@@ -53,7 +53,8 @@ model `SymplecticGeometry.stdForm` on `SymplecticGeometry.StdSpace ι`; it follo
 * `LinearMap.BilinForm.apply_sum_smul_add_smul_eq_left_coeff` and
   `LinearMap.BilinForm.IsAlt.apply_sum_smul_add_smul_eq_neg_right_coeff`: for vectors `aᵢ`, `bᵢ`
   with the Darboux relations, pairing `∑ᵢ (cᵢ aᵢ + dᵢ bᵢ)` with `bⱼ` and with `aⱼ` gives `cⱼ`
-  and `-dⱼ`.
+  and `-dⱼ`; `LinearMap.BilinForm.IsAlt.apply_sum_smul_add_smul_sum_smul_add_smul`: pairing it
+  with `∑ᵢ (c'ᵢ aᵢ + d'ᵢ bᵢ)` gives the standard form `∑ᵢ (cᵢ d'ᵢ - dᵢ c'ᵢ)` of the coefficients.
 * `LinearMap.BilinForm.apply_sub_sum_apply_smul_add_smul_snd_eq_zero` and
   `LinearMap.BilinForm.IsAlt.apply_sub_sum_apply_smul_add_smul_fst_eq_zero`: for such vectors,
   the projection `v ↦ v - ∑ᵢ (B(v, bᵢ) aᵢ - B(v, aᵢ) bᵢ)` lands in the `B`-orthogonal of all
@@ -135,6 +136,21 @@ theorem IsAlt.apply_sum_smul_add_smul_eq_neg_right_coeff (hB : B.IsAlt) {κ : Ty
   have hba (i j : κ) : B (b i) (a j) = -if j = i then 1 else 0 := by
     rw [← hab j i, ← hB.neg_eq]
   simp [map_sum, haa, hba]
+
+/-- Let `B` be alternating, and let `aᵢ`, `bᵢ` satisfy the Darboux relations
+`B(aᵢ, aⱼ) = B(bᵢ, bⱼ) = 0` and `B(aᵢ, bⱼ) = δᵢⱼ`. Then `B` pairs `∑ᵢ (cᵢ aᵢ + dᵢ bᵢ)` with
+`∑ᵢ (c'ᵢ aᵢ + d'ᵢ bᵢ)` to `∑ᵢ (cᵢ d'ᵢ - dᵢ c'ᵢ)`, the standard form of the coefficients. -/
+theorem IsAlt.apply_sum_smul_add_smul_sum_smul_add_smul (hB : B.IsAlt) {κ : Type*} [Fintype κ]
+    [DecidableEq κ] {a b : κ → M} (haa : ∀ i j, B (a i) (a j) = 0)
+    (hbb : ∀ i j, B (b i) (b j) = 0) (hab : ∀ i j, B (a i) (b j) = if i = j then 1 else 0)
+    (c d c' d' : κ → R) :
+    B (∑ i, (c i • a i + d i • b i)) (∑ i, (c' i • a i + d' i • b i)) =
+      ∑ i, (c i * d' i - d i * c' i) := by
+  rw [map_sum (B (∑ i, (c i • a i + d i • b i)))]
+  simp only [map_add, map_smul, smul_eq_mul,
+    apply_sum_smul_add_smul_eq_left_coeff hbb hab,
+    hB.apply_sum_smul_add_smul_eq_neg_right_coeff haa hab]
+  exact Finset.sum_congr rfl fun i _ => by ring
 
 /-- Let the `bᵢ` be pairwise `B`-orthogonal, with `B(aᵢ, bⱼ) = δᵢⱼ`. Then the projection
 `v - ∑ᵢ (B(v, bᵢ) aᵢ - B(v, aᵢ) bᵢ)` of `v` is `B`-orthogonal to each `bⱼ`. -/

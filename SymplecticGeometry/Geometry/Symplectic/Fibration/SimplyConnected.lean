@@ -106,14 +106,13 @@ namespace MapFiber.Atlas
 
 /-- **Closed connection two-forms for fibres without first cohomology.** Let `A` be a smooth
 atlas of `proj : M → B`, with `M` compact, whose coordinate changes preserve a symplectic form
-`σ` on the connected model fibre `F` of dimension `2 * k`, where `B`, `M` and `F` are Hausdorff,
+`σ` on the connected model fibre `F`, where `B`, `M` and `F` are Hausdorff,
 without boundary and modelled on finite-dimensional spaces. If `deRhamCohomology IF F 1` is
 trivial, some closed two-form on `M` restricts to `σ` on the fibres of `A`. -/
 theorem exists_isClosed_restrictsTo_of_subsingleton_deRhamCohomology [CompactSpace M]
     [ConnectedSpace F] [T2Space F] [BoundarylessManifold IF F]
-    [Subsingleton (deRhamCohomology IF F 1)] {k : ℕ} (hA : A.IsContMDiff ∞ IB IF IM)
-    (hAσ : A.HasStructureGroup (SmoothForm.diffeomorphStabilizer σ)) (hσ : σ.IsSymplectic)
-    (hk : Module.finrank ℝ EF = 2 * k) :
+    [Subsingleton (deRhamCohomology IF F 1)] (hA : A.IsContMDiff ∞ IB IF IM)
+    (hAσ : A.HasStructureGroup (SmoothForm.diffeomorphStabilizer σ)) (hσ : σ.IsSymplectic) :
     ∃ τ : SmoothTwoForm IM M, τ.IsClosed ∧ A.RestrictsTo σ τ := by
   rcases isEmpty_or_nonempty B with hB | ⟨⟨b₀⟩⟩
   · -- Over an empty base, `M` is empty and every form will do.
@@ -128,39 +127,38 @@ theorem exists_isClosed_restrictsTo_of_subsingleton_deRhamCohomology [CompactSpa
     SmoothTwoForm.exists_restrictsTo_isVerticallyClosed hA hAσ hσ.isClosed
   have hS := (IsEhresmannConnection.isSymplectic_iff_isVerticallyClosed hA hσ hτσ).2 hτv
   obtain ⟨τ', hτ'⟩ := IsEhresmannConnection.exists_isCouplingTwoForm_of_hasHamiltonianCurvature
-    hA hAσ hσ hk hS (hS.hasHamiltonianCurvature_of_subsingleton_deRhamCohomology hA hAσ hσ)
+    hA hAσ hσ hS (hS.hasHamiltonianCurvature_of_subsingleton_deRhamCohomology hA hAσ hσ)
   exact ⟨τ', hτ'.isClosed, hτ'.restrictsTo⟩
 
 /-- **Closed connection two-forms for simply connected fibres.** Let `A` be a smooth atlas of
 `proj : M → B`, with `M` compact, whose coordinate changes preserve a symplectic form `σ` on the
-simply connected model fibre `F` of dimension `2 * k`, where `B`, `M` and `F` are Hausdorff,
+simply connected model fibre `F`, where `B`, `M` and `F` are Hausdorff,
 without boundary and modelled on finite-dimensional spaces. Then some closed two-form on `M`
 restricts to `σ` on the fibres of `A`.
 
 Milestone: *Compatible symplectic forms for fibrations with simply connected fibre*. -/
 theorem exists_isClosed_restrictsTo_of_simplyConnectedSpace [CompactSpace M]
-    [SimplyConnectedSpace F] [T2Space F] [BoundarylessManifold IF F] {k : ℕ}
+    [SimplyConnectedSpace F] [T2Space F] [BoundarylessManifold IF F]
     (hA : A.IsContMDiff ∞ IB IF IM)
-    (hAσ : A.HasStructureGroup (SmoothForm.diffeomorphStabilizer σ)) (hσ : σ.IsSymplectic)
-    (hk : Module.finrank ℝ EF = 2 * k) :
+    (hAσ : A.HasStructureGroup (SmoothForm.diffeomorphStabilizer σ)) (hσ : σ.IsSymplectic) :
     ∃ τ : SmoothTwoForm IM M, τ.IsClosed ∧ A.RestrictsTo σ τ :=
   have := subsingleton_deRhamCohomology_one_of_simplyConnectedSpace (I := IF) (M := F)
-  exists_isClosed_restrictsTo_of_subsingleton_deRhamCohomology hA hAσ hσ hk
+  exists_isClosed_restrictsTo_of_subsingleton_deRhamCohomology hA hAσ hσ
 
 /-- **Symplectic forms on fibrations with simply connected fibre.** Let `A` be a smooth atlas of
 `proj : M → B`, with `M` compact, whose coordinate changes preserve a symplectic form `σ` on the
-simply connected model fibre `F` of dimension `2 * k`, where `B`, `M` and `F` are Hausdorff,
+simply connected model fibre `F`, where `B`, `M` and `F` are Hausdorff,
 without boundary and modelled on finite-dimensional spaces. If `B` carries a symplectic form, some
 symplectic form on `M` restricts to `σ` on the fibres of `A`.
 
 Milestone: *Compatible symplectic forms for fibrations with simply connected fibre*. -/
 theorem exists_isSymplectic_restrictsTo_of_simplyConnectedSpace [CompactSpace M]
-    [SimplyConnectedSpace F] [T2Space F] [BoundarylessManifold IF F] {k : ℕ}
+    [SimplyConnectedSpace F] [T2Space F] [BoundarylessManifold IF F]
     (hA : A.IsContMDiff ∞ IB IF IM)
     (hAσ : A.HasStructureGroup (SmoothForm.diffeomorphStabilizer σ)) (hσ : σ.IsSymplectic)
-    (hk : Module.finrank ℝ EF = 2 * k) {β : SmoothTwoForm IB B} (hβ : β.IsSymplectic) :
+    {β : SmoothTwoForm IB B} (hβ : β.IsSymplectic) :
     ∃ η : SmoothTwoForm IM M, η.IsSymplectic ∧ A.RestrictsTo σ η := by
-  obtain ⟨τ, hτ, hτσ⟩ := exists_isClosed_restrictsTo_of_simplyConnectedSpace hA hAσ hσ hk
+  obtain ⟨τ, hτ, hτσ⟩ := exists_isClosed_restrictsTo_of_simplyConnectedSpace hA hAσ hσ
   obtain ⟨K₀, hK₀⟩ :=
     exists_forall_ge_isSymplectic_add_smul_mpullback hA hσ.isNondegenerate hτσ hτ hβ
   exact ⟨_, hK₀ K₀ le_rfl⟩

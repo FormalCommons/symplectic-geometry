@@ -17,7 +17,6 @@ import SymplecticGeometry.Analysis.SpecialFunctions.Sqrt
 import SymplecticGeometry.Analysis.SpecialFunctions.SmoothTransition.Deriv
 import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.ConvexShape.SmoothedMax
 import TauCeti.Analysis.Calculus.ContDiff.Prod
-import TauCeti.Analysis.Real.Sqrt
 import TauCeti.Analysis.SpecialFunctions.SmoothTransition
 
 /-!
@@ -409,9 +408,7 @@ theorem deriv_cutoffLeaf_of_lt {L b c r : ℝ} (hL : 0 ≤ L) (hδ : 0 ≤ δ) (
 theorem deriv_cutoffLeaf_eq_eight_mul_div_of_lt {L b c r : ℝ} (hL : 0 ≤ L) (hδ : 0 ≤ δ)
     (hr : δ < r) (hr₂ : r < 2 * δ) :
     deriv (cutoffLeaf L δ b c) r = 8 * r / √(r ^ 2 - δ ^ 2) := by
-  rw [deriv_cutoffLeaf_of_lt hL hδ hr hr₂,
-    show 64 * r ^ 2 - 64 * δ ^ 2 = 8 ^ 2 * (r ^ 2 - δ ^ 2) by ring, sqrt_sq_mul,
-    abs_of_pos (by norm_num)]
+  rw [deriv_cutoffLeaf_of_lt hL hδ hr hr₂, sqrt_sixtyFour_mul_sub_sixtyFour_mul]
   field_simp
   ring
 
@@ -619,9 +616,7 @@ theorem sqrtAddLeaf_of_le {L ℓ r : ℝ} (hL : 0 ≤ L) (hδ : 0 ≤ δ) (hr : 
 /-- Up to `2 δ`, the leaf `ℓ` is `8 √(r² - δ²) + (δ / 8 + ℓ)`. -/
 theorem sqrtAddLeaf_eq_eight_mul_sqrt_add_of_le {L ℓ r : ℝ} (hL : 0 ≤ L) (hδ : 0 ≤ δ)
     (hr : r ≤ 2 * δ) : sqrtAddLeaf L δ ℓ r = 8 * √(r ^ 2 - δ ^ 2) + (δ / 8 + ℓ) := by
-  rw [sqrtAddLeaf_of_le hL hδ hr,
-    show 64 * r ^ 2 - 64 * δ ^ 2 = 8 ^ 2 * (r ^ 2 - δ ^ 2) by ring, sqrt_sq_mul,
-    abs_of_pos (by norm_num)]
+  rw [sqrtAddLeaf_of_le hL hδ hr, sqrt_sixtyFour_mul_sub_sixtyFour_mul]
 
 /-- For `δ = 1` and `0 ≤ L`, up to `2` the leaf `ℓ` is `8 √(r² - 1) + (1 / 8 + ℓ)`. -/
 theorem sqrtAddLeaf_one_of_le {L ℓ r : ℝ} (hL : 0 ≤ L) (hr : r ≤ 2) :
@@ -676,7 +671,7 @@ theorem eight_mul_sqrt_le_sqrtAddLeaf (L : ℝ) (hδ : 0 ≤ δ) {ℓ : ℝ} (h�
   have hH₀ : 0 ≤ H := smoothTransition.nonneg _
   have hH₁ : H ≤ 1 := smoothTransition.le_one _
   have h8 : 8 * √(r ^ 2 - δ ^ 2) = √(64 * (r ^ 2 - δ ^ 2)) := by
-    rw [show (64 : ℝ) = 8 ^ 2 by norm_num, sqrt_sq_mul, abs_of_pos (by norm_num)]
+    rw [mul_sub, sqrt_sixtyFour_mul_sub_sixtyFour_mul]
   rw [sqrtAddLeaf_def, h8]
   have h₁ : 0 ≤ (δ / 8 + ℓ) * (1 - H) := mul_nonneg (by positivity) (by linarith)
   have h₂ : √(64 * (r ^ 2 - δ ^ 2)) ≤ √(64 * (r ^ 2 - δ ^ 2) + (64 * δ ^ 2 + ℓ ^ 2) * H) :=
@@ -858,8 +853,7 @@ theorem two_le_sqrtAddLeaf_sub_struweShape (L : ℝ) {ℓ r : ℝ} (hℓ : ℓ �
   -- The leaf is at least `8 √(r² - 1) ≥ 8 r - 3`.
   have hA := eight_mul_sqrt_le_sqrtAddLeaf L zero_le_one hℓ.1 r
   have hs : 8 * r - 3 ≤ 8 * √(r ^ 2 - 1 ^ 2) := by
-    rw [show 8 * √(r ^ 2 - 1 ^ 2) = √(8 ^ 2 * (r ^ 2 - 1 ^ 2)) by
-      rw [sqrt_sq_mul, abs_of_pos (by norm_num)]]
+    rw [← sqrt_sixtyFour_mul_sub_sixtyFour_mul]
     exact le_sqrt_of_sq_le (by nlinarith)
   linarith
 

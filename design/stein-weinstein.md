@@ -1630,7 +1630,7 @@ containing `ι '' closedBall 0 1`:
     `∂ψ̂/∂u < 0` and `∂ψ̂/∂R > 0`.
 
     *The leaves near the cylinder.* The leaf `u` is
-    `ρ u = -smoothedMax w (-ρ̂ u) (-q u)`, the smoothed minimum of
+    `ρ u = smoothedMin w (ρ̂ u) (q u)`, the smoothed minimum of
     `isConvexShapeOverRAt_smoothedMin` (`Surround/ConvexShape/SmoothedMax.lean`),
     for a small width `w > 0`, where
     `ρ̂ u = st u` for `u ≤ u₀ + η` and `ρ̂ u = ψ̂ u` beyond, and `q u R = c u + Q u R`
@@ -1748,7 +1748,7 @@ containing `ι '' closedBall 0 1`:
       `0` on `Ici u_V`, with `|V'| ≤ -c' / 2` (so `c` drops by at least
       `δ / 80` on `Icc (u₀ + η) u_V`), put
       `q u R = c u + m (Q R + 2 * w_Q) (P_u R + V u + w_Q) - m (2 * w_Q) (V u + w_Q)`,
-      where `m x y = -smoothedMax w_Q (-x) (-y)`. Its `u`-derivative is at
+      where `m = smoothedMin w_Q`. Its `u`-derivative is at
       most `c' + |V'| < 0`, as the partial derivatives of `smoothedMax`
       are nonnegative with sum `1`, and its `R`-derivative is
       nonnegative. For `u ≤ u₀ + η`, `P_u R ≥ Q R - δ / 160`, as
@@ -1762,7 +1762,7 @@ containing `ι '' closedBall 0 1`:
       `q u = c u + m (Q + w_Q) P_u`, which is `c u + P_u` wherever
       `P_u ≤ Q`.
     - *Below the crossing.* On `Icc 0 (R_p u + a)`,
-      `q u ≤ δ / 32 + 7 * δ / 8 + 3 * w_Q < δ - w`, and
+      `q u ≤ δ / 32 + 7 * δ / 8 + δ / 160 + 3 * w_Q / 2 < δ - w`, and
       `R_p u + a ≥ R_a u`. Every `ψ̂ u` is at least `δ`, and at least
       `r_a = 5 * δ / 4` from `R_a u` on, so `q u ≤ ψ̂ u - w` up to a little
       past `R_a u`: the corner, the radius `r_a` and the switch at
@@ -1903,7 +1903,7 @@ containing `ι '' closedBall 0 1`:
 
     *Near the axis* (`s = R ^ 2 < σ` with `σ < R_q ^ 2`), with
     `F u s = √(s - u) / 8`, the leaves are
-    `T u s = (-smoothedMax w (-F u s) (-c u)) ^ 2` for `u ≤ u₀ + η / 2`
+    `T u s = (smoothedMin w (F u s) (c u)) ^ 2` for `u ≤ u₀ + η / 2`
     and `c u ^ 2` beyond, where the two agree; `T` is smooth on
     `ℝ × Ioo (-σ) σ` as `s - u > 0` there, and is `(s - u) / 64` for
     `u ≤ u₀ + η / 3`. Write `m` for the smoothed minimum as a function of

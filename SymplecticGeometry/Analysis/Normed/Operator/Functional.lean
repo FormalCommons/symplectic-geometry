@@ -43,10 +43,6 @@ of a small error to such a vector or combination.
 * `SymplecticGeometry.mul_le_apply_add_of_le`: for a real linear functional `φ`, not necessarily
   continuous, a vector that satisfies an inequality of this shape, plus a small error, satisfies
   it with the constant `c / 2`.
-* `SymplecticGeometry.mul_le_apply_one_sub_smul_add_smul_add_of_le`: for a real linear
-  functional `φ`, not necessarily continuous, a perturbed convex combination of two vectors
-  that satisfy an inequality of this shape satisfies it with the constant `c / 2`, if the error
-  is small.
 * `ContinuousLinearMap.mul_le_one_sub_smul_add_smul_apply`: a convex combination of two
   functionals that satisfy the inequality for the same `v` satisfies it with the same constant.
 * `ContinuousLinearMap.mul_le_add_apply`: a functional that satisfies the inequality for `v`,
@@ -105,19 +101,6 @@ theorem mul_le_apply_add_of_le {F : Type*} [FunLike F E ℝ] [LinearMapClass F �
     (pow_le_pow_left₀ (norm_nonneg _) (norm_add_le x e) 2).trans (add_sq_le ..)
   rw [map_add]
   nlinarith [mul_le_mul_of_nonneg_left hn hc]
-
-/-- **The gradient-like inequality for a perturbed convex combination, abstractly.** Let `φ` be
-a real linear functional on `E`, not necessarily continuous, let `c ≥ 0` and `Z : ℝ`, and let
-`x y : E` satisfy `c (‖x‖² + Z²) ≤ φ x` and `c (‖y‖² + Z²) ≤ φ y`. Let `s ∈ [0, 1]`, and let
-`e : E` be an error with `-(‖e‖ Z) ≤ φ e` and `c ‖e‖² + ‖e‖ Z ≤ c / 2 * Z²`. Then
-`u = (1 - s) • x + s • y + e` satisfies `c / 2 * (‖u‖² + Z²) ≤ φ u`. -/
-theorem mul_le_apply_one_sub_smul_add_smul_add_of_le {F : Type*} [FunLike F E ℝ]
-    [LinearMapClass F ℝ E ℝ] {φ : F} {x y e : E} {c s Z : ℝ}
-    (hc : 0 ≤ c) (hs : s ∈ Set.Icc (0 : ℝ) 1) (hx : c * (‖x‖ ^ 2 + Z ^ 2) ≤ φ x)
-    (hy : c * (‖y‖ ^ 2 + Z ^ 2) ≤ φ y) (he : -(‖e‖ * Z) ≤ φ e)
-    (he' : c * ‖e‖ ^ 2 + ‖e‖ * Z ≤ c / 2 * Z ^ 2) :
-    c / 2 * (‖(1 - s) • x + s • y + e‖ ^ 2 + Z ^ 2) ≤ φ ((1 - s) • x + s • y + e) :=
-  mul_le_apply_add_of_le hc (mul_le_apply_one_sub_smul_add_smul_of_le hc hs hx hy) he he'
 
 end LinearMapClass
 
@@ -196,8 +179,9 @@ theorem norm_sub_le_of_mul_le_apply (hc : 0 < c) (h : c * (‖v‖ ^ 2 + ‖ℓ�
     _ ≤ _ := by linarith
 
 /-- If `v` and `v'` both satisfy `c (‖·‖² + ‖ℓ‖²) ≤ ℓ ·` for the same covector `ℓ`, with `c > 0`,
-then `‖v' - v‖ ≤ 2 / c * ‖ℓ‖`. This is the companion of `norm_sub_le_of_mul_le_apply` with the
-roles of vectors and covectors exchanged. -/
+then `‖v' - v‖ ≤ 2 / c * ‖ℓ‖`. This is the counterpart of `norm_sub_le_of_mul_le_apply` for two
+vectors and one covector: both bound the difference by the norm of the covector, here with the
+constant `2 / c` instead of `1 + 1 / c²`. -/
 theorem norm_sub_le_div_mul_opNorm_of_mul_le_apply {v' : E} (hc : 0 < c)
     (h : c * (‖v‖ ^ 2 + ‖ℓ‖ ^ 2) ≤ ℓ v) (h' : c * (‖v'‖ ^ 2 + ‖ℓ‖ ^ 2) ≤ ℓ v') :
     ‖v' - v‖ ≤ 2 / c * ‖ℓ‖ := by
@@ -286,8 +270,9 @@ theorem mul_le_apply_add {a : E →L[ℝ] ℝ} {e : E} {η : ℝ} (hc : 0 ≤ c)
 covector and `v w : E` vectors with `c (‖v‖² + ‖a‖²) ≤ a v` and `c (‖w‖² + ‖a‖²) ≤ a w`, where
 `c ≥ 0`; let `s ∈ [0, 1]`, and let `e` be an error with `‖e‖ ≤ η ‖a‖`, where
 `2 (η + η²) ≤ c²`. Then `u = (1 - s) • v + s • w + e` satisfies
-`c / 2 * (‖u‖² + ‖a‖²) ≤ a u`. This is `mul_le_one_sub_smul_add_smul_add_apply` with the roles
-of vectors and covectors exchanged. -/
+`c / 2 * (‖u‖² + ‖a‖²) ≤ a u`. It follows from `mul_le_apply_add`, as
+`mul_le_one_sub_smul_add_smul_add_apply` follows from its covector-side counterpart
+`mul_le_add_apply`. -/
 theorem mul_le_apply_one_sub_smul_add_smul_add {a : E →L[ℝ] ℝ} {w e : E} {s η : ℝ}
     (hc : 0 ≤ c) (hs : s ∈ Set.Icc (0 : ℝ) 1) (hv : c * (‖v‖ ^ 2 + ‖a‖ ^ 2) ≤ a v)
     (hw : c * (‖w‖ ^ 2 + ‖a‖ ^ 2) ≤ a w) (hη : 2 * (η + η ^ 2) ≤ c ^ 2)

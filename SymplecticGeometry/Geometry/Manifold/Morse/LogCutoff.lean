@@ -30,11 +30,11 @@ The cut-off `β` is the one of
 `SymplecticGeometry.exists_contDiff_cutoff_infDist_mul_norm_fderiv_le` for the set `{0}`, whose
 distance function is the norm, so that `‖z‖ ‖Dβ(z)‖` is small. The differential of `f + t β H` is
 `(1 - tβ) Df + tβ D(f + H) + t H Dβ`. The first two terms satisfy the gradient-like inequality
-with the constant `c`, by convexity
-(`ContinuousLinearMap.mul_le_one_sub_smul_add_smul_add_apply`).
+with the constant `c`, by convexity (`ContinuousLinearMap.mul_le_one_sub_smul_add_smul_apply`).
 The last term has norm at most `A ‖z‖ ‖Dβ(z)‖ ‖Df(z)‖`; since `c ‖Df‖ ≤ ‖X‖`, it costs only half
-of the constant once `‖z‖ ‖Dβ(z)‖` is small enough. A cut-off with `‖Dβ‖` of order `1 / r` would
-not do, since `A` need not be small: this is why the cut-off is logarithmic.
+of the constant once `‖z‖ ‖Dβ(z)‖` is small enough. The pointwise estimate that combines these two
+steps is `ContinuousLinearMap.mul_le_one_sub_smul_add_smul_add_apply`. A cut-off with `‖Dβ‖` of
+order `1 / r` would not do, since `A` need not be small: this is why the cut-off is logarithmic.
 
 This is the estimate that lets one cut off `t H` near a critical point in the proof of
 Proposition 9.23 of [CieliebakEliashberg2012], as in their Lemma 12.9, where `|H| ≤ A ‖z‖ ‖Df‖`
@@ -45,15 +45,18 @@ both satisfy the gradient-like inequality for `f` on `B`, with `X' - X = J(DH)` 
 family `J` of linear maps from covectors to vectors (in the application, `J(DG)` is the
 Hamiltonian field of `G`). Then the same logarithmic cut-off `β` makes every field
 `X + t J(D(β H))` with `t ∈ [0, 1]` gradient-like for `f` on `B`, with constant `c / 2`. Here
-`X + t J(D(β H)) = (1 - tβ) X + tβ X' + t H J(Dβ)`, and the pointwise estimate,
-with the roles of vectors and covectors exchanged, is
-`ContinuousLinearMap.mul_le_apply_one_sub_smul_add_smul_add`. This is the field version
-of the cut-off in Lemma 12.9 of [CieliebakEliashberg2012].
+`X + t J(D(β H)) = (1 - tβ) X + tβ X' + t H J(Dβ)`, and the pointwise estimate is
+`ContinuousLinearMap.mul_le_apply_one_sub_smul_add_smul_add`. It is the counterpart of
+`ContinuousLinearMap.mul_le_one_sub_smul_add_smul_add_apply` for a perturbed convex combination
+of vectors instead of covectors, not an exact exchange of the two: both bound the error by the
+norm of the covector, and the vector version asks only `0 ≤ c` where the other asks `0 < c`.
+This is the field version of the cut-off in Lemma 12.9 of [CieliebakEliashberg2012].
 
-Both pointwise estimates are cases of one statement about a linear functional `φ` on a
-seminormed space, `SymplecticGeometry.mul_le_apply_one_sub_smul_add_smul_add_of_le`, taking
-`φ` to be evaluation at `v` in the first and the covector `a` in the second; each then only
-bounds its own error term. Both cut-offs, with the constant `m` that bounds their error, come from
+Both pointwise estimates rest on one statement about a perturbed vector and a linear
+functional `φ` on a seminormed space, `SymplecticGeometry.mul_le_apply_add_of_le`: the first
+through `ContinuousLinearMap.mul_le_add_apply`, with `φ` evaluation at `v`, and the second
+through `ContinuousLinearMap.mul_le_apply_add`, with `φ` the covector `a`.
+Both cut-offs, with the constant `m` that bounds their error, come from
 `SymplecticGeometry.exists_contDiff_tsupport_subset_ball_mul_norm_mul_norm_fderiv_le`.
 
 ## Main results

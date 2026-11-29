@@ -15,7 +15,7 @@ import SymplecticGeometry.Analysis.Calculus.BumpFunction.Thickening
 import SymplecticGeometry.Analysis.Calculus.FDeriv.FirstOrderVanishing
 import SymplecticGeometry.Geometry.Manifold.ContMDiff.Indicator
 import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.Basic
-import SymplecticGeometry.Geometry.Manifold.Morse.CriticalPoints
+import SymplecticGeometry.Geometry.Manifold.MFDeriv.NormedSpace
 import SymplecticGeometry.Geometry.Manifold.Riemannian.PartialDiffeomorph
 
 /-!
@@ -33,25 +33,23 @@ chart: two cut-offs `β₁`, `β₂` for `K₁` and `K₂` combine into the cut-
 `(1 - β₂) dβ₁ + (1 - β₁) dβ₂` has norm at most `‖dβ₁‖ + ‖dβ₂‖`, so the bounds add up. A compact
 `K` is a finite union of compact pieces inside chart sources (`IsCompact.finite_compact_cover`).
 
-Inside one chart `ψ` of a boundaryless manifold, such a cut-off exists when `h` is `C²` near `K`
-and vanishes to first order on `K`. Read in the chart, `h` is `C²`
-(`PartialDiffeomorph.contDiffOn_comp_symm`) and vanishes to first order on the image `K̃` of `K`
-(`PartialDiffeomorph.fderiv_comp_symm_eq_zero_iff`, from Tau Ceti's critical-point API), so
-`|h| ≤ A d²` near `K̃`, `d` the distance to `K̃`
-(`IsCompact.exists_eventually_norm_le_mul_infDist_sq_and_norm_fderiv_le_mul_infDist`).
-The Euclidean cut-off `b` of the `δ`-thickening of `K̃`
-(`SymplecticGeometry.exists_contDiff_cutoff_cthickening`) is supported where `d ≤ 3 δ` and has
-`‖db‖ ≤ 1 / δ`, so `|h| * ‖db‖ ≤ 9 A δ`
-(`SymplecticGeometry.abs_mul_norm_fderiv_le_of_tsupport_subset_cthickening`, in
-`SymplecticGeometry.Analysis.Calculus.BumpFunction.Thickening`). Pulled back by `ψ`
+Inside one chart `ψ` of a boundaryless manifold, such a cut-off exists when `h` is `C¹` near `K`
+and zero on `K`. Read in the chart, `h` is `C¹` (`PartialDiffeomorph.contDiffOn_comp_symm`) and
+zero on the image `K̃` of `K`, so `|h| ≤ A d` near `K̃`, `d` the distance to `K̃`
+(`IsCompact.exists_eventually_norm_le_mul_infDist`). A cut-off at a single scale `δ` has
+`‖db‖` of size `1 / δ` where `d` is of size `δ`, so the product stays of size `A`. The average
+of cut-offs at many scales does better: the Euclidean cut-off `b` around `K̃` of
+`SymplecticGeometry.exists_contDiff_cutoff_infDist_mul_norm_fderiv_le` has `d * ‖db‖ ≤ η`, so
+`|h| * ‖db‖ ≤ A η`. Pulled back by `ψ`
 and extended by `0`, its differential is at most a constant times `‖db‖`, the constant depending
 only on `ψ` and a compact set of the chart containing the support, since the differential of `ψ`
 is bounded there for the Riemannian
 norm (`PartialDiffeomorph.exists_norm_mfderiv_indicator_comp_le`, which rests on
-`PartialDiffeomorph.exists_norm_mvfderiv_le_mul_norm`). Taking `δ` small gives the bound `ε`.
+`PartialDiffeomorph.exists_norm_mvfderiv_le_mul_norm`). Taking `η` small gives the bound `ε`.
 
 With the reduction above, this gives the cut-off for every compact `K` of a boundaryless manifold
-on which `h` vanishes to first order.
+on which a function `h`, `C¹` near `K`, vanishes; no condition on the differential of `h` on `K`
+is needed.
 
 ## Main definitions
 
@@ -66,14 +64,14 @@ on which `h` vanishes to first order.
   the source of a chart has cut-offs whose differential is as small as wanted against `h`, so has
   `K`.
 * `IsCompact.exists_cutoff_of_subset_chart_source`: the cut-off for a compact set inside the
-  source of one chart of a boundaryless manifold, when `h` is `C²` near `K` and `h` and `dh`
-  vanish on `K`.
-* `IsCompact.exists_cutoff_of_mfderiv_eq_zero`: the cut-off for any compact `K` of a Hausdorff
-  boundaryless manifold, under the same hypotheses on `h`, from the two results above.
+  source of one chart of a boundaryless manifold, when `h` is `C¹` near `K` and zero on `K`.
+* `IsCompact.exists_cutoff_of_forall_eq_zero`: the cut-off for any compact `K` of a Hausdorff
+  boundaryless manifold, when `h` is `C¹` near `K` and zero on `K`, from the two results above.
 
 ## References
 
-These cut-offs serve the first step of the proof of Lemma 12.9 in
+These cut-offs serve the first step of the proof of Lemma 12.9 and the proof of
+Proposition 9.23 in
 
 * [K. Cieliebak, Y. Eliashberg, *From Stein to Weinstein and Back*][CieliebakEliashberg2012]
 -/
@@ -142,12 +140,8 @@ combine into the cut-off `1 - (1 - β₁) * (1 - β₂)` for `K₁ ∪ K₂` ins
 theorem union (hβ₁ : IsSmallCutoff I h K₁ W ε₁ β₁) (hβ₂ : IsSmallCutoff I h K₂ W ε₂ β₂) :
     IsSmallCutoff I h (K₁ ∪ K₂) W (ε₁ + ε₂) fun y ↦ 1 - (1 - β₁ y) * (1 - β₂ y) := by
   set β : M → ℝ := fun y ↦ 1 - (1 - β₁ y) * (1 - β₂ y) with hβ
-  have hsupp : tsupport β ⊆ tsupport β₁ ∪ tsupport β₂ := by
-    rw [tsupport, tsupport, tsupport, ← closure_union]
-    refine closure_mono fun x hx ↦ ?_
-    by_contra hx'
-    simp only [mem_union, Function.mem_support, not_or, not_not] at hx'
-    exact hx (by simp [hβ, hx'.1, hx'.2])
+  have hsupp : tsupport β ⊆ tsupport β₁ ∪ tsupport β₂ :=
+    tsupport_binop_subset (fun a b : ℝ ↦ 1 - (1 - a) * (1 - b)) (by simp) β₁ β₂
   refine ⟨contMDiff_const.sub ((contMDiff_const.sub hβ₁.contMDiff).mul
       (contMDiff_const.sub hβ₂.contMDiff)), fun x ↦ ?_, ?_,
     (hβ₁.hasCompactSupport.union hβ₂.hasCompactSupport).of_isClosed_subset
@@ -161,9 +155,6 @@ theorem union (hβ₁ : IsSmallCutoff I h K₁ W ε₁ β₁) (hβ₂ : IsSmallC
       hβ₂.eventually_eq_one.mono fun x hx ↦ by simp [hβ, hx]⟩
   · obtain ⟨a₁, b₁⟩ := hβ₁.mem_Icc x
     obtain ⟨a₂, b₂⟩ := hβ₂.mem_Icc x
-    -- The norm of a differential of a real function is the absolute value of `mvfderiv`.
-    have hn : ∀ f : M → ℝ, ‖mfderiv I 𝓘(ℝ) f x v‖ = |mvfderiv I f x v| := fun f ↦ by
-      simp [norm_tangentSpace_vectorSpace, mvfderiv]
     have hD₁ : MDifferentiableAt I 𝓘(ℝ) β₁ x := hβ₁.contMDiff.mdifferentiableAt (by simp)
     have hD₂ : MDifferentiableAt I 𝓘(ℝ) β₂ x := hβ₂.contMDiff.mdifferentiableAt (by simp)
     have h₁ : MDifferentiableAt I 𝓘(ℝ) (fun y ↦ 1 - β₁ y) x := mdifferentiableAt_const.sub hD₁
@@ -179,9 +170,10 @@ theorem union (hβ₁ : IsSmallCutoff I h K₁ W ε₁ β₁) (hβ₂ : IsSmallC
       ring
     have hle : ‖mfderiv I 𝓘(ℝ) β x v‖ ≤
         ‖mfderiv I 𝓘(ℝ) β₁ x v‖ + ‖mfderiv I 𝓘(ℝ) β₂ x v‖ := by
-      rw [hn, hn, hn, hdβ]
-      refine (abs_add_le _ _).trans (add_le_add ?_ ?_) <;>
-        rw [abs_mul, abs_of_nonneg (by linarith)] <;>
+      rw [norm_mfderiv_apply_eq_norm_mvfderiv_apply, norm_mfderiv_apply_eq_norm_mvfderiv_apply,
+        norm_mfderiv_apply_eq_norm_mvfderiv_apply, hdβ]
+      refine (norm_add_le _ _).trans (add_le_add ?_ ?_) <;>
+        rw [norm_mul, Real.norm_of_nonneg (by linarith)] <;>
         exact mul_le_of_le_one_left (abs_nonneg _) (by linarith)
     calc |h x| * ‖mfderiv I 𝓘(ℝ) β x v‖
         ≤ |h x| * ‖mfderiv I 𝓘(ℝ) β₁ x v‖ + |h x| * ‖mfderiv I 𝓘(ℝ) β₂ x v‖ := by
@@ -240,15 +232,15 @@ theorem IsCompact.exists_cutoff_of_forall_subset_chart_source {h : M → ℝ} {K
 
 /-- Let `K` be a compact subset of the source of one chart of a Hausdorff boundaryless manifold,
 modelled on a finite-dimensional real normed space, with a continuous Riemannian metric on its
-tangent spaces. Let `h : M → ℝ` be `C²` on an open `U ⊇ K`, with `h` and its differential zero on
-`K`. Then for every `ε > 0` and every open `W ⊇ K` there is a cut-off for `K` inside `W` whose
-differential is at most `ε` against `h` (`SymplecticGeometry.IsSmallCutoff`). -/
+tangent spaces. Let `h : M → ℝ` be `C¹` on an open `U ⊇ K`, with `h` zero on `K`. Then for every
+`ε > 0` and every open `W ⊇ K` there is a cut-off for `K` inside `W` whose differential is at most
+`ε` against `h` (`SymplecticGeometry.IsSmallCutoff`). -/
 theorem IsCompact.exists_cutoff_of_subset_chart_source [FiniteDimensional ℝ E] [I.Boundaryless]
     [IsManifold I ∞ M] [IsContinuousRiemannianBundle E (fun x : M ↦ TangentSpace I x)]
     {h : M → ℝ} {K U : Set M} (hK : IsCompact K) (hU : IsOpen U) (hKU : K ⊆ U)
-    (hh : ContMDiffOn I 𝓘(ℝ) 2 h U) (h0 : ∀ x ∈ K, h x = 0)
-    (h1 : ∀ x ∈ K, mfderiv I 𝓘(ℝ) h x = 0) {p : M} (hKp : K ⊆ (chartAt H p).source)
-    {ε : ℝ} (hε : 0 < ε) {W : Set M} (hW : IsOpen W) (hKW : K ⊆ W) :
+    (hh : ContMDiffOn I 𝓘(ℝ) 1 h U) (h0 : ∀ x ∈ K, h x = 0) {p : M}
+    (hKp : K ⊆ (chartAt H p).source) {ε : ℝ} (hε : 0 < ε) {W : Set M} (hW : IsOpen W)
+    (hKW : K ⊆ W) :
     ∃ β, IsSmallCutoff I h K W ε β := by
   -- The chart at `p`, as a partial diffeomorphism onto its (open) target.
   set ψ : PartialDiffeomorph I 𝓘(ℝ, E) M E ∞ := TauCeti.extChartPartialDiffeomorph I ∞ p
@@ -272,51 +264,49 @@ theorem IsCompact.exists_cutoff_of_subset_chart_source [FiniteDimensional ℝ E]
   have hOt : O ⊆ ψ.target := by
     rintro _ ⟨x, hx, rfl⟩
     exact ψ.map_source hx.2
-  -- `h` read in the chart is `C²` on `O`, and vanishes with its derivative on `Kt`.
-  have hD : ContDiffOn ℝ 2 (h ∘ ψ.symm) O :=
+  -- `h` read in the chart is `C¹` on `O`, and vanishes on `Kt`.
+  have hD : ContDiffOn ℝ 1 (h ∘ ψ.symm) O :=
     (ψ.contDiffOn_comp_symm (by simp) hh).mono fun z hz ↦ ⟨hOt hz, (hsymmO z hz).1.1⟩
   have hD0 : ∀ z ∈ Kt ∩ O, (h ∘ ψ.symm) z = 0 := by
     rintro _ ⟨⟨x, hx, rfl⟩, -⟩
     rw [Function.comp_apply, hl x (hKs hx), h0 x hx]
-  have hD1 : ∀ z ∈ Kt ∩ O, fderiv ℝ (h ∘ ψ.symm) z = 0 := by
-    rintro _ ⟨⟨x, hx, rfl⟩, -⟩
-    exact (ψ.fderiv_comp_symm_eq_zero_iff (by simp) (hKs hx)).2 (h1 x hx)
-  -- `|h| ≤ A d²` near `Kt`, `d` the distance to `Kt`, on a closed thickening `T` of `Kt` in `O`.
-  obtain ⟨A, hA⟩ := hKt.exists_eventually_norm_le_mul_infDist_sq_and_norm_fderiv_le_mul_infDist
-    subset_rfl hO hKO hD hD0 hD1
+  -- `|h| ≤ A d` near `Kt`, `d` the distance to `Kt`, on a closed thickening `T` of `Kt` in `O`.
+  obtain ⟨A, hA⟩ := hKt.exists_eventually_norm_le_mul_infDist subset_rfl hO hKO hD hD0
   obtain ⟨V, hVo, hKV, hVA⟩ := mem_nhdsSet_iff_exists.1 hA
   obtain ⟨r, hr, hrV⟩ := hKt.exists_cthickening_subset_open (hVo.inter hO) (subset_inter hKV hKO)
   set T := Metric.cthickening r Kt
   have hT : IsCompact T := hKt.cthickening
   have hTO : T ⊆ O := hrV.trans inter_subset_right
   obtain ⟨C, hC0, hC⟩ := ψ.exists_norm_mfderiv_indicator_comp_le (by simp) hT (hTO.trans hOt)
-  -- The Euclidean cut-off of the `δ`-thickening of `Kt`, for `δ` small.
+  -- The Euclidean cut-off around `Kt` with `d * ‖db‖ ≤ η`, supported in `T`.
   set A' := max A 0
-  set δ := min (r / 3) (ε / (9 * (A' + 1) * (C + 1)))
-  have hδ : 0 < δ := lt_min (by positivity) (by positivity)
-  have hT3 : Metric.cthickening (3 * δ) Kt ⊆ T :=
-    Metric.cthickening_mono (by linarith [min_le_left (r / 3) (ε / (9 * (A' + 1) * (C + 1)))]) _
-  obtain ⟨b, hb, hb01, hb1, hbs, hbd⟩ :=
-    SymplecticGeometry.exists_contDiff_cutoff_cthickening Kt hδ
-  have hbT : tsupport b ⊆ T := hbs.trans hT3
+  set η := ε / ((A' + 1) * (C + 1))
+  obtain ⟨b, hb, hb01, ⟨δ, hδ, hb1⟩, hbT, hbd⟩ :=
+    SymplecticGeometry.exists_contDiff_cutoff_infDist_mul_norm_fderiv_le Kt hr
+      (by positivity : 0 < η)
   have hbc : IsCompact (tsupport b) := hT.of_isClosed_subset (isClosed_tsupport b) hbT
   have hbψ : tsupport b ⊆ ψ.symm.source := hbT.trans (hTO.trans hOt)
   have hbW : ψ.symm '' tsupport b ⊆ W := by
     rintro _ ⟨z, hz, rfl⟩
     exact (hsymmO z (hTO (hbT hz))).1.2
-  -- `|h| * ‖db‖ ≤ 9 A' δ`, at most `ε / (C + 1)`.
+  -- `|h| * ‖db‖ ≤ A' η`, at most `ε / (C + 1)`.
   have key (y : E) : |h (ψ.symm y)| * ‖fderiv ℝ b y‖ ≤ ε / (C + 1) := by
-    have hδε : δ ≤ ε / (9 * (A' + 1) * (C + 1)) := min_le_right _ _
-    calc |h (ψ.symm y)| * ‖fderiv ℝ b y‖ ≤ 9 * A' * δ :=
-          SymplecticGeometry.abs_mul_norm_fderiv_le_of_tsupport_subset_cthickening
-            (f := h ∘ ψ.symm) (le_max_right A 0) hδ hbs hbd (fun z hz ↦ by
-              have hz' := (hVA (hrV (hT3 hz)).1).1
-              rw [Real.norm_eq_abs] at hz'
-              exact hz'.trans (by gcongr; exact le_max_left A 0)) y
-      _ ≤ 9 * A' * (ε / (9 * (A' + 1) * (C + 1))) := by gcongr
-      _ = A' / (A' + 1) * (ε / (C + 1)) := by field_simp
-      _ ≤ ε / (C + 1) :=
-          mul_le_of_le_one_left (by positivity) ((div_le_one (by positivity)).2 (by linarith))
+    by_cases hy : y ∈ tsupport b
+    · have hy' : |h (ψ.symm y)| ≤ A' * Metric.infDist y Kt := by
+        have : ‖(h ∘ ψ.symm) y‖ ≤ A * Metric.infDist y Kt := hVA (hrV (hbT hy)).1
+        rw [Function.comp_apply, Real.norm_eq_abs] at this
+        exact this.trans (by gcongr; exacts [Metric.infDist_nonneg, le_max_left A 0])
+      calc |h (ψ.symm y)| * ‖fderiv ℝ b y‖
+          ≤ A' * Metric.infDist y Kt * ‖fderiv ℝ b y‖ := by gcongr
+        _ = A' * (Metric.infDist y Kt * ‖fderiv ℝ b y‖) := by ring
+        _ ≤ A' * η := by gcongr; exact hbd y
+        _ = A' / (A' + 1) * (ε / (C + 1)) := by
+            simp only [η]
+            field_simp
+        _ ≤ ε / (C + 1) := mul_le_of_le_one_left (by positivity)
+            ((div_le_one (by positivity)).2 (by linarith))
+    · rw [fderiv_of_notMem_tsupport ℝ hy, norm_zero, mul_zero]
+      positivity
   -- The cut-off read on `M`: `b ∘ ψ` on the source of `ψ`, and `0` off it.
   set β := ψ.source.indicator (b ∘ ψ)
   have hβ : ContMDiff I 𝓘(ℝ) ∞ β := ψ.symm.contMDiff_indicator_comp_symm hb.contMDiff hbc hbψ
@@ -353,18 +343,17 @@ theorem IsCompact.exists_cutoff_of_subset_chart_source [FiniteDimensional ℝ E]
 
 /-- Let `K` be a compact subset of a Hausdorff boundaryless manifold, modelled on a
 finite-dimensional real normed space, with a continuous Riemannian metric on its tangent spaces.
-Let `h : M → ℝ` be `C²` on an open `U ⊇ K`, with `h` and its differential zero on `K`. Then for
-every `ε > 0` and every open `W ⊇ K` there is a cut-off for `K` inside `W` whose differential is
-at most `ε` against `h` (`SymplecticGeometry.IsSmallCutoff`). -/
-theorem IsCompact.exists_cutoff_of_mfderiv_eq_zero [FiniteDimensional ℝ E] [I.Boundaryless]
+Let `h : M → ℝ` be `C¹` on an open `U ⊇ K`, with `h` zero on `K`. Then for every `ε > 0` and every
+open `W ⊇ K` there is a cut-off for `K` inside `W` whose differential is at most `ε` against `h`
+(`SymplecticGeometry.IsSmallCutoff`). -/
+theorem IsCompact.exists_cutoff_of_forall_eq_zero [FiniteDimensional ℝ E] [I.Boundaryless]
     [IsManifold I ∞ M] [IsContinuousRiemannianBundle E (fun x : M ↦ TangentSpace I x)]
     {h : M → ℝ} {K U : Set M} (hK : IsCompact K) (hU : IsOpen U) (hKU : K ⊆ U)
-    (hh : ContMDiffOn I 𝓘(ℝ) 2 h U) (h0 : ∀ x ∈ K, h x = 0)
-    (h1 : ∀ x ∈ K, mfderiv I 𝓘(ℝ) h x = 0) {ε : ℝ} (hε : 0 < ε) {W : Set M} (hW : IsOpen W)
-    (hKW : K ⊆ W) :
+    (hh : ContMDiffOn I 𝓘(ℝ) 1 h U) (h0 : ∀ x ∈ K, h x = 0) {ε : ℝ} (hε : 0 < ε) {W : Set M}
+    (hW : IsOpen W) (hKW : K ⊆ W) :
     ∃ β, IsSmallCutoff I h K W ε β :=
   hK.exists_cutoff_of_forall_subset_chart_source
     (fun _ hK'K hK' ⟨_, hK'p⟩ _ hε' _ hW' hK'W ↦
       hK'.exists_cutoff_of_subset_chart_source hU (hK'K.trans hKU) hh
-        (fun x hx ↦ h0 x (hK'K hx)) (fun x hx ↦ h1 x (hK'K hx)) hK'p hε' hW' hK'W)
+        (fun x hx ↦ h0 x (hK'K hx)) hK'p hε' hW' hK'W)
     hε hW hKW

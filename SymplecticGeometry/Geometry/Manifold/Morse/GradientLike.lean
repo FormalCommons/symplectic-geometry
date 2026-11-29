@@ -1073,17 +1073,17 @@ private theorem mul_le_mvfderiv_apply_of_sq_sub_apply_le
     (mul_le_mul_of_nonneg_left
       (ContinuousLinearMap.mul_norm_le_opNorm_of_mul_le_apply h₁) hc.le).trans
       (ContinuousLinearMap.mul_opNorm_le_norm_of_mul_le_apply h₁)
-  have hd₀ := norm_nonneg d
-  have key := SymplecticGeometry.mul_le_apply_one_sub_smul_add_smul_add_of_le
-    (φ := ContinuousLinearMap.apply ℝ ℝ (X y)) (Z := ‖X y‖) (e := d) hc.le hs
-    (by rw [ContinuousLinearMap.apply_apply, add_comm]; exact h₁)
-    (by rw [ContinuousLinearMap.apply_apply, add_comm]; exact h₂)
-    (by simpa [mul_comm] using (abs_le.1 (d.le_opNorm (X y))).1)
-    (by nlinarith [mul_le_mul_of_nonneg_left hDL hd₀, mul_le_mul_of_nonneg_right hDL hr,
-      mul_le_mul_of_nonneg_left hc₂ hr, mul_le_mul_of_nonneg_left he₄ hc.le,
-      mul_le_mul_of_nonneg_right he₄ he])
-  rw [hd, add_sub_cancel] at key
-  rwa [ContinuousLinearMap.apply_apply, add_comm (‖_‖ ^ 2)] at key
+  have hconv := ContinuousLinearMap.mul_le_one_sub_smul_add_smul_apply hc.le hs h₁ h₂
+  rw [← add_sub_cancel ((1 - s) • mvfderiv 𝓘(ℝ, E) f₁ y + s • mvfderiv 𝓘(ℝ, E) f₂ y)
+    (mvfderiv 𝓘(ℝ, E) G y), ← hd]
+  -- The error step, with `η = 0` if `X y = 0`, and `η = c² / 4` otherwise, where `c ≤ 1`.
+  rcases hr.eq_or_lt with h0 | h0
+  · refine ContinuousLinearMap.mul_le_add_apply (η := 0) hc hconv (by nlinarith [sq_nonneg c]) ?_
+    rw [← h0] at he₄ ⊢
+    nlinarith [mul_le_mul_of_nonneg_left hDL hc.le]
+  · have hc1 : c ≤ 1 := by nlinarith
+    exact ContinuousLinearMap.mul_le_add_apply (η := c ^ 2 / 4) hc hconv (by nlinarith [hc1])
+      (by nlinarith [mul_le_mul_of_nonneg_left hDL hc.le])
 
 /-- The local step of `exists_isOpen_forall_isGradientLikeAt_of_norm_mvfderiv_sub_le`.
 Let `X` be gradient-like near `y` for `f₁` and `f₂`, and, unless `y ∈ O`, continuous at `y` and

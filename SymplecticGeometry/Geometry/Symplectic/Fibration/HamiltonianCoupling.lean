@@ -13,7 +13,7 @@ import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Exhaustion
 import SymplecticGeometry.Geometry.Symplectic.Fibration.ClosedNearFiber
 import SymplecticGeometry.Geometry.Symplectic.Fibration.HamiltonianHolonomy
 import SymplecticGeometry.Geometry.Symplectic.Manifold.Volume
-import TauCeti.Geometry.Symplectic.ExistsCompatible
+import SymplecticGeometry.Geometry.Symplectic.Manifold.TwoForm
 
 /-!
 # The coupling form of a symplectic connection
@@ -63,8 +63,9 @@ is a coupling two-form.
 Both statements take `[CompactSpace F]` and `[T2Space F]`, which `IsCouplingTwoForm` needs in
 order to be stated, since its normalization is a fibre integral. The milestone also takes a
 compact `M`, which makes `proj` proper, as the holonomy results need. Its model fibre lies in
-`Type`, as in `Fibration/HamiltonianHolonomy.lean`. It needs no hypothesis on the dimension of
-`F`: a nondegenerate form makes that dimension even (`TauCeti.SymplecticForm.even_finrank`).
+`Type`, as in `Fibration/HamiltonianHolonomy.lean`. Neither needs a hypothesis on the dimension of
+`F`: a nondegenerate form makes that dimension even
+(`TauCeti.SmoothTwoForm.IsNondegenerate.even_finrank`).
 
 ## References
 
@@ -97,17 +98,18 @@ variable {EB : Type*} [NormedAddCommGroup EB] [NormedSpace ℝ EB] [FiniteDimens
 `proj : M → B` (its coordinate changes preserve `σ`) with compact, connected model fibre `F`,
 where `M` and `B` are Hausdorff, without boundary and modelled on finite-dimensional spaces, `F`
 is Hausdorff, without boundary and modelled on a finite-dimensional space, and `σ` is a
-symplectic form on `F` of dimension `2 * k`.
+symplectic form on `F`.
 Every smooth Ehresmann connection `hD` on `proj` that is symplectic for `A` and `σ` and has
 Hamiltonian curvature has a coupling two-form. -/
 theorem exists_isCouplingTwoForm_of_hasHamiltonianCurvature [ConnectedSpace F] [CompactSpace F]
     [T2Space F] [BoundarylessManifold IF F] {D : Π x : M, Submodule ℝ (TangentSpace IM x)}
-    {hD : IsEhresmannConnection IM IB ∞ proj D} {σ : SmoothTwoForm IF F} {k : ℕ}
+    {hD : IsEhresmannConnection IM IB ∞ proj D} {σ : SmoothTwoForm IF F}
     (hA : A.IsContMDiff ∞ IB IF IM)
     (hAσ : A.HasStructureGroup (SmoothForm.diffeomorphStabilizer σ)) (hσ : σ.IsSymplectic)
-    (hk : Module.finrank ℝ EF = 2 * k) (hS : hD.IsSymplectic A σ)
-    (hH : hD.HasHamiltonianCurvature A σ) :
+    (hS : hD.IsSymplectic A σ) (hH : hD.HasHamiltonianCurvature A σ) :
     ∃ τ : SmoothTwoForm IM M, hD.IsCouplingTwoForm A σ τ := by
+  -- The model fibre is nonempty and carries a nondegenerate form, so its dimension is even.
+  obtain ⟨k, hk⟩ := even_iff_two_dvd.1 hσ.isNondegenerate.even_finrank
   have ho := hAσ.mono
     (SmoothForm.diffeomorphStabilizer_le_orientationPreservingSubgroup hσ.isNondegenerate hk)
   -- A connection two-form `τ` of `hD`, and normalized forms `τ₀ c` closed over `V c ∋ c`.
@@ -184,15 +186,12 @@ theorem exists_isClosed_iff_and_existsUnique_isCouplingTwoForm [CompactSpace M]
         β.IsClosed ∧ τ' = τ + SmoothForm.mpullback proj hA.contMDiff_proj β := by
   have hfp : IsProperMap proj := hA.contMDiff_proj.continuous.isProperMap
   -- The model fibre is nonempty and carries a nondegenerate form, so its dimension is even.
-  obtain ⟨y⟩ := (inferInstance : Nonempty F)
-  obtain ⟨k, hk⟩ := (hσ.isNondegenerate.symplecticFormAt y).even_finrank
-  -- `TangentSpace IF y` is `EF` by definition, so `hk` is a statement about `EF`.
-  replace hk : Module.finrank ℝ EF = 2 * k := hk.trans (two_mul k).symm
+  obtain ⟨k, hk⟩ := even_iff_two_dvd.1 hσ.isNondegenerate.even_finrank
   have ho := hAσ.mono
     (SmoothForm.diffeomorphStabilizer_le_orientationPreservingSubgroup hσ.isNondegenerate hk)
   have hex (hH : hD.HasHamiltonianDiscHolonomy A σ) :
       ∃ τ : SmoothTwoForm IM M, hD.IsCouplingTwoForm A σ τ :=
-    exists_isCouplingTwoForm_of_hasHamiltonianCurvature hA hAσ hσ hk hS
+    exists_isCouplingTwoForm_of_hasHamiltonianCurvature hA hAσ hσ hS
       (hasHamiltonianCurvature_of_hasHamiltonianDiscHolonomy hσ hfp hA hAσ hS hH)
   refine ⟨⟨?_, fun hH ↦ ?_⟩, fun hH ↦ ?_, fun τ τ' h hτ'c hτ' hτ'D ↦ ?_⟩
   · rintro ⟨τ, hτc, hτσ, rfl⟩
