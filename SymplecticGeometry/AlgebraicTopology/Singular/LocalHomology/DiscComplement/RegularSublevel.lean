@@ -7,6 +7,7 @@ module
 
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.DiscComplement.Basic
 import SymplecticGeometry.Geometry.Manifold.RegularValue.ChartBall
+import SymplecticGeometry.Topology.OpenPartialHomeomorph.Ball
 
 /-!
 # Regular sublevel sets around a coordinate disc and its complement

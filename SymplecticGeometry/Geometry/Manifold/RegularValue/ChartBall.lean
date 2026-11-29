@@ -8,13 +8,10 @@ module
 public import Mathlib.Analysis.InnerProductSpace.Calculus
 public import TauCeti.Geometry.Manifold.RegularValue
 import Mathlib.Analysis.Calculus.BumpFunction.InnerProduct
-import Mathlib.Analysis.Normed.Module.Connected
 import Mathlib.Geometry.Manifold.Algebra.LieGroup
-import SymplecticGeometry.Topology.OpenPartialHomeomorph.Compact
 import TauCeti.Geometry.Manifold.ContMDiff.ChartCutoff
 import TauCeti.Geometry.Manifold.LocalDiffeomorph.Basic
 import TauCeti.Geometry.Manifold.Morse.CriticalPoints
-import TauCeti.Topology.ConnectedComponents
 import TauCeti.Topology.OpenPartialHomeomorph.Basic
 
 /-!
@@ -47,12 +44,6 @@ ball, the open ball and the sphere follows the proof of Tau Ceti's
   ball, the open ball and the sphere.
 * `OpenPartialHomeomorph.exists_isRegularValue_compl_image_ball`: the same with `{g ≤ 0}` the
   complement of `e.symm '' ball c ρ` and `{g < 0}` that of `e.symm '' closedBall c ρ`.
-* `OpenPartialHomeomorph.frontier_symm_image_ball`: if `E` is a proper real normed space and
-  the closed ball lies in the target, the frontier of `e.symm '' ball c ρ` is the image of the
-  sphere.
-* `OpenPartialHomeomorph.isPreconnected_compl_symm_image_ball`: if moreover `dim E ≥ 2` and `M`
-  is preconnected, the complement of `e.symm '' ball c ρ` is preconnected, since its frontier is
-  the image of a sphere (`TauCeti.isPreconnected_compl_of_isPreconnected_frontier`).
 
 ## References
 
@@ -86,32 +77,6 @@ theorem isRegularPoint_norm_sub_sq_sub {y : E} (hy : y ≠ c) (t : ℝ) :
 end SymplecticGeometry
 
 namespace OpenPartialHomeomorph
-
-section Topology
-
-variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [ProperSpace E] {c : E} {ρ : ℝ}
-  {M : Type*} [TopologicalSpace M] [T2Space M] (e : OpenPartialHomeomorph M E)
-
-/-- The frontier of the image under `e.symm` of a ball of nonzero radius whose closure lies in the
-target of `e` is the image of its bounding sphere. -/
-theorem frontier_symm_image_ball (hρ : ρ ≠ 0) (hc : closedBall c ρ ⊆ e.target) :
-    frontier (e.symm '' ball c ρ) = e.symm '' sphere c ρ := by
-  rw [← closure_ball c hρ] at hc
-  rw [e.frontier_symm_image_of_isCompact isOpen_ball
-    ((closure_ball c hρ).symm ▸ isCompact_closedBall c ρ) hc, frontier_ball c hρ]
-
-/-- In a preconnected space, the complement of the image under `e.symm` of a ball of nonzero
-radius whose closure lies in the target of `e` is preconnected when `dim E ≥ 2`: the image is
-open and its frontier is the image of a sphere, which is connected. -/
-theorem isPreconnected_compl_symm_image_ball [PreconnectedSpace M] (hE : 1 < Module.rank ℝ E)
-    (hρ : ρ ≠ 0) (hc : closedBall c ρ ⊆ e.target) : IsPreconnected (e.symm '' ball c ρ)ᶜ := by
-  refine isPreconnected_compl_of_isPreconnected_frontier
-    (e.isOpen_image_symm_of_subset_target isOpen_ball (ball_subset_closedBall.trans hc)) ?_
-  rw [e.frontier_symm_image_ball hρ hc]
-  exact (isPreconnected_sphere hE c ρ).image _
-    (e.continuousOn_symm.mono (sphere_subset_closedBall.trans hc))
-
-end Topology
 
 variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
   {c : E} {ρ : ℝ} {M : Type*} [TopologicalSpace M] [ChartedSpace E M] [T2Space M]
