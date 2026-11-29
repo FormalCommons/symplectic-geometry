@@ -67,11 +67,11 @@ step adds the minima, whose cells are points, and the flow pulls the result back
 For a Morse function on a compact surface whose critical points off `⋃ i, D i` avoid the closure
 of `⋃ i, D i` and have index `0` or `1`, as when the `D i` are discs around the local maxima,
 these steps give a trivialization over a neighbourhood of the complement of `⋃ i, D i`
-(`SymplecticGeometry.exists_trivialization_compl_discs`). The proof is an induction on the
-number of critical values off `⋃ i, D i` up to a level `b`: with none, the band step starts from
-a level below the minimum of `f`, where the sublevel set is empty; otherwise the highest such
-value `v` is isolated among them, the induction covers the level just below `v`, the step
-across one critical level covers the level just above it, and the band step reaches `b`.
+(`SymplecticGeometry.exists_trivialization_compl_discs`). Its proof runs
+`TauCeti.IsMorse.band_induction` from a level below the minimum of `f`, where the sublevel set is
+empty, to a level above its maximum: the band step crosses the bands without critical points, and
+the step across one critical level crosses a thin band around each critical value, isolated by
+`TauCeti.IsMorse.exists_criticalPoints_inter_preimage_Icc_subset`.
 
 ## Main results
 
@@ -471,74 +471,47 @@ theorem exists_trivialization_compl_discs [CompactSpace B] [IsManifold 𝓘(ℝ,
       x ∉ closure (⋃ i, D i) ∧ manifoldMorseIndex 𝓘(ℝ, EB) f x ≠ 2) :
     ∃ e : Trivialization Z p, (⋃ i, D i)ᶜ ⊆ e.baseSet ∧
       e.IsContMDiffCoordChangeMem I 𝓘(ℝ, EB) A K := by
-  classical
   have : FiniteDimensional ℝ EB := Module.finite_of_finrank_pos (by rw [hdim]; norm_num)
   have hK : IsOpen (K : Set (Z ≃ₘ⟮IZ, IZ⟯ Z)) := hKc.isOpen
   have hfs : ContMDiff 𝓘(ℝ, EB) 𝓘(ℝ) ∞ f := hf.contMDiff
-  set W := ⋃ i, D i
-  -- The critical values of `f` off `W`.
-  have hV : (f '' (criticalPoints 𝓘(ℝ, EB) f \ W)).Finite :=
-    (hf.finite_criticalPoints.subset sdiff_subset).image f
-  set T := hV.toFinset
-  have hT {x : B} (hx : x ∉ W) (hd : mfderiv 𝓘(ℝ, EB) 𝓘(ℝ) f x = 0) : f x ∈ T :=
-    hV.mem_toFinset.2 ⟨x, ⟨mem_criticalPoints_iff_mfderiv_eq_zero.2 hd, hx⟩, rfl⟩
-  -- Induction on the number of critical values off `W` up to the level `b`.
-  have key (n : ℕ) : ∀ b : ℝ, (T.filter (· ≤ b)).card = n → ∃ e : Trivialization Z p,
-      f ⁻¹' Iic b \ W ⊆ e.baseSet ∧ e.IsContMDiffCoordChangeMem I 𝓘(ℝ, EB) A K := by
-    induction n using Nat.strong_induction_on with
-    | _ n ih =>
-    intro b hn
-    rcases (T.filter (· ≤ b)).eq_empty_or_nonempty with h | hne
-    · -- No critical value off `W` up to `b`: the band step from below the minimum of `f`.
-      obtain ⟨m, hm⟩ := (isCompact_range hfs.continuous).bddBelow
-      have hempty : f ⁻¹' Iic (min b (m - 1)) = ∅ := eq_empty_of_forall_notMem fun x hx ↦ by
-        linarith [hm (mem_range_self x), min_le_right b (m - 1), mem_Iic.1 hx]
-      exact exists_trivialization_sublevel_diff hA hAK hK hfs hD hDc hDfr (min_le_left b (m - 1))
-        (fun x hx _ hxb hd ↦ (Finset.eq_empty_iff_forall_notMem.1 h) (f x)
-          (Finset.mem_filter.2 ⟨hT hx hd, hxb⟩))
-        (A.trivAt (Classical.arbitrary B)) (by simp [hempty])
-        (hA.isContMDiffCoordChangeMem_trivAt hAK _)
-    -- The highest critical value `v` off `W` up to `b`, and a gap `ε` around it.
-    set v := (T.filter (· ≤ b)).max' hne
-    have hvT : v ∈ T.filter (· ≤ b) := Finset.max'_mem _ hne
-    have hvb : v ≤ b := (Finset.mem_filter.1 hvT).2
-    obtain ⟨ε, hε, hεO⟩ := Metric.isOpen_iff.1
-      ((T.erase v).finite_toSet.isClosed.isOpen_compl) v (by simp)
-    have hgap {w : ℝ} (hw : w ∈ T) (h₁ : v - ε / 2 ≤ w) (h₂ : w ≤ v + ε / 2) : w = v := by
-      by_contra hne'
-      refine hεO (Metric.mem_ball.2 ?_) (Finset.mem_coe.2 (Finset.mem_erase.2 ⟨hne', hw⟩))
-      rw [Real.dist_eq, abs_lt]
-      constructor <;> linarith
-    -- The trivialization below the gap, by induction.
-    have hlt : (T.filter (· ≤ v - ε / 2)).card < n := by
-      rw [← hn]
-      refine Finset.card_lt_card ⟨fun w hw ↦ Finset.mem_filter.2 ⟨(Finset.mem_filter.1 hw).1,
-        by linarith [(Finset.mem_filter.1 hw).2]⟩, fun hsub ↦ ?_⟩
-      have := (Finset.mem_filter.1 (hsub hvT)).2
-      linarith
-    obtain ⟨e₁, he₁b, he₁⟩ := ih _ hlt _ rfl
-    -- The step across the level `v`.
-    obtain ⟨e₂, he₂b, he₂⟩ := exists_trivialization_sublevel_diff_of_critical hdim hA hAK hKc
-      hKp hfs hD hDc hDfr (half_pos hε)
-      (fun x hx h₁ h₂ hd ↦ by
-        have hc := mem_criticalPoints_iff_mfderiv_eq_zero.2 hd
-        have hidx := manifoldMorseIndex_le_finrank (I := 𝓘(ℝ, EB)) (f := f) (x := x)
-        refine ⟨hgap (hT hx hd) h₁ h₂, (hcrit x hc hx).1,
-          hf.isManifoldNondegenerateCriticalPoint_of_mfderiv_eq_zero hd, ?_⟩
-        have := (hcrit x hc hx).2
-        omega)
-      e₁ he₁b he₁
-    rcases le_or_gt b (v + ε / 2) with hb | hb
-    · exact ⟨e₂, fun x hx ↦ he₂b ⟨(mem_Iic.1 hx.1).trans hb, hx.2⟩, he₂⟩
-    -- The band step from `v + ε / 2` up to `b`, which has no critical value off `W`.
-    exact exists_trivialization_sublevel_diff hA hAK hK hfs hD hDc hDfr hb.le
-      (fun x hx h₁ h₂ hd ↦ by
-        have := (T.filter (· ≤ b)).le_max' (f x) (Finset.mem_filter.2 ⟨hT hx hd, h₂⟩)
-        linarith)
-      e₂ he₂b he₂
+  -- `Q s`: some trivialization covers the part of `{f ≤ s}` off the sets `D i`.
+  let Q (s : ℝ) : Prop := ∃ e : Trivialization Z p,
+    f ⁻¹' Iic s \ ⋃ i, D i ⊆ e.baseSet ∧ e.IsContMDiffCoordChangeMem I 𝓘(ℝ, EB) A K
+  obtain ⟨m, hm⟩ := (isCompact_range hfs.continuous).bddBelow
   obtain ⟨b, hb⟩ := (isCompact_range hfs.continuous).bddAbove
-  obtain ⟨e, heb, he⟩ := key _ b rfl
-  exact ⟨e, fun x hx ↦ heb ⟨mem_Iic.2 (hb (mem_range_self x)), hx⟩, he⟩
+  have hmb : m - 1 ≤ b + 1 := by
+    linarith [hm (mem_range_self (Classical.arbitrary B)),
+      hb (mem_range_self (Classical.arbitrary B))]
+  -- Induction over the critical levels of `f` in `[m - 1, b + 1]`.
+  have hQ : Q (m - 1) → Q (b + 1) := by
+    refine hf.band_induction (P := fun s t _ ↦ Q s → Q t) hmb
+      (isClosed_Icc.preimage hfs.continuous).isCompact
+      (isRegularValue_of_notMem_range fun ⟨x, hx⟩ ↦ by linarith [hm (mem_range_self x)])
+      (isRegularValue_of_notMem_range fun ⟨x, hx⟩ ↦ by linarith [hb (mem_range_self x)]) ?_ ?_
+      (fun _ _ _ _ _ _ h₁ h₂ h ↦ h₂ (h₁ h))
+    · -- A band without critical points: the band step.
+      rintro s t hst - hnc ⟨e, heb, he⟩
+      exact exists_trivialization_sublevel_diff hA hAK hK hfs hD hDc hDfr hst
+        (fun x _ h₁ h₂ hd ↦ hnc x (mem_criticalPoints_iff_mfderiv_eq_zero.2 hd) ⟨h₁, h₂⟩)
+        e heb he
+    · -- A thin band around one critical level: the step across it.
+      rintro q - - - δ hδ hcpt
+      obtain ⟨ε, hε, hεδ, hsub⟩ := hf.exists_criticalPoints_inter_preimage_Icc_subset hδ hcpt
+      refine ⟨ε, hε, hεδ, fun ⟨e, heb, he⟩ ↦ ?_⟩
+      exact exists_trivialization_sublevel_diff_of_critical hdim hA hAK hKc hKp hfs hD hDc hDfr
+        hε (fun x hx h₁ h₂ hd ↦ by
+          have hc := mem_criticalPoints_iff_mfderiv_eq_zero.2 hd
+          have hidx := manifoldMorseIndex_le_finrank (I := 𝓘(ℝ, EB)) (f := f) (x := x)
+          refine ⟨hsub ⟨hc, h₁, h₂⟩, (hcrit x hc hx).1,
+            hf.isManifoldNondegenerateCriticalPoint_of_mfderiv_eq_zero hd, ?_⟩
+          have := (hcrit x hc hx).2
+          omega)
+        e heb he
+  -- Below `m - 1` the sublevel set is empty, so any chart of `A` starts the induction.
+  obtain ⟨e, heb, he⟩ := hQ ⟨A.trivAt (Classical.arbitrary B),
+    fun x hx ↦ absurd (mem_Iic.1 hx.1) (by linarith [hm (mem_range_self x)]),
+    hA.isContMDiffCoordChangeMem_trivAt hAK _⟩
+  exact ⟨e, fun x hx ↦ heb ⟨mem_Iic.2 ((hb (mem_range_self x)).trans (by linarith)), hx⟩, he⟩
 
 end CriticalLevel
 
