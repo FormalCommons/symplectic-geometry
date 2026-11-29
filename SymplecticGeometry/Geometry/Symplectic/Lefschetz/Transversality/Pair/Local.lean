@@ -16,7 +16,7 @@ import SymplecticGeometry.Analysis.InnerProductSpace.PiL2
 import SymplecticGeometry.Analysis.Complex.Wirtinger.Basic
 import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.LocalTransversality
 import TauCeti.Analysis.InnerProductSpace.PiL2
-import TauCeti.Analysis.Normed.Lp.PiLp.Basic
+import SymplecticGeometry.Analysis.Normed.Lp.PiLp
 
 /-!
 # Local quantitative transversality for maps to `ℂ²`
@@ -231,10 +231,8 @@ private theorem norm_conjWirtingerDeriv_transPart_le
     have hε : 0 ≤ ε := (norm_nonneg _).trans (hε0 p.1)
     gcongr
     exact norm_zPart_le v
-  calc _ ≤ ∑ p, ‖conjWirtingerDeriv (transPart f) x v p‖ := PiLp.norm_le_sum_norm _
-    _ ≤ ∑ _p : Fin 2 × Option σ, (3 * Fintype.card σ + 1) * ε * ‖v‖ :=
-        Finset.sum_le_sum fun p _ ↦ hcoord p
-    _ = _ := by simp [Fintype.card_prod, Fintype.card_option]
+  exact (PiLp.norm_le_card_mul_of_norm_apply_le hcoord).trans_eq
+    (by simp [Fintype.card_prod, Fintype.card_option])
 
 /-- The compact set `‖z‖ ≤ 1`, `|λ| ≤ 2`, `|v_j| ≤ 2` of the parameter space. -/
 private def paramSet : Set (EuclideanSpace ℂ (σ ⊕ Option σ)) :=
@@ -258,10 +256,8 @@ private theorem isCompact_paramSet : IsCompact (paramSet (σ := σ)) := by
         continuous_const)
   refine Metric.isCompact_of_isClosed_isBounded hclosed
     (isBounded_iff_forall_norm_le.2 ⟨2 * Fintype.card (σ ⊕ Option σ), fun x hx ↦ ?_⟩)
-  calc ‖x‖ ≤ ∑ d, ‖x d‖ := PiLp.norm_le_sum_norm x
-    _ ≤ ∑ _d : σ ⊕ Option σ, (2 : ℝ) :=
-        Finset.sum_le_sum fun d _ ↦ norm_apply_le_of_mem_paramSet hx d
-    _ = _ := by simp [mul_comm]
+  exact (PiLp.norm_le_card_mul_of_norm_apply_le (norm_apply_le_of_mem_paramSet hx)).trans_eq
+    (mul_comm _ _)
 
 omit [DecidableEq σ] in
 private theorem bounds_of_mem_thickening {x : EuclideanSpace ℂ (σ ⊕ Option σ)}
@@ -319,17 +315,14 @@ private theorem norm_transPart_sub_holoPart_le
     ‖transPart f x - holoPart k x‖ ≤ 20 * (Fintype.card σ + 1) * (3 * Fintype.card σ + 1) := by
   obtain ⟨hzx, hxd⟩ := bounds_of_mem_thickening hx
   have hz2 : ‖zPart x‖ ≤ 2 := by rw [mem_ball_zero_iff] at hzx; linarith
-  calc ‖transPart f x - holoPart k x‖ ≤ ∑ q, ‖(transPart f x - holoPart k x) q‖ :=
-        PiLp.norm_le_sum_norm _
-    _ ≤ ∑ _q : Fin 2 × Option σ, (10 * (3 * Fintype.card σ + 1) : ℝ) :=
-        Finset.sum_le_sum fun q _ ↦ by
-          rw [PiLp.sub_apply, transPart_apply]
-          refine (norm_sub_le _ _).trans ?_
-          have h1 := (PiLp.norm_apply_le _ q.2).trans
-            (norm_transversalityMap_le (hf01 q.1).1 (hf01 q.1).2 hz2)
-          have h2 := norm_holoPart_le (k := k) hxd q
-          linarith
-    _ = _ := by simp [Fintype.card_prod, Fintype.card_option]; ring
+  refine (PiLp.norm_le_card_mul_of_norm_apply_le (B := 10 * (3 * Fintype.card σ + 1))
+    fun q ↦ ?_).trans_eq (by simp [Fintype.card_prod, Fintype.card_option]; ring)
+  rw [PiLp.sub_apply, transPart_apply]
+  refine (norm_sub_le _ _).trans ?_
+  have h1 := (PiLp.norm_apply_le _ q.2).trans
+    (norm_transversalityMap_le (hf01 q.1).1 (hf01 q.1).2 hz2)
+  have h2 := norm_holoPart_le (k := k) hxd q
+  linarith
 
 /-- Row `i` of `G_k(x) - w`, for `x = (z, λ, v)` with `|z| ≤ 1`, is bounded by `n + 2` times the
 larger of `|f_w(z)_i|` and the norm of row `i` of `∂f_w(z)` minus row `i` of the rank-one matrix of
@@ -698,24 +691,19 @@ private theorem conjWirtingerDeriv_comp_complexToRealEuclideanIsometry_bounds
   have hFi (i : Fin 2) : (fun x ↦ F x i) = (fun z ↦ f z i) ∘ e := rfl
   refine ⟨opNorm_le_bound _ (by positivity) fun v ↦ ?_,
     fun b ↦ opNorm_le_bound _ (by positivity) fun v ↦ ?_⟩
-  · calc ‖conjWirtingerDeriv F u v‖ ≤ ∑ i, ‖conjWirtingerDeriv F u v i‖ :=
-          PiLp.norm_le_sum_norm _
-      _ ≤ ∑ _i : Fin 2, ε * ‖v‖ := Finset.sum_le_sum fun i _ ↦ by
-          rw [conjWirtingerDeriv_euclidean_apply (hu.differentiableAt two_ne_zero), hFi]
-          refine (le_opNorm _ v).trans (mul_le_mul_of_nonneg_right ?_ (norm_nonneg _))
-          rw [norm_conjWirtingerDeriv_comp_complexToRealEuclideanIsometry]
-          exact (hdbar i).1
-      _ = 2 * ε * ‖v‖ := by rw [Fin.sum_univ_two]; ring
-  · calc ‖fderiv ℝ (fun y ↦ conjWirtingerDeriv F y b) u v‖ ≤
-          ∑ i, ‖fderiv ℝ (fun y ↦ conjWirtingerDeriv F y b) u v i‖ :=
-          PiLp.norm_le_sum_norm _
-      _ ≤ ∑ _i : Fin 2, ε * ‖b‖ * ‖v‖ := Finset.sum_le_sum fun i _ ↦ by
-          rw [fderiv_conjWirtingerDeriv_euclidean_apply hu, hFi]
-          refine (le_opNorm _ v).trans (mul_le_mul_of_nonneg_right ?_ (norm_nonneg _))
-          rw [norm_fderiv_conjWirtingerDeriv_comp_complexToRealEuclideanIsometry_apply,
-            ← LinearIsometryEquiv.norm_map e b]
-          exact (hdbar i).2 (e b)
-      _ = 2 * ε * ‖b‖ * ‖v‖ := by rw [Fin.sum_univ_two]; ring
+  · refine (PiLp.norm_le_card_mul_of_norm_apply_le (B := ε * ‖v‖) fun i ↦ ?_).trans_eq
+      (by simp; ring)
+    rw [conjWirtingerDeriv_euclidean_apply (hu.differentiableAt two_ne_zero), hFi]
+    refine (le_opNorm _ v).trans (mul_le_mul_of_nonneg_right ?_ (norm_nonneg _))
+    rw [norm_conjWirtingerDeriv_comp_complexToRealEuclideanIsometry]
+    exact (hdbar i).1
+  · refine (PiLp.norm_le_card_mul_of_norm_apply_le (B := ε * ‖b‖ * ‖v‖) fun i ↦ ?_).trans_eq
+      (by simp; ring)
+    rw [fderiv_conjWirtingerDeriv_euclidean_apply hu, hFi]
+    refine (le_opNorm _ v).trans (mul_le_mul_of_nonneg_right ?_ (norm_nonneg _))
+    rw [norm_fderiv_conjWirtingerDeriv_comp_complexToRealEuclideanIsometry_apply,
+      ← LinearIsometryEquiv.norm_map e b]
+    exact (hdbar i).2 (e b)
 
 /-- **Local quantitative transversality for maps to `ℂ²` on `StdSpace ι`.** For every `A ≥ 1`
 there are an exponent `p > 0` and `δ₀ > 0`, depending only on `A` and `n = card ι`, such that the

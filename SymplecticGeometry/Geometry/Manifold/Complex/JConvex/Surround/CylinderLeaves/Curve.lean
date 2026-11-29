@@ -64,7 +64,8 @@ for a nondecreasing `ρ` (`isConvexShapeOverRAt_of_deriv_nonneg`):
 For the curve, where it is `c u + Q` or `c u + P u` near `R`
 (`SymplecticGeometry.isConvexShapeOverRAt_cylinderCurve_iff_add_left`,
 `SymplecticGeometry.isConvexShapeOverRAt_cylinderCurve_iff_add_right`):
-`SymplecticGeometry.isConvexShapeOverRAt_cylinderCurve_of_le_div_two` on the bend of `c u + Q`,
+`isConvexShapeOverRAt_cylinderCurve_of_le_of_iteratedDeriv_two_le_one_div_two_mul`
+on the bend of `c u + Q`,
 `SymplecticGeometry.isConvexShapeOverRAt_cylinderCurve_of_iteratedDeriv_two_le` on the bend of
 `c u + P u`, with the bound `(P u)'' ≤ 1 / (2 (δ / 32 + P u))` and `0 < c u ≤ δ / 32`, and
 `SymplecticGeometry.isConvexShapeOverRAt_cylinderCurve_of_iteratedDeriv_two_nonpos_left` and
@@ -301,17 +302,17 @@ theorem isConvexShapeOverRAt_cylinderCurve_iff_add_right {w : ℝ} (hw : 0 < w) 
   exact ⟨fun h ↦ h.congr_of_eventuallyEq he.symm, fun h ↦ h.congr_of_eventuallyEq he⟩
 
 /-- On the bend of `c u + Q`, where the curve is `c u + Q` near `R`: it satisfies the criterion
-over `R` if `0 < c u + Q R ≤ R_q / 2`, `0 ≤ Q' R ≤ 1 / 2`, `Q'' R ≤ 1 / (2 R_q)` and
+over `R` if `0 < c u + Q R ≤ R_q`, `0 ≤ Q' R ≤ 1 / 2`, `Q'' R ≤ 1 / (2 R_q)` and
 `R_q ≤ R`. -/
-theorem isConvexShapeOverRAt_cylinderCurve_of_le_div_two {w : ℝ} (hw : 0 < w) (c : ℝ → ℝ)
-    {V Q : ℝ → ℝ} {P : ℝ → ℝ → ℝ} {u R R_q : ℝ} (hV : 2 * w ≤ V u)
+theorem isConvexShapeOverRAt_cylinderCurve_of_le_of_iteratedDeriv_two_le_one_div_two_mul {w : ℝ}
+    (hw : 0 < w) (c : ℝ → ℝ) {V Q : ℝ → ℝ} {P : ℝ → ℝ → ℝ} {u R R_q : ℝ} (hV : 2 * w ≤ V u)
     (h : ∀ᶠ R' in 𝓝 R, Q R' + 2 * w ≤ P u R' + V u) (hq : 0 < c u + Q R)
-    (hqR_q : c u + Q R ≤ R_q / 2) (hd : 0 ≤ deriv Q R) (hd' : deriv Q R ≤ 1 / 2)
+    (hqR_q : c u + Q R ≤ R_q) (hd : 0 ≤ deriv Q R) (hd' : deriv Q R ≤ 1 / 2)
     (he : iteratedDeriv 2 Q R ≤ 1 / (2 * R_q)) (hR : R_q ≤ R) :
     IsConvexShapeOverRAt (cylinderCurve w c V Q P u) R := by
   refine (isConvexShapeOverRAt_cylinderCurve_iff_add_left hw c hV h).2 ?_
-  refine isConvexShapeOverRAt_of_le_of_iteratedDeriv_two_le_one_div_two_mul (R_q := R_q) hq
-    (hqR_q.trans (by linarith)) ?_ ?_ ?_ hR <;>
+  refine isConvexShapeOverRAt_of_le_of_iteratedDeriv_two_le_one_div_two_mul hq hqR_q ?_ ?_ ?_
+    hR <;>
     simpa only [deriv_const_add, iteratedDeriv_const_add two_pos]
 
 /-- On a straight part of `c u + Q`, where the curve is `c u + Q` near `R` and `Q'' R ≤ 0`: it
