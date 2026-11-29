@@ -56,7 +56,8 @@ area forms (`TauCeti.SmoothTwoForm.exists_diffeomorph_prod_mpullback_eq_of_integ
 gives a diffeomorphism `(p, x) ↦ (p, χ_p x)` of `U × F` with `χ_p^* σ_p = σ₀` and each `χ_p`
 preserving `o`. The new chart is `e` followed by its inverse
 (`Bundle.Trivialization.transFiberwiseHomeomorph`), and its coordinate changes with the charts
-of `A` preserve `o`, since those of `A` and the `χ_p` do.
+of `A` preserve `o`, since those of `A` and the `χ_p` do
+(`Bundle.Trivialization.IsContMDiffCoordChangeMem.transFiberwiseHomeomorph`).
 
 Taking one such chart at each point of the base gives a smooth atlas with the base sets of `A`
 along which `τ` restricts to `σ₀` (`TauCeti.MapFiber.Atlas.exists_symplecticAtlas_of_oriented`).
@@ -217,15 +218,14 @@ theorem exists_trivialization_mpullback_fiberInclusionMap_eq [T2Space B]
       o.IsPositive (SmoothForm.mpullback _ ((A.trivAt b).contMDiff_fiberInclusionMap
           (hA.contMDiffOn_trivAt_symm b) hb') τ).val ∧
       hA.fiberInclusionIntegral o hb' τ = integralTopForm o σ₀.val) :
-    ∃ e : Trivialization F proj, ContMDiffOn IM (IB.prod IF) ∞ e e.source ∧
-      ContMDiffOn (IB.prod IF) IM ∞ e.toOpenPartialHomeomorph.symm e.target ∧
-      e.baseSet = (A.trivAt b).baseSet ∧
+    ∃ e : Trivialization F proj, e.baseSet = (A.trivAt b).baseSet ∧
       (∀ b' (hb' : b' ∈ e.baseSet),
         TauCeti.mpullback IF IM (e.fiberInclusionMap hb') τ.val = σ₀.val) ∧
-      e.CoordChangeMem A (Diffeomorph.orientationPreservingSubgroup (n := ∞) (by simp) o) := by
+      e.IsContMDiffCoordChangeMem IM IB A
+        (Diffeomorph.orientationPreservingSubgroup (n := ∞) (by simp) o) := by
   set e := A.trivAt b
-  have he := hA.contMDiffOn_trivAt b
-  have he_symm := hA.contMDiffOn_trivAt_symm b
+  have he := hA.isContMDiffCoordChangeMem_trivAt hH b
+  have he_symm := he.contMDiffOn_symm
   set U : TopologicalSpace.Opens B := e.baseSetOpens
   have hU : (U : Set B) ⊆ e.baseSet := e.coe_baseSetOpens.subset
   -- The fibre forms `σ_p` over `U` are the slices of one form on `U × F`, and Moser's theorem
@@ -239,27 +239,20 @@ theorem exists_trivialization_mpullback_fiberInclusionMap_eq [T2Space B]
   have hΦ' (q : U × F) : Φ.toHomeomorph q = (q.1, (χ q.1).toHomeomorph q.2) := hΦ q
   refine ⟨e.transFiberwiseHomeomorph hU Φ.toHomeomorph.symm
       (Homeomorph.fst_symm_apply_of_apply_eq_prodMk hΦ'),
-    e.contMDiffOn_transFiberwiseHomeomorph hU _ _ he Φ.symm.contMDiff,
-    e.contMDiffOn_transFiberwiseHomeomorph_symm hU _ _ he_symm Φ.contMDiff,
     (Trivialization.transFiberwiseHomeomorph_baseSet ..).trans e.coe_baseSetOpens,
-    fun b' hb' ↦ ?_, Trivialization.coordChangeMem_iff.2 fun c x hx hc ↦ ?_⟩
-  · have hb : b' ∈ U := by rwa [Trivialization.transFiberwiseHomeomorph_baseSet] at hb'
-    refine (SmoothForm.mpullback_eq_iff (Trivialization.contMDiff_fiberInclusionMap _
-      (e.contMDiffOn_transFiberwiseHomeomorph_symm hU Φ.toHomeomorph.symm
-        (Homeomorph.fst_symm_apply_of_apply_eq_prodMk hΦ') he_symm Φ.contMDiff) hb')).1 ?_
-    rw [SmoothForm.mpullback_congr _
-      ((e.contMDiff_fiberInclusionMap he_symm (hU hb)).comp (χ ⟨b', hb⟩).contMDiff)
-      (by rw [e.coe_fiberInclusionMap_transFiberwiseHomeomorph_symm hU
-          (χ := fun p ↦ (χ p).toHomeomorph) hΦ' hb,
-        Diffeomorph.coe_toHomeomorph]),
-      ← SmoothForm.mpullback_mpullback _ _ (χ ⟨b', hb⟩).contMDiff]
-    exact hχ ⟨b', hb⟩
-  · rw [Trivialization.transFiberwiseHomeomorph_baseSet] at hx
-    obtain ⟨ψ, hψ, hψe⟩ := hasStructureGroup_iff.1 hH b c x (hU hx) hc
-    refine ⟨ψ * χ ⟨x, hx⟩, mul_mem hψ (hχo _), ?_⟩
-    rw [Trivialization.coordChange_transFiberwiseHomeomorph_symm_left e hU
-      (χ := fun p ↦ (χ p).toHomeomorph) hΦ' _ hx,
-      Diffeomorph.coe_mul, hψe, Diffeomorph.coe_toHomeomorph]
+    fun b' hb' ↦ ?_, he.transFiberwiseHomeomorph hU (χ := fun p ↦ ⟨χ p, hχo p⟩) hΦ'
+      Φ.contMDiff Φ.symm.contMDiff⟩
+  have hb : b' ∈ U := by rwa [Trivialization.transFiberwiseHomeomorph_baseSet] at hb'
+  refine (SmoothForm.mpullback_eq_iff (Trivialization.contMDiff_fiberInclusionMap _
+    (e.contMDiffOn_transFiberwiseHomeomorph_symm hU Φ.toHomeomorph.symm
+      (Homeomorph.fst_symm_apply_of_apply_eq_prodMk hΦ') he_symm Φ.contMDiff) hb')).1 ?_
+  rw [SmoothForm.mpullback_congr _
+    ((e.contMDiff_fiberInclusionMap he_symm (hU hb)).comp (χ ⟨b', hb⟩).contMDiff)
+    (by rw [e.coe_fiberInclusionMap_transFiberwiseHomeomorph_symm hU
+        (χ := fun p ↦ (χ p).toHomeomorph) hΦ' hb,
+      Diffeomorph.coe_toHomeomorph]),
+    ← SmoothForm.mpullback_mpullback _ _ (χ ⟨b', hb⟩).contMDiff]
+  exact hχ ⟨b', hb⟩
 
 /-- **A symplectic atlas for an oriented surface fibration.** Let `A` be a smooth atlas of
 `proj : M → B`, over a Hausdorff boundaryless base modelled on a finite-dimensional space, whose
@@ -283,13 +276,14 @@ theorem exists_symplecticAtlas_of_oriented [T2Space B] [BoundarylessManifold IB 
       A'.HasStructureGroup (SmoothForm.diffeomorphStabilizer σ₀) ∧ A'.RestrictsTo σ₀ τ ∧
       A.CoordChangeMem A' (Diffeomorph.orientationPreservingSubgroup (n := ∞) (by simp) o) ∧
       ∀ b, (A'.trivAt b).baseSet = (A.trivAt b).baseSet := by
-  choose e he he_symm hbase hτe hce using fun b ↦
+  choose e hbase hτe he using fun b ↦
     exists_trivialization_mpullback_fiberInclusionMap_eq hA hH hσ₀ b (hτ b)
   let A' : Atlas F proj := ⟨e, fun b ↦ hbase b ▸ A.mem_baseSet_trivAt b⟩
-  have hA' : A'.IsContMDiff ∞ IB IF IM := ⟨he, he_symm⟩
+  have hA' : A'.IsContMDiff ∞ IB IF IM :=
+    ⟨fun b ↦ (he b).contMDiffOn, fun b ↦ (he b).contMDiffOn_symm⟩
   have hτ' : A'.RestrictsTo σ₀ τ := restrictsTo_iff.2 hτe
   exact ⟨A', hA', hτ'.hasStructureGroup hA', hτ',
-    (coordChangeMem_iff_forall_coordChangeMem_trivAt.2 hce).symm, hbase⟩
+    (coordChangeMem_iff_forall_coordChangeMem_trivAt.2 fun b ↦ (he b).coordChangeMem).symm, hbase⟩
 
 end TauCeti.MapFiber.Atlas
 
