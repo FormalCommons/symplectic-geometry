@@ -12,6 +12,7 @@ import SymplecticGeometry.Geometry.Diffeomorphism.Diffeotopy.Pullback
 import SymplecticGeometry.Geometry.Diffeomorphism.Diffeotopy.Support
 import SymplecticGeometry.Geometry.Manifold.Flow.Complete
 import SymplecticGeometry.Geometry.Manifold.Instances.Icc
+import SymplecticGeometry.Data.Set.Pairwise.Index
 import SymplecticGeometry.Geometry.Manifold.RegularValue.CriticalSet
 import SymplecticGeometry.Topology.LocallyFinite
 import TauCeti.Geometry.Manifold.ContMDiff.MFDeriv
@@ -764,20 +765,9 @@ theorem IsWeinsteinStructure.exists_isWeinsteinHomotopy_of_locallyFinite
     (hW.isCompleteVectorField.subset_of_forall_isMIntegralCurve
       (hW.contMDiff_field.of_le (by simp)) zero_le_one (hXU j))
   -- The index of the model at each point.
-  set c : M → Option ι := fun x ↦ if h : ∃ i, x ∈ K i then some h.choose else none with hc
-  have hc_of_mem {i : ι} {x : M} (hx : x ∈ K i) : c x = some i := by
-    simp only [hc]
-    split
-    · next h =>
-      rw [Option.some.injEq]
-      by_contra hne
-      exact (hKd hne).ne_of_mem h.choose_spec hx rfl
-    · next h => exact absurd ⟨i, hx⟩ h
-  have hc_of_notMem {x : M} (hx : x ∉ ⋃ i, K i) : c x = none := by
-    simp only [hc]
-    split
-    · next h => exact absurd (mem_iUnion.2 ⟨_, h.choose_spec⟩) hx
-    · rfl
+  set c : M → Option ι := Set.indexOf K
+  have hc_of_mem {i : ι} {x : M} (hx : x ∈ K i) : c x = some i := Set.indexOf_of_mem hKd hx
+  have hc_of_notMem {x : M} (hx : x ∉ ⋃ i, K i) : c x = none := Set.indexOf_of_notMem hx
   -- Near each point, the glued family is one of the models, since `K` is locally finite.
   have hloc (x : M) : ∃ o, ∀ᶠ y in 𝓝 x, ∀ t,
       Y (c y) t y = Y o t y ∧ G (c y) t y = G o t y := by
