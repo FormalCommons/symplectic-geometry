@@ -5,8 +5,10 @@ Authors: The FormalCommons contributors
 -/
 module
 
+public import Mathlib.Analysis.Calculus.ContDiff.Defs
 public import Mathlib.Analysis.Calculus.FDeriv.Basic
 public import Mathlib.Analysis.InnerProductSpace.PiL2
+import Mathlib.Analysis.Calculus.ContDiff.Operations
 import Mathlib.Analysis.Calculus.FDeriv.Linear
 import Mathlib.Analysis.InnerProductSpace.Dual
 import SymplecticGeometry.Analysis.Calculus.FDeriv.ContinuousLinearMap
@@ -88,7 +90,8 @@ basis is nonzero.
 * `EuclideanSpace.differentiableAt_clm_iff`: a map `T` into the `𝕜`-linear operators on
   `EuclideanSpace 𝕜 ι` is differentiable over `𝕜'` at `x` if and only if its columns
   `y ↦ T y eₖ` are. The proof writes `T y` as a sum of rank-one operators with Tau Ceti's
-  `Module.Basis.sum_coord_smulRight`.
+  `Module.Basis.sum_coord_smulRight`. `EuclideanSpace.contDiffAt_clm_iff` is the same
+  criterion for `C^n` maps, with the same proof.
 * `EuclideanSpace.norm_fderiv_clm_le_sum_norm_fderiv_apply_single`: `‖DT(x)‖` is at most the
   sum over `k` of the norms of the derivatives of the columns, by the library's
   `DifferentiableAt.fderiv_clm_apply_const_apply`.
@@ -381,6 +384,25 @@ theorem differentiableAt_clm_iff [Finite ι] :
     (h k)
 
 variable [Fintype ι]
+
+/-- A map into the `𝕜`-linear operators on `EuclideanSpace 𝕜 ι` is `C^n` over `𝕜'` at `x` if and
+only if each of its columns `y ↦ T y eₖ` is. -/
+theorem contDiffAt_clm_iff {n : WithTop ℕ∞} :
+    ContDiffAt 𝕜' n T x ↔
+      ∀ k, ContDiffAt 𝕜' n (fun y ↦ T y (EuclideanSpace.single k (1 : 𝕜))) x := by
+  refine ⟨fun hT k ↦ ?_, fun h ↦ ?_⟩
+  · exact ((ContinuousLinearMap.apply 𝕜 W (EuclideanSpace.single k (1 : 𝕜))).restrictScalars
+      𝕜').contDiff.contDiffAt.comp x hT
+  set b := (EuclideanSpace.basisFun ι 𝕜).toBasis
+  have hb (k : ι) : b k = EuclideanSpace.single k 1 := by simp [b]
+  have hT : T = fun y ↦ ∑ k, ContinuousLinearMap.smulRightL 𝕜 𝕜 𝕜 _ W
+      (LinearMap.toContinuousLinearMap (b.coord k)) (T y (EuclideanSpace.single k 1)) := by
+    funext y
+    simpa [hb] using (b.sum_coord_smulRight (T y)).symm
+  rw [hT]
+  exact ContDiffAt.sum fun k _ ↦ ((ContinuousLinearMap.smulRightL 𝕜 𝕜 𝕜 _ W
+    (LinearMap.toContinuousLinearMap (b.coord k))).restrictScalars 𝕜').contDiff.contDiffAt.comp
+    x (h k)
 
 /-- The derivative over `𝕜'` of a map `T` into the `𝕜`-linear operators on `EuclideanSpace 𝕜 ι`
 has norm at most the sum of the norms of the derivatives of its columns `y ↦ T y eₖ`. -/

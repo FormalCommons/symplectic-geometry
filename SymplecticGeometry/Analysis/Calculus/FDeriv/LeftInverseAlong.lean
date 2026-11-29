@@ -6,7 +6,10 @@ Authors: The FormalCommons contributors
 module
 
 public import Mathlib.Analysis.Complex.Basic
+public import Mathlib.Analysis.Calculus.ContDiff.Defs
 public import TauCeti.Analysis.Calculus.LeftInverseAlong
+import Mathlib.Analysis.Calculus.ContDiff.Operations
+import TauCeti.Analysis.Normed.Operator.Splitting.RangeComplement
 
 /-!
 # Derivative of a left inverse along a fixed projection
@@ -30,6 +33,9 @@ apply to such a family; here the complex derivative is restricted to `ℝ` and c
   `DifferentiableAt.fderiv_leftInverseAlong_of_complex`,
   `DifferentiableAt.norm_fderiv_leftInverseAlong_of_complex_apply_le`: the real derivative of
   `y ↦ (M y).leftInverseAlong P` and the bound `‖K‖ ^ 2 ‖DM(v)‖` on it.
+* `ContDiffAt.leftInverseAlong_of_complex`: the left inverses of a family `M` that is `C^n`
+  over `ℝ` are `C^n` over `ℝ`. Tau Ceti's `ContDiffAt.leftInverseAlong`, for the identity family
+  over `ℂ`, is restricted to `ℝ` and composed with `M`.
 -/
 
 public section
@@ -99,6 +105,13 @@ theorem DifferentiableAt.norm_fderiv_leftInverseAlong_of_complex_apply_le
   rw [hM.fderiv_leftInverseAlong_of_complex h, norm_neg]
   grw [opNorm_comp_le, opNorm_comp_le]
   exact le_of_eq (by ring)
+
+/-- The left inverses `y ↦ (M y).leftInverseAlong P` of a family `M` of complex-linear operators
+that is `C^n` over `ℝ` at `z` are `C^n` over `ℝ` at `z`, where `P ∘L M z` is invertible. -/
+theorem ContDiffAt.leftInverseAlong_of_complex {n : WithTop ℕ∞} (hM : ContDiffAt ℝ n M z)
+    (h : (P ∘L M z).IsInvertible) :
+    ContDiffAt ℝ n (fun y ↦ (M y).leftInverseAlong P) z :=
+  ((contDiffAt_id.leftInverseAlong contDiffAt_const h).restrict_scalars ℝ).comp z hM
 
 end Complex
 
