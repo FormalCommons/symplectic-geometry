@@ -13,15 +13,15 @@ import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.ChartCha
 # Points where an asymptotically holomorphic section is large are far from its zeros
 
 Let `s` be an asymptotically holomorphic sequence of sections for rescaled unitary charts `D`
-(`SymplecticGeometry.RescaledUnitaryCharts.IsAsymptoticallyHolomorphic`). The `1`-jet of the
-reading of `s k` in the chart centred at any point is bounded on the unit ball by a constant that
-does not depend on `k` or on the centre
-(`SymplecticGeometry.RescaledUnitaryCharts.IsAsymptoticallyHolomorphic.exists_forall_jetNormAt_le`),
-so the norm of `s k` is Lipschitz there, uniformly. A point `b` at small rescaled distance from
-`a` reads in the chart centred at `a` as a vector of small norm
-(`SymplecticGeometry.RescaledUnitaryCharts.mem_source_and_norm_le_of_rescaledEDist_le`). Hence a
-lower bound `η` on `‖s k a‖` keeps `a` at rescaled distance at least a constant `c > 0` from every
-zero of `s k`, for `k` large.
+(`SymplecticGeometry.RescaledUnitaryCharts.IsAsymptoticallyHolomorphic`). Its `1`-jet bounds,
+uniform in `k` and in the centre, give a radius `R > 0` such that, for `k` large, the reading of
+`s k` in the chart centred at a point `a` with `η ≤ ‖s k a‖` has norm at least `η / 2` on the
+ball of radius `R`
+(`RescaledUnitaryCharts.IsAsymptoticallyHolomorphic.exists_eventually_half_le_norm_reading`).
+A point `b` at small rescaled distance from `a` reads in that chart as a vector of small norm
+(`SymplecticGeometry.RescaledUnitaryCharts.mem_source_and_norm_le_of_rescaledEDist_le`), so it
+cannot be a zero of `s k`. Hence a lower bound `η` on `‖s k a‖` keeps `a` at rescaled distance at
+least a constant `c > 0` from every zero of `s k`, for `k` large.
 
 ## Main results
 
@@ -74,51 +74,32 @@ theorem IsAsymptoticallyHolomorphic.exists_eventually_le_rescaledDist_of_le_norm
     {η : ℝ} (hη : 0 < η) :
     ∃ c > 0, ∀ᶠ k : ℕ in Filter.atTop, ∀ a b : M, η ≤ ‖s k a‖ → s k b = 0 →
       c ≤ rescaledDist I k a b := by
-  obtain ⟨B, hB0, hB⟩ := IsAsymptoticallyHolomorphic.exists_forall_jetNormAt_le D hg hJ hα hρ₀ hs
-    1 1
+  obtain ⟨R, hR, hR'⟩ :=
+    hs.exists_eventually_half_le_norm_reading D hg hJ hα hρ₀ hη
   obtain ⟨ρ₁, hρ₁, hρ₁₀, hcmp⟩ := D.exists_forall_isComparisonRadius hρ₀
-  -- Points within `δ` of the centre in the chart lie in the unit ball, where the norm of the
-  -- reading moves by less than `η`.
-  set δ := min 1 (η / (B + 1))
-  have hδ : 0 < δ := lt_min one_pos (by positivity)
   have h2 : √2 < 2 := by
     rw [Real.sqrt_lt' two_pos]
     norm_num
-  refine ⟨δ / 2, half_pos hδ, ?_⟩
-  filter_upwards [hB, Real.eventually_lt_mul_sqrt (√2 * (δ / 2)) hρ₁,
-    Filter.eventually_ge_atTop k₀] with k hBk hkρ hk a b ha hb
+  refine ⟨R / 2, half_pos hR, ?_⟩
+  filter_upwards [hR', Real.eventually_lt_mul_sqrt (√2 * (R / 2)) hρ₁,
+    Filter.eventually_ge_atTop k₀] with k hRk hkρ hk a b ha hb
   by_contra! hab
-  set f := D.reading k a (s k)
-  -- `b` reads as a point `z` of norm less than `δ` in the chart centred at `a`.
+  -- `b` reads as a point of the ball of radius `R` in the chart centred at `a`.
   have hrρ : rescaledDist I k a b < (√2)⁻¹ * (ρ₁ * √k) := by
     rw [lt_inv_mul_iff₀ (by positivity)]
-    calc √2 * rescaledDist I k a b < √2 * (δ / 2) := by gcongr
+    calc √2 * rescaledDist I k a b < √2 * (R / 2) := by gcongr
       _ < ρ₁ * √k := hkρ
   obtain ⟨hbs, hzn⟩ := D.mem_source_and_norm_le_of_rescaledEDist_le hg hρ₁₀ hk a (hcmp hk a)
     (rescaledDist_nonneg I k a b) hrρ (by rw [ofReal_rescaledDist, rescaledEDist_comm])
-  set z := D.chart k a b
-  have hzδ : ‖z‖ < δ := by
-    calc ‖z‖ ≤ √2 * rescaledDist I k a b := hzn
-      _ < 2 * (δ / 2) := by nlinarith [rescaledDist_nonneg I k a b, Real.sqrt_nonneg 2]
-      _ = δ := by ring
-  have hz1 : z ∈ ball (0 : StdSpace ι) 1 := mem_ball_zero_iff.2 (hzδ.trans_le (min_le_left _ _))
-  -- The mean value inequality on the unit ball, with the `1`-jet bound.
-  have hlip : ‖f z - f 0‖ ≤ B * ‖z - 0‖ :=
-    (convex_ball (0 : StdSpace ι) 1).norm_image_sub_le_of_norm_fderiv_le
-      (fun w hw ↦ (hBk a w hw).1.differentiableAt (by simp))
-      (fun w hw ↦ (norm_fderiv_le_jetNormAt le_rfl f w).trans (hBk a w hw).2.2.1)
-      (mem_ball_self one_pos) hz1
-  have hf0 : ‖f 0‖ = ‖s k a‖ := by rw [D.norm_reading, D.chart_symm_zero hk]
-  have hfz : ‖f z‖ = 0 := by
-    rw [D.norm_reading, PartialDiffeomorph.symm_toPartialEquiv, (D.chart k a).left_inv hbs, hb,
-      norm_zero]
-  have hBz : B * ‖z‖ < η := by
-    calc B * ‖z‖ ≤ B * δ := by gcongr
-      _ ≤ B * (η / (B + 1)) := by gcongr; exact min_le_right _ _
-      _ < (B + 1) * (η / (B + 1)) := by gcongr; linarith
-      _ = η := by field_simp
-  have := norm_sub_norm_le (f 0) (f z)
-  rw [norm_sub_rev, sub_zero] at hlip
+  have hzR : D.chart k a b ∈ ball (0 : StdSpace ι) R := by
+    rw [mem_ball_zero_iff]
+    calc ‖D.chart k a b‖ ≤ √2 * rescaledDist I k a b := hzn
+      _ < 2 * (R / 2) := by nlinarith [rescaledDist_nonneg I k a b, Real.sqrt_nonneg 2]
+      _ = R := by ring
+  -- There the reading has norm at least `η / 2`, but it is `‖s k b‖ = 0`.
+  have := hRk a ha _ hzR
+  rw [D.norm_reading, PartialDiffeomorph.symm_toPartialEquiv, (D.chart k a).left_inv hbs, hb,
+    norm_zero] at this
   linarith
 
 /-- **Points where a pair of asymptotically holomorphic sections is large are far from its common
