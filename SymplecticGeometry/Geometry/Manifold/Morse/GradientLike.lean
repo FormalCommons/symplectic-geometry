@@ -33,6 +33,7 @@ import SymplecticGeometry.Analysis.Normed.Operator.Functional
 import SymplecticGeometry.Geometry.Manifold.Riemannian.Gradient.Basic
 import SymplecticGeometry.Geometry.Manifold.Riemannian.NormedSpace
 import SymplecticGeometry.Algebra.Order.Field.Basic
+import SymplecticGeometry.Algebra.Order.Ring.Basic
 import SymplecticGeometry.Dynamics.Flow.OmegaLimit
 import SymplecticGeometry.Analysis.Convex.Mul
 import SymplecticGeometry.Topology.Compactness.Compact
@@ -459,8 +460,8 @@ theorem exists_contMDiffRiemannianMetric_inner_add_le_mul :
     exact riemannianMetricToEuclidean_inner x v w
   obtain ⟨L, hL⟩ : ∃ L, ∀ v, ‖e v‖ ≤ L * ‖v‖ :=
     ⟨_, e.toContinuousLinearMap.le_opNorm⟩
-  obtain ⟨K, hK0, hK⟩ : ∃ K, 0 ≤ K ∧ ∀ v, ‖v‖ ≤ K * ‖e v‖ :=
-    ⟨_, norm_nonneg _, fun v ↦ by simpa using e.symm.toContinuousLinearMap.le_opNorm (e v)⟩
+  obtain ⟨K, hK⟩ : ∃ K, ∀ v, ‖v‖ ≤ K * ‖e v‖ :=
+    ⟨_, fun v ↦ by simpa using e.symm.toContinuousLinearMap.le_opNorm (e v)⟩
   refine ⟨g, L ^ 2 + K ^ 2 + 1, by positivity, fun f x v ↦ ?_⟩
   let : RiemannianBundle (fun x : E ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
   set G := mgradient 𝓘(ℝ, E) f x
@@ -477,12 +478,7 @@ theorem exists_contMDiffRiemannianMetric_inner_add_le_mul :
       rw [hv]
       calc D v ≤ ‖D‖ * (K * ‖e v‖) := (le_abs_self _).trans (D.le_opNorm_of_le (hK v))
         _ = _ := by ring
-    have h2 : ‖e v‖ ≤ ‖D‖ * K := by
-      rcases (norm_nonneg (e v)).eq_or_lt with h0 | h0
-      · rw [← h0]; positivity
-      · nlinarith
-    have := norm_nonneg (e v)
-    nlinarith
+    exact (sq_le_sq_of_sq_le_mul h1).trans_eq (by ring)
   have hG : ‖e G‖ ^ 2 ≤ K ^ 2 * ‖D‖ ^ 2 := hbound G (hGG.symm.trans hGD)
   have hX : g.inner x v v ≤ L ^ 2 * ‖v‖ ^ 2 := by
     rw [hg x v v, real_inner_self_eq_norm_sq, ← mul_pow]

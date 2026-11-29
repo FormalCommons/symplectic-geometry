@@ -5,11 +5,12 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import SymplecticGeometry.Geometry.Symplectic.Fibration.LoopTransgression
+public import SymplecticGeometry.Geometry.Symplectic.Fibration.LoopTrivialization
 public import SymplecticGeometry.Geometry.Manifold.FiberBundle.StructureGroup
 public import SymplecticGeometry.Geometry.Symplectic.Fibration.Holonomy
+public import SymplecticGeometry.Geometry.Symplectic.Fibration.LoopTransgression
 public import SymplecticGeometry.Geometry.Manifold.ContMDiff.Curve
-import SymplecticGeometry.Geometry.Manifold.DeRham.HomologyPeriod
+import SymplecticGeometry.Geometry.Manifold.DeRham.PeriodicLoop
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Continuity
 import TauCeti.Geometry.Manifold.DifferentialForm.Integration.Homotopy
 
@@ -43,12 +44,9 @@ and along `γ₂`.
 
 ## Main results
 
-* `TauCeti.MapFiber.Atlas.isSymplecticTrivializationAlong_of_trivialization`: a smooth
-  `1`-periodic loop in the base set of a symplectic trivialization `Φ` has the symplectic
-  trivialization `(t, v) ↦ Φ⁻¹ (γ t, v)` along it.
 * `TauCeti.MapFiber.Atlas.loopTransgression_trivialization_eq_zero_of_boundsSmoothDisc`: if
-  moreover `γ` bounds a smooth disc inside an open subset of the base set, the loop
-  transgression of that trivialization is zero.
+  `γ` bounds a smooth disc inside an open subset of the base set of `Φ`, the loop
+  transgression of the trivialization `(t, v) ↦ Φ⁻¹ (γ t, v)` along `γ` is zero.
 * `TauCeti.MapFiber.Atlas.IsSymplecticTrivializationAlong.transgressionForm_loopConcat`: for a
   map `Θ : B × F → M` that restricts to symplectic trivializations `(t, v) ↦ Θ (γ t, v)` along
   `γ₁`, `γ₂` and `loopConcat γ₁ γ₂`, the transgression form along the concatenation is the sum
@@ -59,12 +57,14 @@ and along `γ₂`.
 
 ## Implementation notes
 
-The proof of the first result adapts that of
-`TauCeti.MapFiber.Atlas.HasStructureGroup.isSymplecticTrivializationAlong_trivAt`
-(`Fibration/LoopTrivialization.lean`), for a chart of the atlas, with the coordinate changes of
-`Φ` in place of those between two charts.
+The restriction of `Φ` to a loop is
+`TauCeti.MapFiber.Atlas.isSymplecticTrivializationAlong_of_trivialization`, in
+`Fibration/LoopTrivialization.lean`, next to its special case for a chart of the atlas,
+`TauCeti.MapFiber.Atlas.HasStructureGroup.isSymplecticTrivializationAlong_trivAt`, which it
+proves.
 
-For the second, a class of degree one on `F` is zero once its periods on smooth loops vanish
+For `loopTransgression_trivialization_eq_zero_of_boundsSmoothDisc`, a class of degree one on `F`
+is zero once its periods on smooth loops vanish
 (`TauCeti.deRhamCohomology.eq_zero_of_forall_homologyPeriod_loopClass_eq_zero`). The period of
 the loop transgression of `[τ]` on a smooth loop `c` is minus the integral of `τ` over the torus
 `(s, t) ↦ Φ⁻¹ (γ t, c s)` (`homologyPeriod_loopTransgression`). A smooth disc `D` bounding `γ`
@@ -105,35 +105,10 @@ variable {EB : Type*} [NormedAddCommGroup EB] [NormedSpace ℝ EB]
   {HF : Type*} [TopologicalSpace HF] {IF : ModelWithCorners ℝ EF HF}
   {proj : M → B}
 
-section Loop
-
-variable {F : Type*} [TopologicalSpace F] [ChartedSpace HF F] [IsManifold IF ∞ F]
-  {A : Atlas F proj} {σ : SmoothTwoForm IF F} {Φ : Bundle.Trivialization F proj}
-
-/-- **Loops in the base set of a symplectic trivialization.** Let `Φ` be a trivialization of
-`proj`, smooth with a smooth inverse, whose coordinate changes with the charts of the atlas `A`
-preserve `σ` (a symplectic trivialization over its base set). Then every smooth `1`-periodic loop
-`γ` whose range lies in the base set of `Φ` has the symplectic trivialization
-`(t, v) ↦ Φ⁻¹ (γ t, v)` along it. The trivialization `Φ` is a hypothesis: this does not say
-that one exists. -/
-theorem isSymplecticTrivializationAlong_of_trivialization
-    (hΦ : Φ.IsContMDiffCoordChangeMem IM IB A (SmoothForm.diffeomorphStabilizer σ))
-    {γ : ℝ → B} (hγ : ContMDiff 𝓘(ℝ, ℝ) IB ∞ γ) (hγp : Periodic γ 1)
-    (hγΦ : range γ ⊆ Φ.baseSet) :
-    A.IsSymplecticTrivializationAlong IM σ γ
-      fun p ↦ Φ.toOpenPartialHomeomorph.symm (γ p.1, p.2) where
-  contMDiff := Φ.contMDiff_symm_comp_prodMap hΦ.isContMDiff.contMDiffOn_symm hγ hγΦ
-  periodic t v := by rw [hγp t]
-  proj_apply t v := Φ.proj_symm_apply' (hγΦ (mem_range_self t))
-  mem_diffeomorphStabilizer t b hb := by
-    obtain ⟨φ, hφ, hφe⟩ :=
-      Bundle.Trivialization.coordChangeMem_iff.1 hΦ.coordChangeMem b (γ t)
-        (hγΦ (mem_range_self t)) hb
-    exact ⟨φ, hφ, fun v ↦ by rw [hφe, Bundle.Trivialization.coordChange]⟩
-
 section Concat
 
-variable [IsManifold IM ∞ M]
+variable [IsManifold IM ∞ M] {F : Type*} [TopologicalSpace F] [ChartedSpace HF F]
+  [IsManifold IF ∞ F] {A : Atlas F proj} {σ : SmoothTwoForm IF F}
 
 /-- **The transgression form is additive under loop concatenation.** Let `Θ : B × F → M` and
 let `γ₁`, `γ₂` be loops of the base such that `(t, v) ↦ Θ (γ t, v)` is a symplectic
@@ -196,8 +171,6 @@ theorem IsSymplecticTrivializationAlong.loopTransgression_loopConcat {Θ : B × 
   exact congrArg _ (Subtype.ext (hc.transgressionForm_loopConcat h₁ h₂ τ))
 
 end Concat
-
-end Loop
 
 section Disc
 

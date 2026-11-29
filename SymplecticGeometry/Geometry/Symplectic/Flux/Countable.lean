@@ -121,16 +121,13 @@ theorem homologyPeriod_mem_range_closedFormHomologyPeriod_of_mem_fluxGroup [Sigm
   obtain ⟨Φ, hΦ, h₁, rfl⟩ := mem_fluxGroup.mp hc
   have hΦ₁ := SmoothForm.final_mem_diffeomorphStabilizer hΦ
   -- The classes with a period of `σ` form a subgroup, which contains the classes of loops.
-  suffices AddSubgroup.closure (range fun p : Σ x : M, Path x x ↦
-      HurewiczOne.H₁AddEquivHomology ℤ (.of M) (HurewiczOne.loopClass ℤ p.2)) ≤
-      (closedFormHomologyPeriod σ).range.comap (deRhamCohomology.homologyPeriod (Φ.flux σ hΦ₁)) from
-    this ((HurewiczOne.closure_H₁AddEquivHomology_loopClass (RingEquiv.refl ℤ)).ge trivial)
-  refine (AddSubgroup.closure_le _).2 ?_
-  rintro _ ⟨⟨x, γ⟩, rfl⟩
+  refine HurewiczOne.mem_of_forall_H₁AddEquivHomology_loopClass_mem (RingEquiv.refl ℤ)
+    (S := (closedFormHomologyPeriod σ).range.comap
+      (deRhamCohomology.homologyPeriod (Φ.flux σ hΦ₁))) (fun x γ ↦ ?_) a
   have h := deRhamCohomology.homologyPeriod_hurewicz₁ (Φ.flux σ hΦ₁)
     (FundamentalGroup.fromPath (.mk γ))
   rw [HurewiczOne.hurewicz₁_mk, toAdd_ofAdd] at h
-  rw [SetLike.mem_coe, AddSubgroup.mem_comap, AddMonoidHom.mem_range, ← mem_range, h]
+  rw [AddSubgroup.mem_comap, AddMonoidHom.mem_range, ← mem_range, h]
   exact Φ.period_flux_mem_range_closedFormHomologyPeriod σ hΦ₁ h₁ _
 
 /-- **The flux group is countable.** On a closed manifold, the flux group `Γ_σ` of a
