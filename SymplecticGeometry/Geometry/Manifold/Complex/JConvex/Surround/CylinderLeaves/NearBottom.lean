@@ -79,8 +79,9 @@ The proofs below use `SymplecticGeometry.sqrt_sq_sub_div_eight_le`,
 `SymplecticGeometry.smoothedMin_sqrt_sq_sub_div_eight_eq_of_le`,
 `SymplecticGeometry.isConvexShapeOverRAt_smoothedMin_sqrt_sq_sub_div_eight` and
 `SymplecticGeometry.isConvexShapeOverRAt_const_add_of_lt_sqrt_sq_sub_div_eight_add_left`. For the
-leaves near the bottom, the signs of `∂ρ/∂R` and `∂ρ/∂u` are the last two, with `g = c + Q` and
-`g u R = c u + Q R`.
+leaves near the bottom, `SymplecticGeometry.deriv_smoothedMin_sqrt_sq_sub_div_eight_nonneg` and
+`SymplecticGeometry.deriv_smoothedMin_sqrt_sq_sub_div_eight_neg` give the signs of `∂ρ/∂R` and
+`∂ρ/∂u`, with `g = c + Q` and `g u R = c u + Q R`.
 
 The book has no counterpart of this step: it smooths the corner of its shapes in another way
 (see the paragraph on the corner in `design/stein-weinstein.md`).
