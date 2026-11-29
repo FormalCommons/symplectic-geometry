@@ -3960,10 +3960,10 @@ the lower bound: `exists_le_delTransversalityQuantity_of_isRealTransverseOn`
 gives `C ≥ 1` such that, for `k` large, `‖z‖ ≤ 1`, a reading whose
 `3`-jet at `z` is at most `B` and `0 < η ≤ 1`, real transversality of
 `D.delReading k x s` with constant `η` at `z` gives
-`η / C ≤ D.delTransversalityQuantity k s y`. Its bounds are those of
-`ChartChange.lean` (`exists_forall_jetNormAt_frameChange_le`,
+`η / C ≤ D.delTransversalityQuantity k s y`. Its bounds are those that
+`ChartChange.lean` uses (`exists_forall_jetNormAt_frameChange_le`,
 `exists_forall_norm_iteratedFDeriv_chartTransition_le`,
-`norm_fderiv_chartTransition_zero_le`). In the same file,
+`norm_fderiv_chartTransition_zero_le`). Also in 25k,
 `delReading_mul_gaussian`: where the reading is `q * G` for the Gaussian
 `G` of `modelDel_mul_gaussian`, `D.delReading k x s` is `G` times
 `gaussianDel` of `q ∘ complexToRealEuclideanIsometry ι`, read through
