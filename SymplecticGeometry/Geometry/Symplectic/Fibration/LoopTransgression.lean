@@ -634,9 +634,7 @@ theorem homologyPeriod_loopTransgression (τ : closedForms IM M 2) {c : ℝ → 
     deRhamCohomology.homologyPeriod (hΦ.loopTransgression (deRhamCohomology.mk IM 2 τ))
         (H₁AddEquivHomology ℤ (.of F) (loopClass ℤ (X := .of F) δ)) =
       -rectangleIntegral τ.val.val (fun p ↦ Φ (p.2, c p.1)) (0, 0) (1, 1) := by
-  rw [loopTransgression_mk, deRhamCohomology.homologyPeriod_mk, homologyPeriodHom_loopClass,
-    pathClassIntegral_mk_eq_pathIntegral ((hΦ.transgressionForm τ).isSmoothForm.of_le (by simp))
-      ((mem_closedForms IF _).mp (hΦ.transgressionForm_mem_closedForms τ.property)) hc hδ,
+  rw [loopTransgression_mk, deRhamCohomology.homologyPeriod_mk_loopClass _ hc hδ,
     hΦ.pathIntegral_transgressionForm _ fun s _ ↦ hc.mdifferentiableAt one_ne_zero]
   -- On the closed square the clamped time is the time itself.
   refine congrArg Neg.neg (rectangleIntegral_congr fun p hp ↦ ?_)
