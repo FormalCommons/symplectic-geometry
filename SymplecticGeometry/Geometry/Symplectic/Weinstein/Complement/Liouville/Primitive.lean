@@ -5,11 +5,10 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import SymplecticGeometry.Geometry.Symplectic.Weinstein.Complement.Quasiholomorphic
+public import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.Power.UnitFrame
 public import SymplecticGeometry.Geometry.Manifold.VectorBundle.Riemannian.Norm
 public import TauCeti.Geometry.Manifold.DifferentialForm.Pullback.Smooth
 public import TauCeti.Geometry.Manifold.TwoForm.Basic
-import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.Power.UnitFrame
 import TauCeti.Geometry.Manifold.DifferentialForm.Naturality
 import TauCeti.Geometry.Manifold.DifferentialForm.Opens
 
@@ -21,8 +20,8 @@ Let `P → M` be a smooth principal `Circle`-bundle with a connection form `α` 
 `PowerBundle P k`. On the open set `W = Bundle.nonzeroOpens hs` where `s` does not vanish, the
 unit section `u = ‖s‖⁻¹ • s` is smooth, and `D_k u = (i β) • u` for the real one-form
 `β = ⟪i u, D_k u⟫`, where `D_k = powerConnection α k`; this is
-`SymplecticGeometry.connectionCovector α k s`. Its exterior derivative is
-`dβ = k F_α = -2πk σ` (`SymplecticGeometry.mextDeriv_real_inner_I_smul_powerConnection_apply`),
+`SymplecticGeometry.connectionCovector α k u`. Its exterior derivative is
+`dβ = k F_α = -2πk σ` (`SymplecticGeometry.mextDeriv_connectionCovector_apply`),
 so `λ_s = -(2πk)⁻¹ β` is a primitive of the restriction of `σ` to `W`. This is the one-form of
 Giroux's proof of Lemma 12, the Liouville form whose dual field is a pseudogradient of
 `-log ‖s‖`, and that of Giroux's Section A on the complement of a transverse zero set.
@@ -71,20 +70,20 @@ variable {α : SmoothForm (IB.prod (𝓡 1)) (ManifoldTotalSpace Circle P) ℝ 1
   {s : Π y, PowerBundle P k y}
 
 /-- At a point where the smooth section `s` does not vanish, the one-form
-`-(2πk)⁻¹ β` on `B`, for the connection covector `β = connectionCovector α k s`, is smooth. -/
+`-(2πk)⁻¹ β` on `B`, for the connection covector `β = connectionCovector α k u` of the unit
+section `u = ‖s‖⁻¹ • s`, is smooth. -/
 private theorem contMDiffAt_zeroSetPrimitive_aux (hα : IsCircleConnectionForm α)
     (hs : ContMDiff IB (IB.prod 𝓘(ℝ, PowerModel k)) ∞
       (fun y ↦ TotalSpace.mk' (PowerModel k) y (s y))) {x : B} (hx : s x ≠ 0) :
     ContMDiffAt IB (IB.prod 𝓘(ℝ, EB [⋀^Fin 1]→L[ℝ] ℝ)) ∞
       (fun y ↦ TotalSpace.mk' (EB [⋀^Fin 1]→L[ℝ] ℝ) y
         ((-(2 * Real.pi * k)⁻¹ • fun y ↦ ContinuousAlternatingMap.ofSubsingleton ℝ
-          (TangentSpace IB y) ℝ (0 : Fin 1) (connectionCovector α k s y) :
-            RoughForm IB B ℝ 1) y)) x := by
-  simp only [connectionCovector_def]
+          (TangentSpace IB y) ℝ (0 : Fin 1)
+            (connectionCovector α k (fun z ↦ ‖s z‖⁻¹ • s z) y) : RoughForm IB B ℝ 1) y)) x := by
   have hu : ContMDiffAt IB (IB.prod 𝓘(ℝ, PowerModel k)) (∞ + 1)
       (fun y ↦ TotalSpace.mk' (PowerModel k) y (‖s y‖⁻¹ • s y)) x :=
     (hs x).inv_norm_smul_bundle hx
-  exact (contMDiffAt_real_inner_I_smul_powerConnection α k hα le_rfl hu
+  exact (contMDiffAt_connectionCovector α k hα le_rfl hu
     (eventually_norm_inv_norm_smul_eq_one (hs x) hx)).const_smul_section
     (a := -(2 * Real.pi * k)⁻¹)
 
@@ -93,39 +92,42 @@ variable (α k) in
 section `s` of `PowerBundle P k`, the smooth one-form `λ_s = -(2πk)⁻¹ ⟪i u, D_k u⟫` on the open set
 `Bundle.nonzeroOpens hs` where `s` does not vanish, for the unit section `u = ‖s‖⁻¹ • s` and the
 real inner product of the fibres; that is, `λ_s = -(2πk)⁻¹ β` for the connection covector
-`β = connectionCovector α k s`. -/
+`β = connectionCovector α k u`. -/
 def zeroSetPrimitive (hα : IsCircleConnectionForm α)
     (hs : ContMDiff IB (IB.prod 𝓘(ℝ, PowerModel k)) ∞
       (fun y ↦ TotalSpace.mk' (PowerModel k) y (s y))) :
     SmoothForm IB (nonzeroOpens hs) ℝ 1 :=
   ⟨TauCeti.mpullback IB IB Subtype.val
     (-(2 * Real.pi * k)⁻¹ • fun y ↦ ContinuousAlternatingMap.ofSubsingleton ℝ
-        (TangentSpace IB y) ℝ (0 : Fin 1) (connectionCovector α k s y) : RoughForm IB B ℝ 1),
+        (TangentSpace IB y) ℝ (0 : Fin 1) (connectionCovector α k (fun z ↦ ‖s z‖⁻¹ • s z) y) :
+          RoughForm IB B ℝ 1),
     ((isSmoothForm_def _ _).2 fun x ↦
       (contMDiffAt_zeroSetPrimitive_aux hα hs (mem_nonzeroOpens.1 x.property)).mpullback_form
         (contMDiff_subtypeVal (n := ∞)).contMDiffAt (by simp)).mem_smoothBundleForms⟩
 
 variable (α k) in
 /-- `zeroSetPrimitive` is the restriction to the open set where `s` does not vanish of the rough
-form `-(2πk)⁻¹ β` on `B`, for the connection covector `β = connectionCovector α k s`. -/
+form `-(2πk)⁻¹ β` on `B`, for the connection covector `β = connectionCovector α k u` of the unit
+section `u = ‖s‖⁻¹ • s`. -/
 theorem coe_zeroSetPrimitive (hα : IsCircleConnectionForm α)
     (hs : ContMDiff IB (IB.prod 𝓘(ℝ, PowerModel k)) ∞
       (fun y ↦ TotalSpace.mk' (PowerModel k) y (s y))) :
     (zeroSetPrimitive α k hα hs).val = TauCeti.mpullback IB IB Subtype.val
       (-(2 * Real.pi * k)⁻¹ • fun y ↦ ContinuousAlternatingMap.ofSubsingleton ℝ
-        (TangentSpace IB y) ℝ (0 : Fin 1) (connectionCovector α k s y) : RoughForm IB B ℝ 1) :=
+        (TangentSpace IB y) ℝ (0 : Fin 1) (connectionCovector α k (fun z ↦ ‖s z‖⁻¹ • s z) y) :
+          RoughForm IB B ℝ 1) :=
   (rfl)
 
 variable (α k) in
 /-- The value of `zeroSetPrimitive` on a tangent vector `v` at `x`:
-`λ_s(v) = -(2πk)⁻¹ β_x v` for the connection covector `β_x = connectionCovector α k s x`, so
+`λ_s(v) = -(2πk)⁻¹ β_x v` for the connection covector `β_x = connectionCovector α k u x`, so
 `β_x v = ⟪i u x, D_k u x v⟫` for `u = ‖s‖⁻¹ • s` (`connectionCovector_apply`). -/
 theorem zeroSetPrimitive_apply (hα : IsCircleConnectionForm α)
     (hs : ContMDiff IB (IB.prod 𝓘(ℝ, PowerModel k)) ∞
       (fun y ↦ TotalSpace.mk' (PowerModel k) y (s y)))
     (x : nonzeroOpens hs) (v : TangentSpace IB x) :
     (zeroSetPrimitive α k hα hs).val x ![v] =
-      -(2 * Real.pi * k)⁻¹ * connectionCovector α k s x v := by
+      -(2 * Real.pi * k)⁻¹ * connectionCovector α k (fun z ↦ ‖s z‖⁻¹ • s z) x v := by
   rw [coe_zeroSetPrimitive, mpullback_subtype_val_apply]
   -- The values of the form lie in `Trivial B ℝ x`, whose scalar action is that of `ℝ`.
   exact ContinuousAlternatingMap.smul_apply _ _ _
@@ -148,8 +150,7 @@ theorem mextDeriv_zeroSetPrimitive (hα : IsCircleConnectionForm α) {σ : Smoot
     ← mpullback_mextDeriv_at contMDiff_subtypeVal.contMDiffAt
       ((contMDiffAt_zeroSetPrimitive_aux hα hs hx).of_le (by simp)),
     mpullback_subtype_val_apply, mextDeriv_smul, Pi.smul_apply]
-  simp only [connectionCovector_def]
-  rw [mextDeriv_real_inner_I_smul_powerConnection_apply α k hα
+  rw [mextDeriv_connectionCovector_apply α k hα
       (((hs x).inv_norm_smul_bundle hx).of_le (by simp))
       (eventually_norm_inv_norm_smul_eq_one (hs x) hx), hασ]
   have hk' : (k : ℝ) ≠ 0 := Int.cast_ne_zero.2 hk

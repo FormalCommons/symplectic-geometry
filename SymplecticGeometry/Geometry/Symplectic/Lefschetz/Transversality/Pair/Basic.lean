@@ -7,8 +7,6 @@ module
 
 public import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.Basic
 public import SymplecticGeometry.Analysis.Normed.Operator.RightInverse
-import SymplecticGeometry.Topology.Algebra.Module.ComplexSmulI
-import TauCeti.Geometry.Manifold.LocalDiffeomorph.MFDeriv
 import TauCeti.Topology.Algebra.Module.Equiv.RestrictScalars
 
 /-!
@@ -60,7 +58,11 @@ the identification of the fibre with `ℂ` by the frame, is a right inverse of t
 forward by the chart by the standard one costs at most `½ C ‖z‖ / √k max ‖∇ᵢ‖`, for the
 connection readings `∇ᵢ` and `C = max (D.bound 1) 0`, by the stability of right inverses
 (`ContinuousLinearMap.inv_rightInverseNorm_sub_norm_le`). The proof follows that of
-`SymplecticGeometry.RescaledUnitaryCharts.norm_modelDel_reading_le` for one section.
+`SymplecticGeometry.RescaledUnitaryCharts.norm_modelDel_reading_le` for one section, and shares
+its steps: `SymplecticGeometry.RescaledUnitaryCharts.sqrt_eval₂_mfderiv_chart_symm_apply_le`
+bounds the derivative of the inverse chart, and
+`SymplecticGeometry.RescaledUnitaryCharts.norm_complexLinearPart_sub_modelDel_apply_le`
+compares each component with its model `∂`.
 
 Uniform transversality of each component of a pair is
 `SymplecticGeometry.IsUniformlyTransverse` for the sequences of components; it needs no
@@ -286,10 +288,6 @@ theorem inv_rightInverseNorm_prod_modelDel_sub_le
   set y := (D.chart k x).symm z
   set t := max (D.bound 1) 0 * ‖z‖ / √k
   set p := (2 * Real.pi * k) ^ (-1 / 2 : ℝ)
-  set J₀ := LinearMap.toContinuousLinearMap (stdComplexStructure ι).toLinearMap
-  set Jz := J.chartPushforward (D.chart k x).toOpenPartialHomeomorph z
-  have hzt : z ∈ (D.chart k x).target := D.ball_subset_target hk x hz
-  have hy : D.chart k x y = z := (D.chart k x).right_inv hzt
   -- The fibre at `y` is identified with `ℂ` by the frame, isometrically.
   set eI : PowerBundle P k y ≃ₗᵢ[ℂ] ℂ :=
     (AssociatedBundle.mkLinearIsometryEquiv ℂ Circle (D.frame k x y)).symm.trans
@@ -312,14 +310,8 @@ theorem inv_rightInverseNorm_prod_modelDel_sub_le
   -- The derivative of the inverse chart has norm at most `(2π k)^(-1/2) (1 + t)`.
   have hΦ : ‖Φ‖ ≤ (1 + t) * p := by
     refine ContinuousLinearMap.opNorm_le_bound _ (by positivity) fun u ↦ ?_
-    have hu : mvfderiv I (D.chart k x) y (Φ u) = u := by
-      rw [mvfderiv_apply_eq_mfderiv_apply]
-      exact (D.chart k x).mfderiv_apply_mfderiv_symm_apply (by simp) hzt u
-    have hv := D.sqrt_eval₂_apply_le hk x (y := y) ((D.chart k x).map_target hzt)
-      (by rw [hy]; exact hz) (Φ u)
-    rw [hu, hy] at hv
     rw [norm_eq_sqrt_real_inner, hg]
-    exact hv.trans_eq (by ring)
+    exact (D.sqrt_eval₂_mfderiv_chart_symm_apply_le hk x hz u).trans_eq (by ring)
   -- The `(1,0)`-part of the pair, read in the chart and the frame.
   set Tz := (C : PowerBundle P k y × PowerBundle P k y →L[ℝ] ℂ × ℂ) ∘L
     pairOneZeroPart J α k s y ∘L Φ
@@ -334,30 +326,14 @@ theorem inv_rightInverseNorm_prod_modelDel_sub_le
           (pairOneZeroPart J α k s y))⁻¹ := by gcongr
       _ = _ := by ring
   -- In each component, replacing `J_z` by `J₀` costs at most `½ t ‖∇ᵢ‖`.
-  have hJ : ‖J₀ - Jz‖ ≤ t := by
-    rw [norm_sub_rev]
-    refine (D.jStruct_sub_le hk x z hz).trans ?_
-    simp only [t, div_eq_mul_inv, mul_right_comm _ (√(k : ℝ))⁻¹]
-    gcongr
-    exact le_max_left _ _
   have key {r : Π y, PowerBundle P k y} (hr : DifferentiableAt ℝ (D.reading k x r) z)
       (u : StdSpace ι) :
       ‖e (J.oneZeroPart (powerConnection α k r ((D.chart k x).symm z))
           (mfderiv 𝓘(ℝ, StdSpace ι) I (D.chart k x).symm z u)) -
         modelDel (D.reading k x r) z u‖ ≤ 2⁻¹ * t * ‖D.connectionReading k x r z‖ * ‖u‖ := by
     rw [D.oneZeroPart_powerConnection_chart_symm_apply hα hk hz hr u, he,
-      LinearIsometryEquiv.apply_symm_apply, modelDel_def,
-      complexLinearPartContinuousLinearMap_apply_apply, LinearMap.coe_toContinuousLinearMap,
-      Complex.toLinearMap_smulIEquiv_eq_ofComplexModule, ← connectionReading_def, norm_sub_rev]
-    have h2 := norm_complexLinearPart_apply_sub_complexLinearPart_apply_le J₀ Jz
-      (J' := (AlmostComplexStructure.ofComplexModule ℂ).toLinearMap)
-      (fun w ↦ by simp [AlmostComplexStructure.ofComplexModule_apply])
-      (D.connectionReading k x r z) u
-    rw [LinearMap.coe_toContinuousLinearMap] at h2
-    refine h2.trans ?_
-    calc 2⁻¹ * (‖D.connectionReading k x r z‖ * ‖J₀ - Jz‖ * ‖u‖) ≤
-        2⁻¹ * (‖D.connectionReading k x r z‖ * t * ‖u‖) := by gcongr
-      _ = _ := by ring
+      LinearIsometryEquiv.apply_symm_apply]
+    exact D.norm_complexLinearPart_sub_modelDel_apply_le hk x r hz u
   have hd : ‖Tz - T‖ ≤ 2⁻¹ * t * max ‖D.connectionReading k x (fun y ↦ (s y).1) z‖
       ‖D.connectionReading k x (fun y ↦ (s y).2) z‖ := by
     refine ContinuousLinearMap.opNorm_le_bound _ (by positivity) fun u ↦ ?_

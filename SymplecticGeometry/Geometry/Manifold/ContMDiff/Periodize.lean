@@ -22,6 +22,8 @@ just below `0`.
 
 * `TauCeti.contMDiff_comp_collaredSmoothTransition_fract`: the periodization
   `t ↦ γ (ρ (fract t))` of a `C^n` curve `γ` with `γ 0 = γ 1` is `C^n`.
+* `TauCeti.eqOn_comp_collaredSmoothTransition_fract`: on `[0, 1]` the periodization of a map `γ`
+  with `γ 0 = γ 1` agrees with `γ ∘ ρ`.
 -/
 
 public section
@@ -29,6 +31,18 @@ public section
 open scoped Manifold ContDiff
 
 namespace TauCeti
+
+/-- For a map `γ : ℝ → X` with `γ 0 = γ 1`, the periodization `t ↦ γ (ρ (fract t))`, `ρ` the
+collared smooth transition, agrees with `γ ∘ ρ` on `[0, 1]`. -/
+theorem eqOn_comp_collaredSmoothTransition_fract {X : Type*} {γ : ℝ → X} (h : γ 0 = γ 1) :
+    Set.EqOn (fun t ↦ γ (collaredSmoothTransition (Int.fract t))) (γ ∘ collaredSmoothTransition)
+      (Set.Icc 0 1) := by
+  intro t ht
+  rcases ht.2.lt_or_eq with h' | rfl
+  · simp only [Function.comp_apply, Int.fract_eq_self.2 ⟨ht.1, h'⟩]
+  · simp only [Function.comp_apply, Int.fract_one,
+      collaredSmoothTransition_eq_zero_of_le (by norm_num : (0 : ℝ) ≤ 1 / 4),
+      collaredSmoothTransition_eq_one_of_ge (by norm_num : (3 / 4 : ℝ) ≤ 1), h]
 
 variable {E H M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [TopologicalSpace H]
   {I : ModelWithCorners ℝ E H} [TopologicalSpace M] [ChartedSpace H M]
