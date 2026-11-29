@@ -12,6 +12,7 @@ public import SymplecticGeometry.Geometry.Manifold.FiberBundle.Associated.Pullba
 public import TauCeti.Geometry.Symplectic.Lagrangian.Embedding.Symplectic.Normal
 import SymplecticGeometry.Geometry.Symplectic.Weinstein.Complement.Liouville.PolarNormal
 import SymplecticGeometry.Geometry.Manifold.IsManifold.Basic
+import SymplecticGeometry.Topology.VectorBundle.ZeroSet
 
 /-!
 # A section along the tube in polar coordinates, divided by the radius
@@ -42,6 +43,10 @@ computes. For `Φ` with the normal derivative of the tube of
 `c`, the value at `(φ, 0)` is then `φ 1` scaled by `√(c z)` and carried to the fibre of
 `PowerBundle P k` at `ι z`.
 
+Over a compact base the frame circle bundle is compact, so a Hadamard quotient that is nonzero
+at every `(φ, 0)` is nonzero for `|r| < r₁` and some `r₁ > 0`, by
+`VectorBundle.exists_pos_forall_dist_lt_ne_zero` (`Topology/VectorBundle/ZeroSet.lean`).
+
 ## Main results
 
 * `SymplecticGeometry.PowerBundle.apply_discBundlePolar_zero`: a section that vanishes on the
@@ -52,6 +57,9 @@ computes. For `Φ` with the normal derivative of the tube of
   `SymplecticGeometry.PowerBundle.contMDiffOn_hadamardQuotient_discBundlePolar_of_subset_source`:
   the Hadamard quotient is smooth where `Φ` is, and for a partial diffeomorphism whose source
   contains `{‖v‖ < r₀}` on the set of the `(φ, r)` with `π k r² < 1` and `|r| < r₀`.
+* `SymplecticGeometry.PowerBundle.exists_forall_abs_lt_hadamardQuotient_discBundlePolar_ne_zero`:
+  over a compact base, if it is nonzero at every `(φ, 0)`, then it is nonzero for `|r| < r₁`,
+  for some `0 < r₁ ≤ r₀`.
 * `SymplecticGeometry.PowerBundle.hadamardQuotient_discBundlePolar_zero_eq_sectionLinearization`:
   its value at `r = 0` through the differentials of `Φ` and of the polar map.
 * `SymplecticGeometry.PowerBundle.totalSpaceMk_hadamardQuotient_discBundlePolar_zero`: along a
@@ -196,6 +204,38 @@ theorem contMDiffOn_hadamardQuotient_discBundlePolar_of_subset_source
   rw [mem_ofPred_eq, val_discBundlePolar hp, Homeomorph.symm_apply_apply,
     Bundle.norm_sphereScale]
   exact hr
+
+/-- **The Hadamard quotient along the tube is nonzero near `r = 0`.** Let `Ψ` be a partial
+diffeomorphism from the disc bundle over a compact base to `M` whose source contains the set of
+the points `v` with `‖v‖ < r₀`, for some `r₀ > 0`, and `s` a `C¹` section of `V` that vanishes
+on the image under `Ψ` of the zero section. If the Hadamard quotient `ŝ` of
+`p ↦ s (Ψ (discBundlePolar Q k p))` is nonzero at every `(φ, 0)`, then there is `0 < r₁ ≤ r₀`
+with `ŝ (φ, r) ≠ 0` for every `φ` and every `r` with `|r| < r₁`. -/
+theorem exists_forall_abs_lt_hadamardQuotient_discBundlePolar_ne_zero [CompactSpace B]
+    {Ψ : PartialDiffeomorph (IB.prod 𝓘(ℝ, PowerModel k)) I (discBundleOpens Q k) M ∞} {r₀ : ℝ}
+    (hr₀ : 0 < r₀)
+    (hΨ : {x : discBundleOpens Q k |
+      ‖((ManifoldTotalSpace.homeomorph (PowerModel k) (PowerBundle Q k)).symm x).snd‖ < r₀} ⊆
+        Ψ.source)
+    (hs : ContMDiff I (I.prod 𝓘(ℝ, F)) 1 fun x ↦ TotalSpace.mk' F x (s x))
+    (h0 : ∀ b, s (Ψ (discBundleZeroSection IB Q k b)) = 0)
+    (hne : ∀ φ, hadamardQuotient (IB.prod (𝓡 1)) F (fun p ↦ Ψ (discBundlePolar Q k p))
+      (fun p ↦ s (Ψ (discBundlePolar Q k p))) (φ, 0) ≠ 0) :
+    ∃ r₁, 0 < r₁ ∧ r₁ ≤ r₀ ∧ ∀ φ r, |r| < r₁ →
+      hadamardQuotient (IB.prod (𝓡 1)) F (fun p ↦ Ψ (discBundlePolar Q k p))
+        (fun p ↦ s (Ψ (discBundlePolar Q k p))) (φ, r) ≠ 0 := by
+  have hc := contMDiffOn_hadamardQuotient_discBundlePolar_of_subset_source (n := 0) hΨ
+    (hs.of_le (by norm_num)) h0
+  have hopen : IsOpen {p : ManifoldTotalSpace Circle
+      (Fiber ℂ (PowerModel k) (PowerBundle Q k) ℂ) × ℝ | π * k * p.2 ^ 2 < 1 ∧ |p.2| < r₀} :=
+    (isOpen_lt (continuous_const.mul (continuous_snd.pow 2)) continuous_const).inter
+      (isOpen_lt continuous_snd.abs continuous_const)
+  obtain ⟨ε, hε, h⟩ := VectorBundle.exists_pos_forall_dist_lt_ne_zero ℝ isCompact_univ
+    (y := (0 : ℝ)) (fun φ _ ↦ hc.continuousOn.continuousAt (hopen.mem_nhds (by simpa using hr₀)))
+    fun φ _ ↦ hne φ
+  refine ⟨min ε r₀, lt_min hε hr₀, min_le_right _ _, fun φ r hr ↦ h φ trivial r ?_⟩
+  rw [Real.dist_0_eq_abs]
+  exact hr.trans_le (min_le_left _ _)
 
 end PowerBundle
 
