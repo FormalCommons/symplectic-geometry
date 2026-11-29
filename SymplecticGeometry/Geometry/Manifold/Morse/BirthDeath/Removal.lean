@@ -11,6 +11,7 @@ import Mathlib.LinearAlgebra.Basis.VectorSpace
 import SymplecticGeometry.Analysis.Calculus.FDeriv.SecondOrder
 import SymplecticGeometry.Analysis.Normed.Operator.Functional
 import SymplecticGeometry.Geometry.Manifold.Morse.BirthDeath.Derivatives
+import TauCeti.Analysis.Calculus.Taylor.Integral
 import TauCeti.Analysis.Calculus.SecondDerivative
 
 /-!
@@ -36,13 +37,13 @@ then `c ‖B u‖² ≤ B u v₀ = B v₀ u = 0` by the symmetry of `B`, so `B u
 gives `A u = 0 ≠ v₀` (`ContinuousLinearMap.eq_zero_iff_eq_zero_of_mul_le_apply`). The
 covector then comes from `LinearMap.exists_extend_of_notMem`.
 
-The second step deforms `V` and `N` together, to `V_s = V + (s λ) Ỹ` and `N_s = N + s μ`, for a map
-`Ỹ` continuous at `0` with `Ỹ 0 = v₀`, and shows that for `λ` large and `s` small `V_s` stays
+The second step deforms `V` and `N` together, to `V_s = V + (s λ) Y` and `N_s = N + s μ`, for a map
+`Y` continuous at `0` with `Y 0 = v₀`, and shows that for `λ` large and `s` small `V_s` stays
 gradient-like for `N_s` near `0`, with a uniform constant. Expanding,
-`DN_s z (V_s z) = DN z (V z) + s λ DN z (Ỹ z) + s μ (V z) + s² λ μ (Ỹ z)`. The first term is at
-least `c (‖V z‖² + ‖DN z‖²)`; the second is `s λ ((L z)_{i₀}² - O(‖DN z‖ ‖Ỹ z - v₀‖))`; the third
-is `O(s ‖z‖²)`, as `μ ∘ V` vanishes to second order at `0`
-(`ContDiffAt.isBigO_norm_sub_sq_of_fderiv_eq_zero`), and `‖z‖²` is at most a multiple of
+`DN_s z (V_s z) = DN z (V z) + s λ DN z (Y z) + s μ (V z) + s² λ μ (Y z)`. The first term is at
+least `c (‖V z‖² + ‖DN z‖²)`; the second is `s λ ((L z)_{i₀}² - O(‖DN z‖ ‖Y z - v₀‖))`; the third
+is `O(s ‖z‖²)`, as `μ ∘ V` vanishes to second order at `0` (the case `n = 1` of Tau Ceti's
+`ContDiffAt.isBigO_sub_sum_iteratedFDeriv`), and `‖z‖²` is at most a multiple of
 `‖DN z‖² + (L z)_{i₀}²`; the last is about `s² λ`. So the second term absorbs the third for `λ`
 large, and the first and the last absorb what remains for `s` and `z` small.
 
@@ -58,8 +59,9 @@ large, and the first and the last absorb what remains for `s` and `z` small.
   `s > 0`, the derivative of `z ↦ N z + s μ z` along `v₀` is positive everywhere.
 * `SymplecticGeometry.BirthDeathChart.exists_norm_sq_le_mul_norm_fderiv_normalForm_sq_add_coord_sq`:
   `‖z‖² ≤ C (‖DN z‖² + (L z)_{i₀}²)`.
-* `BirthDeathChart.exists_mul_le_fderiv_normalForm_add_smul_apply_add_smul`: for some
-  `λ, r, s₀, c' > 0`, `c' (‖V_s z‖² + ‖DN_s z‖²) ≤ DN_s z (V_s z)` for `s ∈ [0, s₀]` and `‖z‖ < r`.
+* `SymplecticGeometry.BirthDeathChart.exists_mul_le_fderiv_normalForm_add_smul_apply_add_smul`:
+  for some `λ, r, s₀, c' > 0`, `c' (‖V_s z‖² + ‖DN_s z‖²) ≤ DN_s z (V_s z)` for `s ∈ [0, s₀]`
+  and `‖z‖ < r`.
 
 ## References
 
@@ -210,7 +212,7 @@ theorem exists_norm_sq_le_mul_norm_fderiv_normalForm_sq_add_coord_sq :
 
 /-- The real inequality behind
 `BirthDeathChart.exists_mul_le_fderiv_normalForm_add_smul_apply_add_smul`, with `P`, `Q`, `R`, `S`
-standing for `DN z (V z)`, `DN z (Ỹ z)`, `μ (V z)` and `μ (Ỹ z)`. -/
+standing for `DN z (V z)`, `DN z (Y z)`, `μ (V z)` and `μ (Y z)`. -/
 private theorem mul_add_le_add_mul_add_mul_add_mul {P Q R S X₁ X₂ a d t s l M c c' ε B m : ℝ}
     (h₁ : c * (a ^ 2 + d ^ 2) ≤ P) (h₂ : t ^ 2 - d * ε ≤ Q) (h₃ : -(M * (d ^ 2 + t ^ 2)) ≤ R)
     (h₄ : 1 / 2 ≤ S) (h₅ : X₁ ≤ 2 * a ^ 2 + 2 * (s * l) ^ 2 * B ^ 2)
@@ -243,13 +245,75 @@ private theorem mul_add_le_add_mul_add_mul_add_mul {P Q R S X₁ X₂ a d t s l 
       (2 * d ^ 2 + 2 * s ^ 2 * m ^ 2)) := mul_le_mul_of_nonneg_left (add_le_add h₅ h₆) hc'₀
   nlinarith
 
+/-- The estimate behind `BirthDeathChart.exists_mul_le_fderiv_normalForm_add_smul_apply_add_smul`
+at one point `z`, with `v` and `y` standing for `V z` and `Y z`, from the bounds there on
+`DN z (V z)`, on `μ (V z)` and on `‖Y z - v₀‖`, and the inequalities between the constants. -/
+private theorem mul_le_fderiv_normalForm_add_smul_apply_add_smul_of_le (hc : 0 < c)
+    {μ : E →L[ℝ] ℝ} (hμ : μ (φ.toMorseBottChart.coord.symm (Pi.single φ.cubicIndex 1)) = 1)
+    {z v y : E} {s l M ε c' : ℝ}
+    (h₁ : c * (‖v‖ ^ 2 + ‖fderiv ℝ φ.normalForm z‖ ^ 2) ≤ fderiv ℝ φ.normalForm z v)
+    (hK : |μ v| ≤
+      M * (‖fderiv ℝ φ.normalForm z‖ ^ 2 + φ.toMorseBottChart.coord z φ.cubicIndex ^ 2))
+    (hy : ‖y - φ.toMorseBottChart.coord.symm (Pi.single φ.cubicIndex 1)‖ ≤ ε)
+    (hs : 0 ≤ s) (hl : 0 < l) (hMl : M ≤ l) (hsl : s * l ≤ c / 4) (hε₀ : 0 ≤ ε) (hε₁ : ε ≤ 1)
+    (hlε : l * ε ≤ c / 4) (hmε : ‖μ‖ * ε ≤ 1 / 2) (hc'₀ : 0 ≤ c') (hc' : c' ≤ c / 4)
+    (hc'l : 8 * c' * (l ^ 2 * (‖φ.toMorseBottChart.coord.symm (Pi.single φ.cubicIndex 1)‖ + 1) ^ 2
+      + ‖μ‖ ^ 2) ≤ l) :
+    c' * (‖v + (s * l) • y‖ ^ 2 + ‖fderiv ℝ (fun z ↦ φ.normalForm z + s * μ z) z‖ ^ 2) ≤
+      fderiv ℝ (fun z ↦ φ.normalForm z + s * μ z) z (v + (s * l) • y) := by
+  set v₀ := φ.toMorseBottChart.coord.symm (Pi.single φ.cubicIndex 1)
+  set D := fderiv ℝ φ.normalForm z
+  set t := φ.toMorseBottChart.coord z φ.cubicIndex
+  have hDv₀ : D v₀ = t ^ 2 := by
+    simp [D, v₀, t, fderiv_normalForm_apply_coord_symm_single, φ.weight_cubicIndex]
+  rw [fderiv_normalForm_add_smul]
+  have hexp : (D + s • μ) (v + (s * l) • y) =
+      D v + s * l * D y + s * μ v + s * (s * l) * μ y := by
+    simp only [add_apply, smul_apply, map_add, map_smul, smul_eq_mul]
+    ring
+  rw [hexp]
+  refine mul_add_le_add_mul_add_mul_add_mul (a := ‖v‖) (d := ‖D‖) (t := t) (M := M) (ε := ε)
+    (B := ‖v₀‖ + 1) (m := ‖μ‖) h₁ ?_ ?_ ?_ ?_ ?_ hc hs hl hMl hsl hε₀ hε₁ hlε hc'₀ hc' hc'l
+  · -- `DN z y` is `(L z)_{i₀}²` up to `‖DN z‖ ε`.
+    have he : |D (y - v₀)| ≤ ‖D‖ * ε := by
+      rw [← Real.norm_eq_abs]
+      exact (D.le_opNorm _).trans (by gcongr)
+    have : D y = t ^ 2 + D (y - v₀) := by rw [map_sub, hDv₀]; ring
+    rw [this]
+    linarith [neg_abs_le (D (y - v₀))]
+  · -- `μ v` is `O(‖DN z‖² + (L z)_{i₀}²)`.
+    linarith [neg_abs_le (μ v)]
+  · -- `μ y` is `1` up to `‖μ‖ ε`.
+    have he : |μ (y - v₀)| ≤ ‖μ‖ * ε := by
+      rw [← Real.norm_eq_abs]
+      exact (μ.le_opNorm _).trans (by gcongr)
+    have : μ y = 1 + μ (y - v₀) := by rw [map_sub, hμ]; ring
+    rw [this]
+    linarith [neg_abs_le (μ (y - v₀))]
+  · -- The bound `‖V_s z‖² ≤ 2 ‖V z‖² + 2 (s λ)² (‖v₀‖ + 1)²`.
+    have hyB : ‖y‖ ≤ ‖v₀‖ + 1 :=
+      calc ‖y‖ = ‖v₀ + (y - v₀)‖ := by rw [add_sub_cancel]
+        _ ≤ ‖v₀‖ + ε := (norm_add_le _ _).trans (by gcongr)
+        _ ≤ ‖v₀‖ + 1 := by gcongr
+    have hn : ‖v + (s * l) • y‖ ≤ ‖v‖ + s * l * (‖v₀‖ + 1) := by
+      refine (norm_add_le _ _).trans (add_le_add_right ?_ _)
+      rw [norm_smul, Real.norm_eq_abs, abs_of_nonneg (mul_nonneg hs hl.le)]
+      gcongr
+    nlinarith [pow_le_pow_left₀ (norm_nonneg _) hn 2,
+      add_sq_le (a := ‖v‖) (b := s * l * (‖v₀‖ + 1))]
+  · -- The bound `‖DN_s z‖² ≤ 2 ‖DN z‖² + 2 s² ‖μ‖²`.
+    have hn : ‖D + s • μ‖ ≤ ‖D‖ + s * ‖μ‖ := by
+      refine (norm_add_le _ _).trans (add_le_add_right ?_ _)
+      rw [norm_smul, Real.norm_eq_abs, abs_of_nonneg hs]
+    nlinarith [pow_le_pow_left₀ (norm_nonneg _) hn 2, add_sq_le (a := ‖D‖) (b := s * ‖μ‖)]
+
 /-- **The removing family stays gradient-like.** Let `φ` be a birth–death chart with normal form
 `N`, and `v₀ = L⁻¹ (Pi.single i₀ 1)` its cubic coordinate vector. Let `V : E → E` be `C²` at `0`
 with `V 0 = 0` and `c (‖V z‖² + ‖DN z‖²) ≤ DN z (V z)` near `0`, for some `c > 0`; let `μ` be a
 covector with `μ ∘ DV 0 = 0` and `μ v₀ = 1`, as given by
-`BirthDeathChart.exists_comp_fderiv_eq_zero_and_apply_eq_one`; and let `Ỹ : E → E` be continuous
-at `0` with `Ỹ 0 = v₀`. Then there are `λ, r, s₀, c' > 0` such that for every `s ∈ [0, s₀]` the
-field `V_s = V + (s λ) Ỹ` is gradient-like for `N_s = N + s μ` on the ball of radius `r`:
+`BirthDeathChart.exists_comp_fderiv_eq_zero_and_apply_eq_one`; and let `Y : E → E` be continuous
+at `0` with `Y 0 = v₀`. Then there are `λ, r, s₀, c' > 0` such that for every `s ∈ [0, s₀]` the
+field `V_s = V + (s λ) Y` is gradient-like for `N_s = N + s μ` on the ball of radius `r`:
 `c' (‖V_s z‖² + ‖DN_s z‖²) ≤ DN_s z (V_s z)` for `‖z‖ < r`. -/
 theorem exists_mul_le_fderiv_normalForm_add_smul_apply_add_smul (hV : ContDiffAt ℝ 2 V 0)
     (hV0 : V 0 = 0) (hc : 0 < c)
@@ -267,10 +331,11 @@ theorem exists_mul_le_fderiv_normalForm_add_smul_apply_add_smul (hV : ContDiffAt
   -- `μ ∘ V` vanishes to second order at `0`.
   have hμVd : HasFDerivAt (μ ∘ V) (μ ∘L fderiv ℝ V 0) 0 :=
     μ.hasFDerivAt.comp 0 (hV.differentiableAt (by norm_num)).hasFDerivAt
-  obtain ⟨K, hK₀, hK⟩ := ((μ.contDiff.contDiffAt.comp 0 hV).isBigO_norm_sub_sq_of_fderiv_eq_zero
-    (by simp [hV0]) (hμVd.fderiv.trans hμV)).exists_pos
-  set M := K * C
-  set l := M + 1
+  have hO : (fun z ↦ μ (V z)) =O[𝓝 0] fun z ↦ ‖z‖ ^ 2 := by
+    simpa [Finset.sum_range_succ, hV0, hμVd.fderiv.trans hμV] using
+      ContDiffAt.isBigO_sub_sum_iteratedFDeriv (n := 1) (μ.contDiff.contDiffAt.comp 0 hV)
+  obtain ⟨K, hK₀, hK⟩ := hO.exists_pos
+  set l := K * C + 1
   set m := ‖μ‖
   set B := ‖v₀‖ + 1
   have hl : 0 < l := by positivity
@@ -287,64 +352,25 @@ theorem exists_mul_le_fderiv_normalForm_add_smul_apply_add_smul (hV : ContDiffAt
     rw [← hY0]; exact hY.eventually (Metric.closedBall_mem_nhds _ hε)
   obtain ⟨r, hr, hball⟩ := Metric.eventually_nhds_iff.1 (h.and (hK.bound.and hYε))
   set c' := min (c / 4) (l / (8 * (l ^ 2 * B ^ 2 + m ^ 2) + 1))
+  have hc'₀ : 0 ≤ c' := le_min (by positivity) (by positivity)
   have hc'l : 8 * c' * (l ^ 2 * B ^ 2 + m ^ 2) ≤ l := by
     have h₁ : c' * (8 * (l ^ 2 * B ^ 2 + m ^ 2) + 1) ≤ l :=
       (le_div_iff₀ (by positivity)).1 (min_le_right _ _)
-    have h₂ : 0 ≤ c' := le_min (by positivity) (by positivity)
     nlinarith
   refine ⟨l, hl, r, hr, c / (4 * l), by positivity, c',
     lt_min (by positivity) (by positivity), fun s hs z hz ↦ ?_⟩
   obtain ⟨h₁, hKz, hYz⟩ := hball (by simpa using hz)
   rw [dist_eq_norm] at hYz
-  simp only [sub_zero, norm_pow, abs_norm, Function.comp_apply, Real.norm_eq_abs] at hKz
-  set D := fderiv ℝ φ.normalForm z
-  set t := φ.toMorseBottChart.coord z φ.cubicIndex
-  have hDv₀ : D v₀ = t ^ 2 := by
-    simp [D, v₀, t, fderiv_normalForm_apply_coord_symm_single, φ.weight_cubicIndex]
+  simp only [norm_pow, abs_norm, Real.norm_eq_abs] at hKz
   have hsl : s * l ≤ c / 4 :=
     calc s * l ≤ c / (4 * l) * l := by gcongr; exact hs.2
       _ = c / 4 := by field_simp
-  rw [fderiv_normalForm_add_smul]
-  have hexp : (D + s • μ) (V z + (s * l) • Y z) =
-      D (V z) + s * l * D (Y z) + s * μ (V z) + s * (s * l) * μ (Y z) := by
-    simp only [add_apply, smul_apply, map_add, map_smul, smul_eq_mul]
-    ring
-  rw [hexp]
-  refine mul_add_le_add_mul_add_mul_add_mul (a := ‖V z‖) (d := ‖D‖) (t := t) (M := M) (ε := ε)
-    (B := B) (m := m) h₁ ?_ ?_ ?_ ?_ ?_ hc hs.1 hl (le_add_of_nonneg_right zero_le_one) hsl
-    hε.le (min_le_left _ _) hlε (le_min (by positivity) (by positivity)) (min_le_left _ _) hc'l
-  · -- `DN z (Ỹ z)` is `(L z)_{i₀}²` up to `‖DN z‖ ε`.
-    have he : |D (Y z - v₀)| ≤ ‖D‖ * ε := by
-      rw [← Real.norm_eq_abs]
-      exact (D.le_opNorm _).trans (by gcongr)
-    have : D (Y z) = t ^ 2 + D (Y z - v₀) := by rw [map_sub, hDv₀]; ring
-    rw [this]
-    linarith [neg_abs_le (D (Y z - v₀))]
-  · -- `μ (V z)` is `O(‖z‖²)`.
-    have := (hKz.trans (mul_le_mul_of_nonneg_left (hC z) hK₀.le))
-    rw [← mul_assoc] at this
-    linarith [neg_abs_le (μ (V z))]
-  · -- `μ (Ỹ z)` is `1` up to `‖μ‖ ε`.
-    have he : |μ (Y z - v₀)| ≤ m * ε := by
-      rw [← Real.norm_eq_abs]
-      exact (μ.le_opNorm _).trans (by gcongr)
-    have : μ (Y z) = 1 + μ (Y z - v₀) := by rw [map_sub, hμ]; ring
-    rw [this]
-    linarith [neg_abs_le (μ (Y z - v₀))]
-  · have hYB : ‖Y z‖ ≤ B :=
-      calc ‖Y z‖ = ‖v₀ + (Y z - v₀)‖ := by rw [add_sub_cancel]
-        _ ≤ ‖v₀‖ + ε := (norm_add_le _ _).trans (by gcongr)
-        _ ≤ B := add_le_add_right (min_le_left _ _) _
-    have hn : ‖V z + (s * l) • Y z‖ ≤ ‖V z‖ + s * l * B := by
-      refine (norm_add_le _ _).trans (add_le_add_right ?_ _)
-      rw [norm_smul, Real.norm_eq_abs, abs_of_nonneg (mul_nonneg hs.1 hl.le)]
-      gcongr
-      exact mul_nonneg hs.1 hl.le
-    nlinarith [pow_le_pow_left₀ (norm_nonneg _) hn 2, add_sq_le (a := ‖V z‖) (b := s * l * B)]
-  · have hn : ‖D + s • μ‖ ≤ ‖D‖ + s * m := by
-      refine (norm_add_le _ _).trans (add_le_add_right ?_ _)
-      rw [norm_smul, Real.norm_eq_abs, abs_of_nonneg hs.1]
-    nlinarith [pow_le_pow_left₀ (norm_nonneg _) hn 2, add_sq_le (a := ‖D‖) (b := s * m)]
+  have hKC : |μ (V z)| ≤ K * C * (‖fderiv ℝ φ.normalForm z‖ ^ 2 +
+      φ.toMorseBottChart.coord z φ.cubicIndex ^ 2) := by
+    rw [mul_assoc]; exact hKz.trans (mul_le_mul_of_nonneg_left (hC z) hK₀.le)
+  exact φ.mul_le_fderiv_normalForm_add_smul_apply_add_smul_of_le hc hμ h₁ hKC hYz hs.1 hl
+    (le_add_of_nonneg_right zero_le_one) hsl hε.le (min_le_left _ _) hlε hmε hc'₀
+    (min_le_left _ _) hc'l
 
 end BirthDeathChart
 

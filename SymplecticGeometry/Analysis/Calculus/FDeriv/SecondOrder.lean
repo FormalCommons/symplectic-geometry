@@ -7,12 +7,10 @@ module
 
 public import Mathlib.Analysis.Calculus.FDeriv.Basic
 public import Mathlib.Analysis.Calculus.ContDiff.Defs
-import Mathlib.Analysis.Calculus.ContDiff.Comp
 import Mathlib.Analysis.Calculus.Deriv.Comp
 import Mathlib.Analysis.Calculus.Deriv.Mul
 import Mathlib.Analysis.Calculus.Deriv.Slope
 import Mathlib.Analysis.Normed.Operator.BoundedLinearMaps
-import Mathlib.MeasureTheory.Integral.IntervalIntegral.DistLEIntegral
 import TauCeti.Analysis.Calculus.SecondOrderExpansion
 
 /-!
@@ -39,10 +37,6 @@ Conversely, if `c * ‖v‖ ^ 2 ≤ B v (A v)` for some `c > 0` and every `v`, t
 `K * (‖Y u‖ ^ 2 + ‖D u‖ ^ 2) ≤ D u (Y u)` for some `K > 0` and every `u` near `x₀`
 (`HasFDerivAt.exists_pos_eventually_mul_norm_sq_add_norm_sq_le_apply`), since the error terms are
 `o(‖u - x₀‖ ^ 2)`.
-
-Finally, a map that is `C²` at `x₀` and vanishes there together with its derivative is
-`O(‖u - x₀‖ ^ 2)` (`ContDiffAt.isBigO_norm_sub_sq_of_fderiv_eq_zero`), by Mathlib's
-`isBigO_norm_rpow_add_one_of_fderiv_of_apply_eq_zero`.
 
 The direct inequalities are the step by which a gradient-like inequality at a critical point
 passes to the linearizations of the function and of the field there. The second-order one is
@@ -234,21 +228,5 @@ theorem HasFDerivAt.exists_pos_eventually_mul_norm_sq_add_norm_sq_le_apply {D : 
         nlinarith [pow_le_pow_left₀ (norm_nonneg _) hYn 2, pow_le_pow_left₀ (norm_nonneg _) hDn 2]
     _ = c / 2 * ‖w‖ ^ 2 := by field_simp
     _ ≤ D u (Y u) := hlow
-
-/-! ### Vanishing to first order -/
-
-/-- **A map that vanishes to first order is quadratically small.** If `f` is `C²` at `x`, and both
-`f` and its derivative vanish at `x`, then `f y = O(‖y - x‖ ^ 2)` as `y → x`. -/
-theorem ContDiffAt.isBigO_norm_sub_sq_of_fderiv_eq_zero {f : E → F} {x : E}
-    (hf : ContDiffAt ℝ 2 f x) (hfx : f x = 0) (hf' : fderiv ℝ f x = 0) :
-    f =O[𝓝 x] fun y ↦ ‖y - x‖ ^ 2 := by
-  have hd : ∀ᶠ y in 𝓝 x, DifferentiableAt ℝ f y :=
-    (hf.eventually (by simp)).mono fun y hy ↦ hy.differentiableAt (by norm_num)
-  have hO : fderiv ℝ f =O[𝓝 x] (‖· - x‖ ^ (1 : ℝ)) := by
-    simpa [hf'] using ((hf.fderiv_right (m := 1) (by norm_num)).differentiableAt
-      (by norm_num)).isBigO_sub.norm_right
-  refine (isBigO_norm_rpow_add_one_of_fderiv_of_apply_eq_zero zero_le_one hd hO hfx).congr_right
-    fun y ↦ ?_
-  norm_num
 
 end
