@@ -22,6 +22,8 @@ them or with the fixed one.
 * `LocallyFinite.eventually_eq_or_exists_eventually_eq`: a function glued from functions that
   each differ from a fixed one only on one member of such a family agrees near each point with
   the fixed one or with one of them.
+* `LocallyFinite.eventually_eq_of_mem`: such a function agrees with `f i` near each point of
+  `R i`.
 
 ## References
 
@@ -62,5 +64,21 @@ theorem LocallyFinite.eventually_eq_or_exists_eventually_eq {β : X → Type*} {
       exact hg₀ y <| mem_iUnion.not.2 fun ⟨j, hj⟩ ↦ hyi (hUs ⟨y, hy, hj⟩ hi ▸ hj)
   · exact .inl <| Filter.eventually_of_mem hU fun y hy ↦
       hg₀ y <| mem_iUnion.not.2 fun ⟨j, hj⟩ ↦ h ⟨j, y, hy, hj⟩
+
+/-- Let `R` be a locally finite family of pairwise disjoint closed sets, and `f i` functions that
+equal `f₀` off `R i`. If `g` equals `f i` on each `R i` and `f₀` off `⋃ i, R i`, then `g` equals
+`f i` near each point of `R i`. The functions may be dependent. -/
+theorem LocallyFinite.eventually_eq_of_mem {β : X → Type*} {R : ι → Set X}
+    (hlf : LocallyFinite R) (hR : ∀ i, IsClosed (R i)) (hdisj : Pairwise (Disjoint on R))
+    {f₀ g : (x : X) → β x} {f : ι → (x : X) → β x} (hf : ∀ i, ∀ x ∉ R i, f i x = f₀ x)
+    (hg : ∀ i, ∀ x ∈ R i, g x = f i x) (hg₀ : ∀ x ∉ ⋃ i, R i, g x = f₀ x) {i : ι} {x : X}
+    (hx : x ∈ R i) : ∀ᶠ y in 𝓝 x, g y = f i y := by
+  obtain ⟨U, hU, hUs⟩ := hlf.exists_mem_nhds_subsingleton hR hdisj x
+  refine Filter.eventually_of_mem hU fun y hy ↦ ?_
+  by_cases hyi : y ∈ R i
+  · exact hg i y hyi
+  · rw [hf i y hyi]
+    exact hg₀ y <| mem_iUnion.not.2 fun ⟨j, hj⟩ ↦
+      hyi (hUs ⟨y, hy, hj⟩ ⟨x, mem_of_mem_nhds hU, hx⟩ ▸ hj)
 
 end

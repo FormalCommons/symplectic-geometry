@@ -65,7 +65,8 @@ In this list, names without the prefix `TauCeti.` are in the namespace `Symplect
   function that has a birth–death chart at `y`, for a smooth local diffeomorphism `Φ` at `y`, then
   `f` has one at `Φ y`.
 * `IsGeneralizedMorse`: smooth, with nondegenerate or birth–death critical points;
-  `TauCeti.IsMorse.isGeneralizedMorse`, `IsGeneralizedMorse.isClosed_criticalPoints`,
+  `TauCeti.IsMorse.isGeneralizedMorse` and its converse `IsGeneralizedMorse.isMorse` when no
+  point has a birth–death chart, `IsGeneralizedMorse.isClosed_criticalPoints`,
   `IsGeneralizedMorse.isDiscrete_criticalPoints`,
   `IsGeneralizedMorse.locallyFinite_singleton_criticalPoints`,
   `IsGeneralizedMorse.finite_criticalPoints_inter_preimage_Iic`,
@@ -952,6 +953,12 @@ theorem isGeneralizedMorse_of_forall_exists_comp_eventuallyEq [IsManifold 𝓘(�
 theorem _root_.TauCeti.IsMorse.isGeneralizedMorse (hf : IsMorse 𝓘(ℝ, E) f) :
     IsGeneralizedMorse E f :=
   ⟨hf.contMDiff, fun _ hx ↦ .inl (hf.isManifoldNondegenerateCriticalPoint_of_mem_criticalPoints hx)⟩
+
+/-- A generalized Morse function with a birth–death chart at no point is a Morse function. -/
+theorem IsGeneralizedMorse.isMorse (hf : IsGeneralizedMorse E f)
+    (h : ∀ x, ¬Nonempty (BirthDeathChart E f x)) : IsMorse 𝓘(ℝ, E) f :=
+  isMorseOn_univ.1 <| isMorseOn_iff_criticalPoints.2
+    ⟨hf.contMDiff.contMDiffOn, fun x _ hx ↦ (hf.2 x hx).resolve_right (h x)⟩
 
 /-! ### The cubic on the line -/
 
