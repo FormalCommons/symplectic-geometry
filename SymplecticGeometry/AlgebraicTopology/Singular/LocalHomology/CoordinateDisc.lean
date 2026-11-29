@@ -119,6 +119,7 @@ smoothness of its coordinate are special cases.
   orientation-preserving open embedding `f` of the ball into `U`.
 * `SymplecticGeometry.CoordinateDisc.comp`: a coordinate disc precomposed with an
   orientation-preserving open embedding of the ball into itself, the case `U = ball` of `ofComp`.
+* `SymplecticGeometry.CoordinateDisc.scale`: the coordinate disc `z ↦ φ (r z)`, `0 < r ≤ 1`.
 * `SymplecticGeometry.CoordinateDisc.restrict`: a coordinate disc with image in an open set `U`,
   as a coordinate disc of `U`.
 * `SymplecticGeometry.CoordinateDisc.subtypeVal`: the inclusion of the ball into `ℂ`, a coordinate
@@ -798,6 +799,82 @@ theorem comp_apply (f : ball → ball) (hf : IsOpenEmbedding f)
     (h : (complexHomologicalOrientation ball).comap hf = complexHomologicalOrientation ball)
     (z : ball) : φ.comp f hf h z = φ (f z) :=
   (rfl)
+
+/-- A point `r z`, for `z` in the ball of radius `2` and `0 ≤ r ≤ 1`, lies in the ball. -/
+theorem ofReal_mul_mem_ball {r : ℝ} (hr : 0 ≤ r) (hr1 : r ≤ 1) (z : ball) :
+    (r : ℂ) * z ∈ ball :=
+  mem_ball_iff.2 <| by
+    rw [norm_mul, Complex.norm_real, Real.norm_of_nonneg hr]
+    nlinarith [mem_ball_iff.1 z.property, norm_nonneg (z : ℂ)]
+
+/-- The coordinate disc `z ↦ φ (r z)`, for `0 < r ≤ 1`: its closed and open discs are the images
+under `φ` of those of radius `r` (`disc_scale`, `openDisc_scale`). -/
+def scale {r : ℝ} (hr : 0 < r) (hr1 : r ≤ 1) : CoordinateDisc o :=
+  φ.comp (affineBall 0 fun z ↦ by simpa using ofReal_mul_mem_ball hr.le hr1 z)
+    (isOpenEmbedding_affineBall _ _ hr.ne')
+    (comap_affineBall_complexHomologicalOrientation _ _ hr.ne')
+
+theorem scale_apply {r : ℝ} (hr : 0 < r) (hr1 : r ≤ 1) (z : ball) :
+    φ.scale hr hr1 z = φ ⟨r * z, ofReal_mul_mem_ball hr.le hr1 z⟩ := by
+  rw [scale, comp_apply]
+  congr 1
+  ext
+  rw [coe_affineBall_apply, zero_add]
+
+@[simp]
+theorem scale_apply_zero {r : ℝ} (hr : 0 < r) (hr1 : r ≤ 1) : φ.scale hr hr1 0 = φ 0 := by
+  rw [scale_apply]
+  congr 1
+  ext
+  simp
+
+/-- The image under `φ.scale` of a set of points of the ball given by a condition on their norm,
+which holds only for norms at most `1`, is the image under `φ` of the points `w` whose norm
+divided by `r` satisfies it. -/
+theorem image_scale_setOf_norm {r : ℝ} (hr : 0 < r) (hr1 : r ≤ 1) (p : ℝ → Prop)
+    (hp : ∀ t, p t → t ≤ 1) :
+    φ.scale hr hr1 '' {z | p ‖(z : ℂ)‖} = φ '' {w | p (‖(w : ℂ)‖ / r)} := by
+  have hn : ∀ w : ℂ, ‖(r : ℂ) * w‖ = r * ‖w‖ := fun w ↦ by
+    rw [norm_mul, Complex.norm_real, Real.norm_of_nonneg hr.le]
+  ext x
+  constructor
+  · rintro ⟨z, hz, rfl⟩
+    refine ⟨⟨r * z, ofReal_mul_mem_ball hr.le hr1 z⟩, ?_, (φ.scale_apply hr hr1 z).symm⟩
+    simpa only [Set.mem_ofPred_eq, hn, mul_div_cancel_left₀ _ hr.ne'] using hz
+  · rintro ⟨w, hw, rfl⟩
+    have h : ‖(w : ℂ) / r‖ = ‖(w : ℂ)‖ / r := by
+      rw [norm_div, Complex.norm_real, Real.norm_of_nonneg hr.le]
+    refine ⟨⟨(w : ℂ) / r, mem_ball_of_norm_le_one (h ▸ hp _ hw)⟩,
+      by simpa only [Set.mem_ofPred_eq, h] using hw, ?_⟩
+    rw [scale_apply]
+    congr 1
+    ext
+    exact mul_div_cancel₀ _ (Complex.ofReal_ne_zero.2 hr.ne')
+
+/-- The closed disc of `φ.scale` is the image under `φ` of the closed disc of radius `r`. -/
+theorem disc_scale {r : ℝ} (hr : 0 < r) (hr1 : r ≤ 1) :
+    (φ.scale hr hr1).disc = φ '' {z | ‖(z : ℂ)‖ ≤ r} := by
+  rw [disc_def, image_scale_setOf_norm φ hr hr1 (· ≤ 1) fun _ ↦ id]
+  simp only [div_le_one hr]
+
+/-- The open disc of `φ.scale` is the image under `φ` of the open disc of radius `r`. -/
+theorem openDisc_scale {r : ℝ} (hr : 0 < r) (hr1 : r ≤ 1) :
+    (φ.scale hr hr1).openDisc = φ '' {z | ‖(z : ℂ)‖ < r} := by
+  rw [openDisc_def, image_scale_setOf_norm φ hr hr1 (· < 1) fun _ ↦ le_of_lt]
+  simp only [div_lt_one hr]
+
+/-- For `r < 1`, the closed disc of `φ.scale` lies in the open disc of `φ`. -/
+theorem disc_scale_subset_openDisc {r : ℝ} (hr : 0 < r) (hr1 : r < 1) :
+    (φ.scale hr hr1.le).disc ⊆ φ.openDisc := by
+  rw [disc_scale, openDisc_def]
+  exact Set.image_mono fun _ hz ↦ lt_of_le_of_lt hz hr1
+
+/-- The angular coordinate of `φ` at the point `ζ` of the boundary circle of `φ.scale` is `ζ`. -/
+@[simp]
+theorem phase_boundaryCircle_scale {r : ℝ} (hr : 0 < r) (hr1 : r ≤ 1) (ζ : Circle) :
+    φ.phase ((φ.scale hr hr1).boundaryCircle ζ) = ζ := by
+  rw [boundaryCircle_apply, scale_apply]
+  exact φ.phase_apply_of_coe_eq_mul hr rfl
 
 /-- A coordinate disc whose image lies in an open set `U`, as a coordinate disc of `U` for the
 restriction of the orientation. -/
