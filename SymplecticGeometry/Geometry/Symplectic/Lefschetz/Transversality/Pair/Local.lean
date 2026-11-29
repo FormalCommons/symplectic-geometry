@@ -160,10 +160,8 @@ private theorem norm_holoPart_le {k : Fin 2} {x : EuclideanSpace ℂ (σ ⊕ Opt
     split_ifs
     · norm_num
     · exact hx _
-  have hm (i : Fin 2) (j : σ) : ‖rowCoeff k i x * x (Sum.inr (some j))‖ ≤ 9 := by
-    rw [norm_mul]
-    nlinarith [hr i, hx (Sum.inr (some j)), norm_nonneg (rowCoeff k i x),
-      norm_nonneg (x (Sum.inr (some j)))]
+  have hm (i : Fin 2) (j : σ) : ‖rowCoeff k i x * x (Sum.inr (some j))‖ ≤ 9 :=
+    (norm_mul_le_of_le (hr i) (hx _)).trans_eq (by norm_num)
   obtain ⟨i, _ | j⟩ := p
   · rw [holoPart_none, norm_neg]
     have := norm_sum_le_of_le Finset.univ fun j _ ↦ norm_mul_le_of_le (hx (Sum.inl j)) (hm i j)
@@ -213,8 +211,7 @@ private theorem norm_conjWirtingerDeriv_transPart_le
     have hTd : DifferentiableAt ℝ (transversalityMap (fun y ↦ f y p.1)) (zPart x) :=
       (contDiffAt_transversalityMap (hfi p.1)).differentiableAt one_ne_zero
     set T := transversalityMap (fun y ↦ f y p.1)
-    have hg : DifferentiableAt ℝ (fun u ↦ T u p.2) (zPart x) :=
-      ((EuclideanSpace.proj (𝕜 := ℂ) p.2).restrictScalars ℝ).differentiableAt.comp _ hTd
+    have hg : DifferentiableAt ℝ (fun u ↦ T u p.2) (zPart x) := by fun_prop
     have h2 : (fun x' ↦ transPart f x' p) = (fun u ↦ T u p.2) ∘ zPart := by
       funext x'
       simp [T, transPart_apply]
