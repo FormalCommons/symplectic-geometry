@@ -105,7 +105,7 @@ theorem exists_local_correction_pair [I.Boundaryless]
                 (D.affinePeakSection k x (WithLp.toLp 2 fun j ↦ w (0, j)) y,
                   D.affinePeakSection k x (WithLp.toLp 2 fun j ↦ w (1, j)) y))
                 ((D.chart k x).symm z) := by
-  obtain ⟨A, -, C, hC⟩ := D.exists_forall_norm_reading_div_peakFunction_le hρ₀ B
+  obtain ⟨A, C, hC⟩ := D.exists_forall_norm_reading_div_peakFunction_le hρ₀ B
   obtain ⟨p, hp, δ₀, hδ₀, H⟩ :=
     exists_norm_le_forall_le_norm_or_le_norm_sum_smul_flatDel_of_flatDbar_le (ι := ι) (2 * A)
   refine ⟨p, hp, min δ₀ (1 / 2), lt_min hδ₀ (by norm_num), fun δ hδ hδδ₀ ↦ ?_⟩
