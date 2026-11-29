@@ -10,7 +10,7 @@ public import TauCeti.Geometry.Diffeomorphism.Diffeotopy.Basic
 import Mathlib.Analysis.Calculus.BumpFunction.FiniteDimension
 import Mathlib.Topology.MetricSpace.Thickening
 import SymplecticGeometry.Geometry.Diffeomorphism.Diffeotopy.Slice
-import TauCeti.Data.Set.Function
+import SymplecticGeometry.Geometry.Diffeomorphism.Diffeotopy.Support
 
 /-!
 # Pushing the cube into a region of approximation
@@ -101,9 +101,8 @@ theorem exists_isotopy_mapsTo_of_diffeotopy {ε₀ : ℝ} (hε₀ : 0 < ε₀) (
   have hHQ (t : I) : MapsTo (fun p ↦ H (t, p)) {p : L × E × F | ‖p.2‖ ≤ 1}
       {p | ‖p.2‖ ≤ 1} := fun p hp ↦ by
     simpa only [Diffeotopy.timeSlice_apply] using
-      (H.timeSlice t).injective.mapsTo_of_eq_self (f := H.timeSlice t)
-        (K := {p : L × E × F | ‖p.2‖ ≤ 1})
-        (fun q hq ↦ (H.timeSlice_apply t q).trans (hHid t q (Or.inr (not_le.1 hq).le))) hp
+      Diffeotopy.mapsTo_timeSlice_of_forall_notMem
+        (fun q hq ↦ hHid t q (Or.inr (not_le.1 hq).le)) hp
   -- `H` for the product model, so that it has slices over `L`
   have hH' (t : I) (p : L × E × F) : (H.toProdModel (t, p)).1 = p.1 := by
     rw [Diffeotopy.toProdModel_apply, hH]
