@@ -14,6 +14,8 @@ import TauCeti.Geometry.Manifold.DifferentialForm.Integration.Cylinder
 import TauCeti.Geometry.Manifold.Instances.Icc.CollaredSmoothTransition
 import TauCeti.Geometry.Manifold.Instances.AddCircle
 import TauCeti.Geometry.Manifold.LocalDiffeomorph.Composition
+import SymplecticGeometry.Geometry.Manifold.ContMDiff.Periodize
+import SymplecticGeometry.Analysis.SpecialFunctions.SmoothTransition.Basic
 
 /-!
 # Rectangle integrals of closed two-forms as periods
@@ -170,26 +172,21 @@ theorem rectangleIntegral_mem_range_closedFormHomologyPeriod (σ : closedForms I
         exact h₁ _ (collaredSmoothTransition_mem _)).comp hsw
   have hper := rectangleIntegral_mem_range_closedFormHomologyPeriod_of_periodic σ hW
     (fun t s ↦ by simp [W]) (fun t s ↦ by simp [W])
-  have h0 : ρ 0 = 0 := hρ₀ (t := 0) le_rfl
-  have h1 : ρ 1 = 1 := by simpa using hρ₁ (t := 0) (by norm_num)
-  -- On the unit square the periodized map is `u ∘ Prod.map ρ ρ`.
-  have hfr (t : ℝ) (ht : t ∈ Icc (0 : ℝ) 1) :
-      ρ t = ρ (Int.fract t) ∨ ρ t = 1 ∧ ρ (Int.fract t) = 0 := by
-    rcases ht.2.lt_or_eq with h | rfl
-    · exact Or.inl (by rw [Int.fract_eq_self.2 ⟨ht.1, h⟩])
-    · exact Or.inr ⟨h1, by simpa using h0⟩
+  have h0 : ρ 0 = 0 := collaredSmoothTransition_zero
+  have h1 : ρ 1 = 1 := collaredSmoothTransition_one
+  -- On the unit square the periodized map is `u ∘ Prod.map ρ ρ`: periodize in the second
+  -- coordinate, then in the first.
   have hsq : EqOn (u ∘ Prod.map ρ ρ) W
       ([[((0 : ℝ), (0 : ℝ)).1, ((1 : ℝ), (1 : ℝ)).1]] ×ˢ
         [[((0 : ℝ), (0 : ℝ)).2, ((1 : ℝ), (1 : ℝ)).2]]) := by
     rintro ⟨s, t⟩ ⟨hs, ht⟩
     simp only [uIcc_of_le zero_le_one] at hs ht
-    simp only [Function.comp_apply, Prod.map_apply, W]
     have m := collaredSmoothTransition_mem
-    rcases hfr s hs with hs' | ⟨hs₁, hs₀⟩ <;> rcases hfr t ht with ht' | ⟨ht₁, ht₀⟩
-    · rw [hs', ht']
-    · rw [hs', ht₁, ht₀, h₂ _ (m _)]
-    · rw [hs₁, hs₀, ht', h₁ _ (m _)]
-    · rw [hs₁, hs₀, ht₁, ht₀, h₁ _ ⟨zero_le_one, le_rfl⟩, h₂ _ ⟨le_rfl, zero_le_one⟩]
+    have e₂ := eqOn_comp_collaredSmoothTransition_fract
+      (γ := fun r ↦ u (ρ (Int.fract s), r)) (h₂ _ (m _)).symm ht
+    have e₁ := eqOn_comp_collaredSmoothTransition_fract
+      (γ := fun r ↦ u (r, ρ t)) (h₁ _ (m _)).symm hs
+    exact e₁.symm.trans e₂.symm
   -- Reparametrizing by `ρ` in each coordinate does not change the rectangle integral.
   have hφ : IsSmoothForm I 0 σ.val.val := σ.val.isSmoothForm.of_le (by simp)
   have hu₁ : ContMDiff 𝓘(ℝ, ℝ × ℝ) I 1 u := hu.of_le (by simp)
