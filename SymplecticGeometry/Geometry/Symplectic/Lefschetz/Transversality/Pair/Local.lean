@@ -766,10 +766,6 @@ theorem exists_norm_le_forall_le_norm_or_le_norm_sum_smul_flatDel_of_flatDbar_le
     linarith
   right
   intro y
-  have hc (j : ι) :
-      DifferentiableAt ℝ (fun x : StdSpace ι ↦ (complexToRealEuclidean ι).symm x j) z :=
-    (complexToRealEuclideanCoord ι j).differentiableAt.congr_of_eventuallyEq
-      (Filter.Eventually.of_forall fun x ↦ (complexToRealEuclideanCoord_apply j x).symm)
   have hdg : DifferentiableAt ℝ g z :=
     ((hf z (closedBall_subset_ball (by norm_num) hz)).differentiableAt two_ne_zero).sub
       ((differentiableAt_piLp 2).2 fun i ↦ by fun_prop)
