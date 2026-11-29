@@ -92,7 +92,7 @@ theorem eventually_nonempty_diffeomorph_mapFiber (hf : IsSubmersion I J ∞ f)
   · obtain ⟨e, hb₀e, he, he'⟩ := hf.exists_trivialization_of_isProperMap hfp hb₀
     filter_upwards [e.open_baseSet.mem_nhds hb₀e] with b hb
     let := fiberAtlas hf b
-    exact ⟨e.mapFiberDiffeomorph he he' hb (isSmoothEmbedding_coe_regularFiber (by simp)
+    exact ⟨e.mapFiberDiffeomorph ⟨he, he'⟩ hb (isSmoothEmbedding_coe_regularFiber (by simp)
       hf.contMDiff BoundarylessManifold.isInteriorPoint (hf.isRegularValue (by simp) b))⟩
   · -- Off the range of `f`, which is closed, all fibres are empty.
     filter_upwards [hfp.isClosedMap.isClosed_range.isOpen_compl.mem_nhds hb₀] with b hb
