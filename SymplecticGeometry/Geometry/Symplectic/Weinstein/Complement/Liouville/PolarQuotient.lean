@@ -100,6 +100,37 @@ theorem smul_hadamardQuotient_discBundlePolar
 
 variable [ContMDiffVectorBundle ∞ F V I] [CompleteSpace F] {n : ℕ∞}
 
+omit [FiniteDimensional ℝ EB] [IB.Boundaryless] [ContMDiffVectorBundle ∞ F V I] [CompleteSpace F] in
+/-- **The Hadamard quotient along the tube at `r = 0`, through the chain rule.** If `Φ` is
+differentiable at the point `discBundlePolar Q k (φ, 0)` of the zero section and the section `s`
+is differentiable at its image, then the Hadamard quotient of `p ↦ s (Φ (discBundlePolar Q k p))`
+at `(φ, 0)` is the linearization of `s` at that image applied to the image under the differential
+of `Φ` of the radial derivative of the polar map at `(φ, 0)`. -/
+theorem hadamardQuotient_discBundlePolar_zero_eq_sectionLinearization
+    (φ : ManifoldTotalSpace Circle (Fiber ℂ (PowerModel k) (PowerBundle Q k) ℂ))
+    (hΦ : MDifferentiableAt (IB.prod 𝓘(ℝ, PowerModel k)) I Φ (discBundlePolar Q k (φ, 0)))
+    (hs : MDifferentiableAt I (I.prod 𝓘(ℝ, F)) (fun x ↦ TotalSpace.mk' F x (s x))
+      (Φ (discBundlePolar Q k (φ, 0)))) :
+    hadamardQuotient (IB.prod (𝓡 1)) F (fun p ↦ Φ (discBundlePolar Q k p))
+        (fun p ↦ s (Φ (discBundlePolar Q k p))) (φ, 0) =
+      sectionLinearization (F := F) I _root_.id s (Φ (discBundlePolar Q k (φ, 0)))
+        (mfderiv (IB.prod 𝓘(ℝ, PowerModel k)) I Φ (discBundlePolar Q k (φ, 0))
+          (mfderiv ((IB.prod (𝓡 1)).prod 𝓘(ℝ)) (IB.prod 𝓘(ℝ, PowerModel k))
+            (discBundlePolar Q k) (φ, 0) (0, 1))) := by
+  have hU : {p : ManifoldTotalSpace Circle (Fiber ℂ (PowerModel k) (PowerBundle Q k) ℂ) × ℝ |
+      π * k * p.2 ^ 2 < 1} ∈ nhds (φ, (0 : ℝ)) :=
+    (isOpen_lt (continuous_const.mul (continuous_snd.pow 2)) continuous_const).mem_nhds
+      (by simp)
+  have hpolar : MDifferentiableAt ((IB.prod (𝓡 1)).prod 𝓘(ℝ)) (IB.prod 𝓘(ℝ, PowerModel k))
+      (discBundlePolar Q k) (φ, 0) :=
+    ((contMDiffOn_discBundlePolar IB Q k).contMDiffAt hU).mdifferentiableAt (by simp)
+  rw [hadamardQuotient_zero]
+  have h := sectionLinearization_comp (F := F) (b := _root_.id) (s := s)
+    (IN := (IB.prod (𝓡 1)).prod 𝓘(ℝ)) (hΦ.comp (φ, (0 : ℝ)) hpolar)
+    ((mdifferentiableAt_totalSpace _ _).1 hs).2
+  refine (DFunLike.congr_fun h _).trans ?_
+  exact congrArg _ (mfderiv_comp_apply _ hΦ hpolar _)
+
 /-- **The Hadamard quotient of the section along the tube is smooth.** Let `Φ` be `C^(n+1)` on an
 open set `U` of the disc bundle, and `s` a `C^(n+1)` section of `V` that vanishes on the image
 under `Φ` of the zero section. Then the Hadamard quotient of `p ↦ s (Φ (discBundlePolar Q k p))`
