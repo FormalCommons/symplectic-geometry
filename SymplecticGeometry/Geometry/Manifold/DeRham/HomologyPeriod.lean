@@ -14,6 +14,8 @@ import SymplecticGeometry.AlgebraicTopology.Singular.ChainsDesc
 import TauCeti.Geometry.Manifold.SmoothApprox.Basic
 import TauCeti.AlgebraicTopology.Homotopy.Hurewicz.One.Naturality
 import TauCeti.Geometry.Manifold.DeRham.PrescribedPeriods
+import SymplecticGeometry.AlgebraicTopology.Singular.LoopClass
+import SymplecticGeometry.Geometry.Manifold.ContMDiff.Curve
 
 /-!
 # Periods of smooth families of closed one-forms
@@ -65,6 +67,11 @@ classes then follow as before, the periods along the simplices being continuous 
 * `TauCeti.exists_closedForms_sum_homologyPeriodHom_smul`: on a path-connected σ-compact manifold,
   a homomorphism from `H₁(M; ℤ)` to a real vector space with a finite basis `c` is
   `z ↦ ∑ k, (∫_z b k) • c k` for some closed one-forms `b k`.
+* `TauCeti.deRhamCohomology.eq_zero_of_forall_homologyPeriod_loopClass_eq_zero`: on a Hausdorff
+  boundaryless manifold, connected or not, a class of degree one with zero periods on the loops
+  given by smooth `1`-periodic curves is zero. The classes of loops generate `H₁(M; ℤ)`
+  (`TauCeti.HurewiczOne.closure_H₁AddEquivHomology_loopClass`), and each loop is homotopic to
+  one of these (`FundamentalGroup.exists_contMDiff_periodic_rep`).
 
 ## References
 
@@ -175,6 +182,38 @@ theorem exists_closedForms_sum_homologyPeriodHom_smul {V : Type*} [AddCommGroup 
   exact (c.sum_repr (g z)).symm
 
 end Prescribed
+
+/-- **Smooth periodic loops detect classes of degree one.** On a Hausdorff manifold without
+boundary, a de Rham class `c` of degree one whose period vanishes on the class in `H₁(M; ℤ)` of
+every loop that agrees on `[0, 1]` with a smooth `1`-periodic curve is zero. The manifold need
+not be connected. -/
+theorem deRhamCohomology.eq_zero_of_forall_homologyPeriod_loopClass_eq_zero
+    [BoundarylessManifold I M] {c : deRhamCohomology I M 1}
+    (h : ∀ γ : ℝ → M, ContMDiff 𝓘(ℝ, ℝ) I ∞ γ → Function.Periodic γ 1 →
+      ∀ {x : M} (q : Path x x), (∀ t : unitInterval, q t = γ t) →
+        homologyPeriod c (H₁AddEquivHomology ℤ (.of M) (loopClass ℤ (X := .of M) q)) = 0) :
+    c = 0 := by
+  refine homologyPeriod_injective ?_
+  rw [map_zero]
+  -- The classes on which the period of `c` vanishes form a subgroup containing those of loops.
+  suffices AddSubgroup.closure (range fun p : Σ x : M, Path x x ↦
+      H₁AddEquivHomology ℤ (.of M) (loopClass ℤ (X := .of M) p.2)) ≤
+      (homologyPeriod c).ker from
+    AddMonoidHom.ext fun z ↦
+      this ((closure_H₁AddEquivHomology_loopClass (RingEquiv.refl ℤ)).ge trivial)
+  refine (AddSubgroup.closure_le _).2 ?_
+  rintro _ ⟨⟨x, p⟩, rfl⟩
+  obtain ⟨γ, hγ, hγp, q, hq, hpq⟩ :=
+    FundamentalGroup.exists_contMDiff_periodic_rep (J := I) ⊤
+      (FundamentalGroup.fromPath (Path.Homotopic.Quotient.mk p))
+  -- Homotopic loops have the same class.
+  have hcl : loopClass ℤ (X := .of M) p = loopClass ℤ q := by
+    have := congrArg (hurewicz₁ ℤ (.of M) x) hpq.symm
+    rwa [hurewicz₁_mk, hurewicz₁_mk, EmbeddingLike.apply_eq_iff_eq] at this
+  rw [SetLike.mem_coe, AddMonoidHom.mem_ker]
+  dsimp only
+  rw [hcl]
+  exact h γ hγ hγp q hq
 
 end TauCeti
 
