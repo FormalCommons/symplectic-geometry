@@ -9,6 +9,7 @@ public import Mathlib.Algebra.Lie.SkewAdjoint
 public import TauCeti.Geometry.Symplectic.Lagrangian.Basic
 public import SymplecticGeometry.LinearAlgebra.Eigenspace.SpectralSubspace
 public import Mathlib.Data.Fin.VecNotation
+public import Mathlib.LinearAlgebra.Matrix.ToLin
 import SymplecticGeometry.LinearAlgebra.Eigenspace.Hyperbolic
 import SymplecticGeometry.LinearAlgebra.SesquilinearForm.SpectralSubspace
 
@@ -24,7 +25,9 @@ pairs the generalized eigenvectors of `A` for eigenvalues `λ` and `μ` to zero 
 
 ## Main results
 
-* `TauCeti.SymplecticForm.isAdjointPair_one_sub`: `A` and `1 - A` are adjoint for `ω`.
+* `TauCeti.SymplecticForm.isAdjointPair_one_sub`: `A` and `1 - A` are adjoint for `ω`; so, by
+  `TauCeti.SymplecticForm.toMatrix_restrict_spectralSubspace_eq_one_sub_transpose`, if bases of two
+  spectral subspaces are dual for `ω`, the matrices of `A` on them are `C` and `1 - Cᵀ`.
 * `TauCeti.SymplecticForm.apply_eq_zero_of_mem_spectralSubspace`: `ω` vanishes between the
   spectral subspaces of `A` for `S` and `T` when no `λ ∈ S`, `μ ∈ T` have `λ + μ = 1`; for real
   generalized eigenvalues, `TauCeti.SymplecticForm.apply_eq_zero_of_mem_maxGenEigenspace`.
@@ -61,7 +64,7 @@ follows its use for skew-adjoint maps in `TauCeti.SymplecticForm.isIsotropic_gen
 
 public section
 
-open Polynomial ComplexConjugate
+open Polynomial ComplexConjugate Matrix
 
 -- `sp(V, ω)` is a Lie subalgebra of `Module.End ℝ V` for the commutator bracket, as in Mathlib's
 -- `Mathlib.Algebra.Lie.SkewAdjoint`.
@@ -82,6 +85,31 @@ theorem isAdjointPair_one_sub (hA : A - (1 / 2 : ℝ) • 1 ∈ skewAdjointLieSu
   linarith
 
 variable {ω}
+
+/-- If `A - ½ • 1` lies in the symplectic Lie algebra of `ω`, `e` is a basis of a spectral subspace
+of `A` and `f` is a basis of another with `ω (eᵢ) (fⱼ) = δᵢⱼ`, then the matrix of `A` on the
+second in `f` is `1 - Cᵀ`, where `C` is the matrix of `A` on the first in `e`. -/
+theorem toMatrix_restrict_spectralSubspace_eq_one_sub_transpose
+    (hA : A - (1 / 2 : ℝ) • 1 ∈ skewAdjointLieSubalgebra ω.toBilinForm) {S T : Set ℂ}
+    {ι : Type*} [Fintype ι] [DecidableEq ι] (e : Module.Basis ι ℝ (A.spectralSubspace S))
+    (f : Module.Basis ι ℝ (A.spectralSubspace T))
+    (hef : ∀ i j, ω (e i) (f j) = if i = j then 1 else 0) :
+    LinearMap.toMatrix f f (A.restrict fun _ ↦ Module.End.apply_mem_spectralSubspace) =
+      1 - (LinearMap.toMatrix e e (A.restrict fun _ ↦ Module.End.apply_mem_spectralSubspace))ᵀ := by
+  beta_reduce at hef
+  have hf (w : A.spectralSubspace T) (i : ι) : f.repr w i = ω (e i) w := by
+    conv_rhs => rw [← f.sum_repr w]
+    simp [-Module.Basis.sum_repr, map_sum, hef]
+  have he (v : A.spectralSubspace S) (j : ι) : e.repr v j = ω v (f j) := by
+    conv_rhs => rw [← e.sum_repr v]
+    simp [-Module.Basis.sum_repr, map_sum, hef]
+  ext i j
+  have h := isAdjointPair_one_sub ω hA (e i) (f j)
+  simp only [LinearMap.sub_apply, one_apply_eq_self, map_sub] at h
+  rw [Matrix.sub_apply, Matrix.transpose_apply, Matrix.one_apply, LinearMap.toMatrix_apply,
+    LinearMap.toMatrix_apply, hf, he, LinearMap.coe_restrict_apply,
+    LinearMap.coe_restrict_apply, ← hef]
+  linarith
 
 /-- If `A - ½ • 1` lies in the symplectic Lie algebra of `ω`, then `ω` vanishes between the
 spectral subspaces of `A` for `S` and for `T` when no `λ ∈ S` and `μ ∈ T` have `λ + μ = 1`. -/

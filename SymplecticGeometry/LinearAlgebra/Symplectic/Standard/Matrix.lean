@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.LinearAlgebra.Symplectic.Standard.Basic
+public import Mathlib.Algebra.Lie.Classical
 public import TauCeti.Analysis.Complex.Euclidean.Matrix
 public import TauCeti.Analysis.Matrix.EuclideanLin
 public import TauCeti.LinearAlgebra.Matrix.GeneralLinearGroup.Symplectic.Basic
@@ -38,6 +39,11 @@ conditions on that map.
   matrix `Matrix.toEuclideanLin.symm e`.
 * `SymplecticGeometry.toEuclideanCLM_symm_mem_symplecticGroup_iff`: the same for a continuous
   linear automorphism `e` and its matrix `Matrix.toEuclideanCLM.symm e`.
+* `SymplecticGeometry.mem_sp_iff_forall_stdForm`: `A` lies in the symplectic Lie algebra
+  `LieAlgebra.Symplectic.sp ι ℝ` if and only if its map is skew for `ω₀`,
+  `ω₀(A v, w) = -ω₀(v, A w)` for all `v, w`. The proof follows Tau Ceti's
+  `TauCeti.toLin'_mem_skewAdjointLieSubalgebra_stdSymplecticBilinForm_iff`, through Mathlib's
+  `Matrix.isAdjointPair_toLinearMap₂'`.
 * `SymplecticGeometry.mem_GLSymplectic_iff_isSymplectomorphism`: an invertible matrix `g` lies in
   Tau Ceti's `GLSymplectic ι ℝ` if and only if its linear automorphism of `StdSpace ι`, through
   `Matrix.toEuclideanCLE`, is a symplectomorphism of `ω₀`.
@@ -60,6 +66,9 @@ conditions on that map.
   `M₂₂ = -M₁₁ᵀ` as soon as the structure preserves `ω₀`.
 * `SymplecticGeometry.isSymm_toBlocks₁₁_mul_inv_toBlocks₂₁_of_compatible`: for such `M`, the
   product `M₁₁ M₂₁⁻¹` is symmetric.
+* `SymplecticGeometry.StdSpace.x_toEuclideanLin_fromBlocks` and
+  `SymplecticGeometry.StdSpace.y_toEuclideanLin_fromBlocks`: the block matrix
+  `fromBlocks A B C D` sends coordinates `(x, y)` to `(A x + B y, C x + D y)`.
 * `SymplecticGeometry.StdSpace.sumEquiv_toEuclideanLin_symplecticSum`: through the splitting
   `StdSpace.sumEquiv ι κ`, the map of Tau Ceti's `Matrix.symplecticSum A B` is the product of the
   maps of `A` and `B`.
@@ -118,6 +127,21 @@ theorem mem_symplecticGroup_iff_forall_stdForm {A : Matrix (ι ⊕ ι) (ι ⊕ �
   have base (v w : StdSpace ι) : stdForm ι v w = v.ofLp ⬝ᵥ (-J ι ℝ *ᵥ w.ofLp) := by
     simpa using stdForm_apply_toEuclideanLin 1 v w
   simp [base, toLpLin_apply]
+
+/-- A real matrix `B` indexed by `ι ⊕ ι` lies in the symplectic Lie algebra
+`LieAlgebra.Symplectic.sp ι ℝ` if and only if its map `Matrix.toEuclideanLin B` is skew for the
+standard symplectic form: `ω₀(B v, w) = -ω₀(v, B w)` for all `v, w`. -/
+theorem mem_sp_iff_forall_stdForm {B : Matrix (ι ⊕ ι) (ι ⊕ ι) ℝ} :
+    B ∈ LieAlgebra.Symplectic.sp ι ℝ ↔
+      ∀ v w, stdForm ι (toEuclideanLin B v) w = -stdForm ι v (toEuclideanLin B w) := by
+  have h (v w : StdSpace ι) : stdForm ι v w = -toLinearMap₂' ℝ (J ι ℝ) v.ofLp w.ofLp :=
+    (LinearMap.congr_fun₂ stdForm_toBilinForm v w).trans (by simp [Matrix.toBilin'_apply',
+      toLinearMap₂'_apply'])
+  rw [LieAlgebra.Symplectic.sp, mem_skewAdjointMatricesLieSubalgebra,
+    mem_skewAdjointMatricesSubmodule, Matrix.IsSkewAdjoint, ← isAdjointPair_toLinearMap₂',
+    map_neg]
+  simp only [h, LinearMap.IsAdjointPair, toLpLin_apply, neg_inj, LinearMap.neg_apply, map_neg]
+  exact ⟨fun h v w ↦ h v.ofLp w.ofLp, fun h v w ↦ h (WithLp.toLp 2 v) (WithLp.toLp 2 w)⟩
 
 /-- A real matrix `A` indexed by `ι ⊕ ι` is symplectic if and only if its continuous linear map
 `Matrix.toEuclideanCLM A` preserves the standard symplectic form: `ω₀(A v, A w) = ω₀(v, w)` for
@@ -292,6 +316,26 @@ theorem StdSpace.sumEquiv_toEuclideanLin_symplecticSum {κ : Type*} [Fintype κ]
   rw [symplecticSum_def]
   apply Prod.ext <;> apply StdSpace.ext <;> funext i <;>
     simp [sumEquiv_def, fromBlocks_mulVec, Function.comp_def]
+
+/-- The `x`-coordinates of the image of `z` under the block matrix `fromBlocks A B C D` are
+`A x + B y`, where `x` and `y` are the coordinates of `z`. -/
+@[simp]
+theorem StdSpace.x_toEuclideanLin_fromBlocks (A B C D : Matrix ι ι ℝ) (z : StdSpace ι) :
+    x (toEuclideanLin (fromBlocks A B C D) z) = A *ᵥ z.x + B *ᵥ z.y := by
+  rw [show z.x = fun j ↦ z (.inl j) from funext (x_apply z),
+    show z.y = fun j ↦ z (.inr j) from funext (y_apply z)]
+  funext i
+  simp [x_apply, fromBlocks_mulVec, Function.comp_def]
+
+/-- The `y`-coordinates of the image of `z` under the block matrix `fromBlocks A B C D` are
+`C x + D y`, where `x` and `y` are the coordinates of `z`. -/
+@[simp]
+theorem StdSpace.y_toEuclideanLin_fromBlocks (A B C D : Matrix ι ι ℝ) (z : StdSpace ι) :
+    y (toEuclideanLin (fromBlocks A B C D) z) = C *ᵥ z.x + D *ᵥ z.y := by
+  rw [show z.x = fun j ↦ z (.inl j) from funext (x_apply z),
+    show z.y = fun j ↦ z (.inr j) from funext (y_apply z)]
+  funext i
+  simp [y_apply, fromBlocks_mulVec, Function.comp_def]
 
 /-- On the standard plane read as `ℂ` through `StdSpace.equivComplex`, the map of the
 realification of the `1 × 1` complex matrix `(c)` is multiplication by `c`. -/
