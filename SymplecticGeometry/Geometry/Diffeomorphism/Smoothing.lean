@@ -224,7 +224,7 @@ manifold with a boundaryless finite-dimensional model and `S` a path-connected c
 diffeomorphisms of `F`, such as `diffPlus`. Let `g : ℝ × ℝ → TauCeti.Diff IF F ∞` send an open set
 `V` containing the two ends `{±1} × [-1, 1]` of the square `[-1, 1]²` into `S`, with uncurried map
 `(x, v) ↦ g x v` smooth on `V × F`. Then some family `g'` of elements of `S`, defined on the whole
-plane, has smooth uncurried map, has smooth uncurried inverse `(x, v) ↦ (g' x)⁻¹ v`, and agrees
+plane, has smooth uncurried map, has smooth uncurried inverse `(x, v) ↦ (g' x).symm v`, and agrees
 with `g` on a neighbourhood of the two ends. -/
 theorem exists_contMDiff_uncurry_eventuallyEq_nhdsSet_ends {S : Set (TauCeti.Diff IF F ∞)}
     (hS : IsClopen S) (hS' : IsPathConnected S) {V : Set (ℝ × ℝ)} (hV : IsOpen V)
@@ -239,7 +239,7 @@ theorem exists_contMDiff_uncurry_eventuallyEq_nhdsSet_ends {S : Set (TauCeti.Dif
   obtain ⟨γ, hγS, hγg⟩ := hS'.exists_continuous_eventuallyEq_nhdsSet_ends hV hends
     (hg.continuousOn_diffeomorphWeakWhitney hV) hgS
   obtain ⟨U, hUo, hQU, hUγ⟩ := mem_nhdsSet_iff_exists.1 (hγg.and (hV.mem_nhdsSet.2 hends))
-  -- A closed neighbourhood `C ⊆ U` of the ends, and the smoothing of `γ` relative to `C`.
+  -- An open `O` around the ends with closure in `U`; smooth `γ` relative to that closure.
   obtain ⟨O, hOo, hQO, hOU, -⟩ := exists_open_between_and_isCompact_closure
     ((Set.toFinite ({-1, 1} : Set ℝ)).isCompact.prod isCompact_Icc) hUo hQU
   have hsm : ContMDiffOn (𝓘(ℝ, ℝ × ℝ).prod IF) IF ∞ (fun q : (ℝ × ℝ) × F ↦ γ q.1 q.2)
