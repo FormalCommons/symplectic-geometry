@@ -56,6 +56,15 @@ of their own: `deriv_const` and `iteratedDeriv_const` give `T' = T'' = 0`, `deri
 `∂T/∂u = 2 c u c' u < 0` for `c u > 0 > c' u`, and the criterion over `R` for the constant `c u`
 is `isConvexShapeOverRAt_of_iteratedDeriv_two_nonpos`.
 
+`SymplecticGeometry.exists_leavesNearAxis` puts the two kinds together, from the bounds on the
+radius `c` that `eventually_exists_cylinderLeafData` (`CylinderLeaves/Data.lean`) gives. Over
+`s ≥ 0` the smoothed minimum is already `c u` from `u₀ + η / 2` on, as `c u ≤ √(-u) / 8 - w`
+there, but the smoothness in `(u, s)` asks for `s` slightly below `0` too, where that bound
+leaves no room. From `u₀ + η` on, `c u ≤ δ / 32` is far below the standard leaf, so the two
+forms agree on a neighbourhood of `[u₀ + η, u₀ + 5 η / 4] × [-η / 8, ∞)`, and `T` switches from
+one to the other at `u₀ + 9 η / 8`, with `σ ≤ η / 8`. The radius stays positive by
+`smoothedMin_pos`, as the standard leaf is at least `5 δ / 8` there and `w ≤ δ / 16`.
+
 The book has no counterpart of this step: it smooths the corner of its shapes in another way
 (see the paragraph on the corner in `design/stein-weinstein.md`).
 
@@ -70,6 +79,7 @@ public section
 namespace SymplecticGeometry
 
 open Real Set Filter Topology
+open scoped ContDiff
 
 /-- The leaves near the axis, `T u s = smoothedMin w (√(s - u) / 8) (c u) ^ 2`, are `Cⁿ` in
 `(u, s)` where `u < s`, for `c` of class `Cⁿ`. -/
@@ -241,6 +251,129 @@ theorem isConvexShapeOverRAt_smoothedMin_sqrt_sq_sub_div_eight_const {w u a R : 
         8).continuousAt.prodMk continuousAt_const)
   filter_upwards [hcont.eventually (lt_mem_nhds hm)] with x hx
   exact (sqrt_sq hx.le).symm
+
+/-- **The cylinder leaves near the axis, as graphs `t = T u s`.** Let `δ, η, w, R_q > 0` with
+`η ≤ 32 δ²` and `w ≤ δ / 16`, write `u₀ = -64 δ²`, and let `c` be a smooth radius with `c' < 0`,
+`c u ≤ √(-u) / 8 - w` for `u ∈ [u₀ + η / 2, u₀ + η]`, `c u ≤ δ / 32` for `u ≥ u₀ + η` and
+`c u > 0` for `u ≤ u₂`. Let `ρ` be leaves over `R` with
+`ρ u R = smoothedMin w (√(R² - u) / 8) (c u)` for `u ∈ [u₀, u₀ + η / 2]` and `ρ u R = c u` for
+`u ∈ (u₀ + η / 2, u₂]`, both for `R ∈ [0, R_q]`.
+
+Then there are `σ ∈ (0, R_q²)`, with `σ < -(u₀ + η / 2)`, and `T`, smooth in `(u, s)` where
+`-σ < s`, such that `ρ u R ^ 2 = T u (R²)` for `u ∈ [u₀, u₂]`, `0 ≤ R` and `R² < σ`, and such
+that for `u ≤ u₂` and `0 ≤ s`: `0 < T u s`, `0 ≤ ∂T/∂s`, `∂T/∂s + 2 s max (∂²T/∂s²) 0 < 1` and
+`∂T/∂u < 0`. -/
+theorem exists_leavesNearAxis {δ η w u₂ R_q : ℝ} {c : ℝ → ℝ} {ρ : ℝ → ℝ → ℝ}
+    (hδ : 0 < δ) (hη : 0 < η) (hηδ : η ≤ 32 * δ ^ 2) (hw : 0 < w) (hwδ : w ≤ δ / 16)
+    (hR_q : 0 < R_q) (hc : ContDiff ℝ ∞ c) (hc' : ∀ u, deriv c u < 0)
+    (hcη : ∀ u ∈ Icc (-64 * δ ^ 2 + η / 2) (-64 * δ ^ 2 + η), c u ≤ √(-u) / 8 - w)
+    (hcδ : ∀ u, -64 * δ ^ 2 + η ≤ u → c u ≤ δ / 32) (hc₀ : ∀ u ≤ u₂, 0 < c u)
+    (hρ₁ : ∀ u ∈ Icc (-64 * δ ^ 2) (-64 * δ ^ 2 + η / 2), ∀ R ∈ Icc 0 R_q,
+      ρ u R = smoothedMin w (√(R ^ 2 - u) / 8) (c u))
+    (hρ₂ : ∀ u ∈ Ioc (-64 * δ ^ 2 + η / 2) u₂, ∀ R ∈ Icc 0 R_q, ρ u R = c u) :
+    ∃ σ > 0, σ < R_q ^ 2 ∧ σ < -(-64 * δ ^ 2 + η / 2) ∧ ∃ T : ℝ → ℝ → ℝ,
+      ContDiffOn ℝ ∞ (Function.uncurry T) {p | -σ < p.2} ∧
+      (∀ u ∈ Icc (-64 * δ ^ 2) u₂, ∀ R, 0 ≤ R → R ^ 2 < σ → ρ u R ^ 2 = T u (R ^ 2)) ∧
+      ∀ u ≤ u₂, ∀ s, 0 ≤ s → 0 < T u s ∧ 0 ≤ deriv (T u) s ∧
+        deriv (T u) s + 2 * s * max (iteratedDeriv 2 (T u) s) 0 < 1 ∧
+        deriv (fun u' ↦ T u' s) u < 0 := by
+  set u₀ := -64 * δ ^ 2
+  -- Over `s ≥ 0`, the smoothed minimum is the cylinder from `u₀ + η / 2` on; from `u₀ + η` on,
+  -- where `c u ≤ δ / 32`, also over `s ≥ -η / 8`.
+  have hagree₀ : ∀ u ∈ Icc (u₀ + η / 2) (u₀ + η), ∀ s, 0 ≤ s →
+      smoothedMin w (√(s - u) / 8) (c u) = c u := fun u hu s hs ↦ by
+    refine smoothedMin_eq_right hw ?_
+    linarith [hcη u hu, sqrt_le_sqrt (show -u ≤ s - u by linarith)]
+  have hagree : ∀ u ∈ Icc (u₀ + η) (u₀ + 5 * η / 4), ∀ s, -(η / 8) ≤ s →
+      smoothedMin w (√(s - u) / 8) (c u) = c u := fun u hu s hs ↦ by
+    refine smoothedMin_eq_right hw ?_
+    have h : 3 * δ / 4 ≤ √(s - u) := by
+      rw [show 3 * δ / 4 = √((3 * δ / 4) ^ 2) from (sqrt_sq (by positivity)).symm]
+      exact sqrt_le_sqrt (by nlinarith [hu.2])
+    linarith [hcδ u hu.1]
+  -- The leaves switch from the smoothed minimum to the cylinder at `u₀ + 9 η / 8`.
+  obtain ⟨T, hT⟩ : ∃ T : ℝ → ℝ → ℝ, ∀ u s, T u s = if u ≤ u₀ + 9 * η / 8 then
+      smoothedMin w (√(s - u) / 8) (c u) ^ 2 else c u ^ 2 := ⟨_, fun _ _ ↦ rfl⟩
+  have hT₁ : ∀ u ≤ u₀ + 9 * η / 8, T u = fun s ↦ smoothedMin w (√(s - u) / 8) (c u) ^ 2 :=
+    fun u hu ↦ funext fun s ↦ by simp [hT, hu]
+  have hT₂ : ∀ u, u₀ + 9 * η / 8 < u → T u = fun _ ↦ c u ^ 2 :=
+    fun u hu ↦ funext fun s ↦ by simp [hT, hu.not_ge]
+  have hTA : ∀ u ≤ u₀ + 5 * η / 4, ∀ s, -(η / 8) ≤ s →
+      T u s = smoothedMin w (√(s - u) / 8) (c u) ^ 2 := fun u hu s hs ↦ by
+    rcases le_or_gt u (u₀ + 9 * η / 8) with h | h
+    · rw [hT₁ u h]
+    · rw [hT₂ u h, hagree u ⟨by linarith, hu⟩ s hs]
+  have hTB : ∀ u, u₀ + η ≤ u → ∀ s, -(η / 8) ≤ s → T u s = c u ^ 2 := fun u hu s hs ↦ by
+    rcases le_or_gt u (u₀ + 9 * η / 8) with h | h
+    · rw [hTA u (by linarith) s hs, hagree u ⟨hu, by linarith⟩ s hs]
+    · rw [hT₂ u h]
+  set σ := min (η / 8) (R_q ^ 2 / 2)
+  have hσ₀ : 0 < σ := by positivity
+  have hση : σ ≤ η / 8 := min_le_left _ _
+  have hσR : σ < R_q ^ 2 := (min_le_right _ _).trans_lt (by linarith [pow_pos hR_q 2])
+  refine ⟨σ, hσ₀, hσR, by linarith, T, ?_, ?_, ?_⟩
+  · -- Near each point, `T` is one of its two forms, both smooth there.
+    intro p hp
+    have hp : -σ < p.2 := hp
+    refine ContDiffAt.contDiffWithinAt ?_
+    rcases lt_or_ge p.1 (u₀ + 5 * η / 4) with h | h
+    · have hF := (contDiffOn_smoothedMin_sqrt_sub_div_eight_sq (w := w) hc).contDiffAt
+        ((isOpen_lt continuous_fst continuous_snd).mem_nhds
+          (show p.1 < p.2 by nlinarith))
+      refine hF.congr_of_eventuallyEq ?_
+      filter_upwards [((isOpen_lt continuous_fst continuous_const).inter
+        (isOpen_lt continuous_const continuous_snd)).mem_nhds
+          (show p ∈ {q : ℝ × ℝ | q.1 < u₀ + 5 * η / 4} ∩ {q | -(η / 8) < q.2} from
+            ⟨h, show -(η / 8) < p.2 by linarith⟩)] with q hq
+      exact hTA q.1 hq.1.le q.2 hq.2.le
+    · have hF : ContDiffAt ℝ ∞ (fun q : ℝ × ℝ ↦ c q.1 ^ 2) p :=
+        ((hc.comp contDiff_fst).pow 2).contDiffAt
+      refine hF.congr_of_eventuallyEq ?_
+      filter_upwards [((isOpen_lt continuous_const continuous_fst).inter
+        (isOpen_lt continuous_const continuous_snd)).mem_nhds
+          (show p ∈ {q : ℝ × ℝ | u₀ + η < q.1} ∩ {q | -(η / 8) < q.2} from
+            ⟨show u₀ + η < p.1 by linarith, show -(η / 8) < p.2 by linarith⟩)] with q hq
+      exact hTB q.1 hq.1.le q.2 hq.2.le
+  · -- Over `[0, R_q]` the leaves are the two forms of `T`, as `R² < σ < R_q²`.
+    intro u hu R hR hRσ
+    have hRq : R ∈ Icc 0 R_q := ⟨hR, by nlinarith⟩
+    rcases le_or_gt u (u₀ + η / 2) with h | h
+    · rw [hρ₁ u ⟨hu.1, h⟩ R hRq, hTA u (by linarith) _ (by nlinarith)]
+    · rw [hρ₂ u ⟨h, hu.2⟩ R hRq]
+      rcases le_or_gt u (u₀ + η) with h' | h'
+      · rw [hTA u (by linarith) _ (by nlinarith), hagree₀ u ⟨h.le, h'⟩ _ (sq_nonneg R)]
+      · rw [hTB u h'.le _ (by nlinarith)]
+  · intro u hu s hs
+    rcases le_or_gt u (u₀ + 9 * η / 8) with h | h
+    · -- The smoothed minimum, by the lemmas above.
+      have hus : u < s := by nlinarith
+      have h5 : 5 * δ ≤ √(s - u) := by
+        rw [show 5 * δ = √((5 * δ) ^ 2) from (sqrt_sq (by positivity)).symm]
+        exact sqrt_le_sqrt (by nlinarith)
+      have hm : 0 < smoothedMin w (√(s - u) / 8) (c u) :=
+        smoothedMin_pos hw (by linarith) (hc₀ u hu)
+      have hu' : deriv (fun u' ↦ T u' s) u =
+          deriv (fun u' ↦ smoothedMin w (√(s - u') / 8) (c u') ^ 2) u := by
+        refine Filter.EventuallyEq.deriv_eq ?_
+        filter_upwards [Iio_mem_nhds (show u < u₀ + 5 * η / 4 by linarith)] with u' hu'
+        exact hTA u' hu'.le s (by linarith)
+      rw [hT₁ u h, hu']
+      exact ⟨pow_pos hm 2, deriv_smoothedMin_sqrt_sub_div_eight_sq_nonneg hus hm.le,
+        deriv_add_two_mul_max_iteratedDeriv_two_smoothedMin_sqrt_sub_div_eight_sq_lt hw
+          (by nlinarith) hs hus hm.le,
+        deriv_smoothedMin_sqrt_sub_div_eight_sq_neg hus (hc' u) hm⟩
+    · -- The cylinder `T u s = c u ²`, constant in `s`.
+      have hu' : deriv (fun u' ↦ T u' s) u = deriv (fun u' ↦ c u' ^ 2) u := by
+        refine Filter.EventuallyEq.deriv_eq ?_
+        filter_upwards [Ioi_mem_nhds h] with u' hu'
+        rw [hT₂ u' hu']
+      have hcu := hc₀ u hu
+      have hcu' := hc' u
+      rw [hT₂ u h, hu', deriv_fun_pow ((hc.differentiable (by simp)).differentiableAt),
+        deriv_const, iteratedDeriv_const]
+      refine ⟨pow_pos hcu 2, le_rfl, by simp, ?_⟩
+      simp only [Nat.cast_ofNat, Nat.add_one_sub_one, pow_one]
+      nlinarith
 
 end SymplecticGeometry
 
