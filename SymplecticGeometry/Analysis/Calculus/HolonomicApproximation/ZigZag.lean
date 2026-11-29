@@ -917,8 +917,7 @@ theorem exists_holonomic_approximation_zigzag (i₀ : Fin m) (j : Fin k) {J' : F
     have hPv : P v = v := by rw [hP_apply, ContinuousLinearMap.coordProj_apply_eq_self hv]
     calc ‖(fderiv ℝ f' x - G x) v‖ = ‖((fderiv ℝ f' x - G x).comp P) v‖ := by
           rw [ContinuousLinearMap.comp_apply, hPv]
-      _ ≤ ‖(fderiv ℝ f' x - G x).comp P‖ * ‖v‖ := ContinuousLinearMap.le_opNorm _ _
-      _ ≤ ε * ‖v‖ := by gcongr; exact hx.2.le
+      _ ≤ ε * ‖v‖ := ((fderiv ℝ f' x - G x).comp P).le_of_opNorm_le hx.2.le v
   · -- Near the faces `|u i₀| = 1`, `f'` is `f`.
     refine ⟨{y | f' =ᶠ[𝓝 y] f}, isOpen_setOfPred_eventually_nhds.mem_nhdsSet.2 ?_,
       fun y hy ↦ hy.eq_of_nhds⟩

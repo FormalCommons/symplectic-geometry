@@ -325,10 +325,8 @@ theorem exists_norm_mfderiv_indicator_comp_le [T2Space M] [FiniteDimensional ℝ
         ψ.right_inv (hTψ hy)]
     rw [norm_mfderiv_apply_eq_norm_mvfderiv_apply, hd]
     calc ‖fderiv ℝ β y (mvfderiv I ψ (ψ.symm y) v)‖
-        ≤ ‖fderiv ℝ β y‖ * ‖mvfderiv I ψ (ψ.symm y) v‖ := (fderiv ℝ β y).le_opNorm _
-      _ ≤ ‖fderiv ℝ β y‖ * (max C 0 * ‖v‖) := by
-          gcongr
-          exact (hC _ (mem_image_of_mem _ hy) v).trans (by gcongr; exact le_max_left _ _)
+        ≤ ‖fderiv ℝ β y‖ * (max C 0 * ‖v‖) := (fderiv ℝ β y).le_opNorm_of_le <|
+          (hC _ (mem_image_of_mem _ hy) v).trans (by gcongr; exact le_max_left _ _)
       _ = max C 0 * ‖fderiv ℝ β y‖ * ‖v‖ := by ring
 
 /-- Let `ψ` be a `C^n` partial diffeomorphism, `n ≠ 0`, from a Hausdorff manifold with a
