@@ -23,16 +23,12 @@ for `L`), so their real and imaginary parts are real polynomials in the real coo
 
 ## Main results
 
-* `TauCeti.fderiv_apply_eq_sum_wirtingerDeriv_add_sum_conjWirtingerDeriv`: on
-  `EuclideanSpace ℂ σ`, `Dg(z) v = ∑ⱼ vⱼ ∂g/∂zⱼ (z) + ∑ⱼ v̄ⱼ ∂g/∂z̄ⱼ (z)`.
 * `SymplecticGeometry.fderiv_gaussianDel_apply_eq_sum`: the `i`-th component of the real
   derivative of `gaussianDel c f` at `z` on `v` is
   `∑ⱼ vⱼ ∂ⱼ∂ᵢf - c (v̄ᵢ f + z̄ᵢ ∑ⱼ vⱼ ∂ⱼf)`, plus the explicit error
   `∑ⱼ v̄ⱼ ∂̄ⱼ∂ᵢf - c z̄ᵢ ∑ⱼ v̄ⱼ ∂̄ⱼf` in the conjugate derivatives. The formula for
-  `gaussianDel c f` itself is `SymplecticGeometry.gaussianDel_apply`.
-* `SymplecticGeometry.exists_mvPolynomial_norm_sub_eval_ofLp_le`: the scalar case of
-  `SymplecticGeometry.exists_mvPolynomial_norm_sub_eval_le`, for a function on
-  `EuclideanSpace ℂ σ`.
+  `gaussianDel c f` itself is `SymplecticGeometry.gaussianDel_apply`. The proof splits the real
+  derivative by `TauCeti.fderiv_apply_eq_sum_wirtingerDeriv_add_sum_conjWirtingerDeriv`.
 * `SymplecticGeometry.exists_mvPolynomial_model_gaussianDel`: on a polydisc where the jet of `f`
   is `C¹`, bounded by `M`, with conjugate derivatives bounded by `ε`, there are polynomials
   `P₀`, `P₁ i`, `P₂ i j` of degree at most `d` such that, on the polydisc of a quarter of the
@@ -42,8 +38,9 @@ for `L`), so their real and imaginary parts are real polynomials in the real coo
   polydiscs covering a compact set.
 
 The bound is `(n + 1) ^ 2 (1 + |c|) (1 + ‖z‖) (e + ε)` (times `‖v‖` for the derivative), with
-`n = card σ` and `e` the error of `exists_mvPolynomial_norm_sub_eval_le`. It contains `ε` itself,
-not only `e`: the conjugate terms of the derivative are dropped from `L`.
+`n = card σ` and `e` the error of `exists_mvPolynomial_norm_sub_eval_ofLp_le` for one scalar
+function. It contains `ε` itself, not only `e`: the conjugate terms of the derivative are dropped
+from `L`.
 
 ## References
 
@@ -54,26 +51,6 @@ not only `e`: the conjugate terms of the derivative are dropped from `L`.
 public section
 
 open TauCeti ComplexConjugate Metric
-
-namespace TauCeti
-
-variable {σ : Type*} [Fintype σ] [DecidableEq σ]
-  {F : Type*} [NormedAddCommGroup F] [NormedSpace ℂ F]
-
-/-- On `EuclideanSpace ℂ σ`, the real derivative of `g` at `z` on `v` is
-`∑ⱼ vⱼ ∂g/∂zⱼ (z) + ∑ⱼ v̄ⱼ ∂g/∂z̄ⱼ (z)`, with the Wirtinger derivatives in the coordinate
-directions. -/
-theorem fderiv_apply_eq_sum_wirtingerDeriv_add_sum_conjWirtingerDeriv
-    (g : EuclideanSpace ℂ σ → F) (z v : EuclideanSpace ℂ σ) :
-    fderiv ℝ g z v = ∑ j, v j • wirtingerDeriv g z (EuclideanSpace.single j 1) +
-      ∑ j, conj (v j) • conjWirtingerDeriv g z (EuclideanSpace.single j 1) := by
-  have hv : v = ∑ j, v j • EuclideanSpace.single j (1 : ℂ) := by
-    simpa using ((EuclideanSpace.basisFun σ ℂ).toBasis.sum_repr v).symm
-  rw [← wirtingerDeriv_add_conjWirtingerDeriv]
-  conv_lhs => rw [hv]
-  simp only [map_sum, map_smul, map_smulₛₗ]
-
-end TauCeti
 
 namespace SymplecticGeometry
 
@@ -99,43 +76,6 @@ theorem fderiv_gaussianDel_apply_eq_sum (c : ℝ) {f : EuclideanSpace ℂ σ →
   simp only [smul_eq_mul]
   ring
 
-/-- The scalar case of `exists_mvPolynomial_norm_sub_eval_le` on `EuclideanSpace ℂ σ`: a `C¹`
-function `g` with `‖g‖ ≤ M` and conjugate Wirtinger derivatives in the coordinate directions
-bounded by `ε` on the polydisc `closedBall a ρ` (read in the coordinates `z.ofLp`) is, on the
-polydisc of a quarter of the radius, within `4 * 2 ^ card σ * (ρ ε + (1 + d) (M + ρ ε) / 2 ^ d)`
-of a polynomial of degree at most `d` in `z.ofLp - a`. -/
-theorem exists_mvPolynomial_norm_sub_eval_ofLp_le {g : EuclideanSpace ℂ σ → ℂ} {a : σ → ℂ}
-    {ρ ε M : ℝ} (hε : 0 ≤ ε)
-    (hg : ∀ z : EuclideanSpace ℂ σ, z.ofLp ∈ closedBall a ρ → ContDiffAt ℝ 1 g z)
-    (hM : ∀ z : EuclideanSpace ℂ σ, z.ofLp ∈ closedBall a ρ → ‖g z‖ ≤ M)
-    (hdg : ∀ z : EuclideanSpace ℂ σ, z.ofLp ∈ closedBall a ρ → ∀ j,
-      ‖conjWirtingerDeriv g z (EuclideanSpace.single j 1)‖ ≤ ε) (d : ℕ) :
-    ∃ P : MvPolynomial σ ℂ, P.totalDegree ≤ d ∧
-      ∀ z : EuclideanSpace ℂ σ, z.ofLp ∈ closedBall a (ρ / 4) →
-        ‖g z - MvPolynomial.eval (z.ofLp - a) P‖ ≤
-          4 * 2 ^ Fintype.card σ * (ρ * ε + (1 + d) * (M + ρ * ε) / 2 ^ d) := by
-  set e := (PiLp.continuousLinearEquiv 2 ℂ (fun _ : σ ↦ ℂ)).symm
-  have he (y : σ → ℂ) : e y = WithLp.toLp 2 y := rfl
-  -- The function `g ∘ e` as a map into `EuclideanSpace ℂ Unit`.
-  set G : (σ → ℂ) → EuclideanSpace ℂ Unit := fun y ↦ WithLp.toLp 2 fun _ ↦ (g ∘ e) y
-  have hnorm (x : EuclideanSpace ℂ Unit) : ‖x‖ = ‖x ()‖ := by
-    rw [EuclideanSpace.norm_eq, Fintype.sum_unique, Real.sqrt_sq (norm_nonneg _)]
-  have hge (y : σ → ℂ) (hy : y ∈ closedBall a ρ) : ContDiffAt ℝ 1 (g ∘ e) y :=
-    (hg _ hy).comp y (PiLp.continuousLinearEquiv 2 ℝ (fun _ : σ ↦ ℂ)).symm.contDiff.contDiffAt
-  have hG (y : σ → ℂ) (hy : y ∈ closedBall a ρ) : ContDiffAt ℝ 1 G y :=
-    (contDiffAt_piLp 2).2 fun _ ↦ hge y hy
-  obtain ⟨P, hPd, hP⟩ := exists_mvPolynomial_norm_sub_eval_le hε hG
-    (fun y hy ↦ by rw [hnorm]; exact hM _ hy)
-    (fun y hy j ↦ by
-      rw [hnorm, conjWirtingerDeriv_euclidean_apply ((hG y hy).differentiableAt one_ne_zero)]
-      simp only [G]
-      rw [conjWirtingerDeriv_comp_continuousLinearEquiv]
-      simpa [he, PiLp.toLp_single] using hdg _ hy j) d
-  refine ⟨P (), hPd (), fun z hz ↦ ?_⟩
-  have := hP z.ofLp hz
-  rw [hnorm] at this
-  simpa [G, he] using this
-
 omit [DecidableEq σ] in
 /-- `‖∑ⱼ wⱼ xⱼ‖ ≤ card σ * (a * b)` when `‖wⱼ‖ ≤ a` and `‖xⱼ‖ ≤ b` for all `j`. -/
 private theorem norm_sum_mul_le {w x : σ → ℂ} {a b : ℝ} (ha : 0 ≤ a) (hw : ∀ j, ‖w j‖ ≤ a)
@@ -145,9 +85,91 @@ private theorem norm_sum_mul_le {w x : σ → ℂ} {a b : ℝ} (ha : 0 ≤ a) (h
         rw [norm_mul]; exact mul_le_mul (hw j) (hx j) (norm_nonneg _) ha
     _ = _ := by simp
 
-/-- The comparison of the model with `gaussianDel c f` at one point, from the errors `e` of the
-jet and the bound `ε` on its conjugate derivatives. -/
-private theorem norm_gaussianDel_sub_model_le (c : ℝ) {f : EuclideanSpace ℂ σ → ℂ}
+/-- The value part of the model at one point: if `q₀` and `q₁ i` are within `e` of `f z` and
+`∂ᵢf(z)`, then `gaussianDel c f z` is within the bound of the model `(q₁ i - c z̄ᵢ q₀)ᵢ`. -/
+private theorem norm_gaussianDel_sub_model_le (c : ℝ) (f : EuclideanSpace ℂ σ → ℂ)
+    (z : EuclideanSpace ℂ σ) {e ε : ℝ} (he : 0 ≤ e) (hε : 0 ≤ ε) (q₀ : ℂ) (q₁ : σ → ℂ)
+    (h₀ : ‖f z - q₀‖ ≤ e) (h₁ : ∀ i, ‖wirtingerDeriv f z (EuclideanSpace.single i 1) - q₁ i‖ ≤ e) :
+    ‖gaussianDel c f z - WithLp.toLp 2 (fun i ↦ q₁ i - c * conj (z i) * q₀)‖ ≤
+      (Fintype.card σ + 1) ^ 2 * (1 + |c|) * (1 + ‖z‖) * (e + ε) := by
+  set n : ℝ := (Fintype.card σ : ℝ)
+  calc _ ≤ ∑ i, ‖(gaussianDel c f z - WithLp.toLp 2 (fun i ↦ q₁ i - c * conj (z i) * q₀)) i‖ :=
+        PiLp.norm_le_sum_norm _
+    _ ≤ ∑ _i : σ, (e + |c| * ‖z‖ * e) := Finset.sum_le_sum fun i _ ↦ by
+        rw [PiLp.sub_apply, gaussianDel_apply,
+          show wirtingerDeriv f z (EuclideanSpace.single i 1) - c * conj (z i) * f z -
+              (q₁ i - c * conj (z i) * q₀) =
+            (wirtingerDeriv f z (EuclideanSpace.single i 1) - q₁ i) -
+              c * conj (z i) * (f z - q₀) by ring]
+        refine (norm_sub_le _ _).trans (add_le_add (h₁ i) ?_)
+        rw [norm_mul, norm_mul, Complex.norm_real, Real.norm_eq_abs, RCLike.norm_conj]
+        gcongr
+        exact PiLp.norm_apply_le z i
+    _ = n * (e + |c| * ‖z‖ * e) := by
+        simp only [n, Finset.sum_const, nsmul_eq_mul, Finset.card_univ]
+    _ ≤ _ := by
+        have : 0 ≤ (n + 1) ^ 2 * (1 + |c|) * (1 + ‖z‖) * (e + ε) -
+            n * (e + |c| * ‖z‖ * e) := by ring_nf; positivity
+        linarith
+
+/-- The `i`-th component of the derivative part of the model at one point: with the jet within
+`e` of `q₀`, `q₁`, `q₂` and its conjugate derivatives bounded by `ε`, the `i`-th component of
+`D(gaussianDel c f)(z) v` minus that of the model is bounded in terms of `e`, `ε`, `‖z‖` and
+`‖v‖`. -/
+private theorem norm_fderiv_gaussianDel_apply_sub_model_apply_le (c : ℝ)
+    {f : EuclideanSpace ℂ σ → ℂ} {z : EuclideanSpace ℂ σ} (hf : ContDiffAt ℝ 2 f z) {e ε : ℝ}
+    (q₀ : ℂ) (q₁ : σ → ℂ) (q₂ : σ → σ → ℂ) (h₀ : ‖f z - q₀‖ ≤ e)
+    (h₁ : ∀ i, ‖wirtingerDeriv f z (EuclideanSpace.single i 1) - q₁ i‖ ≤ e)
+    (h₂ : ∀ i j, ‖wirtingerDeriv (fun y ↦ wirtingerDeriv f y (EuclideanSpace.single i 1)) z
+      (EuclideanSpace.single j 1) - q₂ i j‖ ≤ e)
+    (hd₁ : ∀ j, ‖conjWirtingerDeriv f z (EuclideanSpace.single j 1)‖ ≤ ε)
+    (hd₂ : ∀ i j, ‖conjWirtingerDeriv (fun y ↦ wirtingerDeriv f y (EuclideanSpace.single i 1)) z
+      (EuclideanSpace.single j 1)‖ ≤ ε) (v : EuclideanSpace ℂ σ) (i : σ) :
+    ‖(fderiv ℝ (gaussianDel c f) z v - WithLp.toLp 2 (fun i ↦
+        ∑ j, v j * q₂ i j - c * (conj (v i) * q₀ + conj (z i) * ∑ j, v j * q₁ j))) i‖ ≤
+      Fintype.card σ * (‖v‖ * e) +
+        |c| * (‖v‖ * e + ‖z‖ * (Fintype.card σ * (‖v‖ * e))) +
+        (Fintype.card σ * (‖v‖ * ε) + |c| * ‖z‖ * (Fintype.card σ * (‖v‖ * ε))) := by
+  have hZ : 0 ≤ ‖z‖ := norm_nonneg z
+  have hV : 0 ≤ ‖v‖ := norm_nonneg v
+  have hzi : ‖conj (z i)‖ ≤ ‖z‖ := by rw [RCLike.norm_conj]; exact PiLp.norm_apply_le z i
+  have hvj (j : σ) : ‖v j‖ ≤ ‖v‖ := PiLp.norm_apply_le v j
+  have hvj' (j : σ) : ‖conj (v j)‖ ≤ ‖v‖ := by rw [RCLike.norm_conj]; exact hvj j
+  have hcn : ‖(c : ℂ)‖ = |c| := Complex.norm_real c
+  rw [PiLp.sub_apply, fderiv_gaussianDel_apply_eq_sum c hf]
+  set W₂ := fun j ↦ wirtingerDeriv (fun y ↦ wirtingerDeriv f y (EuclideanSpace.single i 1)) z
+    (EuclideanSpace.single j 1)
+  set W₁ := fun j ↦ wirtingerDeriv f z (EuclideanSpace.single j 1)
+  set C₂ := fun j ↦ conjWirtingerDeriv (fun y ↦ wirtingerDeriv f y
+    (EuclideanSpace.single i 1)) z (EuclideanSpace.single j 1)
+  set C₁ := fun j ↦ conjWirtingerDeriv f z (EuclideanSpace.single j 1)
+  have hrw : (∑ j, v j * W₂ j - c * (conj (v i) * f z + conj (z i) * ∑ j, v j * W₁ j)) +
+        (∑ j, conj (v j) * C₂ j - c * conj (z i) * ∑ j, conj (v j) * C₁ j) -
+        (∑ j, v j * q₂ i j - c * (conj (v i) * q₀ + conj (z i) * ∑ j, v j * q₁ j)) =
+      (∑ j, v j * (W₂ j - q₂ i j) - c * (conj (v i) * (f z - q₀) +
+        conj (z i) * ∑ j, v j * (W₁ j - q₁ j))) +
+      (∑ j, conj (v j) * C₂ j - c * (conj (z i) * ∑ j, conj (v j) * C₁ j)) := by
+    simp only [mul_sub, Finset.sum_sub_distrib]
+    ring
+  rw [hrw]
+  refine (norm_add_le _ _).trans (add_le_add ((norm_sub_le _ _).trans (add_le_add
+    (norm_sum_mul_le hV hvj fun j ↦ h₂ i j) ?_)) ((norm_sub_le _ _).trans (add_le_add
+    (norm_sum_mul_le hV hvj' fun j ↦ hd₂ i j) ?_)))
+  · rw [norm_mul, hcn]
+    gcongr
+    refine (norm_add_le _ _).trans (add_le_add ?_ ?_)
+    · rw [norm_mul]; exact mul_le_mul (hvj' i) h₀ (norm_nonneg _) hV
+    · rw [norm_mul]
+      exact mul_le_mul hzi (norm_sum_mul_le hV hvj fun j ↦ h₁ j) (norm_nonneg _) hZ
+  · rw [norm_mul, hcn, mul_assoc]
+    gcongr
+    rw [norm_mul]
+    exact mul_le_mul hzi (norm_sum_mul_le hV hvj' hd₁) (norm_nonneg _) hZ
+
+/-- The derivative part of the model at one point: with the jet within `e` of `q₀`, `q₁`, `q₂`
+and its conjugate derivatives bounded by `ε`, `D(gaussianDel c f)(z) v` is within the bound times
+`‖v‖` of the model `(∑ⱼ vⱼ q₂ i j - c (v̄ᵢ q₀ + z̄ᵢ ∑ⱼ vⱼ q₁ j))ᵢ`. -/
+private theorem norm_fderiv_gaussianDel_sub_model_le (c : ℝ) {f : EuclideanSpace ℂ σ → ℂ}
     {z : EuclideanSpace ℂ σ} (hf : ContDiffAt ℝ 2 f z) {e ε : ℝ} (he : 0 ≤ e) (hε : 0 ≤ ε)
     (q₀ : ℂ) (q₁ : σ → ℂ) (q₂ : σ → σ → ℂ) (h₀ : ‖f z - q₀‖ ≤ e)
     (h₁ : ∀ i, ‖wirtingerDeriv f z (EuclideanSpace.single i 1) - q₁ i‖ ≤ e)
@@ -155,87 +177,25 @@ private theorem norm_gaussianDel_sub_model_le (c : ℝ) {f : EuclideanSpace ℂ 
       (EuclideanSpace.single j 1) - q₂ i j‖ ≤ e)
     (hd₁ : ∀ j, ‖conjWirtingerDeriv f z (EuclideanSpace.single j 1)‖ ≤ ε)
     (hd₂ : ∀ i j, ‖conjWirtingerDeriv (fun y ↦ wirtingerDeriv f y (EuclideanSpace.single i 1)) z
-      (EuclideanSpace.single j 1)‖ ≤ ε) :
-    ‖gaussianDel c f z - WithLp.toLp 2 (fun i ↦ q₁ i - c * conj (z i) * q₀)‖ ≤
-        (Fintype.card σ + 1) ^ 2 * (1 + |c|) * (1 + ‖z‖) * (e + ε) ∧
-      ∀ v : EuclideanSpace ℂ σ,
-        ‖fderiv ℝ (gaussianDel c f) z v - WithLp.toLp 2 (fun i ↦ ∑ j, v j * q₂ i j -
-          c * (conj (v i) * q₀ + conj (z i) * ∑ j, v j * q₁ j))‖ ≤
-        (Fintype.card σ + 1) ^ 2 * (1 + |c|) * (1 + ‖z‖) * (e + ε) * ‖v‖ := by
+      (EuclideanSpace.single j 1)‖ ≤ ε) (v : EuclideanSpace ℂ σ) :
+    ‖fderiv ℝ (gaussianDel c f) z v - WithLp.toLp 2 (fun i ↦ ∑ j, v j * q₂ i j -
+        c * (conj (v i) * q₀ + conj (z i) * ∑ j, v j * q₁ j))‖ ≤
+      (Fintype.card σ + 1) ^ 2 * (1 + |c|) * (1 + ‖z‖) * (e + ε) * ‖v‖ := by
   set n : ℝ := (Fintype.card σ : ℝ)
-  have hZ : 0 ≤ ‖z‖ := norm_nonneg z
-  have hzi (i : σ) : ‖conj (z i)‖ ≤ ‖z‖ := by rw [RCLike.norm_conj]; exact PiLp.norm_apply_le z i
-  have hcn : ‖(c : ℂ)‖ = |c| := Complex.norm_real c
-  constructor
-  · calc _ ≤ ∑ i, ‖(gaussianDel c f z - WithLp.toLp 2 (fun i ↦ q₁ i - c * conj (z i) * q₀)) i‖ :=
-          PiLp.norm_le_sum_norm _
-      _ ≤ ∑ _i : σ, (e + |c| * ‖z‖ * e) := Finset.sum_le_sum fun i _ ↦ by
-          rw [PiLp.sub_apply, gaussianDel_apply,
-            show wirtingerDeriv f z (EuclideanSpace.single i 1) - c * conj (z i) * f z -
-                (q₁ i - c * conj (z i) * q₀) =
-              (wirtingerDeriv f z (EuclideanSpace.single i 1) - q₁ i) -
-                c * conj (z i) * (f z - q₀) by ring]
-          refine (norm_sub_le _ _).trans (add_le_add (h₁ i) ?_)
-          rw [norm_mul, norm_mul, hcn]
-          gcongr
-          exact hzi i
-      _ = n * (e + |c| * ‖z‖ * e) := by
-          simp only [n, Finset.sum_const, nsmul_eq_mul, Finset.card_univ]
-      _ ≤ _ := by
-          have : 0 ≤ (n + 1) ^ 2 * (1 + |c|) * (1 + ‖z‖) * (e + ε) -
-              n * (e + |c| * ‖z‖ * e) := by ring_nf; positivity
-          linarith
-  · intro v
-    have hvj (j : σ) : ‖v j‖ ≤ ‖v‖ := PiLp.norm_apply_le v j
-    have hvj' (j : σ) : ‖conj (v j)‖ ≤ ‖v‖ := by rw [RCLike.norm_conj]; exact hvj j
-    have hV : 0 ≤ ‖v‖ := norm_nonneg v
-    -- The bound on one component.
-    have hcomp (i : σ) : ‖(fderiv ℝ (gaussianDel c f) z v - WithLp.toLp 2 (fun i ↦
-          ∑ j, v j * q₂ i j - c * (conj (v i) * q₀ + conj (z i) * ∑ j, v j * q₁ j))) i‖ ≤
-        n * (‖v‖ * e) + |c| * (‖v‖ * e + ‖z‖ * (n * (‖v‖ * e))) +
-          (n * (‖v‖ * ε) + |c| * ‖z‖ * (n * (‖v‖ * ε))) := by
-      rw [PiLp.sub_apply, fderiv_gaussianDel_apply_eq_sum c hf]
-      set W₂ := fun j ↦ wirtingerDeriv (fun y ↦ wirtingerDeriv f y (EuclideanSpace.single i 1)) z
-        (EuclideanSpace.single j 1)
-      set W₁ := fun j ↦ wirtingerDeriv f z (EuclideanSpace.single j 1)
-      set C₂ := fun j ↦ conjWirtingerDeriv (fun y ↦ wirtingerDeriv f y
-        (EuclideanSpace.single i 1)) z (EuclideanSpace.single j 1)
-      set C₁ := fun j ↦ conjWirtingerDeriv f z (EuclideanSpace.single j 1)
-      have hrw : (∑ j, v j * W₂ j - c * (conj (v i) * f z + conj (z i) * ∑ j, v j * W₁ j)) +
-            (∑ j, conj (v j) * C₂ j - c * conj (z i) * ∑ j, conj (v j) * C₁ j) -
-            (∑ j, v j * q₂ i j - c * (conj (v i) * q₀ + conj (z i) * ∑ j, v j * q₁ j)) =
-          (∑ j, v j * (W₂ j - q₂ i j) - c * (conj (v i) * (f z - q₀) +
-            conj (z i) * ∑ j, v j * (W₁ j - q₁ j))) +
-          (∑ j, conj (v j) * C₂ j - c * (conj (z i) * ∑ j, conj (v j) * C₁ j)) := by
-        simp only [mul_sub, Finset.sum_sub_distrib]
-        ring
-      rw [hrw]
-      refine (norm_add_le _ _).trans (add_le_add ((norm_sub_le _ _).trans (add_le_add
-        (norm_sum_mul_le hV hvj fun j ↦ h₂ i j) ?_)) ((norm_sub_le _ _).trans (add_le_add
-        (norm_sum_mul_le hV hvj' fun j ↦ hd₂ i j) ?_)))
-      · rw [norm_mul, hcn]
-        gcongr
-        refine (norm_add_le _ _).trans (add_le_add ?_ ?_)
-        · rw [norm_mul]; exact mul_le_mul (hvj' i) h₀ (norm_nonneg _) hV
-        · rw [norm_mul]
-          exact mul_le_mul (hzi i) (norm_sum_mul_le hV hvj fun j ↦ h₁ j) (norm_nonneg _) hZ
-      · rw [norm_mul, hcn, mul_assoc]
-        gcongr
-        rw [norm_mul]
-        exact mul_le_mul (hzi i) (norm_sum_mul_le hV hvj' hd₁) (norm_nonneg _) hZ
-    calc _ ≤ ∑ i, ‖(fderiv ℝ (gaussianDel c f) z v - WithLp.toLp 2 (fun i ↦
-          ∑ j, v j * q₂ i j - c * (conj (v i) * q₀ + conj (z i) * ∑ j, v j * q₁ j))) i‖ :=
-          PiLp.norm_le_sum_norm _
-      _ ≤ ∑ _i : σ, (n * (‖v‖ * e) + |c| * (‖v‖ * e + ‖z‖ * (n * (‖v‖ * e))) +
-          (n * (‖v‖ * ε) + |c| * ‖z‖ * (n * (‖v‖ * ε)))) := Finset.sum_le_sum fun i _ ↦ hcomp i
-      _ = n * (n * (‖v‖ * e) + |c| * (‖v‖ * e + ‖z‖ * (n * (‖v‖ * e))) +
-          (n * (‖v‖ * ε) + |c| * ‖z‖ * (n * (‖v‖ * ε)))) := by
-          simp only [n, Finset.sum_const, nsmul_eq_mul, Finset.card_univ]
-      _ ≤ _ := by
-          have : 0 ≤ (n + 1) ^ 2 * (1 + |c|) * (1 + ‖z‖) * (e + ε) * ‖v‖ -
-              n * (n * (‖v‖ * e) + |c| * (‖v‖ * e + ‖z‖ * (n * (‖v‖ * e))) +
-                (n * (‖v‖ * ε) + |c| * ‖z‖ * (n * (‖v‖ * ε)))) := by ring_nf; positivity
-          linarith
+  calc _ ≤ ∑ i, ‖(fderiv ℝ (gaussianDel c f) z v - WithLp.toLp 2 (fun i ↦
+        ∑ j, v j * q₂ i j - c * (conj (v i) * q₀ + conj (z i) * ∑ j, v j * q₁ j))) i‖ :=
+        PiLp.norm_le_sum_norm _
+    _ ≤ ∑ _i : σ, (n * (‖v‖ * e) + |c| * (‖v‖ * e + ‖z‖ * (n * (‖v‖ * e))) +
+        (n * (‖v‖ * ε) + |c| * ‖z‖ * (n * (‖v‖ * ε)))) := Finset.sum_le_sum fun i _ ↦
+        norm_fderiv_gaussianDel_apply_sub_model_apply_le c hf q₀ q₁ q₂ h₀ h₁ h₂ hd₁ hd₂ v i
+    _ = n * (n * (‖v‖ * e) + |c| * (‖v‖ * e + ‖z‖ * (n * (‖v‖ * e))) +
+        (n * (‖v‖ * ε) + |c| * ‖z‖ * (n * (‖v‖ * ε)))) := by
+        simp only [n, Finset.sum_const, nsmul_eq_mul, Finset.card_univ]
+    _ ≤ _ := by
+        have : 0 ≤ (n + 1) ^ 2 * (1 + |c|) * (1 + ‖z‖) * (e + ε) * ‖v‖ -
+            n * (n * (‖v‖ * e) + |c| * (‖v‖ * e + ‖z‖ * (n * (‖v‖ * e))) +
+              (n * (‖v‖ * ε) + |c| * ‖z‖ * (n * (‖v‖ * ε)))) := by ring_nf; positivity
+        linarith
 
 /-- **The polynomial model of `gaussianDel` on a polydisc.** Let `f` be `C³` on the polydisc
 `closedBall a ρ` (read in the coordinates `z.ofLp`), with its jet `f`, `∂ᵢf`, `∂ⱼ∂ᵢf` bounded by
@@ -282,18 +242,41 @@ theorem exists_mvPolynomial_model_gaussianDel (c : ℝ) {f : EuclideanSpace ℂ 
   have hf2 (z : EuclideanSpace ℂ σ) (hz : z.ofLp ∈ closedBall a ρ) (i : σ) :
       ContDiffAt ℝ 2 (fun y ↦ wirtingerDeriv f y (EuclideanSpace.single i 1)) z :=
     (hf z hz).wirtingerDeriv_apply (by norm_num) _
-  obtain ⟨P₀, hP₀d, hP₀⟩ := exists_mvPolynomial_norm_sub_eval_ofLp_le hε
+  -- The scalar case of `exists_mvPolynomial_norm_sub_eval_ofLp_le`, with `ι = Unit`.
+  have key (g : EuclideanSpace ℂ σ → ℂ)
+      (hg : ∀ z : EuclideanSpace ℂ σ, z.ofLp ∈ closedBall a ρ → ContDiffAt ℝ 1 g z)
+      (hgM : ∀ z : EuclideanSpace ℂ σ, z.ofLp ∈ closedBall a ρ → ‖g z‖ ≤ M)
+      (hdg : ∀ z : EuclideanSpace ℂ σ, z.ofLp ∈ closedBall a ρ → ∀ j,
+        ‖conjWirtingerDeriv g z (EuclideanSpace.single j 1)‖ ≤ ε) :
+      ∃ P : MvPolynomial σ ℂ, P.totalDegree ≤ d ∧
+        ∀ z : EuclideanSpace ℂ σ, z.ofLp ∈ closedBall a (ρ / 4) →
+          ‖g z - MvPolynomial.eval (z.ofLp - a) P‖ ≤
+            4 * 2 ^ Fintype.card σ * (ρ * ε + (1 + d) * (M + ρ * ε) / 2 ^ d) := by
+    set G : EuclideanSpace ℂ σ → EuclideanSpace ℂ Unit := fun y ↦ WithLp.toLp 2 fun _ ↦ g y
+    have hnorm (x : EuclideanSpace ℂ Unit) : ‖x‖ = ‖x ()‖ :=
+      (PiLp.norm_apply_eq_norm (by norm_num) x ()).symm
+    have hG (z : EuclideanSpace ℂ σ) (hz : z.ofLp ∈ closedBall a ρ) : ContDiffAt ℝ 1 G z :=
+      (contDiffAt_piLp 2).2 fun _ ↦ hg z hz
+    obtain ⟨P, hPd, hP⟩ := exists_mvPolynomial_norm_sub_eval_ofLp_le hε hG
+      (fun z hz ↦ by rw [hnorm]; exact hgM z hz)
+      (fun z hz j ↦ by
+        rw [hnorm, conjWirtingerDeriv_euclidean_apply ((hG z hz).differentiableAt one_ne_zero)]
+        exact hdg z hz j) d
+    refine ⟨P (), hPd (), fun z hz ↦ ?_⟩
+    have := hP z hz
+    rw [hnorm] at this
+    simpa [G] using this
+  obtain ⟨P₀, hP₀d, hP₀⟩ := key f
     (fun z hz ↦ (hf z hz).of_le (by norm_num)) (fun z hz ↦ (hM z hz).1)
-    (fun z hz ↦ (hdf z hz).1) d
-  choose P₁ hP₁d hP₁ using fun i ↦ exists_mvPolynomial_norm_sub_eval_ofLp_le
-    (g := fun y ↦ wirtingerDeriv f y (EuclideanSpace.single i 1)) (a := a) (ρ := ρ) (M := M) hε
+    (fun z hz ↦ (hdf z hz).1)
+  choose P₁ hP₁d hP₁ using fun i ↦ key (fun y ↦ wirtingerDeriv f y (EuclideanSpace.single i 1))
     (fun z hz ↦ (hf2 z hz i).of_le (by norm_num)) (fun z hz ↦ (hM z hz).2.1 i)
-    (fun z hz ↦ (hdf z hz).2.1 i) d
-  choose P₂ hP₂d hP₂ using fun i j ↦ exists_mvPolynomial_norm_sub_eval_ofLp_le
-    (g := fun y ↦ wirtingerDeriv (fun y' ↦ wirtingerDeriv f y' (EuclideanSpace.single i 1)) y
-      (EuclideanSpace.single j 1)) (a := a) (ρ := ρ) (M := M) hε
+    (fun z hz ↦ (hdf z hz).2.1 i)
+  choose P₂ hP₂d hP₂ using fun i j ↦ key
+    (fun y ↦ wirtingerDeriv (fun y' ↦ wirtingerDeriv f y' (EuclideanSpace.single i 1)) y
+      (EuclideanSpace.single j 1))
     (fun z hz ↦ (hf2 z hz i).wirtingerDeriv_apply (by norm_num) _)
-    (fun z hz ↦ (hM z hz).2.2 i j) (fun z hz ↦ (hdf z hz).2.2 i j) d
+    (fun z hz ↦ (hM z hz).2.2 i j) (fun z hz ↦ (hdf z hz).2.2 i j)
   refine ⟨P₀, P₁, P₂, hP₀d, hP₁d, hP₂d, fun z hz ↦ ?_⟩
   have hzρ : z.ofLp ∈ closedBall a ρ := by
     have hρ : 0 ≤ ρ := by
@@ -301,8 +284,9 @@ theorem exists_mvPolynomial_model_gaussianDel (c : ℝ) {f : EuclideanSpace ℂ 
     exact closedBall_subset_closedBall (by linarith) hz
   have he : 0 ≤ 4 * 2 ^ Fintype.card σ * (ρ * ε + (1 + d) * (M + ρ * ε) / 2 ^ d) :=
     (norm_nonneg _).trans (hP₀ z hz)
-  exact norm_gaussianDel_sub_model_le c ((hf z hzρ).of_le (by norm_num)) he hε _ _ _
-    (hP₀ z hz) (fun i ↦ hP₁ i z hz) (fun i j ↦ hP₂ i j z hz) (hdf z hzρ).1 (hdf z hzρ).2.1
+  exact ⟨norm_gaussianDel_sub_model_le c f z he hε _ _ (hP₀ z hz) (fun i ↦ hP₁ i z hz),
+    norm_fderiv_gaussianDel_sub_model_le c ((hf z hzρ).of_le (by norm_num)) he hε _ _ _
+      (hP₀ z hz) (fun i ↦ hP₁ i z hz) (fun i j ↦ hP₂ i j z hz) (hdf z hzρ).1 (hdf z hzρ).2.1⟩
 
 /-- **The polynomial model of `gaussianDel` on a compact set.** Let `S` be compact, `0 < ρ` and
 `card σ * ρ < r`, and let `f` be `C³` on `thickening r S`, with its jet bounded by `M` and

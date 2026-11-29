@@ -3897,12 +3897,14 @@ derivative more, which peak sections and the sections of part 64 have.
    from the real variables `z`, `u₂, …, uₙ`, the circle chart and the
    entries $A_{ij}$, $2 \le i \le j$, which are $n^2+3n-1$ real variables,
    one fewer than `w` has. If `w` is only nearly bad,
-   `‖U z - W_w z‖ ≤ 3η` and `‖(L z - DW_w z) v‖ ≤ 3η`, the same right
-   inverse moves it by at most `C * η` to a bad `w`.
+   `‖U z - W_w z‖ ≤ K * η` and `‖(L z - DW_w z) v‖ ≤ K * η` with
+   `K = K(c, n)`, the same right inverse moves it by at most `C * η` to a
+   bad `w`.
 6. *The estimate.* Step 3 for the finitely many rational maps of step 5,
    over the polydiscs and charts, gives `w` with `‖w‖ ≤ δ` at distance at
    least `δ / (C * d ^ a)` from all of them. With
-   `η = δ / log (1 / δ) ^ p` for `p` large and `ε ≤ η`, a point `z` with
+   `η = δ / log (1 / δ) ^ p` for `p` large and `ε`, `ε'` small enough that
+   the bound `C * (ε + ε')` of step 4 is at most `η`, a point `z` with
    `‖gaussianDel c (f - quadraticPerturbation w) z‖ ≤ η` and a unit `v`
    with `‖fderiv ℝ _ z v‖ < η` would make `w` nearly bad for `(U, L)`.
    The constants are compared as in `exists_norm_le_max_ge_of_dbar_le`,
