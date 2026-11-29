@@ -9,7 +9,9 @@ public import Mathlib.Analysis.Calculus.FDeriv.Basic
 public import Mathlib.Analysis.InnerProductSpace.PiL2
 import Mathlib.Analysis.Calculus.FDeriv.Linear
 import SymplecticGeometry.Analysis.Normed.Lp.PiLp
+import TauCeti.Analysis.Calculus.FDeriv.Pi.Lp
 import TauCeti.Analysis.InnerProductSpace.Euclidean.Space
+import TauCeti.Analysis.Normed.Lp.PiLp.Basic
 
 /-!
 # Euclidean space: matrices, reindexing and the standard basis
@@ -25,7 +27,9 @@ preserves the squared norm, and gives the coordinates of the inverse map. Tau Ce
 `EuclideanSpace.sumEquivProd_apply_fst` and `EuclideanSpace.sumEquivProd_apply_snd` give those
 of the two blocks. Since a coordinate projection has operator norm at most one
 (`PiLp.norm_proj_le`), the derivative of a coordinate of a map into `EuclideanSpace 𝕜 ι` is
-bounded by that of the map. Last, a vector
+bounded by that of the map, and conversely the derivative of the map is bounded by the sum of
+those of its coordinates. Each row `j ↦ w (i, j)` of a point `w` of `EuclideanSpace 𝕜 (κ × ι)`
+has norm at most `‖w‖`. Last, a vector
 is nonzero exactly when one of its coordinates in an orthonormal basis is nonzero.
 
 ## Main results
@@ -44,6 +48,9 @@ is nonzero exactly when one of its coordinates in an orthonormal basis is nonzer
   they are stated for rewriting and are not `@[simp]`.
 * `EuclideanSpace.norm_fderiv_apply_le`: `‖D(f · i)(x)‖ ≤ ‖Df(x)‖` for `f` differentiable at `x`,
   by Mathlib's `ContinuousLinearMap.fderiv_comp_left`.
+* `EuclideanSpace.norm_fderiv_le_sum_norm_fderiv_apply`: `‖Df(x)‖ ≤ ∑ᵢ ‖D(f · i)(x)‖`, by Tau
+  Ceti's `PiLp.norm_le_sum_norm` and `DifferentiableAt.fderiv_piLp_apply`.
+* `EuclideanSpace.norm_toLp_apply_mk_le`: `‖(w (i, j))ⱼ‖ ≤ ‖w‖`.
 * `OrthonormalBasis.toFinset_setOf_repr_ne_zero_nonempty_iff`: some coordinate of `x` in an
   orthonormal basis is nonzero iff `x ≠ 0`.
 -/
@@ -142,7 +149,34 @@ theorem norm_fderiv_apply_le {𝕜' E : Type*} [NontriviallyNormedField 𝕜'] [
   rw [ContinuousLinearMap.norm_restrictScalars]
   exact PiLp.norm_proj_le i
 
+/-- The derivative of a map into `EuclideanSpace 𝕜 ι` has norm at most the sum of the norms of
+the derivatives of its coordinates. The derivative may be taken over any normed field `𝕜'` below
+`𝕜`, such as `ℝ`. -/
+theorem norm_fderiv_le_sum_norm_fderiv_apply {𝕜' E : Type*} [NontriviallyNormedField 𝕜']
+    [NormedAlgebra 𝕜' 𝕜] [NormedAddCommGroup E] [NormedSpace 𝕜' E] {f : E → EuclideanSpace 𝕜 ι}
+    {x : E} : ‖fderiv 𝕜' f x‖ ≤ ∑ i, ‖fderiv 𝕜' (fun y ↦ f y i) x‖ := by
+  by_cases hf : DifferentiableAt 𝕜' f x
+  swap
+  · rw [fderiv_zero_of_not_differentiableAt hf, norm_zero]
+    positivity
+  refine ContinuousLinearMap.opNorm_le_bound _ (by positivity) fun v ↦ ?_
+  refine (PiLp.norm_le_sum_norm _).trans ?_
+  rw [Finset.sum_mul]
+  refine Finset.sum_le_sum fun i _ ↦ ?_
+  rw [← hf.fderiv_piLp_apply]
+  exact (fderiv 𝕜' (fun y ↦ f y i) x).le_opNorm v
+
 end proj
+
+/-- Each row `j ↦ w (i, j)` of a point `w` of `EuclideanSpace 𝕜 (κ × ι)` has norm at most that
+of `w`. -/
+theorem norm_toLp_apply_mk_le {𝕜 κ ι : Type*} [RCLike 𝕜] [Fintype κ] [Fintype ι]
+    (w : EuclideanSpace 𝕜 (κ × ι)) (i : κ) :
+    ‖(WithLp.toLp 2 fun j ↦ w (i, j) : EuclideanSpace 𝕜 ι)‖ ≤ ‖w‖ := by
+  rw [EuclideanSpace.norm_eq, EuclideanSpace.norm_eq, Fintype.sum_prod_type]
+  refine Real.sqrt_le_sqrt ?_
+  exact Finset.single_le_sum (f := fun i ↦ ∑ j, ‖w (i, j)‖ ^ 2)
+    (fun _ _ ↦ by positivity) (Finset.mem_univ i)
 
 end EuclideanSpace
 
