@@ -275,6 +275,14 @@ theorem eqOn_normalForm :
   fun y hy ↦ by
     rw [comp_apply, normalForm, φ.eq_add y, φ.toMorseBottChart.eqOn_quadratic hy, comp_apply]
 
+/-- In the target of a birth–death chart `φ` for `f`, with chart `e`, the reading `f ∘ e.symm` of
+`f` is the normal form. -/
+theorem eqOn_comp_symm_normalForm :
+    EqOn (f ∘ φ.toMorseBottChart.toChart.symm) φ.normalForm
+      φ.toMorseBottChart.toChart.target := fun z hz ↦ by
+  have := φ.eqOn_normalForm (φ.toMorseBottChart.toChart.map_target hz)
+  rwa [comp_apply, φ.toMorseBottChart.toChart.right_inv hz] at this
+
 /-- The normal form of a birth–death chart is smooth. -/
 theorem contDiff_normalForm : ContDiff ℝ ∞ φ.normalForm := by
   have := φ.toMorseBottChart.finiteDimensional
