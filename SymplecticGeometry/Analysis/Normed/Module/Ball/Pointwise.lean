@@ -9,16 +9,17 @@ public import Mathlib.Analysis.Normed.Module.Ball.Pointwise
 public import Mathlib.Analysis.Normed.Operator.LinearIsometry
 
 /-!
-# Scaling balls and spheres about the origin
+# Scaling and translating balls
 
 A complement to Mathlib's `Mathlib.Analysis.Normed.Module.Ball.Pointwise`: in a normed space
 over a normed field, scaling by `c⁻¹` sends the ball of radius `‖c‖ * r` about `0` onto the ball
 of radius `r` about `0`, stated pointwise; and in a real normed space, scaling by `r⁻¹` sends the
 sphere of radius `r > 0` about `0` into the unit sphere. Over a nontrivially normed field, only `0`
-has all its multiples in one closed ball about `0`. For a real linear isometric equivalence `L` and
-`r > 0`, the map `w ↦ c + r • L w` sends the ball of radius `s` about `0` onto the ball of radius
-`s * r` about `c`. It is kept in the root namespace, next to Mathlib's `smul_ball`, so that it
-can move upstream unchanged.
+has all its multiples in one closed ball about `0`. These lemmas are kept in the root namespace,
+next to Mathlib's `smul_ball`, so that they can move upstream unchanged. Finally, for a real
+linear isometric equivalence `L` and `r > 0`, the map `w ↦ c + r • L w` sends the ball of radius
+`s` about `0` onto the ball of radius `s * r` about `c`; these two lemmas are in the namespace
+`LinearIsometryEquiv`.
 
 ## Main results
 

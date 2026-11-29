@@ -8,7 +8,6 @@ module
 public import TauCeti.Geometry.Manifold.Morse.CriticalPoints
 public import TauCeti.Geometry.Manifold.Morse.NormalizedChart
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.CoordinateDisc
-import TauCeti.Analysis.Normed.Module.Ball.Rescale
 import SymplecticGeometry.Topology.OpenPartialHomeomorph.Ball
 
 /-!
@@ -213,9 +212,7 @@ theorem IsMorse.exists_superlevel_coordinateDiscs [CompactSpace M] (hE : Module.
     rw [hφ, ← hpv, hv0]
     simp
   · have hz : r p • L p z ∈ (ψ p).toOpenPartialHomeomorph.target := hc p <| by
-      rw [mul_comm]
-      simpa using TauCeti.add_smul_mem_ball (c := 0) (w := L p z) (hr p)
-        (by simpa using CoordinateDisc.mem_ball_iff.1 z.property)
+      simpa using CoordinateDisc.add_smul_mem_ball_two_mul (L p) 0 (hr p) z
     have hψz := (ψ p).toOpenPartialHomeomorph.right_inv hz
     rw [PartialDiffeomorph.toFun'_toOpenPartialHomeomorph] at hψz
     rw [hφ, zero_add, hform p _ ((ψ p).toOpenPartialHomeomorph.map_target hz), hψz, norm_smul,

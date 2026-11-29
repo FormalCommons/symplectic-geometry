@@ -23,7 +23,6 @@ import SymplecticGeometry.Geometry.Manifold.Instances.Sphere
 import SymplecticGeometry.Analysis.Normed.Module.Ball.Pointwise
 import SymplecticGeometry.Analysis.Normed.Module.Ball.Shell
 import SymplecticGeometry.Geometry.Manifold.Orientation.CoordinateBall
-import TauCeti.Analysis.Normed.Module.Ball.Rescale
 import TauCeti.Analysis.SpecialFunctions.Complex.Arg
 import TauCeti.Geometry.Manifold.CoordinateBall
 import TauCeti.Geometry.Manifold.MFDeriv.ModelChart
@@ -897,6 +896,13 @@ theorem image_val_setOf_norm_le {s : ℝ} (hs : s < 2) :
   have hw := mem_closedBall_zero_iff.1 hw
   exact ⟨⟨w, mem_ball_iff.2 (hw.trans_lt hs)⟩, hw, rfl⟩
 
+/-- For a linear isometry `L : ℂ ≃ₗᵢ[ℝ] F` and `r > 0`, the map `w ↦ c + r • L w` sends each
+point of the ball of radius `2` into the ball of radius `2 * r` about `c`. -/
+theorem add_smul_mem_ball_two_mul (L : ℂ ≃ₗᵢ[ℝ] F) (c : F) {r : ℝ} (hr : 0 < r) (z : ball) :
+    c + r • L z ∈ Metric.ball c (2 * r) :=
+  L.image_add_smul_ball c hr 2 ▸
+    Set.mem_image_of_mem _ (by simpa using mem_ball_iff.1 z.property)
+
 variable {φ : CoordinateDisc o} {e : OpenPartialHomeomorph M F} {c : F} {r : ℝ}
   {L : ℂ ≃ₗᵢ[ℝ] F}
 
@@ -931,10 +937,7 @@ theorem coord_eq_of_apply_eq (hφ : ∀ z, φ z = e.symm (c + r • L z)) (hr : 
     (hc : Metric.ball c (2 * r) ⊆ e.target) {x : M} (hx : x ∈ Set.range φ) :
     φ.coord x = L.symm (r⁻¹ • (e x - c)) := by
   obtain ⟨z, rfl⟩ := hx
-  have hz : c + r • L z ∈ e.target :=
-    hc (by
-      rw [mul_comm]
-      exact TauCeti.add_smul_mem_ball hr (by simpa using mem_ball_iff.1 z.property))
+  have hz : c + r • L z ∈ e.target := hc (add_smul_mem_ball_two_mul L c hr z)
   rw [coord_apply, hφ, e.right_inv hz, add_sub_cancel_left, smul_smul, inv_mul_cancel₀ hr.ne',
     one_smul, LinearIsometryEquiv.symm_apply_apply]
 
@@ -971,7 +974,7 @@ private def ofChartLinearEquiv {r : ℝ} (hr : 0 < r) : ℂ ≃L[ℝ] EuclideanS
     (ContinuousLinearEquiv.smulLeft (Units.mk0 (r / 2) (by positivity)))
 
 /-- The affine homeomorphism `w ↦ c + (r / 2) (re w, im w)`, which sends the ball of radius `2`
-into the ball of radius `r` about `c` (`ofChartHomeomorph_mem_ball`). -/
+into the ball of radius `r` about `c` (`add_smul_mem_ball_two_mul`). -/
 private def ofChartHomeomorph (c : EuclideanSpace ℝ (Fin 2)) {r : ℝ} (hr : 0 < r) :
     ℂ ≃ₜ EuclideanSpace ℝ (Fin 2) :=
   (ofChartLinearEquiv hr).toHomeomorph.trans (Homeomorph.addLeft c)
@@ -1085,14 +1088,14 @@ def ofChart (e : OpenPartialHomeomorph M (EuclideanSpace ℝ (Fin 2)))
     refine e.symm.isOpenEmbedding_comp ((ofChartHomeomorph c hr).isOpenEmbedding.comp
       ball.isOpen.isOpenEmbedding_subtypeVal) ?_
     rintro _ ⟨z, rfl⟩
-    refine hc (Metric.ball_subset_ball (div_mul_cancel₀ r two_ne_zero).le ?_)
     simp only [ofChartHomeomorph_apply]
-    exact TauCeti.add_smul_mem_ball (half_pos hr) (by simpa using mem_ball_iff.1 z.property)
+    exact hc (Metric.ball_subset_ball (mul_div_cancel₀ r two_ne_zero).le
+        (add_smul_mem_ball_two_mul _ c (half_pos hr) z))
   localOrientationEquiv_apply' z := by
     have hmem (w : ball) : ofChartHomeomorph c hr w ∈ e.target := by
-      refine hc (Metric.ball_subset_ball (div_mul_cancel₀ r two_ne_zero).le ?_)
       rw [ofChartHomeomorph_apply]
-      exact TauCeti.add_smul_mem_ball (half_pos hr) (by simpa using mem_ball_iff.1 w.property)
+      exact hc (Metric.ball_subset_ball (mul_div_cancel₀ r two_ne_zero).le
+        (add_smul_mem_ball_two_mul _ c (half_pos hr) w))
     have hz := hmem z
     have hx : e.symm (ofChartHomeomorph c hr z) ∈
         (e.transHomeomorph (ofChartHomeomorph c hr).symm).source := by
@@ -1315,9 +1318,7 @@ theorem exists_apply_eq_symm_add_smul (hE : finrank ℝ E = 2) (o : HomologicalO
     refine e.symm.isOpenEmbedding_comp (g.isOpenEmbedding.comp
       ball.isOpen.isOpenEmbedding_subtypeVal) ?_
     rintro _ ⟨z, rfl⟩
-    exact hc (by
-      rw [mul_comm]
-      exact TauCeti.add_smul_mem_ball hr (by simpa using mem_ball_iff.1 z.property))
+    exact hc (add_smul_mem_ball_two_mul L c hr z)
   rcases exists_coe_eq_or_exists_coe_eq (o := o) hE hf with ⟨φ, hφ⟩ | ⟨φ, hφ⟩
   · exact ⟨φ, L, fun z ↦ congrFun hφ z⟩
   · -- Reversing a coordinate disc for `-o` gives one for `-(-o) = o`, through `L ∘ conj`.

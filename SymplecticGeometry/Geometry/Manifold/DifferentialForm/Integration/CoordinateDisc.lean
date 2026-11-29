@@ -12,7 +12,6 @@ public import TauCeti.Geometry.Manifold.Orientation.OpenSubset
 import TauCeti.Geometry.Manifold.DifferentialForm.Opens
 import SymplecticGeometry.Geometry.Manifold.Orientation.Preserving
 import SymplecticGeometry.Topology.Algebra.Support
-import TauCeti.Analysis.Normed.Module.Ball.Rescale
 
 
 /-!
@@ -100,9 +99,9 @@ theorem isOrientationPreservingAt_ofChart (he' : e ∈ IsManifold.maximalAtlas (
   have hφ : ⇑(ofChart e hr hc he) =
       e.symm ∘ fun w : ball ↦ c + (r / 2) • Complex.orthonormalBasisOneI.repr (w : ℂ) :=
     funext fun w ↦ ofChart_apply e hr hc he w
-  have hy : c + (r / 2) • Complex.orthonormalBasisOneI.repr (z : ℂ) ∈ e.target := by
-    refine hc (Metric.ball_subset_ball (div_mul_cancel₀ r two_ne_zero).le ?_)
-    exact TauCeti.add_smul_mem_ball (half_pos hr) (by simpa using mem_ball_iff.1 z.property)
+  have hy : c + (r / 2) • Complex.orthonormalBasisOneI.repr (z : ℂ) ∈ e.target :=
+    hc (Metric.ball_subset_ball (mul_div_cancel₀ r two_ne_zero).le
+        (add_smul_mem_ball_two_mul _ c (half_pos hr) z))
   rw [hφ]
   exact IsOrientationPreservingAt.comp (g := e.symm)
     (f := fun w : ball ↦ c + (r / 2) • Complex.orthonormalBasisOneI.repr (w : ℂ))
@@ -163,9 +162,9 @@ theorem contMDiffOn_symm_add_smul_orthonormalBasisOneI_repr {n : ℕ∞ω} [IsMa
   (contMDiffOn_symm_of_mem_maximalAtlas he').comp
     (contDiff_const.add (Complex.orthonormalBasisOneI.repr.contDiff.const_smul
       (r / 2))).contMDiff.contMDiffOn
-    fun z hz ↦ by
-      refine hc (Metric.ball_subset_ball (div_mul_cancel₀ r two_ne_zero).le ?_)
-      exact TauCeti.add_smul_mem_ball (half_pos hr) (by simpa using mem_ball_iff.1 hz)
+    fun z hz ↦
+      hc (Metric.ball_subset_ball (mul_div_cancel₀ r two_ne_zero).le
+        (add_smul_mem_ball_two_mul _ c (half_pos hr) ⟨z, hz⟩))
 
 /-- The coordinate disc of a chart `e` of the maximal `C^n` atlas of `M` is `C^n`. -/
 theorem contMDiff_ofChart {n : ℕ∞ω} [IsManifold (𝓡 2) n M]
