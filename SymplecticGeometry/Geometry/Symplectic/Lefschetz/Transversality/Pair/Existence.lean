@@ -146,10 +146,7 @@ private theorem exists_forall_le_pairTransversalityQuantity_of_coloring [∀ y, 
         D.dbarJetNorm k 1 (s - ∑ x ∈ U, D.affinePeakSection k x (u x)) y ≤
           (B₀ + B) * (k : ℝ) ^ (-1 / 2 : ℝ) := by
     set t := ∑ x ∈ U, D.affinePeakSection k x (u x)
-    have hneg : ContDiffAt ℝ ∞ (D.reading k y (-t)) 0 ∧
-        ContDiffAt ℝ ∞ (D.dbarReading k y (-t)) 0 := by
-      rw [reading_neg, funext (D.dbarReading_neg k y t)]
-      exact ⟨(hsm U u y).1.neg, (hsm U u y).2.neg⟩
+    have hneg := D.contDiffAt_reading_and_dbarReading_neg (hsm U u y)
     have hadd := D.contDiffAt_reading_and_dbarReading_add (hs y) hneg
     rw [← sub_eq_add_neg] at hadd
     refine ⟨⟨hadd.1.of_le (by simp), hadd.2.of_le (by simp)⟩, ?_⟩
