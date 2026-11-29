@@ -82,16 +82,16 @@ Facts about the Wirtinger derivatives `∂` and `\bar∂` that Tau Ceti's
 * `ContDiffAt.fderiv_wirtingerDeriv_apply_eq_complexLinearPart`: for `g` real `C²`, Tau Ceti's
   formula `ContDiffAt.hasFDerivAt_wirtingerDeriv_apply` makes the derivative of `y ↦ ∂g(y) u`
   the value at `u` of the complex-linear part of `(D²g).flip`.
-* `ContDiffAt.norm_fderiv_wirtingerDeriv_apply_le`,
-  `TauCeti.norm_fderiv_wirtingerDeriv_apply_sub_le`: so that derivative is bounded by
-  `‖D²g‖ ‖u‖`, and its values at two points differ by at most `‖u‖` times the difference of `D²g`
-  there, by `ContinuousLinearMap.norm_complexLinearPart_apply_le`. They are the analogues, one
-  order up, of Tau Ceti's `TauCeti.norm_wirtingerDeriv_apply_le` and
-  `TauCeti.norm_wirtingerDeriv_apply_sub_le`.
+* `TauCeti.norm_fderiv_wirtingerDeriv_apply_sub_le`: so the values of that derivative at two
+  points differ by at most `‖u‖` times the difference of `D²g` there, by
+  `ContinuousLinearMap.norm_complexLinearPart_apply_le`; the analogue, one order up, of Tau
+  Ceti's `TauCeti.norm_wirtingerDeriv_apply_sub_le`.
 * `ContDiffAt.norm_iteratedFDeriv_wirtingerDeriv_apply_le`: for `g` real `C^(k+1)` at `x`, the
   `k`-th derivative of `y ↦ ∂g(y) u` at `x` is bounded by `‖D^(k+1)g(x)‖ ‖u‖`, since that map is
   `Dg` followed by `Ψ ↦ Ψ.complexLinearPart u`, through
   `ContinuousLinearMap.norm_iteratedFDeriv_comp_left_le_of_forall_norm_le`.
+  Its case `k = 1` is `ContDiffAt.norm_fderiv_wirtingerDeriv_apply_le`, the analogue, one order
+  up, of Tau Ceti's `TauCeti.norm_wirtingerDeriv_apply_le`.
 * `TauCeti.fderiv_complexAntilinearPartL_fderiv`,
   `TauCeti.norm_fderiv_complexAntilinearPartL_fderiv`: at every point, the derivative of
   `y ↦ complexAntilinearPartL (Dg(y))`, a map into the real-linear operators, is that of `\bar∂g`
@@ -445,15 +445,6 @@ theorem _root_.ContDiffAt.fderiv_wirtingerDeriv_apply_eq_complexLinearPart {x : 
   simp only [ContinuousLinearMap.complexLinearPart_apply, smul_apply, sub_apply]
   module
 
-/-- For `g` real `C²` at `x`, the derivative at `x` of `y ↦ ∂g(y) u` has norm at most
-`‖D²g(x)‖ ‖u‖`. -/
-theorem _root_.ContDiffAt.norm_fderiv_wirtingerDeriv_apply_le {x : V} (hg : ContDiffAt ℝ 2 g x)
-    (u : V) :
-    ‖fderiv ℝ (fun y ↦ wirtingerDeriv g y u) x‖ ≤ ‖fderiv ℝ (fderiv ℝ g) x‖ * ‖u‖ := by
-  rw [hg.fderiv_wirtingerDeriv_apply_eq_complexLinearPart,
-    ← ContinuousLinearMap.opNorm_flip (fderiv ℝ (fderiv ℝ g) x)]
-  exact ContinuousLinearMap.norm_complexLinearPart_apply_le _ u
-
 /-- For `g` real `C^(k+1)` at `x`, the `k`-th derivative at `x` of `y ↦ ∂g(y) u` has norm at most
 `‖D^(k+1)g(x)‖ ‖u‖`. -/
 theorem _root_.ContDiffAt.norm_iteratedFDeriv_wirtingerDeriv_apply_le {x : V} {k : ℕ}
@@ -478,6 +469,15 @@ theorem _root_.ContDiffAt.norm_iteratedFDeriv_wirtingerDeriv_apply_le {x : V} {k
   exact L.norm_iteratedFDeriv_comp_left_le_of_forall_norm_le (norm_nonneg u)
     (fun Ψ ↦ by simpa [L, mul_comm] using Ψ.norm_complexLinearPart_apply_le u)
     (hg.fderiv_right (by norm_cast)) le_rfl
+
+/-- For `g` real `C²` at `x`, the derivative at `x` of `y ↦ ∂g(y) u` has norm at most
+`‖D²g(x)‖ ‖u‖`: the case `k = 1` of
+`ContDiffAt.norm_iteratedFDeriv_wirtingerDeriv_apply_le`. -/
+theorem _root_.ContDiffAt.norm_fderiv_wirtingerDeriv_apply_le {x : V} (hg : ContDiffAt ℝ 2 g x)
+    (u : V) :
+    ‖fderiv ℝ (fun y ↦ wirtingerDeriv g y u) x‖ ≤ ‖iteratedFDeriv ℝ 2 g x‖ * ‖u‖ := by
+  simpa only [norm_iteratedFDeriv_one] using
+    hg.norm_iteratedFDeriv_wirtingerDeriv_apply_le (k := 1) u
 
 /-- For `g` real `C²` at `x` and at `y`, the derivatives of `z ↦ ∂g(z) u` at `x` and `y` differ
 by at most `‖D²g(x) - D²g(y)‖ ‖u‖`. -/
