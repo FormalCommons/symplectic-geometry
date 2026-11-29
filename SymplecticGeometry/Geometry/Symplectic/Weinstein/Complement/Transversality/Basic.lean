@@ -353,8 +353,7 @@ theorem eventually_mem_ball_and_norm_chartPushforward_sub_lt_one (hρ₀ : 0 < �
   set C := max (D.bound 1) 0
   have hC : 0 ≤ C := le_max_right _ _
   filter_upwards [Filter.eventually_ge_atTop k₀, Real.eventually_lt_mul_sqrt 2 hρ₀,
-    Real.eventually_lt_mul_sqrt (2 * C) one_pos] with k hk h1 h2
-  rw [one_mul] at h2
+    Real.eventually_lt_sqrt (2 * C)] with k hk h1 h2
   refine ⟨hk, fun x z hz ↦ ?_⟩
   have hzb : z ∈ ball 0 (ρ₀ * √k) := by
     rw [mem_ball_zero_iff]
