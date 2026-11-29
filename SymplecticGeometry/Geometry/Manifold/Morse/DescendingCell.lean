@@ -69,12 +69,6 @@ theorem sum_coord_negativeExtend_sq (c : EuclideanSpace ℝ {i // φ.weight i < 
   refine Finset.sum_congr rfl fun i _ ↦ ?_
   rw [φ.coord_negativeExtend_of_weight_neg, Real.norm_eq_abs, sq_abs]
 
-/-- At a critical point of index `0`, a Morse chart has no coordinate of negative weight. -/
-theorem isEmpty_weight_neg_of_manifoldMorseIndex_eq_zero
-    (h : manifoldMorseIndex 𝓘(ℝ, E) f x = 0) : IsEmpty {i // φ.weight i < 0} := by
-  rw [← φ.ncard_weight_neg, Set.ncard_eq_zero (Set.toFinite _)] at h
-  exact ⟨fun i ↦ (Set.eq_empty_iff_forall_notMem.1 h) i i.property⟩
-
 /-- **The descending cell of index `0`.** At a critical point of index `0`, the image of a closed
 ball of radius `r ≥ 0` in the (trivial) space of coordinates of negative weight under the inverse
 of the Morse chart is the critical point. -/
@@ -82,11 +76,14 @@ theorem image_closedBall_negativeExtend_of_manifoldMorseIndex_eq_zero
     (h : manifoldMorseIndex 𝓘(ℝ, E) f x = 0) {r : ℝ} (hr : 0 ≤ r) :
     (fun v : EuclideanSpace ℝ {i // φ.weight i < 0} ↦
       φ.toChart.symm (φ.negativeExtend v.ofLp)) '' Metric.closedBall 0 r = {x} := by
-  have := φ.isEmpty_weight_neg_of_manifoldMorseIndex_eq_zero h
+  have : IsEmpty {i // φ.weight i < 0} := ⟨fun i ↦ by
+    have := i.property
+    rw [φ.weight_eq_one_of_manifoldMorseIndex_eq_zero h] at this
+    norm_num at this⟩
   have hconst : (fun v : EuclideanSpace ℝ {i // φ.weight i < 0} ↦
       φ.toChart.symm (φ.negativeExtend v.ofLp)) = fun _ ↦ x := by
     funext v
-    rw [Subsingleton.elim v.ofLp 0, map_zero, ← φ.apply_self, φ.toChart.left_inv φ.mem_source]
+    rw [Subsingleton.elim v.ofLp 0, map_zero, φ.toChart_symm_zero]
   rw [hconst, (Metric.nonempty_closedBall.2 hr).image_const]
 
 variable [FiniteDimensional ℝ E]
@@ -177,36 +174,40 @@ theorem exists_saddleChart_image_closedBall_negativeExtend (hdim : Module.finran
   -- Relabel the normalized coordinates by `Fin 2`.
   set e : EuclideanSpace ℝ (Fin (Module.finrank ℝ E)) ≃L[ℝ] EuclideanSpace ℝ (Fin 2) :=
     (LinearIsometryEquiv.piLpCongrLeft 2 ℝ ℝ (finCongr hdim)).toContinuousLinearEquiv
-  set L := φ.normalizedCoord.trans e
-  set ψ := φ.toChart.transHomeomorph L.toHomeomorph
+  set ψ := φ.normalizedChart.toOpenPartialHomeomorph.transHomeomorph e.toHomeomorph
+  have hψe (y : M) : ψ y = LinearIsometryEquiv.piLpCongrLeft 2 ℝ ℝ (finCongr hdim)
+      (φ.normalizedChart y) := by
+    simp only [ψ, e, OpenPartialHomeomorph.transHomeomorph_apply,
+      PartialDiffeomorph.toFun'_toOpenPartialHomeomorph, ContinuousLinearEquiv.coe_toHomeomorph,
+      LinearIsometryEquiv.coe_toContinuousLinearEquiv, Function.comp_apply]
+  -- The source of a partial diffeomorphism and that of its open partial homeomorphism are the
+  -- same field; Mathlib states no lemma for it.
+  have hsource : ψ.source = φ.toChart.source := by
+    rw [OpenPartialHomeomorph.transHomeomorph_source]
+    exact φ.normalizedChart_source
   have hψ (y : M) (k : Fin 2) : ψ y k = φ.normalizedChart y ((finCongr hdim).symm k) := by
-    simp [ψ, L, e]
+    simp [hψe]
   have hnorm (y : M) : ‖ψ y‖ = ‖φ.normalizedChart y‖ := by
-    have hψe : ψ y = LinearIsometryEquiv.piLpCongrLeft 2 ℝ ℝ (finCongr hdim)
-        (φ.normalizedChart y) := by simp [ψ, L, e]
-    rw [hψe]
-    exact (LinearIsometryEquiv.piLpCongrLeft 2 ℝ ℝ (finCongr hdim)).norm_map _
+    rw [hψe, LinearIsometryEquiv.norm_map]
   have h1 : ((finCongr hdim).symm 1).val = 1 := by simp
   have hψx : ψ x = 0 := by
-    ext k
-    simp [hψ]
-  refine ⟨ψ, rfl, hψx, ?_, ?_, fun y hy ↦ ?_, ?_, fun δ hδ hT ↦ ?_⟩
-  · exact L.contDiff.contMDiff.comp_contMDiffOn
-      (contMDiffOn_of_mem_maximalAtlas φ.mem_maximalAtlas)
-  · exact (contMDiffOn_symm_of_mem_maximalAtlas φ.mem_maximalAtlas).comp
-      L.symm.contDiff.contMDiff.contMDiffOn fun _ hv ↦ hv
-  · rw [φ.eq_quadratic_normalizedChart hy, hindex, ← Equiv.sum_comp (finCongr hdim.symm)
+    rw [hψe, φ.normalizedChart_apply_self, map_zero]
+  refine ⟨ψ, hsource, hψx, ?_, ?_, fun y hy ↦ ?_, ?_, fun δ hδ hT ↦ ?_⟩
+  · exact e.contDiff.contMDiff.comp_contMDiffOn φ.normalizedChart.contMDiffOn_toFun
+  · exact φ.normalizedChart.contMDiffOn_invFun.comp e.symm.contDiff.contMDiff.contMDiffOn
+      fun _ hv ↦ hv
+  · rw [φ.eq_quadratic_normalizedChart (hsource ▸ hy), hindex, ← Equiv.sum_comp (finCongr hdim.symm)
       (fun i ↦ (if i.val < 1 then -1 else 1) * φ.normalizedChart y i ^ 2), Fin.sum_univ_two,
       hψ, hψ]
     norm_num [Fin.val_cast]
     ring
   · obtain ⟨ε, hε, hball⟩ := Metric.isOpen_iff.1 ψ.open_target 0
-      (hψx ▸ ψ.map_source φ.mem_source)
+      (hψx ▸ ψ.map_source (hsource ▸ φ.mem_source))
     exact ⟨ε / 2, half_pos hε, (Metric.closedBall_subset_ball (half_lt_self hε)).trans hball⟩
   · rw [φ.image_closedBall_negativeExtend_eq (Real.sqrt_nonneg _) hT,
       Real.sq_sqrt (by linarith), mul_div_cancel_left₀ _ two_ne_zero]
     ext y
-    simp only [mem_inter_iff, mem_preimage, mem_ofPred_eq, hnorm, hindex]
+    simp only [mem_inter_iff, mem_preimage, mem_ofPred_eq, hnorm, hindex, hsource]
     refine and_congr_right fun _ ↦ and_congr_right fun _ ↦ ?_
     rw [hψ]
     refine ⟨fun H ↦ H _ (by rw [h1]), fun H k hk ↦ ?_⟩
