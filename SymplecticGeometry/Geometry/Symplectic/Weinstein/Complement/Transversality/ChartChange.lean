@@ -324,11 +324,6 @@ theorem norm_delReading_chart_symm_zero_le_mul_norm_delReading (hα : IsCircleCo
   set Jx := J.chartPushforward (D.chart k x).toOpenPartialHomeomorph
   set ℓ := modelDelWith Jx (D.reading k x s) z
   set T := fderiv ℝ (D.chartTransition k x y) 0
-  have hdel : D.delReading k y s 0 = D.frameChange k x y 0 • stdFrameCoords ι (ℓ ∘L T) := by
-    rw [h]
-    ext i
-    rw [PiLp.toLp_apply, PiLp.smul_apply, stdFrameCoords_apply_apply, smul_eq_mul,
-      ContinuousLinearMap.comp_apply]
   -- `ℓ` is complex linear for `J_x z`, which is within `1/2` of `J₀`, so `‖ℓ‖ ≤ 2 ‖(ℓ e_i)ᵢ‖`.
   have hℓ : IsComplexLinear (Jx z : StdSpace ι →ₗ[ℝ] StdSpace ι)
       (AlmostComplexStructure.ofComplexModule ℂ).toLinearMap (ℓ : StdSpace ι →ₗ[ℝ] ℂ) := by
@@ -341,7 +336,7 @@ theorem norm_delReading_chart_symm_zero_le_mul_norm_delReading (hα : IsCircleCo
   have hℓ2 : ‖ℓ‖ ≤ 2 * ‖D.delReading k x s z‖ := by nlinarith [norm_nonneg ℓ]
   have hT : ‖T‖ ≤ √2 := D.norm_fderiv_chartTransition_zero_le hk hcmp
     ((D.chart k x).map_target hzt) ((D.chart k x).right_inv hzt ▸ hz)
-  rw [hdel, norm_smul, D.norm_frameChange, one_mul]
+  rw [h, norm_smul, D.norm_frameChange, one_mul]
   calc ‖stdFrameCoords ι (ℓ ∘L T)‖ ≤ √(Fintype.card ι) * ‖ℓ ∘L T‖ :=
         (stdFrameCoords ι).le_of_opNorm_le (norm_stdFrameCoords_le ι) _
     _ ≤ √(Fintype.card ι) * (2 * ‖D.delReading k x s z‖ * √2) := by
