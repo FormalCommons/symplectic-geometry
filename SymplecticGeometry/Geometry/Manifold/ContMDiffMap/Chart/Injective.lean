@@ -9,6 +9,7 @@ public import TauCeti.Geometry.Manifold.ContMDiffMap.Chart.Topology
 public import Mathlib.Geometry.Manifold.MFDeriv.Defs
 import TauCeti.Geometry.Manifold.ContMDiffMap.Chart.Differential
 import TauCeti.Geometry.Manifold.ContMDiffMap.Chart.Evaluation
+import TauCeti.Geometry.Manifold.MFDeriv.Chart.Basic
 import TauCeti.Analysis.Calculus.ApproximatesLinearOn.Basic
 import Mathlib.Analysis.Normed.Module.FiniteDimension
 import Mathlib.Geometry.Manifold.MFDeriv.Basic
@@ -74,9 +75,9 @@ theorem exists_mem_nhds_eventually_injOn (hn : 1 ≤ n) {g : C^n⟮I, M; J, N⟯
   -- The chart derivative of `g` at `x₀` is its differential, which is bounded below.
   set A := fderivWithin ℝ (ψ ∘ g ∘ φ.symm) φ.target (φ x₀)
   have hA : Injective A := by
-    have h := (g.contMDiff.mdifferentiableAt (x := x₀) hn0).mfderiv_abuse
-    rw [I.range_eq_univ, fderivWithin_univ, writtenInExtChartAt] at h
-    rw [show A = _ from fderivWithin_of_isOpen hφo hw₀, ← h]
+    rw [show A = _ from fderivWithin_of_isOpen hφo hw₀,
+      ← MDifferentiableAt.mfderiv_eq_fderiv_extChartAt_conj
+        (g.contMDiff.mdifferentiableAt (x := x₀) hn0) rfl]
     exact hg
   obtain ⟨K, hK0, hK⟩ :=
     (A : E →ₗ[ℝ] F).exists_antilipschitzWith (LinearMap.ker_eq_bot.mpr hA)
