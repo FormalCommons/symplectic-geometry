@@ -7,7 +7,7 @@ module
 
 public import SymplecticGeometry.Geometry.Lie.Subgroup.Unitary.LieAlgebra
 public import TauCeti.Geometry.Lie.FundamentalVectorField
-import Mathlib.Topology.Algebra.Module.FiniteDimensionBilinear
+import SymplecticGeometry.Geometry.Manifold.Instances.Matrix
 
 /-!
 # The linear action of the matrix unitary Lie group
@@ -18,9 +18,8 @@ structure on it (`TauCeti.Lie.matrixUnitaryLieGroup`), this file shows that the 
 and computes its fundamental vector fields over `ℂ`: the generator of `ξ` at `y` is `X *ᵥ y`, for
 the skew-Hermitian matrix `X = matrixUnitaryLieAlgebraEquiv ξ`.
 
-The smoothness of the action is proved as Tau Ceti proves `Matrix.instContMDiffSMulMulVec` for
-the matrices with the `L²` operator norm: `(A, v) ↦ A *ᵥ v` is a real bilinear map of
-finite-dimensional spaces, here composed with the inclusion of the group. The fundamental
+The action is smooth because it is the smooth action of the matrices on column vectors,
+`Matrix.instContMDiffSMulMulVecLinftyOp`, composed with the inclusion of the group. The fundamental
 vector fields are computed for any action through a map `f` into the matrices that is
 differentiable at `1`: the orbit map of `w` is `f` followed by the continuous linear map
 `A ↦ A *ᵥ w`, whose differential is itself. This splitting of the orbit map, with
@@ -62,15 +61,11 @@ instance instContMDiffSMulUnitarySubgroup :
     ContMDiffSMul 𝓘(ℝ, (lieSubalgebraOfSubgroup (I := 𝓘(ℝ, Matrix n n 𝕜))
         (unitarySubgroup (GL n 𝕜))).toSubmodule) 𝓘(ℝ, n → 𝕜) ∞
       (unitarySubgroup (GL n 𝕜)) (n → 𝕜) where
-  contMDiff_smul := by
-    -- The action is the real bilinear map `(A, v) ↦ A *ᵥ v` after the inclusion.
-    have hB : ContMDiff (𝓘(ℝ, Matrix n n 𝕜).prod 𝓘(ℝ, n → 𝕜)) 𝓘(ℝ, n → 𝕜) ∞
-        fun p : Matrix n n 𝕜 × (n → 𝕜) ↦ p.1 *ᵥ p.2 := by
-      rw [← modelWithCornersSelf_prod, chartedSpaceSelf_prod]
-      exact (Matrix.mulVecBilin ℝ ℝ : Matrix n n 𝕜 →ₗ[ℝ] (n → 𝕜) →ₗ[ℝ] (n → 𝕜))
-        |>.toContinuousBilinearMap.isBoundedBilinearMap.contDiff.contMDiff
-    exact hB.comp (((contMDiff_unitarySubgroup_coe_matrix (n := n) (𝕜 := 𝕜)).comp
-      contMDiff_fst).prodMk contMDiff_snd)
+  contMDiff_smul :=
+    -- The action is that of the matrices on column vectors after the inclusion.
+    (contMDiff_smul (I := 𝓘(ℝ, Matrix n n 𝕜)) (I' := 𝓘(ℝ, n → 𝕜)) (G := Matrix n n 𝕜)).comp
+      (((contMDiff_unitarySubgroup_coe_matrix (n := n) (𝕜 := 𝕜)).comp contMDiff_fst).prodMk
+        contMDiff_snd)
 
 omit [DecidableEq n] in
 /-- **Generators of a matrix action.** If `G` acts on column vectors through a map
