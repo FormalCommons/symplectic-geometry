@@ -58,6 +58,12 @@ diffeomorphism (`IsLocalDiffeomorphAt.mlieDerivForm_apply_eq_iff`) gives `L_Y ω
 for the field `Y` read in the chart; at a zero, this identity is read off `A`
 (`TauCeti.apply_sectionLinearization_add_of_mlieDerivForm_eq`). No closedness of `σ` is assumed.
 
+Only `L_X σ = σ` at `p` is used
+(`TauCeti.apply_fderiv_mpullback_symm_add_of_mlieDerivForm_apply_eq`). This also holds for a field
+`Y` on `M` that agrees, on an open `U ∋ p`, with a `C¹` Liouville field of the restriction of
+`σ` to `U`, when `σ` is closed at `p`: the inclusion of `U` is a local diffeomorphism that
+relates the two fields (`TauCeti.IsLiouvilleVectorField.mlieDerivForm_apply_eq_of_forall_eq`).
+
 Conversely, a `C¹` Liouville field of a form `η` on the model space, pulled back along `e` to an
 open subset `U` of its source on which `σ` reads as `η`, is a Liouville field of the restriction
 of `σ` to `U` (`TauCeti.IsLiouvilleVectorField.mpullback_of_mem_maximalAtlas`, by
@@ -76,6 +82,10 @@ Proposition 12.12 of [CieliebakEliashberg2012].
   bound on the derivative of the Hamiltonian, on a ball around `e p`.
 * `TauCeti.IsLiouvilleVectorField.apply_fderiv_mpullback_symm_add`: the linearization at a zero,
   read in a chart where the form is constant, is a linear Liouville field of that form.
+* `TauCeti.apply_fderiv_mpullback_symm_add_of_mlieDerivForm_apply_eq`: the same, for a field with
+  `L_X σ = σ` at the zero only.
+* `TauCeti.IsLiouvilleVectorField.mlieDerivForm_apply_eq_of_forall_eq`: a Liouville field on an
+  open set, read on the manifold, satisfies `L_Y σ = σ` where `σ` is closed.
 * `TauCeti.IsLiouvilleVectorField.mpullback_of_mem_maximalAtlas`: a Liouville field of the form
   read in a chart, pulled back along the chart, is a Liouville field of the form.
 * `TauCeti.SymplecticForm.contMDiff_and_isLiouvilleVectorField_mpullback_apply_sub`: a linear

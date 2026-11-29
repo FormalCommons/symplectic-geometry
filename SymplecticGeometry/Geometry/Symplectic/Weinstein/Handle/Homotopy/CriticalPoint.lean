@@ -161,6 +161,31 @@ to `X'` with the new function fixed. Both work in the part of `U` where `f` stay
 field of the second homotopy is a critical point of the new function: in the support of the first
 homotopy it is `p`, and outside it a critical point of `f`, so a zero of `X`.
 
+## The normal form at a nondegenerate critical point, with the form fixed
+
+Let `p` be a nondegenerate critical point of `f`, the only zero of `X` in `U`, and `(X', f')` a
+Liouville field of `ω` on `U` and a function with a nondegenerate critical point at `p` of value
+`f p` and of the same Morse index, the field gradient-like for the function near `p`. Then a
+Weinstein homotopy with the form fixed, supported in a compact subset of `U`, ends equal to
+`(X', f')` near `p`, and keeps `f` if `f' = f` on `U`
+(`IsWeinsteinStructure.exists_isWeinsteinHomotopy_field_function_eq_nhds`). This is the
+hyperbolic case of Proposition 12.12 of [CieliebakEliashberg2012] for a local structure with the
+same form.
+
+If `f' = f` on `U`, moving the field alone is enough
+(`SymplecticGeometry.IsWeinsteinStructure.exists_isWeinsteinHomotopy_field_eq_nhds`). Otherwise,
+take a chart `e` of the maximal atlas at `p` in which `ω` is a constant form `σ`
+(`TauCeti.SmoothTwoForm.IsSymplectic.exists_mem_maximalAtlas_mpullback_symm_eq_constSmooth`).
+The linearizations `A` of `X` and `A'` of `X'` at `p`, read in `e`, are hyperbolic linear
+Liouville fields of `σ` with stable subspaces of the same dimension
+(`TauCeti.SymplecticForm.coe_mem_hyperbolicLiouvilleEnds_of_le_apply`); for `A'`, the identity
+`L_{X'} ω = ω` is moved from `U` to `M` at `p`
+(`TauCeti.IsLiouvilleVectorField.mlieDerivForm_apply_eq_of_forall_eq`) before it is read off
+`A'` (`TauCeti.apply_fderiv_mpullback_symm_add_of_mlieDerivForm_apply_eq`). A path of such
+fields joins them (`TauCeti.SymplecticForm.joinedIn_hyperbolicLiouvilleEnds`). The homotopy is
+the linear model at `p`, then the path, then the way back to `(X', f')`, glued at the barriers of
+`f` (`SymplecticGeometry.IsWeinsteinHomotopy.trans_of_isRegularValue_of_notMem`).
+
 ## Main results
 
 * `SymplecticGeometry.IsWeinsteinStructure.exists_isWeinsteinHomotopy_eq_nhds_of_mpullback`: a
@@ -180,6 +205,9 @@ homotopy it is `p`, and outside it a critical point of `f`, so a zero of `X`.
 * `IsWeinsteinStructure.exists_isWeinsteinHomotopy_eq_nhds_of_mpullback_eventuallyEq_apply_sub`:
   a Weinstein homotopy, supported near `p`, from a structure whose field is linear in a chart near
   `p` to a local structure with that linearization.
+* `IsWeinsteinStructure.exists_isWeinsteinHomotopy_field_function_eq_nhds`: a Weinstein
+  homotopy with the form fixed, supported near a nondegenerate critical point `p`, to a local
+  structure with a nondegenerate critical point of the same value and index at `p`.
 
 ## References
 
@@ -901,10 +929,7 @@ private theorem hasFDerivAt_and_coe_mem_hyperbolicLiouvilleEnds [T2Space M]
       (hX'ω.mlieDerivForm_apply_eq_of_forall_eq hY'X' hp ((hX' _).of_le (by simp)) hdω) hY'p he
       hpe hσ
   -- The Hessian of `f'` in `e` is a symmetric Lyapunov form of `A'`.
-  have hp' := (isManifoldNondegenerateCriticalPoint_iff_of_mem_maximalAtlas
-    (IsManifold.maximalAtlas_subset_of_le (m := 2) (by simp) he) hpe).1 hpf'
-  rw [e.extend_modelWithCornersSelf] at hp'
-  have hBs := hp'.contDiffAt.isSymmSndFDerivAt (by simp)
+  have hBs := hpf'.isSymmSndFDerivAt_comp_symm_of_mem_maximalAtlas he hpe
   obtain ⟨c, hc, hcB⟩ := hY'f'.exists_pos_mul_norm_sq_le_fderiv_fderiv_of_mem_maximalAtlas hpf' he
     hpe hA'
   exact ⟨hA', SymplecticForm.coe_mem_hyperbolicLiouvilleEnds_of_le_apply hσA' hBs hc hcB
@@ -947,12 +972,7 @@ private theorem exists_isWeinsteinHomotopy_eq_nhds_of_linear [T2Space M]
     c, hc, hcB⟩ :=
     hW.exists_isWeinsteinHomotopy_mpullback_eventuallyEq_fderiv_apply_sub hpf hp he hpe hσe rfl rfl
       hε
-  have hBs : ∀ u v, fderiv ℝ (fderiv ℝ (f ∘ e.symm)) (e p) u v =
-      fderiv ℝ (fderiv ℝ (f ∘ e.symm)) (e p) v u := by
-    have hp' := (isManifoldNondegenerateCriticalPoint_iff_of_mem_maximalAtlas
-      (IsManifold.maximalAtlas_subset_of_le (m := 2) (by simp) he) hpe).1 hpf
-    rw [e.extend_modelWithCornersSelf] at hp'
-    exact hp'.contDiffAt.isSymmSndFDerivAt (by simp)
+  have hBs := hpf.isSymmSndFDerivAt_comp_symm_of_mem_maximalAtlas he hpe
   -- A path `γ` of hyperbolic linear Liouville fields of `σ` from `A` to the linearization `A'`
   -- of `Y'`.
   obtain ⟨hA', hmem', hB's, c', hc', hcB'⟩ := hasFDerivAt_and_coe_mem_hyperbolicLiouvilleEnds hW
