@@ -175,6 +175,29 @@ theorem coe_transgressionForm (τ : SmoothForm IM M ℝ 2) :
       (mpullback (IF.prod (𝓡∂ 1)) IM (fun p : F × Icc (0 : ℝ) 1 ↦ Φ (p.2, p.1)) τ.val) := by
   rw [transgressionForm_def, SmoothForm.coe_homotopyOperator, SmoothForm.coe_mpullback]
 
+/-- The transgression form along `Φ` at `v`, evaluated on a tangent vector `w 0` of `F`, is
+`∫₀¹ τ (∂ₜ Φ (t, v), ∂_v Φ (t, v) (w 0)) dt`. -/
+theorem transgressionForm_apply (τ : SmoothForm IM M ℝ 2) (v : F) (w : Fin 1 → TangentSpace IF v) :
+    (hΦ.transgressionForm τ).val v w = ∫ t in (0 : ℝ)..1,
+      τ.val (Φ (t, v)) ![mfderiv (𝓘(ℝ, ℝ).prod IF) IM Φ (t, v) (1, 0),
+        mfderiv IF IM (fun u ↦ Φ (t, u)) v (w 0)] := by
+  have hβ := (SmoothForm.mpullback _ hΦ.contMDiff_cylinder τ).isSmoothForm
+  rw [SmoothForm.coe_mpullback] at hβ
+  rw [coe_transgressionForm]
+  refine (homotopyOperator_apply_apply (hβ.of_le (by simp)) v w).trans
+    (intervalIntegral.integral_congr fun t ht ↦ ?_)
+  rw [uIcc_of_le zero_le_one] at ht
+  rw [projIcc_of_mem zero_le_one ht, mpullback_apply,
+    (hΦ.contMDiff.mdifferentiableAt (by simp)).mfderiv_comp_swap_subtypeVal_Icc_vecCons
+      (s := ⟨t, ht⟩) w]
+  congr 1
+  funext i
+  -- The entries of the `Matrix.vecCons` vectors reduce by definition; their evaluation lemmas do
+  -- not rewrite, since the vectors live in tangent-space type synonyms.
+  refine Fin.cases rfl (fun j ↦ ?_) i
+  rw [Fin.fin_one_eq_zero j]
+  rfl
+
 /-- The transgression form is additive in the two-form. -/
 theorem transgressionForm_add (τ τ' : SmoothForm IM M ℝ 2) :
     hΦ.transgressionForm (τ + τ') = hΦ.transgressionForm τ + hΦ.transgressionForm τ' :=

@@ -216,6 +216,12 @@ theorem loopConcat_zero (γ₁ γ₂ : ℝ → X) : loopConcat γ₁ γ₂ 0 = �
 theorem loopConcat_one (γ₁ γ₂ : ℝ → X) : loopConcat γ₁ γ₂ 1 = γ₁ 0 :=
   (loopConcat_periodic γ₁ γ₂).eq.trans (loopConcat_zero γ₁ γ₂)
 
+/-- Every value of the loop concatenation of two curves is a value of one of them. -/
+theorem range_loopConcat_subset (γ₁ γ₂ : ℝ → X) :
+    range (loopConcat γ₁ γ₂) ⊆ range γ₁ ∪ range γ₂ := by
+  rintro _ ⟨t, rfl⟩
+  exact loopwiseTrans_mem (fun r _ ↦ Or.inl (mem_range_self r)) fun r _ ↦ Or.inr (mem_range_self r)
+
 /-- For two curves with `γ₂ 1 = γ₁ 0`, on `[0, 1]` their loop concatenation is the concatenation
 of `γ₁ ∘ fun r ↦ β (2 r - 1)` and `γ₂ ∘ fun r ↦ β (2 r)`, where `β = Real.smoothTransition`. -/
 theorem eqOn_loopConcat {γ₁ γ₂ : ℝ → X} (h : γ₂ 1 = γ₁ 0) :
