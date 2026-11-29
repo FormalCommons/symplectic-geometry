@@ -156,9 +156,8 @@ theorem norm_conjWirtingerDeriv_transversalityMap_le {f : EuclideanSpace ℂ σ 
   have hd : DifferentiableAt ℝ (transversalityMap f) z :=
     (contDiffAt_transversalityMap hf).differentiableAt one_ne_zero
   have hcomp (o : Option σ) : conjWirtingerDeriv (transversalityMap f) z v o =
-      conjWirtingerDeriv (fun y ↦ transversalityMap f y o) z v := by
-    have := congrArg (· v) ((EuclideanSpace.proj (𝕜 := ℂ) o).conjWirtingerDeriv_comp_left hd)
-    simpa using this.symm
+      conjWirtingerDeriv (fun y ↦ transversalityMap f y o) z v :=
+    conjWirtingerDeriv_euclidean_apply hd v o
   have hdj (j : σ) : DifferentiableAt ℝ
       (fun y ↦ wirtingerDeriv f y (EuclideanSpace.single j 1)) z :=
     (hf.wirtingerDeriv_apply (m := 1) (by norm_num) _).differentiableAt one_ne_zero

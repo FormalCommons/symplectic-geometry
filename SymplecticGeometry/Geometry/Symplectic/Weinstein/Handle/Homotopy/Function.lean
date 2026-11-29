@@ -44,7 +44,8 @@ a Weinstein structure by `SymplecticGeometry.IsWeinsteinStructure.of_eqOn_compl`
 equals `f` off the compact set `K` and has no critical point in `K` but `p`. Near `p`,
 `F t = (1 - t) • f + t • f'`, and `p` keeps its type by
 `TauCeti.IsManifoldNondegenerateCriticalPoint.one_sub_smul_add_smul` and
-`TauCeti.BirthDeathChart.nonempty_one_sub_smul_add_smul` (`Morse/ConvexCombination.lean`).
+`SymplecticGeometry.BirthDeathChart.nonempty_one_sub_smul_add_smul`
+(`Morse/ConvexCombination.lean`).
 
 A regular value `c` of `f` outside `(f p - ε, f p + ε)` is not taken by `F t` on `K`, so it is a
 regular value of `F t` by `TauCeti.IsRegularValue.of_eqOn_compl`. The regular

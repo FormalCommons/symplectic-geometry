@@ -12,6 +12,7 @@ import SymplecticGeometry.Geometry.Manifold.DifferentialForm.FiberIntegral.Produ
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.FiberIntegral.Product.Naturality
 import TauCeti.Geometry.Manifold.DifferentialForm.Integration.ChangeOfVariables
 import TauCeti.Geometry.Manifold.DifferentialForm.Naturality
+import TauCeti.Geometry.Manifold.DeRham.DegreeZero
 
 /-!
 # Calculus of the fibre integral of a fibration
@@ -57,6 +58,13 @@ reduction of the projection formula to a product.
 * `TauCeti.MapFiber.Atlas.fiberIntegral_mextDeriv`: the fibre integral commutes with `d`.
 * `TauCeti.MapFiber.Atlas.fiberIntegral_mem_closedForms`: the fibre integral of a closed form is
   closed.
+* `TauCeti.MapFiber.Atlas.IsContMDiff.fiberInclusionIntegral_eq_fiberInclusionIntegral`: over a
+  preconnected base, a closed form of the fibre's dimension has the same integral along all fibre
+  inclusions of all charts. These integrals are the values of its fibre integral
+  (`TauCeti.MapFiber.Atlas.fiberIntegral_apply_zero`), a closed `0`-form on `B`, hence locally
+  constant (`TauCeti.mem_closedForms_zero_iff`).
+* `TauCeti.MapFiber.Atlas.IsContMDiff.hasFiberIntegralOne_of_fiberInclusionIntegral_eq_one`: so
+  such a form has fibre integral `1` once one of these integrals is `1`.
 * `TauCeti.MapFiber.Atlas.fiberIntegral_wedge_mpullback`: the projection formula.
 * `TauCeti.MapFiber.Atlas.fiberIntegral_mpullback`: naturality along maps of fibrations.
 
@@ -107,6 +115,44 @@ theorem fiberIntegral_mem_closedForms [IsManifold IM 2 M] {α : SmoothForm IM M 
     (hα : α ∈ closedForms IM M (r + m)) : A.fiberIntegral hA ho α ∈ closedForms I B r := by
   rw [mem_closedForms_iff_mextDerivₗ_eq_zero] at hα ⊢
   rw [← fiberIntegral_mextDeriv, hα, map_zero, map_zero]
+
+variable {hA} in
+/-- **The integral of a closed form over a fibre is constant.** Let `A` be a smooth atlas of
+`proj : M → B` whose coordinate changes preserve the orientation `o` of the compact, Hausdorff,
+boundaryless model fibre `F`, of dimension `m`, over a preconnected boundaryless base `B`. A closed
+`m`-form `α` on `M` has the same integral along all fibre inclusions of all charts of `A`. -/
+theorem IsContMDiff.fiberInclusionIntegral_eq_fiberInclusionIntegral [IsManifold IM 2 M]
+    [PreconnectedSpace B]
+    (ho : A.HasStructureGroup (Diffeomorph.orientationPreservingSubgroup hn o))
+    {α : SmoothForm IM M ℝ m} (hα : α ∈ closedForms IM M m)
+    {x b x' b' : B} (hb : b ∈ (A.trivAt x).baseSet) (hb' : b' ∈ (A.trivAt x').baseSet) :
+    hA.fiberInclusionIntegral o hb α = hA.fiberInclusionIntegral o hb' α := by
+  -- Read in degree `0 + m`, `α` is still closed.
+  have hα₀ : ∀ {n} (h : m = n),
+      LinearEquiv.cast (R := ℝ) (M := fun k ↦ SmoothForm IM M ℝ k) h α ∈ closedForms IM M n := by
+    rintro _ rfl
+    rwa [SmoothForm.cast_refl]
+  -- The fibre integral of `α` read in degree `0 + m` is a closed `0`-form on `B`, hence
+  -- constant, and its value at a point of the base set of any chart is the integral along the
+  -- fibre inclusion of that chart.
+  have h := ((mem_closedForms_zero_iff I _).1 (fiberIntegral_mem_closedForms hA ho
+    (hα₀ (zero_add m).symm))).apply_eq_of_preconnectedSpace b b'
+  rwa [fiberIntegral_apply_zero _ hA ho _ hb, fiberIntegral_apply_zero _ hA ho _ hb',
+    SmoothForm.cast_cast, SmoothForm.cast_refl] at h
+
+variable {hA} in
+/-- Under the hypotheses of
+`TauCeti.MapFiber.Atlas.IsContMDiff.fiberInclusionIntegral_eq_fiberInclusionIntegral`, a closed
+`m`-form `α` on `M` has fibre integral `1` for `A` and `o` as soon as its integral along a single
+fibre inclusion of a single chart of `A` is `1`. -/
+theorem IsContMDiff.hasFiberIntegralOne_of_fiberInclusionIntegral_eq_one [IsManifold IM 2 M]
+    [PreconnectedSpace B]
+    (ho : A.HasStructureGroup (Diffeomorph.orientationPreservingSubgroup hn o))
+    {α : SmoothForm IM M ℝ m} (hα : α ∈ closedForms IM M m) {x b : B}
+    (hb : b ∈ (A.trivAt x).baseSet) (h : hA.fiberInclusionIntegral o hb α = 1) :
+    hA.HasFiberIntegralOne o α :=
+  IsContMDiff.hasFiberIntegralOne_def.2 fun _ ↦ IsContMDiff.hasFiberIntegralAt_def.2 fun _ hb' ↦
+    (fiberInclusionIntegral_eq_fiberInclusionIntegral ho hα hb' hb).trans h
 
 omit [BoundarylessManifold I B] [BoundarylessManifold J F] in
 /-- **The projection formula.** Let `A` be a smooth atlas of `proj : M → B` whose coordinate

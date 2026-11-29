@@ -71,12 +71,14 @@ finite-dimensional and has the rank of `ℂ`. The topology on the frames with mo
 is induced from Tau Ceti's along the identity of points (`TauCeti.totalSpaceModelFiberInduced`,
 `SymplecticGeometry.Bundle.isInducing_totalSpaceMk'_circleFiber`).
 
-The last section adds the smooth structure, for a Hermitian line bundle `(g, hI)` over a manifold:
-a smooth complex line bundle `V` with a smooth `i`-invariant real metric `g`, whose fibres get
-their norms and Hermitian products from `g` through three local instances (written with `letI` in
-the statements). The class `SymplecticGeometry.Bundle.ContMDiffHermitianMetric` of
-`SymplecticGeometry.Geometry.Manifold.VectorBundle.Riemannian.Hermitian` holds `g` and `hI`, and
-its scoped instances give these three; this file adds the scoped instance
+The smooth structure is added for a smooth complex line bundle `V` over a manifold whose fibres
+carry their own Hermitian products and real inner products for the same norm, the real ones
+`C^n` (`IsContMDiffRiemannianBundle`), with a continuous norm (`TauCeti.ContinuousFiberNorm`).
+This covers bundles that come with such instances, such as associated bundles with Tau Ceti's
+metric. A Hermitian line bundle `(g, hI)`, with a smooth `i`-invariant real metric `g`, is the case
+of the instances of the class `SymplecticGeometry.Bundle.ContMDiffHermitianMetric` of
+`SymplecticGeometry.Geometry.Manifold.VectorBundle.Riemannian.Hermitian`, which holds `g` and
+`hI`; this file adds the scoped instance
 `SymplecticGeometry.Bundle.ContMDiffHermitianMetric.contMDiffFiberBundle` for the smooth principal
 bundle structure below, at every exponent `m ≤ n` given as a `Fact`, so that a proof installs
 them all with one `let`. Under the class, its lemmas
@@ -470,9 +472,8 @@ section Smooth
 variable {EB HB B F : Type*} [NormedAddCommGroup EB] [NormedSpace ℝ EB] [TopologicalSpace HB]
   {I : ModelWithCorners ℝ EB HB} [TopologicalSpace B] [ChartedSpace HB B]
   [NormedAddCommGroup F] [NormedSpace ℝ F] [NormedSpace ℂ F] [IsScalarTower ℝ ℂ F]
-  {V : B → Type*} [∀ x, AddCommGroup (V x)] [∀ x, Module ℝ (V x)] [∀ x, Module ℂ (V x)]
-  [∀ x, IsScalarTower ℝ ℂ (V x)] [∀ x, TopologicalSpace (V x)]
-  [∀ x, IsTopologicalAddGroup (V x)] [∀ x, ContinuousSMul ℝ (V x)]
+  {V : B → Type*} [∀ x, NormedAddCommGroup (V x)] [∀ x, InnerProductSpace ℂ (V x)]
+  [∀ x, InnerProductSpace ℝ (V x)] [∀ x, IsScalarTower ℝ ℂ (V x)]
   [TopologicalSpace (TotalSpace F V)] [FiberBundle F V] [VectorBundle ℂ F V]
   {n : ℕ∞ω}
 
@@ -480,54 +481,35 @@ attribute [local instance] finrank_real_complex_fact'
 
 open scoped VectorBundle.ComplexToReal Module.ComplexToReal
 
-variable [ContMDiffVectorBundle n F V I] (g : ContMDiffRiemannianMetric I n F V)
-  (hI : ∀ x (v w : V x), g.inner x (Complex.I • v) (Complex.I • w) = g.inner x v w)
+variable [ContMDiffVectorBundle n F V I] [IsContMDiffRiemannianBundle I n F V]
 
-open scoped SymplecticGeometry.Bundle.ContMDiffHermitianMetric in
-/-- For a smooth Hermitian metric on a complex line bundle, the unit vector `σ 1` of the local
-unitary frame `σ = e.orthonormalFrameAt c b` of a trivialization `e` of the atlas is a smooth
-section over the base set of `e`: the case `w = 1` of
+/-- On a smooth complex line bundle whose fibres carry a Hermitian product and a real inner product
+for the same norm, the real one `C^n`, the unit vector `σ 1` of the local unitary frame
+`σ = e.orthonormalFrameAt c b` of a trivialization `e` of the atlas is a `C^n` section over the
+base set of `e`: the case `w = 1` of
 `Bundle.Trivialization.contMDiffOn_totalSpaceMk_orthonormalFrameAt_complex`. -/
 theorem Bundle.Trivialization.contMDiffOn_orthonormalFrameAt_one
     (e : Trivialization F (π F V)) [MemTrivializationAtlas e]
     {ι : Type*} [Fintype ι] [LinearOrder ι] [LocallyFiniteOrderBot ι] (c : Basis ι ℂ F)
     (b : OrthonormalBasis ι ℂ ℂ) :
-    letI : RiemannianBundle V := ⟨g.toRiemannianMetric⟩
-    letI : ∀ x, InnerProductSpace ℂ (V x) := g.complexInnerProductSpace hI
     ContMDiffOn I (I.prod 𝓘(ℝ, F)) n
-      (fun y ↦ (⟨y, e.orthonormalFrameAt c b y 1⟩ : TotalSpace F V)) e.baseSet := by
-  let : SymplecticGeometry.Bundle.ContMDiffHermitianMetric I n F V := ⟨g, hI⟩
-  exact e.contMDiffOn_totalSpaceMk_orthonormalFrameAt_complex
+      (fun y ↦ (⟨y, e.orthonormalFrameAt c b y 1⟩ : TotalSpace F V)) e.baseSet :=
+  e.contMDiffOn_totalSpaceMk_orthonormalFrameAt_complex
     (e.mem_maximalAtlas_of_memTrivializationAtlas I n) c b 1
 
 namespace SymplecticGeometry.Bundle
 
-open scoped ContMDiffHermitianMetric in
-/- With the class installed by one `let`, the fibres get their Hermitian products and norms. -/
-example (x : B) (v w : V x) : True := by
-  let : ContMDiffHermitianMetric I n F V := ⟨g, hI⟩
-  have : ⟪v, w⟫_ℂ = (g.inner x v w : ℂ) + Complex.I * (g.inner x (Complex.I • v) w : ℂ) :=
-    ContMDiffHermitianMetric.inner_eq x v w
-  have : ⟪v, w⟫_ℝ = g.inner x v w := ContMDiffHermitianMetric.real_inner_eq x v w
-  have : ‖v‖ ^ 2 = g.inner x v v := ContMDiffHermitianMetric.norm_sq_eq x v
-  trivial
+variable [ContinuousFiberNorm F V] [Fact (finrank ℂ F = 1)]
 
-variable [Fact (finrank ℂ F = 1)]
-
-open scoped ContMDiffHermitianMetric in
 /-- **The unitary frames of a smooth Hermitian line bundle form a smooth principal
-`Circle`-bundle.** For a smooth `i`-invariant metric `g` on a smooth complex line bundle `V`, the
-principal `Circle`-bundle `instPrincipalBundleCircleFiber` of its unitary frames is a `C^n` fibre
-bundle: its transition functions, the inner products `⟪σ' 1, σ 1⟫` of the unit vectors of two
-local unitary frames, are `C^n`. So `TauCeti.ManifoldTotalSpace Circle (Fiber ℂ F V ℂ)` is a
-`C^n` manifold on which Tau Ceti's smooth principal-bundle API applies. -/
+`Circle`-bundle.** For a smooth complex line bundle `V` whose fibres carry a Hermitian product and
+a real inner product for the same norm, the real one `C^n`, the principal `Circle`-bundle
+`instPrincipalBundleCircleFiber` of its unitary frames is a `C^n` fibre bundle: its transition
+functions, the inner products `⟪σ' 1, σ 1⟫` of the unit vectors of two local unitary frames, are
+`C^n`. So `TauCeti.ManifoldTotalSpace Circle (Fiber ℂ F V ℂ)` is a `C^n` manifold on which Tau
+Ceti's smooth principal-bundle API applies. -/
 theorem contMDiffFiberBundle_circleFiber [IsManifold I n B] :
-    letI : RiemannianBundle V := ⟨g.toRiemannianMetric⟩
-    letI : ∀ x, InnerProductSpace ℂ (V x) := g.complexInnerProductSpace hI
-    letI : IsContinuousRiemannianBundle F V :=
-      instIsContinuousRiemannianBundle g.toContinuousRiemannianMetric
     ContMDiffFiberBundle n Circle (Fiber ℂ F V ℂ) I (𝓡 1) := by
-  let : ContMDiffHermitianMetric I n F V := ⟨g, hI⟩
   refine (PrincipalBundle.contMDiffFiberBundle_iff (n := n) (G := Circle)
     (P := Fiber ℂ F V ℂ) (IB := I) (IG := 𝓡 1)).2 fun t₁ t₂ h₁ h₂ ↦ ?_
   obtain ⟨s₁, hs₁, rfl⟩ := (FiberBundle.trivializationAtlas_ofModelFiberHomeomorph
@@ -546,54 +528,23 @@ theorem contMDiffFiberBundle_circleFiber [IsManifold I n B] :
     Trivialization.baseSet_orthonormalFrameBundleFiber,
     Trivialization.baseSet_orthonormalFrameBundle]
   refine ContMDiffOn.of_coe_sphere (E := ℂ) ?_
-  exact (g.contMDiffOn_hermitianPairing hI (b := id)
-    ((e₂.contMDiffOn_orthonormalFrameAt_one g hI c₂ b₂).mono Set.inter_subset_right)
-    ((e₁.contMDiffOn_orthonormalFrameAt_one g hI c₁ b₁).mono Set.inter_subset_left)).congr
+  exact (ContMDiffOn.inner_bundle_complex (b := id)
+    ((e₂.contMDiffOn_orthonormalFrameAt_one c₂ b₂).mono Set.inter_subset_right)
+    ((e₁.contMDiffOn_orthonormalFrameAt_one c₁ b₁).mono Set.inter_subset_left)).congr
     fun y hy ↦ e₁.coe_coordChange_transModelFiber_orthonormalFrameBundleFiber c₁ b₁ e₂ c₂ b₂
       hy.1 hy.2
 
-namespace ContMDiffHermitianMetric
-
-/- The exponent `m` is separate from `n`, which the metric fixes, so that a search for a `C^m`
-structure, such as the `C^1` manifold structure of the total space, applies this instance once.
-With the conclusion at `n`, the search tries it at each exponent between `m` and `n`, and each
-failure unfolds the fibre inner products of two metrics; that exceeds the default limits. -/
-/-- The unitary frames of a `C^n` Hermitian line bundle form a `C^m` principal `Circle`-bundle
-for every `m ≤ n`: `contMDiffFiberBundle_circleFiber` as an instance. -/
-scoped instance contMDiffFiberBundle {m : ℕ∞ω} [h : ContMDiffHermitianMetric I n F V]
-    [IsManifold I n B] [hm : Fact (m ≤ n)] :
-    ContMDiffFiberBundle m Circle (Fiber ℂ F V ℂ) I (𝓡 1) :=
-  haveI := contMDiffFiberBundle_circleFiber h.metric h.inner_I_smul
-  ContMDiffFiberBundle.of_le hm.out
-
-end ContMDiffHermitianMetric
-
-open scoped ContMDiffHermitianMetric in
-/- Under a `C^∞` metric installed by one `let`, instance search finds the `C^1` manifold
-structure of the total space of the circle bundle, which curvatures of connection forms need. -/
-example [IsManifold I ∞ B] [ContMDiffVectorBundle ∞ F V I]
-    (g : ContMDiffRiemannianMetric I ∞ F V)
-    (hI : ∀ x (v w : V x), g.inner x (Complex.I • v) (Complex.I • w) = g.inner x v w) : True := by
-  let : ContMDiffHermitianMetric I ∞ F V := ⟨g, hI⟩
-  have : IsManifold (I.prod (𝓡 1)) 1 (ManifoldTotalSpace Circle (Fiber ℂ F V ℂ)) :=
-    inferInstance
-  trivial
-
 variable [IsManifold I n B]
 
-open scoped ContMDiffHermitianMetric in
+attribute [local instance] contMDiffFiberBundle_circleFiber
+
 /-- The map sending a unitary frame `φ` of `V x` to its unit vector `⟨x, φ 1⟩` is `C^n`, from the
 total space of the smooth principal `Circle`-bundle of `contMDiffFiberBundle_circleFiber` to the
 total space of `V`. -/
 theorem contMDiff_circleFiber_frame_one :
-    letI : RiemannianBundle V := ⟨g.toRiemannianMetric⟩
-    letI : ∀ x, InnerProductSpace ℂ (V x) := g.complexInnerProductSpace hI
-    letI : IsContinuousRiemannianBundle F V :=
-      instIsContinuousRiemannianBundle g.toContinuousRiemannianMetric
     ContMDiff (I.prod (𝓡 1)) (I.prod 𝓘(ℝ, F)) n fun x : ManifoldTotalSpace Circle (Fiber ℂ F V ℂ) ↦
       (⟨((ManifoldTotalSpace.homeomorph _ _).symm x).proj,
         ((ManifoldTotalSpace.homeomorph _ _).symm x).snd.frame 1⟩ : TotalSpace F V) := by
-  let : ContMDiffHermitianMetric I n F V := ⟨g, hI⟩
   intro x₀
   set h := ManifoldTotalSpace.homeomorph Circle (Fiber ℂ F V ℂ)
   have ht := trivialization_mem_atlas Circle (Fiber ℂ F V ℂ) (h.symm x₀).proj
@@ -613,7 +564,7 @@ theorem contMDiff_circleFiber_frame_one :
       (fun q : B × Circle ↦ (⟨q.1, (q.2 : ℂ) • e.orthonormalFrameAt c b q.1 1⟩ : TotalSpace F V))
       (e.baseSet ×ˢ Set.univ) :=
     (contMDiff_coe_sphere.comp contMDiff_snd).contMDiffOn.smul_totalSpace
-      ((e.contMDiffOn_orthonormalFrameAt_one g hI c b).comp contMDiff_fst.contMDiffOn
+      ((e.contMDiffOn_orthonormalFrameAt_one c b).comp contMDiff_fst.contMDiffOn
         fun q (hq : q ∈ e.baseSet ×ˢ Set.univ) ↦ hq.1)
   have hb : t.baseSet = e.baseSet := by rw [hst]; simp
   refine ((hG.comp (ManifoldTotalSpace.contMDiffOn_trivialization t) fun x hx ↦ ?_).contMDiffAt
@@ -636,24 +587,16 @@ section Sections
 variable {EM HM M : Type*} [NormedAddCommGroup EM] [NormedSpace ℝ EM] [TopologicalSpace HM]
   {IM : ModelWithCorners ℝ EM HM} [TopologicalSpace M] [ChartedSpace HM M]
 
-open scoped ContMDiffHermitianMetric in
 /-- **Smooth families of unitary frames are smooth families of unit vectors.** On an open set `U`,
 a family `σ m` of unitary frames of `V (b m)` is `C^n` as a map into the smooth principal
 `Circle`-bundle of `contMDiffFiberBundle_circleFiber` if and only if its family of unit vectors
 `σ m 1` is `C^n` as a map into the total space of `V`. -/
-theorem contMDiffOn_circleFiber_iff {b : M → B} {U : Set M} (hU : IsOpen U) :
-    letI : RiemannianBundle V := ⟨g.toRiemannianMetric⟩
-    letI : ∀ x, InnerProductSpace ℂ (V x) := g.complexInnerProductSpace hI
-    letI : IsContinuousRiemannianBundle F V :=
-      instIsContinuousRiemannianBundle g.toContinuousRiemannianMetric
-    ∀ σ : ∀ m, Fiber ℂ F V ℂ (b m),
-      ContMDiffOn IM (I.prod (𝓡 1)) n
-          (fun m ↦ ManifoldTotalSpace.homeomorph Circle (Fiber ℂ F V ℂ) ⟨b m, σ m⟩) U ↔
-        ContMDiffOn IM (I.prod 𝓘(ℝ, F)) n
-          (fun m ↦ (⟨b m, (σ m).frame 1⟩ : TotalSpace F V)) U := by
-  let : ContMDiffHermitianMetric I n F V := ⟨g, hI⟩
-  intro σ
-  refine ⟨fun h ↦ ((contMDiff_circleFiber_frame_one g hI).comp_contMDiffOn h).congr
+theorem contMDiffOn_circleFiber_iff {b : M → B} {U : Set M} (hU : IsOpen U)
+    (σ : ∀ m, Fiber ℂ F V ℂ (b m)) :
+    ContMDiffOn IM (I.prod (𝓡 1)) n
+        (fun m ↦ ManifoldTotalSpace.homeomorph Circle (Fiber ℂ F V ℂ) ⟨b m, σ m⟩) U ↔
+      ContMDiffOn IM (I.prod 𝓘(ℝ, F)) n (fun m ↦ (⟨b m, (σ m).frame 1⟩ : TotalSpace F V)) U := by
+  refine ⟨fun h ↦ (contMDiff_circleFiber_frame_one.comp_contMDiffOn h).congr
     fun m _ ↦ ?_, fun h m₀ hm₀ ↦ ?_⟩
   · exact congrArg (fun p : TotalSpace Circle (Fiber ℂ F V ℂ) ↦ (⟨p.proj, p.snd.frame 1⟩ :
       TotalSpace F V))
@@ -676,8 +619,8 @@ theorem contMDiffOn_circleFiber_iff {b : M → B} {U : Set M} (hU : IsOpen U) :
     ⟨hm₀, hbase ▸ mem_baseSet_trivializationAt Circle (Fiber ℂ F V ℂ) (b m₀)⟩
   -- Over the base set of `e`, the fibre coordinate of `σ m` is `⟪τ 1, σ m 1⟫` for the local
   -- unitary frame `τ` of `e`.
-  refine ContMDiffAt.of_coe_sphere (E := ℂ) (((g.contMDiffOn_hermitianPairing hI (b := b)
-    ((e.contMDiffOn_orthonormalFrameAt_one g hI c b').comp (hb.mono Set.inter_subset_left)
+  refine ContMDiffAt.of_coe_sphere (E := ℂ) (((ContMDiffOn.inner_bundle_complex (b := b)
+    ((e.contMDiffOn_orthonormalFrameAt_one c b').comp (hb.mono Set.inter_subset_left)
       fun m hm ↦ hm.2) (h.mono Set.inter_subset_left)).congr fun m hm ↦ ?_).contMDiffAt
     (hW.mem_nhds hm))
   have key := e.coe_snd_transModelFiber_orthonormalFrameBundleFiber c b'
@@ -685,7 +628,6 @@ theorem contMDiffOn_circleFiber_iff {b : M → B} {U : Set M} (hU : IsOpen U) :
   rw [← hst] at key
   exact key
 
-open scoped ContMDiffHermitianMetric in
 /-- **The normalization of a smooth nonvanishing section is a smooth section of the circle
 bundle.** If `s` is a `C^n` family of vectors of `V (b m)` with no zero on an open set `U`, the
 family of unitary frames `normalizedFrame (s m)`, with unit vectors `s m / ‖s m‖`, is `C^n` on
@@ -693,62 +635,41 @@ family of unitary frames `normalizedFrame (s m)`, with unit vectors `s m / ‖s 
 theorem contMDiffOn_normalizedFrame {b : M → B} {s : ∀ m, V (b m)} {U : Set M} (hU : IsOpen U)
     (hs : ContMDiffOn IM (I.prod 𝓘(ℝ, F)) n (fun m ↦ (⟨b m, s m⟩ : TotalSpace F V)) U)
     (h0 : ∀ m ∈ U, s m ≠ 0) :
-    letI : RiemannianBundle V := ⟨g.toRiemannianMetric⟩
-    letI : ∀ x, InnerProductSpace ℂ (V x) := g.complexInnerProductSpace hI
-    letI : IsContinuousRiemannianBundle F V :=
-      instIsContinuousRiemannianBundle g.toContinuousRiemannianMetric
     ContMDiffOn IM (I.prod (𝓡 1)) n (fun m ↦ ManifoldTotalSpace.homeomorph Circle
       (Fiber ℂ F V ℂ) ⟨b m, normalizedFrame (F := F) (s m)⟩) U := by
-  let : ContMDiffHermitianMetric I n F V := ⟨g, hI⟩
-  refine (contMDiffOn_circleFiber_iff g hI hU _).2
-    ((hs.inv_norm_smul_bundle h0).congr fun m hm ↦ ?_)
-  rw [frame_normalizedFrame_one (h0 m hm), RCLike.real_smul_eq_coe_smul (K := ℂ), RCLike.ofReal_inv]
-  -- The two sides differ only in how scalar multiplication by `ℂ` is found: through the
-  -- bundle's `Module ℂ`, or through `g.complexInnerProductSpace hI`, which keeps it.
-  rfl
+  refine (contMDiffOn_circleFiber_iff hU _).2 ((hs.inv_norm_smul_bundle h0).congr fun m hm ↦ ?_)
+  rw [frame_normalizedFrame_one (h0 m hm), ← Complex.ofReal_inv, ← Complex.coe_algebraMap,
+    algebraMap_smul]
 
-open scoped ContMDiffHermitianMetric in
 /-- **Every point has a smooth local section of the circle bundle.** Every point `x₀` of the base
 has an open neighbourhood `U` with a family `σ` of unitary frames, `C^n` on `U` as a map into the
 smooth principal `Circle`-bundle of `contMDiffFiberBundle_circleFiber`: the local unitary frame
 of a trivialization of `V` at `x₀`. -/
 theorem exists_contMDiffOn_circleFiber (x₀ : B) :
-    letI : RiemannianBundle V := ⟨g.toRiemannianMetric⟩
-    letI : ∀ x, InnerProductSpace ℂ (V x) := g.complexInnerProductSpace hI
-    letI : IsContinuousRiemannianBundle F V :=
-      instIsContinuousRiemannianBundle g.toContinuousRiemannianMetric
     ∃ U : Set B, IsOpen U ∧ x₀ ∈ U ∧ ∃ σ : ∀ x, Fiber ℂ F V ℂ x,
       ContMDiffOn I (I.prod (𝓡 1)) n
         (fun x ↦ ManifoldTotalSpace.homeomorph Circle (Fiber ℂ F V ℂ) ⟨x, σ x⟩) U := by
-  let : ContMDiffHermitianMetric I n F V := ⟨g, hI⟩
   let e := trivializationAt F V x₀
   let c : Basis (Fin 1) ℂ F := Module.finBasisOfFinrankEq ℂ F Fact.out
   let b := OrthonormalBasis.singleton (Fin 1) ℂ
   refine ⟨e.baseSet, e.open_baseSet, mem_baseSet_trivializationAt F V x₀,
     fun x ↦ .ofFrame (e.orthonormalFrameAt c b x), ?_⟩
-  exact (contMDiffOn_circleFiber_iff g hI (b := id) e.open_baseSet _).2
-    (e.contMDiffOn_orthonormalFrameAt_one g hI c b)
+  exact (contMDiffOn_circleFiber_iff (b := id) e.open_baseSet _).2
+    (e.contMDiffOn_orthonormalFrameAt_one c b)
 
 end Sections
 
 variable [I.Boundaryless] [FiniteDimensional ℝ EB]
 
-open scoped ContMDiffHermitianMetric in
 /-- The inverse of `circleBundleHomeomorph`, from the unit vectors with the regular-level charts
 of Tau Ceti's `sphereBundleChartedSpace` to the unitary frames, is `C^n`. -/
 private theorem contMDiff_circleBundleHomeomorph_symm (hn : 1 ≤ n) :
-    letI : RiemannianBundle V := ⟨g.toRiemannianMetric⟩
-    letI : ∀ x, InnerProductSpace ℂ (V x) := g.complexInnerProductSpace hI
-    letI : IsContinuousRiemannianBundle F V :=
-      instIsContinuousRiemannianBundle g.toContinuousRiemannianMetric
-    letI : IsContMDiffRiemannianBundle I n F V := ⟨g.inner, g.contMDiff, fun _ _ _ ↦ rfl⟩
     letI := sphereBundleChartedSpace (F := F) (V := V) (contMDiff_const (I := I) (c := (1 : ℝ)))
       hn fun _ ↦ one_pos
     ContMDiff 𝓘(ℝ, Fin (finrank ℝ (EB × F) - 1) → ℝ) (I.prod (𝓡 1)) n
       fun p : {p : TotalSpace F V // ‖p.snd‖ = 1} ↦ ManifoldTotalSpace.homeomorph _ _
         (⟨(circleBundleHomeomorph.symm p).proj, (circleBundleHomeomorph.symm p).snd⟩ :
           TotalSpace Circle (Fiber ℂ F V ℂ)) := by
-  let : ContMDiffHermitianMetric I n F V := ⟨g, hI⟩
   let := sphereBundleChartedSpace (F := F) (V := V) (contMDiff_const (I := I) (c := (1 : ℝ)))
     hn fun _ ↦ one_pos
   have := isManifold_sphereBundle (F := F) (V := V) (contMDiff_const (I := I) (c := (1 : ℝ)))
@@ -756,30 +677,24 @@ private theorem contMDiff_circleBundleHomeomorph_symm (hn : 1 ≤ n) :
   have hval := (isSmoothEmbedding_coe_sphereBundle (F := F) (V := V)
     (contMDiff_const (I := I) (c := (1 : ℝ))) hn fun _ ↦ one_pos).contMDiff
   rw [← contMDiffOn_univ]
-  refine (contMDiffOn_circleFiber_iff g hI
+  refine (contMDiffOn_circleFiber_iff
     (b := fun p : {p : TotalSpace F V // ‖p.snd‖ = 1} ↦ p.val.proj) isOpen_univ
     fun p ↦ (circleBundleHomeomorph.symm p).snd).2 (hval.contMDiffOn.congr fun p _ ↦ ?_)
   have h1 := circleBundleHomeomorph_symm_apply_frame (F := F) p 1
   rw [one_smul] at h1
   exact h1
 
-open scoped ContMDiffHermitianMetric in
+variable (I) in
 /-- **The unitary frames of a smooth Hermitian line bundle are diffeomorphic to its unit
 vectors.** For `n ≥ 1`, `circleBundleHomeomorph`, `φ ↦ φ 1`, is a `C^n` diffeomorphism from the
 smooth principal `Circle`-bundle of `contMDiffFiberBundle_circleFiber` onto the unit vectors with
 the smooth structure of a regular level set, Tau Ceti's `sphereBundleChartedSpace` of radius `1`.
 -/
 def circleBundleDiffeomorph (hn : 1 ≤ n) :
-    letI : RiemannianBundle V := ⟨g.toRiemannianMetric⟩
-    letI : ∀ x, InnerProductSpace ℂ (V x) := g.complexInnerProductSpace hI
-    letI : IsContinuousRiemannianBundle F V :=
-      instIsContinuousRiemannianBundle g.toContinuousRiemannianMetric
-    letI : IsContMDiffRiemannianBundle I n F V := ⟨g.inner, g.contMDiff, fun _ _ _ ↦ rfl⟩
     letI := sphereBundleChartedSpace (F := F) (V := V) (contMDiff_const (I := I) (c := (1 : ℝ)))
       hn fun _ ↦ one_pos
     ManifoldTotalSpace Circle (Fiber ℂ F V ℂ) ≃ₘ^n⟮I.prod (𝓡 1),
       𝓘(ℝ, Fin (finrank ℝ (EB × F) - 1) → ℝ)⟯ {p : TotalSpace F V // ‖p.snd‖ = 1} :=
-  letI : ContMDiffHermitianMetric I n F V := ⟨g, hI⟩
   letI := sphereBundleChartedSpace (F := F) (V := V) (contMDiff_const (I := I) (c := (1 : ℝ)))
     hn fun _ ↦ one_pos
   { toEquiv := (((ManifoldTotalSpace.homeomorph Circle (Fiber ℂ F V ℂ)).symm.trans
@@ -787,25 +702,17 @@ def circleBundleDiffeomorph (hn : 1 ≤ n) :
         circleBundleHomeomorph).toEquiv
     contMDiff_toFun := (isSmoothEmbedding_coe_sphereBundle (F := F) (V := V)
       (contMDiff_const (I := I) (c := (1 : ℝ))) hn fun _ ↦ one_pos).contMDiff_iff_comp.2
-        ((contMDiff_circleFiber_frame_one g hI).congr fun x ↦ by
+        (contMDiff_circleFiber_frame_one.congr fun x ↦ by
           simp [TauCeti.totalSpaceModelFiberHomeomorph_apply])
-    contMDiff_invFun := (contMDiff_circleBundleHomeomorph_symm g hI hn).congr fun p ↦ by
+    contMDiff_invFun := (contMDiff_circleBundleHomeomorph_symm hn).congr fun p ↦ by
       simp [TauCeti.totalSpaceModelFiberHomeomorph_symm_apply] }
 
-open scoped ContMDiffHermitianMetric in
 /-- `circleBundleDiffeomorph` is `circleBundleHomeomorph`, read through the identification of the
 total space of the unitary frame bundle with model fibre `Circle` with
 `TauCeti.ManifoldTotalSpace Circle (Fiber ℂ F V ℂ)`. -/
-theorem circleBundleDiffeomorph_homeomorph (hn : 1 ≤ n) :
-    letI : RiemannianBundle V := ⟨g.toRiemannianMetric⟩
-    letI : ∀ x, InnerProductSpace ℂ (V x) := g.complexInnerProductSpace hI
-    letI : IsContinuousRiemannianBundle F V :=
-      instIsContinuousRiemannianBundle g.toContinuousRiemannianMetric
-    ∀ p : TotalSpace Circle (Fiber ℂ F V ℂ),
-      circleBundleDiffeomorph g hI hn (ManifoldTotalSpace.homeomorph _ _ p) =
-        circleBundleHomeomorph ⟨p.proj, p.snd⟩ := by
-  let : ContMDiffHermitianMetric I n F V := ⟨g, hI⟩
-  intro p
+theorem circleBundleDiffeomorph_homeomorph (hn : 1 ≤ n) (p : TotalSpace Circle (Fiber ℂ F V ℂ)) :
+    circleBundleDiffeomorph I hn (ManifoldTotalSpace.homeomorph _ _ p) =
+      circleBundleHomeomorph ⟨p.proj, p.snd⟩ := by
   -- `circleBundleDiffeomorph` is defined as `circleBundleHomeomorph` after the change of model
   -- fibre, and this is the statement of that definition.
   change circleBundleHomeomorph (TauCeti.totalSpaceModelFiberHomeomorph _ _
@@ -813,62 +720,105 @@ theorem circleBundleDiffeomorph_homeomorph (hn : 1 ≤ n) :
     ((ManifoldTotalSpace.homeomorph _ _).symm (ManifoldTotalSpace.homeomorph _ _ p))) = _
   rw [Homeomorph.symm_apply_apply, TauCeti.totalSpaceModelFiberHomeomorph_apply]
 
-open scoped ContMDiffHermitianMetric in
 /-- `circleBundleDiffeomorph` sends a frame `φ` of `V x` to the unit vector `φ 1`. -/
 @[simp]
-theorem coe_circleBundleDiffeomorph_homeomorph (hn : 1 ≤ n) :
-    letI : RiemannianBundle V := ⟨g.toRiemannianMetric⟩
-    letI : ∀ x, InnerProductSpace ℂ (V x) := g.complexInnerProductSpace hI
-    letI : IsContinuousRiemannianBundle F V :=
-      instIsContinuousRiemannianBundle g.toContinuousRiemannianMetric
-    ∀ p : TotalSpace Circle (Fiber ℂ F V ℂ),
-      (circleBundleDiffeomorph g hI hn (ManifoldTotalSpace.homeomorph _ _ p) : TotalSpace F V) =
-        ⟨p.proj, p.snd.frame 1⟩ := by
-  let : ContMDiffHermitianMetric I n F V := ⟨g, hI⟩
-  intro p
+theorem coe_circleBundleDiffeomorph_homeomorph (hn : 1 ≤ n)
+    (p : TotalSpace Circle (Fiber ℂ F V ℂ)) :
+    (circleBundleDiffeomorph I hn (ManifoldTotalSpace.homeomorph _ _ p) : TotalSpace F V) =
+      ⟨p.proj, p.snd.frame 1⟩ := by
   rw [circleBundleDiffeomorph_homeomorph, circleBundleHomeomorph_apply]
 
-open scoped ContMDiffHermitianMetric in
 /-- The inverse of `circleBundleDiffeomorph` sends a unit vector `p` to the frame
 `circleBundleHomeomorph.symm p`, read in `TauCeti.ManifoldTotalSpace Circle (Fiber ℂ F V ℂ)`. -/
 @[simp]
 theorem circleBundleDiffeomorph_symm_apply (hn : 1 ≤ n) :
-    letI : RiemannianBundle V := ⟨g.toRiemannianMetric⟩
-    letI : ∀ x, InnerProductSpace ℂ (V x) := g.complexInnerProductSpace hI
-    letI : IsContinuousRiemannianBundle F V :=
-      instIsContinuousRiemannianBundle g.toContinuousRiemannianMetric
-    letI : IsContMDiffRiemannianBundle I n F V := ⟨g.inner, g.contMDiff, fun _ _ _ ↦ rfl⟩
     letI := sphereBundleChartedSpace (F := F) (V := V) (contMDiff_const (I := I) (c := (1 : ℝ)))
       hn fun _ ↦ one_pos
     ∀ p : {p : TotalSpace F V // ‖p.snd‖ = 1},
-      (circleBundleDiffeomorph g hI hn).symm p = ManifoldTotalSpace.homeomorph _ _
+      (circleBundleDiffeomorph I hn).symm p = ManifoldTotalSpace.homeomorph _ _
         ⟨(circleBundleHomeomorph.symm p).proj, (circleBundleHomeomorph.symm p).snd⟩ := by
-  let : ContMDiffHermitianMetric I n F V := ⟨g, hI⟩
   let := sphereBundleChartedSpace (F := F) (V := V) (contMDiff_const (I := I) (c := (1 : ℝ)))
     hn fun _ ↦ one_pos
   intro p
-  rw [← (circleBundleDiffeomorph g hI hn).symm_apply_apply (ManifoldTotalSpace.homeomorph _ _ _),
+  rw [← (circleBundleDiffeomorph I hn).symm_apply_apply (ManifoldTotalSpace.homeomorph _ _ _),
     circleBundleDiffeomorph_homeomorph]
   exact congrArg _ (circleBundleHomeomorph.apply_symm_apply p).symm
 
-open scoped ContMDiffHermitianMetric in
 /-- **`circleBundleDiffeomorph` is `Circle`-equivariant**, fibre by fibre: it turns the right action
 of `Circle` on the frames of `V x` into its action on unit vectors. -/
-theorem circleBundleDiffeomorph_op_smul (hn : 1 ≤ n) :
-    letI : RiemannianBundle V := ⟨g.toRiemannianMetric⟩
-    letI : ∀ x, InnerProductSpace ℂ (V x) := g.complexInnerProductSpace hI
-    letI : IsContinuousRiemannianBundle F V :=
-      instIsContinuousRiemannianBundle g.toContinuousRiemannianMetric
-    ∀ (z : Circle) {x : B} (φ : Fiber ℂ F V ℂ x),
-      circleBundleDiffeomorph g hI hn (ManifoldTotalSpace.homeomorph _ _ ⟨x, op z • φ⟩) =
-        z • circleBundleDiffeomorph g hI hn (ManifoldTotalSpace.homeomorph _ _ ⟨x, φ⟩) := by
-  let : ContMDiffHermitianMetric I n F V := ⟨g, hI⟩
-  intro z x φ
+theorem circleBundleDiffeomorph_op_smul (hn : 1 ≤ n) (z : Circle) {x : B} (φ : Fiber ℂ F V ℂ x) :
+    circleBundleDiffeomorph I hn (ManifoldTotalSpace.homeomorph _ _ ⟨x, op z • φ⟩) =
+      z • circleBundleDiffeomorph I hn (ManifoldTotalSpace.homeomorph _ _ ⟨x, φ⟩) := by
   rw [circleBundleDiffeomorph_homeomorph, circleBundleDiffeomorph_homeomorph]
   exact circleBundleHomeomorph_op_circle_smul z φ
 
 end SymplecticGeometry.Bundle
 
 end Smooth
+
+/-! ### Smooth Hermitian metrics -/
+
+section Metric
+
+variable {EB HB B F : Type*} [NormedAddCommGroup EB] [NormedSpace ℝ EB] [TopologicalSpace HB]
+  {I : ModelWithCorners ℝ EB HB} [TopologicalSpace B] [ChartedSpace HB B]
+  [NormedAddCommGroup F] [NormedSpace ℝ F] [NormedSpace ℂ F] [IsScalarTower ℝ ℂ F]
+  {V : B → Type*} [∀ x, AddCommGroup (V x)] [∀ x, Module ℝ (V x)] [∀ x, Module ℂ (V x)]
+  [∀ x, IsScalarTower ℝ ℂ (V x)] [∀ x, TopologicalSpace (V x)]
+  [∀ x, IsTopologicalAddGroup (V x)] [∀ x, ContinuousSMul ℝ (V x)]
+  [TopologicalSpace (TotalSpace F V)] [FiberBundle F V] [VectorBundle ℂ F V]
+  {n : ℕ∞ω}
+
+attribute [local instance] finrank_real_complex_fact'
+
+open scoped VectorBundle.ComplexToReal Module.ComplexToReal
+
+variable [ContMDiffVectorBundle n F V I] (g : ContMDiffRiemannianMetric I n F V)
+  (hI : ∀ x (v w : V x), g.inner x (Complex.I • v) (Complex.I • w) = g.inner x v w)
+
+namespace SymplecticGeometry.Bundle
+
+open scoped ContMDiffHermitianMetric in
+/- With the class installed by one `let`, the fibres get their Hermitian products and norms. -/
+example (x : B) (v w : V x) : True := by
+  let : ContMDiffHermitianMetric I n F V := ⟨g, hI⟩
+  have : ⟪v, w⟫_ℂ = (g.inner x v w : ℂ) + Complex.I * (g.inner x (Complex.I • v) w : ℂ) :=
+    ContMDiffHermitianMetric.inner_eq x v w
+  have : ⟪v, w⟫_ℝ = g.inner x v w := ContMDiffHermitianMetric.real_inner_eq x v w
+  have : ‖v‖ ^ 2 = g.inner x v v := ContMDiffHermitianMetric.norm_sq_eq x v
+  trivial
+
+variable [Fact (finrank ℂ F = 1)]
+
+namespace ContMDiffHermitianMetric
+
+/- The exponent `m` is separate from `n`, which the metric fixes, so that a search for a `C^m`
+structure, such as the `C^1` manifold structure of the total space, applies this instance once.
+With the conclusion at `n`, the search tries it at each exponent between `m` and `n`, and each
+failure unfolds the fibre inner products of two metrics; that exceeds the default limits. -/
+/-- The unitary frames of a `C^n` Hermitian line bundle form a `C^m` principal `Circle`-bundle
+for every `m ≤ n`: `contMDiffFiberBundle_circleFiber` at the instances of the class. -/
+scoped instance contMDiffFiberBundle {m : ℕ∞ω} [ContMDiffHermitianMetric I n F V]
+    [IsManifold I n B] [hm : Fact (m ≤ n)] :
+    ContMDiffFiberBundle m Circle (Fiber ℂ F V ℂ) I (𝓡 1) :=
+  haveI := contMDiffFiberBundle_circleFiber (I := I) (n := n) (F := F) (V := V)
+  ContMDiffFiberBundle.of_le hm.out
+
+end ContMDiffHermitianMetric
+
+open scoped ContMDiffHermitianMetric in
+/- Under a `C^∞` metric installed by one `let`, instance search finds the `C^1` manifold
+structure of the total space of the circle bundle, which curvatures of connection forms need. -/
+example [IsManifold I ∞ B] [ContMDiffVectorBundle ∞ F V I]
+    (g : ContMDiffRiemannianMetric I ∞ F V)
+    (hI : ∀ x (v w : V x), g.inner x (Complex.I • v) (Complex.I • w) = g.inner x v w) : True := by
+  let : ContMDiffHermitianMetric I ∞ F V := ⟨g, hI⟩
+  have : IsManifold (I.prod (𝓡 1)) 1 (ManifoldTotalSpace Circle (Fiber ℂ F V ℂ)) :=
+    inferInstance
+  trivial
+
+end SymplecticGeometry.Bundle
+
+end Metric
 
 end

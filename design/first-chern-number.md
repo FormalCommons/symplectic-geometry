@@ -937,8 +937,8 @@ issues, in an order where each issue's blockers come before it.
    `Geometry/Manifold/Instances/Sphere.lean` (`ContMDiffOn.of_coe_sphere`,
    smoothness on a set of a map into a unit sphere, used for
    `Circle`), `Geometry/Manifold/VectorBundle/Riemannian/Hermitian.lean`
-   (`Bundle.ContMDiffRiemannianMetric.contMDiffOn_hermitianPairing`, Tau
-   Ceti's `contMDiff_hermitianPairing` on a set) and
+   (`ContMDiffOn.inner_bundle_complex`, Tau Ceti's
+   `contMDiff_hermitianPairing` on a set, for given fibre instances) and
    `Geometry/Manifold/VectorBundle/Riemannian/Norm.lean`
    (`ContMDiffOn.norm_bundle`, smoothness of the norm of a nowhere-zero
    section of a smooth Riemannian bundle), at the places of the Mathlib

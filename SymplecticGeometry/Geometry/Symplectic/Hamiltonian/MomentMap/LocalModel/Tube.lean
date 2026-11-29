@@ -48,9 +48,10 @@ at `[1, 0]` (as the differential `T` given by
 to `ω` at every point `[g, 0]` of the zero section. At `[1, 0]` this is the hypothesis on the
 differential; at `[g, 0] = g • [1, 0]` it follows from the invariance of `σ` and of `ω`
 (`TauCeti.CotangentBundle.mpullback_smul_balancedProductInducedForm`) by
-`TauCeti.mpullback_apply_smul_eq_of_apply_eq`. These are the forms that the equivariant relative
-Moser theorem `TauCeti.SmoothEmbedding.exists_equivariant_diffeomorph_opens_of_eq_along` compares
-along the zero section.
+`TauCeti.mpullback_apply_smul_eq_of_apply_eq`. These are the forms that Tau Ceti's equivariant
+relative Moser theorem along a submanifold,
+`TauCeti.SmoothTwoForm.exists_equivariant_diffeomorph_fix_embedding_eventually_mpullback_eq`,
+compares along the zero section.
 
 ## Main results
 
@@ -325,7 +326,8 @@ be an open set of `Y` that contains the zero section and on which `Ψ₀` is smo
 the differentiability of `Ψ₀` at `[1, 0]`). Then the pullbacks of `σ` along `Ψ₀` restricted to
 `U`, and of `ω` along the inclusion of `U`, agree at every point `[g, 0]`. This is the hypothesis
 `heq` of
-`TauCeti.SmoothEmbedding.exists_equivariant_diffeomorph_opens_of_eq_along` for the zero section. -/
+`TauCeti.SmoothTwoForm.exists_equivariant_diffeomorph_fix_embedding_eventually_mpullback_eq`
+for the zero section. -/
 theorem mpullback_subtypeVal_apply_mk_zero_eq :
     letI := D.fiberDistribMulAction
     haveI := D.contMDiffSMul_fiberDistribMulAction

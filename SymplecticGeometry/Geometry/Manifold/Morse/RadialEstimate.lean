@@ -14,11 +14,11 @@ import SymplecticGeometry.Analysis.Calculus.MeanValue
 
 In the normal form of a Morse–Bott chart (`TauCeti.MorseBottChart.quadratic`, in particular of a
 Morse chart `TauCeti.MorseChart`) or of a birth–death chart
-(`TauCeti.BirthDeathChart.normalForm`), the derivative does not grow when one moves towards the
-origin along a ray: `‖D F (s z)‖ ≤ K ‖D F (z)‖` for `s ∈ [0, 1]`. In the coordinates of the chart
-the components of `D F (z)` are `wᵢ zᵢ` and `z_{i₀}²`, which only shrink when `z` is replaced by
-`s z`. For the quadratic normal form `D F (s z) = s D F (z)`, so `K = 1`; for the birth–death
-normal form `K` compares the norm of `E` with the coordinates of the chart.
+(`SymplecticGeometry.BirthDeathChart.normalForm`), the derivative does not grow when one moves
+towards the origin along a ray: `‖D F (s z)‖ ≤ K ‖D F (z)‖` for `s ∈ [0, 1]`. In the coordinates of
+the chart the components of `D F (z)` are `wᵢ zᵢ` and `z_{i₀}²`, which only shrink when `z` is
+replaced by `s z`. For the quadratic normal form `D F (s z) = s D F (z)`, so `K = 1`; for the
+birth–death normal form `K` compares the norm of `E` with the coordinates of the chart.
 
 With the mean value inequality along the segment from `0` to `z`
 (`SymplecticGeometry.norm_le_mul_norm_mul_norm_fderiv_of_norm_fderiv_le`), a function `H`
@@ -34,10 +34,10 @@ fields gradient-like.
   form is linear along rays.
 * `TauCeti.MorseBottChart.norm_le_mul_norm_mul_norm_fderiv_quadratic`: the estimate for the
   quadratic normal form, with `K = 1`.
-* `TauCeti.BirthDeathChart.exists_norm_fderiv_normalForm_smul_le`: the derivative of the
+* `SymplecticGeometry.BirthDeathChart.exists_norm_fderiv_normalForm_smul_le`: the derivative of the
   birth–death normal form grows at most by a constant factor `K ≥ 0` towards the origin.
-* `TauCeti.BirthDeathChart.exists_norm_le_mul_norm_mul_norm_fderiv_normalForm`: the estimate for
-  the birth–death normal form.
+* `SymplecticGeometry.BirthDeathChart.exists_norm_le_mul_norm_mul_norm_fderiv_normalForm`: the
+  estimate for the birth–death normal form.
 
 ## References
 
@@ -48,11 +48,11 @@ public section
 
 open Set Metric
 
-namespace TauCeti
-
 variable {E F : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
   [NormedAddCommGroup F] [NormedSpace ℝ F]
   {M : Type*} [TopologicalSpace M] [ChartedSpace E M] {f : M → ℝ} {x : M}
+
+namespace TauCeti
 
 namespace MorseBottChart
 
@@ -86,6 +86,12 @@ theorem norm_le_mul_norm_mul_norm_fderiv_quadratic {r C : ℝ} {H : E → F}
     (fun s hs ↦ by simpa using φ.norm_fderiv_quadratic_smul_le hs z) hH hH0 hHQ
 
 end MorseBottChart
+
+end TauCeti
+
+namespace SymplecticGeometry
+
+open TauCeti
 
 namespace BirthDeathChart
 
@@ -149,6 +155,6 @@ theorem exists_norm_le_mul_norm_mul_norm_fderiv_normalForm :
 
 end BirthDeathChart
 
-end TauCeti
+end SymplecticGeometry
 
 end
