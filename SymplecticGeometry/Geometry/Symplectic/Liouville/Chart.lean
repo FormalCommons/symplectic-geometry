@@ -216,8 +216,7 @@ theorem apply_fderiv_mpullback_symm_add_of_mlieDerivForm_apply_eq
   have hX' : ContMDiffAt 𝓘(ℝ, E) 𝓘(ℝ, E).tangent 1 (T% X) (e.symm (e p)) := by
     rw [hp]; exact hX
   have hY : ContMDiffAt 𝓘(ℝ, E) 𝓘(ℝ, E).tangent 1 (T% Y) (e p) :=
-    hX'.mpullback_vectorField_preimage hf.contMDiffAt (hf.isInvertible_mfderiv (by simp))
-      (by simp)
+    hf.contMDiffAt_mpullback hX' (by simp)
   have hYX : ∀ᶠ z in 𝓝 (e p), mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) e.symm z (Y z) = X (e.symm z) := by
     filter_upwards [e.open_target.mem_nhds hep] with z hz
     exact (e.isLocalDiffeomorphAt_symm_of_mem_maximalAtlas he hz).mfderiv_apply_mpullback
