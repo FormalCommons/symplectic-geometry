@@ -43,6 +43,10 @@ This file relates Hamiltonian connections to closed forms whose flux homomorphis
   along each loop `γ`.
 * `TauCeti.IsEhresmannConnection.IsSymplectic.exists_isHamiltonian_of_lift`: if the flux
   homomorphism of a closed `τ` lifts to `H¹_dR(F)`, then `A` is a Hamiltonian fibration.
+* `TauCeti.IsEhresmannConnection.forall_loopTransgression_mem_fluxGroup_iff_torsion_le_ker`: for
+  a closed `τ` restricting to `σ`, the loop transgressions of `[τ]` along smooth loops with
+  torsion class in `H₁(B; ℤ)` all lie in `Γ_σ` exactly when the flux homomorphism vanishes on
+  the torsion subgroup.
 * `TauCeti.IsEhresmannConnection.loopTransgression_mem_fluxGroup_of_lift`: if the flux
   homomorphism of a closed `τ` lifts to `H¹_dR(F)`, then along every smooth loop with torsion
   class in `H₁(B; ℤ)`, and for every symplectic trivialization along it, the loop transgression
@@ -76,19 +80,18 @@ concludes. The symplectic step is `TauCeti.IsEhresmannConnection.isSymplectic_ad
 of `Fibration/Connection.lean`, which the shift uses too. This route needs no triangulation of
 the base, unlike the proof of [McDuffSalamon2017]; `τ'` need not be closed.
 
-For the last result, whether the loop transgression of `[τ]` along `γ` lies in `Γ_σ` does not
-depend on the trivialization, and it does exactly when the holonomy flux of `γ` vanishes
-(`TauCeti.IsEhresmannConnection.loopTransgression_mk_mem_fluxGroup_iff`). That happens exactly
-when the flux homomorphism at `b₀` vanishes on the class of `γ`
+For the equivalence with vanishing on torsion, whether the loop transgression of `[τ]` along `γ`
+lies in `Γ_σ` does not depend on the trivialization, and it does exactly when the holonomy flux
+of `γ` vanishes (`TauCeti.IsEhresmannConnection.loopTransgression_mk_mem_fluxGroup_iff`). That
+happens exactly when the flux homomorphism at `b₀` vanishes on the class of `γ`
 (`TauCeti.IsEhresmannConnection.holonomyFlux_eq_zero_iff_holonomyFluxHom_loopClass_eq_zero`),
-and a homomorphism that lifts to the torsion-free group `H¹_dR(F)` vanishes on torsion classes
-(`AddMonoidHom.torsion_le_ker_of_lift`).
+and every class of `H₁(B; ℤ)` is the Hurewicz class of a smooth loop at `b₀`
+(`FundamentalGroup.exists_contMDiff_periodic_rep`). It needs no compact base.
 
-The converse of the last result starts from the closed extension of `a` of
-`TauCeti.MapFiber.Atlas.exists_isClosed_restricts_of_map_eq`, Thurston's first step. By the same
-two equivalences, the flux homomorphism of its connection vanishes on the class of every smooth
-loop at `b₀` with torsion class, and every class of `H₁(B; ℤ)` is the Hurewicz class of such a
-loop (`FundamentalGroup.exists_contMDiff_periodic_rep`). So it vanishes on torsion, and since
+Then a homomorphism that lifts to the torsion-free group `H¹_dR(F)` vanishes on torsion classes
+(`AddMonoidHom.torsion_le_ker_of_lift`), which gives the result after it. Its converse starts
+from the closed extension of `a` of `TauCeti.MapFiber.Atlas.exists_isClosed_restricts_of_map_eq`,
+Thurston's first step: the flux homomorphism of its connection vanishes on torsion, and since
 `H₁(B; ℤ)` is finitely generated for compact `B` (`TauCeti.addGroupFG_homology_one`), it
 lifts to `H¹_dR(F)` (`AddMonoidHom.exists_lift_of_torsion_le_ker`).
 
@@ -241,6 +244,55 @@ theorem IsSymplectic.exists_isHamiltonian_of_lift [SigmaCompactSpace B]
       ((mem_closedForms IB _).1 (b _).prop) (hγ.of_le (by simp)) hq, sub_self,
     QuotientAddGroup.mk_zero]
 
+/-- **Torsion loop transgressions lie in the flux group exactly when the flux homomorphism
+vanishes on torsion.** Let `A` be a smooth atlas of `proj : M → B`, over a path-connected base,
+whose coordinate changes preserve a symplectic form `σ` on the compact model fibre `F`, and
+which has symplectic trivializations along loops. Let `τ` be a closed two-form on `M` that
+restricts to `σ` on the fibres, with connection `hD`, and `b₀ : B`. Then the following are
+equivalent: for every smooth `1`-periodic loop `γ` that agrees on `[0, 1]` with a loop `q`
+whose class in `H₁(B; ℤ)` is torsion, and every symplectic trivialization `hΦ` along `γ`, the
+loop transgression of the class `[τ]` lies in `Γ_σ`; and the flux homomorphism
+`H₁(B; ℤ) → H¹_dR(F) ⧸ Γ_σ` of `hD` at `b₀` is zero on every torsion class. -/
+theorem forall_loopTransgression_mem_fluxGroup_iff_torsion_le_ker
+    (hA : A.IsContMDiff ∞ IB IF IM)
+    (hG : A.HasStructureGroup (SmoothForm.diffeomorphStabilizer σ.val))
+    (hσ : SmoothTwoForm.IsSymplectic σ.val)
+    (hL : A.HasSymplecticTrivializationsAlongLoops IB IM σ.val) (hτ : τ.IsClosed)
+    (hr : A.RestrictsTo σ.val τ) (b₀ : B) :
+    (∀ {γ : ℝ → B} (_ : ContMDiff 𝓘(ℝ, ℝ) IB ∞ γ) (_ : Function.Periodic γ 1)
+      {q : Path (γ 0) (γ 0)}, (∀ t : unitInterval, q t = γ t) →
+      HurewiczOne.H₁AddEquivHomology ℤ (TopCat.of B) (HurewiczOne.loopClass ℤ q) ∈
+        AddCommGroup.torsion _ →
+      ∀ {Φ : ℝ × F → M} (hΦ : A.IsSymplecticTrivializationAlong IM σ.val γ Φ),
+        hΦ.loopTransgression
+            (deRhamCohomology.mk IM 2 ⟨τ, (SmoothForm.isClosed_iff_mem_closedForms τ).1 hτ⟩) ∈
+          fluxGroup σ) ↔
+      AddCommGroup.torsion _ ≤ (hD.holonomyFluxHom hA hG hσ hL hτ hr b₀).ker := by
+  -- Along each loop, membership in `Γ_σ` is the vanishing of the flux homomorphism on its class.
+  have key {γ : ℝ → B} (hγ : ContMDiff 𝓘(ℝ, ℝ) IB ∞ γ) (hγp : Function.Periodic γ 1)
+      {q : Path (γ 0) (γ 0)} (hq : ∀ t : unitInterval, q t = γ t) {Φ : ℝ × F → M}
+      (hΦ : A.IsSymplecticTrivializationAlong IM σ.val γ Φ) :
+      hΦ.loopTransgression
+          (deRhamCohomology.mk IM 2 ⟨τ, (SmoothForm.isClosed_iff_mem_closedForms τ).1 hτ⟩) ∈
+        fluxGroup σ ↔
+      HurewiczOne.H₁AddEquivHomology ℤ (TopCat.of B) (HurewiczOne.loopClass ℤ q) ∈
+        (hD.holonomyFluxHom hA hG hσ hL hτ hr b₀).ker := by
+    have hb := A.mem_baseSet_trivAt (γ 0)
+    rw [loopTransgression_mk_mem_fluxGroup_iff hD hr A.isProperMap_proj hA hγ hγp hΦ hb,
+      holonomyFlux_eq_zero_iff_holonomyFluxHom_loopClass_eq_zero hA hG hσ hL hτ hr b₀ hγ hγp hq
+        hb, AddMonoidHom.mem_ker]
+  refine ⟨fun ht x hx ↦ ?_, fun hker _ hγ hγp _ hq htor _ hΦ ↦ (key hγ hγp hq hΦ).2 (hker htor)⟩
+  -- Every class of `H₁(B; ℤ)` is that of a smooth loop at `b₀`.
+  obtain ⟨x, rfl⟩ := (HurewiczOne.hurewiczHomologyAddEquiv (X := TopCat.of B) b₀
+    (.refl ℤ)).surjective x
+  obtain ⟨g, rfl⟩ := Group.Abelianization.exists_eq_ofMul_of x
+  obtain ⟨γ, hγ, hγp, q, hq, rfl⟩ :=
+    FundamentalGroup.exists_contMDiff_periodic_rep (J := IB) ⊤ g
+  rw [HurewiczOne.hurewiczHomologyAddEquiv_ofMul_of_mk] at hx ⊢
+  obtain rfl : γ 0 = b₀ := by simpa using (hq 0).symm
+  obtain ⟨Φ, hΦ⟩ := (MapFiber.Atlas.hasSymplecticTrivializationsAlongLoops_def ..).1 hL γ hγ hγp
+  exact (key hγ hγp hq hΦ).1 (ht hγ hγp hq hx hΦ)
+
 /-- **A lift of the flux homomorphism puts torsion loop transgressions in the flux group.** Let
 `A` be a smooth atlas of `proj : M → B`, over a path-connected base, whose coordinate changes
 preserve a symplectic form `σ` on the compact model fibre `F`, and which has symplectic
@@ -266,11 +318,9 @@ theorem loopTransgression_mem_fluxGroup_of_lift (hA : A.IsContMDiff ∞ IB IF IM
     hΦ.loopTransgression
         (deRhamCohomology.mk IM 2 ⟨τ, (SmoothForm.isClosed_iff_mem_closedForms τ).1 hτ⟩) ∈
       fluxGroup σ := by
-  have hb := A.mem_baseSet_trivAt (γ 0)
-  rw [loopTransgression_mk_mem_fluxGroup_iff hD hr A.isProperMap_proj hA hγ hγp hΦ hb,
-    holonomyFlux_eq_zero_iff_holonomyFluxHom_loopClass_eq_zero hA hG hσ hL hτ hr b₀ hγ hγp hq hb]
   have := HasUniqueDiv.of_isTorsionFree ℝ (deRhamCohomology IF F 1)
-  exact AddMonoidHom.torsion_le_ker_of_lift hg htor
+  exact (forall_loopTransgression_mem_fluxGroup_iff_torsion_le_ker hA hG hσ hL hτ hr b₀).2
+    (AddMonoidHom.torsion_le_ker_of_lift hg) hγ hγp hq htor hΦ
 
 /-- **Torsion loop transgressions in the flux group give a lift of the flux homomorphism.** Let
 `A` be a smooth atlas of `proj : M → B`, over a compact path-connected base, whose coordinate
@@ -309,22 +359,8 @@ theorem exists_closed_of_torsion_loopTransgression [CompactSpace B]
     ((SmoothForm.isClosed_iff_mem_closedForms _).2 σ.prop) ha
   refine ⟨τ, hτ, hr, rfl, ?_⟩
   have hD := hr.isEhresmannConnection hA hσ.isNondegenerate
-  -- The flux homomorphism vanishes on torsion: every class is that of a smooth loop at `b₀`.
-  have hker : AddCommGroup.torsion _ ≤ (hD.holonomyFluxHom hA hG hσ hL hτ hr b₀).ker := by
-    intro x hx
-    obtain ⟨x, rfl⟩ := (HurewiczOne.hurewiczHomologyAddEquiv (X := TopCat.of B) b₀
-      (.refl ℤ)).surjective x
-    obtain ⟨g, rfl⟩ := Group.Abelianization.exists_eq_ofMul_of x
-    obtain ⟨γ, hγ, hγp, q, hq, rfl⟩ :=
-      FundamentalGroup.exists_contMDiff_periodic_rep (J := IB) ⊤ g
-    rw [HurewiczOne.hurewiczHomologyAddEquiv_ofMul_of_mk] at hx ⊢
-    obtain rfl : γ 0 = b₀ := by simpa using (hq 0).symm
-    obtain ⟨Φ, hΦ⟩ := (MapFiber.Atlas.hasSymplecticTrivializationsAlongLoops_def ..).1 hL γ hγ hγp
-    have hb := A.mem_baseSet_trivAt (γ 0)
-    have h := ht hγ hγp hq hx hΦ
-    rwa [loopTransgression_mk_mem_fluxGroup_iff hD hr A.isProperMap_proj hA hγ hγp hΦ hb,
-      holonomyFlux_eq_zero_iff_holonomyFluxHom_loopClass_eq_zero hA hG hσ hL hτ hr (γ 0) hγ hγp hq
-        hb] at h
+  have hker : AddCommGroup.torsion _ ≤ (hD.holonomyFluxHom hA hG hσ hL hτ hr b₀).ker :=
+    (forall_loopTransgression_mem_fluxGroup_iff_torsion_le_ker hA hG hσ hL hτ hr b₀).1 ht
   have := addGroupFG_homology_one IB (M := B)
   obtain ⟨g, hg⟩ := AddMonoidHom.exists_lift_of_torsion_le_ker _ hker
   exact ⟨g, fun _ ↦ hg⟩
