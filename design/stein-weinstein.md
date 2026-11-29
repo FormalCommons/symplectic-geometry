@@ -1624,7 +1624,7 @@ containing `ι '' closedBall 0 1`:
     Over `R`, write `ψ̂ u` (`leafOverR`, `CylinderLeaves/OverR.lean`) for
     the leaf `ψ u` as a curve over `R`, the inverse of `ψ u` on `r > r_a`
     (for `u ≤ u₃'`, on `r > δ`, and `δ` below). It is smooth in `(u, R)` by
-    `ContDiffAt.uncurry_of_local_left_inverse`
+    `ContDiffAt.uncurry_to_local_left_inverse`
     (`Analysis/Calculus/InverseFunctionTheorem/Family.lean`), it is a convex shape over `R` by
     `isConvexShapeAt_iff_isConvexShapeOverRAt` below, and it has
     `∂ψ̂/∂u < 0` and `∂ψ̂/∂R > 0`.

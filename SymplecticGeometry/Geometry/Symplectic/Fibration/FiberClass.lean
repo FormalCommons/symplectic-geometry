@@ -85,10 +85,9 @@ representatives along coordinate changes (`TauCeti.mpullback_sum_smul`,
 * `IsSymplectic.exists_oneForm_fiberClass`, in the same namespace: for a class of degree one, a
   smooth one-form on `M` whose pull-back along every fibre inclusion of the atlas is closed and
   represents the fibre class.
-* `TauCeti.IsEhresmannConnection.parallelTransportIn_curveConcat`: transport along a
-  concatenation of two curves, read in trivializations, is the composite of the transports.
-* `TauCeti.IsEhresmannConnection.parallelTransportIn_curveConcat_comp_smoothTransition`: the
-  same for two smooth curves that meet, flattened at their ends before they are concatenated.
+* `TauCeti.IsEhresmannConnection.parallelTransportIn_curveConcat_comp_smoothTransition`:
+  transport along two smooth curves that meet, flattened at their ends before they are
+  concatenated, read in trivializations, is the composite of the transports.
 
 ## References
 
@@ -123,31 +122,6 @@ variable {EB : Type*} [NormedAddCommGroup EB] [NormedSpace ℝ EB] [FiniteDimens
   {σ : SmoothTwoForm IF F}
 
 omit [CompleteSpace EF] [BoundarylessManifold IF F] in
-/-- **Transport along a concatenation, read in trivializations.** Let `γ₁` and `γ₂` be smooth
-curves in `B`, the first equal to `y` on `[1, ∞)` and the second equal to `y` on `(-∞, 0]`, and
-let `e` and `e'` be trivializations of `proj` whose base sets contain `γ₁ 0` and `y`. For every
-trivialization `e''`, transport along the concatenation `TauCeti.curveConcat γ₁ γ₂` from `0` to
-`1`, read in `e` and `e''`, is transport along `γ₁` from `0` to `1` read in `e` and `e'`, followed
-by transport along `γ₂` from `0` to `1` read in `e'` and `e''`. -/
-theorem parallelTransportIn_curveConcat (hD : IsEhresmannConnection IM IB ∞ proj D)
-    (hf : ContMDiff IM IB ∞ proj) (hfp : IsProperMap proj) {γ₁ γ₂ : ℝ → B}
-    (hγ₁ : ContMDiff 𝓘(ℝ, ℝ) IB ∞ γ₁) (hγ₂ : ContMDiff 𝓘(ℝ, ℝ) IB ∞ γ₂) {y : B}
-    (h₁ : ∀ t, 1 ≤ t → γ₁ t = y) (h₂ : ∀ t ≤ 0, γ₂ t = y) {e e' : Bundle.Trivialization F proj}
-    (e'' : Bundle.Trivialization F proj) (hs : γ₁ 0 ∈ e.baseSet) (hy : y ∈ e'.baseSet) :
-    hD.parallelTransportIn e e'' (curveConcat γ₁ γ₂) 0 1 =
-      hD.parallelTransportIn e' e'' γ₂ 0 1 ∘ hD.parallelTransportIn e e' γ₁ 0 1 := by
-  have hf' : ContMDiff IM IB ((⊤ : ℕ∞) + 1) proj := hf.of_le (by simp)
-  have h0 : curveConcat γ₁ γ₂ 0 = γ₁ 0 := by rw [curveConcat_of_le (by norm_num), mul_zero]
-  have ht : γ₁ 1 ∈ e'.baseSet := (h₁ 1 le_rfl).symm ▸ hy
-  funext v
-  rw [comp_apply, hD.parallelTransportIn_def e' e'' γ₂, h₂ 0 le_rfl, ← h₁ 1 le_rfl,
-    ← e'.fiberInclusionMap_apply ht,
-    hD.fiberInclusionMap_parallelTransportIn le_top hf' hfp (hγ₁.of_le (by simp)) hs ht,
-    e.fiberInclusionMap_apply hs, parallelTransportIn_def, h0,
-    hD.parallelTransport_curveConcat le_top hf' hfp (hγ₁.of_le (by simp)) (hγ₂.of_le (by simp))
-      h₁ h₂ (e.proj_symm_apply' hs)]
-
-omit [CompleteSpace EF] [BoundarylessManifold IF F] in
 /-- **Transport along two joined curves, read in trivializations.** Let `γ₁` and `γ₂` be smooth
 curves in `B` with `γ₁ 1 = γ₂ 0`, and let `e` and `e'` be trivializations of `proj` whose base
 sets contain `γ₁ 0` and `γ₂ 0`. For every trivialization `e''`, transport from `0` to `1` along
@@ -163,9 +137,9 @@ theorem parallelTransportIn_curveConcat_comp_smoothTransition
         (curveConcat (γ₁ ∘ Real.smoothTransition) (γ₂ ∘ Real.smoothTransition)) 0 1 =
       hD.parallelTransportIn e' e'' γ₂ 0 1 ∘ hD.parallelTransportIn e e' γ₁ 0 1 := by
   have hf' : ContMDiff IM IB ((⊤ : ℕ∞) + 1) proj := hf.of_le (by simp)
-  rw [parallelTransportIn_curveConcat hD hf hfp
-      (hγ₁.comp Real.smoothTransition.contDiff.contMDiff)
-      (hγ₂.comp Real.smoothTransition.contDiff.contMDiff)
+  rw [hD.parallelTransportIn_curveConcat le_top hf' hfp
+      ((hγ₁.comp Real.smoothTransition.contDiff.contMDiff).of_le (by simp))
+      ((hγ₂.comp Real.smoothTransition.contDiff.contMDiff).of_le (by simp))
       (fun t ht ↦ by rw [comp_apply, Real.smoothTransition.one_of_one_le ht, h])
       (fun t ht ↦ by rw [comp_apply, Real.smoothTransition.zero_of_nonpos ht]) e''
       (by rwa [comp_apply, Real.smoothTransition.zero]) hy,

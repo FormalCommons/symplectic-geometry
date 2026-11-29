@@ -71,6 +71,8 @@ clutching formula, this is the case when their first Chern numbers agree
 * `SymplecticGeometry.Bundle.bilinFormAt_clutchingFrame`: the frames of the charts are symplectic.
 * `SymplecticGeometry.Bundle.symplecticChernNumber_clutchingLineBundle`: over a compact surface,
   the first Chern number of the bundle with the symplectic form of its metric is `k`.
+* `SymplecticGeometry.Bundle.chernNumber_clutchingLineBundle`: so the first Chern number of the
+  bundle as a complex line bundle is `k` (`SymplecticGeometry.Bundle.chernNumber_ofComplexModule`).
 * `SymplecticGeometry.Bundle.exists_pushforward_eq_of_maslovIndex_eq`: two symplectic bundles
   with frames over a coordinate disc and over its complement whose transition loops have the same
   Maslov index are isomorphic.
@@ -445,6 +447,20 @@ theorem symplecticChernNumber_clutchingLineBundle (hn : finrank ℝ EM = 2) {n :
     phase_boundaryCircle_clutchingDisc, Circle.coe_mul, Circle.coe_zpow]
   ring
 
+variable {φ} in
+/-- **The first Chern number of the clutching line bundle**, as a complex line bundle: for a
+coordinate disc `φ` of a compact surface with a homological orientation `o`, and an integer `k`,
+the clutching line bundle has first Chern number `k`. -/
+theorem chernNumber_clutchingLineBundle (hn : finrank ℝ EM = 2) :
+    chernNumber o hn ℂ (clutchingLineBundle φ k).Fiber = k := by
+  have : Fact (finrank ℝ ℂ = 2 * finrank ℂ ℂ) := ⟨by simp⟩
+  -- The form of the metric is compatible with multiplication by `i`. The number does not depend
+  -- on the order of smoothness, so take the metric of order `0`, for which the coordinate of `φ`
+  -- need only be continuous on its range.
+  rw [← chernNumber_ofComplexModule o hn ℂ 0, ← symplecticChernNumber_eq_chernNumber o hn ℂ
+    (ContMDiffComplexStructure.compatible_compatibleForm (clutchingMetric φ k 0) _).tames]
+  exact symplecticChernNumber_clutchingLineBundle k hn
+    (contMDiffOn_zero_iff.2 φ.continuousOn_coord) ℂ
 
 /-! ### Isomorphisms from equal Maslov indices -/
 
