@@ -58,8 +58,8 @@ the rotations by `e^{2πinθ}`, for `θ` in `AddCircle 1`, form the loop
 * `OnePoint.instContMDiffSMulCircle`: the action of the circle on the sphere is jointly `C^n` over
   `ℝ`, for every `n`, and so continuous (`OnePoint.instContinuousSMulCircle`).
 * `SymplecticGeometry.diffeomorphSmul_circleExp`: the rotation by `e^{it}` is the Möbius
-  transformation of `TauCeti.SU2.torusExp (-t / 2)`, so that
-  `SymplecticGeometry.diffeomorphSmul_circle_mem_rotationSubgroup`: each rotation by an element
+  transformation of `TauCeti.SU2.torusExp (-t / 2)`.
+* `SymplecticGeometry.diffeomorphSmul_circle_mem_rotationSubgroup`: each rotation by an element
   of the circle lies in `rotationSubgroup`.
 * `OnePoint.isOrientationPreservingAt_circle_smul`: each rotation preserves the complex
   orientation `SymplecticGeometry.complexCurveOrientation` of the sphere.
