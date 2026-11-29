@@ -11,11 +11,9 @@ public import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.Cyli
 public import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.CylinderLeaves.OverR
 import SymplecticGeometry.Analysis.Calculus.ContDiff.Prod
 import SymplecticGeometry.Analysis.Calculus.Deriv.MeanValue
-import SymplecticGeometry.Analysis.SpecialFunctions.SignedSqrt
 import SymplecticGeometry.Analysis.SpecialFunctions.Sqrt
 import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.CylinderLeaves.Crossing
 import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.CylinderLeaves.DataSigns
-import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.CylinderLeaves.RadiusBound
 import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.CylinderLeaves.StandardLeaves
 import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.CylinderLeaves.UpperLeaves
 
@@ -43,14 +41,16 @@ the two crossing cases of `CylinderLeaves/StandardLeaves.lean`, applied to the c
 `isConvexShapeOverRAt_smoothedMin_max_leafOverR_cylinderCurve_of_eq_smoothedMax`
 (`CylinderLeaves/ConvexCrossing.lean`), whose case analysis the proof follows.
 
-* `SymplecticGeometry.inv_le_deriv_of_deriv_leafOverR_le`: a bound `m` on the slope of the leaf
-  over `R` between the heights `ψ u rₐ` and `ψ u r₂` is a bound `m⁻¹` below on the slope of
-  `ψ u` on `(rₐ, r₂]`. With the clause `15 / 14` of the data, this gives the slope `14 / 15` of
-  `ψ u` on `(rₐ, 3 δ]`.
-* `SymplecticGeometry.leafOverR_le_of_cylinderLeafData`: the bound `R / 8 + r₀ + δ` of
-  `leafOverR_le` (`CylinderLeaves/RadiusBound.lean`), from the clauses of the data.
+The slope bound `14 / 15` of `ψ u` on `(rₐ, 3 δ]` comes from the clause `15 / 14` of the data by
+`inv_le_deriv_of_deriv_leafOverR_le` (`CylinderLeaves/OverR.lean`), and the bound
+`R / 8 + r₀ + δ` on the leaf over `R` by `leafOverR_le_of_cylinderLeafData`
+(`CylinderLeaves/DataSigns.lean`).
+
+* `SymplecticGeometry.smoothedMin_max_leafOverR_eq_sqrt_of_mem_Icc` and
+  `SymplecticGeometry.smoothedMin_max_leafOverR_eq_sqrt_of_eq`: the standard clause for one leaf
+  in the two crossing cases, from facts about `ψ u` alone.
 * `SymplecticGeometry.smoothedMin_max_leafOverR_eq_sqrt_of_eq_smoothedMax`: the standard clause
-  for one leaf, from facts about `ψ u` alone.
+  for one leaf, by the case split on `ψ u rₐ - a ≤ R_T + w_R`.
 * `SymplecticGeometry.smoothedMin_max_leafOverR_eq_sqrt_of_cylinderLeafData`: the standard clause
   for `u ∈ [u_T, u₂)`, from the data.
 
@@ -70,36 +70,172 @@ open scoped ContDiff
 
 namespace SymplecticGeometry
 
-/-! ### One leaf near its corner -/
+/-! ### The standard clause for one leaf -/
 
 section OneLeaf
 
-variable {ψ : ℝ → ℝ → ℝ} {δ rₐ u₃' u : ℝ}
+variable {ψ : ℝ → ℝ → ℝ} {δ rₐ u₃' u r₀ a w_R w_Q w γ R : ℝ} {c V Q P S R_p R_s : ℝ → ℝ}
 
-/-- **A slope bound over `R` is a slope bound below for the leaf.** Let the leaf `ψ u` be as in
-`exists_lt_apply_eq_leafOverR_of_apply_lt`, `C¹` at every radius above `rₐ`, and let the leaf
-over `R`, `leafOverR ψ δ rₐ u₃' u`, have slope at most `m` at the heights of `(ψ u rₐ, ψ u r₂]`.
-Then `m⁻¹ ≤ ∂ψ/∂r (u, r)` for `r ∈ (rₐ, r₂]`. -/
-theorem inv_le_deriv_of_deriv_leafOverR_le {m r₂ r : ℝ} (hδ : δ ≤ rₐ)
+/-- **The standard clause for one leaf, first case.** Let the widths, `r₀`, `a`, `P`, `S`, `Q`,
+`V u`, `c u` and the radii `R_p u ∈ [40 (r₀ + 2 δ), 40 (r₀ + 2 δ) + 2 w_R]` and
+`R_s u ≥ 48 (r₀ + 2 δ)` be as in `smoothedMin_cylinderCurve_eq_of_le_apply_of_mem_Icc`, with `P`
+nondecreasing, `P a ≤ 7 δ / 8`, `w_Q ≤ w / 1000`, `w ≤ δ / 16` and `c u ≤ δ / 32`. Let the leaf
+`ψ u` be as in `exists_lt_apply_eq_leafOverR_of_apply_lt`, `C¹` above `rₐ`, with `δ ≤ rₐ < γ`
+and `ψ u rₐ ≤ R_p u + a`, and standard from `γ` on, where `8 r₀ < γ` and `104 δ < γ`. Past
+`ψ u rₐ`, let the leaf over `R`, `ψ̂ u = leafOverR ψ δ rₐ u₃' u`, be at most `R / 8 + r₀ + δ` and
+of slope below `1.55`. If `γ ≤ ρ u R` or `64 γ ^ 2 + u ≤ R ^ 2`, at a height `R ≥ 0`, then the
+leaf `ρ u R = smoothedMin w (max δ (ψ̂ u R)) (q u R)` is `√(R ^ 2 - u) / 8`. -/
+theorem smoothedMin_max_leafOverR_eq_sqrt_of_mem_Icc
+    (hw_Q : 0 < w_Q) (hw_Qw : w_Q ≤ w / 1000) (hwδ : w ≤ δ / 16) (hr₀ : 0 ≤ r₀) (ha₀ : 0 ≤ a)
+    (ha : a ≤ δ) (hw_R : w_R ≤ δ / 100)
+    (hR_p : R_p u ∈ Icc (40 * (r₀ + 2 * δ)) (40 * (r₀ + 2 * δ) + 2 * w_R))
+    (hP : Differentiable ℝ P) (hPm : Monotone P) (hP0 : EqOn P 0 (Iic 0))
+    (hdP : Monotone (deriv P)) (hdPa : EqOn (deriv P) (fun _ ↦ 7 / 4) (Ici a))
+    (hPa : P a ≤ 7 * δ / 8)
+    (hS : EqOn S 0 (Iic 0)) (hSd : Differentiable ℝ S) (hS0 : ∀ x, 0 ≤ deriv S x)
+    (hQ : ∀ x, (x - 3 * (8 * (r₀ + 2 * δ))) / 2 ≤ Q x) (hQ0 : ∀ x, 0 ≤ Q x)
+    (hRs : 48 * (r₀ + 2 * δ) ≤ R_s u) (hV : V u = 0) (hc : 0 ≤ c u) (hcδ : c u ≤ δ / 32)
+    (hδ : δ ≤ rₐ) (hconv : ∀ r', (if u ≤ u₃' then δ else rₐ) < r' → IsConvexShapeAt (ψ u) r')
+    (hψc : ContinuousWithinAt (ψ u) (Ici rₐ) rₐ) (htop : Tendsto (ψ u) atTop atTop)
+    (hs : ∀ r, rₐ < r → ContDiffAt ℝ 1 (ψ u) r)
+    (hstd : ∀ r, γ ≤ r → ψ u r = √(64 * r ^ 2 + u)) (hγr₀ : 8 * r₀ < γ) (hγδ : 104 * δ < γ)
+    (hrγ : rₐ < γ) (hR_a : ψ u rₐ ≤ R_p u + a)
+    (hle : ∀ R, ψ u rₐ < R → leafOverR ψ δ rₐ u₃' u R ≤ R / 8 + r₀ + δ)
+    (hd : ∀ R, ψ u rₐ < R → deriv (leafOverR ψ δ rₐ u₃' u) R < 1.55) (hR : 0 ≤ R)
+    (h : γ ≤ smoothedMin w (max δ (leafOverR ψ δ rₐ u₃' u R))
+        (cylinderCurve w_Q c V Q (fun u R ↦ P (R - R_p u) + S (R - R_s u)) u R) ∨
+      64 * γ ^ 2 + u ≤ R ^ 2) :
+    smoothedMin w (max δ (leafOverR ψ δ rₐ u₃' u R))
+      (cylinderCurve w_Q c V Q (fun u R ↦ P (R - R_p u) + S (R - R_s u)) u R) =
+        √(R ^ 2 - u) / 8 := by
+  have hw : 0 < w := by linarith
+  have hκ : (if u ≤ u₃' then δ else rₐ) ≤ rₐ := by split_ifs <;> linarith
+  have hconv' : ∀ r', rₐ < r' → IsConvexShapeAt (ψ u) r' := fun r' h ↦ hconv r' (hκ.trans_lt h)
+  have hcont := IsConvexShapeAt.continuousOn_Ici hconv' hψc
+  have hdiff : ∀ R', ψ u rₐ < R' →
+      DifferentiableAt ℝ (fun R' ↦ max δ (leafOverR ψ δ rₐ u₃' u R')) R' := fun R' h ↦
+    (contDiffAt_max_leafOverR_right_of_apply_lt one_ne_zero hδ hconv hψc htop hs
+      h).differentiableAt one_ne_zero
+  have hgR : ∀ R', ψ u rₐ < R' → 0 ≤ R' → max δ (leafOverR ψ δ rₐ u₃' u R') ≤ R' / 8 + r₀ + δ :=
+    fun R' h h' ↦ max_le (by linarith) (hle R' h)
+  refine smoothedMin_max_leafOverR_eq_sqrt_of_or hw_Q hw_Qw hwδ hPm hS hPa hcδ (by linarith) hR_a
+    (by linarith [hR_p.2]) hδ hcont hconv hrγ hstd hR (fun hsq ↦ ?_) h
+  -- At the standard heights, the clamped leaf over `R` is the leaf over `R`, past `ψ u rₐ`.
+  have hRa := apply_lt_of_sq_le hcont hconv' hrγ (hstd γ le_rfl) hR hsq
+  have hγR := le_leafOverR_of_sq_le hconv (hκ.trans_lt hrγ) hstd hR hsq
+  rw [← max_eq_right (show δ ≤ leafOverR ψ δ rₐ u₃' u R by linarith)]
+  have hX : R_p u + a < (7 / 4 * (R_p u + a) + r₀ + 2 * δ) / (7 / 4 - 1 / 8) := by
+    rw [lt_div_iff₀ (by norm_num)]
+    linarith [hR_p.1]
+  exact smoothedMin_cylinderCurve_eq_of_le_apply_of_mem_Icc hw_Q hr₀ ha₀ ha hw_R hR_p hP hP0
+    hdP hdPa hS hSd hS0 hQ hQ0 hRs hV hc hw (by linarith) (by linarith)
+    (fun R' h ↦ (hdiff R' (by linarith [mem_Ici.1 h])).continuousAt.continuousWithinAt)
+    (fun R' h ↦ (hdiff R' (by linarith [mem_Ioi.1 h])).differentiableWithinAt)
+    (fun R' h ↦ by
+      rw [deriv_max_leafOverR_of_apply_lt hδ hconv hψc htop hs (by linarith)]
+      linarith [hd R' (by linarith)])
+    (fun R' h ↦ hgR R' (by linarith) (by linarith [hR_p.1])) (hgR R hRa hR) hγr₀ hγδ
+    (hγR.trans (le_max_right _ _))
+
+/-- **The standard clause for one leaf, second case.** Let the widths, `r₀`, `a`, `P`, `S`, `Q`,
+`V u`, `c u` and the radii `R_p u ≥ 40 (r₀ + 2 δ)` and `R_s u ≥ R_p u + a + 6 δ / 5` be as in
+`smoothedMin_cylinderCurve_eq_of_le_apply_of_le`, with `P` nondecreasing, `P a ≤ 7 δ / 8`,
+`w_Q ≤ w / 1000` and `c u ≤ δ / 32`. Let the leaf `ψ u` be as in
+`exists_lt_apply_eq_leafOverR_of_apply_lt`, `C¹` above `rₐ`, with `δ ≤ rₐ ≤ 5 δ / 4` and
+`R_p u + a = ψ u rₐ`, and standard from `γ` on, where `3 δ < γ`. Past `ψ u rₐ`, let the leaf over
+`R`, `ψ̂ u = leafOverR ψ δ rₐ u₃' u`, be at most `R / 8 + r₀ + δ`, of slope at most `15 / 14` up
+to `ψ u (3 δ)` and at most `M₀` from there on; and let either its slope be below `1.55` past
+`ψ u rₐ`, or `R_s u ≤ R_p u + a + 6 δ / 5`. If `γ ≤ ρ u R` or `64 γ ^ 2 + u ≤ R ^ 2`, at a height
+`R ≥ 0`, then the leaf `ρ u R = smoothedMin w (max δ (ψ̂ u R)) (q u R)` is `√(R ^ 2 - u) / 8`. -/
+theorem smoothedMin_max_leafOverR_eq_sqrt_of_eq {M₀ : ℝ}
+    (hw_Q : 0 < w_Q) (hw_Qw : w_Q ≤ w / 1000) (hwδ : w ≤ δ / 16) (hr₀ : 0 ≤ r₀) (ha₀ : 0 ≤ a)
+    (ha : a ≤ δ) (hR_p : 40 * (r₀ + 2 * δ) ≤ R_p u)
+    (hP : Differentiable ℝ P) (hPm : Monotone P) (hP0 : EqOn P 0 (Iic 0))
+    (hdP : Monotone (deriv P)) (hdPa : EqOn (deriv P) (fun _ ↦ 7 / 4) (Ici a))
+    (hPa : P a ≤ 7 * δ / 8) (hPa' : 3 * δ / 5 ≤ P a)
+    (hS : EqOn S 0 (Iic 0)) (hSd : Differentiable ℝ S) (hS0 : ∀ x, 0 ≤ deriv S x)
+    (hS' : ∀ x, δ / 5 ≤ x → M₀ - 7 / 4 ≤ deriv S x)
+    (hQ : ∀ x, (x - 3 * (8 * (r₀ + 2 * δ))) / 2 ≤ Q x) (hQ0 : ∀ x, 0 ≤ Q x)
+    (hRs : R_p u + a + 6 * δ / 5 ≤ R_s u) (hV : V u = 0) (hc : 0 ≤ c u) (hcδ : c u ≤ δ / 32)
+    (hδ : δ ≤ rₐ) (hrₐ : rₐ ≤ 5 * δ / 4)
     (hconv : ∀ r', (if u ≤ u₃' then δ else rₐ) < r' → IsConvexShapeAt (ψ u) r')
     (hψc : ContinuousWithinAt (ψ u) (Ici rₐ) rₐ) (htop : Tendsto (ψ u) atTop atTop)
     (hs : ∀ r, rₐ < r → ContDiffAt ℝ 1 (ψ u) r)
-    (hd : ∀ R, ψ u rₐ < R → R ≤ ψ u r₂ → deriv (leafOverR ψ δ rₐ u₃' u) R ≤ m)
-    (hr : r ∈ Ioc rₐ r₂) : m⁻¹ ≤ deriv (ψ u) r := by
+    (hstd : ∀ r, γ ≤ r → ψ u r = √(64 * r ^ 2 + u)) (hγδ : 3 * δ < γ)
+    (hR_a : R_p u + a = ψ u rₐ)
+    (hle : ∀ R, ψ u rₐ < R → leafOverR ψ δ rₐ u₃' u R ≤ R / 8 + r₀ + δ)
+    (hd : ∀ R, ψ u rₐ < R → R ≤ ψ u (3 * δ) → deriv (leafOverR ψ δ rₐ u₃' u) R ≤ 15 / 14)
+    (hM₀ : ∀ R, ψ u (3 * δ) ≤ R → deriv (leafOverR ψ δ rₐ u₃' u) R ≤ M₀)
+    (hlow : (∀ R, ψ u rₐ < R → deriv (leafOverR ψ δ rₐ u₃' u) R < 1.55) ∨
+      R_s u ≤ R_p u + a + 6 * δ / 5) (hR : 0 ≤ R)
+    (h : γ ≤ smoothedMin w (max δ (leafOverR ψ δ rₐ u₃' u R))
+        (cylinderCurve w_Q c V Q (fun u R ↦ P (R - R_p u) + S (R - R_s u)) u R) ∨
+      64 * γ ^ 2 + u ≤ R ^ 2) :
+    smoothedMin w (max δ (leafOverR ψ δ rₐ u₃' u R))
+      (cylinderCurve w_Q c V Q (fun u R ↦ P (R - R_p u) + S (R - R_s u)) u R) =
+        √(R ^ 2 - u) / 8 := by
+  have hw : 0 < w := by linarith
+  have hr₃ : rₐ < 3 * δ := by linarith
+  have hrγ : rₐ < γ := by linarith
   have hκ : (if u ≤ u₃' then δ else rₐ) ≤ rₐ := by split_ifs <;> linarith
   have hconv' : ∀ r', rₐ < r' → IsConvexShapeAt (ψ u) r' := fun r' h ↦ hconv r' (hκ.trans_lt h)
-  have hmono := strictMonoOn_Ici_of_isConvexShapeAt
-    (IsConvexShapeAt.continuousOn_Ici hconv' hψc) hconv'
-  have hR : ψ u rₐ < ψ u r := hmono (mem_Ici.2 le_rfl) (mem_Ici.2 hr.1.le) hr.1
-  have h := hd (ψ u r) hR
-    (hmono.monotoneOn (mem_Ici.2 hr.1.le) (mem_Ici.2 (hr.1.le.trans hr.2)) hr.2)
-  rw [deriv_leafOverR_of_apply_lt hδ hconv hψc htop hs hR,
-    leafOverR_apply_apply hconv (hκ.trans_lt hr.1)] at h
-  exact inv_le_of_inv_le₀ (hconv' r hr.1).deriv_pos h
-
-/-! ### The standard clause for one leaf -/
-
-variable {r₀ a w_R w_Q w γ R : ℝ} {c V Q P S R_p R_s : ℝ → ℝ}
+  have hcont := IsConvexShapeAt.continuousOn_Ici hconv' hψc
+  -- The slope of `ψ u` is at least `14 / 15` on `(rₐ, 3 δ]`.
+  have hd₁ : ∀ r ∈ Ioo rₐ (3 * δ), 14 / 15 ≤ deriv (ψ u) r := fun r hr ↦ by
+    have := inv_le_deriv_of_deriv_leafOverR_le hδ hconv hψc htop hs hd ⟨hr.1, hr.2.le⟩
+    norm_num at this
+    exact this
+  -- So `ψ u (3 δ) ≥ ψ u rₐ + 49 δ / 30`.
+  have h₃ := add_mul_sub_le_apply_of_le hr₃ hconv' (hcont.mono Icc_subset_Ici_self) hd₁ le_rfl
+  -- Past `ψ u rₐ`, the clamped leaf over `R` has the slope of `ψ̂ u`, and is differentiable.
+  have hderiv : ∀ R', ψ u rₐ < R' → deriv (fun R' ↦ max δ (leafOverR ψ δ rₐ u₃' u R')) R' =
+      deriv (leafOverR ψ δ rₐ u₃' u) R' := fun R' h ↦
+    deriv_max_leafOverR_of_apply_lt hδ hconv hψc htop hs h
+  have hdiff : ∀ R', ψ u rₐ < R' →
+      DifferentiableAt ℝ (fun R' ↦ max δ (leafOverR ψ δ rₐ u₃' u R')) R' := fun R' h ↦
+    (contDiffAt_max_leafOverR_right_of_apply_lt one_ne_zero hδ hconv hψc htop hs
+      h).differentiableAt one_ne_zero
+  have hgR : ∀ R', ψ u rₐ < R' → max δ (leafOverR ψ δ rₐ u₃' u R') ≤ R' / 8 + r₀ + δ :=
+    fun R' h ↦ max_le (by linarith) (hle R' h)
+  -- Up to `ψ u rₐ + 23 δ / 20`, the clamped leaf over `R` is at most `rₐ + 15 / 14 (R - ψ u rₐ)`.
+  have hlin : ∀ R', ψ u rₐ < R' → R' ≤ ψ u rₐ + 23 * δ / 20 →
+      max δ (leafOverR ψ δ rₐ u₃' u R') ≤ rₐ + (R' - ψ u rₐ) / (14 / 15) := fun R' h h' ↦ by
+    obtain ⟨r, hr, hrR, hle⟩ := exists_mem_Ioc_eq_and_le_add_div (by norm_num)
+      (hcont.mono Icc_subset_Ici_self) hd₁
+      ⟨h, (by linarith : R' ≤ ψ u rₐ + 14 / 15 * (3 * δ - rₐ))⟩
+    rw [← hrR, leafOverR_apply_apply hconv (hκ.trans_lt hr.1), max_eq_right (hδ.trans hr.1.le),
+      hrR]
+    exact hle
+  refine smoothedMin_max_leafOverR_eq_sqrt_of_or hw_Q hw_Qw hwδ hPm hS hPa hcδ (by linarith)
+    hR_a.ge (by linarith) hδ hcont hconv hrγ hstd hR (fun hsq ↦ ?_) h
+  -- At the standard heights, the clamped leaf over `R` is the leaf over `R`, past `ψ u rₐ`.
+  have hRa := apply_lt_of_sq_le hcont hconv' hrγ (hstd γ le_rfl) hR hsq
+  have hγR := le_leafOverR_of_sq_le hconv (hκ.trans_lt hrγ) hstd hR hsq
+  rw [← max_eq_right (show δ ≤ leafOverR ψ δ rₐ u₃' u R by linarith)]
+  refine smoothedMin_cylinderCurve_eq_of_le_apply_of_le (R₃ := max (ψ u (3 * δ))
+    (R_s u + δ / 5)) hw_Q hr₀ ha₀ ha hR_p hP hP0 hdP hdPa hS hSd hS0 hS' hQ hQ0 hRs hV hc hPa' hw
+    (by linarith) hwδ (le_max_right _ _)
+    (fun R' h ↦ (hdiff R' (by linarith [mem_Ici.1 h])).continuousAt.continuousWithinAt)
+    (fun R' h ↦ (hdiff R' (by linarith [mem_Ioi.1 h])).differentiableWithinAt)
+    (fun R' h ↦ ?_) (fun R' h h' ↦ ?_) ?_
+    (fun R' h ↦ hgR R' (by linarith))
+    (fun R' h ↦ ?_) (by linarith) (by linarith) (hγR.trans (le_max_right _ _))
+  · -- Up to `R₃`, the slope is at most `7 / 4`.
+    rw [hderiv R' (by linarith [h.1])]
+    rcases hlow with hlow | hlow
+    · linarith [hlow R' (by linarith [h.1])]
+    · have : R' ≤ ψ u (3 * δ) := h.2.le.trans (max_le le_rfl (by linarith))
+      linarith [hd R' (by linarith [h.1]) this]
+  · -- From `R₃ ≥ ψ u (3 δ)` on, the slope is at most `M₀`.
+    rw [hderiv R' (by linarith)]
+    exact hM₀ R' ((le_max_left _ _).trans h')
+  · -- At `ψ u rₐ + 23 δ / 20`, the clamped leaf over `R` is at most `rₐ + 15 / 14 (23 δ / 20)`.
+    have := hlin (R_p u + a + 23 * δ / 20) (by linarith) (by linarith)
+    rw [hR_a] at this ⊢
+    linarith
+  · -- Up to `ψ u rₐ + 23 δ / 20`, the clamped leaf over `R` is at most `3 δ`.
+    have := hlin R' (by linarith [h.1]) (by linarith [h.2])
+    linarith [h.2]
 
 /-- **The standard clause for one leaf `u ≥ u_T`.** Let `0 < w_R ≤ δ / 100`, `100 ≤ N`, and let
 the radii of the profile be `R_p u = smoothedMax w_R (40 (r₀ + 2 δ)) (ψ u rₐ - a)` and
@@ -111,7 +247,13 @@ standard from `γ` on, where `8 r₀ < γ` and `104 δ < γ`. Past `ψ u rₐ`, 
 `ψ̂ u = leafOverR ψ δ rₐ u₃' u`, be at most `R / 8 + r₀ + δ`, of slope at most `15 / 14` up to
 `ψ u (3 δ)` and at most `M₀` from there on; and let either its slope be below `1.55` past
 `ψ u rₐ`, or `N (r₀ + δ) - 2 δ ≤ ψ u rₐ`. If `γ ≤ ρ u R` or `64 γ ^ 2 + u ≤ R ^ 2`, at a height
-`R ≥ 0`, then the leaf `ρ u R = smoothedMin w (max δ (ψ̂ u R)) (q u R)` is `√(R ^ 2 - u) / 8`. -/
+`R ≥ 0`, then the leaf `ρ u R = smoothedMin w (max δ (ψ̂ u R)) (q u R)` is `√(R ^ 2 - u) / 8`.
+
+If `ψ u rₐ - a ≤ 40 (r₀ + 2 δ) + w_R`, this is the first case,
+`smoothedMin_max_leafOverR_eq_sqrt_of_mem_Icc`, where the second alternative fails
+(`lt_mul_add_sub_of_sub_le_add`); otherwise `R_p u + a = ψ u rₐ`, in the second alternative
+`R_s u = R_p u + a + 6 δ / 5` (`smoothedMax_eq_add_add_div`), and this is the second case,
+`smoothedMin_max_leafOverR_eq_sqrt_of_eq`. -/
 theorem smoothedMin_max_leafOverR_eq_sqrt_of_eq_smoothedMax {M₀ N : ℝ}
     (hw_Q : 0 < w_Q) (hw_Qw : w_Q ≤ w / 1000) (hwδ : w ≤ δ / 16) (hr₀ : 0 ≤ r₀) (ha₀ : 0 ≤ a)
     (ha : a ≤ δ) (hw_R₀ : 0 < w_R) (hw_R : w_R ≤ δ / 100) (hN : 100 ≤ N)
@@ -141,138 +283,31 @@ theorem smoothedMin_max_leafOverR_eq_sqrt_of_eq_smoothedMax {M₀ N : ℝ}
       (cylinderCurve w_Q c V Q (fun u R ↦ P (R - R_p u) + S (R - R_s u)) u R) =
         √(R ^ 2 - u) / 8 := by
   have hδ₀ : 0 < δ := by linarith
-  have hw : 0 < w := by linarith
-  have hr₃ : rₐ < 3 * δ := by linarith
-  have hrγ : rₐ < γ := by linarith
-  have hκ : (if u ≤ u₃' then δ else rₐ) ≤ rₐ := by split_ifs <;> linarith
-  have hcor : (if u ≤ u₃' then δ else rₐ) < γ := hκ.trans_lt hrγ
-  have hconv' : ∀ r', rₐ < r' → IsConvexShapeAt (ψ u) r' := fun r' h ↦ hconv r' (hκ.trans_lt h)
-  have hcont := IsConvexShapeAt.continuousOn_Ici hconv' hψc
-  -- The slope of `ψ u` is at least `14 / 15` on `(rₐ, 3 δ]`.
-  have hd₁ : ∀ r ∈ Ioo rₐ (3 * δ), 14 / 15 ≤ deriv (ψ u) r := fun r hr ↦ by
-    have := inv_le_deriv_of_deriv_leafOverR_le hδ hconv hψc htop hs hd ⟨hr.1, hr.2.le⟩
-    norm_num at this
-    exact this
-  -- So `ψ u (3 δ) ≥ ψ u rₐ + 49 δ / 30`.
-  have h₃ := add_mul_sub_le_apply_of_le hr₃ hconv' (hcont.mono Icc_subset_Ici_self) hd₁ le_rfl
-  -- Past `ψ u rₐ`, the clamped leaf over `R` has the slope of `ψ̂ u`, and is continuous and
-  -- differentiable.
-  have hderiv : ∀ R', ψ u rₐ < R' → deriv (fun R' ↦ max δ (leafOverR ψ δ rₐ u₃' u R')) R' =
-      deriv (leafOverR ψ δ rₐ u₃' u) R' := fun R' h ↦
-    deriv_max_leafOverR_of_apply_lt hδ hconv hψc htop hs h
-  have hdiff : ∀ R', ψ u rₐ < R' →
-      DifferentiableAt ℝ (fun R' ↦ max δ (leafOverR ψ δ rₐ u₃' u R')) R' := fun R' h ↦
-    (contDiffAt_max_leafOverR_right_of_apply_lt one_ne_zero hδ hconv hψc htop hs
-      h).differentiableAt one_ne_zero
-  have hgR : ∀ R', ψ u rₐ < R' → 0 ≤ R' → max δ (leafOverR ψ δ rₐ u₃' u R') ≤ R' / 8 + r₀ + δ :=
-    fun R' h h' ↦ max_le (by linarith) (hle R' h)
   have hR_a : ψ u rₐ ≤ R_p u + a := by
     rw [hR_p]
     linarith [le_smoothedMax_right hw_R₀ (40 * (r₀ + 2 * δ)) (ψ u rₐ - a)]
-  have hRs' : R_p u + a ≤ R_s u := by
-    rw [hRs]
-    linarith [le_smoothedMax_right hw_R₀ (48 * (r₀ + 2 * δ)) (R_p u + a + 6 * δ / 5)]
-  refine smoothedMin_max_leafOverR_eq_sqrt_of_or hw_Q hw_Qw hwδ hPm hS hPa hcδ (by linarith) hR_a
-    hRs' hδ hcont hconv hrγ hstd hR (fun hsq ↦ ?_) h
-  -- At the standard heights, the clamped leaf over `R` is the leaf over `R`, past `ψ u rₐ`.
-  have hRa := apply_lt_of_sq_le hcont hconv' hrγ (hstd γ le_rfl) hR hsq
-  have hγR := le_leafOverR_of_sq_le hconv hcor hstd hR hsq
-  have hmax : max δ (leafOverR ψ δ rₐ u₃' u R) = leafOverR ψ δ rₐ u₃' u R :=
-    max_eq_right (by linarith)
-  rw [← hmax]
   rcases le_or_gt (ψ u rₐ - a) (40 * (r₀ + 2 * δ) + w_R) with hc₁ | hc₂
-  · -- The first case: the slope of the leaf over `R` is below `1.55`.
-    have hIcc := smoothedMax_mem_Icc_of_sub_le_add hw_R₀ hc₁
+  · have hIcc := smoothedMax_mem_Icc_of_sub_le_add hw_R₀ hc₁
     rw [← hR_p] at hIcc
-    have hlow := hB.resolve_right (lt_mul_add_sub_of_sub_le_add hr₀ hδ₀ ha hw_R hN hc₁).not_ge
-    have hX : R_p u + a < (7 / 4 * (R_p u + a) + r₀ + 2 * δ) / (7 / 4 - 1 / 8) := by
-      rw [lt_div_iff₀ (by norm_num)]
-      linarith [hIcc.1]
-    exact smoothedMin_cylinderCurve_eq_of_le_apply_of_mem_Icc hw_Q hr₀ ha₀ ha hw_R hIcc hP hP0
-      hdP hdPa hS hSd hS0 hQ hQ0 (hRs ▸ le_smoothedMax_left hw_R₀ _ _) hV hc hw (by linarith)
-      (by linarith)
-      (fun R' h ↦ (hdiff R' (by linarith [mem_Ici.1 h])).continuousAt.continuousWithinAt)
-      (fun R' h ↦ (hdiff R' (by linarith [mem_Ioi.1 h])).differentiableWithinAt)
-      (fun R' h ↦ by rw [hderiv R' (by linarith)]; linarith [hlow R' (by linarith)])
-      (fun R' h ↦ hgR R' (by linarith) (by linarith [hIcc.1])) (hgR R hRa hR) hγr₀ hγδ
-      (hγR.trans (le_max_right _ _))
-  · -- The second case: the straight part of the bend starts at `ψ u rₐ`.
-    have hRp : R_p u = ψ u rₐ - a := by
-      rw [hR_p]
-      exact smoothedMax_eq_right hw_R₀ hc₂.le
-    have hX : R_p u + a = ψ u rₐ := by rw [hRp]; ring
-    -- Up to `ψ u rₐ + 23 δ / 20`, the clamped leaf over `R` is at most `rₐ + 15 / 14 (R - ψ u rₐ)`.
-    have hlin : ∀ R', ψ u rₐ < R' → R' ≤ ψ u rₐ + 23 * δ / 20 →
-        max δ (leafOverR ψ δ rₐ u₃' u R') ≤ rₐ + (R' - ψ u rₐ) / (14 / 15) := fun R' h h' ↦ by
-      obtain ⟨r, hr, hrR, hle⟩ := exists_mem_Ioc_eq_and_le_add_div (by norm_num)
-        (hcont.mono Icc_subset_Ici_self) hd₁
-        ⟨h, (by linarith : R' ≤ ψ u rₐ + 14 / 15 * (3 * δ - rₐ))⟩
-      rw [← hrR, leafOverR_apply_apply hconv (hκ.trans_lt hr.1), max_eq_right (hδ.trans hr.1.le),
-        hrR]
-      exact hle
-    -- In the second alternative, `R_s u = R_p u + a + 6 δ / 5`.
-    have hlow : (∀ R, ψ u rₐ < R → deriv (leafOverR ψ δ rₐ u₃' u) R < 1.55) ∨
-        R_s u ≤ R_p u + a + 6 * δ / 5 := hB.imp_right fun h' ↦ le_of_eq (by
-      rw [hRs, smoothedMax_eq_add_add_div hr₀ hw_R₀ hw_R hN (by rw [hX]; exact h')])
-    refine smoothedMin_cylinderCurve_eq_of_le_apply_of_le (R₃ := max (ψ u (3 * δ))
-      (R_s u + δ / 5)) hw_Q hr₀ ha₀ ha (by linarith) hP hP0 hdP hdPa hS hSd hS0 hS' hQ hQ0
-      (hRs ▸ le_smoothedMax_right hw_R₀ _ _) hV hc hPa' hw (by linarith) hwδ (le_max_right _ _)
-      (fun R' h ↦ (hdiff R' (by linarith [mem_Ici.1 h])).continuousAt.continuousWithinAt)
-      (fun R' h ↦ (hdiff R' (by linarith [mem_Ioi.1 h])).differentiableWithinAt)
-      (fun R' h ↦ ?_) (fun R' h h' ↦ ?_) ?_
-      (fun R' h ↦ hgR R' (by linarith) (by linarith))
-      (fun R' h ↦ ?_) (by linarith) (by linarith) (hγR.trans (le_max_right _ _))
-    · -- Up to `R₃`, the slope is at most `7 / 4`.
-      rw [hderiv R' (by linarith [h.1])]
-      rcases hlow with hlow | hlow
-      · linarith [hlow R' (by linarith [h.1])]
-      · have : R' ≤ ψ u (3 * δ) := h.2.le.trans (max_le le_rfl (by linarith))
-        linarith [hd R' (by linarith [h.1]) this]
-    · -- From `R₃ ≥ ψ u (3 δ)` on, the slope is at most `M₀`.
-      rw [hderiv R' (by linarith)]
-      exact hM₀ R' ((le_max_left _ _).trans h')
-    · -- At `ψ u rₐ + 23 δ / 20`, the clamped leaf over `R` is at most `rₐ + 15 / 14 (23 δ / 20)`.
-      have := hlin (R_p u + a + 23 * δ / 20) (by linarith) (by linarith)
-      rw [hX] at this ⊢
-      linarith
-    · -- Up to `ψ u rₐ + 23 δ / 20`, the clamped leaf over `R` is at most `3 δ`.
-      have := hlin R' (by linarith [h.1]) (by linarith [h.2])
-      linarith [h.2]
+    exact smoothedMin_max_leafOverR_eq_sqrt_of_mem_Icc hw_Q hw_Qw hwδ hr₀ ha₀ ha hw_R hIcc hP hPm
+      hP0 hdP hdPa hPa hS hSd hS0 hQ hQ0 (hRs ▸ le_smoothedMax_left hw_R₀ _ _) hV hc hcδ hδ hconv
+      hψc htop hs hstd hγr₀ hγδ (by linarith) hR_a hle
+      (hB.resolve_right (lt_mul_add_sub_of_sub_le_add hr₀ hδ₀ ha hw_R hN hc₁).not_ge) hR h
+  · have hX : R_p u + a = ψ u rₐ := by
+      rw [hR_p, smoothedMax_eq_right hw_R₀ hc₂.le]
+      ring
+    exact smoothedMin_max_leafOverR_eq_sqrt_of_eq hw_Q hw_Qw hwδ hr₀ ha₀ ha
+      (hR_p ▸ le_smoothedMax_left hw_R₀ _ _) hP hPm hP0 hdP hdPa hPa hPa' hS hSd hS0 hS' hQ hQ0
+      (hRs ▸ le_smoothedMax_right hw_R₀ _ _) hV hc hcδ hδ hrₐ hconv hψc htop hs hstd
+      (by linarith) hX hle hd hM₀
+      (hB.imp_right fun h' ↦ le_of_eq (by
+        rw [hRs, smoothedMax_eq_add_add_div hr₀ hw_R₀ hw_R hN (by rw [hX]; exact h')])) hR h
 
 end OneLeaf
+
 /-! ### The standard clause from the data -/
 
 variable {χ ψ : ℝ → ℝ → ℝ} {δ γ r₀ u₃' u₂ v : ℝ}
-
-/-- **The leaves over `R` lie below `R / 8 + r₀ + δ`, from the data.** Let `u₀ = -64 δ²` and
-`rₐ = 5 δ / 4`, and let the data satisfy the clauses of `eventually_exists_cylinderLeafData` that
-are hypotheses here, with `u₀ ≤ u₃' ≤ v` and `u₃' ≤ 1`. For `u ∈ (u₀, u₂)` and every height
-`R > ψ u rₐ`, `leafOverR ψ δ rₐ u₃' u R ≤ R / 8 + r₀ + δ`. This is `leafOverR_le`, whose
-remaining hypotheses the clauses give: the leaves are standard from `r₀` on up to `u₃'`, and
-the lowest leaf `ψ u₀ = χ (-8 δ)` is nonnegative. -/
-theorem leafOverR_le_of_cylinderLeafData (hδ : 0 < δ)
-    (hχ : ∀ ℓ ∈ Icc (-8 * δ) 1, ∀ r, δ < r → IsConvexShapeAt (χ ℓ) r)
-    (hχ₀ : ∀ r, χ (-8 * δ) r = √(64 * r ^ 2 - 64 * δ ^ 2)) (hr₀ : 3 * δ ≤ r₀)
-    (hu₀₃' : -64 * δ ^ 2 ≤ u₃') (hu₃' : u₃' ≤ 1) (hu₃'v : u₃' ≤ v)
-    (hvstd : ∀ u ∈ Icc (-64 * δ ^ 2) v, ∀ r, r₀ ≤ r → gluedLeafFamily χ u r = √(64 * r ^ 2 + u))
-    (hψ₂ : ContDiffOn ℝ ∞ (Function.uncurry ψ) (Icc (-64 * δ ^ 2) u₂ ×ˢ Ici (5 * δ / 4)))
-    (hψ₃ : ∀ x ∈ Icc (-64 * δ ^ 2) u₂ ×ˢ Ici (5 * δ / 4), 0 < deriv (fun u' ↦ ψ u' x.2) x.1)
-    (hψ₅ : ∀ x ∈ Icc (-64 * δ ^ 2) u₂ ×ˢ Ioi (5 * δ / 4), IsConvexShapeAt (ψ x.1) x.2)
-    (hkeep : ∀ u ≤ u₃', ψ u = gluedLeafFamily χ u) {u R : ℝ}
-    (hu : u ∈ Ioo (-64 * δ ^ 2) u₂) (hR : ψ u (5 * δ / 4) < R) :
-    leafOverR ψ δ (5 * δ / 4) u₃' u R ≤ R / 8 + r₀ + δ := by
-  have hsqrt : signedSqrt (-64 * δ ^ 2) = -8 * δ := by
-    rw [signedSqrt_of_nonpos (by nlinarith), show -(-64 * δ ^ 2) = (8 * δ) ^ 2 by ring,
-      Real.sqrt_sq (by linarith)]
-    ring
-  refine leafOverR_le (u₃ := u₃') hδ.le (by linarith) hψ₂ hψ₃
-    (isConvexShapeAt_of_cylinderLeafData hδ.le hχ hu₃' hψ₅ hkeep) (fun u' hu' r hr ↦ ?_)
-    (fun r _ ↦ ?_) le_rfl hu₀₃' (by linarith) hu hR.le fun _ ↦ hR
-  · rw [hkeep u' hu'.2]
-    exact hvstd u' ⟨hu'.1, hu'.2.trans hu₃'v⟩ r hr
-  · rw [hkeep _ hu₀₃', gluedLeafFamily_of_le_one (by nlinarith), hsqrt, hχ₀]
-    exact Real.sqrt_nonneg _
-
 variable {u₃ uB ε M₀ η w w_Q w_R u_V u_T a R_q C_L R_T u R : ℝ} {Q P S R₀ c V : ℝ → ℝ}
 
 /-- **The standard clause of the cylinder leaves `u ≥ u_T`, from the data.** Let `u₀ = -64 δ²`
