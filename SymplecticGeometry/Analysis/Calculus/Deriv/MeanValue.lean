@@ -20,6 +20,12 @@ pointwise, as `∃ d, 0 < d ∧ HasDerivAt f d x`, which is the form in which co
 chain rule usually give it. This is Mathlib's mean value theorem `strictMonoOn_of_deriv_pos`, to
 which the proof reduces.
 
+The same holds with the derivative written as `deriv f`: if `0 < deriv f x` at every point of
+`D`, then `f` is strictly increasing on `D` (`StrictMonoOn.of_forall_deriv_pos`), and if
+`deriv f x < 0` there, strictly decreasing (`StrictAntiOn.of_forall_deriv_neg`). Unlike Mathlib's
+`strictMonoOn_of_deriv_pos`, these ask for no continuity: a nonzero `deriv f x` already makes `f`
+differentiable at `x` (`differentiableAt_of_deriv_ne_zero`).
+
 A real function that is bounded below on `[a, ∞)`, and whose derivative there is at most `c`,
 has `0 ≤ c` (`nonneg_of_bddBelow_of_hasDerivAt_le`): for `c < 0`, Mathlib's
 `Convex.image_sub_le_mul_sub_of_deriv_le` makes it fall below every bound.
@@ -41,6 +47,22 @@ theorem StrictMonoOn.of_forall_hasDerivAt_pos {D : Set ℝ} (hD : Convex ℝ D) 
     exact hd.continuousAt.continuousWithinAt
   · obtain ⟨d, hd0, hd⟩ := h x (interior_subset hx)
     rwa [hd.deriv]
+
+/-- A function `f : ℝ → ℝ` with `0 < deriv f x` at every point `x` of a convex set `D` is
+strictly increasing on `D`. -/
+theorem StrictMonoOn.of_forall_deriv_pos {D : Set ℝ} (hD : Convex ℝ D) {f : ℝ → ℝ}
+    (hf' : ∀ x ∈ D, 0 < deriv f x) : StrictMonoOn f D :=
+  strictMonoOn_of_deriv_pos hD
+    (fun x hx ↦ (differentiableAt_of_deriv_ne_zero (hf' x hx).ne').continuousAt.continuousWithinAt)
+    fun x hx ↦ hf' x (interior_subset hx)
+
+/-- A function `f : ℝ → ℝ` with `deriv f x < 0` at every point `x` of a convex set `D` is
+strictly decreasing on `D`. -/
+theorem StrictAntiOn.of_forall_deriv_neg {D : Set ℝ} (hD : Convex ℝ D) {f : ℝ → ℝ}
+    (hf' : ∀ x ∈ D, deriv f x < 0) : StrictAntiOn f D :=
+  strictAntiOn_of_deriv_neg hD
+    (fun x hx ↦ (differentiableAt_of_deriv_ne_zero (hf' x hx).ne).continuousAt.continuousWithinAt)
+    fun x hx ↦ hf' x (interior_subset hx)
 
 open Set in
 /-- If `f : ℝ → ℝ` is bounded below on `[a, ∞)` and has a derivative `f' t ≤ c` at every
