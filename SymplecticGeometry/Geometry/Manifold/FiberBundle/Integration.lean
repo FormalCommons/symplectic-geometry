@@ -27,13 +27,19 @@ through `φ` and `e`. Applied to a chart `e = A.trivAt b` of a smooth atlas `A` 
 over `M` supported over the range of `φ` as integrals over `U × F`.
 
 The file also names the integral of a form on `M` along one fibre inclusion
-`v ↦ (A.trivAt x)⁻¹ (b, v)` of a smooth atlas `A`, over the model fibre with a given orientation.
+`v ↦ (A.trivAt x)⁻¹ (b, v)` of a smooth atlas `A`, over the model fibre with a given orientation,
+and the predicates saying that these integrals take a given value `c` over the base set of one
+chart, or the value `1` over the base sets of all charts.
 
 ## Main definitions
 
 * `TauCeti.MapFiber.Atlas.IsContMDiff.fiberInclusionIntegral hA o hb α`: the integral over the
   model fibre `F`, oriented by `o`, of the pull-back of `α` along the fibre inclusion of the chart
   of `A` at `x` at a point `b` of its base set.
+* `TauCeti.MapFiber.Atlas.IsContMDiff.HasFiberIntegralAt hA o x c α`: `α` has integral `c` along
+  the fibre inclusion of the chart of `A` at `x` over every point of its base set.
+* `TauCeti.MapFiber.Atlas.IsContMDiff.HasFiberIntegralOne hA o α`: `α` has integral `1` along
+  every fibre inclusion of every chart of `A`.
 
 ## Main results
 
@@ -168,6 +174,54 @@ theorem fiberInclusionIntegral_def (hA : A.IsContMDiff ∞ IB IF IM)
       integralTopForm o (SmoothForm.mpullback ((A.trivAt x).fiberInclusionMap hb)
         ((A.trivAt x).contMDiff_fiberInclusionMap (hA.contMDiffOn_trivAt_symm x) hb) α).val :=
   (rfl)
+
+/-- A `k`-form `α` on `M` has fibre integral `c` at the chart of the smooth atlas `A` at `x`, for
+the orientation `o` of the model fibre `F`, when for every point `b` of the base set of that chart
+the integral of `α` along the fibre inclusion of the chart at `b`
+(`TauCeti.MapFiber.Atlas.IsContMDiff.fiberInclusionIntegral`) is `c`. -/
+def HasFiberIntegralAt (hA : A.IsContMDiff ∞ IB IF IM) (o : Manifold.Orientation IF F (Fin k))
+    (x : B) (c : ℝ) (α : SmoothForm IM M ℝ k) : Prop :=
+  ∀ b (hb : b ∈ (A.trivAt x).baseSet), hA.fiberInclusionIntegral o hb α = c
+
+theorem hasFiberIntegralAt_def {hA : A.IsContMDiff ∞ IB IF IM}
+    {o : Manifold.Orientation IF F (Fin k)} {x : B} {c : ℝ} {α : SmoothForm IM M ℝ k} :
+    hA.HasFiberIntegralAt o x c α ↔
+      ∀ b (hb : b ∈ (A.trivAt x).baseSet), hA.fiberInclusionIntegral o hb α = c :=
+  Iff.rfl
+
+/-- If `α` has fibre integral `c` at the chart of `A` at `x`, then its integral along the fibre
+inclusion of that chart at any point `b` of its base set is `c`. -/
+theorem HasFiberIntegralAt.fiberInclusionIntegral_eq {hA : A.IsContMDiff ∞ IB IF IM}
+    {o : Manifold.Orientation IF F (Fin k)} {x b : B} {c : ℝ} {α : SmoothForm IM M ℝ k}
+    (hα : hA.HasFiberIntegralAt o x c α) (hb : b ∈ (A.trivAt x).baseSet) :
+    hA.fiberInclusionIntegral o hb α = c :=
+  hasFiberIntegralAt_def.1 hα b hb
+
+/-- A `k`-form `α` on `M` has fibre integral `1` for the smooth atlas `A` and the orientation `o`
+of `F` when it has fibre integral `1` at every chart of `A`, in the sense of
+`TauCeti.MapFiber.Atlas.IsContMDiff.HasFiberIntegralAt`. -/
+def HasFiberIntegralOne (hA : A.IsContMDiff ∞ IB IF IM) (o : Manifold.Orientation IF F (Fin k))
+    (α : SmoothForm IM M ℝ k) : Prop :=
+  ∀ x, hA.HasFiberIntegralAt o x 1 α
+
+theorem hasFiberIntegralOne_def {hA : A.IsContMDiff ∞ IB IF IM}
+    {o : Manifold.Orientation IF F (Fin k)} {α : SmoothForm IM M ℝ k} :
+    hA.HasFiberIntegralOne o α ↔ ∀ x, hA.HasFiberIntegralAt o x 1 α :=
+  Iff.rfl
+
+/-- A form of fibre integral `1` for `A` has fibre integral `1` at each chart of `A`. -/
+theorem HasFiberIntegralOne.hasFiberIntegralAt {hA : A.IsContMDiff ∞ IB IF IM}
+    {o : Manifold.Orientation IF F (Fin k)} {α : SmoothForm IM M ℝ k}
+    (hα : hA.HasFiberIntegralOne o α) (x : B) : hA.HasFiberIntegralAt o x 1 α :=
+  hasFiberIntegralOne_def.1 hα x
+
+/-- A form of fibre integral `1` for `A` has integral `1` along every fibre inclusion of a chart
+of `A`. -/
+theorem HasFiberIntegralOne.fiberInclusionIntegral_eq_one {hA : A.IsContMDiff ∞ IB IF IM}
+    {o : Manifold.Orientation IF F (Fin k)} {α : SmoothForm IM M ℝ k}
+    (hα : hA.HasFiberIntegralOne o α) {x b : B} (hb : b ∈ (A.trivAt x).baseSet) :
+    hA.fiberInclusionIntegral o hb α = 1 :=
+  (hα.hasFiberIntegralAt x).fiberInclusionIntegral_eq hb
 
 end TauCeti.MapFiber.Atlas.IsContMDiff
 
