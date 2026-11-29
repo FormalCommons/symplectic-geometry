@@ -9,10 +9,12 @@ public import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.Cyli
 public import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.CylinderLeaves.Curve
 public import SymplecticGeometry.Analysis.SpecialFunctions.SmoothedMax
 import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.CylinderLeaves.Continuation
+import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.CylinderLeaves.RadiusBound
 import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.CylinderLeaves.DerivSign
 import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.CylinderLeaves.Smoothing
 import SymplecticGeometry.Analysis.Calculus.ContDiff.Piecewise
 import SymplecticGeometry.Analysis.Calculus.ContDiff.Prod
+import SymplecticGeometry.Analysis.SpecialFunctions.SignedSqrt
 import SymplecticGeometry.Analysis.SpecialFunctions.Sqrt
 import SymplecticGeometry.Order.Interval.Set.Piecewise
 
@@ -35,7 +37,9 @@ shapes on the set of `CylinderLeaves/OverR.lean`), `contDiffAt_apply_of_cylinder
 `monotoneOn_apply_of_cylinderLeafData` (the height `u ↦ ψ u rₐ` is smooth and nondecreasing
 past `u₀`: inside `[u₀, u₂]` by the clauses of the smoothing, and past `u₄`, where `ψ` is the
 continuation of the top leaf, `eq_leafContinuation_of_lt`). That the leaves tend to `∞` comes
-from their standard form far out (`Real.tendsto_atTop_of_eq_sqrt_mul_sq_add`).
+from their standard form far out (`Real.tendsto_atTop_of_eq_sqrt_mul_sq_add`). The same clauses
+give the bound `R / 8 + r₀ + δ` of `leafOverR_le` (`CylinderLeaves/RadiusBound.lean`) on the
+leaves over `R`, `leafOverR_le_of_cylinderLeafData`.
 
 The lemmas of `DerivSign.lean` ask `R_p` and `R_s` to be `C¹` and monotone on the whole line,
 while nothing in the data controls `ψ u` below `u₀`. But `R_p = R₀` on `[u₀, u_T]`, which
@@ -86,6 +90,35 @@ theorem isConvexShapeAt_of_cylinderLeafData (hδ : 0 ≤ δ)
     rw [hkeep u hu, gluedLeafFamily_of_le_one hu1]
     exact hχ _ (signedSqrt_mem_Icc_neg_eight_mul hδ ⟨hu₀.le, hu1⟩) r hr
   · exact hψ _ ⟨Ioo_subset_Icc_self hu, hr⟩
+
+/-- **The leaves over `R` lie below `R / 8 + r₀ + δ`, from the data.** Let `u₀ = -64 δ²` and
+`rₐ = 5 δ / 4`, and let the data satisfy the clauses of `eventually_exists_cylinderLeafData` that
+are hypotheses here, with `u₀ ≤ u₃' ≤ v` and `u₃' ≤ 1`. For `u ∈ (u₀, u₂)` and every height
+`R > ψ u rₐ`, `leafOverR ψ δ rₐ u₃' u R ≤ R / 8 + r₀ + δ`. This is `leafOverR_le`, whose
+remaining hypotheses the clauses give: the leaves are standard from `r₀` on up to `u₃'`, and
+the lowest leaf `ψ u₀ = χ (-8 δ)` is nonnegative. -/
+theorem leafOverR_le_of_cylinderLeafData {r₀ v : ℝ} (hδ : 0 < δ)
+    (hχ : ∀ ℓ ∈ Icc (-8 * δ) 1, ∀ r, δ < r → IsConvexShapeAt (χ ℓ) r)
+    (hχ₀ : ∀ r, χ (-8 * δ) r = √(64 * r ^ 2 - 64 * δ ^ 2)) (hr₀ : 3 * δ ≤ r₀)
+    (hu₀₃' : -64 * δ ^ 2 ≤ u₃') (hu₃' : u₃' ≤ 1) (hu₃'v : u₃' ≤ v)
+    (hvstd : ∀ u ∈ Icc (-64 * δ ^ 2) v, ∀ r, r₀ ≤ r → gluedLeafFamily χ u r = √(64 * r ^ 2 + u))
+    (hψ₂ : ContDiffOn ℝ ∞ (Function.uncurry ψ) (Icc (-64 * δ ^ 2) u₂ ×ˢ Ici (5 * δ / 4)))
+    (hψ₃ : ∀ x ∈ Icc (-64 * δ ^ 2) u₂ ×ˢ Ici (5 * δ / 4), 0 < deriv (fun u' ↦ ψ u' x.2) x.1)
+    (hψ₅ : ∀ x ∈ Icc (-64 * δ ^ 2) u₂ ×ˢ Ioi (5 * δ / 4), IsConvexShapeAt (ψ x.1) x.2)
+    (hkeep : ∀ u ≤ u₃', ψ u = gluedLeafFamily χ u) {u R : ℝ}
+    (hu : u ∈ Ioo (-64 * δ ^ 2) u₂) (hR : ψ u (5 * δ / 4) < R) :
+    leafOverR ψ δ (5 * δ / 4) u₃' u R ≤ R / 8 + r₀ + δ := by
+  have hsqrt : signedSqrt (-64 * δ ^ 2) = -8 * δ := by
+    rw [signedSqrt_of_nonpos (by nlinarith), show -(-64 * δ ^ 2) = (8 * δ) ^ 2 by ring,
+      Real.sqrt_sq (by linarith)]
+    ring
+  refine leafOverR_le (u₃ := u₃') hδ.le (by linarith) hψ₂ hψ₃
+    (isConvexShapeAt_of_cylinderLeafData hδ.le hχ hu₃' hψ₅ hkeep) (fun u' hu' r hr ↦ ?_)
+    (fun r _ ↦ ?_) le_rfl hu₀₃' (by linarith) hu hR.le fun _ ↦ hR
+  · rw [hkeep u' hu'.2]
+    exact hvstd u' ⟨hu'.1, hu'.2.trans hu₃'v⟩ r hr
+  · rw [hkeep _ hu₀₃', gluedLeafFamily_of_le_one (by nlinarith), hsqrt, hχ₀]
+    exact Real.sqrt_nonneg _
 
 /-- **The height of the leaves at `rₐ` is smooth past `u₀`.** If `ψ` is smooth on
 `[-64 δ², u₂] × [rₐ, ∞)` and is the glued family outside `[u₃, u₄] × [rₐ, γ]`, with

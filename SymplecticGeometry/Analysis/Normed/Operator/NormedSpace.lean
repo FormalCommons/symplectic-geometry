@@ -48,8 +48,7 @@ theorem mul_norm_sq_le_comp (e : E ≃SL[σ₁₂] F) {q : F → ℝ} {c : ℝ} 
   refine le_trans ?_ (hq (e u))
   have hu : ‖u‖ ≤ K * ‖e u‖ :=
     calc ‖u‖ = ‖(e.symm : F →SL[σ₂₁] E) (e u)‖ := by rw [coe_coe, symm_apply_apply]
-      _ ≤ ‖(e.symm : F →SL[σ₂₁] E)‖ * ‖e u‖ := ContinuousLinearMap.le_opNorm _ _
-      _ ≤ K * ‖e u‖ := by gcongr; linarith
+      _ ≤ K * ‖e u‖ := ContinuousLinearMap.le_of_opNorm_le _ (by linarith) _
   calc c / K ^ 2 * ‖u‖ ^ 2 ≤ c / K ^ 2 * (K * ‖e u‖) ^ 2 := by gcongr
     _ = c * ‖e u‖ ^ 2 := by field_simp
 

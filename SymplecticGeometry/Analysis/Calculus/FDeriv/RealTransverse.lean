@@ -7,9 +7,13 @@ module
 
 public import Mathlib.Analysis.Calculus.FDeriv.Basic
 
+import Mathlib.Analysis.Calculus.FDeriv.Add
 import Mathlib.Analysis.Calculus.FDeriv.Congr
+import Mathlib.Analysis.Calculus.FDeriv.Equiv
 import Mathlib.Analysis.Calculus.FDeriv.Linear
+import Mathlib.Analysis.Calculus.FDeriv.Mul
 import Mathlib.Analysis.Normed.Module.RCLike.Basic
+import SymplecticGeometry.Analysis.Normed.Operator.SmulAddSmulRight
 
 /-!
 # Quantitative real transversality to zero
@@ -40,6 +44,15 @@ which it is used.
   it holds when the derivative is bounded below by `η` on all of `K`;
   `SymplecticGeometry.IsRealTransverseOn.of_forall_norm_eq_one`: it suffices to bound it on unit
   vectors; `SymplecticGeometry.IsRealTransverseOn.of_subsingleton`: it holds on a trivial space.
+* `SymplecticGeometry.IsRealTransverseOn.comp_linearIsometryEquiv`: the predicate pulls back
+  along a linear isometry equivalence of the source, and
+  `SymplecticGeometry.isRealTransverseOn_comp_linearIsometryEquiv_iff`: it is invariant under
+  one, the set being pulled back.
+* `SymplecticGeometry.IsRealTransverseOn.smul_of_le_abs`: multiplying `u` by a real function
+  `g` with `m ≤ |g|` and `‖fderiv ℝ g‖ ≤ L` on `K` keeps the predicate, with the constant
+  `m ^ 2 / (m + L) * η`.
+* `SymplecticGeometry.IsRealTransverseOn.add_of_norm_le`: adding to `u` a map `t` with
+  `‖t‖ ≤ η / 4` and `‖fderiv ℝ t‖ ≤ η / 4` on `K` keeps the predicate, with the constant `η / 2`.
 * `ContinuousLinearMap.isRealTransverseOn`: a continuous linear map that is bounded below by
   `η` satisfies it on every set.
 
@@ -136,6 +149,63 @@ theorem IsRealTransverseOn.congr (h : IsRealTransverseOn η u K)
 theorem isRealTransverseOn_congr (hu : ∀ z ∈ K, u' =ᶠ[𝓝 z] u) :
     IsRealTransverseOn η u' K ↔ IsRealTransverseOn η u K :=
   ⟨fun h ↦ h.congr fun z hz ↦ (hu z hz).symm, fun h ↦ h.congr hu⟩
+
+/-- The predicate pulls back along a linear isometry equivalence `e` of the source: if `u` is
+real transverse to `0` on `K`, then so is `u ∘ e` on `e ⁻¹' K`. -/
+theorem IsRealTransverseOn.comp_linearIsometryEquiv {E' : Type*} [NormedAddCommGroup E']
+    [NormedSpace ℝ E'] (h : IsRealTransverseOn η u K) (e : E' ≃ₗᵢ[ℝ] E) :
+    IsRealTransverseOn η (u ∘ e) (e ⁻¹' K) := fun z hz hu v ↦ by
+  have := h (e z) hz hu (e v)
+  rw [LinearIsometryEquiv.norm_map] at this
+  rwa [← e.coe_toContinuousLinearEquiv, e.toContinuousLinearEquiv.comp_right_fderiv,
+    ContinuousLinearMap.comp_apply, ContinuousLinearEquiv.coe_coe]
+
+/-- The predicate is invariant under a linear isometry equivalence `e` of the source: `u ∘ e`
+is real transverse to `0` on `e ⁻¹' K` exactly when `u` is on `K`. -/
+theorem isRealTransverseOn_comp_linearIsometryEquiv_iff {E' : Type*} [NormedAddCommGroup E']
+    [NormedSpace ℝ E'] (e : E' ≃ₗᵢ[ℝ] E) :
+    IsRealTransverseOn η (u ∘ e) (e ⁻¹' K) ↔ IsRealTransverseOn η u K :=
+  ⟨fun h ↦ by simpa [Function.comp_def, Set.preimage_preimage] using
+    h.comp_linearIsometryEquiv e.symm, fun h ↦ h.comp_linearIsometryEquiv e⟩
+
+/-- Multiplication by a real function bounded below. If `g : E → ℝ` satisfies `m ≤ |g z|` and
+`‖fderiv ℝ g z‖ ≤ L` at the points `z` of `K`, where `g` and `u` are differentiable, and `u` is
+real transverse to `0` on `K` with constant `η`, then `fun z ↦ g z • u z` is real transverse
+to `0` on `K` with constant `m ^ 2 / (m + L) * η`. -/
+theorem IsRealTransverseOn.smul_of_le_abs {g : E → ℝ} {m L : ℝ} (h : IsRealTransverseOn η u K)
+    (hm : 0 < m) (hg : ∀ z ∈ K, DifferentiableAt ℝ g z)
+    (hu : ∀ z ∈ K, DifferentiableAt ℝ u z) (hgm : ∀ z ∈ K, m ≤ |g z|)
+    (hgL : ∀ z ∈ K, ‖fderiv ℝ g z‖ ≤ L) :
+    IsRealTransverseOn (m ^ 2 / (m + L) * η) (fun z ↦ g z • u z) K := fun z hz hz' v ↦ by
+  have hL : 0 ≤ L := (norm_nonneg _).trans (hgL z hz)
+  have hmL : 0 < m + L := by positivity
+  rcases lt_or_ge η 0 with hη | hη
+  · exact of_nonpos (mul_nonpos_of_nonneg_of_nonpos (by positivity) hη.le) z hz hz' v
+  have hη' : m ^ 2 / (m + L) * η * (m + L) = m ^ 2 * η := by field_simp
+  -- `m * ‖u z‖ ≤ ‖g z • u z‖ ≤ m ^ 2 / (m + L) * η ≤ m * η`, so `u z` is `η`-small
+  have hu' : ‖u z‖ ≤ η := by
+    rw [norm_smul, Real.norm_eq_abs] at hz'
+    refine le_of_mul_le_mul_left
+      ((mul_le_mul_of_nonneg_right (hgm z hz) (norm_nonneg _)).trans (hz'.trans ?_)) hm
+    nlinarith [mul_nonneg hη hL]
+  rw [fderiv_fun_smul (hg z hz) (hu z hz)]
+  exact ContinuousLinearMap.mul_norm_le_norm_smul_add_smulRight_apply hm
+    (by rw [Real.norm_eq_abs]; exact hgm z hz) (hgL z hz) hη'.le hz' (h z hz hu' v)
+
+/-- Small `C¹` perturbations. If `u` is real transverse to `0` on `K` with constant `η`, and at
+every point `z` of `K` the maps `u` and `t` are differentiable with `‖t z‖ ≤ η / 4` and
+`‖fderiv ℝ t z‖ ≤ η / 4`, then `u + t` is real transverse to `0` on `K` with constant `η / 2`. -/
+theorem IsRealTransverseOn.add_of_norm_le {t : E → F} (h : IsRealTransverseOn η u K)
+    (hu : ∀ z ∈ K, DifferentiableAt ℝ u z) (ht : ∀ z ∈ K, DifferentiableAt ℝ t z)
+    (ht₀ : ∀ z ∈ K, ‖t z‖ ≤ η / 4) (ht₁ : ∀ z ∈ K, ‖fderiv ℝ t z‖ ≤ η / 4) :
+    IsRealTransverseOn (η / 2) (u + t) K := fun z hz hz' v ↦ by
+  have hη : 0 ≤ η := by linarith [(norm_nonneg _).trans (ht₀ z hz)]
+  rw [Pi.add_apply] at hz'
+  have hu' : ‖u z‖ ≤ η := by linarith [ht₀ z hz, norm_sub_le_norm_add (u z) (t z)]
+  have hDu := h z hz hu' v
+  have hDt : ‖fderiv ℝ t z v‖ ≤ η / 4 * ‖v‖ := (fderiv ℝ t z).le_of_opNorm_le (ht₁ z hz) v
+  rw [fderiv_add (hu z hz) (ht z hz), add_apply]
+  nlinarith [norm_nonneg v, norm_sub_le_norm_add (fderiv ℝ u z v) (fderiv ℝ t z v)]
 
 end SymplecticGeometry
 
