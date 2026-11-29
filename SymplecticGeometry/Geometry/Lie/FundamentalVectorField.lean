@@ -8,7 +8,9 @@ module
 public import TauCeti.Geometry.Lie.FundamentalVectorField
 public import TauCeti.Geometry.Lie.FundamentalVectorField.Right
 import SymplecticGeometry.Geometry.Manifold.ContMDiff.MFDeriv
+import SymplecticGeometry.Geometry.Lie.Tangent.Power
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.Prod
+import TauCeti.Geometry.Manifold.Algebra.LieGroup
 
 /-!
 # Fundamental vector fields under equivariant maps
@@ -78,6 +80,12 @@ actions to a map equivariant along a homomorphism `φ : G →* K` differentiable
 `f (x • g) = f x • φ g`: the right fundamental vector field of `ξ` at `x` goes to that of
 `dφ₁ ξ` at `f x`. Its proof is the chain rule of Tau Ceti's lemma, applied once more to
 `φ`.
+
+`TauCeti.mfderiv_rightFundamentalVectorField_of_map_op_smul_zpow` is the case `φ = zpowGroupHom k`
+for a commutative Lie group `G`: a map with `f (x • g) = f x • g ^ k` multiplies the right
+fundamental vector fields by `k`, since the differential of `zpowGroupHom k` at `1` is
+multiplication by `k` (`MonoidHom.groupLieAlgebraMap_zpowGroupHom`, in
+`SymplecticGeometry.Geometry.Lie.Tangent.Power`).
 
 `TauCeti.mfderiv_linearEquiv_apply_adjointContinuousLinearMap` is the equivariance of the
 fundamental vector fields for a linear representation `rep : G →* V ≃ₗ[ℝ] V` that is jointly
@@ -384,6 +392,46 @@ theorem _root_.MonoidHom.mfderiv_rightFundamentalVectorField_of_map_op_smul (φ 
 end TauCeti
 
 end RightAlongHom
+
+section RightZPow
+
+namespace TauCeti
+
+open MulOpposite
+
+variable {𝕜 : Type*} [NontriviallyNormedField 𝕜]
+  {E : Type*} [NormedAddCommGroup E] [NormedSpace 𝕜 E]
+  {H : Type*} [TopologicalSpace H] {I : ModelWithCorners 𝕜 E H}
+  {G : Type*} [TopologicalSpace G] [ChartedSpace H G] [CommGroup G] [LieGroup I 1 G]
+  {E' : Type*} [NormedAddCommGroup E'] [NormedSpace 𝕜 E']
+  {H' : Type*} [TopologicalSpace H'] {I' : ModelWithCorners 𝕜 E' H'}
+  {M : Type*} [TopologicalSpace M] [ChartedSpace H' M] [MulAction Gᵐᵒᵖ M]
+  {E'' : Type*} [NormedAddCommGroup E''] [NormedSpace 𝕜 E'']
+  {H'' : Type*} [TopologicalSpace H''] {I'' : ModelWithCorners 𝕜 E'' H''}
+  {N : Type*} [TopologicalSpace N] [ChartedSpace H'' N] [MulAction Gᵐᵒᵖ N]
+
+/-- **Maps of weight `k` scale the right fundamental vector fields by `k`.** Let a commutative Lie
+group `G` act on the right on `M` and on `N`, and let `f : M → N` satisfy
+`f (x · g) = f x · g ^ k` for every `g`. If `f` is differentiable at `x` and the orbit maps of
+`x` and `f x` are differentiable at `1`, then `df_x` sends the right fundamental vector field of
+`ξ` at `x` to `k` times that at `f x`. -/
+theorem mfderiv_rightFundamentalVectorField_of_map_op_smul_zpow {f : M → N} {x : M} {k : ℤ}
+    (hf : MDifferentiableAt I' I'' f x)
+    (horbit : MDifferentiableAt I I' (fun g : G ↦ op g • x) 1)
+    (horbit' : MDifferentiableAt I I'' (fun g : G ↦ op g • f x) 1)
+    (hfx : ∀ g : G, f (op g • x) = op (g ^ k) • f x) (ξ : GroupLieAlgebra I G) :
+    mfderiv I' I'' f x (rightFundamentalVectorField I' ξ x) =
+      (k : 𝕜) • rightFundamentalVectorField I'' ξ (f x) := by
+  rw [(zpowGroupHom k).mfderiv_rightFundamentalVectorField_of_map_op_smul
+      (((contMDiff_zpow (n := 1) k).mdifferentiableAt one_ne_zero).congr_of_eventuallyEq
+        (.of_forall (zpowGroupHom_apply k)))
+      hf horbit horbit' (fun g ↦ by rw [zpowGroupHom_apply, hfx]),
+    MonoidHom.groupLieAlgebraMap_zpowGroupHom, smul_apply,
+    ContinuousLinearMap.id_apply, rightFundamentalVectorField_smul, Pi.smul_apply]
+
+end TauCeti
+
+end RightZPow
 
 section Commutative
 
