@@ -35,6 +35,9 @@ Facts about real inner product spaces that complement Mathlib's
 * `eq_real_inner_smul_add_real_inner_I_smul_smul`: on such a space of complex dimension one,
   `u` and `i • u` form a real orthonormal basis for a unit vector `u`, so every vector is
   `w = ⟪u, w⟫ • u + ⟪i • u, w⟫ • i • u`.
+* `real_inner_I_smul_smul_add_smul`: for a unit vector `u` and real numbers `a`, `b`, `c`, `d`,
+  `⟪i • (a • u + b • i • u), c • u + d • i • u⟫ = a * d - b * c`: in the real orthonormal pair
+  `u`, `i • u`, this is the area form.
 * `one_sub_sq_mul_le_real_inner_neg_of_norm_add_le_mul_norm_sub`: if `‖p + q‖ ≤ κ ‖p - q‖`, then
   `(1 - κ²) (‖p‖² + ‖q‖²) ≤ 2 (1 + κ²) ⟪p, -q⟫`. It is the linear algebra behind the pointwise
   estimate in the proof of Lemma 12 of [Giroux2017], Section B. Like Mathlib's `norm_add_sq_real`,
@@ -176,6 +179,22 @@ theorem eq_real_inner_smul_add_real_inner_I_smul_smul (hL : Module.finrank ℂ L
   rw [h₁, h₂, ← hr, ← hr, smul_smul, ← add_smul]
   congr 1
   apply Complex.ext <;> simp
+
+/-- In a complex normed space whose norm comes from a real inner product, let `u` be a unit
+vector. For real numbers `a`, `b`, `c`, `d`,
+`⟪i • (a • u + b • i • u), c • u + d • i • u⟫ = a * d - b * c`. -/
+theorem real_inner_I_smul_smul_add_smul {u : L} (hu : ‖u‖ = 1) (a b c d : ℝ) :
+    ⟪Complex.I • (a • u + b • Complex.I • u), c • u + d • Complex.I • u⟫ = a * d - b * c := by
+  have h1 : ⟪u, u⟫ = 1 := by rw [real_inner_self_eq_norm_sq, hu, one_pow]
+  have h2 : ⟪Complex.I • u, Complex.I • u⟫ = 1 := by
+    rw [real_inner_self_eq_norm_sq, norm_smul, Complex.norm_I, one_mul, hu, one_pow]
+  have h3 : ⟪Complex.I • u, u⟫ = 0 := real_inner_I_smul_self_eq_zero u
+  have h4 : ⟪u, Complex.I • u⟫ = 0 := by rw [real_inner_comm, h3]
+  rw [smul_add, smul_comm Complex.I a, smul_comm Complex.I b, smul_smul, Complex.I_mul_I,
+    neg_one_smul, smul_neg]
+  simp only [inner_add_left, inner_add_right, inner_neg_left, real_inner_smul_left,
+    real_inner_smul_right, h1, h2, h3, h4]
+  ring
 
 end ComplexScalars
 

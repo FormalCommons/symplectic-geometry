@@ -19,6 +19,7 @@ import SymplecticGeometry.Geometry.Manifold.ContMDiff.Dual
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Wedge.Smooth.Leibniz
 import SymplecticGeometry.Geometry.Manifold.FiberBundle.Principal.Connection.Basic
 import SymplecticGeometry.Geometry.Manifold.IsManifold.Basic
+import SymplecticGeometry.Geometry.Symplectic.Hamiltonian.MomentMap.Equivariant
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.Prod
 import TauCeti.Data.Fin.VecNotation
 
@@ -88,7 +89,8 @@ equivariance of `A` and of `μ`, and the invariance of `σ`, which Tau Ceti's mo
 do not include. The expression in terms of the curvature (`weinsteinForm_apply`) needs only the
 moment map condition and its infinitesimal equivariance, `σ(X_ξ, X_η) = -μ(⁅ξ, η⁆)`, which
 Tau Ceti derives from equivariance
-(`TauCeti.SmoothTwoForm.IsEquivariantMomentMap.momentCocycle_eq_zero`).
+(`TauCeti.SmoothTwoForm.IsEquivariantMomentMap.momentCocycle_eq_zero`), read on fundamental
+vector fields in `TauCeti.SmoothTwoForm.IsEquivariantMomentMap.eval₂_fundamentalVectorField`.
 The connection form takes its values in the model space `EG` of `G`, which is `𝔤` by definition,
 and the moment map is paired with it through `momentMapCLM`, with values in `EG →L[ℝ] ℝ`.
 
@@ -261,14 +263,10 @@ theorem weinsteinForm_apply [CompleteSpace EF] [MulAction G F] [ContMDiffSMul IG
         μ p.2 ((gaugeCurvature (GroupLieAlgebra.bracketL IG G) A).val p.1
           ![(Manifold.tangentSpaceProdEquiv p w₁).1, (Manifold.tangentSpaceProdEquiv p w₂).1]) := by
   -- Infinitesimal equivariance: `σ(X_ξ, X_η) = -μ(⁅ξ, η⁆)`.
-  have hc := SmoothTwoForm.momentCocycle_eq_zero_iff.1 (hμ.momentCocycle_eq_zero p.2)
+  have hc := hμ.eval₂_fundamentalVectorField p.2
     (A.val p.1 ![(Manifold.tangentSpaceProdEquiv p w₁).1])
     (A.val p.1 ![(Manifold.tangentSpaceProdEquiv p w₂).1])
   simp only [LinearMap.neg_apply] at hc
-  rw [InfinitesimalAction.fundamental_apply (I' := IF) (M := F)
-      (A.val p.1 ![(Manifold.tangentSpaceProdEquiv p w₁).1]),
-    InfinitesimalAction.fundamental_apply (I' := IF) (M := F)
-      (A.val p.1 ![(Manifold.tangentSpaceProdEquiv p w₂).1])] at hc
   rw [weinsteinForm_def, SmoothBundleForm.add_apply, ContinuousAlternatingMap.add_apply,
     mextDerivₗ_momentPairing_apply,
     gaugeCurvature_val _ (fun a b ↦ GroupLieAlgebra.bracketL_swap b a)]

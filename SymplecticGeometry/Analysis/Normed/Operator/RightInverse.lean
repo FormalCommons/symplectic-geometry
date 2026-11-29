@@ -23,6 +23,8 @@ right inverse of norm at most `c⁻¹`.
 ## Main definitions and results
 
 * `ContinuousLinearMap.rightInverseNorm`: the least norm of a right inverse.
+* `ContinuousLinearMap.le_rightInverseNorm`: a lower bound on the norms of all right inverses of a
+  map that has one is a lower bound on `rightInverseNorm f`.
 * `ContinuousLinearMap.inv_norm_le_rightInverseNorm`: on a nontrivial target, a map with a right
   inverse has `‖f‖⁻¹ ≤ rightInverseNorm f`.
 * `ContinuousLinearMap.exists_rightInverse_norm_eq`: in finite dimension, a map with a right
@@ -97,15 +99,22 @@ theorem isClosed_setOf_comp_eq_id (f : E →L[𝕜] F) :
     IsClosed {g : F →L[𝕜] E | f ∘L g = ContinuousLinearMap.id 𝕜 F} :=
   isClosed_eq (compL 𝕜 F E F f).continuous continuous_const
 
+/-- **A lower bound on every right inverse bounds the least norm from below.** If `f` has a right
+inverse and every right inverse `g` of `f` has `c ≤ ‖g‖`, then `c ≤ rightInverseNorm f`. -/
+theorem le_rightInverseNorm {f : E →L[𝕜] F} {c : ℝ}
+    (hf : ∃ g : F →L[𝕜] E, f ∘L g = ContinuousLinearMap.id 𝕜 F)
+    (h : ∀ g : F →L[𝕜] E, f ∘L g = ContinuousLinearMap.id 𝕜 F → c ≤ ‖g‖) :
+    c ≤ rightInverseNorm f := by
+  obtain ⟨g₀, hg₀⟩ := hf
+  rw [rightInverseNorm_def]
+  exact (le_infDist ⟨g₀, hg₀⟩).2 fun g hg ↦ by rw [dist_zero_left]; exact h g hg
+
 /-- **A right inverse has norm at least the reciprocal of the norm of the map**, on a nontrivial
 target: if `f` has a right inverse, then `‖f‖⁻¹ ≤ rightInverseNorm f`. -/
 theorem inv_norm_le_rightInverseNorm [Nontrivial F] {f : E →L[𝕜] F}
     (hf : ∃ g : F →L[𝕜] E, f ∘L g = ContinuousLinearMap.id 𝕜 F) :
     ‖f‖⁻¹ ≤ rightInverseNorm f := by
-  rw [rightInverseNorm_def]
-  obtain ⟨g₀, hg₀⟩ := hf
-  refine (le_infDist ⟨g₀, hg₀⟩).2 fun g (hg : f ∘L g = ContinuousLinearMap.id 𝕜 F) ↦ ?_
-  rw [dist_zero_left]
+  refine le_rightInverseNorm hf fun g hg ↦ ?_
   rcases (norm_nonneg f).eq_or_lt with hf0 | hf0
   · rw [← hf0, inv_zero]
     exact norm_nonneg g
@@ -182,11 +191,8 @@ theorem inv_rightInverseNorm_comp_le {E' F' : Type*} [NormedAddCommGroup E'] [No
     by_contra hK
     have := (hle hh₀).trans (mul_nonpos_of_nonpos_of_nonneg (not_lt.1 hK) (norm_nonneg h₀))
     exact hpos.not_ge this
-  have h' : rightInverseNorm f / K ≤ rightInverseNorm f' := by
-    rw [rightInverseNorm_def]
-    refine (le_infDist ⟨h₀, hh₀⟩).2 fun h (hh : f' ∘L h = _) ↦ ?_
-    rw [dist_zero_left, div_le_iff₀' hK]
-    exact hle hh
+  have h' : rightInverseNorm f / K ≤ rightInverseNorm f' :=
+    le_rightInverseNorm ⟨h₀, hh₀⟩ fun h hh ↦ (div_le_iff₀' hK).2 (hle hh)
   calc (rightInverseNorm f')⁻¹ ≤ (rightInverseNorm f / K)⁻¹ :=
         inv_anti₀ (div_pos hpos hK) h'
     _ = K * (rightInverseNorm f)⁻¹ := by rw [inv_div, div_eq_mul_inv]
