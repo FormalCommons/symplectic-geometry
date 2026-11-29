@@ -64,14 +64,19 @@ A reduction of the structure group of `A` from `H` to a subgroup `K` is an atlas
   structure group `H` for every subgroup `H`, since its coordinate changes are the identity.
 * `TauCeti.AssociatedBundle.hasStructureGroup_mapFiberAtlas`: the atlas of an associated bundle
   has structure group any subgroup containing the action of its structure group.
+* `Bundle.Trivialization.IsContMDiffCoordChangeMem.exists_coe_eq_coordChange_contMDiffOn`: the
+  coordinate changes between two smooth trivializations compatible with `A` through `K` are a
+  family in `K`, smooth jointly in the base and fibre points, with a smooth inverse family.
 * `Bundle.Trivialization.IsContMDiffCoordChangeMem.transFiberwiseHomeomorph`: following such a
   trivialization by the inverse of a smooth homeomorphism `(x, v) ↦ (x, χ x v)` of `U × Z` with
   `χ x ∈ K` keeps the three properties.
 
 ## Implementation notes
 
-Transitivity goes through the chart of the middle atlas at the point itself, with Mathlib's
-`Bundle.Trivialization.coordChange_coordChange`. The coordinate changes of an associated bundle are
+A coordinate change between two trivializations compatible with `A` goes through the chart of
+`A` at the point itself, with Mathlib's `Bundle.Trivialization.coordChange_coordChange`.
+Transitivity applies this to a chart of the first atlas and a chart of the third, which are both
+compatible with the middle atlas. The coordinate changes of an associated bundle are
 Tau Ceti's `TauCeti.AssociatedBundle.coordChange_trivializationAt`.
 
 ## References
@@ -219,13 +224,8 @@ theorem CoordChangeMem.symm (h : A.CoordChangeMem A' H) : A'.CoordChangeMem A H 
 /-- Compatibility through `H` is transitive: a coordinate change from `A` to `A''` over `x` is the
 composite of those through the chart of `A'` at `x`. -/
 theorem CoordChangeMem.trans (h : A.CoordChangeMem A' H) (h' : A'.CoordChangeMem A'' H) :
-    A.CoordChangeMem A'' H := by
-  intro b b'' x hb hb''
-  obtain ⟨φ, hφH, hφ⟩ := h b x x hb (A'.mem_baseSet_trivAt x)
-  obtain ⟨ψ, hψH, hψ⟩ := h' x b'' x (A'.mem_baseSet_trivAt x) hb''
-  refine ⟨ψ * φ, mul_mem hψH hφH, funext fun v ↦ ?_⟩
-  rw [Diffeomorph.coe_mul, comp_apply, hφ, hψ,
-    Trivialization.coordChange_coordChange _ _ _ hb (A'.mem_baseSet_trivAt x)]
+    A.CoordChangeMem A'' H :=
+  fun b b'' _ hb hb'' ↦ (h b).exists_mem_coe_eq_coordChange (h'.symm b'') hb hb''
 
 /-- Every chart of an atlas with structure group `H` is compatible with the atlas through `H`. -/
 theorem HasStructureGroup.coordChangeMem_trivAt (h : A.HasStructureGroup H) (b : B) :
@@ -347,6 +347,40 @@ theorem Bundle.Trivialization.IsContMDiffCoordChangeMem.glueOfEqOn
     (e.glueOfEqOn e' hU hU' hUe hUe' heq).IsContMDiffCoordChangeMem I J A K :=
   ⟨he.isContMDiff.glueOfEqOn hU hU' hUe hUe' heq he'.isContMDiff,
     he.coordChangeMem.glueOfEqOn hU hU' hUe hUe' heq he'.coordChangeMem⟩
+
+/-- The coordinate changes between two smooth trivializations `e` and `e'` compatible with `A`
+through `K` form a family `g : B → K`: over every point `x` of both base sets, `g x` is the
+coordinate change from `e` to `e'` and `(g x)⁻¹` the one from `e'` to `e`. The maps
+`(x, v) ↦ g x v` and `(x, v) ↦ (g x)⁻¹ v` are smooth over the overlap of the base sets. -/
+theorem Bundle.Trivialization.IsContMDiffCoordChangeMem.exists_coe_eq_coordChange_contMDiffOn
+    {e' : Trivialization Z p} (he : e.IsContMDiffCoordChangeMem I J A K)
+    (he' : e'.IsContMDiffCoordChangeMem I J A K) :
+    ∃ g : B → K, (∀ x ∈ e.baseSet ∩ e'.baseSet,
+        ⇑(g x : Z ≃ₘ⟮IZ, IZ⟯ Z) = e.coordChange e' x ∧
+          ⇑((g x)⁻¹ : Z ≃ₘ⟮IZ, IZ⟯ Z) = e'.coordChange e x) ∧
+      ContMDiffOn (J.prod IZ) IZ ∞ (fun q : B × Z ↦ (g q.1 : Z ≃ₘ⟮IZ, IZ⟯ Z) q.2)
+        ((e.baseSet ∩ e'.baseSet) ×ˢ univ) ∧
+      ContMDiffOn (J.prod IZ) IZ ∞ (fun q : B × Z ↦ ((g q.1)⁻¹ : Z ≃ₘ⟮IZ, IZ⟯ Z) q.2)
+        ((e.baseSet ∩ e'.baseSet) ×ˢ univ) := by
+  have hg (x : B) : ∃ k : K, x ∈ e.baseSet ∩ e'.baseSet →
+      ⇑(k : Z ≃ₘ⟮IZ, IZ⟯ Z) = e.coordChange e' x := by
+    by_cases hx : x ∈ e.baseSet ∩ e'.baseSet
+    · obtain ⟨k, hk, hk'⟩ := he.coordChangeMem.exists_mem_coe_eq_coordChange he'.coordChangeMem
+        hx.1 hx.2
+      exact ⟨⟨k, hk⟩, fun _ ↦ hk'⟩
+    · exact ⟨1, fun h ↦ absurd h hx⟩
+  choose g hg using hg
+  have hg' (x : B) (hx : x ∈ e.baseSet ∩ e'.baseSet) :
+      ⇑((g x)⁻¹ : Z ≃ₘ⟮IZ, IZ⟯ Z) = e'.coordChange e x := by
+    rw [Diffeomorph.coe_inv, ← Diffeomorph.toEquiv_coe_symm]
+    exact Trivialization.symm_eq_coordChange_of_eq_coordChange hx.1 hx.2
+      (by rw [Diffeomorph.coe_toEquiv, hg x hx])
+  refine ⟨g, fun x hx ↦ ⟨hg x hx, hg' x hx⟩, ?_, ?_⟩
+  · exact (e.contMDiffOn_coordChange_uncurry e' he.isContMDiff.contMDiffOn_symm
+      he'.isContMDiff.contMDiffOn).congr fun q hq ↦ by rw [hg q.1 hq.1]
+  · exact ((e'.contMDiffOn_coordChange_uncurry e he'.isContMDiff.contMDiffOn_symm
+      he.isContMDiff.contMDiffOn).mono (prod_mono (inter_comm _ _).subset subset_rfl)).congr
+        fun q hq ↦ by rw [hg' q.1 hq.1]
 
 /-- Let `e` be a smooth trivialization compatible with `A` through `K`, `U` an open subset of its
 base set, and `Φ` a homeomorphism of `U × Z` of the form `Φ (x, v) = (x, χ x v)` for a family
