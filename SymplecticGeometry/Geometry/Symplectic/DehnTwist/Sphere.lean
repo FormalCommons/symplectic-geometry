@@ -137,7 +137,7 @@ To change the profile, both profiles are read with the larger of their two radii
 (`IsTwistProfile.mono`, `modelTwist_congr`).
 `exists_isCompactlySupportedHamiltonian_modelTwist` joins their model twists by a diffeotopy of
 `T*Sⁿ` that preserves `ω_can` and fixes `{z | r ≤ μ z}`. Its time slices are injective, so they
-map `U` onto itself (`TauCeti.Diffeotopy.timeSlice_mem_iff_of_forall_notMem`); it restricts to
+map `U` onto itself (`TauCeti.Diffeotopy.timeSlice_apply_mem_iff_of_forall_notMem`); it restricts to
 `U` (`TauCeti.Diffeotopy.subtype`), and Tau Ceti's `TauCeti.Diffeotopy.exists_extend_of_isCompact`
 carries it along `ι` to `M`. Its slices preserve `σ` by
 `mem_diffeomorphStabilizer_of_semiconj_cotangent`, as the twist does.
@@ -453,7 +453,7 @@ theorem exists_diffeotopy_dehnTwist_eq_of_isTwistProfile [IsManifold I ∞ M]
   -- The diffeotopy maps `U` onto itself, so it restricts to `U`, and `ι` carries it to `M`.
   have hΦ₀U (t) (z : 𝕋 n) : z ∈ U ↔ Φ₀ (t, z) ∈ U := by
     rw [← Diffeotopy.timeSlice_apply]
-    exact (Diffeotopy.timeSlice_mem_iff_of_forall_notMem (hΦ₀K t) hU z).symm
+    exact (Diffeotopy.timeSlice_apply_mem_iff_of_forall_notMem (hΦ₀K t) hU z).symm
   let Ψ := Φ₀.subtype U hΦ₀U
   obtain ⟨Φ, hΦι, hΦK⟩ := Ψ.exists_extend_of_isCompact (χ := fun z : U ↦ (ι z : M))
     ι.isLocalDiffeomorph_subtypeVal_comp
