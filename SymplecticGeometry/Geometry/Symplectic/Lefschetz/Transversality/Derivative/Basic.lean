@@ -343,7 +343,7 @@ theorem quotientDelReading_eq_zero_iff [DecidableEq ι] {k : ℕ} {x : M}
   rw [Complex.toLinearMap_smulIEquiv_eq_ofComplexModule] at hℓJ
   have hdi (i : ι) : D.quotientDelReading k x s z i =
       ℓ (complexToRealEuclideanIsometry ι (EuclideanSpace.single i 1)) := by
-    rw [quotientDelReading_def, PiLp.toLp_apply]
+    rw [quotientDelReading_def, PiLp.toLp_apply, flatDelWith_def]
   have hdel : D.quotientDelReading k x s z = 0 ↔ ℓ = 0 := by
     refine ⟨fun h0 ↦ eq_zero_of_forall_apply_complexToRealEuclideanIsometry_single_eq_zero hJ hℓJ
       fun i ↦ ?_, fun h0 ↦ ?_⟩
