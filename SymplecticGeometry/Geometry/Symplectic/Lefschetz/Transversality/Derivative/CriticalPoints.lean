@@ -18,7 +18,6 @@ import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.ChartCha
 import TauCeti.Analysis.SpecialFunctions.Pow.Real
 import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.ModelDbar
 import SymplecticGeometry.Analysis.Calculus.InverseFunctionTheorem.ZeroInBall
-import SymplecticGeometry.Geometry.Symplectic.Weinstein.Complement.Transversality.Basic
 
 /-!
 # Critical points of the pencil quotient
@@ -29,8 +28,8 @@ holomorphic sequences of sections. It bounds `∂̄` of the quotient where the p
 is not small and its first component carries a fixed share of its norm, shows that `∂`
 dominates `∂̄` where the pair is small and uniformly transverse, and proves estimates on the
 reading `u = D.quotientDelReading k y (s k)` of `∂` of the quotient in the chart centred at a
-point `y` where `∂̄` dominates, from which the quotient has a unique critical point in that
-chart near `y`: the counterparts for the pencil quotient of the results of
+point `y` where `∂̄` dominates, from which `∂` of the quotient has a unique zero in that chart
+near `y`: the counterparts for the pencil quotient of the results of
 `Weinstein/Complement/Transversality/Zeros.lean` for a single section.
 
 ## Main results
@@ -701,7 +700,6 @@ theorem IsAsymptoticallyHolomorphic.exists_norm_fderiv_quotientDelReading_sub_le
   gcongr
   linarith
 
-omit [RiemannianBundle (fun x : M ↦ TangentSpace I x)] in
 /-- **Where `∂̄` dominates, the derivative of the reading of `∂` of the pencil quotient is bounded
 below.** Let `M` be boundaryless with the metric `g(v, w) = σ(v, J w)`, `ρ₀ > 0`, let the pair
 `s` of asymptotically holomorphic sequences be uniformly transverse in the sense of `∂` of the
@@ -710,7 +708,7 @@ every point `y` with `η ≤ ‖s k y‖ ≤ 2 * ‖(s k y).1‖` where `κ * �
 at `0` of the reading `u` of `∂f` in the chart centred at `y` satisfies
 `η' / 2 * ‖v‖ ≤ ‖fderiv ℝ u 0 v‖` for every `v`. -/
 theorem IsUniformlyTransverseQuotientDel.eventually_mul_norm_le_norm_fderiv_quotientDelReading
-    [RiemannianBundle (fun x : M ↦ TangentSpace I x)] [I.Boundaryless]
+    [I.Boundaryless]
     (hg : ∀ (y : M) (v w : TangentSpace I y), inner ℝ v w = σ.eval₂ y v (J y w))
     (hρ₀ : 0 < ρ₀) {η η' κ : ℝ} (hη : 0 < η) (hη' : 0 < η') (hκ : 0 < κ)
     {s : ∀ k : ℕ, Π y, PowerBundle P k y × PowerBundle P k y}
@@ -733,7 +731,7 @@ theorem IsUniformlyTransverseQuotientDel.eventually_mul_norm_le_norm_fderiv_quot
   intro v
   linarith [h v]
 
-/-- **A unique critical point of the pencil quotient in the chart centred at a point where `∂̄`
+/-- **A unique zero of `∂` of the pencil quotient in the chart centred at a point where `∂̄`
 dominates.** Let `M` be a Hausdorff boundaryless manifold with the metric `g(v, w) = σ(v, J w)`
 of a compatible pair, `α` a connection form and `ρ₀ > 0`, let the pair `s` of asymptotically
 holomorphic sequences be uniformly transverse in the sense of `∂` of the pencil quotient with
@@ -775,7 +773,7 @@ theorem IsUniformlyTransverseQuotientDel.exists_eventually_delFunction_chart_sym
   have hy₀ : η / 2 ≤ ‖(s k y).1‖ := by linarith
   have hrR' : Metric.closedBall (0 : StdSpace ι) (min R 1) ⊆ Metric.closedBall 0 R :=
     Metric.closedBall_subset_closedBall (min_le_left _ _)
-  -- On the ball of radius `r`, the zeros of the reading are the critical points of the quotient.
+  -- On the ball of radius `r`, the zeros of the reading are the zeros of `∂` of the quotient.
   have hzero (z : StdSpace ι) (hz : z ∈ Metric.closedBall (0 : StdSpace ι) r) :
       D.quotientDelReading k y (s k) z = 0 ↔
         J.delFunction (pencilQuotient k (s k)) ((D.chart k y).symm z) = 0 := by
