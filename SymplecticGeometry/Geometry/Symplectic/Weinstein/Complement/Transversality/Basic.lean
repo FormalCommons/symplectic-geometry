@@ -375,11 +375,7 @@ theorem norm_delReading_zero_eq_norm_modelDel {k : ℕ} (hk : k₀ ≤ k) (x : M
     ‖D.delReading k x s 0‖ = ‖modelDel (D.reading k x s) 0‖ := by
   have hdel : D.delReading k x s 0 = stdFrameCoords ι ℂ (modelDel (D.reading k x s) 0) := by
     rw [delReading_def, Function.comp_apply, D.modelDelWith_chartPushforward_zero hk]
-  have hJ₀ := isComplexLinear_ofComplexModule_complexLinearPartContinuousLinearMap
-    stdComplexStructureCLM_mul_self (modelConnection (D.reading k x s) 0)
-  rw [← modelDelWith_def (fun _ ↦ stdComplexStructureCLM ι),
-    ← modelDel_def, coe_stdComplexStructureCLM] at hJ₀
-  rw [hdel, norm_stdFrameCoords_of_isComplexLinear hJ₀]
+  rw [hdel, norm_stdFrameCoords_modelDel]
 
 /-- **The derivative of the model `∂` at the centre.** On a boundaryless manifold with `ρ₀ > 0`
 there is a constant `K ≥ 0`, independent of `k`, of the centre `x` and of the section `s`, with
