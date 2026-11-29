@@ -199,15 +199,20 @@ theorem setOf_completionHeight_eq {c : ℝ} (hc : -h.collarWidth / 4 ≤ c) :
   · rintro ⟨q, ⟨hq, -⟩, rfl⟩
     exact (completionHeight_completionEnd (hc.trans_eq hq.symm)).trans hq
 
+/-- The sublevel `{f ≤ 0}` of `f = completionHeight` is the image of `W`. -/
+theorem setOf_completionHeight_nonpos :
+    {z | h.completionHeight z ≤ 0} = range h.toCompletion := by
+  have hab : -h.collarWidth / 2 < -h.collarWidth / 4 := by linarith [h.collarWidth_pos]
+  have hc : -h.collarWidth / 4 ≤ 0 := by linarith [h.collarWidth_pos]
+  rw [completionHeight_def]
+  exact h.setOf_endCoordComp_nonpos fun _ _ ↦ by
+    rw [le_iff_lt_or_eq, le_iff_lt_or_eq, smoothLowerTruncation_lt_iff hab hc,
+      smoothLowerTruncation_eq_iff hab hc]
+
 /-- On the image of `W`, the function `completionHeight` is at most `0`. -/
 theorem completionHeight_toCompletion_nonpos (p : W) :
-    h.completionHeight (h.toCompletion p) ≤ 0 := by
-  have hε := h.collarWidth_pos
-  by_cases hp : h.toCompletion p ∈ h.completionEnd '' (Ici (-h.collarWidth / 4) ×ˢ univ)
-  · obtain ⟨q, ⟨hq, -⟩, hqp⟩ := hp
-    rw [← hqp, completionHeight_completionEnd hq]
-    exact ((h.completionEnd_eq_toCompletion_iff (by linarith [mem_Ici.1 hq])).1 hqp).1
-  · exact (completionHeight_neg_of_notMem hp).le
+    h.completionHeight (h.toCompletion p) ≤ 0 :=
+  (setOf_completionHeight_nonpos (h := h)).ge (mem_range_self p)
 
 /-- At the image of an interior point of `W`, the function `completionHeight` is negative. -/
 theorem completionHeight_toCompletion_neg {p : W} (hp : p ∈ (𝓡∂ (n + 1)).interior W) :
@@ -236,14 +241,6 @@ theorem setOf_completionHeight_le {T : ℝ} (hT : 0 ≤ T) :
     · exact (completionHeight_toCompletion_nonpos p).trans hT
     · rw [mem_ofPred_eq, completionHeight_completionEnd (by linarith [h.collarWidth_pos, hq.1])]
       exact hq.2
-
-/-- The sublevel `{f ≤ 0}` of `f = completionHeight` is the image of `W`. -/
-theorem setOf_completionHeight_nonpos :
-    {z | h.completionHeight z ≤ 0} = range h.toCompletion := by
-  rw [setOf_completionHeight_le le_rfl, union_eq_left]
-  rintro _ ⟨q, ⟨hq, -⟩, rfl⟩
-  rw [show q = (0, q.2) from Prod.ext (le_antisymm hq.2 hq.1) rfl, completionEnd_zero]
-  exact mem_range_self _
 
 /-- For `T ≥ 0`, the strict sublevel `{f < T}` of `f = completionHeight` is the image of the
 interior of `W` together with the slab `[0, T) × ∂W` of the end. -/
