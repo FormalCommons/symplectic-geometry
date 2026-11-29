@@ -298,9 +298,7 @@ include A in
 /-- The projection of an atlas is continuous, since each trivialization of the atlas makes it
 continuous on its open source; the analogue of Mathlib's `FiberBundle.continuous_proj`. -/
 theorem continuous_proj : Continuous proj :=
-  continuous_iff_continuousAt.2 fun z ↦
-    (A.trivAt (proj z)).continuousAt_proj ((A.trivAt (proj z)).mem_source.2
-      (A.mem_baseSet_trivAt (proj z)))
+  continuous_of_forall_exists_trivialization fun b ↦ ⟨A.trivAt b, A.mem_baseSet_trivAt b⟩
 
 include A in
 /-- If the total space of an atlas with a nonempty model fibre is compact, then so is the base,
