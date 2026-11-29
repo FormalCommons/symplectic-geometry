@@ -195,9 +195,7 @@ theorem isContMDiff_clutchingSphereTrivialization (i : Bool) :
     (clutchingSphereTrivialization φ k i).IsContMDiff ∞ 𝓘(ℝ, EM) 𝓘(ℝ, ℂ)
       (𝓘(ℝ, EM).prod 𝓘(ℝ, ℂ)) := by
   rw [clutchingSphereTrivialization_def]
-  have h := contMDiffOn_clutchingUnitFrame φ k i
-  exact ⟨AssociatedBundle.contMDiffOn_trivializationOfSection h,
-    AssociatedBundle.contMDiffOn_trivializationOfSection_symm h⟩
+  exact AssociatedBundle.isContMDiff_trivializationOfSection (contMDiffOn_clutchingUnitFrame φ k i)
 
 /-- **The clutching map of the sphere bundle of a clutching line bundle.** Over the overlap of the
 charts, the coordinate change from the trivialization over the complement of the disc (the chart
