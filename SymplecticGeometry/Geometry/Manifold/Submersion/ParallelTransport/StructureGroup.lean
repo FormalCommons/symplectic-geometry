@@ -8,6 +8,7 @@ module
 public import SymplecticGeometry.Geometry.Manifold.Submersion.ParallelTransport.Smooth
 public import SymplecticGeometry.Geometry.Manifold.FiberBundle.StructureGroup
 public import TauCeti.Geometry.Diffeomorphism.Topology
+import SymplecticGeometry.Geometry.Diffeomorphism.Topology
 import SymplecticGeometry.Topology.Connected.Clopen
 
 /-!
@@ -24,8 +25,8 @@ the Riemann sphere (`SymplecticGeometry.isClopen_diffPlus`).
 
 Transport from `s` to `u` along `γ`, read in two trivializations, is smooth in the final time `u`
 and the point of `Z` (`TauCeti.IsEhresmannConnection.contMDiffOn_parallelTransportIn_endTime`).
-So, as a diffeomorphism, it depends continuously on `u` for the weak Whitney topology, by Tau
-Ceti's `ContMDiff.continuous_diffeomorphWeakWhitney`, as long as `γ u` stays in the base set of
+So, as a diffeomorphism, it depends continuously on `u` for the weak Whitney topology, by
+`ContMDiffOn.continuousOn_diffeomorphWeakWhitney`, as long as `γ u` stays in the base set of
 the second trivialization
 (`TauCeti.IsEhresmannConnection.continuous_parallelTransportInDiffeomorph`).
 
@@ -104,19 +105,19 @@ theorem continuous_parallelTransportInDiffeomorph (hn : 1 ≤ n) (hf : ContMDiff
     {s : ℝ} (hs : γ s ∈ e.baseSet) :
     Continuous fun u : {u // γ u ∈ e'.baseSet} ↦ hD.parallelTransportInDiffeomorph e e' γ s u
       hn hf hfp hγ he he_symm he' he'_symm hs u.property := by
-  -- The times `u` with `γ u ∈ e'.baseSet`, as an open subset of `ℝ`.
-  let W : TopologicalSpace.Opens ℝ := ⟨γ ⁻¹' e'.baseSet, e'.open_baseSet.preimage hγ.continuous⟩
-  have hW (u : W) : γ u ∈ e'.baseSet := u.property
-  -- Transport from `s`, read in `e` and `e'`, is smooth in its final time and the point of `Z`.
-  have hT := hD.contMDiffOn_parallelTransportIn_endTime hn hf hfp hγ he_symm he' hs
-  -- State the goal on `W`, which is the same type as the domain but carries the manifold
-  -- structure of an open subset of `ℝ` that `continuous_diffeomorphWeakWhitney` needs.
-  change Continuous fun u : W ↦ hD.parallelTransportInDiffeomorph e e' γ s u hn hf hfp hγ he he_symm
-    he' he'_symm hs u.property
-  refine ContMDiff.continuous_diffeomorphWeakWhitney (I' := 𝓘(ℝ, ℝ)) ?_
-  refine (hT.comp_contMDiff ((contMDiff_subtypeVal.comp contMDiff_fst).prodMk contMDiff_snd)
-    fun p ↦ hW p.1).congr fun p ↦ ?_
-  simp only [coe_parallelTransportInDiffeomorph, comp_apply]
+  classical
+  -- Transport from `s` to `u`, read in `e` and `e'`, extended by `1` to the times `u` with
+  -- `γ u ∉ e'.baseSet`.
+  let T (u : ℝ) : Z ≃ₘ^n⟮IZ, IZ⟯ Z := if hu : γ u ∈ e'.baseSet then
+      hD.parallelTransportInDiffeomorph e e' γ s u hn hf hfp hγ he he_symm he' he'_symm hs hu
+    else 1
+  -- It is smooth in `u` and the point of `Z` while `γ u ∈ e'.baseSet`, hence continuous there.
+  have hT : ContinuousOn T (γ ⁻¹' e'.baseSet) :=
+    ContMDiffOn.continuousOn_diffeomorphWeakWhitney (e'.open_baseSet.preimage hγ.continuous)
+      (((hD.contMDiffOn_parallelTransportIn_endTime hn hf hfp hγ he_symm he' hs).mono
+        fun p (hp : p ∈ (γ ⁻¹' e'.baseSet) ×ˢ (univ : Set Z)) ↦ hp.1).congr fun p hp ↦ by
+          simp only [T, dite_eq_left (mem_preimage.1 hp.1), coe_parallelTransportInDiffeomorph])
+  exact (continuousOn_iff_continuous_domRestrict.1 hT).congr fun u ↦ dite_eq_left u.property
 
 variable {A : MapFiber.Atlas Z f} (hA : A.IsContMDiff n J IZ I)
   {K : Subgroup (Z ≃ₘ^n⟮IZ, IZ⟯ Z)}

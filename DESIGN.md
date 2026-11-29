@@ -3996,7 +3996,9 @@ For §7.4 of `atlas/constructing-symplectic-manifolds.md`.
   the one place where §7.4 needs §7.1); *Complex blowup* (only `Model.lean`
   and `ConnectedSum/Basic.lean`, for $M\#mk^2\overline{\mathbb CP}{}^2$);
   *Poincaré duals of submanifolds* (for the genus); *Parallel transport*
-  (only `RadialTrivialization.lean`, for the regular fibres); the merged
+  (only `RadialTrivialization.lean`, for the regular fibres); *Stein and
+  Weinstein structures* (only issues 25f, 25h and 25i of its design, for the
+  transversality of the derivative of the quotient); the merged
   *Adjunction*.
 - **Milestones:** *Donaldson's Lefschetz pencil theorem in dimension four*.
 
