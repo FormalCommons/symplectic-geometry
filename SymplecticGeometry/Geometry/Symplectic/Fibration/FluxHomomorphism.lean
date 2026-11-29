@@ -13,6 +13,7 @@ import SymplecticGeometry.Geometry.Symplectic.Fibration.BoundsSmoothDisc
 import SymplecticGeometry.Geometry.Symplectic.Fibration.Curvature
 import SymplecticGeometry.Geometry.Symplectic.Fibration.HamiltonianHolonomy
 import SymplecticGeometry.Geometry.Symplectic.Flux.Kernel
+import SymplecticGeometry.Topology.Homotopy.Path
 
 /-!
 # The flux of the holonomy of a symplectic connection
@@ -515,7 +516,7 @@ def holonomyFluxLoopHom (hA : A.IsContMDiff ∞ IB IF IM)
     have hmul : FundamentalGroup.fromPath (Path.Homotopic.Quotient.mk q₁) *
         FundamentalGroup.fromPath (Path.Homotopic.Quotient.mk q₂) =
           FundamentalGroup.fromPath (Path.Homotopic.Quotient.mk (q₂.collaredTrans q₁)) := by
-      rw [Path.Homotopic.Quotient.mk_collaredTrans, FundamentalGroup.mul_def]
+      simp [FundamentalGroup.mul_def]
     rw [hmul, holonomyFlux_choose_eq hA hG hσ hL hτ hr hc (loopConcat_periodic _ _)
         (fun t ↦ (loopConcat_apply_eq_collaredTrans hq₂ hq₁ t).symm) rfl,
       holonomyFlux_choose_eq hA hG hσ hL hτ hr hγ₁ hγ₁p hq₁ rfl,

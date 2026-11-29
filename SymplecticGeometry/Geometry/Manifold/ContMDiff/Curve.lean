@@ -10,6 +10,7 @@ public import Mathlib.Analysis.SpecialFunctions.SmoothTransition
 public import TauCeti.Geometry.Manifold.ContMDiff.Curve
 public import TauCeti.Geometry.Manifold.DifferentialForm.Integration.Cylinder
 public import TauCeti.Topology.PathSpace.CollaredTrans
+import SymplecticGeometry.Topology.Homotopy.Path
 import TauCeti.Geometry.Manifold.SmoothApprox.Basic
 
 /-!
@@ -55,8 +56,6 @@ are (`ContMDiff.loopConcat`, from `TauCeti.contMDiff_loopwiseTrans`).
   constant curve.
 * `FundamentalGroup.exists_contMDiff_periodic_rep`: so every element of the fundamental group is
   the class of such a loop.
-* `Path.Homotopic.Quotient.mk_collaredTrans`: the collared concatenation of two paths is
-  homotopic to their concatenation.
 -/
 
 public section
@@ -210,16 +209,6 @@ end SymplecticGeometry
 namespace Path
 
 open SymplecticGeometry
-
-/-- The collared concatenation of two paths is homotopic, relative to its endpoints, to their
-concatenation, of which it is a reparametrization. -/
-theorem Homotopic.Quotient.mk_collaredTrans {X : Type*} [TopologicalSpace X] {x y z : X}
-    (p : Path x y) (q : Path y z) :
-    Homotopic.Quotient.mk (p.collaredTrans q) =
-      (Homotopic.Quotient.mk p).trans (Homotopic.Quotient.mk q) := by
-  rw [← Homotopic.Quotient.mk_trans, collaredTrans_def]
-  exact Homotopic.Quotient.eq.2 (Homotopic.symm ⟨Homotopy.reparam _ _
-    continuous_collaredTransReparam collaredTransReparam_zero collaredTransReparam_one⟩)
 
 variable {F G M : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F] [FiniteDimensional ℝ F]
   [TopologicalSpace G] {J : ModelWithCorners ℝ F G}

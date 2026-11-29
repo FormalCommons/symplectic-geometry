@@ -8,6 +8,7 @@ module
 public import Mathlib.Topology.Homotopy.Contractible
 public import Mathlib.Topology.Homotopy.Path
 public import TauCeti.Topology.Circle.Loop
+public import TauCeti.Topology.PathSpace.CollaredTrans
 import Mathlib.AlgebraicTopology.FundamentalGroupoid.InducedMaps
 import TauCeti.AlgebraicTopology.FundamentalGroup.FreeLoop
 import TauCeti.Topology.Homotopy.Homotopic.With
@@ -37,6 +38,9 @@ exists; here the track `δ` is given, so that it can be identified.
   null-homotopic as a map from the circle.
 * `Path.trans_homotopic_trans_of_homotopy`: a homotopy of loops whose ends both follow `δ` gives
   a homotopy with fixed ends from `γ₀ · δ` to `δ · γ₁`.
+* `Path.Homotopic.Quotient.mk_collaredTrans`: the collared concatenation `Path.collaredTrans` of
+  two paths of Tau Ceti, a reparametrization of their concatenation, has the class of that
+  concatenation.
 
 ## References
 
@@ -92,6 +96,16 @@ theorem trans_homotopic_trans_of_homotopy {γ₀ : Path x x} {γ₁ : Path y y}
     split_ifs
     · exact (h₀ _).symm
     · rfl
+
+/-- The collared concatenation of two paths is homotopic, relative to its endpoints, to their
+concatenation, of which it is a reparametrization. -/
+@[simp]
+theorem Homotopic.Quotient.mk_collaredTrans {z : X} (p : Path x y) (q : Path y z) :
+    Homotopic.Quotient.mk (p.collaredTrans q) =
+      (Homotopic.Quotient.mk p).trans (Homotopic.Quotient.mk q) := by
+  rw [← Homotopic.Quotient.mk_trans, collaredTrans_def]
+  exact Homotopic.Quotient.eq.2 (Homotopic.symm ⟨Homotopy.reparam _ _
+    continuous_collaredTransReparam collaredTransReparam_zero collaredTransReparam_one⟩)
 
 end Path
 
