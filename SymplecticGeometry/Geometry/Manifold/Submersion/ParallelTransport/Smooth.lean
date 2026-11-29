@@ -858,6 +858,23 @@ theorem symm_parallelTransportInDiffeomorph (e e' : Trivialization Z f) (γ : �
       hD.parallelTransportInDiffeomorph e' e γ t s hn hf hfp hγ he' he'_symm he he_symm ht hs :=
   (rfl)
 
+/-- A set of diffeomorphisms of the model fibre contains some diffeomorphism whose underlying map
+is transport from `s` to `t` read in `e` and `e'` exactly when it contains the diffeomorphism
+`parallelTransportInDiffeomorph`. -/
+theorem exists_mem_coe_eq_parallelTransportIn_iff (e e' : Trivialization Z f) (γ : ℝ → B)
+    (s t : ℝ) (hn : 1 ≤ n) (hf : ContMDiff I J (n + 1) f) (hfp : IsProperMap f)
+    (hγ : ContMDiff 𝓘(ℝ, ℝ) J (n + 1) γ) (he : ContMDiffOn I (J.prod IZ) n e e.source)
+    (he_symm : ContMDiffOn (J.prod IZ) I n e.toOpenPartialHomeomorph.symm e.target)
+    (he' : ContMDiffOn I (J.prod IZ) n e' e'.source)
+    (he'_symm : ContMDiffOn (J.prod IZ) I n e'.toOpenPartialHomeomorph.symm e'.target)
+    (hs : γ s ∈ e.baseSet) (ht : γ t ∈ e'.baseSet) (S : Set (Z ≃ₘ^n⟮IZ, IZ⟯ Z)) :
+    (∃ φ ∈ S, ⇑φ = hD.parallelTransportIn e e' γ s t) ↔
+      hD.parallelTransportInDiffeomorph e e' γ s t hn hf hfp hγ he he_symm he' he'_symm hs ht ∈
+        S :=
+  ⟨fun ⟨_, hφ, h⟩ ↦
+      DFunLike.coe_injective (h.trans (coe_parallelTransportInDiffeomorph ..).symm) ▸ hφ,
+    fun h ↦ ⟨_, h, coe_parallelTransportInDiffeomorph ..⟩⟩
+
 /-- Transport from a time to itself, read twice in the same trivialization, is the identity
 diffeomorphism of the model fibre. -/
 @[simp]
