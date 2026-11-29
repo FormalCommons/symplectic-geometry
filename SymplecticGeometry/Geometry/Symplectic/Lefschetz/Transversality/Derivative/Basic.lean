@@ -391,8 +391,7 @@ theorem quotientDelReading_eq_zero_iff [DecidableEq ι] {k : ℕ} {x : M}
   simp only [flatDelWith_def]
   rw [
   toLp_complexLinearPartContinuousLinearMap_apply_complexToRealEuclideanIsometry_single_eq_zero_iff
-    ((D.chart k x).toContinuousLinearMap_pushforwardAt J hz ▸
-      ((D.chart k x).pushforwardAt J hz).toContinuousLinearMap_mul_self) hJ]
+    (J.chartPushforward_mul_self _ hz) hJ]
   set f := D.quotientReading k x s
   set Jz := J.chartPushforward (D.chart k x).toOpenPartialHomeomorph z
   set ℓ := complexLinearPartContinuousLinearMap Jz (Complex.smulIEquiv ℂ : ℂ →L[ℝ] ℂ)

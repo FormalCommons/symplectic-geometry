@@ -262,9 +262,7 @@ theorem exists_jetNormAt_delReading_le [I.Boundaryless] (r : ℕ) :
   have : 0 ≤ ‖K'‖ := norm_nonneg K'
   have hjcd : jetNormAt ℝ r (D.connectionReading k x s - D.dbarReading k x s) z ≤
       A * (1 + ‖z‖) * J1 + (‖K'‖ * (A * (1 + ‖z‖) * J1) + B * 1 * (1 + ‖z‖) ^ 2 * J1) := by
-    rw [sub_eq_add_neg]
-    refine (jetNormAt_add_le hc hd.neg).trans ?_
-    rw [← Pi.neg_def, jetNormAt_neg]
+    refine (jetNormAt_sub_le hc hd).trans ?_
     have hcR : D.connectionReading k x s = modelConnection f :=
       funext (D.connectionReading_def k x s)
     refine add_le_add (hcR ▸ hA f hs) ((hB hk x s hz hs).trans ?_)
@@ -301,8 +299,7 @@ theorem delReading_eq_zero_iff [∀ y, Nonempty (P y)] (hα : IsCircleConnection
   simp only [modelDelWith_def, ← connectionReading_def]
   rw [
   toLp_complexLinearPartContinuousLinearMap_apply_complexToRealEuclideanIsometry_single_eq_zero_iff
-    ((D.chart k x).toContinuousLinearMap_pushforwardAt J hzt ▸
-      ((D.chart k x).pushforwardAt J hzt).toContinuousLinearMap_mul_self) hJ]
+    (J.chartPushforward_mul_self _ hzt) hJ]
   set Jz := J.chartPushforward (D.chart k x).toOpenPartialHomeomorph z
   set ℓ := complexLinearPartContinuousLinearMap Jz (Complex.smulIEquiv ℂ : ℂ →L[ℝ] ℂ)
     (D.connectionReading k x s z)
