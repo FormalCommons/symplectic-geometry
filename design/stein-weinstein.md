@@ -4171,8 +4171,8 @@ chart at `x`, `τ` the transition and `e` the change of frame
 `0` the terms in `de` and in the second derivative of `τ` are bounded
 by a constant times `‖ℓ (τ 0)‖`, so where it is small they do not spoil
 the lower bound: `exists_le_delTransversalityQuantity_of_isRealTransverseOn`
-gives `C ≥ 1` such that, for `k` large, `‖z‖ ≤ 1`, a reading whose
-`3`-jet at `z` is at most `B` and `0 < η ≤ 1`, real transversality of
+gives `C ≥ 1` such that, for `k` large, `‖z‖ ≤ 1`, a reading that is
+`C²` at `z` and any `η`, real transversality of
 `D.delReading k x s` with constant `η` at `z` gives
 `η / C ≤ D.delTransversalityQuantity k s y`. Its bounds are those that
 `ChartChange.lean` uses (`exists_forall_jetNormAt_frameChange_le`,
