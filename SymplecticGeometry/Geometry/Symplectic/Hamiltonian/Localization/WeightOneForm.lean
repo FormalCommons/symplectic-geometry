@@ -14,7 +14,6 @@ public import TauCeti.Geometry.Symplectic.Liouville.Radial.Basic
 public import TauCeti.Topology.Algebra.Module.Alternating.Wedge.Pow.Basic
 import SymplecticGeometry.LinearAlgebra.Symplectic.Standard.Volume
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Smooth
-import Mathlib.Data.Fin.Tuple.Reflection
 
 /-!
 # The one-form of a family of weights on the standard model
@@ -124,13 +123,12 @@ theorem weightOneForm_apply (k : ι → ℝ) (z : StdSpace ι)
 `λ_z(v) = ω₀(z, v) / 2` of the standard form `ω₀`. -/
 theorem weightOneForm_const (c : ℝ) :
     weightOneForm (fun _ : ι ↦ c) = (2 * c) • (stdForm ι).radialPrimitive := by
-  refine SmoothBundleForm.ext fun z v ↦ ?_
-  have hv : v = ![v 0] := (FinVec.etaExpand_eq v).symm
+  refine SmoothBundleForm.ext_eval₁ fun z v ↦ ?_
   rw [weightOneForm_apply, SmoothBundleForm.smul_apply, ContinuousAlternatingMap.smul_apply,
-    hv, SymplecticForm.radialPrimitive_apply]
+    SymplecticForm.radialPrimitive_apply]
   -- Tangent vectors at `z` are points of `StdSpace ι`, where `stdForm_apply` is stated.
   suffices ∀ w : StdSpace ι, ∑ j, c * (z.x j * w.y j - z.y j * w.x j) =
-      (2 * c) • (2⁻¹ * stdForm ι z w) from this (v 0)
+      (2 * c) • (2⁻¹ * stdForm ι z w) from this v
   intro w
   rw [stdForm_apply, smul_eq_mul, Finset.mul_sum, Finset.mul_sum]
   exact Finset.sum_congr rfl fun j _ ↦ by ring
