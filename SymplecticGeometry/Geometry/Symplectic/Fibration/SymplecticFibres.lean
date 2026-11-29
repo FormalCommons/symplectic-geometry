@@ -91,8 +91,7 @@ theorem exists_hasStructureGroup_restrictsTo_of_isVerticallyClosed [CompactSpace
     ∃ σ : SmoothTwoForm IF F, σ.IsSymplectic ∧ ∃ A' : MapFiber.Atlas F proj,
       A'.IsContMDiff ∞ IB IF IM ∧ A'.HasStructureGroup (SmoothForm.diffeomorphStabilizer σ) ∧
         A'.RestrictsTo σ τ := by
-  have hproj := hA.contMDiff_proj.continuous
-  have hfp : IsProperMap proj := hproj.isProperMap
+  have hfp : IsProperMap proj := A.continuous_proj.isProperMap
   have hD := hnd.isEhresmannConnection (hA.isSubmersion ENat.LEInfty.out)
   obtain ⟨x₀⟩ := (inferInstance : Nonempty M)
   -- `proj` is onto, since the model fibre is nonempty, so `B` is connected.

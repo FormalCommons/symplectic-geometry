@@ -164,7 +164,7 @@ theorem HasHamiltonianCurvature.exists_mextDeriv_eq_zero_near_fiber [T2Space B]
         (fun z ↦ Bundle.TotalSpace.mk' ((EB × EF) [⋀^Fin 2]→L[ℝ] ℝ) z (η z)) (Φc p) :=
     hηs.contMDiffAt ((hU'.prod isOpen_univ).mem_nhds (hΦU hp))
   set μ := mpullback IM (𝓘(ℝ, EB).prod IF) Φc η
-  set W : TopologicalSpace.Opens M := ⟨proj ⁻¹' S, hS.preimage hproj.continuous⟩
+  set W : TopologicalSpace.Opens M := ⟨proj ⁻¹' S, hS.preimage A.continuous_proj⟩
   have hμ : IsSmoothForm IM ∞ (mpullback IM IM (Subtype.val : W → M) μ) :=
     isSmoothForm_mpullback_subtypeVal_of_contMDiffOn fun p hp ↦
       ((hηAt hp).mpullback_form (hΦc hp) le_rfl).contMDiffWithinAt
@@ -174,7 +174,7 @@ theorem HasHamiltonianCurvature.exists_mextDeriv_eq_zero_near_fiber [T2Space B]
   obtain ⟨V, hVρ, hV, hb₀V⟩ := eventually_nhds_iff.1 ρ.eventuallyEq_one
   have hg : ContMDiff IM 𝓘(ℝ) ∞ fun p ↦ ρ (proj p) := ρ.contMDiff.comp hproj
   have hgW : tsupport (fun p ↦ ρ (proj p)) ⊆ W :=
-    (tsupport_comp_subset_preimage ρ hproj.continuous).trans (preimage_mono hρS)
+    (tsupport_comp_subset_preimage ρ A.continuous_proj).trans (preimage_mono hρS)
   let τ₁ : SmoothTwoForm IM M := SmoothForm.blend _ hg hgW μ hμ τ
   have hρ1 {c : B} (hc : c ∈ V) : ρ c = 1 := hVρ c hc
   have hVS {c : B} (hc : c ∈ V) : c ∈ S :=
@@ -182,7 +182,7 @@ theorem HasHamiltonianCurvature.exists_mextDeriv_eq_zero_near_fiber [T2Space B]
   refine ⟨V, hV, hb₀V, τ₁, fun p hp ↦ ?_, fun p u v hv ↦ ?_⟩
   · -- Over `V`, `τ₁` is `Φ^* η`, whose exterior derivative is `Φ^* dη = 0`.
     have hev : ∀ᶠ q in 𝓝 p, τ₁.val q = μ q :=
-      Filter.eventually_of_mem ((hV.preimage hproj.continuous).mem_nhds hp) fun q hq ↦
+      Filter.eventually_of_mem ((hV.preimage A.continuous_proj).mem_nhds hp) fun q hq ↦
         SmoothForm.blend_apply_of_eq_one hg hgW hμ τ (hρ1 hq)
     rw [mextDeriv_congr_of_eventuallyEq hev,
       ← mpullback_mextDeriv_at ((hΦc (hVS hp)).of_le (by simp))
