@@ -50,10 +50,26 @@ Hamiltonian, and a symplectic connection is Hamiltonian exactly when `holonomyFl
 all smooth `1`-periodic loops; over a connected base the loops at one point suffice
 (`TauCeti.IsEhresmannConnection.IsHamiltonian.of_forall_loop_at`).
 
+Now let `τ` be a closed two-form on `M` restricting to `σ` on the fibres, and `hD` its connection.
+Its curvature is Hamiltonian (`hasHamiltonianCurvature_of_isClosed`), so its holonomy around a
+loop that bounds a smooth disc is Hamiltonian
+(`hasHamiltonianDiscHolonomy_of_hasHamiltonianCurvature`) and has zero flux.
+A null-homotopic smooth loop bounds a smooth disc
+(`SymplecticGeometry.boundsSmoothDisc_of_homotopic_refl`). If `γ₁` and `γ₂` are homotopic loops
+at `b₀`, both loop concatenations of `γ₁` and of `γ₂` with `γ₂` run backwards are null-homotopic,
+so by additivity `γ₁` and `γ₂` have the same holonomy flux. Every loop at `b₀` is homotopic to a
+smooth `1`-periodic one (`Path.exists_homotopic_contMDiff_periodic`), so the holonomy flux is a
+homomorphism on the fundamental group at `b₀`, and `TauCeti.HurewiczOne.homologyLift` makes it the
+homomorphism `H₁(B; ℤ) → H¹_dR(F) ⧸ Γ_σ` of [McDuffSalamon2017], §6.5. It vanishes exactly when the
+connection of `τ` is Hamiltonian.
+
 ## Main definitions
 
 * `TauCeti.IsEhresmannConnection.holonomyFlux hD σ e₀ γ`: the endpoint flux of the holonomy of
   `γ` read in `e₀`, in `H¹_dR(F) ⧸ Γ_σ`.
+* `TauCeti.IsEhresmannConnection.holonomyFluxLoopHom`: for a closed connection two-form, the
+  holonomy flux as a homomorphism on the fundamental group at `b₀`.
+* `TauCeti.IsEhresmannConnection.holonomyFluxHom`: its lift to `H₁(B; ℤ)`.
 
 ## Main results
 
@@ -83,6 +99,17 @@ In the namespace `TauCeti.IsEhresmannConnection.IsSymplectic`:
   `1`-periodic loop, read in every chart at its base point.
 * `isHamiltonian_iff_forall_loop_at_holonomyFlux_eq_zero`: over a connected base, the loops at
   one point `b₀`, read in `A.trivAt b₀`, suffice.
+
+For a closed connection two-form, in the namespace `TauCeti.IsEhresmannConnection`:
+
+* `holonomyFlux_eq_zero_of_boundsSmoothDisc`: a smooth loop that bounds a smooth disc has zero
+  holonomy flux.
+* `holonomyFlux_eq_of_homotopic`: smooth loops that are homotopic as loops at `b₀` have the same
+  holonomy flux.
+* `holonomyFluxLoopHom_apply`, `holonomyFluxHom_loopClass`: the value of the homomorphisms on
+  the class of a smooth loop is its holonomy flux.
+* `isHamiltonian_iff_holonomyFluxHom_eq_zero`: the connection is Hamiltonian exactly when
+  `holonomyFluxHom` vanishes.
 
 ## References
 
@@ -351,7 +378,7 @@ variable [IF.Boundaryless] [FiniteDimensional ℝ EF] {F : Type} [TopologicalSpa
   {hD : IsEhresmannConnection IM IB ∞ proj (SmoothTwoForm.horizontalDistribution IB proj τ)}
 
 /-- **Loops that bound discs have no holonomy flux, for a closed form.** Let `A` be a smooth atlas
-with a closed connected fibre `F`, whose coordinate changes preserve a symplectic form `σ`, and
+with a closed preconnected fibre `F`, whose coordinate changes preserve a symplectic form `σ`, and
 that has symplectic trivializations along loops, and let `τ` be a closed two-form on `M` that
 restricts to `σ` on the fibres of `A`, with connection `hD`. A smooth `1`-periodic loop `γ` that
 bounds a smooth disc has zero holonomy flux, read in any chart at `γ 0`. -/

@@ -45,7 +45,9 @@ are (`ContMDiff.loopConcat`, from `TauCeti.contMDiff_loopwiseTrans`).
   `ContMDiff.loopConcat`.
 * `SymplecticGeometry.loopConcat_apply_eq_collaredTrans`: on `[0, 1]`, the loop concatenation of
   two curves is the collared concatenation `Path.collaredTrans` of paths that agree with them, so
-  as a based loop it is homotopic to their concatenation.
+  as a based loop it is homotopic to their concatenation. The case analysis follows the private
+  lemma `loopwiseTrans_apply` of Tau Ceti's `TauCeti/Geometry/Symplectic/Floer/Cap/Area.lean`,
+  stated there for smooth based homotopies.
 * `Path.exists_homotopic_contMDiff_periodic`: every loop in a Hausdorff boundaryless manifold is
   homotopic to the restriction to `[0, 1]` of a `C^n` `1`-periodic curve: the loop concatenation
   of a smooth representative from Tau Ceti's `Path.exists_homotopic_contMDiff_extend` with a
