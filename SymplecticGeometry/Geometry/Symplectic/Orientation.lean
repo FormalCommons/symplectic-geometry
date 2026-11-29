@@ -29,6 +29,15 @@ linear equivalence, then every basis `(v₁, J' v₁, …, vₙ, J' vₙ)` of `W
 `TauCeti.SymplecticForm.Tames.orientation_reindex`, applied to the transported form, with the
 naturality `TauCeti.SymplecticForm.IsSymplectomorphism.map_orientation`.
 
+A linear endomorphism `L` with `ω₂ (L v) (L w) = ω₁ v w`, for symplectic forms `ω₁` and `ω₂` on
+`V`, is injective since `ω₁` is nondegenerate, hence a linear equivalence, and by the same
+naturality it carries the symplectic orientation of `ω₁` to that of `ω₂`
+(`TauCeti.SymplecticForm.exists_linearEquiv_map_orientation`). So its determinant is positive
+exactly when the two orientations agree, and negative exactly when they differ
+(`TauCeti.SymplecticForm.det_pos_iff_orientation_eq`,
+`TauCeti.SymplecticForm.det_neg_iff_orientation_ne`), by Mathlib's
+`Orientation.map_eq_iff_det_pos` and `Orientation.map_eq_neg_iff_det_neg`.
+
 The symplectic orientation is also unchanged along a continuous family of symplectic forms. If
 `x ↦ ω x v w` is continuous at `x₀` for all `v, w`, an almost complex structure tamed by
 `ω x₀` is tamed by `ω x` for `x` near `x₀` (`TauCeti.SymplecticForm.eventually_tames`), since
@@ -101,6 +110,43 @@ theorem Tames.orientation_reindex_transport (hJ : ω.Tames J) (e : V ≃ₗ[ℝ]
       Orientation.map (Fin k) e (ω.orientation hk) := by
   rw [(hJ.transport e).orientation_reindex hb (e.finrank_eq.symm.trans hk) h,
     (isSymplectomorphism_iff_transport_eq.2 rfl).map_orientation hk]
+
+section Determinant
+
+variable {ω₁ ω₂ : SymplecticForm V} {L : V →ₗ[ℝ] V}
+
+/-- A linear endomorphism `L` with `ω₂ (L v) (L w) = ω₁ v w`, for symplectic forms `ω₁` and `ω₂`,
+is a linear equivalence, injective since `ω₁` is nondegenerate, which carries the symplectic
+orientation of `ω₁` to that of `ω₂`. -/
+theorem exists_linearEquiv_map_orientation (hL : ∀ v w, ω₂ (L v) (L w) = ω₁ v w)
+    (hk : finrank ℝ V = k) :
+    ∃ e : V ≃ₗ[ℝ] V, (e : V →ₗ[ℝ] V) = L ∧
+      Orientation.map (Fin k) e (ω₁.orientation hk) = ω₂.orientation hk := by
+  let e := LinearEquiv.ofInjectiveEndo L fun v w hvw ↦ by
+    rw [← sub_eq_zero]
+    refine ω₁.nondegenerate.1 _ fun u ↦ ?_
+    simpa [hvw] using (hL (v - w) u).symm
+  exact ⟨e, rfl, IsSymplectomorphism.map_orientation (isSymplectomorphism_iff.2 hL) hk⟩
+
+/-- The determinant of a linear map `L` with `ω₂ (L v) (L w) = ω₁ v w`, for symplectic forms `ω₁`
+and `ω₂`, is positive exactly when the symplectic orientations of `ω₁` and `ω₂` agree. -/
+theorem det_pos_iff_orientation_eq (hL : ∀ v w, ω₂ (L v) (L w) = ω₁ v w)
+    (hk : finrank ℝ V = k) :
+    0 < LinearMap.det L ↔ ω₁.orientation hk = ω₂.orientation hk := by
+  obtain ⟨e, rfl, he⟩ := exists_linearEquiv_map_orientation hL hk
+  rw [← he, eq_comm]
+  exact ((ω₁.orientation hk).map_eq_iff_det_pos e (by simp [hk])).symm
+
+/-- The determinant of a linear map `L` with `ω₂ (L v) (L w) = ω₁ v w`, for symplectic forms `ω₁`
+and `ω₂`, is negative exactly when the symplectic orientations of `ω₁` and `ω₂` differ. -/
+theorem det_neg_iff_orientation_ne (hL : ∀ v w, ω₂ (L v) (L w) = ω₁ v w)
+    (hk : finrank ℝ V = k) :
+    LinearMap.det L < 0 ↔ ω₁.orientation hk ≠ ω₂.orientation hk := by
+  obtain ⟨e, rfl, he⟩ := exists_linearEquiv_map_orientation hL hk
+  rw [ne_comm, Orientation.ne_iff_eq_neg _ _ (by simp [hk]), ← he]
+  exact ((ω₁.orientation hk).map_eq_neg_iff_det_neg e (by simp [hk])).symm
+
+end Determinant
 
 section Family
 
