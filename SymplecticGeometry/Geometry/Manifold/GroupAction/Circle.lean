@@ -9,16 +9,14 @@ public import Mathlib.Analysis.SpecialFunctions.Complex.Circle
 public import SymplecticGeometry.Geometry.Lie.Exponential.Circle
 public import TauCeti.Geometry.Lie.FundamentalVectorField.Right
 public import TauCeti.Geometry.Manifold.GroupAction.InvariantForm
-import SymplecticGeometry.Geometry.Lie.FundamentalVectorField
-import TauCeti.Geometry.Manifold.Algebra.LieGroup
 
 /-!
 # Circle actions
 
 A circle action is an action of Mathlib's `Circle`. This file treats three subjects about such
 actions: the generator of the Lie algebra of `Circle` for parameters of period one, the flow and
-the fixed points of its fundamental vector field, and maps of weight `k` between right circle
-actions.
+the fixed points of its fundamental vector field, and the fundamental vector fields of right
+circle actions as velocities of orbit curves.
 
 Parameters are taken with period one: the parameter `t : ℝ` acts as `Circle.exp (2 * π * t)`. The
 file supplies the generator of the Lie algebra of `Circle` for this normalization,
@@ -31,16 +29,12 @@ file supplies the generator of the Lie algebra of `Circle` for this normalizatio
   `TauCeti.mulInvariantExp_smul_smul_eq_iff` together with the surjectivity of
   `t ↦ exp (t • ξ₁)`.
 
-For right actions of `Circle`, a map `f` with `f (x · g) = f x · g ^ k` sends the fundamental
-vector field of any `ξ` at `x` to `k` times that at `f x`
-(`SymplecticGeometry.mfderiv_rightFundamentalVectorField_of_map_op_smul_zpow`). It is the case
-`φ = zpowGroupHom k` of `MonoidHom.mfderiv_rightFundamentalVectorField_of_map_op_smul`, for maps
-equivariant along a homomorphism `φ`, once the differential of `g ↦ g ^ k` at `1` is known to be
-multiplication by `k` (`Circle.groupLieAlgebraMap_zpowGroupHom`, in
-`SymplecticGeometry.Geometry.Lie.Exponential.Circle`, which reads it off from Tau Ceti's weight
-`ContinuousMonoidHom.lieWeight_zpow` of the character `g ↦ g ^ k`). The velocity of the curve
-`t ↦ x · Circle.exp t` at `0` is the fundamental vector field of `circleLieGenerator` at `x`
-(`SymplecticGeometry.rightFundamentalVectorField_circleLieGenerator_eq_mfderiv`).
+For a right action of `Circle`, the velocity of the curve `t ↦ x · Circle.exp t` at `0` is the
+fundamental vector field of `circleLieGenerator` at `x`
+(`SymplecticGeometry.rightFundamentalVectorField_circleLieGenerator_eq_mfderiv`). Maps of weight
+`k` between right actions, with `f (x · g) = f x · g ^ k`, are treated for every Lie
+group by `TauCeti.mfderiv_rightFundamentalVectorField_of_map_op_smul_zpow`, in
+`SymplecticGeometry.Geometry.Lie.FundamentalVectorField`.
 
 ## Main definitions
 
@@ -70,9 +64,6 @@ multiplication by `k` (`Circle.groupLieAlgebraMap_zpowGroupHom`, in
   flow has period one.
 * `SymplecticGeometry.fixedPoints_circle_eq_setOfPred_fundamentalVectorField_eq_zero`: the fixed
   points of a circle action are the zeros of `X_{ξ₁}`.
-* `SymplecticGeometry.mfderiv_rightFundamentalVectorField_of_map_op_smul_zpow`: a map that is
-  equivariant with weight `k` for right circle actions multiplies the fundamental vector fields
-  by `k`.
 
 ## References
 
@@ -203,9 +194,6 @@ open MulOpposite
 variable {E' : Type*} [NormedAddCommGroup E'] [NormedSpace ℝ E']
   {H' : Type*} [TopologicalSpace H'] {I' : ModelWithCorners ℝ E' H'}
   {M : Type*} [TopologicalSpace M] [ChartedSpace H' M] [MulAction Circleᵐᵒᵖ M]
-  {E'' : Type*} [NormedAddCommGroup E''] [NormedSpace ℝ E'']
-  {H'' : Type*} [TopologicalSpace H''] {I'' : ModelWithCorners ℝ E'' H''}
-  {N : Type*} [TopologicalSpace N] [ChartedSpace H'' N] [MulAction Circleᵐᵒᵖ N]
 
 /-- For a right action of `Circle` whose orbit map at `x` is differentiable at `1`, the
 fundamental vector field of `circleLieGenerator` at `x` is the velocity at `0` of the curve
@@ -217,24 +205,6 @@ theorem rightFundamentalVectorField_circleLieGenerator_eq_mfderiv {x : M}
   rw [rightFundamentalVectorField_apply, circleLieGenerator_def]
   exact (mfderiv_comp_apply_of_eq 0 horbit
     (contMDiff_circleExp.mdifferentiableAt (n := 1) one_ne_zero) Circle.exp_zero 1).symm
-
-/-- **Maps of weight `k` scale the fundamental vector fields by `k`.** Let `Circle` act on the
-right on `M` and on `N`, and let `f : M → N` satisfy `f (x · g) = f x · g ^ k` for every `g`. If
-`f` is differentiable at `x` and the orbit maps of `x` and `f x` are differentiable at `1`, then
-`df_x` sends the fundamental vector field of `ξ` at `x` to `k` times that at `f x`. -/
-theorem mfderiv_rightFundamentalVectorField_of_map_op_smul_zpow {f : M → N} {x : M} {k : ℤ}
-    (hf : MDifferentiableAt I' I'' f x)
-    (horbit : MDifferentiableAt (𝓡 1) I' (fun g : Circle ↦ op g • x) 1)
-    (horbit' : MDifferentiableAt (𝓡 1) I'' (fun g : Circle ↦ op g • f x) 1)
-    (hfx : ∀ g : Circle, f (op g • x) = op (g ^ k) • f x) (ξ : GroupLieAlgebra (𝓡 1) Circle) :
-    mfderiv I' I'' f x (rightFundamentalVectorField I' ξ x) =
-      (k : ℝ) • rightFundamentalVectorField I'' ξ (f x) := by
-  rw [(zpowGroupHom k).mfderiv_rightFundamentalVectorField_of_map_op_smul
-      (((contMDiff_zpow (n := 1) k).mdifferentiableAt one_ne_zero).congr_of_eventuallyEq
-        (.of_forall (zpowGroupHom_apply k)))
-      hf horbit horbit' (fun g ↦ by rw [zpowGroupHom_apply, hfx]),
-    Circle.groupLieAlgebraMap_zpowGroupHom, smul_apply, ContinuousLinearMap.id_apply,
-    rightFundamentalVectorField_smul, Pi.smul_apply]
 
 end RightAction
 

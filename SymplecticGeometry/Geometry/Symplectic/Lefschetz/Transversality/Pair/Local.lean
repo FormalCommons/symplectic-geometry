@@ -9,7 +9,7 @@ public import Mathlib.Analysis.InnerProductSpace.Adjoint
 public import TauCeti.Analysis.Complex.Wirtinger.Basic
 public import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.FlatDbar
 import Mathlib.Analysis.Calculus.ContDiff.WithLp
-import Mathlib.Analysis.Calculus.FDeriv.WithLp
+import SymplecticGeometry.Analysis.Calculus.FDeriv.WithLp
 import SymplecticGeometry.Analysis.Complex.Avoidance
 import SymplecticGeometry.Analysis.InnerProductSpace.Adjoint
 import SymplecticGeometry.Analysis.InnerProductSpace.PiL2
@@ -768,7 +768,7 @@ theorem exists_norm_le_forall_le_norm_or_le_norm_sum_smul_flatDel_of_flatDbar_le
   intro y
   have hdg : DifferentiableAt ℝ g z :=
     ((hf z (closedBall_subset_ball (by norm_num) hz)).differentiableAt two_ne_zero).sub
-      ((differentiableAt_piLp 2).2 fun i ↦ by fun_prop)
+      (by fun_prop)
   have hgi (i : Fin 2) : (fun x ↦ g x i) = fun x ↦ f x i - w (i, none) -
       ∑ j, w (i, some j) * (complexToRealEuclidean ι).symm x j := by
     ext1 x
