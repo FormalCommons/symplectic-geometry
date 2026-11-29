@@ -231,12 +231,12 @@ private theorem exists_mul_exp_neg_mul_sq_mul_pow_le (p m : ℕ) {C₂ c₂ Q : 
 
 /-- The constants of the iteration over colours. Given an exponent `p`, a dimension `m`, a bound
 `δ₀ > 0` on the size of the corrections, constants `C₁, C₂`, `c₂ > 0` and a colour constant
-`C`, there are `R ≥ 1`, antitone lower bounds `b j > 0` and sizes `0 < δ j < δ₀` with `δ j ≤ 1`
-such that `b (j + 1) ≤ b j - C₁ * δ j` for every `j`, and
+`C`, there are `R ≥ 1`, antitone lower bounds `b j > 0` with `b 0 ≤ δ₀ / 2` and sizes
+`0 < δ j < δ₀` with `δ j ≤ 1` such that `b (j + 1) ≤ b j - C₁ * δ j` for every `j`, and
 `b (j + 1) ≤ δ j / log (1 / δ j) ^ p / 4 - C₂ * δ j * exp (-c₂ * R ^ 2)` for `j < C * R ^ m`. -/
 theorem exists_coloring_iteration_constants (p m : ℕ) (C₁ C₂ : ℝ) {δ₀ c₂ : ℝ} (hδ₀ : 0 < δ₀)
     (hc₂ : 0 < c₂) (C : ℝ) :
-    ∃ R ≥ (1 : ℝ), ∃ b δ : ℕ → ℝ, (∀ j, 0 < b j) ∧ Antitone b ∧
+    ∃ R ≥ (1 : ℝ), ∃ b δ : ℕ → ℝ, (∀ j, 0 < b j) ∧ b 0 ≤ δ₀ / 2 ∧ Antitone b ∧
       (∀ j, 0 < δ j ∧ δ j < δ₀ ∧ δ j ≤ 1) ∧ (∀ j, b (j + 1) ≤ b j - C₁ * δ j) ∧
       ∀ j : ℕ, (j : ℝ) < C * R ^ m →
         b (j + 1) ≤ δ j / Real.log (1 / δ j) ^ p / 4 - C₂ * δ j * Real.exp (-c₂ * R ^ 2) := by
@@ -272,7 +272,7 @@ theorem exists_coloring_iteration_constants (p m : ℕ) (C₁ C₂ : ℝ) {δ₀
   have hlogA : 0 ≤ Real.log A := Real.log_nonneg (by linarith)
   obtain ⟨R, hR, hRL⟩ := exists_mul_exp_neg_mul_sq_mul_pow_le p m (C₂ := C₂) hc₂
     (Q := max K 0 * (max C 0 + 1) ^ 2 + Real.log A + 1) (by positivity)
-  refine ⟨R, hR, b, δ, fun j ↦ (hb j).1.1,
+  refine ⟨R, hR, b, δ, fun j ↦ (hb j).1.1, min_le_left _ _,
     antitone_nat_of_succ_le fun j ↦ (hold j).trans (by
       have := mul_nonneg (le_max_right C₁ 0) (hδ j).1.le; linarith),
     hδ, fun j ↦ (hold j).trans ?_, fun j hj ↦ ?_⟩
@@ -788,7 +788,7 @@ theorem exists_isUniformlyTransverse [CompactSpace M] [T2Space M] [I.Boundaryles
   obtain ⟨B, hBk⟩ := D.exists_jetNorm_sum_affinePeakSection_le_of_subset hg hJ hα hρ₀ C₀ m 2
   obtain ⟨p, -, δ₀, hδ₀, C₁, C₂, c₂, hc₂, Hcorr⟩ :=
     D.exists_correction_of_separated hg hJ hα hρ₀ B C₀ m
-  obtain ⟨R, hR, b, δ, hb, hbanti, hδ, hold, hnew⟩ :=
+  obtain ⟨R, hR, b, δ, hb, -, hbanti, hδ, hold, hnew⟩ :=
     exists_coloring_iteration_constants p m C₁ C₂ hδ₀ hc₂ C₀
   have hgood := hcol _ (fun k S w y ↦ transversalityQuantity J α k
       (-∑ x ∈ S, D.affinePeakSection k x (w x)) y) hR hbanti

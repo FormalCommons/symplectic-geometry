@@ -240,16 +240,17 @@ private theorem exists_delReading_sub_quadraticPeakSection_eq_add
   exact ⟨u, t, hut, hTu, hud, htd, htJ⟩
 
 /-- **The local correction for `∂ s`.** On a boundaryless manifold, let `α` be a connection form,
-`J` compatible with `σ`, `ρ₀ > 0`, `ι` nonempty and `B : ℝ`. There are `r₁ > 0`, `p > 0` and
-`δ₀ > 0` such that for every `0 < δ < δ₀`, for all large `k`, every centre `x` and every section
+`J` compatible with `σ`, `ρ₀ > 0` and `ι` nonempty. There is a radius `r₁ > 0`, independent of
+the bound, such that for every bound `B : ℝ` there are `p > 0` and `δ₀ > 0` such that for every
+`0 < δ < δ₀`, for all large `k`, every centre `x` and every section
 `s` of `PowerBundle P k` whose reading in the chart at `x` is `C³` with `3`-jet norm at most `B`,
 and whose `∂̄` reading has `2`-jet norm at most `B * k ^ (-1/2)`, at every point of the ball of
 radius `11 / 10`, some `w` with `‖w‖ ≤ δ` makes the transversality quantity of
 `∂ (s - D.quadraticPeakSection k x w)` at least `δ / log (1 / δ) ^ p / 4` at every point
 `(D.chart k x)⁻¹ z` with `‖z‖ ≤ r₁`. -/
 theorem exists_local_correction_del [Nonempty ι] (hα : IsCircleConnectionForm α)
-    (hJ : σ.Compatible J) (hρ₀ : 0 < ρ₀) (B : ℝ) :
-    ∃ r₁ > 0, ∃ p : ℕ, 0 < p ∧ ∃ δ₀ > 0, ∀ δ, 0 < δ → δ < δ₀ →
+    (hJ : σ.Compatible J) (hρ₀ : 0 < ρ₀) :
+    ∃ r₁ > 0, ∀ B : ℝ, ∃ p : ℕ, 0 < p ∧ ∃ δ₀ > 0, ∀ δ, 0 < δ → δ < δ₀ →
       ∀ᶠ k : ℕ in Filter.atTop, ∀ (x : M) (s : Π y, PowerBundle P k y),
         (∀ z ∈ ball (0 : StdSpace ι) (11 / 10), ContDiffAt ℝ 3 (D.reading k x s) z ∧
           jetNormAt ℝ 3 (D.reading k x s) z ≤ B ∧
@@ -261,12 +262,14 @@ theorem exists_local_correction_del [Nonempty ι] (hα : IsCircleConnectionForm 
                 ((D.chart k x).symm z) := by
   set e := complexToRealEuclideanIsometry ι
   set G : StdSpace ι → ℝ := fun y ↦ Real.exp (-‖y‖ ^ 2 / 4)
+  obtain ⟨r₀, hr₀, p, -, δ₁, hδ₁, hloc⟩ := exists_isRealTransverseOn_gaussianDel_sub ι (1 / 2)
+  set r₁ := min r₀ (1 / 2)
+  refine ⟨r₁, lt_min hr₀ (by norm_num), fun B ↦ ?_⟩
   obtain ⟨C₁, hC₁⟩ := D.exists_forall_jetNormAt_reading_div_peakFunction_comp_le hρ₀ B
   set M : ℝ := max C₁ 1
   have hM1 : 1 ≤ M := le_max_right _ _
   have hM0 : 0 < M := by linarith
   have hC₁M : C₁ ≤ M := le_max_left _ _
-  obtain ⟨r₀, hr₀, p, -, δ₁, hδ₁, hloc⟩ := exists_isRealTransverseOn_gaussianDel_sub ι (1 / 2)
   obtain ⟨Cg, hCg1, hCg⟩ := D.exists_le_delTransversalityQuantity_of_isRealTransverseOn hα hJ hρ₀
   obtain ⟨Cm, hCm0, hCm⟩ := D.delReading_mul_gaussian hρ₀
   obtain ⟨KQ, hKQ0, hKQ⟩ :=
@@ -279,8 +282,7 @@ theorem exists_local_correction_del [Nonempty ι] (hα : IsCircleConnectionForm 
   have hcA : 0 < cA := by positivity
   obtain ⟨δ₀, hδ₀, hδ₀'⟩ := exists_pos_forall_mul_div_log_pow_le (c := cA / 2 / Cg) (C := 1 / 4)
     (by positivity) hδ₁ hM1 p
-  set r₁ := min r₀ (1 / 2)
-  refine ⟨r₁, lt_min hr₀ (by norm_num), p + 1, p.succ_pos, δ₀, hδ₀, fun δ hδ hδδ₀ ↦ ?_⟩
+  refine ⟨p + 1, p.succ_pos, δ₀, hδ₀, fun δ hδ hδδ₀ ↦ ?_⟩
   obtain ⟨hδM, hlog, hfin⟩ := hδ₀' δ hδ hδδ₀
   set δ' := δ / M
   have hδ' : 0 < δ' := div_pos hδ hM0
