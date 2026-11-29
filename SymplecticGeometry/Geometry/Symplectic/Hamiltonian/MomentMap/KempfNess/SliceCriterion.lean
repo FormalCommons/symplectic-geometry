@@ -9,7 +9,7 @@ public import SymplecticGeometry.Geometry.Symplectic.Hamiltonian.MomentMap.Kempf
 public import SymplecticGeometry.Geometry.Lie.Exponential.Periods
 import SymplecticGeometry.Geometry.Symplectic.Hamiltonian.MomentMap.KempfNess.Projective
 import SymplecticGeometry.Geometry.Manifold.Instances.UnitsOfNormedAlgebra
-import Mathlib.Topology.Algebra.Module.FiniteDimensionBilinear
+import SymplecticGeometry.Geometry.Manifold.Instances.Matrix
 
 /-!
 # The linear Hilbert–Mumford criterion on the complex orbit normal space
@@ -37,10 +37,8 @@ matrices (`SymplecticGeometry.IsComplexifiedAction.sliceMatrix_toHom_mem_unitary
 [GeorgoulasRobbinSalamon2021], applies to the coordinates of `v`. The coordinate map is a linear
 isometry onto `EuclideanSpace ℂ (Fin (n + 1))`
 (`SymplecticGeometry.IsComplexifiedAction.repr_sliceRepresentation_apply`), which carries the
-conclusion back to `S`. The smoothness of `(A, w) ↦ A *ᵥ w`, as a real bilinear map of
-finite-dimensional spaces, adapts the proof of Tau Ceti's `Matrix.instContMDiffSMulMulVec`, which
-is stated for the `L²` operator norm on matrices, to the `L∞` operator norm used here. The
-library's `TauCeti.Lie.instContMDiffSMulUnitarySubgroup` proves the same step.
+conclusion back to `S`. The action of `Gc₀` on `ℂⁿ⁺¹` is smooth since the matrices act smoothly
+on column vectors, `Matrix.instContMDiffSMulMulVecLinftyOp`.
 
 ## Main results
 
@@ -139,14 +137,6 @@ theorem IsComplexifiedAction.exists_mem_nonzeroPeriods_tendsto_sliceRepresentati
     DistribMulAction.compHom _ (f.comp C₀.toHom.toMonoidHom)
   have : SMulCommClass Gc₀ ℂ (Fin (n + 1) → ℂ) := ⟨fun g c w ↦ smul_comm (f g) c w⟩
   have : SMulCommClass H₀ ℂ (Fin (n + 1) → ℂ) := ⟨fun u c w ↦ smul_comm (f (C₀.toHom u)) c w⟩
-  -- Matrices act smoothly on vectors: `(A, w) ↦ A *ᵥ w` is real bilinear. This adapts the proof
-  -- of Tau Ceti's `Matrix.instContMDiffSMulMulVec`, stated for the `L²` operator norm, to `L∞`.
-  have : ContMDiffSMul 𝓘(ℝ, Matrix (Fin (n + 1)) (Fin (n + 1)) ℂ) 𝓘(ℝ, Fin (n + 1) → ℂ) ∞
-      (Matrix (Fin (n + 1)) (Fin (n + 1)) ℂ) (Fin (n + 1) → ℂ) := ⟨by
-    rw [← modelWithCornersSelf_prod, chartedSpaceSelf_prod]
-    exact (Matrix.mulVecBilin ℝ ℝ : Matrix (Fin (n + 1)) (Fin (n + 1)) ℂ →ₗ[ℝ]
-      (Fin (n + 1) → ℂ) →ₗ[ℝ] (Fin (n + 1) → ℂ))
-      |>.toContinuousBilinearMap.isBoundedBilinearMap.contDiff.contMDiff⟩
   have : ContMDiffSMul 𝓘(ℝ, (lieSubalgebraOfSubgroup (I := IC) Gc₀).toSubmodule)
       𝓘(ℝ, Fin (n + 1) → ℂ) ∞ Gc₀ (Fin (n + 1) → ℂ) :=
     MulAction.contMDiffSMul_compHom (f := f) ρ.contMDiff_val

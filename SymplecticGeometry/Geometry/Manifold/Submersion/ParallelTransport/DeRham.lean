@@ -24,10 +24,8 @@ Rham cohomology of `Z` in every degree
 The reason is that the transports read in `e` from `s` to the intermediate times
 `s + u * (t - s)`, `u ∈ [0, 1]`, form a smooth homotopy from the identity of `Z` to the transport
 from `s` to `t`, so homotopy invariance (`TauCeti.deRhamCohomology.map_eq_of_homotopy`) applies.
-That homotopy is smooth because transport read in trivializations is smooth in a family of curves
-(`TauCeti.IsEhresmannConnection.contMDiffOn_parallelTransportIn_param`), applied to the curves
-`u ↦ γ (s + u * (a * (t - s)))` with parameter `a`, and these are reparametrizations of `γ`
-(`TauCeti.IsEhresmannConnection.parallelTransportIn_comp`).
+That homotopy is smooth because transport read in trivializations is smooth in its final time
+(`TauCeti.IsEhresmannConnection.contMDiffOn_parallelTransportIn_param_endTime`).
 
 ## Main results
 
@@ -82,33 +80,18 @@ theorem deRhamCohomology_map_parallelTransportInDiffeomorph_eq_id (e : Trivializ
         (hγ.of_le (by simp)) he he_symm he he_symm (hγe left_mem_uIcc) (hγe right_mem_uIcc))
       (Diffeomorph.contMDiff _) k = LinearMap.id := by
   have hf' : ContMDiff I J ((⊤ : ℕ∞) + 1) f := hf.of_le (by simp)
-  have hγ' : ContMDiff 𝓘(ℝ, ℝ) J ((⊤ : ℕ∞) + 1) γ := hγ.of_le (by simp)
   -- The intermediate times `s + a * (t - s)`, for `a ∈ [0, 1]`, lie in `[[s, t]]`.
   have hmem {a : ℝ} (ha : a ∈ Icc (0 : ℝ) 1) : s + a * (t - s) ∈ uIcc s t :=
     (convex_uIcc s t).add_smul_sub_mem left_mem_uIcc right_mem_uIcc ha
-  -- The curves `u ↦ γ (s + u * (a * (t - s)))`, with parameter `a`.
-  set Γ : ℝ × ℝ → B := fun p ↦ γ (s + p.2 * (p.1 * (t - s)))
-  have hΓ : ContMDiffOn (𝓘(ℝ, ℝ).prod 𝓘(ℝ, ℝ)) J ((⊤ : ℕ∞) + 1) Γ (univ ×ˢ univ) :=
-    (hγ'.comp (contMDiff_const.add (contMDiff_snd.smul
-      (contMDiff_fst.smul contMDiff_const)))).contMDiffOn
-  have hT := hD.contMDiffOn_parallelTransportIn_param le_top hf' hfp isOpen_univ hΓ
-    (he_symm.of_le (by simp)) (he.of_le (by simp)) 0 1
-  -- Transport along the curve at `a` from `0` to `1` is transport along `γ` from `s` to
-  -- `s + a * (t - s)`.
-  have hcomp (a : ℝ) : hD.parallelTransportIn e e (fun u ↦ Γ (a, u)) 0 1 =
-      hD.parallelTransportIn e e γ s (s + a * (t - s)) := by
-    have h := hD.parallelTransportIn_comp le_top hf' hfp hγ'
-      (φ := fun u ↦ s + u * (a * (t - s))) (by fun_prop) e e 0 1
-    simp only [zero_mul, add_zero, one_mul] at h
-    -- `γ ∘ φ` is the curve `u ↦ Γ (a, u)` by the definition of `Γ`.
-    exact h
+  -- Transport along `γ` from `s`, read in `e`, is smooth in the final time and the point.
+  have hT := hD.contMDiffOn_parallelTransportIn_param_endTime (IN := 𝓘(ℝ, ℝ)) (N := ℝ) le_top hf'
+    hfp isOpen_univ (Γ := fun p ↦ γ p.2) ((hγ.of_le (by simp)).comp contMDiff_snd).contMDiffOn
+    (he_symm.of_le (by simp)) (he.of_le (by simp)) s
   have hH : ContMDiff (IZ.prod (𝓡∂ 1)) IZ ∞
-      fun p : Z × Icc (0 : ℝ) 1 ↦ hD.parallelTransportIn e e γ s (s + p.2 * (t - s)) p.1 := by
-    refine (hT.comp_contMDiff (((contMDiff_subtypeVal_Icc).comp contMDiff_snd).prodMk
-      contMDiff_fst) fun p ↦ ⟨mem_univ _, ?_, ?_⟩).congr fun p ↦ ?_
-    · simpa [Γ] using hγe left_mem_uIcc
-    · simpa [Γ] using hγe (hmem p.2.property)
-    · simp only [comp_apply, hcomp]
+      fun p : Z × Icc (0 : ℝ) 1 ↦ hD.parallelTransportIn e e γ s (s + p.2 * (t - s)) p.1 :=
+    hT.comp_contMDiff (((contMDiff_const (c := (0 : ℝ))).prodMk (contMDiff_const.add
+      (((contMDiff_subtypeVal_Icc).comp contMDiff_snd).smul contMDiff_const))).prodMk
+      contMDiff_fst) fun p ↦ ⟨mem_univ _, hγe left_mem_uIcc, hγe (hmem p.2.property)⟩
   rw [← deRhamCohomology.map_id (I := IZ) (M := Z) k]
   refine (deRhamCohomology.map_eq_of_homotopy contMDiff_id (Diffeomorph.contMDiff _) hH
     (fun v ↦ ?_) (fun v ↦ ?_) k).symm
