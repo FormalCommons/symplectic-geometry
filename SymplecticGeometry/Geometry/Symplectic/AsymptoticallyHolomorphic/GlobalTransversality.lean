@@ -765,7 +765,7 @@ theorem exists_eventually_forall_le_of_coloring [CompactSpace M] [T2Space M]
             C₀ * (1 + ρ) ^ Module.finrank ℝ (StdSpace ι)) ∧
         ∃ w : M → W, (∀ x ∈ S, ‖w x‖ ≤ lam) ∧
           ∀ y, b ⌈C₀ * R ^ Module.finrank ℝ (StdSpace ι)⌉₊ ≤ Q k S w y := by
-  obtain ⟨r₀, -, C₀, hnet⟩ := D.exists_separated_chart_cover_coloring hg hρ₀
+  obtain ⟨r₀, -, C₀, hnet⟩ := D.exists_separated_chart_cover_coloring hg hρ₀ one_pos
   refine ⟨C₀, fun {W} _ {R lam b} Φ Q hR hbanti hΦ hiter ↦ ?_⟩
   set N₀ := ⌈C₀ * R ^ Module.finrank ℝ (StdSpace ι)⌉₊
   filter_upwards [Filter.eventually_all.2 fun j : Fin N₀ ↦ hΦ j j.isLt, hiter,

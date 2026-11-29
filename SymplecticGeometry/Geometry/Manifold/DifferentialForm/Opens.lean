@@ -598,9 +598,9 @@ theorem SmoothForm.exists_comp_subtypeVal_eq_and_eval₂_sub_eq_mvfderiv
   classical
   set K : M → ℝ := fun x ↦ if hx : x ∈ U then g ⟨x, hx⟩ else 0
   have hK : K ∘ (Subtype.val : U → M) = g := funext fun y ↦ dite_eq_left y.property
-  refine ⟨⟨Subtype.val '' W, U.isOpen.isOpenMap_subtypeVal W hW⟩,
-    by rintro _ ⟨y, -, rfl⟩; exact y.property, rfl, K, hK, ?_⟩
-  rintro _ ⟨y, hyW, rfl⟩ v
+  refine ⟨Opens.imageVal ⟨W, hW⟩, Opens.imageVal_le _, Opens.coe_imageVal _, K, hK, ?_⟩
+  intro x hx v
+  obtain ⟨y, hyW, rfl⟩ := (Opens.coe_imageVal _).subset hx
   rw [← Manifold.mvfderiv_comp_subtype_val K y, hK]
   refine Eq.trans ?_ (hg y hyW v)
   -- The tangent spaces of `U` at `y` and of `M` at `↑y` are both `E`, which `rw` does not see
