@@ -8,8 +8,11 @@ module
 public import Mathlib.Analysis.Real.Sqrt
 public import Mathlib.LinearAlgebra.Basis.Basic
 public import Mathlib.LinearAlgebra.SesquilinearForm.Basic
+public import Mathlib.LinearAlgebra.Dimension.Finrank
+import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
 import Mathlib.Algebra.BigOperators.Fin
 import TauCeti.LinearAlgebra.BilinearForm.Basic
+import TauCeti.LinearAlgebra.BilinearForm.Orthogonal
 
 /-!
 # Alternating bilinear maps on a plane
@@ -24,7 +27,9 @@ Over a field, if `ω` is moreover left-separating, its value on the basis pair i
 (`LinearMap.IsAlt.apply_basis_ne_zero`), so every alternating form `B` is the ratio of the two
 values on the basis pair times `ω` (`LinearMap.IsAlt.apply_eq_div_mul`). Over an ordered field,
 if `B` is positive wherever `ω` is, that ratio is positive
-(`LinearMap.IsAlt.apply_basis_div_apply_basis_pos`).
+(`LinearMap.IsAlt.apply_basis_div_apply_basis_pos`). On a plane, two alternating forms that are
+positive on one common pair are positive on the same pairs
+(`LinearMap.IsAlt.pos_of_pos_of_finrank_eq_two`).
 
 Finally, a real bilinear map `B` with `B x y = c * a` and `c > 0` takes the value `a` on
 `(√c)⁻¹ • x` and `(√c)⁻¹ • y` (`LinearMap.apply_inv_sqrt_smul_inv_sqrt_smul`): this is how a map
@@ -98,6 +103,24 @@ theorem apply_basis_div_apply_basis_pos [LinearOrder K] [IsStrictOrderedRing K]
     rw [hB.apply_eq_div_mul hω hω' b] at h
     exact pos_of_mul_pos_left h h10.le
   · exact div_pos (hpos _ _ hgt) hgt
+
+/-- **Orientations of a plane.** On a vector space of dimension two over an ordered field, let
+`ω` and `B` be alternating bilinear forms that are both positive on one pair `(x, y)`. Then `B` is
+positive on every pair on which `ω` is positive. -/
+theorem pos_of_pos_of_finrank_eq_two [LinearOrder K] [IsStrictOrderedRing K] {M : Type*}
+    [AddCommGroup M] [Module K M] (hM : Module.finrank K M = 2) {B ω : M →ₗ[K] M →ₗ[K] K}
+    (hB : B.IsAlt) (hω : ω.IsAlt) {x y : M} (hωxy : 0 < ω x y) (hBxy : 0 < B x y) {u v : M}
+    (huv : 0 < ω u v) : 0 < B u v := by
+  -- `ω x y ≠ 0` makes `x` and `y` a basis.
+  have hli : LinearIndependent K ![x, y] :=
+    LinearMap.BilinForm.IsAlt.linearIndependent_pair_of_mem_nonZeroDivisors hω
+      (mem_nonZeroDivisors_of_ne_zero hωxy.ne')
+  have : Module.Finite K M := Module.finite_of_finrank_eq_succ hM
+  let b := basisOfLinearIndependentOfCardEqFinrank hli (by simp [hM])
+  have h := hB.apply_mul_eq_mul_apply_of_basis hω b u v
+  simp only [b, coe_basisOfLinearIndependentOfCardEqFinrank, Matrix.cons_val_zero,
+    Matrix.cons_val_one] at h
+  exact pos_of_mul_pos_left (h ▸ mul_pos huv hBxy) hωxy.le
 
 end Field
 
