@@ -9,9 +9,12 @@ public import SymplecticGeometry.Geometry.Symplectic.Lefschetz.Transversality.De
 public import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.Basic
 public import SymplecticGeometry.Geometry.Symplectic.Lefschetz.Transversality.Pair.Basic
 import SymplecticGeometry.Topology.VectorBundle.ZeroSet
+import TauCeti.Analysis.Calculus.ContDiff.Differentiable
 import SymplecticGeometry.Analysis.SpecialFunctions.Pow.Asymptotics
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.CovariantDerivative.Complex
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.CauchyRiemann.OneZeroPart
+import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.ChartChange
+import TauCeti.Analysis.Holder.MeanValue
 
 /-!
 # Critical points of the pencil quotient
@@ -19,8 +22,11 @@ import SymplecticGeometry.Geometry.Manifold.VectorBundle.CauchyRiemann.OneZeroPa
 This file is about the critical points of the pencil quotient
 `SymplecticGeometry.pencilQuotient k (s k)` of a pair `s = (s⁰, s¹)` of asymptotically
 holomorphic sequences of sections. It bounds `∂̄` of the quotient where the pair
-is not small and its first component carries a fixed share of its norm, and shows that `∂`
-dominates `∂̄` where the pair is small and uniformly transverse.
+is not small and its first component carries a fixed share of its norm, shows that `∂`
+dominates `∂̄` where the pair is small and uniformly transverse, and proves estimates on the
+reading `u = D.quotientDelReading k y (s k)` of `∂` of the quotient in the chart centred at a
+point `y` where `∂̄` dominates, the counterparts for the pencil quotient of those of
+`Weinstein/Complement/Transversality/Zeros.lean` for a single section.
 
 ## Main results
 
@@ -29,24 +35,63 @@ dominates `∂̄` where the pair is small and uniformly transverse.
   at every point `y` with `η / 2 ≤ ‖s k y‖ ≤ 2 * ‖(s k y).1‖`, the rescaled `∂̄` of the pencil
   quotient, `(2π k)^(-1/2) * ‖J.dbarFunction (pencilQuotient k (s k)) y‖`, is at most
   `C * k ^ (-1/2)`.
+* `SymplecticGeometry.RescaledUnitaryCharts.exists_norm_fderiv_dbarFun_quotientReading_le`: under
+  the same hypotheses, with `q` the reading of the pencil quotient in the chart centred at `y`,
+  the derivative at `0` of the `∂̄` of `q` on the chart has norm at most `C * k ^ (-1/2)`, and
+  that of `q` norm at most `C`.
 * `SymplecticGeometry.IsUniformlyTransversePair.eventually_norm_zeroOnePart_lt_norm_oneZeroPart`:
   if the pair is moreover uniformly transverse with constant `η > 0`, then for every `κ > 0` and
   `k` large, at every point `y` with `‖s k y‖ < η`, `(s k y).1 ≠ 0` and
   `‖s k y‖ ≤ 2 * ‖(s k y).1‖`, `‖∂̄f y‖ < κ * ‖∂f y‖` for the pencil quotient `f`. Taking
   `κ ≤ 1`, `f` has no critical point there.
+* `IsAsymptoticallyHolomorphic.exists_norm_quotientDelReading_zero_le`:
+  there is `C` such that for `k` large, at every `y` with `η / 2 ≤ ‖s k y‖ ≤ 2 * ‖(s k y).1‖`
+  and every `κ > 0` with `κ * ‖∂f y‖ ≤ ‖∂̄f y‖`, `‖u 0‖ ≤ κ⁻¹ * C * k ^ (-1/2)`: by
+  `norm_quotientDelReading_zero`, `‖u 0‖` is the rescaled `‖∂f y‖`, and the rescaled `‖∂̄f y‖`
+  is `O(k ^ (-1/2))` by the first result.
+* `IsUniformlyTransverseQuotientDel.eventually_mul_norm_le_norm_complexLinearPart`:
+  if `s` is moreover uniformly transverse in the sense of `∂` of the quotient with constants
+  `η` and `η' > 0`, then for `k` large, at such points with `η ≤ ‖s k y‖`, the complex-linear
+  part `A` of `fderiv ℝ u 0` has `η' * ‖v‖ ≤ ‖A v‖`, since `‖u 0‖ < η'` there
+  (`le_quotientDelTransversalityQuantity_iff`). In dimension zero this holds since `v = 0`.
+* `IsAsymptoticallyHolomorphic.exists_norm_fderiv_quotientDelReading_sub_le`:
+  there are `R > 0` and `c > 0` such that for `k` large, at every `y` with `η ≤ ‖(s k y).1‖`,
+  and every `z` with `‖z‖ ≤ R`, `u` is differentiable at `z` and
+  `‖fderiv ℝ u z - fderiv ℝ u 0‖ ≤ c * ‖z‖`.
+  `IsAsymptoticallyHolomorphic.exists_eventually_half_le_norm_reading` (in
+  `AsymptoticallyHolomorphic/ChartChange.lean`) keeps the reading of the
+  first component above `η / 2` on the ball of radius `2 * R`, so
+  `exists_forall_jetNormAt_quotientDelReading_le` bounds the `2`-jet of `u` there, and Tau Ceti's
+  `Convex.holderOnWith_fderiv_of_norm_iteratedFDeriv_two_le` concludes. This follows the
+  proof of `IsAsymptoticallyHolomorphic.exists_norm_fderiv_delReading_sub_le`, as the first two
+  follow `IsAsymptoticallyHolomorphic.exists_norm_delReading_zero_le` and
+  `IsUniformlyTransverseDel.eventually_mul_norm_le_norm_fderiv_delReading`.
 
 ## Proof of the bound
 
 Write `f⁰`, `f¹` for the readings of the components in the chart centred at `y` and `q` for the
 reading of the pencil quotient, so that `q * f⁰ = f¹` near the centre, where `f⁰` does not vanish.
-The Leibniz rule `SymplecticGeometry.RescaledUnitaryCharts.dbarReading_fun_smul` for the
-`∂̄` readings (the connection terms of the two components cancel in the quotient) gives, at the
-centre, `f⁰(0) • ∂̄q(0) = ∂̄f¹(0) - q(0) • ∂̄f⁰(0)`. The `∂̄` readings at the centre are
+The germ identity
+`SymplecticGeometry.RescaledUnitaryCharts.dbarFun_quotientReading_eventuallyEq` (the
+connection terms of the two components cancel in the quotient) gives, at the centre,
+`f⁰(0) • ∂̄q(0) = ∂̄f¹(0) - q(0) • ∂̄f⁰(0)`. The `∂̄` readings at the centre are
 `O(k^(-1/2))` by asymptotic holomorphy, `|q(0)| = ‖s¹ y‖ / ‖s⁰ y‖ ≤ 2` and
 `|f⁰(0)| = ‖s⁰ y‖ ≥ η / 4`, so `∂̄q(0)` is `O(k^(-1/2))`. The norm of `∂̄q(0)` is
 `(2π k)^(-1/2)` times the operator norm of `∂̄` of the pencil quotient at `y`
 (`SymplecticGeometry.RescaledUnitaryCharts.norm_dbarFun_comp_chart_symm_zero`), which gives
 the bound.
+
+## Proof of the bound on the derivative
+
+Near the centre, `∂̄q = (f⁰)⁻¹ • (∂̄f¹ - q • ∂̄f⁰)`
+(`SymplecticGeometry.RescaledUnitaryCharts.dbarFun_quotientReading_eventuallyEq`). The
+derivative at `0` of a function is at most its `1`-jet norm there
+(`SymplecticGeometry.norm_fderiv_le_jetNormAt`). The Leibniz bound
+`SymplecticGeometry.jetNormAt_fun_smul_le` for jet norms, and the bound
+`SymplecticGeometry.exists_jetNormAt_div_le` for the jets of the quotients `q = f¹ / f⁰` and
+`1 / f⁰` where `|f⁰(0)| ≥ η / 4`, reduce both bounds to the `1`-jet bounds of asymptotic
+holomorphy: those of `f⁰` and `f¹` are bounded, and those of `∂̄f⁰` and `∂̄f¹` are
+`O(k^(-1/2))`.
 
 ## Proof of the domination where the pair is small
 
@@ -69,6 +114,7 @@ so for `k` large `(2π k)^(-1/2) ‖∂̄f‖ ‖s⁰(y)‖ < κ η`.
 
 * [S. K. Donaldson, *Lefschetz pencils on symplectic manifolds*][Donaldson1999]
 * [D. Auroux, *Asymptotically holomorphic families of symplectic submanifolds*][Auroux1997]
+* [E. Giroux, *Remarks on Donaldson's symplectic submanifolds*][Giroux2017], Section B
 -/
 
 public section
@@ -89,6 +135,100 @@ variable {E H M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [Topological
   {σ : SmoothTwoForm I M} {J : SmoothAlmostComplexStructure I M}
   {α : SmoothForm (I.prod (𝓡 1)) (ManifoldTotalSpace Circle P) ℝ 1} {k₀ : ℕ} {ρ₀ : ℝ}
   (D : RescaledUnitaryCharts P σ J α ι k₀ ρ₀)
+
+/-- **The derivative of `∂̄` of the pencil quotient reading at the centre is `O(k^(-1/2))`.**
+Let `s = (s⁰, s¹)` be a pair of asymptotically holomorphic sequences of sections and `η > 0`.
+There is a constant `C` such that, for `k` large, at every point `y` with
+`η / 2 ≤ ‖s k y‖ ≤ 2 * ‖(s k y).1‖`, the reading `q` of the pencil quotient in the chart centred
+at `y` has `‖fderiv ℝ (D.dbarFun k y q) 0‖ ≤ C * k ^ (-1/2)` and `‖fderiv ℝ q 0‖ ≤ C`. -/
+theorem exists_norm_fderiv_dbarFun_quotientReading_le {η : ℝ} (hη : 0 < η)
+    {s : ∀ k : ℕ, Π y, PowerBundle P k y × PowerBundle P k y}
+    (hs₀ : D.IsAsymptoticallyHolomorphic (fun k y ↦ (s k y).1))
+    (hs₁ : D.IsAsymptoticallyHolomorphic (fun k y ↦ (s k y).2)) :
+    ∃ C, ∀ᶠ k : ℕ in Filter.atTop, ∀ y : M, η / 2 ≤ ‖s k y‖ → ‖s k y‖ ≤ 2 * ‖(s k y).1‖ →
+      ‖fderiv ℝ (D.dbarFun k y (D.quotientReading k y (s k))) 0‖ ≤
+          C * (k : ℝ) ^ (-1 / 2 : ℝ) ∧
+        ‖fderiv ℝ (D.quotientReading k y (s k)) 0‖ ≤ C := by
+  rw [isAsymptoticallyHolomorphic_def] at hs₀ hs₁
+  obtain ⟨A₀, hA₀⟩ := hs₀.2 1
+  obtain ⟨A₁, hA₁⟩ := hs₁.2 1
+  -- `K` bounds the `1`-jets of the quotient reading and of the reciprocal of `f⁰`.
+  obtain ⟨K, hK⟩ := exists_jetNormAt_div_le (E := StdSpace ι) (𝕜' := ℂ) 1
+    (by positivity : (0 : ℝ) < η / 4) (max (max A₀ A₁) 1)
+  set K' := max K 0
+  set B₀ := max A₀ 0
+  set B₁ := max A₁ 0
+  refine ⟨2 * K' * (B₁ + 2 * K' * B₀) + K', ?_⟩
+  filter_upwards [hs₀.1, hs₁.1, hA₀, hA₁, Filter.eventually_ge_atTop k₀] with
+    k h₀ h₁ hk₀ hk₁ hk y hy hy₁
+  set f₀ := D.reading k y (fun y ↦ (s k y).1)
+  set f₁ := D.reading k y (fun y ↦ (s k y).2)
+  set R₀ := D.dbarReading k y (fun y ↦ (s k y).1)
+  set R₁ := D.dbarReading k y (fun y ↦ (s k y).2)
+  set q := D.quotientReading k y (s k)
+  have h1 : ((1 : ℕ) : WithTop ℕ∞) ≤ ∞ := by exact_mod_cast le_top
+  -- The first component is at least `η / 4` at `y`.
+  have hf₀ : ‖f₀ 0‖ = ‖(s k y).1‖ := by rw [norm_reading, D.chart_symm_zero hk y]
+  have hη₀ : η / 4 ≤ ‖f₀ 0‖ := by rw [hf₀]; linarith
+  have hne : f₀ 0 ≠ 0 := norm_pos_iff.1 (by linarith)
+  have hq : ContDiffAt ℝ ∞ q 0 := D.contDiffAt_quotientReading (h₀ y).1 (h₁ y).1 hne
+  -- The `1`-jet bounds.
+  have hJ₀ : jetNormAt ℝ 1 f₀ 0 ≤ max (max A₀ A₁) 1 :=
+    (D.jetNorm_def k 1 _ y ▸ (hk₀ y).1).trans ((le_max_left _ _).trans (le_max_left _ _))
+  have hJ₁ : jetNormAt ℝ 1 f₁ 0 ≤ max (max A₀ A₁) 1 :=
+    (D.jetNorm_def k 1 _ y ▸ (hk₁ y).1).trans ((le_max_right _ _).trans (le_max_left _ _))
+  have hqK : jetNormAt ℝ 1 q 0 ≤ K' := by
+    rw [show q = fun w ↦ f₁ w / f₀ w from funext (D.quotientReading_def k y (s k))]
+    exact (hK ((h₁ y).1.of_le h1) ((h₀ y).1.of_le h1) hJ₁ hJ₀ hη₀).trans (le_max_left _ _)
+  have hinvK : jetNormAt ℝ 1 (fun w ↦ (f₀ w)⁻¹) 0 ≤ K' := by
+    have h := hK contDiffAt_const ((h₀ y).1.of_le h1)
+      ((jetNormAt_const 1 (1 : ℂ) 0).trans_le (by rw [norm_one]; exact le_max_right _ _))
+      hJ₀ hη₀
+    simp only [one_div] at h
+    exact h.trans (le_max_left _ _)
+  have : 0 ≤ (k : ℝ) ^ (-1 / 2 : ℝ) := Real.rpow_nonneg (Nat.cast_nonneg k) _
+  have hR₀ : jetNormAt ℝ 1 R₀ 0 ≤ B₀ * (k : ℝ) ^ (-1 / 2 : ℝ) :=
+    (D.dbarJetNorm_def k 1 _ y ▸ (hk₀ y).2).trans (by gcongr; exact le_max_left _ _)
+  have hR₁ : jetNormAt ℝ 1 R₁ 0 ≤ B₁ * (k : ℝ) ^ (-1 / 2 : ℝ) :=
+    (D.dbarJetNorm_def k 1 _ y ▸ (hk₁ y).2).trans (by gcongr; exact le_max_left _ _)
+  refine ⟨?_, (norm_fderiv_le_jetNormAt le_rfl q 0).trans (hqK.trans ?_)⟩
+  swap
+  · have : 0 ≤ K' := le_max_right _ _
+    have : 0 ≤ 2 * K' * (B₁ + 2 * K' * B₀) :=
+      mul_nonneg (by positivity) (add_nonneg (le_max_right _ _)
+        (mul_nonneg (by positivity) (le_max_right _ _)))
+    linarith
+  -- Near the centre, `∂̄q = (f⁰)⁻¹ • G` with `G = ∂̄f¹ - q • ∂̄f⁰`.
+  have heq := D.dbarFun_quotientReading_eventuallyEq
+    (ContDiffAt.eventually_differentiableAt (h₀ y).1 (by simp))
+    (ContDiffAt.eventually_differentiableAt (h₁ y).1 (by simp)) hne
+  set G := R₁ - fun z ↦ q z • R₀ z
+  -- The `1`-jet of `(f⁰)⁻¹ • G` bounds the derivative at the centre.
+  have hG : ContDiffAt ℝ 1 G 0 :=
+    ((h₁ y).2.of_le h1).sub ((hq.of_le h1).smul ((h₀ y).2.of_le h1))
+  have hJG : jetNormAt ℝ 1 G 0 ≤ (B₁ + 2 * K' * B₀) * (k : ℝ) ^ (-1 / 2 : ℝ) := by
+    refine (jetNormAt_sub_le ((h₁ y).2.of_le h1)
+      ((hq.of_le h1).smul ((h₀ y).2.of_le h1))).trans ?_
+    have hsm : jetNormAt ℝ 1 (q • R₀) 0 ≤ 2 ^ 1 * jetNormAt ℝ 1 q 0 * jetNormAt ℝ 1 R₀ 0 :=
+      jetNormAt_fun_smul_le (hq.of_le h1) ((h₀ y).2.of_le h1)
+    refine (add_le_add le_rfl hsm).trans ?_
+    have := jetNormAt_nonneg (𝕜 := ℝ) 1 R₀ 0
+    calc jetNormAt ℝ 1 R₁ 0 + 2 ^ 1 * jetNormAt ℝ 1 q 0 * jetNormAt ℝ 1 R₀ 0
+        ≤ B₁ * (k : ℝ) ^ (-1 / 2 : ℝ) + 2 ^ 1 * K' * (B₀ * (k : ℝ) ^ (-1 / 2 : ℝ)) := by
+          gcongr
+      _ = (B₁ + 2 * K' * B₀) * (k : ℝ) ^ (-1 / 2 : ℝ) := by ring
+  rw [heq.fderiv_eq]
+  refine (norm_fderiv_le_jetNormAt le_rfl _ _).trans
+    ((jetNormAt_fun_smul_le (((h₀ y).1.of_le h1).inv hne) hG).trans ?_)
+  have := jetNormAt_nonneg (𝕜 := ℝ) 1 G 0
+  calc 2 ^ 1 * jetNormAt ℝ 1 (fun w ↦ (f₀ w)⁻¹) 0 * jetNormAt ℝ 1 G 0
+      ≤ 2 ^ 1 * K' * ((B₁ + 2 * K' * B₀) * (k : ℝ) ^ (-1 / 2 : ℝ)) := by
+        gcongr
+    _ = 2 * K' * (B₁ + 2 * K' * B₀) * (k : ℝ) ^ (-1 / 2 : ℝ) := by ring
+    _ ≤ (2 * K' * (B₁ + 2 * K' * B₀) + K') * (k : ℝ) ^ (-1 / 2 : ℝ) := by
+        have : 0 ≤ K' := le_max_right _ _
+        gcongr
+        linarith
 
 variable [RiemannianBundle (fun x : M ↦ TangentSpace I x)]
 
@@ -113,38 +253,24 @@ theorem exists_norm_zeroOnePart_pencilQuotient_le
   filter_upwards [hs₀.1, hs₁.1, hC₀, hC₁, Filter.eventually_ge_atTop k₀,
     Filter.eventually_ne_atTop 0] with k h₀ h₁ hk₀ hk₁ hk hk0 y hy hy₁
   set f₀ := D.reading k y (fun y ↦ (s k y).1)
-  set f₁ := D.reading k y (fun y ↦ (s k y).2)
   set q := D.quotientReading k y (s k)
   have hx := D.chart_symm_zero hk y
-  have hd₀ : DifferentiableAt ℝ f₀ 0 := ((h₀ y).1.differentiableAt (by simp))
-  have hd₁ : DifferentiableAt ℝ f₁ 0 := ((h₁ y).1.differentiableAt (by simp))
   -- The first component is at least `η / 4` at `y`.
   have hf₀ : ‖f₀ 0‖ = ‖(s k y).1‖ := by rw [norm_reading, hx]
   have hη₀ : η / 4 ≤ ‖f₀ 0‖ := by rw [hf₀]; linarith
   have hne : f₀ 0 ≠ 0 := norm_pos_iff.1 (by linarith)
-  have hq : DifferentiableAt ℝ q 0 := D.differentiableAt_quotientReading hd₀ hd₁ hne
   have hgw (w : StdSpace ι) : pencilQuotient k (s k) ((D.chart k y).symm w) = q w :=
     (D.quotientReading_eq_pencilQuotient k y (s k) w).symm
-  have hqd : DifferentiableAt ℝ (fun w ↦ pencilQuotient k (s k) ((D.chart k y).symm w)) 0 := by
-    simpa only [hgw] using hq
   have hne₀ : (s k y).1 ≠ 0 := norm_pos_iff.1 (by rw [← hf₀]; linarith)
-  -- Near the centre, the reading of `q • s⁰` is that of `s¹`.
-  have hqw (w : StdSpace ι) : q w = f₁ w / f₀ w := D.quotientReading_def k y (s k) w
-  have hev : D.reading k y (fun y' ↦ pencilQuotient k (s k) y' • (s k y').1) =ᶠ[𝓝 0] f₁ := by
-    filter_upwards [hd₀.continuousAt.eventually_ne hne] with w hw
-    rw [reading_fun_smul]
-    dsimp only
-    rw [hgw, hqw, smul_eq_mul, div_mul_cancel₀ _ hw]
   -- The Leibniz rule at the centre.
-  have hL := D.dbarReading_fun_smul (g := pencilQuotient k (s k)) (s := fun y ↦ (s k y).1)
-    (z := 0) hqd hd₀
-  rw [D.dbarReading_congr_of_eventuallyEq hev] at hL
-  set dq := D.dbarFun k y (fun w ↦ pencilQuotient k (s k) ((D.chart k y).symm w)) 0
+  set dq := D.dbarFun k y q 0
   have hL' : f₀ 0 • dq =
       D.dbarReading k y (fun y ↦ (s k y).2) 0 -
         q 0 • D.dbarReading k y (fun y ↦ (s k y).1) 0 := by
-    rw [hL, hgw]
-    abel
+    have h : dq = _ := (D.dbarFun_quotientReading_eventuallyEq
+      (ContDiffAt.eventually_differentiableAt (h₀ y).1 (by simp))
+      (ContDiffAt.eventually_differentiableAt (h₁ y).1 (by simp)) hne).self_of_nhds
+    rw [h, smul_inv_smul₀ hne]
   -- The bounds on the `∂̄` readings and on the quotient at the centre.
   have hb₀ : ‖D.dbarReading k y (fun y ↦ (s k y).1) 0‖ ≤ C₀ * (k : ℝ) ^ (-1 / 2 : ℝ) := by
     have := (hk₀ y).2
@@ -165,7 +291,7 @@ theorem exists_norm_zeroOnePart_pencilQuotient_le
       mul_le_mul hq0 hb₀ (norm_nonneg _) zero_le_two
     simp only [B]
     linarith
-  rw [← D.norm_dbarFun_comp_chart_symm_zero hg hk hk0]
+  rw [← D.norm_dbarFun_comp_chart_symm_zero hg hk hk0, funext hgw]
   calc ‖dq‖ ≤ B / (η / 4) := by
         rw [le_div_iff₀ (by positivity)]
         calc ‖dq‖ * (η / 4) ≤ ‖dq‖ * ‖f₀ 0‖ := by gcongr
@@ -349,6 +475,158 @@ theorem IsUniformlyTransversePair.eventually_norm_zeroOnePart_lt_norm_oneZeroPar
   exact lt_of_mul_lt_mul_left hkey (by positivity)
 
 end Small
+
+/-! ### The reading of `∂` of the pencil quotient where `∂̄` dominates -/
+
+section Dominates
+
+namespace RescaledUnitaryCharts
+
+variable {E H M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [TopologicalSpace H]
+  {I : ModelWithCorners ℝ E H} [TopologicalSpace M] [ChartedSpace H M]
+  [IsManifold I ∞ M] {ι : Type*} [Fintype ι] [DecidableEq ι]
+  {P : M → Type*} [TopologicalSpace (TotalSpace Circle P)] [∀ x, TopologicalSpace (P x)]
+  [FiberBundle Circle P] [∀ x, MulAction Circleᵐᵒᵖ (P x)] [PrincipalBundle Circle P]
+  [ContMDiffFiberBundle ∞ Circle P I (𝓡 1)]
+  {σ : SmoothTwoForm I M} {J : SmoothAlmostComplexStructure I M}
+  {α : SmoothForm (I.prod (𝓡 1)) (ManifoldTotalSpace Circle P) ℝ 1} {k₀ : ℕ} {ρ₀ : ℝ}
+  (D : RescaledUnitaryCharts P σ J α ι k₀ ρ₀) [RiemannianBundle (fun x : M ↦ TangentSpace I x)]
+
+/-- **The reading of `∂` of the pencil quotient at the centre, where `∂̄` dominates.** Let the
+metric of `M` be `g(u, w) = σ(u, J w)`, let `s = (s⁰, s¹)` be a pair of asymptotically
+holomorphic sequences and `η > 0`, and write `f` for the pencil quotient of `s k`. There is a
+constant `C` such that, for `k` large, at every point `y` with
+`η / 2 ≤ ‖s k y‖ ≤ 2 * ‖(s k y).1‖` and for every `κ > 0` with `κ * ‖∂f y‖ ≤ ‖∂̄f y‖`, the
+reading of `∂f` in the chart centred at `y` has norm at most `κ⁻¹ * C * k ^ (-1/2)` at `0`. -/
+theorem IsAsymptoticallyHolomorphic.exists_norm_quotientDelReading_zero_le
+    (hg : ∀ (y : M) (v w : TangentSpace I y), inner ℝ v w = σ.eval₂ y v (J y w))
+    {η : ℝ} (hη : 0 < η) {s : ∀ k : ℕ, Π y, PowerBundle P k y × PowerBundle P k y}
+    (hs₀ : D.IsAsymptoticallyHolomorphic (fun k y ↦ (s k y).1))
+    (hs₁ : D.IsAsymptoticallyHolomorphic (fun k y ↦ (s k y).2)) :
+    ∃ C, ∀ᶠ k : ℕ in Filter.atTop, ∀ y : M, η / 2 ≤ ‖s k y‖ → ‖s k y‖ ≤ 2 * ‖(s k y).1‖ →
+      ∀ {κ : ℝ}, 0 < κ →
+        κ * ‖J.delFunction (pencilQuotient k (s k)) y‖ ≤
+            ‖J.dbarFunction (pencilQuotient k (s k)) y‖ →
+          ‖D.quotientDelReading k y (s k) 0‖ ≤ κ⁻¹ * C * (k : ℝ) ^ (-1 / 2 : ℝ) := by
+  obtain ⟨C, hC⟩ := D.exists_norm_zeroOnePart_pencilQuotient_le hg hη hs₀ hs₁
+  refine ⟨C, ?_⟩
+  filter_upwards [hC, Filter.eventually_ge_atTop k₀, Filter.eventually_ne_atTop 0]
+    with k hCk hk hk0 y hy hy₁ κ hκ hd
+  rw [D.norm_quotientDelReading_zero hg hk hk0]
+  set a := (2 * Real.pi * k) ^ (-1 / 2 : ℝ)
+  have : 0 ≤ a := by positivity
+  calc a * ‖J.delFunction (pencilQuotient k (s k)) y‖
+      = κ⁻¹ * (a * (κ * ‖J.delFunction (pencilQuotient k (s k)) y‖)) := by
+        field_simp
+    _ ≤ κ⁻¹ * (a * ‖J.dbarFunction (pencilQuotient k (s k)) y‖) := by gcongr
+    _ ≤ κ⁻¹ * (C * (k : ℝ) ^ (-1 / 2 : ℝ)) :=
+        mul_le_mul_of_nonneg_left (hCk y hy hy₁) (inv_nonneg.2 hκ.le)
+    _ = κ⁻¹ * C * (k : ℝ) ^ (-1 / 2 : ℝ) := by ring
+
+/-- **Where `∂̄` dominates, the complex-linear part of the derivative of the reading of `∂` of the
+pencil quotient is bounded below.** Under the hypotheses of
+`IsAsymptoticallyHolomorphic.exists_norm_quotientDelReading_zero_le`, let the pair `s` be
+uniformly transverse in the sense of `∂` of the pencil quotient with constants `η` and `η' > 0`,
+and let `κ > 0`. Then for `k` large, at every point `y` with `η ≤ ‖s k y‖ ≤ 2 * ‖(s k y).1‖`
+where `κ * ‖∂f y‖ ≤ ‖∂̄f y‖`, the complex-linear part `A` (for `J₀` and multiplication by `i`)
+of the derivative at `0` of the reading `u` of `∂f` in the chart centred at `y` satisfies
+`η' * ‖v‖ ≤ ‖A v‖` for every `v`. -/
+theorem IsUniformlyTransverseQuotientDel.eventually_mul_norm_le_norm_complexLinearPart
+    (hg : ∀ (y : M) (v w : TangentSpace I y), inner ℝ v w = σ.eval₂ y v (J y w))
+    {η η' κ : ℝ} (hη : 0 < η) (hη' : 0 < η') (hκ : 0 < κ)
+    {s : ∀ k : ℕ, Π y, PowerBundle P k y × PowerBundle P k y}
+    (hs₀ : D.IsAsymptoticallyHolomorphic (fun k y ↦ (s k y).1))
+    (hs₁ : D.IsAsymptoticallyHolomorphic (fun k y ↦ (s k y).2))
+    (ht : D.IsUniformlyTransverseQuotientDel η η' s) :
+    ∀ᶠ k : ℕ in Filter.atTop, ∀ y : M, η ≤ ‖s k y‖ → ‖s k y‖ ≤ 2 * ‖(s k y).1‖ →
+      κ * ‖J.delFunction (pencilQuotient k (s k)) y‖ ≤
+          ‖J.dbarFunction (pencilQuotient k (s k)) y‖ →
+        ∀ v, η' * ‖v‖ ≤
+          ‖complexLinearPartContinuousLinearMap (stdComplexStructureCLM ι)
+            (Complex.smulIEquiv (EuclideanSpace ℂ ι) :
+              EuclideanSpace ℂ ι →L[ℝ] EuclideanSpace ℂ ι)
+            (fderiv ℝ (D.quotientDelReading k y (s k)) 0) v‖ := by
+  cases isEmpty_or_nonempty ι with
+  | inl _ =>
+    refine Filter.Eventually.of_forall fun k y _ _ _ v ↦ ?_
+    simp [Subsingleton.elim v 0]
+  | inr _ =>
+    obtain ⟨C, hC⟩ :=
+      IsAsymptoticallyHolomorphic.exists_norm_quotientDelReading_zero_le D hg hη hs₀ hs₁
+    filter_upwards [hC, (D.isUniformlyTransverseQuotientDel_def).1 ht,
+      Real.eventually_mul_rpow_neg_half_lt (κ⁻¹ * C) hη'] with k hCk htk hsmall y hy hy₁ hd
+    exact (D.le_quotientDelTransversalityQuantity_iff k (s k) y).1 ((htk y hy).1 hy₁)
+      ((hCk y (by linarith) hy₁ hκ hd).trans_lt hsmall)
+
+/-- **The derivative of the reading of `∂` of the pencil quotient is uniformly Lipschitz near the
+centre.** Let `M` be a Hausdorff boundaryless manifold with the metric `g(v, w) = σ(v, J w)` of a
+compatible pair, `α` a connection form and `ρ₀ > 0`. For a pair `s` of asymptotically
+holomorphic sequences and `η > 0` there are `R > 0` and `c > 0` such that, for `k` large, at
+every centre `y` with `η ≤ ‖(s k y).1‖` and every `z` in the closed ball of radius `R`, the
+reading `u` of `∂` of the pencil quotient in the chart centred at `y` is differentiable at `z`
+and `‖fderiv ℝ u z - fderiv ℝ u 0‖ ≤ c * ‖z‖`. -/
+theorem IsAsymptoticallyHolomorphic.exists_norm_fderiv_quotientDelReading_sub_le [T2Space M]
+    [I.Boundaryless]
+    (hg : ∀ (y : M) (v w : TangentSpace I y), inner ℝ v w = σ.eval₂ y v (J y w))
+    (hJ : σ.Compatible J) (hα : IsCircleConnectionForm α) (hρ₀ : 0 < ρ₀) {η : ℝ} (hη : 0 < η)
+    {s : ∀ k : ℕ, Π y, PowerBundle P k y × PowerBundle P k y}
+    (hs₀ : D.IsAsymptoticallyHolomorphic (fun k y ↦ (s k y).1))
+    (hs₁ : D.IsAsymptoticallyHolomorphic (fun k y ↦ (s k y).2)) :
+    ∃ R > 0, ∃ c > 0, ∀ᶠ k : ℕ in Filter.atTop, ∀ y : M, η ≤ ‖(s k y).1‖ →
+      ∀ z ∈ Metric.closedBall (0 : StdSpace ι) R,
+        DifferentiableAt ℝ (D.quotientDelReading k y (s k)) z ∧
+          ‖fderiv ℝ (D.quotientDelReading k y (s k)) z -
+              fderiv ℝ (D.quotientDelReading k y (s k)) 0‖ ≤ c * ‖z‖ := by
+  obtain ⟨B₀, -, hB₀⟩ :=
+    IsAsymptoticallyHolomorphic.exists_forall_jetNormAt_le D hg hJ hα hρ₀ hs₀ 1 3
+  obtain ⟨B₁, -, hB₁⟩ :=
+    IsAsymptoticallyHolomorphic.exists_forall_jetNormAt_le D hg hJ hα hρ₀ hs₁ 1 3
+  obtain ⟨R₀, hR₀, hlow⟩ :=
+    IsAsymptoticallyHolomorphic.exists_eventually_half_le_norm_reading D hg hJ hα hρ₀ hη hs₀
+  obtain ⟨C, hC⟩ := D.exists_forall_jetNormAt_quotientDelReading_le (half_pos hη) (max B₀ B₁)
+  -- The radius: on the ball of radius `2 * R` the jet bounds hold and the reading of the first
+  -- component stays above `η / 2`.
+  set R := min (1 / 4) (R₀ / 2)
+  have hR : 0 < R := lt_min (by norm_num) (half_pos hR₀)
+  have hR4 : R ≤ 1 / 4 := min_le_left _ _
+  have hR₀' : 2 * R ≤ R₀ := by linarith [min_le_right (1 / 4 : ℝ) (R₀ / 2)]
+  refine ⟨R, hR, max C 0 + 1, by positivity, ?_⟩
+  filter_upwards [hB₀, hB₁, hlow, Filter.eventually_ge_atTop k₀,
+    Real.eventually_lt_mul_sqrt 1 hρ₀] with k hk₀ hk₁ hkl hk hkρ y hy
+  set u := D.quotientDelReading k y (s k)
+  -- On the ball of radius `2 * R`, `u` is `C²` with second derivative at most `C`.
+  have hf : ∀ z ∈ Metric.ball (0 : StdSpace ι) (2 * R),
+      ContDiffAt ℝ 2 u z ∧ ‖iteratedFDeriv ℝ 2 u z‖ ≤ (max C 0).toNNReal := by
+    intro z hz
+    have hz1 : z ∈ Metric.ball (0 : StdSpace ι) 1 := Metric.ball_subset_ball (by linarith) hz
+    have hzk : z ∈ Metric.ball (0 : StdSpace ι) (ρ₀ * √k) := Metric.ball_subset_ball hkρ.le hz1
+    obtain ⟨hc₀, -, hj₀, -⟩ := hk₀ y z hz1
+    obtain ⟨hc₁, -, hj₁, -⟩ := hk₁ y z hz1
+    have hz2 := hkl y hy z (Metric.ball_subset_ball hR₀' hz)
+    refine ⟨D.contDiffAt_quotientDelReading (n := 2) (D.ball_subset_target hk y hzk)
+      (hc₀.of_le (by simp)) (hc₁.of_le (by simp))
+      (norm_pos_iff.1 ((half_pos hη).trans_le hz2)), ?_⟩
+    refine le_trans ?_ (Real.le_coe_toNNReal _)
+    calc ‖iteratedFDeriv ℝ 2 u z‖ ≤ jetNormAt ℝ 2 u z :=
+          norm_iteratedFDeriv_le_jetNormAt le_rfl u z
+      _ ≤ C := hC hk y (s k) hzk (hc₀.of_le (by simp)) (hc₁.of_le (by simp))
+          (hj₀.trans (le_max_left _ _)) (hj₁.trans (le_max_right _ _)) hz2
+      _ ≤ max C 0 := le_max_left _ _
+  intro z hz
+  have hz2 : z ∈ Metric.ball (0 : StdSpace ι) (2 * R) :=
+    Metric.closedBall_subset_ball (by linarith) hz
+  refine ⟨(hf z hz2).1.differentiableAt (by norm_num), ?_⟩
+  have hL := Convex.holderOnWith_fderiv_of_norm_iteratedFDeriv_two_le (convex_ball 0 (2 * R))
+    (α := 1) le_rfl subset_rfl (fun w hw ↦ (hf w hw).1) (fun w hw ↦ (hf w hw).2)
+  have h := hL.dist_le hz2 (Metric.mem_ball_self (by positivity))
+  simp [dist_eq_norm] at h
+  refine h.trans ?_
+  gcongr
+  linarith
+
+end RescaledUnitaryCharts
+
+end Dominates
 
 end SymplecticGeometry
 
