@@ -119,10 +119,9 @@ theorem coordChange_apply_eq_apply_coordChange_of_swap {e₁ e₂ : Trivializati
     (h₁' : b ∈ e₁'.baseSet) (h₂' : b ∈ e₂'.baseSet) {f g : F → F'}
     (h : ∀ v, e₁'.coordChange e₂' b (f v) = g (e₁.coordChange e₂ b v)) (v : F) :
     e₂'.coordChange e₁' b (g v) = f (e₂.coordChange e₁ b v) := by
-  obtain ⟨w, rfl⟩ : ∃ w, e₁.coordChange e₂ b w = v := ⟨e₂.coordChange e₁ b v, by
-    rw [e₂.coordChange_coordChange e₁ e₂ h₂ h₁, e₂.coordChange_same_apply h₂]⟩
-  rw [← h, e₁'.coordChange_coordChange e₂' e₁' h₁' h₂', e₁'.coordChange_same_apply h₁',
-    e₁.coordChange_coordChange e₂ e₁ h₁ h₂, e₁.coordChange_same_apply h₁]
+  obtain ⟨w, rfl⟩ : ∃ w, e₁.coordChange e₂ b w = v :=
+    ⟨e₂.coordChange e₁ b v, e₂.coordChange_coordChange_self e₁ h₂ h₁ v⟩
+  rw [← h, e₁'.coordChange_coordChange_self e₂' h₁' h₂', e₁.coordChange_coordChange_self e₂ h₁ h₂]
 
 include hVe hVe' hk in
 /-- **The inverse of the glued map.** The family of inverses `(k i b)⁻¹`, in the trivializations
