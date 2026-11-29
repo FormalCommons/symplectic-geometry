@@ -991,6 +991,27 @@ theorem norm_chartPushforward_sub_le_of_norm_le_one {k : ℕ} (hk : k₀ ≤ k) 
   exact div_le_div_of_nonneg_right (mul_le_of_le_one_right (le_max_right _ _) hz₁)
     (Real.sqrt_nonneg _)
 
+/-- For `ρ₀ > 0` and all `k` large enough, `k₀ ≤ k`, and every point `z` with `‖z‖ ≤ 2` lies in
+the ball of radius `ρ₀ * √k`, where the structure pushed forward by the chart centred at any `x`
+is within distance `1` of `J₀` in operator norm: the hypotheses of
+`SymplecticGeometry.RescaledUnitaryCharts.delReading_eq_zero_iff` (in
+`Weinstein/Complement/Transversality/Basic.lean`). -/
+theorem eventually_mem_ball_and_norm_chartPushforward_sub_lt_one (hρ₀ : 0 < ρ₀) :
+    ∀ᶠ k : ℕ in Filter.atTop, k₀ ≤ k ∧ ∀ (x : M) {z : StdSpace ι}, ‖z‖ ≤ 2 →
+      z ∈ ball 0 (ρ₀ * √k) ∧ ‖J.chartPushforward (D.chart k x).toOpenPartialHomeomorph z -
+        stdComplexStructureCLM ι‖ < 1 := by
+  set C := max (D.bound 1) 0
+  have hC : 0 ≤ C := le_max_right _ _
+  filter_upwards [Filter.eventually_ge_atTop k₀, Real.eventually_lt_mul_sqrt 2 hρ₀,
+    Real.eventually_lt_sqrt (2 * C)] with k hk h1 h2
+  refine ⟨hk, fun x z hz ↦ ?_⟩
+  have hzb : z ∈ ball 0 (ρ₀ * √k) := by
+    rw [mem_ball_zero_iff]
+    linarith
+  refine ⟨hzb, (D.norm_chartPushforward_sub_le hk x hzb).trans_lt ?_⟩
+  rw [div_lt_one (by linarith)]
+  nlinarith [norm_nonneg z]
+
 /-- On the ball of radius `ρ₀ * √k`, the derivative of the structure `J_z` pushed forward by the
 chart centred at `x` has operator norm at most `D.bound 1 / √k`. -/
 theorem norm_fderiv_chartPushforward_le {k : ℕ} (hk : k₀ ≤ k) (x : M) {z : StdSpace ι}
