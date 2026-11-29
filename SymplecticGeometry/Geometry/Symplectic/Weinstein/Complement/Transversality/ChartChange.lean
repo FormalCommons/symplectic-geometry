@@ -263,13 +263,7 @@ theorem norm_delReading_le_mul_norm_delReading_chart_symm_zero (hα : IsCircleCo
     (D.mem_chartTransitionDomain_chart_symm hk x hz₀) hsy
   rw [D.chartTransition_chart_symm_apply_self hk] at h
   -- At the centre of the chart at `y` the pushed-forward structure is `J₀`.
-  have hJ : J.chartPushforward (D.chart k y).toOpenPartialHomeomorph 0 =
-      LinearMap.toContinuousLinearMap (stdComplexStructure ι).toLinearMap :=
-    ContinuousLinearMap.ext (D.chartPushforward_zero hk y)
-  rw [modelDelWith_def, hJ,
-    ← modelDelWith_def
-      (fun _ ↦ LinearMap.toContinuousLinearMap (stdComplexStructure ι).toLinearMap),
-    ← modelDel_def] at h
+  rw [D.modelDelWith_chartPushforward_zero hk y] at h
   set ℓ := modelDel (D.reading k y s) 0
   set T := fderiv ℝ (D.chartTransition k y x) z
   have hdel : D.delReading k x s z = D.frameChange k y x z • stdFrameCoords ι (ℓ ∘L T) := by
