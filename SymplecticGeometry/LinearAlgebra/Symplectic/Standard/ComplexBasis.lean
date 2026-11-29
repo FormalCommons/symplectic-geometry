@@ -174,7 +174,7 @@ theorem
   toLp_complexLinearPartContinuousLinearMap_apply_complexToRealEuclideanIsometry_single_eq_zero_iff
     {F : Type*} [NormedAddCommGroup F] [NormedSpace ℂ F] {J : StdSpace ι →L[ℝ] StdSpace ι}
     (hJJ : J ∘L J = -1)
-    (hJ : ‖J - LinearMap.toContinuousLinearMap (stdComplexStructure ι).toLinearMap‖ < 1)
+    (hJ : ‖J - stdComplexStructureCLM ι‖ < 1)
     (L : StdSpace ι →L[ℝ] F) :
     (WithLp.toLp 2 fun i ↦ complexLinearPartContinuousLinearMap J
         (Complex.smulIEquiv F : F →L[ℝ] F) L
