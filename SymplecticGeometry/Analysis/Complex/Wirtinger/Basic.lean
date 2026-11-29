@@ -9,6 +9,7 @@ public import Mathlib.Analysis.InnerProductSpace.PiL2
 public import SymplecticGeometry.Analysis.Normed.Operator.ComplexLinearPart
 public import TauCeti.Analysis.Complex.Wirtinger.Basic
 
+import Mathlib.Analysis.Calculus.ContDiff.Bounds
 import Mathlib.Analysis.Calculus.ContDiff.WithLp
 import Mathlib.Analysis.Calculus.Deriv.Inv
 import Mathlib.Analysis.Calculus.FDeriv.Symmetric
@@ -83,6 +84,10 @@ Facts about the Wirtinger derivatives `∂` and `\bar∂` that Tau Ceti's
   there, by `ContinuousLinearMap.norm_complexLinearPart_apply_le`. They are the analogues, one
   order up, of Tau Ceti's `TauCeti.norm_wirtingerDeriv_apply_le` and
   `TauCeti.norm_wirtingerDeriv_apply_sub_le`.
+* `ContDiffAt.norm_iteratedFDeriv_wirtingerDeriv_apply_le`: for `g` real `C^(k+1)` at `x`, the
+  `k`-th derivative of `y ↦ ∂g(y) u` at `x` is bounded by `‖D^(k+1)g(x)‖ ‖u‖`, since that map is
+  `Dg` followed by `Ψ ↦ Ψ.complexLinearPart u`, through Mathlib's
+  `ContinuousLinearMap.norm_iteratedFDeriv_comp_left`.
 * `TauCeti.fderiv_complexAntilinearPartL_fderiv`,
   `TauCeti.norm_fderiv_complexAntilinearPartL_fderiv`: at every point, the derivative of
   `y ↦ complexAntilinearPartL (Dg(y))`, a map into the real-linear operators, is that of `\bar∂g`
@@ -415,6 +420,31 @@ theorem _root_.ContDiffAt.norm_fderiv_wirtingerDeriv_apply_le {x : V} (hg : Cont
   rw [hg.fderiv_wirtingerDeriv_apply_eq_complexLinearPart,
     ← ContinuousLinearMap.opNorm_flip (fderiv ℝ (fderiv ℝ g) x)]
   exact ContinuousLinearMap.norm_complexLinearPart_apply_le _ u
+
+/-- For `g` real `C^(k+1)` at `x`, the `k`-th derivative at `x` of `y ↦ ∂g(y) u` has norm at most
+`‖D^(k+1)g(x)‖ ‖u‖`. -/
+theorem _root_.ContDiffAt.norm_iteratedFDeriv_wirtingerDeriv_apply_le {x : V} {k : ℕ}
+    (hg : ContDiffAt ℝ (k + 1) g x) (u : V) :
+    ‖iteratedFDeriv ℝ k (fun y ↦ wirtingerDeriv g y u) x‖ ≤
+      ‖iteratedFDeriv ℝ (k + 1) g x‖ * ‖u‖ := by
+  -- `y ↦ ∂g(y) u` is `Dg` followed by the real-linear map `Ψ ↦ Ψ.complexLinearPart u`.
+  let L : (V →L[ℝ] W) →L[ℝ] W := LinearMap.mkContinuous
+    { toFun := fun Ψ ↦ Ψ.complexLinearPart u
+      map_add' := fun Ψ Φ ↦ by
+        rw [ContinuousLinearMap.complexLinearPart_add, add_apply]
+      map_smul' := fun c Ψ ↦ by
+        rw [ContinuousLinearMap.complexLinearPart_smul, smul_apply,
+          RingHom.id_apply] }
+    ‖u‖ fun Ψ ↦ by
+      simpa only [LinearMap.coe_mk, AddHom.coe_mk, mul_comm ‖u‖] using
+        Ψ.norm_complexLinearPart_apply_le u
+  have hL : ‖L‖ ≤ ‖u‖ := LinearMap.mkContinuous_norm_le _ (norm_nonneg u) _
+  have h : (fun y ↦ wirtingerDeriv g y u) = L ∘ fderiv ℝ g := by
+    funext y
+    simp [L, wirtingerDeriv_eq_complexLinearPart]
+  rw [h, ← norm_iteratedFDeriv_fderiv, mul_comm]
+  exact (L.norm_iteratedFDeriv_comp_left (hg.fderiv_right (by norm_cast)) le_rfl).trans
+    (by gcongr)
 
 /-- For `g` real `C²` at `x` and at `y`, the derivatives of `z ↦ ∂g(z) u` at `x` and `y` differ
 by at most `‖D²g(x) - D²g(y)‖ ‖u‖`. -/
