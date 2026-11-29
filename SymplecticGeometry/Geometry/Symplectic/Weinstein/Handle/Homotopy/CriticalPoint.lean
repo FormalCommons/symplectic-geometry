@@ -289,10 +289,7 @@ theorem exists_isWeinsteinHomotopy_mpullback_eventuallyEq_fderiv_apply_sub [T2Sp
     rfl
   have he₁ := IsManifold.maximalAtlas_subset_of_le (m := 1) (by simp) he
   -- `e.symm` maps a neighbourhood of `e p` into `V`.
-  have hV' : ∀ᶠ z in 𝓝 (e p), e.symm z ∈ V := by
-    have := e.continuousAt_symm hep
-    rw [ContinuousAt, e.left_inv hpe] at this
-    exact this (V.isOpen.mem_nhds hpV)
+  have hV' : ∀ᶠ z in 𝓝 (e p), e.symm z ∈ V := e.tendsto_symm hpe (V.isOpen.mem_nhds hpV)
   -- `Y'` reads in `e` as `Z` near `e p`.
   have hY'e : VectorField.mpullback 𝓘(ℝ, E) 𝓘(ℝ, E) e.symm Y' =ᶠ[𝓝 (e p)] Z := by
     filter_upwards [hV', e.open_target.mem_nhds hep] with z hz hzt
@@ -312,9 +309,7 @@ theorem exists_isWeinsteinHomotopy_mpullback_eventuallyEq_fderiv_apply_sub [T2Sp
   have hW1 : IsWeinsteinStructure ω (Y 1) f := hYW.isWeinsteinStructure 1
   have hY1e : VectorField.mpullback 𝓘(ℝ, E) 𝓘(ℝ, E) e.symm (Y 1) =ᶠ[𝓝 (e p)] Z := by
     refine EventuallyEq.trans ?_ hY'e
-    have := e.continuousAt_symm hep
-    rw [ContinuousAt, e.left_inv hpe] at this
-    filter_upwards [this.eventually hY1.eventually_nhds] with z hz
+    filter_upwards [(e.tendsto_symm hpe).eventually hY1.eventually_nhds] with z hz
     rw [VectorField.mpullback_apply, VectorField.mpullback_apply, hz.self_of_nhds]
   -- Step 2: the function, with the field `Y 1` fixed.
   set f' : M → ℝ := fun x ↦ f p + B (e x - e p) (e x - e p) / 2
@@ -329,13 +324,12 @@ theorem exists_isWeinsteinHomotopy_mpullback_eventuallyEq_fderiv_apply_sub [T2Sp
   -- Glue the two at the barriers of `f`.
   obtain ⟨hH, hHreg⟩ := hYW.trans_of_isRegularValue hFW rfl rfl hF0.symm hW.isGeneralizedMorse
     hW.isProperMap bddAbove_Ioo (fun c hc _ _ ↦ hc) hFreg
-  -- Each time slice of the glued family is one of the first half or one of the second.
-  have hsl (t : unitInterval) : ∃ s,
-      (collaredConcat Y (fun _ ↦ Y 1) t = Y s ∧ collaredConcat (fun _ ↦ f) F t = f) ∨
-        (collaredConcat Y (fun _ ↦ Y 1) t = Y 1 ∧ collaredConcat (fun _ ↦ f) F t = F s) := by
-    simp only [collaredConcat_def]
-    split_ifs
-    exacts [⟨_, .inl ⟨rfl, rfl⟩⟩, ⟨_, .inr ⟨rfl, rfl⟩⟩]
+  -- Each field of the glued family is one of `Y`, and each function is `f` or one of `F`.
+  have hslY (t : unitInterval) : ∃ s, collaredConcat Y (fun _ ↦ Y 1) t = Y s :=
+    (exists_collaredConcat_eq Y _ t).elim id fun ⟨_, h⟩ ↦ ⟨1, h⟩
+  have hslF (t : unitInterval) :
+      collaredConcat (fun _ ↦ f) F t = f ∨ ∃ s, collaredConcat (fun _ ↦ f) F t = F s :=
+    (exists_collaredConcat_eq _ F t).imp (fun ⟨_, h⟩ ↦ h) id
   refine ⟨C ∪ K, hC.union hK, union_subset (hCV.trans hVU) (hKV.trans hVU),
     collaredConcat Y (fun _ ↦ Y 1), collaredConcat (fun _ ↦ f) F, ?_,
     (collaredConcat_zero _ _).trans hY0, collaredConcat_zero _ _, fun t x hx ↦ ?_, ?_, ?_,
@@ -343,16 +337,17 @@ theorem exists_isWeinsteinHomotopy_mpullback_eventuallyEq_fderiv_apply_sub [T2Sp
     hXf.finrank_stableSubspace_eq_manifoldMorseIndex_of_mem_maximalAtlas hpf he hpe hAd,
     c, hc, hcB⟩
   · simpa only [collaredConcat_const] using hH
-  · obtain ⟨s, ⟨h1, h2⟩ | ⟨h1, h2⟩⟩ := hsl t <;> rw [h1, h2]
-    · exact ⟨hCX s fun h ↦ hx (.inl h), rfl⟩
-    · exact ⟨hCX 1 fun h ↦ hx (.inl h), hFK s x fun h ↦ hx (.inr h)⟩
+  · obtain ⟨s, h1⟩ := hslY t
+    refine ⟨h1 ▸ hCX s fun h ↦ hx (.inl h), ?_⟩
+    obtain h2 | ⟨s', h2⟩ := hslF t <;> rw [h2]
+    exact hFK s' x fun h ↦ hx (.inr h)
   · rw [collaredConcat_one]
     exact hY1e
   · rw [collaredConcat_one]
     exact hF1
   · rintro _ ⟨x, hx, rfl⟩
     have hxV : x ∈ V := hx.elim (fun h ↦ hCV h) fun h ↦ hKV h
-    obtain ⟨s, ⟨-, h2⟩ | ⟨-, h2⟩⟩ := hsl t <;> rw [h2]
+    obtain h2 | ⟨s, h2⟩ := hslF t <;> rw [h2]
     · exact hVf hxV
     · by_cases hxK : x ∈ K
       · exact hFim s ⟨x, hxK, rfl⟩
@@ -362,8 +357,8 @@ theorem exists_isWeinsteinHomotopy_mpullback_eventuallyEq_fderiv_apply_sub [T2Sp
     have hzero (s : unitInterval) (h : Y s x = 0) : x = p :=
       h0 x hx ((hW.isGradientLike.isGradientLikeAt x).eq_zero_iff.2
         ((hYW.isWeinsteinStructure s).isGradientLike.eq_zero_iff.1 h))
-    obtain ⟨s, ⟨h1, -⟩ | ⟨h1, -⟩⟩ := hsl t <;> rw [h1] at hx0
-    exacts [hzero s hx0, hzero 1 hx0]
+    obtain ⟨s, h1⟩ := hslY t
+    exact hzero s (h1 ▸ hx0)
 
 end IsWeinsteinStructure
 
