@@ -3019,13 +3019,14 @@ Weinstein structures allow birth–death points, theirs do not
 **Barriers.** Every homotopy below either keeps the function fixed, or
 changes it only on a compact set, with values within a given `ε > 0` of
 the values of `f` at the critical point `p` it is about (in 18f, on
-the disc). The conclusions say which, so that every regular value of
-`f` farther than `ε` from those values stays a regular value of every
+the disc; 18g glues such changes at infinitely many points and keeps a
+given barrier instead). The conclusions say which, so that every
+regular value of `f` farther than `ε` from those values stays a regular value of every
 `f t`: a regular barrier of the constant family `fun _ ↦ f` that
 keeps that distance is one of the homotopy, and steps glue by `.trans`
 at those levels, as *Decisions* asks (the note of the review of #5426).
-Each statement of 18c–18g that changes the function gives this as a
-conclusion, near a point in the form
+Each statement of 18c–18f and 18g2 that changes the function gives this
+as a conclusion, near a point in the form
 `∀ c, IsRegularValue 𝓘(ℝ, E) 𝓘(ℝ) f c → c ∉ Ioo (f p - ε) (f p + ε) →
 ∀ t, IsRegularValue 𝓘(ℝ, E) 𝓘(ℝ) (g t) c` for the family `g`; with the
 function fixed, it says `∀ t, g t = f`.
@@ -3388,24 +3389,151 @@ agree (forms pulled back by `Subtype.val`).
   takes instead, through `IsIsotropicMap.exists_symplectomorphism_opens`
   (`Neighborhood/Isotropic.lean`).
 - **Issue 18g** (`Handle/Homotopy/BirthDeath.lean`): removing birth–death
-  points. For `hW : IsWeinsteinStructure ω X f` there is a Weinstein
-  homotopy from `(ω, X, f)` to a structure whose function is Morse
-  (`IsMorse`), changing the structure only on disjoint compact
-  neighbourhoods of the birth–death points (a closed discrete set, by
-  `IsGeneralizedMorse.isDiscrete_criticalPoints`), each within `ε` of the
-  value of its point, so with the barriers of *Barriers* for every regular
-  value at distance at least `ε` from those values. Near one point, the
-  normal form of Proposition 12.12 in its embryonic case brings the
-  structure to the model on `ℂ × ℂᵏ × ℂᵐ` whose first factor carries the
-  field `x² ∂ₓ + (1 - 2x) y ∂_y`, Liouville for the standard area form
-  (its divergence is `1`), and the function `x³/3 + y²`; the family that
-  adds `s x` to the function and `s` to the first component of the field
-  stays Liouville and removes the critical point for `s > 0`. The
-  embryonic case needs the stable half-disc of the book's Lemma 9.35, which 15d does not give; the issue begins by checking that
-  the steps of 18b–18d carry over (18b and 18c already allow birth–death
-  points), and is split by a design issue of its own if they do not.
-  Name: `IsWeinsteinStructure.exists_isWeinsteinHomotopy_isMorse`.
-  Expected size: 400 lines.
+  points. The design issue #10810 fixed this entry and split it into
+  18g1–18g4 and the theorem. The library's Weinstein structures allow
+  birth–death points and Cieliebak–Eliashberg's do not (Definition
+  11.10), so issue 20 or 21 first makes the function Morse; issue 20
+  (#3544) can then use the sublevel exhaustion of a Morse function
+  directly (note of the review of #8716).
+
+  *Why not the book's route.* The embryonic case of Proposition 12.12
+  brings the structure near the point to a model, through the stable
+  half-disc of Lemma 9.35. That half-disc is a centre-stable manifold of
+  a degenerate zero, and neither library has centre manifolds (Tau Ceti's
+  `Analysis/ODE/CenterEquation.lean` treats only the reduced scalar
+  equation). Of the steps of 18b–18d, those of 18b and 18c take a
+  birth–death chart, but every step of 18d after its change of chart
+  needs a linearization with a positive Lyapunov form, which a
+  birth–death zero does not have: its linearization has a kernel. Since
+  18g only needs the point removed, it perturbs the given field and
+  function directly near the point, with the form fixed. No normal form
+  of the field is needed, and Lemma 9.35 and the embryonic case of
+  Proposition 12.12 are not planned.
+
+  *The local removal.* Let `φ` be a birth–death chart of `f` at `p`, with
+  coordinates `z = (x, y)`, `x` the cubic coordinate, so that `f` reads
+  `N z = f p + x³/3 + ½ Σ wᵢ yᵢ²` (`BirthDeathChart.normalForm`), and let
+  `V` be the reading of `X`, so that
+  `c (‖V z‖² + ‖DN z‖²) ≤ DN z (V z)` near `0`, as in 18b.
+  1. *The linearization.* On `y = 0` the inequality gives
+     `‖V (x, 0)‖ ≤ x² / c`, so `DV 0` vanishes on the `x` axis; on
+     `x = 0` it gives `⟪y, W L y⟫ ≥ c' ‖y‖²`, some `c' > 0`, for the
+     `y`-block `L` of `DV 0` and `W = diag wᵢ`, so `L` is injective. So
+     the range of `DV 0` is a hyperplane that misses the `x` direction `v₀`: there is
+     a covector `μ` with `μ ∘ DV 0 = 0` and `μ v₀ = 1`.
+  2. *The family.* Let `Ỹ` be smooth with `Ỹ 0 = v₀`. For `λ > 0` put
+     `V_s = V + s λ Ỹ` and `N_s = N + s μ`; along the cubic coordinate
+     `N_s` is Tau Ceti's `birthDeathPotential (-s)`, so no new definition
+     is needed (note of the review of #8716). Then `DN_s z v₀ = x² + s`,
+     so `N_s` has no critical point for `s > 0`. In
+     `DN_s (V_s) = DN (V) + s μ (V z) + s λ DN z (Ỹ z) + s² λ μ (Ỹ z)`,
+     the first term is at least `c (‖V z‖² + x⁴ + ‖y‖²)`; the second is
+     `O(‖z‖²)` since `μ ∘ DV 0 = 0`, and is absorbed by the third,
+     `λ x² (1 + O(‖z‖)) + λ O(‖y‖ ‖z‖)`, for `λ` large, and by the first
+     for `s` small; the last is about `s² λ`. So there are `λ`, `r`,
+     `s₀ > 0` and `c' > 0` with
+     `c' (‖V_s z‖² + ‖DN_s z‖²) ≤ DN_s z (V_s z)` for `‖z‖ < r` and
+     `s ∈ [0, s₀]`.
+  3. *On the manifold.* `Ỹ` is the reading of the Hamiltonian field of
+     a function `H` linear in the chart, with `dH p` chosen by the
+     nondegeneracy of `ω` at `p`. With cut-offs `β`, `β'` equal to `1`
+     near `p` and supported in the chart ball, the family is
+     `X + s λ X_{βH}` and `f + s β' (μ ∘ chart)`, for `s = s₀ t`. The
+     fields stay Liouville (`X_{βH}` is Hamiltonian) and complete (equal
+     to `X` off a compact set). Where `β` or `β'` is not `1`, `df` is
+     bounded below, so for `s₀` small the fields stay gradient-like for
+     the functions there (the open conditions of `Morse/GradientLike.lean`,
+     such as `exists_isOpen_forall_isGradientLikeAt_of_norm_mvfderiv_sub_le`)
+     and the functions have no critical points there; the values stay
+     within `ε` of `f p`.
+
+  The parts, in this order:
+  - **18g1** (`Morse/BirthDeath/Removal.lean`, in
+    `Geometry/Manifold/`): steps 1 and 2, on the model space `E`, for a
+    `C²` map `V : E → E` with `V 0 = 0` and the inequality on a
+    neighbourhood of `0`. Names:
+    `BirthDeathChart.exists_comp_fderiv_eq_zero_and_apply_eq_one` (step
+    1, with `v₀ = φ.toMorseBottChart.coord.symm (Pi.single φ.cubicIndex 1)`),
+    `BirthDeathChart.fderiv_normalForm_add_smul_apply_pos` (no critical
+    point for `s > 0`), and
+    `BirthDeathChart.exists_mul_le_fderiv_normalForm_add_smul_apply_add_smul`
+    (step 2). Expected size: 300 lines.
+  - **18g2** (`Handle/Homotopy/BirthDeath.lean`): step 3. For
+    `hW : IsWeinsteinStructure ω X f` on a Hausdorff `M`, a birth–death
+    chart `φ` of `f` at `p`, an open `U ∋ p` and `ε > 0`: a compact
+    `K ⊆ U` with `p ∈ interior K` and families `Xt`, `Ft` with
+    `IsWeinsteinHomotopy (fun _ ↦ ω) Xt Ft`, `Xt 0 = X`, `Ft 0 = f`,
+    `Xt t x = X x` and `Ft t x = f x` for `x ∉ K`,
+    `Ft t '' K ⊆ Ioo (f p - ε) (f p + ε)`, every critical point of `Ft t`
+    in `K` equal to `p`, no critical point of `Ft 1` in `K`, and the
+    barriers of *Barriers*. The Weinstein homotopy is assembled as in
+    `isWeinsteinHomotopy_add_smul_hamiltonianVectorField` and
+    `IsWeinsteinStructure.isWeinsteinHomotopy_of_eqOn_compl`, with the
+    function changing too. Name:
+    `IsWeinsteinStructure.exists_isWeinsteinHomotopy_notMem_criticalPoints_of_birthDeathChart`.
+    Expected size: 400 lines.
+  - **18g3** (`Geometry/Manifold/Flow/Complete.lean`, existing):
+    completeness after changes near infinitely many points. Let `v` be a
+    complete `C¹` field, under the hypotheses of
+    `TauCeti.IsCompleteVectorField.of_eqOn_compl`, `U i` pairwise
+    disjoint open sets and `K i ⊆ U i` compact sets, locally finite, such
+    that every integral curve of `v` that starts in `K i` stays in `U i`
+    for `|t| ≤ 1`. Then every `C¹` field `w` equal to `v` off `⋃ i, K i`
+    is complete. Proof: a maximal integral curve of `w` defined on
+    `[0, T)` passes from one `K i` to another only after following `v`
+    out of `U i`, which takes time more than `1`; so it meets finitely
+    many `K i`, and the argument of `of_eqOn_compl` applies to their
+    union. A compactly supported change does not need the condition, but
+    infinitely many do: on `ℝ`, a field equal to `1` off intervals
+    whose complement has finite length, and large on them, is not
+    complete.
+    The companion lemma: near a zero `p` of `v`, every integral curve
+    stays in a given neighbourhood of `p` for `|t| ≤ 1`, by continuity of
+    the flow. Names:
+    `TauCeti.IsCompleteVectorField.of_eqOn_compl_iUnion` and
+    `TauCeti.IsCompleteVectorField.eventually_forall_mem_of_eq_zero`.
+    Expected size: 250 lines.
+  - **18g4** (`Weinstein/Homotopy.lean`, existing): gluing local
+    homotopies with disjoint supports. For `hW`, sets `U i`, `K i` as in
+    18g3 for `X`, and for each `i` a Weinstein homotopy
+    `(fun _ ↦ ω, Xi i, Fi i)` starting at `(X, f)`, equal to it off
+    `K i`, with `|Fi i t x - f x| ≤ 1`, and a strictly increasing `b`
+    tending to infinity with each `b k` a regular value of every
+    `Fi i t`: the family equal to `(Xi i t, Fi i t)` on `K i` and to
+    `(X, f)` off `⋃ i, K i` is a Weinstein homotopy with form `ω`, and
+    each `b k` is a regular value of each of its functions. Smoothness,
+    the Liouville condition, `IsGeneralizedMorse` and the gradient-like
+    condition (`isGradientLike_iff_forall_isGradientLikeAt`) are local;
+    completeness is 18g3; properness follows from the bound by `1`; the
+    barrier is `isRegularBarrier_const`. Name:
+    `IsWeinsteinStructure.exists_isWeinsteinHomotopy_of_locallyFinite`.
+    Expected size: 350 lines.
+
+  *The theorem* (18g, #8723). With infinitely many birth–death points,
+  windows of one width `ε` around their values may leave no regular value
+  of `f` outside them, so the statement keeps a barrier that is given
+  (note of the review of #8716) and takes the width per point. For
+  `hW` on a Hausdorff `M`, a strictly increasing `b` tending to infinity
+  with each `b k` a regular value of `f`, an open `U` containing every
+  `p` with `Nonempty (BirthDeathChart E f p)`, and `ε > 0`,
+  `IsWeinsteinStructure.exists_isWeinsteinHomotopy_isMorse` gives
+  `Xt`, `Ft` with `IsWeinsteinHomotopy (fun _ ↦ ω) Xt Ft`, `Xt 0 = X`,
+  `Ft 0 = f`, `(Xt t, Ft t)` equal to `(X, f)` off `U`,
+  `|Ft t x - f x| < ε`, each `b k` a regular value of every `Ft t`,
+  every critical point of `Ft t` one of `f`, and `IsMorse 𝓘(ℝ, E) (Ft 1)`.
+  Proof: the birth–death points form a closed discrete set
+  (`IsGeneralizedMorse.isDiscrete_criticalPoints`), finite in each
+  sublevel (`IsGeneralizedMorse.finite_criticalPoints_inter_preimage_Iic`).
+  Choose for each such `p` a width `ε p ≤ min (1 / 2) (ε / 2)` whose window
+  misses every `b k` (`f p` is a critical value, so no `b k`, and
+  finitely many `b k` lie near it), and
+  open `U p ⊆ U` around `p`, inside the window's preimage and free of
+  other critical points, pairwise disjoint and locally finite (finitely
+  many of the points lie in each sublevel). Shrink
+  them by the companion lemma of 18g3, apply 18g2 at each `p`, and glue
+  by 18g4. At `t = 1` the critical points outside the `K p` are the
+  nondegenerate ones of `f`, near which `Ft 1 = f`. Expected size: 200
+  lines.
 
 Sources: Cieliebak–Eliashberg [CieliebakEliashberg2012], Lemma 12.1 and
 Remark 12.2, Corollary 12.3, Lemmas 12.8 and 12.9, Proposition 12.12 and
@@ -4384,7 +4512,11 @@ In this order; each is blocked by the ones listed. All are parts of
 | 18f3 | Interpolating Liouville fields along a disc | `Handle/Homotopy/LiouvilleField.lean` | 18b | 300 |
 | 18f4 | Changing the function along a disc | `Handle/Homotopy/Function.lean` | 18c | 300 |
 | 18f | The normal form near a stable disc | `Handle/Homotopy/StableDisc.lean` | 18f1–18f4, #9461 | 300 |
-| 18g | Removing birth–death points | `Handle/Homotopy/BirthDeath.lean` | 18d | 400 |
+| 18g1 | A birth–death zero of a gradient-like field and its removal, in a chart | `Morse/BirthDeath/Removal.lean` | 17 | 300 |
+| 18g2 | Removing one birth–death point | `Handle/Homotopy/BirthDeath.lean` | 18g1 | 400 |
+| 18g3 | Completeness after changes near infinitely many points | `Flow/Complete.lean` | 17 | 250 |
+| 18g4 | Gluing local Weinstein homotopies with disjoint supports | `Weinstein/Homotopy.lean` | 18g3 | 350 |
+| 18g | Removing birth–death points | `Handle/Homotopy/BirthDeath.lean` | 18g2, 18g4 | 200 |
 | 18 | Normal forms of Weinstein homotopies | `Weinstein/Rescale.lean`, `Handle/Homotopy/` | 18a, 18d, 18f, 18g | — |
 | 19 | A Stein structure across one critical level | `SteinHandle.lean` | 9, 14e, 18 | 500 |
 | 20 | Stein structures on Weinstein manifolds | `SteinHandle.lean` | 19 | 500 |
