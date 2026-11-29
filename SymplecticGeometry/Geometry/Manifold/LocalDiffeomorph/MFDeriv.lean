@@ -67,6 +67,7 @@ Tau Ceti's `PartialDiffeomorph.inner_fderiv_comp_symm`, with `B` in place of the
 * `PartialDiffeomorph.fderiv_comp_symm`: for a partial diffeomorphism `Φ` from `M` into a normed
   space, `n ≠ 0`, and any `g` from `M` into a normed space, the derivative of `g ∘ Φ.symm` is the
   differential of `g` composed with that of `Φ.symm`.
+* `PartialDiffeomorph.fderiv_comp_symm_apply`: the same, applied to a vector of `F`.
 * `OpenPartialHomeomorph.fderiv_comp_symm_apply_of_mem_maximalAtlas`: its corollary for a chart
   `e` of the `C^n` maximal atlas, `n ≠ 0`, and any `f` into a normed space: the derivative of
   `f ∘ e.symm` is the differential of `f` composed with that of `e.symm`.
@@ -172,6 +173,18 @@ theorem fderiv_comp_symm (Φ : PartialDiffeomorph I 𝓘(𝕜, F) M F n) (hn : n
     hn g
   rwa [mfderiv_eq_fderiv] at h
 
+/-- `PartialDiffeomorph.fderiv_comp_symm` applied to a vector: for a partial diffeomorphism `Φ`
+from `M` into a normed space `F`, of nonzero regularity, `w` in its target and `u : F`, the
+derivative of `g ∘ Φ.symm` at `w` on `u` is the differential of `g` at `Φ.symm w` on the image of
+`u` under the differential of `Φ.symm` at `w`, for any map `g` from `M` into a normed space. -/
+theorem fderiv_comp_symm_apply (Φ : PartialDiffeomorph I 𝓘(𝕜, F) M F n) (hn : n ≠ 0)
+    (g : M → G) {w : F} (hw : w ∈ Φ.target) (u : F) :
+    fderiv 𝕜 (g ∘ Φ.symm) w u = mvfderiv I g (Φ.symm w) (mfderiv 𝓘(𝕜, F) I Φ.symm w u) := by
+  rw [Φ.fderiv_comp_symm hn g hw, mvfderiv_apply_eq_mfderiv_apply]
+  -- The composite applied to `u`: `ContinuousLinearMap.comp_apply` does not rewrite here, since
+  -- `u` lives in `F` and not in its type synonym `TangentSpace 𝓘(𝕜, F) w`.
+  rfl
+
 /-- **The chain rule through a partial diffeomorphism into a normed space.** For a partial
 diffeomorphism `Φ` of nonzero regularity from `M` into a normed space `F`, a point `x` of its
 source and any function `f` from `M` into a normed space, differentiable or not, the differential
@@ -248,13 +261,8 @@ theorem _root_.OpenPartialHomeomorph.fderiv_comp_symm_apply_of_mem_maximalAtlas
     (f : M' → F) (u : E) :
     fderiv 𝕜 (f ∘ e.symm) z u =
       mvfderiv 𝓘(𝕜, E) f (e.symm z) (mfderiv 𝓘(𝕜, E) 𝓘(𝕜, E) e.symm z u) := by
-  have h := congrArg (fun L : E →L[𝕜] F ↦ L u)
-    ((e.toPartialDiffeomorph he).fderiv_comp_symm hn f (by simpa using hz))
-  rw [e.coe_toPartialDiffeomorph_symm] at h
-  rw [h]
-  -- The composite applied to `u`: `ContinuousLinearMap.comp_apply` does not rewrite here, since
-  -- the two maps are typed with tangent spaces that are `E` only by definition.
-  exact (mvfderiv_apply_eq_mfderiv_apply f (e.symm z) _).symm
+  have h := (e.toPartialDiffeomorph he).fderiv_comp_symm_apply hn f (by simpa using hz) u
+  rwa [e.coe_toPartialDiffeomorph_symm] at h
 
 end ChartComp
 
