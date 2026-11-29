@@ -16,6 +16,7 @@ public import TauCeti.Geometry.Manifold.DifferentialForm.LieDeriv
 public import TauCeti.Geometry.Manifold.TwoForm.Basic
 public import Mathlib.Analysis.InnerProductSpace.Basic
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Smooth
+import SymplecticGeometry.Geometry.Manifold.DifferentialForm.LieDeriv
 import SymplecticGeometry.Geometry.Manifold.Algebra.SMul
 import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.Basic
 import SymplecticGeometry.Geometry.Manifold.ContMDiff.Indicator
@@ -69,8 +70,8 @@ two-form invariant under it, this is
 `C¹` manifold, where Tau Ceti's `TauCeti.SmoothTwoForm.nondegenerate_bilinFormAt_smul_iff` needs a
 smooth one),
 and the identity `L_Z ω = ψ` (`IsLocalDiffeomorphAt.mlieDerivForm_apply_eq_iff`, for a form
-of positive degree, through the pointwise Cartan formula
-`TauCeti.mlieDerivForm_eq_interior_mextDeriv_add_apply`). They are the
+of positive degree, from the pointwise naturality of the Lie derivative
+`TauCeti.mpullback_mlieDerivForm_apply_of_eventually_related`). They are the
 pointwise forms, for a map that is a local diffeomorphism only near `x`, of Tau Ceti's
 `IsLocalDiffeomorph.isClosed_mpullback_iff` and `IsLocalDiffeomorph.isNondegenerate_mpullback_iff`.
 
@@ -393,10 +394,10 @@ theorem mextDeriv_apply_eq_iff (hf : IsLocalDiffeomorphAt I I' n f x) (hn : 2 �
 end
 
 open scoped ContDiff in
-/-- Let `f` be a smooth local diffeomorphism at `x` that pulls the form `σ` back to `η` near `x`,
-and whose differential sends the field `X`, `C¹` at `x`, to the field `Z`, `C¹` at `f x`, near
-`x`. Then `L_Z σ` agrees with a form `ψ` at `f x` exactly when `L_X η` agrees with `f^* ψ` at
-`x`. -/
+/-- Let `f` be a smooth local diffeomorphism at `x` that pulls the smooth form `σ` of positive
+degree back to `η` near `x`, and whose differential sends the field `X`, `C¹` at `x`, to the field
+`Z`, `C¹` at `f x`, near `x`. Then `L_Z σ` agrees with a form `ψ` at `f x` exactly when
+`L_X η` agrees with `f^* ψ` at `x`. -/
 theorem mlieDerivForm_apply_eq_iff [IsManifold I ∞ M] [IsManifold I' ∞ M']
     (hf : IsLocalDiffeomorphAt I I' ∞ f x) {σ : SmoothForm I' M' F (k + 1)}
     {η : SmoothForm I M F (k + 1)} (hση : ∀ᶠ y in 𝓝 x, mpullback I I' f σ.val y = η.val y)
@@ -404,32 +405,9 @@ theorem mlieDerivForm_apply_eq_iff [IsManifold I ∞ M] [IsManifold I' ∞ M']
     (hX : ContMDiffAt I I.tangent 1 (T% X) x) (hZ : ContMDiffAt I' I'.tangent 1 (T% Z) (f x))
     (hXZ : ∀ᶠ y in 𝓝 x, mfderiv I I' f y (X y) = Z (f y)) {ψ : RoughForm I' M' F (k + 1)} :
     mlieDerivForm Z σ.val (f x) = ψ (f x) ↔ mlieDerivForm X η.val x = mpullback I I' f ψ x := by
-  have hfx : ContMDiffAt I I' 2 f x := hf.contMDiffAt.of_le (by simp)
-  -- Each term of Cartan's formula `L_Z σ = ι_Z dσ + d (ι_Z σ)` pulls back to the one for `η`.
-  have hd : mpullback I I' f (mextDeriv σ.val) x = mextDeriv η.val x := by
-    rw [mpullback_mextDeriv_at hfx ((σ.contMDiff (f x)).of_le (by simp)),
-      mextDeriv_congr_of_eventuallyEq hση]
-  have hι : ∀ᶠ y in 𝓝 x, mpullback I I' f (RoughForm.interior (F := F) Z σ.val) y =
-      RoughForm.interior (F := F) X η.val y := by
-    filter_upwards [hση, hXZ] with y h₁ h₂
-    ext v
-    rw [mpullback_interior_at (F := F) f X Z σ.val h₂, RoughForm.interior_apply,
-      RoughForm.interior_apply, h₁]
-  have hιd : mpullback I I' f ((mextDeriv σ.val).interior Z) x =
-      (mextDeriv η.val).interior X x := by
-    ext v
-    rw [mpullback_interior_at (F := F) f X Z _ hXZ.self_of_nhds, RoughForm.interior_apply,
-      RoughForm.interior_apply, hd]
-  have hL : mpullback I I' f (mlieDerivForm Z σ.val) x = mlieDerivForm X η.val x := by
-    have hσL := mlieDerivForm_eq_interior_mextDeriv_add_apply (σ.mdifferentiableAt (f x))
-      (hZ.mdifferentiableAt (by simp))
-    rw [← Pi.add_apply] at hσL
-    rw [mpullback_apply_congr hσL, mpullback_add, Pi.add_apply, hιd,
-      mpullback_mextDeriv_at hfx
-        (RoughForm.contMDiffAt_interior hZ ((σ.contMDiff (f x)).of_le (by simp))),
-      mextDeriv_congr_of_eventuallyEq hι, mlieDerivForm_eq_interior_mextDeriv_add_apply
-        (η.mdifferentiableAt x) (hX.mdifferentiableAt (by simp))]
-  rw [← hL, mpullback_apply_eq_mpullback_apply_iff (hf.isInvertible_mfderiv (by simp)).surjective]
+  rw [← mpullback_mlieDerivForm_apply_of_eventually_related
+    (hf.contMDiffAt.of_le (by simp)) hση hZ hX hXZ,
+    mpullback_apply_eq_mpullback_apply_iff (hf.isInvertible_mfderiv (by simp)).surjective]
 
 end IsLocalDiffeomorphAt
 
