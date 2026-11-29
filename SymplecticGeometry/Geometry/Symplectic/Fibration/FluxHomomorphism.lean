@@ -6,12 +6,14 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Symplectic.Fibration.Hamiltonian
-public import SymplecticGeometry.Geometry.Symplectic.Fibration.LoopTrivialization
+public import SymplecticGeometry.Geometry.Symplectic.Fibration.LoopTransgression
 public import TauCeti.AlgebraicTopology.Homotopy.Hurewicz.One.HomologyLift
 public import TauCeti.Geometry.Symplectic.Flux.Endpoint
+import SymplecticGeometry.Geometry.Manifold.DeRham.Basic
 import SymplecticGeometry.Geometry.Symplectic.Fibration.BoundsSmoothDisc
 import SymplecticGeometry.Geometry.Symplectic.Fibration.Curvature
 import SymplecticGeometry.Geometry.Symplectic.Fibration.HamiltonianHolonomy
+import SymplecticGeometry.Geometry.Symplectic.Flux.FluxGroup
 import SymplecticGeometry.Geometry.Symplectic.Flux.Kernel
 import SymplecticGeometry.Topology.Homotopy.Path
 
@@ -81,6 +83,18 @@ connection of `τ` is Hamiltonian.
 * `TauCeti.IsEhresmannConnection.IsSymplectic.holonomyFlux_eq`: through a symplectic
   trivialization along `γ` that starts at the chart, it is the class of the flux of the transport
   diffeotopy.
+* `TauCeti.IsEhresmannConnection.holonomyFlux_eq_neg_mk_transgressionForm`: for the connection of
+  a vertically closed two-form `τ` restricting to `σ`, and a symplectic trivialization `Φ` that
+  starts at the chart, it is minus the class of the transgression form of `τ` along `Φ`
+  (`TauCeti.MapFiber.Atlas.IsSymplecticTrivializationAlong.flux_transportDiffeotopy`).
+* `TauCeti.IsEhresmannConnection.mk_loopTransgression_mk_eq_neg_holonomyFlux`: so for a closed
+  `τ`, the loop transgression of `[τ]` along such a `Φ` is minus the holonomy flux modulo `Γ_σ`.
+* `TauCeti.IsEhresmannConnection.loopTransgression_mk_mem_fluxGroup_iff`: for a closed `τ` and any
+  symplectic trivialization `Φ` along `γ`, the loop transgression of `[τ]` lies in `Γ_σ` exactly
+  when the holonomy flux vanishes. Normalizing `Φ` changes the loop transgression by a pull-back
+  along a diffeomorphism preserving `σ`
+  (`TauCeti.MapFiber.Atlas.IsSymplecticTrivializationAlong.loopTransgression_comp_diffeomorph`),
+  and such a pull-back preserves `Γ_σ` (`TauCeti.map_symm_mem_fluxGroup_iff`).
 * `TauCeti.IsEhresmannConnection.holonomyFlux_reparam`: a reparametrization `γ ∘ φ` with
   `φ 0 = 0` and `φ 1 = 1` has the holonomy flux of `γ`.
 * `TauCeti.IsEhresmannConnection.holonomyFlux_eq_add_of_parallelTransportIn_eq_comp`: when two
@@ -261,6 +275,72 @@ theorem IsSymplectic.holonomyFlux_eq {hD : IsEhresmannConnection IM IB ∞ proj 
   rw [hD.holonomyFlux_of_mem hmem (by rw [hfin, coe_parallelTransportInDiffeomorph]),
     endpointFlux_apply _ hT rfl, toAdd_ofAdd]
 
+/-- **The holonomy flux is minus the class of the transgression form.** Let `τ` be a vertically
+closed two-form on `M` that restricts to `σ` along a smooth atlas `A` of a proper map, with
+connection `hD`, let `γ` be a smooth `1`-periodic loop, and `Φ` a symplectic trivialization along
+`γ` that starts at the chart `A.trivAt b₀`. Then the holonomy flux of `γ` read in `A.trivAt b₀`
+is minus the image in `H¹_dR(F) ⧸ Γ_σ` of the class of the transgression form of `τ` along
+`Φ`. -/
+theorem holonomyFlux_eq_neg_mk_transgressionForm {τ : SmoothTwoForm IM M}
+    (hD : IsEhresmannConnection IM IB ∞ proj (SmoothTwoForm.horizontalDistribution IB proj τ))
+    {σ : closedForms IF F 2} (hr : A.RestrictsTo σ.val τ)
+    (hvc : SmoothTwoForm.IsVerticallyClosed IB proj τ) (hfp : IsProperMap proj)
+    (hA : A.IsContMDiff ∞ IB IF IM) {γ : ℝ → B} (hγ : ContMDiff 𝓘(ℝ, ℝ) IB ∞ γ)
+    (hγp : Periodic γ 1) {Φ : ℝ × F → M} (hΦ : A.IsSymplecticTrivializationAlong IM σ.val γ Φ)
+    {b₀ : B} (hb₀ : γ 0 ∈ (A.trivAt b₀).baseSet)
+    (h₀ : ∀ v, Φ (0, v) = (A.trivAt b₀).toOpenPartialHomeomorph.symm (γ 0, v)) :
+    hD.holonomyFlux σ (A.trivAt b₀) γ =
+      -((deRhamCohomology.mk IF 1 ⟨hΦ.transgressionForm τ,
+          hΦ.transgressionForm_mem_closedForms_of_isVerticallyClosed hvc⟩ :
+        deRhamCohomology IF F 1) : deRhamCohomology IF F 1 ⧸ fluxGroup σ) := by
+  rw [(hvc.isSymplectic hfp hA hD hr).holonomyFlux_eq hfp hA hγ hγp hΦ hb₀ h₀,
+    hΦ.flux_transportDiffeotopy hD hfp hA hγ hr hvc σ.property, QuotientAddGroup.mk_neg]
+
+/-- **The loop transgression of a closed form against the holonomy flux.** Let `τ` be a closed
+two-form on `M` that restricts to `σ` along a smooth atlas `A` of a proper map, with connection
+`hD`, let `γ` be a smooth `1`-periodic loop, and `Φ` a symplectic trivialization along `γ` that
+starts at the chart `A.trivAt b₀`. Then the image in `H¹_dR(F) ⧸ Γ_σ` of the loop transgression
+of `[τ]` along `Φ` is minus the holonomy flux of `γ` read in `A.trivAt b₀`. -/
+theorem mk_loopTransgression_mk_eq_neg_holonomyFlux {τ : closedForms IM M 2}
+    (hD : IsEhresmannConnection IM IB ∞ proj (SmoothTwoForm.horizontalDistribution IB proj τ.val))
+    {σ : closedForms IF F 2} (hr : A.RestrictsTo σ.val τ.val) (hfp : IsProperMap proj)
+    (hA : A.IsContMDiff ∞ IB IF IM) {γ : ℝ → B} (hγ : ContMDiff 𝓘(ℝ, ℝ) IB ∞ γ)
+    (hγp : Periodic γ 1) {Φ : ℝ × F → M} (hΦ : A.IsSymplecticTrivializationAlong IM σ.val γ Φ)
+    {b₀ : B} (hb₀ : γ 0 ∈ (A.trivAt b₀).baseSet)
+    (h₀ : ∀ v, Φ (0, v) = (A.trivAt b₀).toOpenPartialHomeomorph.symm (γ 0, v)) :
+    (hΦ.loopTransgression (deRhamCohomology.mk IM 2 τ) : deRhamCohomology IF F 1 ⧸ fluxGroup σ) =
+      -hD.holonomyFlux σ (A.trivAt b₀) γ := by
+  have hvc := ((SmoothForm.isClosed_iff_mem_closedForms _).2 τ.property).isVerticallyClosed
+    (IB := IB) (proj := proj)
+  rw [hD.holonomyFlux_eq_neg_mk_transgressionForm hr hvc hfp hA hγ hγp hΦ hb₀ h₀, neg_neg,
+    hΦ.loopTransgression_mk]
+
+/-- **The loop transgression lies in the flux group exactly when the holonomy flux vanishes.**
+Let `τ` be a closed two-form on `M` that restricts to `σ` along a smooth atlas `A` of a proper
+map, with connection `hD`, let `γ` be a smooth `1`-periodic loop, and `Φ` any symplectic
+trivialization along `γ`. Then the loop transgression of `[τ]` along `Φ` lies in `Γ_σ` exactly
+when the holonomy flux of `γ`, read in a chart `A.trivAt b` at `γ 0`, vanishes. Normalizing `Φ`
+pulls its loop transgression back along a diffeomorphism preserving `σ`, which preserves `Γ_σ`
+(`TauCeti.map_symm_mem_fluxGroup_iff`). -/
+theorem loopTransgression_mk_mem_fluxGroup_iff {τ : closedForms IM M 2}
+    (hD : IsEhresmannConnection IM IB ∞ proj (SmoothTwoForm.horizontalDistribution IB proj τ.val))
+    {σ : closedForms IF F 2} (hr : A.RestrictsTo σ.val τ.val) (hfp : IsProperMap proj)
+    (hA : A.IsContMDiff ∞ IB IF IM) {γ : ℝ → B} (hγ : ContMDiff 𝓘(ℝ, ℝ) IB ∞ γ)
+    (hγp : Periodic γ 1) {Φ : ℝ × F → M} (hΦ : A.IsSymplecticTrivializationAlong IM σ.val γ Φ)
+    {b : B} (hb : γ 0 ∈ (A.trivAt b).baseSet) :
+    hΦ.loopTransgression (deRhamCohomology.mk IM 2 τ) ∈ fluxGroup σ ↔
+      hD.holonomyFlux σ (A.trivAt b) γ = 0 := by
+  set φ := hΦ.diffeomorph 0 b hb
+  have hφ : φ ∈ SmoothForm.diffeomorphStabilizer σ.val := hΦ.diffeomorph_mem 0 b hb
+  have hφs : φ.symm ∈ SmoothForm.diffeomorphStabilizer σ.val :=
+    inv_mem hφ
+  -- `Φ` composed with `φ⁻¹` is the normalized trivialization `hΦ.normalize b hb`.
+  have key := hD.mk_loopTransgression_mk_eq_neg_holonomyFlux hr hfp hA hγ hγp
+    (hΦ.comp_diffeomorph hφs) hb (hΦ.normalize_apply_zero b hb)
+  rw [hΦ.loopTransgression_comp_diffeomorph hφs] at key
+  rw [← neg_eq_zero, ← key, QuotientAddGroup.eq_zero_iff]
+  exact (map_symm_mem_fluxGroup_iff hφ).symm
+
 end Smooth
 
 section Concat
@@ -327,8 +407,8 @@ theorem IsSymplectic.holonomyFlux_eq_zero_iff_exists_mem_hamiltonianGroup
     hD.holonomyFlux σ (A.trivAt b) γ = 0 ↔ ∃ φ ∈ SmoothForm.hamiltonianGroup σ.val,
       ⇑φ = hD.parallelTransportIn (A.trivAt b) (A.trivAt b) γ 0 1 := by
   have key := hD.exists_mem_coe_eq_parallelTransportIn_iff (A.trivAt b) (A.trivAt b) γ 0 1 le_top
-    (hA.contMDiff_proj.of_le (by simp)) hfp (hγ.of_le (by simp)) (hA.contMDiffOn_trivAt b)
-    (hA.contMDiffOn_trivAt_symm b) (hA.contMDiffOn_trivAt b) (hA.contMDiffOn_trivAt_symm b) hb
+    (hA.contMDiff_proj.of_le (by simp)) hfp (hγ.of_le (by simp)) (hA.isContMDiff_trivAt b)
+    (hA.isContMDiff_trivAt b) hb
     (hγp.eq ▸ hb) (SmoothForm.hamiltonianGroup σ.val : Set (F ≃ₘ⟮IF, IF⟯ F))
   simp only [SetLike.mem_coe] at key
   rw [key]

@@ -10,7 +10,6 @@ public import TauCeti.Geometry.Symplectic.Complex.Module.Basic
 public import TauCeti.LinearAlgebra.Complex.LinearPart
 public import SymplecticGeometry.Analysis.Normed.Operator.ComplexLinearPart
 public import SymplecticGeometry.LinearAlgebra.Complex.DominantLinearPart.Basic
-import SymplecticGeometry.Topology.Algebra.Module.ComplexSmulI
 import TauCeti.Geometry.Symplectic.AlmostComplex.Topology
 import TauCeti.Geometry.Symplectic.Complex.InnerProductSpace
 
@@ -96,11 +95,11 @@ theorem surjective_of_norm_complexAntilinearPart_lt [FiniteDimensional ℝ V]
       ‖complexLinearPartContinuousLinearMap (LinearMap.toContinuousLinearMap J.toLinearMap)
         (smulIEquiv W : W →L[ℝ] W) F‖) :
     Function.Surjective F := by
-  have hA := isComplexLinear_complexLinearPartContinuousLinearMap
-    J.toContinuousLinearMap_mul_self (smulIEquiv_comp_smulIEquiv W) F
-  have hB := isComplexAntilinear_complexAntilinearPartContinuousLinearMap
-    J.toContinuousLinearMap_mul_self (smulIEquiv_comp_smulIEquiv W) F
-  rw [LinearMap.coe_toContinuousLinearMap, toLinearMap_smulIEquiv_eq_ofComplexModule] at hA hB
+  have hA := isComplexLinear_ofComplexModule_complexLinearPartContinuousLinearMap
+    J.toContinuousLinearMap_mul_self F
+  have hB := isComplexAntilinear_ofComplexModule_complexAntilinearPartContinuousLinearMap
+    J.toContinuousLinearMap_mul_self F
+  rw [LinearMap.coe_toContinuousLinearMap] at hA hB
   have hs := IsComplexLinear.surjective_of_norm_lt hW hA hB h
   rwa [complexLinearPartContinuousLinearMap_add_complexAntilinearPartContinuousLinearMap_apply]
     at hs

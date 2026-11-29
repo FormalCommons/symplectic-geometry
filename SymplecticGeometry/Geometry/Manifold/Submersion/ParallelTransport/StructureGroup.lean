@@ -98,23 +98,22 @@ by transport from `s` to `u` read in `e` and `e'` depends continuously on `u` fo
 Whitney topology. -/
 theorem continuous_parallelTransportInDiffeomorph (hn : 1 ≤ n) (hf : ContMDiff I J (n + 1) f)
     (hfp : IsProperMap f) {γ : ℝ → B} (hγ : ContMDiff 𝓘(ℝ, ℝ) J (n + 1) γ)
-    {e e' : Trivialization Z f} (he : ContMDiffOn I (J.prod IZ) n e e.source)
-    (he_symm : ContMDiffOn (J.prod IZ) I n e.toOpenPartialHomeomorph.symm e.target)
-    (he' : ContMDiffOn I (J.prod IZ) n e' e'.source)
-    (he'_symm : ContMDiffOn (J.prod IZ) I n e'.toOpenPartialHomeomorph.symm e'.target)
+    {e e' : Trivialization Z f} (he : e.IsContMDiff n J IZ I)
+    (he' : e'.IsContMDiff n J IZ I)
     {s : ℝ} (hs : γ s ∈ e.baseSet) :
     Continuous fun u : {u // γ u ∈ e'.baseSet} ↦ hD.parallelTransportInDiffeomorph e e' γ s u
-      hn hf hfp hγ he he_symm he' he'_symm hs u.property := by
+      hn hf hfp hγ he he' hs u.property := by
   classical
   -- Transport from `s` to `u`, read in `e` and `e'`, extended by `1` to the times `u` with
   -- `γ u ∉ e'.baseSet`.
   let T (u : ℝ) : Z ≃ₘ^n⟮IZ, IZ⟯ Z := if hu : γ u ∈ e'.baseSet then
-      hD.parallelTransportInDiffeomorph e e' γ s u hn hf hfp hγ he he_symm he' he'_symm hs hu
+      hD.parallelTransportInDiffeomorph e e' γ s u hn hf hfp hγ he he' hs hu
     else 1
   -- It is smooth in `u` and the point of `Z` while `γ u ∈ e'.baseSet`, hence continuous there.
   have hT : ContinuousOn T (γ ⁻¹' e'.baseSet) :=
     ContMDiffOn.continuousOn_diffeomorphWeakWhitney (e'.open_baseSet.preimage hγ.continuous)
-      (((hD.contMDiffOn_parallelTransportIn_endTime hn hf hfp hγ he_symm he' hs).mono
+      (((hD.contMDiffOn_parallelTransportIn_endTime hn hf hfp hγ he.contMDiffOn_symm
+        he'.contMDiffOn hs).mono
         fun p (hp : p ∈ (γ ⁻¹' e'.baseSet) ×ˢ (univ : Set Z)) ↦ hp.1).congr fun p hp ↦ by
           simp only [T, dite_eq_left (mem_preimage.1 hp.1), coe_parallelTransportInDiffeomorph])
   exact (continuousOn_iff_continuous_domRestrict.1 hT).congr fun u ↦ dite_eq_left u.property
@@ -131,22 +130,19 @@ private theorem parallelTransportInDiffeomorph_mem_of_mapsTo_baseSet (hn : 1 ≤
     {a c : ℝ} (hmaps : MapsTo γ (Icc a c) (A.trivAt b).baseSet) {s t : ℝ} (hs : s ∈ Icc a c)
     (ht : t ∈ Icc a c) :
     hD.parallelTransportInDiffeomorph (A.trivAt b) (A.trivAt b) γ s t hn hf hfp hγ
-      (hA.contMDiffOn_trivAt b) (hA.contMDiffOn_trivAt_symm b) (hA.contMDiffOn_trivAt b)
-      (hA.contMDiffOn_trivAt_symm b) (hmaps hs) (hmaps ht) ∈ K := by
+      (hA.isContMDiff_trivAt b) (hA.isContMDiff_trivAt b) (hmaps hs) (hmaps ht) ∈ K := by
   -- Transport read twice in `A.trivAt b`, from `r` to `u`.
   let T (r u : {u // γ u ∈ (A.trivAt b).baseSet}) : Z ≃ₘ^n⟮IZ, IZ⟯ Z :=
     hD.parallelTransportInDiffeomorph (A.trivAt b) (A.trivAt b) γ r u hn hf hfp hγ
-      (hA.contMDiffOn_trivAt b) (hA.contMDiffOn_trivAt_symm b) (hA.contMDiffOn_trivAt b)
-      (hA.contMDiffOn_trivAt_symm b) r.property u.property
+      (hA.isContMDiff_trivAt b) (hA.isContMDiff_trivAt b) r.property u.property
   have hT (r : {u // γ u ∈ (A.trivAt b).baseSet}) :
       Continuous (T r) := hD.continuous_parallelTransportInDiffeomorph hn hf hfp hγ
-    (hA.contMDiffOn_trivAt b) (hA.contMDiffOn_trivAt_symm b) (hA.contMDiffOn_trivAt b)
-    (hA.contMDiffOn_trivAt_symm b) r.property
+    (hA.isContMDiff_trivAt b) (hA.isContMDiff_trivAt b) r.property
   have hTr (r : {u // γ u ∈ (A.trivAt b).baseSet}) : T r r = 1 :=
-    hD.parallelTransportInDiffeomorph_self _ _ _ hn hf hfp hγ _ _ r.property
+    hD.parallelTransportInDiffeomorph_self _ _ _ hn hf hfp hγ _ r.property
   have hTT (r u w : {u // γ u ∈ (A.trivAt b).baseSet}) : T u w * T r u = T r w :=
     hD.parallelTransportInDiffeomorph_mul_parallelTransportInDiffeomorph _ _ _ _ _ _ _ hn hf hfp
-      hγ _ _ _ _ _ _ r.property u.property w.property
+      hγ _ _ _ r.property u.property w.property
   -- Whether transport from `s` lies in `K` is locally constant: near `u₀`, transport from `u₀`
   -- lies in the open `K`, since it is continuous and is `1` at `u₀`.
   have hloc : IsLocallyConstant fun u ↦ T ⟨s, hmaps hs⟩ u ∈ K := by
@@ -179,22 +175,20 @@ theorem parallelTransportInDiffeomorph_mem_of_forall_mapsTo (hn : 1 ≤ n)
     (hloc : ∀ (b₀ : B) (a c : ℝ) (hmaps : MapsTo γ (Icc a c) (A.trivAt b₀).baseSet) (s t : ℝ)
       (hs : s ∈ Icc a c) (ht : t ∈ Icc a c),
       hD.parallelTransportInDiffeomorph (A.trivAt b₀) (A.trivAt b₀) γ s t hn hf hfp hγ
-        (hA.contMDiffOn_trivAt b₀) (hA.contMDiffOn_trivAt_symm b₀) (hA.contMDiffOn_trivAt b₀)
-        (hA.contMDiffOn_trivAt_symm b₀) (hmaps hs) (hmaps ht) ∈ K)
+        (hA.isContMDiff_trivAt b₀) (hA.isContMDiff_trivAt b₀) (hmaps hs) (hmaps ht) ∈ K)
     {b b' : B} {s t : ℝ} (hs : γ s ∈ (A.trivAt b).baseSet) (ht : γ t ∈ (A.trivAt b').baseSet) :
     hD.parallelTransportInDiffeomorph (A.trivAt b) (A.trivAt b') γ s t hn hf hfp hγ
-      (hA.contMDiffOn_trivAt b) (hA.contMDiffOn_trivAt_symm b) (hA.contMDiffOn_trivAt b')
-      (hA.contMDiffOn_trivAt_symm b') hs ht ∈ K := by
+      (hA.isContMDiff_trivAt b) (hA.isContMDiff_trivAt b') hs ht ∈ K := by
   -- Times between which transport, read in any two charts, lies in `K`.
   let R : ℝ → ℝ → Prop := fun s t ↦ ∀ (b b' : B) (hs : γ s ∈ (A.trivAt b).baseSet)
     (ht : γ t ∈ (A.trivAt b').baseSet), hD.parallelTransportInDiffeomorph (A.trivAt b)
-      (A.trivAt b') γ s t hn hf hfp hγ (hA.contMDiffOn_trivAt b) (hA.contMDiffOn_trivAt_symm b)
-      (hA.contMDiffOn_trivAt b') (hA.contMDiffOn_trivAt_symm b') hs ht ∈ K
+      (A.trivAt b') γ s t hn hf hfp hγ (hA.isContMDiff_trivAt b)
+      (hA.isContMDiff_trivAt b') hs ht ∈ K
   -- The relation is transitive: transport composes, through the chart at the middle point.
   have htrans : IsTrans ℝ R := ⟨fun s t u h₁ h₂ b b'' hs hu ↦ by
     have ht := A.mem_baseSet_trivAt (γ t)
     rw [← hD.parallelTransportInDiffeomorph_mul_parallelTransportInDiffeomorph _ _ _ _ s t u hn hf
-      hfp hγ _ _ (hA.contMDiffOn_trivAt _) (hA.contMDiffOn_trivAt_symm _) _ _ hs ht hu]
+      hfp hγ _ (hA.isContMDiff_trivAt _) _ hs ht hu]
     exact mul_mem (h₂ _ b'' ht hu) (h₁ b _ hs ht)⟩
   refine hγ.continuous.induction₂_of_mapsTo_nhds
     (fun b ↦ (A.trivAt b).open_baseSet.mem_nhds (A.mem_baseSet_trivAt b)) R
@@ -220,8 +214,7 @@ theorem parallelTransportInDiffeomorph_mem (hn : 1 ≤ n) (hf : ContMDiff I J (n
     (hAK : A.HasStructureGroup K) (hK : IsOpen (K : Set (Z ≃ₘ^n⟮IZ, IZ⟯ Z))) {b b' : B}
     {s t : ℝ} (hs : γ s ∈ (A.trivAt b).baseSet) (ht : γ t ∈ (A.trivAt b').baseSet) :
     hD.parallelTransportInDiffeomorph (A.trivAt b) (A.trivAt b') γ s t hn hf hfp hγ
-      (hA.contMDiffOn_trivAt b) (hA.contMDiffOn_trivAt_symm b) (hA.contMDiffOn_trivAt b')
-      (hA.contMDiffOn_trivAt_symm b') hs ht ∈ K :=
+      (hA.isContMDiff_trivAt b) (hA.isContMDiff_trivAt b') hs ht ∈ K :=
   hD.parallelTransportInDiffeomorph_mem_of_forall_mapsTo hA hn hf hfp hγ hAK
     (fun _ _ _ hmaps _ _ hs ht ↦
       hD.parallelTransportInDiffeomorph_mem_of_mapsTo_baseSet hA hn hf hfp hγ hK hmaps hs ht)
