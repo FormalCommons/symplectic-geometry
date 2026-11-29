@@ -24,6 +24,7 @@ so this file states the dimension in the form `2 * r + 1 + 1`.
 * `Complex.fact_finrank_real_eq_two_mul_finrank`: the real dimension of a complex vector space
   `E` is twice its complex dimension, Mathlib's `finrank_real_of_complex`, as a `Fact`: the form
   in which complex structures on vector bundles with model fibre `E` take it.
+* `Complex.finrank_real_pi`: the real dimension of `ι → ℂ` is `2 * Fintype.card ι`.
 * `Complex.two_mul_finrank_self`: `2 * finrank ℂ ℂ = 1 + 1`, which identifies the index type
   `Fin (2 * finrank ℂ ℂ)` of real orientations of `ℂ` with `Fin 2`.
 * `Complex.finrank_real_eq_finrank_pi_succ_sub`: the real dimension `2` of `ℂ` is the difference
@@ -51,6 +52,10 @@ structures on vector bundles with model fibre `E`. -/
 theorem fact_finrank_real_eq_two_mul_finrank (E : Type*) [AddCommGroup E] [Module ℂ E] :
     Fact (finrank ℝ E = 2 * finrank ℂ E) :=
   ⟨finrank_real_of_complex E⟩
+
+/-- The real dimension of `ι → ℂ`, for a finite type `ι`, is `2 * Fintype.card ι`. -/
+theorem finrank_real_pi (ι : Type*) [Fintype ι] : finrank ℝ (ι → ℂ) = 2 * Fintype.card ι := by
+  rw [finrank_real_of_complex, finrank_fintype_fun_eq_card]
 
 /-- Twice the complex dimension of `ℂ` is `1 + 1`. -/
 theorem two_mul_finrank_self : 2 * finrank ℂ ℂ = 1 + 1 := by

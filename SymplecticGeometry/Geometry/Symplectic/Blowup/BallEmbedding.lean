@@ -7,6 +7,7 @@ module
 
 public import SymplecticGeometry.Geometry.Symplectic.Blowup.Normalized.Class
 public import SymplecticGeometry.Geometry.Symplectic.Manifold.FirstChernClass
+import SymplecticGeometry.LinearAlgebra.Complex.Finrank
 import SymplecticGeometry.Geometry.Manifold.Complex.Blowup.ChernClass
 import SymplecticGeometry.Geometry.Symplectic.IsotopyExtension.Ball.Comp
 import SymplecticGeometry.Geometry.Symplectic.IsotopyExtension.Ball.Homogeneity
@@ -81,7 +82,7 @@ theorem IsNormalizedAt.exists_isNormalizedBallEmbedding [SigmaCompactSpace M]
     (hl : 0 < l) {ψ : StdSpace (Fin (n + 1)) → M} (hψ : IsSymplecticBallEmbedding σ l ψ) :
     ∃ (ψ' : StdSpace (Fin (n + 1)) → M) (r ε : ℝ), IsNormalizedBallEmbedding hN ψ' r l ε := by
   have hdim : finrank ℝ (Fin (n + 1) → ℂ) = 2 * (n + 1) := by
-    simp [Module.finrank_pi_fintype, mul_comm]
+    rw [Complex.finrank_real_pi, Fintype.card_fin]
   obtain ⟨r, hlr, ψ₁, hψ₁, -⟩ := hψ.exists_lt_isSymplecticBallEmbedding_eqOn hσ.isClosed hl
   obtain ⟨Φ, ρ, hρ, hΦ, hΦψ, -⟩ := exists_hamiltonian_comp_eqOn hσ hdim
     (lt_min (hl.trans hlr) hN.pos) (hψ₁.mono (min_le_left r δ))

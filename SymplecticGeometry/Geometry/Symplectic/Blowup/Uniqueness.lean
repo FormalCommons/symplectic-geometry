@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Symplectic.Blowup.Normalized.Class
+import SymplecticGeometry.LinearAlgebra.Complex.Finrank
 import SymplecticGeometry.Geometry.Symplectic.Blowup.BallNormalization
 import SymplecticGeometry.Geometry.Symplectic.Blowup.Normalized.Diffeomorph
 import SymplecticGeometry.Geometry.Symplectic.Blowup.Normalized.Primitive
@@ -234,7 +235,7 @@ theorem deRhamHom_normalizedBlowupForm_eq_iff_of_compactSpace [SecondCountableTo
       l₁ = l₂ := by
   refine ⟨fun h ↦ ?_, hψ₁.deRhamHom_normalizedBlowupForm_eq_of_weight_eq hψ₂ hh₁ hh₂ hσ⟩
   subst hn
-  have hk : finrank ℝ (Fin (0 + 1) → ℂ) = 2 * 1 := by simp [finrank_pi_fintype]
+  have hk : finrank ℝ (Fin (0 + 1) → ℂ) = 2 * 1 := by simp [Complex.finrank_real_pi]
   have : Fact (finrank ℝ (Fin (0 + 1) → ℂ) = 2 * 1) := ⟨hk⟩
   borelize M (Blowup hN.blowupChart)
   -- The images do not depend on the profiles, so those of the default forms agree, and by the de
@@ -283,7 +284,7 @@ private theorem exists_family_eqOn_of_based_family [SigmaCompactSpace M] {l : �
       (∀ z, g (0, z) = ψ₁ z) ∧ (∀ z ∈ closedBall 0 ρ, g (1, z) = ψ₂ z) ∧
       ∃ ρ₀, 0 < ρ₀ ∧ ∀ t, ∀ z ∈ closedBall 0 ρ₀, g (t, z) = ψ₁ z := by
   have hdim : finrank ℝ (Fin (n + 1) → ℂ) = 2 * (n + 1) := by
-    simp [Module.finrank_pi_fintype, mul_comm]
+    rw [Complex.finrank_real_pi, Fintype.card_fin]
   have hl := hψ₁.weight_pos
   have hlR : l < min r₁ r₂ := lt_min (by linarith [hψ₁.weight_add_width_lt, hψ₁.width_pos])
     (by linarith [hψ₂.weight_add_width_lt, hψ₂.width_pos])
@@ -453,7 +454,7 @@ theorem exists_diffeomorph_of_family [SigmaCompactSpace M] {l : ℝ}
         Blowup hN.blowupChart,
       SmoothForm.mpullback φ φ.contMDiff hψ₂.normalizedBlowupForm = hψ₁.normalizedBlowupForm := by
   have hdim : finrank ℝ (Fin (n + 1) → ℂ) = 2 * (n + 1) := by
-    simp [Module.finrank_pi_fintype, mul_comm]
+    rw [Complex.finrank_real_pi, Fintype.card_fin]
   have hl := hψ₁.weight_pos
   have hlR : l < min r₁ r₂ := lt_min (by linarith [hψ₁.weight_add_width_lt, hψ₁.width_pos])
     (by linarith [hψ₂.weight_add_width_lt, hψ₂.width_pos])
@@ -486,7 +487,7 @@ theorem exists_diffeotopy_of_simplyConnected [SigmaCompactSpace M] [SimplyConnec
       SmoothForm.mpullback Φ.final Φ.final.contMDiff hψ₂.normalizedBlowupForm =
         hψ₁.normalizedBlowupForm := by
   have hdim : finrank ℝ (Fin (n + 1) → ℂ) = 2 * (n + 1) := by
-    simp [Module.finrank_pi_fintype, mul_comm]
+    rw [Complex.finrank_real_pi, Fintype.card_fin]
   have hl := hψ₁.weight_pos
   have h0 : (0 : StdSpace (Fin (n + 1))) ∈ closedBall 0 l := mem_closedBall_self hl.le
   obtain ⟨e', he', he'₀, he'₁, he'p⟩ := exists_based_family_of_family hσ hdim hl he
