@@ -210,6 +210,7 @@ theorem mpullback_fiber_modelForm (τ : SmoothForm IB B ℝ 2)
 /-- The pull-back of the model form to `Q × ℂ` along the quotient map `(q, z) ↦ [q, z]` is
 `π_Q^* τ + σ + d ⟨μ, A⟩`: the pull-back of `τ` along the projection of `Q × ℂ` to `B`, plus
 Weinstein's form. -/
+@[simp]
 theorem mpullback_chartedMk_modelForm (τ : SmoothForm IB B ℝ 2)
     {A : SmoothForm (IB.prod (𝓡 1)) (ManifoldTotalSpace Circle Q) (EuclideanSpace ℝ (Fin 1)) 1}
     (hA : IsConnectionForm A) :
@@ -226,7 +227,7 @@ theorem mpullback_chartedMk_modelForm (τ : SmoothForm IB B ℝ 2)
 
 /-- At a point `(q, 0)` of `Q × ℂ`, the pull-back of the model form along the quotient map is
 `π_Q^* τ + σ`, with no other term: on tangent vectors `u = (u₁, u₂)` and `v = (v₁, v₂)` it is
-`τ(dπ_Q u₁, dπ_Q v₁) + σ(u₂, v₂)`, since `d ⟨μ, A⟩` vanishes where `z = 0`. -/
+`τ(dπ_Q u₁, dπ_Q v₁) + σ(u₂, v₂)`. -/
 theorem bilinFormAt_mpullback_chartedMk_modelForm_zero (τ : SmoothForm IB B ℝ 2)
     {A : SmoothForm (IB.prod (𝓡 1)) (ManifoldTotalSpace Circle Q) (EuclideanSpace ℝ (Fin 1)) 1}
     (hA : IsConnectionForm A) (q : ManifoldTotalSpace Circle Q)
@@ -254,12 +255,8 @@ theorem bilinFormAt_mpullback_chartedMk_modelForm_zero (τ : SmoothForm IB B ℝ
 
 /-- **The model form is nondegenerate on the zero section.** For a two-form `τ` on `B`, a
 connection form `A` on `Q` and any weight `k`, the model form `modelForm k τ hA` is nondegenerate
-at the point `0_b` of the zero section of `PowerBundle Q k` whenever `τ` is nondegenerate at `b`.
-
-At `0_b = [q, 0]` the pull-back of the model form to `Q × ℂ` is `π_Q^* τ + σ`
-(`bilinFormAt_mpullback_chartedMk_modelForm_zero`), the quotient map is a submersion, and a
-vector `(u₁, 0)` with `u₁` vertical is sent to zero, since `x ↦ [x, 0]` is the zero section
-composed with the projection of `Q`. -/
+at the point `0_b` of the zero section of `PowerBundle Q k` whenever `τ` is nondegenerate at
+`b`. -/
 theorem nondegenerate_bilinFormAt_modelForm_zeroSection {τ : SmoothForm IB B ℝ 2}
     {A : SmoothForm (IB.prod (𝓡 1)) (ManifoldTotalSpace Circle Q) (EuclideanSpace ℝ (Fin 1)) 1}
     (hA : IsConnectionForm A) {b : B} (hτ : (τ.bilinFormAt b).Nondegenerate) :
