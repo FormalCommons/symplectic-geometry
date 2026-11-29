@@ -405,8 +405,9 @@ theorem mlieDerivForm_apply_eq_iff [IsManifold I ∞ M] [IsManifold I' ∞ M']
     (hX : ContMDiffAt I I.tangent 1 (T% X) x) (hZ : ContMDiffAt I' I'.tangent 1 (T% Z) (f x))
     (hXZ : ∀ᶠ y in 𝓝 x, mfderiv I I' f y (X y) = Z (f y)) {ψ : RoughForm I' M' F (k + 1)} :
     mlieDerivForm Z σ.val (f x) = ψ (f x) ↔ mlieDerivForm X η.val x = mpullback I I' f ψ x := by
-  rw [← mpullback_mlieDerivForm_apply_of_eventually_related
-    (hf.contMDiffAt.of_le (by simp)) hση hZ hX hXZ,
+  rw [← mpullback_mlieDerivForm_apply_of_eventually_related (hf.contMDiffAt.of_le (by simp))
+    ((σ.contMDiff (f x)).of_le (by simp)) (η.mdifferentiableAt x) hση hZ
+    (hX.mdifferentiableAt (by simp)) hXZ,
     mpullback_apply_eq_mpullback_apply_iff (hf.isInvertible_mfderiv (by simp)).surjective]
 
 end IsLocalDiffeomorphAt
