@@ -66,7 +66,8 @@ pullbacks are reached through `TauCeti.SmoothForm.coe_mpullback`.
   (`TauCeti.RoughForm.IsSemibasicAt.wedge_apply_eq_of_forall_apply_eq`).
   In the other order, `TauCeti.RoughForm.IsSemibasicAt.wedge_apply_eq_zero_of_degree_two`: the
   wedge `φ ∧ ψ` of a two-form `φ` semibasic for `f` at `x` with any one-form `ψ` vanishes there
-  on the same triples, since `φ` receives at least one of the two vectors of the kernel.
+  on the same triples, the case `K = ker (mfderiv f x)` of
+  `ContinuousAlternatingMap.pairedWedge_apply_eq_zero_of_mem_of_degree_two`.
 * `TauCeti.RoughForm.isSemibasicAt_mextDeriv_ofFunction_comp`: the differential of `g ∘ f`, a
   function on `B` pulled back along `f`, is semibasic for `f`, a case of
   `TauCeti.RoughForm.isSemibasicAt_mpullback` (in `Pullback/Descent.lean`); and
@@ -398,19 +399,9 @@ theorem IsSemibasicAt.wedge_apply_eq_zero_of_degree_two {φ : RoughForm I M ℝ 
     {ψ : RoughForm I M ℝ 1} {x : M} (hφ : IsSemibasicAt IB f φ x) {η₁ η₂ : TangentSpace I x}
     (h₁ : mfderiv I IB f x η₁ = 0) (h₂ : mfderiv I IB f x η₂ = 0) (v : TangentSpace I x) :
     φ.wedge ψ x ![η₁, η₂, v] = 0 := by
-  set w : Fin 3 → TangentSpace I x := ![η₁, η₂, v]
-  -- Every vector of the triple but the last lies in the kernel.
-  have hw (i : Fin 3) (hi : i ≠ 2) : mfderiv I IB f x (w i) = 0 := by
-    fin_cases i
-    exacts [h₁, h₂, absurd rfl hi]
-  rw [wedge_apply]
-  refine smul_eq_zero_of_right _ (Finset.sum_eq_zero fun σ _ ↦ ?_)
-  -- The permutation sends at most one of the two slots of `φ` to the last vector.
-  obtain h | h : σ 0 ≠ 2 ∨ σ 1 ≠ 2 := by
-    by_contra! h
-    exact absurd (σ.injective (h.1.trans h.2.symm)) (by decide)
-  · rw [hφ.apply_eq_zero _ 0 (hw _ h), zero_mul, smul_zero]
-  · rw [hφ.apply_eq_zero _ 1 (hw _ h), zero_mul, smul_zero]
+  rw [wedge_def, wedgeWith_apply']
+  exact ContinuousAlternatingMap.pairedWedge_apply_eq_zero_of_mem_of_degree_two _ _
+    (K := (mfderiv I IB f x).ker) _ (fun z i hz ↦ hφ.apply_eq_zero z i hz) h₁ h₂ v
 
 end Wedge
 

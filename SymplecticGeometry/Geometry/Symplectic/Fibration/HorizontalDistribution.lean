@@ -383,6 +383,13 @@ theorem IsVerticallyClosed.smul (h : IsVerticallyClosed IB proj τ) (c : ℝ) :
   rw [Submodule.coe_smul, mextDeriv_smul, Pi.smul_apply,
     ContinuousAlternatingMap.smul_apply, isVerticallyClosed_iff.1 h x η₁ hη₁ η₂ hη₂ v, smul_zero]
 
+/-- A finite sum of vertically closed two-forms is vertically closed. -/
+theorem IsVerticallyClosed.sum {ι : Type*} {s : Finset ι} {f : ι → SmoothTwoForm IM M}
+    (h : ∀ k ∈ s, IsVerticallyClosed IB proj (f k)) :
+    IsVerticallyClosed IB proj (∑ k ∈ s, f k) :=
+  Finset.sum_induction _ _ (fun _ _ ↦ IsVerticallyClosed.add)
+    SmoothForm.isClosed_zero.isVerticallyClosed h
+
 /-- Adding a vertically closed two-form does not change vertical closedness. -/
 theorem IsVerticallyClosed.add_right_iff (h : IsVerticallyClosed IB proj τ₂) :
     IsVerticallyClosed IB proj (τ₁ + τ₂) ↔ IsVerticallyClosed IB proj τ₁ := by
@@ -445,14 +452,8 @@ theorem IsVerticallyClosed.add_sum_wedge_mpullback [IsManifold IB ∞ B]
     (hα : ∀ k ∈ s, ∀ x, ∀ η₁ ∈ (mfderiv IM IB proj x).ker, ∀ η₂ ∈ (mfderiv IM IB proj x).ker,
       mextDeriv (α k).val x ![η₁, η₂] = 0) :
     IsVerticallyClosed IB proj
-      (τ + ∑ k ∈ s, SmoothForm.wedge (SmoothForm.mpullback proj hproj (b k)) (α k)) := by
-  classical
-  induction s using Finset.induction_on with
-  | empty => simpa using h
-  | insert a s ha ih =>
-    rw [Finset.sum_insert ha, ← add_assoc, add_right_comm]
-    exact (ih fun k hk ↦ hα k (Finset.mem_insert_of_mem hk)).add
-      (isVerticallyClosed_wedge_mpullback hproj (b a) (hα a (Finset.mem_insert_self a s)))
+      (τ + ∑ k ∈ s, SmoothForm.wedge (SmoothForm.mpullback proj hproj (b k)) (α k)) :=
+  h.add (IsVerticallyClosed.sum fun k hk ↦ isVerticallyClosed_wedge_mpullback hproj (b k) (hα k hk))
 
 section FiberInclusion
 
