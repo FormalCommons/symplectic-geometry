@@ -10,6 +10,7 @@ import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.ModelDba
 public import SymplecticGeometry.Analysis.Complex.QuotientDel.BadParameters
 public import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.ChartTransition
 import SymplecticGeometry.Analysis.SpecialFunctions.Pow.Asymptotics
+import SymplecticGeometry.Analysis.SpecialFunctions.Sqrt
 import TauCeti.Analysis.SpecialFunctions.Pow.Real
 import SymplecticGeometry.Analysis.InnerProductSpace.PiL2
 import SymplecticGeometry.Analysis.Normed.Group.Prod
@@ -755,6 +756,264 @@ theorem norm_fderiv_flatDelWith_quotientReading_zero_sub_I_smul_le [I.Boundaryle
         (1 + √(Fintype.card ι)) / 2 * (2 * (N * ‖fderiv ℝ Jy 0‖ * ‖b‖)) :=
         hmain.trans (by gcongr)
     _ = _ := by ring
+
+/-- The step of `exists_norm_wirtingerDeriv_quotientDel_le` on the side of `quotientDel`: for
+`e = complexToRealEuclideanIsometry ι`, `q = f / h` and `M2 = d²q_z`, the vector of Wirtinger
+derivatives of `(f ∘ e) / (h ∘ e)` has, at `e⁻¹ z` in the direction `v`, the coordinates of half
+of `A (M2 (e v)) - i • A (M2 (J₀ (e v)))`, for `A` the complex-linear part for `J₀`, since its
+coordinates are the values of the flat `∂` of `q`
+(`wirtingerDeriv_comp_complexToRealEuclideanIsometry_apply`). -/
+private theorem norm_wirtingerDeriv_quotientDel_comp_le [DecidableEq ι] {f h : StdSpace ι → ℂ}
+    {z : StdSpace ι} (hd : DifferentiableAt ℝ (fderiv ℝ (fun w ↦ f w / h w)) z)
+    (v : EuclideanSpace ℂ ι) :
+    ‖wirtingerDeriv (quotientDel (f ∘ complexToRealEuclideanIsometry ι)
+        (h ∘ complexToRealEuclideanIsometry ι)) ((complexToRealEuclideanIsometry ι).symm z) v‖ ≤
+      2⁻¹ * (√(Fintype.card ι) *
+        ‖complexLinearPartContinuousLinearMap (stdComplexStructureCLM ι)
+            (Complex.smulIEquiv ℂ : ℂ →L[ℝ] ℂ)
+            (fderiv ℝ (fderiv ℝ (fun w ↦ f w / h w)) z (complexToRealEuclideanIsometry ι v)) -
+          Complex.I • complexLinearPartContinuousLinearMap (stdComplexStructureCLM ι)
+            (Complex.smulIEquiv ℂ : ℂ →L[ℝ] ℂ)
+            (fderiv ℝ (fderiv ℝ (fun w ↦ f w / h w)) z
+              (stdComplexStructureCLM ι (complexToRealEuclideanIsometry ι v)))‖) := by
+  set e := complexToRealEuclideanIsometry ι
+  set q := fun w ↦ f w / h w
+  set A := complexLinearPartContinuousLinearMap (stdComplexStructureCLM ι)
+    (Complex.smulIEquiv ℂ : ℂ →L[ℝ] ℂ)
+  set M2 := fderiv ℝ (fderiv ℝ q) z
+  have hu : quotientDel (f ∘ e) (h ∘ e) = stdFrameCoords ι ∘ flatDel q ∘ e := by
+    funext p
+    ext i
+    rw [quotientDel_apply, Function.comp_apply, Function.comp_apply, stdFrameCoords_apply_apply,
+      ← wirtingerDeriv_comp_complexToRealEuclideanIsometry_apply]
+    simp only [Function.comp_def, q, e]
+  have hflat : HasFDerivAt (flatDel q) (A ∘L M2) z := by
+    rw [show flatDel q = fun p ↦ A (fderiv ℝ q p) from funext (flatDel_eq q)]
+    exact A.hasFDerivAt.comp z hd.hasFDerivAt
+  have hder : HasFDerivAt (quotientDel (f ∘ e) (h ∘ e))
+      ((stdFrameCoords ι ∘L (A ∘L M2)) ∘L (e.toContinuousLinearEquiv : _ →L[ℝ] StdSpace ι))
+      (e.symm z) := by
+    rw [hu]
+    refine ((stdFrameCoords ι).hasFDerivAt.comp _ ?_).comp _
+      e.toContinuousLinearEquiv.hasFDerivAt
+    simpa using hflat
+  have hI : e (Complex.I • v) = stdComplexStructureCLM ι (e v) := by
+    rw [← stdComplexStructure_complexToRealEuclideanIsometry, stdComplexStructureCLM_apply]
+  rw [wirtingerDeriv_apply, hder.fderiv]
+  simp only [comp_apply, ContinuousLinearEquiv.coe_coe,
+    LinearIsometryEquiv.coe_toContinuousLinearEquiv, hI]
+  rw [← stdFrameCoords_smul, ← map_sub, norm_smul, norm_inv, Complex.norm_two]
+  gcongr
+  exact (le_opNorm _ _).trans (by gcongr; exact norm_stdFrameCoords_le ι)
+
+/-- The linear step of `exists_norm_wirtingerDeriv_quotientDel_le`: if `H v'` is
+`A (M2 (T v')) ∘L T` up to `a * ‖v'‖`, and `T` sends `S w` to `w` and `J₀ (S w)` to `Jz w`, then
+`(A (M2 w) - i • A (M2 (J₀ w))) ∘L T` is `H (S w) - i • H (J₀ (S w))` up to `2 a ‖S w‖` and
+`‖M2‖ ‖Jz - J₀‖ ‖w‖ ‖T‖`. -/
+private theorem norm_comp_sub_I_smul_le {T S Jz : StdSpace ι →L[ℝ] StdSpace ι}
+    {H M2 : StdSpace ι →L[ℝ] StdSpace ι →L[ℝ] ℂ}
+    {A : (StdSpace ι →L[ℝ] ℂ) →L[ℝ] StdSpace ι →L[ℝ] ℂ} (hA : ∀ L, ‖A L‖ ≤ ‖L‖) {a : ℝ}
+    (hE : ∀ v', ‖H v' - A (M2 (T v')) ∘L T‖ ≤ a * ‖v'‖) {w : StdSpace ι}
+    (hTw : T (S w) = w) (hTJ : T (stdComplexStructureCLM ι (S w)) = Jz w) :
+    ‖(A (M2 w) - Complex.I • A (M2 (stdComplexStructureCLM ι w))) ∘L T‖ ≤
+      ‖H (S w) - Complex.I • H (stdComplexStructureCLM ι (S w))‖ + 2 * (a * ‖S w‖) +
+        ‖M2‖ * (‖Jz - stdComplexStructureCLM ι‖ * ‖w‖) * ‖T‖ := by
+  set J₀ := stdComplexStructureCLM ι
+  have hXT : (A (M2 w) - Complex.I • A (M2 (J₀ w))) ∘L T =
+      (H (S w) - Complex.I • H (J₀ (S w))) - (H (S w) - A (M2 (T (S w))) ∘L T) +
+      Complex.I • (H (J₀ (S w)) - A (M2 (T (J₀ (S w)))) ∘L T) +
+      Complex.I • (A (M2 (Jz w - J₀ w)) ∘L T) := by
+    rw [hTw, hTJ]
+    simp only [map_sub, sub_comp, smul_comp]
+    module
+  have h1 := hE (S w)
+  have h2 := hE (J₀ (S w))
+  rw [stdComplexStructureCLM_apply, norm_stdComplexStructure, ← stdComplexStructureCLM_apply] at h2
+  have h3 : ‖A (M2 (Jz w - J₀ w)) ∘L T‖ ≤ ‖M2‖ * (‖Jz - J₀‖ * ‖w‖) * ‖T‖ := by
+    refine (opNorm_comp_le _ _).trans ?_
+    gcongr
+    refine (hA _).trans ((le_opNorm _ _).trans ?_)
+    gcongr
+    rw [← sub_apply]
+    exact le_opNorm _ _
+  rw [hXT]
+  refine (norm_add_le _ _).trans ?_
+  refine (add_le_add ((norm_add_le _ _).trans (add_le_add (norm_sub_le _ _) le_rfl)) le_rfl).trans
+    ?_
+  rw [norm_smul, norm_smul, Complex.norm_I, one_mul, one_mul]
+  linarith
+
+/-- **The derivative of the flat `∂` of the quotient at `z`, bounded through the chart at `y`.**
+On a boundaryless manifold, for `J` compatible with `σ`, rescaled unitary charts of radius
+`ρ₀ > 0`, `c > 0` and `B`, there is `C ≥ 0` with the following property, for all large `k`. Let
+`x` be a point, `z` a point with `‖z‖ ≤ 1`, `y = (D.chart k x)⁻¹ z` and `τ'` the transition from
+the chart at `x` to the chart at `y`, and let `s` be a pair whose components have readings `r₀`
+and `r₁` in the chart at `x` that are `C²` at `z`, with `2`-jet norms at most `B` there and
+`c ≤ ‖r₀ z‖`. Let `e = complexToRealEuclideanIsometry ι`, `u` the vector of Wirtinger derivatives
+of `(r₁ ∘ e) / (r₀ ∘ e)` (`SymplecticGeometry.quotientDel`), and `A` the complex-linear part, for
+`J₀` and multiplication by `i`, of the derivative at `0` of the reading of `∂` of the quotient in
+the chart at `y`. Then, for every `v`, the Wirtinger derivative of `u` at `e⁻¹ z` in the direction
+`v` has norm at most `C` times `‖A (dτ'_z (e v))‖` plus `C` times the sum of the norm of that
+reading at `0` and `k ^ (-1/2)`, times `‖v‖`. -/
+theorem exists_norm_wirtingerDeriv_quotientDel_le [I.Boundaryless] [DecidableEq ι]
+    (hJ : σ.Compatible J) (hρ₀ : 0 < ρ₀) {c : ℝ} (hc : 0 < c) (B : ℝ) :
+    ∃ C : ℝ, 0 ≤ C ∧ ∀ᶠ k : ℕ in Filter.atTop, ∀ (x : M) (z : StdSpace ι), ‖z‖ ≤ 1 →
+      ∀ s : Π y, PowerBundle P k y × PowerBundle P k y,
+      ContDiffAt ℝ 2 (D.reading k x fun y ↦ (s y).1) z →
+      ContDiffAt ℝ 2 (D.reading k x fun y ↦ (s y).2) z →
+      jetNormAt ℝ 2 (D.reading k x fun y ↦ (s y).1) z ≤ B →
+      jetNormAt ℝ 2 (D.reading k x fun y ↦ (s y).2) z ≤ B →
+      c ≤ ‖D.reading k x (fun y ↦ (s y).1) z‖ → ∀ v : EuclideanSpace ℂ ι,
+      ‖wirtingerDeriv
+          (quotientDel (D.reading k x (fun y ↦ (s y).2) ∘ complexToRealEuclideanIsometry ι)
+            (D.reading k x (fun y ↦ (s y).1) ∘ complexToRealEuclideanIsometry ι))
+          ((complexToRealEuclideanIsometry ι).symm z) v‖ ≤
+        C * (‖complexLinearPartContinuousLinearMap (stdComplexStructureCLM ι)
+            (Complex.smulIEquiv (EuclideanSpace ℂ ι) :
+              EuclideanSpace ℂ ι →L[ℝ] EuclideanSpace ℂ ι)
+            (fderiv ℝ (D.quotientDelReading k ((D.chart k x).symm z) s) 0)
+            (fderiv ℝ (D.chartTransition k ((D.chart k x).symm z) x) z
+              (complexToRealEuclideanIsometry ι v))‖ +
+          (‖D.quotientDelReading k ((D.chart k x).symm z) s 0‖ + (k : ℝ) ^ (-1 / 2 : ℝ)) *
+            ‖v‖) := by
+  obtain ⟨C₁, hC₁, hC₁k⟩ := D.exists_norm_fderiv_flatDelWith_quotientReading_zero_sub_le hJ hρ₀ hc B
+  obtain ⟨Q, hQ⟩ := exists_jetNormAt_div_le (E := StdSpace ι) (𝕜' := ℂ) 2 hc B
+  obtain ⟨ρ₁, hρ₁, hρ₁₀, hcmp⟩ := D.exists_forall_isComparisonRadius hρ₀
+  set Q' := max Q 0
+  set C₀ := max (D.bound 1) 0
+  set c' := √(Fintype.card ι)
+  have hC₀ : 0 ≤ C₀ := le_max_right _ _
+  have hc' : 0 ≤ c' := Real.sqrt_nonneg _
+  set γ := (1 + c') * C₀ * √2 + 2 * √2 * C₁ + √2 * Q' * C₀
+  have hγ : 0 ≤ γ := by positivity
+  refine ⟨c' * √2 * (2 + γ), by positivity, ?_⟩
+  filter_upwards [hC₁k, Filter.eventually_ge_atTop k₀, Real.eventually_lt_mul_sqrt 1 hρ₁]
+    with k hk₁ hk hk1 x z hz s h₀ h₁ hB₀ hB₁ hc₀ v
+  set e := complexToRealEuclideanIsometry ι
+  set r₀ := D.reading k x fun y ↦ (s y).1
+  set r₁ := D.reading k x fun y ↦ (s y).2
+  set y := (D.chart k x).symm z
+  set τ := D.chartTransition k x y
+  set τ' := D.chartTransition k y x
+  set T := fderiv ℝ τ 0
+  set S := fderiv ℝ τ' z
+  set Jx := J.chartPushforward (D.chart k x).toOpenPartialHomeomorph
+  set q := D.quotientReading k x s
+  set M2 := fderiv ℝ (fderiv ℝ q) z
+  set J₀ := stdComplexStructureCLM ι
+  set A := complexLinearPartContinuousLinearMap J₀ (Complex.smulIEquiv ℂ : ℂ →L[ℝ] ℂ)
+  set H := fderiv ℝ (flatDelWith (J.chartPushforward (D.chart k y).toOpenPartialHomeomorph)
+    (D.quotientReading k y s)) 0
+  set At := complexLinearPartContinuousLinearMap J₀
+    (Complex.smulIEquiv (EuclideanSpace ℂ ι) : EuclideanSpace ℂ ι →L[ℝ] EuclideanSpace ℂ ι)
+    (fderiv ℝ (D.quotientDelReading k y s) 0)
+  set N := ‖D.quotientDelReading k y s 0‖
+  set K := (k : ℝ) ^ (-1 / 2 : ℝ)
+  set w := e v
+  have hN : 0 ≤ N := norm_nonneg _
+  have hK : 0 ≤ K := by positivity
+  have hKs : (√k)⁻¹ = K := Real.inv_sqrt_eq_rpow _
+  have hw : ‖w‖ = ‖v‖ := e.norm_map v
+  have hz₁ : z ∈ ball (0 : StdSpace ι) (ρ₁ * √k) := mem_ball_zero_iff.2 (hz.trans_lt hk1)
+  have hz₀ : z ∈ ball (0 : StdSpace ι) (ρ₀ * √k) := ball_subset_ball (by gcongr) hz₁
+  have hzt : z ∈ (D.chart k x).target := D.ball_subset_target hk x hz₀
+  have hy : y ∈ (D.chart k x).source := (D.chart k x).map_target hzt
+  have h0 : 0 ∈ τ.source := D.zero_mem_chartTransition_source hk hy
+  have hτ0 : τ 0 = z := D.chartTransition_symm_zero hk hzt
+  have hzs : z ∈ τ'.source := D.mem_chartTransition_source_iff.2 ⟨hzt, D.mem_source hk y⟩
+  have hτ'z : τ' z = 0 := D.chartTransition_chart_symm_apply_self hk x z
+  -- The quotient reading `q` at `z`.
+  have hqfun : q = fun w ↦ r₁ w / r₀ w := funext (D.quotientReading_def k x s)
+  have hq : ContDiffAt ℝ 2 q z :=
+    D.contDiffAt_quotientReading h₀ h₁ (norm_pos_iff.1 (hc.trans_le hc₀))
+  have hqQ : jetNormAt ℝ 2 q z ≤ Q' := by
+    rw [hqfun]; exact (hQ h₁ h₀ hB₁ hB₀ hc₀).trans (le_max_left _ _)
+  have hM2 : ‖M2‖ ≤ Q' := by
+    rw [← norm_iteratedFDeriv_one, norm_iteratedFDeriv_fderiv]
+    exact (norm_iteratedFDeriv_le_jetNormAt le_rfl q z).trans hqQ
+  have hqd : DifferentiableAt ℝ (fderiv ℝ q) z :=
+    (hq.fderiv_right (m := 1) (by norm_num)).differentiableAt (by norm_num)
+  have hA (L : StdSpace ι →L[ℝ] ℂ) : ‖A L‖ ≤ ‖L‖ :=
+    norm_complexLinearPartContinuousLinearMap_le (fun v ↦ by simp [J₀, norm_stdComplexStructure])
+      (fun w ↦ by simp) L
+  -- The reading of the quotient in the chart at `y` is `C²` at `0`.
+  have hqy : ContDiffAt ℝ 2 (D.quotientReading k y s) 0 := by
+    refine ContDiffAt.congr_of_eventuallyEq ?_
+      (D.quotientReading_eventuallyEq_comp_chartTransition s h0)
+    exact (hτ0 ▸ hq).comp 0 (D.contDiffAt_chartTransition h0)
+  -- The two transitions, and the structures.
+  have hTS : T ∘L S = ContinuousLinearMap.id ℝ (StdSpace ι) := by
+    have h := D.fderiv_chartTransition_comp_fderiv_chartTransition hzs
+    rwa [hτ'z] at h
+  have hS : ‖S‖ ≤ √2 := D.norm_fderiv_chartTransition_chart_symm_le hk (hcmp hk x) hzt hz₁
+  have hT : ‖T‖ ≤ √2 :=
+    D.norm_fderiv_chartTransition_zero_le hk (hcmp hk x) hy
+      (by rw [show D.chart k x y = z from (D.chart k x).right_inv hzt]; exact hz₁)
+  have hTJ : T (J₀ (S w)) = Jx z w := by
+    have h := (D.isComplexLinear_fderiv_chartTransition h0).apply (S w)
+    rw [D.chartPushforward_zero_eq hk y, hτ0] at h
+    simp only [coe_coe] at h
+    rw [h, ← comp_apply T S, hTS, id_apply]
+  have hTw : T (S w) = w := by rw [← comp_apply T S, hTS, id_apply]
+  have hJz : ‖Jx z - J₀‖ ≤ C₀ * K := by
+    refine (D.norm_chartPushforward_sub_le hk x hz₀).trans ?_
+    rw [← hKs, ← div_eq_mul_inv]
+    exact div_le_div_of_nonneg_right (mul_le_of_le_one_right hC₀ hz) (Real.sqrt_nonneg _)
+  have hdJy : ‖fderiv ℝ (J.chartPushforward (D.chart k y).toOpenPartialHomeomorph) 0‖ ≤ C₀ := by
+    have h0b : (0 : StdSpace ι) ∈ ball 0 (ρ₀ * √k) := by
+      have hk0 : 0 < √(k : ℝ) := by nlinarith [norm_nonneg z, hz.trans_lt hk1]
+      exact mem_ball_self (mul_pos hρ₀ hk0)
+    refine (D.norm_fderiv_chartPushforward_le hk y h0b).trans ?_
+    calc D.bound 1 * (√k)⁻¹ ≤ C₀ * (√k)⁻¹ := by gcongr; exact le_max_left _ _
+      _ ≤ C₀ * 1 := by gcongr; exact Real.inv_sqrt_natCast_le_one k
+      _ = C₀ := mul_one _
+  -- The left side is half the coordinates of `X = A (M2 w) - i • A (M2 (J₀ w))`.
+  set X := A (M2 w) - Complex.I • A (M2 (J₀ w))
+  have hlhs : ‖wirtingerDeriv (quotientDel (r₁ ∘ e) (r₀ ∘ e)) (e.symm z) v‖ ≤ 2⁻¹ * (c' * ‖X‖) := by
+    have h := norm_wirtingerDeriv_quotientDel_comp_le (f := r₁) (h := r₀) (hqfun ▸ hqd) v
+    rwa [← hqfun] at h
+  -- `X ∘L T` against `H (S w) - i • H (J₀ (S w))`.
+  have hE (v' : StdSpace ι) : ‖H v' - A (M2 (T v')) ∘L T‖ ≤ C₁ * (N + K) * ‖v'‖ := by
+    have h := hk₁ x z hz s h₀ h₁ (hB₀.trans' le_rfl) (hB₁.trans' le_rfl) hc₀ v'
+    exact h
+  have hP : ‖X ∘L T‖ ≤ 2 * ‖At (S w)‖ + γ * ((N + K) * ‖v‖) := by
+    have hSw : ‖S w‖ ≤ √2 * ‖v‖ := (le_opNorm _ _).trans (by rw [hw]; gcongr)
+    have h0 := norm_comp_sub_I_smul_le hA hE hTw hTJ
+    have h1 := D.norm_fderiv_flatDelWith_quotientReading_zero_sub_I_smul_le hk y s hqy (S w)
+    have hNK : N * ‖v‖ ≤ (N + K) * ‖v‖ := by gcongr; linarith
+    have hKv : K * ‖v‖ ≤ (N + K) * ‖v‖ := by gcongr; linarith
+    have h1' : (1 + c') * N *
+        ‖fderiv ℝ (J.chartPushforward (D.chart k y).toOpenPartialHomeomorph) 0‖ * ‖S w‖ ≤
+          (1 + c') * C₀ * √2 * ((N + K) * ‖v‖) :=
+      calc _ ≤ (1 + c') * N * C₀ * (√2 * ‖v‖) := by gcongr
+        _ = (1 + c') * C₀ * √2 * (N * ‖v‖) := by ring
+        _ ≤ _ := by gcongr
+    have h2' : 2 * (C₁ * (N + K) * ‖S w‖) ≤ 2 * √2 * C₁ * ((N + K) * ‖v‖) :=
+      calc _ ≤ 2 * (C₁ * (N + K) * (√2 * ‖v‖)) := by gcongr
+        _ = _ := by ring
+    have h3' : ‖M2‖ * (‖Jx z - J₀‖ * ‖w‖) * ‖T‖ ≤ √2 * Q' * C₀ * ((N + K) * ‖v‖) :=
+      calc _ ≤ Q' * (C₀ * K * ‖v‖) * √2 := by rw [hw]; gcongr
+        _ = √2 * Q' * C₀ * (K * ‖v‖) := by ring
+        _ ≤ _ := by gcongr
+    simp only [γ]
+    linarith
+  -- Removing `T`, whose right inverse `S` has norm at most `√2`.
+  have hX : ‖X‖ ≤ √2 * ‖X ∘L T‖ := by
+    have h : X = (X ∘L T) ∘L S := by rw [comp_assoc, hTS, comp_id]
+    calc ‖X‖ = ‖(X ∘L T) ∘L S‖ := by rw [← h]
+      _ ≤ ‖X ∘L T‖ * ‖S‖ := opNorm_comp_le _ _
+      _ ≤ ‖X ∘L T‖ * √2 := by gcongr
+      _ = _ := mul_comm _ _
+  have key := hlhs.trans (mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left
+    (hX.trans (mul_le_mul_of_nonneg_left hP (Real.sqrt_nonneg 2))) hc') (by norm_num))
+  have hβ : 0 ≤ (N + K) * ‖v‖ := by positivity
+  have hα := norm_nonneg (At (S w))
+  generalize ‖At (S w)‖ = α at key hα ⊢
+  generalize (N + K) * ‖v‖ = β at key hβ ⊢
+  refine key.trans ?_
+  have hs : 0 ≤ c' * √2 := by positivity
+  nlinarith [mul_nonneg hs hα, mul_nonneg hs hβ, mul_nonneg (mul_nonneg hs hγ) hα,
+    mul_nonneg (mul_nonneg hs hγ) hβ]
 
 /-! ### Adding a pair small in `C²` -/
 
