@@ -6,16 +6,16 @@ Authors: The FormalCommons contributors
 module
 
 public import TauCeti.Geometry.Manifold.Morse.NormalizedChart
-public import SymplecticGeometry.Geometry.Manifold.Morse.UnstableSet
+public import TauCeti.Geometry.Manifold.Morse.Stable.Manifold
+public import Mathlib.Analysis.InnerProductSpace.PiL2
 
 /-!
 # Descending cells of a Morse chart in normalized coordinates
 
 Let `φ` be a Morse chart of `f` at `x`, on a manifold modelled on a finite-dimensional space `E`.
-For `r ≥ 0`, the *descending cell* `TauCeti.MorseChart.descendingCell φ r`
-(`Morse/UnstableSet.lean`) is the image of the closed Euclidean ball of radius `r` in the
-coordinates of negative weight, the other coordinates being `0`, under the inverse of the chart.
-This is the set that
+For `r ≥ 0`, the *descending cell* `TauCeti.MorseChart.descendingCell φ r` is the image of the
+closed Euclidean ball of radius `r` in the coordinates of negative weight, the other coordinates
+being `0`, under the inverse of the chart. This is the set that
 `SymplecticGeometry.exists_morseChart_flow_mapsTo_sublevel_union_cells` attaches to a sublevel
 set, for `r = √(2δ)`. This file reads it in the normalized chart
 `TauCeti.MorseChart.normalizedChart` of Tau Ceti, where `f` is `f x` plus the signed sum of
@@ -26,8 +26,8 @@ squares of the Morse index `λ`.
 * `TauCeti.MorseChart.descendingCell_eq`: if the ball of radius `r ≥ 0` lies in the target,
   the descending cell is the set of points of the source whose normalized coordinates `u` have
   `‖u‖² ≤ r² / 2` and `u k = 0` for `k ≥ λ`.
-* `TauCeti.MorseChart.descendingCell_of_manifoldMorseIndex_eq_zero`: at a critical point of
-  index `0`, the descending cell is the point `x`, in any dimension.
+* `TauCeti.MorseChart.descendingCell_eq_singleton_of_manifoldMorseIndex_eq_zero`: at a critical
+  point of index `0`, the descending cell is the point `x`, in any dimension.
 * `TauCeti.MorseChart.exists_saddleChart_descendingCell`: at a critical point of index `1` on a
   surface, a chart `ψ` onto an open subset of `EuclideanSpace ℝ (Fin 2)`, with the source of `φ`,
   smooth with a smooth inverse, in which `f = f x - u₀² + u₁²` and in which the
@@ -57,10 +57,53 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
   {M : Type*} [TopologicalSpace M] [ChartedSpace E M] {f : M → ℝ} {x : M}
   (φ : MorseChart E f x)
 
+/-- The squares of the coordinates of `φ.negativeExtend c` add up to the squared Euclidean norm
+of `c`. -/
+theorem sum_coord_negativeExtend_sq (c : EuclideanSpace ℝ {i // φ.weight i < 0}) :
+    ∑ i, φ.coord (φ.negativeExtend c.ofLp) i ^ 2 = ‖c‖ ^ 2 := by
+  rw [← Fintype.sum_subtype_add_sum_subtype (fun i ↦ φ.weight i < 0), EuclideanSpace.norm_sq_eq]
+  have h0 : ∑ i : {i // ¬φ.weight i < 0}, φ.coord (φ.negativeExtend c.ofLp) i ^ 2 = 0 :=
+    Finset.sum_eq_zero fun i _ ↦ by
+      rw [φ.coord_negativeExtend_of_not_weight_neg _ i.property]; ring
+  rw [h0, add_zero]
+  refine Finset.sum_congr rfl fun i _ ↦ ?_
+  rw [φ.coord_negativeExtend_of_weight_neg, Real.norm_eq_abs, sq_abs]
+
+/-- The *descending cell* of radius `r` of the Morse chart `φ`: the image under the inverse of
+the chart of the closed Euclidean ball of radius `r` in the coordinates of negative weight, the
+coordinates of positive weight being `0`. -/
+noncomputable def descendingCell (r : ℝ) : Set M :=
+  (fun c : EuclideanSpace ℝ {i // φ.weight i < 0} ↦ φ.toChart.symm (φ.negativeExtend c.ofLp)) ''
+    Metric.closedBall 0 r
+
+theorem descendingCell_def (r : ℝ) :
+    φ.descendingCell r = (fun c : EuclideanSpace ℝ {i // φ.weight i < 0} ↦
+      φ.toChart.symm (φ.negativeExtend c.ofLp)) '' Metric.closedBall 0 r := (rfl)
+
+/-- A point lies in the descending cell of radius `r` exactly when it is the point of the chart
+with coordinates `c` of negative weight and `0` of positive weight, for some `c` with
+`‖c‖ ≤ r`. -/
+theorem mem_descendingCell_iff {r : ℝ} {y : M} :
+    y ∈ φ.descendingCell r ↔ ∃ c : EuclideanSpace ℝ {i // φ.weight i < 0}, ‖c‖ ≤ r ∧
+      φ.toChart.symm (φ.negativeExtend c.ofLp) = y := by
+  simp only [descendingCell_def, mem_image, mem_closedBall_zero_iff]
+
+/-- The point of the chart with coordinates `c` of negative weight and `0` of positive weight lies
+in the descending cell of radius `r` when `‖c‖ ≤ r`. -/
+theorem toChart_symm_negativeExtend_mem_descendingCell {r : ℝ}
+    {c : EuclideanSpace ℝ {i // φ.weight i < 0}} (hc : ‖c‖ ≤ r) :
+    φ.toChart.symm (φ.negativeExtend c.ofLp) ∈ φ.descendingCell r :=
+  φ.mem_descendingCell_iff.2 ⟨c, hc, rfl⟩
+
+/-- The centre of a Morse chart lies in its descending cell of any radius `r ≥ 0`. -/
+theorem mem_descendingCell_self {r : ℝ} (hr : 0 ≤ r) : x ∈ φ.descendingCell r := by
+  simpa only [WithLp.ofLp_zero, map_zero, φ.toChart_symm_zero] using
+    φ.toChart_symm_negativeExtend_mem_descendingCell (c := 0) (by simpa using hr)
+
 /-- **The descending cell of index `0`.** At a critical point of index `0`, the image of a closed
 ball of radius `r ≥ 0` in the (trivial) space of coordinates of negative weight under the inverse
 of the Morse chart is the critical point. -/
-theorem descendingCell_of_manifoldMorseIndex_eq_zero
+theorem descendingCell_eq_singleton_of_manifoldMorseIndex_eq_zero
     (h : manifoldMorseIndex 𝓘(ℝ, E) f x = 0) {r : ℝ} (hr : 0 ≤ r) :
     φ.descendingCell r = {x} := by
   have : IsEmpty {i // φ.weight i < 0} := ⟨fun i ↦ by
