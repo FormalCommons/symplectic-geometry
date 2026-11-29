@@ -5,6 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
+public import SymplecticGeometry.Data.Set.Pairwise.Index
 public import SymplecticGeometry.Topology.VectorBundle.Core.Coboundary
 
 /-!
@@ -101,22 +102,20 @@ variable (U₀ : Set B) (U : ι → Set B) (ρ : G →* (F →L[𝕜] F)) (g : �
   (hU₀ : IsOpen U₀) (hU : ∀ i, IsOpen (U i)) (hdisj : Pairwise (Disjoint on U))
   (hcover : U₀ ∪ ⋃ i, U i = univ) (hg : ∀ i, ContinuousOn (fun x ↦ ρ (g i x)) (U₀ ∩ U i))
 
-open scoped Classical in
 /-- **The bundle of an outer chart glued to pairwise disjoint charts along `ρ ∘ g i`.** Over an
 open set `U₀` and pairwise disjoint open sets `U i` that together cover `B`, the vector bundle
 core with fibre `F`, the chart `none` over `U₀` and the chart `some i` over `U i`, whose
 coordinate change from the chart `a` to the chart `b` is `ρ (disjointChartsCocycle g a b x)`; from
 the outer chart to the chart `i`, it is `ρ (g i x)`. The preferred chart at `x` is the chart `i`
-when `x ∈ U i`, and the outer one when `x` lies in no `U i`. -/
+when `x ∈ U i`, and the outer one when `x` lies in no `U i`: the chart `Set.indexOf U x`. -/
 def disjointChartsCore : VectorBundleCore 𝕜 B F (Option ι) :=
   coboundaryCore (fun a ↦ a.elim U₀ U) (fun a ↦ by rcases a with _ | i; exacts [hU₀, hU i])
-    (fun x ↦ if h : ∃ i, x ∈ U i then some h.choose else none)
+    (indexOf U)
     (fun x ↦ by
-      by_cases h : ∃ i, x ∈ U i
-      · simpa [h] using h.choose_spec
-      · have hx := hcover.symm ▸ mem_univ x
-        simp only [mem_union, mem_iUnion] at hx
-        simpa [h] using hx.resolve_right h)
+      rcases h : indexOf U x with _ | i
+      · exact (hcover.symm ▸ mem_univ x : x ∈ U₀ ∪ ⋃ i, U i).resolve_right
+          (indexOf_eq_none_iff.1 h)
+      · exact mem_of_indexOf_eq_some (K := U) h)
     ρ (fun a x ↦ a.elim 1 (g · x))
     (fun a b hab ↦ by
       rcases a with _ | i <;> rcases b with _ | j
@@ -125,17 +124,17 @@ def disjointChartsCore : VectorBundleCore 𝕜 B F (Option ι) :=
       · simpa [inter_comm] using hg i
       · simp [(hdisj (Option.some_injective _ |>.ne_iff.mp hab)).inter_eq])
 
-open scoped Classical in
 /-- The core of disjoint charts is the core glued along the coboundary of `h none x = 1` and
 `h (some i) x = g i x`, over the cover `V none = U₀`, `V (some i) = U i`, whose preferred chart
-at `x` is a chart `i` with `x ∈ U i` if there is one, and the outer chart otherwise. -/
+at `x` is `Set.indexOf U x`: a chart `i` with `x ∈ U i` if there is one, and the outer chart
+otherwise. -/
 theorem disjointChartsCore_eq_coboundaryCore (hV : ∀ a : Option ι, IsOpen (a.elim U₀ U))
-    (hm : ∀ x, x ∈ (if h : ∃ i, x ∈ U i then some h.choose else none).elim U₀ U)
+    (hm : ∀ x, x ∈ (indexOf U x).elim U₀ U)
     (hh : ∀ a b : Option ι, a ≠ b → ContinuousOn (fun x ↦ ρ (a.elim 1 (g · x)))
       (a.elim U₀ U ∩ b.elim U₀ U)) :
     disjointChartsCore U₀ U ρ g hU₀ hU hdisj hcover hg =
       coboundaryCore (fun a ↦ a.elim U₀ U) hV
-        (fun x ↦ if h : ∃ i, x ∈ U i then some h.choose else none) hm ρ
+        (indexOf U) hm ρ
         (fun a x ↦ a.elim 1 (g · x)) hh :=
   (rfl)
 
@@ -166,26 +165,21 @@ theorem baseSet_localTriv_disjointChartsCore_some (i : ι) :
     ((disjointChartsCore U₀ U ρ g hU₀ hU hdisj hcover hg).localTriv (some i)).baseSet = U i :=
   baseSet_disjointChartsCore_some ..
 
-open scoped Classical in
-/-- The preferred chart at `x` is a chart `i` with `x ∈ U i` if there is one, and the outer chart
-otherwise. -/
+/-- The preferred chart at `x` is `Set.indexOf U x`: a chart `i` with `x ∈ U i` if there is one,
+and the outer chart otherwise. -/
 theorem indexAt_disjointChartsCore (x : B) :
-    (disjointChartsCore U₀ U ρ g hU₀ hU hdisj hcover hg).indexAt x =
-      if h : ∃ i, x ∈ U i then some h.choose else none :=
+    (disjointChartsCore U₀ U ρ g hU₀ hU hdisj hcover hg).indexAt x = indexOf U x :=
   indexAt_coboundaryCore ..
 
 /-- The preferred chart at a point of `U i` is the chart `i`. -/
 theorem indexAt_disjointChartsCore_of_mem {i : ι} {x : B} (hx : x ∈ U i) :
     (disjointChartsCore U₀ U ρ g hU₀ hU hdisj hcover hg).indexAt x = some i := by
-  have h : ∃ j, x ∈ U j := ⟨i, hx⟩
-  simp only [indexAt_disjointChartsCore, h, dite_true, Option.some_inj]
-  by_contra hne
-  exact (hdisj hne).ne_of_mem h.choose_spec hx rfl
+  rw [indexAt_disjointChartsCore, indexOf_of_mem hdisj hx]
 
 /-- The preferred chart at a point of no `U i` is the outer chart. -/
 theorem indexAt_disjointChartsCore_of_notMem {x : B} (hx : x ∉ ⋃ i, U i) :
     (disjointChartsCore U₀ U ρ g hU₀ hU hdisj hcover hg).indexAt x = none := by
-  simpa [indexAt_disjointChartsCore] using hx
+  rw [indexAt_disjointChartsCore, indexOf_of_notMem hx]
 
 /-- The coordinate change from the chart `a` to the chart `b` is
 `ρ (disjointChartsCocycle g a b x)`. -/
