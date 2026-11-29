@@ -24,7 +24,8 @@ stated in `Bundle.TotalSpace F E` itself. This file relates the two, pulls diffe
 on the total space back along such sections, names the fibre coordinate of a trivialization as a
 map on the charted total space, and records its smoothness, in particular for the trivialization
 of a principal bundle given by a local section. Finally it names the maps between charted total
-spaces that lie over the base, and the relation of being diffeomorphic over the base.
+spaces that lie over the base, and the relation of being diffeomorphic over the base, and, for a
+normed space fibre, packages the identification with the total space as a diffeomorphism.
 
 ## Main results
 
@@ -65,6 +66,9 @@ spaces that lie over the base, and the relation of being diffeomorphic over the 
   the same base commutes with the projections; it is closed under composition and right inverses.
 * `TauCeti.ManifoldTotalSpace.DiffeomorphicOver`: two bundles over the same base are `C^n`
   diffeomorphic over it, with `DiffeomorphicOver.refl`, `.symm` and `.trans`.
+* `TauCeti.ManifoldTotalSpace.homeomorphDiffeomorph`: for a normed space fibre with its self
+  model, `homeomorph F E` as a `C^n` diffeomorphism, from Tau Ceti's `contMDiff_homeomorph` and
+  `contMDiff_homeomorph_symm`.
 * `Bundle.Trivialization.manifoldSnd`: the fibre coordinate of a trivialization, as a map on the
   charted total space, for any trivialization; for `trivializationAt F E b₀` it is Tau Ceti's
   `TauCeti.ManifoldTotalSpace.fiberCoord F E b₀`
@@ -378,6 +382,36 @@ theorem DiffeomorphicOver.trans (h : DiffeomorphicOver J J' n F E F' E')
   ⟨Φ.trans Φ', by rw [Diffeomorph.coe_trans]; exact hΦ'.comp hΦ⟩
 
 end DiffeomorphicOver
+
+/-! ### The identification with the total space as a diffeomorphism -/
+
+section HomeomorphDiffeomorph
+
+variable (n : ℕ∞ω) {𝕜 B : Type*} [NontriviallyNormedField 𝕜]
+  {EB : Type*} [NormedAddCommGroup EB] [NormedSpace 𝕜 EB] {HB : Type*} [TopologicalSpace HB]
+  (IB : ModelWithCorners 𝕜 EB HB) [TopologicalSpace B] [ChartedSpace HB B]
+  (F : Type*) [NormedAddCommGroup F] [NormedSpace 𝕜 F] (E : B → Type*)
+  [TopologicalSpace (TotalSpace F E)] [∀ b, TopologicalSpace (E b)] [FiberBundle F E]
+
+/-- For a fibre bundle whose model fibre `F` is a normed space with its self model, the
+identification `homeomorph F E` of the total space, charted by `FiberBundle.chartedSpace`, with
+its copy charted through the fibre, as a `C^n` diffeomorphism. -/
+def homeomorphDiffeomorph :
+    TotalSpace F E ≃ₘ^n⟮IB.prod 𝓘(𝕜, F), IB.prod 𝓘(𝕜, F)⟯ ManifoldTotalSpace F E where
+  toEquiv := (homeomorph F E).toEquiv
+  contMDiff_toFun := contMDiff_homeomorph n F E IB
+  contMDiff_invFun := contMDiff_homeomorph_symm n F E IB
+
+@[simp]
+theorem coe_homeomorphDiffeomorph : ⇑(homeomorphDiffeomorph n IB F E) = homeomorph F E :=
+  (rfl)
+
+@[simp]
+theorem coe_homeomorphDiffeomorph_symm :
+    ⇑(homeomorphDiffeomorph n IB F E).symm = (homeomorph F E).symm :=
+  (rfl)
+
+end HomeomorphDiffeomorph
 
 end TauCeti.ManifoldTotalSpace
 

@@ -106,10 +106,8 @@ theorem exists_hasStructureGroup_restrictsTo_of_isVerticallyClosed [CompactSpace
   set σ : SmoothTwoForm IF F :=
     SmoothForm.mpullback ((A.trivAt b₀).fiberInclusionMap (A.mem_baseSet_trivAt b₀)) hι₀ τ
   have hσ : σ.IsSymplectic :=
-    ⟨h.isClosed_mpullback_fiberInclusionMap (hA.contMDiffOn_trivAt b₀)
-        (hA.contMDiffOn_trivAt_symm b₀) _,
-      hnd.isNondegenerate_mpullback_fiberInclusionMap (hA.contMDiffOn_trivAt b₀)
-        (hA.contMDiffOn_trivAt_symm b₀) _⟩
+    ⟨h.isClosed_mpullback_fiberInclusionMap (hA.isContMDiff_trivAt b₀) _,
+      hnd.isNondegenerate_mpullback_fiberInclusionMap (hA.isContMDiff_trivAt b₀) _⟩
   have hb₀ := A.mem_baseSet_trivAt b₀
   choose e he hb q hq hq0 hq1 hqe using fun b ↦
     IsEhresmannConnection.exists_trivialization_fiberInclusionMap_eq_parallelTransport
