@@ -50,7 +50,7 @@ theorem mulVec_surjective_iff_of_mul_eq_mul [Semiring R] {A B : Matrix l m R} {a
 
 section OneSubVecMulVecSingle
 
-variable {n R : Type*} [CommRing R] [DecidableEq n] {a : n} {u : n → R}
+variable {n R : Type*} [Ring R] [DecidableEq n] {a : n} {u : n → R}
 
 /-- Row `a` of `1 - u eₐᵀ` vanishes when `u a = 1`. -/
 theorem one_sub_vecMulVec_single_apply_self (hu : u a = 1) (j : n) :
