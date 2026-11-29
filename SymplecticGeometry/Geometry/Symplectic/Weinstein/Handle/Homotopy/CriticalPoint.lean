@@ -258,7 +258,7 @@ theorem exists_isWeinsteinHomotopy_eq_nhds_of_mpullback [T2Space M]
     have hK' := hK.isClosed.isOpen_compl
     refine ⟨Diffeotopy.mpullback_timeSlice_apply_of_mem hK' hΦK ω t hx,
       Diffeotopy.vectorField_mpullback_timeSlice_apply_of_mem hK' hΦK X t hx, ?_⟩
-    simp [(Diffeotopy.timeSlice_eventuallyEq_id hK' hΦK t hx).eq_of_nhds]
+    simp [(Diffeotopy.timeSlice_eventuallyEq_id hK' (hΦK t) hx).eq_of_nhds]
   · filter_upwards [hnear, hω', hX', hf'] with y hy hyω hyX hyf
     have hψy : Φ.timeSlice 1 (y : M) = ψ y := hy.eq_of_nhds
     refine ⟨?_, ?_, ?_⟩
