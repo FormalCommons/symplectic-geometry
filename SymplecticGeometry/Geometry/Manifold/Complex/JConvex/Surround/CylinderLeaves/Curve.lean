@@ -23,7 +23,8 @@ minimum `m = smoothedMin w` of width `w`, a height `c u`, a step `V u`, a profil
 
 `q u R = c u + m (Q R + 2 w) (P u R + V u + w) - m (2 w) (V u + w)`.
 
-* `SymplecticGeometry.cylinderCurve`: the curve `q`, with `SymplecticGeometry.cylinderCurve_def`.
+* `SymplecticGeometry.cylinderCurve`: the curve `q`, with `SymplecticGeometry.cylinderCurve_def`;
+  `SymplecticGeometry.cylinderCurve_congr`: the leaf `q u` depends on `P` only through `P u`.
 * `SymplecticGeometry.contDiff_cylinderCurve`: `q` is smooth in `(u, R)` when `c`, `V`, `Q` and
   `P` are.
 * `SymplecticGeometry.deriv_cylinderCurve_le`: where `P · R` has nonpositive derivative, the
@@ -59,6 +60,10 @@ Its upper bounds, from `smoothedMin_le_right` and `min_sub_le_smoothedMin`:
   `c u ≤ δ / 32`, `V u ≤ 2 w + δ / 160` and `P u R ≤ 7 δ / 8`, for `0 < w ≤ w' / 1000` and
   `w' ≤ δ / 16`. The term `max (V u - w) 0` can reach `w + δ / 160`, so the bound holds with
   `δ / 32 + 7 δ / 8 + δ / 160 + 3 w / 2`, and not in general with `δ / 32 + 7 δ / 8 + 3 w`.
+
+Its lower bound, from `smoothedMin_le_smoothedMin`:
+
+* `SymplecticGeometry.le_cylinderCurve`: `c u ≤ q u R` where `0 ≤ Q R` and `0 ≤ P u R`.
 
 The criterion over `R` (`isConvexShapeOverRAt_iff`) from bounds on `ρ R`, `ρ' R` and `ρ'' R`,
 for a nondecreasing `ρ` (`isConvexShapeOverRAt_of_deriv_nonneg`):
@@ -98,6 +103,12 @@ theorem cylinderCurve_def (w : ℝ) (c V Q : ℝ → ℝ) (P : ℝ → ℝ → �
     cylinderCurve w c V Q P u R =
       c u + smoothedMin w (Q R + 2 * w) (P u R + V u + w) - smoothedMin w (2 * w) (V u + w) :=
   (rfl)
+
+/-- The leaf `u` of `cylinderCurve w c V Q P` depends on `P` only through the profile `P u`. -/
+theorem cylinderCurve_congr {w : ℝ} {c V Q : ℝ → ℝ} {P P' : ℝ → ℝ → ℝ} {u : ℝ}
+    (h : P u = P' u) : cylinderCurve w c V Q P u = cylinderCurve w c V Q P' u := by
+  ext R
+  rw [cylinderCurve_def, cylinderCurve_def, h]
 
 /-- The curve `cylinderCurve w c V Q P` is `Cⁿ` in `(u, R)` when `c`, `V`, `Q` and `P` are. -/
 theorem contDiff_cylinderCurve {n : ℕ∞} (w : ℝ) {c V Q : ℝ → ℝ} {P : ℝ → ℝ → ℝ}
@@ -284,6 +295,17 @@ theorem cylinderCurve_lt_sub {w_Q w δ : ℝ} (hw_Q : 0 < w_Q) (hw_Qw : w_Q ≤ 
     linarith
   · rw [max_eq_left h] at this
     linarith
+
+/-! ### A lower bound -/
+
+/-- Where `0 ≤ Q R` and `0 ≤ P u R`, the curve is at least the height `c u`: the arguments of
+its first smoothed minimum are at least those of the second one. -/
+theorem le_cylinderCurve (w : ℝ) (c V : ℝ → ℝ) {Q : ℝ → ℝ} {P : ℝ → ℝ → ℝ} {u R : ℝ}
+    (hQ : 0 ≤ Q R) (hP : 0 ≤ P u R) : c u ≤ cylinderCurve w c V Q P u R := by
+  have := smoothedMin_le_smoothedMin (δ := w) (by linarith : 2 * w ≤ Q R + 2 * w)
+    (by linarith : V u + w ≤ P u R + V u + w)
+  rw [cylinderCurve_def]
+  linarith
 
 /-! ### The criterion over `R` on the bends and the straight parts -/
 

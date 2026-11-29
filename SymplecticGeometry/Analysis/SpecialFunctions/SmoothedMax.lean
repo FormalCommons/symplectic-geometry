@@ -108,7 +108,9 @@ two strictly plurisubharmonic functions is strictly plurisubharmonic.
   is at least `c` when `a` and `b` are at least `c + δ / 2` (`le_smoothedMin_of_add_le`); a
   smoothed minimum of width `δ` of `s` and of a smoothed minimum of width `ε` of two values at
   least `s + δ + ε / 2` is `s` (`smoothedMin_smoothedMin_eq_left`); it is at least
-  `c / 2` for a common lower bound `c ≥ δ` of `a` and `b` (`div_two_le_smoothedMin`); and for
+  `c / 2` for a common lower bound `c ≥ δ` of `a` and `b` (`div_two_le_smoothedMin`); it is
+  at least `min b (a - 3 δ / 2)` (`min_sub_three_mul_div_two_le_smoothedMin`), so it is
+  positive when `b > 0` and `a > 3 δ / 2` (`smoothedMin_pos`); and for
   `δ ≤ a, b` its reciprocal is at least `1 / a` and `1 / b`
   (`one_div_le_one_div_smoothedMin_left`, `one_div_le_one_div_smoothedMin_right`). Its first
   derivative along two functions is again a weighted average (`hasDerivAt_smoothedMin_weighted`,
@@ -1048,11 +1050,27 @@ theorem min_sub_le_smoothedMin (hδ : 0 < δ) (a b : ℝ) : min a b - δ / 2 ≤
   rw [smoothedMin_def]
   linarith
 
+/-- For `δ > 0`, the smoothed minimum of `a` and `b` is at least the smaller of `b` and
+`a - 3 δ / 2`. -/
+theorem min_sub_three_mul_div_two_le_smoothedMin (hδ : 0 < δ) (a b : ℝ) :
+    min b (a - 3 * δ / 2) ≤ smoothedMin δ a b := by
+  rcases le_or_gt (b + δ) a with h | h
+  · rw [smoothedMin_eq_right hδ h]
+    exact min_le_left _ _
+  · have : a - δ ≤ min a b := le_min (by linarith) (by linarith)
+    linarith [min_le_right b (a - 3 * δ / 2), min_sub_le_smoothedMin hδ a b]
+
 /-- For `δ > 0`, the smoothed minimum of `a` and `b` is at least `c` when `a` and `b` are both
 at least `c + δ / 2`. -/
 theorem le_smoothedMin_of_add_le (hδ : 0 < δ) {a b c : ℝ} (ha : c + δ / 2 ≤ a)
     (hb : c + δ / 2 ≤ b) : c ≤ smoothedMin δ a b := by
   linarith [min_sub_le_smoothedMin hδ a b, le_min ha hb]
+
+/-- For `δ > 0`, the smoothed minimum of `a` and `b` is positive when `b` is positive and `a` is
+greater than `3 δ / 2`. -/
+theorem smoothedMin_pos (hδ : 0 < δ) {a b : ℝ} (ha : 3 * δ / 2 < a) (hb : 0 < b) :
+    0 < smoothedMin δ a b :=
+  (lt_min hb (by linarith)).trans_le (min_sub_three_mul_div_two_le_smoothedMin hδ a b)
 
 /-- For `δ > 0` and `ε > 0`, the smoothed minimum of width `δ` of `s` and of the smoothed minimum
 of width `ε` of `a` and `b` is `s` when `a` and `b` are both at least `s + δ + ε / 2`. -/

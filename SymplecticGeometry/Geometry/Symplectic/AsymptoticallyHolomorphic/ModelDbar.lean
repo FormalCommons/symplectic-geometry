@@ -8,7 +8,9 @@ module
 public import SymplecticGeometry.Analysis.Normed.Operator.ComplexLinearPart
 public import SymplecticGeometry.LinearAlgebra.Symplectic.Standard.Basic
 public import SymplecticGeometry.Analysis.Calculus.IteratedFDeriv.JetNorm
+public import SymplecticGeometry.LinearAlgebra.Symplectic.Standard.ComplexBasis
 import Mathlib.Analysis.Calculus.FDeriv.Mul
+import Mathlib.Analysis.Calculus.FDeriv.Symmetric
 import Mathlib.Analysis.Calculus.ContDiff.Operations
 import SymplecticGeometry.Topology.Algebra.Module.ComplexSmulI
 import SymplecticGeometry.LinearAlgebra.Complex.LinearPart
@@ -60,12 +62,25 @@ are these at the constant structure `J₀ = stdComplexStructure ι`.
   three are `C^n`, and so are the flat and the model `∂`
   (`SymplecticGeometry.contDiffAt_flatDelWith`, `SymplecticGeometry.contDiffAt_modelDelWith`).
 * `SymplecticGeometry.modelDelWith_comp_eq_I_smul`: where `J z` squares to `-1`, the model `∂`
-  at `z` is complex linear for `J z`.
+  at `z` is complex linear for `J z`, and so is the flat `∂`
+  (`SymplecticGeometry.flatDelWith_comp_eq_I_smul`). For any field `ℓ` of real-linear maps that
+  is complex linear for `J` near `z`, the derivative of `ℓ` at `z` in the direction `b` fails to
+  be complex linear for `J z` by `-(ℓ z ∘L dJ_z b)`
+  (`SymplecticGeometry.fderiv_apply_comp_sub_I_smul_eq_neg_comp_fderiv_apply`), of norm at most
+  `‖ℓ z‖ ‖dJ_z‖ ‖b‖` (`SymplecticGeometry.norm_fderiv_apply_comp_sub_I_smul_le`).
 * `SymplecticGeometry.hasFDerivAt_flatDelWith`: where `J` and `df` are differentiable at `z`, the
   derivative of the flat `∂` at `z` in the direction `a` is the complex-linear part, for `J z`,
   of `d²f_z a`, minus `½ i • df_z ∘L dJ_z a` (from
   `HasFDerivAt.complexLinearPartContinuousLinearMap`); so the two differ by at most
-  `½ ‖df_z‖ ‖dJ_z a‖` (`SymplecticGeometry.norm_fderiv_flatDelWith_apply_sub_le`).
+  `½ ‖df_z‖ ‖dJ_z a‖` (`SymplecticGeometry.norm_fderiv_flatDelWith_apply_sub_le`);
+  `SymplecticGeometry.hasFDerivAt_flatDbarWith`: the derivative of the flat `∂̄` is then `d²f_z`
+  minus this one.
+* `SymplecticGeometry.norm_complexAntilinearPart_fderiv_flatDelWith_le`: where moreover
+  `J z = J₀` and `f` is `C²` at `z`, the part of the derivative of the flat `∂` at `z` that is
+  complex antilinear for `J₀` has norm at most `‖d(∂̄f)_z‖ + ‖dJ_z‖ ‖df_z‖`, by the symmetry of
+  `d²f_z`; with the coordinates `SymplecticGeometry.stdFrameCoords` on the vectors `e_i`, the
+  bound gains a factor `√(card ι)`
+  (`SymplecticGeometry.norm_complexAntilinearPart_fderiv_stdFrameCoords_flatDelWith_le`).
 * `SymplecticGeometry.jetNormAt_flatDelWith_le`: there, for `n = r`, the `r`-jet norm of the
   flat `∂` of `f` at `z` is at most `2 ^ r` times the `(r + 1)`-jet norm of `f` times
   `max 1 (jetNormAt ℝ r J z)` (from `SymplecticGeometry.jetNormAt_bilinear_le` applied to
@@ -363,6 +378,14 @@ theorem flatDelWith_add_flatDbarWith (J : StdSpace ι → StdSpace ι →L[ℝ] 
     flatDelWith J f z + flatDbarWith J f z = fderiv ℝ f z :=
   complexLinearPartContinuousLinearMap_add_complexAntilinearPartContinuousLinearMap_apply _ _ _
 
+/-- Where `J z` squares to `-1`, the flat `∂` of `f` at `z` is complex linear for `J z`:
+precomposing it with `J z` multiplies it by `i`. -/
+theorem flatDelWith_comp_eq_I_smul {J : StdSpace ι → StdSpace ι →L[ℝ] StdSpace ι}
+    {z : StdSpace ι} (hJ : J z ∘L J z = -1) (f : StdSpace ι → ℂ) :
+    (flatDelWith J f z).comp (J z) = Complex.I • flatDelWith J f z := by
+  rw [flatDelWith_def]
+  exact complexLinearPartContinuousLinearMap_smulIEquiv_comp_eq_I_smul hJ _
+
 /-- The flat `∂` is additive on functions differentiable at `z`. -/
 theorem flatDelWith_add {f g : StdSpace ι → ℂ} {z : StdSpace ι} (hf : DifferentiableAt ℝ f z)
     (hg : DifferentiableAt ℝ g z) :
@@ -463,6 +486,22 @@ theorem hasFDerivAt_flatDelWith {f : StdSpace ι → ℂ} {z : StdSpace ι}
           ((Complex.smulIEquiv ℂ : ℂ →L[ℝ] ℂ) ∘L fderiv ℝ f z) ∘L fderiv ℝ J z)) z :=
   hJ.hasFDerivAt.complexLinearPartContinuousLinearMap _ hf.hasFDerivAt
 
+/-- **Derivative of the flat `∂̄` for a varying structure.** Where the field `J` and the
+derivative of `f` are differentiable at `z`, the flat `∂̄` of `f` has derivative at `z` equal to
+the second derivative of `f` at `z` minus the derivative of the flat `∂` that
+`SymplecticGeometry.hasFDerivAt_flatDelWith` gives. -/
+theorem hasFDerivAt_flatDbarWith {f : StdSpace ι → ℂ} {z : StdSpace ι}
+    (hJ : DifferentiableAt ℝ J z) (hf : DifferentiableAt ℝ (fderiv ℝ f) z) :
+    HasFDerivAt (flatDbarWith J f)
+      (fderiv ℝ (fderiv ℝ f) z -
+        (complexLinearPartContinuousLinearMap (J z) (Complex.smulIEquiv ℂ : ℂ →L[ℝ] ℂ) ∘L
+            fderiv ℝ (fderiv ℝ f) z -
+          (2⁻¹ : ℝ) • (compL ℝ (StdSpace ι) (StdSpace ι) ℂ
+            ((Complex.smulIEquiv ℂ : ℂ →L[ℝ] ℂ) ∘L fderiv ℝ f z) ∘L fderiv ℝ J z))) z := by
+  refine (hf.hasFDerivAt.sub (hasFDerivAt_flatDelWith hJ hf)).congr_of_eventuallyEq
+    (Filter.Eventually.of_forall fun w ↦ ?_)
+  rw [Pi.sub_apply, ← flatDelWith_add_flatDbarWith J f w, add_sub_cancel_left]
+
 /-- Where the field `J` and the derivative of `f` are differentiable at `z`, the derivative of the
 flat `∂` of `f` at `z` in the direction `a` differs from the complex-linear part, for `J z`, of
 the second derivative of `f` in that direction by at most `½ ‖df_z‖ ‖dJ_z a‖`. -/
@@ -480,6 +519,121 @@ theorem norm_fderiv_flatDelWith_apply_sub_le {f : StdSpace ι → ℂ} {z : StdS
     Complex.smulIEquiv_apply, norm_smul, Complex.norm_I, one_mul]
   rw [mul_assoc]
   exact le_opNorm_of_le _ (le_opNorm _ _)
+
+/-- The bound on the terms of the antilinear part of the derivative of the flat `∂`, once written
+through a bilinear map `G` (the derivative of the flat `∂̄`) and the terms `L (DJ x y)`. -/
+private theorem norm_half_smul_add_quarter_smul_le (G : StdSpace ι →L[ℝ] StdSpace ι →L[ℝ] ℂ)
+    (DJ : StdSpace ι →L[ℝ] StdSpace ι →L[ℝ] StdSpace ι) (L : StdSpace ι →L[ℝ] ℂ)
+    (a v : StdSpace ι) :
+    ‖(2⁻¹ : ℝ) • (G v a - Complex.I * G (stdComplexStructure ι v) a) +
+        (4⁻¹ : ℝ) • (-(Complex.I * L (DJ a v)) + L (DJ (stdComplexStructure ι a) v) -
+          Complex.I * L (DJ v a) - L (DJ (stdComplexStructure ι v) a))‖ ≤
+      (‖G‖ + ‖DJ‖ * ‖L‖) * ‖a‖ * ‖v‖ := by
+  set J₀ := stdComplexStructure ι
+  have hE (a v : StdSpace ι) : ‖L (DJ a v)‖ ≤ ‖DJ‖ * ‖L‖ * (‖a‖ * ‖v‖) := by
+    calc _ ≤ ‖L‖ * (‖DJ‖ * ‖a‖ * ‖v‖) := L.le_opNorm_of_le (DJ.le_opNorm₂ a v)
+      _ = _ := by ring
+  have h₁ := G.le_opNorm₂ v a
+  have h₂ := G.le_opNorm₂ (J₀ v) a
+  have h₃ := hE a v
+  have h₄ := hE (J₀ a) v
+  have h₅ := hE v a
+  have h₆ := hE (J₀ v) a
+  rw [norm_stdComplexStructure] at h₂ h₄ h₆
+  have hI (x : ℂ) : ‖Complex.I * x‖ = ‖x‖ := by rw [norm_mul, Complex.norm_I, one_mul]
+  calc _ ≤ 2⁻¹ * (‖G v a‖ + ‖G (J₀ v) a‖) +
+        4⁻¹ * (‖L (DJ a v)‖ + ‖L (DJ (J₀ a) v)‖ + ‖L (DJ v a)‖ + ‖L (DJ (J₀ v) a)‖) := by
+        refine (norm_add_le _ _).trans ?_
+        rw [norm_smul, norm_smul, Real.norm_of_nonneg (by norm_num),
+          Real.norm_of_nonneg (by norm_num)]
+        gcongr
+        · exact (norm_sub_le _ _).trans_eq (by rw [hI])
+        · refine (norm_sub_le _ _).trans ?_
+          grw [norm_sub_le, norm_add_le, norm_neg, hI, hI]
+    _ ≤ _ := by nlinarith [norm_nonneg a, norm_nonneg v]
+
+/-- **The antilinear part of the derivative of the flat `∂`.** Let `J` be differentiable at `z`
+with `J z = J₀` and let `f` be `C²` at `z`. The complex-antilinear part, for `J₀` on the source
+and multiplication by `i` on `StdSpace ι →L[ℝ] ℂ`, of the derivative of the flat `∂` of `f` at
+`z` has norm at most `‖d(∂̄f)_z‖ + ‖dJ_z‖ ‖df_z‖`, for `∂̄f` the flat `∂̄` of `f` for `J`. -/
+theorem norm_complexAntilinearPart_fderiv_flatDelWith_le {f : StdSpace ι → ℂ} {z : StdSpace ι}
+    (hJ : DifferentiableAt ℝ J z) (hJz : J z = stdComplexStructureCLM ι)
+    (hf : ContDiffAt ℝ 2 f z) :
+    ‖complexAntilinearPartContinuousLinearMap (stdComplexStructureCLM ι)
+        (Complex.smulIEquiv (StdSpace ι →L[ℝ] ℂ) : (StdSpace ι →L[ℝ] ℂ) →L[ℝ] _)
+        (fderiv ℝ (flatDelWith J f) z)‖ ≤
+      ‖fderiv ℝ (flatDbarWith J f) z‖ + ‖fderiv ℝ J z‖ * ‖fderiv ℝ f z‖ := by
+  -- By the symmetry of `d²f_z`, the part of `d²f_z` that is antilinear in the first slot is read
+  -- off the derivative of the flat `∂̄` with the slots exchanged, up to terms in `dJ_z` and `df_z`.
+  have hdf : DifferentiableAt ℝ (fderiv ℝ f) z :=
+    (hf.fderiv_right (m := 1) (by norm_num)).differentiableAt (by norm_num)
+  have hH : IsSymmSndFDerivAt ℝ f z := hf.isSymmSndFDerivAt (by simp)
+  have hδ := hasFDerivAt_flatDelWith hJ hdf
+  -- The flat `∂̄` is `df - ∂`, so its derivative is `d²f` minus that of the flat `∂`.
+  have hG (b u : StdSpace ι) : fderiv ℝ (flatDbarWith J f) z b u =
+      fderiv ℝ (fderiv ℝ f) z b u - fderiv ℝ (flatDelWith J f) z b u := by
+    rw [(hasFDerivAt_flatDbarWith hJ hdf).fderiv, hδ.fderiv, sub_apply, sub_apply]
+  have hK (a v : StdSpace ι) : fderiv ℝ (flatDelWith J f) z a v =
+      (2⁻¹ : ℝ) • (fderiv ℝ (fderiv ℝ f) z a v -
+        Complex.I * fderiv ℝ (fderiv ℝ f) z a (stdComplexStructure ι v)) -
+      (2⁻¹ : ℝ) • (Complex.I * fderiv ℝ f z (fderiv ℝ J z a v)) := by
+    rw [hδ.fderiv]
+    simp [hJz, TauCeti.complexLinearPart_apply]
+  set K := fderiv ℝ (flatDelWith J f) z
+  set G := fderiv ℝ (flatDbarWith J f) z
+  set H := fderiv ℝ (fderiv ℝ f) z
+  set L := fderiv ℝ f z
+  set DJ := fderiv ℝ J z
+  set J₀ := stdComplexStructure ι
+  have hHs (x y : StdSpace ι) : H x y = H y x := hH x y
+  refine opNorm_le_bound _ (by positivity) fun a ↦ opNorm_le_bound _ (by positivity) fun v ↦ ?_
+  rw [complexAntilinearPartContinuousLinearMap_smulIEquiv_eq]
+  -- The antilinear part in `a` of `K a v`, written through `G` with the slots exchanged.
+  have key : ((2⁻¹ : ℝ) • (K + Complex.I • K ∘L stdComplexStructureCLM ι)) a v =
+      (2⁻¹ : ℝ) • (G v a - Complex.I * G (J₀ v) a) + (4⁻¹ : ℝ) • (-(Complex.I * L (DJ a v)) +
+        L (DJ (J₀ a) v) - Complex.I * L (DJ v a) - L (DJ (J₀ v) a)) := by
+    simp only [smul_apply, add_apply, comp_apply, stdComplexStructureCLM_apply, Complex.real_smul,
+      smul_eq_mul]
+    rw [hG, hG, hK a v, hK (J₀ a) v, hK v a, hK (J₀ v) a, hHs v a, hHs (J₀ v) a, hHs v (J₀ a),
+      hHs (J₀ v) (J₀ a)]
+    simp only [Complex.real_smul]
+    push_cast
+    linear_combination (4⁻¹ * (L (DJ (J₀ v) a) - L (DJ (J₀ a) v))) * Complex.I_sq
+  rw [key]
+  exact norm_half_smul_add_quarter_smul_le G DJ L a v
+
+/-- **The antilinear part of the derivative of the coordinates of the flat `∂`.** Let `J` be
+differentiable at `z` with `J z = J₀` and let `f` be `C²` at `z`. The complex-antilinear part, for
+`J₀` on the source and multiplication by `i` on `EuclideanSpace ℂ ι`, of the derivative at `z` of
+`w ↦ stdFrameCoords ι ℂ (∂f_w)`, the values of the flat `∂` of `f` for `J` on the vectors `e_i`,
+has norm at most `√(card ι) * (‖d(∂̄f)_z‖ + ‖dJ_z‖ ‖df_z‖)`. -/
+theorem norm_complexAntilinearPart_fderiv_stdFrameCoords_flatDelWith_le [DecidableEq ι]
+    {f : StdSpace ι → ℂ} {z : StdSpace ι}
+    (hJ : DifferentiableAt ℝ J z) (hJz : J z = stdComplexStructureCLM ι)
+    (hf : ContDiffAt ℝ 2 f z) :
+    ‖complexAntilinearPartContinuousLinearMap (stdComplexStructureCLM ι)
+        (Complex.smulIEquiv (EuclideanSpace ℂ ι) : EuclideanSpace ℂ ι →L[ℝ] EuclideanSpace ℂ ι)
+        (fderiv ℝ (stdFrameCoords ι ℂ ∘ flatDelWith J f) z)‖ ≤
+      √(Fintype.card ι) *
+        (‖fderiv ℝ (flatDbarWith J f) z‖ + ‖fderiv ℝ J z‖ * ‖fderiv ℝ f z‖) := by
+  have hdf : DifferentiableAt ℝ (fderiv ℝ f) z :=
+    (hf.fderiv_right (m := 1) (by norm_num)).differentiableAt (by norm_num)
+  rw [((stdFrameCoords ι ℂ).hasFDerivAt.comp z
+    (hasFDerivAt_flatDelWith hJ hdf).differentiableAt.hasFDerivAt).fderiv]
+  -- Taking coordinates on the `e_i` commutes with multiplication by `i`.
+  have hcomm : complexAntilinearPartContinuousLinearMap (stdComplexStructureCLM ι)
+      (Complex.smulIEquiv (EuclideanSpace ℂ ι) : EuclideanSpace ℂ ι →L[ℝ] EuclideanSpace ℂ ι)
+      (stdFrameCoords ι ℂ ∘L fderiv ℝ (flatDelWith J f) z) =
+      stdFrameCoords ι ℂ ∘L complexAntilinearPartContinuousLinearMap (stdComplexStructureCLM ι)
+        (Complex.smulIEquiv (StdSpace ι →L[ℝ] ℂ) : (StdSpace ι →L[ℝ] ℂ) →L[ℝ] _)
+        (fderiv ℝ (flatDelWith J f) z) := by
+    ext a i
+    simp [complexAntilinearPartContinuousLinearMap_smulIEquiv_eq]
+  rw [hcomm]
+  refine (opNorm_comp_le _ _).trans ?_
+  gcongr
+  · exact norm_stdFrameCoords_le ι ℂ
+  · exact norm_complexAntilinearPart_fderiv_flatDelWith_le hJ hJz hf
 
 /-- **Jets of the flat `∂`.** At a point `z` where `J` is `C^r` and `f` is `C^(r + 1)`, the
 `r`-jet norm at `z` of the flat `∂` of `f` for `J` is at most `2 ^ r` times the `(r + 1)`-jet norm
@@ -728,14 +882,40 @@ precomposing it with `J z` multiplies it by `i`. -/
 theorem modelDelWith_comp_eq_I_smul {J : StdSpace ι → StdSpace ι →L[ℝ] StdSpace ι}
     {z : StdSpace ι} (hJ : J z ∘L J z = -1) (f : StdSpace ι → ℂ) :
     (modelDelWith J f z).comp (J z) = Complex.I • modelDelWith J f z := by
-  ext v
-  have h := LinearMap.congr_fun (isComplexLinear_iff.1 <|
-    isComplexLinear_complexLinearPartContinuousLinearMap hJ
-      (Complex.smulIEquiv_comp_smulIEquiv ℂ) (modelConnection f z)) v
-  simp only [LinearMap.comp_apply, ContinuousLinearMap.coe_coe,
-    ContinuousLinearEquiv.coe_coe, Complex.smulIEquiv_apply, ← modelDelWith_def] at h
-  rw [ContinuousLinearMap.comp_apply, smul_apply]
-  exact h
+  rw [modelDelWith_def]
+  exact complexLinearPartContinuousLinearMap_smulIEquiv_comp_eq_I_smul hJ _
+
+section ComplexLinearField
+
+variable {E F W : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [NormedAddCommGroup F]
+  [NormedSpace ℝ F] [NormedAddCommGroup W] [NormedSpace ℂ W]
+
+/-- If a field `ℓ` of real-linear maps is complex linear for a field `J` of endomorphisms near
+`z`, that is `ℓ p ∘L J p = i • ℓ p`, and both are differentiable at `z`, then the derivative of
+`ℓ` at `z` in the direction `b` fails to be complex linear for `J z` by `-(ℓ z ∘L dJ_z b)`. -/
+theorem fderiv_apply_comp_sub_I_smul_eq_neg_comp_fderiv_apply {ℓ : E → F →L[ℝ] W}
+    {J : E → F →L[ℝ] F} {z : E} (hℓ : DifferentiableAt ℝ ℓ z) (hJ : DifferentiableAt ℝ J z)
+    (h : (fun p ↦ (ℓ p).comp (J p)) =ᶠ[𝓝 z] Complex.I • ℓ) (b : E) :
+    fderiv ℝ ℓ z b ∘L J z - Complex.I • fderiv ℝ ℓ z b = -((ℓ z).comp (fderiv ℝ J z b)) := by
+  have hder : fderiv ℝ (fun p ↦ (ℓ p).comp (J p)) z b = fderiv ℝ (Complex.I • ℓ) z b := by
+    rw [h.fderiv_eq]
+  rw [fderiv_clm_comp hℓ hJ, (hℓ.hasFDerivAt.const_smul Complex.I).fderiv] at hder
+  simp only [add_apply, ContinuousLinearMap.comp_apply, ContinuousLinearMap.compL_apply,
+    ContinuousLinearMap.flip_apply, smul_apply] at hder
+  rw [← hder]
+  abel
+
+/-- If a field `ℓ` of real-linear maps is complex linear for a field `J` of endomorphisms near
+`z`, and both are differentiable at `z`, then the derivative of `ℓ` at `z` in the direction `b`
+fails to be complex linear for `J z` by at most `‖ℓ z‖ * ‖dJ_z‖ * ‖b‖` in operator norm. -/
+theorem norm_fderiv_apply_comp_sub_I_smul_le {ℓ : E → F →L[ℝ] W} {J : E → F →L[ℝ] F} {z : E}
+    (hℓ : DifferentiableAt ℝ ℓ z) (hJ : DifferentiableAt ℝ J z)
+    (h : (fun p ↦ (ℓ p).comp (J p)) =ᶠ[𝓝 z] Complex.I • ℓ) (b : E) :
+    ‖fderiv ℝ ℓ z b ∘L J z - Complex.I • fderiv ℝ ℓ z b‖ ≤ ‖ℓ z‖ * ‖fderiv ℝ J z‖ * ‖b‖ := by
+  rw [fderiv_apply_comp_sub_I_smul_eq_neg_comp_fderiv_apply hℓ hJ h, norm_neg, mul_assoc]
+  exact (opNorm_comp_le _ _).trans (by gcongr; exact le_opNorm _ _)
+
+end ComplexLinearField
 
 /-- The model connection of `f` at `z` is the sum of its model `∂` and its model `∂̄`, for the
 same field of structures. -/

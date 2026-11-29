@@ -10,12 +10,14 @@ public import Mathlib.Data.Sym.Card
 import Mathlib.Tactic.Ring
 
 /-!
-# Counting unordered pairs after removing an element
+# Counting unordered pairs
 
 * `Fintype.card_sum_sym2_subtype_ne_add_one`: for `a : σ` and `τ = {i // i ≠ a}`, the type
   `τ ⊕ Sym2 τ` has one element fewer than `Sym2 σ`. Removing `a` from `σ` removes from `Sym2 σ`
   exactly the pairs `s(a, i)`, which are as many as the elements of `τ ⊕ Unit`. The proof
   counts both sides with Mathlib's `Sym2.card`.
+* `Fintype.two_mul_card_sum_sym2`: `σ ⊕ Sym2 σ` has `n (n + 3) / 2` elements, `n = card σ`, in
+  the form `2 * card (σ ⊕ Sym2 σ) = n ^ 2 + 3 n`.
 * `Sym2.equivSubtypeMem`: `i ↦ s(a, i)` is a bijection from `σ` onto the pairs that contain `a`,
   with inverse `Sym2.Mem.other`.
 * `Sym2.card_subtype_notMem`: so there are `(card σ).choose 2` pairs that do not contain `a`.
@@ -34,6 +36,13 @@ theorem card_sum_sym2_subtype_ne_add_one {σ : Type*} [Fintype σ] [DecidableEq 
     have := card_pos_iff.2 ⟨a⟩
     omega
   rw [card_sum, Sym2.card, Sym2.card, hσ, Nat.choose_succ_succ (_ + 1), Nat.choose_one_right]
+  ring
+
+/-- Twice the cardinality of `σ ⊕ Sym2 σ` is `n ^ 2 + 3 n`, `n = card σ`. -/
+theorem two_mul_card_sum_sym2 (σ : Type*) [Fintype σ] :
+    2 * card (σ ⊕ Sym2 σ) = card σ ^ 2 + 3 * card σ := by
+  rw [card_sum, Sym2.card, Nat.choose_two_right, Nat.add_sub_cancel, Nat.mul_add,
+    Nat.mul_div_cancel' ((Nat.even_mul_succ_self _).two_dvd.trans (by rw [Nat.mul_comm]))]
   ring
 
 end Fintype

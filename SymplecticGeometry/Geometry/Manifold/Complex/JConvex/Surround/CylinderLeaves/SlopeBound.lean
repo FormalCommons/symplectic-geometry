@@ -70,11 +70,8 @@ private theorem exists_le_apply_eq (hc : rₐ < c)
     (hu : u ∈ Icc u₀ u₂) (hR : ψ u c ≤ R) : ∃ r, c ≤ r ∧ ψ u r = R := by
   have hcont : ContinuousOn (ψ u) (Ici c) :=
     (hψ.uncurry_left u hu).continuousOn.mono fun r hr ↦ hc.trans_le hr
-  have htend : Tendsto (ψ u) atTop atTop :=
-    (Real.tendsto_sqrt_atTop.comp (tendsto_atTop_add_const_right _ u
-      ((tendsto_pow_atTop two_ne_zero).const_mul_atTop (by norm_num)))).congr'
-      ((eventually_ge_atTop γ).mono fun r hr ↦ (hstd u hu r hr).symm)
-  exact intermediate_value_Ici hcont htend hR
+  exact intermediate_value_Ici hcont
+    (Real.tendsto_atTop_of_eq_sqrt_mul_sq_add (by norm_num) (hstd u hu)) hR
 
 /-- **A bound on the slopes of the leaves over `R`.** Let `δ ≤ rₐ < c`, and let `ψ` be `C¹` in
 `(u, r)` on `[u₀, u₂] × (rₐ, ∞)`, with leaves `ψ u` that are `i`-convex shapes on `(δ, ∞)` for

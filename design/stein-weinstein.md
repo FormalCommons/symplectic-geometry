@@ -1917,9 +1917,13 @@ containing `ι '' closedBall 0 1`:
 
     *Near the axis* (`s = R ^ 2 < σ` with `σ < R_q ^ 2`), with
     `F u s = √(s - u) / 8`, the leaves are
-    `T u s = (smoothedMin w (F u s) (c u)) ^ 2` for `u ≤ u₀ + η / 2`
-    and `c u ^ 2` beyond, where the two agree; `T` is smooth on
-    `ℝ × Ioo (-σ) σ` as `s - u > 0` there, and is `(s - u) / 64` for
+    `T u s = (smoothedMin w (F u s) (c u)) ^ 2` for `u ≤ u₀ + 9 * η / 8`
+    and `c u ^ 2` beyond.
+    The two agree for `s ≥ 0` and `u ∈ [u₀ + η / 2, u₀ + η]`, and for
+    `-η / 8 ≤ s` and `u ∈ [u₀ + η, u₀ + 5 * η / 4]`, as `c u ≤ δ / 32` there,
+    so with `σ ≤ η / 8` they agree near the switch; `T` is smooth on
+    `ℝ × Ioo (-σ) σ`, as `s - u > 0` there up to `u₀ + 9 * η / 8` and
+    `T` is the cylinder `c u ^ 2` past it, and is `(s - u) / 64` for
     `u ≤ u₀ + η / 3`. Write `m` for the smoothed minimum as a function of
     `s`. By `min_iteratedDeriv_two_le_iteratedDeriv_two_smoothedMax`
     (negated), `m'' ≤ max F'' 0 = 0`, and `m'` lies between `0` and
@@ -3849,7 +3853,7 @@ $z\mapsto \partial_{z_i}f(z)-c\,\bar z_i\,f(z)$
 Gaussian of the frame, $\nabla'(fg)/g$ is this map up to a matrix close
 to the identity near `0`; `c` is the constant of the library's
 normalization (`peakFunction`, `modelConnection`), which issue 25 reads
-off `connectionReading`, so the estimate is stated for every `c > 0`.
+off `connectionReading`, so the estimate is stated for every `c`.
 Real transversality is `IsRealTransverseOn η u K`: for every `z ∈ K`
 with `‖u z‖ ≤ η` and every `v`, `η * ‖v‖ ≤ ‖fderiv ℝ u z v‖`. The
 condition is on the whole real derivative, as Lemmas 15–16 use it.
@@ -3906,7 +3910,7 @@ terms.
 **The estimate.** In `Analysis/Complex/GaussianDel/Transverse.lean`:
 
 ```lean
-theorem exists_isRealTransverseOn_gaussianDel_sub {c : ℝ} (hc : 0 < c) :
+theorem exists_isRealTransverseOn_gaussianDel_sub (c : ℝ) :
     ∃ r₀ > 0, ∃ p : ℕ, 0 < p ∧ ∃ δ₀ > 0, ∀ δ, 0 < δ → δ < δ₀ →
       ∀ f : EuclideanSpace ℂ σ → ℂ,
         (∀ z ∈ ball 0 1, ContDiffAt ℝ 3 f z ∧ jetNormAt ℝ 2 f z ≤ 1) →
@@ -4027,8 +4031,11 @@ derivative more, which peak sections and the sections of part 64 have.
    needed) with `‖gaussianDel c f z - U z‖` and
    `‖fderiv ℝ (gaussianDel c f) z - L z‖` at most `C * (ε + ε')` there,
    `ε'` the bound on the conjugate derivatives of the jet and `C`
-   depending on `c`, `n` and `r₀`, since `L` drops the conjugate terms
-   (`exists_finset_mvPolynomial_model_gaussianDel`).
+   depending on `c`, `n` and `r₀`, since `L` drops the conjugate terms.
+   The cover is fixed before `δ` and `f` (`exists_finset_polydisc_cover`),
+   so that the number of models depends only on `c` and `n`, and
+   `exists_mvPolynomial_model_gaussianDel` gives the models on each of
+   its polydiscs.
 5. *The bad parameters are near a rational image.* Call `w` bad at `z`
    for `(U, L)` if `U z = W_w z` and `(L z - DW_w z) v = 0` for a unit
    `v`, where `W_w = gaussianDel c (quadraticPerturbation w)`; both are
@@ -4055,9 +4062,8 @@ derivative more, which peak sections and the sections of part 64 have.
    the bound `C * (ε + ε')` of step 4 is at most `η`, a point `z` with
    `‖gaussianDel c (f - quadraticPerturbation w) z‖ ≤ η` and a unit `v`
    with `‖fderiv ℝ _ z v‖ < η` would make `w` nearly bad for `(U, L)`.
-   The constants are compared as in
-   `exists_norm_le_lt_infDist_iUnion_image_of_norm_le`, with
-   `exists_pos_forall_mul_div_log_pow_le`.
+   The constants are compared with
+   `Real.eventually_mul_pow_mul_add_div_two_pow_lt`.
 
 Search at the pinned versions: Mathlib and Tau Ceti have Sard's theorem
 in the qualitative form only and no volumes of tubes, quantitative
