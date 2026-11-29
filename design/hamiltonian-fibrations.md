@@ -337,7 +337,7 @@ The homomorphism $f_\tau$ (Decision 2), and the Hamiltonian criterion. About
   `IsSymplectic.holonomyFlux_eq` (the class of the flux of `transportDiffeotopy` for a
   normalized trivialization) and `holonomyFlux_eq_zero_iff` (the holonomy
   is in `hamiltonianGroup`, from `TauCeti.ker_endpointFlux'`).
-- `holonomyFlux_concat` and `holonomyFlux_reparam`: concatenation adds,
+- `IsSymplectic.holonomyFlux_concat` and `holonomyFlux_reparam`: concatenation adds,
   and reparametrization does nothing (from `parallelTransport_comp` and
   `parallelTransport_parallelTransport`).
 - `holonomyFlux_eq_of_homotopic`: for `τ` closed, homotopic loops at `b₀`
