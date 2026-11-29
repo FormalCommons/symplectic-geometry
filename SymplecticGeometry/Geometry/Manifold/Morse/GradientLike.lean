@@ -122,9 +122,10 @@ All names below are in the namespace `SymplecticGeometry`.
   inequality holds for every metric and a small constant, when `f` is `C¹` and `X` continuous.
   Hence `isGradientLikeAt_of_mvfderiv_apply_pos`: on a σ-compact Hausdorff manifold, `X`
   is gradient-like for `f` near such a point.
-* `IsGradientLike.isGradientLikeAt_of_isLocalDiffeomorphAt`: `X` is gradient-like for `f`
-  near `Φ y` when, near `y`, a local diffeomorphism `Φ` carries a gradient-like field for `f'` to
-  `X` and `f ∘ Φ = f'`. `IsGradientLike.isGradientLikeAt_subtypeVal` is the case of the
+* `IsGradientLikeAt.of_isLocalDiffeomorphAt`: `X` is gradient-like for `f` near `Φ y` when,
+  near `y`, a local diffeomorphism `Φ` carries a field gradient-like for `f'` near `y` to `X` and
+  `f ∘ Φ = f'`. `IsGradientLike.isGradientLikeAt_of_isLocalDiffeomorphAt` is the case of a
+  field gradient-like everywhere, and `IsGradientLike.isGradientLikeAt_subtypeVal` that of the
   inclusion of an open subset.
 * `IsGradientLike.mem_criticalPoints_of_mapClusterPt_atTop` and
   `IsGradientLike.mem_criticalPoints_of_mapClusterPt_atBot`: for a flow `Φ` whose orbits
@@ -176,8 +177,8 @@ with one bound for every perturbation, and with the points of `O` and those off 
 apart. The library's `IsCompact.exists_isOpen_forall_of_forall_exists_isOpen` then gives one
 open `V ⊇ K` and one bound.
 
-For `IsGradientLike.isGradientLikeAt_of_isLocalDiffeomorphAt`, the metric near `Φ y` is the
-metric of the field on `M'` pulled back along the local inverse `Ψ` of `Φ`, which is smooth and
+For `IsGradientLikeAt.of_isLocalDiffeomorphAt`, the metric near `Φ y` is the metric of the
+field near `y` on `M'` pulled back along the local inverse `Ψ` of `Φ`, which is smooth and
 positive definite on the source of `Ψ` (`PartialDiffeomorph.contMDiffOn_pullback`,
 `PartialDiffeomorph.pullback_apply_self_pos`). The fibrewise condition with
 a constant `c` is carried along `dΨ` from `M'` to `M`. It is imposed only on a closed
@@ -702,27 +703,36 @@ private theorem pullback_mem_gradientLikeCondition {E' : Type*} [NormedAddCommGr
   · exact h₁
   · exact h₂ (L v)
 
-/-- **The local criterion through a local diffeomorphism.** Let `X'` be gradient-like for `f'` on
-`M'`, and let `Φ : M' → M` be a smooth local diffeomorphism at `y` such that `f ∘ Φ = f'` near `y`
-and `dΦ_{y'} (X' y') = X (Φ y')` for `y'` near `y`. Then `X` is gradient-like for `f` near
-`Φ y`. -/
-theorem IsGradientLike.isGradientLikeAt_of_isLocalDiffeomorphAt [T2Space M]
+/-- A gradient-like field is gradient-like near every point: near `x` its metric works with the
+constant `δ x / 2`. -/
+theorem IsGradientLike.isGradientLikeAt (hX : IsGradientLike f X) (x : M) :
+    IsGradientLikeAt f X x := by
+  obtain ⟨g, δ, hδc, hδ, h⟩ := hX
+  let : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
+  refine (isGradientLikeAt_def f X x).2 ⟨_,
+    hδc.continuousAt.eventually (lt_mem_nhds (half_lt_self (hδ x))), g, δ x / 2,
+    half_pos (hδ x), fun y hy ↦ ?_⟩
+  refine (mul_le_mul_of_nonneg_right (le_of_lt hy) ?_).trans (h y)
+  exact add_nonneg (g.toRiemannianMetric.inner_self_nonneg y (X y)) (sq_nonneg _)
+
+/-- **The local criterion through a local diffeomorphism.** Let `X'` be gradient-like for `f'`
+near `y` in `M'`, and let `Φ : M' → M` be a smooth local diffeomorphism at `y` such that
+`f ∘ Φ = f'` near `y` and `dΦ_{y'} (X' y') = X (Φ y')` for `y'` near `y`. Then `X` is
+gradient-like for `f` near `Φ y`. -/
+theorem IsGradientLikeAt.of_isLocalDiffeomorphAt [T2Space M]
     [SigmaCompactSpace M] {E' : Type*} [NormedAddCommGroup E'] [NormedSpace ℝ E']
     [FiniteDimensional ℝ E'] {M' : Type*} [TopologicalSpace M'] [ChartedSpace E' M']
     [IsManifold 𝓘(ℝ, E') ∞ M'] {f' : M' → ℝ} {X' : (y : M') → TangentSpace 𝓘(ℝ, E') y}
-    (hX' : IsGradientLike f' X') {Φ : M' → M} {y : M'}
+    {Φ : M' → M} {y : M'} (hX' : IsGradientLikeAt f' X' y)
     (hΦ : IsLocalDiffeomorphAt 𝓘(ℝ, E') 𝓘(ℝ, E) ∞ Φ y) (hf : f ∘ Φ =ᶠ[𝓝 y] f')
     (hX : ∀ᶠ y' in 𝓝 y, mfderiv 𝓘(ℝ, E') 𝓘(ℝ, E) Φ y' (X' y') = X (Φ y')) :
     IsGradientLikeAt f X (Φ y) := by
-  obtain ⟨g', δ', hδ'c, hδ', hg'⟩ := hX'
+  obtain ⟨U, hU, g', c, hc, hg'⟩ := (isGradientLikeAt_def f' X' y).1 hX'
   set Ψ := hΦ.localInverse
-  set c := δ' y / 2
-  have hc : 0 < c := half_pos (hδ' y)
   -- The conditions that hold near `y`, read near `Φ y` through the local inverse `Ψ`.
-  have hev : ∀ᶠ y' in 𝓝 y, IsLocalDiffeomorphAt 𝓘(ℝ, E') 𝓘(ℝ, E) ∞ Φ y' ∧ c < δ' y' ∧
+  have hev : ∀ᶠ y' in 𝓝 y, IsLocalDiffeomorphAt 𝓘(ℝ, E') 𝓘(ℝ, E) ∞ Φ y' ∧ y' ∈ U ∧
       f ∘ Φ =ᶠ[𝓝 y'] f' ∧ mfderiv 𝓘(ℝ, E') 𝓘(ℝ, E) Φ y' (X' y') = X (Φ y') :=
-    hΦ.eventually.and ((hδ'c.continuousAt.eventually (lt_mem_nhds (half_lt_self (hδ' y)))).and
-      (hf.eventuallyEq_nhds.and hX))
+    hΦ.eventually.and (Filter.Eventually.and hU (hf.eventuallyEq_nhds.and hX))
   obtain ⟨V, hVP, hVo, hyV⟩ := eventually_nhds_iff.1 <| Filter.Eventually.and
     (p := (· ∈ Ψ.source)) (hΦ.localInverse_open_source.mem_nhds hΦ.localInverse_mem_source)
     (hΦ.tendsto_localInverse.eventually hev : ∀ᶠ x in 𝓝 (Φ y), _)
@@ -753,12 +763,26 @@ theorem IsGradientLike.isGradientLikeAt_of_isLocalDiffeomorphAt [T2Space M]
       refine ⟨⟨fun v w ↦ by simp [g'.symm], fun v hv ↦
         Ψ.pullback_apply_self_pos g' (by simp) hbs hv⟩, fun _ ↦ ?_⟩
       refine pullback_mem_gradientLikeCondition _
-        (inner_mem_gradientLikeCondition_of_le g' hc.le hcb.le (hg' (Ψ b))) ?_ fun v ↦ ?_
+        (inner_mem_gradientLikeCondition_of_le g' hc.le le_rfl (hg' (Ψ b) hcb)) ?_ fun v ↦ ?_
       · exact (hloc.isInvertible_mfderiv (by simp)).injective (by rw [hinv, hXb, hΦΨ])
       · rw [← hfb.mvfderiv_eq, mvfderiv_apply_eq_mfderiv_apply, mvfderiv_apply_eq_mfderiv_apply,
           hloc.mfderiv_comp (by simp), ContinuousLinearMap.comp_apply, hinv, hΦΨ]
   exact (isGradientLikeAt_def f X (Φ y)).2 ⟨K, hK, G, c, hc, fun x hx ↦
     (inner_mem_gradientLikeCondition_iff G hc.le x).1 (hG x hx)⟩
+
+/-- **The local criterion through a local diffeomorphism**, for a field that is gradient-like on
+all of `M'`. Let `X'` be gradient-like for `f'` on `M'`, and let `Φ : M' → M` be a smooth local
+diffeomorphism at `y` such that `f ∘ Φ = f'` near `y` and `dΦ_{y'} (X' y') = X (Φ y')` for `y'`
+near `y`. Then `X` is gradient-like for `f` near `Φ y`. -/
+theorem IsGradientLike.isGradientLikeAt_of_isLocalDiffeomorphAt [T2Space M]
+    [SigmaCompactSpace M] {E' : Type*} [NormedAddCommGroup E'] [NormedSpace ℝ E']
+    [FiniteDimensional ℝ E'] {M' : Type*} [TopologicalSpace M'] [ChartedSpace E' M']
+    [IsManifold 𝓘(ℝ, E') ∞ M'] {f' : M' → ℝ} {X' : (y : M') → TangentSpace 𝓘(ℝ, E') y}
+    (hX' : IsGradientLike f' X') {Φ : M' → M} {y : M'}
+    (hΦ : IsLocalDiffeomorphAt 𝓘(ℝ, E') 𝓘(ℝ, E) ∞ Φ y) (hf : f ∘ Φ =ᶠ[𝓝 y] f')
+    (hX : ∀ᶠ y' in 𝓝 y, mfderiv 𝓘(ℝ, E') 𝓘(ℝ, E) Φ y' (X' y') = X (Φ y')) :
+    IsGradientLikeAt f X (Φ y) :=
+  (hX'.isGradientLikeAt y).of_isLocalDiffeomorphAt hΦ hf hX
 
 /-- **The local criterion on an open subset.** Let `X'` be gradient-like for `f'` on an open
 subset `U` of `M`, seen as a manifold. If `f = f'` and `X = X'` at the points of `U`, then `X`
@@ -877,18 +901,6 @@ private theorem mem_gradientLikeCondition_of_mvfderiv_eq {f₁ f₂ : M → ℝ}
         b * ((mvfderiv 𝓘(ℝ, E) f₂ y (X y) - δ * S) * s v v) :=
       add_le_add (mul_le_mul_of_nonneg_left (h₁₂ v) ha) (mul_le_mul_of_nonneg_left (h₂₂ v) hb)
     _ = _ := by linear_combination (-(δ * S * s v v)) * hab
-
-/-- A gradient-like field is gradient-like near every point: near `x` its metric works with the
-constant `δ x / 2`. -/
-theorem IsGradientLike.isGradientLikeAt (hX : IsGradientLike f X) (x : M) :
-    IsGradientLikeAt f X x := by
-  obtain ⟨g, δ, hδc, hδ, h⟩ := hX
-  let : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
-  refine (isGradientLikeAt_def f X x).2 ⟨_,
-    hδc.continuousAt.eventually (lt_mem_nhds (half_lt_self (hδ x))), g, δ x / 2,
-    half_pos (hδ x), fun y hy ↦ ?_⟩
-  refine (mul_le_mul_of_nonneg_right (le_of_lt hy) ?_).trans (h y)
-  exact add_nonneg (g.toRiemannianMetric.inner_self_nonneg y (X y)) (sq_nonneg _)
 
 /-- On a σ-compact Hausdorff manifold, `X` is gradient-like for `f` exactly when it is
 gradient-like for `f` near every point. -/
