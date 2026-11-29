@@ -51,6 +51,10 @@ colouring is the greedy one of `Finset.exists_coloring_le_of_card_le_mul_pow`, f
   compact manifold, a `d_k`-separated set with separation `r₀` has at most `C * (1 + √k) ^ dim`
   points, with `C` independent of `k`; `exists_forall_card_le_of_le_rescaledDist` is the same
   for the real rescaled distance, on a compact preconnected manifold.
+* `SymplecticGeometry.RescaledUnitaryCharts.finite_of_le_rescaledEDist`: on a compact manifold,
+  for every `k`, a `d_k`-separated set, not assumed finite, is finite;
+  `finite_of_le_rescaledDist` is the same for the real rescaled distance, on a compact
+  preconnected manifold.
 * `SymplecticGeometry.RescaledUnitaryCharts.exists_forall_card_filter_rescaledEDist_le`: on a
   compact manifold, at most `C * (1 + r) ^ dim` of its points lie in a `d_k`-ball of radius `r`,
   with `C` independent of `k`, of the ball and of `r`; `exists_forall_card_filter_rescaledDist_le`
@@ -252,6 +256,53 @@ theorem exists_forall_card_le_of_le_rescaledDist [CompactSpace M] [T2Space M]
   obtain ⟨C, hC⟩ := D.exists_forall_card_le_of_le_rescaledEDist hg hρ₀ hr₀
   exact ⟨C, fun hk S hS ↦ hC hk S fun x hx x' hx' hne ↦
     ofReal_le_rescaledEDist_iff.2 (hS x hx x' hx' hne)⟩
+
+include D in
+/-- **A separated set is finite.** On a compact Hausdorff manifold, with a Riemannian metric whose
+inner product is `⟪u, w⟫ = σ(u, J w)` and rescaled unitary charts of radius `ρ₀ > 0`, for every
+`k` a set whose distinct points are at `rescaledEDist I k` at least `r₀ > 0` is finite. -/
+theorem finite_of_le_rescaledEDist [CompactSpace M] [T2Space M]
+    (hg : ∀ (x : M) (u w : TangentSpace I x), inner ℝ u w = σ.eval₂ x u (J x w))
+    (hρ₀ : 0 < ρ₀) {r₀ : ℝ} (hr₀ : 0 < r₀) {k : ℕ} {S : Set M}
+    (hS : ∀ x ∈ S, ∀ x' ∈ S, x ≠ x' → ENNReal.ofReal r₀ ≤ rescaledEDist I k x x') :
+    S.Finite := by
+  rcases Nat.eq_zero_or_pos k with rfl | hk0
+  · -- At `k = 0` the rescaled distance vanishes, so `S` has at most one point.
+    refine Set.Subsingleton.finite fun x hx x' hx' ↦ by_contra fun hne ↦ ?_
+    have h := hS x hx x' hx' hne
+    rw [rescaledEDist_def, Nat.cast_zero, mul_zero, Real.sqrt_zero, ENNReal.ofReal_zero,
+      zero_mul, nonpos_iff_eq_zero, ENNReal.ofReal_eq_zero] at h
+    linarith
+  -- For `k > 0`, `S` is still `r₀`-separated at `l = max (max k₀ 1) k`, where the count applies.
+  set l := max (max k₀ 1) k
+  have hk0' : 0 < √(k : ℝ) := Real.sqrt_pos.2 (by exact_mod_cast hk0)
+  have hkl : √(k : ℝ) ≤ √(l : ℝ) := Real.sqrt_le_sqrt (by exact_mod_cast le_max_right _ _)
+  have hSl (x : M) (hx : x ∈ S) (x' : M) (hx' : x' ∈ S) (hne : x ≠ x') :
+      ENNReal.ofReal r₀ ≤ rescaledEDist I l x x' := by
+    rw [← ENNReal.mul_le_mul_iff_right (ENNReal.ofReal_pos.2 hk0').ne' ENNReal.ofReal_ne_top,
+      ← sqrt_mul_rescaledEDist (I := I) k l x x']
+    exact mul_le_mul' (ENNReal.ofReal_le_ofReal hkl) (hS x hx x' hx' hne)
+  obtain ⟨C, hC⟩ := D.exists_forall_card_le_of_le_rescaledEDist hg hρ₀ hr₀
+  by_contra hinf
+  set A := C * (1 + √l) ^ finrank ℝ (StdSpace ι)
+  obtain ⟨t, hts, htc⟩ := Set.Infinite.exists_subset_card_eq hinf (⌊A⌋₊ + 1)
+  have h := hC (le_max_left _ _) t fun x hx x' hx' hne ↦ hSl x (hts hx) x' (hts hx') hne
+  rw [htc, Nat.cast_add, Nat.cast_one] at h
+  have hA : 0 ≤ A := (Nat.cast_nonneg _).trans ((le_add_of_nonneg_right zero_le_one).trans h)
+  linarith [Nat.lt_floor_add_one A, Nat.floor_le hA]
+
+include D in
+/-- **A separated set is finite, for the real distance.** The statement of
+`finite_of_le_rescaledEDist` for the real rescaled distance `rescaledDist`, on a compact,
+Hausdorff, preconnected manifold: for every `k`, a set whose distinct points are at
+`rescaledDist I k` at least `r₀ > 0` is finite. -/
+theorem finite_of_le_rescaledDist [CompactSpace M] [T2Space M] [PreconnectedSpace M]
+    [IsContinuousRiemannianBundle E (fun x : M ↦ TangentSpace I x)]
+    (hg : ∀ (x : M) (u w : TangentSpace I x), inner ℝ u w = σ.eval₂ x u (J x w))
+    (hρ₀ : 0 < ρ₀) {r₀ : ℝ} (hr₀ : 0 < r₀) {k : ℕ} {S : Set M}
+    (hS : ∀ x ∈ S, ∀ x' ∈ S, x ≠ x' → r₀ ≤ rescaledDist I k x x') : S.Finite :=
+  D.finite_of_le_rescaledEDist hg hρ₀ hr₀ fun x hx x' hx' hne ↦
+    ofReal_le_rescaledEDist_iff.2 (hS x hx x' hx' hne)
 
 include D in
 /-- **Points of a separated set in a `d_k`-ball, uniformly in `k`.** Let `M` be compact and

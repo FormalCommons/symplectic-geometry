@@ -62,8 +62,7 @@ The section on the standard leaf also proves, as API, facts about the smoothed m
 standard leaf and an arbitrary curve `g`: `SymplecticGeometry.sqrt_sq_sub_div_eight_le` bounds
 the standard leaf;
 `SymplecticGeometry.smoothedMin_sqrt_sq_sub_div_eight_le`,
-`SymplecticGeometry.smoothedMin_sqrt_sq_sub_div_eight_eq_of_le`,
-`SymplecticGeometry.smoothedMin_sqrt_sq_sub_div_eight_smoothedMin_eq` and
+`SymplecticGeometry.smoothedMin_sqrt_sq_sub_div_eight_eq_of_le` and
 `SymplecticGeometry.smoothedMin_sqrt_sq_sub_div_eight_smoothedMin_eq_of_le` say where the leaf is
 standard; `SymplecticGeometry.width_smoothedMin_sqrt_sq_sub_div_eight` gives the width hypotheses
 and `SymplecticGeometry.isConvexShapeOverRAt_smoothedMin_sqrt_sq_sub_div_eight` the criterion
@@ -134,17 +133,6 @@ theorem smoothedMin_sqrt_sq_sub_div_eight_le {δ w u g C_L R : ℝ} (hw : 0 < w)
     smoothedMin w (√(R ^ 2 - u) / 8) g ≤ C_L / 8 + δ := by
   linarith [(smoothedMin_le_min hw (√(R ^ 2 - u) / 8) g).trans (min_le_left _ _),
     sqrt_sq_sub_div_eight_le hδ hu hR₀]
-
-/-- **The leaf is standard where both curves are far above it.** For `0 < w_Q ≤ 2 w`, if `a` and
-`b` are at least `√(R² - u) / 8 + 2 w`, the smoothed minimum of width `w` of the standard leaf
-and `smoothedMin w_Q a b` is the standard leaf. -/
-theorem smoothedMin_sqrt_sq_sub_div_eight_smoothedMin_eq {w w_Q u R a b : ℝ} (hw_Q : 0 < w_Q)
-    (hw_Qw : w_Q ≤ 2 * w) (ha : √(R ^ 2 - u) / 8 + 2 * w ≤ a)
-    (hb : √(R ^ 2 - u) / 8 + 2 * w ≤ b) :
-    smoothedMin w (√(R ^ 2 - u) / 8) (smoothedMin w_Q a b) = √(R ^ 2 - u) / 8 := by
-  have hw : 0 < w := by linarith
-  refine smoothedMin_eq_left hw ?_
-  linarith [min_sub_le_smoothedMin hw_Q a b, le_min ha hb]
 
 /-- **The leaf is standard where it is far from the axis.** Let `0 < w`, `0 ≤ δ`,
 `-64 δ² ≤ u`, `0 ≤ R` and `C_L / 8 + δ < γ`, and let `g` be at least `√(R² - u) / 8 + w` if
