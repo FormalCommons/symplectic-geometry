@@ -55,8 +55,9 @@ local diffeomorphism at `p` and `X'` a smooth Liouville field, on an open set `U
 (Tau Ceti's `IsLocalDiffeomorphAt.exists_partialDiffeomorph_eqOn`) is a diffeomorphism `D`
 between open sets (`PartialDiffeomorph.toDiffeomorphSourceTarget`), and the pull-back of `X'`
 along `D⁻¹` is a smooth Liouville field of the restriction of `σ` near `ψ p`, into which `dψ`
-carries `X'`. That the pulled-back form is the restriction of `σ` is the chain rule for pull-backs
-of forms, `TauCeti.mpullback_comp_at`.
+carries `X'`. That the pulled-back form is the restriction of `σ` comes from Tau Ceti's
+`TauCeti.mpullback_toDiffeomorphSourceTarget_apply`, which reads a form pulled back along `D` as
+one pulled back along the partial diffeomorphism.
 
 At a zero `p` of a Liouville vector field `Z` of a two-form `σ`, the condition `L_Z σ = σ`, read
 at `p`, says that the linearization `A` of `Z` (Tau Ceti's `TauCeti.sectionLinearization`)
@@ -134,7 +135,7 @@ before. On `O` the form vanishes, so `K` is locally constant there (Tau Ceti's
   Hamiltonian of the difference of two Liouville fields is the first step of the proof of
   Lemma 12.9, and the fields `X + t • Z`, with `Z` Hamiltonian, are those of its cut-off step.
   Moving a local Liouville field forward along a change of chart is a step of the proof of
-  Proposition 12.12
+  Proposition 12.12.
 -/
 
 public section
@@ -236,6 +237,8 @@ theorem IsLiouvilleVectorField.exists_mfderiv_apply_eq_of_isLocalDiffeomorphAt [
   set U₁ : Opens M' := ⟨Φ.target, Φ.open_target⟩
   have hU₀ : U₀ ≤ U := fun x hx ↦ Subtype.coe_image_subset _ _ (hΦT hx)
   set D : U₀ ≃ₘ^∞⟮I, I'⟯ U₁ := Φ.toDiffeomorphSourceTarget
+  have hDψ : (Subtype.val : U₁ → M') ∘ D = ψ ∘ Subtype.val :=
+    funext fun x ↦ (Φ.toDiffeomorphSourceTarget_apply_coe x).trans (hψΦ x.property).symm
   -- The restriction `X₀` of `X'` to `U₀`, and its pull-back `X₁` along `D⁻¹`.
   set X₀ : (x : U₀) → TangentSpace I x := fun x ↦ X' (Opens.inclusion hU₀ x)
   have hX₀ : ContMDiff I I.tangent ∞ (T% X₀) :=
@@ -250,37 +253,18 @@ theorem IsLiouvilleVectorField.exists_mfderiv_apply_eq_of_isLocalDiffeomorphAt [
     D.symm.contMDiff (hX₀.of_le (by simp)) (hX₁.mdifferentiable (by simp))
     (D.symm.mfderiv_apply_mpullback (by simp) X₀)
   refine ⟨U₁, by rw [hψΦ hpΦ]; exact Φ.map_source hpΦ, X₁, hX₁, ?_, ?_⟩
-  · -- The restriction of `σ` to `U₁` is the pull-back of `σ'` along `D⁻¹`, read in `U`.
-    have hψd (x : U₀) : MDifferentiableAt I I' ψ x :=
-      (Φ.mdifferentiableAt (by simp) x.property).congr_of_eventuallyEq
-        (Filter.eventuallyEq_of_mem (Φ.open_source.mem_nhds x.property) hψΦ)
-    have hcomp :
-        (Subtype.val : U₁ → M') = (ψ ∘ Subtype.val) ∘ (Opens.inclusion hU₀ ∘ D.symm) :=
-      funext fun y ↦ ((hψΦ (Φ.map_target y.property)).trans (Φ.right_inv y.property)).symm.trans
-        (congrArg ψ (Φ.toDiffeomorphSourceTarget_symm_apply_coe y)).symm
-    have hinc : MDifferentiable I' I (Opens.inclusion hU₀ ∘ D.symm) :=
-      ((contMDiff_inclusion hU₀).comp D.symm.contMDiff).mdifferentiable (by simp)
-    have hval : MDifferentiable I I (Subtype.val : U → M) :=
-      (contMDiff_subtypeVal (n := 1)).mdifferentiable one_ne_zero
-    have hform : (SmoothForm.mpullback (Subtype.val : U₁ → M') contMDiff_subtypeVal σ).val =
-        (SmoothForm.mpullback D.symm D.symm.contMDiff (SmoothForm.mpullback
-          (Opens.inclusion hU₀) (contMDiff_inclusion hU₀) σ')).val := by
+  · -- The restriction of `σ` to `U₁`, pulled back along `D`, is `σ'` read on `U₀`.
+    have hD : SmoothForm.mpullback D D.contMDiff
+        (SmoothForm.mpullback (Subtype.val : U₁ → M') contMDiff_subtypeVal σ) =
+        SmoothForm.mpullback (Opens.inclusion hU₀) (contMDiff_inclusion hU₀) σ' := by
+      refine Subtype.ext (funext fun x ↦ ?_)
+      obtain ⟨z, hzT, hz⟩ := hΦT x.property
+      have hzx : Opens.inclusion hU₀ x = z := Subtype.ext hz.symm
       simp only [SmoothForm.coe_mpullback]
-      funext y
-      rw [hcomp]
-      obtain ⟨z, hzT, hz⟩ := hΦT (D.symm y).property
-      have hzy : Opens.inclusion hU₀ (D.symm y) = z :=
-        Subtype.ext ((Set.coe_inclusion _ _).trans hz.symm)
-      rw [mpullback_comp_at (hinc y) ((hψd (D.symm y)).comp (Opens.inclusion hU₀ (D.symm y))
-          (hval _)), ← mpullback_comp_at
-        (D.symm.mdifferentiable (by simp) y)
-        ((contMDiff_inclusion (n := 1) hU₀).mdifferentiableAt one_ne_zero)]
-      refine mpullback_apply_congr ?_
-      rw [Function.comp_apply, hzy, mpullback_comp_at (hval z)
-        (hψd ⟨z, hz ▸ (D.symm y).property⟩), mpullback_subtype_val_apply]
-      exact hTσ z hzT
-    rw [hform]
-    exact hL
+      rw [mpullback_toDiffeomorphSourceTarget_apply Φ (by simp),
+        ← (Filter.eventuallyEq_of_mem (Φ.open_source.mem_nhds x.property) hψΦ).mpullback_eq,
+        mpullback_inclusion_apply, hzx, ← hTσ z hzT, hz]
+    rwa [← hD, SmoothForm.mpullback_symm_mpullback] at hL
   · filter_upwards [(U₀.isOpen.preimage continuous_subtypeVal).mem_nhds hpΦ] with y hy
     set x : U₀ := ⟨y, hy⟩
     -- The differential of `ψ` at `y` is that of `D` at `x`, and `X₁` is `D`-related to `X₀`.
@@ -290,12 +274,10 @@ theorem IsLiouvilleVectorField.exists_mfderiv_apply_eq_of_isLocalDiffeomorphAt [
         _).2 ?_).symm
       -- `X₀ x` is `X' y`, the point `x` being `y` read in `U₀`.
       have hd : mfderiv I I' ψ y (X' y) = mfderiv I I' D x (X₀ x) :=
-        (Manifold.mfderiv_apply_of_subtype_val_comp_eq (f := D) (x := x)
-          (funext fun x ↦ (Φ.toDiffeomorphSourceTarget_apply_coe x).trans
-            (hψΦ x.property).symm) _).symm
+        (Manifold.mfderiv_apply_of_subtype_val_comp_eq (f := D) (x := x) hDψ _).symm
       rw [hd, D.mfderiv_symm_apply_mfderiv_apply (by simp), D.symm_apply_apply]
     exact ⟨hψΦ hy ▸ Φ.map_source hy,
-      key _ (Subtype.ext ((Φ.toDiffeomorphSourceTarget_apply_coe x).trans (hψΦ hy).symm))⟩
+      key _ (Subtype.ext (congrFun hDψ x))⟩
 
 end LocalDiffeomorph
 
