@@ -210,11 +210,8 @@ theorem norm_transversalityMap_sub_le {f : EuclideanSpace ℂ σ → ℂ}
       rw [transversalityMap_none, hA, sub_apply, ← hB, hL]
       ring
     rw [this]
-    calc _ ≤ ‖f z - w none - ∑ j, w (some j) * z j‖ + ‖A‖ * ‖z‖ :=
-          (norm_sub_le _ _).trans (add_le_add le_rfl (A.le_opNorm z))
-      _ ≤ m + m * 1 := add_le_add (le_max_left _ _)
-          (mul_le_mul (le_max_right _ _) hz (norm_nonneg _) ((norm_nonneg _).trans
-            (le_max_right _ _)))
+    calc _ ≤ m + m * 1 := (norm_sub_le _ _).trans
+          (add_le_add (le_max_left _ _) (A.le_of_opNorm_le_of_le (le_max_right _ _) hz))
       _ = 2 * m := by ring
   have hsome (j : σ) : ‖transversalityMap f z (some j) - w (some j)‖ ≤ m := by
     have : transversalityMap f z (some j) - w (some j) = A (EuclideanSpace.single j 1) := by

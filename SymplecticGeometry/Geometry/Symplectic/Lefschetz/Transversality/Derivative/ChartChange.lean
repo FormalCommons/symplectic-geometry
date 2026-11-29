@@ -852,10 +852,7 @@ private theorem norm_comp_sub_I_smul_le {T S Jz : StdSpace ι →L[ℝ] StdSpace
   have h3 : ‖A (M2 (Jz w - J₀ w)) ∘L T‖ ≤ ‖M2‖ * (‖Jz - J₀‖ * ‖w‖) * ‖T‖ := by
     refine (opNorm_comp_le _ _).trans ?_
     gcongr
-    refine (hA _).trans ((le_opNorm _ _).trans ?_)
-    gcongr
-    rw [← sub_apply]
-    exact le_opNorm _ _
+    exact (hA _).trans (le_opNorm_of_le _ (by rw [← sub_apply]; exact le_opNorm _ _))
   rw [hXT]
   refine (norm_add_le _ _).trans ?_
   refine (add_le_add ((norm_add_le _ _).trans (add_le_add (norm_sub_le _ _) le_rfl)) le_rfl).trans
