@@ -17,10 +17,14 @@ public import TauCeti.Geometry.Manifold.SmoothEmbedding.Basic
 public import TauCeti.Geometry.Manifold.Submersion.Basic
 public import TauCeti.Topology.FiberBundle.MapFiber
 public import SymplecticGeometry.Geometry.Manifold.Submersion.ParallelTransport.Basic
+public import SymplecticGeometry.Topology.FiberBundle.Basic
 public import SymplecticGeometry.Topology.FiberBundle.Trivialization
+public import TauCeti.Geometry.Manifold.FiberBundle.MapFiber
 import SymplecticGeometry.Analysis.SpecialFunctions.SmoothTransition.Basic
 import SymplecticGeometry.Geometry.Manifold.FiberBundle.ChangeModelFiber
 import SymplecticGeometry.Geometry.Manifold.Submersion.ParallelTransport.Smooth
+import TauCeti.Geometry.Manifold.SmoothApprox.Basic
+import TauCeti.Geometry.Manifold.Topology
 import TauCeti.Topology.FiberBundle.Trivialization
 
 /-!
@@ -136,6 +140,10 @@ the Hausdorff `B` is proper (`Continuous.isProperMap`).
 * `TauCeti.IsEhresmannConnection.exists_trivialization_parallelTransport`: around each point of
   the base set of a `C^n` trivialization with fibre `Z`, a `C^n` trivialization with fibre `Z` by
   transport along the rays of a chart.
+* `TauCeti.IsEhresmannConnection.exists_trivialization_fiberInclusionMap_eq_parallelTransport`:
+  for a smooth atlas `A` over a preconnected base and a point `b₀`, every point has a smooth
+  trivialization whose fibre inclusions are transport, along smooth curves from `b₀`, of the
+  fibre inclusion of `A.trivAt b₀` over `b₀`.
 * `SymplecticGeometry.contMDiff_chartRay_chartBall`: the family of rays is smooth on
   `chartBall J b₀ r × ℝ`.
 * `SymplecticGeometry.exists_pos_ball_two_mul_subset_extChartAt_target`: radii for which it is
@@ -561,6 +569,77 @@ theorem exists_trivialization_parallelTransport (hn : 1 ≤ n) (hf : ContMDiff I
       (fun _ _ _ ↦ hD.parallelTransportTrivialization_symm_apply hn hf hfp hU hΓn hΓ₀ hΓ₁ _) he',
     hb₀U, fun b hb ↦ ⟨_, (hγ b hb).1, (hγ b hb).2, fun v ↦ by
       simp [T, parallelTransportTrivialization_symm_apply]⟩⟩
+
+/-- **Trivializations by transport from one fibre.** Let `D` be a smooth Ehresmann connection on a
+proper map `f` with a smooth atlas `A` and nonempty model fibre `Z`, over a preconnected base,
+and `b₀ b : B`. There is a smooth trivialization `e` of `f` with `b ∈ e.baseSet` such that over
+each point `c` of its base set, the fibre inclusion of `e` is transport along a smooth curve `q`
+from `q 0 = b₀` to `q 1 = c` after the fibre inclusion of `A.trivAt b₀` over `b₀`. -/
+theorem exists_trivialization_fiberInclusionMap_eq_parallelTransport [PreconnectedSpace B]
+    [Nonempty Z] {hD : IsEhresmannConnection I J ∞ f D} (hfp : IsProperMap f)
+    {A : MapFiber.Atlas Z f} (hA : A.IsContMDiff ∞ J IZ I) (b₀ b : B) :
+    ∃ e : Bundle.Trivialization Z f, ContMDiffOn I (J.prod IZ) ∞ e e.source ∧
+      ContMDiffOn (J.prod IZ) I ∞ e.toOpenPartialHomeomorph.symm e.target ∧ b ∈ e.baseSet ∧
+      ∀ c (hc : c ∈ e.baseSet), ∃ q : ℝ → B, ContMDiff 𝓘(ℝ, ℝ) J ∞ q ∧ q 0 = b₀ ∧ q 1 = c ∧
+        ∀ v, e.fiberInclusionMap hc v = hD.parallelTransport q 0 1
+          ((A.trivAt b₀).fiberInclusionMap (A.mem_baseSet_trivAt b₀) v) := by
+  have hf : ContMDiff I J ((⊤ : ℕ∞) + 1) f :=
+    hA.contMDiff_proj.of_le ENat.coe_top_add_one.le
+  have : Nonempty B := ⟨b₀⟩
+  have : PathConnectedSpace B := J.pathConnectedSpace B
+  -- A smooth path `p` from `b₀` to `b`, and transport along it read in the charts at its ends.
+  obtain ⟨p, -, hp⟩ := (PathConnectedSpace.somePath b₀ b).exists_homotopic_contMDiff_extend
+    (J := J) ⊤
+  have hb₀ : p.extend 0 ∈ (A.trivAt b₀).baseSet := by
+    rw [p.extend_zero]; exact A.mem_baseSet_trivAt b₀
+  have hb₁ : p.extend 1 ∈ (A.trivAt b).baseSet := by
+    rw [p.extend_one]; exact A.mem_baseSet_trivAt b
+  set ψ := hD.parallelTransportInDiffeomorph (A.trivAt b₀) (A.trivAt b) p.extend 0 1 le_top
+    (hA.contMDiff_proj.of_le (by simp)) hfp (hp.of_le (by simp)) (hA.contMDiffOn_trivAt b₀)
+    (hA.contMDiffOn_trivAt_symm b₀) (hA.contMDiffOn_trivAt b) (hA.contMDiffOn_trivAt_symm b)
+    hb₀ hb₁ with hψ_def
+  -- The radial trivialization at `b`, read in `F` through `ψ`.
+  obtain ⟨e, he, he', hb, hray⟩ := hD.exists_trivialization_parallelTransport le_top hf hfp
+    (A.trivAt b) (hA.contMDiffOn_trivAt b) (hA.contMDiffOn_trivAt_symm b) (A.mem_baseSet_trivAt b)
+  refine ⟨e.transFiberHomeomorph ψ.symm.toHomeomorph,
+    e.contMDiffOn_transFiberHomeomorph_toHomeomorph he _,
+    e.contMDiffOn_transFiberHomeomorph_toHomeomorph_symm he' _, hb, fun c hc ↦ ?_⟩
+  obtain ⟨γ, hγ, hγeq, hsymm⟩ := hray c hc
+  have hγ0 : γ 0 = b := by
+    rw [hγeq (Set.left_mem_Icc.2 zero_le_one)]
+    simp only [zero_smul, add_zero, extChartAt_to_inv]
+  -- The curve `q`: along `p`, then along the ray `γ`, flattened at its start.
+  set γ' := γ ∘ Real.smoothTransition with hγ'_def
+  have hγ' : ContMDiff 𝓘(ℝ, ℝ) J ∞ γ' := hγ.comp Real.smoothTransition.contDiff.contMDiff
+  have hy₁ : ∀ t, 1 ≤ t → p.extend t = b := fun t ht ↦ p.extend_of_one_le ht
+  have hy₂ : ∀ t ≤ 0, γ' t = b := fun t ht ↦ by
+    rw [hγ'_def, comp_apply, Real.smoothTransition.zero_of_nonpos ht, hγ0]
+  have hq := hp.curveConcat hγ' hy₁ hy₂
+  have hq0 : curveConcat p.extend γ' 0 = b₀ := by
+    rw [curveConcat_of_le (by norm_num), mul_zero, p.extend_zero]
+  have hx : ∀ v, f ((A.trivAt b₀).fiberInclusionMap (A.mem_baseSet_trivAt b₀) v) =
+      p.extend 0 := fun v ↦ by
+    rw [(A.trivAt b₀).proj_fiberInclusionMap, p.extend_zero]
+  have key : ∀ v, (e.transFiberHomeomorph ψ.symm.toHomeomorph).fiberInclusionMap hc v =
+      hD.parallelTransport (curveConcat p.extend γ') 0 1
+        ((A.trivAt b₀).fiberInclusionMap (A.mem_baseSet_trivAt b₀) v) := fun v ↦ by
+    rw [hD.parallelTransport_curveConcat le_top hf hfp (hp.of_le (by simp)) (hγ'.of_le (by simp))
+        hy₁ hy₂ (hx v), hγ'_def,
+      hD.parallelTransport_comp_smoothTransition le_top hf hfp (hγ.of_le (by simp)),
+      e.coe_fiberInclusionMap_transFiberHomeomorph _ hc, comp_apply,
+      Diffeomorph.coe_toHomeomorph_symm, Diffeomorph.symm_symm, e.fiberInclusionMap_apply hc,
+      hsymm]
+    congr 1
+    have h := hD.fiberInclusionMap_parallelTransportIn le_top hf hfp (hp.of_le (by simp)) hb₀ hb₁ v
+    rw [(A.trivAt b).fiberInclusionMap_apply, (A.trivAt b₀).fiberInclusionMap_apply,
+      p.extend_one, p.extend_zero] at h
+    rw [hψ_def, coe_parallelTransportInDiffeomorph, h, (A.trivAt b₀).fiberInclusionMap_apply]
+  refine ⟨curveConcat p.extend γ', hq, hq0, ?_, key⟩
+  -- `q` ends at `c`, since transport along it carries the fibre over `b₀` to that over `c`.
+  obtain ⟨v₀⟩ := ‹Nonempty Z›
+  have h1 := hD.apply_parallelTransport le_top hf hfp (hq.of_le (by simp))
+    ((hx v₀).trans (p.extend_zero.trans hq0.symm)) 1
+  rwa [← key v₀, Bundle.Trivialization.proj_fiberInclusionMap (proj := f), eq_comm] at h1
 
 end Radial
 
