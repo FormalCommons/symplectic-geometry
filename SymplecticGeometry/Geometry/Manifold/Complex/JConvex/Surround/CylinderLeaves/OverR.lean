@@ -11,6 +11,7 @@ public import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.Cyli
 import SymplecticGeometry.Analysis.Calculus.ContDiff.Prod
 import SymplecticGeometry.Analysis.Calculus.Deriv.Inverse
 import SymplecticGeometry.Analysis.Calculus.Deriv.MeanValue
+import SymplecticGeometry.Analysis.Calculus.InverseFunctionTheorem.ContDiff
 import SymplecticGeometry.Analysis.Calculus.InverseFunctionTheorem.Family
 import TauCeti.Analysis.Calculus.ContDiff.Prod
 
@@ -69,8 +70,9 @@ inverse.
   `ψ u` is `C²`, by `isConvexShapeAt_iff_isConvexShapeOverRAt`.
 * The leaf over `R` clamped at `δ`, `max δ (leafOverR ψ δ rₐ u₃' u)`. At every height that
   `ψ u` takes above its corner, it is the leaf over `R` near that height
-  (`SymplecticGeometry.max_leafOverR_eventuallyEq_right`, leaf by leaf), so it is a convex shape
-  over `R` (`SymplecticGeometry.isConvexShapeOverRAt_max_leafOverR`) and increases in `R`
+  (`SymplecticGeometry.max_leafOverR_eventuallyEq_right`, leaf by leaf), so it is as smooth as
+  `ψ u` there (`SymplecticGeometry.contDiffAt_max_leafOverR_right`), a convex shape
+  over `R` (`SymplecticGeometry.isConvexShapeOverRAt_max_leafOverR`), and increases in `R`
   (`SymplecticGeometry.deriv_max_leafOverR_pos`). Where moreover `(u, leafOverR ψ δ rₐ u₃' u R)`
   lies in the open set, as `SymplecticGeometry.mk_leafOverR_mem_union` gives for `u ≠ u₃'`, it
   is the leaf over `R` near `(u, R)` (`SymplecticGeometry.max_leafOverR_eventuallyEq`), so it is
@@ -396,6 +398,20 @@ theorem max_leafOverR_eventuallyEq_right (hδ : δ ≤ rₐ) {u r : ℝ}
     (eventually_leafOverR_apply_apply_right hconv hr)).hasDerivAt.continuousAt
   filter_upwards [hc.eventually (lt_mem_nhds (lt_leafOverR_of_le hδ (mem_image_of_mem _ hr)))]
     with R' hR' using max_eq_right hR'.le
+
+/-- **One clamped leaf over `R` is smooth near a height past the corner.** Under the hypotheses
+of `max_leafOverR_eventuallyEq_right` with `ψ u` of class `C^n`, `n ≠ 0`, at `r`, the clamped leaf
+`max δ (leafOverR ψ δ rₐ u₃' u)` is `C^n` at the height `ψ u r`. Unlike
+`contDiffAt_max_leafOverR`, this asks for no smoothness in `u`. -/
+theorem contDiffAt_max_leafOverR_right {n : WithTop ℕ∞} (hn : n ≠ 0) (hδ : δ ≤ rₐ) {u r : ℝ}
+    (hconv : ∀ r', (if u ≤ u₃' then δ else rₐ) < r' → IsConvexShapeAt (ψ u) r')
+    (hr : (if u ≤ u₃' then δ else rₐ) < r) (hs : ContDiffAt ℝ n (ψ u) r) :
+    ContDiffAt ℝ n (fun R' ↦ max δ (leafOverR ψ δ rₐ u₃' u R')) (ψ u r) :=
+  (hs.to_local_left_inverse ((hs.differentiableAt hn).hasDerivAt.hasFDerivAt_equiv
+    (hconv r hr).deriv_pos.ne') hn
+      (eventually_leafOverR_apply_apply_right hconv hr)).congr_of_eventuallyEq
+    (max_leafOverR_eventuallyEq_right hδ hconv hr
+      (hs.of_le (ENat.one_le_iff_ne_zero_withTop.2 hn)))
 
 /-- **One clamped leaf over `R` is a convex shape over `R`.** Under the hypotheses of
 `max_leafOverR_eventuallyEq_right` with `ψ u` of class `C²` at `r`, the clamped leaf
