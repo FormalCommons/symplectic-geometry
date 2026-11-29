@@ -98,9 +98,8 @@ private theorem four_le_deriv_of_eq_sqrt
 `(u, r)` on `[u₀, u₂] × [rₐ, ∞)`, with leaves `ψ u` that are `i`-convex shapes on `(δ, ∞)` for
 `u ∈ [u₀, u₃']` and on `(rₐ, ∞)` for `u ∈ [u₀, u₂]`, and equal to the standard leaves
 `√(64 r² + u)` from `γ` on. Then there is `M₀ ≥ 2` that bounds the slope of every leaf over `R`,
-`leafOverR ψ δ rₐ u₃' u` for `u ∈ [u₀, u₂]`, at every height `ψ u r` with `r ≥ c`; these are
-the heights `R` above the corner of the leaf where `leafOverR ψ δ rₐ u₃' u R ≥ c`, by
-`leafOverR_apply_apply`. -/
+`leafOverR ψ δ rₐ u₃' u` for `u ∈ [u₀, u₂]`, at every height `ψ u r` with `r ≥ c`. At such a
+height `R = ψ u r` the leaf over `R` takes the value `r ≥ c` (`leafOverR_apply_apply`). -/
 theorem exists_deriv_leafOverR_le (hδ : δ ≤ rₐ) (hc : rₐ < c)
     (hψ : ContDiffOn ℝ 1 (Function.uncurry ψ) (Icc u₀ u₂ ×ˢ Ici rₐ))
     (hconv : ∀ x ∈ Icc u₀ u₃' ×ˢ Ioi δ ∪ Icc u₀ u₂ ×ˢ Ioi rₐ, IsConvexShapeAt (ψ x.1) x.2)
