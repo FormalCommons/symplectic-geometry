@@ -339,8 +339,7 @@ private theorem norm_sum_sum_neg_comp_add_le {ι : Type*} [Fintype ι] (v : ι �
           ‖φ y‖ * ‖fderiv ℝ (Bt i j) y (v j)‖) * N ^ 2 +
         ∑ i, ‖ℓ‖ * (‖φ y‖ * ‖B i y‖) * N ^ 2 + ‖ℓ‖ * (‖φ y‖ * ‖C y‖) * N ^ 2 := by
         refine norm_add₃_le.trans (add_le_add (add_le_add ?_ ?_) ?_)
-        · refine (norm_sum_le _ _).trans (Finset.sum_le_sum fun i _ ↦ (norm_sum_le _ _).trans
-            (Finset.sum_le_sum fun j _ ↦ ?_))
+        · refine norm_sum_le_of_le _ fun i _ ↦ norm_sum_le_of_le _ fun j _ ↦ ?_
           refine (le_opNorm _ _).trans ?_
           rw [norm_neg]
           calc _ ≤ (‖fderiv ℝ (fun z ↦ ℓ (a z) • φ z) y (v j)‖ * ‖Bt i j y‖ +
@@ -352,7 +351,7 @@ private theorem norm_sum_sum_neg_comp_add_le {ι : Type*} [Fintype ι] (v : ι �
                 gcongr
                 all_goals first | exact hdw j | exact hgN i
             _ = _ := by ring
-        · refine (norm_sum_le _ _).trans (Finset.sum_le_sum fun i _ ↦ ?_)
+        · refine norm_sum_le_of_le _ fun i _ ↦ ?_
           calc _ ≤ ‖ℓ (a y) • φ y‖ * (‖B i y‖ * ‖fderiv ℝ a y (v i)‖) :=
                 (le_opNorm _ _).trans (by gcongr; exact le_opNorm _ _)
             _ ≤ ‖ℓ‖ * N * ‖φ y‖ * (‖B i y‖ * N) := by gcongr; exact hgN i
