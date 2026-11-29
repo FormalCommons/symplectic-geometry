@@ -603,14 +603,14 @@ and the prerequisites, placed by topic.
   `exists_norm_le_max_ge_of_dbar_le`, with $B^+$ of radius $11/10$, $B$ the
   unit ball, $\epsilon=\delta(\log(1/\delta))^{-p}$ and
   $f_w=f-w_0-\sum_jw_jz_j$, as on the page. It is derived from
-  `exists_infDist_image_ge` for the map
+  `exists_norm_le_lt_infDist_image_of_norm_le` for the map
   $G=(f-\sum_jz_j\partial_jf,\partial_1f,\dots,\partial_nf)$. The $C^1$
   bound on $f$ bounds $|G|$ on $B^+$. Since $\bar\partial$ of
   $\partial_jf$ is $\partial_j$ of $\bar\partial f$ in these flat
   coordinates, $|\bar\partial G|$ is at most a constant times
   $\|\bar\partial f\|_{C^1}$, which the page's bound on
-  $\|\bar\partial f\|_{C^2}$ controls. After division of $G$ by a
-  constant depending on $n$, the avoidance step applies.
+  $\|\bar\partial f\|_{C^2}$ controls. The avoidance step applies with a
+  constant depending on $n$.
 - `GlobalTransversality.lean`: the local correction on one ball, by division
   by `peakSection` (`exists_local_correction`), and the iteration over
   colours (`exists_isUniformlyTransverse`, the milestone). The logarithms
