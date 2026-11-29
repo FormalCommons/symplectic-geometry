@@ -1179,7 +1179,7 @@ theorem strictMonoOn_struweSwitchLeaf (L : ℝ) (hδ : 0 ≤ δ) {r : ℝ} (hr :
   simp only [struweSwitchLeaf_of_lt h']
   rcases le_or_gt ℓ (6 * δ) with h₀ | h₀
   · rw [struweSwitchLeaf_of_le h₀]
-    exact (hA hℓ hℓ' h).trans_le ((le_max_left _ _).trans (max_le_smoothedMax hη' _ _))
+    exact (hA hℓ hℓ' h).trans_le (le_smoothedMax_left hη' _ _)
   have hη : 0 < (ℓ - 6 * δ) / 200 := div_pos (sub_pos.2 h₀) (by norm_num)
   simp only [struweSwitchLeaf_of_lt h₀]
   have ha := hA hℓ hℓ' h
