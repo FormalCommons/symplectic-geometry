@@ -79,6 +79,9 @@ of its three arguments are vertical.
 * `TauCeti.SmoothTwoForm.IsVerticallyNondegenerate.isEhresmannConnection`: for a smooth
   submersion, the horizontal spaces of a vertically nondegenerate form are a smooth Ehresmann
   connection.
+* `TauCeti.MapFiber.Atlas.RestrictsTo.isEhresmannConnection`: along a smooth atlas, the
+  horizontal spaces of a form that restricts to a nondegenerate form on the fibres are a smooth
+  Ehresmann connection.
 * `TauCeti.SmoothTwoForm.map_mfderiv_horizontalDistribution`: the connection of a two-form is
   natural. A map with surjective differential that covers a map of the bases with injective
   differential, and pulls `τ'` back to `τ` at a point, carries the horizontal space of `τ` there
@@ -646,6 +649,25 @@ theorem IsVerticallyNondegenerate.isEhresmannConnection [FiniteDimensional ℝ E
   isCompl_ker := hτ.isCompl_horizontalDistribution
   surjective_mfderiv := hproj.surjective_mfderiv (by simp)
   isContMDiffDistribution := hτ.isContMDiffDistribution_horizontalDistribution hproj
+
+section RestrictsTo
+
+variable {EF : Type*} [NormedAddCommGroup EF] [NormedSpace ℝ EF] {HF : Type*}
+  [TopologicalSpace HF] {IF : ModelWithCorners ℝ EF HF} {F : Type*} [TopologicalSpace F]
+  [ChartedSpace HF F] [IsManifold IF ∞ F] {A : MapFiber.Atlas F proj} {σ : SmoothTwoForm IF F}
+
+/-- **The connection of a form that restricts to a nondegenerate form.** Let `proj : M → B` have
+a smooth atlas `A`, between finite-dimensional manifolds with `M` boundaryless. If `τ` restricts
+to a nondegenerate form `σ` on the fibres along `A`, then the horizontal spaces of `τ` form a
+smooth Ehresmann connection on `proj`. -/
+theorem _root_.TauCeti.MapFiber.Atlas.RestrictsTo.isEhresmannConnection [IsManifold IB ∞ B]
+    [FiniteDimensional ℝ EB] [FiniteDimensional ℝ EM] [IM.Boundaryless]
+    (hA : A.IsContMDiff ∞ IB IF IM) (hσ : σ.IsNondegenerate) (hτ : A.RestrictsTo σ τ) :
+    IsEhresmannConnection IM IB ∞ proj (horizontalDistribution IB proj τ) :=
+  (hτ.isVerticallyNondegenerate hA hσ).isEhresmannConnection
+    (hA.isSubmersion ENat.LEInfty.out)
+
+end RestrictsTo
 
 /-- **Forms with the same connection.** Let `τ₁` and `τ₂` be two-forms that agree on pairs of
 vertical vectors, with `τ₁` vertically nondegenerate. They have the same horizontal spaces
