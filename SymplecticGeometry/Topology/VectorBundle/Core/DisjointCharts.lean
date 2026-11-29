@@ -7,8 +7,7 @@ module
 
 public import Mathlib.Analysis.Normed.Operator.Completeness
 public import Mathlib.Topology.VectorBundle.Basic
-import SymplecticGeometry.Algebra.GroupWithZero.Units.Lemmas
-import TauCeti.Analysis.Calculus.ContinuousLinearMapInverse
+import SymplecticGeometry.Topology.VectorBundle.Core.TwoChart
 
 /-!
 # Vector bundle cores with an outer chart and pairwise disjoint charts
@@ -25,10 +24,9 @@ clutched along the boundaries of finitely many disjoint discs.
 The charts are indexed by `Option ι`, `none` for `U₀` and `some i` for `U i`. Writing
 `h none x = 1` and `h (some i) x = g i x`, the coordinate change from the chart `a` to the chart
 `b` is `ρ (h b x * (h a x)⁻¹)` (`disjointChartsCocycle`). It is defined at every point, so that
-the cocycle condition holds everywhere and not only on the overlaps. As for `twoChartCore`, the
-continuity of the coordinate change from `some i` to `none` comes from that of `Ring.inverse` at
-the units of the complete normed ring `F →L[𝕜] F` (`ContinuousAt.ringInverse`), since
-`ρ (g i x)⁻¹ = Ring.inverse (ρ (g i x))` (`map_inv_eq_ringInverse`).
+the cocycle condition holds everywhere and not only on the overlaps. Over `U₀ ∩ U i`, the
+coordinate changes between `none` and `some i` are those of `twoChartCore` for `g i`, so their
+continuity is `SymplecticGeometry.Bundle.continuousOn_twoChartCocycle`.
 
 ## Main definitions
 
@@ -112,11 +110,7 @@ theorem continuousOn_disjointChartsCocycle {U₀ : Set B} {U : ι → Set B}
   rcases a with _ | i <;> rcases b with _ | j
   · simpa using continuousOn_const
   · simpa using hg j
-  · rw [Option.elim_some, Option.elim_none, inter_comm]
-    simp only [disjointChartsCocycle_some_none, map_inv_eq_ringInverse]
-    refine fun x hx ↦ ContinuousAt.comp_continuousWithinAt (g := Ring.inverse) ?_
-      (hg i x hx)
-    exact continuousAt_id.ringInverse ((Group.isUnit (g i x)).map ρ)
+  · simpa [inter_comm] using continuousOn_twoChartCocycle ρ (hg i) true false
   · obtain rfl | hij := eq_or_ne i j
     · simpa using continuousOn_const
     · simp [(hdisj hij).inter_eq]

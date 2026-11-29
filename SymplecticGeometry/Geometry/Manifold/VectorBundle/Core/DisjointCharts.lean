@@ -7,8 +7,7 @@ module
 
 public import Mathlib.Geometry.Manifold.VectorBundle.Basic
 public import SymplecticGeometry.Topology.VectorBundle.Core.DisjointCharts
-import TauCeti.Analysis.Calculus.ContinuousLinearMapInverse
-import SymplecticGeometry.Algebra.GroupWithZero.Units.Lemmas
+import SymplecticGeometry.Geometry.Manifold.VectorBundle.Core.TwoChart
 
 /-!
 # Smoothness of vector bundle cores with an outer chart and pairwise disjoint charts
@@ -16,11 +15,10 @@ import SymplecticGeometry.Algebra.GroupWithZero.Units.Lemmas
 The core `SymplecticGeometry.Bundle.disjointChartsCore U₀ U ρ g`, glued from an outer chart over
 `U₀` and pairwise disjoint charts over the sets `U i` along the maps `x ↦ ρ (g i x)`, is a `C^n`
 vector bundle core as soon as each `x ↦ ρ (g i x)` is `C^n` on `U₀ ∩ U i`
-(`SymplecticGeometry.Bundle.isContMDiff_disjointChartsCore`). As in
-`SymplecticGeometry.Bundle.isContMDiff_twoChartCore`, the coordinate change from the chart `i`
-to the outer chart is `ρ (g i x)⁻¹ = Ring.inverse (ρ (g i x))`, which is `C^n` because
-`Ring.inverse` is analytic at the units of the complete normed algebra `F →L[𝕜] F`
-(`ContDiffAt.inverse`).
+(`SymplecticGeometry.Bundle.isContMDiff_disjointChartsCore`). The proof follows
+`SymplecticGeometry.Bundle.isContMDiff_twoChartCore`: over `U₀ ∩ U i`, the coordinate changes
+between the outer chart and the chart `i` are those of `twoChartCore` for `g i`, which are `C^n`
+by `SymplecticGeometry.Bundle.contMDiffOn_twoChartCocycle`.
 -/
 
 public section
@@ -49,11 +47,7 @@ theorem contMDiffOn_disjointChartsCocycle {U₀ : Set B} {U : ι → Set B}
   rcases a with _ | i <;> rcases b with _ | j
   · simpa using contMDiffOn_const
   · simpa using hg j
-  · rw [Option.elim_some, Option.elim_none, inter_comm]
-    simp only [disjointChartsCocycle_some_none, map_inv_eq_ringInverse]
-    refine fun x hx ↦ ContMDiffAt.comp_contMDiffWithinAt (g := Ring.inverse) x ?_
-      (hg i x hx)
-    exact (contDiffAt_id.inverse ((Group.isUnit (g i x)).map ρ)).contMDiffAt
+  · simpa [inter_comm] using contMDiffOn_twoChartCocycle ρ (hg i) true false
   · obtain rfl | hij := eq_or_ne i j
     · simpa using contMDiffOn_const
     · simp [(hdisj hij).inter_eq]
