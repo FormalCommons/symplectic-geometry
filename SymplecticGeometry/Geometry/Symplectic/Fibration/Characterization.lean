@@ -12,6 +12,7 @@ public import SymplecticGeometry.Geometry.Symplectic.Fibration.FiberClass
 import SymplecticGeometry.Geometry.Symplectic.Fibration.LoopTransgression
 import SymplecticGeometry.Geometry.Manifold.DeRham.HomologyPeriod
 import TauCeti.Geometry.Manifold.DeRham.FiniteDimensional
+import TauCeti.Topology.Homotopy.AddCircle
 
 /-!
 # The characterization of Hamiltonian fibrations over loops
@@ -107,8 +108,6 @@ theorem IsHamiltonian.exists_closed_holonomyFluxHom_eq_zero [CompactSpace M]
 
 section Lift
 
-open SymplecticGeometry
-
 variable {τ : SmoothTwoForm IM M}
   {hD : IsEhresmannConnection IM IB ∞ proj (SmoothTwoForm.horizontalDistribution IB proj τ)}
 
@@ -116,32 +115,37 @@ omit [PathConnectedSpace B] [CompactSpace F] [ConnectedSpace F] in
 /-- **Wedges with closed one-forms from the base shift the holonomy flux.** Let `τ` be vertically
 closed and restrict to `σ` along a smooth atlas `A` that has symplectic trivializations along
 loops, with a symplectic connection `hD`. Let `b k` be finitely many closed one-forms on `B`, and
-`α k` one-forms on `M` whose exterior derivatives vanish on pairs of vertical vectors and whose
-pull-back to every fibre, read in any chart, is closed in the fibre class
-`h.fiberClass hfp hA b₀ (c k)` that transport from `b₀` gives to `c k`. If the connection `hD'`
-of `τ' = τ + ∑ k, proj^* (b k) ∧ α k` is symplectic too, then for every smooth `1`-periodic loop
-`γ` at `b₀`, the holonomy flux of `hD'` along `γ`, read in `A.trivAt b₀`, is that of `hD` minus
-the class of `∑ k, (∫_γ b k) • c k`. -/
+`α k` one-forms on `M` whose pull-back to every fibre, read in any chart, is closed in the fibre
+class `h.fiberClass hfp hA b₀ (c k)` that transport from `b₀` gives to `c k`. Let `hD'` be the
+connection of `τ' = τ + ∑ k, proj^* (b k) ∧ α k`. Then for every smooth `1`-periodic loop `γ` at
+`b₀`, the holonomy flux of `hD'` along `γ`, read in `A.trivAt b₀`, is that of `hD` minus the
+class of `∑ k, (∫_γ b k) • c k`. -/
 theorem IsSymplectic.holonomyFlux_add_sum_wedge (h : hD.IsSymplectic A σ.val)
     (hfp : IsProperMap proj) (hA : A.IsContMDiff ∞ IB IF IM)
     (hL : A.HasSymplecticTrivializationsAlongLoops IB IM σ.val) (hr : A.RestrictsTo σ.val τ)
     (hvc : SmoothTwoForm.IsVerticallyClosed IB proj τ) {b₀ : B} {ι : Type*} [Fintype ι]
     {b : ι → SmoothForm IB B ℝ 1} (hb : ∀ k, b k ∈ closedForms IB B 1)
     {α : ι → SmoothForm IM M ℝ 1} {c : ι → deRhamCohomology IF F 1}
-    (hα : ∀ k (p b : B) (hb : b ∈ (A.trivAt p).baseSet),
-      ∃ hα : SmoothForm.mpullback ((A.trivAt p).fiberInclusionMap hb)
-          ((A.trivAt p).contMDiff_fiberInclusionMap (hA.contMDiffOn_trivAt_symm p) hb) (α k) ∈
+    (hα : ∀ k (p x : B) (hx : x ∈ (A.trivAt p).baseSet),
+      ∃ hcl : SmoothForm.mpullback ((A.trivAt p).fiberInclusionMap hx)
+          ((A.trivAt p).contMDiff_fiberInclusionMap (hA.contMDiffOn_trivAt_symm p) hx) (α k) ∈
           closedForms IF F 1,
-        deRhamCohomology.mk IF 1 ⟨_, hα⟩ = h.fiberClass hfp hA b₀ (c k) p b hb)
-    (hdα : ∀ k x, ∀ η₁ ∈ (mfderiv IM IB proj x).ker, ∀ η₂ ∈ (mfderiv IM IB proj x).ker,
-      mextDeriv (α k).val x ![η₁, η₂] = 0)
+        deRhamCohomology.mk IF 1 ⟨_, hcl⟩ = h.fiberClass hfp hA b₀ (c k) p x hx)
     {hD' : IsEhresmannConnection IM IB ∞ proj (SmoothTwoForm.horizontalDistribution IB proj
       (τ + ∑ k, SmoothForm.wedge (SmoothForm.mpullback proj hA.contMDiff_proj (b k)) (α k)))}
-    (h' : hD'.IsSymplectic A σ.val) {γ : ℝ → B} (hγ : ContMDiff 𝓘(ℝ, ℝ) IB ∞ γ)
+    {γ : ℝ → B} (hγ : ContMDiff 𝓘(ℝ, ℝ) IB ∞ γ)
     (hγp : Function.Periodic γ 1) (hγ₀ : γ 0 = b₀) :
     hD'.holonomyFlux σ (A.trivAt b₀) γ = hD.holonomyFlux σ (A.trivAt b₀) γ -
       ((∑ k, pathIntegral (b k).val γ 0 1 • c k : deRhamCohomology IF F 1) :
         deRhamCohomology IF F 1 ⧸ fluxGroup σ) := by
+  have hdα (k) (x : M) : ∀ η₁ ∈ (mfderiv IM IB proj x).ker, ∀ η₂ ∈ (mfderiv IM IB proj x).ker,
+      mextDeriv (α k).val x ![η₁, η₂] = 0 := fun _ hη₁ _ hη₂ ↦
+    A.mextDeriv_apply_eq_zero_of_isClosed hA
+      ((SmoothForm.isClosed_def _).2 ((mem_closedForms IF _).1 (hα k (proj x) (proj x) _).1))
+      (Fin.forall_fin_two.2 ⟨hη₁, hη₂⟩)
+  have h' := (hvc.add_sum_wedge_mpullback hA.contMDiff_proj Finset.univ _
+    fun k _ ↦ hdα k).isSymplectic hfp hA hD'
+      (hr.add_sum_wedge_mpullback one_ne_zero hA.contMDiff_proj Finset.univ _ α)
   have hb₀ : γ 0 ∈ (A.trivAt b₀).baseSet := hγ₀ ▸ A.mem_baseSet_trivAt b₀
   obtain ⟨Φ, hΦ⟩ := (MapFiber.Atlas.hasSymplecticTrivializationsAlongLoops_def ..).1 hL γ hγ hγp
   obtain ⟨Ψ, hΨ, h₀⟩ := hΦ.exists_apply_zero_eq b₀ hb₀
@@ -180,17 +184,10 @@ theorem IsSymplectic.exists_isHamiltonian_of_lift [SigmaCompactSpace B]
   -- Their exterior derivatives vanish on pairs of vertical vectors, since their pull-backs to the
   -- fibres are closed.
   have hdα (k) (x : M) : ∀ η₁ ∈ (mfderiv IM IB proj x).ker, ∀ η₂ ∈ (mfderiv IM IB proj x).ker,
-      mextDeriv (α k).val x ![η₁, η₂] = 0 := fun η₁ hη₁ η₂ hη₂ ↦ by
-    obtain ⟨hcl, -⟩ := hα k (proj x) (proj x) (A.mem_baseSet_trivAt _)
-    refine (A.trivAt (proj x)).mextDeriv_apply_eq_zero_of_mextDeriv_mpullback
-      (hA.mdifferentiable_trivAt (by simp) _) ((hA.contMDiffOn_trivAt_symm _).of_le (by simp))
-      ((isSmoothBundleForm_def 1 _).2 ((α k).isSmoothForm.of_le (by simp)).contMDiff)
-      (A.mem_baseSet_trivAt (proj x))
-      (by
-        rw [← SmoothForm.coe_mpullback _ ((A.trivAt (proj x)).contMDiff_fiberInclusionMap
-          (hA.contMDiffOn_trivAt_symm _) _)]
-        exact (mem_closedForms IF _).1 hcl) ?_
-    exact Fin.forall_fin_two.2 ⟨hη₁, hη₂⟩
+      mextDeriv (α k).val x ![η₁, η₂] = 0 := fun _ hη₁ _ hη₂ ↦
+    A.mextDeriv_apply_eq_zero_of_isClosed hA
+      ((SmoothForm.isClosed_def _).2 ((mem_closedForms IF _).1 (hα k (proj x) (proj x) _).1))
+      (Fin.forall_fin_two.2 ⟨hη₁, hη₂⟩)
   -- The form `τ'` restricts to `σ` and is vertically closed, so its connection is symplectic.
   have hr' := hr.add_sum_wedge_mpullback one_ne_zero hA.contMDiff_proj Finset.univ
     (fun k ↦ (b k).val) α
@@ -203,14 +200,10 @@ theorem IsSymplectic.exists_isHamiltonian_of_lift [SigmaCompactSpace B]
     (hS'.isHamiltonian_iff_forall_loop_at_holonomyFlux_eq_zero hfp hA hL hσ.isNondegenerate b₀).2
       fun γ hγ hγp hγ₀ ↦ ?_⟩
   -- The restriction of `γ` to `[0, 1]`, a loop at `b₀`.
-  let q : Path b₀ b₀ :=
-    { toFun := fun t ↦ γ t
-      continuous_toFun := hγ.continuous.comp continuous_subtypeVal
-      source' := by simpa using hγ₀
-      target' := by simpa [hγp.eq] using hγ₀ }
-  have hq : ∀ t : unitInterval, q t = γ t := fun _ ↦ rfl
+  let q : Path b₀ b₀ := (Function.Periodic.loop hγp hγ.continuous 0).cast hγ₀.symm hγ₀.symm
+  have hq : ∀ t : unitInterval, q t = γ t := fun t ↦ by simp [q, Function.Periodic.loop_apply]
   -- The holonomy flux of `τ` along `γ` is the class of `g [γ]`, and that of `τ'` loses it.
-  rw [hS.holonomyFlux_add_sum_wedge hfp hA hL hr hvc (fun k ↦ (b k).prop) hα hdα hS' hγ hγp hγ₀,
+  rw [hS.holonomyFlux_add_sum_wedge hfp hA hL hr hvc (fun k ↦ (b k).prop) hα hγ hγp hγ₀,
     ← holonomyFluxHom_loopClass hA hG hσ hL hτ hr hγ hγp hq, ← hg, AddMonoidHom.comp_apply,
     QuotientAddGroup.mk'_apply, ← QuotientAddGroup.mk_sub, hb]
   simp only [homologyPeriodHom_loopClass,
