@@ -77,7 +77,7 @@ relation is reflexive and symmetric, and it is not claimed here to be transitive
 * `SymplecticGeometry.IsWeinsteinHomotopy.of_isCompact`: on a compact manifold, every smooth
   family of Weinstein structures is a Weinstein homotopy.
 * `SymplecticGeometry.IsWeinsteinStructure.isWeinsteinHomotopy_of_eqOn_compl`: a smooth family of
-  Weinstein structures with the form and the field fixed, whose functions change only on a closed
+  Weinstein structures with the form fixed, whose functions change only on a closed
   set where their values stay bounded above, is a Weinstein homotopy; a time-independent barrier
   of regular values of the fixed function above that bound is one for the family.
 * `SymplecticGeometry.IsWeinsteinHomotopy.trans_of_isRegularValue`: two Weinstein homotopies whose
@@ -491,19 +491,21 @@ theorem of_isCompact [CompactSpace M] (hω : IsSmoothFamily (𝓡∂ 1) ω)
 
 end IsWeinsteinHomotopy
 
-/-- **Changing the function of a Weinstein structure on a closed set.** Let `(ω, X, f)` be a
-Weinstein structure and `G t`, `t ∈ [0, 1]`, a family of functions, jointly smooth in `t` and the
-point, such that each `(ω, X, G t)` is a Weinstein structure and each `G t` equals `f` off a
-closed set `C`. If the values of every `G t` on `C` lie in a set `S` that is bounded above, then
-`(ω, X, G t)` is a Weinstein homotopy with the form and the field fixed, and every regular value of
-`f` outside `S` is a regular value of every `G t`. -/
+/-- **Changing the field, and the function on a closed set, of a Weinstein structure.** Let
+`(ω, X, f)` be a Weinstein structure, and `Y t` and `G t`, `t ∈ [0, 1]`, families of fields and of
+functions, each jointly smooth in `t` and the point, such that each `(ω, Y t, G t)` is a Weinstein
+structure and each `G t` equals `f` off a closed set `C`. If the values of every `G t` on `C` lie
+in a set `S` that is bounded above, then `(ω, Y t, G t)` is a Weinstein homotopy with the form
+fixed, and every regular value of `f` outside `S` is a regular value of every `G t`. -/
 theorem IsWeinsteinStructure.isWeinsteinHomotopy_of_eqOn_compl {ω : SmoothTwoForm 𝓘(ℝ, E) M}
     {X : (x : M) → TangentSpace 𝓘(ℝ, E) x} {f : M → ℝ} (hW : IsWeinsteinStructure ω X f)
-    {G : unitInterval → M → ℝ}
+    {Y : unitInterval → (x : M) → TangentSpace 𝓘(ℝ, E) x} {G : unitInterval → M → ℝ}
+    (hY : ContMDiff ((𝓡∂ 1).prod 𝓘(ℝ, E)) 𝓘(ℝ, E).tangent (⊤ : ℕ∞)
+      fun p : unitInterval × M ↦ (⟨p.2, Y p.1 p.2⟩ : TangentBundle 𝓘(ℝ, E) M))
     (hG : ContMDiff ((𝓡∂ 1).prod 𝓘(ℝ, E)) 𝓘(ℝ) (⊤ : ℕ∞) fun p : unitInterval × M ↦ G p.1 p.2)
-    (hWG : ∀ t, IsWeinsteinStructure ω X (G t)) {C : Set M} (hC : IsClosed C)
+    (hWG : ∀ t, IsWeinsteinStructure ω (Y t) (G t)) {C : Set M} (hC : IsClosed C)
     (hGC : ∀ t, EqOn (G t) f Cᶜ) {S : Set ℝ} (hS : BddAbove S) (hGS : ∀ t, G t '' C ⊆ S) :
-    IsWeinsteinHomotopy (fun _ ↦ ω) (fun _ ↦ X) G ∧
+    IsWeinsteinHomotopy (fun _ ↦ ω) Y G ∧
       ∀ c, IsRegularValue 𝓘(ℝ, E) 𝓘(ℝ) f c → c ∉ S →
         ∀ t, IsRegularValue 𝓘(ℝ, E) 𝓘(ℝ) (G t) c := by
   have hreg (c : ℝ) (hc : IsRegularValue 𝓘(ℝ, E) 𝓘(ℝ) f c) (hcS : c ∉ S) (t : unitInterval) :
@@ -512,7 +514,7 @@ theorem IsWeinsteinStructure.isWeinsteinHomotopy_of_eqOn_compl {ω : SmoothTwoFo
   -- A time-independent barrier of regular values of `f` above `S`.
   obtain ⟨b, hb, hb', hbS, hbreg⟩ :=
     hW.isGeneralizedMorse.exists_strictMono_isRegularValue_notMem hW.isProperMap hS
-  exact ⟨⟨isSmoothFamily_const ω, hW.contMDiff_field.comp contMDiff_snd, hG, hWG,
+  exact ⟨⟨isSmoothFamily_const ω, hY, hG, hWG,
     ⟨_, isRegularBarrier_const hb hb' fun k ↦ hreg _ (hbreg k) (hbS k)⟩⟩, hreg⟩
 
 section FixedBarrier
