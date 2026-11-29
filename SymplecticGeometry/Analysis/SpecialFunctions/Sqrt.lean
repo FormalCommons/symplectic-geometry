@@ -16,6 +16,8 @@ import TauCeti.Analysis.Real.Sqrt
 /-!
 # Derivatives of the square root
 
+* `differentiableAt_sqrt_iff`: where `f x > 0`, the map `y ↦ √(f y)` is differentiable at `x`
+  if and only if `f` is.
 * `deriv_sqrt'`: the `deriv` of `y ↦ √(f y)` at `x` is `deriv f x / (2 √(f x))` for every
   `f : ℝ → ℝ` and every `x`, which is Mathlib's `deriv_sqrt` without its hypotheses
   `DifferentiableAt ℝ f x` and `f x ≠ 0`.
@@ -46,10 +48,19 @@ import TauCeti.Analysis.Real.Sqrt
 public section
 
 open Filter Topology in
+/-- Where `f x > 0`, the map `y ↦ √(f y)` is differentiable at `x` if and only if `f` is. -/
+theorem differentiableAt_sqrt_iff {f : ℝ → ℝ} {x : ℝ} (hx : 0 < f x) :
+    DifferentiableAt ℝ (fun y ↦ √(f y)) x ↔ DifferentiableAt ℝ f x := by
+  refine ⟨fun hs ↦ ?_, fun hf ↦ hf.sqrt hx.ne'⟩
+  have hev : (fun y ↦ √(f y) ^ 2) =ᶠ[𝓝 x] f := by
+    filter_upwards [hs.continuousAt.eventually (lt_mem_nhds (Real.sqrt_pos.2 hx))] with y hy
+    exact Real.sq_sqrt (Real.sqrt_pos.1 hy).le
+  exact (hs.pow 2).congr_of_eventuallyEq hev.symm
+
+open Filter in
 /-- The derivative of `y ↦ √(f y)` at `x` is `f'(x) / (2 √(f x))`, for every `f : ℝ → ℝ` and
-every `x`. This is Mathlib's `deriv_sqrt` without its hypotheses: where `f x ≤ 0` both sides
-are `0`, since `x` is a local minimum of `y ↦ √(f y)` and `√(f x) = 0`; where `f x > 0` and
-`f` is not differentiable at `x`, neither is `y ↦ √(f y)`, and both sides are `0` again. -/
+every `x`. This is Mathlib's `deriv_sqrt` without its hypotheses: both sides are `0` where
+`f x ≤ 0`, and where `f` is not differentiable at `x`. -/
 theorem deriv_sqrt' (f : ℝ → ℝ) (x : ℝ) :
     deriv (fun y ↦ √(f y)) x = deriv f x / (2 * √(f x)) := by
   rcases le_or_gt (f x) 0 with h | h
@@ -58,12 +69,8 @@ theorem deriv_sqrt' (f : ℝ → ℝ) (x : ℝ) :
     rw [hmin.deriv_eq_zero, Real.sqrt_eq_zero'.2 h, mul_zero, div_zero]
   by_cases hf : DifferentiableAt ℝ f x
   · exact deriv_sqrt hf h.ne'
-  have hs : ¬DifferentiableAt ℝ (fun y ↦ √(f y)) x := fun hs ↦ hf <| by
-    have hev : (fun y ↦ √(f y) ^ 2) =ᶠ[𝓝 x] f := by
-      filter_upwards [hs.continuousAt.eventually (lt_mem_nhds (Real.sqrt_pos.2 h))] with y hy
-      exact Real.sq_sqrt (Real.sqrt_pos.1 hy).le
-    exact (hs.pow 2).congr_of_eventuallyEq hev.symm
-  rw [deriv_zero_of_not_differentiableAt hs, deriv_zero_of_not_differentiableAt hf, zero_div]
+  rw [deriv_zero_of_not_differentiableAt (mt (differentiableAt_sqrt_iff h).1 hf),
+    deriv_zero_of_not_differentiableAt hf, zero_div]
 
 namespace Real
 
@@ -84,9 +91,8 @@ theorem hasDerivAt_sqrt_mul_sq_add {a c r : ℝ} (h : a * r ^ 2 + c ≠ 0) :
 `a r² + c ≤ 0` both sides are `0`. -/
 theorem deriv_sqrt_mul_sq_add (a c r : ℝ) :
     deriv (fun r ↦ √(a * r ^ 2 + c)) r = a * r / √(a * r ^ 2 + c) := by
-  have hq : HasDerivAt (fun r ↦ a * r ^ 2 + c) (a * (2 * r)) r := by
-    simpa using ((hasDerivAt_pow 2 r).const_mul a).add_const c
-  rw [deriv_sqrt', hq.deriv, mul_left_comm, mul_div_mul_left _ _ two_ne_zero]
+  simp [deriv_sqrt']
+  ring
 
 /-- The map `r ↦ √(a r² - c)` has derivative `a r / √(a r² - c)` at each `r` with
 `a r² - c ≠ 0`. -/
