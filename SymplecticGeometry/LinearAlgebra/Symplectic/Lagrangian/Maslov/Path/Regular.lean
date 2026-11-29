@@ -16,6 +16,7 @@ import TauCeti.Analysis.Matrix.ContDiff
 import TauCeti.Geometry.Manifold.Instances.Icc.CollaredSmoothTransition
 import SymplecticGeometry.LinearAlgebra.Symplectic.Lagrangian.Maslov.Path.Naturality
 import SymplecticGeometry.LinearAlgebra.Matrix.Rank
+import SymplecticGeometry.Topology.Homotopy.Path
 import SymplecticGeometry.Analysis.Calculus.Deriv.Matrix
 import Mathlib.RingTheory.Flat.TorsionFree
 
@@ -233,7 +234,7 @@ private theorem IsRegularFrame.exists_flat {Λ Λ' : ℒ ι} {γ : Path Λ Λ'} 
       (Z' =ᶠ[𝓝 0] fun _ ↦ Z' 0) ∧ (Z' =ᶠ[𝓝 1] fun _ ↦ Z' 1) := by
   have hφ0 : collaredSmoothTransition 0 = 0 := collaredSmoothTransition_zero
   have hφ1 : collaredSmoothTransition 1 = 1 := collaredSmoothTransition_one
-  refine ⟨_, _, ⟨Path.Homotopy.reparam γ _ _ (Subtype.ext hφ0) (Subtype.ext hφ1)⟩,
+  refine ⟨_, _, Path.Homotopic.reparam γ _ _ (Subtype.ext hφ0) (Subtype.ext hφ1),
     h.reparam (contDiff_collaredSmoothTransition le_rfl) (fun t ↦ collaredSmoothTransition_mem t)
       hφ0 hφ1 fun t ht ↦ ?_, ?_, ?_⟩
   · refine (deriv_collaredSmoothTransition_pos (fun h0 ↦ ht ?_) (fun h1 ↦ ht ?_)).ne'
@@ -253,7 +254,7 @@ private theorem IsRegularFrame.exists_flat_one {Λ Λ' : ℒ ι} {γ : Path Λ �
       (Z' =ᶠ[𝓝 1] fun _ ↦ Z' 1) := by
   have hφ0 : startReparam 0 = 0 := by simp [startReparam]
   have hφ1 : startReparam 1 = 1 := by simp [startReparam]
-  refine ⟨_, _, ⟨Path.Homotopy.reparam γ _ _ (Subtype.ext hφ0) (Subtype.ext hφ1)⟩,
+  refine ⟨_, _, Path.Homotopic.reparam γ _ _ (Subtype.ext hφ0) (Subtype.ext hφ1),
     h.reparam contDiff_startReparam (fun t ↦ startReparam_mem t.property) hφ0 hφ1
       fun t ht ↦ ?_, ?_⟩
   · have ht0 : t = 0 := by

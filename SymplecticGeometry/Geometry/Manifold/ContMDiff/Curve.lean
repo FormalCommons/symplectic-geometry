@@ -141,7 +141,7 @@ theorem homotopic_trans_of_apply_eq_curveConcat_comp_smoothTransition [Topologic
     r.Homotopic (p₁.trans p₂) := by
   obtain rfl : r = _ := Path.ext <| funext fun t ↦
     (hr t).trans (curveConcat_comp_smoothTransition_apply_eq_trans_reparam hp₁ hp₂ t)
-  exact ⟨(Path.Homotopy.reparam _ _ _ _ _).symm⟩
+  exact (Path.Homotopic.reparam _ _ _ _ _).symm
 
 end Concat
 
