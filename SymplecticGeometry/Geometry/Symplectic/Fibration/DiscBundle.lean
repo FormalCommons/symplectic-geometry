@@ -14,6 +14,7 @@ import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Pullback.Smooth
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Smooth
 import SymplecticGeometry.Topology.Algebra.Module.Alternating.Basic
 import TauCeti.Geometry.Manifold.ContMDiffMap.Basic
+import TauCeti.Geometry.Manifold.MFDeriv.Prod
 
 /-!
 # The model form on the total space of a complex line bundle of weight `k`
@@ -196,7 +197,7 @@ variable {α : SmoothForm (IB.prod (𝓡 1)) (ManifoldTotalSpace Circle Q) ℝ 1
 omit [FiniteDimensional ℝ EB] [IB.Boundaryless] [∀ b, MulAction Circleᵐᵒᵖ (Q b)]
   [PrincipalBundle Circle Q] in
 /-- On `Q × ℝ`, read in `Q × ℂ` through the real line, the pairing `⟨μ, A⟩` of the moment map
-with `A = α ξ₀` is `(k r² / 2) α`. -/
+with the `𝔤`-valued form `α · circleLieGenerator` is `(k r² / 2) α`. -/
 private theorem mpullback_prodMap_realLine_momentPairing :
     SmoothForm.mpullback (Prod.map id (realLine k))
         (contMDiff_id.prodMap (realLine k).contMDiff)
@@ -207,20 +208,18 @@ private theorem mpullback_prodMap_realLine_momentPairing :
       SmoothForm.funSMulₗ ((2⁻¹ : ℝ) • ContMDiffMap.snd ^ 2)
         (SmoothForm.mpullback Prod.fst contMDiff_fst ((k : ℝ) • α)) := by
   refine Subtype.ext (funext fun p ↦ ContinuousAlternatingMap.ext_fin_one fun w ↦ ?_)
-  -- Both maps act on the first component of `w` as the identity; the two `rfl` read the
-  -- product of the differentials as the differential on the product.
+  -- Both maps act on the first component of `w` as the identity.
   have h1 : (mfderiv ((IB.prod (𝓡 1)).prod 𝓘(ℝ)) ((IB.prod (𝓡 1)).prod 𝓘(ℝ, PowerModel k))
       (Prod.map id (realLine k)) p w).1 = w.1 := by
-    rw [mfderiv_prodMap mdifferentiableAt_id ((realLine k).contMDiff.mdifferentiableAt (n := ∞)
-      (by simp)), mfderiv_id]
-    rfl
-  have h2 : mfderiv ((IB.prod (𝓡 1)).prod 𝓘(ℝ)) (IB.prod (𝓡 1)) Prod.fst p w = w.1 := by
-    rw [mfderiv_fst]
-    rfl
+    rw [mfderiv_prodMap_apply_fst ((realLine k).contMDiff.mdifferentiableAt (n := ∞) (by simp))]
+    -- `ContinuousLinearMap.id_apply` cannot be rewritten here: its domain is the model space,
+    -- which is the tangent space only by definition, but the identity map applies as the identity.
+    exact DFunLike.congr_fun mfderiv_id w.1
+  have h2 : mfderiv ((IB.prod (𝓡 1)).prod 𝓘(ℝ)) (IB.prod (𝓡 1)) Prod.fst p w = w.1 :=
+    mfderiv_fst_apply p w
   rw [SmoothForm.mpullback_apply_one, momentPairing_apply, h1, SmoothForm.coe_funSMulₗ,
     ContinuousAlternatingMap.smul_apply, SmoothForm.mpullback_apply_one, h2]
-  simp [toSpanSingleton_circleLieGenerator_apply, PowerModel.momentMap_apply,
-    circlePeriodOneCoord_circleLieGenerator, realLine_apply, ContMDiffMap.snd_apply]
+  simp [toSpanSingleton_circleLieGenerator_apply, realLine_apply]
   field_simp
 
 variable [∀ b, Nonempty (Q b)]
@@ -228,9 +227,9 @@ variable [∀ b, Nonempty (Q b)]
 /-- **The model form in polar coordinates.** For `k ≠ 0`, a circle connection form `α` on `Q`
 and a two-form `τ` on `B`, let `S` be the bundle of unitary frames of `PowerBundle Q k`, with its
 connection form `A_S = sphereConnectionForm hα k`. The pull-back of the model form
-`modelForm k τ _`, for the connection form `α ξ₀`, along the polar coordinates
-`(φ, r) ↦ r • φ 1` of `Bundle.sphereScale` is `p^* τ + d ((r² / 2) A_S)` on `S × ℝ`, where `p` is
-the projection of `S × ℝ` to `B` and `r` the coordinate of `ℝ`.
+`modelForm k τ _`, for the `𝔤`-valued connection form `α · circleLieGenerator`, along the polar
+coordinates `(φ, r) ↦ r • φ 1` of `Bundle.sphereScale` is `p^* τ + d ((r² / 2) A_S)` on `S × ℝ`,
+where `p` is the projection of `S × ℝ` to `B` and `r` the coordinate of `ℝ`.
 
 The case `k = 0`, where `PowerBundle Q 0` is trivial, is left out. -/
 theorem mpullback_sphereScale_modelForm (hk : k ≠ 0) (hα : IsCircleConnectionForm α)
@@ -271,7 +270,7 @@ theorem mpullback_sphereScale_modelForm (hk : k ≠ 0) (hα : IsCircleConnection
   refine congrArg₂ (· + ·) (SmoothForm.mpullback_congr _ _ (funext fun p ↦ by simp) τ)
     (congrArg (fun g ↦ mextDerivₗ _ 1 (SmoothForm.funSMulₗ g _)) (ContMDiffMap.ext fun p ↦ ?_))
   refine Eq.trans ?_ (ContMDiffMap.comp_apply _ _ p).symm
-  simp [ContMDiffMap.snd_apply]
+  simp
 
 end Polar
 
