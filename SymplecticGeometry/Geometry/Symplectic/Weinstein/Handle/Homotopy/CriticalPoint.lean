@@ -79,8 +79,8 @@ Then `SymplecticGeometry.IsWeinsteinStructure.exists_isWeinsteinHomotopy_field_e
 field to it with `f` fixed, and
 `SymplecticGeometry.IsWeinsteinStructure.exists_isWeinsteinHomotopy_function_eq_nhds` moves the
 function to the quadratic model with that field fixed; the two are glued at the barriers of `f`
-(`SymplecticGeometry.IsWeinsteinHomotopy.trans_of_isRegularValue`). Every field along the way is
-gradient-like for `f`, so its zeros are the critical points of `f`, which are the zeros of `X`.
+(`SymplecticGeometry.IsWeinsteinHomotopy.trans_function_of_eqOn_compl`). Every field along the way
+is gradient-like for `f`, so its zeros are the critical points of `f`, which are the zeros of `X`.
 
 ## One piece of a path of linear fields
 
@@ -102,8 +102,8 @@ So `SymplecticGeometry.IsWeinsteinStructure.exists_isWeinsteinHomotopy_field_eq_
 field to it with `f` fixed, and then
 `SymplecticGeometry.IsWeinsteinStructure.exists_isWeinsteinHomotopy_function_eq_nhds` moves the
 function to the model of `Q` with that field fixed. The two are glued at the barriers of `f`
-(`SymplecticGeometry.IsWeinsteinHomotopy.trans_of_isRegularValue`). Every field along the way is
-gradient-like for `f`, so its zeros in `U` are the critical points of `f` there, that is `p`.
+(`SymplecticGeometry.IsWeinsteinHomotopy.trans_function_of_eqOn_compl`). Every field along the way
+is gradient-like for `f`, so its zeros in `U` are the critical points of `f` there, that is `p`.
 
 ## From the linear model back to a local structure
 
@@ -376,37 +376,20 @@ theorem exists_isWeinsteinHomotopy_mpullback_eventuallyEq_fderiv_apply_sub [T2Sp
       (isGradientLikeAt_add_apply_sub_apply_sub_div_two_of_mpullback_eventuallyEq he hpe hBs hY1e
         hc hcB (f p)) (by simp [f']) hε
   -- Glue the two at the barriers of `f`.
-  obtain ⟨hH, hHreg⟩ := hYW.trans_of_isRegularValue hFW rfl rfl hF0.symm hW.isGeneralizedMorse
-    hW.isProperMap bddAbove_Ioo (fun c hc _ _ ↦ hc) hFreg
-  -- Each field of the glued family is one of `Y`, and each function is `f` or one of `F`.
-  have hslY (t : unitInterval) : ∃ s, collaredConcat Y (fun _ ↦ Y 1) t = Y s :=
-    (exists_collaredConcat_eq Y _ t).elim id fun ⟨_, h⟩ ↦ ⟨1, h⟩
-  have hslF (t : unitInterval) :
-      collaredConcat (fun _ ↦ f) F t = f ∨ ∃ s, collaredConcat (fun _ ↦ f) F t = F s :=
-    (exists_collaredConcat_eq _ F t).imp (fun ⟨_, h⟩ ↦ h) id
+  have hfV : f '' C ⊆ Ioo (f p - ε) (f p + ε) := image_subset_iff.2 fun x hx ↦ hVf (hCV hx)
+  obtain ⟨hH, hslY, -, hHC, hHim, hHreg⟩ := hYW.trans_function_of_eqOn_compl hFW hF0 bddAbove_Ioo
+    hCX (fun t x hx ↦ hFK t x hx) hfV hFim hFreg
   refine ⟨C ∪ K, hC.union hK, union_subset (hCV.trans hVU) (hKV.trans hVU),
-    collaredConcat Y (fun _ ↦ Y 1), collaredConcat (fun _ ↦ f) F, ?_,
-    (collaredConcat_zero _ _).trans hY0, collaredConcat_zero _ _, fun t x hx ↦ ?_, ?_, ?_,
-    fun t ↦ ?_, hHreg, fun h0 t x hx hx0 ↦ ?_, hσA,
+    collaredConcat Y (fun _ ↦ Y 1), collaredConcat (fun _ ↦ f) F, hH,
+    (collaredConcat_zero _ _).trans hY0, collaredConcat_zero _ _, fun t x hx ↦ ⟨(hHC t).1 hx,
+    (hHC t).2 hx⟩, ?_, ?_, hHim, hHreg,
+    fun h0 t x hx hx0 ↦ ?_, hσA,
     hXf.finrank_stableSubspace_eq_manifoldMorseIndex_of_mem_maximalAtlas hpf he hpe hAd,
     c, hc, hcB⟩
-  · simpa only [collaredConcat_const] using hH
-  · obtain ⟨s, h1⟩ := hslY t
-    refine ⟨h1 ▸ hCX s fun h ↦ hx (.inl h), ?_⟩
-    obtain h2 | ⟨s', h2⟩ := hslF t <;> rw [h2]
-    exact hFK s' x fun h ↦ hx (.inr h)
   · rw [collaredConcat_one]
     exact hY1e
   · rw [collaredConcat_one]
     exact hF1
-  · rintro _ ⟨x, hx, rfl⟩
-    have hxV : x ∈ V := hx.elim (fun h ↦ hCV h) fun h ↦ hKV h
-    obtain h2 | ⟨s, h2⟩ := hslF t <;> rw [h2]
-    · exact hVf hxV
-    · by_cases hxK : x ∈ K
-      · exact hFim s ⟨x, hxK, rfl⟩
-      · rw [hFK s x hxK]
-        exact hVf hxV
   · -- Every field of the family is gradient-like for `f`, so its zeros are those of `X`.
     have hzero (s : unitInterval) (h : Y s x = 0) : x = p :=
       h0 x hx ((hW.isGradientLike.isGradientLikeAt x).eq_zero_iff.2
@@ -516,37 +499,25 @@ theorem exists_isWeinsteinHomotopy_mpullback_eventuallyEq_apply_sub [T2Space M]
     hW1.exists_isWeinsteinHomotopy_function_eq_nhds hpc V.isOpen hpV hf'
       (hgl Q hQ hc' hcQ hY1e) (by simp [f']) hε
   -- Glue the two at the barriers of `f`.
-  obtain ⟨hH, hHreg⟩ := hYW.trans_of_isRegularValue hFW rfl rfl hF0.symm hW.isGeneralizedMorse
-    hW.isProperMap bddAbove_Ioo (fun c hc _ _ ↦ hc) hFreg
+  have hfV : f '' C ⊆ Ioo (f p - ε) (f p + ε) := image_subset_iff.2 fun x hx ↦ hVf (hCV hx)
+  obtain ⟨hH, hslY, -, hHC, hHim, hHreg⟩ := hYW.trans_function_of_eqOn_compl hFW hF0 bddAbove_Ioo
+    hCX (fun t x hx ↦ hFK t x hx) hfV hFim hFreg
   -- Every field of the family is gradient-like for `f`, so its zeros in `U` are `p`.
   have hzero (s : unitInterval) (x : M) (hx : x ∈ U) (h0 : Y s x = 0) : x = p :=
     hcrit x hx ((hYW.isWeinsteinStructure s).isGradientLike.eq_zero_iff.1 h0)
   refine ⟨C ∪ K, hC.union hK, union_subset (hCV.trans hVU) (hKV.trans hVU),
-    collaredConcat Y (fun _ ↦ Y 1), collaredConcat (fun _ ↦ f) F, ?_,
-    (collaredConcat_zero _ _).trans hY0, collaredConcat_zero _ _, fun t x hx ↦ ?_,
-    fun t x hx h0 ↦ ?_, fun x hx hx' ↦ ?_, ?_, ?_, fun t ↦ ?_, hHreg⟩
-  · simpa only [collaredConcat_const] using hH
-  · constructor
-    · obtain ⟨s, h⟩ | ⟨-, h⟩ := exists_collaredConcat_eq Y (fun _ ↦ Y 1) t <;> rw [h]
-      exacts [hCX s fun h ↦ hx (.inl h), hCX 1 fun h ↦ hx (.inl h)]
-    · obtain ⟨-, h⟩ | ⟨s, h⟩ := exists_collaredConcat_eq (fun _ ↦ f) F t <;> rw [h]
-      exact hFK s x fun h ↦ hx (.inr h)
-  · obtain ⟨s, h⟩ | ⟨-, h⟩ := exists_collaredConcat_eq Y (fun _ ↦ Y 1) t <;> rw [h] at h0
-    exacts [hzero s x hx h0, hzero 1 x hx h0]
+    collaredConcat Y (fun _ ↦ Y 1), collaredConcat (fun _ ↦ f) F, hH,
+    (collaredConcat_zero _ _).trans hY0, collaredConcat_zero _ _,
+    fun t x hx ↦ ⟨(hHC t).1 hx, (hHC t).2 hx⟩, fun t x hx h0 ↦ ?_, fun x hx hx' ↦ ?_, ?_, ?_,
+    hHim, hHreg⟩
+  · obtain ⟨s, h⟩ := hslY t
+    exact hzero s x hx (h ▸ h0)
   · rw [collaredConcat_one] at hx'
     exact hzero 1 x hx ((hFW.isWeinsteinStructure 1).isGradientLike.eq_zero_iff.2 hx')
   · rw [collaredConcat_one]
     exact hY1e
   · rw [collaredConcat_one]
     exact hF1
-  · rintro _ ⟨x, hx, rfl⟩
-    have hxV : x ∈ V := hx.elim (fun h ↦ hCV h) fun h ↦ hKV h
-    obtain ⟨-, h⟩ | ⟨s, h⟩ := exists_collaredConcat_eq (fun _ ↦ f) F t <;> rw [h]
-    · exact hVf hxV
-    · by_cases hxK : x ∈ K
-      · exact hFim s ⟨x, hxK, rfl⟩
-      · rw [hFK s x hxK]
-        exact hVf hxV
 
 /-- **From the linear model at a critical point back to a local structure.** Let `(ω, X, f)` be a
 Weinstein structure on a Hausdorff manifold, `U ⊆ M` open with `p ∈ U`, and `e` a chart of the

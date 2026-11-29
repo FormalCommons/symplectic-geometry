@@ -75,9 +75,9 @@ on `N` it equals `X`. The proof then has two steps:
    `SymplecticGeometry.IsWeinsteinStructure.exists_isWeinsteinHomotopy_function_eq_nhdsSet`
    (Proposition 9.23 of the book, along a disc), on the open set of step 1 intersected with `N`.
 
-They are glued by `SymplecticGeometry.IsWeinsteinHomotopy.trans_of_isRegularValue`, at barriers
-of regular values of `f` above the thickening; it also keeps every regular value of `f` off the
-thickening regular for each function of the glued family.
+They are glued by `SymplecticGeometry.IsWeinsteinHomotopy.trans_function_of_eqOn_compl`, at
+barriers of regular values of `f` above the thickening; it also keeps every regular value of `f`
+off the thickening regular for each function of the glued family.
 
 The Moser step applies `TauCeti.SmoothEmbedding.exists_diffeotopy_fix_eventually_mpullback_eq` on
 the manifold `U`, with the disc as the compact set and `ι '' sphere 0 1 ∪ {p}` as the closed set
@@ -211,45 +211,21 @@ theorem exists_isWeinsteinHomotopy_field_function_eq_nhdsSet_of_subset_stableSet
         (Eventually.mono (hV.mem_nhds (hΔV hx)) fun y hy ↦ hY1V hy))
       hf'Δ (fun x hx ↦ hf'N x ⟨hU₀ hx.1.1, hx.2.2⟩) hε
   -- Glue the two steps at the barriers of `f` above the thickening, which is bounded above.
-  obtain ⟨hH, hHreg⟩ := hY.trans_of_isRegularValue hG rfl rfl hG0.symm hW.isGeneralizedMorse
-    hW.isProperMap ((hΔc.image hf.continuous).isBounded.thickening (δ := ε)).bddAbove
-    (fun c hc _ _ ↦ hc) hreg
-  rw [collaredConcat_const] at hH
-  set Xt := collaredConcat Y fun _ ↦ Y 1
-  set ft := collaredConcat (fun _ ↦ f) G
-  -- Every `Xt t` is some `Y s`, and every `ft t` is `f` or some `G s`.
-  have hXt (t : unitInterval) : ∃ s, Xt t = Y s :=
-    (exists_collaredConcat_eq Y (fun _ ↦ Y 1) t).elim id fun ⟨_, h⟩ ↦ ⟨1, h⟩
-  have hft (t : unitInterval) : ft t = f ∨ ∃ s, ft t = G s :=
-    (exists_collaredConcat_eq (fun _ ↦ f) G t).imp (fun ⟨_, h⟩ ↦ h) id
   have hCU₀ : C₁ ∪ C₂ ⊆ U₀ := union_subset hC₁U fun x hx ↦ (hC₂U hx).1
-  refine ⟨Xt, ft, hH, by simp [Xt, hY0], by simp [ft], C₁ ∪ C₂, hC₁.union hC₂,
-    hCU₀.trans hU₀, fun t ↦ ?_, O' ∩ N, hO'.inter hN,
-    fun x hx ↦ ⟨hLO' (.inl hx), hLN hx⟩, inter_subset_right, fun t ↦ ?_, ?_, fun t ↦ ?_,
-    fun c hc hcε t ↦ ?_⟩
-  · have hC₁' : (C₁ ∪ C₂)ᶜ ⊆ C₁ᶜ := compl_subset_compl.2 subset_union_left
-    have hC₂' : (C₁ ∪ C₂)ᶜ ⊆ C₂ᶜ := compl_subset_compl.2 subset_union_right
-    obtain ⟨s, hX⟩ := hXt t
-    rw [hX]
-    refine ⟨(hC₁X s).mono hC₁', ?_⟩
-    rcases hft t with hf | ⟨s', hf⟩ <;> rw [hf]
-    exacts [eqOn_refl _ _, (hGC s').mono hC₂']
+  obtain ⟨hH, hXt, hft, hHC, himgH, hHreg⟩ := hY.trans_function_of_eqOn_compl hG hG0
+    ((hΔc.image hf.continuous).isBounded.thickening (δ := ε)).bddAbove hC₁X hGC
+    (image_subset_iff.2 fun x hx ↦ hU₀S (hC₁U hx)) himg hreg
+  refine ⟨_, _, hH, by simp [hY0], collaredConcat_zero _ _, C₁ ∪ C₂, hC₁.union hC₂,
+    hCU₀.trans hU₀, hHC, O' ∩ N, hO'.inter hN,
+    fun x hx ↦ ⟨hLO' (.inl hx), hLN hx⟩, inter_subset_right, fun t ↦ ?_, ?_, himgH, hHreg⟩
   · obtain ⟨s, hX⟩ := hXt t
     rw [hX]
     refine ⟨(hO'X s).mono inter_subset_left, ?_⟩
     rcases hft t with hf | ⟨s', hf⟩ <;> rw [hf]
     exacts [eqOn_refl _ _, hGO s']
   · filter_upwards [hY1, hG1] with x hx hx'
-    simp only [Xt, ft, collaredConcat_one]
+    simp only [collaredConcat_one]
     exact ⟨hx, hx'⟩
-  · rintro _ ⟨x, hx, rfl⟩
-    rcases hft t with hf | ⟨s, hf⟩ <;> rw [hf]
-    · exact hU₀S (hCU₀ hx)
-    · by_cases hx₂ : x ∈ C₂
-      · exact himg s ⟨x, hx₂, rfl⟩
-      · rw [hGC s hx₂]
-        exact hU₀S (hCU₀ hx)
-  · exact hHreg c hc hcε t
 
 /-- **The Moser step along a disc in a stable set.** Let `(ω, X, f)` be a Weinstein structure on
 `M`, `p` a nondegenerate critical point of `f`, and `ι : F → M` a smooth embedding with

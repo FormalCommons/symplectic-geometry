@@ -39,12 +39,19 @@ gradient-like for `f'` near each point of `K`, has no zero on `K \ O` for an ope
 `C ⊆ U`, ends equal to `f'` near `K`, and keeps the values on `C` in the `ε`-thickening of
 `f '' K`, with the barrier condition for the regular values of `f` outside that thickening.
 
+Finally, such a change of the function is glued to a change of the field before it, with
+`SymplecticGeometry.IsWeinsteinHomotopy.trans_of_isRegularValue`, keeping track of where the glued
+family is fixed and of the values of its functions.
+
 ## Main results
 
 * `SymplecticGeometry.IsWeinsteinStructure.exists_isWeinsteinHomotopy_function_eq_nhds`: the
   homotopy of functions near a critical point, with the form and the field fixed.
 * `SymplecticGeometry.IsWeinsteinStructure.exists_isWeinsteinHomotopy_function_eq_nhdsSet`: the
   version near a compact set.
+* `SymplecticGeometry.IsWeinsteinHomotopy.trans_function_of_eqOn_compl`: a homotopy of the
+  field with the function fixed, followed by one of the function with the field fixed, glued at
+  the barriers of the function into one Weinstein homotopy that keeps the bounds of both.
 
 ## Implementation notes
 
@@ -327,6 +334,59 @@ theorem exists_isWeinsteinHomotopy_function_eq_nhdsSet [T2Space M]
     simp [hGapp, hx]
 
 end IsWeinsteinStructure
+
+/-- **Gluing a change of the field to a change of the function.** Let `t ↦ (ω, Y t, f)` be a
+Weinstein homotopy with the form and the function fixed, whose fields equal `X` off a set `C`, and
+`t ↦ (ω, Y 1, F t)` one with the form and the field fixed, starting at `F 0 = f`, whose functions
+equal `f` off a set `K`. Let `S ⊆ ℝ` be bounded above, with `f` mapping `C`, and every `F t`
+mapping `K`, into `S`, and every regular value of `f` outside `S` a regular value of every `F t`.
+
+Then the concatenation `t ↦ (ω, Xt t, ft t)` of the two is a Weinstein homotopy, every `Xt t` is
+some `Y s`, every `ft t` is `f` or some `F s`, every `Xt t` and `ft t` equals `X` and `f` off
+`C ∪ K`, every `ft t` maps `C ∪ K` into `S`, and every regular value of `f` outside `S` is a
+regular value of every `ft t`. -/
+theorem IsWeinsteinHomotopy.trans_function_of_eqOn_compl
+    {Y : unitInterval → (x : M) → TangentSpace 𝓘(ℝ, E) x} {F : unitInterval → M → ℝ}
+    {C K : Set M} {S : Set ℝ} (hY : IsWeinsteinHomotopy (fun _ ↦ ω) Y fun _ ↦ f)
+    (hF : IsWeinsteinHomotopy (fun _ ↦ ω) (fun _ ↦ Y 1) F) (hF0 : F 0 = f) (hS : BddAbove S)
+    (hYC : ∀ t, EqOn (Y t) X Cᶜ) (hFK : ∀ t, EqOn (F t) f Kᶜ) (hfC : f '' C ⊆ S)
+    (hFS : ∀ t, F t '' K ⊆ S)
+    (hreg : ∀ c, IsRegularValue 𝓘(ℝ, E) 𝓘(ℝ) f c → c ∉ S →
+      ∀ t, IsRegularValue 𝓘(ℝ, E) 𝓘(ℝ) (F t) c) :
+    IsWeinsteinHomotopy (fun _ ↦ ω) (collaredConcat Y fun _ ↦ Y 1)
+        (collaredConcat (fun _ ↦ f) F) ∧
+      (∀ t, ∃ s, collaredConcat Y (fun _ ↦ Y 1) t = Y s) ∧
+      (∀ t, collaredConcat (fun _ ↦ f) F t = f ∨ ∃ s, collaredConcat (fun _ ↦ f) F t = F s) ∧
+      (∀ t, EqOn (collaredConcat Y (fun _ ↦ Y 1) t) X (C ∪ K)ᶜ ∧
+        EqOn (collaredConcat (fun _ ↦ f) F t) f (C ∪ K)ᶜ) ∧
+      (∀ t, collaredConcat (fun _ ↦ f) F t '' (C ∪ K) ⊆ S) ∧
+      ∀ c, IsRegularValue 𝓘(ℝ, E) 𝓘(ℝ) f c → c ∉ S →
+        ∀ t, IsRegularValue 𝓘(ℝ, E) 𝓘(ℝ) (collaredConcat (fun _ ↦ f) F t) c := by
+  have hW := hY.isWeinsteinStructure 0
+  obtain ⟨hH, hHreg⟩ := hY.trans_of_isRegularValue hF rfl rfl hF0.symm hW.isGeneralizedMorse
+    hW.isProperMap hS (fun c hc _ _ ↦ hc) hreg
+  rw [collaredConcat_const] at hH
+  have hXt (t : unitInterval) : ∃ s, collaredConcat Y (fun _ ↦ Y 1) t = Y s :=
+    (exists_collaredConcat_eq Y (fun _ ↦ Y 1) t).elim id fun ⟨_, h⟩ ↦ ⟨1, h⟩
+  have hft (t : unitInterval) :
+      collaredConcat (fun _ ↦ f) F t = f ∨ ∃ s, collaredConcat (fun _ ↦ f) F t = F s :=
+    (exists_collaredConcat_eq (fun _ ↦ f) F t).imp (fun ⟨_, h⟩ ↦ h) id
+  -- `f` itself maps `C ∪ K` into `S`, since `f = F 0` on `K`.
+  have hfS : f '' (C ∪ K) ⊆ S := by
+    rw [image_union, union_subset_iff]
+    exact ⟨hfC, hF0 ▸ hFS 0⟩
+  refine ⟨hH, hXt, hft, fun t ↦ ⟨?_, ?_⟩, fun t ↦ ?_, hHreg⟩
+  · obtain ⟨s, h⟩ := hXt t
+    exact h ▸ (hYC s).mono (compl_subset_compl.2 subset_union_left)
+  · obtain h | ⟨s, h⟩ := hft t <;> rw [h]
+    exacts [eqOn_refl _ _, (hFK s).mono (compl_subset_compl.2 subset_union_right)]
+  · obtain h | ⟨s, h⟩ := hft t <;> rw [h]
+    · exact hfS
+    · rintro _ ⟨x, hx, rfl⟩
+      by_cases hxK : x ∈ K
+      · exact hFS s ⟨x, hxK, rfl⟩
+      · rw [hFK s hxK]
+        exact hfS ⟨x, hx, rfl⟩
 
 end SymplecticGeometry
 
