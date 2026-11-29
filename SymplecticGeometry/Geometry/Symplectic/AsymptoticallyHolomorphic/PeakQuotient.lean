@@ -67,6 +67,13 @@ difference.
   and a flat `∂̄` of order `k ^ (-1 / 2)`, uniformly in the centre and the section; and
   `IsAsymptoticallyHolomorphic.exists_forall_norm_reading_div_peakFunction_le`:
   in the same namespace, the same for an asymptotically holomorphic sequence.
+* `RescaledUnitaryCharts.exists_forall_jetNormAt_reading_div_peakFunction_comp_le`:
+  one order higher and in complex coordinates: for explicit bounds on the `3`-jet of the reading
+  and on the `2`-jet of its `∂̄` reading on the ball of radius `11 / 10`, the quotient read through
+  `complexToRealEuclideanIsometry ι` is `C³` with bounded `3`-jet there, and its conjugate
+  Wirtinger derivatives in the coordinate directions have `2`-jet norm of order `k ^ (-1 / 2)`.
+  These are the hypotheses of `SymplecticGeometry.exists_isRealTransverseOn_gaussianDel_sub`, up
+  to scaling.
 * `RescaledUnitaryCharts.eventually_div_four_le_transversalityQuantity_of_mul_gaussian`:
   for the metric `σ(·, J ·)`, if the reading of `s` is `q` times the Gaussian near a point `z` of
   the closed unit ball and the connection read there is bounded by `B`, then
@@ -400,6 +407,65 @@ theorem exists_forall_norm_reading_div_peakFunction_le (hρ₀ : 0 < ρ₀) (B :
     _ ≤ 2 * C₂ * B * t * ‖b‖ := by
         gcongr
         exact (norm_fderiv_le_jetNormAt le_rfl _ z).trans hdJ
+
+/-- **The quotient of a reading by the cut-off Gaussian, in complex coordinates, is `C³`-bounded
+with `C²`-small conjugate Wirtinger derivatives.** For rescaled unitary charts of radius `ρ₀ > 0`
+and every bound `B` there is `C` such that, for all large `k`, every centre `x` and every section
+`s` of `PowerBundle P k` whose reading `f` in the chart at `x` is, at each point of the ball of
+radius `11 / 10`, `C³` with `3`-jet norm at most `B`, and whose `∂̄` reading has `2`-jet norm at
+most `B * k ^ (-1 / 2)` there, the quotient `q = f / peakFunction k` read through
+`e = complexToRealEuclideanIsometry ι` satisfies, at each point `u` of the ball of radius `11 / 10`
+of `EuclideanSpace ℂ ι`: `q ∘ e` is `C³` at `u` with `3`-jet norm at most `C`, and for every `j`
+the conjugate Wirtinger derivative `y ↦ ∂̄(q ∘ e)(y) (single j 1)` has `2`-jet norm at most
+`C * k ^ (-1 / 2)` at `u`. -/
+theorem exists_forall_jetNormAt_reading_div_peakFunction_comp_le [DecidableEq ι] (hρ₀ : 0 < ρ₀)
+    (B : ℝ) :
+    ∃ C, ∀ᶠ k : ℕ in Filter.atTop, ∀ (x : M) (s : Π y, PowerBundle P k y),
+      (∀ z ∈ ball (0 : StdSpace ι) (11 / 10), ContDiffAt ℝ 3 (D.reading k x s) z ∧
+        jetNormAt ℝ 3 (D.reading k x s) z ≤ B ∧
+        jetNormAt ℝ 2 (D.dbarReading k x s) z ≤ B * (k : ℝ) ^ (-1 / 2 : ℝ)) →
+      ∀ u ∈ ball (0 : EuclideanSpace ℂ ι) (11 / 10),
+        ContDiffAt ℝ 3 ((fun y ↦ D.reading k x s y / peakFunction k y) ∘
+          complexToRealEuclideanIsometry ι) u ∧
+        jetNormAt ℝ 3 ((fun y ↦ D.reading k x s y / peakFunction k y) ∘
+          complexToRealEuclideanIsometry ι) u ≤ C ∧
+        ∀ j, jetNormAt ℝ 2 (fun y ↦ conjWirtingerDeriv
+          ((fun y ↦ D.reading k x s y / peakFunction k y) ∘ complexToRealEuclideanIsometry ι) y
+            (EuclideanSpace.single j 1)) u ≤ C * (k : ℝ) ^ (-1 / 2 : ℝ) := by
+  obtain ⟨C₁, hC₁0, hC₁⟩ := exists_jetNormAt_div_peakFunction_le (ι := ι) 3 (11 / 10)
+  obtain ⟨C₂, hC₂0, hC₂⟩ :=
+    D.exists_jetNormAt_flatDbar_reading_div_peakFunction_le hρ₀ 2 (11 / 10)
+  refine ⟨max (C₁ * B) (2 * C₂ * B), ?_⟩
+  filter_upwards [Real.eventually_lt_rpow (11 / 10) (by norm_num : (0 : ℝ) < 1 / 6), hC₂]
+    with k hk6 hk x s hs u hu
+  set e := complexToRealEuclideanIsometry ι
+  have hz : e u ∈ ball (0 : StdSpace ι) (11 / 10) := by
+    rwa [mem_ball_zero_iff, e.norm_map, ← mem_ball_zero_iff]
+  obtain ⟨hf, hfB, hdB⟩ := hs (e u) hz
+  set f := D.reading k x s
+  set q := fun y ↦ f y / peakFunction k y
+  set t := (k : ℝ) ^ (-1 / 2 : ℝ)
+  have ht : 0 ≤ t := by positivity
+  have hz' : ‖e u‖ ≤ 11 / 10 := (mem_ball_zero_iff.1 hz).le
+  have hq : q =ᶠ[𝓝 (e u)] fun y ↦ f y * Real.exp (‖y‖ ^ 2 / 4) :=
+    div_peakFunction_eventuallyEq k f (hz'.trans_lt hk6)
+  have hqC : ContDiffAt ℝ 3 q (e u) :=
+    (hf.mul contDiff_ofReal_exp_norm_sq_div_four.contDiffAt).congr_of_eventuallyEq hq
+  refine ⟨hqC.comp u e.contDiff.contDiffAt, ?_, fun j ↦ ?_⟩
+  · rw [jetNormAt_comp_linearIsometryEquiv]
+    calc jetNormAt ℝ 3 q (e u) ≤ C₁ * jetNormAt ℝ 3 f (e u) := hC₁ k f hz' hk6 hf
+      _ ≤ C₁ * B := by gcongr
+      _ ≤ _ := le_max_left _ _
+  · calc _ ≤ ‖(EuclideanSpace.single j 1 : EuclideanSpace ℂ ι)‖ *
+          jetNormAt ℝ 2 (flatDbar q) (e u) :=
+          jetNormAt_conjWirtingerDeriv_comp_complexToRealEuclideanIsometry_apply_le hqC _
+      _ = jetNormAt ℝ 2 (flatDbar q) (e u) := by simp
+      _ ≤ C₂ * (jetNormAt ℝ 2 (D.dbarReading k x s) (e u) +
+            t * jetNormAt ℝ (2 + 1) f (e u)) := hk x s hz' hf
+      _ ≤ C₂ * (B * t + t * B) := by gcongr
+      _ = 2 * C₂ * B * t := by ring
+      _ ≤ max (C₁ * B) (2 * C₂ * B) * t :=
+          mul_le_mul_of_nonneg_right (le_max_right _ _) ht
 
 /-- **The quotients of an asymptotically holomorphic sequence by the cut-off Gaussian.** Let `M`
 be a Hausdorff boundaryless manifold, let `σ` be compatible with `J`, let `M` carry the metric

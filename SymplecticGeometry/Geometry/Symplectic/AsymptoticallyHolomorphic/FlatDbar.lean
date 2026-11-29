@@ -88,6 +88,10 @@ the connection term.
   `SymplecticGeometry.norm_wirtingerDeriv_comp_complexToRealEuclideanIsometry`), and so do those
   of the derivatives of the two `∂̄` in a fixed direction
   (`SymplecticGeometry.norm_fderiv_conjWirtingerDeriv_comp_complexToRealEuclideanIsometry_apply`).
+  Their jet norms in a fixed direction `b` agree as well
+  (`SymplecticGeometry.jetNormAt_conjWirtingerDeriv_comp_complexToRealEuclideanIsometry_apply`),
+  so that of `∂̄(f ∘ e)` is at most `‖b‖` times the jet norm of `flatDbar f`
+  (`SymplecticGeometry.jetNormAt_conjWirtingerDeriv_comp_complexToRealEuclideanIsometry_apply_le`).
 * `SymplecticGeometry.wirtingerDeriv_comp_complexToRealEuclideanIsometry_euclidean_apply`,
   `SymplecticGeometry.norm_adjoint_wirtingerDeriv_comp_complexToRealEuclideanIsometry_apply`: for
   a map `g : StdSpace ι → ℂ^κ`, coordinate `i` of `∂(g ∘ e)` is the flat `∂` of `g_i` read through
@@ -440,6 +444,31 @@ theorem norm_fderiv_conjWirtingerDeriv_comp_complexToRealEuclideanIsometry_apply
   simpa only [norm_iteratedFDeriv_one, Function.comp_def] using
     (complexToRealEuclideanIsometry ι).norm_iteratedFDeriv_comp_right
       (fun z ↦ flatDbar f z (complexToRealEuclideanIsometry ι b)) u 1
+
+/-- For the isometry `e = complexToRealEuclideanIsometry ι` and a direction `b`, the `r`-jet norm
+at `u` of `y ↦ ∂̄(f ∘ e)(y) b`, the conjugate Wirtinger derivative, is the `r`-jet norm at `e u`
+of `z ↦ flatDbar f z (e b)`. -/
+theorem jetNormAt_conjWirtingerDeriv_comp_complexToRealEuclideanIsometry_apply (r : ℕ)
+    (f : StdSpace ι → ℂ) (u b : EuclideanSpace ℂ ι) :
+    jetNormAt ℝ r (fun y ↦ conjWirtingerDeriv (f ∘ complexToRealEuclideanIsometry ι) y b) u =
+      jetNormAt ℝ r (fun z ↦ flatDbar f z (complexToRealEuclideanIsometry ι b))
+        (complexToRealEuclideanIsometry ι u) := by
+  simp_rw [conjWirtingerDeriv_comp_complexToRealEuclideanIsometry_apply]
+  exact jetNormAt_comp_linearIsometryEquiv (complexToRealEuclideanIsometry ι) r
+    (fun z ↦ flatDbar f z (complexToRealEuclideanIsometry ι b)) u
+
+/-- For the isometry `e = complexToRealEuclideanIsometry ι`, a direction `b` and `f` that is
+`C^(r + 1)` at `e u`, the `r`-jet norm at `u` of `y ↦ ∂̄(f ∘ e)(y) b`, the conjugate Wirtinger
+derivative, is at most `‖b‖` times the `r`-jet norm of the flat `∂̄` of `f` at `e u`. -/
+theorem jetNormAt_conjWirtingerDeriv_comp_complexToRealEuclideanIsometry_apply_le {r : ℕ}
+    {f : StdSpace ι → ℂ} {u : EuclideanSpace ℂ ι}
+    (hf : ContDiffAt ℝ (r + 1 : ℕ) f (complexToRealEuclideanIsometry ι u))
+    (b : EuclideanSpace ℂ ι) :
+    jetNormAt ℝ r (fun y ↦ conjWirtingerDeriv (f ∘ complexToRealEuclideanIsometry ι) y b) u ≤
+      ‖b‖ * jetNormAt ℝ r (flatDbar f) (complexToRealEuclideanIsometry ι u) := by
+  rw [jetNormAt_conjWirtingerDeriv_comp_complexToRealEuclideanIsometry_apply,
+    ← (complexToRealEuclideanIsometry ι).norm_map b]
+  exact jetNormAt_clm_apply_const_le (contDiffAt_flatDbar (n := r) (by exact_mod_cast hf)) _
 
 /-- **The flat `∂` is the Wirtinger derivative**: for the isometry
 `e = complexToRealEuclideanIsometry ι`, the Wirtinger derivative of `f ∘ e` at `u`, applied to
