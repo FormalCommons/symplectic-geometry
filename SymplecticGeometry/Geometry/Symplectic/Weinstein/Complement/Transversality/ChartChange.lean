@@ -11,7 +11,6 @@ import SymplecticGeometry.Analysis.SpecialFunctions.Pow.Asymptotics
 public import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.FrameChange
 import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.ChartChange
 import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.ModelDbar
-import SymplecticGeometry.LinearAlgebra.Complex.LinearPart
 import TauCeti.Analysis.Calculus.IteratedFDeriv.Basic
 import TauCeti.Analysis.SpecialFunctions.Pow.Real
 import SymplecticGeometry.Analysis.Calculus.FDeriv.Comp
@@ -247,15 +246,12 @@ theorem delReading_eq_frameChange_smul_comp (hα : IsCircleConnectionForm α) {k
         (D.chartTransition k x y w) ∘L fderiv ℝ (D.chartTransition k x y) w) := by
   have hT :=
     D.isComplexLinear_fderiv_chartTransition (D.chartTransitionDomain_subset_source k x y hw)
-  ext i
-  have h := LinearMap.congr_fun (hT.complexLinearPart_comp_right
-    (J' := (AlmostComplexStructure.ofComplexModule ℂ).toLinearMap)
-    (D.connectionReading k x s (D.chartTransition k x y w) : StdSpace ι →ₗ[ℝ] ℂ))
-    (complexToRealEuclideanIsometry ι (EuclideanSpace.single i 1))
-  rw [delReading_apply, D.connectionReading_eq_frameChange_smul_comp hα hk hw hs,
-    PiLp.smul_apply, stdFrameCoords_apply_apply, ContinuousLinearMap.comp_apply,
-    modelDelWith_apply_eq_complexLinearPart, ← connectionReading_def]
-  simp_all
+  rw [delReading_def, Function.comp_apply, modelDelWith_def, ← connectionReading_def,
+    D.connectionReading_eq_frameChange_smul_comp hα hk hw hs, modelDelWith_def,
+    ← connectionReading_def, ← hT.complexLinearPartContinuousLinearMap_comp_right,
+    complexLinearPartContinuousLinearMap_smulIEquiv_eq,
+    complexLinearPartContinuousLinearMap_smulIEquiv_eq, ContinuousLinearMap.smul_comp,
+    smul_comm Complex.I, ← smul_sub, smul_comm, stdFrameCoords_smul]
 
 /-- Let `α` be a connection form, `k ≥ k₀`, `τ` the transition from the chart centred at `y` to
 the chart centred at `x`, and `w` a point of `D.chartTransitionDomain k x y`. For a section `s` of

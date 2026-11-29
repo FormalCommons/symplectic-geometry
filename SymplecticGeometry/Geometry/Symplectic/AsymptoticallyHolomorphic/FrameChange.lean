@@ -10,7 +10,6 @@ public import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.C
 public import SymplecticGeometry.Analysis.Calculus.IteratedFDeriv.JetNorm
 import SymplecticGeometry.Analysis.Calculus.IteratedFDeriv.FirstOrderSystem
 import SymplecticGeometry.Geometry.Manifold.DeRham.Circle
-import SymplecticGeometry.LinearAlgebra.Complex.LinearPart
 import TauCeti.Analysis.Calculus.IteratedFDeriv.CompLinear
 
 /-!
@@ -81,8 +80,9 @@ derivatives of the transition at a point `w` of its domain are bounded, the equa
 * `SymplecticGeometry.RescaledUnitaryCharts.dbarReading_eq_frameChange_smul_comp`: the same for
   the `∂̄` readings, since the derivative of the transition intertwines `J` read in the two charts
   (`SymplecticGeometry.RescaledUnitaryCharts.isComplexLinear_fderiv_chartTransition` and
-  `TauCeti.IsComplexLinear.complexAntilinearPart_comp_right`); so the two sides agree near each
-  point `w` of the domain at which the reading in the chart at `x` is differentiable near `τ w`
+  `TauCeti.IsComplexLinear.complexAntilinearPartContinuousLinearMap_comp_right`); so the two
+  sides agree near each point `w` of the domain at which the reading in the chart at `x` is
+  differentiable near `τ w`
   (`SymplecticGeometry.RescaledUnitaryCharts.dbarReading_eventuallyEq_frameChange_smul_comp`).
 * `SymplecticGeometry.RescaledUnitaryCharts.exists_forall_jetNormAt_frameChange_le`: the `r`-jet
   norm of the change of frame at a point `w` of the domain of the transition `τ` is at most
@@ -472,17 +472,12 @@ theorem dbarReading_eq_frameChange_smul_comp (hα : IsCircleConnectionForm α) {
         (fderiv ℝ (D.chartTransition k x y) w) := by
   have hT :=
     D.isComplexLinear_fderiv_chartTransition (D.chartTransitionDomain_subset_source k x y hw)
-  ext v
-  have h := LinearMap.congr_fun (hT.complexAntilinearPart_comp_right
-    (J' := (AlmostComplexStructure.ofComplexModule ℂ).toLinearMap)
-    (D.connectionReading k x s (D.chartTransition k x y w) : StdSpace ι →ₗ[ℝ] ℂ)) v
-  simp only [LinearMap.comp_apply, complexAntilinearPart_apply, ContinuousLinearMap.coe_coe,
-    AlmostComplexStructure.ofComplexModule_apply, smul_eq_mul] at h
-  rw [dbarReading_apply, D.connectionReading_eq_frameChange_smul_comp hα hk hw hs]
-  simp only [smul_apply, ContinuousLinearMap.comp_apply, dbarReading_apply]
-  rw [← h]
-  simp only [smul_eq_mul, Complex.real_smul]
-  ring
+  rw [dbarReading_def, modelDbarWith_def, ← connectionReading_def,
+    D.connectionReading_eq_frameChange_smul_comp hα hk hw hs, dbarReading_def, modelDbarWith_def,
+    ← connectionReading_def, ← hT.complexAntilinearPartContinuousLinearMap_comp_right,
+    complexAntilinearPartContinuousLinearMap_smulIEquiv_eq,
+    complexAntilinearPartContinuousLinearMap_smulIEquiv_eq, ContinuousLinearMap.smul_comp,
+    smul_comm Complex.I, ← smul_add, smul_comm]
 
 /-- Let `α` be a connection form, `k ≥ k₀`, `τ` the transition from the chart centred at `y` to
 the chart centred at `x`, and `w` a point of `D.chartTransitionDomain k x y`. For a section `s` of

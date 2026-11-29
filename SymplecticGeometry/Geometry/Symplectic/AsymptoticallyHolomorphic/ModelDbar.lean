@@ -13,7 +13,6 @@ import Mathlib.Analysis.Calculus.FDeriv.Mul
 import Mathlib.Analysis.Calculus.FDeriv.Symmetric
 import Mathlib.Analysis.Calculus.ContDiff.Operations
 import SymplecticGeometry.Topology.Algebra.Module.ComplexSmulI
-import SymplecticGeometry.LinearAlgebra.Complex.LinearPart
 
 /-!
 # The model connection and the `∂̄` and `∂` operators on `StdSpace ι`
@@ -56,7 +55,7 @@ are these at the constant structure `J₀ = stdComplexStructure ι`.
   `SymplecticGeometry.flatDelWith_inv`, `∂ (1 / f) = -∂f / f ^ 2` where `f` does not vanish.
 * `SymplecticGeometry.flatDelWith_comp`: the chain rule for the flat `∂` under a map `τ` whose
   derivative at `w` is complex linear from `J' w` to `J (τ w)`, `∂(f ∘ τ)_w = ∂f_{τ w} ∘ dτ_w`
-  (from `TauCeti.IsComplexLinear.complexLinearPart_comp_right`).
+  (from `TauCeti.IsComplexLinear.complexLinearPartContinuousLinearMap_comp_right`).
 * `SymplecticGeometry.contDiffAt_modelConnection`, `SymplecticGeometry.contDiffAt_flatDbarWith`,
   `SymplecticGeometry.contDiffAt_modelDbarWith`: where `f` is `C^(n + 1)` and `J` is `C^n`, all
   three are `C^n`, and so are the flat and the model `∂`
@@ -445,10 +444,8 @@ theorem flatDelWith_comp {J' : StdSpace ι → StdSpace ι →L[ℝ] StdSpace ι
     (hT : IsComplexLinear (J' w : StdSpace ι →ₗ[ℝ] StdSpace ι)
       (J (τ w) : StdSpace ι →ₗ[ℝ] StdSpace ι) (fderiv ℝ τ w : StdSpace ι →ₗ[ℝ] StdSpace ι)) :
     flatDelWith J' (f ∘ τ) w = flatDelWith J f (τ w) ∘L fderiv ℝ τ w := by
-  refine ContinuousLinearMap.coe_injective ?_
-  rw [flatDelWith_def, flatDelWith_def, toLinearMap_complexLinearPartContinuousLinearMap_apply,
-    fderiv_comp w hf hτ, ContinuousLinearMap.toLinearMap_comp, hT.complexLinearPart_comp_right,
-    ContinuousLinearMap.toLinearMap_comp, toLinearMap_complexLinearPartContinuousLinearMap_apply]
+  rw [flatDelWith_def, flatDelWith_def, fderiv_comp w hf hτ,
+    hT.complexLinearPartContinuousLinearMap_comp_right]
 
 /-- The flat `∂` of the inverse: at a point `z` where `f` is differentiable and nonzero, the flat
 `∂` of `y ↦ (f y)⁻¹` at `z` is `-(f z)⁻¹ ^ 2` times the flat `∂` of `f`. -/
