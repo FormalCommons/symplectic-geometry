@@ -922,7 +922,7 @@ theorem abs_eval₂_apply_sub_norm_sq_le {k : ℕ} (hk : k₀ ≤ k) (x : M) {y 
   calc |stdForm ι u (A u)| ≤ ‖u‖ * ‖A u‖ := abs_stdForm_apply_le u (A u)
     _ ≤ ‖u‖ * ((D.bound 1 * (√k)⁻¹ * ‖D.chart k x y‖) * ‖u‖) := by
         gcongr
-        exact (A.le_opNorm u).trans (by gcongr; exact D.jStruct_sub_le hk x _ hyB)
+        exact A.le_of_opNorm_le (D.jStruct_sub_le hk x _ hyB) u
     _ = D.bound 1 * (√k)⁻¹ * ‖D.chart k x y‖ * ‖u‖ ^ 2 := by ring
 
 /-- At a point `y` whose image `z` under the chart `D.chart k x` lies in the ball of radius
