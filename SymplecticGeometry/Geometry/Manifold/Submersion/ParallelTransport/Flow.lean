@@ -87,8 +87,7 @@ theorem exists_trivialization_flow_preimage [SigmaCompactSpace M] (hA : A.IsCont
     ext x
     exact φ.toHomeomorph_apply T x
   refine ⟨e', e.compHomeomorphOver_baseSet _ _ hΦ,
-    e.contMDiffOn_compHomeomorphOver hΦ he.contMDiffOn Φ.contMDiff hψ_symm,
-    e.contMDiffOn_compHomeomorphOver_symm hΦ he.contMDiffOn_symm Φ.symm.contMDiff hψ,
+    he.isContMDiff.compHomeomorphOver hΦ Φ.contMDiff Φ.symm.contMDiff hψ hψ_symm,
     Trivialization.coordChangeMem_iff.2 fun y x hx hxy ↦ ?_⟩
   rw [e.compHomeomorphOver_baseSet _ _ hΦ] at hx
   -- The trajectory through `φ T x`, which reaches `x` at time `-T`.

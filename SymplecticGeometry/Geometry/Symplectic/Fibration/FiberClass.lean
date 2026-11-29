@@ -292,9 +292,8 @@ theorem IsSymplectic.fiberClass_coordChange (h : hD.IsSymplectic A σ) (hfp : Is
     (hb : b ∈ (A.trivAt p).baseSet) (hb' : b ∈ (A.trivAt p').baseSet) :
     h.fiberClass hfp hA b₀ c p b hb =
       deRhamCohomology.map
-        ((A.trivAt p).coordChangeDiffeomorph (A.trivAt p') (hA.contMDiffOn_trivAt p)
-          (hA.contMDiffOn_trivAt_symm p) (hA.contMDiffOn_trivAt p')
-          (hA.contMDiffOn_trivAt_symm p') hb hb')
+        ((A.trivAt p).coordChangeDiffeomorph (A.trivAt p') (hA.isContMDiff_trivAt p)
+          (hA.isContMDiff_trivAt p') hb hb')
         (Diffeomorph.contMDiff _) k (h.fiberClass hfp hA b₀ c p' b hb') := by
   by_cases hex : ∃ γ : ℝ → B, ContMDiff 𝓘(ℝ, ℝ) IB ∞ γ ∧ γ 0 = b ∧ γ 1 = b₀
   · set γ := hex.choose
@@ -416,8 +415,7 @@ theorem IsSymplectic.exists_oneForm_fiberClass [SigmaCompactSpace B] (h : hD.IsS
   have hmem (q : B) (hq : q ∈ ρ.finsupport b) : b ∈ (A.trivAt q).baseSet := hUe q (hmemU q hq)
   -- The coordinate change from `e` to `A.trivAt q` over `b`, and the pull-back of `β q` along it.
   let φ (q : B) (hq : b ∈ (A.trivAt q).baseSet) : F ≃ₘ⟮IF, IF⟯ F :=
-    e.coordChangeDiffeomorph (A.trivAt q) (hA.contMDiffOn_trivAt p)
-      (hA.contMDiffOn_trivAt_symm p) (hA.contMDiffOn_trivAt q) (hA.contMDiffOn_trivAt_symm q) hb hq
+    e.coordChangeDiffeomorph (A.trivAt q) (hA.isContMDiff_trivAt p) (hA.isContMDiff_trivAt q) hb hq
   let Ψ (q : B) : closedForms IF F 1 := if hq : b ∈ (A.trivAt q).baseSet then
     closedForms.mpullback (φ q hq) (φ q hq).contMDiff 1 (β q) else 0
   have hΨ (q : B) (hq : b ∈ (A.trivAt q).baseSet) :

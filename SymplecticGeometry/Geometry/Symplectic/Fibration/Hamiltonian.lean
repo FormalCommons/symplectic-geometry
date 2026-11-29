@@ -94,7 +94,7 @@ fibration* when it admits a smooth Hamiltonian connection.
   Hamiltonian for an atlas `A'`, and symplectic for an atlas `A` whose charts differ from those
   of `A'` by diffeomorphisms preserving `σ`, is Hamiltonian for `A`: read in a chart of `A`, the
   holonomy is conjugate to its holonomy read in a chart of `A'` by such a coordinate change
-  (`TauCeti.SmoothForm.mul_mul_inv_mem_hamiltonianGroup`).
+  (`TauCeti.IsEhresmannConnection.exists_mem_hamiltonianGroup_parallelTransportIn_of_coordChange`).
 * `TauCeti.MapFiber.Atlas.isHamiltonianFibration_of_hasStructureGroup_hamiltonianGroup`: over a
   σ-compact base, with compact fibre and symplectic `σ`, an atlas `A` that has a smooth reduction
   `A'` to the Hamiltonian group is a Hamiltonian fibration. The connection is that of the form
@@ -248,17 +248,10 @@ theorem of_coordChangeMem {hD : IsEhresmannConnection IM IB ∞ proj D} {A' : Ma
   have hP := h.parallelTransportInDiffeomorph_mem_hamiltonianGroup hfp hA' hγ hγp hc
   -- Read in the chart of `A` at `b`, the holonomy is conjugate to it by a coordinate change that
   -- preserves `σ`.
-  obtain ⟨φ, hφ, hφe⟩ := MapFiber.Atlas.coordChangeMem_iff.1 hAA' b (γ 0) (γ 0) hb hc
-  have hφs : ⇑φ⁻¹ = (A'.trivAt (γ 0)).coordChange (A.trivAt b) (γ 1) := by
-    rw [hγp.eq, Diffeomorph.coe_inv, ← Diffeomorph.toEquiv_coe_symm]
-    exact Bundle.Trivialization.symm_eq_coordChange_of_eq_coordChange hb hc
-      (by rw [Diffeomorph.coe_toEquiv, hφe])
-  refine ⟨φ⁻¹ * _ * φ⁻¹⁻¹, SmoothForm.mul_mul_inv_mem_hamiltonianGroup (inv_mem hφ) hP,
-    funext fun v ↦ ?_⟩
-  rw [inv_inv, Diffeomorph.coe_mul, Diffeomorph.coe_mul, comp_apply, comp_apply, hφs,
-    coe_parallelTransportInDiffeomorph, hφe,
-    hD.parallelTransportIn_coordChange le_top (hA'.contMDiff_proj.of_le (by simp)) hfp
-      (hγ.of_le (by simp)) (e' := A'.trivAt (γ 0)) hc hb (by rw [hγp.eq]; exact hc)]
+  obtain ⟨ψ, hψ, hψe⟩ := MapFiber.Atlas.coordChangeMem_iff.1 hAA' b (γ 0) (γ 0) hb hc
+  exact hD.exists_mem_hamiltonianGroup_parallelTransportIn_of_coordChange le_top
+    (hA'.contMDiff_proj.of_le (by simp)) hfp (hγ.of_le (by simp)) hγp.eq hc hb hψ hψe hP
+    (coe_parallelTransportInDiffeomorph ..)
 
 end IsHamiltonian
 
