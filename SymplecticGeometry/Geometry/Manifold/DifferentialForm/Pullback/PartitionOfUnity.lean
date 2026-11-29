@@ -23,11 +23,14 @@ where it is smooth, only the differentials of the weights contribute,
 `dτ = ∑ᵢ d(ρᵢ ∘ b) ∧ (g i)^* φ`, the sum running over the finite set `ρ.fintsupport (b x)`
 (`TauCeti.mextDeriv_sum_finsupport_smul_mpullback_apply`). Moreover the differentials of the
 weights sum to zero there (`SmoothPartitionOfUnity.sum_fintsupport_mextDeriv_ofFunction_comp`),
-because the weights sum to one near `x`. Each term `(ρᵢ ∘ b) • (g i)^* φ` is smooth by
-`TauCeti.isSmoothForm_fun_smul_mpullback`.
+because the weights sum to one near `x`. Each term `(ρᵢ ∘ b) • (g i)^* φ` is smooth
+(`SmoothPartitionOfUnity.IsSubordinate.isSmoothForm_fun_smul_mpullback`, from the library's
+`TauCeti.isSmoothForm_fun_smul_mpullback`).
 
 ## Main results
 
+* `SmoothPartitionOfUnity.IsSubordinate.isSmoothForm_fun_smul_mpullback`: each term of the glued
+  form is smooth.
 * `TauCeti.mextDeriv_sum_finsupport_smul_mpullback_apply`: the exterior derivative of the glued
   form of a closed form.
 * `SmoothPartitionOfUnity.sum_fintsupport_mextDeriv_ofFunction_comp`: the differentials of the
@@ -59,6 +62,25 @@ variable {EX HX X EZ HZ Z EM HM M F : Type*}
   [NormedAddCommGroup F] [NormedSpace ℝ F] {k : ℕ}
   {ι : Type*} {ρ : SmoothPartitionOfUnity ι IM M univ} {b : X → M}
 
+namespace SmoothPartitionOfUnity
+
+/-- **A term of pullbacks glued by a partition of unity is smooth.** Let `ρ` be a smooth partition
+of unity on `s ⊆ M`, subordinate to a family `U` of subsets of `M`, read on `X` through a `C^m`
+map `b : X → M`. Let `U i` be open and `g : X → Z` be `C^n` at every point of `b ⁻¹' U i`, with
+`m ≤ ∞` and `m + 1 ≤ n`. Then for every `C^m` form `φ` on `Z`, the form `(ρ i ∘ b) • g^* φ` is a
+`C^m` form on `X`. -/
+theorem IsSubordinate.isSmoothForm_fun_smul_mpullback [IsManifold IX 1 X] [IsManifold IZ 1 Z]
+    {s : Set M} {ρ : SmoothPartitionOfUnity ι IM M s} {U : ι → Set M} (hρ : ρ.IsSubordinate U)
+    {i : ι} (hU : IsOpen (U i)) {m n : WithTop ℕ∞} (hb : ContMDiff IX IM m b) {g : X → Z}
+    (hg : ∀ x, b x ∈ U i → ContMDiffAt IX IZ n g x) (hm : m ≤ ∞) (hmn : m + 1 ≤ n)
+    {φ : TauCeti.RoughForm IZ Z F k} (hφ : TauCeti.IsSmoothForm IZ m φ) :
+    TauCeti.IsSmoothForm IX m (fun x ↦ ρ i (b x) • TauCeti.mpullback (F := F) IX IZ g φ x) :=
+  TauCeti.isSmoothForm_fun_smul_mpullback (((ρ i).contMDiff.of_le hm).comp hb)
+    (hU.preimage hb.continuous)
+    ((tsupport_comp_subset_preimage _ hb.continuous).trans (preimage_mono (hρ i))) hg hmn hφ
+
+end SmoothPartitionOfUnity
+
 namespace TauCeti
 
 /-- **The exterior derivative of pullbacks of a closed form glued by a partition of unity.** Let
@@ -77,9 +99,7 @@ theorem mextDeriv_sum_finsupport_smul_mpullback_apply [IsManifold IX 2 X] [IsMan
         (mextDeriv (RoughForm.ofFunction IX (ρ i ∘ b))).wedge (mpullback IX IZ (g i) φ) x
           (v ∘ Fin.cast (show 0 + 1 + k = k + 1 by omega)) := by
   rw [SmoothPartitionOfUnity.mextDeriv_sum_finsupport_smul hb.continuous.continuousAt fun i _ ↦
-      (isSmoothForm_fun_smul_mpullback ((ρ i).contMDiff.comp hb) ((hU i).preimage hb.continuous)
-        ((tsupport_comp_subset_preimage _ hb.continuous).trans (preimage_mono (hρ i)))
-        (fun y hy ↦ hg i y hy) (by simp) hφs).of_le (by simp),
+      (hρ.isSmoothForm_fun_smul_mpullback (hU i) hb (hg i) le_rfl (by simp) hφs).of_le (by simp),
     ContinuousAlternatingMap.sum_apply]
   refine Finset.sum_congr rfl fun i hi ↦ ?_
   have hxU : b x ∈ U i := hρ i ((ρ.mem_fintsupport_iff (b x) i).mp hi)
