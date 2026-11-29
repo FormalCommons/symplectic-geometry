@@ -66,6 +66,12 @@ forms `dβ` to exact forms, `T (dβ) = -d (h (Ψ^* β))`. So `T` induces a linea
   (`IsSymplecticTrivializationAlong.transgressionForm_mextDeriv_mem_exactForms`).
 * `IsSymplecticTrivializationAlong.loopTransgression_mk`: the loop transgression sends the class
   of a closed form to the class of its transgression form.
+* `IsSymplecticTrivializationAlong.transgressionForm_comp_diffeomorph`,
+  `IsSymplecticTrivializationAlong.loopTransgression_comp_diffeomorph`: composing `Φ` in the fibre
+  with a diffeomorphism `g` preserving `σ` pulls the transgression form and the loop
+  transgression back along `g`. The cylinder map of the new trivialization is that of `Φ` after
+  `g × id`, and the homotopy operator commutes with that pull-back
+  (`TauCeti.SmoothForm.mpullback_homotopyOperator`).
 * `IsSymplecticTrivializationAlong.pathIntegral_transgressionForm`: the line integral of the
   transgression form of `τ` along a curve `c` of `F` is minus the integral of `τ` over the
   surface `(s, t) ↦ Φ (t, c s)`, with the coordinates in the order `(s, t)` of
@@ -303,6 +309,31 @@ theorem loopTransgression_mk (τ : closedForms IM M 2) :
   rw [loopTransgression, LinearMap.equivOfSurjective_apply, transgressionClass,
     LinearMap.comp_apply]
   exact congrArg _ (Subtype.ext (LinearMap.coe_restrict_apply _ τ))
+
+/-- **The transgression form under a change of trivialization.** For a diffeomorphism `g` of `F`
+preserving `σ`, the transgression form along the symplectic trivialization `(t, v) ↦ Φ (t, g v)`
+(`comp_diffeomorph`) is the pull-back along `g` of the transgression form along `Φ`. -/
+theorem transgressionForm_comp_diffeomorph {g : F ≃ₘ⟮IF, IF⟯ F}
+    (hg : g ∈ SmoothForm.diffeomorphStabilizer σ) (τ : SmoothForm IM M ℝ 2) :
+    (hΦ.comp_diffeomorph hg).transgressionForm τ =
+      SmoothForm.mpullback g g.contMDiff (hΦ.transgressionForm τ) := by
+  rw [transgressionForm_def, transgressionForm_def, SmoothForm.mpullback_homotopyOperator,
+    SmoothForm.mpullback_mpullback]
+  -- The cylinder map `(v, t) ↦ Φ (t, g v)` is `(v, t) ↦ Φ (t, v)` after `Prod.map g id`.
+  rfl
+
+/-- **The loop transgression under a change of trivialization.** For a diffeomorphism `g` of `F`
+preserving `σ`, the loop transgression of the symplectic trivialization `(t, v) ↦ Φ (t, g v)`
+(`comp_diffeomorph`) is that of `Φ` followed by the pull-back along `g` on `H¹(F)`. -/
+theorem loopTransgression_comp_diffeomorph {g : F ≃ₘ⟮IF, IF⟯ F}
+    (hg : g ∈ SmoothForm.diffeomorphStabilizer σ) (a : deRhamCohomology IM M 2) :
+    (hΦ.comp_diffeomorph hg).loopTransgression a =
+      deRhamCohomology.map g g.contMDiff 1 (hΦ.loopTransgression a) := by
+  obtain ⟨τ, rfl⟩ := deRhamCohomology.mk_surjective IM 2 a
+  rw [loopTransgression_mk, loopTransgression_mk, deRhamCohomology.map_mk]
+  refine congrArg _ (Subtype.ext ?_)
+  rw [closedForms.coe_mpullback]
+  exact hΦ.transgressionForm_comp_diffeomorph hg τ
 
 /-- **The line integral of the transgression form is a rectangle integral.** Along a curve `c`
 of `F`, differentiable on `[a, b]`, the line integral of the transgression form of a two-form

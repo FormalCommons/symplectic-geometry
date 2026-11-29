@@ -58,6 +58,8 @@ whose coordinate along `circleLieGenerator` is `α` (the coordinate along `ξ₁
   vector field of `ξ₁` at `z` is `2πi k z`, and that of `ξ` is `2πi k ξ₁*(ξ) z`.
 * `SymplecticGeometry.PowerModel.fundamentalVectorField_zero`: the fundamental vector fields
   vanish at the origin.
+* `SymplecticGeometry.PowerModel.mvfderiv_momentMap_apply_zero`: the moment map vanishes to second
+  order at the origin.
 * `SymplecticGeometry.PowerModel.linearActionMomentMap_eq_neg_momentMap`: `-μ` is Tau Ceti's
   quadratic moment map of the action.
 * `SymplecticGeometry.PowerModel.isMomentMap_neg_momentMap`,
@@ -228,6 +230,16 @@ variable (k) in
 @[simp]
 theorem momentMap_zero : momentMap k 0 = 0 := by
   rw [momentMap_def, norm_zero, zero_pow two_ne_zero, mul_zero, zero_smul]
+
+/-- The moment map vanishes to second order at the origin: the derivative there of each of its
+components `z ↦ μ(z)(ξ)` is zero. -/
+theorem mvfderiv_momentMap_apply_zero (ξ : GroupLieAlgebra (𝓡 1) Circle) :
+    mvfderiv 𝓘(ℝ, PowerModel k) (fun z ↦ momentMap k z ξ) 0 = 0 := by
+  have h : HasFDerivAt (fun z : PowerModel k ↦ momentMap k z ξ) (0 : PowerModel k →L[ℝ] ℝ) 0 := by
+    simpa [momentMap_apply] using
+      ((hasStrictFDerivAt_norm_sq (0 : PowerModel k)).hasFDerivAt.const_mul (π * k)).mul_const
+        (circlePeriodOneCoord ξ)
+  rw [mvfderiv_eq_fderiv, h.fderiv, ContinuousLinearMap.zero_comp]
 
 variable (k) in
 /-- The moment map of weight `k` is the negative of Tau Ceti's quadratic moment map
