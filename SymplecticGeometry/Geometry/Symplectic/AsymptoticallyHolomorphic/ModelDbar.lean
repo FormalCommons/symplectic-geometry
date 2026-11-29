@@ -223,14 +223,12 @@ theorem exists_jetNormAt_modelConnection_le (r : ℕ) :
   have hRjet := jetNormAt_bilinear_le R Ω.contDiff.contDiffAt hIc
   have hd : jetNormAt ℝ r (fderiv ℝ g) z ≤ J1 :=
     (le_add_of_nonneg_left (norm_nonneg (g z))).trans_eq (jetNormAt_succ r g z).symm
-  have hadd := jetNormAt_add_le (hs'.fderiv_right le_rfl)
-    ((R.contDiff.contDiffAt.comp z Ω.contDiff.contDiffAt).clm_apply hIc).neg
-  have hL : modelConnection g = fderiv ℝ g + -fun w ↦ R (Ω w) (Complex.I * g w) := by
+  have hL : modelConnection g = fderiv ℝ g - fun w ↦ R (Ω w) (Complex.I * g w) := by
     funext w
-    simp only [modelConnection_eq, Pi.add_apply, Pi.neg_apply, sub_eq_add_neg, Ω, R, smul_apply]
+    simp only [modelConnection_eq, Pi.sub_apply, Ω, R, smul_apply]
   rw [hL]
-  refine (hadd.trans_eq (congrArg _
-    (jetNormAt_neg r (fun w ↦ R (Ω w) (Complex.I * g w)) z))).trans ?_
+  refine (jetNormAt_sub_le (hs'.fderiv_right le_rfl)
+    ((R.contDiff.contDiffAt.comp z Ω.contDiff.contDiffAt).clm_apply hIc)).trans ?_
   have : 0 ≤ ‖R‖ := ContinuousLinearMap.opNorm_nonneg R
   have : 0 ≤ ‖Ω‖ := Ω.opNorm_nonneg
   have : 0 ≤ jetNormAt ℝ r Ω z := jetNormAt_nonneg _ _ _
@@ -475,6 +473,17 @@ theorem modelDbarWith_apply (J : StdSpace ι → StdSpace ι →L[ℝ] StdSpace 
     TauCeti.complexAntilinearPart_apply, coe_coe, ContinuousLinearEquiv.coe_coe,
     Complex.smulIEquiv_apply, smul_eq_mul]
 
+/-- As a real-linear map, the model `∂̄` of `f` at `z` for `J` is Tau Ceti's complex-antilinear
+part `TauCeti.complexAntilinearPart` of the model connection of `f` at `z`, for `J z` and
+multiplication by `i`. -/
+theorem toLinearMap_modelDbarWith (J : StdSpace ι → StdSpace ι →L[ℝ] StdSpace ι)
+    (f : StdSpace ι → ℂ) (z : StdSpace ι) :
+    (modelDbarWith J f z : StdSpace ι →ₗ[ℝ] ℂ) =
+      complexAntilinearPart (J z : StdSpace ι →ₗ[ℝ] StdSpace ι)
+        (AlmostComplexStructure.ofComplexModule ℂ).toLinearMap
+        (modelConnection f z : StdSpace ι →ₗ[ℝ] ℂ) := by
+  rw [modelDbarWith_def, toLinearMap_complexAntilinearPartContinuousLinearMap_smulIEquiv_apply]
+
 /-- **Change of structure in the model `∂̄`.** For two fields `J` and `J'` of real-linear
 endomorphisms of `StdSpace ι`, the model `∂̄` of `f` for `J` at `z` is that for `J'` plus
 `(i / 2) L ∘ (J z - J' z)`, for `L` the model connection of `f` at `z`. -/
@@ -608,8 +617,7 @@ theorem toLinearMap_modelDelWith (J : StdSpace ι → StdSpace ι →L[ℝ] StdS
       complexLinearPart (J z : StdSpace ι →ₗ[ℝ] StdSpace ι)
         (AlmostComplexStructure.ofComplexModule ℂ).toLinearMap
         (modelConnection f z : StdSpace ι →ₗ[ℝ] ℂ) := by
-  rw [modelDelWith_def, toLinearMap_complexLinearPartContinuousLinearMap_apply,
-    Complex.toLinearMap_smulIEquiv_eq_ofComplexModule]
+  rw [modelDelWith_def, toLinearMap_complexLinearPartContinuousLinearMap_smulIEquiv_apply]
 
 theorem modelDelWith_apply (J : StdSpace ι → StdSpace ι →L[ℝ] StdSpace ι) (f : StdSpace ι → ℂ)
     (z v : StdSpace ι) :

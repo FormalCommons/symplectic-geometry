@@ -9,11 +9,13 @@ public import Mathlib.Analysis.Calculus.FDeriv.Basic
 public import Mathlib.Analysis.InnerProductSpace.PiL2
 import Mathlib.Analysis.Calculus.FDeriv.Linear
 import Mathlib.Analysis.InnerProductSpace.Dual
+import SymplecticGeometry.Analysis.Calculus.FDeriv.ContinuousLinearMap
 import SymplecticGeometry.Analysis.Normed.Lp.PiLp
 import TauCeti.Analysis.Calculus.FDeriv.Pi.Lp
 import TauCeti.Analysis.InnerProductSpace.Euclidean.Space
 import TauCeti.Analysis.InnerProductSpace.Orthonormal.Multilinear
 import TauCeti.Analysis.Normed.Lp.PiLp.Basic
+import TauCeti.Topology.Algebra.Module.FiniteDimension
 
 /-!
 # Euclidean space: matrices, reindexing and the standard basis
@@ -31,11 +33,14 @@ preserves the squared norm, and gives the coordinates of the inverse map. Tau Ce
 of the two blocks. Since a coordinate projection has operator norm at most one
 (`PiLp.norm_proj_le`), the derivative of a coordinate of a map into `EuclideanSpace 𝕜 ι` is
 bounded by that of the map, and conversely the derivative of the map is bounded by the sum of
-those of its coordinates. Each row `j ↦ w (i, j)` of a point `w` of `EuclideanSpace 𝕜 (κ × ι)`
-has norm at most `‖w‖`. The vector of values of a linear functional at the standard basis
-vectors has the operator norm of the functional, by the Fréchet–Riesz theorem. A nonzero vector,
-divided by a coordinate of largest norm, has all coordinates of norm at most one. Last, a vector
-is nonzero exactly when one of its coordinates in an orthonormal basis is nonzero.
+those of its coordinates. A map into the linear operators on `EuclideanSpace 𝕜 ι` is
+differentiable exactly when its columns `y ↦ T y eₖ` are, and the norm of its derivative is at
+most the sum of those of its columns. Each row `j ↦ w (i, j)` of a point `w` of
+`EuclideanSpace 𝕜 (κ × ι)` has norm at most `‖w‖`. The vector of values of a linear functional
+at the standard basis vectors has the operator norm of the functional, by the Fréchet–Riesz
+theorem. A nonzero vector, divided by a coordinate of largest norm, has all coordinates of norm
+at most one. Last, a vector is nonzero exactly when one of its coordinates in an orthonormal
+basis is nonzero.
 
 ## Main results
 
@@ -75,10 +80,17 @@ is nonzero exactly when one of its coordinates in an orthonormal basis is nonzer
   `ContinuousLinearMap.opNorm_le_sum_norm_apply_orthonormalBasis` and
   `PiLp.norm_le_card_mul_of_norm_apply_le`.
 * `ContinuousLinearMap.opNorm_le_sum_norm_apply_single`: a semilinear map on `EuclideanSpace 𝕜 ι`,
-  for an isometric ring homomorphism such as the conjugation of `ℂ`, has operator norm at most
-  the sum of the norms of its values on the coordinate vectors. The proof is that of Tau Ceti's
-  `ContinuousLinearMap.opNorm_le_sum_norm_apply_orthonormalBasis`, for semilinear maps and the
-  standard basis.
+  along an isometric ring homomorphism `𝕜 →+* 𝕜₂` such as the conjugation of `ℂ`, has operator
+  norm at most the sum of the norms of its values on the coordinate vectors. The proof is that of
+  Tau Ceti's `ContinuousLinearMap.opNorm_le_sum_norm_apply_orthonormalBasis`, for semilinear
+  maps and the standard basis.
+* `EuclideanSpace.differentiableAt_clm_iff`: a map `T` into the `𝕜`-linear operators on
+  `EuclideanSpace 𝕜 ι` is differentiable over `𝕜'` at `x` if and only if its columns
+  `y ↦ T y eₖ` are. The proof writes `T y` as a sum of rank-one operators with Tau Ceti's
+  `Module.Basis.sum_coord_smulRight`.
+* `EuclideanSpace.norm_fderiv_clm_le_sum_norm_fderiv_apply_single`: `‖DT(x)‖` is at most the
+  sum over `k` of the norms of the derivatives of the columns, by the library's
+  `DifferentiableAt.fderiv_clm_apply_const_apply`.
 -/
 
 public section
@@ -308,11 +320,12 @@ theorem opNorm_le_of_norm_apply_single_apply_le {𝕜 ι σ : Type*} [RCLike �
         rw [Finset.sum_const, Finset.card_univ, nsmul_eq_mul]
         ring
 
-/-- A semilinear map on `EuclideanSpace 𝕜 ι`, for an isometric ring homomorphism `σ₁₂` (such as
-the conjugation of `ℂ`), has operator norm at most the sum of the norms of its values on the
-coordinate vectors. -/
-theorem opNorm_le_sum_norm_apply_single {𝕜 ι G : Type*} [RCLike 𝕜] [Fintype ι] [DecidableEq ι]
-    [NormedAddCommGroup G] [NormedSpace 𝕜 G] {σ₁₂ : 𝕜 →+* 𝕜} [RingHomIsometric σ₁₂]
+/-- A semilinear map on `EuclideanSpace 𝕜 ι`, along an isometric ring homomorphism
+`σ₁₂ : 𝕜 →+* 𝕜₂` (such as the conjugation of `ℂ`), has operator norm at most the sum of the
+norms of its values on the coordinate vectors. -/
+theorem opNorm_le_sum_norm_apply_single {𝕜 𝕜₂ ι G : Type*} [RCLike 𝕜]
+    [NontriviallyNormedField 𝕜₂] [Fintype ι] [DecidableEq ι] [NormedAddCommGroup G]
+    [NormedSpace 𝕜₂ G] {σ₁₂ : 𝕜 →+* 𝕜₂} [RingHomIsometric σ₁₂]
     (L : EuclideanSpace 𝕜 ι →SL[σ₁₂] G) :
     ‖L‖ ≤ ∑ i, ‖L (EuclideanSpace.single i 1)‖ := by
   refine L.opNorm_le_bound (Finset.sum_nonneg fun _ _ ↦ norm_nonneg _) fun v ↦ ?_
@@ -326,5 +339,55 @@ theorem opNorm_le_sum_norm_apply_single {𝕜 ι G : Type*} [RCLike 𝕜] [Finty
   exact PiLp.norm_apply_le v i
 
 end ContinuousLinearMap
+
+namespace EuclideanSpace
+
+section clm
+
+variable {𝕜' 𝕜 V W ι : Type*} [NontriviallyNormedField 𝕜'] [RCLike 𝕜] [NormedAlgebra 𝕜' 𝕜]
+  [NormedAddCommGroup V] [NormedSpace 𝕜' V] [NormedAddCommGroup W] [NormedSpace 𝕜 W]
+  [NormedSpace 𝕜' W] [IsScalarTower 𝕜' 𝕜 W] [DecidableEq ι]
+  {T : V → EuclideanSpace 𝕜 ι →L[𝕜] W} {x : V}
+
+/-- A map into the `𝕜`-linear operators on `EuclideanSpace 𝕜 ι` is differentiable over `𝕜'` at
+`x` if and only if each of its columns `y ↦ T y eₖ` is. -/
+theorem differentiableAt_clm_iff [Finite ι] :
+    DifferentiableAt 𝕜' T x ↔
+      ∀ k, DifferentiableAt 𝕜' (fun y ↦ T y (EuclideanSpace.single k (1 : 𝕜))) x := by
+  have := Fintype.ofFinite ι
+  refine ⟨fun hT k ↦ ?_, fun h ↦ ?_⟩
+  · exact ((ContinuousLinearMap.apply 𝕜 W (EuclideanSpace.single k (1 : 𝕜))).restrictScalars
+      𝕜').differentiableAt.comp x hT
+  set b := (EuclideanSpace.basisFun ι 𝕜).toBasis
+  have hb (k : ι) : b k = EuclideanSpace.single k 1 := by simp [b]
+  have hT : T = fun y ↦ ∑ k, ContinuousLinearMap.smulRightL 𝕜 𝕜 𝕜 _ W
+      (LinearMap.toContinuousLinearMap (b.coord k)) (T y (EuclideanSpace.single k 1)) := by
+    funext y
+    simpa [hb] using (b.sum_coord_smulRight (T y)).symm
+  rw [hT]
+  exact DifferentiableAt.fun_sum fun k _ ↦ ((ContinuousLinearMap.smulRightL 𝕜 𝕜 𝕜 _ W
+    (LinearMap.toContinuousLinearMap (b.coord k))).restrictScalars 𝕜').differentiableAt.comp x
+    (h k)
+
+variable [Fintype ι]
+
+/-- The derivative over `𝕜'` of a map `T` into the `𝕜`-linear operators on `EuclideanSpace 𝕜 ι`
+has norm at most the sum of the norms of the derivatives of its columns `y ↦ T y eₖ`. -/
+theorem norm_fderiv_clm_le_sum_norm_fderiv_apply_single :
+    ‖fderiv 𝕜' T x‖ ≤ ∑ k, ‖fderiv 𝕜' (fun y ↦ T y (EuclideanSpace.single k (1 : 𝕜))) x‖ := by
+  refine ContinuousLinearMap.opNorm_le_bound _ (by positivity) fun v ↦ ?_
+  by_cases hT : DifferentiableAt 𝕜' T x
+  swap
+  · rw [fderiv_zero_of_not_differentiableAt hT, _root_.zero_apply, norm_zero]
+    positivity
+  refine ((fderiv 𝕜' T x v).opNorm_le_sum_norm_apply_single).trans ?_
+  rw [Finset.sum_mul]
+  refine Finset.sum_le_sum fun k _ ↦ ?_
+  rw [← hT.fderiv_clm_apply_const_apply]
+  exact ContinuousLinearMap.le_opNorm _ v
+
+end clm
+
+end EuclideanSpace
 
 end
