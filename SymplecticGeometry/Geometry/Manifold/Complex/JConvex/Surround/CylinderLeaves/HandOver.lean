@@ -198,15 +198,16 @@ theorem width_smoothedMin_const_add_add_const {w_Q c k₁ k₂ R : ℝ} {Q P : �
 `0 < w_Q` with `3 w_Q / 2 < w`, and let `a`, `b` be `C²` at `R`. Suppose that each of `a`, `b`
 satisfies the criterion over `R` at `R` if it is below `√(R² - u) / 8 + 2 w` there, that the
 width hypotheses of `isConvexShapeOverRAt_smoothedMin` for the width `w_Q` hold for `a` and `b`
-if `|a R - b R| ≤ w_Q`, and that `a' R` and `b' R` lie in `[0, 7 / 4]` if the curve
-`q = smoothedMin w_Q a b` is within `w` of `√(R² - u) / 8` at `R`. Then the leaf
+if `|a R - b R| ≤ w_Q` and the curve `q = smoothedMin w_Q a b` is at most
+`√(R² - u) / 8 + w` at `R`, and that `a' R` and `b' R` lie in `[0, 7 / 4]` if `q` is within
+`w` of `√(R² - u) / 8` at `R`. Then the leaf
 `R ↦ smoothedMin w (√(R² - u) / 8) (q R)` satisfies the criterion over `R` at `R`. -/
 theorem isConvexShapeOverRAt_smoothedMin_sqrt_sq_sub_div_eight_smoothedMin {w w_Q u R : ℝ}
     {a b : ℝ → ℝ} (hu : u < 0) (hw : 0 < w) (hwu : 16 * w ≤ √(-u)) (hR : 2 * w ≤ R)
     (hw_Q : 0 < w_Q) (hw_Qw : 3 * w_Q / 2 < w) (ha : ContDiffAt ℝ 2 a R)
     (hb : ContDiffAt ℝ 2 b R) (hca : a R < √(R ^ 2 - u) / 8 + 2 * w → IsConvexShapeOverRAt a R)
     (hcb : b R < √(R ^ 2 - u) / 8 + 2 * w → IsConvexShapeOverRAt b R)
-    (hab : |a R - b R| ≤ w_Q →
+    (hab : smoothedMin w_Q (a R) (b R) ≤ √(R ^ 2 - u) / 8 + w → |a R - b R| ≤ w_Q →
       w_Q ≤ a R ∧ w_Q ≤ b R ∧ w_Q * (|deriv a R| + |deriv b R|) ≤ 2 * R)
     (hd : |smoothedMin w_Q (a R) (b R) - √(R ^ 2 - u) / 8| ≤ w →
       0 ≤ deriv a R ∧ deriv a R ≤ 7 / 4 ∧ 0 ≤ deriv b R ∧ deriv b R ≤ 7 / 4) :
@@ -216,8 +217,8 @@ theorem isConvexShapeOverRAt_smoothedMin_sqrt_sq_sub_div_eight_smoothedMin {w w_
   have hdb := hb.differentiableAt two_ne_zero
   refine isConvexShapeOverRAt_smoothedMin_sqrt_sq_sub_div_eight hu hw hwu hR
     (ha.smoothedMin hb w_Q)
-    (isConvexShapeOverRAt_smoothedMin_of_le_add (σ := fun R ↦ √(R ^ 2 - u) / 8) ha hb hw_Q hw_Qw
-      hca hcb hab) fun h ↦ ?_
+    (fun hq ↦ isConvexShapeOverRAt_smoothedMin_of_le_add (σ := fun R ↦ √(R ^ 2 - u) / 8) ha hb
+      hw_Q hw_Qw hca hcb (hab hq) hq) fun h ↦ ?_
   obtain ⟨ha₀, ha₁, hb₀, hb₁⟩ := hd h
   exact ⟨(le_min ha₀ hb₀).trans (min_deriv_le_deriv_smoothedMin hda hdb),
     (deriv_smoothedMin_le_max hda hdb).trans (max_le ha₁ hb₁)⟩
