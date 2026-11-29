@@ -146,9 +146,9 @@ vanishes on loops that bound a smooth disc in `U`
 the same way.
 
 `transgressionHom_mem_fluxGroup_iff` writes a class of `H₁(U; ℤ)` as the Hurewicz class of a
-smooth loop in `U` (`FundamentalGroup.exists_contMDiff_periodic_rep` on the manifold `U`), and
-then combines `TauCeti.IsEhresmannConnection.loopTransgression_mk_mem_fluxGroup_iff` with
-`TauCeti.IsEhresmannConnection.holonomyFlux_eq_zero_iff_holonomyFluxHom_loopClass_eq_zero`.
+smooth loop in `U` (`TauCeti.HurewiczOne.exists_contMDiff_periodic_loopClass_eq` on the manifold
+`U`), and then applies
+`TauCeti.IsEhresmannConnection.loopTransgression_mk_mem_fluxGroup_iff_mem_ker` to that loop.
 `forall_loopTransgression_mem_fluxGroup_iff_transgressionHom_skeleton` takes a closed `τ` in the
 class `a` (`TauCeti.MapFiber.Atlas.exists_isClosed_restricts_of_map_eq`); both sides then say
 that the flux homomorphism of its connection vanishes on torsion, the left side by
@@ -509,21 +509,14 @@ theorem transgressionHom_mem_fluxGroup_iff (hA : A.IsContMDiff ∞ IB IF IM)
     hD.holonomyFluxHom hA hG hσ hL hτ hr b₁
       (ContinuousMap.singularHomologyMap ℤ 1 ⟨Subtype.val, continuous_subtypeVal⟩ w) = 0 := by
   -- Every class of `H₁(U; ℤ)` is the Hurewicz class of a smooth loop in `U` at `b₀`.
-  obtain ⟨x, rfl⟩ := (HurewiczOne.hurewiczHomologyAddEquiv (X := TopCat.of U) b₀
-    (.refl ℤ)).surjective w
-  obtain ⟨g, rfl⟩ := Group.Abelianization.exists_eq_ofMul_of x
   obtain ⟨γ, hγ, hγp, q, hq, rfl⟩ :=
-    FundamentalGroup.exists_contMDiff_periodic_rep (J := IB) ⊤ g
-  rw [HurewiczOne.hurewiczHomologyAddEquiv_ofMul_of_mk,
-    ContinuousMap.singularHomologyMap_loopClass]
+    HurewiczOne.exists_contMDiff_periodic_loopClass_eq (J := IB) ⊤ b₀ w
+  rw [ContinuousMap.singularHomologyMap_loopClass]
   obtain rfl : γ 0 = b₀ := by simpa using (hq 0).symm
   have hγ' : ContMDiff 𝓘(ℝ, ℝ) IB ∞ (Subtype.val ∘ γ) := contMDiff_subtypeVal.comp hγ
-  have hb := A.mem_baseSet_trivAt ((γ 0 : U) : B)
   rw [Bundle.Trivialization.transgressionHom_loopClass hΦ hU _ hγ hγp hq,
-    loopTransgression_mk_mem_fluxGroup_iff (τ := ⟨τ, _⟩) hD hr A.isProperMap_proj hA hγ'
-      (hγp.comp _) _ hb,
-    holonomyFlux_eq_zero_iff_holonomyFluxHom_loopClass_eq_zero hA hG hσ hL hτ hr b₁ hγ'
-      (hγp.comp _) (q := q.map continuous_subtypeVal) (fun t ↦ by simp [hq]) hb]
+    loopTransgression_mk_mem_fluxGroup_iff_mem_ker hA hG hσ hL hτ hr b₁ hγ' (hγp.comp _)
+      (q := q.map continuous_subtypeVal) (fun t ↦ by simp [hq]) _, AddMonoidHom.mem_ker]
 
 end TauCeti.IsEhresmannConnection
 

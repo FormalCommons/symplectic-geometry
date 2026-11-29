@@ -56,7 +56,12 @@ structure and no finite dimension, `TauCeti.complexLinearPartContinuousLinearMap
 `TauCeti.complexLinearPart J J'` and `TauCeti.complexAntilinearPart J J'`, as continuous
 real-linear operators `F ↦ ½ (F ∓ J' ∘L F ∘L J)` on the continuous real-linear maps. They add up
 to the identity
-(`TauCeti.complexLinearPartContinuousLinearMap_add_complexAntilinearPartContinuousLinearMap`).
+(`TauCeti.complexLinearPartContinuousLinearMap_add_complexAntilinearPartContinuousLinearMap`), so
+an operator whose complex-linear part is bounded below by `c` and whose complex-antilinear part
+has operator norm at most `b` is bounded below by `c - b`
+(`TauCeti.sub_mul_norm_le_norm_apply_of_complexLinearPartContinuousLinearMap`). This is the case
+of the general fact that adding an operator of norm at most `b` to one bounded below by `c` gives
+one bounded below by `c - b` (`ContinuousLinearMap.sub_mul_norm_le_norm_add_apply`).
 When `J` and `J'` do not increase norms, the complex-linear part does not increase operator norms
 (`TauCeti.norm_complexLinearPartContinuousLinearMap_le`).
 When `J ∘L J = -1` and `J' ∘L J' = -1`, their values are complex linear and complex antilinear
@@ -78,6 +83,9 @@ as real-linear maps, the two parts for `Complex.smulIEquiv W` are Tau Ceti's alg
 vanishes on the maps of the other kind for that structure
 (`TauCeti.IsComplexLinear.complexAntilinearPartContinuousLinearMap_smulIEquiv_eq_zero`,
 `TauCeti.IsComplexAntilinear.complexLinearPartContinuousLinearMap_smulIEquiv_eq_zero`).
+When `J` squares to `-1`, the complex-linear part `A` of an operator for `J` and `i` then
+satisfies `A ∘L J = i • A`
+(`TauCeti.complexLinearPartContinuousLinearMap_smulIEquiv_comp_eq_I_smul`).
 With this `J'`, both parts have closed formulas: `½ (F - i • F ∘L J)` for the linear one and
 `½ (F + i • F ∘L J)` for the antilinear one
 (`TauCeti.complexLinearPartContinuousLinearMap_smulIEquiv_eq`,
@@ -126,6 +134,22 @@ pointwise step of the bound on `|s|` at the critical points of `log |s|²` in [D
 public section
 
 namespace ContinuousLinearMap
+
+section BoundedBelow
+
+variable {𝕜 E F : Type*} [NontriviallyNormedField 𝕜] [SeminormedAddCommGroup E]
+  [NormedSpace 𝕜 E] [SeminormedAddCommGroup F] [NormedSpace 𝕜 F]
+
+/-- If `A` is bounded below by `c`, so that `c * ‖v‖ ≤ ‖A v‖` for all `v`, and `‖B‖ ≤ b`, then
+`A + B` is bounded below by `c - b`. -/
+theorem sub_mul_norm_le_norm_add_apply {A B : E →L[𝕜] F} {c b : ℝ}
+    (hA : ∀ v, c * ‖v‖ ≤ ‖A v‖) (hB : ‖B‖ ≤ b) (v : E) : (c - b) * ‖v‖ ≤ ‖(A + B) v‖ := by
+  have hBv := (B.le_opNorm v).trans (mul_le_mul_of_nonneg_right hB (norm_nonneg v))
+  have := norm_sub_le_norm_add (A v) (B v)
+  rw [add_apply]
+  linarith [hA v]
+
+end BoundedBelow
 
 section Module
 
@@ -418,6 +442,18 @@ theorem complexLinearPartContinuousLinearMap_add_complexAntilinearPartContinuous
     complexLinearPartContinuousLinearMap_add_complexAntilinearPartContinuousLinearMap,
     one_apply_eq_self]
 
+/-- If the continuous complex-linear part of `F` is bounded below by `c`, so that
+`c * ‖v‖ ≤ ‖complexLinearPartContinuousLinearMap J J' F v‖` for all `v`, and its continuous
+complex-antilinear part has operator norm at most `b`, then `F` is bounded below by `c - b`. -/
+theorem sub_mul_norm_le_norm_apply_of_complexLinearPartContinuousLinearMap {J : V →L[ℝ] V}
+    {J' : W →L[ℝ] W} {F : V →L[ℝ] W} {c b : ℝ}
+    (hc : ∀ v, c * ‖v‖ ≤ ‖complexLinearPartContinuousLinearMap J J' F v‖)
+    (hb : ‖complexAntilinearPartContinuousLinearMap J J' F‖ ≤ b) (v : V) :
+    (c - b) * ‖v‖ ≤ ‖F v‖ := by
+  simpa only [
+    complexLinearPartContinuousLinearMap_add_complexAntilinearPartContinuousLinearMap_apply]
+    using ContinuousLinearMap.sub_mul_norm_le_norm_add_apply hc hb v
+
 /-- When `J` and `J'` do not increase norms, the continuous complex-linear part
 `TauCeti.complexLinearPartContinuousLinearMap J J' F` has operator norm at most `‖F‖`. -/
 theorem norm_complexLinearPartContinuousLinearMap_le {J : V →L[ℝ] V} {J' : W →L[ℝ] W}
@@ -588,6 +624,21 @@ theorem isComplexLinear_ofComplexModule_complexLinearPartContinuousLinearMap {J 
   rw [← Complex.toLinearMap_smulIEquiv_eq_ofComplexModule]
   exact isComplexLinear_complexLinearPartContinuousLinearMap hJ
     (Complex.smulIEquiv_comp_smulIEquiv W) F
+
+/-- For multiplication by `i` on a complex normed space `W` and `J` squaring to `-1`, the
+continuous complex-linear part `A` of `F` for `J` satisfies `A ∘L J = i • A`. -/
+theorem complexLinearPartContinuousLinearMap_smulIEquiv_comp_eq_I_smul {J : V →L[ℝ] V}
+    (hJ : J ∘L J = -1) (F : V →L[ℝ] W) :
+    (complexLinearPartContinuousLinearMap J (Complex.smulIEquiv W : W →L[ℝ] W) F).comp J =
+      Complex.I • complexLinearPartContinuousLinearMap J (Complex.smulIEquiv W : W →L[ℝ] W) F := by
+  ext v
+  have h := LinearMap.congr_fun (isComplexLinear_iff.1 <|
+    isComplexLinear_complexLinearPartContinuousLinearMap hJ
+      (Complex.smulIEquiv_comp_smulIEquiv W) F) v
+  simp only [LinearMap.comp_apply, ContinuousLinearMap.coe_coe,
+    ContinuousLinearEquiv.coe_coe, Complex.smulIEquiv_apply] at h
+  rw [ContinuousLinearMap.comp_apply, smul_apply]
+  exact h
 
 /-- For multiplication by `i` on a complex normed space `W`, the value at `F` of
 `TauCeti.complexAntilinearPartContinuousLinearMap J (Complex.smulIEquiv W)` is complex antilinear
