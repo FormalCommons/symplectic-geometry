@@ -542,10 +542,7 @@ theorem bridgeFamily_le_or_eq {L ℓ₀ M ℓ r : ℝ} (hL : 0 ≤ L) (hδ : 0 <
       (hG : G r ≤ 8 * r + 2 * ℓ + δ / 8) :
       bridgeLeaf δ η G t r ≤ 2 * bridgeHeight L δ ℓ₀ + 9 * (2 * ℓ₀) := by
     rw [bridgeLeaf_def]
-    linarith [smoothedMax_le_max_add hη.1 (G r) (struweLineShape δ r + t),
-      max_le (a := G r) (b := struweLineShape δ r + t)
-        (c := 2 * bridgeHeight L δ ℓ₀ + 9 * (2 * ℓ₀) - δ / 400) (by linarith)
-        (by linarith), hη.2]
+    exact smoothedMax_le_of_le_sub hη.1 (by linarith [hη.2]) (by linarith [hη.2])
   have hr₀' : 0 ≤ r := by linarith
   rcases le_or_gt ℓ (15 * δ / 2) with h15 | h15
   · rw [bridgeFamily_of_le h15]

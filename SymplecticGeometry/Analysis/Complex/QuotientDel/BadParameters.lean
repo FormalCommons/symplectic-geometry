@@ -8,8 +8,8 @@ module
 public import SymplecticGeometry.Analysis.Complex.QuadraticPerturbation
 public import SymplecticGeometry.Analysis.Calculus.IteratedFDeriv.JetNorm
 public import TauCeti.Topology.Algebra.Module.ContinuousLinearMap.LeftInverse
+public import Mathlib.Analysis.CStarAlgebra.Matrix
 import Mathlib.Analysis.Calculus.ContDiff.WithLp
-import Mathlib.Analysis.CStarAlgebra.Matrix
 import SymplecticGeometry.Analysis.Complex.Wirtinger.Basic
 import TauCeti.Analysis.InnerProductSpace.PiL2
 import TauCeti.Analysis.Complex.Wirtinger.Holder
@@ -17,6 +17,7 @@ import SymplecticGeometry.Analysis.InnerProductSpace.PiL2
 import SymplecticGeometry.Analysis.Calculus.MeanValue
 import SymplecticGeometry.Analysis.Normed.Lp.PiLp
 import TauCeti.Analysis.Calculus.ContinuousLinearMapInverse
+import TauCeti.Analysis.Matrix.EuclideanLin
 
 /-!
 # The derivative of a quotient perturbed by a quadratic polynomial
@@ -65,6 +66,8 @@ symmetric, with no correction by conjugate derivatives.
 * `SymplecticGeometry.quotientDelJet_snd_apply_single_apply_comm`,
   `SymplecticGeometry.quotientDelJetMap_snd_apply_single_apply_comm`: the matrices of the second
   components are symmetric.
+* `SymplecticGeometry.isSymm_toEuclideanCLM_symm_quotientDelJet_snd`: the same for
+  `quotientDelJet`, as a `Matrix.IsSymm` statement.
 * `SymplecticGeometry.exists_quotientDelJetMap_entries_of_closure`: each coordinate and each matrix
   entry of `z ↦ M z w`, for `‖w‖ ≤ 1`, is a sum of products of constants, coordinates of `z`,
   `1 / h z`, `∂ᵢh z` and `∂ⱼ∂ᵢh z`. So any property `P C f` of a constant and a function that is
@@ -201,6 +204,15 @@ theorem quotientDelJet_snd_apply_single_apply_comm (hf : ContDiffAt ℝ 2 f z)
     quotientDelJet_snd_apply_single_apply_eq hf hh hz,
     wirtingerDeriv_wirtingerDeriv_comm
       (by simpa only [div_eq_mul_inv] using hf.mul (hh.fun_inv hz))]
+
+/-- Where `f` and `h` are `C²` and `h` does not vanish, the matrix of the second component of
+`quotientDelJet f h z` is symmetric. -/
+theorem isSymm_toEuclideanCLM_symm_quotientDelJet_snd (hf : ContDiffAt ℝ 2 f z)
+    (hh : ContDiffAt ℝ 2 h z) (hz : h z ≠ 0) :
+    ((Matrix.toEuclideanCLM (n := σ) (𝕜 := ℂ)).symm (quotientDelJet f h z).2).IsSymm :=
+  Matrix.IsSymm.ext fun i j ↦ by
+    simpa only [ContinuousLinearMap.toEuclideanCLM_symm_apply_single] using
+      quotientDelJet_snd_apply_single_apply_comm hf hh hz j i
 
 /-- Where `f` and `h` are `C²` and `h` does not vanish, the entry `(i, j)` of the matrix of the
 second component of `quotientDelJet f h z` is
@@ -359,8 +371,7 @@ theorem quotientDelJetMap_apply_snd_apply_single_apply (h : EuclideanSpace ℂ �
             (EuclideanSpace.single j 1) / h z ^ 2 +
         2 * quadraticPerturbation w z * wirtingerDeriv h z (EuclideanSpace.single i 1) *
           wirtingerDeriv h z (EuclideanSpace.single j 1) / h z ^ 3 := by
-  simp [quotientDelJetMap, Matrix.mulVec, dotProduct,
-    PiLp.single_apply]
+  simp [quotientDelJetMap, Matrix.mulVec, dotProduct, Pi.single_apply]
 
 /-- Where `h` is `C²` and does not vanish, `quotientDelJetMap h z w` is the value and the
 Wirtinger derivative at `z` of `quotientDel (quadraticPerturbation w) h`. -/

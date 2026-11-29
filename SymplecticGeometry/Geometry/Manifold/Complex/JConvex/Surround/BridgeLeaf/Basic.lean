@@ -181,9 +181,7 @@ theorem bridgeLeaf_le_add_or_eq {η : ℝ} (hη : 0 < η) (G : ℝ → ℝ) (t r
   · exact Or.inr (bridgeLeaf_eq_left hη hG)
   · left
     rw [bridgeLeaf_def]
-    linarith [smoothedMax_le_max_add hη (G r) (struweLineShape δ r + t),
-      max_le (a := G r) (b := struweLineShape δ r + t) (c := struweLineShape δ r + t + η) hG.le
-        (by linarith)]
+    exact smoothedMax_le_of_le_sub hη (by linarith) (by linarith)
 
 /-- For `δ > 0` and `G` of class `Cⁿ` on `(δ, ∞)`, the bridge leaf is of class `Cⁿ` on
 `(δ, ∞)`. -/
