@@ -6,21 +6,20 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.Basic
-import SymplecticGeometry.Analysis.SpecialFunctions.Pow.Asymptotics
 import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.ChartChange
 
 /-!
 # Points where an asymptotically holomorphic section is large are far from its zeros
 
 Let `s` be an asymptotically holomorphic sequence of sections for rescaled unitary charts `D`
-(`SymplecticGeometry.RescaledUnitaryCharts.IsAsymptoticallyHolomorphic`). The `1`-jet of the
-reading of `s k` in the chart centred at any point is bounded on the unit ball by a constant that
-does not depend on `k` or on the centre
-(`SymplecticGeometry.RescaledUnitaryCharts.IsAsymptoticallyHolomorphic.exists_forall_jetNormAt_le`),
-so the norm of `s k` is Lipschitz there, uniformly. A point `b` at small rescaled distance from
-`a` reads in the chart centred at `a` as a vector of small norm
-(`SymplecticGeometry.RescaledUnitaryCharts.mem_source_and_norm_le_of_rescaledEDist_le`). So
-`‖s k a‖ - ‖s k b‖` is at most a constant times `d_k(a, b)` once `d_k(a, b)` is small, for `k`
+(`SymplecticGeometry.RescaledUnitaryCharts.IsAsymptoticallyHolomorphic`). On the unit ball of
+the chart centred at any point, the reading `f` of `s k` satisfies `‖f z - f 0‖ ≤ B * ‖z‖` for
+`k` large, with a constant `B` that does not depend on `k` or on the centre
+(`RescaledUnitaryCharts.IsAsymptoticallyHolomorphic.exists_eventually_norm_reading_sub_reading_le`).
+A point `b` at small rescaled distance from `a` reads in the chart centred at `a` as a vector of
+small norm, for `k` large
+(`SymplecticGeometry.RescaledUnitaryCharts.eventually_exists_norm_le_symm_eq_of_rescaledDist_lt`).
+So `‖s k a‖ - ‖s k b‖` is at most a constant times `d_k(a, b)` once `d_k(a, b)` is small, for `k`
 large. Hence a lower bound `η` on `‖s k a‖` keeps `a` at rescaled distance at least a constant
 `c > 0` from every zero of `s k`, for `k` large.
 
@@ -77,40 +76,25 @@ theorem IsAsymptoticallyHolomorphic.exists_eventually_norm_sub_norm_le_mul_resca
     {s : ∀ k : ℕ, Π y, PowerBundle P k y} (hs : D.IsAsymptoticallyHolomorphic s) :
     ∃ L ≥ 0, ∃ δ > 0, ∀ᶠ k : ℕ in Filter.atTop, ∀ a b : M, rescaledDist I k a b < δ →
       ‖s k a‖ - ‖s k b‖ ≤ L * rescaledDist I k a b := by
-  obtain ⟨B, hB0, hB⟩ := IsAsymptoticallyHolomorphic.exists_forall_jetNormAt_le D hg hJ hα hρ₀ hs
-    1 1
-  obtain ⟨ρ₁, hρ₁, hρ₁₀, hcmp⟩ := D.exists_forall_isComparisonRadius hρ₀
+  obtain ⟨B, hB0, hB⟩ := hs.exists_eventually_norm_reading_sub_reading_le D hg hJ hα hρ₀ 1
   have h2 : √2 < 2 := by
     rw [Real.sqrt_lt' two_pos]
     norm_num
   refine ⟨B * √2, mul_nonneg hB0 (Real.sqrt_nonneg 2), 1 / 2, one_half_pos, ?_⟩
-  filter_upwards [hB, Real.eventually_lt_mul_sqrt (√2 * (1 / 2)) hρ₁,
-    Filter.eventually_ge_atTop k₀] with k hBk hkρ hk a b hab
+  filter_upwards [hB, D.eventually_exists_norm_le_symm_eq_of_rescaledDist_lt hg hρ₀ (1 / 2),
+    Filter.eventually_ge_atTop k₀] with k hBk hzk hk a b hab
   set f := D.reading k a (s k)
-  have hd := rescaledDist_nonneg I k a b
   -- `b` reads as a point `z` of the unit ball in the chart centred at `a`.
-  have hrρ : rescaledDist I k a b < (√2)⁻¹ * (ρ₁ * √k) := by
-    rw [lt_inv_mul_iff₀ (by positivity)]
-    calc √2 * rescaledDist I k a b < √2 * (1 / 2) := by gcongr
-      _ < ρ₁ * √k := hkρ
-  obtain ⟨hbs, hzn⟩ := D.mem_source_and_norm_le_of_rescaledEDist_le hg hρ₁₀ hk a (hcmp hk a)
-    hd hrρ (by rw [ofReal_rescaledDist, rescaledEDist_comm])
-  set z := D.chart k a b
+  obtain ⟨z, hzn, hzb⟩ := hzk a b hab
   have hz1 : z ∈ ball (0 : StdSpace ι) 1 :=
     mem_ball_zero_iff.2 (hzn.trans_lt (by nlinarith [Real.sqrt_nonneg 2]))
-  -- The mean value inequality on the unit ball, with the `1`-jet bound.
-  have hlip : ‖f z - f 0‖ ≤ B * ‖z - 0‖ :=
-    (convex_ball (0 : StdSpace ι) 1).norm_image_sub_le_of_norm_fderiv_le
-      (fun w hw ↦ (hBk a w hw).1.differentiableAt (by simp))
-      (fun w hw ↦ (norm_fderiv_le_jetNormAt le_rfl f w).trans (hBk a w hw).2.2.1)
-      (mem_ball_self one_pos) hz1
   have hf0 : ‖f 0‖ = ‖s k a‖ := by rw [D.norm_reading, D.chart_symm_zero hk]
-  have hfz : ‖f z‖ = ‖s k b‖ := by
-    rw [D.norm_reading, PartialDiffeomorph.symm_toPartialEquiv, (D.chart k a).left_inv hbs]
-  rw [sub_zero] at hlip
+  have hfz : ‖f z‖ = ‖s k b‖ := by rw [D.norm_reading, hzb]
   calc ‖s k a‖ - ‖s k b‖ = ‖f 0‖ - ‖f z‖ := by rw [hf0, hfz]
     _ ≤ ‖f z - f 0‖ := by rw [norm_sub_rev]; exact norm_sub_norm_le _ _
-    _ ≤ B * ‖z‖ := hlip
+    _ ≤ B * ‖z‖ := by
+      have h := hBk a z hz1 0 (mem_ball_self one_pos)
+      rwa [sub_zero] at h
     _ ≤ B * (√2 * rescaledDist I k a b) := by gcongr
     _ = B * √2 * rescaledDist I k a b := by ring
 

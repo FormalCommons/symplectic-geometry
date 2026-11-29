@@ -9,6 +9,7 @@ public import SymplecticGeometry.Analysis.SpecialFunctions.SmoothedMax
 public import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.ConvexShape.Basic
 
 import SymplecticGeometry.Algebra.Order.Ring.Basic
+import SymplecticGeometry.Analysis.Calculus.ContDiff.Piecewise
 import SymplecticGeometry.Analysis.Calculus.IteratedDeriv.Prod
 import SymplecticGeometry.Order.Interval.Set.Piecewise
 import SymplecticGeometry.Topology.Order.Compact
@@ -489,16 +490,18 @@ theorem exists_isConvexShapeAt_eqOn_Iic_Ici {χ₁ χ₂ : ℝ → ℝ} {n : ℕ
         ((hχ₂.mono Ioo_subset_Icc_self).eventuallyEq_ite_le_left (by linarith) hr.2)
     · exact Or.inr (Or.inr
         ⟨(e₂.mono Ioi_subset_Ici_self).eventuallyEq_of_mem (isOpen_Ioi.mem_nhds h'), h'⟩)
-  refine ⟨ψ, contDiff_iff_contDiffAt.2 fun r ↦ ?_, fun r hr ↦ ?_, e₁, e₂,
+  have hφs : ContDiff ℝ n φ :=
+    contDiff_ite_le_of_eqOn (fun _ _ ↦ hχs.contDiffAt) (fun _ _ ↦ h₂.contDiffAt)
+    (hχ₂.symm.mono Ioo_subset_Icc_self) ⟨by linarith, by linarith⟩
+  have hψs : ContDiff ℝ n ψ :=
+    contDiff_ite_le_of_eqOn (fun _ _ ↦ h₁.contDiffAt) (fun _ _ ↦ hφs.contDiffAt)
+    (h₁φ.symm.mono Ioo_subset_Icc_self) ⟨by linarith, by linarith⟩
+  refine ⟨ψ, hψs, fun r hr ↦ ?_, e₁, e₂,
     fun r hr h ↦ h.congr_of_eventuallyEq
       ((e₁.mono Iio_subset_Iic_self).eventuallyEq_of_mem (isOpen_Iio.mem_nhds hr)),
     fun r hr h ↦ h.congr_of_eventuallyEq
       ((e₂.mono Ioi_subset_Ici_self).eventuallyEq_of_mem (isOpen_Ioi.mem_nhds hr)),
     fun r hr₁ hr₂ ↦ ?_⟩
-  · rcases key r with ⟨he, -⟩ | ⟨he, -⟩ | ⟨he, -⟩
-    · exact h₁.contDiffAt.congr_of_eventuallyEq he
-    · exact hχs.contDiffAt.congr_of_eventuallyEq he
-    · exact h₂.contDiffAt.congr_of_eventuallyEq he
   · rcases key r with ⟨he, -⟩ | ⟨he, h⟩ | ⟨he, -⟩
     · exact (hc₁ r hr).congr_of_eventuallyEq he
     · exact (hχc r (Ioo_subset_Icc_self h)).congr_of_eventuallyEq he

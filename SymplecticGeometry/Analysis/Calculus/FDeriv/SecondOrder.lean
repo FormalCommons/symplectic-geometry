@@ -206,14 +206,10 @@ theorem HasFDerivAt.exists_pos_eventually_mul_norm_sq_add_norm_sq_le_apply {D : 
     ring
   have he₁ : |B w (Y u - A w)| ≤ b * ‖w‖ * (ε * ‖w‖) := by
     rw [← Real.norm_eq_abs]
-    refine ((B w).le_opNorm _).trans (mul_le_mul ((B.le_opNorm w).trans ?_) hYu (norm_nonneg _)
-      (by positivity))
-    simp only [b]
-    linarith
+    exact (B w).le_of_opNorm_le_of_le (B.le_of_opNorm_le (lt_add_one _).le w) hYu
   have he₂ : |(D u - B w) (Y u)| ≤ ε * ‖w‖ * (a * ‖w‖) := by
     rw [← Real.norm_eq_abs]
-    exact ((D u - B w).le_opNorm _).trans
-      (mul_le_mul hDu hYn (norm_nonneg _) (by positivity))
+    exact (D u - B w).le_of_opNorm_le_of_le hDu hYn
   have hlow : c / 2 * ‖w‖ ^ 2 ≤ D u (Y u) := by
     rw [hsplit]
     have := hcB w

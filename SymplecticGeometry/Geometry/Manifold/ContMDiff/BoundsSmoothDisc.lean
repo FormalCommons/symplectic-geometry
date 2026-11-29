@@ -9,7 +9,8 @@ public import SymplecticGeometry.Geometry.Manifold.ContMDiff.Curve
 public import TauCeti.Geometry.Manifold.DifferentialForm.Integration.Disc
 import SymplecticGeometry.Analysis.Complex.Circle
 import SymplecticGeometry.Geometry.Manifold.ContMDiff.Arg
-import SymplecticGeometry.Geometry.Manifold.ContMDiff.ExtendOverDisc
+import TauCeti.Geometry.Manifold.SmoothApprox.PeriodicLoop
+import TauCeti.Topology.Homotopy.HomotopyGroup.LoopSpace
 import SymplecticGeometry.Topology.Homotopy.Path
 import SymplecticGeometry.Topology.Path
 
@@ -26,11 +27,14 @@ is `1` at `1`: the map is constant near the origin, where the polar angle is not
 from it smooth by `ContMDiff.contMDiffAt_comp_prodMk_arg`.
 
 In a Hausdorff boundaryless manifold modelled on a finite-dimensional real space, a smooth
-`1`-periodic loop bounds a smooth disc as soon as it is null-homotopic. The map
-`z ↦ γ (arg z / 2π)` is smooth away from the origin (`ContMDiff.contMDiffAt_comp_arg`), and
-agrees with `γ` on the unit circle. Its loop on the unit circle being null-homotopic, the smooth
-extension over the disc (`ContMDiffOn.exists_contMDiffOn_ball_eq_of_nullhomotopic`) gives a map
-smooth on the disc of radius `2` that still agrees with `γ` on the unit circle.
+`1`-periodic loop `γ` bounds a smooth disc as soon as it is null-homotopic. The proof is adapted
+from two Tau Ceti proofs: `TauCeti.exists_isLoopCylinder_of_homotopic`, for the step that reads a
+homotopy of `γ` to the constant loop as a path in the loop space (`Path.joined_iff_homotopic`), and
+`TauCeti.Floer.RawCap.exists_isSmoothBasedCap_homotopyClass_eq`, for making that path smooth with
+`TauCeti.exists_contMDiff_periodic_homotopic`, taking the constant curve as the far end, and reading
+off the fields of the disc from the result. Here the parameter `s` is reversed, so that the disc
+`(s, t) ↦ u (1 - s, t)` starts at the constant loop as `TauCeti.IsSmoothDisc` asks and ends at
+`γ`; the converse above, at `s = 1`, then shows that `γ` bounds a smooth disc.
 
 For the homotopy invariance of a function `f` on smooth loops that is additive and vanishes on
 loops bounding discs, let `γ₃` be `γ₂` run backwards. A loop homotopic to `γ₂`, followed by `γ₃`,
@@ -55,8 +59,6 @@ additivity, since the loop concatenation agrees on `[0, 1]` with `Path.collaredT
   the boundary of a smooth disc in the sense of Tau Ceti.
 * `SymplecticGeometry.BoundsSmoothDisc.of_isSmoothDisc_slice`: every loop `t ↦ D (s, t)` of a
   smooth disc `D` bounds a smooth disc.
-* `SymplecticGeometry.boundsSmoothDisc_of_nullhomotopic`: a smooth loop given by a null-homotopic
-  map from the circle bounds a smooth disc.
 * `SymplecticGeometry.boundsSmoothDisc_of_homotopic_refl`: a smooth `1`-periodic loop whose based
   loop on `[0, 1]` is homotopic to the constant loop bounds a smooth disc.
 * `SymplecticGeometry.smoothLoop_eq_of_homotopic`: a function `f` as above takes the same value on
@@ -65,7 +67,7 @@ additivity, since the loop concatenation agrees on `[0, 1]` with `Path.collaredT
 ## References
 
 * J. M. Lee, *Introduction to Smooth Manifolds*, 2nd ed., GTM 218, Springer, 2013, Theorem 6.26
-  (the relative Whitney approximation theorem, behind the smooth extension).
+  (the relative Whitney approximation theorem, behind the smoothing of paths of loops).
 -/
 
 public section
@@ -209,45 +211,23 @@ variable {EB : Type*} [NormedAddCommGroup EB] [NormedSpace ℝ EB] [FiniteDimens
   {HB : Type*} [TopologicalSpace HB] {IB : ModelWithCorners ℝ EB HB} [IB.Boundaryless]
   {B : Type*} [TopologicalSpace B] [ChartedSpace HB B] [IsManifold IB ∞ B] [T2Space B]
 
-/-- A smooth loop `γ : ℝ → B` bounds a smooth disc if a null-homotopic map `c` from the circle
-has `c (exp (2πit)) = γ t` for every `t` (which makes `γ` `1`-periodic). -/
-theorem boundsSmoothDisc_of_nullhomotopic {γ : ℝ → B} (hγ : ContMDiff 𝓘(ℝ, ℝ) IB ∞ γ)
-    (c : C(Circle, B)) (hc : ∀ t : ℝ, c (Circle.exp (2 * π * t)) = γ t)
-    (h : c.Nullhomotopic) : BoundsSmoothDisc IB γ := by
-  have hper : Periodic γ 1 := fun t ↦ by
-    rw [← hc, ← hc, mul_add, mul_one, Circle.periodic_exp]
-  -- `γ` as a function of the angle `2πt` is `2π`-periodic.
-  have hper' : Periodic (fun a ↦ γ (a / (2 * π))) (2 * π) := by
-    simpa only [one_mul] using hper.div_const (2 * π)
-  have hγ' : ContMDiff 𝓘(ℝ, ℝ) IB ∞ fun a ↦ γ (a / (2 * π)) :=
-    hγ.comp (contDiff_id.div_const _).contMDiff
-  have harg := hper.apply_arg_circleExp_div
-  set f : ℂ → B := fun z ↦ γ (arg z / (2 * π))
-  have hf : ContMDiffOn 𝓘(ℝ, ℂ) IB ∞ f (annulus ℂ 0 2) := fun z hz ↦
-    (hγ'.contMDiffAt_comp_arg hper' (ne_zero_of_mem_annulus le_rfl hz)).contMDiffWithinAt
-  have hcf (ζ : Circle) : c ζ = f ζ := by
-    obtain ⟨t, rfl⟩ := Circle.exp_surjective ζ
-    rw [show t = 2 * π * (t / (2 * π)) by field_simp, hc, ← harg]
-  obtain ⟨g, hg, hgf⟩ := hf.exists_contMDiffOn_ball_eq_of_nullhomotopic (n := ⊤) le_rfl
-    (a' := 1 / 2) (by norm_num) (by norm_num) (by norm_num) c hcf h
-  refine (boundsSmoothDisc_def γ).2
-    ⟨g, hg.mono (Metric.closedBall_subset_ball (by norm_num)), fun t ↦ ?_⟩
-  have hn : ‖(Circle.exp (2 * π * t) : ℂ)‖ = 1 := Circle.norm_coe _
-  rw [hgf _ (by rw [hn]; norm_num) (by rw [hn]; norm_num), ← harg]
-
 /-- A smooth `1`-periodic loop `γ` bounds a smooth disc if its based loop `p` on `[0, 1]`,
 `p t = γ t`, is homotopic with fixed ends to the constant loop. -/
 theorem boundsSmoothDisc_of_homotopic_refl {γ : ℝ → B} (hγ : ContMDiff 𝓘(ℝ, ℝ) IB ∞ γ)
     (hper : Periodic γ 1) (p : Path (γ 0) (γ 0)) (hp : ∀ t : I, p t = γ t)
     (h : p.Homotopic (Path.refl (γ 0))) : BoundsSmoothDisc IB γ := by
-  refine boundsSmoothDisc_of_nullhomotopic hγ p.toCircle (fun t ↦ ?_)
-    h.nullhomotopic_toCircle
-  -- Both sides only depend on the fractional part `u` of `t`.
-  set u : I := ⟨Int.fract t, Int.fract_nonneg t, (Int.fract_lt_one t).le⟩
-  have ht : t = (u : ℝ) + ⌊t⌋ * 1 := by simp [u]
-  have hexp : Circle.exp (2 * π * t) = Circle.exp (2 * π * u) := by
-    rw [ht, mul_add, mul_one, mul_comm (2 * π) (⌊t⌋ : ℝ), Circle.periodic_exp.int_mul]
-  rw [hexp, Path.toCircle_exp, hp, ht, hper.int_mul]
+  -- A smooth map `u`, `1`-periodic in `t`, from `γ` at `s = 0` to the constant loop at `s = 1`.
+  obtain ⟨u, hu, hu₁, hu₀, hu₁', P', hP', -⟩ := TauCeti.exists_contMDiff_periodic_homotopic
+    (n := ⊤) hγ hper hp contMDiff_const (fun _ ↦ rfl) (fun _ ↦ rfl)
+    (Path.joined_iff_homotopic.2 h).somePath
+  -- Run backwards in `s`, it is a smooth disc bounding `p`.
+  have hD : TauCeti.IsSmoothDisc IB p fun z ↦ u (1 - z.1, z.2) :=
+    ⟨hu.comp ((contDiff_const.sub contDiff_fst).prodMk contDiff_snd).contMDiff,
+      fun z ↦ hu₁ (1 - z.1, z.2), fun t ↦ by simpa using hu₁' t,
+      fun t ↦ by simpa using (hu₀ t).trans (hp t).symm,
+      fun s ↦ by simpa using (hP' (σ s) 0).symm.trans (P' (σ s)).source⟩
+  have hγD : (fun t ↦ u (1 - 1, t)) = γ := funext fun t ↦ by simpa using hu₀ t
+  exact hγD ▸ BoundsSmoothDisc.of_isSmoothDisc_slice hD 1
 
 section LoopHom
 
@@ -272,8 +252,6 @@ theorem smoothLoop_eq_of_homotopic {γ₁ γ₂ : ℝ → B} (hγ₁ : ContMDiff
     (hγ₂ : ContMDiff 𝓘(ℝ, ℝ) IB ∞ γ₂) (hγ₁p : Periodic γ₁ 1) (hγ₂p : Periodic γ₂ 1)
     {p₁ p₂ : Path x x} (hp₁ : ∀ t : I, p₁ t = γ₁ t) (hp₂ : ∀ t : I, p₂ t = γ₂ t)
     (h : p₁.Homotopic p₂) : f γ₁ hγ₁ hγ₁p = f γ₂ hγ₂ hγ₂p := by
-  have hstart {γ : ℝ → B} {p : Path x x} (hp : ∀ t : I, p t = γ t) : γ 0 = x := by
-    simpa using (hp 0).symm
   -- `γ₂` run backwards, whose restriction to `[0, 1]` is `p₂.symm`.
   set γ₃ : ℝ → B := fun t ↦ γ₂ (-t)
   have hγ₃ : ContMDiff 𝓘(ℝ, ℝ) IB ∞ γ₃ := hγ₂.comp contDiff_neg.contMDiff
@@ -283,11 +261,11 @@ theorem smoothLoop_eq_of_homotopic {γ₁ γ₂ : ℝ → B} (hγ₁ : ContMDiff
     rw [Path.symm_apply, Function.comp_apply, hp₂, unitInterval.coe_symm_eq]
     simp only [γ₃]
     rw [← hγ₂p (-(t : ℝ)), neg_add_eq_sub]
-  have h₃ : γ₃ 0 = x := hstart hp₃
+  have h₃ : γ₃ 0 = x := Path.apply_zero_eq_source_of_forall_apply_eq hp₃
   -- A loop homotopic to `p₂`, followed by `γ₃`, bounds a disc, so `f` vanishes on it.
   have key {γ : ℝ → B} {p : Path x x} (hγ : ContMDiff 𝓘(ℝ, ℝ) IB ∞ γ) (hγp : Periodic γ 1)
       (hp : ∀ t : I, p t = γ t) (hh : p.Homotopic p₂) : f γ hγ hγp + f γ₃ hγ₃ hγ₃p = 0 := by
-    have h₀ := hstart hp
+    have h₀ := Path.apply_zero_eq_source_of_forall_apply_eq hp
     have hc := hγ.loopConcat hγ₃ (by rw [hγp.eq, h₀, h₃]) (by rw [hγ₃p.eq, h₀, h₃])
     have hq (t : I) : p.collaredTrans p₂.symm t = loopConcat γ γ₃ t :=
       (loopConcat_apply_eq_collaredTrans hp hp₃ t).symm
@@ -328,8 +306,8 @@ noncomputable def smoothLoopHom : FundamentalGroup B x →* Multiplicative G :=
       (exists_contMDiff_periodic_rep (J := IB) ⊤ g).choose_spec.2.1)) fun g h ↦ by
     obtain ⟨γ₁, hγ₁, hγ₁p, q₁, hq₁, rfl⟩ := exists_contMDiff_periodic_rep (J := IB) ⊤ g
     obtain ⟨γ₂, hγ₂, hγ₂p, q₂, hq₂, rfl⟩ := exists_contMDiff_periodic_rep (J := IB) ⊤ h
-    have h₁ : γ₁ 0 = x := by simpa using (hq₁ 0).symm
-    have h₂ : γ₂ 0 = x := by simpa using (hq₂ 0).symm
+    have h₁ := Path.apply_zero_eq_source_of_forall_apply_eq hq₁
+    have h₂ := Path.apply_zero_eq_source_of_forall_apply_eq hq₂
     have hc := hγ₂.loopConcat hγ₁ (by rw [hγ₂p.eq, h₁, h₂]) (by rw [hγ₁p.eq, h₁, h₂])
     -- The product is the class of `q₂.trans q₁`, hence of `q₂.collaredTrans q₁`.
     have hmul : FundamentalGroup.fromPath (Path.Homotopic.Quotient.mk q₁) *

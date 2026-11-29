@@ -16,7 +16,6 @@ import SymplecticGeometry.Analysis.Calculus.FDeriv.Prod.Norm
 import SymplecticGeometry.Analysis.Normed.Lp.PiLp
 import TauCeti.Analysis.Calculus.FDeriv.Pi.Lp
 import TauCeti.Analysis.InnerProductSpace.Euclidean.Space
-import TauCeti.Analysis.InnerProductSpace.Orthonormal.Multilinear
 import TauCeti.Analysis.Normed.Lp.PiLp.Basic
 import TauCeti.Topology.Algebra.Module.FiniteDimension
 
@@ -82,11 +81,6 @@ basis is nonzero.
   the library's `PiLp.norm_le_sqrt_card_mul_of_norm_apply_le`.
 * `OrthonormalBasis.toFinset_setOf_repr_ne_zero_nonempty_iff`: some coordinate of `x` in an
   orthonormal basis is nonzero iff `x ≠ 0`.
-* `ContinuousLinearMap.opNorm_le_of_norm_apply_single_apply_le`: a linear map between Euclidean
-  spaces whose matrix entries have norm at most `c` has operator norm at most
-  `card ι * card σ * c`, by Tau Ceti's
-  `ContinuousLinearMap.opNorm_le_sum_norm_apply_orthonormalBasis` and
-  `PiLp.norm_le_card_mul_of_norm_apply_le`.
 * `ContinuousLinearMap.opNorm_le_sum_norm_apply_single`: a semilinear map on `EuclideanSpace 𝕜 ι`,
   along an isometric ring homomorphism `𝕜 →+* 𝕜₂` such as the conjugation of `ℂ`, has operator
   norm at most the sum of the norms of its values on the coordinate vectors. The proof is that of
@@ -94,6 +88,10 @@ basis is nonzero.
   maps and the standard basis.
 * `ContinuousLinearMap.opNorm_le_card_mul_of_norm_apply_single_le`: if its values on the
   coordinate vectors all have norm at most `c`, its operator norm is at most `card ι * c`.
+* `ContinuousLinearMap.opNorm_le_of_norm_apply_single_apply_le`: a linear map between Euclidean
+  spaces whose matrix entries have norm at most `c` has operator norm at most
+  `card ι * card σ * c`, by `ContinuousLinearMap.opNorm_le_card_mul_of_norm_apply_single_le`
+  and the library's `PiLp.norm_le_card_mul_of_norm_apply_le`.
 * `EuclideanSpace.clm_eq_sum_smulRightL_apply_single`: a linear map `L` on
   `EuclideanSpace 𝕜 ι` is the sum of the rank-one maps `v ↦ v k • L eₖ`, by Tau Ceti's
   `Module.Basis.sum_coord_smulRight` for the standard basis.
@@ -343,21 +341,6 @@ end OrthonormalBasis
 
 namespace ContinuousLinearMap
 
-/-- A linear map between Euclidean spaces whose matrix entries `L eⱼ i` all have norm at most `c`
-has operator norm at most `card ι * card σ * c`. -/
-theorem opNorm_le_of_norm_apply_single_apply_le {𝕜 ι σ : Type*} [RCLike 𝕜] [Fintype ι]
-    [Fintype σ] [DecidableEq σ] (L : EuclideanSpace 𝕜 σ →L[𝕜] EuclideanSpace 𝕜 ι) {c : ℝ}
-    (h : ∀ i j, ‖L (EuclideanSpace.single j 1) i‖ ≤ c) :
-    ‖L‖ ≤ Fintype.card ι * Fintype.card σ * c := by
-  refine (L.opNorm_le_sum_norm_apply_orthonormalBasis (EuclideanSpace.basisFun σ 𝕜)).trans ?_
-  calc ∑ j, ‖L (EuclideanSpace.basisFun σ 𝕜 j)‖ ≤ ∑ _j : σ, Fintype.card ι * c :=
-        Finset.sum_le_sum fun j _ ↦ by
-          rw [EuclideanSpace.basisFun_apply]
-          exact PiLp.norm_le_card_mul_of_norm_apply_le (h · j)
-    _ = Fintype.card ι * Fintype.card σ * c := by
-        rw [Finset.sum_const, Finset.card_univ, nsmul_eq_mul]
-        ring
-
 /-- A semilinear map on `EuclideanSpace 𝕜 ι`, along an isometric ring homomorphism
 `σ₁₂ : 𝕜 →+* 𝕜₂` (such as the conjugation of `ℂ`), has operator norm at most the sum of the
 norms of its values on the coordinate vectors. -/
@@ -387,6 +370,15 @@ theorem opNorm_le_card_mul_of_norm_apply_single_le {𝕜 𝕜₂ ι G : Type*} [
     ‖L‖ ≤ Fintype.card ι * c := by
   refine L.opNorm_le_sum_norm_apply_single.trans ?_
   simpa using Finset.sum_le_card_nsmul Finset.univ _ c fun i _ ↦ h i
+
+/-- A linear map between Euclidean spaces whose matrix entries `L eⱼ i` all have norm at most `c`
+has operator norm at most `card ι * card σ * c`. -/
+theorem opNorm_le_of_norm_apply_single_apply_le {𝕜 ι σ : Type*} [RCLike 𝕜] [Fintype ι]
+    [Fintype σ] [DecidableEq σ] (L : EuclideanSpace 𝕜 σ →L[𝕜] EuclideanSpace 𝕜 ι) {c : ℝ}
+    (h : ∀ i j, ‖L (EuclideanSpace.single j 1) i‖ ≤ c) :
+    ‖L‖ ≤ Fintype.card ι * Fintype.card σ * c :=
+  (L.opNorm_le_card_mul_of_norm_apply_single_le fun j ↦
+    PiLp.norm_le_card_mul_of_norm_apply_le (h · j)).trans_eq (by ring)
 
 end ContinuousLinearMap
 

@@ -542,12 +542,11 @@ The existence of `Φ` over an open set around $B_1$
   `(g q')⁻¹ * g q ∈ isotopyStabilizer σ`. The loop of Decision 9 is a
   `loopConcat` of two flattened curves from `exists_contMDiff_curve`.
 - In the library's `AlgebraicTopology/SimplicialComplex/Realization/Skeleton.lean`,
-  `AbstractSimplicialComplex.exists_finite_cover_image_skeleton_one`: for a
-  finite `K`, a continuous injective `f : Realization K → X` into a
-  Hausdorff space, and open sets `O x ∋ x` for each `x : X`, a finite set
-  `P` of compact connected subsets of `X`, each inside some `O x`,
-  pairwise meeting in finite sets, whose union is
-  `f '' range (realizationMap (K.skeleton_le 1))`.
+  `AbstractSimplicialComplex.exists_finite_cover_image_skeleton_one`: for
+  `K` on a finite vertex type, a continuous injective `f : Realization K → X`,
+  and open sets `O i` covering `f '' range (realizationMap (K.skeleton_le 1))`,
+  a finite set `P` of compact connected subsets of `X`, each inside some
+  `O i`, pairwise meeting in finite sets, whose union is that image.
 - `TauCeti.MapFiber.Atlas.exists_trivialization_sUnion`: under `hA`, `hS`
   and `hL`, for a finite set `P` of compact connected subsets of `B`, each
   in the base set of a chart of `A`, pairwise meeting in finite sets, with

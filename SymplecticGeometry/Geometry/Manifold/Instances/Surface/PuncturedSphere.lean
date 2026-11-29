@@ -653,9 +653,9 @@ private theorem degree_nInvCircle :
     field_simp
   · -- The error: `|a⁻¹ + r E| ≥ a⁻¹ - r > r`, so its norm is less than `a ^ 2 r`.
     have hw : ‖((a⁻¹ : ℝ) : ℂ) + r * E t‖ ≥ a⁻¹ - r := by
-      have := norm_sub_norm_le (((a⁻¹ : ℝ)) : ℂ) (-(r * E t))
-      rw [sub_neg_eq_add, Complex.norm_real, Real.norm_of_nonneg (by positivity), norm_neg,
-        norm_mul, hEn, mul_one, Complex.norm_real, Real.norm_of_nonneg hr.le] at this
+      have := norm_sub_le_norm_add (((a⁻¹ : ℝ)) : ℂ) (r * E t)
+      rw [Complex.norm_real, Real.norm_of_nonneg (by positivity), norm_mul, hEn,
+        mul_one, Complex.norm_real, Real.norm_of_nonneg hr.le] at this
       linarith
     have hw0 : ((a⁻¹ : ℝ) : ℂ) + r * E t ≠ 0 := by
       intro h

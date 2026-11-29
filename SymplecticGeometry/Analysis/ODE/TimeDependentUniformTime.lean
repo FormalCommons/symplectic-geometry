@@ -72,14 +72,12 @@ theorem ContDiffAt.exists_pos_forall_mem_Icc_exists_eq_forall_mem_Ioo_hasDerivAt
     refine ⟨fun t ht ↦ LipschitzOnWith.of_dist_le_mul fun y hy y' hy' ↦ ?_, fun y _ ↦
       ((W y).continuous.comp hξ).continuousOn, fun t ht y hy ↦ ?_, ?_⟩
     · rw [dist_eq_norm, ← sub_apply]
-      calc ‖(W y - W y') (ξ t)‖ ≤ ‖W y - W y'‖ * ‖ξ t‖ := (W y - W y').le_opNorm _
-        _ ≤ (K * dist y y') * B₀ := by
-          rw [← dist_eq_norm]
-          exact mul_le_mul (hK.dist_le_mul y (hρU hy).1.1 y' (hρU hy').1.1) (hBt t ht)
-            (norm_nonneg _) (by positivity)
+      calc ‖(W y - W y') (ξ t)‖ ≤ (K * dist y y') * B₀ :=
+            (W y - W y').le_of_opNorm_le_of_le
+              (by rw [← dist_eq_norm]; exact hK.dist_le_mul y (hρU hy).1.1 y' (hρU hy').1.1)
+              (hBt t ht)
         _ = ↑(K * B₀) * dist y y' := by push_cast; ring
-    · calc ‖W y (ξ t)‖ ≤ ‖W y‖ * ‖ξ t‖ := (W y).le_opNorm _
-        _ ≤ M₀ * B₀ := mul_le_mul (hρU hy).1.2 (hBt t ht) (norm_nonneg _) (by positivity)
+    · calc ‖W y (ξ t)‖ ≤ M₀ * B₀ := (W y).le_of_opNorm_le_of_le (hρU hy).1.2 (hBt t ht)
         _ ≤ L := by simp [L]
     · have hmax : max (t₀ + ε - t₀) (t₀ - (t₀ - ε)) = ε := by simp
       simp only [t₀', hmax, ρ₀, NNReal.coe_zero, sub_zero]

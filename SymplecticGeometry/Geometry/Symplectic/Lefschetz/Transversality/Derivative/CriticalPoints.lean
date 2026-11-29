@@ -15,6 +15,8 @@ import SymplecticGeometry.Analysis.SpecialFunctions.Pow.Asymptotics
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.CovariantDerivative.Complex
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.CauchyRiemann.OneZeroPart
 import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.ChartChange
+import TauCeti.Analysis.SpecialFunctions.Pow.Real
+import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.ModelDbar
 
 /-!
 # Critical points of the pencil quotient
@@ -54,6 +56,15 @@ point `y` where `∂̄` dominates, the counterparts for the pencil quotient of t
   `η` and `η' > 0`, then for `k` large, at such points with `η ≤ ‖s k y‖`, the complex-linear
   part `A` of `fderiv ℝ u 0` has `η' * ‖v‖ ≤ ‖A v‖`, since `‖u 0‖ < η'` there
   (`le_quotientDelTransversalityQuantity_iff`). In dimension zero this holds since `v = 0`.
+* `IsAsymptoticallyHolomorphic.exists_norm_complexAntilinearPart_fderiv_quotientDelReading_le`:
+  on a boundaryless manifold with `ρ₀ > 0`, there is `C` such that for `k` large, at every `y`
+  with `η / 2 ≤ ‖s k y‖ ≤ 2 * ‖(s k y).1‖`, the complex-antilinear part of `fderiv ℝ u 0` has
+  norm at most `C * k ^ (-1/2)`. At the centre the pushed-forward structure is `J₀`
+  (`chartPushforward_zero_eq`), so
+  `SymplecticGeometry.norm_complexAntilinearPart_fderiv_stdFrameCoords_flatDelWith_le` bounds
+  that part by the derivative at `0` of `∂̄` of the quotient reading and the product of the
+  derivatives of the structure (`norm_fderiv_chartPushforward_le`) and of the quotient reading,
+  and `exists_norm_fderiv_dbarFun_quotientReading_le` bounds these.
 * `IsAsymptoticallyHolomorphic.exists_norm_fderiv_quotientDelReading_sub_le`:
   there are `R > 0` and `c > 0` such that for `k` large, at every `y` with `η ≤ ‖(s k y).1‖`,
   and every `z` with `‖z‖ ≤ R`, `u` is differentiable at `z` and
@@ -371,11 +382,8 @@ private theorem one_le_norm_delFunction_mul {k : ℕ}
     exact smul_left_injective ℂ hne (h1.trans (one_smul ℂ _).symm)
   have hnw : ‖w‖ = ‖(s y).1‖ := by simp [w]
   calc (1 : ℝ) = ‖J.delFunction (pencilQuotient k s) y (g w)‖ := by rw [hone, norm_one]
-    _ ≤ ‖J.delFunction (pencilQuotient k s) y‖ * ‖g w‖ := (J.delFunction _ y).le_opNorm _
-    _ ≤ ‖J.delFunction (pencilQuotient k s) y‖ * (‖g‖ * ‖(s y).1‖) := by
-        gcongr
-        rw [← hnw]
-        exact g.le_opNorm w
+    _ ≤ ‖J.delFunction (pencilQuotient k s) y‖ * (‖g‖ * ‖(s y).1‖) :=
+        (J.delFunction _ y).le_opNorm_of_le (by rw [← hnw]; exact g.le_opNorm w)
 
 variable [FiniteDimensional ℝ E] [CompactSpace M]
   [IsContinuousRiemannianBundle E (fun x : M ↦ TangentSpace I x)]
@@ -557,6 +565,61 @@ theorem IsUniformlyTransverseQuotientDel.eventually_mul_norm_le_norm_complexLine
       Real.eventually_mul_rpow_neg_half_lt (κ⁻¹ * C) hη'] with k hCk htk hsmall y hy hy₁ hd
     exact (D.le_quotientDelTransversalityQuantity_iff k (s k) y).1 ((htk y hy).1 hy₁)
       ((hCk y (by linarith) hy₁ hκ hd).trans_lt hsmall)
+
+omit [RiemannianBundle (fun x : M ↦ TangentSpace I x)] in
+/-- **The antilinear part of the derivative of the reading of `∂` of the pencil quotient is
+`O(k^(-1/2))`.** Let `M` be boundaryless, `ρ₀ > 0`, `s = (s⁰, s¹)` a pair of asymptotically
+holomorphic sequences and `η > 0`. There is a constant `C` such that, for `k` large, at every
+point `y` with `η / 2 ≤ ‖s k y‖ ≤ 2 * ‖(s k y).1‖`, the complex-antilinear part (for `J₀` on
+`StdSpace ι` and multiplication by `i` on `EuclideanSpace ℂ ι`) of the derivative at `0` of the
+reading of `∂` of the pencil quotient in the chart centred at `y` has norm at most
+`C * k ^ (-1/2)`. -/
+theorem IsAsymptoticallyHolomorphic.exists_norm_complexAntilinearPart_fderiv_quotientDelReading_le
+    [I.Boundaryless] (hρ₀ : 0 < ρ₀) {η : ℝ} (hη : 0 < η)
+    {s : ∀ k : ℕ, Π y, PowerBundle P k y × PowerBundle P k y}
+    (hs₀ : D.IsAsymptoticallyHolomorphic (fun k y ↦ (s k y).1))
+    (hs₁ : D.IsAsymptoticallyHolomorphic (fun k y ↦ (s k y).2)) :
+    ∃ C, ∀ᶠ k : ℕ in Filter.atTop, ∀ y : M, η / 2 ≤ ‖s k y‖ → ‖s k y‖ ≤ 2 * ‖(s k y).1‖ →
+      ‖complexAntilinearPartContinuousLinearMap (stdComplexStructureCLM ι)
+          (Complex.smulIEquiv (EuclideanSpace ℂ ι) :
+            EuclideanSpace ℂ ι →L[ℝ] EuclideanSpace ℂ ι)
+          (fderiv ℝ (D.quotientDelReading k y (s k)) 0)‖ ≤ C * (k : ℝ) ^ (-1 / 2 : ℝ) := by
+  obtain ⟨C, hC⟩ := D.exists_norm_fderiv_dbarFun_quotientReading_le hη hs₀ hs₁
+  have hsm₀ := ((isAsymptoticallyHolomorphic_def D _).1 hs₀).1
+  have hsm₁ := ((isAsymptoticallyHolomorphic_def D _).1 hs₁).1
+  refine ⟨√(Fintype.card ι) * (C + D.bound 1 * C), ?_⟩
+  filter_upwards [hC, hsm₀, hsm₁, Filter.eventually_ge_atTop k₀, Filter.eventually_ge_atTop 1]
+    with k hCk h₀ h₁ hk hk1 y hy hy₁
+  set Jy := J.chartPushforward (D.chart k y).toOpenPartialHomeomorph
+  set q := D.quotientReading k y (s k)
+  obtain ⟨hdq, hq⟩ := hCk y hy hy₁
+  -- The first component does not vanish at `y`, so the quotient reading is smooth at `0`.
+  have hne : D.reading k y (fun y ↦ (s k y).1) 0 ≠ 0 := by
+    rw [← norm_pos_iff, norm_reading, D.chart_symm_zero hk y]
+    linarith [norm_nonneg (s k y)]
+  have h2 : (2 : WithTop ℕ∞) ≤ ∞ := by simp
+  have hq2 : ContDiffAt ℝ 2 q 0 :=
+    (D.contDiffAt_quotientReading (h₀ y).1 (h₁ y).1 hne).of_le h2
+  have h0t := D.zero_mem_chart_target hk y
+  have hJd : DifferentiableAt ℝ Jy 0 :=
+    (J.contDiffAt_chartPushforward (D.chart k y) h0t).differentiableAt (by simp)
+  -- The derivative of the pushed-forward structure is `O(k^(-1/2))`.
+  have : (0 : ℝ) < k := by exact_mod_cast hk1
+  have hdJ : ‖fderiv ℝ Jy 0‖ ≤ D.bound 1 * (k : ℝ) ^ (-1 / 2 : ℝ) := by
+    rw [← Real.inv_sqrt_eq_rpow]
+    exact D.norm_fderiv_chartPushforward_le hk y (Metric.mem_ball_self (by positivity))
+  have hb : 0 ≤ D.bound 1 * (k : ℝ) ^ (-1 / 2 : ℝ) := (norm_nonneg (fderiv ℝ Jy 0)).trans hdJ
+  have hdbar : fderiv ℝ (flatDbarWith Jy q) 0 = fderiv ℝ (D.dbarFun k y q) 0 := by
+    rw [show D.dbarFun k y q = flatDbarWith Jy q from funext (D.dbarFun_def k y q)]
+  rw [D.quotientDelReading_def]
+  refine (norm_complexAntilinearPart_fderiv_stdFrameCoords_flatDelWith_le hJd
+    (D.chartPushforward_zero_eq hk y) hq2).trans ?_
+  rw [hdbar, mul_assoc]
+  gcongr
+  calc ‖fderiv ℝ (D.dbarFun k y q) 0‖ + ‖fderiv ℝ Jy 0‖ * ‖fderiv ℝ q 0‖
+      ≤ C * (k : ℝ) ^ (-1 / 2 : ℝ) + D.bound 1 * (k : ℝ) ^ (-1 / 2 : ℝ) * C := by
+        gcongr
+    _ = (C + D.bound 1 * C) * (k : ℝ) ^ (-1 / 2 : ℝ) := by ring
 
 /-- **The derivative of the reading of `∂` of the pencil quotient is uniformly Lipschitz near the
 centre.** Let `M` be a Hausdorff boundaryless manifold with the metric `g(v, w) = σ(v, J w)` of a

@@ -269,8 +269,7 @@ theorem IsNondegenerate.exists_ball_norm_inverseFlatInChart_le (hσ : σ.IsNonde
   obtain ⟨-, hS, hzt⟩ := h z hz
   calc ‖ℓ‖ = ‖σ.flatInChart e z (σ.inverseFlatInChart e z ℓ)‖ := by
         rw [hσ.flatInChart_inverseFlatInChart_apply he hzt]
-    _ ≤ ‖σ.flatInChart e z‖ * ‖σ.inverseFlatInChart e z ℓ‖ := (σ.flatInChart e z).le_opNorm _
-    _ ≤ _ := by gcongr
+    _ ≤ _ := (σ.flatInChart e z).le_of_opNorm_le hS.le _
 
 end FiniteDimensional
 

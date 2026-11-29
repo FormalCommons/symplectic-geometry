@@ -18,20 +18,17 @@ import TauCeti.Analysis.Normed.Lp.PiLp.Basic
 # Local quantitative transversality
 
 A function `f` on the ball of radius `11 / 10` in `ℂⁿ` that is bounded in `C¹` by a constant
-`A ≥ 1` and whose `∂̄f` is small in `C¹` can be perturbed by a small affine function
+`A` and whose `∂̄f` is small in `C¹` can be perturbed by a small affine function
 `w₀ + Σ_j w_j z_j` so that, on the closed unit ball, the perturbed function and its Wirtinger
 derivative `∂` are never both small. The size of the perturbation is `δ` and the lower
 bound is `δ / (log (1 / δ)) ^ p`.
 
 ## Main results
 
-* `SymplecticGeometry.exists_norm_le_max_ge_of_dbar_le_of_one_le`: the estimate for functions
-  bounded in `C¹` by any `A ≥ 1`, with an exponent `p` and a threshold on `δ` depending only on
-  `A` and `n`.
-* `SymplecticGeometry.exists_norm_le_max_ge_of_dbar_le`: the case `A = 1`, with `p` depending
-  only on `n` and all `δ` small enough.
-* `SymplecticGeometry.exists_norm_le_max_ge_of_flatDbar_le`: the estimate with a `C¹` bound
-  `A ≥ 1` for functions on `StdSpace ι`, with the flat `∂̄` `SymplecticGeometry.flatDbar`, the
+* `SymplecticGeometry.exists_norm_le_max_ge_of_dbar_le`: the estimate for functions bounded in
+  `C¹` by any real `A`, with an exponent `p` and a threshold on `δ` depending only on `A` and `n`.
+* `SymplecticGeometry.exists_norm_le_max_ge_of_flatDbar_le`: the estimate with a `C¹` bound `A`
+  for functions on `StdSpace ι`, with the flat `∂̄` `SymplecticGeometry.flatDbar`, the
   flat `∂` `SymplecticGeometry.flatDel`, and the complex coordinates
   `TauCeti.complexToRealEuclideanCoord`. It is the previous estimate for `f ∘ e`, for the
   isometry `e = TauCeti.complexToRealEuclideanIsometry ι`.
@@ -58,15 +55,15 @@ maps to `ℂ²` on `StdSpace ι` uses it too:
 
 The estimate is deduced from Auroux's avoidance estimate in the form
 `SymplecticGeometry.exists_norm_le_lt_infDist_image_of_norm_le`, for maps bounded by a
-constant, applied with the constant `(3 n + 2) A` to the map
-`G = (f - Σ_j z_j ∂_j f, ∂_1 f, …, ∂_n f) : ℂⁿ → ℂⁿ⁺¹`, whose norm is at most `(3 n + 1) A` on
-the ball for `f` bounded in `C¹` by `A`, so `f` need not be rescaled by `A⁻¹`. For `f` of class
+constant, applied with the constant `(3 n + 2) M`, for `M = max A 1`, to the map
+`G = (f - Σ_j z_j ∂_j f, ∂_1 f, …, ∂_n f) : ℂⁿ → ℂⁿ⁺¹`, whose norm is at most `(3 n + 1) M` on
+the ball for `f` bounded in `C¹` by `A`, so `f` need not be rescaled. For `f` of class
 `C²` the mixed Wirtinger derivatives commute
 (`TauCeti.wirtingerDeriv_conjWirtingerDeriv_comm`), so `∂̄(∂_j f)` is `∂_j` of `∂̄f(·) v`, and
 the `C¹` bound on `∂̄f` bounds `∂̄G` by `(3 n + 1) ε`.
 For a point `w` far from `G` of the unit ball, the identity
 `G - w = (f_w - Σ_j z_j ∂_j f_w, ∂_1 f_w, …, ∂_n f_w)` bounds `|G - w|` by `(n + 2)` times
-`max |f_w| ‖∂f_w‖`, which is therefore at least `ε`, since `A ≥ 1`.
+`max |f_w| ‖∂f_w‖`, which is therefore at least `ε`, since `M ≥ 1`.
 
 Only the first derivatives of `∂̄f` enter, so the hypothesis on `∂̄f` is a `C¹` bound, weaker
 than the `C²` bound one might ask for.
@@ -210,11 +207,8 @@ theorem norm_transversalityMap_sub_le {f : EuclideanSpace ℂ σ → ℂ}
       rw [transversalityMap_none, hA, sub_apply, ← hB, hL]
       ring
     rw [this]
-    calc _ ≤ ‖f z - w none - ∑ j, w (some j) * z j‖ + ‖A‖ * ‖z‖ :=
-          (norm_sub_le _ _).trans (add_le_add le_rfl (A.le_opNorm z))
-      _ ≤ m + m * 1 := add_le_add (le_max_left _ _)
-          (mul_le_mul (le_max_right _ _) hz (norm_nonneg _) ((norm_nonneg _).trans
-            (le_max_right _ _)))
+    calc _ ≤ m + m * 1 := (norm_sub_le _ _).trans
+          (add_le_add (le_max_left _ _) (A.le_of_opNorm_le_of_le (le_max_right _ _) hz))
       _ = 2 * m := by ring
   have hsome (j : σ) : ‖transversalityMap f z (some j) - w (some j)‖ ≤ m := by
     have : transversalityMap f z (some j) - w (some j) = A (EuclideanSpace.single j 1) := by
@@ -232,14 +226,16 @@ theorem norm_transversalityMap_sub_le {f : EuclideanSpace ℂ σ → ℂ}
     _ = (Fintype.card σ + 2) * m := by simp; ring
 
 omit [DecidableEq σ] in
-/-- **Local quantitative transversality with a `C¹` bound `A`.** For every `A ≥ 1` there are an
-exponent `p > 0` and `δ₀ > 0`, depending only on `A` and `n = card σ`, such that the following
-holds for `0 < δ < δ₀`, with `ε = δ / (log (1 / δ)) ^ p`. Let `f : ℂⁿ → ℂ` be `C²` on the ball of
-radius `11 / 10`, with `|f| ≤ A` and `‖Df‖ ≤ A` there, and with `‖∂̄f‖ ≤ ε` and
-`‖D(∂̄f(·) b)‖ ≤ ε ‖b‖` for all `b` there. Then some `w ∈ ℂⁿ⁺¹`, indexed by `Option σ`, has
-`‖w‖ ≤ δ` and, for `f_w = f - w none - Σ_j w (some j) z_j`, satisfies `ε ≤ max |f_w z| ‖∂f_w(z)‖`
-at every point `z` of the closed unit ball. -/
-theorem exists_norm_le_max_ge_of_dbar_le_of_one_le {A : ℝ} (hA : 1 ≤ A) :
+/-- **Local quantitative transversality.** For every real `A` there are an exponent `p > 0` and
+`δ₀ > 0`, depending only on `A` and `n = card σ`, such that the following holds for `0 < δ < δ₀`,
+with `ε = δ / (log (1 / δ)) ^ p`. Let `f : ℂⁿ → ℂ` be `C²` on the ball `B⁺` of radius `11 / 10`,
+with `|f| ≤ A` and `‖Df‖ ≤ A` there, and with `‖∂̄f‖ ≤ ε` and `‖D(∂̄f(·) b)‖ ≤ ε ‖b‖` for all `b`
+there. Then some `w = (w₀, w₁, …, wₙ) ∈ ℂⁿ⁺¹`, indexed by `Option σ` with `w₀ = w none`, has
+`‖w‖ ≤ δ` and, for `f_w = f - w₀ - Σ_j w_j z_j`, satisfies `ε ≤ max |f_w z| ‖∂f_w(z)‖` at every
+point `z` of the closed unit ball.
+
+Milestone: *Local quantitative transversality for approximately holomorphic functions*. -/
+theorem exists_norm_le_max_ge_of_dbar_le (A : ℝ) :
     ∃ p : ℕ, 0 < p ∧ ∃ δ₀ > 0, ∀ δ, 0 < δ → δ < δ₀ →
       ∀ f : EuclideanSpace ℂ σ → ℂ,
         (∀ z ∈ ball 0 (11 / 10), ContDiffAt ℝ 2 f z) →
@@ -254,17 +250,23 @@ theorem exists_norm_le_max_ge_of_dbar_le_of_one_le {A : ℝ} (hA : 1 ≤ A) :
   classical
   set n := Fintype.card σ
   have hn : (0 : ℝ) ≤ n := n.cast_nonneg
+  -- Bounds by `A` are bounds by `M = max A 1 ≥ 1`.
+  set M := max A 1
+  have hM : 1 ≤ M := le_max_right _ _
   obtain ⟨p, hp, δ₀, hδ₀, -, havoid⟩ := exists_norm_le_lt_infDist_image_of_norm_le (σ := σ)
-    (ι := Option σ) Fintype.card_option (R := 11 / 10) (by norm_num) ((3 * n + 2) * A)
+    (ι := Option σ) Fintype.card_option (R := 11 / 10) (by norm_num) ((3 * n + 2) * M)
   refine ⟨p, hp, δ₀, hδ₀, fun δ hδ hδδ₀ f hf hfA hdbar ↦ ?_⟩
   obtain ⟨hL, havoid⟩ := havoid δ hδ hδδ₀
   set ε := δ / Real.log (1 / δ) ^ p
   have hε0 : 0 ≤ ε := (div_pos hδ (pow_pos hL _)).le
   have hz2 {z : EuclideanSpace ℂ σ} (hz : z ∈ ball 0 (11 / 10)) : ‖z‖ ≤ 2 := by
     rw [mem_ball_zero_iff] at hz; linarith
+  have hfM {z : EuclideanSpace ℂ σ} (hz : z ∈ ball 0 (11 / 10)) :
+      ‖f z‖ ≤ M ∧ ‖fderiv ℝ f z‖ ≤ M :=
+    ⟨(hfA z hz).1.trans (le_max_left _ _), (hfA z hz).2.trans (le_max_left _ _)⟩
   obtain ⟨w, hw, hdist⟩ := havoid (transversalityMap f)
     (fun z hz ↦ contDiffAt_transversalityMap (hf z hz))
-    (fun z hz ↦ (norm_transversalityMap_le (hfA z hz).1 (hfA z hz).2 (hz2 hz)).trans
+    (fun z hz ↦ (norm_transversalityMap_le (hfM hz).1 (hfM hz).2 (hz2 hz)).trans
       (by nlinarith))
     (fun z hz j ↦ by
       have h := norm_conjWirtingerDeriv_transversalityMap_le (hf z hz) (hdbar z hz).1
@@ -282,34 +284,10 @@ theorem exists_norm_le_max_ge_of_dbar_le_of_one_le {A : ℝ} (hA : 1 ≤ A) :
   set m := max ‖f z - w none - ∑ j, w (some j) * z j‖
     ‖wirtingerDeriv (fun y ↦ f y - w none - ∑ j, w (some j) * y j) z‖
   have hm : 0 ≤ m := (norm_nonneg _).trans (le_max_left _ _)
-  -- The chain is `(3 n + 2) A ε < ‖transversalityMap f z - w‖ ≤ (n + 2) m`
-  -- (`hdist`, `h1`, `h2`), and `(n + 2) m < (3 n + 2) A ε` if `m < ε`, since `A ≥ 1`.
-  nlinarith [hm, mul_nonneg hn hε0, mul_nonneg (mul_nonneg hn hε0) (sub_nonneg.2 hA),
-    mul_nonneg hε0 (sub_nonneg.2 hA)]
-
-omit [DecidableEq σ] in
-/-- **Local quantitative transversality.** There are an exponent `p > 0`, depending only on
-`n = card σ`, and `δ₀ > 0` such that the following holds for `0 < δ < δ₀`, with
-`ε = δ / (log (1 / δ)) ^ p`. Let `f : ℂⁿ → ℂ` be `C²` on the ball `B⁺` of radius `11 / 10`, with
-`|f| ≤ 1` and `‖Df‖ ≤ 1` there, and with `‖∂̄f‖ ≤ ε` and `‖D(∂̄f(·) b)‖ ≤ ε ‖b‖` for all `b`
-there. Then some `w = (w₀, w₁, …, wₙ) ∈ ℂⁿ⁺¹`, indexed by `Option σ` with `w₀ = w none`, has
-`‖w‖ ≤ δ` and, for `f_w = f - w₀ - Σ_j w_j z_j`, satisfies `ε ≤ max |f_w z| ‖∂f_w(z)‖` at every
-point `z` of the closed unit ball.
-
-Milestone: *Local quantitative transversality for approximately holomorphic functions*. -/
-theorem exists_norm_le_max_ge_of_dbar_le :
-    ∃ p : ℕ, 0 < p ∧ ∃ δ₀ > 0, ∀ δ, 0 < δ → δ < δ₀ →
-      ∀ f : EuclideanSpace ℂ σ → ℂ,
-        (∀ z ∈ ball 0 (11 / 10), ContDiffAt ℝ 2 f z) →
-        (∀ z ∈ ball 0 (11 / 10), ‖f z‖ ≤ 1 ∧ ‖fderiv ℝ f z‖ ≤ 1) →
-        (∀ z ∈ ball 0 (11 / 10), ‖conjWirtingerDeriv f z‖ ≤ δ / Real.log (1 / δ) ^ p ∧
-          ∀ b, ‖fderiv ℝ (fun y ↦ conjWirtingerDeriv f y b) z‖ ≤
-            δ / Real.log (1 / δ) ^ p * ‖b‖) →
-        ∃ w : EuclideanSpace ℂ (Option σ), ‖w‖ ≤ δ ∧ ∀ z ∈ closedBall 0 1,
-          δ / Real.log (1 / δ) ^ p ≤
-            max ‖f z - w none - ∑ j, w (some j) * z j‖
-              ‖wirtingerDeriv (fun y ↦ f y - w none - ∑ j, w (some j) * y j) z‖ :=
-  exists_norm_le_max_ge_of_dbar_le_of_one_le le_rfl
+  -- The chain is `(3 n + 2) M ε < ‖transversalityMap f z - w‖ ≤ (n + 2) m`
+  -- (`hdist`, `h1`, `h2`), and `(n + 2) m < (3 n + 2) M ε` if `m < ε`, since `M ≥ 1`.
+  nlinarith [hm, mul_nonneg hn hε0, mul_nonneg (mul_nonneg hn hε0) (sub_nonneg.2 hM),
+    mul_nonneg hε0 (sub_nonneg.2 hM)]
 
 /-! ### The estimate on `StdSpace ι`
 
@@ -350,7 +328,7 @@ private theorem sub_affine_comp_complexToRealEuclideanIsometry (f : StdSpace ι 
   simp only [Function.comp_apply, complexToRealEuclideanIsometry_apply,
     ContinuousLinearEquiv.symm_apply_apply]
 
-/-- **Local quantitative transversality on `StdSpace ι`.** For every `A ≥ 1` there are an
+/-- **Local quantitative transversality on `StdSpace ι`.** For every real `A` there are an
 exponent `p > 0` and `δ₀ > 0`, depending only on `A` and `n = card ι`, such that the following
 holds for `0 < δ < δ₀`, with `ε = δ / (log (1 / δ)) ^ p`. Let `f : StdSpace ι → ℂ` be `C²` on the
 ball of radius `11 / 10`, with `|f| ≤ A` and `‖Df‖ ≤ A` there, and with `‖∂̄f‖ ≤ ε` and
@@ -359,7 +337,7 @@ some `w = (w₀, w₁, …, wₙ) ∈ ℂⁿ⁺¹`, indexed by `Option ι` with 
 for `f_w = f - w₀ - Σ_j w_j z_j` with `z_j = (complexToRealEuclidean ι).symm z j`, satisfies
 `ε ≤ max |f_w z| ‖∂f_w(z)‖` at every point `z` of the closed unit ball, for `∂f_w(z)` the
 flat `∂` `SymplecticGeometry.flatDel` of `f_w` at `z`. -/
-theorem exists_norm_le_max_ge_of_flatDbar_le {A : ℝ} (hA : 1 ≤ A) :
+theorem exists_norm_le_max_ge_of_flatDbar_le (A : ℝ) :
     ∃ p : ℕ, 0 < p ∧ ∃ δ₀ > 0, ∀ δ, 0 < δ → δ < δ₀ →
       ∀ f : StdSpace ι → ℂ,
         (∀ z ∈ ball 0 (11 / 10), ContDiffAt ℝ 2 f z) →
@@ -371,7 +349,7 @@ theorem exists_norm_le_max_ge_of_flatDbar_le {A : ℝ} (hA : 1 ≤ A) :
             max ‖f z - w none - ∑ j, w (some j) * (complexToRealEuclidean ι).symm z j‖
               ‖flatDel (fun y ↦ f y - w none -
                 ∑ j, w (some j) * (complexToRealEuclidean ι).symm y j) z‖ := by
-  obtain ⟨p, hp, δ₀, hδ₀, H⟩ := exists_norm_le_max_ge_of_dbar_le_of_one_le (σ := ι) hA
+  obtain ⟨p, hp, δ₀, hδ₀, H⟩ := exists_norm_le_max_ge_of_dbar_le (σ := ι) A
   refine ⟨p, hp, δ₀, hδ₀, fun δ hδ hδδ₀ f hf hfA hdbar ↦ ?_⟩
   set e := complexToRealEuclideanIsometry ι
   obtain ⟨hF, hFA⟩ := bounds_comp_linearIsometryEquiv e hf hfA

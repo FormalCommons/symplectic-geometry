@@ -135,11 +135,8 @@ theorem exists_norm_fderiv_normalForm_smul_le :
   refine hK₀ (mul_nonneg (norm_nonneg _) hS) fun i ↦ ?_
   calc ‖fderiv ℝ φ.normalForm (s • z) (v i)‖ ≤ ‖fderiv ℝ φ.normalForm z (v i)‖ := by
         simpa only [Real.norm_eq_abs, hv] using φ.abs_fderiv_normalForm_smul_apply_le hs z i
-    _ ≤ ‖fderiv ℝ φ.normalForm z‖ * ‖v i‖ := (fderiv ℝ φ.normalForm z).le_opNorm _
-    _ ≤ ‖fderiv ℝ φ.normalForm z‖ * S := by
-        gcongr
-        exact Finset.single_le_sum (f := fun i ↦ ‖v i‖) (fun i _ ↦ norm_nonneg _)
-          (Finset.mem_univ i)
+    _ ≤ ‖fderiv ℝ φ.normalForm z‖ * S := (fderiv ℝ φ.normalForm z).le_opNorm_of_le <|
+        Finset.single_le_sum (f := fun i ↦ ‖v i‖) (fun i _ ↦ norm_nonneg _) (Finset.mem_univ i)
 
 /-- **The primitive estimate in a birth–death chart.** There is `K ≥ 0` such that for every
 ball `B(0, r)`, every `C`, and every `H : E → F` that is differentiable on the ball, vanishes at

@@ -19,6 +19,7 @@ import SymplecticGeometry.Geometry.Manifold.DeRham.HomologyPeriod
 import SymplecticGeometry.GroupTheory.TorsionLift
 import TauCeti.Geometry.Manifold.DeRham.FiniteDimensional
 import TauCeti.Topology.Homotopy.AddCircle
+import SymplecticGeometry.Topology.Path
 
 /-!
 # The characterization of Hamiltonian fibrations over loops
@@ -273,7 +274,7 @@ theorem forall_loopTransgression_mem_fluxGroup_iff_torsion_le_ker
   -- Every class of `H₁(B; ℤ)` is that of a smooth loop at `b₀`.
   obtain ⟨γ, hγ, hγp, q, hq, rfl⟩ :=
     HurewiczOne.exists_contMDiff_periodic_loopClass_eq (J := IB) ⊤ b₀ x
-  obtain rfl : γ 0 = b₀ := by simpa using (hq 0).symm
+  obtain rfl : γ 0 = b₀ := Path.apply_zero_eq_source_of_forall_apply_eq hq
   obtain ⟨Φ, hΦ⟩ := (MapFiber.Atlas.hasSymplecticTrivializationsAlongLoops_def ..).1 hL γ hγ hγp
   exact (loopTransgression_mk_mem_fluxGroup_iff_mem_ker hA hG hσ hL hτ hr _ hγ hγp hq hΦ).1
     (ht hγ hγp hq hx hΦ)

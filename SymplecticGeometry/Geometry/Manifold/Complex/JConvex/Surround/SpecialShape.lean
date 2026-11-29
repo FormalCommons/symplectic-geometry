@@ -13,6 +13,7 @@ import Mathlib.Analysis.Convex.Deriv
 import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 import Mathlib.Analysis.SpecialFunctions.Sqrt
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
+import SymplecticGeometry.Analysis.Calculus.ContDiff.Piecewise
 import SymplecticGeometry.Analysis.Polynomial.RealCubic
 import SymplecticGeometry.Analysis.SpecialFunctions.Log.Bounds
 import SymplecticGeometry.Analysis.SpecialFunctions.Sqrt
@@ -1133,12 +1134,10 @@ theorem exists_isConvexShapeAt_eq_struweShape_eq_linear {δ K d ℓ : ℝ} (hd :
     (hSJ.mono Ioo_subset_Icc_self).eventuallyEq_ite_le_left (by linarith) hx
   have hGJ : ∀ x, K * δ / 4 < x → G =ᶠ[𝓝 x] J := fun x hx ↦
     (hSJ.mono Ioo_subset_Icc_self).eventuallyEq_ite_le_right (by linarith) hx
-  refine ⟨G, fun x (hx : δ < x) ↦ ?_, fun r hr ↦ ?_, hGS, fun r hr ↦ ?_⟩
-  · refine ContDiffAt.contDiffWithinAt ?_
-    rcases lt_or_ge x (3 * K * δ / 4) with h | h
-    · exact ((contDiffOn_struweShape hδ hK₁.le _).contDiffAt
-        (Ioi_mem_nhds hx)).congr_of_eventuallyEq (hGS' x h)
-    · exact hJs.contDiffAt.congr_of_eventuallyEq (hGJ x (by linarith))
+  refine ⟨G, contDiffOn_ite_le_of_eqOn
+    ((contDiffOn_struweShape hδ hK₁.le _).mono inter_subset_left) hJs.contDiffOn
+    (hSJ.symm.mono Ioo_subset_Icc_self) ⟨by linarith, by linarith⟩, fun r hr ↦ ?_, hGS,
+    fun r hr ↦ ?_⟩
   · rcases lt_or_ge r (3 * K * δ / 4) with h | h
     · exact (hSc r hr).congr_of_eventuallyEq (hGS' r h)
     · exact (hJc r ⟨by linarith, hr.2⟩).congr_of_eventuallyEq (hGJ r (by linarith))
@@ -1187,11 +1186,9 @@ theorem exists_convexShape_surround {a γ : ℝ} (ha : 1 < a) (hγ : 0 < γ) :
   have hχS : ∀ x, x < 3 * K * δ / 4 → χ =ᶠ[𝓝 x] S := fun x hx ↦ by
     filter_upwards [hχG x (by nlinarith), Iio_mem_nhds hx] with y hy (hy' : y < 3 * K * δ / 4)
     rw [hy, hGS y hy'.le]
-  have hχs : ContDiffOn ℝ ∞ χ (Ioi δ) := fun x (hx : δ < x) ↦ by
-    refine ContDiffAt.contDiffWithinAt ?_
-    rcases lt_or_ge x β with h | h
-    · exact (hGs.contDiffAt (Ioi_mem_nhds hx)).congr_of_eventuallyEq (hχG x h)
-    · exact hψs.contDiffAt.congr_of_eventuallyEq (hχψ x (by linarith))
+  have hχs : ContDiffOn ℝ ∞ χ (Ioi δ) :=
+    contDiffOn_ite_le_of_eqOn (hGs.mono inter_subset_left) hψs.contDiffOn hGψ.symm
+      ⟨by linarith, hδβ⟩
   have hu : δ < 3 * K * δ / 4 := by nlinarith
   have hχS' : EqOn χ S (Ico δ (3 * K * δ / 4)) := fun x hx ↦ (hχS x hx.2).eq_of_nhds
   have hχδ : χ δ = S δ := hχS' ⟨le_rfl, hu⟩
