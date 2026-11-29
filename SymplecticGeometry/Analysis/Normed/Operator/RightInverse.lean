@@ -342,12 +342,15 @@ theorem le_inv_rightInverseNorm_iff [Nontrivial F] {f : E →L[𝕜] F} {c : ℝ
     exact absurd h hc.not_ge
 
 /-- **Right inverses and lower bounds.** For finite-dimensional spaces of the same dimension over
-a proper field, a nontrivial target and `c > 0`, `c` is at most the reciprocal of
-`rightInverseNorm f` exactly when `f` is bounded below by `c`: `c * ‖v‖ ≤ ‖f v‖` for every `v`.
--/
+a proper field and a nontrivial target, `c` is at most the reciprocal of `rightInverseNorm f`
+exactly when `f` is bounded below by `c`: `c * ‖v‖ ≤ ‖f v‖` for every `v`. For `c ≤ 0` both
+sides hold. -/
 theorem le_inv_rightInverseNorm_iff_forall_mul_norm_le [Nontrivial F]
-    (hEF : Module.finrank 𝕜 E = Module.finrank 𝕜 F) {f : E →L[𝕜] F} {c : ℝ} (hc : 0 < c) :
+    (hEF : Module.finrank 𝕜 E = Module.finrank 𝕜 F) {f : E →L[𝕜] F} {c : ℝ} :
     c ≤ (rightInverseNorm f)⁻¹ ↔ ∀ v, c * ‖v‖ ≤ ‖f v‖ := by
+  rcases le_or_gt c 0 with hc | hc
+  · exact iff_of_true (hc.trans (inv_nonneg.2 (rightInverseNorm_nonneg f))) fun v ↦
+      (mul_nonpos_of_nonpos_of_nonneg hc (norm_nonneg v)).trans (norm_nonneg _)
   rw [le_inv_rightInverseNorm_iff hc]
   constructor
   · rintro ⟨g, hg, hgc⟩ v
