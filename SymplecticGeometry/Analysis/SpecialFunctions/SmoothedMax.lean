@@ -93,9 +93,12 @@ two strictly plurisubharmonic functions is strictly plurisubharmonic.
   smoothed maximum.
 * `SymplecticGeometry.smoothedMin δ a b = -smoothedMax δ (-a) (-b)`: the smoothed minimum, with
   `smoothedMin_def`, its smoothness (`contDiff_smoothedMin`, `ContDiff.smoothedMin`,
-  `ContDiffAt.smoothedMin`), monotonicity (`monotone_smoothedMin_left`,
-  `monotone_smoothedMin_right`, `smoothedMin_le_smoothedMin`), `smoothedMin_eq_min`,
-  `smoothedMin_eq_left`, `smoothedMin_eq_right` and `smoothedMin_add_add_right`. It
+  `ContDiffAt.smoothedMin`, `ContDiffWithinAt.smoothedMin`, `ContDiffOn.smoothedMin`,
+  `ContinuousOn.smoothedMin`), monotonicity (`monotone_smoothedMin_left`,
+  `monotone_smoothedMin_right`, `smoothedMin_le_smoothedMin`, `Monotone.smoothedMin`),
+  `smoothedMin_comm`, `smoothedMin_eq_min`, `smoothedMin_eq_left`, `smoothedMin_eq_right`,
+  `smoothedMin_add_add_right`, and `smoothedMax_add_smoothedMin`, its sum with the smoothed
+  maximum. It
   lies in `[min a b - δ / 2, min a b]` (`min_sub_le_smoothedMin`, `smoothedMin_le_min`). So it
   is at least `c / 2` for a common lower bound `c ≥ δ` of `a` and `b`
   (`div_two_le_smoothedMin`), and for `δ ≤ a, b` its reciprocal is at least `1 / a` and `1 / b`
@@ -104,7 +107,8 @@ two strictly plurisubharmonic functions is strictly plurisubharmonic.
   `deriv_smoothedMin_weighted`), so it lies between theirs (`min_deriv_le_deriv_smoothedMin`,
   `deriv_smoothedMin_le_max`), and its second derivative
   (`iteratedDeriv_two_smoothedMin_weighted`) is the same average of the second derivatives, minus
-  the curvature term that the smoothed maximum gains.
+  the curvature term that the smoothed maximum gains; so for `δ ≥ 0` it is at most the larger
+  of theirs (`iteratedDeriv_two_smoothedMin_le_max`, `iteratedDeriv_two_smoothedMin_nonpos`).
 * `SymplecticGeometry.smoothedMaxChain δ A`: the chain whose first member is `A 0` and whose
   `(i + 1)`-th member is the smoothed maximum of the `i`-th one and `A (i + 1)`. Its members are
   as smooth as the `A j`, globally or at a point (`contDiff_smoothedMaxChain`,
@@ -919,6 +923,26 @@ theorem _root_.ContDiffAt.smoothedMin {E : Type*} [NormedAddCommGroup E] [Normed
     (δ : ℝ) : ContDiffAt ℝ n (fun y ↦ smoothedMin δ (f y) (g y)) x :=
   (contDiff_smoothedMin δ).contDiffAt.comp x (hf.prodMk hg)
 
+/-- The smoothed minimum of two functions that are `Cⁿ` within `s` at `x` is `Cⁿ` within `s` at
+`x`. -/
+theorem _root_.ContDiffWithinAt.smoothedMin {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+    {n : ℕ∞} {f g : E → ℝ} {s : Set E} {x : E} (hf : ContDiffWithinAt ℝ n f s x)
+    (hg : ContDiffWithinAt ℝ n g s x) (δ : ℝ) :
+    ContDiffWithinAt ℝ n (fun y ↦ smoothedMin δ (f y) (g y)) s x :=
+  (contDiff_smoothedMin δ).comp_contDiffWithinAt (hf.prodMk hg)
+
+/-- The smoothed minimum of two functions that are `Cⁿ` on `s` is `Cⁿ` on `s`. -/
+theorem _root_.ContDiffOn.smoothedMin {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+    {n : ℕ∞} {f g : E → ℝ} {s : Set E} (hf : ContDiffOn ℝ n f s) (hg : ContDiffOn ℝ n g s)
+    (δ : ℝ) : ContDiffOn ℝ n (fun y ↦ smoothedMin δ (f y) (g y)) s :=
+  (contDiff_smoothedMin δ).comp_contDiffOn (hf.prodMk hg)
+
+/-- The smoothed minimum of two functions that are continuous on `s` is continuous on `s`. -/
+theorem _root_.ContinuousOn.smoothedMin {α : Type*} [TopologicalSpace α] {f g : α → ℝ}
+    {s : Set α} (hf : ContinuousOn f s) (hg : ContinuousOn g s) (δ : ℝ) :
+    ContinuousOn (fun y ↦ smoothedMin δ (f y) (g y)) s :=
+  (contDiff_smoothedMin (n := 0) δ).continuous.comp_continuousOn (hf.prodMk hg)
+
 /-- The smoothed minimum is monotone in both arguments together. -/
 @[gcongr]
 theorem smoothedMin_le_smoothedMin {a a' b b' : ℝ} (ha : a ≤ a') (hb : b ≤ b') :
@@ -934,6 +958,11 @@ theorem monotone_smoothedMin_left (δ b : ℝ) : Monotone fun a ↦ smoothedMin 
 theorem monotone_smoothedMin_right (δ a : ℝ) : Monotone fun b ↦ smoothedMin δ a b :=
   fun _ _ h ↦ smoothedMin_le_smoothedMin le_rfl h
 
+/-- The smoothed minimum of two monotone functions is monotone. -/
+theorem _root_.Monotone.smoothedMin {α : Type*} [Preorder α] {f g : α → ℝ} (hf : Monotone f)
+    (hg : Monotone g) (δ : ℝ) : Monotone fun x ↦ smoothedMin δ (f x) (g x) := fun _ _ hxy ↦
+  smoothedMin_le_smoothedMin (hf hxy) (hg hxy)
+
 /-- For `δ > 0`, the smoothed minimum is `min a b` wherever `δ ≤ |a - b|`. -/
 theorem smoothedMin_eq_min (hδ : 0 < δ) {a b : ℝ} (h : δ ≤ |a - b|) :
     smoothedMin δ a b = min a b := by
@@ -948,10 +977,22 @@ theorem smoothedMin_eq_left (hδ : 0 < δ) {a b : ℝ} (h : a + δ ≤ b) : smoo
 theorem smoothedMin_eq_right (hδ : 0 < δ) {a b : ℝ} (h : b + δ ≤ a) : smoothedMin δ a b = b := by
   rw [smoothedMin_def, smoothedMax_eq_right hδ (by linarith), neg_neg]
 
+/-- For `δ > 0`, the smoothed minimum is symmetric in its two arguments. -/
+theorem smoothedMin_comm (hδ : 0 < δ) (a b : ℝ) : smoothedMin δ a b = smoothedMin δ b a := by
+  rw [smoothedMin_def, smoothedMin_def, smoothedMax_comm hδ]
+
 /-- A common shift of the two arguments shifts the smoothed minimum. -/
 theorem smoothedMin_add_add_right (δ a b c : ℝ) :
     smoothedMin δ (a + c) (b + c) = smoothedMin δ a b + c := by
   rw [smoothedMin_def, smoothedMin_def, neg_add, neg_add, smoothedMax_add_add_right]
+  ring
+
+/-- For `δ > 0`, the smoothed maximum and the smoothed minimum of `a` and `b` add up to
+`a + b`, as `max a b + min a b` does. -/
+theorem smoothedMax_add_smoothedMin (hδ : 0 < δ) (a b : ℝ) :
+    smoothedMax δ a b + smoothedMin δ a b = a + b := by
+  rw [smoothedMin_def, smoothedMax_def, smoothedMax_def, neg_sub_neg, ← neg_sub a b,
+    smoothedAbs_neg hδ]
   ring
 
 /-- For `δ > 0`, the smoothed minimum is at most `min a b`. -/
@@ -1045,6 +1086,26 @@ theorem iteratedDeriv_two_smoothedMin_weighted {f g : ℝ → ℝ} {x : ℝ}
     iteratedDeriv_fun_neg]
   simp only [deriv.fun_neg, neg_sub_neg]
   ring
+
+/-- For `δ ≥ 0`, the second derivative at `x` of the smoothed minimum of two functions `f` and
+`g` that are `C²` at `x` is at most the larger of those of `f` and `g`. -/
+theorem iteratedDeriv_two_smoothedMin_le_max {f g : ℝ → ℝ} {x : ℝ}
+    (hf : ContDiffAt ℝ 2 f x) (hg : ContDiffAt ℝ 2 g x) (hδ : 0 ≤ δ) :
+    iteratedDeriv 2 (fun x ↦ smoothedMin δ (f x) (g x)) x ≤
+      max (iteratedDeriv 2 f x) (iteratedDeriv 2 g x) := by
+  have h := min_iteratedDeriv_two_le_iteratedDeriv_two_smoothedMax hf.neg hg.neg hδ
+  rw [iteratedDeriv_fun_neg, iteratedDeriv_fun_neg, min_neg_neg] at h
+  simp only [smoothedMin_def]
+  rw [iteratedDeriv_fun_neg]
+  linarith
+
+/-- For `δ ≥ 0`, the second derivative at `x` of the smoothed minimum of two functions `f` and
+`g` that are `C²` at `x` is nonpositive if those of `f` and `g` are. -/
+theorem iteratedDeriv_two_smoothedMin_nonpos {f g : ℝ → ℝ} {x : ℝ} (hf : ContDiffAt ℝ 2 f x)
+    (hg : ContDiffAt ℝ 2 g x) (hδ : 0 ≤ δ) (hf₂ : iteratedDeriv 2 f x ≤ 0)
+    (hg₂ : iteratedDeriv 2 g x ≤ 0) :
+    iteratedDeriv 2 (fun x ↦ smoothedMin δ (f x) (g x)) x ≤ 0 :=
+  (iteratedDeriv_two_smoothedMin_le_max hf hg hδ).trans (max_le hf₂ hg₂)
 
 /-! ### Chains of smoothed maxima -/
 

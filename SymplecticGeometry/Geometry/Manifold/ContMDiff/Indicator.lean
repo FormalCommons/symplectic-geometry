@@ -47,6 +47,9 @@ other way:
   `C^n` on an open `W ⊆ ψ.source` and vanishes on `W` outside a subset `C` whose image `ψ '' C`
   is closed, transported to `ψ '' W` and extended by zero off it. Here `N` need not be
   Hausdorff.
+* `PartialDiffeomorph.eventually_indicator_comp_eq`: in the direction of `ψ`, a function `β` on
+  `N` that equals `c` near a set `S`, pulled back to `β ∘ ψ` and extended by zero off
+  `ψ.source`, equals `c` near the points of `ψ.source` that `ψ` sends into `S`.
 
 Combined with Tau Ceti's extension, a function `g` on `M` whose reading in a chart `e` is `C^n`
 on an open `s`, times `β ∘ e` for a `C^n` function `β` supported in a compact `K ⊆ s`, extends
@@ -153,6 +156,19 @@ theorem support_indicator_comp_symm_subset {F : Type*} [Zero F] (χ : M → F) :
   · refine ⟨ψ.symm y, subset_tsupport _ fun h0 ↦ hy ?_, ψ.right_inv hyt⟩
     exact (indicator_of_mem hyt _).trans h0
   · exact absurd (indicator_of_notMem hyt _) hy
+
+/-- If `β` equals `c` on a neighbourhood of a set `S ⊆ N`, then `β ∘ ψ`, extended by `0` off the
+source of `ψ`, equals `c` on a neighbourhood of the set of points of the source that `ψ` sends
+into `S`. -/
+theorem eventually_indicator_comp_eq {F : Type*} [Zero F] {β : N → F} {S : Set N} {c : F}
+    (hβ : ∀ᶠ y in 𝓝ˢ S, β y = c) :
+    ∀ᶠ x in 𝓝ˢ (ψ.source ∩ ψ ⁻¹' S), ψ.source.indicator (β ∘ ψ) x = c := by
+  rw [eventually_nhdsSet_iff_forall] at hβ ⊢
+  rintro x ⟨hxs, hxS⟩
+  have hψx : ContinuousAt ψ x :=
+    ψ.toOpenPartialHomeomorph.continuousOn.continuousAt (ψ.open_source.mem_nhds hxs)
+  filter_upwards [ψ.open_source.mem_nhds hxs, hψx.eventually (hβ _ hxS)] with x' hx' h
+  rw [indicator_of_mem hx', Function.comp_apply, h]
 
 variable {ψ}
 

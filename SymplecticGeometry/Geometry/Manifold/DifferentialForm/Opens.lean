@@ -15,6 +15,7 @@ import TauCeti.Geometry.Manifold.DifferentialForm.Opens.PartialDiffeomorph
 import TauCeti.Geometry.Manifold.DifferentialForm.Pullback.LocalDiffeomorph
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Pullback.LocalDiffeomorph
 import SymplecticGeometry.Geometry.Manifold.Diffeomorph.Basic
+public import SymplecticGeometry.Geometry.Manifold.Diffeomorph.NestedOpens
 import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.Injective
 import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.OpenSubset
 import SymplecticGeometry.Topology.Sets.Opens.Basic
@@ -98,6 +99,11 @@ and the pull-back of restricted forms along a partial diffeomorphism of open sub
 * For an injective local diffeomorphism `f`, pulling the restriction of a smooth form to the image
   of `f` back along Tau Ceti's `IsLocalDiffeomorph.diffeomorphOfInjective` is pulling the form
   back along `f` (`TauCeti.SmoothForm.mpullback_diffeomorphOfInjective_mpullback_subtypeVal`).
+* For an open subset `V` of an open subset `W` of `M`, a smooth form on `V` moves to the image
+  of `V` in `M` by pullback along the inverse of `TopologicalSpace.Opens.diffeomorphImageVal V`.
+  If its exterior derivative is the restriction of a form `η` on `W`, that of the moved form is
+  the restriction of `η` to the image
+  (`TauCeti.SmoothForm.mextDeriv_mpullback_diffeomorphImageVal_symm_eq`).
 * Restriction commutes with the exterior derivative, with no regularity assumption
   (`TauCeti.mpullback_subtypeVal_mextDeriv`), since near every point of `U` the coordinate
   expressions of a form and of its restriction agree
@@ -517,6 +523,33 @@ theorem SmoothForm.mpullback_diffeomorphOfInjective_mpullback_subtypeVal {f : M'
   exact SmoothForm.mpullback_congr _ _ (funext (hf.coe_diffeomorphOfInjective_apply hinj)) σ
 
 end Diffeomorph
+
+section ImageVal
+
+omit [IsManifold I 1 M]
+
+variable [IsManifold I ∞ M] {W : Opens M} {V : Opens W}
+
+/-- Let `V` be an open subset of an open subset `W` of `M`, and `φ` a smooth form on `V` whose
+exterior derivative is the restriction to `V` of a smooth form `η` on `W`. Then the pullback of
+`φ` along the inverse of `Opens.diffeomorphImageVal V`, a form on the image of `V` in `M`, has as
+exterior derivative the restriction of `η` to that image. -/
+theorem SmoothForm.mextDeriv_mpullback_diffeomorphImageVal_symm_eq
+    {η : SmoothForm I W F (k + 1)} {φ : SmoothForm I V F k}
+    (hφ : mextDeriv φ.val =
+      (SmoothForm.mpullback (Subtype.val : V → W) contMDiff_subtypeVal η).val) :
+    mextDeriv (SmoothForm.mpullback (Opens.diffeomorphImageVal (I := I) (n := ∞) V).symm
+        (Opens.diffeomorphImageVal V).symm.contMDiff φ).val =
+      (SmoothForm.mpullback (Opens.inclusion (Opens.imageVal_le V))
+        (contMDiff_inclusion (Opens.imageVal_le V)) η).val := by
+  have hφ' : mextDerivₗ I k φ =
+      SmoothForm.mpullback (Subtype.val : V → W) contMDiff_subtypeVal η :=
+    Subtype.ext ((mextDerivₗ_apply _ _ _).trans hφ)
+  rw [← mextDerivₗ_apply, SmoothForm.mextDerivₗ_mpullback, hφ', SmoothForm.mpullback_mpullback]
+  exact congrArg Subtype.val (SmoothForm.mpullback_congr _ _
+    (Opens.subtypeVal_comp_diffeomorphImageVal_symm V) η)
+
+end ImageVal
 
 section TwoForm
 

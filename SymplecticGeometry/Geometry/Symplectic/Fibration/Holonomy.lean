@@ -371,11 +371,10 @@ theorem hasHamiltonianDiscHolonomy_iff {hD : IsEhresmannConnection IM IB ∞ pro
             (hA.contMDiffOn_trivAt b) (hA.contMDiffOn_trivAt_symm b) (hA.contMDiffOn_trivAt b)
             (hA.contMDiffOn_trivAt_symm b) hb (hγ.apply_one ▸ hb) ∈
           SmoothForm.hamiltonianGroup σ := by
-  refine forall_congr' fun γ ↦ forall_congr' fun hγ ↦ forall_congr' fun b ↦
-    forall_congr' fun hb ↦ ⟨?_, fun h ↦ ⟨_, h, coe_parallelTransportInDiffeomorph ..⟩⟩
-  rintro ⟨φ, hφ, hφe⟩
-  convert hφ
-  exact DFunLike.coe_injective (hφe ▸ coe_parallelTransportInDiffeomorph ..)
+  refine (hasHamiltonianDiscHolonomy_def hD A σ).trans <| forall_congr' fun γ ↦
+    forall_congr' fun hγ ↦ forall_congr' fun b ↦ forall_congr' fun hb ↦ ?_
+  simp only [← SetLike.mem_coe]
+  exact exists_mem_coe_eq_parallelTransportIn_iff ..
 
 /-- **One chart per loop suffices.** Let `D` be a `C^n` Ehresmann connection, `1 ≤ n`, on a
 proper map `proj` with a smooth atlas `A` whose coordinate changes preserve `σ`. Then `D` has

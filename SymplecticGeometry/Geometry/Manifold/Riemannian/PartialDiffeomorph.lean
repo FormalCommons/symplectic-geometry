@@ -75,6 +75,10 @@ injective (`TauCeti.riemannianJacobian_pos`), and continuous
 * `PartialDiffeomorph.exists_norm_mfderiv_indicator_comp_le`: a function on `E` supported in a
   compact subset `T` of `ψ.target`, pulled back by `ψ` and extended by `0`, has differential
   bounded by a constant, depending only on `ψ` and `T`, times its derivative.
+* `PartialDiffeomorph.exists_forall_contMDiff_indicator_comp_and_norm_mfderiv_le`: the same
+  pull-back of a `C^n` function on `E` supported in `T` is `C^n`, with compact support in the
+  image under `ψ.symm` of the support, and its differential vanishes off `ψ.source` and at each
+  point `x` is bounded by that constant times the derivative at `ψ x`.
 * `PartialDiffeomorph.exists_mul_norm_le_norm_mvfderiv_le`: two-sided bounds for the differential
   of `ψ` on a compact subset of `ψ.source`.
 * `PartialDiffeomorph.riemannianJacobian_symm_pos` and
@@ -314,23 +318,52 @@ theorem exists_norm_mfderiv_indicator_comp_le [T2Space M] [FiniteDimensional ℝ
   · have hx : ψ.symm y ∈ ψ.source := ψ.map_target (hTψ hy)
     have h1 : ψ.source.indicator (β ∘ ψ) =ᶠ[𝓝 (ψ.symm y)] β ∘ ψ := by
       filter_upwards [ψ.open_source.mem_nhds hx] with x' hx' using indicator_of_mem hx' _
-    have hβd : MDifferentiableAt 𝓘(ℝ, E) 𝓘(ℝ) β (ψ (ψ.symm y)) := (hβ _).mdifferentiableAt
-    have hd : NormedSpace.fromTangentSpace _
-        (mfderiv I 𝓘(ℝ) (ψ.source.indicator (β ∘ ψ)) (ψ.symm y) v) =
+    have hd : mvfderiv I (ψ.source.indicator (β ∘ ψ)) (ψ.symm y) v =
         fderiv ℝ β y (mvfderiv I ψ (ψ.symm y) v) := by
-      rw [h1.mfderiv_eq, mfderiv_comp _ hβd (ψ.mdifferentiableAt hn hx), mfderiv_eq_fderiv,
-        mvfderiv_apply_eq_mfderiv_apply]
-      have hy' : ψ (ψ.symm y) = y := ψ.right_inv (hTψ hy)
-      -- The identifications of the tangent spaces of `E` and `ℝ` with `E` and `ℝ` are the identity.
-      simp only [tangentSpaceCast, NormedSpace.fromTangentSpace, tangentSpaceCastModel]
-      exact congrArg (fun z ↦ fderiv ℝ β z (mfderiv I 𝓘(ℝ, E) ψ (ψ.symm y) v)) hy'
-    rw [norm_tangentSpace_vectorSpace, hd]
+      rw [h1.mvfderiv_eq,
+        mvfderiv_comp_apply_of_differentiableAt (hβ _) (ψ.mdifferentiableAt hn hx),
+        ψ.right_inv (hTψ hy)]
+    rw [norm_mfderiv_apply_eq_norm_mvfderiv_apply, hd]
     calc ‖fderiv ℝ β y (mvfderiv I ψ (ψ.symm y) v)‖
         ≤ ‖fderiv ℝ β y‖ * ‖mvfderiv I ψ (ψ.symm y) v‖ := (fderiv ℝ β y).le_opNorm _
       _ ≤ ‖fderiv ℝ β y‖ * (max C 0 * ‖v‖) := by
           gcongr
           exact (hC _ (mem_image_of_mem _ hy) v).trans (by gcongr; exact le_max_left _ _)
       _ = max C 0 * ‖fderiv ℝ β y‖ * ‖v‖ := by ring
+
+/-- Let `ψ` be a `C^n` partial diffeomorphism, `n ≠ 0`, from a Hausdorff manifold with a
+continuous Riemannian metric onto an open subset of a finite-dimensional real normed space, and
+`T ⊆ ψ.target` compact. There is a constant `C ≥ 0` such that every `C^n` function `β` on the
+model space supported in `T`, pulled back by `ψ` and extended by `0` off the source of `ψ`, gives
+a `C^n` function with compact support inside `ψ.symm '' tsupport β`, whose differential vanishes
+off the source of `ψ` and at every point `x` has norm at most `C * ‖fderiv ℝ β (ψ x)‖`, the norm
+on tangent vectors being the Riemannian one. -/
+theorem exists_forall_contMDiff_indicator_comp_and_norm_mfderiv_le [T2Space M]
+    [FiniteDimensional ℝ E] (ψ : PartialDiffeomorph I 𝓘(ℝ, E) M E n) (hn : n ≠ 0) {T : Set E}
+    (hT : IsCompact T) (hTψ : T ⊆ ψ.target) :
+    ∃ C, 0 ≤ C ∧ ∀ β : E → ℝ, ContDiff ℝ n β → tsupport β ⊆ T →
+      ContMDiff I 𝓘(ℝ) n (ψ.source.indicator (β ∘ ψ)) ∧
+      HasCompactSupport (ψ.source.indicator (β ∘ ψ)) ∧
+      tsupport (ψ.source.indicator (β ∘ ψ)) ⊆ ψ.symm '' tsupport β ∧
+      (∀ x ∉ ψ.source, mfderiv I 𝓘(ℝ) (ψ.source.indicator (β ∘ ψ)) x = 0) ∧
+      ∀ x, ∀ v : TangentSpace I x,
+        ‖mfderiv I 𝓘(ℝ) (ψ.source.indicator (β ∘ ψ)) x v‖ ≤ C * ‖fderiv ℝ β (ψ x)‖ * ‖v‖ := by
+  obtain ⟨C, hC0, hC⟩ := ψ.exists_norm_mfderiv_indicator_comp_le hn hT hTψ
+  refine ⟨C, hC0, fun β hβ hβT ↦ ?_⟩
+  have hβc : IsCompact (tsupport β) := hT.of_isClosed_subset (isClosed_tsupport β) hβT
+  have hβψ : tsupport β ⊆ ψ.symm.source := hβT.trans hTψ
+  obtain ⟨hz, hd⟩ := hC β (hβ.differentiable hn) hβT
+  refine ⟨ψ.symm.contMDiff_indicator_comp_symm hβ.contMDiff hβc hβψ,
+    ψ.symm.hasCompactSupport_indicator_comp_symm hβc hβψ,
+    ψ.symm.tsupport_indicator_comp_symm_subset hβc hβψ, fun x hx ↦ hz x ?_, fun x v ↦ ?_⟩
+  · rintro ⟨y, hy, rfl⟩
+    exact hx (ψ.map_target (hTψ hy))
+  by_cases hxT : x ∈ ψ.symm '' T
+  · obtain ⟨y, hy, rfl⟩ := hxT
+    rw [ψ.right_inv (hTψ hy)]
+    exact hd y hy v
+  · rw [hz x hxT, zero_apply, norm_zero]
+    positivity
 
 /-- On a compact subset `K` of the source of a partial diffeomorphism `ψ` from `M` onto an open
 subset of a finite-dimensional real normed space, the differential of `ψ` is bounded above and
