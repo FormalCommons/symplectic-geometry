@@ -28,7 +28,8 @@ The plane form also transforms simply under the maps that read the angle off a p
 plane: at a point of the unit circle its pull-back along `z ↦ z ^ k` is `k (x dy - y dx)`, and
 away from `0` its pull-back along the radial projection `z ↦ z / ‖z‖` is the angular form
 `‖z‖⁻² (x dy - y dx)` of the punctured plane. Read in `ℂ`, a map `u` into the circle has
-derivative `du = u · i u^* dθ`; for a smooth `u`, the pull-back `u^* dθ` is Tau Ceti's real
+derivative `du = u · i u^* dθ`, so that `u^* dθ = a db - b da` for its real and imaginary parts
+`a` and `b`; for a smooth `u`, the pull-back `u^* dθ` is Tau Ceti's real
 logarithmic derivative `circleLogDeriv u`.
 
 ## The integral angular class
@@ -70,6 +71,8 @@ one are paired directly with classes of the other.
   `z ↦ z ^ k` on the unit circle, along `z ↦ z / ‖z‖`, and along `z ↦ (z / ‖z‖) ^ k`.
 * `TauCeti.mlogDeriv_coe_circle_apply`, `TauCeti.mvfderiv_coe_circle_apply`: `dlog u = i u^* dθ`
   and `du = u · i u^* dθ` for a map `u` into the circle.
+* `TauCeti.mpullback_circleAngularForm_apply_eq_re_mul_sub`: `u^* dθ = a db - b da` for the real
+  and imaginary parts `a`, `b` of a map `u` into the circle.
 * `TauCeti.mpullback_circleExp_comp_circleAngularForm_apply`: `y ↦ exp (f y i)` pulls `dθ` back
   to `df`.
 * `ContMDiffMap.mpullback_circleAngularForm`: `u^* dθ` is the real logarithmic derivative of a
@@ -247,6 +250,22 @@ theorem mpullback_circleExp_comp_circleAngularForm_apply {f : M → ℝ} {x : M}
     circleAngularForm
   rw [Function.comp_def, mpullback_circleExp_circleAngularForm] at h
   exact h.trans (mpullback_mextDeriv_ofFunction_apply hf mdifferentiableAt_id)
+
+/-- For a map `u : M → Circle` differentiable at `x`, with real and imaginary parts `a` and `b`
+read in `ℂ`, the pull-back `u^* dθ` is `a db - b da` at `x`. -/
+theorem mpullback_circleAngularForm_apply_eq_re_mul_sub {u : M → Circle} {x : M}
+    (hu : MDifferentiableAt I (𝓡 1) u x) (v : TangentSpace I x) :
+    mpullback I (𝓡 1) u circleAngularForm x ![v] =
+      (u x : ℂ).re * mvfderiv I (fun y ↦ (u y : ℂ).im) x v -
+        (u x : ℂ).im * mvfderiv I (fun y ↦ (u y : ℂ).re) x v := by
+  have hcoe : MDifferentiableAt (𝓡 1) 𝓘(ℝ, ℂ) (fun w : Circle ↦ (w : ℂ)) (u x) :=
+    (contMDiff_coe_sphere (m := 1)).mdifferentiableAt one_ne_zero
+  have huc : MDifferentiableAt I 𝓘(ℝ, ℂ) (fun y ↦ (u y : ℂ)) x := hcoe.comp x hu
+  have hre := Complex.reCLM.mvfderiv_comp_apply huc v
+  have him := Complex.imCLM.mvfderiv_comp_apply huc v
+  simp only [Function.comp_def, Complex.reCLM_apply, Complex.imCLM_apply] at hre him
+  rw [mpullback_apply_one, circleAngularForm_apply, Matrix.cons_val_zero,
+    ← mvfderiv_comp_apply x hcoe hu, Function.comp_def, hre, him]
 
 end CircleValued
 
