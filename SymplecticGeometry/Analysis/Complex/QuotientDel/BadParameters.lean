@@ -43,6 +43,11 @@ symmetric, with no correction by conjugate derivatives.
 * `SymplecticGeometry.quotientDel`: the vector `(∂ᵢ (f / h))ᵢ`.
 * `SymplecticGeometry.quotientDelJet`: its value and Wirtinger derivative at a point.
 * `SymplecticGeometry.quotientDelJetMap`: the complex-linear map `w ↦ M z w`.
+* `SymplecticGeometry.symmetrizedJetProj`: the projection `π` that keeps the vector and the
+  symmetrised entries indexed by `Sym2 σ` of the endomorphism, so that `π ∘L M z` is an
+  endomorphism of `EuclideanSpace ℂ (σ ⊕ Sym2 σ)`.
+* `SymplecticGeometry.quotientDelJetMapZeroEquiv`: where `h 0 ≠ 0`, `π ∘L M 0` as a continuous
+  linear automorphism.
 
 ## Main results
 
@@ -66,6 +71,14 @@ symmetric, with no correction by conjugate derivatives.
   iterated derivatives (`Convex.norm_iteratedFDeriv_sub_le_of_norm_iteratedFDeriv_succ_le`) and
   the bounds on the next derivative of `h`. The operator norm is then bounded through the matrix
   entries (`ContinuousLinearMap.opNorm_le_of_norm_apply_single_apply_le`).
+* `SymplecticGeometry.symmetrizedJetProj_quotientDelJetMap_zero_apply_inl`,
+  `SymplecticGeometry.symmetrizedJetProj_quotientDelJetMap_zero_apply_inr_mk`: `π ∘L M 0` is
+  block lower triangular in the linear and quadratic coordinates of `w`, with diagonal `1 / h 0`,
+  except `2 / h 0` on the coordinates `s(i, i)`.
+* `SymplecticGeometry.norm_symmetrizedJetProj_le`,
+  `SymplecticGeometry.norm_quotientDelJetMapZeroEquiv_symm_le_of_jetNormAt_le`: `‖π‖` is at most
+  `card (σ ⊕ Sym2 σ)`, and the inverse of `π ∘L M 0` has norm at most
+  `3 * card (σ ⊕ Sym2 σ) * A` when `jetNormAt ℝ r h 0 ≤ A` for some `r ≥ 1`.
 
 ## References
 
@@ -369,7 +382,6 @@ theorem quotientDelJetMap_snd_apply_single_apply_comm (hh : ContDiffAt ℝ 2 h z
     wirtingerDeriv_wirtingerDeriv_comm hh, (isSymm_quadraticPerturbationMatrix w).apply i j]
   ring
 
-
 /-! ### Bounds on the jet map on the unit ball -/
 
 section Bounds
@@ -609,6 +621,241 @@ theorem exists_norm_quotientDelJetMap_le {A : ℝ} (hA : 1 ≤ A) :
   · simpa using (hp₂ w hw i j).2
 
 end Bounds
+
+/-! ### The symmetrised projection and the jet map at the origin -/
+
+section Projection
+
+/-- The symmetrised projection of the pairs of a vector and an endomorphism of
+`EuclideanSpace ℂ σ` onto `EuclideanSpace ℂ (σ ⊕ Sym2 σ)`: it keeps the coordinates `v i` of the
+vector `v`, and sends the endomorphism `T` to its symmetrised entries `(T eⱼ i + T eᵢ j) / 2`,
+indexed by `s(i, j)`, where `eⱼ` is the `j`-th coordinate vector. -/
+noncomputable def symmetrizedJetProj :
+    EuclideanSpace ℂ σ × (EuclideanSpace ℂ σ →L[ℂ] EuclideanSpace ℂ σ) →L[ℂ]
+      EuclideanSpace ℂ (σ ⊕ Sym2 σ) :=
+  LinearMap.toContinuousLinearMap
+    { toFun := fun x ↦ WithLp.toLp 2 <| Sum.elim (fun i ↦ x.1 i)
+        (Sym2.lift ⟨fun i j ↦ (x.2 (EuclideanSpace.single j 1) i +
+          x.2 (EuclideanSpace.single i 1) j) / 2, fun _ _ ↦ by dsimp only; rw [add_comm]⟩)
+      map_add' := fun x y ↦ by
+        ext (i | e)
+        · simp
+        · induction e using Sym2.ind with
+          | h i j => simp only [Prod.snd_add, add_apply, PiLp.add_apply,
+              Sum.elim_inr, Sym2.lift_mk]; ring
+      map_smul' := fun c x ↦ by
+        ext (i | e)
+        · simp
+        · induction e using Sym2.ind with
+          | h i j => simp only [Prod.smul_snd, smul_apply, PiLp.smul_apply,
+              smul_eq_mul, Sum.elim_inr, Sym2.lift_mk, RingHom.id_apply]; ring }
+
+/-- The linear coordinates of `symmetrizedJetProj x` are those of the vector `x.1`. -/
+@[simp]
+theorem symmetrizedJetProj_apply_inl
+    (x : EuclideanSpace ℂ σ × (EuclideanSpace ℂ σ →L[ℂ] EuclideanSpace ℂ σ)) (i : σ) :
+    symmetrizedJetProj x (.inl i) = x.1 i := by
+  simp [symmetrizedJetProj]
+
+/-- The coordinate `s(i, j)` of `symmetrizedJetProj x` is the mean of the entries `(i, j)` and
+`(j, i)` of the matrix of the endomorphism `x.2`. -/
+@[simp]
+theorem symmetrizedJetProj_apply_inr_mk
+    (x : EuclideanSpace ℂ σ × (EuclideanSpace ℂ σ →L[ℂ] EuclideanSpace ℂ σ)) (i j : σ) :
+    symmetrizedJetProj x (.inr s(i, j)) =
+      (x.2 (EuclideanSpace.single j 1) i + x.2 (EuclideanSpace.single i 1) j) / 2 := by
+  simp [symmetrizedJetProj]
+
+/-- The symmetrised projection has norm at most `card (σ ⊕ Sym2 σ)`. -/
+theorem norm_symmetrizedJetProj_le :
+    ‖(symmetrizedJetProj : EuclideanSpace ℂ σ × (EuclideanSpace ℂ σ →L[ℂ] EuclideanSpace ℂ σ)
+      →L[ℂ] EuclideanSpace ℂ (σ ⊕ Sym2 σ))‖ ≤ Fintype.card (σ ⊕ Sym2 σ) := by
+  refine ContinuousLinearMap.opNorm_le_bound _ (Nat.cast_nonneg _) fun x ↦ ?_
+  have hT (i j : σ) : ‖x.2 (EuclideanSpace.single j 1) i‖ ≤ ‖x‖ :=
+    (PiLp.norm_apply_le _ i).trans <| (x.2.le_opNorm _).trans <| by simpa using norm_snd_le x
+  refine PiLp.norm_le_card_mul_of_norm_apply_le fun k ↦ ?_
+  rcases k with i | e
+  · rw [symmetrizedJetProj_apply_inl]
+    exact (PiLp.norm_apply_le x.1 i).trans (norm_fst_le x)
+  · induction e using Sym2.ind with
+    | h i j =>
+      rw [symmetrizedJetProj_apply_inr_mk, norm_div, Complex.norm_two]
+      linarith [norm_add_le (x.2 (EuclideanSpace.single j 1) i)
+        (x.2 (EuclideanSpace.single i 1) j), hT i j, hT j i]
+
+/-- The linear coordinates of `symmetrizedJetProj (quotientDelJetMap h 0 w)`: `w (.inl i) / h 0`.
+-/
+theorem symmetrizedJetProj_quotientDelJetMap_zero_apply_inl (h : EuclideanSpace ℂ σ → ℂ)
+    (w : EuclideanSpace ℂ (σ ⊕ Sym2 σ)) (i : σ) :
+    symmetrizedJetProj (quotientDelJetMap h 0 w) (.inl i) = w (.inl i) / h 0 := by
+  simp [quotientDelJetMap_apply_fst_apply]
+
+/-- The quadratic coordinates of `symmetrizedJetProj (quotientDelJetMap h 0 w)`: the coordinate
+`s(i, j)` is `c * w (.inr s(i, j)) / h 0 - (w (.inl i) ∂ⱼh 0 + w (.inl j) ∂ᵢh 0) / h 0 ^ 2`, with
+`c = 2` if `i = j` and `c = 1` otherwise. So `symmetrizedJetProj ∘L quotientDelJetMap h 0` is
+block lower triangular, with diagonal `1 / h 0` on the linear coordinates and on the coordinates
+`s(i, j)` with `i ≠ j`, and `2 / h 0` on the coordinates `s(i, i)`. -/
+theorem symmetrizedJetProj_quotientDelJetMap_zero_apply_inr_mk (h : EuclideanSpace ℂ σ → ℂ)
+    (w : EuclideanSpace ℂ (σ ⊕ Sym2 σ)) (i j : σ) :
+    symmetrizedJetProj (quotientDelJetMap h 0 w) (.inr s(i, j)) =
+      (if i = j then 2 else 1) * w (.inr s(i, j)) / h 0 -
+        (w (.inl i) * wirtingerDeriv h 0 (EuclideanSpace.single j 1) +
+          w (.inl j) * wirtingerDeriv h 0 (EuclideanSpace.single i 1)) / h 0 ^ 2 := by
+  rw [symmetrizedJetProj_apply_inr_mk, quotientDelJetMap_apply_snd_apply_single_apply,
+    quotientDelJetMap_apply_snd_apply_single_apply]
+  simp only [quadraticPerturbationMatrix_apply, eq_comm (a := j), Sym2.eq_swap (a := j),
+    quadraticPerturbation_apply_zero, PiLp.zero_apply, mul_zero, zero_mul,
+    Finset.sum_const_zero, add_zero, zero_div, sub_zero]
+  ring
+
+/-- The inverse of `symmetrizedJetProj ∘L quotientDelJetMap h 0`, for `c = h 0` and
+`d j = ∂ⱼh 0`. -/
+private noncomputable def jetMapZeroInv (c : ℂ) (d : σ → ℂ) :
+    EuclideanSpace ℂ (σ ⊕ Sym2 σ) →L[ℂ] EuclideanSpace ℂ (σ ⊕ Sym2 σ) :=
+  LinearMap.toContinuousLinearMap
+    { toFun := fun u ↦ WithLp.toLp 2 <| Sum.elim (fun i ↦ c * u (.inl i))
+        (Sym2.lift ⟨fun i j ↦ (c * u (.inr s(i, j)) + u (.inl i) * d j + u (.inl j) * d i) /
+          (if i = j then 2 else 1), fun i j ↦ by
+            dsimp only; simp only [eq_comm (a := j), Sym2.eq_swap (a := j)]; ring⟩)
+      map_add' := fun u v ↦ by
+        ext (i | e)
+        · simp [mul_add]
+        · induction e using Sym2.ind with
+          | h i j => simp only [PiLp.add_apply, Sum.elim_inr, Sym2.lift_mk]; ring
+      map_smul' := fun a u ↦ by
+        ext (i | e)
+        · simp [mul_left_comm]
+        · induction e using Sym2.ind with
+          | h i j => simp only [PiLp.smul_apply, smul_eq_mul, Sum.elim_inr, Sym2.lift_mk,
+              RingHom.id_apply]; ring }
+
+private theorem jetMapZeroInv_apply_inl (c : ℂ) (d : σ → ℂ) (u : EuclideanSpace ℂ (σ ⊕ Sym2 σ))
+    (i : σ) : jetMapZeroInv c d u (.inl i) = c * u (.inl i) := by
+  simp [jetMapZeroInv]
+
+private theorem jetMapZeroInv_apply_inr_mk (c : ℂ) (d : σ → ℂ)
+    (u : EuclideanSpace ℂ (σ ⊕ Sym2 σ)) (i j : σ) :
+    jetMapZeroInv c d u (.inr s(i, j)) =
+      (c * u (.inr s(i, j)) + u (.inl i) * d j + u (.inl j) * d i) / (if i = j then 2 else 1) := by
+  simp [jetMapZeroInv]
+
+private theorem comp_jetMapZeroInv {h : EuclideanSpace ℂ σ → ℂ} (hz : h 0 ≠ 0) :
+    (symmetrizedJetProj ∘L quotientDelJetMap h 0) ∘L
+        jetMapZeroInv (h 0) (fun j ↦ wirtingerDeriv h 0 (EuclideanSpace.single j 1)) =
+      .id ℂ _ := by
+  ext1 u
+  ext (i | e)
+  · simp only [ContinuousLinearMap.comp_apply, ContinuousLinearMap.id_apply,
+      jetMapZeroInv_apply_inl, symmetrizedJetProj_quotientDelJetMap_zero_apply_inl]
+    field_simp
+  · induction e using Sym2.ind with
+    | h i j =>
+      simp only [ContinuousLinearMap.comp_apply, ContinuousLinearMap.id_apply,
+        jetMapZeroInv_apply_inl, jetMapZeroInv_apply_inr_mk,
+        symmetrizedJetProj_quotientDelJetMap_zero_apply_inr_mk]
+      split_ifs <;> field_simp <;> ring
+
+/-- Where `h 0 ≠ 0`, `symmetrizedJetProj ∘L quotientDelJetMap h 0` as a continuous linear
+automorphism of `EuclideanSpace ℂ (σ ⊕ Sym2 σ)`. -/
+noncomputable def quotientDelJetMapZeroEquiv (h : EuclideanSpace ℂ σ → ℂ) (hz : h 0 ≠ 0) :
+    EuclideanSpace ℂ (σ ⊕ Sym2 σ) ≃L[ℂ] EuclideanSpace ℂ (σ ⊕ Sym2 σ) :=
+  .ofContinuousLinearMap (symmetrizedJetProj ∘L quotientDelJetMap h 0)
+    (jetMapZeroInv (h 0) fun j ↦ wirtingerDeriv h 0 (EuclideanSpace.single j 1))
+    (comp_jetMapZeroInv hz) <| ContinuousLinearMap.coe_injective <|
+      (LinearMap.comp_eq_id_comm _ _).1
+        (congrArg ContinuousLinearMap.toLinearMap (comp_jetMapZeroInv hz))
+
+@[simp]
+theorem coe_quotientDelJetMapZeroEquiv (h : EuclideanSpace ℂ σ → ℂ) (hz : h 0 ≠ 0) :
+    (quotientDelJetMapZeroEquiv h hz : EuclideanSpace ℂ (σ ⊕ Sym2 σ) →L[ℂ] _) =
+      symmetrizedJetProj ∘L quotientDelJetMap h 0 :=
+  ContinuousLinearEquiv.toContinuousLinearMap_ofContinuousLinearMap _ _ _ _
+
+@[simp]
+theorem quotientDelJetMapZeroEquiv_apply (h : EuclideanSpace ℂ σ → ℂ) (hz : h 0 ≠ 0)
+    (w : EuclideanSpace ℂ (σ ⊕ Sym2 σ)) :
+    quotientDelJetMapZeroEquiv h hz w = symmetrizedJetProj (quotientDelJetMap h 0 w) := by
+  rw [quotientDelJetMapZeroEquiv, ContinuousLinearEquiv.coe_ofContinuousLinearMap,
+    ContinuousLinearMap.comp_apply]
+
+/-- The linear coordinates of the inverse of `symmetrizedJetProj ∘L quotientDelJetMap h 0`. -/
+@[simp]
+theorem quotientDelJetMapZeroEquiv_symm_apply_inl (h : EuclideanSpace ℂ σ → ℂ) (hz : h 0 ≠ 0)
+    (u : EuclideanSpace ℂ (σ ⊕ Sym2 σ)) (i : σ) :
+    (quotientDelJetMapZeroEquiv h hz).symm u (.inl i) = h 0 * u (.inl i) := by
+  rw [quotientDelJetMapZeroEquiv, ContinuousLinearEquiv.symm_ofContinuousLinearMap,
+    ContinuousLinearEquiv.coe_ofContinuousLinearMap, jetMapZeroInv_apply_inl]
+
+/-- The quadratic coordinates of the inverse of `symmetrizedJetProj ∘L quotientDelJetMap h 0`:
+the coordinate `s(i, j)` is `(h 0 * u (.inr s(i, j)) + u (.inl i) ∂ⱼh 0 + u (.inl j) ∂ᵢh 0) / c`,
+with `c = 2` if `i = j` and `c = 1` otherwise. -/
+@[simp]
+theorem quotientDelJetMapZeroEquiv_symm_apply_inr_mk (h : EuclideanSpace ℂ σ → ℂ)
+    (hz : h 0 ≠ 0) (u : EuclideanSpace ℂ (σ ⊕ Sym2 σ)) (i j : σ) :
+    (quotientDelJetMapZeroEquiv h hz).symm u (.inr s(i, j)) =
+      (h 0 * u (.inr s(i, j)) + u (.inl i) * wirtingerDeriv h 0 (EuclideanSpace.single j 1) +
+        u (.inl j) * wirtingerDeriv h 0 (EuclideanSpace.single i 1)) /
+          (if i = j then 2 else 1) := by
+  rw [quotientDelJetMapZeroEquiv, ContinuousLinearEquiv.symm_ofContinuousLinearMap,
+    ContinuousLinearEquiv.coe_ofContinuousLinearMap, jetMapZeroInv_apply_inr_mk]
+
+/-- If the Wirtinger derivatives `∂ⱼh 0` have norm at most `D`, the inverse of
+`symmetrizedJetProj ∘L quotientDelJetMap h 0` has norm at most
+`card (σ ⊕ Sym2 σ) * (‖h 0‖ + 2 * D)`. -/
+theorem norm_quotientDelJetMapZeroEquiv_symm_le {h : EuclideanSpace ℂ σ → ℂ} (hz : h 0 ≠ 0)
+    {D : ℝ} (hD : ∀ j, ‖wirtingerDeriv h 0 (EuclideanSpace.single j 1)‖ ≤ D) :
+    ‖((quotientDelJetMapZeroEquiv h hz).symm :
+      EuclideanSpace ℂ (σ ⊕ Sym2 σ) →L[ℂ] EuclideanSpace ℂ (σ ⊕ Sym2 σ))‖ ≤
+      Fintype.card (σ ⊕ Sym2 σ) * (‖h 0‖ + 2 * D) := by
+  have hM : 0 ≤ (Fintype.card (σ ⊕ Sym2 σ) : ℝ) * (‖h 0‖ + 2 * D) := by
+    rcases isEmpty_or_nonempty σ with hσ | ⟨⟨j⟩⟩
+    · simp
+    · have := (norm_nonneg _).trans (hD j)
+      positivity
+  refine ContinuousLinearMap.opNorm_le_bound _ hM fun u ↦ ?_
+  rw [mul_assoc]
+  refine PiLp.norm_le_card_mul_of_norm_apply_le fun k ↦ ?_
+  have hu (k) : ‖u k‖ ≤ ‖u‖ := PiLp.norm_apply_le u k
+  rcases k with i | e
+  · have hD0 := (norm_nonneg _).trans (hD i)
+    rw [ContinuousLinearEquiv.coe_coe, quotientDelJetMapZeroEquiv_symm_apply_inl, norm_mul]
+    nlinarith [mul_le_mul_of_nonneg_left (hu (.inl i)) (norm_nonneg (h 0)), norm_nonneg u]
+  · induction e using Sym2.ind with
+    | h i j =>
+      have hD0 := (norm_nonneg _).trans (hD i)
+      rw [ContinuousLinearEquiv.coe_coe, quotientDelJetMapZeroEquiv_symm_apply_inr_mk]
+      have hc : ‖((if i = j then 2 else 1 : ℂ))‖⁻¹ ≤ 1 := by split_ifs <;> norm_num
+      have hnum : ‖h 0 * u (.inr s(i, j)) + u (.inl i) * wirtingerDeriv h 0
+          (EuclideanSpace.single j 1) + u (.inl j) * wirtingerDeriv h 0
+            (EuclideanSpace.single i 1)‖ ≤ (‖h 0‖ + 2 * D) * ‖u‖ := by
+        refine (norm_add₃_le).trans ?_
+        rw [norm_mul, norm_mul, norm_mul]
+        nlinarith [mul_le_mul_of_nonneg_left (hu (.inr s(i, j))) (norm_nonneg (h 0)),
+          mul_le_mul (hu (.inl i)) (hD j) (norm_nonneg _) (norm_nonneg u),
+          mul_le_mul (hu (.inl j)) (hD i) (norm_nonneg _) (norm_nonneg u)]
+      rw [norm_div, div_eq_mul_inv]
+      calc _ ≤ (‖h 0‖ + 2 * D) * ‖u‖ * 1 :=
+            mul_le_mul hnum hc (inv_nonneg.2 (norm_nonneg _)) (by positivity)
+        _ = _ := mul_one _
+
+/-- **The projected jet map at the origin is invertible, with a bounded inverse.** If
+`h 0 ≠ 0` and `jetNormAt ℝ r h 0 ≤ A` for some `r ≥ 1` (such as `r = 3`), the inverse of
+`symmetrizedJetProj ∘L quotientDelJetMap h 0` has norm at most `3 * card (σ ⊕ Sym2 σ) * A`. -/
+theorem norm_quotientDelJetMapZeroEquiv_symm_le_of_jetNormAt_le {h : EuclideanSpace ℂ σ → ℂ}
+    (hz : h 0 ≠ 0) {r : ℕ} (hr : 1 ≤ r) {A : ℝ} (hA : jetNormAt ℝ r h 0 ≤ A) :
+    ‖((quotientDelJetMapZeroEquiv h hz).symm :
+      EuclideanSpace ℂ (σ ⊕ Sym2 σ) →L[ℂ] EuclideanSpace ℂ (σ ⊕ Sym2 σ))‖ ≤
+      3 * Fintype.card (σ ⊕ Sym2 σ) * A := by
+  have hD (j : σ) : ‖wirtingerDeriv h 0 (EuclideanSpace.single j 1)‖ ≤ A := by
+    refine (norm_wirtingerDeriv_apply_le h 0 _).trans ?_
+    simpa using (norm_fderiv_le_jetNormAt hr h 0).trans hA
+  refine (norm_quotientDelJetMapZeroEquiv_symm_le hz hD).trans ?_
+  have h0 : ‖h 0‖ + 2 * A ≤ 3 * A := by
+    linarith [(norm_le_jetNormAt (𝕜 := ℝ) r h 0).trans hA]
+  have := mul_le_mul_of_nonneg_left h0 (Nat.cast_nonneg (α := ℝ) (Fintype.card (σ ⊕ Sym2 σ)))
+  linarith
+
+end Projection
 
 end SymplecticGeometry
 

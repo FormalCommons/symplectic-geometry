@@ -31,6 +31,11 @@ A real function that is bounded below on `[a, ∞)`, and whose derivative there 
 has `0 ≤ c` (`nonneg_of_bddBelow_of_hasDerivAt_le`): for `c < 0`, Mathlib's
 `Convex.image_sub_le_mul_sub_of_deriv_le` makes it fall below every bound.
 
+A differentiable real function that is equal to `c` on `(-∞, a]` and has a monotone derivative
+is nondecreasing (`monotone_of_eqOn_Iic_of_monotone_deriv`), hence at least `c` everywhere
+(`le_of_eqOn_Iic_of_monotone_deriv`): its derivative vanishes below `a`, so by monotonicity it is
+nonnegative everywhere, and Mathlib's `monotone_of_deriv_nonneg` applies.
+
 A function `f : ℝ → ℝ`, nonnegative on `[a, b]`, whose derivative there is at most `2 * K * √f`,
 with `0 ≤ K`, has a square root that grows on `[a, b]` at most like `K` times the elapsed time
 (`Real.sqrt_le_sqrt_add_mul_of_hasDerivAt_le`). Away from the zeros of `f` this is the chain
@@ -90,6 +95,29 @@ theorem nonneg_of_bddBelow_of_hasDerivAt_le {f f' : ℝ → ℝ} {a c : ℝ}
     simp only [t, add_sub_cancel_left]
     field_simp [hc.ne]
   linarith [hdec t hta]
+
+open Set Filter Topology in
+/-- A differentiable function `f : ℝ → ℝ` that is equal to `c` on `(-∞, a]` and has a monotone
+derivative is monotone. -/
+theorem monotone_of_eqOn_Iic_of_monotone_deriv {f : ℝ → ℝ} {a c : ℝ} (hf : Differentiable ℝ f)
+    (hfa : EqOn f (fun _ ↦ c) (Iic a)) (hdf : Monotone (deriv f)) : Monotone f := by
+  have h : ∀ x < a, deriv f x = 0 := fun x hx ↦ by
+    have : f =ᶠ[𝓝 x] fun _ ↦ c :=
+      (eventually_lt_nhds hx).mono fun y hy ↦ hfa (mem_Iic.2 hy.le)
+    rw [this.deriv_eq, deriv_const]
+  refine monotone_of_deriv_nonneg hf fun x ↦ ?_
+  rcases le_total x (a - 1) with hx | hx
+  · exact (h x (by linarith)).ge
+  · exact (h (a - 1) (by linarith)).symm.le.trans (hdf hx)
+
+open Set in
+/-- A differentiable function `f : ℝ → ℝ` that is equal to `c` on `(-∞, a]` and has a monotone
+derivative is at least `c` everywhere. -/
+theorem le_of_eqOn_Iic_of_monotone_deriv {f : ℝ → ℝ} {a c : ℝ} (hf : Differentiable ℝ f)
+    (hfa : EqOn f (fun _ ↦ c) (Iic a)) (hdf : Monotone (deriv f)) (x : ℝ) : c ≤ f x := by
+  rcases le_total x a with hx | hx
+  · exact (hfa (mem_Iic.2 hx)).ge
+  · simpa [hfa (mem_Iic.2 le_rfl)] using monotone_of_eqOn_Iic_of_monotone_deriv hf hfa hdf hx
 
 open Set in
 /-- If `f : ℝ → ℝ` is nonnegative on `[a, b]`, has a derivative `f' s` at every `s ∈ [a, b]`,

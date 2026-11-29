@@ -18,8 +18,11 @@ defines `innerSL` and proves `innerSL_apply_apply`. Over `ℝ` the map
 continuous bilinear forms. Mathlib's `innerSL_apply_apply` is stated for the coercion at the
 conjugate-linear type, so `simp` cannot use it for the coercion at the bilinear type.
 
-It also gives the Sherman–Morrison formula for the rank-one updates `1 + a • rankOne 𝕜 x y` of
-the identity, where `rankOne 𝕜 x y = ⟪y, ·⟫ • x` is Mathlib's `InnerProductSpace.rankOne`.
+It also treats the rank-one updates `1 + a • rankOne 𝕜 x y` of the identity, where
+`rankOne 𝕜 x y = ⟪y, ·⟫ • x` is Mathlib's `InnerProductSpace.rankOne`, over any `RCLike 𝕜`:
+they are the continuous transvections along the inner product, they are continuous linear
+equivalences when `1 + a ⟪y, x⟫ ≠ 0`, and their inverses are given by the Sherman–Morrison
+formula.
 
 ## Main results
 
@@ -29,9 +32,15 @@ the identity, where `rankOne 𝕜 x y = ⟪y, ·⟫ • x` is Mathlib's `InnerPr
   Mathlib's transvection `LinearMap.transvection (innerₛₗ 𝕜 y) (a • x)`.
 * `InnerProductSpace.one_add_smul_rankOne_mul_one_add_smul_rankOne`: the composition law
   `(1 + a R) (1 + a' R) = 1 + (a + a' + a a' ⟪y, x⟫) R`, with `R = rankOne 𝕜 x y`.
+* `InnerProductSpace.oneAddSmulRankOneEquiv`: for `1 + a ⟪y, x⟫ ≠ 0`, the map `1 + a R` as a
+  continuous linear equivalence, whose linear equivalence is Mathlib's
+  `LinearEquiv.dilatransvection`.
+* `InnerProductSpace.coe_oneAddSmulRankOneEquiv_symm`: its inverse is
+  `1 - (a / (1 + a ⟪y, x⟫)) R`.
 * `InnerProductSpace.one_sub_smul_rankOne_mul_one_add_smul_rankOne_div` and
   `InnerProductSpace.one_add_smul_rankOne_div_mul_one_sub_smul_rankOne`: for `a ⟪y, x⟫ ≠ 1`,
   the inverse of `1 - a R` is `1 + (a / (1 - a ⟪y, x⟫)) R`.
+* `InnerProductSpace.norm_one_add_smul_rankOne_le`: `‖1 + a R‖ ≤ 1 + ‖a‖ ‖x‖ ‖y‖`.
 * `InnerProductSpace.norm_one_add_smul_rankOne_apply_le`,
   `InnerProductSpace.norm_one_add_smul_rankOne_div_apply_le` and
   `InnerProductSpace.norm_one_add_smul_rankOne_div_apply_le_two_mul`: bounds on how much these
@@ -40,14 +49,16 @@ the identity, where `rankOne 𝕜 x y = ⟪y, ·⟫ • x` is Mathlib's `InnerPr
 ## Implementation notes
 
 The operator `1 + a • rankOne 𝕜 x y` is the continuous form of Mathlib's
-`LinearMap.transvection (innerₛₗ 𝕜 y) (a • x)`, and `coe_one_add_smul_rankOne` says so. The
-composition law is Mathlib's `LinearMap.transvection.comp_smul_smul` read through that
-identity, and the inverse is the continuous form of the inverse of Mathlib's
-`LinearEquiv.dilatransvection`, which exists when `1 + ⟪y, a • x⟫` is a unit. The norm bounds
-follow from `InnerProductSpace.norm_rankOne`; over `ℝ`, the first one is Tau Ceti's
-`TauCeti.norm_transvectionL_le` applied to a vector. Tau Ceti's `Matrix.inv_add_vecMulVec` is
-the Sherman–Morrison formula for matrices over a commutative ring, stated with the matrix
-inverse.
+`LinearMap.transvection (innerₛₗ 𝕜 y) (a • x)`, and `coe_one_add_smul_rankOne` says so; over `ℝ`
+it is Tau Ceti's `TauCeti.transvectionL y (a • x)`, which is stated only for real inner product
+spaces. The composition law is Mathlib's `LinearMap.transvection.comp_smul_smul` read through
+that identity. The equivalence `oneAddSmulRankOneEquiv` is Mathlib's
+`LinearEquiv.dilatransvection`, which exists when `1 + ⟪y, a • x⟫` is a unit, with continuity
+added as in Tau Ceti's `TauCeti.transvectionEquivL`; the composition law identifies its inverse,
+and the Sherman–Morrison lemmas for `1 - a R` are its two inverse laws at `-a`. The operator
+norm bound is the `RCLike` form of Tau Ceti's `TauCeti.norm_transvectionL_le`, proved from
+`InnerProductSpace.norm_rankOne`. Tau Ceti's `Matrix.inv_add_vecMulVec` is the Sherman–Morrison
+formula for matrices over a commutative ring, stated with the matrix inverse.
 -/
 
 public section
@@ -92,40 +103,116 @@ theorem one_add_smul_rankOne_mul_one_add_smul_rankOne (a a' : 𝕜) (x y : F) :
   congr 2
   ring
 
-/-- **Sherman–Morrison formula.** For `a ⟪y, x⟫ ≠ 1`, `1 + (a / (1 - a ⟪y, x⟫)) • rankOne 𝕜 x y`
-is a right inverse of `1 - a • rankOne 𝕜 x y`. -/
-theorem one_sub_smul_rankOne_mul_one_add_smul_rankOne_div {a : 𝕜} {x y : F}
-    (h : a * inner 𝕜 y x ≠ 1) :
-    (1 - a • rankOne 𝕜 x y) * (1 + (a / (1 - a * inner 𝕜 y x)) • rankOne 𝕜 x y) = 1 := by
-  have h' : 1 - a * inner 𝕜 y x ≠ 0 := sub_ne_zero.2 h.symm
-  have h0 : -a + a / (1 - a * inner 𝕜 y x) + -a * (a / (1 - a * inner 𝕜 y x)) * inner 𝕜 y x =
+/-- For `1 + a ⟪y, x⟫ ≠ 0`, `1 - (a / (1 + a ⟪y, x⟫)) • rankOne 𝕜 x y` is a right inverse of
+`1 + a • rankOne 𝕜 x y`. -/
+theorem one_add_smul_rankOne_mul_one_sub_smul_rankOne_div {a : 𝕜} {x y : F}
+    (h : 1 + a * inner 𝕜 y x ≠ 0) :
+    (1 + a • rankOne 𝕜 x y) * (1 - (a / (1 + a * inner 𝕜 y x)) • rankOne 𝕜 x y) = 1 := by
+  have h0 : a + -(a / (1 + a * inner 𝕜 y x)) + a * -(a / (1 + a * inner 𝕜 y x)) * inner 𝕜 y x =
       0 := by
     field_simp
     ring
   rw [sub_eq_add_neg, ← neg_smul, one_add_smul_rankOne_mul_one_add_smul_rankOne, h0, zero_smul,
     add_zero]
 
+/-- For `1 + a ⟪y, x⟫ ≠ 0`, the rank-one update `1 + a • rankOne 𝕜 x y` of the identity as a
+continuous linear equivalence. Its underlying linear equivalence is Mathlib's
+`LinearEquiv.dilatransvection` for the linear form `⟪y, ·⟫` and the vector `a • x`
+(`toLinearEquiv_oneAddSmulRankOneEquiv`), and its inverse is
+`1 - (a / (1 + a ⟪y, x⟫)) • rankOne 𝕜 x y` (`coe_oneAddSmulRankOneEquiv_symm`). -/
+noncomputable def oneAddSmulRankOneEquiv (a : 𝕜) (x y : F) (h : 1 + a * inner 𝕜 y x ≠ 0) :
+    F ≃L[𝕜] F where
+  toLinearEquiv := LinearEquiv.dilatransvection (f := innerₛₗ 𝕜 y) (v := a • x)
+    (by rw [innerₛₗ_apply_apply, inner_smul_right]; exact h.isUnit)
+  continuous_toFun := by
+    have := (1 + a • rankOne 𝕜 x y).continuous
+    rwa [← ContinuousLinearMap.coe_coe, coe_one_add_smul_rankOne] at this
+  continuous_invFun := by
+    refine (1 - (a / (1 + a * inner 𝕜 y x)) • rankOne 𝕜 x y).continuous.congr fun v ↦ ?_
+    rw [LinearEquiv.invFun_eq_symm, LinearEquiv.eq_symm_apply, ← LinearEquiv.coe_toLinearMap,
+      LinearEquiv.dilatransvection.coe_toLinearMap, ← coe_one_add_smul_rankOne,
+      ContinuousLinearMap.coe_coe, ← mul_apply_eq_comp,
+      one_add_smul_rankOne_mul_one_sub_smul_rankOne_div h, one_apply_eq_self]
+
+/-- The underlying linear equivalence of `oneAddSmulRankOneEquiv a x y h` is Mathlib's
+`LinearEquiv.dilatransvection` for the linear form `⟪y, ·⟫` and the vector `a • x`. -/
+theorem toLinearEquiv_oneAddSmulRankOneEquiv (a : 𝕜) (x y : F) (h : 1 + a * inner 𝕜 y x ≠ 0) :
+    (oneAddSmulRankOneEquiv a x y h).toLinearEquiv =
+      LinearEquiv.dilatransvection (f := innerₛₗ 𝕜 y) (v := a • x)
+        (by rw [innerₛₗ_apply_apply, inner_smul_right]; exact h.isUnit) :=
+  (rfl)
+
+/-- As a continuous linear map, `oneAddSmulRankOneEquiv a x y h` is `1 + a • rankOne 𝕜 x y`. -/
+@[simp]
+theorem coe_oneAddSmulRankOneEquiv (a : 𝕜) (x y : F) (h : 1 + a * inner 𝕜 y x ≠ 0) :
+    (oneAddSmulRankOneEquiv a x y h : F →L[𝕜] F) = 1 + a • rankOne 𝕜 x y := by
+  ext v
+  rw [ContinuousLinearEquiv.coe_coe, ← ContinuousLinearEquiv.coe_toLinearEquiv,
+    toLinearEquiv_oneAddSmulRankOneEquiv, ← LinearEquiv.coe_toLinearMap,
+    LinearEquiv.dilatransvection.coe_toLinearMap, ← coe_one_add_smul_rankOne,
+    ContinuousLinearMap.coe_coe]
+
+/-- `oneAddSmulRankOneEquiv a x y h` sends `v` to `(1 + a • rankOne 𝕜 x y) v`. -/
+@[simp]
+theorem oneAddSmulRankOneEquiv_apply (a : 𝕜) (x y : F) (h : 1 + a * inner 𝕜 y x ≠ 0) (v : F) :
+    oneAddSmulRankOneEquiv a x y h v = (1 + a • rankOne 𝕜 x y) v := by
+  rw [← coe_oneAddSmulRankOneEquiv a x y h, ContinuousLinearEquiv.coe_coe]
+
+/-- **Sherman–Morrison formula.** The inverse of `oneAddSmulRankOneEquiv a x y h`, the rank-one
+update `1 + a • rankOne 𝕜 x y` with `1 + a ⟪y, x⟫ ≠ 0`, is
+`1 - (a / (1 + a ⟪y, x⟫)) • rankOne 𝕜 x y`. -/
+@[simp]
+theorem coe_oneAddSmulRankOneEquiv_symm (a : 𝕜) (x y : F) (h : 1 + a * inner 𝕜 y x ≠ 0) :
+    ((oneAddSmulRankOneEquiv a x y h).symm : F →L[𝕜] F) =
+      1 - (a / (1 + a * inner 𝕜 y x)) • rankOne 𝕜 x y := by
+  ext v
+  rw [ContinuousLinearEquiv.coe_coe, ContinuousLinearEquiv.symm_apply_eq,
+    oneAddSmulRankOneEquiv_apply, ← mul_apply_eq_comp,
+    one_add_smul_rankOne_mul_one_sub_smul_rankOne_div h, one_apply_eq_self]
+
+/-- The inverse of `oneAddSmulRankOneEquiv a x y h` sends `v` to
+`(1 - (a / (1 + a ⟪y, x⟫)) • rankOne 𝕜 x y) v`. -/
+@[simp]
+theorem oneAddSmulRankOneEquiv_symm_apply (a : 𝕜) (x y : F) (h : 1 + a * inner 𝕜 y x ≠ 0)
+    (v : F) :
+    (oneAddSmulRankOneEquiv a x y h).symm v =
+      (1 - (a / (1 + a * inner 𝕜 y x)) • rankOne 𝕜 x y) v := by
+  rw [← coe_oneAddSmulRankOneEquiv_symm a x y h, ContinuousLinearEquiv.coe_coe]
+
+/-- **Sherman–Morrison formula.** For `a ⟪y, x⟫ ≠ 1`, `1 + (a / (1 - a ⟪y, x⟫)) • rankOne 𝕜 x y`
+is a right inverse of `1 - a • rankOne 𝕜 x y`. -/
+theorem one_sub_smul_rankOne_mul_one_add_smul_rankOne_div {a : 𝕜} {x y : F}
+    (h : a * inner 𝕜 y x ≠ 1) :
+    (1 - a • rankOne 𝕜 x y) * (1 + (a / (1 - a * inner 𝕜 y x)) • rankOne 𝕜 x y) = 1 := by
+  have e := (oneAddSmulRankOneEquiv (-a) x y
+    (by rw [neg_mul, ← sub_eq_add_neg]; exact sub_ne_zero.2 h.symm)).coe_comp_coe_symm
+  simpa only [coe_oneAddSmulRankOneEquiv, coe_oneAddSmulRankOneEquiv_symm, neg_mul, neg_div,
+    neg_smul, sub_neg_eq_add, ← sub_eq_add_neg, ← one_def, ← mul_def] using e
+
 /-- **Sherman–Morrison formula.** For `a ⟪y, x⟫ ≠ 1`, `1 + (a / (1 - a ⟪y, x⟫)) • rankOne 𝕜 x y`
 is a left inverse of `1 - a • rankOne 𝕜 x y`. -/
 theorem one_add_smul_rankOne_div_mul_one_sub_smul_rankOne {a : 𝕜} {x y : F}
     (h : a * inner 𝕜 y x ≠ 1) :
     (1 + (a / (1 - a * inner 𝕜 y x)) • rankOne 𝕜 x y) * (1 - a • rankOne 𝕜 x y) = 1 := by
-  refine Eq.trans ?_ (one_sub_smul_rankOne_mul_one_add_smul_rankOne_div h)
-  simp only [sub_eq_add_neg, ← neg_smul, one_add_smul_rankOne_mul_one_add_smul_rankOne]
-  congr 2
-  ring
+  have e := (oneAddSmulRankOneEquiv (-a) x y
+    (by rw [neg_mul, ← sub_eq_add_neg]; exact sub_ne_zero.2 h.symm)).coe_symm_comp_coe
+  simpa only [coe_oneAddSmulRankOneEquiv, coe_oneAddSmulRankOneEquiv_symm, neg_mul, neg_div,
+    neg_smul, sub_neg_eq_add, ← sub_eq_add_neg, ← one_def, ← mul_def] using e
+
+/-- The rank-one update `1 + a • rankOne 𝕜 x y` of the identity has operator norm at most
+`1 + ‖a‖ ‖x‖ ‖y‖`. -/
+theorem norm_one_add_smul_rankOne_le (a : 𝕜) (x y : F) :
+    ‖1 + a • rankOne 𝕜 x y‖ ≤ 1 + ‖a‖ * (‖x‖ * ‖y‖) := by
+  refine (norm_add_le _ _).trans (add_le_add ?_ ?_)
+  · rw [one_def]
+    exact norm_id_le
+  · rw [norm_smul, norm_rankOne]
 
 /-- The rank-one update `1 + a • rankOne 𝕜 x y` of the identity multiplies norms by at most
 `1 + ‖a‖ ‖x‖ ‖y‖`. -/
 theorem norm_one_add_smul_rankOne_apply_le (a : 𝕜) (x y v : F) :
-    ‖(1 + a • rankOne 𝕜 x y) v‖ ≤ (1 + ‖a‖ * (‖x‖ * ‖y‖)) * ‖v‖ := by
-  rw [add_apply, one_apply_eq_self, smul_apply]
-  calc ‖v + a • rankOne 𝕜 x y v‖ ≤ ‖v‖ + ‖a‖ * (‖x‖ * ‖y‖ * ‖v‖) := by
-        refine (norm_add_le _ _).trans (add_le_add le_rfl ?_)
-        rw [norm_smul, ← norm_rankOne (𝕜 := 𝕜) x y]
-        gcongr
-        exact le_opNorm _ _
-    _ = (1 + ‖a‖ * (‖x‖ * ‖y‖)) * ‖v‖ := by ring
+    ‖(1 + a • rankOne 𝕜 x y) v‖ ≤ (1 + ‖a‖ * (‖x‖ * ‖y‖)) * ‖v‖ :=
+  le_of_opNorm_le _ (norm_one_add_smul_rankOne_le a x y) v
 
 /-- The map `1 + (a / (1 - a ⟪y, x⟫)) • rankOne 𝕜 x y`, which is the inverse of
 `1 - a • rankOne 𝕜 x y` when `a ⟪y, x⟫ ≠ 1`, multiplies norms by at most

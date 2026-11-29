@@ -63,6 +63,8 @@ and the triple is a Weinstein structure.
   grow linearly in `p`. The differential of the model handle function and its bound,
   `SymplecticGeometry.fderiv_modelHandle_apply` and
   `SymplecticGeometry.norm_fderiv_modelHandle_le`, come from `JConvex/Surround/Shape.lean`.
+  The lower bound `min (2 a) b * ‖p‖ ^ 2` on the derivative along the field is
+  `SymplecticGeometry.min_mul_norm_sq_le_fderiv_modelHandle_modelHandleField`.
 * `SymplecticGeometry.isWeinsteinStructure_modelHandle_zero`: for `k = 0` and `0 < b` the triple
   is a Weinstein structure. It is checked condition by condition: the Liouville, completeness and
   gradient-like results above, the Morse property `SymplecticGeometry.isMorse_modelHandle`, and
@@ -280,6 +282,33 @@ theorem mvfderiv_modelHandle_modelHandleField (a b : ℝ)
   rw [h₁, h₂]
   ring
 
+/-- **The model handle function is a Lyapunov function of the handle field**: for `0 < a` and
+`0 < b`, its derivative along the field dominates `min (2 a) b * ‖p‖ ^ 2`. -/
+theorem min_mul_norm_sq_le_fderiv_modelHandle_modelHandleField {a b : ℝ} (ha : 0 < a)
+    (hb : 0 < b) (p : EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m)) :
+    min (2 * a) b * ‖p‖ ^ 2 ≤ fderiv ℝ (modelHandle k m a b) p (modelHandleField k m p) := by
+  have hD : fderiv ℝ (modelHandle k m a b) p (modelHandleField k m p) =
+      2 * a * (shape p).1 + 4 * b * ∑ j, (p.1 j).im ^ 2 + b * ‖p.2‖ ^ 2 :=
+    (mvfderiv_eq_fderiv_apply _ p _).symm.trans (mvfderiv_modelHandle_modelHandleField a b p)
+  have hp : ‖p‖ ^ 2 ≤ ‖p.1‖ ^ 2 + ‖p.2‖ ^ 2 := by
+    rw [Prod.norm_def]
+    rcases max_cases ‖p.1‖ ‖p.2‖ with ⟨h, -⟩ | ⟨h, -⟩ <;> rw [h]
+    all_goals nlinarith [sq_nonneg ‖p.1‖, sq_nonneg ‖p.2‖]
+  rw [hD, shape_fst]
+  have h1 : ‖p.1‖ ^ 2 = ∑ j, (p.1 j).re ^ 2 + ∑ j, (p.1 j).im ^ 2 := by
+    have h := shape_fst_add_shape_snd p
+    rw [shape_fst, shape_snd] at h
+    linarith
+  have hs : 0 ≤ ∑ j, (p.1 j).re ^ 2 := by positivity
+  have hy : 0 ≤ ∑ j, (p.1 j).im ^ 2 := by positivity
+  have hm₁ : min (2 * a) b ≤ 2 * a := min_le_left _ _
+  have hm₂ : min (2 * a) b ≤ b := min_le_right _ _
+  have hm₀ : 0 ≤ min (2 * a) b := le_min (by linarith) hb.le
+  calc min (2 * a) b * ‖p‖ ^ 2
+      ≤ min (2 * a) b * (∑ j, (p.1 j).re ^ 2 + ∑ j, (p.1 j).im ^ 2 + ‖p.2‖ ^ 2) := by
+        rw [← h1]; exact mul_le_mul_of_nonneg_left hp hm₀
+    _ ≤ _ := by nlinarith [sq_nonneg ‖p.2‖]
+
 /-- **The standard handle field is gradient-like** for the model handle function `b t - a s`,
 for `0 < a` and `0 < b`, with a constant `δ`. -/
 theorem isGradientLike_modelHandle_modelHandleField {a b : ℝ} (ha : 0 < a) (hb : 0 < b) :
@@ -292,42 +321,19 @@ theorem isGradientLike_modelHandle_modelHandleField {a b : ℝ} (ha : 0 < a) (hb
   have hC : 0 < C := by positivity
   refine isGradientLike_of_mul_le (c := min (2 * a) b / (‖A‖ ^ 2 + C ^ 2))
     (by positivity) fun p ↦ ?_
-  have hD : fderiv ℝ (modelHandle k m a b) p (A p) =
-      2 * a * (shape p).1 + 4 * b * ∑ j, (p.1 j).im ^ 2 + b * ‖p.2‖ ^ 2 :=
-    (mvfderiv_eq_fderiv_apply _ p _).symm.trans (mvfderiv_modelHandle_modelHandleField a b p)
   have hA : ‖A p‖ ^ 2 ≤ ‖A‖ ^ 2 * ‖p‖ ^ 2 := by
     rw [← mul_pow]
     exact pow_le_pow_left₀ (norm_nonneg _) (A.le_opNorm p) 2
   have hdf : ‖fderiv ℝ (modelHandle k m a b) p‖ ^ 2 ≤ C ^ 2 * ‖p‖ ^ 2 := by
     rw [← mul_pow]
     exact pow_le_pow_left₀ (norm_nonneg _) (norm_fderiv_modelHandle_le a b p) 2
-  -- The derivative along the field dominates `min (2 a) b * ‖p‖ ^ 2`.
-  have hp : ‖p‖ ^ 2 ≤ ‖p.1‖ ^ 2 + ‖p.2‖ ^ 2 := by
-    rw [Prod.norm_def]
-    rcases max_cases ‖p.1‖ ‖p.2‖ with ⟨h, -⟩ | ⟨h, -⟩ <;> rw [h]
-    all_goals nlinarith [sq_nonneg ‖p.1‖, sq_nonneg ‖p.2‖]
-  have hκ : min (2 * a) b * ‖p‖ ^ 2 ≤ fderiv ℝ (modelHandle k m a b) p (A p) := by
-    rw [hD, shape_fst]
-    have h1 : ‖p.1‖ ^ 2 = ∑ j, (p.1 j).re ^ 2 + ∑ j, (p.1 j).im ^ 2 := by
-      have h := shape_fst_add_shape_snd p
-      rw [shape_fst, shape_snd] at h
-      linarith
-    have hs : 0 ≤ ∑ j, (p.1 j).re ^ 2 := by positivity
-    have hy : 0 ≤ ∑ j, (p.1 j).im ^ 2 := by positivity
-    have hm₁ : min (2 * a) b ≤ 2 * a := min_le_left _ _
-    have hm₂ : min (2 * a) b ≤ b := min_le_right _ _
-    have hm₀ : 0 ≤ min (2 * a) b := le_min (by linarith) hb.le
-    calc min (2 * a) b * ‖p‖ ^ 2
-        ≤ min (2 * a) b * (∑ j, (p.1 j).re ^ 2 + ∑ j, (p.1 j).im ^ 2 + ‖p.2‖ ^ 2) := by
-          rw [← h1]; exact mul_le_mul_of_nonneg_left hp hm₀
-      _ ≤ _ := by nlinarith [sq_nonneg ‖p.2‖]
   calc min (2 * a) b / (‖A‖ ^ 2 + C ^ 2) *
         (‖A p‖ ^ 2 + ‖fderiv ℝ (modelHandle k m a b) p‖ ^ 2)
       ≤ min (2 * a) b / (‖A‖ ^ 2 + C ^ 2) * ((‖A‖ ^ 2 + C ^ 2) * ‖p‖ ^ 2) := by
         gcongr
         linarith
     _ = min (2 * a) b * ‖p‖ ^ 2 := by field_simp
-    _ ≤ _ := hκ
+    _ ≤ _ := min_mul_norm_sq_le_fderiv_modelHandle_modelHandleField ha hb p
 
 /-! ### Index zero -/
 
