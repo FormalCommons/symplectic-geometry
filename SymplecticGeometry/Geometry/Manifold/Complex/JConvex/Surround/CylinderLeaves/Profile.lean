@@ -47,6 +47,8 @@ bend profile `SymplecticGeometry.exists_bendProfile`.
 * `SymplecticGeometry.contDiff_cylinderProfile`: `P_u` is smooth in `(u, R)`.
 * `SymplecticGeometry.antitone_cylinderProfile`, `SymplecticGeometry.monotone_cylinderProfile`:
   `P_u` is nonincreasing in `u` and nondecreasing in `R`, so `∂P_u/∂u ≤ 0` and `∂P_u/∂R ≥ 0`.
+* `SymplecticGeometry.cylinderProfile_le_of_le_add`: up to `R_p u + a`, and below `R_s u`, `P_u`
+  is at most `P a`.
 * `SymplecticGeometry.deriv_le_deriv_cylinderProfile`: past `R_p u + a`, the slope of `P_u` is at
   least that of `Q`, as `S` reaches its full slope before `C_L + δ`.
 * `SymplecticGeometry.sub_le_cylinderProfile`: when `R_p u = R_q`, `P_u ≥ Q - ε` everywhere, for
@@ -180,6 +182,14 @@ theorem antitone_cylinderProfile {P S R_p R_s : ℝ → ℝ} (hP : Monotone P) (
 theorem monotone_cylinderProfile {P S : ℝ → ℝ} (hP : Monotone P) (hS : Monotone S)
     (R_p R_s : ℝ) : Monotone fun R ↦ P (R - R_p) + S (R - R_s) :=
   (hP.comp fun _ _ h ↦ sub_le_sub_right h R_p).add (hS.comp fun _ _ h ↦ sub_le_sub_right h R_s)
+
+/-- For `P` nondecreasing and `S` vanishing on `(-∞, 0]`, the profile
+`P (R - R_p) + S (R - R_s)` is at most `P a` when `R ≤ R_p + a` and `R ≤ R_s`. -/
+theorem cylinderProfile_le_of_le_add {P S : ℝ → ℝ} {a R_p R_s R : ℝ} (hP : Monotone P)
+    (hS : EqOn S 0 (Iic 0)) (hR : R ≤ R_p + a) (hRs : R ≤ R_s) :
+    P (R - R_p) + S (R - R_s) ≤ P a := by
+  rw [hS (mem_Iic.2 (by linarith)), Pi.zero_apply, add_zero]
+  exact hP (by linarith)
 
 /-- The `R`-derivative of the profile `P (R - R_p) + S (R - R_s)`. -/
 theorem hasDerivAt_cylinderProfile {P S : ℝ → ℝ} {R_p R_s R : ℝ}
