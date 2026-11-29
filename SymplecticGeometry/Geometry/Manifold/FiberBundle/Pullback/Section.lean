@@ -98,11 +98,11 @@ variable {B B' F W : Type*} {E : B → Type*}
   [∀ b, Nonempty (E b)] [AddCommGroup W] [Module ℝ W] [TopologicalSpace W]
   {K : Type*} [FunLike K B' B] [ContinuousMapClass K B' B] (f : K) {s : ∀ x, E x}
 
-/-- Let `f` be `C^1` and `s` a section of `E` that is `C^1` at `f b`. Pulling a form `β` on the
-total space of `E` back along the canonical map `Bundle.Pullback.lift f`, and then along the
-section `y ↦ s (f y)` of `f *ᵖ E`, gives at `b` the pull-back along `f` of `s^* β`. -/
-theorem mpullback_mpullback_pullbackLift {k : ℕ} (hf : ContMDiff IB' IB 1 f)
-    {b : B'} (hs : ContMDiffAt IB (IB.prod IF) 1 (fun x ↦ homeomorph F E ⟨x, s x⟩) (f b))
+/-- Let `f` be `C^1` at `b` and `s` a section of `E` that is `C^1` at `f b`. Pulling a form `β`
+on the total space of `E` back along the canonical map `Bundle.Pullback.lift f`, and then along
+the section `y ↦ s (f y)` of `f *ᵖ E`, gives at `b` the pull-back along `f` of `s^* β`. -/
+theorem mpullback_mpullback_pullbackLift {k : ℕ} {b : B'} (hf : ContMDiffAt IB' IB 1 f b)
+    (hs : ContMDiffAt IB (IB.prod IF) 1 (fun x ↦ homeomorph F E ⟨x, s x⟩) (f b))
     (β : RoughForm (IB.prod IF) (ManifoldTotalSpace F E) W k) :
     mpullback IB' (IB'.prod IF)
         (fun y ↦ homeomorph F ((f : B' → B) *ᵖ E) ⟨y, (s (f y) : ((f : B' → B) *ᵖ E) y)⟩)
@@ -111,10 +111,16 @@ theorem mpullback_mpullback_pullbackLift {k : ℕ} (hf : ContMDiff IB' IB 1 f)
             homeomorph F E (Pullback.lift f ((homeomorph F ((f : B' → B) *ᵖ E)).symm z))) β) b =
       mpullback IB' IB f
         (mpullback IB (IB.prod IF) (fun x ↦ homeomorph F E ⟨x, s x⟩) β) b := by
+  have hlift : ContMDiffAt (IB'.prod IF) (IB.prod IF) 1
+      (fun z : ManifoldTotalSpace F ((f : B' → B) *ᵖ E) ↦
+        homeomorph F E (Pullback.lift f ((homeomorph F ((f : B' → B) *ᵖ E)).symm z)))
+      (homeomorph F ((f : B' → B) *ᵖ E) ⟨b, (s (f b) : ((f : B' → B) *ᵖ E) b)⟩) :=
+    ((contMDiffAt_pullback_iff f (by simpa using hf)).1
+      (contMDiffAt_id.congr_of_eventuallyEq (.of_forall fun z ↦ by simp))).2
   rw [← mpullback_comp_at
-      ((contMDiffAt_pullback_comp f (hf b) hs).mdifferentiableAt one_ne_zero)
-      ((contMDiff_pullbackLift 1 IF f hf).mdifferentiableAt one_ne_zero),
-    ← mpullback_comp_at ((hf b).mdifferentiableAt one_ne_zero) (hs.mdifferentiableAt one_ne_zero)]
+      ((contMDiffAt_pullback_comp f hf hs).mdifferentiableAt one_ne_zero)
+      (hlift.mdifferentiableAt one_ne_zero),
+    ← mpullback_comp_at (hf.mdifferentiableAt one_ne_zero) (hs.mdifferentiableAt one_ne_zero)]
   congr 1
   funext y
   simp

@@ -132,7 +132,7 @@ theorem pullbackContinuousLinearEquiv_powerConnection_mpullback_pullbackLift
     powerConnectionForm_apply, hug b hy₀, Trivialization.symmL_apply _ hy₀e,
     AssociatedBundle.trivializationAt_symm_eq_mk hy₀, ← AssociatedBundle.mk_smul_scalar,
     ← AssociatedBundle.mk_add, SmoothForm.coe_mpullback,
-    ManifoldTotalSpace.mpullback_mpullback_pullbackLift f (f.contMDiff.of_le (by simp))
+    ManifoldTotalSpace.mpullback_mpullback_pullbackLift f ((f.contMDiff b).of_le (by simp))
       (hτ ▸ (PrincipalBundle.contMDiffAt_manifoldLocalSection (IB := IB) (IG := 𝓡 1) (n := 1)
         y₀)),
     mpullback_apply_one, hτ,
