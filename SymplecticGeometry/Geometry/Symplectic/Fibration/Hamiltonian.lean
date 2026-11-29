@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Symplectic.Fibration.Holonomy
+import SymplecticGeometry.Geometry.Manifold.Submersion.RadialTrivialization
 import TauCeti.Geometry.Manifold.SmoothApprox.Basic
 import TauCeti.Geometry.Manifold.Topology
 
@@ -41,6 +42,14 @@ fibration* when it admits a smooth Hamiltonian connection.
   point, read in one chart there, is Hamiltonian: transport along a path to that point
   conjugates the holonomy of any other loop to the holonomy of a loop at it, by a diffeomorphism
   that preserves `σ`.
+* `TauCeti.IsEhresmannConnection.IsHamiltonian.exists_reduction`: a smooth Hamiltonian connection
+  over a preconnected base reduces the structure group of `A` to the Hamiltonian group. The
+  charts of the new atlas are those of
+  `TauCeti.IsEhresmannConnection.exists_trivialization_fiberInclusionMap_eq_parallelTransport`;
+  a coordinate change between two of them is the holonomy, read in `A.trivAt b₀`, of a smooth
+  loop at `b₀` built from their two curves
+  (`TauCeti.IsEhresmannConnection.exists_periodic_parallelTransport_eq`), and a coordinate change
+  with a chart of `A` is transport read in two charts of `A`, which preserves `σ`.
 * `TauCeti.IsEhresmannConnection.IsHamiltonian.isHamiltonianFibration`: an atlas with a smooth
   Hamiltonian connection is a Hamiltonian fibration.
 
@@ -173,6 +182,77 @@ theorem of_forall_loop_at [PreconnectedSpace B] {hD : IsEhresmannConnection IM I
     fun w ↦ by rw [hP_def, coe_parallelTransportInDiffeomorph]
   rw [Diffeomorph.coe_mul, Diffeomorph.coe_mul, comp_apply, comp_apply, hφe, hP, hδT, ← hP,
     Diffeomorph.coe_inv, P.apply_symm_apply]
+
+end IsHamiltonian
+
+namespace IsHamiltonian
+
+/-- **A Hamiltonian connection reduces the structure group to the Hamiltonian group.** Let `D` be
+a smooth Hamiltonian connection on a proper map `proj` with a smooth atlas `A`, over a
+preconnected base. Then `proj` has a smooth atlas `A'` with structure group
+`SmoothForm.hamiltonianGroup σ` whose charts are compatible with those of `A` through the
+stabilizer `SmoothForm.diffeomorphStabilizer σ`. -/
+theorem exists_reduction [PreconnectedSpace B] {hD : IsEhresmannConnection IM IB ∞ proj D}
+    (h : hD.IsHamiltonian A σ) (hfp : IsProperMap proj) (hA : A.IsContMDiff ∞ IB IF IM) :
+    ∃ A' : MapFiber.Atlas F proj, A'.IsContMDiff ∞ IB IF IM ∧
+      A'.HasStructureGroup (SmoothForm.hamiltonianGroup σ) ∧
+        A.CoordChangeMem A' (SmoothForm.diffeomorphStabilizer σ) := by
+  rcases isEmpty_or_nonempty B with hB | ⟨⟨b₀⟩⟩
+  · exact ⟨A, hA, MapFiber.Atlas.hasStructureGroup_iff.2 fun b ↦ isEmptyElim b,
+      MapFiber.Atlas.coordChangeMem_iff.2 fun b ↦ isEmptyElim b⟩
+  rcases isEmpty_or_nonempty F with hF | hF
+  · exact ⟨A, hA, MapFiber.Atlas.hasStructureGroup_iff.2 fun _ _ _ _ _ ↦
+        ⟨1, one_mem _, funext fun v ↦ isEmptyElim v⟩,
+      MapFiber.Atlas.coordChangeMem_iff.2 fun _ _ _ _ _ ↦
+        ⟨1, one_mem _, funext fun v ↦ isEmptyElim v⟩⟩
+  have hf : ContMDiff IM IB ((⊤ : ℕ∞) + 1) proj :=
+    hA.contMDiff_proj.of_le ENat.coe_top_add_one.le
+  choose e he he' hb q hq hq0 hq1 hqe using fun b ↦
+    exists_trivialization_fiberInclusionMap_eq_parallelTransport (hD := hD) hfp hA b₀ b
+  have hb₀ := A.mem_baseSet_trivAt b₀
+  -- Transport along `q b c` from its end back to its start and forwards again is the identity.
+  have hback : ∀ b c (hc : c ∈ (e b).baseSet) (y : M), proj y = c →
+      hD.parallelTransport (q b c hc) 0 1 (hD.parallelTransport (q b c hc) 1 0 y) = y :=
+    fun b c hc y hy ↦
+      (hD.invOn_parallelTransport le_top hf hfp ((hq b c hc).of_le (by simp)) 0 1).2
+        (hy.trans (hq1 b c hc).symm)
+  refine ⟨⟨e, hb⟩, ⟨he, he'⟩, MapFiber.Atlas.hasStructureGroup_iff.2 fun b b' c hc hc' ↦ ?_,
+    MapFiber.Atlas.CoordChangeMem.symm <| MapFiber.Atlas.coordChangeMem_iff.2
+      fun b b' c hc hc' ↦ ?_⟩
+  · -- A coordinate change of the new atlas is the holonomy of a loop at `b₀`.
+    dsimp only at hc hc' ⊢
+    obtain ⟨δ, hδ, hδp, hδ0, hδT⟩ := hD.exists_periodic_parallelTransport_eq le_top hf hfp
+      le_rfl (hq b c hc) (hq b' c hc') ((hq0 b c hc).trans (hq0 b' c hc').symm)
+      ((hq1 b c hc).trans (hq1 b' c hc').symm)
+    have hδ0' : δ 0 = b₀ := hδ0.trans (hq0 b c hc)
+    have hδ1' : δ 1 = b₀ := by simpa using (hδp 0).trans hδ0'
+    have hδb : δ 0 ∈ (A.trivAt b₀).baseSet := hδ0' ▸ hb₀
+    have hδb' : δ 1 ∈ (A.trivAt b₀).baseSet := hδ1' ▸ hb₀
+    obtain ⟨φ, hφ, hφe⟩ := h.exists_mem_hamiltonianGroup hδ hδp hδb
+    refine ⟨φ, hφ, funext fun v ↦ ((e b').leftInverse_snd_fiberInclusionMap hc').injective ?_⟩
+    have hx := (A.trivAt b₀).proj_fiberInclusionMap hb₀ v
+    have h1 : (A.trivAt b₀).fiberInclusionMap hb₀
+        (hD.parallelTransportIn (A.trivAt b₀) (A.trivAt b₀) δ 0 1 v) =
+          hD.parallelTransport δ 0 1 ((A.trivAt b₀).fiberInclusionMap hb₀ v) := by
+      conv_lhs => rw [(A.trivAt b₀).fiberInclusionMap_congr hb₀ hδb' hδ1'.symm,
+        hD.fiberInclusionMap_parallelTransportIn le_top hf hfp (hδ.of_le (by simp)) hδb hδb']
+      rw [(A.trivAt b₀).fiberInclusionMap_congr hδb hb₀ hδ0']
+    rw [hφe, Bundle.Trivialization.fiberInclusionMap_coordChange (e b) (e b') hc hc', hqe, hqe,
+      h1, hδT _ (hx.trans (hq0 b c hc).symm), hback]
+    exact (hD.apply_parallelTransport le_top hf hfp ((hq b c hc).of_le (by simp))
+      (hx.trans (hq0 b c hc).symm) 1).trans (hq1 b c hc)
+  · -- A coordinate change from the new atlas to `A` is transport read in two charts of `A`.
+    dsimp only at hc hc' ⊢
+    have hs : q b c hc 0 ∈ (A.trivAt b₀).baseSet := (hq0 b c hc).symm ▸ hb₀
+    have ht : q b c hc 1 ∈ (A.trivAt b').baseSet := (hq1 b c hc).symm ▸ hc'
+    refine ⟨_, h.isSymplectic.parallelTransportInDiffeomorph_mem_diffeomorphStabilizer hfp hA
+      (hq b c hc) hs ht, funext fun v ↦
+        ((A.trivAt b').leftInverse_snd_fiberInclusionMap hc').injective ?_⟩
+    rw [coe_parallelTransportInDiffeomorph,
+      Bundle.Trivialization.fiberInclusionMap_coordChange (e b) (A.trivAt b') hc hc', hqe,
+      (A.trivAt b').fiberInclusionMap_congr hc' ht (hq1 b c hc).symm,
+      hD.fiberInclusionMap_parallelTransportIn le_top hf hfp ((hq b c hc).of_le (by simp)) hs ht,
+      (A.trivAt b₀).fiberInclusionMap_congr hs hb₀ (hq0 b c hc)]
 
 end IsHamiltonian
 
