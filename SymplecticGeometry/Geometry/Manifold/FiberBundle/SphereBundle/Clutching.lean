@@ -965,7 +965,7 @@ theorem rotationClutching_iso_associated {EB B : Type} [NormedAddCommGroup EB]
       exact Or.inr ⟨i, (φ i).openDisc_def ▸ hi⟩
     · simp only [not_exists] at hx
       exact Or.inl ⟨he₀b (by simpa using hx), fun hxC ↦
-        (mem_iUnion.1 (iUnion_image_norm_le_half_subset_iUnion_openDisc φ hxC)).elim hx⟩
+        (mem_iUnion.1 (iUnion_image_norm_le_subset_iUnion_openDisc φ (by norm_num) hxC)).elim hx⟩
   · obtain ⟨z, hz, rfl⟩ := hx.2
     exact ⟨z, ⟨lt_of_le_of_lt (le_max_left a (1 / 2)) hz.1, hz.2⟩, rfl⟩
   -- On the collar, the coordinate change of the sphere bundle is `rotationLoop (ε i)`.

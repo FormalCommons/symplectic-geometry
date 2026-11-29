@@ -198,7 +198,7 @@ abbrev clutchingLineBundle : VectorBundleCore ℝ M ℂ (Option ι) :=
           (φ j).scale (1 / 2) (by norm_num) (by norm_num)).isOpen)
     (fun i ↦ (φ i).isOpen_openDisc) (pairwise_disjoint_openDisc φ hdisj)
     (univ_subset_iff.1 ((compl_union_self _).symm.subset.trans
-      (union_subset_union_right _ (iUnion_image_norm_le_half_subset_iUnion_openDisc φ))))
+      (union_subset_union_right _ (iUnion_image_norm_le_subset_iUnion_openDisc φ (by norm_num)))))
     (fun i ↦ by exact contMDiffOn_zero_iff.1 (contMDiffOn_lsmul_phase_zpow k i
       (contMDiffOn_zero_iff.2 (φ i).continuousOn_coord)))
 

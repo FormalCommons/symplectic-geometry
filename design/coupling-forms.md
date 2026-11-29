@@ -177,7 +177,9 @@ These settle the points that part 53 of `DESIGN.md` leaves to this file.
 
 Holonomy around loops that bound discs. About 450 lines.
 
-- `BoundsSmoothDisc IB γ`, for `γ : ℝ → B`: some `w : ℂ → B` with
+- In `Geometry/Manifold/ContMDiff/BoundsSmoothDisc.lean`, since nothing in it
+  is symplectic, and imported here: `BoundsSmoothDisc IB γ`, for
+  `γ : ℝ → B`: some `w : ℂ → B` with
   `ContMDiffOn 𝓘(ℝ, ℂ) IB ∞ w (Metric.closedBall 0 1)` has
   `w (Circle.exp (2 * π * t)) = γ t` for every `t`. With
   `boundsSmoothDisc_const`, and `BoundsSmoothDisc.exists_isSmoothDisc`: for
