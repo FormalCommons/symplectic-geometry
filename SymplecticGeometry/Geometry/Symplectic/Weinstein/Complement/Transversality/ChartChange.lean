@@ -338,7 +338,7 @@ theorem exists_mul_norm_delReading_le_norm_delReading_chart_symm_zero
   filter_upwards [Filter.eventually_ge_atTop k₀, Real.eventually_lt_mul_sqrt 1 hρ₁]
     with k hk hk1 x z hz s hs
   have h := D.norm_delReading_le_mul_norm_delReading_chart_symm_zero hα hρ₁₀ hk (hcmp hk x)
-    (mem_ball_zero_iff.2 (hz.trans_lt hk1)) hs
+    (D.mem_ball_and_mem_chart_target_of_norm_le_one hρ₁₀ hk hk1 x hz).1 hs
   rw [inv_mul_le_iff₀ (by positivity)]
   nlinarith [norm_nonneg (D.delReading k ((D.chart k x).symm z) s 0)]
 
@@ -402,11 +402,11 @@ theorem exists_norm_delReading_chart_symm_zero_le_mul_norm_delReading
   refine ⟨2 * √2 * √(Fintype.card ι), by positivity, ?_⟩
   filter_upwards [Filter.eventually_ge_atTop k₀, Real.eventually_lt_mul_sqrt 1 hρ₁,
     Real.eventually_lt_sqrt (2 * B)] with k hk hk1 hkB x z hz s hs
-  have hzb : z ∈ ball (0 : StdSpace ι) (ρ₁ * √k) := mem_ball_zero_iff.2 (hz.trans_lt hk1)
+  obtain ⟨hzb, hz₀, -⟩ := D.mem_ball_and_mem_chart_target_of_norm_le_one hρ₁₀ hk hk1 x hz
   refine D.norm_delReading_chart_symm_zero_le_mul_norm_delReading hα hρ₁₀ hk (hcmp hk x) hzb ?_
     hs
   -- `‖J_x z - J₀‖ ≤ B ‖z‖ / √k ≤ 1/2`, since `‖z‖ ≤ 1` and `2 B < √k`.
-  refine (D.norm_chartPushforward_sub_le hk x (ball_subset_ball (by gcongr) hzb)).trans ?_
+  refine (D.norm_chartPushforward_sub_le hk x hz₀).trans ?_
   rw [div_le_iff₀ (by linarith)]
   nlinarith [norm_nonneg z]
 
@@ -499,9 +499,8 @@ theorem exists_norm_fderiv_delReading_le_fderiv_modelDelWith_chart_symm [I.Bound
   set ℓ := modelDelWith (J.chartPushforward (D.chart k y).toOpenPartialHomeomorph)
     (D.reading k y s)
   set N := √(Fintype.card ι)
-  have hz₁ : z ∈ ball (0 : StdSpace ι) (ρ₁ * √k) := mem_ball_zero_iff.2 (hz.trans_lt hk1)
-  have hz₀ : z ∈ ball (0 : StdSpace ι) (ρ₀ * √k) := ball_subset_ball (by gcongr) hz₁
-  have hzt : z ∈ (D.chart k x).target := D.ball_subset_target hk x hz₀
+  obtain ⟨hz₁, hz₀, hzt⟩ :=
+    D.mem_ball_and_mem_chart_target_of_norm_le_one hρ₁₀ hk hk1 x hz
   have hzD : z ∈ D.chartTransitionDomain k y x := D.mem_chartTransitionDomain_chart_symm hk x hz₀
   have hτz : τ' z = 0 := D.chartTransition_chart_symm_apply_self hk x z
   have hf : ContDiffAt ℝ 2 (D.reading k y s) (τ' z) := by
@@ -584,14 +583,13 @@ theorem exists_mul_norm_fderiv_delReading_sub_le_norm_fderiv_delReading_chart_sy
   filter_upwards [Filter.eventually_ge_atTop k₀, Filter.eventually_ne_atTop 0, hK₁, hC₃,
     Real.eventually_lt_mul_sqrt 1 hρ₁] with k hk hk0 hK₁k hC₃k hk1 x z hz s hs v
   set y := (D.chart k x).symm z
-  have hz₁ : z ∈ ball (0 : StdSpace ι) (ρ₁ * √k) := mem_ball_zero_iff.2 (hz.trans_lt hk1)
-  have hz₀ : z ∈ ball (0 : StdSpace ι) (ρ₀ * √k) := ball_subset_ball (by gcongr) hz₁
+  obtain ⟨hz₁, hz₀, hzt⟩ :=
+    D.mem_ball_and_mem_chart_target_of_norm_le_one hρ₁₀ hk hk1 x hz
   set a := fderiv ℝ (D.chartTransition k x y) 0 v
   have ha : ‖a‖ ≤ √2 * ‖v‖ := (fderiv ℝ _ 0).le_of_opNorm_le (hτ hk x z hz₁) v
   -- Reading back through the chart at `y`, `dτ'_z a = v`.
   have h1 := hK₁k x z hz s hs a
-  rw [D.fderiv_chartTransition_apply_fderiv_chartTransition_zero_apply hk
-    (D.ball_subset_target hk x hz₀)] at h1
+  rw [D.fderiv_chartTransition_apply_fderiv_chartTransition_zero_apply hk hzt] at h1
   have h2 := hK₂ hk hk0 y s (D.contDiffAt_reading_chart_symm_zero hk x hz₀ hs) v
   have h3 := hC₃k x z hz s (hs.differentiableAt two_ne_zero)
   set U := ‖fderiv ℝ (D.delReading k x s) z a‖
@@ -651,9 +649,8 @@ theorem exists_le_delTransversalityQuantity_of_isRealTransverseOn [Nonempty ι] 
   set y := (D.chart k x).symm z
   rw [D.le_delTransversalityQuantity_iff]
   intro hw v
-  have hz₁ : z ∈ ball (0 : StdSpace ι) (ρ₁ * √k) := mem_ball_zero_iff.2 (hz.trans_lt hk1)
-  have hz₀ : z ∈ ball (0 : StdSpace ι) (ρ₀ * √k) := ball_subset_ball (by gcongr) hz₁
-  have hzt := D.ball_subset_target hk x hz₀
+  obtain ⟨hz₁, -, hzt⟩ :=
+    D.mem_ball_and_mem_chart_target_of_norm_le_one hρ₁₀ hk hk1 x hz
   set a := fderiv ℝ (D.chartTransition k x y) 0 v
   -- `v = dτ'_z a` and `‖dτ'_z‖ ≤ √2 ≤ 2`, so `‖v‖ ≤ 2 ‖a‖`.
   have hva : ‖v‖ ≤ 2 * ‖a‖ := by
