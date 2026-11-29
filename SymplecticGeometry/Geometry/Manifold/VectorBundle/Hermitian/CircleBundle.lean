@@ -447,14 +447,9 @@ theorem frame_transModelFiber_orthonormalFrameBundleFiber_symm_one {y : B} (hy :
   rw [transModelFiber_symm_apply, orthonormalFrameBundleFiber_symm_apply,
     e.orthonormalFrameBundle_symm_apply c b ⟨y, hy⟩,
     TauCeti.totalSpaceModelFiberHomeomorph_symm_apply, totalSpaceEquiv_symm_apply]
-  simp only [OrthonormalFrameBundle.proj_smul, OrthonormalFrameBundle.frame_smul_apply,
-    unop_op, ContinuousMulEquiv.coe_toHomeomorph_symm, e.orthonormalFrameAt_of_mem c b hy]
-  have hz : (((Unitary.continuousLinearMapCircleEquiv.symm : Circle ≃ₜ _) z :
-      unitary (ℂ →L[ℂ] ℂ)) : ℂ →L[ℂ] ℂ) 1 = z :=
-    (Unitary.continuousLinearMapCircleEquiv_symm_apply z 1).trans (mul_one _)
-  rw [hz]
+  simp only [OrthonormalFrameBundle.proj_smul, e.orthonormalFrameAt_of_mem c b hy]
   exact congrArg (TotalSpace.mk y)
-    (by simpa using (e.orthonormalFrame c b ⟨y, hy⟩).map_smul (z : ℂ) 1)
+    (Fiber.frame_one_op_circle_smul (F := F) z ⟨e.orthonormalFrame c b ⟨y, hy⟩⟩)
 
 /-- The transition function between two of the trivializations of
 `coe_snd_transModelFiber_orthonormalFrameBundleFiber` is the inner product `⟪σ' 1, σ 1⟫` of the
