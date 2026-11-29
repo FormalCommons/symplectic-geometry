@@ -22,8 +22,6 @@ import Mathlib.Geometry.Manifold.LocalDiffeomorph
 import SymplecticGeometry.Geometry.Symplectic.Moser.Isotopy
 import TauCeti.Geometry.Diffeomorphism.Diffeotopy.Extend
 import TauCeti.Geometry.Manifold.LocalDiffeomorph.OpenSubset
-import SymplecticGeometry.Geometry.Manifold.VectorField.Pullback
-import SymplecticGeometry.Geometry.Manifold.MFDeriv.UniqueDifferential
 
 /-!
 # The normal form of a Weinstein structure near a disc in a stable set
@@ -49,10 +47,6 @@ In the namespace `SymplecticGeometry.IsWeinsteinStructure`:
 
 * `exists_isWeinsteinHomotopy_field_function_eq_nhdsSet_of_subset_stableSet`: the Weinstein
   homotopy with fixed form near a disc in a stable set.
-* `mfderiv_apply_eq_of_forall_image_closedBall_eq`: a map that fixes the disc pointwise, and is
-  differentiable there, has a differential that fixes `X` along the disc;
-  `mpullback_apply_eq_of_forall_image_closedBall_eq` is the same for the pullback of a field
-  along a diffeomorphism.
 * `exists_diffeotopy_mpullback_eq_of_image_ball_subset_stableSet`: the Moser step, a diffeotopy
   that changes the local form to `ω` near the disc.
 
@@ -80,12 +74,10 @@ steps: a time-independent one, of regular values of `f` above the thickening
 The Moser step applies `TauCeti.SmoothEmbedding.exists_diffeotopy_fix_eventually_mpullback_eq` on
 the manifold `U`, with the disc as the compact set and `ι '' sphere 0 1 ∪ {p}` as the closed set
 around which the forms agree, and extends the diffeotopy of `U` to `M` by the identity
-(`TauCeti.Diffeotopy.exists_extend_of_isCompact`). Its time slices fix `X` along the disc: `X`
-is tangent to the disc
-(`SymplecticGeometry.IsWeinsteinStructure.mem_range_mfderiv_of_image_subset_stableSet`), the
-maps are the identity on it, and the closed unit ball, being convex with nonempty interior, is a
-set of unique differentiability at each of its points, the boundary sphere included
-(`UniqueMDiffWithinAt.mfderiv_apply_eq_of_eqOn_comp`).
+(`TauCeti.Diffeotopy.exists_extend_of_isCompact`). Its time slices are the identity on the
+disc, so they fix `X` along it
+(`SymplecticGeometry.IsWeinsteinStructure.mpullback_apply_eq_of_forall_image_closedBall_eq`,
+in `SymplecticGeometry.Geometry.Symplectic.Weinstein.Handle.StableDisc`).
 
 ## References
 
@@ -249,55 +241,6 @@ theorem exists_isWeinsteinHomotopy_field_function_eq_nhdsSet_of_subset_stableSet
         exact hU₀S (hCU₀ hx)
   · rcases hft t with hf | ⟨s, hf⟩ <;> rw [hf]
     exacts [hc, hreg c hc hcε s]
-
-/-- **A map fixing a disc in a stable set fixes the Liouville field along it.** Let `(ω, X, f)`
-be a Weinstein structure, `p` a nondegenerate critical point of `f`, and `ι : F → M` a smooth
-embedding with `finrank ℝ F` the Morse index of `p` and `ι '' ball 0 r ⊆ hW.flow.stableSet p` for
-some `1 < r`. Let `Φ : M → M` be differentiable at the points of the disc
-`Δ = ι '' closedBall 0 1`, with `Φ x = x` at those points. Then the differential of `Φ` at each
-point `x` of `Δ` maps `X x` to itself. -/
-theorem mfderiv_apply_eq_of_forall_image_closedBall_eq (hW : IsWeinsteinStructure ω X f)
-    {p : M} (hp : IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) f p)
-    {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F] [FiniteDimensional ℝ F]
-    (hk : Module.finrank ℝ F = manifoldMorseIndex 𝓘(ℝ, E) f p) {ι : F → M}
-    (hι : Manifold.IsSmoothEmbedding 𝓘(ℝ, F) 𝓘(ℝ, E) (⊤ : ℕ∞) ι) {r : ℝ} (hr : 1 < r)
-    (hιp : ι '' ball 0 r ⊆ hW.flow.stableSet p) {Φ : M → M}
-    (hΦ : ∀ x ∈ ι '' closedBall 0 1, MDifferentiableAt 𝓘(ℝ, E) 𝓘(ℝ, E) Φ x)
-    (hΦΔ : ∀ x ∈ ι '' closedBall 0 1, Φ x = x) :
-    ∀ x ∈ ι '' closedBall 0 1, mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) Φ x (X x) = X x := by
-  rintro _ ⟨z, hz, rfl⟩
-  -- `X (ι z)` is tangent to the disc, and `Φ ∘ ι = ι` on the closed ball, which is a set of
-  -- unique differentiability at each of its points.
-  have hιz : MDifferentiableAt 𝓘(ℝ, F) 𝓘(ℝ, E) ι z :=
-    hι.contMDiff.contMDiffAt.mdifferentiableAt (by simp)
-  obtain ⟨v, hv⟩ := hW.mem_range_mfderiv_of_image_subset_stableSet hp hk hιz
-    (hι.isImmersion.mfderiv_injective (by simp) z)
-    (isOpen_ball.mem_nhds (mem_ball_zero_iff.2 ((mem_closedBall_zero_iff.1 hz).trans_lt hr))) hιp
-  have hu : UniqueMDiffWithinAt 𝓘(ℝ, F) (closedBall (0 : F) 1) z :=
-    uniqueMDiffWithinAt_iff_uniqueDiffWithinAt.2 (uniqueDiffWithinAt_convex
-      (convex_closedBall 0 1) (by simp [interior_closedBall]) (subset_closure hz))
-  rw [← hv]
-  exact UniqueMDiffWithinAt.mfderiv_apply_eq_of_eqOn_comp hu hz (hΦ _ ⟨z, hz, rfl⟩)
-    hιz.hasMFDerivAt.hasMFDerivWithinAt hιz.hasMFDerivAt.hasMFDerivWithinAt
-    (fun y hy ↦ hΦΔ _ ⟨y, hy, rfl⟩) v
-
-/-- **The pullback of a field along a map fixing a disc in a stable set.** With the hypotheses of
-`mfderiv_apply_eq_of_forall_image_closedBall_eq`, for a diffeomorphism `Φ` of `M`, the pullback
-`Φ^* Y'` of every field `Y'` with `Y' = X` at the points of the disc `Δ = ι '' closedBall 0 1`
-equals `X` at those points. -/
-theorem mpullback_apply_eq_of_forall_image_closedBall_eq (hW : IsWeinsteinStructure ω X f)
-    {p : M} (hp : IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) f p)
-    {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F] [FiniteDimensional ℝ F]
-    (hk : Module.finrank ℝ F = manifoldMorseIndex 𝓘(ℝ, E) f p) {ι : F → M}
-    (hι : Manifold.IsSmoothEmbedding 𝓘(ℝ, F) 𝓘(ℝ, E) (⊤ : ℕ∞) ι) {r : ℝ} (hr : 1 < r)
-    (hιp : ι '' ball 0 r ⊆ hW.flow.stableSet p) (Φ : M ≃ₘ^(⊤ : ℕ∞)⟮𝓘(ℝ, E), 𝓘(ℝ, E)⟯ M)
-    (hΦΔ : ∀ x ∈ ι '' closedBall 0 1, Φ x = x)
-    {Y' : (x : M) → TangentSpace 𝓘(ℝ, E) x} (hY' : ∀ x ∈ ι '' closedBall 0 1, Y' x = X x) :
-    ∀ x ∈ ι '' closedBall 0 1, VectorField.mpullback 𝓘(ℝ, E) 𝓘(ℝ, E) Φ Y' x = X x := by
-  intro x hx
-  rw [VectorField.mpullback_apply_eq_iff (Φ.isInvertible_mfderiv (by simp)), hΦΔ x hx, hY' x hx]
-  exact hW.mfderiv_apply_eq_of_forall_image_closedBall_eq hp hk hι hr hιp
-    (fun y _ ↦ Φ.contMDiff.mdifferentiable (by simp) y) hΦΔ x hx
 
 /-- **The Moser step along a disc in a stable set.** Let `(ω, X, f)` be a Weinstein structure on
 `M`, `p` a nondegenerate critical point of `f`, and `ι : F → M` a smooth embedding with

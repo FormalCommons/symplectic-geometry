@@ -286,10 +286,12 @@ theorem of_isSmoothDisc_slice {x : B} {γ' : Path x x} {D : ℝ × ℝ → B}
       have hr : ContDiffAt ℝ ∞ (fun y : ℂ ↦ s * ψ ‖y‖) z :=
         contDiffAt_const.mul (hψ.contDiffAt.comp z (contDiffAt_norm ℝ hz0))
       -- The disc, as a function of the radius and the angle `2πt`, is `2π`-periodic in the angle.
-      have hπ : (2 * π) ≠ 0 := by positivity
       exact ContMDiff.contMDiffAt_comp_prodMk_arg (G := fun q : ℝ × ℝ ↦ D (q.1, q.2 / (2 * π)))
         (hD.contMDiff.comp (contDiff_fst.prodMk (contDiff_snd.div_const _)).contMDiff)
-        (fun r a ↦ by simpa only [add_div, div_self hπ] using hD.apply_add_one (r, a / (2 * π)))
+        (fun r a ↦ by
+          simpa only [one_mul] using
+            Function.Periodic.div_const (f := fun t ↦ D (r, t))
+              (fun t ↦ hD.apply_add_one (r, t)) (2 * π) a)
         hr hz0
   · have : ψ 1 = 1 := Real.smoothTransition.one_of_one_le (by norm_num)
     simp only [Circle.norm_coe, this, mul_one]

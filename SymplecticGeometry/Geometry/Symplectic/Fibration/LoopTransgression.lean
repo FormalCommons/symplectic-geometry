@@ -11,6 +11,7 @@ public import TauCeti.Geometry.Manifold.DeRham.Basic
 public import TauCeti.Geometry.Manifold.DeRham.HomologyPeriod
 public import TauCeti.Geometry.Manifold.DifferentialForm.Integration.Homotopy
 import SymplecticGeometry.Geometry.Manifold.Instances.Icc
+import TauCeti.Geometry.Manifold.MFDeriv.Slice
 import TauCeti.Geometry.Manifold.MFDeriv.Prod
 
 /-!
@@ -277,13 +278,9 @@ theorem interior_velocity_transportDiffeotopy_apply (hτ : A.RestrictsTo σ τ) 
   -- `Φ` is `Function.uncurry (Function.curry Φ)` by definition.
   have hS (u : EF) : P (0, u) = S u := hΦd.mfderiv_uncurry_apply_zero_mk (f := Function.curry Φ) u
   -- A slice lies in the fibre over `γ t`, so its derivative is vertical.
-  have hSd : MDifferentiableAt IF IM (fun u ↦ Φ ((t : ℝ), u)) v :=
-    hΦd.comp v (mdifferentiableAt_const.prodMk mdifferentiableAt_id)
-  have hvert (u : EF) : S u ∈ (mfderiv IM IB proj x).ker := by
-    have h := mfderiv_comp_apply v (hA.contMDiff_proj.mdifferentiableAt (by simp)) hSd u
-    rw [show proj ∘ (fun u ↦ Φ ((t : ℝ), u)) = fun _ ↦ γ t from
-      funext fun u ↦ hΦ.proj_apply t u, mfderiv_const] at h
-    exact h.symm
+  have hvert (u : EF) : S u ∈ (mfderiv IM IB proj x).ker :=
+    mfderiv_mfderiv_apply_eq_zero_of_comp_eventuallyEq_const
+      (.of_forall fun u ↦ hΦ.proj_apply t u) u
   -- `∂ₜ Φ + dΦ_t X` is horizontal, so `τ` pairs it to zero with the vertical `dΦ_t (w 0)`.
   have h0 : τ.val x ![P (1, X), S (w 0)] = 0 :=
     SmoothTwoForm.val_eq_zero_of_mem_horizontalDistribution_of_mem_ker

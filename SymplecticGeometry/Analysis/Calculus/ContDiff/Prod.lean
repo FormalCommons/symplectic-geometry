@@ -23,6 +23,10 @@ import TauCeti.Analysis.Calculus.ContDiff.Prod
   then for `a ∈ s` the slice `f a` is `Cⁿ` on `t`, and for `b ∈ t` the slice `a ↦ f a b` is `Cⁿ`
   on `s`. These are the smooth counterparts of Mathlib's `ContinuousOn.uncurry_left` and
   `ContinuousOn.uncurry_right`, and take their arguments in the same way.
+* `ContDiffOn.continuousOn_deriv_uncurry_of_isOpen`: if `uncurry f` is `Cⁿ`, `n ≥ 1`, on
+  `s ×ˢ t` with `t ⊆ 𝕜` open, then the partial derivative `(a, b) ↦ deriv (f a) b` is
+  continuous on `s ×ˢ t`, whatever the set `s` of parameters. It follows from Mathlib's
+  `ContDiffWithinAt.fderivWithin_apply`.
 -/
 
 public section
@@ -87,6 +91,27 @@ theorem uncurry_right {n : WithTop ℕ∞} {f : P → E → X} {s : Set P} {t : 
     (hb : b ∈ t) (hf : ContDiffOn 𝕜 n (Function.uncurry f) (s ×ˢ t)) :
     ContDiffOn 𝕜 n (fun a ↦ f a b) s :=
   hf.comp (contDiffOn_id.prodMk contDiffOn_const) fun _ ha ↦ ⟨ha, hb⟩
+
+/-- **The partial derivative in a variable that ranges over an open set is continuous.** If
+`uncurry f` is `Cⁿ`, `n ≥ 1`, on `s ×ˢ t`, where `t ⊆ 𝕜` is open but `s` is any set, then
+`(a, b) ↦ deriv (f a) b` is continuous on `s ×ˢ t`. -/
+theorem continuousOn_deriv_uncurry_of_isOpen {n : WithTop ℕ∞} {f : P → 𝕜 → X} {s : Set P}
+    {t : Set 𝕜} (hf : ContDiffOn 𝕜 n (Function.uncurry f) (s ×ˢ t)) (ht : IsOpen t)
+    (hn : 1 ≤ n) : ContinuousOn (fun x : P × 𝕜 ↦ deriv (f x.1) x.2) (s ×ˢ t) := by
+  intro x hx
+  have hc : ContDiffOn 𝕜 n (Function.uncurry f ∘ fun p : (P × 𝕜) × 𝕜 ↦ (p.1.1, p.2))
+      ((s ×ˢ t) ×ˢ t) :=
+    hf.comp (by fun_prop) fun p hp ↦ ⟨hp.1.1, hp.2⟩
+  -- `hc` in the curried form that `fderivWithin_apply` takes; the two maps agree by `rfl`.
+  have hF : ContDiffWithinAt 𝕜 n (Function.uncurry fun (y : P × 𝕜) b ↦ f y.1 b)
+      ((s ×ˢ t) ×ˢ t) (x, x.2) :=
+    hc.contDiffWithinAt ⟨hx, hx.2⟩
+  have := hF.fderivWithin_apply (g := Prod.snd) (k := fun _ ↦ (1 : 𝕜)) (m := 0)
+    contDiffWithinAt_snd contDiffWithinAt_const ht.uniqueDiffOn (by simpa using hn) hx
+    fun p hp ↦ hp.2
+  refine this.continuousWithinAt.congr (fun y hy ↦ ?_) ?_
+  · rw [fderivWithin_of_isOpen ht hy.2, fderiv_apply_one_eq_deriv]
+  · rw [fderivWithin_of_isOpen ht hx.2, fderiv_apply_one_eq_deriv]
 
 end ContDiffOn
 

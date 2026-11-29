@@ -51,12 +51,11 @@ has `c (exp (2πit)) = γ t` for every `t` (which makes `γ` `1`-periodic). -/
 theorem boundsSmoothDisc_of_nullhomotopic {γ : ℝ → B} (hγ : ContMDiff 𝓘(ℝ, ℝ) IB ∞ γ)
     (c : C(Circle, B)) (hc : ∀ t : ℝ, c (Circle.exp (2 * π * t)) = γ t)
     (h : c.Nullhomotopic) : BoundsSmoothDisc IB γ := by
-  have hπ : (2 * π) ≠ 0 := by positivity
   have hper : Periodic γ 1 := fun t ↦ by
     rw [← hc, ← hc, mul_add, mul_one, Circle.periodic_exp]
   -- `γ` as a function of the angle `2πt` is `2π`-periodic.
-  have hper' : Periodic (fun a ↦ γ (a / (2 * π))) (2 * π) := fun a ↦ by
-    simpa only [add_div, div_self hπ] using hper (a / (2 * π))
+  have hper' : Periodic (fun a ↦ γ (a / (2 * π))) (2 * π) := by
+    simpa only [one_mul] using hper.div_const (2 * π)
   have hγ' : ContMDiff 𝓘(ℝ, ℝ) IB ∞ fun a ↦ γ (a / (2 * π)) :=
     hγ.comp (contDiff_id.div_const _).contMDiff
   have harg := hper.apply_arg_circleExp_div

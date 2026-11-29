@@ -67,6 +67,8 @@ Chapter 12; Gragg–Tapia 1974].
 
 public section
 
+namespace SymplecticGeometry
+
 open Metric Set Function Module
 open scoped NNReal
 
@@ -162,7 +164,7 @@ theorem exists_mem_closedBall_eq_zero_of_norm_fderiv_sub_le [CompleteSpace E] {f
     ∃ x ∈ closedBall a (2 * δ⁻¹ * ‖f a‖), f x = 0 ∧ ∀ y ∈ closedBall a ρ, f y = 0 → y = x := by
   obtain ⟨G, hG, hGa, h2, hfix⟩ := exists_newton_map hc hδ hsurj hbelow hf hf' hfa hcρ
   obtain ⟨x, hx, hGx⟩ :=
-    SymplecticGeometry.exists_isFixedPt_mem_closedBall_of_two_mul_mul_dist_le hG (hGa.trans h2)
+    exists_isFixedPt_mem_closedBall_of_two_mul_mul_dist_le hG (hGa.trans h2)
   refine ⟨x, closedBall_subset_closedBall hGa hx, (hfix x).1 hGx, fun y hy hfy ↦ ?_⟩
   exact ((hfix y).2 hfy).eq_of_two_mul_mul_dist_le hGx hG (hGa.trans h2) hy
     (closedBall_subset_closedBall (hGa.trans h2) hx)
@@ -225,5 +227,7 @@ theorem existsUnique_mem_closedBall_eq_zero_of_norm_fderiv_sub_le_of_finrank_eq
   refine ⟨x, ⟨closedBall_subset_closedBall ?_ hx, hx0⟩, fun y hy ↦ huniq y hy.1 hy.2⟩
   rw [mul_comm 2, mul_assoc, inv_mul_le_iff₀ hδ]
   linarith
+
+end SymplecticGeometry
 
 end

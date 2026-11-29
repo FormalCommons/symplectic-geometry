@@ -13,6 +13,8 @@ public import TauCeti.Dynamics.Flow.LevelCrossing
 public import TauCeti.Geometry.Manifold.Morse.Basic
 public import TauCeti.Analysis.ODE.Linear
 public import TauCeti.Geometry.Manifold.VectorBundle.Section.Linearization
+public import Mathlib.Geometry.Manifold.SmoothEmbedding
+public import Mathlib.Geometry.Manifold.VectorField.Pullback
 import TauCeti.Dynamics.Flow.Lyapunov
 import SymplecticGeometry.Dynamics.Flow.Stable
 import SymplecticGeometry.Geometry.Manifold.Flow.LevelCrossing
@@ -29,9 +31,12 @@ import SymplecticGeometry.Analysis.Calculus.FDeriv.Graph
 import SymplecticGeometry.Analysis.Calculus.InverseFunctionTheorem.ContDiff
 import SymplecticGeometry.Analysis.Calculus.Deriv.MeanValue
 import TauCeti.Analysis.ODE.ExponentialDichotomy
+import TauCeti.Analysis.Calculus.TangentCone.Basic
 import Mathlib.Analysis.ODE.Transform
 import TauCeti.Geometry.Symplectic.Liouville.Scaling
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Flow.Stable
+import SymplecticGeometry.Geometry.Manifold.MFDeriv.UniqueDifferential
+import SymplecticGeometry.Geometry.Manifold.VectorField.Pullback
 
 /-!
 # The flow of a Weinstein structure and its stable sets
@@ -152,6 +157,10 @@ with a map differentiable at `y`, and the chain rule carries the bound of the di
 * `IsWeinsteinStructure.mem_range_mfderiv_of_image_subset_stableSet`: the Liouville field is
   tangent to every immersed disc in the stable set of a nondegenerate critical point whose
   dimension is the Morse index.
+* `IsWeinsteinStructure.mfderiv_apply_eq_of_forall_image_closedBall_eq` and
+  `IsWeinsteinStructure.mpullback_apply_eq_of_forall_image_closedBall_eq`: a map that fixes
+  pointwise the closed unit disc of such an embedded disc, and is differentiable along it, fixes
+  `X` there, and so does the pullback along such a diffeomorphism of a field equal to `X` there.
 
 ## Implementation notes
 
@@ -205,6 +214,10 @@ for times near `T`. Near `y`, then, `φ_T ∘ γ = ι ∘ h` with `h = π ∘ φ
 orbit `c` of `φ_T (γ y)` is `ι ∘ π ∘ c`. The differential of `h` at `y` is injective between
 spaces of dimension `k`, so it is onto; the vector `X (φ_T (γ y))`, which is the velocity of `c`,
 is thus `dφ_T (dγ v)` for some `v`, and `dφ_T`, which is injective, carries `X (γ y)` to it.
+A map `Φ` that is the identity on the closed unit disc `ι '' closedBall 0 1` then fixes `X`
+there: `X` lies in the image of the differential of `ι`, and `Φ ∘ ι = ι` on the closed ball, a
+convex set with nonempty interior and hence of unique differentiability at each of its points
+(`UniqueMDiffWithinAt.mfderiv_apply_eq_of_eqOn_comp`).
 
 ## References
 
@@ -1177,6 +1190,55 @@ theorem mem_range_mfderiv_of_image_subset_stableSet {p : M}
   exact (hdc (1 : ℝ)).symm.trans hX1
 
 end Bounded
+
+/-- **A map fixing a disc in a stable set fixes the Liouville field along it.** Let `(ω, X, f)`
+be a Weinstein structure, `p` a nondegenerate critical point of `f`, and `ι : F → M` a smooth
+embedding with `finrank ℝ F` the Morse index of `p` and `ι '' ball 0 r ⊆ hW.flow.stableSet p` for
+some `1 < r`. Let `Φ : M → M` be differentiable at the points of the disc
+`Δ = ι '' closedBall 0 1`, with `Φ x = x` at those points. Then the differential of `Φ` at each
+point `x` of `Δ` maps `X x` to itself. -/
+theorem mfderiv_apply_eq_of_forall_image_closedBall_eq {p : M}
+    (hp : IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) f p)
+    {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F] [FiniteDimensional ℝ F]
+    (hk : Module.finrank ℝ F = manifoldMorseIndex 𝓘(ℝ, E) f p) {ι : F → M}
+    (hι : Manifold.IsSmoothEmbedding 𝓘(ℝ, F) 𝓘(ℝ, E) (⊤ : ℕ∞) ι) {r : ℝ} (hr : 1 < r)
+    (hιp : ι '' ball 0 r ⊆ hW.flow.stableSet p) {Φ : M → M}
+    (hΦ : ∀ x ∈ ι '' closedBall 0 1, MDifferentiableAt 𝓘(ℝ, E) 𝓘(ℝ, E) Φ x)
+    (hΦΔ : ∀ x ∈ ι '' closedBall 0 1, Φ x = x) :
+    ∀ x ∈ ι '' closedBall 0 1, mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) Φ x (X x) = X x := by
+  rintro _ ⟨z, hz, rfl⟩
+  -- `X (ι z)` is tangent to the disc, and `Φ ∘ ι = ι` on the closed ball, which is a set of
+  -- unique differentiability at each of its points.
+  have hιz : MDifferentiableAt 𝓘(ℝ, F) 𝓘(ℝ, E) ι z :=
+    hι.contMDiff.contMDiffAt.mdifferentiableAt (by simp)
+  obtain ⟨v, hv⟩ := hW.mem_range_mfderiv_of_image_subset_stableSet hp hk hιz
+    (hι.isImmersion.mfderiv_injective (by simp) z)
+    (isOpen_ball.mem_nhds (mem_ball_zero_iff.2 ((mem_closedBall_zero_iff.1 hz).trans_lt hr))) hιp
+  have hu : UniqueMDiffWithinAt 𝓘(ℝ, F) (closedBall (0 : F) 1) z :=
+    uniqueMDiffWithinAt_iff_uniqueDiffWithinAt.2
+      (TauCeti.uniqueDiffOn_closedBall 0 one_pos z hz)
+  rw [← hv]
+  exact UniqueMDiffWithinAt.mfderiv_apply_eq_of_eqOn_comp hu hz (hΦ _ ⟨z, hz, rfl⟩)
+    hιz.hasMFDerivAt.hasMFDerivWithinAt hιz.hasMFDerivAt.hasMFDerivWithinAt
+    (fun y hy ↦ hΦΔ _ ⟨y, hy, rfl⟩) v
+
+/-- **The pullback of a field along a map fixing a disc in a stable set.** With the hypotheses of
+`mfderiv_apply_eq_of_forall_image_closedBall_eq`, for a diffeomorphism `Φ` of `M`, the pullback
+`Φ^* Y'` of every field `Y'` with `Y' = X` at the points of the disc `Δ = ι '' closedBall 0 1`
+equals `X` at those points. -/
+theorem mpullback_apply_eq_of_forall_image_closedBall_eq {p : M}
+    (hp : IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) f p)
+    {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F] [FiniteDimensional ℝ F]
+    (hk : Module.finrank ℝ F = manifoldMorseIndex 𝓘(ℝ, E) f p) {ι : F → M}
+    (hι : Manifold.IsSmoothEmbedding 𝓘(ℝ, F) 𝓘(ℝ, E) (⊤ : ℕ∞) ι) {r : ℝ} (hr : 1 < r)
+    (hιp : ι '' ball 0 r ⊆ hW.flow.stableSet p) (Φ : M ≃ₘ^(⊤ : ℕ∞)⟮𝓘(ℝ, E), 𝓘(ℝ, E)⟯ M)
+    (hΦΔ : ∀ x ∈ ι '' closedBall 0 1, Φ x = x)
+    {Y' : (x : M) → TangentSpace 𝓘(ℝ, E) x} (hY' : ∀ x ∈ ι '' closedBall 0 1, Y' x = X x) :
+    ∀ x ∈ ι '' closedBall 0 1, VectorField.mpullback 𝓘(ℝ, E) 𝓘(ℝ, E) Φ Y' x = X x := by
+  intro x hx
+  rw [VectorField.mpullback_apply_eq_iff (Φ.isInvertible_mfderiv (by simp)), hΦΔ x hx, hY' x hx]
+  exact hW.mfderiv_apply_eq_of_forall_image_closedBall_eq hp hk hι hr hιp
+    (fun y _ ↦ Φ.contMDiff.mdifferentiable (by simp) y) hΦΔ x hx
 
 end IsWeinsteinStructure
 
