@@ -11,6 +11,7 @@ public import Mathlib.Topology.Compactification.OnePoint.ProjectiveLine
 public import SymplecticGeometry.Geometry.Diffeomorphism.Sphere.Mobius
 public import SymplecticGeometry.Geometry.Manifold.Complex.Orientation
 public import TauCeti.Geometry.Manifold.Instances.AddCircle
+public import TauCeti.RepresentationTheory.SU2.Basic
 import SymplecticGeometry.Analysis.Matrix.LinftyOpNorm
 import SymplecticGeometry.Geometry.Diffeomorphism.Sphere.ComplexStructure
 import SymplecticGeometry.Geometry.Diffeomorphism.LieGroup
@@ -22,7 +23,6 @@ import TauCeti.Geometry.Manifold.Instances.OnePoint.Moebius
 import TauCeti.Geometry.Manifold.MFDeriv.Chart.Deriv
 import TauCeti.Geometry.Manifold.MFDeriv.RestrictScalars
 import TauCeti.LinearAlgebra.Matrix.GeneralLinearGroup.Diagonal.Basic
-import TauCeti.RepresentationTheory.SU2.Basic
 import TauCeti.Topology.Compactification.OnePoint.ProjectiveLine
 
 /-!
@@ -57,6 +57,8 @@ the rotations by `e^{2πinθ}`, for `θ` in `AddCircle 1`, form the loop
 * `OnePoint.contMDiff_circleToGL`: the map `circleToGL` is real analytic.
 * `OnePoint.instContMDiffSMulCircle`: the action of the circle on the sphere is jointly `C^n` over
   `ℝ`, for every `n`, and so continuous (`OnePoint.instContinuousSMulCircle`).
+* `SymplecticGeometry.diffeomorphSmul_circleExp`: the rotation by `e^{it}` is the Möbius
+  transformation of `TauCeti.SU2.torusExp (-t / 2)`.
 * `SymplecticGeometry.diffeomorphSmul_circle_mem_rotationSubgroup`: each rotation by an element
   of the circle lies in `rotationSubgroup`.
 * `OnePoint.isOrientationPreservingAt_circle_smul`: each rotation preserves the complex
@@ -67,6 +69,7 @@ the rotations by `e^{2πinθ}`, for `θ` in `AddCircle 1`, form the loop
 * `SymplecticGeometry.continuous_rotationLoop` and
   `SymplecticGeometry.contMDiff_uncurry_rotationLoop`: the rotation loop is continuous, and
   `(θ, z) ↦ rotationLoop n θ z` is smooth.
+* `SymplecticGeometry.rotationLoop_zero_right`: every rotation loop starts at the identity.
 * `SymplecticGeometry.rotationLoop_add`, `SymplecticGeometry.rotationLoop_neg` and
   `SymplecticGeometry.rotationLoop_sub`: the rotation loops multiply pointwise as their degrees
   add, and `SymplecticGeometry.coe_rotationLoop_mem_rotationSubgroup`: they take values in the
@@ -303,13 +306,13 @@ namespace SymplecticGeometry
 
 open scoped TauCeti.DiffeomorphWeakWhitney TauCeti.ComplexManifold
 
-/-- Each rotation of the sphere by an element of the circle lies in `rotationSubgroup`: the
-rotation by `u = e^{it}` is the Möbius transformation of the special unitary matrix
-`diag(e^{-it/2}, e^{it/2})`. -/
-theorem diffeomorphSmul_circle_mem_rotationSubgroup (u : Circle) :
-    Diffeomorph.smul (𝓡 1) 𝓘(ℝ, ℂ) ∞ u ∈ rotationSubgroup := by
-  obtain ⟨t, rfl⟩ := Circle.exp_surjective u
-  refine mem_rotationSubgroup_iff.2 ⟨TauCeti.SU2.torusExp (-t / 2), Diffeomorph.ext fun x ↦ ?_⟩
+/-- **The rotation by `e^{it}` comes from `SU(2)`**: the rotation of the sphere by
+`Circle.exp t` is the Möbius transformation of the special unitary matrix
+`diag(e^{-it/2}, e^{it/2})`, Tau Ceti's `TauCeti.SU2.torusExp (-t / 2)`. -/
+theorem diffeomorphSmul_circleExp (t : ℝ) :
+    Diffeomorph.smul (𝓡 1) 𝓘(ℝ, ℂ) ∞ (Circle.exp t) =
+      mobiusHom (Matrix.specialUnitaryGroup.toPSL (TauCeti.SU2.torusExp (-t / 2))) := by
+  refine Diffeomorph.ext fun x ↦ ?_
   rw [mobiusHom_apply, Matrix.specialUnitaryGroup.toPSL_apply, OnePoint.pslMk_smul,
     Diffeomorph.smul_apply]
   induction x using OnePoint.rec with
@@ -321,6 +324,14 @@ theorem diffeomorphSmul_circle_mem_rotationSubgroup (u : Circle) :
       rw [← Complex.exp_sub, ← Complex.exp_neg]
       ring_nf
     simp [OnePoint.smul_some_eq_ite, mul_div_right_comm _ z, h]
+
+/-- Each rotation of the sphere by an element of the circle lies in `rotationSubgroup`: the
+rotation by `u = e^{it}` is the Möbius transformation of the special unitary matrix
+`diag(e^{-it/2}, e^{it/2})`. -/
+theorem diffeomorphSmul_circle_mem_rotationSubgroup (u : Circle) :
+    Diffeomorph.smul (𝓡 1) 𝓘(ℝ, ℂ) ∞ u ∈ rotationSubgroup := by
+  obtain ⟨t, rfl⟩ := Circle.exp_surjective u
+  exact mem_rotationSubgroup_iff.2 ⟨_, (diffeomorphSmul_circleExp t).symm⟩
 
 /-- Each rotation of the sphere by an element of the circle is a Möbius transformation. -/
 theorem diffeomorphSmul_circle_mem_mobiusSubgroup (u : Circle) :
@@ -429,6 +440,12 @@ theorem contMDiff_uncurry_rotationLoop (n : ℤ) {k : ℕ∞ω} :
 /-- The rotation loop of degree `0` is constant at the identity. -/
 @[simp]
 theorem rotationLoop_zero (θ : AddCircle (1 : ℝ)) : rotationLoop 0 θ = 1 := by
+  ext x
+  simp
+
+/-- Every rotation loop starts at the identity. -/
+@[simp]
+theorem rotationLoop_zero_right (n : ℤ) : rotationLoop n 0 = 1 := by
   ext x
   simp
 
