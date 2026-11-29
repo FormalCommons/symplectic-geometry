@@ -107,10 +107,9 @@ theorem isConvexShapeOverRAt_smoothedMin_sqrt_sq_sub_div_eight_cylinderCurve
     have h₂ : √(R ^ 2 - u) / 8 + 2 * w ≤ c u + k₂ + (P (R - R_p u) + S (R - R_s u)) :=
       sqrt_sq_sub_div_eight_add_le_const_add_right (hP.differentiable (by norm_num)) hdPa hP₀
         hS₀ hR_p (by linarith [hk₂.1]) hδ.le hwδ hu₀ (by linarith) ha hR_T
-    have hm := min_sub_le_smoothedMin hw_Q (c u + Q R + k₁)
-      (c u + (P (R - R_p u) + S (R - R_s u)) + k₂)
-    have hm' := le_min (show √(R ^ 2 - u) / 8 + 2 * w ≤ c u + Q R + k₁ by linarith)
-      (show √(R ^ 2 - u) / 8 + 2 * w ≤ c u + (P (R - R_p u) + S (R - R_s u)) + k₂ by linarith)
+    have hm : √(R ^ 2 - u) / 8 + 2 * w - w_Q / 2 ≤
+        smoothedMin w_Q (c u + Q R + k₁) (c u + (P (R - R_p u) + S (R - R_s u)) + k₂) :=
+      le_smoothedMin_of_add_le hw_Q (by linarith) (by linarith)
     refine isConvexShapeOverRAt_smoothedMin_sqrt_sq_sub_div_eight_smoothedMin
       (a := fun R ↦ c u + Q R + k₁) (b := fun R ↦ c u + (P (R - R_p u) + S (R - R_s u)) + k₂)
       hu hw hwu (by linarith) hw_Q (by linarith) hca hcb (fun h ↦ ?_) (fun h ↦ ?_)
