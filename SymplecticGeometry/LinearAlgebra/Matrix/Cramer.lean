@@ -22,13 +22,15 @@ column replaced by `b`, so this is the column form of the factorial determinant 
 others.
 
 For a field, `Matrix.mulVec_cramer` then shows that `(det A)⁻¹ • cramer A b` solves `A x = b`
-when `det A ≠ 0`.
+when `det A ≠ 0`; multiplying `A` and `b` by the same nonzero scalar does not change it.
 
 ## Main results
 
 * `Matrix.abv_cramer_apply_le`: the bound above.
 * `Matrix.norm_cramer_apply_le`: the same bound for the norm of a normed field.
 * `Matrix.mulVec_inv_det_smul_cramer`: Cramer's rule in the form `A ((det A)⁻¹ • cramer A b) = b`.
+* `Matrix.inv_det_smul_cramer_smul_smul`: this solution does not change when `A` and `b` are both
+  multiplied by the same nonzero scalar.
 -/
 
 public section
@@ -65,6 +67,16 @@ theorem norm_cramer_apply_le {K : Type*} [NormedField K] {A : Matrix n n K} {b :
 theorem mulVec_inv_det_smul_cramer {K : Type*} [Field K] (A : Matrix n n K) (b : n → K)
     (h : A.det ≠ 0) : A *ᵥ (A.det⁻¹ • cramer A b) = b := by
   rw [mulVec_smul, mulVec_cramer, smul_smul, inv_mul_cancel₀ h, one_smul]
+
+/-- Multiplying both `A` and `b` by the same nonzero scalar `r` does not change
+`(det A)⁻¹ • cramer A b`. -/
+theorem inv_det_smul_cramer_smul_smul {K : Type*} [Field K] (A : Matrix n n K) (b : n → K)
+    {r : K} (hr : r ≠ 0) : (r • A).det⁻¹ • cramer (r • A) (r • b) = A.det⁻¹ • cramer A b := by
+  cases isEmpty_or_nonempty n
+  · exact Subsingleton.elim _ _
+  rw [det_smul, cramer_smul, LinearMap.smul_apply, map_smul, smul_smul, smul_smul, mul_assoc,
+    ← pow_succ, Nat.sub_add_cancel Fintype.card_pos, mul_inv, mul_right_comm,
+    inv_mul_cancel₀ (pow_ne_zero _ hr), one_mul]
 
 end Matrix
 
