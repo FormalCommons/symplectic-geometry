@@ -262,7 +262,7 @@ theorem pullback (hW : IsWeinsteinStructure ω X f) {M' : Type*} [TopologicalSpa
   · -- Pointwise, `L_{Φ^* X} Φ^* ω = Φ^* ω` at `x` is `L_X ω = ω` at `Φ x`.
     refine isLiouvilleVectorField_iff.2 (funext fun x ↦ ?_)
     have h := ((Φ.isLocalDiffeomorph x).mlieDerivForm_apply_eq_iff
-      (η := SmoothForm.mpullback Φ Φ.contMDiff ω)
+      (by simp) (η := SmoothForm.mpullback Φ Φ.contMDiff ω)
       (.of_forall fun _ ↦ by rw [SmoothForm.coe_mpullback]) ((hX x).of_le (by simp))
       ((hW.contMDiff_field (Φ x)).of_le (by simp)) (.of_forall hΦX)).1
       (congrFun (isLiouvilleVectorField_iff.1 hW.isLiouvilleVectorField) (Φ x))
