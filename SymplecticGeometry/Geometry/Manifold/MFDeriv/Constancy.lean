@@ -79,9 +79,9 @@ variable {𝕜 : Type*} [NontriviallyNormedField 𝕜] {E F : Type*} [NormedAddC
 
 /-- A map between manifolds, with values in a manifold that has a zero, has zero differential at
 every point outside its topological support. -/
-theorem mfderiv_of_notMem_tsupport (h : x ∉ tsupport f) : mfderiv I J f x = 0 := by
-  rw [(notMem_tsupport_iff_eventuallyEq.1 h).mfderiv_eq]
-  exact mfderiv_const (I := I) (I' := J) (c := (0 : N))
+theorem mfderiv_of_notMem_tsupport (h : x ∉ tsupport f) : mfderiv I J f x = 0 :=
+  ((hasMFDerivAt_const (0 : N) x).congr_of_eventuallyEq
+    (notMem_tsupport_iff_eventuallyEq.1 h)).mfderiv
 
 end tsupport
 
