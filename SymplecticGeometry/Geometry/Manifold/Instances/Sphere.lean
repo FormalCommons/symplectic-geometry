@@ -14,6 +14,7 @@ import Mathlib.Analysis.InnerProductSpace.Calculus
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 import TauCeti.Analysis.SpecialFunctions.Complex.Arg
+import TauCeti.Geometry.Manifold.Diffeomorph.NormedSpace
 import TauCeti.Geometry.Manifold.Immersion.Differential
 import TauCeti.Geometry.Manifold.Instances.Sphere
 import TauCeti.Geometry.Manifold.LocalDiffeomorph.Basic
@@ -132,15 +133,10 @@ end SymplecticGeometry
 every `m`, analytic ones included. -/
 theorem Circle.isLocalDiffeomorph_npow {m : ℕ∞ω} {n : ℕ} (hn : n ≠ 0) :
     IsLocalDiffeomorph (𝓡 1) (𝓡 1) m (· ^ n : Circle → Circle) := by
-  have hmul : IsLocalDiffeomorph 𝓘(ℝ) 𝓘(ℝ) m (fun t : ℝ ↦ (n : ℝ) * t) := by
-    intro t
-    let A := ContinuousLinearEquiv.unitsEquivAut ℝ (Units.mk0 (n : ℝ) (by exact_mod_cast hn))
-    convert (A.toPartialDiffeomorph (n := m)).isLocalDiffeomorphAt _ _ _ (x := t) (by simp)
-      using 1
-    ext t
-    simp [A, mul_comm]
-  have hcomp : (· ^ n : Circle → Circle) ∘ Circle.exp = Circle.exp ∘ fun t : ℝ ↦ (n : ℝ) * t :=
-    funext fun t ↦ (Circle.exp_natCast_mul t n).symm
+  let A := ContinuousLinearEquiv.unitsEquivAut ℝ (Units.mk0 (n : ℝ) (by exact_mod_cast hn))
+  have hmul := (A.toContDiffDiffeomorph m).isLocalDiffeomorph
+  have hcomp : (· ^ n : Circle → Circle) ∘ Circle.exp = Circle.exp ∘ A.toContDiffDiffeomorph m :=
+    funext fun t ↦ by simpa [A, mul_comm] using (Circle.exp_natCast_mul t n).symm
   have hexp := SymplecticGeometry.isLocalDiffeomorph_circleExp m
   intro z
   obtain ⟨t, rfl⟩ := Circle.exp_surjective z
