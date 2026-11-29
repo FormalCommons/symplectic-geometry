@@ -7,6 +7,8 @@ module
 
 public import SymplecticGeometry.Geometry.Symplectic.Hamiltonian.MomentMap.KempfNess.HolomorphicSlice
 public import SymplecticGeometry.Geometry.Lie.LeftTrivializedCurve.Deriv
+import SymplecticGeometry.Geometry.Symplectic.Hamiltonian.MomentMap.KempfNess.SliceRepresentation
+import SymplecticGeometry.Geometry.Manifold.GroupAction.TangentRepresentation.Curve
 
 /-!
 # The slice coordinate of a curve in the complex orbit of a zero of the moment map
@@ -17,7 +19,7 @@ chart at `x` in which `J` is constant, and `S` the complex orbit normal space at
 orbit of `p` is, for large times, `h t • e.symm (v t)` with `v t ∈ S` tending to `0`, as
 `SymplecticGeometry.exists_eventually_eq_expI_mul_smul_chart_symm` gives it for the flow of
 `-grad ‖μ‖²` (`SymplecticGeometry.exists_mem_orbit_maximalIntegralCurve`), with
-`h t = C.expI (α t) * C.toHom (exp (β t))`. This file carries out the first half of Step 4 of the
+`h t = C.expI (α t) * C.toHom (exp (β t))`. This file carries out Step 4 of the
 proof of Theorem 12.5 of [GeorgoulasRobbinSalamon2021]: for `t₀` large, the curve
 `k t = (h t₀)⁻¹ * (g t₀)⁻¹ * g t * h t` moves `e.symm (v t)` back to `e.symm (v t₀)`, so that
 `e.symm (v t) = (k t)⁻¹ • e.symm (v t₀)`, and differentiating this identity puts the
@@ -25,7 +27,9 @@ left-trivialized derivative of `k` in the isotropy algebra of `x` in `Gc`, in th
 `C.lieMap ξ + C.cplx (C.lieMap η)` with `ξ, η` in the isotropy algebra `𝔥` of `x` in `G`.
 The same computation gives the linear equation `v' = -(A_ξ v + J x (A_η v))` for the slice
 coordinate, where `A` is the linearized isotropy action (`TauCeti.isotropyLinearization`), and,
-as `k t₀ = 1`, `k` stays in the identity component of the stabilizer of `x` in `Gc`.
+as `k t₀ = 1`, `k` stays in the identity component of the stabilizer of `x` in `Gc`. Finally,
+`v t` is the image of `v t₀` under the differential at `x` of `(k t)⁻¹ • ·`, the tangent
+representation of `(k t)⁻¹`, so the slice coordinate stays in one orbit of that group.
 
 The pointwise step is
 `SymplecticGeometry.HasLeftTrivializedDerivOn.sliceOperator_apply_eq_zero_of_smul_eq`:
@@ -37,6 +41,15 @@ stays in the closed subspace `S`, so does `v'`, and
 `SymplecticGeometry.eventually_exists_isotropy_of_smul_eq` reads `ξ, η` off that kernel. The
 identity component is reached by
 `SymplecticGeometry.HasLeftTrivializedDerivOn.mem_ambientConnectedComponentOfOne_stabilizer`.
+For the last claim, the linearized isotropy action of `Gc` at
+`C.lieMap ξ + C.cplx (C.lieMap η)` is `A_ξ + J x ∘ A_η`
+(`SymplecticGeometry.IsComplexifiedAction.isotropyLinearization_of_coe_eq_lieMap_add_cplx_lieMap`),
+so `v' = -A^{Gc}_ζ v` with `ζ` the left-trivialized derivative of `k`, and the tangent
+representation along `k` carries `v t₀` to `v t`
+(`SymplecticGeometry.HasLeftTrivializedDerivOn.eq_mfderiv_inv_smul_apply_of_hasDerivWithinAt`,
+which shows that `t ↦ d(k t • ·)_x (v t)` has derivative `0`). This avoids uniqueness of
+solutions of the linear equation (Mathlib's `ODE_solution_unique_of_mem_Icc`), which would need
+a Lipschitz bound, while `ξ` and `η` are chosen at each time with no bound.
 
 ## Main results
 
@@ -49,6 +62,8 @@ identity component is reached by
   large, `k` has left-trivialized derivative `C.lieMap ξ + C.cplx (C.lieMap η)` with `ξ, η ∈ 𝔥`,
   lies in the identity component of the stabilizer of `x`, moves `e.symm (v t₀)` to
   `e.symm (v t)`, and `v' = -(A_ξ v + J x (A_η v))`.
+* `SymplecticGeometry.eventually_eq_mfderiv_inv_smul_apply_of_inv_smul_eq_smul_chart_symm`: for
+  `t₀` large and `t ≥ t₀`, moreover `v t = d((k t)⁻¹ • ·)_x (v t₀)`.
 
 ## References
 
@@ -251,5 +266,59 @@ theorem eventually_exists_isotropy_of_inv_smul_eq_smul_chart_symm
   have htT : t ∈ Ioi T := ht₀.trans_le ht
   exact ⟨hk'.mem_ambientConnectedComponentOfOne_stabilizer isPreconnected_Ioi hX ht₀
       (by simp [k]) htT, eq_inv_smul_iff.2 (hq t htT), (hξη t htT).2⟩
+
+
+/-- **The slice coordinate moves along one orbit of the complexified stabilizer** (Step 4 of the
+proof of Theorem 12.5 of [GeorgoulasRobbinSalamon2021]). In the setting of
+`SymplecticGeometry.eventually_exists_isotropy_of_inv_smul_eq_smul_chart_symm`, let
+`g, h : ℝ → Gc` and `v : ℝ → E'` be curves, with `v` tending to `0`, such that for every large
+enough `t` the curves are differentiable at `t`, `v t` lies in the complex orbit normal space at
+`x`, and `(g t)⁻¹ • p = h t • e.symm (v t)`.
+
+Then for every large enough `t₀`, with `k t = (h t₀)⁻¹ * (g t₀)⁻¹ * g t * h t`, and every
+`t ≥ t₀`: `k t` lies in the identity component of the stabilizer of `x` in `Gc`,
+`e.symm (v t) = (k t)⁻¹ • e.symm (v t₀)`, and `v t` is the image of `v t₀` under the differential
+at `x` of `(k t)⁻¹ • ·`, that is, under Tau Ceti's tangent representation
+(`TauCeti.tangentRepresentation`) of `(k t)⁻¹`. On the complex orbit normal space, this is
+`SymplecticGeometry.IsComplexifiedAction.sliceRepresentation`. -/
+theorem eventually_eq_mfderiv_inv_smul_apply_of_inv_smul_eq_smul_chart_symm
+    {C : LieComplexification I G IC Gc} {σ : SmoothTwoForm I' M}
+    {J : SmoothAlmostComplexStructure I' M} {μ : M → Module.Dual ℝ (GroupLieAlgebra I G)}
+    (hC : IsComplexifiedAction C J) (hμ : σ.IsEquivariantMomentMap fun x ↦ -μ x)
+    (hg : ∀ x (u w : TangentSpace I' x), ⟪u, w⟫ = σ.eval₂ x u (J x w)) {x : M}
+    (hσG : ∀ g ∈ stabilizer G x, SmoothForm.mpullback (fun y : M ↦ g • y)
+      (ContMDiffSMul.contMDiff_const_smul (I := I) g) σ = σ)
+    (hJG : ∀ g ∈ stabilizer G x, ∀ v : TangentSpace I' x,
+      mfderiv I' I' (fun y : M ↦ g • y) x (J x v) =
+        J (g • x) (mfderiv I' I' (fun y : M ↦ g • y) x v))
+    (hx : μ x = 0) (e : LinearizingChart G I' x)
+    (hJ : ∀ z ∈ e.chart.source, ∀ v : TangentSpace I' z,
+      mfderiv I' 𝓘(ℝ, E') e.chart z (J z v) = J x (mfderiv I' 𝓘(ℝ, E') e.chart z v))
+    {g h : ℝ → Gc} {v : ℝ → E'} {p : M} (hv : Filter.Tendsto v Filter.atTop (𝓝 0))
+    (hd : ∀ᶠ t in Filter.atTop, MDifferentiableAt 𝓘(ℝ) IC g t ∧
+      MDifferentiableAt 𝓘(ℝ) IC h t ∧ DifferentiableAt ℝ v t ∧
+      v t ∈ complexOrbitNormal I G J x ∧ (g t)⁻¹ • p = h t • e.chart.symm (v t)) :
+    ∀ᶠ t₀ in Filter.atTop, ∀ t ≥ t₀,
+      (h t₀)⁻¹ * (g t₀)⁻¹ * g t * h t ∈ (stabilizer Gc x).ambientConnectedComponentOfOne ∧
+      e.chart.symm (v t) = ((h t₀)⁻¹ * (g t₀)⁻¹ * g t * h t)⁻¹ • e.chart.symm (v t₀) ∧
+      v t = (mfderiv I' I' (fun y : M ↦ ((h t₀)⁻¹ * (g t₀)⁻¹ * g t * h t)⁻¹ • y) x :
+        E' →L[ℝ] E') (v t₀) := by
+  filter_upwards [eventually_exists_isotropy_of_inv_smul_eq_smul_chart_symm hC hμ hg hσG hJG hx e
+    hJ hv hd] with t₀ ⟨ξ, η, hk, H⟩
+  refine fun t ht ↦ ⟨(H t ht).1, (H t ht).2.1, ?_⟩
+  have hζ (u : ℝ) : C.lieMap (ξ u) + C.cplx (C.lieMap (η u)) ∈
+      (InfinitesimalAction.fundamental IC Gc I' M).isotropy x :=
+    add_mem (hC.lieMap_mem_isotropy (ξ u)) (hC.cplx_lieMap_mem_isotropy (η u))
+  -- `v` solves `v' = -A_ζ v` with `A_ζ = A_ξ + J x ∘ A_η`, so the tangent representation of
+  -- `k` carries `v t₀` to `v t`.
+  have hv := (hk.mono Icc_subset_Ici_self).eq_mfderiv_inv_smul_apply_of_hasDerivWithinAt
+    (fun u hu ↦ (stabilizer Gc x).ambientConnectedComponentOfOne_le (H u hu.1).1)
+    (fun u _ ↦ hζ u) (w := v) (fun u hu ↦ by
+      rw [hC.isotropyLinearization_of_coe_eq_lieMap_add_cplx_lieMap rfl]
+      exact (H u hu.1).2.2.hasDerivWithinAt) ⟨ht, le_rfl⟩
+  have hk₀ : ((h t₀)⁻¹ * (g t₀)⁻¹ * g t₀ * h t₀)⁻¹ * ((h t₀)⁻¹ * (g t₀)⁻¹ * g t * h t) =
+      (h t₀)⁻¹ * (g t₀)⁻¹ * g t * h t := by
+    simp
+  rwa [hk₀] at hv
 
 end SymplecticGeometry

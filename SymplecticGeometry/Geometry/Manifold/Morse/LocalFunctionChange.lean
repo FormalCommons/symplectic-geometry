@@ -46,8 +46,8 @@ This is Proposition 9.23 (a) of [CieliebakEliashberg2012], for the function alon
   Morse–Bott chart at an isolated critical point.
 * `TauCeti.IsManifoldNondegenerateCriticalPoint.
   exists_isCompact_family_eventuallyEq_one_sub_smul_add_smul`: at a nondegenerate critical point.
-* `TauCeti.BirthDeathChart.exists_isCompact_family_eventuallyEq_one_sub_smul_add_smul`: at the
-  centre of a birth–death chart.
+* `SymplecticGeometry.BirthDeathChart.exists_isCompact_family_eventuallyEq_one_sub_smul_add_smul`:
+  at the centre of a birth–death chart.
 
 ## References
 
@@ -228,6 +228,10 @@ theorem exists_isCompact_family_eventuallyEq_one_sub_smul_add_smul
 
 end IsManifoldNondegenerateCriticalPoint
 
+end TauCeti
+
+namespace SymplecticGeometry
+
 namespace BirthDeathChart
 
 /-- **Changing the function near the centre of a birth–death chart.** On a σ-compact Hausdorff
@@ -266,6 +270,6 @@ theorem exists_isCompact_family_eventuallyEq_one_sub_smul_add_smul [T2Space M]
 
 end BirthDeathChart
 
-end TauCeti
+end SymplecticGeometry
 
 end
