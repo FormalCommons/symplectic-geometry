@@ -8,6 +8,7 @@ module
 public import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.ModelHandle.Level
 public import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.SpecialShape
 
+import SymplecticGeometry.Analysis.Calculus.ContDiff.Prod
 import SymplecticGeometry.Analysis.Calculus.Deriv.StrictMonoExtension
 import SymplecticGeometry.Analysis.SpecialFunctions.SmoothTransition.Basic
 import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Hypersurface
@@ -43,7 +44,10 @@ is a smooth increasing function of it.
   `Real.exists_contDiff_monotone_eqOn_zero_Iic_deriv_pos_Ioo`, and last a leaf
   `u₃ ∈ (1, min u₂ (1 + σ))`: `Ω` is the set of points below `t₀` strictly above the leaf `u₃`,
   together with the points above the height `θ` of the gluing strictly inside the graph
-  `s = G t + u₃`. The clauses at a point come from
+  `s = G t + u₃`. The theorem exports `u₃` and this set `Ω₀` of the `(s, t)`-plane, whose
+  frontier in the quadrant is the leaf `u₃` below `t₀` and the graph from `t₀` on, where the
+  level is `-u₃`, and the bounds `min 64 a * t ≤ G t ≤ max 64 a * t` and
+  `s < max 64 a * γ ² + 1 + σ` on `Ω` up to the height `γ ²`. The clauses at a point come from
   `SymplecticGeometry.contDiffAt_glueShapeLevel`,
   `SymplecticGeometry.glueShapeLevel_eq_neg_one_iff_of_mem_exterior` and
   `SymplecticGeometry.glueShapeLevel_eq_glueShapeLevel_zero_snd`.
@@ -56,7 +60,9 @@ is a smooth increasing function of it.
   that of `exists_modelHandle_collar_level` less the closed set `{s ≤ 1, t ≤ e}` for a height
   `e` between the height `t'` of that theorem and `ρ 1 0 ²`, which `Ωext` does not meet; there
   `Ψ` is `H (0, t)`, and `f` comes from `ContDiffOn.exists_contDiff_deriv_pos_comp_eq` applied
-  to `t ↦ H (0, t)` and `√`.
+  to `t ↦ H (0, t)` and `√`. It leaves out the bound on `G`, and the bound on `Ω` below `γ ²`,
+  the leaf `u₃` and the clauses on `Ω₀`, which concern the open set of
+  `exists_modelHandle_collar_level`.
 
 ## References
 
@@ -72,8 +78,8 @@ namespace SymplecticGeometry
 
 variable {k m : ℕ}
 
-/-- A point of the collar `t < t₀`, `ρ v √s ² < t` or `θ < t`, `s < g t + v` around the leaf
-`v ≥ 1` is on or above the leaf `v` up to `t₀`. -/
+/-- A point of the closed collar `t ≤ t₀`, `ρ v √s ² ≤ t` or `θ ≤ t`, `s ≤ g t + v` around the
+leaf `v` is on or above the leaf `v` up to `t₀`. -/
 private theorem cylinderLeaf_sq_le_of_mem_collar {γ δ u₂ ε t₀ θ v : ℝ} {ρ T : ℝ → ℝ → ℝ}
     {g : ℝ → ℝ} (hδ : 0 < δ) (hδγ : δ < γ) (hv : v ∈ Icc (-64 * δ ^ 2) u₂) (hε : 0 ≤ ε)
     (hpos : ∀ u ∈ Icc (-64 * δ ^ 2) u₂, ∀ R, 0 < R → 0 < ρ u R)
@@ -85,13 +91,13 @@ private theorem cylinderLeaf_sq_le_of_mem_collar {γ δ u₂ ε t₀ θ v : ℝ}
     (hstd : ∀ u ∈ Icc (-64 * δ ^ 2) u₂, ∀ R, 0 ≤ R →
       (γ ≤ ρ u R ∨ 64 * γ ^ 2 + u ≤ R ^ 2) → ρ u R = √(R ^ 2 - u) / 8)
     (hg₆₄ : EqOn g (fun t ↦ 64 * t) (Iic t₀)) (hθ : γ ^ 2 < θ) {q : ℝ × ℝ} (hq₁ : 0 ≤ q.1)
-    (hq : q.2 < t₀ ∧ ρ v √q.1 ^ 2 < q.2 ∨ θ < q.2 ∧ q.1 < g q.2 + v) (ht : q.2 ≤ t₀) :
+    (hq : q.2 ≤ t₀ ∧ ρ v √q.1 ^ 2 ≤ q.2 ∨ θ ≤ q.2 ∧ q.1 ≤ g q.2 + v) (ht : q.2 ≤ t₀) :
     ρ v √q.1 ^ 2 ≤ q.2 := by
   rcases hq with ⟨-, h⟩ | ⟨hθq, h⟩
-  · exact h.le
+  · exact h
   · rw [hg₆₄ (mem_Iic.2 ht)] at h
     exact (cylinderLeaf_sq_le_iff hδ hδγ hv hε hpos hρu hρT hTu hstd₀ hstd hq₁
-      (by linarith)).2 h.le
+      (by linarith)).2 h
 
 /-- The closed outside of `Σ''` lies in the collar `t < t₀`, `ρ v √s ² < t` or `θ < t`,
 `s < g t + v` around a leaf `v > 1`. -/
@@ -158,8 +164,8 @@ private theorem neg_le_glueShapeLevel_and_lt_neg_one_iff_of_mem_collar
     have hv : v ∈ Icc (-64 * δ ^ 2) u₂ := ⟨by linarith, hvu₂⟩
     obtain ⟨hN₁, hN₂, -⟩ := neg_le_glueShapeLevel_and_lt_neg_iff_and_eq_neg_iff hδ hδγ hvu₂ hpos
       hρu hρT hTu hstd₀ hstd hH₀ hg₆₄ hχ₀ hχ₁ hu'' hu''u' hu'ε hu'₁ hv₁ hθ hq₁ hq₂ ht
-      (cylinderLeaf_sq_le_of_mem_collar hδ hδγ hv hε hpos hρu hρT hTu hstd₀ hstd hg₆₄ hθ hq₁ hq
-        ht)
+      (cylinderLeaf_sq_le_of_mem_collar hδ hδγ hv hε hpos hρu hρT hTu hstd₀ hstd hg₆₄ hθ hq₁
+        (hq.imp (fun h ↦ ⟨h.1.le, h.2.le⟩) fun h ↦ ⟨h.1.le, h.2.le⟩) ht)
     rw [hN₂, mem_modelHandleShapeExterior_iff_cylinderLeaf_one_sq_le hδ hδγ (hv₁.trans hvu₂) hε
       hpos hρu hρT hTu hstd₀ hstd hg₆₄ (by linarith) hq₁ hq₂ hρq ht, not_le]
     exact ⟨hN₁, Iff.rfl⟩
@@ -180,7 +186,8 @@ Cieliebak–Eliashberg, Theorem 4.2 (i)–(iii), and the function part of their 
 `γ' ² < t₁ < γ ²`, leaves `ρ` with all the properties that
 `SymplecticGeometry.exists_shapeFoliation_cylinder` gives for `γ'` at `δ`, among them
 `0 < ρ 1 0 < δ`, a radius `δ₁ > ρ 1 0` with `δ₁ ² < t₁`, a smooth `G` equal to `64 t` up to
-`t₁` and to `a t` from `γ ²` on, a function `H` of the shape coordinates `(s, t)` and an open
+`t₁` and to `a t` from `γ ²` on, with `min 64 a * t ≤ G t ≤ max 64 a * t` for `t ≥ 0`, a
+function `H` of the shape coordinates `(s, t)` and an open
 set `Ω` containing `Ωext = modelHandleExterior k m (ρ 1) t₁ G` with the following properties.
 Here `Ωext` is the set of the `p` with `t ≤ t₁` and `ρ 1 √s ≤ √t`, or with `t₁ ≤ t` and
 `s ≤ G t + 1`, and `Σ''` is the set of the `p` with `t ≤ t₁` and `ρ 1 √s = √t`, or with
@@ -191,7 +198,12 @@ at `p` is positive on the complex tangencies of its level; `H ∘ shape` agrees 
 the `p` whose shape coordinates lie in `modelHandleShapeHypersurface (ρ 1) t₁ G`; it is less
 than `-1` exactly when `p ∉ Ωext`; and if `s ≤ 1` and `t ≤ δ₁ ²`, its value is that of `H` at
 the point `(0, t)` of the axis. Moreover there is a height `t' < ρ 1 0 ²` such that at each
-point `(0, t)` of the axis with `t' < t`, `H` is smooth with `∂H/∂t > 0`. -/
+point `(0, t)` of the axis with `t' < t`, `H` is smooth with `∂H/∂t > 0`. Every `p ∈ Ω` with
+`t ≤ γ ²` has `s < max 64 a * γ ² + 1 + σ`. Last, there is a leaf `u₃ ∈ (1, min u₂ (1 + σ))`
+and a set `Ω₀` of the `(s, t)`-plane with `Ω = shape ⁻¹' Ω₀`, such that `H` is continuous at
+each point of the closure of `Ω₀` in the closed quadrant `0 ≤ s`, `0 ≤ t`, and equal to `-u₃`
+at each such point of the frontier of `Ω₀`; every `p ∈ Ω` has `ρ u₃ 0 ² < t`; and every `p`
+with `γ ² ≤ t` and `s < a t + u₃` lies in `Ω`. -/
 theorem exists_modelHandle_collar_level {a γ σ : ℝ} (ha : 1 < a) (hγ : 0 < γ) (hσ : 0 < σ) :
     ∀ᶠ δ in 𝓝[>] 0, ∃ γ' t₁ : ℝ, 0 < γ' ∧ δ < γ' ∧ γ' ^ 2 < t₁ ∧ t₁ < γ ^ 2 ∧
       ∃ u₂ > 1, u₂ < 1 + γ' ∧ ∃ ε > 0, ∃ σ₀ > 0, ∃ ρ T : ℝ → ℝ → ℝ,
@@ -215,6 +227,7 @@ theorem exists_modelHandle_collar_level {a γ σ : ℝ} (ha : 1 < a) (hγ : 0 < 
       ∃ δ₁ : ℝ, ρ 1 0 < δ₁ ∧ δ₁ ^ 2 < t₁ ∧
       ∃ G : ℝ → ℝ, ContDiff ℝ ∞ G ∧ EqOn G (fun t ↦ 64 * t) (Iic t₁) ∧
         EqOn G (fun t ↦ a * t) (Ici (γ ^ 2)) ∧
+        (∀ t, 0 ≤ t → min 64 a * t ≤ G t ∧ G t ≤ max 64 a * t) ∧
       ∃ H : ℝ × ℝ → ℝ, ∃ Ω : Set (EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m)),
         IsOpen Ω ∧ modelHandleExterior k m (ρ 1) t₁ G ⊆ Ω ∧
         (∀ p ∈ Ω,
@@ -226,10 +239,16 @@ theorem exists_modelHandle_collar_level {a γ σ : ℝ} (ha : 1 < a) (hγ : 0 < 
           (H (shape p) = -1 ↔ shape p ∈ modelHandleShapeHypersurface (ρ 1) t₁ G) ∧
           (H (shape p) < -1 ↔ p ∉ modelHandleExterior k m (ρ 1) t₁ G) ∧
           ((shape p).1 ≤ 1 → (shape p).2 ≤ δ₁ ^ 2 → H (shape p) = H (0, (shape p).2))) ∧
-        ∃ t' < ρ 1 0 ^ 2, ∀ t, t' < t →
-          ContDiffAt ℝ ∞ H (0, t) ∧ 0 < fderiv ℝ H (0, t) (0, 1) := by
+        (∃ t' < ρ 1 0 ^ 2, ∀ t, t' < t →
+          ContDiffAt ℝ ∞ H (0, t) ∧ 0 < fderiv ℝ H (0, t) (0, 1)) ∧
+        (∀ p ∈ Ω, (shape p).2 ≤ γ ^ 2 → (shape p).1 < max 64 a * γ ^ 2 + 1 + σ) ∧
+        ∃ u₃ ∈ Ioo 1 (min u₂ (1 + σ)), ∃ Ω₀ : Set (ℝ × ℝ), Ω = shape ⁻¹' Ω₀ ∧
+          (∀ q ∈ closure Ω₀, 0 ≤ q.1 → 0 ≤ q.2 →
+            ContinuousAt H q ∧ (q ∈ frontier Ω₀ → H q = -u₃)) ∧
+          (∀ p ∈ Ω, ρ u₃ 0 ^ 2 < (shape p).2) ∧
+          ∀ p, γ ^ 2 ≤ (shape p).2 → (shape p).1 < a * (shape p).2 + u₃ → p ∈ Ω := by
   -- First the height `t₀ < γ ²` and the function `G`, then `γ'` and `θ` below `t₀`.
-  obtain ⟨t₀, ⟨G, hG, hG₆₄, hGa, hG'⟩, ht₀, ht₀γ⟩ :=
+  obtain ⟨t₀, ⟨G, hG, hG₆₄, hGa, hG', hGb⟩, ht₀, ht₀γ⟩ :=
     ((eventually_exists_contDiff_eqOn_mul_Iic_eqOn_mul_Ici ha (by norm_num : (1 : ℝ) < 64)
       (pow_pos hγ 2)).and (Ioo_mem_nhdsGT (pow_pos hγ 2))).exists
   set γ' := √(t₀ / 2)
@@ -275,19 +294,39 @@ theorem exists_modelHandle_collar_level {a γ σ : ℝ} (ha : 1 < a) (hγ : 0 < 
       (hρ₀ u₃ hu₃₁.le hu₃₂.le)
   set Ω₀ : Set (ℝ × ℝ) :=
     {q | q.2 < t₀ ∧ ρ u₃ √q.1 ^ 2 < q.2} ∪ {q | θ < q.2 ∧ q.1 < G q.2 + u₃}
-  have hΩ₀ : IsOpen Ω₀ := by
-    have hc : Continuous fun q : ℝ × ℝ ↦ ρ u₃ √q.1 :=
-      (hρ3.comp_continuous Real.continuous_sqrt fun x ↦ Real.sqrt_nonneg x).comp continuous_fst
-    exact ((isOpen_lt continuous_snd continuous_const).inter
+  have hc : Continuous fun q : ℝ × ℝ ↦ ρ u₃ √q.1 :=
+    (hρ3.comp_continuous Real.continuous_sqrt fun x ↦ Real.sqrt_nonneg x).comp continuous_fst
+  have hΩ₀ : IsOpen Ω₀ :=
+    ((isOpen_lt continuous_snd continuous_const).inter
       (isOpen_lt (hc.pow 2) continuous_snd)).union
       ((isOpen_lt continuous_const continuous_snd).inter
         (isOpen_lt continuous_fst ((hG.continuous.comp continuous_snd).add continuous_const)))
+  -- The closure of `Ω₀` lies in the closed set given by the same inequalities, made weak.
+  have hcl : ∀ q ∈ closure Ω₀,
+      q.2 ≤ t₀ ∧ ρ u₃ √q.1 ^ 2 ≤ q.2 ∨ θ ≤ q.2 ∧ q.1 ≤ G q.2 + u₃ := fun q hq ↦
+    closure_minimal (s := Ω₀)
+      (t := {q | q.2 ≤ t₀ ∧ ρ u₃ √q.1 ^ 2 ≤ q.2} ∪ {q | θ ≤ q.2 ∧ q.1 ≤ G q.2 + u₃})
+      (union_subset_union (fun _ hq ↦ ⟨hq.1.le, hq.2.le⟩) (fun _ hq ↦ ⟨hq.1.le, hq.2.le⟩))
+      (((isClosed_le continuous_snd continuous_const).inter
+        (isClosed_le (hc.pow 2) continuous_snd)).union
+        ((isClosed_le continuous_const continuous_snd).inter
+          (isClosed_le continuous_fst ((hG.continuous.comp continuous_snd).add continuous_const))))
+      hq
   have hA0 := strictAntiOn_cylinderLeaf_sq_of_deriv_neg hpos hρu hρT₀ hTu le_rfl h1 h3 hu₃₁
   simp only [Real.sqrt_zero] at hA0
+  have hρδ : ρ 1 0 ^ 2 < δ ^ 2 := pow_lt_pow_left₀ hρ1 hρ1pos.le two_ne_zero
+  -- The leaf `u₃` does not decrease in `R`.
+  have hmono : MonotoneOn (ρ u₃) (Ici 0) := by
+    have hd : DifferentiableOn ℝ (ρ u₃) (Ioi 0) :=
+      (hρs.uncurry_left u₃ h3).differentiableOn (by simp)
+    exact monotoneOn_of_deriv_nonneg (convex_Ici 0) hρ3 (by rwa [interior_Ici])
+      fun R hR ↦ (hρc u₃ h3 R (by rwa [interior_Ici] at hR)).2.2
   refine ⟨γ', t₀, hγ', hδγ, by linarith, ht₀γ, u₂, hu₂, hu₂γ, ε, hε, σ₀, hσ₀, ρ, T, hρs, hρc,
     hTs, hρT, hTc, hstd₀, hstd, ⟨u₁, hu₁, hconst⟩, hρ1pos, hρ1, δ₁, hδ₁, by linarith, G, hG,
-    hG₆₄, hGa, glueShapeLevel φ G χ θ, shape ⁻¹' Ω₀, hΩ₀.preimage continuous_shape,
-    fun p hp ↦ ?_, fun p hp ↦ ?_, ρ u₃ 0 ^ 2, hA0, fun t ht ↦ ?_⟩
+    hG₆₄, hGa, fun t ht ↦ by rw [min_comm, max_comm]; exact hGb t ht,
+    glueShapeLevel φ G χ θ, shape ⁻¹' Ω₀, hΩ₀.preimage continuous_shape,
+    fun p hp ↦ ?_, fun p hp ↦ ?_, ⟨ρ u₃ 0 ^ 2, hA0, fun t ht ↦ ?_⟩, fun p hp ht ↦ ?_, u₃,
+    ⟨hu₃₁, lt_min hu₃₂ hu₃σ⟩, Ω₀, rfl, fun q hq hq₁ hq₂ ↦ ?_, fun p hp ↦ ?_, fun p ht hs ↦ ?_⟩
   · -- `Ωext ⊆ Ω`.
     exact mem_collar_of_mem_modelHandleShapeExterior hδ hδγ h3 hu₃₁ hε.le hpos hρu hρT₀ hTu
       hstd₀ hstd hG₆₄ (by linarith) hθt₀ (shape_fst_nonneg p) (shape_snd_nonneg p)
@@ -300,7 +339,7 @@ theorem exists_modelHandle_collar_level {a γ σ : ℝ} (ha : 1 < a) (hγ : 0 < 
     -- Up to `t₀`, the point is on or above the leaf `u₃`.
     have hle : (shape p).2 ≤ t₀ → ρ u₃ √(shape p).1 ^ 2 ≤ (shape p).2 :=
       cylinderLeaf_sq_le_of_mem_collar hδ hδγ h3 hε.le hpos hρu hρT₀ hTu hstd₀ hstd hG₆₄
-        (by linarith) hq₁ hp
+        (by linarith) hq₁ (hp.imp (fun h ↦ ⟨h.1.le, h.2.le⟩) fun h ↦ ⟨h.1.le, h.2.le⟩)
     have hq : ρ u₃ √(shape p).1 ^ 2 ≤ (shape p).2 ∨ θ < (shape p).2 := by
       rcases hp with ⟨-, h⟩ | ⟨hθp, -⟩
       · exact Or.inl h.le
@@ -337,6 +376,62 @@ theorem exists_modelHandle_collar_level {a γ σ : ℝ} (ha : 1 < a) (hγ : 0 < 
       hTu hstd₀ hstd hφ₀ hφ hG hG₆₄ hG' hχs hχ₀ hχ₁ (by linarith) hu''u' (by linarith)
       (by linarith) hθ hθt₀ le_rfl ((sq_nonneg _).trans ht.le) hq
     exact ⟨hc, hd₁⟩
+  · -- Below `γ ²`, `Ω` lies below the line `s = max 64 a * γ ² + u₃`.
+    have hq₁ := shape_fst_nonneg p
+    have hq₂ := shape_snd_nonneg p
+    have hm₀ : (64 : ℝ) ≤ max 64 a := le_max_left _ _
+    have hm : max 64 a * (shape p).2 ≤ max 64 a * γ ^ 2 :=
+      mul_le_mul_of_nonneg_left ht (by linarith)
+    have h64 : 64 * (shape p).2 ≤ max 64 a * (shape p).2 := mul_le_mul_of_nonneg_right hm₀ hq₂
+    have h64γ : 64 * γ ^ 2 ≤ max 64 a * γ ^ 2 := mul_le_mul_of_nonneg_right hm₀ (sq_nonneg γ)
+    rcases mem_preimage.1 hp with ⟨-, h⟩ | ⟨-, h⟩
+    · rcases cylinderLeaf_sq_eq_or_lt hδ hδγ h3 hε.le hpos hρu hρT₀ hTu hstd₀ hstd hq₁ with
+        ⟨-, h'⟩ | ⟨-, h'⟩
+      · rw [h'] at h
+        linarith
+      · linarith
+    · have := (hGb _ hq₂).2
+      rw [max_comm] at this
+      linarith
+  · -- On the closure of `Ω₀`, the glued level is smooth; on its frontier, which is the leaf
+    -- `u₃` below `t₀` and the graph `s = G t + u₃` from `t₀` on, it is `-u₃`.
+    have hle : q.2 ≤ t₀ → ρ u₃ √q.1 ^ 2 ≤ q.2 :=
+      cylinderLeaf_sq_le_of_mem_collar hδ hδγ h3 hε.le hpos hρu hρT₀ hTu hstd₀ hstd hG₆₄
+        (by linarith) hq₁ (hcl q hq)
+    have hq : ρ u₃ √q.1 ^ 2 ≤ q.2 ∨ θ < q.2 := by
+      rcases le_or_gt q.2 θ with h | h
+      · exact Or.inl (hle (by linarith))
+      · exact Or.inr h
+    obtain ⟨hcq, -⟩ := contDiffAt_glueShapeLevel hδ hδγ hu₃₂ hpos hρu hρT₀ hTu hstd₀ hstd hφ₀ hφ
+      hG hG₆₄ hG' hχs hχ₀ hχ₁ (by linarith) hu''u' (by linarith) (by linarith) hθ hθt₀ hq₁ hq₂ hq
+    refine ⟨hcq.continuousAt, fun hfr ↦ ?_⟩
+    rw [hΩ₀.frontier_eq] at hfr
+    obtain ⟨hq', hnot⟩ := hfr
+    simp only [Ω₀, mem_union, mem_ofPred_eq, not_or, not_and, not_lt] at hnot
+    obtain ⟨hnA, hnB⟩ := hnot
+    rcases lt_or_ge q.2 t₀ with ht | ht
+    · -- Below `t₀`, the point is on the leaf `u₃`.
+      exact (neg_le_glueShapeLevel_and_lt_neg_iff_and_eq_neg_iff hδ hδγ hu₃₂.le hpos hρu hρT₀
+        hTu hstd₀ hstd hφ₀ hG₆₄ hχ₀ hχ₁ (by linarith) hu''u' (by linarith) (by linarith) le_rfl
+        hθ hq₁ hq₂ ht.le (hle ht.le)).2.2.2 (le_antisymm (hle ht.le) (hnA ht))
+    · -- From `t₀` on, it is on the graph `s = G t + u₃`.
+      have hs : q.1 ≤ G q.2 + u₃ := by
+        rcases hcl q hq' with ⟨ht', h⟩ | ⟨-, h⟩
+        · rw [hG₆₄ (mem_Iic.2 ht')]
+          exact (cylinderLeaf_sq_le_iff hδ hδγ h3 hε.le hpos hρu hρT₀ hTu hstd₀ hstd hq₁
+            (by linarith)).1 h
+        · exact h
+      rw [glueShapeLevel_of_le φ G χ (by linarith)]
+      linarith [hnB (by linarith)]
+  · -- `Ω` lies above the height `ρ u₃ 0 ²`: below `θ` it is above the leaf `u₃`, which does
+    -- not decrease in `R`, and `ρ u₃ 0 ² < ρ 1 0 ² < θ`.
+    rcases mem_preimage.1 hp with ⟨-, h⟩ | ⟨hθp, -⟩
+    · exact (pow_le_pow_left₀ (hρ₀ u₃ hu₃₁.le hu₃₂.le 0 le_rfl)
+        (hmono (mem_Ici.2 le_rfl) (Real.sqrt_nonneg _) (Real.sqrt_nonneg _)) 2).trans_lt h
+    · linarith
+  · -- From `γ ²` on, `G t = a t`, so `p` lies in the part of `Ω` above `θ`.
+    refine mem_preimage.2 (mem_union_right _ ⟨by linarith, ?_⟩)
+    rwa [hGa (mem_Ici.2 ht)]
 
 /-- **The collar of the model handle** (Cieliebak–Eliashberg, Corollary 4.3, for the standard
 complex structure, with the hypersurface `Σ''` in place of the book's `Σ`). For `1 < a`, `0 < γ`,
@@ -344,7 +439,8 @@ complex structure, with the hypersurface `Σ''` in place of the book's `Σ`). Fo
 radius `δ` that is standard of slope `64` from `γ` on (`SymplecticGeometry.IsSurroundShape`),
 equal to `√(1 + 64 r²)` on `[γ, ∞)`; there are data `γ'`, `t₁`,
 `u₂`, `ε`, `σ₀`, `ρ`, `T`, `δ₁`, `G` with the properties that
-`SymplecticGeometry.exists_modelHandle_collar_level` gives them, a function `H` of the shape
+`SymplecticGeometry.exists_modelHandle_collar_level` gives them, except the bound on `G`, a
+function `H` of the shape
 coordinates `(s, t)`, and an open set `Ω` containing the closed outside
 `Ωext = modelHandleExterior k m (ρ 1) t₁ G` of `Σ''`, such that:
 * at each `p ∈ Ω`, the clauses of `SymplecticGeometry.exists_modelHandle_collar_level` hold:
@@ -407,8 +503,8 @@ theorem exists_modelHandle_collar {a γ σ : ℝ} (ha : 1 < a) (hγ : 0 < γ) (h
   filter_upwards [exists_modelHandle_collar_level (k := k) (m := m) ha hγ hσ,
     exists_convexShapeFamily_surround hγ 0, Ioo_mem_nhdsGT hγ] with δ hlev hfam hδγ
   obtain ⟨γ', t₁, hγ', hδγ', hγ't₁, ht₁γ, u₂, hu₂, hu₂γ, ε, hε, σ₀, hσ₀, ρ, T, hρs, hρc, hTs,
-    hρT, hTc, hstd₀, hstd, ⟨u₁, hu₁, hconst⟩, hρ10, hρ1δ, δ₁, hδ₁, hδ₁t₁, G, hG, hG₆₄, hGa, H, Ω,
-    hΩ, hΩext, hH, t', ht', hax⟩ := hlev
+    hρT, hTc, hstd₀, hstd, ⟨u₁, hu₁, hconst⟩, hρ10, hρ1δ, δ₁, hδ₁, hδ₁t₁, G, hG, hG₆₄, hGa, -, H,
+    Ω, hΩ, hΩext, hH, ⟨t', ht', hax⟩, -⟩ := hlev
   obtain ⟨χ, -, hχs, hχc, -, hχconv, -, hχstd, -, -, hχt, -, -, hχ1, hχ1'⟩ := hfam
   have h1 : (1 : ℝ) ∈ Icc (-8 * δ) 1 := ⟨by linarith [hδγ.1], le_rfl⟩
   -- Below the height `e`, between `t'` and `ρ 1 0 ²`, the points with `s ≤ 1` are taken out of

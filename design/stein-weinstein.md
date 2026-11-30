@@ -2087,12 +2087,12 @@ containing `ι '' closedBall 0 1`:
        neither `Ωext` nor `Ω` meets
        `{p | (1 + γ) ^ 2 ≤ s p ∧ t p < γ_e ^ 2}`: there `Ψ` is the inside
        function, which must be `Ψst`, so `e = id` on the values that
-       `Ψst` takes there. Neither bound is stated yet. The `G` that
+       `Ψst` takes there. `exists_modelHandle_collar_level` states the
+       bound on `Ω`. The `G` that
        `eventually_exists_contDiff_eqOn_mul_Iic_eqOn_mul_Ici` builds is
        `t ↦ t * (b + (a - b) * ψ t)` with `0 ≤ ψ ≤ 1`, so it lies between
        `min a b * t` and `max a b * t` for `t ≥ 0`. That lemma and
-       `exists_modelHandle_collar_level` then state this bound, and the
-       latter also the bound on `Ω` (step 7).
+       `exists_modelHandle_collar_level` state this bound (step 7).
     2. *One `g`.* `Ψst` is strictly plurisubharmonic at every point
        (`isStrictlyPlurisubharmonicAt_modelHandle`, as `1 < a`), so
        `g ∘ Ψst` is too for every `C²` function `g` with `0 < g'` and
@@ -2174,8 +2174,9 @@ containing `ι '' closedBall 0 1`:
        `H ∘ shape`) is `H (0, e)`, above `-u₃`. The open set
        `Ω = shape ⁻¹' Ω₀` of the former is bounded by the leaf `u₃` and
        the graph `s = G t + u₃`, where `H` is continuous with value
-       `-u₃`. So it has these properties, which its statement does not
-       yet export: there is `u₃ ∈ (1, 1 + σ)` such that
+       `-u₃`. So it has these properties, which its statement exports
+       with `Ω₀`: there is `u₃ ∈ (1, min u₂ (1 + σ))`, `u₂` being the
+       top of the range of leaves, such that
        (a) on the quadrant `{0 ≤ s, 0 ≤ t}`, `H` is continuous at each
        point of the closure of `Ω₀` and equals `-u₃` on its frontier, so
        that for every `c > -u₃` the set `{p ∈ Ω | c ≤ Hc p}` is closed

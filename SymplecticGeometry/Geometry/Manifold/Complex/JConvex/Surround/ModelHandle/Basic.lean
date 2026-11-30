@@ -38,8 +38,9 @@ variable, and Proposition 3.26 is not used.
 
 * `SymplecticGeometry.eventually_exists_contDiff_eqOn_mul_Iic_eqOn_mul_Ici`: for slopes
   `1 < b` and `1 < a` and `0 < L`, for every small enough `t₀ > 0` there is a smooth `g` equal to
-  `b t` on `(-∞, t₀]` and to `a t` on `[L, ∞)` with `1 < g' t + 2 min(g'' t, 0) t` for all
-  `t ≥ 0`. It is `g t = t (b + (a - b) ψ t)`, with `ψ` Tau Ceti's logarithmic cutoff
+  `b t` on `(-∞, t₀]` and to `a t` on `[L, ∞)` with `1 < g' t + 2 min(g'' t, 0) t` and
+  `min a b * t ≤ g t ≤ max a b * t` for all `t ≥ 0`. It is `g t = t (b + (a - b) ψ t)`, with
+  `ψ` Tau Ceti's logarithmic cutoff
   `TauCeti.logCutoffProfile t₀ L`, which is `0` up to `t₀` and `1` from `L` on. Then
   `g' = b + (a - b) (ψ + t ψ')` and `t g'' = (a - b) (2 t ψ' + t² ψ'')`. By
   `TauCeti.mul_deriv_logCutoffProfile_le` and
@@ -133,13 +134,14 @@ private theorem one_lt_add_add_two_mul_min {μ m c P Q c₀ c₁ Λ : ℝ} (hΛ 
 
 /-- **The separable interpolation between two slopes.** For slopes `1 < b` and `1 < a` and
 `0 < L`, for every small enough `t₀ > 0` there is a smooth `g : ℝ → ℝ` that is `b t` on
-`(-∞, t₀]`, is `a t` on `[L, ∞)`, and satisfies `1 < g' t + 2 min(g'' t, 0) t` for every
-`t ≥ 0`. -/
+`(-∞, t₀]`, is `a t` on `[L, ∞)`, and satisfies `1 < g' t + 2 min(g'' t, 0) t` and
+`min a b * t ≤ g t ≤ max a b * t` for every `t ≥ 0`. -/
 theorem eventually_exists_contDiff_eqOn_mul_Iic_eqOn_mul_Ici {a b L : ℝ} (ha : 1 < a)
     (hb : 1 < b) (hL : 0 < L) :
     ∀ᶠ t₀ in 𝓝[>] 0, ∃ g : ℝ → ℝ, ContDiff ℝ ∞ g ∧ EqOn g (fun t ↦ b * t) (Iic t₀) ∧
       EqOn g (fun t ↦ a * t) (Ici L) ∧
-      ∀ t, 0 ≤ t → 1 < deriv g t + 2 * min (iteratedDeriv 2 g t) 0 * t := by
+      (∀ t, 0 ≤ t → 1 < deriv g t + 2 * min (iteratedDeriv 2 g t) 0 * t) ∧
+      ∀ t, 0 ≤ t → min a b * t ≤ g t ∧ g t ≤ max a b * t := by
   obtain ⟨c₁, hc₁⟩ := exists_abs_sq_mul_deriv_deriv_logCutoffProfile_le
   set c := a - b
   set μ := min a b
@@ -162,24 +164,30 @@ theorem eventually_exists_contDiff_eqOn_mul_Iic_eqOn_mul_Ici {a b L : ℝ} (ha :
   have hψ₁ : Differentiable ℝ ψ := hψ.differentiable (by simp)
   have hψ₂ : Differentiable ℝ (deriv ψ) := by
     simpa using hψ.differentiable_iteratedDeriv 1 (by simp)
-  -- The function is `g t = t (b + c ψ t)`.
-  refine ⟨fun t ↦ t * (b + c * ψ t), contDiff_id.mul (contDiff_const.add (contDiff_const.mul hψ)),
-    fun t ht ↦ ?_, fun t ht ↦ ?_, fun t ht ↦ ?_⟩
-  · simp [ψ, logCutoffProfile_eq_zero_of_le h2 (mem_Iic.1 ht), mul_comm]
-  · simp only [ψ, logCutoffProfile_eq_one_of_ge ht₀₀ h2 (mem_Ici.1 ht), c]
-    ring
-  rw [deriv_mul_const_add_const_mul hψ₁, iteratedDeriv_two_mul_const_add_const_mul hψ₁ hψ₂,
-    mul_assoc, min_mul_of_nonneg _ _ ht, zero_mul]
   -- The main term `b + c ψ` lies between `a` and `b`.
-  have hmain : μ ≤ b + c * ψ t := by
+  have hmain : ∀ t, μ ≤ b + c * ψ t ∧ b + c * ψ t ≤ max a b := fun t ↦ by
     have := logCutoffProfile_nonneg ht₀₀ h2 t
     have := logCutoffProfile_le_one ht₀₀ h2 t
     have h₁ : μ ≤ a := min_le_left a b
     have h₂ : μ ≤ b := min_le_right a b
+    have h₃ : a ≤ max a b := le_max_left a b
+    have h₄ : b ≤ max a b := le_max_right a b
     simp only [c]
-    nlinarith
+    constructor <;> nlinarith
+  -- The function is `g t = t (b + c ψ t)`.
+  refine ⟨fun t ↦ t * (b + c * ψ t), contDiff_id.mul (contDiff_const.add (contDiff_const.mul hψ)),
+    fun t ht ↦ ?_, fun t ht ↦ ?_, fun t ht ↦ ?_, fun t ht ↦ ?_⟩
+  · simp [ψ, logCutoffProfile_eq_zero_of_le h2 (mem_Iic.1 ht), mul_comm]
+  · simp only [ψ, logCutoffProfile_eq_one_of_ge ht₀₀ h2 (mem_Ici.1 ht), c]
+    ring
+  rotate_left
+  · -- So `g t = t (b + c ψ t)` lies between `μ t` and `max a b * t`.
+    obtain ⟨h₁, h₂⟩ := hmain t
+    constructor <;> nlinarith
+  rw [deriv_mul_const_add_const_mul hψ₁, iteratedDeriv_two_mul_const_add_const_mul hψ₁ hψ₂,
+    mul_assoc, min_mul_of_nonneg _ _ ht, zero_mul]
   -- `t ψ'` and `t² ψ''` are `O(1 / Λ)`.
-  have H := one_lt_add_add_two_mul_min hΛ₀ hmain
+  have H := one_lt_add_add_two_mul_min hΛ₀ (hmain t).1
     (mul_nonneg ht (deriv_logCutoffProfile_nonneg ht₀₀ h2 t))
     (mul_deriv_logCutoffProfile_le ht₀₀ h4 t) (hc₁ ht₀₀ h4 t) hΛc
   convert H using 4
@@ -198,7 +206,7 @@ theorem eventually_exists_contDiff_isStrictlyPlurisubharmonicAt_sub_shape_fst {a
         IsStrictlyPlurisubharmonicAt (fun q ↦ g (shape q).2 - (shape q).1) p := by
   filter_upwards [eventually_exists_contDiff_eqOn_mul_Iic_eqOn_mul_Ici ha
     (by norm_num : (1 : ℝ) < 64)
-    (pow_pos hγ 2)] with t₀ ⟨g, hg, h₁, h₂, h⟩
+    (pow_pos hγ 2)] with t₀ ⟨g, hg, h₁, h₂, h, _⟩
   exact ⟨g, hg, h₁, h₂, h, fun p ↦ isStrictlyPlurisubharmonicAt_sub_shape_fst
     (hg.contDiffAt.of_le (by norm_num)) (h _ (shape_snd_nonneg p))⟩
 
