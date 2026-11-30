@@ -2525,6 +2525,123 @@ containing `ι '' closedBall 0 1`:
       `isShapeLevelMarginAt_iff_of_shapeGraphOverR` and
       `isShapeLevelMarginAt_iff_of_shapeGraph` (same file), about 350
       lines, blocked by the third.
+  - *The margin of Struwe's solutions (#12137; the book's Lemma 4.31,
+    the quantitative form of Lemma 4.15).* The leaves of the families of
+    14d5 are Struwe shapes near the radius `δ` (the leaves `ℓ ≥ C * δ`
+    of `exists_convexShapeFamily_struweShape_sqrt`, and the Struwe
+    pieces of the bridge and cutoff leaves), whichever way #12116
+    settles the families, so the statement is about a single
+    `struweShape δ K c` and does not mention the families.
+    - *Over `r`, in terms of `χ`.* In `Surround/ConvexShape/Margin.lean`,
+      next to the leaf forms: `isShapeLevelMarginAt_shapeGraph_iff`.
+      For `χ` `C²` at `r`, `0 < r`, `0 < χ r` and `0 < deriv χ r`,
+      writing `χ'`, `χ''` for the derivatives at `r`,
+      `IsShapeLevelMarginAt ε (shapeGraph χ) (χ r ^ 2, r ^ 2)` holds if
+      and only if
+      `2 * ε * χ' / r ≤ χ' / r - 1 / χ r` and
+      `2 * ε * (χ' ^ 3 + χ') / r ≤ χ'' + χ' ^ 3 / r - 1 / χ r`:
+      the two inequalities of `isConvexShapeAt_iff` (the book's (4.3)
+      and (4.4)) with margins relative to `χ' / r` and to
+      `(χ' ^ 3 + χ') / r`. It is `isShapeLevelMarginAt_iff_of_shapeGraph`
+      with `T' = r / (χ r * χ')` and the value of `T''` above: then
+      `t + s * T' ^ 2 = r ^ 2 * (1 + 1 / χ' ^ 2)`, the first right side
+      of the iff is `r ^ 3 / χ' ^ 3` times the right side of (4.4), the
+      second is `r ^ 2 * (1 + 1 / χ' ^ 2 + r * χ'' / χ' ^ 3)`, which is
+      larger (by `0 < χ r` and `0 < χ'`), so its inequality follows from
+      the first, and `ε ≤ 1` follows from the margin of (4.3), which
+      forces `ε < 1 / 2`. No sign of `ε` is needed. For the leaf
+      `√(1 + a * r ^ 2)` of #12136 it gives the margin
+      `(a - 1) / (2 * a)` of (4.3) at once.
+    - *Struwe's shape, pointwise.* In a new file
+      `Surround/StruweMargin.lean` (`SpecialShape.lean` has 1225 lines),
+      importing `SpecialShape.lean` and `ConvexShape/Margin.lean`.
+      `isShapeLevelMarginAt_struweShape_of_le`, the quantitative form of
+      `isConvexShapeAt_struweShape_of_lt`: for `0 < δ`, `1 ≤ K`,
+      `δ < r`, any `c`, `χ = struweShape δ K c` with `0 < χ r`, and
+      `L = log (r / δ)`, if
+      `r * √L ≤ (1 - 2 * ε) * χ r` and
+      `2 * r * √L ^ 3 ≤ (1 - 4 * ε * (1 + L)) * χ r`, then
+      `IsShapeLevelMarginAt ε (shapeGraph χ) (χ r ^ 2, r ^ 2)`. Proof:
+      the previous lemma, with `χ' = 1 / √L` (`deriv_struweShape`) and
+      `χ'' = -χ' ^ 3 / (2 * r)` (`iteratedDeriv_two_struweShape`), so
+      that `1 / χ' ^ 2 = L`; the first condition is the margin of (4.3)
+      divided by `χ' / r`, the second that of (4.4) multiplied by
+      `r / χ' ^ 3`, as the Struwe equation turns the right side of (4.4)
+      into `χ' ^ 3 / (2 * r) - 1 / χ r`. For `ε = 0` these are the
+      hypotheses of `isConvexShapeAt_struweShape_of_lt`, not strict.
+    - *Struwe's shape on an interval.*
+      `isShapeLevelMarginAt_struweShape_of_le_of_mem_Ioc`, the
+      quantitative form of `isConvexShapeAt_struweShape_of_le_of_mem_Ioc`
+      and of the book's Lemma 4.31: for `0 < δ`, `1 ≤ K`, any `c`,
+      `m ≤ struweShape δ K c δ`, `4 * R * √(log (R / δ)) ≤ 3 * m` and
+      `4 * R * √(log (R / δ)) ^ 3 ≤ m`, every `r ∈ Ioc δ R` has
+      `IsShapeLevelMarginAt (1 / (8 * (1 + log (R / δ))))
+      (shapeGraph (struweShape δ K c)) (struweShape δ K c r ^ 2, r ^ 2)`.
+      Proof: with `L = log (r / δ) ≤ log (R / δ)` and
+      `ε = 1 / (8 * (1 + log (R / δ)))`, `4 * ε * (1 + L) ≤ 1 / 2` and
+      `2 * ε ≤ 1 / 4`, and `m < struweShape δ K c r`
+      (`strictMonoOn_struweShape`), so the pointwise lemma applies, as in
+      the proof of the qualitative lemma. With `R = K * δ`,
+      `ε = 1 / (8 * (1 + log K))`.
+    - *No dependence on `δ`.* `ε` depends on `R / δ` only, and the
+      hypotheses are homogeneous of degree one in `(δ, R, m)`. Under
+      `struweShape_eq_mul_struweShape_one` they are those of `δ = 1`
+      with `R / δ`, `m / δ` and `c / δ`, and the predicate is unchanged
+      by that dilation, so the statement for `δ` is that for `δ = 1`.
+      The proof needs no rescaling: the two conditions of the pointwise
+      lemma are already dimensionless (`r / χ r` and `L`).
+    - *How `K` and `d` are tied to `γ`.* On the route of
+      `exists_modelSurround` the Struwe leaves near the cylinder are
+      the leaves `ℓ ≥ C * δ` of `exists_convexShapeFamily_struweShape_sqrt`,
+      which its statement gives as `c + struweShape δ 4 0`, that is
+      `struweShape δ 4 c` (`struweShape_add`), on `Icc δ (9 * δ / 2)`,
+      with `ℓ < F ℓ r` for `δ ≤ r`, so `m = ℓ ≥ C * δ`. Only the ratios
+      `R / δ` and `m / δ` enter the interval lemma. With `R = 9 * δ / 2`
+      it gives `ε = 1 / (8 * (1 + log (9 / 2)))` at every point of
+      `Ioo δ (9 * δ / 2)` (where `F ℓ` agrees with the Struwe shape near
+      the point), once `C` is at least the absolute constant
+      `18 * √(log (9 / 2)) ^ 3`, which is below `34`; the statement
+      holds for every `C` above its `C₀`, so the route takes
+      `C ≥ max C₀ 34`. So on this range `ε` is an absolute constant:
+      it depends neither on `γ` nor on `d` and `K`, and no bound
+      relating them to `γ` is needed.
+
+      The proof of that lemma builds these leaves with
+      `K = exp (4 / d ^ 2)`, `d` the slope of the linear part of
+      `exists_convexShapeFamily_sqrt`, as `struweShape δ K (ℓ + d * K * δ)`
+      on all of `Icc δ (3 * K * δ / 4)`. If #12116 needs the margin on
+      that whole piece, the interval lemma with `R = K * δ` gives
+      `ε = 1 / (8 * (1 + 4 / d ^ 2)) = d ^ 2 / (8 * (d ^ 2 + 4))`, at
+      least `d ^ 2 / 40` as `d < 1`, a power of `γ` only if `d` is at
+      least a power of `γ`. The proof of
+      `exists_isConvexShapeAt_eq_linear_eq_sqrt` (Lemma 4.19) takes `d`
+      above Remark 4.20's `b = min γ ((a - 1) / (a + 1) ^ 2) * (a - 1) / 16`,
+      but its statement, and that of `exists_convexShapeFamily_sqrt`,
+      give only `d ∈ Ioo 0 1`, and
+      `exists_convexShapeFamily_struweShape_sqrt` exports the piece only
+      up to `9 * δ / 2`. Exporting `b < d` and the longer piece is then
+      part of the route of #12116, which says whether it needs them.
+      `K` grows like `exp (c / γ ^ 2)` once `d` is of order `γ`, and the
+      radius `δ` decays at that rate: this does not touch `ε`, but
+      #12116 has to weigh it against the density condition above.
+    - *The qualitative lemmas stay.* `isConvexShapeAt_struweShape`,
+      `isConvexShapeAt_struweShape_of_lt` and
+      `isConvexShapeAt_struweShape_of_le_of_mem_Ioc` keep their
+      statements and proofs and are not made corollaries: their
+      inequalities are strict, which the margin forms with `ε = 0` do
+      not give, and their uses are on the qualitative route. The book's
+      Lemma 4.31 under the hypotheses of Lemma 4.15 (`c = 1 + d * K * δ`,
+      `m = 1 + d * δ`, `R = K * δ`) is an instance of the interval lemma
+      that no step uses, so it gets no statement of its own.
+    - *Building issues*, in order:
+      - `isShapeLevelMarginAt_shapeGraph_iff`
+        (`Surround/ConvexShape/Margin.lean`), about 100 lines, blocked
+        by the leaf forms (the fourth building issue of the previous
+        list).
+      - `isShapeLevelMarginAt_struweShape_of_le` and
+        `isShapeLevelMarginAt_struweShape_of_le_of_mem_Ioc`
+        (`Surround/StruweMargin.lean`), about 150 lines, blocked by the
+        first.
 
 - **The model handle on the manifold (issues 14d9–14d15).** Issue 14d
   places the model of `Surround/ModelHandle/` along the disc through
