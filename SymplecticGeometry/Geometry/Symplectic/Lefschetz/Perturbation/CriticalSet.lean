@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Symplectic.Lefschetz.Transversality.Derivative.CriticalPoints
+import SymplecticGeometry.Geometry.Manifold.Complex.DbarFunction
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.CauchyRiemann.Inv
 import SymplecticGeometry.Analysis.Normed.Group.Prod
 import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.SeparatedNet
@@ -169,11 +170,8 @@ theorem IsUniformlyTransverseQuotientDel.exists_eventually_le_rescaledDist_of_me
       one_pos hs₀ hs₁ ht₁] with k hk hck hηk a ha₀ ha₁ ha b hb hab
   by_cases hb₀ : (s k b).1 = 0
   · -- `b` is a zero of the first component, while that component is at least `η / 2` at `a`.
-    have hd : 1 * ‖J.delFunction (pencilQuotient k (s k)) a‖ ≤
-        ‖J.dbarFunction (pencilQuotient k (s k)) a‖ := by
-      rw [ha, ContinuousLinearMap.opNorm_zero, mul_zero]
-      exact ContinuousLinearMap.opNorm_nonneg _
-    have haη := hηk a ha₀ ha₁ hd
+    have haη := hηk a ha₀ ha₁
+      (J.mul_norm_delFunction_le_norm_dbarFunction_of_delFunction_eq_zero ha 1)
     calc 2 * min ρ (c / 2) ≤ c := by linarith [min_le_right ρ (c / 2)]
       _ ≤ rescaledDist I k a b := hck a b (by linarith) hb₀
   · -- Otherwise `b` is a zero of `∂f`, and the separation of those zeros applies.
@@ -218,17 +216,13 @@ theorem IsUniformlyTransverseQuotientDel.exists_eventually_finite_pencilCritical
     IsUniformlyTransversePair.eventually_le_norm_of_mul_norm_oneZeroPart_le D hJ hα hρ₀ hη
       one_pos hs₀' hs₁' ht₁.swap]
     with k hk₁ hk₂ hcBk hη₁ hη₂
-  -- At a zero of `∂`, `∂̄` dominates trivially, with `κ = 1`.
-  have hd : ∀ {f : M → ℂ} {a : M}, J.delFunction f a = 0 →
-      1 * ‖J.delFunction f a‖ ≤ ‖J.dbarFunction f a‖ := fun ha ↦ by
-    rw [ha, ContinuousLinearMap.opNorm_zero, mul_zero]
-    exact ContinuousLinearMap.opNorm_nonneg _
   have hη_mem : ∀ a ∈ pencilCriticalSet J k (s k), η ≤ ‖s k a‖ := by
     intro a ha
     rcases mem_pencilCriticalSet_iff.1 ha with ⟨ha₀, ha₁, ha⟩ | ⟨ha₀, ha₁, ha⟩
-    · exact hη₁ a ha₀ ha₁ (hd ha)
+    · exact hη₁ a ha₀ ha₁ (J.mul_norm_delFunction_le_norm_dbarFunction_of_delFunction_eq_zero ha 1)
     · simpa only [Prod.norm_swap] using
-        hη₂ a ha₀ (by simpa only [Prod.norm_swap, Prod.fst_swap] using ha₁) (hd ha)
+        hη₂ a ha₀ (by simpa only [Prod.norm_swap, Prod.fst_swap] using ha₁)
+          (J.mul_norm_delFunction_le_norm_dbarFunction_of_delFunction_eq_zero ha 1)
   have hpair : (pencilCriticalSet J k (s k)).Pairwise
       (fun a b ↦ 2 * min ρ₁ ρ₂ ≤ rescaledDist I k a b) := by
     intro a ha b hb hab
