@@ -1207,6 +1207,7 @@ def modelHandleExterior (k m : ℕ) (ρ₁ : ℝ → ℝ) (t₁ : ℝ) (G : ℝ 
   {p | (shape p).2 ≤ t₁ ∧ ρ₁ √(shape p).1 ≤ √(shape p).2 ∨
     t₁ ≤ (shape p).2 ∧ (shape p).1 ≤ G (shape p).2 + 1}
 
+/-- Membership in the closed outside of `Σ''`, in the shape coordinates of the point. -/
 theorem mem_modelHandleExterior {ρ₁ G : ℝ → ℝ} {t₁ : ℝ}
     {p : EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m)} :
     p ∈ modelHandleExterior k m ρ₁ t₁ G ↔
