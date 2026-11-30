@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import Mathlib.LinearAlgebra.Matrix.Dual
+public import Mathlib.LinearAlgebra.QuadraticForm.Basic
 public import Mathlib.Topology.Algebra.Module.FiniteDimensionBilinear
 public import TauCeti.Geometry.Manifold.Morse.Basic
 public import TauCeti.Geometry.Manifold.Morse.Index
@@ -13,6 +14,8 @@ import SymplecticGeometry.Analysis.Complex.HolomorphicQuadratic
 import SymplecticGeometry.Analysis.Complex.RealFunctional
 import Mathlib.Analysis.Calculus.Deriv.Shift
 import Mathlib.Analysis.Calculus.DSlope
+import Mathlib.Analysis.Complex.Polynomial.Basic
+import Mathlib.LinearAlgebra.QuadraticForm.AlgClosed
 import TauCeti.Analysis.Analytic.Inverse
 import TauCeti.Analysis.Complex.BranchLogRoot
 
@@ -40,6 +43,8 @@ about it that the rest of the theory uses.
   derivative of `quadric` is onto `ℂ`, so `0` is its only critical point.
 * `SymplecticGeometry.LefschetzModel.isInvertible_fderiv_fderiv_quadric`: the complex Hessian
   of `quadric` is nondegenerate (at every point, in particular at `0`).
+* `SymplecticGeometry.LefschetzModel.exists_linearEquiv_quadric_comp`: a complex quadratic form on
+  `ℂ²` with separating associated bilinear form is `quadric ∘ A` for a linear automorphism `A`.
 * `SymplecticGeometry.LefschetzModel.manifoldMorseIndex_re_mul_quadric`: for `c ≠ 0`, the
   point `0` is a nondegenerate critical point of `z ↦ Re (c * quadric z)`, of Morse index `2`.
 * `SymplecticGeometry.LefschetzModel.manifoldMorseIndex_comp_quadric`: the same for `ν ∘ quadric`,
@@ -57,6 +62,10 @@ critical point is nondegenerate by
 `ν`, Tau Ceti's `TauCeti.hessianQuadraticForm_comp_eq_fderiv_comp` replaces `ν` by its derivative
 at `0`, since the quadric is critical there, and that derivative is `t ↦ Re (c * t)` by
 `ContinuousLinearMap.exists_apply_eq_re_mul`.
+
+The normal form comes from Mathlib's `QuadraticForm.equivalent_weightedSumSquares_of_isAlgClosed`:
+over an algebraically closed field, a quadratic form with separating associated bilinear form is
+equivalent to the sum of squares `QuadraticMap.weightedSumSquares ℂ 1`.
 
 The reparametrisation adapts the proof of Tau Ceti's
 `AnalyticAt.exists_openPartialHomeomorph_sub_eq_pow` from one variable to the quadric on `ℂ²`.
@@ -161,6 +170,19 @@ theorem fderiv_fderiv_quadric (z : Fin 2 → ℂ) :
   rw [quadric_eq_quadricForm_apply_self, quadricForm.fderiv_fderiv_apply_self, quadricForm_flip]
   ext v w
   simp [two_mul]
+
+/-- **Normal form of a nondegenerate complex quadratic form.** A complex quadratic form `Q` on
+`ℂ²` whose associated bilinear form is separating is the quadric in suitable linear coordinates:
+`Q = quadric ∘ A` for a complex-linear automorphism `A` of `ℂ²`. -/
+theorem exists_linearEquiv_quadric_comp (Q : QuadraticForm ℂ (Fin 2 → ℂ))
+    (hQ : (QuadraticMap.associated Q).SeparatingLeft) :
+    ∃ A : (Fin 2 → ℂ) ≃ₗ[ℂ] (Fin 2 → ℂ), ⇑Q = quadric ∘ A := by
+  have h := Q.equivalent_weightedSumSquares_of_isAlgClosed hQ
+  rw [Module.finrank_fin_fun] at h
+  obtain ⟨e⟩ := h
+  refine ⟨e.toLinearEquiv, funext fun v ↦ ?_⟩
+  rw [Function.comp_apply, ← e.map_app v, QuadraticMap.weightedSumSquares_apply]
+  simp [quadric_def, Fin.sum_univ_two, sq]
 
 /-- The only critical point of the quadric is the origin. -/
 theorem fderiv_quadric_eq_zero_iff {z : Fin 2 → ℂ} : fderiv ℂ quadric z = 0 ↔ z = 0 := by

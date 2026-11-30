@@ -478,7 +478,7 @@ theorem exists_correction_of_separated [T2Space M] [I.Boundaryless] [Preconnecte
       ∀ᶠ k : ℕ in Filter.atTop, ∀ (T : Finset M) (R : ℝ), 0 ≤ R →
         (∀ (y : M) (ρ : ℝ), 0 ≤ ρ →
           ((T.filter fun x ↦ rescaledDist I k x y ≤ ρ).card : ℝ) ≤ C₀ * (1 + ρ) ^ m) →
-        (∀ x ∈ T, ∀ x' ∈ T, x ≠ x' → R ≤ rescaledDist I k x x') →
+        (T : Set M).Pairwise (fun x x' ↦ R ≤ rescaledDist I k x x') →
         ∀ s : Π y, PowerBundle P k y,
         (∀ y, ContDiffAt ℝ 2 (D.reading k y s) 0 ∧ ContDiffAt ℝ 1 (D.dbarReading k y s) 0) →
         (∀ y, D.jetNorm k 2 s y ≤ B ∧ D.dbarJetNorm k 1 s y ≤ B * (k : ℝ) ^ (-1 / 2 : ℝ)) →
@@ -543,7 +543,7 @@ private theorem exists_forall_le_transversalityQuantity_of_coloring [∀ y, None
     (hδ0 : ∀ j, 0 < δ j) (hδ : ∀ j, δ j ≤ 1) (hold : ∀ j, b (j + 1) ≤ b j - C₁ * δ j)
     (hnew : ∀ j < N,
       b (j + 1) ≤ δ j / Real.log (1 / δ j) ^ p / 4 - C₂ * δ j * Real.exp (-c₂ * R ^ 2))
-    (hsep : ∀ x ∈ S, ∀ x' ∈ S, x ≠ x' → c x = c x' → R ≤ rescaledDist I k x x')
+    (hsep : (S : Set M).Pairwise fun x x' ↦ c x = c x' → R ≤ rescaledDist I k x x')
     (hsm : ∀ (U : Finset M) (w : M → EuclideanSpace ℂ (Option ι)) (y : M),
       ContDiffAt ℝ ∞ (D.reading k y (∑ x ∈ U, D.affinePeakSection k x (w x))) 0 ∧
         ContDiffAt ℝ ∞ (D.dbarReading k y (∑ x ∈ U, D.affinePeakSection k x (w x))) 0)
@@ -551,7 +551,7 @@ private theorem exists_forall_le_transversalityQuantity_of_coloring [∀ y, None
       D.jetNorm k 2 (∑ x ∈ U, D.affinePeakSection k x (w x)) y ≤ B ∧
         D.dbarJetNorm k 2 (∑ x ∈ U, D.affinePeakSection k x (w x)) y ≤
           B * (k : ℝ) ^ (-1 / 2 : ℝ))
-    (hcorr : ∀ j < N, ∀ T ⊆ S, (∀ x ∈ T, ∀ x' ∈ T, x ≠ x' → R ≤ rescaledDist I k x x') →
+    (hcorr : ∀ j < N, ∀ T ⊆ S, (T : Set M).Pairwise (fun x x' ↦ R ≤ rescaledDist I k x x') →
       ∀ s : Π y, PowerBundle P k y,
       (∀ y, ContDiffAt ℝ 2 (D.reading k y s) 0 ∧ ContDiffAt ℝ 1 (D.dbarReading k y s) 0) →
       (∀ y, D.jetNorm k 2 s y ≤ B ∧ D.dbarJetNorm k 1 s y ≤ B * (k : ℝ) ^ (-1 / 2 : ℝ)) →
@@ -569,7 +569,7 @@ private theorem exists_forall_le_transversalityQuantity_of_coloring [∀ y, None
   classical
   obtain ⟨w, hw, hlow⟩ := exists_forall_le_sub_sum_of_coloring (D.affinePeakSection k)
     (transversalityQuantity J α k) (fun x ↦ (D.chart k x).symm '' closedBall 0 1)
-    (fun x x' ↦ R ≤ rescaledDist I k x x') c (u₀ := 0)
+    c (u₀ := 0)
     (e := fun j ↦ C₁ * δ j) hδ0 (fun j _ ↦ hold j) hnew
     hsep
     (fun j hj T hT hsepT U hUS w hw ↦ by
@@ -618,13 +618,13 @@ theorem exists_eventually_forall_le_of_coloring [CompactSpace M] [T2Space M]
         ∀ T : Finset M, (∀ (y : M) (ρ : ℝ), 0 ≤ ρ →
           ((T.filter fun x ↦ rescaledDist I k x y ≤ ρ).card : ℝ) ≤
             C₀ * (1 + ρ) ^ Module.finrank ℝ (StdSpace ι)) →
-        (∀ x ∈ T, ∀ x' ∈ T, x ≠ x' → R ≤ rescaledDist I k x x') → Φ j k T) →
+        (T : Set M).Pairwise (fun x x' ↦ R ≤ rescaledDist I k x x') → Φ j k T) →
       (∀ᶠ k : ℕ in Filter.atTop, ∀ S : Finset M, (∀ (y : M) (ρ : ℝ), 0 ≤ ρ →
           ((S.filter fun x ↦ rescaledDist I k x y ≤ ρ).card : ℝ) ≤
             C₀ * (1 + ρ) ^ Module.finrank ℝ (StdSpace ι)) →
         ∀ N ≤ ⌈C₀ * R ^ Module.finrank ℝ (StdSpace ι)⌉₊, ∀ c : M → Fin N,
-        (∀ x ∈ S, ∀ x' ∈ S, x ≠ x' → c x = c x' → R ≤ rescaledDist I k x x') →
-        (∀ j < N, ∀ T ⊆ S, (∀ x ∈ T, ∀ x' ∈ T, x ≠ x' → R ≤ rescaledDist I k x x') →
+        (S : Set M).Pairwise (fun x x' ↦ c x = c x' → R ≤ rescaledDist I k x x') →
+        (∀ j < N, ∀ T ⊆ S, (T : Set M).Pairwise (fun x x' ↦ R ≤ rescaledDist I k x x') →
           Φ j k T) →
         ∃ w : M → W, Ψ k S w ∧
           ∀ x ∈ S, ∀ z ∈ closedBall (0 : StdSpace ι) r, b N ≤ Q k S w ((D.chart k x).symm z)) →

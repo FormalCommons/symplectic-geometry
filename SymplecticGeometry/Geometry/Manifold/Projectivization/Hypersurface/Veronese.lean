@@ -6,7 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Manifold.Projectivization.Hypersurface.Basic
-import SymplecticGeometry.Geometry.Manifold.Instances.Projectivization
+import TauCeti.Geometry.Manifold.LocalDiffeomorph.Basic
 import SymplecticGeometry.Geometry.Manifold.SmoothEmbedding.Pullback
 import SymplecticGeometry.Geometry.Manifold.SmoothEmbedding.RestrictScalars
 import SymplecticGeometry.LinearAlgebra.Pi.LinearForm
@@ -317,7 +317,10 @@ theorem isImmersion_coe_veroneseAffine {r : ℕ∞ω} (hr : 1 ≤ r) :
   rw [coe_veroneseAffine_eq_comp]
   refine X.veroneseAffineHomeomorph.symm.isImmersion_comp_pullbackChartedSpace_iff.2 ?_
   refine isImmersion_isLocalDiffeomorphAt_comp (fun x ↦ ?_) ?_
-  · exact isLocalDiffeomorphAt_affineChart (X.veroneseMap_mem_affineOpen_iff.2 x.property) r
+  · rw [← coe_affineOpenPartialHomeomorph]
+    exact (affineOpenPartialHomeomorph _).isLocalDiffeomorphAt_of_mem_maximalAtlas
+      (affineOpenPartialHomeomorph_mem_maximalAtlas _)
+      (by simpa using X.veroneseMap_mem_affineOpen_iff.2 x.property)
   · exact isImmersion_comp_isLocalDiffeomorph isLocalDiffeomorph_subtype_val
       (X.isImmersion_veroneseMap hr)
 

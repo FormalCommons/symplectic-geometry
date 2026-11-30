@@ -70,14 +70,14 @@ points, then there is such a finite set `S` with every point of `α` at `d` less
 point of `S`. -/
 theorem exists_separated_forall_exists_lt {d : α → α → β} (hd : ∀ x y, d x y = d y x) {r : β}
     (hr : ∀ x, d x x < r) {K : ℕ}
-    (hK : ∀ S : Finset α, (∀ x ∈ S, ∀ x' ∈ S, x ≠ x' → r ≤ d x x') → #S ≤ K) :
-    ∃ S : Finset α, (∀ x ∈ S, ∀ x' ∈ S, x ≠ x' → r ≤ d x x') ∧ ∀ y, ∃ x ∈ S, d x y < r := by
+    (hK : ∀ S : Finset α, (S : Set α).Pairwise (fun x x' ↦ r ≤ d x x') → #S ≤ K) :
+    ∃ S : Finset α, (S : Set α).Pairwise (fun x x' ↦ r ≤ d x x') ∧ ∀ y, ∃ x ∈ S, d x y < r := by
   let U : SetRel α α := {p | d p.1 p.2 < r}
   have : U.IsRefl := ⟨fun x ↦ by simpa [U] using hr x⟩
   have : U.IsSymm := ⟨fun x y h ↦ by simpa [U, hd x y] using h⟩
   have hsep (S : Finset α) :
-      U.IsSeparated (S : Set α) ↔ ∀ x ∈ S, ∀ x' ∈ S, x ≠ x' → r ≤ d x x' := by
-    simp [SetRel.IsSeparated, Set.Pairwise, U]
+      U.IsSeparated (S : Set α) ↔ (S : Set α).Pairwise fun x x' ↦ r ≤ d x x' := by
+    simp only [SetRel.IsSeparated, U, Set.mem_ofPred_eq, not_lt]
   obtain ⟨S, hS, hcov⟩ := SetRel.exists_finset_isSeparated_isCover (U := U) (K := K)
     fun S h ↦ hK S ((hsep S).1 h)
   refine ⟨S, (hsep S).1 hS, fun y ↦ ?_⟩
