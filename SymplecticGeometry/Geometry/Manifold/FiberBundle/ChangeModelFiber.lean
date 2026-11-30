@@ -11,7 +11,6 @@ public import SymplecticGeometry.Topology.FiberBundle.Trivialization
 public import SymplecticGeometry.Geometry.Manifold.FiberBundle.MapFiber
 import SymplecticGeometry.Geometry.Manifold.ContMDiff.Opens
 import SymplecticGeometry.Logic.Equiv.Prod
-import TauCeti.Geometry.Manifold.ContMDiff.Subtype
 import TauCeti.Topology.FiberBundle.Trivialization
 /-!
 # Smoothness after a change of the model fibre
@@ -185,6 +184,7 @@ variable {EF : Type*} [NormedAddCommGroup EF] [NormedSpace 𝕜 EF]
   {U : TopologicalSpace.Opens B} (hU : (U : Set B) ⊆ e.baseSet) (Φ : U × F ≃ₜ U × F)
   (hΦ : ∀ q, (Φ q).1 = q.1)
 
+open Classical in
 /-- Let `e` be a trivialization that is `C^n` on its source, and `Φ` a homeomorphism of `U × F`
 over an open set `U` of its base set. If `Φ` is `C^n`, then `e` followed by `Φ` is `C^n` on its
 source. -/
@@ -192,24 +192,19 @@ theorem contMDiffOn_transFiberwiseHomeomorph (he : ContMDiffOn I (J.prod IF) n e
     (hΦs : ContMDiff (J.prod IF) (J.prod IF) n Φ) :
     ContMDiffOn I (J.prod IF) n (e.transFiberwiseHomeomorph hU Φ hΦ)
       (e.transFiberwiseHomeomorph hU Φ hΦ).source := by
-  let W : TopologicalSpace.Opens P := ⟨f ⁻¹' U, by
-    rw [← transFiberwiseHomeomorph_source e hU Φ hΦ]
-    exact (e.transFiberwiseHomeomorph hU Φ hΦ).open_source⟩
-  have hWe (w : W) : (w : P) ∈ e.source := e.mem_source.2 (hU w.property)
-  -- On `W`, `e` followed by `Φ` is `w ↦ (f w, (e w).2)`, then `Φ`, then the inclusion
-  -- `U × F → B × F`.
-  have hf : ContMDiff I J n fun w : W ↦ f w :=
-    ((contMDiff_fst.comp_contMDiffOn he).comp_contMDiff contMDiff_subtypeVal hWe).congr
-      fun w ↦ (e.coe_fst' (hU w.property)).symm
-  have hk : ContMDiff I (J.prod IF) n fun w : W ↦ ((⟨f w, w.property⟩ : U), (e w).2) :=
-    ((TauCeti.ContMDiff.subtypeVal_comp_iff U _).1 hf).prodMk
-      (e.contMDiff_snd_subtypeVal he fun _ hw ↦ hWe ⟨_, hw⟩)
-  have h : ContMDiff I (J.prod IF) n fun w : W ↦ e.transFiberwiseHomeomorph hU Φ hΦ w :=
-    ((contMDiff_subtypeVal.prodMap contMDiff_id).comp (hΦs.comp hk)).congr fun w ↦ by
-      rw [transFiberwiseHomeomorph_apply _ _ _ _ (y := (w : P)) w.property]
-      exact Prod.ext (congrArg Subtype.val (hΦ (⟨f w, w.property⟩, (e w).2))).symm rfl
+  -- Extend `Φ`, read in `B × F`, to all of `B × F`: it is `C^n` on `U ×ˢ univ`, and `e`
+  -- maps `f ⁻¹' U` into that set.
+  have hG := ((contMDiff_subtypeVal.prodMap contMDiff_id).comp hΦs).contMDiffOn_opens_prod_of_eq
+    (f := fun q : B × F ↦ if h : q.1 ∈ U then (q.1, (Φ (⟨q.1, h⟩, q.2)).2) else q)
+    fun x hx y ↦ by
+      rw [dite_eq_left_of_eq_true (eq_true hx)]
+      exact Prod.ext (congrArg Subtype.val (hΦ (⟨x, hx⟩, y))).symm rfl
   rw [transFiberwiseHomeomorph_source]
-  exact contMDiff_subtype_iff.1 h
+  refine (hG.comp (he.mono (t := f ⁻¹' U) fun y (hy : f y ∈ U) ↦ e.mem_source.2 (hU hy))
+    fun y (hy : f y ∈ U) ↦ ⟨(e.coe_fst' (hU hy)).symm ▸ hy, mem_univ _⟩).congr
+    fun y (hy : f y ∈ U) ↦ ?_
+  rw [transFiberwiseHomeomorph_apply _ _ _ _ hy, Function.comp_apply]
+  simp only [e.coe_fst' (hU hy), dite_eq_left hy]
 
 /-- Let `e` be a trivialization whose inverse is `C^n` on its target, and `Φ` a homeomorphism of
 `U × F` over an open set `U` of its base set. If the inverse of `Φ` is `C^n`, then the inverse
@@ -220,22 +215,14 @@ theorem contMDiffOn_transFiberwiseHomeomorph_symm
     ContMDiffOn (J.prod IF) I n
       (e.transFiberwiseHomeomorph hU Φ hΦ).toOpenPartialHomeomorph.symm
       (e.transFiberwiseHomeomorph hU Φ hΦ).target := by
-  let V : TopologicalSpace.Opens (B × F) := ⟨(U : Set B) ×ˢ univ, U.isOpen.prod isOpen_univ⟩
-  -- On `V`, the inverse is `q ↦ (q.1, q.2) ∈ U × F`, then `Φ⁻¹`, then the inverse of `e`.
-  have hk : ContMDiff (J.prod IF) (J.prod IF) n
-      fun q : V ↦ ((⟨q.val.1, q.property.1⟩ : U), q.val.2) :=
-    ((TauCeti.ContMDiff.subtypeVal_comp_iff U _).1
-      (contMDiff_fst.comp contMDiff_subtypeVal)).prodMk (contMDiff_snd.comp contMDiff_subtypeVal)
-  have h : ContMDiff (J.prod IF) I n fun q : V ↦
-      (e.transFiberwiseHomeomorph hU Φ hΦ).toOpenPartialHomeomorph.symm q :=
-    ((e.contMDiff_symm_val_prod he hU).comp (hΦs.comp hk)).congr fun q ↦ by
-      have hΦ' (q : U × F) : (Φ.symm q).1 = q.1 := by
-        rw [← Homeomorph.coe_symm_toEquiv]
-        exact Equiv.fst_symm_apply_of_forall_fst_apply hΦ q
-      rw [Function.comp_apply, Function.comp_apply, hΦ',
-        transFiberwiseHomeomorph_symm_apply _ _ _ _ q.property.1]
+  have hΦ' (q : U × F) : (Φ.symm q).1 = q.1 := by
+    rw [← Homeomorph.coe_symm_toEquiv]
+    exact Equiv.fst_symm_apply_of_forall_fst_apply hΦ q
+  -- On `U × F`, the inverse is `Φ⁻¹` followed by the inverse of `e`.
   rw [transFiberwiseHomeomorph_target]
-  exact contMDiff_subtype_iff.1 h
+  exact ((e.contMDiff_symm_val_prod he hU).comp hΦs).contMDiffOn_opens_prod_of_eq
+    fun x hx y ↦ by
+      rw [Function.comp_apply, hΦ', transFiberwiseHomeomorph_symm_apply _ _ _ _ hx]
 
 /-- Let `e` be a `C^n` trivialization, and `Φ` a homeomorphism of `U × F` over an open set `U`
 of its base set. If `Φ` and its inverse are `C^n`, then `e` followed by `Φ` is `C^n`. -/
