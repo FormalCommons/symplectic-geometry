@@ -5,7 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import Mathlib.Topology.FiberBundle.Basic
+public import Mathlib.Topology.FiberBundle.Constructions
 
 /-!
 # The preferred local section of a principal bundle
@@ -30,6 +30,9 @@ The manifold version, read in Tau Ceti's charted total space, is in
 
 * `TauCeti.PrincipalBundle.continuousOn_localSection`: as a map into the total space, it is
   continuous on the base set of `trivializationAt G P b`.
+* `TauCeti.PrincipalBundle.localSection_pullback`: the preferred local section at `b` of a
+  pull-back `f *ᵖ P` is, over its base set, the preferred local section of `P` at `f b`
+  composed with `f`.
 
 ## References
 
@@ -81,6 +84,24 @@ theorem continuousOn_localSection (b : B) :
     ContinuousOn (fun y ↦ (⟨y, localSection G P b y⟩ : TotalSpace G P))
       (trivializationAt G P b).baseSet :=
   (trivializationAt G P b).continuousOn_symm_prodMk_left.congr fun _ hy ↦ mk_localSection hy
+
+/-- The preferred local section at `b` of the pull-back `f *ᵖ P` along a continuous map `f` takes
+at `y` the value at `f y` of the preferred local section of `P` at `f b`, when `f y` lies in the
+base set of the preferred trivialization of `P` at `f b`. -/
+theorem localSection_pullback {B' K : Type*} [TopologicalSpace B'] [FunLike K B' B]
+    [ContinuousMapClass K B' B] (f : K) {b y : B'}
+    (hy : f y ∈ (trivializationAt G P (f b)).baseSet) :
+    (localSection G ((f : B' → B) *ᵖ P) b y : P (f y)) = localSection G P (f b) (f y) := by
+  have h := congrArg Prod.snd
+    (trivializationAt_localSection (G := G) (P := (f : B' → B) *ᵖ P) (b := b) hy)
+  -- The preferred trivialization of the pull-back is the pull-back of that of `P` at `f b`.
+  rw [show trivializationAt G ((f : B' → B) *ᵖ P) b = (trivializationAt G P (f b)).pullback f
+    from rfl, Trivialization.pullback_apply] at h
+  -- `Pullback.lift f` sends `⟨y, p⟩` to `⟨f y, p⟩` by definition.
+  have h' : (trivializationAt G P (f b) ⟨f y, (localSection G ((f : B' → B) *ᵖ P) b y :
+      P (f y))⟩).2 = 1 := h
+  rw [localSection_def G P, ← h']
+  exact (Trivialization.symm_apply_apply_mk _ hy _).symm
 
 end TauCeti.PrincipalBundle
 
