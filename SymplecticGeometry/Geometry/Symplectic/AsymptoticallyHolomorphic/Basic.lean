@@ -439,17 +439,8 @@ theorem norm_oneZeroPart_powerConnection_apply [∀ y, Nonempty (P y)]
     (v : TangentSpace I x) :
     ‖J.oneZeroPart (powerConnection α k s x) v‖ =
       ‖modelDel (D.reading k x s) 0 (mvfderiv I (D.chart k x) x v)‖ := by
-  have hz : (0 : StdSpace ι) ∈ ball 0 (ρ₀ * √k) :=
-    mem_ball_self (by positivity)
-  have h := D.norm_oneZeroPart_powerConnection_chart_symm_apply hα hk hz hs
-    (mvfderiv I (D.chart k x) x v)
-  -- At the centre, the structure pushed forward by the chart is `J₀`.
-  have hJ : J.chartPushforward (D.chart k x).toOpenPartialHomeomorph 0 =
-      stdComplexStructureCLM ι :=
-    D.chartPushforward_zero_eq hk x
-  rw [D.mfderiv_chart_symm_zero_apply_mvfderiv_apply hk x, D.chart_symm_zero hk x, hJ,
-    coe_stdComplexStructureCLM] at h
-  rw [h, modelDel_apply_eq_complexLinearPart, connectionReading_def]
+  rw [← D.frameEquiv_oneZeroPart_powerConnection_apply hα hρ₀ hk hk0 hs v,
+    LinearIsometryEquiv.norm_map]
 
 /-! ### The `(1,0)`-part of the connection away from the centre of a chart -/
 

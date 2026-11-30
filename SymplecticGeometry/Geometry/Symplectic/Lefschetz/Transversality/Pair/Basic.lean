@@ -7,7 +7,6 @@ module
 
 public import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.Basic
 public import SymplecticGeometry.Analysis.Normed.Operator.RightInverse
-import TauCeti.Topology.Algebra.Module.Equiv.RestrictScalars
 
 /-!
 # Uniform transversality of pairs of sections
@@ -57,9 +56,10 @@ Read in a rescaled chart, the `(1,0)`-part of a pair is compared with the pair o
 `SymplecticGeometry.modelDel` of the readings of its components
 (`SymplecticGeometry.RescaledUnitaryCharts.inv_rightInverseNorm_prod_modelDel_sub_le`): a right
 inverse of the map read in the chart, composed with the derivative of the inverse chart and with
-the identification of the fibre with `ℂ` by the frame, is a right inverse of the `(1,0)`-part
-(`ContinuousLinearMap.inv_rightInverseNorm_comp_le`), and replacing the structure pushed
-forward by the chart by the standard one costs at most `½ C ‖z‖ / √k max ‖∇ᵢ‖`, for the
+the coordinates of pairs in the frame, the real linear isometry
+`SymplecticGeometry.PowerBundle.pairFrameEquiv` onto `ℂ × ℂ`, is a right inverse of the
+`(1,0)`-part (`ContinuousLinearMap.inv_rightInverseNorm_comp_le`), and replacing the structure
+pushed forward by the chart by the standard one costs at most `½ C ‖z‖ / √k max ‖∇ᵢ‖`, for the
 connection readings `∇ᵢ` and `C = max (D.bound 1) 0`, by the stability of right inverses
 (`ContinuousLinearMap.inv_rightInverseNorm_sub_norm_le`). The proof follows that of
 `SymplecticGeometry.RescaledUnitaryCharts.norm_modelDel_reading_le` for one section, and shares
@@ -231,6 +231,35 @@ theorem le_pairTransversalityQuantity_iff [FiniteDimensional ℝ E] {k : ℕ} (h
 
 end PairTransversalityQuantity
 
+/-! ### The coordinates of a pair in a frame -/
+
+namespace PowerBundle
+
+variable {B : Type*} [TopologicalSpace B] {P : B → Type*} [TopologicalSpace (TotalSpace Circle P)]
+  [∀ b, TopologicalSpace (P b)] [FiberBundle Circle P] [∀ b, MulAction Circleᵐᵒᵖ (P b)]
+  [PrincipalBundle Circle P] {k : ℤ}
+
+/-- The coordinates of a pair of vectors of the fibre of `PowerBundle P k` at `b` in the unitary
+frame `[p, 1]`: the real linear isometry onto `ℂ × ℂ`, both with the norm of the larger
+component, that applies `SymplecticGeometry.PowerBundle.frameEquiv p` to each component. -/
+noncomputable def pairFrameEquiv {b : B} (p : P b) :
+    PowerBundle P k b × PowerBundle P k b ≃ₗᵢ[ℝ] ℂ × ℂ where
+  toLinearEquiv := ((frameEquiv p).toLinearEquiv.restrictScalars ℝ).prodCongr
+    ((frameEquiv p).toLinearEquiv.restrictScalars ℝ)
+  norm_map' w := by simp [Prod.norm_def]
+
+@[simp]
+theorem pairFrameEquiv_apply {b : B} (p : P b) (w : PowerBundle P k b × PowerBundle P k b) :
+    pairFrameEquiv p w = (frameEquiv p w.1, frameEquiv p w.2) :=
+  (rfl)
+
+@[simp]
+theorem pairFrameEquiv_symm_apply {b : B} (p : P b) (w : ℂ × ℂ) :
+    (pairFrameEquiv (k := k) p).symm w = ((frameEquiv p).symm w.1, (frameEquiv p).symm w.2) :=
+  (rfl)
+
+end PowerBundle
+
 namespace RescaledUnitaryCharts
 
 variable {E H M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [TopologicalSpace H]
@@ -303,19 +332,9 @@ theorem inv_rightInverseNorm_prod_modelDel_sub_le
   set t := max (D.bound 1) 0 * ‖z‖ / √k
   set p := (2 * Real.pi * k) ^ (-1 / 2 : ℝ)
   -- The fibre at `y` is identified with `ℂ` by the frame, isometrically.
-  set e : PowerBundle P k y ≃L[ℝ] ℂ :=
-    (D.fibreEquiv k x z).toContinuousLinearEquiv.restrictScalars' ℝ
-  have he (w : PowerModel k) :
-      e (AssociatedBundle.mk Circle (D.frame k x y) w) = PowerModel.toComplex w := by
-    simp only [e, ContinuousLinearEquiv.coe_restrictScalars',
-      LinearIsometryEquiv.coe_toContinuousLinearEquiv]
-    exact D.fibreEquiv_mk k x z w
-  have hen (w : PowerBundle P k y) : ‖e w‖ = ‖w‖ := by
-    simp [e]
-  set C := e.prodCongr e
+  set C := (PowerBundle.pairFrameEquiv (k := k) (D.frame k x y)).toContinuousLinearEquiv
   have hC : ‖(C : PowerBundle P k y × PowerBundle P k y →L[ℝ] ℂ × ℂ)‖ ≤ 1 :=
-    ContinuousLinearMap.opNorm_le_bound _ zero_le_one fun w ↦ by
-      simp [C, Prod.norm_def, hen]
+    LinearIsometry.norm_toContinuousLinearMap_le _
   set Φ : StdSpace ι →L[ℝ] TangentSpace I y := mfderiv 𝓘(ℝ, StdSpace ι) I (D.chart k x).symm z
   -- The derivative of the inverse chart has norm at most `(2π k)^(-1/2) (1 + t)`.
   have hΦ : ‖Φ‖ ≤ (1 + t) * p := by
@@ -338,10 +357,11 @@ theorem inv_rightInverseNorm_prod_modelDel_sub_le
   -- In each component, replacing `J_z` by `J₀` costs at most `½ t ‖∇ᵢ‖`.
   have key {r : Π y, PowerBundle P k y} (hr : DifferentiableAt ℝ (D.reading k x r) z)
       (u : StdSpace ι) :
-      ‖e (J.oneZeroPart (powerConnection α k r ((D.chart k x).symm z))
-          (mfderiv 𝓘(ℝ, StdSpace ι) I (D.chart k x).symm z u)) -
+      ‖PowerBundle.frameEquiv (D.frame k x y)
+          (J.oneZeroPart (powerConnection α k r ((D.chart k x).symm z))
+            (mfderiv 𝓘(ℝ, StdSpace ι) I (D.chart k x).symm z u)) -
         modelDel (D.reading k x r) z u‖ ≤ 2⁻¹ * t * ‖D.connectionReading k x r z‖ * ‖u‖ := by
-    rw [D.oneZeroPart_powerConnection_chart_symm_apply hα hk hz hr u, he,
+    rw [D.oneZeroPart_powerConnection_chart_symm_apply hα hk hz hr u, PowerBundle.frameEquiv_mk,
       LinearIsometryEquiv.apply_symm_apply]
     exact D.norm_complexLinearPart_sub_modelDel_apply_le hk x r hz u
   have hd : ‖Tz - T‖ ≤ 2⁻¹ * t * max ‖D.connectionReading k x (fun y ↦ (s y).1) z‖
@@ -349,7 +369,8 @@ theorem inv_rightInverseNorm_prod_modelDel_sub_le
     refine ContinuousLinearMap.opNorm_le_bound _ (by positivity) fun u ↦ ?_
     simp only [sub_apply, Tz, T, ContinuousLinearMap.comp_apply,
       pairOneZeroPart_apply, ContinuousLinearMap.prod_apply, ContinuousLinearEquiv.coe_coe, C,
-      ContinuousLinearEquiv.prodCongr_apply, Prod.mk_sub_mk, Prod.norm_mk]
+      LinearIsometryEquiv.coe_toContinuousLinearEquiv, PowerBundle.pairFrameEquiv_apply,
+      Prod.mk_sub_mk, Prod.norm_mk]
     refine max_le ((key hs₁ u).trans ?_) ((key hs₂ u).trans ?_) <;> gcongr
     exacts [le_max_left _ _, le_max_right _ _]
   have h := ContinuousLinearMap.inv_rightInverseNorm_sub_norm_le T (Tz - T)
@@ -357,17 +378,17 @@ theorem inv_rightInverseNorm_prod_modelDel_sub_le
   linarith
 
 /-- **Right inverses of the `(1,0)`-part of a pair at the centre of a chart.** Let the metric of
-`M` be `g(u, w) = σ(u, J w)`, `k₀ ≤ k` with `k ≠ 0` and `ρ₀ > 0`, and let the readings `rᵢ` of
-both components of the pair `s` in the chart centred at `x` be differentiable at `0`. Then
+`M` be `g(u, w) = σ(u, J w)`, `k₀ ≤ k` and `ρ₀ > 0`, and let the readings `rᵢ` of both
+components of the pair `s` in the chart centred at `x` be differentiable at `0`. Then
 `(2π k)^(-1/2)` times the reciprocal of the least norm of a right inverse of
 `SymplecticGeometry.pairOneZeroPart J α k s x` is at most that of the pair of model `∂`s
-`SymplecticGeometry.modelDel rᵢ 0`. At the centre the chart reads `J` as `J₀`, so the
-`(1,0)`-part is that pair read through the derivative of the chart, of norm `√(2π k)`, and the
-frame; this is the reverse of
+`SymplecticGeometry.modelDel rᵢ 0`. For `k = 0` the left side is `0`. Otherwise, at the centre
+the chart reads `J` as `J₀`, so the `(1,0)`-part is that pair read through the derivative of the
+chart, of norm `√(2π k)`, and the frame; this is the reverse of
 `SymplecticGeometry.RescaledUnitaryCharts.inv_rightInverseNorm_prod_modelDel_sub_le` at `z = 0`. -/
 theorem rpow_mul_inv_rightInverseNorm_pairOneZeroPart_le
     (hg : ∀ (y : M) (v w : TangentSpace I y), inner ℝ v w = σ.eval₂ y v (J y w))
-    (hα : IsCircleConnectionForm α) (hρ₀ : 0 < ρ₀) {k : ℕ} (hk : k₀ ≤ k) (hk0 : k ≠ 0)
+    (hα : IsCircleConnectionForm α) (hρ₀ : 0 < ρ₀) {k : ℕ} (hk : k₀ ≤ k)
     {x : M} {s : Π y, PowerBundle P k y × PowerBundle P k y}
     (hs₁ : DifferentiableAt ℝ (D.reading k x fun y ↦ (s y).1) 0)
     (hs₂ : DifferentiableAt ℝ (D.reading k x fun y ↦ (s y).2) 0) :
@@ -375,30 +396,31 @@ theorem rpow_mul_inv_rightInverseNorm_pairOneZeroPart_le
         (ContinuousLinearMap.rightInverseNorm (pairOneZeroPart J α k s x))⁻¹ ≤
       (ContinuousLinearMap.rightInverseNorm ((modelDel (D.reading k x fun y ↦ (s y).1) 0).prod
         (modelDel (D.reading k x fun y ↦ (s y).2) 0)))⁻¹ := by
+  set T := (modelDel (D.reading k x fun y ↦ (s y).1) 0).prod
+    (modelDel (D.reading k x fun y ↦ (s y).2) 0)
+  have hT := inv_nonneg.2 (ContinuousLinearMap.rightInverseNorm_nonneg T)
+  rcases eq_or_ne k 0 with rfl | hk0
+  · rw [Nat.cast_zero, mul_zero, Real.zero_rpow (by norm_num), zero_mul]
+    exact hT
   have hkpos : (0 : ℝ) < 2 * Real.pi * k := by
     have : (0 : ℝ) < k := by exact_mod_cast Nat.pos_of_ne_zero hk0
     positivity
   -- The fibre at `x` is identified with `ℂ` by the frame, isometrically.
-  set e : PowerBundle P k x ≃L[ℝ] ℂ :=
-    (PowerBundle.frameEquiv (D.frame k x x)).toContinuousLinearEquiv.restrictScalars' ℝ
-  set C := (e.prodCongr e).symm
+  set C := (PowerBundle.pairFrameEquiv (k := k) (D.frame k x x)).symm.toContinuousLinearEquiv
   have hC : ‖(C : ℂ × ℂ →L[ℝ] PowerBundle P k x × PowerBundle P k x)‖ ≤ 1 :=
-    ContinuousLinearMap.opNorm_le_bound _ zero_le_one fun w ↦ by
-      simp [C, e, Prod.norm_def]
+    LinearIsometry.norm_toContinuousLinearMap_le _
   have hd : ‖mvfderiv I (D.chart k x) x‖ ≤ √(2 * Real.pi * k) :=
     ContinuousLinearMap.opNorm_le_bound _ (by positivity) fun v ↦
       (D.norm_mvfderiv_chart_apply_self hg hk x v).le
-  set T := (modelDel (D.reading k x fun y ↦ (s y).1) 0).prod
-    (modelDel (D.reading k x fun y ↦ (s y).2) 0)
   -- At the centre, each component of the `(1,0)`-part is its model `∂` read through the chart
   -- and the frame.
   have key {r : Π y, PowerBundle P k y} (hr : DifferentiableAt ℝ (D.reading k x r) 0)
       (v : TangentSpace I x) :
       J.oneZeroPart (powerConnection α k r x) v =
-        e.symm (modelDel (D.reading k x r) 0 (mvfderiv I (D.chart k x) x v)) := by
-    rw [ContinuousLinearEquiv.eq_symm_apply,
-      ← D.frameEquiv_oneZeroPart_powerConnection_apply hα hρ₀ hk hk0 hr v]
-    simp [e]
+        (PowerBundle.frameEquiv (D.frame k x x)).symm
+          (modelDel (D.reading k x r) 0 (mvfderiv I (D.chart k x) x v)) := by
+    rw [LinearIsometryEquiv.eq_symm_apply,
+      D.frameEquiv_oneZeroPart_powerConnection_apply hα hρ₀ hk hk0 hr v]
   have hA : pairOneZeroPart J α k s x =
       (C : ℂ × ℂ →L[ℝ] _) ∘L T ∘L mvfderiv I (D.chart k x) x := by
     ext v <;> simp [C, T, key hs₁, key hs₂, -mvfderiv_apply_eq_mfderiv_apply]
@@ -407,7 +429,6 @@ theorem rpow_mul_inv_rightInverseNorm_pairOneZeroPart_le
   have hp : (2 * Real.pi * k) ^ (-1 / 2 : ℝ) * √(2 * Real.pi * k) = 1 := by
     rw [Real.sqrt_eq_rpow, ← Real.rpow_add hkpos]
     norm_num
-  have hT := inv_nonneg.2 (ContinuousLinearMap.rightInverseNorm_nonneg T)
   calc _ ≤ (2 * Real.pi * k) ^ (-1 / 2 : ℝ) * (√(2 * Real.pi * k) * 1 *
         (ContinuousLinearMap.rightInverseNorm T)⁻¹) := by
           gcongr
