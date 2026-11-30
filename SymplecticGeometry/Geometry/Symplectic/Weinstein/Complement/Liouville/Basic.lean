@@ -77,11 +77,12 @@ that interior to `nonzeroOpens hs` (`PowerBundle.truncationInteriorMap`), throug
 
 Below `T`, the radius is a smooth local diffeomorphism of `ℝ`
 (`isLocalDiffeomorphAt_radialRadius`): it is the square root of a positive smooth function there,
-and its derivative does not vanish, so Tau Ceti's inverse function theorem
+(`contDiffOn_radialRadius`), and its derivative does not vanish since `π k ρ² < 1`
+(`mul_sq_radialRadius_lt_one`), so Tau Ceti's inverse function theorem
 `TauCeti.isLocalDiffeomorphAt_of_fderiv_eq` applies; the derivative is turned into a linear
 equivalence as in Tau Ceti's `TauCeti.isLocalDiffeomorph_of_deriv_ne_zero`. Hence, for a
-diffeomorphism `e : S ≃ ∂W` such as `tubeSliceDiffeomorph`, the radial map
-`(t, x) ↦ Ψ (discBundlePolar (e⁻¹ x, ρ t))` on `ℝ × ∂W` is a local diffeomorphism at the points
+diffeomorphism `e : S ≃ N` onto any manifold, such as `tubeSliceDiffeomorph` onto `∂W`, the radial
+map `(t, x) ↦ Ψ (discBundlePolar (e⁻¹ x, ρ t))` on `ℝ × N` is a local diffeomorphism at the points
 with `t < T` whose polar point lies in the source of `Ψ`: it is the swap of the factors, then
 the product of `e⁻¹` and `ρ`, then the polar coordinates `discBundlePolarPartialDiffeomorph`,
 then `Ψ`.
@@ -89,8 +90,9 @@ then `Ψ`.
 ## Main results
 
 * `SymplecticGeometry.radialRadius`: the radius `ρ`, with `radialRadius_zero`,
-  `mul_sq_radialRadius`, `radialRadius_pos`, `radialRadius_neg_log`, `strictAntiOn_radialRadius`
-  and `hasDerivAt_radialRadius`.
+  `mul_sq_radialRadius`, `mul_sq_radialRadius_lt_one`, `radialRadius_pos`,
+  `radialRadius_neg_log`, `strictAntiOn_radialRadius`, `contDiffOn_radialRadius` and
+  `hasDerivAt_radialRadius`.
 * `SymplecticGeometry.isLocalDiffeomorphAt_radialRadius`: below `T`, the radius is a local
   diffeomorphism.
 * `SymplecticGeometry.PowerBundle.isLocalDiffeomorphAt_discBundlePolar_radialRadius`: the radial
@@ -155,6 +157,12 @@ theorem mul_sq_radialRadius (hk : 0 < k) (hε : π * k * ε ^ 2 < 1)
   rw [radialRadius_def, sq_sqrt (div_nonneg (by linarith) hπk.le)]
   field_simp
 
+/-- Before `T = -log (1 - π k ε²)`, the radius satisfies `π k ρ(t)² < 1`. -/
+theorem mul_sq_radialRadius_lt_one (hk : 0 < k) (hε : π * k * ε ^ 2 < 1)
+    (ht : t < -log (1 - π * k * ε ^ 2)) : π * k * radialRadius k ε t ^ 2 < 1 := by
+  rw [mul_sq_radialRadius hk hε ht.le]
+  linarith [mul_pos (sub_pos.2 hε) (exp_pos t)]
+
 /-- The radius starts at `ρ 0 = ε`. -/
 @[simp]
 theorem radialRadius_zero (hk : 0 < k) (hε : 0 ≤ ε) : radialRadius k ε 0 = ε := by
@@ -209,6 +217,15 @@ theorem radialRadius_le (hk : 0 < k) (hε : 0 ≤ ε) (hkε : π * k * ε ^ 2 �
   refine (sqrt_le_sqrt ((div_le_iff₀ hπk).2 ?_)).trans_eq (sqrt_sq hε)
   nlinarith [mul_nonneg (sub_nonneg.2 hkε) (sub_nonneg.2 (one_le_exp ht))]
 
+/-- Before `T = -log (1 - π k ε²)`, the radius is smooth. -/
+theorem contDiffOn_radialRadius (hk : 0 < k) (hε : π * k * ε ^ 2 < 1) :
+    ContDiffOn ℝ ∞ (radialRadius k ε) (Iio (-log (1 - π * k * ε ^ 2))) := by
+  rw [funext (radialRadius_def k ε)]
+  refine ContDiffOn.sqrt (by fun_prop) fun u hu ↦ ?_
+  have := radialRadius_pos hk hε hu
+  rw [radialRadius_def, sqrt_pos] at this
+  exact this.ne'
+
 /-- Before `T = -log (1 - π k ε²)`, the radius solves `ρ' = (π ρ² - 1/k) / (2 π ρ)`. -/
 theorem hasDerivAt_radialRadius (hk : 0 < k) (hε : π * k * ε ^ 2 < 1)
     (ht : t < -log (1 - π * k * ε ^ 2)) :
@@ -235,21 +252,13 @@ smooth there, and its derivative `(π ρ² - 1/k) / (2 π ρ)` does not vanish s
 theorem isLocalDiffeomorphAt_radialRadius (hk : 0 < k) (hε : π * k * ε ^ 2 < 1)
     (ht : t < -log (1 - π * k * ε ^ 2)) :
     IsLocalDiffeomorphAt 𝓘(ℝ) 𝓘(ℝ) ∞ (radialRadius k ε) t := by
-  have hlt : π * k * radialRadius k ε t ^ 2 < 1 := by
-    rw [mul_sq_radialRadius hk hε ht.le]
-    linarith [mul_pos (sub_pos.2 hε) (exp_pos t)]
+  have hlt := mul_sq_radialRadius_lt_one hk hε ht
   have hne : (π * radialRadius k ε t ^ 2 - k⁻¹) / (2 * π * radialRadius k ε t) ≠ 0 := by
     have hρ := radialRadius_pos hk hε ht
     refine div_ne_zero (sub_ne_zero.2 (ne_of_lt ?_)) (by positivity)
     rw [← one_div, lt_div_iff₀ hk]
     linarith
-  have hcd : ContDiffOn ℝ ∞ (radialRadius k ε) (Iio (-log (1 - π * k * ε ^ 2))) := by
-    rw [funext (radialRadius_def k ε)]
-    refine ContDiffOn.sqrt (by fun_prop) fun u hu ↦ ?_
-    have := radialRadius_pos hk hε hu
-    rw [radialRadius_def, sqrt_pos] at this
-    exact this.ne'
-  refine isLocalDiffeomorphAt_of_fderiv_eq hcd isOpen_Iio ht (by simp)
+  refine isLocalDiffeomorphAt_of_fderiv_eq (contDiffOn_radialRadius hk hε) isOpen_Iio ht (by simp)
     (e := ContinuousLinearEquiv.unitsEquivAut ℝ (Units.mk0 _ hne)) ?_
   rw [(hasDerivAt_radialRadius hk hε ht).hasFDerivAt.fderiv]
   refine ContinuousLinearMap.ext_ring ?_
@@ -493,34 +502,33 @@ theorem coe_collarFlow_tubeSliceDiffeomorph [CompactSpace B] [I.Boundaryless] [T
 
 section RadialMap
 
-variable {n : ℕ} {W : Type*} [TopologicalSpace W] [ChartedSpace (EuclideanHalfSpace (n + 1)) W]
+variable {EN HN N : Type*} [NormedAddCommGroup EN] [NormedSpace ℝ EN] [TopologicalSpace HN]
+  {J : ModelWithCorners ℝ EN HN} [TopologicalSpace N] [ChartedSpace HN N]
 
 omit [FiniteDimensional ℝ EB] [IB.Boundaryless] [FiniteDimensional ℝ E] [IsManifold I ∞ M] in
 /-- **The radial map is a local diffeomorphism below `T`.** Let `e` be a diffeomorphism from
-the frames `S` of the power bundle onto the boundary `∂W` of a manifold with boundary, such as
-`tubeSliceDiffeomorph`, and `ρ = radialRadius k ε` with `0 < k` and `π k ε² < 1`. Then the map
-`(t, x) ↦ Ψ (discBundlePolar (e⁻¹ x, ρ t))` from `ℝ × ∂W` to `M` is a smooth local
+the frames `S` of the power bundle onto a manifold `N`, such as `tubeSliceDiffeomorph` onto the
+boundary `∂W` of a manifold with boundary, and `ρ = radialRadius k ε` with `0 < k` and
+`π k ε² < 1`. Then the map
+`(t, x) ↦ Ψ (discBundlePolar (e⁻¹ x, ρ t))` from `ℝ × N` to `M` is a smooth local
 diffeomorphism at each point `(t, x)` with `t < -log (1 - π k ε²)` whose polar point
 `discBundlePolar (e⁻¹ x, ρ t)` lies in the source of `Ψ`. -/
 theorem isLocalDiffeomorphAt_discBundlePolar_radialRadius
     (e : ManifoldTotalSpace Circle (Fiber ℂ (PowerModel k) (PowerBundle ((f : B → M) *ᵖ P) k) ℂ)
-      ≃ₘ⟮IB.prod (𝓡 1), 𝓡 n⟯ (𝓡∂ (n + 1)).boundary W)
+      ≃ₘ⟮IB.prod (𝓡 1), J⟯ N)
     (hk : 0 < k) {ε : ℝ} (hkε : π * k * ε ^ 2 < 1) {t : ℝ} (ht : t < -log (1 - π * k * ε ^ 2))
-    {x : (𝓡∂ (n + 1)).boundary W}
+    {x : N}
     (hx : discBundlePolar ((f : B → M) *ᵖ P) k (e.symm x, radialRadius k ε t) ∈ Ψ.source) :
-    IsLocalDiffeomorphAt (𝓘(ℝ).prod (𝓡 n)) I ∞
-      (fun p : ℝ × (𝓡∂ (n + 1)).boundary W ↦
+    IsLocalDiffeomorphAt (𝓘(ℝ).prod J) I ∞
+      (fun p : ℝ × N ↦
         Ψ (discBundlePolar ((f : B → M) *ᵖ P) k (e.symm p.2, radialRadius k ε p.1))) (t, x) := by
   have hk' : (0 : ℝ) < k := Int.cast_pos.2 hk
   let D := discBundlePolarPartialDiffeomorph IB ((f : B → M) *ᵖ P) k
   -- The point `(e⁻¹ x, ρ t)` lies in the source of the polar coordinates.
   have hD : (e.symm x, radialRadius k ε t) ∈ D.source := by
     rw [discBundlePolarPartialDiffeomorph_source]
-    refine ⟨radialRadius_pos hk' hkε ht, ?_⟩
-    rw [mul_sq_radialRadius hk' hkε ht.le]
-    linarith [mul_pos (sub_pos.2 hkε) (exp_pos t)]
-  have hswap := (Diffeomorph.prodComm 𝓘(ℝ) (𝓡 n) ℝ ((𝓡∂ (n + 1)).boundary W) ∞).isLocalDiffeomorph
-    (t, x)
+    exact ⟨radialRadius_pos hk' hkε ht, mul_sq_radialRadius_lt_one hk' hkε ht⟩
+  have hswap := (Diffeomorph.prodComm 𝓘(ℝ) J ℝ N ∞).isLocalDiffeomorph (t, x)
   have hprod := (e.symm.isLocalDiffeomorph x).prodMap
     (isLocalDiffeomorphAt_radialRadius hk' hkε ht)
   have hΨ : D (e.symm x, radialRadius k ε t) ∈ Ψ.source := by
