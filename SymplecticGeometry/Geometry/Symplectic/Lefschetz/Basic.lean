@@ -104,12 +104,13 @@ map is invariant under the almost complex structure, so a taming two-form is non
   critical point.
 * `SymplecticGeometry.IsLefschetzChart.subtypeRestr`: a Lefschetz chart at a point of an open
   subset `U` restricts to one of the restriction of `π` to `U`, for `J.restrictOpen U`.
-* `SymplecticGeometry.IsLefschetzFibration.restrictOpen_of_forall` and
+* `SymplecticGeometry.IsLefschetzFibration.restrictOpen_of_isLefschetzChart` and
   `SymplecticGeometry.IsLefschetzPencil.of_isLefschetzChart`: criteria for the restriction of a
   map `π : X → ℂℙ¹` to an open subset, or to the complement of a finite set `B`, to be a
   Lefschetz fibration, or a Lefschetz pencil with base locus `B`, from conditions on `π` at the
   points of `X`. The critical set of the restriction is the trace of that of `π`
-  (`SymplecticGeometry.criticalSet_restrict_opens`), the kernels of the derivatives agree
+  (`IsLocalDiffeomorph.criticalSet_comp`, for Tau Ceti's `isLocalDiffeomorph_subtype_val`),
+  the kernels of the derivatives agree
   (`TauCeti.Manifold.ker_mfderiv_comp_subtype_val`), and so do the bilinear forms of `ω` and of
   its pullback (Tau Ceti's `TauCeti.SmoothTwoForm.bilinFormAt_mpullback_subtype_val`).
 * `SymplecticGeometry.IsLefschetzFibration.isDiscrete_criticalSet` and
@@ -569,7 +570,7 @@ of `U`, that `π` has a Lefschetz chart at each point of `A ∩ U` and is inject
 at each point of `U` outside `A` it is regular with `ω` nondegenerate on the kernel of its
 derivative. Then the restriction of `π` to `U` is a Lefschetz fibration for the restrictions of
 `ω` and `J`. -/
-theorem restrictOpen_of_forall (U : Opens X) {A : Set X} (hω : ω.Tames J)
+theorem restrictOpen_of_isLefschetzChart (U : Opens X) {A : Set X} (hω : ω.Tames J)
     (hπ : ∀ x ∈ U, ContMDiffAt I 𝓘(ℝ, Fin 1 → ℂ) (⊤ : ℕ∞) π x)
     (hchart : ∀ a ∈ A, a ∈ U → ∃ φ i, IsLefschetzChart J π a φ i) (hinj : InjOn π (A ∩ U))
     (hreg : ∀ x ∈ U, x ∉ A → IsRegularPoint I 𝓘(ℝ, Fin 1 → ℂ) π x)
@@ -577,7 +578,9 @@ theorem restrictOpen_of_forall (U : Opens X) {A : Set X} (hω : ω.Tames J)
       ((ω.bilinFormAt x).restrict (mfderiv I 𝓘(ℝ, Fin 1 → ℂ) π x).ker).Nondegenerate) :
     IsLefschetzFibration (SmoothForm.mpullback Subtype.val contMDiff_subtypeVal ω)
       (J.restrictOpen U) (fun x : U ↦ π x) := by
-  have hcrit := criticalSet_restrict_opens (I := I) (I' := 𝓘(ℝ, Fin 1 → ℂ)) U π
+  have hcrit := (isLocalDiffeomorph_subtype_val (I := I) (U := U) (n := 1)).criticalSet_comp
+    (I' := 𝓘(ℝ, Fin 1 → ℂ)) one_ne_zero π
+  rw [Function.comp_def] at hcrit
   -- The critical points of the restriction lie in `A`, and the points of `A ∩ U` are critical.
   have hA (x : U) (hx : x ∈ criticalSet I 𝓘(ℝ, Fin 1 → ℂ) (fun x : U ↦ π x)) : (x : X) ∈ A := by
     rw [hcrit] at hx
@@ -594,8 +597,9 @@ theorem restrictOpen_of_forall (U : Opens X) {A : Set X} (hω : ω.Tames J)
         rw [hcrit]
         exact h.mem_criticalSet
       exact mem_criticalSet_iff.1 hx' hx
-    rw [SmoothTwoForm.bilinFormAt_mpullback_subtype_val,
-      show (fun x : U ↦ π x) = π ∘ Subtype.val from rfl, Manifold.ker_mfderiv_comp_subtype_val]
+    have hkerU := Manifold.ker_mfderiv_comp_subtype_val (I := I) (I' := 𝓘(ℝ, Fin 1 → ℂ)) (f := π) x
+    rw [Function.comp_def] at hkerU
+    rw [SmoothTwoForm.bilinFormAt_mpullback_subtype_val, hkerU]
     exact hker x x.property hxA
 
 end IsLefschetzFibration
@@ -685,7 +689,7 @@ theorem IsLefschetzPencil.of_isLefschetzChart {ω : SmoothTwoForm I X}
       ∀ x ∈ φ.source, x ∉ B → ∀ hx : φ x ≠ 0, π x = Projectivization.mk ℂ (φ x) hx) :
     IsLefschetzPencil ω J B (fun x : B.complOpens ↦ π x) where
   tames := hω
-  isLefschetzFibration := .restrictOpen_of_forall B.complOpens (A := A) hω
+  isLefschetzFibration := .restrictOpen_of_isLefschetzChart B.complOpens (A := A) hω
     (fun x hx ↦ hπ x (Finset.mem_complOpens.1 hx))
     (fun a ha hb ↦ hchart a ha (Finset.mem_complOpens.1 hb))
     (hinj.mono fun x hx ↦ Set.mem_sdiff_of_mem hx.1 (Finset.mem_complOpens.1 hx.2))
