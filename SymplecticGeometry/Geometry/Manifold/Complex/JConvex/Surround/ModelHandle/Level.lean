@@ -90,6 +90,8 @@ plurisubharmonic clause, and Theorem 4.2 (i)–(iii) itself.
   level `-1` on the closed outside of `Σ''`, the leaf `1` up to `t₀` and then the graph
   `s = g t + 1`. A point of it up to `t₀` is on or above the leaf `1`, and the glued level is
   `-1` there exactly on `Σ''`.
+* `SymplecticGeometry.mem_modelHandleShapeExterior_iff_cylinderLeaf_one_sq_le`: up to `t₀`, the
+  closed outside of `Σ''` is the closed outside of the leaf `1`.
 
 ## Near the cylinder
 
@@ -748,6 +750,27 @@ theorem cylinderLeaf_one_sq_le_of_mem_exterior {γ δ u₂ ε t₀ : ℝ} {ρ T 
   · rw [hg₆₄ (mem_Iic.2 ht)] at h'
     exact (cylinderLeaf_sq_le_iff hδ hδγ ⟨by nlinarith, hu₂⟩ hε hpos hρu hρT hTu hstd₀ hstd hq₁
       (by linarith)).2 h'
+
+/-- **Up to `t₀`, the closed outside of `Σ''` is the closed outside of the leaf `1`.** For
+leaves as in `SymplecticGeometry.cylinderLeaf_sq_eq_or_lt` and `g` equal to `64 t` up to
+`t₀ ≥ γ ²`, a point `q` of the closed quadrant with `0 ≤ ρ 1 √s` and `t ≤ t₀` lies in
+`SymplecticGeometry.modelHandleShapeExterior (ρ 1) t₀ g` exactly when `ρ 1 √s ² ≤ t`. -/
+theorem mem_modelHandleShapeExterior_iff_cylinderLeaf_one_sq_le {γ δ u₂ ε t₀ : ℝ}
+    {ρ T : ℝ → ℝ → ℝ} {g : ℝ → ℝ} (hδ : 0 < δ) (hδγ : δ < γ) (hu₂ : 1 ≤ u₂) (hε : 0 ≤ ε)
+    (hpos : ∀ u ∈ Icc (-64 * δ ^ 2) u₂, ∀ R, 0 < R → 0 < ρ u R)
+    (hρu : ∀ u ∈ Icc (-64 * δ ^ 2) u₂, ∀ R, 0 < R → deriv (fun u' ↦ ρ u' R) u < 0)
+    (hρT : ∀ u ∈ Icc (-64 * δ ^ 2) u₂, ρ u 0 ^ 2 = T u 0)
+    (hTu : ∀ u ∈ Icc (-64 * δ ^ 2) u₂, deriv (fun u' ↦ T u' 0) u < 0)
+    (hstd₀ : ∀ u ∈ Icc (-64 * δ ^ 2) (-64 * δ ^ 2 + ε), ∀ R, 0 ≤ R →
+      ρ u R = √(R ^ 2 - u) / 8)
+    (hstd : ∀ u ∈ Icc (-64 * δ ^ 2) u₂, ∀ R, 0 ≤ R →
+      (γ ≤ ρ u R ∨ 64 * γ ^ 2 + u ≤ R ^ 2) → ρ u R = √(R ^ 2 - u) / 8)
+    (hg₆₄ : EqOn g (fun t ↦ 64 * t) (Iic t₀)) (hγt₀ : γ ^ 2 ≤ t₀)
+    {q : ℝ × ℝ} (hq₁ : 0 ≤ q.1) (hq₂ : 0 ≤ q.2) (hρq : 0 ≤ ρ 1 √q.1) (ht : q.2 ≤ t₀) :
+    q ∈ modelHandleShapeExterior (ρ 1) t₀ g ↔ ρ 1 √q.1 ^ 2 ≤ q.2 :=
+  ⟨fun hq ↦ cylinderLeaf_one_sq_le_of_mem_exterior hδ hδγ hu₂ hε hpos hρu hρT hTu hstd₀ hstd
+    hg₆₄ hγt₀ hq₁ hq₂ hρq hq ht,
+    fun h ↦ mem_modelHandleShapeExterior.2 (Or.inl ⟨ht, (Real.le_sqrt hρq hq₂).2 h⟩)⟩
 
 /-- **The level `-1` of the glued level on the closed outside of `Σ''`.** For the data of
 `SymplecticGeometry.neg_le_glueShapeLevel_and_lt_neg_iff_and_eq_neg_iff` with `v = w = 1`
