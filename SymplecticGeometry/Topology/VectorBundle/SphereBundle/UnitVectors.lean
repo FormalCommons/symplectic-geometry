@@ -7,6 +7,8 @@ module
 
 public import TauCeti.Topology.VectorBundle.SphereBundle.LocallyTrivial
 
+import TauCeti.Topology.VectorBundle.Trivialization
+
 /-!
 # Trivializations of the unit vectors of a vector bundle
 
@@ -278,21 +280,38 @@ theorem unitVectors_symm_apply (q : B × sphere (0 : F) 1) :
   (rfl)
 
 /-- Over its base set, the trivialization `e.unitVectors hnorm` reads a unit vector `p` in `e`
-and normalizes it; when `e` sends `p` to a unit vector, it reads `p` in `e`. -/
+and normalizes it. -/
+theorem coe_unitVectors_apply_snd_eq_normalize {p : UnitVectors F V}
+    (hp : p.val.proj ∈ e.baseSet) :
+    ((e.unitVectors hnorm p).2 : F) = NormedSpace.normalize (e p.val).2 := by
+  rw [unitVectors_apply, e.coe_sphereBundle_apply_snd hnorm (by simpa using hp),
+    UnitVectors.coe_homeomorphSphereBundle]
+
+/-- Over its base set, the trivialization `e.unitVectors hnorm` reads in `e` a unit vector `p`
+that `e` sends to a unit vector. -/
 theorem coe_unitVectors_apply_snd {p : UnitVectors F V}
     (hp : p.val.proj ∈ e.baseSet) (h : ‖(e p.val).2‖ = 1) :
     ((e.unitVectors hnorm p).2 : F) = (e p.val).2 := by
-  rw [unitVectors_apply, e.coe_sphereBundle_apply_snd hnorm (by simpa using hp),
-    UnitVectors.coe_homeomorphSphereBundle, NormedSpace.normalize_eq_self_of_norm_eq_one h]
+  rw [e.coe_unitVectors_apply_snd_eq_normalize hnorm hp,
+    NormedSpace.normalize_eq_self_of_norm_eq_one h]
 
 /-- Over its base set, the inverse of `e.unitVectors hnorm` is the inverse of `e` followed by
-normalization; at a point that `e` sends to a unit vector, it is the inverse of `e`. -/
+normalization. -/
+theorem coe_unitVectors_symm_apply_eq_normalize {b : B} (hb : b ∈ e.baseSet)
+    (w : sphere (0 : F) 1) :
+    ((e.unitVectors hnorm).toOpenPartialHomeomorph.symm (b, w)).val =
+      ⟨b, NormedSpace.normalize (e.symm b w)⟩ := by
+  rw [unitVectors_symm_apply, UnitVectors.coe_homeomorphSphereBundle_symm,
+    e.coe_sphereBundle_symm_apply hnorm hb]
+
+/-- Over its base set, the inverse of `e.unitVectors hnorm` sends `(b, w)` to `e.symm b w` when
+that vector has norm one. -/
 theorem coe_unitVectors_symm_apply {b : B} (hb : b ∈ e.baseSet) (w : sphere (0 : F) 1)
     (h : ‖e.symm b w‖ = 1) :
     ((e.unitVectors hnorm).toOpenPartialHomeomorph.symm (b, w)).val =
       ⟨b, e.symm b w⟩ := by
-  rw [unitVectors_symm_apply, UnitVectors.coe_homeomorphSphereBundle_symm,
-    e.coe_sphereBundle_symm_apply hnorm hb, NormedSpace.normalize_eq_self_of_norm_eq_one h]
+  rw [e.coe_unitVectors_symm_apply_eq_normalize hnorm hb,
+    NormedSpace.normalize_eq_self_of_norm_eq_one h]
 
 omit [NormedSpace ℝ F] [∀ b, NormedSpace ℝ (V b)] [FiberBundle F V] [VectorBundle ℝ F V]
   [e.IsLinear ℝ] in
@@ -325,23 +344,14 @@ theorem coe_coordChange_unitVectors_eq_normalize {e' : Trivialization F (π F V)
     [e'.IsLinear ℝ] {x : B} (hx : x ∈ e.baseSet) (hx' : x ∈ e'.baseSet) (w : sphere (0 : F) 1) :
     ((e.unitVectors hnorm).coordChange (e'.unitVectors hnorm) x w : F) =
       NormedSpace.normalize (e.coordChangeL ℝ e' x w) := by
-  have hp : ((e.unitVectors hnorm).toOpenPartialHomeomorph.symm (x, w)).val =
-      ⟨x, NormedSpace.normalize (e.symm x w)⟩ := by
-    rw [unitVectors_symm_apply, UnitVectors.coe_homeomorphSphereBundle_symm,
-      e.coe_sphereBundle_symm_apply hnorm hx]
-  -- The inverse of `e` normalizes by a positive scale `c`, which the linear coordinate change
+  have hp := e.coe_unitVectors_symm_apply_eq_normalize hnorm hx w
+  -- The inverse of `e` normalizes by a positive scale, which the linear coordinate change
   -- carries along and the final normalization cancels.
-  set c := ‖e.symm x w‖⁻¹
-  have hc : 0 < c := by
-    refine inv_pos.2 (norm_pos_iff.2 fun h ↦ ne_of_mem_sphere w.property one_ne_zero ?_)
-    rw [← e.continuousLinearMapAt_symmL (R := ℝ) hx (w : F), e.symmL_apply hx, h, map_zero]
-  have hsymm : NormedSpace.normalize (e.symm x w) = e.symm x (c • (w : F)) := by
-    have h := (e.symmL ℝ x).map_smul c (w : F)
-    rw [e.symmL_apply hx, e.symmL_apply hx] at h
-    rw [h, NormedSpace.normalize]
-  rw [coordChange, unitVectors_apply, e'.coe_sphereBundle_apply_snd hnorm
-      (by rw [UnitVectors.coe_homeomorphSphereBundle, hp]; exact hx'),
-    UnitVectors.coe_homeomorphSphereBundle, hp, hsymm, ← e.coordChangeL_apply (R := ℝ) e' ⟨hx, hx'⟩,
+  have hc : 0 < ‖e.symm x w‖⁻¹ :=
+    inv_pos.2 (norm_pos_iff.2 ((e.symm_apply_ne_zero_iff ℝ hx).2 (ne_zero_of_mem_unit_sphere w)))
+  rw [coordChange, e'.coe_unitVectors_apply_snd_eq_normalize hnorm (by rw [hp]; exact hx'), hp,
+    NormedSpace.normalize.eq_1 (e.symm x w), ← e.symm_apply_smul hx,
+    ← e.coordChangeL_apply (R := ℝ) e' ⟨hx, hx'⟩,
     map_smul, NormedSpace.normalize_smul_of_pos hc]
 
 variable {e} in
