@@ -26,6 +26,7 @@ import TauCeti.Geometry.Manifold.VectorField.Prod
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.LieDeriv
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.Prod
 import SymplecticGeometry.Geometry.Manifold.VectorField.Prod
+import TauCeti.Geometry.Manifold.VectorField.Constant
 
 /-!
 # Basic forms on smooth principal bundles

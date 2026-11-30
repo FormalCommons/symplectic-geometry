@@ -19,6 +19,7 @@ import TauCeti.Geometry.Manifold.MFDeriv.Constancy
 import TauCeti.Geometry.Manifold.MFDeriv.NormedSpace
 import TauCeti.Geometry.Manifold.VectorField.LieBracket
 import TauCeti.Geometry.Manifold.VectorField.Prod
+import TauCeti.Geometry.Manifold.VectorField.Constant
 
 /-!
 # The exterior derivative on a parameter product
