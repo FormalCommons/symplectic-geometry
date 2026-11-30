@@ -82,7 +82,7 @@ of dimension `2`, a class of `H²_dR(B)` is determined by its integral
 (`TauCeti.deRhamCohomology.injective_integral`), and `H²_dR(B)` is a line
 (`TauCeti.finrank_deRhamCohomology_top`).
 
-Finally, for `M` compact and oriented by an `oM` that a chart of `A` carries to the product of
+Finally, for `M` oriented by an `oM` that a chart of `A` carries to the product of
 an orientation `oB` of the surface `B` and `complexCurveOrientation ℂ (OnePoint ℂ)`, the file
 computes `∫_M Θ ∧ proj^* β = c ∫_B β` when `Θ` has integral `c` along the fibre inclusions of
 that chart. Since
