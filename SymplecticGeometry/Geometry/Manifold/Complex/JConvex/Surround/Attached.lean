@@ -76,8 +76,8 @@ unit ball onto itself and fixes the unit sphere pointwise,
 shows that `ι ∘ σ` and `ι` give the same disc.
 
 The model case, `SymplecticGeometry.isJOrthogonallyAttached_model`, is in
-`SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.Shape`, with the model disc and
-the model level.
+`SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.Shape.ModelLevel`, with the
+model level.
 
 ## References
 

@@ -10,7 +10,7 @@ public import Mathlib.Geometry.Manifold.VectorBundle.Tangent
 public import Mathlib.Topology.Compactness.Paracompact
 public import Mathlib.Topology.Homotopy.Contractible
 public import SymplecticGeometry.Analysis.InnerProductSpace.Euclidean.ComplexExtension
-public import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.Shape
+public import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.Shape.Basic
 public import TauCeti.Geometry.Manifold.Complex.AlmostComplexStructure
 
 import Mathlib.Analysis.Convex.Contractible
