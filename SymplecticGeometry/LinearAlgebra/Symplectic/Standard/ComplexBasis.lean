@@ -10,6 +10,7 @@ public import TauCeti.Geometry.Symplectic.Complex.Module.Basic
 public import TauCeti.LinearAlgebra.Complex.LinearPart
 public import SymplecticGeometry.Analysis.Normed.Operator.ComplexLinearPart
 public import TauCeti.Topology.Algebra.Module.ComplexSmulI
+public import Mathlib.LinearAlgebra.Matrix.SesquilinearForm
 import SymplecticGeometry.Analysis.InnerProductSpace.PiL2
 import SymplecticGeometry.Analysis.Normed.Lp.PiLp
 
@@ -27,6 +28,12 @@ vectors `e_i` form a complex basis, and so do they for a real-linear map `J` clo
 
 * `SymplecticGeometry.complexToRealEuclideanIsometry_eq_sum`: the image of `w` under
   `complexToRealEuclideanIsometry ι` is `∑ᵢ (re wᵢ • e_i + im wᵢ • J₀ e_i)`.
+* `SymplecticGeometry.apply_eq_sum_complexToRealEuclidean_symm_smul_of_isComplexLinear`: a map
+  `ℓ` that is complex linear for `J₀` sends `a` to `∑ᵢ wᵢ • ℓ e_i`, for `w` the complex
+  coordinates `(complexToRealEuclidean ι).symm a` of `a`.
+* `SymplecticGeometry.toLinearMap₂'_complexToRealEuclidean_symm_of_isComplexLinear`: for a
+  real-bilinear form `Φ` that is complex linear in its first argument, the complex bilinear form
+  of the matrix `(Φ e_j e_i)ᵢⱼ` at the complex coordinates of `x` and `y` is `∑ᵢ (w x)ᵢ Φ y e_i`.
 * `SymplecticGeometry.stdFrameCoords`: the real-linear map sending `ℓ : StdSpace ι →L[ℝ] F`, for
   a real normed space `F`, to the vector `(ℓ e_i)ᵢ` of `PiLp 2 fun _ : ι ↦ F`, with
   `SymplecticGeometry.norm_stdFrameCoords_le` and its pointwise form
@@ -70,6 +77,60 @@ theorem complexToRealEuclideanIsometry_eq_sum (w : EuclideanSpace ℂ ι) :
   refine Finset.sum_congr rfl fun i _ ↦ ?_
   rw [← Complex.re_smul_add_im_smul, map_add, map_smul, map_smul,
     stdComplexStructure_complexToRealEuclideanIsometry]
+
+/-- **A complex-linear map through its values on the `e_i`.** If a real-linear map
+`ℓ : StdSpace ι →ₗ[ℝ] F`, for a complex module `F`, is complex linear for `J₀` and multiplication
+by `i`, so `ℓ (J₀ v) = i • ℓ v`, then `ℓ a = ∑ᵢ wᵢ • ℓ e_i`, for
+`w = (complexToRealEuclidean ι).symm a` the complex coordinates of `a` and
+`e_i = complexToRealEuclideanIsometry ι (EuclideanSpace.single i 1)`. -/
+theorem apply_eq_sum_complexToRealEuclidean_symm_smul_of_isComplexLinear {F : Type*}
+    [AddCommGroup F] [Module ℂ F] {ℓ : StdSpace ι →ₗ[ℝ] F}
+    (hℓ : IsComplexLinear (stdComplexStructure ι).toLinearMap
+      (AlmostComplexStructure.ofComplexModule F).toLinearMap ℓ)
+    (a : StdSpace ι) :
+    ℓ a = ∑ i, (complexToRealEuclidean ι).symm a i •
+      ℓ (complexToRealEuclideanIsometry ι (EuclideanSpace.single i 1)) := by
+  have hℓJ (v : StdSpace ι) : ℓ (stdComplexStructure ι v) = Complex.I • ℓ v := by
+    simpa [AlmostComplexStructure.ofComplexModule_apply] using hℓ.apply v
+  conv_lhs => rw [← (complexToRealEuclideanIsometry ι).apply_symm_apply a,
+    complexToRealEuclideanIsometry_eq_sum]
+  simp only [map_sum, map_add, map_smul, hℓJ, complexToRealEuclideanIsometry_symm_apply,
+    PiLp.toLp_apply]
+  refine Finset.sum_congr rfl fun i _ ↦ ?_
+  conv_rhs => rw [← Complex.re_add_im ((complexToRealEuclidean ι).symm a i)]
+  rw [add_smul, mul_smul, Complex.coe_smul, Complex.coe_smul]
+
+/-- **A bilinear form through its matrix on the `e_i`.** Let `Φ` be a real-bilinear form on
+`StdSpace ι` that is complex linear in its first argument, for `J₀` and multiplication by `i` on
+`StdSpace ι →L[ℝ] ℂ`, and let `M` be the complex matrix with entries `M i j = Φ e_j e_i`. Then the
+complex bilinear form of `M` at the complex coordinates `w x` and `w y` of `x` and `y`, for
+`w = (complexToRealEuclidean ι).symm`, is `∑ᵢ (w x)ᵢ Φ y e_i`. -/
+theorem toLinearMap₂'_complexToRealEuclidean_symm_of_isComplexLinear
+    {Φ : StdSpace ι →L[ℝ] StdSpace ι →L[ℝ] ℂ}
+    (hΦ : IsComplexLinear (stdComplexStructure ι).toLinearMap
+      (AlmostComplexStructure.ofComplexModule (StdSpace ι →L[ℝ] ℂ)).toLinearMap
+      (Φ : StdSpace ι →ₗ[ℝ] StdSpace ι →L[ℝ] ℂ)) (x y : StdSpace ι) :
+    Matrix.toLinearMap₂' ℂ (Matrix.of fun i j ↦
+        Φ (complexToRealEuclideanIsometry ι (EuclideanSpace.single j 1))
+          (complexToRealEuclideanIsometry ι (EuclideanSpace.single i 1)))
+        ((complexToRealEuclidean ι).symm x) ((complexToRealEuclidean ι).symm y) =
+      ∑ i, (complexToRealEuclidean ι).symm x i *
+        Φ y (complexToRealEuclideanIsometry ι (EuclideanSpace.single i 1)) := by
+  rw [Matrix.toLinearMap₂'_apply]
+  refine Finset.sum_congr rfl fun i _ ↦ ?_
+  -- For each `i`, the form `y ↦ Φ y e_i` is complex linear, so it is expanded on the `e_j`.
+  have h := apply_eq_sum_complexToRealEuclidean_symm_smul_of_isComplexLinear
+    (ℓ := (ContinuousLinearMap.apply ℝ ℂ
+      (complexToRealEuclideanIsometry ι (EuclideanSpace.single i 1))).toLinearMap ∘ₗ
+        (Φ : StdSpace ι →ₗ[ℝ] StdSpace ι →L[ℝ] ℂ))
+    (isComplexLinear_of_apply fun v ↦ by
+      simpa [AlmostComplexStructure.ofComplexModule_apply] using
+        congr($(hΦ.apply v) (complexToRealEuclideanIsometry ι (EuclideanSpace.single i 1)))) y
+  simp only [LinearMap.comp_apply, ContinuousLinearMap.coe_coe,
+    ContinuousLinearMap.apply_apply, smul_eq_mul] at h
+  rw [h, Finset.mul_sum]
+  refine Finset.sum_congr rfl fun j _ ↦ ?_
+  rw [Matrix.of_apply, smul_eq_mul, smul_eq_mul]
 
 section frameCoords
 
