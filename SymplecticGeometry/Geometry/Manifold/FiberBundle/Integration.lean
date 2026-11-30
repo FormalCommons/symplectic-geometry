@@ -22,6 +22,7 @@ import TauCeti.Geometry.Manifold.DifferentialForm.Integration.Regularity
 import TauCeti.Topology.Maps.Proper.Basic
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Integration.Prod
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Support
+import TauCeti.Topology.PartitionOfUnity.Basic
 
 /-!
 # Integrals over the total space of a trivialization
@@ -438,11 +439,12 @@ theorem MapFiber.Atlas.IsContMDiff.integralTopForm_wedge_mpullback_of_restrictsT
   obtain ⟨ρ, hρ⟩ := SmoothPartitionOfUnity.exists_isSubordinate IB isClosed_univ
     (fun x ↦ (A.trivAt x).baseSet) (fun x ↦ (A.trivAt x).open_baseSet)
     A.iUnion_baseSet_trivAt.ge
-  obtain ⟨s, hs, -⟩ := RoughForm.exists_finset_partition_eq β.val
-    (isCompact_univ.of_isClosed_subset (isClosed_tsupport _) (subset_univ _))
-    ρ.toPartitionOfUnity
+  obtain ⟨s, hs, -⟩ := ρ.toPartitionOfUnity.exists_finset_eq_sum_smul
+    (show B → EB [⋀^Fin 2]→L[ℝ] ℝ from β.val)
+    (isCompact_univ.of_isClosed_subset (isClosed_tsupport _) (subset_univ _)) (subset_univ _)
   have hβ : β = ∑ i ∈ s, SmoothForm.funSMulₗ (ρ i) β :=
-    Subtype.ext (hs.trans (funext fun x ↦ by simp))
+    -- `simp` leaves the two sums with `β` coerced along different paths.
+    Subtype.ext (hs.trans (funext fun x ↦ by simp; rfl))
   -- Each piece is supported in the base set of a chart, where the formula holds.
   have hloc (i : B) : integralTopForm oM (SmoothForm.wedge η
       (SmoothForm.mpullback proj hA.contMDiff_proj (SmoothForm.funSMulₗ (ρ i) β))).val =

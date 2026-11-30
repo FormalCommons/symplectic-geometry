@@ -74,7 +74,7 @@ forms beyond graphs over $\mathbb{R}^n$.
   `Matrix.lagrangianChart S` of symmetric matrices, hence transverse to
   $\mathbb{R}^n$; it has zero, catenation, reversal, homotopy and
   normalization. Decision 5 says which of these the part uses and why.
-- **Signatures.** `Analysis/Matrix/HermitianSignature/` has
+- **Signatures.** `Analysis/Matrix/Hermitian/Signature/` has
   `Matrix.crossingForm`, the jump of the signature at a regular crossing, and
   `ContinuousLinearMap.eventually_nondegenerate_of_crossingForm_nondegenerate`
   (regular crossings are isolated, for paths of symmetric forms).

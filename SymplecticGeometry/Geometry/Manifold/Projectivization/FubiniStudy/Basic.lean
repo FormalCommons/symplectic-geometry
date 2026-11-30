@@ -58,9 +58,9 @@ builds the forms upstairs, and carries Tau Ceti's Fubini–Study form over to
   carries `stdForm (Fin (n + 1))` to `Im ⟪·, ·⟫_ℂ` (`stdForm_apply_eq_im_inner`).
 * `SymplecticGeometry.fubiniStudyForm n` is the Fubini–Study form `ω_FS` of `ℂPⁿ`, defined as `π`
   times the pull-back of Tau Ceti's `TauCeti.ComplexProjectiveSpace.fubiniStudyForm n` along the
-  inverse of the diffeomorphism `TauCeti.ComplexProjectiveSpace.diffeomorphProjectivization n`.
+  inverse of the diffeomorphism `TauCeti.ComplexProjectiveSpace.realDiffeomorphProjectivization n`.
   Since the Hopf map is Tau Ceti's Hopf projection read through these identifications
-  (`sphereHopf_eq_diffeomorphProjectivization_mk`), Tau Ceti's
+  (`sphereHopf_eq_realDiffeomorphProjectivization_mk`), Tau Ceti's
   `TauCeti.ComplexProjectiveSpace.mpullback_mk_fubiniStudyForm` gives that `ω_FS` pulls back to
   `σ` (`mpullback_sphereHopf_fubiniStudyForm`) and, since the projection
   `Projectivization.mkNonzero ℂ n` is the Hopf map after the radial projection, to `ρ` on `Z`
@@ -308,7 +308,7 @@ theorem mpullback_unitSphereEquiv_imInnerSymplecticForm :
 /-- The Fubini–Study form `ω_FS` of `ℂPⁿ = ℙ ℂ (Fin (n + 1) → ℂ)`: `π` times Tau Ceti's
 Fubini–Study form `TauCeti.ComplexProjectiveSpace.fubiniStudyForm n` of the quotient of the unit
 sphere by the circle, carried to `ℙ ℂ (Fin (n + 1) → ℂ)` by the diffeomorphism
-`TauCeti.ComplexProjectiveSpace.diffeomorphProjectivization n`. Its pull-back along the Hopf map
+`TauCeti.ComplexProjectiveSpace.realDiffeomorphProjectivization n`. Its pull-back along the Hopf map
 `sphereHopf n` is the restriction `σ` of `ω₀` to the unit sphere
 (`mpullback_sphereHopf_fubiniStudyForm`), and it is the only two-form with that pull-back
 (`existsUnique_mpullback_sphereHopf_eq`). Its pull-back to `ℂⁿ⁺¹ ∖ 0` is `ρ`, whose
@@ -318,14 +318,14 @@ This is McDuff–Salamon's normalization, in which every projective line has are
 is `π` times Tau Ceti's `OnePoint.fubiniStudyForm`, which has total area `1`. -/
 noncomputable def fubiniStudyForm :
     SmoothTwoForm 𝓘(ℝ, Fin n → ℂ) (ℙ ℂ (Fin (n + 1) → ℂ)) :=
-  Real.pi • SmoothForm.mpullback (ComplexProjectiveSpace.diffeomorphProjectivization n).symm
-    ((ComplexProjectiveSpace.diffeomorphProjectivization n).symm.contMDiff.of_le le_top)
+  Real.pi • SmoothForm.mpullback (ComplexProjectiveSpace.realDiffeomorphProjectivization n).symm
+    ((ComplexProjectiveSpace.realDiffeomorphProjectivization n).symm.contMDiff.of_le le_top)
     (ComplexProjectiveSpace.fubiniStudyForm n)
 
 theorem fubiniStudyForm_def :
     fubiniStudyForm n =
-      Real.pi • SmoothForm.mpullback (ComplexProjectiveSpace.diffeomorphProjectivization n).symm
-        ((ComplexProjectiveSpace.diffeomorphProjectivization n).symm.contMDiff.of_le le_top)
+      Real.pi • SmoothForm.mpullback (ComplexProjectiveSpace.realDiffeomorphProjectivization n).symm
+        ((ComplexProjectiveSpace.realDiffeomorphProjectivization n).symm.contMDiff.of_le le_top)
         (ComplexProjectiveSpace.fubiniStudyForm n) :=
   (rfl)
 
@@ -335,11 +335,11 @@ the sphere. -/
 theorem mpullback_sphereHopf_fubiniStudyForm :
     SmoothForm.mpullback (sphereHopf n) (contMDiff_sphereHopf n ∞) (fubiniStudyForm n) =
       sphereStdForm n := by
-  have hcomp : (ComplexProjectiveSpace.diffeomorphProjectivization n).symm ∘ sphereHopf n =
+  have hcomp : (ComplexProjectiveSpace.realDiffeomorphProjectivization n).symm ∘ sphereHopf n =
       ComplexProjectiveSpace.mk n ∘
         (complexToRealEuclideanIsometry (Fin (n + 1))).symm.unitSphereEquiv :=
     funext fun x ↦ by
-      rw [Function.comp_apply, sphereHopf_eq_diffeomorphProjectivization_mk,
+      rw [Function.comp_apply, sphereHopf_eq_realDiffeomorphProjectivization_mk,
         Diffeomorph.symm_apply_apply, Function.comp_apply]
   rw [fubiniStudyForm_def, SmoothForm.mpullback_smul,
     SmoothForm.mpullback_mpullback_of_comp_eq _ _
@@ -352,9 +352,9 @@ theorem mpullback_sphereHopf_fubiniStudyForm :
 symplectic form `TauCeti.ComplexProjectiveSpace.fubiniStudyForm n` along a diffeomorphism. -/
 theorem isSymplectic_fubiniStudyForm : (fubiniStudyForm n).IsSymplectic := by
   rw [fubiniStudyForm_def]
-  exact ((((ComplexProjectiveSpace.diffeomorphProjectivization n).symm.isLocalDiffeomorph.of_le
+  exact ((((ComplexProjectiveSpace.realDiffeomorphProjectivization n).symm.isLocalDiffeomorph.of_le
     le_top).isSymplectic_mpullback_iff
-    (ComplexProjectiveSpace.diffeomorphProjectivization n).symm.surjective).2
+    (ComplexProjectiveSpace.realDiffeomorphProjectivization n).symm.surjective).2
     ComplexProjectiveSpace.isSymplectic_fubiniStudyForm).smul _ Real.pi_ne_zero
 
 /-- The pull-back of the Fubini–Study form along the projection `ℂⁿ⁺¹ ∖ 0 → ℂPⁿ` is `ρ`. -/

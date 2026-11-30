@@ -21,7 +21,7 @@ import SymplecticGeometry.AlgebraicTopology.FundamentalGroup.PuncturedPlane
 import SymplecticGeometry.Geometry.Manifold.Instances.Surface.PuncturedTorus
 import SymplecticGeometry.GroupTheory.SurfaceGroup.Basic
 import TauCeti.AlgebraicTopology.FundamentalGroup.BasepointChange
-import TauCeti.AlgebraicTopology.FundamentalGroup.Homeomorph
+import TauCeti.AlgebraicTopology.FundamentalGroup.Homeomorph.Basic
 import TauCeti.Topology.Homeomorph.SetCongr
 import TauCeti.GroupTheory.SurfaceGroup.Gluing
 import SymplecticGeometry.Geometry.Manifold.Instances.Surface.PuncturedSphere

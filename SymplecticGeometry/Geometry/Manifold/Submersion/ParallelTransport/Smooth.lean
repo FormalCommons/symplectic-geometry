@@ -53,10 +53,11 @@ above with parameters. Near `a₀` and between two times of an interval that the
 into the base set of one trivialization, transport is the flow of the lift of a family of fields
 that depends smoothly on the parameter
 (`Bundle.Trivialization.exists_timeDependentField_param_eq_curveVelocity`), and such flows are
-jointly `C^n` in the parameter and the point (`TauCeti.contMDiff_timeDependentFlowOf_param`). The
-relation to which `Continuous.induction₂_of_mapsTo_nhds` is applied now also carries a
-neighbourhood of `a₀`, and its transitivity composes the maps on the intersection of the
-neighbourhoods. The statement is local in the parameter, so no smooth maps need to be glued.
+jointly `C^n` in the parameter and the point
+(`TauCeti.contMDiff_timeDependentFlowOf_param_of_complete`). The relation to which
+`Continuous.induction₂_of_mapsTo_nhds` is applied now also carries a neighbourhood of `a₀`, and
+its transitivity composes the maps on the intersection of the neighbourhoods. The statement is
+local in the parameter, so no smooth maps need to be glued.
 For a family that is `C^(n+1)` only on `U ×ˢ univ`, for an open set `U` of `N`, the same holds
 with a map that is `C^n` on `U ×ˢ univ`
 (`TauCeti.IsEhresmannConnection.exists_contMDiffOn_parallelTransport_param`): apply the result
@@ -385,7 +386,7 @@ private theorem exists_contMDiff_parallelTransport_param_of_mapsTo_baseSet (hn :
         (f ⁻¹' {Γ (c, s)}) := by
   obtain ⟨U, hU, X, hXc, hX, -, -, hXΓ⟩ :=
     hD.exists_timeDependentField_param_eqOn_parallelTransport_of_mapsTo_baseSet hn hf hfp hΓ e hΓe
-  exact ⟨U, hU, fun s hs t ht ↦ ⟨_, (contMDiff_timeDependentFlowOf_param hn hX hXc).comp
+  exact ⟨U, hU, fun s hs t ht ↦ ⟨_, (contMDiff_timeDependentFlowOf_param_of_complete hn hX hXc).comp
     (f := fun p : N × P ↦ ((p.1, s, t), p.2))
     ((contMDiff_fst.prodMk contMDiff_const).prodMk contMDiff_snd),
     fun c hc ↦ hXΓ c hc s hs t ht⟩⟩

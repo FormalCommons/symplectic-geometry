@@ -20,6 +20,7 @@ import SymplecticGeometry.GroupTheory.TorsionLift
 import TauCeti.Geometry.Manifold.DeRham.FiniteDimensional
 import TauCeti.Topology.Homotopy.AddCircle
 import SymplecticGeometry.Topology.Path
+import TauCeti.Geometry.Manifold.Morse.CWModel
 
 /-!
 # The characterization of Hamiltonian fibrations over loops
@@ -93,8 +94,9 @@ Then a homomorphism that lifts to the torsion-free group `H¹_dR(F)` vanishes on
 from the closed extension of `a` of
 `TauCeti.MapFiber.Atlas.exists_isClosed_restricts_of_classRestrictsTo`, Thurston's first step:
 the flux homomorphism of its connection vanishes on torsion, and since
-`H₁(B; ℤ)` is finitely generated for compact `B` (`TauCeti.addGroupFG_homology_one`), it
-lifts to `H¹_dR(F)` (`AddMonoidHom.exists_lift_of_torsion_le_ker`).
+`H₁(B; ℤ)` is finitely generated for compact `B`
+(`TauCeti.addGroup_fg_singularHomology_of_isManifold`), it lifts to `H¹_dR(F)`
+(`AddMonoidHom.exists_lift_of_torsion_le_ker`).
 
 In the list, the first two statements are equivalent by
 `TauCeti.IsEhresmannConnection.IsHamiltonian.exists_reduction` and
@@ -344,7 +346,8 @@ theorem exists_closed_of_torsion_loopTransgression [CompactSpace B]
   have hD := hr.isEhresmannConnection hA hσ.isNondegenerate
   have hker : AddCommGroup.torsion _ ≤ (hD.holonomyFluxHom hA hG hσ hL hτ hr b₀).ker :=
     (forall_loopTransgression_mem_fluxGroup_iff_torsion_le_ker hA hG hσ hL hτ hr b₀).1 ht
-  have := addGroupFG_homology_one IB (M := B)
+  have : AddGroup.FG (((singularChains ℤ).obj (.of B)).homology 1) :=
+    addGroup_fg_singularHomology_of_isManifold IB 1
   obtain ⟨g, hg⟩ := AddMonoidHom.exists_lift_of_torsion_le_ker _ hker
   exact ⟨g, fun _ ↦ hg⟩
 

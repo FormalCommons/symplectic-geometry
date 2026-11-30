@@ -26,6 +26,7 @@ import TauCeti.Geometry.Manifold.DifferentialForm.MixedPartial
 import TauCeti.Geometry.Manifold.DifferentialForm.Pullback.Family
 import TauCeti.Geometry.Manifold.DifferentialForm.VectorField
 import TauCeti.Geometry.Manifold.VectorField.ModelChart
+import TauCeti.Geometry.Manifold.VectorField.Constant
 
 /-!
 # The local form of a two-form on a product

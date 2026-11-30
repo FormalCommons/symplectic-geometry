@@ -16,7 +16,7 @@ import TauCeti.Topology.Circle.Degree
 import SymplecticGeometry.AlgebraicTopology.FundamentalGroup.Basic
 public import TauCeti.GroupTheory.SurfaceGroup.Basic
 import TauCeti.GroupTheory.SurfaceGroup.LowGenus
-import TauCeti.AlgebraicTopology.FundamentalGroup.Homeomorph
+import TauCeti.AlgebraicTopology.FundamentalGroup.Homeomorph.Basic
 import TauCeti.GroupTheory.FreeGroup.Primitive
 import TauCeti.Geometry.Manifold.LocalDiffeomorph.OpenSubset
 

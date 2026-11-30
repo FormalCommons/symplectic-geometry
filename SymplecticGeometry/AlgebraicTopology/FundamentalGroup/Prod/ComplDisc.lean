@@ -17,7 +17,7 @@ import TauCeti.AlgebraicTopology.FundamentalGroup.Basic
 import TauCeti.Analysis.Normed.Module.Connected
 import TauCeti.Topology.Homeomorph.SetCongr
 import SymplecticGeometry.AlgebraicTopology.FundamentalGroup.Prod.PuncturedDisc
-public import TauCeti.AlgebraicTopology.FundamentalGroup.Homeomorph
+public import TauCeti.AlgebraicTopology.FundamentalGroup.Homeomorph.Basic
 public import TauCeti.Topology.Homotopy.PuncturedStarConvex
 
 /-!

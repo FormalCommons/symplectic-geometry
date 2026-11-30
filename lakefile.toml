@@ -19,7 +19,7 @@ warningAsError = true
 [[require]]
 name = "TauCeti"
 git = "https://github.com/TauCetiProject/TauCeti"
-rev = "fba9bfbf453bcf0d77efdde60fbce2376c2e35a8"
+rev = "75c8aed5fea63047615a25a9763fd5b68a86e891"
 
 [[lean_lib]]
 name = "SymplecticGeometry"

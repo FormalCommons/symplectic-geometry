@@ -12,7 +12,7 @@ public import SymplecticGeometry.Geometry.Manifold.SmoothEmbedding.Diffeomorph
 public import SymplecticGeometry.Geometry.Symplectic.Sum.GraphTorus
 public import SymplecticGeometry.Topology.Homotopy.AddCircle
 public import TauCeti.AlgebraicTopology.FundamentalGroup.BasepointChange
-public import TauCeti.AlgebraicTopology.FundamentalGroup.Homeomorph
+public import TauCeti.AlgebraicTopology.FundamentalGroup.Homeomorph.Basic
 import SymplecticGeometry.AlgebraicTopology.FundamentalGroup.AddCircle
 import SymplecticGeometry.AlgebraicTopology.FundamentalGroup.BasepointChange
 import SymplecticGeometry.AlgebraicTopology.FundamentalGroup.Prod.Basic

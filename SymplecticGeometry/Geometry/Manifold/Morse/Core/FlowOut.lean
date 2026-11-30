@@ -220,7 +220,8 @@ theorem injective_mfderiv_globalFlow_toChart_symm (hXφ : ∀ y ∈ φ.toChart.s
       (c, 0)) := by
   refine (injective_iff_map_eq_zero _).2 fun w hw ↦ ?_
   rw [φ.mfderiv_globalFlow_toChart_symm_apply hX hXc hXφ hθ hc] at hw
-  have hΦ := injective_mfderiv_flowOf hX hXc (θ c) (φ.toChart.symm (φ.negativeExtend c.ofLp))
+  have hΦ := (bijective_mfderiv_flowOf hX
+    (hXc.mem_flowDomain (θ c) (φ.toChart.symm (φ.negativeExtend c.ofLp)))).1
   rw [flowOf_eq_globalFlow hX hXc] at hΦ
   exact φ.eq_zero_of_smul_add_negativeExtend_add_eq_zero hθc
     ((isInvertible_mfderiv_chart_symm φ.mem_maximalAtlas_one hc).injective

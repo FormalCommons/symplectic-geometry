@@ -13,6 +13,7 @@ import SymplecticGeometry.Geometry.Manifold.VectorField.Prod
 import TauCeti.Geometry.Manifold.LocalDiffeomorph.Composition
 import TauCeti.Geometry.Manifold.MFDeriv.Curve
 import TauCeti.Topology.Compactness.Normed
+import TauCeti.Geometry.Manifold.VectorField.Constant
 
 /-!
 # The completion of a Liouville domain is a completion in Tau Ceti's sense
@@ -150,7 +151,7 @@ theorem isCompleteVectorField_completionField [CompactSpace W] :
     isCompact_range h.contMDiff_toCompletion.continuous
   obtain ⟨δ, hδ, hball⟩ := hK.exists_pos_forall_norm_lt
     (Q := fun (t : ℝ) z ↦ (t, z) ∈ flowDomain h.completionField) fun z _ ↦
-      (isOpen_flowDomain hv).mem_nhds (mem_flowDomain_zero hv z)
+      (isOpen_flowDomain hv).mem_nhds (mem_flowDomain_zero (hv z))
   refine isCompleteVectorField_of_exists_isMIntegralCurveOn hv (lt_min hδ hε) fun z ↦ ?_
   have hz := h.range_toCompletion_union.symm ▸ mem_univ z
   rcases hz with hz | ⟨⟨s, x⟩, ⟨hs, -⟩, rfl⟩

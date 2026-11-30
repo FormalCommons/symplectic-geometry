@@ -10,6 +10,7 @@ import SymplecticGeometry.Geometry.Manifold.DifferentialForm.FiberIntegral.Produ
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.SmoothFamily.Deriv
 import TauCeti.Geometry.Manifold.VectorBundle.Tangent.Restriction
 import TauCeti.Geometry.Manifold.VectorField.ModelChart
+import TauCeti.Geometry.Manifold.VectorField.Constant
 
 /-!
 # The base derivative of the fibre integral over an open subset of a normed space

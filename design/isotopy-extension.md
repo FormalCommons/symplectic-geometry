@@ -382,7 +382,7 @@ with the graph `(q, x) ↦ (q, k (q, s, x))` near `T ×ˢ A`:
    `TauCeti.exists_ambientVelocityField` gives a compactly supported field on
    `Q × N` along the motion; its `N`-components form fields `Y q` on `N`,
    whose flows `TauCeti.timeDependentFlowDiffeomorph` are jointly smooth in
-   `q` by `TauCeti.contMDiff_timeDependentFlowOf_param`, and carry the motion
+   `q` by `TauCeti.contMDiff_timeDependentFlowOf_param_of_complete`, and carry the motion
    by `TauCeti.timeDependentFlowOf_eq_of_forall_hasMFDerivAt`.
 
 `TauCeti.SmoothIsotopy.exists_diffeotopy_forall_apply_eq` is then the case
@@ -609,7 +609,7 @@ the module docstring credits. The file proves that this field is jointly
 smooth in `t`, `s` and the point, by the argument of
 `contMDiff_moserField`. For joint smoothness of the flow in `t`, the issue
 extends `β` in `t` past both ends and reads the flows of the $X_{\cdot,t}$
-off one flow, by `TauCeti.contMDiff_timeDependentFlowOf_param`
+off one flow, by `TauCeti.contMDiff_timeDependentFlowOf_param_of_complete`
 (`Geometry/Manifold/Flow/TimeDependent.lean`): Tau Ceti's
 `contMDiffAt_flowOf_param` runs the vertical field of their suspensions
 $(1,X_{s,t})$, a family over `t`, whose first component is constant. The
@@ -960,7 +960,7 @@ this design already follows. `Ball/Isotopy.lean` cites
   already a `Diffeotopy`, except in `Moser/Family.lean`, which imports the
   bridge `Diffeotopy/Real.lean` for `TauCeti.Diffeotopy.ofReal` and
   `Geometry/Manifold/Flow/TimeDependent.lean` for
-  `TauCeti.contMDiff_timeDependentFlowOf_param`, a lemma this part adds
+  `TauCeti.contMDiff_timeDependentFlowOf_param_of_complete`, a lemma this part adds
   there. `SmoothIsotopy/Family.lean` imports `Diffeotopy/Real.lean` too, to restrict
   its family over `ℝ` to a `Diffeotopy`.
   `Ball/Interpolation.lean` imports its

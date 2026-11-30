@@ -6,21 +6,20 @@ Authors: The FormalCommons contributors
 module
 
 public import Mathlib.Analysis.Normed.Operator.LinearIsometry
+public import TauCeti.Analysis.Normed.Operator.LinearIsometryEquiv.Prod
 
 /-!
 # Products and restriction of scalars of linear isometry equivalences
 
-Two linear isometry equivalences `e : E ≃ₗᵢ[R] F` and `e' : E' ≃ₗᵢ[R] F'` give the linear isometry
-equivalence `e.prodCongr e'` between the products `E × E'` and `F × F'`, each with the norm of
-the larger component, that applies `e` and `e'` componentwise. An `S`-linear isometry
+Tau Ceti's `LinearIsometryEquiv.prodCongr` applies two linear isometry equivalences
+`e : E ≃ₗᵢ[R] F` and `e' : E' ≃ₗᵢ[R] F'` componentwise; this file adds how it meets
+`toLinearEquiv`, `refl` and `trans`. An `S`-linear isometry
 equivalence is `R`-linear when the scalar actions are compatible, which gives
-`LinearIsometryEquiv.restrictScalars`. These are the isometric versions of
-`LinearEquiv.prodCongr` and `LinearEquiv.restrictScalars`, and the latter follows
-`ContinuousLinearEquiv.restrictScalars`.
+`LinearIsometryEquiv.restrictScalars`. This is the isometric version of
+`LinearEquiv.restrictScalars`, and follows `ContinuousLinearEquiv.restrictScalars`.
 
 ## Main definitions
 
-* `LinearIsometryEquiv.prodCongr`: `e.prodCongr e' : E × E' ≃ₗᵢ[R] F × F'`.
 * `LinearIsometryEquiv.restrictScalars`: an `S`-linear isometry equivalence seen as an `R`-linear
   one.
 -/
@@ -35,39 +34,25 @@ variable {R E E' F F' : Type*} [Semiring R]
   [SeminormedAddCommGroup E] [SeminormedAddCommGroup E'] [SeminormedAddCommGroup F]
   [SeminormedAddCommGroup F'] [Module R E] [Module R E'] [Module R F] [Module R F']
 
-/-- The product of two linear isometry equivalences, acting componentwise on `E × E'`, where both
-products carry the norm of the larger component. -/
-def prodCongr (e : E ≃ₗᵢ[R] F) (e' : E' ≃ₗᵢ[R] F') : E × E' ≃ₗᵢ[R] F × F' where
-  toLinearEquiv := e.toLinearEquiv.prodCongr e'.toLinearEquiv
-  norm_map' _ := by simp [Prod.norm_def]
-
 variable (e : E ≃ₗᵢ[R] F) (e' : E' ≃ₗᵢ[R] F')
-
-@[simp]
-theorem prodCongr_apply (x : E × E') : e.prodCongr e' x = (e x.1, e' x.2) :=
-  (rfl)
 
 @[simp]
 theorem toLinearEquiv_prodCongr :
     (e.prodCongr e').toLinearEquiv = e.toLinearEquiv.prodCongr e'.toLinearEquiv :=
-  (rfl)
-
-@[simp]
-theorem symm_prodCongr : (e.prodCongr e').symm = e.symm.prodCongr e'.symm :=
-  (rfl)
+  LinearEquiv.ext fun x ↦ prodCongr_apply e e' x
 
 theorem prodCongr_symm_apply (x : F × F') :
-    (e.prodCongr e').symm x = (e.symm x.1, e'.symm x.2) :=
-  (rfl)
+    (e.prodCongr e').symm x = (e.symm x.1, e'.symm x.2) := by
+  rw [prodCongr_symm, prodCongr_apply]
 
 @[simp]
 theorem prodCongr_refl : (refl R E).prodCongr (refl R E') = refl R (E × E') :=
-  (rfl)
+  LinearIsometryEquiv.ext fun x ↦ prodCongr_apply _ _ x
 
 theorem prodCongr_trans {G G' : Type*} [SeminormedAddCommGroup G] [SeminormedAddCommGroup G']
     [Module R G] [Module R G'] (f : F ≃ₗᵢ[R] G) (f' : F' ≃ₗᵢ[R] G') :
     (e.prodCongr e').trans (f.prodCongr f') = (e.trans f).prodCongr (e'.trans f') :=
-  (rfl)
+  LinearIsometryEquiv.ext fun x ↦ by simp
 
 end Prod
 

@@ -304,7 +304,7 @@ universes as parameters.
 
 On a closed manifold `N` (compact, boundaryless), with a parameter manifold
 `P` (model `IP` complete, Hausdorff and boundaryless, as
-`TauCeti.contMDiff_timeDependentFlowOf_param` needs):
+`TauCeti.contMDiff_timeDependentFlowOf_param_of_complete` needs):
 
 - `TauCeti.SmoothTwoForm.exists_diffeomorph_prod_mpullback_eq_of_mextDeriv_eq_sub`:
   let `ω₀` be a closed two-form on `N`, `σ` a two-form and `β` a one-form on
@@ -318,7 +318,7 @@ On a closed manifold `N` (compact, boundaryless), with a parameter manifold
   Proof: the Moser fields of the segments, for $(p,s)\in P\times\mathbb R$,
   are the merged `moserField` of one form on $(P\times\mathbb R)\times N$
   (no cutoff is needed on a compact `N`); their flows are complete and
-  jointly smooth by the merged `TauCeti.contMDiff_timeDependentFlowOf_param`
+  jointly smooth by the merged `TauCeti.contMDiff_timeDependentFlowOf_param_of_complete`
   (`Geometry/Manifold/Flow/TimeDependent.lean`), and the time-one maps are
   $\chi_p$. The inverse family is the flow backwards. The argument follows
   the merged `exists_diffeotopy_fix_eventually_mpullback_eq_of_mextDeriv_eq_sub`

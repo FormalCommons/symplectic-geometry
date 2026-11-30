@@ -195,12 +195,13 @@ left-invariant fields.
   `apply_rightFundamentalVectorField` and `apply_mfderiv_op_smul`; the
   page's $A_p(p\xi)=\xi$ and $A_{pg}(vg)=\mathrm{Ad}(g^{-1})A_p(v)$. The
   library's lemmas about them are in its namespace
-  `TauCeti.PrincipalBundle.IsConnectionForm`.
+  `TauCeti.PrincipalBundle.IsConnectionForm`. Tau Ceti's
   `IsConnectionForm.mpullback_op_smul (g : G) :
   SmoothForm.mpullback (fun x ↦ op g • x) _ A =
   SmoothForm.mapCoeff (F := EG) (G := EG)
-  (adjointContinuousLinearMap (I := IG) g⁻¹) A` states the
-  equivariance as forms.
+  (adjointContinuousLinearMap (I := IG) g⁻¹) A`, in
+  `TauCeti/Geometry/Manifold/FiberBundle/Principal/Connection.lean`,
+  states the equivariance as forms.
 - Existence over a paracompact base is Tau Ceti's
   `TauCeti.PrincipalBundle.exists_isConnectionForm`. Its case
   `G = Circle` gives `exists_isCircleConnectionForm`, in

@@ -11,7 +11,7 @@ public import TauCeti.LinearAlgebra.Alternating.Curry
 public import Mathlib.LinearAlgebra.InvariantBasisNumber
 public import Mathlib.LinearAlgebra.Dimension.Finrank
 import SymplecticGeometry.LinearAlgebra.Alternating.Basic
-import SymplecticGeometry.Logic.Equiv.Fin.Basic
+import TauCeti.Data.Fin.Tuple.Basic
 import TauCeti.Algebra.BigOperators.Finset.Pairs
 import TauCeti.Data.Fin.VecNotation
 import TauCeti.Topology.Algebra.Module.Alternating.Basic
@@ -131,7 +131,7 @@ def appendLeft (f : W [⋀^Fin (r + m)]→L[R] N) (u : Fin r → W) : W [⋀^Fin
       have h : ⇑((f.toAlternatingMap.domDomCongr finSumFinEquiv.symm).currySum u) =
           fun w ↦ f (Fin.append u w) := by
         funext w
-        simp
+        simp [Fin.sumElim_comp_finSumFinEquiv_symm]
       simp only [MultilinearMap.toFun_eq_coe, AlternatingMap.coe_multilinearMap, h]
       refine f.cont.comp <| continuous_pi fun p ↦ ?_
       refine Fin.addCases (fun j ↦ ?_) (fun j ↦ ?_) p

@@ -95,7 +95,7 @@ Finally, the product form:
 
 And the local convexity itself:
 
-* `TauCeti.SmoothTwoForm.IsMomentMap.exists_isConvexChart`: every point of `M` lies in a
+* `TauCeti.SmoothTwoForm.IsMomentMap.exists_isConvexChart_comp`: every point of `M` lies in a
   convexity chart (`TauCeti.IsConvexChart`) of `e ∘ μ`, for any linear equivalence `e` of `𝔤*`
   onto a real normed space. With `𝔮` a complement of `𝔤_x`, extend the weights `β` by zero on
   `𝔮` to covectors `αₖ` of `𝔤`, and let `A ⊆ 𝔤*` be the covectors that vanish on `𝔤_x`, which
@@ -558,7 +558,7 @@ on a finite-dimensional Hausdorff symplectic manifold `(M, σ)` without boundary
 with moment map `μ`, and read `μ` in a real normed space `V` through a linear equivalence
 `e : 𝔤* ≃ V`. Then every point `x : M` lies in a convexity chart of `e ∘ μ`: an open set `U ∋ x`
 on which `e ∘ μ` is open onto a convex image, with preconnected fibres. -/
-theorem exists_isConvexChart
+theorem exists_isConvexChart_comp
     (h : σ.IsMomentMap (InfinitesimalAction.fundamental I G I' M) μ) (hσ : σ.IsSymplectic)
     (hG : ∀ g : G, SmoothForm.mpullback (fun x : M ↦ g • x)
       (ContMDiffSMul.contMDiff_const_smul (I := I) g) σ = σ)

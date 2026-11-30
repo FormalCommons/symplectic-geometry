@@ -231,11 +231,11 @@ theorem selfIntersectionNumber_eq_of_comp (f : SmoothEmbedding (𝓡 2) I ∞ M 
   let := f'.normalSpaceFiberBundle hn hdim'
   let := f'.normalSpaceVectorBundle hn hdim'
   -- The derivative of `φ` on normal spaces.
-  let Φ := f.normalSpaceEquivOfComp f' hn hn hφd hφ
+  let Φ := fun x ↦ f.normalSpaceEquivOfComp f' hn hn hφ x (hφd x)
   have hc : ∀ x v, Φ x (f.normalComplexStructure hn J hdim hJ x v) =
       f'.normalComplexStructure hn J' hdim' hJ' x (Φ x v) := fun x v ↦ by
     rw [normalComplexStructure_apply, normalComplexStructure_apply]
-    exact normalSpaceEquivOfComp_normalComplexStructureAt f f' hn hn hφd hφ x (hJ x) (hJ' x)
+    exact normalSpaceEquivOfComp_normalComplexStructureAt f f' hn hn hφ x (hφd x) (hJ x) (hJ' x)
       (hφJ x) v
   rw [selfIntersectionNumber_def, selfIntersectionNumber_def,
     complexEulerClass_eq_of_fiberwise (finrank_self ℂ) (finrank_self ℂ)

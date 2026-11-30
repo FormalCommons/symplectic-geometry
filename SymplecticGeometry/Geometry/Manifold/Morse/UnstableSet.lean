@@ -74,7 +74,7 @@ The last step of the first list rests on
 `X` reads `(-wᵢ zᵢ)ᵢ`, an integral curve of `X` is read in the
 coordinates as the linear flow `TauCeti.MorseBottChart.linearFlow` while it stays in the source of
 the chart; each coordinate solves a scalar linear equation, solved by
-`TauCeti.eq_exp_smul_of_hasDerivAt_smul`. The backward orbit of a point of the unstable set
+`TauCeti.eq_exp_smul_of_hasDerivWithinAt_smul`. The backward orbit of a point of the unstable set
 eventually stays in the chart, close to `p`; a coordinate of positive weight would grow like
 `e^{-t}` along it, so all of them vanish and the orbit runs along the coordinates of negative
 weight.
@@ -149,9 +149,10 @@ theorem coord_toChart_of_isMIntegralCurve
       simp only [c, comp_apply, coordL_apply]
     · exact ((φ.coordL_apply _).trans (hφ _ (hsrc s hs))).symm
   funext i
-  have h := eq_exp_smul_of_hasDerivAt_smul (v := fun s ↦ c s i) (c := -φ.weight i) (s := T)
-    (t := u) fun τ hτ ↦ by
+  have h := eq_exp_smul_of_hasDerivWithinAt_smul (v := fun s ↦ c s i) (c := -φ.weight i)
+    (s := T) (t := u) fun τ hτ ↦ by
       rw [uIcc_of_ge huT] at hτ
+      refine HasDerivAt.hasDerivWithinAt ?_
       simpa [neg_mul] using hasDerivAt_pi.1 (hc τ hτ) i
   rw [linearFlow_apply, ← neg_mul]
   exact h

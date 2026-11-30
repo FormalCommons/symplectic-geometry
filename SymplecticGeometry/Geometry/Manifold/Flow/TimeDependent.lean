@@ -18,6 +18,7 @@ import TauCeti.Geometry.Manifold.VectorField.ModelChart
 import TauCeti.Geometry.Manifold.ContMDiff.MFDeriv
 import TauCeti.Geometry.Manifold.Diffeomorph.Prod
 import SymplecticGeometry.Topology.VectorBundle.Basic
+import TauCeti.Geometry.Manifold.VectorField.Constant
 
 /-!
 # Time-dependent flows: joint smoothness, uniqueness on intervals, naturality
@@ -33,7 +34,7 @@ jointly `C^n` in `(a, t, x)` and with complete suspensions, the flows are `C^n` 
 `a` as well. The flow of `X a` from `s` to `t` is read off the flow of its suspension for time
 `t - s`, and the suspensions form a jointly `C^n` family of autonomous fields on `ℝ × M`, whose
 flows Tau Ceti's `TauCeti.contMDiffAt_flowOf_param` shows to be smooth in the parameter.
-The proof of `TauCeti.contMDiff_timeDependentFlowOf_param` adapts that of Tau Ceti's
+The proof of `TauCeti.contMDiff_timeDependentFlowOf_param_of_complete` adapts that of Tau Ceti's
 `TauCeti.contMDiffOn_timeDependentFlowOf` (`TauCeti/Geometry/Manifold/Flow/TimeDependent.lean`),
 with `TauCeti.contMDiffAt_flowOf_param` in place of `TauCeti.contMDiffOn_flowOf`.
 
@@ -87,9 +88,9 @@ neighbourhood of `a₀` with the interval.
 * `TauCeti.contMDiff_timeDependentFlowDiffeomorph`: the map
   `(t, x) ↦ timeDependentFlowDiffeomorph hc hn hX s t x` is `C^n` on `ℝ × M`. It is Tau Ceti's
   `TauCeti.contMDiff_timeDependentFlowOf` restricted to a fixed initial time.
-* `TauCeti.contMDiff_timeDependentFlowOf_param`: the time-dependent flows of a jointly `C^n`
-  family of fields with complete suspensions are `C^n` in the parameter, both times and the
-  initial point.
+* `TauCeti.contMDiff_timeDependentFlowOf_param_of_complete`: the time-dependent flows of a
+  jointly `C^n` family of fields with complete suspensions are `C^n` in the parameter, both times
+  and the initial point.
 * `TauCeti.contMDiff_timeDependentFlowDiffeomorph_param`: for a fixed initial time, the flow
   diffeomorphisms of such a family are jointly `C^n` in the parameter, the final time and the
   point.
@@ -153,7 +154,7 @@ time-dependent vector fields on a finite-dimensional boundaryless manifold `M`, 
 points `a` of a Hausdorff boundaryless manifold `N` modelled on a complete normed space, and
 jointly `C^n` in `(a, t, x)`, `1 ≤ n`, such that the suspension of every `X a` is complete. Then
 `(a, s, t, x) ↦ timeDependentFlowOf (X a) s t x` is `C^n`. -/
-theorem contMDiff_timeDependentFlowOf_param [FiniteDimensional ℝ E] [T2Space M]
+theorem contMDiff_timeDependentFlowOf_param_of_complete [FiniteDimensional ℝ E] [T2Space M]
     [BoundarylessManifold I M] [IsManifold I 1 M] [IsManifold J 1 N] {n : ℕ∞} (hn : 1 ≤ n)
     [IsManifold I n M] [IsManifold J n N] {X : N → ℝ → (x : M) → TangentSpace I x}
     (hX : ContMDiff ((J.prod 𝓘(ℝ, ℝ)).prod I) I.tangent n
@@ -185,8 +186,8 @@ theorem contMDiff_timeDependentFlowOf_param [FiniteDimensional ℝ E] [T2Space M
     (mem_timeDependentFlowDomain.2 ((hc q.1.1).mem_flowDomain _ _))]
 
 /-- **The flow diffeomorphisms of a family are jointly smooth.** For a family `X a` of
-time-dependent vector fields as in `TauCeti.contMDiff_timeDependentFlowOf_param`, jointly `C^n`
-in `(a, t, x)`, `1 ≤ n`, with complete suspensions, and an initial time `s`, the map
+time-dependent vector fields as in `TauCeti.contMDiff_timeDependentFlowOf_param_of_complete`,
+jointly `C^n` in `(a, t, x)`, `1 ≤ n`, with complete suspensions, and an initial time `s`, the map
 `(a, t, x) ↦ timeDependentFlowDiffeomorph … s t x`, the flow of `X a` from `s` to `t` applied
 to `x`, is `C^n`. -/
 theorem contMDiff_timeDependentFlowDiffeomorph_param [FiniteDimensional ℝ E] [T2Space M]
@@ -199,7 +200,7 @@ theorem contMDiff_timeDependentFlowDiffeomorph_param [FiniteDimensional ℝ E] [
       timeDependentFlowDiffeomorph (hc p.1) hn
         (hX.comp ((contMDiff_const (c := p.1).prodMk contMDiff_fst).prodMk contMDiff_snd))
         s p.2.1 p.2.2) :=
-  (contMDiff_timeDependentFlowOf_param hn hX hc).comp
+  (contMDiff_timeDependentFlowOf_param_of_complete hn hX hc).comp
     ((contMDiff_fst.prodMk ((contMDiff_const (c := s)).prodMk contMDiff_snd.fst)).prodMk
       contMDiff_snd.snd) |>.congr fun _ ↦ timeDependentFlowDiffeomorph_apply ..
 

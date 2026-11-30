@@ -738,7 +738,7 @@ def transDiffeomorphNormalSpaceEquiv (f : SmoothEmbedding I J ∞ Z X) (hn : (�
     (φ : X' ≃ₘ^∞⟮J, J⟯ X) (x : Z) :
     (f.transDiffeomorph φ.symm).isImmersion.NormalSpace x hn ≃L[ℝ] f.isImmersion.NormalSpace x hn :=
   (f.transDiffeomorph φ.symm).normalSpaceEquivOfComp f hn hn
-    (fun _ ↦ φ.isInvertible_mfderiv hn) (f.comp_transDiffeomorph_symm φ) x
+    (f.comp_transDiffeomorph_symm φ) x (φ.isInvertible_mfderiv hn)
 
 omit [FiniteDimensional ℝ E] [FiniteDimensional ℝ V] [IsManifold I ∞ Z] [IsManifold J ∞ X] in
 /-- `transDiffeomorphNormalSpaceEquiv` is `normalSpaceEquivOfComp` for the triangle
@@ -747,7 +747,7 @@ theorem transDiffeomorphNormalSpaceEquiv_def (f : SmoothEmbedding I J ∞ Z X)
     (hn : (∞ : ℕ∞ω) ≠ 0) (φ : X' ≃ₘ^∞⟮J, J⟯ X) (x : Z) :
     f.transDiffeomorphNormalSpaceEquiv hn φ x =
       (f.transDiffeomorph φ.symm).normalSpaceEquivOfComp f hn hn
-        (fun _ ↦ φ.isInvertible_mfderiv hn) (f.comp_transDiffeomorph_symm φ) x :=
+        (f.comp_transDiffeomorph_symm φ) x (φ.isInvertible_mfderiv hn) :=
   (rfl)
 
 omit [FiniteDimensional ℝ E] [FiniteDimensional ℝ V] [IsManifold I ∞ Z] [IsManifold J ∞ X] in
@@ -761,7 +761,7 @@ theorem transDiffeomorphNormalSpaceEquiv_normalClass (f : SmoothEmbedding I J �
         ((f.transDiffeomorph φ.symm).isImmersion.normalClass x hn w) =
       f.isImmersion.normalClass x hn (tangentSpaceCast J (φ (f.transDiffeomorph φ.symm x)) (f x)
         (mfderiv J J φ (f.transDiffeomorph φ.symm x) w)) := by
-  rw [transDiffeomorphNormalSpaceEquiv_def, normalSpaceEquivOfComp_normalClass]
+  rw [transDiffeomorphNormalSpaceEquiv_def, normalSpaceEquivOfComp_apply, normalMap_normalClass]
 
 /-- **The map of Thom pairs of normal bundles under an ambient diffeomorphism.** For a
 diffeomorphism `φ : X' ≃ X`, the map `(ν', ν' ∖ 0) ⟶ (ν, ν ∖ 0)` from the Thom pair of the normal
@@ -988,7 +988,10 @@ theorem relDualClass_transDiffeomorph (f : SmoothEmbedding I J ∞ Z X) (hn : (�
     letI := (f.transDiffeomorph φ.symm).normalSpaceFiberBundle hn hdim
     letI := (f.transDiffeomorph φ.symm).normalSpaceVectorBundle hn hdim
     (f.transDiffeomorph φ.symm).relDualClass hn hdim (f.isClosed_range_transDiffeomorph hf φ.symm)
-        (o.comap (g := ContinuousMap.id Z) ((Fintype.card_fin r).trans hr.symm)
+        (o.comap (g := ContinuousMap.id Z) (E := fun x ↦ f.isImmersion.NormalSpace x hn)
+          (φ := fun x ↦ (f.transDiffeomorph φ.symm).normalSpaceEquivOfComp f hn hn
+            (f.comp_transDiffeomorph_symm φ) x (φ.isInvertible_mfderiv hn))
+          ((Fintype.card_fin r).trans hr.symm)
           ((f.transDiffeomorph φ.symm).continuous_normalSpaceEquivOfComp f hn hn
             (φ.contMDiff.of_le (ENat.one_le_iff_ne_zero_withTop.mpr hn))
             (fun _ ↦ φ.isInvertible_mfderiv hn) (f.comp_transDiffeomorph_symm φ))) hr =
@@ -1030,7 +1033,10 @@ theorem dualClass_transDiffeomorph (f : SmoothEmbedding I J ∞ Z X) (hn : (∞ 
     letI := (f.transDiffeomorph φ.symm).normalSpaceFiberBundle hn hdim
     letI := (f.transDiffeomorph φ.symm).normalSpaceVectorBundle hn hdim
     (f.transDiffeomorph φ.symm).dualClass hn hdim (f.isClosed_range_transDiffeomorph hf φ.symm)
-        (o.comap (g := ContinuousMap.id Z) ((Fintype.card_fin r).trans hr.symm)
+        (o.comap (g := ContinuousMap.id Z) (E := fun x ↦ f.isImmersion.NormalSpace x hn)
+          (φ := fun x ↦ (f.transDiffeomorph φ.symm).normalSpaceEquivOfComp f hn hn
+            (f.comp_transDiffeomorph_symm φ) x (φ.isInvertible_mfderiv hn))
+          ((Fintype.card_fin r).trans hr.symm)
           ((f.transDiffeomorph φ.symm).continuous_normalSpaceEquivOfComp f hn hn
             (φ.contMDiff.of_le (ENat.one_le_iff_ne_zero_withTop.mpr hn))
             (fun _ ↦ φ.isInvertible_mfderiv hn) (f.comp_transDiffeomorph_symm φ))) hr =

@@ -28,12 +28,12 @@ Let `S` be a subgroup of a finite-dimensional real Lie group `G`, and let
   `TauCeti.Lie.lieSubalgebraOfSubgroup_stabilizer`.
 * For any embedded Lie subgroup structure on a subgroup `K`, the differential at `1` of the
   inclusion `K → G`, as a map of tangent spaces `K.subtype.groupLieAlgebraMap`, is injective, and
-  its range is the image of the Lie algebra of `K` in the tangent space `𝔤 = T₁G`. This restates
-  Tau Ceti's `EmbeddedLieSubgroupData.injective_lieMapSubtypeVal` and
-  `EmbeddedLieSubgroupData.range_lieMapSubtypeVal_eq`, stated for derivations, on tangent
-  vectors. For a stabilizer, and for its identity component, the range is `𝔤_x`; for any subgroup
-  of a stabilizer, it lies in `𝔤_x`. The inclusion also carries the exponential of `K` to that of
-  `G` through this differential, by the library's `ContMDiffMonoidMorphism.map_mulInvariantExp`.
+  its range is the image of the Lie algebra of `K` in the tangent space `𝔤 = T₁G`: these are Tau
+  Ceti's `EmbeddedLieSubgroupData.injective_groupLieAlgebraMap_subtype` and
+  `EmbeddedLieSubgroupData.range_groupLieAlgebraMap_subtype`. For a stabilizer, and for its
+  identity component, the range is `𝔤_x`; for any subgroup of a stabilizer, it lies in `𝔤_x`. The
+  inclusion also carries the exponential of `K` to that of `G` through this differential, by the
+  library's `ContMDiffMonoidMorphism.map_mulInvariantExp`.
 
 These let the weight chart at a point `x` of a torus action, which Tau Ceti builds for a torus
 fixing `x`, be read on the isotropy algebra of `G` itself.
@@ -45,11 +45,8 @@ fixing `x`, be read on the isotropy algebra of `G` itself.
   commutative subgroup is a torus.
 * `TauCeti.Lie.lieSubalgebraOfSubgroup_ambientConnectedComponentOfOne_stabilizer`: `Lie(G_x⁰)` is
   the isotropy algebra.
-* `TauCeti.Lie.EmbeddedLieSubgroupData.injective_groupLieAlgebraMap_subtype` and
-  `TauCeti.Lie.EmbeddedLieSubgroupData.range_groupLieAlgebraMap_subtype`: the differential of the
-  inclusion of an embedded Lie subgroup is injective, with range its Lie algebra.
 * `TauCeti.Lie.EmbeddedLieSubgroupData.coe_mulInvariantExp`: the inclusion carries the
-  exponential of `K` to that of `G`, through that differential.
+  exponential of `K` to that of `G`, through the differential at `1` of the inclusion.
 * `TauCeti.Lie.EmbeddedLieSubgroupData.range_groupLieAlgebraMap_subtype_eq_isotropy`: for a
   subgroup with the same Lie algebra as `G_x`, that range is `𝔤_x`.
 * `TauCeti.Lie.EmbeddedLieSubgroupData.range_groupLieAlgebraMap_subtype_stabilizer` and
@@ -154,18 +151,6 @@ namespace EmbeddedLieSubgroupData
 variable {K : Subgroup G} {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
   [FiniteDimensional ℝ F]
 
-omit [FiniteDimensional ℝ E] [LieGroup I ∞ G] [T2Space G] [FiniteDimensional ℝ F] in
-/-- **The differential at `1` of the inclusion of an embedded Lie subgroup is injective.** This is
-`TauCeti.Lie.EmbeddedLieSubgroupData.injective_lieMapSubtypeVal` on tangent vectors. -/
-theorem injective_groupLieAlgebraMap_subtype (d : EmbeddedLieSubgroupData I K F) :
-    let _ : ChartedSpace F K := d.chartedSpace
-    Function.Injective (K.subtype.groupLieAlgebraMap 𝓘(ℝ, F) I) := by
-  let _ : ChartedSpace F K := d.chartedSpace
-  dsimp only
-  intro v w h
-  rw [MonoidHom.groupLieAlgebraMap_apply, MonoidHom.groupLieAlgebraMap_apply] at h
-  exact d.injective_mfderiv_subtypeVal 1 h
-
 omit [T2Space G] in
 /-- The Lie algebra map of the smooth inclusion `K → G` of an embedded Lie subgroup is the
 differential at `1` of the inclusion `K.subtype`. -/
@@ -182,37 +167,6 @@ theorem groupLieAlgebraLieHom_subtypeVal (d : EmbeddedLieSubgroupData I K F) :
     mfderiv_congr (funext fun k ↦ d.subtypeVal_apply k), Subgroup.coe_subtype]
   -- The two sides differ only in instance arguments, which agree up to unfolding.
   rfl
-
-/-- **The range of the differential at `1` of the inclusion of an embedded Lie subgroup `K` is its
-Lie algebra**, carried to the tangent space `𝔤 = T₁G` by evaluation at the identity. This is
-`TauCeti.Lie.EmbeddedLieSubgroupData.range_lieMapSubtypeVal_eq` on tangent vectors; it does not
-depend on the model `F` of `K`. -/
-theorem range_groupLieAlgebraMap_subtype (d : EmbeddedLieSubgroupData I K F)
-    (h₁ : I.IsInteriorPoint 1) :
-    let _ : ChartedSpace F K := d.chartedSpace
-    LinearMap.range (K.subtype.groupLieAlgebraMap 𝓘(ℝ, F) I).toLinearMap =
-      (lieSubalgebraOfSubgroup (I := I) K).toSubmodule.map
-        ((leftInvariantDerivationLieEquivGroupLieAlgebra (I := I) (G := G) h₁).toLinearEquiv :
-          LeftInvariantDerivation I G →ₗ[ℝ] GroupLieAlgebra I G) := by
-  let _ : ChartedSpace F K := d.chartedSpace
-  let _ : LieGroup 𝓘(ℝ, F) ∞ K := d.lieGroup
-  dsimp only
-  let eK := leftInvariantDerivationLieEquivGroupLieAlgebra (I := 𝓘(ℝ, F)) (G := K)
-    (ContMDiffMul.isInteriorPoint (n := ∞) (by simp) 1)
-  let e := leftInvariantDerivationLieEquivGroupLieAlgebra (I := I) (G := G) h₁
-  have key₀ (D : LeftInvariantDerivation 𝓘(ℝ, F) K) :
-      K.subtype.groupLieAlgebraMap 𝓘(ℝ, F) I (eK D) = e (d.lieMapSubtypeVal D) := by
-    rw [lieMapSubtypeVal_apply,
-      ← leftInvariantDerivationLieEquivGroupLieAlgebra_symm_groupLieAlgebraMap,
-      LieEquiv.apply_symm_apply, ← ContMDiffMonoidMorphism.coe_groupLieAlgebraLieHom,
-      d.groupLieAlgebraLieHom_subtypeVal]
-  have key : (K.subtype.groupLieAlgebraMap 𝓘(ℝ, F) I).toLinearMap ∘ₗ
-      (eK.toLinearEquiv : LeftInvariantDerivation 𝓘(ℝ, F) K →ₗ[ℝ] GroupLieAlgebra 𝓘(ℝ, F) K) =
-      (e.toLinearEquiv : LeftInvariantDerivation I G →ₗ[ℝ] GroupLieAlgebra I G) ∘ₗ
-        d.lieMapSubtypeVal.toLinearMap := LinearMap.ext key₀
-  rw [← d.range_lieMapSubtypeVal_eq, ← LinearMap.range_comp_of_range_eq_top _
-    (LinearEquiv.range eK.toLinearEquiv), key, LinearMap.range_comp,
-    LieHom.range_toSubmodule]
 
 /-- The inclusion of an embedded Lie subgroup `K` carries its exponential to that of `G`:
 `(exp ζ : G) = exp (dι₁ ζ)`, where `ι : K → G` is the inclusion. -/
@@ -274,7 +228,8 @@ theorem range_groupLieAlgebraMap_subtype_eq_isotropy {x : M} (d : EmbeddedLieSub
   let _ := d.chartedSpace
   dsimp only
   have h₁ : I.IsInteriorPoint (1 : G) := BoundarylessManifold.isInteriorPoint
-  rw [d.range_groupLieAlgebraMap_subtype h₁, hK, lieSubalgebraOfSubgroup_stabilizer (I' := I') h₁ x]
+  rw [d.range_groupLieAlgebraMap_subtype, hK,
+    lieSubalgebraOfSubgroup_stabilizer (I' := I') h₁ x]
   exact Submodule.map_comap_eq_of_surjective
     (leftInvariantDerivationLieEquivGroupLieAlgebra (I := I) (G := G) h₁).toLinearEquiv.surjective _
 
@@ -318,7 +273,7 @@ theorem groupLieAlgebraMap_subtype_mem_isotropy_of_le {x : M}
   intro ζ
   have h₁ : I.IsInteriorPoint (1 : G) := BoundarylessManifold.isInteriorPoint
   have hζ := LinearMap.mem_range_self (K.subtype.groupLieAlgebraMap 𝓘(ℝ, F) I).toLinearMap ζ
-  rw [d.range_groupLieAlgebraMap_subtype h₁] at hζ
+  rw [d.range_groupLieAlgebraMap_subtype] at hζ
   obtain ⟨X, hX, hXζ⟩ := hζ
   have hX' := lieSubalgebraOfSubgroup_mono (I := I) hK hX
   rw [lieSubalgebraOfSubgroup_stabilizer (I' := I') h₁ x] at hX'

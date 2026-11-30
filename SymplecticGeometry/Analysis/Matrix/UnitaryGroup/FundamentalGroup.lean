@@ -7,7 +7,7 @@ module
 
 public import TauCeti.Analysis.Matrix.UnitaryGroup.Connected
 public import TauCeti.AlgebraicTopology.UniversalCover.Circle.FundamentalGroup
-public import TauCeti.Topology.Algebra.Matrix.UnitaryGroup
+public import TauCeti.Topology.Algebra.Matrix.UnitaryGroup.Basic
 public import TauCeti.Topology.Homotopy.HomotopyGroup.BasepointChange
 import TauCeti.Topology.Algebra.UnitaryGroup
 import SymplecticGeometry.AlgebraicTopology.FundamentalGroup.Circle

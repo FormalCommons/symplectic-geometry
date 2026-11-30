@@ -171,7 +171,7 @@ theorem divisorNormalEquiv_normalComplexStructureAt {hn : (∞ : ℕ∞ω) ≠ 0
     (P := ℂ) (Complex.finrank_real_eq_finrank_pi_succ_sub n) ℓ
   simp only [SmoothEmbedding.contMDiffNormalComplexStructure_apply] at h
   rw [divisorNormalEquiv_def, ContinuousLinearEquiv.trans_apply, ContinuousLinearEquiv.trans_apply,
-    SmoothEmbedding.normalSpaceEquivOfComp_normalComplexStructureAt _ _ _ _ _ _ ℓ _
+    SmoothEmbedding.normalSpaceEquivOfComp_normalComplexStructureAt _ _ _ _ _ ℓ _ _
       (BlowupModel.mapsTo_ofComplexManifold_tangentRange_zeroSectionRealEmbedding ℓ)
       (isPseudoholomorphicAt_lift_divisorRealEmbedding c J hJ ℓ), h]
 
