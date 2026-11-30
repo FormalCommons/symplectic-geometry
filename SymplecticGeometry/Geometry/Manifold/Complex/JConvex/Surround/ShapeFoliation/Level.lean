@@ -835,22 +835,20 @@ theorem exists_contDiff_shapeLevel_overR_overS {ρ : ℝ → ℝ → ℝ} (hσ :
         ContDiffAt ℝ ∞ H (R ^ 2, ρ u R ^ 2) ∧ 0 < fderiv ℝ H (R ^ 2, ρ u R ^ 2) (0, 1) ∧
         fderiv ℝ H (R ^ 2, ρ u R ^ 2) (1, 0) ≤ 0 ∧
         IsLeviPosShapeLevelAt H (R ^ 2, ρ u R ^ 2) := by
-  have h0σ : (0 : ℝ) ^ 2 < σ := by simpa using hσ
+  obtain ⟨hpos, hρu, hρT₀, hTu⟩ := cylinderLeaf_pos_and_deriv_neg_of_overR_overS hσ hρc hρT hTc
   -- At each height, the leaves are strictly ordered by their labels.
   have hantiT (s : ℝ) (hs : s ∈ Ico 0 σ) : StrictAntiOn (fun u ↦ T u s) (Icc u₀ u₂) :=
     StrictAntiOn.of_forall_deriv_neg (convex_Icc _ _) fun u hu ↦ (hTc u hu s hs).2.2.2
   have hantiρ (R : ℝ) (hR : 0 < R) : StrictAntiOn (fun u ↦ ρ u R) (Icc u₀ u₂) :=
-    StrictAntiOn.of_forall_deriv_neg (convex_Icc _ _) fun u hu ↦ (hρc u hu R hR).2.1
+    StrictAntiOn.of_forall_deriv_neg (convex_Icc _ _) fun u hu ↦ hρu u hu R hR
   have hinj (u : ℝ) (hu : u ∈ Icc u₀ u₂) (u' : ℝ) (hu' : u' ∈ Icc u₀ u₂) (R : ℝ) (hR : 0 ≤ R)
       (h : ρ u R ^ 2 = ρ u' R ^ 2) : u = u' := by
-    obtain ⟨hpos, hρu, hρT₀, hTu⟩ := cylinderLeaf_pos_and_deriv_neg_of_overR_overS hσ hρc hρT hTc
     have h' := (strictAntiOn_cylinderLeaf_sq_of_deriv_neg hpos hρu hρT₀ hTu (sq_nonneg R)).injOn
       hu hu'
     rw [Real.sqrt_sq hR] at h'
     exact h' h
   -- The level function of the leaves over `s`, on a strip that reaches past the axis.
-  obtain ⟨ε, hε, hεT⟩ := (hT.of_le (by simp)).exists_pos_forall_deriv_uncurry_neg hσ
-    fun u hu ↦ (hTc u hu 0 ⟨le_rfl, hσ⟩).2.2.2
+  obtain ⟨ε, hε, hεT⟩ := (hT.of_le (by simp)).exists_pos_forall_deriv_uncurry_neg hσ hTu
   set e := min ε σ
   have he0 : 0 < e := lt_min hε hσ
   have hTneg : ∀ u ∈ Ioo u₀ u₂, ∀ s ∈ Ioo (-e) σ, deriv (fun u' ↦ T u' s) u < 0 := by
@@ -867,7 +865,7 @@ theorem exists_contDiff_shapeLevel_overR_overS {ρ : ℝ → ℝ → ℝ} (hσ :
   have hu' := Ioo_subset_Icc_self hu
   rcases hR.eq_or_lt with rfl | hR
   · -- Near the axis, `H` agrees with `φS`.
-    rw [hρT u hu' 0 le_rfl h0σ, zero_pow two_ne_zero]
+    rw [hρT₀ u hu', zero_pow two_ne_zero]
     have hHφ := eventuallyEq_of_overS he0 hσ hT.continuousOn hρT hantiT hH hHn
       (fun u hu s hs ↦ (hφS u hu s hs).1) hu
     obtain ⟨-, hc, hd₁, hd₂, hlevi⟩ := hφS u hu 0 ⟨neg_lt_zero.2 he0, hσ⟩
@@ -883,10 +881,10 @@ theorem exists_contDiff_shapeLevel_overR_overS {ρ : ℝ → ℝ → ℝ} (hσ :
     obtain ⟨φR, hφR⟩ := exists_contDiff_shapeLevel_overR (R₁ := 0) (R₂ := R + 1)
       (hρ.mono (prod_mono Ioo_subset_Icc_self Ioo_subset_Ioi_self))
       (fun u hu R' hR' ↦ (hρc u (Ioo_subset_Icc_self hu) R' hR'.1).1)
-      (fun u hu R' hR' ↦ (hρc u (Ioo_subset_Icc_self hu) R' hR'.1).2.1)
+      (fun u hu R' hR' ↦ hρu u (Ioo_subset_Icc_self hu) R' hR'.1)
     have hRI : R ∈ Ioo 0 (R + 1) := ⟨hR, by linarith⟩
     have hHφ := eventuallyEq_of_overR hρ.continuousOn
-      (fun c hc ↦ (hρc c hc R hR).1.pos_value) (hantiρ R hR) hH
+      (fun c hc ↦ hpos c hc R hR) (hantiρ R hR) hH
       (fun u hu R' hR' ↦ (hφR u hu R' hR').1) hu hRI
     obtain ⟨-, hc, hd₁, hd₂, hlevi⟩ := hφR u hu R hRI
     obtain ⟨-, hA, hd⟩ := hρc u hu' R hR
