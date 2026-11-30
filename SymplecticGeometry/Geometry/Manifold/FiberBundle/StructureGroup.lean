@@ -49,6 +49,9 @@ A reduction of the structure group of `A` from `H` to a subgroup `K` is an atlas
 
 * `TauCeti.MapFiber.Atlas.coordChangeMem_top`: two `C^n` atlases are compatible through the group
   of all `C^n` diffeomorphisms.
+* `TauCeti.MapFiber.Atlas.CoordChangeMem.coordChangeDiffeomorph_mem` and
+  `TauCeti.MapFiber.Atlas.HasStructureGroup.coordChangeDiffeomorph_mem`: for `C^n` atlases, the
+  coordinate changes as diffeomorphisms of the fibre lie in `H`.
 * `TauCeti.MapFiber.Atlas.CoordChangeMem.symm` and `TauCeti.MapFiber.Atlas.CoordChangeMem.trans`:
   compatibility through `H` is symmetric and transitive.
 * `Bundle.Trivialization.inv_eq_coordChange_of_eq_coordChange`: the inverse of a diffeomorphism
@@ -262,6 +265,29 @@ theorem coordChangeMem_top (hA : A.IsContMDiff n IB IF IM) (hA' : A'.IsContMDiff
 theorem IsContMDiff.hasStructureGroup_top (hA : A.IsContMDiff n IB IF IM) :
     A.HasStructureGroup (⊤ : Subgroup (F ≃ₘ^n⟮IF, IF⟯ F)) :=
   hasStructureGroup_iff_coordChangeMem.2 (coordChangeMem_top hA hA)
+
+/-- If two `C^n` atlases `A` and `A'` are compatible through `H`, then the coordinate change from
+`A.trivAt b` to `A'.trivAt b'` over a point of both base sets, as a diffeomorphism of the fibre,
+is an element of `H`. -/
+theorem CoordChangeMem.coordChangeDiffeomorph_mem (h : A.CoordChangeMem A' H)
+    (hA : A.IsContMDiff n IB IF IM) (hA' : A'.IsContMDiff n IB IF IM) {b b' x : B}
+    (hb : x ∈ (A.trivAt b).baseSet) (hb' : x ∈ (A'.trivAt b').baseSet) :
+    (A.trivAt b).coordChangeDiffeomorph (A'.trivAt b') (hA.isContMDiff_trivAt b)
+      (hA'.isContMDiff_trivAt b') hb hb' ∈ H := by
+  obtain ⟨φ, hφ, hφe⟩ := coordChangeMem_iff.1 h b b' x hb hb'
+  convert hφ
+  ext v
+  rw [Trivialization.coe_coordChangeDiffeomorph, hφe]
+
+/-- In a `C^n` atlas with structure group `H`, the coordinate change from `A.trivAt b` to
+`A.trivAt b'` over a point of both base sets, as a diffeomorphism of the fibre, is an element of
+`H`. -/
+theorem HasStructureGroup.coordChangeDiffeomorph_mem (h : A.HasStructureGroup H)
+    (hA : A.IsContMDiff n IB IF IM) {b b' x : B} (hb : x ∈ (A.trivAt b).baseSet)
+    (hb' : x ∈ (A.trivAt b').baseSet) :
+    (A.trivAt b).coordChangeDiffeomorph (A.trivAt b') (hA.isContMDiff_trivAt b)
+      (hA.isContMDiff_trivAt b') hb hb' ∈ H :=
+  (hasStructureGroup_iff_coordChangeMem.1 h).coordChangeDiffeomorph_mem hA hA hb hb'
 
 /-- The product atlas has structure group `H` for every subgroup `H` of the `C^n` diffeomorphisms
 of `F`, since each of its coordinate changes is the identity element. -/
