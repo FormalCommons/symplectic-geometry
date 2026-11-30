@@ -259,7 +259,7 @@ Each entry has this form:
   it, so the leaves are not disjoint there and have no level function on
   the cylinder.
 - **Fix:** `exists_modelHandle_exterior`
-  (`Geometry/Manifold/Complex/JConvex/Surround/ModelHandle/Level.lean`) takes
+  (`Geometry/Manifold/Complex/JConvex/Surround/ModelHandle/Exterior.lean`) takes
   smooth disjoint leaves `r = ρ u R` from `exists_shapeFoliation_cylinder`,
   whose leaf `1` near the axis is a cylinder of radius `ρ 1 0 < δ`, and
   replaces `Σ` by `Σ''`: the leaf `1` up to a height `t₁ < γ²`, then the
