@@ -16,7 +16,6 @@ import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Smooth
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.Prod
 import SymplecticGeometry.Topology.VectorBundle.ZeroSet
 import SymplecticGeometry.Topology.VectorBundle.Associated.Pullback
-import SymplecticGeometry.Geometry.Manifold.IsManifold.SecondCountable
 import SymplecticGeometry.Geometry.Manifold.TubularNeighborhood.RelativePoincare
 
 /-!
@@ -74,8 +73,7 @@ Over a compact Hausdorff base, the closed form `λ̂ - λ₀`, with its zero pul
 is then the differential of a function `g₀` on a band `|r| < r₂` of `S × ℝ` inside
 `polarQuotientOpens` (`PowerBundle.exists_pos_mfderiv_eq_polarPrimitiveDifference`), by the
 relative Poincaré lemma near the slice,
-`TauCeti.SmoothEmbedding.exists_pos_mfderiv_eq_of_mpullback_eq_zero`. The compact frame bundle
-`S` is second countable by `ModelWithCorners.secondCountableTopology_of_sigmaCompact`.
+`TauCeti.SmoothEmbedding.exists_pos_mfderiv_eq_of_mpullback_eq_zero`.
 
 ## Main definitions
 
@@ -650,9 +648,6 @@ theorem exists_pos_mfderiv_eq_polarPrimitiveDifference [CompactSpace B] [T2Space
           ∀ v : TangentSpace ((IB.prod (𝓡 1)).prod 𝓘(ℝ)) p,
             mfderiv ((IB.prod (𝓡 1)).prod 𝓘(ℝ)) 𝓘(ℝ) g₀ p v =
               (polarPrimitiveDifference k α hα (hα.mpullback_pullbackLift f) hs h0).val p ![v] := by
-  -- The compact frame bundle is second countable, as a manifold.
-  have := (IB.prod (𝓡 1)).secondCountableTopology_of_sigmaCompact
-    (ManifoldTotalSpace Circle (Fiber ℂ (PowerModel k) (PowerBundle ((f : B → M) *ᵖ P) k) ℂ))
   exact SmoothEmbedding.exists_pos_mfderiv_eq_of_mpullback_eq_zero (polarZeroSlice Ψ hs h0 hX)
     (coe_polarZeroSlice_apply hX)
     (isClosed_polarPrimitiveDifference k α hk hα _ hασ hcurv hΨ hs h0)

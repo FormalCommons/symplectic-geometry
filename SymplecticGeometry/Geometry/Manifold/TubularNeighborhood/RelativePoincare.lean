@@ -19,6 +19,8 @@ import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Smooth
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.SmoothFamily.Poincare
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.ExtDeriv
 import SymplecticGeometry.Geometry.Manifold.PartitionOfUnity
+import SymplecticGeometry.Geometry.Manifold.IsManifold.SecondCountable
+import SymplecticGeometry.Topology.MetricSpace.Tube
 
 /-!
 # Relative primitives near an embedded submanifold
@@ -102,8 +104,8 @@ vanishes on `t`, and the previous theorem extends it to a primitive of `θ` near
 zero along the slice, `θ` is the differential of a function on a whole band `|t| < r`
 (`TauCeti.SmoothEmbedding.exists_pos_mfderiv_eq_of_mpullback_eq_zero`). The prescribed pullback
 theorem with `β = 0` gives a primitive near the slice, a `0`-form, that is a function; it is
-extended by zero to `Q × ℝ`, and the tube lemma `generalized_tube_lemma` over the compact `Q`
-puts a band inside the open set where it is a primitive.
+extended by zero to `Q × ℝ`, and the tube lemma `IsCompact.exists_prod_ball_subset` over the
+compact `Q` puts a band inside the open set where it is a primitive.
 
 ## Main results
 
@@ -526,7 +528,7 @@ open TopologicalSpace in
 `W`, and a function `g : Q × ℝ → F`, smooth on that band, whose differential at each point of
 the band is `θ`. -/
 theorem exists_pos_mfderiv_eq_of_mpullback_eq_zero [CompactSpace Q] [T2Space Q]
-    [SecondCountableTopology Q] {W : Opens (Q × ℝ)}
+    {W : Opens (Q × ℝ)}
     (f : SmoothEmbedding J (J.prod 𝓘(ℝ)) ∞ Q W) (hf : ∀ x, (f x : Q × ℝ) = (x, 0))
     {θ : SmoothForm (J.prod 𝓘(ℝ)) W F 1} (hθ : θ.IsClosed)
     (hfθ : SmoothForm.mpullback f f.contMDiff θ = 0) :
@@ -535,6 +537,7 @@ theorem exists_pos_mfderiv_eq_of_mpullback_eq_zero [CompactSpace Q] [T2Space Q]
       ∀ p : W, |(p : Q × ℝ).2| < r → ∀ v : TangentSpace (J.prod 𝓘(ℝ)) p,
         mfderiv (J.prod 𝓘(ℝ)) 𝓘(ℝ, F) g p v = θ.val p ![v] := by
   classical
+  have := J.secondCountableTopology_of_sigmaCompact Q
   -- A primitive `γ` of `θ` on an open neighbourhood `U` of the image of `f`.
   obtain ⟨U, hU, hfU, γ, hγs, hdγ, -⟩ :=
     f.exists_mextDeriv_eq_and_mpullback_eq hθ (β := 0) (by rw [map_zero, hfθ])
@@ -547,11 +550,10 @@ theorem exists_pos_mfderiv_eq_of_mpullback_eq_zero [CompactSpace Q] [T2Space Q]
     rintro ⟨x, t⟩ ⟨-, ht⟩
     obtain rfl : t = 0 := ht
     exact ⟨f x, hfU (mem_range_self x), hf x⟩
-  obtain ⟨u, v, -, hv, hu, h0v, huv⟩ := generalized_tube_lemma isCompact_univ isCompact_singleton
-    (W.isOpen.isOpenMap_subtypeVal U hU) hsub
-  obtain ⟨r, hr, hrv⟩ := Metric.isOpen_iff.1 hv 0 (h0v rfl)
+  obtain ⟨r, hr, hrU⟩ :=
+    isCompact_univ.exists_prod_ball_subset (W.isOpen.isOpenMap_subtypeVal U hU) hsub
   have hband (p : Q × ℝ) (hp : |p.2| < r) : ∃ x ∈ U, (x : Q × ℝ) = p :=
-    huv ⟨hu (mem_univ _), hrv (by rwa [Metric.mem_ball, Real.dist_eq, sub_zero])⟩
+    hrU ⟨mem_univ _, by rwa [Metric.mem_ball, Real.dist_eq, sub_zero]⟩
   refine ⟨r, hr, fun p hp ↦ ?_, g, fun p hp ↦ ?_, fun p hp w ↦ ?_⟩
   · obtain ⟨x, -, rfl⟩ := hband p hp
     exact x.property
