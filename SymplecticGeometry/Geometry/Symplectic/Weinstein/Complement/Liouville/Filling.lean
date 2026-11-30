@@ -17,17 +17,20 @@ In the setting of Giroux's Lemma 7
 `h` be the function and `r₁` the radius that it gives, with the band `|r| < r₁` of `S × ℝ` inside
 `polarQuotientOpens`, and `X' = correctedLiouvilleField` the Liouville field of the corrected
 primitive `λ' = zeroSetPrimitive α k hα hs - dh` on the open submanifold `nonzeroOpens hs`, the
-complement of the zero set of `s`. This file builds a smooth function `F` on `nonzeroOpens hs`
-whose level `{F = c}`, for `c = a - ε²` with `a = (r₁ / 4)²` and `0 < ε < r₁ / 4`, is the image of
-the slice `r = ε`, with `dF(X') > 0` along it and `c` a regular value: the hypotheses of
-`isStrongFilling_scalarRegularSublevel` for the sublevel `{F ≤ c}`.
+complement of the zero set of `s`. This file builds a smooth function `F` on `nonzeroOpens hs`,
+positive only at points `Ψ (discBundlePolar (φ, r))` with `0 < r < r₁ / 4`. For `c = a - ε²` with
+`a = (r₁ / 4)²` and `0 < ε < r₁ / 4`, its sublevel `{F ≤ c}` is the set of points outside the open
+tube of radius `ε`, and its level `{F = c}` is the image of the slice `r = ε`, with `dF(X') > 0`
+along it and `c` a regular value: the hypotheses of `isStrongFilling_scalarRegularSublevel` for
+the sublevel `{F ≤ c}`.
 
 The function `F` is the restriction of the descent
 (`PowerBundle.exists_tsupport_subset_target_and_apply_discBundlePolar_eq`) of
 `g₀ (φ, r) = a - r²` from the band `|r| < r₁`. Along `g = tubePolarMap` it is `a - r²` for
 `0 < r ≤ r₁ / 4`, and at a point where it does not vanish it is a number in `[0, 1]` times
-`g₀ (φ, r)`, so it is positive only where `r < r₁ / 4`. Since `c > 0`, the level `{F = c}` is the
-image of the slice `r = ε` under `g`. There, in the area coordinate
+`g₀ (φ, r)`, so it is positive only where `r < r₁ / 4`. Since `c > 0`, the sublevel `{F ≤ c}` is
+the complement of the image of `0 < r < ε` under `g`, and the level `{F = c}` is the image of the
+slice `r = ε`. There, in the area coordinate
 `t = π (a - F) = π r²`, the field `X'` has `dt(X') = π ε² - 1/k`
 (`PowerBundle.mfderiv_correctedLiouvilleField_tubePolarMap`), so `dF(X') = (1/k - π ε²) / π`,
 which is positive since `π k ε² < 1` on `polarQuotientOpens` and `k > 0`. In particular `dF` does
@@ -36,8 +39,8 @@ not vanish on the level, and `c` is a regular value of `F`.
 ## Main results
 
 * `SymplecticGeometry.PowerBundle.exists_isRegularValue_mvfderiv_correctedLiouvilleField_pos`:
-  the function `F`, its values on the tube, its levels `{F = a - ε²}`, the positivity of `dF(X')`
-  along them, and their regularity.
+  the function `F`, its values on the tube, where it is positive, its sublevels and levels at
+  `a - ε²`, the positivity of `dF(X')` along the levels, and their regularity.
 
 ## References
 
@@ -85,7 +88,10 @@ in `polarQuotientOpens`, and on its part `0 < r < r₁` the pull-back of
 `λ' = zeroSetPrimitive α k hα hs - dh` along `g = tubePolarMap` is the model primitive. Let `X'`
 be the Liouville field `correctedLiouvilleField` of `λ'` on `nonzeroOpens hs`. Then there is a
 smooth function `F` on `nonzeroOpens hs`, equal to `(r₁ / 4)² - r²` at `g (φ, r)` for
-`0 < r ≤ r₁ / 4`, such that for `0 < ε < r₁ / 4` and `c = (r₁ / 4)² - ε²`:
+`0 < r ≤ r₁ / 4`, and positive only at points `g (φ, r)` with `0 < r < r₁ / 4`, such that for
+`0 < ε < r₁ / 4` and `c = (r₁ / 4)² - ε²`:
+* a point lies in the sublevel `{F ≤ c}` exactly when it is not `Ψ (discBundlePolar (φ, r))` for
+  any frame `φ` and `0 < r < ε`;
 * a point lies in the level `{F = c}` exactly when it is `Ψ (discBundlePolar (φ, ε))` for some
   frame `φ`;
 * `dF(X') > 0` at each point of the level;
@@ -121,7 +127,11 @@ theorem exists_isRegularValue_mvfderiv_correctedLiouvilleField_pos [CompactSpace
       (∀ (p : polarQuotientOpens Ψ hs h0) (hp : 0 < p.val.2), p.val.2 ≤ r₁ / 4 →
         F ⟨tubePolarMap Ψ hs h0 p, tubePolarMap_mem_nonzeroOpens hs h0 hp.ne'⟩ =
           (r₁ / 4) ^ 2 - p.val.2 ^ 2) ∧
+      (∀ x, 0 < F x → ∃ (p : polarQuotientOpens Ψ hs h0) (hp : 0 < p.val.2), p.val.2 < r₁ / 4 ∧
+        ⟨tubePolarMap Ψ hs h0 p, tubePolarMap_mem_nonzeroOpens hs h0 hp.ne'⟩ = x) ∧
       ∀ ε : ℝ, 0 < ε → ε < r₁ / 4 →
+        (∀ x, F x ≤ (r₁ / 4) ^ 2 - ε ^ 2 ↔
+          ¬ ∃ φ r, 0 < r ∧ r < ε ∧ Ψ (discBundlePolar ((f : B → M) *ᵖ P) k (φ, r)) = x) ∧
         (∀ x, F x = (r₁ / 4) ^ 2 - ε ^ 2 ↔
           ∃ φ, Ψ (discBundlePolar ((f : B → M) *ᵖ P) k (φ, ε)) = x) ∧
         (∀ x, F x = (r₁ / 4) ^ 2 - ε ^ 2 →
@@ -140,27 +150,48 @@ theorem exists_isRegularValue_mvfderiv_correctedLiouvilleField_pos [CompactSpace
   have hgt (p : polarQuotientOpens Ψ hs h0) (hp : 0 < p.val.2) (hp4 : p.val.2 ≤ r₁ / 4) :
       g (tubePolarMap Ψ hs h0 p) = a - p.val.2 ^ 2 :=
     hgv p.val hp hp4
+  -- Where `g` is positive, `a - r² > 0` at the point `(φ, r)` that `hgnz` gives, so
+  -- `r < r₁ / 4` and `g` is `a - r²` there.
+  have hgpos (x : M) (hx : 0 < g x) :
+      ∃ p, 0 < p.2 ∧ p.2 < r₁ / 4 ∧ Ψ (discBundlePolar ((f : B → M) *ᵖ P) k p) = x ∧
+        g x = a - p.2 ^ 2 := by
+    obtain ⟨p, hp0, -, hpx, b, hb, hgx⟩ := hgnz x hx.ne'
+    have hpos : 0 < a - p.2 ^ 2 := pos_of_mul_pos_right (hgx ▸ hx) hb.1
+    have hp4 : p.2 < r₁ / 4 := by
+      rw [ha] at hpos
+      nlinarith
+    exact ⟨p, hp0, hp4, hpx, hpx ▸ hgv p hp0 hp4.le⟩
+  -- The sublevel `{g ≤ a - ε²}` is the complement of the open tube of radius `ε`.
+  have hsub (ε : ℝ) (hε : 0 < ε) (hε4 : ε < r₁ / 4) (x : M) :
+      g x ≤ a - ε ^ 2 ↔
+        ¬ ∃ φ r, 0 < r ∧ r < ε ∧ Ψ (discBundlePolar ((f : B → M) *ᵖ P) k (φ, r)) = x := by
+    have hεa : ε ^ 2 < a := by rw [ha]; gcongr
+    constructor
+    · rintro hx ⟨φ, r, hr, hrε, rfl⟩
+      rw [hgv (φ, r) hr (by linarith)] at hx
+      have : r ^ 2 < ε ^ 2 := by gcongr
+      linarith
+    · intro hx
+      by_contra hlt
+      obtain ⟨p, hp0, -, hpx, hgx⟩ := hgpos x (by linarith [not_le.1 hlt])
+      refine hx ⟨p.1, p.2, hp0, ?_, hpx⟩
+      exact (pow_lt_pow_iff_left₀ hp0.le hε.le two_ne_zero).1 (by linarith [not_le.1 hlt])
   -- The level `{g = a - ε²}` in the complement is the image of the slice `r = ε`.
   have hlevel (ε : ℝ) (hε : 0 < ε) (hε4 : ε < r₁ / 4) (x : M) :
       g x = a - ε ^ 2 ↔ ∃ φ, Ψ (discBundlePolar ((f : B → M) *ᵖ P) k (φ, ε)) = x := by
     have hεa : ε ^ 2 < a := by rw [ha]; gcongr
     constructor
     · intro hx
-      obtain ⟨p, hp0, -, hpx, b, hb, hgx⟩ := hgnz x (by rw [hx]; linarith)
-      -- Where `g` is positive, `a - r² > 0`, so `r < r₁ / 4` and `g` is `a - r²` there.
-      have hpos : 0 < a - p.2 ^ 2 := pos_of_mul_pos_right (hgx ▸ hx ▸ by linarith) hb.1
-      have hp4 : p.2 ≤ r₁ / 4 := by
-        rw [ha] at hpos
-        nlinarith
-      have hpε : p.2 = ε := by
-        have := hgv p hp0 hp4
-        rw [hpx, hx] at this
-        exact (pow_left_inj₀ hp0.le hε.le two_ne_zero).1 (by linarith)
+      obtain ⟨p, hp0, -, hpx, hgx⟩ := hgpos x (by linarith)
+      have hpε : p.2 = ε := (pow_left_inj₀ hp0.le hε.le two_ne_zero).1 (by linarith)
       exact ⟨p.1, by rw [← hpε]; exact hpx⟩
     · rintro ⟨φ, rfl⟩
       exact hgv (φ, ε) hε hε4.le
   refine ⟨g ∘ Subtype.val, hgsm.comp_contMDiff contMDiff_subtypeVal fun x ↦ x.property,
-    hgt, fun ε hε hε4 ↦ ?_⟩
+    hgt, fun x hx ↦ ?_, fun ε hε hε4 ↦ ?_⟩
+  · obtain ⟨p, hp0, hp4, hpx, -⟩ := hgpos x hx
+    have hpr : |p.2| < r₁ := by rw [abs_of_pos hp0]; linarith
+    exact ⟨⟨p, hband hpr⟩, hp0, hp4, Subtype.ext hpx⟩
   have hderiv (x : nonzeroOpens hs) (hx : g x = a - ε ^ 2) :
       0 < mvfderiv I (g ∘ Subtype.val) x (correctedLiouvilleField k α hα hs hσ hh x) := by
     obtain ⟨φ, hφ⟩ := (hlevel ε hε hε4 x).1 hx
@@ -197,7 +228,7 @@ theorem exists_isRegularValue_mvfderiv_correctedLiouvilleField_pos [CompactSpace
     -- The value of `π • (0 - dg)` on `X'` is `π * (0 - dg(X'))` by definition, which `exact` sees
     -- through the tangent space `TangentSpace 𝓘(ℝ) _ = ℝ`, where `smul_apply` does not rewrite.
     exact key _ hdt
-  exact ⟨fun x ↦ hlevel ε hε hε4 x, hderiv, isRegularValue_iff.2 fun x hx ↦
+  exact ⟨fun x ↦ hsub ε hε hε4 x, fun x ↦ hlevel ε hε hε4 x, hderiv, isRegularValue_iff.2 fun x hx ↦
     isRegularPoint_iff_mvfderiv_ne_zero.2 fun h0' ↦ (hderiv x hx).ne' (by simp [h0'])⟩
 
 end PowerBundle
