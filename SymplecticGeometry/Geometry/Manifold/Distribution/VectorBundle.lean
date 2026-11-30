@@ -7,6 +7,7 @@ module
 
 public import TauCeti.Geometry.Manifold.Distribution.VectorBundle
 import TauCeti.Geometry.Manifold.VectorBundle.Pullback
+import SymplecticGeometry.Geometry.Manifold.VectorBundle.Pullback
 
 /-!
 # Distributions as families of subspaces of the tangent bundle with local frames
@@ -103,11 +104,8 @@ theorem IsContMDiffDistribution.contMDiffAt_pullback_totalSpace_mk
       (fun z ↦ Bundle.TotalSpace.mk' (Fin k → 𝕜) (E := (f : N → M) *ᵖ fun x ↦ D x) (p z)
         (w z)) z₀ := by
   let := hD.fiberBundle
-  have h := hD.contMDiffAt_totalSpace_mk (b := fun z ↦ f (p z)) hw fun z ↦ (w z).property
-  rw [Bundle.contMDiffAt_totalSpace_iff] at h ⊢
-  simp only [trivializationAt, FiberBundle.pullback_trivializationAt',
-    Bundle.Trivialization.pullback_apply] at h ⊢
-  exact ⟨hp, h.2⟩
+  exact Bundle.Pullback.contMDiffAt_of_contMDiffAt_lift f hp
+    (hD.contMDiffAt_totalSpace_mk (b := fun z ↦ f (p z)) hw fun z ↦ (w z).property)
 
 /-- **Maps into a pulled-back distribution.** On a `C^(n+1)` manifold, let `D` be a `C^n`
 distribution of rank `k` and `f : N → M` a continuous map. A map `z ↦ (p z, w z)` into the total
