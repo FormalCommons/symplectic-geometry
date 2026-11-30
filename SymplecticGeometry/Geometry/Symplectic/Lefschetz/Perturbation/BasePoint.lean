@@ -67,6 +67,8 @@ this separates the common zeros of `s₀ k` in the rescaled distance.
 
 ## Main results
 
+* `SymplecticGeometry.RescaledUnitaryCharts.reading_add_basePointCorrection`: on the chart ball,
+  the corrected section reads as `R + χ (ℓ γ - R)`, for `R` the reading.
 * `SymplecticGeometry.RescaledUnitaryCharts.reading_add_basePointCorrection_eqOn`: on the closed
   ball of radius `r / 2`, the corrected section reads as `ℓ γ`.
 * `SymplecticGeometry.RescaledUnitaryCharts.exists_jetNorm_basePointCorrection_le`: at the zeros
@@ -124,6 +126,18 @@ theorem basePointCorrection_def (k : ℕ) (x : M) (r : ℝ) (u : Π y, PowerBund
       (modelDel (D.reading k x u) 0 z * (Real.exp (-‖z‖ ^ 2 / 4) : ℂ) - D.reading k x u z) :=
   (rfl)
 
+/-- **The reading of a corrected section.** For `k₀ ≤ k` and `‖z‖ < ρ₀ * √k`, the reading at `x`
+of `u + D.basePointCorrection k x r u` at `z` is `R z + χ z * (ℓ z * γ z - R z)`, for `R` the
+reading of `u`, `χ = chartCutoff r`, `ℓ = modelDel R 0` and the Gaussian
+`γ z = exp (-‖z‖ ^ 2 / 4)`. -/
+theorem reading_add_basePointCorrection {k : ℕ} (hk : k₀ ≤ k) (x : M) (r : ℝ)
+    (u : Π y, PowerBundle P k y) {z : StdSpace ι} (hz : ‖z‖ < ρ₀ * √k) :
+    D.reading k x (u + D.basePointCorrection k x r u) z = D.reading k x u z +
+      (chartCutoff r z : ℂ) * (modelDel (D.reading k x u) 0 z *
+        (Real.exp (-‖z‖ ^ 2 / 4) : ℂ) - D.reading k x u z) := by
+  rw [reading_add, Pi.add_apply, basePointCorrection_def,
+    D.reading_sectionOfReading hk x _ (mem_ball_zero_iff.2 hz)]
+
 /-- **The corrected section near the base point.** For `k₀ ≤ k` and `r / 2 < ρ₀ * √k`, on the
 closed ball of radius `r / 2` the reading at `x` of `u + D.basePointCorrection k x r u` is
 `ℓ γ`, for `ℓ = modelDel (D.reading k x u) 0` and the Gaussian `γ z = exp (-‖z‖ ^ 2 / 4)`. -/
@@ -133,9 +147,8 @@ theorem reading_add_basePointCorrection_eqOn {k : ℕ} (hk : k₀ ≤ k) (x : M)
       (fun z ↦ modelDel (D.reading k x u) 0 z * (Real.exp (-‖z‖ ^ 2 / 4) : ℂ))
       (closedBall 0 (r / 2)) := by
   intro z hz
-  rw [reading_add, Pi.add_apply, basePointCorrection_def,
-    D.reading_sectionOfReading hk x _ (closedBall_subset_ball hrk hz),
-    chartCutoff_eqOn_closedBall r hz]
+  rw [D.reading_add_basePointCorrection hk x r u
+      (mem_ball_zero_iff.1 (closedBall_subset_ball hrk hz)), chartCutoff_eqOn_closedBall r hz]
   simp
 
 /-- `ℓ γ` is `ℓ ∘ h` for `h z = γ z • z`. -/
@@ -455,12 +468,8 @@ theorem eventually_eq_zero_iff_of_mem_ball [T2Space M] [I.Boundaryless] [∀ y, 
     rw [reading_eq_zero_iff, D.chart_symm_zero hk b]
     exact hu
   -- The reading of a corrected component is `R + χ (ℓ γ - R)`.
-  have hcorr (u : Π y, PowerBundle P k y) :
-      D.reading k b (u + D.basePointCorrection k b r u) z = D.reading k b u z +
-        (chartCutoff r z : ℂ) * (modelDel (D.reading k b u) 0 z *
-          (Real.exp (-‖z‖ ^ 2 / 4) : ℂ) - D.reading k b u z) := by
-    rw [reading_add, Pi.add_apply, basePointCorrection_def,
-      D.reading_sectionOfReading hk b _ (mem_ball_zero_iff.2 ((hzr.trans_le hr1).trans hρk))]
+  have hcorr (u : Π y, PowerBundle P k y) :=
+    D.reading_add_basePointCorrection hk b r u ((hzr.trans_le hr1).trans hρk)
   -- If `R + χ g = 0` for `g = ℓ γ - R`, then `ℓ γ = (1 - χ) g`, which is at most `‖g‖`.
   have hcut (u : Π y, PowerBundle P k y)
       (h : D.reading k b (u + D.basePointCorrection k b r u) z = 0) :

@@ -189,7 +189,7 @@ theorem norm_stdFrameCoords_le : ‖stdFrameCoords ι F‖ ≤ √(Fintype.card 
   refine ContinuousLinearMap.opNorm_le_bound _ (Real.sqrt_nonneg _) fun ℓ ↦
     PiLp.norm_le_sqrt_card_mul_of_norm_apply_le fun i ↦ ?_
   rw [stdFrameCoords_apply_apply]
-  exact ℓ.unit_le_opNorm _ (by rw [LinearIsometryEquiv.norm_map, PiLp.norm_single, norm_one])
+  exact ℓ.unit_le_opNorm _ (norm_complexToRealEuclideanIsometry_single_one i).le
 
 /-- The `L²` norm of the vector `stdFrameCoords ι F ℓ = (ℓ e_i)ᵢ` is at most `√(card ι) * ‖ℓ‖`. -/
 theorem norm_stdFrameCoords_apply_le (ℓ : StdSpace ι →L[ℝ] F) :
@@ -334,8 +334,6 @@ theorem norm_stdFrameCoords_of_isComplexLinear {ℓ : StdSpace ι →L[ℝ] ℂ}
     (hℓ : IsComplexLinear (stdComplexStructure ι).toLinearMap
       (AlmostComplexStructure.ofComplexModule ℂ).toLinearMap (ℓ : StdSpace ι →ₗ[ℝ] ℂ)) :
     ‖stdFrameCoords ι ℂ ℓ‖ = ‖ℓ‖ := by
-  have hℓJ (v : StdSpace ι) : ℓ (stdComplexStructure ι v) = Complex.I * ℓ v := by
-    simpa [AlmostComplexStructure.ofComplexModule_apply] using hℓ.apply v
   set a : ι → ℂ := fun i ↦ ℓ (complexToRealEuclideanIsometry ι (EuclideanSpace.single i 1))
   set b : EuclideanSpace ℂ ι := WithLp.toLp 2 (star a)
   have hcomp : ℓ.comp ((complexToRealEuclideanIsometry ι).toContinuousLinearEquiv :
@@ -343,14 +341,9 @@ theorem norm_stdFrameCoords_of_isComplexLinear {ℓ : StdSpace ι →L[ℝ] ℂ}
     ext w
     simp only [ContinuousLinearMap.comp_apply, ContinuousLinearEquiv.coe_coe,
       LinearIsometryEquiv.coe_toContinuousLinearEquiv]
-    rw [complexToRealEuclideanIsometry_eq_sum]
-    simp only [map_sum, map_add, map_smul, hℓJ, ContinuousLinearMap.coe_restrictScalars',
-      innerSL_apply_apply, PiLp.inner_apply, b, Pi.star_apply, RCLike.inner_apply,
-      starRingEnd_apply, star_star]
-    refine Finset.sum_congr rfl fun i _ ↦ ?_
-    simp only [a, Complex.real_smul]
-    conv_rhs => rw [← Complex.re_add_im (w i)]
-    ring
+    rw [← ContinuousLinearMap.coe_coe ℓ,
+      apply_eq_sum_complexToRealEuclidean_symm_smul_of_isComplexLinear hℓ]
+    simp [a, b, PiLp.inner_apply]
   rw [← ℓ.opNorm_comp_linearIsometryEquiv (complexToRealEuclideanIsometry ι), hcomp,
     ContinuousLinearMap.norm_restrictScalars, innerSL_apply_norm, PiLp.norm_toLp_star,
     stdFrameCoords_apply]

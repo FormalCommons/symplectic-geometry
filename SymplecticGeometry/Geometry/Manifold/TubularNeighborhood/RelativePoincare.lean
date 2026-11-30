@@ -19,6 +19,8 @@ import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Smooth
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.SmoothFamily.Poincare
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.ExtDeriv
 import SymplecticGeometry.Geometry.Manifold.PartitionOfUnity
+import SymplecticGeometry.Geometry.Manifold.IsManifold.SecondCountable
+import SymplecticGeometry.Topology.MetricSpace.Tube
 
 /-!
 # Relative primitives near an embedded submanifold
@@ -97,6 +99,14 @@ radial primitive of `f^* θ` on `B`,
 `SymplecticGeometry.exists_isSmoothFamily_mextDerivₗ_eq_of_starConvex` for a constant family,
 vanishes on `t`, and the previous theorem extends it to a primitive of `θ` near `f(B)`.
 
+**Functions with prescribed differential near a slice.** For a compact `Q`, an open set
+`W ⊆ Q × ℝ` containing the slice `Q × {0}`, and a closed `1`-form `θ` on `W` that pulls back to
+zero along the slice, `θ` is the differential of a function on a whole band `|t| < r`
+(`TauCeti.SmoothEmbedding.exists_pos_mfderiv_eq_of_mpullback_eq_zero`). The prescribed pullback
+theorem with `β = 0` gives a primitive near the slice, a `0`-form, that is a function; it is
+extended by zero to `Q × ℝ`, and the tube lemma `IsCompact.exists_prod_ball_subset` over the
+compact `Q` puts a band inside the open set where it is a primitive.
+
 ## Main results
 
 * `TauCeti.SmoothEmbedding.exists_smoothForm_relative_primitive_sub`: the primitive of `η₁ - η₀`
@@ -109,6 +119,9 @@ vanishes on `t`, and the previous theorem extends it to a primitive of `θ` near
   `f(Q)` whose pullback along `f` is `β`.
 * `TauCeti.SmoothEmbedding.exists_mextDeriv_ofFunction_eq_and_eq_zero_of_starConvex`: a
   primitive of a closed `1`-form near `f(B)`, for `B` star-shaped, that vanishes on `f(t)`.
+* `TauCeti.SmoothEmbedding.exists_pos_mfderiv_eq_of_mpullback_eq_zero`: a function whose
+  differential is a given closed `1`-form, with zero pullback to the slice, on a band around the
+  slice `Q × {0}` of `Q × ℝ`, for `Q` compact.
 
 ## References
 
@@ -507,6 +520,50 @@ theorem exists_mextDeriv_ofFunction_eq_and_eq_zero_of_starConvex {V : Type*}
   have h := congrArg (fun φ ↦ φ z 0) hγf
   simp only [mpullback_apply, RoughForm.ofFunction_apply] at h
   exact h.trans (by rw [hβt z hz, ContinuousAlternatingMap.coe_zero, Pi.zero_apply])
+
+open TopologicalSpace in
+/-- **Primitives near the slice `t = 0` of `Q × ℝ`.** Let `Q` be compact, `W` an open subset of
+`Q × ℝ`, `f : Q → W` a smooth embedding with `f x = (x, 0)`, and `θ` a closed smooth `1`-form on
+`W` whose pullback along `f` is zero. Then there are `r > 0`, with the band `|t| < r` inside
+`W`, and a function `g : Q × ℝ → F`, smooth on that band, whose differential at each point of
+the band is `θ`. -/
+theorem exists_pos_mfderiv_eq_of_mpullback_eq_zero [CompactSpace Q] [T2Space Q]
+    {W : Opens (Q × ℝ)}
+    (f : SmoothEmbedding J (J.prod 𝓘(ℝ)) ∞ Q W) (hf : ∀ x, (f x : Q × ℝ) = (x, 0))
+    {θ : SmoothForm (J.prod 𝓘(ℝ)) W F 1} (hθ : θ.IsClosed)
+    (hfθ : SmoothForm.mpullback f f.contMDiff θ = 0) :
+    ∃ r : ℝ, 0 < r ∧ {p : Q × ℝ | |p.2| < r} ⊆ W ∧ ∃ g : Q × ℝ → F,
+      ContMDiffOn (J.prod 𝓘(ℝ)) 𝓘(ℝ, F) ∞ g {p | |p.2| < r} ∧
+      ∀ p : W, |(p : Q × ℝ).2| < r → ∀ v : TangentSpace (J.prod 𝓘(ℝ)) p,
+        mfderiv (J.prod 𝓘(ℝ)) 𝓘(ℝ, F) g p v = θ.val p ![v] := by
+  classical
+  have := J.secondCountableTopology_of_sigmaCompact Q
+  -- A primitive `γ` of `θ` on an open neighbourhood `U` of the image of `f`.
+  obtain ⟨U, hU, hfU, γ, hγs, hdγ, -⟩ :=
+    f.exists_mextDeriv_eq_and_mpullback_eq hθ (β := 0) (by rw [map_zero, hfθ])
+  rw [RoughForm.eq_ofFunction γ] at hγs hdγ
+  -- The function `g` extends `x ↦ γ x 0` from `W` by zero.
+  let g : Q × ℝ → F := fun p ↦ if h : p ∈ W then γ ⟨p, h⟩ 0 else 0
+  have hg : g ∘ Subtype.val = fun x : W ↦ γ x 0 := funext fun x ↦ by simp [g, x.property]
+  -- By the tube lemma, a band `|t| < r` lies in the image of `U` in `Q × ℝ`.
+  have hsub : (univ : Set Q) ×ˢ ({0} : Set ℝ) ⊆ (↑) '' U := by
+    rintro ⟨x, t⟩ ⟨-, ht⟩
+    obtain rfl : t = 0 := ht
+    exact ⟨f x, hfU (mem_range_self x), hf x⟩
+  obtain ⟨r, hr, hrU⟩ :=
+    isCompact_univ.exists_prod_ball_subset (W.isOpen.isOpenMap_subtypeVal U hU) hsub
+  have hband (p : Q × ℝ) (hp : |p.2| < r) : ∃ x ∈ U, (x : Q × ℝ) = p :=
+    hrU ⟨mem_univ _, by rwa [Metric.mem_ball, Real.dist_eq, sub_zero]⟩
+  refine ⟨r, hr, fun p hp ↦ ?_, g, fun p hp ↦ ?_, fun p hp w ↦ ?_⟩
+  · obtain ⟨x, -, rfl⟩ := hband p hp
+    exact x.property
+  · obtain ⟨x, hx, rfl⟩ := hband p hp
+    have h : ContMDiffAt (J.prod 𝓘(ℝ)) 𝓘(ℝ, F) ∞ (g ∘ Subtype.val) x :=
+      hg ▸ contMDiffAt_ofFunction_iff.1 (hγs x hx)
+    exact (contMDiffAt_subtype_iff.1 h).contMDiffWithinAt
+  · obtain ⟨x, hx, hxp⟩ := hband p hp
+    obtain rfl : x = p := Subtype.ext hxp
+    rw [← Manifold.mfderiv_comp_subtype_val_apply, hg, ← mextDeriv_ofFunction_apply, hdγ x hx]
 
 end SmoothEmbedding
 
