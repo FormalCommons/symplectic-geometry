@@ -268,21 +268,22 @@ open SymplecticGeometry.Bundle (UnitVectors unitVectorsAtlas)
 
 /-- The map of the pull-back of the flat sphere bundle to the flat sphere bundle over `f`: a unit
 vector of the fibre over `x` is a unit vector of the fibre of the flat bundle over `f x`. -/
-def lift (p : pullback f) : flatSphereBundle :=
-  ⟨Pullback.lift f p.val, p.property⟩
+noncomputable def lift (p : pullback f) : flatSphereBundle :=
+  UnitVectors.mk (Pullback.lift f p.val) p.norm_val
 
 /-- The map to the flat sphere bundle is `Bundle.Pullback.lift f` on the underlying vectors. -/
-theorem lift_def (p : pullback f) : lift f p = ⟨Pullback.lift f p.val, p.property⟩ :=
+theorem lift_def (p : pullback f) : lift f p = UnitVectors.mk (Pullback.lift f p.val) p.norm_val :=
   (rfl)
 
 /-- The map to the flat sphere bundle lies over `f`. -/
 @[simp]
 theorem proj_lift (p : pullback f) : UnitVectors.proj (lift f p) = f (UnitVectors.proj p) := by
-  rw [UnitVectors.proj_def, lift_def, UnitVectors.proj_def, Pullback.lift_proj]
+  rw [lift_def, UnitVectors.proj_def p]
+  exact (UnitVectors.proj_mk _ _).trans (Pullback.lift_proj _ _)
 
 /-- The map to the flat sphere bundle is continuous. -/
 theorem continuous_lift : Continuous (lift f) :=
-  ((Pullback.continuous_lift _ _ f).comp continuous_subtypeVal).subtype_mk _
+  UnitVectors.continuous_mk ((Pullback.continuous_lift _ _ f).comp UnitVectors.continuous_val) _
 
 /-- The charts `trivializationAt ℝ³ _ x` of the pull-back of the flat rank-three bundle preserve
 the norms of the fibres, as the charts of the flat bundle at `f x` do. -/

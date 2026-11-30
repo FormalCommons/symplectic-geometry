@@ -56,6 +56,9 @@ such as a bundle built from a cocycle of rotations and its pull-backs.
 
 ## Main results
 
+* `SymplecticGeometry.Bundle.UnitVectors.isSmoothEmbedding_val`: for this smooth structure, the
+  unit vectors are a smooth embedded submanifold of the total space, and their projection is
+  smooth (`SymplecticGeometry.Bundle.UnitVectors.contMDiff_proj`).
 * `Bundle.Trivialization.isContMDiff_unitVectors`: smoothness of `e.unitVectors hnorm` for an
   isometric smooth `e`.
 * `SymplecticGeometry.Bundle.isContMDiff_unitVectorsAtlas`: the atlas is smooth.
@@ -128,7 +131,7 @@ theorem isContMDiff_unitVectors
     refine (h1.prodMk (ContMDiffOn.of_coe_sphere (f := fun p ↦ (e.unitVectors hnorm p).2)
       (h2.congr fun p hp ↦ ?_))).congr fun p hp ↦ ?_
     · have hp' : p.val.proj ∈ e.baseSet := by simpa [UnitVectors.proj_def] using hp
-      exact e.coe_unitVectors_apply_snd hnorm hp' (by rw [he _ hp', p.property])
+      exact e.coe_unitVectors_apply_snd hnorm hp' (by rw [he _ hp', UnitVectors.norm_val])
     · exact Prod.ext (((e.unitVectors hnorm).coe_fst hp).trans (UnitVectors.proj_def p)) rfl
   · -- On its target the inverse reads `(b, w) ↦ e.symm (b, w)`.
     rw [hemb.contMDiffOn_iff_comp]
@@ -171,6 +174,27 @@ noncomputable instance : ChartedSpace (Fin (finrank ℝ (EB × F) - 1) → ℝ) 
 instance : IsManifold 𝓘(ℝ, Fin (finrank ℝ (EB × F) - 1) → ℝ) ∞ (UnitVectors F V) :=
   isManifold_sphereBundle (F := F) (V := V) (contMDiff_const (I := 𝓘(ℝ, EB)) (c := (1 : ℝ)))
     (n := ∞) (by simp) fun _ ↦ one_pos
+
+/-- The inclusion of the unit vectors of a smooth Riemannian bundle in its total space is a smooth
+embedding (`TauCeti.isSmoothEmbedding_coe_sphereBundle`). -/
+theorem isSmoothEmbedding_val :
+    Manifold.IsSmoothEmbedding 𝓘(ℝ, Fin (finrank ℝ (EB × F) - 1) → ℝ) (𝓘(ℝ, EB).prod 𝓘(ℝ, F)) ∞
+      (fun p : UnitVectors F V ↦ p.val) :=
+  isSmoothEmbedding_coe_sphereBundle (F := F) (V := V)
+    (contMDiff_const (I := 𝓘(ℝ, EB)) (c := (1 : ℝ))) (n := ∞) (by simp) fun _ ↦ one_pos
+
+/-- The inclusion of the unit vectors of a smooth Riemannian bundle in its total space is
+smooth. -/
+theorem contMDiff_val :
+    ContMDiff 𝓘(ℝ, Fin (finrank ℝ (EB × F) - 1) → ℝ) (𝓘(ℝ, EB).prod 𝓘(ℝ, F)) ∞
+      (fun p : UnitVectors F V ↦ p.val) :=
+  isSmoothEmbedding_val.contMDiff
+
+/-- The projection of the unit vectors of a smooth Riemannian bundle onto the base is smooth. -/
+theorem contMDiff_proj :
+    ContMDiff 𝓘(ℝ, Fin (finrank ℝ (EB × F) - 1) → ℝ) 𝓘(ℝ, EB) ∞
+      (proj : UnitVectors F V → B) :=
+  ((Bundle.contMDiff_proj (IB := 𝓘(ℝ, EB)) (F := F) V).comp contMDiff_val).congr proj_def
 
 end UnitVectors
 

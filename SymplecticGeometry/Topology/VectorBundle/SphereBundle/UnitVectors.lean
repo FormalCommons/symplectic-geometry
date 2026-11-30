@@ -19,8 +19,9 @@ vectors `SymplecticGeometry.Bundle.UnitVectors F V`, the subtype
 trivialization `e` of `V`, followed by normalization, gives Tau Ceti's trivialization
 `e.sphereBundle hnorm` of the set `TauCeti.sphereBundle F V`, with fibre the unit sphere of `F`.
 `Bundle.Trivialization.unitVectors` reads it on `UnitVectors F V`, along the homeomorphism
-`TauCeti.unitVectorsHomeomorphSphereBundle`. The subtype and the set are not definitionally equal
-in other modules, since Tau Ceti does not expose `TauCeti.gaugeSphereBundle`.
+`SymplecticGeometry.Bundle.UnitVectors.homeomorphSphereBundle`. The subtype and the set are not
+definitionally equal in other modules, since Tau Ceti does not expose
+`TauCeti.gaugeSphereBundle`.
 
 When `e` is an isometry on the fibres, the normalization does nothing: `e.unitVectors hnorm` reads
 a unit vector in `e` (`Bundle.Trivialization.coe_unitVectors_apply_snd`), and the coordinate
@@ -29,10 +30,12 @@ coordinate change (`Bundle.Trivialization.coe_coordChange_unitVectors`).
 
 ## Main definitions
 
-* `SymplecticGeometry.Bundle.UnitVectors`: the unit vectors of `V`, with their topology and their
+* `SymplecticGeometry.Bundle.UnitVectors`: the unit vectors of `V`, with their constructor
+  `SymplecticGeometry.Bundle.UnitVectors.mk`, their topology, the embedding
+  `SymplecticGeometry.Bundle.UnitVectors.isEmbedding_val` in the total space, and their
   projection `SymplecticGeometry.Bundle.UnitVectors.proj`.
-* `TauCeti.unitVectorsHomeomorphSphereBundle`: the subtype of unit vectors is homeomorphic to
-  `TauCeti.sphereBundle F V`.
+* `SymplecticGeometry.Bundle.UnitVectors.homeomorphSphereBundle`: the unit vectors are
+  homeomorphic to `TauCeti.sphereBundle F V`.
 * `Bundle.Trivialization.unitVectors`: the trivialization of the unit vectors given by a linear
   trivialization of `V`.
 
@@ -72,6 +75,25 @@ noncomputable instance [TopologicalSpace (TotalSpace F V)] : TopologicalSpace (U
 
 variable {F V}
 
+/-- The unit vector given by a vector `p` of the total space of norm one. -/
+def mk (p : TotalSpace F V) (hp : ‖p.snd‖ = 1) : UnitVectors F V :=
+  ⟨p, hp⟩
+
+/-- The vector underlying `UnitVectors.mk p hp` is `p`. -/
+@[simp]
+theorem val_mk (p : TotalSpace F V) (hp : ‖p.snd‖ = 1) : (mk p hp).val = p :=
+  (rfl)
+
+/-- Two unit vectors are equal if their underlying vectors are. -/
+@[ext]
+theorem ext {p q : UnitVectors F V} (h : p.val = q.val) : p = q :=
+  Subtype.ext h
+
+/-- A unit vector has norm one. -/
+@[simp]
+theorem norm_val (p : UnitVectors F V) : ‖p.val.snd‖ = 1 :=
+  p.property
+
 /-- The projection of the unit vectors onto the base. -/
 def proj (p : UnitVectors F V) : B :=
   p.val.proj
@@ -80,35 +102,58 @@ def proj (p : UnitVectors F V) : B :=
 theorem proj_def (p : UnitVectors F V) : proj p = p.val.proj :=
   (rfl)
 
+/-- The projection of `UnitVectors.mk p hp` is the base point of `p`. -/
+@[simp]
+theorem proj_mk (p : TotalSpace F V) (hp : ‖p.snd‖ = 1) : proj (mk p hp) = p.proj :=
+  (rfl)
+
+section Topology
+
+variable [TopologicalSpace (TotalSpace F V)]
+
+/-- The inclusion of the unit vectors in the total space is an embedding. -/
+theorem isEmbedding_val : Topology.IsEmbedding fun p : UnitVectors F V ↦ p.val :=
+  Topology.IsEmbedding.subtypeVal
+
+/-- The inclusion of the unit vectors in the total space is continuous. -/
+@[fun_prop]
+theorem continuous_val : Continuous fun p : UnitVectors F V ↦ p.val :=
+  isEmbedding_val.continuous
+
+/-- A map to the unit vectors is continuous if the underlying map to the total space is. -/
+@[fun_prop]
+theorem continuous_mk {X : Type*} [TopologicalSpace X] {f : X → TotalSpace F V}
+    (hf : Continuous f) (h : ∀ x, ‖(f x).snd‖ = 1) : Continuous fun x ↦ mk (f x) (h x) :=
+  hf.subtype_mk h
+
+/-- The projection of the unit vectors of a fibre bundle onto the base is continuous. -/
+@[fun_prop]
+theorem continuous_proj [TopologicalSpace B] [TopologicalSpace F] [FiberBundle F V] :
+    Continuous (proj : UnitVectors F V → B) :=
+  (FiberBundle.continuous_proj F V).comp continuous_val
+
+/-- The unit vectors of `V`, `{p : TotalSpace F V // ‖p.snd‖ = 1}`, are Tau Ceti's sphere bundle
+`TauCeti.sphereBundle F V`. -/
+noncomputable def homeomorphSphereBundle : UnitVectors F V ≃ₜ TauCeti.sphereBundle F V :=
+  Homeomorph.setCongr (s := {p : TotalSpace F V | ‖p.snd‖ = 1}) (by ext; simp)
+
+@[simp]
+theorem coe_homeomorphSphereBundle (p : UnitVectors F V) :
+    (homeomorphSphereBundle p : TotalSpace F V) = p.val :=
+  (rfl)
+
+@[simp]
+theorem coe_homeomorphSphereBundle_symm (p : TauCeti.sphereBundle F V) :
+    (homeomorphSphereBundle.symm p).val = (p : TotalSpace F V) :=
+  (rfl)
+
+end Topology
+
 end UnitVectors
 
 end SymplecticGeometry.Bundle
 
 open SymplecticGeometry.Bundle (UnitVectors)
-
-namespace TauCeti
-
-variable {B : Type u} {F : Type*} {V : B → Type u} [∀ b, NormedAddCommGroup (V b)]
-  [TopologicalSpace (TotalSpace F V)]
-
-/-- The unit vectors of `V`, `{p : TotalSpace F V // ‖p.snd‖ = 1}`, are Tau Ceti's sphere bundle
-`TauCeti.sphereBundle F V`. -/
-noncomputable def unitVectorsHomeomorphSphereBundle :
-    UnitVectors F V ≃ₜ TauCeti.sphereBundle F V :=
-  Homeomorph.setCongr (s := {p : TotalSpace F V | ‖p.snd‖ = 1}) (by ext; simp)
-
-@[simp]
-theorem coe_unitVectorsHomeomorphSphereBundle
-    (p : UnitVectors F V) :
-    (unitVectorsHomeomorphSphereBundle p : TotalSpace F V) = p.val :=
-  (rfl)
-
-@[simp]
-theorem coe_unitVectorsHomeomorphSphereBundle_symm (p : TauCeti.sphereBundle F V) :
-    (unitVectorsHomeomorphSphereBundle.symm p).val = (p : TotalSpace F V) :=
-  (rfl)
-
-end TauCeti
 
 namespace Bundle.Trivialization
 
@@ -123,7 +168,7 @@ given by a linear trivialization `e` of `V`, with fibre the unit sphere of `F`: 
 `Bundle.Trivialization.sphereBundle`, which reads a unit vector in `e` and normalizes it. -/
 noncomputable def unitVectors :
     Trivialization (sphere (0 : F) 1) (UnitVectors.proj (F := F) (V := V)) :=
-  let t := (e.sphereBundle hnorm).compHomeomorph unitVectorsHomeomorphSphereBundle
+  let t := (e.sphereBundle hnorm).compHomeomorph UnitVectors.homeomorphSphereBundle
   { toOpenPartialHomeomorph := t.toOpenPartialHomeomorph
     baseSet := t.baseSet
     open_baseSet := t.open_baseSet
@@ -147,13 +192,13 @@ theorem unitVectors_target : (e.unitVectors hnorm).target = e.baseSet ×ˢ univ 
 
 /-- The trivialization `e.unitVectors hnorm` is Tau Ceti's `e.sphereBundle hnorm`. -/
 theorem unitVectors_apply (p : UnitVectors F V) :
-    e.unitVectors hnorm p = e.sphereBundle hnorm (unitVectorsHomeomorphSphereBundle p) :=
+    e.unitVectors hnorm p = e.sphereBundle hnorm (UnitVectors.homeomorphSphereBundle p) :=
   (rfl)
 
 /-- The inverse of `e.unitVectors hnorm` is that of Tau Ceti's `e.sphereBundle hnorm`. -/
 theorem unitVectors_symm_apply (q : B × sphere (0 : F) 1) :
     (e.unitVectors hnorm).toOpenPartialHomeomorph.symm q =
-      unitVectorsHomeomorphSphereBundle.symm
+      UnitVectors.homeomorphSphereBundle.symm
         ((e.sphereBundle hnorm).toOpenPartialHomeomorph.symm q) :=
   (rfl)
 
@@ -163,7 +208,7 @@ theorem coe_unitVectors_apply_snd {p : UnitVectors F V}
     (hp : p.val.proj ∈ e.baseSet) (h : ‖(e p.val).2‖ = 1) :
     ((e.unitVectors hnorm p).2 : F) = (e p.val).2 := by
   rw [unitVectors_apply, e.coe_sphereBundle_apply_snd hnorm (by simpa using hp),
-    coe_unitVectorsHomeomorphSphereBundle, NormedSpace.normalize_eq_self_of_norm_eq_one h]
+    UnitVectors.coe_homeomorphSphereBundle, NormedSpace.normalize_eq_self_of_norm_eq_one h]
 
 /-- Over its base set, the inverse of `e.unitVectors hnorm` is the inverse of `e` followed by
 normalization; at a point that `e` sends to a unit vector, it is the inverse of `e`. -/
@@ -171,7 +216,7 @@ theorem coe_unitVectors_symm_apply {b : B} (hb : b ∈ e.baseSet) (w : sphere (0
     (h : ‖e.symm b w‖ = 1) :
     ((e.unitVectors hnorm).toOpenPartialHomeomorph.symm (b, w)).val =
       ⟨b, e.symm b w⟩ := by
-  rw [unitVectors_symm_apply, coe_unitVectorsHomeomorphSphereBundle_symm,
+  rw [unitVectors_symm_apply, UnitVectors.coe_homeomorphSphereBundle_symm,
     e.coe_sphereBundle_symm_apply hnorm hb, NormedSpace.normalize_eq_self_of_norm_eq_one h]
 
 omit [NormedSpace ℝ F] [∀ b, NormedSpace ℝ (V b)] [FiberBundle F V] [VectorBundle ℝ F V]
@@ -201,7 +246,8 @@ theorem coe_coordChange_unitVectors {e' : Trivialization F (π F V)} [e'.IsLinea
   set p := (e.unitVectors hnorm).toOpenPartialHomeomorph.symm (x, w)
   have hp : p.val = ⟨x, e.symm x w⟩ := e.coe_unitVectors_symm_apply hnorm hx w h1
   have hp' : p.val.proj ∈ e'.baseSet := by rw [hp]; exact hx'
-  rw [coordChange, e'.coe_unitVectors_apply_snd hnorm hp' (by rw [he' _ hp', p.property]), hp,
+  rw [coordChange,
+    e'.coe_unitVectors_apply_snd hnorm hp' (by rw [he' _ hp', UnitVectors.norm_val]), hp,
     e.coordChangeL_apply e' ⟨hx, hx'⟩]
 
 end Bundle.Trivialization
