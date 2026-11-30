@@ -48,9 +48,9 @@ theorem smoothedMin_max_leafOverR_cylinderCurve_pos {ψ : ℝ → ℝ → ℝ} {
     (hc : ∀ u ≤ u₂, w_Q ≤ c u) (hQ : ∀ x, 0 ≤ Q x) (hP : ∀ x, 0 ≤ P x) (hS : ∀ x, 0 ≤ S x)
     (hu : u ≤ u₂) :
     0 < smoothedMin w (max δ (leafOverR ψ δ rₐ u₃' u R))
-      (cylinderCurve w_Q c V Q (fun u R ↦ P (R - R_p u) + S (R - R_s u)) u R) := by
-  have hq := le_cylinderCurve w_Q c V (P := fun u R ↦ P (R - R_p u) + S (R - R_s u)) (u := u)
-    (hQ R) (add_nonneg (hP (R - R_p u)) (hS (R - R_s u)))
+      (cylinderCurve w_Q c V Q (cylinderProfile P S R_p R_s) u R) := by
+  have hq := le_cylinderCurve w_Q c V (P := cylinderProfile P S R_p R_s) (u := u)
+    (hQ R) (by simpa only [cylinderProfile_def] using add_nonneg (hP _) (hS _))
   exact smoothedMin_pos hw (by linarith [le_max_left δ (leafOverR ψ δ rₐ u₃' u R)])
     (by linarith [hc u hu])
 

@@ -894,9 +894,9 @@ issues, in an order where each issue's blockers come before it.
    (`Topology/VectorBundle/OrthonormalFrame/Principal.lean`) makes a
    principal bundle for `unitary (ℂ →L[ℂ] ℂ)`. The topological side is
    there already, and this design takes it from there rather than adding
-   it again: the action of `Circle` on the unit circle subtype
-   `{p : TotalSpace F L // ‖p.snd‖ = 1}` (on which Tau Ceti's
-   `isManifold_sphereBundle` puts the smooth structure); the homeomorphism
+   it again: the action of `Circle` on the unit vectors
+   `Bundle.UnitVectors F L` (which Tau Ceti's
+   `isManifold_sphereBundle` makes a manifold); the homeomorphism
    `SymplecticGeometry.Bundle.circleBundleHomeomorph` from the frame bundle
    onto it, `φ ↦ ⟨x, φ.frame 1⟩`, `Circle`-equivariant fibre by fibre
    (`circleBundleHomeomorph_op_circle_smul`); the isomorphism of structure
@@ -923,9 +923,10 @@ issues, in an order where each issue's blockers come before it.
    bundle and the smoothness of `continuousLinearMapCircleEquiv`), so that
    `TauCeti.ManifoldTotalSpace Circle` of the family is a smooth principal
    bundle; `SymplecticGeometry.Bundle.circleBundleDiffeomorph`,
-   `circleBundleHomeomorph` as a diffeomorphism onto the submanifold
-   subtype. Its equivariance is that of `circleBundleHomeomorph`, stated
-   fibre by fibre: *Symplectic vector bundles* records why the file does
+   `circleBundleHomeomorph` as a diffeomorphism onto the unit vectors
+   with their regular-level charts. Its equivariance is that of
+   `circleBundleHomeomorph`, stated fibre by fibre: *Symplectic vector
+   bundles* records why the file does
    not use the right action on the total space.
    The issue proves no submersion lemma of its own: once the bundle is a
    smooth fibre bundle, its projection is a smooth submersion by Tau Ceti's
