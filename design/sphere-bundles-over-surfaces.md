@@ -512,9 +512,11 @@ The bridge is one issue.
   The pull-back of $\tau_A$ along a pole section is $\lambda\mu(p)F_A$,
   where $p$ is the pole. Away from the poles
   $\omega_{FS}=d\mu\wedge d\theta$, so $\tau_A$ is exact there, and
-  $\int\tau_A\wedge\tau_A$ and $\int_F\tau_A$ come from Stokes's
-  theorem on the complement of small neighbourhoods of the two pole
-  sections. The term $\int\Theta\wedge\pi^*\beta=(\int_F\Theta)(\int_S\beta)$
+  $\int_F\tau_A$ comes from Stokes's theorem on the complement of small
+  neighbourhoods of the two pole sections. $\int\tau_A\wedge\tau_A$
+  comes instead from $\tau_A\wedge\tau_A=2\tilde\mu\,\tau_A\wedge\pi^*F_A$
+  and integration along the fibres. The term
+  $\int\Theta\wedge\pi^*\beta=(\int_F\Theta)(\int_S\beta)$
   is a lemma of issue 8.
 - Part 1, `ruledCoefficients_abs_lt_of_isOrientedCompatible`: if
   `ω` with `A.IsOrientedCompatible hA S.o oF ω` (part 48) for the atlas of

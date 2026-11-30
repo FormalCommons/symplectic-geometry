@@ -78,7 +78,6 @@ theorem smoothedMin_max_leafOverR_eq_of_cylinderLeafData (hb : 1 < χ 1 δ)
     linarith [le_smoothedMax_right hw_R (R₀ u) (ψ u (5 * δ / 4) - a),
       le_smoothedMax_right hw_R C_L
         (smoothedMax w_R (R₀ u) (ψ u (5 * δ / 4) - a) + a + 6 * δ / 5)]
-  simp only [cylinderProfile_def]
   exact smoothedMin_cylinderCurve_eq_of_mem_Icc (R_a := fun u ↦ ψ u (5 * δ / 4))
     (R_s := fun u ↦ smoothedMax w_R C_L (smoothedMax w_R (R₀ u) (ψ u (5 * δ / 4) - a) + a +
       6 * δ / 5))
