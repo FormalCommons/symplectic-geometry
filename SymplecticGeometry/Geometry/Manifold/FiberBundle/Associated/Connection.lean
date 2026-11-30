@@ -12,6 +12,7 @@ public import TauCeti.Geometry.Manifold.Submersion.EhresmannConnection.Hom
 import SymplecticGeometry.Geometry.Manifold.IsManifold.Basic
 import SymplecticGeometry.Geometry.Manifold.Distribution.Prod
 import SymplecticGeometry.Geometry.Manifold.Distribution.Pushforward
+import SymplecticGeometry.Geometry.Manifold.MFDeriv.Basic
 
 /-!
 # The horizontal spaces induced by a connection form on an associated bundle
@@ -162,15 +163,11 @@ private theorem map_le_map_of_chartedMk_eq (hA : IsConnectionForm A)
   have hfun : (fun x'' : ManifoldTotalSpace G P ↦ chartedMk G F P (x'', v)) =ᶠ[nhds x]
       (fun x'' : ManifoldTotalSpace G P ↦ chartedMk G F P (x'', g⁻¹ • v)) ∘ fun x'' ↦ op g • x'' :=
     .of_forall fun x'' ↦ (chartedMk_op_smul_inv_smul g (x'', v)).symm
-  have hxv : chartedMk G F P (op g • x, g⁻¹ • v) = chartedMk G F P (x, v) :=
-    chartedMk_op_smul_inv_smul g (x, v)
-  simp only [hfun.mfderiv_eq, ContinuousLinearMap.coe_coe, ContinuousLinearMap.comp_apply,
-    ContinuousLinearEquiv.coe_coe]
-  rw [mfderiv_comp_apply x
+  simp only [ContinuousLinearMap.coe_coe, ContinuousLinearMap.comp_apply,
+    ContinuousLinearEquiv.coe_coe, tangentSpaceCast_apply]
+  exact ((hfun.mfderiv_apply_eq w).trans (mfderiv_comp_apply x
     ((contMDiff_chartedMk_left ∞ IB IF (g⁻¹ • v)).mdifferentiableAt (by simp))
-    ((contMDiff_const_smul (I := IB.prod IG) (n := ∞) (op g)).mdifferentiableAt (by simp))]
-  simp only [Function.comp_apply]
-  rw [tangentSpaceCast_trans hxv h]
+    ((contMDiff_const_smul (I := IB.prod IG) (n := ∞) (op g)).mdifferentiableAt (by simp)) w)).symm
 
 /-- **The induced horizontal space does not depend on the representative.** At `[x, v]`, the
 horizontal space induced by a connection form `A` is the image of `ker A_x` under the derivative
