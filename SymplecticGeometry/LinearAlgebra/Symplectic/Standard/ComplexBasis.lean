@@ -28,6 +28,7 @@ vectors `e_i` form a complex basis, and so do they for a real-linear map `J` clo
 
 * `SymplecticGeometry.complexToRealEuclideanIsometry_eq_sum`: the image of `w` under
   `complexToRealEuclideanIsometry ι` is `∑ᵢ (re wᵢ • e_i + im wᵢ • J₀ e_i)`.
+* `SymplecticGeometry.norm_complexToRealEuclideanIsometry_single_one`: each `e_i` has norm one.
 * `SymplecticGeometry.apply_eq_sum_complexToRealEuclidean_symm_smul_of_isComplexLinear`: a map
   `ℓ` that is complex linear for `J₀` sends `a` to `∑ᵢ wᵢ • ℓ e_i`, for `w` the complex
   coordinates `(complexToRealEuclidean ι).symm a` of `a`.
@@ -77,6 +78,12 @@ theorem complexToRealEuclideanIsometry_eq_sum (w : EuclideanSpace ℂ ι) :
   refine Finset.sum_congr rfl fun i _ ↦ ?_
   rw [← Complex.re_smul_add_im_smul, map_add, map_smul, map_smul,
     stdComplexStructure_complexToRealEuclideanIsometry]
+
+/-- The vectors `e_i = complexToRealEuclideanIsometry ι (EuclideanSpace.single i 1)` of
+`StdSpace ι` have norm one. -/
+theorem norm_complexToRealEuclideanIsometry_single_one (i : ι) :
+    ‖complexToRealEuclideanIsometry ι (EuclideanSpace.single i (1 : ℂ))‖ = 1 := by
+  rw [LinearIsometryEquiv.norm_map, PiLp.norm_single, norm_one]
 
 /-- **A complex-linear map through its values on the `e_i`.** If a real-linear map
 `ℓ : StdSpace ι →ₗ[ℝ] F`, for a complex module `F`, is complex linear for `J₀` and multiplication
@@ -334,8 +341,6 @@ theorem norm_stdFrameCoords_of_isComplexLinear {ℓ : StdSpace ι →L[ℝ] ℂ}
     (hℓ : IsComplexLinear (stdComplexStructure ι).toLinearMap
       (AlmostComplexStructure.ofComplexModule ℂ).toLinearMap (ℓ : StdSpace ι →ₗ[ℝ] ℂ)) :
     ‖stdFrameCoords ι ℂ ℓ‖ = ‖ℓ‖ := by
-  have hℓJ (v : StdSpace ι) : ℓ (stdComplexStructure ι v) = Complex.I * ℓ v := by
-    simpa [AlmostComplexStructure.ofComplexModule_apply] using hℓ.apply v
   set a : ι → ℂ := fun i ↦ ℓ (complexToRealEuclideanIsometry ι (EuclideanSpace.single i 1))
   set b : EuclideanSpace ℂ ι := WithLp.toLp 2 (star a)
   have hcomp : ℓ.comp ((complexToRealEuclideanIsometry ι).toContinuousLinearEquiv :
@@ -343,14 +348,9 @@ theorem norm_stdFrameCoords_of_isComplexLinear {ℓ : StdSpace ι →L[ℝ] ℂ}
     ext w
     simp only [ContinuousLinearMap.comp_apply, ContinuousLinearEquiv.coe_coe,
       LinearIsometryEquiv.coe_toContinuousLinearEquiv]
-    rw [complexToRealEuclideanIsometry_eq_sum]
-    simp only [map_sum, map_add, map_smul, hℓJ, ContinuousLinearMap.coe_restrictScalars',
-      innerSL_apply_apply, PiLp.inner_apply, b, Pi.star_apply, RCLike.inner_apply,
-      starRingEnd_apply, star_star]
-    refine Finset.sum_congr rfl fun i _ ↦ ?_
-    simp only [a, Complex.real_smul]
-    conv_rhs => rw [← Complex.re_add_im (w i)]
-    ring
+    rw [← ContinuousLinearMap.coe_coe ℓ,
+      apply_eq_sum_complexToRealEuclidean_symm_smul_of_isComplexLinear hℓ]
+    simp [a, b, PiLp.inner_apply]
   rw [← ℓ.opNorm_comp_linearIsometryEquiv (complexToRealEuclideanIsometry ι), hcomp,
     ContinuousLinearMap.norm_restrictScalars, innerSL_apply_norm, PiLp.norm_toLp_star,
     stdFrameCoords_apply]

@@ -203,13 +203,11 @@ theorem IsAsymptoticallyHolomorphic.exists_norm_sub_transpose_le [I.Boundaryless
   obtain ⟨hq2, hJd, hdJ, -, hq⟩ := hCk y hy hy₁
   have hb : 0 ≤ D.bound 1 * (k : ℝ) ^ (-1 / 2 : ℝ) :=
     (norm_nonneg (fderiv ℝ (J.chartPushforward (D.chart k y).toOpenPartialHomeomorph) 0)).trans hdJ
-  have he (l : ι) : ‖complexToRealEuclideanIsometry ι (EuclideanSpace.single l (1 : ℂ))‖ = 1 := by
-    rw [LinearIsometryEquiv.norm_map, PiLp.norm_single, norm_one]
   rw [Matrix.sub_apply, Matrix.transpose_apply, D.quotientHessian_eq hk hq2,
     D.quotientHessian_eq hk hq2]
   refine (norm_complexLinearPart_fderiv_flatDelWith_apply_sub_le hJd
     (D.chartPushforward_zero_eq hk y) hq2 _ _).trans ?_
-  rw [he, he, mul_one, mul_one]
+  simp only [norm_complexToRealEuclideanIsometry_single_one, mul_one]
   calc _ ≤ D.bound 1 * (k : ℝ) ^ (-1 / 2 : ℝ) * C :=
       mul_le_mul hdJ hq (norm_nonneg _) hb
     _ = D.bound 1 * C * (k : ℝ) ^ (-1 / 2 : ℝ) := by ring

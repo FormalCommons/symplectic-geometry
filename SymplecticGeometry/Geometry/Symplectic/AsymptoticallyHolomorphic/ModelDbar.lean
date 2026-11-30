@@ -554,13 +554,10 @@ private theorem norm_neg_I_mul_add_mul_le (DJ : StdSpace ι →L[ℝ] StdSpace �
         Complex.I * L (DJ v a) - L (DJ (stdComplexStructure ι v) a))‖ ≤
       4 * (‖DJ‖ * ‖L‖ * ‖a‖ * ‖v‖) := by
   set J₀ := stdComplexStructure ι
-  have hE (x y : StdSpace ι) : ‖L (DJ x y)‖ ≤ ‖DJ‖ * ‖L‖ * (‖x‖ * ‖y‖) := by
-    calc _ ≤ ‖L‖ * (‖DJ‖ * ‖x‖ * ‖y‖) := L.le_opNorm_of_le (DJ.le_opNorm₂ x y)
-      _ = _ := by ring
-  have h₁ := hE a v
-  have h₂ := hE (J₀ a) v
-  have h₃ := hE v a
-  have h₄ := hE (J₀ v) a
+  have h₁ := L.le_opNorm_of_le (DJ.le_opNorm₂ a v)
+  have h₂ := L.le_opNorm_of_le (DJ.le_opNorm₂ (J₀ a) v)
+  have h₃ := L.le_opNorm_of_le (DJ.le_opNorm₂ v a)
+  have h₄ := L.le_opNorm_of_le (DJ.le_opNorm₂ (J₀ v) a)
   rw [norm_stdComplexStructure] at h₂ h₄
   have hI (x : ℂ) : ‖Complex.I * x‖ = ‖x‖ := by rw [norm_mul, Complex.norm_I, one_mul]
   have h₅ := norm_sub_le (L (DJ (J₀ a) v) - Complex.I * L (DJ v a)) (L (DJ (J₀ v) a))
@@ -861,10 +858,7 @@ theorem norm_sum_complexLinearPart_fderiv_flatDelWith_sub_complexLinearPart_le [
         refine Finset.sum_le_sum fun i _ ↦ ?_
         rw [norm_mul]
         have h := hCLB y (complexToRealEuclideanIsometry ι (EuclideanSpace.single i 1))
-        have he : ‖complexToRealEuclideanIsometry ι (EuclideanSpace.single i 1)‖ = 1 := by
-          rw [LinearIsometryEquiv.norm_map]
-          simp
-        rw [he, mul_one, mul_assoc (2⁻¹ : ℝ)] at h
+        rw [norm_complexToRealEuclideanIsometry_single_one, mul_one, mul_assoc (2⁻¹ : ℝ)] at h
         calc _ ≤ ‖x‖ * (2⁻¹ * E * ‖y‖) := by
               gcongr
               exact norm_complexToRealEuclidean_symm_apply_le x i
