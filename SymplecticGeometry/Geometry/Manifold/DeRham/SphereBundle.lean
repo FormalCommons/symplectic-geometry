@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Manifold.DeRham.RiemannSphere
+public import TauCeti.Geometry.Manifold.Instances.OnePoint.FubiniStudy
 public import TauCeti.Geometry.Manifold.DeRham.DegreeZero
 public import SymplecticGeometry.Geometry.Manifold.FiberBundle.MapFiber
 public import TauCeti.AlgebraicTopology.Cohomology.LerayHirsch.Defs
@@ -29,6 +30,7 @@ public import SymplecticGeometry.Geometry.Manifold.FiberBundle.Integration
 import TauCeti.Geometry.Manifold.DeRham.Integration.Surjective
 import TauCeti.Geometry.Manifold.DeRham.PoincarePairing.Basic
 import TauCeti.Geometry.Manifold.DeRham.Wedge
+import TauCeti.Geometry.Manifold.DifferentialForm.Integration.RiemannSphere
 import TauCeti.Geometry.Manifold.DifferentialForm.Support
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Support
 import TauCeti.Geometry.Manifold.Instances.Icc
@@ -96,7 +98,13 @@ There the pull-back of `Θ` differs by an exact form from the pull-back of its r
 fibre (`TauCeti.SmoothForm.sub_mpullback_snd_mpullback_prodMk_mem_exactForms`), which does not
 change the integral (`TauCeti.integralTopForm_wedge_eq_zero_of_mem_exactForms`), and the integral
 of the remaining product form splits
-(`TauCeti.integralTopForm_wedge_mpullback_fst_mpullback_subtypeVal_snd`).
+(`TauCeti.integralTopForm_wedge_mpullback_fst_mpullback_subtypeVal_snd`). Expanding the square
+of `κ proj^* β + t Θ`, in which `proj^* β ∧ proj^* β` vanishes as the pull-back of a `4`-form on a
+surface and the two cross terms agree, then gives its integral. The expansion follows the proof of
+`SymplecticGeometry.integralTopForm_wedge_self_eq_sq_sub_sq` (`Symplectic/RuledSurface.lean`).
+
+A form that restricts to the Fubini–Study form along an atlas has fibre integral `1`, by Tau
+Ceti's `OnePoint.integralTopForm_fubiniStudyForm`.
 
 ## Main definitions
 
@@ -116,6 +124,8 @@ of the remaining product form splits
   map for the classes `sphereBundleClasses Θ` is bijective in every degree `m ≤ 2`.
 * `injective_map_two_of_integralTopForm_fiberInclusionMap_eq_one`: `proj^*` is injective on
   `H²_dR(B)`.
+* `TauCeti.MapFiber.Atlas.RestrictsTo.hasFiberIntegralOne`: a form that restricts to the
+  Fubini–Study form along an atlas has fibre integral `1`.
 * `integral_map_fiberInclusionMap_smul_mk_add_map`: the class `c • [Θ] + proj^* y` has integral
   `c` along a fibre inclusion of a chart of `A` along which `Θ` has integral `1`.
 * `bijective_toSpanSingleton_coprod_map`: `(c, y) ↦ c • [Θ] + proj^* y` is a bijection
@@ -130,6 +140,8 @@ of the remaining product form splits
   `β` supported in a smoothly contractible open subset of the base set of one chart.
 * `integralTopForm_wedge_mpullback`: `∫_M Θ ∧ proj^* β = c ∫_B β` for every `2`-form `β`, over a
   compact preconnected base.
+* `integralTopForm_wedge_self_smul_mpullback_add_smul`: the integral of the square of
+  `κ proj^* β + t Θ` is `2 κ t c ∫_B β + t² ∫_M Θ ∧ Θ`.
 
 ## References
 
@@ -431,6 +443,31 @@ theorem finrank_deRhamCohomology_two_sphereBundle [ConnectedSpace B]
 
 end LerayHirsch
 
+section FiberIntegralOne
+
+variable {EB : Type*} [NormedAddCommGroup EB] [NormedSpace ℝ EB] {HB : Type*}
+  [TopologicalSpace HB] {IB : ModelWithCorners ℝ EB HB} {B : Type*} [TopologicalSpace B]
+  [ChartedSpace HB B]
+  {EM : Type*} [NormedAddCommGroup EM] [NormedSpace ℝ EM] {HM : Type*} [TopologicalSpace HM]
+  {IM : ModelWithCorners ℝ EM HM} {M : Type*} [TopologicalSpace M] [ChartedSpace HM M]
+  [IsManifold IM 1 M] {proj : M → B} {A : MapFiber.Atlas (OnePoint ℂ) proj}
+  {τ : SmoothForm IM M ℝ 2}
+
+/-- **Forms restricting to the Fubini–Study form have fibre integral `1`.** If the `2`-form `τ`
+restricts to the Fubini–Study form `σ₀` along a smooth atlas `A` with model fibre the Riemann
+sphere, then its integral along the fibre inclusion of every chart of `A`, for the complex
+orientation of the Riemann sphere, is `1`, the area of `σ₀`. -/
+theorem _root_.TauCeti.MapFiber.Atlas.RestrictsTo.hasFiberIntegralOne
+    (hτ : A.RestrictsTo OnePoint.fubiniStudyForm τ) (hA : A.IsContMDiff ∞ IB 𝓘(ℝ, ℂ) IM) :
+    hA.HasFiberIntegralOne (complexCurveOrientation ℂ (OnePoint ℂ)) τ :=
+  MapFiber.Atlas.IsContMDiff.hasFiberIntegralOne_def.2 fun _ ↦
+    MapFiber.Atlas.IsContMDiff.hasFiberIntegralAt_def.2 fun _ hb ↦ by
+      rw [MapFiber.Atlas.IsContMDiff.fiberInclusionIntegral_def,
+        hτ.mpullback_fiberInclusionMap_eq hA, complexCurveOrientation_def]
+      exact OnePoint.integralTopForm_fubiniStudyForm
+
+end FiberIntegralOne
+
 section Integral
 
 variable {EB : Type} [NormedAddCommGroup EB] [NormedSpace ℝ EB] [FiniteDimensional ℝ EB]
@@ -575,6 +612,44 @@ theorem integralTopForm_wedge_mpullback [CompactSpace B] [PreconnectedSpace B]
   rw [SmoothForm.coe_wedge, integralTopForm_wedge_eq_of_sub_mem_exactForms_right oM Θ.prop
       (SmoothForm.mpullback_mem_closedForms _ _ (hcl β)) hpb, ← SmoothForm.coe_wedge, map_smul,
     map_smul, Submodule.coe_smul, integralTopForm_smul, hloc, hβ₀, mul_one, mul_comm]
+
+omit [SigmaCompactSpace B] in
+/-- **The integral of the square of `κ proj^* β + t Θ`.** Let `proj : M → B` be a map from a
+boundaryless manifold `M` to a compact preconnected boundaryless surface `B` with an orientation
+`oB`, with a smooth atlas `A` of trivializations with model fibre the Riemann sphere, and let
+`oM` be an orientation of `M` that the chart `A.trivAt x` carries to the product of `oB` and of
+`complexCurveOrientation ℂ (OnePoint ℂ)`. If the closed `2`-form `Θ` on `M` has integral `c`
+along every fibre inclusion of that chart, then for every `2`-form `β` on `B` and all real numbers
+`κ` and `t`, `∫_M (κ proj^* β + t Θ) ∧ (κ proj^* β + t Θ) = 2 κ t c ∫_B β + t² ∫_M Θ ∧ Θ`. -/
+theorem integralTopForm_wedge_self_smul_mpullback_add_smul [CompactSpace B]
+    [PreconnectedSpace B] [BoundarylessManifold IM M]
+    (oB : Manifold.Orientation IB B (Fin 2)) (oM : Manifold.Orientation IM M (Fin (2 + 2)))
+    (x : B) (hoM : ∀ p ∈ (A.trivAt x).source, Manifold.Orientation.IsOrientationPreservingAt oM
+      (oB.prod (complexCurveOrientation ℂ (OnePoint ℂ))) (A.trivAt x) p)
+    {c : ℝ} (hΘ : hA.HasFiberIntegralAt (complexCurveOrientation ℂ (OnePoint ℂ)) x c Θ.val)
+    (κ t : ℝ) (β : SmoothForm IB B ℝ 2) :
+    integralTopForm oM (SmoothForm.wedge
+        (κ • SmoothForm.mpullback proj hA.contMDiff_proj β + t • Θ.val)
+        (κ • SmoothForm.mpullback proj hA.contMDiff_proj β + t • Θ.val)).val =
+      2 * κ * t * c * integralTopForm oB β.val +
+        t ^ 2 * integralTopForm oM (SmoothForm.wedge Θ.val Θ.val).val := by
+  have : CompactSpace M := A.isProperMap_proj.compactSpace
+  set πβ := SmoothForm.mpullback proj hA.contMDiff_proj β
+  -- `proj^* β ∧ proj^* β = proj^* (β ∧ β) = 0`, as `β ∧ β` is a `4`-form on a surface.
+  have hππ : SmoothForm.wedge πβ πβ = 0 := by
+    rw [← SmoothForm.mpullback_wedge, SmoothForm.eq_zero_of_finrank_lt
+      (by have := oB.card_eq; simp only [Fintype.card_fin] at this; omega)
+      (SmoothForm.wedge β β), map_zero]
+  -- Forms of degree two commute, so the two cross terms agree.
+  have hsq : SmoothForm.wedge (κ • πβ + t • Θ.val) (κ • πβ + t • Θ.val) =
+      (2 * κ * t) • SmoothForm.wedge Θ.val πβ + t ^ 2 • SmoothForm.wedge Θ.val Θ.val := by
+    simp only [map_add, map_smul, LinearMap.add_apply, LinearMap.smul_apply, hππ,
+      SmoothForm.wedge_comm_of_even even_two πβ Θ.val]
+    module
+  rw [← SmoothForm.integralTopFormₗ_apply, hsq, map_add, map_smul, map_smul,
+    SmoothForm.integralTopFormₗ_apply, SmoothForm.integralTopFormₗ_apply,
+    integralTopForm_wedge_mpullback hA oB oM x hoM hΘ β, smul_eq_mul, smul_eq_mul]
+  ring
 
 end Integral
 
