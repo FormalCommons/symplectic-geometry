@@ -31,6 +31,8 @@ are pulled back along it.
 * `TauCeti.PrincipalBundle.contMDiffOn_manifoldLocalSection`: for a `C^n` fibre bundle, it is
   `C^n` on the base set of the preferred trivialization at `b`, by Tau Ceti's
   `TauCeti.ManifoldTotalSpace.contMDiffOn_trivialization_symm`.
+* `TauCeti.PrincipalBundle.mdifferentiableAt_manifoldLocalSection`: it is then differentiable at
+  each point of that base set.
 * `TauCeti.PrincipalBundle.manifoldLocalSection_pullback`: near `b`, the preferred local section
   at `b` of a pull-back `f *ᵖ P` is that of `P` at `f b`, composed with `f`.
 
@@ -109,6 +111,15 @@ theorem contMDiffOn_manifoldLocalSection [ContMDiffFiberBundle n G P IB IG] (b :
     (contMDiffOn_id.prodMk (contMDiffOn_const (c := (1 : G))))
     fun y hy ↦ (trivializationAt G P b).mem_target.2 hy).congr fun y hy ↦ ?_
   rw [manifoldLocalSection_def, mk_localSection hy, Function.comp_apply, id]
+
+variable {n IB IG} in
+/-- The preferred local section of a `C^n` fibre bundle `P` at `b`, `n ≠ 0`, in the charted total
+space, is differentiable at each point of the base set of the preferred trivialization at `b`. -/
+theorem mdifferentiableAt_manifoldLocalSection [ContMDiffFiberBundle n G P IB IG] (hn : n ≠ 0)
+    {b y : B} (hy : y ∈ (trivializationAt G P b).baseSet) :
+    MDifferentiableAt IB (IB.prod IG) (manifoldLocalSection G P b) y :=
+  ((contMDiffOn_manifoldLocalSection n IB IG b).contMDiffAt
+    ((trivializationAt G P b).open_baseSet.mem_nhds hy)).mdifferentiableAt hn
 
 end TauCeti.PrincipalBundle
 
