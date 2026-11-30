@@ -195,6 +195,20 @@ open scoped ContDiff
 variable {J : SmoothAlmostComplexStructure I X} {π : X → ℙ ℂ (Fin 2 → ℂ)} {p : X}
   {φ : PartialDiffeomorph I 𝓘(ℝ, Fin 2 → ℂ) X (Fin 2 → ℂ) ∞} {i : Fin 2}
 
+/-- A Lefschetz chart of `π` is one of every map that agrees with `π` on the source of the
+chart. -/
+theorem congr (h : IsLefschetzChart J π p φ i) {π' : X → ℙ ℂ (Fin 2 → ℂ)}
+    (hπ : EqOn π π' φ.source) : IsLefschetzChart J π' p φ i where
+  mem_source := h.mem_source
+  apply_eq_zero := h.apply_eq_zero
+  source_subset y hy := by
+    rw [Set.mem_preimage, ← hπ hy]
+    exact h.source_subset hy
+  isPseudoholomorphicAt := h.isPseudoholomorphicAt
+  affineChart_apply y hy := by
+    rw [← hπ hy, ← hπ h.mem_source]
+    exact h.affineChart_apply y hy
+
 /-- The derivative of a Lefschetz chart carries `J` to multiplication by `i` on `ℂ²`. -/
 theorem mfderiv_apply (h : IsLefschetzChart J π p φ i) {y : X} (hy : y ∈ φ.source)
     (v : TangentSpace I y) :
