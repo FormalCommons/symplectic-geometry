@@ -18,6 +18,7 @@ public import TauCeti.Topology.VectorBundle.Orientation.Complex.EulerClass
 public import SymplecticGeometry.Topology.VectorBundle.ZeroSet
 public import SymplecticGeometry.Topology.VectorBundle.LineBundle
 public import SymplecticGeometry.Analysis.Normed.Operator.ComplexLinearPart
+public import SymplecticGeometry.LinearAlgebra.Complex.Finrank
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.CovariantDerivative.Linearization
 import SymplecticGeometry.Geometry.Symplectic.Manifold.TwoForm
 import SymplecticGeometry.LinearAlgebra.Complex.DominantLinearPart.Symplectic
@@ -451,7 +452,7 @@ theorem dualClass_zeroSet_of_norm_dbar_lt (hc : σ.Compatible J) (hF : finrank �
             (VectorBundle.finrank_eq_one ℂ F L hF) D
             (fun x _ ↦ (hs x).mdifferentiableAt (by simp)) hdom) hE)
         (VectorBundleOrientation.reindex
-          (finCongr (by rw [finrank_real_eq_two_mul_finrank_complex, hF]))
+          (finCongr (finrank_real_eq_two_of_finrank_complex_eq_one hF))
           ((SmoothEmbedding.ofTransverseSection (by simp) hs
             (isTransverse_of_norm_dbar_lt (g := hc.riemannianBundle)
               (VectorBundle.finrank_eq_one ℂ F L hF)
@@ -463,7 +464,7 @@ theorem dualClass_zeroSet_of_norm_dbar_lt (hc : σ.Compatible J) (hF : finrank �
             ((isSymplecticSubmanifoldEmbedding_zeroSet_of_norm_dbar_lt hc
               (VectorBundle.finrank_eq_one ℂ F L hF) D hs hdom
                 hE).isNondegenerate_mpullback.volumeOrientation hk)))
-        (by rw [finrank_real_eq_two_mul_finrank_complex, hF]) =
+        (finrank_real_eq_two_of_finrank_complex_eq_one hF) =
       complexEulerClass F L (r := 0) hF := by
   have hL := VectorBundle.finrank_eq_one ℂ F L hF
   have hT := isTransverse_of_norm_dbar_lt (g := hc.riemannianBundle)
@@ -538,7 +539,7 @@ theorem singularCap_complexEulerClass_fundamentalClass_of_norm_dbar_lt [CompactS
   have hm : (∞ : ℕ∞ω) ≠ 0 := by simp
   let := transverseZeroSetChartedSpace hm hs hT hE
   have := isManifold_transverseZeroSet hm hs hT hE
-  have hF2 : finrank ℝ F = 2 := by rw [finrank_real_eq_two_mul_finrank_complex, hF]
+  have hF2 : finrank ℝ F = 2 := finrank_real_eq_two_of_finrank_complex_eq_one hF
   rw [← dualClass_zeroSet_of_norm_dbar_lt hc hF D hs hdom hE hk,
     SmoothEmbedding.singularCap_dualClass_reindex_finCongr (h' := by omega)]
   have h := SmoothEmbedding.dualClass_cap_fundamentalClass
@@ -585,10 +586,10 @@ theorem singularCap_complexEulerClass_fundamentalClass_of_norm_dbar_lt_of_finran
     ((TopCat.of M).singularCap ℤ (ρ_ _).inv (ρ_ _).hom 2 0 (1 + 1) (by omega)
         (complexEulerClass F L (r := 0) hF)).hom
       (((hc.tames.isNondegenerate.volumeOrientation (n := 1)
-          (by rw [← hE, hk, finrank_real_eq_two_mul_finrank_complex, hF])
+          (by rw [← hE, hk, finrank_real_eq_two_of_finrank_complex_eq_one hF])
           ).toHomologicalOrientation (n := 1)
-          (by rw [← hE, hk, finrank_real_eq_two_mul_finrank_complex, hF])).fundamentalClass
-        (by rw [← hE, hk, finrank_real_eq_two_mul_finrank_complex, hF])) =
+          (by rw [← hE, hk, finrank_real_eq_two_of_finrank_complex_eq_one hF])).fundamentalClass
+        (by rw [← hE, hk, finrank_real_eq_two_of_finrank_complex_eq_one hF])) =
       ((isSymplecticSubmanifoldEmbedding_zeroSet_of_norm_dbar_lt hc
           (VectorBundle.finrank_eq_one ℂ F L hF) D hs hdom
             hE).isNondegenerate_mpullback.volumeOrientation (n := 0)
@@ -601,7 +602,7 @@ theorem singularCap_complexEulerClass_fundamentalClass_of_norm_dbar_lt_of_finran
   have hm : (∞ : ℕ∞ω) ≠ 0 := by simp
   let := transverseZeroSetChartedSpace hm hs hT hE
   have := isManifold_transverseZeroSet hm hs hT hE
-  have hF2 : finrank ℝ F = 2 := by rw [finrank_real_eq_two_mul_finrank_complex, hF]
+  have hF2 : finrank ℝ F = 2 := finrank_real_eq_two_of_finrank_complex_eq_one hF
   rw [← dualClass_zeroSet_of_norm_dbar_lt hc hF D hs hdom hE (k := 0) hk,
     SmoothEmbedding.singularCap_dualClass_reindex_finCongr (h' := by omega)]
   have h := SmoothEmbedding.dualClass_cap_fundamentalClass_of_finrank_eq_zero
@@ -694,7 +695,7 @@ theorem dualClass_zeroSet_eq_complexEulerClass_of_norm_dbar_lt [CompactSpace M]
               (VectorBundle.finrank_eq_one ℂ F L hF) D
               (fun x _ ↦ (hs x).mdifferentiableAt (by simp)) hdom) hE)
           (VectorBundleOrientation.reindex
-            (finCongr (by rw [finrank_real_eq_two_mul_finrank_complex, hF]))
+            (finCongr (finrank_real_eq_two_of_finrank_complex_eq_one hF))
             ((SmoothEmbedding.ofTransverseSection (by simp) hs
               (isTransverse_of_norm_dbar_lt (g := hc.riemannianBundle)
                 (VectorBundle.finrank_eq_one ℂ F L hF)
@@ -706,7 +707,7 @@ theorem dualClass_zeroSet_eq_complexEulerClass_of_norm_dbar_lt [CompactSpace M]
               ((isSymplecticSubmanifoldEmbedding_zeroSet_of_norm_dbar_lt hc
                 (VectorBundle.finrank_eq_one ℂ F L hF) D hs hdom
                   hE).isNondegenerate_mpullback.volumeOrientation hk)))
-          (by rw [finrank_real_eq_two_mul_finrank_complex, hF]) =
+          (finrank_real_eq_two_of_finrank_complex_eq_one hF) =
         complexEulerClass F L (r := 0) hF) ∧
     (∀ {j : ℕ} (hk : finrank ℝ E' = 2 * (j + 1)),
       letI := transverseZeroSetChartedSpace (by simp) hs
@@ -745,10 +746,10 @@ theorem dualClass_zeroSet_eq_complexEulerClass_of_norm_dbar_lt [CompactSpace M]
     ((TopCat.of M).singularCap ℤ (ρ_ _).inv (ρ_ _).hom 2 0 (1 + 1) (by omega)
         (complexEulerClass F L (r := 0) hF)).hom
       (((hc.tames.isNondegenerate.volumeOrientation (n := 1)
-          (by rw [← hE, hk, finrank_real_eq_two_mul_finrank_complex, hF])
+          (by rw [← hE, hk, finrank_real_eq_two_of_finrank_complex_eq_one hF])
           ).toHomologicalOrientation (n := 1)
-          (by rw [← hE, hk, finrank_real_eq_two_mul_finrank_complex, hF])).fundamentalClass
-        (by rw [← hE, hk, finrank_real_eq_two_mul_finrank_complex, hF])) =
+          (by rw [← hE, hk, finrank_real_eq_two_of_finrank_complex_eq_one hF])).fundamentalClass
+        (by rw [← hE, hk, finrank_real_eq_two_of_finrank_complex_eq_one hF])) =
       ((isSymplecticSubmanifoldEmbedding_zeroSet_of_norm_dbar_lt hc
           (VectorBundle.finrank_eq_one ℂ F L hF) D hs hdom
             hE).isNondegenerate_mpullback.volumeOrientation (n := 0)

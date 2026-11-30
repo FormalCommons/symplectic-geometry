@@ -138,9 +138,9 @@ smooth map from the total space of `ŝ^⊥` to the pull-back of the vertical bun
 (`SymplecticGeometry.contMDiff_flatUnitSOrthogonalVerticalEquiv`). The proof follows that of
 `SymplecticGeometry.contMDiff_mfderivProdMkKerEquiv` (`FiberBundle/Vertical.lean`): into the
 vertical bundle it is enough to have a smooth map into the tangent bundle
-(`TauCeti.IsContMDiffDistribution.contMDiffAt_totalSpace_mk`); into the tangent bundle of the unit
-vectors, a smooth embedding of the total space, it is enough that the composite with the tangent
-map of the inclusion is smooth
+(`TauCeti.IsContMDiffDistribution.contMDiff_pullback_totalSpace_mk`); into the tangent bundle of
+the unit vectors, a smooth embedding of the total space, it is enough that the composite with the
+tangent map of the inclusion is smooth
 (`Manifold.IsSmoothEmbedding.contMDiff_iff_tangentMap_comp`); and that composite is the vertical
 lift of `(ŝ, w)`, smooth by `Bundle.contMDiff_mfderiv_totalSpaceMk`. So
 `SymplecticGeometry.verticalChernNumber_eq_or_eq_neg_symplecticChernNumber` reads the vertical
@@ -841,17 +841,13 @@ theorem contMDiff_flatUnitSOrthogonalVerticalEquiv
               (𝓡 2) UnitVectors.proj p).ker)
           v.proj (flatUnitSOrthogonalVerticalEquiv v.proj v.snd)) := by
   let := hD.fiberBundle
-  rw [Bundle.Pullback.contMDiff_iff _ flatSphereBundle.contMDiff_unitSection]
   -- Into the vertical bundle, it is enough to be a smooth map into the tangent bundle.
-  refine ⟨contMDiff_proj _, fun p ↦ hD.contMDiffAt_totalSpace_mk
-    (b := fun v : TotalSpace (Fin 2 → ℝ) (fun x ↦ flatUnitSOrthogonal x) ↦
-      flatSphereBundle.unitSection v.proj)
-    (w := fun v ↦ (flatUnitSOrthogonalVerticalEquiv v.proj v.snd).val) ?_
-    fun v ↦ (flatUnitSOrthogonalVerticalEquiv v.proj v.snd).property⟩
+  refine hD.contMDiff_pullback_totalSpace_mk
+    (ContinuousMap.mk _ flatSphereBundle.contMDiff_unitSection.continuous) (contMDiff_proj _) ?_
   -- The unit vectors are embedded in the total space of the flat rank-three bundle.
   refine ((UnitVectors.isSmoothEmbedding_val (EB := EuclideanSpace ℝ (Fin 2))
     (F := EuclideanSpace ℝ (Fin 3)) (V := flatVectorBundleCore.Fiber)).contMDiff_iff_tangentMap_comp
-      (m := ∞) (by simp)).2 ?_ p
+      (m := ∞) (by simp)).2 ?_
   -- There, the map is the vertical lift of `(ŝ, w)`.
   have hg : ContMDiff ((𝓡 2).prod 𝓘(ℝ, Fin 2 → ℝ))
       ((𝓡 2).prod 𝓘(ℝ, EuclideanSpace ℝ (Fin 3) × EuclideanSpace ℝ (Fin 3))) ∞

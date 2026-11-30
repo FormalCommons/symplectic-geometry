@@ -17,6 +17,7 @@ public import Mathlib.Geometry.Manifold.Algebra.SMul
 public import SymplecticGeometry.Geometry.Manifold.Orientation.PositiveForm
 import SymplecticGeometry.Topology.Algebra.Module.Equiv.Submodule
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.Prod
+import SymplecticGeometry.Geometry.Manifold.Distribution.VectorBundle
 import SymplecticGeometry.Geometry.Manifold.FiberBundle.Associated.Chart
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.TotalSpace.MFDeriv
 import SymplecticGeometry.Topology.FiberBundle.Associated.Basic
@@ -543,12 +544,8 @@ theorem contMDiff_fixedPointVerticalEquiv [IsManifold IB 1 B] [IsManifold IF 1 F
     (IF := IF) hmn
   have := contMDiffVectorBundle (n := n) (𝕜 := 𝕜) (F := E) (G := G) (P := P) (IB := IB) IG
   have hσ := contMDiff_fixedPointSection m IB IF (P := P) hv
-  rw [Bundle.Pullback.contMDiff_iff _ hσ]
-  refine ⟨contMDiff_proj _, fun x₀ ↦ hD.contMDiffAt_totalSpace_mk
-    (b := fun x : TotalSpace E (AssociatedBundle G P E) ↦ ManifoldTotalSpace.homeomorph F
-      (AssociatedBundle G P F) ⟨x.proj, fixedPointSection G P hv x.proj⟩)
-    (w := fun x ↦ Subtype.val (fixedPointVerticalEquiv IB IG hn hv L x.proj x.snd)) ?_
-    fun x ↦ (fixedPointVerticalEquiv IB IG hn hv L x.proj x.snd).property⟩
+  refine fun x₀ ↦ hD.contMDiffAt_pullback_totalSpace_mk (ContinuousMap.mk _ hσ.continuous)
+    (contMDiff_proj _ x₀) ?_
   set b₀ := x₀.proj
   set e := trivializationAt F (AssociatedBundle G P F) b₀
   set eE := trivializationAt E (AssociatedBundle G P E) b₀
@@ -582,7 +579,8 @@ theorem contMDiff_fixedPointVerticalEquiv [IsManifold IB 1 B] [IsManifold IF 1 F
   refine ((hf.contMDiffAt_tangentMap (X := Ψ x₀) hmn).comp x₀ hΨ).congr_of_eventuallyEq ?_
   filter_upwards [hU] with x hx
   refine TotalSpace.ext ?_ (heq_of_eq ?_)
-  · simp only [Function.comp_apply, tangentMap, Ψ, equivTangentBundleProd_symm_apply_proj, f]
+  · simp only [Function.comp_apply, tangentMap, Ψ, equivTangentBundleProd_symm_apply_proj, f,
+      ContinuousMap.coe_mk]
     rw [trivializationAt_symm_fixedPointSection hv hx]
   · rw [coe_fixedPointVerticalEquiv_apply_of_mem hn hv L hL hx]
     simp only [Function.comp_apply, tangentMap, Ψ,

@@ -563,6 +563,47 @@ theorem contMDiffAt_discBundlePolar
   (contMDiffOn_discBundlePolar IB Q k).contMDiffAt
     ((isOpen_lt (continuous_const.mul (continuous_snd.pow 2)) continuous_const).mem_nhds hp)
 
+omit [FiniteDimensional ℝ EB] [IB.Boundaryless] in
+variable (IB) in
+/-- Off the zero section, the polar map inverts the polar coordinates: a point `y` of the disc
+bundle whose vector `v` is nonzero is the image under `discBundlePolar Q k` of the normalized
+frame of `v` and its norm, the value at `v` of the inverse of
+`Bundle.sphereScalePartialDiffeomorph`. -/
+theorem discBundlePolar_sphereScalePartialDiffeomorph_symm
+    (y : discBundleOpens Q k)
+    (hy : ((ManifoldTotalSpace.homeomorph (PowerModel k) (PowerBundle Q k)).symm y).snd ≠ 0) :
+    discBundlePolar Q k
+        ((Bundle.sphereScalePartialDiffeomorph (PowerModel k) (PowerBundle Q k) IB ∞)
+          |>.toPartialEquiv.symm ((ManifoldTotalSpace.homeomorph _ _).symm y)) = y := by
+  set Φ := Bundle.sphereScalePartialDiffeomorph (PowerModel k) (PowerBundle Q k) IB ∞
+  have hΦ (p : ManifoldTotalSpace Circle (Fiber ℂ (PowerModel k) (PowerBundle Q k) ℂ) × ℝ) :
+      Φ.toPartialEquiv p = Bundle.sphereScale p := by
+    simp [Φ]
+  have hk : π * k * (Φ.toPartialEquiv.symm ((ManifoldTotalSpace.homeomorph _ _).symm y)).2 ^ 2 <
+      1 := by
+    simpa [Φ] using mem_discBundleOpens.1 y.property
+  refine Subtype.ext ?_
+  rw [val_discBundlePolar hk, ← hΦ,
+    Φ.toPartialEquiv.right_inv (by simpa [Φ, mem_zeroSectionCompl] using hy)]
+  exact (ManifoldTotalSpace.homeomorph _ _).apply_symm_apply y.val
+
+omit [FiniteDimensional ℝ EB] [IB.Boundaryless] in
+variable (IB) in
+/-- Where `0 < r` and `π k r² < 1`, the inverse of the polar coordinates
+`Bundle.sphereScalePartialDiffeomorph` sends the vector of `discBundlePolar Q k (φ, r)` back to
+`(φ, r)`. -/
+theorem sphereScalePartialDiffeomorph_symm_discBundlePolar
+    {p : ManifoldTotalSpace Circle (Fiber ℂ (PowerModel k) (PowerBundle Q k) ℂ) × ℝ}
+    (hp : 0 < p.2) (hk : π * k * p.2 ^ 2 < 1) :
+    ((Bundle.sphereScalePartialDiffeomorph (PowerModel k) (PowerBundle Q k) IB ∞)
+        |>.toPartialEquiv.symm ((ManifoldTotalSpace.homeomorph _ _).symm (discBundlePolar Q k p))) =
+      p := by
+  set Φ := Bundle.sphereScalePartialDiffeomorph (PowerModel k) (PowerBundle Q k) IB ∞
+  have hΦ : Φ.toPartialEquiv p = Bundle.sphereScale p := by
+    simp [Φ]
+  rw [val_discBundlePolar hk, Homeomorph.symm_apply_apply, ← hΦ]
+  exact Φ.toPartialEquiv.left_inv (by simp [Φ, hp])
+
 variable (Q k) in
 /-- The norm `‖v‖` of the vector that a point of the disc bundle represents is continuous on the
 disc bundle. -/

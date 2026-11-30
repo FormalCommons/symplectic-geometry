@@ -7,6 +7,7 @@ module
 
 public import SymplecticGeometry.Geometry.Symplectic.Weinstein.Complement.Liouville.PolarQuotient
 public import SymplecticGeometry.Geometry.Symplectic.Weinstein.Complement.Liouville.Primitive
+import SymplecticGeometry.Geometry.Symplectic.Fibration.DiscBundle.Descent
 public import TauCeti.Geometry.Symplectic.Manifold.SymplecticMap
 public import TauCeti.Geometry.Manifold.SmoothEmbedding.Basic
 import TauCeti.Geometry.Manifold.ContMDiff.Subtype
@@ -20,7 +21,7 @@ import SymplecticGeometry.Geometry.Manifold.TubularNeighborhood.RelativePoincare
 import SymplecticGeometry.Geometry.Symplectic.Manifold.SymplecticMap
 
 /-!
-# The difference of the two primitives along the tube in polar coordinates
+# The difference of the two primitives along the tube in polar coordinates, and Lemma 7
 
 Let `Ψ` be a partial diffeomorphism from the disc bundle `PowerBundle.discBundleOpens Q k` to a
 manifold `M`, such as the tube of
@@ -76,6 +77,21 @@ is then the differential of a function `g₀` on a band `|r| < r₂` of `S × �
 relative Poincaré lemma near the slice,
 `TauCeti.SmoothEmbedding.exists_pos_mfderiv_eq_of_mpullback_eq_zero`.
 
+Giroux's Lemma 7, `PowerBundle.exists_zeroSetPrimitive_sub_mfderiv_eq_spherePrimitive`, follows.
+The function `g₀` is cut off near `r = r₂ / 2` and carried to `M` through the polar coordinates
+and `Ψ` (`PowerBundle.exists_tsupport_subset_target_and_apply_discBundlePolar_eq`, in
+`Fibration/DiscBundle/Descent.lean`). The result `h` is smooth where `s` does not vanish, since
+`s` vanishes on the image of the zero section, and its topological support lies in the target of
+`Ψ`. For `0 < r < r₂ / 4`, `h ∘ Ψ ∘ discBundlePolar Q k` is `g₀` near `(φ, r)`, so along
+`tubePolarMap` the differential of `h` is `λ̂ - λ₀`, and the pull-back of
+`zeroSetPrimitive α k hα hs` minus `dh` is the model primitive `λ₀` there.
+
+Giroux states Lemma 7 for a primitive of the symplectic form on the complement of a symplectic
+hypersurface and a tubular neighbourhood of it. Here it is stated for the primitive
+`zeroSetPrimitive` given by the section `s` and for the tube `Ψ`, which is the case his
+Proposition 5 uses; the exact form `dh` is written through the differential `mfderiv` of `h`,
+evaluated along `tubePolarMap`.
+
 ## Main definitions
 
 * `SymplecticGeometry.PowerBundle.polarQuotientOpens`: the open set of `S × ℝ` described above.
@@ -103,11 +119,13 @@ relative Poincaré lemma near the slice,
   pulls back to zero along `polarZeroSlice`.
 * `SymplecticGeometry.PowerBundle.exists_pos_mfderiv_eq_polarPrimitiveDifference`: over a compact
   base, the form is the differential of a function on a band `|r| < r₂` around the slice.
+* `SymplecticGeometry.PowerBundle.exists_zeroSetPrimitive_sub_mfderiv_eq_spherePrimitive`:
+  Giroux's Lemma 7, near the zero set of `s`.
 
 ## References
 
-* [E. Giroux, *Remarks on Donaldson's symplectic submanifolds*][Giroux2017], Section A, proof of
-  Lemma 7.
+* [E. Giroux, *Remarks on Donaldson's symplectic submanifolds*][Giroux2017], Section A, Lemma 7
+  and its proof.
 -/
 
 public section
@@ -650,6 +668,101 @@ theorem exists_pos_mfderiv_eq_polarPrimitiveDifference [CompactSpace B] [T2Space
     (mpullback_polarZeroSlice_polarPrimitiveDifference f hα hs h0 hX hc hŝ)
 
 end Slice
+
+/-! ### Lemma 7: the cut-off primitive carried to `M` -/
+
+section Lemma7
+
+variable {E H M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [TopologicalSpace H]
+  {I : ModelWithCorners ℝ E H} [TopologicalSpace M] [ChartedSpace H M] [IsManifold I ∞ M]
+  {P : M → Type*} [TopologicalSpace (TotalSpace Circle P)] [∀ x, TopologicalSpace (P x)]
+  [FiberBundle Circle P] [∀ x, MulAction Circleᵐᵒᵖ (P x)] [PrincipalBundle Circle P]
+  [ContMDiffFiberBundle ∞ Circle P I (𝓡 1)] [∀ x, Nonempty (P x)]
+  {α : SmoothForm (I.prod (𝓡 1)) (ManifoldTotalSpace Circle P) ℝ 1}
+  (f : C^∞⟮IB, B; I, M⟯)
+  {Ψ : PartialDiffeomorph (IB.prod 𝓘(ℝ, PowerModel k)) I
+    (discBundleOpens ((f : B → M) *ᵖ P) k) M ∞}
+  {s : Π x, PowerBundle P k x}
+
+variable [I.Boundaryless] in
+/-- **Giroux's Lemma 7, near the zero set.** Over a compact Hausdorff base `B`, for a Hausdorff
+`M` and under the hypotheses of `exists_pos_mfderiv_eq_polarPrimitiveDifference`, there are a
+function `h : M → ℝ`, smooth where `s` does not vanish and with topological support in the target
+of `Ψ`, and `r₁ > 0`, with the band `|r| < r₁` of `S × ℝ` inside `polarQuotientOpens`, such that
+at each point `p = (φ, r)` with `0 < r < r₁`, the pull-back of `zeroSetPrimitive α k hα hs - dh`
+along `g = tubePolarMap` is the model primitive `spherePrimitive` of the pulled-back connection
+form: on each tangent vector `v` at `p`, the value of `zeroSetPrimitive α k hα hs` at `g p` on
+`dg_p v`, minus `dh_{g p} (dg_p v)`, is that of `spherePrimitive` at `p` on `v`. -/
+theorem exists_zeroSetPrimitive_sub_mfderiv_eq_spherePrimitive [CompactSpace B] [T2Space B]
+    [T2Space M] (hk : k ≠ 0)
+    (hα : IsCircleConnectionForm α) {σ : SmoothTwoForm I M} (hασ : hα.curvature = -(2 * π) • σ)
+    {τ : SmoothForm IB B ℝ 2}
+    (hcurv : (k : ℝ) • (hα.mpullback_pullbackLift f).curvature = -(2 * π * k) • τ)
+    (hΨ : SmoothTwoForm.IsSymplecticMapOn
+      (SmoothForm.mpullback (Subtype.val : discBundleOpens ((f : B → M) *ᵖ P) k → _)
+        contMDiff_subtypeVal
+        (modelForm k τ (isConnectionForm_mapCoeff_iff.2 (hα.mpullback_pullbackLift f)))) σ Ψ
+      Ψ.source)
+    (hs : ContMDiff I (I.prod 𝓘(ℝ, PowerModel k)) ∞
+      fun x ↦ TotalSpace.mk' (PowerModel k) x (s x))
+    (h0 : ∀ b, s (Ψ (discBundleZeroSection IB ((f : B → M) *ᵖ P) k b)) = 0)
+    (hX : ∀ φ, (φ, 0) ∈ polarQuotientOpens Ψ hs h0)
+    {c : ManifoldTotalSpace Circle
+      (Fiber ℂ (PowerModel k) (PowerBundle ((f : B → M) *ᵖ P) k) ℂ) → ℝ}
+    (hc : ∀ φ, 0 < c φ)
+    (hŝ : ∀ φ, TotalSpace.mk' (PowerModel k) (Ψ (discBundlePolar ((f : B → M) *ᵖ P) k (φ, 0)))
+        (hadamardQuotient (IB.prod (𝓡 1)) (PowerModel k)
+          (fun p ↦ Ψ (discBundlePolar ((f : B → M) *ᵖ P) k p))
+          (fun p ↦ s (Ψ (discBundlePolar ((f : B → M) *ᵖ P) k p))) (φ, 0)) =
+      TotalSpace.mk' (PowerModel k) (f ((ManifoldTotalSpace.homeomorph _ _).symm φ).proj)
+        (AssociatedBundle.pullbackContinuousLinearEquiv (G := Circle) (P := P)
+          (F := PowerModel k) ℂ f ((ManifoldTotalSpace.homeomorph _ _).symm φ).proj
+          (c φ • ((ManifoldTotalSpace.homeomorph _ _).symm φ).snd.frame 1))) :
+    ∃ (h : M → ℝ) (r₁ : ℝ), 0 < r₁ ∧ tsupport h ⊆ Ψ.target ∧
+      ContMDiffOn I 𝓘(ℝ) ∞ h (nonzeroOpens hs) ∧
+      {p : ManifoldTotalSpace Circle
+          (Fiber ℂ (PowerModel k) (PowerBundle ((f : B → M) *ᵖ P) k) ℂ) × ℝ | |p.2| < r₁} ⊆
+        polarQuotientOpens Ψ hs h0 ∧
+      ∀ (p : polarQuotientOpens Ψ hs h0) (hp : 0 < p.val.2), p.val.2 < r₁ →
+        ∀ v : TangentSpace ((IB.prod (𝓡 1)).prod 𝓘(ℝ)) p,
+          (zeroSetPrimitive α k hα hs).val
+              ⟨tubePolarMap Ψ hs h0 p, tubePolarMap_mem_nonzeroOpens hs h0 hp.ne'⟩
+              ![mfderiv ((IB.prod (𝓡 1)).prod 𝓘(ℝ)) I (tubePolarMap Ψ hs h0) p v] -
+            (show ℝ from mfderiv I 𝓘(ℝ) h (tubePolarMap Ψ hs h0 p)
+              (mfderiv ((IB.prod (𝓡 1)).prod 𝓘(ℝ)) I (tubePolarMap Ψ hs h0) p v)) =
+          (spherePrimitive k (hα.mpullback_pullbackLift f)).val p ![v] := by
+  obtain ⟨r₂, hr₂, hband, g₀, hg₀, hdg₀⟩ :=
+    exists_pos_mfderiv_eq_polarPrimitiveDifference f hk hα hασ hcurv hΨ hs h0 hX hc hŝ
+  obtain ⟨h, hsupp, hsmooth, hhg⟩ :=
+    exists_tsupport_subset_target_and_apply_discBundlePolar_eq hr₂
+      (fun p hp ↦ ⟨(hband hp).1, (hband hp).2.1⟩) hg₀
+  have hsm : ContMDiffOn I 𝓘(ℝ) ∞ h (nonzeroOpens hs) :=
+    hsmooth.mono fun _ hx b hb ↦ mem_nonzeroOpens.1 hx (hb ▸ h0 b)
+  refine ⟨h, r₂ / 4, by positivity, hsupp, hsm, fun p hp ↦ hband ?_, fun p hp hp1 v ↦ ?_⟩
+  · have hp' : |p.2| < r₂ / 4 := hp
+    rw [mem_ofPred_eq]
+    linarith
+  -- Near `p`, the function `h ∘ tubePolarMap` is `g₀`.
+  have hev : h ∘ tubePolarMap Ψ hs h0 =ᶠ[𝓝 p] g₀ ∘ Subtype.val := by
+    filter_upwards [((continuous_snd.comp continuous_subtypeVal).continuousAt
+      (x := p)).eventually (Ioo_mem_nhds hp hp1)] with q hq
+    exact hhg q.val hq.1 hq.2.le
+  have hd : MDifferentiableAt I 𝓘(ℝ) h (tubePolarMap Ψ hs h0 p) :=
+    (hsm.contMDiffAt ((nonzeroOpens hs).isOpen.mem_nhds
+      (tubePolarMap_mem_nonzeroOpens hs h0 hp.ne'))).mdifferentiableAt (by simp)
+  -- So the differential of `h` along `tubePolarMap` is the difference of the primitives.
+  have hdh : mfderiv I 𝓘(ℝ) h (tubePolarMap Ψ hs h0 p)
+      (mfderiv ((IB.prod (𝓡 1)).prod 𝓘(ℝ)) I (tubePolarMap Ψ hs h0) p v) =
+        (polarPrimitiveDifference k α hα (hα.mpullback_pullbackLift f) hs h0).val p ![v] := by
+    rw [← mfderiv_comp_apply (hg := hd)
+        (hf := (tubePolarMap Ψ hs h0).contMDiff.mdifferentiableAt (by simp)),
+      hev.mfderiv_eq, ContinuousLinearMap.comp_apply]
+    exact (Manifold.mfderiv_comp_subtype_val_apply v).trans
+      (hdg₀ p (by rw [abs_of_pos hp]; linarith) v)
+  dsimp only
+  rw [hdh, polarPrimitiveDifference_apply_of_ne_zero k α hα _ hs h0 hp.ne', sub_sub_cancel]
+
+end Lemma7
 
 end PowerBundle
 

@@ -5,10 +5,11 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import Mathlib.Analysis.Calculus.BumpFunction.InnerProduct
 public import Mathlib.Analysis.SpecialFunctions.SmoothTransition
 import Mathlib.Analysis.Calculus.Deriv.MeanValue
 import Mathlib.Analysis.Calculus.LocalExtr.Basic
+import Mathlib.Analysis.Normed.Module.Ball.Pointwise
+import SymplecticGeometry.Analysis.Calculus.BumpFunction.Thickening
 import SymplecticGeometry.Analysis.SpecialFunctions.ConcaveTruncation
 import SymplecticGeometry.Analysis.SpecialFunctions.SmoothTransition.Deriv
 import SymplecticGeometry.Order.Monotone.Basic
@@ -72,12 +73,13 @@ from `a` on (`Real.exists_contDiff_eqOn_zero_Iic_deriv_deriv_le`).
 It also gives a smooth map `c : ℝ → ℝ` that is the identity on a closed interval `[a, b]`,
 takes its values in the open interval `(a - ε, b + ε)`, and is constant outside it
 (`SymplecticGeometry.exists_contDiff_eqOn_id_Icc_mem_Ioo`). It is `t ↦ m + f t * (t - m)` for
-the midpoint `m` of `[a, b]` and a smooth bump `f` centred at `m`, equal to `1` on `[a, b]` and
-supported in `(a - ε, b + ε)`. The construction adapts Tau Ceti's
-`TauCeti.exists_contDiff_eventuallyEq_id_forall_mem_ball` to a prescribed interval on which the
-map is the identity, including the degenerate case `a = b`. To keep the values in an arbitrary
-open set containing `[a, b]` when constancy outside it is not needed, use Tau Ceti's
-`TopologicalSpace.Opens.exists_contMDiff_eventuallyEq_id`.
+the midpoint `m` of `[a, b]` and a smooth cut-off `f` with values in `[0, 1]`, equal to `1` on
+`[a, b]` and supported in `(a - ε, b + ε)`, given by
+`SymplecticGeometry.exists_contDiff_cutoff_cthickening` for `[a, b]` seen as a closed ball. The
+construction adapts Tau Ceti's `TauCeti.exists_contDiff_eventuallyEq_id_forall_mem_ball` to a
+prescribed interval on which the map is the identity, including the degenerate case `a = b`. To
+keep the values in an arbitrary open set containing `[a, b]` when constancy outside it is not
+needed, use Tau Ceti's `TopologicalSpace.Opens.exists_contMDiff_eventuallyEq_id`.
 
 For any `0 ≤ r < R ≤ 1` it also gives a smooth odd function that is the identity on `[-r, r]`,
 `1` on `[R, ∞)`, bounded by `1` in absolute value, at least `t` at every `t ∈ [0, 1]`, and with
@@ -455,33 +457,36 @@ theorem exists_contDiff_eqOn_id_Icc_mem_Ioo {a b ε : ℝ} (hab : a ≤ b) (hε 
       (∀ t, c t ∈ Set.Ioo (a - ε) (b + ε)) ∧
       ∀ t ∉ Set.Ioo (a - ε) (b + ε), c t = (a + b) / 2 := by
   obtain ⟨m, hm⟩ : ∃ m : ℝ, m = (a + b) / 2 := ⟨_, rfl⟩
-  let f : ContDiffBump m := ⟨(b - a) / 2 + ε / 2, (b - a) / 2 + ε, by linarith, by linarith⟩
-  have hrIn : f.rIn = (b - a) / 2 + ε / 2 := rfl
-  have hrOut : f.rOut = (b - a) / 2 + ε := rfl
-  refine ⟨fun t ↦ m + f t * (t - m), contDiff_const.add (f.contDiff.mul (contDiff_id.sub
+  -- A cut-off `f` equal to `1` on `[a, b]` and `0` at distance at least `(b - a) / 2 + ε` from
+  -- the midpoint `m`.
+  obtain ⟨f, hf, hf01, hf1, hfs, -⟩ :=
+    exists_contDiff_cutoff_cthickening (Set.Icc a b) (by positivity : 0 < ε / 4)
+  rw [Real.Icc_eq_closedBall, ← hm, cthickening_closedBall (by positivity) (by linarith)]
+    at hfs
+  have hf0 (t : ℝ) (ht : (b - a) / 2 + ε ≤ dist t m) : f t = 0 :=
+    image_eq_zero_of_notMem_tsupport fun h ↦ by
+      linarith [Metric.mem_closedBall.1 (hfs h)]
+  refine ⟨fun t ↦ m + f t * (t - m), contDiff_const.add (hf.mul (contDiff_id.sub
     contDiff_const)), fun t ht ↦ ?_, fun t ↦ ?_, fun t ht ↦ ?_⟩
-  · have : f t = 1 := f.one_of_mem_closedBall <| by
-      rw [Metric.mem_closedBall, Real.dist_eq, abs_le, hrIn]
-      constructor <;> linarith [ht.1, ht.2]
+  · have : f t = 1 := hf1 (Metric.self_subset_cthickening _ ht)
     simp [this]
   · suffices |f t * (t - m)| < (b - a) / 2 + ε by
       rw [abs_lt] at this
       dsimp only
       constructor <;> linarith [this.1, this.2]
-    rw [← hrOut]
-    rcases lt_or_ge (dist t m) f.rOut with ht | ht
-    · rw [abs_mul, abs_of_nonneg f.nonneg, ← Real.dist_eq]
-      exact (mul_le_of_le_one_left dist_nonneg f.le_one).trans_lt ht
-    · rw [f.zero_of_le_dist ht, zero_mul, abs_zero]
-      exact f.rOut_pos
-  · -- Outside `(a - ε, b + ε)`, `t` is at distance at least `rOut` from `m`, where `f` is `0`.
-    have : f.rOut ≤ dist t m := by
+    rcases lt_or_ge (dist t m) ((b - a) / 2 + ε) with ht | ht
+    · rw [abs_mul, abs_of_nonneg (hf01 t).1, ← Real.dist_eq]
+      exact (mul_le_of_le_one_left dist_nonneg (hf01 t).2).trans_lt ht
+    · rw [hf0 t ht, zero_mul, abs_zero]
+      linarith
+  · -- Outside `(a - ε, b + ε)`, `t` is at distance at least `(b - a) / 2 + ε` from `m`.
+    have : (b - a) / 2 + ε ≤ dist t m := by
       rw [Set.mem_Ioo, not_and_or, not_lt, not_lt] at ht
-      rw [Real.dist_eq, hrOut, le_abs]
+      rw [Real.dist_eq, le_abs]
       rcases ht with ht | ht
       · right; linarith
       · left; linarith
-    simp [f.zero_of_le_dist this, hm]
+    simp [hf0 t this, hm]
 
 /-- For a differentiable `ν` with values in `[0, 1]`, equal to `1` on `(-∞, r]` for some
 `0 ≤ r ≤ R ≤ 1`, with `|ν'| ≤ τ` everywhere and `ν' = 0` outside `(r, R)`, the derivative of
