@@ -88,12 +88,12 @@ private theorem surjective_sectionLinearization_flatProjT_npowTorus {w : Circle 
   have hp := isQuotientCoveringMap_npowTorus 2
   set g := (hp.associatedSectionEquiv kleinFourRep
     (fun x ↦ (flatProjT x : flatVectorBundleCore.Fiber x)) :
-    Circle × Circle → EuclideanSpace ℝ (Fin 3)) with hg
+    Circle × Circle → EuclideanSpace ℝ (Fin 3))
   have hgs : ContMDiff (M := torus) (𝓡 2) 𝓘(ℝ, EuclideanSpace ℝ (Fin 3)) ∞ g :=
     contMDiff_section_flatVectorBundleCore_iff.1 contMDiff_coe_flatProjT
-  have hg0 : g w = 0 := by
-    obtain ⟨L, hL⟩ := hp.exists_associatedSectionEquiv_apply_eq kleinFourRep w
-    rw [hg, hL, hw, ZeroMemClass.coe_zero, map_zero]
+  have hg0 : g w = 0 :=
+    (hp.associatedSectionEquiv_apply_eq_zero_iff kleinFourRep _ w).2 (by
+      rw [hw, ZeroMemClass.coe_zero])
   -- The cross product with `flatLiftS` turns the derivative of `g` into that of `s × t`.
   let c := euclideanCrossProduct.toContinuousBilinearMap
   have hc : Continuous fun w : torus ↦ c (flatLiftS w) :=

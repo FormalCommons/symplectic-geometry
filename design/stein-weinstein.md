@@ -1578,7 +1578,11 @@ containing `ι '' closedBall 0 1`:
     the corner. With
     `u₂ < 1 + γ`, the second case also makes every leaf standard on
     `{p | (1 + γ) ^ 2 ≤ s p}` when the theorem is applied with `γ / 8`
-    for `γ`, as `Ψ = Ψst` there in `exists_modelSurround` needs.
+    for `γ`. A standard leaf has the level `64 * t - s`, which is `Ψst`
+    only for `a = 64`, so this alone does not give `Ψ = Ψst` there in
+    `exists_modelSurround`; that item applies the collar with a smaller
+    `γ_e` instead, so that neither `Ωext` nor `Ω` meets
+    `{p | (1 + γ) ^ 2 ≤ s p ∧ t p < γ_e ^ 2}` (its *Route*, step 1).
     `0 ≤ ∂ρ/∂R` and `0 ≤ ∂T/∂s` give `∂H/∂s ≤ 0` in
     `exists_modelHandle_exterior`.
 
@@ -2058,6 +2062,203 @@ containing `ι '' closedBall 0 1`:
     homotopy serves its Theorem 8.5, which the design does not state.
     This is the model that issue 14d implants: with `a = 2`,
     `1 + Ψ` agrees with `modelLevel k m` where `Ψ = Ψst`.
+
+    *Route.* The surround is `Ψst` glued to the collar by a smoothed
+    maximum (step 6); no leaves inside `Σ''` are built.
+    1. *Where `Ψ = Ψst` comes from.* Apply
+       `exists_modelHandle_collar_level` with some `γ_e ∈ Ioo 0 γ` in
+       place of `γ`, and a `σ > 0`, such that
+       `max 64 a * γ_e ^ 2 + σ < 2 * γ`; then
+       `1 + max 64 a * γ_e ^ 2 + σ < (1 + γ) ^ 2`. On
+       `{p | γ_e ^ 2 ≤ t p}`, which contains `{p | γ ^ 2 ≤ t p}`, the
+       collar function is `Ψst` already. The inside of `Σ''` there is
+       `{Ψst < -1}`, as `G t = a * t` from `γ_e ^ 2` on, so `Ψ = Ψst` on
+       `{p | γ ^ 2 ≤ t p}` holds once the inside function is `Ψst`
+       there. Below the height `γ_e ^ 2`, every point of `Ωext` has
+       `s ≤ max 64 a * γ_e ^ 2 + 1`. Where `t ≤ t₁` it has
+       `ρ 1 (√s) ≤ √t`: if `64 * γ' ^ 2 + 1 ≤ s`, the clause on standard
+       leaves at `u = 1` turns this into `s ≤ 64 * t + 1`, and otherwise
+       `s < 64 * γ' ^ 2 + 1 < 64 * t₁ + 1`. Where `t₁ ≤ t < γ_e ^ 2` it
+       has `s ≤ G t + 1`, and `G t ≤ max 64 a * t` for `t ≥ 0`. The
+       same argument, with the leaf `u₃ < 1 + σ` and the graph
+       `s = G t + u₃` that bound the collar `Ω` in the proof of
+       `exists_modelHandle_collar_level`, gives
+       `s < max 64 a * γ_e ^ 2 + 1 + σ` on `Ω` below `γ_e ^ 2`. So
+       neither `Ωext` nor `Ω` meets
+       `{p | (1 + γ) ^ 2 ≤ s p ∧ t p < γ_e ^ 2}`: there `Ψ` is the inside
+       function, which must be `Ψst`, so `e = id` on the values that
+       `Ψst` takes there. Neither bound is stated yet. The `G` that
+       `eventually_exists_contDiff_eqOn_mul_Iic_eqOn_mul_Ici` builds is
+       `t ↦ t * (b + (a - b) * ψ t)` with `0 ≤ ψ ≤ 1`, so it lies between
+       `min a b * t` and `max a b * t` for `t ≥ 0`. That lemma and
+       `exists_modelHandle_collar_level` then state this bound, and the
+       latter also the bound on `Ω` (step 7).
+    2. *One `g`.* `Ψst` is strictly plurisubharmonic at every point
+       (`isStrictlyPlurisubharmonicAt_modelHandle`, as `1 < a`), so
+       `g ∘ Ψst` is too for every `C²` function `g` with `0 < g'` and
+       `0 ≤ g''`: by `re_manifoldLeviForm_scalar_comp_apply_self`, its
+       Levi form is `g'` times that of `Ψst` plus `g''` times a square.
+       By step 1, `Ψ ≠ Ψst` only on the bounded set
+       `{p | t p < γ ^ 2 ∧ s p < (1 + γ) ^ 2}`, whose closure `K` is
+       compact. If `Ψ` is smooth with `IsLeviPosLevelAt Ψ` at every
+       point (which holds wherever `Ψ = Ψst` nearby), then
+       `exists_isStrictlyPlurisubharmonicAt_comp_of_isCompact` on `K`
+       gives a `C ≥ 0`, and `g x = exp ((C + 1) * x) / (C + 1)` serves:
+       it is smooth on `ℝ`, with `deriv g x = exp ((C + 1) * x) > 0` and
+       `iteratedDeriv 2 g = (C + 1) * deriv g`, at least `C * deriv g`
+       and `0`. Off `K`, `Ψ = Ψst` on a neighbourhood of each point, so
+       `g ∘ Ψ` is strictly plurisubharmonic there as well. So any such
+       `Ψ` needs only `IsLeviPosLevelAt` at each point. The `Ψ` of
+       step 6 comes with its `g` already, so it does not use this step.
+    3. *A bound on the inside leaves (a necessary condition).* Take a
+       level `c` with `-(1 + γ) ^ 2 < c < e 0`. By step 1 `e = id` on
+       `Iic (-(1 + γ) ^ 2)`, so its leaf meets `{p | t p = 0}` where
+       `s = -e⁻¹ c < (1 + γ) ^ 2`, and at the height `γ ^ 2` it lies on
+       the line `s = a * t - c`: between the two its `s` grows by
+       `e⁻¹ c - c`, which tends to `-e 0 > 1` as `c` tends to `e 0`.
+       Write the leaf, where it is a graph, as `R = χ r` (`R = √s`,
+       `r = √t`) with `IsConvexShapeAt χ` at each point. By
+       `isConvexShapeAt_iff`, `0 < deriv χ` and
+       `iteratedDeriv 2 χ > -deriv χ ^ 3 / r`, so `-1 / (2 * deriv χ ^ 2)`
+       grows faster than `-log r`. Hence if the slope is at least `D` at
+       `r₀` and at most `d` at `r₁ > r₀`, then
+       `1 / d ^ 2 - 1 / D ^ 2 < 2 * log (r₁ / r₀)`. At `r = γ` the leaf is
+       standard, of slope `a * γ / R ≤ a * γ`. A leaf with slope below
+       `2 * a * γ` on all of `[0, γ]` moves `R` by less than
+       `2 * a * γ ^ 2`, too little for the growth of `s` above once `γ`
+       is small; so the leaves near the level `e 0` have a point of
+       slope at least `2 * a * γ`, or a piece where `t` is constant, at a
+       radius `r₀` with `log (γ / r₀) > 3 / (8 * a ^ 2 * γ ^ 2)`. The
+       inside leaves thus run nearly along cylinders far below `γ` and
+       turn up as slowly as Struwe's shapes, at the scale that the
+       exterior already has (the `K ≥ exp (4 / d ^ 2)` of
+       `isConvexShapeAt_struweShape`, and `δ' ≤ δ / 32`). This scale is
+       the book's, so it does not by itself conflict with the margin of
+       `exists_modelSurround_margin`.
+    4. *(P1) is out of reach for `a < 64`.* The level `-1` of `Ψ`
+       is the `Σ''` of `exists_modelHandle_exterior`. At the height
+       `t₁` it contains the points with `s = G t₁ + 1 = 64 * t₁ + 1`,
+       as `G = 64 * t` on `Iic t₁`. With the `γ_e` of step 1 these
+       points lie in `H γ = {p | t p ≤ γ ^ 2 ∧ s p ≤ (1 + γ) ^ 2}`:
+       `t₁ < γ_e ^ 2 < γ ^ 2` and
+       `64 * t₁ + 1 < (1 + γ) ^ 2`. There `Ψst = (a - 64) * t₁ - 1`,
+       which is below `-1 = Ψ` once `a < 64`. So no `Ψ` that extends
+       the collar's satisfies `Ψ ≤ Ψst` on `H γ` for `a < 64`, and
+       issue 14d takes `a = 2`. (P1) would need standard leaves of
+       slope at most `a` in `exists_shapeFoliation_cylinder` and
+       `exists_modelHandle_exterior`, in place of `64`; the route does
+       not state it, and the *Decision* under issue 14d does not need
+       it.
+    5. *The clauses on the core.* They follow from two properties of
+       the glued `Ψ = H ∘ shape`: `∂H/∂t > 0` where `t > 0`, which the
+       statement asks anyway, and `Ψ < -1` at every point off `Ωext`.
+       Take `δ = δ' = ρ 1 0`. By the `u₁` clause the leaf `1` is the
+       cylinder `√t = δ'` over `s ≤ 1`, and `δ' ^ 2 < δ₁ ^ 2 < t₁`, so
+       `{p | t p = δ' ^ 2 ∧ s p ≤ 1}` lies in `Σ''` and `Ψ = -1` there
+       by the clause of `exists_modelHandle_exterior` on its level
+       `-1`. For fixed `s`, `t ↦ H (s, t)` is continuous on `Ici 0` and
+       strictly increasing, so `Ψ < -1` on
+       `{p | t p < δ' ^ 2 ∧ s p ≤ 1}`; at the origin this gives
+       `e 0 < -1`. The level `-1` of `Ψ` is `Σ''`, by the same clause
+       and the second property. On `Σ''`, `t ≥ δ' ^ 2 > 0`: on the leaf
+       `1`, `ρ 1` does not decrease in `R`, and on the graph part
+       `t ≥ t₁`. So `fderiv_comp_shape_ne_zero` makes `-1` a regular
+       value. What the glued function must give is then: smoothness
+       and strict plurisubharmonicity after some `g`, the signs of
+       `∂H/∂t` and `∂H/∂s`, values below `-1` off `Ωext`, the form
+       `e ∘ Ψst` near `{p | t p = 0}`, and `Ψst` where step 1 says.
+    6. *The glue.* Step 1 uses `exists_modelHandle_collar_level`, not
+       `exists_modelHandle_collar`: the open set of the latter has the
+       closed set `{s ≤ 1, t ≤ e}` taken out, and on the boundary
+       `{t = e, s ≤ 1}` that this leaves, `Hc` (the collar's
+       `H ∘ shape`) is `H (0, e)`, above `-u₃`. The open set
+       `Ω = shape ⁻¹' Ω₀` of the former is bounded by the leaf `u₃` and
+       the graph `s = G t + u₃`, where `H` is continuous with value
+       `-u₃`. So it has these properties, which its statement does not
+       yet export: there is `u₃ ∈ (1, 1 + σ)` such that
+       (a) on the quadrant `{0 ≤ s, 0 ≤ t}`, `H` is continuous at each
+       point of the closure of `Ω₀` and equals `-u₃` on its frontier, so
+       that for every `c > -u₃` the set `{p ∈ Ω | c ≤ Hc p}` is closed
+       in `V`; (b) `ρ u₃ 0 ^ 2 < t` on `Ω`; (c) every `p` with
+       `γ ^ 2 ≤ t p` and `s p < a * t p + u₃` lies in `Ω`. All three
+       hold for the `Ω₀` of the proof (with `γ_e` for `γ`), the frontier
+       consisting of the leaf `u₃` up to `t₀` and the graph from `θ` on.
+       Write `μ = max 64 a * γ_e ^ 2 + 1 + σ`. By step 1, `s < μ`, so
+       `-μ < Ψst`, on `Ω` below `γ_e ^ 2`, and `μ < (1 + γ) ^ 2`. Where
+       `t ≤ γ_e ^ 2`, `Ψst ≤ a * γ_e ^ 2`.
+       - Pick `c₀ ∈ (-u₃, -1)` and `η, ε > 0` with
+         `c₀ + η < -1 - ε`, and the width `d > 0` of the smoothed
+         maximum. The set `K = {p ∈ Ω | c₀ ≤ Hc p ∧ t p ≤ γ_e ^ 2}` is
+         compact (closed by (a), bounded since `s < μ` on it), so
+         `exists_isStrictlyPlurisubharmonicAt_comp_of_isCompact` gives
+         `C` for `Hc` on `K`. Take `g₀ x = κ + λ * exp ((C + 1) * x)`,
+         with `λ > 0` so large that
+         `g₀ (-1 - ε) - g₀ (c₀ + η) ≥ a * γ_e ^ 2 + μ + 2 * d` and
+         `g₀ (-1) - g₀ (-1 - ε) > d / 2` (both differences are `λ` times
+         a positive number), and `κ` such that `g₀ (c₀ + η) = -μ - d`.
+         Then `g₀ ∘ Hc` is strictly plurisubharmonic on `K`, and on
+         `Ω ∩ {p | γ_e ^ 2 < t p}`, where `Hc = Ψst` nearby; so on all of
+         `V' = {p ∈ Ω | c₀ < Hc p}`.
+       - Glue `Ψst` on `V` and `g₀ ∘ Hc` on `V'` by
+         `exists_isManifoldStrictlyPlurisubharmonicAt_glue` (through
+         `isManifoldStrictlyPlurisubharmonicAt_iff_isStrictlyPlurisubharmonicAt`),
+         with width `d`. Its condition holds at the frontier of `V'`:
+         there `Hc = c₀` by (a), so nearby points of `V'` have
+         `g₀ ∘ Hc ≤ -μ - d`, at most `Ψst - d`, by the bound on `Ψst`
+         below `γ_e ^ 2` and as `Ψst = Hc > -μ` above. The result `F` is
+         strictly plurisubharmonic on `V`, equal to `Ψst` off `V'` and to
+         `smoothedMax d Ψst (g₀ ∘ Hc)` on `V'`. So `F = F̃ ∘ shape`,
+         where `F̃ q` is `smoothedMax d (a * q.2 - q.1) (g₀ (H q))` for
+         `q ∈ Ω₀` with `c₀ < H q` and `a * q.2 - q.1` otherwise. At the
+         points of the quadrant `F̃` is smooth: inside `Ω₀` by the
+         collar's clauses, and near the frontier of `{c₀ < H}` by (a),
+         as `F̃ = a * q.2 - q.1` there.
+       - On the real line, `h x = smoothedMax d x (g₀ x)` for `c₀ < x`
+         and `h x = x` otherwise is smooth (`smoothedMax_eq_left` near
+         `c₀`), with `h' > 0` (`hasDerivAt_smoothedMax_weighted`: its
+         slope is a convex combination of `1` and `g₀'`) and `h'' ≥ 0`
+         (`iteratedDeriv_two_smoothedMax_nonneg`), `h = id` on
+         `Iic (c₀ + η)`, and `h = g₀` on `Ici (-1 - ε)`. Indeed
+         `g₀ - id` is convex, at most `-d` at `c₀ + η` and at least
+         `d` at `-1 - ε`, hence at least `d` beyond it. So `h` is a
+         smooth increasing bijection of `ℝ`, with a smooth inverse. Let
+         `Ψ = h⁻¹ ∘ F`, of the form `H ∘ shape` with `H = h⁻¹ ∘ F̃`,
+         `e = h⁻¹` and `g = h`: then `g ∘ Ψ = F` is strictly
+         plurisubharmonic, and `0 < deriv g`, `0 ≤ iteratedDeriv 2 g`,
+         so step 2 is not needed for this `Ψ`.
+       - Then `Ψ = Hc` where `Hc ≥ -1 - ε`, as both `F` and `h` give
+         `g₀ ∘ Hc` there: below `γ_e ^ 2`,
+         `Ψst ≤ a * γ_e ^ 2 ≤ g₀ (-1 - ε) - d`, and above it `Ψst = Hc`
+         and `g₀ - id ≥ d` on `Ici (-1 - ε)`. So `Ψ = Hc` on `Ωext`,
+         with all of the clauses of the collar. Where `t ≥ γ_e ^ 2`,
+         `F = h ∘ Ψst`: off `Ω` there `Ψst ≤ -u₃ < c₀` by (c). So
+         `Ψ = Ψst`. On `{p | (1 + γ) ^ 2 ≤ s p ∧ t p < γ_e ^ 2}`, which
+         misses `Ω`, `F = Ψst < -1 - σ < c₀`, so `Ψ = Ψst`. Below the
+         height `ρ u₃ 0 ^ 2`, `F = Ψst` by (b), so `Ψ = e ∘ Ψst`.
+       - `∂H/∂t > 0` and `∂H/∂s ≤ 0`: the slope of the smoothed maximum
+         is a convex combination of those of `Ψst` and `g₀ ∘ Hc`. `Ψ`
+         is `< -1` off `Ωext`: off `V'` below `γ_e ^ 2`,
+         `F = Ψst ≤ a * γ_e ^ 2 < g₀ (-1) = h (-1)`; on `V'` where
+         `Hc < -1 - ε`, `F ≤ max Ψst (g₀ ∘ Hc) + d / 2 < g₀ (-1)` by
+         `smoothedMax_le_max_add` and the second condition on `λ`;
+         elsewhere `Ψ = Hc < -1` or `Ψ = Ψst < -1`. Step 5 then gives
+         the clauses on the core.
+
+       The leaves of `Ψ` of levels just below `e 0` leave the axis along
+       lines `s = a * t + s₀` and then follow leaves of the collar, whose
+       cylinder pieces are the pieces of constant `t` that step 3
+       allows.
+    7. *Building issues.* Two, in `Surround/ModelHandle/`.
+       - The bounds that steps 1 and 6 use, added to existing
+         statements: `G t` between `min a b * t` and `max a b * t` for
+         `t ≥ 0` in `eventually_exists_contDiff_eqOn_mul_Iic_eqOn_mul_Ici`
+         (`Basic.lean`) and in `exists_modelHandle_collar_level`
+         (`Collar.lean`); and in the latter, the bound
+         `s < max 64 a * γ ^ 2 + 1 + σ` on `Ω` below `γ ^ 2` and the
+         properties (a)–(c) of `Ω`, with `u₃`, in step 6. It updates
+         the uses of these statements.
+       - `exists_modelSurround` (issue #9007), by steps 1, 5 and 6,
+         blocked by the first.
 
 - `Surround/ModelMargin.lean` (issue 14d8): the margin of §4.7 that the
   move onto a manifold (issue 14d15) needs. With the normalized modulus
@@ -2557,9 +2758,9 @@ containing `ι '' closedBall 0 1`:
   `Φ '' H γ'` where `s ≤ (1 - ε) ^ 2` we have `φ > 0`, so no point of
   `W = {φ ≤ 0}` is lost there. Near the sphere, `φ x ≤ 0 → f x ≤ 0` needs
   two facts that no statement gives:
-  - (P1) `Ψ ≤ Ψst` on `H γ`. 14d7's construction suggests it (`Ψ = -1` on
-    the cylinder `t = δ ^ 2`, `s ≤ 1`, where `Ψst > -1`), but it does not
-    state it.
+  - (P1) `Ψ ≤ Ψst` on `H γ`. It holds on the cylinder `t = δ ^ 2`,
+    `s ≤ 1`, where `Ψ = -1 < Ψst`, but 14d7's route makes it fail for
+    `a < 64`, so for `a = 2` (its *Route*, step 4).
   - (P2) `modelLevel k m (Φ.symm x) ≤ 0` wherever `φ x ≤ 0` near the
     sphere.
 
@@ -2592,8 +2793,10 @@ containing `ι '' closedBall 0 1`:
   outside `U`, contains the disc in its interior, and, by issue 14e, has
   in `U ∩ {ψ ≤ 0}` no critical point other than `ι 0` and those of `φ`. If issue
   19 finds that it needs `W ⊆ {ψ ≤ 0}`, it proposes the change in an
-  issue. There are two routes: state (P1) in 14d7, and correct `Φ` along
-  the core at second order by a holomorphic map, so that (P2) holds.
+  issue. There are two routes: state (P1) in 14d7, which needs standard
+  leaves of slope at most `a` there (its *Route*, step 4), and correct
+  `Φ` along the core at second order by a holomorphic map, so that (P2)
+  holds.
 
 - `Surround/Basic.lean` (issues 14d and 14e). Issue 14d proves
   `IsJOrthogonallyAttached.exists_surround`, Cieliebak–Eliashberg's
