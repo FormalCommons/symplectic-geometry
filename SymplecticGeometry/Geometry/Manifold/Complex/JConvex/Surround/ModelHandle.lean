@@ -51,9 +51,8 @@ variable, and Proposition 3.26 is not used.
 * `SymplecticGeometry.eventually_exists_contDiff_isStrictlyPlurisubharmonicAt_sub_shape_fst`:
   this `g`, for `b = 64` and `L = γ²`, with the strict plurisubharmonicity of `g (t q) - s q`
   that `SymplecticGeometry.isStrictlyPlurisubharmonicAt_sub_shape_fst` of
-  `Surround/Shape/Basic.lean`
-  then gives: the form in which the proof of Theorem 4.2 joins `64 t - s` to `a t - s` on
-  `{γ² ≤ t}`.
+  `Surround/Shape/Basic.lean` then gives: the form in which the proof of Theorem 4.2 joins
+  `64 t - s` to `a t - s` on `{γ² ≤ t}`.
 
 ## The leaves near the cylinder
 
