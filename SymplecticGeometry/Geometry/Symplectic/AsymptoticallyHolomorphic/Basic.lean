@@ -217,6 +217,16 @@ theorem dbarReading_zero_eq_modelDbar {k : ℕ} (hk : k₀ ≤ k) (x : M) (s : �
   rw [dbarReading_def, modelDbar_def, modelDbarWith_def, modelDbarWith_def,
     D.chartPushforward_zero_eq hk x]
 
+omit [∀ x, MulAction Circleᵐᵒᵖ (P x)] [PrincipalBundle Circle P] in
+/-- At the centre of the chart at `x` the structure pushed forward by the chart is `J₀`, so for
+`k₀ ≤ k` the model `∂` for it agrees there with the model `∂` for `J₀`
+(`SymplecticGeometry.modelDel`). -/
+theorem modelDelWith_chartPushforward_zero {k : ℕ} (hk : k₀ ≤ k) (x : M)
+    (f : StdSpace ι → ℂ) :
+    modelDelWith (J.chartPushforward (D.chart k x).toOpenPartialHomeomorph) f 0 =
+      modelDel f 0 := by
+  rw [modelDelWith_def, modelDel_def, modelDelWith_def, D.chartPushforward_zero_eq hk x]
+
 /-! ### Asymptotically holomorphic sequences -/
 
 /-- A sequence `s` of sections, `s k` of `PowerBundle P k`, is **asymptotically holomorphic**
