@@ -130,6 +130,105 @@ theorem surjective_sectionLinearization_flatProjT_npowTorus {w : Circle × Circl
   exact (LinearMap.injective_iff_surjective_of_finrank_eq_finrank (hfinT.trans hfin.symm)).1
     hambinj.of_comp
 
+/-- The function `w ↦ flatLiftS w × flatLiftT w` on the cover is smooth. -/
+private theorem contMDiff_flatLiftS_cross_flatLiftT :
+    ContMDiff (M := torus) (𝓡 2) 𝓘(ℝ, EuclideanSpace ℝ (Fin 3)) ∞
+      fun w ↦ euclideanCrossProduct (flatLiftS w) (flatLiftT w) :=
+  ((LinearMap.toContinuousLinearMap
+    (LinearMap.toContinuousLinearMap.toLinearMap ∘ₗ euclideanCrossProduct :
+      EuclideanSpace ℝ (Fin 3) →ₗ[ℝ] EuclideanSpace ℝ (Fin 3) →L[ℝ] EuclideanSpace ℝ (Fin 3))).contDiff.comp_contMDiff
+    contMDiff_flatLiftS).clm_apply contMDiff_flatLiftT
+
+/-- The map `(a, b) ↦ (e^{ia}, e^{ib})` from `ℝ²` to the torus. -/
+private noncomputable def circleExpTorus (θ : ℝ × ℝ) : torus :=
+  (Circle.exp θ.1, Circle.exp θ.2)
+
+/-- `(a, b) ↦ (e^{ia}, e^{ib})` is smooth into the torus. -/
+private theorem contMDiff_circleExp_prod :
+    ContMDiff (M' := torus) 𝓘(ℝ, ℝ × ℝ) (𝓡 2) ∞
+      circleExpTorus :=
+  contMDiff_prodMk_torus (contMDiff_circleExp.comp contDiff_fst.contMDiff)
+    (contMDiff_circleExp.comp contDiff_snd.contMDiff)
+
+private theorem flatLiftS_cross_flatLiftT_circleExp_zero (θ : ℝ × ℝ) :
+    euclideanCrossProduct (flatLiftS (Circle.exp θ.1, Circle.exp θ.2))
+        (flatLiftT (Circle.exp θ.1, Circle.exp θ.2)) 0 =
+      -((Real.cos θ.1 * Real.cos θ.2 - Real.sin θ.1 * Real.sin θ.2) * Real.cos θ.2) := by
+  simp [flatLiftS_def, flatLiftT_def, cross_apply, Circle.coe_exp, Complex.mul_re,
+    Complex.exp_ofReal_mul_I_re, Complex.exp_ofReal_mul_I_im]
+
+private theorem flatLiftS_cross_flatLiftT_circleExp_two (θ : ℝ × ℝ) :
+    euclideanCrossProduct (flatLiftS (Circle.exp θ.1, Circle.exp θ.2))
+        (flatLiftT (Circle.exp θ.1, Circle.exp θ.2)) 2 =
+      Real.sin θ.1 * Real.cos θ.2 - Real.sin θ.2 * Real.cos θ.1 := by
+  simp [flatLiftS_def, flatLiftT_def, cross_apply, Circle.coe_exp, Complex.mul_re,
+    Complex.exp_ofReal_mul_I_re, Complex.exp_ofReal_mul_I_im]
+
+private theorem injective_fderiv_flatLiftS_cross_flatLiftT_circleExp {a : ℝ}
+    (ha : Real.sin a * (6 * Real.cos a ^ 2 - 1) ≠ 0) :
+    Function.Injective (fderiv ℝ (fun θ : ℝ × ℝ ↦
+      euclideanCrossProduct (flatLiftS (Circle.exp θ.1, Circle.exp θ.2))
+        (flatLiftT (Circle.exp θ.1, Circle.exp θ.2))) (a, a)) := by
+  set G := fun θ : ℝ × ℝ ↦ euclideanCrossProduct (flatLiftS (Circle.exp θ.1, Circle.exp θ.2))
+    (flatLiftT (Circle.exp θ.1, Circle.exp θ.2)) with hG
+  have hGd : DifferentiableAt ℝ G (a, a) :=
+    ((contMDiff_flatLiftS_cross_flatLiftT.comp contMDiff_circleExp_prod).mdifferentiableAt
+      (by simp)).differentiableAt
+  have hc₁ := (Real.hasDerivAt_cos a).comp_hasFDerivAt (a, a) (hasFDerivAt_fst (𝕜 := ℝ) (p := (a, a)) (E := ℝ) (F := ℝ))
+  have hc₂ := (Real.hasDerivAt_cos a).comp_hasFDerivAt (a, a) (hasFDerivAt_snd (𝕜 := ℝ) (p := (a, a)) (E := ℝ) (F := ℝ))
+  have hs₁ := (Real.hasDerivAt_sin a).comp_hasFDerivAt (a, a) (hasFDerivAt_fst (𝕜 := ℝ) (p := (a, a)) (E := ℝ) (F := ℝ))
+  have hs₂ := (Real.hasDerivAt_sin a).comp_hasFDerivAt (a, a) (hasFDerivAt_snd (𝕜 := ℝ) (p := (a, a)) (E := ℝ) (F := ℝ))
+  have e₀ := (((hc₁.mul hc₂).sub (hs₁.mul hs₂)).mul hc₂).neg
+  have e₂ := (hs₁.mul hc₂).sub (hs₂.mul hc₁)
+  have h₀ := e₀.unique (((EuclideanSpace.proj (0 : Fin 3)).hasFDerivAt.comp (a, a)
+    hGd.hasFDerivAt).congr_of_eventuallyEq (Filter.Eventually.of_forall fun θ ↦
+      by
+        simp only [Function.comp_apply, Pi.neg_apply, Pi.mul_apply, Pi.sub_apply, hG]
+        exact (flatLiftS_cross_flatLiftT_circleExp_zero θ).symm))
+  have h₂ := e₂.unique (((EuclideanSpace.proj (2 : Fin 3)).hasFDerivAt.comp (a, a)
+    hGd.hasFDerivAt).congr_of_eventuallyEq (Filter.Eventually.of_forall fun θ ↦
+      by
+        simp only [Function.comp_apply, Pi.mul_apply, Pi.sub_apply, hG]
+        exact (flatLiftS_cross_flatLiftT_circleExp_two θ).symm))
+  rw [injective_iff_map_eq_zero]
+  intro v hv
+  have k₀ := congrArg (· v) h₀
+  have k₂ := congrArg (· v) h₂
+  simp [hv] at k₀ k₂
+  have e : v.1 = v.2 := by linear_combination k₂ - (v.1 - v.2) * Real.sin_sq_add_cos_sq a
+  rw [e] at k₀
+  have e₂ : v.2 = 0 := (mul_eq_zero.1 (by
+    linear_combination k₀ + Real.sin a * v.2 * Real.sin_sq_add_cos_sq a :
+      Real.sin a * (6 * Real.cos a ^ 2 - 1) * v.2 = 0)).resolve_left ha
+  exact Prod.ext (e.trans e₂) e₂
+
+private theorem injective_mvfderiv_flatLiftS_cross_flatLiftT_circleExp {a : ℝ}
+    (ha : Real.sin a * (6 * Real.cos a ^ 2 - 1) ≠ 0) :
+    Function.Injective (mvfderiv (M := torus) (𝓡 2)
+      (fun w ↦ euclideanCrossProduct (flatLiftS w) (flatLiftT w))
+      (circleExpTorus (a, a))) := by
+  have hcomp := mvfderiv_comp (I := 𝓡 2) (I' := 𝓘(ℝ, ℝ × ℝ)) (M := torus)
+    (f := circleExpTorus) (a, a)
+    (contMDiff_flatLiftS_cross_flatLiftT.mdifferentiableAt (by simp))
+    (contMDiff_circleExp_prod.mdifferentiableAt (by simp))
+  rw [mvfderiv_eq_fderiv] at hcomp
+  have hinj : Function.Injective ((fderiv ℝ ((fun w : torus ↦
+      euclideanCrossProduct (flatLiftS w) (flatLiftT w)) ∘
+        circleExpTorus) (a, a)).comp
+      (NormedSpace.fromTangentSpace (𝕜 := ℝ) (a, a)).toContinuousLinearMap) := by
+    rw [ContinuousLinearMap.coe_comp]
+    exact (injective_fderiv_flatLiftS_cross_flatLiftT_circleExp ha).comp
+      (NormedSpace.fromTangentSpace (𝕜 := ℝ) (a, a)).injective
+  rw [hcomp, ContinuousLinearMap.coe_comp] at hinj
+  have hB := (LinearMap.injective_iff_surjective_of_finrank_eq_finrank
+    (f := (mfderiv 𝓘(ℝ, ℝ × ℝ) (𝓡 2) (M' := torus)
+      (circleExpTorus) (a, a)).toLinearMap)
+    (by simp)).1 hinj.of_comp
+  intro x y hxy
+  obtain ⟨u, rfl⟩ := hB x
+  obtain ⟨u', rfl⟩ := hB y
+  exact congrArg _ (hinj hxy)
+
 end SymplecticGeometry
 
 end
