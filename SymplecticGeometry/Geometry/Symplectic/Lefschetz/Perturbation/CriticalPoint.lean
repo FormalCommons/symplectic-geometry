@@ -127,10 +127,11 @@ of the second component that makes `q` equal to the model near the centre.
   `R > 0` and `C` such that for `k` large, `0 < r ≤ R` and every `c`, the correction at such
   a centre has `2`-jet norm at most `C * (r + k ^ (-1/2) / r + ‖c‖ / r ^ 2)` everywhere. On the
   closed ball of radius `r`, the error bounds give `‖Dⁱ (E - c)‖ ≤ A * r ^ (2 - i)` for
-  `A = (C' + 1) * (r + k ^ (-1/2) / r + ‖c‖ / r ^ 2)`, so by
-  `SymplecticGeometry.norm_iteratedFDeriv_mul_le_of_le_mul_pow` the product with `f⁰`, whose
-  `2`-jet is bounded, satisfies the same bounds up to a constant, and the bound on sections cut
-  off at radius `r`
+  `A = (C' + 1) * (r + k ^ (-1/2) / r + ‖c‖ / r ^ 2)`
+  (`SymplecticGeometry.norm_iteratedFDeriv_sub_const_le_mul_pow`), so by Tau Ceti's Leibniz bound
+  `ContinuousLinearMap.norm_iteratedFDeriv_le_of_bilinear_of_forall_le` the product with `f⁰`,
+  whose `2`-jet is bounded, satisfies the same bounds up to a constant, and the bound on
+  sections cut off at radius `r`
   (`SymplecticGeometry.RescaledUnitaryCharts.exists_jetNorm_sectionOfReading_chartCutoff_mul_le`,
   with `n = 2`) gives the bound on the section.
 
@@ -636,6 +637,43 @@ theorem quotientReading_sub_criticalPointCorrection_eqOn {k : ℕ} (hk : k₀ �
     Pi.one_apply, Complex.ofReal_one, one_mul, mul_div_assoc, div_self (hs z hz), mul_one]
   ring
 
+/-- **The error of a model at scale `r`.** Let `0 < r ≤ 1`, `0 ≤ C`, `0 ≤ κ` and `‖z‖ ≤ r`, and
+let `f` be `C²` at `z` with `‖f z‖ ≤ C * (κ * ‖z‖ + ‖z‖ ^ 3)`, `‖df z‖ ≤ C * (κ + ‖z‖ ^ 2)` and
+`‖d²f z‖ ≤ C * (κ + ‖z‖)`. Then for every `c` and `i ≤ 2`, the `i`-th derivative of `f - c` at
+`z` has norm at most `(C + 1) * (r + κ / r + ‖c‖ / r ^ 2) * r ^ (2 - i)`. -/
+theorem _root_.SymplecticGeometry.norm_iteratedFDeriv_sub_const_le_mul_pow {V F : Type*}
+    [NormedAddCommGroup V] [NormedSpace ℝ V] [NormedAddCommGroup F] [NormedSpace ℝ F]
+    {f : V → F} {z : V} {r C κ : ℝ} (hr : 0 < r) (hr1 : r ≤ 1) (hC : 0 ≤ C) (hκ : 0 ≤ κ)
+    (hz : ‖z‖ ≤ r) (hf : ContDiffAt ℝ 2 f z) (h0 : ‖f z‖ ≤ C * (κ * ‖z‖ + ‖z‖ ^ 3))
+    (h1 : ‖fderiv ℝ f z‖ ≤ C * (κ + ‖z‖ ^ 2)) (h2 : ‖iteratedFDeriv ℝ 2 f z‖ ≤ C * (κ + ‖z‖))
+    (c : F) {i : ℕ} (hi : i ≤ 2) :
+    ‖iteratedFDeriv ℝ i (fun w ↦ f w - c) z‖ ≤
+      (C + 1) * (r + κ / r + ‖c‖ / r ^ 2) * r ^ (2 - i) := by
+  have hκr : κ ≤ κ / r := le_div_self hκ hr hr1
+  have hc0 : 0 ≤ ‖c‖ := norm_nonneg c
+  interval_cases i
+  · have hA : (C + 1) * (r + κ / r + ‖c‖ / r ^ 2) * r ^ (2 - 0) =
+        (C + 1) * (r ^ 3 + κ * r + ‖c‖) := by
+      field_simp
+    rw [norm_iteratedFDeriv_zero, hA]
+    have hE : ‖f z‖ ≤ C * (κ * r + r ^ 3) := h0.trans (by gcongr ?_ * (κ * ?_ + ?_ ^ 3))
+    calc ‖f z - c‖ ≤ ‖f z‖ + ‖c‖ := norm_sub_le _ _
+      _ ≤ _ := by nlinarith [mul_nonneg hC hc0, pow_nonneg hr.le 3, mul_nonneg hκ hr.le,
+          mul_nonneg hC (mul_nonneg hκ hr.le)]
+  · have hA : (C + 1) * (r + κ / r + ‖c‖ / r ^ 2) * r ^ (2 - 1) =
+        (C + 1) * (r ^ 2 + κ + ‖c‖ / r) := by
+      simp only [Nat.add_one_sub_one, pow_one]; field_simp
+    rw [norm_iteratedFDeriv_one, fderiv_sub_const, hA]
+    have hE : ‖fderiv ℝ f z‖ ≤ C * (κ + r ^ 2) := h1.trans (by gcongr ?_ * (κ + ?_ ^ 2))
+    have : 0 ≤ ‖c‖ / r := by positivity
+    nlinarith [mul_nonneg hC (pow_nonneg hr.le 2), mul_nonneg hC this]
+  · rw [fun_iteratedFDeriv_sub_apply hf contDiffAt_const,
+      iteratedFDeriv_const_of_ne two_ne_zero, Pi.zero_apply, sub_zero]
+    have hE : ‖iteratedFDeriv ℝ 2 f z‖ ≤ C * (κ / r + r) := h2.trans (by gcongr ?_ * (?_ + ?_))
+    have : 0 ≤ ‖c‖ / r ^ 2 := by positivity
+    simp only [Nat.sub_self, pow_zero, mul_one]
+    nlinarith [mul_nonneg hC this, div_nonneg hκ hr.le]
+
 /-- **The size of the correction at a critical point.** Let `M` be a Hausdorff boundaryless
 manifold with the metric `g(v, w) = σ(v, J w)` of a compatible pair, `α` a connection form,
 `ρ₀ > 0`, `s = (s⁰, s¹)` a pair of asymptotically holomorphic sequences and `η > 0`. There are
@@ -660,30 +698,25 @@ theorem IsAsymptoticallyHolomorphic.exists_jetNorm_criticalPointCorrection_le
   obtain ⟨R₁, hR₁, C₁, hC₁⟩ :=
     IsAsymptoticallyHolomorphic.exists_norm_quotientReading_sub_quotientModel_le D hg hJ hα hρ₀
       hη hs₀ hs₁
-  obtain ⟨B₀, -, hB₀⟩ :=
+  obtain ⟨B₀, hB₀0, hB₀⟩ :=
     IsAsymptoticallyHolomorphic.exists_forall_jetNormAt_le D hg hJ hα hρ₀ hs₀ 1 2
   obtain ⟨B₁, -, hB₁⟩ :=
     IsAsymptoticallyHolomorphic.exists_forall_jetNormAt_le D hg hJ hα hρ₀ hs₁ 1 2
-  have hη4 : 0 < η / 4 := by positivity
-  obtain ⟨R₀, hR₀, hlow⟩ :=
-    IsAsymptoticallyHolomorphic.exists_eventually_half_le_norm_reading D hg hJ hα hρ₀ hη4 hs₀
+  obtain ⟨R₀, hR₀, hlow⟩ := IsAsymptoticallyHolomorphic.exists_eventually_half_le_norm_reading
+    D hg hJ hα hρ₀ (by positivity : 0 < η / 4) hs₀
   obtain ⟨C₂, -, hC₂⟩ := D.exists_jetNorm_sectionOfReading_chartCutoff_mul_le hg hJ hα hρ₀ 2
   set C := max C₁ 0
   have hC : 0 ≤ C := le_max_right _ _
   set R := min 1 (min R₀ R₁)
   have hR : 0 < R := lt_min one_pos (lt_min hR₀ hR₁)
-  refine ⟨R / 2, half_pos hR, C₂ * (12 * B₀ * (C + 1)), ?_⟩
+  refine ⟨R / 2, half_pos hR, C₂ * (4 * B₀ * (C + 1)), ?_⟩
   filter_upwards [hC₁, hB₀, hB₁, hlow, hC₂] with k hCk hk₀ hk₁ hkl hC₂k
   intro y hy hy₁ hdel r c hr hrR x
   set f := D.reading k y fun y ↦ (s k y).1
   set Er := D.quotientReading k y (s k) - D.quotientModel k y (s k) 0
   set κ := (k : ℝ) ^ (-1 / 2 : ℝ)
-  have hκ : 0 ≤ κ := Real.rpow_nonneg (Nat.cast_nonneg k) _
-  have hrR' : r < R := hrR.trans_lt (half_lt_self hR)
-  have hr1 : r < 1 := hrR'.trans_le (min_le_left _ _)
-  have hrR₀ : r < R₀ := hrR'.trans_le ((min_le_right _ _).trans (min_le_left _ _))
-  have hrR₁ : r < R₁ := hrR'.trans_le ((min_le_right _ _).trans (min_le_right _ _))
-  have hy₀ : η / 4 ≤ ‖(s k y).1‖ := by linarith
+  obtain ⟨hr1, hrR₀, hrR₁⟩ : r < 1 ∧ r < R₀ ∧ r < R₁ := by
+    simpa only [R, lt_min_iff] using hrR.trans_lt (half_lt_self hR)
   -- On the closed ball of radius `r`, the error and `f` are `C²`, and `f` has `2`-jet norm at
   -- most `B₀`.
   have hpt : ∀ z ∈ Metric.closedBall (0 : StdSpace ι) r,
@@ -692,8 +725,8 @@ theorem IsAsymptoticallyHolomorphic.exists_jetNorm_criticalPointCorrection_le
     have hz1 : z ∈ Metric.ball (0 : StdSpace ι) 1 := Metric.closedBall_subset_ball hr1 hz
     obtain ⟨hc₀, -, hj₀, -⟩ := hk₀ y z hz1
     obtain ⟨hc₁, -, -, -⟩ := hk₁ y z hz1
-    have hlz := hkl y hy₀ z (Metric.closedBall_subset_ball hrR₀ hz)
-    have hne : f z ≠ 0 := norm_pos_iff.1 ((half_pos hη4).trans_le hlz)
+    have hlz := hkl y (by linarith) z (Metric.closedBall_subset_ball hrR₀ hz)
+    have hne : f z ≠ 0 := norm_pos_iff.1 ((by positivity : 0 < η / 4 / 2).trans_le hlz)
     have h2₀ : ContDiffAt ℝ 2 f z := hc₀.of_le (by simp)
     exact ⟨(D.contDiffAt_quotientReading h2₀ (hc₁.of_le (by simp)) hne).sub
       (D.contDiff_quotientModel k y (s k) 0).contDiffAt, h2₀, hj₀⟩
@@ -703,48 +736,30 @@ theorem IsAsymptoticallyHolomorphic.exists_jetNorm_criticalPointCorrection_le
       ‖iteratedFDeriv ℝ i (fun w ↦ Er w - c) z‖ ≤ A * r ^ (2 - i) := by
     intro z hz i hi
     obtain ⟨h0, h1, h2⟩ := hCk y hy hy₁ hdel z (Metric.closedBall_subset_ball hrR₁ hz)
-    have hzr : ‖z‖ ≤ r := mem_closedBall_zero_iff.1 hz
     have hCC : C₁ ≤ C := le_max_left _ _
-    have hκr : κ ≤ κ / r := le_div_self hκ hr hr1.le
-    have hc0 : 0 ≤ ‖c‖ := norm_nonneg c
-    interval_cases i
-    · have hA : A * r ^ (2 - 0) = (C + 1) * (r ^ 3 + κ * r + ‖c‖) := by
-        simp only [A]; field_simp
-      rw [norm_iteratedFDeriv_zero, hA]
-      have hE : ‖Er z‖ ≤ C * (κ * r + r ^ 3) := h0.trans
-        (by gcongr ?_ * (κ * ?_ + ?_ ^ 3))
-      calc ‖Er z - c‖ ≤ ‖Er z‖ + ‖c‖ := norm_sub_le _ _
-        _ ≤ _ := by nlinarith [mul_nonneg hC hc0, pow_nonneg hr.le 3, mul_nonneg hκ hr.le,
-            mul_nonneg hC (mul_nonneg hκ hr.le)]
-    · have hA : A * r ^ (2 - 1) = (C + 1) * (r ^ 2 + κ + ‖c‖ / r) := by
-        simp only [A, Nat.add_one_sub_one, pow_one]; field_simp
-      rw [norm_iteratedFDeriv_one, fderiv_sub_const, hA]
-      have hE : ‖fderiv ℝ Er z‖ ≤ C * (κ + r ^ 2) := h1.trans
-        (by gcongr ?_ * (κ + ?_ ^ 2))
-      have : 0 ≤ ‖c‖ / r := by positivity
-      nlinarith [mul_nonneg hC (pow_nonneg hr.le 2), mul_nonneg hC this]
-    · rw [fun_iteratedFDeriv_sub_apply (hpt z hz).1 contDiffAt_const,
-        iteratedFDeriv_const_of_ne two_ne_zero, Pi.zero_apply, sub_zero]
-      have hE : ‖iteratedFDeriv ℝ 2 Er z‖ ≤ C * (κ / r + r) := h2.trans
-        (by gcongr ?_ * (?_ + ?_))
-      have : 0 ≤ ‖c‖ / r ^ 2 := by positivity
-      simp only [A, Nat.sub_self, pow_zero, mul_one]
-      nlinarith [mul_nonneg hC this, div_nonneg hκ hr.le]
-  -- By the Leibniz rule, `(E - c) * f` has `j`-th derivative at most `12 * A * B₀ * r ^ (2 - j)`.
+    exact norm_iteratedFDeriv_sub_const_le_mul_pow hr hr1.le hC (by positivity)
+      (mem_closedBall_zero_iff.1 hz) (hpt z hz).1
+      (h0.trans (mul_le_mul_of_nonneg_right hCC (by positivity)))
+      (h1.trans (mul_le_mul_of_nonneg_right hCC (by positivity)))
+      (h2.trans (mul_le_mul_of_nonneg_right hCC (by positivity))) c hi
+  -- By the Leibniz rule, `(E - c) * f` has `j`-th derivative at most `4 * A * B₀ * r ^ (2 - j)`.
   have hprod : ∀ z ∈ Metric.closedBall (0 : StdSpace ι) r, ∀ j ≤ 2,
-      ‖iteratedFDeriv ℝ j (fun w ↦ (Er w - c) * f w) z‖ ≤ 12 * A * B₀ * r ^ (2 - j) := by
+      ‖iteratedFDeriv ℝ j (fun w ↦ (Er w - c) * f w) z‖ ≤ 4 * A * B₀ * r ^ (2 - j) := by
     intro z hz j hj
-    obtain ⟨hE2, hf2, hfB⟩ := hpt z hz
-    have h := norm_iteratedFDeriv_mul_le_of_le_mul_pow hj hr.le hr1.le (by positivity)
-      (hE2.sub (contDiffAt_const (c := c))) hf2 (hh z hz)
-      (fun i hi ↦ (norm_iteratedFDeriv_le_jetNormAt hi f z).trans hfB)
-    exact h.trans_eq (by norm_num)
-  have hcut := hC₂k y (A := 12 * A * B₀) hr hr1.le
-    (fun z hz ↦ ((hpt z hz).1.sub (contDiffAt_const (c := c))).mul (hpt z hz).2.1) hprod x
+    have hjn : (j : ℕ∞ω) ≤ 2 := by exact_mod_cast hj
+    have h := (ContinuousLinearMap.mul ℝ ℂ).norm_iteratedFDeriv_le_of_bilinear_of_forall_le
+      (((hpt z hz).1.sub (contDiffAt_const (c := c))).of_le hjn) ((hpt z hz).2.1.of_le hjn)
+      (M₁ := A * r ^ (2 - j)) (fun i hi ↦ (hh z hz i (hi.trans hj)).trans
+        (mul_le_mul_of_nonneg_left (pow_le_pow_of_le_one hr.le hr1.le (by omega))
+          (by positivity)))
+      (fun i hi ↦ (norm_iteratedFDeriv_le_jetNormAt (hi.trans hj) f z).trans (hpt z hz).2.2)
+    have h2j : (2 : ℝ) ^ j ≤ 2 ^ 2 := pow_le_pow_right₀ one_le_two hj
+    simp only [ContinuousLinearMap.mul_apply'] at h
+    calc _ ≤ 1 * 2 ^ 2 * (A * r ^ (2 - j)) * B₀ := h.trans (by gcongr; exact opNorm_mul_le _ _)
+      _ = 4 * A * B₀ * r ^ (2 - j) := by ring
   rw [criticalPointCorrection_def]
-  refine hcut.trans (le_of_eq ?_)
-  simp only [A]
-  ring
+  exact (hC₂k y (A := 4 * A * B₀) hr hr1.le (fun z hz ↦ ((hpt z hz).1.sub contDiffAt_const).mul
+    (hpt z hz).2.1) hprod x).trans_eq (by simp only [A]; ring)
 
 end RescaledUnitaryCharts
 
