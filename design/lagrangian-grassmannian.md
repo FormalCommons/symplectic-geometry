@@ -164,7 +164,7 @@ group as a subgroup of `GL ι ℂ`:
 (`LinearAlgebra/Matrix/GeneralLinearGroup/Orthogonal/Unitary.lean`) says
 that `GLOrthogonal ι ℂ ⊓ unitarySubgroup (GL ι ℂ)` is the image of the real
 orthogonal group. This file does not carry that statement over: it takes
-Tau Ceti's unitary part `Subgroup.unitaryPart` (`Algebra/Star/Unitary.lean`)
+Tau Ceti's unitary part `Subgroup.unitaryPart` (`Algebra/Star/Unitary/Basic.lean`)
 of `GLOrthogonal ι ℂ`, which is already a subgroup of `unitaryGroup ι ℂ`,
 the group that the stabilizer and the fibration need.
 
@@ -892,7 +892,7 @@ no `Topology/` file of this part.
   `coe_reindex`, `reindex_symm`, `reindex_trans`, `reindex_refl`;
   `reindex_unitaryFrame : reindex e (unitaryFrame U) =
   unitaryFrame (Matrix.unitaryReindexContinuousMulEquiv ℂ e U)`, with Tau
-  Ceti's map (`Topology/Algebra/Matrix/UnitaryGroup.lean`), whose coercion is
+  Ceti's map (`Topology/Algebra/Matrix/UnitaryGroup/Basic.lean`), whose coercion is
   `Matrix.reindex e e U` (§6's `U.submatrix e.symm e.symm`). The proof
   rewrites the horizontal Lagrangian as its image under `reindex e`
   (`reindex_horizontal`), then goes through
