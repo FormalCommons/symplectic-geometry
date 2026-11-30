@@ -419,6 +419,20 @@ theorem quotientDelReading_def [DecidableEq ι] (k : ℕ) (x : M)
         (D.quotientReading k x s) :=
   (rfl)
 
+/-- At a point `z` where the flat `∂` of `D.quotientReading k x s`, for the structure `J` pushed
+forward by the chart, is differentiable, the reading of `∂` of the pencil quotient has derivative
+the coordinates `SymplecticGeometry.stdFrameCoords` of the derivative of that flat `∂`. -/
+theorem hasFDerivAt_quotientDelReading [DecidableEq ι] {k : ℕ} {x : M}
+    {s : Π y, PowerBundle P k y × PowerBundle P k y} {z : StdSpace ι}
+    (h : DifferentiableAt ℝ (flatDelWith (J.chartPushforward (D.chart k x).toOpenPartialHomeomorph)
+      (D.quotientReading k x s)) z) :
+    HasFDerivAt (D.quotientDelReading k x s)
+      (stdFrameCoords ι ℂ ∘L fderiv ℝ (flatDelWith
+        (J.chartPushforward (D.chart k x).toOpenPartialHomeomorph) (D.quotientReading k x s)) z)
+      z := by
+  rw [quotientDelReading_def]
+  exact (stdFrameCoords ι ℂ).hasFDerivAt.comp z h.hasFDerivAt
+
 /-- The `i`-th coordinate of the reading of `∂` of the pencil quotient at `z` is the value of Tau
 Ceti's complex-linear part `TauCeti.complexLinearPart` of `fderiv ℝ (D.quotientReading k x s) z`,
 for the structure `J` pushed forward by the chart at `z` and multiplication by `i` on `ℂ`, at
