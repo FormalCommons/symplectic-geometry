@@ -562,12 +562,12 @@ theorem hasStructureGroup_mapFiberAtlas_circle :
 `ℂ`, and the isomorphism is `PowerModel.toComplex`. -/
 noncomputable def PowerModel.toTangentSpace (k : ℤ) (z : OnePoint ℂ) :
     PowerModel k ≃L[ℝ] TangentSpace 𝓘(ℝ, ℂ) z :=
-  PowerModel.toComplex.toContinuousLinearEquiv.restrictScalars ℝ
+  PowerModel.toComplexReal
 
 @[simp]
 theorem PowerModel.toTangentSpace_apply {k : ℤ} (z : OnePoint ℂ) (e : PowerModel k) :
     PowerModel.toTangentSpace k z e = PowerModel.toComplex e :=
-  (rfl)
+  PowerModel.toComplexReal_apply e
 
 /-- **The weight at `0` is `-1`.** The identification of the model fibre of weight `-1` with the
 tangent space of the sphere at `0` intertwines the action of the circle with the derivatives at
