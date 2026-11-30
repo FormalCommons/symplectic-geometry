@@ -34,14 +34,15 @@ file bounds the size of the summed change, as the assembly of the construction n
 The `1`-jet bound combines
 `SymplecticGeometry.RescaledUnitaryCharts.exists_jetNorm_basePointCorrection_le`, which bounds a
 base-point correction by `C * (r + k ^ (-1/2))`, and
-`SymplecticGeometry.RescaledUnitaryCharts.exists_jetNorm_criticalPointCorrection_le`, which bounds
-a critical-point correction by `C * (r + k ^ (-1/2) / r + ‖c‖ / r ^ 2)`, through
+`RescaledUnitaryCharts.IsAsymptoticallyHolomorphic.exists_jetNorm_criticalPointCorrection_le`,
+which bounds a critical-point correction by `C * (r + k ^ (-1/2) / r + ‖c‖ / r ^ 2)`, through
 `SymplecticGeometry.RescaledUnitaryCharts.jetNorm_sum_le_of_pairwiseDisjoint`. For the `2`-jet
-bound, a point `y` with `η / 4 ≤ ‖s₀ k y‖` is at rescaled distance bounded below from the zeros of
-`s₀ k`
-(`SymplecticGeometry.RescaledUnitaryCharts.exists_eventually_le_rescaledDist_of_le_norm_prod`),
-so for `r` small it lies outside every closed base ball, and the base-point corrections vanish
-near it.
+bound: on the closed chart ball of radius `r` about a zero of `s₀ k`, the norm of `s₀ k` is at
+most `C * r`
+(`IsAsymptoticallyHolomorphic.exists_eventually_abs_norm_chart_symm_sub_norm_le`),
+below `η / 4` for `r` small. So a point `y` with `η / 4 ≤ ‖s₀ k y‖` lies outside every closed
+base ball, the base-point corrections vanish near it, and only the critical-point corrections
+count there.
 
 ## References
 
@@ -68,13 +69,14 @@ variable {E H M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [Topological
   {α : SmoothForm (I.prod (𝓡 1)) (ManifoldTotalSpace Circle P) ℝ 1} {k₀ : ℕ} {ρ₀ : ℝ}
   (D : RescaledUnitaryCharts P σ J α ι k₀ ρ₀)
 
-/-- **Jet bounds on the summed change of a pair.** Let `M` be a Hausdorff boundaryless manifold
-with the metric `g(v, w) = σ(v, J w)` of a compatible pair, `α` a connection form and `ρ₀ > 0`,
-and let `s₀` be a pair of asymptotically holomorphic sequences that is uniformly transverse with
-constant `η > 0`. For every `lam > 0` there are `R > 0` and `c₀ > 0` such that, for
-`0 < r ≤ R` and `k` large, the following holds for every finite family of centres `x i`,
-`i ∈ S`, whose closed chart balls of radius `r` are pairwise disjoint, every family of shifts
-`c i` with `‖c i‖ ≤ c₀ * r ^ 2`, and every family of pairs `t i` each of which is
+/-- **Jet bounds on the summed change of a pair.** Let `M` be a compact Hausdorff boundaryless
+manifold, modelled on a finite-dimensional space, with the continuous metric
+`g(v, w) = σ(v, J w)` of a compatible pair, let `P` have nonempty fibres, `α` be a connection
+form and `ρ₀ > 0`, and let `s₀` be a pair of asymptotically holomorphic sequences that is
+uniformly transverse with constant `η > 0`. For every `lam > 0` there are `R > 0` and `c₀ > 0`
+such that, for `0 < r ≤ R` and `k` large, the following holds for every finite family of centres
+`x i`, `i ∈ S`, whose closed chart balls of radius `r` are pairwise disjoint, every family of
+shifts `c i` with `‖c i‖ ≤ c₀ * r ^ 2`, and every family of pairs `t i` each of which is
 * the pair of base-point corrections of the two components of `s₀ k` at a zero `x i` of `s₀ k`,
 * or `(0, -D.criticalPointCorrection k (x i) r (c i) (s₀ k))`, at a point `x i` with
   `(s₀ k (x i)).1 ≠ 0` and `‖s₀ k (x i)‖ ≤ 2 * ‖(s₀ k (x i)).1‖` where `∂` of the pencil
@@ -122,10 +124,10 @@ theorem exists_jetNorm_add_sum_sub_le [T2Space M] [I.Boundaryless] [FiniteDimens
   obtain ⟨R₂, hR₂, C₄, hC₄⟩ :=
     IsAsymptoticallyHolomorphic.exists_jetNorm_criticalPointCorrection_le D hg hJ hα hρ₀ hη
       (s := fun k y ↦ (s₀ k y).swap) hs₁ hs₀
-  obtain ⟨A₁, -, hA₁k⟩ := IsAsymptoticallyHolomorphic.exists_forall_jetNormAt_le D hg hJ hα hρ₀
-    hs₀ 2 1
-  obtain ⟨A₂, -, hA₂k⟩ := IsAsymptoticallyHolomorphic.exists_forall_jetNormAt_le D hg hJ hα hρ₀
-    hs₁ 2 1
+  obtain ⟨A₁, -, hA₁k⟩ :=
+    hs₀.exists_eventually_abs_norm_chart_symm_sub_norm_le D hg hJ hα hρ₀ 2
+  obtain ⟨A₂, -, hA₂k⟩ :=
+    hs₁.exists_eventually_abs_norm_chart_symm_sub_norm_le D hg hJ hα hρ₀ 2
   set K := max 1 (max (max (max C₁ C₂) (max C₃ C₄)) (max A₁ A₂))
   have hK1 : 1 ≤ K := le_max_left _ _
   have hK0 : 0 < K := by linarith
@@ -198,41 +200,29 @@ theorem exists_jetNorm_add_sum_sub_le [T2Space M] [I.Boundaryless] [FiniteDimens
       (J.mul_norm_delFunction_le_norm_dbarFunction_of_delFunction_eq_zero h₂ 1)
     exact (D.jetNorm_mono k _ y hn).trans
       ((hC₄k a (by linarith) h₁ h₂ r c' hr hrR₂ y).trans (hcrit C₄ hC₄K c' hc'))
-  -- A point where `s₀ k` is not small lies outside every closed base ball, by the mean value
-  -- inequality for the readings of the components at the base point.
-  have hsmall : ∀ (u : Π y, PowerBundle P k y) (A : ℝ), A ≤ K →
-      (∀ (b : M), ∀ z ∈ ball (0 : StdSpace ι) 2, ContDiffAt ℝ ∞ (D.reading k b u) z ∧
-        jetNormAt ℝ 1 (D.reading k b u) z ≤ A) →
-      ∀ b, u b = 0 → ∀ z ∈ closedBall (0 : StdSpace ι) r, ‖u ((D.chart k b).symm z)‖ ≤ K * r := by
-    intro u A hAK hu b hb z hz
-    have h := (convex_ball (0 : StdSpace ι) 2).norm_image_sub_le_of_jetNormAt_le le_rfl
-      (fun w hw ↦ (hu b w hw).1.differentiableAt (by simp)) (fun w hw ↦ (hu b w hw).2)
-      (mem_ball_self two_pos) (closedBall_subset_ball (by linarith) hz)
-    have h0 : D.reading k b u 0 = 0 := by rwa [reading_eq_zero_iff, D.chart_symm_zero hk]
-    rw [h0, sub_zero, sub_zero] at h
-    rw [← D.norm_reading]
-    exact h.trans (mul_le_mul hAK (mem_closedBall_zero_iff.1 hz) (norm_nonneg _) hK0.le)
+  -- On the closed ball of radius `r` about a zero of `s₀ k`, `‖s₀ k‖ ≤ K * r < η / 4`, so a point
+  -- where `s₀ k` is not small lies outside every closed base ball.
   have hfar : ∀ i, s₀ k (x i) = 0 → ∀ y, η / 4 ≤ ‖s₀ k y‖ →
       y ∉ (D.chart k (x i)).symm '' closedBall 0 r := by
     rintro i hi y hy ⟨z, hz, rfl⟩
-    have h₁ := hsmall _ A₁ hA₁K (fun b w hw ↦ ⟨(hA₁k b w hw).1, (hA₁k b w hw).2.2.1⟩) (x i)
-      (congrArg Prod.fst hi) z hz
-    have h₂ := hsmall _ A₂ hA₂K (fun b w hw ↦ ⟨(hA₂k b w hw).1, (hA₂k b w hw).2.2.1⟩) (x i)
-      (congrArg Prod.snd hi) z hz
+    have hz' := mem_closedBall_zero_iff.1 hz
+    have hz2 : z ∈ ball (0 : StdSpace ι) 2 := mem_ball_zero_iff.2 (by linarith)
+    have h₁ := hA₁k (x i) z hz2
+    have h₂ := hA₂k (x i) z hz2
+    rw [show (s₀ k (x i)).1 = 0 by simp [hi], norm_zero, sub_zero, abs_norm] at h₁
+    rw [show (s₀ k (x i)).2 = 0 by simp [hi], norm_zero, sub_zero, abs_norm] at h₂
     have : ‖s₀ k ((D.chart k (x i)).symm z)‖ ≤ K * r := by
       rw [Prod.norm_def]
-      exact max_le h₁ h₂
+      exact max_le (h₁.trans (mul_le_mul hA₁K hz' (norm_nonneg _) hK0.le))
+        (h₂.trans (mul_le_mul hA₂K hz' (norm_nonneg _) hK0.le))
     linarith
   -- A section vanishing off a ball has vanishing jets outside the closed ball.
   have hzero : ∀ i (u : Π y, PowerBundle P k y),
       (∀ y ∉ (D.chart k (x i)).symm '' ball 0 r, u y = 0) → ∀ n y,
       y ∉ (D.chart k (x i)).symm '' closedBall 0 r → D.jetNorm k n u y = 0 := by
     intro i u hu n y hy
-    have h : ∀ᶠ y' in 𝓝 y, u y' = (0 : Π y, PowerBundle P k y) y' := by
-      filter_upwards [(D.isClosed_chart_symm_image_closedBall hk (x i) hrk).isOpen_compl.mem_nhds
-        hy] with y' hy'
-      exact hu y' fun h ↦ hy' (Set.image_mono ball_subset_closedBall h)
-    rw [D.jetNorm_congr_of_eventuallyEq hk n h, jetNorm_zero_fun]
+    simpa using D.jetNorm_sum_eq_zero hk n hrk (S := {i}) (x := x) (t := fun _ ↦ u)
+      (by simpa using hu) (by simpa using hy)
   -- The bounds on each summand.
   have hu₁ : ∀ i ∈ S, ∀ y ∉ (D.chart k (x i)).symm '' ball 0 r, (t i y).1 = 0 := by
     intro i hi y hy
@@ -253,25 +243,25 @@ theorem exists_jetNorm_add_sum_sub_le [T2Space M] [I.Boundaryless] [FiniteDimens
   have hj₁ : ∀ i ∈ S, ∀ y, D.jetNorm k 1 (fun y ↦ (t i y).1) y ≤ lam ∧
       (η / 4 ≤ ‖s₀ k y‖ → D.jetNorm k 2 (fun y ↦ (t i y).1) y ≤ lam) := by
     intro i hi y
-    rcases hform i hi with ⟨hb, h⟩ | ⟨-, -, -, h⟩ | ⟨h₀, h₁, h₂, h⟩ <;> simp only [h]
-    · exact ⟨(hC₁k (x i) (congrArg Prod.fst hb) r hr hr1 y).trans (hbase C₁ hC₁K),
+    rcases hform i hi with ⟨hb, h⟩ | ⟨-, -, -, h⟩ | ⟨h₀, h₁, h₂, h⟩ <;>
+      simp only [h, ← Pi.neg_def, ← Pi.zero_def, jetNorm_neg, jetNorm_zero_fun]
+    · exact ⟨(hC₁k (x i) (by simp [hb]) r hr hr1 y).trans (hbase C₁ hC₁K),
         fun hy ↦ (hzero i _ (fun y hy ↦ D.basePointCorrection_apply_eq_zero hr _ hy) 2 y
           (hfar i hb y hy)).trans_le hlam.le⟩
-    · exact ⟨(D.jetNorm_zero_fun k 1 y).trans_le hlam.le,
-        fun _ ↦ (D.jetNorm_zero_fun k 2 y).trans_le hlam.le⟩
-    · exact ⟨(D.jetNorm_neg k 1 _ y).trans_le (hcrit₂ _ h₀ h₁ h₂ _ (hc i hi) 1 (by norm_num) y),
-        fun _ ↦ (D.jetNorm_neg k 2 _ y).trans_le (hcrit₂ _ h₀ h₁ h₂ _ (hc i hi) 2 le_rfl y)⟩
+    · exact ⟨hlam.le, fun _ ↦ hlam.le⟩
+    · exact ⟨hcrit₂ _ h₀ h₁ h₂ _ (hc i hi) 1 (by norm_num) y,
+        fun _ ↦ hcrit₂ _ h₀ h₁ h₂ _ (hc i hi) 2 le_rfl y⟩
   have hj₂ : ∀ i ∈ S, ∀ y, D.jetNorm k 1 (fun y ↦ (t i y).2) y ≤ lam ∧
       (η / 4 ≤ ‖s₀ k y‖ → D.jetNorm k 2 (fun y ↦ (t i y).2) y ≤ lam) := by
     intro i hi y
-    rcases hform i hi with ⟨hb, h⟩ | ⟨h₀, h₁, h₂, h⟩ | ⟨-, -, -, h⟩ <;> simp only [h]
-    · exact ⟨(hC₂k (x i) (congrArg Prod.snd hb) r hr hr1 y).trans (hbase C₂ hC₂K),
+    rcases hform i hi with ⟨hb, h⟩ | ⟨h₀, h₁, h₂, h⟩ | ⟨-, -, -, h⟩ <;>
+      simp only [h, ← Pi.neg_def, ← Pi.zero_def, jetNorm_neg, jetNorm_zero_fun]
+    · exact ⟨(hC₂k (x i) (by simp [hb]) r hr hr1 y).trans (hbase C₂ hC₂K),
         fun hy ↦ (hzero i _ (fun y hy ↦ D.basePointCorrection_apply_eq_zero hr _ hy) 2 y
           (hfar i hb y hy)).trans_le hlam.le⟩
-    · exact ⟨(D.jetNorm_neg k 1 _ y).trans_le (hcrit₁ _ h₀ h₁ h₂ _ (hc i hi) 1 (by norm_num) y),
-        fun _ ↦ (D.jetNorm_neg k 2 _ y).trans_le (hcrit₁ _ h₀ h₁ h₂ _ (hc i hi) 2 le_rfl y)⟩
-    · exact ⟨(D.jetNorm_zero_fun k 1 y).trans_le hlam.le,
-        fun _ ↦ (D.jetNorm_zero_fun k 2 y).trans_le hlam.le⟩
+    · exact ⟨hcrit₁ _ h₀ h₁ h₂ _ (hc i hi) 1 (by norm_num) y,
+        fun _ ↦ hcrit₁ _ h₀ h₁ h₂ _ (hc i hi) 2 le_rfl y⟩
+    · exact ⟨hlam.le, fun _ ↦ hlam.le⟩
   -- The change is the sum of the summands, and the bounds pass to the sum.
   have he₁ : (fun y ↦ ((s₀ k + ∑ i ∈ S, t i) y).1 - (s₀ k y).1) =
       ∑ i ∈ S, fun y ↦ (t i y).1 := by
