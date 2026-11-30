@@ -856,8 +856,7 @@ theorem verticalChernNumber_fixedPointSection {k : ℤ} {z : OnePoint ℂ}
   let := hD.fiberBundle; let := hD.vectorBundle
   let σ : C(S, ManifoldTotalSpace (OnePoint ℂ) (AssociatedBundle Circle P (OnePoint ℂ))) :=
     ⟨_, hs.continuous⟩
-  have : Fact (finrank ℝ (PowerModel k) = 2 * finrank ℂ (PowerModel k)) :=
-    ⟨finrank_real_of_complex _⟩
+  have := Complex.fact_finrank_real_eq_two_mul_finrank (PowerModel k)
   obtain ⟨τ, hτ⟩ := exists_isPositive_complexCurveOrientation_mpullback hA hH
   -- The vertical isomorphisms `Ψ` from `PowerBundle P k` along the section.
   let Ψ (b : S) : PowerBundle P k b ≃L[ℝ] ((σ : S → _) *ᵖ fun y ↦ (mfderiv ((𝓡 2).prod 𝓘(ℝ, ℂ))
