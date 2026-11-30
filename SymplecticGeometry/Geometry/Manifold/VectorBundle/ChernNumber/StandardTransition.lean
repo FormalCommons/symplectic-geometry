@@ -11,6 +11,7 @@ public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Coordi
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.ChernNumber.UnitSection
 import SymplecticGeometry.Topology.VectorBundle.Complex.RestrictScalars
 import SymplecticGeometry.LinearAlgebra.Complex.FiniteDimensional
+import SymplecticGeometry.LinearAlgebra.Complex.Finrank
 import SymplecticGeometry.Analysis.SpecialFunctions.Complex.CircleLog
 import SymplecticGeometry.Geometry.Manifold.FiberBundle.Basic
 import TauCeti.Geometry.Manifold.VectorBundle.Section.Generic
@@ -176,9 +177,7 @@ theorem exists_coordinateDisc_unitSection_eq_phase_zpow_smul
   have : SecondCountableTopology M :=
     ChartedSpace.secondCountable_of_sigmaCompact (EuclideanSpace ℝ (Fin 2)) M
   -- a smooth section `s` with finitely many zeros
-  have hF : finrank ℝ F = 2 := by
-    rw [← Module.finrank_mul_finrank ℝ ℂ F, Complex.finrank_real_complex,
-      Fact.out (p := finrank ℂ F = 1)]
+  have hF : finrank ℝ F = 2 := finrank_real_eq_two_of_finrank_complex_eq_one Fact.out
   obtain ⟨s, -, hfin⟩ := exists_contMDiffSection_regular_finite_zero_of_finrank_eq
     (n := ∞) (X := EuclideanSpace ℝ (Fin 2)) (F := F) (V := V)
     (by rw [finrank_euclideanSpace_fin, hF])
