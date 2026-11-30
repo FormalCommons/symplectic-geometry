@@ -14,6 +14,7 @@ public import TauCeti.Geometry.Symplectic.Manifold.AlmostComplex.Chart
 public import TauCeti.Geometry.Symplectic.Manifold.TwoForm
 public import SymplecticGeometry.Geometry.Manifold.Instances.OnePoint.TwistCore
 import SymplecticGeometry.Analysis.Complex.Beltrami.Orientation
+import SymplecticGeometry.Geometry.Manifold.VectorBundle.CauchyRiemann.Trivial
 import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.Tames
 import TauCeti.Geometry.Manifold.MFDeriv.RestrictScalars
 
@@ -204,8 +205,7 @@ theorem symmL_comp_dbarFunction_twistCore_localTriv_eq {y y' x : OnePoint ℂ}
       twistTransition_mul_twistTransition k (mem_chart_source ℂ p) hp.1 hp.2]
   have hdbar : 𝒊.dbarFunction (fun p ↦ twistTransition k p y' p * s p) x =
       twistTransition k y y' x • 𝒊.dbarFunction (fun p ↦ twistTransition k p y p * s p) x := by
-    rw [SmoothAlmostComplexStructure.dbarFunction_eq_zeroOnePart, hcoord.mvfderiv_eq,
-      ← SmoothAlmostComplexStructure.dbarFunction_eq_zeroOnePart,
+    rw [𝒊.dbarFunction_congr_of_eventuallyEq hcoord,
       SmoothAlmostComplexStructure.dbarFunction_smul _ ht' hg,
       (SmoothAlmostComplexStructure.dbarFunction_ofComplexManifold_eq_zero_iff ht').2 ht]
     simp

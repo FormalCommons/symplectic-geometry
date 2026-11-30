@@ -235,13 +235,15 @@ theorem reading_sectionOfReading_eventuallyEq_zero [T2Space M] {k : ℕ} (hk : k
   have hfc : IsCompact (tsupport f) := (isCompact_closedBall 0 _).of_isClosed_subset
     (isClosed_tsupport f) (hfb.trans ball_subset_closedBall)
   have hK := (D.isCompact_chart_symm_image hk x hfc hfb).isClosed
-  have hc : ContinuousAt (D.chart k y).symm 0 :=
-    (D.chart k y).toOpenPartialHomeomorph.continuousAt_symm (D.zero_mem_chart_target hk y)
-  have hmem : (D.chart k y).symm ⁻¹' ((D.chart k x).symm '' tsupport f)ᶜ ∈ 𝓝 0 :=
-    hc.preimage_mem_nhds (hK.isOpen_compl.mem_nhds (by rwa [D.chart_symm_zero hk y]))
-  filter_upwards [hmem] with w hw
-  rw [reading_def, D.sectionOfReading_apply_eq_zero_of_notMem_image
-    fun h ↦ hw (Set.image_mono (subset_tsupport f) h), map_zero, Pi.zero_apply]
+  -- Near `y`, the section agrees with the zero section, whose reading is zero.
+  have hzero : ∀ᶠ w in 𝓝 ((D.chart k y).symm 0),
+      D.sectionOfReading k x f w = (0 : Π y, PowerBundle P k y) w := by
+    rw [D.chart_symm_zero hk y]
+    filter_upwards [hK.isOpen_compl.mem_nhds hy] with w hw
+    exact D.sectionOfReading_apply_eq_zero_of_notMem_image
+      fun h ↦ hw (Set.image_mono (subset_tsupport f) h)
+  exact (D.reading_eventuallyEq (D.zero_mem_chart_target hk y) hzero).trans
+    (Filter.EventuallyEq.of_eq (D.reading_zero k y))
 
 /-- Under the hypotheses of
 `SymplecticGeometry.RescaledUnitaryCharts.reading_sectionOfReading_eventuallyEq_zero`, the `∂̄`
