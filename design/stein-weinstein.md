@@ -2353,6 +2353,179 @@ containing `ι '' closedBall 0 1`:
   `γ` (`μ` from below, the others from above); the design of that route
   is #12103.
 
+  *The margin of a level function `H ∘ shape` (#12115).* Both routes
+  of #12103 read the input of 14d8a off the leaves of `Ψ = H ∘ shape`,
+  in two steps: a margin on the complex tangencies of the levels gives
+  `μ` and `K` at `p` (the book's Proposition 3.38 in quantitative
+  form), and the margin on the tangencies is read off the 2-jet of `H`
+  at `q = shape p` (Proposition 4.30, the conditions (4.15)–(4.20), in
+  the shape coordinates). Write `Hₛ`, `Hₜ`, `Hₛₛ`, `Hₛₜ`, `Hₜₜ` for the
+  partial derivatives of `H` at `q`, as in
+  `re_leviForm_comp_shape_apply_self`, `(s, t) = q`, and, where
+  `Hₜ ≠ 0`, `c = -Hₛ / Hₜ` (the slope `dt/ds` of the leaf through `q`)
+  and `κ = (Hₛₛ + 2 * c * Hₛₜ + c ^ 2 * Hₜₜ) / Hₜ` (minus its second
+  derivative, see below).
+  - *From the tangencies to all vectors.* In
+    `Analysis/Complex/LeviForm/ComplexTangent.lean`, next to
+    `IsLeviPosLevelAt`, for any complex normed space `V`, `f : V → ℝ`
+    and `x`, with `ℓ = fderiv ℝ f x`, `D = ‖fderiv ℝ (fderiv ℝ f) x‖`
+    and `Q v = ℓ v ^ 2 + ℓ (Complex.I • v) ^ 2`:
+    `TauCeti.div_four_mul_norm_sq_le_re_leviForm_add_of_tangent`: if
+    `ℓ ≠ 0`, `0 < m` and `m * ‖v‖ ^ 2 ≤ (leviForm f x v v).re` for
+    every `v` with `ℓ v = 0` and `ℓ (Complex.I • v) = 0`, then for all
+    `v`, `m / 4 * ‖v‖ ^ 2 ≤ (leviForm f x v v).re + K / 4 * Q v` with
+    `K = 8 * (m + D + D ^ 2 / m) / ‖ℓ‖ ^ 2`. This is the hypothesis of
+    `TauCeti.mul_mul_norm_sq_le_re_leviForm_scalar_comp` with
+    `μ = m / 4`. No smoothness is needed, since the Levi form is that
+    of `fderiv ℝ (fderiv ℝ f) x`. Proof: `λ = StrongDual.extendRCLike ℓ`
+    is complex linear with `Q v = ‖λ v‖ ^ 2` and real part `ℓ`, so its
+    norm is at least `‖ℓ‖`, and some `n` has `λ n = 1` and
+    `‖n‖ ≤ 2 / ‖ℓ‖`. Then `v = (v - λ v • n) + λ v • n`, the first
+    summand is a complex tangency, and the second has norm squared at
+    most `4 * Q v / ‖ℓ‖ ^ 2`. The cross terms of the real part of the
+    Levi form are at most `D / 2` times the product of the norms (as in
+    `ContinuousLinearMap.abs_re_leviForm_toBilinForm_apply_self_le`),
+    and `‖v‖ ^ 2 ≤ 2 ‖v_T‖ ^ 2 + 2 ‖v_N‖ ^ 2` and Young's inequality
+    give the constant. It is a quantitative form of the step of
+    `exists_isStrictlyPlurisubharmonicAt_comp_of_isCompact` that
+    `eventually_forall_re_manifoldLeviForm_add_mul_pos` does by
+    compactness of the unit sphere, and needs no finite dimension.
+  - *Bounds on `DΨ` and `D²Ψ`.* In `Surround/Shape/Basic.lean`, for `H`
+    differentiable (`C²` for the second) at `shape p`:
+    `norm_fderiv_comp_shape_le`:
+    `‖fderiv ℝ (H ∘ shape) p‖ ≤ 3 * (√s * |Hₛ| + √t * |Hₜ|)`;
+    `two_mul_max_le_norm_fderiv_comp_shape`:
+    `2 * max (√s * |Hₛ|) (√t * |Hₜ|) ≤ ‖fderiv ℝ (H ∘ shape) p‖`, by the
+    vectors `(x, 0)` and `(i y, w)` of norm at most `√s` and `√t`, on
+    which `ds` and `dt` are `(2 s, 0)` and `(0, 2 t)`;
+    `norm_fderiv_fderiv_comp_shape_le`:
+    `‖fderiv ℝ (fderiv ℝ (H ∘ shape)) p‖ ≤ 4 * (|Hₛ| + |Hₜ|) +
+    8 * (s * |Hₛₛ| + 2 * √(s * t) * |Hₛₜ| + t * |Hₜₜ|)`. The constants
+    are for the norm of the product `ℂᵏ × ℂᵐ`, the maximum of the two
+    norms: `‖ds‖ ≤ 2 √s`, `‖dt‖ ≤ 2 √(2 t)`, `‖d²s‖ ≤ 2`,
+    `‖d²t‖ ≤ 4`. With `fderiv_comp_shape_apply` they are the chain rule
+    of order two for `H ∘ shape`.
+  - *The predicate.* In a new file `Surround/ConvexShape/Margin.lean`
+    (`ConvexShape/Basic.lean` is near the size limit), the structure
+    `IsShapeLevelMarginAt (ε : ℝ) (H : ℝ × ℝ → ℝ) (q : ℝ × ℝ) : Prop`
+    with fields `pos : 0 < Hₜ` and
+    `levi : ∀ a b S : ℝ, 0 ≤ a → 0 ≤ b → 0 ≤ S → S ≤ q.1 * a →
+    (q.2 + c ^ 2 * q.1) * S ≤ q.1 * q.2 * (a + b) →
+    ε * (a + b) ≤ (1 - c) * a / 2 + b + κ * S`, with `Hₜ`, `c` and `κ`
+    written out through `fderiv ℝ H q` and `fderiv ℝ (fderiv ℝ H) q`.
+    It is the Levi form of `H ∘ shape` on a complex tangency, divided by
+    `Hₜ`, as `re_leviForm_comp_shape_apply_self_of_fderiv_eq_zero`
+    gives it with `a = ‖v.1‖ ^ 2`, `b = ‖v.2‖ ^ 2`, `S = ‖σ‖ ^ 2`, under
+    the two Cauchy–Schwarz bounds of that lemma, at least `ε` times
+    `a + b`. It is scale-free: it does not change under `H ↦ λ * H + c₀`
+    for `λ > 0`, nor under the dilations `(s, t) ↦ (λ s, λ t)`, under
+    which `c`, `κ * s` and `κ * t` are invariant. So a leaf near the
+    axis at radius `r₀` has the same `ε` as its rescaling to radius
+    `1`, which step 3 of the route of `exists_modelSurround` needs.
+    Taking `a = 0` shows `ε ≤ 1`. Its API: `IsShapeLevelMarginAt.mono`
+    (a smaller `ε`), `IsShapeLevelMarginAt.congr_of_eventuallyEq` (the
+    2-jet only), and `isShapeLevelMarginAt_comp_iff`: for `g` `C²` at
+    `H q` with `0 < deriv g (H q)`, `g ∘ H` has the same `c` and `κ`,
+    since `g''` enters `κ * Hₜ` through `(Hₛ + c * Hₜ) ^ 2 = 0`; so the
+    predicate is a property of the leaf through `q`, not of the
+    parametrization of the levels.
+  - *The margin of `H ∘ shape`.* In the same file.
+    `IsShapeLevelMarginAt.mul_norm_sq_le_re_leviForm`: if `H` is `C²`
+    at `shape p`, `0 ≤ ε` and `IsShapeLevelMarginAt ε H (shape p)`, then
+    `ε * Hₜ * ‖v‖ ^ 2 ≤ (leviForm (H ∘ shape) p v v).re` for every
+    complex tangency `v` of `H ∘ shape` at `p`, by
+    `re_leviForm_comp_shape_apply_self_of_fderiv_eq_zero` and
+    `‖v‖ ^ 2 ≤ ‖v.1‖ ^ 2 + ‖v.2‖ ^ 2`. Then
+    `IsShapeLevelMarginAt.div_four_mul_norm_sq_le_re_leviForm_add`: if
+    moreover `0 < ε` and `0 < t`, then with `μ = ε * Hₜ / 4` and the
+    `K` of the first lemma for `m = ε * Hₜ`, `0 < μ`, the hypothesis of
+    14d8a holds at `p`, and
+    `K ≤ 2 * (ε + Λ + Λ ^ 2 / ε) / (t * Hₜ)`, where
+    `Λ = 4 * (1 + |c|) + 8 * (s * |Hₛₛ| + 2 * √(s * t) * |Hₛₜ| +
+    t * |Hₜₜ|) / Hₜ` bounds `‖D²Ψ‖ / Hₜ` by the previous bounds, and
+    `‖DΨ‖ ≥ 2 √t Hₜ`. The statement keeps `‖DΨ‖ ≤ 3 * Hₜ * (√s * |c| +
+    √t)` and `‖D²Ψ‖ ≤ Λ * Hₜ` as conjuncts, so that 14d8a can be
+    applied with them. `Λ` is dimensionless, as is `ε`. The ratio of
+    the third lemma of 14d8a is then, for `g` with
+    `K * g₁ ≤ g₂ = K' * g₁` at `Ψ p`, at least
+    `(ε / 4) / (Λ + 9 * K' * Hₜ * (√s * |c| + √t) ^ 2 + 3 * (√s * |c| + √t))`.
+    With `0 < g₁`, the second lemma of 14d8a gives
+    `IsStrictlyPlurisubharmonicAt (g ∘ Ψ) p`, as 14d15 needs (`0 < μ`
+    holds wherever the predicate holds with `ε > 0`).
+  - *How the density of the leaves follows their curvature.* `g` is a
+    function of `Ψ`, so on a level `Ψ = c₁` one ratio `K'` must serve
+    all points: `K'` at least the supremum of `K` on the level, which
+    is at most that of `2 * (ε + Λ + Λ ^ 2 / ε) / (t * Hₜ)`. In the
+    ratio above `K'` meets `Hₜ * (√s * |c| + √t) ^ 2` at each point of
+    the level. So the route of #12103 needs, besides `ε` from below and
+    `Λ` from above by powers of `γ`, that on each level the products
+    `t * Hₜ` and `Hₜ * (√s * |c| + √t) ^ 2` vary by at most a power of
+    `γ`: where the leaves pass at small `t`, as near the radius `r₀` of
+    step 3, they must be denser in proportion (`Hₜ` of order `1 / t`).
+    Where `Ψ` itself is strictly plurisubharmonic with a margin, as
+    `e ∘ Ψst` near the core, the tangency lemma is not used: there
+    `K = 0` and `μ` comes from `isStrictlyPlurisubharmonicAt_shape`
+    made quantitative, which the assembly (#12117) designs with the
+    rest of the glue. This replaces no existing statement:
+    `exists_contDiff_shapeLevel`, `_overR` and `_overS` stay as they
+    are, and the quantitative leaves of #12116 give `H` with explicit
+    derivatives to which these lemmas apply.
+  - *The leaf forms.* In the same file. For a leaf through `q` written
+    as `t = T s'` near `s = q.1`, with `T` `C²` at `s`, `T s = t` and
+    `H (s', T s') = H q` near `s`, implicit differentiation gives
+    `c = T' s` and `κ = -T'' s` (`IsShapeLevelMarginAt` then depends on
+    `s`, `t`, `T' s` and `T'' s` only).
+    `isShapeLevelMarginAt_iff_of_graph`: for such `T`, `H` `C²` at `q`
+    with `0 < Hₜ`, and `0 < t`, `IsShapeLevelMarginAt ε H q` holds if
+    and only if `ε ≤ 1`, `T' ≤ 1 - 2 * ε`,
+    `2 * ε * (t + s * T' ^ 2) ≤ t * (1 - T' - 2 * s * T'') + s * T' ^ 2 * (1 - T')`
+    and `2 * ε * (t + s * T' ^ 2) ≤ t * (1 - T' - 2 * s * T'') + 2 * s * T' ^ 2`
+    (derivatives at `s`): the three inequalities of
+    `isConvexShapeOverRAt_sqrt_comp_sq_iff` with a margin, the case
+    `ε = 0` being theirs up to strictness. Proof: the condition is
+    linear in `(a, b)` once `S` is at its largest, and the largest `S`
+    switches between its two bounds at `b = s * T' ^ 2 * a / t`, so it
+    is enough to check `b = 0`, that `b`, and `a = 0`. At `t = 0` the
+    equivalence fails (with `T' = 0` the second bound is vacuous), so
+    `0 < t` stays. `isShapeLevelMarginAt_of_graph`: the sufficient
+    condition `ε ≤ 1` and `T' + 2 * s * max T'' 0 ≤ 1 - 2 * ε`, the
+    margin form of `isConvexShapeOverRAt_sqrt_comp_sq`, from the bound
+    `S ≤ s * a` alone, with no `0 < t`. Over `R`, a leaf `r = ρ R` has
+    `T s = ρ (√s) ^ 2`, so `T' = ρ * ρ' / R` and
+    `T'' = (ρ' ^ 2 + ρ * ρ'') / (2 * R ^ 2) - ρ * ρ' / (2 * R ^ 3)` at
+    `R = √s`: `isShapeLevelMarginAt_iff_of_shapeGraphOverR` is the iff above with
+    these values. Over `r`, a leaf `R = χ r` with `χ' r > 0` is
+    `s = X t'` with `X t' = χ (√t') ^ 2`, so `T` is the local inverse
+    of `X`, `T' = r / (χ * χ')` and `T'' = -X'' / X' ^ 3` with
+    `X' = χ * χ' / r` and
+    `X'' = (χ' ^ 2 + χ * χ'') / (2 * r ^ 2) - χ * χ' / (2 * r ^ 3)`,
+    by `ContDiffAt.iteratedDeriv_two_to_local_left_inverse`:
+    `isShapeLevelMarginAt_iff_of_shapeGraph` is the iff with these values.
+    In particular `T' ≤ 1 - 2 * ε` is
+    `χ' / r - 1 / χ ≥ 2 * ε * χ' / r`, the book's (4.3) with a margin
+    relative to its larger term. Which of the three forms each leaf of
+    the route uses is for #12116.
+  - *Building issues*, in order, each blocked by the earlier ones it
+    names; the reduction 14d8a (#12110) does not block them.
+    - The tangency lemma
+      `TauCeti.div_four_mul_norm_sq_le_re_leviForm_add_of_tangent`
+      (`Analysis/Complex/LeviForm/ComplexTangent.lean`), about 120
+      lines, blocked by nothing open.
+    - The bounds `norm_fderiv_comp_shape_le`,
+      `two_mul_max_le_norm_fderiv_comp_shape` and
+      `norm_fderiv_fderiv_comp_shape_le` (`Surround/Shape/Basic.lean`),
+      about 200 lines, blocked by nothing open.
+    - `IsShapeLevelMarginAt` with its API,
+      `IsShapeLevelMarginAt.mul_norm_sq_le_re_leviForm` and
+      `IsShapeLevelMarginAt.div_four_mul_norm_sq_le_re_leviForm_add`
+      (`Surround/ConvexShape/Margin.lean`), about 350 lines, blocked by
+      the first two.
+    - The leaf forms `isShapeLevelMarginAt_iff_of_graph`,
+      `isShapeLevelMarginAt_of_graph`,
+      `isShapeLevelMarginAt_iff_of_shapeGraphOverR` and
+      `isShapeLevelMarginAt_iff_of_shapeGraph` (same file), about 350
+      lines, blocked by the third.
+
 - **The model handle on the manifold (issues 14d9–14d15).** Issue 14d
   places the model of `Surround/ModelHandle/` along the disc through
   one map `Φ` from a neighbourhood of the core of `V` into `M`, and reads
