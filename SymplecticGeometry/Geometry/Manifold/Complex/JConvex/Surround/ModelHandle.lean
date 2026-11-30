@@ -1012,7 +1012,7 @@ theorem glueShapeLevel_eq_glueShapeLevel_zero_snd {u₀ u₁ u₂ θ u' : ℝ} {
 /-- **A top label whose leaf crosses the axis below the height `δ ²`.** Write `u₀ = -64 δ ²`,
 with `0 < δ`. Let the leaves `r = ρ u R`, `u ∈ Icc u₀ u₂` with `1 ≤ u₂`, be positive with
 `∂ρ/∂u < 0` at `R > 0`, with `ρ u 0 ^ 2 = T u 0` and `∂T/∂u < 0`, let the leaves
-`u ∈ Icc u₀ (u₀ + ε)` be the standard leaves `ρ u R = √(R ² - u) / 8`, and let the leaves
+`u ∈ Icc u₀ (u₀ + ε)`, `0 ≤ ε`, be the standard leaves `ρ u R = √(R ² - u) / 8`, and let the leaves
 `u ∈ Icc u₁ u₂`, for some `u₁ < 1`, be constant in `R` on `Icc 0 1`. Then there is a label
 `u₁' ∈ Ico 0 1` whose leaves `u ∈ Icc u₁' 1` are constant in `R` on `Icc 0 1`, with
 `0 < ρ 1 0 < ρ u₁' 0` and `ρ u₁' 0 ² < δ ²`. -/
