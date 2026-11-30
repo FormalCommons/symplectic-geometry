@@ -522,6 +522,47 @@ theorem exists_forall_jetNormAt_le_of_forall_jetNorm_le [T2Space M] [I.Boundaryl
       _ ≤ max (C₃ * B) (C₄ * B) * (k : ℝ) ^ (-1 / 2 : ℝ) := by
         gcongr; exact le_max_right _ _
 
+/-- **Global bounds give bounds in every chart, at any order.** Let `M` be Hausdorff and
+boundaryless, with the metric `σ(·, J ·)`, let `α` be a connection form and `ρ₀ > 0`. For every
+order `r` and bound `B` there is `B'` such that, for all large `k`, every section `s` of
+`PowerBundle P k` whose readings are `C^(r+1)` and whose `∂̄` readings are `C^r` at the centre of
+every chart, with `D.jetNorm k (r + 1) s ≤ B` and `D.dbarJetNorm k r s ≤ B * k ^ (-1 / 2)`
+everywhere, has, in the chart at every point `x` and at every `z` of the ball of radius `11 / 10`,
+a `C^(r+1)` reading of `(r + 1)`-jet norm at most `B'` and a `∂̄` reading of `r`-jet norm at most
+`B' * k ^ (-1 / 2)`. -/
+theorem exists_forall_jetNormAt_le_of_forall_jetNorm_le_succ [T2Space M] [I.Boundaryless]
+    [RiemannianBundle (fun x : M ↦ TangentSpace I x)]
+    (hg : ∀ (y : M) (v w : TangentSpace I y), inner ℝ v w = σ.eval₂ y v (J y w))
+    (hJ : σ.Compatible J) (hα : IsCircleConnectionForm α) (hρ₀ : 0 < ρ₀) (r : ℕ) (B : ℝ) :
+    ∃ B' : ℝ, ∀ᶠ k : ℕ in Filter.atTop, ∀ s : Π y, PowerBundle P k y,
+      (∀ y, ContDiffAt ℝ (r + 1 : ℕ) (D.reading k y s) 0 ∧
+        ContDiffAt ℝ r (D.dbarReading k y s) 0) →
+      (∀ y, D.jetNorm k (r + 1) s y ≤ B ∧ D.dbarJetNorm k r s y ≤ B * (k : ℝ) ^ (-1 / 2 : ℝ)) →
+      ∀ (x : M), ∀ z ∈ ball (0 : StdSpace ι) (11 / 10),
+        ContDiffAt ℝ (r + 1 : ℕ) (D.reading k x s) z ∧
+        jetNormAt ℝ (r + 1) (D.reading k x s) z ≤ B' ∧
+        jetNormAt ℝ r (D.dbarReading k x s) z ≤ B' * (k : ℝ) ^ (-1 / 2 : ℝ) := by
+  obtain ⟨C₃, hC₃, h₃⟩ :=
+    D.exists_forall_jetNormAt_le_jetNorm_of_mem_ball hg hJ hα hρ₀ (11 / 10) (r + 1)
+  obtain ⟨C₄, hC₄, h₄⟩ :=
+    D.exists_forall_jetNormAt_le_jetNorm_of_mem_ball hg hJ hα hρ₀ (11 / 10) r
+  refine ⟨max (C₃ * B) (C₄ * B), ?_⟩
+  filter_upwards [h₃, h₄] with k h₃ h₄ s hs hsB x z hz
+  set y := (D.chart k x).symm z
+  have hdiff : ∀ᶠ v in 𝓝 0, DifferentiableAt ℝ (D.reading k y s) v :=
+    ((hs y).1.eventually (by simp)).mono fun _ hv ↦ hv.differentiableAt (by simp)
+  obtain ⟨hc, -, hb, -⟩ := h₃ x z hz s
+  obtain ⟨-, -, -, hdb⟩ := h₄ x z hz s
+  refine ⟨hc (hs y).1, ?_, ?_⟩
+  · calc _ ≤ C₃ * D.jetNorm k (r + 1) s y := hb (hs y).1
+      _ ≤ C₃ * B := by gcongr; exact (hsB y).1
+      _ ≤ _ := le_max_left _ _
+  · calc _ ≤ C₄ * D.dbarJetNorm k r s y := hdb hdiff (hs y).2
+      _ ≤ C₄ * (B * (k : ℝ) ^ (-1 / 2 : ℝ)) := by gcongr; exact (hsB y).2
+      _ = C₄ * B * (k : ℝ) ^ (-1 / 2 : ℝ) := by ring
+      _ ≤ max (C₃ * B) (C₄ * B) * (k : ℝ) ^ (-1 / 2 : ℝ) := by
+        gcongr; exact le_max_right _ _
+
 /-- **Correcting one colour of a separated set of centres.** Let `M` be preconnected, Hausdorff and
 boundaryless, with the metric `σ(·, J ·)`, let `α` be a connection form and `ρ₀ > 0`. For every
 bound `B`, counting constant `C₀` and exponent `m` there are an exponent `p > 0`, `δ₀ > 0` and

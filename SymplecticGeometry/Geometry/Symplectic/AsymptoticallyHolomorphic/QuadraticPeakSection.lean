@@ -52,7 +52,10 @@ of its jet norms and `∂̄` jet norms in the rescaled distance, with a factor `
   `peakFunction_mul₂`.
 * `SymplecticGeometry.RescaledUnitaryCharts.reading_quadraticPeakSection`: the reading of
   `quadraticPeakSection k x w` in the chart at `x` is `quadraticPerturbation w` times the cut-off
-  Gaussian.
+  Gaussian; and
+  `RescaledUnitaryCharts.reading_sub_quadraticPeakSection_eventuallyEq`: near the points where the
+  cut-off is `1`, the reading of `s - quadraticPeakSection k x w` is the quotient of the reading
+  of `s` by the cut-off Gaussian, minus `quadraticPerturbation w`, times the Gaussian.
 * `RescaledUnitaryCharts.eventually_contDiffAt_reading_and_dbarReading_quadraticPeakSection`:
   for large `k` its readings and `∂̄` readings are smooth.
 * `SymplecticGeometry.RescaledUnitaryCharts.exists_jetNorm_quadraticPeakSection_le`,
@@ -267,6 +270,21 @@ theorem reading_quadraticPeakSection {k : ℕ} (hk : k₀ ≤ k) (x : M)
     quadraticPerturbation_apply, complexToRealEuclideanIsometry_symm_apply,
     add_mul, Finset.sum_mul]
   congr 1 <;> exact Finset.sum_congr rfl fun _ _ ↦ by ring
+
+/-- **The reading of a section corrected by a quadratic peak section.** For `k₀ ≤ k` and `z` in
+the balls of radii `ρ₀ * √k` and `k ^ (1 / 6)`, near `z` the reading of
+`s - D.quadraticPeakSection k x w` in the chart at `x` is `q - quadraticPerturbation w` of the
+complex coordinates times the Gaussian `exp (-‖·‖ ^ 2 / 4)`, for `q` the quotient of the reading
+of `s` by the cut-off Gaussian `peakFunction k`. -/
+theorem reading_sub_quadraticPeakSection_eventuallyEq {k : ℕ} (hk : k₀ ≤ k) (x : M)
+    (s : Π y, PowerBundle P k y) (w : EuclideanSpace ℂ (ι ⊕ Sym2 ι)) {z : StdSpace ι}
+    (hzρ : ‖z‖ < ρ₀ * √k) (hz6 : ‖z‖ < (k : ℝ) ^ (1 / 6 : ℝ)) :
+    D.reading k x (s - D.quadraticPeakSection k x w) =ᶠ[𝓝 z]
+      fun y ↦ (D.reading k x s y / peakFunction k y -
+        quadraticPerturbation w ((complexToRealEuclideanIsometry ι).symm y)) *
+          Real.exp (-‖y‖ ^ 2 / 4) :=
+  D.reading_sub_eventuallyEq x s ((D.reading_quadraticPeakSection hk x w).eventuallyEq_of_mem
+    (isOpen_ball.mem_nhds (mem_ball_zero_iff.2 hzρ))) hz6
 
 /-! ### Smoothness of the readings -/
 
