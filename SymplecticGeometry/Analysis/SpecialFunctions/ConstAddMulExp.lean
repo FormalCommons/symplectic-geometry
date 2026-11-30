@@ -7,7 +7,9 @@ module
 
 public import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 public import Mathlib.Analysis.Calculus.IteratedDeriv.Defs
+public import Mathlib.Analysis.Convex.Function
 import Mathlib.Analysis.Calculus.IteratedDeriv.Lemmas
+import Mathlib.Analysis.Convex.Deriv
 
 /-!
 # The functions `x ↦ κ + l exp (A x)`
@@ -22,6 +24,7 @@ increments as large as wanted between given points.
 
 * `Real.iteratedDeriv_succ_const_add_mul_exp`, `Real.deriv_const_add_mul_exp`: the derivatives.
 * `Real.strictMono_const_add_mul_exp`: strict monotonicity for `l > 0` and `A > 0`.
+* `Real.convexOn_const_add_mul_exp`: convexity for `l ≥ 0` and `A ≥ 0`.
 * `Real.mul_deriv_le_iteratedDeriv_two_const_add_mul_exp`: `C g' ≤ g''` for `C ≤ A`.
 * `Real.exists_const_add_mul_exp`: the choice of `κ` and `l` for prescribed bounds.
 -/
@@ -49,6 +52,14 @@ theorem strictMono_const_add_mul_exp (hl : 0 < l) (hA : 0 < A) :
     StrictMono fun x ↦ κ + l * exp (A * x) := fun x y hxy ↦ by
   simp only
   gcongr
+
+/-- For `l ≥ 0` and `A ≥ 0`, the function `x ↦ κ + l exp (A x)` is convex on `ℝ`. -/
+theorem convexOn_const_add_mul_exp (hl : 0 ≤ l) (hA : 0 ≤ A) :
+    ConvexOn ℝ Set.univ fun x ↦ κ + l * exp (A * x) := by
+  refine Monotone.convexOn_univ_of_deriv (by fun_prop) fun x y hxy ↦ ?_
+  simp only [deriv_const_add_mul_exp]
+  exact mul_le_mul_of_nonneg_left (exp_le_exp.2 (mul_le_mul_of_nonneg_left hxy hA))
+    (mul_nonneg hl hA)
 
 /-- For `l ≥ 0`, `A ≥ 0` and `C ≤ A`, the function `g x = κ + l exp (A x)` has `C g' ≤ g''`. -/
 theorem mul_deriv_le_iteratedDeriv_two_const_add_mul_exp {C : ℝ} (hl : 0 ≤ l) (hA : 0 ≤ A)
