@@ -8,7 +8,11 @@ module
 public import Mathlib.Topology.Algebra.Module.Equiv.Submodule
 
 /-!
-# Restricting a continuous linear map with a left inverse to a submodule
+# Continuous linear equivalences between submodules
+
+The equivalence `ContinuousLinearEquiv.ofEq p q h` between equal submodules leaves every vector
+unchanged (`ContinuousLinearEquiv.coe_ofEq_apply`), and its inverse is `ofEq q p h.symm`
+(`ContinuousLinearEquiv.ofEq_symm`), as Mathlib states for `LinearEquiv.ofEq`.
 
 A continuous linear map `f : M →L[R] M₂` with a continuous left inverse `g` restricts, on every
 submodule `p` of `M`, to a continuous linear equivalence of `p` onto its image
@@ -22,6 +26,25 @@ inverse is what the left inverse provides.
 -/
 
 public section
+
+namespace ContinuousLinearEquiv
+
+variable {R M : Type*} [Semiring R] [AddCommMonoid M] [Module R M] [TopologicalSpace M]
+  {p q : Submodule R M}
+
+/-- The equivalence `ContinuousLinearEquiv.ofEq p q h` between equal submodules leaves every
+vector of `M` unchanged. -/
+@[simp]
+theorem coe_ofEq_apply (h : p = q) (x : p) : (ofEq p q h x : M) = x :=
+  (rfl)
+
+/-- The inverse of `ContinuousLinearEquiv.ofEq p q h` is
+`ContinuousLinearEquiv.ofEq q p h.symm`. -/
+@[simp]
+theorem ofEq_symm (h : p = q) : (ofEq p q h).symm = ofEq q p h.symm :=
+  (rfl)
+
+end ContinuousLinearEquiv
 
 namespace ContinuousLinearMap
 

@@ -15,7 +15,7 @@ public import SymplecticGeometry.Geometry.Manifold.FiberBundle.MapFiber
 public import SymplecticGeometry.Geometry.Manifold.FiberBundle.Associated.Pullback.Principal
 public import Mathlib.Geometry.Manifold.Algebra.SMul
 public import SymplecticGeometry.Geometry.Manifold.Orientation.PositiveForm
-import Mathlib.Topology.Algebra.Module.Equiv.Submodule
+import SymplecticGeometry.Topology.Algebra.Module.Equiv.Submodule
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.Prod
 import SymplecticGeometry.Geometry.Manifold.FiberBundle.Associated.Chart
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.TotalSpace.MFDeriv
@@ -284,13 +284,13 @@ theorem coe_mfderivMkEquiv_apply (hn : n ≠ 0) (hv : ∀ g : G, g • v = v) {b
       ((ManifoldTotalSpace.mapFiberAtlas F _).mem_baseSet_trivAt b) p w).symm
   have he := (ManifoldTotalSpace.isContMDiff_mapFiberAtlas (n := n) (F := F)
     (E := AssociatedBundle G P F) (IB := IB) (IF := IF)).mdifferentiable_trivAt hn b
-  -- The last factor of `mfderivMkEquiv`, `ContinuousLinearEquiv.ofEq`, leaves vectors unchanged
-  -- by definition, and Mathlib states this only for `LinearEquiv.ofEq`.
   have hb := (ManifoldTotalSpace.mapFiberAtlas F (AssociatedBundle G P F)).mem_baseSet_trivAt b
   have h₁ : (mfderivMkEquiv IB IG hn hv p w).val =
       (Trivialization.mfderivFiberInclusionMapEquiv he hb (h v)
         (h.mfderivToContinuousLinearEquiv hn v w)).val :=
-    rfl
+    ContinuousLinearEquiv.coe_ofEq_apply (M := TangentSpace (IB.prod IF)
+      (ManifoldTotalSpace.homeomorph F (AssociatedBundle G P F) ⟨b, fixedPointSection G P hv b⟩))
+      (by rw [fixedPointSection_eq_mk hv p, congrFun hc v, Function.comp_apply]) _
   rw [h₁, hc, h.mfderiv_comp_diffeomorph hn]
   -- `ContinuousLinearMap.comp_apply` does not match the right side, whose tangent spaces of `F`
   -- at `v` and at `h v` agree only by definition.
