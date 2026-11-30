@@ -91,7 +91,7 @@ norm is at most `√2` on a comparison radius
 (`SymplecticGeometry.RescaledUnitaryCharts.norm_flatDelWith_quotientReading_le`), and the flat
 `∂` of `q` at `z`, for `J₀`, differs from it by at most
 `½ ‖dq_z‖ ‖J_x(z) - J₀‖`
-(`TauCeti.norm_complexLinearPart_apply_sub_complexLinearPart_apply_le`). This is the pointwise
+(`SymplecticGeometry.norm_flatDelWith_sub_flatDel_le`). This is the pointwise
 bound `SymplecticGeometry.RescaledUnitaryCharts.norm_flatDel_quotientReading_le`. The error term
 is `O(k ^ (-1/2))` where the readings of the pair have bounded `1`-jets and that of the first
 component is bounded below, which gives
