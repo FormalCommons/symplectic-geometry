@@ -732,8 +732,8 @@ theorem exists_rpow_mul_norm_zeroOnePart_powerConnection_add_basePointCorrection
   have hsd : ContDiffAt ℝ 1 (D.reading k y (s k)) 0 := (hsk y).1.of_le (by simp)
   have hcd : ContDiffAt ℝ 1 (D.reading k y (D.basePointCorrection k b r (s k))) 0 :=
     D.contDiffAt_reading_basePointCorrection hk b hr0 hrk (fun z hz ↦
-      D.contDiffAt_reading_of_chart_change hk b (closedBall_subset_ball hrk hz)
-        ((hsk _).1.of_le (by simp))) y
+      D.contDiffAt_reading_of_forall_contDiffAt_zero hk b (closedBall_subset_ball hrk hz)
+        fun x ↦ (hsk x).1.of_le (by simp)) y
   -- The rescaled `∂̄` of a sum is at most the sum of those of its terms.
   rw [← Pi.add_def, (powerConnection α k).isCovariantDerivativeOnUniv.add
     ((D.contMDiffAt_of_contDiffAt_reading hρ₀ hk hk0 hsd).mdifferentiableAt one_ne_zero)
@@ -822,13 +822,12 @@ theorem norm_dbarFunction_lt_norm_delFunction_of_mem_baseBall [T2Space M] [I.Bou
   -- The components and their corrections are `C¹` at `y`.
   have hd₁ : ContDiffAt ℝ 1 (D.reading k y fun y ↦ (s₀ k y).1) 0 := (hs₁k y).1.of_le (by simp)
   have hd₂ : ContDiffAt ℝ 1 (D.reading k y fun y ↦ (s₀ k y).2) 0 := (hs₂k y).1.of_le (by simp)
-  have hc (u : Π y, PowerBundle P k y) (hu : ∀ x, ContDiffAt ℝ ∞ (D.reading k x u) 0) :
+  have hc (u : Π y, PowerBundle P k y) (hu : ∀ x, ContDiffAt ℝ 1 (D.reading k x u) 0) :
       ContDiffAt ℝ 1 (D.reading k y (D.basePointCorrection k b r u)) 0 :=
     D.contDiffAt_reading_basePointCorrection hk b hr0 hrk (fun w hw ↦
-      D.contDiffAt_reading_of_chart_change hk b (closedBall_subset_ball hrk hw)
-        ((hu _).of_le (by simp))) y
-  have hc₁ := hc _ fun x ↦ (hs₁k x).1
-  have hc₂ := hc _ fun x ↦ (hs₂k x).1
+      D.contDiffAt_reading_of_forall_contDiffAt_zero hk b (closedBall_subset_ball hrk hw) hu) y
+  have hc₁ := hc _ fun x ↦ (hs₁k x).1.of_le (by simp)
+  have hc₂ := hc _ fun x ↦ (hs₂k x).1.of_le (by simp)
   have hm (u : Π y, PowerBundle P k y) (hu : ContDiffAt ℝ 1 (D.reading k y u) 0) :=
     (D.contMDiffAt_of_contDiffAt_reading hρ₀ hk hk0 hu).mdifferentiableAt one_ne_zero
   have hadd (u v : Π y, PowerBundle P k y) (hu : ContDiffAt ℝ 1 (D.reading k y u) 0)
