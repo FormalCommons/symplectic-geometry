@@ -18,7 +18,7 @@ public import SymplecticGeometry.Geometry.Manifold.Orientation.PositiveForm
 import Mathlib.Topology.Algebra.Module.Equiv.Submodule
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.Prod
 import SymplecticGeometry.Geometry.Manifold.FiberBundle.Associated.Chart
-import SymplecticGeometry.Geometry.Manifold.VectorBundle.ZeroSection
+import SymplecticGeometry.Geometry.Manifold.VectorBundle.TotalSpace.MFDeriv
 import SymplecticGeometry.Topology.FiberBundle.Associated.Basic
 import TauCeti.Geometry.Manifold.Diffeomorph.Basic
 import TauCeti.Geometry.Manifold.FiberBundle.Associated.Basic
