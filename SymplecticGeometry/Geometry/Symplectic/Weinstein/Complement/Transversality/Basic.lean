@@ -333,18 +333,6 @@ theorem delReading_eq_zero_iff [∀ y, Nonempty (P y)] (hα : IsCircleConnection
       LinearIsometryEquiv.map_eq_zero_iff] at hv
     rw [hv, zero_apply]
 
-omit [DecidableEq ι] [∀ x, MulAction Circleᵐᵒᵖ (P x)] [PrincipalBundle Circle P] in
-/-- At the centre of the chart at `x` the structure pushed forward by the chart is `J₀`, so for
-`k₀ ≤ k` the model `∂` for it agrees there with the model `∂` for `J₀`
-(`SymplecticGeometry.modelDel`). -/
-theorem modelDelWith_chartPushforward_zero {k : ℕ} (hk : k₀ ≤ k) (x : M)
-    (f : StdSpace ι → ℂ) :
-    modelDelWith (J.chartPushforward (D.chart k x).toOpenPartialHomeomorph) f 0 =
-      modelDel f 0 := by
-  have hJ : J.chartPushforward (D.chart k x).toOpenPartialHomeomorph 0 = stdComplexStructureCLM ι :=
-    D.chartPushforward_zero_eq hk x
-  rw [modelDelWith_def, modelDel_def, modelDelWith_def, hJ]
-
 /-- **The reading of `∂ s` at the centre as an operator norm.** For `k₀ ≤ k`, the norm of the
 reading of `∂ s` in the chart centred at `x`, at `0`, is the operator norm of the model `∂` for
 `J₀` (`SymplecticGeometry.modelDel`) of the reading of `s` at `0`: at `0` the structure pushed
