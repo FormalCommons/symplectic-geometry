@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import Mathlib.Analysis.Calculus.ContDiff.Comp
+public import Mathlib.Analysis.Calculus.IteratedDeriv.Defs
 public import Mathlib.Analysis.Convex.Deriv
 public import Mathlib.Analysis.InnerProductSpace.Basic
 import Mathlib.Analysis.InnerProductSpace.Calculus
@@ -27,8 +28,12 @@ the differential of `ψ` does not shrink vectors and `‖ψ u - c‖` times the 
 derivative of `ψ` stays below `1`: its second derivative along `v` is
 `2 ‖Dψ v‖ ^ 2 + 2 ⟪ψ u - c, D²ψ v v⟫`.
 
-Finally, a real function that is convex on `[x, ∞)` and has a positive right derivative at `x`
+A real function that is convex on `[x, ∞)` and has a positive right derivative at `x`
 tends to `∞` at `∞`, since there it lies above its tangent line at `x`.
+
+A real function convex on `S` and differentiable on the interior of `S` has a nonnegative second
+derivative there, since its derivative is monotone on the interior (Mathlib's
+`ConvexOn.monotoneOn_deriv`).
 
 ## Main results
 
@@ -36,6 +41,8 @@ tends to `∞` at `∞`, since there it lies above its tangent line at `x`.
 * `ContDiffOn.strictConvexOn_norm_sub_sq`.
 * `ConvexOn.tendsto_atTop_of_hasDerivWithinAt_Ioi_pos`: a convex function with a positive right
   derivative at a point tends to `∞` at `∞`.
+* `ConvexOn.iteratedDeriv_two_nonneg`: a differentiable convex function has a nonnegative second
+  derivative.
 
 The first proof adapts that of Tau Ceti's `TauCeti.convexOn_of_hasFDerivAt_gradient` (convexity
 from a nonnegative Hessian along segments) to strict convexity, with the second derivative along
@@ -150,3 +157,12 @@ theorem ConvexOn.tendsto_atTop_of_hasDerivWithinAt_Ioi_pos {f : ℝ → ℝ} {x 
   rw [slope_def_field, le_div_iff₀ (sub_pos.2 hy)] at h
   simp only [id, ← sub_eq_add_neg]
   linarith
+
+/-- The second derivative of a real function that is convex on `S` and differentiable on the
+interior of `S` is nonnegative at every point of the interior of `S`. -/
+theorem ConvexOn.iteratedDeriv_two_nonneg {S : Set ℝ} {f : ℝ → ℝ} {x : ℝ}
+    (hfc : ConvexOn ℝ S f) (hf : ∀ y ∈ interior S, DifferentiableAt ℝ f y)
+    (hx : x ∈ interior S) : 0 ≤ iteratedDeriv 2 f x := by
+  have hmono := (hfc.subset interior_subset hfc.1.interior).monotoneOn_deriv hf
+  rw [iteratedDeriv_succ, iteratedDeriv_one, ← derivWithin_of_isOpen isOpen_interior hx]
+  exact hmono.derivWithin_nonneg
