@@ -1069,6 +1069,16 @@ theorem ruledSurfaceAtlas_def :
     (OnePoint ℂ)) :=
   (rfl)
 
+/-- The ruled surface is Hausdorff, being the total space of an atlas over the Hausdorff surface
+`S` with the Hausdorff fibre `OnePoint ℂ`. -/
+instance : T2Space (ruledSurface S) :=
+  (ruledSurfaceAtlas S).t2Space
+
+/-- The ruled surface is compact: its projection onto the compact surface `S` is proper, since its
+fibre `OnePoint ℂ` is compact. -/
+instance : CompactSpace (ruledSurface S) :=
+  (ruledSurfaceAtlas S).isProperMap_proj.compactSpace
+
 /-- The atlas of the ruled surface is smooth. -/
 theorem isContMDiff_ruledSurfaceAtlas :
     (ruledSurfaceAtlas S).IsContMDiff ∞ (𝓡 2) 𝓘(ℝ, ℂ) ((𝓡 2).prod 𝓘(ℝ, ℂ)) := by
