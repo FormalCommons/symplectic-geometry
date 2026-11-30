@@ -503,7 +503,7 @@ theorem mfderiv_linearEquiv_apply_adjointContinuousLinearMap (rep : G →* V ≃
   let : MulAction G V := MulAction.compHom V rep
   have : ContMDiffSMul I 𝓘(ℝ, V) 1 G V := ⟨hrep⟩
   -- `rep g` is a continuous linear map, since the action is continuous.
-  let L : V →L[ℝ] V := ⟨(rep g).toLinearMap, hrep.continuous.comp (Continuous.prodMk_right g)⟩
+  let L : V →L[ℝ] V := ⟨(rep g).toLinearMap, hrep.continuous.curry_right⟩
   have hL : ⇑L = rep g := by rw [ContinuousLinearMap.coe_mk', LinearEquiv.coe_coe]
   have h := mfderiv_smul_fundamentalVectorField (I' := 𝓘(ℝ, V)) g ξ (rep g⁻¹ v)
   simp only [fundamentalVectorField_apply, MulAction.compHom_smul_def, LinearEquiv.smul_def] at h

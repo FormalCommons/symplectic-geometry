@@ -253,9 +253,7 @@ theorem cylinderCurve_eq_of_le_bendRadius (w : ℝ) (c V : ℝ → ℝ) {Q P S R
     {u R : ℝ} (hQ : Q R = 0) (hP : Set.EqOn P 0 (Set.Iic 0)) (hS : Set.EqOn S 0 (Set.Iic 0))
     (hR : R ≤ R_p u) (hRs : R ≤ R_s u) :
     cylinderCurve w c V Q (cylinderProfile P S R_p R_s) u R = c u :=
-  cylinderCurve_eq_of_eq_zero w c V hQ <| by
-    rw [cylinderProfile_def]
-    exact cylinderProfile_eq_zero_of_le hP hS hR hRs
+  cylinderCurve_eq_of_eq_zero w c V hQ (cylinderProfile_eq_zero_of_le hP hS hR hRs)
 
 /-- Where the step `V u` vanishes, the curve is `c u + smoothedMin w (Q R + w) (P u R)`. -/
 theorem cylinderCurve_eq_of_step_eq_zero {w : ℝ} (hw : 0 < w) (c : ℝ → ℝ) {V Q : ℝ → ℝ}

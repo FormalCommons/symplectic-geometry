@@ -103,8 +103,7 @@ radii `R_q = 8 (r₀ + 2 δ)`, `C_L = 6 R_q`, `R_T = 5 R_q`, and a height
   `0 < w_R ≤ δ / 100`;
 * heights `u₀ + η < u_V < u_T < u₃`;
 * the profile `Q` of `exists_cylinderLeafProfile` for `R_q`, `C_L` and `M₀`;
-* the bend profile `P`, with its end `a`, of `exists_bendProfile`, without its nonnegativity,
-  which follows from `P = 0` on `(-∞, 0]` and its monotonicity;
+* the bend profile `P`, with its end `a`, of `exists_bendProfile`;
 * the slope step `S` of `exists_cylinderSlopeStep` from `s₀ = 7 / 4` to `M₀`;
 * the bend radius `R₀` of `exists_cylinderBendRadius` from `R_q` (up to `u_V`) to `R_T` (from
   `u_T` on), such that `smoothedMax w_R (R₀ u) (R_a u - a) = R₀ u` for `u ≤ u_T`;
@@ -169,7 +168,7 @@ theorem exists_cylinderLeafData {δ r₀ u₀ u₃ u₃' u₂ M₀ R_q C_L R_T :
   -- The profiles.
   obtain ⟨Q, hQ⟩ := exists_cylinderLeafProfile (R_q := R_q) (C_L := C_L) (M₀ := M₀) (by linarith)
     (by rw [hC_L]; linarith) hδ (by linarith)
-  obtain ⟨P, a, hP, hP0, hPm, -, hdPm, hdP0, hdPa, ha₀, haδ, hPa₁, hPa₂, hddP⟩ :=
+  obtain ⟨P, a, hP, hP0, hPm, hdPm, hdP0, hdPa, ha₀, haδ, hPa₁, hPa₂, hddP⟩ :=
     exists_bendProfile hδ
   obtain ⟨S, hS⟩ := exists_cylinderSlopeStep (M₀ := M₀) (s₀ := 7 / 4) hδ (by linarith)
   obtain ⟨R₀, hR₀, hR₀m, hR₀V, hR₀T, hR₀I⟩ :=

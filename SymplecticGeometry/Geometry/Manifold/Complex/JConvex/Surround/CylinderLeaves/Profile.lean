@@ -85,7 +85,7 @@ bend profile `SymplecticGeometry.exists_bendProfile`.
   where the slope of `g` is at most that of `P_u` (`monotoneOn_sub_of_deriv_le`).
 * `SymplecticGeometry.deriv_le_deriv_cylinderProfile`: past `R_p u + a`, the slope of `P_u` is at
   least that of `Q`, as `S` reaches its full slope before `C_L + δ`.
-* `SymplecticGeometry.sub_le_cylinderProfile`: when `R_p u = R_q`, `P_u ≥ Q - ε` everywhere, for
+* `SymplecticGeometry.sub_le_cylinderProfile`: `P_u ≥ Q - ε` everywhere, for
   `ε ≥ a ^ 2 / (4 R_q)`: up to `R_q + a` as `Q ≤ ε` there, and beyond by the slope comparison.
 
 ## References
@@ -279,132 +279,138 @@ theorem monotone_cylinderProfile {P S R_p R_s : ℝ → ℝ} (hP : Monotone P) (
   exact (hP.comp fun _ _ h ↦ sub_le_sub_right h (R_p u)).add
     (hS.comp fun _ _ h ↦ sub_le_sub_right h (R_s u))
 
-/-- Where `S` vanishes on `(-∞, 0]`, the profile `P (R - R_p) + S (R - R_s)` is `P (R - R_p)` for
-`R ≤ R_s`. -/
-theorem cylinderProfile_eq_of_le {P S : ℝ → ℝ} {R_p R_s R : ℝ} (hS : EqOn S 0 (Iic 0))
-    (hRs : R ≤ R_s) : P (R - R_p) + S (R - R_s) = P (R - R_p) := by
+/-- Where `S` vanishes on `(-∞, 0]`, the profile `cylinderProfile P S R_p R_s u` is
+`R ↦ P (R - R_p u)` for `R ≤ R_s u`. -/
+theorem cylinderProfile_eq_of_le {P S R_p R_s : ℝ → ℝ} {u R : ℝ} (hS : EqOn S 0 (Iic 0))
+    (hRs : R ≤ R_s u) : cylinderProfile P S R_p R_s u R = P (R - R_p u) := by
+  simp only [cylinderProfile_def]
   rw [hS (mem_Iic.2 (by linarith)), Pi.zero_apply, add_zero]
 
-/-- Where `S` vanishes on `(-∞, 0]`, the profile `R' ↦ P (R' - R_p) + S (R' - R_s)` agrees with
-`R' ↦ P (R' - R_p)` near each `R < R_s`. -/
-theorem cylinderProfile_eventuallyEq_of_lt {P S : ℝ → ℝ} {R_p R_s R : ℝ}
-    (hS : EqOn S 0 (Iic 0)) (hRs : R < R_s) :
-    (fun R' ↦ P (R' - R_p) + S (R' - R_s)) =ᶠ[𝓝 R] fun R' ↦ P (R' - R_p) := by
+/-- Where `S` vanishes on `(-∞, 0]`, the profile `cylinderProfile P S R_p R_s u` agrees with
+`R' ↦ P (R' - R_p u)` near each `R < R_s u`. -/
+theorem cylinderProfile_eventuallyEq_of_lt {P S R_p R_s : ℝ → ℝ} {u R : ℝ}
+    (hS : EqOn S 0 (Iic 0)) (hRs : R < R_s u) :
+    cylinderProfile P S R_p R_s u =ᶠ[𝓝 R] fun R' ↦ P (R' - R_p u) := by
   filter_upwards [Iio_mem_nhds hRs] with R' hR'
   exact cylinderProfile_eq_of_le hS (mem_Iio.1 hR').le
 
 /-- Where `S` vanishes on `(-∞, 0]`, the `R`-derivative of the profile
-`P (R - R_p) + S (R - R_s)` at `R < R_s` is `P' (R - R_p)`. -/
-theorem deriv_cylinderProfile_of_lt {P S : ℝ → ℝ} {R_p R_s R : ℝ} (hS : EqOn S 0 (Iic 0))
-    (hRs : R < R_s) :
-    deriv (fun R' ↦ P (R' - R_p) + S (R' - R_s)) R = deriv P (R - R_p) := by
+`cylinderProfile P S R_p R_s u` at `R < R_s u` is `P' (R - R_p u)`. -/
+theorem deriv_cylinderProfile_of_lt {P S R_p R_s : ℝ → ℝ} {u R : ℝ} (hS : EqOn S 0 (Iic 0))
+    (hRs : R < R_s u) : deriv (cylinderProfile P S R_p R_s u) R = deriv P (R - R_p u) := by
   rw [(cylinderProfile_eventuallyEq_of_lt hS hRs).deriv_eq, deriv_comp_sub_const]
 
 /-- Where `S` vanishes on `(-∞, 0]`, the second `R`-derivative of the profile
-`P (R - R_p) + S (R - R_s)` at `R < R_s` is `P'' (R - R_p)`. -/
-theorem iteratedDeriv_two_cylinderProfile_of_lt {P S : ℝ → ℝ} {R_p R_s R : ℝ}
-    (hS : EqOn S 0 (Iic 0)) (hRs : R < R_s) :
-    iteratedDeriv 2 (fun R' ↦ P (R' - R_p) + S (R' - R_s)) R = deriv (deriv P) (R - R_p) := by
+`cylinderProfile P S R_p R_s u` at `R < R_s u` is `P'' (R - R_p u)`. -/
+theorem iteratedDeriv_two_cylinderProfile_of_lt {P S R_p R_s : ℝ → ℝ} {u R : ℝ}
+    (hS : EqOn S 0 (Iic 0)) (hRs : R < R_s u) :
+    iteratedDeriv 2 (cylinderProfile P S R_p R_s u) R = deriv (deriv P) (R - R_p u) := by
   rw [(cylinderProfile_eventuallyEq_of_lt hS hRs).iteratedDeriv_eq, iteratedDeriv_comp_sub_const,
     iteratedDeriv_two]
 
 /-- For `P` nondecreasing and `S` vanishing on `(-∞, 0]`, the profile
-`P (R - R_p) + S (R - R_s)` is at most `P a` when `R ≤ R_p + a` and `R ≤ R_s`. -/
-theorem cylinderProfile_le_of_le_add {P S : ℝ → ℝ} {a R_p R_s R : ℝ} (hP : Monotone P)
-    (hS : EqOn S 0 (Iic 0)) (hR : R ≤ R_p + a) (hRs : R ≤ R_s) :
-    P (R - R_p) + S (R - R_s) ≤ P a := by
+`cylinderProfile P S R_p R_s u R` is at most `P a` when `R ≤ R_p u + a` and `R ≤ R_s u`. -/
+theorem cylinderProfile_le_of_le_add {P S R_p R_s : ℝ → ℝ} {a u R : ℝ} (hP : Monotone P)
+    (hS : EqOn S 0 (Iic 0)) (hR : R ≤ R_p u + a) (hRs : R ≤ R_s u) :
+    cylinderProfile P S R_p R_s u R ≤ P a := by
   rw [cylinderProfile_eq_of_le hS hRs]
   exact hP (by linarith)
 
-/-- For `P` nonnegative and `S` vanishing on `(-∞, 0]`, the profile `P (R - R_p) + S (R - R_s)` is
-nonnegative when `R ≤ R_s`. -/
-theorem cylinderProfile_nonneg_of_le {P S : ℝ → ℝ} {R_p R_s R : ℝ} (hP : ∀ x, 0 ≤ P x)
-    (hS : EqOn S 0 (Iic 0)) (hRs : R ≤ R_s) : 0 ≤ P (R - R_p) + S (R - R_s) := by
+/-- For `P` nonnegative and `S` vanishing on `(-∞, 0]`, the profile
+`cylinderProfile P S R_p R_s u R` is nonnegative when `R ≤ R_s u`. -/
+theorem cylinderProfile_nonneg_of_le {P S R_p R_s : ℝ → ℝ} {u R : ℝ} (hP : ∀ x, 0 ≤ P x)
+    (hS : EqOn S 0 (Iic 0)) (hRs : R ≤ R_s u) : 0 ≤ cylinderProfile P S R_p R_s u R := by
   rw [cylinderProfile_eq_of_le hS hRs]
   exact hP _
 
-/-- Where `P` and `S` vanish on `(-∞, 0]`, the profile `P (R - R_p) + S (R - R_s)` vanishes for
-`R ≤ R_p` and `R ≤ R_s`. -/
-theorem cylinderProfile_eq_zero_of_le {P S : ℝ → ℝ} {R_p R_s R : ℝ} (hP0 : EqOn P 0 (Iic 0))
-    (hS : EqOn S 0 (Iic 0)) (hR : R ≤ R_p) (hRs : R ≤ R_s) : P (R - R_p) + S (R - R_s) = 0 := by
-  simp [hP0 (mem_Iic.2 (by linarith : R - R_p ≤ 0)), hS (mem_Iic.2 (by linarith : R - R_s ≤ 0))]
+/-- Where `P` and `S` vanish on `(-∞, 0]`, the profile `cylinderProfile P S R_p R_s u R` vanishes
+for `R ≤ R_p u` and `R ≤ R_s u`. -/
+theorem cylinderProfile_eq_zero_of_le {P S R_p R_s : ℝ → ℝ} {u R : ℝ} (hP0 : EqOn P 0 (Iic 0))
+    (hS : EqOn S 0 (Iic 0)) (hR : R ≤ R_p u) (hRs : R ≤ R_s u) :
+    cylinderProfile P S R_p R_s u R = 0 := by
+  rw [cylinderProfile_eq_of_le hS hRs, hP0 (mem_Iic.2 (by linarith)), Pi.zero_apply]
 
 /-- If `P` is differentiable, vanishes on `(-∞, 0]` and has slope at most `s`, and `S` vanishes on
-`(-∞, 0]`, then for `R_p ≤ R ≤ R_s` the profile `P (R - R_p) + S (R - R_s)` is at most
-`s (R - R_p)`. -/
-theorem cylinderProfile_le_mul_sub {P S : ℝ → ℝ} {s R_p R_s R : ℝ} (hP : Differentiable ℝ P)
-    (hP0 : EqOn P 0 (Iic 0)) (hP' : ∀ x, deriv P x ≤ s) (hS : EqOn S 0 (Iic 0)) (hR : R_p ≤ R)
-    (hRs : R ≤ R_s) : P (R - R_p) + S (R - R_s) ≤ s * (R - R_p) := by
-  have h := image_sub_le_mul_sub_of_deriv_le hP hP' (show (0 : ℝ) ≤ R - R_p by linarith)
+`(-∞, 0]`, then for `R_p u ≤ R ≤ R_s u` the profile `cylinderProfile P S R_p R_s u R` is at most
+`s (R - R_p u)`. -/
+theorem cylinderProfile_le_mul_sub {P S R_p R_s : ℝ → ℝ} {s u R : ℝ} (hP : Differentiable ℝ P)
+    (hP0 : EqOn P 0 (Iic 0)) (hP' : ∀ x, deriv P x ≤ s) (hS : EqOn S 0 (Iic 0)) (hR : R_p u ≤ R)
+    (hRs : R ≤ R_s u) : cylinderProfile P S R_p R_s u R ≤ s * (R - R_p u) := by
+  have h := image_sub_le_mul_sub_of_deriv_le hP hP' (show (0 : ℝ) ≤ R - R_p u by linarith)
   rw [hP0 (mem_Iic.2 le_rfl), Pi.zero_apply, sub_zero, sub_zero] at h
   rw [cylinderProfile_eq_of_le hS hRs]
   exact h
 
 /-- **The profile below `Q`.** Let `P` be differentiable, vanish on `(-∞, 0]` and have slope at
 most `s ≥ 1 / 2`, let `S` vanish on `(-∞, 0]`, and let `Q` be nonnegative with
-`(x - 3 R_q) / 2 ≤ Q x`. If `s (R_x - R_p) ≤ (R_x - 3 R_q) / 2`, then
-`P (R - R_p) + S (R - R_s) ≤ Q R` for `R ≤ R_x` and `R ≤ R_s`. -/
-theorem cylinderProfile_le_of_le {P S Q : ℝ → ℝ} {s R_p R_q R_s R_x R : ℝ}
+`(x - 3 R_q) / 2 ≤ Q x`. If `s (R_x - R_p u) ≤ (R_x - 3 R_q) / 2`, then
+`cylinderProfile P S R_p R_s u R ≤ Q R` for `R ≤ R_x` and `R ≤ R_s u`. -/
+theorem cylinderProfile_le_of_le {P S Q R_p R_s : ℝ → ℝ} {s R_q R_x u R : ℝ}
     (hP : Differentiable ℝ P)
     (hP0 : EqOn P 0 (Iic 0)) (hP' : ∀ x, deriv P x ≤ s) (hs : 1 / 2 ≤ s) (hS : EqOn S 0 (Iic 0))
     (hQ : ∀ x, (x - 3 * R_q) / 2 ≤ Q x) (hQ0 : ∀ x, 0 ≤ Q x)
-    (hx : s * (R_x - R_p) ≤ (R_x - 3 * R_q) / 2) (hR : R ≤ R_x) (hRs : R ≤ R_s) :
-    P (R - R_p) + S (R - R_s) ≤ Q R := by
-  rcases le_total R R_p with h | h
+    (hx : s * (R_x - R_p u) ≤ (R_x - 3 * R_q) / 2) (hR : R ≤ R_x) (hRs : R ≤ R_s u) :
+    cylinderProfile P S R_p R_s u R ≤ Q R := by
+  rcases le_total R (R_p u) with h | h
   · rw [cylinderProfile_eq_zero_of_le hP0 hS h hRs]
     exact hQ0 R
   · refine (cylinderProfile_le_mul_sub hP hP0 hP' hS h hRs).trans (le_trans ?_ (hQ R))
-    -- `s (R - R_p) - (R - 3 R_q) / 2` is nondecreasing in `R`, as `s ≥ 1 / 2`.
+    -- `s (R - R_p u) - (R - 3 R_q) / 2` is nondecreasing in `R`, as `s ≥ 1 / 2`.
     nlinarith [mul_nonneg (sub_nonneg.2 hs) (sub_nonneg.2 hR)]
 
-/-- The `R`-derivative of the profile `P (R - R_p) + S (R - R_s)`. -/
-theorem hasDerivAt_cylinderProfile {P S : ℝ → ℝ} {R_p R_s R : ℝ}
-    (hP : DifferentiableAt ℝ P (R - R_p)) (hS : DifferentiableAt ℝ S (R - R_s)) :
-    HasDerivAt (fun R ↦ P (R - R_p) + S (R - R_s)) (deriv P (R - R_p) + deriv S (R - R_s)) R :=
-  (hP.hasDerivAt.comp_sub_const R R_p).add (hS.hasDerivAt.comp_sub_const R R_s)
+/-- The `R`-derivative of the profile `cylinderProfile P S R_p R_s u`. -/
+theorem hasDerivAt_cylinderProfile {P S R_p R_s : ℝ → ℝ} {u R : ℝ}
+    (hP : DifferentiableAt ℝ P (R - R_p u)) (hS : DifferentiableAt ℝ S (R - R_s u)) :
+    HasDerivAt (cylinderProfile P S R_p R_s u) (deriv P (R - R_p u) + deriv S (R - R_s u)) R := by
+  rw [cylinderProfile_def]
+  exact (hP.hasDerivAt.comp_sub_const R (R_p u)).add (hS.hasDerivAt.comp_sub_const R (R_s u))
 
-/-- The profile `P (R - R_p) + S (R - R_s)` minus a curve `g` is monotone on a convex set `D`
+/-- The profile `cylinderProfile P S R_p R_s u` minus a curve `g` is monotone on a convex set `D`
 on which `g` is continuous, and on whose interior `g` is differentiable with slope at most that
 of the profile. -/
-theorem monotoneOn_cylinderProfile_sub {P S g : ℝ → ℝ} {R_p R_s : ℝ} {D : Set ℝ}
+theorem monotoneOn_cylinderProfile_sub {P S g R_p R_s : ℝ → ℝ} {u : ℝ} {D : Set ℝ}
     (hP : Differentiable ℝ P) (hS : Differentiable ℝ S) (hD : Convex ℝ D)
     (hg : ContinuousOn g D) (hg' : DifferentiableOn ℝ g (interior D))
-    (hdg : ∀ x ∈ interior D, deriv g x ≤ deriv P (x - R_p) + deriv S (x - R_s)) :
-    MonotoneOn (fun R ↦ P (R - R_p) + S (R - R_s) - g R) D := by
-  have hf x := hasDerivAt_cylinderProfile (R_p := R_p) (R_s := R_s) (R := x) (hP _) (hS _)
+    (hdg : ∀ x ∈ interior D, deriv g x ≤ deriv P (x - R_p u) + deriv S (x - R_s u)) :
+    MonotoneOn (fun R ↦ cylinderProfile P S R_p R_s u R - g R) D := by
+  have hf x := hasDerivAt_cylinderProfile (R_p := R_p) (R_s := R_s) (u := u) (R := x) (hP _) (hS _)
   exact monotoneOn_sub_of_deriv_le hD (fun x _ ↦ (hf x).continuousAt.continuousWithinAt)
     (fun x _ ↦ (hf x).differentiableAt.differentiableWithinAt) hg hg' fun x hx ↦
       (hf x).deriv ▸ hdg x hx
 
-/-- Past `R_p + a`, the slope of the profile `P (R - R_p) + S (R - R_s)` is at least that of `Q`,
-when `P` has slope `s₀` on `[a, ∞)`, `S` has nonnegative slope that is `M₀ - s₀` on `[δ / 5, ∞)`,
-the slope of `Q` is monotone, at most `s₀` at `C_L + δ` and `M₀` on `[C_L + 2 δ, ∞)`, and
-`R_s + δ / 5 ≤ C_L + δ`. -/
-theorem deriv_le_deriv_cylinderProfile {P S Q : ℝ → ℝ} {a δ C_L M₀ s₀ R_p R_s R : ℝ}
+/-- Past `R_p u + a`, the slope of the profile `cylinderProfile P S R_p R_s u` is at least that of
+`Q`, when `P` has slope `s₀` on `[a, ∞)`, `S` has nonnegative slope that is `M₀ - s₀` on
+`[δ / 5, ∞)`, the slope of `Q` is monotone, at most `s₀` at `C_L + δ` and `M₀` on
+`[C_L + 2 δ, ∞)`, and `R_s u + δ / 5 ≤ C_L + δ`. -/
+theorem deriv_le_deriv_cylinderProfile {P S Q R_p R_s : ℝ → ℝ} {a δ C_L M₀ s₀ u R : ℝ}
     (hP : Differentiable ℝ P) (hS : Differentiable ℝ S) (hP' : EqOn (deriv P) (fun _ ↦ s₀) (Ici a))
     (hS0 : ∀ x, 0 ≤ deriv S x) (hS' : EqOn (deriv S) (fun _ ↦ M₀ - s₀) (Ici (δ / 5)))
     (hQm : Monotone (deriv Q)) (hQ1 : deriv Q (C_L + δ) ≤ s₀)
-    (hQM : EqOn (deriv Q) (fun _ ↦ M₀) (Ici (C_L + 2 * δ))) (hRs : R_s + δ / 5 ≤ C_L + δ)
-    (hR : R_p + a ≤ R) :
-    deriv Q R ≤ deriv (fun R ↦ P (R - R_p) + S (R - R_s)) R := by
-  rw [(hasDerivAt_cylinderProfile (hP _) (hS _)).deriv, hP' (show a ≤ R - R_p by linarith)]
+    (hQM : EqOn (deriv Q) (fun _ ↦ M₀) (Ici (C_L + 2 * δ))) (hRs : R_s u + δ / 5 ≤ C_L + δ)
+    (hR : R_p u + a ≤ R) :
+    deriv Q R ≤ deriv (cylinderProfile P S R_p R_s u) R := by
+  rw [(hasDerivAt_cylinderProfile (hP _) (hS _)).deriv, hP' (show a ≤ R - R_p u by linarith)]
   rcases le_total R (C_L + δ) with hRC | hRC
-  · linarith [hQm hRC, hS0 (R - R_s)]
+  · linarith [hQm hRC, hS0 (R - R_s u)]
   · -- `deriv Q` is at most its value `M₀` at `max R (C_L + 2 δ)`, since it is monotone.
-    rw [hS' (show δ / 5 ≤ R - R_s by linarith)]
+    rw [hS' (show δ / 5 ≤ R - R_s u by linarith)]
     linarith [hQm (le_max_left R (C_L + 2 * δ)), hQM (le_max_right R (C_L + 2 * δ))]
 
 /-- If `P` and `S` are nonnegative, `Q` vanishes on `(-∞, R_q]`, `Q x ≤ (x - R_q) ^ 2 / (4 R_q)`
-on `[R_q, R_q + a]` with `a ^ 2 / (4 R_q) ≤ ε`, and the slope of `Q` is at most that of the
-profile `P (R - R_q) + S (R - R_s)` on `[R_q + a, ∞)`, then that profile is at least `Q - ε`
-everywhere. -/
-theorem sub_le_cylinderProfile {P S Q : ℝ → ℝ} {a ε R_q R_s : ℝ} (hP : Differentiable ℝ P)
+on `[R_q, R_q + a]` with `a ^ 2 / (4 R_q) ≤ ε`, and the slope of `Q` is at most
+that of the profile `cylinderProfile P S R_p R_s u` on `[R_q + a, ∞)`, then that profile is at
+least `Q - ε` everywhere. -/
+theorem sub_le_cylinderProfile {P S Q R_p R_s : ℝ → ℝ} {a ε R_q u : ℝ} (hP : Differentiable ℝ P)
     (hS : Differentiable ℝ S) (hQ : Differentiable ℝ Q) (hP0 : ∀ x, 0 ≤ P x) (hS0 : ∀ x, 0 ≤ S x)
-    (hRq : 0 < R_q) (haε : a ^ 2 / (4 * R_q) ≤ ε) (hQ0 : EqOn Q (fun _ ↦ 0) (Iic R_q))
+    (hRq : 0 < R_q) (haε : a ^ 2 / (4 * R_q) ≤ ε)
+    (hQ0 : EqOn Q (fun _ ↦ 0) (Iic R_q))
     (hQq : ∀ x ∈ Icc R_q (R_q + a), Q x ≤ (x - R_q) ^ 2 / (4 * R_q))
-    (hQ' : ∀ x, R_q + a ≤ x → deriv Q x ≤ deriv (fun R ↦ P (R - R_q) + S (R - R_s)) x) (R : ℝ) :
-    Q R - ε ≤ P (R - R_q) + S (R - R_s) := by
+    (hQ' : ∀ x, R_q + a ≤ x → deriv Q x ≤ deriv (cylinderProfile P S R_p R_s u) x) (R : ℝ) :
+    Q R - ε ≤ cylinderProfile P S R_p R_s u R := by
   have hε : 0 ≤ ε := (by positivity : 0 ≤ a ^ 2 / (4 * R_q)).trans haε
+  have hf0 x : 0 ≤ cylinderProfile P S R_p R_s u x := by
+    rw [cylinderProfile_def]
+    exact add_nonneg (hP0 _) (hS0 _)
   -- Up to `R_q + a`, `Q` is at most `ε` and the profile is nonnegative.
   have hle : ∀ x ≤ R_q + a, Q x ≤ ε := fun x hx ↦ by
     rcases le_total x R_q with hxq | hxq
@@ -413,18 +419,16 @@ theorem sub_le_cylinderProfile {P S Q : ℝ → ℝ} {a ε R_q R_s : ℝ} (hP : 
       gcongr
       nlinarith
   rcases le_total R (R_q + a) with hR | hR
-  · linarith [hle R hR, hP0 (R - R_q), hS0 (R - R_s)]
+  · linarith [hle R hR, hf0 R]
   -- Beyond `R_q + a`, the profile minus `Q` is nondecreasing.
-  have hf : Differentiable ℝ fun R ↦ P (R - R_q) + S (R - R_s) := by fun_prop
-  set f := fun R ↦ P (R - R_q) + S (R - R_s)
-  have hg : MonotoneOn (fun x ↦ f x - Q x) (Ici (R_q + a)) :=
+  have hf : Differentiable ℝ (cylinderProfile P S R_p R_s u) := fun x ↦
+    (hasDerivAt_cylinderProfile (hP _) (hS _)).differentiableAt
+  have hg : MonotoneOn (fun x ↦ cylinderProfile P S R_p R_s u x - Q x) (Ici (R_q + a)) :=
     monotoneOn_sub_of_deriv_le (convex_Ici _) hf.continuous.continuousOn hf.differentiableOn
       hQ.continuous.continuousOn hQ.differentiableOn fun x hx ↦
         hQ' x (by rw [interior_Ici] at hx; exact hx.le)
   have := hg (mem_Ici.2 le_rfl) hR hR
-  have h0 : 0 ≤ f (R_q + a) := add_nonneg (hP0 _) (hS0 _)
-  simp only [f] at this h0 ⊢
-  linarith [hle (R_q + a) le_rfl]
+  linarith [hle (R_q + a) le_rfl, hf0 (R_q + a)]
 
 end SymplecticGeometry
 

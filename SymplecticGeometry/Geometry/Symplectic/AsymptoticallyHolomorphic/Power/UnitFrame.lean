@@ -73,6 +73,9 @@ point, gives `D_k s x v = (dρ_x v + i ρ(x) β_x v) • u x`
 * `SymplecticGeometry.contMDiff_inv_norm_smul_and_norm_eq_one`: a smooth section `s` with no
   zero gives the smooth section `‖s‖⁻¹ • s` of norm one.
 * `SymplecticGeometry.connectionCovector_neg`: `u` and `-u` have the same connection covector.
+* `SymplecticGeometry.connectionCovector_smul_of_eventuallyEq_one_or_neg_one`: `u` and `c • u`
+  have the same connection covector, for a real function `c` that is `1` near the point, or
+  `-1` near it.
 * `SymplecticGeometry.powerConnection_eq_I_mul_connectionCovector_smul`: on a section `u` of
   norm one near `y`, `D_k u y v = (i β_y v) • u y` for `β_y = connectionCovector α k u y`.
 * `SymplecticGeometry.connectionCovector_apply_eq_frame`: the form `⟪i s, D_k s⟫` in a
@@ -168,6 +171,36 @@ theorem connectionCovector_neg (u : Π y, PowerBundle P k y) (y : B) :
     connectionCovector α k (-u) y = connectionCovector α k u y := by
   ext v
   simp [connectionCovector_apply]
+
+/-- The connection covector at `y` of a section differentiable at `y` depends only on the germ of
+the section at `y`. -/
+theorem connectionCovector_congr_of_eventuallyEq {u u' : Π y, PowerBundle P k y} {y : B}
+    (hu : MDifferentiableAt IB (IB.prod 𝓘(ℝ, PowerModel k))
+      (fun z ↦ TotalSpace.mk' (PowerModel k) z (u z)) y)
+    (h : u =ᶠ[𝓝 y] u') :
+    connectionCovector α k u y = connectionCovector α k u' y := by
+  have hu' : MDifferentiableAt IB (IB.prod 𝓘(ℝ, PowerModel k))
+      (fun z ↦ TotalSpace.mk' (PowerModel k) z (u' z)) y :=
+    hu.congr_of_eventuallyEq <| h.mono fun z hz ↦
+      congrArg (TotalSpace.mk' (PowerModel k) z) hz.symm
+  rw [connectionCovector_def, connectionCovector_def, h.eq_of_nhds,
+    (powerConnection α k).isCovariantDerivativeOn.congr_of_eventuallyEq hu hu' Filter.univ_mem h]
+
+/-- Multiplying a section differentiable at `y` by a real function that is `1` near `y`, or `-1`
+near `y`, does not change its connection covector at `y`. -/
+theorem connectionCovector_smul_of_eventuallyEq_one_or_neg_one {u : Π y, PowerBundle P k y}
+    {c : B → ℝ} {y : B}
+    (hu : MDifferentiableAt IB (IB.prod 𝓘(ℝ, PowerModel k))
+      (fun z ↦ TotalSpace.mk' (PowerModel k) z (u z)) y)
+    (hc : (∀ᶠ z in 𝓝 y, c z = 1) ∨ ∀ᶠ z in 𝓝 y, c z = -1) :
+    connectionCovector α k (fun z ↦ c z • u z) y = connectionCovector α k u y := by
+  refine Eq.symm ?_
+  rcases hc with hc | hc
+  · have h (z : B) (hz : c z = 1) : u z = c z • u z := by rw [hz, one_smul]
+    exact connectionCovector_congr_of_eventuallyEq α k hu (hc.mono h)
+  · have h (z : B) (hz : c z = -1) : u z = -(c z • u z) := by rw [hz, neg_one_smul, neg_neg]
+    rw [← connectionCovector_neg α k (fun z ↦ c z • u z)]
+    exact connectionCovector_congr_of_eventuallyEq α k hu (hc.mono h)
 
 /-- On a section `u` of `PowerBundle P k` that is differentiable at `y` and has norm one near
 `y`, the connection `D_k` acts at `y` by an imaginary multiple of `u y`:
