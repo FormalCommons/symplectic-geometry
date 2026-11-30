@@ -267,12 +267,12 @@ variable {EB : Type*} [NormedAddCommGroup EB] [NormedSpace ℝ EB] [FiniteDimens
   {proj : M → B} {A : Atlas F proj}
 
 /-- **The integral of `η ∧ proj^* β` over one chart.** Let `e = A.trivAt x` be a chart of a
-smooth atlas of `proj : M → B`, over a surface `B` oriented by `oB`, with compact model fibre `F`
-oriented by `oF`, and let `oM` be an orientation of `M` that `e` carries to `oB.prod oF` on its
-source. Let `η` be a `2`-form on `M` that pulls back to the `2`-form `σ` on `F` along the fibre
-inclusion of `e` over every point of its base set, and `β` a `2`-form on `B` with compact support
-in that base set. Then `∫_M η ∧ proj^* β = (∫_F σ) (∫_B β)`. Neither `η` nor `σ` need be
-closed. -/
+smooth atlas of `proj : M → B`, over a boundaryless surface `B` oriented by `oB`, with compact
+boundaryless model fibre `F` oriented by `oF`, and let `oM` be an orientation of `M` that `e`
+carries to `oB.prod oF` on its source. Let `η` be a `2`-form on `M` that pulls back to the `2`-form
+`σ` on `F` along the fibre inclusion of `e` over every point of its base set, and `β` a `2`-form on
+`B` with compact support in that base set. Then `∫_M η ∧ proj^* β = (∫_F σ) (∫_B β)`. Neither `η`
+nor `σ` need be closed. -/
 theorem integralTopForm_wedge_mpullback_of_tsupport_subset
     (hA : A.IsContMDiff ∞ IB IF IM) (oB : Manifold.Orientation IB B (Fin 2))
     (oF : Manifold.Orientation IF F (Fin 2)) (oM : Manifold.Orientation IM M (Fin (2 + 2)))
