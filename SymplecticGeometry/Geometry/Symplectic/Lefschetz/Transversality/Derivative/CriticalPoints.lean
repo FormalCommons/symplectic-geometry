@@ -17,6 +17,7 @@ import SymplecticGeometry.Analysis.SpecialFunctions.Pow.Asymptotics
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.CovariantDerivative.Complex
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.CauchyRiemann.OneZeroPart
 import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.ChartChange
+import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.RescaledChart.Distance
 import TauCeti.Analysis.SpecialFunctions.Pow.Real
 import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.ModelDbar
 import SymplecticGeometry.Analysis.Calculus.InverseFunctionTheorem.ZeroInBall
