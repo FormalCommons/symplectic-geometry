@@ -111,7 +111,7 @@ theorem exists_correction_del_of_separated [DecidableEq ι] [Nonempty ι] [T2Spa
       ∀ᶠ k : ℕ in Filter.atTop, ∀ (T : Finset M) (R : ℝ), 0 ≤ R →
         (∀ (y : M) (ρ : ℝ), 0 ≤ ρ →
           ((T.filter fun x ↦ rescaledDist I k x y ≤ ρ).card : ℝ) ≤ C₀ * (1 + ρ) ^ m) →
-        (∀ x ∈ T, ∀ x' ∈ T, x ≠ x' → R ≤ rescaledDist I k x x') →
+        (T : Set M).Pairwise (fun x x' ↦ R ≤ rescaledDist I k x x') →
         ∀ s : Π y, PowerBundle P k y,
         (∀ y, ContDiffAt ℝ 3 (D.reading k y s) 0 ∧ ContDiffAt ℝ 2 (D.dbarReading k y s) 0) →
         (∀ y, D.jetNorm k 3 s y ≤ B ∧ D.dbarJetNorm k 2 s y ≤ B * (k : ℝ) ^ (-1 / 2 : ℝ)) →
@@ -241,7 +241,7 @@ theorem IsUniformlyTransverse.exists_isUniformlyTransverseDel [CompactSpace M] [
         exact ⟨hU.1, (D.dbarJetNorm_mono k _ y (by norm_num : 2 ≤ 3)).trans hU.2⟩
       obtain ⟨w, hw, hlow⟩ := exists_forall_le_sub_sum_of_coloring (D.quadraticPeakSection k)
         (D.delTransversalityQuantity k) (fun x ↦ (D.chart k x).symm '' closedBall 0 r₁)
-        (fun x x' ↦ R ≤ rescaledDist I k x x') col (u₀ := s₀ k)
+        col (u₀ := s₀ k)
         (e := fun j ↦ C₁ * δ j)
         (a := fun j ↦ δ j / Real.log (1 / δ j) ^ p / 4 - C₂ * δ j * Real.exp (-c₂ * R ^ 2))
         (fun j ↦ (hδ j).1) (fun j _ ↦ by linarith [hold' j C₁ (le_max_left _ _)])

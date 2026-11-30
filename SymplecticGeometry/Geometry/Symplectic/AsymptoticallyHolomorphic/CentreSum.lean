@@ -347,7 +347,7 @@ theorem exists_jetNorm_sum_erase_le_of_forall_jetNorm_le [PreconnectedSpace M] [
     ∃ C c : ℝ, 0 < c ∧ ∀ᶠ k : ℕ in Filter.atTop, ∀ (T : Finset M) (R : ℝ), 0 ≤ R →
       (∀ (y : M) (ρ : ℝ), 0 ≤ ρ →
         ((T.filter fun x ↦ rescaledDist I k x y ≤ ρ).card : ℝ) ≤ C₀ * (1 + ρ) ^ m) →
-      (∀ x ∈ T, ∀ x' ∈ T, x ≠ x' → R ≤ rescaledDist I k x x') →
+      (T : Set M).Pairwise (fun x x' ↦ R ≤ rescaledDist I k x x') →
       ∀ x ∈ T, ∀ y : M, rescaledDist I k x y ≤ a →
       ∀ (δ : ℝ) (w : M → V), 0 ≤ δ → (∀ x ∈ T, ‖w x‖ ≤ δ) →
         D.jetNorm k r (∑ x' ∈ T.erase x, F k x' (w x')) y ≤ C * δ * Real.exp (-c * R ^ 2) := by
@@ -360,7 +360,7 @@ theorem exists_jetNorm_sum_erase_le_of_forall_jetNorm_le [PreconnectedSpace M] [
   have hfar : (T.erase x).filter (fun x' ↦ R' ≤ rescaledDist I k x' y) = T.erase x := by
     refine Finset.filter_true_of_mem fun x' hx' ↦ max_le ?_ (rescaledDist_nonneg I k x' y)
     obtain ⟨hne, hx'T⟩ := Finset.mem_erase.1 hx'
-    have h1 := hsep x hx x' hx'T (Ne.symm hne)
+    have h1 := hsep hx hx'T (Ne.symm hne)
     have h2 := rescaledDist_triangle (I := I) k x y x'
     rw [rescaledDist_comm (I := I) k y x'] at h2
     linarith
