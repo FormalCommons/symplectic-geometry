@@ -151,8 +151,8 @@ variable {V G X' : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V] [Topologica
 `f' : M → X'` and `f : M → X` be embeddings with `v ∘ f' = f`, where `v` has invertible
 derivative at each `f' x`, and let `J'`, `J` be almost complex structures on `X'`, `X` for which
 the tangent images of `f'` and `f` at `x` are invariant. If `v` is `(J', J)`-holomorphic at
-`f' x`, the isomorphism `f'.normalSpaceEquivOfTriangle f` of the normal spaces at `x` intertwines the
-normal complex structures induced by `J'` and `J`. -/
+`f' x`, the isomorphism `f'.normalSpaceEquivOfTriangle f` of the normal spaces at `x` intertwines
+the normal complex structures induced by `J'` and `J`. -/
 theorem normalSpaceEquivOfTriangle_normalComplexStructureAt (f' : SmoothEmbedding I' I'' n M X')
     (f : SmoothEmbedding I' I m M X) (hn : n ≠ 0) (hm : m ≠ 0)
     (hv : ∀ x, (mfderiv I'' I v (f' x)).IsInvertible) (h : v ∘ f' = f)

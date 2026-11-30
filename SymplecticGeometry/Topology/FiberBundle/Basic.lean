@@ -426,7 +426,10 @@ theorem mem_trivializationAtlas_fiberBundleOfHomeomorph_refl_iff (A : Atlas F (�
     letI := A.fiberBundleOfHomeomorph (Homeomorph.refl _) (fun _ ↦ rfl) hE
     e ∈ trivializationAtlas F E ↔ e ∈ A.charts :=
   (A.mem_trivializationAtlas_fiberBundleOfHomeomorph_iff _ _ hE e).trans
-    ⟨fun ⟨t, ht, h⟩ ↦ by rwa [← h, Trivialization.compHomeomorphOfEq_refl],
+    ⟨fun ⟨t, ht, h⟩ ↦ by
+      subst h
+      convert ht using 1
+      exact Trivialization.compHomeomorphOfEq_refl t _,
       fun h ↦ ⟨e, h, Trivialization.compHomeomorphOfEq_refl _ _⟩⟩
 
 end TauCeti.MapFiber.Atlas

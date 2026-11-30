@@ -41,7 +41,8 @@ universe.
 
 * `TauCeti.SmoothEmbedding.normalSpaceEquivOfTriangle_normalClass`: on the normal class of a tangent
   vector `w`, the isomorphism is the normal class of `dv w`.
-* `TauCeti.SmoothEmbedding.continuous_normalSpaceEquivOfTriangle`: its total-space map is continuous.
+* `TauCeti.SmoothEmbedding.continuous_normalSpaceEquivOfTriangle`: its total-space map is
+  continuous.
   This holds as soon as `v` is `C¹` at the points `f' x`
   (`TauCeti.SmoothEmbedding.continuous_normalSpaceEquivOfTriangle_of_contMDiffAt`).
 * `TauCeti.SmoothEmbedding.contMDiff_normalSpaceEquivOfTriangle`: for finite-dimensional models and

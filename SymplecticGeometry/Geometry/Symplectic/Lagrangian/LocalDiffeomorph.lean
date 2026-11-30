@@ -27,8 +27,8 @@ differentiable smooth.
 
 For embeddings `f' : Z → X'` and `f : Z → X` with symplectic tangent images and a map `v` with
 `v ∘ f' = f` whose derivative is invertible along `f'` and carries one form to the other, the
-identification `TauCeti.SmoothEmbedding.normalSpaceEquivOfTriangle` of their normal spaces carries one
-normal symplectic form to the other: this is Tau Ceti's `symplecticNormalForm_normalMap` read
+identification `TauCeti.SmoothEmbedding.normalSpaceEquivOfTriangle` of their normal spaces carries
+one normal symplectic form to the other: this is Tau Ceti's `symplecticNormalForm_normalMap` read
 through `normalSpaceEquiv_toContinuousLinearMap`.
 
 An embedding `f : N → M` followed by a diffeomorphism `ψ : M ≃ M'` onto a manifold on another
