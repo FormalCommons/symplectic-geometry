@@ -500,8 +500,8 @@ The bridge is one issue.
   number of the vertical bundle of the pull-back along a map of degree ±1 is odd; over the
   torus, along $\hat s$, this is `flatSphereBundle.odd_verticalChernNumber_unitSection`, by
   the three transverse zeros of Decision 9.
-- `nonempty_diffeomorph_flatSphereBundle_ruledSurface`: for `f` as in
-  `Degree/Torus.lean`, the pull-back is isomorphic over `S` to
+- `exists_diffeomorph_flatSphereBundle_ruledSurface` (in `SphereBundle/Flat/Transverse.lean`):
+  for `f` as in `Degree/Torus.lean`, the pull-back is isomorphic over `S` to
   `ruledSurface S`.
 
 ### `Geometry/Symplectic/RuledSurface.lean`
