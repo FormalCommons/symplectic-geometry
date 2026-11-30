@@ -70,6 +70,10 @@ whose added wedge pulls back to zero on every fibre too.
 * `TauCeti.MapFiber.Atlas.RestrictsTo.apply_eq_mpullback_snd_trivAt`: on vertical vectors, a form
   that restricts to `σ` along a smooth atlas is the pull-back of `σ` by the fibre coordinate of
   any chart over the point.
+* `TauCeti.MapFiber.Atlas.RestrictsTo.wedge_mpullback_apply_eq`: when the base has dimension at
+  most `q`, wedging such a form with the pull-back of a `q`-form on the base gives the same as
+  wedging that pull-back of `σ` with it, a case of
+  `TauCeti.RoughForm.IsSemibasicAt.wedge_apply_eq_of_forall_apply_eq_of_finrank_le`.
 * `TauCeti.MapFiber.Atlas.mextDeriv_apply_eq_zero_of_mem_closedForms`: a form whose pull-back to
   the fibre through a point is closed has exterior derivative zero there on tuples of vertical
   vectors.
@@ -380,6 +384,21 @@ theorem RestrictsTo.apply_eq_mpullback_snd_trivAt (hA : A.IsContMDiff ∞ IB IF 
   exact (A.trivAt b).apply_eq_of_mpullback_fiberInclusionMap_eq he hx
     ((restrictsTo_iff.1 hτ b _ hx).trans
       ((A.trivAt b).mpullback_fiberInclusionMap_mpullback_snd he hx σ.val).symm) hu
+
+/-- **The wedge with a pulled-back form of top degree, through a chart.** Let the model space
+`EB` of the base have dimension at most `q`, and `γ` be a `q`-form on `B`. If `τ` restricts to
+`σ` along a smooth atlas, then at every point `x` such that `proj x` lies in the base set of the
+chart `A.trivAt b`, the wedge `τ ∧ proj^* γ` agrees with the wedge of the pull-back of `σ` along
+the fibre coordinate `y ↦ (A.trivAt b y).2` with `proj^* γ`. -/
+theorem RestrictsTo.wedge_mpullback_apply_eq [FiniteDimensional ℝ EB] {q : ℕ}
+    (hA : A.IsContMDiff ∞ IB IF IM) (hτ : A.RestrictsTo σ τ) (hq : Module.finrank ℝ EB ≤ q)
+    {b : B} {x : M} (hx : proj x ∈ (A.trivAt b).baseSet) (γ : TauCeti.RoughForm IB B ℝ q) :
+    TauCeti.RoughForm.wedge τ.val (TauCeti.mpullback IM IB proj γ) x =
+      TauCeti.RoughForm.wedge (TauCeti.mpullback IM IF (fun y ↦ (A.trivAt b y).2) σ.val)
+        (TauCeti.mpullback IM IB proj γ) x :=
+  TauCeti.RoughForm.IsSemibasicAt.wedge_apply_eq_of_forall_apply_eq_of_finrank_le hq
+    (TauCeti.RoughForm.isSemibasicAt_mpullback IB proj γ x)
+    fun _ hv ↦ hτ.apply_eq_mpullback_snd_trivAt hA hx hv
 
 /-- **Forms closed on a fibre are closed on vertical vectors.** Let `A` be a smooth atlas and `x`
 a point of `M`. If the smooth pull-back of a form `α` along the fibre inclusion of the chart
