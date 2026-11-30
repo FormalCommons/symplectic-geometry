@@ -8,6 +8,7 @@ module
 public import SymplecticGeometry.Geometry.Symplectic.Lefschetz.Transversality.Derivative.Basic
 public import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.ModelDbar
 public import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.Basic
+import SymplecticGeometry.Analysis.Calculus.FDeriv.Bilinear
 import SymplecticGeometry.Geometry.Symplectic.Lefschetz.Transversality.Derivative.CriticalPoints
 import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.Chart
 import SymplecticGeometry.Analysis.Calculus.MeanValue
@@ -355,12 +356,9 @@ theorem fderiv_fderiv_quotientModel (k : ℕ) (x : M)
 @[simp]
 theorem iteratedFDeriv_three_quotientModel (k : ℕ) (x : M)
     (s : Π y, PowerBundle P k y × PowerBundle P k y) (c : ℂ) (z : StdSpace ι) :
-    iteratedFDeriv ℝ 3 (D.quotientModel k x s c) z = 0 := by
-  have h : fderiv ℝ (fderiv ℝ (D.quotientModel k x s c)) =
-      fun _ ↦ D.quotientHessianForm k x s :=
-    funext (D.fderiv_fderiv_quotientModel k x s c)
-  rw [← norm_eq_zero, ← norm_iteratedFDeriv_fderiv, ← norm_iteratedFDeriv_fderiv, h,
-    iteratedFDeriv_const_of_ne one_ne_zero, Pi.zero_apply, norm_zero]
+    iteratedFDeriv ℝ 3 (D.quotientModel k x s c) z = 0 :=
+  congrFun (iteratedFDeriv_eq_zero_of_fderiv_fderiv_eq_const
+    (D.fderiv_fderiv_quotientModel k x s c) (by norm_num)) z
 
 /-! ### The error of the model at the centre -/
 

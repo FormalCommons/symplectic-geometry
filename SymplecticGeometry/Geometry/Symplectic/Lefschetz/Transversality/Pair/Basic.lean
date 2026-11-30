@@ -28,7 +28,12 @@ not onto. The **transversality quantity of the pair**,
 `(2π k)^(-1/2)` times that reciprocal. It is defined as the shared quantity
 `ContinuousLinearMap.maxNormInvRightInverseNorm` of `s x` and the rescaled map
 `(2π k)^(-1/2) • pairOneZeroPart J α k s x`, by `ContinuousLinearMap.inv_rightInverseNorm_smul`
-(`SymplecticGeometry.pairTransversalityQuantity_eq_max`).
+(`SymplecticGeometry.pairTransversalityQuantity_eq_max`). Exchanging the two components composes
+the `(1,0)`-part with the isometry `LinearIsometryEquiv.prodComm`, which changes neither the norm
+of the pair nor the least norm of a right inverse
+(`ContinuousLinearMap.rightInverseNorm_linearIsometryEquiv_comp`), so the quantity does not change
+(`SymplecticGeometry.pairTransversalityQuantity_swap`), and neither does uniform transversality
+(`SymplecticGeometry.IsUniformlyTransversePair.swap`).
 
 For `k ≠ 0` and `η > 0`, `η` is at most this quantity exactly when, if `‖s x‖ < η`, the map
 `pairOneZeroPart J α k s x` has a right inverse of norm at most `(2π k)^(-1/2) η⁻¹`
@@ -162,6 +167,15 @@ theorem pairOneZeroPart_add {k : ℕ} {s t : Π y, PowerBundle P k y × PowerBun
     J.oneZeroPart_add]
   ext v <;> simp
 
+omit [RiemannianBundle (fun x : M ↦ TangentSpace I x)] in
+/-- The `(1,0)`-part of the swapped pair `y ↦ (s y).swap` is that of `s` followed by the swap of
+the two factors, `LinearIsometryEquiv.prodComm`. -/
+theorem pairOneZeroPart_swap (k : ℕ) (s : Π y, PowerBundle P k y × PowerBundle P k y) (x : M) :
+    pairOneZeroPart J α k (fun y ↦ (s y).swap) x =
+      ((LinearIsometryEquiv.prodComm ℝ (PowerBundle P k x) (PowerBundle P k x)
+        ).toContinuousLinearEquiv : _ →L[ℝ] _) ∘L pairOneZeroPart J α k s x := by
+  ext v <;> simp
+
 /-- The **transversality quantity of a pair** `s` of sections of `PowerBundle P k` at `x`:
 `max ‖s x‖ (1 / ρ)` (`ContinuousLinearMap.maxNormInvRightInverseNorm`), where `ρ` is the least
 norm of a right inverse of the rescaled `(1,0)`-part
@@ -203,6 +217,17 @@ theorem pairTransversalityQuantity_nonneg (k : ℕ)
     (s : Π y, PowerBundle P k y × PowerBundle P k y) (x : M) :
     0 ≤ pairTransversalityQuantity J α k s x :=
   ContinuousLinearMap.maxNormInvRightInverseNorm_nonneg _ _
+
+/-- The transversality quantity of a pair does not change when its two components are
+exchanged. -/
+theorem pairTransversalityQuantity_swap (k : ℕ)
+    (s : Π y, PowerBundle P k y × PowerBundle P k y) (x : M) :
+    pairTransversalityQuantity J α k (fun y ↦ (s y).swap) x =
+      pairTransversalityQuantity J α k s x := by
+  rw [pairTransversalityQuantity_eq_max, pairTransversalityQuantity_eq_max, pairOneZeroPart_swap,
+    ContinuousLinearMap.rightInverseNorm_linearIsometryEquiv_comp,
+    ← LinearIsometryEquiv.prodComm_apply ℝ,
+    LinearIsometryEquiv.norm_map]
 
 /-- **The transversality quantity of a pair and right inverses.** Let `E` be finite-dimensional,
 `k ≠ 0` and `η > 0`. Then `η` is at most the transversality quantity of the pair `s` at `x`
@@ -461,6 +486,15 @@ theorem IsUniformlyTransversePair.mono {η η' : ℝ}
     {s : ∀ k : ℕ, Π y, PowerBundle P k y × PowerBundle P k y}
     (hs : IsUniformlyTransversePair J α η s) (hη : η' ≤ η) : IsUniformlyTransversePair J α η' s :=
   Filter.Eventually.mono hs fun _ hk x ↦ hη.trans (hk x)
+
+/-- Uniform transversality of a sequence of pairs is kept when the two components of each pair
+are exchanged. -/
+theorem IsUniformlyTransversePair.swap {η : ℝ}
+    {s : ∀ k : ℕ, Π y, PowerBundle P k y × PowerBundle P k y}
+    (hs : IsUniformlyTransversePair J α η s) :
+    IsUniformlyTransversePair J α η fun k y ↦ (s k y).swap :=
+  Filter.Eventually.mono hs fun k hk x ↦
+    (hk x).trans_eq (pairTransversalityQuantity_swap k (s k) x).symm
 
 /-- **Adding a small pair keeps uniform transversality.** Let the metric of `M` be
 `g(u, w) = σ(u, J w)`, `E` finite-dimensional, `α` a connection form and `D` rescaled unitary

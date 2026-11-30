@@ -99,6 +99,9 @@ Hence adding a section `t` to `s` changes the transversality
 quantity `SymplecticGeometry.transversalityQuantity J α k s y`, which is
 `max ‖s y‖ ((2π k)^(-1/2) ‖∂ s(y)‖)`, by at most `D.jetNorm k 1 t y`
 (`SymplecticGeometry.RescaledUnitaryCharts.abs_transversalityQuantity_add_sub_le_jetNorm`).
+The model `∂̄` is bounded by the model connection in the same way, so the `1`-jet norm also
+bounds the rescaled `∂̄ s(x)`
+(`SymplecticGeometry.RescaledUnitaryCharts.rpow_mul_norm_zeroOnePart_powerConnection_le_jetNorm`).
 
 A sequence
 is uniformly transverse with constant `η`
@@ -754,6 +757,23 @@ theorem rpow_mul_norm_oneZeroPart_powerConnection_le_jetNorm
       D.jetNorm k 1 s x := by
   rw [D.rpow_mul_norm_oneZeroPart_powerConnection_eq hg hα hρ₀ hk hk0 hs, jetNorm_def]
   refine (norm_modelDel_le _ _).trans ?_
+  rw [modelConnection_zero_eq_fderiv]
+  exact norm_fderiv_le_jetNormAt le_rfl _ _
+
+/-- **The `1`-jet norm bounds the rescaled `∂̄ s` at the centre of a chart.** Let the metric of
+`M` be `g(u, w) = σ(u, J w)`, `k₀ ≤ k` with `k ≠ 0` and `ρ₀ > 0`. If the reading of `s` in the
+chart centred at `x` is differentiable at `0`, then `(2π k)^(-1/2)` times the operator norm of
+the `(0,1)`-part of `D_k s` at `x` is at most the `1`-jet norm `D.jetNorm k 1 s x`. -/
+theorem rpow_mul_norm_zeroOnePart_powerConnection_le_jetNorm
+    (hg : ∀ (y : M) (v w : TangentSpace I y), inner ℝ v w = σ.eval₂ y v (J y w))
+    (hα : IsCircleConnectionForm α) (hρ₀ : 0 < ρ₀) {k : ℕ} (hk : k₀ ≤ k) (hk0 : k ≠ 0) {x : M}
+    {s : Π y, PowerBundle P k y} (hs : DifferentiableAt ℝ (D.reading k x s) 0) :
+    (2 * Real.pi * k) ^ (-1 / 2 : ℝ) * ‖J.zeroOnePart (powerConnection α k s x)‖ ≤
+      D.jetNorm k 1 s x := by
+  rw [D.rpow_mul_opNorm_eq_of_norm_apply_eq hg hk hk0
+      (D.norm_zeroOnePart_powerConnection_apply hα hρ₀ hk hk0 hs),
+    D.dbarReading_zero_eq_modelDbar hk, jetNorm_def]
+  refine (norm_modelDbar_le _ _).trans ?_
   rw [modelConnection_zero_eq_fderiv]
   exact norm_fderiv_le_jetNormAt le_rfl _ _
 
