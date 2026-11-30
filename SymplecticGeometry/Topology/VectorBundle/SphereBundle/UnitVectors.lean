@@ -94,6 +94,11 @@ theorem ext {p q : UnitVectors F V} (h : p.val = q.val) : p = q :=
 theorem norm_val (p : UnitVectors F V) : ‖p.val.snd‖ = 1 :=
   p.property
 
+/-- A unit vector is `UnitVectors.mk` of its underlying vector. -/
+@[simp]
+theorem mk_val (p : UnitVectors F V) : mk p.val p.norm_val = p :=
+  (rfl)
+
 /-- The projection of the unit vectors onto the base. -/
 def proj (p : UnitVectors F V) : B :=
   p.val.proj

@@ -402,45 +402,44 @@ theorem flatSectionS_ne_zero (x : torus) : flatSectionS x ≠ 0 := by
 
 namespace flatSphereBundle
 
+open SymplecticGeometry.Bundle (UnitVectors)
+
 /-- The unit section `ŝ = s / ‖s‖` of the flat sphere bundle, for the Euclidean fibre metric of
 the flat rank-three bundle. -/
 noncomputable def unitSection (x : torus) : flatSphereBundle :=
-  ⟨⟨x, ‖flatSectionS x‖⁻¹ • flatSectionS x⟩, norm_smul_inv_norm (𝕜 := ℝ) (flatSectionS_ne_zero x)⟩
+  UnitVectors.mk ⟨x, ‖flatSectionS x‖⁻¹ • flatSectionS x⟩
+    (norm_smul_inv_norm (𝕜 := ℝ) (flatSectionS_ne_zero x))
 
 /-- The unit section at `x` is `‖s x‖⁻¹ • s x` in the fibre over `x`. -/
 theorem unitSection_def (x : torus) :
-    unitSection x = ⟨⟨x, ‖flatSectionS x‖⁻¹ • flatSectionS x⟩,
-      norm_smul_inv_norm (𝕜 := ℝ) (flatSectionS_ne_zero x)⟩ :=
+    unitSection x = UnitVectors.mk ⟨x, ‖flatSectionS x‖⁻¹ • flatSectionS x⟩
+      (norm_smul_inv_norm (𝕜 := ℝ) (flatSectionS_ne_zero x)) :=
   (rfl)
 
 /-- The vector of the unit section at `x` is `‖s x‖⁻¹ • s x`, in the fibre over `x`. -/
 @[simp]
 theorem val_unitSection (x : torus) :
-    (unitSection x).val = ⟨x, ‖flatSectionS x‖⁻¹ • flatSectionS x⟩ :=
-  (rfl)
+    (unitSection x).val = ⟨x, ‖flatSectionS x‖⁻¹ • flatSectionS x⟩ := by
+  rw [unitSection_def, UnitVectors.val_mk]
 
 /-- The unit section is a section of the flat sphere bundle. -/
 @[simp]
-theorem proj_unitSection (x : torus) : proj (unitSection x) = x :=
-  (rfl)
+theorem proj_unitSection (x : torus) : UnitVectors.proj (unitSection x) = x := by
+  rw [unitSection_def, UnitVectors.proj_mk]
 
 /-- The unit section of the flat sphere bundle is smooth. -/
 theorem contMDiff_unitSection :
     ContMDiff (𝓡 2)
       𝓘(ℝ, Fin (finrank ℝ (EuclideanSpace ℝ (Fin 2) × EuclideanSpace ℝ (Fin 3)) - 1) → ℝ) ∞
       unitSection := by
-  -- The charts of `flatSphereBundle` are those of the unit vectors as a regular level set.
-  let := sphereBundleChartedSpace (F := EuclideanSpace ℝ (Fin 3)) (V := flatVectorBundleCore.Fiber)
-    (contMDiff_const (I := 𝓡 2) (c := (1 : ℝ))) (n := ∞) (by simp) fun _ ↦ one_pos
-  exact (isSmoothEmbedding_coe_sphereBundle (F := EuclideanSpace ℝ (Fin 3))
-    (V := flatVectorBundleCore.Fiber) (contMDiff_const (I := 𝓡 2) (c := (1 : ℝ))) (n := ∞)
-    (by simp) fun _ ↦ one_pos).contMDiff_iff_comp.2
-      (contMDiff_flatSectionS.inv_norm_smul_bundle flatSectionS_ne_zero)
+  refine UnitVectors.isSmoothEmbedding_val.contMDiff_iff_comp.2 ?_
+  exact (contMDiff_flatSectionS.inv_norm_smul_bundle flatSectionS_ne_zero).congr val_unitSection
 
 /-- The vertical Chern number of `SymplecticGeometry.verticalChernNumber` is defined for the unit
 section of the flat sphere bundle. -/
 noncomputable example : ℤ :=
-  verticalChernNumber isContMDiff_atlas hasStructureGroup_atlas unitSection contMDiff_unitSection
+  verticalChernNumber isContMDiff_unitVectorsAtlas hasStructureGroup_unitVectorsAtlas unitSection
+    contMDiff_unitSection
 
 end flatSphereBundle
 
