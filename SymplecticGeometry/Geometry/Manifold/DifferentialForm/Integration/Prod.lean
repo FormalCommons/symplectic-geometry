@@ -257,10 +257,9 @@ theorem integralTopForm_wedge_mpullback_fst_mpullback_subtypeVal_snd [IsManifold
   have hrange : range (Subtype.val : U → B) = U := Subtype.range_coe
   set γ := SmoothForm.mpullback (Subtype.val : U → B) contMDiff_subtypeVal β
   have hγc : IsCompact (_root_.tsupport (α := E [⋀^Fin m]→L[ℝ] ℝ) γ.val) := by
-    refine (U.isOpen.isOpenEmbedding_subtypeVal.isInducing.isCompact_preimage' hβc
-      (hβU.trans hrange.ge)).of_isClosed_subset (isClosed_tsupport _) ?_
     rw [SmoothForm.coe_mpullback]
-    exact RoughForm.tsupport_mpullback_subset_preimage continuous_subtypeVal β.val
+    exact RoughForm.isCompact_tsupport_mpullback_of_isInducing (f := (Subtype.val : U → B))
+      IsInducing.subtypeVal hβc (hβU.trans hrange.ge)
   rw [integralTopForm_wedge_mpullback_fst_snd (o.restrict U) o' (γ.isSmoothForm.of_le bot_le)
       hθ hγc hθc, SmoothForm.coe_mpullback,
     Topology.IsOpenEmbedding.integralTopForm_mpullback_of_isOrientationPreservingAt

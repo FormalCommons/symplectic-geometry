@@ -62,6 +62,10 @@ a `2`-form `β` with compact support in the base set of that chart. Neither form
   on the fibres of one chart, and `β` is a `q`-form on `B` with `q` at least the dimension of
   `B`, then the pull-back of `η ∧ proj^* β` along `(u, y) ↦ e⁻¹ (u, y)` on `U × F` is
   `pr₂^* σ ∧ pr₁^* (β|_U)`.
+* `TauCeti.MapFiber.Atlas.IsContMDiff.integralTopForm_mpullback_symm_val_prod_wedge_mpullback`:
+  over a surface, for `2`-forms `η` on `M` and `β` on `B` with `β` supported in an open set `U`
+  of the base set of a chart `e`, the integral of `η ∧ proj^* β` over `M` is that of its
+  pull-back along `(u, y) ↦ e⁻¹ (u, y)` over `U × F`.
 * `TauCeti.MapFiber.Atlas.IsContMDiff.integralTopForm_wedge_mpullback_of_tsupport_subset`:
   `∫_M η ∧ proj^* β = (∫_F σ) (∫_B β)` for `η` restricting to `σ` on the fibres of one chart and
   `β` supported in its base set.
@@ -78,7 +82,7 @@ is then Tau Ceti's change of variables
 `Topology.IsOpenEmbedding.integralTopForm_mpullback_of_isOrientationPreservingAt`.
 
 The formula for `η ∧ proj^* β` follows the proof of the library's
-`SymplecticGeometry.integralTopForm_wedge_mpullback_of_tsupport_subset`
+`SymplecticGeometry.integralTopForm_wedge_mpullback_of_isSmoothlyContractible`
 (`Geometry/Manifold/DeRham/SphereBundle.lean`), which treats a closed form with fibre the Riemann
 sphere, with its homotopy step replaced by a pointwise one. Over the base set of the chart, a wedge
 with `proj^* β` only sees the values of `η` on vertical vectors
@@ -317,8 +321,41 @@ theorem MapFiber.Atlas.mpullback_symm_val_prod_wedge_mpullback (hA : A.IsContMDi
     mpullback_comp_at (g := s) ((hΦ p).mdifferentiableAt (by simp))
       (mdifferentiableAt_snd.comp _ (he.mdifferentiableAt (e.map_target (hΦ_mem p))))]
 
-variable [IB.Boundaryless] [T2Space B] [FiniteDimensional ℝ EF] [IF.Boundaryless] [T2Space F]
-  [CompactSpace F] [FiniteDimensional ℝ EM]
+variable [FiniteDimensional ℝ EF] [FiniteDimensional ℝ EM]
+
+/-- **The integral of `η ∧ proj^* β` through one chart.** Let `e = A.trivAt x` be a chart of a
+smooth atlas of `proj : M → B`, over a surface `B` oriented by `oB`, with model fibre `F`
+oriented by `oF`, and let `oM` be an orientation of `M` that `e` carries to `oB.prod oF` on its
+source. Let `U` be an open set in the base set of `e`, oriented as a subset of `B`, and
+`Φ (u, y) = e⁻¹ (u, y)` on `U × F`. Then for a `2`-form `η` on `M` and a `2`-form `β` on `B`
+supported in `U`, the integral of `Φ^* (η ∧ proj^* β)` over `U × F` is that of `η ∧ proj^* β`
+over `M`. -/
+theorem MapFiber.Atlas.IsContMDiff.integralTopForm_mpullback_symm_val_prod_wedge_mpullback
+    (hA : A.IsContMDiff ∞ IB IF IM) (oB : Manifold.Orientation IB B (Fin 2))
+    (oF : Manifold.Orientation IF F (Fin 2)) (oM : Manifold.Orientation IM M (Fin (2 + 2)))
+    {x : B} (hoM : ∀ p ∈ (A.trivAt x).source,
+      Manifold.Orientation.IsOrientationPreservingAt oM (oB.prod oF) (A.trivAt x) p)
+    {U : TopologicalSpace.Opens B} (hU : (U : Set B) ⊆ (A.trivAt x).baseSet)
+    (η : SmoothForm IM M ℝ 2) {β : SmoothForm IB B ℝ 2}
+    (hβU : tsupport (α := EB [⋀^Fin 2]→L[ℝ] ℝ) β.val ⊆ U) :
+    integralTopForm ((oB.restrict U).prod oF)
+        (mpullback (IB.prod IF) IM
+          (fun p : U × F ↦ (A.trivAt x).toOpenPartialHomeomorph.symm (p.1, p.2))
+          (SmoothForm.wedge η (SmoothForm.mpullback proj hA.contMDiff_proj β)).val) =
+      integralTopForm oM
+        (SmoothForm.wedge η (SmoothForm.mpullback proj hA.contMDiff_proj β)).val := by
+  have hrange : range (Subtype.val : U → B) = U := Subtype.range_coe
+  refine (A.trivAt x).integralTopForm_mpullback_symm_comp_prodMap (φ := (Subtype.val : U → B))
+    ((hA.contMDiffOn_trivAt_symm x).mdifferentiableOn (by simp)) hoM
+    U.isOpen.isOpenEmbedding_subtypeVal
+    (Manifold.Orientation.isOrientationPreservingAt_restrict oB U) (hrange.le.trans hU) ?_
+  -- `η ∧ proj^* β` vanishes off `proj⁻¹' (tsupport β)`.
+  rw [SmoothForm.coe_wedge, RoughForm.wedge_def, hrange, SmoothForm.coe_mpullback]
+  exact (RoughForm.tsupport_wedgeWith_subset_right _ _ _).trans
+    ((RoughForm.tsupport_mpullback_subset_preimage A.continuous_proj β.val).trans
+      (preimage_mono hβU))
+
+variable [IB.Boundaryless] [T2Space B] [IF.Boundaryless] [T2Space F] [CompactSpace F]
 
 /-- **The integral of `η ∧ proj^* β` over one chart.** Let `e = A.trivAt x` be a chart of a
 smooth atlas of `proj : M → B`, over a boundaryless surface `B` oriented by `oB`, with compact
@@ -340,20 +377,9 @@ theorem MapFiber.Atlas.IsContMDiff.integralTopForm_wedge_mpullback_of_tsupport_s
     integralTopForm oM (SmoothForm.wedge η (SmoothForm.mpullback proj hA.contMDiff_proj β)).val =
       integralTopForm oF σ.val * integralTopForm oB β.val := by
   set U : TopologicalSpace.Opens B := ⟨(A.trivAt x).baseSet, (A.trivAt x).open_baseSet⟩
-  have hrange : range (Subtype.val : U → B) = U := Subtype.range_coe
   -- Move the integral to `U × F` through the chart.
-  have hsupp : tsupport (α := EM [⋀^Fin (2 + 2)]→L[ℝ] ℝ)
-      (SmoothForm.wedge η (SmoothForm.mpullback proj hA.contMDiff_proj β)).val ⊆
-        proj ⁻¹' range (Subtype.val : U → B) := by
-    rw [SmoothForm.coe_wedge, RoughForm.wedge_def, hrange, SmoothForm.coe_mpullback]
-    exact (RoughForm.tsupport_wedgeWith_subset_right _ _ _).trans
-      ((RoughForm.tsupport_mpullback_subset_preimage A.continuous_proj β.val).trans
-        (preimage_mono hβe))
-  rw [← (A.trivAt x).integralTopForm_mpullback_symm_comp_prodMap (φ := (Subtype.val : U → B))
-    (oU := oB.restrict U) ((hA.contMDiffOn_trivAt_symm x).mdifferentiableOn (by simp)) hoM
-    U.isOpen.isOpenEmbedding_subtypeVal
-    (Manifold.Orientation.isOrientationPreservingAt_restrict oB U)
-    hrange.le hsupp, SmoothForm.coe_wedge, SmoothForm.coe_mpullback,
+  rw [← hA.integralTopForm_mpullback_symm_val_prod_wedge_mpullback oB oF oM hoM (U := U)
+    subset_rfl η hβe, SmoothForm.coe_wedge, SmoothForm.coe_mpullback,
     MapFiber.Atlas.mpullback_symm_val_prod_wedge_mpullback hA (by simpa using oB.card_eq.ge) hη
       subset_rfl β]
   -- There the integrand is `pr₂^* σ ∧ pr₁^* (β|_U)`: swap its factors of even degree and split.
