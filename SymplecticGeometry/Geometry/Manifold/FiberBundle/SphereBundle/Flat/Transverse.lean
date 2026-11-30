@@ -6,12 +6,14 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Manifold.FiberBundle.SphereBundle.Flat
+public import SymplecticGeometry.Geometry.Manifold.FiberBundle.FiberDiffeomorph
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
 import SymplecticGeometry.Geometry.Manifold.Quotient.AssociatedBundle
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.Subbundle
 import TauCeti.Geometry.Manifold.MFDeriv.ContinuousLinearMap
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.ChernNumber.EulerNumber
 import SymplecticGeometry.Topology.Covering.AssociatedBundle
+import SymplecticGeometry.Geometry.Manifold.FiberBundle.FiberOrientation
 
 /-!
 # The flat sphere bundle over the torus: an odd Chern number and the ruled surface
@@ -34,6 +36,14 @@ is invariant under diffeomorphism over `S`, that pull-back is not the product. B
 classification of oriented sphere bundles over `S`
 (`SymplecticGeometry.exists_diffeomorph_prod_xor_ruledSurface`) it is therefore diffeomorphic over
 `S` to `ruledSurface S` (`SymplecticGeometry.exists_diffeomorph_flatSphereBundle_ruledSurface`).
+
+The coordinate changes of both bundles preserve the orientation of the fibre `OnePoint ℂ`, and `S`
+is connected, so the fibre maps of any diffeomorphism over `S` between them, read through their
+charts, either all preserve or all reverse that orientation
+(`flatSphereBundle.pullback.forall_isOrientationPreservingAt_or_forall_isOrientationReversingAt`,
+by the theorem of the same name in `TauCeti.MapFiber.Atlas.HasStructureGroup`).
+This is the form in which `TauCeti.MapFiber.Atlas.IsOrientedCompatible.mpullback_diffeomorph_symm`
+carries a compatible form along such a diffeomorphism.
 
 ## Transversality through the cover and the cross product
 
@@ -394,6 +404,64 @@ theorem exists_diffeomorph_flatSphereBundle_ruledSurface {S : ClosedConnectedOri
     fun ⟨Φ, hΦ⟩ ↦ Int.not_even_iff_odd.2 (odd_verticalChernNumber_flatSphereBundle f hf)
       (even_verticalChernNumber_of_diffeomorph_prod _ _ Φ hΦ _ _
         (flatSphereBundle.pullback.proj_unitSection f))
+
+namespace flatSphereBundle.pullback
+
+open scoped TauCeti.ComplexManifold
+
+/-- **The fibre maps of a diffeomorphism from the pulled-back flat sphere bundle to the ruled
+surface all preserve or all reverse orientation.** Let `f : S → torus` be smooth and let `Φ` be a
+diffeomorphism over `S` from the pull-back of the flat sphere bundle along `f` to
+`ruledSurface S`, such as the one of
+`SymplecticGeometry.exists_diffeomorph_flatSphereBundle_ruledSurface`. Over a point `c`, read
+through the chart of `SymplecticGeometry.Bundle.unitVectorsAtlas` at `c` and a chart of
+`SymplecticGeometry.ruledSurfaceAtlas S` whose base set contains `c`, `Φ` is a diffeomorphism of
+`OnePoint ℂ` (`Bundle.Trivialization.fiberDiffeomorph`). Either all of these preserve
+`complexCurveOrientation ℂ (OnePoint ℂ)` at every point, or all of them reverse it at every
+point: these are the fibre hypotheses of
+`TauCeti.MapFiber.Atlas.IsOrientedCompatible.mpullback_diffeomorph_symm` and of
+`IsOrientedCompatible.mpullback_diffeomorph_symm_of_isOrientationReversingAt`.
+-/
+theorem forall_isOrientationPreservingAt_or_forall_isOrientationReversingAt
+    {S : ClosedConnectedOrientedSurface} (f : C^∞⟮𝓡 2, S; 𝓡 2, torus⟯)
+    (Φ : flatSphereBundle.pullback f ≃ₘ⟮𝓘(ℝ, Fin (finrank ℝ (EuclideanSpace ℝ (Fin 2) ×
+        EuclideanSpace ℝ (Fin 3)) - 1) → ℝ), (𝓡 2).prod 𝓘(ℝ, ℂ)⟯ ruledSurface S)
+    (hΦ : ∀ y, ruledSurface.proj S (Φ y) = SymplecticGeometry.Bundle.UnitVectors.proj y) :
+    (∀ b' c (hc' : c ∈ ((ruledSurfaceAtlas S).trivAt b').baseSet) v,
+      Manifold.Orientation.IsOrientationPreservingAt (complexCurveOrientation ℂ (OnePoint ℂ))
+        (complexCurveOrientation ℂ (OnePoint ℂ))
+        (((Bundle.unitVectorsAtlas ((f : S → torus) *ᵖ flatVectorBundleCore.Fiber)).trivAt
+          c).fiberDiffeomorph ((ruledSurfaceAtlas S).trivAt b')
+          ((isContMDiff_unitVectorsAtlas f).isContMDiff_trivAt c)
+          ((isContMDiff_ruledSurfaceAtlas S).isContMDiff_trivAt b') Φ hΦ
+          ((Bundle.unitVectorsAtlas _).mem_baseSet_trivAt c) hc') v) ∨
+    (∀ b' c (hc' : c ∈ ((ruledSurfaceAtlas S).trivAt b').baseSet) v,
+      Manifold.Orientation.IsOrientationReversingAt (complexCurveOrientation ℂ (OnePoint ℂ))
+        (complexCurveOrientation ℂ (OnePoint ℂ))
+        (((Bundle.unitVectorsAtlas ((f : S → torus) *ᵖ flatVectorBundleCore.Fiber)).trivAt
+          c).fiberDiffeomorph ((ruledSurfaceAtlas S).trivAt b')
+          ((isContMDiff_unitVectorsAtlas f).isContMDiff_trivAt c)
+          ((isContMDiff_ruledSurfaceAtlas S).isContMDiff_trivAt b') Φ hΦ
+          ((Bundle.unitVectorsAtlas _).mem_baseSet_trivAt c) hc') v) := by
+  have hH := hasStructureGroup_unitVectorsAtlas f
+  have hH' := hasStructureGroup_ruledSurfaceAtlas S
+  rw [diffPlus_eq_orientationPreservingSubgroup_complexCurveOrientation] at hH hH'
+  -- The fibre map through the charts at `c` and `b'`, written out as a function.
+  have hfib (b' c : S) (hc' : c ∈ ((ruledSurfaceAtlas S).trivAt b').baseSet) :=
+    funext fun v ↦ Trivialization.fiberDiffeomorph_apply
+      ((Bundle.unitVectorsAtlas ((f : S → torus) *ᵖ flatVectorBundleCore.Fiber)).trivAt c)
+      ((ruledSurfaceAtlas S).trivAt b') ((isContMDiff_unitVectorsAtlas f).isContMDiff_trivAt c)
+      ((isContMDiff_ruledSurfaceAtlas S).isContMDiff_trivAt b') Φ hΦ
+      ((Bundle.unitVectorsAtlas _).mem_baseSet_trivAt c) hc' v
+  refine (hH.forall_isOrientationPreservingAt_or_forall_isOrientationReversingAt hH'
+    (isContMDiff_unitVectorsAtlas f) (isContMDiff_ruledSurfaceAtlas S) Φ hΦ).imp
+    (fun h b' c hc' v ↦ ?_) fun h b' c hc' v ↦ ?_
+  · rw [hfib b' c hc']
+    exact h c b' c ((Bundle.unitVectorsAtlas _).mem_baseSet_trivAt c) hc' v
+  · rw [hfib b' c hc']
+    exact h c b' c ((Bundle.unitVectorsAtlas _).mem_baseSet_trivAt c) hc' v
+
+end flatSphereBundle.pullback
 
 end SymplecticGeometry
 
