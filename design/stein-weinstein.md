@@ -2062,9 +2062,9 @@ containing `ι '' closedBall 0 1`:
     This is the model that issue 14d implants: with `a = 2`,
     `1 + Ψ` agrees with `modelLevel k m` where `Ψ = Ψst`.
 
-    *Route.* Steps 1, 2 and 4 are settled, and step 3 bounds the inside.
-    The function inside `Σ''`, its junction with the collar, and the
-    building issues are not designed yet.
+    *Route.* Steps 1, 2, 4 and 5 are settled, and step 3 bounds the
+    inside. The function inside `Σ''`, its junction with the collar, and
+    the building issues are not designed yet.
     1. *Where `Ψ = Ψst` comes from.* Apply `exists_modelHandle_collar`
        with some `γ_e ∈ Ioo 0 γ` in place of `γ`, and a `σ > 0`, such
        that `max 64 a * γ_e ^ 2 + σ < 2 * γ`; then
@@ -2155,6 +2155,24 @@ containing `ι '' closedBall 0 1`:
        `exists_modelHandle_exterior`, in place of `64`; the route does
        not state it, and the *Decision* under issue 14d does not need
        it.
+    5. *The clauses on the core.* They follow from two properties of
+       the glued `Ψ = H ∘ shape`: `∂H/∂t > 0` where `t > 0`, which the
+       statement asks anyway, and `Ψ < -1` at every point off `Ωext`.
+       Take `δ = δ' = ρ 1 0`. By the `u₁` clause the leaf `1` is the
+       cylinder `√t = δ'` over `s ≤ 1`, and `δ' ^ 2 < δ₁ ^ 2 < t₁`, so
+       `{p | t p = δ' ^ 2 ∧ s p ≤ 1}` lies in `Σ''` and `Ψ = -1` there
+       by the clause of `exists_modelHandle_exterior` on its level
+       `-1`. For fixed `s`, `t ↦ H (s, t)` is continuous on `Ici 0` and
+       strictly increasing, so `Ψ < -1` on
+       `{p | t p < δ' ^ 2 ∧ s p ≤ 1}`; at the origin this gives
+       `e 0 < -1`. The level `-1` of `Ψ` is `Σ''`, by the same clause
+       and the second property. On `Σ''`, `t ≥ δ' ^ 2 > 0`: on the leaf
+       `1`, `ρ 1` does not decrease in `R`, and on the graph part
+       `t ≥ t₁`. So `fderiv_comp_shape_ne_zero` makes `-1` a regular
+       value. What the inside function must give is then: smoothness
+       and `IsLeviPosLevelAt` after the junction, the signs of
+       `∂H/∂t` and `∂H/∂s`, values below `-1` off `Ωext`, the form
+       `e ∘ Ψst` near `{p | t p = 0}`, and `Ψst` where step 1 says.
 
 - `Surround/ModelMargin.lean` (issue 14d8): the margin of §4.7 that the
   move onto a manifold (issue 14d15) needs. With the normalized modulus
