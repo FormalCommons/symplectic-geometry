@@ -8,6 +8,7 @@ module
 public import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.Attached
 public import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.ChartLeviForm
 public import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.ComplexFrame
+public import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.Shape.ModelLevel
 public import TauCeti.Geometry.Manifold.Complex.AlmostComplexStructure
 public import Mathlib.Geometry.Manifold.Diffeomorph
 public import Mathlib.Geometry.Manifold.LocalDiffeomorph
@@ -15,6 +16,7 @@ public import Mathlib.Geometry.Manifold.LocalDiffeomorph
 import Mathlib.Analysis.Calculus.ContDiff.FiniteDimension
 import SymplecticGeometry.Algebra.Order.Ring.Basic
 import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Interpolation
+import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.Shape.Handle
 import SymplecticGeometry.Geometry.Manifold.Complex.TotallyReal.Basic
 import SymplecticGeometry.Geometry.Manifold.Diffeomorph.Radial
 import SymplecticGeometry.Geometry.Manifold.Instances.Sphere
@@ -670,8 +672,8 @@ theorem exists_isOpen_isManifoldStrictlyPlurisubharmonicAt_modelLevel_comp_model
   set U := {p : EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m) |
     (shape p).2 < (γ₀ / 2) ^ 2 ∧ (shape p).1 < (1 + γ₀ / 2) ^ 2}
   have hU : IsOpen U :=
-    (isOpen_lt (contDiff_shape (n := 0)).snd.continuous continuous_const).inter
-      (isOpen_lt (contDiff_shape (n := 0)).fst.continuous continuous_const)
+    (isOpen_lt continuous_shape.snd continuous_const).inter
+      (isOpen_lt continuous_shape.fst continuous_const)
   have hUs : U ⊆ Φ.source := fun p hp ↦ hsub ⟨hp.1.le, hp.2.le⟩
   refine ⟨Φ '' U, Φ.toOpenPartialHomeomorph.isOpen_image_of_subset_source hU hUs,
     ?_, ?_, ?_⟩

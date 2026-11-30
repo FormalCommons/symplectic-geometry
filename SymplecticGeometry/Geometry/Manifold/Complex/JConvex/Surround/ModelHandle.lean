@@ -6,7 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.ConvexShape.Basic
-public import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.Shape
+public import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.Shape.Basic
 public import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.ShapeFoliation.Level
 
 import SymplecticGeometry.Analysis.Calculus.ContDiff.Blend
@@ -30,7 +30,7 @@ import TauCeti.Geometry.Manifold.Riemannian.Surface.LogCutoff.Profile
 
 This file is for the model handle of Cieliebak and Eliashberg's Theorem 4.2 for the standard
 complex structure on `ℂᵏ × ℂᵐ`, in the shape coordinates `s = |x|²` and `t = |y|² + |w|²` of
-`Surround/Shape.lean`. So far it holds the separable interpolation below and its strictly
+`Surround/Shape/Basic.lean`. So far it holds the separable interpolation below and its strictly
 plurisubharmonic consequence, the leaves of the handle near the cylinder, and the level
 function glued from them on the outside of the leaf `1`.
 
@@ -54,9 +54,9 @@ variable, and Proposition 3.26 is not used.
   lies between `a` and `b`. This `g` need not be concave.
 * `SymplecticGeometry.eventually_exists_contDiff_isStrictlyPlurisubharmonicAt_sub_shape_fst`:
   this `g`, for `b = 64` and `L = γ²`, with the strict plurisubharmonicity of `g (t q) - s q`
-  that `SymplecticGeometry.isStrictlyPlurisubharmonicAt_sub_shape_fst` of `Surround/Shape.lean`
-  then gives: the form in which the proof of Theorem 4.2 joins `64 t - s` to `a t - s` on
-  `{γ² ≤ t}`.
+  that `SymplecticGeometry.isStrictlyPlurisubharmonicAt_sub_shape_fst` of
+  `Surround/Shape/Basic.lean` then gives: the form in which the proof of Theorem 4.2 joins
+  `64 t - s` to `a t - s` on `{γ² ≤ t}`.
 
 ## The leaves near the cylinder
 
