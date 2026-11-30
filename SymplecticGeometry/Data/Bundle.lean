@@ -9,7 +9,12 @@ public import Mathlib.Algebra.Notation.Pi.Defs
 public import Mathlib.Data.Bundle
 
 /-!
-# Equations and pointwise operations on functions in the fibres of a pull-back bundle
+# Equations in the fibres of a bundle, and pointwise operations in those of a pull-back bundle
+
+Two vectors `v, x` of the fibre `E b` and two vectors `v', x'` of `E b'` with
+`(b, v) = (b', v')` and `(b, x) = (b', x')` in the total space give the same value to any function
+of two vectors of one fibre (`Bundle.TotalSpace.congr_fiber₂`). For a function of one vector,
+`congrArg` of a function on the total space does this.
 
 The fibre of the pull-back bundle `f *ᵖ E` at `y` is, by definition, the fibre `E (f y)`. A term
 of `E (f y)` can therefore be read as a vector of `(f *ᵖ E) y`, and an equation between two such
@@ -36,6 +41,21 @@ the other; `Bundle.Pullback.neg_apply_fiber`, `add_apply_fiber`, `sub_apply_fibe
 -/
 
 public section
+
+namespace Bundle.TotalSpace
+
+/-- If `(b, v) = (b', v')` and `(b, x) = (b', x')` in the total space of `E`, then any function
+`f` of a point `b` and two vectors of `E b` takes the same value at `(b, v, x)` and at
+`(b', v', x')`. -/
+theorem congr_fiber₂ {B F : Type*} {E : B → Type*} {β : Sort*} (f : ∀ b, E b → E b → β)
+    {b b' : B} {v x : E b} {v' x' : E b'} (hv : mk' F b v = mk' F b' v')
+    (hx : mk' F b x = mk' F b' x') : f b v x = f b' v' x' := by
+  obtain ⟨rfl, hv⟩ := TotalSpace.mk.inj hv
+  cases hv
+  cases eq_of_heq (TotalSpace.mk.inj hx).2
+  rfl
+
+end Bundle.TotalSpace
 
 namespace Bundle.Pullback
 
