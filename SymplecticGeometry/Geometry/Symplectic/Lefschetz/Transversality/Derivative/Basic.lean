@@ -848,6 +848,21 @@ theorem quotientDelCutQuantity_def [DecidableEq ι] (ε : ℝ) (k : ℕ)
         (D.quotientDelTransversalityQuantity k s y)) :=
   (rfl)
 
+/-- The cut-off quantity is nonnegative, for `ε ≥ 0`. -/
+theorem quotientDelCutQuantity_nonneg [DecidableEq ι] {ε : ℝ} (hε : 0 ≤ ε) (k : ℕ)
+    (s : Π y, PowerBundle P k y × PowerBundle P k y) (y : M) :
+    0 ≤ D.quotientDelCutQuantity ε k s y := by
+  rw [quotientDelCutQuantity_def]
+  exact le_min (by positivity)
+    (le_max_of_le_right (D.quotientDelTransversalityQuantity_nonneg k s y))
+
+/-- The cut-off quantity is at most `ε / 16`. -/
+theorem quotientDelCutQuantity_le [DecidableEq ι] (ε : ℝ) (k : ℕ)
+    (s : Π y, PowerBundle P k y × PowerBundle P k y) (y : M) :
+    D.quotientDelCutQuantity ε k s y ≤ ε / 16 := by
+  rw [quotientDelCutQuantity_def]
+  exact min_le_left _ _
+
 /-- Where the first component of the pair is small, `4 * ‖(s y).1‖ ≤ ε`, the cut-off quantity is
 `ε / 16`, for `ε ≥ 0`. -/
 theorem quotientDelCutQuantity_eq_of_four_mul_norm_fst_le [DecidableEq ι] {ε : ℝ} (hε : 0 ≤ ε)
