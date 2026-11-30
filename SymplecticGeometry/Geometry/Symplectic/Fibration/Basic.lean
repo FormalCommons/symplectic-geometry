@@ -63,9 +63,10 @@ to the product orientation `oB × oF`.
   surface, a compatible form pulls back on each fibre to a form positive for its orientation,
   and conversely `TauCeti.MapFiber.Atlas.IsOrientedCompatible.of_isPositive_mpullback`.
 * `TauCeti.MapFiber.Atlas.IsOrientedCompatible.mpullback_diffeomorph_symm`: along a
-  diffeomorphism `Φ` over the base whose fibre maps, read through the charts of two atlases,
-  carry `oF` to `oF'`, the push-forward `(Φ⁻¹)^* τ` of a compatible form is compatible with the
-  second atlas for `oB` and `oF'`; for fibre maps reversing `oF`, it is compatible for `-oF`
+  diffeomorphism `Φ` over the base whose fibre maps, read over each point through the chart of
+  the first atlas at that point and a chart of the second, carry `oF` to `oF'`, the
+  push-forward `(Φ⁻¹)^* τ` of a compatible form is compatible with the second atlas for `oB` and
+  `oF'`; for fibre maps reversing `oF`, it is compatible for `-oF`
   (`IsOrientedCompatible.mpullback_diffeomorph_symm_of_isOrientationReversingAt`).
 
 ## Implementation notes
@@ -350,7 +351,6 @@ theorem of_isPositive_mpullback {oF : TauCeti.Manifold.Orientation IF F (Fin 2)}
     (hpos b b' hb').isSymplectic.isNondegenerate.orientation_eq_of_isPositive _ (hpos b b' hb')
   exists_isOrientationPreservingAt := horient
 
-
 section Transport
 
 open scoped Topology
@@ -368,23 +368,21 @@ omit [FiniteDimensional ℝ EM'] in
 private theorem exists_isNondegenerate_mpullback_diffeomorph_symm
     (h : A.IsOrientedCompatible hA oB oF τ) (Φ : M ≃ₘ⟮IM, IM'⟯ M')
     (hΦ : ∀ x, proj' (Φ x) = proj x)
-    (hfib : ∀ b b' c (hc : c ∈ (A.trivAt b).baseSet), c ∈ (A'.trivAt b').baseSet → ∀ v,
+    (hfib : ∀ b' c, c ∈ (A'.trivAt b').baseSet → ∀ v,
       TauCeti.Manifold.Orientation.IsOrientationPreservingAt oF oF'
-        (fun y ↦ (A'.trivAt b' (Φ ((A.trivAt b).fiberInclusionMap hc y))).2) v)
+        (fun y ↦ (A'.trivAt b' (Φ ((A.trivAt c).fiberInclusionMap (A.mem_baseSet_trivAt c) y))).2)
+        v)
     (b' c : B) (hc' : c ∈ (A'.trivAt b').baseSet) :
     ∃ hn : SmoothTwoForm.IsNondegenerate (SmoothForm.mpullback
       ((A'.trivAt b').fiberInclusionMap hc')
       ((A'.trivAt b').contMDiff_fiberInclusionMap (hA'.contMDiffOn_trivAt_symm b') hc')
       (SmoothForm.mpullback Φ.symm Φ.symm.contMDiff τ)),
       hn.orientation (oF'.card_eq.symm.trans (Fintype.card_fin k)) = oF' := by
-  set τ' : SmoothTwoForm IM' M' := SmoothForm.mpullback Φ.symm Φ.symm.contMDiff τ with hτ'
+  set τ' : SmoothTwoForm IM' M' := SmoothForm.mpullback Φ.symm Φ.symm.contMDiff τ
   have hΦsymm (y : M') : proj (Φ.symm y) = proj' y := by
     rw [← hΦ, Φ.apply_symm_apply]
-  have hpull : SmoothForm.mpullback Φ Φ.contMDiff τ' = τ := by
-    rw [hτ', SmoothForm.mpullback_mpullback,
-      SmoothForm.mpullback_congr _ contMDiff_id
-        (show ⇑Φ.symm ∘ ⇑Φ = id from funext Φ.symm_apply_apply), SmoothForm.mpullback_id,
-      LinearMap.id_apply]
+  have hpull : SmoothForm.mpullback Φ Φ.contMDiff τ' = τ :=
+    SmoothForm.mpullback_mpullback_symm Φ τ
   set e := A.trivAt c
   set e' := A'.trivAt b'
   have hc := A.mem_baseSet_trivAt c
@@ -420,7 +418,7 @@ private theorem exists_isNondegenerate_mpullback_diffeomorph_symm
       SmoothTwoForm.IsNondegenerate (SmoothForm.mpullback (e'.fiberInclusionMap hc') hι' τ') := by
     refine SmoothTwoForm.isNondegenerate_def.2 fun w ↦ ?_
     obtain ⟨v, rfl⟩ := hgsurj w
-    have hinv := (hfib c b' c hc hc' v).isInvertible_mfderiv
+    have hinv := (hfib b' c hc' v).isInvertible_mfderiv
     refine (SmoothTwoForm.nondegenerate_bilinFormAt_mpullback_iff hg _
       ⟨hinv.injective, hinv.surjective⟩).1 ?_
     rw [hω]
@@ -431,16 +429,17 @@ private theorem exists_isNondegenerate_mpullback_diffeomorph_symm
     (oF.card_eq.symm.trans (Fintype.card_fin k)) hn'
     (oF'.card_eq.symm.trans (Fintype.card_fin k)) hg hω v
   rw [h.orientation_mpullback c c hc] at hsymp_g
-  exact hsymp_g.orientationAt_eq (hfib c b' c hc hc' v)
+  exact hsymp_g.orientationAt_eq (hfib b' c hc' v)
 
 /-- The chart step of `IsOrientedCompatible.mpullback_diffeomorph_symm`: each chart of `A'`
 carries the symplectic orientation of the push-forward of `τ` to `oB × oF'`. -/
 private theorem isOrientationPreservingAt_trivAt_diffeomorph_symm
     (hA' : A'.IsContMDiff ∞ IB IF IM') (h : A.IsOrientedCompatible hA oB oF τ)
     (Φ : M ≃ₘ⟮IM, IM'⟯ M') (hΦ : ∀ x, proj' (Φ x) = proj x)
-    (hfib : ∀ b b' c (hc : c ∈ (A.trivAt b).baseSet), c ∈ (A'.trivAt b').baseSet → ∀ v,
+    (hfib : ∀ b' c, c ∈ (A'.trivAt b').baseSet → ∀ v,
       TauCeti.Manifold.Orientation.IsOrientationPreservingAt oF oF'
-        (fun y ↦ (A'.trivAt b' (Φ ((A.trivAt b).fiberInclusionMap hc y))).2) v)
+        (fun y ↦ (A'.trivAt b' (Φ ((A.trivAt c).fiberInclusionMap (A.mem_baseSet_trivAt c) y))).2)
+        v)
     (hsymp : SmoothTwoForm.IsSymplectic (SmoothForm.mpullback Φ.symm Φ.symm.contMDiff τ))
     (b' : B) (x' : M') (hx' : x' ∈ (A'.trivAt b').source) :
     ∃ hM : Module.finrank ℝ EM' = m + k,
@@ -481,12 +480,15 @@ private theorem isOrientationPreservingAt_trivAt_diffeomorph_symm
       (e'.open_source.mem_nhds (by rw [hxx, hΦx]; exact hx')))
   have hfst : ∀ᶠ q in 𝓝 (e x), (ψ q).1 = q.1 := hnear.mono fun q ⟨hq, hq'⟩ ↦ by
     rw [hψ_def, e'.coe_fst hq', hΦ, e.proj_symm_apply hq]
-  have hc : (e x).1 ∈ e.baseSet := (e.mem_target.1 hpe)
-  have hc' : (e x).1 ∈ e'.baseSet := by
-    rw [e.coe_fst hxe, hx_def, hΦsymm]
+  have hex : (e x).1 = proj x := e.coe_fst hxe
+  have hc' : proj x ∈ e'.baseSet := by
+    rw [hx_def, hΦsymm]
     exact e'.mem_source.1 hx'
-  have hslice := hfib (proj x) b' (e x).1 hc hc' (e x).2
-  rw [Trivialization.coe_fiberInclusionMap] at hslice
+  -- The slice of `ψ` at the base point is the fibre map of `Φ` over `proj x`.
+  have hslice : TauCeti.Manifold.Orientation.IsOrientationPreservingAt oF oF'
+      (fun y ↦ (ψ ((e x).1, y)).2) (e x).2 := by
+    rw [hex]
+    simpa only [Trivialization.coe_fiberInclusionMap] using hfib b' (proj x) hc' (e x).2
   have hψo : TauCeti.Manifold.Orientation.IsOrientationPreservingAt (oB.prod oF) (oB.prod oF')
       ψ (e x) := .of_eventually_fst_eq hψd hfst hslice
   -- Hence `e' ∘ Φ` preserves orientation at `x`, since it agrees with `ψ ∘ e` near `x`.
@@ -501,17 +503,19 @@ private theorem isOrientationPreservingAt_trivAt_diffeomorph_symm
 
 /-- **Carrying a compatible form along a diffeomorphism over the base.** Let `A` and `A'` be
 smooth atlases of `proj : M → B` and `proj' : M' → B` with the same model fibre `F`, and let
-`Φ : M → M'` be a diffeomorphism over `B`. Suppose that each fibre map of `Φ`, read through a
-chart of `A` and a chart of `A'` over a point of both base sets, preserves orientation from `oF`
-to `oF'` at every point. If `τ` is compatible with `A` for `oB` and `oF`, then its push-forward
-`(Φ⁻¹)^* τ` is compatible with `A'` for `oB` and `oF'`. With `oF' = oF` the fibre maps preserve
-`oF`; with `oF' = -oF` they reverse it (`mpullback_diffeomorph_symm_of_isOrientationReversingAt`).
+`Φ : M → M'` be a diffeomorphism over `B`. Suppose that over each point `c` of the base set of a
+chart of `A'`, the fibre map of `Φ`, read through the chart of `A` at `c` and that chart of `A'`,
+preserves orientation from `oF` to `oF'` at every point. If `τ` is compatible with `A` for `oB`
+and `oF`, then its push-forward `(Φ⁻¹)^* τ` is compatible with `A'` for `oB` and `oF'`. With
+`oF' = oF` the fibre maps preserve `oF`; with `oF' = -oF` they reverse it
+(`mpullback_diffeomorph_symm_of_isOrientationReversingAt`).
 -/
 theorem mpullback_diffeomorph_symm (h : A.IsOrientedCompatible hA oB oF τ)
     (Φ : M ≃ₘ⟮IM, IM'⟯ M') (hΦ : ∀ x, proj' (Φ x) = proj x)
-    (hfib : ∀ b b' c (hc : c ∈ (A.trivAt b).baseSet), c ∈ (A'.trivAt b').baseSet → ∀ v,
+    (hfib : ∀ b' c, c ∈ (A'.trivAt b').baseSet → ∀ v,
       TauCeti.Manifold.Orientation.IsOrientationPreservingAt oF oF'
-        (fun y ↦ (A'.trivAt b' (Φ ((A.trivAt b).fiberInclusionMap hc y))).2) v) :
+        (fun y ↦ (A'.trivAt b' (Φ ((A.trivAt c).fiberInclusionMap (A.mem_baseSet_trivAt c) y))).2)
+        v) :
     A'.IsOrientedCompatible hA' oB oF' (SmoothForm.mpullback Φ.symm Φ.symm.contMDiff τ) :=
   have hsymp := (Φ.symm.isLocalDiffeomorph.isSymplectic_mpullback_iff Φ.symm.surjective).2
     h.isSymplectic
@@ -524,19 +528,21 @@ theorem mpullback_diffeomorph_symm (h : A.IsOrientedCompatible hA oB oF τ)
       isOrientationPreservingAt_trivAt_diffeomorph_symm hA' h Φ hΦ hfib hsymp }
 
 /-- **Carrying a compatible form along a diffeomorphism that reverses the fibres.** If each fibre
-map of a diffeomorphism `Φ : M → M'` over `B`, read through a chart of `A` and a chart of `A'`,
-reverses `oF` at every point, then the push-forward `(Φ⁻¹)^* τ` of a form `τ` compatible with `A`
-for `oB` and `oF` is compatible with `A'` for `oB` and `-oF`. -/
+map of a diffeomorphism `Φ : M → M'` over `B`, read over a point `c` through the chart of `A` at
+`c` and a chart of `A'` whose base set contains `c`, reverses `oF` at every point, then the
+push-forward `(Φ⁻¹)^* τ` of a form `τ` compatible with `A` for `oB` and `oF` is compatible with
+`A'` for `oB` and `-oF`. -/
 theorem mpullback_diffeomorph_symm_of_isOrientationReversingAt
     (h : A.IsOrientedCompatible hA oB oF τ) (Φ : M ≃ₘ⟮IM, IM'⟯ M')
     (hΦ : ∀ x, proj' (Φ x) = proj x)
-    (hfib : ∀ b b' c (hc : c ∈ (A.trivAt b).baseSet), c ∈ (A'.trivAt b').baseSet → ∀ v,
+    (hfib : ∀ b' c, c ∈ (A'.trivAt b').baseSet → ∀ v,
       TauCeti.Manifold.Orientation.IsOrientationReversingAt oF oF
-        (fun y ↦ (A'.trivAt b' (Φ ((A.trivAt b).fiberInclusionMap hc y))).2) v) :
+        (fun y ↦ (A'.trivAt b' (Φ ((A.trivAt c).fiberInclusionMap (A.mem_baseSet_trivAt c) y))).2)
+        v) :
     A'.IsOrientedCompatible hA' oB (-oF) (SmoothForm.mpullback Φ.symm Φ.symm.contMDiff τ) :=
-  h.mpullback_diffeomorph_symm Φ hΦ fun b b' c hc hc' v ↦
+  h.mpullback_diffeomorph_symm Φ hΦ fun b' c hc' v ↦
     (TauCeti.Manifold.Orientation.isOrientationPreservingAt_neg_right _ _ _ _).2
-      (hfib b b' c hc hc' v)
+      (hfib b' c hc' v)
 
 end Transport
 
