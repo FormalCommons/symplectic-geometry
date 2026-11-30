@@ -12,6 +12,8 @@ import Mathlib.Analysis.Calculus.ContDiff.Operations
 import Mathlib.Analysis.Calculus.FDeriv.CompCLM
 import Mathlib.Analysis.Calculus.MeanValue
 import Mathlib.Analysis.Normed.Operator.Bilinear
+import Mathlib.Tactic.FieldSimp
+import Mathlib.Tactic.IntervalCases
 import TauCeti.Analysis.Calculus.FDeriv.Remainder
 import TauCeti.Analysis.Calculus.IteratedFDeriv.Basic
 import TauCeti.Topology.Compactness.Normed
@@ -68,6 +70,9 @@ of holonomic approximation in [EliashbergMishachev2002], Chapter 3.
   `SymplecticGeometry.norm_sub_le_of_norm_iteratedFDeriv_three_le`: one order higher than the
   second-order bounds above, bounds `a` on `‖Df(c)‖`, `b` on `‖D²f(c)‖` and `A` on `‖D³f‖` give
   `‖Df‖ ≤ a + (b + A r) r` and `‖f - f c‖ ≤ (a + (b + A r) r) r` on the ball.
+* `SymplecticGeometry.norm_iteratedFDeriv_sub_const_le_mul_pow`: bounds on `f z`, `Df(z)` and
+  `D²f(z)` of the size of an error at scale `r` give, for each `i ≤ 2` and each constant `c`, a
+  bound on `‖Dⁱ(f - c)(z)‖` of the form `A r ^ (2 - i)`.
 
 ## References
 
@@ -343,6 +348,42 @@ theorem norm_sub_le_of_norm_iteratedFDeriv_three_le {f : E → F} {c x : E} {r a
     ‖f x - f c‖ ≤ (a + (b + A * r) * r) * r :=
   norm_sub_le_of_norm_iteratedFDeriv_two_le (fun z hz ↦ (hf z hz).of_le (by norm_num)) ha
     (fun _ hz ↦ norm_iteratedFDeriv_le_of_norm_iteratedFDeriv_succ_le (k := 2) hf hb hA hz) hx
+
+/-- **The error of a model at scale `r`.** Let `0 < r ≤ 1`, `0 ≤ C`, `0 ≤ κ` and `‖z‖ ≤ r`, and
+let `f` be `C²` at `z` with `‖f z‖ ≤ C * (κ * ‖z‖ + ‖z‖ ^ 3)`, `‖df z‖ ≤ C * (κ + ‖z‖ ^ 2)` and
+`‖d²f z‖ ≤ C * (κ + ‖z‖)`. Then for every `c` and `i ≤ 2`, the `i`-th derivative of `f - c` at
+`z` has norm at most `(C + 1) * (r + κ / r + ‖c‖ / r ^ 2) * r ^ (2 - i)`. -/
+theorem norm_iteratedFDeriv_sub_const_le_mul_pow {f : E → F} {z : E} {r C κ : ℝ} (hr : 0 < r)
+    (hr1 : r ≤ 1) (hC : 0 ≤ C) (hκ : 0 ≤ κ) (hz : ‖z‖ ≤ r) (hf : ContDiffAt ℝ 2 f z)
+    (h0 : ‖f z‖ ≤ C * (κ * ‖z‖ + ‖z‖ ^ 3))
+    (h1 : ‖fderiv ℝ f z‖ ≤ C * (κ + ‖z‖ ^ 2)) (h2 : ‖iteratedFDeriv ℝ 2 f z‖ ≤ C * (κ + ‖z‖))
+    (c : F) {i : ℕ} (hi : i ≤ 2) :
+    ‖iteratedFDeriv ℝ i (fun w ↦ f w - c) z‖ ≤
+      (C + 1) * (r + κ / r + ‖c‖ / r ^ 2) * r ^ (2 - i) := by
+  have hκr : κ ≤ κ / r := le_div_self hκ hr hr1
+  have hc0 : 0 ≤ ‖c‖ := norm_nonneg c
+  interval_cases i
+  · have hA : (C + 1) * (r + κ / r + ‖c‖ / r ^ 2) * r ^ (2 - 0) =
+        (C + 1) * (r ^ 3 + κ * r + ‖c‖) := by
+      field_simp
+    rw [norm_iteratedFDeriv_zero, hA]
+    have hE : ‖f z‖ ≤ C * (κ * r + r ^ 3) := h0.trans (by gcongr ?_ * (κ * ?_ + ?_ ^ 3))
+    calc ‖f z - c‖ ≤ ‖f z‖ + ‖c‖ := norm_sub_le _ _
+      _ ≤ _ := by nlinarith [mul_nonneg hC hc0, pow_nonneg hr.le 3, mul_nonneg hκ hr.le,
+          mul_nonneg hC (mul_nonneg hκ hr.le)]
+  · have hA : (C + 1) * (r + κ / r + ‖c‖ / r ^ 2) * r ^ (2 - 1) =
+        (C + 1) * (r ^ 2 + κ + ‖c‖ / r) := by
+      simp only [Nat.add_one_sub_one, pow_one]; field_simp
+    rw [norm_iteratedFDeriv_one, fderiv_sub_const, hA]
+    have hE : ‖fderiv ℝ f z‖ ≤ C * (κ + r ^ 2) := h1.trans (by gcongr ?_ * (κ + ?_ ^ 2))
+    have : 0 ≤ ‖c‖ / r := by positivity
+    nlinarith [mul_nonneg hC (pow_nonneg hr.le 2), mul_nonneg hC this]
+  · rw [fun_iteratedFDeriv_sub_apply hf contDiffAt_const,
+      iteratedFDeriv_const_of_ne two_ne_zero, Pi.zero_apply, sub_zero]
+    have hE : ‖iteratedFDeriv ℝ 2 f z‖ ≤ C * (κ / r + r) := h2.trans (by gcongr ?_ * (?_ + ?_))
+    have : 0 ≤ ‖c‖ / r ^ 2 := by positivity
+    simp only [Nat.sub_self, pow_zero, mul_one]
+    nlinarith [mul_nonneg hC this, div_nonneg hκ hr.le]
 
 end SymplecticGeometry
 
