@@ -9,6 +9,7 @@ public import TauCeti.Geometry.Manifold.DeRham.Basic
 public import TauCeti.Geometry.Symplectic.Manifold.LiouvilleMeasure
 public import TauCeti.Geometry.Manifold.DeRham.Basic
 public import TauCeti.Geometry.Symplectic.Manifold.SymplecticMap
+public import TauCeti.Geometry.Symplectic.Manifold.Orientation
 public import Mathlib.Geometry.Manifold.LocalDiffeomorph
 public import SymplecticGeometry.LinearAlgebra.Symplectic.Standard.Basic
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Integration.Measure
@@ -20,6 +21,8 @@ import TauCeti.Geometry.Manifold.Measure.Atlas
 import TauCeti.Geometry.Manifold.DeRham.PoincarePairing.Basic
 import SymplecticGeometry.Geometry.Manifold.DeRham.Basic
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.Opens
+import SymplecticGeometry.Geometry.Symplectic.Manifold.Volume
+import SymplecticGeometry.Topology.Algebra.Module.Alternating.Wedge.TwoForm
 
 /-!
 # Integrating the symplectic volume form
@@ -44,7 +47,10 @@ have the same total Liouville measure (`TauCeti.SmoothTwoForm.liouvilleMeasure_u
 With Tau Ceti's `TauCeti.SmoothTwoForm.IsNondegenerate.isOpenPosMeasure_liouvilleMeasure`, the
 case `f = 1` shows that the
 symplectic volume of a nonempty compact manifold is positive
-(`TauCeti.SmoothTwoForm.IsNondegenerate.integralTopForm_volumeForm_pos`). Together with Tau
+(`TauCeti.SmoothTwoForm.IsNondegenerate.integralTopForm_volumeForm_pos`). In dimension `4`,
+where `σ ∧ σ` is twice the volume form, the integral of `σ ∧ σ` against the orientation
+`TauCeti.SmoothTwoForm.IsNondegenerate.orientation` is positive too
+(`TauCeti.SmoothTwoForm.IsNondegenerate.integralTopForm_wedge_self_pos`). Together with Tau
 Ceti's Stokes theorem `TauCeti.integralTopForm_eq_zero_of_mem_exactForms`, this shows that a
 nondegenerate two-form on a nonempty closed manifold of positive dimension is not exact
 (`TauCeti.SmoothTwoForm.IsNondegenerate.notMem_exactForms`): otherwise its volume form, a wedge
@@ -279,6 +285,27 @@ theorem IsNondegenerate.integralTopForm_volumeForm_pos [CompactSpace M] [Nonempt
   have := h.isOpenPosMeasure_liouvilleMeasure (n := n)
   rw [h.integralTopForm_volumeForm, measureReal_def]
   exact ENNReal.toReal_pos (isOpen_univ.measure_pos _ Set.univ_nonempty).ne' (measure_ne_top _ _)
+
+/-- **The square of a nondegenerate two-form on a closed four-manifold has positive integral.**
+On a nonempty compact manifold modelled on a space of dimension `2 + 2`, the integral of `σ ∧ σ`,
+for a fiberwise nondegenerate two-form `σ`, against the symplectic orientation
+`IsNondegenerate.orientation` of `σ` is positive, since `σ ∧ σ` is twice the volume form
+`σ² / 2!`. -/
+theorem IsNondegenerate.integralTopForm_wedge_self_pos [CompactSpace M] [Nonempty M]
+    (h : σ.IsNondegenerate) (hE : finrank ℝ E = 2 + 2) :
+    0 < integralTopForm (h.orientation hE) (SmoothForm.wedge σ σ).val := by
+  have hvol : (SmoothForm.wedge σ σ).val = (2 : ℝ) • (σ.volumeForm 2).val := by
+    funext x
+    rw [Pi.smul_apply, volumeForm_apply, smul_smul, SmoothForm.coe_wedge, RoughForm.wedge_def,
+      RoughForm.wedgeWith_apply', ContinuousAlternatingMap.wedgePow_succ,
+      ContinuousAlternatingMap.wedgePow_one]
+    norm_num
+  have hpos := h.integralTopForm_volumeForm_pos (n := 2) hE
+  rw [h.volumeOrientation_eq_orientation] at hpos
+  rw [hvol, integralTopForm_smul]
+  -- `hpos` is about the orientation indexed by `Fin (2 * 2)` and the goal about the one indexed
+  -- by `Fin (2 + 2)`; the two indices are equal by computation.
+  exact mul_pos two_pos hpos
 
 /-- **A nondegenerate two-form on a closed manifold is not exact.** On a nonempty compact
 Hausdorff boundaryless manifold modelled on a space of dimension `2 * n` with `n ≠ 0`, a fiberwise
