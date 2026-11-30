@@ -2062,11 +2062,10 @@ containing `ι '' closedBall 0 1`:
     This is the model that issue 14d implants: with `a = 2`,
     `1 + Ψ` agrees with `modelLevel k m` where `Ψ = Ψst`.
 
-    *Route.* Steps 1, 2, 4 and 5 are settled, and step 3 bounds the
-    inside. The function inside `Σ''`, its junction with the collar, and
-    the building issues are not designed yet.
-    1. *Where `Ψ = Ψst` comes from.* Apply `exists_modelHandle_collar`
-       with some `γ_e ∈ Ioo 0 γ` in place of `γ`, and a `σ > 0`, such
+    *Route.* The surround is `Ψst` glued to the collar by a smoothed
+    maximum (step 6); no leaves inside `Σ''` are built.
+    1. *Where `Ψ = Ψst` comes from.* Apply
+       `exists_modelHandle_collar_level` with some `γ_e ∈ Ioo 0 γ` in place of `γ`, and a `σ > 0`, such
        that `max 64 a * γ_e ^ 2 + σ < 2 * γ`; then
        `1 + max 64 a * γ_e ^ 2 + σ < (1 + γ) ^ 2`. On
        `{p | γ_e ^ 2 ≤ t p}`, which contains `{p | γ ^ 2 ≤ t p}`, the
@@ -2089,10 +2088,9 @@ containing `ι '' closedBall 0 1`:
        `Ψst` takes there. Neither bound is stated yet. The `G` that
        `eventually_exists_contDiff_eqOn_mul_Iic_eqOn_mul_Ici` builds is
        `t ↦ t * (b + (a - b) * ψ t)` with `0 ≤ ψ ≤ 1`, so it lies between
-       `min a b * t` and `max a b * t` for `t ≥ 0`. That lemma,
-       `exists_modelHandle_collar_level` and `exists_modelHandle_collar`
-       then state this bound, and the last two also state the bound on
-       `Ω`.
+       `min a b * t` and `max a b * t` for `t ≥ 0`. That lemma and
+       `exists_modelHandle_collar_level` then state this bound, and the
+       latter also the bound on `Ω` (step 7).
     2. *One `g`.* `Ψst` is strictly plurisubharmonic at every point
        (`isStrictlyPlurisubharmonicAt_modelHandle`, as `1 < a`), so
        `g ∘ Ψst` is too for every `C²` function `g` with `0 < g'` and
@@ -2109,14 +2107,11 @@ containing `ι '' closedBall 0 1`:
        and `0`. Off `K`, `Ψ = Ψst` on a neighbourhood of each point, so
        `g ∘ Ψ` is strictly plurisubharmonic there as well. So the inside
        function needs only `IsLeviPosLevelAt` at each point, and no `g`
-       of its own. Where it is glued to the collar by
-       `exists_isManifoldStrictlyPlurisubharmonicAt_glue`, which needs
-       strictly plurisubharmonic functions, the glue is made after a
-       convex reparametrization `g₀` chosen on a compact neighbourhood
-       of the junction. Its result `F` is turned back by `g₀⁻¹`, which
-       keeps Levi-positive levels, and the `g` above is chosen after
-       that.
-    3. *A bound on the inside leaves (not yet a construction).* Take a
+       of its own. The glue of step 6 is made after a convex
+       reparametrization `g₀` of the collar; its result `F` is turned
+       back by an increasing `h⁻¹`, which keeps Levi-positive levels,
+       and the `g` above is chosen after that.
+    3. *A bound on the inside leaves (a necessary condition).* Take a
        level `c` with `-(1 + γ) ^ 2 < c < e 0`. By step 1 `e = id` on
        `Iic (-(1 + γ) ^ 2)`, so its leaf meets `{p | t p = 0}` where
        `s = -e⁻¹ c < (1 + γ) ^ 2`, and at the height `γ ^ 2` it lies on
@@ -2173,6 +2168,78 @@ containing `ι '' closedBall 0 1`:
        and `IsLeviPosLevelAt` after the junction, the signs of
        `∂H/∂t` and `∂H/∂s`, values below `-1` off `Ωext`, the form
        `e ∘ Ψst` near `{p | t p = 0}`, and `Ψst` where step 1 says.
+    6. *The glue.* Step 1 uses `exists_modelHandle_collar_level`, not
+       `exists_modelHandle_collar`: the open set
+       of the latter has the closed set `{s ≤ 1, t ≤ e}` taken out, and
+       on the boundary `{t = e, s ≤ 1}` that this leaves, `Hc` (the
+       collar's `H ∘ shape`) is `H (0, e)`, above `-u₃`. The open set `Ω` of the former is bounded by the leaf
+       `u₃ ∈ (1, 1 + σ)` and the graph `s = G t + u₃`, where `Hc`
+       tends to `-u₃`. So it has three properties that its statement
+       does not yet export: `-u₃ < Hc` on `Ω`; for every `c > -u₃` the
+       set `{p ∈ Ω | c ≤ Hc p}` is closed in `V`; and
+       `ρ u₃ 0 ^ 2 < t` on `Ω`. Write `μ = max 64 a * γ_e ^ 2 + 1 + σ`.
+       By step 1, `s < μ`, so `-μ < Ψst`, on `Ω` below `γ_e ^ 2`, and
+       `μ < (1 + γ) ^ 2`. Where `t ≤ γ_e ^ 2`, `Ψst ≤ a * γ_e ^ 2`.
+       - Pick `c₀ ∈ (-u₃, -1)` and `η, ε > 0` with
+         `c₀ + η < -1 - ε`, and the width `d > 0` of the smoothed
+         maximum. The set `K = {p ∈ Ω | c₀ ≤ Hc p ∧ t p ≤ γ_e ^ 2}` is
+         compact (closed by the second property, bounded since `s < μ`
+         on it), so `exists_isStrictlyPlurisubharmonicAt_comp_of_isCompact`
+         gives `C` for `Hc` on `K`. Take
+         `g₀ x = κ + λ * exp ((C + 1) * x)`, with `λ > 0` so large that
+         `g₀ (-1 - ε) - g₀ (c₀ + η) ≥ a * γ_e ^ 2 + μ + 2 * d`, and `κ`
+         such that `g₀ (c₀ + η) = -μ - d`. Then `g₀ ∘ Hc` is strictly
+         plurisubharmonic on `K`, and on `Ω ∩ {p | γ_e ^ 2 ≤ t p}`,
+         where `Hc = Ψst`; so on all of `V' = {p ∈ Ω | c₀ < Hc p}`.
+       - Glue `Ψst` on `V` and `g₀ ∘ Hc` on `V'` by
+         `exists_isManifoldStrictlyPlurisubharmonicAt_glue`, with width
+         `d`. Its condition holds at the frontier of `V'`: there
+         `Hc = c₀` by the second property, so nearby points of `V'`
+         have `g₀ ∘ Hc ≤ -μ - d`, at most `Ψst - d`, by the bound on
+         `Ψst` below `γ_e ^ 2` and as `Ψst = Hc > -μ` above. The
+         result `F` is strictly plurisubharmonic on `V`, equal to `Ψst`
+         off `V'` and to `smoothedMax d Ψst (g₀ ∘ Hc)` on `V'`.
+       - On the real line, `h x = smoothedMax d x (g₀ x)` for `c₀ < x`
+         and `h x = x` otherwise is smooth (`smoothedMax_eq_left` near
+         `c₀`), with `h' > 0` (`hasDerivAt_smoothedMax`: its slope is
+         a convex combination of `1` and `g₀'`), `h = id` on
+         `Iic (c₀ + η)`, and `h = g₀` on `Ici (-1 - ε)`. Indeed
+         `g₀ - id` is convex, at most `-d` at `c₀ + η` and at least
+         `d` at `-1 - ε`, hence at least `d` beyond it. Let
+         `Ψ = h⁻¹ ∘ F` and `e = h⁻¹`, so `0 < deriv e`.
+       - Then `Ψ = Hc` where `Hc ≥ -1 - ε`, as both `F` and `h` give
+         `g₀ ∘ Hc` there, so in particular on `Ωext`, with all of the
+         clauses of the collar. Where `t ≥ γ_e ^ 2`, `F = h ∘ Ψst`:
+         off `Ω` there `Ψst ≤ -u₃ < c₀`, as `Ω` contains
+         `{s < G t + u₃}` above `θ`. So `Ψ = Ψst`. On
+         `{p | (1 + γ) ^ 2 ≤ s p ∧ t p < γ_e ^ 2}`, which misses `Ω`,
+         `F = Ψst < -1 - σ < c₀`, so `Ψ = Ψst`. Below the height
+         `ρ u₃ 0 ^ 2`, `F = Ψst`, so `Ψ = e ∘ Ψst`.
+       - `∂H/∂t > 0` and `∂H/∂s ≤ 0`: the slope of the smoothed maximum
+         is a convex combination of those of `Ψst` and `g₀ ∘ Hc`. `Ψ`
+         is `< -1` off `Ωext`: off `V'` below `γ_e ^ 2`,
+         `F = Ψst ≤ a * γ_e ^ 2 < g₀ (-1) = h (-1)`; on `V'` where
+         `Hc < -1 - ε`, `F ≤ max Ψst (g₀ ∘ Hc) + d / 2 < g₀ (-1)`
+         (`smoothedMax_le_max_add`) once `d / 2 < g₀ (-1) - g₀ (-1 - ε)`;
+         elsewhere `Ψ = Hc < -1` or `Ψ = Ψst < -1`. Levi-positive levels
+         of `Ψ` come from the strict plurisubharmonicity of `F` by
+         `isLeviPosLevelAt_comp_shape_of_fderiv_eq_smul`. Steps 2 and 5
+         then give `g` and the clauses on the core.
+
+       The leaves of `Ψ` of levels just below `e 0` leave the axis along
+       lines `s = a * t + s₀` and then follow leaves of the collar, whose
+       cylinder pieces are the pieces of constant `t` that step 3
+       allows.
+    7. *Building issues.* Two, in `Surround/ModelHandle/`.
+       - The bounds that steps 1 and 6 use, added to existing
+         statements: `G t` between `min a b * t` and `max a b * t` for
+         `t ≥ 0` in `eventually_exists_contDiff_eqOn_mul_Iic_eqOn_mul_Ici`
+         (`Basic.lean`) and in `exists_modelHandle_collar_level`
+         (`Collar.lean`); and in the latter, the bound
+         `s < max 64 a * γ ^ 2 + 1 + σ` on `Ω` below `γ ^ 2` and the
+         three properties of `Ω` in step 6. It updates the uses of these statements.
+       - `exists_modelSurround` (issue #9007), by steps 1, 2, 5 and 6,
+         blocked by the first.
 
 - `Surround/ModelMargin.lean` (issue 14d8): the margin of §4.7 that the
   move onto a manifold (issue 14d15) needs. With the normalized modulus
