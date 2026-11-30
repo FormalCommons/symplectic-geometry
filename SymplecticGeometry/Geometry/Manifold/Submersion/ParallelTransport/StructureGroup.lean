@@ -195,11 +195,11 @@ theorem parallelTransportInDiffeomorph_mem_of_forall_mapsTo (hn : 1 ≤ n)
     (fun b₀ a c hmaps s hs' t ht' b b' hs ht ↦ ?_) s t b b' hs ht
   -- Over an interval in the base set of `A.trivAt b₀`, change the charts to that one: the
   -- coordinate changes lie in `K`.
-  obtain ⟨φ, hφK, hφ⟩ := MapFiber.Atlas.hasStructureGroup_iff.1 hAK b b₀ (γ s) hs (hmaps hs')
-  obtain ⟨φ', hφ'K, hφ'⟩ := MapFiber.Atlas.hasStructureGroup_iff.1 hAK b₀ b' (γ t) (hmaps ht') ht
-  convert mul_mem (mul_mem hφ'K (hloc b₀ a c hmaps s t hs' ht')) hφK using 1
+  convert mul_mem (mul_mem (hAK.coordChangeDiffeomorph_mem hA (hmaps ht') ht)
+    (hloc b₀ a c hmaps s t hs' ht')) (hAK.coordChangeDiffeomorph_mem hA hs (hmaps hs')) using 1
   ext v
-  simp only [coe_parallelTransportInDiffeomorph, Diffeomorph.mul_apply, hφ, hφ',
+  simp only [coe_parallelTransportInDiffeomorph, Diffeomorph.mul_apply,
+    Trivialization.coe_coordChangeDiffeomorph,
     hD.parallelTransportIn_coordChange hn hf hfp hγ (hmaps hs') hs (hmaps ht')]
 
 /-- **Parallel transport stays in an open structure group.** Let `D` be a `C^n` Ehresmann
