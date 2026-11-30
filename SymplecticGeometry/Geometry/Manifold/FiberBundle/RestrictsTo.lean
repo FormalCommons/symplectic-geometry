@@ -428,12 +428,11 @@ along its fibre coordinate `y ↦ (A.trivAt b y).2`, then `τ` restricts to `σ`
 theorem restrictsTo_of_apply_eq_mpullback_snd_trivAt (hA : A.IsContMDiff ∞ IB IF IM)
     (hτ : ∀ b, ∀ x ∈ (A.trivAt b).source,
       τ.val x = TauCeti.mpullback IM IF (fun y ↦ (A.trivAt b y).2) σ.val x) :
-    A.RestrictsTo σ τ := fun b b' hb' ↦ by
-  refine (funext fun v ↦ ?_).trans ((A.trivAt b).mpullback_fiberInclusionMap_mpullback_snd
-    (hA.mdifferentiable_trivAt (by simp) b) hb' σ.val)
-  ext w
-  rw [TauCeti.mpullback_apply, TauCeti.mpullback_apply,
-    hτ b _ ((A.trivAt b).fiberInclusionMap_mem_source hb' v)]
+    A.RestrictsTo σ τ := fun b b' hb' ↦
+  (funext fun v ↦ TauCeti.mpullback_apply_congr
+    (hτ b _ ((A.trivAt b).fiberInclusionMap_mem_source hb' v))).trans
+    ((A.trivAt b).mpullback_fiberInclusionMap_mpullback_snd
+      (hA.mdifferentiable_trivAt (by simp) b) hb' σ.val)
 
 /-- **The wedge with a pulled-back form of top degree, through one chart.** Let the model space
 `EB` of the base have dimension at most `q`, and `γ` be a `q`-form on `B`. If `τ` pulls back to `σ`
