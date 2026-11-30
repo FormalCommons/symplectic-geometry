@@ -7,7 +7,10 @@ module
 
 public import SymplecticGeometry.Geometry.Manifold.FiberBundle.SphereBundle.Flat
 public import SymplecticGeometry.Geometry.Manifold.FiberBundle.RestrictsTo
+public import SymplecticGeometry.Geometry.Symplectic.Fibration.Basic
 import SymplecticGeometry.Topology.VectorBundle.Pullback
+import SymplecticGeometry.Geometry.Manifold.Instances.OnePoint
+import SymplecticGeometry.Geometry.Symplectic.Fibration.ProductCompatible
 
 /-!
 # The fibre form of the flat sphere bundle
@@ -64,6 +67,14 @@ for the orientation `complexCurveOrientation ℂ (OnePoint ℂ)` of the Riemann 
 * The same statements for `SymplecticGeometry.flatSphereBundle.pullback.fiberForm f`, and
   `SymplecticGeometry.flatSphereBundle.pullback.mpullback_lift_fiberForm`: it is the pull-back of
   `Θ` along `lift f`.
+* `flatSphereBundle.pullback.isOrientedCompatible_smul_mpullback_add_smul_fiberForm`
+  and its variant `..._of_neg`: for an area form `β` on `S` positive for `S.o`, `κ > 0` and
+  `t ≠ 0`, the form `κ π^* β + t Θ` on the pull-back is compatible with the oriented atlas
+  `unitVectorsAtlas`, for `S.o` on the base and, on the fibre, the complex orientation of the
+  Riemann sphere when `t > 0` and its opposite when `t < 0`. Every chart reads it as the product
+  of the area forms `κ β` and `t σ₀`, so this is a case of
+  `TauCeti.MapFiber.Atlas.IsOrientedCompatible.of_apply_eq_mpullback_snd_trivAt`
+  (`Fibration/ProductCompatible.lean`).
 
 ## References
 
@@ -271,6 +282,53 @@ theorem smoothForm_mpullback_lift_fiberForm :
     SmoothForm.mpullback (lift f) (contMDiff_lift f) flatSphereBundle.fiberForm = fiberForm f :=
   Subtype.ext ((SmoothForm.coe_mpullback _ _ _).trans (mpullback_lift_fiberForm f))
 
+
+/-! ### Compatible forms on the pull-back -/
+
+/-- The form `κ π^* β + t Θ` on the pull-back of the flat sphere bundle along `f` is compatible
+with the oriented atlas `unitVectorsAtlas`, for `S.o` on the base and an orientation `oF` of the
+fibre for which `t σ₀` is positive. -/
+private theorem isOrientedCompatible_smul_mpullback_add_smul_fiberForm_of_isPositive
+    {β : SmoothTwoForm (𝓡 2) S} (hβ : S.o.IsPositive β.val) {κ : ℝ} (hκ : 0 < κ) (t : ℝ)
+    {oF : Manifold.Orientation 𝓘(ℝ, ℂ) (OnePoint ℂ) (Fin 2)}
+    (hoF : oF.IsPositive (t • OnePoint.fubiniStudyForm.val)) :
+    (unitVectorsAtlas ((f : S → torus) *ᵖ flatVectorBundleCore.Fiber)).IsOrientedCompatible
+      (isContMDiff_unitVectorsAtlas f) S.o oF
+      (κ • SmoothForm.mpullback _ (isContMDiff_unitVectorsAtlas f).contMDiff_proj β +
+        t • fiberForm f) := by
+  rw [add_comm, ← map_smul]
+  refine .of_apply_eq_mpullback_snd_trivAt _ (σ := t • OnePoint.fubiniStudyForm) hoF
+    ((isClosed_fiberForm f).smul t) (fun b x hx ↦ ?_) (hβ.smul hκ)
+  rw [Submodule.coe_smul, Submodule.coe_smul, Pi.smul_apply, TauCeti.mpullback_smul,
+    Pi.smul_apply, fiberForm_apply_eq_mpullback_snd_trivAt f hx]
+
+/-- **Compatible forms on the pull-back of the flat sphere bundle.** For a two-form `β` on `S`
+positive for `S.o`, `κ > 0` and `t > 0`, the form `κ π^* β + t Θ` on the pull-back of the flat
+sphere bundle along `f`, for its projection `π` and its fibre form `Θ`, is compatible with the
+oriented atlas `unitVectorsAtlas`, for `S.o` on the base and the complex orientation
+`complexCurveOrientation ℂ (OnePoint ℂ)` on the fibre. -/
+theorem isOrientedCompatible_smul_mpullback_add_smul_fiberForm {β : SmoothTwoForm (𝓡 2) S}
+    (hβ : S.o.IsPositive β.val) {κ t : ℝ} (hκ : 0 < κ) (ht : 0 < t) :
+    (unitVectorsAtlas ((f : S → torus) *ᵖ flatVectorBundleCore.Fiber)).IsOrientedCompatible
+      (isContMDiff_unitVectorsAtlas f) S.o (complexCurveOrientation ℂ (OnePoint ℂ))
+      (κ • SmoothForm.mpullback _ (isContMDiff_unitVectorsAtlas f).contMDiff_proj β +
+        t • fiberForm f) :=
+  isOrientedCompatible_smul_mpullback_add_smul_fiberForm_of_isPositive f hβ hκ t
+    (OnePoint.isPositive_fubiniStudyForm.smul ht)
+
+/-- **Compatible forms on the pull-back of the flat sphere bundle, for a negative fibre
+coefficient.** For a two-form `β` on `S` positive for `S.o`, `κ > 0` and `t < 0`, the form
+`κ π^* β + t Θ` on the pull-back of the flat sphere bundle along `f` is compatible with the
+oriented atlas `unitVectorsAtlas`, for `S.o` on the base and the opposite
+`-complexCurveOrientation ℂ (OnePoint ℂ)` of the complex orientation on the fibre. -/
+theorem isOrientedCompatible_smul_mpullback_add_smul_fiberForm_of_neg
+    {β : SmoothTwoForm (𝓡 2) S} (hβ : S.o.IsPositive β.val) {κ t : ℝ} (hκ : 0 < κ) (ht : t < 0) :
+    (unitVectorsAtlas ((f : S → torus) *ᵖ flatVectorBundleCore.Fiber)).IsOrientedCompatible
+      (isContMDiff_unitVectorsAtlas f) S.o (-complexCurveOrientation ℂ (OnePoint ℂ))
+      (κ • SmoothForm.mpullback _ (isContMDiff_unitVectorsAtlas f).contMDiff_proj β +
+        t • fiberForm f) :=
+  isOrientedCompatible_smul_mpullback_add_smul_fiberForm_of_isPositive f hβ hκ t (by
+    simpa using (OnePoint.isPositive_fubiniStudyForm.smul (neg_pos.2 ht)).neg)
 end flatSphereBundle.pullback
 
 end SymplecticGeometry
