@@ -14,10 +14,10 @@ import Mathlib.Analysis.SpecialFunctions.Sqrt
 import SymplecticGeometry.Geometry.Manifold.VectorField.Pullback
 import TauCeti.Geometry.Manifold.IntegralCurve.Basic
 import TauCeti.Geometry.Manifold.IntegralCurve.Interval
-import TauCeti.Geometry.Manifold.LocalDiffeomorph.Basic
 import TauCeti.Geometry.Manifold.LocalDiffeomorph.Prod.Basic
 import TauCeti.Geometry.Manifold.MFDeriv.Curve
 import TauCeti.Topology.ContinuousMap.CodRestrict
+import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.Deriv
 import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.OpenSubset
 import SymplecticGeometry.Geometry.Manifold.RegularValue.SublevelInterior
 
@@ -90,9 +90,8 @@ diffeomorphism at each point of the charted interior of the truncation lying ove
 Below `T`, the radius is a smooth local diffeomorphism of `ℝ`
 (`isLocalDiffeomorphAt_radialRadius`): it is the square root of a positive smooth function there,
 (`contDiffOn_radialRadius`), and its derivative does not vanish since `π k ρ² < 1`
-(`mul_sq_radialRadius_lt_one`), so Tau Ceti's inverse function theorem
-`TauCeti.isLocalDiffeomorphAt_of_fderiv_eq` applies; the derivative is turned into a linear
-equivalence as in Tau Ceti's `TauCeti.isLocalDiffeomorph_of_deriv_ne_zero`. Hence, for a
+(`mul_sq_radialRadius_lt_one`), so the inverse function theorem in one variable
+`HasDerivAt.isLocalDiffeomorphAt` applies. Hence, for a
 diffeomorphism `e : S ≃ N` onto any manifold, such as `tubeSliceDiffeomorph` onto `∂W`, the radial
 map `(t, x) ↦ Ψ (discBundlePolar (e⁻¹ x, ρ t))` on `ℝ × N` is a local diffeomorphism at the points
 with `t < T` whose polar point lies in the source of `Ψ`: it is the swap of the factors, then
@@ -276,11 +275,8 @@ theorem isLocalDiffeomorphAt_radialRadius (hk : 0 < k) (hε : π * k * ε ^ 2 < 
     refine div_ne_zero (sub_ne_zero.2 (ne_of_lt ?_)) (by positivity)
     rw [← one_div, lt_div_iff₀ hk]
     linarith
-  refine isLocalDiffeomorphAt_of_fderiv_eq (contDiffOn_radialRadius hk hε) isOpen_Iio ht (by simp)
-    (e := ContinuousLinearEquiv.unitsEquivAut ℝ (Units.mk0 _ hne)) ?_
-  rw [(hasDerivAt_radialRadius hk hε ht).hasFDerivAt.fderiv]
-  refine ContinuousLinearMap.ext_ring ?_
-  simp
+  exact (hasDerivAt_radialRadius hk hε ht).isLocalDiffeomorphAt (contDiffOn_radialRadius hk hε)
+    isOpen_Iio ht (by simp) hne
 
 end Radius
 
