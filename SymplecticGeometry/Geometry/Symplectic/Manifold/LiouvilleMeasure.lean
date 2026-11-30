@@ -22,6 +22,7 @@ import TauCeti.Geometry.Manifold.DeRham.PoincarePairing.Basic
 import SymplecticGeometry.Geometry.Manifold.DeRham.Basic
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.Opens
 import SymplecticGeometry.Geometry.Symplectic.Manifold.Volume
+import SymplecticGeometry.Geometry.Symplectic.Manifold.SymplecticMap
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Wedge.Smooth.Pow
 
 /-!
@@ -206,10 +207,8 @@ theorem IsSymplecticMapOn.map_comap_subtypeVal_liouvilleMeasure
   -- `g` pulls `σ` back to the restriction of `τ` to the source.
   have hpull : SmoothForm.mpullback g hgs σ =
       SmoothForm.mpullback (Subtype.val : U → N) contMDiff_subtypeVal τ :=
-    (isSymplecticMap_iff_mpullback_eq hgs).1 <| isSymplecticMapOn_univ.1 <|
-      hΦ.comp ((isSymplecticMap_mpullback τ _).isSymplecticMapOn _) (fun x _ ↦ x.property)
-        (fun x _ ↦ Φ.mdifferentiableAt (by simp) x.property)
-        (fun _ _ ↦ mdifferentiableAt_subtypeVal)
+    hΦ.mpullback_comp_eq contMDiff_subtypeVal (fun x ↦ x.property)
+      (fun x ↦ Φ.mdifferentiableAt (by simp) x.property) hgs
   have h : mpullback J I g σ.val =
       (SmoothForm.mpullback (Subtype.val : U → N) contMDiff_subtypeVal τ).val := by
     rw [← hpull, SmoothForm.coe_mpullback]
