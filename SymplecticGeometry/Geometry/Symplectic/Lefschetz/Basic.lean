@@ -36,6 +36,7 @@ import TauCeti.Geometry.Manifold.LocalDiffeomorph.Composition
 import TauCeti.Geometry.Manifold.LocalDiffeomorph.Constructions
 import SymplecticGeometry.Geometry.Manifold.Morse.LocalDiffeomorph
 import TauCeti.Geometry.Manifold.Morse.Submersion
+import SymplecticGeometry.LinearAlgebra.Projectivization.Basic
 
 /-!
 # Lefschetz fibrations and Lefschetz pencils
@@ -245,10 +246,7 @@ theorem eqOn_source (h : IsLefschetzChart J π p φ i) :
     EqOn π ((affineChart i).symm ∘
       (fun w _ ↦ affineChart i (π p) 0 + LefschetzModel.quadric w) ∘ φ) φ.source := by
   intro x hx
-  have hmem : π x ∈ (affineChart (K := ℂ) i).source := by
-    rw [affineChart_source]
-    exact h.source_subset hx
-  rw [Function.comp_apply, Function.comp_apply, ← (affineChart i).left_inv hmem]
+  rw [Function.comp_apply, Function.comp_apply, ← affineChart_symm_affineChart (h.source_subset hx)]
   congr 1
   funext j
   rw [Subsingleton.elim j 0, h.affineChart_apply _ hx]

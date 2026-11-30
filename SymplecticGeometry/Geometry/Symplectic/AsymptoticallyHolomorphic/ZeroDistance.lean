@@ -36,6 +36,12 @@ large. Hence a lower bound `η` on `‖s k a‖` keeps `a` at rescaled distance 
 * `RescaledUnitaryCharts.exists_eventually_le_rescaledDist_of_le_norm_prod`: the same for a pair
   of asymptotically holomorphic sequences, with the norm of the pair, which is the larger of the
   two norms.
+* In the namespace `RescaledUnitaryCharts.IsAsymptoticallyHolomorphic`,
+  `exists_eventually_norm_chart_symm_le_of_eq_zero`: a pair of asymptotically holomorphic
+  sequences has norm at most `C * r` on the closed chart ball of radius `r ≤ 1` about each common
+  zero of the pair, for `k` large. It follows from
+  `IsAsymptoticallyHolomorphic.exists_eventually_abs_norm_chart_symm_sub_norm_le`, applied to
+  each component.
 
 ## References
 
@@ -146,6 +152,34 @@ theorem exists_eventually_le_rescaledDist_of_le_norm_prod
   rcases ha with ha | ha
   · exact (min_le_left _ _).trans (hk₀ a b ha (by rw [hb, Prod.fst_zero]))
   · exact (min_le_right _ _).trans (hk₁ a b ha (by rw [hb, Prod.snd_zero]))
+
+omit [PreconnectedSpace M] [IsContinuousRiemannianBundle E (fun x : M ↦ TangentSpace I x)] in
+/-- **An asymptotically holomorphic pair is small near its zeros.** Let `M` be a Hausdorff
+boundaryless manifold with the metric `g(v, w) = σ(v, J w)` of a compatible pair, `α` a
+connection form and `ρ₀ > 0`, and let both components of the pair `s` be asymptotically
+holomorphic. There is `C ≥ 0` such that, for `k` large, every zero `b` of `s k`, every `r ≤ 1`
+and every `z` in the closed ball of radius `r`, `‖s k ((D.chart k b).symm z)‖ ≤ C * r`. -/
+theorem IsAsymptoticallyHolomorphic.exists_eventually_norm_chart_symm_le_of_eq_zero
+    (hg : ∀ (y : M) (v w : TangentSpace I y), inner ℝ v w = σ.eval₂ y v (J y w))
+    (hJ : σ.Compatible J) (hα : IsCircleConnectionForm α) (hρ₀ : 0 < ρ₀)
+    {s : ∀ k : ℕ, Π y, PowerBundle P k y × PowerBundle P k y}
+    (hs₀ : D.IsAsymptoticallyHolomorphic (fun k y ↦ (s k y).1))
+    (hs₁ : D.IsAsymptoticallyHolomorphic (fun k y ↦ (s k y).2)) :
+    ∃ C ≥ 0, ∀ᶠ k : ℕ in Filter.atTop, ∀ b : M, s k b = 0 → ∀ r : ℝ, r ≤ 1 →
+      ∀ z ∈ closedBall (0 : StdSpace ι) r, ‖s k ((D.chart k b).symm z)‖ ≤ C * r := by
+  obtain ⟨A₁, hA₁, h₁⟩ := hs₀.exists_eventually_abs_norm_chart_symm_sub_norm_le D hg hJ hα hρ₀ 2
+  obtain ⟨A₂, -, h₂⟩ := hs₁.exists_eventually_abs_norm_chart_symm_sub_norm_le D hg hJ hα hρ₀ 2
+  refine ⟨max A₁ A₂, by positivity, ?_⟩
+  filter_upwards [h₁, h₂] with k h₁ h₂ b hb r hr z hz
+  have hz' := mem_closedBall_zero_iff.1 hz
+  have hz2 : z ∈ ball (0 : StdSpace ι) 2 := mem_ball_zero_iff.2 (by linarith)
+  have e₁ := h₁ b z hz2
+  have e₂ := h₂ b z hz2
+  rw [show (s k b).1 = 0 by simp [hb], norm_zero, sub_zero, abs_norm] at e₁
+  rw [show (s k b).2 = 0 by simp [hb], norm_zero, sub_zero, abs_norm] at e₂
+  rw [Prod.norm_def]
+  exact max_le (e₁.trans (mul_le_mul (le_max_left _ _) hz' (norm_nonneg _) (by positivity)))
+    (e₂.trans (mul_le_mul (le_max_right _ _) hz' (norm_nonneg _) (by positivity)))
 
 end RescaledUnitaryCharts
 

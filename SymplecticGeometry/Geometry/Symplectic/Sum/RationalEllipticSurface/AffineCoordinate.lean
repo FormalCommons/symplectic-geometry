@@ -16,6 +16,7 @@ import SymplecticGeometry.Geometry.Manifold.SmoothEmbedding.NormalSpace.LevelTri
 import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.Submanifold
 import TauCeti.Topology.Homeomorph.SetCongr
 import SymplecticGeometry.LinearAlgebra.Complex.Finrank
+import SymplecticGeometry.LinearAlgebra.Projectivization.Basic
 
 /-!
 # The affine coordinate of the rational elliptic surface over `ℂℙ¹`
@@ -159,7 +160,7 @@ theorem snd_eq_affineChart_symm_affineCoordinate {p : rationalEllipticSurface}
       affineChart 0 (p : ℙ ℂ (Fin 3 → ℂ) × ℙ ℂ (Fin 2 → ℂ)).2 := by
     funext k
     rw [Subsingleton.elim k 0, affineCoordinate_def]
-  rw [h, (affineChart 0).left_inv (by rwa [affineChart_source])]
+  rw [h, affineChart_symm_affineChart hp]
 
 /-- A point of the rational elliptic surface lies on the fibre over `[1 : 0]` exactly when it lies
 over the affine open `s ≠ 0` of `ℂℙ¹` and its affine coordinate vanishes. -/
