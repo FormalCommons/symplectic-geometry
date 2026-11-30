@@ -3707,12 +3707,13 @@ maps of 22a and 22c, and the building issue fixes their arguments):
 
 ```lean
 theorem exists_mpullback_sub_mextDeriv_eq_spherePrimitive … :
-    ∃ (h : M → ℝ) (r₁ : ℝ), 0 < r₁ ∧ tsupport h ⊆ range Φ ∧
-      ContMDiffOn I 𝓘(ℝ) ∞ h (range ι)ᶜ ∧
-      ∀ v r, 0 < r → r < r₁ →
-        (zeroSetPrimitive … - mextDeriv h) pulled back along
-          Φ ∘ Bundle.sphereScale at (v, r) =
-        spherePrimitive … at (v, r)
+    ∃ (h : M → ℝ) (r₁ : ℝ), 0 < r₁ ∧ tsupport h ⊆ Φ.target ∧
+      ContMDiffOn I 𝓘(ℝ) ∞ h (nonzeroOpens hs) ∧
+      {p | |p.2| < r₁} ⊆ polarQuotientOpens Φ hs h0 ∧
+      ∀ p, 0 < p.2 → p.2 < r₁ →
+        (zeroSetPrimitive … - dh) pulled back along
+          tubePolarMap Φ hs h0 at p =
+        spherePrimitive … at p
 ```
 
 where `spherePrimitive` is $\lambda_0$ on `S × ℝ`. The proof: the

@@ -20,7 +20,7 @@ import SymplecticGeometry.Geometry.Manifold.TubularNeighborhood.RelativePoincare
 import SymplecticGeometry.Geometry.Symplectic.Manifold.SymplecticMap
 
 /-!
-# The difference of the two primitives along the tube in polar coordinates
+# The difference of the two primitives along the tube in polar coordinates, and Lemma 7
 
 Let `Ψ` be a partial diffeomorphism from the disc bundle `PowerBundle.discBundleOpens Q k` to a
 manifold `M`, such as the tube of
@@ -76,6 +76,24 @@ is then the differential of a function `g₀` on a band `|r| < r₂` of `S × �
 relative Poincaré lemma near the slice,
 `TauCeti.SmoothEmbedding.exists_pos_mfderiv_eq_of_mpullback_eq_zero`.
 
+Giroux's Lemma 7, `PowerBundle.exists_mpullback_sub_mextDeriv_eq_spherePrimitive`, follows. The
+function `g₀` is multiplied by a cut-off `χ(r)`, equal to `1` for `r ≤ r₂ / 4` and to `0` for
+`r ≥ r₂ / 2` (built from `Real.smoothTransition`), and carried to `M` through the polar
+coordinates `Bundle.sphereScalePartialDiffeomorph` and `Ψ`, extended by `0`
+(`PowerBundle.exists_tsupport_subset_target_and_apply_discBundlePolar_eq`). The result `h` is
+smooth where `s` does not vanish, since a point there is either the image of a nonzero vector of
+norm less than `r₂` or lies outside the compact image of the band `0 ≤ r ≤ r₂ / 2`, and its
+topological support lies in that compact image, inside the target of `Ψ`. For `0 < r < r₂ / 4`,
+`h ∘ Ψ ∘ discBundlePolar Q k` is `g₀` near `(φ, r)`, so along `tubePolarMap` the differential
+of `h` is `λ̂ - λ₀`, and the pull-back of `zeroSetPrimitive α k hα hs` minus `dh` is the model
+primitive `λ₀` there.
+
+Giroux states Lemma 7 for a primitive of the symplectic form on the complement of a symplectic
+hypersurface and a tubular neighbourhood of it. Here it is stated for the primitive
+`zeroSetPrimitive` given by the section `s` and for the tube `Ψ`, which is the case his
+Proposition 5 uses; the exact form `dh` is written through the differential `mfderiv` of `h`,
+evaluated along `tubePolarMap`.
+
 ## Main definitions
 
 * `SymplecticGeometry.PowerBundle.polarQuotientOpens`: the open set of `S × ℝ` described above.
@@ -103,11 +121,16 @@ relative Poincaré lemma near the slice,
   pulls back to zero along `polarZeroSlice`.
 * `SymplecticGeometry.PowerBundle.exists_pos_mfderiv_eq_polarPrimitiveDifference`: over a compact
   base, the form is the differential of a function on a band `|r| < r₂` around the slice.
+* `SymplecticGeometry.PowerBundle.exists_tsupport_subset_target_and_apply_discBundlePolar_eq`: a
+  function on a band of `S × ℝ`, cut off and carried to `M` through the polar coordinates and
+  `Ψ`.
+* `SymplecticGeometry.PowerBundle.exists_mpullback_sub_mextDeriv_eq_spherePrimitive`: Giroux's
+  Lemma 7, near the zero set of `s`.
 
 ## References
 
-* [E. Giroux, *Remarks on Donaldson's symplectic submanifolds*][Giroux2017], Section A, proof of
-  Lemma 7.
+* [E. Giroux, *Remarks on Donaldson's symplectic submanifolds*][Giroux2017], Section A, Lemma 7
+  and its proof.
 -/
 
 public section
@@ -650,6 +673,265 @@ theorem exists_pos_mfderiv_eq_polarPrimitiveDifference [CompactSpace B] [T2Space
     (mpullback_polarZeroSlice_polarPrimitiveDifference f hα hs h0 hX hc hŝ)
 
 end Slice
+
+/-! ### Lemma 7: the cut-off primitive carried to `M` -/
+
+section Descent
+
+variable {E H M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [TopologicalSpace H]
+  {I : ModelWithCorners ℝ E H} [TopologicalSpace M] [ChartedSpace H M]
+  {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F] [CompleteSpace F]
+  {V : M → Type*} [∀ x, AddCommGroup (V x)] [∀ x, Module ℝ (V x)] [∀ x, TopologicalSpace (V x)]
+  [TopologicalSpace (TotalSpace F V)] [FiberBundle F V] [VectorBundle ℝ F V]
+  [ContMDiffVectorBundle ∞ F V I]
+  {Ψ : PartialDiffeomorph (IB.prod 𝓘(ℝ, PowerModel k)) I (discBundleOpens Q k) M ∞}
+  {s : Π x, V x}
+
+/-- **The descent of a function near the slice.** Over a compact base and for a Hausdorff `M`,
+let `g₀` be a function on `S × ℝ`, smooth on a band `|r| < r₂` contained in
+`polarQuotientOpens`. Then there is a function `h` on `M`, smooth where `s` does not vanish, with
+topological support in the target of `Ψ`, such that `h (Ψ (discBundlePolar Q k (φ, r))) = g₀ (φ, r)`
+for `0 < r ≤ r₂ / 4`. It is `χ(r) g₀(φ, r)` at the image under `Ψ` of the vector `r • φ 1`,
+`r > 0`, for a cut-off `χ` equal to `1` up to `r₂ / 4` and to `0` from `r₂ / 2` on, and `0`
+elsewhere. -/
+theorem exists_tsupport_subset_target_and_apply_discBundlePolar_eq [CompactSpace B]
+    [IsManifold I ∞ M] [T2Space M]
+    {hs : ContMDiff I (I.prod 𝓘(ℝ, F)) ∞ fun x ↦ TotalSpace.mk' F x (s x)}
+    {h0 : ∀ b, s (Ψ (discBundleZeroSection IB Q k b)) = 0} {r₂ : ℝ} (hr₂ : 0 < r₂)
+    (hband : {p : ManifoldTotalSpace Circle (Fiber ℂ (PowerModel k) (PowerBundle Q k) ℂ) × ℝ |
+      |p.2| < r₂} ⊆ polarQuotientOpens Ψ hs h0)
+    {g₀ : ManifoldTotalSpace Circle (Fiber ℂ (PowerModel k) (PowerBundle Q k) ℂ) × ℝ → ℝ}
+    (hg₀ : ContMDiffOn ((IB.prod (𝓡 1)).prod 𝓘(ℝ)) 𝓘(ℝ) ∞ g₀ {p | |p.2| < r₂}) :
+    ∃ h : M → ℝ, tsupport h ⊆ Ψ.target ∧ ContMDiffOn I 𝓘(ℝ) ∞ h {x | s x ≠ 0} ∧
+      ∀ p : ManifoldTotalSpace Circle (Fiber ℂ (PowerModel k) (PowerBundle Q k) ℂ) × ℝ,
+        0 < p.2 → p.2 ≤ r₂ / 4 → h (Ψ (discBundlePolar Q k p)) = g₀ p := by
+  classical
+  set Φs := Bundle.sphereScalePartialDiffeomorph (PowerModel k) (PowerBundle Q k) IB ∞
+  -- The vector of `PowerBundle Q k` that a point of the disc bundle is.
+  set vec : discBundleOpens Q k → TotalSpace (PowerModel k) (PowerBundle Q k) :=
+    fun y ↦ (ManifoldTotalSpace.homeomorph _ _).symm y.val with hvec
+  -- The polar coordinates of `Ψ.symm x`, and the cut-off.
+  set w : M → _ × ℝ := fun x ↦ Φs.toPartialEquiv.symm (vec (Ψ.toPartialEquiv.symm x)) with hw
+  have hΦt (v : TotalSpace (PowerModel k) (PowerBundle Q k)) : v ∈ Φs.target ↔ v.snd ≠ 0 := by
+    simp [Φs, mem_zeroSectionCompl]
+  have hΦ2 (v : TotalSpace (PowerModel k) (PowerBundle Q k)) :
+      (Φs.toPartialEquiv.symm v).2 = ‖v.snd‖ := by
+    simp [Φs]
+  have hΦ (p : ManifoldTotalSpace Circle (Fiber ℂ (PowerModel k) (PowerBundle Q k) ℂ) × ℝ) :
+      Φs.toPartialEquiv p = Bundle.sphereScale p := by
+    simp [Φs]
+  have hΦs (p : ManifoldTotalSpace Circle (Fiber ℂ (PowerModel k) (PowerBundle Q k) ℂ) × ℝ)
+      (hp : 0 < p.2) : p ∈ Φs.source := by
+    simp [Φs, hp]
+  set χ : ℝ → ℝ := fun r ↦ Real.smoothTransition ((r₂ / 2 - r) / (r₂ / 4)) with hχ
+  set N : Set (discBundleOpens Q k) := vec ⁻¹' (zeroSectionCompl _ _ ∩ {v | ‖v.snd‖ < r₂})
+  set T : Set M := Ψ.target ∩ Ψ.toPartialEquiv.symm ⁻¹' N
+  -- On the band, the polar map is defined and lands in the source of `Ψ`.
+  have hsrc (p : ManifoldTotalSpace Circle (Fiber ℂ (PowerModel k) (PowerBundle Q k) ℂ) × ℝ)
+      (hp : |p.2| < r₂) : π * k * p.2 ^ 2 < 1 ∧ discBundlePolar Q k p ∈ Ψ.source :=
+    ⟨(hband hp).1, (hband hp).2.1⟩
+  have hvec_polar (p : ManifoldTotalSpace Circle (Fiber ℂ (PowerModel k) (PowerBundle Q k) ℂ) × ℝ)
+      (hk : π * k * p.2 ^ 2 < 1) : vec (discBundlePolar Q k p) = Bundle.sphereScale p := by
+    rw [hvec]
+    dsimp only
+    rw [val_discBundlePolar hk, Homeomorph.symm_apply_apply]
+  -- The polar coordinates invert the polar map off the zero section, on both sides.
+  have hpolar (y : discBundleOpens Q k) (hy : (vec y).snd ≠ 0) :
+      discBundlePolar Q k (Φs.toPartialEquiv.symm (vec y)) = y := by
+    have hk : π * k * (Φs.toPartialEquiv.symm (vec y)).2 ^ 2 < 1 := by
+      rw [hΦ2]; exact mem_discBundleOpens.1 y.property
+    refine Subtype.ext ?_
+    rw [val_discBundlePolar hk, ← hΦ, Φs.toPartialEquiv.right_inv ((hΦt _).2 hy), hvec]
+    exact (ManifoldTotalSpace.homeomorph _ _).apply_symm_apply y.val
+  have hpolar' (p : ManifoldTotalSpace Circle (Fiber ℂ (PowerModel k) (PowerBundle Q k) ℂ) × ℝ)
+      (hp : 0 < p.2) (hk : π * k * p.2 ^ 2 < 1) :
+      Φs.toPartialEquiv.symm (vec (discBundlePolar Q k p)) = p := by
+    rw [hvec_polar p hk, ← hΦ]
+    exact Φs.toPartialEquiv.left_inv (hΦs p hp)
+  -- A point `Ψ (discBundlePolar Q k p)` with `0 < |p.2| < r₂` lies in `T`.
+  have hmemT (p : ManifoldTotalSpace Circle (Fiber ℂ (PowerModel k) (PowerBundle Q k) ℂ) × ℝ)
+      (hp : |p.2| < r₂) (hp0 : p.2 ≠ 0) : Ψ (discBundlePolar Q k p) ∈ T := by
+    refine ⟨Ψ.map_source (hsrc p hp).2, ?_⟩
+    rw [mem_preimage, Ψ.toPartialEquiv.left_inv (hsrc p hp).2, mem_preimage,
+      hvec_polar p (hsrc p hp).1]
+    exact ⟨mem_zeroSectionCompl.2 ((Bundle.sphereScale_snd_eq_zero_iff p).not.2 hp0),
+      by rw [mem_ofPred_eq, Bundle.norm_sphereScale]; exact hp⟩
+  -- The compact image `K` of the closed band `0 ≤ r ≤ r₂ / 2` under `Ψ ∘ discBundlePolar Q k`.
+  set K : Set M := (fun p ↦ Ψ (discBundlePolar Q k p)) '' (univ ×ˢ Icc 0 (r₂ / 2))
+  have hsub : univ ×ˢ Icc 0 (r₂ / 2) ⊆
+      {p : ManifoldTotalSpace Circle (Fiber ℂ (PowerModel k) (PowerBundle Q k) ℂ) × ℝ |
+        |p.2| < r₂} := fun p hp ↦ by
+    rw [mem_ofPred_eq, abs_of_nonneg hp.2.1]
+    linarith [hp.2.2]
+  have hKc : IsCompact K := (isCompact_univ.prod isCompact_Icc).image_of_continuousOn
+    ((Ψ.contMDiffOn.comp ((contMDiffOn_discBundlePolar IB Q k).mono
+      fun p hp ↦ (hsrc p (hsub hp)).1) fun p hp ↦ (hsrc p (hsub hp)).2).continuousOn)
+  have hKT : K ⊆ Ψ.target := by
+    rintro _ ⟨p, hp, rfl⟩
+    exact Ψ.map_source (hsrc p (hsub hp)).2
+  -- The support of the function lies in `K`.
+  have hsupp : Function.support (T.indicator fun x ↦ χ (w x).2 * g₀ (w x)) ⊆ K := by
+    intro x hx
+    obtain ⟨hxT, hx⟩ := Set.indicator_apply_ne_zero.1 hx
+    have hχx : χ (w x).2 ≠ 0 := left_ne_zero_of_mul hx
+    have hw2 : (w x).2 = ‖(vec (Ψ.toPartialEquiv.symm x)).snd‖ := hΦ2 _
+    have hlt : (w x).2 < r₂ / 2 := by
+      by_contra hle
+      refine hχx (Real.smoothTransition.zero_of_nonpos (div_nonpos_of_nonpos_of_nonneg ?_ ?_))
+      · linarith [not_lt.1 hle]
+      · positivity
+    refine ⟨w x, ⟨mem_univ _, by rw [hw2]; exact norm_nonneg _, hlt.le⟩, ?_⟩
+    dsimp only
+    rw [hpolar _ (mem_zeroSectionCompl.1 hxT.2.1), Ψ.toPartialEquiv.right_inv hxT.1]
+  refine ⟨T.indicator fun x ↦ χ (w x).2 * g₀ (w x),
+    (closure_minimal hsupp hKc.isClosed).trans hKT, fun x hx ↦ ?_, fun p hp hp4 ↦ ?_⟩
+  swap
+  · -- Where `0 < r ≤ r₂ / 4`, the cut-off is `1`.
+    have hp' : |p.2| < r₂ := by rw [abs_of_pos hp]; linarith
+    rw [indicator_of_mem (hmemT p hp' hp.ne'), hw]
+    dsimp only
+    rw [Ψ.toPartialEquiv.left_inv (hsrc p hp').2, hpolar' p hp (hsrc p hp').1, hχ]
+    dsimp only
+    rw [Real.smoothTransition.one_of_one_le, one_mul]
+    rw [le_div_iff₀ (by positivity)]
+    linarith
+  refine ContMDiffAt.contMDiffWithinAt ?_
+  have hΨs : ContMDiffOn I (IB.prod 𝓘(ℝ, PowerModel k)) ∞ Ψ.toPartialEquiv.symm Ψ.target := by
+    rw [← PartialEquiv.invFun_as_coe]; exact Ψ.contMDiffOn_invFun
+  by_cases hxT : x ∈ T
+  · -- On the open set `T`, the function is `χ (w x).2 * g₀ (w x)`, which is smooth.
+    have hTo : IsOpen T := hΨs.continuousOn.isOpen_inter_preimage Ψ.open_target
+      (((isOpen_zeroSectionCompl _ _).inter (isOpen_lt
+        (ContinuousFiberNorm.continuous_norm (F := PowerModel k) (E := PowerBundle Q k))
+        continuous_const)).preimage
+          ((ManifoldTotalSpace.homeomorph _ _).symm.continuous.comp continuous_subtypeVal))
+    have hwT : ContMDiffOn I ((IB.prod (𝓡 1)).prod 𝓘(ℝ)) ∞ w T :=
+      (show ContMDiffOn _ _ ∞ Φs.toPartialEquiv.symm Φs.target by
+        rw [← PartialEquiv.invFun_as_coe]; exact Φs.contMDiffOn_invFun).comp
+        (((ManifoldTotalSpace.contMDiff_homeomorph_symm ∞ _ _ IB).comp
+          contMDiff_subtypeVal).comp_contMDiffOn (hΨs.mono inter_subset_left))
+        fun x hx ↦ (hΦt _).2 (mem_zeroSectionCompl.1 hx.2.1)
+    have hχs : ContMDiff 𝓘(ℝ) 𝓘(ℝ) ∞ χ :=
+      (Real.smoothTransition.contDiff.comp
+        ((contDiff_const.sub contDiff_id).div_const _)).contMDiff
+    have hFT : ContMDiffOn I 𝓘(ℝ) ∞ (fun x ↦ χ (w x).2 * g₀ (w x)) T :=
+      ((hχs.comp contMDiff_snd).comp_contMDiffOn hwT).mul
+        (hg₀.comp hwT fun x hx ↦ by
+          rw [mem_preimage, mem_ofPred_eq, hw, hΦ2, abs_norm]
+          exact hx.2.2)
+    refine (hFT.contMDiffAt (hTo.mem_nhds hxT)).congr_of_eventuallyEq ?_
+    filter_upwards [hTo.mem_nhds hxT] with y hy using indicator_of_mem hy _
+  · -- Off `T`, a point where `s` does not vanish is not in the closed set `K`, so the function
+    -- vanishes near it.
+    have hxK : x ∉ K := by
+      rintro ⟨p, hp, hpx⟩
+      by_cases hp0 : p.2 = 0
+      · obtain ⟨φ, r⟩ := p
+        obtain rfl : r = 0 := hp0
+        have hx0 : Ψ (discBundleZeroSection IB Q k
+            ((ManifoldTotalSpace.homeomorph _ _).symm φ).proj) = x := by
+          rw [← discBundlePolar_zero IB]
+          exact hpx
+        exact hx (hx0 ▸ h0 _)
+      · exact hxT (hpx ▸ hmemT p (hsub hp) hp0)
+    refine (contMDiffAt_const (c := (0 : ℝ))).congr_of_eventuallyEq ?_
+    filter_upwards [hKc.isClosed.isOpen_compl.mem_nhds hxK] with y hy
+    by_contra hne
+    exact hy (hsupp hne)
+
+end Descent
+
+section Lemma7
+
+variable {E H M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [TopologicalSpace H]
+  {I : ModelWithCorners ℝ E H} [TopologicalSpace M] [ChartedSpace H M] [IsManifold I ∞ M]
+  {P : M → Type*} [TopologicalSpace (TotalSpace Circle P)] [∀ x, TopologicalSpace (P x)]
+  [FiberBundle Circle P] [∀ x, MulAction Circleᵐᵒᵖ (P x)] [PrincipalBundle Circle P]
+  [ContMDiffFiberBundle ∞ Circle P I (𝓡 1)] [∀ x, Nonempty (P x)]
+  {α : SmoothForm (I.prod (𝓡 1)) (ManifoldTotalSpace Circle P) ℝ 1}
+  (f : C^∞⟮IB, B; I, M⟯)
+  {Ψ : PartialDiffeomorph (IB.prod 𝓘(ℝ, PowerModel k)) I
+    (discBundleOpens ((f : B → M) *ᵖ P) k) M ∞}
+  {s : Π x, PowerBundle P k x}
+
+variable [I.Boundaryless] in
+/-- **Giroux's Lemma 7, near the zero set.** Over a compact Hausdorff base `B`, for a Hausdorff
+`M` and under the hypotheses of `exists_pos_mfderiv_eq_polarPrimitiveDifference`, there are a
+function `h : M → ℝ`, smooth where `s` does not vanish and with topological support in the target
+of `Ψ`, and `r₁ > 0`, with the band `|r| < r₁` of `S × ℝ` inside `polarQuotientOpens`, such that
+at each point `p = (φ, r)` with `0 < r < r₁`, the pull-back of `zeroSetPrimitive α k hα hs - dh`
+along `g = tubePolarMap` is the model primitive `spherePrimitive` of the pulled-back connection
+form: on each tangent vector `v` at `p`, the value of `zeroSetPrimitive α k hα hs` at `g p` on
+`dg_p v`, minus `dh_{g p} (dg_p v)`, is that of `spherePrimitive` at `p` on `v`. -/
+theorem exists_mpullback_sub_mextDeriv_eq_spherePrimitive [CompactSpace B] [T2Space B]
+    [T2Space M] (hk : k ≠ 0)
+    (hα : IsCircleConnectionForm α) {σ : SmoothTwoForm I M} (hασ : hα.curvature = -(2 * π) • σ)
+    {τ : SmoothForm IB B ℝ 2}
+    (hcurv : (k : ℝ) • (hα.mpullback_pullbackLift f).curvature = -(2 * π * k) • τ)
+    (hΨ : SmoothTwoForm.IsSymplecticMapOn
+      (SmoothForm.mpullback (Subtype.val : discBundleOpens ((f : B → M) *ᵖ P) k → _)
+        contMDiff_subtypeVal
+        (modelForm k τ (isConnectionForm_mapCoeff_iff.2 (hα.mpullback_pullbackLift f)))) σ Ψ
+      Ψ.source)
+    (hs : ContMDiff I (I.prod 𝓘(ℝ, PowerModel k)) ∞
+      fun x ↦ TotalSpace.mk' (PowerModel k) x (s x))
+    (h0 : ∀ b, s (Ψ (discBundleZeroSection IB ((f : B → M) *ᵖ P) k b)) = 0)
+    (hX : ∀ φ, (φ, 0) ∈ polarQuotientOpens Ψ hs h0)
+    {c : ManifoldTotalSpace Circle
+      (Fiber ℂ (PowerModel k) (PowerBundle ((f : B → M) *ᵖ P) k) ℂ) → ℝ}
+    (hc : ∀ φ, 0 < c φ)
+    (hŝ : ∀ φ, TotalSpace.mk' (PowerModel k) (Ψ (discBundlePolar ((f : B → M) *ᵖ P) k (φ, 0)))
+        (hadamardQuotient (IB.prod (𝓡 1)) (PowerModel k)
+          (fun p ↦ Ψ (discBundlePolar ((f : B → M) *ᵖ P) k p))
+          (fun p ↦ s (Ψ (discBundlePolar ((f : B → M) *ᵖ P) k p))) (φ, 0)) =
+      TotalSpace.mk' (PowerModel k) (f ((ManifoldTotalSpace.homeomorph _ _).symm φ).proj)
+        (AssociatedBundle.pullbackContinuousLinearEquiv (G := Circle) (P := P)
+          (F := PowerModel k) ℂ f ((ManifoldTotalSpace.homeomorph _ _).symm φ).proj
+          (c φ • ((ManifoldTotalSpace.homeomorph _ _).symm φ).snd.frame 1))) :
+    ∃ (h : M → ℝ) (r₁ : ℝ), 0 < r₁ ∧ tsupport h ⊆ Ψ.target ∧
+      ContMDiffOn I 𝓘(ℝ) ∞ h (nonzeroOpens hs) ∧
+      {p : ManifoldTotalSpace Circle
+          (Fiber ℂ (PowerModel k) (PowerBundle ((f : B → M) *ᵖ P) k) ℂ) × ℝ | |p.2| < r₁} ⊆
+        polarQuotientOpens Ψ hs h0 ∧
+      ∀ (p : polarQuotientOpens Ψ hs h0) (hp : 0 < p.val.2), p.val.2 < r₁ →
+        ∀ v : TangentSpace ((IB.prod (𝓡 1)).prod 𝓘(ℝ)) p,
+          (zeroSetPrimitive α k hα hs).val
+              ⟨tubePolarMap Ψ hs h0 p, tubePolarMap_mem_nonzeroOpens hs h0 hp.ne'⟩
+              ![mfderiv ((IB.prod (𝓡 1)).prod 𝓘(ℝ)) I (tubePolarMap Ψ hs h0) p v] -
+            (show ℝ from mfderiv I 𝓘(ℝ) h (tubePolarMap Ψ hs h0 p)
+              (mfderiv ((IB.prod (𝓡 1)).prod 𝓘(ℝ)) I (tubePolarMap Ψ hs h0) p v)) =
+          (spherePrimitive k (hα.mpullback_pullbackLift f)).val p ![v] := by
+  obtain ⟨r₂, hr₂, hband, g₀, hg₀, hdg₀⟩ :=
+    exists_pos_mfderiv_eq_polarPrimitiveDifference f hk hα hασ hcurv hΨ hs h0 hX hc hŝ
+  obtain ⟨h, hsupp, hsmooth, hhg⟩ :=
+    exists_tsupport_subset_target_and_apply_discBundlePolar_eq hr₂ hband hg₀
+  have hsm : ContMDiffOn I 𝓘(ℝ) ∞ h (nonzeroOpens hs) :=
+    hsmooth.mono fun _ hx ↦ mem_nonzeroOpens.1 hx
+  refine ⟨h, r₂ / 4, by positivity, hsupp, hsm, fun p hp ↦ hband ?_, fun p hp hp1 v ↦ ?_⟩
+  · have hp' : |p.2| < r₂ / 4 := hp
+    rw [mem_ofPred_eq]
+    linarith
+  -- Near `p`, the function `h ∘ tubePolarMap` is `g₀`.
+  have hev : h ∘ tubePolarMap Ψ hs h0 =ᶠ[𝓝 p] g₀ ∘ Subtype.val := by
+    filter_upwards [((continuous_snd.comp continuous_subtypeVal).continuousAt
+      (x := p)).eventually (Ioo_mem_nhds hp hp1)] with q hq
+    exact hhg q.val hq.1 hq.2.le
+  have hd : MDifferentiableAt I 𝓘(ℝ) h (tubePolarMap Ψ hs h0 p) :=
+    (hsm.contMDiffAt ((nonzeroOpens hs).isOpen.mem_nhds
+      (tubePolarMap_mem_nonzeroOpens hs h0 hp.ne'))).mdifferentiableAt (by simp)
+  -- So the differential of `h` along `tubePolarMap` is the difference of the primitives.
+  have hdh : mfderiv I 𝓘(ℝ) h (tubePolarMap Ψ hs h0 p)
+      (mfderiv ((IB.prod (𝓡 1)).prod 𝓘(ℝ)) I (tubePolarMap Ψ hs h0) p v) =
+        (polarPrimitiveDifference k α hα (hα.mpullback_pullbackLift f) hs h0).val p ![v] := by
+    rw [← mfderiv_comp_apply (hg := hd)
+        (hf := (tubePolarMap Ψ hs h0).contMDiff.mdifferentiableAt (by simp)),
+      hev.mfderiv_eq, ContinuousLinearMap.comp_apply]
+    exact (Manifold.mfderiv_comp_subtype_val_apply v).trans
+      (hdg₀ p (by rw [abs_of_pos hp]; linarith) v)
+  dsimp only
+  rw [hdh, polarPrimitiveDifference_apply_of_ne_zero k α hα _ hs h0 hp.ne', sub_sub_cancel]
+
+end Lemma7
 
 end PowerBundle
 
