@@ -90,12 +90,14 @@ plurisubharmonic clause, and Theorem 4.2 (i)–(iii) itself.
   level `-1` on the closed outside of `Σ''`, the leaf `1` up to `t₀` and then the graph
   `s = g t + 1`. A point of it up to `t₀` is on or above the leaf `1`, and the glued level is
   `-1` there exactly on `Σ''`.
+* `SymplecticGeometry.mem_modelHandleShapeExterior_iff_cylinderLeaf_one_sq_le`: up to `t₀`, the
+  closed outside of `Σ''` is the closed outside of the leaf `1`.
 
 ## Near the cylinder
 
-* `SymplecticGeometry.glueShapeLevel_eq_glueShapeLevel_zero_snd`: where the leaves `u ∈ [u₁, 1]`
+* `SymplecticGeometry.glueShapeLevel_eq_glueShapeLevel_zero_snd`: where the leaves `u ∈ [u₁, v]`
   are constant in `R` on `[0, 1]`, on the part `s ≤ 1`, `t ≤ ρ u₁ 0 ²` of the closed outside of
-  the leaf `1` the glued level is `H`, and its value at a point is its value at the point of the
+  the leaf `v` the glued level is `H`, and its value at a point is its value at the point of the
   axis at the same height `t`: both lie on the same leaf, at the height `ρ u 0 ²`.
 * `SymplecticGeometry.exists_mem_Ico_cylinderLeaf_eq_apply_zero`: such a label `u₁' ∈ [0, 1)`
   for the leaves of `SymplecticGeometry.exists_shapeFoliation_cylinder`, whose leaf crosses the
@@ -749,6 +751,27 @@ theorem cylinderLeaf_one_sq_le_of_mem_exterior {γ δ u₂ ε t₀ : ℝ} {ρ T 
     exact (cylinderLeaf_sq_le_iff hδ hδγ ⟨by nlinarith, hu₂⟩ hε hpos hρu hρT hTu hstd₀ hstd hq₁
       (by linarith)).2 h'
 
+/-- **Up to `t₀`, the closed outside of `Σ''` is the closed outside of the leaf `1`.** For
+leaves as in `SymplecticGeometry.cylinderLeaf_sq_eq_or_lt` and `g` equal to `64 t` up to
+`t₀ ≥ γ ²`, a point `q` of the closed quadrant with `0 ≤ ρ 1 √s` and `t ≤ t₀` lies in
+`SymplecticGeometry.modelHandleShapeExterior (ρ 1) t₀ g` exactly when `ρ 1 √s ² ≤ t`. -/
+theorem mem_modelHandleShapeExterior_iff_cylinderLeaf_one_sq_le {γ δ u₂ ε t₀ : ℝ}
+    {ρ T : ℝ → ℝ → ℝ} {g : ℝ → ℝ} (hδ : 0 < δ) (hδγ : δ < γ) (hu₂ : 1 ≤ u₂) (hε : 0 ≤ ε)
+    (hpos : ∀ u ∈ Icc (-64 * δ ^ 2) u₂, ∀ R, 0 < R → 0 < ρ u R)
+    (hρu : ∀ u ∈ Icc (-64 * δ ^ 2) u₂, ∀ R, 0 < R → deriv (fun u' ↦ ρ u' R) u < 0)
+    (hρT : ∀ u ∈ Icc (-64 * δ ^ 2) u₂, ρ u 0 ^ 2 = T u 0)
+    (hTu : ∀ u ∈ Icc (-64 * δ ^ 2) u₂, deriv (fun u' ↦ T u' 0) u < 0)
+    (hstd₀ : ∀ u ∈ Icc (-64 * δ ^ 2) (-64 * δ ^ 2 + ε), ∀ R, 0 ≤ R →
+      ρ u R = √(R ^ 2 - u) / 8)
+    (hstd : ∀ u ∈ Icc (-64 * δ ^ 2) u₂, ∀ R, 0 ≤ R →
+      (γ ≤ ρ u R ∨ 64 * γ ^ 2 + u ≤ R ^ 2) → ρ u R = √(R ^ 2 - u) / 8)
+    (hg₆₄ : EqOn g (fun t ↦ 64 * t) (Iic t₀)) (hγt₀ : γ ^ 2 ≤ t₀)
+    {q : ℝ × ℝ} (hq₁ : 0 ≤ q.1) (hq₂ : 0 ≤ q.2) (hρq : 0 ≤ ρ 1 √q.1) (ht : q.2 ≤ t₀) :
+    q ∈ modelHandleShapeExterior (ρ 1) t₀ g ↔ ρ 1 √q.1 ^ 2 ≤ q.2 :=
+  ⟨fun hq ↦ cylinderLeaf_one_sq_le_of_mem_exterior hδ hδγ hu₂ hε hpos hρu hρT hTu hstd₀ hstd
+    hg₆₄ hγt₀ hq₁ hq₂ hρq hq ht,
+    fun h ↦ mem_modelHandleShapeExterior.2 (Or.inl ⟨ht, (Real.le_sqrt hρq hq₂).2 h⟩)⟩
+
 /-- **The level `-1` of the glued level on the closed outside of `Σ''`.** For the data of
 `SymplecticGeometry.neg_le_glueShapeLevel_and_lt_neg_iff_and_eq_neg_iff` with `v = w = 1`
 and `θ < t₀`, let `q` be a point of the closed quadrant with `0 ≤ ρ 1 √s`, and with
@@ -800,28 +823,28 @@ theorem glueShapeLevel_eq_neg_one_iff_of_mem_exterior {γ δ u₂ ε t₀ θ u' 
 /-! ### The glued level near the cylinder -/
 
 /-- **The glued level depends on `t` alone near the cylinder.** Let the leaves `r = ρ u R`,
-`u ∈ Icc u₀ u₂` with `1 ≤ u₂`, be positive with `∂ρ/∂u < 0` at `R > 0`, with
+`u ∈ Icc u₀ u₂`, be positive with `∂ρ/∂u < 0` at `R > 0`, with
 `ρ u 0 ^ 2 = T u 0` and `∂T/∂u < 0`, let `H` be `-u` on the leaf `u`, and let the cutoff `χ` be
-`0` on `Iic (-u')`. Let the leaves `u ∈ Icc u₁ 1`, `u₀ ≤ u₁ ≤ 1`, be constant in `R` on
-`Icc 0 1`, and let `u' < -64 ρ u₁ 0 ²` and `ρ u₁ 0 ² < θ`. Then at each point `q` with
-`0 ≤ s ≤ 1` and `t ≤ ρ u₁ 0 ²` on or above the leaf `1`, the glued level
+`0` on `Iic (-u')`. Let `u₀ ≤ u₁ ≤ v ≤ u₂`, let the leaves `u ∈ Icc u₁ v` be constant in `R`
+on `Icc 0 1`, and let `u' < -64 ρ u₁ 0 ²` and `ρ u₁ 0 ² < θ`. Then at each point `q` with
+`0 ≤ s ≤ 1` and `t ≤ ρ u₁ 0 ²` on or above the leaf `v`, the glued level
 `SymplecticGeometry.glueShapeLevel H g χ θ` takes the same value as at the point `(0, t)` of the
 axis. -/
-theorem glueShapeLevel_eq_glueShapeLevel_zero_snd {u₀ u₁ u₂ θ u' : ℝ} {ρ T : ℝ → ℝ → ℝ}
+theorem glueShapeLevel_eq_glueShapeLevel_zero_snd {u₀ u₁ u₂ v θ u' : ℝ} {ρ T : ℝ → ℝ → ℝ}
     {H : ℝ × ℝ → ℝ} {g χ : ℝ → ℝ}
     (hpos : ∀ u ∈ Icc u₀ u₂, ∀ R, 0 < R → 0 < ρ u R)
     (hρu : ∀ u ∈ Icc u₀ u₂, ∀ R, 0 < R → deriv (fun u' ↦ ρ u' R) u < 0)
     (hρT : ∀ u ∈ Icc u₀ u₂, ρ u 0 ^ 2 = T u 0)
     (hTu : ∀ u ∈ Icc u₀ u₂, deriv (fun u' ↦ T u' 0) u < 0)
     (hH₀ : ∀ u ∈ Icc u₀ u₂, ∀ R, 0 ≤ R → H (R ^ 2, ρ u R ^ 2) = -u)
-    (hχ₀ : EqOn χ 0 (Iic (-u'))) (hu₀₁ : u₀ ≤ u₁) (hu₁ : u₁ ≤ 1) (hu₂ : 1 ≤ u₂)
-    (hconst : ∀ u ∈ Icc u₁ 1, ∀ R ∈ Icc 0 1, ρ u R = ρ u 0)
+    (hχ₀ : EqOn χ 0 (Iic (-u'))) (hu₀₁ : u₀ ≤ u₁) (hu₁ : u₁ ≤ v) (hu₂ : v ≤ u₂)
+    (hconst : ∀ u ∈ Icc u₁ v, ∀ R ∈ Icc 0 1, ρ u R = ρ u 0)
     (hu' : u' < -64 * ρ u₁ 0 ^ 2) (hθ : ρ u₁ 0 ^ 2 < θ)
     {q : ℝ × ℝ} (hq₁ : 0 ≤ q.1) (hs : q.1 ≤ 1) (ht : q.2 ≤ ρ u₁ 0 ^ 2)
-    (hq : ρ 1 √q.1 ^ 2 ≤ q.2) :
+    (hq : ρ v √q.1 ^ 2 ≤ q.2) :
     glueShapeLevel H g χ θ q = glueShapeLevel H g χ θ (0, q.2) := by
   have hR : √q.1 ∈ Icc 0 1 := ⟨Real.sqrt_nonneg _, Real.sqrt_le_one.2 hs⟩
-  -- The point `q` lies on a leaf `u ∈ Icc u₁ 1`, which is at the height `t` over `Icc 0 1`.
+  -- The point `q` lies on a leaf `u ∈ Icc u₁ v`, which is at the height `t` over `Icc 0 1`.
   obtain ⟨u, ⟨hu, hut⟩, -⟩ := existsUnique_cylinderLeaf_sq_eq_of_deriv_neg hpos hρu hρT hTu
     hu₀₁ hu₂ hu₁ hq₁ ⟨hq, by rwa [hconst u₁ ⟨le_rfl, hu₁⟩ _ hR]⟩
   have hu₀₂ : u ∈ Icc u₀ u₂ := ⟨hu₀₁.trans hu.1, hu.2.trans hu₂⟩
@@ -840,7 +863,7 @@ with `0 < δ`. Let the leaves `r = ρ u R`, `u ∈ Icc u₀ u₂` with `1 ≤ u�
 `∂ρ/∂u < 0` at `R > 0`, with `ρ u 0 ^ 2 = T u 0` and `∂T/∂u < 0`, let the leaves
 `u ∈ Icc u₀ (u₀ + ε)`, `0 ≤ ε`, be the standard leaves `ρ u R = √(R ² - u) / 8`, and let the leaves
 `u ∈ Icc u₁ u₂`, for some `u₁ < 1`, be constant in `R` on `Icc 0 1`. Then there is a label
-`u₁' ∈ Ico 0 1` whose leaves `u ∈ Icc u₁' 1` are constant in `R` on `Icc 0 1`, with
+`u₁' ∈ Ico 0 1` whose leaves `u ∈ Icc u₁' u₂` are constant in `R` on `Icc 0 1`, with
 `0 < ρ 1 0 < ρ u₁' 0` and `ρ u₁' 0 ² < δ ²`. -/
 theorem exists_mem_Ico_cylinderLeaf_eq_apply_zero {δ u₁ u₂ ε : ℝ} {ρ T : ℝ → ℝ → ℝ}
     (hδ : 0 < δ) (hu₂ : 1 ≤ u₂) (hε : 0 ≤ ε)
@@ -851,7 +874,7 @@ theorem exists_mem_Ico_cylinderLeaf_eq_apply_zero {δ u₁ u₂ ε : ℝ} {ρ T 
     (hstd₀ : ∀ u ∈ Icc (-64 * δ ^ 2) (-64 * δ ^ 2 + ε), ∀ R, 0 ≤ R →
       ρ u R = √(R ^ 2 - u) / 8)
     (hu₁ : u₁ < 1) (hconst : ∀ u ∈ Icc u₁ u₂, ∀ R ∈ Icc 0 1, ρ u R = ρ u 0) :
-    ∃ u₁' ∈ Ico (0 : ℝ) 1, (∀ u ∈ Icc u₁' 1, ∀ R ∈ Icc 0 1, ρ u R = ρ u 0) ∧
+    ∃ u₁' ∈ Ico (0 : ℝ) 1, (∀ u ∈ Icc u₁' u₂, ∀ R ∈ Icc 0 1, ρ u R = ρ u 0) ∧
       0 < ρ 1 0 ∧ ρ 1 0 < ρ u₁' 0 ∧ ρ u₁' 0 ^ 2 < δ ^ 2 := by
   have hδ₀ : -64 * δ ^ 2 < 0 := by nlinarith
   have hanti := strictAntiOn_cylinderLeaf_sq_of_deriv_neg hpos hρu hρT hTu le_rfl
@@ -859,10 +882,10 @@ theorem exists_mem_Ico_cylinderLeaf_eq_apply_zero {δ u₁ u₂ ε : ℝ} {ρ T 
   set u₁' := max u₁ 0
   have hu₁'₀ : 0 ≤ u₁' := le_max_right _ _
   have hu₁'₁ : u₁' < 1 := max_lt hu₁ one_pos
-  have hconst' : ∀ u ∈ Icc u₁' 1, ∀ R ∈ Icc 0 1, ρ u R = ρ u 0 :=
-    fun u hu ↦ hconst u ⟨(le_max_left _ _).trans hu.1, hu.2.trans hu₂⟩
+  have hconst' : ∀ u ∈ Icc u₁' u₂, ∀ R ∈ Icc 0 1, ρ u R = ρ u 0 :=
+    fun u hu ↦ hconst u ⟨(le_max_left _ _).trans hu.1, hu.2⟩
   have hρ0 : ∀ u ∈ Icc u₁' 1, 0 < ρ u 0 := fun u hu ↦ by
-    rw [← hconst' u hu 1 ⟨zero_le_one, le_rfl⟩]
+    rw [← hconst' u ⟨hu.1, hu.2.trans hu₂⟩ 1 ⟨zero_le_one, le_rfl⟩]
     exact hpos u ⟨by linarith [hu.1], hu.2.trans hu₂⟩ 1 one_pos
   have h1 : (1 : ℝ) ∈ Icc (-64 * δ ^ 2) u₂ := ⟨by linarith, hu₂⟩
   have hu₁'I : u₁' ∈ Icc (-64 * δ ^ 2) u₂ := ⟨by linarith, by linarith⟩
@@ -984,8 +1007,8 @@ theorem exists_modelHandle_exterior_level {a γ : ℝ} (ha : 1 < a) (hγ : 0 < �
     ring
   · -- Near the cylinder, the glued level depends on `t` alone.
     exact glueShapeLevel_eq_glueShapeLevel_zero_snd (g := G) (θ := θ) hpos hρu hρT₀ hTu hφ₀
-      hχ₀ (by linarith) hu₁'₁.le hu₂.le hconst' (by linarith) (by linarith) hq₁ hs (by linarith)
-      (hin (by linarith))
+      hχ₀ (by linarith) hu₁'₁.le hu₂.le (fun u hu ↦ hconst' u ⟨hu.1, hu.2.trans hu₂.le⟩)
+      (by linarith) (by linarith) hq₁ hs (by linarith) (hin (by linarith))
 
 /-- **The model handle outside `Σ''`** (Cieliebak–Eliashberg, Theorem 4.2 (i)–(iii), for the
 standard complex structure, with the hypersurface `Σ''` in place of the book's `Σ`). For `1 < a`,
