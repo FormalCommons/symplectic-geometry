@@ -14,7 +14,7 @@ import SymplecticGeometry.Geometry.Manifold.VectorBundle.ChernNumber.EulerNumber
 import SymplecticGeometry.Topology.Covering.AssociatedBundle
 
 /-!
-# The flat sphere bundle over the torus: transversality and an odd Chern number
+# The flat sphere bundle over the torus: an odd Chern number and the ruled surface
 
 The section `SymplecticGeometry.flatProjT = t - ⟪ŝ, t⟫ ŝ` of the rank-two bundle `ŝ^⊥` over the
 torus (`SphereBundle/Flat.lean`) vanishes exactly at `(i, i)`, `(-1, -1)` and `(-i, -i)`. This
@@ -28,6 +28,12 @@ the flat sphere bundle along its unit section `ŝ` is congruent to it modulo `2`
 `f : S → torus` of degree `±1`, the vertical Chern number of the pull-back along `f^*ŝ` is the
 degree times that Chern number modulo `2`, so it is odd as well
 (`SymplecticGeometry.odd_verticalChernNumber_flatSphereBundle`).
+
+Since sections of the product `S × OnePoint ℂ` have even vertical Chern number, and the parity
+is invariant under diffeomorphism over `S`, that pull-back is not the product. By the
+classification of oriented sphere bundles over `S`
+(`SymplecticGeometry.exists_diffeomorph_prod_xor_ruledSurface`) it is therefore diffeomorphic over
+`S` to `ruledSurface S` (`SymplecticGeometry.exists_diffeomorph_flatSphereBundle_ruledSurface`).
 
 ## Transversality through the cover and the cross product
 
@@ -378,6 +384,25 @@ theorem odd_verticalChernNumber_flatSphereBundle {S : ClosedConnectedOrientedSur
   exact Int.odd_iff.2 ((Int.ModEq.eq
     (flatSphereBundle.pullback.verticalChernNumber_unitSection_modEq f)).trans
     (Int.odd_iff.1 (hdeg.mul odd_chernNumber_flatUnitSOrthogonal)))
+
+/-- **The pulled-back flat sphere bundle is the ruled surface.** For a smooth map
+`f : S → torus` of degree `±1`, the pull-back of the flat sphere bundle along `f` is diffeomorphic
+over `S` to `ruledSurface S`. Such a map exists when `0 < TauCeti.surfaceGenus S`
+(`SymplecticGeometry.ClosedConnectedOrientedSurface.exists_contMDiff_torus_natAbs_degree_eq_one`).
+-/
+theorem exists_diffeomorph_flatSphereBundle_ruledSurface {S : ClosedConnectedOrientedSurface}
+    (f : C^∞⟮𝓡 2, S; 𝓡 2, torus⟯) (hf : (degree S.o torus.o f).natAbs = 1) :
+    ∃ Φ : flatSphereBundle.pullback f ≃ₘ⟮𝓘(ℝ, Fin (finrank ℝ (EuclideanSpace ℝ (Fin 2) ×
+        EuclideanSpace ℝ (Fin 3)) - 1) → ℝ), (𝓡 2).prod 𝓘(ℝ, ℂ)⟯ ruledSurface S,
+      ∀ y, ruledSurface.proj S (Φ y) = SymplecticGeometry.Bundle.UnitVectors.proj y := by
+  -- The product is ruled out: sections of it have even vertical Chern number, while that of the
+  -- pull-back along `f^*ŝ` is odd.
+  exact (exists_diffeomorph_prod_xor_ruledSurface
+    (flatSphereBundle.pullback.isContMDiff_unitVectorsAtlas f)
+    (flatSphereBundle.pullback.hasStructureGroup_unitVectorsAtlas f)).or.resolve_left
+    fun ⟨Φ, hΦ⟩ ↦ Int.not_even_iff_odd.2 (odd_verticalChernNumber_flatSphereBundle f hf)
+      (even_verticalChernNumber_of_diffeomorph_prod _ _ Φ hΦ _ _
+        (flatSphereBundle.pullback.proj_unitSection f))
 
 end SymplecticGeometry
 

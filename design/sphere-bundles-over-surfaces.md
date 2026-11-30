@@ -500,8 +500,8 @@ The bridge is one issue.
   number of the vertical bundle of the pull-back along a map of degree ±1 is odd; over the
   torus, along $\hat s$, this is `flatSphereBundle.odd_verticalChernNumber_unitSection`, by
   the three transverse zeros of Decision 9.
-- `nonempty_diffeomorph_flatSphereBundle_ruledSurface`: for `f` as in
-  `Degree/Torus.lean`, the pull-back is isomorphic over `S` to
+- `exists_diffeomorph_flatSphereBundle_ruledSurface` (in `SphereBundle/Flat/Transverse.lean`):
+  for `f` as in `Degree/Torus.lean`, the pull-back is isomorphic over `S` to
   `ruledSurface S`.
 
 ### `Geometry/Symplectic/RuledSurface.lean`
@@ -526,7 +526,7 @@ The bridge is one issue.
 - Part 2, `exists_isOrientedCompatible_of_lt_of_pos` (Decision 8).
 - Part 3, `exists_isOrientedCompatible_of_abs_lt` for
   `0 < surfaceGenus S` (Decision 9), on the pull-back of `flatSphereBundle`,
-  transported to `ruledSurface S` along the isomorphism of `Flat.lean`.
+  transported to `ruledSurface S` along the isomorphism of `Flat/Transverse.lean`.
   That isomorphism can be taken to preserve the fibre orientations: if it does not, compose it with complex
   conjugation on the fibres of the flat model, which commutes with the
   half-turns. The classes are compared through $\int_F a$ and
