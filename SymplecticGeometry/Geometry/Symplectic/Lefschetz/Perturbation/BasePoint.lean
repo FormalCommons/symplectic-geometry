@@ -11,8 +11,10 @@ public import SymplecticGeometry.Geometry.Symplectic.Lefschetz.Transversality.Pa
 public import SymplecticGeometry.Geometry.Symplectic.Lefschetz.Perturbation.PencilMap
 public import Mathlib.LinearAlgebra.Projectivization.Action
 import SymplecticGeometry.Analysis.Calculus.MeanValue
+import SymplecticGeometry.Analysis.Normed.Group.Prod
 import SymplecticGeometry.Analysis.SpecialFunctions.Pow.Asymptotics
 import SymplecticGeometry.LinearAlgebra.ComplexStructure.Standard
+import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.ChartChange
 import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.GlobalTransversality
 import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.SeparatedNet
 import SymplecticGeometry.Geometry.Symplectic.Lefschetz.Transversality.Derivative.CriticalPoints
@@ -106,6 +108,14 @@ to its swap according to which component dominates, gives `‖∂̄f‖ < ‖∂
 * `SymplecticGeometry.RescaledUnitaryCharts.pencilMap_basePointCorrection_chart_symm`: near a
   point `b`, off it, the pencil map of a pair corrected at `b` is `z ↦ g • [w]` in the chart, for
   `g` the matrix of the pair of linear parts at `b`.
+* `SymplecticGeometry.RescaledUnitaryCharts.norm_reading_add_basePointCorrection_sub_le`: the
+  corrected reading is at least as near `ℓ γ` as the reading.
+* `SymplecticGeometry.RescaledUnitaryCharts.contDiffAt_reading_basePointCorrection`: the
+  correction is smooth where the section is.
+* `SymplecticGeometry.RescaledUnitaryCharts.exists_norm_add_basePointCorrection_le`: at the zeros
+  of an asymptotically holomorphic sequence, the corrected section has norm at most `C * r` on
+  the ball of radius `r`. The lemma after it bounds its rescaled `∂̄` by `C * (r + k ^ (-1/2))`
+  at every point.
 * `RescaledUnitaryCharts.norm_dbarFunction_lt_norm_delFunction_of_mem_baseBall`, in the
   namespace `SymplecticGeometry`: off a base point, on a small ball about it, the pencil
   quotient of the corrected pair, or of its swap, has `‖∂̄f‖ < ‖∂f‖`.
@@ -174,12 +184,53 @@ theorem reading_add_basePointCorrection_eqOn {k : ℕ} (hk : k₀ ≤ k) (x : M)
       (mem_ball_zero_iff.1 (closedBall_subset_ball hrk hz)), chartCutoff_eqOn_closedBall r hz]
   simp
 
+/-- **The corrected reading is nearer the linear model.** For `k₀ ≤ k` and `‖z‖ < ρ₀ * √k`, the
+reading at `x` of `u + D.basePointCorrection k x r u` differs at `z` from `ℓ z * γ z` by at most
+`‖ℓ z * γ z - R z‖`, for `R` the reading of `u`, `ℓ = modelDel R 0` and the Gaussian
+`γ z = exp (-‖z‖ ^ 2 / 4)`. -/
+theorem norm_reading_add_basePointCorrection_sub_le {k : ℕ} (hk : k₀ ≤ k) (x : M) (r : ℝ)
+    (u : Π y, PowerBundle P k y) {z : StdSpace ι} (hz : ‖z‖ < ρ₀ * √k) :
+    ‖D.reading k x (u + D.basePointCorrection k x r u) z -
+        modelDel (D.reading k x u) 0 z * (Real.exp (-‖z‖ ^ 2 / 4) : ℂ)‖ ≤
+      ‖modelDel (D.reading k x u) 0 z * (Real.exp (-‖z‖ ^ 2 / 4) : ℂ) - D.reading k x u z‖ := by
+  rw [D.reading_add_basePointCorrection hk x r u hz]
+  set m := modelDel (D.reading k x u) 0 z * (Real.exp (-‖z‖ ^ 2 / 4) : ℂ)
+  set R := D.reading k x u z
+  -- The corrected reading is `ℓ γ - (1 - χ) (ℓ γ - R)`.
+  have h : R + (chartCutoff r z : ℂ) * (m - R) - m =
+      -(((1 - chartCutoff r z : ℝ) : ℂ) * (m - R)) := by
+    push_cast
+    ring
+  rw [h, norm_neg, norm_mul, Complex.norm_real,
+    Real.norm_of_nonneg (sub_nonneg.2 (chartCutoff_le_one r z))]
+  exact mul_le_of_le_one_left (norm_nonneg _) (sub_le_self _ (chartCutoff_nonneg r z))
+
 /-- `ℓ γ` is `ℓ ∘ h` for `h z = γ z • z`. -/
 private theorem mul_gaussian_eq_comp (ℓ : StdSpace ι →L[ℝ] ℂ) :
     (fun z ↦ ℓ z * (Real.exp (-‖z‖ ^ 2 / 4) : ℂ)) =
       ⇑ℓ ∘ fun z : StdSpace ι ↦ Real.exp (-‖z‖ ^ 2 / 4) • z := by
   ext z
   simp [map_smul, Complex.real_smul, mul_comm]
+
+/-- `ℓ γ - f` is `C^m` at `z` where `f` is. -/
+private theorem contDiffAt_mul_gaussian_sub (ℓ : StdSpace ι →L[ℝ] ℂ) {m : ℕ∞}
+    {f : StdSpace ι → ℂ} {z : StdSpace ι} (hf : ContDiffAt ℝ m f z) :
+    ContDiffAt ℝ m (fun w ↦ ℓ w * (Real.exp (-‖w‖ ^ 2 / 4) : ℂ) - f w) z := by
+  have hh : ContDiff ℝ m fun w : StdSpace ι ↦ Real.exp (-‖w‖ ^ 2 / 4) • w :=
+    contDiff_gaussian.smul contDiff_id
+  have := (ℓ.contDiff.comp hh).contDiffAt.sub hf
+  rwa [← mul_gaussian_eq_comp] at this
+
+/-- **The correction is smooth where the section is.** For `k₀ ≤ k` and `0 < r < ρ₀ * √k`, if the
+reading of `u` at `x` is `C^m` at every point of the closed ball of radius `r`, then the reading
+of `D.basePointCorrection k x r u` in the chart at every point `y` is `C^m` at the centre. -/
+theorem contDiffAt_reading_basePointCorrection [T2Space M] {m : ℕ∞} {k : ℕ} (hk : k₀ ≤ k)
+    (x : M) {r : ℝ} (hr : 0 < r) (hrk : r < ρ₀ * √k) {u : Π y, PowerBundle P k y}
+    (hu : ∀ z ∈ closedBall (0 : StdSpace ι) r, ContDiffAt ℝ m (D.reading k x u) z) (y : M) :
+    ContDiffAt ℝ m (D.reading k y (D.basePointCorrection k x r u)) 0 := by
+  rw [basePointCorrection_def]
+  exact D.contDiffAt_reading_sectionOfReading_chartCutoff_mul hk x hr hrk
+    (fun z hz ↦ contDiffAt_mul_gaussian_sub _ (hu z hz)) y
 
 /-- The derivative at `0` of `ℓ γ - f`, for `ℓ = modelDel f 0`, is `-modelDbar f 0`. -/
 private theorem fderiv_modelDel_mul_gaussian_sub_zero {f : StdSpace ι → ℂ}
@@ -256,8 +307,7 @@ private theorem exists_bounds_modelDel_mul_gaussian_sub_reading [T2Space M] [I.B
     ((norm_modelDel_le R 0).trans_eq (by rw [modelConnection_zero_eq_fderiv])).trans
       ((norm_fderiv_le_jetNormAt one_le_two R 0).trans (hR 0 h01).2)
   refine ⟨fun z hz ↦ ⟨?_, ?_⟩, ?_, ?_⟩
-  · have := ((modelDel R 0).contDiff.comp hh).contDiffAt.sub (hR z hz).1
-    rwa [← mul_gaussian_eq_comp] at this
+  · exact contDiffAt_mul_gaussian_sub _ (hR z hz).1
   · -- The second derivative of `g` is at most `B₀ * K + B₀` on the closed ball.
     exact (norm_iteratedFDeriv_le_jetNormAt le_rfl _ z).trans
       ((jetNormAt_mul_gaussian_sub_le _ (hR z hz).1).trans (add_le_add
@@ -490,30 +540,20 @@ theorem eventually_eq_zero_iff_of_mem_ball [T2Space M] [I.Boundaryless] [∀ y, 
   have hR0 (u : Π y, PowerBundle P k y) (hu : u b = 0) : D.reading k b u 0 = 0 := by
     rw [reading_eq_zero_iff, D.chart_symm_zero hk b]
     exact hu
-  -- The reading of a corrected component is `R + χ (ℓ γ - R)`.
-  have hcorr (u : Π y, PowerBundle P k y) :=
-    D.reading_add_basePointCorrection hk b r u ((hzr.trans_le hr1).trans hρk)
-  -- If `R + χ g = 0` for `g = ℓ γ - R`, then `ℓ γ = (1 - χ) g`, which is at most `‖g‖`.
+  have hzρ : ‖z‖ < ρ₀ * √k := (hzr.trans_le hr1).trans hρk
+  -- Where a corrected component reads as `0`, `ℓ γ` is at most `‖ℓ γ - R‖`.
   have hcut (u : Π y, PowerBundle P k y)
       (h : D.reading k b (u + D.basePointCorrection k b r u) z = 0) :
       ‖modelDel (D.reading k b u) 0 z * (Real.exp (-‖z‖ ^ 2 / 4) : ℂ)‖ ≤
         ‖modelDel (D.reading k b u) 0 z * (Real.exp (-‖z‖ ^ 2 / 4) : ℂ) -
           D.reading k b u z‖ := by
-    rw [hcorr] at h
-    have heq : modelDel (D.reading k b u) 0 z * (Real.exp (-‖z‖ ^ 2 / 4) : ℂ) =
-        ((1 - chartCutoff r z : ℝ) : ℂ) * (modelDel (D.reading k b u) 0 z *
-          (Real.exp (-‖z‖ ^ 2 / 4) : ℂ) - D.reading k b u z) := by
-      rw [Complex.ofReal_sub, Complex.ofReal_one]
-      linear_combination h
-    refine (congrArg norm heq).trans_le ?_
-    rw [norm_mul, Complex.norm_real,
-      Real.norm_of_nonneg (sub_nonneg.2 (chartCutoff_le_one r z))]
-    exact mul_le_of_le_one_left (norm_nonneg _)
-      (sub_le_self _ (chartCutoff_nonneg r z))
+    have := D.norm_reading_add_basePointCorrection_sub_le hk b r u hzρ
+    rwa [h, zero_sub, norm_neg] at this
   refine ⟨⟨fun ⟨hz₁, hz₂⟩ ↦ hkey ((hcut _ hz₁).trans he₁) ((hcut _ hz₂).trans he₂), ?_⟩,
     ⟨fun ⟨hz₁, hz₂⟩ ↦ hkey (by rwa [hz₁, sub_zero] at he₁) (by rwa [hz₂, sub_zero] at he₂), ?_⟩⟩
   · rintro rfl
-    rw [hcorr, hcorr, hR0 _ hb₁, hR0 _ hb₂]
+    rw [D.reading_add_basePointCorrection hk b r _ hzρ,
+      D.reading_add_basePointCorrection hk b r _ hzρ, hR0 _ hb₁, hR0 _ hb₂]
     simp
   · rintro rfl
     exact ⟨hR0 _ hb₁, hR0 _ hb₂⟩
@@ -588,123 +628,101 @@ theorem pencilMap_basePointCorrection_chart_symm
   simp only [hread]
   exact (Projectivization.mk_eq_mk_iff' ℂ _ _ _ hgw).2 ⟨γ, rfl⟩
 
+/-- **The corrected section is small near the base point.** Under the hypotheses of
+`SymplecticGeometry.RescaledUnitaryCharts.exists_jetNorm_basePointCorrection_le`, there is
+`C ≥ 0` such that, for large `k`, at every zero `b` of `s k`, for `r ≤ 1` and every `z` in the
+ball of radius `r`, the corrected section `s k + D.basePointCorrection k b r (s k)` has norm at
+most `C * r` at `(D.chart k b).symm z`. -/
+theorem exists_norm_add_basePointCorrection_le [T2Space M] [I.Boundaryless]
+    [RiemannianBundle (fun x : M ↦ TangentSpace I x)]
+    (hg : ∀ (x : M) (u w : TangentSpace I x), inner ℝ u w = σ.eval₂ x u (J x w))
+    (hJ : σ.Compatible J) (hα : IsCircleConnectionForm α) (hρ₀ : 0 < ρ₀)
+    {s : ∀ k : ℕ, Π y, PowerBundle P k y} (hs : D.IsAsymptoticallyHolomorphic s) :
+    ∃ C : ℝ, 0 ≤ C ∧ ∀ᶠ k : ℕ in Filter.atTop, ∀ b : M, s k b = 0 → ∀ r : ℝ, r ≤ 1 →
+      ∀ z ∈ ball (0 : StdSpace ι) r,
+        ‖s k ((D.chart k b).symm z) + D.basePointCorrection k b r (s k) ((D.chart k b).symm z)‖ ≤
+          C * r := by
+  obtain ⟨C₀, hC₀, h₀⟩ := D.exists_norm_modelDel_mul_gaussian_sub_reading_le hg hJ hα hρ₀ hs
+  obtain ⟨A, hA⟩ := (D.isAsymptoticallyHolomorphic_def _).1 hs |>.2 1
+  refine ⟨max A 0 + 2 * C₀, by positivity, ?_⟩
+  filter_upwards [h₀, hA, Filter.eventually_ge_atTop k₀, Filter.eventually_ge_atTop 1,
+    Real.eventually_lt_mul_sqrt 1 hρ₀] with k h₀k hAk hk hk1 hρk b hb r hr1 z hz
+  set δ := (k : ℝ) ^ (-1 / 2 : ℝ)
+  have hδ1 : δ ≤ 1 := Real.rpow_le_one_of_one_le_of_nonpos (by exact_mod_cast hk1) (by norm_num)
+  have hzr := mem_ball_zero_iff.1 hz
+  have hz1 : ‖z‖ ≤ 1 := hzr.le.trans hr1
+  set R := D.reading k b (s k)
+  set ℓ := modelDel R 0
+  set γ : ℂ := ((Real.exp (-‖z‖ ^ 2 / 4) : ℝ) : ℂ)
+  have hℓ : ‖ℓ‖ ≤ max A 0 :=
+    ((norm_modelDel_le R 0).trans_eq (by rw [modelConnection_zero_eq_fderiv])).trans
+      ((norm_fderiv_le_jetNormAt le_rfl R 0).trans ((D.jetNorm_def k 1 (s k) b).symm.le.trans
+        ((hAk b).1.trans (le_max_left _ _))))
+  have hγ : ‖γ‖ ≤ 1 := by
+    rw [Complex.norm_real, Real.norm_of_nonneg (Real.exp_pos _).le, Real.exp_le_one_iff]
+    have := sq_nonneg ‖z‖
+    linarith
+  have he := (D.norm_reading_add_basePointCorrection_sub_le hk b r (s k)
+    (hzr.trans (hr1.trans_lt hρk))).trans (h₀k b hb z hz1)
+  have hC : C₀ * (δ + ‖z‖) ≤ 2 * C₀ := by nlinarith
+  have hℓz := mul_le_mul hℓ hzr.le (norm_nonneg _) (le_max_right A 0)
+  rw [← Pi.add_apply, ← D.norm_reading]
+  calc ‖D.reading k b (s k + D.basePointCorrection k b r (s k)) z‖
+      ≤ ‖ℓ z * γ‖ + ‖D.reading k b (s k + D.basePointCorrection k b r (s k)) z - ℓ z * γ‖ :=
+        norm_le_norm_add_norm_sub' _ _
+    _ ≤ ‖ℓ‖ * ‖z‖ * 1 + C₀ * (δ + ‖z‖) * ‖z‖ := by
+        refine add_le_add ?_ he
+        rw [norm_mul]
+        exact mul_le_mul (ℓ.le_opNorm z) hγ (norm_nonneg _) (by positivity)
+    _ ≤ (max A 0 + 2 * C₀) * r := by nlinarith [norm_nonneg z]
 
-/-- At the zeros of an asymptotically holomorphic sequence, for `k` large, `0 < r ≤ 1` and `z` in
-the ball of radius `r`, at `y = (D.chart k b).symm z`: the readings at `y` of the section and of
-its correction are `C¹` at `0`, the corrected section has norm at most `K * r` at `y`, and its
-rescaled `∂̄` and the `1`-jet norm of the correction at `y` are at most `K * (r + k ^ (-1/2))`. -/
-private theorem exists_bounds_add_basePointCorrection [T2Space M] [I.Boundaryless]
-    [FiniteDimensional ℝ E] [CompactSpace M] [∀ y, Nonempty (P y)]
+/-- **The rescaled `∂̄` of the corrected section.** Under the hypotheses of
+`SymplecticGeometry.RescaledUnitaryCharts.exists_jetNorm_basePointCorrection_le`, with `M` compact
+and of finite dimension, a continuous metric and `P` with nonempty fibres, there is `C ≥ 0` such
+that, for large `k`,
+at every zero `b` of `s k`, for `0 < r ≤ 1` and at every point `y`, the corrected section
+`s k + D.basePointCorrection k b r (s k)` has rescaled `∂̄` at most `C * (r + k ^ (-1/2))` at
+`y`. -/
+theorem exists_rpow_mul_norm_zeroOnePart_powerConnection_add_basePointCorrection_le [T2Space M]
+    [I.Boundaryless] [FiniteDimensional ℝ E] [CompactSpace M] [∀ y, Nonempty (P y)]
     [RiemannianBundle (fun x : M ↦ TangentSpace I x)]
     [IsContinuousRiemannianBundle E (fun x : M ↦ TangentSpace I x)]
     (hg : ∀ (x : M) (u w : TangentSpace I x), inner ℝ u w = σ.eval₂ x u (J x w))
     (hJ : σ.Compatible J) (hα : IsCircleConnectionForm α) (hρ₀ : 0 < ρ₀)
     {s : ∀ k : ℕ, Π y, PowerBundle P k y} (hs : D.IsAsymptoticallyHolomorphic s) :
-    ∃ K : ℝ, 0 ≤ K ∧ ∀ᶠ k : ℕ in Filter.atTop, ∀ b : M, s k b = 0 → ∀ r : ℝ, 0 < r → r ≤ 1 →
-      ∀ z ∈ ball (0 : StdSpace ι) r,
-        ContDiffAt ℝ 1 (D.reading k ((D.chart k b).symm z) (s k)) 0 ∧
-        ContDiffAt ℝ 1
-          (D.reading k ((D.chart k b).symm z) (D.basePointCorrection k b r (s k))) 0 ∧
-        ‖s k ((D.chart k b).symm z) + D.basePointCorrection k b r (s k) ((D.chart k b).symm z)‖ ≤
-          K * r ∧
-        (2 * Real.pi * k) ^ (-1 / 2 : ℝ) * ‖J.zeroOnePart (powerConnection α k
-            (fun y ↦ s k y + D.basePointCorrection k b r (s k) y) ((D.chart k b).symm z))‖ ≤
-          K * (r + (k : ℝ) ^ (-1 / 2 : ℝ)) ∧
-        D.jetNorm k 1 (D.basePointCorrection k b r (s k)) ((D.chart k b).symm z) ≤
-          K * (r + (k : ℝ) ^ (-1 / 2 : ℝ)) := by
-  obtain ⟨B, -, hB⟩ := D.exists_bounds_modelDel_mul_gaussian_sub_reading hg hJ hα hρ₀ hs
-  obtain ⟨C₀, hC₀, h₀⟩ := D.exists_norm_modelDel_mul_gaussian_sub_reading_le hg hJ hα hρ₀ hs
+    ∃ C : ℝ, 0 ≤ C ∧ ∀ᶠ k : ℕ in Filter.atTop, ∀ b : M, s k b = 0 → ∀ r : ℝ, 0 < r → r ≤ 1 →
+      ∀ y : M, (2 * Real.pi * k) ^ (-1 / 2 : ℝ) * ‖J.zeroOnePart (powerConnection α k
+          (fun y ↦ s k y + D.basePointCorrection k b r (s k) y) y)‖ ≤
+        C * (r + (k : ℝ) ^ (-1 / 2 : ℝ)) := by
   obtain ⟨Cj, hCj⟩ := D.exists_jetNorm_basePointCorrection_le hg hJ hα hρ₀ hs
   obtain ⟨Cd, hCd⟩ := D.exists_rpow_mul_norm_zeroOnePart_powerConnection_le hJ hα hρ₀ hs
-  have hs' := hs
-  rw [isAsymptoticallyHolomorphic_def] at hs'
-  obtain ⟨A, hA⟩ := hs'.2 1
-  refine ⟨max A 0 + 2 * C₀ + |Cd| + |Cj|, by positivity, ?_⟩
-  filter_upwards [hB, h₀, hCj, hCd, hA, hs'.1, Filter.eventually_ge_atTop k₀,
-    Filter.eventually_ge_atTop 1, Real.eventually_lt_mul_sqrt 1 hρ₀]
-    with k hBk h₀k hCjk hCdk hAk hsk hk hk1 hρk b hb r hr0 hr1 z hz
+  refine ⟨|Cd| + |Cj|, by positivity, ?_⟩
+  filter_upwards [hCj, hCd, ((D.isAsymptoticallyHolomorphic_def _).1 hs).1,
+    Filter.eventually_ge_atTop k₀, Filter.eventually_ge_atTop 1,
+    Real.eventually_lt_mul_sqrt 1 hρ₀] with k hCjk hCdk hsk hk hk1 hρk b hb r hr0 hr1 y
   have hk0 : k ≠ 0 := by omega
-  set y := (D.chart k b).symm z
   set δ := (k : ℝ) ^ (-1 / 2 : ℝ)
   have hδ0 : 0 ≤ δ := by positivity
-  have hδ1 : δ ≤ 1 := Real.rpow_le_one_of_one_le_of_nonpos (by exact_mod_cast hk1) (by norm_num)
-  have hzr := mem_ball_zero_iff.1 hz
-  have hz1 : ‖z‖ ≤ 1 := hzr.le.trans hr1
   have hrk : r < ρ₀ * √k := hr1.trans_lt hρk
-  set K := max A 0 + 2 * C₀ + |Cd| + |Cj|
-  -- The readings at `y` are smooth at the centre.
-  have hsd : ContDiffAt ℝ 2 (D.reading k y (s k)) 0 := (hsk y).1.of_le (by simp)
-  have hcd : ContDiffAt ℝ 2 (D.reading k y (D.basePointCorrection k b r (s k))) 0 := by
-    rw [basePointCorrection_def]
-    exact D.contDiffAt_reading_sectionOfReading_chartCutoff_mul (m := 2) hk b hr0 hrk
-      (fun w hw ↦ ((hBk b hb).1 w (closedBall_subset_closedBall hr1 hw)).1) y
-  have hjet : D.jetNorm k 1 (D.basePointCorrection k b r (s k)) y ≤ K * (r + δ) :=
-    (hCjk b hb r hr0 hr1 y).trans (mul_le_mul_of_nonneg_right
-      ((le_abs_self Cj).trans (by
-        simp only [K]; linarith [le_max_right A 0, abs_nonneg Cd])) (by positivity))
-  refine ⟨hsd.of_le (by norm_num), hcd.of_le (by norm_num), ?_, ?_, hjet⟩
-  · -- The corrected reading is `ℓ γ - (1 - χ) (ℓ γ - R)`.
-    set R := D.reading k b (s k)
-    set ℓ := modelDel R 0
-    set γ : ℂ := ((Real.exp (-‖z‖ ^ 2 / 4) : ℝ) : ℂ)
-    have hread : D.reading k b (s k + D.basePointCorrection k b r (s k)) z =
-        ℓ z * γ - ((1 - chartCutoff r z : ℝ) : ℂ) * (ℓ z * γ - R z) := by
-      rw [D.reading_add_basePointCorrection hk b r (s k) (hzr.trans hrk)]
-      simp only [R, ℓ, γ, Complex.ofReal_sub, Complex.ofReal_one]
-      ring
-    have hℓ : ‖ℓ‖ ≤ max A 0 :=
-      ((norm_modelDel_le R 0).trans_eq (by rw [modelConnection_zero_eq_fderiv])).trans
-        ((norm_fderiv_le_jetNormAt le_rfl R 0).trans ((D.jetNorm_def k 1 (s k) b).symm.le.trans
-          ((hAk b).1.trans (le_max_left _ _))))
-    have hγ : ‖γ‖ ≤ 1 := by
-      rw [Complex.norm_real, Real.norm_of_nonneg (Real.exp_pos _).le, Real.exp_le_one_iff]
-      have := sq_nonneg ‖z‖
-      linarith
-    have hχ : ‖((1 - chartCutoff r z : ℝ) : ℂ)‖ ≤ 1 := by
-      rw [Complex.norm_real, Real.norm_of_nonneg (sub_nonneg.2 (chartCutoff_le_one r z))]
-      linarith [chartCutoff_nonneg r z]
-    have he := h₀k b hb z hz1
-    rw [← Pi.add_apply, ← D.norm_reading, hread]
-    calc ‖ℓ z * γ - ((1 - chartCutoff r z : ℝ) : ℂ) * (ℓ z * γ - R z)‖
-        ≤ ‖ℓ‖ * ‖z‖ * 1 + 1 * (C₀ * (δ + ‖z‖) * ‖z‖) := by
-          refine (norm_sub_le _ _).trans (add_le_add ?_ ?_) <;> rw [norm_mul]
-          · exact mul_le_mul (ℓ.le_opNorm z) hγ (norm_nonneg _) (by positivity)
-          · exact mul_le_mul hχ he (norm_nonneg _) zero_le_one
-      _ ≤ max A 0 * r + 2 * C₀ * r := by
-          rw [mul_one, one_mul]
-          have : C₀ * (δ + ‖z‖) ≤ 2 * C₀ := by nlinarith
-          have := mul_le_mul hℓ hzr.le (norm_nonneg _) (le_max_right A 0)
-          nlinarith [norm_nonneg z]
-      _ ≤ K * r := by
-          simp only [K]
-          nlinarith [abs_nonneg Cd, abs_nonneg Cj]
-  · -- The rescaled `∂̄` of a sum is at most the sum of those of its terms.
-    have hm₁ := (D.contMDiffAt_of_contDiffAt_reading hρ₀ hk hk0 hsd).mdifferentiableAt
-      (by norm_num)
-    have hm₂ := (D.contMDiffAt_of_contDiffAt_reading hρ₀ hk hk0 hcd).mdifferentiableAt
-      (by norm_num)
-    rw [← Pi.add_def, (powerConnection α k).isCovariantDerivativeOnUniv.add hm₁ hm₂,
-      J.zeroOnePart_add]
-    have h₁ := hCdk y
-    have h₂ := D.rpow_mul_norm_zeroOnePart_powerConnection_le_jetNorm hg hα hρ₀ hk hk0
-      (hcd.differentiableAt two_ne_zero)
-    have hc : 0 ≤ (2 * Real.pi * k) ^ (-1 / 2 : ℝ) := by positivity
-    have hCd' : Cd * δ ≤ |Cd| * (r + δ) :=
-      mul_le_mul (le_abs_self Cd) (by linarith) hδ0 (abs_nonneg _)
-    have hKr : (|Cd| + |Cj|) * (r + δ) ≤ K * (r + δ) :=
-      mul_le_mul_of_nonneg_right (by simp only [K]; linarith [le_max_right A 0]) (by positivity)
-    calc (2 * Real.pi * k) ^ (-1 / 2 : ℝ) *
-          ‖J.zeroOnePart (powerConnection α k (s k) y) +
-            J.zeroOnePart (powerConnection α k (D.basePointCorrection k b r (s k)) y)‖
-        ≤ (2 * Real.pi * k) ^ (-1 / 2 : ℝ) * ‖J.zeroOnePart (powerConnection α k (s k) y)‖ +
-          (2 * Real.pi * k) ^ (-1 / 2 : ℝ) *
-            ‖J.zeroOnePart (powerConnection α k (D.basePointCorrection k b r (s k)) y)‖ := by
-          rw [← mul_add]
-          exact mul_le_mul_of_nonneg_left (ContinuousLinearMap.opNorm_add_le _ _) hc
-      _ ≤ K * (r + δ) := by
-          have := (hCjk b hb r hr0 hr1 y).trans (mul_le_mul_of_nonneg_right (le_abs_self Cj)
-            (by positivity))
-          nlinarith
+  have hsd : ContDiffAt ℝ 1 (D.reading k y (s k)) 0 := (hsk y).1.of_le (by simp)
+  have hcd : ContDiffAt ℝ 1 (D.reading k y (D.basePointCorrection k b r (s k))) 0 :=
+    D.contDiffAt_reading_basePointCorrection hk b hr0 hrk (fun z hz ↦
+      D.contDiffAt_reading_of_chart_change hk b (closedBall_subset_ball hrk hz)
+        ((hsk _).1.of_le (by simp))) y
+  -- The rescaled `∂̄` of a sum is at most the sum of those of its terms.
+  rw [← Pi.add_def, (powerConnection α k).isCovariantDerivativeOnUniv.add
+    ((D.contMDiffAt_of_contDiffAt_reading hρ₀ hk hk0 hsd).mdifferentiableAt one_ne_zero)
+    ((D.contMDiffAt_of_contDiffAt_reading hρ₀ hk hk0 hcd).mdifferentiableAt one_ne_zero),
+    J.zeroOnePart_add]
+  have h₁ := hCdk y
+  have h₂ := (D.rpow_mul_norm_zeroOnePart_powerConnection_le_jetNorm hg hα hρ₀ hk hk0
+    (hcd.differentiableAt one_ne_zero)).trans (hCjk b hb r hr0 hr1 y)
+  have hd := mul_le_mul (le_abs_self Cd) (le_add_of_nonneg_left hr0.le) hδ0 (abs_nonneg Cd)
+  have hj := mul_le_mul_of_nonneg_right (le_abs_self Cj) (by positivity : 0 ≤ r + δ)
+  refine (mul_le_mul_of_nonneg_left (ContinuousLinearMap.opNorm_add_le _ _)
+    (by positivity)).trans ?_
+  rw [mul_add]
+  linarith
 
 /-- **`∂` dominates `∂̄` for the corrected pair near a base point.** Let `M` be a compact
 Hausdorff boundaryless manifold with a continuous metric `σ(·, J ·)`, for `σ` compatible with
@@ -738,31 +756,54 @@ theorem norm_dbarFunction_lt_norm_delFunction_of_mem_baseBall [T2Space M] [I.Bou
           ‖J.dbarFunction (pencilQuotient k fun y ↦ (s y).swap) ((D.chart k b).symm z)‖ <
             ‖J.delFunction (pencilQuotient k fun y ↦ (s y).swap) ((D.chart k b).symm z)‖) := by
   obtain ⟨c₀, hc₀, hzero⟩ := D.eventually_eq_zero_iff_of_mem_ball hg hJ hα hρ₀ hs hs₁ hs₂
-  obtain ⟨K₁, hK₁, h₁⟩ := D.exists_bounds_add_basePointCorrection hg hJ hα hρ₀ hs₁
-  obtain ⟨K₂, hK₂, h₂⟩ := D.exists_bounds_add_basePointCorrection hg hJ hα hρ₀ hs₂
-  set K := K₁ + K₂ + 1
+  obtain ⟨N₁, hN₁, hn₁⟩ := D.exists_norm_add_basePointCorrection_le hg hJ hα hρ₀ hs₁
+  obtain ⟨N₂, hN₂, hn₂⟩ := D.exists_norm_add_basePointCorrection_le hg hJ hα hρ₀ hs₂
+  obtain ⟨B₁, hB₁, hdb₁⟩ :=
+    D.exists_rpow_mul_norm_zeroOnePart_powerConnection_add_basePointCorrection_le hg hJ hα hρ₀ hs₁
+  obtain ⟨B₂, hB₂, hdb₂⟩ :=
+    D.exists_rpow_mul_norm_zeroOnePart_powerConnection_add_basePointCorrection_le hg hJ hα hρ₀ hs₂
+  obtain ⟨J₁, hj₁⟩ := D.exists_jetNorm_basePointCorrection_le hg hJ hα hρ₀ hs₁
+  obtain ⟨J₂, hj₂⟩ := D.exists_jetNorm_basePointCorrection_le hg hJ hα hρ₀ hs₂
+  set K := N₁ + N₂ + B₁ + B₂ + |J₁| + |J₂| + 1
   refine ⟨min (min 1 (c₀ * η)) (η / (24 * K)), by positivity, ?_⟩
-  filter_upwards [hzero, h₁, h₂, isUniformlyTransversePair_def.1 hs,
-    Filter.eventually_ge_atTop k₀, Filter.eventually_ne_atTop 0,
+  filter_upwards [hzero, hn₁, hn₂, hdb₁, hdb₂, hj₁, hj₂,
+    ((D.isAsymptoticallyHolomorphic_def _).1 hs₁).1,
+    ((D.isAsymptoticallyHolomorphic_def _).1 hs₂).1,
+    isUniformlyTransversePair_def.1 hs, Filter.eventually_ge_atTop k₀,
+    Filter.eventually_ne_atTop 0, Real.eventually_lt_mul_sqrt 1 hρ₀,
     Real.eventually_mul_rpow_neg_half_lt (24 * K) hη]
-    with k hzk h₁k h₂k hQk hk hk0 hδk b hb r hr0 hrc z hz hz0 s hsdef
+    with k hzk hn₁k hn₂k hdb₁k hdb₂k hj₁k hj₂k hs₁k hs₂k hQk hk hk0 hρk hδk
+      b hb r hr0 hrc z hz hz0 s hsdef
   subst hsdef
   set y := (D.chart k b).symm z
   set δ := (k : ℝ) ^ (-1 / 2 : ℝ)
-  have hδ0 : 0 ≤ δ := by positivity
   have hr1 : r ≤ 1 := hrc.trans ((min_le_left _ _).trans (min_le_left _ _))
   have hrη : r ≤ c₀ * η := hrc.trans ((min_le_left _ _).trans (min_le_right _ _))
   have hrK : 24 * K * r ≤ η := by
     have := hrc.trans (min_le_right _ _)
     rw [le_div_iff₀ (by positivity)] at this
     linarith
+  have hrk : r < ρ₀ * √k := hr1.trans_lt hρk
   have hb₁ : (s₀ k b).1 = 0 := by rw [hb, Prod.fst_zero]
   have hb₂ : (s₀ k b).2 = 0 := by rw [hb, Prod.snd_zero]
-  obtain ⟨hd₁, hc₁, hn₁, hdb₁, hj₁⟩ := h₁k b hb₁ r hr0 hr1 z hz
-  obtain ⟨hd₂, hc₂, hn₂, hdb₂, hj₂⟩ := h₂k b hb₂ r hr0 hr1 z hz
-  have hKδ : K₁ * (r + δ) < η / 12 ∧ K₂ * (r + δ) < η / 12 := by
-    constructor <;> nlinarith
-  -- The components, their corrections and the corrected components are differentiable at `y`.
+  -- Each of the constants is at most `K`, and gives a bound below `η / 12`.
+  obtain ⟨hKN₁, hKN₂, hKB₁, hKB₂, hKJ₁, hKJ₂⟩ : N₁ ≤ K ∧ N₂ ≤ K ∧ B₁ ≤ K ∧ B₂ ≤ K ∧ |J₁| ≤ K ∧
+      |J₂| ≤ K := by
+    simp only [K]
+    refine ⟨?_, ?_, ?_, ?_, ?_, ?_⟩ <;> linarith [abs_nonneg J₁, abs_nonneg J₂]
+  have hlt (X : ℝ) (hX : X ≤ K) : X * (r + δ) < η / 12 := by
+    have := mul_le_mul_of_nonneg_right hX (by positivity : 0 ≤ r + δ)
+    nlinarith
+  -- The components and their corrections are `C¹` at `y`.
+  have hd₁ : ContDiffAt ℝ 1 (D.reading k y fun y ↦ (s₀ k y).1) 0 := (hs₁k y).1.of_le (by simp)
+  have hd₂ : ContDiffAt ℝ 1 (D.reading k y fun y ↦ (s₀ k y).2) 0 := (hs₂k y).1.of_le (by simp)
+  have hc (u : Π y, PowerBundle P k y) (hu : ∀ x, ContDiffAt ℝ ∞ (D.reading k x u) 0) :
+      ContDiffAt ℝ 1 (D.reading k y (D.basePointCorrection k b r u)) 0 :=
+    D.contDiffAt_reading_basePointCorrection hk b hr0 hrk (fun w hw ↦
+      D.contDiffAt_reading_of_chart_change hk b (closedBall_subset_ball hrk hw)
+        ((hu _).of_le (by simp))) y
+  have hc₁ := hc _ fun x ↦ (hs₁k x).1
+  have hc₂ := hc _ fun x ↦ (hs₂k x).1
   have hm (u : Π y, PowerBundle P k y) (hu : ContDiffAt ℝ 1 (D.reading k y u) 0) :=
     (D.contMDiffAt_of_contDiffAt_reading hρ₀ hk hk0 hu).mdifferentiableAt one_ne_zero
   have hadd (u v : Π y, PowerBundle P k y) (hu : ContDiffAt ℝ 1 (D.reading k y u) 0)
@@ -781,8 +822,11 @@ theorem norm_dbarFunction_lt_norm_delFunction_of_mem_baseBall [T2Space M] [I.Bou
   have hms₂ := hm _ (hadd _ _ hd₂ hc₂)
   -- The corrected pair is small at `y`, and does not vanish there.
   have hnorm : ‖s y‖ < η / 2 := by
+    have h₁ := mul_le_mul_of_nonneg_right hKN₁ hr0.le
+    have h₂ := mul_le_mul_of_nonneg_right hKN₂ hr0.le
     rw [Prod.norm_def]
-    refine max_lt (hn₁.trans_lt ?_) (hn₂.trans_lt ?_) <;> nlinarith
+    refine max_lt ((hn₁k b hb₁ r hr1 z hz).trans_lt ?_) ((hn₂k b hb₂ r hr1 z hz).trans_lt ?_) <;>
+      linarith
   have hne : s y ≠ 0 := by
     intro h0
     refine hz0 (((hzk b hb r hrη z hz).1.1 ⟨?_, ?_⟩))
@@ -796,17 +840,24 @@ theorem norm_dbarFunction_lt_norm_delFunction_of_mem_baseBall [T2Space M] [I.Bou
       (t := t) (hm _ hd₁) (hm _ hd₂) (hm _ hc₁) (hm _ hc₂)
       (hc₁.differentiableAt one_ne_zero) (hc₂.differentiableAt one_ne_zero)
     rw [← hst] at h
-    have hmax := max_le (hj₁.trans hKδ.1.le) (hj₂.trans hKδ.2.le)
+    have hj (Cj : ℝ) (hCj : |Cj| ≤ K) (u : Π y, PowerBundle P k y)
+        (hu : D.jetNorm k 1 u y ≤ Cj * (r + δ)) : D.jetNorm k 1 u y ≤ η / 12 :=
+      (hu.trans (mul_le_mul_of_nonneg_right (le_abs_self Cj) (by positivity))).trans
+        (hlt _ hCj).le
+    have hmax := max_le (hj J₁ hKJ₁ _ (hj₁k b hb₁ r hr0 hr1 y))
+      (hj J₂ hKJ₂ _ (hj₂k b hb₂ r hr0 hr1 y))
     have := hQk y
     have := (abs_le.1 h).1
     nlinarith [le_max_left (D.jetNorm k 1 (fun y ↦ (t y).1) y)
       (D.jetNorm k 1 (fun y ↦ (t y).2) y)]
   have hdb₁' : (2 * Real.pi * k) ^ (-1 / 2 : ℝ) *
-      ‖J.zeroOnePart (powerConnection α k (fun y' ↦ (s y').1) y)‖ < η / 2 / 3 := by
-    exact hdb₁.trans_lt (by linarith [hKδ.1])
+      ‖J.zeroOnePart (powerConnection α k (fun y' ↦ (s y').1) y)‖ < η / 2 / 3 :=
+    (hdb₁k b hb₁ r hr0 hr1 y).trans_lt
+      ((hlt B₁ hKB₁).trans_le (by linarith))
   have hdb₂' : (2 * Real.pi * k) ^ (-1 / 2 : ℝ) *
-      ‖J.zeroOnePart (powerConnection α k (fun y' ↦ (s y').2) y)‖ < η / 2 / 3 := by
-    exact hdb₂.trans_lt (by linarith [hKδ.2])
+      ‖J.zeroOnePart (powerConnection α k (fun y' ↦ (s y').2) y)‖ < η / 2 / 3 :=
+    (hdb₂k b hb₂ r hr0 hr1 y).trans_lt
+      ((hlt B₂ hKB₂).trans_le (by linarith))
   refine ⟨fun hy ↦ ?_, fun hy ↦ ?_⟩
   · have h₁ne : (s y).1 ≠ 0 := by
       intro h
@@ -825,14 +876,12 @@ theorem norm_dbarFunction_lt_norm_delFunction_of_mem_baseBall [T2Space M] [I.Bou
         rw [max_eq_left (not_le.1 h).le] at hy
         linarith [norm_nonneg (s y).1])
     have h₂ne : (s y).2 ≠ 0 := norm_ne_zero_iff.1 (h₂eq ▸ hpos.ne')
-    have hswap : ‖(s y).swap‖ = ‖s y‖ := by
-      rw [Prod.norm_def, Prod.norm_def, Prod.fst_swap, Prod.snd_swap, max_comm]
     obtain ⟨g, hgi, hgn⟩ :=
       (le_pairTransversalityQuantity_iff hk0 (half_pos hη) (fun y ↦ (s y).swap) y).1
         ((pairTransversalityQuantity_swap (J := J) (α := α) k s y).symm ▸ hQ)
-        (hswap.trans_lt hnorm)
+        ((Prod.norm_swap (s y)).trans_lt hnorm)
     have hy₂ : ‖(s y).swap‖ ≤ 2 * ‖((s y).swap).1‖ := by
-      rw [hswap, h₂eq, Prod.fst_swap]
+      rw [Prod.norm_swap, h₂eq, Prod.fst_swap]
       linarith [norm_nonneg (s y).2]
     exact norm_dbarFunction_pencilQuotient_lt_norm_delFunction (s := fun y ↦ (s y).swap) (y := y)
       h₂ne hy₂ hms₂ hms₁ hgi hgn hdb₂' hdb₁'
