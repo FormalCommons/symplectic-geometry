@@ -28,11 +28,13 @@ smoothness of `P`, of the action or of `f` is needed, and no linearity of the ac
 
 When `G` acts linearly, the comparison is fibre by fibre the continuous linear equivalence
 `TauCeti.AssociatedBundle.pullbackContinuousLinearEquiv 𝕜' f`, over any field `𝕜'` for which
-the action is linear, which need not be the field of the manifold model. The last two theorems
+the action is linear, which need not be the field of the manifold model. Two theorems
 state the smoothness of the maps of total spaces that it and its inverse induce. For a principal
 `Circle`-bundle and a weight `k`, they apply with `𝕜' = ℂ` over real manifolds, to the
 comparison of `SymplecticGeometry.PowerBundle (f *ᵖ P) k` with
-`f *ᵖ SymplecticGeometry.PowerBundle P k`.
+`f *ᵖ SymplecticGeometry.PowerBundle P k`. The last theorem moves a `C^n` section along a `C^n`
+map `f` by the inverse comparison, and gets a `C^n` section of the associated bundle of
+`f *ᵖ P`.
 
 ## Main definitions and results
 
