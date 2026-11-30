@@ -95,6 +95,8 @@ antitonicity in `u` come from `T`, through `ρ u 0 ^ 2 = T u 0`
 `SymplecticGeometry.existsUnique_cylinderLeaf_sq_eq_of_deriv_neg` state both for positive
 leaves with `∂ρ/∂u < 0` off the axis, `ρ u 0 ^ 2 = T u 0` and `∂T/∂u < 0`: the signs of the
 derivatives give the continuity and the strict antitonicity.
+`SymplecticGeometry.cylinderLeaf_pos_and_deriv_neg_of_overR_overS` derives these four
+hypotheses from those of `SymplecticGeometry.exists_contDiff_shapeLevel_overR_overS`.
 
 ## References
 
@@ -779,6 +781,28 @@ theorem existsUnique_cylinderLeaf_sq_eq_of_deriv_neg {ρ : ℝ → ℝ → ℝ} 
       (hTu u hu).ne).continuousAt.continuousWithinAt)
     (StrictAntiOn.of_forall_deriv_neg (convex_Icc _ _) hTu) hv hw hvw ht
 
+/-- **The leaves of `SymplecticGeometry.exists_contDiff_shapeLevel_overR_overS` in the form of
+`SymplecticGeometry.strictAntiOn_cylinderLeaf_sq_of_deriv_neg`.** Let the leaves `r = ρ u R`,
+`u ∈ Icc u₀ u₂`, be convex shapes over `R` with `∂ρ/∂u < 0` at `R > 0`, let
+`ρ u R ^ 2 = T u (R ^ 2)` for `0 ≤ R` with `R ^ 2 < σ`, where `σ > 0`, and let `T` have the
+properties of that theorem at the heights `s ∈ Ico 0 σ`, among them `∂T/∂u < 0`. Then the leaves
+are positive with `∂ρ/∂u < 0` at `R > 0`, and `ρ u 0 ^ 2 = T u 0` with `∂T/∂u < 0` at
+`s = 0`. -/
+theorem cylinderLeaf_pos_and_deriv_neg_of_overR_overS {ρ : ℝ → ℝ → ℝ} (hσ : 0 < σ)
+    (hρc : ∀ u ∈ Icc u₀ u₂, ∀ R, 0 < R →
+      IsConvexShapeOverRAt (ρ u) R ∧ deriv (fun u' ↦ ρ u' R) u < 0 ∧ 0 ≤ deriv (ρ u) R)
+    (hρT : ∀ u ∈ Icc u₀ u₂, ∀ R, 0 ≤ R → R ^ 2 < σ → ρ u R ^ 2 = T u (R ^ 2))
+    (hTc : ∀ u ∈ Icc u₀ u₂, ∀ s ∈ Ico 0 σ, 0 < T u s ∧ 0 ≤ deriv (T u) s ∧
+      deriv (T u) s + 2 * s * max (iteratedDeriv 2 (T u) s) 0 < 1 ∧
+      deriv (fun u' ↦ T u' s) u < 0) :
+    (∀ u ∈ Icc u₀ u₂, ∀ R, 0 < R → 0 < ρ u R) ∧
+      (∀ u ∈ Icc u₀ u₂, ∀ R, 0 < R → deriv (fun u' ↦ ρ u' R) u < 0) ∧
+      (∀ u ∈ Icc u₀ u₂, ρ u 0 ^ 2 = T u 0) ∧
+      ∀ u ∈ Icc u₀ u₂, deriv (fun u' ↦ T u' 0) u < 0 :=
+  ⟨fun u hu R hR ↦ (hρc u hu R hR).1.pos_value, fun u hu R hR ↦ (hρc u hu R hR).2.1,
+    fun u hu ↦ by simpa using hρT u hu 0 le_rfl (by simpa using hσ),
+    fun u hu ↦ (hTc u hu 0 ⟨le_rfl, hσ⟩).2.2.2⟩
+
 /-- A function `H` that is `-u` at the points `(R ^ 2, ρ u R ^ 2)`, `R ≥ 0`, of the leaf `u` is
 `-u` at each point `q` with `0 ≤ q.1` on that leaf, that is, with `ρ u √q.1 ^ 2 = q.2`. -/
 theorem apply_eq_neg_of_cylinderLeaf_sq_eq {ρ : ℝ → ℝ → ℝ} {H : ℝ × ℝ → ℝ} {u : ℝ}
@@ -819,10 +843,9 @@ theorem exists_contDiff_shapeLevel_overR_overS {ρ : ℝ → ℝ → ℝ} (hσ :
     StrictAntiOn.of_forall_deriv_neg (convex_Icc _ _) fun u hu ↦ (hρc u hu R hR).2.1
   have hinj (u : ℝ) (hu : u ∈ Icc u₀ u₂) (u' : ℝ) (hu' : u' ∈ Icc u₀ u₂) (R : ℝ) (hR : 0 ≤ R)
       (h : ρ u R ^ 2 = ρ u' R ^ 2) : u = u' := by
-    have h' := (strictAntiOn_cylinderLeaf_sq_of_deriv_neg
-      (fun c hc R' hR' ↦ (hρc c hc R' hR').1.pos_value) (fun c hc R' hR' ↦ (hρc c hc R' hR').2.1)
-      (fun c hc ↦ by simpa using hρT c hc 0 le_rfl h0σ)
-      (fun c hc ↦ (hTc c hc 0 ⟨le_rfl, hσ⟩).2.2.2) (sq_nonneg R)).injOn hu hu'
+    obtain ⟨hpos, hρu, hρT₀, hTu⟩ := cylinderLeaf_pos_and_deriv_neg_of_overR_overS hσ hρc hρT hTc
+    have h' := (strictAntiOn_cylinderLeaf_sq_of_deriv_neg hpos hρu hρT₀ hTu (sq_nonneg R)).injOn
+      hu hu'
     rw [Real.sqrt_sq hR] at h'
     exact h' h
   -- The level function of the leaves over `s`, on a strip that reaches past the axis.
