@@ -12,7 +12,7 @@ import Mathlib.Analysis.Calculus.Deriv.MeanValue
 import Mathlib.Analysis.Complex.ExponentialBounds
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
-import Mathlib.Topology.Order.MonotoneContinuity
+import SymplecticGeometry.Analysis.Calculus.Deriv.OrderIso
 import SymplecticGeometry.Analysis.SpecialFunctions.ConcaveTruncation
 import SymplecticGeometry.Order.Monotone.Basic
 import TauCeti.Analysis.Calculus.Deriv.MeanValue
@@ -41,8 +41,8 @@ enough room to cut it off at both ends. It is built for `ε = 1` and rescaled by
 
 * the slope `y` is reached at the time `g y = 4 y (6 + y²) exp (y²) / (12 + 9 y² + 4 y⁴)`, whose
   derivative is `2 exp (y²) m y` with `m ≥ 1`, and `m` nondecreasing on `[0, √(15 / 4)]`; `g` is a
-  smooth increasing bijection of `ℝ`, with smooth inverse `Y` (Mathlib's
-  `Homeomorph.contDiff_symm_deriv`);
+  smooth increasing bijection of `ℝ`, with smooth inverse `Y`
+  (`ContDiff.exists_orderIso_eq_contDiff_symm`);
 * the slope of `p` is `F (Y x)`, where `F y = 7 / 4 - T y + T (y - 7 / 4)`, for Tau Ceti's
   concave truncation `T = TauCeti.concaveTruncation 0 (1 / 64)`, is a smooth clamp of `y` to
   `[0, 7 / 4]` with `0 ≤ F' ≤ 1` and `F y ≤ y` for `y ≥ 0`, and `p` is its primitive vanishing
@@ -162,25 +162,29 @@ private theorem monotone_bendTime_sub : Monotone fun y ↦ bendTime y - 2 * y :=
     simpa using (hasDerivAt_bendTime y).fun_sub ((hasDerivAt_id y).const_mul 2)
   exact monotone_of_hasDerivAt_nonneg h fun y ↦ sub_nonneg.2 (two_le_bendRate y)
 
-private theorem surjective_bendTime : Function.Surjective bendTime := by
-  refine contDiff_bendTime.continuous.surjective ?_ ?_
-  · refine tendsto_atTop_mono' _ ((eventually_ge_atTop 0).mono fun y hy ↦ ?_)
-      (tendsto_id.const_mul_atTop two_pos)
-    have := monotone_bendTime_sub hy
-    simp only [bendTime_zero, mul_zero, sub_zero] at this
-    simp only [id]; linarith
-  · refine tendsto_atBot_mono' _ ((eventually_le_atBot 0).mono fun y hy ↦ ?_)
-      (tendsto_id.const_mul_atBot two_pos)
-    have := monotone_bendTime_sub hy
-    simp only [bendTime_zero, mul_zero, sub_zero] at this
-    simp only [id]; linarith
+private theorem tendsto_bendTime_atTop : Tendsto bendTime atTop atTop := by
+  refine tendsto_atTop_mono' _ ((eventually_ge_atTop 0).mono fun y hy ↦ ?_)
+    (tendsto_id.const_mul_atTop two_pos)
+  have := monotone_bendTime_sub hy
+  simp only [bendTime_zero, mul_zero, sub_zero] at this
+  simp only [id]; linarith
 
-/-- `bendTime` as an order isomorphism of `ℝ`. -/
-private noncomputable def bendTimeIso : ℝ ≃o ℝ :=
-  StrictMono.orderIsoOfSurjective bendTime strictMono_bendTime surjective_bendTime
+private theorem tendsto_bendTime_atBot : Tendsto bendTime atBot atBot := by
+  refine tendsto_atBot_mono' _ ((eventually_le_atBot 0).mono fun y hy ↦ ?_)
+    (tendsto_id.const_mul_atBot two_pos)
+  have := monotone_bendTime_sub hy
+  simp only [bendTime_zero, mul_zero, sub_zero] at this
+  simp only [id]; linarith
 
-private theorem coe_bendTimeIso : ⇑bendTimeIso = bendTime :=
-  StrictMono.coe_orderIsoOfSurjective _ _ _
+private theorem exists_bendTimeIso : ∃ e : ℝ ≃o ℝ, ⇑e = bendTime ∧ ContDiff ℝ ∞ e.symm :=
+  contDiff_bendTime.exists_orderIso_eq_contDiff_symm (by simp)
+    (fun y ↦ (hasDerivAt_bendTime y).deriv ▸ bendRate_pos y)
+    tendsto_bendTime_atBot tendsto_bendTime_atTop
+
+/-- `bendTime` as an order isomorphism of `ℝ`, with smooth inverse. -/
+private noncomputable def bendTimeIso : ℝ ≃o ℝ := exists_bendTimeIso.choose
+
+private theorem coe_bendTimeIso : ⇑bendTimeIso = bendTime := exists_bendTimeIso.choose_spec.1
 
 /-- The slope of the unclamped profile at time `x`: the inverse of `bendTime`. -/
 private noncomputable def bendSlope (x : ℝ) : ℝ := bendTimeIso.symm x
@@ -199,11 +203,7 @@ private theorem le_bendSlope_iff {x y : ℝ} : y ≤ bendSlope x ↔ bendTime y 
 
 private theorem monotone_bendSlope : Monotone bendSlope := bendTimeIso.symm.monotone
 
-private theorem contDiff_bendSlope : ContDiff ℝ ∞ bendSlope := by
-  have := bendTimeIso.toHomeomorph.contDiff_symm_deriv
-    (fun y ↦ (bendRate_pos y).ne') hasDerivAt_bendTime
-    (by rw [OrderIso.coe_toHomeomorph]; exact contDiff_bendTime)
-  rwa [OrderIso.coe_toHomeomorph_symm] at this
+private theorem contDiff_bendSlope : ContDiff ℝ ∞ bendSlope := exists_bendTimeIso.choose_spec.2
 
 private theorem hasDerivAt_bendSlope (x : ℝ) :
     HasDerivAt bendSlope (bendRate (bendSlope x))⁻¹ x :=
