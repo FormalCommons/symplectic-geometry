@@ -352,7 +352,7 @@ theorem contDiffOn_parametric_dysonSeries {n : ℕ∞} {U : Set E} (hU : IsOpen 
   have key {y : E × ℝ} (hy : y ∈ U ×ˢ univ) :
       dysonSeries (p y.1) y.2 = (pathDysonSeries (B := B)).sum (rescaledPath p y) one := by
     have hpx : Continuous (p y.1) := hp.continuousOn.comp_continuous
-      (continuous_const.prodMk continuous_id) fun _ => ⟨hy.1, trivial⟩
+      (Continuous.prodMk_right _) fun _ => ⟨hy.1, trivial⟩
     have h := hasSum_dysonTerm_pathDysonSeries_sum (q := fun u => y.2 • p y.1 (y.2 * u))
       (rescaledPath_apply hpx) ⟨1, right_mem_Icc.2 zero_le_one⟩
     simp_rw [dysonTerm_smul_comp_mul, mul_one] at h

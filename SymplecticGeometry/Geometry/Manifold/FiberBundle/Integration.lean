@@ -63,8 +63,8 @@ a `2`-form `β` with compact support in the base set of that chart. Neither form
   `B`, then the pull-back of `η ∧ proj^* β` along `(u, y) ↦ e⁻¹ (u, y)` on `U × F` is
   `pr₂^* σ ∧ pr₁^* (β|_U)`.
 * `TauCeti.MapFiber.Atlas.IsContMDiff.integralTopForm_mpullback_symm_val_prod_wedge_mpullback`:
-  over a surface, for `2`-forms `η` on `M` and `β` on `B` with `β` supported in an open set `U`
-  of the base set of a chart `e`, the integral of `η ∧ proj^* β` over `M` is that of its
+  for forms `η` on `M` and `β` on `B` with `β` supported in an open set `U` of the base set of a
+  chart `e`, the integral of `η ∧ proj^* β` over `M` is that of its
   pull-back along `(u, y) ↦ e⁻¹ (u, y)` over `U × F`.
 * `TauCeti.MapFiber.Atlas.IsContMDiff.integralTopForm_wedge_mpullback_of_tsupport_subset`:
   `∫_M η ∧ proj^* β = (∫_F σ) (∫_B β)` for `η` restricting to `σ` on the fibres of one chart and
@@ -324,20 +324,19 @@ theorem MapFiber.Atlas.mpullback_symm_val_prod_wedge_mpullback (hA : A.IsContMDi
 variable [FiniteDimensional ℝ EF] [FiniteDimensional ℝ EM]
 
 /-- **The integral of `η ∧ proj^* β` through one chart.** Let `e = A.trivAt x` be a chart of a
-smooth atlas of `proj : M → B`, over a surface `B` oriented by `oB`, with model fibre `F`
-oriented by `oF`, and let `oM` be an orientation of `M` that `e` carries to `oB.prod oF` on its
-source. Let `U` be an open set in the base set of `e`, oriented as a subset of `B`, and
-`Φ (u, y) = e⁻¹ (u, y)` on `U × F`. Then for a `2`-form `η` on `M` and a `2`-form `β` on `B`
-supported in `U`, the integral of `Φ^* (η ∧ proj^* β)` over `U × F` is that of `η ∧ proj^* β`
-over `M`. -/
+smooth atlas of `proj : M → B`, with `B` oriented by `oB` and model fibre `F` oriented by `oF`,
+and let `oM` be an orientation of `M` that `e` carries to `oB.prod oF` on its source. Let `U` be
+an open set in the base set of `e`, oriented as a subset of `B`, and `Φ (u, y) = e⁻¹ (u, y)` on
+`U × F`. Then for an `m`-form `η` on `M` and a `k`-form `β` on `B` supported in `U`, the integral
+of `Φ^* (η ∧ proj^* β)` over `U × F` is that of `η ∧ proj^* β` over `M`. -/
 theorem MapFiber.Atlas.IsContMDiff.integralTopForm_mpullback_symm_val_prod_wedge_mpullback
-    (hA : A.IsContMDiff ∞ IB IF IM) (oB : Manifold.Orientation IB B (Fin 2))
-    (oF : Manifold.Orientation IF F (Fin 2)) (oM : Manifold.Orientation IM M (Fin (2 + 2)))
+    {m k : ℕ} (hA : A.IsContMDiff ∞ IB IF IM) (oB : Manifold.Orientation IB B (Fin m))
+    (oF : Manifold.Orientation IF F (Fin k)) (oM : Manifold.Orientation IM M (Fin (m + k)))
     {x : B} (hoM : ∀ p ∈ (A.trivAt x).source,
       Manifold.Orientation.IsOrientationPreservingAt oM (oB.prod oF) (A.trivAt x) p)
     {U : TopologicalSpace.Opens B} (hU : (U : Set B) ⊆ (A.trivAt x).baseSet)
-    (η : SmoothForm IM M ℝ 2) {β : SmoothForm IB B ℝ 2}
-    (hβU : tsupport (α := EB [⋀^Fin 2]→L[ℝ] ℝ) β.val ⊆ U) :
+    (η : SmoothForm IM M ℝ m) {β : SmoothForm IB B ℝ k}
+    (hβU : tsupport (α := EB [⋀^Fin k]→L[ℝ] ℝ) β.val ⊆ U) :
     integralTopForm ((oB.restrict U).prod oF)
         (mpullback (IB.prod IF) IM
           (fun p : U × F ↦ (A.trivAt x).toOpenPartialHomeomorph.symm (p.1, p.2))
@@ -388,8 +387,10 @@ theorem MapFiber.Atlas.IsContMDiff.integralTopForm_wedge_mpullback_of_tsupport_s
     (SmoothForm.mpullback (I := IB.prod IF) Prod.snd contMDiff_snd σ)
     (SmoothForm.mpullback (I := IB.prod IF) Prod.fst contMDiff_fst γ))
   simp only [SmoothForm.coe_wedge, SmoothForm.coe_mpullback] at hswap
-  rw [hswap, integralTopForm_wedge_mpullback_fst_mpullback_subtypeVal_snd oB oF hβc hβe
-    (σ.isSmoothForm.of_le bot_le) (isClosed_tsupport _).isCompact, mul_comm]
+  rw [hswap, SmoothForm.coe_mpullback,
+    integralTopForm_wedge_mpullback_fst_mpullback_subtypeVal_snd oB oF
+      (β.isSmoothForm.of_le bot_le) hβc hβe (σ.isSmoothForm.of_le bot_le)
+      (isClosed_tsupport _).isCompact, mul_comm]
 
 end WedgeMpullback
 

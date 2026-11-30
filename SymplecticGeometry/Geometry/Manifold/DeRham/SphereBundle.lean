@@ -512,7 +512,9 @@ theorem integralTopForm_wedge_mpullback_of_isSmoothlyContractible
   rw [hsplit, SmoothForm.wedge_comm_of_even even_two, SmoothForm.coe_wedge,
     SmoothForm.coe_mpullback (Prod.fst : U × OnePoint ℂ → U) contMDiff_fst,
     SmoothForm.coe_mpullback (Prod.snd : U × OnePoint ℂ → OnePoint ℂ) contMDiff_snd,
-    integralTopForm_wedge_mpullback_fst_mpullback_subtypeVal_snd oB oF hβc hβU
+    SmoothForm.coe_mpullback (Subtype.val : U → B) contMDiff_subtypeVal,
+    integralTopForm_wedge_mpullback_fst_mpullback_subtypeVal_snd oB oF
+      (β.isSmoothForm.of_le bot_le) hβc hβU
       (θ.isSmoothForm.of_le bot_le) (isClosed_tsupport _).isCompact, mul_comm]
   -- Step 3: `θ` is the pull-back of `Θ` along the fibre inclusion of `e` over `u₀`.
   congr 1

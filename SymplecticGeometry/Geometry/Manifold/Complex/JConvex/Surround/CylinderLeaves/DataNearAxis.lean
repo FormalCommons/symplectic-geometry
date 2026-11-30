@@ -88,9 +88,9 @@ theorem exists_leavesNearAxis_of_cylinderLeafData
         deriv (fun u' ↦ T u' s) u < 0) := by
   -- On `[0, R_q]` the curve is the cylinder `c u`: `Q` and the profile vanish there.
   have hq : ∀ u R, R ≤ R_q →
-      cylinderCurve w_Q c V Q (fun u R ↦
-        P (R - cylinderBendRadius R₀ ψ (5 * δ / 4) a w_R (-64 * δ ^ 2 + η / 2) u) +
-        S (R - cylinderSlopeStepRadius R₀ ψ (5 * δ / 4) a w_R (-64 * δ ^ 2 + η / 2) C_L δ u))
+      cylinderCurve w_Q c V Q (cylinderProfile P S
+        (cylinderBendRadius R₀ ψ (5 * δ / 4) a w_R (-64 * δ ^ 2 + η / 2))
+        (cylinderSlopeStepRadius R₀ ψ (5 * δ / 4) a w_R (-64 * δ ^ 2 + η / 2) C_L δ))
           u R = c u := by
     intro u R hR
     have hp := le_cylinderBendRadius (ψ := ψ) (rₐ := 5 * δ / 4) (a := a)

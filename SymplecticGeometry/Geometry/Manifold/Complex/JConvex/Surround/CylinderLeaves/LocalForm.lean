@@ -87,7 +87,7 @@ theorem exists_isOpen_smoothedMin_max_leafOverR_cover {n : WithTop ℕ∞} (hn :
     hcont.isOpen_inter_preimage (isOpen_Ioo.preimage continuous_fst)
       (isOpen_lt continuous_fst continuous_snd), hU₁q, fun p ⟨hp, hR⟩ ↦ ⟨hp, hR, ?_⟩, ?_⟩
   · exact contDiffAt_max_leafOverR_of_apply_lt hn hδ hconv hp
-      ((hs.continuousOn.comp (continuous_const.prodMk continuous_id).continuousOn
+      ((hs.continuousOn.comp (Continuous.prodMk_right _).continuousOn
         fun _ hr ↦ ⟨hp, hr⟩) _ self_mem_Ici)
       (htop _ hp) (fun r hr ↦ hs.contDiffAt
         (prod_mem_nhds (isOpen_Ioo.mem_nhds hp) (Ici_mem_nhds hr))) hR
