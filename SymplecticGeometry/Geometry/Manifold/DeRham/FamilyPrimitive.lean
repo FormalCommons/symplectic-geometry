@@ -109,7 +109,7 @@ theorem exists_contMDiff_mextDeriv_eq_of_forall_mem_exactForms {α : N → Smoot
     refine (SmoothForm.mpullback_apply_one _ _ Ω z v).trans
       (Eq.trans ?_ (SmoothForm.mpullback_apply_one _ hψ Ω (z, t) (v, 0)).symm)
     congr 2
-    exact (MDifferentiableAt.mfderiv_uncurry_apply_mk_zero (f := fun z t ↦ (t, z))
+    exact (MDifferentiableAt.mfderiv_apply_mk_zero
       (hψ.mdifferentiable (by simp) (z, t)) v).symm
   obtain ⟨F, hF, -, hFd⟩ := exists_contMDiff_mvfderiv_eq_of_forall_exists (r := ⊤)
     (SmoothForm.mpullback _ hψ Ω).isSmoothForm
