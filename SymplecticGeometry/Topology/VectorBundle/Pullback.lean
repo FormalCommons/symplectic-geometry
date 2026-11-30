@@ -48,6 +48,8 @@ charts of Tau Ceti's `Bundle.Trivialization.continuousLinearEquivAt_pullback`.
 `VectorBundle.baseSet_trivializationAt_pullback` and
 `VectorBundle.coordChangeL_trivializationAt_pullback` give the base set of that chart and the
 linear coordinate changes between such charts, from those of `E` at the images under `f`.
+They are not `simp` lemmas, since `simp` first rewrites the preferred chart of the pull-back by
+Mathlib's `FiberBundle.pullback_trivializationAt'`; they serve `rw` and `simp only`.
 
 The file also has `simp` lemmas for vectors of the fibre `(f *ᵖ V) y`, which is `V (f y)` by
 definition, with the group and module structures of `V (f y)` under another name (Tau Ceti's
@@ -243,7 +245,6 @@ theorem continuousLinearEquivAt_pullback (f : K) (x : B') :
 
 /-- The base set of the preferred chart of the pull-back `f *ᵖ E` at `x` is the preimage under
 `f` of that of the preferred chart of `E` at `f x`. -/
-@[simp]
 theorem baseSet_trivializationAt_pullback (f : K) (x : B') :
     (trivializationAt F ((f : B' → B) *ᵖ E) x).baseSet =
       (f : B' → B) ⁻¹' (trivializationAt F E (f x)).baseSet := by
@@ -252,7 +253,6 @@ theorem baseSet_trivializationAt_pullback (f : K) (x : B') :
 /-- The linear coordinate change between the preferred charts of the pull-back `f *ᵖ E` at `x`
 and at `x'`, over `y`, is that between the preferred charts of `E` at `f x` and at `f x'`, over
 `f y`. -/
-@[simp]
 theorem coordChangeL_trivializationAt_pullback (f : K) (x x' y : B') :
     (trivializationAt F ((f : B' → B) *ᵖ E) x).coordChangeL 𝕜
         (trivializationAt F ((f : B' → B) *ᵖ E) x') y =
