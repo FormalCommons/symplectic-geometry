@@ -395,10 +395,9 @@ theorem powerConnection_chart_symm_apply [∀ y, Nonempty (P y)] (hα : IsCircle
   have hU : IsOpen (ψ.symm '' ball 0 (ρ₀ * √k)) := D.isOpen_image_symm_ball hk x le_rfl
   -- The coordinate of `s` in the frame, as a function on `M` with values in `PowerModel k`, is
   -- `g ∘ ψ`, with `g` the reading followed by the real-linear equivalence `L`.
-  set L : ℂ ≃L[ℝ] PowerModel k :=
-    (PowerModel.toComplex (k := k)).symm.toContinuousLinearEquiv.restrictScalars ℝ
+  set L : ℂ ≃L[ℝ] PowerModel k := PowerModel.toComplexReal.symm
   have hL (w : ℂ) : L w = PowerModel.toComplex.symm w :=
-    ContinuousLinearEquiv.restrictScalars_apply ℝ _ w
+    PowerModel.toComplexReal_symm_apply w
   set g : StdSpace ι → PowerModel k := L ∘ D.reading k x s
   have hgw (w : StdSpace ι) : g w = L (D.reading k x s w) := rfl
   have hg : HasFDerivAt g ((L : ℂ →L[ℝ] PowerModel k).comp (fderiv ℝ (D.reading k x s) z)) z :=
@@ -728,10 +727,9 @@ theorem contMDiffAt_of_contDiffAt_reading (hρ₀ : 0 < ρ₀) {n : ℕ∞} {k :
   have hF : ContMDiffAt I (I.prod (𝓡 1)) n
       (fun y ↦ ManifoldTotalSpace.homeomorph Circle P ⟨y, D.frame k x y⟩) x :=
     ((D.contMDiffOn_frame hk x).contMDiffAt hU).of_le (by exact_mod_cast le_top)
-  set L : ℂ ≃L[ℝ] PowerModel k :=
-    (PowerModel.toComplex (k := k)).symm.toContinuousLinearEquiv.restrictScalars ℝ
+  set L : ℂ ≃L[ℝ] PowerModel k := PowerModel.toComplexReal.symm
   have hL (w : ℂ) : L w = PowerModel.toComplex.symm w :=
-    ContinuousLinearEquiv.restrictScalars_apply ℝ _ w
+    PowerModel.toComplexReal_symm_apply w
   have hψ : ContMDiffAt I 𝓘(ℝ, StdSpace ι) n ψ x :=
     ((ψ.contMDiffOn.contMDiffAt (ψ.open_source.mem_nhds (D.mem_source hk x)))).of_le
       (by exact_mod_cast le_top)

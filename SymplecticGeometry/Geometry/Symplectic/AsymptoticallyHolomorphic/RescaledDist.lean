@@ -38,14 +38,17 @@ version on any manifold, but for the real version only on a preconnected one
   triangle inequality, the latter on a preconnected manifold.
 * `SymplecticGeometry.sqrt_mul_rescaledEDist` and `SymplecticGeometry.sqrt_mul_rescaledDist`:
   the rescaled distances for two powers are proportional.
-* `SymplecticGeometry.ofReal_rescaledDist_of_ne_top` and
-  `SymplecticGeometry.rescaledDist_lt_of_rescaledEDist_lt_ofReal`: on any manifold, the real
-  version recovers a finite extended distance, and a strict bound `ENNReal.ofReal r` on the
-  extended one is the strict bound `r` on the real one.
+* `SymplecticGeometry.ofReal_rescaledDist_of_ne_top`,
+  `SymplecticGeometry.rescaledDist_lt_of_rescaledEDist_lt_ofReal`,
+  `SymplecticGeometry.rescaledDist_le_of_rescaledEDist_le_ofReal` and
+  `SymplecticGeometry.ofReal_le_rescaledEDist_iff_of_ne_top`: on any manifold, the real version
+  recovers a finite extended distance, an upper bound `ENNReal.ofReal r` on the extended one,
+  strict or not, gives the bound `r` on the real one, and so does a lower bound on a finite one.
 * `SymplecticGeometry.rescaledEDist_ne_top` and `SymplecticGeometry.ofReal_rescaledDist`: on a
   preconnected manifold, the rescaled distance is finite, and its real version recovers it.
-* `SymplecticGeometry.ofReal_le_rescaledEDist_iff` and
-  `SymplecticGeometry.rescaledEDist_le_ofReal_iff`: on a preconnected manifold, bounds by
+* `SymplecticGeometry.ofReal_le_rescaledEDist_iff`,
+  `SymplecticGeometry.rescaledEDist_le_ofReal_iff` and
+  `SymplecticGeometry.rescaledEDist_lt_ofReal_iff`: on a preconnected manifold, bounds by
   `ENNReal.ofReal r` on the extended distance are bounds by `r` on the real one.
 * `SymplecticGeometry.exists_sum_one_add_rescaledDist_pow_mul_exp_le`: over a finite set with
   polynomially many points in each rescaled ball about `y`, the sums of Gaussians in the rescaled
@@ -157,6 +160,20 @@ theorem rescaledDist_lt_of_rescaledEDist_lt_ofReal {k : ℕ} {x y : M} {r : ℝ}
   rw [rescaledDist_def]
   exact ENNReal.toReal_lt_of_lt_ofReal h
 
+/-- For `0 ≤ r`, an upper bound `ENNReal.ofReal r` on the rescaled extended distance gives the
+upper bound `r` on the real rescaled distance, on any manifold. -/
+theorem rescaledDist_le_of_rescaledEDist_le_ofReal {k : ℕ} {x y : M} {r : ℝ} (hr : 0 ≤ r)
+    (h : rescaledEDist I k x y ≤ ENNReal.ofReal r) : rescaledDist I k x y ≤ r := by
+  rw [rescaledDist_def]
+  exact ENNReal.toReal_le_of_le_ofReal hr h
+
+/-- Where the rescaled extended distance is finite, a lower bound `ENNReal.ofReal r` on it is the
+lower bound `r` on the real rescaled distance. -/
+theorem ofReal_le_rescaledEDist_iff_of_ne_top {k : ℕ} {x y : M} {r : ℝ}
+    (h : rescaledEDist I k x y ≠ ∞) :
+    ENNReal.ofReal r ≤ rescaledEDist I k x y ↔ r ≤ rescaledDist I k x y := by
+  rw [rescaledDist_def, ENNReal.ofReal_le_iff_le_toReal h]
+
 /-- On a preconnected manifold, the real rescaled distance recovers the extended one. -/
 theorem ofReal_rescaledDist [PreconnectedSpace M] [IsManifold I 1 M]
     [IsContinuousRiemannianBundle E (fun x : M ↦ TangentSpace I x)] (k : ℕ) (x y : M) :
@@ -167,8 +184,8 @@ theorem ofReal_rescaledDist [PreconnectedSpace M] [IsManifold I 1 M]
 is the lower bound `r` on the real rescaled distance. -/
 theorem ofReal_le_rescaledEDist_iff [PreconnectedSpace M] [IsManifold I 1 M]
     [IsContinuousRiemannianBundle E (fun x : M ↦ TangentSpace I x)] {k : ℕ} {x y : M} {r : ℝ} :
-    ENNReal.ofReal r ≤ rescaledEDist I k x y ↔ r ≤ rescaledDist I k x y := by
-  rw [rescaledDist_def, ENNReal.ofReal_le_iff_le_toReal (rescaledEDist_ne_top k x y)]
+    ENNReal.ofReal r ≤ rescaledEDist I k x y ↔ r ≤ rescaledDist I k x y :=
+  ofReal_le_rescaledEDist_iff_of_ne_top (rescaledEDist_ne_top k x y)
 
 /-- On a preconnected manifold, for `0 ≤ r`, an upper bound `ENNReal.ofReal r` on the rescaled
 extended distance is the upper bound `r` on the real rescaled distance. -/
@@ -177,6 +194,13 @@ theorem rescaledEDist_le_ofReal_iff [PreconnectedSpace M] [IsManifold I 1 M]
     (hr : 0 ≤ r) :
     rescaledEDist I k x y ≤ ENNReal.ofReal r ↔ rescaledDist I k x y ≤ r := by
   rw [← ofReal_rescaledDist, ENNReal.ofReal_le_ofReal_iff hr]
+
+/-- On a preconnected manifold, a strict upper bound `ENNReal.ofReal r` on the rescaled extended
+distance is the strict upper bound `r` on the real rescaled distance. -/
+theorem rescaledEDist_lt_ofReal_iff [PreconnectedSpace M] [IsManifold I 1 M]
+    [IsContinuousRiemannianBundle E (fun x : M ↦ TangentSpace I x)] {k : ℕ} {x y : M} {r : ℝ} :
+    rescaledEDist I k x y < ENNReal.ofReal r ↔ rescaledDist I k x y < r := by
+  rw [← ofReal_rescaledDist, ENNReal.ofReal_lt_ofReal_iff_of_nonneg (rescaledDist_nonneg I k x y)]
 
 /-- The triangle inequality for the real rescaled distance, on a preconnected manifold. Without
 that hypothesis it can fail, since the real distance is `0` between points at infinite distance. -/

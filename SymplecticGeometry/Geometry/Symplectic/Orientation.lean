@@ -17,6 +17,7 @@ import TauCeti.Geometry.Symplectic.ExistsCompatible
 import TauCeti.LinearAlgebra.BilinearForm.Basic
 import TauCeti.Topology.Algebra.Module.BilinearForm
 import SymplecticGeometry.LinearAlgebra.BilinearForm.Pullback
+import SymplecticGeometry.LinearAlgebra.Symplectic.Prod
 import SymplecticGeometry.LinearAlgebra.Orientation.Prod
 
 /-!
@@ -63,6 +64,21 @@ and makes both summands symplectic, by `TauCeti.SymplecticForm.orthogonal_eq_of_
 `TauCeti.SymplecticForm.isSymplectomorphism_prodEquivOfIsCompl`,
 `TauCeti.SymplecticForm.IsSymplectomorphism.map_orientation` and
 `TauCeti.SymplecticForm.orientation_prod`.
+
+For symplectic forms `β` on `U` and `σ` on `W` and a linear map `N : U → W`, the form
+`((a, w), (a', w')) ↦ β a a' + σ (w + N a) (w' + N a')` on `U × W` is the pull-back of Tau Ceti's
+product form `β.prod σ` along the shear `(a, w) ↦ (a, w + N a)`, which is
+`(LinearEquiv.refl ℝ U).skewProd (LinearEquiv.refl ℝ W) N`. It is therefore nondegenerate, and so
+is any form that a linear equivalence `D : V ≃ U × W` carries to it
+(`TauCeti.SymplecticForm.nondegenerate_of_apply_symm_eq_prod_shear`, in the library's
+`LinearAlgebra/Symplectic/Prod.lean`). Since the shear has determinant one (Tau Ceti's
+`Orientation.map_skewProd_refl`), `D` carries the symplectic orientation of such a form to the
+product of the orientations of `β` and `σ`
+(`TauCeti.SymplecticForm.map_orientation_of_apply_symm_eq_prod_shear`). Indeed `D` followed by
+the shear is a symplectomorphism from it to `β.prod σ`
+(`TauCeti.SymplecticForm.isSymplectomorphism_trans_skewProd`, from the same file), so
+`TauCeti.SymplecticForm.IsSymplectomorphism.map_orientation` and
+`TauCeti.SymplecticForm.orientation_prod` apply.
 
 Adding a large multiple of a symplectic form `β` to an alternating form `τ` keeps the orientation
 of `β` for as long as the sum stays nondegenerate: if `τ + c • β` is nondegenerate for every
@@ -216,6 +232,41 @@ theorem orientation_eq_map_prod_of_isCompl (ω : SymplecticForm V) (hc : IsCompl
     (ω.isSymplectomorphism_prodEquivOfIsCompl hc).map_orientation]
 
 end Splitting
+
+section Shear
+
+variable {U : Type*} [AddCommGroup U] [Module ℝ U] [FiniteDimensional ℝ U]
+
+/-- Let `β` and `σ` be symplectic forms on `U` and `W`, and `N : U → W` a linear map. If a linear
+equivalence `D : V ≃ U × W` carries a symplectic form `ω` on `V` to the form
+`((a, w), (a', w')) ↦ β a a' + σ (w + N a) (w' + N a')`, then `D` carries the symplectic
+orientation of `ω` to the product of the symplectic orientations of `β` and `σ`. -/
+theorem map_orientation_of_apply_symm_eq_prod_shear (β : SymplecticForm U)
+    (σ : SymplecticForm W) (N : U →ₗ[ℝ] W) (D : V ≃ₗ[ℝ] U × W) (ω : SymplecticForm V)
+    (hω : ∀ x y, ω (D.symm x) (D.symm y) = β x.1 y.1 + σ (x.2 + N x.1) (y.2 + N y.1))
+    {m n : ℕ} (hm : finrank ℝ U = m) (hn : finrank ℝ W = n) (hV : finrank ℝ V = m + n) :
+    Orientation.map (Fin (m + n)) D (ω.orientation hV) =
+      (β.orientation hm).prod (σ.orientation hn) hm hn := by
+  -- Followed by the shear `(a, w) ↦ (a, w + N a)`, which keeps every orientation, `D` is a
+  -- symplectomorphism from `ω` to `β.prod σ`.
+  have hk : Fintype.card (Fin (m + n)) = finrank ℝ (U × W) := by
+    rw [Fintype.card_fin, finrank_prod, hm, hn]
+  rw [← Orientation.map_skewProd_refl N (Orientation.map _ D (ω.orientation hV)) hk,
+    ← Orientation.map_trans,
+    (isSymplectomorphism_trans_skewProd β σ N D ω hω).map_orientation hV, orientation_prod]
+
+/-- Let `β` and `σ` be symplectic forms on `U` and `W`, and `N : U → W` a linear map. A
+symplectic form `((a, w), (a', w')) ↦ β a a' + σ (w + N a) (w' + N a')` on `U × W` has the
+product of the symplectic orientations of `β` and `σ`. -/
+theorem orientation_eq_prod_of_apply_eq_prod_shear (β : SymplecticForm U) (σ : SymplecticForm W)
+    (N : U →ₗ[ℝ] W) (ω : SymplecticForm (U × W))
+    (hω : ∀ x y, ω x y = β x.1 y.1 + σ (x.2 + N x.1) (y.2 + N y.1))
+    {m n : ℕ} (hm : finrank ℝ U = m) (hn : finrank ℝ W = n) (hV : finrank ℝ (U × W) = m + n) :
+    ω.orientation hV = (β.orientation hm).prod (σ.orientation hn) hm hn := by
+  simpa using map_orientation_of_apply_symm_eq_prod_shear β σ N (LinearEquiv.refl ℝ _) ω
+    (by simpa using hω) hm hn hV
+
+end Shear
 
 section Pullback
 

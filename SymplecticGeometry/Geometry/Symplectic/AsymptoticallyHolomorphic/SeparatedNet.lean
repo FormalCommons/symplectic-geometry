@@ -469,7 +469,7 @@ theorem exists_separated_chart_cover_coloring [CompactSpace M] [T2Space M]
   refine ⟨S, hS, fun y ↦ ?_, fun y ρ hρ ↦ (hcount y ρ hρ).trans ?_, fun {R} hR ↦ ?_⟩
   · -- The cover, from maximality and the comparison of `d_k` with the chart norm.
     obtain ⟨x, hx, hxy⟩ := hmax y
-    rw [← ENNReal.ofReal_lt_ofReal_iff hr₀, ofReal_rescaledDist] at hxy
+    rw [← rescaledEDist_lt_ofReal_iff] at hxy
     obtain ⟨z, hz, rfl⟩ :=
       D.exists_norm_lt_symm_eq_of_rescaledEDist_lt hg hρ₁₀ hk₀ x (hcmp hk₀ x) hr₀ρ hxy
     exact ⟨x, hx, z, mem_closedBall_zero_iff.2 (hz.le.trans hr₀r), rfl⟩

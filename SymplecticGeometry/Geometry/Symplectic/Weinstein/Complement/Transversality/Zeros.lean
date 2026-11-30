@@ -254,10 +254,9 @@ omit hκ in
 `IsUniformlyTransverseDel.exists_rescaledDist_lt_of_le_norm_zeroOnePart`, there is `ρ₁ > 0` such
 that, for `k` large, distinct zeros of `∂ (s k)` are at rescaled distance at least `2 * ρ₁`. -/
 theorem IsUniformlyTransverseDel.exists_eventually_le_rescaledDist_of_oneZeroPart_eq_zero :
-    ∃ ρ₁ > 0, ∀ᶠ k : ℕ in Filter.atTop, ∀ a b,
-      J.oneZeroPart (powerConnection α k (s k) a) = 0 →
-        J.oneZeroPart (powerConnection α k (s k) b) = 0 → a ≠ b →
-          2 * ρ₁ ≤ rescaledDist I k a b := by
+    ∃ ρ₁ > 0, ∀ᶠ k : ℕ in Filter.atTop,
+      {a | J.oneZeroPart (powerConnection α k (s k) a) = 0}.Pairwise fun a b ↦
+        2 * ρ₁ ≤ rescaledDist I k a b := by
   obtain ⟨r, hr, -, hU⟩ :=
     IsUniformlyTransverseDel.exists_eventually_oneZeroPart_chart_symm_eq_zero D hg hJ hα hρ₀ hη
       one_pos hs ht
@@ -277,7 +276,7 @@ theorem IsUniformlyTransverseDel.exists_eventually_le_rescaledDist_of_oneZeroPar
         exact ContinuousLinearMap.opNorm_nonneg _) (by rw [h0]; positivity)
       exact (huniq z hzr hb).trans
         (huniq 0 (mem_closedBall_self hr.le) (by rwa [D.chart_symm_zero hk₀])).symm)
-  exact ⟨ρ₁, hρ₁, by filter_upwards [hsep] with k hk a b ha hb hab using hk a ha b hb hab⟩
+  exact ⟨ρ₁, hρ₁, by filter_upwards [hsep] with k hk a ha b hb hab using hk a ha b hb hab⟩
 
 omit [PreconnectedSpace M] in
 /-- **A zero of `∂ s` near every point where `∂̄ s` dominates.** Under the hypotheses of
@@ -319,8 +318,7 @@ distinct points are at rescaled distance `rescaledDist I k` at least `2 * ρ₁`
 theorem IsUniformlyTransverseDel.exists_rescaledDist_lt_of_le_norm_zeroOnePart :
     ∃ ρ₁ > 0, ∀ ρ > 0, ∀ᶠ k : ℕ in Filter.atTop,
       {a | J.oneZeroPart (powerConnection α k (s k) a) = 0}.Finite ∧
-      (∀ a b, J.oneZeroPart (powerConnection α k (s k) a) = 0 →
-        J.oneZeroPart (powerConnection α k (s k) b) = 0 → a ≠ b →
+      ({a | J.oneZeroPart (powerConnection α k (s k) a) = 0}.Pairwise fun a b ↦
         2 * ρ₁ ≤ rescaledDist I k a b) ∧
       ∀ y, κ * ‖J.oneZeroPart (powerConnection α k (s k) y)‖ ≤
           ‖J.zeroOnePart (powerConnection α k (s k) y)‖ →
@@ -334,8 +332,7 @@ theorem IsUniformlyTransverseDel.exists_rescaledDist_lt_of_le_norm_zeroOnePart :
     IsUniformlyTransverseDel.eventually_exists_rescaledDist_lt_of_le_norm_zeroOnePart D hg hJ hα
       hρ₀ hη hκ hs ht hρ]
     with k hsepk hnear
-  exact ⟨D.finite_of_le_rescaledDist hg hρ₀ (by positivity) fun a ha b hb hab ↦
-    hsepk a b ha hb hab, hsepk, hnear⟩
+  exact ⟨D.finite_of_le_rescaledDist hg hρ₀ (by positivity) hsepk, hsepk, hnear⟩
 
 end Lemma15
 
