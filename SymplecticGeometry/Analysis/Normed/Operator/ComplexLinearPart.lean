@@ -63,8 +63,9 @@ has operator norm at most `b` is bounded below by `c - b`
 (`TauCeti.sub_mul_norm_le_norm_apply_of_complexLinearPartContinuousLinearMap`). This is the case
 of the general fact that adding an operator of norm at most `b` to one bounded below by `c` gives
 one bounded below by `c - b` (`ContinuousLinearMap.sub_mul_norm_le_norm_add_apply`).
-When `J` and `J'` do not increase norms, the complex-linear part does not increase operator norms
-(`TauCeti.norm_complexLinearPartContinuousLinearMap_le`).
+When `J` and `J'` do not increase norms, neither part increases operator norms
+(`TauCeti.norm_complexLinearPartContinuousLinearMap_le`,
+`TauCeti.norm_complexAntilinearPartContinuousLinearMap_le`).
 When `J ∘L J = -1` and `J' ∘L J' = -1`, their values are complex linear and complex antilinear
 for `J` and `J'` (`TauCeti.isComplexLinear_complexLinearPartContinuousLinearMap`,
 `TauCeti.isComplexAntilinear_complexAntilinearPartContinuousLinearMap`, from Tau Ceti's
@@ -481,6 +482,15 @@ theorem norm_complexLinearPartContinuousLinearMap_le {J : V →L[ℝ] V} {J' : W
   refine norm_two_inv_smul_add_le (F.le_opNorm v) ?_
   rw [norm_neg]
   exact (hJ' _).trans (F.le_opNorm_of_le (hJ v))
+
+/-- When `J` and `J'` do not increase norms, the continuous complex-antilinear part
+`TauCeti.complexAntilinearPartContinuousLinearMap J J' F` has operator norm at most `‖F‖`. -/
+theorem norm_complexAntilinearPartContinuousLinearMap_le {J : V →L[ℝ] V} {J' : W →L[ℝ] W}
+    (hJ : ∀ v, ‖J v‖ ≤ ‖v‖) (hJ' : ∀ w, ‖J' w‖ ≤ ‖w‖) (F : V →L[ℝ] W) :
+    ‖complexAntilinearPartContinuousLinearMap J J' F‖ ≤ ‖F‖ := by
+  refine ContinuousLinearMap.opNorm_le_bound _ (norm_nonneg F) fun v ↦ ?_
+  rw [complexAntilinearPartContinuousLinearMap_apply_apply, complexAntilinearPart_apply]
+  exact norm_two_inv_smul_add_le (F.le_opNorm v) ((hJ' _).trans (F.le_opNorm_of_le (hJ v)))
 
 /-- The value at `F` of `TauCeti.complexLinearPartContinuousLinearMap J J'` is complex linear for
 `J` and `J'`, when both square to `-1`. -/

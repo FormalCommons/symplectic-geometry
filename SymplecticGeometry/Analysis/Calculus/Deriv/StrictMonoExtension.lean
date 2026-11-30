@@ -1,0 +1,102 @@
+/-
+Copyright (c) 2026 The FormalCommons contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: The FormalCommons contributors
+-/
+module
+
+public import Mathlib.Analysis.Calculus.ContDiff.Defs
+public import Mathlib.Analysis.Calculus.Deriv.Basic
+import Mathlib.Analysis.Calculus.BumpFunction.InnerProduct
+import Mathlib.Analysis.Calculus.ContDiff.Operations
+import Mathlib.Analysis.Calculus.Deriv.Add
+import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
+import Mathlib.Topology.MetricSpace.Thickening
+import SymplecticGeometry.Analysis.Calculus.BumpFunction.FiniteDimension
+
+/-!
+# Smooth functions with positive derivative extending a given one
+
+`ContDiffOn.exists_contDiff_deriv_pos_eventuallyEq_nhdsSet_Icc`: a real function that is smooth
+with positive derivative on an open set containing `Icc a b` agrees near `Icc a b` with a smooth
+function on `ℝ` whose derivative is positive everywhere, hence which is strictly increasing.
+
+The function is `F x = g a + ∫ t in a..x, (ρ t * g' t + (1 - ρ t))`, where `g` is a smooth
+function on `ℝ` agreeing with `f` near a closed interval `K` around `Icc a b` inside the open
+set, and `ρ` is a smooth bump function equal to `1` near `Icc a b` and supported in `K`. The
+integrand is a convex combination of `g' > 0` and `1` where `ρ ≠ 0`, and is `1` elsewhere, so it
+is positive; near `Icc a b` it is `g'`, so there `F = g` by the fundamental theorem of calculus.
+
+## References
+
+* [M. W. Hirsch, *Differential Topology*][Hirsch1976], Chapter 2, §2, for smooth bump
+  functions.
+-/
+
+public section
+
+open Set Filter MeasureTheory
+open scoped Topology ContDiff
+
+/-- A real function `f` that is smooth on an open set `U ⊇ Icc a b`, with positive derivative
+on `U`, agrees on a neighbourhood of `Icc a b` with a smooth function `F : ℝ → ℝ` whose
+derivative is positive everywhere. In particular `F` is strictly increasing and
+`EqOn F f (Icc a b)`. -/
+theorem ContDiffOn.exists_contDiff_deriv_pos_eventuallyEq_nhdsSet_Icc {f : ℝ → ℝ} {U : Set ℝ}
+    {a b : ℝ} (hU : IsOpen U) (habU : Icc a b ⊆ U) (hf : ContDiffOn ℝ ∞ f U)
+    (hf' : ∀ x ∈ U, 0 < deriv f x) :
+    ∃ F : ℝ → ℝ, ContDiff ℝ ∞ F ∧ (∀ x, 0 < deriv F x) ∧ F =ᶠ[𝓝ˢ (Icc a b)] f := by
+  rcases lt_or_ge b a with hba | hab
+  · exact ⟨id, contDiff_id, fun x ↦ by simp, by simp [Icc_eq_empty_of_lt hba, EventuallyEq]⟩
+  obtain ⟨δ, hδ, hδU⟩ := isCompact_Icc.exists_cthickening_subset_open hU habU
+  set K := Icc (a - δ) (b + δ)
+  replace hδU : K ⊆ U := fun x hx ↦ hδU <| Metric.mem_cthickening_of_dist_le x (max a (min x b))
+    δ _ ⟨le_max_left _ _, max_le hab (min_le_right _ _)⟩ <| by
+      rw [Real.dist_eq, abs_le]
+      constructor <;> cases max_cases a (min x b) <;> cases min_cases x b <;> linarith [hx.1, hx.2]
+  obtain ⟨g, hg, hgf⟩ :=
+    hf.exists_contDiff_eventuallyEq_nhdsSet isCompact_Icc (hU.mem_nhdsSet.2 hδU)
+  have hgK : ∀ x ∈ K, 0 < deriv g x := fun x hx ↦
+    (EventuallyEq.deriv_eq (eventually_nhdsSet_iff_forall.1 hgf x hx)).symm ▸ hf' x (hδU hx)
+  obtain ⟨hg₁, hg'⟩ := contDiff_infty_iff_deriv.1 hg
+  let ρ : ContDiffBump ((a + b) / 2) := ⟨(b - a) / 2 + δ / 2, (b - a) / 2 + δ, by linarith,
+    by linarith⟩
+  have hrIn : ρ.rIn = (b - a) / 2 + δ / 2 := rfl
+  have hrOut : ρ.rOut = (b - a) / 2 + δ := rfl
+  have hρ₁ : ∀ x ∈ Icc (a - δ / 2) (b + δ / 2), ρ x = 1 := fun x hx ↦ by
+    refine ρ.one_of_mem_closedBall ?_
+    rw [Real.closedBall_eq_Icc, hrIn]
+    exact ⟨by linarith [hx.1], by linarith [hx.2]⟩
+  have hρ₀ : ∀ x ∉ K, ρ x = 0 := fun x hx ↦ by
+    rw [← Function.notMem_support, ρ.support_eq, Real.ball_eq_Ioo, hrOut]
+    contrapose hx
+    exact ⟨by linarith [hx.1], by linarith [hx.2]⟩
+  set h : ℝ → ℝ := fun x ↦ ρ x * deriv g x + (1 - ρ x) with h_def
+  have hh : ContDiff ℝ ∞ h := (ρ.contDiff.mul hg').add (contDiff_const.sub ρ.contDiff)
+  have hh_pos (x : ℝ) : 0 < h x := by
+    by_cases hx : x ∈ K
+    · rcases (ρ.nonneg (x := x)).eq_or_lt with h0 | h0
+      · simp [h_def, ← h0]
+      · have := mul_pos h0 (hgK x hx)
+        have := ρ.le_one (x := x)
+        simp only [h_def]
+        linarith
+    · simp [h_def, hρ₀ x hx]
+  set F : ℝ → ℝ := fun x ↦ g a + ∫ t in a..x, h t with hF
+  have hFd (x : ℝ) : HasDerivAt F (h x) x :=
+    ((hh.continuous.integral_hasStrictDerivAt a x).hasDerivAt).const_add (g a)
+  have hFd' : deriv F = h := funext fun x ↦ (hFd x).deriv
+  refine ⟨F, contDiff_infty_iff_deriv.2 ⟨fun x ↦ (hFd x).differentiableAt, hFd' ▸ hh⟩,
+    fun x ↦ hFd' ▸ hh_pos x, ?_⟩
+  have hFg : ∀ x ∈ Ioo (a - δ / 2) (b + δ / 2), F x = g x := fun x hx ↦ by
+    have hsub : uIcc a x ⊆ Icc (a - δ / 2) (b + δ / 2) :=
+      uIcc_subset_Icc ⟨by linarith, by linarith⟩ (Ioo_subset_Icc_self hx)
+    have : ∫ t in a..x, h t = ∫ t in a..x, deriv g t :=
+      intervalIntegral.integral_congr fun t ht ↦ by simp [h_def, hρ₁ t (hsub ht)]
+    simp only [hF, this, intervalIntegral.integral_deriv_eq_sub (fun t _ ↦ hg₁ t)
+      (hg'.continuous.intervalIntegrable _ _)]
+    ring
+  have hIoo : Ioo (a - δ / 2) (b + δ / 2) ∈ 𝓝ˢ (Icc a b) :=
+    isOpen_Ioo.mem_nhdsSet.2 fun x hx ↦ ⟨by linarith [hx.1], by linarith [hx.2]⟩
+  have hK : Icc a b ⊆ K := Icc_subset_Icc (by linarith) (by linarith)
+  exact EventuallyEq.trans (eventually_of_mem hIoo hFg) (hgf.filter_mono (nhdsSet_mono hK))

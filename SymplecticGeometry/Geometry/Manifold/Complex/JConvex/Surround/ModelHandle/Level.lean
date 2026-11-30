@@ -68,10 +68,24 @@ plurisubharmonic clause, and Theorem 4.2 (i)–(iii) itself.
   (`SymplecticGeometry.existsUnique_cylinderLeaf_sq_eq_of_deriv_neg`); in and before the band it
   is `64 t - s ≥ -u' > -w`, at a point strictly above the leaf `w`; from `θ` on it is
   `64 t - s`, and the leaves `v` and `w` there are the lines `s = 64 t + v` and `s = 64 t + w`.
+
+## The closed outside of `Σ''`
+
+* `SymplecticGeometry.modelHandleShapeExterior`: the closed outside of `Σ''` in the shape
+  coordinates `(s, t)`, given by a leaf, a height `t₁` and a function `G`, with
+  `SymplecticGeometry.mem_modelHandleShapeExterior` and
+  `SymplecticGeometry.isClosed_modelHandleShapeExterior`: it is closed when the leaf is
+  continuous on `[0, ∞)` and `G` is continuous.
+* `SymplecticGeometry.modelHandleExterior`: its preimage `Ωext` under `shape`, with
+  `SymplecticGeometry.mem_modelHandleExterior` and
+  `SymplecticGeometry.isClosed_modelHandleExterior`. The leaf `1` is continuous on `[0, ∞)`, by
+  `continuousOn_Ici_of_sq_eq_comp_sq` (`Analysis/SpecialFunctions/Sqrt.lean`), since near the
+  axis it is `√(T 1 (R ²))`.
 * `SymplecticGeometry.cylinderLeaf_one_sq_le_of_mem_exterior` and
-  `SymplecticGeometry.glueShapeLevel_eq_neg_one_iff_of_mem_exterior`: the same on the closed
-  outside of `Σ''`, the leaf `1` up to `t₀` and then the graph `s = g t + 1`. A point of it up
-  to `t₀` is on or above the leaf `1`, and the glued level is `-1` there exactly on `Σ''`.
+  `SymplecticGeometry.glueShapeLevel_eq_neg_one_iff_of_mem_exterior`: the statements of the
+  level `-1` on the closed outside of `Σ''`, the leaf `1` up to `t₀` and then the graph
+  `s = g t + 1`. A point of it up to `t₀` is on or above the leaf `1`, and the glued level is
+  `-1` there exactly on `Σ''`.
 
 ## Near the cylinder
 
@@ -106,11 +120,6 @@ plurisubharmonic clause, and Theorem 4.2 (i)–(iii) itself.
 
 ## The model handle outside `Σ''`
 
-* `SymplecticGeometry.modelHandleExterior`: the closed outside `Ωext` of `Σ''`, given by a leaf, a
-  height `t₁` and a function `G`, with `SymplecticGeometry.mem_modelHandleExterior`, and
-  `SymplecticGeometry.isClosed_modelHandleExterior`: it is closed when the leaf is continuous on
-  `[0, ∞)` and `G` is continuous. The leaf `1` is, by `continuousOn_Ici_of_sq_eq_comp_sq`
-  (`Analysis/SpecialFunctions/Sqrt.lean`), since near the axis it is `√(T 1 (R ²))`.
 * `SymplecticGeometry.exists_modelHandle_exterior`: Theorem 4.2 (i)–(iii) of the book, with
   `Σ''` for the book's `Σ`. It adds two things to `exists_modelHandle_exterior_level`. The first
   is a convex shape `χ` as in Theorem 4.1 but standard of slope `64`, so the shape of that
@@ -643,6 +652,55 @@ theorem neg_le_glueShapeLevel_and_lt_neg_iff_and_eq_neg_iff {γ δ u₂ ε t₀ 
     · by_contra h'
       exact (hwle.2 (by linarith)).not_gt h
 
+/-! ### The closed outside of `Σ''` -/
+
+/-- The closed outside of the hypersurface `Σ''` of the model handle in the shape coordinates
+`(s, t)`, for a leaf `ρ₁`, a height `t₁` and a function `G`: the points with `t ≤ t₁` and
+`ρ₁ √s ≤ √t`, or with `t₁ ≤ t` and `s ≤ G t + 1`. -/
+def modelHandleShapeExterior (ρ₁ : ℝ → ℝ) (t₁ : ℝ) (G : ℝ → ℝ) : Set (ℝ × ℝ) :=
+  {q | q.2 ≤ t₁ ∧ ρ₁ √q.1 ≤ √q.2 ∨ t₁ ≤ q.2 ∧ q.1 ≤ G q.2 + 1}
+
+theorem mem_modelHandleShapeExterior {ρ₁ G : ℝ → ℝ} {t₁ : ℝ} {q : ℝ × ℝ} :
+    q ∈ modelHandleShapeExterior ρ₁ t₁ G ↔
+      q.2 ≤ t₁ ∧ ρ₁ √q.1 ≤ √q.2 ∨ t₁ ≤ q.2 ∧ q.1 ≤ G q.2 + 1 :=
+  Iff.rfl
+
+/-- The closed outside of `Σ''` in the shape coordinates is closed when the leaf `ρ₁` is
+continuous on `[0, ∞)` and `G` is continuous. -/
+theorem isClosed_modelHandleShapeExterior {ρ₁ G : ℝ → ℝ} {t₁ : ℝ}
+    (hρ : ContinuousOn ρ₁ (Ici 0)) (hG : Continuous G) :
+    IsClosed (modelHandleShapeExterior ρ₁ t₁ G) := by
+  have hρ' : Continuous fun x ↦ ρ₁ √x :=
+    hρ.comp_continuous Real.continuous_sqrt fun x ↦ Real.sqrt_nonneg x
+  exact ((isClosed_le continuous_snd continuous_const).inter
+    (isClosed_le (hρ'.comp continuous_fst) continuous_snd.sqrt)).union
+    ((isClosed_le continuous_const continuous_snd).inter
+      (isClosed_le continuous_fst ((hG.comp continuous_snd).add continuous_const)))
+
+/-- The closed outside `Ωext` of the hypersurface `Σ''` of the model handle, for a leaf `ρ₁`, a
+height `t₁` and a function `G`: the points `p` whose shape coordinates lie in
+`SymplecticGeometry.modelHandleShapeExterior ρ₁ t₁ G`. -/
+noncomputable def modelHandleExterior (k m : ℕ) (ρ₁ : ℝ → ℝ) (t₁ : ℝ) (G : ℝ → ℝ) :
+    Set (EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m)) :=
+  shape ⁻¹' modelHandleShapeExterior ρ₁ t₁ G
+
+theorem modelHandleExterior_def (k m : ℕ) (ρ₁ : ℝ → ℝ) (t₁ : ℝ) (G : ℝ → ℝ) :
+    modelHandleExterior k m ρ₁ t₁ G = shape ⁻¹' modelHandleShapeExterior ρ₁ t₁ G :=
+  (rfl)
+
+@[simp]
+theorem mem_modelHandleExterior {ρ₁ G : ℝ → ℝ} {t₁ : ℝ}
+    {p : EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m)} :
+    p ∈ modelHandleExterior k m ρ₁ t₁ G ↔ shape p ∈ modelHandleShapeExterior ρ₁ t₁ G :=
+  Iff.rfl
+
+/-- The closed outside of `Σ''` is closed when the leaf `ρ₁` is continuous on `[0, ∞)` and `G`
+is continuous. -/
+theorem isClosed_modelHandleExterior {ρ₁ G : ℝ → ℝ} {t₁ : ℝ} (hρ : ContinuousOn ρ₁ (Ici 0))
+    (hG : Continuous G) : IsClosed (modelHandleExterior k m ρ₁ t₁ G) := by
+  rw [modelHandleExterior_def]
+  exact (isClosed_modelHandleShapeExterior hρ hG).preimage continuous_shape
+
 /-- **On the closed outside of `Σ''` up to `t₀`, a point is on or above the leaf `1`.** For
 leaves as in `SymplecticGeometry.cylinderLeaf_sq_eq_or_lt` and `g` equal to `64 t` up to
 `t₀ ≥ γ ²`, let `q` be a point of the closed quadrant with `0 ≤ ρ 1 √s`, and with `t ≤ t₀` and
@@ -659,9 +717,9 @@ theorem cylinderLeaf_one_sq_le_of_mem_exterior {γ δ u₂ ε t₀ : ℝ} {ρ T 
       (γ ≤ ρ u R ∨ 64 * γ ^ 2 + u ≤ R ^ 2) → ρ u R = √(R ^ 2 - u) / 8)
     (hg₆₄ : EqOn g (fun t ↦ 64 * t) (Iic t₀)) (hγt₀ : γ ^ 2 ≤ t₀)
     {q : ℝ × ℝ} (hq₁ : 0 ≤ q.1) (hq₂ : 0 ≤ q.2) (hρq : 0 ≤ ρ 1 √q.1)
-    (hq : q.2 ≤ t₀ ∧ ρ 1 √q.1 ≤ √q.2 ∨ t₀ ≤ q.2 ∧ q.1 ≤ g q.2 + 1) (ht : q.2 ≤ t₀) :
+    (hq : q ∈ modelHandleShapeExterior (ρ 1) t₀ g) (ht : q.2 ≤ t₀) :
     ρ 1 √q.1 ^ 2 ≤ q.2 := by
-  rcases hq with ⟨-, h⟩ | ⟨h, h'⟩
+  rcases mem_modelHandleShapeExterior.1 hq with ⟨-, h⟩ | ⟨h, h'⟩
   · exact (Real.le_sqrt hρq hq₂).1 h
   · rw [hg₆₄ (mem_Iic.2 ht)] at h'
     exact (cylinderLeaf_sq_le_iff hδ hδγ ⟨by nlinarith, hu₂⟩ hε hpos hρu hρT hTu hstd₀ hstd hq₁
@@ -689,7 +747,7 @@ theorem glueShapeLevel_eq_neg_one_iff_of_mem_exterior {γ δ u₂ ε t₀ θ u' 
     (hu'' : -64 * δ ^ 2 < u'') (hu''u' : u'' < u') (hu'ε : u' < -64 * δ ^ 2 + ε)
     (hu'₁ : u' < 1) (hθ : γ ^ 2 < θ) (hθt₀ : θ < t₀)
     {q : ℝ × ℝ} (hq₁ : 0 ≤ q.1) (hq₂ : 0 ≤ q.2) (hρq : 0 ≤ ρ 1 √q.1)
-    (hq : q.2 ≤ t₀ ∧ ρ 1 √q.1 ≤ √q.2 ∨ t₀ ≤ q.2 ∧ q.1 ≤ g q.2 + 1) :
+    (hq : q ∈ modelHandleShapeExterior (ρ 1) t₀ g) :
     glueShapeLevel H g χ θ q = -1 ↔
       q.2 ≤ t₀ ∧ ρ 1 √q.1 = √q.2 ∨ t₀ ≤ q.2 ∧ q.1 = g q.2 + 1 := by
   have hε : 0 ≤ ε := by linarith
@@ -795,11 +853,12 @@ theorem exists_mem_Ico_cylinderLeaf_eq_apply_zero {δ u₁ u₂ ε : ℝ} {ρ T 
 `SymplecticGeometry.exists_shapeFoliation_cylinder` gives for `γ'` at `δ`, among them
 `0 < ρ 1 0 < δ`, a radius `δ₁ > ρ 1 0` with `δ₁ ² < t₁`, a smooth `G` equal to `64 t` up to
 `t₁` and to `a t` from `γ ²` on, and a function `H` of the shape coordinates `(s, t)` with the
-following properties. Write `Ωext` for the set of the `p` with `t ≤ t₁` and `ρ 1 √s ≤ √t`, or
-with `t₁ ≤ t` and `s ≤ G t + 1`, and `Σ''` for the set of the `p` with `t ≤ t₁` and
-`ρ 1 √s = √t`, or with `t₁ ≤ t` and `s = G t + 1`. At each `p ∈ Ωext`, the function `H ∘ shape`
-is continuous at `p`; `H` is smooth at `shape p` with `∂H/∂t > 0` and `∂H/∂s ≤ 0` there; the
-Levi form of `H ∘ shape` at `p` is positive on the complex tangencies of its level;
+following properties. Write `Ωext = modelHandleExterior k m (ρ 1) t₁ G` for the set of the `p`
+with `t ≤ t₁` and `ρ 1 √s ≤ √t`, or with `t₁ ≤ t` and `s ≤ G t + 1`, and `Σ''` for the set of
+the `p` with `t ≤ t₁` and `ρ 1 √s = √t`, or with `t₁ ≤ t` and `s = G t + 1`. At each `p ∈ Ωext`,
+the function `H ∘ shape` is continuous at `p`; `H` is smooth at `shape p` with `∂H/∂t > 0` and
+`∂H/∂s ≤ 0` there; the Levi form of `H ∘ shape` at `p` is positive on the complex tangencies of
+its level;
 `H ∘ shape` agrees with the model handle function `a t - s` if `γ ² ≤ t`; it is `-1` exactly
 when `p ∈ Σ''`; and if `s ≤ 1` and `t ≤ δ₁ ²`, its value is that of `H` at the point `(0, t)`
 of the axis. -/
@@ -826,9 +885,7 @@ theorem exists_modelHandle_exterior_level {a γ : ℝ} (ha : 1 < a) (hγ : 0 < �
       ∃ δ₁ : ℝ, ρ 1 0 < δ₁ ∧ δ₁ ^ 2 < t₁ ∧
       ∃ G : ℝ → ℝ, ContDiff ℝ ∞ G ∧ EqOn G (fun t ↦ 64 * t) (Iic t₁) ∧
         EqOn G (fun t ↦ a * t) (Ici (γ ^ 2)) ∧
-      ∃ H : ℝ × ℝ → ℝ, ∀ p : EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m),
-        ((shape p).2 ≤ t₁ ∧ ρ 1 √(shape p).1 ≤ √(shape p).2 ∨
-          t₁ ≤ (shape p).2 ∧ (shape p).1 ≤ G (shape p).2 + 1) →
+      ∃ H : ℝ × ℝ → ℝ, ∀ p ∈ modelHandleExterior k m (ρ 1) t₁ G,
         ContinuousAt (H ∘ shape) p ∧
         ContDiffAt ℝ ∞ H (shape p) ∧ 0 < fderiv ℝ H (shape p) (0, 1) ∧
         fderiv ℝ H (shape p) (1, 0) ≤ 0 ∧ IsLeviPosLevelAt (H ∘ shape) p ∧
@@ -873,6 +930,7 @@ theorem exists_modelHandle_exterior_level {a γ : ℝ} (ha : 1 < a) (hγ : 0 < �
   refine ⟨γ', t₀, hγ', hδγ, by linarith, ht₀γ, u₂, hu₂, hu₂γ, ε, hε, σ, hσ, ρ, T, hρs, hρc,
     hTs, hρT, hTc, hstd₀, hstd, ⟨u₁, hu₁, hconst⟩, hρ1pos, hρ1, δ₁, hδ₁, by linarith, G, hG,
     hG₆₄, hGa, glueShapeLevel φ G χ θ, fun p hp ↦ ?_⟩
+  replace hp := mem_modelHandleExterior.1 hp
   have hq₁ := shape_fst_nonneg p
   have hq₂ := shape_snd_nonneg p
   have hρq : 0 ≤ ρ 1 √(shape p).1 := by
@@ -903,39 +961,6 @@ theorem exists_modelHandle_exterior_level {a γ : ℝ} (ha : 1 < a) (hγ : 0 < �
     exact glueShapeLevel_eq_glueShapeLevel_zero_snd (g := G) (θ := θ) hpos hρu hρT₀ hTu hφ₀
       hχ₀ (by linarith) hu₁'₁.le hu₂.le hconst' (by linarith) (by linarith) hq₁ hs (by linarith)
       (hin (by linarith))
-
-/-! ### The model handle outside `Σ''` -/
-
-/-- The closed outside `Ωext` of the hypersurface `Σ''` of the model handle, for a leaf `ρ₁`, a
-height `t₁` and a function `G`: the points `p` with shape coordinates `(s, t)` such that
-`t ≤ t₁` and `ρ₁ √s ≤ √t`, or `t₁ ≤ t` and `s ≤ G t + 1`. -/
-def modelHandleExterior (k m : ℕ) (ρ₁ : ℝ → ℝ) (t₁ : ℝ) (G : ℝ → ℝ) :
-    Set (EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m)) :=
-  {p | (shape p).2 ≤ t₁ ∧ ρ₁ √(shape p).1 ≤ √(shape p).2 ∨
-    t₁ ≤ (shape p).2 ∧ (shape p).1 ≤ G (shape p).2 + 1}
-
-/-- Membership in the closed outside of `Σ''`, in the shape coordinates of the point. -/
-theorem mem_modelHandleExterior {ρ₁ G : ℝ → ℝ} {t₁ : ℝ}
-    {p : EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m)} :
-    p ∈ modelHandleExterior k m ρ₁ t₁ G ↔
-      (shape p).2 ≤ t₁ ∧ ρ₁ √(shape p).1 ≤ √(shape p).2 ∨
-        t₁ ≤ (shape p).2 ∧ (shape p).1 ≤ G (shape p).2 + 1 :=
-  Iff.rfl
-
-/-- The closed outside of `Σ''` is closed when the leaf `ρ₁` is continuous on `[0, ∞)` and `G`
-is continuous. -/
-theorem isClosed_modelHandleExterior {ρ₁ G : ℝ → ℝ} {t₁ : ℝ} (hρ : ContinuousOn ρ₁ (Ici 0))
-    (hG : Continuous G) : IsClosed (modelHandleExterior k m ρ₁ t₁ G) := by
-  have hρ' : Continuous fun x ↦ ρ₁ √x :=
-    hρ.comp_continuous Real.continuous_sqrt fun x ↦ Real.sqrt_nonneg x
-  have hS : IsClosed {q : ℝ × ℝ | q.2 ≤ t₁ ∧ ρ₁ √q.1 ≤ √q.2 ∨ t₁ ≤ q.2 ∧ q.1 ≤ G q.2 + 1} :=
-    ((isClosed_le continuous_snd continuous_const).inter
-      (isClosed_le (hρ'.comp continuous_fst) continuous_snd.sqrt)).union
-      ((isClosed_le continuous_const continuous_snd).inter
-        (isClosed_le continuous_fst ((hG.comp continuous_snd).add continuous_const)))
-  convert hS.preimage (continuous_shape (k := k) (m := m)) using 1
-  ext p
-  simp only [mem_modelHandleExterior, mem_preimage, mem_ofPred_eq]
 
 /-- **The model handle outside `Σ''`** (Cieliebak–Eliashberg, Theorem 4.2 (i)–(iii), for the
 standard complex structure, with the hypersurface `Σ''` in place of the book's `Σ`). For `1 < a`,
@@ -1016,12 +1041,12 @@ theorem exists_modelHandle_exterior {a γ : ℝ} (ha : 1 < a) (hγ : 0 < γ) :
     fun r hr ↦ by rw [hχstd 1 h1 r hr]; norm_num,
     hχt 1 h1, hχ1, hχ1'⟩, γ', t₁, hγ', hδγ', hγ't₁, ht₁γ, u₂, hu₂, hu₂γ, ε, hε, σ, hσ, ρ, T, hρs,
     hρc, hTs, hρT, hTc, hstd₀, hstd, hconst, hρ10, hρ1δ, δ₁, hδ₁, hδ₁t₁, G, hG, hG₆₄, hGa, H,
-    fun p hp ↦ hH p (mem_modelHandleExterior.1 hp), fun K hK ↦ ?_⟩
+    hH, fun K hK ↦ ?_⟩
   -- On a compact set, the Levi clause gives a convex reparametrization.
   refine exists_isStrictlyPlurisubharmonicAt_comp_of_isCompact (hK.inter_left hS) ?_ ?_
   all_goals
     intro p hp
-    obtain ⟨-, hHs, -, -, hLevi, -⟩ := hH p (mem_modelHandleExterior.1 hp.1)
+    obtain ⟨-, hHs, -, -, hLevi, -⟩ := hH p hp.1
   · exact (hHs.of_le (by simp)).comp p contDiff_shape.contDiffAt
   · exact hLevi
 
