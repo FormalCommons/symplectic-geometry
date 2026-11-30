@@ -317,8 +317,7 @@ theorem exists_isSymplectic_compatible_of_realFirstChernClass_eq [FiniteDimensio
     ⟨(hA.finrank_sub_finrank_eq (by simp)).trans Fact.out⟩
   obtain ⟨b⟩ := ‹ConnectedSpace B›.toNonempty
   obtain ⟨K₀, hK₀⟩ := exists_isSymplectic_restricts_mk_eq hA hH hσ hβ (A.mem_baseSet_trivAt b)
-    ((classRestrictsTo_def ..).1
-      (classRestrictsTo_inv_smul_realFirstChernClass_vertical G' G' hA hH hσ hc hσc) b b
+    ((classRestrictsTo_inv_smul_realFirstChernClass_vertical G' G' hA hH hσ hc hσc).map_eq
       (A.mem_baseSet_trivAt b))
   obtain ⟨θ, hθ, hθA, -⟩ := hK₀ K₀ le_rfl
   exact ⟨θ, hθ, hθA⟩

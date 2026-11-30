@@ -38,7 +38,8 @@ which needs neither compactness nor a form on the base.
 
 * `TauCeti.MapFiber.Atlas.map_eq_of_restricts`: the map on de Rham cohomology induced by each fibre
   inclusion of the atlas sends the class of a closed extension of the fibre forms to the class of
-  `σ`.
+  `σ`. In terms of `ClassRestrictsTo`, this is
+  `TauCeti.MapFiber.Atlas.RestrictsTo.classRestrictsTo`.
 * `TauCeti.MapFiber.Atlas.classRestrictsTo_of_map_eq`: for a smooth atlas whose coordinate
   changes preserve a closed form `σ`, over a preconnected base, a class that one fibre
   inclusion sends to
@@ -128,6 +129,24 @@ theorem map_eq_of_restricts (hA : A.IsContMDiff ∞ IB IF IM) (hτ : A.Restricts
       deRhamCohomology.mk IF k
         ⟨σ, (haveI : Nonempty B := ⟨b⟩; hτ.isClosed hA hτc).mem_closedForms⟩ :=
   deRhamCohomology.map_mk_eq_mk_of_mpullback_eq _ (hτ.mpullback_fiberInclusionMap_eq hA hb')
+
+/-- **The class of a closed extension restricts to the fibre class.** If a closed form `τ` on `M`
+restricts to a closed form `σ` along a smooth atlas `A`, then the class of `τ` restricts to the
+class of `σ`. -/
+theorem RestrictsTo.classRestrictsTo (hA : A.IsContMDiff ∞ IB IF IM) (hτ : A.RestrictsTo σ τ)
+    (hσ : σ.IsClosed) (hτc : τ.IsClosed) :
+    A.ClassRestrictsTo hA (deRhamCohomology.mk IF k ⟨σ, hσ.mem_closedForms⟩)
+      (deRhamCohomology.mk IM k ⟨τ, hτc.mem_closedForms⟩) :=
+  (classRestrictsTo_def ..).2 fun _ _ hb' ↦ map_eq_of_restricts hA hτ hτc hb'
+
+/-- If a de Rham class `a` on `M` restricts to `c` along a smooth atlas `A`, then the fibre
+inclusion of the chart `A.trivAt b` at any point `b'` of its base set sends `a` to `c`. -/
+theorem ClassRestrictsTo.map_eq {hA : A.IsContMDiff ∞ IB IF IM} {c : deRhamCohomology IF F k}
+    {a : deRhamCohomology IM M k} (h : A.ClassRestrictsTo hA c a) {b b' : B}
+    (hb' : b' ∈ (A.trivAt b).baseSet) :
+    deRhamCohomology.map ((A.trivAt b).fiberInclusionMap hb')
+        ((A.trivAt b).contMDiff_fiberInclusionMap (hA.contMDiffOn_trivAt_symm b) hb') k a = c :=
+  (classRestrictsTo_def ..).1 h b b' hb'
 
 end Restricts
 
@@ -285,7 +304,7 @@ theorem exists_isClosed_restricts_of_classRestrictsTo [IsManifold IB ∞ B]
   -- Over `U b`, it differs from `τ₀` by the derivative of a form `η b`.
   have hex := fun b ↦ (A.trivAt b).mpullback_snd_sub_mem_exactForms_of_map_eq
     (hA.isContMDiff_trivAt b) (hUe b) (hUc b) (W := W b)
-    subset_rfl hσ hτ₀c (hbU b) ((classRestrictsTo_def ..).1 h b b _)
+    subset_rfl hσ hτ₀c (hbU b) (h.map_eq _)
   simp only [exactForms_succ, LinearMap.mem_range] at hex
   choose η hη using hex
   let Λ : SmoothForm IM M ℝ k := ⟨ρ.glueForms proj W fun b ↦ (η b).val,
@@ -332,7 +351,7 @@ theorem exists_isClosed_restricts_iff [IsManifold IB ∞ B] [FiniteDimensional �
       ∃ a : deRhamCohomology IM M (k + 1),
         A.ClassRestrictsTo hA (deRhamCohomology.mk IF (k + 1) ⟨σ, hσ.mem_closedForms⟩) a := by
   refine ⟨fun ⟨τ, hτc, hτ⟩ ↦
-    ⟨_, (classRestrictsTo_def ..).2 fun b b' hb' ↦ map_eq_of_restricts hA hτ hτc hb'⟩,
+    ⟨_, hτ.classRestrictsTo hA hσ hτc⟩,
     fun ⟨a, ha⟩ ↦ ?_⟩
   obtain ⟨τ, hτc, hτ, -⟩ := exists_isClosed_restricts_of_classRestrictsTo hA hH hσ ha
   exact ⟨τ, hτc, hτ⟩

@@ -18,7 +18,7 @@ import TauCeti.AlgebraicTopology.Homotopy.Hurewicz.One.Naturality
 import Mathlib.Tactic.TFAE
 public import SymplecticGeometry.Geometry.Symplectic.Fibration.Characterization
 public import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.Realization.Skeleton
-import SymplecticGeometry.Geometry.Symplectic.Fibration.ClosedExtension
+public import SymplecticGeometry.Geometry.Symplectic.Fibration.ClosedExtension
 import SymplecticGeometry.Geometry.Manifold.DeRham.PeriodicLoop
 import SymplecticGeometry.Geometry.Manifold.ContMDiff.BoundsSmoothDisc
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Continuity

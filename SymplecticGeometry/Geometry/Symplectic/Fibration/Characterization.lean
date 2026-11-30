@@ -432,7 +432,7 @@ theorem isHamiltonianFibration_tfae [ConnectedSpace M] (hA : A.IsContMDiff ∞ I
   tfae_have 3 → 1 := fun ⟨τ, hτ, hr, g, hg⟩ ↦
     IsSymplectic.exists_isHamiltonian_of_lift hA hS hσ hL hτ hr b₀ g (hg (hD hr))
   tfae_have 3 → 4 := fun ⟨τ, hτ, hr, g, hg⟩ ↦
-    ⟨_, (classRestrictsTo_def ..).2 fun _ _ hb' ↦ map_eq_of_restricts hA hr hτ hb',
+    ⟨_, hr.classRestrictsTo hA hσ.isClosed hτ,
       fun hγ hγp _ hq htor _ hΦ ↦
       loopTransgression_mem_fluxGroup_of_lift hA hS hσ hL hτ hr b₀ (hg (hD hr)) hγ hγp hq htor
         hΦ⟩
