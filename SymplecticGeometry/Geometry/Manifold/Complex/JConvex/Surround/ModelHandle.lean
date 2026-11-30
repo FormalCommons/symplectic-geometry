@@ -19,6 +19,7 @@ import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.CylinderLea
 import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.CylinderLeaves.Leaf
 import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.CylinderLeaves.Switch
 import SymplecticGeometry.Geometry.Manifold.Riemannian.Surface.LogCutoff.SecondDeriv
+import SymplecticGeometry.Order.Monotone.Basic
 import TauCeti.Geometry.Manifold.Riemannian.Surface.LogCutoff.Profile
 
 /-!
@@ -248,7 +249,8 @@ theorem exists_shapeFoliation_cylinder {γ : ℝ} (hγ : 0 < γ) :
     η, w, w_Q, w_R, u_V, u_T, Q, P, S, R₀, c, V, a, hη, hw, hw_Q, hw_R, hu, hQ, hP, hS,
     hR₀, hc, hV⟩ := hdata
   obtain ⟨hQs, hQ0, hdQ, hdQ₀, hdQ₁, hdQ₂, hddQ, hQq, hQ₃, hQ₀⟩ := hQ
-  obtain ⟨hPs, hP0, hPm, hP₀, hdP, -, hdPa, ha₀, haδ, hPa', hPa, hddP, hC_L'⟩ := hP
+  obtain ⟨hPs, hP0, hPm, hdP, -, hdPa, ha₀, haδ, hPa', hPa, hddP⟩ := hP
+  have hP₀ : ∀ x, 0 ≤ P x := hPm.le_of_eqOn_Iic hP0
   obtain ⟨hSs, hS0, -, -, hdS, hdSI, hSm, hS₀⟩ := hS
   obtain ⟨hR₀s, hR₀m, hR₀V, hR₀T, hR₀I, hR₀eq⟩ := hR₀
   obtain ⟨hcs, hc', hc3, hcη, hcδ, hcw⟩ := hc
@@ -314,8 +316,8 @@ theorem exists_shapeFoliation_cylinder {γ : ℝ} (hγ : 0 < γ) :
   · exact isConvexShapeOverRAt_assembledCylinderLeaf_of_cylinderLeafData hδ hχ₂ hχ₅ hχ₆
       hχ₉ hr₀ hr₀δ hu₃₀ hu₃₃' hu₃'v hv hvstd hεm hu₄ hu₄₂ hu₂δ hψ₁ hψ₂ hψ₃ hψ₅ hψ₆ hkeep hψ₁₀
       hht₁ hM₁ hM₃ hR_q hC_L hR_T hη₀ hw₀ hwδ hwu₃' hw_Q₀ hw_Qw hw_R₀ hw_Rδ hu_V hu_VT hu_T hQs
-      hQ0 hdQ hdQ₀ hdQ₁ hdQ₂ hddQ hQq hQ₃ hQ₀ hPs hP0 hPm hP₀ hdP hdPa ha₀ haδ hPa' hPa hddP
-      hC_L' hSs hS0 hdS hdSI hS₀ hR₀V hR₀T hR₀I hR₀eq hcs hcδ hcw hVs hVI hVη hV0
+      hQ0 hdQ hdQ₀ hdQ₁ hdQ₂ hddQ hQq hQ₃ hQ₀ hPs hP0 hPm hdP hdPa ha₀ haδ hPa' hPa hddP
+      hSs hS0 hdS hdSI hS₀ hR₀V hR₀T hR₀I hR₀eq hcs hcδ hcw hVs hVI hVη hV0
       ⟨hu.1, lt_of_le_of_lt hu.2 hu₄₂⟩ hR
   · exact deriv_assembledCylinderLeaf_left_neg_of_cylinderLeafData hδ hχ₅ hr₀.1 hu₃'v
       hv hvstd hu₄ hu₄₂ hψ₁ hψ₂ hψ₃ hψ₄ hψ₅ hψ₆ hkeep hR_q hη₀ hη₃₂ hηu₃ hu₃₃' hwδ hw_Q₀ hw_Qw
@@ -332,7 +334,7 @@ theorem exists_shapeFoliation_cylinder {γ : ℝ} (hγ : 0 < γ) :
   · exact assembledCylinderLeaf_eq_sqrt_of_cylinderLeafData hδ hγδ hχ₃ hχ₅ hχ₆ hr₀
       hr₀δ hu₃₃' (by linarith) hu₃'v hvstd hψ₂ hψ₃ hψ₅ hψ₆ hkeep hht₁ hM₁ hM₂ hM₃ hR_q hC_L
       hR_T ⟨hη₀, hη₃₂, hηu₃⟩ ⟨hw₀, hwδ, hwu₃'⟩ ⟨hw_Q₀, hw_Qw, hw_Qδ⟩ ⟨hw_R₀, hw_Rδ⟩
-      ⟨hu_V, hu_VT, hu_T⟩ hQs hQ0 hdQ hdQ₁ hdQ₂ hQq hQ₃ hQ₀ hPs hP0 hPm hP₀ hdP hdPa ha₀ haδ
+      ⟨hu_V, hu_VT, hu_T⟩ hQs hQ0 hdQ hdQ₁ hdQ₂ hQq hQ₃ hQ₀ hPs hP0 hPm hdP hdPa ha₀ haδ
       hPa' hPa hSs hS0 hdS hdSI hS₀ hR₀V hR₀T hR₀I hR₀eq hcδ hcw hVI hVη hV0
       ⟨hu.1, lt_of_le_of_lt hu.2 hu₄₂⟩ hR h
   · rw [htop u hu.1 R, htop u hu.1 0]

@@ -11,6 +11,7 @@ public import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.Cyli
 import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.CylinderLeaves.ConvexCrossingData
 import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.CylinderLeaves.DataHandOver
 import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.CylinderLeaves.LowerLeaves
+import SymplecticGeometry.Order.Monotone.Basic
 
 /-!
 # The assembled cylinder leaves are convex shapes over `R`
@@ -108,11 +109,10 @@ theorem isConvexShapeOverRAt_assembledCylinderLeaf_of_cylinderLeafData
     (hddQ : ∀ x ≤ C_L + δ, deriv (deriv Q) x ≤ 1 / (2 * R_q))
     (hQq : ∀ x ≤ C_L + δ, Q x ≤ (x - R_q) ^ 2 / (4 * R_q))
     (hQ₃ : ∀ x, (x - 3 * R_q) / 2 ≤ Q x) (hQ₀ : ∀ x, 0 ≤ Q x)
-    (hP : ContDiff ℝ ∞ P) (hP0 : EqOn P 0 (Iic 0)) (hPm : Monotone P) (hP₀ : ∀ x, 0 ≤ P x)
+    (hP : ContDiff ℝ ∞ P) (hP0 : EqOn P 0 (Iic 0)) (hPm : Monotone P)
     (hdP : Monotone (deriv P)) (hdPa : EqOn (deriv P) (fun _ ↦ 7 / 4) (Ici a)) (ha₀ : 0 < a)
     (ha : a ≤ δ) (hPa' : 3 * δ / 5 ≤ P a) (hPa : P a ≤ 7 * δ / 8)
     (hddP : ∀ x, deriv (deriv P) x ≤ 1 / (2 * (δ / 32 + P x)))
-    (hC_L' : 7 * (R_T + a) / 4 + 3 * δ ≤ 13 * C_L / 8)
     (hS : ContDiff ℝ ∞ S) (hS0 : EqOn S (fun _ ↦ 0) (Iic 0))
     (hdS : EqOn (deriv S) (fun _ ↦ M₀ - 7 / 4) (Ici (δ / 5)))
     (hdSI : ∀ x, deriv S x ∈ Icc 0 (M₀ - 7 / 4)) (hS₀ : ∀ x, 0 ≤ S x)
@@ -128,6 +128,8 @@ theorem isConvexShapeOverRAt_assembledCylinderLeaf_of_cylinderLeafData
     IsConvexShapeOverRAt (assembledCylinderLeaf w ψ δ (5 * δ / 4) u₃' (-64 * δ ^ 2 + η) w_Q c V
       Q P S (cylinderBendRadius R₀ ψ (5 * δ / 4) a w_R (-64 * δ ^ 2 + η / 2))
       (cylinderSlopeStepRadius R₀ ψ (5 * δ / 4) a w_R (-64 * δ ^ 2 + η / 2) C_L δ) u) R := by
+  have hP₀ : ∀ x, 0 ≤ P x := hPm.le_of_eqOn_Iic hP0
+  have hC_L' : 7 * (R_T + a) / 4 + 3 * δ ≤ 13 * C_L / 8 := by rw [hC_L, hR_T, hR_q]; linarith
   obtain ⟨hu₀, hu₂⟩ := hu
   rcases le_or_gt u (-64 * δ ^ 2 + η) with hη₁ | hη₁
   · -- The leaves up to `u₀ + η`: both radii are those of the bottom leaf.
@@ -157,7 +159,7 @@ theorem isConvexShapeOverRAt_assembledCylinderLeaf_of_cylinderLeafData
         ⟨hT, hu₂⟩ hR
     · exact isConvexShapeOverRAt_smoothedMin_max_leafOverR_of_cylinderLeafData_of_mem_Ioc hδ
         hχ₅ hr₀δ hu₃₃' hu₃'v hv hvstd hu₄ hu₄₂ hkeep hR_q hC_L hη hwδ hwu₃' hw_Q hw_Qw hw_R₀
-        hu_T hQ hQ0 hdQ hdQ₀ hdQ₁ hddQ hQ₃ hQ₀ hP hP0 hPm hP₀ hdP hdPa ha₀ hPa hddP hC_L' hS hS0
+        hu_T hQ hQ0 hdQ hdQ₀ hdQ₁ hddQ hQ₃ hQ₀ hP hP0 hPm hdP hdPa ha₀ hPa hddP hC_L' hS hS0
         hS₀ hR₀I hR₀eq hcδ hcw hVI ⟨hη₁, hT.le⟩ hR
 
 end SymplecticGeometry
