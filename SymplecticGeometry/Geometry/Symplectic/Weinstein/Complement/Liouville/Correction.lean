@@ -1,0 +1,393 @@
+/-
+Copyright (c) 2026 The FormalCommons contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: The FormalCommons contributors
+-/
+module
+
+public import SymplecticGeometry.Geometry.Symplectic.Weinstein.Complement.Liouville.PolarQuotient
+public import SymplecticGeometry.Geometry.Symplectic.Weinstein.Complement.Liouville.Primitive
+import TauCeti.Geometry.Manifold.ContMDiff.Subtype
+import TauCeti.Geometry.Manifold.VectorBundle.Tangent.Basic
+import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Smooth
+import SymplecticGeometry.Topology.VectorBundle.ZeroSet
+import SymplecticGeometry.Topology.VectorBundle.Associated.Pullback
+
+/-!
+# The difference of the two primitives along the tube in polar coordinates
+
+Let `Ψ` be a partial diffeomorphism from the disc bundle `PowerBundle.discBundleOpens Q k` to a
+manifold `M`, such as the tube of
+`SymplecticGeometry.PowerBundle.exists_partialDiffeomorph_discBundle_zeroSet`, and `s` a smooth
+section of a vector bundle `V → M` that vanishes on the image of the zero section under `Ψ`.
+Along `g = Ψ ∘ discBundlePolar Q k` on the space `S × ℝ` of frames and radii, `s ∘ g = r • ŝ` for
+the Hadamard quotient `ŝ` (`Liouville/PolarQuotient.lean`). This file fixes the open set of
+`S × ℝ` on which the difference of the primitive of Giroux's Section A and the model primitive
+is studied, and defines that difference.
+
+The open set `PowerBundle.polarQuotientOpens Ψ hs h0` consists of the `(φ, r)` with `π k r² < 1`,
+whose image under the polar map lies in the source of `Ψ`, and where `ŝ` does not vanish. On it,
+`g` is a smooth map (`PowerBundle.tubePolarMap`) and `ŝ` a smooth section along it. It contains
+the point `(φ, 0)` of the slice `r = 0` exactly when `ŝ (φ, 0) ≠ 0` and the zero vector lies in
+the source of `Ψ`; over a compact base, if this holds on the whole slice and the source of `Ψ`
+contains the vectors of norm less than some `r₀ > 0`, then it contains a band `|r| < r₁`.
+For the tube around the zero set of a transverse section, the hypothesis on the slice is given
+by `exists_forall_abs_lt_hadamardQuotient_discBundlePolar_ne_zero_of_transverse`.
+
+For `V = PowerBundle P k`, a circle connection form `α` on `P` and a circle connection form `αQ`
+on `Q`, the one-form `PowerBundle.polarPrimitiveDifference` on that open set is `λ̂ - λ₀`, where
+`λ̂` is the primitive `zeroSetPrimitive` of the pulled-back connection form `g^* α` and of `ŝ`,
+smooth on the whole open set, including the slice `r = 0`, and `λ₀` is the restriction of the
+model primitive `spherePrimitive k hαQ`. Where `r ≠ 0`, the section `s` does not vanish at `g p`
+and `λ̂` is the pull-back of `zeroSetPrimitive α k hα hs` along `g`
+(`SymplecticGeometry.zeroSetPrimitive_apply_mfderiv`), which gives
+`PowerBundle.polarPrimitiveDifference_apply_of_ne_zero`.
+
+## Main definitions
+
+* `SymplecticGeometry.PowerBundle.polarQuotientOpens`: the open set of `S × ℝ` described above.
+* `SymplecticGeometry.PowerBundle.tubePolarMap`: the map `Ψ ∘ discBundlePolar Q k` on it, as a
+  smooth map.
+* `SymplecticGeometry.PowerBundle.polarPrimitiveDifference`: the one-form `λ̂ - λ₀` on it.
+
+## Main results
+
+* `SymplecticGeometry.PowerBundle.mk_zero_mem_polarQuotientOpens_iff`: the points of the slice
+  `r = 0` that it contains.
+* `SymplecticGeometry.PowerBundle.exists_pos_setOf_abs_lt_subset_polarQuotientOpens`: over a
+  compact base, it contains a band `|r| < r₁`.
+* `SymplecticGeometry.PowerBundle.contMDiff_hadamardQuotient_tubePolarMap`: the Hadamard quotient
+  is a smooth section along `tubePolarMap`.
+* `SymplecticGeometry.PowerBundle.polarPrimitiveDifference_apply_of_ne_zero`: where `r ≠ 0`, the
+  form is the pull-back of `zeroSetPrimitive α k hα hs` along `tubePolarMap` minus `λ₀`.
+
+## References
+
+* [E. Giroux, *Remarks on Donaldson's symplectic submanifolds*][Giroux2017], Section A, proof of
+  Lemma 7.
+-/
+
+public section
+
+noncomputable section
+
+open Bundle Set TauCeti TauCeti.OrthonormalFrameBundle Real TopologicalSpace
+open scoped Manifold ContDiff Topology
+
+attribute [local instance] finrank_real_complex_fact'
+
+namespace SymplecticGeometry
+
+namespace PowerBundle
+
+variable {EB HB B : Type*} [NormedAddCommGroup EB] [NormedSpace ℝ EB] [TopologicalSpace HB]
+  {IB : ModelWithCorners ℝ EB HB} [TopologicalSpace B] [ChartedSpace HB B] [IsManifold IB ∞ B]
+  {Q : B → Type*} [TopologicalSpace (TotalSpace Circle Q)] [∀ b, TopologicalSpace (Q b)]
+  [FiberBundle Circle Q] [∀ b, MulAction Circleᵐᵒᵖ (Q b)] [PrincipalBundle Circle Q]
+  [ContMDiffFiberBundle ∞ Circle Q IB (𝓡 1)] [FiniteDimensional ℝ EB] [IB.Boundaryless] {k : ℤ}
+
+attribute [local instance] SymplecticGeometry.Bundle.contMDiffFiberBundle_circleFiber
+
+/-! ### The open set of polar coordinates where the quotient does not vanish -/
+
+section Opens
+
+variable {E H M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [TopologicalSpace H]
+  {I : ModelWithCorners ℝ E H} [TopologicalSpace M] [ChartedSpace H M]
+  {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F] [CompleteSpace F]
+  {V : M → Type*} [∀ x, AddCommGroup (V x)] [∀ x, Module ℝ (V x)] [∀ x, TopologicalSpace (V x)]
+  [TopologicalSpace (TotalSpace F V)] [FiberBundle F V] [VectorBundle ℝ F V]
+  [ContMDiffVectorBundle ∞ F V I]
+  (Ψ : PartialDiffeomorph (IB.prod 𝓘(ℝ, PowerModel k)) I (discBundleOpens Q k) M ∞)
+  {s : Π x, V x}
+
+/-- The open set of the points `p = (φ, r)` of `S × ℝ`, for `S` the bundle of unitary frames of
+`PowerBundle Q k`, with `π k r² < 1`, whose image under the polar map lies in the source of `Ψ`,
+and at which the Hadamard quotient of `p ↦ s (Ψ (discBundlePolar Q k p))` does not vanish. -/
+def polarQuotientOpens (hs : ContMDiff I (I.prod 𝓘(ℝ, F)) ∞ fun x ↦ TotalSpace.mk' F x (s x))
+    (h0 : ∀ b, s (Ψ (discBundleZeroSection IB Q k b)) = 0) :
+    Opens (ManifoldTotalSpace Circle (Fiber ℂ (PowerModel k) (PowerBundle Q k) ℂ) × ℝ) where
+  carrier := {p | π * k * p.2 ^ 2 < 1 ∧ discBundlePolar Q k p ∈ Ψ.source ∧
+    hadamardQuotient (IB.prod (𝓡 1)) F (fun p ↦ Ψ (discBundlePolar Q k p))
+      (fun p ↦ s (Ψ (discBundlePolar Q k p))) p ≠ 0}
+  is_open' := by
+    have hA : IsOpen ({p | π * k * p.2 ^ 2 < 1} ∩ discBundlePolar Q k ⁻¹' Ψ.source) :=
+      (contMDiffOn_discBundlePolar IB Q k).continuousOn.isOpen_inter_preimage
+        (isOpen_lt (by fun_prop) continuous_const) Ψ.open_source
+    have hc := contMDiffOn_hadamardQuotient_discBundlePolar (n := ⊤) Ψ.open_source
+      (Ψ.contMDiffOn.of_le (by exact_mod_cast le_rfl)) (hs.of_le (by exact_mod_cast le_rfl)) h0
+    refine isOpen_iff_mem_nhds.2 fun p ⟨h1, h2, h3⟩ ↦ ?_
+    have hp : p ∈ {p | π * k * p.2 ^ 2 < 1} ∩ discBundlePolar Q k ⁻¹' Ψ.source := ⟨h1, h2⟩
+    filter_upwards [hA.mem_nhds hp, VectorBundle.eventually_ne_zero ℝ
+      (hc.continuousOn.continuousAt (hA.mem_nhds hp)) h3] with q hq hq'
+    exact ⟨hq.1, hq.2, hq'⟩
+
+variable {Ψ}
+
+/-- Membership in `polarQuotientOpens`. -/
+@[simp]
+theorem mem_polarQuotientOpens
+    {hs : ContMDiff I (I.prod 𝓘(ℝ, F)) ∞ fun x ↦ TotalSpace.mk' F x (s x)}
+    {h0 : ∀ b, s (Ψ (discBundleZeroSection IB Q k b)) = 0}
+    {p : ManifoldTotalSpace Circle (Fiber ℂ (PowerModel k) (PowerBundle Q k) ℂ) × ℝ} :
+    p ∈ polarQuotientOpens Ψ hs h0 ↔ π * k * p.2 ^ 2 < 1 ∧ discBundlePolar Q k p ∈ Ψ.source ∧
+      hadamardQuotient (IB.prod (𝓡 1)) F (fun p ↦ Ψ (discBundlePolar Q k p))
+        (fun p ↦ s (Ψ (discBundlePolar Q k p))) p ≠ 0 :=
+  Iff.rfl
+
+/-- A point `(φ, 0)` of the slice `r = 0` lies in `polarQuotientOpens` exactly when the zero
+vector under `φ` lies in the source of `Ψ` and the Hadamard quotient does not vanish at
+`(φ, 0)`. -/
+theorem mk_zero_mem_polarQuotientOpens_iff
+    {hs : ContMDiff I (I.prod 𝓘(ℝ, F)) ∞ fun x ↦ TotalSpace.mk' F x (s x)}
+    {h0 : ∀ b, s (Ψ (discBundleZeroSection IB Q k b)) = 0}
+    {φ : ManifoldTotalSpace Circle (Fiber ℂ (PowerModel k) (PowerBundle Q k) ℂ)} :
+    (φ, 0) ∈ polarQuotientOpens Ψ hs h0 ↔
+      discBundleZeroSection IB Q k ((ManifoldTotalSpace.homeomorph _ _).symm φ).proj ∈
+          Ψ.source ∧
+        hadamardQuotient (IB.prod (𝓡 1)) F (fun p ↦ Ψ (discBundlePolar Q k p))
+          (fun p ↦ s (Ψ (discBundlePolar Q k p))) (φ, 0) ≠ 0 := by
+  rw [mem_polarQuotientOpens, ← discBundlePolar_zero IB]
+  simp
+
+/-- **A band around the slice.** Over a compact base, if the source of `Ψ` contains the vectors
+`v` of the disc bundle with `‖v‖ < r₀`, for some `r₀ > 0`, and the Hadamard quotient of
+`p ↦ s (Ψ (discBundlePolar Q k p))` does not vanish on the slice `r = 0`, then
+`polarQuotientOpens` contains the points `(φ, r)` with `|r| < r₁`, for some `r₁ > 0`. -/
+theorem exists_pos_setOf_abs_lt_subset_polarQuotientOpens [CompactSpace B]
+    {hs : ContMDiff I (I.prod 𝓘(ℝ, F)) ∞ fun x ↦ TotalSpace.mk' F x (s x)}
+    {h0 : ∀ b, s (Ψ (discBundleZeroSection IB Q k b)) = 0} {r₀ : ℝ} (hr₀ : 0 < r₀)
+    (hΨ : {x : discBundleOpens Q k |
+      ‖((ManifoldTotalSpace.homeomorph (PowerModel k) (PowerBundle Q k)).symm x).snd‖ < r₀} ⊆
+        Ψ.source)
+    (hne : ∀ φ, hadamardQuotient (IB.prod (𝓡 1)) F (fun p ↦ Ψ (discBundlePolar Q k p))
+      (fun p ↦ s (Ψ (discBundlePolar Q k p))) (φ, 0) ≠ 0) :
+    ∃ r₁, 0 < r₁ ∧ {p : ManifoldTotalSpace Circle (Fiber ℂ (PowerModel k) (PowerBundle Q k) ℂ) × ℝ |
+      |p.2| < r₁} ⊆ polarQuotientOpens Ψ hs h0 := by
+  obtain ⟨r₁, hr₁, hr₁₀, h⟩ := exists_forall_abs_lt_hadamardQuotient_discBundlePolar_ne_zero hr₀
+    hΨ (hs.of_le (by simp)) h0 hne
+  -- Near `r = 0`, the inequality `π k r² < 1` holds.
+  obtain ⟨ε, hε, hεk⟩ := Metric.eventually_nhds_iff.1 <|
+    (show Continuous fun r : ℝ ↦ π * k * r ^ 2 by fun_prop).continuousAt.eventually
+      (gt_mem_nhds (show π * k * (0 : ℝ) ^ 2 < 1 by simp))
+  refine ⟨min r₁ ε, lt_min hr₁ hε, fun p hp ↦ ?_⟩
+  have hpk : π * k * p.2 ^ 2 < 1 := hεk (by
+    rw [Real.dist_0_eq_abs]
+    exact (show |p.2| < min r₁ ε from hp).trans_le (min_le_right _ _))
+  refine ⟨hpk, hΨ ?_, h p.1 p.2 ((show |p.2| < min r₁ ε from hp).trans_le (min_le_left _ _))⟩
+  rw [mem_ofPred_eq, val_discBundlePolar hpk, Homeomorph.symm_apply_apply,
+    Bundle.norm_sphereScale]
+  exact ((show |p.2| < min r₁ ε from hp).trans_le (min_le_left _ _)).trans_le hr₁₀
+
+variable (Ψ) in
+/-- The map `p ↦ Ψ (discBundlePolar Q k p)` on `polarQuotientOpens`, as a smooth map. -/
+@[expose] def tubePolarMap (hs : ContMDiff I (I.prod 𝓘(ℝ, F)) ∞ fun x ↦ TotalSpace.mk' F x (s x))
+    (h0 : ∀ b, s (Ψ (discBundleZeroSection IB Q k b)) = 0) :
+    C^∞⟮(IB.prod (𝓡 1)).prod 𝓘(ℝ), polarQuotientOpens Ψ hs h0; I, M⟯ :=
+  ⟨fun p ↦ Ψ (discBundlePolar Q k p),
+    (Ψ.contMDiffOn.comp ((contMDiffOn_discBundlePolar IB Q k).mono inter_subset_left)
+      fun _ hp ↦ hp.2).comp_contMDiff contMDiff_subtypeVal fun p ↦
+      ⟨(mem_polarQuotientOpens.1 p.property).1, (mem_polarQuotientOpens.1 p.property).2.1⟩⟩
+
+@[simp]
+theorem tubePolarMap_apply
+    {hs : ContMDiff I (I.prod 𝓘(ℝ, F)) ∞ fun x ↦ TotalSpace.mk' F x (s x)}
+    {h0 : ∀ b, s (Ψ (discBundleZeroSection IB Q k b)) = 0} (p : polarQuotientOpens Ψ hs h0) :
+    tubePolarMap Ψ hs h0 p = Ψ (discBundlePolar Q k p) :=
+  rfl
+
+/-- The Hadamard quotient of `p ↦ s (Ψ (discBundlePolar Q k p))`, restricted to
+`polarQuotientOpens`, is a smooth section along `tubePolarMap`. -/
+theorem contMDiff_hadamardQuotient_tubePolarMap
+    (hs : ContMDiff I (I.prod 𝓘(ℝ, F)) ∞ fun x ↦ TotalSpace.mk' F x (s x))
+    (h0 : ∀ b, s (Ψ (discBundleZeroSection IB Q k b)) = 0) :
+    ContMDiff ((IB.prod (𝓡 1)).prod 𝓘(ℝ)) (I.prod 𝓘(ℝ, F)) ∞
+      (fun p : polarQuotientOpens Ψ hs h0 ↦ TotalSpace.mk' F (tubePolarMap Ψ hs h0 p)
+        (hadamardQuotient (IB.prod (𝓡 1)) F (fun p ↦ Ψ (discBundlePolar Q k p))
+          (fun p ↦ s (Ψ (discBundlePolar Q k p))) p)) :=
+  (contMDiffOn_hadamardQuotient_discBundlePolar (n := ⊤) Ψ.open_source
+      (Ψ.contMDiffOn.of_le (by exact_mod_cast le_rfl)) (hs.of_le (by exact_mod_cast le_rfl))
+      h0).comp_contMDiff contMDiff_subtypeVal fun p ↦
+      ⟨(mem_polarQuotientOpens.1 p.property).1, (mem_polarQuotientOpens.1 p.property).2.1⟩
+
+/-- Along `tubePolarMap`, the section `s` is the radius times the Hadamard quotient. -/
+theorem apply_tubePolarMap_eq_smul
+    (hs : ContMDiff I (I.prod 𝓘(ℝ, F)) ∞ fun x ↦ TotalSpace.mk' F x (s x))
+    (h0 : ∀ b, s (Ψ (discBundleZeroSection IB Q k b)) = 0) (p : polarQuotientOpens Ψ hs h0) :
+    s (tubePolarMap Ψ hs h0 p) = p.val.2 •
+      hadamardQuotient (IB.prod (𝓡 1)) F (fun p ↦ Ψ (discBundlePolar Q k p))
+        (fun p ↦ s (Ψ (discBundlePolar Q k p))) p :=
+  (smul_hadamardQuotient_discBundlePolar h0 p).symm
+
+end Opens
+
+/-! ### The difference of the primitives -/
+
+section Difference
+
+variable {E H M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [TopologicalSpace H]
+  {I : ModelWithCorners ℝ E H} [TopologicalSpace M] [ChartedSpace H M] [IsManifold I ∞ M]
+  {P : M → Type*} [TopologicalSpace (TotalSpace Circle P)] [∀ x, TopologicalSpace (P x)]
+  [FiberBundle Circle P] [∀ x, MulAction Circleᵐᵒᵖ (P x)] [PrincipalBundle Circle P]
+  [ContMDiffFiberBundle ∞ Circle P I (𝓡 1)] [∀ x, Nonempty (P x)]
+  {α : SmoothForm (I.prod (𝓡 1)) (ManifoldTotalSpace Circle P) ℝ 1}
+  {αQ : SmoothForm (IB.prod (𝓡 1)) (ManifoldTotalSpace Circle Q) ℝ 1}
+  {Ψ : PartialDiffeomorph (IB.prod 𝓘(ℝ, PowerModel k)) I (discBundleOpens Q k) M ∞}
+  {s : Π x, PowerBundle P k x}
+
+omit [IsManifold I ∞ M] in
+/-- On `polarQuotientOpens`, the Hadamard quotient, moved into `PowerBundle (g *ᵖ P) k` for
+`g = tubePolarMap`, does not vanish. -/
+theorem mem_nonzeroOpens_hadamardQuotient_tubePolarMap
+    (hs : ContMDiff I (I.prod 𝓘(ℝ, PowerModel k)) ∞
+      fun x ↦ TotalSpace.mk' (PowerModel k) x (s x))
+    (h0 : ∀ b, s (Ψ (discBundleZeroSection IB Q k b)) = 0) (p : polarQuotientOpens Ψ hs h0) :
+    p ∈ nonzeroOpens
+      (AssociatedBundle.contMDiff_totalSpaceMk_pullbackContinuousLinearEquiv_symm_apply
+        (tubePolarMap Ψ hs h0) ℂ (tubePolarMap Ψ hs h0).contMDiff
+        (contMDiff_hadamardQuotient_tubePolarMap hs h0)) := by
+  rw [mem_nonzeroOpens, ← norm_ne_zero_iff]
+  exact (AssociatedBundle.norm_pullbackContinuousLinearEquiv_symm _ _ _).trans_ne
+    (norm_ne_zero_iff.2 (mem_polarQuotientOpens.1 p.property).2.2)
+
+omit [IsManifold I ∞ M] [∀ x, Nonempty (P x)] in
+/-- Where the radius does not vanish, `s` does not vanish at the image of a point of
+`polarQuotientOpens` under `tubePolarMap`. -/
+theorem tubePolarMap_mem_nonzeroOpens
+    (hs : ContMDiff I (I.prod 𝓘(ℝ, PowerModel k)) ∞
+      fun x ↦ TotalSpace.mk' (PowerModel k) x (s x))
+    (h0 : ∀ b, s (Ψ (discBundleZeroSection IB Q k b)) = 0) {p : polarQuotientOpens Ψ hs h0}
+    (hp : p.val.2 ≠ 0) : tubePolarMap Ψ hs h0 p ∈ nonzeroOpens hs := by
+  rw [mem_nonzeroOpens, apply_tubePolarMap_eq_smul hs h0 p]
+  exact smul_ne_zero hp (mem_polarQuotientOpens.1 p.property).2.2
+
+/-- The map from `polarQuotientOpens` to the open subset of it where the moved Hadamard quotient
+does not vanish, which is all of it. -/
+def toNonzeroOpensHadamardQuotient
+    (hs : ContMDiff I (I.prod 𝓘(ℝ, PowerModel k)) ∞
+      fun x ↦ TotalSpace.mk' (PowerModel k) x (s x))
+    (h0 : ∀ b, s (Ψ (discBundleZeroSection IB Q k b)) = 0) (p : polarQuotientOpens Ψ hs h0) :
+    nonzeroOpens
+      (AssociatedBundle.contMDiff_totalSpaceMk_pullbackContinuousLinearEquiv_symm_apply
+        (tubePolarMap Ψ hs h0) ℂ (tubePolarMap Ψ hs h0).contMDiff
+        (contMDiff_hadamardQuotient_tubePolarMap hs h0)) :=
+  ⟨p, mem_nonzeroOpens_hadamardQuotient_tubePolarMap hs h0 p⟩
+
+omit [IsManifold I ∞ M] in
+@[simp]
+theorem coe_toNonzeroOpensHadamardQuotient
+    (hs : ContMDiff I (I.prod 𝓘(ℝ, PowerModel k)) ∞
+      fun x ↦ TotalSpace.mk' (PowerModel k) x (s x))
+    (h0 : ∀ b, s (Ψ (discBundleZeroSection IB Q k b)) = 0) (p : polarQuotientOpens Ψ hs h0) :
+    (toNonzeroOpensHadamardQuotient hs h0 p : polarQuotientOpens Ψ hs h0) = p :=
+  (rfl)
+
+omit [IsManifold I ∞ M] in
+/-- The map `toNonzeroOpensHadamardQuotient` is smooth. -/
+theorem contMDiff_toNonzeroOpensHadamardQuotient
+    (hs : ContMDiff I (I.prod 𝓘(ℝ, PowerModel k)) ∞
+      fun x ↦ TotalSpace.mk' (PowerModel k) x (s x))
+    (h0 : ∀ b, s (Ψ (discBundleZeroSection IB Q k b)) = 0) :
+    ContMDiff ((IB.prod (𝓡 1)).prod 𝓘(ℝ)) ((IB.prod (𝓡 1)).prod 𝓘(ℝ)) ∞
+      (toNonzeroOpensHadamardQuotient hs h0) :=
+  (TauCeti.ContMDiff.subtypeVal_comp_iff _ _).1 contMDiff_id
+
+omit [IsManifold I ∞ M] in
+/-- The differential of `toNonzeroOpensHadamardQuotient` is the identity of the common model
+space of the tangent spaces. -/
+theorem mfderiv_toNonzeroOpensHadamardQuotient_apply
+    (hs : ContMDiff I (I.prod 𝓘(ℝ, PowerModel k)) ∞
+      fun x ↦ TotalSpace.mk' (PowerModel k) x (s x))
+    (h0 : ∀ b, s (Ψ (discBundleZeroSection IB Q k b)) = 0) (p : polarQuotientOpens Ψ hs h0)
+    (v : TangentSpace ((IB.prod (𝓡 1)).prod 𝓘(ℝ)) p) :
+    mfderiv ((IB.prod (𝓡 1)).prod 𝓘(ℝ)) ((IB.prod (𝓡 1)).prod 𝓘(ℝ))
+      (toNonzeroOpensHadamardQuotient hs h0) p v = v := by
+  rw [← Manifold.mfderiv_subtype_val_comp_apply]
+  exact congrFun (congrArg DFunLike.coe (mfderiv_id (I := (IB.prod (𝓡 1)).prod 𝓘(ℝ)))) v
+
+variable [∀ b, Nonempty (Q b)]
+
+variable (α k) in
+/-- **The difference of the polar primitives.** On `polarQuotientOpens`, the one-form
+`λ̂ - λ₀`, where `λ̂` is the primitive `zeroSetPrimitive` of the pulled-back connection form
+`g^* α` and of the Hadamard quotient `ŝ` of `s ∘ g`, moved into `PowerBundle (g *ᵖ P) k`, for
+`g = tubePolarMap` (a form on the open set where `ŝ` does not vanish, which is all of
+`polarQuotientOpens`), and `λ₀` is the restriction of the model primitive
+`spherePrimitive k hαQ` of `S × ℝ`. -/
+def polarPrimitiveDifference (hα : IsCircleConnectionForm α) (hαQ : IsCircleConnectionForm αQ)
+    (hs : ContMDiff I (I.prod 𝓘(ℝ, PowerModel k)) ∞
+      fun x ↦ TotalSpace.mk' (PowerModel k) x (s x))
+    (h0 : ∀ b, s (Ψ (discBundleZeroSection IB Q k b)) = 0) :
+    SmoothForm ((IB.prod (𝓡 1)).prod 𝓘(ℝ)) (polarQuotientOpens Ψ hs h0) ℝ 1 :=
+  SmoothForm.mpullback (toNonzeroOpensHadamardQuotient hs h0)
+      (contMDiff_toNonzeroOpensHadamardQuotient hs h0)
+      (zeroSetPrimitive _ k (hα.mpullback_pullbackLift (tubePolarMap Ψ hs h0))
+        (AssociatedBundle.contMDiff_totalSpaceMk_pullbackContinuousLinearEquiv_symm_apply
+          (tubePolarMap Ψ hs h0) ℂ (tubePolarMap Ψ hs h0).contMDiff
+          (contMDiff_hadamardQuotient_tubePolarMap hs h0))) -
+    SmoothForm.mpullback Subtype.val contMDiff_subtypeVal (spherePrimitive k hαQ)
+
+theorem polarPrimitiveDifference_def (hα : IsCircleConnectionForm α)
+    (hαQ : IsCircleConnectionForm αQ)
+    (hs : ContMDiff I (I.prod 𝓘(ℝ, PowerModel k)) ∞
+      fun x ↦ TotalSpace.mk' (PowerModel k) x (s x))
+    (h0 : ∀ b, s (Ψ (discBundleZeroSection IB Q k b)) = 0) :
+    polarPrimitiveDifference k α hα hαQ hs h0 =
+      SmoothForm.mpullback (toNonzeroOpensHadamardQuotient hs h0)
+      (contMDiff_toNonzeroOpensHadamardQuotient hs h0)
+          (zeroSetPrimitive _ k (hα.mpullback_pullbackLift (tubePolarMap Ψ hs h0))
+            (AssociatedBundle.contMDiff_totalSpaceMk_pullbackContinuousLinearEquiv_symm_apply
+              (tubePolarMap Ψ hs h0) ℂ (tubePolarMap Ψ hs h0).contMDiff
+              (contMDiff_hadamardQuotient_tubePolarMap hs h0))) -
+        SmoothForm.mpullback Subtype.val contMDiff_subtypeVal (spherePrimitive k hαQ) :=
+  (rfl)
+
+variable (α k) in
+/-- The value of `polarPrimitiveDifference` on a tangent vector: that of the primitive of the
+pulled-back connection form and of the Hadamard quotient, minus that of `spherePrimitive`. -/
+theorem polarPrimitiveDifference_apply (hα : IsCircleConnectionForm α)
+    (hαQ : IsCircleConnectionForm αQ)
+    (hs : ContMDiff I (I.prod 𝓘(ℝ, PowerModel k)) ∞
+      fun x ↦ TotalSpace.mk' (PowerModel k) x (s x))
+    (h0 : ∀ b, s (Ψ (discBundleZeroSection IB Q k b)) = 0) (p : polarQuotientOpens Ψ hs h0)
+    (v : TangentSpace ((IB.prod (𝓡 1)).prod 𝓘(ℝ)) p) :
+    (polarPrimitiveDifference k α hα hαQ hs h0).val p ![v] =
+      (zeroSetPrimitive _ k (hα.mpullback_pullbackLift (tubePolarMap Ψ hs h0))
+          (AssociatedBundle.contMDiff_totalSpaceMk_pullbackContinuousLinearEquiv_symm_apply
+            (tubePolarMap Ψ hs h0) ℂ (tubePolarMap Ψ hs h0).contMDiff
+            (contMDiff_hadamardQuotient_tubePolarMap hs h0))).val
+          ⟨p, mem_nonzeroOpens_hadamardQuotient_tubePolarMap hs h0 p⟩ ![v] -
+        (spherePrimitive k hαQ).val p ![v] := by
+  rw [polarPrimitiveDifference_def, SmoothBundleForm.sub_apply, ContinuousAlternatingMap.sub_apply,
+    SmoothForm.mpullback_apply_one, SmoothForm.coe_mpullback_subtype_val_apply,
+    mfderiv_toNonzeroOpensHadamardQuotient_apply]
+  rfl
+
+variable (α k) in
+/-- **The difference of the polar primitives off the slice.** At a point `p = (φ, r)` of
+`polarQuotientOpens` with `r ≠ 0`, the value of `polarPrimitiveDifference` on `v` is that of
+`zeroSetPrimitive α k hα hs` at `g p` on `mfderiv g p v`, for `g = tubePolarMap`, minus that of
+`spherePrimitive k hαQ` at `p` on `v`. -/
+theorem polarPrimitiveDifference_apply_of_ne_zero (hα : IsCircleConnectionForm α)
+    (hαQ : IsCircleConnectionForm αQ)
+    (hs : ContMDiff I (I.prod 𝓘(ℝ, PowerModel k)) ∞
+      fun x ↦ TotalSpace.mk' (PowerModel k) x (s x))
+    (h0 : ∀ b, s (Ψ (discBundleZeroSection IB Q k b)) = 0) {p : polarQuotientOpens Ψ hs h0}
+    (hp : p.val.2 ≠ 0) (v : TangentSpace ((IB.prod (𝓡 1)).prod 𝓘(ℝ)) p) :
+    (polarPrimitiveDifference k α hα hαQ hs h0).val p ![v] =
+      (zeroSetPrimitive α k hα hs).val ⟨tubePolarMap Ψ hs h0 p,
+          tubePolarMap_mem_nonzeroOpens hs h0 hp⟩
+          ![mfderiv ((IB.prod (𝓡 1)).prod 𝓘(ℝ)) I (tubePolarMap Ψ hs h0) p v] -
+        (spherePrimitive k hαQ).val p ![v] := by
+  rw [polarPrimitiveDifference_apply,
+    zeroSetPrimitive_apply_mfderiv α k (tubePolarMap Ψ hs h0) hα hs
+      (contMDiff_hadamardQuotient_tubePolarMap hs h0) (apply_tubePolarMap_eq_smul hs h0)
+      (tubePolarMap_mem_nonzeroOpens hs h0 hp) v]
+
+end Difference
+
+end PowerBundle
+
+end SymplecticGeometry
+
+end
