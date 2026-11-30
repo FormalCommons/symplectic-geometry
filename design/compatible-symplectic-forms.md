@@ -331,9 +331,10 @@ About 300 lines. It uses only merged files and Tau Ceti.
 
 For a symplectic atlas `A` of `π` for $(F,\sigma)$, with no compactness:
 
-- `exists_isClosed_restricts_of_map_eq` (step 1): if a class
+- `exists_isClosed_restricts_of_classRestrictsTo` (step 1): if a class
   `a : deRhamCohomology IM M 2` satisfies `map (j e b) _ 2 a = [σ]` for
-  every chart `e` of `A` and `b ∈ e.baseSet`, there is a closed $\tau$
+  every chart `e` of `A` and `b ∈ e.baseSet` (`A.ClassRestrictsTo hA [σ] a`),
+  there is a closed $\tau$
   that restricts to the fibre forms of `A` with $[\tau]=a$. Proof as on the
   page: cover $B$ by chart balls inside base sets, which are smoothly
   contractible; on $\pi^{-1}(U)\cong U\times F$ the fibre embedding is a
@@ -345,7 +346,7 @@ For a symplectic atlas `A` of `π` for $(F,\sigma)$, with no compactness:
 - `map_eq_of_restricts`: conversely, if a closed $\tau$ restricts to the
   fibre forms, `a = [τ]` satisfies the hypothesis. In particular for a
   compatible symplectic form.
-- `forall_map_eq_of_map_eq`: over a connected base, if the hypothesis holds
+- `classRestrictsTo_of_map_eq`: over a connected base, if the hypothesis holds
   for one chart and one base point, it holds for all. At one point two
   charts differ by a symplectomorphism of $F$, which fixes $[\sigma]$; over
   a base set the embeddings $j_{e,b}$ are homotopic along paths in a ball;
@@ -353,7 +354,7 @@ For a symplectic atlas `A` of `π` for $(F,\sigma)$, with no compactness:
 - `exists_isClosed_restricts_iff`: the two directions together: a closed
   extension of the fibre forms exists if and only if such a class does.
 
-`map_eq_of_restricts` and `forall_map_eq_of_map_eq` hold in every degree;
+`map_eq_of_restricts` and `classRestrictsTo_of_map_eq` hold in every degree;
 the other statements in every positive degree, with $\sigma$ closed (it is
 symplectic). If the file grows, the chart-independence lemma goes first in the same
 issue as a public lemma about fibre embeddings.
@@ -409,10 +410,11 @@ For a symplectic atlas `A` for $(F,\sigma)$:
   pull-back of $\mathrm{Ver}$ that carries $\sigma$ to the pull-back of
   `hD.restrictTwoForm τ`; then `realFirstChernClass_pullback` and
   `realFirstChernClass_pushforward` for forms;
-- `map_inv_smul_realFirstChernClass_vertical` (milestone): if
+- `classRestrictsTo_inv_smul_realFirstChernClass_vertical` (milestone): if
   `hσ.isNondegenerate.realFirstChernClass = λ • [σ]` with `λ ≠ 0`, then
   `a := λ⁻¹ • A.realFirstChernClass_vertical G hA hH hσ` satisfies
-  `map (j e b) _ 2 a = [σ]` for every chart and base point; and
+  `map (j e b) _ 2 a = [σ]` for every chart and base point
+  (`A.ClassRestrictsTo hA [σ] a`); and
   `exists_isSymplectic_compatible_of_realFirstChernClass_eq`: if moreover
   `M` is compact and `B` connected and symplectic, a compatible
   symplectic form exists (`exists_isSymplectic_restricts_mk_eq`). The first
