@@ -78,6 +78,10 @@ from `PartialDiffeomorph.ofReal_le_mul_riemannianEDist_of_notMem`). So every `y`
 * `SymplecticGeometry.RescaledUnitaryCharts.eventually_disjoint_image_chart_symm_closedBall`: on
   a preconnected `M`, for every radius `r` and all large `k`, centres at rescaled distance more
   than `5 / 2 * r` have disjoint images of the closed ball of radius `r`.
+* `SymplecticGeometry.RescaledUnitaryCharts.eventually_half_le_rescaledDist_chart_symm`: on a
+  preconnected `M`, for all large `k`, a point at rescaled distance at least `ρ` from `b` is at
+  rescaled distance at least `ρ / 2` from the image of the closed ball of radius `ρ / 4` under
+  the inverse of the chart centred at `b`.
 * `RescaledUnitaryCharts.eventually_exists_rescaledDist_lt_of_exists_chart_symm_mem`:
   if, for every `ε > 0` and all large `k`, every point of `S k` has a point of `Z k` reading as
   a vector of norm less than `ε` in the chart centred at it, then for every `ρ > 0` and all large
@@ -363,6 +367,23 @@ theorem eventually_forall_rescaledDist_symm_le_two
   have h32 : √(3 / 2 : ℝ) ≤ 5 / 4 := Real.sqrt_le_iff.2 ⟨by norm_num, by norm_num⟩
   nlinarith [norm_nonneg z, mem_ball_zero_iff.1 hz]
 
+/-- **A point far from a centre stays far from its chart ball.** Let `M` be a preconnected
+manifold with a Riemannian metric whose inner product is `g_J(u, w) = σ(u, J w)`, and let
+`ρ₀ > 0`. For every `ρ` and all large `k`, if `ρ ≤ d_k(a, b)`, then `ρ / 2 ≤ d_k(a, w)` for every
+point `w = (D.chart k b).symm z` with `‖z‖ ≤ ρ / 4`. -/
+theorem eventually_half_le_rescaledDist_chart_symm [PreconnectedSpace M]
+    [IsContinuousRiemannianBundle E (fun x : M ↦ TangentSpace I x)]
+    (hg : ∀ (x : M) (u w : TangentSpace I x), inner ℝ u w = σ.eval₂ x u (J x w))
+    (hρ₀ : 0 < ρ₀) (ρ : ℝ) :
+    ∀ᶠ k : ℕ in Filter.atTop, ∀ a b : M, ρ ≤ rescaledDist I k a b →
+      ∀ z : StdSpace ι, ‖z‖ ≤ ρ / 4 → ρ / 2 ≤ rescaledDist I k a ((D.chart k b).symm z) := by
+  filter_upwards [D.eventually_forall_rescaledDist_symm_le hg hρ₀ (ρ / 4 + 1)]
+    with k hd a b hab z hz
+  have hbz := hd b z (mem_ball_zero_iff.2 (by linarith))
+  have h32 : √(3 / 2 : ℝ) ≤ 5 / 4 := Real.sqrt_le_iff.2 ⟨by norm_num, by norm_num⟩
+  have htri := rescaledDist_sub_rescaledDist_le (I := I) k a b ((D.chart k b).symm z)
+  nlinarith [norm_nonneg z, Real.sqrt_nonneg (3 / 2 : ℝ)]
+
 /-- **Far-apart centres have disjoint chart balls.** Let `M` be a preconnected manifold with a
 Riemannian metric whose inner product is `g_J(u, w) = σ(u, J w)`, and let `ρ₀ > 0`. For every
 radius `r` and all large `k`, if two points are at rescaled distance more than `5 / 2 * r`, the
@@ -384,8 +405,7 @@ theorem eventually_disjoint_image_chart_symm_closedBall [PreconnectedSpace M]
   have h1 := hd x z (mem_ball_zero_iff.2 (by linarith))
   have h2 := hd y w (mem_ball_zero_iff.2 (by linarith))
   rw [hwz] at h2
-  have htri := rescaledDist_triangle (I := I) k x ((D.chart k x).symm z) y
-  rw [rescaledDist_comm (I := I) k ((D.chart k x).symm z) y] at htri
+  have htri := rescaledDist_sub_rescaledDist_le (I := I) k x y ((D.chart k x).symm z)
   have hz2 : √(3 / 2 : ℝ) * ‖z‖ ≤ 5 / 4 * r :=
     mul_le_mul h32 hz' (norm_nonneg z) (by norm_num)
   have hw2 : √(3 / 2 : ℝ) * ‖w‖ ≤ 5 / 4 * r :=
