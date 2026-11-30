@@ -64,6 +64,9 @@ Over a compact surface, the same formula then holds for every `2`-form `β` when
 * `Bundle.Trivialization.integralTopForm_mpullback_symm_comp_prodMap`: under these hypotheses, and
   if `φ` is an open embedding, the integral over `U × F` of the pull-back along `Φ` of a top form
   on `M` supported in `proj ⁻¹' range φ` is its integral over `M`.
+* `TauCeti.MapFiber.Atlas.IsContMDiff.mpullback_symm_val_prod_mpullback_proj`: for an open set
+  `U` of the base set of a chart `e`, the pull-back of `proj^* β` along `(u, y) ↦ e⁻¹ (u, y)` on
+  `U × F` is `pr₁^* (β|_U)`.
 * `TauCeti.MapFiber.Atlas.mpullback_symm_val_prod_wedge_mpullback`: if `η` pulls back to `σ`
   on the fibres of one chart, and `β` is a `q`-form on `B` with `q` at least the dimension of
   `B`, then the pull-back of `η ∧ proj^* β` along `(u, y) ↦ e⁻¹ (u, y)` on `U × F` is
@@ -267,6 +270,22 @@ theorem HasFiberIntegralOne.fiberInclusionIntegral_eq_one {hA : A.IsContMDiff �
     hA.fiberInclusionIntegral o hb α = 1 :=
   (hα.hasFiberIntegralAt x).fiberInclusionIntegral_eq hb
 
+omit [FiniteDimensional ℝ EF] in
+/-- **The pull-back of `proj^* β` through one chart.** Let `e = A.trivAt x` be a chart of a
+smooth atlas of `proj : M → B`, let `U` be an open set in the base set of `e`, and
+`Φ (u, y) = e⁻¹ (u, y)` on `U × F`. Then for every `q`-form `β` on `B`, with restriction `β|_U`
+to `U`, `Φ^* (proj^* β) = pr₁^* (β|_U)`. -/
+theorem mpullback_symm_val_prod_mpullback_proj
+    [IsManifold IB 1 B] (hA : A.IsContMDiff ∞ IB IF IM) {x : B} {U : TopologicalSpace.Opens B}
+    (hU : (U : Set B) ⊆ (A.trivAt x).baseSet) {q : ℕ} (β : SmoothForm IB B ℝ q) :
+    SmoothForm.mpullback (fun p : U × F ↦ (A.trivAt x).toOpenPartialHomeomorph.symm (p.1, p.2))
+        ((A.trivAt x).contMDiff_symm_val_prod (hA.contMDiffOn_trivAt_symm x) hU)
+        (SmoothForm.mpullback proj hA.contMDiff_proj β) =
+      SmoothForm.mpullback (I := IB.prod IF) Prod.fst contMDiff_fst
+        (SmoothForm.mpullback (Subtype.val : U → B) contMDiff_subtypeVal β) :=
+  SmoothForm.mpullback_mpullback_of_comp_eq _ _ _ _
+    (funext fun p ↦ (A.trivAt x).proj_symm_apply' (hU p.1.property)) β
+
 end TauCeti.MapFiber.Atlas.IsContMDiff
 
 namespace TauCeti
@@ -317,10 +336,8 @@ theorem MapFiber.Atlas.mpullback_symm_val_prod_wedge_mpullback (hA : A.IsContMDi
   have hP : mpullback (IB.prod IF) IM Φ (mpullback IM IB proj β.val) =
       mpullback (IB.prod IF) IB Prod.fst
         (SmoothForm.mpullback (Subtype.val : U → B) contMDiff_subtypeVal β).val := by
-    rw [← mpullback_comp (hΦ.mdifferentiable (by simp))
-      (hA.contMDiff_proj.mdifferentiable (by simp)), hprojΦ,
-      mpullback_comp mdifferentiable_fst
-        ((contMDiff_subtypeVal (n := 1)).mdifferentiable one_ne_zero), SmoothForm.coe_mpullback]
+    simpa only [SmoothForm.coe_mpullback] using
+      congrArg Subtype.val (hA.mpullback_symm_val_prod_mpullback_proj hU β)
   funext p
   ext v
   -- Over the base set of `e`, `η ∧ proj^* β` only sees the values of `η` on vertical vectors,
