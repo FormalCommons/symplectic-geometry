@@ -598,9 +598,9 @@ theorem contDiffAt_one_sub_comp_mul_add_comp_mul_shapeLevel {ρ : ℝ → ℝ �
   · exact isLeviPosShapeLevelAt_sub_fst (g := fun t ↦ 64 * t) (by fun_prop)
       (by simp [iteratedDeriv_succ])
 
-/-- Where the leaves are standard, between the heights `γ ²` and `t₀`, up to which `g = 64 t`,
-the glued level agrees near `q` with `g t - s`: below `θ` both `H` and the blend are
-`L = 64 t - s`. -/
+/-- At a point `q` with `s > 0`, label `s - 64 t ∈ Ioo u₀ u₂` and height strictly between `γ ²`
+and `t₀`, up to which `g = 64 t`, the leaves are standard nearby, so the glued level agrees near
+`q` with `g t - s`: below `θ` both `H` and the blend are `L = 64 t - s`. -/
 theorem glueShapeLevel_eventuallyEq_sub_of_standardLeaf {ρ : ℝ → ℝ → ℝ} {H : ℝ × ℝ → ℝ}
     {g χ : ℝ → ℝ} {γ u₀ u₂ ε θ t₀ : ℝ}
     (hH₀ : ∀ u ∈ Icc u₀ u₂, ∀ R, 0 ≤ R → H (R ^ 2, ρ u R ^ 2) = -u)
