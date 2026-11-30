@@ -45,6 +45,9 @@ the original ones over `f x`: the linear form of Tau Ceti's
 `Bundle.Trivialization.coordChange_pullback`. `VectorBundle.continuousLinearEquivAt_pullback`
 says that the preferred chart of `f *ᵖ E` at `x` is that of `E` at `f x`: the form for preferred
 charts of Tau Ceti's `Bundle.Trivialization.continuousLinearEquivAt_pullback`.
+`VectorBundle.baseSet_trivializationAt_pullback` and
+`VectorBundle.coordChangeL_trivializationAt_pullback` give the base set of that chart and the
+linear coordinate changes between such charts, from those of `E` at the images under `f`.
 
 The file also has `simp` lemmas for vectors of the fibre `(f *ᵖ V) y`, which is `V (f y)` by
 definition, with the group and module structures of `V (f y)` under another name (Tau Ceti's
@@ -237,6 +240,25 @@ theorem continuousLinearEquivAt_pullback (f : K) (x : B') :
   -- definition. Tau Ceti's `Bundle.Trivialization.continuousLinearEquivAt_pullback` asks for
   -- fibres that are groups, and `Bundle.Trivialization.pullback_apply` for a `ContinuousMap`.
   rfl
+
+/-- The base set of the preferred chart of the pull-back `f *ᵖ E` at `x` is the preimage under
+`f` of that of the preferred chart of `E` at `f x`. -/
+@[simp]
+theorem baseSet_trivializationAt_pullback (f : K) (x : B') :
+    (trivializationAt F ((f : B' → B) *ᵖ E) x).baseSet =
+      (f : B' → B) ⁻¹' (trivializationAt F E (f x)).baseSet := by
+  rw [trivializationAt, FiberBundle.pullback_trivializationAt', Trivialization.pullback_baseSet]
+
+/-- The linear coordinate change between the preferred charts of the pull-back `f *ᵖ E` at `x`
+and at `x'`, over `y`, is that between the preferred charts of `E` at `f x` and at `f x'`, over
+`f y`. -/
+@[simp]
+theorem coordChangeL_trivializationAt_pullback (f : K) (x x' y : B') :
+    (trivializationAt F ((f : B' → B) *ᵖ E) x).coordChangeL 𝕜
+        (trivializationAt F ((f : B' → B) *ᵖ E) x') y =
+      (trivializationAt F E (f x)).coordChangeL 𝕜 (trivializationAt F E (f x')) (f y) := by
+  simp only [trivializationAt, FiberBundle.pullback_trivializationAt']
+  exact Trivialization.coordChangeL_pullback _ _ f y
 
 end VectorBundle
 

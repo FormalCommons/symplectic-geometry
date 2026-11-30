@@ -352,8 +352,8 @@ notes of the reviews of #2280 and #2445.
      `even_verticalChernNumber_prod`), and by the classification it is
      isomorphic to `ruledSurface S`.
    - *The form.* The transitions are rotations, so the Fubini–Study form
-     `OnePoint.fubiniStudyForm` of the fibres (the round area form over
-     $4\pi$) descends to a closed form $\Theta_\rho$ on the sphere
+     `OnePoint.fubiniStudyForm` of the fibres (up to sign, the round area
+     form over $4\pi$) descends to a closed form $\Theta_\rho$ on the sphere
      bundle of $E$, and its pull-back to the flat model over `S` restricts
      to the fibre forms. Then $\kappa\,\pi^*\omega_S+\tau\,\Theta_\rho$ is
      symplectic and compatible for all $\kappa,\tau>0$, since the flat

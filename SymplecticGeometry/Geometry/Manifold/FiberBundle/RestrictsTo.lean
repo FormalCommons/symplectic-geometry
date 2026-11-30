@@ -47,6 +47,9 @@ whose added wedge pulls back to zero on every fibre too.
 * `TauCeti.MapFiber.Atlas.glueForm A ρ σ`: the form on `M` glued from the pull-backs of a family
   of forms `σ i` on `F`, one for each index `i`, along the fibre coordinates of the charts
   `A.trivAt i`, with the weights `ρ i ∘ proj` of a partition of unity `ρ` of the base.
+* `TauCeti.MapFiber.Atlas.descendForm hA hH hloc`: along a smooth atlas whose coordinate changes
+  preserve `σ` and are locally constant in the base point, the form on `M` whose value at `x` is
+  that of the pull-back of `σ` along the fibre coordinate of `A.trivAt (proj x)`.
 
 ## Main results
 
@@ -131,6 +134,14 @@ whose added wedge pulls back to zero on every fibre too.
   the charts, with the weights of a subordinate partition of unity of the base, restricts to `σ`.
   The glued form of the constant family `σ` is one, which gives
   `TauCeti.MapFiber.Atlas.restrictsTo_glueForm`.
+* `TauCeti.MapFiber.Atlas.exists_isSubordinate_baseSet_trivAt`: a smooth partition of unity of
+  the base subordinate to the base sets of the charts.
+* `TauCeti.MapFiber.Atlas.descendForm_val_eq_glueForm`: the descended form is the glued form of
+  `σ` for every such partition of unity. So every chart reads it as the pull-back of `σ` along
+  its fibre coordinate (`TauCeti.MapFiber.Atlas.descendForm_apply_eq_mpullback_snd_trivAt`, and
+  `mpullback_descendForm_apply_eq_mpullback_snd_trivAt` after a pull-back), it is closed when `σ`
+  is (`isClosed_descendForm`), it has square zero when `σ` has (`wedge_descendForm_self`), and it
+  restricts to `σ` (`restrictsTo_descendForm`).
 * `TauCeti.MapFiber.Atlas.restrictsTo_add_iff`, `TauCeti.MapFiber.Atlas.RestrictsTo.add_mpullback`
   and `TauCeti.MapFiber.Atlas.convex_setOfPred_restrictsTo`: the affine structure of the forms that
   restrict to `σ`. In degree two, `TauCeti.MapFiber.Atlas.RestrictsTo.of_apply_eq`: a form that
@@ -870,6 +881,120 @@ theorem restrictsTo_glueForm (hA : A.IsContMDiff ∞ IB IF IM)
     · simp
 
 end GlueForm
+
+/-! ### The form that descends from a fibre form -/
+
+section DescendForm
+
+omit [IsManifold IF 1 F] [IsManifold IM 1 M] in
+variable (IB) in
+/-- Over a Hausdorff, σ-compact, smooth base modelled on a finite-dimensional space, there is a
+smooth partition of unity of the base subordinate to the base sets of the charts of an atlas. -/
+theorem exists_isSubordinate_baseSet_trivAt [FiniteDimensional ℝ EB] [T2Space B]
+    [SigmaCompactSpace B] [IsManifold IB ∞ B] (A : Atlas F proj) :
+    ∃ ρ : SmoothPartitionOfUnity B IB B univ, ρ.IsSubordinate fun i ↦ (A.trivAt i).baseSet :=
+  SmoothPartitionOfUnity.exists_isSubordinate IB isClosed_univ _
+    (fun i ↦ (A.trivAt i).open_baseSet) A.iUnion_baseSet_trivAt.ge
+
+variable [FiniteDimensional ℝ EB] [T2Space B] [SigmaCompactSpace B] [IsManifold IB ∞ B]
+
+section General
+
+variable {V : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V] {σ : SmoothForm IF F V k}
+
+/-- **The descended form.** Along a smooth atlas whose coordinate changes preserve the form `σ`
+on the fibre and are locally constant in the base point, the pull-backs of `σ` along the fibre
+coordinates of the charts agree where the charts overlap, and form one smooth form on `M`. Its
+value at `x` is that of the pull-back of `σ` along the fibre coordinate of the chart
+`A.trivAt (proj x)`, so that it involves no choice; every chart reads it in the same way on its
+source (`descendForm_apply_eq_mpullback_snd_trivAt`). -/
+noncomputable def descendForm (hA : A.IsContMDiff ∞ IB IF IM)
+    (hH : A.HasStructureGroup (SmoothForm.diffeomorphStabilizer σ))
+    (hloc : ∀ b b' x, x ∈ (A.trivAt b).baseSet → x ∈ (A.trivAt b').baseSet →
+      (fun y ↦ (A.trivAt b).coordChange (A.trivAt b') y) =ᶠ[nhds x]
+        fun _ ↦ (A.trivAt b).coordChange (A.trivAt b') x) :
+    SmoothForm IM M V k :=
+  ⟨fun x ↦ TauCeti.mpullback IM IF (fun y ↦ (A.trivAt (proj x) y).2) σ.val x, by
+    obtain ⟨ρ, hρ⟩ := A.exists_isSubordinate_baseSet_trivAt IB
+    have h := isSmoothForm_glueForm hA hρ fun _ ↦ σ
+    rw [show (glueForm A ρ fun _ ↦ σ.val) = _ from funext fun x ↦
+      glueForm_apply_eq_mpullback_snd_trivAt hA (by simp) hH hloc hρ
+        ((A.trivAt (proj x)).mem_source.2 (A.mem_baseSet_trivAt _))] at h
+    exact h.mem_smoothBundleForms⟩
+
+variable {hA : A.IsContMDiff ∞ IB IF IM}
+  {hH : A.HasStructureGroup (SmoothForm.diffeomorphStabilizer σ)}
+  {hloc : ∀ b b' x, x ∈ (A.trivAt b).baseSet → x ∈ (A.trivAt b').baseSet →
+    (fun y ↦ (A.trivAt b).coordChange (A.trivAt b') y) =ᶠ[nhds x]
+      fun _ ↦ (A.trivAt b).coordChange (A.trivAt b') x}
+
+theorem descendForm_def :
+    (descendForm hA hH hloc).val =
+      fun x ↦ TauCeti.mpullback IM IF (fun y ↦ (A.trivAt (proj x) y).2) σ.val x :=
+  (rfl)
+
+/-- The descended form is the form glued from the constant family `σ` by any partition of unity
+of the base subordinate to the base sets of the charts. -/
+theorem descendForm_val_eq_glueForm {ρ : SmoothPartitionOfUnity B IB B univ}
+    (hρ : ρ.IsSubordinate fun i ↦ (A.trivAt i).baseSet) :
+    (descendForm hA hH hloc).val = glueForm A ρ fun _ ↦ σ.val := by
+  funext x
+  rw [descendForm_def, glueForm_apply_eq_mpullback_snd_trivAt hA (by simp) hH hloc hρ
+    ((A.trivAt (proj x)).mem_source.2 (A.mem_baseSet_trivAt _))]
+
+/-- **Every chart reads the descended form as `σ`.** On the source of each chart `A.trivAt b`,
+the descended form is the pull-back of `σ` along the fibre coordinate `y ↦ (A.trivAt b y).2`. -/
+theorem descendForm_apply_eq_mpullback_snd_trivAt {b : B} {x : M}
+    (hx : x ∈ (A.trivAt b).source) :
+    (descendForm hA hH hloc).val x =
+      TauCeti.mpullback IM IF (fun y ↦ (A.trivAt b y).2) σ.val x := by
+  obtain ⟨ρ, hρ⟩ := A.exists_isSubordinate_baseSet_trivAt IB
+  rw [descendForm_val_eq_glueForm hρ]
+  exact glueForm_apply_eq_mpullback_snd_trivAt hA (by simp) hH hloc hρ hx
+
+/-- **The descended form after a pull-back, in a chart.** For a map `Φ : X → M` differentiable at
+`p`, with `Φ p` in the source of the chart `A.trivAt b`, the pull-back of the descended form
+along `Φ` at `p` is the pull-back of `σ` at `p` along `q ↦ (A.trivAt b (Φ q)).2`. -/
+theorem mpullback_descendForm_apply_eq_mpullback_snd_trivAt {EX : Type*} [NormedAddCommGroup EX]
+    [NormedSpace ℝ EX] {HX : Type*} [TopologicalSpace HX] {IX : ModelWithCorners ℝ EX HX}
+    {X : Type*} [TopologicalSpace X] [ChartedSpace HX X] {Φ : X → M} {p : X}
+    (hΦ : MDifferentiableAt IX IM Φ p) {b : B} (hp : Φ p ∈ (A.trivAt b).source) :
+    TauCeti.mpullback IX IM Φ (descendForm hA hH hloc).val p =
+      TauCeti.mpullback (F := V) IX IF (fun q ↦ (A.trivAt b (Φ q)).2) σ.val p := by
+  obtain ⟨ρ, hρ⟩ := A.exists_isSubordinate_baseSet_trivAt IB
+  rw [descendForm_val_eq_glueForm hρ]
+  exact mpullback_glueForm_apply_eq_mpullback_snd_trivAt hA (by simp) hH hloc hρ hΦ hp
+
+/-- **The descended form of a closed form is closed.** -/
+theorem isClosed_descendForm [IsManifold IF 2 F] [IsManifold IM 2 M] (hσ : σ.IsClosed) :
+    (descendForm hA hH hloc).IsClosed := by
+  obtain ⟨ρ, hρ⟩ := A.exists_isSubordinate_baseSet_trivAt IB
+  rw [SmoothForm.isClosed_def, descendForm_val_eq_glueForm hρ]
+  exact mextDeriv_glueForm_eq_zero hA hH hloc hρ hσ
+
+end General
+
+variable {hA : A.IsContMDiff ∞ IB IF IM}
+  {hH : A.HasStructureGroup (SmoothForm.diffeomorphStabilizer σ)}
+  {hloc : ∀ b b' x, x ∈ (A.trivAt b).baseSet → x ∈ (A.trivAt b').baseSet →
+    (fun y ↦ (A.trivAt b).coordChange (A.trivAt b') y) =ᶠ[nhds x]
+      fun _ ↦ (A.trivAt b).coordChange (A.trivAt b') x}
+
+/-- **The descended form of a form of square zero has square zero.** If `σ ∧ σ = 0`, then the
+descended form wedged with itself is zero. -/
+theorem wedge_descendForm_self (hσ : RoughForm.wedge σ.val σ.val = 0) :
+    RoughForm.wedge (descendForm hA hH hloc).val (descendForm hA hH hloc).val = 0 := by
+  obtain ⟨ρ, hρ⟩ := A.exists_isSubordinate_baseSet_trivAt IB
+  rw [descendForm_val_eq_glueForm hρ]
+  exact wedge_glueForm_self_eq_zero hA (by simp) hH hloc hρ hσ
+
+/-- **The descended form restricts to `σ`.** Its pull-back along the fibre inclusion of every
+chart over every point of its base set is `σ`. -/
+theorem restrictsTo_descendForm : A.RestrictsTo σ (descendForm hA hH hloc) := by
+  obtain ⟨ρ, hρ⟩ := A.exists_isSubordinate_baseSet_trivAt IB
+  exact restrictsTo_glueForm hA hH hρ (descendForm_val_eq_glueForm hρ)
+
+end DescendForm
 
 /-! ### The affine structure -/
 
