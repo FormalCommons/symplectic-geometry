@@ -523,11 +523,9 @@ theorem exists_modelHandle_collar {a γ σ : ℝ} (ha : 1 < a) (hγ : 0 < γ) (h
       (isClosed_le (continuous_snd.comp continuous_shape) continuous_const)
   have hBext : ∀ p ∈ modelHandleExterior k m (ρ 1) t₁ G, p ∉ B := by
     rintro p hp ⟨hs, ht⟩
-    rcases mem_modelHandleShapeExterior.1 (mem_modelHandleExterior.1 hp) with ⟨-, h⟩ | ⟨h, -⟩
-    · rw [hconst 1 ⟨hu₁.le, hu₂.le⟩ _ ⟨Real.sqrt_nonneg _, Real.sqrt_le_one.2 hs⟩] at h
-      have := Real.le_sqrt' hρ10 |>.1 h
-      linarith
-    · linarith
+    exact notMem_modelHandleShapeExterior_of_snd_lt hρ10.le (hconst 1 ⟨hu₁.le, hu₂.le⟩)
+      (hcδ₁.trans hδ₁t₁).le hs (shape_snd_nonneg p) (ht.trans_lt hec)
+      (mem_modelHandleExterior.1 hp)
   -- The level on the axis, `t ↦ H (0, t)`, is smooth with positive derivative above `t'`.
   have hax' : ∀ t ∈ Ioo t₂ (c + 1), ContDiffAt ℝ ∞ (fun t ↦ H (0, t)) t ∧
       0 < deriv (fun t ↦ H (0, t)) t := fun t ht ↦ by
