@@ -38,8 +38,10 @@ the product of two standard affine charts, which is a chart of the product manif
 * `Projectivization.contMDiffAt_affineChart`, `Projectivization.mdifferentiableAt_affineChart`
   and `Projectivization.isLocalDiffeomorphAt_affineChart`: the standard affine chart `i` is
   `C^r`, differentiable, and a local `C^r` diffeomorphism at every point of `U_i`.
-* `Projectivization.bijective_mfderiv_affineChart`: the differential of the standard affine chart
-  `i` is bijective at every point of `U_i`.
+* `Projectivization.bijective_mfderiv_affineChart` and
+  `Projectivization.bijective_mfderiv_affineChart_real`: the differential of the standard affine
+  chart `i` is bijective at every point of `U_i`, for the structure over `𝕜` and, over a normed
+  `ℝ`-algebra, for the real structure.
 * `Projectivization.contMDiffAt_affineChart_prodMap`,
   `Projectivization.bijective_mfderiv_affineChart_prodMap` and
   `Projectivization.hasMFDerivAt_comp_affineChart_prodMap`: on a product of two projective
@@ -160,6 +162,17 @@ theorem bijective_mfderiv_affineChart {i : Fin (n + 1)} {x : ℙ 𝕜 (Fin (n + 
     Function.Bijective (mfderiv 𝓘(𝕜, Fin n → 𝕜) 𝓘(𝕜, Fin n → 𝕜) (affineChart i) x) := by
   -- `affineChart i` is a chart of the atlas, whose differential on its source is bijective.
   have h := (mdifferentiable_of_mem_atlas (I := 𝓘(𝕜, Fin n → 𝕜))
+    (affineOpenPartialHomeomorph_mem_atlas (𝕜 := 𝕜) i)).mfderiv_bijective (by simpa using hx)
+  rwa [coe_affineOpenPartialHomeomorph] at h
+
+/-- Over a normed `ℝ`-algebra `𝕜`, the standard affine chart `i` has a bijective differential, for
+the real structure `𝓘(ℝ, Fin n → 𝕜)` of projective space, at every point of the affine open
+`affineOpen i`. -/
+theorem bijective_mfderiv_affineChart_real [NormedAlgebra ℝ 𝕜] {i : Fin (n + 1)}
+    {x : ℙ 𝕜 (Fin (n + 1) → 𝕜)} (hx : x ∈ affineOpen i) :
+    Function.Bijective (mfderiv 𝓘(ℝ, Fin n → 𝕜) 𝓘(ℝ, Fin n → 𝕜) (affineChart i) x) := by
+  -- `affineChart i` is a chart of the atlas, whose differential on its source is bijective.
+  have h := (mdifferentiable_of_mem_atlas (I := 𝓘(ℝ, Fin n → 𝕜))
     (affineOpenPartialHomeomorph_mem_atlas (𝕜 := 𝕜) i)).mfderiv_bijective (by simpa using hx)
   rwa [coe_affineOpenPartialHomeomorph] at h
 

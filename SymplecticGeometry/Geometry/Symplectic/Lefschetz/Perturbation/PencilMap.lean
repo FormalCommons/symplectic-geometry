@@ -11,8 +11,8 @@ import SymplecticGeometry.Analysis.InnerProductSpace.Basic
 import SymplecticGeometry.Geometry.Manifold.Projectivization.Action
 import TauCeti.LinearAlgebra.Projectivization.Basic
 import TauCeti.Geometry.Manifold.LocalDiffeomorph.Composition
-import SymplecticGeometry.Geometry.Manifold.VectorBundle.CauchyRiemann.OneZeroPart
-import SymplecticGeometry.LinearAlgebra.Complex.DominantLinearPart.Symplectic
+import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.DominantDel
+import SymplecticGeometry.Geometry.Manifold.Instances.Projectivization
 
 /-!
 # The pencil map of a pair of sections
@@ -66,10 +66,10 @@ scalar.
   `σ` compatible with `J` and the metric `σ(·, J ·)` on `T_y M`, `σ` is nondegenerate on the
   kernel of its differential; the `_swap_lt` forms are the same for the swapped pair, where the
   second component does not vanish. By the first item, the surjectivity and the kernel are those
-  of the derivative of `f`, to which the linear-algebra statements
-  `TauCeti.AlmostComplexStructure.surjective_of_norm_complexAntilinearPart_lt` and
-  `TauCeti.SymplecticForm.isSymplectic_ker_of_norm_complexAntilinearPart_lt` apply, as in
-  `SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.ZeroSet`.
+  of the derivative of `f`, which
+  `TauCeti.SmoothAlmostComplexStructure.surjective_mvfderiv_of_norm_dbarFunction_lt` and
+  `TauCeti.SmoothAlmostComplexStructure.nondegenerate_ker_mvfderiv_of_norm_dbarFunction_lt`
+  give.
 
 ## References
 
@@ -314,10 +314,7 @@ private theorem injective_proj_comp_mvfderiv_affineChart {i : Fin 2} {p : ℙ �
     (hp : p ∈ affineOpen i) :
     Function.Injective (ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : Fin 1 ↦ ℂ) 0 ∘L
       mvfderiv 𝓘(ℝ, Fin 1 → ℂ) (affineChart i) p) := by
-  have h := (mdifferentiable_of_mem_atlas (I := 𝓘(ℝ, Fin 1 → ℂ))
-    (affineOpenPartialHomeomorph_mem_atlas (𝕜 := ℂ) i)).mfderiv_bijective (by simpa using hp)
-  rw [coe_affineOpenPartialHomeomorph] at h
-  refine fun a b hab ↦ h.1 (funext fun j ↦ ?_)
+  refine fun a b hab ↦ (bijective_mfderiv_affineChart_real hp).1 (funext fun j ↦ ?_)
   rw [Subsingleton.elim j 0]
   simp only [ContinuousLinearMap.comp_apply, mvfderiv_apply_eq_mfderiv_apply] at hab
   -- A tangent vector of the model space `Fin 1 → ℂ` is a vector of it, to which `proj 0` applies.
@@ -407,36 +404,6 @@ private theorem isRegularPoint_pencilMap_of_surjective {i : Fin 2} {g : M → �
 variable [IsManifold I ∞ M] [FiniteDimensional ℝ E]
   [RiemannianBundle (fun x : M ↦ TangentSpace I x)] {J : SmoothAlmostComplexStructure I M}
 
-/-- A function to `ℂ` whose `∂bar` has smaller operator norm than its `∂` at `y`, for any metric
-on `T_y M`, has a surjective derivative at `y`. -/
-private theorem surjective_mvfderiv_of_norm_dbarFunction_lt {g : M → ℂ}
-    (h : ‖J.dbarFunction g y‖ < ‖J.delFunction g y‖) : Function.Surjective (mvfderiv I g y) := by
-  refine AlmostComplexStructure.surjective_of_norm_complexAntilinearPart_lt
-    (J := J.almostComplexStructureAt y) (Module.finrank_self ℂ) ?_
-  rwa [J.toContinuousLinearMap_almostComplexStructureAt,
-    ← J.dbarFunction_eq_complexAntilinearPartContinuousLinearMap,
-    ← J.delFunction_eq_complexLinearPartContinuousLinearMap]
-
-/-- For `σ` compatible with `J` and the metric `⟪v, w⟫ = σ(v, J w)` on `T_y M`, a function to `ℂ`
-whose `∂bar` has smaller operator norm than its `∂` at `y` has a kernel of its derivative at `y`
-on which `σ` is nondegenerate. -/
-private theorem nondegenerate_restrict_ker_mvfderiv_of_norm_dbarFunction_lt
-    {σ : SmoothTwoForm I M} (hc : σ.Compatible J)
-    (hgJ : ∀ v w : TangentSpace I y, ⟪v, w⟫_ℝ = σ.eval₂ y v (J y w)) {g : M → ℂ}
-    (h : ‖J.dbarFunction g y‖ < ‖J.delFunction g y‖) :
-    ((σ.bilinFormAt y).restrict
-      (mvfderiv I g y).ker).Nondegenerate := by
-  have hω (v w : TangentSpace I y) :
-      hc.isNondegenerate.symplecticFormAt y v (J.almostComplexStructureAt y w) = ⟪v, w⟫_ℝ := by
-    rw [SmoothTwoForm.IsNondegenerate.symplecticFormAt_apply,
-      SmoothAlmostComplexStructure.almostComplexStructureAt_apply, hgJ]
-  rw [← hc.isNondegenerate.toBilinForm_symplecticFormAt]
-  refine (SymplecticForm.isSymplectic_ker_of_norm_complexAntilinearPart_lt hω
-    (Module.finrank_self ℂ) ?_).nondegenerate_restrict
-  rwa [J.toContinuousLinearMap_almostComplexStructureAt,
-      ← J.dbarFunction_eq_complexAntilinearPartContinuousLinearMap,
-      ← J.delFunction_eq_complexLinearPartContinuousLinearMap]
-
 /-- **The pencil map is regular where `∂` of the pencil quotient dominates.** Where the first
 component of the pair does not vanish, the pencil map is differentiable, and `∂bar` of the pencil
 quotient has smaller operator norm than its `∂`, for any metric on `T_y M`, the pencil map is
@@ -446,7 +413,7 @@ theorem isRegularPoint_pencilMap_of_norm_dbarFunction_lt (h₁ : (s y).1 ≠ 0)
     (h : ‖J.dbarFunction (pencilQuotient k s) y‖ < ‖J.delFunction (pencilQuotient k s) y‖) :
     IsRegularPoint I 𝓘(ℝ, Fin 1 → ℂ) (pencilMap k s) y :=
   isRegularPoint_pencilMap_of_surjective (fun _ ↦ affineChart_pencilMap_of_mem_affineOpen)
-    (pencilMap_mem_affineOpen h₁) hp (surjective_mvfderiv_of_norm_dbarFunction_lt h)
+    (pencilMap_mem_affineOpen h₁) hp (J.surjective_mvfderiv_of_norm_dbarFunction_lt h)
 
 /-- **The pencil map is regular where `∂` of the swapped pencil quotient dominates.** Where the
 second component of the pair does not vanish, the pencil map is differentiable, and `∂bar` of the
@@ -459,7 +426,7 @@ theorem isRegularPoint_pencilMap_of_norm_dbarFunction_swap_lt (h₂ : (s y).2 �
     IsRegularPoint I 𝓘(ℝ, Fin 1 → ℂ) (pencilMap k s) y :=
   isRegularPoint_pencilMap_of_surjective
     (fun _ hy' ↦ affineChart_one_pencilMap (snd_ne_zero_of_pencilMap_mem_affineOpen_one hy'))
-    (pencilMap_mem_affineOpen_one h₂) hp (surjective_mvfderiv_of_norm_dbarFunction_lt h)
+    (pencilMap_mem_affineOpen_one h₂) hp (J.surjective_mvfderiv_of_norm_dbarFunction_lt h)
 
 /-- **The kernel of the pencil map is symplectic where `∂` of the pencil quotient dominates.** Let
 `σ` be compatible with `J`, and let the metric on `T_y M` be `⟪v, w⟫ = σ(v, J w)`. Where the first
@@ -474,7 +441,7 @@ theorem isNondegenerate_ker_pencilMap_of_norm_dbarFunction_lt {σ : SmoothTwoFor
       (mfderiv I 𝓘(ℝ, Fin 1 → ℂ) (pencilMap k s) y).ker).Nondegenerate := by
   rw [ker_mfderiv_pencilMap_eq (fun _ ↦ affineChart_pencilMap_of_mem_affineOpen)
     (pencilMap_mem_affineOpen h₁) hp]
-  exact nondegenerate_restrict_ker_mvfderiv_of_norm_dbarFunction_lt hc hgJ h
+  exact J.nondegenerate_ker_mvfderiv_of_norm_dbarFunction_lt hc hgJ h
 
 /-- **The kernel of the pencil map is symplectic where `∂` of the swapped pencil quotient
 dominates.** Let `σ` be compatible with `J`, and let the metric on `T_y M` be
@@ -491,7 +458,7 @@ theorem isNondegenerate_ker_pencilMap_of_norm_dbarFunction_swap_lt {σ : SmoothT
   rw [ker_mfderiv_pencilMap_eq
     (fun _ hy' ↦ affineChart_one_pencilMap (snd_ne_zero_of_pencilMap_mem_affineOpen_one hy'))
     (pencilMap_mem_affineOpen_one h₂) hp]
-  exact nondegenerate_restrict_ker_mvfderiv_of_norm_dbarFunction_lt hc hgJ h
+  exact J.nondegenerate_ker_mvfderiv_of_norm_dbarFunction_lt hc hgJ h
 
 end Regular
 
