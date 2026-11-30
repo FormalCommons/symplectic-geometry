@@ -654,8 +654,7 @@ theorem IsUniformlyTransverse.isNConnected_zeroSet_inclusion [I.Boundaryless]
   have hn : 1 ≤ Module.finrank ℝ E / 2 := by
     have h2 := finrank_le_of_surjective_sectionLinearization
       (htr x (hsm.mdifferentiableAt (by simp)) hx)
-    rw [((PowerModel.toComplex (k := k)).toLinearEquiv.restrictScalars ℝ).finrank_eq,
-      Complex.finrank_real_complex] at h2
+    rw [PowerModel.finrank_real_eq_two] at h2
     omega
   exact ContinuousMap.IsNConnected.of_relCWComplex_homotopyEquiv h hj.isEmbedding hh
     fun m hm ↦ hcell m (by omega)
