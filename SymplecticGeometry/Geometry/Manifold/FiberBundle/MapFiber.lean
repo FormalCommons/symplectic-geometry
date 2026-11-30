@@ -1149,6 +1149,19 @@ theorem trivAt_mapFiberAtlas (b : B) :
       (trivializationAt F E b).compHomeomorph (homeomorph F E).symm :=
   (rfl)
 
+/-- The chart at `b` of the atlas of a fibre bundle has the base set of the bundle's
+trivialization at `b`. -/
+@[simp]
+theorem baseSet_trivAt_mapFiberAtlas (b : B) :
+    ((mapFiberAtlas F E).trivAt b).baseSet = (trivializationAt F E b).baseSet := by
+  rw [trivAt_mapFiberAtlas, Trivialization.compHomeomorph_baseSet]
+
+/-- A point `z` lies in the target of the chart at `b` of the atlas of a fibre bundle exactly when
+`z.1` lies in the base set of the bundle's trivialization at `b`. -/
+theorem mem_target_trivAt_mapFiberAtlas_iff {b : B} {z : B × F} :
+    z ∈ ((mapFiberAtlas F E).trivAt b).target ↔ z.1 ∈ (trivializationAt F E b).baseSet := by
+  rw [Trivialization.mem_target, baseSet_trivAt_mapFiberAtlas]
+
 /-- The coordinate changes of the atlas of a fibre bundle are those of the bundle. -/
 @[simp]
 theorem coordChange_mapFiberAtlas (b b' x : B) :

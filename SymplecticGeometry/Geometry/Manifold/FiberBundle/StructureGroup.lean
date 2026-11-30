@@ -295,8 +295,7 @@ theorem hasStructureGroup_mapFiberAtlas {H : Subgroup (F ≃ₘ^n⟮IF, IF⟯ F)
     (ManifoldTotalSpace.mapFiberAtlas F (AssociatedBundle G P F)).HasStructureGroup H := by
   rw [MapFiber.Atlas.hasStructureGroup_iff]
   intro b b' x hb hb'
-  rw [ManifoldTotalSpace.trivAt_mapFiberAtlas, Trivialization.compHomeomorph_baseSet,
-    baseSet_trivializationAt] at hb hb'
+  rw [ManifoldTotalSpace.baseSet_trivAt_mapFiberAtlas, baseSet_trivializationAt] at hb hb'
   refine ⟨Diffeomorph.smul IG IF n
     ((trivializationAt G P b).coordChange (trivializationAt G P b') x 1), hH _, funext fun v ↦ ?_⟩
   rw [ManifoldTotalSpace.coordChange_mapFiberAtlas, coordChange_trivializationAt hb hb',
