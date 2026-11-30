@@ -6,10 +6,8 @@ Authors: The FormalCommons contributors
 module
 
 public import Mathlib.Topology.VectorBundle.Basic
-public import Mathlib.Topology.MetricSpace.Pseudo.Defs
 import TauCeti.Topology.VectorBundle.Trivialization
 import SymplecticGeometry.Topology.FiberBundle.Basic
-import SymplecticGeometry.Topology.MetricSpace.Tube
 
 /-!
 # Zero sets of continuous sections
@@ -30,14 +28,9 @@ The argument adapts the closedness step in the proof of Tau Ceti's
 * `VectorBundle.isClosed_setOfPred_eq_zero`: the zero set of a continuous section along a map is
   closed;
 * `VectorBundle.compactSpace_setOfPred_eq_zero`: so it is compact when the source of the map is.
-* `VectorBundle.exists_pos_forall_dist_lt_ne_zero`: a section along a map on `X × Y`, with `Y`
-  a pseudometric space, that is continuous and nonzero at the points of `K ×ˢ {y}` for a compact
-  `K` is nonzero on `K ×ˢ ball y ε` for some `ε > 0`, by the tube lemma
-  `IsCompact.exists_prod_ball_subset`.
-
-## References
-
-* J. R. Munkres, *Topology*, 2nd ed., Prentice Hall, 2000, Lemma 26.8 (the tube lemma)
+* `VectorBundle.eventually_forall_ne_zero`: a section along a map on `X × Y` that is continuous
+  and nonzero at the points of `K ×ˢ {y}`, for a compact `K`, is nonzero at `(x, y')` for all
+  `x ∈ K` and every `y'` near `y`.
 -/
 
 public section
@@ -90,20 +83,16 @@ theorem compactSpace_setOfPred_eq_zero [CompactSpace M] {b : M → B} {s : ∀ y
 variable (𝕜) in
 include 𝕜 in
 /-- **A section that is nonzero along a compact slice is nonzero on a tube around it.** Let `s`
-be a section of a topological vector bundle along a map `b : X × Y → B`, with `Y` a
-pseudometric space, `K ⊆ X` compact and `y : Y`. If `s` is continuous and nonzero at every point
-of `K ×ˢ {y}`, then there is `ε > 0` with `s (x, y') ≠ 0` for all `x ∈ K` and `dist y' y < ε`. -/
-theorem exists_pos_forall_dist_lt_ne_zero {X Y : Type*} [TopologicalSpace X]
-    [PseudoMetricSpace Y] {b : X × Y → B} {s : ∀ p, E (b p)} {K : Set X} (hK : IsCompact K)
-    {y : Y} (hs : ∀ x ∈ K, ContinuousAt (fun p ↦ (⟨b p, s p⟩ : TotalSpace F E)) (x, y))
+be a section of a topological vector bundle along a map `b : X × Y → B`, `K ⊆ X` compact and
+`y : Y`. If `s` is continuous and nonzero at every point of `K ×ˢ {y}`, then for every `y'` near
+`y`, `s (x, y') ≠ 0` for all `x ∈ K`. -/
+theorem eventually_forall_ne_zero {X Y : Type*} [TopologicalSpace X] [TopologicalSpace Y]
+    {b : X × Y → B} {s : ∀ p, E (b p)} {K : Set X} (hK : IsCompact K) {y : Y}
+    (hs : ∀ x ∈ K, ContinuousAt (fun p ↦ (⟨b p, s p⟩ : TotalSpace F E)) (x, y))
     (h : ∀ x ∈ K, s (x, y) ≠ 0) :
-    ∃ ε > 0, ∀ x ∈ K, ∀ y', dist y' y < ε → s (x, y') ≠ 0 := by
-  obtain ⟨ε, hε, hεU⟩ := hK.exists_prod_ball_subset (y := y) (U := interior {p | s p ≠ 0})
-    isOpen_interior fun p ⟨hp, hpy⟩ ↦ by
-      obtain ⟨x, y'⟩ := p
-      obtain rfl : y' = y := hpy
-      exact mem_interior_iff_mem_nhds.2 (eventually_ne_zero 𝕜 (hs x hp) (h x hp))
-  exact ⟨ε, hε, fun x hx y' hy' ↦ interior_subset (hεU ⟨hx, Metric.mem_ball.2 hy'⟩)⟩
+    ∀ᶠ y' in 𝓝 y, ∀ x ∈ K, s (x, y') ≠ 0 :=
+  hK.eventually_forall_of_forall_eventually (P := fun y' x ↦ s (x, y') ≠ 0) fun x hx ↦
+    continuous_swap.continuousAt.tendsto.eventually (eventually_ne_zero 𝕜 (hs x hx) (h x hx))
 
 end VectorBundle
 
