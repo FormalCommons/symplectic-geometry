@@ -5,7 +5,6 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import SymplecticGeometry.Geometry.Manifold.FiberBundle.FiberDiffeomorph
 public import SymplecticGeometry.Geometry.Manifold.FiberBundle.StructureGroup
 public import TauCeti.Geometry.Manifold.Orientation.Preserving
 import SymplecticGeometry.Geometry.Manifold.Orientation.Preserving
@@ -43,9 +42,6 @@ it at every point. The argument has three steps:
 
 ## Main results
 
-* `TauCeti.MapFiber.Atlas.HasStructureGroup.fiberDiffeomorph_mem_iff`: for atlases with
-  structure group `H`, the fibre map of a diffeomorphism over the base, read through any charts
-  over `b`, lies in `H` exactly when the one read through the charts at `b` does.
 * `HasStructureGroup.forall_isOrientationPreservingAt_or_forall_isOrientationReversingAt`:
   over a preconnected base, the fibre maps of a diffeomorphism over the base all preserve or all
   reverse the orientation of the fibre.
@@ -63,42 +59,6 @@ open Bundle Filter Set TauCeti.Manifold.Orientation
 open scoped Manifold Topology ContDiff
 
 namespace TauCeti.MapFiber.Atlas
-
-section StructureGroup
-
-variable {𝕜 : Type*} [NontriviallyNormedField 𝕜] {n : ℕ∞ω}
-  {EB : Type*} [NormedAddCommGroup EB] [NormedSpace 𝕜 EB] {HB : Type*} [TopologicalSpace HB]
-  {IB : ModelWithCorners 𝕜 EB HB} {B : Type*} [TopologicalSpace B] [ChartedSpace HB B]
-  {EF : Type*} [NormedAddCommGroup EF] [NormedSpace 𝕜 EF] {HF : Type*} [TopologicalSpace HF]
-  {IF : ModelWithCorners 𝕜 EF HF} {F : Type*} [TopologicalSpace F] [ChartedSpace HF F]
-  {EM : Type*} [NormedAddCommGroup EM] [NormedSpace 𝕜 EM] {HM : Type*} [TopologicalSpace HM]
-  {IM : ModelWithCorners 𝕜 EM HM} {M : Type*} [TopologicalSpace M] [ChartedSpace HM M]
-  {EM' : Type*} [NormedAddCommGroup EM'] [NormedSpace 𝕜 EM'] {HM' : Type*}
-  [TopologicalSpace HM'] {IM' : ModelWithCorners 𝕜 EM' HM'} {M' : Type*} [TopologicalSpace M']
-  [ChartedSpace HM' M'] {proj : M → B} {proj' : M' → B} {A : Atlas F proj} {A' : Atlas F proj'}
-  {H : Subgroup (F ≃ₘ^n⟮IF, IF⟯ F)}
-
-/-- **Chart independence of the fibre maps.** Let `A` and `A'` be `C^n` atlases with structure
-group `H`, and `Φ` a `C^n` diffeomorphism over the base. Over a point `b` of the base sets of
-`A.trivAt b₀` and `A'.trivAt b₁`, the fibre map of `Φ` read through these charts lies in `H` if
-and only if the one read through the charts at `b` does. -/
-theorem HasStructureGroup.fiberDiffeomorph_mem_iff (hH : A.HasStructureGroup H)
-    (hH' : A'.HasStructureGroup H) (hA : A.IsContMDiff n IB IF IM)
-    (hA' : A'.IsContMDiff n IB IF IM') (Φ : M ≃ₘ^n⟮IM, IM'⟯ M') (h : ∀ p, proj' (Φ p) = proj p)
-    {b₀ b₁ b : B} (hb₀ : b ∈ (A.trivAt b₀).baseSet) (hb₁ : b ∈ (A'.trivAt b₁).baseSet) :
-    (A.trivAt b₀).fiberDiffeomorph (A'.trivAt b₁) (hA.isContMDiff_trivAt b₀)
-        (hA'.isContMDiff_trivAt b₁) Φ h hb₀ hb₁ ∈ H ↔
-      (A.trivAt b).fiberDiffeomorph (A'.trivAt b) (hA.isContMDiff_trivAt b)
-        (hA'.isContMDiff_trivAt b) Φ h (A.mem_baseSet_trivAt b) (A'.mem_baseSet_trivAt b) ∈ H := by
-  rw [Trivialization.fiberDiffeomorph_eq_coordChangeDiffeomorph_trans (A.trivAt b) _
-      (hA.isContMDiff_trivAt b) _ Φ h (A.mem_baseSet_trivAt b) hb₁,
-    Trivialization.fiberDiffeomorph_eq_trans_coordChangeDiffeomorph (A.trivAt b)
-      (A'.trivAt b) _ (hA'.isContMDiff_trivAt b) Φ h _ (A'.mem_baseSet_trivAt b),
-    ← Diffeomorph.mul_def, ← Diffeomorph.mul_def,
-    H.mul_mem_cancel_right (hH.coordChangeDiffeomorph_mem hA hb₀ (A.mem_baseSet_trivAt b)),
-    H.mul_mem_cancel_left (hH'.coordChangeDiffeomorph_mem hA' (A'.mem_baseSet_trivAt b) hb₁)]
-
-end StructureGroup
 
 variable {n : ℕ∞ω}
   {EB : Type*} [NormedAddCommGroup EB] [NormedSpace ℝ EB] {HB : Type*} [TopologicalSpace HB]

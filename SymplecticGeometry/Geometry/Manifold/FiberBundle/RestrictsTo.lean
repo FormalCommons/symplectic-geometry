@@ -500,9 +500,9 @@ theorem restrictsTo_iff_forall_exists (hA : A.IsContMDiff ∞ IB IF IM)
       TauCeti.mpullback IF IM ((A.trivAt b).fiberInclusionMap hb') τ.val = σ.val := by
   refine ⟨fun h b' ↦ ⟨b', A.mem_baseSet_trivAt b', h _ _ _⟩, fun h b b' hb' ↦ ?_⟩
   obtain ⟨b₀, hb₀, h₀⟩ := h b'
-  obtain ⟨φ, hφ, hφe⟩ := hasStructureGroup_iff.1 hH b b₀ b' hb' hb₀
   exact Trivialization.mpullback_fiberInclusionMap_eq_of_mem_diffeomorphStabilizer
-    (hA.mdifferentiable_trivAt (by simp) b₀) hb' hb₀ hφ hφe h₀
+    (hA.mdifferentiable_trivAt (by simp) b₀) hb' hb₀ (hH.coordChangeDiffeomorph_mem hA hb' hb₀)
+    (Trivialization.coe_coordChangeDiffeomorph ..) h₀
 
 omit [IsManifold IM 1 M] in
 /-- **Fibre coordinates of charts with stabilizing coordinate changes.** For a smooth atlas whose
@@ -514,10 +514,10 @@ theorem mpullback_fiberInclusionMap_mpullback_snd_trivAt (hA : A.IsContMDiff ∞
     (hb₀ : b' ∈ (A.trivAt b₀).baseSet) (hb : b' ∈ (A.trivAt b).baseSet) :
     TauCeti.mpullback IF IM ((A.trivAt b).fiberInclusionMap hb)
       (TauCeti.mpullback IM IF (fun x ↦ (A.trivAt b₀ x).2) σ.val) = σ.val := by
-  obtain ⟨φ, hφ, hφe⟩ := hasStructureGroup_iff.1 hH b b₀ b' hb hb₀
   have he₀ := hA.mdifferentiable_trivAt (by simp) b₀
-  exact Trivialization.mpullback_fiberInclusionMap_eq_of_mem_diffeomorphStabilizer he₀ hb hb₀ hφ
-    hφe ((A.trivAt b₀).mpullback_fiberInclusionMap_mpullback_snd he₀ hb₀ σ.val)
+  exact Trivialization.mpullback_fiberInclusionMap_eq_of_mem_diffeomorphStabilizer he₀ hb hb₀
+    (hH.coordChangeDiffeomorph_mem hA hb hb₀) (Trivialization.coe_coordChangeDiffeomorph ..)
+    ((A.trivAt b₀).mpullback_fiberInclusionMap_mpullback_snd he₀ hb₀ σ.val)
 
 omit [IsManifold IM 1 M] in
 /-- **Fibre coordinates of two charts agree on vertical vectors.** For a smooth atlas whose
