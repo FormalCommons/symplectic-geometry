@@ -92,9 +92,8 @@ theorem map_tangentSpaceCast (S : ∀ x : M, Submodule 𝕜 (TangentSpace I x)) 
     (h : x = y) : (S x).map (tangentSpaceCast I x y : TangentSpace I x →ₗ[𝕜] TangentSpace I y) =
       S y := by
   subst h
-  ext v
-  simp only [Submodule.mem_map, LinearEquiv.coe_coe, ContinuousLinearEquiv.coe_toLinearEquiv,
-    tangentSpaceCast_apply, exists_eq_right]
+  rw [show (tangentSpaceCast I x x : TangentSpace I x →ₗ[𝕜] TangentSpace I x) = LinearMap.id from
+    LinearMap.ext (tangentSpaceCast_apply x x), Submodule.map_id]
 
 end tangentSpaceCast
 
