@@ -8,6 +8,7 @@ module
 public import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.ConvexShape.Basic
 public import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.Shape
 
+import SymplecticGeometry.Analysis.SpecialFunctions.Sqrt
 import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.CylinderLeaves.AssembledSigns
 import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.CylinderLeaves.AssembledStandard
 import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.CylinderLeaves.ConvexLeaves
@@ -265,16 +266,16 @@ theorem exists_shapeFoliation_cylinder {γ : ℝ} (hγ : 0 < γ) :
     hR₀eq (m := -64 * δ ^ 2 + η / 2) ⟨by linarith, by linarith⟩
   have hu₁η : -64 * δ ^ 2 + η ≤ u₁ := by linarith [huB.1, hu₁.1]
   have hu₁V : u_V ≤ u₁ := by linarith [huB.1, hu₁.1]
+  -- The bend radius, the curve and the leaf, written once.
+  let Rb : ℝ → ℝ := fun u ↦ if u ≤ -64 * δ ^ 2 + η / 2 then R₀ u
+    else smoothedMax w_R (R₀ u) (ψ u (5 * δ / 4) - a)
+  let q : ℝ → ℝ → ℝ := cylinderCurve w_Q c V Q (fun u R ↦
+    P (R - Rb u) + S (R - smoothedMax w_R C_L (Rb u + a + 6 * δ / 5)))
+  let ρ : ℝ → ℝ → ℝ := fun u R ↦ smoothedMin w
+    (if u ≤ -64 * δ ^ 2 + η then √(R ^ 2 - u) / 8
+      else max δ (leafOverR ψ δ (5 * δ / 4) u₃' u R)) (q u R)
   -- Past `u₁`, both `if`s of the leaf take their second branch.
-  have htop : ∀ u, u₁ ≤ u → ∀ R,
-      smoothedMin w
-        (if u ≤ -64 * δ ^ 2 + η then √(R ^ 2 - u) / 8
-          else max δ (leafOverR ψ δ (5 * δ / 4) u₃' u R))
-        (cylinderCurve w_Q c V Q (fun u R ↦
-          P (R - if u ≤ -64 * δ ^ 2 + η / 2 then R₀ u
-            else smoothedMax w_R (R₀ u) (ψ u (5 * δ / 4) - a)) +
-          S (R - smoothedMax w_R C_L ((if u ≤ -64 * δ ^ 2 + η / 2 then R₀ u
-            else smoothedMax w_R (R₀ u) (ψ u (5 * δ / 4) - a)) + a + 6 * δ / 5))) u R) =
+  have htop : ∀ u, u₁ ≤ u → ∀ R, ρ u R =
       smoothedMin w (max δ (leafOverR ψ δ (5 * δ / 4) u₃' u R))
         (cylinderCurve w_Q c V Q (fun u R ↦
           P (R - smoothedMax w_R (R₀ u) (ψ u (5 * δ / 4) - a)) +
@@ -282,25 +283,14 @@ theorem exists_shapeFoliation_cylinder {γ : ℝ} (hγ : 0 < γ) :
             6 * δ / 5))) u R) := fun u hu R ↦ by
     have h₁ : ¬u ≤ -64 * δ ^ 2 + η := by linarith [huB.1, hu₁.1]
     have h₂ : ¬u ≤ -64 * δ ^ 2 + η / 2 := by linarith
-    simp only [h₁, ↓reduceIte]
+    simp only [ρ, q, Rb, h₁, ↓reduceIte]
     exact congrArg (smoothedMin w _)
       (congrFun (cylinderCurve_congr (by simp only [h₂, ↓reduceIte])) R)
-  refine ⟨u₄, hu₄, by linarith, η / 3, by positivity, σ, hσ, fun u R ↦ smoothedMin w
-      (if u ≤ -64 * δ ^ 2 + η then √(R ^ 2 - u) / 8
-        else max δ (leafOverR ψ δ (5 * δ / 4) u₃' u R))
-      (cylinderCurve w_Q c V Q (fun u R ↦
-        P (R - if u ≤ -64 * δ ^ 2 + η / 2 then R₀ u
-          else smoothedMax w_R (R₀ u) (ψ u (5 * δ / 4) - a)) +
-        S (R - smoothedMax w_R C_L ((if u ≤ -64 * δ ^ 2 + η / 2 then R₀ u
-          else smoothedMax w_R (R₀ u) (ψ u (5 * δ / 4) - a)) + a + 6 * δ / 5))) u R), T,
+  refine ⟨u₄, hu₄, by linarith, η / 3, by positivity, σ, hσ, ρ, T,
     ?_, fun u hu R hR ↦ ⟨?_, ?_, ?_⟩, hTs, hρT, hT, fun u hu R hR ↦ ?_,
     fun u hu R hR h ↦ ?_, ⟨u₁, hu₁.2, fun u hu R hR ↦ ?_⟩, ?_⟩
   · -- Smoothness, from that across the switch at `u₀ + η`.
-    have hq : ContDiff ℝ ∞ fun p : ℝ × ℝ ↦ cylinderCurve w_Q c V Q (fun u R ↦
-        P (R - if u ≤ -64 * δ ^ 2 + η / 2 then R₀ u
-          else smoothedMax w_R (R₀ u) (ψ u (5 * δ / 4) - a)) +
-        S (R - smoothedMax w_R C_L ((if u ≤ -64 * δ ^ 2 + η / 2 then R₀ u
-          else smoothedMax w_R (R₀ u) (ψ u (5 * δ / 4) - a)) + a + 6 * δ / 5))) p.1 p.2 :=
+    have hq : ContDiff ℝ ∞ fun p : ℝ × ℝ ↦ q p.1 p.2 :=
       contDiff_cylinderCurve w_Q hcs hVs hQs
         ((hPs.comp (contDiff_snd.sub (hRp.comp contDiff_fst))).add
           (hSs.comp (contDiff_snd.sub (hRs.comp contDiff_fst))))
@@ -315,12 +305,8 @@ theorem exists_shapeFoliation_cylinder {γ : ℝ} (hγ : 0 < γ) :
       (prod_mono (fun x hx ↦ lt_of_le_of_lt hx.2 hu₄₂) (subset_univ _))
     · rw [ite_eq_right (show ¬u ≤ -64 * δ ^ 2 + η / 2 by linarith)]
       exact (hR₀I u).1.trans (le_smoothedMax_left hw_R₀ _ _)
-    · have hstd : (fun r ↦ √(64 * r ^ 2 + u)) =ᶠ[atTop] ψ u :=
-        (eventually_ge_atTop γ).mono fun r hr ↦ (hψ₆ u hu.1.le r hr).symm
-      exact Tendsto.congr' hstd (Real.tendsto_sqrt_atTop.comp (tendsto_atTop_add_const_right _ u
-        ((tendsto_pow_atTop two_ne_zero).const_mul_atTop (by norm_num))))
-    · rw [ite_eq_right (show ¬u ≤ -64 * δ ^ 2 + η / 2 by linarith [hu.1])]
-      linarith [le_smoothedMax_right hw_R₀ (R₀ u) (ψ u (5 * δ / 4) - a)]
+    · exact Real.tendsto_atTop_of_eq_sqrt_mul_sq_add (by norm_num) (hψ₆ u hu.1.le)
+    · exact apply_le_ite_bendRadius_add hw_R₀ (by linarith [hu.1])
     · rw [hkeep u hu.2]
       exact hvstd u ⟨hu.1.le, by linarith [hu.2]⟩ r hr
   · exact isConvexShapeOverRAt_smoothedMin_ite_cylinderCurve_of_cylinderLeafData hδ hχ₂ hχ₅ hχ₆
@@ -347,12 +333,10 @@ theorem exists_shapeFoliation_cylinder {γ : ℝ} (hγ : 0 < γ) :
       ⟨hu_V, hu_VT, hu_T⟩ hQs hQ0 hdQ hdQ₁ hdQ₂ hQq hQ₃ hQ₀ hPs hP0 hPm hP₀ hdP hdPa ha₀ haδ
       hPa' hPa hSs hS0 hdS hdSI hS₀ hR₀V hR₀T hR₀I hR₀eq hcδ hcw hVI hVη hV0
       ⟨hu.1, lt_of_le_of_lt hu.2 hu₄₂⟩ hR h
-  · simp only
-    rw [htop u hu.1 R, htop u hu.1 0]
+  · rw [htop u hu.1 R, htop u hu.1 0]
     exact smoothedMin_max_leafOverR_eq_apply_zero_of_cylinderLeafData hχ₁₁ hu₁η hu₁V hht₂ hw₀
       hwδ hw_Q₀ hw_R₀ hQ₀ hP0 haδ hS0 hcδ hV0 hu.1 hR
-  · simp only
-    rw [htop 1 hu₁.2.le 0]
+  · rw [htop 1 hu₁.2.le 0]
     exact smoothedMin_max_leafOverR_one_zero_lt_of_cylinderLeafData hχ₁₁ hu₁η hu₁V hu₁.2.le
       hht₂ hw₀ hwδ hw_Q₀ hw_R₀ hQ₀ hP0 haδ hS0 hcδ hV0
 
