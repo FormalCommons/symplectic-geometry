@@ -38,7 +38,7 @@ base-point correction by `C * (r + k ^ (-1/2))`, and
 which bounds a critical-point correction by `C * (r + k ^ (-1/2) / r + ‖c‖ / r ^ 2)`, through
 `SymplecticGeometry.RescaledUnitaryCharts.jetNorm_sum_le_of_pairwiseDisjoint`. For the `2`-jet
 bound: by
-`RescaledUnitaryCharts.IsAsymptoticallyHolomorphic.exists_eventually_norm_chart_symm_le_of_eq_zero`
+`SymplecticGeometry.RescaledUnitaryCharts.exists_eventually_norm_chart_symm_le_of_eq_zero_prod`
 (in `AsymptoticallyHolomorphic/ZeroDistance.lean`), the norm of `s₀ k` is below `η / 4` on
 the closed base balls for `r` small. So a point `y` with `η / 4 ≤ ‖s₀ k y‖` lies outside every
 closed base ball, where the base-point corrections have zero jets
@@ -100,7 +100,7 @@ private theorem exists_jetNorm_sum_fst_le [T2Space M] [I.Boundaryless] [FiniteDi
     IsAsymptoticallyHolomorphic.exists_jetNorm_criticalPointCorrection_le D hg hJ hα hρ₀ hη
       (s := fun k y ↦ (s₀ k y).swap) hs₁ hs₀
   obtain ⟨A, -, hA⟩ :=
-    hs₀.exists_eventually_norm_chart_symm_le_of_eq_zero D hg hJ hα hρ₀ hs₁
+    exists_eventually_norm_chart_symm_le_of_eq_zero_prod D hg hJ hα hρ₀ hs₀ hs₁
   set K := max 1 (max C₁ (max C₂ A))
   have hK1 : 1 ≤ K := by simp [K]
   have hC₁K : C₁ ≤ K := by simp [K]
