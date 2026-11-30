@@ -2759,7 +2759,17 @@ containing `ι '' closedBall 0 1`:
     lemma is used, the relative speed `-∂(log ρ)/∂u` at which the label
     moves the leaf varies by at most a power of `γ`. A change of label
     `u ↦ φ u` multiplies that speed by one constant on each leaf, so it
-    is a property of the family, not of its parametrization.
+    is a property of the family, not of its parametrization. The second
+    product of the condition reduces to the first: `c` is the slope
+    `dt/ds` of the leaf, so over `R`, with `s = R ^ 2` and
+    `t = ρ ^ 2`, `√s * |c| + √t = r * (1 + |ρ'|)`, and over `r`, with
+    `s = χ ^ 2` and `t = r ^ 2`, it is `r * (1 + 1 / χ')`. Hence
+    `Hₜ * (√s * |c| + √t) ^ 2` is `t * Hₜ * (1 + |ρ'|) ^ 2`, or
+    `t * Hₜ * (1 + 1 / χ') ^ 2`, and it varies by at most a power of
+    `γ` along a level once `t * Hₜ` does and `|ρ'|`, or `1 / χ'`, is
+    at most a power of `1 / γ` wherever the tangency lemma is used.
+    That bound matters on the linear pieces of slope `d` and on the
+    standard part near `t = γ ^ 2`.
   - *Why not route (a).* The families of 14d5 move their leaves by
     shifts near the cylinder: in the proof of
     `exists_convexShapeFamily_struweShape_sqrt` the leaf `ℓ ≥ C * δ` is
@@ -2793,16 +2803,30 @@ containing `ι '' closedBall 0 1`:
     with the label at a relative speed within a power of `γ` of
     `1 / (128 * γ ^ 2)`, the speed on its standard part at `r = γ`.
     Shifts cannot do this near a cylinder of radius `r₀ ≪ γ`. Dilations
-    can: `(s, t) ↦ (λ * s, λ * t)` leaves `IsShapeLevelMarginAt`
-    unchanged, `struweShape_eq_mul_struweShape_one` writes the Struwe
-    shapes at every `δ` as dilations of those at `δ = 1`, and a
-    cylinder `t = ρ ^ 2` moved by `ρ ↦ λ * ρ` has speed
-    `-∂(log λ)/∂u` whatever its radius. So the turns of the leaves are
-    labelled by their logarithmic radius, each leaf with its own `δ`,
-    and a speed of order `1 / γ ^ 2` over a range of labels of length
-    about one spreads the turns over radii from `γ` down to
-    `exp (-c / γ ^ 2)`, as step 3 asks. #12159 gives the
-    statements and checks the condition on each piece.
+    do it near the cylinder: `(s, t) ↦ (λ * s, λ * t)` leaves
+    `IsShapeLevelMarginAt` unchanged,
+    `struweShape_eq_mul_struweShape_one` writes the Struwe shapes at
+    every `δ` as dilations of those at `δ = 1`, and a cylinder
+    `t = ρ ^ 2` moved by `ρ ↦ λ * ρ` has speed `-∂(log λ)/∂u` whatever
+    its radius. So the turns of the leaves are labelled by their
+    logarithmic radius, each leaf with its own `δ`, and a speed of
+    order `1 / γ ^ 2` over a range of labels of length about one spreads
+    the turns over radii from `γ` down to `exp (-c / γ ^ 2)`, as step 3
+    asks. A dilation alone does not serve the whole leaf. For a leaf
+    `r = ρ₀ R` with log-slope `e = R * ρ₀' / ρ₀`, dilating it by `λ u`
+    gives the speed `-∂(log λ)/∂u * (1 - e)`. The cylinder has `e = 0`,
+    the standard leaf `√(R ^ 2 - u) / 8` has `e = R ^ 2 / (R ^ 2 - u)`,
+    above `1` for `0 < u`, so every leaf crosses `e = 1`, where its
+    tangent passes through the origin, on its Struwe piece, near
+    `r = δ` when the constant `c` of `struweShape δ K c` is about
+    `7 * δ`. There a dilation does not move the leaf, and beyond that
+    point it moves the leaf against the motion of its cylinder.
+    So the turn family adds a second motion near that point: a shift
+    on top of the dilation, a ratio `c / δ` that varies with the label,
+    or a shape that varies with it. #12159 gives the statements and
+    checks the condition on each piece, and checks at that point both
+    the strict sign of the label derivative and the density condition,
+    where `t * Hₜ` is unbounded if the speed vanishes.
   - *Size and reuse.* Route (a) works through about 17k lines
     (`ShapeFoliation/`, `CylinderLeaves/`, `BridgeLeaf/`,
     `CutoffLeaf.lean`, `ShapeFamily.lean`), and the strengthened
@@ -2846,9 +2870,9 @@ containing `ι '' closedBall 0 1`:
     turn up by an explicit profile over `R`, and the over-`R` join of
     #12158 hands them over to the Struwe piece at radii above that
     `δ`. There `isShapeLevelMarginAt_struweShape_of_le_of_mem_Ioc`
-    gives the Struwe piece its margin. As each leaf has its own `δ`,
-    the cylinders of different leaves are different, and the leaves
-    are disjoint.
+    gives the Struwe piece its margin. The leaves are disjoint because
+    the label derivative has one strict sign, which #12159 proves
+    (above); distinct radii `δ` alone do not give it.
   - *Statements with quantitative content today*:
     `min_le_deriv_smoothedMax_div_sub_one_div` and
     `min_le_iteratedDeriv_two_smoothedMax_add_pow_three_div_sub_one_div`
@@ -2887,7 +2911,10 @@ containing `ι '' closedBall 0 1`:
     `k`, `m` only, and bounds only for `γ ∈ Ioo 0 γ₁`. For each leaf
     in `H γ`, `IsShapeLevelMarginAt ε` with `ε ≥ c * γ ^ N` and the
     `Λ` of #12115 at most a power of `1 / γ`, wherever the tangency
-    lemma is used. The density condition in the form above. For the
+    lemma is used. The density condition in the form above, and a bound
+    on `|ρ'|` over `R`, or on `1 / χ'` over `r`, by a power of `1 / γ`
+    wherever the tangency lemma is used, which gives the second product
+    of the condition. For the
     assembly (#12117): a family smooth in `(u, R)` with label
     derivative of one strict sign, as `exists_contDiff_shapeLevel`
     asks, so that `Ψ` and then `g ∘ Ψ` are smooth on all of `V`. A
