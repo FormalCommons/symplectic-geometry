@@ -62,8 +62,6 @@ a `2`-form `β` with compact support in the base set of that chart. Neither form
   on the fibres of one chart, and `β` is a `q`-form on `B` with `q` at least the dimension of
   `B`, then the pull-back of `η ∧ proj^* β` along `(u, y) ↦ e⁻¹ (u, y)` on `U × F` is
   `pr₂^* σ ∧ pr₁^* (β|_U)`.
-* `TauCeti.integralTopForm_wedge_mpullback_fst_mpullback_subtypeVal_snd`: for `β` with compact
-  support in an open set `U` of `B`, `∫_{U × F} pr₁^* (β|_U) ∧ pr₂^* θ = (∫_B β) (∫_F θ)`.
 * `TauCeti.MapFiber.Atlas.IsContMDiff.integralTopForm_wedge_mpullback_of_tsupport_subset`:
   `∫_M η ∧ proj^* β = (∫_F σ) (∫_B β)` for `η` restricting to `σ` on the fibres of one chart and
   `β` supported in its base set.
@@ -86,8 +84,9 @@ sphere, with its homotopy step replaced by a pointwise one. Over the base set of
 with `proj^* β` only sees the values of `η` on vertical vectors
 (`TauCeti.MapFiber.Atlas.wedge_mpullback_apply_eq_of_mpullback_fiberInclusionMap_eq`), and there
 `η` agrees with the pull-back of `σ` along the fibre coordinate of the chart. Through the chart the
-integral becomes one of `pr₁^* γ ∧ pr₂^* σ` over a product, which splits by
-`TauCeti.integralTopForm_wedge_mpullback_fst_snd`.
+integral becomes one of `pr₁^* γ ∧ pr₂^* σ` over a product with `γ` the restriction of `β`, which
+splits by `TauCeti.integralTopForm_wedge_mpullback_fst_mpullback_subtypeVal_snd`
+(`Geometry/Manifold/DifferentialForm/Integration/Prod.lean`).
 
 ## References
 
@@ -321,34 +320,6 @@ theorem MapFiber.Atlas.mpullback_symm_val_prod_wedge_mpullback (hA : A.IsContMDi
 variable [IB.Boundaryless] [T2Space B] [FiniteDimensional ℝ EF] [IF.Boundaryless] [T2Space F]
   [CompactSpace F] [FiniteDimensional ℝ EM]
 
-/-- **Integrals over `U × F` of a product form, with the base factor restricted from `B`.** Let
-`U` be an open set of `B`, oriented as a subset of `(B, oB)`, and `F` compact and oriented by
-`oF`. For an `m`-form `β` on `B` with compact support in `U`, with restriction `β|_U` to `U`, and
-an `n`-form `θ` on `F`, `∫_{U × F} pr₁^* (β|_U) ∧ pr₂^* θ = (∫_B β) (∫_F θ)`. -/
-theorem integralTopForm_wedge_mpullback_fst_mpullback_subtypeVal_snd {m n : ℕ}
-    (oB : Manifold.Orientation IB B (Fin m)) (oF : Manifold.Orientation IF F (Fin n))
-    {U : TopologicalSpace.Opens B} {β : SmoothForm IB B ℝ m}
-    (hβc : IsCompact (tsupport (α := EB [⋀^Fin m]→L[ℝ] ℝ) β.val))
-    (hβU : tsupport (α := EB [⋀^Fin m]→L[ℝ] ℝ) β.val ⊆ U) (θ : SmoothForm IF F ℝ n) :
-    integralTopForm ((oB.restrict U).prod oF)
-        (RoughForm.wedge (mpullback (IB.prod IF) IB (Prod.fst : U × F → U)
-          (SmoothForm.mpullback (Subtype.val : U → B) contMDiff_subtypeVal β).val)
-          (mpullback (IB.prod IF) IF Prod.snd θ.val)) =
-      integralTopForm oB β.val * integralTopForm oF θ.val := by
-  have hrange : range (Subtype.val : U → B) = U := Subtype.range_coe
-  set γ := SmoothForm.mpullback (Subtype.val : U → B) contMDiff_subtypeVal β
-  have hγc : IsCompact (tsupport (α := EB [⋀^Fin m]→L[ℝ] ℝ) γ.val) := by
-    refine (U.isOpen.isOpenEmbedding_subtypeVal.isInducing.isCompact_preimage' hβc
-      (hβU.trans hrange.ge)).of_isClosed_subset (isClosed_tsupport _) ?_
-    rw [SmoothForm.coe_mpullback]
-    exact RoughForm.tsupport_mpullback_subset_preimage continuous_subtypeVal β.val
-  rw [integralTopForm_wedge_mpullback_fst_snd (oB.restrict U) oF (γ.isSmoothForm.of_le bot_le)
-      (θ.isSmoothForm.of_le bot_le) hγc (isClosed_tsupport _).isCompact,
-    SmoothForm.coe_mpullback,
-    Topology.IsOpenEmbedding.integralTopForm_mpullback_of_isOrientationPreservingAt
-      (f := (Subtype.val : U → B)) U.isOpen.isOpenEmbedding_subtypeVal
-      (Manifold.Orientation.isOrientationPreservingAt_restrict oB U) (hβU.trans hrange.ge)]
-
 /-- **The integral of `η ∧ proj^* β` over one chart.** Let `e = A.trivAt x` be a chart of a
 smooth atlas of `proj : M → B`, over a boundaryless surface `B` oriented by `oB`, with compact
 boundaryless model fibre `F` oriented by `oF`, and let `oM` be an orientation of `M` that `e`
@@ -391,8 +362,8 @@ theorem MapFiber.Atlas.IsContMDiff.integralTopForm_wedge_mpullback_of_tsupport_s
     (SmoothForm.mpullback (I := IB.prod IF) Prod.snd contMDiff_snd σ)
     (SmoothForm.mpullback (I := IB.prod IF) Prod.fst contMDiff_fst γ))
   simp only [SmoothForm.coe_wedge, SmoothForm.coe_mpullback] at hswap
-  rw [hswap, integralTopForm_wedge_mpullback_fst_mpullback_subtypeVal_snd oB oF hβc hβe σ,
-    mul_comm]
+  rw [hswap, integralTopForm_wedge_mpullback_fst_mpullback_subtypeVal_snd oB oF hβc hβe
+    (σ.isSmoothForm.of_le bot_le) (isClosed_tsupport _).isCompact, mul_comm]
 
 end WedgeMpullback
 
