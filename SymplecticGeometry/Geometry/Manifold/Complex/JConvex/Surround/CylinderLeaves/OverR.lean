@@ -629,7 +629,7 @@ theorem max_leafOverR_eventuallyEq_left {n : WithTop ℕ∞} (hn : n ≠ 0) (hδ
     (fun u' ↦ max δ (leafOverR ψ δ rₐ u₃' u' R)) =ᶠ[𝓝 u]
       fun u' ↦ leafOverR ψ δ rₐ u₃' u' R :=
   (max_leafOverR_eventuallyEq hn hδ hconv hR hx hs).comp_tendsto
-    ((continuous_id.prodMk continuous_const).tendsto' u (u, R) rfl)
+    ((Continuous.prodMk_left R).tendsto u)
 
 /-- **The clamped leaves over `R` decrease in `u`.** Under the hypotheses of
 `max_leafOverR_eventuallyEq`, if moreover `∂ψ/∂u > 0` at `(u, r)`, `r` the radius of the leaf

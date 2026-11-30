@@ -492,8 +492,7 @@ quantity is not stable where it vanishes. So the global step uses the cut-off
 quantity
 `D.quotientDelCutQuantity ε k s y = min (ε / 16) (max (max (ε - ‖s y‖) (‖s y‖ - 3 * ‖(s y).1‖)) (D.quotientDelTransversalityQuantity k s y))`,
 with `abs_quotientDelCutQuantity_add_sub_le_jetNorm`: it moves by at most
-`C` times the `2`-jet norms of `t` everywhere, for those norms below a
-constant times `ε`. The first two terms are at least `ε / 8` where `‖s y‖ < ε / 2`
+`C` times the `2`-jet norms of `t` everywhere. The first two terms are at least `ε / 8` where `‖s y‖ < ε / 2`
 or `‖(s y).1‖ < ‖s y‖ / 4`, and move by at most `4` times the `0`-jet of `t`;
 elsewhere the denominator is at least `ε / 8` and the previous lemma
 applies. A lower bound `b ≤ ε / 16` on the cut-off quantity gives
