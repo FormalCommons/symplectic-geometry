@@ -6,7 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Symplectic.Lefschetz.Perturbation.BasePoint
-public import SymplecticGeometry.Geometry.Symplectic.Lefschetz.Perturbation.CriticalPoint
+public import SymplecticGeometry.Geometry.Symplectic.Lefschetz.Perturbation.CriticalPoint.Chart
 public import SymplecticGeometry.Geometry.Symplectic.Lefschetz.Perturbation.DisjointBalls
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.CauchyRiemann.Trivial
 
