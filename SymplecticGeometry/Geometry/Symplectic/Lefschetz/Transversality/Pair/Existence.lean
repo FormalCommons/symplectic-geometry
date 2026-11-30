@@ -152,9 +152,9 @@ private theorem exists_forall_le_pairTransversalityQuantity_of_coloring [∀ y, 
   obtain ⟨w, hw, hlow⟩ := exists_forall_le_sub_sum_of_coloring (D.affinePeakSectionPair k)
     (pairTransversalityQuantity J α k)
     (fun x ↦ (D.chart k x).symm '' closedBall 0 1)
-    (fun T ↦ ∀ x ∈ T, ∀ x' ∈ T, x ≠ x' → R ≤ rescaledDist I k x x') c
+    (fun x x' ↦ R ≤ rescaledDist I k x x') c
     (u₀ := fun y ↦ (s y, s y)) (e := fun j ↦ C₁ * δ j) hδ0 (fun j _ ↦ hold j) hnew
-    (fun j _ ↦ Finset.forall_mem_filter_val_eq_of_forall_eq hsep j)
+    hsep
     (fun j hj T hT hsepT U hUS w hw ↦ by
       have hw1 (x : M) (hx : x ∈ U) (i : Fin 2) : ‖EuclideanSpace.row ℂ i (w x)‖ ≤ 1 :=
         (EuclideanSpace.norm_row_apply_le ℂ i (w x)).trans

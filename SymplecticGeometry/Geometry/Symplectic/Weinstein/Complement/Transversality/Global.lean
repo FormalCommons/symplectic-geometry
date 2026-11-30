@@ -241,12 +241,12 @@ theorem IsUniformlyTransverse.exists_isUniformlyTransverseDel [CompactSpace M] [
         exact ⟨hU.1, (D.dbarJetNorm_mono k _ y (by norm_num : 2 ≤ 3)).trans hU.2⟩
       obtain ⟨w, hw, hlow⟩ := exists_forall_le_sub_sum_of_coloring (D.quadraticPeakSection k)
         (D.delTransversalityQuantity k) (fun x ↦ (D.chart k x).symm '' closedBall 0 r₁)
-        (fun T ↦ ∀ x ∈ T, ∀ x' ∈ T, x ≠ x' → R ≤ rescaledDist I k x x') col (u₀ := s₀ k)
+        (fun x x' ↦ R ≤ rescaledDist I k x x') col (u₀ := s₀ k)
         (e := fun j ↦ C₁ * δ j)
         (a := fun j ↦ δ j / Real.log (1 / δ j) ^ p / 4 - C₂ * δ j * Real.exp (-c₂ * R ^ 2))
         (fun j ↦ (hδ j).1) (fun j _ ↦ by linarith [hold' j C₁ (le_max_left _ _)])
         (fun j hj ↦ hnew j (Nat.lt_ceil.1 (hj.trans_le hN)))
-        (fun j _ ↦ Finset.forall_mem_filter_val_eq_of_forall_eq hc j)
+        hc
         fun j hj T hT hsepT U hU w hw ↦
           have hw1 : ∀ x ∈ U, ‖w x‖ ≤ 1 := fun x hx ↦ (hw x hx).trans (hδ _).2.2
           let ⟨w', hw', hT', hall⟩ := hcorr j hj T hT hsepT _ (fun y ↦ (hs U hU w hw1 y).1)
