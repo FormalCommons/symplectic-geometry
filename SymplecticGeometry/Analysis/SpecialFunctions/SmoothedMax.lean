@@ -145,7 +145,7 @@ two strictly plurisubharmonic functions is strictly plurisubharmonic.
   function has slope at least `1` (`one_le_deriv_ite_smoothedMax`), a nonnegative second
   derivative (`iteratedDeriv_two_ite_smoothedMax_nonneg`), and is an order isomorphism of `ℝ`
   with `Cⁿ` inverse (`exists_orderIso_ite_smoothedMax`). It is the identity up to any `x₀` with
-  `g x₀ + δ ≤ x₀` (`ite_smoothedMax_eq_self`), and `g` from any `x₁ > c` with `x₁ + δ ≤ g x₁`
+  `g x₀ + δ ≤ x₀` (`ite_smoothedMax_eq_left`), and `g` from any `x₁ > c` with `x₁ + δ ≤ g x₁`
   on (`ite_smoothedMax_eq_right`).
 
 ## References
@@ -1385,13 +1385,13 @@ theorem ite_smoothedMax_eventuallyEq {x : ℝ} (hx : c < x) :
 
 /-- If `g` is convex on `[c, ∞)` with `g c + δ ≤ c` and `g x₀ + δ ≤ x₀`, then the function equal
 to `smoothedMax δ x (g x)` for `x > c` and to `x` for `x ≤ c` is the identity on `(-∞, x₀]`. -/
-theorem ite_smoothedMax_eq_self (hδ : 0 < δ) (hg : ConvexOn ℝ (Ici c) g) (hc : g c + δ ≤ c)
+theorem ite_smoothedMax_eq_left (hδ : 0 < δ) (hg : ConvexOn ℝ (Ici c) g) (hc : g c + δ ≤ c)
     {x₀ x : ℝ} (hx₀ : g x₀ + δ ≤ x₀) (hx : x ≤ x₀) :
     (if c < x then smoothedMax δ x (g x) else x) = x := by
   split_ifs with hcx
   · refine smoothedMax_eq_left hδ ?_
-    have h := (hg.sub (concaveOn_id (convex_Ici c))).le_on_segment self_mem_Ici
-      (mem_Ici.2 (hcx.le.trans hx)) (by rw [segment_eq_Icc (hcx.le.trans hx)]; exact ⟨hcx.le, hx⟩)
+    have h := (hg.sub (concaveOn_id (convex_Ici c))).le_max_of_mem_Icc self_mem_Ici
+      (mem_Ici.2 (hcx.le.trans hx)) ⟨hcx.le, hx⟩
     simp only [Pi.sub_apply, id, le_max_iff] at h
     rcases h with h | h <;> linarith
   · rfl
@@ -1404,11 +1404,10 @@ theorem ite_smoothedMax_eq_right (hδ : 0 < δ) (hg : ConvexOn ℝ (Ici c) g) (h
     (if c < x then smoothedMax δ x (g x) else x) = g x := by
   simp only [hcx₁.trans_le hx, ↓reduceIte]
   refine smoothedMax_eq_right hδ ?_
-  have h := (hg.sub (concaveOn_id (convex_Ici c))).le_on_segment self_mem_Ici
-    (mem_Ici.2 (hcx₁.le.trans hx)) (by
-      rw [segment_eq_Icc (hcx₁.le.trans hx)]; exact ⟨hcx₁.le, hx⟩)
-  simp only [Pi.sub_apply, id, le_max_iff] at h
-  rcases h with h | h <;> linarith
+  have h := (hg.sub (concaveOn_id (convex_Ici c))).le_right_of_left_le'' self_mem_Ici
+    (mem_Ici.2 (hcx₁.le.trans hx)) hcx₁ hx (by simp only [Pi.sub_apply, id]; linarith)
+  simp only [Pi.sub_apply, id] at h
+  linarith
 
 /-- If `g` is `Cⁿ` and `g c + δ < c`, then the function equal to `smoothedMax δ x (g x)` for
 `x > c` and to `x` for `x ≤ c` is `Cⁿ`. -/

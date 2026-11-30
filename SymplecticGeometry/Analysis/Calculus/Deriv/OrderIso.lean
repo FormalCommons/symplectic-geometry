@@ -19,8 +19,12 @@ A `Cⁿ` function `f : ℝ → ℝ`, `n ≠ 0`, with positive derivative everywh
 (`ContDiff.exists_orderIso_eq_contDiff_symm`). It is strictly increasing by the mean value
 theorem and onto by the intermediate value theorem, so `StrictMono.orderIsoOfSurjective` makes it
 an order isomorphism, and the inverse function theorem `Homeomorph.contDiff_symm_deriv` makes its
-inverse `Cⁿ`. Tau Ceti builds such inverses inline in the same way, for instance in the proof of
-`TauCeti.contractibleSpace_nhdsFixingSubgroup_Icc`.
+inverse `Cⁿ`.
+
+The proof adapts that of the private lemma `exists_orderIso_speed_eq_div` of Tau Ceti, in
+`TauCeti/Geometry/Manifold/Riemannian/PositiveScalarCurvature/Bending/Reparametrization.lean`,
+and the statement has the shape of the private lemma `exists_orderIso_straightenReal` of Tau Ceti,
+in `TauCeti/Geometry/Diffeomorphism/Interval.lean`.
 -/
 
 public section
