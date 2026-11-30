@@ -165,8 +165,24 @@ These preserve the norms, and over `x` their coordinate changes are those of the
 `unitVectorsAtlas` of the pull-back is smooth
 (`SymplecticGeometry.flatSphereBundle.pullback.isContMDiff_unitVectorsAtlas`) with structure group
 `diffPlus` (`SymplecticGeometry.flatSphereBundle.pullback.hasStructureGroup_unitVectorsAtlas`).
-Examples at
-the end of the file apply `SymplecticGeometry.verticalChernNumber` and the classification to it.
+Examples apply `SymplecticGeometry.verticalChernNumber` and the classification to it.
+
+The unit section pulls back to the smooth section `f^*ŝ`
+(`SymplecticGeometry.flatSphereBundle.pullback.unitSection`,
+`SymplecticGeometry.flatSphereBundle.pullback.contMDiff_unitSection`), the normalization of
+`x ↦ s (f x)`, whose vector at `x` is `ŝ (f x)`. The fibre of `f *ᵖ ŝ^⊥` over `x` is then the
+orthogonal complement of that vector
+(`SymplecticGeometry.flatSphereBundle.pullback.unitSectionOrthogonalEquiv`), so the same steps as
+over the torus identify it with the vertical space at `f^*ŝ x`
+(`SymplecticGeometry.flatSphereBundle.pullback.unitSectionVerticalEquiv`), smoothly in `x`
+(`SymplecticGeometry.flatSphereBundle.pullback.contMDiff_unitSectionVerticalEquiv`). Here the
+general statement of `SphereBundle/Vertical.lean` is read through the identity from the pull-back
+structure of `f *ᵖ ŝ^⊥` to its structure as a subbundle of `f *ᵖ ℝ³`, smooth since both include
+smoothly in `f *ᵖ ℝ³` (Tau Ceti's `Bundle.Pullback.contMDiff_fiberwise`). With the pulled-back
+form `f^* ω` of `SymplecticGeometry.flatUnitSOrthogonalForm` and
+`SymplecticGeometry.Bundle.symplecticChernNumber_pullback`, the vertical Chern number along
+`f^*ŝ` is congruent modulo `2` to `deg f` times the first Chern number of `ŝ^⊥` with
+`w ↦ ŝ × w` (`SymplecticGeometry.flatSphereBundle.pullback.verticalChernNumber_unitSection_modEq`).
 
 ## References
 
@@ -852,12 +868,12 @@ theorem contMDiff_flatUnitSOrthogonalVerticalEquiv
 
 end Vertical
 
+/-- The model `ℝ²` of `ŝ^⊥` has twice the complex dimension of `ℂ`. -/
+local instance : Fact (finrank ℝ (Fin 2 → ℝ) = 2 * finrank ℂ ℂ) := ⟨by simp⟩
+
 section ChernNumber
 
 open scoped TauCeti.ComplexManifold
-
-/-- The model `ℝ²` of `ŝ^⊥` has twice the complex dimension of `ℂ`. -/
-local instance : Fact (finrank ℝ (Fin 2 → ℝ) = 2 * finrank ℂ ℂ) := ⟨by simp⟩
 
 /-- For every smooth two-form `Ω` on `ŝ^⊥` that tames the complex structure `w ↦ ŝ × w`, the first
 Chern number of the symplectic bundle `(ŝ^⊥, Ω)` is that of `ŝ^⊥` with `w ↦ ŝ × w`, for the
@@ -1026,6 +1042,183 @@ example :
           ∀ y, ruledSurface.proj S (Φ y) = UnitVectors.proj y) :=
   exists_diffeomorph_prod_xor_ruledSurface (isContMDiff_unitVectorsAtlas f)
     (hasStructureGroup_unitVectorsAtlas f)
+
+/-! ### The pulled-back unit section and its vertical bundle -/
+
+/-- The pull-back `f^*ŝ` of the unit section: over `x`, the unit vector `ŝ (f x)` of the fibre of
+the flat bundle over `f x`, as the normalization of the pulled-back section `x ↦ s (f x)`. -/
+noncomputable def unitSection : S → pullback f :=
+  UnitVectors.normalizedSection (EuclideanSpace ℝ (Fin 3))
+    (V := (f : S → torus) *ᵖ flatVectorBundleCore.Fiber)
+    (fun x ↦ (flatSectionS (f x) : ((f : S → torus) *ᵖ flatVectorBundleCore.Fiber) x))
+    fun x ↦ flatSectionS_ne_zero (f x)
+
+/-- `f^*ŝ` is the normalization of the pulled-back section `x ↦ s (f x)`. -/
+theorem unitSection_def :
+    unitSection f = UnitVectors.normalizedSection (EuclideanSpace ℝ (Fin 3))
+      (V := (f : S → torus) *ᵖ flatVectorBundleCore.Fiber)
+      (fun x ↦ (flatSectionS (f x) : ((f : S → torus) *ᵖ flatVectorBundleCore.Fiber) x))
+      fun x ↦ flatSectionS_ne_zero (f x) :=
+  (rfl)
+
+/-- The vector of `f^*ŝ` at `x` is `ŝ (f x)`. -/
+theorem val_unitSection (x : S) :
+    (unitSection f x).val =
+      ⟨x, (flatUnitS (f x) : ((f : S → torus) *ᵖ flatVectorBundleCore.Fiber) x)⟩ := by
+  rw [unitSection_def]
+  -- The two sides differ only in the norm and scalar multiplication instances, those of the
+  -- pull-back fibre against those of the fibre over `f x`, which agree by definition.
+  exact (UnitVectors.val_normalizedSection _ _ x).trans (by rw [flatUnitS_def]; rfl)
+
+/-- The pulled-back section `x ↦ s (f x)` of `f *ᵖ flatVectorBundleCore.Fiber` is smooth. -/
+private theorem contMDiff_flatSectionS_comp :
+    ContMDiff (𝓡 2) ((𝓡 2).prod 𝓘(ℝ, EuclideanSpace ℝ (Fin 3))) ∞
+      fun x ↦ TotalSpace.mk' (EuclideanSpace ℝ (Fin 3))
+        (E := (f : S → torus) *ᵖ flatVectorBundleCore.Fiber) x (flatSectionS (f x)) :=
+  (Bundle.Pullback.contMDiff_iff f f.contMDiff).2
+    ⟨contMDiff_id, contMDiff_flatSectionS.comp f.contMDiff⟩
+
+/-- `f^*ŝ` is a smooth section of the pull-back of the flat sphere bundle. -/
+theorem contMDiff_unitSection :
+    ContMDiff (𝓡 2)
+      𝓘(ℝ, Fin (finrank ℝ (EuclideanSpace ℝ (Fin 2) × EuclideanSpace ℝ (Fin 3)) - 1) → ℝ) ∞
+      (unitSection f) :=
+  UnitVectors.contMDiff_normalizedSection le_rfl (contMDiff_flatSectionS_comp f) _
+
+/-- The fibre of `f *ᵖ ŝ^⊥` over `x`, the plane `ŝ^⊥` over `f x`, is the orthogonal complement of
+`ŝ (f x)` in the fibre of `f *ᵖ flatVectorBundleCore.Fiber` over `x`: the identity on vectors. -/
+noncomputable def unitSectionOrthogonalEquiv (x : S) :
+    ((f : S → torus) *ᵖ fun y ↦ flatUnitSOrthogonal y) x ≃ₗ[ℝ]
+      ((ℝ ∙ (flatUnitS (f x) : ((f : S → torus) *ᵖ flatVectorBundleCore.Fiber) x))ᗮ :
+        Submodule ℝ (((f : S → torus) *ᵖ flatVectorBundleCore.Fiber) x)) where
+  toFun w := ⟨(w : flatUnitSOrthogonal (f x)).val,
+    Submodule.mem_orthogonal_singleton_iff_inner_right.2
+      (mem_flatUnitSOrthogonal_iff.1 (w : flatUnitSOrthogonal (f x)).property)⟩
+  invFun w := ⟨show flatVectorBundleCore.Fiber (f x) from w.val,
+    mem_flatUnitSOrthogonal_iff.2 (Submodule.mem_orthogonal_singleton_iff_inner_right.1 w.property)⟩
+  map_add' _ _ := rfl
+  map_smul' _ _ := rfl
+  left_inv _ := rfl
+  right_inv _ := rfl
+
+/-- `unitSectionOrthogonalEquiv f x` does not change the underlying vector. -/
+@[simp]
+theorem coe_unitSectionOrthogonalEquiv_apply (x : S)
+    (w : ((f : S → torus) *ᵖ fun y ↦ flatUnitSOrthogonal y) x) :
+    (unitSectionOrthogonalEquiv f x w : ((f : S → torus) *ᵖ flatVectorBundleCore.Fiber) x) =
+      (w : flatUnitSOrthogonal (f x)).val :=
+  (rfl)
+
+/-- The fibre of `f *ᵖ ŝ^⊥` over `x` is isomorphic to the vertical space of the pull-back of the
+flat sphere bundle at `f^*ŝ x`, the kernel of the derivative of its projection there: by
+`unitSectionOrthogonalEquiv` and the inverse of
+`SymplecticGeometry.Bundle.UnitVectors.mfderivProjKerEquiv`. -/
+noncomputable def unitSectionVerticalEquiv (x : S) :
+    ((f : S → torus) *ᵖ fun y ↦ flatUnitSOrthogonal y) x ≃L[ℝ]
+      (mfderiv 𝓘(ℝ, Fin (finrank ℝ (EuclideanSpace ℝ (Fin 2) × EuclideanSpace ℝ (Fin 3)) - 1) → ℝ)
+        (𝓡 2) UnitVectors.proj (unitSection f x)).ker :=
+  letI : FiniteDimensional ℝ (((f : S → torus) *ᵖ flatVectorBundleCore.Fiber) x) :=
+    inferInstanceAs (FiniteDimensional ℝ (EuclideanSpace ℝ (Fin 3)))
+  ((unitSectionOrthogonalEquiv f x).symm.toContinuousLinearEquiv.symm.trans
+    (Bundle.orthogonalSpanEquivOfEq (val_unitSection f x))).trans
+    (UnitVectors.mfderivProjKerEquiv (unitSection f x)).symm
+
+/-- `unitSectionVerticalEquiv f x` is the inverse of `mfderivProjKerEquiv` at `f^*ŝ x`, after
+`unitSectionOrthogonalEquiv f x`. -/
+theorem unitSectionVerticalEquiv_def (x : S) :
+    unitSectionVerticalEquiv f x =
+      letI : FiniteDimensional ℝ (((f : S → torus) *ᵖ flatVectorBundleCore.Fiber) x) :=
+        inferInstanceAs (FiniteDimensional ℝ (EuclideanSpace ℝ (Fin 3)))
+      ((unitSectionOrthogonalEquiv f x).symm.toContinuousLinearEquiv.symm.trans
+        (Bundle.orthogonalSpanEquivOfEq (val_unitSection f x))).trans
+        (UnitVectors.mfderivProjKerEquiv (unitSection f x)).symm :=
+  (rfl)
+
+/-- **`f *ᵖ ŝ^⊥` is the vertical bundle along `f^*ŝ`.** For any proof `hD` that the vertical
+spaces of the pull-back of the flat sphere bundle form a smooth distribution, the isomorphisms
+`unitSectionVerticalEquiv f x` form a smooth map from the total space of `f *ᵖ ŝ^⊥` to that of
+the pull-back along `f^*ŝ` of the vertical bundle, with the bundle structure that `hD` gives. -/
+theorem contMDiff_unitSectionVerticalEquiv
+    (hD : IsContMDiffDistribution
+      𝓘(ℝ, Fin (finrank ℝ (EuclideanSpace ℝ (Fin 2) × EuclideanSpace ℝ (Fin 3)) - 1) → ℝ) ∞
+      (finrank ℝ (Fin (finrank ℝ (EuclideanSpace ℝ (Fin 2) × EuclideanSpace ℝ (Fin 3)) - 1) → ℝ) -
+        finrank ℝ (EuclideanSpace ℝ (Fin 2)))
+      fun p : pullback f ↦
+        (mfderiv 𝓘(ℝ, Fin (finrank ℝ (EuclideanSpace ℝ (Fin 2) × EuclideanSpace ℝ (Fin 3)) - 1) → ℝ)
+          (𝓡 2) UnitVectors.proj p).ker) :
+    letI := hD.fiberBundle
+    ContMDiff ((𝓡 2).prod 𝓘(ℝ, Fin 2 → ℝ))
+      ((𝓡 2).prod 𝓘(ℝ, Fin (finrank ℝ (Fin (finrank ℝ (EuclideanSpace ℝ (Fin 2) ×
+        EuclideanSpace ℝ (Fin 3)) - 1) → ℝ) - finrank ℝ (EuclideanSpace ℝ (Fin 2))) → ℝ)) ∞
+      (fun v : TotalSpace (Fin 2 → ℝ) ((f : S → torus) *ᵖ fun y ↦ flatUnitSOrthogonal y) ↦
+        TotalSpace.mk' (Fin (finrank ℝ (Fin (finrank ℝ (EuclideanSpace ℝ (Fin 2) ×
+            EuclideanSpace ℝ (Fin 3)) - 1) → ℝ) - finrank ℝ (EuclideanSpace ℝ (Fin 2))) → ℝ)
+          (E := ((⟨unitSection f, (contMDiff_unitSection f).continuous⟩ : C(S, pullback f)) :
+              S → pullback f) *ᵖ fun p ↦
+            (mfderiv
+              𝓘(ℝ, Fin (finrank ℝ (EuclideanSpace ℝ (Fin 2) × EuclideanSpace ℝ (Fin 3)) - 1) → ℝ)
+              (𝓡 2) UnitVectors.proj p).ker)
+          v.proj (unitSectionVerticalEquiv f v.proj v.snd)) := by
+  let := hD.fiberBundle
+  have hσ : ContMDiff (𝓡 2) ((𝓡 2).prod 𝓘(ℝ, EuclideanSpace ℝ (Fin 3))) ∞
+      fun x ↦ TotalSpace.mk' (EuclideanSpace ℝ (Fin 3))
+        (E := (f : S → torus) *ᵖ flatVectorBundleCore.Fiber) x (flatUnitS (f x)) :=
+    (UnitVectors.contMDiff_val.comp (contMDiff_unitSection f)).congr
+      fun x ↦ (val_unitSection f x).symm
+  have hW := Bundle.hasLocalContMDiffSubbundleFrames_orthogonal_span_singleton hσ
+    (fun x ↦ flatUnitS_ne_zero (f x)) (E := (f : S → torus) *ᵖ flatVectorBundleCore.Fiber)
+    (k := 2) (by simp)
+  let := subbundleTopology (EuclideanSpace ℝ (Fin 3)) (F' := Fin 2 → ℝ)
+    (E := (f : S → torus) *ᵖ flatVectorBundleCore.Fiber)
+    fun x ↦ (ℝ ∙ (flatUnitS (f x) : ((f : S → torus) *ᵖ flatVectorBundleCore.Fiber) x))ᗮ
+  let := hW.fiberBundle
+  -- The identity on vectors is smooth from `f *ᵖ ŝ^⊥` to the subbundle `x ↦ (ℝ ∙ ŝ (f x))ᗮ` of
+  -- `f *ᵖ ℝ³`: both include smoothly in `f *ᵖ ℝ³`.
+  have hΦ := hW.contMDiff_totalSpace_mk le_rfl
+    (Bundle.Pullback.contMDiff_fiberwise (fun y (w : flatUnitSOrthogonal y) ↦
+        (w : flatVectorBundleCore.Fiber y))
+      hasLocalContMDiffSubbundleFrames_flatUnitSOrthogonal.contMDiff_totalSpace_inclusion f
+      f.contMDiff)
+    fun v ↦ (unitSectionOrthogonalEquiv f v.proj v.snd).property
+  refine (UnitVectors.contMDiff_mfderivProjKerEquiv_symm_orthogonalSpanEquivOfEq
+    (contMDiff_unitSection f) (val_unitSection f) hW hD |>.comp hΦ).congr fun v ↦ ?_
+  rw [unitSectionVerticalEquiv_def, ContinuousLinearEquiv.trans_apply,
+    ContinuousLinearEquiv.trans_apply]
+  -- What is left is that `unitSectionOrthogonalEquiv`, made continuous, sends `v.snd` to the
+  -- vector `v.snd` of the subbundle, which holds by definition.
+  rfl
+
+section ChernNumber
+
+open scoped TauCeti.ComplexManifold
+
+/-- **The vertical Chern number along `f^*ŝ` and the degree.** The vertical Chern number of the
+pull-back of the flat sphere bundle along `f^*ŝ` is congruent modulo `2` to the mapping degree of
+`f` times the first Chern number of `ŝ^⊥` with the complex structure `w ↦ ŝ × w`, for the
+orientations of `S` and of the torus. -/
+theorem verticalChernNumber_unitSection_modEq :
+    verticalChernNumber (isContMDiff_unitVectorsAtlas f) (hasStructureGroup_unitVectorsAtlas f)
+        (unitSection f) (contMDiff_unitSection f) ≡
+      degree S.o torus.o f * Bundle.chernNumber
+        (torus.o.toHomologicalOrientation (finrank_euclideanSpace_fin (n := 2)))
+        (finrank_euclideanSpace_fin (n := 2)) ℂ flatUnitSOrthogonalComplexStructure.Fiber
+        [ZMOD 2] := by
+  have hD := (isContMDiff_unitVectorsAtlas f).isContMDiffDistribution_ker_mfderiv
+    (m := ∞) le_rfl
+  let := hD.fiberBundle; let := hD.vectorBundle
+  have h := verticalChernNumber_modEq_symplecticChernNumber (isContMDiff_unitVectorsAtlas f)
+    (hasStructureGroup_unitVectorsAtlas f) (unitSection f) (contMDiff_unitSection f) hD (by simp)
+    ℂ _ (contMDiff_unitSectionVerticalEquiv f hD)
+    (isNondegenerate_flatUnitSOrthogonalForm.pullback f f.contMDiff)
+  rwa [Bundle.symplecticChernNumber_pullback _ finrank_euclideanSpace_fin ℂ _
+      finrank_euclideanSpace_fin isNondegenerate_flatUnitSOrthogonalForm,
+    symplecticChernNumber_eq_chernNumber_flatUnitSOrthogonal tames_flatUnitSOrthogonalForm,
+    Manifold.Orientation.degree_toHomologicalOrientation_eq_degree
+      (E := EuclideanSpace ℝ (Fin 2)) finrank_euclideanSpace_fin _ _ (f.contMDiff.of_le (by simp))
+      (map_continuous f).isProperMap] at h
+
+
+end ChernNumber
 
 end flatSphereBundle.pullback
 
