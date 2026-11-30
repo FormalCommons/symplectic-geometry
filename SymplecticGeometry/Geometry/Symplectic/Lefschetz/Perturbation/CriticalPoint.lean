@@ -19,6 +19,10 @@ import TauCeti.Analysis.Calculus.SecondDerivative
 import TauCeti.Topology.Algebra.Module.SymmetricBilinear.Basic
 public import Mathlib.LinearAlgebra.QuadraticForm.Basic
 public import SymplecticGeometry.Geometry.Symplectic.Lefschetz.Perturbation.Cutoff
+public import SymplecticGeometry.Geometry.Symplectic.Lefschetz.Model
+import SymplecticGeometry.Analysis.Matrix.QuadraticForm
+import SymplecticGeometry.Analysis.Normed.Lp.PiLp
+import SymplecticGeometry.Analysis.SpecialFunctions.Pow.Asymptotics
 import TauCeti.Analysis.Calculus.IteratedFDeriv.Bilinear
 
 /-!
@@ -65,6 +69,15 @@ of the second component that makes `q` equal to the model near the centre.
   (`SymplecticGeometry.RescaledUnitaryCharts.exists_norm_fderiv_dbarFun_quotientReading_le`).
   Applied to the swapped pair `fun k y ↦ (s k y).swap`, it gives the same bound where the second
   component dominates.
+* `IsAsymptoticallyHolomorphic.exists_linearEquiv_quotientModel_eq`, in the namespace
+  `SymplecticGeometry.RescaledUnitaryCharts`: for `ι = Fin 2` and with the hypotheses above and
+  `η' > 0`, for `k` large, at such a centre `a` where the complex-linear part of
+  `fderiv ℝ (D.quotientDelReading k a (s k)) 0` is bounded below by `η'`, the model is
+  `z ↦ q 0 + c + LefschetzModel.quadric (A w)` for a complex-linear automorphism `A` of `ℂ²`.
+  Read through `quotientHessian_mulVec`, the lower bound makes `H` bounded below by `η' / 2` in
+  the sup norm; once `C * k ^ (-1/2) < η' / 2`, the near symmetry above and
+  `Matrix.separatingLeft_associated_toQuadraticForm'_of_le_norm_mulVec` make the bilinear form of
+  the quadratic part separating, and `LefschetzModel.exists_linearEquiv_quadric_comp` gives `A`.
 * `SymplecticGeometry.RescaledUnitaryCharts.contDiff_quotientModel`,
   `SymplecticGeometry.RescaledUnitaryCharts.fderiv_quotientModel`,
   `SymplecticGeometry.RescaledUnitaryCharts.fderiv_fderiv_quotientModel` and
@@ -302,6 +315,59 @@ theorem IsAsymptoticallyHolomorphic.exists_norm_sub_transpose_le [I.Boundaryless
   calc _ ≤ D.bound 1 * (k : ℝ) ^ (-1 / 2 : ℝ) * C :=
       mul_le_mul hdJ hq (norm_nonneg _) hb
     _ = D.bound 1 * C * (k : ℝ) ^ (-1 / 2 : ℝ) := by ring
+
+/-! ### The model as the quadric in linear coordinates -/
+
+/-- **The quadratic model is the quadric in linear coordinates.** Let `M` be boundaryless,
+`ρ₀ > 0`, `s = (s⁰, s¹)` a pair of asymptotically holomorphic sequences and `η, η' > 0`. For
+`k` large, at every point `a` with `η / 2 ≤ ‖s k a‖ ≤ 2 * ‖(s k a).1‖` where the complex-linear
+part `L` of the derivative at `0` of the reading `D.quotientDelReading k a (s k)` of `∂` of the
+pencil quotient satisfies `η' * ‖v‖ ≤ ‖L v‖` for every `v`, there is a complex-linear
+automorphism `A` of `ℂ²` such that for every `c : ℂ` the quadratic model
+`D.quotientModel k a (s k) c` is `z ↦ q 0 + c + quadric (A w)`, for
+`q = D.quotientReading k a (s k)` and `w = (complexToRealEuclidean (Fin 2)).symm z`. -/
+theorem IsAsymptoticallyHolomorphic.exists_linearEquiv_quotientModel_eq [I.Boundaryless]
+    (D : RescaledUnitaryCharts P σ J α (Fin 2) k₀ ρ₀) (hρ₀ : 0 < ρ₀) {η η' : ℝ} (hη : 0 < η)
+    (hη' : 0 < η') {s : ∀ k : ℕ, Π y, PowerBundle P k y × PowerBundle P k y}
+    (hs₀ : D.IsAsymptoticallyHolomorphic (fun k y ↦ (s k y).1))
+    (hs₁ : D.IsAsymptoticallyHolomorphic (fun k y ↦ (s k y).2)) :
+    ∀ᶠ k : ℕ in Filter.atTop, ∀ a : M, η / 2 ≤ ‖s k a‖ → ‖s k a‖ ≤ 2 * ‖(s k a).1‖ →
+      (∀ v, η' * ‖v‖ ≤
+        ‖complexLinearPartContinuousLinearMap (stdComplexStructureCLM (Fin 2))
+          (Complex.smulIEquiv (EuclideanSpace ℂ (Fin 2)) :
+            EuclideanSpace ℂ (Fin 2) →L[ℝ] EuclideanSpace ℂ (Fin 2))
+          (fderiv ℝ (D.quotientDelReading k a (s k)) 0) v‖) →
+      ∃ A : (Fin 2 → ℂ) ≃ₗ[ℂ] (Fin 2 → ℂ), ∀ c z, D.quotientModel k a (s k) c z =
+        D.quotientReading k a (s k) 0 + c +
+          LefschetzModel.quadric (A ((complexToRealEuclidean (Fin 2)).symm z)) := by
+  obtain ⟨C, hC⟩ := IsAsymptoticallyHolomorphic.exists_norm_sub_transpose_le D hρ₀ hη hs₀ hs₁
+  filter_upwards [hC, Real.eventually_mul_rpow_neg_half_lt C (half_pos hη')]
+    with k hCk hk a ha ha₁ hL
+  set H := D.quotientHessian k a (s k)
+  -- The lower bound on the complex-linear part gives `η' / 2 * ‖w‖ ≤ ‖H *ᵥ w‖` in the sup
+  -- norm on `Fin 2 → ℂ`, through `quotientHessian_mulVec`.
+  have hH (w : Fin 2 → ℂ) : η' / 2 * ‖w‖ ≤ ‖H *ᵥ w‖ := by
+    set x := complexLinearPartContinuousLinearMap (stdComplexStructureCLM (Fin 2))
+      (Complex.smulIEquiv (EuclideanSpace ℂ (Fin 2)) :
+        EuclideanSpace ℂ (Fin 2) →L[ℝ] EuclideanSpace ℂ (Fin 2))
+      (fderiv ℝ (D.quotientDelReading k a (s k)) 0) (complexToRealEuclidean (Fin 2) w)
+    have hw : ‖w‖ ≤ ‖complexToRealEuclidean (Fin 2) w‖ :=
+      (pi_norm_le_iff_of_nonneg (norm_nonneg _)).2 fun i ↦ by
+        simpa using norm_complexToRealEuclidean_symm_apply_le (complexToRealEuclidean (Fin 2) w) i
+    have hx : ‖x‖ ≤ 2 * ‖WithLp.ofLp x‖ := by
+      simpa using PiLp.norm_le_card_mul_of_norm_apply_le (x := x)
+        fun i ↦ norm_le_pi_norm (WithLp.ofLp x) i
+    rw [D.quotientHessian_mulVec]
+    nlinarith [hL (complexToRealEuclidean (Fin 2) w)]
+  have hsep := H.separatingLeft_associated_toQuadraticForm'_of_le_norm_mulVec hH (hCk a ha ha₁)
+    (by rw [Fintype.card_fin]; push_cast; linarith)
+  obtain ⟨A, hA⟩ := LefschetzModel.exists_linearEquiv_quadric_comp
+    ((1 / 2 : ℂ) • H.toQuadraticForm') (by
+      rw [map_smul]
+      exact fun v hv ↦ hsep v fun w ↦ by simpa using hv w)
+  refine ⟨A, fun c z ↦ ?_⟩
+  rw [quotientModel_def, ← Function.comp_apply (f := LefschetzModel.quadric), ← hA,
+    _root_.smul_apply, smul_eq_mul]
 
 /-! ### Calculus of the quadratic model -/
 
