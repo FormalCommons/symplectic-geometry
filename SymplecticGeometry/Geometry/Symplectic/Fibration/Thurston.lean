@@ -52,10 +52,10 @@ chart carries its symplectic orientation to the product orientation.
 
 Thurston's theorem itself follows. Over a connected base whose atlas has coordinate changes
 preserving `σ`, a degree-two class that one fibre inclusion sends to `[σ]` is sent there by all
-of them (`TauCeti.MapFiber.Atlas.forall_map_eq_of_map_eq`), and is then the class of a closed
-form `τ` that restricts to `σ` (`TauCeti.MapFiber.Atlas.exists_isClosed_restricts_of_map_eq`,
-step 1). Step 2 applied to `τ` gives the forms, and their class is `a + K [π^* β]` since
-taking classes is linear.
+of them (`TauCeti.MapFiber.Atlas.classRestrictsTo_of_map_eq`), and is then the class of a closed
+form `τ` that restricts to `σ`
+(`TauCeti.MapFiber.Atlas.exists_isClosed_restricts_of_classRestrictsTo`, step 1). Step 2 applied
+to `τ` gives the forms, and their class is `a + K [π^* β]` since taking classes is linear.
 
 ## Main results
 
@@ -244,8 +244,8 @@ theorem exists_isSymplectic_restricts_mk_eq [CompactSpace M] [PreconnectedSpace 
         a + K • deRhamCohomology.mk IM 2
           ⟨SmoothForm.mpullback proj hA.contMDiff_proj β,
             (hβ.isClosed.mpullback _ _).mem_closedForms⟩ := by
-  obtain ⟨τ, hτc, hτ, rfl⟩ := exists_isClosed_restricts_of_map_eq hA hH hσ.isClosed
-    fun c c' hc' ↦ forall_map_eq_of_map_eq hA hH hσ.isClosed hb' ha hc'
+  obtain ⟨τ, hτc, hτ, rfl⟩ := exists_isClosed_restricts_of_classRestrictsTo hA hH hσ.isClosed
+    (classRestrictsTo_of_map_eq hA hH hσ.isClosed hb' ha)
   obtain ⟨K₀, hK₀⟩ :=
     exists_forall_ge_isSymplectic_add_smul_mpullback hA hσ.isNondegenerate hτ hτc hβ
   refine ⟨K₀, fun K hK ↦ ⟨_, (hK₀ K hK).1, (hK₀ K hK).2, ?_⟩⟩
