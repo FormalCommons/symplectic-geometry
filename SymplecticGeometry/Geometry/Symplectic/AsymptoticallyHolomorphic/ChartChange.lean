@@ -87,7 +87,7 @@ sequence the bounds at the centres become bounds on balls of fixed radius.
   reading (and the `∂̄` reading) of `s` in the chart at `y` is `C^n` at `0`, then so is the
   reading (and the `∂̄` reading) in the chart at `x` at `z`.
 * `SymplecticGeometry.RescaledUnitaryCharts.contDiffAt_reading_of_forall_contDiffAt_zero`: if the
-  reading of `s` is `C^∞` at `0` in the chart at every point, then its reading in the chart at
+  reading of `s` is `C^n` at `0` in the chart at every point, then its reading in the chart at
   `x` is `C^n` on the whole ball of radius `ρ₀ * √k`.
 * `SymplecticGeometry.RescaledUnitaryCharts.contDiffAt_reading_chart_symm_zero` and
   `SymplecticGeometry.RescaledUnitaryCharts.differentiableAt_reading_chart_symm_zero`: conversely,
@@ -494,13 +494,13 @@ theorem contDiffAt_reading_of_chart_change {n : ℕ∞} {k : ℕ} (hk : k₀ ≤
     (by rwa [D.chartTransition_chart_symm_apply_self hk])
 
 /-- **Smoothness on the rescaled ball.** For `k ≥ k₀`, if the reading of a section `s` of
-`PowerBundle P k` in the chart centred at every point is `C^∞` at `0`, then the reading of `s` in
+`PowerBundle P k` in the chart centred at every point is `C^n` at `0`, then the reading of `s` in
 the chart centred at any point `x` is `C^n` at every `z` of the ball of radius `ρ₀ * √k`. -/
 theorem contDiffAt_reading_of_forall_contDiffAt_zero {n : ℕ∞} {k : ℕ} (hk : k₀ ≤ k) (x : M)
     {z : StdSpace ι} (hz : z ∈ ball (0 : StdSpace ι) (ρ₀ * √k)) {s : Π y, PowerBundle P k y}
-    (hs : ∀ y, ContDiffAt ℝ ∞ (D.reading k y s) 0) :
+    (hs : ∀ y, ContDiffAt ℝ n (D.reading k y s) 0) :
     ContDiffAt ℝ n (D.reading k x s) z :=
-  D.contDiffAt_reading_of_chart_change hk x hz ((hs _).of_le (by simp))
+  D.contDiffAt_reading_of_chart_change hk x hz (hs _)
 
 /-- **Smoothness moves to the centre.** For `k ≥ k₀`, a point `x`, `z` in the ball of radius
 `ρ₀ * √k` and a section `s` of `PowerBundle P k`, if the reading of `s` in the chart centred at `x`
