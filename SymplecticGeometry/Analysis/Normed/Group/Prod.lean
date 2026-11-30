@@ -12,8 +12,8 @@ public import Mathlib.Analysis.Normed.Group.Constructions
 
 Swapping the components of a pair does not change its norm (`Prod.norm_swap`), since Mathlib's
 norm on `E × F` is the sup norm. For the same reason, if the first component of a pair has at most
-half the norm of the pair, then the second component has at least that half
-(`Prod.norm_le_two_mul_norm_snd_of_two_mul_norm_fst_le`).
+half the norm of the pair, then the norm of the pair is that of its second component
+(`Prod.norm_eq_norm_snd_of_two_mul_norm_fst_le`).
 
 A nonzero pair `v = (v₁, v₂)` in a product of normed groups has `0 < ‖v₁‖² + ‖v₂‖²`
 (`Prod.norm_fst_sq_add_norm_snd_sq_pos`): the right side is the square of the `L²` norm of `v`,
@@ -28,14 +28,14 @@ theorem Prod.norm_swap {E F : Type*} [Norm E] [Norm F] (x : E × F) : ‖x.swap�
   rw [Prod.norm_def, Prod.norm_def, Prod.fst_swap, Prod.snd_swap, max_comm]
 
 /-- If twice the norm of the first component of a pair is at most the norm of the pair, then the
-norm of the pair is at most twice the norm of its second component. -/
-theorem Prod.norm_le_two_mul_norm_snd_of_two_mul_norm_fst_le {E F : Type*} [SeminormedAddGroup E]
-    [SeminormedAddGroup F] {p : E × F} (h : 2 * ‖p.1‖ ≤ ‖p‖) : ‖p‖ ≤ 2 * ‖p.2‖ := by
+norm of the pair is the norm of its second component. -/
+theorem Prod.norm_eq_norm_snd_of_two_mul_norm_fst_le {E F : Type*} [SeminormedAddGroup E]
+    [SeminormedAddGroup F] {p : E × F} (h : 2 * ‖p.1‖ ≤ ‖p‖) : ‖p‖ = ‖p.2‖ := by
   rw [Prod.norm_def] at h ⊢
+  refine max_eq_right ?_
   rcases le_total ‖p.1‖ ‖p.2‖ with h' | h'
-  · rw [max_eq_right h']
-    linarith [norm_nonneg p.2]
-  · rw [max_eq_left h'] at h ⊢
+  · exact h'
+  · rw [max_eq_left h'] at h
     linarith [norm_nonneg p.2]
 
 /-- A nonzero pair `v` has `0 < ‖v.1‖² + ‖v.2‖²`. -/
