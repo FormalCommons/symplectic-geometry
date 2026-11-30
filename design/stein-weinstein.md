@@ -2062,7 +2062,7 @@ containing `ι '' closedBall 0 1`:
     This is the model that issue 14d implants: with `a = 2`,
     `1 + Ψ` agrees with `modelLevel k m` where `Ψ = Ψst`.
 
-    *Route.* Steps 1 and 2 are settled, and step 3 bounds the inside.
+    *Route.* Steps 1, 2 and 4 are settled, and step 3 bounds the inside.
     The function inside `Σ''`, its junction with the collar, and the
     building issues are not designed yet.
     1. *Where `Ψ = Ψst` comes from.* Apply `exists_modelHandle_collar`
@@ -2141,6 +2141,20 @@ containing `ι '' closedBall 0 1`:
        `isConvexShapeAt_struweShape`, and `δ' ≤ δ / 32`). This scale is
        the book's, so it does not by itself conflict with the margin of
        `exists_modelSurround_margin`.
+    4. *(P1) is out of reach for `a < 64`.* The level `-1` of `Ψ`
+       is the `Σ''` of `exists_modelHandle_exterior`. At the height
+       `t₁` it contains the points with `s = G t₁ + 1 = 64 * t₁ + 1`,
+       as `G = 64 * t` on `Iic t₁`. With the `γ_e` of step 1 these
+       points lie in `H γ = {p | t p ≤ γ ^ 2 ∧ s p ≤ (1 + γ) ^ 2}`:
+       `t₁ < γ_e ^ 2 < γ ^ 2` and
+       `64 * t₁ + 1 < (1 + γ) ^ 2`. There `Ψst = (a - 64) * t₁ - 1`,
+       which is below `-1 = Ψ` once `a < 64`. So no `Ψ` that extends
+       the collar's satisfies `Ψ ≤ Ψst` on `H γ` for `a < 64`, and
+       issue 14d takes `a = 2`. (P1) would need standard leaves of
+       slope at most `a` in `exists_shapeFoliation_cylinder` and
+       `exists_modelHandle_exterior`, in place of `64`; the route does
+       not state it, and the *Decision* under issue 14d does not need
+       it.
 
 - `Surround/ModelMargin.lean` (issue 14d8): the margin of §4.7 that the
   move onto a manifold (issue 14d15) needs. With the normalized modulus
@@ -2640,9 +2654,9 @@ containing `ι '' closedBall 0 1`:
   `Φ '' H γ'` where `s ≤ (1 - ε) ^ 2` we have `φ > 0`, so no point of
   `W = {φ ≤ 0}` is lost there. Near the sphere, `φ x ≤ 0 → f x ≤ 0` needs
   two facts that no statement gives:
-  - (P1) `Ψ ≤ Ψst` on `H γ`. 14d7's construction suggests it (`Ψ = -1` on
-    the cylinder `t = δ ^ 2`, `s ≤ 1`, where `Ψst > -1`), but it does not
-    state it.
+  - (P1) `Ψ ≤ Ψst` on `H γ`. It holds on the cylinder `t = δ ^ 2`,
+    `s ≤ 1`, where `Ψ = -1 < Ψst`, but 14d7's route makes it fail for
+    `a < 64`, so for `a = 2` (its *Route*, step 4).
   - (P2) `modelLevel k m (Φ.symm x) ≤ 0` wherever `φ x ≤ 0` near the
     sphere.
 
@@ -2675,8 +2689,10 @@ containing `ι '' closedBall 0 1`:
   outside `U`, contains the disc in its interior, and, by issue 14e, has
   in `U ∩ {ψ ≤ 0}` no critical point other than `ι 0` and those of `φ`. If issue
   19 finds that it needs `W ⊆ {ψ ≤ 0}`, it proposes the change in an
-  issue. There are two routes: state (P1) in 14d7, and correct `Φ` along
-  the core at second order by a holomorphic map, so that (P2) holds.
+  issue. There are two routes: state (P1) in 14d7, which needs standard
+  leaves of slope at most `a` there (its *Route*, step 4), and correct
+  `Φ` along the core at second order by a holomorphic map, so that (P2)
+  holds.
 
 - `Surround/Basic.lean` (issues 14d and 14e). Issue 14d proves
   `IsJOrthogonallyAttached.exists_surround`, Cieliebak–Eliashberg's
