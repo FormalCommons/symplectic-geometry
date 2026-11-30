@@ -174,6 +174,23 @@ instance instFiniteDimensionalReal : FiniteDimensional ℝ (PowerModel k) :=
 /-- The model fibre of weight `k` as `ℂ`. -/
 def toComplex : PowerModel k ≃ₗᵢ[ℂ] ℂ := LinearIsometryEquiv.refl ℂ ℂ
 
+/-- The model fibre of weight `k` as `ℂ`, as a real continuous linear equivalence: the map
+`PowerModel.toComplex` with scalars restricted to `ℝ`. -/
+def toComplexReal : PowerModel k ≃L[ℝ] ℂ :=
+  (toComplex (k := k)).toContinuousLinearEquiv.restrictScalars ℝ
+
+/-- `PowerModel.toComplexReal` agrees with `PowerModel.toComplex` as a function. -/
+@[simp]
+theorem toComplexReal_apply (w : PowerModel k) : toComplexReal w = toComplex w :=
+  ContinuousLinearEquiv.restrictScalars_apply ℝ _ w
+
+/-- The inverse of `PowerModel.toComplexReal` agrees with that of `PowerModel.toComplex`. -/
+@[simp]
+theorem toComplexReal_symm_apply (w : ℂ) : toComplexReal.symm w = (toComplex (k := k)).symm w :=
+  toComplexReal.injective (by
+    rw [ContinuousLinearEquiv.apply_symm_apply, toComplexReal_apply,
+      LinearIsometryEquiv.apply_symm_apply])
+
 variable (k) in
 /-- The model fibre has complex dimension one. -/
 theorem finrank_eq_one : finrank ℂ (PowerModel k) = 1 :=

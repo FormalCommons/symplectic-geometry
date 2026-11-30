@@ -313,9 +313,9 @@ theorem norm_le_sqrt_two_mul_rescaledDist_symm [T2Space M]
     {k : ℕ} (hk : k₀ ≤ k) (x : M) (hcmp : D.IsComparisonRadius k x ρ₁)
     {z : StdSpace ι} (hz : z ∈ ball (0 : StdSpace ι) (ρ₁ * √k)) :
     ‖z‖ ≤ √2 * rescaledDist I k x ((D.chart k x).symm z) := by
-  rw [rescaledDist_def]
   obtain ⟨hlo, hhi⟩ := D.rescaledEDist_symm_mem_Icc hg hρ₁₀ hk x hcmp hz
-  have h := (ENNReal.ofReal_le_iff_le_toReal (ne_top_of_le_ne_top ENNReal.ofReal_ne_top hhi)).1 hlo
+  have h := (ofReal_le_rescaledEDist_iff_of_ne_top
+    (ne_top_of_le_ne_top ENNReal.ofReal_ne_top hhi)).1 hlo
   have h2 : (0 : ℝ) < √2 := by positivity
   calc ‖z‖ = √2 * ((√2)⁻¹ * ‖z‖) := by rw [← mul_assoc, mul_inv_cancel₀ h2.ne', one_mul]
     _ ≤ _ := mul_le_mul_of_nonneg_left h h2.le
@@ -328,9 +328,8 @@ theorem rescaledDist_symm_le
     {ρ₁ : ℝ} (hρ₁₀ : ρ₁ ≤ ρ₀)
     {k : ℕ} (hk : k₀ ≤ k) (x : M) (hcmp : D.IsComparisonRadius k x ρ₁)
     {z : StdSpace ι} (hz : z ∈ ball (0 : StdSpace ι) (ρ₁ * √k)) :
-    rescaledDist I k x ((D.chart k x).symm z) ≤ √(3 / 2) * ‖z‖ := by
-  rw [rescaledDist_def]
-  exact ENNReal.toReal_le_of_le_ofReal (by positivity)
+    rescaledDist I k x ((D.chart k x).symm z) ≤ √(3 / 2) * ‖z‖ :=
+  rescaledDist_le_of_rescaledEDist_le_ofReal (by positivity)
     (D.rescaledEDist_symm_le hg hρ₁₀ hk x hcmp hz)
 
 /-- **Distances from the centre on a ball of fixed radius.** Let `M` carry a Riemannian metric
@@ -486,8 +485,7 @@ theorem eventually_exists_norm_le_symm_eq_of_rescaledDist_lt [T2Space M] [Precon
     ∀ᶠ k : ℕ in Filter.atTop, ∀ a b : M, rescaledDist I k a b < c →
       ∃ z, ‖z‖ ≤ √2 * rescaledDist I k a b ∧ (D.chart k a).symm z = b := by
   filter_upwards [D.eventually_exists_norm_le_symm_eq_of_rescaledEDist_lt hg hρ₀ c] with k h a b hab
-  exact h a b (by rwa [← ofReal_rescaledDist,
-    ENNReal.ofReal_lt_ofReal_iff_of_nonneg (rescaledDist_nonneg I k a b)])
+  exact h a b (rescaledEDist_lt_ofReal_iff.2 hab)
 
 end RiemannianEDist
 

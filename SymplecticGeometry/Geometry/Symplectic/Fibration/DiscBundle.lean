@@ -412,11 +412,10 @@ open Real
 
 /-- The real line `r ↦ r` of the model fibre `PowerModel k`. -/
 private def realLine (k : ℤ) : ℝ →L[ℝ] PowerModel k :=
-  (PowerModel.toComplex.symm.toContinuousLinearEquiv.toContinuousLinearMap.restrictScalars ℝ).comp
-    Complex.ofRealCLM
+  (PowerModel.toComplexReal (k := k)).symm.toContinuousLinearMap.comp Complex.ofRealCLM
 
-private theorem realLine_apply (r : ℝ) : realLine k r = PowerModel.toComplex.symm r :=
-  (rfl)
+private theorem realLine_apply (r : ℝ) : realLine k r = PowerModel.toComplex.symm r := by
+  simp [realLine]
 
 variable {α : SmoothForm (IB.prod (𝓡 1)) (ManifoldTotalSpace Circle Q) ℝ 1}
 
@@ -636,7 +635,9 @@ theorem mpullback_sphereScale_modelForm (hk : k ≠ 0) (hα : IsCircleConnection
   have hcomp : (fun p ↦ ManifoldTotalSpace.homeomorph (PowerModel k) (PowerBundle Q k)
       (Bundle.sphereScale p)) ∘ Prod.map (unitFrame (Q := Q) k) id =
       AssociatedBundle.chartedMk Circle _ Q ∘ Prod.map id (realLine k) :=
-    funext fun p ↦ homeomorph_sphereScale_unitFrame k p.1 p.2
+    funext fun ⟨q, r⟩ ↦ by
+      simpa only [Function.comp_apply, Prod.map_apply, id_eq, realLine_apply] using
+        homeomorph_sphereScale_unitFrame k q r
   -- Both sides become `π^* τ + d ((r² / 2) k α)` on `Q × ℝ`; the area form of `ℂ` pulls back to
   -- a two-form on `ℝ`, which vanishes.
   rw [SmoothForm.mpullback_mpullback_of_comp_eq _ _ (contMDiff_id.prodMap (realLine k).contMDiff)

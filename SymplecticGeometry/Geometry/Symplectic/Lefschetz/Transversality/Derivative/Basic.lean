@@ -16,6 +16,7 @@ import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.ChartTra
 import SymplecticGeometry.Analysis.InnerProductSpace.PiL2
 import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.Basic
 import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.Chart
+import SymplecticGeometry.Geometry.Manifold.VectorBundle.CoordRatio
 import TauCeti.Geometry.Manifold.LocalDiffeomorph.Composition
 public import SymplecticGeometry.LinearAlgebra.Symplectic.Standard.ComplexBasis
 
@@ -42,17 +43,18 @@ the map `y ↦ [s⁰ y : s¹ y]` of Donaldson's pencil is this quotient.
   `SymplecticGeometry.norm_pencilQuotient_le` bounds it by `c` where `(s y).1 ≠ 0` and
   `‖(s y).2‖ ≤ c * ‖(s y).1‖`.
 * `SymplecticGeometry.mdifferentiableAt_pencilQuotient`: the quotient is differentiable at a
-  point where both components are, as maps into the total space, and the first is nonzero.
+  point where both components are, as maps into the total space, and the first is nonzero, by
+  `Bundle.Trivialization.mdifferentiableAt_of_eventually_eq_smul`.
 
 The first three follow from the facts on inner product spaces of dimension one
 `inner_div_norm_sq_smul_of_finrank_eq_one`, `inner_div_norm_sq_eq_inv_of_finrank_eq_one` and
 `norm_inner_div_norm_sq_of_finrank_eq_one` (`Analysis/InnerProductSpace/Basic.lean`), applied
 to the fibres, which are complex lines (`SymplecticGeometry.PowerBundle.finrank_eq_one`). The
 last needs no chart: in the trivialization of `PowerBundle P k` at the point, which is complex
-linear on the fibres, the quotient is the quotient of the coordinates of the two components. Its
-proof follows that of `Bundle.Trivialization.mdifferentiableAt_coordRatio`
-(`Geometry/Manifold/VectorBundle/CoordRatio.lean`), for the model fibre `PowerModel k` in place
-of the field.
+linear on the fibres, the quotient is the quotient of the coordinates of the two components, so
+it follows from `Bundle.Trivialization.mdifferentiableAt_of_eventually_eq_smul`
+(`Geometry/Manifold/VectorBundle/CoordRatio.lean`) with the functional `PowerModel.toComplex`
+and `SymplecticGeometry.pencilQuotient_smul_fst`.
 
 ## The reading in a chart
 
@@ -74,9 +76,7 @@ readings of the components have `r`-jets bounded by `B` and that of the first ha
 `SymplecticGeometry.exists_jetNormAt_div_le`). The pencil quotient is then differentiable at the
 corresponding point of `M`
 (`SymplecticGeometry.RescaledUnitaryCharts.mdifferentiableAt_pencilQuotient_chart_symm`, by Tau
-Ceti's `IsLocalDiffeomorphAt.mdifferentiableAt_comp_iff`); at the centre of the chart this says
-that it is differentiable at `y` where the readings of the components are and `(s y).1 ≠ 0`
-(`SymplecticGeometry.RescaledUnitaryCharts.mdifferentiableAt_pencilQuotient`).
+Ceti's `IsLocalDiffeomorphAt.mdifferentiableAt_comp_iff`).
 Near a point where the readings of the components are differentiable and that of the first is
 nonzero, `SymplecticGeometry.RescaledUnitaryCharts.dbarFun_quotientReading_eventuallyEq` writes
 the `∂̄` of the reading of the quotient through the `∂̄` readings of the components, by the
@@ -271,26 +271,10 @@ theorem mdifferentiableAt_pencilQuotient
     MDifferentiableAt I 𝓘(ℝ, ℂ) (pencilQuotient k s) y := by
   set e := trivializationAt (PowerModel k) (PowerBundle P k) y
   have hy : y ∈ e.baseSet := mem_baseSet_trivializationAt _ _ y
-  -- The coordinates of the two components in `e`, as complex functions.
-  have hc : ∀ z, MDifferentiableAt 𝓘(ℝ, PowerModel k) 𝓘(ℝ, ℂ)
-      (PowerModel.toComplex (k := k)) z := fun z ↦
-    ((PowerModel.toComplex (k := k)).toContinuousLinearEquiv.toContinuousLinearMap.restrictScalars
-      ℝ).mdifferentiableAt
-  have hnum := (hc _).comp y ((e.mdifferentiableAt_section_iff I (fun y' ↦ (s y').2) hy).1 hd₁)
-  have hden := (hc _).comp y ((e.mdifferentiableAt_section_iff I (fun y' ↦ (s y').1) hy).1 hd₀)
-  have hden0 : PowerModel.toComplex (e ⟨y, (s y).1⟩).2 ≠ 0 := by
-    simpa using (e.snd_apply_ne_zero_iff ℂ (v := ⟨y, (s y).1⟩) hy).2 hne
-  refine (hnum.div hden hden0).congr_of_eventuallyEq ?_
-  -- Near `y`, the quotient times the coordinate of the first component is that of the second.
-  filter_upwards [e.open_baseSet.mem_nhds hy, hden.continuousAt.eventually_ne hden0]
-    with y' hy' h0
-  rw [Function.comp_apply] at h0
-  have hne' : (s y').1 ≠ 0 :=
-    (e.snd_apply_ne_zero_iff ℂ (v := ⟨y', (s y').1⟩) hy').1 fun h ↦ h0 (by rw [h, map_zero])
-  have hsm := congrArg (fun v ↦ PowerModel.toComplex (e ⟨y', v⟩).2)
-    (pencilQuotient_smul_fst hne')
-  simp only [(e.linear ℂ hy').map_smul, map_smul, smul_eq_mul] at hsm
-  rw [Pi.div_apply, Function.comp_apply, Function.comp_apply, ← hsm, mul_div_cancel_right₀ _ h0]
+  refine e.mdifferentiableAt_of_eventually_eq_smul hy hd₀ hd₁
+    ((PowerModel.toComplex (k := k)).toContinuousLinearEquiv : PowerModel k →L[ℂ] ℂ) ?_
+    (.of_forall fun y' h ↦ (pencilQuotient_smul_fst h).symm)
+  simpa using (e.snd_apply_ne_zero_iff ℂ (v := ⟨y, (s y).1⟩) hy).2 hne
 
 end Differentiable
 
@@ -477,22 +461,6 @@ theorem mdifferentiableAt_pencilQuotient_chart_symm {k : ℕ} {x : M}
   rw [funext (D.quotientReading_eq_pencilQuotient k x s)] at hf
   exact (((D.chart k x).symm.isLocalDiffeomorphAt _ _ _ hz).mdifferentiableAt_comp_iff
     (by simp)).1 hf.mdifferentiableAt
-
-/-- **The pencil quotient is differentiable where the first component does not vanish.** For
-`k₀ ≤ k`, if the readings of both components of the pair `s` in the chart centred at `y` are
-differentiable at `0` and `(s y).1 ≠ 0`, then the pencil quotient is differentiable at `y`. -/
-theorem mdifferentiableAt_pencilQuotient {k : ℕ} (hk : k₀ ≤ k)
-    {s : Π y, PowerBundle P k y × PowerBundle P k y} {y : M}
-    (h₀ : DifferentiableAt ℝ (D.reading k y (fun y ↦ (s y).1)) 0)
-    (h₁ : DifferentiableAt ℝ (D.reading k y (fun y ↦ (s y).2)) 0) (hne : (s y).1 ≠ 0) :
-    MDifferentiableAt I 𝓘(ℝ, ℂ) (pencilQuotient k s) y := by
-  have hx := D.chart_symm_zero hk y
-  have hne' : D.reading k y (fun y ↦ (s y).1) 0 ≠ 0 := by
-    rw [← norm_pos_iff, D.norm_reading_apply_zero hk]
-    exact norm_pos_iff.2 hne
-  rw [← hx]
-  exact D.mdifferentiableAt_pencilQuotient_chart_symm (D.zero_mem_chart_target hk y)
-    (D.differentiableAt_quotientReading h₀ h₁ hne')
 
 /-- **The chain rule in the chart.** At a point `z` of the target of the chart `D.chart k x`, the
 derivative of the reading of the pencil quotient is the derivative of the pencil quotient at

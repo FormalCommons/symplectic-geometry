@@ -103,6 +103,23 @@ variable, and Proposition 3.26 is not used.
   between the leaves `1` and `u'`; or, in the band, the blend of `H` with `L`. At the height
   `θ`, both formulas are `L` nearby, by the standard leaves where `γ ² ≤ t`.
 
+## The level `-1`
+
+* `SymplecticGeometry.cylinderLeaf_one_sq_eq_or_lt`: over each `s ≥ 0`, the leaf `1` is either
+  standard, at the height `(s - 1) / 64` with `1 ≤ s`, or below the height `γ ²`, with
+  `s < 64 γ ² + 1`. On the axis it lies below the leaf `-64 δ ²`, at the height `δ ² < γ ²`.
+  So, by `SymplecticGeometry.cylinderLeaf_one_sq_le_iff` and
+  `SymplecticGeometry.cylinderLeaf_one_sq_eq_iff`, where `γ ² ≤ t` the leaf `1` and its closed
+  outside are the line `s = 64 t + 1` and the half-plane `s ≤ 64 t + 1`. This is where the two
+  pieces of `Σ''` in the proof of Theorem 4.2, the leaf `1` below `θ` and the level `-1` of
+  `g t - s` from `θ` on, meet, at heights up to `t₀`.
+* `SymplecticGeometry.neg_one_le_glueShapeLevel_and_eq_neg_one_iff`: on the closed outside of the
+  leaf `1` up to the height `t₀`, the glued level is at least `-1`, and `-1` exactly on the leaf
+  `1`. Below `θ` and past the band it is `-u` for the leaf `u ∈ [u', 1]` through the point
+  (`SymplecticGeometry.existsUnique_cylinderLeaf_sq_eq_of_deriv_neg`); in and before the band it
+  is `64 t - s ≥ -u' > -1`, at a point strictly above the leaf `1`; from `θ` on it is
+  `64 t - s`, and the leaf `1` there is the line `s = 64 t + 1`.
+
 ## References
 
 * [K. Cieliebak, Y. Eliashberg, *From Stein to Weinstein and Back*][CieliebakEliashberg2012]
@@ -493,16 +510,11 @@ theorem contDiffAt_shapeLevel_of_le_of_le {ρ T : ℝ → ℝ → ℝ} {H : ℝ 
     (hq' : q.2 ≤ ρ v √q.1 ^ 2) :
     ContDiffAt ℝ ∞ H q ∧ 0 < fderiv ℝ H q (0, 1) ∧ fderiv ℝ H q (1, 0) ≤ 0 ∧
       IsLeviPosShapeLevelAt H q := by
-  obtain ⟨u, ⟨hu, hut⟩, -⟩ := existsUnique_cylinderLeaf_sq_eq (T := T) hq₁
-    (fun R hR u hu ↦ (differentiableAt_of_deriv_ne_zero
-      (hρc u hu R hR).2.1.ne).continuousAt.continuousWithinAt)
-    (fun u hu R hR ↦ (hρc u hu R hR).1.pos_value)
-    (fun R hR ↦ StrictAntiOn.of_forall_deriv_neg (convex_Icc _ _)
-      fun u hu ↦ (hρc u hu R hR).2.1)
-    (fun u hu ↦ by simpa using hρT u hu 0 le_rfl (by simpa using hσ))
-    (fun u hu ↦ (differentiableAt_of_deriv_ne_zero
-      (hTu u hu).ne).continuousAt.continuousWithinAt)
-    (StrictAntiOn.of_forall_deriv_neg (convex_Icc _ _) hTu) hv.le hw.le hvw ⟨hq, hq'⟩
+  obtain ⟨u, ⟨hu, hut⟩, -⟩ :=
+    existsUnique_cylinderLeaf_sq_eq_of_deriv_neg (fun u hu R hR ↦ (hρc u hu R hR).1.pos_value)
+      (fun u hu R hR ↦ (hρc u hu R hR).2.1)
+      (fun u hu ↦ by simpa using hρT u hu 0 le_rfl (by simpa using hσ)) hTu hv.le hw.le hvw hq₁
+      ⟨hq, hq'⟩
   have hqe : (√q.1 ^ 2, ρ u √q.1 ^ 2) = q := by rw [Real.sq_sqrt hq₁, hut]
   have := hH u ⟨hv.trans_le hu.1, hu.2.trans_lt hw⟩ _ (Real.sqrt_nonneg q.1)
   rwa [hqe] at this
@@ -691,6 +703,167 @@ theorem contDiffAt_glueShapeLevel {γ δ u₂ ε σ t₀ θ u' u'' : ℝ} {ρ T 
         (heq ▸ hθ) (heq.trans_lt hθt₀) (by linarith) (by linarith))
   · -- Above `θ`, `F = g t - s`.
     exact hG (glueShapeLevel_eventuallyEq_sub_of_lt H g χ hgt)
+
+/-- **The leaf `1` over a height `s`.** Write `u₀ = -64 δ ²`, with `0 < δ < γ`, and let the
+leaves `r = ρ u R`, `u ∈ Icc u₀ u₂` with `1 ≤ u₂`, be positive with `∂ρ/∂u < 0` at `R > 0`,
+with `ρ u 0 ^ 2 = T u 0` and `∂T/∂u < 0`, standard for `u ≤ u₀ + ε` with `0 ≤ ε`, and standard
+where `γ ≤ ρ u R` or `64 γ ² + u ≤ R ²`. Then at each `s ≥ 0`, either
+`1 ≤ s` and the leaf `1` is standard over `s`, at the height `ρ 1 √s ^ 2 = (s - 1) / 64`, or it
+is below the height `γ ²` over `s`, and `s < 64 γ ² + 1`. -/
+theorem cylinderLeaf_one_sq_eq_or_lt {γ δ u₂ ε s : ℝ} {ρ T : ℝ → ℝ → ℝ} (hδ : 0 < δ)
+    (hδγ : δ < γ) (hu₂ : 1 ≤ u₂) (hε : 0 ≤ ε)
+    (hpos : ∀ u ∈ Icc (-64 * δ ^ 2) u₂, ∀ R, 0 < R → 0 < ρ u R)
+    (hρu : ∀ u ∈ Icc (-64 * δ ^ 2) u₂, ∀ R, 0 < R → deriv (fun u' ↦ ρ u' R) u < 0)
+    (hρT : ∀ u ∈ Icc (-64 * δ ^ 2) u₂, ρ u 0 ^ 2 = T u 0)
+    (hTu : ∀ u ∈ Icc (-64 * δ ^ 2) u₂, deriv (fun u' ↦ T u' 0) u < 0)
+    (hstd₀ : ∀ u ∈ Icc (-64 * δ ^ 2) (-64 * δ ^ 2 + ε), ∀ R, 0 ≤ R →
+      ρ u R = √(R ^ 2 - u) / 8)
+    (hstd : ∀ u ∈ Icc (-64 * δ ^ 2) u₂, ∀ R, 0 ≤ R →
+      (γ ≤ ρ u R ∨ 64 * γ ^ 2 + u ≤ R ^ 2) → ρ u R = √(R ^ 2 - u) / 8) (hs : 0 ≤ s) :
+    (1 ≤ s ∧ ρ 1 √s ^ 2 = (s - 1) / 64) ∨ (ρ 1 √s ^ 2 < γ ^ 2 ∧ s < 64 * γ ^ 2 + 1) := by
+  have hδ₀ : -64 * δ ^ 2 < 0 := by nlinarith
+  have h1 : (1 : ℝ) ∈ Icc (-64 * δ ^ 2) u₂ := ⟨by linarith, hu₂⟩
+  by_cases hc : γ ≤ ρ 1 √s ∨ 64 * γ ^ 2 + 1 ≤ √s ^ 2
+  · have hρ := hstd 1 h1 _ (Real.sqrt_nonneg s) hc
+    have h1s : 1 ≤ s := by
+      by_contra h
+      push Not at h
+      rw [hρ, Real.sq_sqrt hs, Real.sqrt_eq_zero_of_nonpos (by linarith)] at hc
+      rcases hc with hc | hc
+      · linarith
+      · nlinarith
+    exact Or.inl ⟨h1s, sq_apply_sqrt_eq_of_standardLeaf hρ hs h1s⟩
+  push Not at hc
+  obtain ⟨hc₁, hc₂⟩ := hc
+  rw [Real.sq_sqrt hs] at hc₂
+  refine Or.inr ⟨?_, hc₂⟩
+  rcases hs.eq_or_lt with rfl | hs'
+  · -- On the axis, the leaf `1` is below the leaf `u₀`, which is at the height `δ ²`.
+    have h := strictAntiOn_cylinderLeaf_sq_of_deriv_neg hpos hρu hρT hTu le_rfl
+      ⟨le_rfl, by linarith⟩ h1 (by linarith)
+    have hu₀ : ρ (-64 * δ ^ 2) √0 ^ 2 = δ ^ 2 := by
+      rw [sq_apply_sqrt_eq_of_standardLeaf (hstd₀ _ ⟨le_rfl, by linarith⟩ _ (Real.sqrt_nonneg 0))
+        le_rfl hδ₀.le]
+      ring
+    have := pow_lt_pow_left₀ hδγ hδ.le two_ne_zero
+    simp only at h
+    linarith
+  · exact pow_lt_pow_left₀ hc₁ (hpos 1 h1 _ (Real.sqrt_pos.2 hs')).le two_ne_zero
+
+/-- **The closed outside of the leaf `1` above the height `γ ²`.** For leaves
+as in `SymplecticGeometry.cylinderLeaf_one_sq_eq_or_lt`, a point `q` with `0 ≤ s` and
+`γ ² ≤ t` is on or above the leaf `1` exactly when `s ≤ 64 t + 1`. -/
+theorem cylinderLeaf_one_sq_le_iff {γ δ u₂ ε : ℝ} {ρ T : ℝ → ℝ → ℝ} (hδ : 0 < δ)
+    (hδγ : δ < γ) (hu₂ : 1 ≤ u₂) (hε : 0 ≤ ε)
+    (hpos : ∀ u ∈ Icc (-64 * δ ^ 2) u₂, ∀ R, 0 < R → 0 < ρ u R)
+    (hρu : ∀ u ∈ Icc (-64 * δ ^ 2) u₂, ∀ R, 0 < R → deriv (fun u' ↦ ρ u' R) u < 0)
+    (hρT : ∀ u ∈ Icc (-64 * δ ^ 2) u₂, ρ u 0 ^ 2 = T u 0)
+    (hTu : ∀ u ∈ Icc (-64 * δ ^ 2) u₂, deriv (fun u' ↦ T u' 0) u < 0)
+    (hstd₀ : ∀ u ∈ Icc (-64 * δ ^ 2) (-64 * δ ^ 2 + ε), ∀ R, 0 ≤ R →
+      ρ u R = √(R ^ 2 - u) / 8)
+    (hstd : ∀ u ∈ Icc (-64 * δ ^ 2) u₂, ∀ R, 0 ≤ R →
+      (γ ≤ ρ u R ∨ 64 * γ ^ 2 + u ≤ R ^ 2) → ρ u R = √(R ^ 2 - u) / 8)
+    {q : ℝ × ℝ} (hq₁ : 0 ≤ q.1) (hq₂ : γ ^ 2 ≤ q.2) :
+    ρ 1 √q.1 ^ 2 ≤ q.2 ↔ q.1 ≤ 64 * q.2 + 1 := by
+  rcases cylinderLeaf_one_sq_eq_or_lt hδ hδγ hu₂ hε hpos hρu hρT hTu hstd₀ hstd hq₁ with
+    ⟨-, h⟩ | ⟨h₁, h₂⟩
+  · rw [h]
+    constructor <;> intro <;> linarith
+  · exact ⟨fun _ ↦ by linarith, fun _ ↦ by linarith⟩
+
+/-- **The leaf `1` above the height `γ ²` is the line `s = 64 t + 1`.** For leaves as in
+`SymplecticGeometry.cylinderLeaf_one_sq_eq_or_lt`, a point `q` with `0 ≤ s` and `γ ² ≤ t` is
+on the leaf `1` exactly when `s = 64 t + 1`. -/
+theorem cylinderLeaf_one_sq_eq_iff {γ δ u₂ ε : ℝ} {ρ T : ℝ → ℝ → ℝ} (hδ : 0 < δ)
+    (hδγ : δ < γ) (hu₂ : 1 ≤ u₂) (hε : 0 ≤ ε)
+    (hpos : ∀ u ∈ Icc (-64 * δ ^ 2) u₂, ∀ R, 0 < R → 0 < ρ u R)
+    (hρu : ∀ u ∈ Icc (-64 * δ ^ 2) u₂, ∀ R, 0 < R → deriv (fun u' ↦ ρ u' R) u < 0)
+    (hρT : ∀ u ∈ Icc (-64 * δ ^ 2) u₂, ρ u 0 ^ 2 = T u 0)
+    (hTu : ∀ u ∈ Icc (-64 * δ ^ 2) u₂, deriv (fun u' ↦ T u' 0) u < 0)
+    (hstd₀ : ∀ u ∈ Icc (-64 * δ ^ 2) (-64 * δ ^ 2 + ε), ∀ R, 0 ≤ R →
+      ρ u R = √(R ^ 2 - u) / 8)
+    (hstd : ∀ u ∈ Icc (-64 * δ ^ 2) u₂, ∀ R, 0 ≤ R →
+      (γ ≤ ρ u R ∨ 64 * γ ^ 2 + u ≤ R ^ 2) → ρ u R = √(R ^ 2 - u) / 8)
+    {q : ℝ × ℝ} (hq₁ : 0 ≤ q.1) (hq₂ : γ ^ 2 ≤ q.2) :
+    ρ 1 √q.1 ^ 2 = q.2 ↔ q.1 = 64 * q.2 + 1 := by
+  rcases cylinderLeaf_one_sq_eq_or_lt hδ hδγ hu₂ hε hpos hρu hρT hTu hstd₀ hstd hq₁ with
+    ⟨-, h⟩ | ⟨h₁, h₂⟩
+  · rw [h]
+    constructor <;> intro <;> linarith
+  · exact ⟨fun _ ↦ by linarith, fun _ ↦ by linarith⟩
+
+/-- **The level `-1` of the glued level on the outside of the leaf `1`.** For leaves `ρ` as in
+`SymplecticGeometry.cylinderLeaf_one_sq_eq_or_lt`, their level function `H`, equal to `-u` on the
+leaf `u`, the function `g`, equal to `64 t` up to `t₀`, and a cutoff `χ`, `0` up to `-u'` and
+`1` from `-u''` on, with `u₀ < u'' < u' < min (u₀ + ε) 1` and `γ ² < θ`, at each point `q` of
+the closed quadrant with `t ≤ t₀` on or above the leaf `1`, the glued level
+`SymplecticGeometry.glueShapeLevel H g χ θ` is at least `-1`, and it is `-1` exactly on the
+leaf `1`. -/
+theorem neg_one_le_glueShapeLevel_and_eq_neg_one_iff {γ δ u₂ ε t₀ θ u' u'' : ℝ}
+    {ρ T : ℝ → ℝ → ℝ} {H : ℝ × ℝ → ℝ} {g χ : ℝ → ℝ} (hδ : 0 < δ) (hδγ : δ < γ) (hu₂ : 1 ≤ u₂)
+    (hpos : ∀ u ∈ Icc (-64 * δ ^ 2) u₂, ∀ R, 0 < R → 0 < ρ u R)
+    (hρu : ∀ u ∈ Icc (-64 * δ ^ 2) u₂, ∀ R, 0 < R → deriv (fun u' ↦ ρ u' R) u < 0)
+    (hρT : ∀ u ∈ Icc (-64 * δ ^ 2) u₂, ρ u 0 ^ 2 = T u 0)
+    (hTu : ∀ u ∈ Icc (-64 * δ ^ 2) u₂, deriv (fun u' ↦ T u' 0) u < 0)
+    (hstd₀ : ∀ u ∈ Icc (-64 * δ ^ 2) (-64 * δ ^ 2 + ε), ∀ R, 0 ≤ R →
+      ρ u R = √(R ^ 2 - u) / 8)
+    (hstd : ∀ u ∈ Icc (-64 * δ ^ 2) u₂, ∀ R, 0 ≤ R →
+      (γ ≤ ρ u R ∨ 64 * γ ^ 2 + u ≤ R ^ 2) → ρ u R = √(R ^ 2 - u) / 8)
+    (hH₀ : ∀ u ∈ Icc (-64 * δ ^ 2) u₂, ∀ R, 0 ≤ R → H (R ^ 2, ρ u R ^ 2) = -u)
+    (hg₆₄ : EqOn g (fun t ↦ 64 * t) (Iic t₀))
+    (hχ₀ : EqOn χ 0 (Iic (-u'))) (hχ₁ : EqOn χ 1 (Ici (-u'')))
+    (hu'' : -64 * δ ^ 2 < u'') (hu''u' : u'' < u') (hu'ε : u' < -64 * δ ^ 2 + ε)
+    (hu'₁ : u' < 1) (hθ : γ ^ 2 < θ)
+    {q : ℝ × ℝ} (hq₁ : 0 ≤ q.1) (hq₂ : 0 ≤ q.2) (ht₀ : q.2 ≤ t₀) (hq : ρ 1 √q.1 ^ 2 ≤ q.2) :
+    -1 ≤ glueShapeLevel H g χ θ q ∧ (glueShapeLevel H g χ θ q = -1 ↔ ρ 1 √q.1 ^ 2 = q.2) := by
+  have hδ₀ : -64 * δ ^ 2 < 0 := by nlinarith
+  have h1 : (1 : ℝ) ∈ Icc (-64 * δ ^ 2) u₂ := ⟨by linarith, hu₂⟩
+  rcases lt_or_ge q.2 θ with hlt | hge
+  · rcases lt_or_ge (64 * q.2 - q.1) (-u') with hL | hL
+    · -- Past the band, the glued level is `H q = -u` for the leaf `u ∈ Icc u' 1` through `q`.
+      rw [(glueShapeLevel_eventuallyEq_of_lt_of_lt H g hχ₀ hlt hL).eq_of_nhds]
+      have hq' : q.2 ≤ ρ u' √q.1 ^ 2 := by
+        rw [sq_apply_sqrt_eq_of_standardLeaf
+          (hstd₀ u' ⟨by linarith, hu'ε.le⟩ _ (Real.sqrt_nonneg q.1)) hq₁ (by linarith)]
+        linarith
+      obtain ⟨u, ⟨hu, hut⟩, huniq⟩ := existsUnique_cylinderLeaf_sq_eq_of_deriv_neg hpos hρu hρT
+        hTu (by linarith) hu₂ hu'₁.le hq₁ ⟨hq, hq'⟩
+      have hHq : H q = -u := by
+        have := hH₀ u ⟨by linarith [hu.1], hu.2.trans hu₂⟩ _ (Real.sqrt_nonneg q.1)
+        rwa [Real.sq_sqrt hq₁, hut] at this
+      rw [hHq]
+      refine ⟨by linarith [hu.2], fun h ↦ ?_, fun h ↦ ?_⟩
+      · rwa [show u = 1 by linarith] at hut
+      · rw [← huniq 1 ⟨⟨hu'₁.le, le_rfl⟩, h⟩]
+    · -- In and before the band, the glued level is `64 t - s ≥ -u' > -1`, and `q` lies above
+      -- the standard leaf `v = max (s - 64 t) u₀ < 1`, so strictly above the leaf `1`.
+      have hF : glueShapeLevel H g χ θ q = 64 * q.2 - q.1 := by
+        rw [glueShapeLevel_of_lt H g χ hlt]
+        rcases le_or_gt (64 * q.2 - q.1) (-u'') with hL' | hL'
+        · rw [shapeLevel_eq_of_standardLeaf hH₀ hstd₀ hstd hq₁ hq₂ ⟨by linarith, by linarith⟩
+            (Or.inl (by linarith))]
+          ring
+        · rw [hχ₁ (mem_Ici.2 hL'.le), Pi.one_apply]
+          ring
+      set v := max (q.1 - 64 * q.2) (-64 * δ ^ 2)
+      have hv₁ : q.1 - 64 * q.2 ≤ v := le_max_left _ _
+      have hv : v ∈ Icc (-64 * δ ^ 2) (-64 * δ ^ 2 + ε) :=
+        ⟨le_max_right _ _, max_le (by linarith) (by linarith)⟩
+      have hvu' : v < 1 := max_lt (by linarith) (by linarith)
+      have hρv := sq_apply_sqrt_eq_of_standardLeaf (hstd₀ v hv _ (Real.sqrt_nonneg q.1)) hq₁
+        (max_le (by linarith) (by linarith))
+      have h := strictAntiOn_cylinderLeaf_sq_of_deriv_neg hpos hρu hρT hTu hq₁
+        ⟨hv.1, by linarith⟩ h1 hvu'
+      simp only at h
+      rw [hF]
+      refine ⟨by linarith, fun h' ↦ by linarith, fun h' ↦ by linarith⟩
+  · -- From `θ` on, the glued level is `64 t - s`, and the leaf `1` is the line `s = 64 t + 1`.
+    have hε : 0 ≤ ε := by linarith
+    have hγt : γ ^ 2 ≤ q.2 := by linarith
+    rw [glueShapeLevel_of_le H g χ hge, hg₆₄ (mem_Iic.2 ht₀),
+      cylinderLeaf_one_sq_eq_iff hδ hδγ hu₂ hε hpos hρu hρT hTu hstd₀ hstd hq₁ hγt]
+    have := (cylinderLeaf_one_sq_le_iff hδ hδγ hu₂ hε hpos hρu hρT hTu hstd₀ hstd hq₁ hγt).1 hq
+    refine ⟨by linarith, fun h ↦ by linarith, fun h ↦ by linarith⟩
 
 end SymplecticGeometry
 
