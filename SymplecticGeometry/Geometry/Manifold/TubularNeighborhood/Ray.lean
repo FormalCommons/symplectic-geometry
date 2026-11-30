@@ -85,7 +85,7 @@ theorem Continuous.exists_contDiff_pos_isClosed_image_subset [WeaklyLocallyCompa
         with p hp hbp using absurd (hbp.trans_lt hp) (lt_irrefl b)
   have hU (s₀ : ℝ) : U ∈ 𝓝 (s₀, (0 : V)) := by
     obtain ⟨m, hm⟩ := K.exists_superset_of_isCompact
-      ((isCompact_Icc (a := s₀ - 1) (b := s₀ + 1)).image (hΨ.comp (Continuous.prodMk_left 0)))
+      ((isCompact_Icc (a := s₀ - 1) (b := s₀ + 1)).image (hΨ.curry_left (y := 0)))
     have hbig : ∀ᶠ p in 𝓝 (s₀, (0 : V)), ∀ n, m ≤ n → T n ≤ p.1 → Ψ p ∉ K n := by
       filter_upwards [continuous_fst.continuousAt.preimage_mem_nhds
         (Ioo_mem_nhds (show s₀ - 1 < s₀ by linarith) (show s₀ < s₀ + 1 by linarith))]

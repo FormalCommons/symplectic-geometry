@@ -8,6 +8,7 @@ module
 public import TauCeti.Geometry.Manifold.FiberBundle.Associated.Pullback
 public import TauCeti.Topology.VectorBundle.Associated.Pullback
 public import SymplecticGeometry.Geometry.Manifold.FiberBundle.Basic
+import TauCeti.Geometry.Manifold.VectorBundle.Pullback
 
 /-!
 # The pull-back comparison as a diffeomorphism of the native total spaces
@@ -27,11 +28,13 @@ smoothness of `P`, of the action or of `f` is needed, and no linearity of the ac
 
 When `G` acts linearly, the comparison is fibre by fibre the continuous linear equivalence
 `TauCeti.AssociatedBundle.pullbackContinuousLinearEquiv 𝕜' f`, over any field `𝕜'` for which
-the action is linear, which need not be the field of the manifold model. The last two theorems
+the action is linear, which need not be the field of the manifold model. Two theorems
 state the smoothness of the maps of total spaces that it and its inverse induce. For a principal
 `Circle`-bundle and a weight `k`, they apply with `𝕜' = ℂ` over real manifolds, to the
 comparison of `SymplecticGeometry.PowerBundle (f *ᵖ P) k` with
-`f *ᵖ SymplecticGeometry.PowerBundle P k`.
+`f *ᵖ SymplecticGeometry.PowerBundle P k`. The last theorem moves a `C^n` section along a `C^n`
+map `f` by the inverse comparison, and gets a `C^n` section of the associated bundle of
+`f *ᵖ P`.
 
 ## Main definitions and results
 
@@ -40,6 +43,9 @@ comparison of `SymplecticGeometry.PowerBundle (f *ᵖ P) k` with
 * `TauCeti.AssociatedBundle.contMDiff_totalSpaceMk_pullbackContinuousLinearEquiv` and
   `TauCeti.AssociatedBundle.contMDiff_totalSpaceMk_pullbackContinuousLinearEquiv_symm`: the maps
   of total spaces induced by the continuous linear comparison and its inverse are `C^n`.
+* `TauCeti.AssociatedBundle.contMDiff_totalSpaceMk_pullbackContinuousLinearEquiv_symm_apply`:
+  a `C^n` section along a `C^n` map `f`, moved by the inverse comparison, is a `C^n` section of
+  the associated bundle of `f *ᵖ P`.
 
 ## References
 
@@ -131,6 +137,24 @@ theorem contMDiff_totalSpaceMk_pullbackContinuousLinearEquiv_symm :
   (pullbackTotalSpaceDiffeomorph n IB' f).symm.contMDiff.congr fun z ↦ by
     rw [coe_pullbackTotalSpaceDiffeomorph_symm, pullbackContinuousLinearEquiv_symm_apply,
       pullbackHomeomorph_symm_apply]
+
+variable (𝕜') in
+variable {EB HB : Type*} [NormedAddCommGroup EB] [NormedSpace 𝕜 EB] [TopologicalSpace HB]
+  {IB : ModelWithCorners 𝕜 EB HB} [ChartedSpace HB B] in
+/-- A `C^n` section `s` of `AssociatedBundle G P F` along a `C^n` map `f`, moved into
+`AssociatedBundle G (f *ᵖ P) F` by the inverse of the comparison
+`pullbackContinuousLinearEquiv 𝕜' f`, is a `C^n` section of that bundle. -/
+theorem contMDiff_totalSpaceMk_pullbackContinuousLinearEquiv_symm_apply
+    (hf : ContMDiff IB' IB n f) {s : Π b, AssociatedBundle G P F (f b)}
+    (hs : ContMDiff IB' (IB.prod 𝓘(𝕜, F)) n fun b ↦ TotalSpace.mk' F (f b) (s b)) :
+    ContMDiff IB' (IB'.prod 𝓘(𝕜, F)) n fun b ↦ TotalSpace.mk' F b
+      ((pullbackContinuousLinearEquiv 𝕜' f b).symm (s b) :
+        AssociatedBundle G ((f : B' → B) *ᵖ P) F b) :=
+  (contMDiff_totalSpaceMk_pullbackContinuousLinearEquiv_symm (n := n) (IB' := IB') (𝕜' := 𝕜')
+    f).comp
+    ((Bundle.Pullback.contMDiff_iff f hf (q := fun b ↦
+      (⟨b, s b⟩ : TotalSpace F ((f : B' → B) *ᵖ (AssociatedBundle G P F))))).2
+        ⟨contMDiff_id, hs⟩)
 
 end Linear
 

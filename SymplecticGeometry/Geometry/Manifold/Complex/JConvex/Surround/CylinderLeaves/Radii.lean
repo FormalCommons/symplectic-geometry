@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Analysis.SpecialFunctions.SmoothedMax
+public import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.CylinderLeaves.Curve
 
 /-!
 # The bend radii of the assembled cylinder leaves
@@ -28,6 +29,8 @@ whole line (`contDiff_cylinderBendRadius`, `monotone_cylinderBendRadius`,
 
 * `SymplecticGeometry.cylinderBendRadius_of_le`, `SymplecticGeometry.cylinderBendRadius_of_lt`:
   the two cases of the bend radius;
+* `SymplecticGeometry.cylinderCurve_cylinderBendRadius_of_lt`: past `m`, the curve
+  `cylinderCurve` on the two radii is the one on their `smoothedMax` forms;
 * `SymplecticGeometry.cylinderBendRadius_eq_of_mem_Icc`,
   `SymplecticGeometry.cylinderSlopeStepRadius_eq_of_mem_Icc`: up to `u₀ + η`, with the data,
   the radii are those of the bottom leaf, `R_q` and `C_L = 6 R_q`;
@@ -80,6 +83,18 @@ theorem cylinderBendRadius_of_le (hu : u ≤ m) : cylinderBendRadius R₀ ψ r�
 theorem cylinderBendRadius_of_lt (hu : m < u) :
     cylinderBendRadius R₀ ψ rₐ a w_R m u = smoothedMax w_R (R₀ u) (ψ u rₐ - a) := by
   rw [cylinderBendRadius_def, ite_eq_right hu.not_ge]
+
+/-- Past `m`, the curve `cylinderCurve w_Q c V Q` on the profile `cylinderProfile P S R_p R_s`,
+for the bend radius `R_p` and the radius of the slope step `R_s`, is the curve on the profile with
+`R_p u = smoothedMax w_R (R₀ u) (ψ u rₐ - a)` and
+`R_s u = smoothedMax w_R C_L (R_p u + a + 6 δ / 5)`. -/
+theorem cylinderCurve_cylinderBendRadius_of_lt (w_Q : ℝ) (c V Q P S : ℝ → ℝ) (hu : m < u) :
+    cylinderCurve w_Q c V Q (cylinderProfile P S (cylinderBendRadius R₀ ψ rₐ a w_R m)
+      (cylinderSlopeStepRadius R₀ ψ rₐ a w_R m C_L δ)) u =
+    cylinderCurve w_Q c V Q (cylinderProfile P S (fun u ↦ smoothedMax w_R (R₀ u) (ψ u rₐ - a))
+      (fun u ↦ smoothedMax w_R C_L (smoothedMax w_R (R₀ u) (ψ u rₐ - a) + a + 6 * δ / 5))) u :=
+  cylinderCurve_congr (by
+    simp only [cylinderProfile_def, cylinderSlopeStepRadius_def, cylinderBendRadius_of_lt hu])
 
 /-- For `w_R > 0`, past `m`, the bend radius is at least `ψ u rₐ - a`. -/
 theorem apply_le_cylinderBendRadius_add (hw_R : 0 < w_R) (hu : m < u) :
