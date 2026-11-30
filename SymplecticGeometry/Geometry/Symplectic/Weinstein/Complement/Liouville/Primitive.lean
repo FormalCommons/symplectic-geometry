@@ -330,39 +330,31 @@ private theorem totalSpaceMk_inv_norm_smul_eq_frame
 
 omit [IsManifold IB ∞ B] [ContMDiffFiberBundle ∞ Circle P IB (𝓡 1)] [IsManifold IX ∞ X]
   [IsManifold IB' ∞ B'] in
-/-- Let `e y = AssociatedBundle.pullbackContinuousLinearEquiv ℂ f y`, and suppose that
-`(g (j φ), ŝ (j φ)) = (f (π φ), e (π φ) (c φ • φ 1))` in the total space of `PowerBundle P k` for
-every unitary frame `φ` of `PowerBundle (f *ᵖ P) k`, with `c > 0`. Then `ŝ`, moved into
-`PowerBundle (g *ᵖ P) k`, does not vanish at any point `j φ`, since `‖ŝ (j φ)‖ = c φ`. -/
+/-- Let `e y = AssociatedBundle.pullbackContinuousLinearEquiv ℂ f y`, let `φ` be a unitary frame
+of `PowerBundle (f *ᵖ P) k` over `y = π φ`, and let `c ≠ 0` be real. If
+`(g (j φ), ŝ (j φ)) = (f y, e y (c • φ 1))` in the total space of `PowerBundle P k`, then `ŝ`,
+moved into `PowerBundle (g *ᵖ P) k`, does not vanish at `j φ`, since `‖ŝ (j φ)‖ = |c|`. -/
 theorem mem_nonzeroOpens_of_totalSpaceMk_eq_smul_frame
     (hŝ : ContMDiff IX (IB.prod 𝓘(ℝ, PowerModel k)) ∞
       (fun p ↦ TotalSpace.mk' (PowerModel k) (g p) (ŝ p)))
     {j : ManifoldTotalSpace Circle
       (OrthonormalFrameBundle.Fiber ℂ (PowerModel k) (PowerBundle ((f : B' → B) *ᵖ P) k) ℂ) → X}
-    {c : ManifoldTotalSpace Circle
-      (OrthonormalFrameBundle.Fiber ℂ (PowerModel k) (PowerBundle ((f : B' → B) *ᵖ P) k) ℂ) → ℝ}
-    (hc : ∀ φ, 0 < c φ)
-    (hj : ∀ φ, TotalSpace.mk' (PowerModel k) (g (j φ)) (ŝ (j φ)) =
+    {φ : ManifoldTotalSpace Circle
+      (OrthonormalFrameBundle.Fiber ℂ (PowerModel k) (PowerBundle ((f : B' → B) *ᵖ P) k) ℂ)}
+    {c : ℝ} (hc : c ≠ 0)
+    (hj : TotalSpace.mk' (PowerModel k) (g (j φ)) (ŝ (j φ)) =
       TotalSpace.mk' (PowerModel k) (f ((ManifoldTotalSpace.homeomorph _ _).symm φ).proj)
         (AssociatedBundle.pullbackContinuousLinearEquiv (G := Circle) (P := P)
           (F := PowerModel k) ℂ f ((ManifoldTotalSpace.homeomorph _ _).symm φ).proj
-          (c φ • ((ManifoldTotalSpace.homeomorph _ _).symm φ).snd.frame 1)))
-    (φ : ManifoldTotalSpace Circle
-      (OrthonormalFrameBundle.Fiber ℂ (PowerModel k) (PowerBundle ((f : B' → B) *ᵖ P) k) ℂ)) :
+          (c • ((ManifoldTotalSpace.homeomorph _ _).symm φ).snd.frame 1))) :
     j φ ∈ nonzeroOpens
       (AssociatedBundle.contMDiff_totalSpaceMk_pullbackContinuousLinearEquiv_symm_apply
         g ℂ g.contMDiff hŝ) := by
-  -- Two points of the total space that agree have the same norm.
-  have hnorm {b b' : B} {v : PowerBundle P k b} {v' : PowerBundle P k b'}
-      (h : TotalSpace.mk' (PowerModel k) b v = TotalSpace.mk' (PowerModel k) b' v') :
-      ‖v‖ = ‖v'‖ := by
-    obtain ⟨rfl, hv⟩ := TotalSpace.mk.inj h
-    cases hv
-    rfl
   rw [mem_nonzeroOpens, ← norm_ne_zero_iff,
-    AssociatedBundle.norm_pullbackContinuousLinearEquiv_symm, hnorm (hj φ),
+    AssociatedBundle.norm_pullbackContinuousLinearEquiv_symm,
+    congrArg (fun z : TotalSpace (PowerModel k) (PowerBundle P k) ↦ ‖z.snd‖) hj,
     AssociatedBundle.norm_pullbackContinuousLinearEquiv]
-  simp [norm_smul, abs_of_pos (hc φ), (hc φ).ne']
+  simp [norm_smul, hc]
 
 attribute [local instance] Bundle.contMDiffFiberBundle_circleFiber in
 /-- **The extended primitive on a slice of frames.** Let `g : X → B` be smooth and `ŝ` a smooth
@@ -401,11 +393,11 @@ theorem zeroSetPrimitive_apply_mfderiv_eq_sphereConnectionForm (hα : IsCircleCo
     (zeroSetPrimitive _ k (hα.mpullback_pullbackLift g)
         (AssociatedBundle.contMDiff_totalSpaceMk_pullbackContinuousLinearEquiv_symm_apply
           g ℂ g.contMDiff hŝ)).val
-          ⟨j φ, mem_nonzeroOpens_of_totalSpaceMk_eq_smul_frame g f hŝ hc hj φ⟩
+          ⟨j φ, mem_nonzeroOpens_of_totalSpaceMk_eq_smul_frame g f hŝ (hc φ).ne' (hj φ)⟩
           ![mfderiv (IB'.prod (𝓡 1)) IX j φ w] =
       -(2 * Real.pi * k)⁻¹ *
         (PowerBundle.sphereConnectionForm (hα.mpullback_pullbackLift f) k).val φ ![w] := by
-  have hp := mem_nonzeroOpens_of_totalSpaceMk_eq_smul_frame g f hŝ hc hj φ
+  have hp := mem_nonzeroOpens_of_totalSpaceMk_eq_smul_frame g f hŝ (hc φ).ne' (hj φ)
   have hŝp := mem_nonzeroOpens.1 hp
   have hû := (((AssociatedBundle.contMDiff_totalSpaceMk_pullbackContinuousLinearEquiv_symm_apply
     g ℂ g.contMDiff hŝ) (j φ)).inv_norm_smul_bundle hŝp).mdifferentiableAt (by simp)
