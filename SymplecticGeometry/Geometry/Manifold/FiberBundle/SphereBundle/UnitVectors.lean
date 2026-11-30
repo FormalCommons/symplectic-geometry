@@ -30,6 +30,12 @@ inverse for every smooth `e` that is an isometry on the fibres
 finite-dimensional normed space `EB` itself, as a surface is on `EuclideanSpace ℝ (Fin 2)`, this
 smooth structure is an instance on `UnitVectors F V`, with its `IsManifold` instance, so that
 every bundle of this kind, such as the flat sphere bundle and its pull-backs, takes it from there.
+Over a base with any boundaryless finite-dimensional model `I`, the same charts, for a `C^n`
+bundle with `1 ≤ n`, are the definition
+`SymplecticGeometry.Bundle.UnitVectors.levelSetChartedSpace`, to be installed locally, with its
+lemmas
+`SymplecticGeometry.Bundle.UnitVectors.isManifold_levelSetChartedSpace` and
+`SymplecticGeometry.Bundle.UnitVectors.isSmoothEmbedding_val_levelSetChartedSpace`.
 
 In rank three, following the charts `trivializationAt ℝ³ V b` by the inverse of
 `SymplecticGeometry.roundSphereDiffeomorph` gives an atlas
@@ -51,6 +57,8 @@ such as a bundle built from a cocycle of rotations and its pull-backs.
 ## Main definitions
 
 * The instances `ChartedSpace` and `IsManifold` on `SymplecticGeometry.Bundle.UnitVectors F V`.
+* `SymplecticGeometry.Bundle.UnitVectors.levelSetChartedSpace`: the same charts over a base with
+  any model, as a definition.
 * `SymplecticGeometry.Bundle.unitVectorsAtlas`: the atlas with fibre `OnePoint ℂ` of the unit
   vectors of a rank-three bundle.
 
@@ -195,6 +203,52 @@ theorem contMDiff_proj :
     ContMDiff 𝓘(ℝ, Fin (finrank ℝ (EB × F) - 1) → ℝ) 𝓘(ℝ, EB) ∞
       (proj : UnitVectors F V → B) :=
   ((Bundle.contMDiff_proj (IB := 𝓘(ℝ, EB)) (F := F) V).comp contMDiff_val).congr proj_def
+
+end UnitVectors
+
+/-! ### The regular-level charts over a general model -/
+
+namespace UnitVectors
+
+variable {B F : Type*} {V : B → Type*} [∀ b, NormedAddCommGroup (V b)]
+  [∀ b, InnerProductSpace ℝ (V b)] [TopologicalSpace B]
+  {EB HB : Type*} [NormedAddCommGroup EB] [NormedSpace ℝ EB] [TopologicalSpace HB]
+  {I : ModelWithCorners ℝ EB HB} [ChartedSpace HB B] [NormedAddCommGroup F] [NormedSpace ℝ F]
+  [TopologicalSpace (TotalSpace F V)] [FiberBundle F V] [VectorBundle ℝ F V]
+  [I.Boundaryless] [FiniteDimensional ℝ EB] [FiniteDimensional ℝ F]
+  {n : ℕ∞ω} [IsManifold I n B] [ContMDiffVectorBundle n F V I]
+  [IsContMDiffRiemannianBundle I n F V]
+
+variable (I) in
+/-- The charts of the unit vectors of a `C^n` Riemannian bundle, `1 ≤ n`, over a boundaryless
+manifold with a finite-dimensional model `I`, as a regular level set of the squared fibre norm
+(`TauCeti.sphereBundleChartedSpace` of radius `1`). It is not an instance, since it depends on
+`I` and `n`; for a base modelled on `EB` itself and `n = ∞`, the instance above gives the same
+charts. -/
+@[instance_reducible]
+noncomputable def levelSetChartedSpace (hn : 1 ≤ n) :
+    ChartedSpace (Fin (finrank ℝ (EB × F) - 1) → ℝ) (UnitVectors F V) :=
+  sphereBundleChartedSpace (F := F) (V := V) (contMDiff_const (I := I) (c := (1 : ℝ))) hn
+    fun _ ↦ one_pos
+
+variable (I) in
+/-- With the charts `levelSetChartedSpace I hn`, the unit vectors are a `C^n` manifold
+(`TauCeti.isManifold_sphereBundle`). -/
+theorem isManifold_levelSetChartedSpace (hn : 1 ≤ n) :
+    letI := levelSetChartedSpace (F := F) (V := V) I hn
+    IsManifold 𝓘(ℝ, Fin (finrank ℝ (EB × F) - 1) → ℝ) n (UnitVectors F V) :=
+  isManifold_sphereBundle (F := F) (V := V) (contMDiff_const (I := I) (c := (1 : ℝ))) hn
+    fun _ ↦ one_pos
+
+variable (I) in
+/-- With the charts `levelSetChartedSpace I hn`, the inclusion of the unit vectors in the total
+space is a `C^n` smooth embedding (`TauCeti.isSmoothEmbedding_coe_sphereBundle`). -/
+theorem isSmoothEmbedding_val_levelSetChartedSpace (hn : 1 ≤ n) :
+    letI := levelSetChartedSpace (F := F) (V := V) I hn
+    Manifold.IsSmoothEmbedding 𝓘(ℝ, Fin (finrank ℝ (EB × F) - 1) → ℝ) (I.prod 𝓘(ℝ, F)) n
+      (fun p : UnitVectors F V ↦ p.val) :=
+  isSmoothEmbedding_coe_sphereBundle (F := F) (V := V)
+    (contMDiff_const (I := I) (c := (1 : ℝ))) hn fun _ ↦ one_pos
 
 end UnitVectors
 

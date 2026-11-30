@@ -58,13 +58,13 @@ universe u
 
 namespace SymplecticGeometry.Bundle
 
-variable {B : Type u} (F : Type*) (V : B → Type u) [∀ b, NormedAddCommGroup (V b)]
+variable {B : Type*} (F : Type*) (V : B → Type*) [∀ b, NormedAddCommGroup (V b)]
 
 /-- The unit vectors `{p : TotalSpace F V // ‖p.snd‖ = 1}` of a vector bundle `V` with a fibre
 norm, as a type of their own: with the topology of a subspace of the total space, and, for a smooth
 Riemannian bundle, the smooth structure of a regular level set of the squared fibre norm
 (`SphereBundle/UnitVectors.lean` in `Geometry/Manifold/FiberBundle`). -/
-@[expose] def UnitVectors : Type u :=
+@[expose] def UnitVectors : Type _ :=
   {p : TotalSpace F V // ‖p.snd‖ = 1}
 
 namespace UnitVectors
@@ -137,6 +137,18 @@ theorem continuous_proj [TopologicalSpace B] [TopologicalSpace F] [FiberBundle F
     Continuous (proj : UnitVectors F V → B) :=
   (FiberBundle.continuous_proj F V).comp continuous_val
 
+end Topology
+
+end UnitVectors
+
+end SymplecticGeometry.Bundle
+
+namespace SymplecticGeometry.Bundle.UnitVectors
+
+/- Tau Ceti's `TauCeti.sphereBundle` takes the base and the fibres in one universe. -/
+variable {B : Type u} {F : Type*} {V : B → Type u} [∀ b, NormedAddCommGroup (V b)]
+  [TopologicalSpace (TotalSpace F V)]
+
 /-- The unit vectors of `V`, `{p : TotalSpace F V // ‖p.snd‖ = 1}`, are Tau Ceti's sphere bundle
 `TauCeti.sphereBundle F V`. -/
 noncomputable def homeomorphSphereBundle : UnitVectors F V ≃ₜ TauCeti.sphereBundle F V :=
@@ -152,11 +164,7 @@ theorem coe_homeomorphSphereBundle_symm (p : TauCeti.sphereBundle F V) :
     (homeomorphSphereBundle.symm p).val = (p : TotalSpace F V) :=
   (rfl)
 
-end Topology
-
-end UnitVectors
-
-end SymplecticGeometry.Bundle
+end SymplecticGeometry.Bundle.UnitVectors
 
 open SymplecticGeometry.Bundle (UnitVectors)
 

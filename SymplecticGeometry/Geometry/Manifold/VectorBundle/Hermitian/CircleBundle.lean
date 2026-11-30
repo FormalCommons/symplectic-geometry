@@ -11,7 +11,6 @@ public import TauCeti.Topology.VectorBundle.Smul
 public import SymplecticGeometry.Analysis.CStarAlgebra.Unitary.ContinuousLinearMap
 public import SymplecticGeometry.Analysis.Normed.Operator.SpanSingleton
 public import TauCeti.Geometry.Manifold.FiberBundle.Principal
-public import TauCeti.Geometry.Manifold.VectorBundle.Riemannian.Sphere
 public import SymplecticGeometry.Topology.VectorBundle.Complex.RestrictScalars
 public import SymplecticGeometry.LinearAlgebra.Complex.FiniteDimensional
 public import SymplecticGeometry.LinearAlgebra.FiniteDimensional.FinrankOne
@@ -21,6 +20,7 @@ public import TauCeti.Topology.FiberBundle.ModelFiber
 public import Mathlib.Geometry.Manifold.Instances.Sphere
 public import SymplecticGeometry.Geometry.Manifold.IsManifold.Basic
 public import SymplecticGeometry.Geometry.Manifold.FiberBundle.Basic
+public import SymplecticGeometry.Geometry.Manifold.FiberBundle.SphereBundle.UnitVectors
 import SymplecticGeometry.Analysis.InnerProductSpace.Basic
 import SymplecticGeometry.Topology.FiberBundle.Principal.ChangeGroup
 import SymplecticGeometry.Topology.VectorBundle.LineBundle
@@ -37,10 +37,10 @@ import TauCeti.Geometry.Manifold.VectorBundle.Scalar
 Let `E → B` be a complex vector bundle of rank one whose fibres are complex inner product spaces
 with a continuous norm (`TauCeti.ContinuousFiberNorm`), for instance a Hermitian line bundle given
 by an `i`-invariant smooth metric `g` with the inner products `g.complexInnerProductSpace hI`. Its
-unit vectors form the subtype `{p : TotalSpace F E // ‖p.snd‖ = 1}`, the set
-`TauCeti.sphereBundle F E` of Tau Ceti, on which Tau Ceti's `isManifold_sphereBundle` puts a smooth
-structure under smoothness hypotheses. This file proves the topological facts, which hold over any
-base:
+unit vectors form the type `SymplecticGeometry.Bundle.UnitVectors F E`, over the base by
+`SymplecticGeometry.Bundle.UnitVectors.proj`, with the charts of a regular level set
+`SymplecticGeometry.Bundle.UnitVectors.levelSetChartedSpace` under smoothness hypotheses. This
+file proves the topological facts, which hold over any base:
 
 * `Circle` acts on the unit vectors by scalar multiplication in the fibres, continuously, freely
   (`SymplecticGeometry.Bundle.circleBundle_smul_eq_iff`) and with the fibres as orbits
@@ -115,8 +115,8 @@ without zeros (`SymplecticGeometry.Bundle.contMDiff_normalizedFrameMap`), and is
 smooth local section of the circle bundle
 (`SymplecticGeometry.Bundle.exists_contMDiffOn_circleFiber`). For a
 finite-dimensional base without boundary, `circleBundleHomeomorph` is a diffeomorphism onto the
-unit vectors with the smooth structure of a regular level set that Tau Ceti's
-`sphereBundleChartedSpace` gives them (`SymplecticGeometry.Bundle.circleBundleDiffeomorph`),
+unit vectors with the charts `SymplecticGeometry.Bundle.UnitVectors.levelSetChartedSpace` of a
+regular level set (`SymplecticGeometry.Bundle.circleBundleDiffeomorph`),
 equivariant fibre by fibre (`SymplecticGeometry.Bundle.circleBundleDiffeomorph_op_smul`). It
 and its inverse are computed by `SymplecticGeometry.Bundle.circleBundleDiffeomorph_homeomorph`,
 `SymplecticGeometry.Bundle.coe_circleBundleDiffeomorph_homeomorph` and
@@ -164,44 +164,50 @@ variable {B F : Type*} {E : B → Type*} [∀ x, NormedAddCommGroup (E x)]
 
 /-- `Circle` acts on the unit vectors of a bundle with complex normed fibres by scalar
 multiplication in the fibres. -/
-instance instMulActionCircleBundle : MulAction Circle {p : TotalSpace F E // ‖p.snd‖ = 1} where
+instance instMulActionCircleBundle : MulAction Circle (UnitVectors F E) where
   smul z p := ⟨⟨p.val.proj, (z : ℂ) • p.val.snd⟩, by
-    rw [norm_smul, Circle.norm_coe, p.property, one_mul]⟩
-  one_smul p := Subtype.ext <| congrArg (TotalSpace.mk p.val.proj) (one_smul ℂ p.val.snd)
-  mul_smul z w p := Subtype.ext <|
+    rw [norm_smul, Circle.norm_coe, p.norm_val, one_mul]⟩
+  one_smul p := UnitVectors.ext <| congrArg (TotalSpace.mk p.val.proj) (one_smul ℂ p.val.snd)
+  mul_smul z w p := UnitVectors.ext <|
     congrArg (TotalSpace.mk p.val.proj) (mul_smul (z : ℂ) w p.val.snd)
 
 /-- The action of `z : Circle` multiplies a unit vector by `z` in its fibre. -/
 @[simp]
-theorem circleBundle_smul_apply (z : Circle) (p : {p : TotalSpace F E // ‖p.snd‖ = 1}) :
-    ((z • p : {p : TotalSpace F E // ‖p.snd‖ = 1}) : TotalSpace F E) =
-      ⟨p.val.proj, (z : ℂ) • p.val.snd⟩ :=
+theorem circleBundle_smul_apply (z : Circle) (p : UnitVectors F E) :
+    (z • p).val = ⟨p.val.proj, (z : ℂ) • p.val.snd⟩ :=
   (rfl)
+
+/-- The action of `Circle` on unit vectors preserves the base point. -/
+@[simp]
+theorem proj_circleBundle_smul (z : Circle) (p : UnitVectors F E) : (z • p).proj = p.proj := by
+  rw [UnitVectors.proj_def, UnitVectors.proj_def, circleBundle_smul_apply]
 
 /-- **The action of `Circle` on unit vectors is free.** -/
 @[simp]
-theorem circleBundle_smul_eq_iff {z w : Circle} {p : {p : TotalSpace F E // ‖p.snd‖ = 1}} :
+theorem circleBundle_smul_eq_iff {z w : Circle} {p : UnitVectors F E} :
     z • p = w • p ↔ z = w := by
   refine ⟨fun h ↦ Circle.ext ?_, fun h ↦ h ▸ rfl⟩
-  have hp : p.val.snd ≠ 0 := norm_ne_zero_iff.1 (p.property.symm ▸ one_ne_zero)
-  exact smul_left_injective ℂ hp (TotalSpace.mk_inj.1 (congrArg Subtype.val h))
+  have hp : p.val.snd ≠ 0 := norm_ne_zero_iff.1 (p.norm_val.symm ▸ one_ne_zero)
+  rw [UnitVectors.ext_iff, circleBundle_smul_apply, circleBundle_smul_apply] at h
+  exact smul_left_injective ℂ hp (TotalSpace.mk_inj.1 h)
 
 variable [NormedAddCommGroup F] [NormedSpace ℂ F] [TopologicalSpace B]
   [TopologicalSpace (TotalSpace F E)] [FiberBundle F E] [VectorBundle ℂ F E]
 
 /-- The action of `Circle` on unit vectors is continuous. -/
-instance instContinuousSMulCircleBundle :
-    ContinuousSMul Circle {p : TotalSpace F E // ‖p.snd‖ = 1} where
-  continuous_smul := Continuous.subtype_mk
-    ((Continuous.smul_totalSpace (continuous_subtypeVal.comp continuous_fst)
-      (continuous_subtypeVal.comp continuous_snd))) _
+instance instContinuousSMulCircleBundle : ContinuousSMul Circle (UnitVectors F E) where
+  continuous_smul := UnitVectors.isEmbedding_val.continuous_iff.2 <| by
+    simp_rw [Function.comp_def, circleBundle_smul_apply]
+    exact Continuous.smul_totalSpace (continuous_subtypeVal.comp continuous_fst)
+      (UnitVectors.continuous_val.comp continuous_snd)
 
 variable [Fact (finrank ℂ F = 1)]
 
 /-- **The orbits of `Circle` on unit vectors are the fibres**, for a bundle of complex rank one. -/
-theorem exists_circleBundle_smul_eq_iff {p q : {p : TotalSpace F E // ‖p.snd‖ = 1}} :
-    (∃ z : Circle, z • p = q) ↔ p.val.proj = q.val.proj := by
-  refine ⟨fun ⟨_, h⟩ ↦ h ▸ rfl, ?_⟩
+theorem exists_circleBundle_smul_eq_iff {p q : UnitVectors F E} :
+    (∃ z : Circle, z • p = q) ↔ p.proj = q.proj := by
+  refine ⟨fun ⟨z, h⟩ ↦ h ▸ (proj_circleBundle_smul z p).symm, ?_⟩
+  rw [UnitVectors.proj_def, UnitVectors.proj_def]
   obtain ⟨⟨x, u⟩, hu⟩ := p
   obtain ⟨⟨y, w⟩, hw⟩ := q
   rintro (rfl : x = y)
@@ -225,38 +231,44 @@ variable {B F : Type*} [NormedAddCommGroup F] [NormedSpace ℂ F] [TopologicalSp
 /-- The total space of the unitary frame bundle of a complex line bundle is homeomorphic to its
 unit vectors: a frame `φ : ℂ ≃ₗᵢ[ℂ] E x` goes to the unit vector `φ 1`. -/
 def circleBundleHomeomorph :
-    TotalSpace (unitary (ℂ →L[ℂ] ℂ)) (Fiber ℂ F E ℂ) ≃ₜ {p : TotalSpace F E // ‖p.snd‖ = 1} where
+    TotalSpace (unitary (ℂ →L[ℂ] ℂ)) (Fiber ℂ F E ℂ) ≃ₜ UnitVectors F E where
   toFun φ := ⟨⟨φ.proj, φ.snd.frame 1⟩, by simp⟩
   invFun p := ⟨p.val.proj, .ofFrame (LinearIsometryEquiv.toSpanSingleton ℂ _
-    (VectorBundle.finrank_eq_one ℂ F E Fact.out _) p.property)⟩
+    (VectorBundle.finrank_eq_one ℂ F E Fact.out _) p.norm_val)⟩
   left_inv φ := by
     refine TotalSpace.ext rfl (heq_of_eq (Fiber.ext (LinearIsometryEquiv.ext fun z ↦ ?_)))
     rw [Fiber.frame_ofFrame, LinearIsometryEquiv.toSpanSingleton_apply, ← map_eq_smul_map_one]
-  right_inv p := Subtype.ext <| congrArg (TotalSpace.mk p.val.proj) <| by
+  right_inv p := UnitVectors.ext <| congrArg (TotalSpace.mk p.val.proj) <| by
     rw [Fiber.frame_ofFrame, LinearIsometryEquiv.toSpanSingleton_one]
   continuous_toFun := (continuous_totalSpace_iff.1 continuous_id 1).subtype_mk fun _ ↦ by simp
   continuous_invFun := by
     refine continuous_totalSpace_iff.2 fun z ↦ ?_
     simpa only [Fiber.frame_ofFrame, LinearIsometryEquiv.toSpanSingleton_apply] using
-      Continuous.smul_totalSpace (continuous_const (y := z)) continuous_subtypeVal
+      Continuous.smul_totalSpace (continuous_const (y := z)) UnitVectors.continuous_val
 
 /-- `circleBundleHomeomorph` sends a frame `φ` of `E x` to the unit vector `φ 1`. -/
 @[simp]
 theorem circleBundleHomeomorph_apply (φ : TotalSpace (unitary (ℂ →L[ℂ] ℂ)) (Fiber ℂ F E ℂ)) :
-    (circleBundleHomeomorph φ : TotalSpace F E) = ⟨φ.proj, φ.snd.frame 1⟩ :=
+    (circleBundleHomeomorph φ).val = ⟨φ.proj, φ.snd.frame 1⟩ :=
   (rfl)
 
-theorem proj_circleBundleHomeomorph_symm (p : {p : TotalSpace F E // ‖p.snd‖ = 1}) :
-    ((circleBundleHomeomorph (F := F)).symm p).proj = p.val.proj :=
-  (rfl)
+/-- `circleBundleHomeomorph` lies over the base: a frame of `E x` goes to a unit vector of
+`E x`. -/
+@[simp]
+theorem proj_circleBundleHomeomorph (φ : TotalSpace (unitary (ℂ →L[ℂ] ℂ)) (Fiber ℂ F E ℂ)) :
+    (circleBundleHomeomorph φ).proj = φ.proj := by
+  rw [UnitVectors.proj_def, circleBundleHomeomorph_apply]
+
+theorem proj_circleBundleHomeomorph_symm (p : UnitVectors F E) :
+    ((circleBundleHomeomorph (F := F)).symm p).proj = p.proj :=
+  (UnitVectors.proj_def p).symm
 
 /-- The inverse of `circleBundleHomeomorph` sends a unit vector `v` to the frame `z ↦ z • v`. -/
 @[simp]
-theorem circleBundleHomeomorph_symm_apply_frame (p : {p : TotalSpace F E // ‖p.snd‖ = 1})
-    (z : ℂ) :
+theorem circleBundleHomeomorph_symm_apply_frame (p : UnitVectors F E) (z : ℂ) :
     (⟨_, ((circleBundleHomeomorph (F := F)).symm p).snd.frame z⟩ : TotalSpace F E) =
       ⟨p.val.proj, z • p.val.snd⟩ :=
-  TotalSpace.mk_inj.2 (LinearIsometryEquiv.toSpanSingleton_apply _ p.property z)
+  TotalSpace.mk_inj.2 (LinearIsometryEquiv.toSpanSingleton_apply _ p.norm_val z)
 
 open scoped Classical in
 /-- The **normalization** of a vector `v` of a fibre of a complex line bundle, as a unitary frame:
@@ -299,7 +311,7 @@ action of `Circle` on unit vectors, along `Unitary.continuousLinearMapCircleEqui
 theorem circleBundleHomeomorph_smul (u : unitary (ℂ →L[ℂ] ℂ)) {x : B} (φ : Fiber ℂ F E ℂ x) :
     circleBundleHomeomorph (⟨x, op u • φ⟩ : TotalSpace (unitary (ℂ →L[ℂ] ℂ)) (Fiber ℂ F E ℂ)) =
       Unitary.continuousLinearMapCircleEquiv u • circleBundleHomeomorph ⟨x, φ⟩ := by
-  rw [Subtype.ext_iff, circleBundle_smul_apply, circleBundleHomeomorph_apply,
+  rw [UnitVectors.ext_iff, circleBundle_smul_apply, circleBundleHomeomorph_apply,
     circleBundleHomeomorph_apply, Fiber.frame_smul_apply, unop_op,
     Unitary.coe_continuousLinearMapCircleEquiv_apply, map_eq_smul_map_one]
 
@@ -827,24 +839,18 @@ end Sections
 variable [I.Boundaryless] [FiniteDimensional ℝ EB]
 
 /-- The inverse of `circleBundleHomeomorph`, from the unit vectors with the regular-level charts
-of Tau Ceti's `sphereBundleChartedSpace` to the unitary frames, is `C^n`. -/
+`UnitVectors.levelSetChartedSpace I hn` to the unitary frames, is `C^n`. -/
 private theorem contMDiff_circleBundleHomeomorph_symm (hn : 1 ≤ n) :
-    letI := sphereBundleChartedSpace (F := F) (V := V) (contMDiff_const (I := I) (c := (1 : ℝ)))
-      hn fun _ ↦ one_pos
+    letI := UnitVectors.levelSetChartedSpace (F := F) (V := V) I hn
     ContMDiff 𝓘(ℝ, Fin (finrank ℝ (EB × F) - 1) → ℝ) (I.prod (𝓡 1)) n
-      fun p : {p : TotalSpace F V // ‖p.snd‖ = 1} ↦ ManifoldTotalSpace.homeomorph _ _
+      fun p : UnitVectors F V ↦ ManifoldTotalSpace.homeomorph _ _
         (⟨(circleBundleHomeomorph.symm p).proj, (circleBundleHomeomorph.symm p).snd⟩ :
           TotalSpace Circle (Fiber ℂ F V ℂ)) := by
-  let := sphereBundleChartedSpace (F := F) (V := V) (contMDiff_const (I := I) (c := (1 : ℝ)))
-    hn fun _ ↦ one_pos
-  have := isManifold_sphereBundle (F := F) (V := V) (contMDiff_const (I := I) (c := (1 : ℝ)))
-    hn fun _ ↦ one_pos
-  have hval := (isSmoothEmbedding_coe_sphereBundle (F := F) (V := V)
-    (contMDiff_const (I := I) (c := (1 : ℝ))) hn fun _ ↦ one_pos).contMDiff
-  rw [← contMDiffOn_univ]
-  refine (contMDiffOn_circleFiber_iff
-    (b := fun p : {p : TotalSpace F V // ‖p.snd‖ = 1} ↦ p.val.proj) isOpen_univ
-    fun p ↦ (circleBundleHomeomorph.symm p).snd).2 (hval.contMDiffOn.congr fun p _ ↦ ?_)
+  let := UnitVectors.levelSetChartedSpace (F := F) (V := V) I hn
+  have hval := UnitVectors.isSmoothEmbedding_val_levelSetChartedSpace (F := F) (V := V) I hn
+  refine contMDiffOn_univ.1 <| (contMDiffOn_circleFiber_iff
+    (b := fun p : UnitVectors F V ↦ p.val.proj) isOpen_univ
+    fun p ↦ (circleBundleHomeomorph.symm p).snd).2 (hval.contMDiff.contMDiffOn.congr fun p _ ↦ ?_)
   have h1 := circleBundleHomeomorph_symm_apply_frame (F := F) p 1
   rw [one_smul] at h1
   exact h1
@@ -853,20 +859,18 @@ variable (I) in
 /-- **The unitary frames of a smooth Hermitian line bundle are diffeomorphic to its unit
 vectors.** For `n ≥ 1`, `circleBundleHomeomorph`, `φ ↦ φ 1`, is a `C^n` diffeomorphism from the
 smooth principal `Circle`-bundle of `contMDiffFiberBundle_circleFiber` onto the unit vectors with
-the smooth structure of a regular level set, Tau Ceti's `sphereBundleChartedSpace` of radius `1`.
--/
+the charts of a regular level set, `UnitVectors.levelSetChartedSpace I hn`. -/
 def circleBundleDiffeomorph (hn : 1 ≤ n) :
-    letI := sphereBundleChartedSpace (F := F) (V := V) (contMDiff_const (I := I) (c := (1 : ℝ)))
-      hn fun _ ↦ one_pos
+    letI := UnitVectors.levelSetChartedSpace (F := F) (V := V) I hn
     ManifoldTotalSpace Circle (Fiber ℂ F V ℂ) ≃ₘ^n⟮I.prod (𝓡 1),
-      𝓘(ℝ, Fin (finrank ℝ (EB × F) - 1) → ℝ)⟯ {p : TotalSpace F V // ‖p.snd‖ = 1} :=
-  letI := sphereBundleChartedSpace (F := F) (V := V) (contMDiff_const (I := I) (c := (1 : ℝ)))
-    hn fun _ ↦ one_pos
+      𝓘(ℝ, Fin (finrank ℝ (EB × F) - 1) → ℝ)⟯ UnitVectors F V :=
+  letI := UnitVectors.levelSetChartedSpace (F := F) (V := V) I hn
   { toEquiv := (((ManifoldTotalSpace.homeomorph Circle (Fiber ℂ F V ℂ)).symm.trans
       (TauCeti.totalSpaceModelFiberHomeomorph _ _ isInducing_totalSpaceMk'_circleFiber)).trans
         circleBundleHomeomorph).toEquiv
-    contMDiff_toFun := (isSmoothEmbedding_coe_sphereBundle (F := F) (V := V)
-      (contMDiff_const (I := I) (c := (1 : ℝ))) hn fun _ ↦ one_pos).contMDiff_iff_comp.2
+    contMDiff_toFun :=
+      (UnitVectors.isSmoothEmbedding_val_levelSetChartedSpace (F := F) (V := V) I
+        hn).contMDiff_iff_comp.2
         (contMDiff_circleFiber_frame_one.congr fun x ↦ by
           simp [TauCeti.totalSpaceModelFiberHomeomorph_apply])
     contMDiff_invFun := (contMDiff_circleBundleHomeomorph_symm hn).congr fun p ↦ by
@@ -889,7 +893,7 @@ theorem circleBundleDiffeomorph_homeomorph (hn : 1 ≤ n) (p : TotalSpace Circle
 @[simp]
 theorem coe_circleBundleDiffeomorph_homeomorph (hn : 1 ≤ n)
     (p : TotalSpace Circle (Fiber ℂ F V ℂ)) :
-    (circleBundleDiffeomorph I hn (ManifoldTotalSpace.homeomorph _ _ p) : TotalSpace F V) =
+    (circleBundleDiffeomorph I hn (ManifoldTotalSpace.homeomorph _ _ p)).val =
       ⟨p.proj, p.snd.frame 1⟩ := by
   rw [circleBundleDiffeomorph_homeomorph, circleBundleHomeomorph_apply]
 
@@ -897,13 +901,11 @@ theorem coe_circleBundleDiffeomorph_homeomorph (hn : 1 ≤ n)
 `circleBundleHomeomorph.symm p`, read in `TauCeti.ManifoldTotalSpace Circle (Fiber ℂ F V ℂ)`. -/
 @[simp]
 theorem circleBundleDiffeomorph_symm_apply (hn : 1 ≤ n) :
-    letI := sphereBundleChartedSpace (F := F) (V := V) (contMDiff_const (I := I) (c := (1 : ℝ)))
-      hn fun _ ↦ one_pos
-    ∀ p : {p : TotalSpace F V // ‖p.snd‖ = 1},
+    letI := UnitVectors.levelSetChartedSpace (F := F) (V := V) I hn
+    ∀ p : UnitVectors F V,
       (circleBundleDiffeomorph I hn).symm p = ManifoldTotalSpace.homeomorph _ _
         ⟨(circleBundleHomeomorph.symm p).proj, (circleBundleHomeomorph.symm p).snd⟩ := by
-  let := sphereBundleChartedSpace (F := F) (V := V) (contMDiff_const (I := I) (c := (1 : ℝ)))
-    hn fun _ ↦ one_pos
+  let := UnitVectors.levelSetChartedSpace (F := F) (V := V) I hn
   intro p
   rw [← (circleBundleDiffeomorph I hn).symm_apply_apply (ManifoldTotalSpace.homeomorph _ _ _),
     circleBundleDiffeomorph_homeomorph]
