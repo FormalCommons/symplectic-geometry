@@ -2738,6 +2738,191 @@ containing `ι '' closedBall 0 1`:
     `isShapeLevelMarginAt_linear`, about 300 lines, blocked by the first
     and by the building issue of the leaf forms above.
 
+  *The route of the families (#12157).* The leaves with margins above
+  are put together into families in the label along route (b): new
+  families, smooth in `(u, R)` (or `(ℓ, r)`) by their formulas, made of
+  the explicit leaves of `SpecialShape.lean` and joined by smoothed
+  maxima and minima of explicit width (the book's Propositions 4.33 and
+  4.34, with the margin conditions of Proposition 4.30 in the form
+  `IsShapeLevelMarginAt`). No step smooths a family in the label after
+  the fact, and route (a), the quantitative form of the steps of 14d5,
+  14d6 and `CylinderLeaves/`, is not taken. The quantitative join is
+  #12158, the families #12159.
+  - *The density condition in the label.* For the level function of
+    `exists_contDiff_shapeLevel`, with `H (χ ℓ r ^ 2, r ^ 2) = -ℓ`,
+    differentiating in `ℓ` and in `r` gives
+    `t * Hₜ = r * χ' / (2 * ∂χ/∂ℓ)` at the point `(χ ℓ r ^ 2, r ^ 2)`;
+    for leaves `r = ρ u R` over `R`, with `H (R ^ 2, ρ u R ^ 2) = -u`,
+    it gives `t * Hₜ = -1 / (2 * ∂(log ρ)/∂u)`. On the standard leaves
+    `ρ u R = √(R ^ 2 - u) / 8` this is `64 * r ^ 2`. So the density
+    condition of #12115 says that along each leaf, where the tangency
+    lemma is used, the relative speed `-∂(log ρ)/∂u` at which the label
+    moves the leaf varies by at most a power of `γ`. A change of label
+    `u ↦ φ u` multiplies that speed by one constant on each leaf, so it
+    is a property of the family, not of its parametrization. The second
+    product of the condition reduces to the first: `c` is the slope
+    `dt/ds` of the leaf, so over `R`, with `s = R ^ 2` and
+    `t = ρ ^ 2`, `√s * |c| + √t = r * (1 + |ρ'|)`, and over `r`, with
+    `s = χ ^ 2` and `t = r ^ 2`, it is `r * (1 + 1 / χ')`. Hence
+    `Hₜ * (√s * |c| + √t) ^ 2` is `t * Hₜ * (1 + |ρ'|) ^ 2`, or
+    `t * Hₜ * (1 + 1 / χ') ^ 2`, and it varies by at most a power of
+    `γ` along a level once `t * Hₜ` does and `|ρ'|`, or `1 / χ'`, is
+    at most a power of `1 / γ` wherever the tangency lemma is used.
+    That bound matters on the linear pieces of slope `d` and on the
+    standard part near `t = γ ^ 2`.
+  - *Why not route (a).* The families of 14d5 move their leaves by
+    shifts near the cylinder: in the proof of
+    `exists_convexShapeFamily_struweShape_sqrt` the leaf `ℓ ≥ C * δ` is
+    `struweShape δ K (ℓ + d * K * δ)` near `δ`, so `∂χ/∂ℓ = 1` there,
+    where `χ' = 1 / √(log (r / δ))`, while on its standard part
+    `√(64 * r ^ 2 + ℓ ^ 2)`, `∂χ/∂ℓ = ℓ / χ`. The formula above gives
+    `t * Hₜ = r / (2 * √(log (r / δ)))` on the Struwe piece and
+    `32 * r ^ 2 / ℓ` on the standard part. For
+    `ℓ ∈ Icc (C * δ) (2 * C * δ)`, standard from `r = ℓ / 4` on, the
+    ratio of the values at `r = γ` and at `r = 2 * δ` is of order
+    `γ ^ 2 / δ ^ 2`. The same holds for any turn at a radius `r₀` that the
+    label moves by shifts (`∂χ/∂ℓ` of order one): there
+    `t * Hₜ = r * χ' / (2 * ∂χ/∂ℓ)` is of order `r₀` where `χ'` is of
+    order one, against at least `32 * γ ^ 2` on the standard part of the
+    same leaf when `ℓ ≤ 1`. By step 3 of the route of `exists_modelSurround`, the leaves
+    of any such `Ψ` turn at radii `r₀` with
+    `log (γ / r₀) > 3 / (8 * a ^ 2 * γ ^ 2)`, and for small `γ` the ratio
+    `γ ^ 2 / r₀` is larger than every power of `1 / γ`. A change of
+    label does not change these ratios. Making the smoothing of
+    `exists_shapeFoliation` quantitative would not help. It keeps
+    these leaves, and it adds its own spread: the chain of step 4 is
+    only weakly increasing, so the label derivative of its output is
+    `κ * θ'` plus a nonnegative term of order one wherever
+    `M i = A i`, with `κ` chosen after the mesh, the widths and the
+    approximations, all by compactness. A quantitative form would redo
+    `ShapeFoliation/Chain.lean` and `ShapeFoliation/Smoothing.lean`
+    (about 2000 lines) and the files of `CylinderLeaves/` that feed
+    them, and would still fail the density condition on these input
+    families.
+  - *What the new families do instead.* Near its turn, each leaf moves
+    with the label at a relative speed within a power of `γ` of
+    `1 / (128 * γ ^ 2)`, the speed on its standard part at `r = γ`.
+    Shifts cannot do this near a cylinder of radius `r₀ ≪ γ`. Dilations
+    do it near the cylinder: `(s, t) ↦ (λ * s, λ * t)` leaves
+    `IsShapeLevelMarginAt` unchanged,
+    `struweShape_eq_mul_struweShape_one` writes the Struwe shapes at
+    every `δ` as dilations of those at `δ = 1`, and a cylinder
+    `t = ρ ^ 2` moved by `ρ ↦ λ * ρ` has speed `-∂(log λ)/∂u` whatever
+    its radius. So the turns of the leaves are labelled by their
+    logarithmic radius, each leaf with its own `δ`, and a speed of
+    order `1 / γ ^ 2` over a range of labels of length about one spreads
+    the turns over radii from `γ` down to `exp (-c / γ ^ 2)`, as step 3
+    asks. A dilation alone does not serve the whole leaf. For a leaf
+    `r = ρ₀ R` with log-slope `e = R * ρ₀' / ρ₀`, dilating it by `λ u`
+    gives the speed `-∂(log λ)/∂u * (1 - e)`. The cylinder has `e = 0`,
+    the standard leaf `√(R ^ 2 - u) / 8` has `e = R ^ 2 / (R ^ 2 - u)`,
+    above `1` for `0 < u`, so every leaf crosses `e = 1`, where its
+    tangent passes through the origin, on its Struwe piece, near
+    `r = δ` when the constant `c` of `struweShape δ K c` is about
+    `7 * δ`. There a dilation does not move the leaf, and beyond that
+    point it moves the leaf against the motion of its cylinder.
+    So the turn family adds a second motion near that point: a shift
+    on top of the dilation, a ratio `c / δ` that varies with the label,
+    or a shape that varies with it. #12159 gives the statements and
+    checks the condition on each piece, and checks at that point both
+    the strict sign of the label derivative and the density condition,
+    where `t * Hₜ` is unbounded if the speed vanishes.
+  - *Size and reuse.* Route (a) works through about 17k lines
+    (`ShapeFoliation/`, `CylinderLeaves/`, `BridgeLeaf/`,
+    `CutoffLeaf.lean`, `ShapeFamily.lean`), and the strengthened
+    families would still fail the density condition. Route (b) adds
+    families, joins and their margins, on the order of the 400-line
+    building issues of #12158 and #12159. Its leaves and its joins are
+    those that the library has: what it adds that the library already
+    has in another form is a smooth family of leaves near the cylinder,
+    which `exists_shapeFoliation_cylinder` builds with shifted labels.
+    The files, one by one:
+    - *Reused as they are*: `SpecialShape.lean` (the shapes and their
+      derivatives, such as `deriv_struweShape`,
+      `iteratedDeriv_two_struweShape`,
+      `struweShape_eq_mul_struweShape_one`); `ConvexShape/Basic.lean`
+      and `ConvexShape/SmoothedMax.lean`; `ShapeFoliation/Level.lean`
+      (`exists_contDiff_shapeLevel` turns the new families into `H`);
+      and, where a family of #12159 takes one of their leaves or
+      profiles, the definitions and pointwise lemmas of
+      `ShapeFamily.lean`, `SurroundFamily.lean`, `BridgeLeaf/`,
+      `CutoffLeaf.lean` and the one-variable profiles of
+      `CylinderLeaves/Bend.lean` (`exists_bendProfile`, whose bound
+      `P'' ≤ 1 / (2 * (δ / 32 + P))` is already explicit) and
+      `CylinderLeaves/Profile.lean`.
+    - *Strengthened*: none, unless #12159 needs Remark 4.20's `b < d`
+      (below); the margins are new lemmas beside the qualitative ones,
+      as the previous paragraphs decide for the leaves.
+    - *Replaced*: none. `ShapeFoliation/Chain.lean`,
+      `ShapeFoliation/Smoothing.lean`, `ShapeFoliation/Patch.lean`, the
+      families of 14d5 and the remaining files of `CylinderLeaves/` stay
+      the proof of `exists_modelSurround`, which 14d7 to 14e use, and
+      this route does not use them. Proving `exists_modelSurround` from
+      the new families and deleting them would be a refactor of
+      its own, once `exists_modelSurround_margin` is on main; this design
+      does not plan it.
+  - *The corner.* As in issue 14d4's paragraph and `ERRATA.md`, no leaf
+    contains a segment of the cylinder `r = δ` below a Struwe leaf, and
+    the point `r = δ` of a Struwe leaf lies on no leaf. Near the axis
+    the leaves are cylinders of radius below their own `δ`, levels of
+    `Prod.snd` with margin `1 / 2` (`isShapeLevelMarginAt_snd`, and
+    `isShapeLevelMarginAt_comp_iff` for their level function). They
+    turn up by an explicit profile over `R`, and the over-`R` join of
+    #12158 hands them over to the Struwe piece at radii above that
+    `δ`. There `isShapeLevelMarginAt_struweShape_of_le_of_mem_Ioc`
+    gives the Struwe piece its margin. The leaves are disjoint because
+    the label derivative has one strict sign, which #12159 proves
+    (above); distinct radii `δ` alone do not give it.
+  - *Statements with quantitative content today*:
+    `min_le_deriv_smoothedMax_div_sub_one_div` and
+    `min_le_iteratedDeriv_two_smoothedMax_add_pow_three_div_sub_one_div`
+    (a smoothed maximum keeps the smaller of the two quantities of
+    (4.3) and of the case `σ = r` of (4.4), the latter under the
+    explicit width condition `δ * (χ₁' + χ₂') ≤ 2 * r`), their over-`R`
+    forms `min_le_one_div_smoothedMin_sub_deriv_div` and
+    `min_le_one_div_smoothedMin_sub_deriv_pow_three_div_sub_iteratedDeriv_two`,
+    `exists_pos_forall_isConvexShapeAt_smoothedMax` (a width that
+    depends only on a margin and two bounds), `bridgeWidth` (an
+    explicit width), the bounds `abs_leafContinuation_sub_le`,
+    `abs_deriv_leafContinuation_sub_le` and
+    `abs_iteratedDeriv_two_leafContinuation_sub_le`, and
+    `exists_bendProfile`. Statements with only compactness:
+    `exists_forall_isConvexShapeAt_of_abs_sub_lt`,
+    `exists_forall_isConvexShapeAt_smoothedMax` and so
+    `exists_isConvexShapeAt_eq_max`, `exists_monotone_shapeChain`,
+    `exists_shapeFoliation` and `exists_shapeFoliation_bounded_below`,
+    `exists_forall_isConvexShapeAt_leafContinuation`, the widths of
+    `exists_cylinderLeafData`, the bound on `∂F/∂r` in the proof of
+    `exists_convexShapeFamily_struweShape_sqrt`, and the `C` of
+    `exists_isStrictlyPlurisubharmonicAt_comp_of_isCompact`, which
+    14d8a replaces in the assembly (#12117).
+  - *Remark 4.20 and the long Struwe piece.* If a family of #12159
+    takes the leaves of `exists_isConvexShapeAt_eq_linear_eq_sqrt`
+    (Lemma 4.19), their Struwe pieces have the margin `d ^ 2 / 40` of
+    the previous paragraph on all of `Icc δ (3 * K * δ / 4)`, which is
+    a power of `γ` only if `d` is. Then it exports `b < d` from that
+    lemma and from `exists_convexShapeFamily_sqrt` (a refactor of their
+    uses, which #12159 designs), and with it the conditions
+    `C ≥ 32 * K / d ^ 3` and `C ≥ 8 * K / (3 * d)`. These make `δ`
+    smaller, of order `exp (-c / γ ^ 2)`. That costs nothing here: the
+    predicate is scale-free, and the density condition is about speeds
+    relative to the radius along each leaf, not about `δ`.
+  - *What #12158 and #12159 must give.* Constants that depend on `a`,
+    `k`, `m` only, and bounds only for `γ ∈ Ioo 0 γ₁`. For each leaf
+    in `H γ`, `IsShapeLevelMarginAt ε` with `ε ≥ c * γ ^ N` and the
+    `Λ` of #12115 at most a power of `1 / γ`, wherever the tangency
+    lemma is used. The density condition in the form above, and a bound
+    on `|ρ'|` over `R`, or on `1 / χ'` over `r`, by a power of `1 / γ`
+    wherever the tangency lemma is used, which gives the second product
+    of the condition. For the
+    assembly (#12117): a family smooth in `(u, R)` with label
+    derivative of one strict sign, as `exists_contDiff_shapeLevel`
+    asks, so that `Ψ` and then `g ∘ Ψ` are smooth on all of `V`. A
+    positive `ε` at every point where the tangency lemma is used, so
+    that `0 < μ` on `H γ`. And leaves that are the standard levels on
+    `{p | γ ^ 2 ≤ t p ∨ (1 + γ) ^ 2 ≤ s p}`, as step 1 of the route of
+    `exists_modelSurround` uses them.
+
 - **The model handle on the manifold (issues 14d9–14d15).** Issue 14d
   places the model of `Surround/ModelHandle/` along the disc through
   one map `Φ` from a neighbourhood of the core of `V` into `M`, and reads
