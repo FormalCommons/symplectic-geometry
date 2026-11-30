@@ -16,6 +16,8 @@ import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Smooth
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.Prod
 import SymplecticGeometry.Topology.VectorBundle.ZeroSet
 import SymplecticGeometry.Topology.VectorBundle.Associated.Pullback
+import SymplecticGeometry.Geometry.Manifold.IsManifold.SecondCountable
+import SymplecticGeometry.Geometry.Manifold.TubularNeighborhood.RelativePoincare
 
 /-!
 # The difference of the two primitives along the tube in polar coordinates
@@ -68,6 +70,13 @@ restrict on the slice to `-(2πk)⁻¹ A_S`, for the connection form `A_S` of `S
 slice is zero. It is a zero pull-back, not a pointwise zero: at `r = 0` the difference may still
 be nonzero on the radial direction.
 
+Over a compact Hausdorff base, the closed form `λ̂ - λ₀`, with its zero pull-back to the slice,
+is then the differential of a function `g₀` on a band `|r| < r₂` of `S × ℝ` inside
+`polarQuotientOpens` (`PowerBundle.exists_pos_mfderiv_eq_polarPrimitiveDifference`), by the
+relative Poincaré lemma near the slice,
+`TauCeti.SmoothEmbedding.exists_pos_mfderiv_eq_of_mpullback_eq_zero`. The compact frame bundle
+`S` is second countable by `ModelWithCorners.secondCountableTopology_of_sigmaCompact`.
+
 ## Main definitions
 
 * `SymplecticGeometry.PowerBundle.polarQuotientOpens`: the open set of `S × ℝ` described above.
@@ -93,6 +102,8 @@ be nonzero on the radial direction.
   form `λ̂ - λ₀` is closed.
 * `SymplecticGeometry.PowerBundle.mpullback_polarZeroSlice_polarPrimitiveDifference`: the form
   pulls back to zero along `polarZeroSlice`.
+* `SymplecticGeometry.PowerBundle.exists_pos_mfderiv_eq_polarPrimitiveDifference`: over a compact
+  base, the form is the differential of a function on a band `|r| < r₂` around the slice.
 
 ## References
 
@@ -595,6 +606,57 @@ theorem mpullback_polarZeroSlice_polarPrimitiveDifference (hα : IsCircleConnect
   exact zeroSetPrimitive_apply_mfderiv_eq_sphereConnectionForm (tubePolarMap Ψ hs h0) f hα
     (contMDiff_hadamardQuotient_tubePolarMap hs h0) hc hj
     ((polarZeroSlice Ψ hs h0 hX).contMDiff.mdifferentiableAt (by simp)) w
+
+variable [I.Boundaryless] in
+/-- **A primitive of the difference of the polar primitives near the slice.** Over a compact
+Hausdorff base `B`, under the hypotheses of `isClosed_polarPrimitiveDifference` (for the
+pulled-back connection form `f^* α` on `f *ᵖ P`) and of
+`mpullback_polarZeroSlice_polarPrimitiveDifference`, there are `r₂ > 0`, with the band
+`|r| < r₂` of `S × ℝ` inside `polarQuotientOpens`, and a function `g₀ : S × ℝ → ℝ`, smooth on
+that band, whose differential at each point `p` of the band is the value of
+`polarPrimitiveDifference` at `p`. -/
+theorem exists_pos_mfderiv_eq_polarPrimitiveDifference [CompactSpace B] [T2Space B] (hk : k ≠ 0)
+    (hα : IsCircleConnectionForm α) {σ : SmoothTwoForm I M} (hασ : hα.curvature = -(2 * π) • σ)
+    {τ : SmoothForm IB B ℝ 2}
+    (hcurv : (k : ℝ) • (hα.mpullback_pullbackLift f).curvature = -(2 * π * k) • τ)
+    (hΨ : SmoothTwoForm.IsSymplecticMapOn
+      (SmoothForm.mpullback (Subtype.val : discBundleOpens ((f : B → M) *ᵖ P) k → _)
+        contMDiff_subtypeVal
+        (modelForm k τ (isConnectionForm_mapCoeff_iff.2 (hα.mpullback_pullbackLift f)))) σ Ψ
+      Ψ.source)
+    (hs : ContMDiff I (I.prod 𝓘(ℝ, PowerModel k)) ∞
+      fun x ↦ TotalSpace.mk' (PowerModel k) x (s x))
+    (h0 : ∀ b, s (Ψ (discBundleZeroSection IB ((f : B → M) *ᵖ P) k b)) = 0)
+    (hX : ∀ φ, (φ, 0) ∈ polarQuotientOpens Ψ hs h0)
+    {c : ManifoldTotalSpace Circle
+      (Fiber ℂ (PowerModel k) (PowerBundle ((f : B → M) *ᵖ P) k) ℂ) → ℝ}
+    (hc : ∀ φ, 0 < c φ)
+    (hŝ : ∀ φ, TotalSpace.mk' (PowerModel k) (Ψ (discBundlePolar ((f : B → M) *ᵖ P) k (φ, 0)))
+        (hadamardQuotient (IB.prod (𝓡 1)) (PowerModel k)
+          (fun p ↦ Ψ (discBundlePolar ((f : B → M) *ᵖ P) k p))
+          (fun p ↦ s (Ψ (discBundlePolar ((f : B → M) *ᵖ P) k p))) (φ, 0)) =
+      TotalSpace.mk' (PowerModel k) (f ((ManifoldTotalSpace.homeomorph _ _).symm φ).proj)
+        (AssociatedBundle.pullbackContinuousLinearEquiv (G := Circle) (P := P)
+          (F := PowerModel k) ℂ f ((ManifoldTotalSpace.homeomorph _ _).symm φ).proj
+          (c φ • ((ManifoldTotalSpace.homeomorph _ _).symm φ).snd.frame 1))) :
+    ∃ r₂ : ℝ, 0 < r₂ ∧
+      {p : ManifoldTotalSpace Circle
+          (Fiber ℂ (PowerModel k) (PowerBundle ((f : B → M) *ᵖ P) k) ℂ) × ℝ | |p.2| < r₂} ⊆
+        polarQuotientOpens Ψ hs h0 ∧
+      ∃ g₀ : ManifoldTotalSpace Circle
+          (Fiber ℂ (PowerModel k) (PowerBundle ((f : B → M) *ᵖ P) k) ℂ) × ℝ → ℝ,
+        ContMDiffOn ((IB.prod (𝓡 1)).prod 𝓘(ℝ)) 𝓘(ℝ) ∞ g₀ {p | |p.2| < r₂} ∧
+        ∀ p : polarQuotientOpens Ψ hs h0, |p.val.2| < r₂ →
+          ∀ v : TangentSpace ((IB.prod (𝓡 1)).prod 𝓘(ℝ)) p,
+            mfderiv ((IB.prod (𝓡 1)).prod 𝓘(ℝ)) 𝓘(ℝ) g₀ p v =
+              (polarPrimitiveDifference k α hα (hα.mpullback_pullbackLift f) hs h0).val p ![v] := by
+  -- The compact frame bundle is second countable, as a manifold.
+  have := (IB.prod (𝓡 1)).secondCountableTopology_of_sigmaCompact
+    (ManifoldTotalSpace Circle (Fiber ℂ (PowerModel k) (PowerBundle ((f : B → M) *ᵖ P) k) ℂ))
+  exact SmoothEmbedding.exists_pos_mfderiv_eq_of_mpullback_eq_zero (polarZeroSlice Ψ hs h0 hX)
+    (coe_polarZeroSlice_apply hX)
+    (isClosed_polarPrimitiveDifference k α hk hα _ hασ hcurv hΨ hs h0)
+    (mpullback_polarZeroSlice_polarPrimitiveDifference f hα hs h0 hX hc hŝ)
 
 end Slice
 
