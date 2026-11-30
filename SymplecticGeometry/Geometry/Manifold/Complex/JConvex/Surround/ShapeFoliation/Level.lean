@@ -656,6 +656,20 @@ private theorem eventuallyEq_of_overS {ρ : ℝ → ℝ → ℝ} {H φS : ℝ ×
     exact (hφS u' (hab ⟨h1'.le, h2'.le⟩) _ h3).symm
   · exact hHn z hz
 
+/-- A point `q` with `0 ≤ q.1` on the leaf `u`, that is, with `ρ u √q.1 ^ 2 = q.2`, is the
+point `(R ^ 2, ρ u R ^ 2)` of that leaf at `R = √q.1`. -/
+theorem mk_sq_sqrt_eq_of_cylinderLeaf_sq_eq {ρ : ℝ → ℝ → ℝ} {u : ℝ} {q : ℝ × ℝ}
+    (hq₁ : 0 ≤ q.1) (hq : ρ u √q.1 ^ 2 = q.2) : (√q.1 ^ 2, ρ u √q.1 ^ 2) = q := by
+  rw [Real.sq_sqrt hq₁, hq]
+
+/-- A function `H` that is `-u` at the points `(R ^ 2, ρ u R ^ 2)`, `R ≥ 0`, of the leaf `u` is
+`-u` at each point `q` with `0 ≤ q.1` on that leaf, that is, with `ρ u √q.1 ^ 2 = q.2`. -/
+theorem apply_eq_neg_of_cylinderLeaf_sq_eq {ρ : ℝ → ℝ → ℝ} {H : ℝ × ℝ → ℝ} {u : ℝ}
+    {q : ℝ × ℝ} (hH : ∀ R, 0 ≤ R → H (R ^ 2, ρ u R ^ 2) = -u) (hq₁ : 0 ≤ q.1)
+    (hq : ρ u √q.1 ^ 2 = q.2) : H q = -u := by
+  rw [← mk_sq_sqrt_eq_of_cylinderLeaf_sq_eq hq₁ hq]
+  exact hH _ (Real.sqrt_nonneg q.1)
+
 /-- Near the point `(R ², ρ u R ²)` of an interior leaf over `R > 0`, a function `H` that is `-u`
 on each leaf `u` agrees with a function `φR` that is `-u` on the leaves over `R' ∈ Ioo 0 R₂`: by
 the intermediate value theorem, the leaves with labels near `u` sweep a neighbourhood of the
@@ -699,7 +713,7 @@ private theorem eventuallyEq_of_overR {ρ : ℝ → ℝ → ℝ} {H φR : ℝ ×
   obtain ⟨u', hu'', hz⟩ := intermediate_value_Icc' (f := fun c ↦ ρ c √z.1 ^ 2)
     (hau.trans hub).le
     (((hρ.uncurry_right _ hz1).mono fun c hc ↦ Ioo_subset_Icc_self (hab hc)).pow 2) ⟨h2.le, h1.le⟩
-  have hz' : z = (√z.1 ^ 2, ρ u' √z.1 ^ 2) := Prod.ext (Real.sq_sqrt h3.le).symm hz.symm
+  have hz' := (mk_sq_sqrt_eq_of_cylinderLeaf_sq_eq h3.le hz).symm
   rw [hz', hH u' (Ioo_subset_Icc_self (hab hu'')) _ hz1.le, hφR u' (hab hu'') _ ⟨hz1, h4⟩]
 
 /-- At each height `s ≥ 0`, the squared leaves `u ↦ ρ u √s ^ 2` of a family of curves `r = ρ u R`,
@@ -802,20 +816,6 @@ theorem cylinderLeaf_pos_and_deriv_neg_of_overR_overS {ρ : ℝ → ℝ → ℝ}
   ⟨fun u hu R hR ↦ (hρc u hu R hR).1.pos_value, fun u hu R hR ↦ (hρc u hu R hR).2.1,
     fun u hu ↦ by simpa using hρT u hu 0 le_rfl (by simpa using hσ),
     fun u hu ↦ (hTc u hu 0 ⟨le_rfl, hσ⟩).2.2.2⟩
-
-/-- A point `q` with `0 ≤ q.1` on the leaf `u`, that is, with `ρ u √q.1 ^ 2 = q.2`, is the
-point `(R ^ 2, ρ u R ^ 2)` of that leaf at `R = √q.1`. -/
-theorem mk_sq_sqrt_eq_of_cylinderLeaf_sq_eq {ρ : ℝ → ℝ → ℝ} {u : ℝ} {q : ℝ × ℝ}
-    (hq₁ : 0 ≤ q.1) (hq : ρ u √q.1 ^ 2 = q.2) : (√q.1 ^ 2, ρ u √q.1 ^ 2) = q := by
-  rw [Real.sq_sqrt hq₁, hq]
-
-/-- A function `H` that is `-u` at the points `(R ^ 2, ρ u R ^ 2)`, `R ≥ 0`, of the leaf `u` is
-`-u` at each point `q` with `0 ≤ q.1` on that leaf, that is, with `ρ u √q.1 ^ 2 = q.2`. -/
-theorem apply_eq_neg_of_cylinderLeaf_sq_eq {ρ : ℝ → ℝ → ℝ} {H : ℝ × ℝ → ℝ} {u : ℝ}
-    {q : ℝ × ℝ} (hH : ∀ R, 0 ≤ R → H (R ^ 2, ρ u R ^ 2) = -u) (hq₁ : 0 ≤ q.1)
-    (hq : ρ u √q.1 ^ 2 = q.2) : H q = -u := by
-  rw [← mk_sq_sqrt_eq_of_cylinderLeaf_sq_eq hq₁ hq]
-  exact hH _ (Real.sqrt_nonneg q.1)
 
 /-- **One level function for leaves over `R` that reach the axis.** Let `ρ : ℝ → ℝ → ℝ` be smooth
 in `(u, R)` on `Icc u₀ u₂ ×ˢ Ioi 0`, each curve `r = ρ u R` satisfying the criterion over `R`
