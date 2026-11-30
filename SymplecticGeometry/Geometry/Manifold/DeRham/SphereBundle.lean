@@ -530,14 +530,14 @@ theorem integralTopForm_wedge_mpullback_of_isSmoothlyContractible
 
 omit [SigmaCompactSpace B] in
 /-- **The integral of `Θ ∧ proj^* β` over an oriented `2`-sphere bundle.** Let `proj : M → B` be a
-map from a compact boundaryless manifold `M` to a compact preconnected boundaryless surface `B`
+map from a boundaryless manifold `M` to a compact preconnected boundaryless surface `B`
 with an orientation `oB`, with a smooth atlas `A` of trivializations with model fibre the Riemann
 sphere. Let `oM` be an orientation of `M` that the chart `A.trivAt x` of `A` carries to the
 product of `oB` and of the complex orientation `complexCurveOrientation ℂ (OnePoint ℂ)` of the
 fibre. If `Θ` is a closed `2`-form on `M` whose integral along every fibre inclusion of that
 chart is `c`, then for every `2`-form `β` on `B`, `∫_M Θ ∧ proj^* β = c ∫_B β`. -/
 theorem integralTopForm_wedge_mpullback [CompactSpace B] [PreconnectedSpace B] [T2Space M]
-    [CompactSpace M] [BoundarylessManifold IM M]
+    [BoundarylessManifold IM M]
     (oB : Manifold.Orientation IB B (Fin 2)) (oM : Manifold.Orientation IM M (Fin (2 + 2)))
     (x : B) (hoM : ∀ p ∈ (A.trivAt x).source, Manifold.Orientation.IsOrientationPreservingAt oM
       (oB.prod (complexCurveOrientation ℂ (OnePoint ℂ))) (A.trivAt x) p)
@@ -546,6 +546,8 @@ theorem integralTopForm_wedge_mpullback [CompactSpace B] [PreconnectedSpace B] [
     integralTopForm oM
         (SmoothForm.wedge Θ.val (SmoothForm.mpullback proj hA.contMDiff_proj β)).val =
       c * integralTopForm oB β.val := by
+  -- `M` is compact, since `proj` is proper: its model fibre `OnePoint ℂ` is compact.
+  have : CompactSpace M := A.isProperMap_proj.compactSpace
   -- Every `2`-form on the surface `B` is closed.
   have hcl (φ : SmoothForm IB B ℝ 2) : φ ∈ closedForms IB B 2 :=
     mem_closedForms_of_finrank_le IB (by simpa using oB.card_eq.ge) φ
