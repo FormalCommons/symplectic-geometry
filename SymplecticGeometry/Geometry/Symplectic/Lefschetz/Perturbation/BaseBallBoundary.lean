@@ -160,17 +160,18 @@ theorem norm_dbarFunction_lt_norm_delFunction_of_mem_closedBaseBall [T2Space M] 
     rw [rescaledDist_comm k y b] at htri
     nlinarith [norm_nonneg z]
   -- The readings of the components of `s₀ k` and of the corrections are `C¹` near `b`.
-  have hd (u : Π y, PowerBundle P k y) (hu : ∀ x, ContDiffAt ℝ ∞ (D.reading k x u) 0)
-      {w : StdSpace (Fin 2)} (hw : ‖w‖ < ρ₀ * √k) : ContDiffAt ℝ 1 (D.reading k b u) w :=
-    D.contDiffAt_reading_of_chart_change hk b (mem_ball_zero_iff.2 hw) ((hu _).of_le (by simp))
+  have hzb : z ∈ ball (0 : StdSpace (Fin 2)) (ρ₀ * √k) := mem_ball_zero_iff.2 hzk
   have hd' (u : Π y, PowerBundle P k y) (hu : ∀ x, ContDiffAt ℝ ∞ (D.reading k x u) 0) :
       DifferentiableAt ℝ (D.reading k b fun x ↦ u x + D.basePointCorrection k b r u x) z := by
     rw [← Pi.add_def, D.reading_add]
-    exact ((hd u hu hzk).add (D.contDiffAt_reading_basePointCorrection_of_mem_ball hk b hr0 hrk
-      hzk fun w hw ↦ hd u hu ((mem_closedBall_zero_iff.1 hw).trans_lt hrk))).differentiableAt
-      one_ne_zero
-  have h₁ := (hd _ (fun x ↦ (hs₁k x).1) hzk).differentiableAt one_ne_zero
-  have h₂ := (hd _ (fun x ↦ (hs₂k x).1) hzk).differentiableAt one_ne_zero
+    exact ((D.contDiffAt_reading_of_forall_contDiffAt_zero (n := 1) hk b hzb hu).add
+      (D.contDiffAt_reading_basePointCorrection_of_mem_ball hk b hr0 hrk hzk fun w hw ↦
+        D.contDiffAt_reading_of_forall_contDiffAt_zero hk b (closedBall_subset_ball hrk hw)
+          hu)).differentiableAt one_ne_zero
+  have h₁ := (D.contDiffAt_reading_of_forall_contDiffAt_zero (n := 1) hk b hzb
+    fun x ↦ (hs₁k x).1).differentiableAt one_ne_zero
+  have h₂ := (D.contDiffAt_reading_of_forall_contDiffAt_zero (n := 1) hk b hzb
+    fun x ↦ (hs₂k x).1).differentiableAt one_ne_zero
   have h₁' := hd' _ fun x ↦ (hs₁k x).1
   have h₂' := hd' _ fun x ↦ (hs₂k x).1
   refine ⟨fun hy ↦ ?_, fun hy ↦ ?_⟩
