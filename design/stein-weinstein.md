@@ -688,7 +688,7 @@ containing `ι '' closedBall 0 1`:
     cylinder. Issue 14d7 avoids both. Its final function is `-u` on the
     leaf `u` of `exists_shapeFoliation_cylinder` (item of
     `Surround/ModelHandle/Basic.lean`), a smooth family of leaves
-    `r = ρ u R` over `R`, and `Σ'` is the leaf `1`, so the level `-1`.
+    `r = ρ u R` over `R`, and `Σ'` is the leaf `1`, the level `-1` up to `t₁`.
     Followed outwards in `R`, `Σ'` is first the cylinder `t = δ' ^ 2`,
     `δ' = ρ 1 0 ≤ δ / 32`, on `{p | s p ≤ 1}` and a little beyond; then
     a convex bend of slope at most `7 / 4` over `R`, which stays below
@@ -707,9 +707,10 @@ containing `ι '' closedBall 0 1`:
     `{p | γ ^ 2 ≤ t p}`. Relabelling the leaves cannot move the label
     `1` to another leaf: the label `u` of a leaf is fixed by its
     standard part, where the level of the leaves is `64 * t - s = -u`.
-    Above a height `t₁ < γ ^ 2` the level `-1` of the final function
-    leaves `Σ'` for that of `Ψst` (item `exists_modelHandle_exterior`),
-    which is `Σ'` there only for `a = 64`. Issue 14d7 records the
+    Above a height `t₁ < γ ^ 2` the level `-1` of the final function is
+    the graph `s = G t + 1`, the level `-1` of `G t - s`, to which the
+    function hands over at `θ < t₁` (item `exists_modelHandle_exterior`);
+    it is `Σ'` only for `a = 64`. Issue 14d7 records the
     corner of `Σ` in `ERRATA.md`, with this route, in the pull request
     for `exists_modelHandle_exterior` (issue #9005), the first statement
     of the library that meets it.
@@ -1570,7 +1571,7 @@ containing `ι '' closedBall 0 1`:
     level of the leaves `64 * t - s` on `{p | γ ^ 2 ≤ t p}` (its first
     case), which is `Ψst` only for `a = 64`; there
     `exists_modelHandle_exterior` hands over to the interpolation
-    `g t - s` towards `Ψst`. It also says that
+    `G t - s` towards `Ψst`. It also says that
     `Σ'` is the standard level `s = 64 * t + 1` there (its second case
     at `u = 1`, with `R ^ 2 = 64 * r ^ 2 + 1`); that is what `Σ'`
     shares with `Σ` by this statement, see issue 14d4's paragraph on
@@ -1977,8 +1978,9 @@ containing `ι '' closedBall 0 1`:
       apply, being `-u` on the same leaves.
   - `exists_modelHandle_exterior` (Theorem 4.2 (i)–(iii), with `Σ''` for
     `Σ`): there are `δ ∈ Ioo 0 γ` and a shape `χ` with the properties
-    that `exists_convexShape_surround` gives, so that `Σ` is a
-    hypersurface as in Theorem 4.1, a `δ' ∈ Ioo 0 δ` and the `Σ'` of
+    that `exists_convexShape_surround` gives, but standard of slope
+    `64` (that theorem's shape for `a = 64`), so that its `Σ` agrees
+    with the leaf `1` on `{p | γ ^ 2 ≤ t p}`, a `δ' ∈ Ioo 0 δ` and the `Σ'` of
     issue 14d4's paragraph on the corner (the leaf `1` of
     `exists_shapeFoliation_cylinder`, `δ' = ρ 1 0`), a `δ₁ > δ'`, a
     height `t₁` with `δ₁ ^ 2 < t₁ < γ ^ 2` and a smooth `G : ℝ → ℝ`,

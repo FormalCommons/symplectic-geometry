@@ -27,6 +27,7 @@ import SymplecticGeometry.Geometry.Manifold.VectorBundle.ChernNumber.EulerNumber
 import SymplecticGeometry.Topology.VectorBundle.Pullback
 import TauCeti.Analysis.Complex.Circle.Basic
 import TauCeti.Analysis.Matrix.EuclideanLin
+import SymplecticGeometry.Topology.Algebra.Module.Equiv.Submodule
 import TauCeti.Topology.VectorBundle.Coordinates
 import SymplecticGeometry.Geometry.Manifold.SmoothEmbedding.TangentBundle
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.TotalSpace.MFDeriv
@@ -811,9 +812,8 @@ theorem mfderiv_val_flatUnitSOrthogonalVerticalEquiv_apply (x : torus)
         (w : flatVectorBundleCore.Fiber x) := by
   rw [flatUnitSOrthogonalVerticalEquiv_def, ContinuousLinearEquiv.trans_apply,
     ContinuousLinearEquiv.trans_apply,
-    UnitVectors.mfderiv_val_mfderivProjKerEquiv_symm_orthogonalSpanEquivOfEq_apply]
-  -- `ContinuousLinearEquiv.ofEq` does not change the vectors; Mathlib states no lemma for it.
-  rfl
+    UnitVectors.mfderiv_val_mfderivProjKerEquiv_symm_orthogonalSpanEquivOfEq_apply,
+    ContinuousLinearEquiv.coe_ofEq_apply]
 
 /-- **`ŝ^⊥` is the vertical bundle along the unit section.** For any proof `hD` that the vertical
 spaces of the flat sphere bundle form a smooth distribution, the isomorphisms

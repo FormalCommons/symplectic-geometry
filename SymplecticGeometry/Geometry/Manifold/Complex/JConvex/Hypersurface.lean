@@ -62,6 +62,9 @@ of `f '' K`, with `0 < g'` and `C g' ≤ g''` there. The real part of the Levi f
 `TauCeti.eventually_forall_re_manifoldLeviForm_add_mul_pos` gives the constant; since
 `exp (4 c f)` is then strictly plurisubharmonic there, the same constant works nearby, and Tau
 Ceti's `IsCompact.exists_forall_of_forall_exists_eventually` gives one constant for all of `K`.
+On a finite-dimensional complex normed space, the same holds for the strict plurisubharmonicity
+of complex vector spaces
+(`SymplecticGeometry.exists_isStrictlyPlurisubharmonicAt_comp_of_isCompact`).
 
 Examples: the regular levels of a Stein function
 (`SymplecticGeometry.IsSteinFunction.isJConvexLevel`) and the spheres `‖z‖² = c`, `c > 0`, of a
@@ -285,6 +288,25 @@ theorem exists_isManifoldStrictlyPlurisubharmonicAt_comp_of_isCompact [FiniteDim
   have h3 := hg'' _ (mem_image_of_mem f hx)
   have h4 := hQ0 x v
   nlinarith [mul_pos h2 h1, mul_le_mul_of_nonneg_right h3 h4]
+
+/-- **Convex reparametrizations on a compact subset of a complex vector space.** Let `K` be a
+compact subset of a finite-dimensional complex normed space `V`, and `f : V → ℝ` be `C²` at each
+point of `K`, with Levi form positive on the complex tangencies of its level at each point of
+`K`. Then there is `C ≥ 0` such that `g ∘ f` is strictly plurisubharmonic at every point of `K`,
+for every `g : ℝ → ℝ` that is `C²` at each point of `f '' K`, with `0 < g'` and `C g' ≤ g''`
+there. -/
+theorem exists_isStrictlyPlurisubharmonicAt_comp_of_isCompact {V : Type*}
+    [NormedAddCommGroup V] [NormedSpace ℂ V] [FiniteDimensional ℂ V] {f : V → ℝ} {K : Set V}
+    (hK : IsCompact K) (hf : ∀ x ∈ K, ContDiffAt ℝ 2 f x)
+    (hL : ∀ x ∈ K, IsLeviPosLevelAt f x) :
+    ∃ C, 0 ≤ C ∧ ∀ g : ℝ → ℝ, (∀ t ∈ f '' K, ContDiffAt ℝ 2 g t) →
+      (∀ t ∈ f '' K, 0 < deriv g t) → (∀ t ∈ f '' K, C * deriv g t ≤ iteratedDeriv 2 g t) →
+      ∀ x ∈ K, IsStrictlyPlurisubharmonicAt (g ∘ f) x := by
+  obtain ⟨C, hC, h⟩ := exists_isManifoldStrictlyPlurisubharmonicAt_comp_of_isCompact (E := V)
+    hK (fun x hx ↦ (hf x hx).contMDiffAt)
+    (fun x hx ↦ isManifoldLeviPosLevelAt_iff_isLeviPosLevelAt.2 (hL x hx))
+  exact ⟨C, hC, fun g hg hg' hg'' x hx ↦
+    isManifoldStrictlyPlurisubharmonicAt_iff_isStrictlyPlurisubharmonicAt.1 (h g hg hg' hg'' x hx)⟩
 
 /-! ### The contact structure of a J-convex level -/
 

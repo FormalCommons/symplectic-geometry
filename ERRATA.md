@@ -242,6 +242,40 @@ Each entry has this form:
   `Geometry/Manifold/Complex/JConvex/Surround/SpecialShape.lean`).
 - **Issue:** #6628.
 
+### The corner of the hypersurface in Theorem 4.2
+
+- **Where:** K. Cieliebak and Y. Eliashberg, *From Stein to Weinstein and
+  Back*, Theorem 4.2 (iii) and its proof in §4.6–4.7, for the hypersurface
+  `Σ` of Theorem 4.1 built from the shape `χ` and the family of
+  Proposition 4.27.
+- **Error:** in the shape coordinates `R = |x|`, `r = (|y|² + |w|²)^{1/2}`,
+  the hypersurface `Σ` is the graph `R = χ(r)` for `r ≥ δ` together with the
+  segment `r = δ`, `R ≤ χ(δ)` of the cylinder. The graph meets the cylinder
+  with a vertical tangent, so `r - δ` grows like `(R - χ(δ))²` on one side
+  of the corner and is `0` on the other: `Σ` is `C^{1,1}` and not `C²`
+  there, while (iii) asks for `Σ` to be a regular level of a smooth
+  function. Each leaf of the family of Proposition 4.27 has the same
+  corner, at its own height, and contains the part of the cylinder below
+  it, so the leaves are not disjoint there and have no level function on
+  the cylinder.
+- **Fix:** `exists_modelHandle_exterior`
+  (`Geometry/Manifold/Complex/JConvex/Surround/ModelHandle/Level.lean`) takes
+  smooth disjoint leaves `r = ρ u R` from `exists_shapeFoliation_cylinder`,
+  whose leaf `1` near the axis is a cylinder of radius `ρ 1 0 < δ`, and
+  replaces `Σ` by `Σ''`: the leaf `1` up to a height `t₁ < γ²`, then the
+  graph `s = G t + 1` of the interpolation `G` from `64 t` to `a t`.
+  The leaf `1` itself cannot be used for `a ≠ 64`: from `t = γ²` on it is
+  `s = 64 t + 1`, while the level `-1` of `a t - s` is `s = a t + 1`. In
+  the proof of `exists_shapeFoliation_cylinder`, the leaf `1` is the
+  smoothed top leaf of the family of `exists_convexShapeFamily_surround`
+  (applied for a smaller `γ`), which is unchanged on a strip just below
+  the radius where that family becomes standard and above it, and passes
+  inside the corner of `Σ`. The statement exports only that the leaf `1`
+  and the hypersurface of the statement's shape `χ` (the top leaf of a separate
+  application of `exists_convexShapeFamily_surround`) are both the line
+  `s = 64 t + 1` where `γ² ≤ t`.
+- **Issue:** #9005.
+
 ### The local normal form needs forms of the same orientation
 
 - **Where:** K. Cieliebak and Y. Eliashberg, *From Stein to Weinstein and

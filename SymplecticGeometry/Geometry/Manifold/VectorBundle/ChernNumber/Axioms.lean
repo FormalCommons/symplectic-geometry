@@ -391,7 +391,7 @@ with a smooth Hermitian metric `g`, of complex rank `finrank ℂ F`, with the fo
 @[reducible, expose] noncomputable def hermitian : SymplecticSurfaceBundle S where
   n := finrank ℂ F
   F := F
-  finrank_eq := by rw [← Module.finrank_mul_finrank ℝ ℂ F, Complex.finrank_real_complex]
+  finrank_eq := TauCeti.finrank_real_eq_two_mul_finrank_complex
   V := V
   form := (ContMDiffComplexStructure.ofComplexModule (𝓡 2) ⊤ F V).compatibleForm
     (ContMDiffHermitianMetric.metric (I := 𝓡 2) (F := F) (V := V))
@@ -502,8 +502,7 @@ theorem symplecticChernNumber_hermitian :
       chernNumber (S.o.toHomologicalOrientation (finrank_euclideanSpace_fin (n := 2)))
         (finrank_euclideanSpace_fin (n := 2)) F V := by
   have : Fact (finrank ℝ F = 2 * finrank ℂ (Fin (finrank ℂ F) → ℂ)) := ⟨by
-    rw [← Module.finrank_mul_finrank ℝ ℂ F, Complex.finrank_real_complex,
-      Module.finrank_fin_fun]⟩
+    rw [TauCeti.finrank_real_eq_two_mul_finrank_complex, Module.finrank_fin_fun]⟩
   rw [symplecticChernNumber_def, hermitian_form]
   exact (symplecticChernNumber_eq_chernNumber _ _ _
     (ContMDiffComplexStructure.compatible_compatibleForm _ _).tames).trans
