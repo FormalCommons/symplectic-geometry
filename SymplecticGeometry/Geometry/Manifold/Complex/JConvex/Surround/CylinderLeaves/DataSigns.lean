@@ -49,7 +49,8 @@ contains `u₀ + η`. So the lemmas are applied to the radius `R₀` below a poi
 (`monotone_ite_bendRadius`, from `Set.monotone_ite_le`), they satisfy the two bounds that
 `DerivSign.lean` asks past `m` (`apply_le_ite_bendRadius_add`, `ite_bendRadius_add_le`), and
 the leaves past `m` are the same, since the curve `q u` depends only on the profile at `u`
-(`cylinderCurve_congr`).
+(`cylinderCurve_congr`). A lower bound on `R₀` is one on this radius too
+(`le_ite_bendRadius`).
 
 ## Main results
 
@@ -214,6 +215,13 @@ theorem apply_le_ite_bendRadius_add (hw_R : 0 < w_R) {m u : ℝ} (hu : m < u) :
     ψ u rₐ ≤ (if u ≤ m then R₀ u else smoothedMax w_R (R₀ u) (ψ u rₐ - a)) + a := by
   rw [ite_eq_right hu.not_ge]
   linarith [le_smoothedMax_right hw_R (R₀ u) (ψ u rₐ - a)]
+
+/-- For `w_R > 0`, a lower bound `R_q ≤ R₀ u` is also one of the radius that is `R₀` up to `m`
+and `R_p u = smoothedMax w_R (R₀ u) (ψ u rₐ - a)` beyond. -/
+theorem le_ite_bendRadius (hw_R : 0 < w_R) {m u : ℝ} (h : R_q ≤ R₀ u) :
+    R_q ≤ if u ≤ m then R₀ u else smoothedMax w_R (R₀ u) (ψ u rₐ - a) := by
+  split_ifs
+  exacts [h, h.trans (le_smoothedMax_left hw_R _ _)]
 
 /-- For `δ ≥ 0` and `w_R > 0`, the radius `R_s u = smoothedMax w_R C_L (R_p u + a + 6 δ / 5)` is
 at least `R_p u + a`, for `R_p` the radius that is `R₀` up to `m` and

@@ -12,6 +12,7 @@ public import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.Cyli
 import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.CylinderLeaves.BelowCrossing
 import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.CylinderLeaves.HandOver
 import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.CylinderLeaves.StandardLeaves
+import SymplecticGeometry.Order.Basic
 
 /-!
 # The cylinder leaves past `u₀ + η`: the standard clause
@@ -129,7 +130,7 @@ theorem smoothedMin_max_leafOverR_eq_sqrt_of_or {w_Q w a : ℝ} (hw_Q : 0 < w_Q)
     smoothedMin w (max δ (leafOverR ψ δ rₐ u₃' u R))
       (cylinderCurve w_Q c V Q (fun u R ↦ P (R - R_p u) + S (R - R_s u)) u R) =
         √(R ^ 2 - u) / 8 := by
-  have hcor : (if u ≤ u₃' then δ else rₐ) < γ := by split_ifs <;> linarith
+  have hcor : (if u ≤ u₃' then δ else rₐ) < γ := (ite_le_of_le hδ).trans_lt hrₐ
   have hsq : 64 * γ ^ 2 + u ≤ R ^ 2 := h.elim (sq_le_of_le_smoothedMin_max_leafOverR hw_Q hw_Qw
     hwδ hP hS hPa hc hV hR_a hRs hδ hψc hconv hrₐ (hstd γ le_rfl)) id
   have hγ := le_leafOverR_of_sq_le hconv hcor hstd hR hsq
@@ -197,7 +198,7 @@ theorem smoothedMin_max_leafOverR_cylinderCurve_eq_sqrt_of_le {w_Q w r₀ a : �
     smoothedMin w (max δ (leafOverR ψ δ rₐ u₃' u R))
       (cylinderCurve w_Q c V Q (fun u R ↦ P (R - R_p u) + S (R - R_s u)) u R) =
         √(R ^ 2 - u) / 8 := by
-  have hcor : (if u ≤ u₃' then δ else rₐ) < γ := by split_ifs <;> linarith
+  have hcor : (if u ≤ u₃' then δ else rₐ) < γ := (ite_le_of_le hδ).trans_lt hrₐ
   refine smoothedMin_max_leafOverR_eq_sqrt_of_or hw_Q hw_Qw hwδ hPm hS hPa hc hV hR_a hRs hδ hψc
     hconv hrₐ hstd hR (fun hsq ↦ ?_) h
   exact smoothedMin_cylinderCurve_eq_of_sqrt_of_le hw_Q (by linarith) hw_Qδ hwδ ha haδ hr₀

@@ -19,6 +19,7 @@ import TauCeti.Analysis.SpecialFunctions.Pow.Real
 import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.ModelDbar
 import SymplecticGeometry.Analysis.Calculus.InverseFunctionTheorem.ZeroInBall
 import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.SeparatedNet
+import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.ZeroDistance
 
 /-!
 # Critical points of the pencil quotient
@@ -122,6 +123,13 @@ every point where `∂̄` dominates: the counterparts for the pencil quotient of
   centre where `η ≤ ‖s k y‖` and the first component dominates, it keeps at least half of the
   norm, since by `exists_eventually_abs_norm_chart_symm_sub_norm_le` the norm of each component
   moves at most linearly in the chart.
+* `IsUniformlyTransverseQuotientDel.exists_rescaledDist_lt_of_le_norm_zeroOnePart`: the
+  combination of the three results above with what holds at each point `a` of `Δ k`. Since
+  `∂f a = 0`, `∂̄` dominates there with `κ = 1`, so `η ≤ ‖s k a‖` by the contrapositive above,
+  `exists_eventually_le_rescaledDist_of_le_norm_prod` keeps `a` at a fixed rescaled distance from
+  the zeros of `s k`, and the two lower bounds on the derivative of the reading of `∂f` hold
+  at `a`. It has the form of
+  `IsUniformlyTransverseDel.exists_rescaledDist_lt_of_le_norm_zeroOnePart`.
 
 ## Proof of the bound
 
@@ -1019,6 +1027,73 @@ theorem IsUniformlyTransverseQuotientDel.eventually_exists_rescaledDist_lt_of_le
   filter_upwards [hnear] with k hk y hne hy₁ hd
   obtain ⟨a, ⟨ha₀, ha₁, ha⟩, hay⟩ := hk y ⟨hne, hy₁, hd⟩
   exact ⟨a, ha₀, ha₁, ha, hay⟩
+
+/-- **The critical points of the pencil quotient where the first component dominates.** Let `M`
+be closed, Hausdorff and preconnected, with the metric `g(v, w) = σ(v, J w)` of a compatible
+pair, `α` a connection form and `ρ₀ > 0`. Let the pair `s` of asymptotically holomorphic
+sequences be uniformly transverse with constant `η > 0`, and uniformly transverse in the sense of
+`∂` of the pencil quotient `f` with constants `η` and `η' > 0`, and let `κ > 0`. Write `Δ k` for
+the set of points `a` with `(s k a).1 ≠ 0`, `‖s k a‖ ≤ 2 * ‖(s k a).1‖` and `∂f a = 0`. There
+are `ρ₁ > 0` and `c > 0` such that, for every `ρ > 0` and all large `k`:
+* `Δ k` is finite;
+* distinct points of `Δ k` are at rescaled distance `rescaledDist I k` at least `2 * ρ₁`;
+* every `a ∈ Δ k` has `η ≤ ‖s k a‖`, is at rescaled distance at least `c` from every zero of
+  `s k`, and the derivative at `0` of the reading `u` of `∂f` in the chart centred at `a` has
+  `η' * ‖v‖ ≤ ‖A v‖` for its complex-linear part `A` and `η' / 2 * ‖v‖ ≤ ‖fderiv ℝ u 0 v‖`, for
+  every `v`;
+* every `y` with `(s k y).1 ≠ 0`, `‖(s k y).2‖ ≤ ‖(s k y).1‖` and `κ * ‖∂f y‖ ≤ ‖∂̄f y‖` is at
+  rescaled distance less than `ρ` from a point of `Δ k`. -/
+theorem IsUniformlyTransverseQuotientDel.exists_rescaledDist_lt_of_le_norm_zeroOnePart
+    [PreconnectedSpace M] {κ : ℝ} (hκ : 0 < κ) :
+    ∃ ρ₁ > 0, ∃ c > 0, ∀ ρ > 0, ∀ᶠ k : ℕ in Filter.atTop,
+      {a | (s k a).1 ≠ 0 ∧ ‖s k a‖ ≤ 2 * ‖(s k a).1‖ ∧
+        J.delFunction (pencilQuotient k (s k)) a = 0}.Finite ∧
+      (∀ a b, (s k a).1 ≠ 0 → ‖s k a‖ ≤ 2 * ‖(s k a).1‖ →
+        J.delFunction (pencilQuotient k (s k)) a = 0 →
+        (s k b).1 ≠ 0 → ‖s k b‖ ≤ 2 * ‖(s k b).1‖ →
+        J.delFunction (pencilQuotient k (s k)) b = 0 →
+        a ≠ b → 2 * ρ₁ ≤ rescaledDist I k a b) ∧
+      (∀ a, (s k a).1 ≠ 0 → ‖s k a‖ ≤ 2 * ‖(s k a).1‖ →
+        J.delFunction (pencilQuotient k (s k)) a = 0 →
+        η ≤ ‖s k a‖ ∧ (∀ b, s k b = 0 → c ≤ rescaledDist I k a b) ∧
+        (∀ v, η' * ‖v‖ ≤
+          ‖complexLinearPartContinuousLinearMap (stdComplexStructureCLM ι)
+            (Complex.smulIEquiv (EuclideanSpace ℂ ι) :
+              EuclideanSpace ℂ ι →L[ℝ] EuclideanSpace ℂ ι)
+            (fderiv ℝ (D.quotientDelReading k a (s k)) 0) v‖) ∧
+        ∀ v, η' / 2 * ‖v‖ ≤ ‖fderiv ℝ (D.quotientDelReading k a (s k)) 0 v‖) ∧
+      ∀ y, (s k y).1 ≠ 0 → ‖(s k y).2‖ ≤ ‖(s k y).1‖ →
+        κ * ‖J.delFunction (pencilQuotient k (s k)) y‖ ≤
+            ‖J.dbarFunction (pencilQuotient k (s k)) y‖ →
+          ∃ a, (s k a).1 ≠ 0 ∧ ‖s k a‖ ≤ 2 * ‖(s k a).1‖ ∧
+            J.delFunction (pencilQuotient k (s k)) a = 0 ∧ rescaledDist I k a y < ρ := by
+  obtain ⟨ρ₁, hρ₁, hsep⟩ :=
+    IsUniformlyTransverseQuotientDel.exists_eventually_le_rescaledDist_of_delFunction_eq_zero D
+      hg hJ hα hρ₀ hη hη' hs₀ hs₁ ht₁ ht
+  obtain ⟨c, hc, hcB⟩ :=
+    D.exists_eventually_le_rescaledDist_of_le_norm_prod hg hJ hα hρ₀ hs₀ hs₁ hη
+  refine ⟨ρ₁, hρ₁, c, hc, fun ρ hρ ↦ ?_⟩
+  filter_upwards [hsep, hcB,
+    IsUniformlyTransverseQuotientDel.eventually_finite_setOf_delFunction_eq_zero D hg hJ hα hρ₀
+      hη hη' hs₀ hs₁ ht₁ ht,
+    IsUniformlyTransversePair.eventually_le_norm_of_mul_norm_oneZeroPart_le D hJ hα hρ₀ hη
+      one_pos hs₀ hs₁ ht₁,
+    IsUniformlyTransverseQuotientDel.eventually_mul_norm_le_norm_complexLinearPart D hg hη hη'
+      one_pos hs₀ hs₁ ht,
+    IsUniformlyTransverseQuotientDel.eventually_mul_norm_le_norm_fderiv_quotientDelReading D hg
+      hρ₀ hη hη' one_pos hs₀ hs₁ ht,
+    IsUniformlyTransverseQuotientDel.eventually_exists_rescaledDist_lt_of_le_norm_zeroOnePart D
+      hg hJ hα hρ₀ hη hη' hs₀ hs₁ ht₁ ht hκ hρ]
+    with k hsepk hcBk hfin hηk hAk hDk hnear
+  refine ⟨hfin, fun a b ha₀ ha₁ ha _ _ hb hab ↦ hsepk a b ha₀ ha₁ ha hb hab,
+    fun a ha₀ ha₁ ha ↦ ?_, hnear⟩
+  -- At a critical point, `∂̄` dominates `∂` trivially, with `κ = 1`.
+  have hd : 1 * ‖J.delFunction (pencilQuotient k (s k)) a‖ ≤
+      ‖J.dbarFunction (pencilQuotient k (s k)) a‖ := by
+    rw [ha, ContinuousLinearMap.opNorm_zero, mul_zero]
+    exact ContinuousLinearMap.opNorm_nonneg _
+  have haη := hηk a ha₀ ha₁ hd
+  exact ⟨haη, fun b hb ↦ hcBk a b haη hb, hAk a haη ha₁ hd, hDk a haη ha₁ hd⟩
 
 end RescaledUnitaryCharts
 

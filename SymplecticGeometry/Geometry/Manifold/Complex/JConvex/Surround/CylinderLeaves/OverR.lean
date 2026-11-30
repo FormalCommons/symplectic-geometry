@@ -184,10 +184,8 @@ theorem lt_leafOverR {u R : ℝ} (hR : R ∈ ψ u '' Ioi (if u ≤ u₃' then δ
 /-- At a height `R` that the leaf `ψ u` takes above its corner, the leaf over `R` is above `δ`,
 for `δ ≤ rₐ`. -/
 theorem lt_leafOverR_of_le (hδ : δ ≤ rₐ) {u R : ℝ}
-    (hR : R ∈ ψ u '' Ioi (if u ≤ u₃' then δ else rₐ)) : δ < leafOverR ψ δ rₐ u₃' u R := by
-  refine lt_of_le_of_lt ?_ (lt_leafOverR hR)
-  split_ifs
-  exacts [le_rfl, hδ]
+    (hR : R ∈ ψ u '' Ioi (if u ≤ u₃' then δ else rₐ)) : δ < leafOverR ψ δ rₐ u₃' u R :=
+  (le_ite_of_le hδ).trans_lt (lt_leafOverR hR)
 
 /-- **The leaf over `R` from `ψ u rₐ` on.** Let the leaf `ψ u` be an `i`-convex shape above its
 corner (`δ` for `u ≤ u₃'`, `rₐ` beyond). At a height `R ≥ ψ u rₐ` that `ψ u` takes above its
