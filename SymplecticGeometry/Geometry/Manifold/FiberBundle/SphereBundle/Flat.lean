@@ -142,11 +142,10 @@ vectors, a smooth embedding of the total space, it is enough that the composite 
 map of the inclusion is smooth
 (`Manifold.IsSmoothEmbedding.contMDiff_iff_tangentMap_comp`); and that composite is the vertical
 lift of `(ŝ, w)`, smooth by `Bundle.contMDiff_mfderiv_totalSpaceMk`. So
-`SymplecticGeometry.verticalChernNumber_eq_symplecticChernNumber_pushforward_symm` computes the
-vertical Chern number along `ŝ` on `ŝ^⊥`, for the pull-back of a nondegenerate form. Two
-nondegenerate forms on a bundle of rank two give equal or opposite numbers
-(`SymplecticGeometry.Bundle.symplecticChernNumber_eq_or_eq_neg`), so the vertical Chern number
-along `ŝ` is that of `ŝ^⊥` with `w ↦ ŝ × w` or its negative
+`SymplecticGeometry.verticalChernNumber_eq_or_eq_neg_symplecticChernNumber` reads the vertical
+Chern number along `ŝ` on `ŝ^⊥`, up to sign, with any nondegenerate form, such as
+`SymplecticGeometry.flatUnitSOrthogonalForm`; so the vertical Chern number along `ŝ` is that of
+`ŝ^⊥` with `w ↦ ŝ × w` or its negative
 (`SymplecticGeometry.flatSphereBundle.verticalChernNumber_unitSection_eq_or_eq_neg`), and the two
 are congruent modulo `2`
 (`SymplecticGeometry.flatSphereBundle.verticalChernNumber_unitSection_modEq`).
@@ -521,12 +520,6 @@ theorem contMDiff_unitSection :
       unitSection := by
   rw [unitSection_def]
   exact UnitVectors.contMDiff_normalizedSection le_rfl contMDiff_flatSectionS flatSectionS_ne_zero
-
-/-- The vertical Chern number of `SymplecticGeometry.verticalChernNumber` is defined for the unit
-section of the flat sphere bundle. -/
-noncomputable example : ℤ :=
-  verticalChernNumber isContMDiff_unitVectorsAtlas hasStructureGroup_unitVectorsAtlas unitSection
-    contMDiff_unitSection
 
 end flatSphereBundle
 
@@ -913,13 +906,6 @@ example {σ : ∀ x, flatUnitSOrthogonal x}
   (SymplecticGeometry.Bundle.chernNumber_eq_sum_sign_of_transverse finrank_euclideanSpace_fin
     torus.o flatUnitSOrthogonalComplexStructure hσ htr).1
 
-/-- The first Chern number of `ŝ^⊥` with the complex structure `w ↦ ŝ × w`, for the orientation
-of the torus. -/
-noncomputable example : ℤ :=
-  SymplecticGeometry.Bundle.chernNumber
-    (torus.o.toHomologicalOrientation (finrank_euclideanSpace_fin (n := 2)))
-    (finrank_euclideanSpace_fin (n := 2)) ℂ flatUnitSOrthogonalComplexStructure.Fiber
-
 /-- **The vertical Chern number along `ŝ` is `±` that of `ŝ^⊥` with `w ↦ ŝ × w`.** The vertical
 Chern number of the flat sphere bundle along the unit section `ŝ` is the first Chern number of
 `ŝ^⊥` with the complex structure `w ↦ ŝ × w`, for the orientation of the torus, or its negative.
@@ -938,21 +924,12 @@ theorem flatSphereBundle.verticalChernNumber_unitSection_eq_or_eq_neg :
       -Bundle.chernNumber
         (torus.o.toHomologicalOrientation (finrank_euclideanSpace_fin (n := 2)))
         (finrank_euclideanSpace_fin (n := 2)) ℂ flatUnitSOrthogonalComplexStructure.Fiber := by
-  have hA := flatSphereBundle.isContMDiff_unitVectorsAtlas
-  have hD := hA.isContMDiffDistribution_ker_mfderiv (m := ∞) le_rfl
+  have hD := flatSphereBundle.isContMDiff_unitVectorsAtlas.isContMDiffDistribution_ker_mfderiv
+    (m := ∞) le_rfl
   let := hD.fiberBundle; let := hD.vectorBundle
-  obtain ⟨τ, hτ⟩ := exists_isPositive_complexCurveOrientation_mpullback hA
-    flatSphereBundle.hasStructureGroup_unitVectorsAtlas
-  have hβ := ((SmoothTwoForm.isNondegenerate_restrictTwoForm_ker_iff hD).2
-    (MapFiber.Atlas.isVerticallyNondegenerate_of_isPositive hA hτ)).pullback
-    (⟨flatSphereBundle.unitSection, flatSphereBundle.contMDiff_unitSection.continuous⟩ :
-      C(torus, flatSphereBundle)) flatSphereBundle.contMDiff_unitSection
-  rw [verticalChernNumber_eq_symplecticChernNumber_pushforward_symm _ _ hτ
-      flatSphereBundle.unitSection flatSphereBundle.contMDiff_unitSection hD ℂ _
-      (contMDiff_flatUnitSOrthogonalVerticalEquiv hD),
-    ← symplecticChernNumber_eq_chernNumber_flatUnitSOrthogonal tames_flatUnitSOrthogonalForm]
-  exact Bundle.symplecticChernNumber_eq_or_eq_neg _ _ ℂ (by simp)
-    isNondegenerate_flatUnitSOrthogonalForm (hβ.pushforward_symm _ _)
+  rw [← symplecticChernNumber_eq_chernNumber_flatUnitSOrthogonal tames_flatUnitSOrthogonalForm]
+  exact verticalChernNumber_eq_or_eq_neg_symplecticChernNumber _ _ _ _ hD (by simp) ℂ _
+    (contMDiff_flatUnitSOrthogonalVerticalEquiv hD) isNondegenerate_flatUnitSOrthogonalForm
 
 /-- The vertical Chern number of the flat sphere bundle along `ŝ` is congruent modulo `2` to the
 first Chern number of `ŝ^⊥` with the complex structure `w ↦ ŝ × w`. -/
@@ -964,9 +941,12 @@ theorem flatSphereBundle.verticalChernNumber_unitSection_modEq :
         (torus.o.toHomologicalOrientation (finrank_euclideanSpace_fin (n := 2)))
         (finrank_euclideanSpace_fin (n := 2)) ℂ flatUnitSOrthogonalComplexStructure.Fiber
         [ZMOD 2] := by
-  rcases flatSphereBundle.verticalChernNumber_unitSection_eq_or_eq_neg with h | h
-  · rw [h]
-  · exact h ▸ Int.neg_emod_two _
+  have hD := flatSphereBundle.isContMDiff_unitVectorsAtlas.isContMDiffDistribution_ker_mfderiv
+    (m := ∞) le_rfl
+  let := hD.fiberBundle; let := hD.vectorBundle
+  rw [← symplecticChernNumber_eq_chernNumber_flatUnitSOrthogonal tames_flatUnitSOrthogonalForm]
+  exact verticalChernNumber_modEq_symplecticChernNumber _ _ _ _ hD (by simp) ℂ _
+    (contMDiff_flatUnitSOrthogonalVerticalEquiv hD) isNondegenerate_flatUnitSOrthogonalForm
 
 end ChernNumber
 
