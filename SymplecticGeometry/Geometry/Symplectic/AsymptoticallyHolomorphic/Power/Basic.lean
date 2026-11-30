@@ -108,6 +108,7 @@ structures of the bundle by `example`s.
 * `SymplecticGeometry.PowerBundle.mk_eq_smul_mk`: `[p, x] = (g ^ k * x) • [p₀, 1]` for `p = p₀ · g`.
 * `SymplecticGeometry.PowerBundle.mk_one_ne_zero`: `[p, 1] ≠ 0`.
 * `SymplecticGeometry.PowerBundle.finrank_eq_one`: the fibres are complex lines.
+* `SymplecticGeometry.PowerBundle.finrank_real_eq_two`: the fibres have real dimension two.
 * `SymplecticGeometry.PowerModel.finrank_real_eq_two`: the model fibre has real dimension two.
 * `SymplecticGeometry.PowerBundle.contMDiffVectorBundle`: for a smooth principal bundle, a smooth
   vector bundle.
@@ -312,6 +313,11 @@ variable (P k) in
 /-- The fibres of `PowerBundle P k` are complex lines. -/
 theorem finrank_eq_one (b : B) : finrank ℂ (PowerBundle P k b) = 1 := by
   rw [AssociatedBundle.finrank_eq ℂ Circle _ P b, PowerModel.finrank_eq_one]
+
+variable (P k) in
+/-- The fibres of `PowerBundle P k` have real dimension two. -/
+theorem finrank_real_eq_two (b : B) : finrank ℝ (PowerBundle P k b) = 2 := by
+  rw [finrank_real_eq_two_mul_finrank_complex, finrank_eq_one, mul_one]
 
 /-- The coordinate of the fibre of `PowerBundle P k` at `b` in the unitary frame `[p, 1]` given by
 a point `p` of the fibre of `P`: the complex linear isometry onto `ℂ` that sends the class `[p, w]`

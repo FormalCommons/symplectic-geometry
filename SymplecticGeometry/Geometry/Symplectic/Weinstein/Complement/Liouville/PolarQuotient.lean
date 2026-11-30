@@ -5,7 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import SymplecticGeometry.Geometry.Symplectic.Fibration.DiscBundle
+public import SymplecticGeometry.Geometry.Symplectic.Fibration.DiscBundle.Basic
 public import SymplecticGeometry.Geometry.Manifold.VectorBundle.Section.Hadamard
 public import SymplecticGeometry.Geometry.Manifold.VectorBundle.ZeroSet.NormalSpace
 public import SymplecticGeometry.Geometry.Manifold.FiberBundle.Associated.Pullback.Basic
@@ -25,8 +25,8 @@ Let `Q → B` be a principal `Circle`-bundle, `k` an integer, and `Φ` a map fro
 (`Geometry/Symplectic/Weinstein/Complement/Liouville/Tube.lean`), and `s` a section of a vector
 bundle `V → M` that vanishes on the image of the zero section under `Φ`. Along
 `g = Φ ∘ discBundlePolar Q k`, for the polar map `SymplecticGeometry.PowerBundle.discBundlePolar`
-of `Geometry/Symplectic/Fibration/DiscBundle.lean` (`(φ, r) ↦ r • φ 1` where `π k r² < 1`), the
-section `p ↦ s (g p)` vanishes at `r = 0`, so its Hadamard quotient
+of `Geometry/Symplectic/Fibration/DiscBundle/Basic.lean` (`(φ, r) ↦ r • φ 1` where
+`π k r² < 1`), the section `p ↦ s (g p)` vanishes at `r = 0`, so its Hadamard quotient
 `ŝ = SymplecticGeometry.hadamardQuotient _ _ g (fun p ↦ s (g p))`
 (`Geometry/Manifold/VectorBundle/Section/Hadamard.lean`) satisfies `s (g p) = r • ŝ p`, and `ŝ`
 is smooth where `Φ` is, by `SymplecticGeometry.smul_hadamardQuotient` and
