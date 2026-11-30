@@ -7,6 +7,7 @@ module
 
 public import Mathlib.Analysis.InnerProductSpace.GramSchmidtOrtho
 public import TauCeti.Data.Fin.Sum
+import TauCeti.Analysis.InnerProductSpace.GramSchmidt.Unitriangular
 import TauCeti.Analysis.InnerProductSpace.SkewSymmetric.Basic
 
 /-!
@@ -26,9 +27,6 @@ For a complex structure `J` that is orthogonal for the inner product, applied to
 real Gram–Schmidt process is then a complex one. This is the step of the construction of
 Darboux frames in McDuff–Salamon, §2.6, that orthonormalizes a complex basis.
 
-Over any `RCLike` field, `InnerProductSpace.gramSchmidt_sub_mem_span` says that each output differs
-from its input by a vector in the span of the earlier outputs.
-
 ## References
 
 * [D. McDuff and D. Salamon, *Introduction to Symplectic Topology*][McDuffSalamon2017], §2.6
@@ -43,21 +41,6 @@ namespace InnerProductSpace
 
 variable {ι : Type*} [LinearOrder ι] [LocallyFiniteOrderBot ι]
 
-section RCLike
-
-variable (𝕜 : Type*) {E : Type*} [RCLike 𝕜] [NormedAddCommGroup E] [InnerProductSpace 𝕜 E]
-
-/-- The difference between a Gram–Schmidt output and its input lies in the span of the earlier
-outputs. -/
-theorem gramSchmidt_sub_mem_span (f : ι → E) (n : ι) :
-    gramSchmidt 𝕜 f n - f n ∈ span 𝕜 (gramSchmidt 𝕜 f '' Iio n) := by
-  rw [gramSchmidt_def 𝕜 f n, sub_sub_cancel_left]
-  refine neg_mem (sum_mem fun k hk ↦ ?_)
-  rw [starProjection_singleton]
-  exact smul_mem _ _ (subset_span (mem_image_of_mem _ (Finset.mem_Iio.1 hk)))
-
-end RCLike
-
 variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
 
 /-- Let `J` be skew-adjoint, `⟪J u, v⟫ = -⟪u, J v⟫`. If `j` covers `i`, `f j = J (f i)`, and `J`
@@ -69,7 +52,7 @@ theorem gramSchmidt_eq_apply_gramSchmidt {J : E →ₗ[ℝ] E} (hJ : ∀ u v, �
     gramSchmidt ℝ f j = J (gramSchmidt ℝ f i) := by
   set g := gramSchmidt ℝ f
   have hIio : Iio j = Iic i := ext fun k ↦ ⟨hij.le_of_lt, fun hk ↦ hk.trans_lt hij.lt⟩
-  have hspan : span ℝ (g '' Iio i) ≤ span ℝ (g '' Iio j) :=
+  have hspan : span ℝ (f '' Iio i) ≤ span ℝ (f '' Iio j) :=
     span_mono (image_mono (Iio_subset_Iio hij.lt.le))
   -- `J` maps the span of the outputs before `i` into itself.
   have hS' : ∀ v ∈ span ℝ (g '' Iio i), J v ∈ span ℝ (g '' Iio i) := by
@@ -87,10 +70,11 @@ theorem gramSchmidt_eq_apply_gramSchmidt {J : E →ₗ[ℝ] E} (hJ : ∀ u v, �
   -- to each of them, so it vanishes.
   set d := g j - J (g i)
   have hd : d ∈ span ℝ (g '' Iio j) := by
-    have h₁ := gramSchmidt_sub_mem_span ℝ f j
-    have h₂ := hspan (hS' _ (gramSchmidt_sub_mem_span ℝ f i))
+    have h₁ := sub_gramSchmidt_mem_span_Iio (𝕜 := ℝ) f j
+    have h₂ := hspan (hS _ (sub_gramSchmidt_mem_span_Iio (𝕜 := ℝ) f i))
     rw [map_sub, ← hf] at h₂
-    simpa [d] using sub_mem h₁ h₂
+    rw [span_gramSchmidt_Iio]
+    simpa [d] using sub_mem h₂ h₁
   have hdk : ∀ k ∈ Iio j, ⟪g k, d⟫ = 0 := by
     intro k hk
     rw [hIio] at hk
