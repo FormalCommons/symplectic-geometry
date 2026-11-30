@@ -35,6 +35,7 @@ variable {E H : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [TopologicalSp
 
 /-- On a compact manifold, a smooth `k`-form is a compactly supported closed form exactly when it
 is closed. -/
+@[simp]
 theorem compactlySupportedClosedForms_eq_closedForms [CompactSpace M] (k : ℕ) :
     compactlySupportedClosedForms I M k = closedForms I M k :=
   le_antisymm (compactlySupportedClosedForms_le_closedForms I k) fun _ hφ ↦
