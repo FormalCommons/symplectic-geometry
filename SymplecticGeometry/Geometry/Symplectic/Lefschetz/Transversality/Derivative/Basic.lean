@@ -540,11 +540,8 @@ theorem quotientDelReading_eq_zero_iff [DecidableEq ι] {k : ℕ} {x : M}
   have hpart (u : StdSpace ι) :
       J.delFunction (pencilQuotient k s) ((D.chart k x).symm z)
         (mfderiv 𝓘(ℝ, StdSpace ι) I (D.chart k x).symm z u) = ℓ u := by
-    have hu : mvfderiv I (D.chart k x) ((D.chart k x).symm z)
-        (mfderiv 𝓘(ℝ, StdSpace ι) I (D.chart k x).symm z u) = u := by
-      rw [mvfderiv_apply_eq_mfderiv_apply]
-      exact (D.chart k x).mfderiv_apply_mfderiv_symm_apply (by simp) hz u
-    rw [delFunction_symm_apply (D.chart k x) hz, hu, flatDelWith_def]
+    rw [delFunction_symm_apply (D.chart k x) hz,
+      (D.chart k x).mvfderiv_apply_mfderiv_symm_apply (by simp) hz u, flatDelWith_def]
     simp_rw [← D.quotientReading_eq_pencilQuotient]
     simp only [ℓ, Jz, f]
   constructor

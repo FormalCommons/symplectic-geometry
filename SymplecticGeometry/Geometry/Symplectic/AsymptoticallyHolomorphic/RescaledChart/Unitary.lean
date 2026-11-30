@@ -602,10 +602,7 @@ theorem sqrt_eval₂_mfderiv_chart_symm_apply_le {k : ℕ} (hk : k₀ ≤ k) (x 
       (2 * Real.pi * k) ^ (-1 / 2 : ℝ) * ((1 + max (D.bound 1) 0 * ‖z‖ / √k) * ‖u‖) := by
   have hzt : z ∈ (D.chart k x).target := D.ball_subset_target hk x hz
   have hy : D.chart k x ((D.chart k x).symm z) = z := (D.chart k x).right_inv hzt
-  have hu : mvfderiv I (D.chart k x) ((D.chart k x).symm z)
-      (mfderiv 𝓘(ℝ, StdSpace ι) I (D.chart k x).symm z u) = u := by
-    rw [mvfderiv_apply_eq_mfderiv_apply]
-    exact (D.chart k x).mfderiv_apply_mfderiv_symm_apply (by simp) hzt u
+  have hu := (D.chart k x).mvfderiv_apply_mfderiv_symm_apply (by simp) hzt u
   have h := D.sqrt_eval₂_apply_le hk x ((D.chart k x).map_target hzt) (by rw [hy]; exact hz)
     (mfderiv 𝓘(ℝ, StdSpace ι) I (D.chart k x).symm z u)
   rwa [hu, hy] at h

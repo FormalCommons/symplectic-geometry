@@ -106,15 +106,11 @@ theorem exists_compatible_chartPushforward_eq [T2Space M] [SigmaCompactSpace M]
       have hzt := hb x hz
       rw [SmoothForm.eval₂_smul, smul_eq_mul]
       refine (D.eval₂_eq hk x _ ((D.chart k x).map_target hzt) _ _).trans ?_
-      have h (u : StdSpace ι) : mvfderiv I (D.chart k x) ((D.chart k x).symm z)
-          (mfderiv 𝓘(ℝ, StdSpace ι) I (D.chart k x).symm z u) = u := by
-        rw [mvfderiv_apply_eq_mfderiv_apply]
-        exact (D.chart k x).mfderiv_apply_mfderiv_symm_apply (by simp) hzt u
+      have h := (D.chart k x).mvfderiv_apply_mfderiv_symm_apply (by simp) hzt
       exact congrArg₂ (fun a b ↦ stdForm ι a b) (h v) (h w))
     (fun _ _ ↦ isCompact_closedBall 0 r) (fun _ _ ↦ closedBall_subset_ball hrr')
   refine ⟨J'', ?_, fun x hx z hz ↦ ?_, hJU⟩
-  · have h := hJ''.smul (2 * Real.pi * k)⁻¹ (by positivity)
-    rwa [smul_smul, inv_mul_cancel₀ hπ.ne', one_smul] at h
+  · exact (SmoothTwoForm.compatible_smul_iff _ hπ).1 hJ''
   · have hzt := hb x (closedBall_subset_ball hrr' hz)
     have hy := (D.chart k x).symm.map_source (by simpa using hzt)
     rw [J''.chartPushforward_eq_of_almostComplexStructureAt_eq (D.chart k x) _ hzt
