@@ -34,6 +34,8 @@ coordinate change (`Bundle.Trivialization.coe_coordChange_unitVectors`).
   `SymplecticGeometry.Bundle.UnitVectors.mk`, their topology, the embedding
   `SymplecticGeometry.Bundle.UnitVectors.isEmbedding_val` in the total space, and their
   projection `SymplecticGeometry.Bundle.UnitVectors.proj`.
+* `SymplecticGeometry.Bundle.UnitVectors.normalizedSection`: the section `x ↦ ‖σ x‖⁻¹ • σ x` of
+  the unit vectors given by a nowhere-zero section `σ` of a bundle with real normed fibres.
 * `SymplecticGeometry.Bundle.UnitVectors.homeomorphSphereBundle`: the unit vectors are
   homeomorphic to `TauCeti.sphereBundle F V`.
 * `Bundle.Trivialization.unitVectors`: the trivialization of the unit vectors given by a linear
@@ -111,6 +113,36 @@ theorem proj_def (p : UnitVectors F V) : proj p = p.val.proj :=
 @[simp]
 theorem proj_mk (p : TotalSpace F V) (hp : ‖p.snd‖ = 1) : proj (mk p hp) = p.proj :=
   (rfl)
+
+section NormalizedSection
+
+variable [∀ b, NormedSpace ℝ (V b)]
+
+variable (F) in
+/-- The section `x ↦ ‖σ x‖⁻¹ • σ x` of the unit vectors of `V` given by a nowhere-zero section
+`σ` of `V`. -/
+noncomputable def normalizedSection (σ : ∀ x, V x) (hσ : ∀ x, σ x ≠ 0) (x : B) :
+    UnitVectors F V :=
+  mk ⟨x, ‖σ x‖⁻¹ • σ x⟩ (norm_smul_inv_norm (𝕜 := ℝ) (hσ x))
+
+/-- `normalizedSection F σ hσ x` is the unit vector `‖σ x‖⁻¹ • σ x` over `x`. -/
+theorem normalizedSection_def (σ : ∀ x, V x) (hσ : ∀ x, σ x ≠ 0) (x : B) :
+    normalizedSection F σ hσ x = mk ⟨x, ‖σ x‖⁻¹ • σ x⟩ (norm_smul_inv_norm (𝕜 := ℝ) (hσ x)) :=
+  (rfl)
+
+/-- The vector of `normalizedSection F σ hσ` at `x` is `‖σ x‖⁻¹ • σ x`, in the fibre over `x`. -/
+@[simp]
+theorem val_normalizedSection (σ : ∀ x, V x) (hσ : ∀ x, σ x ≠ 0) (x : B) :
+    (normalizedSection F σ hσ x).val = ⟨x, ‖σ x‖⁻¹ • σ x⟩ :=
+  val_mk _ _
+
+/-- `normalizedSection F σ hσ` is a section of the projection of the unit vectors. -/
+@[simp]
+theorem proj_normalizedSection (σ : ∀ x, V x) (hσ : ∀ x, σ x ≠ 0) (x : B) :
+    proj (normalizedSection F σ hσ x) = x :=
+  proj_mk _ _
+
+end NormalizedSection
 
 section Topology
 

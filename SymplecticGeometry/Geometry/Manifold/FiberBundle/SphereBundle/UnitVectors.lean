@@ -12,6 +12,7 @@ public import TauCeti.Geometry.Manifold.VectorBundle.Riemannian.Sphere
 public import TauCeti.Topology.VectorBundle.Riemannian.Hermitian
 import SymplecticGeometry.Geometry.Manifold.FiberBundle.ChangeModelFiber
 import SymplecticGeometry.Geometry.Manifold.Instances.Sphere
+import SymplecticGeometry.Geometry.Manifold.VectorBundle.Riemannian.Norm
 import TauCeti.Geometry.Diffeomorphism.Topology
 
 /-!
@@ -30,6 +31,14 @@ inverse for every smooth `e` that is an isometry on the fibres
 finite-dimensional normed space `EB` itself, as a surface is on `EuclideanSpace ℝ (Fin 2)`, this
 smooth structure is an instance on `UnitVectors F V`, with its `IsManifold` instance, so that
 every bundle of this kind, such as the flat sphere bundle and its pull-backs, takes it from there.
+
+For the instance above, the section
+`SymplecticGeometry.Bundle.UnitVectors.normalizedSection F σ hσ` of the unit vectors given by a
+nowhere-zero section `σ` of `V` (`Topology/VectorBundle/SphereBundle/UnitVectors.lean`) is `C^n`
+when `σ` is, for `n ≤ ∞` (`SymplecticGeometry.Bundle.UnitVectors.contMDiff_normalizedSection`),
+since the inclusion of the
+unit vectors in the total space is a smooth embedding and `x ↦ ‖σ x‖⁻¹ • σ x` is `C^n`
+(`ContMDiff.inv_norm_smul_bundle`).
 
 In rank three, following the charts `trivializationAt ℝ³ V b` by the inverse of
 `SymplecticGeometry.roundSphereDiffeomorph` gives an atlas
@@ -59,6 +68,8 @@ such as a bundle built from a cocycle of rotations and its pull-backs.
 * `SymplecticGeometry.Bundle.UnitVectors.isSmoothEmbedding_val`: for this smooth structure, the
   unit vectors are a smooth embedded submanifold of the total space, and their projection is
   smooth (`SymplecticGeometry.Bundle.UnitVectors.contMDiff_proj`).
+* `SymplecticGeometry.Bundle.UnitVectors.contMDiff_normalizedSection`: the normalization of a
+  nowhere-zero `C^n` section is `C^n`.
 * `Bundle.Trivialization.isContMDiff_unitVectors`: smoothness of `e.unitVectors hnorm` for an
   isometric smooth `e`.
 * `SymplecticGeometry.Bundle.isContMDiff_unitVectorsAtlas`: the atlas is smooth.
@@ -195,6 +206,17 @@ theorem contMDiff_proj :
     ContMDiff 𝓘(ℝ, Fin (finrank ℝ (EB × F) - 1) → ℝ) 𝓘(ℝ, EB) ∞
       (proj : UnitVectors F V → B) :=
   ((Bundle.contMDiff_proj (IB := 𝓘(ℝ, EB)) (F := F) V).comp contMDiff_val).congr proj_def
+
+/-- For a nowhere-zero `C^n` section `σ` of a smooth Riemannian bundle, with `n ≤ ∞`, the section
+`normalizedSection F σ hσ₀` of the unit vectors is `C^n`. -/
+theorem contMDiff_normalizedSection {n : ℕ∞ω} (hn : n ≤ ∞) {σ : ∀ x, V x}
+    (hσ : ContMDiff 𝓘(ℝ, EB) (𝓘(ℝ, EB).prod 𝓘(ℝ, F)) n fun x ↦ TotalSpace.mk' F x (σ x))
+    (hσ₀ : ∀ x, σ x ≠ 0) :
+    ContMDiff 𝓘(ℝ, EB) 𝓘(ℝ, Fin (finrank ℝ (EB × F) - 1) → ℝ) n
+      (normalizedSection F σ hσ₀) := by
+  have : IsContMDiffRiemannianBundle 𝓘(ℝ, EB) n F V := .of_le hn
+  refine ((isSmoothEmbedding_val (F := F) (V := V)).of_le hn).contMDiff_iff_comp.2 ?_
+  exact (hσ.inv_norm_smul_bundle hσ₀).congr fun x ↦ val_normalizedSection σ hσ₀ x
 
 end UnitVectors
 

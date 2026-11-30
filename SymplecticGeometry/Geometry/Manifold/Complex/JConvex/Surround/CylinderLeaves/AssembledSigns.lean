@@ -104,7 +104,7 @@ theorem deriv_assembledCylinderLeaf_nonneg_of_cylinderLeafData (hδ : 0 < δ)
       (monotone_of_deriv_eqOn_Iic_of_monotone_deriv (hQ.differentiable (by simp)) hQ0 hQ') hPm
       hSm
   · -- Past it, the leaves of the data.
-    rw [assembledCylinderLeaf_eq_of_lt hu', cylinderProfile_def]
+    rw [assembledCylinderLeaf_eq_of_lt hu']
     exact deriv_smoothedMin_max_leafOverR_nonneg_of_cylinderLeafData (C_L := C_L) hδ hχ hu₃'
       hu₄ hu₄₂ hψ₁ hψ₂ hψ₅ hψ₆ hkeep hη hwδ hw_Q hw_Qw hw_R hu_T hQ hQ' hQ0 hP hPm hPa hS hS0 hSm
       hR₀ hR₀eq hc hcδ hV hVI ⟨hu', hu.2⟩ R
@@ -200,7 +200,7 @@ theorem deriv_assembledCylinderLeaf_left_neg_of_cylinderLeafData {r₀ v : ℝ}
         hu₄ hu₄₂ hψ₁ hψ₂ hψ₃ hψ₄ hψ₅ hψ₆ hkeep hη hwδ hw_Q hw_Qw hw_R hu_T hQ hP hPm hPa hS hS0
         hSm hR₀ hR₀m hR₀eq hc hc' hcδ hV hVI hV' ⟨hgt, hu.2⟩ R)
     filter_upwards [eventually_gt_nhds hgt] with u' hu'
-    rw [assembledCylinderLeaf_of_lt hu', cylinderProfile_def]
+    rw [assembledCylinderLeaf_of_lt hu']
 
 end SymplecticGeometry
 

@@ -86,10 +86,10 @@ theorem isConvexShapeOverRAt_smoothedMin_max_leafOverR_of_cylinderLeafData_of_me
     (hVI : ∀ u, V u ∈ Icc 0 (2 * w_Q + δ / 160))
     {u : ℝ} (hu : u ∈ Ioc (-64 * δ ^ 2 + η) u_T) {R : ℝ} (hR : 0 < R) :
     IsConvexShapeOverRAt (fun R ↦ smoothedMin w (max δ (leafOverR ψ δ (5 * δ / 4) u₃' u R))
-      (cylinderCurve w_Q c V Q (fun u R ↦
-        P (R - smoothedMax w_R (R₀ u) (ψ u (5 * δ / 4) - a)) +
-        S (R - smoothedMax w_R C_L (smoothedMax w_R (R₀ u) (ψ u (5 * δ / 4) - a) + a +
-          6 * δ / 5))) u R)) R := by
+      (cylinderCurve w_Q c V Q (cylinderProfile P S
+        (fun u ↦ smoothedMax w_R (R₀ u) (ψ u (5 * δ / 4) - a))
+        (fun u ↦ smoothedMax w_R C_L
+          (smoothedMax w_R (R₀ u) (ψ u (5 * δ / 4) - a) + a + 6 * δ / 5))) u R)) R := by
   obtain ⟨hu₁, hu₂⟩ := hu
   have hu₀ : -64 * δ ^ 2 ≤ u := by linarith
   have hu₃' : u ≤ u₃' := by linarith
@@ -108,7 +108,6 @@ theorem isConvexShapeOverRAt_smoothedMin_max_leafOverR_of_cylinderLeafData_of_me
   have hwu : 16 * w ≤ √(-u) := by
     have : √(-u₃') ≤ √(-u) := Real.sqrt_le_sqrt (by linarith)
     linarith
-  rw [← cylinderProfile_def]
   refine isConvexShapeOverRAt_smoothedMin_max_leafOverR_cylinderCurve (R_q := R_q) (R_T := R_T)
     (C_L := C_L) (γ := r₀) (R₁ := 8 * r₀) hwδ hw_Q hw_Qw (by linarith) hwu
     (hQ.of_le (by simp)) hQ0 hdQ hdQ₀ hdQ₁ hddQ hQ₃ hQ₀ (hP.of_le (by simp)) hP0 hPm hdP
