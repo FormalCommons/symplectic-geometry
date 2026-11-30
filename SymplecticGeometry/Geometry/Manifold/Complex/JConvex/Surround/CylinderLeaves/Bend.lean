@@ -13,6 +13,7 @@ import Mathlib.Analysis.Complex.ExponentialBounds
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 import Mathlib.Topology.Order.MonotoneContinuity
+import SymplecticGeometry.Analysis.SpecialFunctions.SmoothTransition.Basic
 import SymplecticGeometry.Order.Monotone.Basic
 import TauCeti.Analysis.Calculus.Deriv.MeanValue
 import TauCeti.Analysis.SpecialFunctions.ConcaveTruncation
@@ -270,11 +271,7 @@ private theorem bendClamp_le {y : ℝ} (hy : 0 ≤ y) : bendClamp y ≤ y := by
   unfold bendClamp; linarith
 
 private theorem sub_le_bendClamp {y : ℝ} (hy : y ≤ 113 / 64) : y - 1 / 32 ≤ bendClamp y := by
-  have h1 : TauCeti.concaveTruncation 0 (1 / 64) y ≤ 1 / 64 := by
-    rcases le_total y (1 / 64) with hy | hy
-    · exact (TauCeti.concaveTruncation_le_self (by norm_num) y).trans hy
-    · rw [TauCeti.concaveTruncation_of_right_le (by norm_num) hy]
-      exact TauCeti.concaveTruncation_le_self (by norm_num) _
+  have h1 := TauCeti.concaveTruncation_le_right (a := 0) (b := 1 / 64) (by norm_num) y
   have h2 := TauCeti.min_le_concaveTruncation 0 (1 / 64) (y - 7 / 4)
   have h3 : y - 7 / 4 - 1 / 64 ≤ min (y - 7 / 4) 0 := le_min (by linarith) (by linarith)
   unfold bendClamp; linarith
