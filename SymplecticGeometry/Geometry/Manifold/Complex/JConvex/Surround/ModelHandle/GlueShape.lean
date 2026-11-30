@@ -24,10 +24,10 @@ function of the collar of `SymplecticGeometry.exists_modelHandle_collar_level` o
   `glueShape_of_notMem` and `glueShape_of_le`.
 * `SymplecticGeometry.contDiffAt_glueShape`: under the hypotheses on `H` and `Ω₀` that
   `exists_modelHandle_collar_level` provides (smoothness of `H` with `∂H/∂t > 0` and
-  `∂H/∂s ≤ 0` at the points `shape p` of `Ω₀`, continuity of `H` on the closure of `Ω₀` in the quadrant and the value
-  `-u₃ < c₀` on its frontier), for a smooth `g₀` with `g₀' > 0`, and if `g₀ c₀ + d < Ψst` at the
-  points of `Ω₀` where `H = c₀`, the glued function is smooth at every point `shape p`, with
-  `∂/∂t > 0` and `∂/∂s ≤ 0` there.
+  `∂H/∂s ≤ 0` at the points `shape p` of `Ω₀`, continuity of `H` on the closure of `Ω₀` in the
+  quadrant and the value `-u₃ < c₀` on its frontier), for a smooth `g₀` with `g₀' > 0`, and if
+  `g₀ c₀ + d < Ψst` at the points of `Ω₀` where `H = c₀`, the glued function is smooth at every
+  point `shape p`, with `∂/∂t > 0` and `∂/∂s ≤ 0` there.
 
 Near a point where `H < c₀`, or outside the closure of `Ω₀`, the glued function is `a t - s`; at
 a point of `Ω₀` where `H = c₀` it is too, as the smoothed maximum is its first argument there
