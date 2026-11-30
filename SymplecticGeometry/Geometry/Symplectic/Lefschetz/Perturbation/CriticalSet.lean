@@ -7,7 +7,6 @@ module
 
 public import SymplecticGeometry.Geometry.Symplectic.Lefschetz.Transversality.Derivative.CriticalPoints
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.CauchyRiemann.Inv
-import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.ChartChange
 import SymplecticGeometry.Analysis.Normed.Group.Prod
 import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.SeparatedNet
 import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.ZeroDistance
@@ -36,14 +35,12 @@ and uniformly far from the zeros of `s`.
   in the namespace `SymplecticGeometry.RescaledUnitaryCharts`:
   for a uniformly transverse pair, a zero `a` of `∂f` where the first component carries half of
   the norm is, for `k` large, at a fixed rescaled distance from every other point of the
-  critical set. In the chart centred at `a`, the first component stays nonzero on a ball of
-  fixed radius (`IsAsymptoticallyHolomorphic.exists_eventually_half_le_norm_reading`), so a
-  point of the critical set there is a zero of `∂f` by the first result, and `∂f` has only one
-  zero on that ball
-  (`IsUniformlyTransverseQuotientDel.exists_eventually_delFunction_chart_symm_eq_zero`). The
-  proof follows that of
+  critical set. A point `b` of the critical set where the first component does not vanish is a
+  zero of `∂f` by the first result, so
   `IsUniformlyTransverseQuotientDel.exists_eventually_le_rescaledDist_of_delFunction_eq_zero`,
-  which separates the zeros of `∂f` only from each other.
+  which separates the zeros of `∂f` from each other, applies. A point `b` where it vanishes is
+  far from `a`, where the first component has norm at least `η / 2`, by
+  `IsAsymptoticallyHolomorphic.exists_eventually_le_rescaledDist_of_le_norm`.
 * `IsUniformlyTransverseQuotientDel.exists_eventually_finite_pencilCriticalSet`, in the same
   namespace:
   for a uniformly transverse pair on a closed preconnected manifold, there are `ρ₁ > 0` and
@@ -149,59 +146,43 @@ variable (hg : ∀ (y : M) (v w : TangentSpace I y), inner ℝ v w = σ.eval₂ 
 include hg hJ hα hρ₀ hη hη' hs₀ hs₁ ht₁ ht
 
 /-- **A zero of `∂` of the pencil quotient is far from the rest of the critical set.** Let `M`
-be Hausdorff and preconnected, with the metric `g(v, w) = σ(v, J w)` of a compatible pair, `α` a
-connection form and `ρ₀ > 0`. Let the pair `s` of asymptotically holomorphic sequences be
-uniformly transverse with constant `η > 0`, and uniformly transverse in the sense of `∂` of the
-pencil quotient `f` with constants `η` and `η' > 0`. There is `ρ₁ > 0` such that, for `k` large,
-every point `a` with `(s k a).1 ≠ 0`, `‖s k a‖ ≤ 2 * ‖(s k a).1‖` and `∂f a = 0` is at rescaled
-distance at least `2 * ρ₁` from every other point of `pencilCriticalSet J k (s k)`. -/
+be closed, Hausdorff and preconnected, with the metric `g(v, w) = σ(v, J w)` of a compatible
+pair, `α` a connection form and `ρ₀ > 0`. Let the pair `s` of asymptotically holomorphic
+sequences be uniformly transverse with constant `η > 0`, and uniformly transverse in the sense of
+`∂` of the pencil quotient `f` with constants `η` and `η' > 0`. There is `ρ₁ > 0` such that,
+for `k` large, every point `a` with `(s k a).1 ≠ 0`, `‖s k a‖ ≤ 2 * ‖(s k a).1‖` and `∂f a = 0`
+is at rescaled distance at least `2 * ρ₁` from every other point of
+`pencilCriticalSet J k (s k)`. -/
 theorem IsUniformlyTransverseQuotientDel.exists_eventually_le_rescaledDist_of_mem_pencilCriticalSet
     [PreconnectedSpace M] :
     ∃ ρ₁ > 0, ∀ᶠ k : ℕ in Filter.atTop, ∀ a, (s k a).1 ≠ 0 → ‖s k a‖ ≤ 2 * ‖(s k a).1‖ →
       J.delFunction (pencilQuotient k (s k)) a = 0 →
       ∀ b ∈ pencilCriticalSet J k (s k), a ≠ b → 2 * ρ₁ ≤ rescaledDist I k a b := by
-  obtain ⟨r, hr, hU⟩ :=
-    IsUniformlyTransverseQuotientDel.exists_eventually_delFunction_chart_symm_eq_zero D hg hJ hα
-      hρ₀ hη hη' one_pos hs₀ hs₁ ht
-  obtain ⟨R, hR, hhalf⟩ :=
-    hs₀.exists_eventually_half_le_norm_reading D hg hJ hα hρ₀ (half_pos hη)
-  obtain ⟨ρ₁, hρ₁, hsep⟩ := D.exists_eventually_le_rescaledDist_of_chart_symm_mem hg hρ₀
-    (S := fun k ↦ {a | (s k a).1 ≠ 0 ∧ ‖s k a‖ ≤ 2 * ‖(s k a).1‖ ∧
-      J.delFunction (pencilQuotient k (s k)) a = 0})
-    (Z := fun k ↦ pencilCriticalSet J k (s k)) (lt_min hr (half_pos hR)) (by
-      filter_upwards [hU, hhalf,
-          IsUniformlyTransversePair.eventually_le_norm_of_mul_norm_oneZeroPart_le D hJ hα hρ₀ hη
-            one_pos hs₀ hs₁ ht₁, Filter.eventually_ge_atTop k₀,
-          Filter.eventually_ne_atTop 0]
-        with k hUk hhk hηk hk₀ hk0 a ⟨hne, ha₁, ha⟩ w hw hb
-      -- At a critical point `a`, `∂̄` dominates trivially and the reading of `∂f` vanishes at
-      -- `0`, so `0` is the only point of the ball where `∂f` vanishes.
-      have hd : 1 * ‖J.delFunction (pencilQuotient k (s k)) a‖ ≤
-          ‖J.dbarFunction (pencilQuotient k (s k)) a‖ := by
-        rw [ha, ContinuousLinearMap.opNorm_zero, mul_zero]
-        exact ContinuousLinearMap.opNorm_nonneg _
-      have h0 : ‖D.quotientDelReading k a (s k) 0‖ = 0 := by
-        rw [D.norm_quotientDelReading_zero hg hk₀ hk0, ha, ContinuousLinearMap.opNorm_zero,
-          mul_zero]
-      have haη := hηk a hne ha₁ hd
-      obtain ⟨z, -, -, huniq⟩ := hUk a haη ha₁ hd (by rw [h0]; positivity)
-      have hw' := mem_closedBall_zero_iff.1 hw
-      have hwr : w ∈ Metric.closedBall (0 : StdSpace ι) r :=
-        mem_closedBall_zero_iff.2 (hw'.trans (min_le_left _ _))
-      -- The first component does not vanish at the point `x` read at `w`, so a point of the
-      -- critical set there is a zero of `∂f`.
-      have hfst := hhk a (by linarith) w
-        (mem_ball_zero_iff.2 (hw'.trans_lt ((min_le_right _ _).trans_lt (half_lt_self hR))))
-      rw [D.norm_reading] at hfst
-      have hx₀ : (s k ((D.chart k a).symm w)).1 ≠ 0 := norm_pos_iff.1 (by linarith)
-      have hx : J.delFunction (pencilQuotient k (s k)) ((D.chart k a).symm w) = 0 := by
-        rcases mem_pencilCriticalSet_iff.1 hb with ⟨-, -, hb⟩ | ⟨hx₁, -, hb⟩
-        · exact hb
-        · exact (delFunction_pencilQuotient_swap_eq_zero_iff hx₀ hx₁).1 hb
-      exact (huniq w hwr hx).trans
-        (huniq 0 (Metric.mem_closedBall_self hr.le) (by rwa [D.chart_symm_zero hk₀])).symm)
-  exact ⟨ρ₁, hρ₁, by
-    filter_upwards [hsep] with k hk a hna ha₁ ha b hb hab using hk a ⟨hna, ha₁, ha⟩ b hb hab⟩
+  obtain ⟨ρ, hρ, hsep⟩ :=
+    IsUniformlyTransverseQuotientDel.exists_eventually_le_rescaledDist_of_delFunction_eq_zero D
+      hg hJ hα hρ₀ hη hη' hs₀ hs₁ ht₁ ht
+  obtain ⟨c, hc, hcZ⟩ := hs₀.exists_eventually_le_rescaledDist_of_le_norm D hg hJ hα hρ₀
+    (half_pos hη)
+  refine ⟨min ρ (c / 2), lt_min hρ (half_pos hc), ?_⟩
+  filter_upwards [hsep, hcZ,
+    IsUniformlyTransversePair.eventually_le_norm_of_mul_norm_oneZeroPart_le D hJ hα hρ₀ hη
+      one_pos hs₀ hs₁ ht₁] with k hk hck hηk a ha₀ ha₁ ha b hb hab
+  by_cases hb₀ : (s k b).1 = 0
+  · -- `b` is a zero of the first component, while that component is at least `η / 2` at `a`.
+    have hd : 1 * ‖J.delFunction (pencilQuotient k (s k)) a‖ ≤
+        ‖J.dbarFunction (pencilQuotient k (s k)) a‖ := by
+      rw [ha, ContinuousLinearMap.opNorm_zero, mul_zero]
+      exact ContinuousLinearMap.opNorm_nonneg _
+    have haη := hηk a ha₀ ha₁ hd
+    calc 2 * min ρ (c / 2) ≤ c := by linarith [min_le_right ρ (c / 2)]
+      _ ≤ rescaledDist I k a b := hck a b (by linarith) hb₀
+  · -- Otherwise `b` is a zero of `∂f`, and the separation of those zeros applies.
+    have hb' : J.delFunction (pencilQuotient k (s k)) b = 0 := by
+      rcases mem_pencilCriticalSet_iff.1 hb with ⟨-, -, hb⟩ | ⟨hb₁, -, hb⟩
+      · exact hb
+      · exact (delFunction_pencilQuotient_swap_eq_zero_iff hb₀ hb₁).1 hb
+    exact (mul_le_mul_of_nonneg_left (min_le_left _ _) zero_le_two).trans
+      (hk a b ha₀ ha₁ ha hb' hab)
 
 /-- **The critical set of the pencil quotient is finite, separated and away from the zeros.**
 Let `M` be closed, Hausdorff and preconnected, with the metric `g(v, w) = σ(v, J w)` of a
