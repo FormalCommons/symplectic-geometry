@@ -563,7 +563,7 @@ theorem exists_jetNorm_sum_erase_affinePeakSection_le [T2Space M] [I.Boundaryles
     ∃ C c : ℝ, 0 < c ∧ ∀ᶠ k : ℕ in Filter.atTop, ∀ (T : Finset M) (R : ℝ), 0 ≤ R →
       (∀ (y : M) (ρ : ℝ), 0 ≤ ρ →
         ((T.filter fun x ↦ rescaledDist I k x y ≤ ρ).card : ℝ) ≤ C₀ * (1 + ρ) ^ m) →
-      (∀ x ∈ T, ∀ x' ∈ T, x ≠ x' → R ≤ rescaledDist I k x x') →
+      (T : Set M).Pairwise (fun x x' ↦ R ≤ rescaledDist I k x x') →
       ∀ x ∈ T, ∀ y : M, rescaledDist I k x y ≤ a →
       ∀ (δ : ℝ) (w : M → EuclideanSpace ℂ (Option ι)), 0 ≤ δ → (∀ x ∈ T, ‖w x‖ ≤ δ) →
         D.jetNorm k r (∑ x' ∈ T.erase x, D.affinePeakSection k x' (w x')) y ≤

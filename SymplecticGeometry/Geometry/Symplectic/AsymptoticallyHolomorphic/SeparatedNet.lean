@@ -110,7 +110,7 @@ theorem card_filter_rescaledEDist_le [T2Space M]
     {ρ₁ : ℝ} (hρ₁₀ : ρ₁ ≤ ρ₀)
     {k : ℕ} (hk : k₀ ≤ k) (y : M) (hcmp : D.IsComparisonRadius k y ρ₁)
     {r₀ r : ℝ} (hr₀ : 0 < r₀) (hr : 0 ≤ r) (hrρ : r < (√2)⁻¹ * (ρ₁ * √k)) {S : Finset M}
-    (hS : ∀ x ∈ S, ∀ x' ∈ S, x ≠ x' → ENNReal.ofReal r₀ ≤ rescaledEDist I k x x') :
+    (hS : (S : Set M).Pairwise fun x x' ↦ ENNReal.ofReal r₀ ≤ rescaledEDist I k x x') :
     ((S.filter fun x ↦ rescaledEDist I k x y ≤ ENNReal.ofReal r).card : ℝ) ≤
       (1 + 2 * √3 * r / r₀) ^ finrank ℝ (StdSpace ι) := by
   set φ := D.chart k y with hφ
@@ -131,7 +131,7 @@ theorem card_filter_rescaledEDist_le [T2Space M]
     have h := D.rescaledEDist_symm_symm_le hg hρ₁₀ hk y hcmp (hball x hx) (hball x' hx')
     rw [← hφ, PartialDiffeomorph.symm_toPartialEquiv, φ.left_inv (hmem x hx).1,
       φ.left_inv (hmem x' hx').1] at h
-    have h := (hS x (Finset.mem_filter.1 hx).1 x' (Finset.mem_filter.1 hx').1
+    have h := (hS (Finset.mem_filter.1 hx).1 (Finset.mem_filter.1 hx').1
       fun h ↦ hne (h ▸ rfl)).trans h
     rw [ENNReal.ofReal_le_ofReal_iff (by positivity)] at h
     rw [dist_eq_norm, div_le_iff₀ (by positivity), mul_comm]
@@ -160,11 +160,11 @@ theorem card_filter_rescaledDist_le [T2Space M] [PreconnectedSpace M]
     {ρ₁ : ℝ} (hρ₁₀ : ρ₁ ≤ ρ₀)
     {k : ℕ} (hk : k₀ ≤ k) (y : M) (hcmp : D.IsComparisonRadius k y ρ₁)
     {r₀ r : ℝ} (hr₀ : 0 < r₀) (hr : 0 ≤ r) (hrρ : r < (√2)⁻¹ * (ρ₁ * √k)) {S : Finset M}
-    (hS : ∀ x ∈ S, ∀ x' ∈ S, x ≠ x' → r₀ ≤ rescaledDist I k x x') :
+    (hS : (S : Set M).Pairwise fun x x' ↦ r₀ ≤ rescaledDist I k x x') :
     ((S.filter fun x ↦ rescaledDist I k x y ≤ r).card : ℝ) ≤
       (1 + 2 * √3 * r / r₀) ^ finrank ℝ (StdSpace ι) := by
   have h := D.card_filter_rescaledEDist_le hg hρ₁₀ hk y hcmp hr₀ hr hrρ (S := S)
-    fun x hx x' hx' hne ↦ ofReal_le_rescaledEDist_iff.2 (hS x hx x' hx' hne)
+    (hS.mono' fun _ _ ↦ ofReal_le_rescaledEDist_iff.2)
   convert h using 4 with x
   exact (rescaledEDist_le_ofReal_iff hr).symm
 
@@ -179,7 +179,7 @@ theorem exists_forall_card_le_of_le_rescaledEDist [CompactSpace M] [T2Space M]
     (hg : ∀ (x : M) (u w : TangentSpace I x), inner ℝ u w = σ.eval₂ x u (J x w))
     (hρ₀ : 0 < ρ₀) {r₀ : ℝ} (hr₀ : 0 < r₀) :
     ∃ C, ∀ {k : ℕ}, max k₀ 1 ≤ k → ∀ S : Finset M,
-      (∀ x ∈ S, ∀ x' ∈ S, x ≠ x' → ENNReal.ofReal r₀ ≤ rescaledEDist I k x x') →
+      (S : Set M).Pairwise (fun x x' ↦ ENNReal.ofReal r₀ ≤ rescaledEDist I k x x') →
         (S.card : ℝ) ≤ C * (1 + √k) ^ finrank ℝ (StdSpace ι) := by
   classical
   obtain ⟨ρ₁, hρ₁, hρ₁₀, hcmp⟩ := D.exists_forall_isComparisonRadius hρ₀
@@ -259,11 +259,10 @@ theorem exists_forall_card_le_of_le_rescaledDist [CompactSpace M] [T2Space M]
     (hg : ∀ (x : M) (u w : TangentSpace I x), inner ℝ u w = σ.eval₂ x u (J x w))
     (hρ₀ : 0 < ρ₀) {r₀ : ℝ} (hr₀ : 0 < r₀) :
     ∃ C, ∀ {k : ℕ}, max k₀ 1 ≤ k → ∀ S : Finset M,
-      (∀ x ∈ S, ∀ x' ∈ S, x ≠ x' → r₀ ≤ rescaledDist I k x x') →
+      (S : Set M).Pairwise (fun x x' ↦ r₀ ≤ rescaledDist I k x x') →
         (S.card : ℝ) ≤ C * (1 + √k) ^ finrank ℝ (StdSpace ι) := by
   obtain ⟨C, hC⟩ := D.exists_forall_card_le_of_le_rescaledEDist hg hρ₀ hr₀
-  exact ⟨C, fun hk S hS ↦ hC hk S fun x hx x' hx' hne ↦
-    ofReal_le_rescaledEDist_iff.2 (hS x hx x' hx' hne)⟩
+  exact ⟨C, fun hk S hS ↦ hC hk S (hS.mono' fun _ _ ↦ ofReal_le_rescaledEDist_iff.2)⟩
 
 include D in
 /-- **A separated set is finite.** On a compact Hausdorff manifold, with a Riemannian metric whose
@@ -272,12 +271,12 @@ inner product is `⟪u, w⟫ = σ(u, J w)` and rescaled unitary charts of radius
 theorem finite_of_le_rescaledEDist [CompactSpace M] [T2Space M]
     (hg : ∀ (x : M) (u w : TangentSpace I x), inner ℝ u w = σ.eval₂ x u (J x w))
     (hρ₀ : 0 < ρ₀) {r₀ : ℝ} (hr₀ : 0 < r₀) {k : ℕ} {S : Set M}
-    (hS : ∀ x ∈ S, ∀ x' ∈ S, x ≠ x' → ENNReal.ofReal r₀ ≤ rescaledEDist I k x x') :
+    (hS : S.Pairwise fun x x' ↦ ENNReal.ofReal r₀ ≤ rescaledEDist I k x x') :
     S.Finite := by
   rcases Nat.eq_zero_or_pos k with rfl | hk0
   · -- At `k = 0` the rescaled distance vanishes, so `S` has at most one point.
     refine Set.Subsingleton.finite fun x hx x' hx' ↦ by_contra fun hne ↦ ?_
-    have h := hS x hx x' hx' hne
+    have h : ENNReal.ofReal r₀ ≤ rescaledEDist I 0 x x' := hS hx hx' hne
     rw [rescaledEDist_def, Nat.cast_zero, mul_zero, Real.sqrt_zero, ENNReal.ofReal_zero,
       zero_mul, nonpos_iff_eq_zero, ENNReal.ofReal_eq_zero] at h
     linarith
@@ -285,16 +284,16 @@ theorem finite_of_le_rescaledEDist [CompactSpace M] [T2Space M]
   set l := max (max k₀ 1) k
   have hk0' : 0 < √(k : ℝ) := Real.sqrt_pos.2 (by exact_mod_cast hk0)
   have hkl : √(k : ℝ) ≤ √(l : ℝ) := Real.sqrt_le_sqrt (by exact_mod_cast le_max_right _ _)
-  have hSl (x : M) (hx : x ∈ S) (x' : M) (hx' : x' ∈ S) (hne : x ≠ x') :
-      ENNReal.ofReal r₀ ≤ rescaledEDist I l x x' := by
-    rw [← ENNReal.mul_le_mul_iff_right (ENNReal.ofReal_pos.2 hk0').ne' ENNReal.ofReal_ne_top,
-      ← sqrt_mul_rescaledEDist (I := I) k l x x']
-    exact mul_le_mul' (ENNReal.ofReal_le_ofReal hkl) (hS x hx x' hx' hne)
+  have hSl : S.Pairwise fun x x' ↦ ENNReal.ofReal r₀ ≤ rescaledEDist I l x x' :=
+    hS.mono' fun x x' h ↦ by
+      rw [← ENNReal.mul_le_mul_iff_right (ENNReal.ofReal_pos.2 hk0').ne' ENNReal.ofReal_ne_top,
+        ← sqrt_mul_rescaledEDist (I := I) k l x x']
+      exact mul_le_mul' (ENNReal.ofReal_le_ofReal hkl) h
   obtain ⟨C, hC⟩ := D.exists_forall_card_le_of_le_rescaledEDist hg hρ₀ hr₀
   by_contra hinf
   set A := C * (1 + √l) ^ finrank ℝ (StdSpace ι)
   obtain ⟨t, hts, htc⟩ := Set.Infinite.exists_subset_card_eq hinf (⌊A⌋₊ + 1)
-  have h := hC (le_max_left _ _) t fun x hx x' hx' hne ↦ hSl x (hts hx) x' (hts hx') hne
+  have h := hC (le_max_left _ _) t (hSl.mono hts)
   rw [htc, Nat.cast_add, Nat.cast_one] at h
   have hA : 0 ≤ A := (Nat.cast_nonneg _).trans ((le_add_of_nonneg_right zero_le_one).trans h)
   linarith [Nat.lt_floor_add_one A, Nat.floor_le hA]
@@ -308,9 +307,8 @@ theorem finite_of_le_rescaledDist [CompactSpace M] [T2Space M] [PreconnectedSpac
     [IsContinuousRiemannianBundle E (fun x : M ↦ TangentSpace I x)]
     (hg : ∀ (x : M) (u w : TangentSpace I x), inner ℝ u w = σ.eval₂ x u (J x w))
     (hρ₀ : 0 < ρ₀) {r₀ : ℝ} (hr₀ : 0 < r₀) {k : ℕ} {S : Set M}
-    (hS : ∀ x ∈ S, ∀ x' ∈ S, x ≠ x' → r₀ ≤ rescaledDist I k x x') : S.Finite :=
-  D.finite_of_le_rescaledEDist hg hρ₀ hr₀ fun x hx x' hx' hne ↦
-    ofReal_le_rescaledEDist_iff.2 (hS x hx x' hx' hne)
+    (hS : S.Pairwise fun x x' ↦ r₀ ≤ rescaledDist I k x x') : S.Finite :=
+  D.finite_of_le_rescaledEDist hg hρ₀ hr₀ (hS.mono' fun _ _ ↦ ofReal_le_rescaledEDist_iff.2)
 
 /-- **Points isolated from a set in the charts are far from it.** Let `M` be Hausdorff and
 preconnected, with a Riemannian metric whose inner product is `⟪u, w⟫ = σ(u, J w)`, let
@@ -351,7 +349,7 @@ theorem exists_forall_card_filter_rescaledEDist_le [CompactSpace M] [T2Space M]
     (hg : ∀ (x : M) (u w : TangentSpace I x), inner ℝ u w = σ.eval₂ x u (J x w))
     (hρ₀ : 0 < ρ₀) {r₀ : ℝ} (hr₀ : 0 < r₀) :
     ∃ C, ∀ {k : ℕ}, max k₀ 1 ≤ k → ∀ S : Finset M,
-      (∀ x ∈ S, ∀ x' ∈ S, x ≠ x' → ENNReal.ofReal r₀ ≤ rescaledEDist I k x x') →
+      (S : Set M).Pairwise (fun x x' ↦ ENNReal.ofReal r₀ ≤ rescaledEDist I k x x') →
         ∀ (y : M) {r : ℝ}, 0 ≤ r →
           ((S.filter fun x ↦ rescaledEDist I k x y ≤ ENNReal.ofReal r).card : ℝ) ≤
             C * (1 + r) ^ finrank ℝ (StdSpace ι) := by
@@ -404,12 +402,12 @@ theorem exists_forall_card_filter_rescaledDist_le [CompactSpace M] [T2Space M]
     (hg : ∀ (x : M) (u w : TangentSpace I x), inner ℝ u w = σ.eval₂ x u (J x w))
     (hρ₀ : 0 < ρ₀) {r₀ : ℝ} (hr₀ : 0 < r₀) :
     ∃ C, ∀ {k : ℕ}, max k₀ 1 ≤ k → ∀ S : Finset M,
-      (∀ x ∈ S, ∀ x' ∈ S, x ≠ x' → r₀ ≤ rescaledDist I k x x') → ∀ (y : M) {r : ℝ}, 0 ≤ r →
+      (S : Set M).Pairwise (fun x x' ↦ r₀ ≤ rescaledDist I k x x') → ∀ (y : M) {r : ℝ}, 0 ≤ r →
         ((S.filter fun x ↦ rescaledDist I k x y ≤ r).card : ℝ) ≤
           C * (1 + r) ^ finrank ℝ (StdSpace ι) := by
   obtain ⟨C, hC⟩ := D.exists_forall_card_filter_rescaledEDist_le hg hρ₀ hr₀
   refine ⟨C, fun hk S hS y r hr ↦ ?_⟩
-  have h := hC hk S (fun x hx x' hx' hne ↦ ofReal_le_rescaledEDist_iff.2 (hS x hx x' hx' hne)) y hr
+  have h := hC hk S (hS.mono' fun _ _ ↦ ofReal_le_rescaledEDist_iff.2) y hr
   convert h using 4 with x
   exact (rescaledEDist_le_ofReal_iff hr).symm
 
@@ -433,13 +431,14 @@ theorem exists_separated_chart_cover_coloring [CompactSpace M] [T2Space M]
     (hg : ∀ (x : M) (u w : TangentSpace I x), inner ℝ u w = σ.eval₂ x u (J x w))
     (hρ₀ : 0 < ρ₀) {r : ℝ} (hr : 0 < r) :
     ∃ r₀ > 0, ∃ C, ∀ {k : ℕ}, max k₀ 1 ≤ k → ∃ S : Finset M,
-      (∀ x ∈ S, ∀ x' ∈ S, x ≠ x' → r₀ ≤ rescaledDist I k x x') ∧
+      (S : Set M).Pairwise (fun x x' ↦ r₀ ≤ rescaledDist I k x x') ∧
       (∀ y : M, ∃ x ∈ S, ∃ z ∈ closedBall (0 : StdSpace ι) r, (D.chart k x).symm z = y) ∧
       (∀ (y : M) (ρ : ℝ), 0 ≤ ρ →
         ((S.filter fun x ↦ rescaledDist I k x y ≤ ρ).card : ℝ) ≤
           C * (1 + ρ) ^ finrank ℝ (StdSpace ι)) ∧
       ∀ {R : ℝ}, 1 ≤ R → ∃ N : ℕ, (N : ℝ) ≤ C * R ^ finrank ℝ (StdSpace ι) ∧
-        ∃ c : M → Fin N, ∀ x ∈ S, ∀ x' ∈ S, x ≠ x' → c x = c x' → R ≤ rescaledDist I k x x' := by
+        ∃ c : M → Fin N,
+          (S : Set M).Pairwise fun x x' ↦ c x = c x' → R ≤ rescaledDist I k x x' := by
   classical
   obtain ⟨ρ₁, hρ₁, hρ₁₀, hcmp⟩ := D.exists_forall_isComparisonRadius hρ₀
   set n := finrank ℝ (StdSpace ι)

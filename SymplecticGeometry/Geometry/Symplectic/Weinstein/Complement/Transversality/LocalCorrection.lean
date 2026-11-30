@@ -159,7 +159,6 @@ private theorem exists_delReading_sub_quadraticPeakSection_eq_add
         jetNormAt ℝ 1 t z ≤ η / 4 := by
   set e := complexToRealEuclideanIsometry ι
   set Q := D.quadraticPeakSection k x w
-  have hzb : z ∈ ball (0 : StdSpace ι) (ρ₀ * √k) := mem_ball_zero_iff.2 (by linarith)
   have hG0 : ∀ y : StdSpace ι, (Real.exp (-‖y‖ ^ 2 / 4) : ℂ) ≠ 0 := fun y ↦
     Complex.ofReal_ne_zero.2 (Real.exp_pos _).ne'
   -- The reading of `s - Q` divided by the Gaussian.
@@ -170,6 +169,7 @@ private theorem exists_delReading_sub_quadraticPeakSection_eq_add
     rw [hq, div_mul_cancel₀ _ (hG0 y)]
   have hz1' : z ∈ ball (0 : StdSpace ι) 1 := mem_ball_zero_iff.2 (by linarith)
   have hzρ : ‖z‖ < ρ₀ * √k := by linarith
+  obtain ⟨-, -, hzt⟩ := D.mem_ball_and_mem_chart_target_of_norm_lt le_rfl hk x hzρ
   have hz6 : ‖z‖ < (k : ℝ) ^ (1 / 6 : ℝ) := by linarith
   -- Near `e⁻¹ z`, the reading of `s` divided by the cut-off Gaussian, read through `e`, is `q₀`.
   have hg₀ : (fun y ↦ D.reading k x s y / peakFunction k y) ∘ e =ᶠ[𝓝 (e.symm z)] q₀ := by
@@ -232,7 +232,7 @@ private theorem exists_delReading_sub_quadraticPeakSection_eq_add
     exact ((contDiff_ofReal_gaussian (n := 1)).contDiffAt.smul ((contDiffAt_gaussianDel
       (1 / 2) hf).comp z e.symm.contDiff.contDiffAt)).differentiableAt one_ne_zero
   have hDd : DifferentiableAt ℝ (D.delReading k x (s - Q)) z :=
-    (D.contDiffAt_delReading (n := 1) (D.ball_subset_target hk x hzb) hsQ2).differentiableAt
+    (D.contDiffAt_delReading (n := 1) hzt hsQ2).differentiableAt
       one_ne_zero
   have htd : DifferentiableAt ℝ t z := by
     rw [ht_def]

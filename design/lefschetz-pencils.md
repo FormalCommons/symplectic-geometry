@@ -971,8 +971,8 @@ complex-linear part of `fderiv ℝ u 0`, read as a complex-linear map of
 - `LefschetzModel.exists_linearEquiv_quadric_comp`, in `Model.lean`: every
   quadratic form on `Fin 2 → ℂ` whose associated bilinear form is separating
   is `quadric ∘ A` for a `A : (Fin 2 → ℂ) ≃ₗ[ℂ] (Fin 2 → ℂ)`, by Mathlib's
-  `QuadraticForm.equivalent_of_isAlgClosed` against the form of
-  `quadricForm`. Neither Mathlib, Tau Ceti nor
+  `QuadraticForm.equivalent_weightedSumSquares_of_isAlgClosed`, which makes
+  it equivalent to `QuadraticMap.weightedSumSquares ℂ 1`. Neither Mathlib, Tau Ceti nor
   `Analysis/Complex/HolomorphicQuadratic.lean` states it for `quadric`.
 - `D.quotientModel k a s₀ c : StdSpace (Fin 2) → ℂ`, `z ↦ q 0 + c + Q z` with
   `Q z = (1 / 2) * ∑ i, H w i * w i` for `w = complexToRealEuclidean.symm z`,

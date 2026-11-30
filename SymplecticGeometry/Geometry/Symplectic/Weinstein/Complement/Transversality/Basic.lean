@@ -324,14 +324,13 @@ theorem delReading_eq_zero_iff [∀ y, Nonempty (P y)] (hα : IsCircleConnection
     rw [← (D.chart k x).mfderiv_symm_apply_mfderiv_apply_of_mem_target (by simp) hzt u]
     have hmk (w : StdSpace ι) : AssociatedBundle.mk Circle (D.frame k x ((D.chart k x).symm z))
         ((PowerModel.toComplex (k := k)).symm (ℓ w)) = 0 := by
-      rw [h0, zero_apply, map_zero, ← AssociatedBundle.mkLinearIsometryEquiv_apply (𝕜 := ℂ),
-        map_zero]
+      rw [h0, zero_apply, ← D.fibreEquiv_symm_apply, map_zero]
     exact (hpart _).trans ((hmk _).trans (zero_apply _).symm)
   · intro h0
     ext v
     have hv := hpart v
-    rw [h0, zero_apply, eq_comm, ← AssociatedBundle.mkLinearIsometryEquiv_apply (𝕜 := ℂ),
-      LinearIsometryEquiv.map_eq_zero_iff, LinearIsometryEquiv.map_eq_zero_iff] at hv
+    rw [h0, zero_apply, eq_comm, ← D.fibreEquiv_symm_apply,
+      LinearIsometryEquiv.map_eq_zero_iff] at hv
     rw [hv, zero_apply]
 
 omit [DecidableEq ι] [∀ x, MulAction Circleᵐᵒᵖ (P x)] [PrincipalBundle Circle P] in

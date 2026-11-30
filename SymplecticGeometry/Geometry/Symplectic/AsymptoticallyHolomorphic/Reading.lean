@@ -118,26 +118,55 @@ variable {E H M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [Topological
   {α : SmoothForm (I.prod (𝓡 1)) (ManifoldTotalSpace Circle P) ℝ 1} {k₀ : ℕ} {ρ₀ : ℝ}
   (D : RescaledUnitaryCharts P σ J α ι k₀ ρ₀)
 
+/-- The coordinate of the fibre of `PowerBundle P k` at `(D.chart k x).symm z` in the unitary
+frame `[D.frame k x _, 1]`: the complex linear isometry `SymplecticGeometry.PowerBundle.frameEquiv`
+of that fibre onto `ℂ` for the frame. -/
+noncomputable def fibreEquiv (k : ℕ) (x : M) (z : StdSpace ι) :
+    PowerBundle P k ((D.chart k x).symm z) ≃ₗᵢ[ℂ] ℂ :=
+  PowerBundle.frameEquiv (D.frame k x ((D.chart k x).symm z))
+
+theorem fibreEquiv_def (k : ℕ) (x : M) (z : StdSpace ι) :
+    D.fibreEquiv k x z = PowerBundle.frameEquiv (D.frame k x ((D.chart k x).symm z)) :=
+  (rfl)
+
+/-- The coordinate of the class of the frame and of `w` is `w`, as a complex number. -/
+@[simp]
+theorem fibreEquiv_mk (k : ℕ) (x : M) (z : StdSpace ι) (w : PowerModel k) :
+    D.fibreEquiv k x z (AssociatedBundle.mk Circle (D.frame k x ((D.chart k x).symm z)) w) =
+      PowerModel.toComplex w := by
+  rw [fibreEquiv_def, PowerBundle.frameEquiv_mk]
+
+/-- The vector of coordinate `w` is the class of the frame and of `w`, seen in the model fibre
+`PowerModel k`. -/
+theorem fibreEquiv_symm_apply (k : ℕ) (x : M) (z : StdSpace ι) (w : ℂ) :
+    (D.fibreEquiv k x z).symm w =
+      AssociatedBundle.mk Circle (D.frame k x ((D.chart k x).symm z))
+        (PowerModel.toComplex.symm w) := by
+  rw [fibreEquiv_def, PowerBundle.frameEquiv_symm_apply]
+
 /-- The **reading of a section** `s` of `PowerBundle P k` in the chart `D.chart k x` and the
 frame `D.frame k x`: the complex function on `StdSpace ι` whose value at `z` is the coordinate
-of `s ((D.chart k x).symm z)` in the frame `[D.frame k x _, 1]` of its fibre. -/
+`D.fibreEquiv k x z` of `s ((D.chart k x).symm z)` in the frame `[D.frame k x _, 1]` of its
+fibre. -/
 noncomputable def reading (k : ℕ) (x : M) (s : Π y, PowerBundle P k y) : StdSpace ι → ℂ :=
-  fun z ↦ PowerModel.toComplex ((AssociatedBundle.mkLinearIsometryEquiv ℂ Circle
-    (D.frame k x ((D.chart k x).symm z))).symm (s ((D.chart k x).symm z)))
+  fun z ↦ D.fibreEquiv k x z (s ((D.chart k x).symm z))
 
 theorem reading_def (k : ℕ) (x : M) (s : Π y, PowerBundle P k y) (z : StdSpace ι) :
-    D.reading k x s z = PowerModel.toComplex ((AssociatedBundle.mkLinearIsometryEquiv ℂ Circle
-      (D.frame k x ((D.chart k x).symm z))).symm (s ((D.chart k x).symm z))) :=
+    D.reading k x s z = D.fibreEquiv k x z (s ((D.chart k x).symm z)) :=
   (rfl)
+
+/-- The coordinate of the value of a section at `(D.chart k x).symm z` is its reading at `z`. -/
+@[simp]
+theorem fibreEquiv_apply (k : ℕ) (x : M) (s : Π y, PowerBundle P k y) (z : StdSpace ι) :
+    D.fibreEquiv k x z (s ((D.chart k x).symm z)) = D.reading k x s z :=
+  (D.reading_def k x s z).symm
 
 /-- A section is recovered from its reading: at the point `(D.chart k x).symm z`, it is the
 class of the frame and of the reading at `z`. -/
 theorem apply_chart_symm_eq_mk (k : ℕ) (x : M) (s : Π y, PowerBundle P k y) (z : StdSpace ι) :
     s ((D.chart k x).symm z) = AssociatedBundle.mk Circle (D.frame k x ((D.chart k x).symm z))
       (PowerModel.toComplex.symm (D.reading k x s z)) := by
-  rw [reading_def, LinearIsometryEquiv.symm_apply_apply,
-    ← AssociatedBundle.mkLinearIsometryEquiv_apply (𝕜 := ℂ),
-    LinearIsometryEquiv.apply_symm_apply]
+  rw [← fibreEquiv_symm_apply, reading_def, LinearIsometryEquiv.symm_apply_apply]
 
 /-- On the image of the ball of radius `ρ₀ * √k` under the inverse chart, a section is the class
 of the frame and of its reading at the chart's value. -/
@@ -150,43 +179,6 @@ theorem apply_eq_mk_reading_chart {k : ℕ} (hk : k₀ ≤ k) (x : M) (s : Π y,
   rw [PartialDiffeomorph.symm_toPartialEquiv] at h
   rw [PartialDiffeomorph.symm_toPartialEquiv, (D.chart k x).toPartialEquiv.right_inv
     (D.ball_subset_target hk x hz), h]
-
-/-- The coordinate of the fibre of `PowerBundle P k` at `(D.chart k x).symm z` in the unitary
-frame `[D.frame k x _, 1]`: a complex linear isometry of that fibre onto `ℂ`. It sends the value
-of a section there to its reading at `z`
-(`SymplecticGeometry.RescaledUnitaryCharts.fibreEquiv_apply`). -/
-noncomputable def fibreEquiv (k : ℕ) (x : M) (z : StdSpace ι) :
-    PowerBundle P k ((D.chart k x).symm z) ≃ₗᵢ[ℂ] ℂ :=
-  (AssociatedBundle.mkLinearIsometryEquiv ℂ Circle (D.frame k x ((D.chart k x).symm z))).symm.trans
-    PowerModel.toComplex
-
-theorem fibreEquiv_def (k : ℕ) (x : M) (z : StdSpace ι) :
-    D.fibreEquiv k x z = (AssociatedBundle.mkLinearIsometryEquiv ℂ Circle
-      (D.frame k x ((D.chart k x).symm z))).symm.trans PowerModel.toComplex :=
-  (rfl)
-
-/-- The coordinate of the class of the frame and of `w` is `w`, as a complex number. -/
-@[simp]
-theorem fibreEquiv_mk (k : ℕ) (x : M) (z : StdSpace ι) (w : PowerModel k) :
-    D.fibreEquiv k x z (AssociatedBundle.mk Circle (D.frame k x ((D.chart k x).symm z)) w) =
-      PowerModel.toComplex w := by
-  rw [fibreEquiv_def, LinearIsometryEquiv.trans_apply,
-    ← AssociatedBundle.mkLinearIsometryEquiv_apply (𝕜 := ℂ),
-    LinearIsometryEquiv.symm_apply_apply]
-
-/-- The coordinate of the value of a section at `(D.chart k x).symm z` is its reading at `z`. -/
-@[simp]
-theorem fibreEquiv_apply (k : ℕ) (x : M) (s : Π y, PowerBundle P k y) (z : StdSpace ι) :
-    D.fibreEquiv k x z (s ((D.chart k x).symm z)) = D.reading k x s z := by
-  rw [fibreEquiv_def, LinearIsometryEquiv.trans_apply, reading_def]
-
-/-- The vector of coordinate `w` is the class of the frame and of `w`, seen in the model fibre
-`PowerModel k`. -/
-theorem fibreEquiv_symm_apply (k : ℕ) (x : M) (z : StdSpace ι) (w : ℂ) :
-    (D.fibreEquiv k x z).symm w =
-      AssociatedBundle.mk Circle (D.frame k x ((D.chart k x).symm z))
-        (PowerModel.toComplex.symm w) :=
-  (D.fibreEquiv k x z).injective <| by simp
 
 /-- The coordinate of a vector `v` of the fibre is the inner product of the vector of
 coordinate `1` with `v`, the inner product being conjugate-linear in its first argument. -/
@@ -240,7 +232,7 @@ theorem reading_sum {κ : Type*} (k : ℕ) (x : M) (t : Finset κ) (s : κ → �
 @[simp]
 theorem norm_reading (k : ℕ) (x : M) (s : Π y, PowerBundle P k y) (z : StdSpace ι) :
     ‖D.reading k x s z‖ = ‖s ((D.chart k x).symm z)‖ := by
-  rw [reading_def, LinearIsometryEquiv.norm_map, LinearIsometryEquiv.norm_map]
+  rw [reading_def, LinearIsometryEquiv.norm_map]
 
 /-- The reading of `s` vanishes at `z` exactly where `s` vanishes at `(D.chart k x).symm z`. -/
 @[simp]
@@ -485,9 +477,9 @@ theorem zeroOnePart_powerConnection_chart_symm_apply [∀ y, Nonempty (P y)]
     (D.ball_subset_target hk x hz) v
   rw [J.zeroOnePart_apply, ← hJ, D.powerConnection_chart_symm_apply hα hk hz hs,
     D.powerConnection_chart_symm_apply hα hk hz hs, dbarReading_apply]
-  simp only [← AssociatedBundle.mkLinearIsometryEquiv_apply (𝕜 := ℂ),
+  simp only [← fibreEquiv_symm_apply,
     ← map_smul, ← map_add, smul_eq_mul, Complex.real_smul]
-  rw [algebra_compatible_smul ℂ (2⁻¹ : ℝ), ← map_smul, ← map_smul, smul_eq_mul,
+  rw [algebra_compatible_smul ℂ (2⁻¹ : ℝ), ← map_smul, smul_eq_mul,
     Complex.coe_algebraMap]
 
 /-- **`∂ s` read in the chart.** For `k₀ ≤ k`, at a point `z` of the ball of radius `ρ₀ * √k`
@@ -513,9 +505,9 @@ theorem oneZeroPart_powerConnection_chart_symm_apply [∀ y, Nonempty (P y)]
   rw [J.oneZeroPart_apply, ← hJ, D.powerConnection_chart_symm_apply hα hk hz hs,
     D.powerConnection_chart_symm_apply hα hk hz hs]
   simp only [complexLinearPart_apply, ContinuousLinearMap.coe_coe,
-    AlmostComplexStructure.ofComplexModule_apply, ← AssociatedBundle.mkLinearIsometryEquiv_apply
-    (𝕜 := ℂ), ← map_smul, ← map_sub, smul_eq_mul, Complex.real_smul]
-  rw [algebra_compatible_smul ℂ (2⁻¹ : ℝ), ← map_smul, ← map_smul, smul_eq_mul,
+    AlmostComplexStructure.ofComplexModule_apply, ← fibreEquiv_symm_apply,
+    ← map_smul, ← map_sub, smul_eq_mul, Complex.real_smul]
+  rw [algebra_compatible_smul ℂ (2⁻¹ : ℝ), ← map_smul, smul_eq_mul,
     Complex.coe_algebraMap]
 
 /-- The norm of the `(1,0)`-part of `D_k s` at `(D.chart k x).symm z`, on the image of `v` under
@@ -534,8 +526,7 @@ theorem norm_oneZeroPart_powerConnection_chart_symm_apply [∀ y, Nonempty (P y)
           (AlmostComplexStructure.ofComplexModule ℂ).toLinearMap
           (D.connectionReading k x s z : StdSpace ι →ₗ[ℝ] ℂ) v‖ := by
   rw [D.oneZeroPart_powerConnection_chart_symm_apply hα hk hz hs,
-    ← AssociatedBundle.mkLinearIsometryEquiv_apply (𝕜 := ℂ), LinearIsometryEquiv.norm_map,
-    LinearIsometryEquiv.norm_map]
+    ← fibreEquiv_symm_apply, LinearIsometryEquiv.norm_map]
 
 /-- The `∂̄` reading is additive on sections whose readings are differentiable at `z`. -/
 theorem dbarReading_add {k : ℕ} {x : M} {s t : Π y, PowerBundle P k y} {z : StdSpace ι}
