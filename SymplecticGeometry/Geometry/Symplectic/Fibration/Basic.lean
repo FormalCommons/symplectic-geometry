@@ -389,14 +389,8 @@ private theorem exists_isNondegenerate_mpullback_diffeomorph_symm
   have hι := e.contMDiff_fiberInclusionMap (hA.contMDiffOn_trivAt_symm c) hc
   have hι' := e'.contMDiff_fiberInclusionMap (hA'.contMDiffOn_trivAt_symm b') hc'
   set g := e.fiberDiffeomorph e' (hA.isContMDiff_trivAt c) (hA'.isContMDiff_trivAt b') Φ hΦ hc hc'
-  have hproj (v : F) : proj' (Φ (e.fiberInclusionMap hc v)) = c := by
-    rw [hΦ, e.proj_fiberInclusionMap]
   have hcomm : ⇑(e'.fiberInclusionMap hc') ∘ g = ⇑Φ ∘ e.fiberInclusionMap hc :=
-    funext fun v ↦ by
-      rw [Function.comp_apply, Trivialization.fiberDiffeomorph_apply,
-        ← e.fiberInclusionMap_apply hc,
-        e'.fiberInclusionMap_congr hc' ((hproj v).symm ▸ hc') (hproj v).symm,
-        e'.fiberInclusionMap_snd_apply, Function.comp_apply]
+    e.fiberInclusionMap_comp_fiberDiffeomorph e' _ _ Φ hΦ hc hc'
   have hω : SmoothForm.mpullback g g.contMDiff
         (SmoothForm.mpullback (e'.fiberInclusionMap hc') hι' τ') =
       SmoothForm.mpullback (e.fiberInclusionMap hc) hι τ := by
