@@ -32,6 +32,9 @@ diffeomorphism is `Bundle.Trivialization.coordChangeDiffeomorph` for that pair.
 * `Bundle.Trivialization.fiberDiffeomorph_apply` and `Bundle.Trivialization.fiberDiffeomorph_symm`:
   it is `v ↦ (e' (Φ (e⁻¹ (b, v)))).2`, and its inverse is the same construction for `Φ⁻¹`, with
   `e` and `e'` exchanged.
+* `Bundle.Trivialization.fiberInclusionMap_fiberDiffeomorph` and
+  `Bundle.Trivialization.fiberInclusionMap_comp_fiberDiffeomorph`: it commutes with the fibre
+  inclusions of `e` and `e'`, followed by `Φ` on the side of `e`.
 * `Bundle.Trivialization.fiberDiffeomorph_trans`: the fibre map of a composite `Ψ ∘ Φ` is the
   composite of the fibre maps, through a trivialization of the middle space.
 * `Bundle.Trivialization.fiberDiffeomorph_eq_coordChangeDiffeomorph_trans` and
@@ -98,6 +101,22 @@ theorem fiberDiffeomorph_apply (v : F) :
       (e' (Φ (e.toOpenPartialHomeomorph.symm (b, v)))).2 := by
   rw [fiberDiffeomorph_def, coe_coordChangeDiffeomorph, coordChange_compHomeomorphOver_right,
     Diffeomorph.coe_toHomeomorph]
+
+/-- The fibre diffeomorphism of `Φ` over `b` commutes with the fibre inclusions: the fibre
+inclusion of `e'` sends its value at `v` to `Φ` of the fibre inclusion of `e` at `v`. -/
+theorem fiberInclusionMap_fiberDiffeomorph (v : F) :
+    e'.fiberInclusionMap hb' (e.fiberDiffeomorph e' he he' Φ h hb hb' v) =
+      Φ (e.fiberInclusionMap hb v) := by
+  have hp : proj' (Φ (e.fiberInclusionMap hb v)) = b := by rw [h, e.proj_fiberInclusionMap]
+  rw [fiberDiffeomorph_apply, ← e.fiberInclusionMap_apply hb,
+    e'.fiberInclusionMap_congr hb' (hp.symm ▸ hb') hp.symm, e'.fiberInclusionMap_snd_apply]
+
+/-- The fibre diffeomorphism of `Φ` over `b` commutes with the fibre inclusions, as an equality
+of functions `F → M'`. -/
+theorem fiberInclusionMap_comp_fiberDiffeomorph :
+    ⇑(e'.fiberInclusionMap hb') ∘ ⇑(e.fiberDiffeomorph e' he he' Φ h hb hb') =
+      ⇑Φ ∘ e.fiberInclusionMap hb :=
+  funext (e.fiberInclusionMap_fiberDiffeomorph e' he he' Φ h hb hb')
 
 /-- The inverse of the fibre diffeomorphism of `Φ`, read through `e` and `e'`, is the fibre
 diffeomorphism of `Φ⁻¹`, read through `e'` and `e`. -/

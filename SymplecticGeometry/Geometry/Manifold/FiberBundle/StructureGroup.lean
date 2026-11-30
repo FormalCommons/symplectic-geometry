@@ -6,7 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import Mathlib.Geometry.Manifold.Algebra.SMul
-public import SymplecticGeometry.Geometry.Manifold.FiberBundle.MapFiber
+public import SymplecticGeometry.Geometry.Manifold.FiberBundle.FiberDiffeomorph
 public import TauCeti.Geometry.Diffeomorphism.Group
 public import TauCeti.Topology.FiberBundle.Associated.Basic
 import SymplecticGeometry.Geometry.Manifold.FiberBundle.ChangeModelFiber
@@ -31,6 +31,9 @@ The atlas of the charted total space of an associated bundle `P ×_G F` has stru
 soon as `H` contains the action of every element of `G`, since its coordinate changes act on `F`
 by elements of `G`.
 
+The coordinate changes of an atlas are *locally constant* when each of them, as a function of
+the base point, is constant near every point of the overlap of its two base sets.
+
 A reduction of the structure group of `A` from `H` to a subgroup `K` is an atlas `A'` with
 `A'.HasStructureGroup K` and `A.CoordChangeMem A' H`.
 
@@ -41,6 +44,8 @@ A reduction of the structure group of `A` from `H` to a subgroup `K` is an atlas
 * `TauCeti.MapFiber.Atlas.CoordChangeMem A A' H`: the coordinate changes from `A` to `A'` lie
   in `H`, that is, every chart of `A` is compatible with `A'` through `H`.
 * `TauCeti.MapFiber.Atlas.HasStructureGroup A H`: the atlas `A` has structure group `H`.
+* `TauCeti.MapFiber.Atlas.CoordChangeLocallyConstant A`: the coordinate changes of `A` are
+  locally constant in the base point.
 * `Bundle.Trivialization.IsContMDiffCoordChangeMem I J e A K`: the trivialization `e` is smooth
   with a smooth inverse (`Bundle.Trivialization.IsContMDiff`), and it is compatible with `A`
   through `K`.
@@ -52,6 +57,9 @@ A reduction of the structure group of `A` from `H` to a subgroup `K` is an atlas
 * `TauCeti.MapFiber.Atlas.CoordChangeMem.coordChangeDiffeomorph_mem` and
   `TauCeti.MapFiber.Atlas.HasStructureGroup.coordChangeDiffeomorph_mem`: for `C^n` atlases, the
   coordinate changes as diffeomorphisms of the fibre lie in `H`.
+* `TauCeti.MapFiber.Atlas.HasStructureGroup.fiberDiffeomorph_mem_iff`: for atlases with
+  structure group `H`, whether the fibre map of a diffeomorphism over the base, read through two
+  charts over `b`, lies in `H` does not depend on the charts.
 * `TauCeti.MapFiber.Atlas.CoordChangeMem.symm` and `TauCeti.MapFiber.Atlas.CoordChangeMem.trans`:
   compatibility through `H` is symmetric and transitive.
 * `Bundle.Trivialization.inv_eq_coordChange_of_eq_coordChange`: the inverse of a diffeomorphism
@@ -66,7 +74,9 @@ A reduction of the structure group of `A` from `H` to a subgroup `K` is an atlas
 * `Bundle.Trivialization.CoordChangeMem.restrOpen`: so is the restriction of a compatible
   trivialization to an open set of the base.
 * `TauCeti.MapFiber.Atlas.hasStructureGroup_productAtlas`: the product atlas of `Prod.fst` has
-  structure group `H` for every subgroup `H`, since its coordinate changes are the identity.
+  structure group `H` for every subgroup `H`, since its coordinate changes are the identity; for
+  the same reason they are locally constant
+  (`TauCeti.MapFiber.Atlas.coordChangeLocallyConstant_productAtlas`).
 * `TauCeti.AssociatedBundle.hasStructureGroup_mapFiberAtlas`: the atlas of an associated bundle
   has structure group any subgroup containing the action of its structure group.
 * `Bundle.Trivialization.IsContMDiffCoordChangeMem.exists_coe_eq_coordChange_contMDiffOn`: the
@@ -246,6 +256,24 @@ theorem HasStructureGroup.coordChangeMem_trivAt (h : A.HasStructureGroup H) (b :
     (A.trivAt b).CoordChangeMem A H :=
   coordChangeMem_iff_forall_coordChangeMem_trivAt.1 (hasStructureGroup_iff_coordChangeMem.1 h) b
 
+/-! ### Locally constant coordinate changes -/
+
+/-- The coordinate changes of an atlas `A` are *locally constant* when, for any two charts
+`A.trivAt b` and `A.trivAt b'` and every point `x` of both base sets, the coordinate change
+`y ↦ (A.trivAt b).coordChange (A.trivAt b') y` between them equals its value at `x` on a
+neighbourhood of `x`. -/
+def CoordChangeLocallyConstant (A : Atlas F proj) : Prop :=
+  ∀ b b' x, x ∈ (A.trivAt b).baseSet → x ∈ (A.trivAt b').baseSet →
+    (fun y ↦ (A.trivAt b).coordChange (A.trivAt b') y) =ᶠ[nhds x]
+      fun _ ↦ (A.trivAt b).coordChange (A.trivAt b') x
+
+theorem coordChangeLocallyConstant_iff :
+    A.CoordChangeLocallyConstant ↔ ∀ b b' x, x ∈ (A.trivAt b).baseSet →
+      x ∈ (A.trivAt b').baseSet →
+        (fun y ↦ (A.trivAt b).coordChange (A.trivAt b') y) =ᶠ[nhds x]
+          fun _ ↦ (A.trivAt b).coordChange (A.trivAt b') x :=
+  Iff.rfl
+
 /-! ### Smooth atlases -/
 
 variable {EB : Type*} [NormedAddCommGroup EB] [NormedSpace 𝕜 EB] {HB : Type*}
@@ -289,6 +317,29 @@ theorem HasStructureGroup.coordChangeDiffeomorph_mem (h : A.HasStructureGroup H)
       (hA.isContMDiff_trivAt b') hb hb' ∈ H :=
   (hasStructureGroup_iff_coordChangeMem.1 h).coordChangeDiffeomorph_mem hA hA hb hb'
 
+/-- **Chart independence of the fibre maps.** Let `A` and `A'` be `C^n` atlases of `proj` and
+`proj'` with structure group `H`, and `Φ` a `C^n` diffeomorphism over the base. Over a point `b`
+of the base sets of `A.trivAt b₀` and `A'.trivAt b₁`, the fibre map of `Φ` read through these
+charts lies in `H` if and only if the one read through the charts at `b` does. -/
+theorem HasStructureGroup.fiberDiffeomorph_mem_iff {EM' : Type*} [NormedAddCommGroup EM']
+    [NormedSpace 𝕜 EM'] {HM' : Type*} [TopologicalSpace HM'] {IM' : ModelWithCorners 𝕜 EM' HM'}
+    {M' : Type*} [TopologicalSpace M'] [ChartedSpace HM' M'] {proj' : M' → B}
+    {A' : Atlas F proj'} (hH : A.HasStructureGroup H) (hH' : A'.HasStructureGroup H)
+    (hA : A.IsContMDiff n IB IF IM) (hA' : A'.IsContMDiff n IB IF IM') (Φ : M ≃ₘ^n⟮IM, IM'⟯ M')
+    (h : ∀ p, proj' (Φ p) = proj p) {b₀ b₁ b : B} (hb₀ : b ∈ (A.trivAt b₀).baseSet)
+    (hb₁ : b ∈ (A'.trivAt b₁).baseSet) :
+    (A.trivAt b₀).fiberDiffeomorph (A'.trivAt b₁) (hA.isContMDiff_trivAt b₀)
+        (hA'.isContMDiff_trivAt b₁) Φ h hb₀ hb₁ ∈ H ↔
+      (A.trivAt b).fiberDiffeomorph (A'.trivAt b) (hA.isContMDiff_trivAt b)
+        (hA'.isContMDiff_trivAt b) Φ h (A.mem_baseSet_trivAt b) (A'.mem_baseSet_trivAt b) ∈ H := by
+  rw [Trivialization.fiberDiffeomorph_eq_coordChangeDiffeomorph_trans (A.trivAt b) _
+      (hA.isContMDiff_trivAt b) _ Φ h (A.mem_baseSet_trivAt b) hb₁,
+    Trivialization.fiberDiffeomorph_eq_trans_coordChangeDiffeomorph (A.trivAt b)
+      (A'.trivAt b) _ (hA'.isContMDiff_trivAt b) Φ h _ (A'.mem_baseSet_trivAt b),
+    ← Diffeomorph.mul_def, ← Diffeomorph.mul_def,
+    H.mul_mem_cancel_right (hH.coordChangeDiffeomorph_mem hA hb₀ (A.mem_baseSet_trivAt b)),
+    H.mul_mem_cancel_left (hH'.coordChangeDiffeomorph_mem hA' (A'.mem_baseSet_trivAt b) hb₁)]
+
 /-- The product atlas has structure group `H` for every subgroup `H` of the `C^n` diffeomorphisms
 of `F`, since each of its coordinate changes is the identity element. -/
 theorem hasStructureGroup_productAtlas (H : Subgroup (F ≃ₘ^n⟮IF, IF⟯ F)) :
@@ -296,6 +347,13 @@ theorem hasStructureGroup_productAtlas (H : Subgroup (F ≃ₘ^n⟮IF, IF⟯ F))
   rw [hasStructureGroup_iff]
   intro b b' x _ _
   exact ⟨1, one_mem H, by rw [coordChange_trivAt_productAtlas, Diffeomorph.coe_one]⟩
+
+/-- The coordinate changes of the product atlas are locally constant, since each of them is the
+identity. -/
+theorem coordChangeLocallyConstant_productAtlas :
+    (productAtlas B F).CoordChangeLocallyConstant :=
+  coordChangeLocallyConstant_iff.2 fun b b' x _ _ ↦
+    Filter.Eventually.of_forall fun y ↦ by simp only [coordChange_trivAt_productAtlas]
 
 end TauCeti.MapFiber.Atlas
 

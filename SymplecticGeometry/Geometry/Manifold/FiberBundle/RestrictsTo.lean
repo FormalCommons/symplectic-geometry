@@ -14,6 +14,7 @@ public import TauCeti.Geometry.Manifold.DifferentialForm.Wedge.Smooth.Basic
 public import Mathlib.Geometry.Manifold.PartitionOfUnity
 public import SymplecticGeometry.Geometry.Manifold.DifferentialForm.PartitionOfUnity
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Pullback.Smooth
+import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Wedge.Basic
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Pullback.PartitionOfUnity
 import TauCeti.Geometry.Manifold.DifferentialForm.Naturality
 import TauCeti.Geometry.Manifold.PartitionOfUnity.Basic
@@ -123,7 +124,8 @@ whose added wedge pulls back to zero on every fibre too.
   `TauCeti.MapFiber.Atlas.mpullback_glueForm_apply_eq_sum_coordChange`, each term is read in a
   chart `A.trivAt b` around the image, as a pull-back along a coordinate change.
 * `TauCeti.MapFiber.Atlas.glueForm_apply_eq_mpullback_snd_trivAt`: when the coordinate changes
-  preserve `σ` and are locally constant in the base point, the glued form of the constant family
+  preserve `σ` and are locally constant in the base point
+  (`TauCeti.MapFiber.Atlas.CoordChangeLocallyConstant`), the glued form of the constant family
   `σ` is, on the source of each chart, the pull-back of `σ` along its fibre coordinate;
   `TauCeti.MapFiber.Atlas.mpullback_glueForm_apply_eq_mpullback_snd_trivAt` is the same for its
   pull-back along a map. Then the glued form is closed when `σ` is
@@ -511,9 +513,9 @@ theorem restrictsTo_iff_forall_exists (hA : A.IsContMDiff ∞ IB IF IM)
       TauCeti.mpullback IF IM ((A.trivAt b).fiberInclusionMap hb') τ.val = σ.val := by
   refine ⟨fun h b' ↦ ⟨b', A.mem_baseSet_trivAt b', h _ _ _⟩, fun h b b' hb' ↦ ?_⟩
   obtain ⟨b₀, hb₀, h₀⟩ := h b'
-  obtain ⟨φ, hφ, hφe⟩ := hasStructureGroup_iff.1 hH b b₀ b' hb' hb₀
   exact Trivialization.mpullback_fiberInclusionMap_eq_of_mem_diffeomorphStabilizer
-    (hA.mdifferentiable_trivAt (by simp) b₀) hb' hb₀ hφ hφe h₀
+    (hA.mdifferentiable_trivAt (by simp) b₀) hb' hb₀ (hH.coordChangeDiffeomorph_mem hA hb' hb₀)
+    (Trivialization.coe_coordChangeDiffeomorph ..) h₀
 
 omit [IsManifold IM 1 M] in
 /-- **Fibre coordinates of charts with stabilizing coordinate changes.** For a smooth atlas whose
@@ -525,10 +527,10 @@ theorem mpullback_fiberInclusionMap_mpullback_snd_trivAt (hA : A.IsContMDiff ∞
     (hb₀ : b' ∈ (A.trivAt b₀).baseSet) (hb : b' ∈ (A.trivAt b).baseSet) :
     TauCeti.mpullback IF IM ((A.trivAt b).fiberInclusionMap hb)
       (TauCeti.mpullback IM IF (fun x ↦ (A.trivAt b₀ x).2) σ.val) = σ.val := by
-  obtain ⟨φ, hφ, hφe⟩ := hasStructureGroup_iff.1 hH b b₀ b' hb hb₀
   have he₀ := hA.mdifferentiable_trivAt (by simp) b₀
-  exact Trivialization.mpullback_fiberInclusionMap_eq_of_mem_diffeomorphStabilizer he₀ hb hb₀ hφ
-    hφe ((A.trivAt b₀).mpullback_fiberInclusionMap_mpullback_snd he₀ hb₀ σ.val)
+  exact Trivialization.mpullback_fiberInclusionMap_eq_of_mem_diffeomorphStabilizer he₀ hb hb₀
+    (hH.coordChangeDiffeomorph_mem hA hb hb₀) (Trivialization.coe_coordChangeDiffeomorph ..)
+    ((A.trivAt b₀).mpullback_fiberInclusionMap_mpullback_snd he₀ hb₀ σ.val)
 
 omit [IsManifold IM 1 M] in
 /-- **Fibre coordinates of two charts agree on vertical vectors.** For a smooth atlas whose
@@ -718,9 +720,7 @@ at `p` along `q ↦ (A.trivAt b (Φ q)).2`. -/
 theorem mpullback_glueForm_apply_eq_mpullback_snd_trivAt {n : WithTop ℕ∞}
     (hA : A.IsContMDiff n IB IF IM) (hn : n ≠ 0) {σ : SmoothForm IF F V k}
     (hH : A.HasStructureGroup (SmoothForm.diffeomorphStabilizer σ))
-    (hloc : ∀ b b' x, x ∈ (A.trivAt b).baseSet → x ∈ (A.trivAt b').baseSet →
-      (fun y ↦ (A.trivAt b).coordChange (A.trivAt b') y) =ᶠ[nhds x]
-        fun _ ↦ (A.trivAt b).coordChange (A.trivAt b') x)
+    (hloc : A.CoordChangeLocallyConstant)
     {ρ : SmoothPartitionOfUnity B IB B univ} (hρ : ρ.IsSubordinate fun i ↦ (A.trivAt i).baseSet)
     {Φ : X → M} {p : X} (hΦ : MDifferentiableAt IX IM Φ p) {b : B}
     (hp : Φ p ∈ (A.trivAt b).source) :
@@ -739,7 +739,8 @@ theorem mpullback_glueForm_apply_eq_mpullback_snd_trivAt {n : WithTop ℕ∞}
     have hev : (fun q ↦ (A.trivAt b).coordChange (A.trivAt i) (proj (Φ q)) (A.trivAt b (Φ q)).2)
         =ᶠ[nhds p] φ ∘ fun q ↦ (A.trivAt b (Φ q)).2 :=
       ((A.continuous_proj.continuousAt.comp hΦ.continuousAt).tendsto.eventually
-        (hloc b i _ hb hi)).mono fun q hq ↦ by rw [comp_apply, hφ]; exact congrFun hq _
+        (coordChangeLocallyConstant_iff.1 hloc b i _ hb hi)).mono fun q hq ↦ by
+          rw [comp_apply, hφ]; exact congrFun hq _
     -- The `show` fixes the coefficient space `V`, which `rw` cannot infer from the coercion.
     rw [hev.mpullback_eq,
       TauCeti.mpullback_comp_at hg (φ.mdifferentiable (by simp) _),
@@ -760,9 +761,7 @@ form of the constant family `σ` is, on the source of each chart `A.trivAt b`, t
 theorem glueForm_apply_eq_mpullback_snd_trivAt {n : WithTop ℕ∞}
     (hA : A.IsContMDiff n IB IF IM) (hn : n ≠ 0) {σ : SmoothForm IF F V k}
     (hH : A.HasStructureGroup (SmoothForm.diffeomorphStabilizer σ))
-    (hloc : ∀ b b' x, x ∈ (A.trivAt b).baseSet → x ∈ (A.trivAt b').baseSet →
-      (fun y ↦ (A.trivAt b).coordChange (A.trivAt b') y) =ᶠ[nhds x]
-        fun _ ↦ (A.trivAt b).coordChange (A.trivAt b') x)
+    (hloc : A.CoordChangeLocallyConstant)
     {ρ : SmoothPartitionOfUnity B IB B univ} (hρ : ρ.IsSubordinate fun i ↦ (A.trivAt i).baseSet)
     {b : B} {x : M} (hx : x ∈ (A.trivAt b).source) :
     glueForm A ρ (fun _ ↦ σ.val) x = TauCeti.mpullback IM IF (fun y ↦ (A.trivAt b y).2) σ.val x :=
@@ -778,9 +777,7 @@ has exterior derivative zero. -/
 theorem mextDeriv_glueForm_eq_zero [IsManifold IF 2 F] [IsManifold IM 2 M]
     (hA : A.IsContMDiff ∞ IB IF IM) {σ : SmoothForm IF F V k}
     (hH : A.HasStructureGroup (SmoothForm.diffeomorphStabilizer σ))
-    (hloc : ∀ b b' x, x ∈ (A.trivAt b).baseSet → x ∈ (A.trivAt b').baseSet →
-      (fun y ↦ (A.trivAt b).coordChange (A.trivAt b') y) =ᶠ[nhds x]
-        fun _ ↦ (A.trivAt b).coordChange (A.trivAt b') x)
+    (hloc : A.CoordChangeLocallyConstant)
     {ρ : SmoothPartitionOfUnity B IB B univ} (hρ : ρ.IsSubordinate fun i ↦ (A.trivAt i).baseSet)
     (hσ : σ.IsClosed) :
     TauCeti.mextDeriv (glueForm A ρ (fun _ ↦ σ.val) : TauCeti.RoughForm IM M V k) = 0 := by
@@ -801,22 +798,15 @@ glued form of the constant family `σ` wedged with itself is zero. -/
 theorem wedge_glueForm_self_eq_zero {n : WithTop ℕ∞}
     (hA : A.IsContMDiff n IB IF IM) (hn : n ≠ 0)
     (hH : A.HasStructureGroup (SmoothForm.diffeomorphStabilizer σ))
-    (hloc : ∀ b b' x, x ∈ (A.trivAt b).baseSet → x ∈ (A.trivAt b').baseSet →
-      (fun y ↦ (A.trivAt b).coordChange (A.trivAt b') y) =ᶠ[nhds x]
-        fun _ ↦ (A.trivAt b).coordChange (A.trivAt b') x)
+    (hloc : A.CoordChangeLocallyConstant)
     {ρ : SmoothPartitionOfUnity B IB B univ} (hρ : ρ.IsSubordinate fun i ↦ (A.trivAt i).baseSet)
     (hσ : RoughForm.wedge σ.val σ.val = 0) :
     RoughForm.wedge (glueForm A ρ (fun _ ↦ σ.val) : TauCeti.RoughForm IM M ℝ k)
       (glueForm A ρ fun _ ↦ σ.val) = 0 := by
   funext x
-  -- The wedge of a form with itself at `x` depends only on the value of the form at `x`.
-  have hx : ∀ φ ψ : TauCeti.RoughForm IM M ℝ k, φ x = ψ x → φ.wedge φ x = ψ.wedge ψ x :=
-    fun φ ψ h ↦ by
-      rw [RoughForm.wedge_def, RoughForm.wedge_def, RoughForm.wedgeWith_apply',
-        RoughForm.wedgeWith_apply', h]
-  rw [hx _ _ (glueForm_apply_eq_mpullback_snd_trivAt hA hn hH hloc hρ
-      ((A.trivAt (proj x)).mem_source.2 (A.mem_baseSet_trivAt _))),
-    ← TauCeti.mpullback_wedge, hσ, TauCeti.mpullback_zero]
+  have hx := glueForm_apply_eq_mpullback_snd_trivAt hA hn hH hloc hρ
+    ((A.trivAt (proj x)).mem_source.2 (A.mem_baseSet_trivAt (proj x)))
+  rw [RoughForm.wedge_apply_congr hx hx, ← TauCeti.mpullback_wedge, hσ, TauCeti.mpullback_zero]
 
 omit [IsManifold IF 1 F] [IsManifold IM 1 M] in
 /-- **The glued form on a fibre.** Along a smooth atlas, for a partition of unity `ρ` of the base

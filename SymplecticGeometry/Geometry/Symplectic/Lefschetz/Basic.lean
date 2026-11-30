@@ -21,6 +21,9 @@ public import TauCeti.Geometry.Manifold.RegularValue.Open
 public import TauCeti.Geometry.Manifold.Algebra.SMul
 public import SymplecticGeometry.Geometry.Manifold.Projectivization.FubiniStudy.Basic
 public import TauCeti.Geometry.Symplectic.Manifold.AlmostComplex.Prod
+public import TauCeti.Geometry.Manifold.LocalDiffeomorph.OpenSubset
+import SymplecticGeometry.Geometry.Manifold.VectorBundle.Tangent.Opens
+import TauCeti.Geometry.Symplectic.Manifold.Opens
 import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.Submanifold
 import SymplecticGeometry.Geometry.Manifold.Projectivization.FubiniStudy.Kahler
 import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.Prod
@@ -97,6 +100,19 @@ map is invariant under the almost complex structure, so a taming two-form is non
   `π` is the inverse affine chart composed with the shifted quadric and with `φ`.
 * `SymplecticGeometry.IsLefschetzChart.isRegularPoint`: in the source of a Lefschetz chart `φ`,
   every point at which `φ` does not vanish is a regular point of `π`.
+* `SymplecticGeometry.IsLefschetzChart.mem_criticalSet`: the centre of a Lefschetz chart is a
+  critical point.
+* `SymplecticGeometry.IsLefschetzChart.subtypeRestr`: a Lefschetz chart at a point of an open
+  subset `U` restricts to one of the restriction of `π` to `U`, for `J.restrictOpen U`.
+* `SymplecticGeometry.IsLefschetzFibration.restrictOpen_of_isLefschetzChart` and
+  `SymplecticGeometry.IsLefschetzPencil.of_isLefschetzChart`: criteria for the restriction of a
+  map `π : X → ℂℙ¹` to an open subset, or to the complement of a finite set `B`, to be a
+  Lefschetz fibration, or a Lefschetz pencil with base locus `B`, from conditions on `π` at the
+  points of `X`. The critical set of the restriction is the trace of that of `π`
+  (`IsLocalDiffeomorph.criticalSet_comp`, for Tau Ceti's `isLocalDiffeomorph_subtype_val`),
+  the kernels of the derivatives agree
+  (`TauCeti.Manifold.ker_mfderiv_comp_subtype_val`), and so do the bilinear forms of `ω` and of
+  its pullback (Tau Ceti's `TauCeti.SmoothTwoForm.bilinFormAt_mpullback_subtype_val`).
 * `SymplecticGeometry.IsLefschetzFibration.isDiscrete_criticalSet` and
   `SymplecticGeometry.IsLefschetzFibration.finite_criticalPoints`: the critical points of a
   Lefschetz fibration are isolated, hence finitely many when `X` is compact.
@@ -288,6 +304,56 @@ theorem eq_of_mem_criticalSet (h : IsLefschetzChart J π p φ i) {x : X} (hx : x
   by_contra hne
   refine mem_criticalSet_iff.1 hxc (h.isRegularPoint hx fun h0 ↦ hne ?_)
   exact φ.injOn hx h.mem_source (h0.trans h.apply_eq_zero.symm)
+
+/-- **The centre of a Lefschetz chart is a critical point.** In the affine chart `affineChart i`
+and the chart `φ`, `π` reads near `p` as the shifted quadric, whose derivative vanishes at
+`φ p = 0`. -/
+theorem mem_criticalSet (h : IsLefschetzChart J π p φ i) :
+    p ∈ criticalSet I 𝓘(ℝ, Fin 1 → ℂ) π := by
+  let q : (Fin 2 → ℂ) → ℂ := fun w ↦ affineChart i (π p) 0 + LefschetzModel.quadric w
+  let e := (ContinuousLinearEquiv.funUnique (Fin 1) ℝ ℂ).symm
+  have hpi : π p ∈ (affineOpenPartialHomeomorph (K := ℂ) (n := 1) i).source := by
+    simpa using h.source_subset h.mem_source
+  have heq : (e ∘ q) ∘ φ =ᶠ[𝓝 p] affineChart i ∘ π := by
+    refine eventually_of_mem (φ.open_source.mem_nhds h.mem_source) fun y hy ↦ ?_
+    funext j
+    simp [e, q, Subsingleton.elim j 0, h.affineChart_apply y hy]
+  rw [mem_criticalSet_iff]
+  intro hreg
+  -- The affine chart is a local diffeomorphism at `π p`, so `(e ∘ q) ∘ φ` is regular at `p`.
+  have hchart := (OpenPartialHomeomorph.isLocalDiffeomorphAt_of_mem_maximalAtlas (n := 1) _
+    (affineOpenPartialHomeomorph_mem_maximalAtlas (I := 𝓘(ℝ, Fin 1 → ℂ)) i) hpi).isRegularPoint
+    one_ne_zero
+  rw [coe_affineOpenPartialHomeomorph] at hchart
+  have h1 : IsRegularPoint I 𝓘(ℝ, Fin 1 → ℂ) ((e ∘ q) ∘ φ) p :=
+    (hchart.comp hreg).congr_of_eventuallyEq heq
+  have h2 := ((φ.isLocalDiffeomorphAt _ _ _ h.mem_source).isRegularPoint_comp_iff
+    (by simp)).1 h1
+  rw [h.apply_eq_zero] at h2
+  have h3 := e.comp_isRegularPoint_iff.1 h2
+  rw [isRegularPoint_iff_surjective_fderiv, fderiv_const_add,
+    LefschetzModel.fderiv_real_quadric_eq_zero_iff.2 rfl] at h3
+  obtain ⟨v, hv⟩ := h3 1
+  exact one_ne_zero hv.symm
+
+/-- **Restricting a Lefschetz chart to an open subset.** A Lefschetz chart `φ` of `π` at a point
+`p` of an open subset `U` restricts to a Lefschetz chart at `p` of the restriction of `π` to `U`,
+for the restriction of `J`: the chart `φ.subtypeRestr`, with source the points of `U` in the
+source of `φ`. -/
+theorem subtypeRestr (h : IsLefschetzChart J π p φ i) (U : Opens X) (hp : p ∈ U) :
+    IsLefschetzChart (J.restrictOpen U) (fun x : U ↦ π x) ⟨p, hp⟩
+      (φ.subtypeRestr U ⟨⟨p, hp⟩⟩) i where
+  mem_source := by simpa using h.mem_source
+  apply_eq_zero := by rw [PartialDiffeomorph.subtypeRestr_apply]; exact h.apply_eq_zero
+  source_subset y hy := h.source_subset (by simpa using hy)
+  isPseudoholomorphicAt y hy := by
+    rw [show ⇑(φ.subtypeRestr U ⟨⟨p, hp⟩⟩) = φ ∘ Subtype.val from
+      funext (φ.subtypeRestr_apply U _)]
+    exact (h.isPseudoholomorphicAt y (by simpa using hy)).comp
+      (isPseudoholomorphic_iff.1 (J.isPseudoholomorphic_subtype_val U) y)
+  affineChart_apply y hy := by
+    rw [PartialDiffeomorph.subtypeRestr_apply]
+    exact h.affineChart_apply y (by simpa using hy)
 
 /-- **Changing the base coordinate of a Lefschetz chart.** If `φ` is a Lefschetz chart of `π` at
 `p`, then for every biholomorphism `Ψ` of `ℂℙ¹` the composite `Ψ ∘ π` has a Lefschetz chart at
@@ -498,6 +564,44 @@ theorem of_isRegularPoint {L : SmoothAlmostComplexStructure 𝓘(ℝ, Fin 1 → 
   isNondegenerate_ker := fun x _ ↦
     hω.nondegenerate_restrict_ker_mfderiv (isPseudoholomorphic_iff.1 hJ x)
 
+/-- **A Lefschetz fibration on an open subset, from data on `X`.** Let `U` be an open subset of
+`X` and `A` a set of points of `X`. Suppose that `ω` tames `J`, that `π` is smooth at the points
+of `U`, that `π` has a Lefschetz chart at each point of `A ∩ U` and is injective there, and that
+at each point of `U` outside `A` it is regular with `ω` nondegenerate on the kernel of its
+derivative. Then the restriction of `π` to `U` is a Lefschetz fibration for the restrictions of
+`ω` and `J`. -/
+theorem restrictOpen_of_isLefschetzChart (U : Opens X) {A : Set X} (hω : ω.Tames J)
+    (hπ : ∀ x ∈ U, ContMDiffAt I 𝓘(ℝ, Fin 1 → ℂ) (⊤ : ℕ∞) π x)
+    (hchart : ∀ a ∈ A, a ∈ U → ∃ φ i, IsLefschetzChart J π a φ i) (hinj : InjOn π (A ∩ U))
+    (hreg : ∀ x ∈ U, x ∉ A → IsRegularPoint I 𝓘(ℝ, Fin 1 → ℂ) π x)
+    (hker : ∀ x ∈ U, x ∉ A →
+      ((ω.bilinFormAt x).restrict (mfderiv I 𝓘(ℝ, Fin 1 → ℂ) π x).ker).Nondegenerate) :
+    IsLefschetzFibration (SmoothForm.mpullback Subtype.val contMDiff_subtypeVal ω)
+      (J.restrictOpen U) (fun x : U ↦ π x) := by
+  have hcrit := (isLocalDiffeomorph_subtype_val (I := I) (U := U) (n := 1)).criticalSet_comp
+    (I' := 𝓘(ℝ, Fin 1 → ℂ)) one_ne_zero π
+  rw [Function.comp_def] at hcrit
+  -- The critical points of the restriction lie in `A`, and the points of `A ∩ U` are critical.
+  have hA (x : U) (hx : x ∈ criticalSet I 𝓘(ℝ, Fin 1 → ℂ) (fun x : U ↦ π x)) : (x : X) ∈ A := by
+    rw [hcrit] at hx
+    by_contra hxA
+    exact mem_criticalSet_iff.1 hx (hreg x x.property hxA)
+  refine ⟨fun x ↦ (hπ x x.property).comp x contMDiff_subtypeVal.contMDiffAt, hω.restrictOpen U,
+    fun x hx y hy hxy ↦ Subtype.ext (hinj ⟨hA x hx, x.property⟩ ⟨hA y hy, y.property⟩ hxy),
+    fun p hp ↦ ?_, fun x hx ↦ ?_⟩
+  · obtain ⟨φ, i, h⟩ := hchart p (hA p hp) p.property
+    exact ⟨_, i, h.subtypeRestr U p.property⟩
+  · have hxA : (x : X) ∉ A := fun hxA ↦ by
+      obtain ⟨φ, i, h⟩ := hchart x hxA x.property
+      have hx' : x ∈ criticalSet I 𝓘(ℝ, Fin 1 → ℂ) (fun x : U ↦ π x) := by
+        rw [hcrit]
+        exact h.mem_criticalSet
+      exact mem_criticalSet_iff.1 hx' hx
+    have hkerU := Manifold.ker_mfderiv_comp_subtype_val (I := I) (I' := 𝓘(ℝ, Fin 1 → ℂ)) (f := π) x
+    rw [Function.comp_def] at hkerU
+    rw [SmoothTwoForm.bilinFormAt_mpullback_subtype_val, hkerU]
+    exact hker x x.property hxA
+
 end IsLefschetzFibration
 
 /-! ### Lefschetz pencils -/
@@ -564,6 +668,36 @@ structure IsLefschetzPencil (ω : SmoothTwoForm I X) (J : SmoothAlmostComplexStr
     (∀ y ∈ φ.source, IsPseudoholomorphicAt J
       (SmoothAlmostComplexStructure.ofComplexManifold (Fin 2 → ℂ) (Fin 2 → ℂ)) φ y) ∧
     ∀ x : B.complOpens, (x : X) ∈ φ.source → ∀ hx : φ x ≠ 0, π x = mk ℂ (φ x) hx
+
+/-- **A Lefschetz pencil from data on `X`.** Let `π : X → ℂℙ¹`, `B` a finite set and `A` a set of
+points of `X`. Suppose that `ω` tames `J`; that off `B`, `π` is smooth, has a Lefschetz chart at
+each point of `A` and is injective on `A`, and at the other points is regular with `ω`
+nondegenerate on the kernel of its derivative; and that near each `b ∈ B`, `π` is `x ↦ [φ x]` off
+`B`, for a `J`-holomorphic chart `φ` into `ℂ²` with `φ b = 0`. Then the restriction of `π` to
+the complement of `B` is a Lefschetz pencil with base locus `B`. -/
+theorem IsLefschetzPencil.of_isLefschetzChart {ω : SmoothTwoForm I X}
+    {J : SmoothAlmostComplexStructure I X} {π : X → ℙ ℂ (Fin 2 → ℂ)} {A : Set X}
+    (hω : ω.Tames J) (hπ : ∀ x ∉ B, ContMDiffAt I 𝓘(ℝ, Fin 1 → ℂ) (⊤ : ℕ∞) π x)
+    (hchart : ∀ a ∈ A, a ∉ B → ∃ φ i, IsLefschetzChart J π a φ i) (hinj : InjOn π (A \ B))
+    (hreg : ∀ x ∉ B, x ∉ A → IsRegularPoint I 𝓘(ℝ, Fin 1 → ℂ) π x)
+    (hker : ∀ x ∉ B, x ∉ A →
+      ((ω.bilinFormAt x).restrict (mfderiv I 𝓘(ℝ, Fin 1 → ℂ) π x).ker).Nondegenerate)
+    (hbase : ∀ b ∈ B, ∃ φ : PartialDiffeomorph I 𝓘(ℝ, Fin 2 → ℂ) X (Fin 2 → ℂ) (⊤ : ℕ∞),
+      b ∈ φ.source ∧ φ b = 0 ∧
+      (∀ y ∈ φ.source, IsPseudoholomorphicAt J
+        (SmoothAlmostComplexStructure.ofComplexManifold (Fin 2 → ℂ) (Fin 2 → ℂ)) φ y) ∧
+      ∀ x ∈ φ.source, x ∉ B → ∀ hx : φ x ≠ 0, π x = Projectivization.mk ℂ (φ x) hx) :
+    IsLefschetzPencil ω J B (fun x : B.complOpens ↦ π x) where
+  tames := hω
+  isLefschetzFibration := .restrictOpen_of_isLefschetzChart B.complOpens (A := A) hω
+    (fun x hx ↦ hπ x (Finset.mem_complOpens.1 hx))
+    (fun a ha hb ↦ hchart a ha (Finset.mem_complOpens.1 hb))
+    (hinj.mono fun x hx ↦ Set.mem_sdiff_of_mem hx.1 (Finset.mem_complOpens.1 hx.2))
+    (fun x hx ↦ hreg x (Finset.mem_complOpens.1 hx))
+    (fun x hx ↦ hker x (Finset.mem_complOpens.1 hx))
+  exists_chart b hb := by
+    obtain ⟨φ, h0, h1, h2, h3⟩ := hbase b hb
+    exact ⟨φ, h0, h1, h2, fun x hx hx0 ↦ h3 x hx (Finset.mem_complOpens.1 x.property) hx0⟩
 
 end Pencil
 
