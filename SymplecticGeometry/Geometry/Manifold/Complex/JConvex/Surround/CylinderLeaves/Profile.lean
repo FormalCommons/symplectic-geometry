@@ -24,8 +24,8 @@ import TauCeti.Analysis.SpecialFunctions.SmoothTransition
 /-!
 # The profiles and radii of the cylinder leaves
 
-Steps of `exists_shapeFoliation_cylinder` (`Surround/ModelHandle.lean`): the smooth functions of
-one real variable from which the cylinder leaves are built. Two of them, `Q` and `S`, have slopes
+Steps of `exists_shapeFoliation_cylinder` (`Surround/ModelHandle/Basic.lean`): the smooth functions
+of one real variable from which the cylinder leaves are built. Two of them, `Q` and `S`, have slopes
 that rise monotonically between constant values and come from the slope ramp
 `Real.exists_contDiff_eqOn_zero_Iic_deriv_deriv_le`. The radius `R₀`, a smooth nondecreasing step
 between two constants, comes from Tau Ceti's `TauCeti.exists_contDiff_antitone_cutoff`; the radii

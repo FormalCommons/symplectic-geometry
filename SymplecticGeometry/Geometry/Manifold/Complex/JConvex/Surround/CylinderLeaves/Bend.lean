@@ -22,8 +22,8 @@ import TauCeti.MeasureTheory.Integral.IntervalIntegral.Primitive
 /-!
 # The bend profile of the cylinder leaves
 
-A step of `exists_shapeFoliation_cylinder` (`Surround/ModelHandle.lean`): the profile `P` by which
-the curves that leave the cylinder turn from slope `0` to slope `s₀ = 7 / 4`.
+A step of `exists_shapeFoliation_cylinder` (`Surround/ModelHandle/Basic.lean`): the profile `P` by
+which the curves that leave the cylinder turn from slope `0` to slope `s₀ = 7 / 4`.
 
 * `SymplecticGeometry.exists_bendProfile`: for `δ > 0`, a smooth and nondecreasing `P : ℝ → ℝ`
   that vanishes on `(-∞, 0]`, whose slope is monotone, `0` on `(-∞, 0]` and `7 / 4`

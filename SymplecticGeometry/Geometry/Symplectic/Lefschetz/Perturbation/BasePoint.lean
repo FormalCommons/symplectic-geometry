@@ -314,16 +314,15 @@ theorem eventually_mul_norm_le_norm_prod_modelDel_reading [∀ y, Nonempty (P y)
     ∀ᶠ k in Filter.atTop, ∀ b : M, s₀ k b = 0 → ∀ v : StdSpace (Fin 2),
       η * ‖v‖ ≤ ‖(modelDel (D.reading k b fun y ↦ (s₀ k y).1) 0).prod
         (modelDel (D.reading k b fun y ↦ (s₀ k y).2) 0) v‖ := by
-  filter_upwards [isUniformlyTransversePair_def.1 hs, hs₁, hs₂, Filter.eventually_ge_atTop k₀,
-    Filter.eventually_ne_atTop 0]
-    with k hk hk₁ hk₂ hk₀ hk0 b hb
+  filter_upwards [isUniformlyTransversePair_def.1 hs, hs₁, hs₂, Filter.eventually_ge_atTop k₀]
+    with k hk hk₁ hk₂ hk₀ b hb
   -- At a zero, condition 1 of uniform transversality bounds the right inverses of the
   -- `(1,0)`-part, hence those of the linear parts.
   have hq := hk b
   rw [pairTransversalityQuantity_eq_max, hb, norm_zero, max_eq_right (mul_nonneg (by positivity)
     (inv_nonneg.2 (ContinuousLinearMap.rightInverseNorm_nonneg _)))] at hq
   refine (ContinuousLinearMap.le_inv_rightInverseNorm_iff_forall_mul_norm_le ?_).1
-    (hq.trans (D.rpow_mul_inv_rightInverseNorm_pairOneZeroPart_le hg hα hρ₀ hk₀ hk0
+    (hq.trans (D.rpow_mul_inv_rightInverseNorm_pairOneZeroPart_le hg hα hρ₀ hk₀
       (hk₁ b) (hk₂ b)))
   simp
 

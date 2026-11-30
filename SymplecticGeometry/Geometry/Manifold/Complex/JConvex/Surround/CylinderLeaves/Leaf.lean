@@ -11,7 +11,7 @@ public import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.Cyli
 /-!
 # The assembled cylinder leaf
 
-A step of `exists_shapeFoliation_cylinder` (`Surround/ModelHandle.lean`). The leaf `u` of the
+A step of `exists_shapeFoliation_cylinder` (`Surround/ModelHandle/Basic.lean`). The leaf `u` of the
 cylinder foliation is the smoothed minimum of width `w`
 
 `assembledCylinderLeaf w ψ δ rₐ u₃' s w_Q c V Q P S R_p R_s u R = smoothedMin w (ρ̂ u R) (q u R)`

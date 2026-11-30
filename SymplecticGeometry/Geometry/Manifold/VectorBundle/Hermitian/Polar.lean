@@ -154,7 +154,7 @@ def sphereScalePartialDiffeomorph :
     rw [sphereScale_homeomorph]
     refine Prod.ext (congrArg (ManifoldTotalSpace.homeomorph _ _)
       (TotalSpace.ext rfl (heq_of_eq ?_))) ?_
-    · rw [normalizedFrame_real_smul hr, normalizedFrame_frame_one]
+    · rw [normalizedFrame_smul_of_pos hr, normalizedFrame_frame_one]
     · simp [norm_smul, abs_of_pos hr]
   right_inv' v hv := by
     rw [sphereScale_homeomorph]

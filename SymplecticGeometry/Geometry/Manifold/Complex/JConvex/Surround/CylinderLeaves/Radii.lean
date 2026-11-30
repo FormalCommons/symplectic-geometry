@@ -11,7 +11,7 @@ public import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.Cyli
 /-!
 # The bend radii of the assembled cylinder leaves
 
-A step of `exists_shapeFoliation_cylinder` (`Surround/ModelHandle.lean`). The profile of the
+A step of `exists_shapeFoliation_cylinder` (`Surround/ModelHandle/Basic.lean`). The profile of the
 assembled cylinder leaves bends at two radii, which depend on the parameter `u` of the leaf:
 
 * the bend radius `cylinderBendRadius R₀ ψ rₐ a w_R m u`, which is `R₀ u` for `u ≤ m` and
