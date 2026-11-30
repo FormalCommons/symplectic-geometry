@@ -17,6 +17,7 @@ public import TauCeti.Topology.VectorBundle.Associated.Basic
 public import SymplecticGeometry.Geometry.Manifold.FiberBundle.Basic
 import SymplecticGeometry.Geometry.Lie.FundamentalVectorField
 import SymplecticGeometry.Topology.FiberBundle.Basic
+import TauCeti.Geometry.Manifold.ContMDiffMap.Basic
 
 /-!
 # The product `P × F` as the pull-back of `P` to `P ×_G F`
@@ -79,9 +80,11 @@ form on `M`.
   invariant under the diagonal action and vanishing on the vectors `(x ξ, -X_ξ(v))` is basic for
   `q`, and is the pull-back along `q` of a unique smooth form on `M`.
 * `TauCeti.AssociatedBundle.descendMap` and `TauCeti.AssociatedBundle.descendMap_chartedMk`: a
-  smooth map on `F` invariant under `G` induces the smooth map `[x, v] ↦ f v` on `M`, by
-  Tau Ceti's descent of smoothness along surjective submersions,
-  `Manifold.IsSubmersion.contMDiff_comp_iff`.
+  smooth map on `P × F` that factors through `q` is the composite of `q` with a smooth map on
+  `M`, by Tau Ceti's descent of smooth maps along surjective submersions,
+  `Manifold.IsSubmersion.existsUnique_contMDiff_comp_eq`.
+* `TauCeti.AssociatedBundle.factorsThrough_comp_snd_chartedMk`: a map on `F` invariant under `G`
+  factors through `q` when read on `P × F`, so it induces the map `[x, v] ↦ f v` on `M`.
 
 ## Implementation notes
 
@@ -681,44 +684,57 @@ theorem apply_snd_eq_of_chartedMk_eq {X : Type*} {f : F → X}
   obtain ⟨g, rfl⟩ := chartedMk_eq_chartedMk_iff.1 h
   exact hf _ _
 
-variable [FiniteDimensional ℝ EB] [IB.Boundaryless] [FiniteDimensional ℝ EG] [IG.Boundaryless]
-  [FiniteDimensional ℝ EF] [IF.Boundaryless]
-  {EN HN N : Type*} [NormedAddCommGroup EN] [NormedSpace ℝ EN] [TopologicalSpace HN]
+variable {EN HN N : Type*} [NormedAddCommGroup EN] [NormedSpace ℝ EN] [TopologicalSpace HN]
   {J : ModelWithCorners ℝ EN HN} [TopologicalSpace N] [ChartedSpace HN N]
 
-variable (G P) in
-/-- The smooth map on `P ×_G F` induced by a smooth map `f` on `F` that is invariant under `G`:
-its value at `[x, v]` is `f v` (`descendMap_chartedMk`). It is smooth since the quotient map is a
-surjective submersion. -/
-def descendMap (f : C^∞⟮IF, F; J, N⟯) (hf : ∀ (g : G) (v : F), f (g • v) = f v) :
-    C^∞⟮IB.prod IF, ManifoldTotalSpace F (AssociatedBundle G P F); J, N⟯ where
-  val := f ∘ Prod.snd ∘ Function.surjInv (surjective_chartedMk (G := G) (F := F) (P := P))
-  property := by
-    have hfac : (f ∘ Prod.snd ∘ Function.surjInv surjective_chartedMk) ∘ chartedMk G F P =
-        f ∘ Prod.snd (α := ManifoldTotalSpace G P) :=
-      funext fun x ↦ apply_snd_eq_of_chartedMk_eq hf
-        (Function.surjInv_eq (surjective_chartedMk (G := G) (F := F) (P := P))
-          (chartedMk G F P x)).symm
-    refine ((isSubmersion_chartedMk (n := ∞) (IB := IB) (IG := IG) (IF := IF)
-      ENat.LEInfty.out).contMDiff_comp_iff surjective_chartedMk le_rfl).1 ?_
-    rw [hfac]
-    exact f.contMDiff.comp contMDiff_snd
-
-/-- The map induced by an invariant map `f` sends `[x, v]` to `f v`. -/
-@[simp]
-theorem descendMap_chartedMk (f : C^∞⟮IF, F; J, N⟯) (hf : ∀ (g : G) (v : F), f (g • v) = f v)
-    (x : ManifoldTotalSpace G P × F) :
-    descendMap G P (IB := IB) (IG := IG) f hf (chartedMk G F P x) = f x.2 :=
-  apply_snd_eq_of_chartedMk_eq hf
-    (Function.surjInv_eq (surjective_chartedMk (G := G) (F := F) (P := P))
-      (chartedMk G F P x)).symm
-
-/-- The map induced by an invariant map `f`, composed with the quotient map, is `f` composed with
-the projection of `P × F` to `F`. -/
-theorem descendMap_comp_chartedMk (f : C^∞⟮IF, F; J, N⟯)
+omit [IsManifold IB ∞ B] [LieGroup IG ∞ G] [IsManifold IF ∞ F] [ContMDiffSMul IG IF ∞ G F]
+  [ContMDiffFiberBundle ∞ G P IB IG] in
+/-- A smooth map `f` on `F` invariant under `G`, composed with the projection of `P × F` to `F`,
+factors through the quotient map; so it descends to the map `[x, v] ↦ f v` on `P ×_G F`. -/
+theorem factorsThrough_comp_snd_chartedMk (f : C^∞⟮IF, F; J, N⟯)
     (hf : ∀ (g : G) (v : F), f (g • v) = f v) :
-    ⇑(descendMap G P (IB := IB) (IG := IG) f hf) ∘ chartedMk G F P = f ∘ Prod.snd :=
-  funext (descendMap_chartedMk f hf)
+    Function.FactorsThrough
+      (f.comp (ContMDiffMap.snd (I := IB.prod IG) (M := ManifoldTotalSpace G P)))
+      (chartedMk G F P) := fun _ _ h ↦ by
+  rw [ContMDiffMap.comp_apply, ContMDiffMap.comp_apply, ContMDiffMap.snd_apply,
+    ContMDiffMap.snd_apply]
+  exact (apply_snd_eq_of_chartedMk_eq hf h).symm
+
+variable [FiniteDimensional ℝ EB] [IB.Boundaryless] [FiniteDimensional ℝ EG] [IG.Boundaryless]
+  [FiniteDimensional ℝ EF] [IF.Boundaryless]
+
+/-- The descent of smooth maps along the quotient map, a surjective submersion. -/
+private theorem existsUnique_descend
+    (f : C^∞⟮(IB.prod IG).prod IF, ManifoldTotalSpace G P × F; J, N⟯)
+    (hf : Function.FactorsThrough f (chartedMk G F P)) :
+    ∃! g : ManifoldTotalSpace F (AssociatedBundle G P F) → N,
+      ContMDiff (IB.prod IF) J ∞ g ∧ g ∘ chartedMk G F P = f :=
+  (isSubmersion_chartedMk (n := ∞) (IB := IB) (IG := IG) (IF := IF)
+    ENat.LEInfty.out).existsUnique_contMDiff_comp_eq surjective_chartedMk le_rfl f.contMDiff hf
+
+variable (G P) in
+/-- The smooth map on `P ×_G F` induced by a smooth map `f` on `P × F` that factors through the
+quotient map, that is, takes the same value on any two representatives of a point: its value at
+`[x, v]` is `f (x, v)` (`descendMap_chartedMk`). It is smooth since the quotient map is a
+surjective submersion. -/
+def descendMap (f : C^∞⟮(IB.prod IG).prod IF, ManifoldTotalSpace G P × F; J, N⟯)
+    (hf : Function.FactorsThrough f (chartedMk G F P)) :
+    C^∞⟮IB.prod IF, ManifoldTotalSpace F (AssociatedBundle G P F); J, N⟯ :=
+  ⟨(existsUnique_descend f hf).exists.choose, (existsUnique_descend f hf).exists.choose_spec.1⟩
+
+/-- The map induced by `f`, composed with the quotient map, is `f`. -/
+@[simp]
+theorem descendMap_comp (f : C^∞⟮(IB.prod IG).prod IF, ManifoldTotalSpace G P × F; J, N⟯)
+    (hf : Function.FactorsThrough f (chartedMk G F P)) :
+    (descendMap G P f hf).comp ⟨chartedMk G F P, contMDiff_chartedMk ∞ IB IG IF⟩ = f :=
+  ContMDiffMap.ext (congrFun (existsUnique_descend f hf).exists.choose_spec.2)
+
+/-- The map induced by `f` sends `[x, v]` to `f (x, v)`. -/
+@[simp]
+theorem descendMap_chartedMk (f : C^∞⟮(IB.prod IG).prod IF, ManifoldTotalSpace G P × F; J, N⟯)
+    (hf : Function.FactorsThrough f (chartedMk G F P)) (x : ManifoldTotalSpace G P × F) :
+    descendMap G P f hf (chartedMk G F P x) = f x :=
+  congrFun (existsUnique_descend f hf).exists.choose_spec.2 x
 
 end Descent
 

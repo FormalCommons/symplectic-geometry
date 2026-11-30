@@ -24,6 +24,9 @@ import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Wedge.Smooth.Leibni
 import SymplecticGeometry.Geometry.Manifold.FiberBundle.Principal.Connection.Basic
 import SymplecticGeometry.Geometry.Manifold.IsManifold.Basic
 import SymplecticGeometry.Geometry.Symplectic.Hamiltonian.MomentMap.Equivariant
+import SymplecticGeometry.Geometry.Symplectic.Hamiltonian.MomentMap.Commutative
+import SymplecticGeometry.Topology.Algebra.Module.Alternating.Basic
+import TauCeti.Geometry.Manifold.ContMDiffMap.Basic
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.Prod
 import TauCeti.Data.Fin.VecNotation
 import TauCeti.Geometry.Manifold.MFDeriv.Prod
@@ -100,6 +103,9 @@ on every fibre: this is Weinstein's construction.
   through `v₀` to `μ(v₀)(ξ₀)` times the curvature of `α` on the base, `ξ₀` being
   `SymplecticGeometry.circleLieGenerator`.
 * `SymplecticGeometry.exists_isClosed_mpullback_eq_weinsteinForm`: Weinstein's construction.
+* `SymplecticGeometry.IsCircleConnectionForm.weinsteinForm_apply`: for `G = Circle` and a circle
+  connection form `α`, Weinstein's form at `(x, v)` is `σ_v` pulled back by
+  `(a, b) ↦ b + α(a) X_{ξ₀}(v)`, plus `μ(v)(ξ₀)` times the curvature of `α`.
 * `SymplecticGeometry.restrictsTo_funSMulₗ_associatedForm`: for `G = Circle`, `μ̃` times the
   associated form restricts on the fibres of the atlas to `v ↦ μ(v)(ξ₀)` times `σ`.
 * `SymplecticGeometry.IsCircleConnectionForm.wedge_weinsteinForm_self` and
@@ -135,7 +141,7 @@ need be compact, and `σ` need not be nondegenerate.
 
 The identity `Θ ∧ Θ = 2 (μ̃ Θ) ∧ π^* F_α` is proved on `P × F`, where pull-back along the
 quotient map is injective. There Weinstein's form is `a + μ_{ξ₀} F_α` by
-`weinsteinForm_apply`, where `a` is `σ` pulled back pointwise by the linear map
+`IsCircleConnectionForm.weinsteinForm_apply`, where `a` is `σ` pulled back pointwise by the map
 `(a', b) ↦ b + α(a') X_{ξ₀}(v)` to the tangent space of `F`; so `a ∧ a` and `F_α ∧ F_α`
 vanish as `4`-forms pulled back from spaces of dimension at most `3`, and the two even forms
 `a` and `F_α` commute.
@@ -640,9 +646,7 @@ theorem restrictsTo_associatedForm {σ : SmoothTwoForm IF F}
   have hc : ⇑(((ManifoldTotalSpace.mapFiberAtlas F (AssociatedBundle G P F)).trivAt
         b).fiberInclusionMap hb') =
       (fun v : F ↦ AssociatedBundle.chartedMk G F P (x, v)) ∘ fun v : F ↦ g⁻¹ • v :=
-    funext fun v ↦ by
-      rw [Function.comp_apply, AssociatedBundle.chartedMk_homeomorph,
-        ← AssociatedBundle.fiberInclusionMap_trivAt_mapFiberAtlas_smul hb' p, smul_inv_smul]
+    funext (AssociatedBundle.fiberInclusionMap_trivAt_mapFiberAtlas_apply hb' p)
   rw [hc, ← SmoothForm.mpullback_eq_iff (hx.comp hg), ← SmoothForm.mpullback_mpullback _ _ hg hx,
     mpullback_associatedForm_fiber, hσG]
 
@@ -789,6 +793,54 @@ theorem IsCircleConnectionForm.mpullback_fixedPointSection_associatedForm
   -- apply `map_smul` to it.
   exact ((μ v₀).map_smul _ circleLieGenerator).trans (mul_comm _ _)
 
+omit [FiniteDimensional ℝ EB] [IF.Boundaryless] [ContinuousSMul Circle F]
+  [ContMDiffFiberBundle ∞ F (AssociatedBundle Circle P F) IB IF] in
+/-- **Weinstein's form for a circle connection.** Let `α` be a circle connection form on a
+principal `Circle`-bundle `P`, and `ξ₀ = circleLieGenerator`. At `p = (x, v)`, Weinstein's form
+of `α ξ₀` is `σ_v` pulled back by the linear map `T : (a, b) ↦ b + α(a) X_{ξ₀}(v)` to the
+tangent space of `F`, plus `μ(v)(ξ₀)` times the curvature `hα.curvature` of `α`, pulled back to
+`P × F`. -/
+theorem IsCircleConnectionForm.weinsteinForm_apply {σ : SmoothTwoForm IF F}
+    {μ : F → Module.Dual ℝ (GroupLieAlgebra (𝓡 1) Circle)}
+    (hμ : σ.IsEquivariantMomentMap fun v ↦ -μ v)
+    {α : SmoothForm (IB.prod (𝓡 1)) (ManifoldTotalSpace Circle P) ℝ 1}
+    (hα : IsCircleConnectionForm α) (p : ManifoldTotalSpace Circle P × F) :
+    (weinsteinForm σ μ hμ.toIsMomentMap.contMDiff_of_neg (SmoothForm.mapCoeff
+        (ContinuousLinearMap.toSpanSingleton ℝ (M₁ := EuclideanSpace ℝ (Fin 1))
+          circleLieGenerator) α)).val p =
+      (σ.val p.2).compContinuousLinearMap
+          ((ContinuousLinearMap.snd ℝ _ _).comp
+              (Manifold.tangentSpaceProdEquiv (I := IB.prod (𝓡 1)) (J := IF)
+                p).toContinuousLinearMap +
+            (ContinuousLinearMap.toSpanSingleton ℝ
+              (fundamentalVectorField (I := 𝓡 1) (G := Circle) IF circleLieGenerator p.2)).comp
+              (((ContinuousAlternatingMap.ofSubsingleton ℝ _ ℝ (0 : Fin 1)).symm (α.val p.1)).comp
+                ((ContinuousLinearMap.fst ℝ _ _).comp
+                  (Manifold.tangentSpaceProdEquiv (I := IB.prod (𝓡 1)) (J := IF)
+                    p).toContinuousLinearMap))) +
+        μ p.2 circleLieGenerator •
+          (SmoothForm.mpullback Prod.fst contMDiff_fst
+            (SmoothForm.mpullback (ManifoldTotalSpace.projContMDiffMap ∞ Circle P IB (𝓡 1))
+              (ManifoldTotalSpace.projContMDiffMap ∞ Circle P IB (𝓡 1)).contMDiff
+              hα.curvature)).val p := by
+  refine ContinuousAlternatingMap.ext_fin_two fun w₁ w₂ ↦ ?_
+  rw [SymplecticGeometry.weinsteinForm_apply hμ, hα.gaugeCurvature_mapCoeff]
+  simp only [ContinuousAlternatingMap.add_apply, ContinuousAlternatingMap.smul_apply,
+    ContinuousAlternatingMap.compContinuousLinearMap_apply, Matrix.comp_vec2,
+    SmoothForm.mpullback_fst_apply]
+  congr 1
+  · -- The two arguments of `σ_v`.
+    congr 1
+    ext i
+    fin_cases i <;> simp [Matrix.vec_single_eq_const, toSpanSingleton_circleLieGenerator_apply,
+      fundamentalVectorField_smul]
+  · -- The curvature term.
+    rw [SmoothForm.coe_mapCoeff, RoughForm.mapCoeff_apply, toSpanSingleton_circleLieGenerator_apply,
+      (μ p.2).map_smul, smul_eq_mul, smul_eq_mul, mul_comm]
+    congr 2
+    ext i
+    fin_cases i <;> simp
+
 /-! ### The square of the associated form of a circle bundle -/
 
 /-- The component `v ↦ μ(v)(ξ₀)` of a moment map `μ` of `Circle` along `ξ₀ = circleLieGenerator`,
@@ -813,9 +865,7 @@ theorem circleMomentFunction_smul {σ : SmoothTwoForm IF F}
     {μ : F → Module.Dual ℝ (GroupLieAlgebra (𝓡 1) Circle)}
     (hμ : σ.IsEquivariantMomentMap fun v ↦ -μ v) (g : Circle) (v : F) :
     circleMomentFunction hμ (g • v) = circleMomentFunction hμ v := by
-  have h := hμ.apply_smul g v
-  rw [Lie.coadjointRepresentation_eq_one, one_apply_eq_self, neg_inj] at h
-  simp only [circleMomentFunction_apply, h]
+  simp [neg_inj.1 (hμ.apply_smul_eq_of_isMulCommutative g v)]
 
 variable (IB P) in
 /-- The function `μ̃` on `P ×_G F` induced by the component `v ↦ μ(v)(ξ₀)` of an equivariant
@@ -825,8 +875,31 @@ def associatedMomentFunction {σ : SmoothTwoForm IF F}
     {μ : F → Module.Dual ℝ (GroupLieAlgebra (𝓡 1) Circle)}
     (hμ : σ.IsEquivariantMomentMap fun v ↦ -μ v) :
     C^∞⟮IB.prod IF, ManifoldTotalSpace F (AssociatedBundle Circle P F); ℝ⟯ :=
-  AssociatedBundle.descendMap Circle P (IB := IB) (IG := 𝓡 1) (circleMomentFunction hμ)
-    (circleMomentFunction_smul hμ)
+  AssociatedBundle.descendMap Circle P ((circleMomentFunction hμ).comp
+      (ContMDiffMap.snd (I := IB.prod (𝓡 1)) (M := ManifoldTotalSpace Circle P)))
+    (AssociatedBundle.factorsThrough_comp_snd_chartedMk _ (circleMomentFunction_smul hμ))
+
+omit [ContMDiffFiberBundle ∞ F (AssociatedBundle Circle P F) IB IF] in
+theorem associatedMomentFunction_def {σ : SmoothTwoForm IF F}
+    {μ : F → Module.Dual ℝ (GroupLieAlgebra (𝓡 1) Circle)}
+    (hμ : σ.IsEquivariantMomentMap fun v ↦ -μ v) :
+    associatedMomentFunction IB P hμ =
+      AssociatedBundle.descendMap Circle P ((circleMomentFunction hμ).comp
+          (ContMDiffMap.snd (I := IB.prod (𝓡 1)) (M := ManifoldTotalSpace Circle P)))
+        (AssociatedBundle.factorsThrough_comp_snd_chartedMk _ (circleMomentFunction_smul hμ)) :=
+  (rfl)
+
+omit [ContMDiffFiberBundle ∞ F (AssociatedBundle Circle P F) IB IF] in
+/-- The function `μ̃`, composed with the quotient map `P × F → P ×_G F`, is `(x, v) ↦ μ(v)(ξ₀)`. -/
+@[simp]
+theorem associatedMomentFunction_comp_chartedMk {σ : SmoothTwoForm IF F}
+    {μ : F → Module.Dual ℝ (GroupLieAlgebra (𝓡 1) Circle)}
+    (hμ : σ.IsEquivariantMomentMap fun v ↦ -μ v) :
+    (associatedMomentFunction IB P hμ).comp
+        ⟨AssociatedBundle.chartedMk Circle F P,
+          AssociatedBundle.contMDiff_chartedMk ∞ IB (𝓡 1) IF⟩ =
+      (circleMomentFunction hμ).comp ContMDiffMap.snd := by
+  rw [associatedMomentFunction_def, AssociatedBundle.descendMap_comp]
 
 omit [ContMDiffFiberBundle ∞ F (AssociatedBundle Circle P F) IB IF] in
 /-- The function `μ̃` takes the value `μ(v)(ξ₀)` at `[x, v]`. -/
@@ -835,26 +908,9 @@ theorem associatedMomentFunction_chartedMk {σ : SmoothTwoForm IF F}
     {μ : F → Module.Dual ℝ (GroupLieAlgebra (𝓡 1) Circle)}
     (hμ : σ.IsEquivariantMomentMap fun v ↦ -μ v) (x : ManifoldTotalSpace Circle P × F) :
     associatedMomentFunction IB P hμ (AssociatedBundle.chartedMk Circle F P x) =
-      μ x.2 circleLieGenerator :=
-  AssociatedBundle.descendMap_chartedMk _ _ x
-
-/-- The product of the associated form with `μ̃` pulls back along each fibre inclusion
-`v ↦ [x, v]` to `σ` times the function `v ↦ μ(v)(ξ₀)`. -/
-theorem mpullback_funSMulₗ_associatedForm_fiber {σ : SmoothTwoForm IF F}
-    {μ : F → Module.Dual ℝ (GroupLieAlgebra (𝓡 1) Circle)}
-    (hμ : σ.IsEquivariantMomentMap fun v ↦ -μ v)
-    (hσG : ∀ g : Circle, SmoothForm.mpullback (fun v : F ↦ g • v)
-      (ContMDiffSMul.contMDiff_const_smul (I := 𝓡 1) g) σ = σ)
-    {A : SmoothForm (IB.prod (𝓡 1)) (ManifoldTotalSpace Circle P) (EuclideanSpace ℝ (Fin 1)) 1}
-    (hA : IsConnectionForm A) (x : ManifoldTotalSpace Circle P) :
-    SmoothForm.mpullback (fun v : F ↦ AssociatedBundle.chartedMk Circle F P (x, v))
-        (AssociatedBundle.contMDiff_chartedMk_right ∞ IB (𝓡 1) IF x)
-        (SmoothForm.funSMulₗ (associatedMomentFunction IB P hμ) (associatedForm σ hμ hσG hA)) =
-      SmoothForm.funSMulₗ (circleMomentFunction hμ) σ := by
-  rw [SmoothForm.mpullback_funSMulₗ, mpullback_associatedForm_fiber]
-  congr 2
-  exact ContMDiffMap.ext fun v ↦
-    (ContMDiffMap.comp_apply _ _ _).trans (associatedMomentFunction_chartedMk hμ (x, v))
+      μ x.2 circleLieGenerator := by
+  rw [associatedMomentFunction_def, AssociatedBundle.descendMap_chartedMk, ContMDiffMap.comp_apply,
+    ContMDiffMap.snd_apply, circleMomentFunction_apply]
 
 /-- The product of the associated form with `μ̃` **restricts on the fibres** of the atlas
 `TauCeti.ManifoldTotalSpace.mapFiberAtlas` to `σ` times the function `v ↦ μ(v)(ξ₀)`, which is
@@ -869,24 +925,20 @@ theorem restrictsTo_funSMulₗ_associatedForm {σ : SmoothTwoForm IF F}
     (ManifoldTotalSpace.mapFiberAtlas F (AssociatedBundle Circle P F)).RestrictsTo
       (SmoothForm.funSMulₗ (circleMomentFunction hμ) σ)
       (SmoothForm.funSMulₗ (associatedMomentFunction IB P hμ) (associatedForm σ hμ hσG hA)) := by
-  refine MapFiber.Atlas.restrictsTo_iff.2 fun b b' hb' ↦ ?_
+  have hatlas := ManifoldTotalSpace.isContMDiff_mapFiberAtlas (n := ∞) (IB := IB) (IF := IF)
+    (F := F) (E := AssociatedBundle Circle P F)
+  refine MapFiber.Atlas.restrictsTo_iff.2 fun b b' hb' ↦ (SmoothForm.mpullback_eq_iff
+    (((ManifoldTotalSpace.mapFiberAtlas F _).trivAt b).contMDiff_fiberInclusionMap
+      (hatlas.contMDiffOn_trivAt_symm b) hb')).1 ?_
+  rw [SmoothForm.mpullback_funSMulₗ,
+    (restrictsTo_associatedForm hμ hσG hA).mpullback_fiberInclusionMap_eq hatlas hb']
+  -- `μ̃` at `[p, g⁻¹ • v]` is `μ(g⁻¹ • v)(ξ₀) = μ(v)(ξ₀)`.
   obtain ⟨⟨_, p⟩, rfl⟩ := FiberBundle.surjective_proj Circle P b'
-  set g := (trivializationAt Circle P b ⟨_, p⟩).2
-  set x := ManifoldTotalSpace.homeomorph Circle P ⟨_, p⟩
-  have hg := ContMDiffSMul.contMDiff_const_smul (I := 𝓡 1) (I' := IF) (n := ∞) (M := F) g⁻¹
-  have hx := AssociatedBundle.contMDiff_chartedMk_right ∞ IB (𝓡 1) IF (F := F) x
-  -- The fibre inclusion is `v ↦ [p, g⁻¹ • v]`.
-  have hc : ⇑(((ManifoldTotalSpace.mapFiberAtlas F (AssociatedBundle Circle P F)).trivAt
-        b).fiberInclusionMap hb') =
-      (fun v : F ↦ AssociatedBundle.chartedMk Circle F P (x, v)) ∘ fun v : F ↦ g⁻¹ • v :=
-    funext fun v ↦ by
-      rw [Function.comp_apply, AssociatedBundle.chartedMk_homeomorph,
-        ← AssociatedBundle.fiberInclusionMap_trivAt_mapFiberAtlas_smul hb' p, smul_inv_smul]
-  rw [hc, ← SmoothForm.mpullback_eq_iff (hx.comp hg), ← SmoothForm.mpullback_mpullback _ _ hg hx,
-    mpullback_funSMulₗ_associatedForm_fiber, SmoothForm.mpullback_funSMulₗ, hσG]
   congr 2
-  exact ContMDiffMap.ext fun v ↦
-    (ContMDiffMap.comp_apply _ _ _).trans (circleMomentFunction_smul hμ g⁻¹ v)
+  exact ContMDiffMap.ext fun v ↦ (ContMDiffMap.comp_apply _ _ _).trans
+    ((congrArg _ (AssociatedBundle.fiberInclusionMap_trivAt_mapFiberAtlas_apply hb' p v)).trans
+      ((associatedMomentFunction_chartedMk hμ _).trans
+        ((circleMomentFunction_apply hμ _).symm.trans (circleMomentFunction_smul hμ _ v))))
 
 omit [IF.Boundaryless] [ContinuousSMul Circle F]
   [ContMDiffFiberBundle ∞ F (AssociatedBundle Circle P F) IB IF] in
@@ -909,7 +961,7 @@ theorem IsCircleConnectionForm.wedge_weinsteinForm_self {σ : SmoothTwoForm IF F
           (ContinuousLinearMap.toSpanSingleton ℝ (M₁ := EuclideanSpace ℝ (Fin 1))
             circleLieGenerator) α)) =
       (2 : ℝ) • SmoothForm.wedge
-        (SmoothForm.funSMulₗ ((circleMomentFunction hμ).comp ⟨Prod.snd, contMDiff_snd⟩)
+        (SmoothForm.funSMulₗ ((circleMomentFunction hμ).comp ContMDiffMap.snd)
           (weinsteinForm σ μ hμ.toIsMomentMap.contMDiff_of_neg (SmoothForm.mapCoeff
             (ContinuousLinearMap.toSpanSingleton ℝ (M₁ := EuclideanSpace ℝ (Fin 1))
               circleLieGenerator) α)))
@@ -917,67 +969,35 @@ theorem IsCircleConnectionForm.wedge_weinsteinForm_self {σ : SmoothTwoForm IF F
           (SmoothForm.mpullback (ManifoldTotalSpace.projContMDiffMap ∞ Circle P IB (𝓡 1))
             (ManifoldTotalSpace.projContMDiffMap ∞ Circle P IB (𝓡 1)).contMDiff
             hα.curvature)) := by
-  set A := SmoothForm.mapCoeff
-    (ContinuousLinearMap.toSpanSingleton ℝ (M₁ := EuclideanSpace ℝ (Fin 1)) circleLieGenerator) α
-  set πP := ManifoldTotalSpace.projContMDiffMap ∞ Circle P IB (𝓡 1)
-  set W := weinsteinForm σ μ hμ.toIsMomentMap.contMDiff_of_neg A
+  set W := weinsteinForm σ μ hμ.toIsMomentMap.contMDiff_of_neg (SmoothForm.mapCoeff
+    (ContinuousLinearMap.toSpanSingleton ℝ (M₁ := EuclideanSpace ℝ (Fin 1)) circleLieGenerator) α)
   set K := SmoothForm.mpullback (Prod.fst (β := F)) (contMDiff_fst (I := IB.prod (𝓡 1)) (J := IF))
-    (SmoothForm.mpullback πP πP.contMDiff hα.curvature)
-  set m := (circleMomentFunction hμ).comp ⟨Prod.snd (α := ManifoldTotalSpace Circle P),
-    contMDiff_snd (I := IB.prod (𝓡 1)) (J := IF)⟩
+    (SmoothForm.mpullback (ManifoldTotalSpace.projContMDiffMap ∞ Circle P IB (𝓡 1))
+      (ManifoldTotalSpace.projContMDiffMap ∞ Circle P IB (𝓡 1)).contMDiff hα.curvature)
+  set m := (circleMomentFunction hμ).comp
+    (ContMDiffMap.snd (I := IB.prod (𝓡 1)) (M := ManifoldTotalSpace Circle P) (I' := IF))
   -- `F_α ∧ F_α` is a `4`-form on `B`, of dimension at most `3`.
   have hKK : SmoothForm.wedge K K = 0 := by
     rw [← SmoothForm.mpullback_wedge, ← SmoothForm.mpullback_wedge,
       SmoothForm.eq_zero_of_finrank_lt (by omega) (SmoothForm.wedge hα.curvature hα.curvature),
       map_zero, map_zero]
-  set a := W - SmoothForm.funSMulₗ m K
-  have haa : SmoothForm.wedge a a = 0 := by
+  -- `W - m K` is `σ` pulled back pointwise to the tangent space of `F`, of dimension at most `3`,
+  -- so its square vanishes.
+  have haa : SmoothForm.wedge (W - SmoothForm.funSMulₗ m K) (W - SmoothForm.funSMulₗ m K) = 0 := by
     refine SmoothBundleForm.ext fun p v ↦ ?_
-    set e := (Manifold.tangentSpaceProdEquiv (I := IB.prod (𝓡 1)) (J := IF) p).toContinuousLinearMap
-    -- The linear map `(a', b) ↦ b + α(a') X_{ξ₀}(v)` at `p = (x, v)`.
-    set T : TangentSpace ((IB.prod (𝓡 1)).prod IF) p →L[ℝ] TangentSpace IF p.2 :=
-      (ContinuousLinearMap.snd ℝ _ _).comp e +
-        (ContinuousLinearMap.toSpanSingleton ℝ
-          (fundamentalVectorField (I := 𝓡 1) (G := Circle) IF circleLieGenerator p.2)).comp
-          (((ContinuousAlternatingMap.ofSubsingleton ℝ _ ℝ (0 : Fin 1)).symm (α.val p.1)).comp
-            ((ContinuousLinearMap.fst ℝ _ _).comp e))
-    have hX (u : TangentSpace (IB.prod (𝓡 1)) p.1) :
-        fundamentalVectorField (I := 𝓡 1) (G := Circle) IF (A.val p.1 ![u]) p.2 =
-          α.val p.1 ![u] •
-            fundamentalVectorField (I := 𝓡 1) (G := Circle) IF circleLieGenerator p.2 := by
-      rw [SmoothForm.coe_mapCoeff, RoughForm.mapCoeff_apply,
-        toSpanSingleton_circleLieGenerator_apply, fundamentalVectorField_smul, Pi.smul_apply]
-    have hT (u : TangentSpace ((IB.prod (𝓡 1)).prod IF) p) :
-        T u = (Manifold.tangentSpaceProdEquiv p u).2 +
-          α.val p.1 ![(Manifold.tangentSpaceProdEquiv p u).1] •
-            fundamentalVectorField (I := 𝓡 1) (G := Circle) IF circleLieGenerator p.2 := by
-      simp [T, e, Matrix.vec_single_eq_const]
-    have hm : m p = μ p.2 circleLieGenerator := ContMDiffMap.comp_apply _ _ _
-    -- `a` is `σ` pulled back by `T`.
-    have ha : a.val p = (σ.val p.2).compContinuousLinearMap T := by
-      refine ContinuousAlternatingMap.ext fun w ↦ ?_
-      rw [show w = ![w 0, w 1] from (FinVec.etaExpand_eq _).symm, SmoothBundleForm.sub_apply,
-        ContinuousAlternatingMap.sub_apply, ContinuousAlternatingMap.compContinuousLinearMap_apply,
-        weinsteinForm_apply hμ, hα.gaugeCurvature_mapCoeff, SmoothForm.coe_funSMulₗ,
-        show ⇑T ∘ ![w 0, w 1] = ![T (w 0), T (w 1)] from (FinVec.etaExpand_eq _).symm, hT, hT,
-        hX, hX, SmoothForm.coe_mapCoeff, RoughForm.mapCoeff_apply,
-        toSpanSingleton_circleLieGenerator_apply, ((μ p.2).map_smul _ circleLieGenerator)]
-      dsimp only
-      rw [ContinuousAlternatingMap.smul_apply, SmoothForm.mpullback_fst_apply,
-        show (fun i ↦ (Manifold.tangentSpaceProdEquiv p (![w 0, w 1] i)).1) =
-          ![(Manifold.tangentSpaceProdEquiv p (w 0)).1, (Manifold.tangentSpaceProdEquiv p (w 1)).1]
-          from (FinVec.etaExpand_eq _).symm, smul_eq_mul, hm]
-      ring
-    -- `σ ∧ σ` is a `4`-form on the tangent space of `F`, of dimension at most `3`.
-    rw [SmoothForm.coe_wedge, RoughForm.wedge_def, RoughForm.wedgeWith_apply', ha,
-      ← ContinuousAlternatingMap.pairedWedge_compContinuousLinearMap,
+    rw [SmoothForm.coe_wedge, RoughForm.wedge_def, RoughForm.wedgeWith_apply',
+      SmoothBundleForm.sub_apply, hα.weinsteinForm_apply hμ]
+    simp only [SmoothForm.coe_funSMulₗ, K, m, ContMDiffMap.comp_apply, ContMDiffMap.snd_apply,
+      circleMomentFunction_apply, add_sub_cancel_right]
+    rw [← ContinuousAlternatingMap.pairedWedge_compContinuousLinearMap,
       ContinuousAlternatingMap.eq_zero_of_finrank_lt
         (ContinuousAlternatingMap.pairedWedge _ _ (σ.val p.2) (σ.val p.2)) (by simpa using hF)]
     simp
-  rw [show W = a + SmoothForm.funSMulₗ m K from (sub_add_cancel _ _).symm]
+  rw [show W = (W - SmoothForm.funSMulₗ m K) + SmoothForm.funSMulₗ m K from
+    (sub_add_cancel _ _).symm]
   simp only [map_add, LinearMap.add_apply, SmoothForm.wedge_funSMulₗ_left,
     SmoothForm.wedge_funSMulₗ_right, haa, hKK, map_zero, zero_add, add_zero,
-    SmoothForm.wedge_comm_of_even even_two K a]
+    SmoothForm.wedge_comm_of_even even_two K (W - SmoothForm.funSMulₗ m K)]
   rw [two_smul]
 
 /-- **The square of the associated form of a circle bundle.** Let `α` be a circle connection form
@@ -1008,12 +1028,9 @@ theorem IsCircleConnectionForm.wedge_associatedForm_self {σ : SmoothTwoForm IF 
   -- Pull back to `P × F`, where the associated form is Weinstein's form.
   refine SmoothForm.mpullback_injective_of_surjective hq AssociatedBundle.surjective_chartedMk
     (fun x ↦ hsub.surjective_mfderiv (by simp) x) ?_
-  have hm : (associatedMomentFunction IB P hμ).comp ⟨_, hq⟩ =
-      (circleMomentFunction hμ).comp ⟨Prod.snd, contMDiff_snd⟩ :=
-    ContMDiffMap.ext fun p ↦
-      (ContMDiffMap.comp_apply _ _ _).trans (associatedMomentFunction_chartedMk hμ p)
   rw [map_smul, SmoothForm.mpullback_wedge, SmoothForm.mpullback_wedge,
-    SmoothForm.mpullback_funSMulₗ, mpullback_chartedMk_associatedForm, hm,
+    SmoothForm.mpullback_funSMulₗ, mpullback_chartedMk_associatedForm,
+    associatedMomentFunction_comp_chartedMk,
     SmoothForm.mpullback_mpullback_of_comp_eq _ _ contMDiff_fst
       (ManifoldTotalSpace.projContMDiffMap ∞ Circle P IB (𝓡 1)).contMDiff
       (funext fun x ↦ by simp)]
