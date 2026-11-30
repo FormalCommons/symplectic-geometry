@@ -238,12 +238,13 @@ theorem IsAsymptoticallyHolomorphic.exists_norm_sub_transpose_le [I.Boundaryless
     IsAsymptoticallyHolomorphic.exists_contDiffAt_quotientReading_norm_fderiv_le D hρ₀ hη hs₀ hs₁
   refine ⟨D.bound 1 * C, ?_⟩
   filter_upwards [hC, Filter.eventually_ge_atTop k₀] with k hCk hk y hy hy₁ i j
-  obtain ⟨hq2, hJd, hdJ, -, hq⟩ := hCk y hy hy₁
+  obtain ⟨hq2, hdJ, -, hq⟩ := hCk y hy hy₁
   have hb : 0 ≤ D.bound 1 * (k : ℝ) ^ (-1 / 2 : ℝ) :=
     (norm_nonneg (fderiv ℝ (J.chartPushforward (D.chart k y).toOpenPartialHomeomorph) 0)).trans hdJ
   rw [Matrix.sub_apply, Matrix.transpose_apply, D.quotientHessian_eq hk hq2,
     D.quotientHessian_eq hk hq2]
-  refine (norm_complexLinearPart_fderiv_flatDelWith_apply_sub_le hJd
+  refine (norm_complexLinearPart_fderiv_flatDelWith_apply_sub_le
+    (D.differentiableAt_chartPushforward_zero hk y)
     (D.chartPushforward_zero_eq hk y) hq2 _ _).trans ?_
   simp only [norm_complexToRealEuclideanIsometry_single_one, mul_one]
   calc _ ≤ D.bound 1 * (k : ℝ) ^ (-1 / 2 : ℝ) * C :=
@@ -410,7 +411,7 @@ theorem IsAsymptoticallyHolomorphic.exists_norm_fderiv_quotientReading_sub_quoti
   refine ⟨max C₂ ((2 + Fintype.card ι) * (C₁ + D.bound 1 * C₁)), ?_⟩
   filter_upwards [hC₁, hC₂, Filter.eventually_ge_atTop k₀, Filter.eventually_ne_atTop 0] with
     k hCk hCk₂ hk hk0 y hy hy₁ hdel
-  obtain ⟨hq2, -, hdJ, hdq, hq⟩ := hCk y hy hy₁
+  obtain ⟨hq2, hdJ, hdq, hq⟩ := hCk y hy hy₁
   set q := D.quotientReading k y (s k)
   have hkr : 0 ≤ (k : ℝ) ^ (-1 / 2 : ℝ) := Real.rpow_nonneg (Nat.cast_nonneg k) _
   constructor

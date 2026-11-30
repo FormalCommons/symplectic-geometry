@@ -80,8 +80,8 @@ every point where `∂̄` dominates: the counterparts for the pencil quotient of
 * `IsAsymptoticallyHolomorphic.exists_contDiffAt_quotientReading_norm_fderiv_le`: on a
   boundaryless manifold with `ρ₀ > 0`, there is `C` such that for `k` large, at every `y` with
   `η / 2 ≤ ‖s k y‖ ≤ 2 * ‖(s k y).1‖`, the quotient reading `q` is `C²` at `0`, the structure
-  pushed forward by the chart centred at `y` is differentiable at `0` with derivative of norm at
-  most `D.bound 1 * k ^ (-1/2)` (`norm_fderiv_chartPushforward_zero_le`), and the two bounds of
+  pushed forward by the chart centred at `y` has derivative at `0` of norm at most
+  `D.bound 1 * k ^ (-1/2)` (`norm_fderiv_chartPushforward_zero_le`), and the two bounds of
   `exists_norm_fderiv_dbarFun_quotientReading_le` hold with the constant `C`: the setting near
   the centre in which the bounds on the derivative of `u` at `0` are proved.
 * `IsAsymptoticallyHolomorphic.exists_norm_complexAntilinearPart_fderiv_quotientDelReading_le`:
@@ -697,9 +697,9 @@ omit [DecidableEq ι] [RiemannianBundle (fun x : M ↦ TangentSpace I x)] in
 be boundaryless, `ρ₀ > 0`, `s = (s⁰, s¹)` a pair of asymptotically holomorphic sequences and
 `η > 0`. There is a constant `C` such that, for `k` large, at every point `y` with
 `η / 2 ≤ ‖s k y‖ ≤ 2 * ‖(s k y).1‖`, for `q` the reading of the pencil quotient in the chart
-centred at `y` and `J_y` the structure pushed forward by that chart: `q` is `C²` at `0`; `J_y` is
-differentiable at `0` with `‖dJ_y 0‖ ≤ D.bound 1 * k ^ (-1/2)`; the derivative at `0` of the
-`∂̄` of `q` on the chart has norm at most `C * k ^ (-1/2)`; and `‖dq 0‖ ≤ C`. -/
+centred at `y` and `J_y` the structure pushed forward by that chart: `q` is `C²` at `0`;
+`‖dJ_y 0‖ ≤ D.bound 1 * k ^ (-1/2)`; the derivative at `0` of the `∂̄` of `q` on the chart has
+norm at most `C * k ^ (-1/2)`; and `‖dq 0‖ ≤ C`. -/
 theorem IsAsymptoticallyHolomorphic.exists_contDiffAt_quotientReading_norm_fderiv_le
     [I.Boundaryless] (hρ₀ : 0 < ρ₀) {η : ℝ} (hη : 0 < η)
     {s : ∀ k : ℕ, Π y, PowerBundle P k y × PowerBundle P k y}
@@ -707,7 +707,6 @@ theorem IsAsymptoticallyHolomorphic.exists_contDiffAt_quotientReading_norm_fderi
     (hs₁ : D.IsAsymptoticallyHolomorphic (fun k y ↦ (s k y).2)) :
     ∃ C, ∀ᶠ k : ℕ in Filter.atTop, ∀ y : M, η / 2 ≤ ‖s k y‖ → ‖s k y‖ ≤ 2 * ‖(s k y).1‖ →
       ContDiffAt ℝ 2 (D.quotientReading k y (s k)) 0 ∧
-        DifferentiableAt ℝ (J.chartPushforward (D.chart k y).toOpenPartialHomeomorph) 0 ∧
         ‖fderiv ℝ (J.chartPushforward (D.chart k y).toOpenPartialHomeomorph) 0‖ ≤
           D.bound 1 * (k : ℝ) ^ (-1 / 2 : ℝ) ∧
         ‖fderiv ℝ (D.dbarFun k y (D.quotientReading k y (s k))) 0‖ ≤
@@ -718,8 +717,7 @@ theorem IsAsymptoticallyHolomorphic.exists_contDiffAt_quotientReading_norm_fderi
   filter_upwards [hC, Filter.eventually_ge_atTop k₀, Filter.eventually_ge_atTop 1]
     with k hCk hk hk1 y hy hy₁
   obtain ⟨hq, hdq⟩ := hCk y hy hy₁
-  exact ⟨hq.of_le (by simp), D.differentiableAt_chartPushforward_zero hk y,
-    D.norm_fderiv_chartPushforward_zero_le hρ₀ hk (by omega) y, hdq⟩
+  exact ⟨hq.of_le (by simp), D.norm_fderiv_chartPushforward_zero_le hρ₀ hk (by omega) y, hdq⟩
 
 omit [RiemannianBundle (fun x : M ↦ TangentSpace I x)] in
 /-- **The antilinear part of the derivative of the reading of `∂` of the pencil quotient is
@@ -745,12 +743,13 @@ theorem IsAsymptoticallyHolomorphic.exists_norm_complexAntilinearPart_fderiv_quo
   filter_upwards [hC, Filter.eventually_ge_atTop k₀] with k hCk hk y hy hy₁
   set Jy := J.chartPushforward (D.chart k y).toOpenPartialHomeomorph
   set q := D.quotientReading k y (s k)
-  obtain ⟨hq2, hJd, hdJ, hdq, hq⟩ := hCk y hy hy₁
+  obtain ⟨hq2, hdJ, hdq, hq⟩ := hCk y hy hy₁
   have hb : 0 ≤ D.bound 1 * (k : ℝ) ^ (-1 / 2 : ℝ) := (norm_nonneg (fderiv ℝ Jy 0)).trans hdJ
   have hdbar : fderiv ℝ (flatDbarWith Jy q) 0 = fderiv ℝ (D.dbarFun k y q) 0 := by
     rw [show D.dbarFun k y q = flatDbarWith Jy q from funext (D.dbarFun_def k y q)]
   rw [D.quotientDelReading_def]
-  refine (norm_complexAntilinearPart_fderiv_stdFrameCoords_flatDelWith_le hJd
+  refine (norm_complexAntilinearPart_fderiv_stdFrameCoords_flatDelWith_le
+    (D.differentiableAt_chartPushforward_zero hk y)
     (D.chartPushforward_zero_eq hk y) hq2).trans ?_
   rw [hdbar, mul_assoc]
   gcongr
