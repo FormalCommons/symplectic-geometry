@@ -83,21 +83,19 @@ theorem fiberInclusionMap_trivAt_mapFiberAtlas_smul {b b' : B}
     ((ManifoldTotalSpace.mapFiberAtlas F (AssociatedBundle G P F)).trivAt b).fiberInclusionMap hb'
         ((trivializationAt G P b ⟨b', p⟩).2 • w) =
       ManifoldTotalSpace.homeomorph F (AssociatedBundle G P F) ⟨b', mk G p w⟩ := by
-  have hb : b' ∈ (trivializationAt F (AssociatedBundle G P F) b).baseSet := by
-    rwa [ManifoldTotalSpace.baseSet_trivAt_mapFiberAtlas] at hb'
-  have hx : ManifoldTotalSpace.homeomorph F (AssociatedBundle G P F) ⟨b', mk G p w⟩ ∈
-      ((ManifoldTotalSpace.mapFiberAtlas F (AssociatedBundle G P F)).trivAt b).source := by
-    rw [ManifoldTotalSpace.trivAt_mapFiberAtlas, Trivialization.compHomeomorph_source,
-      Set.mem_preimage, Homeomorph.symm_apply_apply]
-    exact (trivializationAt F (AssociatedBundle G P F) b).mem_source.2 hb
   have hex : (ManifoldTotalSpace.mapFiberAtlas F (AssociatedBundle G P F)).trivAt b
       (ManifoldTotalSpace.homeomorph F (AssociatedBundle G P F) ⟨b', mk G p w⟩) =
       (b', (trivializationAt G P b ⟨b', p⟩).2 • w) := by
     rw [ManifoldTotalSpace.trivAt_mapFiberAtlas, Trivialization.compHomeomorph_apply,
       Homeomorph.symm_apply_apply]
-    exact trivializationAt_mk (baseSet_trivializationAt (G := G) (F := F) (P := P) b ▸ hb) p w
-  rw [Trivialization.fiberInclusionMap_apply, ← hex]
-  exact ((ManifoldTotalSpace.mapFiberAtlas F _).trivAt b).toOpenPartialHomeomorph.left_inv hx
+    exact trivializationAt_mk (by simpa using hb') p w
+  have := ((ManifoldTotalSpace.mapFiberAtlas F (AssociatedBundle G P F)).trivAt b
+    ).fiberInclusionMap_snd_apply
+      (x := ManifoldTotalSpace.homeomorph F (AssociatedBundle G P F) ⟨b', mk G p w⟩)
+      (by simpa using hb')
+  simp only [hex] at this
+  convert this using 2
+  simp
 
 /-- The fibre inclusion over a point `b'` of the base set of the chart at `b` of the atlas
 `TauCeti.ManifoldTotalSpace.mapFiberAtlas` of the associated bundle is `w ↦ [p, g⁻¹ • w]`, for
