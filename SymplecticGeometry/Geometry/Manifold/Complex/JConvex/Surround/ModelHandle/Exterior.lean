@@ -46,27 +46,24 @@ variable {k m : ℕ}
 
 /-- **The model handle outside `Σ''`** (Cieliebak–Eliashberg, Theorem 4.2 (i)–(iii), for the
 standard complex structure, with the hypersurface `Σ''` in place of the book's `Σ`). For `1 < a`,
-`0 < γ` and every small `δ > 0`: `δ < γ`; there is a shape `χ`, smooth on `(δ, ∞)` and continuous
-on `[δ, ∞)`, an `i`-convex shape at every `r > δ`, equal to `√(64 r² + 1)` on `[γ, ∞)`, with
-slope tending to `+∞` at `δ` and `1 < χ δ < 1 + γ`. So `χ` is a shape as in Theorem 4.1, but
-standard of slope `64`: it is the shape of that theorem for `a = 64`, not for `a`. There are
-leaves `ρ`, heights `t₁` and `δ₁`, a function `G` and a function `H` of the shape coordinates with
-the properties of `SymplecticGeometry.exists_modelHandle_collar_level` for `σ = 1`, its
-pointwise clauses being stated on the closed outside `Ωext = modelHandleExterior k m (ρ 1) t₁ G`
-of `Σ''` instead of on the open set `Ω`. Left out are `Ω` and its openness, the bounds `-2 < H`
-and `H < -1 ↔ p ∉ Ωext`, and the clause on `H` along the axis `{0} × (t', ∞)` with
-`t' < ρ 1 0 ^ 2`. Moreover, for every compact `K` there is `C ≥ 0` such that `g ∘ H ∘ shape` is
-strictly plurisubharmonic on `Ωext ∩ K` for every `g` that is `C²` on the values of `H ∘ shape`
-there, with `0 < g'` and `C g' ≤ g''`.
+`0 < γ` and every small `δ > 0`: `δ < γ`; there is a surrounding shape `χ` of the cylinder of
+radius `δ` that is standard of slope `64` from `γ` on (`SymplecticGeometry.IsSurroundShape`):
+equal to `√(1 + 64 r²)` on `[γ, ∞)`, it is a shape as in Theorem 4.1 for `a = 64`, not for `a`.
+There are leaves `ρ`, heights `t₁` and `δ₁`, a function `G` and a function `H` of the shape
+coordinates with the properties of `SymplecticGeometry.exists_modelHandle_collar_level` for
+`σ = 1`, its pointwise clauses being stated on the closed outside
+`Ωext = modelHandleExterior k m (ρ 1) t₁ G` of `Σ''` instead of on the open set `Ω`. Left out
+are `Ω` and its openness, the bounds `-2 < H` and `H < -1 ↔ p ∉ Ωext`, and the clause on `H`
+along the axis `{0} × (t', ∞)` with `t' < ρ 1 0 ^ 2`. Moreover, for every compact `K` there is
+`C ≥ 0` such that `g ∘ H ∘ shape` is strictly plurisubharmonic on `Ωext ∩ K` for every `g` that
+is `C²` on the values of `H ∘ shape` there, with `0 < g'` and `C g' ≤ g''`.
 
 The leaves and `χ` come from two separate constructions. Both the leaf `1` and the
 hypersurface of `χ` are the line `s = 64 t + 1` where `γ ² ≤ t`, and the cylinder of the
 leaf `1` has radius `ρ 1 0 < δ`, so it lies inside that of `χ`. -/
 theorem exists_modelHandle_exterior {a γ : ℝ} (ha : 1 < a) (hγ : 0 < γ) :
     ∀ᶠ δ in 𝓝[>] 0, δ < γ ∧
-      (∃ χ : ℝ → ℝ, ContDiffOn ℝ ∞ χ (Ioi δ) ∧ ContinuousOn χ (Ici δ) ∧
-        (∀ r, δ < r → IsConvexShapeAt χ r) ∧ (∀ r, γ ≤ r → χ r = √(64 * r ^ 2 + 1)) ∧
-        Tendsto (deriv χ) (𝓝[>] δ) atTop ∧ 1 < χ δ ∧ χ δ < 1 + γ) ∧
+      (∃ χ : ℝ → ℝ, IsSurroundShape χ δ γ 64) ∧
       ∃ γ' t₁ : ℝ, 0 < γ' ∧ δ < γ' ∧ γ' ^ 2 < t₁ ∧ t₁ < γ ^ 2 ∧
       ∃ u₂ > 1, u₂ < 1 + γ' ∧ ∃ ε > 0, ∃ σ > 0, ∃ ρ T : ℝ → ℝ → ℝ,
       ContDiffOn ℝ ∞ (Function.uncurry ρ) (Icc (-64 * δ ^ 2) u₂ ×ˢ Ioi 0) ∧
