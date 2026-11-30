@@ -22,7 +22,7 @@ import SymplecticGeometry.Order.Monotone.Basic
 /-!
 # The `i`-convex model handle
 
-This file and `Surround/ModelHandle/Level.lean` are for the model handle of Cieliebak and
+The files of `Surround/ModelHandle/` are for the model handle of Cieliebak and
 Eliashberg's Theorem 4.2 for the standard complex structure on `ℂᵏ × ℂᵐ`, in the shape
 coordinates `s = |x|²` and `t = |y|² + |w|²` of `Surround/Shape/Basic.lean`. This file holds the
 separable interpolation below and its strictly plurisubharmonic consequence, and the leaves of
