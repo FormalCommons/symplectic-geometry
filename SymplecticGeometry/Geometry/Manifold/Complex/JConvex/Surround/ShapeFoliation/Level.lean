@@ -68,9 +68,9 @@ Two further steps are shared.
   Levi form on complex tangencies passes from `G ∘ shape` to `φ ∘ shape`, by
   `SymplecticGeometry.isManifoldLeviPosLevelAt_iff_of_mvfderiv_eq_smul`. It is applied with
   `G = shapeGraph (χ ℓ)` and `c = 1 / ∂χ/∂ℓ`, using
-  `SymplecticGeometry.IsConvexShapeAt.re_leviForm_pos` and
+  `SymplecticGeometry.IsConvexShapeAt.isLeviPosLevelAt` and
   `SymplecticGeometry.fderiv_shapeGraph_comp_shape_ne_zero`, and with `G = shapeGraphOverR (ρ ℓ)`
-  and `c = -1 / ∂ρ/∂ℓ`, using `SymplecticGeometry.IsConvexShapeOverRAt.re_leviForm_pos` and
+  and `c = -1 / ∂ρ/∂ℓ`, using `SymplecticGeometry.IsConvexShapeOverRAt.isLeviPosLevelAt` and
   `SymplecticGeometry.fderiv_shapeGraphOverR_comp_shape_ne_zero`. The level condition comes from
   `SymplecticGeometry.eventually_eq_of_shapeGraph_eq_zero` and
   `SymplecticGeometry.eventually_eq_of_shapeGraphOverR_eq_zero`. Over `s` it is applied with
@@ -311,8 +311,7 @@ theorem exists_contDiff_shapeLevel
     (hH.of_le (by simp)) (shapeGraph_sq_sq hc.le hr0.le)
     (fderiv_shapeGraph_comp_shape_ne_zero (hχr.differentiableAt (by simp)) hc hr0 hp)
     (one_div_pos.2 hA) hdφ (eventually_eq_of_shapeGraph_eq_zero (c₀ := -ℓ) hr0 hc ?_)
-    (isLeviPosLevelAt_iff.2 fun u hu hu₁ hu₂ ↦
-      hconvx.re_leviForm_pos (hχr.of_le (by simp)) hp hu hu₁ hu₂)
+    (hconvx.isLeviPosLevelAt (hχr.of_le (by simp)) hp)
   filter_upwards [Ioo_mem_nhds hr.1 hr.2] with r' hr' using (hφ ℓ hℓ r' hr').1
 
 /-! ### The level function of a foliation by shapes over `R` -/
@@ -402,8 +401,7 @@ theorem exists_contDiff_shapeLevel_overR {ρ : ℝ → ℝ → ℝ} {R₁ R₂ :
     (c := 1 / -deriv (fun ℓ' ↦ ρ ℓ' R) ℓ) (one_div_pos.2 (neg_pos.2 hA)) ?_
     (eventually_eq_of_shapeGraphOverR_eq_zero hR0 hr0
       (Filter.eventually_of_mem (Ioo_mem_nhds hR.1 hR.2) hval))
-    (isLeviPosLevelAt_iff.2 fun u hu hu₁ hu₂ ↦
-      hconvx.re_leviForm_pos (hρℓ.of_le (by simp)) hp hu hu₁ hu₂)
+    (hconvx.isLeviPosLevelAt (hρℓ.of_le (by simp)) hp)
   refine ContinuousLinearMap.ext fun ⟨a, b⟩ ↦ ?_
   rw [smul_apply, hdφ, fderiv_shapeGraphOverR_apply (by
       rw [Real.sqrt_sq hR0.le]; exact hρℓ.differentiableAt (by simp)) (by positivity)
