@@ -5,9 +5,10 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import SymplecticGeometry.Geometry.Manifold.Distribution.VectorBundle
+public import TauCeti.Geometry.Manifold.Distribution.VectorBundle
 public import SymplecticGeometry.Geometry.Manifold.FiberBundle.SphereBundle.UnitVectors
 public import TauCeti.Geometry.Manifold.VectorBundle.Subbundle
+import SymplecticGeometry.Geometry.Manifold.Distribution.VectorBundle
 import SymplecticGeometry.Geometry.Manifold.SmoothEmbedding.TangentBundle
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.TotalSpace.MFDeriv
 import TauCeti.Geometry.Manifold.VectorBundle.Prod
