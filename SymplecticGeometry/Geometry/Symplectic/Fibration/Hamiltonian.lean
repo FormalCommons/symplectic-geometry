@@ -316,7 +316,7 @@ theorem exists_reduction [PreconnectedSpace B] {hD : IsEhresmannConnection IM IB
     fun b c hc y hy ↦
       (hD.invOn_parallelTransport le_top hf hfp ((hq b c hc).of_le (by simp)) 0 1).2
         (hy.trans (hq1 b c hc).symm)
-  refine ⟨⟨e, hb⟩, MapFiber.Atlas.isContMDiff_iff_forall_isContMDiff_trivAt.2 he,
+  refine ⟨MapFiber.Atlas.ofTrivAt e hb, MapFiber.Atlas.isContMDiff_ofTrivAt_iff.2 he,
     MapFiber.Atlas.hasStructureGroup_iff.2 fun b b' c hc hc' ↦ ?_,
     MapFiber.Atlas.CoordChangeMem.symm <| MapFiber.Atlas.coordChangeMem_iff.2
       fun b b' c hc hc' ↦ ?_⟩

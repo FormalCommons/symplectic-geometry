@@ -589,6 +589,10 @@ noncomputable def unitVectorsAtlas :
     ContinuousFiberNorm.continuous_norm).transFiberHomeomorph
       roundSphereDiffeomorph.symm.toHomeomorph
   mem_baseSet_trivAt b := by simpa using mem_baseSet_trivializationAt _ V b
+  charts := Set.range fun b ↦ ((trivializationAt (EuclideanSpace ℝ (Fin 3)) V b).unitVectors
+    ContinuousFiberNorm.continuous_norm).transFiberHomeomorph
+      roundSphereDiffeomorph.symm.toHomeomorph
+  trivAt_mem_charts b := Set.mem_range_self b
 
 /-- The chart of `unitVectorsAtlas V` at `b`. -/
 theorem unitVectorsAtlas_trivAt (b : B) :
@@ -708,8 +712,8 @@ theorem isContMDiff_unitVectorsAtlas
       𝓘(ℝ, Fin (finrank ℝ (EB × EuclideanSpace ℝ (Fin 3)) - 1) → ℝ) := by
   let := UnitVectors.levelSetChartedSpace (F := EuclideanSpace ℝ (Fin 3)) (V := V) I (n := ∞)
     (by simp)
-  refine MapFiber.Atlas.isContMDiff_iff_forall_isContMDiff_trivAt.2 fun b ↦ ?_
-  rw [unitVectorsAtlas_trivAt]
+  refine MapFiber.Atlas.isContMDiff_iff_forall_isContMDiff.2 ?_
+  rintro _ ⟨b, rfl⟩
   exact ((trivializationAt _ V b).isContMDiff_unitVectors I _
     (hV b)).transFiberHomeomorph_toHomeomorph roundSphereDiffeomorph.symm
 

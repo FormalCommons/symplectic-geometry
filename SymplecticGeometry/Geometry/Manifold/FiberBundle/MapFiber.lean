@@ -113,9 +113,10 @@ which is smooth with onto derivative.
   `Bundle.Trivialization.contMDiffOn_restrOpen_symm`: so is the restriction
   `Bundle.Trivialization.restrOpen` of a trivialization to an open set of the base
   (`Bundle.Trivialization.IsContMDiff.restrOpen`).
-* `TauCeti.MapFiber.Atlas.IsContMDiff.isContMDiff_trivAt` and
-  `TauCeti.MapFiber.Atlas.isContMDiff_iff_forall_isContMDiff_trivAt`: an atlas is `C^n` exactly
-  when its charts are `C^n` trivializations.
+* `TauCeti.MapFiber.Atlas.IsContMDiff.isContMDiff_trivAt`,
+  `TauCeti.MapFiber.Atlas.isContMDiff_iff_forall_isContMDiff` and
+  `TauCeti.MapFiber.Atlas.isContMDiff_ofTrivAt_iff`: an atlas is `C^n` exactly when its charts
+  are `C^n` trivializations.
 * `TauCeti.MapFiber.Atlas.apply_eq_of_mfderiv_eq_zero_of_proj_eq`: over a preconnected model
   fibre, a real function whose derivative vanishes on vertical vectors at every point of a fibre
   takes the same value at any two points of that fibre.
@@ -903,11 +904,17 @@ theorem IsContMDiff.isContMDiff_trivAt (hA : A.IsContMDiff n IB IF IM) (b : B) :
     (A.trivAt b).IsContMDiff n IB IF IM :=
   ⟨hA.contMDiffOn_trivAt b, hA.contMDiffOn_trivAt_symm b⟩
 
-/-- An atlas is `C^n` exactly when its trivializations are `C^n`. -/
-theorem isContMDiff_iff_forall_isContMDiff_trivAt :
-    A.IsContMDiff n IB IF IM ↔ ∀ b, (A.trivAt b).IsContMDiff n IB IF IM :=
-  ⟨fun hA ↦ hA.isContMDiff_trivAt,
-    fun h ↦ ⟨fun b ↦ (h b).contMDiffOn, fun b ↦ (h b).contMDiffOn_symm⟩⟩
+/-- An atlas is `C^n` exactly when its charts are `C^n` trivializations. -/
+theorem isContMDiff_iff_forall_isContMDiff :
+    A.IsContMDiff n IB IF IM ↔ ∀ t ∈ A.charts, t.IsContMDiff n IB IF IM :=
+  ⟨fun hA _ ht ↦ ⟨hA.contMDiffOn ht, hA.contMDiffOn_symm ht⟩,
+    fun h ↦ ⟨fun ht ↦ (h _ ht).contMDiffOn, fun ht ↦ (h _ ht).contMDiffOn_symm⟩⟩
+
+/-- The atlas `Atlas.ofTrivAt e he` is `C^n` exactly when every `e b` is a `C^n`
+trivialization. -/
+theorem isContMDiff_ofTrivAt_iff {e : B → Trivialization F proj} {he : ∀ b, b ∈ (e b).baseSet} :
+    (ofTrivAt e he).IsContMDiff n IB IF IM ↔ ∀ b, (e b).IsContMDiff n IB IF IM := by
+  rw [isContMDiff_iff_forall_isContMDiff, charts_ofTrivAt, Set.forall_mem_range]
 
 /-- The trivializations of a `C^n` atlas, `n ≠ 0`, are differentiable with differentiable
 inverses. -/
@@ -1024,13 +1031,12 @@ theorem IsContMDiff.contMDiffAt_patchMap [IB.Boundaryless] [IsManifold IB n B]
 /-- The product atlas of `Prod.fst : B × F → B` is `C^n` for the product manifold structure on
 `B × F`: its charts and their inverses are the identity. -/
 theorem isContMDiff_productAtlas :
-    (productAtlas B F).IsContMDiff n IB IF (IB.prod IF) where
-  contMDiffOn_trivAt b := by
-    rw [coe_trivAt_productAtlas]
-    exact contMDiffOn_id
-  contMDiffOn_trivAt_symm b := by
-    rw [coe_trivAt_productAtlas_symm]
-    exact contMDiffOn_id
+    (productAtlas B F).IsContMDiff n IB IF (IB.prod IF) := by
+  -- The one chart of the product atlas is the identity of `B × F`.
+  refine ⟨fun {t} ht ↦ ?_, fun {t} ht ↦ ?_⟩ <;> rw [charts_productAtlas, Set.mem_singleton_iff] at ht <;>
+    subst ht
+  · exact contMDiffOn_id.congr fun _ _ ↦ by simp
+  · exact contMDiffOn_id.congr fun _ _ ↦ by simp
 
 end TauCeti.MapFiber.Atlas
 
@@ -1143,6 +1149,8 @@ def mapFiberAtlas :
     MapFiber.Atlas F (fun x : ManifoldTotalSpace F E ↦ ((homeomorph F E).symm x).proj) where
   trivAt b := (trivializationAt F E b).compHomeomorph (homeomorph F E).symm
   mem_baseSet_trivAt b := FiberBundle.mem_baseSet_trivializationAt F E b
+  charts := Set.range fun b ↦ (trivializationAt F E b).compHomeomorph (homeomorph F E).symm
+  trivAt_mem_charts b := Set.mem_range_self b
 
 theorem trivAt_mapFiberAtlas (b : B) :
     (mapFiberAtlas F E).trivAt b =
@@ -1205,13 +1213,10 @@ theorem coordChange_mapFiberAtlas (b b' x : B) :
 /-- **The atlas of a smooth fibre bundle is smooth.** The trivializations of a `C^n` fibre bundle,
 read on its charted total space, are `C^n` with `C^n` inverses. -/
 theorem isContMDiff_mapFiberAtlas [ContMDiffFiberBundle n F E IB IF] :
-    (mapFiberAtlas F E).IsContMDiff n IB IF (IB.prod IF) where
-  contMDiffOn_trivAt b := by
-    rw [trivAt_mapFiberAtlas]
-    exact contMDiffOn_trivialization (trivializationAt F E b)
-  contMDiffOn_trivAt_symm b := by
-    rw [trivAt_mapFiberAtlas]
-    exact contMDiffOn_trivialization_symm (trivializationAt F E b)
+    (mapFiberAtlas F E).IsContMDiff n IB IF (IB.prod IF) := by
+  refine ⟨?_, ?_⟩ <;> rintro _ ⟨b, rfl⟩
+  · exact contMDiffOn_trivialization (trivializationAt F E b)
+  · exact contMDiffOn_trivialization_symm (trivializationAt F E b)
 
 /-- The trivializations of a `C^n` fibre bundle, `n ≠ 0`, read on its charted total space, are
 differentiable with differentiable inverses. -/
