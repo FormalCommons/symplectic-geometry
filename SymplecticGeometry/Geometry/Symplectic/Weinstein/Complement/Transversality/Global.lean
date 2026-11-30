@@ -50,10 +50,10 @@ The proof of Lemma 14 adapts that of
 `SymplecticGeometry.RescaledUnitaryCharts.exists_isUniformlyTransverse`, starting from `s₀`
 instead of `0`: the colouring step `exists_eventually_forall_le_of_coloring`, now with cover
 radius `r₁`, the constants of `exists_coloring_iteration_constants` and the iteration
-`exists_forall_le_sub_sum_quadraticPeakSection_of_coloring`. The colouring step also passes on
-the bound on the `1`-jet of the correction. The coefficients at the centres of colour `j` have
-norm at most `δ j`, so the `1`-jet of `s₁ - s₀` is at most `∑ j, C * δ j ≤ b 0 ≤ η₀ / 2`, and
-the bound along the path follows from
+`exists_forall_le_sub_sum_of_coloring`. The colouring step also passes on the bound on the
+`1`-jet of the correction. The coefficients at the centres of colour `j` have norm at
+most `δ j`, so the `1`-jet of `s₁ - s₀` is at most `∑ j, C * δ j ≤ b 0 ≤ η₀ / 2`, and the bound
+along the path follows from
 `SymplecticGeometry.RescaledUnitaryCharts.abs_transversalityQuantity_add_sub_le_jetNorm`.
 
 ## References
@@ -237,15 +237,22 @@ theorem IsUniformlyTransverse.exists_isUniformlyTransverseDel [CompactSpace M] [
             ?_⟩
         rw [jetNorm_neg, dbarJetNorm_neg]
         exact ⟨hU.1, (D.dbarJetNorm_mono k _ y (by norm_num : 2 ≤ 3)).trans hU.2⟩
-      obtain ⟨w, hw, hlow⟩ := D.exists_forall_le_sub_sum_quadraticPeakSection_of_coloring
-        (D.delTransversalityQuantity k) col (u₀ := s₀ k) (e := fun j ↦ C₁ * δ j)
+      obtain ⟨w, hw, hlow⟩ := exists_forall_le_sub_sum_of_coloring (D.quadraticPeakSection k)
+        (D.delTransversalityQuantity k) (fun x ↦ (D.chart k x).symm '' closedBall 0 r₁)
+        (fun T ↦ ∀ x ∈ T, ∀ x' ∈ T, x ≠ x' → R ≤ rescaledDist I k x x') col (u₀ := s₀ k)
+        (e := fun j ↦ C₁ * δ j)
         (a := fun j ↦ δ j / Real.log (1 / δ j) ^ p / 4 - C₂ * δ j * Real.exp (-c₂ * R ^ 2))
         (fun j ↦ (hδ j).1) (fun j _ ↦ by linarith [hold' j C₁ (le_max_left _ _)])
-        (fun j hj ↦ hnew j (Nat.lt_ceil.1 (hj.trans_le hN))) hc
+        (fun j hj ↦ hnew j (Nat.lt_ceil.1 (hj.trans_le hN)))
+        (fun j _ x hx x' hx' hne ↦ hc x (Finset.mem_filter.1 hx).1 x' (Finset.mem_filter.1 hx').1
+          hne (Fin.ext ((Finset.mem_filter.1 hx).2.trans (Finset.mem_filter.1 hx').2.symm)))
         fun j hj T hT hsepT U hU w hw ↦
           have hw1 : ∀ x ∈ U, ‖w x‖ ≤ 1 := fun x hx ↦ (hw x hx).trans (hδ _).2.2
-          hcorr j hj T hT hsepT _ (fun y ↦ (hs U hU w hw1 y).1) fun y ↦ (hs U hU w hw1 y).2
-      refine ⟨w, ⟨fun x hx ↦ (hw x hx).trans (hδ _).2.2, fun y ↦ ?_⟩, hlow⟩
+          let ⟨w', hw', hT', hall⟩ := hcorr j hj T hT hsepT _ (fun y ↦ (hs U hU w hw1 y).1)
+            fun y ↦ (hs U hU w hw1 y).2
+          ⟨w', hw', fun x hx _ ⟨z, hz, hy⟩ ↦ hy ▸ hT' x hx z hz, hall⟩
+      refine ⟨w, ⟨fun x hx ↦ (hw x hx).trans (hδ _).2.2, fun y ↦ ?_⟩,
+        fun x hx z hz ↦ hlow x hx _ (Set.mem_image_of_mem _ hz)⟩
       -- Split the sum by colours; colour `j` has coefficients of norm at most `δ j`.
       rw [← Finset.sum_fiberwise_of_maps_to (g := fun x ↦ (col x : ℕ)) (t := Finset.range N)
         fun x _ ↦ Finset.mem_range.2 (col x).isLt]

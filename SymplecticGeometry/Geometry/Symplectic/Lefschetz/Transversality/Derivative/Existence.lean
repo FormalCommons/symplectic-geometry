@@ -50,10 +50,9 @@ cut-off quantity are bounded by
 
 The proof of the second adapts that of
 `SymplecticGeometry.IsUniformlyTransverse.exists_isUniformlyTransverseDel`, with the step over the
-colours given by
-`RescaledUnitaryCharts.exists_forall_le_sub_sum_quadraticPeakSection_of_coloring`. The constants
-are fixed in this order: the bound `B` on the jets of `s₀`, plus a margin of `1`; the radius
-`r₁` for `B`; the counting constant of the net of
+colours given by `SymplecticGeometry.exists_forall_le_sub_sum_of_coloring`. The constants are
+fixed in this order: the bound `B` on the jets of `s₀`, plus a margin of `1`; the radius `r₁`
+for `B`; the counting constant of the net of
 `SymplecticGeometry.RescaledUnitaryCharts.exists_eventually_forall_le_of_coloring` with cover
 radius `r₁`; the constants of the corrections; and those of
 `exists_coloring_iteration_constants`. The coefficients at the centres of colour `j`
@@ -357,12 +356,16 @@ theorem exists_forall_le_quotientDelCutQuantity_sub_snd [CompactSpace M] [T2Spac
                 Finset.sum_le_sum fun j _ ↦ (hj j).2
             _ ≤ b 0 * (k : ℝ) ^ (-1 / 2 : ℝ) := by
                 rw [← Finset.sum_mul]; gcongr
-      obtain ⟨w, hw, hlow⟩ := D.exists_forall_le_sub_sum_quadraticPeakSection_of_coloring
-        (fun u y ↦ D.quotientDelCutQuantity ε k (fun y ↦ ((s₀ k y).1, u y)) y) col
+      obtain ⟨w, hw, hlow⟩ := exists_forall_le_sub_sum_of_coloring (D.quadraticPeakSection k)
+        (fun u y ↦ D.quotientDelCutQuantity ε k (fun y ↦ ((s₀ k y).1, u y)) y)
+        (fun x ↦ (D.chart k x).symm '' closedBall 0 r₁)
+        (fun T ↦ ∀ x ∈ T, ∀ x' ∈ T, x ≠ x' → R ≤ rescaledDist I k x x') col
         (u₀ := fun y ↦ (s₀ k y).2) (e := fun j ↦ C₁ * δ j)
         (a := fun j ↦ δ j / Real.log (1 / δ j) ^ p - C₂ * δ j * Real.exp (-c₂ * R ^ 2))
         (fun j ↦ (hδ j).1) (fun j _ ↦ by linarith [hold' j C₁ (le_max_left _ _)])
-        (fun j hj ↦ hnew' j (Nat.lt_ceil.1 (hj.trans_le hN))) hc
+        (fun j hj ↦ hnew' j (Nat.lt_ceil.1 (hj.trans_le hN)))
+        (fun j _ x hx x' hx' hne ↦ hc x (Finset.mem_filter.1 hx).1 x' (Finset.mem_filter.1 hx').1
+          hne (Fin.ext ((Finset.mem_filter.1 hx).2.trans (Finset.mem_filter.1 hx').2.symm)))
         (fun j hj T hT hsepT U hU w hw ↦ by
           have hUb := hsplit U hU w hw
           have key := hcorr j hj T hT hsepT
@@ -372,7 +375,10 @@ theorem exists_forall_le_quotientDelCutQuantity_sub_snd [CompactSpace M] [T2Spac
             (fun y ↦ ⟨(hB₀k y).1.trans (by linarith [le_max_left B₀ B₀']),
               ((D.dbarJetNorm_mono k _ y (by norm_num : 2 ≤ 3)).trans (hB₀k y).2).trans
                 (by gcongr; linarith [le_max_left B₀ B₀'])⟩) (fun y ↦ ?_)
-          · simpa only [Pi.sub_apply, Finset.sum_apply] using key
+          · obtain ⟨w', hw', hT', hall⟩ := key
+            refine ⟨w', hw', fun x hx _ ⟨z, hz, hy⟩ ↦ hy ▸ ?_, fun y ↦ ?_⟩
+            · simpa only [Pi.sub_apply, Finset.sum_apply] using hT' x hx z hz
+            · simpa only [Pi.sub_apply, Finset.sum_apply] using hall y
           all_goals
             have hneg := D.contDiffAt_reading_and_dbarReading_neg (hsmk U w y)
             rw [sub_eq_add_neg]
@@ -386,7 +392,8 @@ theorem exists_forall_le_quotientDelCutQuantity_sub_snd [CompactSpace M] [T2Spac
                   (D.dbarJetNorm_mono k _ y (by norm_num : 2 ≤ 3)).trans (hUb y).2⟩)
             exact ⟨h1.trans (by linarith [le_max_right B₀ B₀', hb0'.1]),
               h2.trans (by gcongr <;> linarith [le_max_right B₀ B₀', hb0'.1])⟩)
-      refine ⟨w, ⟨fun x hx ↦ (hw x hx).trans (hδ _).2.2, fun y ↦ ?_⟩, hlow⟩
+      refine ⟨w, ⟨fun x hx ↦ (hw x hx).trans (hδ _).2.2, fun y ↦ ?_⟩,
+        fun x hx z hz ↦ hlow x hx _ (Set.mem_image_of_mem _ hz)⟩
       have := (hsplit S subset_rfl w hw y).1
       linarith [D.jetNorm_mono k (∑ x ∈ S, D.quadraticPeakSection k x (w x)) y
         (by norm_num : 2 ≤ 3)])
