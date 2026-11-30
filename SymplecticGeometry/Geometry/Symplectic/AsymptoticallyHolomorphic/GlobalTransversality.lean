@@ -64,6 +64,8 @@ Gaussian (`RescaledUnitaryCharts.reading_affinePeakSection`).
   colour `j`, where each colour can be corrected on any set of centres with a given property
   that the colour classes have. It rescales the coefficients of each colour by `δ j` and applies
   `exists_forall_le_sum_of_coloring`.
+* `Finset.forall_mem_filter_val_eq_of_forall_eq`: a relation that holds between distinct points
+  of the same colour holds between distinct points of each colour class.
 * `SymplecticGeometry.exists_coloring_iteration_constants`: the choice of the separation `R`,
   the sizes `δ j` and the lower bounds `b j` that make the iteration work when a correction of
   size `δ` gives `δ / log (1 / δ) ^ p / 4 - C₂ * δ * exp (-c₂ * R ^ 2)` and costs `C₁ * δ`,
@@ -467,6 +469,19 @@ theorem exists_forall_le_sub_sum_of_coloring {X Y V W : Type*} [AddCommGroup V]
   have := hlow x hx y hy
   rwa [hf] at this
 
+/-- If a relation `r` holds between any two distinct points of `S` of the same colour under
+`c : X → Fin N`, then it holds between any two distinct points of each colour class
+`S.filter fun x ↦ (c x : ℕ) = j`. This turns a colouring with separated colour classes into
+the hypothesis on the colour classes of `exists_forall_le_sub_sum_of_coloring`. -/
+theorem _root_.Finset.forall_mem_filter_val_eq_of_forall_eq {X : Type*} {N : ℕ} {S : Finset X}
+    {c : X → Fin N} {r : X → X → Prop}
+    (h : ∀ x ∈ S, ∀ x' ∈ S, x ≠ x' → c x = c x' → r x x') (j : ℕ) :
+    ∀ x ∈ S.filter (fun x ↦ (c x : ℕ) = j), ∀ x' ∈ S.filter (fun x ↦ (c x : ℕ) = j),
+      x ≠ x' → r x x' := by
+  intro x hx x' hx' hne
+  rw [Finset.mem_filter] at hx hx'
+  exact h x hx.1 x' hx'.1 hne (Fin.ext (hx.2.trans hx'.2.symm))
+
 /-- The bounds in `k` of a local correction. Let `0 < δ < 1`, let `p` be an exponent and
 `ρ₀ > 0`. Then for all large natural numbers `k`: `C * k ^ (-1 / 2) ≤ δ / log (1 / δ) ^ p`,
 `k₀ ≤ k`, `1 < k ^ (1 / 6)` and `1 < ρ₀ * √k`. -/
@@ -755,8 +770,7 @@ private theorem exists_forall_le_transversalityQuantity_of_coloring [∀ y, None
     (transversalityQuantity J α k) (fun x ↦ (D.chart k x).symm '' closedBall 0 1)
     (fun T ↦ ∀ x ∈ T, ∀ x' ∈ T, x ≠ x' → R ≤ rescaledDist I k x x') c (u₀ := 0)
     (e := fun j ↦ C₁ * δ j) hδ0 (fun j _ ↦ hold j) hnew
-    (fun j _ x hx x' hx' hne ↦ hsep x (Finset.mem_filter.1 hx).1 x' (Finset.mem_filter.1 hx').1
-      hne (Fin.ext ((Finset.mem_filter.1 hx).2.trans (Finset.mem_filter.1 hx').2.symm)))
+    (fun j _ ↦ Finset.forall_mem_filter_val_eq_of_forall_eq hsep j)
     (fun j hj T hT hsepT U hUS w hw ↦ by
       rw [zero_sub]
       obtain ⟨w', hw', hT', hall⟩ := hcorr j hj T hT hsepT _

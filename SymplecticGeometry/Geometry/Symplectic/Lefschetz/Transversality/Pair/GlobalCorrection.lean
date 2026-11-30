@@ -6,11 +6,10 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Symplectic.Lefschetz.Transversality.Pair.Basic
-public import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.PeakSection
+public import SymplecticGeometry.Geometry.Symplectic.Lefschetz.Transversality.Pair.LocalCorrection
 import SymplecticGeometry.Analysis.InnerProductSpace.PiL2
 import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.ChartChange
 import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.GlobalTransversality
-import SymplecticGeometry.Geometry.Symplectic.Lefschetz.Transversality.Pair.LocalCorrection
 
 /-!
 # Correcting one colour of a separated set for pairs of sections
@@ -80,9 +79,10 @@ from any point, for every `ρ ≥ 0`, whose distinct points are at rescaled dist
 `R ≥ 0`. Let `s` be a pair of sections of `PowerBundle P k` each of whose components `sⁱ` has
 readings that are `C²` and `∂̄` readings that are `C¹` at the centre of every chart, with
 `D.jetNorm k 2 sⁱ ≤ B` and `D.dbarJetNorm k 1 sⁱ ≤ B * k ^ (-1 / 2)` everywhere. Then there are
-coefficients `w x ∈ ℂ^(2 (n + 1))` of norm at most `δ` on `T` such that, for the pair `t` whose
-component `i` is `sⁱ - Σ_{x ∈ T} D.affinePeakSection k x (w x)ᵢ`, with
-`(w x)ᵢ = (w x (i, j))_j`, the quantity `pairTransversalityQuantity J α k t y` is
+coefficients `w x ∈ ℂ^(2 (n + 1))` of norm at most `δ` on `T` such that, for the pair
+`t = s - Σ_{x ∈ T} D.affinePeakSectionPair k x (w x)`, whose component `i` is
+`sⁱ - Σ_{x ∈ T} D.affinePeakSection k x (w x)ᵢ` with `(w x)ᵢ = (w x (i, j))_j`, the quantity
+`pairTransversalityQuantity J α k t y` is
 * at least `ε / 8 - C₂ * δ * exp (-c₂ * R ^ 2)` at `y = (D.chart k x).symm z`, for `x ∈ T` and
   `‖z‖ ≤ 1`;
 * at least the same quantity for `s` minus `C₁ * δ`, at every point `y`. -/
@@ -108,14 +108,11 @@ theorem exists_correction_pair_of_separated [FiniteDimensional ℝ E] [T2Space M
         ∃ w : M → EuclideanSpace ℂ (Fin 2 × Option ι), (∀ x ∈ T, ‖w x‖ ≤ δ) ∧
           (∀ x ∈ T, ∀ z ∈ closedBall (0 : StdSpace ι) 1,
             δ / Real.log (1 / δ) ^ p / 8 - C₂ * δ * Real.exp (-c₂ * R ^ 2) ≤
-              pairTransversalityQuantity J α k (s - fun y ↦
-                (∑ x' ∈ T, D.affinePeakSection k x' (WithLp.toLp 2 fun j ↦ w x' (0, j)) y,
-                  ∑ x' ∈ T, D.affinePeakSection k x' (WithLp.toLp 2 fun j ↦ w x' (1, j)) y))
+              pairTransversalityQuantity J α k (s - ∑ x' ∈ T, D.affinePeakSectionPair k x' (w x'))
                 ((D.chart k x).symm z)) ∧
           ∀ y : M, pairTransversalityQuantity J α k s y - C₁ * δ ≤
-            pairTransversalityQuantity J α k (s - fun y ↦
-              (∑ x' ∈ T, D.affinePeakSection k x' (WithLp.toLp 2 fun j ↦ w x' (0, j)) y,
-                ∑ x' ∈ T, D.affinePeakSection k x' (WithLp.toLp 2 fun j ↦ w x' (1, j)) y)) y := by
+            pairTransversalityQuantity J α k (s - ∑ x' ∈ T, D.affinePeakSectionPair k x' (w x'))
+              y := by
   classical
   obtain ⟨B', HB'⟩ := D.exists_forall_jetNormAt_le_of_forall_jetNorm_le hg hJ hα hρ₀ 1 B
   obtain ⟨p, hp, δ₀, hδ₀, H⟩ := D.exists_local_correction_pair hg hα hρ₀ B'
@@ -133,23 +130,6 @@ theorem exists_correction_pair_of_separated [FiniteDimensional ℝ E] [T2Space M
     fun w ↦ WithLp.toLp 2 fun j ↦ w (0, j)
   set c₁ : EuclideanSpace ℂ (Fin 2 × Option ι) → EuclideanSpace ℂ (Option ι) :=
     fun w ↦ WithLp.toLp 2 fun j ↦ w (1, j)
-  -- The correction of both components at one centre, and the components of a sum of them.
-  set f : M → EuclideanSpace ℂ (Fin 2 × Option ι) → Π y, PowerBundle P k y × PowerBundle P k y :=
-    fun x w y ↦ (D.affinePeakSection k x (c₀ w) y, D.affinePeakSection k x (c₁ w) y) with hf
-  have hsum_fst (U : Finset M) (w : M → EuclideanSpace ℂ (Fin 2 × Option ι)) :
-      (fun y ↦ ((∑ x ∈ U, f x (w x)) y).1) = ∑ x ∈ U, D.affinePeakSection k x (c₀ (w x)) := by
-    funext y; simp [hf, Finset.sum_apply, Prod.fst_sum]
-  have hsum_snd (U : Finset M) (w : M → EuclideanSpace ℂ (Fin 2 × Option ι)) :
-      (fun y ↦ ((∑ x ∈ U, f x (w x)) y).2) = ∑ x ∈ U, D.affinePeakSection k x (c₁ (w x)) := by
-    funext y; simp [hf, Finset.sum_apply, Prod.snd_sum]
-  have hsum_eq (U : Finset M) (w : M → EuclideanSpace ℂ (Fin 2 × Option ι)) :
-      ∑ x ∈ U, f x (w x) = fun y ↦
-        (∑ x ∈ U, D.affinePeakSection k x (c₀ (w x)) y,
-          ∑ x ∈ U, D.affinePeakSection k x (c₁ (w x)) y) := by
-    funext y
-    ext
-    · simpa [Finset.sum_apply] using congr_fun (hsum_fst U w) y
-    · simpa [Finset.sum_apply] using congr_fun (hsum_snd U w) y
   -- Smoothness of sections whose reading at the centre is `C²`, as maps into the total space.
   have hmd {u : Π y, PowerBundle P k y} {y : M} (hu : ContDiffAt ℝ 2 (D.reading k y u) 0) :
       MDifferentiableAt I (I.prod 𝓘(ℝ, PowerModel k))
@@ -158,7 +138,8 @@ theorem exists_correction_pair_of_separated [FiniteDimensional ℝ E] [T2Space M
   have hneg {u : Π y, PowerBundle P k y × PowerBundle P k y} :
       (fun y ↦ ((-u) y).1) = -(fun y ↦ (u y).1) ∧ (fun y ↦ ((-u) y).2) = -(fun y ↦ (u y).2) :=
     ⟨by funext y; simp, by funext y; simp⟩
-  obtain ⟨w, hw, hnear, hall⟩ := exists_forall_le_sub_sum_of_forall_le_sub f
+  obtain ⟨w, hw, hnear, hall⟩ := exists_forall_le_sub_sum_of_forall_le_sub
+    (D.affinePeakSectionPair k)
     (pairTransversalityQuantity J α k)
     (fun t y ↦ max (D.jetNorm k 1 (fun y ↦ (t y).1) y) (D.jetNorm k 1 (fun y ↦ (t y).2) y))
     (fun y u ↦ ContDiffAt ℝ 2 (D.reading k y fun y ↦ (u y).1) 0 ∧
@@ -176,14 +157,14 @@ theorem exists_correction_pair_of_separated [FiniteDimensional ℝ E] [T2Space M
       linarith [(abs_le.1 h).1])
     (fun y ↦ ⟨(hs₁ y).1, (hs₂ y).1⟩)
     (fun x w _ y _ ↦ ⟨by
-      rw [show (fun y ↦ ((s - f x w) y).1) = (fun y ↦ (s y).1) -
-        D.affinePeakSection k x (c₀ w) by funext y; simp [hf], reading_sub]
+      rw [show (fun y ↦ ((s - D.affinePeakSectionPair k x w) y).1) = (fun y ↦ (s y).1) -
+        D.affinePeakSection k x (c₀ w) by funext y; simp [c₀], reading_sub]
       exact (hs₁ y).1.sub ((hsm₁ x y _).1.of_le (by simp)), by
-      rw [show (fun y ↦ ((s - f x w) y).2) = (fun y ↦ (s y).2) -
-        D.affinePeakSection k x (c₁ w) by funext y; simp [hf], reading_sub]
+      rw [show (fun y ↦ ((s - D.affinePeakSectionPair k x w) y).2) = (fun y ↦ (s y).2) -
+        D.affinePeakSection k x (c₁ w) by funext y; simp [c₁], reading_sub]
       exact (hs₂ y).1.sub ((hsm₁ x y _).1.of_le (by simp))⟩)
-    (fun U _ w _ y ↦ ⟨by rw [hsum_fst]; exact (hsm U _ y).1.of_le (by simp),
-      by rw [hsum_snd]; exact (hsm U _ y).1.of_le (by simp)⟩)
+    (fun U _ w _ y ↦ ⟨by rw [fst_sum_affinePeakSectionPair]; exact (hsm U _ y).1.of_le (by simp),
+      by rw [snd_sum_affinePeakSectionPair]; exact (hsm U _ y).1.of_le (by simp)⟩)
     (fun x ↦
       have ⟨w, hw, hwQ⟩ := hloc x s (hhyp _ hs₁ hsB₁ x) (hhyp _ hs₂ hsB₂ x)
       ⟨w, hw, by rintro _ ⟨z, hz, rfl⟩; exact hwQ z hz⟩)
@@ -191,22 +172,22 @@ theorem exists_correction_pair_of_separated [FiniteDimensional ℝ E] [T2Space M
       obtain ⟨z, hz, rfl⟩ := hy
       have hz1 : z ∈ ball (0 : StdSpace ι) (11 / 10) :=
         mem_ball_zero_iff.2 ((mem_closedBall_zero_iff.1 hz).trans_lt (by norm_num))
-      rw [hsum_fst, hsum_snd]
+      rw [fst_sum_affinePeakSectionPair, snd_sum_affinePeakSectionPair]
       exact max_le
         (htail T R hR hT hsep x hx _ (hdist x z hz1) δ (c₀ ∘ w) hδ.le fun x' _ ↦
           (EuclideanSpace.norm_toLp_apply_mk_le (w x') 0).trans (hw x'))
         (htail T R hR hT hsep x hx _ (hdist x z hz1) δ (c₁ ∘ w) hδ.le fun x' _ ↦
           (EuclideanSpace.norm_toLp_apply_mk_le (w x') 1).trans (hw x')))
     (fun w hw y ↦ by
-      rw [hsum_fst, hsum_snd]
+      rw [fst_sum_affinePeakSectionPair, snd_sum_affinePeakSectionPair]
       exact max_le
         (hsum y T (hT y) δ (c₀ ∘ w) hδ.le fun x _ ↦
           (EuclideanSpace.norm_toLp_apply_mk_le (w x) 0).trans (hw x)).1
         (hsum y T (hT y) δ (c₁ ∘ w) hδ.le fun x _ ↦
           (EuclideanSpace.norm_toLp_apply_mk_le (w x) 1).trans (hw x)).1)
-  rw [hsum_eq] at hnear hall
   exact ⟨w, fun x _ ↦ hw x, fun x hx z hz ↦ by
-    simpa using hnear x hx _ (Set.mem_image_of_mem _ hz), fun y ↦ by simpa using hall y⟩
+    simpa using hnear x hx _ (Set.mem_image_of_mem _ hz),
+    fun y ↦ by simpa using hall y⟩
 
 end RescaledUnitaryCharts
 

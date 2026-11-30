@@ -27,6 +27,13 @@ component, by small affine combinations of peak sections `D.affinePeakSection k 
 pair transversality quantity `SymplecticGeometry.pairTransversalityQuantity` is bounded below by
 a multiple of `δ / log (1 / δ) ^ p` on the image of the closed unit ball.
 
+## Main definitions
+
+* `SymplecticGeometry.RescaledUnitaryCharts.affinePeakSectionPair`: the pair whose two components
+  are the affine combinations of peak sections at `x` with the two halves of `w`, and
+  `sum_affinePeakSectionPair`, which computes its sums over a finite set of centres component by
+  component.
+
 ## Main results
 
 * `SymplecticGeometry.RescaledUnitaryCharts.exists_local_correction_pair`: the rank-two form of
@@ -74,14 +81,67 @@ variable {E H M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [Topological
   {α : SmoothForm (I.prod (𝓡 1)) (ManifoldTotalSpace Circle P) ℝ 1} {k₀ : ℕ} {ρ₀ : ℝ}
   (D : RescaledUnitaryCharts P σ J α ι k₀ ρ₀)
 
+/-! ### The correction of both components of a pair -/
+
+/-- The **correction of a pair by affine peak sections** at `x`: for coefficients
+`w ∈ ℂ^(2 (n + 1))`, indexed by `Fin 2 × Option ι`, the pair of sections of `PowerBundle P k`
+whose component `i` is `D.affinePeakSection k x wᵢ`, with `wᵢ = (w (i, j))_j`. -/
+noncomputable def affinePeakSectionPair (k : ℕ) (x : M)
+    (w : EuclideanSpace ℂ (Fin 2 × Option ι)) : Π y, PowerBundle P k y × PowerBundle P k y :=
+  fun y ↦ (D.affinePeakSection k x (WithLp.toLp 2 fun j ↦ w (0, j)) y,
+    D.affinePeakSection k x (WithLp.toLp 2 fun j ↦ w (1, j)) y)
+
+theorem affinePeakSectionPair_def (k : ℕ) (x : M) (w : EuclideanSpace ℂ (Fin 2 × Option ι)) :
+    D.affinePeakSectionPair k x w = fun y ↦
+      (D.affinePeakSection k x (WithLp.toLp 2 fun j ↦ w (0, j)) y,
+        D.affinePeakSection k x (WithLp.toLp 2 fun j ↦ w (1, j)) y) :=
+  (rfl)
+
+@[simp]
+theorem affinePeakSectionPair_apply (k : ℕ) (x : M) (w : EuclideanSpace ℂ (Fin 2 × Option ι))
+    (y : M) :
+    D.affinePeakSectionPair k x w y =
+      (D.affinePeakSection k x (WithLp.toLp 2 fun j ↦ w (0, j)) y,
+        D.affinePeakSection k x (WithLp.toLp 2 fun j ↦ w (1, j)) y) := by
+  rw [affinePeakSectionPair_def]
+
+/-- A sum of corrections of pairs is the pair of the sums of the corrections of each
+component. -/
+theorem sum_affinePeakSectionPair (k : ℕ) (U : Finset M)
+    (w : M → EuclideanSpace ℂ (Fin 2 × Option ι)) :
+    ∑ x ∈ U, D.affinePeakSectionPair k x (w x) = fun y ↦
+      (∑ x ∈ U, D.affinePeakSection k x (WithLp.toLp 2 fun j ↦ w x (0, j)) y,
+        ∑ x ∈ U, D.affinePeakSection k x (WithLp.toLp 2 fun j ↦ w x (1, j)) y) := by
+  funext y
+  ext <;> simp [Finset.sum_apply, Prod.fst_sum, Prod.snd_sum]
+
+/-- The first component of a sum of corrections of pairs is the sum of the corrections of the
+first components. -/
+theorem fst_sum_affinePeakSectionPair (k : ℕ) (U : Finset M)
+    (w : M → EuclideanSpace ℂ (Fin 2 × Option ι)) :
+    (fun y ↦ ((∑ x ∈ U, D.affinePeakSectionPair k x (w x)) y).1) =
+      ∑ x ∈ U, D.affinePeakSection k x (WithLp.toLp 2 fun j ↦ w x (0, j)) := by
+  funext y
+  simp [Finset.sum_apply, Prod.fst_sum]
+
+/-- The second component of a sum of corrections of pairs is the sum of the corrections of the
+second components. -/
+theorem snd_sum_affinePeakSectionPair (k : ℕ) (U : Finset M)
+    (w : M → EuclideanSpace ℂ (Fin 2 × Option ι)) :
+    (fun y ↦ ((∑ x ∈ U, D.affinePeakSectionPair k x (w x)) y).2) =
+      ∑ x ∈ U, D.affinePeakSection k x (WithLp.toLp 2 fun j ↦ w x (1, j)) := by
+  funext y
+  simp [Finset.sum_apply, Prod.snd_sum]
+
 /-- **The local correction for pairs.** Let the metric of `M` be `g(u, w) = σ(u, J w)`, let `α`
 be a connection form and `ρ₀ > 0`. For every bound `B` there are an exponent `p > 0` and
 `δ₀ > 0` such that, for `0 < δ < δ₀` and `ε = δ / log (1 / δ) ^ p`, the following holds for all
 large `k`, every centre `x` and every pair `s` of sections of `PowerBundle P k` whose two
 components have readings in the chart at `x` that are, at each point of the ball of radius
 `11 / 10`, `C²` with `2`-jet norm at most `B`, and whose `∂̄` readings have `1`-jet norm at most
-`B * k ^ (-1 / 2)` there. Some `w ∈ ℂ^(2 (n + 1))` with `‖w‖ ≤ δ` makes the pair `t` whose
-component `i` is `sⁱ - D.affinePeakSection k x wᵢ`, for `wᵢ = (w (i, j))_j`, satisfy
+`B * k ^ (-1 / 2)` there. Some `w ∈ ℂ^(2 (n + 1))` with `‖w‖ ≤ δ` makes the pair
+`t = s - D.affinePeakSectionPair k x w`, whose component `i` is
+`sⁱ - D.affinePeakSection k x wᵢ` for `wᵢ = (w (i, j))_j`, satisfy
 `ε / 8 ≤ pairTransversalityQuantity J α k t y` at `y = (D.chart k x).symm z` for every `z` of
 the closed unit ball. -/
 theorem exists_local_correction_pair [I.Boundaryless]
@@ -101,9 +161,7 @@ theorem exists_local_correction_pair [I.Boundaryless]
         ∃ w : EuclideanSpace ℂ (Fin 2 × Option ι), ‖w‖ ≤ δ ∧
           ∀ z ∈ closedBall (0 : StdSpace ι) 1,
             δ / Real.log (1 / δ) ^ p / 8 ≤
-              pairTransversalityQuantity J α k (s - fun y ↦
-                (D.affinePeakSection k x (WithLp.toLp 2 fun j ↦ w (0, j)) y,
-                  D.affinePeakSection k x (WithLp.toLp 2 fun j ↦ w (1, j)) y))
+              pairTransversalityQuantity J α k (s - D.affinePeakSectionPair k x w)
                 ((D.chart k x).symm z) := by
   obtain ⟨A, C, hC⟩ := D.exists_forall_norm_reading_div_peakFunction_le hρ₀ B
   obtain ⟨p, hp, δ₀, hδ₀, H⟩ :=
@@ -168,9 +226,7 @@ theorem exists_local_correction_pair [I.Boundaryless]
   have he₂ := D.reading_sub_affinePeakSection_eventuallyEq hk x (fun y ↦ (s y).2)
     (WithLp.toLp 2 fun j ↦ w (1, j)) (hz1.trans_lt hkρ) (hz1.trans_lt hk6)
   -- The components of the corrected pair, and its corrected quotient.
-  set c : Π y, PowerBundle P k y × PowerBundle P k y := fun y ↦
-    (D.affinePeakSection k x (WithLp.toLp 2 fun j ↦ w (0, j)) y,
-      D.affinePeakSection k x (WithLp.toLp 2 fun j ↦ w (1, j)) y) with hc
+  set c := D.affinePeakSectionPair k x w with hc
   have hc₁ : (fun y ↦ ((s - c) y).1) =
       (fun y ↦ (s y).1) - D.affinePeakSection k x (WithLp.toLp 2 fun j ↦ w (0, j)) := by
     funext y; simp [hc]

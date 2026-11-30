@@ -280,15 +280,14 @@ theorem exists_shapeFoliation_cylinder {γ : ℝ} (hγ : 0 < γ) :
   -- Past `u₁`, both `if`s of the leaf take their second branch.
   have htop : ∀ u, u₁ ≤ u → ∀ R, ρ u R =
       smoothedMin w (max δ (leafOverR ψ δ (5 * δ / 4) u₃' u R))
-        (cylinderCurve w_Q c V Q (fun u R ↦
-          P (R - smoothedMax w_R (R₀ u) (ψ u (5 * δ / 4) - a)) +
-          S (R - smoothedMax w_R C_L (smoothedMax w_R (R₀ u) (ψ u (5 * δ / 4) - a) + a +
-            6 * δ / 5))) u R) := fun u hu R ↦ by
+        (cylinderCurve w_Q c V Q (cylinderProfile P S
+          (fun u ↦ smoothedMax w_R (R₀ u) (ψ u (5 * δ / 4) - a))
+          (fun u ↦ smoothedMax w_R C_L
+            (smoothedMax w_R (R₀ u) (ψ u (5 * δ / 4) - a) + a + 6 * δ / 5))) u R) := fun u hu R ↦ by
     have h₁ : -64 * δ ^ 2 + η < u := by linarith [huB.1, hu₁.1]
     have h₂ : -64 * δ ^ 2 + η / 2 < u := by linarith
     simp only [ρ]
-    rw [assembledCylinderLeaf_of_lt h₁, cylinderCurve_cylinderBendRadius_of_lt w_Q c V Q P S h₂,
-      cylinderProfile_def]
+    rw [assembledCylinderLeaf_of_lt h₁, cylinderCurve_cylinderBendRadius_of_lt w_Q c V Q P S h₂]
   refine ⟨u₄, hu₄, by linarith, η / 3, by positivity, σ, hσ, ρ, T,
     ?_, fun u hu R hR ↦ ⟨?_, ?_, ?_⟩, hTs, hρT, hT, fun u hu R hR ↦ ?_,
     fun u hu R hR h ↦ ?_, ⟨u₁, hu₁.2, fun u hu R hR ↦ ?_⟩, ?_⟩

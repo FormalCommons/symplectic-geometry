@@ -104,7 +104,7 @@ theorem deriv_assembledCylinderLeaf_nonneg_of_cylinderLeafData (hδ : 0 < δ)
       (monotone_of_deriv_eqOn_Iic_of_monotone_deriv (hQ.differentiable (by simp)) hQ0 hQ') hPm
       hSm
   · -- Past it, the leaves of the data.
-    rw [assembledCylinderLeaf_eq_of_lt hu', cylinderProfile_def]
+    rw [assembledCylinderLeaf_eq_of_lt hu']
     exact deriv_smoothedMin_max_leafOverR_nonneg_of_cylinderLeafData (C_L := C_L) hδ hχ hu₃'
       hu₄ hu₄₂ hψ₁ hψ₂ hψ₅ hψ₆ hkeep hη hwδ hw_Q hw_Qw hw_R hu_T hQ hQ' hQ0 hP hPm hPa hS hS0 hSm
       hR₀ hR₀eq hc hcδ hV hVI ⟨hu', hu.2⟩ R
@@ -163,19 +163,21 @@ theorem deriv_assembledCylinderLeaf_left_neg_of_cylinderLeafData {r₀ v : ℝ}
   have hRsm := monotone_cylinderSlopeStepRadius (C_L := C_L) (δ := δ) hRpm
   -- The lower form decreases in `u` up to `u₀ + η`.
   have hlow : u ≤ -64 * δ ^ 2 + η → deriv (fun u' ↦ smoothedMin w (√(R ^ 2 - u') / 8)
-      (cylinderCurve w_Q c V Q (fun u R ↦
-        P (R - cylinderBendRadius R₀ ψ (5 * δ / 4) a w_R (-64 * δ ^ 2 + η / 2) u) +
-        S (R - cylinderSlopeStepRadius R₀ ψ (5 * δ / 4) a w_R (-64 * δ ^ 2 + η / 2) C_L δ u)) u' R))
+      (cylinderCurve w_Q c V Q (cylinderProfile P S
+        (cylinderBendRadius R₀ ψ (5 * δ / 4) a w_R (-64 * δ ^ 2 + η / 2))
+        (cylinderSlopeStepRadius R₀ ψ (5 * δ / 4) a w_R (-64 * δ ^ 2 + η / 2) C_L δ)) u' R))
           u < 0 :=
-    fun hu' ↦ deriv_smoothedMin_sqrt_sq_sub_div_eight_cylinderCurve_neg (by nlinarith [hη₃₂]) R
-      (hP.differentiable (by simp)) (hS.differentiable (by simp)) hPm hSm
-      ((hRp.differentiable (by simp)) u) ((hRs.differentiable (by simp)) u) hRpm hRsm
-      ((hV.differentiable (by simp)) u) (hc' u) (hV' u)
+    fun hu' ↦ by
+      simpa only [cylinderProfile_def] using
+        deriv_smoothedMin_sqrt_sq_sub_div_eight_cylinderCurve_neg (by nlinarith [hη₃₂]) R
+          (hP.differentiable (by simp)) (hS.differentiable (by simp)) hPm hSm
+          ((hRp.differentiable (by simp)) u) ((hRs.differentiable (by simp)) u) hRpm hRsm
+          ((hV.differentiable (by simp)) u) (hc' u) (hV' u)
   rcases lt_trichotomy u (-64 * δ ^ 2 + η) with hlt | heq | hgt
   · -- Before the switch, the lower form.
     refine lt_of_eq_of_lt (EventuallyEq.deriv_eq ?_) (hlow hlt.le)
     filter_upwards [eventually_lt_nhds hlt] with u' hu'
-    rw [assembledCylinderLeaf_of_le hu'.le, cylinderProfile_def]
+    rw [assembledCylinderLeaf_of_le hu'.le]
   · -- At the switch, the curve or the lower form, pulled back along `u' ↦ (u', R)`.
     have hemb := (Continuous.prodMk_left R).tendsto' u (-64 * δ ^ 2 + η, R) (by rw [heq])
     rcases assembledCylinderLeaf_eventuallyEq_or (ψ := ψ) (rₐ := 5 * δ / 4)
@@ -194,14 +196,15 @@ theorem deriv_assembledCylinderLeaf_left_neg_of_cylinderLeafData {r₀ v : ℝ}
             (hS.differentiable (by simp) _) ((hRp.differentiable (by simp)) u)
             ((hRs.differentiable (by simp)) u))
           (antitone_cylinderProfile hPm hSm hRpm hRsm R).deriv_nonpos (hc' u) (hV' u))
-    · exact lt_of_eq_of_lt (EventuallyEq.deriv_eq (hemb.eventually h)) (hlow heq.le)
+    · rw [← cylinderProfile_def P S] at h
+      exact lt_of_eq_of_lt (EventuallyEq.deriv_eq (hemb.eventually h)) (hlow heq.le)
   · -- Past the switch, the leaves of the data.
     refine lt_of_eq_of_lt (EventuallyEq.deriv_eq ?_)
       (deriv_smoothedMin_max_leafOverR_left_neg_of_cylinderLeafData (C_L := C_L) hδ hχ hu₃'1
         hu₄ hu₄₂ hψ₁ hψ₂ hψ₃ hψ₄ hψ₅ hψ₆ hkeep hη hwδ hw_Q hw_Qw hw_R hu_T hQ hP hPm hPa hS hS0
         hSm hR₀ hR₀m hR₀eq hc hc' hcδ hV hVI hV' ⟨hgt, hu.2⟩ R)
     filter_upwards [eventually_gt_nhds hgt] with u' hu'
-    rw [assembledCylinderLeaf_of_lt hu', cylinderProfile_def]
+    rw [assembledCylinderLeaf_of_lt hu']
 
 end SymplecticGeometry
 

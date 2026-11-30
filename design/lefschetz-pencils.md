@@ -166,11 +166,11 @@ $s$ is replaced by the holomorphic model, following Donaldson
 [Donaldson1999] and the sketch after Theorem 7.4.12 of [McDuffSalamon2017]:
 
 - at a base point $b$, in a Darboux chart for $\omega$ whose differential at
-  $b$ is complex-linear (Tau Ceti's
-  `TauCeti.SmoothTwoForm.IsSymplectic.exists_standardDarbouxChart` with
-  a unitary correction), $s$ is interpolated by a cut-off to its
-  complex-linear part at $b$, and $J$ to $J_0$; the pencil is then
-  $[z_1:z_2]$ on a ball;
+  $b$ is complex-linear (the rescaled unitary chart `D.chart k b` of
+  *Asymptotically holomorphic sections*), $s$ is interpolated by a cut-off
+  to its complex-linear part at $b$, and $J$ to $J_0$; the pencil is then
+  $[z_1:z_2]$ on a ball, up to a projective transformation of
+  $\mathbb CP^1$;
 - at a critical point $p$, $f$ is interpolated to its holomorphic quadratic
   part, which is nondegenerate by condition 3, hence $z_1^2+z_2^2$ after a
   complex-linear change of coordinates, and $J$ to $J_0$;
@@ -178,9 +178,12 @@ $s$ is replaced by the holomorphic model, following Donaldson
   $[1:0]$, by adding to $f$, near each critical point, a small constant
   times a cut-off.
 
-The cut-off regions have $g_k$-radius bounded below, so all errors are
-$O(k^{-1/2})$ and conditions 1–3 survive with $\eta/2$; tameness of the new
-$J$ and the symplectic vertical spaces follow from the dominant-part lemma.
+The cut-off regions have a fixed small $g_k$-radius $r$, so the changes are
+small in $C^1$, and in $C^2$ near the critical points, once $r$ is small and
+$k$ large; conditions 1 and 2 survive with $\eta/2$. The new $J$ is
+compatible, by Tau Ceti's extension of compatible structures, and the
+vertical spaces are symplectic by the dominant-part lemma (see
+`Perturbation/` below).
 
 ### The blowup at the base points
 
@@ -269,7 +272,7 @@ and `TauCeti.eulerChar_complexProjectiveSpace`.
 | `Geometry/Symplectic/Lefschetz/Transversality/Pair.lean` | conditions 1 and 2 | 5 |
 | `Geometry/Symplectic/Lefschetz/Transversality/Derivative/` | condition 3 and its consequences | 6 |
 | `Analysis/Complex/QuotientDel/` | the local estimate for condition 3 | 6 |
-| `Geometry/Symplectic/Lefschetz/Perturbation.lean` | the local models near base and critical points; distinct critical values | 7 |
+| `Geometry/Symplectic/Lefschetz/Perturbation/` | the pencil map; the local models near base and critical points; distinct critical values | 7 |
 | `Geometry/Symplectic/Lefschetz/FiberClosure.lean` | the pencil on $M$: base points, fibre closures, genus | 8 |
 | `Geometry/Symplectic/Lefschetz/Pencil.lean` | the fibration on the blowup, the count of singular fibres, the milestone | 9 |
 
@@ -698,7 +701,7 @@ swap, the denominators; the second keeps the first by
 `exists_abs_quotientDelCutQuantity_add_sub_le_jetNorm`, since its corrections have
 `2`-jet norm at most `∑ j, C₁ * δ j`, which the constants make small. Both
 keep conditions 1 and 2 with half their constant, by
-`IsUniformlyTransversePair.add_of_jetNorm_le` and
+`IsUniformlyTransversePair.sub_of_jetNorm_le` and
 `IsUniformlyTransverse.sub_of_jetNorm_le`, as `Pair/Existence.lean` keeps
 condition 2 while it corrects condition 1:
 
@@ -803,13 +806,325 @@ modifies, and adds no lemma for it here.
 and 25i have no issues yet; the issues of 6b, 6e and 6f wait for theirs
 once #3549 is split.
 
-### `Geometry/Symplectic/Lefschetz/Perturbation.lean`
+### `Geometry/Symplectic/Lefschetz/Perturbation/`
 
-- The local modifications of *Decisions*, near base points and critical
-  points, and the separation of critical values; the result is a section
-  $s_k$ and a tame $J_k$ for which `[s⁰ : s¹]` is an `IsLefschetzPencil`
-  with base set $s_k^{-1}(0)$, of cardinality $k^2m$, and whose model
-  charts at the base points are Darboux charts.
+Issue 7: from the pair of `Transversality/Derivative/` to a Lefschetz
+pencil on $M$. Five steps, 7a–7e, in the namespace `SymplecticGeometry`, in
+the setting of `Transversality/Derivative/`; from 7c on `ι = Fin 2`, so that
+the charts take values in `StdSpace (Fin 2)`, which Tau Ceti's
+`TauCeti.complexToRealEuclidean` identifies with `Fin 2 → ℂ`, complex-linearly
+for `stdComplexStructure`.
+
+**The plan.** Start from `s₀` of `exists_isUniformlyTransverseQuotientDel`,
+with constants `η` (conditions 1 and 2) and `η'` (condition 3). Fix a radius
+`r ≤ 1` in the rescaled charts, chosen small after `η`, `η'` and the jet
+bounds of `s₀`. For `k` large:
+
+1. at each zero `b` of `s₀ k`, both components are changed on the ball of
+   radius `r` of `D.chart k b` so that, on the ball of radius `r / 2`, their
+   readings are their complex-linear parts at `0` times the Gaussian;
+2. at each critical point `a` of the quotient, in the region of `a` (where
+   `‖s‖ ≤ 2 * ‖s⁰‖`, or its swap), the numerator is changed on the ball of
+   radius `r` of `D.chart k a` so that, on the ball of radius `r / 2`, the
+   quotient read in the chart is `f(a) + c_a + Q_a`, with `Q_a` its
+   holomorphic quadratic part at `0` and `c_a` a small constant that makes the
+   critical values distinct and different from `[1:0]` and `[0:1]`;
+3. `J` is replaced by a structure `J'` compatible with `ω` which, on the
+   balls of radius `r / 4`, is the pull-back of `stdComplexStructure` by the
+   chart: Tau Ceti's `TauCeti.SmoothTwoForm.Compatible.exists_compatible_eqOn`
+   (`Geometry/Symplectic/Manifold/AlmostComplex/Extension.lean`), with the
+   chart pull-backs as the local field, which is compatible because the
+   charts pull `stdForm` back to `2π k ω` (`RescaledUnitaryCharts.eval₂_eq`).
+
+No estimate enters `J'`: it is compatible, hence tames `ω`, by construction,
+and the pencil's fields that involve the form, `isNondegenerate_ker`,
+are proved with the original `J`, for which the quotient's `∂` dominates its
+`∂̄` at every regular point. So no interpolation of `J` to `J₀`, and no use
+of `LinearAlgebra/Complex/DominantLinearPart/` for tameness, is needed. The
+Darboux chart at a base point is `D.chart k b` itself, which pulls `stdForm`
+back to `2π k ω` and reads `J` as `stdComplexStructure` at `0`
+(`chartPushforward_zero`); no other Darboux lemma, and no unitary correction,
+is needed. Condition 3 is not kept: it serves only, through 6g, to locate the
+critical points and to give `∂ f` its lower bound near them, so
+`exists_isUniformlyTransverseQuotientDel_add_of_jetNorm_le` is not used.
+Conditions 1 and 2 are kept, with `η / 2`, by
+`IsUniformlyTransversePair.add_of_jetNorm_le` and
+`IsUniformlyTransverse.add_of_jetNorm_le`, which need only differentiability
+and a `1`-jet bound of the change. The reparametrisation
+`LefschetzModel.exists_openPartialHomeomorph_apply_add_quadric` is not needed
+either: the constant `c_a` is put into the model before the normal form is
+taken.
+
+The changes have size `O(r) + O(k ^ (-1/2) / r) + O(|c_a| / r ^ 2)` in
+`C²` near the critical points and `O(r) + O(k ^ (-1/2))` in `C¹` near the base
+points, small once `r` is small, then `|c_a|` small, then `k` large. They are
+not `O(k ^ (-1/2))`: the new pair is not asymptotically holomorphic, so the
+result states it as `s₀` plus a change that is small in these norms, which is
+what issue 8 uses.
+
+**The pencil map** (7a, `Perturbation/PencilMap.lean`). For
+`s : Π y, PowerBundle P k y × PowerBundle P k y`, `pencilMap k s : M → ℙ ℂ (Fin 2 → ℂ)`
+is `[⟪e, (s y).1⟫ : ⟪e, (s y).2⟫]` for `e` the first nonzero component of
+`s y`, and `[1:0]` where `s y = 0`; the fibres are complex lines, so any
+nonzero `e` of the fibre gives the same point. API: `pencilMap_def`;
+`pencilMap_eq_mk_inner` (any nonzero `e`); `pencilMap_mem_affineOpen` and
+`affineChart_pencilMap` (where `(s y).1 ≠ 0`, `affineChart 0` of it is
+`pencilQuotient k s y`), and the same for `affineChart 1` and the swap;
+`pencilMap_chart_symm` (at `z` of the ball of radius `ρ₀ * √k` where the
+readings do not both vanish, it is `mk` of the two readings at `z`: the frame
+cancels, by `apply_chart_symm_eq_mk`); `pencilMap_eq_mk_iff` (for `s y ≠ 0`,
+`pencilMap k s y = mk ℂ ![α, β] _ ↔ β • (s y).1 - α • (s y).2 = 0`, the zero
+sets of issue 8); `contMDiffOn_pencilMap` (smooth on `{y | s y ≠ 0}` when the
+readings are smooth at the centres). Off the zeros, read in the affine chart:
+
+- `isRegularPoint_pencilMap_of_norm_dbarFunction_lt` and
+  `nondegenerate_ker_pencilMap_of_norm_dbarFunction_lt`: where
+  `(s y).1 ≠ 0` and `‖∂̄f y‖ < ‖∂f y‖` for the quotient `f`, `pencilMap k s`
+  is regular at `y` and `ω` is nondegenerate on the kernel of its
+  derivative, by `TauCeti.SymplecticForm.isSymplectic_ker_of_norm_complexAntilinearPart_lt`
+  for `J` compatible with `ω`; and the same for the swap.
+- `norm_dbarFunction_pencilQuotient_lt_norm_delFunction`, in
+  `Derivative/CriticalPoints.lean`, the pointwise form of the first item of
+  6g: at `y` with `(s y).1 ≠ 0`, `‖s y‖ ≤ 2 * ‖(s y).1‖`, components
+  differentiable at `y`, a right inverse of `pairOneZeroPart` of norm at most
+  `η⁻¹` in the rescaled norm, and the rescaled `(0,1)`-parts of both
+  components below `η / 3`, `‖∂̄f y‖ < ‖∂f y‖`. Since
+  $\bar\partial f=(\bar\partial s^1-f\,\bar\partial s^0)/s^0$ and
+  $|f|\le2$, while the right inverse gives $|\partial f|\ge\eta/|s^0|$. 7a
+  makes the two private steps it uses, `powerConnection_snd_eq` and
+  `one_le_norm_delFunction_mul`, public lemmas of that file, and reproves
+  `IsUniformlyTransversePair.eventually_norm_zeroOnePart_lt_norm_oneZeroPart`
+  from it. It holds with a bound `η / 3` instead of `O(k ^ (-1/2))`, which is
+  what makes it apply to the changed pair near the base points.
+
+**Cut-offs in a chart** (7b, `Perturbation/Cutoff.lean`).
+`chartCutoff r : StdSpace ι → ℝ` is `z ↦ peakCutoff (2 * ‖z‖ / r)`: smooth
+for `0 < r`, `1` on `closedBall 0 (r / 2)`, `0` off `ball 0 r`, with
+`exists_jetNormAt_chartCutoff_le` (`jetNormAt ℝ n (chartCutoff r) z ≤ C * r ^ (-n)`
+for `r ≤ 1`, `C` depending on `n`). The section lemma,
+`exists_jetNorm_sectionOfReading_chartCutoff_mul_le`: for `n` there is `C`
+such that, for `k` large, `0 < r ≤ 1`, every `x` and every `g : StdSpace ι → ℂ`
+that is `C^n` on `ball 0 r` with `‖iteratedFDeriv ℝ j g z‖ ≤ A * r ^ (n - j)`
+there for `j ≤ n`, the section `D.sectionOfReading k x (chartCutoff r * g)`
+has `D.jetNorm k n _ y ≤ C * A` at every `y`, and smooth readings at every
+centre when `g` is smooth on the ball. Proof: the Leibniz rule
+(`jetNormAt_fun_mul_le`) on the ball, and `jetNorm_le_of_chart_change` for the
+readings in the charts at other centres, whose transitions are bounded on
+the unit ball. The scaling `r ^ (n - j)` is what the two models give: a
+function that vanishes to order `n` at `0` in the right sense.
+
+**Base points** (7c, `Perturbation/BasePoint.lean`). For a section `u` of
+`PowerBundle P k`, let `ℓ := modelDel (D.reading k x u) 0`, the complex-linear
+part of `fderiv ℝ (D.reading k x u) 0` for `J₀`; `modelConnection_zero_eq_fderiv`
+gives the `fderiv` form where it is needed. `D.basePointCorrection k x r u` is
+the section `D.sectionOfReading k x (chartCutoff r * (ℓγ - D.reading k x u))`,
+for `γ` the Gaussian `exp (-‖z‖ ^ 2 / 4)`. Results,
+for a pair `s₀` with asymptotically holomorphic components and
+`IsUniformlyTransversePair J α η s₀`:
+
+- `exists_jetNorm_basePointCorrection_le`: there is `C` such that for `k`
+  large, at every zero `b` of `s₀ k` and `r ≤ 1`, the correction of either
+  component has `1`-jet norm at most `C * (r + k ^ (-1/2))` everywhere: the
+  reading minus `ℓγ` vanishes at `0`, its derivative at `0` is the `∂̄`
+  reading there, `O(k ^ (-1/2))`, and its second derivative is bounded; 7b
+  with `n = 1`.
+- `reading_add_basePointCorrection_eqOn`: on `closedBall 0 (r / 2)` the
+  reading of `u + D.basePointCorrection k b r u` is `ℓγ`.
+- `exists_mul_norm_le_norm_prod_modelDel_reading`: for `k` large, at every
+  zero `b`, with `ℓⁱ = modelDel (D.reading k b sⁱ) 0`, the pair
+  `L b = ContinuousLinearMap.pi ![ℓ⁰, ℓ¹] : StdSpace (Fin 2) →L[ℝ] (Fin 2 → ℂ)`,
+  which is complex-linear and has the norms of `ℓ⁰.prod ℓ¹` (both are sup
+  norms), has `η / 2 * ‖v‖ ≤ ‖L b v‖`; from condition 1 at `b`, where
+  `‖s₀ k b‖ = 0 < η`: at the centre `A₀` vanishes and the chart reads `J` as
+  `J₀`, so `L b` is `pairOneZeroPart` at `b` read in the chart and the frame
+  (`modelDelWith_chartPushforward_zero`,
+  `RescaledUnitaryCharts.norm_delReading_zero_eq_norm_modelDel`; as for
+  `inv_rightInverseNorm_prod_modelDel_sub_le` at `z = 0`). So `L b` is an
+  isomorphism, and `L b ∘ complexToRealEuclidean` is a
+  `g : GL (Fin 2) ℂ`.
+- `eventually_eq_zero_iff_of_mem_ball`: there is `c > 0` such that for
+  `r ≤ c * η` and `k` large, at every zero `b`, the corrected pair read in
+  the chart at `b` vanishes on `ball 0 r` only at `0` (it is
+  `L b z * γ z` plus a term at most `C * (k ^ (-1/2) * ‖z‖ + ‖z‖ ^ 2)`); and
+  so does `s₀ k`, so that the zeros of `s₀ k` are at `rescaledDist` bounded
+  below (`exists_eventually_le_rescaledDist_of_chart_symm_mem`) and the base
+  balls of a fixed smaller radius are disjoint.
+- `pencilMap_basePointCorrection_chart_symm`: for `z ∈ closedBall 0 (r / 2)`,
+  `z ≠ 0`, `pencilMap` of the corrected pair at `(D.chart k b).symm z` is
+  `mk ℂ (L b z) _ = g • mk ℂ (complexToRealEuclidean.symm z) _`, by
+  `pencilMap_chart_symm`.
+- `norm_dbarFunction_lt_norm_delFunction_of_mem_baseBall`: on the ball of
+  radius `r`, off `b`, the corrected pair has `‖∂̄f‖ < ‖∂f‖` for the quotient
+  in the region of the point: condition 1 holds there with `η / 2`, the
+  rescaled `∂̄` is at most `C * (r + k ^ (-1/2)) < η / 6`, and 7a's pointwise
+  lemma applies.
+
+**Critical points** (7d, `Perturbation/CriticalPoint.lean`). At a point `a`
+of `Δ` (6g) in the region of the first component, let `q` and `u` be
+`D.quotientReading k a s₀` and `D.quotientDelReading k a s₀`, and `H` the
+complex-linear part of `fderiv ℝ u 0`, read as a complex-linear map of
+`Fin 2 → ℂ` through `complexToRealEuclidean`.
+
+- `LefschetzModel.exists_linearEquiv_quadric_comp`, in `Model.lean`: every
+  quadratic form on `Fin 2 → ℂ` whose associated bilinear form is separating
+  is `quadric ∘ A` for a `A : (Fin 2 → ℂ) ≃ₗ[ℂ] (Fin 2 → ℂ)`, by Mathlib's
+  `QuadraticForm.equivalent_of_isAlgClosed` against the form of
+  `quadricForm`. Neither Mathlib, Tau Ceti nor
+  `Analysis/Complex/HolomorphicQuadratic.lean` states it for `quadric`.
+- `D.quotientModel k a s₀ c : StdSpace (Fin 2) → ℂ`, `z ↦ q 0 + c + Q z` with
+  `Q z = (1 / 2) * ∑ i, H w i * w i` for `w = complexToRealEuclidean.symm z`,
+  and `quotientModel_def`. `H` is symmetric up to `C * k ^ (-1/2)`
+  (`exists_norm_sub_transpose_le`, from Tau Ceti's
+  `wirtingerDeriv_wirtingerDeriv_comm` for the flat reading and the bounds
+  on the pushed-forward structure of `RescaledUnitaryCharts`), and
+  `η' * ‖v‖ ≤ ‖H v‖` (6g, third item), so for `k` large the bilinear form of
+  `Q` is separating and the first item gives `A` with `Q = quadric ∘ A`.
+- `exists_norm_quotientReading_sub_quotientModel_le`: the error
+  `E = q - quotientModel k a s₀ 0` has, on `ball 0 r`,
+  `‖E z‖ ≤ C * (k ^ (-1/2) * ‖z‖ + ‖z‖ ^ 3)`, derivative at most
+  `C * (k ^ (-1/2) + ‖z‖ ^ 2)` and second derivative at most
+  `C * (k ^ (-1/2) + ‖z‖)`: at `0`, `dq` is the `∂̄` part, `O(k ^ (-1/2))`
+  since `u 0 = 0`, the second derivative of `q` is that of `Q` up to
+  `O(k ^ (-1/2))`, and the third is bounded
+  (`exists_forall_jetNormAt_quotientDelReading_le`).
+- `D.criticalPointCorrection k a r c s₀`, the section
+  `D.sectionOfReading k a (chartCutoff r * (E - c) * D.reading k a (fun y ↦ (s₀ k y).1))`,
+  subtracted from the second component; on `closedBall 0 (r / 2)` the
+  quotient of the corrected pair, read at `a`, is `quotientModel k a s₀ c`
+  (`quotientReading_sub_criticalPointCorrection_eqOn`). Its `2`-jet norm is
+  at most `C * (r + k ^ (-1/2) / r + |c| / r ^ 2)` everywhere (7b with
+  `n = 2`), and it vanishes off the ball of radius `r`.
+- `norm_dbarFunction_lt_norm_delFunction_of_mem_criticalBall`: for `r` small
+  (depending on `η'` and the jet bounds), `|c| ≤ c₀ * r ^ 2` and `k` large,
+  on the ball of radius `r`, off `a`, the corrected quotient has
+  `‖∂̄f‖ < ‖∂f‖` for the original `J`. On the inner ball it is holomorphic
+  for `J₀`, `∂f` grows like `η' * ‖z‖ / 4`, and `J` read in the chart is
+  within `C * k ^ (-1/2) * ‖z‖` of `J₀`; on the annulus `∂f` of `s₀` is at
+  least `η' * r / 8` (the lower bound and
+  `exists_norm_fderiv_quotientDelReading_sub_le` of 6g), and the change
+  moves `∂` and `∂̄` by `C * (r ^ 2 + k ^ (-1/2) / r + |c| / r)`.
+- `isLefschetzChart_criticalPointCorrection`: for `J'` equal to the chart
+  pull-back of `stdComplexStructure` on the ball of radius `r / 4`, the map
+  `φ = A ∘ complexToRealEuclidean.symm ∘ D.chart k a`, restricted to that
+  ball, is a `IsLefschetzChart J' π a φ 0` for `π` the pencil map of the
+  corrected pair, with critical value `q 0 + c`.
+
+The swap region is the same statement for `fun y ↦ (s y).swap`, with
+`affineChart 1`. 7d corrects one point; 7e sums the corrections over the
+disjoint balls.
+
+**Assembly** (7e, `Perturbation/Existence.lean`). The constants, in order:
+`η`, `η'` and the jet bounds of `s₀`; `ρ₁` and `c` of 6g; for a given
+`lam > 0`, the radius `r`, below `ρ₁`, `c`, the constants of 7c and 7d and
+`lam / C`; the bound `δ = c₀ * r ^ 2 * lam / C` on the constants `c_a`; then
+`k` large. The critical set of the quotient of `s₀ k` is the union of the
+two sets `Δ` of 6g for `s₀` and its swap, finite (6g), with points at
+`rescaledDist` at least `2 * ρ₁` from each other and `c` from the zeros, so
+all the balls are disjoint. The constants `c_a`, `|c_a| ≤ δ`, are chosen one
+point after another (`Finset.induction`): each must avoid finitely many
+values, those that would send the critical value to `[1:0]`, `[0:1]` or an
+earlier one. Away from the balls the pair is `s₀`, and `‖∂̄f‖ < ‖∂f‖` there:
+where `‖s₀‖ < η` by 7a's pointwise lemma, elsewhere by the fourth item of
+6g with `κ = 1` and `ρ` below the inner radius. So the critical points of the
+new pencil map are exactly the centres `a`, one per fibre.
+
+```lean
+theorem exists_isLefschetzPencil_pencilMap [CompactSpace M] [T2Space M] [I.Boundaryless]
+    [PreconnectedSpace M] [RiemannianBundle (fun x : M ↦ TangentSpace I x)]
+    [IsContinuousRiemannianBundle E (fun x : M ↦ TangentSpace I x)] [∀ y, Nonempty (P y)]
+    (D : RescaledUnitaryCharts P σ J α (Fin 2) k₀ ρ₀)
+    (hg : ∀ (y : M) (v w : TangentSpace I y), inner ℝ v w = σ.eval₂ y v (J y w))
+    (hJ : σ.Compatible J) (hα : IsCircleConnectionForm α) (hρ₀ : 0 < ρ₀) :
+    ∃ s₀ : ∀ k : ℕ, Π y, PowerBundle P k y × PowerBundle P k y,
+      D.IsAsymptoticallyHolomorphic (fun k y ↦ (s₀ k y).1) ∧
+      D.IsAsymptoticallyHolomorphic (fun k y ↦ (s₀ k y).2) ∧
+      ∃ η > 0, IsUniformlyTransversePair J α η s₀ ∧
+        IsUniformlyTransverse J α η (fun k y ↦ (s₀ k y).1) ∧
+        IsUniformlyTransverse J α η (fun k y ↦ (s₀ k y).2) ∧
+        ∀ lam > 0, ∃ r > 0, ∀ᶠ k in Filter.atTop,
+          ∃ (s : Π y, PowerBundle P k y × PowerBundle P k y)
+            (J' : SmoothAlmostComplexStructure I M) (B : Finset M),
+            (B : Set M) = {y | s₀ k y = 0} ∧ (B : Set M) = {y | s y = 0} ∧
+            σ.Compatible J' ∧
+            (∀ y, ContDiffAt ℝ ∞ (D.reading k y fun y ↦ (s y).1) 0 ∧
+              ContDiffAt ℝ ∞ (D.reading k y fun y ↦ (s y).2) 0) ∧
+            (∀ y, D.jetNorm k 1 (fun y ↦ (s y).1 - (s₀ k y).1) y ≤ lam ∧
+              D.jetNorm k 1 (fun y ↦ (s y).2 - (s₀ k y).2) y ≤ lam) ∧
+            (∀ y, η / 4 ≤ ‖s₀ k y‖ →
+              D.jetNorm k 2 (fun y ↦ (s y).1 - (s₀ k y).1) y ≤ lam ∧
+              D.jetNorm k 2 (fun y ↦ (s y).2 - (s₀ k y).2) y ≤ lam) ∧
+            IsLefschetzPencil σ J' B (fun y ↦ pencilMap k s y) ∧
+            (∀ y, (s y).1 ≠ 0 → ‖s y‖ ≤ 2 * ‖(s y).1‖ →
+              IsRegularPoint I 𝓘(ℝ, Fin 1 → ℂ) (pencilMap k s) y →
+              ‖J.dbarFunction (pencilQuotient k s) y‖ <
+                ‖J.delFunction (pencilQuotient k s) y‖) ∧
+            (∀ b ∈ B, ∃ g : GL (Fin 2) ℂ,
+              (∀ z ∈ ball (0 : StdSpace (Fin 2)) r,
+                J'.chartPushforward (D.chart k b).toOpenPartialHomeomorph z =
+                  stdComplexStructureCLM (Fin 2)) ∧
+              ∀ z ∈ ball (0 : StdSpace (Fin 2)) r, ∀ hz : z ≠ 0,
+                pencilMap k s ((D.chart k b).symm z) =
+                  g • mk ℂ (complexToRealEuclidean.symm z) (by simpa using hz))
+```
+
+with the regular-point inequality for the swap as well (elided above). The
+fields of `IsLefschetzPencil`: `tames` from `σ.Compatible J'`;
+`contMDiff` from `contMDiffOn_pencilMap`; `injOn_criticalPoints` from the
+choice of the `c_a`; `exists_model` from
+`isLefschetzChart_criticalPointCorrection`; `isNondegenerate_ker` from
+`nondegenerate_ker_pencilMap_of_norm_dbarFunction_lt` and the regular-point
+inequality, which holds away from the balls (above), on the base balls
+(7c) and on the critical balls off their centres (7d); `exists_chart` at `b`
+from 7c, with `φ = L b ∘ D.chart k b` on the ball of radius `r`, which is
+`J'`-holomorphic since `L b` is complex-linear. In the statement `r` is the
+radius of the balls on which `J'` is the chart pull-back, a quarter of the
+radius of the corrections.
+
+**What issues 8 and 9 use.**
+
+- The base set `B` is the zero set of `s₀ k`, so
+  `IsUniformlyTransversePair.zeroSet_card_eq` for `s₀` gives
+  `B.card = k ^ 2 * m`.
+- At a base point the chart `D.chart k b` is Darboux for `2π k ω`, it is
+  `J'`-holomorphic on the ball of radius `r`, and the pencil there is
+  `g • [z₁ : z₂]`: issue 9 blows up along this ball, composes `pr` with the
+  diffeomorphism `g •` of $\mathbb CP^1$, and keeps
+  `IsLefschetzFibration.comp_projectivizationMap` in mind for the
+  composite.
+- The fibre closure over `[α : β]` is the zero set of `β • s⁰ - α • s¹`
+  (`pencilMap_eq_mk_iff`). At its points off `B`, the regular-point
+  inequality is the hypothesis `‖∂̄‖ < ‖∂‖` of part 64's `ZeroSet.lean` for
+  that section, for the compatible `J`, since there
+  $\partial(\beta s^0-\alpha s^1)=-\alpha s^0\,\partial f$ and the same for
+  $\bar\partial$ (over `[1:0]` use the swap); at `B` the model of 7c gives
+  it.
+- For the connectivity over `[0:1]` and `[1:0]`: `s⁰` and `s¹` are
+  uniformly transverse with `η / 2` (from `η` and the `1`-jet bound with
+  `lam ≤ η / 2`), but not asymptotically holomorphic. The proof of
+  `IsUniformlyTransverse.isNConnected_zeroSet_inclusion` in `Connectivity.lean`
+  uses the `O(k ^ (-1/2))` bound on `∂̄` only through its size compared with
+  `η`: at the critical points of `log ‖s⁰‖²`, where `η ≤ ‖s⁰‖`, the
+  `1`-jet of `∂̄` must be below a fixed multiple of `η`
+  (`fderiv_fderiv_log_norm_sq_add_stdComplexStructure_le`), and elsewhere its
+  size must be below `η` (`le_norm_of_mem_criticalPoints`). With `lam` small
+  the changed components satisfy both: near the base points `‖s₀‖ < η / 4`,
+  and elsewhere the change is small in `C²`. So issue 8 restates that
+  theorem for a sequence that is `s₀` plus such a change.
+
+**Files and steps.**
+
+- 7a, `Perturbation/PencilMap.lean` and the pointwise lemma in
+  `Derivative/CriticalPoints.lean`. 400 lines.
+- 7b, `Perturbation/Cutoff.lean`. 250 lines.
+- 7c, `Perturbation/BasePoint.lean`. 450 lines.
+- 7d, `Perturbation/CriticalPoint.lean` and
+  `LefschetzModel.exists_linearEquiv_quadric_comp` in `Model.lean`. 500
+  lines.
+- 7e, `Perturbation/Existence.lean`: `exists_isLefschetzPencil_pencilMap`.
+  450 lines.
+
+7a and 7b build on merged files only; 7c and 7d on 7a and 7b; 7e on 7c and
+7d. Issue 7 is 7e.
 
 ### `Geometry/Symplectic/Lefschetz/FiberClosure.lean`
 
@@ -818,8 +1133,9 @@ once #3549 is split.
   satisfies part 64's zero-set criterion, so the fibre closure is a closed
   symplectic surface whose class is $\mathrm{PD}(c_1(L^{\otimes k}))$, and so
   represents $\mathrm{PD}(k[\omega])$ in real homology; it is connected
-  over $[0:1]$ and $[1:0]$ by `Connectivity.lean` (over every regular value
-  in `Pencil.lean`).
+  over $[0:1]$ and $[1:0]$ by `Connectivity.lean`, restated for the
+  changed pair as *What issues 8 and 9 use* under `Perturbation/` says
+  (over every regular value in `Pencil.lean`).
 - `two_mul_genus_sub_two`: for a regular value with connected fibre
   closure $\Sigma$, embedded by `i`,
   $2g-2=mk^2+k\langle K\smile a,[M]\rangle$: *Adjunction*'s
@@ -919,7 +1235,7 @@ part Lefschetz pencils*.
 | 4 | The Euler characteristic of a Lefschetz fibration | `Lefschetz/EulerCharacteristic.lean` | 3; *Parallel transport* `RadialTrivialization.lean` | 400 |
 | 5 | Transversality of pairs | `Transversality/Pair.lean` | 1; *Asymptotically holomorphic sections* up to `GlobalTransversality.lean` | 500 |
 | 6 | Transversality of the derivative of the quotient, split into 6a–6g | `Transversality/Derivative/`, `Analysis/Complex/QuotientDel/` | 5; *Stein and Weinstein structures* 25f, 25h, 25i; 6a–6g as in its section | — |
-| 7 | Holomorphic models near base and critical points | `Perturbation.lean` | 3, 6 | 500 |
+| 7 | Holomorphic models near base and critical points, split into 7a–7e | `Perturbation/`, `Derivative/CriticalPoints.lean`, `Model.lean` | 3, 6; 7a–7e as in its section | — |
 | 8 | The pencil on $M$ | `FiberClosure.lean` | 7; *Asymptotically holomorphic sections* `ZeroSet.lean`, `Connectivity.lean`; *Poincaré duals of submanifolds* `DualClass/Basic.lean`, `Orientation/DualClass.lean` | 400 |
 | 9 | The fibration on the blowup and the milestone | `Lefschetz/Pencil.lean` | 2, 4, 8; *Symplectic blowup* `Weight/Basic.lean`, `Normalized/Weight.lean`; *Complex blowup* `Model.lean`, `ConnectedSum/Basic.lean` | 400 |
 
