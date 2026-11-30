@@ -1084,11 +1084,9 @@ theorem IsUniformlyTransverseQuotientDel.exists_rescaledDist_lt_of_le_norm_zeroO
     ∃ ρ₁ > 0, ∃ c > 0, ∀ ρ > 0, ∀ᶠ k : ℕ in Filter.atTop,
       {a | (s k a).1 ≠ 0 ∧ ‖s k a‖ ≤ 2 * ‖(s k a).1‖ ∧
         J.delFunction (pencilQuotient k (s k)) a = 0}.Finite ∧
-      (∀ a b, (s k a).1 ≠ 0 → ‖s k a‖ ≤ 2 * ‖(s k a).1‖ →
-        J.delFunction (pencilQuotient k (s k)) a = 0 →
-        (s k b).1 ≠ 0 → ‖s k b‖ ≤ 2 * ‖(s k b).1‖ →
-        J.delFunction (pencilQuotient k (s k)) b = 0 →
-        a ≠ b → 2 * ρ₁ ≤ rescaledDist I k a b) ∧
+      ({a | (s k a).1 ≠ 0 ∧ ‖s k a‖ ≤ 2 * ‖(s k a).1‖ ∧
+        J.delFunction (pencilQuotient k (s k)) a = 0}.Pairwise fun a b ↦
+          2 * ρ₁ ≤ rescaledDist I k a b) ∧
       (∀ a, (s k a).1 ≠ 0 → ‖s k a‖ ≤ 2 * ‖(s k a).1‖ →
         J.delFunction (pencilQuotient k (s k)) a = 0 →
         η ≤ ‖s k a‖ ∧ (∀ b, s k b = 0 → c ≤ rescaledDist I k a b) ∧
@@ -1121,7 +1119,7 @@ theorem IsUniformlyTransverseQuotientDel.exists_rescaledDist_lt_of_le_norm_zeroO
     IsUniformlyTransverseQuotientDel.eventually_exists_rescaledDist_lt_of_le_norm_zeroOnePart D
       hg hJ hα hρ₀ hη hη' hs₀ hs₁ ht₁ ht hκ hρ]
     with k hsepk hcBk hfin hηk hAk hDk hnear
-  refine ⟨hfin, fun a b ha₀ ha₁ ha _ _ hb hab ↦ hsepk a b ha₀ ha₁ ha hb hab,
+  refine ⟨hfin, fun a ⟨ha₀, ha₁, ha⟩ b ⟨_, _, hb⟩ hab ↦ hsepk a b ha₀ ha₁ ha hb hab,
     fun a ha₀ ha₁ ha ↦ ?_, hnear⟩
   -- At a critical point, `∂̄` dominates `∂` trivially, with `κ = 1`.
   have hd : 1 * ‖J.delFunction (pencilQuotient k (s k)) a‖ ≤

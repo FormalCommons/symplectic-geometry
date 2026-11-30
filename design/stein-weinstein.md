@@ -4354,8 +4354,7 @@ theorem IsUniformlyTransverseDel.exists_rescaledDist_lt_of_le_norm_zeroOnePart
     (ht : D.IsUniformlyTransverseDel η s) :
     ∃ ρ₁ > 0, ∀ ρ > 0, ∀ᶠ k in Filter.atTop,
       {a | J.oneZeroPart (powerConnection α k (s k) a) = 0}.Finite ∧
-      (∀ a b, J.oneZeroPart (powerConnection α k (s k) a) = 0 →
-        J.oneZeroPart (powerConnection α k (s k) b) = 0 → a ≠ b →
+      ({a | J.oneZeroPart (powerConnection α k (s k) a) = 0}.Pairwise fun a b ↦
         2 * ρ₁ ≤ rescaledDist I k a b) ∧
       ∀ y, κ * ‖J.oneZeroPart (powerConnection α k (s k) y)‖ ≤
           ‖J.zeroOnePart (powerConnection α k (s k) y)‖ →
