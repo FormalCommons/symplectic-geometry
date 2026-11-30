@@ -8,7 +8,6 @@ module
 public import TauCeti.Geometry.Manifold.DifferentialForm.Integration.TopForm
 public import TauCeti.Geometry.Manifold.Orientation.Prod
 public import TauCeti.Geometry.Manifold.DifferentialForm.Wedge.Basic
-public import TauCeti.Geometry.Manifold.DifferentialForm.Pullback.Smooth
 public import TauCeti.Geometry.Manifold.Orientation.OpenSubset
 import Mathlib.MeasureTheory.Integral.Prod
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Pullback.Prod
@@ -16,6 +15,7 @@ import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Support
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Wedge.Basic
 import TauCeti.Geometry.Manifold.DifferentialForm.Integration.ChangeOfVariables
 import TauCeti.Geometry.Manifold.DifferentialForm.Integration.Regularity
+import TauCeti.Geometry.Manifold.DifferentialForm.Pullback.Smooth
 import TauCeti.Geometry.Manifold.MFDeriv.Prod
 import TauCeti.LinearAlgebra.Basis.Fin
 
@@ -71,8 +71,8 @@ inclusion of `U`, oriented as a subset of `B`.
 * `TauCeti.integralTopForm_wedge_mpullback_fst_snd`: the splitting for all continuous compactly
   supported `β` and `γ` on Hausdorff manifolds.
 * `TauCeti.integralTopForm_wedge_mpullback_fst_mpullback_subtypeVal_snd`: the splitting
-  `∫_{U × F} pr₁^* (β|_U) ∧ pr₂^* θ = (∫_B β) (∫_F θ)` for a smooth `β` with compact support in
-  an open set `U` of `B`, with `U` oriented as a subset of `B`.
+  `∫_{U × F} pr₁^* (β|_U) ∧ pr₂^* θ = (∫_B β) (∫_F θ)` for a continuous `β` with compact support
+  in an open set `U` of `B`, with `U` oriented as a subset of `B`.
 
 ## References
 
@@ -240,29 +240,28 @@ theorem integralTopForm_wedge_mpullback_fst_snd {m n : ℕ}
       (hβ'c i) (hγ'c j) (hβ's i) (hγ't j)
 
 /-- **The integral of a product of top forms, with the first factor restricted to an open set.**
-Let `U` be an open set of `B`, oriented as a subset of `(B, o)`. For a smooth `m`-form `β` on `B`
-with compact support in `U`, with restriction `β|_U` to `U`, and a continuous compactly supported
-`n`-form `θ` on `F`, `∫_{U × F} pr₁^* (β|_U) ∧ pr₂^* θ = (∫_B β) (∫_F θ)`. -/
-theorem integralTopForm_wedge_mpullback_fst_mpullback_subtypeVal_snd [IsManifold I ∞ B]
+Let `U` be an open set of `B`, oriented as a subset of `(B, o)`. For a continuous `m`-form `β` on
+`B` with compact support in `U`, with restriction `β|_U` to `U`, and a continuous compactly
+supported `n`-form `θ` on `F`, `∫_{U × F} pr₁^* (β|_U) ∧ pr₂^* θ = (∫_B β) (∫_F θ)`. -/
+theorem integralTopForm_wedge_mpullback_fst_mpullback_subtypeVal_snd
     {m n : ℕ} (o : Manifold.Orientation I B (Fin m)) (o' : Manifold.Orientation J F (Fin n))
-    {U : TopologicalSpace.Opens B} {β : SmoothForm I B ℝ m}
-    (hβc : IsCompact (_root_.tsupport (α := E [⋀^Fin m]→L[ℝ] ℝ) β.val))
-    (hβU : _root_.tsupport (α := E [⋀^Fin m]→L[ℝ] ℝ) β.val ⊆ U) {θ : RoughForm J F ℝ n}
+    {U : TopologicalSpace.Opens B} {β : RoughForm I B ℝ m} (hβ : IsSmoothForm I 0 β)
+    (hβc : IsCompact (_root_.tsupport (α := E [⋀^Fin m]→L[ℝ] ℝ) β))
+    (hβU : _root_.tsupport (α := E [⋀^Fin m]→L[ℝ] ℝ) β ⊆ U) {θ : RoughForm J F ℝ n}
     (hθ : IsSmoothForm J 0 θ) (hθc : IsCompact (_root_.tsupport (α := E' [⋀^Fin n]→L[ℝ] ℝ) θ)) :
     integralTopForm ((o.restrict U).prod o')
         (RoughForm.wedge (mpullback (I.prod J) I (Prod.fst : U × F → U)
-          (SmoothForm.mpullback (Subtype.val : U → B) contMDiff_subtypeVal β).val)
+          (mpullback I I (Subtype.val : U → B) β))
           (mpullback (I.prod J) J Prod.snd θ)) =
-      integralTopForm o β.val * integralTopForm o' θ := by
+      integralTopForm o β * integralTopForm o' θ := by
   have hrange : range (Subtype.val : U → B) = U := Subtype.range_coe
-  set γ := SmoothForm.mpullback (Subtype.val : U → B) contMDiff_subtypeVal β
-  have hγc : IsCompact (_root_.tsupport (α := E [⋀^Fin m]→L[ℝ] ℝ) γ.val) := by
-    refine (U.isOpen.isOpenEmbedding_subtypeVal.isInducing.isCompact_preimage' hβc
-      (hβU.trans hrange.ge)).of_isClosed_subset (isClosed_tsupport _) ?_
-    rw [SmoothForm.coe_mpullback]
-    exact RoughForm.tsupport_mpullback_subset_preimage continuous_subtypeVal β.val
-  rw [integralTopForm_wedge_mpullback_fst_snd (o.restrict U) o' (γ.isSmoothForm.of_le bot_le)
-      hθ hγc hθc, SmoothForm.coe_mpullback,
+  have hγc : IsCompact (_root_.tsupport (α := E [⋀^Fin m]→L[ℝ] ℝ)
+      (mpullback I I (Subtype.val : U → B) β)) :=
+    (U.isOpen.isOpenEmbedding_subtypeVal.isInducing.isCompact_preimage' hβc
+      (hβU.trans hrange.ge)).of_isClosed_subset (isClosed_tsupport _)
+      (RoughForm.tsupport_mpullback_subset_preimage continuous_subtypeVal β)
+  rw [integralTopForm_wedge_mpullback_fst_snd (o.restrict U) o' (hβ.mpullback contMDiff_subtypeVal)
+      hθ hγc hθc,
     Topology.IsOpenEmbedding.integralTopForm_mpullback_of_isOrientationPreservingAt
       (f := (Subtype.val : U → B)) U.isOpen.isOpenEmbedding_subtypeVal
       (Manifold.Orientation.isOrientationPreservingAt_restrict o U) (hβU.trans hrange.ge)]

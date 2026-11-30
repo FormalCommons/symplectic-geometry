@@ -362,8 +362,10 @@ theorem MapFiber.Atlas.IsContMDiff.integralTopForm_wedge_mpullback_of_tsupport_s
     (SmoothForm.mpullback (I := IB.prod IF) Prod.snd contMDiff_snd σ)
     (SmoothForm.mpullback (I := IB.prod IF) Prod.fst contMDiff_fst γ))
   simp only [SmoothForm.coe_wedge, SmoothForm.coe_mpullback] at hswap
-  rw [hswap, integralTopForm_wedge_mpullback_fst_mpullback_subtypeVal_snd oB oF hβc hβe
-    (σ.isSmoothForm.of_le bot_le) (isClosed_tsupport _).isCompact, mul_comm]
+  rw [hswap, SmoothForm.coe_mpullback,
+    integralTopForm_wedge_mpullback_fst_mpullback_subtypeVal_snd oB oF
+      (β.isSmoothForm.of_le bot_le) hβc hβe (σ.isSmoothForm.of_le bot_le)
+      (isClosed_tsupport _).isCompact, mul_comm]
 
 end WedgeMpullback
 
