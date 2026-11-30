@@ -17,7 +17,10 @@ import TauCeti.Geometry.Manifold.SmoothEmbedding.LeftInverse
 import TauCeti.Geometry.Manifold.VectorBundle.Submersion
 import TauCeti.Geometry.Manifold.VectorBundle.TotalSpace.MFDeriv
 import TauCeti.Geometry.Manifold.VectorBundle.Pullback
+import TauCeti.Geometry.Manifold.VectorBundle.Prod
 import TauCeti.Geometry.Manifold.VectorBundle.Scalar
+import TauCeti.Geometry.Manifold.VectorBundle.SectionAlongMap.Regularity
+import TauCeti.Geometry.Manifold.VectorBundle.Trivialization
 import Mathlib.Geometry.Manifold.ContMDiffMFDeriv
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.Basic
 import SymplecticGeometry.Topology.FiberBundle.Basic
@@ -38,7 +41,8 @@ vector at a zero vector, and notes that Tau Ceti's fibrewise
 linear diffeomorphisms `TauCeti.bundleDiffeomorph` of total spaces, and their inverses, fix the
 zero section. Finally, for a map on the total space that is smooth along the zero section, the
 velocities at `0` of the images of the rays `t ↦ t • v` in the fibres form a smooth map on the
-total space.
+total space, and, for a vector bundle with normed fibres, the vertical lift, which sends a pair
+`(a, w)` of vectors over `b` to `w` seen as a tangent vector at `a`, is smooth.
 
 The file has the path of Tau Ceti's `Geometry/Manifold/VectorBundle/ZeroSection.lean`, which
 splits the tangent spaces along the zero section. The zero section as an embedding is the
@@ -57,7 +61,9 @@ namespace `TauCeti.Bundle`, `bundleDiffeomorph_zeroSection` and
 `contMDiff_subtypeMk_zeroSection` and `subtypeVal_comp_subtypeMk_zeroSection`, about the zero
 section as a map into a set that contains it, `contMDiff_of_apply_zeroSection`, about maps
 that factor through it, and
-`contMDiff_mfderiv_smul_curve`, about maps on the total space, in Mathlib's namespace `Bundle`.
+`contMDiff_mfderiv_smul_curve`, about maps on the total space, and
+`mfderiv_totalSpaceMk_add_smul` and `contMDiff_mfderiv_totalSpaceMk`, about the inclusions of
+the fibres, in Mathlib's namespace `Bundle`.
 
 ## Main definitions
 
@@ -106,6 +112,13 @@ that factor through it, and
 * `Bundle.contMDiff_mfderiv_smul_curve`: for a map `Φ` on the total space, smooth along the zero
   section, where it restricts to a smooth map `f`, the velocities at `0` of `t ↦ Φ (t • v)` form
   a smooth map into the pull-back along `f` of the tangent bundle.
+* `Bundle.mfderiv_totalSpaceMk_add_smul`: the velocity at `0` of the line `t ↦ a + t • w` in
+  a fibre is `mfderiv (TotalSpace.mk b) a w`.
+* `Bundle.contMDiff_mfderiv_totalSpaceMk`: the vertical lift
+  `⟨b, (a, w)⟩ ↦ mfderiv (TotalSpace.mk b) a w`, from the total space of `V ×ᵇ V` to the
+  tangent bundle of the total space of `V`, is `C^m` for every `m`. Its proof follows that of
+  Mathlib's `ContMDiffWithinAt.contMDiffWithinAt_tangentMapWithin`, applied to the family of
+  lines `t ↦ a + t • w` in the fibres.
 -/
 
 public section
@@ -494,5 +507,61 @@ theorem contMDiff_mfderiv_smul_curve {Φ : TotalSpace F V → N} {f : C^∞⟮IB
 
 end Bundle
 
+namespace Bundle
+
+variable {𝕜 F EB HB : Type*} [NontriviallyNormedField 𝕜] {V : B → Type*}
+  [NormedAddCommGroup F] [NormedSpace 𝕜 F] [TopologicalSpace (TotalSpace F V)]
+  [∀ x, NormedAddCommGroup (V x)] [∀ x, NormedSpace 𝕜 (V x)]
+  [NormedAddCommGroup EB] [NormedSpace 𝕜 EB] [TopologicalSpace HB]
+  {IB : ModelWithCorners 𝕜 EB HB} [ChartedSpace HB B] [FiberBundle F V] [VectorBundle 𝕜 F V]
+
+/-- In a vector bundle with normed fibres, the velocity at `0` of the line `t ↦ a + t • w` in
+the fibre over `b`, seen in the total space, is the image of `w` under the differential at `a`
+of the inclusion `TotalSpace.mk b` of that fibre. -/
+theorem mfderiv_totalSpaceMk_add_smul (b : B) (a w : V b) :
+    mfderiv 𝓘(𝕜) (IB.prod 𝓘(𝕜, F)) (fun t : 𝕜 ↦ TotalSpace.mk' F b (a + t • w)) 0 (1 : 𝕜) =
+      mfderiv 𝓘(𝕜, V b) (IB.prod 𝓘(𝕜, F)) (TotalSpace.mk b : V b → TotalSpace F V) a w := by
+  rw [(TauCeti.Manifold.hasMFDerivAt_totalSpaceMk_add_smul (IB := IB) b a w).mfderiv]
+  refine (one_smul 𝕜 _).trans ?_
+  exact (congrArg (fun L ↦ L w) (hasMFDerivAt_totalSpaceMk_comp (IB := IB) (F := F)
+    b (ContinuousLinearMap.id 𝕜 (V b)) a).mfderiv).symm
+
+variable [IsManifold IB 1 B] [ContMDiffVectorBundle 1 F V IB]
+
+/-- The vertical lift of a `C^1` vector bundle `V` with normed fibres is `C^m` for every `m`:
+this is the map from the total space of the direct sum `V ×ᵇ V` to the tangent bundle of the
+total space of `V` sending `⟨b, (a, w)⟩` to the vector `w`, seen as a tangent vector at
+`⟨b, a⟩` through the differential at `a` of the inclusion `TotalSpace.mk b` of the fibre over
+`b`. -/
+theorem contMDiff_mfderiv_totalSpaceMk {m : ℕ∞ω} :
+    ContMDiff (IB.prod 𝓘(𝕜, F × F)) (IB.prod 𝓘(𝕜, F)).tangent m
+      (fun p : TotalSpace (F × F) (V ×ᵇ V) ↦
+        (⟨⟨p.proj, p.snd.1⟩, mfderiv 𝓘(𝕜, V p.proj) (IB.prod 𝓘(𝕜, F)) (TotalSpace.mk p.proj)
+          p.snd.1 p.snd.2⟩ : TangentBundle (IB.prod 𝓘(𝕜, F)) (TotalSpace F V))) := by
+  -- The lines `t ↦ a + t • w` in the fibres, as one family parametrized by the total space of
+  -- `V ×ᵇ V`; it is `C^(m + 1)`, being read through the trivializations of `V` alone.
+  let f : TotalSpace (F × F) (V ×ᵇ V) → 𝕜 → TotalSpace F V :=
+    fun p t ↦ ⟨p.proj, p.snd.1 + t • p.snd.2⟩
+  have hf : ContMDiff ((IB.prod 𝓘(𝕜, F × F)).prod 𝓘(𝕜)) (IB.prod 𝓘(𝕜, F)) (m + 1)
+      (Function.uncurry f) :=
+    ((Prod.contMDiff_fst.comp contMDiff_fst).add_sectionAlong
+      (contMDiff_snd.smul_totalSpace (Prod.contMDiff_snd.comp contMDiff_fst)))
+  intro p₀
+  -- Their velocities at `0` form a `C^m` map into the tangent bundle.
+  have hϕ := ContMDiffAt.mfderiv (x₀ := p₀) f (fun _ ↦ (0 : 𝕜)) (hf _) contMDiffAt_const le_rfl
+  have hb₂ : ContMDiffAt (IB.prod 𝓘(𝕜, F × F)) (IB.prod 𝓘(𝕜, F)) m (fun p ↦ f p 0) p₀ :=
+    ((hf.comp (contMDiff_id.prodMk contMDiff_const)) p₀).of_le le_self_add
+  have hv : ContMDiffAt (IB.prod 𝓘(𝕜, F × F)) 𝓘(𝕜).tangent m
+      (fun _ ↦ (⟨0, ((1 : 𝕜) : TangentSpace 𝓘(𝕜) (0 : 𝕜))⟩ : TangentBundle 𝓘(𝕜) 𝕜)) p₀ :=
+    contMDiffAt_const
+  have h := ContMDiffAt.clm_apply_of_inCoordinates (b₁ := fun _ ↦ (0 : 𝕜))
+    (b₂ := fun p ↦ f p 0) (v := fun _ ↦ ((1 : 𝕜) : TangentSpace 𝓘(𝕜) (0 : 𝕜)))
+    (ϕ := fun p ↦ mfderiv 𝓘(𝕜) (IB.prod 𝓘(𝕜, F)) (f p) 0) hϕ hv hb₂
+  refine h.congr_of_eventuallyEq (Filter.Eventually.of_forall fun p ↦ ?_)
+  -- The base points `⟨b, a⟩` and `f p 0 = ⟨b, a + 0 • w⟩` are equal but not syntactically.
+  exact TotalSpace.ext (by simp [f])
+    (heq_of_eq (mfderiv_totalSpaceMk_add_smul p.proj p.snd.1 p.snd.2).symm)
+
+end Bundle
 
 end
