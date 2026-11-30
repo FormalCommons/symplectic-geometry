@@ -10,6 +10,8 @@ public import SymplecticGeometry.Geometry.Symplectic.Weinstein.Complement.Liouvi
 import SymplecticGeometry.Geometry.Symplectic.Fibration.DiscBundle.Descent
 public import SymplecticGeometry.Geometry.Symplectic.Fibration.DiscBundle.Liouville
 public import TauCeti.Geometry.Symplectic.Manifold.Flat
+public import TauCeti.Geometry.Symplectic.Liouville.VectorField
+import TauCeti.Geometry.Symplectic.Hamiltonian.SymplecticVectorField
 public import TauCeti.Geometry.Manifold.DifferentialForm.Regularity
 import TauCeti.Geometry.Manifold.LocalDiffeomorph.MFDeriv
 public import TauCeti.Geometry.Symplectic.Manifold.SymplecticMap
@@ -144,6 +146,8 @@ same identity for `X₀`.
   base, the form is the differential of a function on a band `|r| < r₂` around the slice.
 * `SymplecticGeometry.PowerBundle.exists_zeroSetPrimitive_sub_mfderiv_eq_spherePrimitive`:
   Giroux's Lemma 7, near the zero set of `s`.
+* `SymplecticGeometry.PowerBundle.isLiouvilleVectorField_correctedLiouvilleField`: when the
+  curvature of `α` is `-(2π) σ`, the field `X'` is a Liouville field of the restriction of `σ`.
 * `SymplecticGeometry.PowerBundle.surjective_mfderiv_tubePolarMap`: for a symplectic `Ψ` and a
   nondegenerate `τ`, the differential of `tubePolarMap` is onto where `r ≠ 0`.
 * `SymplecticGeometry.PowerBundle.correctedLiouvilleField_tubePolarMap`: where the pull-back of
@@ -892,6 +896,25 @@ theorem eval₂_correctedLiouvilleField (hα : IsCircleConnectionForm α)
   congr 1
   exact (congrArg (fun g ↦ mfderiv I 𝓘(ℝ) g x u) (SmoothForm.ofFunction_apply_zero _)).trans
     (Manifold.mfderiv_comp_subtype_val_apply u)
+
+/-- If the curvature of `α` is `-(2π) σ` and `k ≠ 0`, the Liouville field `X'` of the corrected
+primitive `λ' = zeroSetPrimitive α k hα hs - dh` is a Liouville vector field of the restriction of
+`σ` to `nonzeroOpens hs`: `L_{X'} σ = dλ' = σ`. -/
+theorem isLiouvilleVectorField_correctedLiouvilleField [I.Boundaryless] (hk : k ≠ 0)
+    (hα : IsCircleConnectionForm α) (hασ : hα.curvature = -(2 * π) • σ)
+    (hs : ContMDiff I (I.prod 𝓘(ℝ, PowerModel k)) ∞
+      fun x ↦ TotalSpace.mk' (PowerModel k) x (s x))
+    (hσ : SmoothTwoForm.IsNondegenerate
+      (SmoothForm.mpullback (Subtype.val : nonzeroOpens hs → M) contMDiff_subtypeVal σ))
+    {h : M → ℝ} (hh : ContMDiffOn I 𝓘(ℝ) ∞ h (nonzeroOpens hs)) :
+    IsLiouvilleVectorField
+      (SmoothForm.mpullback (Subtype.val : nonzeroOpens hs → M) contMDiff_subtypeVal σ).val
+      (correctedLiouvilleField k α hα hs hσ hh) := by
+  rw [isLiouvilleVectorField_iff, correctedLiouvilleField_def,
+    SmoothTwoForm.IsSymplectic.mlieDerivForm_interiorEquiv_symm
+      ⟨(hα.isClosed_of_curvature_eq_smul (neg_ne_zero.2 two_pi_pos.ne') hασ).mpullback _ _,
+        hσ⟩,
+    mextDeriv_zeroSetPrimitive_sub_mextDerivₗ α hα hασ hk hs]
 
 variable (f : C^∞⟮IB, B; I, M⟯)
   {Ψ : PartialDiffeomorph (IB.prod 𝓘(ℝ, PowerModel k)) I

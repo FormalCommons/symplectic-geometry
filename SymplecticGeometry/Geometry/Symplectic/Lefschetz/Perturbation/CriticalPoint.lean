@@ -9,6 +9,7 @@ public import SymplecticGeometry.Geometry.Symplectic.Lefschetz.Transversality.De
 public import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.ModelDbar
 public import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.Basic
 import SymplecticGeometry.Analysis.Calculus.FDeriv.Bilinear
+import SymplecticGeometry.Geometry.Manifold.Complex.DbarFunction
 import SymplecticGeometry.Geometry.Symplectic.Lefschetz.Transversality.Derivative.CriticalPoints
 import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.Chart
 import SymplecticGeometry.Analysis.Calculus.MeanValue
@@ -1365,9 +1366,8 @@ theorem IsUniformlyTransverseQuotientDel.eventually_mul_norm_le_norm_flatDelWith
   set κ := (k : ℝ) ^ (-1 / 2 : ℝ)
   have hz0 : 0 ≤ ‖z‖ := norm_nonneg z
   -- `∂` of the quotient vanishes at `y`, so the complex-linear part `A` is bounded below by `η'`.
-  have hA := hAk y hy hy₁ (by
-    rw [hdel, ContinuousLinearMap.opNorm_zero, mul_zero]
-    exact ContinuousLinearMap.opNorm_nonneg _) z
+  have hA :=
+    hAk y hy hy₁ (J.mul_norm_delFunction_le_norm_dbarFunction_of_delFunction_eq_zero hdel 1) z
   -- The symmetrised Hessian at `z` is within `η' / 4 * ‖z‖` of `A z`.
   have hd := D.norm_stdFrameCoords_quotientHessianForm_sub_le (hTk y (by linarith) hy₁) z
   have hd' : 2⁻¹ * (Fintype.card ι ^ 2 * (C₁ * κ) * ‖z‖) ≤ η' / 4 * ‖z‖ := by
