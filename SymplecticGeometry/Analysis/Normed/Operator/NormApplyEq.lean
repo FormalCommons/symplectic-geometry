@@ -57,22 +57,10 @@ theorem sqrt_mul_opNorm_le_of_norm_apply_eq {A : V →L[ℝ] F} {L : W →L[ℝ]
 theorem sqrt_mul_opNorm_le_of_norm_apply_eq_of_surjective {A : V →L[ℝ] F} {L : W →L[ℝ] G}
     {d : V → W} (hsurj : Function.Surjective d) {a b : ℝ}
     (hd : ∀ v, a * ‖v‖ ^ 2 ≤ b * ‖d v‖ ^ 2) (h : ∀ v, ‖A v‖ = ‖L (d v)‖) :
-    √a * ‖L‖ ≤ √b * ‖A‖ := by
-  have hd' : ∀ v, √a * ‖v‖ ≤ √b * ‖d v‖ := fun v ↦ by
-    rw [← Real.sqrt_sq (norm_nonneg (d v)), ← Real.sqrt_sq (norm_nonneg v),
-      ← Real.sqrt_mul' _ (sq_nonneg _), ← Real.sqrt_mul' _ (sq_nonneg _)]
-    exact Real.sqrt_le_sqrt (hd v)
-  rcases (Real.sqrt_nonneg a).eq_or_lt with h0 | h0
-  · rw [← h0, zero_mul]
-    positivity
-  rw [← le_div_iff₀' h0]
-  refine L.opNorm_le_bound (by positivity) fun u ↦ ?_
-  obtain ⟨v, rfl⟩ := hsurj u
-  rw [← h v, div_mul_eq_mul_div, le_div_iff₀' h0]
-  calc √a * ‖A v‖ ≤ √a * (‖A‖ * ‖v‖) := by gcongr; exact A.le_opNorm _
-    _ = ‖A‖ * (√a * ‖v‖) := by ring
-    _ ≤ ‖A‖ * (√b * ‖d v‖) := mul_le_mul_of_nonneg_left (hd' v) (norm_nonneg A)
-    _ = √b * ‖A‖ * ‖d v‖ := by ring
+    √a * ‖L‖ ≤ √b * ‖A‖ :=
+  sqrt_mul_opNorm_le_of_norm_apply_eq (d := Function.surjInv hsurj)
+    (fun w ↦ by simpa [Function.surjInv_eq hsurj w] using hd (Function.surjInv hsurj w))
+    fun w ↦ by rw [h, Function.surjInv_eq hsurj w]
 
 end ContinuousLinearMap
 
