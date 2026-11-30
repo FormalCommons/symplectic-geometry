@@ -42,6 +42,10 @@ For a linear form `φ` on a vector space `V` over a field `K`, every point `x` o
   representative normalized by the `i`-th coordinate.
 * `Projectivization.affineChart_symm_removeNth`: the inverse of the standard affine chart at `i`
   sends the coordinates of `w` other than `i` to the line spanned by `update w i 1`.
+* `Projectivization.eq_affineChart_symm_of_apply_zero_eq` and
+  `Projectivization.injective_affineChart_symm_add`: on the projective line, a point of `U_i` is
+  the inverse of the chart at `i` at its affine coordinate, and the point of affine coordinate
+  `v + c` depends injectively on `c`.
 * `Projectivization.finrank_submodule_of_isScalarTower`: for a tower of fields `K ⊆ L`, a point
   of `ℙ L V` has dimension `finrank K L` over `K`.
 -/
@@ -160,6 +164,22 @@ theorem affineChart_symm_removeNth {n : ℕ} (i : Fin (n + 1)) (w : Fin (n + 1) 
     (affineChart i).symm (Fin.removeNth i w) =
       mk K (Function.update w i 1) (Function.update_ne_zero w i one_ne_zero) := by
   simp only [affineChart_symm_apply, Fin.insertNth_removeNth]
+
+/-- On the projective line, a point of the standard affine open `U_i` whose affine coordinate in
+the chart at `i` is `w` is the inverse of that chart at `![w]`. -/
+theorem eq_affineChart_symm_of_apply_zero_eq {i : Fin 2} {x : ℙ K (Fin 2 → K)}
+    (hx : x ∈ affineOpen i) {w : K} (h : affineChart i x 0 = w) :
+    x = (affineChart i).symm ![w] := by
+  refine ((affineChart i).eq_symm_apply (by rwa [affineChart_source])
+    (by simp [affineChart_target])).2 (funext fun j ↦ ?_)
+  rw [Subsingleton.elim j 0, h, Matrix.cons_val_zero]
+
+/-- On the projective line, the point whose affine coordinate in the chart at `i` is `v + c`
+depends injectively on `c`. -/
+theorem injective_affineChart_symm_add (i : Fin 2) (v : K) :
+    Function.Injective fun c : K ↦ (affineChart i).symm ![v + c] := fun c d h ↦ by
+  simpa using congrFun ((affineChart i).injective_symm_of_target_eq_univ
+    (affineChart_target i) h) 0
 
 /-- For a tower of fields `K ⊆ L`, a point `x` of the projective space `ℙ L V` is a line over
 `L`, so as a vector space over `K` it has the dimension of `L` over `K`. For instance, a
