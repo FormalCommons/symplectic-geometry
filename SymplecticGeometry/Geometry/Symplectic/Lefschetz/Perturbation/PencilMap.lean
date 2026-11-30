@@ -50,8 +50,8 @@ scalar.
   map is as smooth as the readings of the components at the centres of the charts, for the real
   structure `𝓘(ℝ, Fin 1 → ℂ)` of the projective line. In the chart it is given by the readings as
   homogeneous coordinates, so this follows from
-  `Projectivization.contMDiffAt_of_eventually_eq_mk_restrictScalars`, through the chart, which is a local
-  diffeomorphism (Tau Ceti's `IsLocalDiffeomorphAt.contMDiffAt_comp_iff`).
+  `Projectivization.contMDiffAt_of_eventually_eq_mk_restrictScalars`, through the chart, which
+  is a local diffeomorphism (Tau Ceti's `IsLocalDiffeomorphAt.contMDiffAt_comp_iff`).
 
 ## References
 
@@ -227,8 +227,8 @@ theorem contMDiffAt_pencilMap {n : ℕ∞} {k : ℕ} (hk : k₀ ≤ k)
     apply hs
     have h0' := congrFun h0
     simp only [F, Fin.forall_fin_two, Pi.zero_apply, Matrix.cons_val_zero,
-      Matrix.cons_val_one, Matrix.cons_val_fin_one, reading_eq_zero_iff,
-      D.chart_symm_zero hk] at h0'
+      Matrix.cons_val_one, Matrix.cons_val_fin_one] at h0'
+    rw [reading_eq_zero_iff, D.chart_symm_zero hk, reading_eq_zero_iff, D.chart_symm_zero hk] at h0'
     exact Prod.ext h0'.1 h0'.2
   have hf : ∀ᶠ z in 𝓝 0, ∃ hz : F z ≠ 0,
       (pencilMap k s ∘ (D.chart k y).symm) z = Projectivization.mk ℂ (F z) hz := by
