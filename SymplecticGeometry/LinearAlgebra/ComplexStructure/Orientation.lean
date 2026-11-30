@@ -12,6 +12,7 @@ public import TauCeti.LinearAlgebra.Exact
 public import TauCeti.LinearAlgebra.Orientation.ShortExact
 import SymplecticGeometry.LinearAlgebra.ComplexStructure.Hom
 import SymplecticGeometry.Algebra.Exact.Basic
+import SymplecticGeometry.LinearAlgebra.Complex.Finrank
 
 /-!
 # The orientation induced by an almost complex structure
@@ -153,7 +154,7 @@ theorem _root_.Module.Basis.orientation_eq_complexOrientation_of_apply_one_eq_I_
     (hc : c 1 = Complex.I • c 0) :
     c.orientation = Orientation.reindex ℝ E (finCongr (by rw [h])) (complexOrientation E) := by
   have := FiniteDimensional.trans ℝ ℂ E
-  have hE : finrank ℝ E = 2 := by rw [finrank_real_eq_two_mul_finrank_complex, h]
+  have hE : finrank ℝ E = 2 := SymplecticGeometry.finrank_real_eq_two_of_finrank_complex_eq_one h
   rw [orientation_eq_of_apply_one_eq (ofComplexModule E) hE c
       (by rw [hc, ofComplexModule_apply]),
     orientation_ofComplexModule, ← Orientation.reindex_trans]

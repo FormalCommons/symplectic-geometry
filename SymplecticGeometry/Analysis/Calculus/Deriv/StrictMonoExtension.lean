@@ -7,12 +7,14 @@ module
 
 public import Mathlib.Analysis.Calculus.ContDiff.Defs
 public import Mathlib.Analysis.Calculus.Deriv.Basic
-import Mathlib.Analysis.Calculus.BumpFunction.InnerProduct
+import Mathlib.Analysis.Calculus.ContDiff.Deriv
 import Mathlib.Analysis.Calculus.ContDiff.Operations
 import Mathlib.Analysis.Calculus.Deriv.Add
+import Mathlib.Analysis.Normed.Module.Ball.Pointwise
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 import Mathlib.Topology.MetricSpace.Thickening
 import SymplecticGeometry.Analysis.Calculus.BumpFunction.FiniteDimension
+import SymplecticGeometry.Analysis.Calculus.BumpFunction.Thickening
 
 /-!
 # Smooth functions with positive derivative extending a given one
@@ -23,7 +25,8 @@ function on `ℝ` whose derivative is positive everywhere, hence which is strict
 
 The function is `F x = g a + ∫ t in a..x, (ρ t * g' t + (1 - ρ t))`, where `g` is a smooth
 function on `ℝ` agreeing with `f` near a closed interval `K` around `Icc a b` inside the open
-set, and `ρ` is a smooth bump function equal to `1` near `Icc a b` and supported in `K`. The
+set, and `ρ` is a smooth cut-off with values in `[0, 1]`, equal to `1` near `Icc a b` and
+supported in `K`, from `SymplecticGeometry.exists_contDiff_cutoff_cthickening`. The
 integrand is a convex combination of `g' > 0` and `1` where `ρ ≠ 0`, and is `1` elsewhere, so it
 is positive; near `Icc a b` it is `g'`, so there `F = g` by the fundamental theorem of calculus.
 
@@ -59,26 +62,24 @@ theorem ContDiffOn.exists_contDiff_deriv_pos_eventuallyEq_nhdsSet_Icc {f : ℝ �
   have hgK : ∀ x ∈ K, 0 < deriv g x := fun x hx ↦
     (EventuallyEq.deriv_eq (eventually_nhdsSet_iff_forall.1 hgf x hx)).symm ▸ hf' x (hδU hx)
   obtain ⟨hg₁, hg'⟩ := contDiff_infty_iff_deriv.1 hg
-  let ρ : ContDiffBump ((a + b) / 2) := ⟨(b - a) / 2 + δ / 2, (b - a) / 2 + δ, by linarith,
-    by linarith⟩
-  have hrIn : ρ.rIn = (b - a) / 2 + δ / 2 := rfl
-  have hrOut : ρ.rOut = (b - a) / 2 + δ := rfl
-  have hρ₁ : ∀ x ∈ Icc (a - δ / 2) (b + δ / 2), ρ x = 1 := fun x hx ↦ by
-    refine ρ.one_of_mem_closedBall ?_
-    rw [Real.closedBall_eq_Icc, hrIn]
-    exact ⟨by linarith [hx.1], by linarith [hx.2]⟩
-  have hρ₀ : ∀ x ∉ K, ρ x = 0 := fun x hx ↦ by
-    rw [← Function.notMem_support, ρ.support_eq, Real.ball_eq_Ioo, hrOut]
-    contrapose hx
-    exact ⟨by linarith [hx.1], by linarith [hx.2]⟩
+  -- A cut-off `ρ` with values in `[0, 1]`, equal to `1` on `Icc (a - δ / 6) (b + δ / 6)` and
+  -- `0` outside `K`.
+  obtain ⟨ρ, hρ, hρ01, hρ1, hρs, -⟩ :=
+    SymplecticGeometry.exists_contDiff_cutoff_cthickening (Icc a b) (by positivity : 0 < δ / 6)
+  rw [Real.Icc_eq_closedBall, cthickening_closedBall (by positivity) (by linarith),
+    Real.closedBall_eq_Icc] at hρ1 hρs
+  have hρ₁ : ∀ x ∈ Icc (a - δ / 6) (b + δ / 6), ρ x = 1 := fun x hx ↦
+    hρ1 ⟨by linarith [hx.1], by linarith [hx.2]⟩
+  have hρ₀ : ∀ x ∉ K, ρ x = 0 := fun x hx ↦ image_eq_zero_of_notMem_tsupport fun h ↦
+    hx ⟨by linarith [(hρs h).1], by linarith [(hρs h).2]⟩
   set h : ℝ → ℝ := fun x ↦ ρ x * deriv g x + (1 - ρ x) with h_def
-  have hh : ContDiff ℝ ∞ h := (ρ.contDiff.mul hg').add (contDiff_const.sub ρ.contDiff)
+  have hh : ContDiff ℝ ∞ h := (hρ.mul hg').add (contDiff_const.sub hρ)
   have hh_pos (x : ℝ) : 0 < h x := by
     by_cases hx : x ∈ K
-    · rcases (ρ.nonneg (x := x)).eq_or_lt with h0 | h0
+    · rcases (hρ01 x).1.eq_or_lt with h0 | h0
       · simp [h_def, ← h0]
       · have := mul_pos h0 (hgK x hx)
-        have := ρ.le_one (x := x)
+        have := (hρ01 x).2
         simp only [h_def]
         linarith
     · simp [h_def, hρ₀ x hx]
@@ -88,15 +89,15 @@ theorem ContDiffOn.exists_contDiff_deriv_pos_eventuallyEq_nhdsSet_Icc {f : ℝ �
   have hFd' : deriv F = h := funext fun x ↦ (hFd x).deriv
   refine ⟨F, contDiff_infty_iff_deriv.2 ⟨fun x ↦ (hFd x).differentiableAt, hFd' ▸ hh⟩,
     fun x ↦ hFd' ▸ hh_pos x, ?_⟩
-  have hFg : ∀ x ∈ Ioo (a - δ / 2) (b + δ / 2), F x = g x := fun x hx ↦ by
-    have hsub : uIcc a x ⊆ Icc (a - δ / 2) (b + δ / 2) :=
+  have hFg : ∀ x ∈ Ioo (a - δ / 6) (b + δ / 6), F x = g x := fun x hx ↦ by
+    have hsub : uIcc a x ⊆ Icc (a - δ / 6) (b + δ / 6) :=
       uIcc_subset_Icc ⟨by linarith, by linarith⟩ (Ioo_subset_Icc_self hx)
     have : ∫ t in a..x, h t = ∫ t in a..x, deriv g t :=
       intervalIntegral.integral_congr fun t ht ↦ by simp [h_def, hρ₁ t (hsub ht)]
     simp only [hF, this, intervalIntegral.integral_deriv_eq_sub (fun t _ ↦ hg₁ t)
       (hg'.continuous.intervalIntegrable _ _)]
     ring
-  have hIoo : Ioo (a - δ / 2) (b + δ / 2) ∈ 𝓝ˢ (Icc a b) :=
+  have hIoo : Ioo (a - δ / 6) (b + δ / 6) ∈ 𝓝ˢ (Icc a b) :=
     isOpen_Ioo.mem_nhdsSet.2 fun x hx ↦ ⟨by linarith [hx.1], by linarith [hx.2]⟩
   have hK : Icc a b ⊆ K := Icc_subset_Icc (by linarith) (by linarith)
   exact EventuallyEq.trans (eventually_of_mem hIoo hFg) (hgf.filter_mono (nhdsSet_mono hK))
