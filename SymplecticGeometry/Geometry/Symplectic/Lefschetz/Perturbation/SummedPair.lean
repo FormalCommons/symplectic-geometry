@@ -46,6 +46,7 @@ reads of the summed pair `s + ∑ i ∈ S, t i` can be read off one ball at a ti
 ## References
 
 * [S. K. Donaldson, *Lefschetz pencils on symplectic manifolds*][Donaldson1999].
+* [D. McDuff and D. Salamon, *Introduction to Symplectic Topology*][McDuffSalamon2017], §7.4.
 -/
 
 public section
