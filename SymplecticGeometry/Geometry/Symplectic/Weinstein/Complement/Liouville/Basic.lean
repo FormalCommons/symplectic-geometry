@@ -167,8 +167,8 @@ at `t = 0`, inside the interior of the truncation as `T > 0`; a point of the ban
   `SymplecticGeometry.PowerBundle.surjective_truncationInteriorMap`: for `T = -log (1 - π k ε²)`,
   it is a bijection onto the complement of the zero set.
 * `SymplecticGeometry.PowerBundle.truncationInteriorDiffeomorph`: the diffeomorphism of the
-  charted interior of the truncation onto the complement of the zero set, with
-  `coe_truncationInteriorDiffeomorph_apply`.
+  charted interior of the truncation onto the complement of the zero set, whose function is
+  `truncationInteriorMap` (`coe_truncationInteriorDiffeomorph`).
 
 ## References
 
@@ -1072,13 +1072,8 @@ theorem injective_truncationInteriorMap
       rw [radialRadius_zero hk' hε] at hlt
       exact absurd hpx (hband p _ _ ⟨radialRadius_pos hk' hkε htT, hlt⟩)
   intro z z' hzz'
-  have hc : completionMap f hW ι e hk hε hkε hsrc he ((z : {z | hW.completionHeight z ≤ T}) :
-        hW.Completion) =
-      completionMap f hW ι e hk hε hkε hsrc he ((z' : {z | hW.completionHeight z ≤ T}) :
-        hW.Completion) := by
-    rw [← truncationMap_apply, ← truncationMap_apply, ← coe_truncationInteriorMap_apply f hW ι e hk
-      hε hkε hsrc he hs h0 hι hpq hT hTρ, ← coe_truncationInteriorMap_apply f hW ι e hk hε hkε hsrc
-      he hs h0 hι hpq hT hTρ, hzz']
+  have hc := congrArg Subtype.val hzz'
+  simp only [coe_truncationInteriorMap_apply, truncationMap_apply] at hc
   refine Subtype.ext (Subtype.ext ?_)
   have hz := (IsStrongFilling.interior_setOf_completionHeight_le (h := hW) hT).subset z.property
   have hz' := (IsStrongFilling.interior_setOf_completionHeight_le (h := hW) hT).subset z'.property
@@ -1166,7 +1161,7 @@ and a smooth local diffeomorphism at each interior point of `W`, and suppose tha
 `nonzeroOpens hs` off the image of `ι` are exactly the points `Ψ (discBundlePolar (φ, r))` with
 `0 < r < ε`. Then for `T = -log (1 - π k ε²) > 0`, the map `truncationInteriorMap` is a
 diffeomorphism from the charted interior of the truncation `{completionHeight ≤ T}`, modelled on
-`ℝⁿ⁺¹`, onto `nonzeroOpens hs` (`coe_truncationInteriorDiffeomorph_apply`). -/
+`ℝⁿ⁺¹`, onto `nonzeroOpens hs` (`coe_truncationInteriorDiffeomorph`). -/
 def truncationInteriorDiffeomorph
     (e : ManifoldTotalSpace Circle (Fiber ℂ (PowerModel k) (PowerBundle ((f : B → M) *ᵖ P) k) ℂ)
       ≃ₘ⟮IB.prod (𝓡 1), 𝓡 n⟯ (𝓡∂ (n + 1)).boundary W)
@@ -1198,8 +1193,9 @@ def truncationInteriorDiffeomorph
       hcover⟩
 
 omit [FiniteDimensional ℝ E] [IsManifold I ∞ M] in
-/-- The diffeomorphism `truncationInteriorDiffeomorph`, read in `M`, is `truncationMap`. -/
-theorem coe_truncationInteriorDiffeomorph_apply
+/-- The function of `truncationInteriorDiffeomorph` is `truncationInteriorMap`. -/
+@[simp]
+theorem coe_truncationInteriorDiffeomorph
     (e : ManifoldTotalSpace Circle (Fiber ℂ (PowerModel k) (PowerBundle ((f : B → M) *ᵖ P) k) ℂ)
       ≃ₘ⟮IB.prod (𝓡 1), 𝓡 n⟯ (𝓡∂ (n + 1)).boundary W)
     (he : ∀ φ, ι (e φ) = Ψ (discBundlePolar ((f : B → M) *ᵖ P) k (φ, ε)))
@@ -1219,14 +1215,10 @@ theorem coe_truncationInteriorDiffeomorph_apply
     (hcover : ∀ y : nonzeroOpens hs, (y : M) ∈ range ι ∨
       ∃ φ, ∃ r ∈ Ioo 0 ε, Ψ (discBundlePolar ((f : B → M) *ᵖ P) k (φ, r)) = y) :
     letI := hW.truncationChartedSpace hT.le
-    ∀ z : (𝓡∂ (n + 1)).interior {z | hW.completionHeight z ≤ -log (1 - π * k * ε ^ 2)},
-      (truncationInteriorDiffeomorph f hW ι hk hε hkε hsrc e he hs h0 hι hpq hT hιW hεr hcollar
-          hιinj hband hcover z : M) =
-        truncationMap f hW ι e.toHomeomorph hk hε hkε hsrc he (-log (1 - π * k * ε ^ 2)) z :=
-  fun z ↦
-    (congrArg Subtype.val (congrFun (IsLocalDiffeomorph.coe_diffeomorphOfBijective _ _) z)).trans
-      (coe_truncationInteriorMap_apply f hW ι e.toHomeomorph hk hε hkε hsrc he hs h0 hι hpq hT.le
-        le_rfl z)
+    ⇑(truncationInteriorDiffeomorph f hW ι hk hε hkε hsrc e he hs h0 hι hpq hT hιW hεr hcollar
+        hιinj hband hcover) =
+      truncationInteriorMap f hW ι e.toHomeomorph hk hε hkε hsrc he hs h0 hι hpq hT.le le_rfl :=
+  IsLocalDiffeomorph.coe_diffeomorphOfBijective _ _
 
 end TruncationMap
 
