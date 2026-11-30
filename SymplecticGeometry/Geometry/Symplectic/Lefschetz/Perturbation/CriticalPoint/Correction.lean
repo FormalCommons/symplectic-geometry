@@ -39,17 +39,21 @@ quotient.
   of the pencil quotient of the corrected pair is `quotientModel k x s c` there.
 * `exists_norm_iteratedFDeriv_quotientReading_sub_quotientModel_sub_const_le`, in the
   namespace `SymplecticGeometry.RescaledUnitaryCharts.IsAsymptoticallyHolomorphic`: with the
-  hypotheses of the error bounds, there are `0 < R ≤ 1` and `C ≥ 0` such that for `k` large,
-  on the ball of radius `R` about such a centre, `E` is `C²`, `f⁰` does not vanish, and
+  hypotheses of the error bound `exists_norm_quotientReading_sub_quotientModel_le`, in the same
+  namespace, of
+  `SymplecticGeometry.Geometry.Symplectic.Lefschetz.Perturbation.CriticalPoint.Model`, there
+  are `0 < R ≤ 1` and `C ≥ 0` such that for `k` large, on the ball of radius `R` about a
+  centre `y` with `η / 2 ≤ ‖s k y‖ ≤ 2 * ‖(s k y).1‖` at which `∂` of the pencil quotient
+  vanishes, `E` is `C²`, `f⁰` does not vanish, and
   `‖Dⁱ (E - c) z‖ ≤ A * r ^ (2 - i)` for `i ≤ 2`, `‖z‖ ≤ r ≤ R` and
   `A = C * (r + k ^ (-1/2) / r + ‖c‖ / r ^ 2)`
   (`SymplecticGeometry.norm_iteratedFDeriv_sub_const_le_mul_pow`).
 * `IsAsymptoticallyHolomorphic.exists_jetNorm_criticalPointCorrection_le`, in the namespace
-  `SymplecticGeometry.RescaledUnitaryCharts`: with the hypotheses of the error bounds, there are
-  `R > 0` and `C` such that for `k` large, `0 < r ≤ R` and every `c`, the correction at such
-  a centre has `2`-jet norm at most `C * (r + k ^ (-1/2) / r + ‖c‖ / r ^ 2)` everywhere. On the
-  closed ball of radius `r`, the previous result bounds `‖Dⁱ (E - c)‖` by `A * r ^ (2 - i)`,
-  so by Tau Ceti's Leibniz bound
+  `SymplecticGeometry.RescaledUnitaryCharts`: with the same hypotheses, there are `R > 0` and
+  `C` such that for `k` large, `0 < r ≤ R` and every `c`, the correction at a centre `y` as
+  in the previous result has `2`-jet norm at most `C * (r + k ^ (-1/2) / r + ‖c‖ / r ^ 2)`
+  everywhere. On the closed ball of radius `r`, the previous result bounds `‖Dⁱ (E - c)‖` by
+  `A * r ^ (2 - i)`, so by Tau Ceti's Leibniz bound
   `ContinuousLinearMap.norm_iteratedFDeriv_le_of_bilinear_of_forall_le` the product with `f⁰`,
   whose `2`-jet is bounded, satisfies the same bounds up to a constant, and the bound on
   sections cut off at radius `r`

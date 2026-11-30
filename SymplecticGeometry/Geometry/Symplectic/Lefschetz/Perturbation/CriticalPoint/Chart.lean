@@ -30,8 +30,10 @@ its pencil quotient in the chart centred at `x`.
   `SymplecticGeometry.IsLefschetzChart` of any map to `ℂℙ¹` whose affine coordinate is that
   pencil quotient, with critical value `b`.
 * `SymplecticGeometry.RescaledUnitaryCharts.isLefschetzChart_criticalPointCorrection`: for
-  `ι = Fin 2`, with `A` as in `exists_linearEquiv_quotientModel_eq` and `J'` pushed forward to
-  `J₀` on the ball of radius `r / 4`, the chart of radius `r / 4` is a Lefschetz chart, for the
+  `ι = Fin 2`, with `A` as in
+  `IsAsymptoticallyHolomorphic.exists_linearEquiv_quotientModel_eq`, in the namespace
+  `SymplecticGeometry.RescaledUnitaryCharts`, and `J'` pushed forward to `J₀` on the ball of
+  radius `r / 4`, the chart of radius `r / 4` is a Lefschetz chart, for the
   affine chart `affineChart 0` and with critical value `q 0 + c`, of the pencil map of the pair
   corrected by `criticalPointCorrection`: its affine coordinate is the pencil quotient
   (`SymplecticGeometry.affineChart_pencilMap`), whose reading is the model there.

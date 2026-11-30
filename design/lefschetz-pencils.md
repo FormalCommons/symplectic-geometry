@@ -1125,7 +1125,7 @@ radius of the corrections.
 - 7c, `Perturbation/BasePoint.lean`. 450 lines.
 - 7d, `Perturbation/CriticalPoint/Model.lean`, `CriticalPoint/Correction.lean`,
   `CriticalPoint/Chart.lean` and
-  `LefschetzModel.exists_linearEquiv_quadric_comp` in `Model.lean`. 500
+  `LefschetzModel.exists_linearEquiv_quadric_comp` in `Lefschetz/Model.lean`. 500
   lines.
 - 7e, `Perturbation/Existence.lean`: `exists_isLefschetzPencil_pencilMap`.
   450 lines.
