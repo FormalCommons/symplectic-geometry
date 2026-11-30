@@ -98,6 +98,16 @@ with `t < T` whose polar point lies in the source of `Ψ`: it is the swap of the
 the product of `e⁻¹` and `ρ`, then the polar coordinates `discBundlePolarPartialDiffeomorph`,
 then `Ψ`.
 
+The map `q` is also a local diffeomorphism at the points `(t, x)` of the end with `0 ≤ t < T`,
+when `e` is such a diffeomorphism and the collar of `W` runs along the radial curves. Near
+`(t, x)`, the composite of `completionMap` with the end map `completionEnd` is the radial map, by
+the end formula below the collar, which also covers the negative times near `t = 0`. Since
+`completionEnd` is a local diffeomorphism there
+(`IsStrongFilling.isLocalDiffeomorphOn_completionEnd`), Tau Ceti's
+`IsLocalDiffeomorphAt.of_comp_right` makes `completionMap` one at `completionEnd (t, x)`
+(`PowerBundle.isLocalDiffeomorphAt_completionMap_completionEnd`), with no truncation involved,
+and `isLocalDiffeomorphAt_truncationInteriorMap_iff` passes this on to `q`.
+
 ## Main results
 
 * `SymplecticGeometry.radialRadius`: the radius `ρ`, with `radialRadius_zero`,
@@ -128,6 +138,10 @@ then `Ψ`.
   it is a local diffeomorphism at each point of the charted interior of the truncation lying over
   `toCompletion p`, for `p` interior to `W` with `ι` a local diffeomorphism at `p`, through
   `isLocalDiffeomorphAt_completionMap_toCompletion`.
+* `SymplecticGeometry.PowerBundle.isLocalDiffeomorphAt_completionMap_completionEnd`: the map
+  `completionMap` is a local diffeomorphism at the points of the end below `T`.
+* `SymplecticGeometry.PowerBundle.isLocalDiffeomorphAt_truncationInteriorMap_completionEnd`: the
+  map `q` is a local diffeomorphism at the points of the end below `T`.
 
 ## References
 
@@ -840,6 +854,77 @@ theorem isLocalDiffeomorphAt_truncationInteriorMap_of_toCompletion
     hT hTρ z).2 ?_
   rw [hz]
   exact isLocalDiffeomorphAt_completionMap_toCompletion f hW ι e hk hε hkε hsrc he hp hιp
+
+omit [FiniteDimensional ℝ EB] [IB.Boundaryless] [FiniteDimensional ℝ E] [IsManifold I ∞ M] in
+/-- **The map on the completion is a local diffeomorphism on the end below `T`.** Let `e` be a
+diffeomorphism from the frames `S` of the power bundle onto `∂W`, and suppose that for each frame
+`φ`, the map `ι` sends the point `Φ (t, e φ)` of the collar of `W` to
+`Ψ (discBundlePolar (φ, ρ t))`, with `ρ = radialRadius k ε`, at each time `t ∈ (-collarWidth, 0]`
+with `ρ t < r₁`, where `ε < r₁`. Then `completionMap` is a smooth local diffeomorphism at the
+point `(t, x)` of the end, for `0 ≤ t < -log (1 - π k ε²)`. -/
+theorem isLocalDiffeomorphAt_completionMap_completionEnd
+    (e : ManifoldTotalSpace Circle (Fiber ℂ (PowerModel k) (PowerBundle ((f : B → M) *ᵖ P) k) ℂ)
+      ≃ₘ⟮IB.prod (𝓡 1), 𝓡 n⟯ (𝓡∂ (n + 1)).boundary W)
+    (he : ∀ φ, ι (e φ) = Ψ (discBundlePolar ((f : B → M) *ᵖ P) k (φ, ε)))
+    {r₁ : ℝ} (hεr : ε < r₁)
+    (hcollar : ∀ φ, ∀ t ∈ Ioc (-hW.collarWidth) 0, radialRadius k ε t < r₁ →
+      ι (hW.collarFlow (t, e φ)) =
+        Ψ (discBundlePolar ((f : B → M) *ᵖ P) k (φ, radialRadius k ε t)))
+    {t : ℝ} (ht : 0 ≤ t) (htT : t < -log (1 - π * k * ε ^ 2)) (x : (𝓡∂ (n + 1)).boundary W) :
+    IsLocalDiffeomorphAt (𝓡 (n + 1)) I ∞
+      (completionMap f hW ι e.toHomeomorph hk hε hkε hsrc he) (hW.completionEnd (t, x)) := by
+  have hk' : (0 : ℝ) < k := Int.cast_pos.2 hk
+  have hρ : radialRadius k ε t < r₁ := (radialRadius_le hk' hε hkε.le ht).trans_lt hεr
+  have ht' : -hW.collarWidth < t := (neg_neg_of_pos hW.collarWidth_pos).trans_le ht
+  -- Near `(t, x)`, the map `completionMap ∘ completionEnd` is the radial map, also for `t = 0`,
+  -- where the nearby times may be negative.
+  have heq : completionMap f hW ι e.toHomeomorph hk hε hkε hsrc he ∘ hW.completionEnd
+      =ᶠ[𝓝 (t, x)] fun p : ℝ × (𝓡∂ (n + 1)).boundary W ↦
+        Ψ (discBundlePolar ((f : B → M) *ᵖ P) k (e.symm p.2, radialRadius k ε p.1)) := by
+    filter_upwards [(isOpen_Ioi.preimage continuous_fst).mem_nhds
+        (show (t, x) ∈ Prod.fst ⁻¹' Ioi (-hW.collarWidth) from ht'),
+      ((isOpen_Iio.preimage (continuous_radialRadius k ε)).preimage continuous_fst).mem_nhds
+        (show (t, x) ∈ Prod.fst ⁻¹' (radialRadius k ε ⁻¹' Iio r₁) from hρ)] with p hp1 hp2
+    rw [Function.comp_apply, completionMap_completionEnd_of_collarFlow f hW ι e.toHomeomorph hk
+      hε hkε hsrc he hcollar hp1 hp2, Diffeomorph.coe_toHomeomorph_symm]
+  have hrad := isLocalDiffeomorphAt_discBundlePolar_radialRadius f e hk hkε htT (x := x)
+    (hsrc _ _ ⟨radialRadius_nonneg k ε t, radialRadius_le hk' hε hkε.le ht⟩)
+  exact (IsLocalDiffeomorphAt.congr_of_eventuallyEq hrad heq).of_comp_right
+    (hW.isLocalDiffeomorphOn_completionEnd ⟨(t, x), ht', trivial⟩)
+
+omit [FiniteDimensional ℝ E] [IsManifold I ∞ M] in
+/-- **The map `q` is a local diffeomorphism on the end below `T`.** Let `e` be a diffeomorphism
+from the frames `S` of the power bundle onto `∂W`, and suppose that for each frame `φ`, the map
+`ι` sends the point `Φ (t, e φ)` of the collar of `W` to `Ψ (discBundlePolar (φ, ρ t))`, with
+`ρ = radialRadius k ε`, at each time `t ∈ (-collarWidth, 0]` with `ρ t < r₁`, where `ε < r₁`.
+Then `truncationInteriorMap`, from the charted interior of the truncation `{completionHeight ≤ T}`
+to `nonzeroOpens hs`, is a smooth local diffeomorphism at each point `z` that is the point
+`(t, x)` of the end with `0 ≤ t < T`. -/
+theorem isLocalDiffeomorphAt_truncationInteriorMap_completionEnd
+    (e : ManifoldTotalSpace Circle (Fiber ℂ (PowerModel k) (PowerBundle ((f : B → M) *ᵖ P) k) ℂ)
+      ≃ₘ⟮IB.prod (𝓡 1), 𝓡 n⟯ (𝓡∂ (n + 1)).boundary W)
+    (he : ∀ φ, ι (e φ) = Ψ (discBundlePolar ((f : B → M) *ᵖ P) k (φ, ε)))
+    (hs : ContMDiff I (I.prod 𝓘(ℝ, PowerModel k)) ∞
+      fun x ↦ TotalSpace.mk' (PowerModel k) x (s x))
+    (h0 : ∀ b, s (Ψ (discBundleZeroSection IB ((f : B → M) *ᵖ P) k b)) = 0)
+    (hι : ∀ p, ι p ∈ nonzeroOpens hs)
+    (hpq : ∀ φ, ∀ r ∈ Ioc 0 ε, (φ, r) ∈ polarQuotientOpens Ψ hs h0)
+    {T : ℝ} (hT : 0 ≤ T) (hTρ : T ≤ -log (1 - π * k * ε ^ 2)) {r₁ : ℝ} (hεr : ε < r₁)
+    (hcollar : ∀ φ, ∀ t ∈ Ioc (-hW.collarWidth) 0, radialRadius k ε t < r₁ →
+      ι (hW.collarFlow (t, e φ)) =
+        Ψ (discBundlePolar ((f : B → M) *ᵖ P) k (φ, radialRadius k ε t)))
+    {t : ℝ} (ht : 0 ≤ t) (htT : t < T) (x : (𝓡∂ (n + 1)).boundary W) :
+    letI := hW.truncationChartedSpace hT
+    ∀ z : (𝓡∂ (n + 1)).interior {z | hW.completionHeight z ≤ T},
+      ((z : {z | hW.completionHeight z ≤ T}) : hW.Completion) = hW.completionEnd (t, x) →
+      IsLocalDiffeomorphAt (𝓡 (n + 1)) I ∞
+        (truncationInteriorMap f hW ι e.toHomeomorph hk hε hkε hsrc he hs h0 hι hpq hT hTρ) z := by
+  intro z hz
+  refine (isLocalDiffeomorphAt_truncationInteriorMap_iff f hW ι e.toHomeomorph hk hε hkε hsrc he
+    hs h0 hι hpq hT hTρ z).2 ?_
+  rw [hz]
+  exact isLocalDiffeomorphAt_completionMap_completionEnd f hW ι hk hε hkε hsrc e he hεr hcollar ht
+    (htT.trans_le hTρ) x
 
 end TruncationMap
 
