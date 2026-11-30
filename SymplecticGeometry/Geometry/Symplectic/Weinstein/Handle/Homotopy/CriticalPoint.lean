@@ -35,6 +35,7 @@ import SymplecticGeometry.Analysis.Normed.Operator.NormedSpace
 import SymplecticGeometry.Geometry.Symplectic.Liouville.GradientLike
 import SymplecticGeometry.Geometry.Symplectic.Manifold.SymplecticOrientation
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.Chart
+import SymplecticGeometry.Geometry.Manifold.MFDeriv.Basic
 import TauCeti.Geometry.Manifold.LocalDiffeomorph.Basic
 
 /-!
@@ -396,10 +397,7 @@ theorem exists_isWeinsteinHomotopy_eq_nhds_of_mpullback [T2Space M]
     · rw [SmoothForm.coe_mpullback, hy.mpullback_eq, hyω]
     · refine (VectorField.mpullback_apply_eq_iff
         ((Φ.timeSlice 1).isInvertible_mfderiv (by simp)) X (X' y)).2 ?_
-      rw [hy.mfderiv_eq]
-      -- `tangentSpaceCast` identifies the tangent spaces at the equal points `ψ y` and `Φ_1 y`.
-      exact ((congrArg (fun z ↦ tangentSpaceCast 𝓘(ℝ, E) z (Φ.timeSlice 1 y) (X z)) hψy).trans
-        (congrArg (tangentSpaceCast 𝓘(ℝ, E) (ψ y) (Φ.timeSlice 1 y)) hyX.symm)).symm
+      exact (hy.mfderiv_apply_eq (X' y)).trans (hyX.trans (hψy ▸ rfl))
     · rw [Function.comp_apply, hψy, hyf]
   · exact fun c hc t ↦ ((Φ.timeSlice t).isRegularValue_comp_iff (by simp)).2 hc
   · rintro t _ ⟨x, hx, rfl⟩
