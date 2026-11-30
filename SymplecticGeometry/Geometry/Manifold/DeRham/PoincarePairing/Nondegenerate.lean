@@ -8,7 +8,7 @@ module
 public import TauCeti.Geometry.Manifold.DeRham.PoincarePairing.Basic
 import SymplecticGeometry.Geometry.Manifold.DeRham.Hodge.Basic
 import TauCeti.Geometry.Manifold.VectorBundle.Riemannian.Existence
-import TauCeti.Geometry.Manifold.DeRham.CompactSupport
+import SymplecticGeometry.Geometry.Manifold.DeRham.CompactSupport
 
 /-!
 # Nondegeneracy of the Poincaré pairing in degrees `1` and `m - 1`
@@ -66,9 +66,7 @@ theorem integralTopForm_wedge_eq_of_sub_mem_exactForms_right
       integralTopForm o (RoughForm.wedge (γ : RoughForm I M ℝ k) (η : RoughForm I M ℝ l)) := by
   have hη : η ∈ closedForms I M l := by
     simpa using sub_mem hβ (exactForms_le_closedForms I l hβη)
-  have hc {α : SmoothForm I M ℝ l} (hα : α ∈ closedForms I M l) :
-      α ∈ compactlySupportedClosedForms I M l :=
-    (mem_compactlySupportedClosedForms I).2 ⟨by simp [compactlySupportedForms_eq_top], hα⟩
+  have hc := (compactlySupportedClosedForms_eq_closedForms I (M := M) l).ge
   have hcls : compactlySupportedDeRhamCohomology.mk I l ⟨β, hc hβ⟩ =
       compactlySupportedDeRhamCohomology.mk I l ⟨η, hc hη⟩ := by
     rwa [compactlySupportedDeRhamCohomology.mk_eq_mk_iff,
@@ -88,7 +86,7 @@ theorem integralTopForm_wedge_eq_of_sub_mem_exactForms_left
   have hδ : δ ∈ closedForms I M k := by
     simpa using sub_mem hγ (exactForms_le_closedForms I k hγδ)
   have hc : β ∈ compactlySupportedClosedForms I M l :=
-    (mem_compactlySupportedClosedForms I).2 ⟨by simp [compactlySupportedForms_eq_top], hβ⟩
+    (compactlySupportedClosedForms_eq_closedForms I l).ge hβ
   have hcls : deRhamCohomology.mk I k ⟨γ, hγ⟩ = deRhamCohomology.mk I k ⟨δ, hδ⟩ := by
     rw [← sub_eq_zero, ← map_sub, deRhamCohomology.mk_eq_zero_iff]
     exact hγδ
