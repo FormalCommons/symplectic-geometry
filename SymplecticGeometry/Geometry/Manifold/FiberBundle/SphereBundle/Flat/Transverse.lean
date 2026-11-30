@@ -10,6 +10,7 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
 import SymplecticGeometry.Geometry.Manifold.Quotient.AssociatedBundle
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.Subbundle
 import TauCeti.Geometry.Manifold.MFDeriv.ContinuousLinearMap
+import SymplecticGeometry.Geometry.Manifold.VectorBundle.ChernNumber.EulerNumber
 import SymplecticGeometry.Topology.Covering.AssociatedBundle
 
 /-!
@@ -243,22 +244,41 @@ private theorem torus_ext {x y : torus} (h : ((x.1 : ℂ), (x.2 : ℂ)) = ((y.1 
     x = y :=
   Prod.ext (Circle.ext (congrArg Prod.fst h)) (Circle.ext (congrArg Prod.snd h))
 
+/-- The square of `(e^{iπ/4}, e^{iπ/4})` is `(i, i)`. -/
+private theorem coe_npowTorus_circleExp_pi_div_four :
+    (((npowTorus 2 (Circle.exp (Real.pi / 4), Circle.exp (Real.pi / 4))).1 : ℂ),
+        ((npowTorus 2 (Circle.exp (Real.pi / 4), Circle.exp (Real.pi / 4))).2 : ℂ)) =
+      (Complex.I, Complex.I) := by
+  rw [coe_npowTorus_circleExp, show (↑(2 * (Real.pi / 4)) * Complex.I : ℂ) =
+    Real.pi / 2 * Complex.I by push_cast; ring, Complex.exp_pi_div_two_mul_I]
+
+/-- The square of `(e^{iπ/2}, e^{iπ/2})` is `(-1, -1)`. -/
+private theorem coe_npowTorus_circleExp_pi_div_two :
+    (((npowTorus 2 (Circle.exp (Real.pi / 2), Circle.exp (Real.pi / 2))).1 : ℂ),
+        ((npowTorus 2 (Circle.exp (Real.pi / 2), Circle.exp (Real.pi / 2))).2 : ℂ)) =
+      (-1, -1) := by
+  rw [coe_npowTorus_circleExp, show (↑(2 * (Real.pi / 2)) * Complex.I : ℂ) =
+    Real.pi * Complex.I by push_cast; ring, Complex.exp_pi_mul_I]
+
+/-- The square of `(e^{-iπ/4}, e^{-iπ/4})` is `(-i, -i)`. -/
+private theorem coe_npowTorus_circleExp_neg_pi_div_four :
+    (((npowTorus 2 (Circle.exp (-(Real.pi / 4)), Circle.exp (-(Real.pi / 4)))).1 : ℂ),
+        ((npowTorus 2 (Circle.exp (-(Real.pi / 4)), Circle.exp (-(Real.pi / 4)))).2 : ℂ)) =
+      (-Complex.I, -Complex.I) := by
+  rw [coe_npowTorus_circleExp, show (↑(2 * -(Real.pi / 4)) * Complex.I : ℂ) =
+    -(Real.pi / 2 * Complex.I) by push_cast; ring, Complex.exp_neg, Complex.exp_pi_div_two_mul_I,
+    Complex.inv_I]
+
 /-- The zeros of `flatProjT` are the squares of `(e^{ia}, e^{ia})` for `a = π/4, π/2, -π/4`. -/
 private theorem flatProjT_eq_zero_iff_eq_npowTorus (z : torus) :
     flatProjT z = 0 ↔ z = npowTorus 2 (Circle.exp (Real.pi / 4), Circle.exp (Real.pi / 4)) ∨
       z = npowTorus 2 (Circle.exp (Real.pi / 2), Circle.exp (Real.pi / 2)) ∨
       z = npowTorus 2 (Circle.exp (-(Real.pi / 4)), Circle.exp (-(Real.pi / 4))) := by
-  have e₁ : Complex.exp (↑(2 * (Real.pi / 4)) * Complex.I) = Complex.I := by
-    convert Complex.exp_pi_div_two_mul_I using 2; push_cast; ring
-  have e₂ : Complex.exp (↑(2 * (Real.pi / 2)) * Complex.I) = -1 := by
-    convert Complex.exp_pi_mul_I using 2; push_cast; ring
-  have e₃ : Complex.exp (↑(2 * -(Real.pi / 4)) * Complex.I) = -Complex.I := by
-    rw [show (↑(2 * -(Real.pi / 4)) * Complex.I : ℂ) = -(Real.pi / 2 * Complex.I) by
-      push_cast; ring, Complex.exp_neg, Complex.exp_pi_div_two_mul_I, Complex.inv_I]
   rw [flatProjT_eq_zero_iff]
   refine or_congr ⟨fun h ↦ torus_ext ?_, fun h ↦ ?_⟩
     (or_congr ⟨fun h ↦ torus_ext ?_, fun h ↦ ?_⟩ ⟨fun h ↦ torus_ext ?_, fun h ↦ ?_⟩) <;>
-    simp only [h, coe_npowTorus_circleExp, e₁, e₂, e₃]
+    simp only [h, coe_npowTorus_circleExp_pi_div_four, coe_npowTorus_circleExp_pi_div_two,
+      coe_npowTorus_circleExp_neg_pi_div_four]
 
 /-- **`flatProjT` is transverse to the zero section.** At each of its zeros, the linearization of
 the section `flatProjT` of `ŝ^⊥` is onto. -/
@@ -280,6 +300,65 @@ theorem surjective_sectionLinearization_flatProjT {z : torus} (hz : flatProjT z 
       (injective_mvfderiv_flatLiftS_cross_flatLiftT_circleExp h₂)
   · exact surjective_sectionLinearization_flatProjT_npowTorus hz
       (injective_mvfderiv_flatLiftS_cross_flatLiftT_circleExp h₃)
+
+/-- The model `ℝ²` of `ŝ^⊥` has twice the complex dimension of `ℂ`. -/
+local instance : Fact (finrank ℝ (Fin 2 → ℝ) = 2 * finrank ℂ ℂ) := ⟨by simp⟩
+
+/-- A sum of signs `±1` over a finite set with an odd number of elements is odd. -/
+private theorem odd_finsum_mem_ite {α : Type*} {s : Set α} {p : α → Prop} [DecidablePred p]
+    (hs : s.Finite) (hodd : Odd hs.toFinset.card) :
+    Odd (∑ᶠ z ∈ s, if p z then (1 : ℤ) else -1) := by
+  rw [finsum_mem_eq_finite_toFinset_sum _ hs, ← ZMod.intCast_eq_one_iff_odd]
+  push_cast
+  have h : ∀ z ∈ hs.toFinset, (if p z then 1 else -1 : ZMod 2) = 1 := by
+    intro z _
+    split_ifs <;> decide
+  rw [Finset.sum_congr rfl h, Finset.sum_const, nsmul_eq_mul, mul_one]
+  exact ZMod.natCast_eq_one_iff_odd.2 hodd
+
+/-- **The first Chern number of `ŝ^⊥` is odd.** The first Chern number of the bundle `ŝ^⊥` over the
+torus, with the complex structure `w ↦ ŝ × w`, is odd: the section `flatProjT` is transverse to the
+zero section and vanishes at exactly three points. -/
+theorem odd_chernNumber_flatUnitSOrthogonal :
+    Odd (Bundle.chernNumber
+      (torus.o.toHomologicalOrientation (finrank_euclideanSpace_fin (n := 2)))
+      (finrank_euclideanSpace_fin (n := 2)) ℂ flatUnitSOrthogonalComplexStructure.Fiber) := by
+  classical
+  obtain ⟨hfin, h⟩ := SymplecticGeometry.Bundle.chernNumber_eq_sum_sign_of_transverse
+    finrank_euclideanSpace_fin torus.o flatUnitSOrthogonalComplexStructure
+    (contMDiff_flatProjT.of_le (by simp)) fun _ ↦ surjective_sectionLinearization_flatProjT
+  rw [h]
+  refine odd_finsum_mem_ite hfin ?_
+  have hset : hfin.toFinset =
+      {npowTorus 2 (Circle.exp (Real.pi / 4), Circle.exp (Real.pi / 4)),
+        npowTorus 2 (Circle.exp (Real.pi / 2), Circle.exp (Real.pi / 2)),
+        npowTorus 2 (Circle.exp (-(Real.pi / 4)), Circle.exp (-(Real.pi / 4)))} := by
+    ext z
+    simp only [Set.Finite.mem_toFinset, Set.mem_ofPred_eq, Finset.mem_insert,
+      Finset.mem_singleton, flatProjT_eq_zero_iff_eq_npowTorus]
+  -- The three points are distinct, as their first coordinates `i`, `-1` and `-i` are.
+  have hne {x y : torus} {u v : ℂ} (hx : ((x.1 : ℂ), (x.2 : ℂ)) = (u, u))
+      (hy : ((y.1 : ℂ), (y.2 : ℂ)) = (v, v)) (huv : u ≠ v) : x ≠ y := by
+    rintro rfl
+    exact huv (congrArg Prod.fst (hx.symm.trans hy))
+  rw [hset, Finset.card_insert_of_notMem, Finset.card_insert_of_notMem, Finset.card_singleton]
+  · decide
+  · exact Finset.notMem_singleton.2 (hne coe_npowTorus_circleExp_pi_div_two
+      coe_npowTorus_circleExp_neg_pi_div_four (by norm_num [Complex.ext_iff]))
+  · simp only [Finset.mem_insert, Finset.mem_singleton, not_or]
+    exact ⟨hne coe_npowTorus_circleExp_pi_div_four coe_npowTorus_circleExp_pi_div_two
+      (by norm_num [Complex.ext_iff]), hne coe_npowTorus_circleExp_pi_div_four
+      coe_npowTorus_circleExp_neg_pi_div_four (by norm_num [Complex.ext_iff])⟩
+
+/-- **The vertical Chern number along `ŝ` is odd.** The vertical Chern number of the flat sphere
+bundle over the torus along its unit section `ŝ` is odd: it is congruent modulo `2` to the first
+Chern number of `ŝ^⊥` with `w ↦ ŝ × w`, which is odd. -/
+theorem flatSphereBundle.odd_verticalChernNumber_unitSection :
+    Odd (verticalChernNumber flatSphereBundle.isContMDiff_unitVectorsAtlas
+      flatSphereBundle.hasStructureGroup_unitVectorsAtlas flatSphereBundle.unitSection
+      flatSphereBundle.contMDiff_unitSection) :=
+  Int.odd_iff.2 ((Int.ModEq.eq flatSphereBundle.verticalChernNumber_unitSection_modEq).trans
+    (Int.odd_iff.1 odd_chernNumber_flatUnitSOrthogonal))
 
 end SymplecticGeometry
 
