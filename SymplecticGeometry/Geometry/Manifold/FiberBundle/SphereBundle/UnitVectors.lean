@@ -75,7 +75,7 @@ instance, these are
 `SymplecticGeometry.Bundle.UnitVectors.mfderiv_totalSpaceMk_mfderivProjKerEquiv_apply` and
 `SymplecticGeometry.Bundle.UnitVectors.mfderiv_val_mfderivProjKerEquiv_symm_apply`.
 Where `u.val` equals a point `⟨b, a⟩` only propositionally, as for the value of a unit
-section, `SymplecticGeometry.Bundle.orthogonalSpanEquivOfEq` identifies `(ℝ ∙ a)ᗮ`
+section, `Bundle.orthogonalSpanEquivOfEq` identifies `(ℝ ∙ a)ᗮ`
 with `(ℝ ∙ u.val.snd)ᗮ`, and
 `UnitVectors.mfderiv_val_mfderivProjKerEquiv_symm_orthogonalSpanEquivOfEq_apply`
 gives the image of the composite under the derivative of `UnitVectors.val`.
@@ -406,7 +406,7 @@ end Bundle.Trivialization
 
 /-! ### Orthogonal complements at equal points of the total space -/
 
-namespace SymplecticGeometry.Bundle
+namespace Bundle
 
 variable {B F : Type*} {V : B → Type*} [∀ b, NormedAddCommGroup (V b)]
   [∀ b, InnerProductSpace ℝ (V b)]
@@ -454,7 +454,7 @@ theorem mfderiv_totalSpaceMk_orthogonalSpanEquivOfEq_apply {q : TotalSpace F V} 
   subst h
   simp
 
-end SymplecticGeometry.Bundle
+end Bundle
 
 /-! ### The unit vectors as a manifold -/
 
