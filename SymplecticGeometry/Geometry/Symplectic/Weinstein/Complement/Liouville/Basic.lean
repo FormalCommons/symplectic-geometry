@@ -108,6 +108,10 @@ the end formula below the collar, which also covers the negative times near `t =
 (`PowerBundle.isLocalDiffeomorphAt_completionMap_completionEnd`), with no truncation involved,
 and `isLocalDiffeomorphAt_truncationInteriorMap_iff` passes this on to `q`.
 
+Since the charted interior of the truncation is made of these two kinds of points
+(`IsStrongFilling.interior_setOf_completionHeight_le`), the two pointwise results together make
+`q` a local diffeomorphism on all of it, when `ι` is one at each interior point of `W`.
+
 ## Main results
 
 * `SymplecticGeometry.radialRadius`: the radius `ρ`, with `radialRadius_zero`,
@@ -142,6 +146,8 @@ and `isLocalDiffeomorphAt_truncationInteriorMap_iff` passes this on to `q`.
   `completionMap` is a local diffeomorphism at the points of the end below `T`.
 * `SymplecticGeometry.PowerBundle.isLocalDiffeomorphAt_truncationInteriorMap_completionEnd`: the
   map `q` is a local diffeomorphism at the points of the end below `T`.
+* `SymplecticGeometry.PowerBundle.isLocalDiffeomorph_truncationInteriorMap`: the map `q` is a
+  local diffeomorphism on the whole charted interior of the truncation.
 
 ## References
 
@@ -925,6 +931,42 @@ theorem isLocalDiffeomorphAt_truncationInteriorMap_completionEnd
   rw [hz]
   exact isLocalDiffeomorphAt_completionMap_completionEnd f hW ι hk hε hkε hsrc e he hεr hcollar ht
     (htT.trans_le hTρ) x
+
+omit [FiniteDimensional ℝ E] [IsManifold I ∞ M] in
+/-- **The map `q` on the interior of the truncation is a local diffeomorphism.** Let `e` be a
+diffeomorphism from the frames `S` of the power bundle onto `∂W`, let `ι` be a smooth local
+diffeomorphism at each interior point of `W`, and suppose that for each frame `φ`, the map `ι`
+sends the point `Φ (t, e φ)` of the collar of `W` to `Ψ (discBundlePolar (φ, ρ t))`, with
+`ρ = radialRadius k ε`, at each time `t ∈ (-collarWidth, 0]` with `ρ t < r₁`, where `ε < r₁`.
+Then for `0 ≤ T ≤ -log (1 - π k ε²)`, the map `truncationInteriorMap`, from the charted interior
+of the truncation `{completionHeight ≤ T}`, modelled on `ℝⁿ⁺¹`, to `nonzeroOpens hs`, is a smooth
+local diffeomorphism. -/
+theorem isLocalDiffeomorph_truncationInteriorMap
+    (e : ManifoldTotalSpace Circle (Fiber ℂ (PowerModel k) (PowerBundle ((f : B → M) *ᵖ P) k) ℂ)
+      ≃ₘ⟮IB.prod (𝓡 1), 𝓡 n⟯ (𝓡∂ (n + 1)).boundary W)
+    (he : ∀ φ, ι (e φ) = Ψ (discBundlePolar ((f : B → M) *ᵖ P) k (φ, ε)))
+    (hs : ContMDiff I (I.prod 𝓘(ℝ, PowerModel k)) ∞
+      fun x ↦ TotalSpace.mk' (PowerModel k) x (s x))
+    (h0 : ∀ b, s (Ψ (discBundleZeroSection IB ((f : B → M) *ᵖ P) k b)) = 0)
+    (hι : ∀ p, ι p ∈ nonzeroOpens hs)
+    (hpq : ∀ φ, ∀ r ∈ Ioc 0 ε, (φ, r) ∈ polarQuotientOpens Ψ hs h0)
+    {T : ℝ} (hT : 0 ≤ T) (hTρ : T ≤ -log (1 - π * k * ε ^ 2))
+    (hιW : ∀ p ∈ (𝓡∂ (n + 1)).interior W, IsLocalDiffeomorphAt (𝓡∂ (n + 1)) I ∞ ι p)
+    {r₁ : ℝ} (hεr : ε < r₁)
+    (hcollar : ∀ φ, ∀ t ∈ Ioc (-hW.collarWidth) 0, radialRadius k ε t < r₁ →
+      ι (hW.collarFlow (t, e φ)) =
+        Ψ (discBundlePolar ((f : B → M) *ᵖ P) k (φ, radialRadius k ε t))) :
+    letI := hW.truncationChartedSpace hT
+    IsLocalDiffeomorph (𝓡 (n + 1)) I ∞
+      (truncationInteriorMap f hW ι e.toHomeomorph hk hε hkε hsrc he hs h0 hι hpq hT hTρ) := by
+  let _ := hW.truncationChartedSpace hT
+  intro z
+  have hz := (IsStrongFilling.interior_setOf_completionHeight_le (h := hW) hT).subset z.property
+  rcases hz with ⟨p, hp, hpz⟩ | ⟨⟨t, x⟩, ⟨ht, -⟩, htz⟩
+  · exact isLocalDiffeomorphAt_truncationInteriorMap_of_toCompletion f hW ι e.toHomeomorph hk hε
+      hkε hsrc he hs h0 hι hpq hT hTρ hp (hιW p hp) z hpz.symm
+  · exact isLocalDiffeomorphAt_truncationInteriorMap_completionEnd f hW ι hk hε hkε hsrc e he hs
+      h0 hι hpq hT hTρ hεr hcollar ht.1 ht.2 x z htz.symm
 
 end TruncationMap
 
