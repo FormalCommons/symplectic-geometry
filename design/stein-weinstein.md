@@ -2062,9 +2062,9 @@ containing `ι '' closedBall 0 1`:
     This is the model that issue 14d implants: with `a = 2`,
     `1 + Ψ` agrees with `modelLevel k m` where `Ψ = Ψst`.
 
-    *Route.* Steps 1 and 2 are settled. The function inside `Σ''`, its
-    junction with the collar, and the building issues are not designed
-    yet.
+    *Route.* Steps 1 and 2 are settled, and step 3 bounds the inside.
+    The function inside `Σ''`, its junction with the collar, and the
+    building issues are not designed yet.
     1. *Where `Ψ = Ψst` comes from.* Apply `exists_modelHandle_collar`
        with some `γ_e ∈ Ioo 0 γ` in place of `γ`, and a `σ > 0`, such
        that `max 64 a * γ_e ^ 2 + σ < 2 * γ`; then
@@ -2116,6 +2116,31 @@ containing `ι '' closedBall 0 1`:
        of the junction. Its result `F` is turned back by `g₀⁻¹`, which
        keeps Levi-positive levels, and the `g` above is chosen after
        that.
+    3. *A bound on the inside leaves (not yet a construction).* Take a
+       level `c` with `-(1 + γ) ^ 2 < c < e 0`. By step 1 `e = id` on
+       `Iic (-(1 + γ) ^ 2)`, so its leaf meets `{p | t p = 0}` where
+       `s = -e⁻¹ c < (1 + γ) ^ 2`, and at the height `γ ^ 2` it lies on
+       the line `s = a * t - c`: between the two its `s` grows by
+       `e⁻¹ c - c`, which tends to `-e 0 > 1` as `c` tends to `e 0`.
+       Write the leaf, where it is a graph, as `R = χ r` (`R = √s`,
+       `r = √t`) with `IsConvexShapeAt χ` at each point. By
+       `isConvexShapeAt_iff`, `0 < deriv χ` and
+       `iteratedDeriv 2 χ > -deriv χ ^ 3 / r`, so `-1 / (2 * deriv χ ^ 2)`
+       grows faster than `-log r`. Hence if the slope is at least `D` at
+       `r₀` and at most `d` at `r₁ > r₀`, then
+       `1 / d ^ 2 - 1 / D ^ 2 < 2 * log (r₁ / r₀)`. At `r = γ` the leaf is
+       standard, of slope `a * γ / R ≤ a * γ`. A leaf with slope below
+       `2 * a * γ` on all of `[0, γ]` moves `R` by less than
+       `2 * a * γ ^ 2`, too little for the growth of `s` above once `γ`
+       is small; so the leaves near the level `e 0` have a point of
+       slope at least `2 * a * γ`, or a piece where `t` is constant, at a
+       radius `r₀` with `log (γ / r₀) > 3 / (8 * a ^ 2 * γ ^ 2)`. The
+       inside leaves thus run nearly along cylinders far below `γ` and
+       turn up as slowly as Struwe's shapes, at the scale that the
+       exterior already has (the `K ≥ exp (4 / d ^ 2)` of
+       `isConvexShapeAt_struweShape`, and `δ' ≤ δ / 32`). This scale is
+       the book's, so it does not by itself conflict with the margin of
+       `exists_modelSurround_margin`.
 
 - `Surround/ModelMargin.lean` (issue 14d8): the margin of §4.7 that the
   move onto a manifold (issue 14d15) needs. With the normalized modulus
