@@ -952,9 +952,7 @@ theorem rpow_mul_norm_oneZeroPart_powerConnection_le_jetNorm
     (2 * Real.pi * k) ^ (-1 / 2 : ℝ) * ‖J.oneZeroPart (powerConnection α k s x)‖ ≤
       D.jetNorm k 1 s x := by
   rw [D.rpow_mul_norm_oneZeroPart_powerConnection_eq hg hα hρ₀ hk hk0 hs, jetNorm_def]
-  refine (norm_modelDel_le _ _).trans ?_
-  rw [modelConnection_zero_eq_fderiv]
-  exact norm_fderiv_le_jetNormAt le_rfl _ _
+  exact norm_modelDel_le_jetNormAt le_rfl _
 
 /-- **The `1`-jet norm bounds the rescaled `∂̄ s` at the centre of a chart.** Let the metric of
 `M` be `g(u, w) = σ(u, J w)`, `k₀ ≤ k` with `k ≠ 0` and `ρ₀ > 0`. If the reading of `s` in the
@@ -969,9 +967,7 @@ theorem rpow_mul_norm_zeroOnePart_powerConnection_le_jetNorm
   rw [D.rpow_mul_opNorm_eq_of_norm_apply_eq hg hk hk0
       (D.norm_zeroOnePart_powerConnection_apply hα hρ₀ hk hk0 hs),
     D.dbarReading_zero_eq_modelDbar hk, jetNorm_def]
-  refine (norm_modelDbar_le _ _).trans ?_
-  rw [modelConnection_zero_eq_fderiv]
-  exact norm_fderiv_le_jetNormAt le_rfl _ _
+  exact norm_modelDbar_le_jetNormAt le_rfl _
 
 /-- **Stability of the transversality quantity.** Let the metric of `M` be
 `g(u, w) = σ(u, J w)`, let `k₀ ≤ k` with `k ≠ 0` and `ρ₀ > 0`, and let `s` and `t` be sections of
