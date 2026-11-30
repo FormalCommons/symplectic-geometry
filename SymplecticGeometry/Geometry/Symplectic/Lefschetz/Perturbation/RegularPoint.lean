@@ -21,19 +21,16 @@ outside the zeros of `s k`.
 
 ## Main results
 
-* `SymplecticGeometry.norm_dbarFunction_pencilQuotient_swap_lt_iff`: where both components are
-  nonzero, `‖∂̄f'‖ < ‖∂f'‖` for the quotient `f'` of the swapped pair exactly where
-  `‖∂̄f‖ < ‖∂f‖`, since `f' = f⁻¹` (`pencilQuotient_swap`) and both `∂` and `∂̄` of `f⁻¹` are
-  those of `f` times `-(f ^ 2)⁻¹` (`TauCeti.SmoothAlmostComplexStructure.delFunction_fun_inv`,
-  `TauCeti.SmoothAlmostComplexStructure.dbarFunction_fun_inv`).
 * `IsUniformlyTransverseQuotientDel.eventually_norm_dbarFunction_lt_norm_delFunction`, in the
   namespace `SymplecticGeometry.RescaledUnitaryCharts`: the statement for the quotient `f` of
   `s k`. Where `‖(s k y).2‖ ≤ ‖(s k y).1‖`, a point with `‖∂f y‖ ≤ ‖∂̄f y‖` would be at
   rescaled distance less than `ρ` from a zero of `∂f` in the critical set, by
   `IsUniformlyTransverseQuotientDel.eventually_exists_rescaledDist_lt_of_le_norm_zeroOnePart`
   with `κ = 1`. Where `‖(s k y).1‖ < ‖(s k y).2‖`, the same lemma applies to the swapped pair,
-  whose critical set is the same (`pencilCriticalSet_swap`), and the previous result carries the
-  inequality back to `f`.
+  whose critical set is the same (`pencilCriticalSet_swap`). Its quotient is `f⁻¹`
+  (`pencilQuotient_swap`), and
+  `SmoothAlmostComplexStructure.norm_dbarFunction_fun_inv_lt_norm_delFunction_fun_inv_iff`
+  carries the inequality back to `f`.
 * `IsUniformlyTransverseQuotientDel.eventually_norm_dbarFunction_lt_norm_delFunction_swap`, in
   the same namespace: the statement for the quotient of the swapped pair.
 
@@ -49,37 +46,6 @@ open Bundle TauCeti
 open scoped Manifold ContDiff
 
 namespace SymplecticGeometry
-
-section Swap
-
-variable {E H M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [TopologicalSpace H]
-  {I : ModelWithCorners ℝ E H} [TopologicalSpace M] [ChartedSpace H M] [IsManifold I ∞ M]
-  {P : M → Type*} [TopologicalSpace (TotalSpace Circle P)] [∀ y, TopologicalSpace (P y)]
-  [FiberBundle Circle P] [∀ y, MulAction Circleᵐᵒᵖ (P y)] [PrincipalBundle Circle P]
-  [RiemannianBundle (fun x : M ↦ TangentSpace I x)] {J : SmoothAlmostComplexStructure I M}
-  {k : ℤ}
-
-/-- Where both components of the pair are nonzero, `∂̄` of the pencil quotient of the swapped pair
-is smaller than `∂` exactly where this holds for the pencil quotient: the first quotient is the
-inverse `f⁻¹` of the second, and both `∂` and `∂̄` of `f⁻¹` are those of `f` times
-`-(f ^ 2)⁻¹`. -/
-theorem norm_dbarFunction_pencilQuotient_swap_lt_iff
-    {s : Π y, PowerBundle P k y × PowerBundle P k y} {y : M} (h₀ : (s y).1 ≠ 0)
-    (h₁ : (s y).2 ≠ 0) :
-    ‖J.dbarFunction (pencilQuotient k fun y ↦ (s y).swap) y‖ <
-        ‖J.delFunction (pencilQuotient k fun y ↦ (s y).swap) y‖ ↔
-      ‖J.dbarFunction (pencilQuotient k s) y‖ < ‖J.delFunction (pencilQuotient k s) y‖ := by
-  have hf : pencilQuotient k s y ≠ 0 := fun h ↦ h₁ (by
-    rw [← pencilQuotient_smul_fst h₀, h, zero_smul])
-  -- Instance search does not find `NormSMulClass ℂ` for these operators by itself, so the
-  -- instance from their complex normed space structure is given explicitly.
-  have hn (c : ℂ) (L : TangentSpace I y →L[ℝ] ℂ) : ‖c • L‖ = ‖c‖ * ‖L‖ :=
-    @norm_smul _ _ _ _ _ NormedSpace.toNormSMulClass c L
-  rw [show pencilQuotient k (fun y ↦ (s y).swap) = fun y ↦ (pencilQuotient k s y)⁻¹ from
-    funext pencilQuotient_swap, J.dbarFunction_fun_inv hf, J.delFunction_fun_inv hf, hn, hn]
-  exact mul_lt_mul_iff_right₀ (norm_pos_iff.2 (neg_ne_zero.2 (inv_ne_zero (pow_ne_zero 2 hf))))
-
-end Swap
 
 namespace RescaledUnitaryCharts
 
@@ -136,7 +102,10 @@ theorem IsUniformlyTransverseQuotientDel.eventually_norm_dbarFunction_lt_norm_de
   · -- The second component dominates: argue for the swapped pair, whose critical set is the same.
     have h₁₀ : ‖(s k y).1‖ < ‖(s k y).2‖ := not_le.1 h₁₀
     have h₁ : (s k y).2 ≠ 0 := norm_pos_iff.1 ((norm_nonneg _).trans_lt h₁₀)
-    refine (norm_dbarFunction_pencilQuotient_swap_lt_iff h₀ h₁).1 ?_
+    have hf : pencilQuotient k (s k) y ≠ 0 := fun h ↦ h₁ (by
+      rw [← pencilQuotient_smul_fst h₀, h, zero_smul])
+    rw [← J.norm_dbarFunction_fun_inv_lt_norm_delFunction_fun_inv_iff hf,
+      ← funext pencilQuotient_swap]
     by_contra hlt
     obtain ⟨a, ha₀, ha₁, ha, hay⟩ := hk₂ y h₁ h₁₀.le (by rw [one_mul]; exact not_lt.1 hlt)
     refine (hfar a ?_).not_gt hay
