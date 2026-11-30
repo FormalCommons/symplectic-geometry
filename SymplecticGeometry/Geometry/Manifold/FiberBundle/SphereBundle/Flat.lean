@@ -21,7 +21,6 @@ import Mathlib.Geometry.Manifold.VectorBundle.Pullback
 import Mathlib.Topology.Algebra.Module.FiniteDimensionBilinear
 import SymplecticGeometry.Geometry.Manifold.FiberBundle.SphereBundle.Classification
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.Orthogonal
-import SymplecticGeometry.Geometry.Manifold.VectorBundle.Riemannian.Norm
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.ChernNumber.EulerNumber
 import SymplecticGeometry.Topology.VectorBundle.Pullback
 import TauCeti.Analysis.Complex.Circle.Basic
@@ -488,8 +487,9 @@ theorem flatSphereBundle.val_unitSection_eq_flatUnitS (x : torus) :
 
 /-- `flatUnitS` has norm one. -/
 @[simp]
-theorem norm_flatUnitS (x : torus) : ‖flatUnitS x‖ = 1 :=
-  norm_smul_inv_norm (𝕜 := ℝ) (flatSectionS_ne_zero x)
+theorem norm_flatUnitS (x : torus) : ‖flatUnitS x‖ = 1 := by
+  have h := Bundle.UnitVectors.norm_val (flatSphereBundle.unitSection x)
+  rwa [flatSphereBundle.val_unitSection_eq_flatUnitS] at h
 
 /-- `flatUnitS` vanishes nowhere. -/
 theorem flatUnitS_ne_zero (x : torus) : flatUnitS x ≠ 0 :=
@@ -499,7 +499,8 @@ theorem flatUnitS_ne_zero (x : torus) : flatUnitS x ≠ 0 :=
 theorem contMDiff_flatUnitS :
     ContMDiff (𝓡 2) ((𝓡 2).prod 𝓘(ℝ, EuclideanSpace ℝ (Fin 3))) ∞
       fun x ↦ TotalSpace.mk' (EuclideanSpace ℝ (Fin 3)) x (flatUnitS x) :=
-  contMDiff_flatSectionS.inv_norm_smul_bundle flatSectionS_ne_zero
+  (Bundle.UnitVectors.contMDiff_val.comp flatSphereBundle.contMDiff_unitSection).congr
+    fun x ↦ (flatSphereBundle.val_unitSection_eq_flatUnitS x).symm
 
 /-- The orthogonal complement `ŝ^⊥ = (ℝ ∙ ŝ x)ᗮ` of the unit section in the fibres of the flat
 rank-three bundle. -/
