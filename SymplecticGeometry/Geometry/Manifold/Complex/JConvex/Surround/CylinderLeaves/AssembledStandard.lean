@@ -5,9 +5,8 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.CylinderLeaves.Curve
 public import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.CylinderLeaves.Glued
-public import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.CylinderLeaves.OverR
+public import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.CylinderLeaves.Leaf
 public import SymplecticGeometry.Analysis.SpecialFunctions.SmoothedMax
 public import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.CylinderLeaves.Radii
 import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.CylinderLeaves.DataStandard
@@ -18,7 +17,8 @@ import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.CylinderLea
 
 A step of `exists_shapeFoliation_cylinder` (`Surround/ModelHandle.lean`). Write `u₀ = -64 δ²`,
 `rₐ = 5 δ / 4` and `m = u₀ + η / 2`, and take the data of `eventually_exists_cylinderLeafData`
-(`CylinderLeaves/Data.lean`). The assembled cylinder leaf is
+(`CylinderLeaves/Data.lean`). The assembled cylinder leaf, `assembledCylinderLeaf`
+(`CylinderLeaves/Leaf.lean`), is
 
 `ρ u R = smoothedMin w ρ̂ (q u R)`, `ρ̂ = √(R ^ 2 - u) / 8` for `u ≤ u₀ + η` and
 `ρ̂ = max δ (leafOverR ψ δ rₐ u₃' u R)` beyond,
@@ -32,9 +32,9 @@ whole line (`contDiff_cylinderBendRadius`, `monotone_cylinderBendRadius`).
 
 This file proves the two clauses of the standard leaf for `ρ`:
 
-* `SymplecticGeometry.smoothedMin_ite_cylinderCurve_eq_sqrt_of_cylinderLeafData_of_mem_Icc`:
+* `SymplecticGeometry.assembledCylinderLeaf_eq_sqrt_of_cylinderLeafData_of_mem_Icc`:
   the leaves `u ∈ [u₀, u₀ + η / 3]` are standard at every height `R ≥ 0`;
-* `SymplecticGeometry.smoothedMin_ite_cylinderCurve_eq_sqrt_of_cylinderLeafData`: for
+* `SymplecticGeometry.assembledCylinderLeaf_eq_sqrt_of_cylinderLeafData`: for
   `u ∈ [u₀, u₂)`, `ρ u R = √(R ^ 2 - u) / 8` at every height `R ≥ 0` where `γ ≤ ρ u R` or
   `64 γ ^ 2 + u ≤ R ^ 2`, provided `104 δ < γ`, which holds for every small `δ`.
 
@@ -73,7 +73,7 @@ every height `R ≥ 0`, the assembled leaf
 `smoothedMax w_R (R₀ u) (ψ u rₐ - a)` beyond, and
 `R_s u = smoothedMax w_R C_L (R_p u + a + 6 δ / 5)`,
 is `√(R ^ 2 - u) / 8`. -/
-theorem smoothedMin_ite_cylinderCurve_eq_sqrt_of_cylinderLeafData_of_mem_Icc (hδ : 0 < δ)
+theorem assembledCylinderLeaf_eq_sqrt_of_cylinderLeafData_of_mem_Icc (hδ : 0 < δ)
     (hr₀δ : 3 * δ ≤ r₀)
     (hR_q : R_q = 8 * (r₀ + 2 * δ)) (hC_L : C_L = 6 * R_q)
     (hη : 0 < η ∧ η ≤ 32 * δ ^ 2 ∧ -64 * δ ^ 2 + η < u₃)
@@ -95,18 +95,15 @@ theorem smoothedMin_ite_cylinderCurve_eq_sqrt_of_cylinderLeafData_of_mem_Icc (h�
     (hc : ∀ u ∈ Icc (-64 * δ ^ 2) (-64 * δ ^ 2 + η / 3), √((3 * R_q) ^ 2 - u) / 8 + w ≤ c u)
     (hV : ∀ u ≤ -64 * δ ^ 2 + η, V u = 2 * w_Q + δ / 160)
     {u R : ℝ} (hu' : u ∈ Icc (-64 * δ ^ 2) (-64 * δ ^ 2 + η / 3)) (hR : 0 ≤ R) :
-    smoothedMin w
-      (if u ≤ -64 * δ ^ 2 + η then √(R ^ 2 - u) / 8
-        else max δ (leafOverR ψ δ (5 * δ / 4) u₃' u R))
-      (cylinderCurve w_Q c V Q (fun u R ↦
-        P (R - cylinderBendRadius R₀ ψ (5 * δ / 4) a w_R (-64 * δ ^ 2 + η / 2) u) +
-        S (R - cylinderSlopeStepRadius R₀ ψ (5 * δ / 4) a w_R (-64 * δ ^ 2 + η / 2) C_L δ u)) u R) =
+    assembledCylinderLeaf w ψ δ (5 * δ / 4) u₃' (-64 * δ ^ 2 + η) w_Q c V Q P S
+      (cylinderBendRadius R₀ ψ (5 * δ / 4) a w_R (-64 * δ ^ 2 + η / 2))
+      (cylinderSlopeStepRadius R₀ ψ (5 * δ / 4) a w_R (-64 * δ ^ 2 + η / 2) C_L δ) u R =
       √(R ^ 2 - u) / 8 := by
   subst hC_L
   have huη : u ≤ -64 * δ ^ 2 + η := by linarith [hu'.2, hη.1]
   have hRp := cylinderBendRadius_eq_of_mem_Icc hR₀eq hR₀V hu.1 hu.2.1 (-64 * δ ^ 2 + η / 2)
     ⟨hu'.1, huη⟩
-  rw [ite_eq_left huη]
+  rw [assembledCylinderLeaf_of_le huη]
   refine smoothedMin_sqrt_sq_sub_div_eight_cylinderCurve_eq_of_le (M₀ := M₀)
     hw_Q.1 hδ ha.le haδ (by rw [hR_q]; linarith) (hP.differentiable (by simp)) hP' hP₀
     (hS.differentiable (by simp)) hS' hS'' hS₀ (hQ.differentiable (by simp)) hQ₀ hQm hQ'₁ hQ'₂
@@ -127,7 +124,7 @@ If `γ ≤ ρ u R` or `64 γ ^ 2 + u ≤ R ^ 2`, then `ρ u R = √(R ^ 2 - u) /
 The leaves `u ≤ u₀ + η` are those of
 `smoothedMin_sqrt_sq_sub_div_eight_cylinderCurve_eq_of_le_or_le`, the others those of
 `smoothedMin_max_leafOverR_eq_sqrt_of_cylinderLeafData_of_mem_Ioo`. -/
-theorem smoothedMin_ite_cylinderCurve_eq_sqrt_of_cylinderLeafData (hδ : 0 < δ) (hγδ : 104 * δ < γ)
+theorem assembledCylinderLeaf_eq_sqrt_of_cylinderLeafData (hδ : 0 < δ) (hγδ : 104 * δ < γ)
     (hχ₃ : ∀ ℓ ∈ Icc (-8 * δ) 1, ContinuousOn (χ ℓ) (Ici δ))
     (hχ₅ : ∀ ℓ ∈ Icc (-8 * δ) 1, ∀ r, δ < r → IsConvexShapeAt (χ ℓ) r)
     (hχ₆ : ∀ r, χ (-8 * δ) r = √(64 * r ^ 2 - 64 * δ ^ 2))
@@ -170,27 +167,20 @@ theorem smoothedMin_ite_cylinderCurve_eq_sqrt_of_cylinderLeafData (hδ : 0 < δ)
     (hVI : ∀ u, V u ∈ Icc 0 (2 * w_Q + δ / 160))
     (hV : ∀ u ≤ -64 * δ ^ 2 + η, V u = 2 * w_Q + δ / 160) (hV0 : ∀ u, u_V ≤ u → V u = 0)
     {u R : ℝ} (hu' : u ∈ Ico (-64 * δ ^ 2) u₂) (hR : 0 ≤ R)
-    (h : γ ≤ smoothedMin w
-        (if u ≤ -64 * δ ^ 2 + η then √(R ^ 2 - u) / 8
-          else max δ (leafOverR ψ δ (5 * δ / 4) u₃' u R))
-        (cylinderCurve w_Q c V Q (fun u R ↦
-          P (R - cylinderBendRadius R₀ ψ (5 * δ / 4) a w_R (-64 * δ ^ 2 + η / 2) u) +
-          S (R - cylinderSlopeStepRadius R₀ ψ (5 * δ / 4) a w_R (-64 * δ ^ 2 + η / 2) C_L δ u))
-            u R) ∨
+    (h : γ ≤ assembledCylinderLeaf w ψ δ (5 * δ / 4) u₃' (-64 * δ ^ 2 + η) w_Q c V Q P S
+        (cylinderBendRadius R₀ ψ (5 * δ / 4) a w_R (-64 * δ ^ 2 + η / 2))
+        (cylinderSlopeStepRadius R₀ ψ (5 * δ / 4) a w_R (-64 * δ ^ 2 + η / 2) C_L δ) u R ∨
       64 * γ ^ 2 + u ≤ R ^ 2) :
-    smoothedMin w
-      (if u ≤ -64 * δ ^ 2 + η then √(R ^ 2 - u) / 8
-        else max δ (leafOverR ψ δ (5 * δ / 4) u₃' u R))
-      (cylinderCurve w_Q c V Q (fun u R ↦
-        P (R - cylinderBendRadius R₀ ψ (5 * δ / 4) a w_R (-64 * δ ^ 2 + η / 2) u) +
-        S (R - cylinderSlopeStepRadius R₀ ψ (5 * δ / 4) a w_R (-64 * δ ^ 2 + η / 2) C_L δ u)) u R) =
+    assembledCylinderLeaf w ψ δ (5 * δ / 4) u₃' (-64 * δ ^ 2 + η) w_Q c V Q P S
+      (cylinderBendRadius R₀ ψ (5 * δ / 4) a w_R (-64 * δ ^ 2 + η / 2))
+      (cylinderSlopeStepRadius R₀ ψ (5 * δ / 4) a w_R (-64 * δ ^ 2 + η / 2) C_L δ) u R =
       √(R ^ 2 - u) / 8 := by
   rcases le_or_gt u (-64 * δ ^ 2 + η) with huη | huη
   · -- Up to `u₀ + η`, the leaves of `CylinderLeaves/LowerLeaves.lean`.
     subst hC_L
     have hRp := cylinderBendRadius_eq_of_mem_Icc hR₀eq hR₀V hu.1 hu.2.1 (-64 * δ ^ 2 + η / 2)
       ⟨hu'.1, huη⟩
-    rw [ite_eq_left huη] at h ⊢
+    rw [assembledCylinderLeaf_of_le huη] at h ⊢
     refine smoothedMin_sqrt_sq_sub_div_eight_cylinderCurve_eq_of_le_or_le (M₀ := M₀)
       hw_Q.1 hδ ha.le haδ (by rw [hR_q]; linarith) (hP.differentiable (by simp)) hP' hP₀
       (hS.differentiable (by simp)) hS' hS'' hS₀ (hQ.differentiable (by simp)) hQ₀ hQm hQ'₁
@@ -208,7 +198,7 @@ theorem smoothedMin_ite_cylinderCurve_eq_sqrt_of_cylinderLeafData (hδ : 0 < δ)
           S (R - smoothedMax w_R C_L (smoothedMax w_R (R₀ u) (ψ u (5 * δ / 4) - a) + a +
             6 * δ / 5))) u :=
       cylinderCurve_congr (by simp only [cylinderSlopeStepRadius_def, cylinderBendRadius_of_lt hm])
-    rw [ite_eq_right huη.not_ge, hq] at h ⊢
+    rw [assembledCylinderLeaf_of_lt huη, hq] at h ⊢
     exact smoothedMin_max_leafOverR_eq_sqrt_of_cylinderLeafData_of_mem_Ioo hδ hγδ hχ₃ hχ₅ hχ₆
       hr₀ hr₀δ (by linarith) hu₃'v.le hvstd hψ₂ hψ₃ hψ₅ hψ₆ hkeep hht hM₁ hM₂ hM₃ hR_q hC_L
       hR_T hη.1 hw.2.1 hw_Q.1 hw_Q.2.1 hw_Q.2.2 hw_R.1 hw_R.2 hu.1 hu.2.1 (by linarith) hQge

@@ -5,6 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
+public import SymplecticGeometry.Analysis.Complex.LeviForm.ComplexTangent
 public import SymplecticGeometry.Geometry.Manifold.Complex.Plurisubharmonic
 public import TauCeti.Geometry.Symplectic.Liouville.ContactType
 import SymplecticGeometry.Geometry.Manifold.RegularValue.DefiningFunction
@@ -49,7 +50,7 @@ there is `c` times that of `f` (`SymplecticGeometry.manifoldLeviForm_apply_of_mv
 since `g = a * f` near `x` with `a x = c`, by
 `ContMDiffAt.exists_contMDiffAt_eventuallyEq_mul_of_mvfderiv_eq_smul`. For `c > 0`, the Levi form
 of `f` is positive on the complex tangencies of `{f = 0}` at `x` iff that of `g` is positive on
-those of `{g = 0}` (`SymplecticGeometry.forall_re_manifoldLeviForm_pos_iff_of_mvfderiv_eq_smul`).
+those of `{g = 0}` (`SymplecticGeometry.isManifoldLeviPosLevelAt_iff_of_mvfderiv_eq_smul`).
 
 If `f` is `C²` at each point of a compact set `K`, and at each of them the Levi form of `f` is
 positive on the nonzero vectors `v` with `df(v) = df(i v) = 0`, then a convex enough
@@ -115,6 +116,45 @@ theorem isJConvexLevel_norm_sq {V : Type*} [NormedAddCommGroup V] [InnerProductS
 
 /-! ### The Levi form of a level -/
 
+variable (E) in
+/-- The Levi form of `f : M → ℝ` at `x` is **positive on the complex tangencies of the level** of
+`f` through `x`: its real part is positive on each nonzero `v` with `df_x v = 0` and
+`df_x (i v) = 0`. On a complex normed space this is `SymplecticGeometry.IsLeviPosLevelAt`
+(`SymplecticGeometry.isManifoldLeviPosLevelAt_iff_isLeviPosLevelAt`). -/
+def IsManifoldLeviPosLevelAt (f : M → ℝ) (x : M) : Prop :=
+  ∀ v : E, v ≠ 0 → mvfderiv 𝓘(ℝ, E) f x v = 0 → mvfderiv 𝓘(ℝ, E) f x (Complex.I • v) = 0 →
+    0 < (manifoldLeviForm E f x v v).re
+
+theorem isManifoldLeviPosLevelAt_iff {f : M → ℝ} {x : M} :
+    IsManifoldLeviPosLevelAt E f x ↔ ∀ v : E, v ≠ 0 → mvfderiv 𝓘(ℝ, E) f x v = 0 →
+      mvfderiv 𝓘(ℝ, E) f x (Complex.I • v) = 0 → 0 < (manifoldLeviForm E f x v v).re :=
+  Iff.rfl
+
+/-- Positivity of the Levi form on the complex tangencies of the level through `x` passes to a
+function that agrees with `f` near `x`. -/
+theorem IsManifoldLeviPosLevelAt.congr_of_eventuallyEq {f g : M → ℝ} {x : M}
+    (hf : IsManifoldLeviPosLevelAt E f x) (h : g =ᶠ[𝓝 x] f) : IsManifoldLeviPosLevelAt E g x := by
+  rw [isManifoldLeviPosLevelAt_iff, h.mvfderiv_eq, manifoldLeviForm_congr_of_eventuallyEq h]
+  exact hf
+
+/-- A strictly plurisubharmonic function has positive Levi form on the complex tangencies of its
+level. -/
+theorem _root_.TauCeti.IsManifoldStrictlyPlurisubharmonicAt.isManifoldLeviPosLevelAt
+    {f : M → ℝ} {x : M} (hf : IsManifoldStrictlyPlurisubharmonicAt E f x) :
+    IsManifoldLeviPosLevelAt E f x :=
+  isManifoldLeviPosLevelAt_iff.2 fun v hv _ _ ↦ isManifoldStrictlyPlurisubharmonicAt_iff.1 hf v hv
+
+/-- On a complex normed space `V`, seen as a manifold modelled on itself, positivity of the Levi
+form on the complex tangencies of a level is `SymplecticGeometry.IsLeviPosLevelAt`. -/
+@[simp]
+theorem isManifoldLeviPosLevelAt_iff_isLeviPosLevelAt {V : Type*} [NormedAddCommGroup V]
+    [NormedSpace ℂ V] {f : V → ℝ} {x : V} :
+    IsManifoldLeviPosLevelAt V f x ↔ IsLeviPosLevelAt f x := by
+  rw [isManifoldLeviPosLevelAt_iff, isLeviPosLevelAt_iff]
+  refine forall_congr' fun v ↦ imp_congr_right fun _ ↦ ?_
+  rw [mvfderiv_eq_fderiv_apply f x v, mvfderiv_eq_fderiv_apply f x (Complex.I • v),
+    manifoldLeviForm_eq_leviForm]
+
 /-- **The Levi form of a multiple of `f` on the complex tangencies of `{f = 0}`.** Let `f` vanish
 at `x`, and let `g` agree with `a * f` near `x`, for `f` and `a` of class `C²` at `x`. On vectors
 `v`, `w` in the complex tangent space of `{f = 0}` at `x`, that is with
@@ -159,22 +199,20 @@ theorem manifoldLeviForm_apply_of_mvfderiv_eq_smul [CompleteSpace E] {f g : M �
 /-- **Positivity of the Levi form on the complex tangencies of a level does not depend on the
 defining function.** Let `f` and `g` be `C³` at `x`, with `f x = 0`, `df_x ≠ 0`,
 `dg_x = c • df_x` for some `c > 0`, and `g = 0` near `x` wherever `f = 0`. Then the Levi form of
-`g` at `x` has positive real part on the nonzero vectors `v` with `dg(v) = dg(i v) = 0` iff the
-Levi form of `f` has positive real part on the nonzero vectors `v` with `df(v) = df(i v) = 0`. -/
-theorem forall_re_manifoldLeviForm_pos_iff_of_mvfderiv_eq_smul [CompleteSpace E] {f g : M → ℝ}
+`g` at `x` is positive on the complex tangencies of the level of `g` iff that of `f` is positive
+on those of the level of `f`. -/
+theorem isManifoldLeviPosLevelAt_iff_of_mvfderiv_eq_smul [CompleteSpace E] {f g : M → ℝ}
     {x : M} (hf : ContMDiffAt 𝓘(ℝ, E) 𝓘(ℝ) 3 f x) (hg : ContMDiffAt 𝓘(ℝ, E) 𝓘(ℝ) 3 g x)
     (hfx : f x = 0) (hf' : mvfderiv 𝓘(ℝ, E) f x ≠ 0) {c : ℝ} (hc : 0 < c)
     (hgf : mvfderiv 𝓘(ℝ, E) g x = c • mvfderiv 𝓘(ℝ, E) f x)
     (hfg : ∀ᶠ y in 𝓝 x, f y = 0 → g y = 0) :
-    (∀ v : E, mvfderiv 𝓘(ℝ, E) g x v = 0 → mvfderiv 𝓘(ℝ, E) g x (Complex.I • v) = 0 →
-        v ≠ 0 → 0 < (manifoldLeviForm E g x v v).re) ↔
-      ∀ v : E, mvfderiv 𝓘(ℝ, E) f x v = 0 → mvfderiv 𝓘(ℝ, E) f x (Complex.I • v) = 0 →
-        v ≠ 0 → 0 < (manifoldLeviForm E f x v v).re := by
+    IsManifoldLeviPosLevelAt E g x ↔ IsManifoldLeviPosLevelAt E f x := by
   have hdg (u : TangentSpace 𝓘(ℝ, E) x) :
       mvfderiv 𝓘(ℝ, E) g x u = 0 ↔ mvfderiv 𝓘(ℝ, E) f x u = 0 := by
     rw [hgf, smul_apply, smul_eq_zero, or_iff_right hc.ne']
-  refine forall_congr' fun v ↦ ?_
-  refine imp_congr_ctx (hdg v) fun hv ↦ imp_congr_ctx (hdg _) fun hIv ↦ imp_congr_right fun _ ↦ ?_
+  rw [isManifoldLeviPosLevelAt_iff, isManifoldLeviPosLevelAt_iff]
+  refine forall_congr' fun v ↦ imp_congr_right fun _ ↦ ?_
+  refine imp_congr_ctx (hdg v) fun hv ↦ imp_congr_ctx (hdg _) fun hIv ↦ ?_
   rw [manifoldLeviForm_apply_of_mvfderiv_eq_smul hf hg hfx hf' hgf hfg hv hIv hv hIv,
     Complex.re_ofReal_mul, mul_pos_iff_of_pos_left hc]
 
@@ -189,8 +227,7 @@ every point of `K`, for every function `g : ℝ → ℝ` that is `C²` at each p
 theorem exists_isManifoldStrictlyPlurisubharmonicAt_comp_of_isCompact [FiniteDimensional ℂ E]
     [IsManifold 𝓘(ℂ, E) 2 M] {f : M → ℝ} {K : Set M} (hK : IsCompact K)
     (hf : ∀ x ∈ K, ContMDiffAt 𝓘(ℝ, E) 𝓘(ℝ) 2 f x)
-    (hL : ∀ x ∈ K, ∀ v : E, mvfderiv 𝓘(ℝ, E) f x v = 0 →
-      mvfderiv 𝓘(ℝ, E) f x (Complex.I • v) = 0 → v ≠ 0 → 0 < (manifoldLeviForm E f x v v).re) :
+    (hL : ∀ x ∈ K, IsManifoldLeviPosLevelAt E f x) :
     ∃ C, 0 ≤ C ∧ ∀ g : ℝ → ℝ, (∀ t ∈ f '' K, ContDiffAt ℝ 2 g t) →
       (∀ t ∈ f '' K, 0 < deriv g t) → (∀ t ∈ f '' K, C * deriv g t ≤ iteratedDeriv 2 g t) →
       ∀ x ∈ K, IsManifoldStrictlyPlurisubharmonicAt E (g ∘ f) x := by
@@ -233,7 +270,8 @@ theorem exists_isManifoldStrictlyPlurisubharmonicAt_comp_of_isCompact [FiniteDim
     (p := fun (n : ℕ) y ↦ P y n) (fun _ _ h _ hy ↦ hPmono (by exact_mod_cast h) hy)
     fun x hx ↦ by
       obtain ⟨n, hn⟩ := (tendsto_natCast_atTop_atTop.eventually
-        (eventually_forall_re_manifoldLeviForm_add_mul_pos (hL x hx))).exists
+        (eventually_forall_re_manifoldLeviForm_add_mul_pos
+          fun v h₁ h₂ hv ↦ isManifoldLeviPosLevelAt_iff.1 (hL x hx) v hv h₁ h₂)).exists
       exact ⟨n + 1, nhdsWithin_le_nhds <| by
         exact_mod_cast hnhds x hx (n + 1) (by positivity) (hPmono (by simp) hn)⟩
   -- With `g' > 0` and `4 n g' ≤ g''`, the Levi form of `g ∘ f` is at least `g'` times

@@ -5,8 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.CylinderLeaves.OverR
-public import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.CylinderLeaves.Curve
+public import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.CylinderLeaves.Leaf
 public import SymplecticGeometry.Analysis.SpecialFunctions.SmoothedMax
 public import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.CylinderLeaves.Radii
 import SymplecticGeometry.Analysis.Calculus.Deriv.MeanValue
@@ -24,7 +23,7 @@ A step of `exists_shapeFoliation_cylinder` (`Surround/ModelHandle.lean`). Write 
 `R_p u = smoothedMax w_R (R₀ u) (ψ u rₐ - a)` beyond, the radius of the slope step is
 `R_s u = smoothedMax w_R C_L (R_p u + a + 6 δ / 5)`, and with the curve
 `q = cylinderCurve w_Q c V Q P_u` of the profile `P_u R = P (R - R_p u) + S (R - R_s u)`, the
-assembled leaf is
+assembled leaf `assembledCylinderLeaf` (`CylinderLeaves/Leaf.lean`) is
 
 `ρ u R = smoothedMin w (ρ̂ u R) (q u R)`,
 
@@ -33,9 +32,9 @@ where `ρ̂ u R` is the standard leaf `√(R ^ 2 - u) / 8` for `u ≤ u₀ + η`
 whole line (`contDiff_cylinderBendRadius`, `monotone_cylinderBendRadius`), and past `m` they are the
 radii of the data.
 
-* `SymplecticGeometry.deriv_smoothedMin_ite_cylinderCurve_nonneg_of_cylinderLeafData`:
+* `SymplecticGeometry.deriv_assembledCylinderLeaf_nonneg_of_cylinderLeafData`:
   `0 ≤ ∂ρ/∂R` for `u ∈ [u₀, u₂)` and `R ≥ 0`;
-* `SymplecticGeometry.deriv_smoothedMin_ite_cylinderCurve_left_neg_of_cylinderLeafData`:
+* `SymplecticGeometry.deriv_assembledCylinderLeaf_left_neg_of_cylinderLeafData`:
   `∂ρ/∂u < 0` for `u ∈ [u₀, u₂)`, the height `R` being fixed.
 
 Up to `u₀ + η` the `R`-derivative is that of the lower form
@@ -44,7 +43,7 @@ and past it that of `deriv_smoothedMin_max_leafOverR_nonneg_of_cylinderLeafData`
 (`CylinderLeaves/DataSigns.lean`), which is stated for these radii. The same holds for the
 `u`-derivative away from `u₀ + η`, where `ρ · R` agrees near `u` with one of the two forms. Near
 `(u₀ + η, R)` itself, `ρ` is the curve `q` or the lower form
-(`smoothedMin_ite_cylinderCurve_eventuallyEq_or`, `CylinderLeaves/Switch.lean`); pulled back
+(`assembledCylinderLeaf_eventuallyEq_or`, `CylinderLeaves/Switch.lean`); pulled back
 along `u' ↦ (u', R)`, the first decreases in `u` by `deriv_cylinderCurve_neg`, and the second as
 before.
 
@@ -75,7 +74,7 @@ that are hypotheses here. For `u ∈ [u₀, u₂)` and `R ≥ 0`, the leaf
 `q = cylinderCurve w_Q c V Q P_u`, `P_u R = P (R - R_p u) + S (R - R_s u)`, `R_p u = R₀ u` for
 `u ≤ m` and `smoothedMax w_R (R₀ u) (ψ u rₐ - a)` beyond, and
 `R_s u = smoothedMax w_R C_L (R_p u + a + 6 δ / 5)`. -/
-theorem deriv_smoothedMin_ite_cylinderCurve_nonneg_of_cylinderLeafData (hδ : 0 < δ)
+theorem deriv_assembledCylinderLeaf_nonneg_of_cylinderLeafData (hδ : 0 < δ)
     (hχ : ∀ ℓ ∈ Icc (-8 * δ) 1, ∀ r, δ < r → IsConvexShapeAt (χ ℓ) r) (hu₃' : u₃' ≤ 1)
     (hu₄ : 1 < u₄) (hu₄₂ : u₄ < u₂)
     (hψ₁ : ∀ x ∉ Icc u₃ u₄ ×ˢ Icc (5 * δ / 4) γ, ψ x.1 x.2 = gluedLeafFamily χ x.1 x.2)
@@ -94,22 +93,18 @@ theorem deriv_smoothedMin_ite_cylinderCurve_nonneg_of_cylinderLeafData (hδ : 0 
     (hc : ContDiff ℝ ∞ c) (hcδ : ∀ u, -64 * δ ^ 2 + η ≤ u → c u ≤ δ / 32)
     (hV : ContDiff ℝ ∞ V) (hVI : ∀ u, V u ∈ Icc 0 (2 * w_Q + δ / 160))
     {u : ℝ} (hu : u ∈ Ico (-64 * δ ^ 2) u₂) {R : ℝ} (hR : 0 ≤ R) :
-    0 ≤ deriv (fun R ↦ smoothedMin w
-      (if u ≤ -64 * δ ^ 2 + η then √(R ^ 2 - u) / 8
-        else max δ (leafOverR ψ δ (5 * δ / 4) u₃' u R))
-      (cylinderCurve w_Q c V Q (fun u R ↦
-        P (R - cylinderBendRadius R₀ ψ (5 * δ / 4) a w_R (-64 * δ ^ 2 + η / 2) u) +
-        S (R - cylinderSlopeStepRadius R₀ ψ (5 * δ / 4) a w_R (-64 * δ ^ 2 + η / 2) C_L δ u))
-          u R)) R := by
+    0 ≤ deriv (assembledCylinderLeaf w ψ δ (5 * δ / 4) u₃' (-64 * δ ^ 2 + η) w_Q c V Q P S
+      (cylinderBendRadius R₀ ψ (5 * δ / 4) a w_R (-64 * δ ^ 2 + η / 2))
+      (cylinderSlopeStepRadius R₀ ψ (5 * δ / 4) a w_R (-64 * δ ^ 2 + η / 2) C_L δ) u) R := by
   rcases le_or_gt u (-64 * δ ^ 2 + η) with hu' | hu'
   · -- Up to `u₀ + η`, the lower form.
-    simp only [hu', ↓reduceIte]
+    rw [assembledCylinderLeaf_eq_of_le hu']
     exact deriv_smoothedMin_sqrt_sq_sub_div_eight_cylinderCurve_nonneg (by nlinarith [hη₃₂]) hR
       (hQ.differentiable (by simp)) (hP.differentiable (by simp)) (hS.differentiable (by simp))
       (monotone_of_deriv_eqOn_Iic_of_monotone_deriv (hQ.differentiable (by simp)) hQ0 hQ') hPm
       hSm
   · -- Past it, the leaves of the data.
-    simp only [hu'.not_ge, ↓reduceIte]
+    rw [assembledCylinderLeaf_eq_of_lt hu']
     exact deriv_smoothedMin_max_leafOverR_nonneg_of_cylinderLeafData (C_L := C_L) hδ hχ hu₃'
       hu₄ hu₄₂ hψ₁ hψ₂ hψ₅ hψ₆ hkeep hη hwδ hw_Q hw_Qw hw_R hu_T hQ hQ' hQ0 hP hPm hPa hS hS0 hSm
       hR₀ hR₀eq hc hcδ hV hVI ⟨hu', hu.2⟩ R
@@ -122,7 +117,7 @@ that are hypotheses here. For `u ∈ [u₀, u₂)` and every height `R`, the map
 `q = cylinderCurve w_Q c V Q P_u`, `P_u R = P (R - R_p u) + S (R - R_s u)`, `R_p u = R₀ u` for
 `u ≤ m` and `smoothedMax w_R (R₀ u) (ψ u rₐ - a)` beyond, and
 `R_s u = smoothedMax w_R C_L (R_p u + a + 6 δ / 5)`. -/
-theorem deriv_smoothedMin_ite_cylinderCurve_left_neg_of_cylinderLeafData {r₀ v : ℝ}
+theorem deriv_assembledCylinderLeaf_left_neg_of_cylinderLeafData {r₀ v : ℝ}
     (hδ : 0 < δ)
     (hχ : ∀ ℓ ∈ Icc (-8 * δ) 1, ∀ r, δ < r → IsConvexShapeAt (χ ℓ) r) (hr₀ : δ < r₀)
     (hu₃'v : u₃' < v) (hv : v < 0)
@@ -154,13 +149,9 @@ theorem deriv_smoothedMin_ite_cylinderCurve_left_neg_of_cylinderLeafData {r₀ v
     (hVη : ∀ u ≤ -64 * δ ^ 2 + η, V u = 2 * w_Q + δ / 160)
     (hV' : ∀ u, |deriv V u| ≤ -deriv c u / 2)
     {u : ℝ} (hu : u ∈ Ico (-64 * δ ^ 2) u₂) (R : ℝ) :
-    deriv (fun u' ↦ smoothedMin w
-      (if u' ≤ -64 * δ ^ 2 + η then √(R ^ 2 - u') / 8
-        else max δ (leafOverR ψ δ (5 * δ / 4) u₃' u' R))
-      (cylinderCurve w_Q c V Q (fun u R ↦
-        P (R - cylinderBendRadius R₀ ψ (5 * δ / 4) a w_R (-64 * δ ^ 2 + η / 2) u) +
-        S (R - cylinderSlopeStepRadius R₀ ψ (5 * δ / 4) a w_R (-64 * δ ^ 2 + η / 2) C_L δ u)) u' R))
-          u < 0 := by
+    deriv (fun u' ↦ assembledCylinderLeaf w ψ δ (5 * δ / 4) u₃' (-64 * δ ^ 2 + η) w_Q c V Q P S
+      (cylinderBendRadius R₀ ψ (5 * δ / 4) a w_R (-64 * δ ^ 2 + η / 2))
+      (cylinderSlopeStepRadius R₀ ψ (5 * δ / 4) a w_R (-64 * δ ^ 2 + η / 2) C_L δ) u' R) u < 0 := by
   have hu₃'1 : u₃' ≤ 1 := by linarith
   have hm : -64 * δ ^ 2 + η / 2 ∈ Ioo (-64 * δ ^ 2) u_T := ⟨by linarith, by linarith⟩
   -- The radii are smooth and monotone.
@@ -184,10 +175,10 @@ theorem deriv_smoothedMin_ite_cylinderCurve_left_neg_of_cylinderLeafData {r₀ v
   · -- Before the switch, the lower form.
     refine lt_of_eq_of_lt (EventuallyEq.deriv_eq ?_) (hlow hlt.le)
     filter_upwards [eventually_lt_nhds hlt] with u' hu'
-    simp only [hu'.le, ↓reduceIte]
+    exact assembledCylinderLeaf_of_le hu'.le
   · -- At the switch, the curve or the lower form, pulled back along `u' ↦ (u', R)`.
     have hemb := (Continuous.prodMk_left R).tendsto' u (-64 * δ ^ 2 + η, R) (by rw [heq])
-    rcases smoothedMin_ite_cylinderCurve_eventuallyEq_or (ψ := ψ) (rₐ := 5 * δ / 4)
+    rcases assembledCylinderLeaf_eventuallyEq_or (ψ := ψ) (rₐ := 5 * δ / 4)
       (u₀ := -64 * δ ^ 2) (u₃' := u₃') hδ hr₀ hR_q hη (by linarith) (by linarith) (by linarith)
       hw_Q hw_Qw hwδ hQ.continuous.continuousAt hQ0 hPm hP0 ha hPa (fun x hx ↦ hS0 hx) hS₀ hcη
       hVη (fun u hu ↦ hcδ u hu.le) (fun u _ ↦ (hVI u).2)
@@ -209,7 +200,7 @@ theorem deriv_smoothedMin_ite_cylinderCurve_left_neg_of_cylinderLeafData {r₀ v
         hu₄ hu₄₂ hψ₁ hψ₂ hψ₃ hψ₄ hψ₅ hψ₆ hkeep hη hwδ hw_Q hw_Qw hw_R hu_T hQ hP hPm hPa hS hS0
         hSm hR₀ hR₀m hR₀eq hc hc' hcδ hV hVI hV' ⟨hgt, hu.2⟩ R)
     filter_upwards [eventually_gt_nhds hgt] with u' hu'
-    simp only [hu'.not_ge, ↓reduceIte]
+    exact assembledCylinderLeaf_of_lt hu'
 
 end SymplecticGeometry
 

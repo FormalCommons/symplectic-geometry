@@ -5,8 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.CylinderLeaves.Curve
-public import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.CylinderLeaves.OverR
+public import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.CylinderLeaves.Leaf
 public import SymplecticGeometry.Analysis.SpecialFunctions.SmoothedMax
 public import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.CylinderLeaves.Radii
 import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.CylinderLeaves.NearAxis
@@ -22,7 +21,7 @@ A step of `exists_shapeFoliation_cylinder` (`Surround/ModelHandle.lean`). Write 
 `cylinderBendRadius` (`CylinderLeaves/Radii.lean`), and
 `R_s u = smoothedMax w_R C_L (R_p u + a + 6 δ / 5)`, `cylinderSlopeStepRadius`; with the profile
 `P_u R = P (R - R_p u) + S (R - R_s u)` and the curve `q = cylinderCurve w_Q c V Q P_u`, the
-assembled leaf is
+assembled leaf `assembledCylinderLeaf` (`CylinderLeaves/Leaf.lean`) is
 
 `ρ u R = smoothedMin w (if u ≤ u₀ + η then √(R² - u) / 8 else max δ (leafOverR ψ δ rₐ u₃' u R))
   (q u R)`.
@@ -79,13 +78,9 @@ theorem exists_leavesNearAxis_of_cylinderLeafData
     ∃ σ > 0, σ < R_q ^ 2 ∧ σ < -(-64 * δ ^ 2 + η / 2) ∧ ∃ T : ℝ → ℝ → ℝ,
       ContDiffOn ℝ ∞ (Function.uncurry T) (Icc (-64 * δ ^ 2) u₂' ×ˢ Ioo (-σ) σ) ∧
       (∀ u ∈ Icc (-64 * δ ^ 2) u₂', ∀ R, 0 ≤ R → R ^ 2 < σ →
-        smoothedMin w
-          (if u ≤ -64 * δ ^ 2 + η then √(R ^ 2 - u) / 8
-            else max δ (leafOverR ψ δ (5 * δ / 4) u₃' u R))
-          (cylinderCurve w_Q c V Q (fun u R ↦
-            P (R - cylinderBendRadius R₀ ψ (5 * δ / 4) a w_R (-64 * δ ^ 2 + η / 2) u) +
-            S (R - cylinderSlopeStepRadius R₀ ψ (5 * δ / 4) a w_R (-64 * δ ^ 2 + η / 2) C_L δ u))
-              u R) ^ 2 =
+        assembledCylinderLeaf w ψ δ (5 * δ / 4) u₃' (-64 * δ ^ 2 + η) w_Q c V Q P S
+          (cylinderBendRadius R₀ ψ (5 * δ / 4) a w_R (-64 * δ ^ 2 + η / 2))
+          (cylinderSlopeStepRadius R₀ ψ (5 * δ / 4) a w_R (-64 * δ ^ 2 + η / 2) C_L δ) u R ^ 2 =
           T u (R ^ 2)) ∧
       (∀ u ∈ Icc (-64 * δ ^ 2) u₂', ∀ s ∈ Ico 0 σ, 0 < T u s ∧
         0 ≤ deriv (T u) s ∧
@@ -107,24 +102,22 @@ theorem exists_leavesNearAxis_of_cylinderLeafData
       (fun x hx ↦ hS0 hx) (by linarith) (by linarith)
   obtain ⟨σ, hσ, hσR, hσu, T, hT, hρT, hTs⟩ := exists_leavesNearAxis
     (u₂ := u₂') (R_q := R_q) (c := c)
-    (ρ := fun u R ↦ smoothedMin w
-      (if u ≤ -64 * δ ^ 2 + η then √(R ^ 2 - u) / 8
-        else max δ (leafOverR ψ δ (5 * δ / 4) u₃' u R))
-      (cylinderCurve w_Q c V Q (fun u R ↦
-        P (R - cylinderBendRadius R₀ ψ (5 * δ / 4) a w_R (-64 * δ ^ 2 + η / 2) u) +
-        S (R - cylinderSlopeStepRadius R₀ ψ (5 * δ / 4) a w_R (-64 * δ ^ 2 + η / 2) C_L δ u)) u R))
+    (ρ := assembledCylinderLeaf w ψ δ (5 * δ / 4) u₃' (-64 * δ ^ 2 + η) w_Q c V Q P S
+      (cylinderBendRadius R₀ ψ (5 * δ / 4) a w_R (-64 * δ ^ 2 + η / 2))
+      (cylinderSlopeStepRadius R₀ ψ (5 * δ / 4) a w_R (-64 * δ ^ 2 + η / 2) C_L δ))
     hη hηδ hw hwδ (by rw [hR_q]; linarith) hc hc' hcη hcδ
     (fun u hu ↦ hw_Q.trans_le (hcQ u (hu.trans hu₂')))
-    (fun u hu R hR ↦ by rw [ite_eq_left (by linarith [hu.2]), hq u R hR.2])
+    (fun u hu R hR ↦ by rw [assembledCylinderLeaf_of_le (by linarith [hu.2]), hq u R hR.2])
     (fun u hu R hR ↦ by
-      rw [hq u R hR.2]
-      split_ifs with h
+      rcases le_or_gt u (-64 * δ ^ 2 + η) with h | h
       · -- Up to `u₀ + η`, the cylinder lies `w` below the standard leaf.
+        rw [assembledCylinderLeaf_of_le h, hq u R hR.2]
         refine smoothedMin_eq_right hw ?_
         linarith [hcη u ⟨hu.1.le, h⟩, sqrt_le_sqrt (show -u ≤ R ^ 2 - u by nlinarith)]
       · -- Past `u₀ + η`, the cylinder lies below `δ / 32`.
+        rw [assembledCylinderLeaf_of_lt h, hq u R hR.2]
         refine smoothedMin_eq_right hw ?_
-        linarith [hcδ u (not_le.1 h).le, le_max_left δ (leafOverR ψ δ (5 * δ / 4) u₃' u R)])
+        linarith [hcδ u h.le, le_max_left δ (leafOverR ψ δ (5 * δ / 4) u₃' u R)])
   exact ⟨σ, hσ, hσR, hσu, T, hT.mono fun _ hp ↦ mem_ofPred.2 hp.2.1, hρT,
     fun u hu s hs ↦ hTs u hu.2 s hs.1⟩
 
