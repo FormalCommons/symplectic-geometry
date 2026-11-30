@@ -31,6 +31,12 @@ inverse for every smooth `e` that is an isometry on the fibres
 finite-dimensional normed space `EB` itself, as a surface is on `EuclideanSpace ℝ (Fin 2)`, this
 smooth structure is an instance on `UnitVectors F V`, with its `IsManifold` instance, so that
 every bundle of this kind, such as the flat sphere bundle and its pull-backs, takes it from there.
+Over a base with any boundaryless finite-dimensional model `I`, the same charts, for a `C^n`
+bundle with `1 ≤ n`, are the definition
+`SymplecticGeometry.Bundle.UnitVectors.levelSetChartedSpace`, to be installed locally, with its
+lemmas
+`SymplecticGeometry.Bundle.UnitVectors.isManifold_levelSetChartedSpace` and
+`SymplecticGeometry.Bundle.UnitVectors.isSmoothEmbedding_val_levelSetChartedSpace`.
 
 For the instance above, the section
 `SymplecticGeometry.Bundle.UnitVectors.normalizedSection F σ hσ` of the unit vectors given by a
@@ -60,6 +66,8 @@ such as a bundle built from a cocycle of rotations and its pull-backs.
 ## Main definitions
 
 * The instances `ChartedSpace` and `IsManifold` on `SymplecticGeometry.Bundle.UnitVectors F V`.
+* `SymplecticGeometry.Bundle.UnitVectors.levelSetChartedSpace`: the same charts over a base with
+  any model, as a definition.
 * `SymplecticGeometry.Bundle.unitVectorsAtlas`: the atlas with fibre `OnePoint ℂ` of the unit
   vectors of a rank-three bundle.
 
@@ -92,6 +100,52 @@ open scoped Manifold ContDiff
 
 universe u
 
+/-! ### The regular-level charts over a general model -/
+
+namespace SymplecticGeometry.Bundle.UnitVectors
+
+variable {B F : Type*} {V : B → Type*} [∀ b, NormedAddCommGroup (V b)]
+  [∀ b, InnerProductSpace ℝ (V b)] [TopologicalSpace B]
+  {EB HB : Type*} [NormedAddCommGroup EB] [NormedSpace ℝ EB] [TopologicalSpace HB]
+  {I : ModelWithCorners ℝ EB HB} [ChartedSpace HB B] [NormedAddCommGroup F] [NormedSpace ℝ F]
+  [TopologicalSpace (TotalSpace F V)] [FiberBundle F V] [VectorBundle ℝ F V]
+  [I.Boundaryless] [FiniteDimensional ℝ EB] [FiniteDimensional ℝ F]
+  {n : ℕ∞ω} [IsManifold I n B] [ContMDiffVectorBundle n F V I]
+  [IsContMDiffRiemannianBundle I n F V]
+
+variable (I) in
+/-- The charts of the unit vectors of a `C^n` Riemannian bundle, `1 ≤ n`, over a boundaryless
+manifold with a finite-dimensional model `I`, as a regular level set of the squared fibre norm
+(`TauCeti.sphereBundleChartedSpace` of radius `1`). It is not an instance, since it depends on
+`I` and `n`; for a base modelled on `EB` itself and `n = ∞`, it is the instance on
+`UnitVectors F V` below. -/
+@[instance_reducible]
+noncomputable def levelSetChartedSpace (hn : 1 ≤ n) :
+    ChartedSpace (Fin (finrank ℝ (EB × F) - 1) → ℝ) (UnitVectors F V) :=
+  sphereBundleChartedSpace (F := F) (V := V) (contMDiff_const (I := I) (c := (1 : ℝ))) hn
+    fun _ ↦ one_pos
+
+variable (I) in
+/-- With the charts `levelSetChartedSpace I hn`, the unit vectors are a `C^n` manifold
+(`TauCeti.isManifold_sphereBundle`). -/
+theorem isManifold_levelSetChartedSpace (hn : 1 ≤ n) :
+    letI := levelSetChartedSpace (F := F) (V := V) I hn
+    IsManifold 𝓘(ℝ, Fin (finrank ℝ (EB × F) - 1) → ℝ) n (UnitVectors F V) :=
+  isManifold_sphereBundle (F := F) (V := V) (contMDiff_const (I := I) (c := (1 : ℝ))) hn
+    fun _ ↦ one_pos
+
+variable (I) in
+/-- With the charts `levelSetChartedSpace I hn`, the inclusion of the unit vectors in the total
+space is a `C^n` smooth embedding (`TauCeti.isSmoothEmbedding_coe_sphereBundle`). -/
+theorem isSmoothEmbedding_val_levelSetChartedSpace (hn : 1 ≤ n) :
+    letI := levelSetChartedSpace (F := F) (V := V) I hn
+    Manifold.IsSmoothEmbedding 𝓘(ℝ, Fin (finrank ℝ (EB × F) - 1) → ℝ) (I.prod 𝓘(ℝ, F)) n
+      (fun p : UnitVectors F V ↦ p.val) :=
+  isSmoothEmbedding_coe_sphereBundle (F := F) (V := V)
+    (contMDiff_const (I := I) (c := (1 : ℝ))) hn fun _ ↦ one_pos
+
+end SymplecticGeometry.Bundle.UnitVectors
+
 /-! ### Smoothness for trivializations that are isometries on the fibres -/
 
 namespace Bundle.Trivialization
@@ -110,23 +164,15 @@ variable {EB HB : Type*} [NormedAddCommGroup EB] [NormedSpace ℝ EB] [FiniteDim
 variable (I) in
 /-- A smooth trivialization `e` of `V` that is an isometry on the fibres over its base set gives a
 smooth trivialization `e.unitVectors hnorm` of the unit vectors, with smooth inverse, for their
-smooth structure as a regular level set (`TauCeti.sphereBundleChartedSpace`). -/
+smooth structure as a regular level set (`UnitVectors.levelSetChartedSpace`). -/
 theorem isContMDiff_unitVectors
     (he : ∀ p : TotalSpace F V, p.proj ∈ e.baseSet → ‖(e p).2‖ = ‖p.snd‖) :
-    letI : ChartedSpace (Fin (finrank ℝ (EB × F) - 1) → ℝ) (UnitVectors F V) :=
-      sphereBundleChartedSpace (F := F) (V := V)
-        (contMDiff_const (I := I) (c := (1 : ℝ))) (n := ∞) (by simp) fun _ ↦ one_pos
+    letI := UnitVectors.levelSetChartedSpace (F := F) (V := V) I (n := ∞) (by simp)
     (e.unitVectors hnorm).IsContMDiff ∞ I (𝓡 d)
       𝓘(ℝ, Fin (finrank ℝ (EB × F) - 1) → ℝ) := by
-  let : ChartedSpace (Fin (finrank ℝ (EB × F) - 1) → ℝ) (UnitVectors F V) :=
-    sphereBundleChartedSpace (F := F) (V := V)
-      (contMDiff_const (I := I) (c := (1 : ℝ))) (n := ∞) (by simp) fun _ ↦ one_pos
-  -- Tau Ceti's embedding of the subtype of unit vectors, read on `UnitVectors F V`, which
-  -- is that subtype by definition; the local chart instance above is the same atlas.
-  have hemb : Manifold.IsSmoothEmbedding 𝓘(ℝ, Fin (finrank ℝ (EB × F) - 1) → ℝ)
-      (I.prod 𝓘(ℝ, F)) ∞ (fun p : UnitVectors F V ↦ p.val) :=
-    isSmoothEmbedding_coe_sphereBundle (F := F) (V := V)
-      (contMDiff_const (I := I) (c := (1 : ℝ))) (n := ∞) (by simp) fun _ ↦ one_pos
+  let := UnitVectors.levelSetChartedSpace (F := F) (V := V) I (n := ∞) (by simp)
+  have hemb := UnitVectors.isSmoothEmbedding_val_levelSetChartedSpace (F := F) (V := V) I
+    (n := ∞) (by simp)
   have hval := hemb.contMDiff
   refine ⟨?_, ?_⟩
   · -- On its source the trivialization reads `p ↦ (p.proj, (e p).2)`.
@@ -138,10 +184,10 @@ theorem isContMDiff_unitVectors
         (fun p : UnitVectors F V ↦ (e p.val).2)
         (e.unitVectors hnorm).source :=
       contMDiff_snd.comp_contMDiffOn (e.contMDiffOn.comp hval.contMDiffOn fun p hp ↦
-        e.mem_source.2 (by simpa [UnitVectors.proj_def] using hp))
+        e.mem_source.2 (by simpa using hp))
     refine (h1.prodMk (ContMDiffOn.of_coe_sphere (f := fun p ↦ (e.unitVectors hnorm p).2)
       (h2.congr fun p hp ↦ ?_))).congr fun p hp ↦ ?_
-    · have hp' : p.val.proj ∈ e.baseSet := by simpa [UnitVectors.proj_def] using hp
+    · have hp' : p.val.proj ∈ e.baseSet := by simpa using hp
       exact e.coe_unitVectors_apply_snd hnorm hp' (by rw [he _ hp', UnitVectors.norm_val])
     · exact Prod.ext (((e.unitVectors hnorm).coe_fst hp).trans (UnitVectors.proj_def p)) rfl
   · -- On its target the inverse reads `(b, w) ↦ e.symm (b, w)`.
@@ -177,22 +223,19 @@ variable {EB : Type*} [NormedAddCommGroup EB] [NormedSpace ℝ EB] [FiniteDimens
 /-- The charts of the unit vectors of a smooth Riemannian bundle as a regular level set of the
 squared fibre norm in the total space (`TauCeti.sphereBundleChartedSpace`). -/
 noncomputable instance : ChartedSpace (Fin (finrank ℝ (EB × F) - 1) → ℝ) (UnitVectors F V) :=
-  sphereBundleChartedSpace (F := F) (V := V) (contMDiff_const (I := 𝓘(ℝ, EB)) (c := (1 : ℝ)))
-    (n := ∞) (by simp) fun _ ↦ one_pos
+  levelSetChartedSpace 𝓘(ℝ, EB) (n := ∞) (by simp)
 
 /-- The unit vectors of a smooth Riemannian bundle are a smooth manifold
 (`TauCeti.isManifold_sphereBundle`). -/
 instance : IsManifold 𝓘(ℝ, Fin (finrank ℝ (EB × F) - 1) → ℝ) ∞ (UnitVectors F V) :=
-  isManifold_sphereBundle (F := F) (V := V) (contMDiff_const (I := 𝓘(ℝ, EB)) (c := (1 : ℝ)))
-    (n := ∞) (by simp) fun _ ↦ one_pos
+  isManifold_levelSetChartedSpace 𝓘(ℝ, EB) (n := ∞) (by simp)
 
 /-- The inclusion of the unit vectors of a smooth Riemannian bundle in its total space is a smooth
 embedding (`TauCeti.isSmoothEmbedding_coe_sphereBundle`). -/
 theorem isSmoothEmbedding_val :
     Manifold.IsSmoothEmbedding 𝓘(ℝ, Fin (finrank ℝ (EB × F) - 1) → ℝ) (𝓘(ℝ, EB).prod 𝓘(ℝ, F)) ∞
       (fun p : UnitVectors F V ↦ p.val) :=
-  isSmoothEmbedding_coe_sphereBundle (F := F) (V := V)
-    (contMDiff_const (I := 𝓘(ℝ, EB)) (c := (1 : ℝ))) (n := ∞) (by simp) fun _ ↦ one_pos
+  isSmoothEmbedding_val_levelSetChartedSpace 𝓘(ℝ, EB) (n := ∞) (by simp)
 
 /-- The inclusion of the unit vectors of a smooth Riemannian bundle in its total space is
 smooth. -/
@@ -354,21 +397,17 @@ variable {EB HB : Type*} [NormedAddCommGroup EB] [NormedSpace ℝ EB] [FiniteDim
 
 /-- If the trivializations `trivializationAt ℝ³ V b` of a smooth Riemannian bundle `V` are
 isometries on the fibres, the atlas `unitVectorsAtlas V` is smooth for the smooth structure of
-the unit vectors as a regular level set (`TauCeti.sphereBundleChartedSpace`). -/
+the unit vectors as a regular level set (`UnitVectors.levelSetChartedSpace`). -/
 theorem isContMDiff_unitVectorsAtlas
     (hV : ∀ b, ∀ p : TotalSpace (EuclideanSpace ℝ (Fin 3)) V,
       p.proj ∈ (trivializationAt (EuclideanSpace ℝ (Fin 3)) V b).baseSet →
         ‖(trivializationAt (EuclideanSpace ℝ (Fin 3)) V b p).2‖ = ‖p.snd‖) :
-    letI : ChartedSpace (Fin (finrank ℝ (EB × EuclideanSpace ℝ (Fin 3)) - 1) → ℝ)
-        (UnitVectors (EuclideanSpace ℝ (Fin 3)) V) :=
-      sphereBundleChartedSpace (F := EuclideanSpace ℝ (Fin 3)) (V := V)
-        (contMDiff_const (I := I) (c := (1 : ℝ))) (n := ∞) (by simp) fun _ ↦ one_pos
+    letI := UnitVectors.levelSetChartedSpace (F := EuclideanSpace ℝ (Fin 3)) (V := V) I (n := ∞)
+      (by simp)
     (unitVectorsAtlas V).IsContMDiff ∞ I 𝓘(ℝ, ℂ)
       𝓘(ℝ, Fin (finrank ℝ (EB × EuclideanSpace ℝ (Fin 3)) - 1) → ℝ) := by
-  let : ChartedSpace (Fin (finrank ℝ (EB × EuclideanSpace ℝ (Fin 3)) - 1) → ℝ)
-      (UnitVectors (EuclideanSpace ℝ (Fin 3)) V) :=
-    sphereBundleChartedSpace (F := EuclideanSpace ℝ (Fin 3)) (V := V)
-      (contMDiff_const (I := I) (c := (1 : ℝ))) (n := ∞) (by simp) fun _ ↦ one_pos
+  let := UnitVectors.levelSetChartedSpace (F := EuclideanSpace ℝ (Fin 3)) (V := V) I (n := ∞)
+    (by simp)
   refine MapFiber.Atlas.isContMDiff_iff_forall_isContMDiff_trivAt.2 fun b ↦ ?_
   rw [unitVectorsAtlas_trivAt]
   exact ((trivializationAt _ V b).isContMDiff_unitVectors I _

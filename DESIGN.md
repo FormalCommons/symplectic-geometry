@@ -1876,12 +1876,14 @@ it into issues; the overview fixes its folders and its dependencies.
     conventions agree with *Standard model*.
   - *The circle bundle of a Hermitian line bundle*
     (`Hermitian/CircleBundle.lean`). With the fibre norm of `g` (the local
-    `RiemannianBundle V` of `g.toRiemannianMetric`), the circle bundle is the
-    subtype `{p : TotalSpace F V // ‖p.snd‖ = 1}`, used throughout: it is
-    the type on which Tau Ceti's `sphereBundleChartedSpace` and
-    `isManifold_sphereBundle` (`Riemannian/Sphere.lean`, radius `1`) put the
-    smooth structure. Tau Ceti's set `TauCeti.sphereBundle F V` has the same
-    membership condition (`TauCeti.mem_sphereBundle`, by `Iff.rfl`), and a
+    `RiemannianBundle V` of `g.toRiemannianMetric`), the circle bundle is
+    `Bundle.UnitVectors F V`, the subtype
+    `{p : TotalSpace F V // ‖p.snd‖ = 1}` as a type of its own, used
+    throughout, with the smooth structure that Tau Ceti's
+    `sphereBundleChartedSpace` and `isManifold_sphereBundle`
+    (`Riemannian/Sphere.lean`, radius `1`) give it. Tau Ceti's set
+    `TauCeti.sphereBundle F V` has the same membership condition
+    (`TauCeti.mem_sphereBundle`, by `Iff.rfl`), and a
     lemma of `Topology/VectorBundle/SphereBundle/` is used through the
     homeomorphism `Homeomorph.setCongr` that this gives; no second circle
     bundle type is introduced. Its principal-bundle form is Tau Ceti's
