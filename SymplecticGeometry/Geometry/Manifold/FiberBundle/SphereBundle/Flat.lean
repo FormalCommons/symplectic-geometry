@@ -68,7 +68,11 @@ structure group `diffPlus`
 (`SymplecticGeometry.flatSphereBundle.hasStructureGroup_unitVectorsAtlas`). So the
 classification `SymplecticGeometry.exists_diffeomorph_prod_xor_ruledSurface` applies to it.
 Over each point, the determinant of the coordinate changes is
-`SymplecticGeometry.det_coordChangeL_trivializationAt_flatVectorBundleCore`.
+`SymplecticGeometry.det_coordChangeL_trivializationAt_flatVectorBundleCore`. They are locally
+constant (`SymplecticGeometry.eventuallyEq_coordChangeL_trivializationAt_flatVectorBundleCore`), so
+those of the atlas are too, and these preserve `OnePoint.fubiniStudyForm` (in the namespace
+`SymplecticGeometry.flatSphereBundle`: `coordChangeLocallyConstant_unitVectorsAtlas`,
+`hasStructureGroup_fubiniStudyForm_unitVectorsAtlas`).
 
 ## Two sections and the unit section
 
@@ -169,19 +173,21 @@ For a closed connected oriented surface `S` and a smooth map `f : S → torus`, 
 bundle pulls back to `S` as the unit vectors `SymplecticGeometry.flatSphereBundle.pullback f` of
 the pulled-back vector bundle `f *ᵖ flatVectorBundleCore.Fiber`, whose fibre over `x` is that of
 the flat bundle over `f x`, with the same inner product; it is again an abbreviation of
-`UnitVectors`. It maps continuously to the flat sphere
-bundle over `f` (`SymplecticGeometry.flatSphereBundle.pullback.lift`,
+`UnitVectors`. It maps smoothly to the flat sphere bundle over `f`
+(`SymplecticGeometry.flatSphereBundle.pullback.lift`,
 `SymplecticGeometry.flatSphereBundle.pullback.proj_lift`,
-`SymplecticGeometry.flatSphereBundle.pullback.continuous_lift`). Since the vector bundle, not the
-sphere bundle, is pulled back, `UnitVectors` applies again over `S`: the pull-back is a
-smooth vector bundle (Mathlib's `ContMDiffVectorBundle.pullback`) and a smooth Riemannian bundle
-(`Bundle.Pullback.instIsContMDiffRiemannianBundle`, `Riemannian/Pullback.lean`), so its unit
-vectors are a smooth manifold, and its charts are the pull-backs of those of the flat bundle.
-These preserve the norms, and over `x` their coordinate changes are those of the flat bundle over
-`f x` (`Bundle.Trivialization.coordChangeL_pullback`), of determinant one. So the atlas
-`unitVectorsAtlas` of the pull-back is smooth
+`SymplecticGeometry.flatSphereBundle.pullback.continuous_lift`, `contMDiff_lift`). Since the
+vector bundle, not the sphere bundle, is pulled back, `UnitVectors` applies again over `S`: the
+pull-back is a smooth vector bundle (Mathlib's `ContMDiffVectorBundle.pullback`) and a smooth
+Riemannian bundle (`Bundle.Pullback.instIsContMDiffRiemannianBundle`, `Riemannian/Pullback.lean`),
+so its unit vectors are a smooth manifold, and its charts are the pull-backs of those of the flat
+bundle. These preserve the norms, and over `x` their coordinate changes are those of the flat
+bundle over `f x` (`Bundle.Trivialization.coordChangeL_pullback`), of determinant one. So the
+atlas `unitVectorsAtlas` of the pull-back is smooth
 (`SymplecticGeometry.flatSphereBundle.pullback.isContMDiff_unitVectorsAtlas`) with structure group
-`diffPlus` (`SymplecticGeometry.flatSphereBundle.pullback.hasStructureGroup_unitVectorsAtlas`).
+`diffPlus` (`SymplecticGeometry.flatSphereBundle.pullback.hasStructureGroup_unitVectorsAtlas`),
+and its coordinate changes are locally constant and preserve `OnePoint.fubiniStudyForm`, under
+the same names as for the flat sphere bundle.
 Examples apply `SymplecticGeometry.verticalChernNumber` and the classification to it.
 
 The unit section pulls back to the smooth section `f^*ŝ`
@@ -291,7 +297,7 @@ theorem det_kleinFourRep (k : K) :
 /-! ### The flat sphere bundle over the torus -/
 
 open _root_.Bundle Module TauCeti ClosedConnectedOrientedSurface
-open scoped Manifold ContDiff
+open scoped Manifold ContDiff TauCeti.ComplexManifold
 
 /-- The flat rank-three bundle over the torus: the bundle `(Circle × Circle) ×_K ℝ³` associated
 with `kleinFourRep` and the square map `w ↦ w²` of `Circle × Circle` onto `torus`, a quotient
@@ -328,6 +334,29 @@ theorem det_coordChangeL_trivializationAt_flatVectorBundleCore {b b' x : torus}
   have h' := congrArg ContinuousLinearMap.det h
   rwa [det_kleinFourRep] at h'
 
+/-- The linear coordinate changes of the charts `trivializationAt ℝ³ _ b` of the flat rank-three
+bundle are locally constant in the base point: they are values of `kleinFourRep` at the locally
+constant deck transformations between the local sections of the square map. -/
+theorem eventuallyEq_coordChangeL_trivializationAt_flatVectorBundleCore {b b' x : torus}
+    (hx : x ∈ (trivializationAt (EuclideanSpace ℝ (Fin 3)) flatVectorBundleCore.Fiber b).baseSet)
+    (hx' :
+      x ∈ (trivializationAt (EuclideanSpace ℝ (Fin 3)) flatVectorBundleCore.Fiber b').baseSet) :
+    (fun y ↦ (trivializationAt (EuclideanSpace ℝ (Fin 3)) flatVectorBundleCore.Fiber b).coordChangeL
+        ℝ (trivializationAt (EuclideanSpace ℝ (Fin 3)) flatVectorBundleCore.Fiber b') y) =ᶠ[nhds x]
+      fun _ ↦
+        (trivializationAt (EuclideanSpace ℝ (Fin 3)) flatVectorBundleCore.Fiber b).coordChangeL
+          ℝ (trivializationAt (EuclideanSpace ℝ (Fin 3)) flatVectorBundleCore.Fiber b') x := by
+  filter_upwards [(isQuotientCoveringMap_npowTorus 2).eventually_associatedCore_coordChange_eq
+      kleinFourRep (e := flatVectorBundleCore.indexAt b) (e' := flatVectorBundleCore.indexAt b')
+      ⟨hx, hx'⟩,
+    (trivializationAt (EuclideanSpace ℝ (Fin 3)) flatVectorBundleCore.Fiber b).open_baseSet.mem_nhds
+      hx,
+    (trivializationAt (EuclideanSpace ℝ (Fin 3)) flatVectorBundleCore.Fiber
+      b').open_baseSet.mem_nhds hx'] with y hy hyb hyb'
+  refine ContinuousLinearEquiv.coe_inj.1 ?_
+  rw [VectorBundleCore.trivializationAt_coordChangeL _ ⟨hyb, hyb'⟩,
+    VectorBundleCore.trivializationAt_coordChangeL _ ⟨hx, hx'⟩, hy]
+
 /-- The **flat sphere bundle** over the torus: the unit vectors
 `SymplecticGeometry.Bundle.UnitVectors` of the flat rank-three bundle `flatVectorBundleCore`, for
 the inner product of `ℝ³` on its fibres. Its topology, its smooth structure and its projection
@@ -339,7 +368,7 @@ namespace flatSphereBundle
 
 /-- The charts `trivializationAt ℝ³ _ b` of the flat rank-three bundle preserve the norms of the
 fibres. -/
-private theorem norm_trivializationAt_snd (b : torus)
+theorem norm_trivializationAt_snd (b : torus)
     (q : TotalSpace (EuclideanSpace ℝ (Fin 3)) flatVectorBundleCore.Fiber) :
     ‖(trivializationAt (EuclideanSpace ℝ (Fin 3)) flatVectorBundleCore.Fiber b q).2‖ =
       ‖q.snd‖ :=
@@ -363,6 +392,25 @@ theorem hasStructureGroup_unitVectorsAtlas :
       diffPlus :=
   SymplecticGeometry.Bundle.hasStructureGroup_unitVectorsAtlas flatVectorBundleCore.Fiber
     (fun b q _ ↦ norm_trivializationAt_snd b q) fun _ _ _ ↦
+      det_coordChangeL_trivializationAt_flatVectorBundleCore
+
+/-- The coordinate changes of the atlas `SymplecticGeometry.Bundle.unitVectorsAtlas` of the flat
+sphere bundle are locally constant in the base point: they are the half-turns `kleinFourRep k`,
+read on the Riemann sphere, of the locally constant transitions of the flat bundle. -/
+theorem coordChangeLocallyConstant_unitVectorsAtlas :
+    (SymplecticGeometry.Bundle.unitVectorsAtlas
+      flatVectorBundleCore.Fiber).CoordChangeLocallyConstant :=
+  SymplecticGeometry.Bundle.coordChangeLocallyConstant_unitVectorsAtlas _ fun _ _ _ ↦
+    eventuallyEq_coordChangeL_trivializationAt_flatVectorBundleCore
+
+/-- The coordinate changes of the atlas `SymplecticGeometry.Bundle.unitVectorsAtlas` of the flat
+sphere bundle preserve the Fubini–Study form `OnePoint.fubiniStudyForm`: they are half-turns of
+the Riemann sphere. -/
+theorem hasStructureGroup_fubiniStudyForm_unitVectorsAtlas :
+    (SymplecticGeometry.Bundle.unitVectorsAtlas flatVectorBundleCore.Fiber).HasStructureGroup
+      (SmoothForm.diffeomorphStabilizer OnePoint.fubiniStudyForm) :=
+  SymplecticGeometry.Bundle.hasStructureGroup_fubiniStudyForm_unitVectorsAtlas
+    flatVectorBundleCore.Fiber (fun b q _ ↦ norm_trivializationAt_snd b q) fun _ _ _ ↦
       det_coordChangeL_trivializationAt_flatVectorBundleCore
 
 end flatSphereBundle
@@ -1036,8 +1084,6 @@ local instance : Fact (finrank ℝ (Fin 2 → ℝ) = 2 * finrank ℂ ℂ) := ⟨
 
 section ChernNumber
 
-open scoped TauCeti.ComplexManifold
-
 /-- For every smooth two-form `Ω` on `ŝ^⊥` that tames the complex structure `w ↦ ŝ × w`, the first
 Chern number of the symplectic bundle `(ŝ^⊥, Ω)` is that of `ŝ^⊥` with `w ↦ ŝ × w`, for the
 orientation of the torus. For instance, `Ω` may be `SymplecticGeometry.flatUnitSOrthogonalForm`
@@ -1135,9 +1181,19 @@ theorem proj_lift (p : pullback f) : UnitVectors.proj (lift f p) = f (UnitVector
 theorem continuous_lift : Continuous (lift f) :=
   UnitVectors.continuous_mk ((Pullback.continuous_lift _ _ f).comp UnitVectors.continuous_val) _
 
+/-- The map to the flat sphere bundle is smooth: on the total spaces it is the smooth map
+`Bundle.Pullback.lift f`. -/
+theorem contMDiff_lift :
+    ContMDiff 𝓘(ℝ, Fin (finrank ℝ (EuclideanSpace ℝ (Fin 2) × EuclideanSpace ℝ (Fin 3)) - 1) → ℝ)
+      𝓘(ℝ, Fin (finrank ℝ (EuclideanSpace ℝ (Fin 2) × EuclideanSpace ℝ (Fin 3)) - 1) → ℝ) ∞
+      (lift f) :=
+  UnitVectors.isSmoothEmbedding_val.contMDiff_iff_comp.2
+    (((Pullback.contMDiff_lift f f.contMDiff).comp UnitVectors.contMDiff_val).congr fun p ↦ by
+      rw [Function.comp_apply, lift_def]; exact UnitVectors.val_mk _ _)
+
 /-- The charts `trivializationAt ℝ³ _ x` of the pull-back of the flat rank-three bundle preserve
 the norms of the fibres, as the charts of the flat bundle at `f x` do. -/
-private theorem norm_trivializationAt_snd (x : S)
+theorem norm_trivializationAt_snd (x : S)
     (q : TotalSpace (EuclideanSpace ℝ (Fin 3)) ((f : S → torus) *ᵖ flatVectorBundleCore.Fiber)) :
     ‖(trivializationAt (EuclideanSpace ℝ (Fin 3))
       ((f : S → torus) *ᵖ flatVectorBundleCore.Fiber) x q).2‖ = ‖q.snd‖ := by
@@ -1170,6 +1226,31 @@ theorem hasStructureGroup_unitVectorsAtlas :
     Trivialization.pullback_baseSet, Set.mem_preimage] at hx hx' ⊢
   rw [Trivialization.coordChangeL_pullback]
   exact det_coordChangeL_trivializationAt_flatVectorBundleCore hx hx'
+
+/-- The coordinate changes of the atlas `unitVectorsAtlas` of the pull-back of the flat sphere
+bundle preserve the Fubini–Study form `OnePoint.fubiniStudyForm`: over `x` they are those of the
+flat sphere bundle over `f x`, half-turns of the Riemann sphere. -/
+theorem hasStructureGroup_fubiniStudyForm_unitVectorsAtlas :
+    (unitVectorsAtlas ((f : S → torus) *ᵖ flatVectorBundleCore.Fiber)).HasStructureGroup
+      (SmoothForm.diffeomorphStabilizer OnePoint.fubiniStudyForm) :=
+  SymplecticGeometry.Bundle.hasStructureGroup_fubiniStudyForm_unitVectorsAtlas _
+    (fun x q _ ↦ norm_trivializationAt_snd f x q) fun b b' x hx hx' ↦ by
+      simp only [FiberBundle.pullback_trivializationAt', Trivialization.pullback_baseSet,
+        Set.mem_preimage] at hx hx'
+      rw [VectorBundle.coordChangeL_trivializationAt_pullback]
+      exact det_coordChangeL_trivializationAt_flatVectorBundleCore hx hx'
+
+/-- The coordinate changes of the atlas `unitVectorsAtlas` of the pull-back of the flat sphere
+bundle are locally constant in the base point: over `y` they are those of the flat sphere bundle
+over `f y`. -/
+theorem coordChangeLocallyConstant_unitVectorsAtlas :
+    (unitVectorsAtlas ((f : S → torus) *ᵖ flatVectorBundleCore.Fiber)).CoordChangeLocallyConstant :=
+  SymplecticGeometry.Bundle.coordChangeLocallyConstant_unitVectorsAtlas _ fun b b' x hx hx' ↦ by
+    simp only [FiberBundle.pullback_trivializationAt', Trivialization.pullback_baseSet,
+      Set.mem_preimage] at hx hx'
+    simp only [VectorBundle.coordChangeL_trivializationAt_pullback]
+    exact (f.contMDiff.continuous.tendsto x).eventually
+      (eventuallyEq_coordChangeL_trivializationAt_flatVectorBundleCore hx hx')
 
 /-- The vertical Chern number of `SymplecticGeometry.verticalChernNumber` is defined for the
 sections of the pull-back of the flat sphere bundle. -/
@@ -1362,8 +1443,6 @@ theorem contMDiff_unitSectionVerticalEquiv
   rfl
 
 section ChernNumber
-
-open scoped TauCeti.ComplexManifold
 
 /-- **The vertical Chern number along `f^*ŝ` and the degree.** The vertical Chern number of the
 pull-back of the flat sphere bundle along `f^*ŝ` is congruent modulo `2` to the mapping degree of
