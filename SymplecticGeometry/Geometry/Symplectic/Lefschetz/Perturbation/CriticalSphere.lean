@@ -34,9 +34,9 @@ once `r` is small and `k` is large.
   (`norm_le_sqrt_two_mul_rescaledDist_symm`), and, since the other points `b` of the critical set
   are at rescaled distance at least `2 * ρ₁` from `y`
   (`IsUniformlyTransverseQuotientDel.exists_eventually_le_rescaledDist_of_mem_pencilCriticalSet`)
-  while `w` is at distance at most `√(3 / 2) * r` from `y` (`rescaledDist_symm_le`), at distance
-  at least `2 * ρ₁ - √(3 / 2) * r` from `b`. For `r ≤ ρ₁` both bounds are at least `r / 2`, and
-  the estimates away from the critical set
+  while `w` is at distance at most `5 / 4 * r` from `y` (`rescaledDist_symm_le_five_div_four_mul`),
+  at distance at least `2 * ρ₁ - 5 / 4 * r` from `b`. For `r ≤ ρ₁` both bounds are at least
+  `r / 2`, and the estimates away from the critical set
   (`IsUniformlyTransverseQuotientDel.eventually_norm_dbarFunction_lt_norm_delFunction` and its
   `_swap` form) apply at `w`. These steps, apart from the bounds on distances, are those of
   `IsUniformlyTransverseQuotientDel.eventually_norm_dbarFunction_lt_norm_delFunction_of_le_norm`.
@@ -157,8 +157,7 @@ theorem norm_dbarFunction_lt_norm_delFunction_of_mem_criticalSphere :
   have hfar : ∀ a ∈ pencilCriticalSet J k (s k),
       r / 2 ≤ rescaledDist I k a ((D.chart k y).symm z) := by
     intro a ha
-    have hwy := D.rescaledDist_symm_le hg hρc₀ hk y (hcmp hk y) hzc
-    have h32 : √(3 / 2) ≤ 3 / 2 := by rw [Real.sqrt_le_left (by norm_num)]; norm_num
+    have hwy := D.rescaledDist_symm_le_five_div_four_mul hg hρc₀ hk y (hcmp hk y) hzc
     by_cases hay : a = y
     · subst hay
       have h := D.norm_le_sqrt_two_mul_rescaledDist_symm hg hρc₀ hk a (hcmp hk a) hzc
@@ -167,7 +166,7 @@ theorem norm_dbarFunction_lt_norm_delFunction_of_mem_criticalSphere :
     · have hya :=
         hsepk y (norm_pos_iff.1 ((half_pos hη).trans_le hy₀)) hy₁ hdel a ha (Ne.symm hay)
       have htri := rescaledDist_sub_rescaledDist_le (I := I) k y a ((D.chart k y).symm z)
-      nlinarith [norm_nonneg z]
+      linarith
   have hbd := hbd y r _ z hagree hrz hzk h₀ h₁ h₀ h₁' hfar
   refine ⟨hbd.1 (by rwa [Ne, reading_eq_zero_iff] at hne), fun h2 ↦ ?_⟩
   -- At `w`, the correction vanishes, so the second component of `s k` does not.
