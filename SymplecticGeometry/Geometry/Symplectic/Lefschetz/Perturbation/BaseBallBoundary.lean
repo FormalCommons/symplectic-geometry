@@ -181,7 +181,8 @@ theorem norm_dbarFunction_lt_norm_delFunction_of_mem_closedBaseBall [T2Space M] 
     exact hreg y hfar h₁ne
   · -- The second component dominates and does not vanish.
     rw [hsy] at hy
-    have h₂ne : (s₀ k y).2 ≠ 0 := Prod.snd_ne_zero_of_two_mul_norm_fst_lt hy
+    have h₂ne : (s₀ k y).2 ≠ 0 := Prod.snd_ne_zero_of_norm_fst_lt
+      (by linarith [norm_nonneg (s₀ k y).1])
     have hR : D.reading k b (fun x ↦ ((s₀ k x).swap).1) z ≠ 0 := by
       rwa [Ne, reading_eq_zero_iff]
     rw [D.dbarFunction_pencilQuotient_eq_of_le_norm hk hss' hzr.ge hzk h₂ h₁ h₂' h₁' hR,

@@ -32,7 +32,7 @@ the quotient of `s'` where the first component of `s'` dominates and for that of
   and on the sphere from
   `RescaledUnitaryCharts.norm_dbarFunction_lt_norm_delFunction_of_mem_criticalSphere`; the
   radius is the least of theirs. Where the second component of `s'` dominates, it does not
-  vanish (`Prod.snd_ne_zero_of_two_mul_norm_fst_lt`), as the swapped estimates require.
+  vanish (`Prod.snd_ne_zero_of_norm_fst_lt`), as the swapped estimates require.
 * `RescaledUnitaryCharts.norm_dbarFunction_lt_norm_delFunction_of_mem_closedCriticalBall_swap`:
   the same at a centre where the second component dominates, for the correction of the swapped
   pair.
@@ -115,13 +115,14 @@ theorem norm_dbarFunction_lt_norm_delFunction_of_mem_closedCriticalBall :
   subst hs'
   have hc₁' : ‖c‖ ≤ c₁ * r ^ 2 := hc.trans (by gcongr; exact min_le_left _ _)
   have hc₂' : ‖c‖ ≤ c₂ * r ^ 2 := hc.trans (by gcongr; exact min_le_right _ _)
-  -- Where the first component does not dominate, the second one does not vanish.
   rcases (mem_closedBall_zero_iff.1 hz).lt_or_eq with hzr | hzr
   · exact ⟨fun _ ↦ hk y hy hy₁ hdel c hc₁' z (mem_ball_zero_iff.2 hzr) hz0,
       fun h ↦ hk' y hy hy₁ hdel c hc₂' z (mem_ball_zero_iff.2 hzr) hz0
-        (Prod.snd_ne_zero_of_two_mul_norm_fst_lt h)⟩
+        (Prod.snd_ne_zero_of_norm_fst_lt
+          ((le_mul_of_one_le_left (norm_nonneg _) one_le_two).trans_lt h))⟩
   · obtain ⟨h₁, h₂⟩ := hks y hy hy₁ hdel c z hzr
-    exact ⟨fun _ ↦ h₁, fun h ↦ h₂ (Prod.snd_ne_zero_of_two_mul_norm_fst_lt h)⟩
+    exact ⟨fun _ ↦ h₁, fun h ↦ h₂ (Prod.snd_ne_zero_of_norm_fst_lt
+        ((le_mul_of_one_le_left (norm_nonneg _) one_le_two).trans_lt h))⟩
 
 /-- **`∂̄ < ∂` on the closed critical ball after the correction, where the second component
 dominates.** With the hypotheses of
