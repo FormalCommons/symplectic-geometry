@@ -670,8 +670,8 @@ theorem exists_isOpen_isManifoldStrictlyPlurisubharmonicAt_modelLevel_comp_model
   set U := {p : EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m) |
     (shape p).2 < (γ₀ / 2) ^ 2 ∧ (shape p).1 < (1 + γ₀ / 2) ^ 2}
   have hU : IsOpen U :=
-    (isOpen_lt (contDiff_shape (n := 0)).snd.continuous continuous_const).inter
-      (isOpen_lt (contDiff_shape (n := 0)).fst.continuous continuous_const)
+    (isOpen_lt continuous_shape.snd continuous_const).inter
+      (isOpen_lt continuous_shape.fst continuous_const)
   have hUs : U ⊆ Φ.source := fun p hp ↦ hsub ⟨hp.1.le, hp.2.le⟩
   refine ⟨Φ '' U, Φ.toOpenPartialHomeomorph.isOpen_image_of_subset_source hU hUs,
     ?_, ?_, ?_⟩

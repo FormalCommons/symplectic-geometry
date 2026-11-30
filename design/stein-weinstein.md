@@ -541,7 +541,8 @@ containing `ι '' closedBall 0 1`:
   `IsJOrthogonallyAttached.comp` (for `h ∘ φ` with `h 0 = 0` and `h' > 0`),
   `IsJOrthogonallyAttached.comp_linearIsometry` (for `ι ∘ e`, `e` a linear
   isometry).
-- `Surround/Shape.lean` (issue 14c): the model. On
+- `Surround/Shape/Basic.lean`, `Surround/Shape/Handle.lean` and
+  `Surround/Shape/ModelLevel.lean` (issue 14c): the model. On
   `V = EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m)`, write
   `p = (x + i y, w)`, $s=|x|^2$ and $t=|y|^2+|w|^2$, and `ι₀` for the
   inclusion of `EuclideanSpace ℝ (Fin k)` as `y = 0`, `w = 0`. For `C²`
@@ -2051,7 +2052,7 @@ containing `ι '' closedBall 0 1`:
   places the model of `Surround/ModelHandle.lean` along the disc through
   one map `Φ` from a neighbourhood of the core of `V` into `M`, and reads
   `g ∘ Ψ ∘ Φ⁻¹` there. Here `V`, `s`, `t` and `modelDisc k m` are those of
-  `Surround/Shape.lean`, `ι : EuclideanSpace ℝ (Fin k) → M` is a disc as
+  `Surround/Shape/Basic.lean`, `ι : EuclideanSpace ℝ (Fin k) → M` is a disc as
   above (issue 14d composes with a linear isometry onto `F`, which
   `IsJOrthogonallyAttached.comp_linearIsometry` allows), and
   `finrank ℂ E = k + m`. For `G : V → W` between complex normed spaces
@@ -2816,7 +2817,8 @@ structure.
 **The model (issue 16b, `Handle/Model.lean`).** On
 `V = EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m)`, with the
 coordinates `p = (x + i y, w)`, `s = |x|²` and `t = |y|² + |w|²` of issue
-14c (`JConvex/Surround/Shape.lean`):
+14c (`JConvex/Surround/Shape/Basic.lean`; the model handle function is in
+`JConvex/Surround/Shape/ModelLevel.lean`):
 
 - the form is the constant form of
   `(imInnerSymplecticForm _).prod (imInnerSymplecticForm _)` (Tau Ceti's
@@ -4480,7 +4482,7 @@ In this order; each is blocked by the ones listed. All are parts of
 | 13 | Design: $J$-convex surrounding | this file | 11, 12 | — |
 | 14a | Squared distance near a compact part of a totally real embedding | `JConvex/TotallyReal.lean` | 13 | 300 |
 | 14b | $J$-orthogonally attached discs | `JConvex/Surround/Attached.lean` | 13 | 300 |
-| 14c | Shape functions and the model handle | `JConvex/Surround/Shape.lean` | 13 | 400 |
+| 14c | Shape functions and the model handle | `JConvex/Surround/Shape/Basic.lean`, `JConvex/Surround/Shape/Handle.lean`, `JConvex/Surround/Shape/ModelLevel.lean` | 13 | 400 |
 | 14d1 | The Levi form of an $i$-convex shape | `JConvex/Surround/ConvexShape/Basic.lean` | 14c | 400 |
 | 14d2 | Sufficient conditions, shifts, rescaling and smoothed maxima of shapes | `JConvex/Surround/ConvexShape/Basic.lean`, `JConvex/Surround/ConvexShape/SmoothedMax.lean` | 14d1 | 400 |
 | 14d3 | Struwe’s solutions and the shapes $S$, $Q$, $L$ | `JConvex/Surround/SpecialShape.lean` | 14d2 | 400 |
