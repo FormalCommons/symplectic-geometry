@@ -13,6 +13,7 @@ import SymplecticGeometry.Geometry.Manifold.Riemannian.Basic
 import SymplecticGeometry.Geometry.Manifold.Riemannian.VolumeDensity.ChangeOfVariables
 import SymplecticGeometry.Analysis.Calculus.ContDiff.Matrix
 import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.Basic
+import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.MFDeriv
 import SymplecticGeometry.Geometry.Manifold.ContMDiff.Indicator
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.Constancy
 import Mathlib.Analysis.Calculus.ContDiff.FiniteDimension
@@ -286,9 +287,8 @@ theorem exists_norm_mvfderiv_le_mul_norm [FiniteDimensional ℝ E]
   -- Apply the lower bound at `ψ (ψ.symm y)` rather than at `y`, so that the differential of
   -- `ψ.symm` there undoes that of `ψ` at `ψ.symm y` without moving between tangent spaces.
   have hy' : ψ (ψ.symm y) ∈ K := by simpa [ψ.toPartialEquiv.right_inv (hKψ hy)] using hy
-  have key : mfderiv 𝓘(ℝ, E) I ψ.symm (ψ (ψ.symm y)) (mvfderiv I ψ (ψ.symm y) w) = w := by
-    rw [mvfderiv_apply_eq_mfderiv_apply]
-    exact ψ.mfderiv_symm_apply_mfderiv_apply hn hx w
+  have key : mfderiv 𝓘(ℝ, E) I ψ.symm (ψ (ψ.symm y)) (mvfderiv I ψ (ψ.symm y) w) = w :=
+    ψ.mfderiv_symm_apply_mvfderiv_apply hn hx w
   have h := (hcK _ hy' (mvfderiv I ψ (ψ.symm y) w)).1
   rw [key] at h
   calc ‖mvfderiv I ψ (ψ.symm y) w‖ = c⁻¹ * (c * ‖mvfderiv I ψ (ψ.symm y) w‖) := by field_simp
@@ -380,9 +380,8 @@ theorem exists_mul_norm_le_norm_mvfderiv_le [FiniteDimensional ℝ E]
   obtain ⟨C, hC⟩ := ψ.exists_norm_mvfderiv_le_mul_norm hn hK' hKψ'
   refine ⟨(max C' 1)⁻¹, C, by positivity, fun x hx w ↦ ⟨?_, hC x ?_ w⟩⟩
   · -- The differential of `ψ.symm` at `ψ x` undoes that of `ψ` at `x`, and is bounded by `C'`.
-    have key : mfderiv 𝓘(ℝ, E) I ψ.symm (ψ x) (mvfderiv I ψ x w) = w := by
-      rw [mvfderiv_apply_eq_mfderiv_apply]
-      exact ψ.mfderiv_symm_apply_mfderiv_apply hn (hKψ hx) w
+    have key : mfderiv 𝓘(ℝ, E) I ψ.symm (ψ x) (mvfderiv I ψ x w) = w :=
+      ψ.mfderiv_symm_apply_mvfderiv_apply hn (hKψ hx) w
     have h := (hC' (ψ x) (mem_image_of_mem _ hx) (mvfderiv I ψ x w)).2
     rw [key] at h
     have h' : ‖w‖ ≤ C' * ‖mvfderiv I ψ x w‖ :=
