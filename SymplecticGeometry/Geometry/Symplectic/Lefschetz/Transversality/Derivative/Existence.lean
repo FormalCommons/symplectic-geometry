@@ -11,7 +11,7 @@ import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.GlobalTr
 import SymplecticGeometry.Geometry.Symplectic.Lefschetz.Transversality.Derivative.LocalCorrection
 
 /-!
-# Correcting one colour of a separated set for `∂` of the pencil quotient
+# Correcting the numerator of a pair for `∂` of the pencil quotient
 
 Let `D` be rescaled unitary charts of radius `ρ₀ > 0`, and let `M` carry the metric `σ(·, J ·)`.
 This file corrects the numerator of a pair `s = (s⁰, s¹)` of sections of `PowerBundle P k` at
@@ -19,7 +19,8 @@ all centres of a finite set `T` at once, by quadratic peak sections at the centr
 the distinct points of `T` are at rescaled distance at least `R`, the cut-off quantity
 `RescaledUnitaryCharts.quotientDelCutQuantity` of the corrected pair is bounded below near every
 centre of `T`, up to a Gaussian error in `R`, and drops by at most a multiple of the size of the
-coefficients everywhere.
+coefficients everywhere. Iterating this over the colours of a net, starting from a pair of
+asymptotically holomorphic sequences, bounds the cut-off quantity below everywhere.
 
 ## Main results
 
@@ -30,8 +31,14 @@ coefficients everywhere.
   bound `δ / log (1 / δ) ^ p - C₂ * δ * exp (-c₂ * R ^ 2)` on the images of the balls of a radius
   `r₁ ∈ (0, 1]` in the charts at the centres. The radius `r₁` depends only on the cut-off `ε` and
   the bound `B` on the pair, not on the counting constant of `T`.
+* `SymplecticGeometry.RescaledUnitaryCharts.exists_forall_le_quotientDelCutQuantity_sub_snd`:
+  one pass of the colouring iteration. For a sequence `s₀` of pairs with asymptotically
+  holomorphic components and `lam > 0`, an asymptotically holomorphic correction `t` of the
+  second component, with `2`-jet norm at most `lam` for large `k`, bounds the cut-off quantity of
+  `((s₀ k)⁰, (s₀ k)¹ - t k)` below by a positive constant everywhere, for large `k`.
 
-Like `SymplecticGeometry.RescaledUnitaryCharts.exists_correction_del_of_separated`, the proof is
+Like `SymplecticGeometry.RescaledUnitaryCharts.exists_correction_del_of_separated`, the proof of
+the first is
 an instance of `SymplecticGeometry.exists_forall_le_sub_sum_of_forall_le_sub`, for corrections
 of the second component only. The global bounds give the hypotheses of the local correction
 `SymplecticGeometry.RescaledUnitaryCharts.exists_local_correction_quotientDel` at every centre.
@@ -42,6 +49,18 @@ cut-off quantity are bounded by
 `SymplecticGeometry.RescaledUnitaryCharts.abs_quotientDelCutQuantity_add_sub_le_jetNorm`; where
 the perturbation is too large for that lemma, the bound holds since the cut-off quantity lies
 between `0` and `ε / 16`.
+
+The proof of the second adapts that of
+`SymplecticGeometry.IsUniformlyTransverse.exists_isUniformlyTransverseDel`, with the step over the
+colours adapted from the private `exists_forall_le_delTransversalityQuantity_of_coloring` of
+`Weinstein/Complement/Transversality/Global.lean`. The constants are fixed in this order: the bound
+`B` on the jets of `s₀`, plus a margin of `1`; the radius `r₁` for `B`; the counting constant of
+the net of `SymplecticGeometry.RescaledUnitaryCharts.exists_eventually_forall_le_of_coloring`
+with cover radius `r₁`; the constants of the corrections; and those of
+`exists_coloring_iteration_constants`. The coefficients at the centres of colour `j`
+have norm at most `δ j`, so every partial sum of the corrections has `3`-jet norm at most
+`∑ j, K * δ j ≤ b 0 ≤ min (1 / 2) (lam / 2)`; hence every pair met during the iteration
+satisfies the bound `B`, whatever the counting constant of the net.
 
 ## References
 
@@ -250,6 +269,226 @@ theorem exists_correction_quotientDel_of_separated [DecidableEq ι] [Nonempty ι
     linarith
   · have := hall y
     linarith
+
+
+/-- The iteration over the colours `c : M → Fin N` of a finite set `S` of centres, for one `k`,
+starting from the pair `(s₁, u₀)` and correcting its second component: colour `j` is corrected
+with coefficients of size `δ j`, by `hcorr`, which is the conclusion of
+`exists_correction_quotientDel_of_separated` for `δ j` applied to the partial sums, and the lower
+bound `b j` holds near the centres of the colours below `j`. The coefficients at a centre of
+colour `j` have norm at most `δ j`. It is `exists_forall_le_sum_of_coloring` for the corrections
+`-D.quadraticPeakSection k x (δ (c x) • w)` and the cut-off quantity of `(s₁, u₀ + ·)`. -/
+private theorem exists_forall_le_quotientDelCutQuantity_of_coloring [DecidableEq ι]
+    [RiemannianBundle (fun x : M ↦ TangentSpace I x)] {ε : ℝ} {k : ℕ}
+    {S : Finset M} {N : ℕ} (c : M → Fin N) {s₁ u₀ : Π y, PowerBundle P k y} {C₁ C₂ c₂ R r₁ : ℝ}
+    {p : ℕ} {b δ : ℕ → ℝ} (hδ : ∀ j, 0 < δ j) (hold : ∀ j, b (j + 1) ≤ b j - C₁ * δ j)
+    (hnew : ∀ j < N,
+      b (j + 1) ≤ δ j / Real.log (1 / δ j) ^ p - C₂ * δ j * Real.exp (-c₂ * R ^ 2))
+    (hsep : ∀ x ∈ S, ∀ x' ∈ S, x ≠ x' → c x = c x' → R ≤ rescaledDist I k x x')
+    (hcorr : ∀ j < N, ∀ T ⊆ S, (∀ x ∈ T, ∀ x' ∈ T, x ≠ x' → R ≤ rescaledDist I k x x') →
+      ∀ U ⊆ S, ∀ w : M → EuclideanSpace ℂ (ι ⊕ Sym2 ι), (∀ x ∈ U, ‖w x‖ ≤ δ (c x)) →
+      ∃ w' : M → EuclideanSpace ℂ (ι ⊕ Sym2 ι), (∀ x ∈ T, ‖w' x‖ ≤ δ j) ∧
+        (∀ x ∈ T, ∀ z ∈ closedBall (0 : StdSpace ι) r₁,
+          δ j / Real.log (1 / δ j) ^ p - C₂ * δ j * Real.exp (-c₂ * R ^ 2) ≤
+            D.quotientDelCutQuantity ε k (fun y ↦ (s₁ y,
+              (u₀ - ∑ x ∈ U, D.quadraticPeakSection k x (w x)) y -
+                ∑ x' ∈ T, D.quadraticPeakSection k x' (w' x') y)) ((D.chart k x).symm z)) ∧
+        ∀ y : M, D.quotientDelCutQuantity ε k (fun y ↦ (s₁ y,
+            (u₀ - ∑ x ∈ U, D.quadraticPeakSection k x (w x)) y)) y - C₁ * δ j ≤
+          D.quotientDelCutQuantity ε k (fun y ↦ (s₁ y,
+            (u₀ - ∑ x ∈ U, D.quadraticPeakSection k x (w x)) y -
+              ∑ x' ∈ T, D.quadraticPeakSection k x' (w' x') y)) y) :
+    ∃ w : M → EuclideanSpace ℂ (ι ⊕ Sym2 ι), (∀ x ∈ S, ‖w x‖ ≤ δ (c x)) ∧
+      ∀ x ∈ S, ∀ z ∈ closedBall (0 : StdSpace ι) r₁,
+        b N ≤ D.quotientDelCutQuantity ε k (fun y ↦ (s₁ y,
+          (u₀ - ∑ x ∈ S, D.quadraticPeakSection k x (w x)) y)) ((D.chart k x).symm z) := by
+  classical
+  -- The coefficient `w` at a centre `x` stands for `δ (c x) • w`.
+  set f : M → EuclideanSpace ℂ (ι ⊕ Sym2 ι) → Π y, PowerBundle P k y :=
+    fun x w ↦ -D.quadraticPeakSection k x ((δ (c x) : ℂ) • w)
+  have hf (U : Finset M) (w : M → EuclideanSpace ℂ (ι ⊕ Sym2 ι)) :
+      u₀ + ∑ x ∈ U, f x (w x) =
+        u₀ - ∑ x ∈ U, D.quadraticPeakSection k x ((δ (c x) : ℂ) • w x) := by
+    rw [Finset.sum_neg_distrib, ← sub_eq_add_neg]
+  have hnorm {x : M} {w : EuclideanSpace ℂ (ι ⊕ Sym2 ι)} (hw : ‖w‖ ≤ 1) :
+      ‖(δ (c x) : ℂ) • w‖ ≤ δ (c x) := by
+    rw [norm_smul, Complex.norm_real, Real.norm_of_nonneg (hδ _).le]
+    exact mul_le_of_le_one_right (hδ _).le hw
+  obtain ⟨w, hw, hlow⟩ := exists_forall_le_sum_of_coloring f
+    (fun v y ↦ D.quotientDelCutQuantity ε k (fun y ↦ (s₁ y, (u₀ + v) y)) y)
+    (fun x ↦ (D.chart k x).symm '' closedBall 0 r₁) c (fun j _ ↦ hold j) hnew
+    (fun j hj U hUS w hw ↦ by
+      set T := S.filter fun x ↦ (c x : ℕ) = j
+      obtain ⟨w', hw', hT, hall⟩ := hcorr j hj T (Finset.filter_subset _ _)
+        (fun x hx x' hx' hne ↦ hsep x (Finset.mem_filter.1 hx).1 x'
+          (Finset.mem_filter.1 hx').1 hne
+          (Fin.ext ((Finset.mem_filter.1 hx).2.trans (Finset.mem_filter.1 hx').2.symm)))
+        U hUS (fun x ↦ (δ (c x) : ℂ) • w x) fun x hx ↦ hnorm (hw x hx)
+      -- On the colour `j`, the coefficient `(δ j)⁻¹ • w' x` stands for `w' x`.
+      have hT' : ∑ x ∈ T, f x (((δ j : ℂ))⁻¹ • w' x) =
+          -∑ x ∈ T, D.quadraticPeakSection k x (w' x) := by
+        rw [← Finset.sum_neg_distrib]
+        refine Finset.sum_congr rfl fun x hx ↦ ?_
+        simp only [f, (Finset.mem_filter.1 hx).2, smul_smul,
+          mul_inv_cancel₀ (Complex.ofReal_ne_zero.2 (hδ j).ne'), one_smul]
+      have heq : u₀ + (∑ x ∈ U, f x (w x) + ∑ x ∈ T, f x (((δ j : ℂ))⁻¹ • w' x)) =
+          fun y ↦ (u₀ - ∑ x ∈ U, D.quadraticPeakSection k x ((δ (c x) : ℂ) • w x)) y -
+            ∑ x ∈ T, D.quadraticPeakSection k x (w' x) y := by
+        rw [hT', ← add_assoc, hf]
+        funext y
+        simp [sub_eq_add_neg, Finset.sum_apply]
+      refine ⟨fun x ↦ ((δ j : ℂ))⁻¹ • w' x, fun x hx ↦ ?_, fun x hx y hy ↦ ?_,
+        fun x _ y _ ↦ ?_⟩
+      · rw [norm_smul, norm_inv, Complex.norm_real, Real.norm_of_nonneg (hδ j).le,
+          inv_mul_le_iff₀ (hδ j), mul_one]
+        exact hw' x hx
+      · obtain ⟨z, hz, rfl⟩ := hy
+        simp only
+        rw [heq]
+        exact hT x hx z hz
+      · simp only
+        rw [heq, hf]
+        exact hall y)
+  refine ⟨fun x ↦ (δ (c x) : ℂ) • w x, fun x hx ↦ hnorm (hw x hx), fun x hx z hz ↦ ?_⟩
+  have := hlow x hx _ (Set.mem_image_of_mem _ hz)
+  rwa [hf] at this
+
+/-- **One pass of the colouring iteration for `∂` of the pencil quotient.** Let `M` be compact,
+Hausdorff, preconnected and boundaryless, with the metric `σ(·, J ·)`, let `α` be a connection
+form, `ρ₀ > 0`, `ι` nonempty and `ε > 0`. Let `s₀` be a sequence of pairs of sections of
+`PowerBundle P k` whose two components are asymptotically holomorphic, and let `lam > 0`. Then
+there is an asymptotically holomorphic sequence `t` of sections, with `D.jetNorm k 2 (t k) ≤ lam`
+everywhere for all large `k`, such that for some `η > 0` and all large `k` the cut-off quantity
+`D.quotientDelCutQuantity ε k` of the pair `((s₀ k)⁰, (s₀ k)¹ - t k)` is at least `η` at every
+point. -/
+theorem exists_forall_le_quotientDelCutQuantity_sub_snd [CompactSpace M] [T2Space M]
+    [I.Boundaryless] [PreconnectedSpace M] [RiemannianBundle (fun x : M ↦ TangentSpace I x)]
+    [IsContinuousRiemannianBundle E (fun x : M ↦ TangentSpace I x)] [DecidableEq ι] [Nonempty ι]
+    (hg : ∀ (y : M) (v w : TangentSpace I y), inner ℝ v w = σ.eval₂ y v (J y w))
+    (hJ : σ.Compatible J) (hα : IsCircleConnectionForm α) (hρ₀ : 0 < ρ₀) {ε : ℝ} (hε : 0 < ε)
+    {s₀ : ∀ k : ℕ, Π y, PowerBundle P k y × PowerBundle P k y}
+    (hs₀ : D.IsAsymptoticallyHolomorphic fun k y ↦ (s₀ k y).1)
+    (hs₀' : D.IsAsymptoticallyHolomorphic fun k y ↦ (s₀ k y).2) {lam : ℝ} (hlam : 0 < lam) :
+    ∃ t : ∀ k : ℕ, Π y, PowerBundle P k y, D.IsAsymptoticallyHolomorphic t ∧
+      (∀ᶠ k in Filter.atTop, ∀ y, D.jetNorm k 2 (t k) y ≤ lam) ∧
+      ∃ η > 0, ∀ᶠ k in Filter.atTop, ∀ y,
+        η ≤ D.quotientDelCutQuantity ε k (fun y ↦ ((s₀ k y).1, (s₀ k y).2 - t k y)) y := by
+  classical
+  set m := Module.finrank ℝ (StdSpace ι)
+  -- The constants, in the order of the design: the bound `B` on the pairs, the radius `r₁`, the
+  -- net, the constants of the corrections and then those of the iteration.
+  obtain ⟨hs₀sm, hs₀B⟩ := (D.isAsymptoticallyHolomorphic_def _).1 hs₀
+  obtain ⟨hs₀sm', hs₀B'⟩ := (D.isAsymptoticallyHolomorphic_def _).1 hs₀'
+  obtain ⟨B₀, hB₀⟩ := hs₀B 3
+  obtain ⟨B₀', hB₀'⟩ := hs₀B' 3
+  obtain ⟨r₁, hr₁, -, Hcorr⟩ :=
+    D.exists_correction_quotientDel_of_separated hg hJ hα hρ₀ hε (max B₀ B₀' + 1)
+  obtain ⟨C₀, hcol⟩ := D.exists_eventually_forall_le_of_coloring hg hρ₀ hr₁
+  obtain ⟨p, -, δ₀, hδ₀, C₁, C₂, c₂, hc₂, H⟩ := Hcorr C₀ m
+  obtain ⟨K, c, -, Hsum⟩ := D.exists_jetNorm_sum_quadraticPeakSection_le hg hJ hα hρ₀ C₀ m 3
+  obtain ⟨R, hR, b, δ, hb, hb0, hbanti, hδ, hold, hnew⟩ := exists_coloring_iteration_constants p m
+    (max C₁ K) C₂ (lt_min hδ₀ (lt_min one_pos hlam)) hc₂ C₀
+  have hb0' : b 0 ≤ 1 / 2 ∧ b 0 ≤ lam / 2 := by
+    have := min_le_right δ₀ (min 1 lam)
+    constructor <;> linarith [min_le_left 1 lam, min_le_right 1 lam]
+  set N₀ := ⌈C₀ * R ^ m⌉₊
+  have hold' (j : ℕ) (C' : ℝ) (hC' : C' ≤ max C₁ K) : C' * δ j ≤ b j - b (j + 1) := by
+    have : C' * δ j ≤ max C₁ K * δ j := by gcongr; exact (hδ j).1.le
+    linarith [hold j]
+  -- The lower bound of `exists_correction_quotientDel_of_separated` is at least that of the
+  -- iteration.
+  have hnew' (j : ℕ) (hj : (j : ℝ) < C₀ * R ^ m) :
+      b (j + 1) ≤ δ j / Real.log (1 / δ j) ^ p - C₂ * δ j * Real.exp (-c₂ * R ^ 2) := by
+    have hL : 0 ≤ δ j / Real.log (1 / δ j) ^ p :=
+      div_nonneg (hδ j).1.le (pow_nonneg (Real.log_nonneg
+        ((one_le_div (hδ j).1).2 (hδ j).2.2)) _)
+    linarith [hnew j hj]
+  -- For each large `k`: centres, and coefficients of norm at most `1` that bound the cut-off
+  -- quantity below and keep the `2`-jet of the correction at most `lam`.
+  have hstep := hcol _ (fun k S w ↦ (∀ x ∈ S, ‖w x‖ ≤ 1) ∧
+      ∀ y, D.jetNorm k 2 (∑ x ∈ S, D.quadraticPeakSection k x (w x)) y ≤ lam)
+    (fun k S w y ↦ D.quotientDelCutQuantity ε k (fun y ↦
+      ((s₀ k y).1, (s₀ k y).2 - (∑ x ∈ S, D.quadraticPeakSection k x (w x)) y)) y) hR hbanti
+    (fun j _ ↦ (H (δ j) (hδ j).1 ((hδ j).2.1.trans_le (min_le_left _ _))).mono
+      fun k h T hT ↦ h T R (by linarith) hT)
+    (by
+      filter_upwards [hB₀, hB₀', Hsum, hs₀sm, hs₀sm',
+        D.eventually_contDiffAt_reading_and_dbarReading_sum_quadraticPeakSection hρ₀]
+        with k hB₀k hB₀'k hsumk hs₀k hs₀'k hsmk S hcount N hN col hc hcorr
+      -- Split a partial sum by colours; colour `j` has coefficients of norm at most `δ j`.
+      have hsplit (U : Finset M) (hU : U ⊆ S) (w : M → EuclideanSpace ℂ (ι ⊕ Sym2 ι))
+          (hw : ∀ x ∈ U, ‖w x‖ ≤ δ (col x)) (y : M) :
+          D.jetNorm k 3 (∑ x ∈ U, D.quadraticPeakSection k x (w x)) y ≤ b 0 ∧
+            D.dbarJetNorm k 3 (∑ x ∈ U, D.quadraticPeakSection k x (w x)) y ≤
+              b 0 * (k : ℝ) ^ (-1 / 2 : ℝ) := by
+        rw [← Finset.sum_fiberwise_of_maps_to (g := fun x ↦ (col x : ℕ)) (t := Finset.range N)
+          fun x _ ↦ Finset.mem_range.2 (col x).isLt]
+        have hj (j : ℕ) : D.jetNorm k 3
+              (∑ x ∈ U with (col x : ℕ) = j, D.quadraticPeakSection k x (w x)) y ≤
+              b j - b (j + 1) ∧
+            D.dbarJetNorm k 3
+              (∑ x ∈ U with (col x : ℕ) = j, D.quadraticPeakSection k x (w x)) y ≤
+              (b j - b (j + 1)) * (k : ℝ) ^ (-1 / 2 : ℝ) := by
+          obtain ⟨h1, h2, -⟩ := hsumk y _ (card_filter_rescaledDist_le_of_subset
+            ((Finset.filter_subset (fun x ↦ (col x : ℕ) = j) U).trans hU) (hcount y)) (δ j) w
+            (hδ j).1.le fun x hx ↦ by
+              obtain ⟨hxU, hxj⟩ := Finset.mem_filter.1 hx
+              simpa only [hxj] using hw x hxU
+          have := hold' j K (le_max_right _ _)
+          exact ⟨h1.trans this, h2.trans (by gcongr)⟩
+        have htel : ∑ j ∈ Finset.range N, (b j - b (j + 1)) ≤ b 0 := by
+          rw [Finset.sum_range_sub']; linarith [hb N]
+        constructor
+        · calc _ ≤ ∑ j ∈ Finset.range N, D.jetNorm k 3
+                (∑ x ∈ U with (col x : ℕ) = j, D.quadraticPeakSection k x (w x)) y :=
+                D.jetNorm_sum_le_of_contDiffAt_infty fun j _ ↦ (hsmk _ w y).1
+            _ ≤ ∑ j ∈ Finset.range N, (b j - b (j + 1)) :=
+                Finset.sum_le_sum fun j _ ↦ (hj j).1
+            _ ≤ b 0 := htel
+        · calc _ ≤ ∑ j ∈ Finset.range N, D.dbarJetNorm k 3
+                (∑ x ∈ U with (col x : ℕ) = j, D.quadraticPeakSection k x (w x)) y :=
+                D.dbarJetNorm_sum_le_of_contDiffAt_infty fun j _ ↦ hsmk _ w y
+            _ ≤ ∑ j ∈ Finset.range N, (b j - b (j + 1)) * (k : ℝ) ^ (-1 / 2 : ℝ) :=
+                Finset.sum_le_sum fun j _ ↦ (hj j).2
+            _ ≤ b 0 * (k : ℝ) ^ (-1 / 2 : ℝ) := by
+                rw [← Finset.sum_mul]; gcongr
+      obtain ⟨w, hw, hlow⟩ := D.exists_forall_le_quotientDelCutQuantity_of_coloring col
+        (s₁ := fun y ↦ (s₀ k y).1) (u₀ := fun y ↦ (s₀ k y).2) (C₁ := C₁) (fun j ↦ (hδ j).1)
+        (fun j ↦ by linarith [hold' j C₁ (le_max_left _ _)])
+        (fun j hj ↦ hnew' j (Nat.lt_ceil.1 (hj.trans_le hN))) hc
+        (fun j hj T hT hsepT U hU w hw ↦ by
+          have hUb := hsplit U hU w hw
+          refine hcorr j hj T hT hsepT
+            (fun y ↦ ((s₀ k y).1,
+              ((fun y ↦ (s₀ k y).2) - ∑ x ∈ U, D.quadraticPeakSection k x (w x)) y))
+            (fun y ↦ ⟨(hs₀k y).1.of_le (by simp), (hs₀k y).2.of_le (by simp)⟩) (fun y ↦ ?_)
+            (fun y ↦ ⟨(hB₀k y).1.trans (by linarith [le_max_left B₀ B₀']),
+              ((D.dbarJetNorm_mono k _ y (by norm_num : 2 ≤ 3)).trans (hB₀k y).2).trans
+                (by gcongr; linarith [le_max_left B₀ B₀'])⟩) (fun y ↦ ?_)
+          all_goals
+            have hneg := D.contDiffAt_reading_and_dbarReading_neg (hsmk U w y)
+            rw [sub_eq_add_neg]
+          · have hadd := D.contDiffAt_reading_and_dbarReading_add (hs₀'k y) hneg
+            exact ⟨hadd.1.of_le (by simp), hadd.2.of_le (by simp)⟩
+          · obtain ⟨h1, h2⟩ := D.jetNorm_and_dbarJetNorm_add_le_add (r' := 2) (hs₀'k y) hneg
+              ⟨(hB₀'k y).1, (D.dbarJetNorm_mono k _ y (by norm_num : 2 ≤ 3)).trans (hB₀'k y).2⟩
+              (by
+                rw [jetNorm_neg, dbarJetNorm_neg]
+                exact ⟨(hUb y).1,
+                  (D.dbarJetNorm_mono k _ y (by norm_num : 2 ≤ 3)).trans (hUb y).2⟩)
+            exact ⟨h1.trans (by linarith [le_max_right B₀ B₀', hb0'.1]),
+              h2.trans (by gcongr <;> linarith [le_max_right B₀ B₀', hb0'.1])⟩)
+      refine ⟨w, ⟨fun x hx ↦ (hw x hx).trans (hδ _).2.2, fun y ↦ ?_⟩, hlow⟩
+      have := (hsplit S subset_rfl w hw y).1
+      linarith [D.jetNorm_mono k (∑ x ∈ S, D.quadraticPeakSection k x (w x)) y
+        (by norm_num : 2 ≤ 3)])
+  -- Choose the centres and the coefficients for each `k`.
+  obtain ⟨S, hSw⟩ := hstep.choice
+  obtain ⟨w, hw⟩ := (hSw.mono fun _ h ↦ h.2).choice
+  refine ⟨fun k ↦ ∑ x ∈ S k, D.quadraticPeakSection k x (w k x),
+    D.isAsymptoticallyHolomorphic_sum_quadraticPeakSection hg hJ hα hρ₀ S w
+      zero_le_one (hSw.mono fun _ h ↦ h.1) (hw.mono fun _ h ↦ h.1.1),
+    hw.mono fun _ h ↦ h.1.2, b N₀, hb _, hw.mono fun _ h ↦ h.2⟩
 
 end RescaledUnitaryCharts
 
