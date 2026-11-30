@@ -375,8 +375,7 @@ theorem exists_forall_le_quotientDelCutQuantity_sub_snd [CompactSpace M] [T2Spac
         (a := fun j ↦ δ j / Real.log (1 / δ j) ^ p - C₂ * δ j * Real.exp (-c₂ * R ^ 2))
         (fun j ↦ (hδ j).1) (fun j _ ↦ by linarith [hold' j C₁ (le_max_left _ _)])
         (fun j hj ↦ hnew' j (Nat.lt_ceil.1 (hj.trans_le hN)))
-        (fun j _ x hx x' hx' hne ↦ hc x (Finset.mem_filter.1 hx).1 x' (Finset.mem_filter.1 hx').1
-          hne (Fin.ext ((Finset.mem_filter.1 hx).2.trans (Finset.mem_filter.1 hx').2.symm)))
+        (fun j _ ↦ Finset.forall_mem_filter_val_eq_of_forall_eq hc j)
         (fun j hj T hT hsepT U hU w hw ↦ by
           have hUb := hsplit U hU w hw
           have key := hcorr j hj T hT hsepT

@@ -165,8 +165,7 @@ private theorem exists_forall_le_pairTransversalityQuantity_of_coloring [∀ y, 
     (fun x ↦ (D.chart k x).symm '' closedBall 0 1)
     (fun T ↦ ∀ x ∈ T, ∀ x' ∈ T, x ≠ x' → R ≤ rescaledDist I k x x') c
     (u₀ := fun y ↦ (s y, s y)) (e := fun j ↦ C₁ * δ j) hδ0 (fun j _ ↦ hold j) hnew
-    (fun j _ x hx x' hx' hne ↦ hsep x (Finset.mem_filter.1 hx).1 x' (Finset.mem_filter.1 hx').1
-      hne (Fin.ext ((Finset.mem_filter.1 hx).2.trans (Finset.mem_filter.1 hx').2.symm)))
+    (fun j _ ↦ Finset.forall_mem_filter_val_eq_of_forall_eq hsep j)
     (fun j hj T hT hsepT U hUS w hw ↦ by
       have hw1 (x : M) (hx : x ∈ U) (i : Fin 2) :
           ‖(WithLp.toLp 2 fun j ↦ w x (i, j) : EuclideanSpace ℂ (Option ι))‖ ≤ 1 :=
