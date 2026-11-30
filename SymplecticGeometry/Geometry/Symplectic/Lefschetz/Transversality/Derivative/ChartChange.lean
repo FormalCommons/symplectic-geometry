@@ -7,6 +7,7 @@ module
 
 public import SymplecticGeometry.Geometry.Symplectic.Lefschetz.Transversality.Derivative.Basic
 import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.ModelDbar
+import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.Basic
 public import SymplecticGeometry.Analysis.Complex.QuotientDel.BadParameters
 public import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.ChartTransition
 import SymplecticGeometry.Analysis.SpecialFunctions.Pow.Asymptotics
@@ -499,8 +500,8 @@ theorem norm_flatDelWith_quotientReading_le {ρ₁ : ℝ} (hρ₁ : ρ₁ ≤ ρ
     rw [hτ'z]
     exact D.differentiableAt_quotientReading_of_mem_chartTransition_source h0
       (D.chartTransition_symm_zero hk hzt ▸ hq)
-  rw [D.flatDelWith_quotientReading_eq_comp s hzs hqy, hτ'z, flatDelWith_def,
-    D.chartPushforward_zero_eq hk y, ← flatDel_eq, mul_comm]
+  rw [D.flatDelWith_quotientReading_eq_comp s hzs hqy, hτ'z,
+    D.flatDelWith_chartPushforward_zero hk y, mul_comm]
   exact (opNorm_comp_le _ _).trans (mul_le_mul_of_nonneg_left
     (D.norm_fderiv_chartTransition_chart_symm_le hk hcmp hzt hz) (norm_nonneg _))
 
@@ -754,8 +755,7 @@ theorem norm_fderiv_flatDelWith_quotientReading_zero_sub_I_smul_le [I.Boundaryle
   set N := ‖D.quotientDelReading k y s 0‖
   have h0t := D.zero_mem_chart_target hk y
   have hJ0 : Jy 0 = J₀ := D.chartPushforward_zero_eq hk y
-  have hJd : DifferentiableAt ℝ Jy 0 :=
-    (J.contDiffAt_chartPushforward (D.chart k y) h0t).differentiableAt (by simp)
+  have hJd : DifferentiableAt ℝ Jy 0 := D.differentiableAt_chartPushforward_zero hk y
   have hℓd : DifferentiableAt ℝ ℓ 0 :=
     (hasFDerivAt_flatDelWith hJd ((hq.fderiv_right (m := 1) (by norm_num)).differentiableAt
       (by norm_num))).differentiableAt
@@ -767,8 +767,8 @@ theorem norm_fderiv_flatDelWith_quotientReading_zero_sub_I_smul_le [I.Boundaryle
     rw [← ContinuousLinearMap.mul_def]
     exact J.chartPushforward_mul_self (D.chart k y) hp
   have hℓ0 : ‖ℓ 0‖ = N := by
-    rw [show N = _ from D.norm_quotientDelReading_zero_eq_norm_flatDel hk y s, flatDel_eq,
-      show ℓ 0 = _ from flatDelWith_def Jy f 0, hJ0]
+    rw [show N = _ from D.norm_quotientDelReading_zero_eq_norm_flatDel hk y s,
+      ← D.flatDelWith_chartPushforward_zero hk y]
   -- Differentiating at `0`, where `Jy 0 = J₀`.
   have hR (b' : StdSpace ι) :
       ‖fderiv ℝ ℓ 0 b' ∘L J₀ - Complex.I • fderiv ℝ ℓ 0 b'‖ ≤ N * ‖fderiv ℝ Jy 0‖ * ‖b'‖ := by
@@ -1002,10 +1002,9 @@ theorem exists_norm_wirtingerDeriv_quotientDel_le [I.Boundaryless] [DecidableEq 
     rw [← hKs, ← div_eq_mul_inv]
     exact div_le_div_of_nonneg_right (mul_le_of_le_one_right hC₀ hz) (Real.sqrt_nonneg _)
   have hdJy : ‖fderiv ℝ (J.chartPushforward (D.chart k y).toOpenPartialHomeomorph) 0‖ ≤ C₀ := by
-    have h0b : (0 : StdSpace ι) ∈ ball 0 (ρ₀ * √k) := by
-      have hk0 : 0 < √(k : ℝ) := by nlinarith [norm_nonneg z, hz.trans_lt hk1]
-      exact mem_ball_self (mul_pos hρ₀ hk0)
-    refine (D.norm_fderiv_chartPushforward_le hk y h0b).trans ?_
+    have hk0 : 0 < √(k : ℝ) := by nlinarith [norm_nonneg z, hz.trans_lt hk1]
+    refine (D.norm_fderiv_chartPushforward_zero_le hρ₀ hk (by rintro rfl; simp at hk0) y).trans ?_
+    rw [← Real.inv_sqrt_eq_rpow]
     calc D.bound 1 * (√k)⁻¹ ≤ C₀ * (√k)⁻¹ := by gcongr; exact le_max_left _ _
       _ ≤ C₀ * 1 := by gcongr; exact Real.inv_sqrt_natCast_le_one k
       _ = C₀ := mul_one _
