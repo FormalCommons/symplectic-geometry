@@ -894,8 +894,9 @@ readings are smooth at the centres). Off the zeros, read in the affine chart:
   makes the two private steps it uses, `powerConnection_snd_eq` and
   `one_le_norm_delFunction_mul`, public lemmas of that file, and reproves
   `IsUniformlyTransversePair.eventually_norm_zeroOnePart_lt_norm_oneZeroPart`
-  from it. It holds with a bound `η / 3` instead of `O(k ^ (-1/2))`, which is
-  what makes it apply to the changed pair near the base points.
+  from its form with a factor `κ` on `‖∂f y‖`. It holds with a bound `η / 3`
+  instead of `O(k ^ (-1/2))`, which is what makes it apply to the changed
+  pair near the base points.
 
 **Cut-offs in a chart** (7b, `Perturbation/Cutoff.lean`).
 `chartCutoff r : StdSpace ι → ℝ` is `z ↦ peakCutoff (2 * ‖z‖ / r)`: smooth
