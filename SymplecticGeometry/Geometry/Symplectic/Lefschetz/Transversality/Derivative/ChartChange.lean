@@ -7,6 +7,7 @@ module
 
 public import SymplecticGeometry.Geometry.Symplectic.Lefschetz.Transversality.Derivative.Basic
 import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.ModelDbar
+import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.Basic
 public import SymplecticGeometry.Analysis.Complex.QuotientDel.BadParameters
 public import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.ChartTransition
 import SymplecticGeometry.Analysis.SpecialFunctions.Pow.Asymptotics
@@ -499,8 +500,8 @@ theorem norm_flatDelWith_quotientReading_le {ρ₁ : ℝ} (hρ₁ : ρ₁ ≤ ρ
     rw [hτ'z]
     exact D.differentiableAt_quotientReading_of_mem_chartTransition_source h0
       (D.chartTransition_symm_zero hk hzt ▸ hq)
-  rw [D.flatDelWith_quotientReading_eq_comp s hzs hqy, hτ'z, flatDelWith_def,
-    D.chartPushforward_zero_eq hk y, ← flatDel_eq, mul_comm]
+  rw [D.flatDelWith_quotientReading_eq_comp s hzs hqy, hτ'z,
+    D.flatDelWith_chartPushforward_zero hk y, mul_comm]
   exact (opNorm_comp_le _ _).trans (mul_le_mul_of_nonneg_left
     (D.norm_fderiv_chartTransition_chart_symm_le hk hcmp hzt hz) (norm_nonneg _))
 
