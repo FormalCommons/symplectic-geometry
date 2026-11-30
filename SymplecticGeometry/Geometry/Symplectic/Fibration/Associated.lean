@@ -170,8 +170,7 @@ noncomputable section
 
 open Bundle Manifold MulOpposite TauCeti TauCeti.Lie
 open TauCeti.PrincipalBundle (IsConnectionForm manifoldLocalSection
-  mdifferentiableAt_manifoldLocalSection mfderiv_projContMDiffMap_manifoldLocalSection
-  projContMDiffMap_comp_manifoldLocalSection)
+  mdifferentiableAt_manifoldLocalSection)
 open scoped Manifold ContDiff
 
 attribute [local instance] LieGroup.minSmoothness_of_isRCLikeNormedField
@@ -991,15 +990,21 @@ theorem IsCircleConnectionForm.associatedForm_trivAt_symm_apply
     ext i
     fin_cases i <;> simp [Matrix.vec_single_eq_const]
   · -- The curvature term: the derivative of the projection after `ds` is the identity.
-    rw [SmoothForm.coe_mpullback, TauCeti.mpullback_apply]
+    -- Tau Ceti's lemmas on sections are stated for `fun y ↦ homeomorph ⟨y, τ y⟩`.
+    have hsec : manifoldLocalSection Circle P b = fun y ↦
+        ManifoldTotalSpace.homeomorph Circle P ⟨y, PrincipalBundle.localSection Circle P b y⟩ :=
+      funext (PrincipalBundle.manifoldLocalSection_def Circle P b)
+    rw [hsec] at hs
+    rw [SmoothForm.coe_mpullback, TauCeti.mpullback_apply, hsec]
     congr 1
     refine (congrArg (hα.curvature.val _) ?_).trans (congrArg
       (fun z : B ↦ hα.curvature.val z ![v₁.1, v₂.1])
-      (congrFun (projContMDiffMap_comp_manifoldLocalSection ∞ IB (𝓡 1) b) y.1))
+      (congrFun (ManifoldTotalSpace.projContMDiffMap_comp_homeomorph_mk (n := ∞) (IB := IB)
+        (IF := 𝓡 1) (PrincipalBundle.localSection Circle P b)) y.1))
     funext i
     -- What is left is `v = v`, its two sides typed in the tangent spaces at `π (s b')` and at
     -- `b'`, which are both the model space `EB`.
-    fin_cases i <;> simp [mfderiv_projContMDiffMap_manifoldLocalSection hs] <;> rfl
+    fin_cases i <;> simp [ManifoldTotalSpace.mfderiv_proj_mfderiv_section_apply hs] <;> rfl
 
 /-! ### The square of the associated form of a circle bundle -/
 

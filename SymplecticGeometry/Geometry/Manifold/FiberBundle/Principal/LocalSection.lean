@@ -7,7 +7,6 @@ module
 
 public import SymplecticGeometry.Topology.FiberBundle.Principal.LocalSection
 public import TauCeti.Geometry.Manifold.FiberBundle.Basic
-public import SymplecticGeometry.Geometry.Manifold.FiberBundle.Basic
 
 /-!
 # The preferred local section of a principal bundle, in the charted total space
@@ -34,10 +33,6 @@ are pulled back along it.
   `TauCeti.ManifoldTotalSpace.contMDiffOn_trivialization_symm`.
 * `TauCeti.PrincipalBundle.mdifferentiableAt_manifoldLocalSection`: it is then differentiable at
   each point of that base set.
-* `TauCeti.PrincipalBundle.mfderiv_projContMDiffMap_manifoldLocalSection`: where it is
-  differentiable, the derivative of the projection after that of the section is the identity.
-  The proof is that of Tau Ceti's `Bundle.mfderiv_proj_comp_mfderiv_of_proj_comp_eq_id`, for
-  sections of a vector bundle, here in the charted total space.
 * `TauCeti.PrincipalBundle.manifoldLocalSection_pullback`: near `b`, the preferred local section
   at `b` of a pull-back `f *ᵖ P` is that of `P` at `f b`, composed with `f`.
 
@@ -125,28 +120,6 @@ theorem mdifferentiableAt_manifoldLocalSection [ContMDiffFiberBundle n G P IB IG
     MDifferentiableAt IB (IB.prod IG) (manifoldLocalSection G P b) y :=
   ((contMDiffOn_manifoldLocalSection n IB IG b).contMDiffAt
     ((trivializationAt G P b).open_baseSet.mem_nhds hy)).mdifferentiableAt hn
-
-/-- The projection of the charted total space after the preferred local section at `b` is the
-identity of the base. -/
-theorem projContMDiffMap_comp_manifoldLocalSection (b : B) :
-    ⇑(ManifoldTotalSpace.projContMDiffMap n G P IB IG) ∘ manifoldLocalSection G P b = id := by
-  ext y
-  simp
-
-variable {n IB IG} in
-/-- At a point `y` where the preferred local section `s` of `P` at `b` is differentiable, such as
-a point of the base set of the preferred trivialization at `b`, the derivative of the projection
-of the charted total space at `s y` sends the derivative of `s` at `y` of a tangent vector `v`
-back to `v`. -/
-theorem mfderiv_projContMDiffMap_manifoldLocalSection {b y : B}
-    (hs : MDifferentiableAt IB (IB.prod IG) (manifoldLocalSection G P b) y)
-    (v : TangentSpace IB y) :
-    mfderiv (IB.prod IG) IB (ManifoldTotalSpace.projContMDiffMap n G P IB IG)
-        (manifoldLocalSection G P b y) (mfderiv IB (IB.prod IG) (manifoldLocalSection G P b) y v) =
-      v := by
-  refine (mfderiv_comp_apply (x := y) (ManifoldTotalSpace.mdifferentiable_projContMDiffMap _)
-    hs v).symm.trans ?_
-  rw [projContMDiffMap_comp_manifoldLocalSection, mfderiv_id, ContinuousLinearMap.id_apply]
 
 end TauCeti.PrincipalBundle
 
