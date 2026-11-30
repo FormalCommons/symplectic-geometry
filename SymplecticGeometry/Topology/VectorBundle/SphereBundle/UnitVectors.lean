@@ -112,6 +112,13 @@ theorem norm_val (p : UnitVectors F V) : ‖p.val.snd‖ = 1 :=
 theorem mk_val (p : UnitVectors F V) : mk p.val p.norm_val = p :=
   (rfl)
 
+/-- A property holds for every unit vector if it holds for `UnitVectors.mk v hv` for each vector
+`v` of norm one. -/
+@[elab_as_elim, cases_eliminator, induction_eliminator]
+theorem induction_mk {motive : UnitVectors F V → Prop} (mk : ∀ v hv, motive (mk v hv))
+    (p : UnitVectors F V) : motive p :=
+  mk_val p ▸ mk _ _
+
 /-- The projection of the unit vectors onto the base. -/
 def proj (p : UnitVectors F V) : B :=
   p.val.proj

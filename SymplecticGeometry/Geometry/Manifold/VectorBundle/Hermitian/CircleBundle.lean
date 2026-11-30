@@ -176,7 +176,7 @@ theorem circleBundle_smul_apply (z : Circle) (p : UnitVectors F E) :
 
 /-- The scalar multiplication of `Circle` on unit vectors is an action. -/
 instance instMulActionCircleBundle : MulAction Circle (UnitVectors F E) where
-  one_smul p := UnitVectors.ext <| by rw [circleBundle_smul_apply, Circle.coe_one, one_smul]
+  one_smul p := UnitVectors.ext <| by simp
   mul_smul z w p := UnitVectors.ext <| by
     rw [circleBundle_smul_apply, circleBundle_smul_apply, circleBundle_smul_apply, Circle.coe_mul,
       mul_smul]
@@ -212,8 +212,10 @@ theorem exists_circleBundle_smul_eq_iff {p q : UnitVectors F E} :
     (∃ z : Circle, z • p = q) ↔ p.proj = q.proj := by
   refine ⟨fun ⟨z, h⟩ ↦ h ▸ (proj_circleBundle_smul z p).symm, ?_⟩
   rw [UnitVectors.proj_def, UnitVectors.proj_def]
-  obtain ⟨⟨x, u⟩, hu, rfl⟩ : ∃ v hv, UnitVectors.mk v hv = p := ⟨_, _, p.mk_val⟩
-  obtain ⟨⟨y, w⟩, hw, rfl⟩ : ∃ v hv, UnitVectors.mk v hv = q := ⟨_, _, q.mk_val⟩
+  induction p using UnitVectors.induction_mk with | mk v hu => ?_
+  induction q using UnitVectors.induction_mk with | mk v' hw => ?_
+  obtain ⟨x, u⟩ := v
+  obtain ⟨y, w⟩ := v'
   rw [UnitVectors.val_mk, UnitVectors.val_mk]
   rintro (rfl : x = y)
   have hu0 : u ≠ 0 := norm_ne_zero_iff.1 (hu.symm ▸ one_ne_zero)
@@ -234,64 +236,6 @@ variable {B F : Type*} [NormedAddCommGroup F] [NormedSpace ℂ F] [TopologicalSp
   {E : B → Type*} [∀ x, NormedAddCommGroup (E x)] [∀ x, InnerProductSpace ℂ (E x)]
   [TopologicalSpace (TotalSpace F E)] [FiberBundle F E] [VectorBundle ℂ F E]
   [Fact (finrank ℂ F = 1)]
-
-/-- The unitary frame `z ↦ z • v` of the fibre of a vector `v` of norm one. It depends on `v`
-and its norm only, not on a unit vector, so that `UnitVectors.val_mk` rewrites its argument. -/
-private def frameOfNormEqOne (v : TotalSpace F E) (hv : ‖v.snd‖ = 1) :
-    TotalSpace (unitary (ℂ →L[ℂ] ℂ)) (Fiber ℂ F E ℂ) :=
-  ⟨v.proj, .ofFrame (LinearIsometryEquiv.toSpanSingleton ℂ _
-    (VectorBundle.finrank_eq_one ℂ F E Fact.out _) hv)⟩
-
-/-- The frame `frameOfNormEqOne v hv` sends `z` to `z • v`. -/
-private theorem frameOfNormEqOne_frame (v : TotalSpace F E) (hv : ‖v.snd‖ = 1) (z : ℂ) :
-    (⟨_, (frameOfNormEqOne v hv).snd.frame z⟩ : TotalSpace F E) = ⟨v.proj, z • v.snd⟩ :=
-  TotalSpace.mk_inj.2 (LinearIsometryEquiv.toSpanSingleton_apply _ hv z)
-
-/-- The total space of the unitary frame bundle of a complex line bundle is homeomorphic to its
-unit vectors: a frame `φ : ℂ ≃ₗᵢ[ℂ] E x` goes to the unit vector `φ 1`. -/
-def circleBundleHomeomorph :
-    TotalSpace (unitary (ℂ →L[ℂ] ℂ)) (Fiber ℂ F E ℂ) ≃ₜ UnitVectors F E where
-  toFun φ := UnitVectors.mk ⟨φ.proj, φ.snd.frame 1⟩ (by simp)
-  invFun p := frameOfNormEqOne p.val p.norm_val
-  left_inv φ := by
-    simp only [UnitVectors.val_mk]
-    refine TotalSpace.ext rfl (heq_of_eq (Fiber.ext (LinearIsometryEquiv.ext fun z ↦ ?_)))
-    exact (TotalSpace.mk_inj.1 (frameOfNormEqOne_frame _ _ z)).trans (map_eq_smul_map_one _ z).symm
-  right_inv p := UnitVectors.ext <| (UnitVectors.val_mk _ _).trans <|
-    (frameOfNormEqOne_frame p.val p.norm_val 1).trans <| by rw [one_smul]
-  continuous_toFun :=
-    UnitVectors.continuous_mk (continuous_totalSpace_iff.1 continuous_id 1) fun _ ↦ by simp
-  continuous_invFun := by
-    refine continuous_totalSpace_iff.2 fun z ↦ ?_
-    simpa only [frameOfNormEqOne_frame] using
-      Continuous.smul_totalSpace (continuous_const (y := z)) UnitVectors.continuous_val
-
-/-- `circleBundleHomeomorph` sends a frame `φ` of `E x` to the unit vector `φ 1`. -/
-@[simp]
-theorem circleBundleHomeomorph_apply (φ : TotalSpace (unitary (ℂ →L[ℂ] ℂ)) (Fiber ℂ F E ℂ)) :
-    (circleBundleHomeomorph φ).val = ⟨φ.proj, φ.snd.frame 1⟩ :=
-  UnitVectors.val_mk _ _
-
-/-- `circleBundleHomeomorph` lies over the base: a frame of `E x` goes to a unit vector of
-`E x`. -/
-@[simp]
-theorem proj_circleBundleHomeomorph (φ : TotalSpace (unitary (ℂ →L[ℂ] ℂ)) (Fiber ℂ F E ℂ)) :
-    (circleBundleHomeomorph φ).proj = φ.proj := by
-  simp [← UnitVectors.proj_val]
-
-/-- The inverse of `circleBundleHomeomorph` lies over the base: a unit vector of `E x` goes to a
-frame of `E x`. -/
-@[simp]
-theorem proj_circleBundleHomeomorph_symm (p : UnitVectors F E) :
-    ((circleBundleHomeomorph (F := F)).symm p).proj = p.proj :=
-  (UnitVectors.proj_def p).symm
-
-/-- The inverse of `circleBundleHomeomorph` sends a unit vector `v` to the frame `z ↦ z • v`. -/
-@[simp]
-theorem circleBundleHomeomorph_symm_apply_frame (p : UnitVectors F E) (z : ℂ) :
-    (⟨_, ((circleBundleHomeomorph (F := F)).symm p).snd.frame z⟩ : TotalSpace F E) =
-      ⟨p.val.proj, z • p.val.snd⟩ :=
-  frameOfNormEqOne_frame p.val p.norm_val z
 
 open scoped Classical in
 /-- The **normalization** of a vector `v` of a fibre of a complex line bundle, as a unitary frame:
@@ -328,6 +272,54 @@ theorem frame_normalizedFrame_apply_of_norm_eq_one {x : B} {v : E x} (hv : ‖v�
     (normalizedFrame (F := F) v).frame z = z • v := by
   rw [frame_normalizedFrame_apply (norm_ne_zero_iff.1 (by simp [hv])), hv]
   simp
+
+/-- The total space of the unitary frame bundle of a complex line bundle is homeomorphic to its
+unit vectors: a frame `φ : ℂ ≃ₗᵢ[ℂ] E x` goes to the unit vector `φ 1`. -/
+def circleBundleHomeomorph :
+    TotalSpace (unitary (ℂ →L[ℂ] ℂ)) (Fiber ℂ F E ℂ) ≃ₜ UnitVectors F E where
+  toFun φ := UnitVectors.mk ⟨φ.proj, φ.snd.frame 1⟩ (by simp)
+  invFun p := ⟨p.val.proj, normalizedFrame p.val.snd⟩
+  left_inv φ := by
+    -- `simp` does not rewrite `val_mk` under the dependent `TotalSpace.mk`.
+    dsimp only
+    rw [UnitVectors.val_mk]
+    refine TotalSpace.ext rfl (heq_of_eq (Fiber.ext (LinearIsometryEquiv.ext fun z ↦ ?_)))
+    rw [frame_normalizedFrame_apply_of_norm_eq_one (by simp), ← map_eq_smul_map_one]
+  right_inv p := UnitVectors.ext <| by
+    rw [UnitVectors.val_mk, frame_normalizedFrame_apply_of_norm_eq_one p.norm_val, one_smul]
+  continuous_toFun :=
+    UnitVectors.continuous_mk (continuous_totalSpace_iff.1 continuous_id 1) fun _ ↦ by simp
+  continuous_invFun := by
+    refine continuous_totalSpace_iff.2 fun z ↦ ?_
+    simpa only [frame_normalizedFrame_apply_of_norm_eq_one, UnitVectors.norm_val] using
+      Continuous.smul_totalSpace (continuous_const (y := z)) UnitVectors.continuous_val
+
+/-- `circleBundleHomeomorph` sends a frame `φ` of `E x` to the unit vector `φ 1`. -/
+@[simp]
+theorem circleBundleHomeomorph_apply (φ : TotalSpace (unitary (ℂ →L[ℂ] ℂ)) (Fiber ℂ F E ℂ)) :
+    (circleBundleHomeomorph φ).val = ⟨φ.proj, φ.snd.frame 1⟩ :=
+  UnitVectors.val_mk _ _
+
+/-- `circleBundleHomeomorph` lies over the base: a frame of `E x` goes to a unit vector of
+`E x`. -/
+@[simp]
+theorem proj_circleBundleHomeomorph (φ : TotalSpace (unitary (ℂ →L[ℂ] ℂ)) (Fiber ℂ F E ℂ)) :
+    (circleBundleHomeomorph φ).proj = φ.proj := by
+  simp [← UnitVectors.proj_val]
+
+/-- The inverse of `circleBundleHomeomorph` lies over the base: a unit vector of `E x` goes to a
+frame of `E x`. -/
+@[simp]
+theorem proj_circleBundleHomeomorph_symm (p : UnitVectors F E) :
+    ((circleBundleHomeomorph (F := F)).symm p).proj = p.proj :=
+  (UnitVectors.proj_def p).symm
+
+/-- The inverse of `circleBundleHomeomorph` sends a unit vector `v` to the frame `z ↦ z • v`. -/
+@[simp]
+theorem circleBundleHomeomorph_symm_apply_frame (p : UnitVectors F E) (z : ℂ) :
+    (⟨_, ((circleBundleHomeomorph (F := F)).symm p).snd.frame z⟩ : TotalSpace F E) =
+      ⟨p.val.proj, z • p.val.snd⟩ :=
+  TotalSpace.mk_inj.2 (frame_normalizedFrame_apply_of_norm_eq_one p.norm_val z)
 
 /-- `circleBundleHomeomorph` turns the right action of `unitary (ℂ →L[ℂ] ℂ)` on frames into the
 action of `Circle` on unit vectors, along `Unitary.continuousLinearMapCircleEquiv`. -/
