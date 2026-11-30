@@ -95,7 +95,8 @@ from the closed extension of `a` of
 `TauCeti.MapFiber.Atlas.exists_isClosed_restricts_of_classRestrictsTo`, Thurston's first step:
 the flux homomorphism of its connection vanishes on torsion, and since
 `H₁(B; ℤ)` is finitely generated for compact `B`
-(`TauCeti.addGroup_fg_singularHomology_of_isManifold`), it lifts to `H¹_dR(F)` (`AddMonoidHom.exists_lift_of_torsion_le_ker`).
+(`TauCeti.addGroup_fg_singularHomology_of_isManifold`), it lifts to `H¹_dR(F)`
+(`AddMonoidHom.exists_lift_of_torsion_le_ker`).
 
 In the list, the first two statements are equivalent by
 `TauCeti.IsEhresmannConnection.IsHamiltonian.exists_reduction` and
