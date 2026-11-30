@@ -128,8 +128,8 @@ theorem exists_modelHandle_glue {a γ μ u₃ c₀ η ε d : ℝ} {H : ℝ × �
     (fun p hp ↦ (hHc p hp.1.1).of_le (by norm_cast)) fun p hp ↦ (hH p hp.1.1).2.1
   -- The reparametrization `g₀`.
   have hA : 0 < C + 1 := by linarith
-  obtain ⟨κ, l, hl, hg₀, hg₁, hg₂⟩ := exists_const_add_mul_exp (B := a * γ ^ 2 + μ + 2 * d)
-    (y₀ := -μ - d) hA hcη (by linarith : -1 - ε < -1) hd
+  obtain ⟨κ, l, hl, hg₀, hg₁, hg₂⟩ := exists_const_add_mul_exp (B₁ := a * γ ^ 2 + μ + 2 * d)
+    (B₂ := d / 2) (y₀ := -μ - d) hA hcη (by linarith : -1 - ε < -1)
   set g₀ : ℝ → ℝ := fun x ↦ κ + l * exp ((C + 1) * x)
   have hg₀s : ContDiff ℝ ∞ g₀ := by fun_prop
   have hg₀' : ∀ x, 0 < deriv g₀ x := fun x ↦ by

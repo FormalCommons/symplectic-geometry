@@ -60,29 +60,28 @@ theorem mul_deriv_le_iteratedDeriv_two_const_add_mul_exp {C : ℝ} (hl : 0 ≤ l
   rw [h]
   exact mul_le_mul_of_nonneg_right hCA (by positivity)
 
-/-- For `A > 0`, points `x₀ < x₁ < x₂` and reals `B`, `d > 0` and `y₀`, there are `κ` and `l > 0`
-such that `g x = κ + l exp (A x)` has `g x₀ = y₀`, `B ≤ g x₁ - g x₀` and `d / 2 < g x₂ - g x₁`. -/
-theorem exists_const_add_mul_exp {x₀ x₁ x₂ B d y₀ : ℝ} (hA : 0 < A) (h₀₁ : x₀ < x₁)
-    (h₁₂ : x₁ < x₂) (hd : 0 < d) :
+/-- For `A > 0`, points `x₀ < x₁ < x₂` and reals `B₁`, `B₂` and `y₀`, there are `κ` and `l > 0`
+such that `g x = κ + l exp (A x)` has `g x₀ = y₀`, `B₁ ≤ g x₁ - g x₀` and `B₂ < g x₂ - g x₁`. -/
+theorem exists_const_add_mul_exp {x₀ x₁ x₂ B₁ B₂ y₀ : ℝ} (hA : 0 < A) (h₀₁ : x₀ < x₁)
+    (h₁₂ : x₁ < x₂) :
     ∃ κ l : ℝ, 0 < l ∧ κ + l * exp (A * x₀) = y₀ ∧
-      B ≤ (κ + l * exp (A * x₁)) - (κ + l * exp (A * x₀)) ∧
-      d / 2 < (κ + l * exp (A * x₂)) - (κ + l * exp (A * x₁)) := by
+      B₁ ≤ (κ + l * exp (A * x₁)) - (κ + l * exp (A * x₀)) ∧
+      B₂ < (κ + l * exp (A * x₂)) - (κ + l * exp (A * x₁)) := by
   have e₁ : 0 < exp (A * x₁) - exp (A * x₀) :=
     sub_pos.2 (exp_lt_exp.2 (mul_lt_mul_of_pos_left h₀₁ hA))
   have e₂ : 0 < exp (A * x₂) - exp (A * x₁) :=
     sub_pos.2 (exp_lt_exp.2 (mul_lt_mul_of_pos_left h₁₂ hA))
-  set l := max (B / (exp (A * x₁) - exp (A * x₀))) (d / (exp (A * x₂) - exp (A * x₁))) + 1
-  have hl₂ : d / (exp (A * x₂) - exp (A * x₁)) + 1 ≤ l := by simp [l]
-  have hl₁ : B / (exp (A * x₁) - exp (A * x₀)) ≤ l := by
-    simp only [l]
-    linarith [le_max_left (B / (exp (A * x₁) - exp (A * x₀)))
-      (d / (exp (A * x₂) - exp (A * x₁)))]
-  have hl : 0 < l := lt_of_lt_of_le (by positivity) hl₂
+  set b₁ := B₁ / (exp (A * x₁) - exp (A * x₀))
+  set b₂ := B₂ / (exp (A * x₂) - exp (A * x₁))
+  set l := max (max b₁ b₂) 0 + 1
+  have hm := le_max_left (max b₁ b₂) 0
+  have hl₁ : b₁ ≤ l := by linarith [le_max_left b₁ b₂]
+  have hl₂ : b₂ < l := by linarith [le_max_right b₁ b₂]
+  have hl : 0 < l := by linarith [le_max_right (max b₁ b₂) 0]
   refine ⟨y₀ - l * exp (A * x₀), l, hl, by ring, ?_, ?_⟩
   · have := (div_le_iff₀ e₁).1 hl₁
     linarith
-  · have := mul_le_mul_of_nonneg_right hl₂ e₂.le
-    rw [add_mul, div_mul_cancel₀ _ e₂.ne'] at this
+  · have := (div_lt_iff₀ e₂).1 hl₂
     linarith
 
 end Real
