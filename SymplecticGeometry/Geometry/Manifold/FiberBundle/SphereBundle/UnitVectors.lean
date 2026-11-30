@@ -85,9 +85,11 @@ gives the image of the composite under the derivative of `UnitVectors.val`.
 In rank three, following the charts `trivializationAt ℝ³ V b` by the inverse of
 `SymplecticGeometry.roundSphereDiffeomorph` gives an atlas
 `SymplecticGeometry.Bundle.unitVectorsAtlas` of the unit vectors with fibre the Riemann sphere
-`OnePoint ℂ`; it needs only a continuous fibre norm (`TauCeti.ContinuousFiberNorm`). When those
-charts are isometries on the fibres, a coordinate change of the atlas, read on the round sphere,
-is the linear coordinate change of `V`
+`OnePoint ℂ`; it needs only a continuous fibre norm (`TauCeti.ContinuousFiberNorm`). A
+coordinate change of the atlas, read on the round sphere, is the linear coordinate change of `V`
+followed by normalization
+(`SymplecticGeometry.Bundle.coe_roundSphereDiffeomorph_coordChange_unitVectorsAtlas_eq_normalize`).
+When those charts are isometries on the fibres, it is the linear coordinate change itself
 (`SymplecticGeometry.Bundle.coe_roundSphereDiffeomorph_coordChange_unitVectorsAtlas`). The atlas
 is then smooth (`SymplecticGeometry.Bundle.isContMDiff_unitVectorsAtlas`); when moreover the
 linear coordinate changes have determinant one, they are rotations: each coordinate change of
@@ -104,7 +106,8 @@ has structure group the stabilizer of `OnePoint.fubiniStudyForm`
 (`SymplecticGeometry.Bundle.hasStructureGroup_fubiniStudyForm_unitVectorsAtlas`). The hypotheses
 are on the charts `trivializationAt`, so that the atlas applies to any bundle whose charts are
 isometric rotations, such as a bundle built from a cocycle of rotations and its pull-backs.
-Where the linear coordinate changes of `V` are locally constant, so are those of the atlas
+Where the linear coordinate changes of `V` are locally constant, so are those of the atlas, for
+any charts, isometric or not
 (`SymplecticGeometry.Bundle.coordChangeLocallyConstant_unitVectorsAtlas`).
 
 ## Main definitions
@@ -622,6 +625,25 @@ theorem unitVectorsAtlas_trivAt_baseSet (b : B) :
   rw [unitVectorsAtlas_trivAt, transFiberHomeomorph_baseSet, unitVectors_baseSet]
 
 variable {V} in
+/-- The coordinate change of the charts at `b` and `b'` in `unitVectorsAtlas V` over a point `x`
+of both base sets, read on the round sphere through `roundSphereDiffeomorph`, is the
+normalization of the linear coordinate change of `trivializationAt ℝ³ V b` and
+`trivializationAt ℝ³ V b'` over `x`. -/
+theorem coe_roundSphereDiffeomorph_coordChange_unitVectorsAtlas_eq_normalize {b b' x : B}
+    (hx : x ∈ (trivializationAt (EuclideanSpace ℝ (Fin 3)) V b).baseSet)
+    (hx' : x ∈ (trivializationAt (EuclideanSpace ℝ (Fin 3)) V b').baseSet) (z : OnePoint ℂ) :
+    (roundSphereDiffeomorph
+        (((unitVectorsAtlas V).trivAt b).coordChange ((unitVectorsAtlas V).trivAt b') x z) :
+      EuclideanSpace ℝ (Fin 3)) =
+      NormedSpace.normalize ((trivializationAt (EuclideanSpace ℝ (Fin 3)) V b).coordChangeL ℝ
+        (trivializationAt (EuclideanSpace ℝ (Fin 3)) V b') x (roundSphereDiffeomorph z)) := by
+  rw [coordChange, unitVectorsAtlas_trivAt, unitVectorsAtlas_trivAt,
+    transFiberHomeomorph_symm_apply, transFiberHomeomorph_apply]
+  rw [Diffeomorph.coe_toHomeomorph, Diffeomorph.coe_toHomeomorph_symm,
+    Diffeomorph.apply_symm_apply]
+  exact coe_coordChange_unitVectors_eq_normalize _ hx hx' (roundSphereDiffeomorph z)
+
+variable {V} in
 /-- If the trivializations `trivializationAt ℝ³ V b` and `trivializationAt ℝ³ V b'` are
 isometries on the fibres, the coordinate change of their charts in `unitVectorsAtlas V` over a
 point `x` of both base sets, read on the round sphere through `roundSphereDiffeomorph`, is their
@@ -640,11 +662,9 @@ theorem coe_roundSphereDiffeomorph_coordChange_unitVectorsAtlas {b b' x : B}
       EuclideanSpace ℝ (Fin 3)) =
       (trivializationAt (EuclideanSpace ℝ (Fin 3)) V b).coordChangeL ℝ
         (trivializationAt (EuclideanSpace ℝ (Fin 3)) V b') x (roundSphereDiffeomorph z) := by
-  rw [coordChange, unitVectorsAtlas_trivAt, unitVectorsAtlas_trivAt,
-    transFiberHomeomorph_symm_apply, transFiberHomeomorph_apply]
-  rw [Diffeomorph.coe_toHomeomorph, Diffeomorph.coe_toHomeomorph_symm,
-    Diffeomorph.apply_symm_apply]
-  exact coe_coordChange_unitVectors _ he he' hx hx' (roundSphereDiffeomorph z)
+  rw [coe_roundSphereDiffeomorph_coordChange_unitVectorsAtlas_eq_normalize hx hx',
+    NormedSpace.normalize_eq_self_of_norm_eq_one (by
+      rw [norm_coordChangeL_apply_of_forall_norm_eq he he' hx hx', norm_eq_of_mem_sphere])]
 
 variable {V} in
 /-- If the trivializations `trivializationAt ℝ³ V b` and `trivializationAt ℝ³ V b'` are
@@ -672,9 +692,8 @@ theorem exists_specialOrthogonal_eq_coordChange_unitVectorsAtlas {b b' x : B}
   set e' := trivializationAt (EuclideanSpace ℝ (Fin 3)) V b'
   -- The linear coordinate change `L` of `e` and `e'` over `x` is a rotation `k`.
   set L := e.coordChangeL ℝ e' x
-  have hL (v : EuclideanSpace ℝ (Fin 3)) : ‖L v‖ = ‖v‖ := by
-    rw [e.coordChangeL_apply e' ⟨hx, hx'⟩, he' ⟨x, e.symm x v⟩ hx',
-      norm_symm_apply_of_forall_norm_eq he hx]
+  have hL (v : EuclideanSpace ℝ (Fin 3)) : ‖L v‖ = ‖v‖ :=
+    norm_coordChangeL_apply_of_forall_norm_eq he he' hx hx' v
   let Li : EuclideanSpace ℝ (Fin 3) ≃ₗᵢ[ℝ] EuclideanSpace ℝ (Fin 3) :=
     { L.toLinearEquiv with norm_map' := hL }
   have hA : (UnitaryGroup.ofLinearIsometryEquiv Li : Matrix (Fin 3) (Fin 3) ℝ) ∈
@@ -764,13 +783,10 @@ theorem hasStructureGroup_fubiniStudyForm_unitVectorsAtlas
   (hasStructureGroup_rotationSubgroup_unitVectorsAtlas V hV hdet).mono
     rotationSubgroup_le_diffeomorphStabilizer_fubiniStudyForm
 
-/-- If the trivializations `trivializationAt ℝ³ V b` are isometries on the fibres and their
-linear coordinate changes are locally constant in the base point, then so are the coordinate
-changes of `unitVectorsAtlas V`, as maps of the Riemann sphere. -/
+/-- If the linear coordinate changes of the trivializations `trivializationAt ℝ³ V b` are locally
+constant in the base point, then so are the coordinate changes of `unitVectorsAtlas V`, as maps of
+the Riemann sphere. The trivializations need not be isometries on the fibres. -/
 theorem coordChangeLocallyConstant_unitVectorsAtlas
-    (hV : ∀ b, ∀ p : TotalSpace (EuclideanSpace ℝ (Fin 3)) V,
-      p.proj ∈ (trivializationAt (EuclideanSpace ℝ (Fin 3)) V b).baseSet →
-        ‖(trivializationAt (EuclideanSpace ℝ (Fin 3)) V b p).2‖ = ‖p.snd‖)
     (hL : ∀ b b' x, x ∈ (trivializationAt (EuclideanSpace ℝ (Fin 3)) V b).baseSet →
       x ∈ (trivializationAt (EuclideanSpace ℝ (Fin 3)) V b').baseSet →
         (fun y ↦ (trivializationAt (EuclideanSpace ℝ (Fin 3)) V b).coordChangeL ℝ
@@ -787,8 +803,8 @@ theorem coordChangeLocallyConstant_unitVectorsAtlas
     with y hy hyb hyb'
   refine funext fun z ↦ roundSphereDiffeomorph.injective (Subtype.ext ?_)
   rw [Diffeomorph.coe_toEquiv,
-    coe_roundSphereDiffeomorph_coordChange_unitVectorsAtlas (hV b) (hV b') hyb hyb',
-    coe_roundSphereDiffeomorph_coordChange_unitVectorsAtlas (hV b) (hV b') hx hx', hy]
+    coe_roundSphereDiffeomorph_coordChange_unitVectorsAtlas_eq_normalize hyb hyb',
+    coe_roundSphereDiffeomorph_coordChange_unitVectorsAtlas_eq_normalize hx hx', hy]
 
 end Atlas
 
