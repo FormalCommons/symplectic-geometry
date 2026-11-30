@@ -57,11 +57,8 @@ symmetric, works out the derivatives of the model, and bounds the error
   derivative of the pushed-forward structure at `0` breaks the symmetry, and it is
   `O(k ^ (-1/2))`
   (`SymplecticGeometry.RescaledUnitaryCharts.norm_fderiv_chartPushforward_zero_le`),
-  while `‖fderiv ℝ q 0‖` is bounded. Both bounds, and the smoothness of `q` at `0`, come from
-  `IsAsymptoticallyHolomorphic.exists_contDiffAt_quotientReading_norm_fderiv_le`, in the same
-  namespace, on which
-  `IsAsymptoticallyHolomorphic.exists_norm_complexAntilinearPart_fderiv_quotientDelReading_le`
-  rests too.
+  while `q` is smooth at `0` and `‖fderiv ℝ q 0‖` is bounded
+  (`SymplecticGeometry.RescaledUnitaryCharts.exists_norm_fderiv_dbarFun_quotientReading_le`).
   Applied to the swapped pair `fun k y ↦ (s k y).swap`, it gives the same bound where the second
   component dominates.
 * `SymplecticGeometry.RescaledUnitaryCharts.contDiff_quotientModel`,
@@ -251,11 +248,13 @@ theorem IsAsymptoticallyHolomorphic.exists_norm_sub_transpose_le [I.Boundaryless
     ∃ C, ∀ᶠ k : ℕ in Filter.atTop, ∀ y : M, η / 2 ≤ ‖s k y‖ → ‖s k y‖ ≤ 2 * ‖(s k y).1‖ →
       ∀ i j, ‖(D.quotientHessian k y (s k) - (D.quotientHessian k y (s k))ᵀ) i j‖ ≤
         C * (k : ℝ) ^ (-1 / 2 : ℝ) := by
-  obtain ⟨C, hC⟩ :=
-    IsAsymptoticallyHolomorphic.exists_contDiffAt_quotientReading_norm_fderiv_le D hρ₀ hη hs₀ hs₁
+  obtain ⟨C, hC⟩ := D.exists_norm_fderiv_dbarFun_quotientReading_le hη hs₀ hs₁
   refine ⟨D.bound 1 * C, ?_⟩
-  filter_upwards [hC, Filter.eventually_ge_atTop k₀] with k hCk hk y hy hy₁ i j
-  obtain ⟨hq2, hdJ, -, hq⟩ := hCk y hy hy₁
+  filter_upwards [hC, Filter.eventually_ge_atTop k₀, Filter.eventually_ne_atTop 0] with
+    k hCk hk hk0 y hy hy₁ i j
+  obtain ⟨hqs, -, hq⟩ := hCk y hy hy₁
+  have hq2 : ContDiffAt ℝ 2 (D.quotientReading k y (s k)) 0 := hqs.of_le (by simp)
+  have hdJ := D.norm_fderiv_chartPushforward_zero_le hρ₀ hk hk0 y
   have hb : 0 ≤ D.bound 1 * (k : ℝ) ^ (-1 / 2 : ℝ) :=
     (norm_nonneg (fderiv ℝ (J.chartPushforward (D.chart k y).toOpenPartialHomeomorph) 0)).trans hdJ
   rw [Matrix.sub_apply, Matrix.transpose_apply, D.quotientHessian_eq hk hq2,
@@ -419,13 +418,14 @@ theorem IsAsymptoticallyHolomorphic.exists_norm_fderiv_quotientReading_sub_quoti
           C * (k : ℝ) ^ (-1 / 2 : ℝ) ∧
         ‖fderiv ℝ (fderiv ℝ (D.quotientReading k y (s k) - D.quotientModel k y (s k) 0)) 0‖ ≤
           C * (k : ℝ) ^ (-1 / 2 : ℝ) := by
-  obtain ⟨C₁, hC₁⟩ :=
-    IsAsymptoticallyHolomorphic.exists_contDiffAt_quotientReading_norm_fderiv_le D hρ₀ hη hs₀ hs₁
+  obtain ⟨C₁, hC₁⟩ := D.exists_norm_fderiv_dbarFun_quotientReading_le hη hs₀ hs₁
   obtain ⟨C₂, hC₂⟩ := D.exists_norm_zeroOnePart_pencilQuotient_le hg hη hs₀ hs₁
   refine ⟨max C₂ ((2 + Fintype.card ι) * (C₁ + D.bound 1 * C₁)), ?_⟩
   filter_upwards [hC₁, hC₂, Filter.eventually_ge_atTop k₀, Filter.eventually_ne_atTop 0] with
     k hCk hCk₂ hk hk0 y hy hy₁ hdel
-  obtain ⟨hq2, hdJ, hdq, hq⟩ := hCk y hy hy₁
+  obtain ⟨hqs, hdq, hq⟩ := hCk y hy hy₁
+  have hq2 : ContDiffAt ℝ 2 (D.quotientReading k y (s k)) 0 := hqs.of_le (by simp)
+  have hdJ := D.norm_fderiv_chartPushforward_zero_le hρ₀ hk hk0 y
   set q := D.quotientReading k y (s k)
   have hkr : 0 ≤ (k : ℝ) ^ (-1 / 2 : ℝ) := Real.rpow_nonneg (Nat.cast_nonneg k) _
   constructor
