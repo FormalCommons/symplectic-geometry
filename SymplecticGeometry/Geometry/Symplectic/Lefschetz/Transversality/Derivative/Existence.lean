@@ -81,7 +81,7 @@ the first component is corrected as the numerator of the swap. The second correc
 `SymplecticGeometry.RescaledUnitaryCharts.exists_abs_quotientDelCutQuantity_add_sub_le_jetNorm`,
 for a stability constant fixed between the two passes, it lowers the cut-off quantity of the first
 pass by at most half its lower bound. Both corrections have `1`-jet norm at most `η₀ / 2`, so
-`SymplecticGeometry.IsUniformlyTransversePair.add_of_jetNorm_le` and
+`SymplecticGeometry.IsUniformlyTransversePair.sub_of_jetNorm_le` and
 `SymplecticGeometry.IsUniformlyTransverse.sub_of_jetNorm_le` keep the conditions for the pair and
 for its components with constant `η₀ / 2`, as in the proof of
 `SymplecticGeometry.RescaledUnitaryCharts.exists_isUniformlyTransversePair`. Where
@@ -534,17 +534,14 @@ theorem _root_.SymplecticGeometry.IsUniformlyTransversePair.exists_isUniformlyTr
       (ht.eventually_differentiableAt_reading D) ht1).mono (by linarith)
   have hpair : IsUniformlyTransversePair J α (η₀ / 2)
       fun k y ↦ ((s₀ k y).1 - t₂ k y, (s₀ k y).2 - t₁ k y) := by
-    refine ((hp₀.add_of_jetNorm_le D hg hα hρ₀ (t := fun k y ↦ (-t₂ k y, -t₁ k y))
+    refine ((hp₀.sub_of_jetNorm_le D hg hα hρ₀ (t := fun k y ↦ (t₂ k y, t₁ k y))
       ((hs₀.eventually_mdifferentiable D hρ₀).and (hs₀'.eventually_mdifferentiable D hρ₀))
-      (((ht₂.neg D).eventually_mdifferentiable D hρ₀).and
-        ((ht₁.neg D).eventually_mdifferentiable D hρ₀))
-      ((((ht₂.neg D).eventually_differentiableAt_reading D).and
-        ((ht₁.neg D).eventually_differentiableAt_reading D)).mono fun k h x ↦ ⟨h.1 x, h.2 x⟩)
-      ((ht₂1.and ht₁1).mono fun k h x ↦
-        ⟨(D.jetNorm_neg k 1 (t₂ k) x).trans_le (h.1 x),
-          (D.jetNorm_neg k 1 (t₁ k) x).trans_le (h.2 x)⟩)).mono (by linarith)).congr
+      ((ht₂.eventually_mdifferentiable D hρ₀).and (ht₁.eventually_mdifferentiable D hρ₀))
+      (((ht₂.eventually_differentiableAt_reading D).and
+        (ht₁.eventually_differentiableAt_reading D)).mono fun k h x ↦ ⟨h.1 x, h.2 x⟩)
+      ((ht₂1.and ht₁1).mono fun k h x ↦ ⟨h.1 x, h.2 x⟩)).mono (by linarith)).congr
       (.of_forall fun k ↦ funext fun y ↦ ?_)
-    ext <;> simp [sub_eq_add_neg]
+    ext <;> simp
   -- Condition 3: the second pass moves the cut-off quantity of the first by at most `η₁ / 2`.
   exact ⟨fun k y ↦ ((s₀ k y).1 - t₂ k y, (s₀ k y).2 - t₁ k y), hs₀.sub D ht₂, hu₁, hpair,
     hcomp h₀ hs₀ ht₂ ht₂1, hcomp h₁ hs₀' ht₁ ht₁1, min (η₁ / 2) η₂, lt_min (by positivity) hη₂,

@@ -10,7 +10,6 @@ import SymplecticGeometry.Analysis.InnerProductSpace.PiL2
 import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.GlobalTransversality
 import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.PeakSection
 import SymplecticGeometry.Geometry.Symplectic.Lefschetz.Transversality.Pair.GlobalCorrection
-import TauCeti.Analysis.Calculus.ContDiff.Differentiable
 
 /-!
 # Pairs of sections that are uniformly transverse, with uniformly transverse components
