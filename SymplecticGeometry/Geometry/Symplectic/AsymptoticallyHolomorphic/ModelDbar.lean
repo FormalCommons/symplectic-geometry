@@ -532,6 +532,31 @@ theorem norm_fderiv_flatDelWith_apply_sub_le {f : StdSpace ι → ℂ} {z : StdS
   rw [mul_assoc]
   exact le_opNorm_of_le _ (le_opNorm _ _)
 
+/-- The four terms `L (DJ x y)` of the derivative of the flat `∂` where the structure is `J₀`,
+the last three joined to the first by a factor `ε` of norm one: their combination has norm at
+most `4 ‖DJ‖ ‖L‖ ‖a‖ ‖v‖`. -/
+private theorem norm_neg_I_mul_add_mul_le (DJ : StdSpace ι →L[ℝ] StdSpace ι →L[ℝ] StdSpace ι)
+    (L : StdSpace ι →L[ℝ] ℂ) (a v : StdSpace ι) {ε : ℂ} (hε : ‖ε‖ = 1) :
+    ‖-(Complex.I * L (DJ a v)) + ε * (L (DJ (stdComplexStructure ι a) v) -
+        Complex.I * L (DJ v a) - L (DJ (stdComplexStructure ι v) a))‖ ≤
+      4 * (‖DJ‖ * ‖L‖ * ‖a‖ * ‖v‖) := by
+  set J₀ := stdComplexStructure ι
+  have hE (x y : StdSpace ι) : ‖L (DJ x y)‖ ≤ ‖DJ‖ * ‖L‖ * (‖x‖ * ‖y‖) := by
+    calc _ ≤ ‖L‖ * (‖DJ‖ * ‖x‖ * ‖y‖) := L.le_opNorm_of_le (DJ.le_opNorm₂ x y)
+      _ = _ := by ring
+  have h₁ := hE a v
+  have h₂ := hE (J₀ a) v
+  have h₃ := hE v a
+  have h₄ := hE (J₀ v) a
+  rw [norm_stdComplexStructure] at h₂ h₄
+  have hI (x : ℂ) : ‖Complex.I * x‖ = ‖x‖ := by rw [norm_mul, Complex.norm_I, one_mul]
+  have h₅ := norm_sub_le (L (DJ (J₀ a) v) - Complex.I * L (DJ v a)) (L (DJ (J₀ v) a))
+  have h₆ := norm_sub_le (L (DJ (J₀ a) v)) (Complex.I * L (DJ v a))
+  rw [hI] at h₆
+  refine (norm_add_le _ _).trans ?_
+  rw [norm_neg, hI, norm_mul, hε, one_mul]
+  nlinarith [norm_nonneg a, norm_nonneg v]
+
 /-- The bound on the terms of the antilinear part of the derivative of the flat `∂`, once written
 through a bilinear map `G` (the derivative of the flat `∂̄`) and the terms `L (DJ x y)`. -/
 private theorem norm_half_smul_add_quarter_smul_le (G : StdSpace ι →L[ℝ] StdSpace ι →L[ℝ] ℂ)
@@ -542,26 +567,22 @@ private theorem norm_half_smul_add_quarter_smul_le (G : StdSpace ι →L[ℝ] St
           Complex.I * L (DJ v a) - L (DJ (stdComplexStructure ι v) a))‖ ≤
       (‖G‖ + ‖DJ‖ * ‖L‖) * ‖a‖ * ‖v‖ := by
   set J₀ := stdComplexStructure ι
-  have hE (a v : StdSpace ι) : ‖L (DJ a v)‖ ≤ ‖DJ‖ * ‖L‖ * (‖a‖ * ‖v‖) := by
-    calc _ ≤ ‖L‖ * (‖DJ‖ * ‖a‖ * ‖v‖) := L.le_opNorm_of_le (DJ.le_opNorm₂ a v)
-      _ = _ := by ring
   have h₁ := G.le_opNorm₂ v a
   have h₂ := G.le_opNorm₂ (J₀ v) a
-  have h₃ := hE a v
-  have h₄ := hE (J₀ a) v
-  have h₅ := hE v a
-  have h₆ := hE (J₀ v) a
-  rw [norm_stdComplexStructure] at h₂ h₄ h₆
-  have hI (x : ℂ) : ‖Complex.I * x‖ = ‖x‖ := by rw [norm_mul, Complex.norm_I, one_mul]
-  calc _ ≤ 2⁻¹ * (‖G v a‖ + ‖G (J₀ v) a‖) +
-        4⁻¹ * (‖L (DJ a v)‖ + ‖L (DJ (J₀ a) v)‖ + ‖L (DJ v a)‖ + ‖L (DJ (J₀ v) a)‖) := by
+  rw [norm_stdComplexStructure] at h₂
+  have h₃ := norm_neg_I_mul_add_mul_le DJ L a v (ε := 1) (by simp)
+  rw [one_mul] at h₃
+  have heq : -(Complex.I * L (DJ a v)) + L (DJ (J₀ a) v) - Complex.I * L (DJ v a) -
+      L (DJ (J₀ v) a) = -(Complex.I * L (DJ a v)) + (L (DJ (J₀ a) v) -
+        Complex.I * L (DJ v a) - L (DJ (J₀ v) a)) := by ring
+  calc _ ≤ 2⁻¹ * (‖G v a‖ + ‖G (J₀ v) a‖) + 4⁻¹ * ‖-(Complex.I * L (DJ a v)) +
+        (L (DJ (J₀ a) v) - Complex.I * L (DJ v a) - L (DJ (J₀ v) a))‖ := by
+        rw [← heq]
         refine (norm_add_le _ _).trans ?_
         rw [norm_smul, norm_smul, Real.norm_of_nonneg (by norm_num),
           Real.norm_of_nonneg (by norm_num)]
         gcongr
-        · exact (norm_sub_le _ _).trans_eq (by rw [hI])
-        · refine (norm_sub_le _ _).trans ?_
-          grw [norm_sub_le, norm_add_le, norm_neg, hI, hI]
+        exact (norm_sub_le _ _).trans_eq (by rw [norm_mul, Complex.norm_I, one_mul])
     _ ≤ _ := by nlinarith [norm_nonneg a, norm_nonneg v]
 
 /-- **The derivative of the flat `∂` where `J` is standard.** Let `J` be differentiable at `z`
@@ -677,8 +698,8 @@ theorem norm_complexLinearPart_fderiv_flatDelWith_apply_sub_le {f : StdSpace ι 
   -- The symmetric second derivative cancels; the terms in `dJ_z` remain.
   have key : ((2⁻¹ : ℝ) • (K - Complex.I • K ∘L stdComplexStructureCLM ι)) a v -
       ((2⁻¹ : ℝ) • (K - Complex.I • K ∘L stdComplexStructureCLM ι)) v a =
-      (4⁻¹ : ℝ) • (-(Complex.I * L (DJ a v)) - L (DJ (J₀ a) v) + Complex.I * L (DJ v a) +
-        L (DJ (J₀ v) a)) := by
+      (4⁻¹ : ℝ) • (-(Complex.I * L (DJ a v)) + (-1) * (L (DJ (J₀ a) v) -
+        Complex.I * L (DJ v a) - L (DJ (J₀ v) a))) := by
     simp only [smul_apply, sub_apply, comp_apply, stdComplexStructureCLM_apply,
       Complex.real_smul, smul_eq_mul]
     rw [hK a v, hK (J₀ a) v, hK v a, hK (J₀ v) a, hHs v a, hHs (J₀ v) a, hHs v (J₀ a),
@@ -687,20 +708,8 @@ theorem norm_complexLinearPart_fderiv_flatDelWith_apply_sub_le {f : StdSpace ι 
     push_cast
     linear_combination (4⁻¹ * (L (DJ (J₀ a) v) - L (DJ (J₀ v) a))) * Complex.I_sq
   rw [key, norm_smul, Real.norm_of_nonneg (by norm_num)]
-  have hE (x y : StdSpace ι) : ‖L (DJ x y)‖ ≤ ‖DJ‖ * ‖L‖ * (‖x‖ * ‖y‖) := by
-    calc _ ≤ ‖L‖ * (‖DJ‖ * ‖x‖ * ‖y‖) := L.le_opNorm_of_le (DJ.le_opNorm₂ x y)
-      _ = _ := by ring
-  have h₁ := hE a v
-  have h₂ := hE (J₀ a) v
-  have h₃ := hE v a
-  have h₄ := hE (J₀ v) a
-  rw [norm_stdComplexStructure] at h₂ h₄
-  have hI (x : ℂ) : ‖Complex.I * x‖ = ‖x‖ := by rw [norm_mul, Complex.norm_I, one_mul]
-  have hs : ‖-(Complex.I * L (DJ a v)) - L (DJ (J₀ a) v) + Complex.I * L (DJ v a) +
-      L (DJ (J₀ v) a)‖ ≤
-      ‖L (DJ a v)‖ + ‖L (DJ (J₀ a) v)‖ + ‖L (DJ v a)‖ + ‖L (DJ (J₀ v) a)‖ := by
-    grw [norm_add_le, norm_add_le, norm_sub_le, norm_neg, hI, hI]
-  nlinarith [norm_nonneg a, norm_nonneg v]
+  have := norm_neg_I_mul_add_mul_le DJ L a v (ε := -1) (by simp)
+  linarith
 
 /-- **Jets of the flat `∂`.** At a point `z` where `J` is `C^r` and `f` is `C^(r + 1)`, the
 `r`-jet norm at `z` of the flat `∂` of `f` for `J` is at most `2 ^ r` times the `(r + 1)`-jet norm

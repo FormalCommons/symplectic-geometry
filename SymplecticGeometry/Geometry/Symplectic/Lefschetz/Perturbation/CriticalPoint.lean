@@ -35,10 +35,9 @@ symmetric.
 ## Main results
 
 * `SymplecticGeometry.RescaledUnitaryCharts.quotientHessian_eq`: on a boundaryless manifold,
-  where the readings of the two
-  components are `C²` at `0`, that of the first is nonzero there and `x` is the centre of a chart
-  of `D` (`k₀ ≤ k`), `H i j` is the value at `(eⱼ, eᵢ)` of the complex-linear part of the
-  derivative at `0` of the flat `∂` of `q`, for the structure pushed forward by the chart.
+  where `q` is `C²` at `0` and `x` is the centre of a chart of `D` (`k₀ ≤ k`), `H i j` is the
+  value at `(eⱼ, eᵢ)` of the complex-linear part of the derivative at `0` of the flat `∂` of
+  `q`, for the structure pushed forward by the chart.
 * `IsAsymptoticallyHolomorphic.exists_norm_sub_transpose_le`, in the namespace
   `SymplecticGeometry.RescaledUnitaryCharts`: on a boundaryless manifold with `ρ₀ > 0`, for a
   pair of asymptotically holomorphic sequences and `η > 0`, there is `C` such that for `k`
@@ -47,11 +46,11 @@ symmetric.
   so by `SymplecticGeometry.norm_complexLinearPart_fderiv_flatDelWith_apply_sub_le` only the
   derivative of the pushed-forward structure at `0` breaks the symmetry, and it is
   `O(k ^ (-1/2))` (`SymplecticGeometry.RescaledUnitaryCharts.norm_fderiv_chartPushforward_le`),
-  while `‖fderiv ℝ q 0‖` is bounded
-  (`SymplecticGeometry.RescaledUnitaryCharts.exists_norm_fderiv_dbarFun_quotientReading_le`).
-  The proof follows that of
-  `IsAsymptoticallyHolomorphic.exists_norm_complexAntilinearPart_fderiv_quotientDelReading_le`,
-  in the same namespace.
+  while `‖fderiv ℝ q 0‖` is bounded. Both bounds, and the smoothness of `q` at `0`, come from
+  `IsAsymptoticallyHolomorphic.exists_contDiffAt_quotientReading_norm_fderiv_le`, in the same
+  namespace, on which
+  `IsAsymptoticallyHolomorphic.exists_norm_complexAntilinearPart_fderiv_quotientDelReading_le`
+  rests too.
   Applied to the swapped pair `fun k y ↦ (s k y).swap`, it gives the same bound where the second
   component dominates.
 
@@ -160,16 +159,14 @@ theorem quotientModel_zero (k : ℕ) (x : M) (s : Π y, PowerBundle P k y × Pow
   simp [quotientModel_def]
 
 /-- **The complex Hessian through the flat `∂`.** Let `M` be boundaryless, `k₀ ≤ k`, and let the
-readings of both components of the pair be `C²` at `0`, that of the first nonzero there. Then
-the entry `(i, j)` of `D.quotientHessian k x s` is the value at `(eⱼ, eᵢ)`, for
+reading `D.quotientReading k x s` of the pencil quotient be `C²` at `0`. Then the entry `(i, j)`
+of `D.quotientHessian k x s` is the value at `(eⱼ, eᵢ)`, for
 `eₗ = complexToRealEuclideanIsometry ι (EuclideanSpace.single l 1)`, of the complex-linear part,
 for `J₀` and multiplication by `i` on `StdSpace ι →L[ℝ] ℂ`, of the derivative at `0` of the flat
 `∂` of `D.quotientReading k x s`, for the structure `J` pushed forward by the chart. -/
 theorem quotientHessian_eq [I.Boundaryless] {k : ℕ} (hk : k₀ ≤ k) {x : M}
     {s : Π y, PowerBundle P k y × PowerBundle P k y}
-    (h₀ : ContDiffAt ℝ 2 (D.reading k x (fun y ↦ (s y).1)) 0)
-    (h₁ : ContDiffAt ℝ 2 (D.reading k x (fun y ↦ (s y).2)) 0)
-    (hne : D.reading k x (fun y ↦ (s y).1) 0 ≠ 0) (i j : ι) :
+    (hq2 : ContDiffAt ℝ 2 (D.quotientReading k x s) 0) (i j : ι) :
     D.quotientHessian k x s i j =
       complexLinearPartContinuousLinearMap (stdComplexStructureCLM ι)
         (Complex.smulIEquiv (StdSpace ι →L[ℝ] ℂ) : (StdSpace ι →L[ℝ] ℂ) →L[ℝ] _)
@@ -177,7 +174,6 @@ theorem quotientHessian_eq [I.Boundaryless] {k : ℕ} (hk : k₀ ≤ k) {x : M}
           (D.quotientReading k x s)) 0)
         (complexToRealEuclideanIsometry ι (EuclideanSpace.single j 1))
         (complexToRealEuclideanIsometry ι (EuclideanSpace.single i 1)) := by
-  have hq2 : ContDiffAt ℝ 2 (D.quotientReading k x s) 0 := D.contDiffAt_quotientReading h₀ h₁ hne
   have hdf : DifferentiableAt ℝ (fderiv ℝ (D.quotientReading k x s)) 0 :=
     (hq2.fderiv_right (m := 1) (by norm_num)).differentiableAt (by norm_num)
   have hJd : DifferentiableAt ℝ (J.chartPushforward (D.chart k x).toOpenPartialHomeomorph) 0 :=
@@ -200,36 +196,17 @@ theorem IsAsymptoticallyHolomorphic.exists_norm_sub_transpose_le [I.Boundaryless
     ∃ C, ∀ᶠ k : ℕ in Filter.atTop, ∀ y : M, η / 2 ≤ ‖s k y‖ → ‖s k y‖ ≤ 2 * ‖(s k y).1‖ →
       ∀ i j, ‖(D.quotientHessian k y (s k) - (D.quotientHessian k y (s k))ᵀ) i j‖ ≤
         C * (k : ℝ) ^ (-1 / 2 : ℝ) := by
-  obtain ⟨C, hC⟩ := D.exists_norm_fderiv_dbarFun_quotientReading_le hη hs₀ hs₁
-  have hsm₀ := ((isAsymptoticallyHolomorphic_def D _).1 hs₀).1
-  have hsm₁ := ((isAsymptoticallyHolomorphic_def D _).1 hs₁).1
+  obtain ⟨C, hC⟩ :=
+    IsAsymptoticallyHolomorphic.exists_contDiffAt_quotientReading_norm_fderiv_le D hρ₀ hη hs₀ hs₁
   refine ⟨D.bound 1 * C, ?_⟩
-  filter_upwards [hC, hsm₀, hsm₁, Filter.eventually_ge_atTop k₀, Filter.eventually_ge_atTop 1]
-    with k hCk h₀ h₁ hk hk1 y hy hy₁ i j
-  obtain ⟨-, hq⟩ := hCk y hy hy₁
-  -- The first component does not vanish at `y`, so the quotient reading is smooth at `0`.
-  have hne : D.reading k y (fun y ↦ (s k y).1) 0 ≠ 0 := by
-    rw [← norm_pos_iff, D.norm_reading_apply_zero hk]
-    linarith [norm_nonneg (s k y)]
-  have h2 : (2 : WithTop ℕ∞) ≤ ∞ := by simp
-  have hq2 : ContDiffAt ℝ 2 (D.quotientReading k y (s k)) 0 :=
-    (D.contDiffAt_quotientReading (h₀ y).1 (h₁ y).1 hne).of_le h2
-  have hJd : DifferentiableAt ℝ (J.chartPushforward (D.chart k y).toOpenPartialHomeomorph) 0 :=
-    (J.contDiffAt_chartPushforward (D.chart k y) (D.zero_mem_chart_target hk y)).differentiableAt
-      (by simp)
-  -- The derivative of the pushed-forward structure is `O(k^(-1/2))`.
-  have : (0 : ℝ) < k := by exact_mod_cast hk1
-  have hdJ : ‖fderiv ℝ (J.chartPushforward (D.chart k y).toOpenPartialHomeomorph) 0‖ ≤
-      D.bound 1 * (k : ℝ) ^ (-1 / 2 : ℝ) := by
-    rw [← Real.inv_sqrt_eq_rpow]
-    exact D.norm_fderiv_chartPushforward_le hk y (Metric.mem_ball_self (by positivity))
+  filter_upwards [hC, Filter.eventually_ge_atTop k₀] with k hCk hk y hy hy₁ i j
+  obtain ⟨hq2, hJd, hdJ, -, hq⟩ := hCk y hy hy₁
   have hb : 0 ≤ D.bound 1 * (k : ℝ) ^ (-1 / 2 : ℝ) :=
     (norm_nonneg (fderiv ℝ (J.chartPushforward (D.chart k y).toOpenPartialHomeomorph) 0)).trans hdJ
   have he (l : ι) : ‖complexToRealEuclideanIsometry ι (EuclideanSpace.single l (1 : ℂ))‖ = 1 := by
     rw [LinearIsometryEquiv.norm_map, PiLp.norm_single, norm_one]
-  rw [Matrix.sub_apply, Matrix.transpose_apply,
-    D.quotientHessian_eq hk ((h₀ y).1.of_le h2) ((h₁ y).1.of_le h2) hne,
-    D.quotientHessian_eq hk ((h₀ y).1.of_le h2) ((h₁ y).1.of_le h2) hne]
+  rw [Matrix.sub_apply, Matrix.transpose_apply, D.quotientHessian_eq hk hq2,
+    D.quotientHessian_eq hk hq2]
   refine (norm_complexLinearPart_fderiv_flatDelWith_apply_sub_le hJd
     (D.chartPushforward_zero_eq hk y) hq2 _ _).trans ?_
   rw [he, he, mul_one, mul_one]
