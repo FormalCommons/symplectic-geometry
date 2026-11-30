@@ -982,14 +982,15 @@ part of `fderiv ℝ u 0` at the image of the `j`-th basis vector of
   on the pushed-forward structure of `RescaledUnitaryCharts`), and
   `η' * ‖v‖ ≤ ‖H v‖` (6g, third item), so for `k` large the bilinear form of
   `Q` is separating and the first item gives `A` with `Q = quadric ∘ A`.
-- `exists_norm_quotientReading_sub_quotientModel_le`: the error
+- `IsAsymptoticallyHolomorphic.exists_norm_quotientReading_sub_quotientModel_le`:
+  the error
   `E = q - quotientModel k a s₀ 0` has, on `ball 0 r`,
   `‖E z‖ ≤ C * (k ^ (-1/2) * ‖z‖ + ‖z‖ ^ 3)`, derivative at most
   `C * (k ^ (-1/2) + ‖z‖ ^ 2)` and second derivative at most
   `C * (k ^ (-1/2) + ‖z‖)`: at `0`, `dq` is the `∂̄` part, `O(k ^ (-1/2))`
   since `u 0 = 0`, the second derivative of `q` is that of `Q` up to
   `O(k ^ (-1/2))`, and the third is bounded
-  (`exists_forall_jetNormAt_quotientDelReading_le`).
+  (`exists_jetNormAt_quotientReading_le`).
 - `D.criticalPointCorrection k a r c s₀`, the section
   `D.sectionOfReading k a (chartCutoff r * (E - c) * D.reading k a (fun y ↦ (s₀ k y).1))`,
   subtracted from the second component; on `closedBall 0 (r / 2)` the

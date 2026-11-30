@@ -10,6 +10,8 @@ public import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.M
 public import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.Basic
 import SymplecticGeometry.Geometry.Symplectic.Lefschetz.Transversality.Derivative.CriticalPoints
 import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.Chart
+import SymplecticGeometry.Analysis.Calculus.MeanValue
+import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.ChartChange
 import TauCeti.Analysis.Calculus.Bilinear
 import TauCeti.Analysis.Calculus.SecondDerivative
 import TauCeti.Topology.Algebra.Module.SymmetricBilinear.Basic
@@ -23,8 +25,8 @@ For rescaled unitary charts `D` and a pair `s = (s⁰, s¹)` of sections of `Pow
 and `u = D.quotientDelReading k x s` the reading of its `∂`. This file defines the quadratic
 model of `q` at the centre, the function that the perturbation near a critical point of the
 pencil quotient makes `q` equal to, shows that the matrix of its quadratic part is nearly
-symmetric, works out the derivatives of the model, and bounds the first two derivatives at `0`
-of the error `q - quotientModel` at a critical point.
+symmetric, works out the derivatives of the model, and bounds the error
+`q - quotientModel` and its first two derivatives near a critical point.
 
 * `SymplecticGeometry.RescaledUnitaryCharts.quotientHessian`: the matrix `H` whose column `j` is
   the value, on the real image of the `j`-th complex basis vector, of the complex-linear part
@@ -93,6 +95,20 @@ of the error `q - quotientModel` at a critical point.
     derivatives at `0` of the flat `∂̄` of `q` and of the pushed-forward structure, through
     `SymplecticGeometry.norm_fderiv_fderiv_apply_sub_toLinearMap₂'_le`. These are
     `O(k ^ (-1/2))` by the bounds used for the near symmetry of `H`.
+* `IsAsymptoticallyHolomorphic.exists_norm_quotientReading_sub_quotientModel_le`, in the
+  namespace `SymplecticGeometry.RescaledUnitaryCharts`: with the hypotheses above, on a Hausdorff
+  manifold and for a compatible pair and a connection form, there are `R > 0` and `C` such that
+  for `k` large, at such a centre `y`, the error `E` satisfies on the ball of radius `R`
+  `‖E z‖ ≤ C * (k ^ (-1/2) * ‖z‖ + ‖z‖ ^ 3)`, `‖dE z‖ ≤ C * (k ^ (-1/2) + ‖z‖ ^ 2)` and
+  `‖d²E z‖ ≤ C * (k ^ (-1/2) + ‖z‖)`. The third derivative of `E` is that of `q`, bounded on a
+  ball where the readings of the components have bounded `3`-jets
+  (`IsAsymptoticallyHolomorphic.exists_forall_jetNormAt_le`) and the first stays away from `0`
+  (`IsAsymptoticallyHolomorphic.exists_eventually_half_le_norm_reading`), by
+  `SymplecticGeometry.RescaledUnitaryCharts.exists_jetNormAt_quotientReading_le`; since
+  `E 0 = 0`, `SymplecticGeometry.norm_sub_le_of_norm_iteratedFDeriv_three_le`,
+  `SymplecticGeometry.norm_fderiv_le_of_norm_iteratedFDeriv_three_le` and
+  `SymplecticGeometry.norm_iteratedFDeriv_le_of_norm_iteratedFDeriv_succ_le` carry the bounds at
+  `0` out to the ball.
 
 ## References
 
@@ -435,6 +451,105 @@ theorem IsAsymptoticallyHolomorphic.exists_norm_fderiv_quotientReading_sub_quoti
           D.bound 1 * (k : ℝ) ^ (-1 / 2 : ℝ) * C₁) :=
           mul_le_mul_of_nonneg_left (add_le_add (hdbar ▸ hdq) h1) (by positivity)
       _ = _ := by ring
+
+/-! ### The error of the model near the centre -/
+
+/-- **The error of the quadratic model near a critical point.** Let `M` be a Hausdorff
+boundaryless manifold with the metric `g(v, w) = σ(v, J w)` of a compatible pair, `α` a
+connection form, `ρ₀ > 0`, `s = (s⁰, s¹)` a pair of asymptotically holomorphic sequences and
+`η > 0`. There are `R > 0` and `C` such that, for `k` large, at every point `y` with
+`η / 2 ≤ ‖s k y‖ ≤ 2 * ‖(s k y).1‖` where `∂` of the pencil quotient vanishes, the error
+`E = D.quotientReading k y (s k) - D.quotientModel k y (s k) 0` satisfies, at every `z` of the
+ball of radius `R`, `‖E z‖ ≤ C * (k ^ (-1/2) * ‖z‖ + ‖z‖ ^ 3)`,
+`‖fderiv ℝ E z‖ ≤ C * (k ^ (-1/2) + ‖z‖ ^ 2)` and
+`‖iteratedFDeriv ℝ 2 E z‖ ≤ C * (k ^ (-1/2) + ‖z‖)`. Applied to the swapped pair
+`fun k y ↦ (s k y).swap`, it gives the same bounds where the second component dominates. -/
+theorem IsAsymptoticallyHolomorphic.exists_norm_quotientReading_sub_quotientModel_le
+    [T2Space M] [I.Boundaryless] [RiemannianBundle (fun x : M ↦ TangentSpace I x)]
+    (hg : ∀ (y : M) (v w : TangentSpace I y), inner ℝ v w = σ.eval₂ y v (J y w))
+    (hJ : σ.Compatible J) (hα : IsCircleConnectionForm α) (hρ₀ : 0 < ρ₀) {η : ℝ} (hη : 0 < η)
+    {s : ∀ k : ℕ, Π y, PowerBundle P k y × PowerBundle P k y}
+    (hs₀ : D.IsAsymptoticallyHolomorphic (fun k y ↦ (s k y).1))
+    (hs₁ : D.IsAsymptoticallyHolomorphic (fun k y ↦ (s k y).2)) :
+    ∃ R > 0, ∃ C, ∀ᶠ k : ℕ in Filter.atTop, ∀ y : M, η / 2 ≤ ‖s k y‖ →
+      ‖s k y‖ ≤ 2 * ‖(s k y).1‖ → J.delFunction (pencilQuotient k (s k)) y = 0 →
+      ∀ z ∈ Metric.ball (0 : StdSpace ι) R,
+        ‖(D.quotientReading k y (s k) - D.quotientModel k y (s k) 0) z‖ ≤
+            C * ((k : ℝ) ^ (-1 / 2 : ℝ) * ‖z‖ + ‖z‖ ^ 3) ∧
+          ‖fderiv ℝ (D.quotientReading k y (s k) - D.quotientModel k y (s k) 0) z‖ ≤
+            C * ((k : ℝ) ^ (-1 / 2 : ℝ) + ‖z‖ ^ 2) ∧
+          ‖iteratedFDeriv ℝ 2 (D.quotientReading k y (s k) - D.quotientModel k y (s k) 0) z‖ ≤
+            C * ((k : ℝ) ^ (-1 / 2 : ℝ) + ‖z‖) := by
+  obtain ⟨C₀, hC₀⟩ :=
+    IsAsymptoticallyHolomorphic.exists_norm_fderiv_quotientReading_sub_quotientModel_le D hg hρ₀
+      hη hs₀ hs₁
+  obtain ⟨B₀, -, hB₀⟩ :=
+    IsAsymptoticallyHolomorphic.exists_forall_jetNormAt_le D hg hJ hα hρ₀ hs₀ 1 3
+  obtain ⟨B₁, -, hB₁⟩ :=
+    IsAsymptoticallyHolomorphic.exists_forall_jetNormAt_le D hg hJ hα hρ₀ hs₁ 1 3
+  have hη4 : 0 < η / 4 := by positivity
+  obtain ⟨R₀, hR₀, hlow⟩ :=
+    IsAsymptoticallyHolomorphic.exists_eventually_half_le_norm_reading D hg hJ hα hρ₀ hη4 hs₀
+  obtain ⟨Q, hQ0, hQ⟩ := D.exists_jetNormAt_quotientReading_le 3 (half_pos hη4) (max B₀ B₁)
+  -- On the ball of radius `R`, the readings have bounded `3`-jets and the first stays away
+  -- from `0`.
+  set R := min 1 R₀
+  have hR1 : R ≤ 1 := min_le_left _ _
+  set C := max C₀ 0
+  refine ⟨R, lt_min one_pos hR₀, 2 * C + Q, ?_⟩
+  filter_upwards [hC₀, hB₀, hB₁, hlow] with k hCk hk₀ hk₁ hkl y hy hy₁ hdel z hz
+  set q := D.quotientReading k y (s k)
+  set Er := q - D.quotientModel k y (s k) 0
+  set κ := (k : ℝ) ^ (-1 / 2 : ℝ)
+  have hκ : 0 ≤ κ := Real.rpow_nonneg (Nat.cast_nonneg k) _
+  have hy₀ : η / 4 ≤ ‖(s k y).1‖ := by linarith
+  -- The error is `C³` on the ball, with third derivative that of `q`, at most `Q`.
+  have hE : ∀ w ∈ Metric.ball (0 : StdSpace ι) R,
+      ContDiffAt ℝ 3 Er w ∧ ‖iteratedFDeriv ℝ 3 Er w‖ ≤ Q := by
+    intro w hw
+    have hw1 : w ∈ Metric.ball (0 : StdSpace ι) 1 := Metric.ball_subset_ball hR1 hw
+    obtain ⟨hc₀, -, hj₀, -⟩ := hk₀ y w hw1
+    obtain ⟨hc₁, -, hj₁, -⟩ := hk₁ y w hw1
+    have hlw := hkl y hy₀ w (Metric.ball_subset_ball (min_le_right _ _) hw)
+    have h3₀ : ContDiffAt ℝ 3 (D.reading k y fun y ↦ (s k y).1) w := hc₀.of_le (by simp)
+    have h3₁ : ContDiffAt ℝ 3 (D.reading k y fun y ↦ (s k y).2) w := hc₁.of_le (by simp)
+    have hq3 : ContDiffAt ℝ 3 q w := D.contDiffAt_quotientReading h3₀ h3₁
+      (norm_pos_iff.1 ((half_pos hη4).trans_le hlw))
+    have hm3 : ContDiffAt ℝ 3 (D.quotientModel k y (s k) 0) w :=
+      (D.contDiff_quotientModel k y (s k) 0).contDiffAt
+    refine ⟨hq3.sub hm3, ?_⟩
+    rw [iteratedFDeriv_sub_apply hq3 hm3, iteratedFDeriv_three_quotientModel, sub_zero]
+    exact (norm_iteratedFDeriv_le_jetNormAt le_rfl q w).trans (hQ h3₀ h3₁
+      (hj₀.trans (le_max_left _ _)) (hj₁.trans (le_max_right _ _)) hlw)
+  -- The bounds at the centre.
+  obtain ⟨ha, hb⟩ := hCk y hy hy₁ hdel
+  have ha' : ‖fderiv ℝ Er 0‖ ≤ C * κ := ha.trans (by gcongr; exact le_max_left _ _)
+  have hb' : ‖iteratedFDeriv ℝ 2 Er 0‖ ≤ C * κ := by
+    rw [← norm_iteratedFDeriv_fderiv, ← norm_iteratedFDeriv_fderiv, norm_iteratedFDeriv_zero]
+    exact hb.trans (by gcongr; exact le_max_left _ _)
+  have hE0 : Er 0 = 0 := by simp [Er, q]
+  -- They are carried to `z` along the closed ball of radius `‖z‖`.
+  have hzR : ‖z‖ < R := mem_ball_zero_iff.1 hz
+  have hsub : Metric.closedBall (0 : StdSpace ι) ‖z‖ ⊆ Metric.ball 0 R :=
+    Metric.closedBall_subset_ball hzR
+  have hf3 : ∀ w ∈ Metric.closedBall (0 : StdSpace ι) ‖z‖, ContDiffAt ℝ 3 Er w :=
+    fun w hw ↦ (hE w (hsub hw)).1
+  have hA : ∀ w ∈ Metric.closedBall (0 : StdSpace ι) ‖z‖, ‖iteratedFDeriv ℝ 3 Er w‖ ≤ Q :=
+    fun w hw ↦ (hE w (hsub hw)).2
+  have hzc : z ∈ Metric.closedBall (0 : StdSpace ι) ‖z‖ := by simp
+  have h2 := norm_iteratedFDeriv_le_of_norm_iteratedFDeriv_succ_le (k := 2) hf3 hb' hA hzc
+  have h1 := norm_fderiv_le_of_norm_iteratedFDeriv_three_le hf3 ha' hb' hA hzc
+  have h0 := norm_sub_le_of_norm_iteratedFDeriv_three_le hf3 ha' hb' hA hzc
+  rw [hE0, sub_zero] at h0
+  have hC : 0 ≤ C := le_max_right _ _
+  have hz0 : 0 ≤ ‖z‖ := norm_nonneg z
+  have hz1 : ‖z‖ ≤ 1 := hzR.le.trans hR1
+  have hCκz : C * κ * ‖z‖ ≤ C * κ := mul_le_of_le_one_right (by positivity) hz1
+  refine ⟨h0.trans ?_, h1.trans ?_, h2.trans ?_⟩
+  · have : C * κ * ‖z‖ * ‖z‖ ≤ C * κ * ‖z‖ := mul_le_of_le_one_right (by positivity) hz1
+    nlinarith [mul_nonneg hC (pow_nonneg hz0 3), mul_nonneg (mul_nonneg hQ0 hκ) hz0]
+  · nlinarith [mul_nonneg hQ0 (pow_nonneg hz0 2), mul_nonneg hC hκ]
+  · nlinarith [mul_nonneg hQ0 hz0, mul_nonneg hC hκ]
 
 end RescaledUnitaryCharts
 
