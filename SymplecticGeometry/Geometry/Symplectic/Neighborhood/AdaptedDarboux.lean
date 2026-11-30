@@ -18,6 +18,7 @@ import TauCeti.Geometry.Symplectic.Darboux.Immersion
 import TauCeti.Geometry.Symplectic.Manifold.Darboux
 import TauCeti.Geometry.Manifold.MFDeriv.Basic
 import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.Basic
+import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.MFDeriv
 import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.Extend
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Pullback.LocalDiffeomorph
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Pullback.Smooth
@@ -400,8 +401,7 @@ theorem HasSymplecticTangentImages.exists_darbouxChart_inter_range_eq
         c.symm.mdifferentiableAt (by simp) (by simpa using hs)
       have hinv (v : TangentSpace 𝓘(ℝ, E') s) :
           mvfderiv J c (c.symm s) (mfderiv 𝓘(ℝ, E') J c.symm s v) = v :=
-        (mvfderiv_apply_eq_mfderiv_apply _ _ _).trans
-          (c.mfderiv_apply_mfderiv_symm_apply (by simp) hs v)
+        c.mvfderiv_apply_mfderiv_symm_apply (by simp) hs v
       refine (SmoothForm.eval₂_mpullback_mfderiv_of_comp_eventuallyEq f.contMDiff σ hd .rfl
         a b).symm.trans ?_
       rw [hc (c.symm s) (c.map_target hs), hinv, hinv]
