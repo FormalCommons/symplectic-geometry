@@ -2326,8 +2326,8 @@ containing `ι '' closedBall 0 1`:
     of the manifold lemma of the same name in
     `Geometry/Manifold/Complex/LeviForm.lean`,
     `(leviForm (g ∘ Ψ) p v v).re = g₁ * (leviForm Ψ p v v).re + g₂ / 4 * Q v`.
-    Its proof is that of the manifold lemma, from Tau Ceti's
-    `leviForm_scalar_comp_apply` and `StrongDual.extendRCLike_apply`.
+    It follows from `re_leviForm_apply` and Tau Ceti's
+    `fderiv_fderiv_scalar_comp_apply`, and gives the manifold lemma.
   - `TauCeti.mul_mul_norm_sq_le_re_leviForm_scalar_comp`: if
     `0 ≤ g₁`, `K * g₁ ≤ g₂` and
     `∀ v, μ * ‖v‖ ^ 2 ≤ (leviForm Ψ p v v).re + K / 4 * Q v`, then
