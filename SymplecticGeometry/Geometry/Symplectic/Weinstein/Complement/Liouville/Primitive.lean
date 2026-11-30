@@ -251,6 +251,57 @@ variable {EB' HB' B' : Type*} [NormedAddCommGroup EB'] [NormedSpace ℝ EB'] [To
   {IB' : ModelWithCorners ℝ EB' HB'} [TopologicalSpace B'] [ChartedSpace HB' B']
   [IsManifold IB' ∞ B'] (f : C^∞⟮IB', B'; IB, B⟯)
 
+omit [IsManifold IB ∞ B] [ContMDiffFiberBundle ∞ Circle P IB (𝓡 1)] [IsManifold IX ∞ X]
+  [IsManifold IB' ∞ B'] in
+/-- Let `e_g y = AssociatedBundle.pullbackContinuousLinearEquiv ℂ g y` and `e_f` the same for
+`f`, and suppose that `(g (j φ), ŝ (j φ)) = (f (π φ), e_f (π φ) (c φ • φ 1))` in the total space
+of `PowerBundle P k` for every frame `φ`, with `c > 0`. Then the unit vector of `ŝ (j ψ)`, taken
+in `PowerBundle (g *ᵖ P) k` and carried back by `e_g`, is the point `e_f (π ψ) (ψ 1)` of the
+same total space. -/
+private theorem totalSpaceMk_inv_norm_smul_eq_frame
+    {j : ManifoldTotalSpace Circle
+      (OrthonormalFrameBundle.Fiber ℂ (PowerModel k) (PowerBundle ((f : B' → B) *ᵖ P) k) ℂ) → X}
+    {c : ManifoldTotalSpace Circle
+      (OrthonormalFrameBundle.Fiber ℂ (PowerModel k) (PowerBundle ((f : B' → B) *ᵖ P) k) ℂ) → ℝ}
+    (hc : ∀ φ, 0 < c φ)
+    (hj : ∀ φ, TotalSpace.mk' (PowerModel k) (g (j φ)) (ŝ (j φ)) =
+      TotalSpace.mk' (PowerModel k) (f ((ManifoldTotalSpace.homeomorph _ _).symm φ).proj)
+        (AssociatedBundle.pullbackContinuousLinearEquiv (G := Circle) (P := P)
+          (F := PowerModel k) ℂ f ((ManifoldTotalSpace.homeomorph _ _).symm φ).proj
+          (c φ • ((ManifoldTotalSpace.homeomorph _ _).symm φ).snd.frame 1)))
+    (ψ : ManifoldTotalSpace Circle
+      (OrthonormalFrameBundle.Fiber ℂ (PowerModel k) (PowerBundle ((f : B' → B) *ᵖ P) k) ℂ)) :
+    TotalSpace.mk' (PowerModel k) (g (j ψ))
+      (AssociatedBundle.pullbackContinuousLinearEquiv (G := Circle) (P := P)
+        (F := PowerModel k) ℂ g (j ψ) (‖(AssociatedBundle.pullbackContinuousLinearEquiv
+          (G := Circle) (P := P) (F := PowerModel k) ℂ g (j ψ)).symm (ŝ (j ψ))‖⁻¹ •
+            (AssociatedBundle.pullbackContinuousLinearEquiv (G := Circle) (P := P)
+              (F := PowerModel k) ℂ g (j ψ)).symm (ŝ (j ψ)))) =
+      TotalSpace.mk' (PowerModel k) (f ((ManifoldTotalSpace.homeomorph _ _).symm ψ).proj)
+        (AssociatedBundle.pullbackContinuousLinearEquiv (G := Circle) (P := P)
+          (F := PowerModel k) ℂ f ((ManifoldTotalSpace.homeomorph _ _).symm ψ).proj
+          (((ManifoldTotalSpace.homeomorph _ _).symm ψ).snd.frame 1)) := by
+  rw [← AssociatedBundle.pullbackContinuousLinearEquiv_symm_inv_norm_smul]
+  refine (congrArg (TotalSpace.mk' (PowerModel k) (g (j ψ)))
+    ((AssociatedBundle.pullbackContinuousLinearEquiv (G := Circle) (P := P) (F := PowerModel k) ℂ
+      g (j ψ)).apply_symm_apply _)).trans ?_
+  -- Two points of the total space that agree also agree after normalization.
+  have hnorm {b b' : B} {v : PowerBundle P k b} {v' : PowerBundle P k b'}
+      (h : TotalSpace.mk' (PowerModel k) b v = TotalSpace.mk' (PowerModel k) b' v') :
+      TotalSpace.mk' (PowerModel k) b (‖v‖⁻¹ • v) =
+        TotalSpace.mk' (PowerModel k) b' (‖v'‖⁻¹ • v') := by
+    obtain ⟨rfl, hv⟩ := TotalSpace.mk.inj h
+    cases hv
+    rfl
+  refine (hnorm (hj ψ)).trans (congrArg (TotalSpace.mk' (PowerModel k) _) ?_)
+  rw [AssociatedBundle.norm_pullbackContinuousLinearEquiv]
+  -- `map_real_smul` scales in the fibre of `f *ᵖ PowerBundle P k`, the goal in that of
+  -- `PowerBundle P k`; the two scalar actions agree by definition.
+  refine (map_real_smul (AssociatedBundle.pullbackContinuousLinearEquiv (G := Circle) (P := P)
+    (F := PowerModel k) ℂ f _) (ContinuousLinearEquiv.continuous _) _ _).symm.trans ?_
+  rw [smul_smul]
+  simp [norm_smul, abs_of_pos (hc ψ), (hc ψ).ne']
+
 attribute [local instance] Bundle.contMDiffFiberBundle_circleFiber in
 /-- **The extended primitive on a slice of frames.** Let `g : X → B` be smooth and `ŝ` a smooth
 section of `PowerBundle P k` along `g`, moved into `PowerBundle (g *ᵖ P) k`, and let `f : B' → B`
@@ -300,15 +351,7 @@ theorem zeroSetPrimitive_apply_mfderiv_eq_sphereConnectionForm (hα : IsCircleCo
   rw [sphereConnectionForm_mpullback_pullbackLift_apply k f hα]
   refine congrArg (fun t ↦ -(2 * Real.pi * k)⁻¹ * t) ?_
   rw [connectionCovector_mpullback_pullbackLift_apply_mfderiv k g hjφ hû]
-  -- Two points of the total space that agree also agree after normalization, and their
-  -- products `⟪i v, x⟫` agree.
-  have hnorm {b b' : B} {v : PowerBundle P k b} {v' : PowerBundle P k b'}
-      (h : TotalSpace.mk' (PowerModel k) b v = TotalSpace.mk' (PowerModel k) b' v') :
-      TotalSpace.mk' (PowerModel k) b (‖v‖⁻¹ • v) =
-        TotalSpace.mk' (PowerModel k) b' (‖v'‖⁻¹ • v') := by
-    obtain ⟨rfl, hv⟩ := TotalSpace.mk.inj h
-    cases hv
-    rfl
+  -- Two points of the total space that agree have the same products `⟪i v, x⟫`.
   have hinner {b b' : B} {v x : PowerBundle P k b} {v' x' : PowerBundle P k b'}
       (hv : TotalSpace.mk' (PowerModel k) b v = TotalSpace.mk' (PowerModel k) b' v')
       (hx : TotalSpace.mk' (PowerModel k) b x = TotalSpace.mk' (PowerModel k) b' x') :
@@ -317,37 +360,9 @@ theorem zeroSetPrimitive_apply_mfderiv_eq_sphereConnectionForm (hα : IsCircleCo
     cases hv
     cases eq_of_heq (TotalSpace.mk.inj hx).2
     rfl
-  -- Along `j`, the unit section of `ŝ`, carried to `PowerBundle P k`, is the tautological
-  -- section `ψ ↦ e (π ψ) (ψ 1)`.
-  have hU (ψ : ManifoldTotalSpace Circle
-      (OrthonormalFrameBundle.Fiber ℂ (PowerModel k) (PowerBundle ((f : B' → B) *ᵖ P) k) ℂ)) :
-      TotalSpace.mk' (PowerModel k) (g (j ψ))
-        (AssociatedBundle.pullbackContinuousLinearEquiv (G := Circle) (P := P)
-          (F := PowerModel k) ℂ g (j ψ) (‖(AssociatedBundle.pullbackContinuousLinearEquiv
-            (G := Circle) (P := P) (F := PowerModel k) ℂ g (j ψ)).symm (ŝ (j ψ))‖⁻¹ •
-              (AssociatedBundle.pullbackContinuousLinearEquiv (G := Circle) (P := P)
-                (F := PowerModel k) ℂ g (j ψ)).symm (ŝ (j ψ)))) =
-        TotalSpace.mk' (PowerModel k) (f ((ManifoldTotalSpace.homeomorph _ _).symm ψ).proj)
-          (AssociatedBundle.pullbackContinuousLinearEquiv (G := Circle) (P := P)
-            (F := PowerModel k) ℂ f ((ManifoldTotalSpace.homeomorph _ _).symm ψ).proj
-            (((ManifoldTotalSpace.homeomorph _ _).symm ψ).snd.frame 1)) := by
-    refine Eq.trans ?_ ((hnorm (hj ψ)).trans ?_)
-    · exact congrArg (TotalSpace.mk' (PowerModel k) (g (j ψ)))
-        ((congrArg (AssociatedBundle.pullbackContinuousLinearEquiv (G := Circle) (P := P)
-          (F := PowerModel k) ℂ g (j ψ))
-            (pullbackContinuousLinearEquiv_symm_inv_norm_smul k g (j ψ) (ŝ (j ψ))).symm).trans
-          (ContinuousLinearEquiv.apply_symm_apply _ _))
-    · refine congrArg (TotalSpace.mk' (PowerModel k) _) ?_
-      have hn : ‖(AssociatedBundle.pullbackContinuousLinearEquiv (G := Circle) (P := P)
-          (F := PowerModel k) ℂ f ((ManifoldTotalSpace.homeomorph _ _).symm ψ).proj
-          (c ψ • ((ManifoldTotalSpace.homeomorph _ _).symm ψ).snd.frame 1) :
-            PowerBundle P k _)‖ = c ψ := by
-        simp [norm_smul, abs_of_pos (hc ψ)]
-      -- The goal reads the fibre at `f (π ψ)` as one of `f *ᵖ PowerBundle P k`, and `hn` as one
-      -- of `PowerBundle P k`, so `rw` does not see the norm in it.
-      erw [hn, map_real_smul _ (ContinuousLinearEquiv.continuous _), smul_smul,
-        inv_mul_cancel₀ (hc ψ).ne', one_smul]
+  have hU := totalSpaceMk_inv_norm_smul_eq_frame g f hc hj
   exact hinner (hU φ) (CovariantDerivative.totalSpaceMk_alongMap_congr (powerConnection α k) hU φ w)
+
 end Pullback
 
 variable [CompleteSpace EB] [IB.Boundaryless]

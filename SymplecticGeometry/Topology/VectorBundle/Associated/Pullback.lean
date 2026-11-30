@@ -7,6 +7,7 @@ module
 
 public import TauCeti.Topology.VectorBundle.Associated.Metric
 public import TauCeti.Topology.FiberBundle.Associated.Pullback
+public import TauCeti.Topology.VectorBundle.Associated.Pullback
 
 /-!
 # The pull-back comparison of associated bundles is isometric
@@ -19,12 +20,19 @@ the inner product of `F` in every frame (`TauCeti.AssociatedBundle.inner_mk`), s
 preserves norms, and inner products for every field of scalars `𝕜` of an inner product on `F`
 that the action preserves. With Tau Ceti's
 `TauCeti.AssociatedBundle.pullbackContinuousLinearEquiv_apply`,
-`simp` gives the same for the continuous linear form of the comparison.
+`simp` gives the same for the continuous linear form of the comparison. The norm of its image
+is stated here in the fibre of `AssociatedBundle G P F` at `f b`, where `rw` can use it, and
+also for its inverse; the inverse then commutes with normalization.
 
 ## Main results
 
 * `TauCeti.AssociatedBundle.inner_pullbackEquiv`, `TauCeti.AssociatedBundle.norm_pullbackEquiv`:
   the comparison preserves the inner product and the norm of the fibres.
+* `TauCeti.AssociatedBundle.norm_pullbackContinuousLinearEquiv`,
+  `TauCeti.AssociatedBundle.norm_pullbackContinuousLinearEquiv_symm`: the continuous linear form
+  of the comparison and its inverse preserve the norm.
+* `TauCeti.AssociatedBundle.pullbackContinuousLinearEquiv_symm_inv_norm_smul`: the inverse of the
+  comparison commutes with normalization `v ↦ ‖v‖⁻¹ • v`.
 
 ## References
 
@@ -73,6 +81,40 @@ theorem norm_pullbackEquiv (b : B') (x : AssociatedBundle G ((f : B' → B) *ᵖ
   obtain ⟨v, rfl⟩ := (mk_bijective (G := G) (F := F) p).surjective x
   rw [pullbackEquiv_mk]
   exact (norm_mk (P := P) (p : P (f b)) v).trans (norm_mk p v).symm
+
+/-- The continuous linear form `pullbackContinuousLinearEquiv 𝕜 f b` of the pull-back
+comparison, from the fibre of `AssociatedBundle G (f *ᵖ P) F` at `b` to that of
+`AssociatedBundle G P F` at `f b`, preserves the norm of the fibres. The norm of the image is
+that of the fibre of `AssociatedBundle G P F` at `f b`, the form in which the image appears in
+that bundle. -/
+theorem norm_pullbackContinuousLinearEquiv (b : B')
+    (x : AssociatedBundle G ((f : B' → B) *ᵖ P) F b) :
+    @Norm.norm (AssociatedBundle G P F (f b)) _ (pullbackContinuousLinearEquiv 𝕜 f b x) = ‖x‖ := by
+  rw [pullbackContinuousLinearEquiv_apply]
+  exact norm_pullbackEquiv f b x
+
+/-- The inverse of the pull-back comparison `pullbackContinuousLinearEquiv 𝕜 f b`, from the
+fibre of `AssociatedBundle G P F` at `f b` to that of `AssociatedBundle G (f *ᵖ P) F` at `b`,
+preserves the norm of the fibres. -/
+@[simp]
+theorem norm_pullbackContinuousLinearEquiv_symm (b : B') (v : AssociatedBundle G P F (f b)) :
+    ‖(pullbackContinuousLinearEquiv (G := G) (P := P) (F := F) 𝕜 f b).symm v‖ = ‖v‖ := by
+  set e := pullbackContinuousLinearEquiv (G := G) (P := P) (F := F) 𝕜 f b
+  conv_rhs => rw [← e.apply_symm_apply v]
+  exact (norm_pullbackContinuousLinearEquiv f b _).symm
+
+variable [NormedSpace ℝ F]
+
+/-- The inverse `e⁻¹` of the pull-back comparison `e = pullbackContinuousLinearEquiv 𝕜 f b`
+commutes with normalization: `e⁻¹ (‖v‖⁻¹ • v) = ‖e⁻¹ v‖⁻¹ • e⁻¹ v` for `v` in the fibre of
+`AssociatedBundle G P F` at `f b`. -/
+theorem pullbackContinuousLinearEquiv_symm_inv_norm_smul (b : B')
+    (v : AssociatedBundle G P F (f b)) :
+    (pullbackContinuousLinearEquiv (G := G) (P := P) (F := F) 𝕜 f b).symm (‖v‖⁻¹ • v) =
+      ‖(pullbackContinuousLinearEquiv (G := G) (P := P) (F := F) 𝕜 f b).symm v‖⁻¹ •
+        (pullbackContinuousLinearEquiv (G := G) (P := P) (F := F) 𝕜 f b).symm v := by
+  rw [norm_pullbackContinuousLinearEquiv_symm]
+  exact map_real_smul _ (ContinuousLinearEquiv.continuous _) _ _
 
 end TauCeti.AssociatedBundle
 
