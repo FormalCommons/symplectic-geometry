@@ -16,6 +16,7 @@ public import TauCeti.Geometry.Symplectic.Restrict
 public import TauCeti.LinearAlgebra.Complex.LinearPart
 public import TauCeti.LinearAlgebra.Orientation.Exact.Basic
 public import SymplecticGeometry.LinearAlgebra.Complex.DominantLinearPart.AlmostComplex
+import SymplecticGeometry.Analysis.Normed.Operator.LinearIsometryEquiv
 import SymplecticGeometry.Topology.Algebra.Module.ComplexSmulI
 import SymplecticGeometry.Geometry.Symplectic.Orientation
 import SymplecticGeometry.LinearAlgebra.Complex.LinearPart
@@ -376,13 +377,15 @@ private theorem exists_norm_complexAntilinearPart_comp_lt (hW : finrank ℂ W = 
     complexLinearPartContinuousLinearMap_smulIEquiv_apply, LinearMap.coe_toContinuousLinearMap] at h
   obtain ⟨e⟩ := nonempty_linearIsometryEquiv_of_finrank_eq_one hW
   set φ := e.symm
-  set ψ : W →ₗᵢ[ℝ] ℂ := ⟨φ.toLinearEquiv.restrictScalars ℝ, φ.norm_map⟩
+  set ψ : W →ₗᵢ[ℝ] ℂ := (φ.restrictScalars ℝ).toLinearIsometry
   have hψ : IsComplexLinear (AlmostComplexStructure.ofComplexModule W).toLinearMap
       (AlmostComplexStructure.ofComplexModule ℂ).toLinearMap ψ.toLinearMap :=
     isComplexLinear_of_apply fun w ↦ by
       simp [ψ, AlmostComplexStructure.ofComplexModule_apply]
+  have hψφ : ψ.toLinearMap = (φ.toLinearEquiv.restrictScalars ℝ : W →ₗ[ℝ] ℂ) :=
+    LinearMap.ext fun w ↦ by simp [ψ]
   refine ⟨φ, ?_⟩
-  rw [hψ.complexLinearPart_comp, hψ.complexAntilinearPart_comp,
+  rw [← hψφ, hψ.complexLinearPart_comp, hψ.complexAntilinearPart_comp,
     LinearMap.norm_toContinuousLinearMap_linearIsometry_comp,
     LinearMap.norm_toContinuousLinearMap_linearIsometry_comp]
   exact h
