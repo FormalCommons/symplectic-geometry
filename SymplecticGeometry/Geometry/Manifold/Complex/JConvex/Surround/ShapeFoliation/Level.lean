@@ -91,6 +91,10 @@ leaf through a point is found by `SymplecticGeometry.existsUnique_cylinderLeaf_s
 antitonicity in `u` come from `T`, through `ρ u 0 ^ 2 = T u 0`
 (`SymplecticGeometry.continuousOn_cylinderLeaf_sq`,
 `SymplecticGeometry.strictAntiOn_cylinderLeaf_sq`).
+`SymplecticGeometry.strictAntiOn_cylinderLeaf_sq_of_deriv_neg` and
+`SymplecticGeometry.existsUnique_cylinderLeaf_sq_eq_of_deriv_neg` state both for positive
+leaves with `∂ρ/∂u < 0` off the axis, `ρ u 0 ^ 2 = T u 0` and `∂T/∂u < 0`: the signs of the
+derivatives give the continuity and the strict antitonicity.
 
 ## References
 
@@ -742,6 +746,38 @@ theorem existsUnique_cylinderLeaf_sq_eq {ρ : ℝ → ℝ → ℝ} {s t v w : �
     ((continuousOn_cylinderLeaf_sq hs hρ hρT hT).mono hsub) ht
   exact ⟨u, ⟨hu, rfl⟩, fun u' hu' ↦
     (strictAntiOn_cylinderLeaf_sq hs hpos hantiρ hρT hantiT).injOn (hsub hu'.1) (hsub hu) hu'.2⟩
+
+/-- The squared leaves `u ↦ ρ u √s ^ 2`, at a height `s ≥ 0`, of leaves `r = ρ u R` that are
+positive with `∂ρ/∂u < 0` at `R > 0`, and have `ρ u 0 ^ 2 = T u 0` with `∂T/∂u < 0`, are
+strictly antitone in `u`. -/
+theorem strictAntiOn_cylinderLeaf_sq_of_deriv_neg {ρ : ℝ → ℝ → ℝ} {s : ℝ}
+    (hpos : ∀ u ∈ Icc u₀ u₂, ∀ R, 0 < R → 0 < ρ u R)
+    (hρu : ∀ u ∈ Icc u₀ u₂, ∀ R, 0 < R → deriv (fun u' ↦ ρ u' R) u < 0)
+    (hρT : ∀ u ∈ Icc u₀ u₂, ρ u 0 ^ 2 = T u 0)
+    (hTu : ∀ u ∈ Icc u₀ u₂, deriv (fun u' ↦ T u' 0) u < 0) (hs : 0 ≤ s) :
+    StrictAntiOn (fun u ↦ ρ u √s ^ 2) (Icc u₀ u₂) :=
+  strictAntiOn_cylinderLeaf_sq hs hpos
+    (fun R hR ↦ StrictAntiOn.of_forall_deriv_neg (convex_Icc _ _) fun u hu ↦ hρu u hu R hR)
+    hρT (StrictAntiOn.of_forall_deriv_neg (convex_Icc _ _) hTu)
+
+/-- **The leaf through a point between two leaves**, for leaves as in
+`SymplecticGeometry.strictAntiOn_cylinderLeaf_sq_of_deriv_neg`: at a height `s ≥ 0`, every `t`
+with `ρ w √s ^ 2 ≤ t ≤ ρ v √s ^ 2` for labels `u₀ ≤ v ≤ w ≤ u₂` is `ρ u √s ^ 2` for exactly one
+label `u ∈ Icc v w`. -/
+theorem existsUnique_cylinderLeaf_sq_eq_of_deriv_neg {ρ : ℝ → ℝ → ℝ} {s t v w : ℝ}
+    (hpos : ∀ u ∈ Icc u₀ u₂, ∀ R, 0 < R → 0 < ρ u R)
+    (hρu : ∀ u ∈ Icc u₀ u₂, ∀ R, 0 < R → deriv (fun u' ↦ ρ u' R) u < 0)
+    (hρT : ∀ u ∈ Icc u₀ u₂, ρ u 0 ^ 2 = T u 0)
+    (hTu : ∀ u ∈ Icc u₀ u₂, deriv (fun u' ↦ T u' 0) u < 0) (hv : u₀ ≤ v) (hw : w ≤ u₂)
+    (hvw : v ≤ w) (hs : 0 ≤ s) (ht : t ∈ Icc (ρ w √s ^ 2) (ρ v √s ^ 2)) :
+    ∃! u, u ∈ Icc v w ∧ ρ u √s ^ 2 = t :=
+  existsUnique_cylinderLeaf_sq_eq hs
+    (fun R hR u hu ↦ (differentiableAt_of_deriv_ne_zero
+      (hρu u hu R hR).ne).continuousAt.continuousWithinAt) hpos
+    (fun R hR ↦ StrictAntiOn.of_forall_deriv_neg (convex_Icc _ _) fun u hu ↦ hρu u hu R hR) hρT
+    (fun u hu ↦ (differentiableAt_of_deriv_ne_zero
+      (hTu u hu).ne).continuousAt.continuousWithinAt)
+    (StrictAntiOn.of_forall_deriv_neg (convex_Icc _ _) hTu) hv hw hvw ht
 
 /-- **One level function for leaves over `R` that reach the axis.** Let `ρ : ℝ → ℝ → ℝ` be smooth
 in `(u, R)` on `Icc u₀ u₂ ×ˢ Ioi 0`, each curve `r = ρ u R` satisfying the criterion over `R`
