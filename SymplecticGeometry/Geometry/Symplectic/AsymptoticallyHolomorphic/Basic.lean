@@ -227,6 +227,16 @@ theorem modelDelWith_chartPushforward_zero {k : ℕ} (hk : k₀ ≤ k) (x : M)
       modelDel f 0 := by
   rw [modelDelWith_def, modelDel_def, modelDelWith_def, D.chartPushforward_zero_eq hk x]
 
+omit [∀ x, MulAction Circleᵐᵒᵖ (P x)] [PrincipalBundle Circle P] in
+/-- At the centre of the chart at `x` the structure pushed forward by the chart is `J₀`, so for
+`k₀ ≤ k` the flat `∂` for it agrees there with the flat `∂` for `J₀`
+(`SymplecticGeometry.flatDel`). -/
+theorem flatDelWith_chartPushforward_zero {k : ℕ} (hk : k₀ ≤ k) (x : M)
+    (f : StdSpace ι → ℂ) :
+    flatDelWith (J.chartPushforward (D.chart k x).toOpenPartialHomeomorph) f 0 =
+      flatDel f 0 := by
+  rw [flatDelWith_def, D.chartPushforward_zero_eq hk x, flatDel_eq]
+
 /-! ### Asymptotically holomorphic sequences -/
 
 /-- A sequence `s` of sections, `s k` of `PowerBundle P k`, is **asymptotically holomorphic**

@@ -273,6 +273,13 @@ theorem frame_normalizedFrame_apply_of_norm_eq_one {x : B} {v : E x} (hv : ‖v�
   rw [frame_normalizedFrame_apply (norm_ne_zero_iff.1 (by simp [hv])), hv]
   simp
 
+/-- A unitary frame `φ` is the normalization of its unit vector `φ 1`. -/
+@[simp]
+theorem normalizedFrame_frame_one {x : B} (φ : Fiber ℂ F E ℂ x) :
+    normalizedFrame (F := F) (φ.frame 1) = φ :=
+  Fiber.ext <| LinearIsometryEquiv.ext fun z ↦ by
+    rw [frame_normalizedFrame_apply_of_norm_eq_one (by simp), ← map_eq_smul_map_one]
+
 /-- The total space of the unitary frame bundle of a complex line bundle is homeomorphic to its
 unit vectors: a frame `φ : ℂ ≃ₗᵢ[ℂ] E x` goes to the unit vector `φ 1`. -/
 def circleBundleHomeomorph :
@@ -283,8 +290,7 @@ def circleBundleHomeomorph :
     -- `simp` does not rewrite `val_mk` under the dependent `TotalSpace.mk`.
     dsimp only
     rw [UnitVectors.val_mk]
-    refine TotalSpace.ext rfl (heq_of_eq (Fiber.ext (LinearIsometryEquiv.ext fun z ↦ ?_)))
-    rw [frame_normalizedFrame_apply_of_norm_eq_one (by simp), ← map_eq_smul_map_one]
+    exact TotalSpace.ext rfl (heq_of_eq (normalizedFrame_frame_one φ.snd))
   right_inv p := UnitVectors.ext <| by
     rw [UnitVectors.val_mk, frame_normalizedFrame_apply_of_norm_eq_one p.norm_val, one_smul]
   continuous_toFun :=
