@@ -48,13 +48,6 @@ Gaussian (`RescaledUnitaryCharts.reading_affinePeakSection`).
   most `δ`. Near each centre of `T` the corrected section has transversality quantity at least
   `ε / 4 - C₂ * δ * exp (-c₂ * R ^ 2)`, and at every point the quantity drops by at most `C₁ * δ`.
   Its hypotheses are global bounds on the `2`-jet of `s` and the `1`-jet of `∂̄ s`.
-* `SymplecticGeometry.exists_forall_le_sub_sum_of_forall_le_sub`: the argument of one colour for
-  any pointwise quantity `Q` that is stable under small corrections. If each centre of `T` can be
-  corrected on its own so that `Q` is at least `ε` near it, the other centres of `T` contribute
-  at most `τ` near each centre and all of `T` at most `e` everywhere, then correcting at all of
-  `T` at once leaves `Q ≥ ε - C * τ` near each centre and lowers `Q` by at most `C * e`.
-  `exists_correction_of_separated` and its counterparts for pairs of sections and for `∂ s` are
-  proved from it.
 * `SymplecticGeometry.exists_coloring_iteration_constants`: the choice of the separation `R`,
   the sizes `δ j` and the lower bounds `b j` that make the iteration work when a correction of
   size `δ` gives `δ / log (1 / δ) ^ p / 4 - C₂ * δ * exp (-c₂ * R ^ 2)` and costs `C₁ * δ`,
@@ -83,8 +76,9 @@ other centres are at rescaled distance at least `R - 2` and form a Gaussian tail
 (`exists_jetNorm_sum_erase_le_of_forall_jetNorm_le`, in `CentreSum.lean`), and at every point
 the whole sum has `1`-jet norm `O(δ)`.
 Both effects on the transversality quantity are bounded by
-`abs_transversalityQuantity_add_sub_le_jetNorm`, and `exists_forall_le_sub_sum_of_forall_le_sub`
-combines the three bounds.
+`abs_transversalityQuantity_add_sub_le_jetNorm`, and the step of one colour
+`exists_forall_le_sub_sum_of_forall_le_sub` (`ColoringInduction.lean`) combines the three
+bounds.
 
 For the milestone, `exists_separated_chart_cover_coloring` gives, for each large `k`, a finite
 set `S` of centres whose closed unit chart balls cover `M`, with polynomial counting, and for
@@ -288,45 +282,6 @@ theorem exists_coloring_iteration_constants (p m : ℕ) (C₁ C₂ : ℝ) {δ₀
     refine div_pow_div_eight_le p (hδ j).1.le (hL j) (hRL _ (by linarith [hL j]) ?_)
     rw [hLu]
     exact add_le_mul_pow_of_lt_mul_pow hK hlogA hR hj
-
-/-- **Correcting one colour of centres at once.** Let `T` be a finite set of centres, let
-`f x w` be the correction at the centre `x` with coefficient `w`, let `Q v y` be a real quantity
-of `v` at the point `y`, to be bounded below on a region `K x` around each centre, and let
-`N v y` measure the size of `v` at `y`. Let `G y` be the regularity at `y` under which `Q` is
-stable: `Q (a - t) y ≥ Q a y - C * N t y` for `a` and `t` regular at `y`, with `C ≥ 0`.
-Suppose that `s` is regular everywhere, that `s - f x w` is regular on `K x` when `‖w‖ ≤ δ`, and
-that every sum of corrections over a subset of `T`, with coefficients of norm at most `δ`, is
-regular everywhere. Suppose that for every `x` some `w` of norm at most `δ` makes
-`Q (s - f x w)` at least `ε` on `K x`, and that for coefficients of norm at most `δ` the
-corrections at the other centres of `T` have size at most `τ` on the region of each centre of
-`T`, and the corrections at all of `T` have size at most `e` everywhere. Then some coefficients
-`w` of norm at most `δ` make `Q (s - Σ_{x ∈ T} f x (w x))` at least `ε - C * τ` on the region of
-every centre of `T`, and at least `Q s y - C * e` at every point `y`. -/
-theorem exists_forall_le_sub_sum_of_forall_le_sub {X Y V W : Type*} [DecidableEq X]
-    [AddCommGroup V] [Norm W] (f : X → W → V) (Q N : V → Y → ℝ) (G : Y → V → Prop)
-    (K : X → Set Y) {T : Finset X} {s : V} {C δ ε τ e : ℝ} (hC : 0 ≤ C)
-    (hstab : ∀ y a t, G y a → G y t → Q a y - C * N t y ≤ Q (a - t) y)
-    (hs : ∀ y, G y s) (hsf : ∀ x w, ‖w‖ ≤ δ → ∀ y ∈ K x, G y (s - f x w))
-    (hsum : ∀ U ⊆ T, ∀ w : X → W, (∀ x, ‖w x‖ ≤ δ) → ∀ y, G y (∑ x ∈ U, f x (w x)))
-    (hloc : ∀ x, ∃ w, ‖w‖ ≤ δ ∧ ∀ y ∈ K x, ε ≤ Q (s - f x w) y)
-    (htail : ∀ w : X → W, (∀ x, ‖w x‖ ≤ δ) → ∀ x ∈ T, ∀ y ∈ K x,
-      N (∑ x' ∈ T.erase x, f x' (w x')) y ≤ τ)
-    (hall : ∀ w : X → W, (∀ x, ‖w x‖ ≤ δ) → ∀ y, N (∑ x ∈ T, f x (w x)) y ≤ e) :
-    ∃ w : X → W, (∀ x, ‖w x‖ ≤ δ) ∧
-      (∀ x ∈ T, ∀ y ∈ K x, ε - C * τ ≤ Q (s - ∑ x' ∈ T, f x' (w x')) y) ∧
-      ∀ y, Q s y - C * e ≤ Q (s - ∑ x ∈ T, f x (w x)) y := by
-  choose w hw hwQ using hloc
-  refine ⟨w, hw, fun x hx y hy ↦ ?_, fun y ↦ ?_⟩
-  · have heq : s - ∑ x' ∈ T, f x' (w x') =
-        (s - f x (w x)) - ∑ x' ∈ T.erase x, f x' (w x') := by
-      rw [← Finset.add_sum_erase T _ hx]
-      abel
-    rw [heq]
-    have := mul_le_mul_of_nonneg_left (htail w hw x hx y hy) hC
-    linarith [hwQ x y hy, hstab y _ _ (hsf x (w x) (hw x) y hy)
-      (hsum (T.erase x) (Finset.erase_subset _ _) w hw y)]
-  · have := mul_le_mul_of_nonneg_left (hall w hw y) hC
-    linarith [hstab y _ _ (hs y) (hsum T subset_rfl w hw y)]
 
 /-- The bounds in `k` of a local correction. Let `0 < δ < 1`, let `p` be an exponent and
 `ρ₀ > 0`. Then for all large natural numbers `k`: `C * k ^ (-1 / 2) ≤ δ / log (1 / δ) ^ p`,
@@ -580,8 +535,8 @@ variable [RiemannianBundle (fun x : M ↦ TangentSpace I x)]
 colour `j` is corrected with coefficients of size `δ j`, by `hcorr`, which is the conclusion of
 `exists_correction_of_separated` for `δ j`, and the lower bound `b j` holds near the centres of
 the colours below `j`. It is `exists_forall_le_sub_sum_of_coloring` for the corrections
-`D.affinePeakSection k x w`, starting from `0`, the transversality quantity and the sets of
-centres at pairwise rescaled distance at least `R`. -/
+`D.affinePeakSection k x w`, starting from `0`, the transversality quantity and the relation
+of rescaled distance at least `R`. -/
 private theorem exists_forall_le_transversalityQuantity_of_coloring [∀ y, Nonempty (P y)]
     {k : ℕ} {S : Finset M}
     {N : ℕ} (c : M → Fin N) {B C₁ C₂ c₂ R : ℝ} {p : ℕ} {b δ : ℕ → ℝ}
@@ -614,9 +569,9 @@ private theorem exists_forall_le_transversalityQuantity_of_coloring [∀ y, None
   classical
   obtain ⟨w, hw, hlow⟩ := exists_forall_le_sub_sum_of_coloring (D.affinePeakSection k)
     (transversalityQuantity J α k) (fun x ↦ (D.chart k x).symm '' closedBall 0 1)
-    (fun T ↦ ∀ x ∈ T, ∀ x' ∈ T, x ≠ x' → R ≤ rescaledDist I k x x') c (u₀ := 0)
+    (fun x x' ↦ R ≤ rescaledDist I k x x') c (u₀ := 0)
     (e := fun j ↦ C₁ * δ j) hδ0 (fun j _ ↦ hold j) hnew
-    (fun j _ ↦ Finset.forall_mem_filter_val_eq_of_forall_eq hsep j)
+    hsep
     (fun j hj T hT hsepT U hUS w hw ↦ by
       rw [zero_sub]
       obtain ⟨w', hw', hT', hall⟩ := hcorr j hj T hT hsepT _
