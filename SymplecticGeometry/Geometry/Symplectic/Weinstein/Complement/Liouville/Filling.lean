@@ -43,13 +43,10 @@ not vanish on the level, and `c` is a regular value of `F`.
 For any such `F`, regular value `c` and radius `ε > 0`, with `dim M = n + 1`, the slice `r = ε`
 in `polarQuotientOpens` and the level `{F = c}` its image, the boundary of the sublevel
 `{F ≤ c}` (Tau Ceti's `TauCeti.boundary_scalarRegularSublevel`) is diffeomorphic to the circle
-bundle `S` by `φ ↦ Ψ (discBundlePolar (φ, ε))`. The map is smooth because its composite with the
-inclusion of the boundary into the complement is
-(`TauCeti.contMDiff_iff_comp_coe_boundary_scalarRegularSublevel`), and it is injective since `Ψ`
-and the polar coordinates `discBundlePolarPartialDiffeomorph` are on their sources. Its inverse
-is the first coordinate of the inverse polar coordinates after `Ψ⁻¹`, after the inclusion of the
-boundary, which is smooth (`TauCeti.isSmoothEmbedding_coe_boundary_scalarRegularSublevel`). This
-follows `SymplecticGeometry.IsStrongFilling.truncationBoundaryDiffeomorph`.
+bundle `S` by `φ ↦ Ψ (discBundlePolar (φ, ε))`. This map parametrizes the level, and it has a
+left inverse, smooth near the level: the first coordinate of the inverse of the polar coordinates
+`discBundlePolarPartialDiffeomorph` followed by `Ψ` (Mathlib's `PartialDiffeomorph.trans`). So
+`TauCeti.boundaryScalarRegularSublevelDiffeomorphOfLeftInverse` gives the diffeomorphism.
 
 ## Main results
 
@@ -260,17 +257,6 @@ variable [I.Boundaryless] {n : ℕ} (hn : Module.finrank ℝ E = n + 1)
   (hεS : ∀ φ, (φ, ε) ∈ polarQuotientOpens Ψ hs h0)
   (hlevel : ∀ x, F x = c ↔ ∃ φ, Ψ (discBundlePolar ((f : B → M) *ᵖ P) k (φ, ε)) = x)
 
-/-- The point `Ψ (discBundlePolar (φ, ε))` of the boundary of the sublevel `{F ≤ c}`, for `F`
-with level `{F = c}` the image of the slice `r = ε`. -/
-private def sliceBoundaryPoint
-    (φ : ManifoldTotalSpace Circle (Fiber ℂ (PowerModel k) (PowerBundle ((f : B → M) *ᵖ P) k) ℂ)) :
-    letI := scalarRegularSublevelChartedSpace (hF.of_le (by simp)) hc hn
-    (𝓡∂ (n + 1)).boundary {x | F x ≤ c} :=
-  letI := scalarRegularSublevelChartedSpace (hF.of_le (by simp)) hc hn
-  have hx := (hlevel ⟨tubePolarMap Ψ hs h0 ⟨(φ, ε), hεS φ⟩,
-    tubePolarMap_mem_nonzeroOpens hs h0 (p := ⟨(φ, ε), hεS φ⟩) hε.ne'⟩).2 ⟨φ, rfl⟩
-  ⟨⟨_, hx.le⟩, by rw [boundary_scalarRegularSublevel hc hn (by simp) hF]; exact hx⟩
-
 /-- **The boundary of the region outside a thin tube is the circle bundle.** Let `F` be a smooth
 function on the complement `nonzeroOpens hs` of the zero set of `s`, with `c` a regular value and
 `dim E = n + 1`, and `ε > 0` such that the slice `r = ε` of `S × ℝ` lies in
@@ -283,59 +269,36 @@ def tubeSliceDiffeomorph :
     letI := scalarRegularSublevelChartedSpace (hF.of_le (by simp)) hc hn
     ManifoldTotalSpace Circle (Fiber ℂ (PowerModel k) (PowerBundle ((f : B → M) *ᵖ P) k) ℂ)
       ≃ₘ⟮IB.prod (𝓡 1), 𝓡 n⟯ (𝓡∂ (n + 1)).boundary {x | F x ≤ c} :=
-  letI := scalarRegularSublevelChartedSpace (hF.of_le (by simp)) hc hn
-  let g := sliceBoundaryPoint f hn hs h0 hF hc hε hεS hlevel
   let D := discBundlePolarPartialDiffeomorph IB ((f : B → M) *ᵖ P) k
-  -- The slice `r = ε` lies in the source of the polar coordinates `D`, and `D` maps it into the
-  -- source of `Ψ`.
-  have hD (φ) : (φ, ε) ∈ D.source := by
-    simpa [D] using ⟨hε, (mem_polarQuotientOpens.1 (hεS φ)).1⟩
-  have hΨ (φ) : D (φ, ε) ∈ Ψ.source := by
-    simpa [D] using (mem_polarQuotientOpens.1 (hεS φ)).2.1
-  have hg (φ) : (((g φ : {x | F x ≤ c}) : nonzeroOpens hs) : M) = Ψ (D (φ, ε)) := by
-    simp [g, D, sliceBoundaryPoint]
-  have hbij : Function.Bijective g := by
-    refine ⟨fun φ ψ hφψ ↦ ?_, fun z ↦ ?_⟩
-    · have h1 : Ψ (D (φ, ε)) = Ψ (D (ψ, ε)) := by
-        rw [← hg, ← hg, hφψ]
-      exact congrArg Prod.fst
-        (D.toPartialEquiv.injOn (hD φ) (hD ψ) (Ψ.toPartialEquiv.injOn (hΨ φ) (hΨ ψ) h1))
-    · have hz : F z = c := (boundary_scalarRegularSublevel hc hn (by simp) hF).le z.property
-      obtain ⟨φ, hφ⟩ := (hlevel _).1 hz
-      refine ⟨φ, Subtype.ext (Subtype.ext (Subtype.ext ?_))⟩
-      rw [hg, ← hφ]
-      simp [D]
-  let e := Equiv.ofBijective g hbij
-  have he (φ) : (((e φ : {x | F x ≤ c}) : nonzeroOpens hs) : M) = Ψ (D (φ, ε)) := by
-    simp [e, hg]
-  -- `Ψ⁻¹` sends the point `e z = Ψ (D (z, ε))` back to `D (z, ε)`.
-  have hΨD (z) : Ψ.symm (((e z : {x | F x ≤ c}) : nonzeroOpens hs) : M) = D (z, ε) :=
-    (congrArg Ψ.symm (he z)).trans (Ψ.toPartialEquiv.left_inv (hΨ z))
-  { toEquiv := e
-    contMDiff_toFun := by
-      refine (contMDiff_iff_comp_coe_boundary_scalarRegularSublevel hc hn (by simp) hF
-        le_rfl).2 ?_
-      refine (ContMDiff.subtypeVal_comp_iff (nonzeroOpens hs) _).1 ?_
-      exact (tubePolarMap Ψ hs h0).contMDiff.comp
-        ((ContMDiff.subtypeVal_comp_iff (polarQuotientOpens Ψ hs h0)
-          fun φ ↦ ⟨(φ, ε), hεS φ⟩).1
-          (contMDiff_id.prodMk contMDiff_const))
-    contMDiff_invFun := by
-      have hι := contMDiff_subtypeVal.comp
-        (isSmoothEmbedding_coe_boundary_scalarRegularSublevel hc hn (by simp) hF).contMDiff
-      have key := contMDiff_fst.comp (D.symm.contMDiffOn.comp_contMDiff
-        (Ψ.symm.contMDiffOn.comp_contMDiff hι fun z ↦ by
-          obtain ⟨φ, rfl⟩ := e.surjective z
-          simp only [Function.comp_apply, he]
-          exact Ψ.toPartialEquiv.map_source (hΨ φ)) fun z ↦ by
-          obtain ⟨φ, rfl⟩ := e.surjective z
-          simp only [Function.comp_apply, hΨD]
-          exact D.toPartialEquiv.map_source (hD φ))
-      convert key using 1
-      funext z
-      obtain ⟨φ, rfl⟩ := e.surjective z
-      simp only [Function.comp_apply, e.symm_apply_apply, hΨD]
-      exact (congrArg Prod.fst (D.toPartialEquiv.left_inv (hD φ))).symm }
+  -- The polar coordinates followed by `Ψ`.
+  let T := D.trans Ψ
+  let g (φ) : nonzeroOpens hs := ⟨tubePolarMap Ψ hs h0 ⟨(φ, ε), hεS φ⟩,
+    tubePolarMap_mem_nonzeroOpens hs h0 (p := ⟨(φ, ε), hεS φ⟩) hε.ne'⟩
+  -- The slice `r = ε` lies in the source of `D`, which maps it into the source of `Ψ`, so it
+  -- lies in the source of `T`.
+  have hT (φ) : (φ, ε) ∈ T.source := by
+    have hD : (φ, ε) ∈ D.source := by
+      simpa [D] using ⟨hε, (mem_polarQuotientOpens.1 (hεS φ)).1⟩
+    have hΨ : D (φ, ε) ∈ Ψ.source := by
+      simpa [D] using (mem_polarQuotientOpens.1 (hεS φ)).2.1
+    simp only [T, PartialDiffeomorph.trans_toPartialEquiv]
+    exact ⟨hD, hΨ⟩
+  -- Mathlib has no lemma for the values of `PartialDiffeomorph.trans`, so this unfolds `T`.
+  have hgT (φ) : (g φ : M) = T (φ, ε) := by
+    simp only [g, tubePolarMap_apply, ← coe_discBundlePolarPartialDiffeomorph IB]
+    rfl
+  have hg : ContMDiff (IB.prod (𝓡 1)) I ∞ g :=
+    (ContMDiff.subtypeVal_comp_iff (nonzeroOpens hs) _).1 <| (tubePolarMap Ψ hs h0).contMDiff.comp
+      ((ContMDiff.subtypeVal_comp_iff (polarQuotientOpens Ψ hs h0) fun φ ↦ ⟨(φ, ε), hεS φ⟩).1
+        (contMDiff_id.prodMk contMDiff_const))
+  have hlevel' (x) : F x = c ↔ ∃ φ, g φ = x := by
+    simpa only [g, Subtype.ext_iff, tubePolarMap_apply] using hlevel x
+  have hr : ContMDiffOn I (IB.prod (𝓡 1)) ∞ (fun x : nonzeroOpens hs ↦ (T.symm x).1)
+      (range g) :=
+    contMDiff_fst.comp_contMDiffOn (T.symm.contMDiffOn.comp contMDiff_subtypeVal.contMDiffOn
+      (by rintro _ ⟨φ, rfl⟩; rw [mem_preimage, hgT]; exact T.toPartialEquiv.map_source (hT φ)))
+  boundaryScalarRegularSublevelDiffeomorphOfLeftInverse hc hn (by simp) hF hg hlevel' hr
+    fun φ ↦ by simp only [hgT]; exact congrArg Prod.fst (T.toPartialEquiv.left_inv (hT φ))
 
 /-- The diffeomorphism `tubeSliceDiffeomorph` sends a frame `φ` to the point
 `Ψ (discBundlePolar (φ, ε))` of `M`. -/
@@ -344,8 +307,8 @@ theorem coe_tubeSliceDiffeomorph_apply
     (φ : ManifoldTotalSpace Circle (Fiber ℂ (PowerModel k) (PowerBundle ((f : B → M) *ᵖ P) k) ℂ)) :
     letI := scalarRegularSublevelChartedSpace (hF.of_le (by simp)) hc hn
     (((tubeSliceDiffeomorph f hn hs h0 hF hc hε hεS hlevel φ : {x | F x ≤ c}) :
-      nonzeroOpens hs) : M) = Ψ (discBundlePolar ((f : B → M) *ᵖ P) k (φ, ε)) :=
-  (rfl)
+      nonzeroOpens hs) : M) = Ψ (discBundlePolar ((f : B → M) *ᵖ P) k (φ, ε)) := by
+  simp [tubeSliceDiffeomorph, tubePolarMap_apply]
 
 end SliceBoundary
 
