@@ -12,6 +12,7 @@ public import TauCeti.Geometry.Manifold.Complex.Orientation
 public import TauCeti.Geometry.Manifold.Orientation.OpenSubset
 public import TauCeti.Geometry.Manifold.Orientation.Sign
 public import TauCeti.Topology.Algebra.Module.Equiv.RestrictScalars
+import SymplecticGeometry.LinearAlgebra.Complex.Finrank
 import SymplecticGeometry.LinearAlgebra.ComplexStructure.Orientation
 import TauCeti.Geometry.Manifold.LocalDiffeomorph.Basic
 import TauCeti.Geometry.Manifold.LocalDiffeomorph.OpenSubset
@@ -236,7 +237,7 @@ theorem apply_pos_of_isPositiveAt_complexCurveOrientation (h : finrank ℂ E = 1
     simpa only [AlmostComplexStructure.ofComplexModule_apply] using
       (AlmostComplexStructure.ofComplexModule E).linearIndependent_pair hv
   let c : Basis (Fin 2) ℝ E := basisOfLinearIndependentOfCardEqFinrank hli
-    (by rw [Fintype.card_fin, finrank_real_of_complex, h])
+    (by rw [Fintype.card_fin, finrank_real_eq_two_of_finrank_complex_eq_one h])
   have hc : ⇑c = ![v, Complex.I • v] := coe_basisOfLinearIndependentOfCardEqFinrank _ _
   have := hφ.apply_pos (c := c) (by
     rw [orientationAt_complexCurveOrientation]
