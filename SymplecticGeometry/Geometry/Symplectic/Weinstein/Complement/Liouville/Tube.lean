@@ -5,7 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import SymplecticGeometry.Geometry.Symplectic.Fibration.DiscBundle
+public import SymplecticGeometry.Geometry.Symplectic.Fibration.DiscBundle.Basic
 public import TauCeti.Geometry.Symplectic.Manifold.SymplecticMap
 public import SymplecticGeometry.Geometry.Manifold.FiberBundle.Principal.RealChernClass
 public import SymplecticGeometry.Geometry.Manifold.FiberBundle.Associated.Pullback.Basic
@@ -26,7 +26,8 @@ normal bundle is identified with the complex line bundle `L = PowerBundle Q k` o
 for a principal `Circle`-bundle `Q → B` with a connection form `α`, by smooth isomorphisms `N`
 of the normal spaces of `f` with the fibres of `L`. Suppose that `τ = f^* σ` and
 `k F_α = -(2π k) τ`, so that the model form `π^* τ + ω_A` of
-`Geometry/Symplectic/Fibration/DiscBundle.lean` is symplectic on the disc bundle of area `1/k`,
+`Geometry/Symplectic/Fibration/DiscBundle/Basic.lean` is symplectic on the disc bundle of area
+`1/k`,
 and that `N` is oriented: the normal symplectic form of `f` is positive on `(N⁻¹ ℓ, N⁻¹ (i • ℓ))`
 for every nonzero `ℓ`. This file builds the **tube**: a partial diffeomorphism `Φ` from the disc
 bundle to `M` whose source, for nonempty compact `B`, is the part `{‖v‖ < r₀}` of the disc
@@ -160,11 +161,10 @@ theorem exists_partialDiffeomorph_discBundle [Nonempty B] [CompactSpace B] (hk :
   have hP₁ : finrank ℝ (PowerModel k) =
       finrank ℝ (EB × PowerModel k) - finrank ℝ EB := by
     rw [Module.finrank_prod, Nat.add_sub_cancel_left]
-  have hfib (b : B) : finrank ℝ (PowerBundle Q k b) = 2 := by
-    rw [finrank_real_eq_two_mul_finrank_complex, PowerBundle.finrank_eq_one, mul_one]
   have h2 : finrank ℝ N₀ = 2 := by
     obtain ⟨b⟩ := ‹Nonempty B›
-    rw [← f.finrank_normalSpace_eq hn hN₀ b, (N b).toLinearEquiv.finrank_eq, hfib]
+    rw [← f.finrank_normalSpace_eq hn hN₀ b, (N b).toLinearEquiv.finrank_eq,
+      PowerBundle.finrank_real_eq_two]
   -- The normal isomorphisms: `N` followed by the inverse of the identification of the normal
   -- spaces of the zero section with the fibres.
   let D := discBundleZeroSectionNormalEquiv IB Q k
@@ -187,7 +187,7 @@ theorem exists_partialDiffeomorph_discBundle [Nonempty B] [CompactSpace B] (hk :
   have hΨσ : ∀ b v w, 0 < f.symplecticNormalForm hf b hn v w →
       0 < (discBundleZeroSection IB Q k).symplecticNormalForm h₁ b hn (Ψ b v) (Ψ b w) := by
     intro b v w hvw
-    have hfb := hfib b
+    have hfb := PowerBundle.finrank_real_eq_two Q k b
     have : Nontrivial (PowerBundle Q k b) := Module.nontrivial_of_finrank_eq_succ hfb
     obtain ⟨ℓ, hℓ⟩ := exists_ne (0 : PowerBundle Q k b)
     let Bf := ((discBundleZeroSection IB Q k).symplecticNormalForm h₁ b hn).toBilinForm.compl₁₂

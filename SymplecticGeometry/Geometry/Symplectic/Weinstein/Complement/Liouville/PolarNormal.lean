@@ -5,7 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import SymplecticGeometry.Geometry.Symplectic.Fibration.DiscBundle
+public import SymplecticGeometry.Geometry.Symplectic.Fibration.DiscBundle.Basic
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.Prod
 
 /-!
