@@ -31,6 +31,8 @@ diffeomorphism is `Bundle.Trivialization.coordChangeDiffeomorph` for that pair.
 * `Bundle.Trivialization.fiberDiffeomorph_apply` and `Bundle.Trivialization.fiberDiffeomorph_symm`:
   it is `v ↦ (e' (Φ (e⁻¹ (b, v)))).2`, and its inverse is the same construction for `Φ⁻¹`, with
   `e` and `e'` exchanged.
+* `Bundle.Trivialization.fiberDiffeomorph_trans`: the fibre map of a composite `Ψ ∘ Φ` is the
+  composite of the fibre maps, through a trivialization of the middle space.
 * `Bundle.Trivialization.contMDiffOn_snd_comp_symm`: the fibre maps are `C^n` jointly
   in the base point and the fibre point, over `(e.baseSet ∩ e'.baseSet) × F`; this holds for any
   `C^n` map over the base.
@@ -81,8 +83,6 @@ theorem contMDiffOn_snd_comp_symm
   rw [mem_preimage, e'.mem_source, h, e.proj_symm_apply (hs hq)]
   exact hq.1.2
 
-variable {e e'}
-
 /-- The fibre map over `b` of a `C^n` diffeomorphism `Φ : M → M'` over the base
 (`proj' ∘ Φ = proj`), read through trivializations `e` of `proj` and `e'` of `proj'` that are
 `C^n` with `C^n` inverses, as a `C^n` diffeomorphism of the model fibre: it sends `v` to
@@ -91,50 +91,80 @@ def fiberDiffeomorph (he : e.IsContMDiff n IB IF IM) (he' : e'.IsContMDiff n IB 
     (Φ : M ≃ₘ^n⟮IM, IM'⟯ M') (h : ∀ p, proj' (Φ p) = proj p) (hb : b ∈ e.baseSet)
     (hb' : b ∈ e'.baseSet) : F ≃ₘ^n⟮IF, IF⟯ F :=
   -- The pull-back of `e'` along `Φ`, over the identity of `B`, is a trivialization of `proj`.
-  have hΦ : ∀ p, proj' (Φ.toHomeomorph p) = Homeomorph.refl B (proj p) := by simpa using h
-  e.coordChangeDiffeomorph (e'.compHomeomorphOver Φ.toHomeomorph (.refl B) hΦ) he
-    (he'.compHomeomorphOver hΦ Φ.contMDiff Φ.symm.contMDiff contMDiff_id contMDiff_id) hb
+  e.coordChangeDiffeomorph (e'.compHomeomorphOver Φ.toHomeomorph (.refl B) (by simpa using h)) he
+    (he'.compHomeomorphOver _ Φ.contMDiff Φ.symm.contMDiff contMDiff_id contMDiff_id) hb
     (by simpa using hb')
 
 variable (he : e.IsContMDiff n IB IF IM) (he' : e'.IsContMDiff n IB IF IM')
   (Φ : M ≃ₘ^n⟮IM, IM'⟯ M') (h : ∀ p, proj' (Φ p) = proj p) (hb : b ∈ e.baseSet)
   (hb' : b ∈ e'.baseSet)
 
+/-- The fibre diffeomorphism of `Φ` is the coordinate change over `b` from `e` to the pull-back
+of `e'` along `Φ`, over the identity of the base. -/
+theorem fiberDiffeomorph_def :
+    e.fiberDiffeomorph e' he he' Φ h hb hb' =
+      e.coordChangeDiffeomorph (e'.compHomeomorphOver Φ.toHomeomorph (.refl B) (by simpa using h))
+        he (he'.compHomeomorphOver _ Φ.contMDiff Φ.symm.contMDiff contMDiff_id contMDiff_id) hb
+        (by simpa using hb') :=
+  (rfl)
+
 /-- The fibre diffeomorphism of `Φ` sends `v` to `(e' (Φ (e⁻¹ (b, v)))).2`. -/
 @[simp]
 theorem fiberDiffeomorph_apply (v : F) :
-    fiberDiffeomorph he he' Φ h hb hb' v = (e' (Φ (e.toOpenPartialHomeomorph.symm (b, v)))).2 := by
-  rw [fiberDiffeomorph, coe_coordChangeDiffeomorph, coordChange_compHomeomorphOver_right,
+    e.fiberDiffeomorph e' he he' Φ h hb hb' v =
+      (e' (Φ (e.toOpenPartialHomeomorph.symm (b, v)))).2 := by
+  rw [fiberDiffeomorph_def, coe_coordChangeDiffeomorph, coordChange_compHomeomorphOver_right,
     Diffeomorph.coe_toHomeomorph]
 
 /-- The inverse of the fibre diffeomorphism of `Φ`, read through `e` and `e'`, is the fibre
 diffeomorphism of `Φ⁻¹`, read through `e'` and `e`. -/
 @[simp]
 theorem fiberDiffeomorph_symm :
-    (fiberDiffeomorph he he' Φ h hb hb').symm =
-      fiberDiffeomorph he' he Φ.symm (fun p ↦ by rw [← h, Diffeomorph.apply_symm_apply]) hb'
+    (e.fiberDiffeomorph e' he he' Φ h hb hb').symm =
+      e'.fiberDiffeomorph e he' he Φ.symm (fun p ↦ by rw [← h, Diffeomorph.apply_symm_apply]) hb'
         hb := by
-  have hΦ (p : M') : proj (Φ.symm p) = proj' p := by rw [← h, Diffeomorph.apply_symm_apply]
   ext v
-  rw [← (EquivLike.injective (fiberDiffeomorph he he' Φ h hb hb')).eq_iff,
-    Diffeomorph.apply_symm_apply, fiberDiffeomorph_apply, fiberDiffeomorph_apply]
-  have hy : Φ.symm (e'.toOpenPartialHomeomorph.symm (b, v)) ∈ e.source := by
-    rw [e.mem_source, hΦ, e'.proj_symm_apply' hb']
-    exact hb
-  have hp : (e (Φ.symm (e'.toOpenPartialHomeomorph.symm (b, v)))).1 = b := by
-    rw [e.coe_fst hy, hΦ, e'.proj_symm_apply' hb']
-  rw [show (b, (e (Φ.symm (e'.toOpenPartialHomeomorph.symm (b, v)))).2) =
-      e (Φ.symm (e'.toOpenPartialHomeomorph.symm (b, v))) from Prod.ext hp.symm rfl,
-    ← e.coe_coe, e.toOpenPartialHomeomorph.left_inv hy, Diffeomorph.apply_symm_apply,
-    e'.apply_symm_apply' hb']
+  rw [fiberDiffeomorph_def, coordChangeDiffeomorph_symm, coe_coordChangeDiffeomorph,
+    coordChange_compHomeomorphOver_left, fiberDiffeomorph_apply, Homeomorph.refl_apply, id_eq,
+    Diffeomorph.coe_toHomeomorph_symm]
+
+section trans
+
+variable {EM'' : Type*} [NormedAddCommGroup EM''] [NormedSpace 𝕜 EM''] {HM'' : Type*}
+  [TopologicalSpace HM''] {IM'' : ModelWithCorners 𝕜 EM'' HM''} {M'' : Type*}
+  [TopologicalSpace M''] [ChartedSpace HM'' M''] {proj'' : M'' → B}
+  (e'' : Trivialization F proj'') (he'' : e''.IsContMDiff n IB IF IM'')
+  (Ψ : M' ≃ₘ^n⟮IM', IM''⟯ M'') (h' : ∀ p, proj'' (Ψ p) = proj' p) (hb'' : b ∈ e''.baseSet)
+
+/-- The fibre diffeomorphism of a composite `Ψ ∘ Φ` of diffeomorphisms over the base is the
+composite of their fibre diffeomorphisms, through a trivialization `e'` of the middle space. -/
+theorem fiberDiffeomorph_trans :
+    e.fiberDiffeomorph e'' he he'' (Φ.trans Ψ) (fun p ↦ by
+        rw [Diffeomorph.coe_trans, comp_apply, h', h]) hb hb'' =
+      (e.fiberDiffeomorph e' he he' Φ h hb hb').trans
+        (e'.fiberDiffeomorph e'' he' he'' Ψ h' hb' hb'') := by
+  ext v
+  have hp : proj' (Φ (e.toOpenPartialHomeomorph.symm (b, v))) = b := by
+    rw [h, e.proj_symm_apply' hb]
+  have hs : Φ (e.toOpenPartialHomeomorph.symm (b, v)) ∈ e'.source :=
+    e'.mem_source.2 (by rw [hp]; exact hb')
+  have hy : e'.toOpenPartialHomeomorph.symm
+      (b, (e' (Φ (e.toOpenPartialHomeomorph.symm (b, v)))).2) =
+        Φ (e.toOpenPartialHomeomorph.symm (b, v)) := by
+    simpa only [hp] using e'.symm_apply_mk_proj hs
+  rw [Diffeomorph.coe_trans, comp_apply, fiberDiffeomorph_apply, fiberDiffeomorph_apply,
+    fiberDiffeomorph_apply, hy, Diffeomorph.coe_trans, comp_apply]
+
+end trans
 
 variable (e₁ : Trivialization F proj) (he₁ : e₁.IsContMDiff n IB IF IM) (hb₁ : b ∈ e₁.baseSet)
 
 /-- Replacing `e` by another trivialization `e₁` of `proj` composes the fibre diffeomorphism on
 the right with the coordinate change from `e₁` to `e` over `b`. -/
 theorem fiberDiffeomorph_eq_coordChangeDiffeomorph_trans :
-    fiberDiffeomorph he₁ he' Φ h hb₁ hb' =
-      (e₁.coordChangeDiffeomorph e he₁ he hb₁ hb).trans (fiberDiffeomorph he he' Φ h hb hb') := by
+    e₁.fiberDiffeomorph e' he₁ he' Φ h hb₁ hb' =
+      (e₁.coordChangeDiffeomorph e he₁ he hb₁ hb).trans
+        (e.fiberDiffeomorph e' he he' Φ h hb hb') := by
   ext v
   rw [Diffeomorph.coe_trans, comp_apply, fiberDiffeomorph_apply, fiberDiffeomorph_apply,
     coe_coordChangeDiffeomorph, e₁.symm_apply_mk_coordChange e hb₁ hb]
@@ -145,9 +175,9 @@ variable (e₁' : Trivialization F proj') (he₁' : e₁'.IsContMDiff n IB IF IM
 /-- Replacing `e'` by another trivialization `e₁'` of `proj'` composes the fibre diffeomorphism
 on the left with the coordinate change from `e'` to `e₁'` over `b`. -/
 theorem fiberDiffeomorph_eq_trans_coordChangeDiffeomorph :
-    fiberDiffeomorph he he₁' Φ h hb hb₁' =
-      (fiberDiffeomorph he he' Φ h hb hb').trans (e'.coordChangeDiffeomorph e₁' he' he₁' hb' hb₁')
-    := by
+    e.fiberDiffeomorph e₁' he he₁' Φ h hb hb₁' =
+      (e.fiberDiffeomorph e' he he' Φ h hb hb').trans
+        (e'.coordChangeDiffeomorph e₁' he' he₁' hb' hb₁') := by
   ext v
   have hp : proj' (Φ (e.toOpenPartialHomeomorph.symm (b, v))) = b := by
     rw [h, e.proj_symm_apply' hb]
@@ -159,8 +189,8 @@ change from `e` to `e'` over `b`. -/
 @[simp]
 theorem fiberDiffeomorph_refl (e' : Trivialization F proj) (he' : e'.IsContMDiff n IB IF IM)
     (hb' : b ∈ e'.baseSet) :
-    fiberDiffeomorph he he' (Diffeomorph.refl IM M n) (fun _ ↦ by rw [Diffeomorph.coe_refl, id_eq])
-      hb hb' =
+    e.fiberDiffeomorph e' he he' (Diffeomorph.refl IM M n)
+        (fun _ ↦ by rw [Diffeomorph.coe_refl, id_eq]) hb hb' =
       e.coordChangeDiffeomorph e' he he' hb hb' := by
   ext v
   rw [fiberDiffeomorph_apply, coe_coordChangeDiffeomorph, Diffeomorph.coe_refl, id_eq, coordChange]
