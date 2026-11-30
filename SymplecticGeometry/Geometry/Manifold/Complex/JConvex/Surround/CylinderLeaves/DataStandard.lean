@@ -460,8 +460,7 @@ theorem smoothedMin_max_leafOverR_eq_sqrt_of_cylinderLeafData_of_mem_Ioo (hδ : 
       √(R ^ 2 - u) / 8 := by
   have hP₀ : ∀ x, 0 ≤ P x := hPm.le_of_eqOn_Iic hP0
   rcases le_or_gt u u_T with hT | hT
-  · rw [cylinderProfile_def] at h ⊢
-    exact smoothedMin_max_leafOverR_eq_sqrt_of_cylinderLeafData_of_mem_Ioc
+  · exact smoothedMin_max_leafOverR_eq_sqrt_of_cylinderLeafData_of_mem_Ioc
       hδ hχ₃ hχ hr₀ hu₃' hψ₆ hkeep hR_q hR_T hη hwδ hw_Q hw_Qw
       hw_Qδ hw_R hu_T hQ hP hPm hP₀ hdPa ha haδ hPa hS0 hS₀ hR₀I hR₀eq hcδ hcw hVI hγδ
       ⟨hu.1, hT⟩ hu.2.le hR h

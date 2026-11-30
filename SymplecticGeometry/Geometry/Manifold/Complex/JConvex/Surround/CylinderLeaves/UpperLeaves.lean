@@ -236,16 +236,16 @@ theorem smoothedMin_max_leafOverR_eq_sqrt_of_cylinderLeafData_of_mem_Ioc {χ ψ 
     (hVI : ∀ u, V u ∈ Icc 0 (2 * w_Q + δ / 160)) (hγδ : 104 * δ < γ)
     {u R : ℝ} (hu : u ∈ Ioc (-64 * δ ^ 2 + η) u_T) (huu₂ : u ≤ u₂) (hR : 0 ≤ R)
     (h : γ ≤ smoothedMin w (max δ (leafOverR ψ δ (5 * δ / 4) u₃' u R))
-        (cylinderCurve w_Q c V Q (fun u R ↦
-          P (R - smoothedMax w_R (R₀ u) (ψ u (5 * δ / 4) - a)) +
-          S (R - smoothedMax w_R C_L (smoothedMax w_R (R₀ u) (ψ u (5 * δ / 4) - a) + a +
-            6 * δ / 5))) u R) ∨
+        (cylinderCurve w_Q c V Q (cylinderProfile P S
+          (fun u ↦ smoothedMax w_R (R₀ u) (ψ u (5 * δ / 4) - a))
+          (fun u ↦ smoothedMax w_R C_L
+            (smoothedMax w_R (R₀ u) (ψ u (5 * δ / 4) - a) + a + 6 * δ / 5))) u R) ∨
       64 * γ ^ 2 + u ≤ R ^ 2) :
     smoothedMin w (max δ (leafOverR ψ δ (5 * δ / 4) u₃' u R))
-      (cylinderCurve w_Q c V Q (fun u R ↦
-        P (R - smoothedMax w_R (R₀ u) (ψ u (5 * δ / 4) - a)) +
-        S (R - smoothedMax w_R C_L (smoothedMax w_R (R₀ u) (ψ u (5 * δ / 4) - a) + a +
-          6 * δ / 5))) u R) =
+      (cylinderCurve w_Q c V Q (cylinderProfile P S
+        (fun u ↦ smoothedMax w_R (R₀ u) (ψ u (5 * δ / 4) - a))
+        (fun u ↦ smoothedMax w_R C_L
+          (smoothedMax w_R (R₀ u) (ψ u (5 * δ / 4) - a) + a + 6 * δ / 5))) u R) =
       √(R ^ 2 - u) / 8 := by
   subst hR_T hR_q
   obtain ⟨hu₁, hu₂⟩ := hu
@@ -256,7 +256,6 @@ theorem smoothedMin_max_leafOverR_eq_sqrt_of_cylinderLeafData_of_mem_Ioc {χ ψ 
   obtain ⟨ℓ, hℓ, hψu⟩ := gluedLeafFamily_mem_image (χ := χ) hδ.le hu₀1
   rw [← hkeep u huu₃'] at hψu
   have hRp : smoothedMax w_R (R₀ u) (ψ u (5 * δ / 4) - a) = R₀ u := hR₀eq ⟨hu₀.le, hu₂⟩
-  rw [← cylinderProfile_def] at h ⊢
   refine smoothedMin_max_leafOverR_cylinderCurve_eq_sqrt_of_le (r₀ := r₀) hw_Q hw_Qw hw_Qδ hwδ
     ha.le haδ (by linarith [hr₀.1]) (by linarith) hPm (hP.differentiable (by simp)) hP' hP₀
     hPa hS0 hS₀ ?_ hQ ((hc₀ u huu₂).trans' hw_Q.le) (hcδ u hu₁.le) (hVI u).1
