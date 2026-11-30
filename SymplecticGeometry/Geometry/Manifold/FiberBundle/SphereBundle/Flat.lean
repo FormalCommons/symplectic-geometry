@@ -25,6 +25,7 @@ import Mathlib.Topology.Algebra.Module.FiniteDimensionBilinear
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.Orthogonal
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.ChernNumber.EulerNumber
 import SymplecticGeometry.Topology.VectorBundle.Pullback
+import SymplecticGeometry.Topology.Covering.AssociatedBundle
 import TauCeti.Analysis.Complex.Circle.Basic
 import TauCeti.Analysis.Matrix.EuclideanLin
 import SymplecticGeometry.Topology.Algebra.Module.Equiv.Submodule
@@ -132,8 +133,9 @@ Mathlib's `Submodule.orthogonalProjectionOnto` sends `t` to the section
 (`SymplecticGeometry.coe_flatProjT`), which is smooth (`SymplecticGeometry.contMDiff_flatProjT`).
 It vanishes exactly where `t` is a multiple of `s`
 (`SymplecticGeometry.flatProjT_eq_zero_iff_mem_span`). At `w²` this reads on the equivariant
-functions, since at `w` they all read the fibre through one value of `kleinFourRep`
-(`SymplecticGeometry.flatProjT_npowTorus_eq_zero_iff`), and solving `a • s(w) = t(w)` on
+functions, since at `w` they all read the fibre through one linear isomorphism
+(`IsQuotientCoveringMap.exists_associatedSectionEquiv_apply_eq`,
+`SymplecticGeometry.flatProjT_npowTorus_eq_zero_iff`), and solving `a • s(w) = t(w)` on
 `Circle × Circle` (`SymplecticGeometry.exists_smul_flatLiftS_eq_flatLiftT_iff`) gives the three
 zeros `(i, i)`, `(-1, -1)` and `(-i, -i)` of the torus (`SymplecticGeometry.flatProjT_eq_zero_iff`).
 
@@ -797,6 +799,7 @@ theorem flatProjT_def (x : torus) :
   (rfl)
 
 /-- In the fibre of the flat rank-three bundle, `flatProjT x` is `t x - ⟪ŝ x, t x⟫ • ŝ x`. -/
+@[simp]
 theorem coe_flatProjT (x : torus) :
     (flatProjT x : flatVectorBundleCore.Fiber x) =
       flatSectionT x - ⟪flatUnitS x, flatSectionT x⟫ • flatUnitS x := by
@@ -824,38 +827,18 @@ theorem flatProjT_eq_zero_iff_mem_span (x : torus) :
     Submodule.orthogonal_orthogonal, flatUnitS_def, Submodule.span_singleton_smul_eq
       (inv_ne_zero (norm_ne_zero_iff.2 (flatSectionS_ne_zero x))).isUnit]
 
-/-- At `w`, the equivariant functions of all sections of the flat rank-three bundle read their
-values at `w²` through one value of `kleinFourRep`. -/
-private theorem exists_associatedSectionEquiv_apply_eq (w : Circle × Circle) :
-    ∃ k : K, ∀ σ : ∀ x, flatVectorBundleCore.Fiber x,
-      ((isQuotientCoveringMap_npowTorus 2).associatedSectionEquiv kleinFourRep σ :
-        Circle × Circle → EuclideanSpace ℝ (Fin 3)) w =
-        (kleinFourRep k : EuclideanSpace ℝ (Fin 3) →L[ℝ] EuclideanSpace ℝ (Fin 3))
-          (σ (npowTorus 2 w)) :=
-  ⟨(isQuotientCoveringMap_npowTorus 2).deckChange (flatVectorBundleCore.indexAt (npowTorus 2 w)) w
-      (npowTorus 2 w), fun σ ↦ by
-    rw [IsQuotientCoveringMap.associatedSectionEquiv_apply_coe, VectorBundleCore.localTriv_apply,
-      IsQuotientCoveringMap.associatedCore_coordChange]⟩
-
 /-- On the cover, `flatProjT` vanishes at `w²` exactly when `flatLiftT w` is a multiple of
 `flatLiftS w`. -/
 theorem flatProjT_npowTorus_eq_zero_iff (w : Circle × Circle) :
     flatProjT (npowTorus 2 w) = 0 ↔ ∃ a : ℝ, a • flatLiftS w = flatLiftT w := by
-  obtain ⟨k, hk⟩ := exists_associatedSectionEquiv_apply_eq w
-  have hS := hk flatSectionS
-  have hT := hk flatSectionT
+  obtain ⟨L, hL⟩ :=
+    (isQuotientCoveringMap_npowTorus 2).exists_associatedSectionEquiv_apply_eq kleinFourRep w
+  have hS := hL flatSectionS
+  have hT := hL flatSectionT
   rw [associatedSectionEquiv_flatSectionS] at hS
   rw [associatedSectionEquiv_flatSectionT] at hT
-  -- `kleinFourRep k` preserves the norm, so it is injective.
-  have hinj : Function.Injective
-      (kleinFourRep k : EuclideanSpace ℝ (Fin 3) →L[ℝ] EuclideanSpace ℝ (Fin 3)) :=
-    (injective_iff_map_eq_zero _).2 fun v h ↦
-      norm_eq_zero.1 (by rw [← norm_kleinFourRep_apply k, h, norm_zero])
   rw [flatProjT_eq_zero_iff_mem_span, Submodule.mem_span_singleton, hS, hT]
-  -- The scalar actions on the fibre and on `ℝ³` agree only after unfolding the fibre, so
-  -- `map_smul` is applied by `exact`, not by `rw`.
-  exact exists_congr fun a ↦ ⟨fun h ↦ by rw [← h]; exact (map_smul _ a _).symm,
-    fun h ↦ hinj (by rw [← h]; exact map_smul _ a _)⟩
+  exact exists_congr fun a ↦ by rw [← map_smul, L.injective.eq_iff]
 
 /-- `flatLiftT w` is a multiple of `flatLiftS w` exactly when `(w₁², w₂²)` is one of `(i, i)`,
 `(-1, -1)` and `(-i, -i)`. -/
