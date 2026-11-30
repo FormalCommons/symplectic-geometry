@@ -42,11 +42,11 @@ the map `y ↦ [s⁰ y : s¹ y]` of Donaldson's pencil is this quotient.
 * `SymplecticGeometry.norm_pencilQuotient`: the norm of the quotient is `‖(s y).2‖ / ‖(s y).1‖`;
   `SymplecticGeometry.norm_pencilQuotient_le` bounds it by `c` where `(s y).1 ≠ 0` and
   `‖(s y).2‖ ≤ c * ‖(s y).1‖`.
+* `SymplecticGeometry.pencilQuotient_eventuallyEq`: pairs that agree eventually along a filter
+  have pencil quotients that do.
 * `SymplecticGeometry.mdifferentiableAt_pencilQuotient`: the quotient is differentiable at a
   point where both components are, as maps into the total space, and the first is nonzero, by
   `Bundle.Trivialization.mdifferentiableAt_of_eventually_eq_smul`.
-* `SymplecticGeometry.pencilQuotient_eventuallyEq`: pairs that agree eventually along a filter
-  have pencil quotients that do.
 
 The first three follow from the facts on inner product spaces of dimension one
 `inner_div_norm_sq_smul_of_finrank_eq_one`, `inner_div_norm_sq_eq_inv_of_finrank_eq_one` and
