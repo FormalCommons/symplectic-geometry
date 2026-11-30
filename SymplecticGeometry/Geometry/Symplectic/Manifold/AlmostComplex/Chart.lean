@@ -32,10 +32,13 @@ smooth on the target of `ψ` when `M` has no boundary. Tau Ceti's
 `PartialDiffeomorph.pushforwardAt`, the pushforward at a point of the target as an almost complex
 structure on `G`, then depends continuously on the point in the operator norm; and if `ψ` pulls a
 symplectic form `σ₀` on `G` back to a two-form compatible with `J`, then `σ₀` is compatible with
-it. Finally, a chart into `StdSpace ι` that pushes `J` forward to the standard structure `J₀`
-at the image of a point, read in `ι → ℂ` through `complexToRealEuclidean` and followed by a
-continuous complex-linear map into a complex normed space, is pseudoholomorphic at that point
-for multiplication by `i` on the target.
+it. Along finitely many partial diffeomorphisms with disjoint images, pushforwards of compatible
+structures extend to one compatible structure that keeps a given background structure off the
+images; the proof follows Tau Ceti's `PartialDiffeomorph.exists_compatible_mfderiv_apply_eq`,
+for several maps at once and with a background structure. Finally, a chart into `StdSpace ι`
+that pushes `J` forward to the standard structure `J₀` at the image of a point, read in `ι → ℂ`
+through `complexToRealEuclidean` and followed by a continuous complex-linear map into a complex
+normed space, is pseudoholomorphic at that point for multiplication by `i` on the target.
 
 ## Main declarations
 
@@ -64,6 +67,12 @@ for multiplication by `i` on the target.
   of the transition between two smooth charts intertwines the pushforwards along them.
 * `TauCeti.SmoothAlmostComplexStructure.forall_chartPushforward_apply_eq_iff`: a chart pushes `J`
   forward to a fixed map exactly when its derivative intertwines `J` with that map.
+* `TauCeti.SmoothAlmostComplexStructure.chartPushforward_eq_of_almostComplexStructureAt_eq`: if
+  `J` is the pushforward of `J₁` along the inverse of a chart at `ψ⁻¹ p`, then the chart pushes
+  `J` forward to `J₁` at `p`.
+* `PartialDiffeomorph.exists_compatible_eq_pushforwardAt`: a compatible structure that is the
+  pushforward along each of finitely many partial diffeomorphisms with disjoint images on
+  compact sets, and a given background structure off the images.
 * `TauCeti.SmoothAlmostComplexStructure.contDiffOn_chartPushforward_toOpenPartialHomeomorph` and
   `TauCeti.SmoothAlmostComplexStructure.contDiffAt_chartPushforward`: on a boundaryless manifold,
   the pushforward along a smooth chart is smooth on its target, and at each point of it; Tau
@@ -84,7 +93,7 @@ for multiplication by `i` on the target.
 ## References
 
 * [D. McDuff and D. Salamon, *Introduction to Symplectic Topology*][McDuffSalamon2017],
-  Sections 4.2 and 7.4.
+  Sections 4.1, 4.2 and 7.4.
 -/
 
 public section
@@ -216,6 +225,23 @@ theorem forall_chartPushforward_apply_eq_iff (ψ : PartialDiffeomorph I 𝓘(ℝ
     exact (h _ (ψ.map_target hp) _).trans
       (congrArg J₀ (ψ.mfderiv_apply_mfderiv_symm_apply (by simp) hp w))
 
+/-- If, at the point `ψ⁻¹ p`, `J` is the pushforward of a structure `J₁` on `G` along the
+inverse of a smooth chart `ψ` into `G`, then the pushforward of `J` along `ψ` at `p` is
+`J₁ p`. -/
+theorem chartPushforward_eq_of_almostComplexStructureAt_eq
+    (ψ : PartialDiffeomorph I 𝓘(ℝ, G) M G ∞) (J₁ : SmoothAlmostComplexStructure 𝓘(ℝ, G) G)
+    {p : G} (hp : p ∈ ψ.target) {hy : ψ.symm p ∈ ψ.symm.target}
+    (h : J.almostComplexStructureAt (ψ.symm p) = ψ.symm.pushforwardAt J₁ hy) :
+    J.chartPushforward ψ.toOpenPartialHomeomorph p = (J₁.toEndomorphism p : G →L[ℝ] G) := by
+  have hps : p ∈ ψ.symm.source := by simpa using hp
+  refine ContinuousLinearMap.ext fun w ↦ ?_
+  rw [chartPushforward_apply, ψ.coe_toOpenPartialHomeomorph_symm,
+    ψ.toFun'_toOpenPartialHomeomorph, ← almostComplexStructureAt_apply, h,
+    PartialDiffeomorph.pushforwardAt_apply]
+  refine (congrArg (mfderiv I 𝓘(ℝ, G) ψ (ψ.symm p))
+    (ψ.symm.pushforwardEndomorphism_mfderiv_apply J₁ hps w)).trans ?_
+  exact ψ.mfderiv_apply_mfderiv_symm_apply (by simp) hp _
+
 /-- On a boundaryless manifold, the pushforward of `J` along a smooth chart `ψ` into a normed
 space is smooth on the target of `ψ`. -/
 theorem contDiffOn_chartPushforward_toOpenPartialHomeomorph [I.Boundaryless]
@@ -299,6 +325,88 @@ theorem continuous_toContinuousLinearMap_pushforwardAt [I.Boundaryless] [FiniteD
   (continuousOn_iff_continuous_domRestrict.1
     (J.contDiffOn_chartPushforward_toOpenPartialHomeomorph ψ).continuousOn).congr fun p ↦
       (toContinuousLinearMap_pushforwardAt ψ J p.property).symm
+
+end PartialDiffeomorph
+
+/-! ### Extending pushforwards along finitely many partial diffeomorphisms -/
+
+namespace PartialDiffeomorph
+
+open TauCeti Bundle Set
+
+variable {E H M E' H' M' : Type*}
+  [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E] [TopologicalSpace H]
+  {I : ModelWithCorners ℝ E H} [TopologicalSpace M] [ChartedSpace H M] [IsManifold I ∞ M]
+  [NormedAddCommGroup E'] [NormedSpace ℝ E'] [FiniteDimensional ℝ E'] [TopologicalSpace H']
+  {I' : ModelWithCorners ℝ E' H'} [TopologicalSpace M'] [ChartedSpace H' M'] [IsManifold I' ∞ M']
+
+/-- **Relative extension of pushforwards along finitely many partial diffeomorphisms.** Let `σ`
+be a two-form on a Hausdorff σ-compact manifold `M`, compatible with a smooth almost complex
+structure `J₀`, and let `φ i : M' → M`, `i ∈ S`, be finitely many partial diffeomorphisms with
+open sets `W i` in their sources whose images are pairwise disjoint. Suppose that on `W i` the
+map `φ i` pulls `σ` back to forms `τ i x` compatible with a smooth almost complex structure
+`J' i` on `M'`. Then for compact sets `K i ⊆ W i` there is a smooth almost complex structure
+`J` compatible with `σ` that is the pushforward of `J' i` along `φ i` at every point of
+`φ i '' K i`, and that is `J₀` at every point outside the images `φ i '' W i`. -/
+theorem exists_compatible_eq_pushforwardAt [T2Space M] [SigmaCompactSpace M]
+    {σ : SmoothTwoForm I M} {J₀ : SmoothAlmostComplexStructure I M} (hJ₀ : σ.Compatible J₀)
+    {κ : Type*} (S : Finset κ) (φ : κ → PartialDiffeomorph I' I M' M ∞)
+    (J' : κ → SmoothAlmostComplexStructure I' M') {W K : κ → Set M'}
+    (hW : ∀ i ∈ S, IsOpen (W i)) (hWs : ∀ i ∈ S, W i ⊆ (φ i).source)
+    (hS : (S : Set κ).PairwiseDisjoint fun i ↦ φ i '' W i)
+    (τ : κ → ∀ x : M', SymplecticForm (TangentSpace I' x))
+    (hτ : ∀ i ∈ S, ∀ x ∈ W i, (τ i x).Compatible ((J' i).almostComplexStructureAt x))
+    (hφ : ∀ i ∈ S, ∀ x ∈ W i, ∀ v w,
+      σ.eval₂ (φ i x) (mfderiv I' I (φ i) x v) (mfderiv I' I (φ i) x w) = τ i x v w)
+    (hK : ∀ i ∈ S, IsCompact (K i)) (hKW : ∀ i ∈ S, K i ⊆ W i) :
+    ∃ J : SmoothAlmostComplexStructure I M, σ.Compatible J ∧
+      (∀ i ∈ S, ∀ y (hy : y ∈ (φ i).target), y ∈ φ i '' K i →
+        J.almostComplexStructureAt y = (φ i).pushforwardAt (J' i) hy) ∧
+      ∀ y ∉ ⋃ i ∈ S, φ i '' W i, J.almostComplexStructureAt y = J₀.almostComplexStructureAt y := by
+  classical
+  have hσ := hJ₀.isNondegenerate
+  have hUo {i : κ} (hi : i ∈ S) : IsOpen (φ i '' W i) :=
+    (φ i).toOpenPartialHomeomorph.isOpen_image_of_subset_source (hW i hi) (hWs i hi)
+  have hUt {i : κ} (hi : i ∈ S) : φ i '' W i ⊆ (φ i).target :=
+    (image_mono (hWs i hi)).trans (φ i).image_source_subset
+  -- The pushforward along the `φ i` whose image contains the point, and `J₀` elsewhere.
+  let L : M → AlmostComplexStructure E := fun y ↦
+    if h : ∃ i ∈ S, y ∈ φ i '' W i then (φ h.choose).pushforwardAt (J' h.choose)
+      (hUt h.choose_spec.1 h.choose_spec.2)
+    else J₀.almostComplexStructureAt y
+  have hL {i : κ} (hi : i ∈ S) {y : M} (hy : y ∈ φ i '' W i) :
+      L y = (φ i).pushforwardAt (J' i) (hUt hi hy) := by
+    have h : ∃ i ∈ S, y ∈ φ i '' W i := ⟨i, hi, hy⟩
+    obtain rfl : h.choose = i := hS.elim_set h.choose_spec.1 hi y h.choose_spec.2 hy
+    exact dite_eq_left h
+  have hLc : ∀ y ∈ ⋃ i ∈ S, φ i '' W i, (hσ.symplecticFormAt y).Compatible (L y) := by
+    intro y hy
+    simp only [mem_iUnion] at hy
+    obtain ⟨i, hi, hy⟩ := hy
+    rw [hL hi hy]
+    obtain ⟨x, hx, rfl⟩ := hy
+    exact (φ i).compatible_pushforwardAt (J' i) hσ (hWs i hi hx) (hτ i hi x hx) (hφ i hi x hx)
+  have hLs : ContMDiffOn I (I.prod 𝓘(ℝ, E →L[ℝ] E)) ∞
+      (fun y ↦ TotalSpace.mk' (E →L[ℝ] E)
+        (E := fun y : M ↦ TangentSpace I y →L[ℝ] TangentSpace I y) y
+        (LinearMap.toContinuousLinearMap (L y).toLinearMap)) (⋃ i ∈ S, φ i '' W i) := by
+    intro y hy
+    simp only [mem_iUnion] at hy
+    obtain ⟨i, hi, hy⟩ := hy
+    refine (ContMDiffOn.contMDiffAt ?_ ((hUo hi).mem_nhds hy)).contMDiffWithinAt
+    refine (((φ i).contMDiffOn_pushforwardEndomorphism (J' i)).mono (hUt hi)).congr
+      fun y' hy' ↦ ?_
+    rw [hL hi hy', pushforwardAt_toLinearMap]
+    -- Converting a continuous linear map to a linear map and back gives the original map.
+    congr 1
+  have hA : IsClosed (⋃ i ∈ S, φ i '' K i) := isClosed_biUnion_finset fun i hi ↦
+    ((hK i hi).image_of_continuousOn
+      ((φ i).contMDiffOn.continuousOn.mono ((hKW i hi).trans (hWs i hi)))).isClosed
+  obtain ⟨J, hJ, hJA, hJU, -⟩ := hJ₀.exists_compatible_eqOn L hLc
+    (isOpen_biUnion fun i hi ↦ hUo hi) hA
+    (biUnion_mono subset_rfl fun i hi ↦ image_mono (hKW i hi)) hLs
+  refine ⟨J, hJ, fun i hi y hy hyK ↦ ?_, hJU⟩
+  rw [hJA y (mem_biUnion hi hyK), hL hi (image_mono (hKW i hi) hyK)]
 
 end PartialDiffeomorph
 

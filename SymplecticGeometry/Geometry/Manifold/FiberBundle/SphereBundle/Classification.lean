@@ -1349,32 +1349,10 @@ theorem even_chernNumber_of_diffeomorph_prod
     (hΦ : ∀ y, (Φ y).1 = ((ManifoldTotalSpace.homeomorph _ _).symm y).proj) :
     Even (chernNumber (S.o.toHomologicalOrientation (finrank_euclideanSpace_fin (n := 2)))
       (finrank_euclideanSpace_fin (n := 2)) F V) := by
-  set s : S → ManifoldTotalSpace (OnePoint ℂ) (AssociatedBundle Circle (Fiber ℂ F V ℂ)
-      (OnePoint ℂ)) := fun x ↦ ManifoldTotalSpace.homeomorph (OnePoint ℂ)
-    (AssociatedBundle Circle (Fiber ℂ F V ℂ) (OnePoint ℂ))
-    ⟨x, AssociatedBundle.fixedPointSection Circle _ OnePoint.circle_smul_infty x⟩ with hs_def
-  have hs : ContMDiff (𝓡 2) ((𝓡 2).prod 𝓘(ℝ, ℂ)) ∞ s :=
-    AssociatedBundle.contMDiff_fixedPointSection ∞ (𝓡 2) 𝓘(ℝ, ℂ) OnePoint.circle_smul_infty
-  have h := verticalChernNumber_modEq_of_diffeomorph ManifoldTotalSpace.isContMDiff_mapFiberAtlas
-    (hasStructureGroup_mapFiberAtlas_circle (P := Fiber ℂ F V ℂ))
-    MapFiber.Atlas.isContMDiff_productAtlas (MapFiber.Atlas.hasStructureGroup_productAtlas diffPlus)
-    Φ (funext hΦ) s hs
-  rw [(verticalChernNumber_poleSection (F := F) (V := V)).2] at h
-  -- The image of the section is the section `x ↦ (x, g x)` of the product.
-  set g : S → OnePoint ℂ := fun x ↦ (Φ (s x)).2
-  have hg : ContMDiff (𝓡 2) 𝓘(ℝ, ℂ) ∞ g := contMDiff_snd.comp (Φ.contMDiff.comp hs)
-  have heq : verticalChernNumber MapFiber.Atlas.isContMDiff_productAtlas
-      (MapFiber.Atlas.hasStructureGroup_productAtlas diffPlus) (Φ ∘ s) (Φ.contMDiff.comp hs) =
-    verticalChernNumber MapFiber.Atlas.isContMDiff_productAtlas
-      (MapFiber.Atlas.hasStructureGroup_productAtlas diffPlus) (fun x ↦ (x, g x))
-      (contMDiff_id.prodMk hg) := by
-    congr 1
-    exact funext fun x ↦ Prod.ext
-      (by rw [Function.comp_apply, hΦ, hs_def, Homeomorph.symm_apply_apply]) rfl
-  rw [heq] at h
-  have := Int.even_iff.1 (even_verticalChernNumber_prod g hg)
-  unfold Int.ModEq at h
-  exact Int.even_iff.2 (by omega)
+  rw [← (verticalChernNumber_poleSection (F := F) (V := V)).2]
+  exact even_verticalChernNumber_of_diffeomorph_prod ManifoldTotalSpace.isContMDiff_mapFiberAtlas
+    (hasStructureGroup_mapFiberAtlas_circle (P := Fiber ℂ F V ℂ)) Φ hΦ _ _
+    fun _ ↦ by rw [Homeomorph.symm_apply_apply]
 
 /-- **The associated sphere bundle is trivial exactly when the Chern number is even.** Let `V` be
 a complex line bundle with a smooth Hermitian metric over `S` and `P` its principal

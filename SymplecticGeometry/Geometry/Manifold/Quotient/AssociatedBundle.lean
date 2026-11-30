@@ -20,7 +20,10 @@ reads the linearization of `σ` at a zero `p y` through `f`: precomposed with th
 `(hp.associatedCore ρ).localTriv y`
 (`IsQuotientCoveringMap.sectionLinearization_comp_mfderiv`). When `p` is a local diffeomorphism
 at `y`, the zero is therefore regular exactly when the derivative of `f` at `y` is surjective
-(`IsQuotientCoveringMap.surjective_sectionLinearization_iff`).
+(`IsQuotientCoveringMap.surjective_sectionLinearization_iff`), and its linearization there is
+injective exactly when that derivative is injective
+(`IsQuotientCoveringMap.injective_sectionLinearization_iff`). Both read off the factorization
+`IsQuotientCoveringMap.coe_sectionLinearization_comp_mfderiv`.
 
 The linearization is Tau Ceti's `TauCeti.sectionLinearization`, with the convention of
 [McDuff and Salamon, Appendix A.3][McDuffSalamon2012].
@@ -72,6 +75,23 @@ theorem sectionLinearization_comp_mfderiv {y : E} (hpd : MDifferentiableAt I IB 
     TauCeti.sectionLinearization_eq_symmL_comp (b := id ∘ p) hpd.continuousAt hy he hzero]
   exact congrArg (_ ∘L ·) hfy.mvfderiv_eq
 
+/-- At a zero `p y` of a section `σ` of the associated bundle that is differentiable there, with
+`p` differentiable at `y`, the linearization of `σ` after the differential of `p` at `y` is, as a
+function, the derivative at `y` of the equivariant function of `σ` followed by the inverse of the
+fibrewise linear equivalence of the chart through `y` at `p y`. -/
+theorem coe_sectionLinearization_comp_mfderiv {y : E} (hpd : MDifferentiableAt I IB p y)
+    {σ : ∀ x, (hp.associatedCore ρ).Fiber x}
+    (hσ : MDifferentiableAt IB (IB.prod 𝓘(𝕜, F)) (fun x ↦ TotalSpace.mk' F x (σ x)) (p y))
+    (hzero : σ (p y) = 0) :
+    TauCeti.sectionLinearization (F := F) IB id σ (p y) ∘ mfderiv I IB p y =
+      (((hp.associatedCore ρ).localTriv y).continuousLinearEquivAt 𝕜 (p y)
+          (hp.mem_associatedCore_baseSet_self ρ y)).symm ∘
+        mvfderiv I (hp.associatedSectionEquiv ρ σ : E → F) y := by
+  have h := congrArg DFunLike.coe <| hp.sectionLinearization_comp_mfderiv ρ hpd hσ hzero
+  rwa [ContinuousLinearMap.coe_comp, ContinuousLinearMap.coe_comp,
+    ← Trivialization.symm_continuousLinearEquivAt_eq' _
+      (hp.mem_associatedCore_baseSet_self ρ y)] at h
+
 /-- If `p` is a `C^n` local diffeomorphism at `y` with `n ≠ 0`, a section `σ` of the associated
 bundle that vanishes at `p y` and is differentiable there has surjective linearization at `p y`
 exactly when the derivative at `y` of its equivariant function is surjective. -/
@@ -82,17 +102,23 @@ theorem surjective_sectionLinearization_iff {n : ℕ∞ω} {y : E}
     (hzero : σ (p y) = 0) :
     Function.Surjective (TauCeti.sectionLinearization (F := F) IB id σ (p y)) ↔
       Function.Surjective (mvfderiv I (hp.associatedSectionEquiv ρ σ : E → F) y) := by
-  have hy := hp.mem_associatedCore_baseSet_self ρ y
-  have h := congrArg DFunLike.coe <| hp.sectionLinearization_comp_mfderiv ρ
-    (hpd.mdifferentiableAt hn) hσ hzero
-  rw [ContinuousLinearMap.coe_comp, ContinuousLinearMap.coe_comp,
-    ← Trivialization.symm_continuousLinearEquivAt_eq' _ hy] at h
-  have hd : Function.Surjective (mfderiv I IB p y) := by
-    rw [← hpd.mfderivToContinuousLinearEquiv_coe hn, ContinuousLinearEquiv.coe_coe]
-    exact (hpd.mfderivToContinuousLinearEquiv hn).surjective
-  rw [← Function.Surjective.of_comp_iff _ hd, h]
-  exact Function.Surjective.of_comp_iff'
-    (((hp.associatedCore ρ).localTriv y).continuousLinearEquivAt 𝕜 (p y) hy).symm.bijective _
+  rw [← Function.Surjective.of_comp_iff _ (hpd.isInvertible_mfderiv hn).surjective,
+    hp.coe_sectionLinearization_comp_mfderiv ρ (hpd.mdifferentiableAt hn) hσ hzero]
+  exact Function.Surjective.of_comp_iff' (ContinuousLinearEquiv.bijective _) _
+
+/-- If `p` is a `C^n` local diffeomorphism at `y` with `n ≠ 0`, a section `σ` of the associated
+bundle that vanishes at `p y` and is differentiable there has injective linearization at `p y`
+exactly when the derivative at `y` of its equivariant function is injective. -/
+theorem injective_sectionLinearization_iff {n : ℕ∞ω} {y : E}
+    (hpd : IsLocalDiffeomorphAt I IB n p y) (hn : n ≠ 0)
+    {σ : ∀ x, (hp.associatedCore ρ).Fiber x}
+    (hσ : MDifferentiableAt IB (IB.prod 𝓘(𝕜, F)) (fun x ↦ TotalSpace.mk' F x (σ x)) (p y))
+    (hzero : σ (p y) = 0) :
+    Function.Injective (TauCeti.sectionLinearization (F := F) IB id σ (p y)) ↔
+      Function.Injective (mvfderiv I (hp.associatedSectionEquiv ρ σ : E → F) y) := by
+  rw [← Function.Injective.of_comp_iff' _ (hpd.isInvertible_mfderiv hn).bijective,
+    hp.coe_sectionLinearization_comp_mfderiv ρ (hpd.mdifferentiableAt hn) hσ hzero]
+  exact Function.Injective.of_comp_iff (ContinuousLinearEquiv.injective _) _
 
 end IsQuotientCoveringMap
 
