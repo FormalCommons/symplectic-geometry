@@ -14,7 +14,6 @@ import SymplecticGeometry.Analysis.SpecialFunctions.SmoothTransition.Deriv
 import SymplecticGeometry.Order.Monotone.Basic
 public import TauCeti.Geometry.Manifold.Instances.Icc.CollaredSmoothTransition
 import TauCeti.Analysis.Calculus.Deriv.Parity
-public import TauCeti.Analysis.SpecialFunctions.ConcaveTruncation
 public import TauCeti.Analysis.SpecialFunctions.SmoothTransition
 
 /-!

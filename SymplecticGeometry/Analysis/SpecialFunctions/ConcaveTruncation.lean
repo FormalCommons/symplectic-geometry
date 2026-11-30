@@ -27,9 +27,10 @@ This file adds to Tau Ceti's API for it:
   (`TauCeti.sub_sq_div_le_concaveTruncation`), from `τ y ≤ 2 y` for `y ≥ 0`.
 
 The bounds on `τ` come from
-`SymplecticGeometry/Analysis/SpecialFunctions/SmoothTransition/Deriv.lean`. The statements only
-involve Tau Ceti's `concaveTruncation`, so they could move to Tau Ceti's
-`TauCeti/Analysis/SpecialFunctions/ConcaveTruncation.lean`.
+`SymplecticGeometry/Analysis/SpecialFunctions/SmoothTransition/Deriv.lean`. The statements
+involve only Tau Ceti's `concaveTruncation` and, for the second derivative, the derivative of
+`Real.smoothTransition`, so once those bounds on `τ` are in Tau Ceti, this file could move to
+Tau Ceti's `TauCeti/Analysis/SpecialFunctions/ConcaveTruncation.lean`.
 -/
 
 public section
