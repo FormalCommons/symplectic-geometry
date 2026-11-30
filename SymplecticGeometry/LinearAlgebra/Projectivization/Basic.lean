@@ -8,6 +8,8 @@ module
 public import TauCeti.LinearAlgebra.Projectivization.AffineChart
 public import TauCeti.LinearAlgebra.Projectivization.Basic
 public import SymplecticGeometry.Algebra.Notation.Pi.Basic
+import Mathlib.Tactic.FieldSimp
+import Mathlib.Tactic.LinearCombination
 
 /-!
 # The representative of a point of a projective space normalized by a linear form
@@ -42,6 +44,8 @@ For a linear form `φ` on a vector space `V` over a field `K`, every point `x` o
   representative normalized by the `i`-th coordinate.
 * `Projectivization.affineChart_symm_removeNth`: the inverse of the standard affine chart at `i`
   sends the coordinates of `w` other than `i` to the line spanned by `update w i 1`.
+* `Projectivization.mk_eq_mk_iff_mul_sub_mul_eq_zero`: two points `[v]` and `[w]` of the
+  projective line `ℙ K (Fin 2 → K)` agree exactly when `v 0 * w 1 - v 1 * w 0 = 0`.
 * `Projectivization.finrank_submodule_of_isScalarTower`: for a tower of fields `K ⊆ L`, a point
   of `ℙ L V` has dimension `finrank K L` over `K`.
 -/
@@ -160,6 +164,24 @@ theorem affineChart_symm_removeNth {n : ℕ} (i : Fin (n + 1)) (w : Fin (n + 1) 
     (affineChart i).symm (Fin.removeNth i w) =
       mk K (Function.update w i 1) (Function.update_ne_zero w i one_ne_zero) := by
   simp only [affineChart_symm_apply, Fin.insertNth_removeNth]
+
+/-- Two points `[v]` and `[w]` of the projective line `ℙ K (Fin 2 → K)` agree exactly when the
+determinant `v 0 * w 1 - v 1 * w 0` of their homogeneous coordinates vanishes. -/
+theorem mk_eq_mk_iff_mul_sub_mul_eq_zero {v w : Fin 2 → K} (hv : v ≠ 0) (hw : w ≠ 0) :
+    mk K v hv = mk K w hw ↔ v 0 * w 1 - v 1 * w 0 = 0 := by
+  rw [mk_eq_mk_iff' K v w hv hw]
+  refine ⟨fun ⟨a, ha⟩ ↦ by rw [← ha]; simp only [Pi.smul_apply, smul_eq_mul]; ring,
+    fun h ↦ ?_⟩
+  by_cases h₀ : w 0 = 0
+  · have h₁ : w 1 ≠ 0 := fun h₁ ↦ hw (funext (Fin.forall_fin_two.2 ⟨h₀, h₁⟩))
+    have hv₀ : v 0 = 0 := by simpa [h₀, h₁] using h
+    refine ⟨v 1 / w 1, funext (Fin.forall_fin_two.2 ⟨?_, ?_⟩)⟩ <;>
+      simp [h₀, hv₀, div_mul_cancel₀ _ h₁]
+  · refine ⟨v 0 / w 0, funext (Fin.forall_fin_two.2 ⟨?_, ?_⟩)⟩
+    · simp [div_mul_cancel₀ _ h₀]
+    · simp only [Pi.smul_apply, smul_eq_mul]
+      field_simp
+      linear_combination h
 
 /-- For a tower of fields `K ⊆ L`, a point `x` of the projective space `ℙ L V` is a line over
 `L`, so as a vector space over `K` it has the dimension of `L` over `K`. For instance, a

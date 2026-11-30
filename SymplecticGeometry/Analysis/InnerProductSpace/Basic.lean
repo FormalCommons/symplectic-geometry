@@ -56,7 +56,8 @@ Facts about inner product spaces that complement Mathlib's
   scalar `c` with `c • v = w` (Mathlib's `Submodule.starProjection_singleton`, for a line that
   is the whole space), exchanging `v` and `w` inverts it, and its norm is `‖w‖ / ‖v‖`.
   They lie in the root namespace too. On the scalar field itself, `RCLike.inner_div_norm_sq`
-  says that this quotient is `w / v`.
+  says that this quotient is `w / v`. In such a space, `inner_eq_zero_iff_of_finrank_eq_one`
+  says that `⟪v, w⟫ = 0` for a nonzero `v` only when `w = 0`.
 
 ## References
 
@@ -95,6 +96,13 @@ theorem inner_div_norm_sq_smul_of_finrank_eq_one (h : Module.finrank 𝕜 E = 1)
   obtain ⟨c, rfl⟩ := (finrank_eq_one_iff_of_ne_zero' v hv).1 h w
   have hv2 : (‖v‖ : 𝕜) ^ 2 ≠ 0 := by simpa using hv
   rw [inner_smul_right, inner_self_eq_norm_sq_to_K, mul_div_cancel_right₀ _ hv2]
+
+/-- In an inner product space of dimension one, a vector `w` is orthogonal to a nonzero vector `v`
+only when it is `0`. -/
+theorem inner_eq_zero_iff_of_finrank_eq_one (h : Module.finrank 𝕜 E = 1) {v : E} (hv : v ≠ 0)
+    {w : E} : inner 𝕜 v w = 0 ↔ w = 0 := by
+  refine ⟨fun hw ↦ ?_, fun hw ↦ by rw [hw, inner_zero_right]⟩
+  rw [← inner_div_norm_sq_smul_of_finrank_eq_one h hv w, hw, zero_div, zero_smul]
 
 /-- In an inner product space of dimension one, the quotient `⟪w, v⟫ / ‖w‖ ^ 2` of `v` by `w` is
 the inverse of the quotient `⟪v, w⟫ / ‖v‖ ^ 2` of `w` by `v`. Both are `0` when `v` or `w`
