@@ -180,7 +180,7 @@ theorem circleBundle_smul_apply (z : Circle) (p : UnitVectors F E) :
 /-- The action of `Circle` on unit vectors preserves the base point. -/
 @[simp]
 theorem proj_circleBundle_smul (z : Circle) (p : UnitVectors F E) : (z • p).proj = p.proj := by
-  rw [UnitVectors.proj_def, UnitVectors.proj_def, circleBundle_smul_apply]
+  simp [← UnitVectors.proj_val]
 
 /-- **The action of `Circle` on unit vectors is free.** -/
 @[simp]
@@ -257,8 +257,11 @@ theorem circleBundleHomeomorph_apply (φ : TotalSpace (unitary (ℂ →L[ℂ] �
 @[simp]
 theorem proj_circleBundleHomeomorph (φ : TotalSpace (unitary (ℂ →L[ℂ] ℂ)) (Fiber ℂ F E ℂ)) :
     (circleBundleHomeomorph φ).proj = φ.proj := by
-  rw [UnitVectors.proj_def, circleBundleHomeomorph_apply]
+  simp [← UnitVectors.proj_val]
 
+/-- The inverse of `circleBundleHomeomorph` lies over the base: a unit vector of `E x` goes to a
+frame of `E x`. -/
+@[simp]
 theorem proj_circleBundleHomeomorph_symm (p : UnitVectors F E) :
     ((circleBundleHomeomorph (F := F)).symm p).proj = p.proj :=
   (UnitVectors.proj_def p).symm

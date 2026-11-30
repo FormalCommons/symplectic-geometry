@@ -107,6 +107,11 @@ def proj (p : UnitVectors F V) : B :=
 theorem proj_def (p : UnitVectors F V) : proj p = p.val.proj :=
   (rfl)
 
+/-- The base point of the underlying vector of a unit vector is its projection. -/
+@[simp]
+theorem proj_val (p : UnitVectors F V) : p.val.proj = p.proj :=
+  (rfl)
+
 /-- The projection of `UnitVectors.mk p hp` is the base point of `p`. -/
 @[simp]
 theorem proj_mk (p : TotalSpace F V) (hp : ‖p.snd‖ = 1) : proj (mk p hp) = p.proj :=
@@ -185,9 +190,9 @@ noncomputable def unitVectors :
   { toOpenPartialHomeomorph := t.toOpenPartialHomeomorph
     baseSet := t.baseSet
     open_baseSet := t.open_baseSet
-    source_eq := by rw [t.source_eq]; ext p; simp [t, UnitVectors.proj_def]
+    source_eq := by rw [t.source_eq]; ext p; simp [t]
     target_eq := t.target_eq
-    proj_toFun p hp := by rw [t.proj_toFun p hp]; simp [UnitVectors.proj_def] }
+    proj_toFun p hp := by rw [t.proj_toFun p hp]; simp }
 
 @[simp]
 theorem unitVectors_baseSet : (e.unitVectors hnorm).baseSet = e.baseSet :=

@@ -1879,8 +1879,8 @@ smoothness of `g`) and `1 ≤ n`, are stated only where that atlas is used, in
   Ceti's set `TauCeti.sphereBundle F E` has the same condition
   (`TauCeti.mem_sphereBundle`), so its lemmas are used through
   `Homeomorph.setCongr`; no second circle bundle type is introduced.
-- The action of `Circle` on the subtype by scalar multiplication in the
-  fibres: the instance `instMulActionCircleBundle`, with
+- The action of `Circle` on `Bundle.UnitVectors F E` by scalar
+  multiplication in the fibres: the instance `instMulActionCircleBundle`, with
   `@[simp] circleBundle_smul_apply`; freeness, the iff
   `@[simp] circleBundle_smul_eq_iff` (`z • p = w • p ↔ z = w`); the orbits
   are the fibres, `exists_circleBundle_smul_eq_iff`
