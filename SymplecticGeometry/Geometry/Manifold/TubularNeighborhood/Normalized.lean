@@ -15,6 +15,7 @@ import TauCeti.Geometry.Manifold.SmoothEmbedding.NormalSpace.VectorBundle.Quotie
 import TauCeti.Topology.VectorBundle.ZeroSection
 import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.Basic
 import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.OpenSubset
+import SymplecticGeometry.Geometry.Manifold.MFDeriv.Basic
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.ZeroSection
 import SymplecticGeometry.Topology.VectorBundle.Basic
 
@@ -845,7 +846,7 @@ theorem IsNormalizedTube.hasFDerivAt_trivializationAt_snd {f : SmoothEmbedding I
   set L := mfderiv 𝓘(ℝ, P) (I.prod 𝓘(ℝ, P)) h 0
   have hDL (w : P) : D (L w) = A w := by
     have h1 := mfderiv_comp_apply_of_eq 0 (hl.mdifferentiableAt (by simp)) hd h0 w
-    rw [hFh.mfderiv_eq, hg.mfderiv] at h1
+    rw [hFh.mfderiv_apply_eq (I := 𝓘(ℝ, P)) (I' := J) w, hg.mfderiv] at h1
     exact h1.symm
   have hL (w : P) : (L w).2 = w := by
     have h1 := congrArg (e.continuousLinearMapAt ℝ x)
