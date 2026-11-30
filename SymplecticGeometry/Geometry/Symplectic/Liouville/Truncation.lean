@@ -349,8 +349,8 @@ theorem coe_truncationBoundaryDiffeomorph_apply {T : ℝ} (hT : 0 ≤ T)
     (x : (𝓡∂ (n + 1)).boundary W) :
     ((h.truncationBoundaryDiffeomorph hT x : {z | h.completionHeight z ≤ T}) : h.Completion) =
       h.completionEnd (T, x) := by
-  rw [truncationBoundaryDiffeomorph, dite_eq_left_of_eq_true (eq_true ⟨x⟩)]
-  exact coe_boundaryScalarRegularSublevelDiffeomorphOfLeftInverse_apply _ _ _ _ _ _ _ _ x
+  rw [truncationBoundaryDiffeomorph, dite_eq_left ⟨x⟩]
+  simp
 
 /-- **The truncations of the completion are strong fillings.** For a strong filling
 `(W, σ, Y)` with `U = univ` and compact boundary, and `T ≥ 0`, the sublevel `{f ≤ T}` of the
