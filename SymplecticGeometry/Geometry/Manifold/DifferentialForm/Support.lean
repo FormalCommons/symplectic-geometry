@@ -27,7 +27,8 @@ compact support in the range of `f` has compact support
 (`TauCeti.RoughForm.isCompact_tsupport_mpullback_of_isInducing`), as for a proper map in Tau Ceti's
 `TauCeti.RoughForm.isCompact_tsupport_mpullback`. Along a continuous map `f`, the wedge
 `η ∧ f^* β` vanishes off `f ⁻¹' tsupport β`
-(`TauCeti.RoughForm.tsupport_wedge_mpullback_subset_preimage`).
+(`TauCeti.RoughForm.tsupport_wedge_mpullback_subset_preimage`), and `f^* α ∧ η` vanishes off
+`f ⁻¹' tsupport α` (`TauCeti.RoughForm.tsupport_mpullback_wedge_subset_preimage`).
 
 ## Main results
 
@@ -35,6 +36,8 @@ compact support in the range of `f` has compact support
   map of a form with compact support in its range has compact support.
 * `TauCeti.RoughForm.tsupport_wedge_mpullback_subset_preimage`: the support of `η ∧ f^* β` lies
   in the preimage under `f` of the support of `β`.
+* `TauCeti.RoughForm.tsupport_mpullback_wedge_subset_preimage`: the support of `f^* α ∧ η` lies
+  in the preimage under `f` of the support of `α`.
 * `TauCeti.IsSmoothForm.exists_eq_sum_tsupport_subset`: a continuous compactly supported form on a
   Hausdorff manifold is a finite sum of continuous compactly supported forms, each supported in a
   given neighbourhood of a point.
@@ -76,6 +79,16 @@ theorem RoughForm.tsupport_wedge_mpullback_subset_preimage {f : X → Y} (hf : C
   rw [RoughForm.wedge_def]
   exact (RoughForm.tsupport_wedgeWith_subset_right _ _ _).trans
     (RoughForm.tsupport_mpullback_subset_preimage hf β)
+
+/-- For a continuous map `f : X → Y`, a `p`-form `α` on `Y` and a `q`-form `η` on `X`, the
+support of `f^* α ∧ η` lies in the preimage under `f` of the support of `α`. -/
+theorem RoughForm.tsupport_mpullback_wedge_subset_preimage {f : X → Y} (hf : Continuous f)
+    {p q : ℕ} (α : RoughForm I' Y ℝ p) (η : RoughForm I X ℝ q) :
+    _root_.tsupport (α := E [⋀^Fin (p + q)]→L[ℝ] ℝ) (RoughForm.wedge (mpullback I I' f α) η) ⊆
+      f ⁻¹' _root_.tsupport (α := E' [⋀^Fin p]→L[ℝ] ℝ) α := by
+  rw [RoughForm.wedge_def]
+  exact (RoughForm.tsupport_wedgeWith_subset_left _ _ _).trans
+    (RoughForm.tsupport_mpullback_subset_preimage hf α)
 
 end Inducing
 
