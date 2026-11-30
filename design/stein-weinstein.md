@@ -3708,7 +3708,7 @@ below.
 maps of 22a and 22c, and the building issue fixes their arguments):
 
 ```lean
-theorem exists_mpullback_sub_mextDeriv_eq_spherePrimitive … :
+theorem exists_zeroSetPrimitive_sub_mfderiv_eq_spherePrimitive … :
     ∃ (h : M → ℝ) (r₁ : ℝ), 0 < r₁ ∧ tsupport h ⊆ Φ.target ∧
       ContMDiffOn I 𝓘(ℝ) ∞ h (nonzeroOpens hs) ∧
       {p | |p.2| < r₁} ⊆ polarQuotientOpens Φ hs h0 ∧
@@ -3847,7 +3847,7 @@ sign of *Liouville structures*.
   `powerConnection α k` to `Z` is the power connection of the pulled-back
   form. 450 lines.
 - 22e, `Geometry/Symplectic/Weinstein/Complement/Liouville/Correction.lean`: Lemma 7,
-  `exists_mpullback_sub_mextDeriv_eq_spherePrimitive` above, and the
+  `exists_zeroSetPrimitive_sub_mfderiv_eq_spherePrimitive` above, and the
   Liouville field `X'` of $\lambda'$ (Tau Ceti's
   `SmoothTwoForm.IsNondegenerate.interiorEquiv`), equal to $X_0$ on the
   punctured tube, with $dt(X')=t-1/k$ there. 400 lines.
