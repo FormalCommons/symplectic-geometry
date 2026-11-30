@@ -153,8 +153,7 @@ theorem exists_linearIsometryEquiv_transport_eq (J : AlmostComplexStructure V)
   obtain rfl : m = k := by
     have h₁ := Ψ.toLinearEquiv.finrank_eq
     have h₂ := Ψ'.toLinearEquiv.finrank_eq
-    rw [← Module.finrank_mul_finrank ℝ ℂ, Complex.finrank_real_complex,
-      finrank_euclideanSpace_fin] at h₁ h₂
+    rw [TauCeti.finrank_real_eq_two_mul_finrank_complex, finrank_euclideanSpace_fin] at h₁ h₂
     omega
   refine ⟨Ψ.symm.trans Ψ', (transport_eq_iff_isComplexLinearMap _).2 ?_⟩
   rw [isComplexLinearMap_iff_apply]
