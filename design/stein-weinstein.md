@@ -2055,7 +2055,8 @@ containing `ι '' closedBall 0 1`:
     a smooth `e` with `0 < deriv e` everywhere (target equivalent, the
     book's (iii)); issue 14e needs the positive derivative for the
     nondegeneracy of `ι 0`. Its
-    `δ` is the `δ'` of `exists_modelHandle_collar`, and its level `-1`
+    `δ` is the `ρ 1 0` of `exists_modelHandle_collar_level`, applied
+    with a smaller `γ_e` (step 1 of the route), and its level `-1`
     is the `Σ''` of `exists_modelHandle_exterior`. The
     homotopy `Ψ_t` of the book's Corollary 4.4 is not stated: the
     statements of issues 14d and 14e need only its end, and the book's

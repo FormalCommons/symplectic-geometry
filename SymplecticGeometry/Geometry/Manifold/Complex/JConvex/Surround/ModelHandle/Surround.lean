@@ -30,11 +30,21 @@ once `g₀ c₀ + d < Ψst` on the level `c₀` of `Hc`. This last condition fol
 normalization `g₀ (c₀ + η) = -μ - d` and the bound `-μ ≤ Ψst` at the points of `Ω` on the level
 `c₀` of `Hc`, which is `SymplecticGeometry.neg_le_modelHandle`.
 
+The second step undoes the reparametrization. The function `h` equal to `smoothedMax d x (g₀ x)`
+for `x > c₀` and to `x` otherwise is a smooth order isomorphism of `ℝ` with smooth inverse
+(`SymplecticGeometry.exists_orderIso_ite_smoothedMax`), equal to `g₀` from `-1 - ε` on. The
+surrounding is `Ψ = h⁻¹ ∘ F`, with `g = h`. It is the collar function on `Ωext` and less than
+`-1` off it, so its level `-1` is `Σ''`; it is `Ψst` from the height `γe ²` on and where
+`(1 + γ) ² ≤ s`, for a `γe < γ` small enough that the collar stays below `s = (1 + γ) ²`; and it
+is `h⁻¹ ∘ Ψst` below the bottom of the collar.
+
 ## Main results
 
 * `SymplecticGeometry.exists_modelHandle_glueShape`: the reparametrization `g₀` with its bounds,
   and the smoothness, strict plurisubharmonicity and slopes of
   `glueShape a d c₀ H g₀ Ω₀ ∘ shape`.
+* `SymplecticGeometry.exists_modelSurround`: the model surrounding of the handle, the end of the
+  homotopy of Cieliebak–Eliashberg's Corollary 4.4.
 
 ## References
 
@@ -119,19 +129,6 @@ theorem exists_modelHandle_glueShape {a γ μ u₃ c₀ η ε d : ℝ} {H : ℝ 
   rw [deriv_const_add_mul_exp]
   positivity
 
-
-/-- The inverse of an order isomorphism `e` of `ℝ` with positive slope, both differentiable,
-has positive slope. -/
-private theorem deriv_orderIso_symm_pos {e : ℝ ≃o ℝ} (he : Differentiable ℝ e)
-    (he' : ∀ x, 0 < deriv e x) (hs : Differentiable ℝ e.symm) (y : ℝ) :
-    0 < deriv e.symm y := by
-  have h : HasDerivAt (⇑e ∘ ⇑e.symm) (deriv e (e.symm y) * deriv e.symm y) y :=
-    (he _).hasDerivAt.comp y (hs y).hasDerivAt
-  have hid : ⇑e ∘ ⇑e.symm = id := funext e.apply_symm_apply
-  rw [hid] at h
-  have h1 := h.unique (hasDerivAt_id y)
-  exact (mul_pos_iff_of_pos_left (he' _)).1 (h1 ▸ one_pos)
-
 /-- **The model surrounding of the handle** (Cieliebak–Eliashberg, Corollary 4.4, the end
 `t = 1` of the homotopy). For `1 < a` and `0 < γ < 1` there are `δ ∈ (0, γ)`, a function `H` of
 the shape coordinates `(s, t)` and a function `g : ℝ → ℝ` such that, with `Ψ = H ∘ shape`:
@@ -143,9 +140,7 @@ the shape coordinates `(s, t)` and a function `g : ℝ → ℝ` such that, with 
 * `Ψ = -1` where `t = δ ²` and `s ≤ 1`, and `Ψ < -1` where `t < δ ²` and `s ≤ 1`;
 * `-1` is a regular value of `Ψ`;
 * there are a smooth `e : ℝ → ℝ` with `e' > 0` everywhere and a height `t₀ > 0` such that
-  `Ψ = e ∘ Ψst` where `t < t₀`.
-
-Milestone: *Corollary 4.4*. -/
+  `Ψ = e ∘ Ψst` where `t < t₀`. -/
 theorem exists_modelSurround {a γ : ℝ} (ha : 1 < a) (hγ : γ ∈ Ioo 0 1) :
     ∃ δ ∈ Ioo 0 γ, ∃ (H : ℝ × ℝ → ℝ) (g : ℝ → ℝ),
       (∀ p : EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m),
@@ -248,7 +243,11 @@ theorem exists_modelSurround {a γ : ℝ} (ha : 1 < a) (hγ : γ ∈ Ioo 0 1) :
     exact zero_lt_one.trans_le
       (one_le_deriv_ite_smoothedMax one_pos hg₀c (hg₀s.differentiable (by simp)) hg₀c₀ x)
   have hesd : Differentiable ℝ e.symm := hes.differentiable (by simp)
-  have hesd' := deriv_orderIso_symm_pos (hed.differentiable (by simp)) hed' hesd
+  have hesd' : ∀ y, 0 < deriv e.symm y := fun y ↦ by
+    rw [(HasDerivAt.of_local_left_inverse (hesd y).continuousAt
+      ((hed.differentiable (by simp)) _).hasDerivAt (hed' _).ne'
+      (Filter.Eventually.of_forall e.apply_symm_apply)).deriv]
+    exact inv_pos.2 (hed' _)
   -- The clauses of the collar that are used.
   have hHΨ : ∀ p : EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m),
       shape p ∈ Ω₀ → γe ^ 2 ≤ (shape p).2 → Hc (shape p) = modelHandle k m 1 a p :=
@@ -359,9 +358,7 @@ theorem exists_modelSurround {a γ : ℝ} (ha : 1 < a) (hγ : γ ∈ Ioo 0 1) :
     · exact mul_nonpos_of_nonneg_of_nonpos (hesd' _).le h2
   -- Step 5: the clauses on the core, with `δ = ρ 1 0`.
   have hγ'γ : γ' < γ := lt_of_pow_lt_pow_left₀ 2 hγ₀.le (by linarith)
-  have hρs : ∀ p : EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m),
-      (shape p).1 ≤ 1 → ρ 1 √(shape p).1 = ρ 1 0 := fun p hs ↦
-    hconst 1 ⟨hu₁.le, hu₂.le⟩ _ ⟨Real.sqrt_nonneg _, (Real.sqrt_le_sqrt hs).trans_eq Real.sqrt_one⟩
+  have hconst1 : ∀ R ∈ Icc (0 : ℝ) 1, ρ 1 R = ρ 1 0 := hconst 1 ⟨hu₁.le, hu₂.le⟩
   have hδ₁' : ρ 1 0 ^ 2 < t₁ := (pow_lt_pow_left₀ hδ₁ hρ10.le two_ne_zero).trans hδ₁t₁
   have hcomp : (⇑e ∘ (⇑e.symm ∘ F) ∘ shape :
       EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m) → ℝ) = F ∘ shape :=
@@ -374,33 +371,22 @@ theorem exists_modelSurround {a γ : ℝ} (ha : 1 < a) (hγ : γ ∈ Ioo 0 1) :
     exact iteratedDeriv_two_ite_smoothedMax_nonneg one_pos hg₀c
       (hg₀s.of_le (by simp)) hg₀c₀ x
   · have hmem : shape p ∈ modelHandleShapeHypersurface (ρ 1) t₁ G :=
-      mem_modelHandleShapeHypersurface.2
-        (Or.inl ⟨by rw [ht]; exact hδ₁'.le, by rw [hρs p hs, ht, Real.sqrt_sq hρ10.le]⟩)
+      mem_modelHandleShapeHypersurface_of_snd_eq hρ10.le hconst1 hδ₁'.le hs ht
     have hpe : p ∈ modelHandleExterior k m (ρ 1) t₁ G :=
       mem_modelHandleExterior.2 (modelHandleShapeHypersurface_subset_modelHandleShapeExterior hmem)
     rw [Function.comp_apply, hext p hpe]
     exact (hH1 p (hΩext hpe)).2 hmem
-  · refine hlt p fun hpe ↦ ?_
-    rw [mem_modelHandleExterior, mem_modelHandleShapeExterior] at hpe
-    rcases hpe with ⟨-, h⟩ | ⟨h, -⟩
-    · rw [hρs p hs] at h
-      have : √(shape p).2 < ρ 1 0 := by
-        rw [← Real.sqrt_sq hρ10.le]
-        exact Real.sqrt_lt_sqrt (shape_snd_nonneg p) ht
-      linarith
-    · linarith
+  · refine hlt p (mt mem_modelHandleExterior.1 ?_)
+    exact notMem_modelHandleShapeExterior_of_snd_lt hρ10.le hconst1 hδ₁'.le hs
+      (shape_snd_nonneg p) ht
   · have hpe : p ∈ modelHandleExterior k m (ρ 1) t₁ G := by
       by_contra h
       have := hlt p h
       rw [Function.comp_apply] at hp
       linarith
     have hmem := (hH1 p (hΩext hpe)).1 (by rw [← hext p hpe]; exact hp)
-    have ht : 0 < (shape p).2 := by
-      rw [mem_modelHandleShapeHypersurface] at hmem
-      rcases hmem with ⟨-, h⟩ | ⟨h, -⟩
-      · exact Real.sqrt_pos.1 (h ▸ hρ1pos _ (Real.sqrt_nonneg _))
-      · nlinarith
-    exact fderiv_comp_shape_ne_zero ((hHout p).1.differentiableAt (by simp)) ht
+    exact fderiv_comp_shape_ne_zero ((hHout p).1.differentiableAt (by simp))
+      (snd_pos_of_mem_modelHandleShapeHypersurface hρ1pos ((sq_nonneg γ').trans_lt hγ't₁) hmem)
       (hHout p).2.1.ne'
   · have hnot : shape p ∉ Ω₀ := fun h ↦ by linarith [hρu₃ p h]
     simp only [Function.comp_apply]
