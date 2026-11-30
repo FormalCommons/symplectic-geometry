@@ -10,7 +10,7 @@ public import Mathlib.Geometry.Manifold.IntegralCurve.Basic
 import Mathlib.Analysis.SpecialFunctions.Sqrt
 import SymplecticGeometry.Geometry.Manifold.VectorField.Pullback
 import TauCeti.Geometry.Manifold.IntegralCurve.Basic
-import TauCeti.Geometry.Manifold.VectorBundle.Tangent.Basic
+import TauCeti.Geometry.Manifold.MFDeriv.Curve
 
 /-!
 # The complement of the zero set as a Liouville domain
@@ -175,31 +175,18 @@ theorem isMIntegralCurveOn_sphereLiouvilleField_radialRadius (hk : 0 < k) {ε : 
       (Iio (-log (1 - π * k * ε ^ 2))) := by
   have hk' : (0 : ℝ) < k := Int.cast_pos.2 hk
   intro t hT
-  have hρ := radialRadius_pos hk' hε hT
-  refine HasMFDerivAt.hasMFDerivWithinAt ?_
-  have hab : (π * radialRadius k ε t ^ 2 - (k : ℝ)⁻¹) / (2 * π * radialRadius k ε t) =
-      (radialRadius k ε t ^ 2 / 2 - (2 * π * k)⁻¹) / radialRadius k ε t := by
-    have := hρ.ne'
-    have := hk'.ne'
-    have := pi_pos.ne'
-    field_simp
-  have hφ : HasMFDerivAt 𝓘(ℝ) (IB.prod (𝓡 1)) (fun _ : ℝ ↦ φ) t
-      (0 : ℝ →L[ℝ] TangentSpace (IB.prod (𝓡 1)) φ) :=
-    hasMFDerivAt_const φ t
-  have hr := (hasDerivAt_radialRadius hk' hε hT).hasFDerivAt.hasMFDerivAt
-  rw [hab] at hr
-  refine (hφ.prodMk hr).congr_mfderiv ?_
-  rw [sphereLiouvilleField_def]
-  -- The tangent space of `S × ℝ` at `(φ, ρ t)` is `T_φ S × ℝ` only by definition, so the
-  -- equality of the two maps is proved on `T_φ S × ℝ` and closed by `exact`, up to that unfolding.
-  have e : (0 : ℝ →L[ℝ] TangentSpace (IB.prod (𝓡 1)) φ).prod
-        (ContinuousLinearMap.toSpanSingleton ℝ ((radialRadius k ε t ^ 2 / 2 - (2 * π * k)⁻¹) /
-          radialRadius k ε t)) =
-      (1 : ℝ →L[ℝ] ℝ).smulRight (((0 : TangentSpace (IB.prod (𝓡 1)) φ),
-        (radialRadius k ε t ^ 2 / 2 - (2 * π * k)⁻¹) / radialRadius k ε t)) := by
-    ext1
-    simp
-  exact e
+  have hρ := (radialRadius_pos hk' hε hT).ne'
+  refine (HasMFDerivAt.prodMk_curve (I := IB.prod (𝓡 1)) (I' := 𝓘(ℝ))
+    (v := sphereLiouvilleField IB k (φ, radialRadius k ε t)) ?_ ?_).hasMFDerivWithinAt
+  · rw [sphereLiouvilleField_fst]
+    exact (hasMFDerivAt_const (I := 𝓘(ℝ)) (I' := IB.prod (𝓡 1)) φ t).congr_mfderiv
+      (by ext1; exact (smul_zero (1 : ℝ)).symm)
+  · convert (hasDerivAt_radialRadius hk' hε hT).hasFDerivAt.hasMFDerivAt using 2
+    rw [sphereLiouvilleField_snd]
+    field_simp [hρ]
+    -- `smulRight 1 x` is `toSpanSingleton ℝ x`, but here `x` is read in `TangentSpace 𝓘(ℝ) _`,
+    -- which is `ℝ` only by definition, so `smulRight_one_eq_toSpanSingleton` does not rewrite it.
+    rfl
 
 variable {E H M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
   [TopologicalSpace H]
