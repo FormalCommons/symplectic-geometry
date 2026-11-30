@@ -172,7 +172,7 @@ theorem velocityForm_apply (t : unitInterval) (x : P) (v : E') :
   refine (mpullback_apply_pair _ _ _ _ _).trans ?_
   rw [hT]
   exact congrArg₂ (fun a b ↦ σ.val (F (t, x)) ![a, b])
-    (MDifferentiableAt.mfderiv_uncurry_apply_mk_zero (f := fun s y ↦ F (s, y)) hF _)
+    (hF.mfderiv_apply_mk_zero _)
     (hF.mfderiv_apply_zero_mk v)
 
 /-- The slice of the velocity form at time `t` sends `v` at `x` to `σ (∂ₜ F (t, x), dF_t v)`. -/
@@ -331,7 +331,7 @@ theorem hasHamiltonian_iff_velocityForm {σ : SmoothTwoForm I M} {Φ : Diffeotop
       mextDeriv (RoughForm.ofFunction I fun y ↦ F (y, t)) x ![v] =
         mvfderiv (I.prod (𝓡∂ 1)) F (x, t) (v, (0 : EuclideanSpace ℝ (Fin 1))) := by
     refine (mextDeriv_ofFunction_apply _ x v).trans ?_
-    exact (MDifferentiableAt.mfderiv_uncurry_apply_mk_zero (f := fun x t ↦ F (x, t))
+    exact (MDifferentiableAt.mfderiv_apply_mk_zero
       (hF.mdifferentiableAt (x := (x, t)) (by simp)) v).symm.trans
       (mvfderiv_apply_eq_mfderiv_apply F (x, t) _).symm
   rw [hasHamiltonian_iff]
@@ -382,7 +382,7 @@ theorem isSmoothFamily_velocityForm (σ : SmoothTwoForm I M)
     RoughForm.interior_apply, SmoothForm.coe_mpullback, TauCeti.mpullback_apply_pair,
     unitIntervalSqSndField_apply]
   refine congrArg₂ (fun a b ↦ σ.val _ ![a, b]) ?_ ?_
-  · exact (MDifferentiableAt.mfderiv_uncurry_apply_mk_zero (f := fun q y ↦ Ĝ (q, y)) hĜd _).trans
+  · exact (hĜd.mfderiv_apply_mk_zero _).trans
       ((MDifferentiableAt.curry_left (f := fun q y ↦ Ĝ (q, y)) hĜd).mfderiv_apply_zero_mk _)
   · exact (congrArg (mfderiv _ I Ĝ ((t, s), x)) (mfderiv_prodMk_right_apply w)).trans
       (hĜd.mfderiv_apply_zero_mk _)
