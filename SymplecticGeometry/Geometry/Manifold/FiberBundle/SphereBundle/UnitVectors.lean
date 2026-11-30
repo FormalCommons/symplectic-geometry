@@ -74,6 +74,11 @@ instance, these are
 `SymplecticGeometry.Bundle.UnitVectors.mfderivProjKerEquiv u`,
 `SymplecticGeometry.Bundle.UnitVectors.mfderiv_totalSpaceMk_mfderivProjKerEquiv_apply` and
 `SymplecticGeometry.Bundle.UnitVectors.mfderiv_val_mfderivProjKerEquiv_symm_apply`.
+Where `u.val` equals a point `⟨b, a⟩` only propositionally, as for the value of a unit
+section, `SymplecticGeometry.Bundle.orthogonalSpanEquivOfEq` identifies `(ℝ ∙ a)ᗮ`
+with `(ℝ ∙ u.val.snd)ᗮ`, and
+`UnitVectors.mfderiv_val_mfderivProjKerEquiv_symm_orthogonalSpanEquivOfEq_apply`
+gives the image of the composite under the derivative of `UnitVectors.val`.
 
 In rank three, following the charts `trivializationAt ℝ³ V b` by the inverse of
 `SymplecticGeometry.roundSphereDiffeomorph` gives an atlas
@@ -399,6 +404,58 @@ theorem isContMDiff_unitVectors
 
 end Bundle.Trivialization
 
+/-! ### Orthogonal complements at equal points of the total space -/
+
+namespace SymplecticGeometry.Bundle
+
+variable {B F : Type*} {V : B → Type*} [∀ b, NormedAddCommGroup (V b)]
+  [∀ b, InnerProductSpace ℝ (V b)]
+
+/-- For a point `q = ⟨b, a⟩` of the total space, the orthogonal complement of `a` in the fibre
+`V b` is that of `q.snd` in the fibre `V q.proj`. It helps where `q`, such as the value of a unit
+section, equals `⟨b, a⟩` only propositionally, so that the two fibres are not the same type by
+definition. -/
+noncomputable def orthogonalSpanEquivOfEq {q : TotalSpace F V} {b : B} {a : V b}
+    (h : q = ⟨b, a⟩) :
+    ((ℝ ∙ a)ᗮ : Submodule ℝ (V b)) ≃L[ℝ] ((ℝ ∙ q.snd)ᗮ : Submodule ℝ (V q.proj)) := by
+  subst h
+  exact ContinuousLinearEquiv.refl ℝ _
+
+/-- At `q = ⟨b, a⟩` itself, `orthogonalSpanEquivOfEq rfl` is the identity. -/
+@[simp]
+theorem orthogonalSpanEquivOfEq_rfl {b : B} {a : V b} :
+    orthogonalSpanEquivOfEq (rfl : (⟨b, a⟩ : TotalSpace F V) = ⟨b, a⟩) =
+      ContinuousLinearEquiv.refl ℝ _ :=
+  (rfl)
+
+/-- `orthogonalSpanEquivOfEq h` does not move the vectors: as points of the total space,
+`⟨q.proj, orthogonalSpanEquivOfEq h w⟩` is `⟨b, w⟩`. -/
+theorem totalSpaceMk_orthogonalSpanEquivOfEq_apply {q : TotalSpace F V} {b : B} {a : V b}
+    (h : q = ⟨b, a⟩) (w : ((ℝ ∙ a)ᗮ : Submodule ℝ (V b))) :
+    TotalSpace.mk' F q.proj (orthogonalSpanEquivOfEq h w : V q.proj) = ⟨b, (w : V b)⟩ := by
+  subst h
+  simp
+
+variable [TopologicalSpace B] {EB HB : Type*} [NormedAddCommGroup EB] [NormedSpace ℝ EB]
+  [TopologicalSpace HB] {I : ModelWithCorners ℝ EB HB} [ChartedSpace HB B] [NormedAddCommGroup F]
+  [NormedSpace ℝ F] [TopologicalSpace (TotalSpace F V)] [FiberBundle F V]
+
+/-- For `q = ⟨b, a⟩`, the derivative at `q.snd` of the inclusion of the fibre `V q.proj` in the
+total space sends `orthogonalSpanEquivOfEq h w` to the image of `w` under the derivative at `a`
+of the inclusion of the fibre `V b`. -/
+@[simp]
+theorem mfderiv_totalSpaceMk_orthogonalSpanEquivOfEq_apply {q : TotalSpace F V} {b : B}
+    {a : V b} (h : q = ⟨b, a⟩) (w : ((ℝ ∙ a)ᗮ : Submodule ℝ (V b))) :
+    mfderiv 𝓘(ℝ, V q.proj) (I.prod 𝓘(ℝ, F))
+        (TotalSpace.mk q.proj : V q.proj → TotalSpace F V) q.snd
+        (orthogonalSpanEquivOfEq h w : V q.proj) =
+      mfderiv 𝓘(ℝ, V b) (I.prod 𝓘(ℝ, F)) (TotalSpace.mk b : V b → TotalSpace F V) a
+        (w : V b) := by
+  subst h
+  simp
+
+end SymplecticGeometry.Bundle
+
 /-! ### The unit vectors as a manifold -/
 
 namespace SymplecticGeometry.Bundle
@@ -541,6 +598,20 @@ theorem mfderiv_val_mfderivProjKerEquiv_symm_apply (u : UnitVectors F V)
         (w : V u.val.proj) := by
   rw [mfderivProjKerEquiv_def]
   exact mfderiv_val_mfderivProjKerEquivLevelSetChartedSpace_symm_apply 𝓘(ℝ, EB) _ u w
+
+/-- For a unit vector `u` with `u.val = ⟨b, a⟩`, the derivative of `UnitVectors.val` at `u` sends
+`(mfderivProjKerEquiv u).symm (orthogonalSpanEquivOfEq h w)` to the image of `w` under the
+derivative at `a` of the inclusion of the fibre `V b` in the total space. -/
+theorem mfderiv_val_mfderivProjKerEquiv_symm_orthogonalSpanEquivOfEq_apply
+    {u : UnitVectors F V} {b : B} {a : V b} (h : u.val = ⟨b, a⟩)
+    (w : ((ℝ ∙ a)ᗮ : Submodule ℝ (V b))) :
+    mfderiv 𝓘(ℝ, Fin (finrank ℝ (EB × F) - 1) → ℝ) (𝓘(ℝ, EB).prod 𝓘(ℝ, F))
+        (fun p : UnitVectors F V ↦ p.val) u
+        ((mfderivProjKerEquiv u).symm (orthogonalSpanEquivOfEq h w)).val =
+      mfderiv 𝓘(ℝ, V b) (𝓘(ℝ, EB).prod 𝓘(ℝ, F)) (TotalSpace.mk b : V b → TotalSpace F V) a
+        (w : V b) := by
+  rw [mfderiv_val_mfderivProjKerEquiv_symm_apply,
+    mfderiv_totalSpaceMk_orthogonalSpanEquivOfEq_apply]
 
 end UnitVectors
 

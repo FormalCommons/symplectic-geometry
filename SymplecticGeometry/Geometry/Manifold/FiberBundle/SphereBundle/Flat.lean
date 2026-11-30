@@ -773,24 +773,6 @@ section Vertical
 
 open SymplecticGeometry.Bundle (UnitVectors)
 
-/-- For `q = ⟨b, a⟩` in the total space of the flat rank-three bundle, the orthogonal complement
-of `a` in the fibre over `b` is that of `q.snd` in the fibre over `q.proj`. -/
-noncomputable def flatOrthogonalSpanEquivOfEq
-    {q : TotalSpace (EuclideanSpace ℝ (Fin 3)) flatVectorBundleCore.Fiber} {b : torus}
-    {a : flatVectorBundleCore.Fiber b} (h : q = ⟨b, a⟩) :
-    (ℝ ∙ a)ᗮ ≃L[ℝ] (ℝ ∙ q.snd)ᗮ := by
-  subst h
-  exact ContinuousLinearEquiv.refl ℝ _
-
-/-- `flatOrthogonalSpanEquivOfEq h` does not change the vectors of `ℝ³`. -/
-theorem coe_flatOrthogonalSpanEquivOfEq_apply
-    {q : TotalSpace (EuclideanSpace ℝ (Fin 3)) flatVectorBundleCore.Fiber} {b : torus}
-    {a : flatVectorBundleCore.Fiber b} (h : q = ⟨b, a⟩) (w : (ℝ ∙ a)ᗮ) :
-    ((flatOrthogonalSpanEquivOfEq h w : flatVectorBundleCore.Fiber q.proj) :
-      EuclideanSpace ℝ (Fin 3)) = (w : flatVectorBundleCore.Fiber b) := by
-  subst h
-  rfl
-
 /-- The fibre of `ŝ^⊥` over `x` is isomorphic to the vertical space of the flat sphere bundle at
 `ŝ x`, the kernel of the derivative of its projection there: by the inverse of
 `SymplecticGeometry.Bundle.UnitVectors.mfderivProjKerEquiv`, since `ŝ^⊥` is the orthogonal
@@ -800,7 +782,7 @@ noncomputable def flatUnitSOrthogonalVerticalEquiv (x : torus) :
       (mfderiv 𝓘(ℝ, Fin (finrank ℝ (EuclideanSpace ℝ (Fin 2) × EuclideanSpace ℝ (Fin 3)) - 1) → ℝ)
         (𝓡 2) UnitVectors.proj (flatSphereBundle.unitSection x)).ker :=
   ((ContinuousLinearEquiv.ofEq _ _ (flatUnitSOrthogonal_def x)).trans
-    (flatOrthogonalSpanEquivOfEq (flatSphereBundle.val_unitSection x))).trans
+    (Bundle.orthogonalSpanEquivOfEq (flatSphereBundle.val_unitSection x))).trans
     (UnitVectors.mfderivProjKerEquiv (flatSphereBundle.unitSection x)).symm
 
 /-- `flatUnitSOrthogonalVerticalEquiv x` is the inverse of `mfderivProjKerEquiv` at `ŝ x`, after
@@ -808,13 +790,14 @@ the identification of `ŝ^⊥` with the orthogonal complement of the vector of `
 theorem flatUnitSOrthogonalVerticalEquiv_def (x : torus) :
     flatUnitSOrthogonalVerticalEquiv x =
       ((ContinuousLinearEquiv.ofEq _ _ (flatUnitSOrthogonal_def x)).trans
-        (flatOrthogonalSpanEquivOfEq (flatSphereBundle.val_unitSection x))).trans
+        (Bundle.orthogonalSpanEquivOfEq (flatSphereBundle.val_unitSection x))).trans
         (UnitVectors.mfderivProjKerEquiv (flatSphereBundle.unitSection x)).symm :=
   (rfl)
 
 /-- The derivative of the inclusion `UnitVectors.val` at `ŝ x` sends
 `flatUnitSOrthogonalVerticalEquiv x w` to the image of `w` under the derivative at `ŝ x` of the
 inclusion of the fibre over `x` in the total space of the flat rank-three bundle. -/
+@[simp]
 theorem mfderiv_val_flatUnitSOrthogonalVerticalEquiv_apply (x : torus)
     (w : flatUnitSOrthogonal x) :
     mfderiv 𝓘(ℝ, Fin (finrank ℝ (EuclideanSpace ℝ (Fin 2) × EuclideanSpace ℝ (Fin 3)) - 1) → ℝ)
@@ -826,22 +809,10 @@ theorem mfderiv_val_flatUnitSOrthogonalVerticalEquiv_apply (x : torus)
           flatVectorBundleCore.Fiber x → TotalSpace (EuclideanSpace ℝ (Fin 3))
             flatVectorBundleCore.Fiber) (flatUnitS x)
         (w : flatVectorBundleCore.Fiber x) := by
-  -- The derivative of the fibre inclusion only depends on the point of the total space.
-  have h : ∀ (q : TotalSpace (EuclideanSpace ℝ (Fin 3)) flatVectorBundleCore.Fiber) (b : torus)
-      (a : flatVectorBundleCore.Fiber b), q = ⟨b, a⟩ → ∀ v : EuclideanSpace ℝ (Fin 3),
-      mfderiv 𝓘(ℝ, flatVectorBundleCore.Fiber q.proj)
-          ((𝓡 2).prod 𝓘(ℝ, EuclideanSpace ℝ (Fin 3)))
-          (TotalSpace.mk q.proj : flatVectorBundleCore.Fiber q.proj →
-            TotalSpace (EuclideanSpace ℝ (Fin 3)) flatVectorBundleCore.Fiber) q.snd v =
-        mfderiv 𝓘(ℝ, flatVectorBundleCore.Fiber b) ((𝓡 2).prod 𝓘(ℝ, EuclideanSpace ℝ (Fin 3)))
-          (TotalSpace.mk b : flatVectorBundleCore.Fiber b →
-            TotalSpace (EuclideanSpace ℝ (Fin 3)) flatVectorBundleCore.Fiber) a v := by
-    rintro _ _ _ rfl _; rfl
   rw [flatUnitSOrthogonalVerticalEquiv_def, ContinuousLinearEquiv.trans_apply,
-    UnitVectors.mfderiv_val_mfderivProjKerEquiv_symm_apply]
-  refine (h _ _ _ (flatSphereBundle.val_unitSection x) _).trans (congrArg _ ?_)
-  rw [ContinuousLinearEquiv.trans_apply, coe_flatOrthogonalSpanEquivOfEq_apply]
-  -- `ContinuousLinearEquiv.ofEq` does not change the vectors either.
+    ContinuousLinearEquiv.trans_apply,
+    UnitVectors.mfderiv_val_mfderivProjKerEquiv_symm_orthogonalSpanEquivOfEq_apply]
+  -- `ContinuousLinearEquiv.ofEq` does not change the vectors; Mathlib states no lemma for it.
   rfl
 
 /-- **`ŝ^⊥` is the vertical bundle along the unit section.** For any proof `hD` that the vertical
