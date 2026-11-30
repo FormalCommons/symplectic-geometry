@@ -1578,7 +1578,11 @@ containing `ι '' closedBall 0 1`:
     the corner. With
     `u₂ < 1 + γ`, the second case also makes every leaf standard on
     `{p | (1 + γ) ^ 2 ≤ s p}` when the theorem is applied with `γ / 8`
-    for `γ`, as `Ψ = Ψst` there in `exists_modelSurround` needs.
+    for `γ`. A standard leaf has the level `64 * t - s`, which is `Ψst`
+    only for `a = 64`, so this alone does not give `Ψ = Ψst` there in
+    `exists_modelSurround`; that item applies the collar with a smaller
+    `γ_e` instead, so that neither `Ωext` nor `Ω` meets
+    `{p | (1 + γ) ^ 2 ≤ s p ∧ t p < γ_e ^ 2}` (its *Route*, step 1).
     `0 ≤ ∂ρ/∂R` and `0 ≤ ∂T/∂s` give `∂H/∂s ≤ 0` in
     `exists_modelHandle_exterior`.
 
@@ -2057,6 +2061,61 @@ containing `ι '' closedBall 0 1`:
     homotopy serves its Theorem 8.5, which the design does not state.
     This is the model that issue 14d implants: with `a = 2`,
     `1 + Ψ` agrees with `modelLevel k m` where `Ψ = Ψst`.
+
+    *Route.* Steps 1 and 2 are settled. The function inside `Σ''`, its
+    junction with the collar, and the building issues are not designed
+    yet.
+    1. *Where `Ψ = Ψst` comes from.* Apply `exists_modelHandle_collar`
+       with some `γ_e ∈ Ioo 0 γ` in place of `γ`, and a `σ > 0`, such
+       that `max 64 a * γ_e ^ 2 + σ < 2 * γ`; then
+       `1 + max 64 a * γ_e ^ 2 + σ < (1 + γ) ^ 2`. On
+       `{p | γ_e ^ 2 ≤ t p}`, which contains `{p | γ ^ 2 ≤ t p}`, the
+       collar function is `Ψst` already. The inside of `Σ''` there is
+       `{Ψst < -1}`, as `G t = a * t` from `γ_e ^ 2` on, so `Ψ = Ψst` on
+       `{p | γ ^ 2 ≤ t p}` holds once the inside function is `Ψst`
+       there. Below the height `γ_e ^ 2`, every point of `Ωext` has
+       `s ≤ max 64 a * γ_e ^ 2 + 1`. Where `t ≤ t₁` it has
+       `ρ 1 (√s) ≤ √t`: if `64 * γ' ^ 2 + 1 ≤ s`, the clause on standard
+       leaves at `u = 1` turns this into `s ≤ 64 * t + 1`, and otherwise
+       `s < 64 * γ' ^ 2 + 1 < 64 * t₁ + 1`. Where `t₁ ≤ t < γ_e ^ 2` it
+       has `s ≤ G t + 1`, and `G t ≤ max 64 a * t` for `t ≥ 0`. The
+       same argument, with the leaf `u₃ < 1 + σ` and the graph
+       `s = G t + u₃` that bound the collar `Ω` in the proof of
+       `exists_modelHandle_collar_level`, gives
+       `s < max 64 a * γ_e ^ 2 + 1 + σ` on `Ω` below `γ_e ^ 2`. So
+       neither `Ωext` nor `Ω` meets
+       `{p | (1 + γ) ^ 2 ≤ s p ∧ t p < γ_e ^ 2}`: there `Ψ` is the inside
+       function, which must be `Ψst`, so `e = id` on the values that
+       `Ψst` takes there. Neither bound is stated yet. The `G` that
+       `eventually_exists_contDiff_eqOn_mul_Iic_eqOn_mul_Ici` builds is
+       `t ↦ t * (b + (a - b) * ψ t)` with `0 ≤ ψ ≤ 1`, so it lies between
+       `min a b * t` and `max a b * t` for `t ≥ 0`. That lemma,
+       `exists_modelHandle_collar_level` and `exists_modelHandle_collar`
+       then state this bound, and the last two also state the bound on
+       `Ω`.
+    2. *One `g`.* `Ψst` is strictly plurisubharmonic at every point
+       (`isStrictlyPlurisubharmonicAt_modelHandle`, as `1 < a`), so
+       `g ∘ Ψst` is too for every `C²` function `g` with `0 < g'` and
+       `0 ≤ g''`: by `re_manifoldLeviForm_scalar_comp_apply_self`, its
+       Levi form is `g'` times that of `Ψst` plus `g''` times a square.
+       By step 1, `Ψ ≠ Ψst` only on the bounded set
+       `{p | t p < γ ^ 2 ∧ s p < (1 + γ) ^ 2}`, whose closure `K` is
+       compact. If `Ψ` is smooth with `IsLeviPosLevelAt Ψ` at every
+       point (which holds wherever `Ψ = Ψst` nearby), then
+       `exists_isStrictlyPlurisubharmonicAt_comp_of_isCompact` on `K`
+       gives a `C ≥ 0`, and `g x = exp ((C + 1) * x) / (C + 1)` serves:
+       it is smooth on `ℝ`, with `deriv g x = exp ((C + 1) * x) > 0` and
+       `iteratedDeriv 2 g = (C + 1) * deriv g`, at least `C * deriv g`
+       and `0`. Off `K`, `Ψ = Ψst` on a neighbourhood of each point, so
+       `g ∘ Ψ` is strictly plurisubharmonic there as well. So the inside
+       function needs only `IsLeviPosLevelAt` at each point, and no `g`
+       of its own. Where it is glued to the collar by
+       `exists_isManifoldStrictlyPlurisubharmonicAt_glue`, which needs
+       strictly plurisubharmonic functions, the glue is made after a
+       convex reparametrization `g₀` chosen on a compact neighbourhood
+       of the junction. Its result `F` is turned back by `g₀⁻¹`, which
+       keeps Levi-positive levels, and the `g` above is chosen after
+       that.
 
 - `Surround/ModelMargin.lean` (issue 14d8): the margin of §4.7 that the
   move onto a manifold (issue 14d15) needs. With the normalized modulus
