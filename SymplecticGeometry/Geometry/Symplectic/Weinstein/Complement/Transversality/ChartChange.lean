@@ -188,7 +188,8 @@ theorem delReading_mul_gaussian [I.Boundaryless] (hρ₀ : 0 < ρ₀) :
     fun _ ↦ stdComplexStructureCLM ι
   set g : StdSpace ι → ℂ := fun y ↦ q y * Real.exp (-‖y‖ ^ 2 / 4)
   have hz2 : ‖z‖ < 2 := mem_ball_zero_iff.1 hz
-  have hzb : z ∈ ball (0 : StdSpace ι) (ρ₀ * √k) := mem_ball_zero_iff.2 (hz2.trans hkρ)
+  obtain ⟨-, hzb, hzt⟩ :=
+    D.mem_ball_and_mem_chart_target_of_norm_lt le_rfl hk x (hz2.trans hkρ)
   -- Near `z`, the difference is the change of structure in the model `∂` of `g`.
   have heq : (fun w ↦ D.delReading k x s w - (Real.exp (-‖w‖ ^ 2 / 4) : ℂ) •
       gaussianDel (1 / 2) (q ∘ e) (e.symm w)) =ᶠ[𝓝 z]
@@ -200,7 +201,7 @@ theorem delReading_mul_gaussian [I.Boundaryless] (hρ₀ : 0 < ρ₀) :
       (hqw.differentiableAt (by norm_num)) i, modelDel_def, Function.comp_apply,
       stdFrameCoords_apply_apply]
   have hJx : ContDiffAt ℝ 1 Jx z :=
-    (J.contDiffAt_chartPushforward (D.chart k x) (D.ball_subset_target hk x hzb)).of_le
+    (J.contDiffAt_chartPushforward (D.chart k x) hzt).of_le
       (by exact_mod_cast le_top)
   have hJ₀ : ContDiffAt ℝ 1 J₀ z := contDiffAt_const
   have hG : ContDiffAt ℝ 2 (fun y : StdSpace ι ↦ (Real.exp (-‖y‖ ^ 2 / 4) : ℂ)) z :=

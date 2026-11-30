@@ -320,9 +320,9 @@ theorem exists_jetNormAt_flatDbar_reading_div_peakFunction_le (hρ₀ : 0 < ρ�
   filter_upwards [Filter.eventually_ge_atTop k₀,
     Real.eventually_lt_rpow R (by norm_num : (0 : ℝ) < 1 / 6), Real.eventually_lt_mul_sqrt R hρ₀]
     with k hk hk6 hkρ x s z hz hf
-  have hzb : z ∈ ball (0 : StdSpace ι) (ρ₀ * √k) := mem_ball_zero_iff.2 (hz.trans_lt hkρ)
+  obtain ⟨-, hzb, hzt⟩ := D.mem_ball_and_mem_chart_target_of_norm_lt le_rfl hk x (hz.trans_lt hkρ)
   have hJ : ContDiffAt ℝ r (J.chartPushforward (D.chart k x).toOpenPartialHomeomorph) z :=
-    (J.contDiffAt_chartPushforward (D.chart k x) (D.ball_subset_target hk x hzb)).of_le
+    (J.contDiffAt_chartPushforward (D.chart k x) hzt).of_le
       (by exact_mod_cast le_top)
   have h := hC k _ _ hz hk6 hf hJ
   rw [← funext (D.dbarReading_def k x s)] at h

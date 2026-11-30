@@ -404,12 +404,18 @@ theorem chartPushforward_zero_eq {k : ℕ} (hk : k₀ ≤ k) (x : M) :
   ContinuousLinearMap.ext fun w ↦ by
     rw [D.chartPushforward_zero hk x w, stdComplexStructureCLM_apply]
 
+/-- For `r ≤ ρ₀ * √k`, the ball of radius `r` about `0` lies in the target of the chart centred
+at `x`. -/
+theorem ball_subset_target_of_le {k : ℕ} (hk : k₀ ≤ k) (x : M) {r : ℝ} (hr : r ≤ ρ₀ * √k) :
+    ball 0 r ⊆ (D.chart k x).target :=
+  (ball_subset_ball hr).trans (D.ball_subset_target hk x)
+
 /-- For `r ≤ ρ₀ * √k`, the image of the ball of radius `r` under the inverse of the chart centred
 at `x` is open. -/
 theorem isOpen_image_symm_ball {k : ℕ} (hk : k₀ ≤ k) (x : M) {r : ℝ} (hr : r ≤ ρ₀ * √k) :
     IsOpen ((D.chart k x).symm '' ball 0 r) :=
   (D.chart k x).toOpenPartialHomeomorph.isOpen_image_symm_of_subset_target isOpen_ball
-    ((ball_subset_ball hr).trans (D.ball_subset_target hk x))
+    (D.ball_subset_target_of_le hk x hr)
 
 /-- For `0 < r ≤ ρ₀ * √k`, the image of the ball of radius `r` under the inverse of the chart
 centred at `x` is a neighbourhood of `x`. -/

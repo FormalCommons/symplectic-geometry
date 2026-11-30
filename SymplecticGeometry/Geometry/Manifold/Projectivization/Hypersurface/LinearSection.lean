@@ -14,7 +14,7 @@ public import SymplecticGeometry.Geometry.Manifold.Projectivization.TwistCore
 public import TauCeti.Geometry.Manifold.VectorBundle.Section.Linearization
 public import TauCeti.Topology.VectorBundle.Pullback
 
-import SymplecticGeometry.Geometry.Manifold.Instances.Projectivization
+import TauCeti.Geometry.Manifold.MFDeriv.ModelChart
 import SymplecticGeometry.LinearAlgebra.FiniteDimensional.KerInf
 import SymplecticGeometry.LinearAlgebra.Projectivization.Basic
 import TauCeti.Geometry.Manifold.MFDeriv.Chart.Basic
@@ -429,14 +429,17 @@ private theorem injective_fderiv_chartLift (z : X) :
     Function.Injective
       (fderiv ℂ (chartLift X z) (chartAt (Fin n → ℂ) z z)) := by
   set j := (twistCore (𝕜 := ℂ) 1).indexAt (z : ℙ ℂ (Fin (n + 2) → ℂ))
-  have hz := mem_affineOpen_twistCore_indexAt (𝕜 := ℂ) 1 (z : ℙ ℂ (Fin (n + 2) → ℂ))
   -- The differential of `affineChart j` restricted to `X` is injective: that of the chart is
   -- bijective, and that of the inclusion is injective since `X` is immersed.
   have hinj : Function.Injective (mfderiv 𝓘(ℂ, Fin n → ℂ)
       𝓘(ℂ, Fin (n + 1) → ℂ) (affineChart j ∘ (Subtype.val : X → ℙ ℂ (Fin (n + 2) → ℂ))) z) := by
     have hi := X.embedding.isImmersion.mfderiv_injective WithTop.top_ne_zero z
     rw [coe_embedding] at hi
-    exact TauCeti.injective_mfderiv_comp (bijective_mfderiv_affineChart hz).injective hi
+    have hc := TauCeti.isInvertible_mfderiv_chart
+      (affineOpenPartialHomeomorph_mem_maximalAtlas (I := 𝓘(ℂ, Fin (n + 1) → ℂ)) (r := 1) j)
+      (y := (z : ℙ ℂ (Fin (n + 2) → ℂ))) (by simp [j])
+    rw [coe_affineOpenPartialHomeomorph] at hc
+    exact TauCeti.injective_mfderiv_comp hc.injective hi
   replace hinj : Function.Injective (fderiv ℂ
       ((affineChart j ∘ (Subtype.val : X → ℙ ℂ (Fin (n + 2) → ℂ))) ∘
         (chartAt (Fin n → ℂ) z).symm)
