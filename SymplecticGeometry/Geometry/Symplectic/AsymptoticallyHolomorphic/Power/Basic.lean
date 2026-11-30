@@ -22,7 +22,9 @@ gives this action a type of its own, `SymplecticGeometry.PowerModel k`, a copy o
 normed, inner product and module structures, and for a principal `Circle`-bundle `P → B` it
 defines the complex line bundle `SymplecticGeometry.PowerBundle P k`, Tau Ceti's associated bundle
 `TauCeti.AssociatedBundle Circle P (PowerModel k)`. Its point `[p, z]` satisfies
-`[p · g, z] = [p, g ^ k z]` (`SymplecticGeometry.PowerBundle.mk_op_smul`).
+`[p · g, z] = [p, g ^ k z]` (`SymplecticGeometry.PowerBundle.mk_op_smul`). A point `p` of a fibre
+of `P` gives the unitary frame `[p, 1]` of the fibre of `PowerBundle P k`, and the coordinate in
+that frame is the linear isometry `SymplecticGeometry.PowerBundle.frameEquiv p` onto `ℂ`.
 
 When `P` is the bundle of unitary frames of a Hermitian line bundle `L` (the principal
 `Circle`-bundle of `Geometry/Manifold/VectorBundle/Hermitian/CircleBundle.lean`), `PowerBundle P k`
@@ -288,6 +290,37 @@ variable (P k) in
 theorem finrank_eq_one (b : B) : finrank ℂ (PowerBundle P k b) = 1 := by
   rw [AssociatedBundle.finrank_eq ℂ Circle _ P b, PowerModel.finrank_eq_one]
 
+/-- The coordinate of the fibre of `PowerBundle P k` at `b` in the unitary frame `[p, 1]` given by
+a point `p` of the fibre of `P`: the complex linear isometry onto `ℂ` that sends the class `[p, w]`
+to `w` (`SymplecticGeometry.PowerBundle.frameEquiv_mk`). -/
+def frameEquiv {b : B} (p : P b) : PowerBundle P k b ≃ₗᵢ[ℂ] ℂ :=
+  (AssociatedBundle.mkLinearIsometryEquiv ℂ Circle p).symm.trans PowerModel.toComplex
+
+theorem frameEquiv_def {b : B} (p : P b) :
+    frameEquiv (k := k) p =
+      (AssociatedBundle.mkLinearIsometryEquiv ℂ Circle p).symm.trans PowerModel.toComplex :=
+  (rfl)
+
+/-- The coordinate of a class `[q, w]` in the frame `[p, 1]` is `g ^ k * w`, where `g` is the
+division of `q` by `p`, so that `q = p · g`. -/
+theorem frameEquiv_apply_mk {b : B} (p q : P b) (w : PowerModel k) :
+    frameEquiv p (AssociatedBundle.mk Circle q w : PowerBundle P k b) =
+      (PrincipalBundle.division Circle p q : ℂ) ^ k * PowerModel.toComplex w := by
+  rw [frameEquiv_def, LinearIsometryEquiv.trans_apply,
+    AssociatedBundle.mkLinearIsometryEquiv_symm_apply_mk, PowerModel.toComplex_smul]
+
+/-- The coordinate of the class `[p, w]` in the frame `[p, 1]` is `w`, as a complex number. -/
+@[simp]
+theorem frameEquiv_mk {b : B} (p : P b) (w : PowerModel k) :
+    frameEquiv p (AssociatedBundle.mk Circle p w : PowerBundle P k b) = PowerModel.toComplex w := by
+  rw [frameEquiv_apply_mk, PrincipalBundle.division_self, Circle.coe_one, one_zpow, one_mul]
+
+/-- The vector of coordinate `w` in the frame `[p, 1]` is the class `[p, w]`, with `w` seen in
+the model fibre `PowerModel k`. -/
+theorem frameEquiv_symm_apply {b : B} (p : P b) (w : ℂ) :
+    (frameEquiv (k := k) p).symm w = AssociatedBundle.mk Circle p (PowerModel.toComplex.symm w) :=
+  (frameEquiv p).injective <| by simp
+
 /-! The vector bundle and metric structures of Tau Ceti apply. -/
 
 example : VectorBundle ℂ (PowerModel k) (PowerBundle P k) := inferInstance
@@ -361,15 +394,13 @@ isometrically, by sending the class `[φ, z]` of a unitary frame `φ` to `φ z`
 (`SymplecticGeometry.PowerBundle.powerOneEquiv_mk`). -/
 def powerOneEquiv (b : B) : PowerBundle (Fiber ℂ F V ℂ) 1 b ≃ₗᵢ[ℂ] V b :=
   let p₀ := (FiberBundle.homeomorphAt Circle (Fiber ℂ F V ℂ) b).symm 1
-  (AssociatedBundle.mkLinearIsometryEquiv ℂ Circle p₀).symm.trans
-    (PowerModel.toComplex.trans p₀.frame)
+  (frameEquiv p₀).trans p₀.frame
 
 /-- `powerOneEquiv` sends the class `[φ, z]` to `φ z`. -/
 @[simp]
 theorem powerOneEquiv_mk {b : B} (φ : Fiber ℂ F V ℂ b) (z : PowerModel 1) :
     powerOneEquiv F V b (AssociatedBundle.mk Circle φ z) = φ.frame (PowerModel.toComplex z) := by
-  rw [powerOneEquiv, LinearIsometryEquiv.trans_apply, LinearIsometryEquiv.trans_apply,
-    AssociatedBundle.mkLinearIsometryEquiv_symm_apply_mk, PowerModel.toComplex_smul, zpow_one,
+  rw [powerOneEquiv, LinearIsometryEquiv.trans_apply, frameEquiv_apply_mk, zpow_one,
     ← Fiber.frame_op_circle_smul_apply, PrincipalBundle.smul_division]
 
 /-- The inverse of `powerOneEquiv` writes `w : V b` in a unitary frame `φ` as `[φ, φ⁻¹ w]`. -/

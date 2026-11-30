@@ -781,11 +781,12 @@ theorem IsAsymptoticallyHolomorphic.exists_norm_fderiv_quotientDelReading_sub_le
       ContDiffAt ℝ 2 u z ∧ ‖iteratedFDeriv ℝ 2 u z‖ ≤ max C 0 := by
     intro z hz
     have hz1 : z ∈ Metric.ball (0 : StdSpace ι) 1 := Metric.ball_subset_ball (by linarith) hz
-    have hzk : z ∈ Metric.ball (0 : StdSpace ι) (ρ₀ * √k) := Metric.ball_subset_ball hkρ.le hz1
+    obtain ⟨-, hzk, hzt⟩ := D.mem_ball_and_mem_chart_target_of_norm_lt le_rfl hk y
+      ((mem_ball_zero_iff.1 hz1).trans hkρ)
     obtain ⟨hc₀, -, hj₀, -⟩ := hk₀ y z hz1
     obtain ⟨hc₁, -, hj₁, -⟩ := hk₁ y z hz1
     have hz2 := hkl y hy z (Metric.ball_subset_ball hR₀' hz)
-    refine ⟨D.contDiffAt_quotientDelReading (n := 2) (D.ball_subset_target hk y hzk)
+    refine ⟨D.contDiffAt_quotientDelReading (n := 2) hzt
       (hc₀.of_le (by simp)) (hc₁.of_le (by simp))
       (norm_pos_iff.1 ((half_pos hη).trans_le hz2)), ?_⟩
     calc ‖iteratedFDeriv ℝ 2 u z‖ ≤ jetNormAt ℝ 2 u z :=

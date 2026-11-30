@@ -145,8 +145,7 @@ theorem mul_norm_mfderiv_symm_le
     √(2 * Real.pi * k) * ‖mfderiv 𝓘(ℝ, StdSpace ι) I (D.chart k x).symm w u‖ ≤
       √(3 / 2) * ‖u‖ := by
   set φ := D.chart k x with hφ
-  have hwt : w ∈ φ.target :=
-    (ball_subset_ball (by gcongr)).trans (D.ball_subset_target hk x) hw
+  have hwt : w ∈ φ.target := D.ball_subset_target_of_le hk x (by gcongr) hw
   set v := mfderiv 𝓘(ℝ, StdSpace ι) I φ.symm w u
   have hu : mvfderiv I φ (φ.symm w) v = u := by
     rw [mvfderiv_apply_eq_mfderiv_apply]
@@ -199,7 +198,7 @@ theorem rescaledEDist_symm_symm_le
     have : 0 < (k : ℝ) := Real.sqrt_pos.1 hk0
     positivity
   have hball : ball (0 : StdSpace ι) (ρ₁ * √k) ⊆ φ.target :=
-    (ball_subset_ball (by gcongr)).trans (D.ball_subset_target hk x)
+    D.ball_subset_target_of_le hk x (by gcongr)
   -- The straight segment from `a` to `b` lies in the ball, and its image is a path.
   have hseg : segment ℝ a b ⊆ ball (0 : StdSpace ι) (ρ₁ * √k) :=
     (convex_ball _ _).segment_subset ha hb
@@ -253,8 +252,7 @@ private theorem ofReal_inv_sqrt_two_mul_le_of_forall
   have hC := h (√2 * s).toNNReal (by rw [Ne, Real.toNNReal_eq_zero, not_le]; positivity)
     (by
       rw [D.apply_self hk x]
-      exact (ball_subset_ball (mul_le_mul_of_nonneg_right hρ₁₀ (Real.sqrt_nonneg _))).trans
-        (D.ball_subset_target hk x))
+      exact D.ball_subset_target_of_le hk x (by gcongr))
     (fun y hy hyB v ↦ by
       rw [D.apply_self hk x] at hyB
       rw [Real.coe_toNNReal _ (by positivity)]
@@ -455,8 +453,7 @@ theorem mem_source_and_norm_le_of_rescaledEDist_le [T2Space M]
     rw [mem_ball_zero_iff]
     calc ‖z‖ < √2 * ((√2)⁻¹ * (ρ₁ * √k)) := hz
       _ = ρ₁ * √k := mul_inv_cancel_left₀ h2.ne' _
-  have hzt : z ∈ (D.chart k y).target :=
-    (ball_subset_ball (by gcongr)).trans (D.ball_subset_target hk y) hzB
+  have hzt : z ∈ (D.chart k y).target := D.ball_subset_target_of_le hk y (by gcongr) hzB
   refine ⟨(D.chart k y).map_target hzt, ?_⟩
   rw [(D.chart k y).right_inv hzt]
   have h := (D.ofReal_mul_norm_le_rescaledEDist_symm hg hρ₁₀ hk y hcmp hzB).trans hxy
@@ -475,11 +472,10 @@ theorem eventually_exists_norm_le_symm_eq_of_rescaledEDist_lt [T2Space M]
   obtain ⟨ρ₁, hρ₁, hρ₁₀, hcmp⟩ := D.exists_forall_isComparisonRadius hρ₀
   filter_upwards [Real.eventually_lt_mul_sqrt (√2 * c) hρ₁, Filter.eventually_ge_atTop k₀]
     with k hkc hk a b hab
-  rw [rescaledDist_def]
   obtain ⟨hbs, hb⟩ := D.mem_source_and_norm_le_of_rescaledEDist_le hg hρ₁₀ hk a (hcmp hk a)
-    ENNReal.toReal_nonneg ((lt_inv_mul_iff₀ (by positivity)).2 ((mul_lt_mul_of_pos_left
-      (ENNReal.toReal_lt_of_lt_ofReal hab) (by positivity)).trans hkc))
-    (by rw [ENNReal.ofReal_toReal hab.ne_top, rescaledEDist_comm])
+    (rescaledDist_nonneg I k a b) ((lt_inv_mul_iff₀ (by positivity)).2 ((mul_lt_mul_of_pos_left
+      (rescaledDist_lt_of_rescaledEDist_lt_ofReal hab) (by positivity)).trans hkc))
+    (by rw [ofReal_rescaledDist_of_ne_top hab.ne_top, rescaledEDist_comm])
   exact ⟨D.chart k a b, hb, (D.chart k a).left_inv hbs⟩
 
 /-- `eventually_exists_norm_le_symm_eq_of_rescaledEDist_lt` for the real rescaled distance. -/
