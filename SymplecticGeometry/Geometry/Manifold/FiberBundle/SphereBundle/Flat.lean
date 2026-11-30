@@ -803,6 +803,8 @@ noncomputable def flatUnitSOrthogonalVerticalEquiv (x : torus) :
     (flatOrthogonalSpanEquivOfEq (flatSphereBundle.val_unitSection x))).trans
     (UnitVectors.mfderivProjKerEquiv (flatSphereBundle.unitSection x)).symm
 
+/-- `flatUnitSOrthogonalVerticalEquiv x` is the inverse of `mfderivProjKerEquiv` at `ŝ x`, after
+the identification of `ŝ^⊥` with the orthogonal complement of the vector of `ŝ x`. -/
 theorem flatUnitSOrthogonalVerticalEquiv_def (x : torus) :
     flatUnitSOrthogonalVerticalEquiv x =
       ((ContinuousLinearEquiv.ofEq _ _ (flatUnitSOrthogonal_def x)).trans
