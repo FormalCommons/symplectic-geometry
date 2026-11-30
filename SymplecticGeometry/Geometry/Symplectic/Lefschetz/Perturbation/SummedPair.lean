@@ -252,20 +252,19 @@ theorem exists_chart_add_sum_basePointCorrection
       ∀ y ∈ φ.source, ∀ hy : φ y ≠ 0, pencilMap k (s + ∑ j ∈ S, t j) y =
         Projectivization.mk ℂ (φ y) hy := by
   set A : (Fin 2 → ℂ) ≃ₗ[ℂ] (Fin 2 → ℂ) := DistribMulAction.toLinearEquiv ℂ (Fin 2 → ℂ) g
-  refine ⟨D.criticalPointChart k (x i) ρ A, ?_, ?_, fun y hy ↦ ?_, fun y hy hy0 ↦ ?_⟩
-  · simp [D.mem_source hk, D.apply_self hk, hρ]
-  · simp [D.apply_self hk]
-  · rw [criticalPointChart_source] at hy
-    exact D.isPseudoholomorphicAt_criticalPointChart hy.1 (hJ' _ hy.2)
-  · rw [criticalPointChart_source] at hy
-    have hz0 : D.chart k (x i) y ≠ 0 := fun h ↦ hy0 (by simp [criticalPointChart_apply, h])
-    have h := D.pencilMap_add_sum_basePointCorrection_chart_symm s hk hrk ht hd hi hti g hg
-      (closedBall_subset_closedBall hρr (ball_subset_closedBall hy.2)) hz0
-    have hsymm : (D.chart k (x i)).symm (D.chart k (x i) y) = y := (D.chart k (x i)).left_inv hy.1
-    rw [hsymm, Projectivization.smul_mk] at h
-    rw [h]
-    congr 1
-    simp [A, criticalPointChart_apply]
+  refine ⟨D.criticalPointChart k (x i) ρ A, D.mem_criticalPointChart_source_self hk _ hρ A,
+    D.criticalPointChart_apply_self hk _ ρ A,
+    fun y hy ↦ D.isPseudoholomorphicAt_criticalPointChart_of_mem_source hJ' hy,
+    fun y hy hy0 ↦ ?_⟩
+  rw [criticalPointChart_source] at hy
+  have hz0 : D.chart k (x i) y ≠ 0 := fun h ↦ hy0 (by simp [criticalPointChart_apply, h])
+  have h := D.pencilMap_add_sum_basePointCorrection_chart_symm s hk hrk ht hd hi hti g hg
+    (closedBall_subset_closedBall hρr (ball_subset_closedBall hy.2)) hz0
+  have hsymm : (D.chart k (x i)).symm (D.chart k (x i) y) = y := (D.chart k (x i)).left_inv hy.1
+  rw [hsymm, Projectivization.smul_mk] at h
+  rw [h]
+  congr 1
+  simp [A, criticalPointChart_apply]
 
 /-- **The Lefschetz chart of the summed pair at a corrected critical point.** Let each pair
 `t j`, `j ∈ S`, vanish off the image under `(D.chart k (x j)).symm` of the ball of radius `r`,
