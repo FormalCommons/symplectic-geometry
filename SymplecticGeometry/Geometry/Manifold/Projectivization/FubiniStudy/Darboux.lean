@@ -20,6 +20,7 @@ import SymplecticGeometry.LinearAlgebra.Matrix.DotProduct
 import SymplecticGeometry.Geometry.Manifold.ContMDiff.RestrictScalars
 import SymplecticGeometry.Analysis.InnerProductSpace.PiL2
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Pullback.Smooth
+import SymplecticGeometry.LinearAlgebra.Projectivization.Basic
 
 /-!
 # Darboux charts of the Fubini–Study form
@@ -92,7 +93,7 @@ noncomputable def fubiniStudyDarbouxChart (j : Fin (n + 1)) :
   map_target' _ _ := affineChart_source (K := ℂ) j ▸ (affineChart j).map_target (by simp)
   left_inv' x hx := by
     rw [univUnitBall.left_inv (Set.mem_univ _), ContinuousLinearEquiv.symm_apply_apply,
-      (affineChart j).left_inv (by rwa [affineChart_source])]
+      affineChart_symm_affineChart hx]
   right_inv' ζ hζ := by
     rw [(affineChart j).right_inv (by simp), ContinuousLinearEquiv.apply_symm_apply,
       univUnitBall.right_inv hζ]

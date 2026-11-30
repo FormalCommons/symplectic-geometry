@@ -41,7 +41,8 @@ The coordinate changes of both bundles preserve the orientation of the fibre `On
 is connected, so the fibre maps of any diffeomorphism over `S` between them, read through their
 charts, either all preserve or all reverse that orientation
 (`flatSphereBundle.pullback.forall_isOrientationPreservingAt_or_forall_isOrientationReversingAt`,
-by the theorem of the same name in `TauCeti.MapFiber.Atlas.HasStructureGroup`).
+by the theorem of that name with the suffix `_trivAt` in
+`TauCeti.MapFiber.Atlas.HasStructureGroup`).
 This is the form in which `TauCeti.MapFiber.Atlas.IsOrientedCompatible.mpullback_diffeomorph_symm`
 carries a compatible form along such a diffeomorphism.
 
@@ -446,20 +447,8 @@ theorem forall_isOrientationPreservingAt_or_forall_isOrientationReversingAt
   have hH := hasStructureGroup_unitVectorsAtlas f
   have hH' := hasStructureGroup_ruledSurfaceAtlas S
   rw [diffPlus_eq_orientationPreservingSubgroup_complexCurveOrientation] at hH hH'
-  -- The fibre map through the charts at `c` and `b'`, written out as a function.
-  have hfib (b' c : S) (hc' : c ∈ ((ruledSurfaceAtlas S).trivAt b').baseSet) :=
-    funext fun v ↦ Trivialization.fiberDiffeomorph_apply
-      ((Bundle.unitVectorsAtlas ((f : S → torus) *ᵖ flatVectorBundleCore.Fiber)).trivAt c)
-      ((ruledSurfaceAtlas S).trivAt b') ((isContMDiff_unitVectorsAtlas f).isContMDiff_trivAt c)
-      ((isContMDiff_ruledSurfaceAtlas S).isContMDiff_trivAt b') Φ hΦ
-      ((Bundle.unitVectorsAtlas _).mem_baseSet_trivAt c) hc' v
-  refine (hH.forall_isOrientationPreservingAt_or_forall_isOrientationReversingAt hH'
-    (isContMDiff_unitVectorsAtlas f) (isContMDiff_ruledSurfaceAtlas S) Φ hΦ).imp
-    (fun h b' c hc' v ↦ ?_) fun h b' c hc' v ↦ ?_
-  · rw [hfib b' c hc']
-    exact h c b' c ((Bundle.unitVectorsAtlas _).mem_baseSet_trivAt c) hc' v
-  · rw [hfib b' c hc']
-    exact h c b' c ((Bundle.unitVectorsAtlas _).mem_baseSet_trivAt c) hc' v
+  exact hH.forall_isOrientationPreservingAt_or_forall_isOrientationReversingAt_trivAt hH'
+    (isContMDiff_unitVectorsAtlas f) (isContMDiff_ruledSurfaceAtlas S) Φ hΦ
 
 end flatSphereBundle.pullback
 
