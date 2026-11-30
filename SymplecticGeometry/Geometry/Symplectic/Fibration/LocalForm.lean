@@ -837,11 +837,8 @@ theorem mixedVectorField_eq_iff [FiniteDimensional ℝ EF] {x : EB}
     τ.mixedVectorField bs i x y = v ↔
       ∀ w, SmoothBundleForm.eval₂ (τ.smoothFiberComponent x) y v w =
         RoughForm.mixedComponent τ.val bs i x y ![w] := by
-  rw [mixedVectorField_def, (hσ.isInvertible_flat y).inverse_apply_eq,
-    ContinuousLinearMap.ext_iff]
-  exact forall_congr' fun w ↦ by
-    rw [flat_apply, ContinuousAlternatingMap.ofSubsingleton_symm_apply_apply,
-      Matrix.vec_single_eq_const, eq_comm]
+  rw [mixedVectorField_def, flat_inverse_apply_eq_iff (hσ.isInvertible_flat y)]
+  simp only [ContinuousAlternatingMap.ofSubsingleton_symm_apply_apply, Matrix.vec_single_eq_const]
 
 /-- Where the fibre component `σ(x)` is nondegenerate, the contraction of `σ(x)` with the vector
 field `Xᵢ(x)` is the mixed component `αᵢ(x)`: `σ(x)(Xᵢ(x), w) = αᵢ(x)(w)`. -/
