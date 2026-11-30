@@ -75,8 +75,8 @@ takes its values in the open interval `(a - ε, b + ε)`, and is constant outsid
 (`SymplecticGeometry.exists_contDiff_eqOn_id_Icc_mem_Ioo`). It is `t ↦ m + f t * (t - m)` for
 the midpoint `m` of `[a, b]` and a smooth cut-off `f` with values in `[0, 1]`, equal to `1` on
 `[a, b]` and supported in `(a - ε, b + ε)`, given by
-`SymplecticGeometry.exists_contDiff_cutoff_cthickening`; its support is an interval since the
-closed thickening of `[a, b]` is one (`Real.cthickening_Icc`). The construction adapts Tau
+`SymplecticGeometry.exists_contDiff_cutoff_cthickening`; its support lies in the closed
+thickening of `[a, b]`, which is an interval (`Real.cthickening_Icc`). The construction adapts Tau
 Ceti's `TauCeti.exists_contDiff_eventuallyEq_id_forall_mem_ball` to a prescribed interval on
 which the map is the identity, including the degenerate case `a = b`. To
 keep the values in an arbitrary open set containing `[a, b]` when constancy outside it is not
