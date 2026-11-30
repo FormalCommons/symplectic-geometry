@@ -16,6 +16,7 @@ import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.CylinderLea
 import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.CylinderLeaves.StandardLeaves
 import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.CylinderLeaves.UpperLeaves
 import SymplecticGeometry.Order.Basic
+import SymplecticGeometry.Order.Monotone.Basic
 
 /-!
 # The standard clause of the cylinder leaves past `u₀ + η`, from the data
@@ -433,7 +434,7 @@ theorem smoothedMin_max_leafOverR_eq_sqrt_of_cylinderLeafData_of_mem_Ioo (hδ : 
     (hw_Qδ : w_Q ≤ δ / 1000) (hw_R : 0 < w_R) (hw_Rδ : w_R ≤ δ / 100)
     (hu_V : -64 * δ ^ 2 + η < u_V) (hu_VT : u_V < u_T) (hu_T : u_T ≤ u₃')
     (hQ : ∀ x, (x - 3 * R_q) / 2 ≤ Q x) (hQ0 : ∀ x, 0 ≤ Q x)
-    (hP : ContDiff ℝ ∞ P) (hP0 : EqOn P 0 (Iic 0)) (hPm : Monotone P) (hP₀ : ∀ x, 0 ≤ P x)
+    (hP : ContDiff ℝ ∞ P) (hP0 : EqOn P 0 (Iic 0)) (hPm : Monotone P)
     (hdP : Monotone (deriv P)) (hdPa : EqOn (deriv P) (fun _ ↦ 7 / 4) (Ici a)) (ha : 0 < a)
     (haδ : a ≤ δ) (hPa' : 3 * δ / 5 ≤ P a) (hPa : P a ≤ 7 * δ / 8)
     (hS : ContDiff ℝ ∞ S) (hS0 : EqOn S (fun _ ↦ 0) (Iic 0))
@@ -457,6 +458,7 @@ theorem smoothedMin_max_leafOverR_eq_sqrt_of_cylinderLeafData_of_mem_Ioo (hδ : 
         S (R - smoothedMax w_R C_L (smoothedMax w_R (R₀ u) (ψ u (5 * δ / 4) - a) + a +
           6 * δ / 5))) u R) =
       √(R ^ 2 - u) / 8 := by
+  have hP₀ : ∀ x, 0 ≤ P x := hPm.le_of_eqOn_Iic hP0
   rcases le_or_gt u u_T with hT | hT
   · exact smoothedMin_max_leafOverR_eq_sqrt_of_cylinderLeafData_of_mem_Ioc
       hδ hχ₃ hχ hr₀ hu₃' hψ₆ hkeep hR_q hR_T hη hwδ hw_Q hw_Qw

@@ -14,6 +14,7 @@ import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.CylinderLea
 import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.CylinderLeaves.NearBottom
 import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.CylinderLeaves.Profile
 import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.CylinderLeaves.StandardLeaves
+import SymplecticGeometry.Order.Monotone.Basic
 
 /-!
 # The leaves of the hand-over are convex shapes over `R`
@@ -178,9 +179,10 @@ theorem isConvexShapeOverRAt_smoothedMin_sqrt_sq_sub_div_eight_cylinderCurve
 
 /-- **The leaves of the hand-over are shapes over `R`.** Under the hypotheses of
 `isConvexShapeOverRAt_smoothedMin_sqrt_sq_sub_div_eight_cylinderCurve` other than `R_q ≤ R`
-(and `0 ≤ R_T`, which follows), let also `Q` and `P` vanish on `(-∞, R_q]` and `(-∞, 0]`, and
-`R_q ≤ R_p u`. Let `g` be at least `δ` at every height, and the standard leaf `√(R² - u) / 8`
-above a height `R₁ < R_q`. Then at every `R > 0` the leaf
+(and `0 ≤ R_T`, which follows) and `0 ≤ P`, let also `Q` and `P` vanish on `(-∞, R_q]` and
+`(-∞, 0]` (so that `0 ≤ P`, `P` being monotone), and `R_q ≤ R_p u`. Let `g` be at least `δ`
+at every height, and the standard leaf `√(R² - u) / 8` above a height `R₁ < R_q`. Then at
+every `R > 0` the leaf
 `smoothedMin w (g R) (q u R)`, for the curve `q` of width `w_Q` with the profile
 `P (R - R_p u) + S (R - R_s u)`, satisfies the criterion over `R`. -/
 theorem isConvexShapeOverRAt_smoothedMin_cylinderCurve_of_eqOn_sqrt {g : ℝ → ℝ} {R₁ : ℝ}
@@ -191,7 +193,7 @@ theorem isConvexShapeOverRAt_smoothedMin_cylinderCurve_of_eqOn_sqrt {g : ℝ →
     (hdQ₁ : EqOn (deriv Q) (fun _ ↦ 1 / 2) (Icc (3 * R_q) (C_L + δ)))
     (hddQ : ∀ x ≤ C_L + δ, deriv (deriv Q) x ≤ 1 / (2 * R_q))
     (hQ₃ : ∀ x, (x - 3 * R_q) / 2 ≤ Q x) (hQ₀ : ∀ x, 0 ≤ Q x)
-    (hP : ContDiff ℝ 2 P) (hP0 : EqOn P 0 (Iic 0)) (hPm : Monotone P) (hP₀ : ∀ x, 0 ≤ P x)
+    (hP : ContDiff ℝ 2 P) (hP0 : EqOn P 0 (Iic 0)) (hPm : Monotone P)
     (hdP : Monotone (deriv P)) (hdPa : EqOn (deriv P) (fun _ ↦ 7 / 4) (Ici a))
     (hPa : P a ≤ 7 * δ / 8) (hddP : ∀ x, deriv (deriv P) x ≤ 1 / (2 * (δ / 32 + P x)))
     (hS : ContDiff ℝ 2 S) (hS0 : EqOn S 0 (Iic 0)) (hS₀ : ∀ x, 0 ≤ S x)
@@ -202,6 +204,7 @@ theorem isConvexShapeOverRAt_smoothedMin_cylinderCurve_of_eqOn_sqrt {g : ℝ →
     (hgs : EqOn g (fun R ↦ √(R ^ 2 - u) / 8) (Ioi R₁)) (hR₁ : R₁ < R_q) (hR : 0 < R) :
     IsConvexShapeOverRAt (fun R ↦ smoothedMin w (g R)
       (cylinderCurve w_Q c V Q (fun u R ↦ P (R - R_p u) + S (R - R_s u)) u R)) R := by
+  have hP₀ : ∀ x, 0 ≤ P x := hPm.le_of_eqOn_Iic hP0
   rcases lt_or_ge R R_q with hRq | hRq
   · -- Below `R_q`, the leaf is the cylinder `c u` near `R`.
     have hc₀ : 0 < c u := hw_Q.trans_le hc
@@ -236,7 +239,7 @@ theorem isConvexShapeOverRAt_smoothedMin_max_leafOverR_cylinderCurve {ψ : ℝ �
     (hdQ₁ : EqOn (deriv Q) (fun _ ↦ 1 / 2) (Icc (3 * R_q) (C_L + δ)))
     (hddQ : ∀ x ≤ C_L + δ, deriv (deriv Q) x ≤ 1 / (2 * R_q))
     (hQ₃ : ∀ x, (x - 3 * R_q) / 2 ≤ Q x) (hQ₀ : ∀ x, 0 ≤ Q x)
-    (hP : ContDiff ℝ 2 P) (hP0 : EqOn P 0 (Iic 0)) (hPm : Monotone P) (hP₀ : ∀ x, 0 ≤ P x)
+    (hP : ContDiff ℝ 2 P) (hP0 : EqOn P 0 (Iic 0)) (hPm : Monotone P)
     (hdP : Monotone (deriv P)) (hdPa : EqOn (deriv P) (fun _ ↦ 7 / 4) (Ici a))
     (hPa : P a ≤ 7 * δ / 8) (hddP : ∀ x, deriv (deriv P) x ≤ 1 / (2 * (δ / 32 + P x)))
     (hS : ContDiff ℝ 2 S) (hS0 : EqOn S 0 (Iic 0)) (hS₀ : ∀ x, 0 ≤ S x)
@@ -251,7 +254,7 @@ theorem isConvexShapeOverRAt_smoothedMin_max_leafOverR_cylinderCurve {ψ : ℝ �
     IsConvexShapeOverRAt (fun R ↦ smoothedMin w (max δ (leafOverR ψ δ rₐ u₃' u R))
       (cylinderCurve w_Q c V Q (fun u R ↦ P (R - R_p u) + S (R - R_s u)) u R)) R :=
   isConvexShapeOverRAt_smoothedMin_cylinderCurve_of_eqOn_sqrt hwδ hw_Q hw_Qw hu₀ hwu hQ hQ0 hdQ
-    hdQ₀ hdQ₁ hddQ hQ₃ hQ₀ hP hP0 hPm hP₀ hdP hdPa hPa hddP hS hS0 hS₀ hc hcδ hV₀ hV ha hR_qp hR_p
+    hdQ₀ hdQ₁ hddQ hQ₃ hQ₀ hP hP0 hPm hdP hdPa hPa hddP hS hS0 hS₀ hc hcδ hV₀ hV ha hR_qp hR_p
     hR_s hR_q hC_L hC_L' (fun _ ↦ le_max_left _ _)
     (fun _ hR' ↦ max_leafOverR_eq_sqrt_of_sq_le hconv hγ hstd hδγ (hR₁.trans (le_of_lt hR'))
       (hR₁γ.trans (pow_le_pow_left₀ hR₁ (le_of_lt hR') 2))) hR₁q hR
