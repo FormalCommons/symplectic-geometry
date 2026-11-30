@@ -160,11 +160,10 @@ theorem exists_partialDiffeomorph_discBundle [Nonempty B] [CompactSpace B] (hk :
   have hP₁ : finrank ℝ (PowerModel k) =
       finrank ℝ (EB × PowerModel k) - finrank ℝ EB := by
     rw [Module.finrank_prod, Nat.add_sub_cancel_left]
-  have hfib (b : B) : finrank ℝ (PowerBundle Q k b) = 2 := by
-    rw [finrank_real_eq_two_mul_finrank_complex, PowerBundle.finrank_eq_one, mul_one]
   have h2 : finrank ℝ N₀ = 2 := by
     obtain ⟨b⟩ := ‹Nonempty B›
-    rw [← f.finrank_normalSpace_eq hn hN₀ b, (N b).toLinearEquiv.finrank_eq, hfib]
+    rw [← f.finrank_normalSpace_eq hn hN₀ b, (N b).toLinearEquiv.finrank_eq,
+      PowerBundle.finrank_real_eq_two]
   -- The normal isomorphisms: `N` followed by the inverse of the identification of the normal
   -- spaces of the zero section with the fibres.
   let D := discBundleZeroSectionNormalEquiv IB Q k
@@ -187,7 +186,7 @@ theorem exists_partialDiffeomorph_discBundle [Nonempty B] [CompactSpace B] (hk :
   have hΨσ : ∀ b v w, 0 < f.symplecticNormalForm hf b hn v w →
       0 < (discBundleZeroSection IB Q k).symplecticNormalForm h₁ b hn (Ψ b v) (Ψ b w) := by
     intro b v w hvw
-    have hfb := hfib b
+    have hfb := PowerBundle.finrank_real_eq_two Q k b
     have : Nontrivial (PowerBundle Q k b) := Module.nontrivial_of_finrank_eq_succ hfb
     obtain ⟨ℓ, hℓ⟩ := exists_ne (0 : PowerBundle Q k b)
     let Bf := ((discBundleZeroSection IB Q k).symplecticNormalForm h₁ b hn).toBilinForm.compl₁₂
