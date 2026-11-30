@@ -62,6 +62,11 @@ to the product orientation `oB × oF`.
 * `TauCeti.MapFiber.Atlas.IsOrientedCompatible.isPositive_mpullback`: when the fibre is a
   surface, a compatible form pulls back on each fibre to a form positive for its orientation,
   and conversely `TauCeti.MapFiber.Atlas.IsOrientedCompatible.of_isPositive_mpullback`.
+* `TauCeti.MapFiber.Atlas.IsOrientedCompatible.mpullback_diffeomorph_symm`: along a
+  diffeomorphism `Φ` over the base whose fibre maps, read through the charts of two atlases,
+  carry `oF` to `oF'`, the push-forward `(Φ⁻¹)^* τ` of a compatible form is compatible with the
+  second atlas for `oB` and `oF'`; for fibre maps reversing `oF`, it is compatible for `-oF`
+  (`IsOrientedCompatible.mpullback_diffeomorph_symm_of_isOrientationReversingAt`).
 
 ## Implementation notes
 
@@ -75,6 +80,13 @@ equal to the dimension. So the orientation of `M` is indexed by `Fin (m + k)`, a
 orientation is, and no reindexing is needed. The dimension of `M` is then `m + k` wherever a chart
 has a point (`IsOrientedCompatible.finrank_eq`), and the chart condition gives this equation
 with the orientations.
+
+For the push-forward along a diffeomorphism `Φ` over the base, the fibre forms through the second
+atlas pull back along the fibre maps of `Φ` to those through the first, and a chart of the second
+atlas composed with `Φ` is, near each point, a chart of the first followed by a map of `B × F`
+that fixes the base coordinate; such a map carries `oB × oF` to `oB × oF'` when its fibre map
+carries `oF` to `oF'`
+(`TauCeti.Manifold.Orientation.IsOrientationPreservingAt.of_eventually_fst_eq`).
 
 ## References
 
