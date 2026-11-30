@@ -238,6 +238,11 @@ carries it to the second component. -/
 theorem pencilQuotient_smul_fst (h : (s y).1 ≠ 0) : pencilQuotient k s y • (s y).1 = (s y).2 :=
   inner_div_norm_sq_smul_of_finrank_eq_one (PowerBundle.finrank_eq_one P k y) h _
 
+/-- The pencil quotient is nonzero where both components of the pair are nonzero. -/
+theorem pencilQuotient_ne_zero (h₀ : (s y).1 ≠ 0) (h₁ : (s y).2 ≠ 0) :
+    pencilQuotient k s y ≠ 0 := fun h ↦ h₁ (by
+  rw [← pencilQuotient_smul_fst h₀, h, zero_smul])
+
 /-- The pencil quotient of the swapped pair `(s¹, s⁰)` is the inverse of that of `(s⁰, s¹)`.
 Where either component vanishes, both are `0`. -/
 @[simp]
