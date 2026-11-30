@@ -4257,8 +4257,8 @@ stated for any pointwise quantity `Q`, here
   not invariant under translations, the estimate is applied in the chart
   at each centre, so the net must cover by balls of radius `r₁`. 25h
   gives that lemma a cover radius `0 < r` as an argument, with the
-  same proof (the separation becomes a multiple of `r`), and moves its
-  one use, in `exists_eventually_forall_le_of_coloring`, to `r = 1`;
+  same proof (the separation becomes a multiple of `r`), and
+  `exists_eventually_forall_le_of_coloring` takes the same cover radius;
 - `exists_correction_del_of_separated`, the counterpart of
   `exists_correction_of_separated`: all centres of one colour at once,
   with `Q` at least `δ / log (1 / δ) ^ p / 4 - C₂ * δ * exp (-c₂ * R ^ 2)`
@@ -4288,9 +4288,12 @@ The last conjunct is the linear homotopy of Giroux's statement, with a
 threshold in `k` uniform in `t`; each `s₀ + t • (s₁ - s₀)` is
 asymptotically holomorphic by `IsAsymptoticallyHolomorphic.add` and
 `.const_smul`. Proof: `s₁ k = s₀ k - ∑ x ∈ S, D.quadraticPeakSection k x
-(w x)` over the net of 25h, by `exists_forall_le_sum_of_coloring` with
+(w x)` over the net of 25h, by `exists_eventually_forall_le_of_coloring`
+with cover radius `r₁` and `exists_forall_le_sum_of_coloring` with
 `exists_correction_del_of_separated`, as `exists_isUniformlyTransverse`
-is proved, but starting from `s₀` instead of `0`. The sizes `δ j` of
+is proved, but starting from `s₀` instead of `0`; the property of the
+coefficients that the colouring step passes on is their norm bound
+together with the bound on the `1`-jet of `s₁ - s₀`. The sizes `δ j` of
 `exists_coloring_iteration_constants` satisfy
 `∑ j, C₁ * δ j ≤ b 0 ≤ δ₀ / 2`, so the `1`-jet of `s₁ - s₀` is at most
 `δ₀ / 2` everywhere when `C₁` is at least the constant of the sums of
