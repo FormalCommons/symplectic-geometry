@@ -105,8 +105,10 @@ symmetric, works out the derivatives of the model, and bounds the error
   (`IsAsymptoticallyHolomorphic.exists_forall_jetNormAt_le`) and the first stays away from `0`
   (`IsAsymptoticallyHolomorphic.exists_eventually_half_le_norm_reading`), by
   `SymplecticGeometry.RescaledUnitaryCharts.exists_jetNormAt_quotientReading_le`; since
-  `E 0 = 0`, `SymplecticGeometry.norm_sub_le_of_norm_iteratedFDeriv_three_le` and its companions
-  carry the bounds at `0` out to the ball.
+  `E 0 = 0`, `SymplecticGeometry.norm_sub_le_of_norm_iteratedFDeriv_three_le`,
+  `SymplecticGeometry.norm_fderiv_le_of_norm_iteratedFDeriv_three_le` and
+  `SymplecticGeometry.norm_iteratedFDeriv_le_of_norm_iteratedFDeriv_succ_le` carry the bounds at
+  `0` out to the ball.
 
 ## References
 
@@ -537,7 +539,7 @@ theorem IsAsymptoticallyHolomorphic.exists_norm_quotientReading_sub_quotientMode
   have hA : ∀ w ∈ Metric.closedBall (0 : StdSpace ι) ‖z‖, ‖iteratedFDeriv ℝ 3 Er w‖ ≤ Q :=
     fun w hw ↦ (hE w (hsub hw)).2
   have hzc : z ∈ Metric.closedBall (0 : StdSpace ι) ‖z‖ := by simp
-  have h2 := norm_iteratedFDeriv_two_le_of_norm_iteratedFDeriv_three_le hf3 hb' hA hzc
+  have h2 := norm_iteratedFDeriv_le_of_norm_iteratedFDeriv_succ_le (k := 2) hf3 hb' hA hzc
   have h1 := norm_fderiv_le_of_norm_iteratedFDeriv_three_le hf3 ha' hb' hA hzc
   have h0 := norm_sub_le_of_norm_iteratedFDeriv_three_le hf3 ha' hb' hA hzc
   rw [hE0, sub_zero] at h0
