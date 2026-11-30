@@ -10,6 +10,7 @@ public import Mathlib.Analysis.SpecialFunctions.SmoothTransition
 import Mathlib.Analysis.Calculus.Deriv.MeanValue
 import Mathlib.Analysis.Calculus.LocalExtr.Basic
 import SymplecticGeometry.Analysis.SpecialFunctions.SmoothTransition.Deriv
+import SymplecticGeometry.Order.Monotone.Basic
 public import TauCeti.Geometry.Manifold.Instances.Icc.CollaredSmoothTransition
 import TauCeti.Analysis.Calculus.Deriv.Parity
 public import TauCeti.Analysis.SpecialFunctions.ConcaveTruncation
@@ -585,10 +586,7 @@ theorem exists_contDiff_odd_clip {r R : ℝ} (hr : 0 ≤ r) (hrR : r < R) (hR : 
   obtain ⟨ν, hν, hνa, hν0, hνR, hνr, hντ, hν'⟩ :=
     TauCeti.exists_contDiff_antitone_cutoff_abs_deriv_le (τ := 2 / (R - r)) hrR zero_le_one
       (by rw [div_mul_cancel₀ _ hRr.ne']; norm_num)
-  have hν1 (t : ℝ) : ν t ≤ 1 := by
-    rcases le_total t r with ht | ht
-    · exact (hνr t ht).le
-    · exact (hνa ht).trans (hνr r le_rfl).le
+  have hν1 : ∀ t, ν t ≤ 1 := hνa.le_of_eqOn_Iic fun t ht ↦ hνr t (Set.mem_Iic.1 ht)
   -- For `t ≥ 0` the function below is `1 - ν t * (1 - t)`.
   set f : ℝ → ℝ := fun t ↦ ν t * ν (-t) * t + ν (-t) - ν t
   have hodd : Function.Odd f := fun t ↦ by simp only [f, neg_neg]; ring
@@ -725,10 +723,7 @@ theorem exists_contDiff_antitone_cutoff_mul_abs_deriv_le_deriv_deriv {a b : ℝ}
   have ham : a < m := by simp only [m]; linarith
   have hmb : m < b := by simp only [m]; linarith
   obtain ⟨χ, hχ, hχa, hχ0, hχm, hχ1, -⟩ := TauCeti.exists_contDiff_antitone_cutoff ham zero_le_one
-  have hχle (r : ℝ) : χ r ≤ 1 := by
-    rcases le_total r a with hr | hr
-    · exact (hχ1 r hr).le
-    · exact (hχa hr).trans (hχ1 a le_rfl).le
+  have hχle : ∀ r, χ r ≤ 1 := hχa.le_of_eqOn_Iic fun r hr ↦ hχ1 r (Set.mem_Iic.1 hr)
   -- `g r = f (b - r) / f (b - a)` is the profile near `b`; `β` interpolates from `1` to it.
   have hc : 0 < f (b - a) := expNegInvGlue.pos_of_pos (sub_pos.2 hab)
   set g : ℝ → ℝ := fun r ↦ f (b - r) / f (b - a)
