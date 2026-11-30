@@ -245,8 +245,9 @@ def polarZeroSlice (hs : ContMDiff I (I.prod 𝓘(ℝ, F)) ∞ fun x ↦ TotalSp
     SmoothEmbedding (IB.prod (𝓡 1)) ((IB.prod (𝓡 1)).prod 𝓘(ℝ)) ∞
       (ManifoldTotalSpace Circle (Fiber ℂ (PowerModel k) (PowerBundle Q k) ℂ))
       (polarQuotientOpens Ψ hs h0) :=
-  .ofIsSmoothEmbedding (fun φ ↦ ⟨(φ, 0), hX φ⟩)
-    ((isSmoothEmbedding_prodMkLeft_of_extChartAt_eq_zero (by simp)).codRestrict _ hX)
+  (SmoothEmbedding.ofIsSmoothEmbedding (fun φ ↦ (φ, (0 : ℝ)))
+    (isSmoothEmbedding_prodMkLeft_of_extChartAt_eq_zero (by simp))).codRestrict _
+      fun φ ↦ by rw [SmoothEmbedding.ofIsSmoothEmbedding_apply]; exact hX φ
 
 @[simp]
 theorem coe_polarZeroSlice_apply
@@ -255,7 +256,8 @@ theorem coe_polarZeroSlice_apply
     (hX : ∀ φ, (φ, 0) ∈ polarQuotientOpens Ψ hs h0)
     (φ : ManifoldTotalSpace Circle (Fiber ℂ (PowerModel k) (PowerBundle Q k) ℂ)) :
     (polarZeroSlice Ψ hs h0 hX φ : _ × ℝ) = (φ, 0) := by
-  rw [polarZeroSlice, SmoothEmbedding.ofIsSmoothEmbedding_apply]
+  rw [polarZeroSlice, SmoothEmbedding.val_codRestrict_apply,
+    SmoothEmbedding.ofIsSmoothEmbedding_apply]
 
 theorem val_comp_polarZeroSlice
     {hs : ContMDiff I (I.prod 𝓘(ℝ, F)) ∞ fun x ↦ TotalSpace.mk' F x (s x)}
@@ -458,8 +460,8 @@ variable {E H M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [Topological
     (discBundleOpens ((f : B → M) *ᵖ P) k) M ∞}
   {s : Π x, PowerBundle P k x}
 
-/-- **The difference of the polar primitives vanishes on the slice.** Let `f : B → M` be smooth,
-`S` the bundle of unitary frames of `PowerBundle (f *ᵖ P) k`, and suppose that
+/-- **The difference of the polar primitives pulls back to zero on the slice.** Let `f : B → M`
+be smooth, `S` the bundle of unitary frames of `PowerBundle (f *ᵖ P) k`, and suppose that
 `polarQuotientOpens` contains the whole slice `r = 0`, and that at each frame `φ` over `y`, the
 Hadamard quotient `ŝ (φ, 0)`, as a point of the total space of `PowerBundle P k`, is the image of
 `c φ • φ 1` in the fibre at `f y`, for a positive function `c`. Then the pull-back of
