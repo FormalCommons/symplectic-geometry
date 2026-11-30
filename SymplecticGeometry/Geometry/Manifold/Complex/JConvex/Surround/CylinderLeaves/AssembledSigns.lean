@@ -98,15 +98,13 @@ theorem deriv_assembledCylinderLeaf_nonneg_of_cylinderLeafData (hδ : 0 < δ)
       (cylinderSlopeStepRadius R₀ ψ (5 * δ / 4) a w_R (-64 * δ ^ 2 + η / 2) C_L δ) u) R := by
   rcases le_or_gt u (-64 * δ ^ 2 + η) with hu' | hu'
   · -- Up to `u₀ + η`, the lower form.
-    rw [show assembledCylinderLeaf w ψ δ (5 * δ / 4) u₃' (-64 * δ ^ 2 + η) w_Q c V Q P S _ _ u =
-      _ from funext fun R ↦ assembledCylinderLeaf_of_le hu']
+    rw [assembledCylinderLeaf_eq_of_le hu']
     exact deriv_smoothedMin_sqrt_sq_sub_div_eight_cylinderCurve_nonneg (by nlinarith [hη₃₂]) hR
       (hQ.differentiable (by simp)) (hP.differentiable (by simp)) (hS.differentiable (by simp))
       (monotone_of_deriv_eqOn_Iic_of_monotone_deriv (hQ.differentiable (by simp)) hQ0 hQ') hPm
       hSm
   · -- Past it, the leaves of the data.
-    rw [show assembledCylinderLeaf w ψ δ (5 * δ / 4) u₃' (-64 * δ ^ 2 + η) w_Q c V Q P S _ _ u =
-      _ from funext fun R ↦ assembledCylinderLeaf_of_lt hu']
+    rw [assembledCylinderLeaf_eq_of_lt hu']
     exact deriv_smoothedMin_max_leafOverR_nonneg_of_cylinderLeafData (C_L := C_L) hδ hχ hu₃'
       hu₄ hu₄₂ hψ₁ hψ₂ hψ₅ hψ₆ hkeep hη hwδ hw_Q hw_Qw hw_R hu_T hQ hQ' hQ0 hP hPm hPa hS hS0 hSm
       hR₀ hR₀eq hc hcδ hV hVI ⟨hu', hu.2⟩ R

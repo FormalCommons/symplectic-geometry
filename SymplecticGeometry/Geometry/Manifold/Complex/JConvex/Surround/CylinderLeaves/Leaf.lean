@@ -32,7 +32,9 @@ switch at `s = u₀ + η`.
 ## Main results
 
 * `SymplecticGeometry.assembledCylinderLeaf_of_le`,
-  `SymplecticGeometry.assembledCylinderLeaf_of_lt`: its two branches.
+  `SymplecticGeometry.assembledCylinderLeaf_of_lt`: its two branches, and
+  `SymplecticGeometry.assembledCylinderLeaf_eq_of_le`,
+  `SymplecticGeometry.assembledCylinderLeaf_eq_of_lt`: the same as functions of `R`.
 
 The construction follows the surrounding foliation of Cieliebak and Eliashberg, §4.5–4.6, but
 the book has no counterpart of this step.
@@ -79,6 +81,22 @@ theorem assembledCylinderLeaf_of_lt (hu : s < u) :
       smoothedMin w (max δ (leafOverR ψ δ rₐ u₃' u R))
         (cylinderCurve w_Q c V Q (fun u R ↦ P (R - R_p u) + S (R - R_s u)) u R) := by
   rw [assembledCylinderLeaf_def, ite_eq_right hu.not_ge]
+
+/-- Up to the switch `s`, the assembled cylinder leaf `u`, as a function of `R`, is the smoothed
+minimum of the standard leaf `√(R ^ 2 - u) / 8` and the curve. -/
+theorem assembledCylinderLeaf_eq_of_le (hu : u ≤ s) :
+    assembledCylinderLeaf w ψ δ rₐ u₃' s w_Q c V Q P S R_p R_s u = fun R ↦
+      smoothedMin w (√(R ^ 2 - u) / 8)
+        (cylinderCurve w_Q c V Q (fun u R ↦ P (R - R_p u) + S (R - R_s u)) u R) :=
+  funext fun _ ↦ assembledCylinderLeaf_of_le hu
+
+/-- Past the switch `s`, the assembled cylinder leaf `u`, as a function of `R`, is the smoothed
+minimum of the clamped leaf over `R`, `max δ (leafOverR ψ δ rₐ u₃' u R)`, and the curve. -/
+theorem assembledCylinderLeaf_eq_of_lt (hu : s < u) :
+    assembledCylinderLeaf w ψ δ rₐ u₃' s w_Q c V Q P S R_p R_s u = fun R ↦
+      smoothedMin w (max δ (leafOverR ψ δ rₐ u₃' u R))
+        (cylinderCurve w_Q c V Q (fun u R ↦ P (R - R_p u) + S (R - R_s u)) u R) :=
+  funext fun _ ↦ assembledCylinderLeaf_of_lt hu
 
 end SymplecticGeometry
 
