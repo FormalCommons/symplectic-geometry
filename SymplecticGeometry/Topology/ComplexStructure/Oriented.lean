@@ -264,8 +264,7 @@ theorem isPositivelyOriented_complexStructurePolarHomotopy
   have hc : IsClopen ((fun s : I ↦ complexStructurePolarHomotopy (ι ⊕ ι) (s, J)) ⁻¹'
       {J | IsPositivelyOriented J}) :=
     isClopen_setOfPred_isPositivelyOriented.preimage
-      ((complexStructurePolarHomotopy (ι ⊕ ι)).continuous.comp
-        (continuous_id.prodMk continuous_const))
+      (complexStructurePolarHomotopy (ι ⊕ ι)).continuous.curry_left
   have h0 : (0 : I) ∈ (fun s : I ↦ complexStructurePolarHomotopy (ι ⊕ ι) (s, J)) ⁻¹'
       {J | IsPositivelyOriented J} := by
     simpa using hJ

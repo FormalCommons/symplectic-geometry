@@ -85,7 +85,7 @@ theorem exists_isotopy_mapsTo_of_diffeotopy {ε₀ : ℝ} (hε₀ : 0 < ε₀) (
         ({x | (l, x) ∈ V} ∪ {x | 1 - ε₀ < ‖x.1‖}) := by
   -- the tube lemma: `H (1, ·)` maps the points over `K` near the core into `V`
   have hHc : Continuous fun p : L × E × F ↦ H (1, p) :=
-    H.contMDiff.continuous.comp (continuous_const.prodMk continuous_id)
+    H.contMDiff.continuous.curry_right
   obtain ⟨δ', hδ', hδ'V⟩ := (hK.prod ((isCompact_closedBall (0 : E) 1).prod
     isCompact_singleton)).exists_thickening_subset_open (hV.preimage hHc)
     fun q (hq : q ∈ K ×ˢ (closedBall (0 : E) 1 ×ˢ {(0 : F)})) ↦ hKV q.1 hq.1 q.2 hq.2

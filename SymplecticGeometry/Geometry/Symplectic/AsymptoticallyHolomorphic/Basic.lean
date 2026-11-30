@@ -31,8 +31,9 @@ order `r`, its `r`-jet norms are bounded and those of `∂̄` are `O(k ^ (-1/2))
 for all large `k` and all centres. The smoothness is needed because `iteratedFDeriv` vanishes
 where a function is not differentiable, so that the bounds alone would allow sections that are
 nowhere continuous. The bounds are written with explicit constants and `∀ᶠ k in Filter.atTop`.
-The zero sequence is asymptotically holomorphic; so are negatives, complex multiples, sums, and
-products with functions `g k` whose readings are smooth and satisfy the same bounds.
+The zero sequence is asymptotically holomorphic; so are negatives, complex multiples, sums,
+differences, and products with functions `g k` whose readings are smooth and satisfy the same
+bounds.
 A section whose reading at `x` is smooth at `0` is smooth at `x` as a map into the total space
 (`SymplecticGeometry.RescaledUnitaryCharts.contMDiffAt_of_contDiffAt_reading`); hence, for `k`
 large, the sections of an asymptotically holomorphic sequence are smooth
@@ -279,6 +280,19 @@ theorem IsAsymptoticallyHolomorphic.add {s t : ∀ k : ℕ, Π y, PowerBundle P 
   exact ⟨Cs + Ct, (((hCs.and hCt).and hs.1).and ht.1).mono fun k ⟨⟨⟨hks, hkt⟩, hks'⟩, hkt'⟩ x ↦
     D.jetNorm_and_dbarJetNorm_add_le_add (hks' x) (hkt' x) (hks x) (hkt x)⟩
 
+/-- The **difference of asymptotically holomorphic sequences** is asymptotically holomorphic. -/
+theorem IsAsymptoticallyHolomorphic.sub {s t : ∀ k : ℕ, Π y, PowerBundle P k y}
+    (hs : D.IsAsymptoticallyHolomorphic s) (ht : D.IsAsymptoticallyHolomorphic t) :
+    D.IsAsymptoticallyHolomorphic fun k ↦ s k - t k :=
+  (hs.add D (ht.neg D)).congr (.of_forall fun k ↦ (sub_eq_add_neg (s k) (t k)).symm)
+
+/-- For `k` large, the readings of the sections of an asymptotically holomorphic sequence are
+differentiable at the centre of every chart. -/
+theorem IsAsymptoticallyHolomorphic.eventually_differentiableAt_reading
+    {s : ∀ k : ℕ, Π y, PowerBundle P k y} (hs : D.IsAsymptoticallyHolomorphic s) :
+    ∀ᶠ k in Filter.atTop, ∀ x : M, DifferentiableAt ℝ (D.reading k x (s k)) 0 :=
+  hs.1.mono fun _ hk x ↦ (hk x).1.differentiableAt (by simp)
+
 /-- The **product of an asymptotically holomorphic sequence with a sequence of bounded
 functions**: let `g k : M → ℂ` be functions whose readings `G = g k ∘ (D.chart k x).symm` and
 their `∂̄` are, for `k` large, smooth at `0` for every `x`, and have, for every order `r` and
@@ -349,6 +363,14 @@ theorem IsAsymptoticallyHolomorphic.eventually_contMDiff (hρ₀ : 0 < ρ₀)
   filter_upwards [hs.1, Filter.eventually_ge_atTop k₀, Filter.eventually_ne_atTop 0]
     with k hks hk hk0 x
   exact D.contMDiffAt_of_contDiffAt_reading hρ₀ hk hk0 (hks x).1
+
+/-- For `0 < ρ₀` and `k` large, the sections of an asymptotically holomorphic sequence are
+differentiable, as maps into the total space of `PowerBundle P k`. -/
+theorem IsAsymptoticallyHolomorphic.eventually_mdifferentiable (hρ₀ : 0 < ρ₀)
+    {s : ∀ k : ℕ, Π y, PowerBundle P k y} (hs : D.IsAsymptoticallyHolomorphic s) :
+    ∀ᶠ k : ℕ in Filter.atTop, MDifferentiable I (I.prod 𝓘(ℝ, PowerModel k))
+      (fun y ↦ TotalSpace.mk' (PowerModel k) y (s k y)) :=
+  (hs.eventually_contMDiff D hρ₀).mono fun _ hk ↦ hk.mdifferentiable (by simp)
 
 /-! ### The `(0,1)`-part of the connection at the centre of a chart -/
 
@@ -801,6 +823,25 @@ theorem IsUniformlyTransverse.add_of_jetNorm_le {σ : SmoothTwoForm I M} {ι : T
   have h := D.abs_transversalityQuantity_add_sub_le_jetNorm hg hα hρ₀ hk₀ hk0 (hsk x) (htk x)
   rw [Pi.add_apply]
   linarith [(abs_le.1 h).1, hk x, hεk x]
+
+/-- **Subtracting a small section keeps uniform transversality.** Under the hypotheses of
+`SymplecticGeometry.IsUniformlyTransverse.add_of_jetNorm_le`, `s - t` is uniformly transverse
+with constant `η - ε`. -/
+theorem IsUniformlyTransverse.sub_of_jetNorm_le {σ : SmoothTwoForm I M} {ι : Type*} [Fintype ι]
+    {k₀ : ℕ} {ρ₀ : ℝ} (D : RescaledUnitaryCharts P σ J α ι k₀ ρ₀)
+    (hg : ∀ (y : M) (v w : TangentSpace I y), inner ℝ v w = σ.eval₂ y v (J y w))
+    (hα : IsCircleConnectionForm α) (hρ₀ : 0 < ρ₀) {η ε : ℝ}
+    {s t : ∀ k : ℕ, Π y, PowerBundle P k y} (hs : IsUniformlyTransverse J α η s)
+    (hsd : ∀ᶠ k in Filter.atTop, ∀ x : M, DifferentiableAt ℝ (D.reading k x (s k)) 0)
+    (htd : ∀ᶠ k in Filter.atTop, ∀ x : M, DifferentiableAt ℝ (D.reading k x (t k)) 0)
+    (hε : ∀ᶠ k in Filter.atTop, ∀ x : M, D.jetNorm k 1 (t k) x ≤ ε) :
+    IsUniformlyTransverse J α (η - ε) (s - t) := by
+  rw [sub_eq_add_neg s t]
+  refine hs.add_of_jetNorm_le D hg hα hρ₀ hsd (htd.mono fun k hk x ↦ ?_) (hε.mono fun k hk x ↦ ?_)
+  · rw [Pi.neg_apply, D.reading_neg]
+    exact (hk x).neg
+  · rw [Pi.neg_apply, D.jetNorm_neg]
+    exact hk x
 
 end Transverse
 

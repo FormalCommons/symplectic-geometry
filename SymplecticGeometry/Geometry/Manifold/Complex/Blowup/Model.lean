@@ -274,7 +274,7 @@ theorem zeroSection_injective :
 @[fun_prop, continuity]
 theorem continuous_zeroSection :
     Continuous (zeroSection : ℙ ℂ (Fin (n + 1) → ℂ) → BlowupModel n) :=
-  (continuous_id.prodMk continuous_const).subtype_mk _
+  (Continuous.prodMk_left _).subtype_mk _
 
 /-- The zero section is a topological embedding of `ℙ ℂ (Fin (n + 1) → ℂ)` into the blowup, since
 `pr` is a continuous left inverse of it. -/

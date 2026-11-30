@@ -289,7 +289,7 @@ theorem Transports.exists_mpullback_eq_smul {Φ : Diffeotopy I ∞ M}
   -- On the connected interval, the nowhere vanishing `t ↦ f (t, x)` keeps the sign of `f (0, x)`.
   by_contra hneg
   obtain ⟨s, -, hs⟩ := isPreconnected_univ.intermediate_value (mem_univ p.1) (mem_univ 0)
-    (hf.continuous.comp (continuous_id.prodMk continuous_const)).continuousOn
+    hf.continuous.curry_left.continuousOn
     ⟨not_lt.1 hneg, (h0 p.2).ge.trans' zero_le_one⟩
   exact hne s p.2 hs
 

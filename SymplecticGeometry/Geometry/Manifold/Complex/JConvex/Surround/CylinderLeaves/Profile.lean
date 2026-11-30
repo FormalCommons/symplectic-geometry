@@ -57,6 +57,8 @@ nonincreasing shift `V` of the curve are built from the same cutoff.
 The profile of the leaf of height `u` is `P_u R = P (R - R_p u) + S (R - R_s u)`, with `P` the
 bend profile `SymplecticGeometry.exists_bendProfile`.
 
+* `SymplecticGeometry.cylinderProfile`: the profile `(u, R) ↦ P_u R`, with
+  `SymplecticGeometry.cylinderProfile_def`.
 * `SymplecticGeometry.contDiff_cylinderProfile`: `P_u` is smooth in `(u, R)`.
 * `SymplecticGeometry.antitone_cylinderProfile`, `SymplecticGeometry.monotone_cylinderProfile`:
   `P_u` is nonincreasing in `u` and nondecreasing in `R`, so `∂P_u/∂u ≤ 0` and `∂P_u/∂R ≥ 0`.
@@ -233,36 +235,49 @@ For radii `R_p u` and `R_s u`, the profile of the leaf of height `u` is
 `P_u R = P (R - R_p u) + S (R - R_s u)`, with `P` the bend profile of `exists_bendProfile` and `S`
 the slope step of `exists_cylinderSlopeStep`. -/
 
-/-- The profile `(u, R) ↦ P (R - R_p u) + S (R - R_s u)` is smooth in both variables when `P`,
-`S`, `R_p` and `R_s` are smooth. -/
+/-- The profile of the cylinder leaves: for radii `R_p u` and `R_s u`, the leaf of height `u` has
+the profile `R ↦ P (R - R_p u) + S (R - R_s u)`. -/
+def cylinderProfile (P S R_p R_s : ℝ → ℝ) (u R : ℝ) : ℝ :=
+  P (R - R_p u) + S (R - R_s u)
+
+theorem cylinderProfile_def (P S R_p R_s : ℝ → ℝ) :
+    cylinderProfile P S R_p R_s = fun u R ↦ P (R - R_p u) + S (R - R_s u) := (rfl)
+
+/-- The profile `cylinderProfile P S R_p R_s` is smooth in `(u, R)` when `P`, `S`, `R_p` and `R_s`
+are smooth. -/
 theorem contDiff_cylinderProfile {n : WithTop ℕ∞} {P S R_p R_s : ℝ → ℝ} (hP : ContDiff ℝ n P)
     (hS : ContDiff ℝ n S) (hRp : ContDiff ℝ n R_p) (hRs : ContDiff ℝ n R_s) :
-    ContDiff ℝ n fun p : ℝ × ℝ ↦ P (p.2 - R_p p.1) + S (p.2 - R_s p.1) :=
-  (hP.comp (contDiff_snd.sub (hRp.comp contDiff_fst))).add
+    ContDiff ℝ n fun p : ℝ × ℝ ↦ cylinderProfile P S R_p R_s p.1 p.2 := by
+  rw [cylinderProfile_def]
+  exact (hP.comp (contDiff_snd.sub (hRp.comp contDiff_fst))).add
     (hS.comp (contDiff_snd.sub (hRs.comp contDiff_fst)))
 
-/-- For nondecreasing `P`, `S`, `R_p` and `R_s`, the profile `P (R - R_p u) + S (R - R_s u)` is
+/-- For nondecreasing `P`, `S`, `R_p` and `R_s`, the profile `cylinderProfile P S R_p R_s · R` is
 nonincreasing in `u`; so its `u`-derivative is nonpositive (`Antitone.deriv_nonpos`). -/
 theorem antitone_cylinderProfile {P S R_p R_s : ℝ → ℝ} (hP : Monotone P) (hS : Monotone S)
     (hRp : Monotone R_p) (hRs : Monotone R_s) (R : ℝ) :
-    Antitone fun u ↦ P (R - R_p u) + S (R - R_s u) :=
-  (hP.comp_antitone fun _ _ h ↦ sub_le_sub_left (hRp h) R).add
+    Antitone fun u ↦ cylinderProfile P S R_p R_s u R := by
+  rw [cylinderProfile_def]
+  exact (hP.comp_antitone fun _ _ h ↦ sub_le_sub_left (hRp h) R).add
     (hS.comp_antitone fun _ _ h ↦ sub_le_sub_left (hRs h) R)
 
 /-- If `R_p` and `R_s` are differentiable at `u`, and `P` and `S` at `R - R_p u` and
-`R - R_s u`, then the profile `u ↦ P (R - R_p u) + S (R - R_s u)` is differentiable at `u`. -/
+`R - R_s u`, then the profile `cylinderProfile P S R_p R_s · R` is differentiable at `u`. -/
 theorem differentiableAt_cylinderProfile {P S R_p R_s : ℝ → ℝ} {R u : ℝ}
     (hP : DifferentiableAt ℝ P (R - R_p u)) (hS : DifferentiableAt ℝ S (R - R_s u))
     (hRp : DifferentiableAt ℝ R_p u) (hRs : DifferentiableAt ℝ R_s u) :
-    DifferentiableAt ℝ (fun u ↦ P (R - R_p u) + S (R - R_s u)) u :=
-  (hP.comp u ((differentiableAt_const R).sub hRp)).add
+    DifferentiableAt ℝ (fun u ↦ cylinderProfile P S R_p R_s u R) u := by
+  rw [cylinderProfile_def]
+  exact (hP.comp u ((differentiableAt_const R).sub hRp)).add
     (hS.comp u ((differentiableAt_const R).sub hRs))
 
-/-- For nondecreasing `P` and `S`, the profile `P (R - R_p) + S (R - R_s)` is nondecreasing in
+/-- For nondecreasing `P` and `S`, the profile `cylinderProfile P S R_p R_s u` is nondecreasing in
 `R`; so its `R`-derivative is nonnegative (`Monotone.deriv_nonneg`). -/
-theorem monotone_cylinderProfile {P S : ℝ → ℝ} (hP : Monotone P) (hS : Monotone S)
-    (R_p R_s : ℝ) : Monotone fun R ↦ P (R - R_p) + S (R - R_s) :=
-  (hP.comp fun _ _ h ↦ sub_le_sub_right h R_p).add (hS.comp fun _ _ h ↦ sub_le_sub_right h R_s)
+theorem monotone_cylinderProfile {P S R_p R_s : ℝ → ℝ} (hP : Monotone P) (hS : Monotone S)
+    (u : ℝ) : Monotone (cylinderProfile P S R_p R_s u) := by
+  rw [cylinderProfile_def]
+  exact (hP.comp fun _ _ h ↦ sub_le_sub_right h (R_p u)).add
+    (hS.comp fun _ _ h ↦ sub_le_sub_right h (R_s u))
 
 /-- Where `S` vanishes on `(-∞, 0]`, the profile `P (R - R_p) + S (R - R_s)` is `P (R - R_p)` for
 `R ≤ R_s`. -/
