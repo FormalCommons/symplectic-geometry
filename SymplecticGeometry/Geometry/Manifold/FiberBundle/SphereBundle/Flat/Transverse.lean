@@ -229,6 +229,58 @@ private theorem injective_mvfderiv_flatLiftS_cross_flatLiftT_circleExp {a : ℝ}
   obtain ⟨u', rfl⟩ := hB y
   exact congrArg _ (hinj hxy)
 
+/-- The coordinates of the square of `(e^{ia}, e^{ia})` are both `e^{2ia}`. -/
+private theorem coe_npowTorus_circleExp (a : ℝ) :
+    (((npowTorus 2 (Circle.exp a, Circle.exp a)).1 : ℂ),
+        ((npowTorus 2 (Circle.exp a, Circle.exp a)).2 : ℂ)) =
+      (Complex.exp (↑(2 * a) * Complex.I), Complex.exp (↑(2 * a) * Complex.I)) := by
+  simp only [npowTorus_fst, npowTorus_snd, Circle.coe_pow, Circle.coe_exp, ← Complex.exp_natCast_mul]
+  push_cast
+  ring_nf
+
+/-- A point of the torus is determined by its two complex coordinates. -/
+private theorem torus_ext {x y : torus} (h : ((x.1 : ℂ), (x.2 : ℂ)) = ((y.1 : ℂ), (y.2 : ℂ))) :
+    x = y :=
+  Prod.ext (Circle.ext (congrArg Prod.fst h)) (Circle.ext (congrArg Prod.snd h))
+
+/-- The zeros of `flatProjT` are the squares of `(e^{ia}, e^{ia})` for `a = π/4, π/2, -π/4`. -/
+private theorem flatProjT_eq_zero_iff_eq_npowTorus (z : torus) :
+    flatProjT z = 0 ↔ z = npowTorus 2 (Circle.exp (Real.pi / 4), Circle.exp (Real.pi / 4)) ∨
+      z = npowTorus 2 (Circle.exp (Real.pi / 2), Circle.exp (Real.pi / 2)) ∨
+      z = npowTorus 2 (Circle.exp (-(Real.pi / 4)), Circle.exp (-(Real.pi / 4))) := by
+  have e₁ : Complex.exp (↑(2 * (Real.pi / 4)) * Complex.I) = Complex.I := by
+    convert Complex.exp_pi_div_two_mul_I using 2; push_cast; ring
+  have e₂ : Complex.exp (↑(2 * (Real.pi / 2)) * Complex.I) = -1 := by
+    convert Complex.exp_pi_mul_I using 2; push_cast; ring
+  have e₃ : Complex.exp (↑(2 * -(Real.pi / 4)) * Complex.I) = -Complex.I := by
+    rw [show (↑(2 * -(Real.pi / 4)) * Complex.I : ℂ) = -(Real.pi / 2 * Complex.I) by
+      push_cast; ring, Complex.exp_neg, Complex.exp_pi_div_two_mul_I, Complex.inv_I]
+  rw [flatProjT_eq_zero_iff]
+  refine or_congr ⟨fun h ↦ torus_ext ?_, fun h ↦ ?_⟩
+    (or_congr ⟨fun h ↦ torus_ext ?_, fun h ↦ ?_⟩ ⟨fun h ↦ torus_ext ?_, fun h ↦ ?_⟩) <;>
+    simp only [h, coe_npowTorus_circleExp, e₁, e₂, e₃]
+
+/-- **`flatProjT` is transverse to the zero section.** At each of its zeros, the linearization of
+the section `flatProjT` of `ŝ^⊥` is onto. -/
+theorem surjective_sectionLinearization_flatProjT {z : torus} (hz : flatProjT z = 0) :
+    Function.Surjective (sectionLinearization (F := Fin 2 → ℝ)
+      (E := fun x ↦ flatUnitSOrthogonal x) (𝓡 2) id flatProjT z) := by
+  have h₁ : Real.sin (Real.pi / 4) * (6 * Real.cos (Real.pi / 4) ^ 2 - 1) ≠ 0 := by
+    rw [Real.sin_pi_div_four, Real.cos_pi_div_four, div_pow, Real.sq_sqrt zero_le_two]
+    norm_num
+  have h₂ : Real.sin (Real.pi / 2) * (6 * Real.cos (Real.pi / 2) ^ 2 - 1) ≠ 0 := by
+    norm_num
+  have h₃ : Real.sin (-(Real.pi / 4)) * (6 * Real.cos (-(Real.pi / 4)) ^ 2 - 1) ≠ 0 := by
+    rw [Real.sin_neg, Real.cos_neg, neg_mul, neg_ne_zero]
+    exact h₁
+  rcases (flatProjT_eq_zero_iff_eq_npowTorus z).1 hz with rfl | rfl | rfl
+  · exact surjective_sectionLinearization_flatProjT_npowTorus hz
+      (injective_mvfderiv_flatLiftS_cross_flatLiftT_circleExp h₁)
+  · exact surjective_sectionLinearization_flatProjT_npowTorus hz
+      (injective_mvfderiv_flatLiftS_cross_flatLiftT_circleExp h₂)
+  · exact surjective_sectionLinearization_flatProjT_npowTorus hz
+      (injective_mvfderiv_flatLiftS_cross_flatLiftT_circleExp h₃)
+
 end SymplecticGeometry
 
 end
