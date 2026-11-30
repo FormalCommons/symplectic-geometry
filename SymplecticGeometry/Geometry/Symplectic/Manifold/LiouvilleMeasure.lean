@@ -22,7 +22,7 @@ import TauCeti.Geometry.Manifold.DeRham.PoincarePairing.Basic
 import SymplecticGeometry.Geometry.Manifold.DeRham.Basic
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.Opens
 import SymplecticGeometry.Geometry.Symplectic.Manifold.Volume
-import SymplecticGeometry.Topology.Algebra.Module.Alternating.Wedge.TwoForm
+import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Wedge.Smooth.Pow
 
 /-!
 # Integrating the symplectic volume form
@@ -294,18 +294,14 @@ for a fiberwise nondegenerate two-form `σ`, against the symplectic orientation
 theorem IsNondegenerate.integralTopForm_wedge_self_pos [CompactSpace M] [Nonempty M]
     (h : σ.IsNondegenerate) (hE : finrank ℝ E = 2 + 2) :
     0 < integralTopForm (h.orientation hE) (SmoothForm.wedge σ σ).val := by
-  have hvol : (SmoothForm.wedge σ σ).val = (2 : ℝ) • (σ.volumeForm 2).val := by
-    funext x
-    rw [Pi.smul_apply, volumeForm_apply, smul_smul, SmoothForm.coe_wedge, RoughForm.wedge_def,
-      RoughForm.wedgeWith_apply', ContinuousAlternatingMap.wedgePow_succ,
-      ContinuousAlternatingMap.wedgePow_one]
-    norm_num
+  have hvol := σ.wedgePow_eq_factorial_smul_volumeForm 2
+  rw [SmoothForm.wedgePow_succ, SmoothForm.wedgePow_one] at hvol
   have hpos := h.integralTopForm_volumeForm_pos (n := 2) hE
   rw [h.volumeOrientation_eq_orientation] at hpos
-  rw [hvol, integralTopForm_smul]
+  rw [hvol, Submodule.coe_smul, integralTopForm_smul]
   -- `hpos` is about the orientation indexed by `Fin (2 * 2)` and the goal about the one indexed
   -- by `Fin (2 + 2)`; the two indices are equal by computation.
-  exact mul_pos two_pos hpos
+  exact mul_pos (by positivity) hpos
 
 /-- **A nondegenerate two-form on a closed manifold is not exact.** On a nonempty compact
 Hausdorff boundaryless manifold modelled on a space of dimension `2 * n` with `n ≠ 0`, a fiberwise

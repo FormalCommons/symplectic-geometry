@@ -18,7 +18,6 @@ import SymplecticGeometry.Geometry.Manifold.DeRham.SphereBundle
 import SymplecticGeometry.Geometry.Manifold.FiberBundle.DeRham
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.ChernNumber.ChernWeil
 import SymplecticGeometry.Geometry.Symplectic.Manifold.LiouvilleMeasure
-import SymplecticGeometry.Geometry.Symplectic.Manifold.Volume
 import TauCeti.Geometry.Manifold.DifferentialForm.Integration.RiemannSphere
 
 /-!
@@ -496,12 +495,11 @@ theorem ruledCoefficients_abs_lt_of_isOrientedCompatible
   have hF := fiberInclusionIntegral_ruledSurfaceAtlas_eq_sub hb
     ⟨τ, h.isSymplectic.isClosed.mem_closedForms⟩
   rw [MapFiber.Atlas.IsContMDiff.fiberInclusionIntegral_def] at hF
-  have hFpos := (((h.isNondegenerate_mpullback b b hb).orientation_eq_iff_isPositive
-    Complex.finrank_real_complex).1 (h.orientation_mpullback b b hb)).integralTopForm_pos
+  have hFpos := (h.isPositive_mpullback b hb).integralTopForm_pos
     ((SmoothForm.isSmoothForm _).of_le bot_le) (isClosed_tsupport _).isCompact
   rw [hF] at hFpos
   -- `τ ∧ τ` is positive for the symplectic orientation of `τ`, so `μ₊² - μ₋² > 0`.
-  have hM : Module.finrank ℝ (EuclideanSpace ℝ (Fin 2) × ℂ) = 2 + 2 := by simp
+  have hM := h.finrank_eq (Classical.arbitrary (ruledSurface S))
   have hsq := h.isSymplectic.isNondegenerate.integralTopForm_wedge_self_pos hM
   rw [integralTopForm_wedge_self_eq_sq_sub_sq ⟨τ, h.isSymplectic.isClosed.mem_closedForms⟩ _
     fun _ _ hp ↦ h.isOrientationPreservingAt hM hp] at hsq
