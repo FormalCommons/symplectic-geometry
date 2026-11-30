@@ -298,8 +298,10 @@ theorem integralTopForm_wedge_ruledForm_self (hα : IsCircleConnectionForm α)
     -- `g` is `μ̃`, both by definition; `ruledSurface S` has no lemma relating them.
     exact IsCircleConnectionForm.wedge_associatedForm_self _ _ hα (by simp) (by simp)
   have hres : (ruledSurfaceAtlas S).RestrictsTo
-      (SmoothForm.funSMulₗ (circleMomentFunction OnePoint.isEquivariantMomentMap_neg_circleMomentMap)
-        OnePoint.fubiniStudyForm) (SmoothForm.funSMulₗ g (ruledForm S hα).val) := by
+      (SmoothForm.funSMulₗ
+        (circleMomentFunction OnePoint.isEquivariantMomentMap_neg_circleMomentMap)
+        OnePoint.fubiniStudyForm)
+      (SmoothForm.funSMulₗ g (ruledForm S hα).val) := by
     rw [ruledForm_val, ruledSurfaceAtlas_def]
     exact restrictsTo_funSMulₗ_associatedForm _ _ _
   rw [hsq, Submodule.coe_smul, integralTopForm_smul,
