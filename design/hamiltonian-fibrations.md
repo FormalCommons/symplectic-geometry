@@ -551,13 +551,16 @@ The existence of `Φ` over an open set around $B_1$
   a finite set `P` of compact connected subsets of `X`, each inside some
   `O i`, pairwise meeting in finite sets, whose union is that image.
 - `TauCeti.MapFiber.Atlas.exists_trivialization_sUnion`: under `hA`, `hS`
-  and `hL`, for a finite set `P` of compact connected subsets of `B`, each
-  in the base set of a chart of `A`, pairwise meeting in finite sets, with
-  connected union, a symplectic trivialization whose base set contains
-  `⋃₀ P`. The proof is the induction of Decision 9, by strong induction on
-  the number of pieces not yet added.
+  and `hL`, with `B` nonempty and as in
+  `exists_trivialization_union_of_inter_finite`, for a finite set `P` of
+  compact connected subsets of `B`, each in the base set of a chart of
+  `A`, pairwise meeting in finite sets, with preconnected union, a
+  symplectic trivialization whose base set contains `⋃₀ P`. The proof is
+  the induction of Decision 9, by induction on the number of pieces not
+  yet added.
 - `TauCeti.MapFiber.Atlas.exists_trivialization_skeleton_one`, the
-  existence theorem: under `[CompactSpace B]`, `[ConnectedSpace B]`, `hA`,
+  existence theorem: under `[CompactSpace B]`, `[ConnectedSpace B]`, with
+  `B` Hausdorff, finite dimensional and without boundary, `hA`,
   `hS` and `hL`, for a triangulation `f : Realization K ≃ₜ B`, there are
   `Φ : Bundle.Trivialization F proj` and `U : TopologicalSpace.Opens B`
   with `PathConnectedSpace U`, `(U : Set B) ⊆ Φ.baseSet`,

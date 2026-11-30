@@ -4218,8 +4218,8 @@ involves the second derivatives of `s`, which degree one cannot move.
 of `exists_local_correction`:
 
 ```lean
-theorem exists_local_correction_del [Nonempty ι] (hα) (hJ) (hρ₀ : 0 < ρ₀) (B : ℝ) :
-    ∃ r₁ > 0, ∃ p : ℕ, 0 < p ∧ ∃ δ₀ > 0, ∀ δ, 0 < δ → δ < δ₀ →
+theorem exists_local_correction_del [Nonempty ι] (hα) (hJ) (hρ₀ : 0 < ρ₀) :
+    ∃ r₁ > 0, ∀ B : ℝ, ∃ p : ℕ, 0 < p ∧ ∃ δ₀ > 0, ∀ δ, 0 < δ → δ < δ₀ →
       ∀ᶠ k : ℕ in Filter.atTop, ∀ (x : M) (s : Π y, PowerBundle P k y),
         (∀ z ∈ ball (0 : StdSpace ι) (11 / 10), ContDiffAt ℝ 3 (D.reading k x s) z ∧
           jetNormAt ℝ 3 (D.reading k x s) z ≤ B ∧
@@ -4275,7 +4275,7 @@ stated for any pointwise quantity `Q`, here
 theorem IsUniformlyTransverse.exists_isUniformlyTransverseDel
     [CompactSpace M] [T2Space M] [I.Boundaryless] [PreconnectedSpace M]
     [IsContinuousRiemannianBundle E (fun x : M ↦ TangentSpace I x)] [∀ y, Nonempty (P y)]
-    [Nonempty ι] (hg) (hJ) (hα) (hρ₀ : 0 < ρ₀) {η₀ : ℝ} (hη₀ : 0 < η₀)
+    [DecidableEq ι] [Nonempty ι] (hg) (hJ) (hα) (hρ₀ : 0 < ρ₀) {η₀ : ℝ} (hη₀ : 0 < η₀)
     {s₀ : ∀ k : ℕ, Π y, PowerBundle P k y} (hs₀ : D.IsAsymptoticallyHolomorphic s₀)
     (ht₀ : IsUniformlyTransverse J α η₀ s₀) :
     ∃ s₁ : ∀ k : ℕ, Π y, PowerBundle P k y, D.IsAsymptoticallyHolomorphic s₁ ∧
