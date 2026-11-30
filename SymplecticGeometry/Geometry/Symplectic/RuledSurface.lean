@@ -91,9 +91,8 @@ coefficients, since `∫_S` is injective on the top cohomology of `S`.
 * `SymplecticGeometry.integralTopForm_curvature_clutchingLineBundle`: the curvature of a circle
   connection form on the unitary frame bundle of the clutching line bundle of Chern number `k`
   integrates over `S` to `-2πk`.
-* `SymplecticGeometry.integralTopForm_wedge_ruledForm_self`,
-  `SymplecticGeometry.integralTopForm_wedge_ruledForm_self_eq`: the square of the normalized
-  Weinstein form integrates to `1`, which is `μ₊² - μ₋²` for its coefficients.
+* `SymplecticGeometry.integralTopForm_wedge_ruledForm_self`: the square of the normalized
+  Weinstein form integrates to `1`.
 * `SymplecticGeometry.exists_eq_smul_mk_ruledForm_add_map`: every class of degree two is
   `(μ₊ - μ₋) [Θ] + π^* y` with `∫_S y = μ₋`.
 * `SymplecticGeometry.integral_map_fiberInclusionMap_ruledSurfaceAtlas_eq_sub`,
@@ -335,21 +334,6 @@ theorem integralTopForm_wedge_ruledForm_self (hα : IsCircleConnectionForm α)
     integralTopForm_curvature_clutchingLineBundle 1 hα, Int.cast_one]
   field_simp
   ring
-
-/-- **The square of the normalized Weinstein form** integrates to `μ₊² - μ₋²`, for its
-coefficients `(μ₋, μ₊) = ruledCoefficients S [Θ]` and an orientation `oM` of `ruledSurface S` that
-every chart of `ruledSurfaceAtlas S` carries to the product of `S.o` and of the complex
-orientation of the Riemann sphere. -/
-theorem integralTopForm_wedge_ruledForm_self_eq (hα : IsCircleConnectionForm α)
-    (oM : Manifold.Orientation ((𝓡 2).prod 𝓘(ℝ, ℂ)) (ruledSurface S) (Fin (2 + 2)))
-    (hoM : ∀ x, ∀ p ∈ ((ruledSurfaceAtlas S).trivAt x).source,
-      Manifold.Orientation.IsOrientationPreservingAt oM
-        (S.o.prod (complexCurveOrientation ℂ (OnePoint ℂ))) ((ruledSurfaceAtlas S).trivAt x) p) :
-    integralTopForm oM (SmoothForm.wedge (ruledForm S hα).val (ruledForm S hα).val).val =
-      (ruledCoefficients S (deRhamCohomology.mk _ 2 (ruledForm S hα))).2 ^ 2 -
-        (ruledCoefficients S (deRhamCohomology.mk _ 2 (ruledForm S hα))).1 ^ 2 := by
-  rw [integralTopForm_wedge_ruledForm_self hα oM hoM, ruledCoefficients_ruledForm]
-  norm_num
 
 /-! ### Every class of degree two -/
 

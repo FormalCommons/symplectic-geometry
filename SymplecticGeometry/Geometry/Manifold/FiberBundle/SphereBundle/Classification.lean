@@ -1077,7 +1077,7 @@ instance : T2Space (ruledSurface S) :=
 /-- The ruled surface is compact: its projection onto the compact surface `S` is proper, since its
 fibre `OnePoint ℂ` is compact. -/
 instance : CompactSpace (ruledSurface S) :=
-  ⟨by simpa using (ruledSurfaceAtlas S).isProperMap_proj.isCompact_preimage isCompact_univ⟩
+  (ruledSurfaceAtlas S).isProperMap_proj.compactSpace
 
 /-- The atlas of the ruled surface is smooth. -/
 theorem isContMDiff_ruledSurfaceAtlas :
