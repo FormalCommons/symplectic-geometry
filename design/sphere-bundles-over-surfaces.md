@@ -30,8 +30,13 @@ design files (`design/sphere-diffeomorphisms.md`,
   Ceti's `TauCeti.surfaceGenus S`.
 - **The fibre.** $S^2$ is `OnePoint ℂ` over `𝓘(ℝ, ℂ)`, as *Fibrations,
   connections and diffeomorphism groups* says, and $\mathrm{Diff}^+(S^2)$
-  is part 46's `diffPlus`. The round sphere of part 46's `Smale.lean` is
-  used only through part 46's transport of Smale's theorem to `OnePoint ℂ`.
+  is part 46's `diffPlus`. The round sphere of part 46's `Smale.lean`
+  enters in two ways: through part 46's transport of Smale's theorem to
+  `OnePoint ℂ`, and through `roundSphereDiffeomorph`, which gives the
+  charts of `Bundle.unitVectorsAtlas` (`SphereBundle/UnitVectors.lean`)
+  and reads their coordinate changes as rotations
+  (`Bundle.coe_roundSphereDiffeomorph_coordChange_unitVectorsAtlas`,
+  `Bundle.hasStructureGroup_unitVectorsAtlas`).
 - **Bundles.** An *oriented $S^2$-bundle* over `S` is a manifold `M` over a
   model `IM` of dimension four, a map `π : M → S` and a smooth atlas
   `A : TauCeti.MapFiber.Atlas (OnePoint ℂ) π` (`hA : A.IsContMDiff ∞ (𝓡 2)
