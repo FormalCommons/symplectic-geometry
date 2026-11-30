@@ -844,8 +844,7 @@ theorem contMDiff_flatUnitSOrthogonalVerticalEquiv
   let := hD.fiberBundle
   -- Into the vertical bundle, it is enough to be a smooth map into the tangent bundle.
   refine hD.contMDiff_pullback_totalSpace_mk
-    (f := ContinuousMap.mk _ flatSphereBundle.contMDiff_unitSection.continuous)
-    flatSphereBundle.contMDiff_unitSection (contMDiff_proj _) ?_
+    (ContinuousMap.mk _ flatSphereBundle.contMDiff_unitSection.continuous) (contMDiff_proj _) ?_
   -- The unit vectors are embedded in the total space of the flat rank-three bundle.
   refine ((UnitVectors.isSmoothEmbedding_val (EB := EuclideanSpace ℝ (Fin 2))
     (F := EuclideanSpace ℝ (Fin 3)) (V := flatVectorBundleCore.Fiber)).contMDiff_iff_tangentMap_comp

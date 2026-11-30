@@ -28,7 +28,10 @@ bundle structure of a distribution to its pull-backs along smooth maps.
   distribution along a `C^n` map is a `C^n` vector bundle, with the bundle structure of the
   distribution.
 * `TauCeti.IsContMDiffDistribution.contMDiff_pullback_totalSpace_mk`: a map into the pull-back of
-  a `C^n` distribution is `C^n` when its base part and its composite into the tangent bundle are.
+  a `C^n` distribution along a continuous map is `C^n` when its base part and its composite into
+  the tangent bundle are. It extends Tau Ceti's
+  `TauCeti.IsContMDiffDistribution.contMDiffAt_pullback_mk`, which treats sections over the base
+  and asks the map to be smooth, to maps from any manifold.
 
 ## References
 
@@ -87,40 +90,39 @@ variable [IsRCLikeNormedField 𝕜] [IsManifold I (n + 1) M]
   {IZ : ModelWithCorners 𝕜 EZ HZ} {Z : Type*} [TopologicalSpace Z] [ChartedSpace HZ Z]
 
 /-- **Maps into a pulled-back distribution.** On a `C^(n+1)` manifold, let `D` be a `C^n`
-distribution of rank `k` and `f : N → M` a map that is `C^n` at `p z₀`. A map
-`z ↦ (p z, w z)` into the total space of the pull-back `f *ᵖ D` is `C^n` at `z₀` when its base
-part `p` is, and its composite `z ↦ (f (p z), w z)` into the tangent bundle of `M` is. -/
-@[elab_without_expected_type]
+distribution of rank `k` and `f : N → M` a continuous map. A map `z ↦ (p z, w z)` into the total
+space of the pull-back `f *ᵖ D` is `C^n` at `z₀` when its base part `p` is, and its composite
+`z ↦ (f (p z), w z)` into the tangent bundle of `M` is. -/
 theorem IsContMDiffDistribution.contMDiffAt_pullback_totalSpace_mk
-    (hD : IsContMDiffDistribution I n k D) {f : K} {p : Z → N}
-    {w : Π z, ((f : N → M) *ᵖ fun x ↦ D x) (p z)} {z₀ : Z} (hf : ContMDiffAt J I n f (p z₀))
-    (hp : ContMDiffAt IZ J n p z₀)
+    (hD : IsContMDiffDistribution I n k D) (f : K) {p : Z → N}
+    {w : Π z, ((f : N → M) *ᵖ fun x ↦ D x) (p z)} {z₀ : Z} (hp : ContMDiffAt IZ J n p z₀)
     (hw : ContMDiffAt IZ (I.prod 𝓘(𝕜, E)) n
       (fun z ↦ (⟨f (p z), Subtype.val (w z)⟩ : TangentBundle I M)) z₀) :
     letI := hD.fiberBundle
     ContMDiffAt IZ (J.prod 𝓘(𝕜, Fin k → 𝕜)) n
       (fun z ↦ Bundle.TotalSpace.mk' (Fin k → 𝕜) (E := (f : N → M) *ᵖ fun x ↦ D x) (p z)
-        (w z)) z₀ :=
-  letI := hD.fiberBundle
-  (Bundle.Pullback.contMDiffAt_iff f hf).2
-    ⟨hp, hD.contMDiffAt_totalSpace_mk (b := fun z ↦ f (p z)) hw fun z ↦ (w z).property⟩
+        (w z)) z₀ := by
+  let := hD.fiberBundle
+  have h := hD.contMDiffAt_totalSpace_mk (b := fun z ↦ f (p z)) hw fun z ↦ (w z).property
+  rw [Bundle.contMDiffAt_totalSpace_iff] at h ⊢
+  simp only [trivializationAt, FiberBundle.pullback_trivializationAt',
+    Bundle.Trivialization.pullback_apply] at h ⊢
+  exact ⟨hp, h.2⟩
 
 /-- **Maps into a pulled-back distribution.** On a `C^(n+1)` manifold, let `D` be a `C^n`
-distribution of rank `k` and `f : N → M` a `C^n` map. A map `z ↦ (p z, w z)` into the total
+distribution of rank `k` and `f : N → M` a continuous map. A map `z ↦ (p z, w z)` into the total
 space of the pull-back `f *ᵖ D` is `C^n` when its base part `p` is, and its composite
 `z ↦ (f (p z), w z)` into the tangent bundle of `M` is. -/
-@[elab_without_expected_type]
 theorem IsContMDiffDistribution.contMDiff_pullback_totalSpace_mk
-    (hD : IsContMDiffDistribution I n k D) {f : K} {p : Z → N}
-    {w : Π z, ((f : N → M) *ᵖ fun x ↦ D x) (p z)} (hf : ContMDiff J I n f)
-    (hp : ContMDiff IZ J n p)
+    (hD : IsContMDiffDistribution I n k D) (f : K) {p : Z → N}
+    {w : Π z, ((f : N → M) *ᵖ fun x ↦ D x) (p z)} (hp : ContMDiff IZ J n p)
     (hw : ContMDiff IZ (I.prod 𝓘(𝕜, E)) n
       (fun z ↦ (⟨f (p z), Subtype.val (w z)⟩ : TangentBundle I M))) :
     letI := hD.fiberBundle
     ContMDiff IZ (J.prod 𝓘(𝕜, Fin k → 𝕜)) n
       (fun z ↦ Bundle.TotalSpace.mk' (Fin k → 𝕜) (E := (f : N → M) *ᵖ fun x ↦ D x) (p z)
         (w z)) :=
-  fun z₀ ↦ hD.contMDiffAt_pullback_totalSpace_mk (hf (p z₀)) (hp z₀) (hw z₀)
+  fun z₀ ↦ hD.contMDiffAt_pullback_totalSpace_mk f (hp z₀) (hw z₀)
 
 end TauCeti
 

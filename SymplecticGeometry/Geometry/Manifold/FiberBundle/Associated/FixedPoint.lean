@@ -544,8 +544,8 @@ theorem contMDiff_fixedPointVerticalEquiv [IsManifold IB 1 B] [IsManifold IF 1 F
     (IF := IF) hmn
   have := contMDiffVectorBundle (n := n) (𝕜 := 𝕜) (F := E) (G := G) (P := P) (IB := IB) IG
   have hσ := contMDiff_fixedPointSection m IB IF (P := P) hv
-  refine fun x₀ ↦ hD.contMDiffAt_pullback_totalSpace_mk (f := ContinuousMap.mk _ hσ.continuous)
-    (hσ _) (contMDiff_proj _ x₀) ?_
+  refine fun x₀ ↦ hD.contMDiffAt_pullback_totalSpace_mk (ContinuousMap.mk _ hσ.continuous)
+    (contMDiff_proj _ x₀) ?_
   set b₀ := x₀.proj
   set e := trivializationAt F (AssociatedBundle G P F) b₀
   set eE := trivializationAt E (AssociatedBundle G P E) b₀

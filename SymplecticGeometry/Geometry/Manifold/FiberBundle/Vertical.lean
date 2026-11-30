@@ -174,9 +174,8 @@ theorem contMDiff_mfderivKerEquiv [IsManifold IM (m + 1) M] [IsManifold IM' (m +
             fun z ↦ (mfderiv IM' IB proj' z).ker)
           p.proj (Φ.mfderivKerEquiv IB hn h (s p.proj) p.snd)) := by
   let := hD.fiberBundle; let := hD'.fiberBundle
-  have hΦs : ContMDiff IB IM' m (⟨Φ ∘ s, Φ.continuous.comp s.continuous⟩ : C(B, M')) :=
-    (Φ.contMDiff.of_le (le_self_add.trans hmn)).comp hs
-  refine hD'.contMDiff_pullback_totalSpace_mk hΦs (contMDiff_proj _) ?_
+  refine hD'.contMDiff_pullback_totalSpace_mk (⟨Φ ∘ s, Φ.continuous.comp s.continuous⟩ : C(B, M'))
+    (contMDiff_proj _) ?_
   have key := (Φ.contMDiff.contMDiff_tangentMap hmn).comp
     (hD.contMDiff_totalSpace_inclusion.comp (Bundle.Pullback.contMDiff_lift s hs))
   refine key.congr fun q ↦ ?_
@@ -288,10 +287,8 @@ theorem contMDiff_mfderivProdMkKerEquiv [IsManifold IB (m + 1) B] [IsManifold IF
             fun z ↦ (mfderiv (IB.prod IF) IB Prod.fst z).ker)
           p.proj (mfderivProdMkKerEquiv IB IF p.proj (g p.proj) p.snd)) := by
   let := hD.fiberBundle
-  have hσ : ContMDiff IB (IB.prod IF) m
-      (⟨fun x ↦ (x, g x), continuous_id.prodMk g.continuous⟩ : C(B, B × F)) :=
-    contMDiff_id.prodMk hg
-  refine hD.contMDiff_pullback_totalSpace_mk hσ (contMDiff_proj _) ?_
+  refine hD.contMDiff_pullback_totalSpace_mk
+    (⟨fun x ↦ (x, g x), continuous_id.prodMk g.continuous⟩ : C(B, B × F)) (contMDiff_proj _) ?_
   have key := (contMDiff_equivTangentBundleProd_symm (n := m) (I := IB) (M := B) (I' := IF)
     (M' := F)).comp (((contMDiff_zeroSection 𝕜 (TangentSpace IB : B → Type _)).comp
       (contMDiff_proj _)).prodMk (Bundle.Pullback.contMDiff_lift g hg))
