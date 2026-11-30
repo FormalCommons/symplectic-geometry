@@ -76,7 +76,7 @@ Ceti's results on the symplectization
   collar.
 * `SymplecticGeometry.IsStrongFilling.Completion`: the completion, a boundaryless manifold over
   `EuclideanSpace ℝ (Fin (n + 1))`, with `toCompletion : W → h.Completion` and the end map
-  `completionEnd : ℝ × ∂W → h.Completion`.
+  `completionEnd : ℝ × ∂W → h.Completion`, and the retraction `completionRetraction` onto `W`.
 * `SymplecticGeometry.IsStrongFilling.completionForm`, `completionPrimitive`, `completionField`:
   the form `ω̂`, the primitive `λ̂` and the field `Ŷ` of the completion.
 
@@ -376,6 +376,28 @@ theorem completionEnd_eq_toCompletion_iff {q : ℝ × (𝓡∂ (n + 1)).boundary
     h.disjoint_range_toCompletion_completionEnd_image ⟨p, rfl⟩ ⟨q, ⟨hq0, trivial⟩, hpq⟩
   exact ⟨hq0, h.injective_toCompletion
     (hpq.symm.trans (h.completionEnd_eq_toCompletion ⟨hq, hq0⟩ q.2))⟩
+
+/-- The retraction of the completion onto `W`: the identity on `W`, and `(s, x) ↦ x` at the
+points `(s, x)` of the end with `s ≥ 0`. -/
+noncomputable def completionRetraction : C(h.Completion, W) :=
+  SmoothCollar.WithEnd.retraction h.collar
+
+theorem completionRetraction_def :
+    h.completionRetraction = SmoothCollar.WithEnd.retraction h.collar :=
+  (rfl)
+
+/-- The retraction is a left inverse of the inclusion of `W`. -/
+@[simp] theorem completionRetraction_toCompletion (p : W) :
+    h.completionRetraction (h.toCompletion p) = p := by
+  -- `h.Completion` is `h.collar.WithEnd`, but `rw` does not see through the coercions of the
+  -- continuous maps on the two types, so the lemma on `h.collar.WithEnd` is applied directly.
+  exact SmoothCollar.WithEnd.retraction_inclusion h.collar p
+
+/-- The retraction sends the point `(s, x)` of the end with `s ≥ 0` to the boundary point `x`. -/
+theorem completionRetraction_completionEnd {s : ℝ} (hs : 0 ≤ s) (x : (𝓡∂ (n + 1)).boundary W) :
+    h.completionRetraction (h.completionEnd (s, x)) = x := by
+  -- As for `completionRetraction_toCompletion`.
+  exact SmoothCollar.WithEnd.retraction_endMap h.collar (div_nonneg hs h.collarWidth_pos.le) x
 
 /-! ### The collar in the completion -/
 
