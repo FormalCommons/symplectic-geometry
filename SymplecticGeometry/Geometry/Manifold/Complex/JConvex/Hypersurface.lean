@@ -282,12 +282,10 @@ theorem exists_isManifoldStrictlyPlurisubharmonicAt_comp_of_isCompact [FiniteDim
   refine ⟨4 * n, by positivity, fun g hg hg' hg'' x hx ↦ ?_⟩
   rw [isManifoldStrictlyPlurisubharmonicAt_iff]
   intro v hv
-  rw [re_manifoldLeviForm_scalar_comp_apply_self (hg _ (mem_image_of_mem f hx)) (hf x hx) v]
-  have h1 := hn x hx v hv
-  have h2 := hg' _ (mem_image_of_mem f hx)
-  have h3 := hg'' _ (mem_image_of_mem f hx)
-  have h4 := hQ0 x v
-  nlinarith [mul_pos h2 h1, mul_le_mul_of_nonneg_right h3 h4]
+  have h := mul_add_le_re_manifoldLeviForm_scalar_comp_apply_self
+    (hg _ (mem_image_of_mem f hx)) (hf x hx) (hg'' _ (mem_image_of_mem f hx)) v
+  rw [mul_div_cancel_left₀ _ four_ne_zero] at h
+  exact (mul_pos (hg' _ (mem_image_of_mem f hx)) (hn x hx v hv)).trans_le h
 
 /-- **Convex reparametrizations on a compact subset of a complex vector space.** Let `K` be a
 compact subset of a finite-dimensional complex normed space `V`, and `f : V → ℝ` be `C²` at each

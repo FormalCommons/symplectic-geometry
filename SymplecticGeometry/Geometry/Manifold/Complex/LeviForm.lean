@@ -24,11 +24,14 @@ In the preferred chart at `x` this is `TauCeti.IsStronglyPseudoconvexAt.eventual
 Ceti's `isManifoldStronglyPseudoconvexAt_iff_of_mem_maximalAtlas` lets that one chart serve all
 nearby points.
 
-It also records two facts about the real part of the Levi form on the diagonal:
+It also records three facts about the real part of the Levi form on the diagonal:
 
 * `TauCeti.re_manifoldLeviForm_scalar_comp_apply_self`: for a composition `φ ∘ f` with a real
   function `φ`, in terms of `df(v)` and `df(i v)`, read in the preferred chart from its
   normed-space form `TauCeti.re_leviForm_scalar_comp_apply_self`;
+* `TauCeti.mul_add_le_re_manifoldLeviForm_scalar_comp_apply_self`: if `K φ' ≤ φ''`, the lower
+  bound `φ' (Re L f(v, v) + K / 4 · (df(v)² + df(i v)²))` for it, derived from the previous one
+  as `TauCeti.mul_add_le_re_leviForm_scalar_comp_apply_self` is from its normed-space form;
 * `TauCeti.eventually_forall_re_manifoldLeviForm_add_mul_pos`: if it is positive on the nonzero
   `v` with `df(v) = df(i v) = 0`, it becomes positive on all nonzero `v` once a large multiple of
   `df(v)² + df(i v)²` is added. This is Tau Ceti's Finsler lemma
@@ -85,6 +88,22 @@ theorem re_manifoldLeviForm_scalar_comp_apply_self {φ : ℝ → ℝ} {f : M →
   have h := re_leviForm_scalar_comp_apply_self (hfx ▸ hφ) hf.contDiffAt_comp_chartAt_symm v
   rwa [hfx, TauCeti.fderiv_comp_chartAt_symm, ← Function.comp_assoc, ← manifoldLeviForm_def,
     ← manifoldLeviForm_def] at h
+
+/-- **Post-composition with a function that is convex relative to its slope.** For `f` of class
+`C²` at `x` and `φ : ℝ → ℝ` of class `C²` at `f x` with `K φ'(f x) ≤ φ''(f x)`, the real part of
+the Levi form of `φ ∘ f` at `x` on `(v, v)` is at least `φ'(f x)` times
+`Re L f(v, v) + K / 4 · (df(v)² + df(i v)²)`. For `K = 0` this is Tau Ceti's
+`TauCeti.le_re_manifoldLeviForm_scalar_comp_apply_self`. -/
+theorem mul_add_le_re_manifoldLeviForm_scalar_comp_apply_self {φ : ℝ → ℝ} {f : M → ℝ} {x : M}
+    (hφ : ContDiffAt ℝ 2 φ (f x)) (hf : ContMDiffAt 𝓘(ℝ, E) 𝓘(ℝ) 2 f x) {K : ℝ}
+    (hK : K * deriv φ (f x) ≤ iteratedDeriv 2 φ (f x)) (v : E) :
+    deriv φ (f x) * ((manifoldLeviForm E f x v v).re +
+        K / 4 * (mvfderiv 𝓘(ℝ, E) f x v ^ 2 + mvfderiv 𝓘(ℝ, E) f x (Complex.I • v) ^ 2)) ≤
+      (manifoldLeviForm E (φ ∘ f) x v v).re := by
+  rw [re_manifoldLeviForm_scalar_comp_apply_self hφ hf]
+  have hQ : 0 ≤ mvfderiv 𝓘(ℝ, E) f x v ^ 2 + mvfderiv 𝓘(ℝ, E) f x (Complex.I • v) ^ 2 := by
+    positivity
+  nlinarith [mul_le_mul_of_nonneg_right hK hQ]
 
 /-- **The Levi form plus a large multiple of the squared differential.** If the real part of the
 Levi form of `f` at `x` is positive on the nonzero vectors `v` with `df(v) = df(i v) = 0`, then
