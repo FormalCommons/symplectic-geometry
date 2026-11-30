@@ -549,14 +549,13 @@ theorem coordChangeDiffeomorph_symm :
 /-- The coordinate change from `e` to `e'` followed by the one from `e'` to `e''` is the
 coordinate change from `e` to `e''`: the diffeomorphism form of Mathlib's
 `Bundle.Trivialization.coordChange_coordChange`. -/
+@[simp]
 theorem coordChangeDiffeomorph_trans {e'' : Trivialization F proj}
     (he'' : e''.IsContMDiff n IB IF IM) (hb'' : b ∈ e''.baseSet) :
     (e.coordChangeDiffeomorph e' he he' hb hb').trans
         (e'.coordChangeDiffeomorph e'' he' he'' hb' hb'') =
       e.coordChangeDiffeomorph e'' he he'' hb hb'' :=
-  Diffeomorph.ext fun v ↦ by
-    rw [Diffeomorph.coe_trans, comp_apply, coe_coordChangeDiffeomorph, coe_coordChangeDiffeomorph,
-      coe_coordChangeDiffeomorph, e.coordChange_coordChange e' e'' hb hb']
+  Diffeomorph.ext fun v ↦ by simp [e.coordChange_coordChange e' e'' hb hb']
 
 /-! ### Fibres as manifolds -/
 
