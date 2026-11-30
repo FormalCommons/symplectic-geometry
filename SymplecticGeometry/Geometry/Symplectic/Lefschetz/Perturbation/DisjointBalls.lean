@@ -6,8 +6,6 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Symplectic.Lefschetz.Transversality.Derivative.Basic
-public import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.RescaledChart.Distance
-import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.RescaledDist
 
 /-!
 # Sums of sections supported on disjoint chart balls
@@ -208,44 +206,6 @@ theorem quotientReading_sub_sum_eqOn {t : κ → Π y, PowerBundle P k y}
   rw [quotientReading_sub_snd, quotientReading_sub_snd, h]
 
 end Reading
-
-/-! ### Disjointness from the rescaled distance -/
-
-section Distance
-
-variable [PreconnectedSpace M]
-  [RiemannianBundle (fun x : M ↦ TangentSpace I x)]
-  [IsContinuousRiemannianBundle E (fun x : M ↦ TangentSpace I x)]
-
-/-- **Far-apart centres have disjoint chart balls.** Let `M` be a preconnected Hausdorff manifold
-with a Riemannian metric whose inner product is `g_J(u, w) = σ(u, J w)`, and let `ρ₀ > 0`. For
-every radius `r` and all large `k`, if two points are at rescaled distance more than
-`5 / 2 * r`, the images of the closed ball of radius `r` under the inverses of the charts
-centred at them are disjoint. -/
-theorem eventually_disjoint_image_chart_symm_closedBall
-    (hg : ∀ (x : M) (u w : TangentSpace I x), inner ℝ u w = σ.eval₂ x u (J x w))
-    (hρ₀ : 0 < ρ₀) (r : ℝ) :
-    ∀ᶠ k : ℕ in Filter.atTop, ∀ x y : M, 5 / 2 * r < rescaledDist I k x y →
-      Disjoint ((D.chart k x).symm '' closedBall (0 : StdSpace ι) r)
-        ((D.chart k y).symm '' closedBall 0 r) := by
-  filter_upwards [D.eventually_forall_rescaledDist_symm_le hg hρ₀ (r + 1)] with k hd x y hxy
-  rw [Set.disjoint_left]
-  rintro _ ⟨z, hz, rfl⟩ ⟨w, hw, hwz⟩
-  have h32 : √(3 / 2 : ℝ) ≤ 5 / 4 := Real.sqrt_le_iff.2 ⟨by norm_num, by norm_num⟩
-  have hz' := mem_closedBall_zero_iff.1 hz
-  have hw' := mem_closedBall_zero_iff.1 hw
-  have h1 := hd x z (mem_ball_zero_iff.2 (by linarith))
-  have h2 := hd y w (mem_ball_zero_iff.2 (by linarith))
-  rw [hwz] at h2
-  have htri := rescaledDist_triangle (I := I) k x ((D.chart k x).symm z) y
-  rw [rescaledDist_comm (I := I) k ((D.chart k x).symm z) y] at htri
-  have hz2 : √(3 / 2 : ℝ) * ‖z‖ ≤ 5 / 4 * r :=
-    mul_le_mul h32 hz' (norm_nonneg z) (by norm_num)
-  have hw2 : √(3 / 2 : ℝ) * ‖w‖ ≤ 5 / 4 * r :=
-    mul_le_mul h32 hw' (norm_nonneg w) (by norm_num)
-  linarith
-
-end Distance
 
 end RescaledUnitaryCharts
 

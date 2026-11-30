@@ -192,10 +192,7 @@ theorem basePointCorrection_apply_eq_zero {k : ℕ} {x : M} {r : ℝ} (hr : 0 < 
     (u : Π y, PowerBundle P k y) {y : M} (hy : y ∉ (D.chart k x).symm '' ball 0 r) :
     D.basePointCorrection k x r u y = 0 := by
   rw [basePointCorrection_def]
-  refine D.sectionOfReading_apply_eq_zero_of_notMem_image fun ⟨z, hz, hzy⟩ ↦ hy ⟨z, ?_, hzy⟩
-  rw [mem_ball_zero_iff]
-  by_contra h
-  exact hz (by simp [chartCutoff_of_le_norm hr (not_lt.1 h)])
+  exact D.sectionOfReading_chartCutoff_mul_apply_eq_zero hr _ hy
 
 /-- **The corrected reading is nearer the linear model.** For `k₀ ≤ k` and `‖z‖ < ρ₀ * √k`, the
 reading at `x` of `u + D.basePointCorrection k x r u` differs at `z` from `ℓ z * γ z` by at most
