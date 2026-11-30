@@ -78,7 +78,9 @@ which is smooth with onto derivative.
   `(b, v) ↦ (e₁ (Φ (e⁻¹ (b, v)))).2` is `C^n` on `(e.baseSet ∩ e₁.baseSet) × F`; for `Φ` the
   identity this is `Bundle.Trivialization.contMDiffOn_coordChange_uncurry`, the joint smoothness
   of coordinate changes.
-* `Bundle.Trivialization.coordChangeDiffeomorph_trans`: coordinate changes compose.
+* `Bundle.Trivialization.coordChangeDiffeomorph_trans` and
+  `Bundle.Trivialization.coordChangeDiffeomorph_self`: coordinate changes compose, and the one
+  from a trivialization to itself is the identity.
 * `Bundle.Trivialization.mfderiv_proj_apply` and
   `Bundle.Trivialization.mfderiv_fiberInclusionMap_apply`: the derivative of `proj` is the first
   coordinate of the derivative of `e`, and the derivative of a fibre inclusion is that of the
@@ -545,6 +547,14 @@ theorem coe_coordChangeDiffeomorph :
 theorem coordChangeDiffeomorph_symm :
     (e.coordChangeDiffeomorph e' he he' hb hb').symm = e'.coordChangeDiffeomorph e he' he hb' hb :=
   Diffeomorph.ext fun _ ↦ (rfl)
+
+/-- The coordinate change from a trivialization to itself is the identity: the diffeomorphism
+form of Mathlib's `Bundle.Trivialization.coordChange_same`. -/
+@[simp]
+theorem coordChangeDiffeomorph_self :
+    e.coordChangeDiffeomorph e he he hb hb = Diffeomorph.refl IF F n :=
+  Diffeomorph.ext fun v ↦ by
+    rw [coe_coordChangeDiffeomorph, e.coordChange_same_apply hb, Diffeomorph.coe_refl, id_eq]
 
 /-- The coordinate change from `e` to `e'` followed by the one from `e'` to `e''` is the
 coordinate change from `e` to `e''`: the diffeomorphism form of Mathlib's
