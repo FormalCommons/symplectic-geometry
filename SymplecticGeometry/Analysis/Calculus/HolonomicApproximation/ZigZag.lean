@@ -183,7 +183,7 @@ private theorem exists_zigzag_cutoff (i₀ : Fin m) (j : Fin k) {g : ℝ → ℝ
   obtain ⟨μ, hμ, hμanti, hμ0, hμb, hμa, hμd, -⟩ :=
     TauCeti.exists_contDiff_antitone_cutoff_abs_deriv_le (a := -1 / 4) (b := 1 / 4) (v := 1)
       (τ := 3) (by norm_num) zero_le_one (by norm_num)
-  have hμ1 : ∀ s, μ s ≤ 1 := hμanti.le_of_eqOn_Iic fun s hs ↦ hμa s (mem_Iic.1 hs)
+  have hμ1 : ∀ s, μ s ≤ 1 := hμanti.ge_of_eqOn_Iic fun s hs ↦ hμa s (mem_Iic.1 hs)
   -- The scaled transverse coordinate `ℓ (u, v) = -σ vⱼ / r`.
   set ℓ : (Fin m → ℝ) × (Fin k → ℝ) →L[ℝ] ℝ :=
     (-(σ / r)) • ((ContinuousLinearMap.proj j).comp

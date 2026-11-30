@@ -9,15 +9,15 @@ public import Mathlib.Order.Interval.Set.Basic
 public import Mathlib.Data.Set.Function
 
 /-!
-# Lower bounds of monotone functions
+# Bounds of monotone and antitone functions constant on a ray
 
 A monotone function on a linear order that is constant, equal to `c`, on a ray `(-∞, a]` is at
 least `c` everywhere (`Monotone.le_of_eqOn_Iic`): below `a` it equals `c`, and above `a` it is at
 least its value `c` at `a`. For a function vanishing on `(-∞, 0]` this is its nonnegativity.
 
 The dual forms bound the function above by `c`: an antitone function equal to `c` on `(-∞, a]`
-(`Antitone.le_of_eqOn_Iic`), and a monotone function equal to `c` on `[a, ∞)`
-(`Monotone.le_of_eqOn_Ici`).
+(`Antitone.ge_of_eqOn_Iic`), and a monotone function equal to `c` on `[a, ∞)`
+(`Monotone.ge_of_eqOn_Ici`). Both follow from the first through `OrderDual`.
 -/
 
 public section
@@ -34,18 +34,14 @@ theorem Monotone.le_of_eqOn_Iic {α β : Type*} [LinearOrder α] [Preorder β] {
 
 /-- An antitone function on a linear order that is equal to `c` on `(-∞, a]` is at most `c`
 everywhere. -/
-theorem Antitone.le_of_eqOn_Iic {α β : Type*} [LinearOrder α] [Preorder β] {f : α → β} {a : α}
-    {c : β} (hf : Antitone f) (hfa : EqOn f (fun _ ↦ c) (Iic a)) (x : α) : f x ≤ c := by
-  rcases le_total x a with hx | hx
-  · exact (hfa hx).le
-  · exact (hf hx).trans (hfa (le_refl a)).le
+theorem Antitone.ge_of_eqOn_Iic {α β : Type*} [LinearOrder α] [Preorder β] {f : α → β} {a : α}
+    {c : β} (hf : Antitone f) (hfa : EqOn f (fun _ ↦ c) (Iic a)) (x : α) : f x ≤ c :=
+  hf.dual_right.le_of_eqOn_Iic hfa x
 
 /-- A monotone function on a linear order that is equal to `c` on `[a, ∞)` is at most `c`
 everywhere. -/
-theorem Monotone.le_of_eqOn_Ici {α β : Type*} [LinearOrder α] [Preorder β] {f : α → β} {a : α}
-    {c : β} (hf : Monotone f) (hfa : EqOn f (fun _ ↦ c) (Ici a)) (x : α) : f x ≤ c := by
-  rcases le_total a x with hx | hx
-  · exact (hfa hx).le
-  · exact (hf hx).trans (hfa (le_refl a)).le
+theorem Monotone.ge_of_eqOn_Ici {α β : Type*} [LinearOrder α] [Preorder β] {f : α → β} {a : α}
+    {c : β} (hf : Monotone f) (hfa : EqOn f (fun _ ↦ c) (Ici a)) (x : α) : f x ≤ c :=
+  hf.dual.le_of_eqOn_Iic (a := OrderDual.toDual a) hfa x
 
 end
