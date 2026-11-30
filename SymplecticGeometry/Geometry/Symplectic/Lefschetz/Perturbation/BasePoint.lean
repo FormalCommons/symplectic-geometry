@@ -532,9 +532,7 @@ theorem exists_eventually_le_rescaledDist_of_eq_zero [T2Space M] [I.Boundaryless
 for `k` large, at every zero `b` of `s₀ k` there is `g : GL (Fin 2) ℂ` such that for every `r`
 with `r / 2 < ρ₀ * √k` and every `z ≠ 0` in the closed ball of radius `r / 2`, the pencil map of
 the pair `s₀ k` with both components corrected at `b` with radius `r` takes at
-`(D.chart k b).symm z` the value `g • [w]`, for `w = (complexToRealEuclidean (Fin 2)).symm z`.
-The matrix `g` is the pair of linear parts `ℓⁱ = modelDel (D.reading k b sⁱ) 0` in complex
-coordinates, as in that lemma. -/
+`(D.chart k b).symm z` the value `g • [w]`, for `w = (complexToRealEuclidean (Fin 2)).symm z`. -/
 theorem pencilMap_basePointCorrection_chart_symm [∀ y, Nonempty (P y)]
     (D : RescaledUnitaryCharts P σ J α (Fin 2) k₀ ρ₀)
     [RiemannianBundle (fun x : M ↦ TangentSpace I x)]
