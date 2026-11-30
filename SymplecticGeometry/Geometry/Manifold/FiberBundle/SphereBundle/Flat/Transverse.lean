@@ -24,7 +24,10 @@ of `ŝ^⊥` with the complex structure `w ↦ ŝ × w` is a sum of three signs `
 (`SymplecticGeometry.odd_chernNumber_flatUnitSOrthogonal`, by
 `SymplecticGeometry.Bundle.chernNumber_eq_sum_sign_of_transverse`). The vertical Chern number of
 the flat sphere bundle along its unit section `ŝ` is congruent to it modulo `2`, so it is odd too
-(`SymplecticGeometry.flatSphereBundle.odd_verticalChernNumber_unitSection`).
+(`SymplecticGeometry.flatSphereBundle.odd_verticalChernNumber_unitSection`). For a smooth map
+`f : S → torus` of degree `±1`, the vertical Chern number of the pull-back along `f^*ŝ` is the
+degree times that Chern number modulo `2`, so it is odd as well
+(`SymplecticGeometry.odd_verticalChernNumber_flatSphereBundle`).
 
 ## Transversality through the cover and the cross product
 
@@ -375,6 +378,22 @@ theorem flatSphereBundle.odd_verticalChernNumber_unitSection :
       flatSphereBundle.contMDiff_unitSection) :=
   Int.odd_iff.2 ((Int.ModEq.eq flatSphereBundle.verticalChernNumber_unitSection_modEq).trans
     (Int.odd_iff.1 odd_chernNumber_flatUnitSOrthogonal))
+
+/-- **The vertical Chern number of the pulled-back flat sphere bundle is odd.** For a smooth map
+`f : S → torus` of degree `±1`, the vertical Chern number of the pull-back of the flat sphere
+bundle along the pulled-back unit section `f^*ŝ` is odd: modulo `2` it is the degree of `f` times
+the first Chern number of `ŝ^⊥`, and both factors are odd. Over the torus itself this is
+`SymplecticGeometry.flatSphereBundle.odd_verticalChernNumber_unitSection`. -/
+theorem odd_verticalChernNumber_flatSphereBundle {S : ClosedConnectedOrientedSurface}
+    (f : C^∞⟮𝓡 2, S; 𝓡 2, torus⟯) (hf : (degree S.o torus.o f).natAbs = 1) :
+    Odd (verticalChernNumber (flatSphereBundle.pullback.isContMDiff_unitVectorsAtlas f)
+      (flatSphereBundle.pullback.hasStructureGroup_unitVectorsAtlas f)
+      (flatSphereBundle.pullback.unitSection f)
+      (flatSphereBundle.pullback.contMDiff_unitSection f)) := by
+  have hdeg : Odd (degree S.o torus.o f) := Int.natAbs_odd.1 (by rw [hf]; exact odd_one)
+  exact Int.odd_iff.2 ((Int.ModEq.eq
+    (flatSphereBundle.pullback.verticalChernNumber_unitSection_modEq f)).trans
+    (Int.odd_iff.1 (hdeg.mul odd_chernNumber_flatUnitSOrthogonal)))
 
 end SymplecticGeometry
 
