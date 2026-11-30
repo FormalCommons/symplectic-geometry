@@ -10,7 +10,7 @@ public import SymplecticGeometry.Geometry.Manifold.Flow.TimeDependent
 public import TauCeti.Geometry.Diffeomorphism.Diffeotopy.Flow
 public import TauCeti.Geometry.Manifold.Flow.Eulerian
 import Mathlib.Geometry.Manifold.PartitionOfUnity
-import SymplecticGeometry.Algebra.BigOperators.ToList
+import SymplecticGeometry.Algebra.BigOperators.List
 import SymplecticGeometry.Geometry.Diffeomorphism.SmoothFamily
 import SymplecticGeometry.Geometry.Manifold.SmoothTransition
 import TauCeti.Geometry.Manifold.Diffeomorph.Family
@@ -61,7 +61,7 @@ and its time-dependent flows use, and a `TauCeti.Diffeotopy`, a level-preserving
 * `TauCeti.Diffeotopy.exists_contMDiff_family_eqOn_final_of_pairwise_disjoint`: for finitely many
   diffeotopies `Θ i` with time slices in a subgroup `K` and pairwise disjoint closed sets `c i`
   of `N`, a smooth family `ψ : N → K` equal to `(Θ i).final` on each `c i`; it is the pointwise
-  product, through `Diffeomorph.contMDiff_toList_prod_apply`, of the families of
+  product, through Tau Ceti's `Diffeomorph.contMDiff_list_prod_apply`, of the families of
   `exists_contMDiff_family_eqOn_final` that are the identity on the other sets and
   `(Θ i).final` on `c i`.
 
@@ -350,17 +350,24 @@ theorem exists_contMDiff_family_eqOn_final_of_pairwise_disjoint [FiniteDimension
     ((Set.toFinite {j | j ≠ i}).isClosed_biUnion fun j _ ↦ hc j) (hc i)
     (Set.disjoint_iUnion₂_left.2 fun _ hj ↦ hd hj)
   choose φ hφ hφ' h1 hfin hτ using key
-  have hmem (x : N) : ((Finset.univ : Finset ι).toList.map (φ · x)).prod ∈ K :=
-    K.list_prod_mem fun g hg ↦ by
-      obtain ⟨i, -, rfl⟩ := List.mem_map.1 hg
-      obtain ⟨τ, hτ⟩ := hτ i x
-      exact hτ ▸ hΘ i τ
-  refine ⟨fun x ↦ ⟨_, hmem x⟩, Diffeomorph.contMDiff_toList_prod_apply fun i _ ↦ hφ i,
-    Diffeomorph.contMDiff_toList_prod_inv_apply fun i _ ↦ ?_, fun i x hx ↦ ?_⟩
+  -- `ψ` is the pointwise product of the list `L` of the families `φ i`.
+  let L := (Finset.univ : Finset ι).toList.map φ
+  have hL (x : N) : (L.map (· x)).prod = ((Finset.univ : Finset ι).toList.map (φ · x)).prod := by
+    simp [L, List.map_map, Function.comp_def]
+  have hmem (x : N) : (L.map (· x)).prod ∈ K := by
+    rw [hL]
+    refine K.list_prod_mem fun g hg ↦ ?_
+    obtain ⟨i, -, rfl⟩ := List.mem_map.1 hg
+    obtain ⟨τ, hτ⟩ := hτ i x
+    exact hτ ▸ hΘ i τ
+  refine ⟨fun x ↦ ⟨_, hmem x⟩,
+    Diffeomorph.contMDiff_list_prod_apply L (List.forall_mem_map.2 fun i _ ↦ hφ i),
+    Diffeomorph.contMDiff_list_prod_inv_apply L (List.forall_mem_map.2 fun i _ ↦ ?_),
+    fun i x hx ↦ ?_⟩
   · simpa only [Diffeomorph.coe_inv] using hφ' i
-  · have h := Finset.prod_map_toList_eq_single_of_mem (f := (φ · x)) i (Finset.mem_univ i)
-      fun j _ hj ↦ h1 j (Set.mem_biUnion hj.symm hx)
-    simpa [hfin i hx] using h
+  · have h := List.prod_map_eq_single_of_mem (f := (φ · x)) (Finset.nodup_toList _) i
+      (Finset.mem_toList.2 (Finset.mem_univ i)) fun j _ hj ↦ h1 j (Set.mem_biUnion hj.symm hx)
+    simpa [hL, hfin i hx] using h
 
 end Family
 end SmoothTransition

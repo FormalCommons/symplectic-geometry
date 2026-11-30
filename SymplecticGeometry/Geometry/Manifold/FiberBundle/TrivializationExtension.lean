@@ -8,7 +8,7 @@ module
 public import SymplecticGeometry.Geometry.Manifold.FiberBundle.StructureGroup
 public import TauCeti.Geometry.Diffeomorphism.Diffeotopy.Basic
 public import TauCeti.Geometry.Diffeomorphism.Topology
-import SymplecticGeometry.Algebra.BigOperators.ToList
+import SymplecticGeometry.Algebra.BigOperators.List
 import SymplecticGeometry.Geometry.Diffeomorphism.Diffeotopy.Real
 import SymplecticGeometry.Geometry.Diffeomorphism.SmoothFamily
 import SymplecticGeometry.Geometry.Diffeomorphism.Smoothing
@@ -30,9 +30,9 @@ set, and enlarges its base set, keeping the three properties.
   `Bundle.Trivialization.transFiberwiseHomeomorph`, and its coordinate changes with `A` are
   those of `e` composed with `(g x)⁻¹`.
 * If the base set contains a closed set `S`, it can be made to contain any finitely many more
-  points as well. For a point `x ∉ S`, the chart `A.trivAt x` glues to `e` by the gluing of the
-  last item, `SymplecticGeometry.exists_trivialization_union_of_eqOn`, with the compact set
-  `{x}` and `N = ∅`: as `S` misses `x`, the two need not agree anywhere.
+  points as well. For a point `x ∉ S`, the chart `A.trivAt x` glues to `e` by
+  `SymplecticGeometry.exists_trivialization_union_of_eqOn`, the gluing step of the last item,
+  with the compact set `{x}` and `N = ∅`: as `S` misses `x`, the two need not agree anywhere.
 * If `K` is clopen and path connected for the weak Whitney topology, the base set can be made
   to contain the square `[-1, 1] × (-1, 1)` of a chart `φ` of `B` to `ℝ × ℝ` whose source lies in
   the base set of a chart `e₀` of `A`, as long as the set `S` already covered meets the square
@@ -51,7 +51,8 @@ set, and enlarges its base set, keeping the three properties.
   (`TauCeti.Diffeotopy.exists_contMDiff_family_eqOn_final_of_pairwise_disjoint`). Twisting the
   chart by the product of these families gives a trivialization equal to `e` on a neighbourhood
   `N` of the finitely many points, and two trivializations that agree over such an `N` glue
-  over open sets that meet only in `N` (`Bundle.Trivialization.glueOfEqOn`).
+  (`SymplecticGeometry.exists_trivialization_union_of_eqOn`, which restricts them to open sets
+  that meet only in `N` and applies `Bundle.Trivialization.glueOfEqOn`).
 
 The first three are the steps of a handle induction at the cells of index `0` and, on a surface,
 of index `1`, as in `SymplecticGeometry.exists_trivialization_union_descendingArcs`.
@@ -284,22 +285,21 @@ theorem exists_trivialization_union_of_inter_finite [T2Space B] [FiniteDimension
   let l := (Finset.univ : Finset T).toList
   let G : B → K := fun x ↦ (l.map (c · x)).prod * (g q₀ * ψ x)
   -- `G` and its pointwise inverse, as products of jointly smooth families of diffeomorphisms.
-  let P : B → Z ≃ₘ⟮IZ, IZ⟯ Z := fun x ↦ (l.map fun q ↦ (c q x : Z ≃ₘ⟮IZ, IZ⟯ Z)).prod
+  let L : List (B → Z ≃ₘ⟮IZ, IZ⟯ Z) := l.map fun q x ↦ (c q x : Z ≃ₘ⟮IZ, IZ⟯ Z)
+  let P : B → Z ≃ₘ⟮IZ, IZ⟯ Z := fun x ↦ (L.map (· x)).prod
   let R : B → Z ≃ₘ⟮IZ, IZ⟯ Z := fun x ↦ (g q₀ : Z ≃ₘ⟮IZ, IZ⟯ Z) * ψ x
   let R' : B → Z ≃ₘ⟮IZ, IZ⟯ Z := fun x ↦ (ψ x : Z ≃ₘ⟮IZ, IZ⟯ Z)⁻¹ * (g q₀ : Z ≃ₘ⟮IZ, IZ⟯ Z)⁻¹
   have hcoe (x : B) : (G x : Z ≃ₘ⟮IZ, IZ⟯ Z) = P x * R x := by
-    simp [G, P, R, List.map_map, Function.comp_def]
+    simp [G, P, R, L, List.map_map, Function.comp_def]
   have hcoe' (x : B) : ((G x)⁻¹ : Z ≃ₘ⟮IZ, IZ⟯ Z) = R' x * (P x)⁻¹ := by
     simp only [hcoe, R, R', mul_inv_rev]
   have hconst (h : Z ≃ₘ⟮IZ, IZ⟯ Z) :
       ContMDiff (J.prod IZ) IZ ∞ fun x : B × Z ↦ (fun _ : B ↦ h) x.1 x.2 :=
     h.contMDiff.comp contMDiff_snd
   have hP : ContMDiff (J.prod IZ) IZ ∞ fun x : B × Z ↦ P x.1 x.2 :=
-    Diffeomorph.contMDiff_toList_prod_apply (φ := fun q x ↦ (c q x : Z ≃ₘ⟮IZ, IZ⟯ Z))
-      fun q _ ↦ hc q
+    Diffeomorph.contMDiff_list_prod_apply L (List.forall_mem_map.2 fun q _ ↦ hc q)
   have hP' : ContMDiff (J.prod IZ) IZ ∞ fun x : B × Z ↦ (P x.1)⁻¹ x.2 :=
-    Diffeomorph.contMDiff_toList_prod_inv_apply (φ := fun q x ↦ (c q x : Z ≃ₘ⟮IZ, IZ⟯ Z))
-      fun q _ ↦ hc' q
+    Diffeomorph.contMDiff_list_prod_inv_apply L (List.forall_mem_map.2 fun q _ ↦ hc' q)
   have hG : ContMDiff (J.prod IZ) IZ ∞ fun x : B × Z ↦ (G x.1 : Z ≃ₘ⟮IZ, IZ⟯ Z) x.2 :=
     (Diffeomorph.contMDiff_mul_apply hP (Diffeomorph.contMDiff_mul_apply
       (f := fun _ ↦ (g q₀ : Z ≃ₘ⟮IZ, IZ⟯ Z)) (g := fun x ↦ (ψ x : Z ≃ₘ⟮IZ, IZ⟯ Z)) (hconst _)
@@ -311,7 +311,8 @@ theorem exists_trivialization_union_of_inter_finite [T2Space B] [FiniteDimension
   -- On `chartBall J q (r q)` the twisting family is the coordinate change `k`.
   have hGk (q : T) (x : B) (hx : x ∈ chartBall J (q : B) (r q)) : G x = k x := by
     have hprod : (l.map (c · x)).prod = c q x :=
-      Finset.prod_map_toList_eq_single_of_mem q (Finset.mem_univ q) fun q' _ hq' ↦
+      List.prod_map_eq_single_of_mem (Finset.nodup_toList _) q
+        (Finset.mem_toList.2 (Finset.mem_univ q)) fun q' _ hq' ↦
         hc1 q' x fun hx' ↦ disjoint_left.1 (hDd hq'.symm) (hrD' q hx) (hrD q' hx')
     have hψx : ψ x = (g q₀)⁻¹ * g q :=
       Subtype.ext ((hψf q (hrD' q hx)).trans (hΘf q))

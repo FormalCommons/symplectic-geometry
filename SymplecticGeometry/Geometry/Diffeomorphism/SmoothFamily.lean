@@ -31,11 +31,9 @@ that ball.
   the same proof.
 * `Diffeomorph.contMDiffOn_apply_of_eqOn_one`: a family equal to `1` on `s` is jointly `C^m` on
   `s`.
-* `Diffeomorph.contMDiff_toList_prod_apply`, `Diffeomorph.contMDiff_toList_prod_inv_apply`: the
-  pointwise product of finitely many jointly `C^m` families, taken in the order of
-  `Finset.toList`, is jointly `C^m`, and so are its inverses when those of the factors are. They
-  are Tau Ceti's `Diffeomorph.contMDiff_list_prod_apply` for the list `s.toList`, and for its
-  reverse with the inverse families.
+* `Diffeomorph.contMDiff_list_prod_inv_apply`: the inverses of the pointwise product of a list of
+  families are jointly `C^m` when those of each family are. It is Tau Ceti's
+  `Diffeomorph.contMDiff_list_prod_apply` for the reversed list of the inverse families.
 * `Diffeomorph.contMDiffOn_inv_apply_of_isOpen`: over a real or complex field, the inverses of a
   family that is jointly `C^n` on an open set `s`, `1 ≤ n`, of a boundaryless `P` are jointly
   `C^n` on `s`, when `M` is boundaryless and the model spaces are complete. It is
@@ -76,28 +74,14 @@ theorem contMDiffOn_apply_of_eqOn_one {f : P → M ≃ₘ^n⟮I, I⟯ M} (hf : E
     ContMDiffOn (I'.prod I) I m (fun q : P × M ↦ f q.1 q.2) (s ×ˢ univ) :=
   contMDiffOn_snd.congr fun q hq ↦ by rw [hf hq.1, Pi.one_apply, one_apply]
 
-section ToList
-
-variable {ι : Type*} {s : Finset ι} {φ : ι → P → M ≃ₘ^n⟮I, I⟯ M}
-
-/-- The pointwise product, in the order of `s.toList`, of jointly `C^m` families `φ i` of
-self-diffeomorphisms, `i ∈ s`, is jointly `C^m`. -/
-theorem contMDiff_toList_prod_apply
-    (hφ : ∀ i ∈ s, ContMDiff (I'.prod I) I m fun q : P × M ↦ φ i q.1 q.2) :
-    ContMDiff (I'.prod I) I m fun q : P × M ↦ (s.toList.map (φ · q.1)).prod q.2 :=
-  (contMDiff_list_prod_apply (s.toList.map φ) (by simpa using hφ)).congr fun q ↦ by
-    simp [List.map_map, Function.comp_def]
-
-/-- The inverses of the pointwise product, in the order of `s.toList`, of families `φ i` of
-self-diffeomorphisms, `i ∈ s`, are jointly `C^m` when the inverses of each `φ i` are. -/
-theorem contMDiff_toList_prod_inv_apply
-    (hφ : ∀ i ∈ s, ContMDiff (I'.prod I) I m fun q : P × M ↦ (φ i q.1)⁻¹ q.2) :
-    ContMDiff (I'.prod I) I m fun q : P × M ↦ (s.toList.map (φ · q.1)).prod⁻¹ q.2 :=
-  (contMDiff_list_prod_apply (s.toList.map fun i x ↦ (φ i x)⁻¹).reverse
-    (by simpa using hφ)).congr fun q ↦ by
+/-- The inverses of the pointwise product of a list `l` of families of self-diffeomorphisms are
+jointly `C^m` when the inverses of each family in `l` are. -/
+theorem contMDiff_list_prod_inv_apply (l : List (P → M ≃ₘ^n⟮I, I⟯ M))
+    (hl : ∀ f ∈ l, ContMDiff (I'.prod I) I m fun q : P × M ↦ (f q.1)⁻¹ q.2) :
+    ContMDiff (I'.prod I) I m fun q : P × M ↦ ((l.map (· q.1)).prod : M ≃ₘ^n⟮I, I⟯ M)⁻¹ q.2 :=
+  (contMDiff_list_prod_apply (l.map fun f x ↦ (f x)⁻¹).reverse
+    (by simpa using hl)).congr fun q ↦ by
     simp [List.prod_inv_reverse, List.map_reverse, List.map_map, Function.comp_def]
-
-end ToList
 
 section Inv
 
