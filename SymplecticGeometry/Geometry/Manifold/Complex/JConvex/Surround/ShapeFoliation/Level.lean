@@ -78,6 +78,14 @@ Two further steps are shared.
   `SymplecticGeometry.isStrictlyPlurisubharmonicAt_shape_snd_sub` and
   `SymplecticGeometry.fderiv_comp_shape_ne_zero`.
 
+For the leaves of `SymplecticGeometry.exists_contDiff_shapeLevel_overR_overS`, the label of the
+leaf through a point is found by `SymplecticGeometry.existsUnique_cylinderLeaf_sq_eq`: at each
+`s ≥ 0`, a height `t` between the squared leaves `ρ w √s ^ 2` and `ρ v √s ^ 2` of labels
+`v ≤ w` is `ρ u √s ^ 2` for exactly one `u ∈ Icc v w`. At `s = 0` the continuity and strict
+antitonicity in `u` come from `T`, through `ρ u 0 ^ 2 = T u 0`
+(`SymplecticGeometry.continuousOn_cylinderLeaf_sq`,
+`SymplecticGeometry.strictAntiOn_cylinderLeaf_sq`).
+
 ## References
 
 * [K. Cieliebak and Y. Eliashberg, *From Stein to Weinstein and Back*][CieliebakEliashberg2012],
@@ -649,6 +657,53 @@ private theorem eventuallyEq_of_overR {ρ : ℝ → ℝ → ℝ} {H φR : ℝ ×
   have hz' : z = (√z.1 ^ 2, ρ u' √z.1 ^ 2) := Prod.ext (Real.sq_sqrt h3.le).symm hz.symm
   rw [hz', hH u' (Ioo_subset_Icc_self (hab hu'')) _ hz1.le, hφR u' (hab hu'') _ ⟨hz1, h4⟩]
 
+/-- At each height `s ≥ 0`, the squared leaves `u ↦ ρ u √s ^ 2` of a family of curves `r = ρ u R`,
+positive and strictly antitone in `u` at each `R > 0` and with `ρ u 0 ^ 2 = T u 0` on the axis
+for some `T` with `u ↦ T u 0` strictly antitone, are strictly antitone in `u`. -/
+theorem strictAntiOn_cylinderLeaf_sq {ρ : ℝ → ℝ → ℝ} {s : ℝ} (hs : 0 ≤ s)
+    (hpos : ∀ u ∈ Icc u₀ u₂, ∀ R, 0 < R → 0 < ρ u R)
+    (hantiρ : ∀ R, 0 < R → StrictAntiOn (fun u ↦ ρ u R) (Icc u₀ u₂))
+    (hρT : ∀ u ∈ Icc u₀ u₂, ρ u 0 ^ 2 = T u 0)
+    (hantiT : StrictAntiOn (fun u ↦ T u 0) (Icc u₀ u₂)) :
+    StrictAntiOn (fun u ↦ ρ u √s ^ 2) (Icc u₀ u₂) := by
+  intro v hv w hw hvw
+  rcases hs.eq_or_lt with rfl | hs
+  · simpa only [Real.sqrt_zero, hρT v hv, hρT w hw] using hantiT hv hw hvw
+  · have hs' := Real.sqrt_pos.2 hs
+    exact pow_lt_pow_left₀ (hantiρ _ hs' hv hw hvw) (hpos w hw _ hs').le two_ne_zero
+
+/-- At each height `s ≥ 0`, the squared leaves `u ↦ ρ u √s ^ 2` of a family of curves
+`r = ρ u R`, continuous in `u` at each `R > 0` and with `ρ u 0 ^ 2 = T u 0` on the axis for some
+`T` with `u ↦ T u 0` continuous, are continuous in `u`. -/
+theorem continuousOn_cylinderLeaf_sq {ρ : ℝ → ℝ → ℝ} {s : ℝ} (hs : 0 ≤ s)
+    (hρ : ∀ R, 0 < R → ContinuousOn (fun u ↦ ρ u R) (Icc u₀ u₂))
+    (hρT : ∀ u ∈ Icc u₀ u₂, ρ u 0 ^ 2 = T u 0)
+    (hT : ContinuousOn (fun u ↦ T u 0) (Icc u₀ u₂)) :
+    ContinuousOn (fun u ↦ ρ u √s ^ 2) (Icc u₀ u₂) := by
+  rcases hs.eq_or_lt with rfl | hs
+  · simp only [Real.sqrt_zero]
+    exact hT.congr hρT
+  · exact (hρ _ (Real.sqrt_pos.2 hs)).pow 2
+
+/-- **The leaf through a point between two leaves.** Under the hypotheses of
+`SymplecticGeometry.strictAntiOn_cylinderLeaf_sq` and
+`SymplecticGeometry.continuousOn_cylinderLeaf_sq`, at a height `s ≥ 0`, every `t` with
+`ρ w √s ^ 2 ≤ t ≤ ρ v √s ^ 2` for two labels `v ≤ w` in `Icc u₀ u₂` is `ρ u √s ^ 2` for exactly
+one label `u ∈ Icc v w`. -/
+theorem existsUnique_cylinderLeaf_sq_eq {ρ : ℝ → ℝ → ℝ} {s t v w : ℝ} (hs : 0 ≤ s)
+    (hρ : ∀ R, 0 < R → ContinuousOn (fun u ↦ ρ u R) (Icc u₀ u₂))
+    (hpos : ∀ u ∈ Icc u₀ u₂, ∀ R, 0 < R → 0 < ρ u R)
+    (hantiρ : ∀ R, 0 < R → StrictAntiOn (fun u ↦ ρ u R) (Icc u₀ u₂))
+    (hρT : ∀ u ∈ Icc u₀ u₂, ρ u 0 ^ 2 = T u 0) (hT : ContinuousOn (fun u ↦ T u 0) (Icc u₀ u₂))
+    (hantiT : StrictAntiOn (fun u ↦ T u 0) (Icc u₀ u₂)) (hv : u₀ ≤ v) (hw : w ≤ u₂)
+    (hvw : v ≤ w) (ht : t ∈ Icc (ρ w √s ^ 2) (ρ v √s ^ 2)) :
+    ∃! u, u ∈ Icc v w ∧ ρ u √s ^ 2 = t := by
+  have hsub : Icc v w ⊆ Icc u₀ u₂ := Icc_subset_Icc hv hw
+  obtain ⟨u, hu, rfl⟩ := intermediate_value_Icc' hvw
+    ((continuousOn_cylinderLeaf_sq hs hρ hρT hT).mono hsub) ht
+  exact ⟨u, ⟨hu, rfl⟩, fun u' hu' ↦
+    (strictAntiOn_cylinderLeaf_sq hs hpos hantiρ hρT hantiT).injOn (hsub hu'.1) (hsub hu) hu'.2⟩
+
 /-- **One level function for leaves over `R` that reach the axis.** Let `ρ : ℝ → ℝ → ℝ` be smooth
 in `(u, R)` on `Icc u₀ u₂ ×ˢ Ioi 0`, each curve `r = ρ u R` satisfying the criterion over `R`
 (`SymplecticGeometry.IsConvexShapeOverRAt`) at each `R > 0`, with `∂ρ/∂u < 0` and
@@ -681,11 +736,11 @@ theorem exists_contDiff_shapeLevel_overR_overS {ρ : ℝ → ℝ → ℝ} (hσ :
     StrictAntiOn.of_forall_deriv_neg (convex_Icc _ _) fun u hu ↦ (hρc u hu R hR).2.1
   have hinj (u : ℝ) (hu : u ∈ Icc u₀ u₂) (u' : ℝ) (hu' : u' ∈ Icc u₀ u₂) (R : ℝ) (hR : 0 ≤ R)
       (h : ρ u R ^ 2 = ρ u' R ^ 2) : u = u' := by
-    rcases hR.eq_or_lt with rfl | hR
-    · rw [hρT u hu 0 le_rfl h0σ, hρT u' hu' 0 le_rfl h0σ] at h
-      exact (hantiT _ ⟨sq_nonneg _, h0σ⟩).injOn hu hu' h
-    · exact (hantiρ R hR).injOn hu hu'
-        ((sq_eq_sq₀ (hρc u hu R hR).1.pos_value.le (hρc u' hu' R hR).1.pos_value.le).1 h)
+    have h' := (strictAntiOn_cylinderLeaf_sq (sq_nonneg R)
+      (fun c hc R' hR' ↦ (hρc c hc R' hR').1.pos_value) hantiρ
+      (fun c hc ↦ by simpa using hρT c hc 0 le_rfl h0σ) (hantiT 0 ⟨le_rfl, hσ⟩)).injOn hu hu'
+    rw [Real.sqrt_sq hR] at h'
+    exact h' h
   -- The level function of the leaves over `s`, on a strip that reaches past the axis.
   obtain ⟨ε, hε, hεT⟩ := (hT.of_le (by simp)).exists_pos_forall_deriv_uncurry_neg hσ
     fun u hu ↦ (hTc u hu 0 ⟨le_rfl, hσ⟩).2.2.2

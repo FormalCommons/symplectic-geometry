@@ -168,7 +168,7 @@ of the readings `tᵢ` of `t` where the reading `r₁` of the first component of
 `ContinuousLinearMap.maxNormInvRightInverseNorm` moves by at most the size of the change of its
 arguments (`ContinuousLinearMap.abs_maxNormInvRightInverseNorm_add_sub_le`), the quantity changes
 by at most a constant times the `2`-jet norms of the components of `t`
-(`RescaledUnitaryCharts.abs_quotientDelTransversalityQuantity_add_sub_le_jetNorm`).
+(`RescaledUnitaryCharts.exists_abs_quotientDelTransversalityQuantity_add_sub_le_jetNorm`).
 The argument follows the proof of
 `RescaledUnitaryCharts.abs_pairTransversalityQuantity_add_sub_le_jetNorm`.
 
@@ -178,7 +178,7 @@ transversality quantity, `ε - ‖s y‖` and `‖s y‖ - 3 * ‖(s y).1‖`. I
 `4 * ‖(s y).1‖ ≤ ε` (`RescaledUnitaryCharts.quotientDelCutQuantity_eq_of_four_mul_norm_fst_le`),
 so it moves by at most a constant times the `2`-jet norms of `t` at every point; for large `t`
 this holds since the cut-off quantity lies in `[0, ε / 16]`
-(`RescaledUnitaryCharts.abs_quotientDelCutQuantity_add_sub_le_jetNorm`). Where
+(`RescaledUnitaryCharts.exists_abs_quotientDelCutQuantity_add_sub_le_jetNorm`). Where
 `ε ≤ ‖s y‖ ≤ 3 * ‖(s y).1‖`, a lower bound of the cut-off quantity is one of the transversality
 quantity
 (`RescaledUnitaryCharts.le_quotientDelTransversalityQuantity_of_le_quotientDelCutQuantity`).
@@ -713,16 +713,16 @@ theorem exists_forall_jetNormAt_quotientDelReading_le [I.Boundaryless] [Decidabl
 /-! ### Stability under `C²` perturbations -/
 
 /-- **Stability of the transversality quantity of `∂` of the quotient.** On a boundaryless
-manifold, for `ρ₀ > 0`, `c > 0` and `B` there is a constant `C`, independent of `k ≥ k₀` with
-`k ≠ 0`, of the point `y` and of the pairs `s` and `t`, with the following property. Let the
+manifold, for `ρ₀ > 0`, `c > 0` and `B` there is a constant `C ≥ 0`, independent of `k ≥ k₀`
+with `k ≠ 0`, of the point `y` and of the pairs `s` and `t`, with the following property. Let the
 readings in the chart centred at `y` of the components of `s` and `t` be `C²` at `0`, those of `s`
 with `2`-jet norms at most `B` there, let `c ≤ ‖(s y).1‖`, and let the `2`-jet norms of the
 components of `t` at `y` be at most `c / 2`. Then the transversality quantity of `∂` of the
 quotient at `y` changes by at most `C` times the larger of those `2`-jet norms of `t` when `t` is
 added to `s`. -/
-theorem abs_quotientDelTransversalityQuantity_add_sub_le_jetNorm [I.Boundaryless]
+theorem exists_abs_quotientDelTransversalityQuantity_add_sub_le_jetNorm [I.Boundaryless]
     [DecidableEq ι] (hρ₀ : 0 < ρ₀) {c : ℝ} (hc : 0 < c) (B : ℝ) :
-    ∃ C : ℝ, ∀ {k : ℕ}, k₀ ≤ k → k ≠ 0 →
+    ∃ C : ℝ, 0 ≤ C ∧ ∀ {k : ℕ}, k₀ ≤ k → k ≠ 0 →
       ∀ (y : M) (s t : Π y, PowerBundle P k y × PowerBundle P k y),
       ContDiffAt ℝ 2 (D.reading k y fun y ↦ (s y).1) 0 →
       ContDiffAt ℝ 2 (D.reading k y fun y ↦ (s y).2) 0 →
@@ -737,7 +737,7 @@ theorem abs_quotientDelTransversalityQuantity_add_sub_le_jetNorm [I.Boundaryless
   obtain ⟨Jb, hJb⟩ := D.exists_jetNormAt_chartPushforward_le 1
   obtain ⟨K, hK⟩ := exists_jetNormAt_add_div_add_sub_div_le (E := StdSpace ι) (𝕜' := ℂ) 2 hc B
   set T := stdFrameCoords ι ℂ
-  refine ⟨‖T‖ * (2 * K * max 1 Jb),
+  refine ⟨max 0 (‖T‖ * (2 * K * max 1 Jb)), le_max_left _ _,
     fun {k} hk hk0 y s t hs₁ hs₂ ht₁ ht₂ hB₁ hB₂ hcs ht₁c ht₂c ↦ ?_⟩
   simp only [jetNorm_def] at hB₁ hB₂ ht₁c ht₂c ⊢
   have hcz : c ≤ ‖D.reading k y (fun y ↦ (s y).1) 0‖ := by
@@ -796,7 +796,7 @@ theorem abs_quotientDelTransversalityQuantity_add_sub_le_jetNorm [I.Boundaryless
       ← map_sub, ← hqq, sub_eq_add_neg (D.quotientReading k y (s + t)),
       flatDelWith_add (hw'.differentiableAt (by simp)) hd, flatDelWith_neg, ← sub_eq_add_neg]
   have hj : jetNormAt ℝ 1 (D.quotientDelReading k y (s + t) - D.quotientDelReading k y s) 0 ≤
-      ‖T‖ * (2 * K * max 1 Jb) * m := by
+      max 0 (‖T‖ * (2 * K * max 1 Jb)) * m := by
     rw [jetNormAt_congr_of_eventuallyEq 1 hdiff]
     refine (jetNormAt_comp_left_le T (contDiffAt_flatDelWith (n := 1) hJc
       (by exact_mod_cast hΔc))).trans ?_
@@ -808,7 +808,11 @@ theorem abs_quotientDelTransversalityQuantity_add_sub_le_jetNorm [I.Boundaryless
           refine h1.trans ?_
           gcongr
           exact hJb hk y h0
-      _ = _ := by ring
+      _ = ‖T‖ * (2 * K * max 1 Jb) * m := by ring
+      _ ≤ _ := by
+          gcongr
+          · exact le_max_of_le_left (jetNormAt_nonneg _ _ _)
+          · exact le_max_right _ _
   have hd₀ : DifferentiableAt ℝ (D.quotientDelReading k y s) 0 :=
     (D.contDiffAt_quotientDelReading (n := 1) hz (by exact_mod_cast hs₁)
       (by exact_mod_cast hs₂) hne₁).differentiableAt (by simp)
@@ -956,7 +960,7 @@ the pairs `s` and `t`, with the following property. Let the readings in the char
 of the components of `s` and `t` be `C²` at `0`, those of `s` with `2`-jet norms at most `B`
 there. Then the cut-off quantity at `y` changes by at most `C` times the larger of the `2`-jet
 norms of the components of `t` at `y` when `t` is added to `s`. -/
-theorem abs_quotientDelCutQuantity_add_sub_le_jetNorm [I.Boundaryless] [DecidableEq ι]
+theorem exists_abs_quotientDelCutQuantity_add_sub_le_jetNorm [I.Boundaryless] [DecidableEq ι]
     (hρ₀ : 0 < ρ₀) {ε : ℝ} (hε : 0 < ε) (B : ℝ) :
     ∃ C : ℝ, 0 ≤ C ∧ ∀ {k : ℕ}, k₀ ≤ k → k ≠ 0 →
       ∀ (y : M) (s t : Π y, PowerBundle P k y × PowerBundle P k y),
@@ -967,8 +971,9 @@ theorem abs_quotientDelCutQuantity_add_sub_le_jetNorm [I.Boundaryless] [Decidabl
       D.jetNorm k 2 (fun y ↦ (s y).1) y ≤ B → D.jetNorm k 2 (fun y ↦ (s y).2) y ≤ B →
       |D.quotientDelCutQuantity ε k (s + t) y - D.quotientDelCutQuantity ε k s y| ≤
         C * max (D.jetNorm k 2 (fun y ↦ (t y).1) y) (D.jetNorm k 2 (fun y ↦ (t y).2) y) := by
-  obtain ⟨C₁, hC₁⟩ :=
-    D.abs_quotientDelTransversalityQuantity_add_sub_le_jetNorm hρ₀ (c := ε / 8) (by positivity) B
+  obtain ⟨C₁, -, hC₁⟩ :=
+    D.exists_abs_quotientDelTransversalityQuantity_add_sub_le_jetNorm hρ₀ (c := ε / 8)
+      (by positivity) B
   refine ⟨max 4 C₁, le_max_of_le_left (by norm_num),
     fun {k} hk hk0 y s t hs₁ hs₂ ht₁ ht₂ hB₁ hB₂ ↦ ?_⟩
   set m := max (D.jetNorm k 2 (fun y ↦ (t y).1) y) (D.jetNorm k 2 (fun y ↦ (t y).2) y)

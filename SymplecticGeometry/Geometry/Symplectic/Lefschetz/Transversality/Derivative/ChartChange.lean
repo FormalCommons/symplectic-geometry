@@ -67,8 +67,8 @@ pencil map in the two affine charts of `ℂP¹` [Donaldson1999] (see also [Aurou
 For the stability result, a point `y` where `2 * ε ≤ ‖(s + t) y‖ ≤ 2 * ‖((s + t) y).1‖` has
 `ε ≤ ‖s y‖` and `ε / 2 ≤ ‖(s y).1‖`, since `‖t y‖ ≤ ε / 4`. There the lower bound for `s` holds,
 either directly or, where the second component of `s` dominates, through the swap lemma applied
-to the swapped pair; `abs_quotientDelTransversalityQuantity_add_sub_le_jetNorm` then passes it
-to `s + t`. The second half of the predicate is the first one for the swapped pairs
+to the swapped pair; `exists_abs_quotientDelTransversalityQuantity_add_sub_le_jetNorm` then
+passes it to `s + t`. The second half of the predicate is the first one for the swapped pairs
 (`isUniformlyTransverseQuotientDel_swap`).
 
 ## Changes of chart
@@ -1204,7 +1204,7 @@ private theorem exists_le_quotientDelTransversalityQuantity_add [I.Boundaryless]
       η / C - C * δ ≤ D.quotientDelTransversalityQuantity k (s + t) y := by
   obtain ⟨Cs, hCs, hCsθ⟩ := D.le_quotientDelTransversalityQuantity_swap (c := ε / 2)
     (by positivity) B
-  obtain ⟨C₁, hC₁⟩ := D.abs_quotientDelTransversalityQuantity_add_sub_le_jetNorm hρ₀
+  obtain ⟨C₁, -, hC₁⟩ := D.exists_abs_quotientDelTransversalityQuantity_add_sub_le_jetNorm hρ₀
     (c := ε / 2) (by positivity) B
   refine ⟨max 4 (max Cs C₁), le_max_left _ _,
     fun {k} hk hk0 η δ y s t hs₁ hs₂ ht₁ ht₂ hB₁ hB₂ hδ₁ hδ₂ hδ hs hst hst₁ ↦ ?_⟩
