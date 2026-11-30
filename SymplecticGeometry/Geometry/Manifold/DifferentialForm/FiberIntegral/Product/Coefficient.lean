@@ -224,7 +224,7 @@ theorem mfderiv_integralTopForm_apply {n : WithTop ℕ∞} (hn : 1 ≤ n)
     b.property hc
   have hd : Continuous fun y ↦ fderiv ℝ (fun z ↦ c z y) b :=
     (continuousOn_fderiv_of_contMDiffOn U.isOpen isOpen_univ hc).comp_continuous
-      (continuous_const.prodMk continuous_id) fun y ↦ ⟨b.property, mem_univ y⟩
+      (Continuous.prodMk_right _) fun y ↦ ⟨b.property, mem_univ y⟩
   rw [hf]
   refine (mfderiv_modelSpace_comp_subtypeVal_apply (U := U)
     (f := fun z ↦ ∫ y, c z y ∂riemannianVolume J F) (x := b) a).trans ?_

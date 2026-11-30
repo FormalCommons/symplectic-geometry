@@ -98,9 +98,9 @@ theorem Compatible.exists_continuous_GLSymplectic_unitary (hJ : ω.Compatible J)
     exact (TauCeti.SymplecticForm.IsSymplectomorphism.compatible_transport_iff he.symm _).2
       (hJ.compatibleAt (f x))
   have hf : Continuous f := (FiberBundle.continuous_proj F V).comp
-    (hΨ.comp (continuous_id.prodMk (continuous_const (y := (0 : StdSpace ι)))))
+    (hΨ.curry_left (y := (0 : StdSpace ι)))
   have hsec (v : StdSpace ι) : Continuous fun x ↦ TotalSpace.mk' F (f x) (Ψ x v) :=
-    hΨ.comp (continuous_id.prodMk continuous_const)
+    hΨ.curry_left
   have hcont (v w : StdSpace ι) : Continuous fun x ↦ stdForm ι v (K x w) := by
     have h (x : X) : stdForm ι v (K x w) = ω.flat (f x) (Ψ x v) (J (f x) (Ψ x w)) := by
       rw [← hΨω x v (K x w), hKapply, ContinuousLinearEquiv.apply_symm_apply, flat_apply,
