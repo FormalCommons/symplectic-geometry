@@ -41,8 +41,8 @@ Its hypotheses on the leaf come from the data:
   leaves `u ≤ u_B - ε`) or `100 (r₀ + δ) - 2 δ ≤ ψ u rₐ` (the leaves `u > u_B - ε`), by the
   clauses of the data.
 
-The curve `q u` is smooth in `R` by `contDiff_cylinderCurve`, applied to the profile of the leaf
-`u` alone, as `R_p` need not be smooth below `u₀`.
+The curve `q u` is `C²` in `R` by `contDiff_cylinderCurve_right` and
+`contDiff_cylinderProfile_right`, which need nothing of `c`, `V`, `R_p` or `R_s`.
 
 The construction follows the surrounding foliation of Cieliebak and Eliashberg, §4.5–4.6, but
 the book has no counterpart of this step.
