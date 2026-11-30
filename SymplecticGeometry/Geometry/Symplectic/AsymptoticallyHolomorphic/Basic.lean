@@ -210,6 +210,13 @@ variable {E H M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [Topological
   {α : SmoothForm (I.prod (𝓡 1)) (ManifoldTotalSpace Circle P) ℝ 1} {k₀ : ℕ} {ρ₀ : ℝ}
   (D : RescaledUnitaryCharts P σ J α ι k₀ ρ₀)
 
+/-- At the centre of the chart, where the structure pushed forward by the chart is `J₀`, the `∂̄`
+reading of `s` is the model `∂̄` (`SymplecticGeometry.modelDbar`) of its reading. -/
+theorem dbarReading_zero_eq_modelDbar {k : ℕ} (hk : k₀ ≤ k) (x : M) (s : Π y, PowerBundle P k y) :
+    D.dbarReading k x s 0 = modelDbar (D.reading k x s) 0 := by
+  rw [dbarReading_def, modelDbar_def, modelDbarWith_def, modelDbarWith_def,
+    D.chartPushforward_zero_eq hk x]
+
 /-! ### Asymptotically holomorphic sequences -/
 
 /-- A sequence `s` of sections, `s k` of `PowerBundle P k`, is **asymptotically holomorphic**

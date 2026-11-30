@@ -925,9 +925,10 @@ for `γ` the Gaussian `exp (-‖z‖ ^ 2 / 4)`. Results,
 for a pair `s₀` with asymptotically holomorphic components and
 `IsUniformlyTransversePair J α η s₀`:
 
-- `exists_jetNorm_basePointCorrection_le`: there is `C` such that for `k`
-  large, at every zero `b` of `s₀ k` and `r ≤ 1`, the correction of either
-  component has `1`-jet norm at most `C * (r + k ^ (-1/2))` everywhere: the
+- `exists_jetNorm_basePointCorrection_le`, stated for one asymptotically
+  holomorphic sequence `s` and so for either component of `s₀`: there is `C`
+  such that for `k` large, at every zero `b` of `s k` and `0 < r ≤ 1`, the
+  correction has `1`-jet norm at most `C * (r + k ^ (-1/2))` everywhere: the
   reading minus `ℓγ` vanishes at `0`, its derivative at `0` is the `∂̄`
   reading there, `O(k ^ (-1/2))`, and its second derivative is bounded; 7b
   with `n = 1`.
