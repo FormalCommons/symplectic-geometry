@@ -27,6 +27,9 @@ vectors `e_i` form a complex basis, and so do they for a real-linear map `J` clo
 
 * `SymplecticGeometry.complexToRealEuclideanIsometry_eq_sum`: the image of `w` under
   `complexToRealEuclideanIsometry ι` is `∑ᵢ (re wᵢ • e_i + im wᵢ • J₀ e_i)`.
+* `SymplecticGeometry.apply_eq_sum_complexToRealEuclidean_symm_smul_of_isComplexLinear`: a map
+  `ℓ` that is complex linear for `J₀` sends `a` to `∑ᵢ wᵢ • ℓ e_i`, for `w` the complex
+  coordinates `(complexToRealEuclidean ι).symm a` of `a`.
 * `SymplecticGeometry.stdFrameCoords`: the real-linear map sending `ℓ : StdSpace ι →L[ℝ] F`, for
   a real normed space `F`, to the vector `(ℓ e_i)ᵢ` of `PiLp 2 fun _ : ι ↦ F`, with
   `SymplecticGeometry.norm_stdFrameCoords_le` and its pointwise form
@@ -70,6 +73,28 @@ theorem complexToRealEuclideanIsometry_eq_sum (w : EuclideanSpace ℂ ι) :
   refine Finset.sum_congr rfl fun i _ ↦ ?_
   rw [← Complex.re_smul_add_im_smul, map_add, map_smul, map_smul,
     stdComplexStructure_complexToRealEuclideanIsometry]
+
+/-- **A complex-linear map through its values on the `e_i`.** If `ℓ : StdSpace ι →L[ℝ] F`, for a
+complex normed space `F`, is complex linear for `J₀` and multiplication by `i`, so
+`ℓ (J₀ v) = i • ℓ v`, then `ℓ a = ∑ᵢ wᵢ • ℓ e_i`, for `w = (complexToRealEuclidean ι).symm a` the
+complex coordinates of `a` and `e_i = complexToRealEuclideanIsometry ι (EuclideanSpace.single i 1)`.
+-/
+theorem apply_eq_sum_complexToRealEuclidean_symm_smul_of_isComplexLinear {F : Type*}
+    [NormedAddCommGroup F] [NormedSpace ℂ F] {ℓ : StdSpace ι →L[ℝ] F}
+    (hℓ : IsComplexLinear (stdComplexStructure ι).toLinearMap
+      (AlmostComplexStructure.ofComplexModule F).toLinearMap (ℓ : StdSpace ι →ₗ[ℝ] F))
+    (a : StdSpace ι) :
+    ℓ a = ∑ i, (complexToRealEuclidean ι).symm a i •
+      ℓ (complexToRealEuclideanIsometry ι (EuclideanSpace.single i 1)) := by
+  have hℓJ (v : StdSpace ι) : ℓ (stdComplexStructure ι v) = Complex.I • ℓ v := by
+    simpa [AlmostComplexStructure.ofComplexModule_apply] using hℓ.apply v
+  conv_lhs => rw [← (complexToRealEuclideanIsometry ι).apply_symm_apply a,
+    complexToRealEuclideanIsometry_eq_sum]
+  simp only [map_sum, map_add, map_smul, hℓJ, complexToRealEuclideanIsometry_symm_apply,
+    PiLp.toLp_apply]
+  refine Finset.sum_congr rfl fun i _ ↦ ?_
+  conv_rhs => rw [← Complex.re_add_im ((complexToRealEuclidean ι).symm a i)]
+  rw [add_smul, mul_smul, Complex.coe_smul, Complex.coe_smul]
 
 section frameCoords
 
