@@ -64,7 +64,9 @@ of the error `q - quotientModel` at a critical point.
   `SymplecticGeometry.RescaledUnitaryCharts.iteratedFDeriv_three_quotientModel`: the model is
   smooth, its derivative at `z` is `F z`, so it vanishes at `0`, its second derivative is `F` at
   every point, and its third derivative is `0`. The derivative of the diagonal of a bounded
-  bilinear map is Mathlib's `ContinuousLinearMap.hasFDerivAt_of_bilinear`.
+  bilinear map is Mathlib's `ContinuousLinearMap.hasFDerivAt_of_bilinear`. The third derivative is
+  taken through norms, as in the proof of Tau Ceti's private `iteratedFDeriv_three_halfSq`
+  (`TauCeti/Analysis/PDE/Regularity/Hessian/Schauder/FlatBoundary/Corrector.lean`).
 * `IsAsymptoticallyHolomorphic.exists_norm_fderiv_quotientReading_sub_quotientModel_le`, in the
   namespace `SymplecticGeometry.RescaledUnitaryCharts`: with the metric `g(v, w) = σ(v, J w)` and
   the hypotheses above, at a centre `y` where `∂` of the pencil quotient also vanishes, the
