@@ -23,7 +23,6 @@ public import SymplecticGeometry.Geometry.Manifold.VectorBundle.Symplectic.Compl
 import Mathlib.Geometry.Manifold.VectorBundle.Pullback
 import Mathlib.Topology.Algebra.Module.FiniteDimensionBilinear
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.Orthogonal
-import SymplecticGeometry.Geometry.Manifold.VectorBundle.ChernNumber.EulerNumber
 import SymplecticGeometry.Topology.VectorBundle.Pullback
 import SymplecticGeometry.Topology.Covering.AssociatedBundle
 import TauCeti.Analysis.Complex.Circle.Basic
@@ -112,8 +111,7 @@ read in that chart, and is smooth on the total space
 `u × (u × w) = ⟪u, w⟫ u - ⟪u, u⟫ w` (Mathlib's `cross_cross_eq_smul_sub_smul'`). Restricted to
 `ŝ^⊥`, it is a smooth map of total spaces
 (`SymplecticGeometry.contMDiff_flatUnitSOrthogonalCross`) and a continuous complex structure
-`SymplecticGeometry.flatUnitSOrthogonalComplexStructure`, to which
-`SymplecticGeometry.Bundle.chernNumber_eq_sum_sign_of_transverse` applies (examples after it).
+`SymplecticGeometry.flatUnitSOrthogonalComplexStructure`.
 As a section of the endomorphism bundle of `ŝ^⊥`, it is a smooth complex structure
 `SymplecticGeometry.flatUnitSOrthogonalContMDiffComplexStructure`, whose underlying continuous
 structure is the one above. The two-form
@@ -131,6 +129,8 @@ Mathlib's `Submodule.orthogonalProjectionOnto` sends `t` to the section
 `SymplecticGeometry.flatProjT x = t x - ⟪ŝ x, t x⟫ • ŝ x` of `ŝ^⊥`
 (`SymplecticGeometry.coe_flatProjT`), which is smooth, also read in the flat bundle
 (`SymplecticGeometry.contMDiff_flatProjT`, `SymplecticGeometry.contMDiff_coe_flatProjT`).
+On the cover its equivariant function is `flatLiftT - c • flatLiftS`, with `c = ⟪ŝ, t⟫ ‖s‖⁻¹`
+(`SymplecticGeometry.associatedSectionEquiv_coe_flatProjT_apply`).
 It vanishes exactly where `t` is a multiple of `s`
 (`SymplecticGeometry.flatProjT_eq_zero_iff_mem_span`). At `w²` this reads on the equivariant
 functions, since at `w` they all read the fibre through one linear isomorphism
@@ -844,6 +844,22 @@ theorem flatProjT_eq_zero_iff_mem_span (x : torus) :
     Submodule.orthogonal_orthogonal, flatUnitS_def, Submodule.span_singleton_smul_eq
       (inv_ne_zero (norm_ne_zero_iff.2 (flatSectionS_ne_zero x))).isUnit]
 
+/-- On the cover, the equivariant function of `flatProjT`, read in the flat rank-three bundle, is
+`flatLiftT - c • flatLiftS` at `w`, where `c = ⟪ŝ, t⟫ ‖s‖⁻¹` at `w²`. -/
+theorem associatedSectionEquiv_coe_flatProjT_apply (w : Circle × Circle) :
+    ((isQuotientCoveringMap_npowTorus 2).associatedSectionEquiv kleinFourRep
+        (fun x ↦ (flatProjT x : flatVectorBundleCore.Fiber x)) :
+        Circle × Circle → EuclideanSpace ℝ (Fin 3)) w =
+      flatLiftT w - (⟪flatUnitS (npowTorus 2 w), flatSectionT (npowTorus 2 w)⟫ *
+        ‖flatSectionS (npowTorus 2 w)‖⁻¹) • flatLiftS w := by
+  obtain ⟨L, hL⟩ :=
+    (isQuotientCoveringMap_npowTorus 2).exists_associatedSectionEquiv_apply_eq kleinFourRep w
+  have hS := hL flatSectionS
+  have hT := hL flatSectionT
+  rw [associatedSectionEquiv_flatSectionS] at hS
+  rw [associatedSectionEquiv_flatSectionT] at hT
+  rw [hL, coe_flatProjT, map_sub, map_smul, flatUnitS_def, map_smul, ← hS, ← hT, smul_smul]
+
 /-- On the cover, `flatProjT` vanishes at `w²` exactly when `flatLiftT w` is a multiple of
 `flatLiftS w`. -/
 theorem flatProjT_npowTorus_eq_zero_iff (w : Circle × Circle) :
@@ -1037,19 +1053,6 @@ theorem symplecticChernNumber_eq_chernNumber_flatUnitSOrthogonal
         (finrank_euclideanSpace_fin (n := 2)) ℂ flatUnitSOrthogonalComplexStructure.Fiber := by
   rw [Bundle.symplecticChernNumber_eq_chernNumber _ _ _ hΩ,
     toContinuousComplexStructure_flatUnitSOrthogonalContMDiffComplexStructure]
-
-/-- `SymplecticGeometry.Bundle.chernNumber_eq_sum_sign_of_transverse` applies to `ŝ^⊥` with the
-complex structure `w ↦ ŝ × w`: here, its first part, that a transverse section of `ŝ^⊥` has
-finitely many zeros. -/
-example {σ : ∀ x, flatUnitSOrthogonal x}
-    (hσ : ContMDiff (𝓡 2) ((𝓡 2).prod 𝓘(ℝ, Fin 2 → ℝ)) 1
-      fun x ↦ TotalSpace.mk' (Fin 2 → ℝ) x (σ x))
-    (htr : ∀ z, σ z = 0 →
-      Function.Surjective (sectionLinearization (F := Fin 2 → ℝ)
-        (E := fun x ↦ flatUnitSOrthogonal x) (𝓡 2) id σ z)) :
-    {z | σ z = 0}.Finite :=
-  (SymplecticGeometry.Bundle.chernNumber_eq_sum_sign_of_transverse finrank_euclideanSpace_fin
-    torus.o flatUnitSOrthogonalComplexStructure hσ htr).1
 
 /-- **The vertical Chern number along `ŝ` is `±` that of `ŝ^⊥` with `w ↦ ŝ × w`.** The vertical
 Chern number of the flat sphere bundle along the unit section `ŝ` is the first Chern number of
