@@ -6,10 +6,13 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Symplectic.Weinstein.Complement.Liouville.Correction
+public import SymplecticGeometry.Geometry.Symplectic.Weinstein.Complement.Liouville.Filling
+public import SymplecticGeometry.Geometry.Symplectic.Liouville.Completion
 public import Mathlib.Geometry.Manifold.IntegralCurve.Basic
 import Mathlib.Analysis.SpecialFunctions.Sqrt
 import SymplecticGeometry.Geometry.Manifold.VectorField.Pullback
 import TauCeti.Geometry.Manifold.IntegralCurve.Basic
+import TauCeti.Geometry.Manifold.IntegralCurve.Interval
 import TauCeti.Geometry.Manifold.MFDeriv.Curve
 
 /-!
@@ -21,7 +24,8 @@ zero set (`Complement/Liouville/Filling.lean`) by attaching a part of the end of
 On that end, the map to the complement follows the radial integral curves of the Liouville field
 `X' = correctedLiouvilleField` of the corrected primitive of Giroux's Lemma 7.
 
-So far it contains these radial curves. For `0 < k` and `0 < ε` with `π k ε² < 1`, the radius
+So far it contains these radial curves, and the collar of `W_ε` along them. For `0 < k` and
+`0 < ε` with `π k ε² < 1`, the radius
 `ρ = radialRadius k ε` is `ρ t = √((1 - (1 - π k ε²) eᵗ) / (π k))`: it solves
 `π k ρ(t)² = 1 - (1 - π k ε²) eᵗ`, starts at `ρ 0 = ε`, is positive and strictly decreasing for
 `t < T = -log (1 - π k ε²)`, vanishes at `T`, and satisfies `ρ' = (π ρ² - 1/k) / (2 π ρ)` there.
@@ -36,6 +40,17 @@ pull-back of the corrected primitive along `g = tubePolarMap` equal to the model
 `t ↦ g (φ, ρ t)`, read in `nonzeroOpens hs`, is then an integral curve of `X'` on the times
 `t < T` with `ρ t < r₁`.
 
+Let `W_ε = {F ≤ c}` be the strong filling of
+`PowerBundle.isStrongFilling_correctedLiouvilleField_scalarRegularSublevel`, whose boundary is the
+image of the slice `r = ε`, identified with `S` by `PowerBundle.tubeSliceDiffeomorph`. Read in
+`nonzeroOpens hs` through the inclusion, whose differential is invertible, the collar flow of
+`W_ε` from the boundary point of a frame `φ` is an integral curve of `X'` on `(-collarWidth, 0]`
+ending at `g (φ, ε)`. Since `ρ 0 = ε`, the radial curve `t ↦ g (φ, ρ t)` is one as well, on the
+times where `ρ t < r₁`. As `ρ` decreases, these times form an interval, so Tau Ceti's uniqueness
+of integral curves on a preconnected set with a common value at an endpoint
+(`IsMIntegralCurveOn.eqOn_of_isPreconnected`) makes the two curves agree there. The end of the
+completion of `W_ε` starts inside the collar, so this lets the radial curves describe it.
+
 ## Main results
 
 * `SymplecticGeometry.radialRadius`: the radius `ρ`, with `radialRadius_zero`,
@@ -43,6 +58,8 @@ pull-back of the corrected primitive along `g = tubePolarMap` equal to the model
   and `hasDerivAt_radialRadius`.
 * `SymplecticGeometry.PowerBundle.isMIntegralCurveOn_correctedLiouvilleField_radialRadius`: the
   radial curves `t ↦ g (φ, ρ t)` are integral curves of `X'`.
+* `SymplecticGeometry.PowerBundle.coe_collarFlow_tubeSliceDiffeomorph`: the collar of the strong
+  filling `W_ε` runs along these curves.
 
 ## References
 
@@ -270,6 +287,115 @@ theorem isMIntegralCurveOn_correctedLiouvilleField_radialRadius (hk : 0 < k)
     simpa [hg] using tubePolarMap_mem_nonzeroOpens hs h0 (p := ⟨_, hp ht⟩) (hρ ht).ne'
   rw [VectorField.extendByZeroOfOpens_apply_of_mem (I := I) _ hmem, hX, hg]
   exact (Manifold.mfderiv_comp_subtype_val_apply (f := G) (x := ⟨_, hp ht⟩) _).symm
+
+/-- **The collar of the region outside a thin tube follows the radial integral curves.** In the
+setting of `isMIntegralCurveOn_correctedLiouvilleField_radialRadius`, over a compact base, with
+`M` Hausdorff and boundaryless of dimension `n + 1` and `α` of curvature `-(2π) σ`, let `F` be
+a smooth function on `nonzeroOpens hs` with regular value `c` and `dF(X') > 0` along the level
+`{F = c}`, and `W` the
+strong filling `{F ≤ c}` of `isStrongFilling_correctedLiouvilleField_scalarRegularSublevel`. Let
+`0 < ε < r₁`, with the slice `r = ε` in `polarQuotientOpens` and the level `{F = c}` its image, so
+that `tubeSliceDiffeomorph` identifies `S` with the boundary of `W`. Then for a frame `φ`, the
+point `collarFlow (t, tubeSliceDiffeomorph φ)` of `W`, read in `M`, is
+`Ψ (discBundlePolar (φ, ρ t))`, with `ρ = radialRadius k ε`, at each time `t` of
+`(-collarWidth, 0]` with `ρ t < r₁`. -/
+theorem coe_collarFlow_tubeSliceDiffeomorph [CompactSpace B] [I.Boundaryless] [T2Space M] {n : ℕ}
+    (hn : Module.finrank ℝ E = n + 1) (hk : 0 < k) (hα : IsCircleConnectionForm α)
+    (hασ : hα.curvature = -(2 * π) • σ)
+    {τ : SmoothForm IB B ℝ 2}
+    (hcurv : (k : ℝ) • (hα.mpullback_pullbackLift f).curvature = -(2 * π * k) • τ)
+    (hτ : SmoothTwoForm.IsNondegenerate τ)
+    (hΨ : SmoothTwoForm.IsSymplecticMapOn
+      (SmoothForm.mpullback (Subtype.val : discBundleOpens ((f : B → M) *ᵖ P) k → _)
+        contMDiff_subtypeVal
+        (modelForm k τ (isConnectionForm_mapCoeff_iff.2 (hα.mpullback_pullbackLift f)))) σ Ψ
+      Ψ.source)
+    (hs : ContMDiff I (I.prod 𝓘(ℝ, PowerModel k)) ∞
+      fun x ↦ TotalSpace.mk' (PowerModel k) x (s x))
+    (h0 : ∀ b, s (Ψ (discBundleZeroSection IB ((f : B → M) *ᵖ P) k b)) = 0)
+    (hσ : SmoothTwoForm.IsNondegenerate
+      (SmoothForm.mpullback (Subtype.val : nonzeroOpens hs → M) contMDiff_subtypeVal σ))
+    {h : M → ℝ} (hh : ContMDiffOn I 𝓘(ℝ) ∞ h (nonzeroOpens hs)) {r₁ : ℝ}
+    (hband : {p : ManifoldTotalSpace Circle
+          (Fiber ℂ (PowerModel k) (PowerBundle ((f : B → M) *ᵖ P) k) ℂ) × ℝ | |p.2| < r₁} ⊆
+        polarQuotientOpens Ψ hs h0)
+    (hprim : ∀ (p : polarQuotientOpens Ψ hs h0) (hp : 0 < p.val.2), p.val.2 < r₁ →
+        ∀ v : TangentSpace ((IB.prod (𝓡 1)).prod 𝓘(ℝ)) p,
+          (zeroSetPrimitive α k hα hs).val
+              ⟨tubePolarMap Ψ hs h0 p, tubePolarMap_mem_nonzeroOpens hs h0 hp.ne'⟩
+              ![mfderiv ((IB.prod (𝓡 1)).prod 𝓘(ℝ)) I (tubePolarMap Ψ hs h0) p v] -
+            (show ℝ from mfderiv I 𝓘(ℝ) h (tubePolarMap Ψ hs h0 p)
+              (mfderiv ((IB.prod (𝓡 1)).prod 𝓘(ℝ)) I (tubePolarMap Ψ hs h0) p v)) =
+          (spherePrimitive k (hα.mpullback_pullbackLift f)).val p ![v])
+    {F : nonzeroOpens hs → ℝ} (hF : ContMDiff I 𝓘(ℝ) ∞ F) {c : ℝ}
+    (hc : IsRegularValue I 𝓘(ℝ) F c)
+    (hXF : ∀ x, F x = c → 0 < mvfderiv I F x (correctedLiouvilleField k α hα hs hσ hh x))
+    {ε : ℝ} (hε : 0 < ε) (hεr₁ : ε < r₁) (hεS : ∀ φ, (φ, ε) ∈ polarQuotientOpens Ψ hs h0)
+    (hlevel : ∀ x, F x = c ↔ ∃ φ, Ψ (discBundlePolar ((f : B → M) *ᵖ P) k (φ, ε)) = x)
+    (φ : ManifoldTotalSpace Circle (Fiber ℂ (PowerModel k) (PowerBundle ((f : B → M) *ᵖ P) k) ℂ)) :
+    letI := scalarRegularSublevelChartedSpace (hF.of_le (by simp)) hc hn
+    haveI := isManifold_scalarRegularSublevel hc hn (by simp) hF
+    haveI : CompactSpace ((𝓡∂ (n + 1)).boundary {x | F x ≤ c}) :=
+      (tubeSliceDiffeomorph f hn hs h0 hF hc hε hεS hlevel).toHomeomorph.compactSpace
+    ∀ t ∈ Ioc (-(isStrongFilling_correctedLiouvilleField_scalarRegularSublevel hn hk.ne' hα hασ
+        hs hσ hh hF hc hXF).collarWidth) 0, radialRadius k ε t < r₁ →
+      ((((isStrongFilling_correctedLiouvilleField_scalarRegularSublevel hn hk.ne' hα hασ hs hσ hh
+          hF hc hXF).collarFlow (t, tubeSliceDiffeomorph f hn hs h0 hF hc hε hεS hlevel φ) :
+          {x | F x ≤ c}) : nonzeroOpens hs) : M) =
+        Ψ (discBundlePolar ((f : B → M) *ᵖ P) k (φ, radialRadius k ε t)) := by
+  let _ := scalarRegularSublevelChartedSpace (hF.of_le (by simp)) hc hn
+  have _ := isManifold_scalarRegularSublevel hc hn (by simp) hF
+  have _ : CompactSpace ((𝓡∂ (n + 1)).boundary {x | F x ≤ c}) :=
+    (tubeSliceDiffeomorph f hn hs h0 hF hc hε hεS hlevel).toHomeomorph.compactSpace
+  intro t ht htr
+  set hW := isStrongFilling_correctedLiouvilleField_scalarRegularSublevel hn hk.ne' hα hασ hs hσ
+    hh hF hc hXF
+  set x := tubeSliceDiffeomorph f hn hs h0 hF hc hε hεS hlevel φ
+  set X' := correctedLiouvilleField k α hα hs hσ hh
+  have hk' : (0 : ℝ) < k := Int.cast_pos.2 hk
+  have hkε : π * k * ε ^ 2 < 1 := (mem_polarQuotientOpens.1 (hεS φ)).1
+  -- The radial curves are defined up to `T = -log (1 - π k ε²)`, which is positive.
+  have hT : 0 < -log (1 - π * k * ε ^ 2) := by
+    have := mul_pos (mul_pos pi_pos hk') (pow_pos hε 2)
+    exact neg_pos.2 (log_neg (by linarith) (by linarith))
+  -- Read in `nonzeroOpens hs`, the collar flow is an integral curve of `X'`.
+  have hδ : IsMIntegralCurveOn (fun t ↦ (hW.collarFlow (t, x) : nonzeroOpens hs)) X'
+      (Ioc (-hW.collarWidth) 0) :=
+    (hW.isMIntegralCurveOn_collarFlow x).map_of_mfderiv_eq (f := Subtype.val)
+      (fun _ _ ↦ (contMDiff_subtypeVal_scalarRegularSublevel hc hn (by simp) hF
+        _).mdifferentiableAt (by simp))
+      fun _ _ ↦ VectorField.mfderiv_apply_mpullback
+        (isInvertible_mfderiv_subtypeVal_scalarRegularSublevel (hF.of_le (by simp)) hc hn _) _
+  -- The radial curve, read in `nonzeroOpens hs` where it is defined.
+  let γ : ℝ → nonzeroOpens hs := fun t ↦
+    if hγ : |radialRadius k ε t| < r₁ ∧ 0 < radialRadius k ε t then
+      ⟨tubePolarMap Ψ hs h0 ⟨(φ, radialRadius k ε t), hband hγ.1⟩,
+        tubePolarMap_mem_nonzeroOpens hs h0 (p := ⟨_, hband hγ.1⟩) hγ.2.ne'⟩
+    else hW.collarFlow (t, x)
+  have hγ (t : ℝ) (htT : t < -log (1 - π * k * ε ^ 2)) (htr : radialRadius k ε t < r₁) :
+      (γ t : M) = Ψ (discBundlePolar ((f : B → M) *ᵖ P) k (φ, radialRadius k ε t)) := by
+    have hρ := radialRadius_pos hk' hkε htT
+    simp [γ, abs_of_pos hρ, hρ, htr, tubePolarMap_apply]
+  have hγc := isMIntegralCurveOn_correctedLiouvilleField_radialRadius f hk hα hcurv hτ hΨ hs h0
+    hσ hh hband hprim hkε φ (γ := γ) hγ
+  -- The times of `(-collarWidth, 0]` where `ρ < r₁` form an interval, since `ρ` decreases.
+  set J := {t ∈ Ioc (-hW.collarWidth) 0 | radialRadius k ε t < r₁}
+  have hJT {t : ℝ} (ht : t ∈ J) : t < -log (1 - π * k * ε ^ 2) := ht.1.2.trans_lt hT
+  have hJ : IsPreconnected J :=
+    OrdConnected.isPreconnected ⟨fun a ha b hb u hu ↦
+      ⟨⟨ha.1.1.trans_le hu.1, hu.2.trans hb.1.2⟩,
+        ((strictAntiOn_radialRadius hk' hkε).antitoneOn (hJT ha)
+          (show u ∈ Iio _ from hu.2.trans_lt (hJT hb)) hu.1).trans_lt ha.2⟩⟩
+  have h0J : (0 : ℝ) ∈ J :=
+    ⟨⟨neg_lt_zero.2 hW.collarWidth_pos, le_rfl⟩, by rwa [radialRadius_zero hk' hε.le]⟩
+  have heq := (hδ.mono fun _ (ht : _ ∈ J) ↦ ht.1).eqOn_of_isPreconnected
+    (hγc.mono fun _ (ht : _ ∈ J) ↦ ⟨hJT ht, ht.2⟩) hJ h0J
+    (fun _ _ ↦ (X'.contMDiff _).of_le (by simp)) (Subtype.ext ?_)
+  · rw [← hγ t (hJT ⟨ht, htr⟩) htr]
+    exact congrArg Subtype.val (heq ⟨ht, htr⟩)
+  · rw [hγ 0 (hJT h0J) h0J.2, radialRadius_zero hk' hε.le]
+    simp only [hW.collarFlow_zero, x]
+    exact coe_tubeSliceDiffeomorph_apply f hn hs h0 hF hc hε hεS hlevel φ
 
 end PowerBundle
 
