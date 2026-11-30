@@ -205,7 +205,7 @@ theorem zeroSetPrimitive_apply_mfderiv (hα : IsCircleConnectionForm α)
   refine (zeroSetPrimitive_apply α k hα hs ⟨g p, hx⟩ (mfderiv IX IB g p v)).trans
     (Eq.trans ?_ (zeroSetPrimitive_apply _ k (hα.mpullback_pullbackLift g) _ ⟨p, hp⟩ v).symm)
   refine congrArg (fun t ↦ -(2 * Real.pi * k)⁻¹ * t)
-    ((connectionCovector_mpullback_pullbackLift k g hα hu v).symm.trans ?_)
+    ((connectionCovector_mpullback_pullbackLift k g hu v).symm.trans ?_)
   -- The pulled-back unit section of `s` is `|r|⁻¹ r` times the unit section of `ŝ'`.
   have hw : (fun q ↦ (e q).symm (‖s (g q)‖⁻¹ • s (g q))) =
       fun q ↦ (|r q|⁻¹ * r q) • (‖ŝ' q‖⁻¹ • ŝ' q) := by
