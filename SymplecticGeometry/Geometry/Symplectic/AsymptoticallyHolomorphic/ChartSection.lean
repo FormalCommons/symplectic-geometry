@@ -676,7 +676,7 @@ theorem exists_le_norm_sectionOfReading [T2Space M]
   have hz1 : ‖z‖ < 1 :=
     calc ‖z‖ ≤ √2 * rescaledDist I k x y := hz
       _ < √2 * (√2)⁻¹ := by
-        gcongr; rw [rescaledDist_def]; exact ENNReal.toReal_lt_of_lt_ofReal hxy
+        gcongr; exact rescaledDist_lt_of_rescaledEDist_lt_ofReal hxy
       _ = 1 := mul_inv_cancel₀ (by positivity)
   have hz₀ : z ∈ ball (0 : StdSpace ι) (ρ₀ * √k) := mem_ball_zero_iff.2 (hz1.trans hk1)
   rw [← hzy, ← D.norm_reading, D.reading_sectionOfReading hk x (f k) hz₀]
