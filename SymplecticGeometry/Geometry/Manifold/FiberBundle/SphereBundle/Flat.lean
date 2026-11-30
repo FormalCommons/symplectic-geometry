@@ -339,7 +339,7 @@ namespace flatSphereBundle
 
 /-- The charts `trivializationAt ℝ³ _ b` of the flat rank-three bundle preserve the norms of the
 fibres. -/
-private theorem norm_trivializationAt_snd (b : torus)
+theorem norm_trivializationAt_snd (b : torus)
     (q : TotalSpace (EuclideanSpace ℝ (Fin 3)) flatVectorBundleCore.Fiber) :
     ‖(trivializationAt (EuclideanSpace ℝ (Fin 3)) flatVectorBundleCore.Fiber b q).2‖ =
       ‖q.snd‖ :=
@@ -1137,7 +1137,7 @@ theorem continuous_lift : Continuous (lift f) :=
 
 /-- The charts `trivializationAt ℝ³ _ x` of the pull-back of the flat rank-three bundle preserve
 the norms of the fibres, as the charts of the flat bundle at `f x` do. -/
-private theorem norm_trivializationAt_snd (x : S)
+theorem norm_trivializationAt_snd (x : S)
     (q : TotalSpace (EuclideanSpace ℝ (Fin 3)) ((f : S → torus) *ᵖ flatVectorBundleCore.Fiber)) :
     ‖(trivializationAt (EuclideanSpace ℝ (Fin 3))
       ((f : S → torus) *ᵖ flatVectorBundleCore.Fiber) x q).2‖ = ‖q.snd‖ := by
