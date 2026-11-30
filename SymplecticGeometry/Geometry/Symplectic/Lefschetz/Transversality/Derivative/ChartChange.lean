@@ -781,8 +781,7 @@ theorem norm_fderiv_flatDelWith_quotientReading_zero_sub_I_smul_le [I.Boundaryle
   -- The coordinates of `X` are twice the complex-linear part of the derivative of the reading.
   have hF (b' : StdSpace ι) :
       fderiv ℝ (D.quotientDelReading k y s) 0 b' = stdFrameCoords ι ℂ (fderiv ℝ ℓ 0 b') := by
-    rw [quotientDelReading_def, ((stdFrameCoords ι ℂ).hasFDerivAt.comp 0 hℓd.hasFDerivAt).fderiv,
-      ContinuousLinearMap.comp_apply]
+    rw [(D.hasFDerivAt_quotientDelReading hℓd).fderiv, ContinuousLinearMap.comp_apply]
   have hvec : stdFrameCoords ι ℂ X =
       (2 : ℝ) • complexLinearPartContinuousLinearMap J₀
         (Complex.smulIEquiv (EuclideanSpace ℂ ι) : EuclideanSpace ℂ ι →L[ℝ] EuclideanSpace ℂ ι)
