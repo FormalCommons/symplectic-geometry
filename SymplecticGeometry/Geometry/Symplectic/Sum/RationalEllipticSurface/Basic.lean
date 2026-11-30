@@ -38,6 +38,7 @@ import SymplecticGeometry.RingTheory.MvPolynomial.WeightedHomogeneous
 import SymplecticGeometry.Topology.ComplexProjectiveSpace.SimplyConnected
 public import SymplecticGeometry.Data.ENat.Basic
 import SymplecticGeometry.LinearAlgebra.Complex.Finrank
+import SymplecticGeometry.LinearAlgebra.Projectivization.Basic
 
 /-!
 # The rational elliptic surface
@@ -930,15 +931,13 @@ private theorem exists_chart_of_mem_baseLocus {p : ℙ ℂ (Fin 3 → ℂ)} (hp 
         (x, Projectivization.mk ℂ w hw) ∈ rationalEllipticSurface ↔
           w 0 * Φ x 0 + w 1 * Φ x 1 = 0 := by
   obtain ⟨i, hi⟩ := Projectivization.exists_mem_affineOpen p
-  have hsymm {x : ℙ ℂ (Fin 3 → ℂ)} (hx : x ∈ Projectivization.affineOpen i) :
-      (Projectivization.affineChart (K := ℂ) i).symm (Projectivization.affineChart i x) = x :=
-    (Projectivization.affineChart i).left_inv (by simpa using hx)
   have hL : p ∈ complexProjectiveZeroLocus (hesseCubics ℂ) := baseLocus_def ▸ hp
   have hrank : Function.Surjective (jacobiMatrixAt (hesseCubics ℂ) p.rep).mulVec := by
     rw [← surjective_fderiv_eval_dehomogenize_affineChart_iff i isHomogeneous_hesseCubics hL hi,
       ← ContinuousLinearMap.coe_coe, fderiv_eval_dehomogenize, Matrix.coe_mulVecLin,
       Matrix.mulVec_surjective_iff_isUnit, Matrix.isUnit_iff_isUnit_det, isUnit_iff_ne_zero]
-    exact det_jacobiMatrixAt_hesseCubics_submatrix_ne_zero (by rwa [hsymm hi])
+    exact det_jacobiMatrixAt_hesseCubics_submatrix_ne_zero
+      (by rwa [Projectivization.affineChart_symm_affineChart hi])
   have : IsEmpty (Fin (2 - Fintype.card (Fin 2))) := by
     rw [Fintype.card_fin]
     exact Fin.isEmpty'
@@ -956,7 +955,7 @@ private theorem exists_chart_of_mem_baseLocus {p : ℙ ℂ (Fin 3 → ℂ)} (hp 
     simp only [Pi.zero_apply]
   refine ⟨Φ, mem_complexProjectiveZeroLocusSliceChart_source _ _ _ _, (hzero hi).1 hp,
     fun x hx ↦ hzero (hsrc hx), fun x hx w hw ↦ ?_⟩
-  conv_lhs => rw [← hsymm (hsrc hx), Projectivization.affineChart_symm_apply,
+  conv_lhs => rw [← Projectivization.mk_insertNth_one_affineChart (hsrc hx),
     mk_mem_rationalEllipticSurface_iff]
   simp only [hΦ, eval_dehomogenize]
   simp

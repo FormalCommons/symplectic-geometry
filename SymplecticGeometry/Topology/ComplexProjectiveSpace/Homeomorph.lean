@@ -10,6 +10,7 @@ public import Mathlib.Topology.Algebra.Module.FiniteDimension
 public import TauCeti.Topology.ComplexProjectiveSpace.Charts
 public import TauCeti.Topology.ComplexProjectiveSpace.Homogeneous
 public import TauCeti.Topology.ComplexProjectiveSpace.Projectivization
+import SymplecticGeometry.LinearAlgebra.Projectivization.Basic
 
 /-!
 # Projectivizations of complex vector spaces as Tau Ceti's `ℂPⁿ`
@@ -126,8 +127,7 @@ theorem homeomorphProjectivization_symm_eq_affineParam_affineChart (k : Fin (n +
     {x : ℙ ℂ (Fin (n + 1) → ℂ)} (hx : x ∈ Projectivization.affineOpen k) :
     (homeomorphProjectivization n).symm x = affineParam k (Projectivization.affineChart k x) := by
   rw [Homeomorph.symm_apply_eq, homeomorphProjectivization_affineParam]
-  exact ((Projectivization.affineChart k).left_inv
-    (by rwa [Projectivization.affineChart_source])).symm
+  exact (Projectivization.affineChart_symm_affineChart hx).symm
 
 /-- The homeomorphism `CPⁿ ≃ₜ ℙ ℂ (Fin (n + 1) → ℂ)` is equivariant for the unitary group: it
 intertwines the action `A • [x] = [A x]` on unit representatives with the linear action

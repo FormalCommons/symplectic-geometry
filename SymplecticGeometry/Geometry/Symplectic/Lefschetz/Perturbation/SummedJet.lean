@@ -6,11 +6,11 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Symplectic.Lefschetz.Perturbation.BasePoint
-public import SymplecticGeometry.Geometry.Symplectic.Lefschetz.Perturbation.CriticalPoint
+public import SymplecticGeometry.Geometry.Symplectic.Lefschetz.Perturbation.CriticalPoint.Correction
 public import SymplecticGeometry.Geometry.Symplectic.Lefschetz.Transversality.Pair.Basic
 import SymplecticGeometry.Analysis.Normed.Group.Prod
 import SymplecticGeometry.Analysis.SpecialFunctions.Pow.Asymptotics
-import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.ChartChange
+import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.ZeroDistance
 import SymplecticGeometry.Geometry.Symplectic.Lefschetz.Perturbation.DisjointBalls
 import SymplecticGeometry.Geometry.Symplectic.Lefschetz.Transversality.Derivative.CriticalPoints
 
@@ -25,12 +25,6 @@ file bounds the size of the summed change, as the assembly of the construction n
 
 ## Main results
 
-* `IsAsymptoticallyHolomorphic.exists_eventually_norm_chart_symm_le_of_eq_zero`, in the
-  namespace `SymplecticGeometry.RescaledUnitaryCharts`: an asymptotically holomorphic pair has
-  norm at most `C * r` on the closed chart ball of radius `r ≤ 1` about each of its zeros, for
-  `k` large. It follows from
-  `IsAsymptoticallyHolomorphic.exists_eventually_abs_norm_chart_symm_sub_norm_le`, applied to
-  each component.
 * `SymplecticGeometry.RescaledUnitaryCharts.exists_jetNorm_add_sum_sub_le`: for every `lam > 0`
   there are `R > 0` and `c₀ > 0` such that, for `0 < r ≤ R`, shifts `c i` with
   `‖c i‖ ≤ c₀ * r ^ 2` and `k` large, each component of the summed change has `1`-jet norm at
@@ -43,9 +37,11 @@ base-point correction by `C * (r + k ^ (-1/2))`, and
 `RescaledUnitaryCharts.IsAsymptoticallyHolomorphic.exists_jetNorm_criticalPointCorrection_le`,
 which bounds a critical-point correction by `C * (r + k ^ (-1/2) / r + ‖c‖ / r ^ 2)`, through
 `SymplecticGeometry.RescaledUnitaryCharts.jetNorm_sum_le_of_pairwiseDisjoint`. For the `2`-jet
-bound: by the first result, the norm of `s₀ k` is below `η / 4` on the closed base balls for `r`
-small. So a point `y` with `η / 4 ≤ ‖s₀ k y‖` lies outside every closed base ball, where the
-base-point corrections have zero jets
+bound: by
+`RescaledUnitaryCharts.IsAsymptoticallyHolomorphic.exists_eventually_norm_chart_symm_le_of_eq_zero`
+(in `AsymptoticallyHolomorphic/ZeroDistance.lean`), the norm of `s₀ k` is below `η / 4` on
+the closed base balls for `r` small. So a point `y` with `η / 4 ≤ ‖s₀ k y‖` lies outside every
+closed base ball, where the base-point corrections have zero jets
 (`SymplecticGeometry.RescaledUnitaryCharts.jetNorm_eq_zero_of_notMem_image_closedBall`), and only
 the critical-point corrections count there.
 
@@ -73,35 +69,6 @@ variable {E H M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [Topological
   {σ : SmoothTwoForm I M} {J : SmoothAlmostComplexStructure I M}
   {α : SmoothForm (I.prod (𝓡 1)) (ManifoldTotalSpace Circle P) ℝ 1} {k₀ : ℕ} {ρ₀ : ℝ}
   (D : RescaledUnitaryCharts P σ J α ι k₀ ρ₀)
-
-omit [DecidableEq ι] in
-/-- **An asymptotically holomorphic pair is small near its zeros.** Let `M` be a Hausdorff
-boundaryless manifold with the metric `g(v, w) = σ(v, J w)` of a compatible pair, `α` a
-connection form and `ρ₀ > 0`, and let both components of the pair `s` be asymptotically
-holomorphic. There is `C ≥ 0` such that, for `k` large, every zero `b` of `s k`, every `r ≤ 1`
-and every `z` in the closed ball of radius `r`, `‖s k ((D.chart k b).symm z)‖ ≤ C * r`. -/
-theorem IsAsymptoticallyHolomorphic.exists_eventually_norm_chart_symm_le_of_eq_zero [T2Space M]
-    [I.Boundaryless] [RiemannianBundle (fun x : M ↦ TangentSpace I x)]
-    (hg : ∀ (y : M) (v w : TangentSpace I y), inner ℝ v w = σ.eval₂ y v (J y w))
-    (hJ : σ.Compatible J) (hα : IsCircleConnectionForm α) (hρ₀ : 0 < ρ₀)
-    {s : ∀ k : ℕ, Π y, PowerBundle P k y × PowerBundle P k y}
-    (hs₀ : D.IsAsymptoticallyHolomorphic (fun k y ↦ (s k y).1))
-    (hs₁ : D.IsAsymptoticallyHolomorphic (fun k y ↦ (s k y).2)) :
-    ∃ C ≥ 0, ∀ᶠ k : ℕ in Filter.atTop, ∀ b : M, s k b = 0 → ∀ r : ℝ, r ≤ 1 →
-      ∀ z ∈ closedBall (0 : StdSpace ι) r, ‖s k ((D.chart k b).symm z)‖ ≤ C * r := by
-  obtain ⟨A₁, hA₁, h₁⟩ := hs₀.exists_eventually_abs_norm_chart_symm_sub_norm_le D hg hJ hα hρ₀ 2
-  obtain ⟨A₂, -, h₂⟩ := hs₁.exists_eventually_abs_norm_chart_symm_sub_norm_le D hg hJ hα hρ₀ 2
-  refine ⟨max A₁ A₂, by positivity, ?_⟩
-  filter_upwards [h₁, h₂] with k h₁ h₂ b hb r hr z hz
-  have hz' := mem_closedBall_zero_iff.1 hz
-  have hz2 : z ∈ ball (0 : StdSpace ι) 2 := mem_ball_zero_iff.2 (by linarith)
-  have e₁ := h₁ b z hz2
-  have e₂ := h₂ b z hz2
-  rw [show (s k b).1 = 0 by simp [hb], norm_zero, sub_zero, abs_norm] at e₁
-  rw [show (s k b).2 = 0 by simp [hb], norm_zero, sub_zero, abs_norm] at e₂
-  rw [Prod.norm_def]
-  exact max_le (e₁.trans (mul_le_mul (le_max_left _ _) hz' (norm_nonneg _) (by positivity)))
-    (e₂.trans (mul_le_mul (le_max_right _ _) hz' (norm_nonneg _) (by positivity)))
 
 /-- The bound of `exists_jetNorm_add_sum_sub_le` for the first component: each summand is a
 base-point correction of the first component at a zero, `0`, or minus the critical-point
