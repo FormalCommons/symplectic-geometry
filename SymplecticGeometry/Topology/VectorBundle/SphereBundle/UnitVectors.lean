@@ -23,10 +23,15 @@ trivialization `e` of `V`, followed by normalization, gives Tau Ceti's trivializ
 definitionally equal in other modules, since Tau Ceti does not expose
 `TauCeti.gaugeSphereBundle`.
 
+The coordinate change of `e.unitVectors hnorm` and `e'.unitVectors hnorm` is the linear
+coordinate change of `e` and `e'` followed by normalization
+(`Bundle.Trivialization.coe_coordChange_unitVectors_eq_normalize`): the inverse of `e` and then
+`e'` each normalize, and the positive scale of the first is cancelled by the second.
 When `e` is an isometry on the fibres, the normalization does nothing: `e.unitVectors hnorm` reads
 a unit vector in `e` (`Bundle.Trivialization.coe_unitVectors_apply_snd`), and the coordinate
 change of two such trivializations is the restriction to the unit sphere of their linear
-coordinate change (`Bundle.Trivialization.coe_coordChange_unitVectors`).
+coordinate change (`Bundle.Trivialization.coe_coordChange_unitVectors`), which is then an
+isometry (`Bundle.Trivialization.norm_coordChangeL_apply_of_forall_norm_eq`).
 
 ## Main definitions
 
@@ -44,6 +49,8 @@ coordinate change (`Bundle.Trivialization.coe_coordChange_unitVectors`).
 
 ## Main results
 
+* `Bundle.Trivialization.coe_coordChange_unitVectors_eq_normalize`: the coordinate change of
+  the unit vectors is the normalization of `coordChangeL`.
 * `Bundle.Trivialization.coe_coordChange_unitVectors`: for trivializations that are isometries on
   the fibres, the coordinate change of the unit vectors is the restriction of `coordChangeL`.
 
@@ -298,6 +305,45 @@ theorem norm_symm_apply_of_forall_norm_eq
   have h := he ⟨b, e.symm b v⟩ hb
   rwa [e.apply_mk_symm hb, eq_comm] at h
 
+omit [FiberBundle F V] [VectorBundle ℝ F V] in
+variable {e} in
+/-- The linear coordinate change of two trivializations `e`, `e'` of `V` that are isometries on
+the fibres is an isometry over each point of both base sets. -/
+theorem norm_coordChangeL_apply_of_forall_norm_eq {e' : Trivialization F (π F V)}
+    [e'.IsLinear ℝ] (he : ∀ p : TotalSpace F V, p.proj ∈ e.baseSet → ‖(e p).2‖ = ‖p.snd‖)
+    (he' : ∀ p : TotalSpace F V, p.proj ∈ e'.baseSet → ‖(e' p).2‖ = ‖p.snd‖) {x : B}
+    (hx : x ∈ e.baseSet) (hx' : x ∈ e'.baseSet) (v : F) : ‖e.coordChangeL ℝ e' x v‖ = ‖v‖ := by
+  rw [e.coordChangeL_apply e' ⟨hx, hx'⟩, he' ⟨x, e.symm x v⟩ hx',
+    norm_symm_apply_of_forall_norm_eq he hx]
+
+variable {e} in
+/-- For two linear trivializations `e`, `e'` of `V`, the coordinate change of
+`e.unitVectors hnorm` and `e'.unitVectors hnorm` over a point `x` of both base sets sends a unit
+vector `w` of `F` to the normalization of its image under the linear coordinate change of `e` and
+`e'`. -/
+theorem coe_coordChange_unitVectors_eq_normalize {e' : Trivialization F (π F V)}
+    [e'.IsLinear ℝ] {x : B} (hx : x ∈ e.baseSet) (hx' : x ∈ e'.baseSet) (w : sphere (0 : F) 1) :
+    ((e.unitVectors hnorm).coordChange (e'.unitVectors hnorm) x w : F) =
+      NormedSpace.normalize (e.coordChangeL ℝ e' x w) := by
+  have hp : ((e.unitVectors hnorm).toOpenPartialHomeomorph.symm (x, w)).val =
+      ⟨x, NormedSpace.normalize (e.symm x w)⟩ := by
+    rw [unitVectors_symm_apply, UnitVectors.coe_homeomorphSphereBundle_symm,
+      e.coe_sphereBundle_symm_apply hnorm hx]
+  -- The inverse of `e` normalizes by a positive scale `c`, which the linear coordinate change
+  -- carries along and the final normalization cancels.
+  set c := ‖e.symm x w‖⁻¹
+  have hc : 0 < c := by
+    refine inv_pos.2 (norm_pos_iff.2 fun h ↦ ne_of_mem_sphere w.property one_ne_zero ?_)
+    rw [← e.continuousLinearMapAt_symmL (R := ℝ) hx (w : F), e.symmL_apply hx, h, map_zero]
+  have hsymm : NormedSpace.normalize (e.symm x w) = e.symm x (c • (w : F)) := by
+    have h := (e.symmL ℝ x).map_smul c (w : F)
+    rw [e.symmL_apply hx, e.symmL_apply hx] at h
+    rw [h, NormedSpace.normalize]
+  rw [coordChange, unitVectors_apply, e'.coe_sphereBundle_apply_snd hnorm
+      (by rw [UnitVectors.coe_homeomorphSphereBundle, hp]; exact hx'),
+    UnitVectors.coe_homeomorphSphereBundle, hp, hsymm, ← e.coordChangeL_apply (R := ℝ) e' ⟨hx, hx'⟩,
+    map_smul, NormedSpace.normalize_smul_of_pos hc]
+
 variable {e} in
 /-- For two linear trivializations `e`, `e'` of `V` that are isometries on the fibres, the
 coordinate change of `e.unitVectors hnorm` and `e'.unitVectors hnorm` over a point `x` of both
@@ -309,14 +355,9 @@ theorem coe_coordChange_unitVectors {e' : Trivialization F (π F V)} [e'.IsLinea
     (hx : x ∈ e.baseSet) (hx' : x ∈ e'.baseSet) (w : sphere (0 : F) 1) :
     ((e.unitVectors hnorm).coordChange (e'.unitVectors hnorm) x w : F) =
       e.coordChangeL ℝ e' x w := by
-  have h1 : ‖e.symm x w‖ = 1 := by
-    rw [norm_symm_apply_of_forall_norm_eq he hx, norm_eq_of_mem_sphere w]
-  set p := (e.unitVectors hnorm).toOpenPartialHomeomorph.symm (x, w)
-  have hp : p.val = ⟨x, e.symm x w⟩ := e.coe_unitVectors_symm_apply hnorm hx w h1
-  have hp' : p.val.proj ∈ e'.baseSet := by rw [hp]; exact hx'
-  rw [coordChange,
-    e'.coe_unitVectors_apply_snd hnorm hp' (by rw [he' _ hp', UnitVectors.norm_val]), hp,
-    e.coordChangeL_apply e' ⟨hx, hx'⟩]
+  rw [coe_coordChange_unitVectors_eq_normalize hnorm hx hx',
+    NormedSpace.normalize_eq_self_of_norm_eq_one
+      (by rw [norm_coordChangeL_apply_of_forall_norm_eq he he' hx hx', norm_eq_of_mem_sphere w])]
 
 end Bundle.Trivialization
 
