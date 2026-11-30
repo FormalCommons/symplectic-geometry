@@ -564,6 +564,20 @@ private theorem norm_half_smul_add_quarter_smul_le (G : StdSpace ι →L[ℝ] St
           grw [norm_sub_le, norm_add_le, norm_neg, hI, hI]
     _ ≤ _ := by nlinarith [norm_nonneg a, norm_nonneg v]
 
+/-- **The derivative of the flat `∂` where `J` is standard.** Let `J` be differentiable at `z`
+with `J z = J₀` and let `df` be differentiable at `z`. The derivative at `z` of the flat `∂` of
+`f` for `J`, at `a` and then `v`, is
+`½ (d²f_z a v - i d²f_z a (J₀ v)) - ½ i df_z (dJ_z a v)`. -/
+theorem fderiv_flatDelWith_apply_of_eq {f : StdSpace ι → ℂ} {z : StdSpace ι}
+    (hJ : DifferentiableAt ℝ J z) (hJz : J z = stdComplexStructureCLM ι)
+    (hf : DifferentiableAt ℝ (fderiv ℝ f) z) (a v : StdSpace ι) :
+    fderiv ℝ (flatDelWith J f) z a v =
+      (2⁻¹ : ℝ) • (fderiv ℝ (fderiv ℝ f) z a v -
+        Complex.I * fderiv ℝ (fderiv ℝ f) z a (stdComplexStructure ι v)) -
+      (2⁻¹ : ℝ) • (Complex.I * fderiv ℝ f z (fderiv ℝ J z a v)) := by
+  rw [(hasFDerivAt_flatDelWith hJ hf).fderiv]
+  simp [hJz, TauCeti.complexLinearPart_apply]
+
 /-- **The antilinear part of the derivative of the flat `∂`.** Let `J` be differentiable at `z`
 with `J z = J₀` and let `f` be `C²` at `z`. The complex-antilinear part, for `J₀` on the source
 and multiplication by `i` on `StdSpace ι →L[ℝ] ℂ`, of the derivative of the flat `∂` of `f` at
@@ -585,12 +599,7 @@ theorem norm_complexAntilinearPart_fderiv_flatDelWith_le {f : StdSpace ι → �
   have hG (b u : StdSpace ι) : fderiv ℝ (flatDbarWith J f) z b u =
       fderiv ℝ (fderiv ℝ f) z b u - fderiv ℝ (flatDelWith J f) z b u := by
     rw [(hasFDerivAt_flatDbarWith hJ hdf).fderiv, hδ.fderiv, sub_apply, sub_apply]
-  have hK (a v : StdSpace ι) : fderiv ℝ (flatDelWith J f) z a v =
-      (2⁻¹ : ℝ) • (fderiv ℝ (fderiv ℝ f) z a v -
-        Complex.I * fderiv ℝ (fderiv ℝ f) z a (stdComplexStructure ι v)) -
-      (2⁻¹ : ℝ) • (Complex.I * fderiv ℝ f z (fderiv ℝ J z a v)) := by
-    rw [hδ.fderiv]
-    simp [hJz, TauCeti.complexLinearPart_apply]
+  have hK (a v : StdSpace ι) := fderiv_flatDelWith_apply_of_eq hJ hJz hdf a v
   set K := fderiv ℝ (flatDelWith J f) z
   set G := fderiv ℝ (flatDbarWith J f) z
   set H := fderiv ℝ (fderiv ℝ f) z
@@ -657,13 +666,7 @@ theorem norm_complexLinearPart_fderiv_flatDelWith_apply_sub_le {f : StdSpace ι 
   have hdf : DifferentiableAt ℝ (fderiv ℝ f) z :=
     (hf.fderiv_right (m := 1) (by norm_num)).differentiableAt (by norm_num)
   have hH : IsSymmSndFDerivAt ℝ f z := hf.isSymmSndFDerivAt (by simp)
-  have hδ := hasFDerivAt_flatDelWith hJ hdf
-  have hK (a v : StdSpace ι) : fderiv ℝ (flatDelWith J f) z a v =
-      (2⁻¹ : ℝ) • (fderiv ℝ (fderiv ℝ f) z a v -
-        Complex.I * fderiv ℝ (fderiv ℝ f) z a (stdComplexStructure ι v)) -
-      (2⁻¹ : ℝ) • (Complex.I * fderiv ℝ f z (fderiv ℝ J z a v)) := by
-    rw [hδ.fderiv]
-    simp [hJz, TauCeti.complexLinearPart_apply]
+  have hK (a v : StdSpace ι) := fderiv_flatDelWith_apply_of_eq hJ hJz hdf a v
   set K := fderiv ℝ (flatDelWith J f) z
   set H := fderiv ℝ (fderiv ℝ f) z
   set L := fderiv ℝ f z

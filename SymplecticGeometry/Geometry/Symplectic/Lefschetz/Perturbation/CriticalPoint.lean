@@ -10,7 +10,7 @@ public import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.M
 public import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.Basic
 import SymplecticGeometry.Geometry.Symplectic.Lefschetz.Transversality.Derivative.CriticalPoints
 import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.Chart
-public import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.ModelDbar
+public import Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 /-!
 # The quadratic model of the pencil quotient at a point
@@ -25,9 +25,11 @@ symmetric.
 * `SymplecticGeometry.RescaledUnitaryCharts.quotientHessian`: the matrix `H` whose column `j` is
   the value, on the real image of the `j`-th complex basis vector, of the complex-linear part
   (for `J₀` on `StdSpace ι` and multiplication by `i` on `EuclideanSpace ℂ ι`) of
-  `fderiv ℝ u 0`. Since `u` reads `∂q`, `H i j` approximates `∂²q / ∂zᵢ ∂zⱼ` at `0`.
+  `fderiv ℝ u 0`. Since `u` reads `∂q`, `H i j` approximates `∂²q / ∂zᵢ ∂zⱼ` at `0`. By
+  `SymplecticGeometry.RescaledUnitaryCharts.quotientHessian_mulVec`, `H *ᵥ w` is the value of
+  that complex-linear part at the real image of `w`.
 * `SymplecticGeometry.RescaledUnitaryCharts.quotientModel`: for `c : ℂ`, the function
-  `z ↦ q 0 + c + Q z` with `Q z = (1 / 2) * ∑ i, (H *ᵥ w) i * w i`, for
+  `z ↦ q 0 + c + Q z` with `Q z = (1 / 2) * H.toQuadraticForm' w`, for
   `w = (complexToRealEuclidean ι).symm z` the complex coordinates of `z`.
 
 ## Main results
@@ -99,21 +101,53 @@ theorem quotientHessian_apply (k : ℕ) (x : M) (s : Π y, PowerBundle P k y × 
         (complexToRealEuclideanIsometry ι (EuclideanSpace.single j 1)) i :=
   (rfl)
 
+/-- The complex Hessian of the pencil quotient times a vector `w : ι → ℂ` is the value at the
+real image `complexToRealEuclidean ι w` of the complex-linear part, for `J₀` and multiplication
+by `i`, of the derivative at `0` of `D.quotientDelReading k x s`. -/
+theorem quotientHessian_mulVec (k : ℕ) (x : M) (s : Π y, PowerBundle P k y × PowerBundle P k y)
+    (w : ι → ℂ) :
+    D.quotientHessian k x s *ᵥ w = WithLp.ofLp
+      (complexLinearPartContinuousLinearMap (stdComplexStructureCLM ι)
+        (Complex.smulIEquiv (EuclideanSpace ℂ ι) : EuclideanSpace ℂ ι →L[ℝ] EuclideanSpace ℂ ι)
+        (fderiv ℝ (D.quotientDelReading k x s) 0) (complexToRealEuclidean ι w)) := by
+  set A := complexLinearPartContinuousLinearMap (stdComplexStructureCLM ι)
+    (Complex.smulIEquiv (EuclideanSpace ℂ ι) : EuclideanSpace ℂ ι →L[ℝ] EuclideanSpace ℂ ι)
+    (fderiv ℝ (D.quotientDelReading k x s) 0)
+  -- `A` read on `ι → ℂ` through `complexToRealEuclidean ι` is complex linear.
+  have hI (u : ι → ℂ) : A (complexToRealEuclidean ι (Complex.I • u)) =
+      Complex.I • A (complexToRealEuclidean ι u) := by
+    rw [← stdComplexStructure_complexToRealEuclidean, ← stdComplexStructureCLM_apply,
+      ← comp_apply, complexLinearPartContinuousLinearMap_smulIEquiv_comp_eq_I_smul
+        stdComplexStructureCLM_comp_self, smul_apply]
+  have hsmul (c : ℂ) (u : ι → ℂ) : A (complexToRealEuclidean ι (c • u)) =
+      c • A (complexToRealEuclidean ι u) := by
+    have hc {V : Type _} [AddCommGroup V] [Module ℂ V] (y : V) :
+        c • y = c.re • y + c.im • (Complex.I • y) := by
+      rw [← Complex.coe_smul, ← Complex.coe_smul, smul_smul, ← add_smul]
+      congr 1
+      exact (Complex.re_add_im c).symm
+    rw [hc u, map_add, map_add, map_smul, map_smul, map_smul, map_smul, hI, ← hc]
+  ext i
+  conv_rhs => rw [pi_eq_sum_univ' w]
+  simp only [map_sum, hsmul, WithLp.ofLp_sum, WithLp.ofLp_smul, Finset.sum_apply, Pi.smul_apply,
+    smul_eq_mul, Matrix.mulVec, dotProduct, quotientHessian_apply,
+    complexToRealEuclideanIsometry_apply, PiLp.ofLp_single]
+  exact Finset.sum_congr rfl fun j _ ↦ mul_comm _ _
+
 /-- The **quadratic model of the pencil quotient** at the centre of the chart `D.chart k x`,
-shifted by `c : ℂ`: the function `z ↦ q 0 + c + (1 / 2) * ∑ i, (H *ᵥ w) i * w i` on
+shifted by `c : ℂ`: the function `z ↦ q 0 + c + (1 / 2) * H.toQuadraticForm' w` on
 `StdSpace ι`, where `q = D.quotientReading k x s`, `H = D.quotientHessian k x s` and
 `w = (complexToRealEuclidean ι).symm z` are the complex coordinates of `z`. -/
 noncomputable def quotientModel (k : ℕ) (x : M) (s : Π y, PowerBundle P k y × PowerBundle P k y)
     (c : ℂ) : StdSpace ι → ℂ :=
   fun z ↦ D.quotientReading k x s 0 + c +
-    (1 / 2 : ℂ) * ∑ i, (D.quotientHessian k x s *ᵥ (complexToRealEuclidean ι).symm z) i *
-      (complexToRealEuclidean ι).symm z i
+    (1 / 2 : ℂ) * (D.quotientHessian k x s).toQuadraticForm' ((complexToRealEuclidean ι).symm z)
 
 theorem quotientModel_def (k : ℕ) (x : M) (s : Π y, PowerBundle P k y × PowerBundle P k y)
     (c : ℂ) (z : StdSpace ι) :
     D.quotientModel k x s c z = D.quotientReading k x s 0 + c +
-      (1 / 2 : ℂ) * ∑ i, (D.quotientHessian k x s *ᵥ (complexToRealEuclidean ι).symm z) i *
-        (complexToRealEuclidean ι).symm z i :=
+      (1 / 2 : ℂ) *
+        (D.quotientHessian k x s).toQuadraticForm' ((complexToRealEuclidean ι).symm z) :=
   (rfl)
 
 /-- The quadratic model at the centre takes the value `q 0 + c` there, for
@@ -147,14 +181,8 @@ theorem quotientHessian_eq [I.Boundaryless] {k : ℕ} (hk : k₀ ≤ k) {x : M}
   have hJd : DifferentiableAt ℝ (J.chartPushforward (D.chart k x).toOpenPartialHomeomorph) 0 :=
     (J.contDiffAt_chartPushforward (D.chart k x) (D.zero_mem_chart_target hk x)).differentiableAt
       (by simp)
-  have hfd : HasFDerivAt (D.quotientDelReading k x s)
-      (stdFrameCoords ι ℂ ∘L fderiv ℝ (flatDelWith
-        (J.chartPushforward (D.chart k x).toOpenPartialHomeomorph) (D.quotientReading k x s)) 0)
-      0 := by
-    rw [D.quotientDelReading_def]
-    exact (stdFrameCoords ι ℂ).hasFDerivAt.comp 0
-      (hasFDerivAt_flatDelWith hJd hdf).differentiableAt.hasFDerivAt
-  rw [quotientHessian_apply, hfd.fderiv,
+  rw [quotientHessian_apply,
+    (D.hasFDerivAt_quotientDelReading (hasFDerivAt_flatDelWith hJd hdf).differentiableAt).fderiv,
     (isComplexLinear_stdFrameCoords ι ℂ).complexLinearPartContinuousLinearMap_comp, comp_apply,
     stdFrameCoords_apply_apply]
 

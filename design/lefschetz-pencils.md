@@ -976,7 +976,7 @@ part of `fderiv ℝ u 0` at the image of the `j`-th basis vector of
   `quadricForm`. Neither Mathlib, Tau Ceti nor
   `Analysis/Complex/HolomorphicQuadratic.lean` states it for `quadric`.
 - `D.quotientModel k a s₀ c : StdSpace (Fin 2) → ℂ`, `z ↦ q 0 + c + Q z` with
-  `Q z = (1 / 2) * ∑ i, (H *ᵥ w) i * w i` for `w = complexToRealEuclidean.symm z`,
+  `Q z = (1 / 2) * H.toQuadraticForm' w` for `w = complexToRealEuclidean.symm z`,
   and `quotientModel_def`. `H` is symmetric up to `C * k ^ (-1/2)`
   (`IsAsymptoticallyHolomorphic.exists_norm_sub_transpose_le`, from the
   symmetry of the second derivative of `q` and the bounds
