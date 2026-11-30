@@ -6,10 +6,12 @@ Authors: The FormalCommons contributors
 module
 
 public import Mathlib.Geometry.Manifold.SmoothEmbedding
+public import TauCeti.Geometry.Manifold.SmoothEmbedding.Basic
 import TauCeti.Geometry.Manifold.Immersion.Basic
+import SymplecticGeometry.Geometry.Manifold.MFDeriv.Prod
 
 /-!
-# Right slices of a product are smooth embeddings
+# Slices of a product as smooth embeddings
 
 If the preferred chart of `N` at `c` sends `c` to `0`, the slice `x ↦ (c, x)` of `N × M` is a
 `C^n` smooth embedding. This is the companion of Tau Ceti's
@@ -17,10 +19,23 @@ If the preferred chart of `N` at `c` sends `c` to `0`, the slice `x ↦ (c, x)` 
 combines Tau Ceti's immersion `TauCeti.isImmersion_prodMkRight_of_extChartAt_eq_zero` with
 Mathlib's topological embedding `isEmbedding_prodMkRight`.
 
+The file also bundles the slice `x ↦ (x, c)` of `M × N`, under the same hypothesis on `c`, as a
+`TauCeti.SmoothEmbedding`, with lemmas for its values and for its differential `w ↦ (w, 0)`, so
+that the slices of products used in the library share one construction. Tau Ceti's
+`TauCeti.SmoothEmbedding.cylinderBot` and `TauCeti.SmoothEmbedding.cylinderTop` bundle the two
+ends of a cylinder in the same way.
+
+## Main definitions
+
+* `TauCeti.SmoothEmbedding.prodMkLeft`: the slice `x ↦ (x, c)` of `M × N`, as a bundled smooth
+  embedding, when the chart at `c` sends `c` to `0`.
+
 ## Main results
 
 * `TauCeti.isSmoothEmbedding_prodMkRight_of_extChartAt_eq_zero`: the slice `x ↦ (c, x)` of a
   product is a smooth embedding when the chart at `c` sends `c` to `0`.
+* `TauCeti.SmoothEmbedding.mfderiv_prodMkLeft_apply`: the differential of
+  `TauCeti.SmoothEmbedding.prodMkLeft` sends `w` to `(w, 0)`.
 -/
 
 public section
@@ -42,6 +57,36 @@ theorem isSmoothEmbedding_prodMkRight_of_extChartAt_eq_zero [IsManifold I n M] [
     {c : N} (hc : extChartAt J c c = 0) :
     Manifold.IsSmoothEmbedding I (J.prod I) n (Prod.mk c : M → N × M) :=
   ⟨isImmersion_prodMkRight_of_extChartAt_eq_zero hc, isEmbedding_prodMkRight c⟩
+
+namespace SmoothEmbedding
+
+variable [IsManifold I n M] [IsManifold J n N]
+
+variable (I M n) in
+/-- **Slices of a product.** If the preferred chart of `N` at `c` sends `c` to `0`, this is the
+slice `x ↦ (x, c)` of the product `M × N`, as a bundled `C^n` smooth embedding. -/
+def prodMkLeft (c : N) (hc : extChartAt J c c = 0) :
+    SmoothEmbedding I (I.prod J) n M (M × N) :=
+  .ofIsSmoothEmbedding (fun x ↦ (x, c)) (isSmoothEmbedding_prodMkLeft_of_extChartAt_eq_zero hc)
+
+@[simp]
+theorem prodMkLeft_apply (c : N) (hc : extChartAt J c c = 0) (x : M) :
+    prodMkLeft I M n c hc x = (x, c) :=
+  ofIsSmoothEmbedding_apply _ _ x
+
+theorem coe_prodMkLeft (c : N) (hc : extChartAt J c c = 0) :
+    ⇑(prodMkLeft I M n c hc) = fun x ↦ (x, c) :=
+  coe_ofIsSmoothEmbedding _ _
+
+/-- The differential of the slice `x ↦ (x, c)` at `x` sends a tangent vector `w` of `M` to the
+tangent vector `(w, 0)` of `M × N` at `(x, c)`. -/
+theorem mfderiv_prodMkLeft_apply (c : N) (hc : extChartAt J c c = 0) (x : M)
+    (w : TangentSpace I x) :
+    mfderiv I (I.prod J) (prodMkLeft I M n c hc) x w = (w, 0) := by
+  rw [coe_prodMkLeft]
+  exact mfderiv_prodMk_left_apply w
+
+end SmoothEmbedding
 
 end TauCeti
 
