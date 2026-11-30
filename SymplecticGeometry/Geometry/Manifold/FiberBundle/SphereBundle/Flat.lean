@@ -405,11 +405,11 @@ open SymplecticGeometry.Bundle (UnitVectors)
 /-- The unit section `ŝ = s / ‖s‖` of the flat sphere bundle, for the Euclidean fibre metric of
 the flat rank-three bundle: the normalization `UnitVectors.normalizedSection` of `flatSectionS`. -/
 noncomputable def unitSection : torus → flatSphereBundle :=
-  UnitVectors.normalizedSection flatSectionS flatSectionS_ne_zero
+  UnitVectors.normalizedSection _ flatSectionS flatSectionS_ne_zero
 
 /-- The unit section is the normalization of `flatSectionS`. -/
 theorem unitSection_def :
-    unitSection = UnitVectors.normalizedSection flatSectionS flatSectionS_ne_zero :=
+    unitSection = UnitVectors.normalizedSection _ flatSectionS flatSectionS_ne_zero :=
   (rfl)
 
 /-- The vector of the unit section at `x` is `‖s x‖⁻¹ • s x`, in the fibre over `x`. -/
