@@ -9,6 +9,7 @@ public import TauCeti.Analysis.Complex.Wirtinger.Basic
 public import TauCeti.Geometry.Manifold.LocalDiffeomorph.MFDeriv
 public import TauCeti.Geometry.Manifold.Complex.AlmostComplexStructure
 public import TauCeti.Geometry.Manifold.VectorBundle.CauchyRiemann.Trivial.Basic
+public import Mathlib.Topology.VectorBundle.Riemannian
 import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.MFDeriv
 
 /-!
@@ -24,10 +25,15 @@ read through `ψ⁻¹`, in the direction `z`. It uses Tau Ceti's
 `OpenPartialHomeomorph.MDifferentiable.isPseudoholomorphicAt_symm`, by which `ψ⁻¹` is
 pseudoholomorphic from `i` to `J`.
 
+The file also records the trivial bound `κ * ‖∂_J f a‖ ≤ ‖∂bar_J f a‖` at a point `a` where
+`∂_J f` (`delFunction`) vanishes, for a Riemannian metric on `M` that gives the operator norms.
+
 ## Main results
 
 * `TauCeti.SmoothAlmostComplexStructure.dbarFunction_apply_mfderiv_symm_eq_conjWirtingerDeriv`:
   `∂bar_J f (dψ⁻¹ z) = conjWirtingerDeriv (f ∘ ψ.symm) · z`.
+* `SmoothAlmostComplexStructure.mul_norm_delFunction_le_norm_dbarFunction_of_delFunction_eq_zero`:
+  if `∂_J f a = 0`, then `κ * ‖∂_J f a‖ ≤ ‖∂bar_J f a‖` for every real `κ`.
 
 ## References
 
@@ -37,7 +43,7 @@ pseudoholomorphic from `i` to `J`.
 
 public section
 
-open TauCeti
+open TauCeti Bundle
 open scoped Manifold ContDiff
 
 namespace TauCeti.SmoothAlmostComplexStructure
@@ -67,6 +73,15 @@ theorem dbarFunction_apply_mfderiv_symm_eq_conjWirtingerDeriv
     ψ.fderiv_comp_symm_apply hn f hw, hJ, dbarFunction_apply, ← Complex.coe_smul]
   norm_num
   rfl
+
+variable [RiemannianBundle (fun x : M ↦ TangentSpace I x)] in
+/-- At a point `a` where `∂_J f` vanishes, `κ * ‖∂_J f a‖ ≤ ‖∂bar_J f a‖` for every real `κ`:
+the left side is `0`. -/
+theorem mul_norm_delFunction_le_norm_dbarFunction_of_delFunction_eq_zero
+    (J : SmoothAlmostComplexStructure I M) {f : M → F} {a : M} (ha : J.delFunction f a = 0)
+    (κ : ℝ) : κ * ‖J.delFunction f a‖ ≤ ‖J.dbarFunction f a‖ := by
+  rw [ha, ContinuousLinearMap.opNorm_zero, mul_zero]
+  exact ContinuousLinearMap.opNorm_nonneg _
 
 end TauCeti.SmoothAlmostComplexStructure
 
