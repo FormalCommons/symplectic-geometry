@@ -62,6 +62,11 @@ of holonomic approximation in [EliashbergMishachev2002], Chapter 3.
   `SymplecticGeometry.norm_sub_le_of_norm_iteratedFDeriv_two_le`: on a closed ball about `c`,
   bounds `a` on `‖Df(c)‖` and `A` on `‖D²f‖` give `‖Df‖ ≤ a + A r` and
   `‖f - f c‖ ≤ (a + A r) r` on the ball.
+* `SymplecticGeometry.norm_iteratedFDeriv_two_le_of_norm_iteratedFDeriv_three_le`,
+  `SymplecticGeometry.norm_fderiv_le_of_norm_iteratedFDeriv_three_le` and
+  `SymplecticGeometry.norm_sub_le_of_norm_iteratedFDeriv_three_le`: one order higher, bounds `a`
+  on `‖Df(c)‖`, `b` on `‖D²f(c)‖` and `A` on `‖D³f‖` give `‖D²f‖ ≤ b + A r`,
+  `‖Df‖ ≤ a + (b + A r) r` and `‖f - f c‖ ≤ (a + (b + A r) r) r` on the ball.
 
 ## References
 
@@ -297,6 +302,50 @@ theorem norm_sub_le_of_norm_iteratedFDeriv_two_le {f : E → F} {c x : E} {r a A
     (fun z hz ↦ (hf z hz).differentiableAt two_ne_zero)
     (fun z hz ↦ norm_fderiv_le_of_norm_iteratedFDeriv_two_le hf ha hA hz) hc hx
   exact hmv.trans (by gcongr; exact mem_closedBall_iff_norm.1 hx)
+
+/-- **A bound on the second derivative on a ball from one on the third.** Let `f` be `C³` at each
+point of the closed ball of radius `r` about `c`, with `‖D²f(c)‖ ≤ b` and `‖D³f‖ ≤ A` on the ball.
+Then `‖D²f(x)‖ ≤ b + A r` for every `x` in the ball. -/
+theorem norm_iteratedFDeriv_two_le_of_norm_iteratedFDeriv_three_le {f : E → F} {c x : E}
+    {r b A : ℝ} (hf : ∀ z ∈ Metric.closedBall c r, ContDiffAt ℝ 3 f z)
+    (hb : ‖iteratedFDeriv ℝ 2 f c‖ ≤ b)
+    (hA : ∀ z ∈ Metric.closedBall c r, ‖iteratedFDeriv ℝ 3 f z‖ ≤ A)
+    (hx : x ∈ Metric.closedBall c r) :
+    ‖iteratedFDeriv ℝ 2 f x‖ ≤ b + A * r := by
+  have hc : c ∈ Metric.closedBall c r := Metric.mem_closedBall_self (dist_nonneg.trans hx)
+  have hA0 : 0 ≤ A := (norm_nonneg _).trans (hA c hc)
+  calc ‖iteratedFDeriv ℝ 2 f x‖ ≤
+        ‖iteratedFDeriv ℝ 2 f c‖ + ‖iteratedFDeriv ℝ 2 f x - iteratedFDeriv ℝ 2 f c‖ :=
+        norm_le_insert' _ _
+    _ ≤ b + A * ‖x - c‖ := add_le_add hb
+        ((convex_closedBall c r).norm_iteratedFDeriv_sub_le_of_norm_iteratedFDeriv_succ_le
+          (k := 2) hf hA hc hx)
+    _ ≤ b + A * r := by gcongr; exact mem_closedBall_iff_norm.1 hx
+
+/-- **A bound on the derivative on a ball from one on the third derivative.** Let `f` be `C³` at
+each point of the closed ball of radius `r` about `c`, with `‖Df(c)‖ ≤ a`, `‖D²f(c)‖ ≤ b` and
+`‖D³f‖ ≤ A` on the ball. Then `‖Df(x)‖ ≤ a + (b + A r) r` for every `x` in the ball. -/
+theorem norm_fderiv_le_of_norm_iteratedFDeriv_three_le {f : E → F} {c x : E} {r a b A : ℝ}
+    (hf : ∀ z ∈ Metric.closedBall c r, ContDiffAt ℝ 3 f z) (ha : ‖fderiv ℝ f c‖ ≤ a)
+    (hb : ‖iteratedFDeriv ℝ 2 f c‖ ≤ b)
+    (hA : ∀ z ∈ Metric.closedBall c r, ‖iteratedFDeriv ℝ 3 f z‖ ≤ A)
+    (hx : x ∈ Metric.closedBall c r) :
+    ‖fderiv ℝ f x‖ ≤ a + (b + A * r) * r :=
+  norm_fderiv_le_of_norm_iteratedFDeriv_two_le (fun z hz ↦ (hf z hz).of_le (by norm_num)) ha
+    (fun _ hz ↦ norm_iteratedFDeriv_two_le_of_norm_iteratedFDeriv_three_le hf hb hA hz) hx
+
+/-- **A bound on the variation of a map on a ball from one on its third derivative.** Let `f` be
+`C³` at each point of the closed ball of radius `r` about `c`, with `‖Df(c)‖ ≤ a`,
+`‖D²f(c)‖ ≤ b` and `‖D³f‖ ≤ A` on the ball. Then `‖f x - f c‖ ≤ (a + (b + A r) r) r` for every
+`x` in the ball. -/
+theorem norm_sub_le_of_norm_iteratedFDeriv_three_le {f : E → F} {c x : E} {r a b A : ℝ}
+    (hf : ∀ z ∈ Metric.closedBall c r, ContDiffAt ℝ 3 f z) (ha : ‖fderiv ℝ f c‖ ≤ a)
+    (hb : ‖iteratedFDeriv ℝ 2 f c‖ ≤ b)
+    (hA : ∀ z ∈ Metric.closedBall c r, ‖iteratedFDeriv ℝ 3 f z‖ ≤ A)
+    (hx : x ∈ Metric.closedBall c r) :
+    ‖f x - f c‖ ≤ (a + (b + A * r) * r) * r :=
+  norm_sub_le_of_norm_iteratedFDeriv_two_le (fun z hz ↦ (hf z hz).of_le (by norm_num)) ha
+    (fun _ hz ↦ norm_iteratedFDeriv_two_le_of_norm_iteratedFDeriv_three_le hf hb hA hz) hx
 
 end SymplecticGeometry
 
