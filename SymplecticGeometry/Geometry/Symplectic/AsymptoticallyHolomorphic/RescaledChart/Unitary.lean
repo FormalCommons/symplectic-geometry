@@ -89,7 +89,8 @@ derivative of the chart: since `ω₀(u, J₀ u) = ‖u‖ ^ 2`, the two differ 
   `max (bound 1) 0 * ‖z‖ / √k`, so by `max (bound 1) 0 * k ^ (-1/2)` where `‖z‖ ≤ 1`
   (`SymplecticGeometry.RescaledUnitaryCharts.norm_chartPushforward_sub_le_of_norm_le_one`), and
   `SymplecticGeometry.RescaledUnitaryCharts.norm_fderiv_chartPushforward_le` bounds the derivative
-  of `J_z` by `bound 1 / √k`.
+  of `J_z` by `bound 1 / √k`, so at the centre by `bound 1 * k ^ (-1/2)`
+  (`SymplecticGeometry.RescaledUnitaryCharts.norm_fderiv_chartPushforward_zero_le`).
 
 ## References
 
@@ -572,6 +573,23 @@ theorem norm_fderiv_chartPushforward_le {k : ℕ} (hk : k₀ ≤ k) (x : M) {z :
       D.bound 1 * (√k)⁻¹ := by
   rw [← norm_iteratedFDeriv_one]
   exact D.iteratedFDeriv_jStruct_le hk one_ne_zero x z hz
+
+/-- For `ρ₀ > 0` and `k ≠ 0`, the derivative at the centre `0` of the structure `J` pushed
+forward by the chart centred at `x` has operator norm at most `D.bound 1 * k ^ (-1/2)`. -/
+theorem norm_fderiv_chartPushforward_zero_le (hρ₀ : 0 < ρ₀) {k : ℕ} (hk : k₀ ≤ k) (hk0 : k ≠ 0)
+    (x : M) :
+    ‖fderiv ℝ (J.chartPushforward (D.chart k x).toOpenPartialHomeomorph) 0‖ ≤
+      D.bound 1 * (k : ℝ) ^ (-1 / 2 : ℝ) := by
+  have : (0 : ℝ) < k := by exact_mod_cast Nat.pos_of_ne_zero hk0
+  rw [← Real.inv_sqrt_eq_rpow]
+  exact D.norm_fderiv_chartPushforward_le hk x (mem_ball_self (by positivity))
+
+/-- On a boundaryless manifold, the structure `J` pushed forward by the chart centred at `x` is
+differentiable at the centre `0`. -/
+theorem differentiableAt_chartPushforward_zero [I.Boundaryless] {k : ℕ} (hk : k₀ ≤ k) (x : M) :
+    DifferentiableAt ℝ (J.chartPushforward (D.chart k x).toOpenPartialHomeomorph) 0 :=
+  (J.contDiffAt_chartPushforward (D.chart k x) (D.zero_mem_chart_target hk x)).differentiableAt
+    (by simp)
 
 /-- **The derivative of the inverse chart.** For `z` in the ball of radius `ρ₀ * √k` and `Φ` the
 derivative at `z` of the inverse of the chart centred at `x`, the square root of `σ(Φ u, J Φ u)`

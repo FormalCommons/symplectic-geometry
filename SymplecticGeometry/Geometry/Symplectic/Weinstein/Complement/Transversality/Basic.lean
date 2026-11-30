@@ -369,9 +369,6 @@ theorem exists_norm_fderiv_modelDelWith_zero_apply_le [I.Boundaryless] (hρ₀ :
   set ℓ := modelDelWith Jy f
   set J₀ := stdComplexStructureCLM ι
   have h0t := D.zero_mem_chart_target hk x
-  have h0b : (0 : StdSpace ι) ∈ ball 0 (ρ₀ * √k) := by
-    have : (0 : ℝ) < k := by positivity
-    exact mem_ball_self (by positivity)
   have hJc : ContDiffAt ℝ 1 Jy 0 :=
     (J.contDiffAt_chartPushforward (D.chart k x) h0t).of_le (by exact_mod_cast le_top)
   have hJd : DifferentiableAt ℝ Jy 0 := hJc.differentiableAt one_ne_zero
@@ -393,7 +390,8 @@ theorem exists_norm_fderiv_modelDelWith_zero_apply_le [I.Boundaryless] (hρ₀ :
     rw [delReading_def, ((stdFrameCoords ι ℂ).hasFDerivAt.comp 0 hℓd.hasFDerivAt).fderiv,
       ContinuousLinearMap.comp_apply]
   have hJ' : ‖fderiv ℝ Jy 0‖ ≤ B := by
-    refine (D.norm_fderiv_chartPushforward_le hk x h0b).trans ?_
+    refine (D.norm_fderiv_chartPushforward_zero_le hρ₀ hk hk0 x).trans ?_
+    rw [← Real.inv_sqrt_eq_rpow]
     calc D.bound 1 * (√k)⁻¹ ≤ |D.bound 1| * (√k)⁻¹ := by gcongr; exact le_abs_self _
       _ ≤ |D.bound 1| * 1 := by gcongr; exact Real.inv_sqrt_natCast_le_one k
       _ = B := mul_one _
