@@ -154,7 +154,7 @@ Tau Ceti's charted interior `I.interior M` does not change its differential at `
 theorem mfderiv_comp_subtypeVal_interior {g : M → N} (x : I.interior M)
     (hg : MDifferentiableAt I J g x) :
     mfderiv 𝓘(𝕜, E) J (g ∘ Subtype.val) x = mfderiv I J g x := by
-  rw [mfderiv_comp x hg (hasMFDerivAt_subtypeVal_interior x).mdifferentiableAt,
+  rw [mfderiv_comp x hg (hasMFDerivAt_subtypeVal_interior I x).mdifferentiableAt,
     mfderiv_subtypeVal_interior]
   -- The identity is that of `TangentSpace 𝓘(𝕜, E) x`, and the differential of `g` starts at
   -- `TangentSpace I x`: both are `E`, but `rw [comp_id]` does not see it.

@@ -679,12 +679,6 @@ Named like Tau Ceti's file. With `[I.Boundaryless] [T2Space M] [CompactSpace M]`
 Expected size: 550 lines, in two issues (G3 and G4), after the naturality
 lemmas of N.
 
-### `Geometry/Contact/Contactization.lean`
-
-Named like Tau Ceti's file, in `TauCeti.SmoothForm`:
-`mpullback_prodMap_contactization`, by which `Prod.map ι id` pulls the
-contactization form of `θ` back to that of `ι^* θ`.
-
 ### `Geometry/Contact/LegendrianNeighborhood.lean`
 
 In `TauCeti.IsLegendrianEmbedding`. `L` is a boundaryless manifold modelled
@@ -796,7 +790,7 @@ In this order; each is blocked by the ones listed, and all are sub-issues of
 | G3 | The Gray field and the Gray isotopy of a family | `Geometry/Diffeomorphism/Diffeotopy/Transports.lean` (`Transports`), `Geometry/Contact/Gray.lean` (`exists_grayField`, `grayDiffeotopy`, transport and velocity) | G0, G2, N | 350 |
 | G4 | Uniqueness, rescaling of forms, and Gray stability | `Geometry/Contact/Gray.lean` (`eq_grayDiffeotopy_of_transports`, `Transports.exists_mpullback_eq_smul`, the milestone) | G3, the issue of *Smooth families* that adds `Diffeotopy/Real.lean` | 250 |
 | L1 | A slice through a Legendrian submanifold | `Geometry/Contact/LegendrianNeighborhood.lean` (`exists_contactSlice`) | — | 300 |
-| L2 | The Legendrian neighbourhood theorem | `Geometry/Contact/LegendrianNeighborhood.lean` (the milestone), `Geometry/Contact/Contactization.lean` | L1, the issue of *Symplectic neighbourhoods* that adds `Lagrangian.lean` | 350 |
+| L2 | The Legendrian neighbourhood theorem | `Geometry/Contact/LegendrianNeighborhood.lean` (the milestone) | L1, the issue of *Symplectic neighbourhoods* that adds `Lagrangian.lean` | 350 |
 
 H1, D, G0, G1, N and L1 can start at once. While the issues of *Smooth
 families* and *Symplectic neighbourhoods* that add the files named do not
