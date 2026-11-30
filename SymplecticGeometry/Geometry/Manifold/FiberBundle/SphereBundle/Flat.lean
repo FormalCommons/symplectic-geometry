@@ -129,7 +129,8 @@ of `ŝ^⊥` with `w ↦ ŝ × w`
 
 Mathlib's `Submodule.orthogonalProjectionOnto` sends `t` to the section
 `SymplecticGeometry.flatProjT x = t x - ⟪ŝ x, t x⟫ • ŝ x` of `ŝ^⊥`
-(`SymplecticGeometry.coe_flatProjT`), which is smooth (`SymplecticGeometry.contMDiff_flatProjT`).
+(`SymplecticGeometry.coe_flatProjT`), which is smooth, also read in the flat bundle
+(`SymplecticGeometry.contMDiff_flatProjT`, `SymplecticGeometry.contMDiff_coe_flatProjT`).
 It vanishes exactly where `t` is a multiple of `s`
 (`SymplecticGeometry.flatProjT_eq_zero_iff_mem_span`). At `w²` this reads on the equivariant
 functions, since at `w` they all read the fibre through one linear isomorphism
@@ -137,6 +138,8 @@ functions, since at `w` they all read the fibre through one linear isomorphism
 `SymplecticGeometry.flatProjT_npowTorus_eq_zero_iff`), and solving `a • s(w) = t(w)` on
 `Circle × Circle` (`SymplecticGeometry.exists_smul_flatLiftS_eq_flatLiftT_iff`) gives the three
 zeros `(i, i)`, `(-1, -1)` and `(-i, -i)` of the torus (`SymplecticGeometry.flatProjT_eq_zero_iff`).
+That `flatProjT` is transverse at these zeros, so that the first Chern number of `ŝ^⊥` and the
+vertical Chern number along `ŝ` are odd, is shown in `SphereBundle/Flat/Transverse.lean`.
 
 ## `ŝ^⊥` as the vertical bundle along `ŝ`
 
@@ -819,17 +822,20 @@ theorem coe_flatProjT (x : torus) :
   -- cannot rewrite under the instance of its orthogonal projection, so `exact` unfolds it.
   exact Submodule.coe_orthogonalProjectionOnto_orthogonal_singleton (norm_flatUnitS x) _
 
+/-- The section `flatProjT`, read as a section of the flat rank-three bundle, is smooth. -/
+theorem contMDiff_coe_flatProjT :
+    ContMDiff (𝓡 2) ((𝓡 2).prod 𝓘(ℝ, EuclideanSpace ℝ (Fin 3))) ∞ fun x ↦
+      TotalSpace.mk' (EuclideanSpace ℝ (Fin 3)) x (flatProjT x : flatVectorBundleCore.Fiber x) := by
+  simp_rw [coe_flatProjT]
+  exact contMDiff_flatSectionT.sub_section
+    ((contMDiff_flatUnitS.inner_bundle contMDiff_flatSectionT).smul_section contMDiff_flatUnitS)
+
 /-- The section `flatProjT` of `ŝ^⊥` is smooth. -/
 theorem contMDiff_flatProjT :
     ContMDiff (𝓡 2) ((𝓡 2).prod 𝓘(ℝ, Fin 2 → ℝ)) ∞
-      fun x ↦ TotalSpace.mk' (Fin 2 → ℝ) x (flatProjT x) := by
-  have h : ContMDiff (𝓡 2) ((𝓡 2).prod 𝓘(ℝ, EuclideanSpace ℝ (Fin 3))) ∞ fun x ↦
-      TotalSpace.mk' (EuclideanSpace ℝ (Fin 3)) x (flatProjT x : flatVectorBundleCore.Fiber x) := by
-    simp_rw [coe_flatProjT]
-    exact contMDiff_flatSectionT.sub_section
-      ((contMDiff_flatUnitS.inner_bundle contMDiff_flatSectionT).smul_section contMDiff_flatUnitS)
-  exact hasLocalContMDiffSubbundleFrames_flatUnitSOrthogonal.contMDiff_totalSpace_mk (b := id)
-    le_rfl h fun x ↦ (flatProjT x).property
+      fun x ↦ TotalSpace.mk' (Fin 2 → ℝ) x (flatProjT x) :=
+  hasLocalContMDiffSubbundleFrames_flatUnitSOrthogonal.contMDiff_totalSpace_mk (b := id)
+    le_rfl contMDiff_coe_flatProjT fun x ↦ (flatProjT x).property
 
 /-- `flatProjT` vanishes exactly where `t` is a multiple of `s`. -/
 theorem flatProjT_eq_zero_iff_mem_span (x : torus) :

@@ -41,10 +41,9 @@ satisfies the triangle inequality, also over finite sums.
 The connection `powerConnection α k` is read in the same chart and frame as
 `D.connectionReading k x s z = df_z + i A₀(z) f(z)`, for `f` the reading of `s` and
 `A₀(z) v = -ω₀(z, v) / 2` the model connection form, `ω₀` being `stdForm ι`: it is
-`SymplecticGeometry.modelConnection` of the reading. The `∂̄` reading and `D.dbarFun` below are
-`SymplecticGeometry.modelDbarWith` and `SymplecticGeometry.flatDbarWith` for the structure `J`
-pushed forward by the chart, so that their linearity, Leibniz rules and smoothness come from
-the lemmas on those operators.
+`SymplecticGeometry.modelConnection` of the reading. The `∂̄` reading is
+`SymplecticGeometry.modelDbarWith` for the structure `J` pushed forward by the chart, so that its
+linearity, Leibniz rules and smoothness come from the lemmas on that operator.
 `SymplecticGeometry.RescaledUnitaryCharts.powerConnection_chart_symm_apply` shows that, at a
 point `z` of the ball of radius `ρ₀ * √k` where the reading of `s` is differentiable, this is the
 coordinate of `D_k s` in the frame, at the image of `z` and on the image of a vector under the
@@ -74,9 +73,10 @@ sums.
 These are the chart norms by which the estimates on asymptotically holomorphic sequences of
 sections are stated, in the rescaled metrics `k ω(·, J ·)`.
 
-For a complex function `f` on the chart, `D.dbarFun k x f z` is the complex-antilinear part of
-`fderiv ℝ f z` for the same structure. The product of a section `s` with a function `g : M → ℂ`
-reads as the product of the readings, and its connection and `∂̄` readings obey the Leibniz rule
+For a complex function `f` on the chart, its `∂̄` is the flat `∂̄`
+`SymplecticGeometry.flatDbarWith` for the same structure. The product of a section `s` with a
+function `g : M → ℂ` reads as the product of the readings, and its connection and `∂̄` readings
+obey the Leibniz rule
 (`SymplecticGeometry.RescaledUnitaryCharts.dbarReading_fun_smul`). With the Leibniz bound
 `SymplecticGeometry.jetNormAt_fun_smul_le`, this bounds the jet norms of `g • s` and of its `∂̄`
 (`SymplecticGeometry.RescaledUnitaryCharts.jetNorm_fun_smul_le`,
@@ -784,88 +784,14 @@ theorem dbarReading_eventuallyEq {k : ℕ} {x : M} {s t : Π y, PowerBundle P k 
 
 /-! ### Products with complex functions -/
 
-/-- The **`∂̄` of a complex function `f` on the chart** at `z`: the flat `∂̄`
-`SymplecticGeometry.flatDbarWith` of `f` for the structure `J` pushed forward by the chart, that
-is the complex-antilinear part (Tau Ceti's `TauCeti.complexAntilinearPart`) of its derivative
-`fderiv ℝ f z`, for the structure `J` pushed forward by the chart `D.chart k x` at `z` and
-multiplication by `i` on `ℂ`. -/
-noncomputable def dbarFun (k : ℕ) (x : M) (f : StdSpace ι → ℂ) (z : StdSpace ι) :
-    StdSpace ι →L[ℝ] ℂ :=
-  flatDbarWith (J.chartPushforward (D.chart k x).toOpenPartialHomeomorph) f z
-
 omit [∀ x, MulAction Circleᵐᵒᵖ (P x)] [PrincipalBundle Circle P] in
-theorem dbarFun_def (k : ℕ) (x : M) (f : StdSpace ι → ℂ) (z : StdSpace ι) :
-    D.dbarFun k x f z =
-      flatDbarWith (J.chartPushforward (D.chart k x).toOpenPartialHomeomorph) f z :=
-  (rfl)
-
-omit [∀ x, MulAction Circleᵐᵒᵖ (P x)] [PrincipalBundle Circle P] in
-/-- The `∂̄` of a complex function `f` on the chart, applied to `v`, is
-`½ (df_z v + i df_z (J_z v))`, for `J_z` the structure `J` pushed forward by the chart at `z`. -/
-theorem dbarFun_apply (k : ℕ) (x : M) (f : StdSpace ι → ℂ) (z v : StdSpace ι) :
-    D.dbarFun k x f z v = (2⁻¹ : ℝ) • (fderiv ℝ f z v + Complex.I * fderiv ℝ f z
-      (J.chartPushforward (D.chart k x).toOpenPartialHomeomorph z v)) := by
-  rw [dbarFun_def, flatDbarWith_apply]
-
-omit [∀ x, MulAction Circleᵐᵒᵖ (P x)] [PrincipalBundle Circle P] in
-/-- `∂̄` is additive on functions that are differentiable at `z`. -/
-theorem dbarFun_add {k : ℕ} {x : M} {f g : StdSpace ι → ℂ} {z : StdSpace ι}
-    (hf : DifferentiableAt ℝ f z) (hg : DifferentiableAt ℝ g z) :
-    D.dbarFun k x (f + g) z = D.dbarFun k x f z + D.dbarFun k x g z :=
-  flatDbarWith_add hf hg
-
-omit [∀ x, MulAction Circleᵐᵒᵖ (P x)] [PrincipalBundle Circle P] in
-/-- `∂̄` commutes with multiplication by a complex constant. -/
-@[simp]
-theorem dbarFun_const_smul (k : ℕ) (x : M) (c : ℂ) (f : StdSpace ι → ℂ) (z : StdSpace ι) :
-    D.dbarFun k x (c • f) z = c • D.dbarFun k x f z :=
-  flatDbarWith_smul c f z
-
-omit [∀ x, MulAction Circleᵐᵒᵖ (P x)] [PrincipalBundle Circle P] in
-@[simp]
-theorem dbarFun_zero (k : ℕ) (x : M) (z : StdSpace ι) :
-    D.dbarFun k x (0 : StdSpace ι → ℂ) z = 0 :=
-  flatDbarWith_zero z
-
-omit [∀ x, MulAction Circleᵐᵒᵖ (P x)] [PrincipalBundle Circle P] in
-@[simp]
-theorem dbarFun_neg (k : ℕ) (x : M) (f : StdSpace ι → ℂ) (z : StdSpace ι) :
-    D.dbarFun k x (-f) z = -D.dbarFun k x f z :=
-  flatDbarWith_neg f z
-
-omit [∀ x, MulAction Circleᵐᵒᵖ (P x)] [PrincipalBundle Circle P] in
-/-- The `∂̄` on the chart at `z` depends only on the germ of the function at `z`. -/
-theorem dbarFun_congr_of_eventuallyEq {k : ℕ} {x : M} {f g : StdSpace ι → ℂ} {z : StdSpace ι}
-    (h : f =ᶠ[𝓝 z] g) : D.dbarFun k x f z = D.dbarFun k x g z :=
-  flatDbarWith_congr_of_eventuallyEq h
-
-omit [∀ x, MulAction Circleᵐᵒᵖ (P x)] [PrincipalBundle Circle P] in
-/-- Functions with the same germ at `z` have `∂̄` on the chart with the same germ at `z`. -/
-theorem dbarFun_eventuallyEq {k : ℕ} {x : M} {f g : StdSpace ι → ℂ} {z : StdSpace ι}
-    (h : f =ᶠ[𝓝 z] g) : D.dbarFun k x f =ᶠ[𝓝 z] D.dbarFun k x g :=
-  flatDbarWith_eventuallyEq h
-
-omit [∀ x, MulAction Circleᵐᵒᵖ (P x)] [PrincipalBundle Circle P] in
-/-- The `∂̄` of a constant function on the chart vanishes. -/
-@[simp]
-theorem dbarFun_const (k : ℕ) (x : M) (c : ℂ) (z : StdSpace ι) :
-    D.dbarFun k x (fun _ ↦ c) z = 0 :=
-  flatDbarWith_const c z
-
-omit [∀ x, MulAction Circleᵐᵒᵖ (P x)] [PrincipalBundle Circle P] in
-/-- The **Leibniz rule for `∂̄` on the chart**: for `f` and `g` differentiable at `z`, the `∂̄` of
-`f * g` at `z` is `f z • ∂̄ g (z) + g z • ∂̄ f (z)`. -/
-theorem dbarFun_mul {k : ℕ} {x : M} {f g : StdSpace ι → ℂ} {z : StdSpace ι}
-    (hf : DifferentiableAt ℝ f z) (hg : DifferentiableAt ℝ g z) :
-    D.dbarFun k x (fun y ↦ f y * g y) z = f z • D.dbarFun k x g z + g z • D.dbarFun k x f z :=
-  flatDbarWith_mul hf hg
-
-omit [∀ x, MulAction Circleᵐᵒᵖ (P x)] [PrincipalBundle Circle P] in
-/-- On a boundaryless manifold, the `∂̄` on the chart of `f` is `C^n` at a point `z` of the target
+/-- On a boundaryless manifold, the flat `∂̄` `SymplecticGeometry.flatDbarWith` of `f` for the
+structure `J` pushed forward by the chart `D.chart k x` is `C^n` at a point `z` of the target
 of the chart where `f` is `C^(n + 1)`. -/
-theorem contDiffAt_dbarFun [I.Boundaryless] {n : ℕ∞} {k : ℕ} {x : M} {f : StdSpace ι → ℂ}
-    {z : StdSpace ι} (hz : z ∈ (D.chart k x).target) (hf : ContDiffAt ℝ (n + 1) f z) :
-    ContDiffAt ℝ n (D.dbarFun k x f) z :=
+theorem contDiffAt_flatDbarWith_chartPushforward [I.Boundaryless] {n : ℕ∞} {k : ℕ} {x : M}
+    {f : StdSpace ι → ℂ} {z : StdSpace ι} (hz : z ∈ (D.chart k x).target)
+    (hf : ContDiffAt ℝ (n + 1) f z) :
+    ContDiffAt ℝ n (flatDbarWith (J.chartPushforward (D.chart k x).toOpenPartialHomeomorph) f) z :=
   contDiffAt_flatDbarWith
     ((J.contDiffAt_chartPushforward (D.chart k x) hz).of_le (by exact_mod_cast le_top)) hf
 
@@ -898,8 +824,10 @@ theorem dbarReading_fun_smul {k : ℕ} {x : M} {g : M → ℂ} {s : Π y, PowerB
     (hs : DifferentiableAt ℝ (D.reading k x s) z) :
     D.dbarReading k x (fun y ↦ g y • s y) z =
       g ((D.chart k x).symm z) • D.dbarReading k x s z +
-        D.reading k x s z • D.dbarFun k x (fun w ↦ g ((D.chart k x).symm w)) z := by
-  simp only [dbarReading_def, dbarFun_def, reading_fun_smul, smul_eq_mul]
+        D.reading k x s z •
+          flatDbarWith (J.chartPushforward (D.chart k x).toOpenPartialHomeomorph)
+            (fun w ↦ g ((D.chart k x).symm w)) z := by
+  simp only [dbarReading_def, reading_fun_smul, smul_eq_mul]
   exact modelDbarWith_mul hg hs
 
 /-- The Leibniz rule for `∂̄` read in the chart, as an equality of germs at `z₀`, where `g` read
@@ -910,7 +838,9 @@ theorem dbarReading_fun_smul_eventuallyEq {k : ℕ} {x : M} {g : M → ℂ}
     (hs : ∀ᶠ z in 𝓝 z₀, DifferentiableAt ℝ (D.reading k x s) z) :
     D.dbarReading k x (fun y ↦ g y • s y) =ᶠ[𝓝 z₀]
       fun z ↦ g ((D.chart k x).symm z) • D.dbarReading k x s z +
-        D.reading k x s z • D.dbarFun k x (fun w ↦ g ((D.chart k x).symm w)) z :=
+        D.reading k x s z •
+          flatDbarWith (J.chartPushforward (D.chart k x).toOpenPartialHomeomorph)
+            (fun w ↦ g ((D.chart k x).symm w)) z :=
   (hg.and hs).mono fun _ hz ↦ D.dbarReading_fun_smul hz.1 hz.2
 
 /-- The **Leibniz bound for jet norms of sections**: for `G` the function `g` read in the chart
@@ -935,12 +865,15 @@ theorem dbarJetNorm_fun_smul_le {k r : ℕ} {g : M → ℂ} {s : Π y, PowerBund
     (hs : ∀ᶠ z in 𝓝 0, DifferentiableAt ℝ (D.reading k x s) z)
     (hg' : ContDiffAt ℝ r (fun z ↦ g ((D.chart k x).symm z)) 0)
     (hs' : ContDiffAt ℝ r (D.reading k x s) 0)
-    (hdg : ContDiffAt ℝ r (D.dbarFun k x fun z ↦ g ((D.chart k x).symm z)) 0)
+    (hdg : ContDiffAt ℝ r (flatDbarWith (J.chartPushforward (D.chart k x).toOpenPartialHomeomorph)
+      fun z ↦ g ((D.chart k x).symm z)) 0)
     (hds : ContDiffAt ℝ r (D.dbarReading k x s) 0) :
     D.dbarJetNorm k r (fun y ↦ g y • s y) x ≤
       2 ^ r * (jetNormAt ℝ r (fun z ↦ g ((D.chart k x).symm z)) 0 *
           D.dbarJetNorm k r s x +
-        D.jetNorm k r s x * jetNormAt ℝ r (D.dbarFun k x fun z ↦ g ((D.chart k x).symm z)) 0) := by
+        D.jetNorm k r s x * jetNormAt ℝ r
+          (flatDbarWith (J.chartPushforward (D.chart k x).toOpenPartialHomeomorph)
+            fun z ↦ g ((D.chart k x).symm z)) 0) := by
   rw [dbarJetNorm_def, jetNormAt_congr_of_eventuallyEq r
     (D.dbarReading_fun_smul_eventuallyEq hg hs)]
   refine (jetNormAt_add_le (hg'.smul hds) (hs'.smul hdg)).trans ?_

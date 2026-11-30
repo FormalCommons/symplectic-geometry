@@ -71,7 +71,7 @@ of the second component that makes `q` equal to the model near the centre. Final
   `O(k ^ (-1/2))`
   (`SymplecticGeometry.RescaledUnitaryCharts.norm_fderiv_chartPushforward_zero_le`),
   while `q` is smooth at `0` and `‖fderiv ℝ q 0‖` is bounded
-  (`SymplecticGeometry.RescaledUnitaryCharts.exists_norm_fderiv_dbarFun_quotientReading_le`).
+  (`SymplecticGeometry.RescaledUnitaryCharts.exists_norm_fderiv_flatDbarWith_quotientReading_le`).
   Applied to the swapped pair `fun k y ↦ (s k y).swap`, it gives the same bound where the second
   component dominates.
 * `IsAsymptoticallyHolomorphic.exists_linearEquiv_quotientModel_eq`, in the namespace
@@ -99,14 +99,14 @@ of the second component that makes `q` equal to the model near the centre. Final
   the hypotheses above, at a centre `y` where `∂` of the pencil quotient also vanishes, the
   error `E = q - quotientModel k y (s k) 0` has `‖fderiv ℝ E 0‖` and `‖fderiv ℝ (fderiv ℝ E) 0‖`
   at most `C * k ^ (-1/2)`. It combines two facts that hold for each fixed `k`:
-  * `SymplecticGeometry.RescaledUnitaryCharts.fderiv_quotientReading_zero_eq_dbarFun`: where `∂`
-    of the pencil quotient vanishes at `y`, the derivative of `q` at `0` is its flat `∂̄`.
+  * `SymplecticGeometry.RescaledUnitaryCharts.fderiv_quotientReading_zero_eq_flatDbarWith`: where
+    `∂` of the pencil quotient vanishes at `y`, the derivative of `q` at `0` is its flat `∂̄`.
     The derivative is the sum of the flat `∂` and the flat `∂̄`
     (`SymplecticGeometry.flatDelWith_add_flatDbarWith`), and the first is the reading of `∂` of
     the pencil quotient
     (`SymplecticGeometry.RescaledUnitaryCharts.norm_quotientDelReading_zero`). The flat `∂̄` is
     the rescaled `∂̄` of the pencil quotient
-    (`SymplecticGeometry.RescaledUnitaryCharts.norm_dbarFun_comp_chart_symm_zero`), which is
+    (`SymplecticGeometry.RescaledUnitaryCharts.norm_flatDbarWith_comp_chart_symm_zero`), which is
     `O(k ^ (-1/2))`
     (`SymplecticGeometry.RescaledUnitaryCharts.exists_norm_zeroOnePart_pencilQuotient_le`).
   * `RescaledUnitaryCharts.norm_fderiv_fderiv_quotientReading_sub_quotientModel_le`, in the
@@ -351,7 +351,7 @@ theorem IsAsymptoticallyHolomorphic.exists_norm_sub_transpose_le [I.Boundaryless
     ∃ C, ∀ᶠ k : ℕ in Filter.atTop, ∀ y : M, η / 2 ≤ ‖s k y‖ → ‖s k y‖ ≤ 2 * ‖(s k y).1‖ →
       ∀ i j, ‖(D.quotientHessian k y (s k) - (D.quotientHessian k y (s k))ᵀ) i j‖ ≤
         C * (k : ℝ) ^ (-1 / 2 : ℝ) := by
-  obtain ⟨C, hC⟩ := D.exists_norm_fderiv_dbarFun_quotientReading_le hη hs₀ hs₁
+  obtain ⟨C, hC⟩ := D.exists_norm_fderiv_flatDbarWith_quotientReading_le hη hs₀ hs₁
   refine ⟨D.bound 1 * C, ?_⟩
   filter_upwards [hC, Filter.eventually_ge_atTop k₀, Filter.eventually_ne_atTop 0] with
     k hCk hk hk0 y hy hy₁ i j
@@ -609,13 +609,16 @@ theorem norm_stdFrameCoords_quotientHessianForm_sub_le {k : ℕ} {x : M}
 
 omit [DecidableEq ι] in
 /-- At a point `y` where `∂` of the pencil quotient vanishes, the derivative at `0` of the
-reading `q = D.quotientReading k y s` is the rescaled `∂̄` `D.dbarFun k y q 0`, that is, the
-flat `∂̄` at `0` of `q` for the structure pushed forward by the chart. -/
-theorem fderiv_quotientReading_zero_eq_dbarFun [RiemannianBundle (fun x : M ↦ TangentSpace I x)]
+reading `q = D.quotientReading k y s` is the flat `∂̄` `SymplecticGeometry.flatDbarWith` at `0`
+of `q` for the structure pushed forward by the chart. -/
+theorem fderiv_quotientReading_zero_eq_flatDbarWith
+    [RiemannianBundle (fun x : M ↦ TangentSpace I x)]
     (hg : ∀ (y : M) (v w : TangentSpace I y), inner ℝ v w = σ.eval₂ y v (J y w)) {k : ℕ}
     (hk : k₀ ≤ k) (hk0 : k ≠ 0) {y : M} {s : Π y, PowerBundle P k y × PowerBundle P k y}
     (hdel : J.delFunction (pencilQuotient k s) y = 0) :
-    fderiv ℝ (D.quotientReading k y s) 0 = D.dbarFun k y (D.quotientReading k y s) 0 := by
+    fderiv ℝ (D.quotientReading k y s) 0 =
+      flatDbarWith (J.chartPushforward (D.chart k y).toOpenPartialHomeomorph)
+        (D.quotientReading k y s) 0 := by
   classical
   set J' := J.chartPushforward (D.chart k y).toOpenPartialHomeomorph
   have hJ0 : J' 0 = stdComplexStructureCLM ι := D.chartPushforward_zero_eq hk y
@@ -624,7 +627,7 @@ theorem fderiv_quotientReading_zero_eq_dbarFun [RiemannianBundle (fun x : M ↦ 
       ← D.norm_quotientDelReading_zero_eq_norm_flatDel hk,
       D.norm_quotientDelReading_zero hg hk hk0, hdel]
     simp
-  rw [D.dbarFun_def, ← flatDelWith_add_flatDbarWith J', hdel0, zero_add]
+  rw [← flatDelWith_add_flatDbarWith J', hdel0, zero_add]
 
 /-- Where the reading `q = D.quotientReading k x s` is `C²` at `0`, the second derivative at
 `0` of the error `q - D.quotientModel k x s c` has norm at most
@@ -664,7 +667,7 @@ theorem IsAsymptoticallyHolomorphic.exists_norm_fderiv_quotientReading_sub_quoti
           C * (k : ℝ) ^ (-1 / 2 : ℝ) ∧
         ‖fderiv ℝ (fderiv ℝ (D.quotientReading k y (s k) - D.quotientModel k y (s k) 0)) 0‖ ≤
           C * (k : ℝ) ^ (-1 / 2 : ℝ) := by
-  obtain ⟨C₁, hC₁⟩ := D.exists_norm_fderiv_dbarFun_quotientReading_le hη hs₀ hs₁
+  obtain ⟨C₁, hC₁⟩ := D.exists_norm_fderiv_flatDbarWith_quotientReading_le hη hs₀ hs₁
   obtain ⟨C₂, hC₂⟩ := D.exists_norm_zeroOnePart_pencilQuotient_le hg hη hs₀ hs₁
   refine ⟨max C₂ ((2 + Fintype.card ι) * (C₁ + D.bound 1 * C₁)), ?_⟩
   filter_upwards [hC₁, hC₂, Filter.eventually_ge_atTop k₀, Filter.eventually_ne_atTop 0] with
@@ -678,14 +681,12 @@ theorem IsAsymptoticallyHolomorphic.exists_norm_fderiv_quotientReading_sub_quoti
   · -- The model is critical at `0`, and the derivative of `q` there is its rescaled `∂̄`.
     rw [fderiv_sub (hq2.differentiableAt (by norm_num))
         ((D.contDiff_quotientModel (n := 1) k y (s k) 0).differentiable one_ne_zero 0),
-      fderiv_quotientModel_zero, sub_zero, D.fderiv_quotientReading_zero_eq_dbarFun hg hk hk0 hdel,
+      fderiv_quotientModel_zero, sub_zero,
+      D.fderiv_quotientReading_zero_eq_flatDbarWith hg hk hk0 hdel,
       funext (D.quotientReading_eq_pencilQuotient k y (s k)),
-      D.norm_dbarFun_comp_chart_symm_zero hg hk hk0]
+      D.norm_flatDbarWith_comp_chart_symm_zero hg hk hk0]
     exact (hCk₂ y hy hy₁).trans (by gcongr; exact le_max_left _ _)
   · refine (D.norm_fderiv_fderiv_quotientReading_sub_quotientModel_le hk 0 hq2).trans ?_
-    have hdbar : fderiv ℝ (flatDbarWith (J.chartPushforward (D.chart k y).toOpenPartialHomeomorph)
-        q) 0 = fderiv ℝ (D.dbarFun k y q) 0 := by
-      rw [funext (D.dbarFun_def k y q)]
     have h1 : ‖fderiv ℝ (J.chartPushforward (D.chart k y).toOpenPartialHomeomorph) 0‖ *
         ‖fderiv ℝ q 0‖ ≤ D.bound 1 * (k : ℝ) ^ (-1 / 2 : ℝ) * C₁ :=
       mul_le_mul hdJ hq (norm_nonneg _)
@@ -694,7 +695,7 @@ theorem IsAsymptoticallyHolomorphic.exists_norm_fderiv_quotientReading_sub_quoti
     refine le_trans ?_ (mul_le_mul_of_nonneg_right (le_max_right _ _) hkr)
     calc _ ≤ (2 + Fintype.card ι : ℝ) * (C₁ * (k : ℝ) ^ (-1 / 2 : ℝ) +
           D.bound 1 * (k : ℝ) ^ (-1 / 2 : ℝ) * C₁) :=
-          mul_le_mul_of_nonneg_left (add_le_add (hdbar ▸ hdq) h1) (by positivity)
+          mul_le_mul_of_nonneg_left (add_le_add hdq h1) (by positivity)
       _ = _ := by ring
 
 /-! ### The error of the model near the centre -/

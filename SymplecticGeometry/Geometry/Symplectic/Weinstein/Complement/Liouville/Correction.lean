@@ -798,7 +798,7 @@ theorem exists_zeroSetPrimitive_sub_mfderiv_eq_spherePrimitive [CompactSpace B] 
           (spherePrimitive k (hα.mpullback_pullbackLift f)).val p ![v] := by
   obtain ⟨r₂, hr₂, hband, g₀, hg₀, hdg₀⟩ :=
     exists_pos_mfderiv_eq_polarPrimitiveDifference f hk hα hασ hcurv hΨ hs h0 hX hc hŝ
-  obtain ⟨h, hsupp, hsmooth, hhg⟩ :=
+  obtain ⟨h, hsupp, hsmooth, hhg, -⟩ :=
     exists_tsupport_subset_target_and_apply_discBundlePolar_eq hr₂
       (fun p hp ↦ ⟨(hband hp).1, (hband hp).2.1⟩) hg₀
   have hsm : ContMDiffOn I 𝓘(ℝ) ∞ h (nonzeroOpens hs) :=
