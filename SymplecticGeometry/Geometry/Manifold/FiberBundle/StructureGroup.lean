@@ -6,7 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import Mathlib.Geometry.Manifold.Algebra.SMul
-public import SymplecticGeometry.Geometry.Manifold.FiberBundle.MapFiber
+public import SymplecticGeometry.Geometry.Manifold.FiberBundle.FiberDiffeomorph
 public import TauCeti.Geometry.Diffeomorphism.Group
 public import TauCeti.Topology.FiberBundle.Associated.Basic
 import SymplecticGeometry.Geometry.Manifold.FiberBundle.ChangeModelFiber
@@ -52,6 +52,9 @@ A reduction of the structure group of `A` from `H` to a subgroup `K` is an atlas
 * `TauCeti.MapFiber.Atlas.CoordChangeMem.coordChangeDiffeomorph_mem` and
   `TauCeti.MapFiber.Atlas.HasStructureGroup.coordChangeDiffeomorph_mem`: for `C^n` atlases, the
   coordinate changes as diffeomorphisms of the fibre lie in `H`.
+* `TauCeti.MapFiber.Atlas.HasStructureGroup.fiberDiffeomorph_mem_iff`: for atlases with
+  structure group `H`, whether the fibre map of a diffeomorphism over the base, read through two
+  charts over `b`, lies in `H` does not depend on the charts.
 * `TauCeti.MapFiber.Atlas.CoordChangeMem.symm` and `TauCeti.MapFiber.Atlas.CoordChangeMem.trans`:
   compatibility through `H` is symmetric and transitive.
 * `Bundle.Trivialization.inv_eq_coordChange_of_eq_coordChange`: the inverse of a diffeomorphism
@@ -288,6 +291,29 @@ theorem HasStructureGroup.coordChangeDiffeomorph_mem (h : A.HasStructureGroup H)
     (A.trivAt b).coordChangeDiffeomorph (A.trivAt b') (hA.isContMDiff_trivAt b)
       (hA.isContMDiff_trivAt b') hb hb' ∈ H :=
   (hasStructureGroup_iff_coordChangeMem.1 h).coordChangeDiffeomorph_mem hA hA hb hb'
+
+/-- **Chart independence of the fibre maps.** Let `A` and `A'` be `C^n` atlases of `proj` and
+`proj'` with structure group `H`, and `Φ` a `C^n` diffeomorphism over the base. Over a point `b`
+of the base sets of `A.trivAt b₀` and `A'.trivAt b₁`, the fibre map of `Φ` read through these
+charts lies in `H` if and only if the one read through the charts at `b` does. -/
+theorem HasStructureGroup.fiberDiffeomorph_mem_iff {EM' : Type*} [NormedAddCommGroup EM']
+    [NormedSpace 𝕜 EM'] {HM' : Type*} [TopologicalSpace HM'] {IM' : ModelWithCorners 𝕜 EM' HM'}
+    {M' : Type*} [TopologicalSpace M'] [ChartedSpace HM' M'] {proj' : M' → B}
+    {A' : Atlas F proj'} (hH : A.HasStructureGroup H) (hH' : A'.HasStructureGroup H)
+    (hA : A.IsContMDiff n IB IF IM) (hA' : A'.IsContMDiff n IB IF IM') (Φ : M ≃ₘ^n⟮IM, IM'⟯ M')
+    (h : ∀ p, proj' (Φ p) = proj p) {b₀ b₁ b : B} (hb₀ : b ∈ (A.trivAt b₀).baseSet)
+    (hb₁ : b ∈ (A'.trivAt b₁).baseSet) :
+    (A.trivAt b₀).fiberDiffeomorph (A'.trivAt b₁) (hA.isContMDiff_trivAt b₀)
+        (hA'.isContMDiff_trivAt b₁) Φ h hb₀ hb₁ ∈ H ↔
+      (A.trivAt b).fiberDiffeomorph (A'.trivAt b) (hA.isContMDiff_trivAt b)
+        (hA'.isContMDiff_trivAt b) Φ h (A.mem_baseSet_trivAt b) (A'.mem_baseSet_trivAt b) ∈ H := by
+  rw [Trivialization.fiberDiffeomorph_eq_coordChangeDiffeomorph_trans (A.trivAt b) _
+      (hA.isContMDiff_trivAt b) _ Φ h (A.mem_baseSet_trivAt b) hb₁,
+    Trivialization.fiberDiffeomorph_eq_trans_coordChangeDiffeomorph (A.trivAt b)
+      (A'.trivAt b) _ (hA'.isContMDiff_trivAt b) Φ h _ (A'.mem_baseSet_trivAt b),
+    ← Diffeomorph.mul_def, ← Diffeomorph.mul_def,
+    H.mul_mem_cancel_right (hH.coordChangeDiffeomorph_mem hA hb₀ (A.mem_baseSet_trivAt b)),
+    H.mul_mem_cancel_left (hH'.coordChangeDiffeomorph_mem hA' (A'.mem_baseSet_trivAt b) hb₁)]
 
 /-- The product atlas has structure group `H` for every subgroup `H` of the `C^n` diffeomorphisms
 of `F`, since each of its coordinate changes is the identity element. -/

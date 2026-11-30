@@ -14,8 +14,9 @@ Let `proj : M → B` and `proj' : M' → B` be maps with the same model fibre `F
 `Φ : M ≃ₘ^n⟮IM, IM'⟯ M'` a diffeomorphism over the base, `proj' ∘ Φ = proj`. Read through a
 trivialization `e` of `proj` and a trivialization `e'` of `proj'`, both `C^n` with `C^n` inverses,
 the restriction of `Φ` to the fibre over a point `b` of both base sets is the map
-`v ↦ (e' (Φ (e⁻¹ (b, v)))).2` of `F`. This file makes it a diffeomorphism of `F`, shows that it is
-`C^n` jointly in `b` and `v`, and says how it changes with the trivializations.
+`v ↦ (e' (Φ (e⁻¹ (b, v)))).2` of `F`. This file makes it a diffeomorphism of `F` and says how it
+changes with the trivializations. That these maps are `C^n` jointly in `b` and `v` is
+`Bundle.Trivialization.contMDiffOn_snd_comp_symm`, which holds for any `C^n` map over the base.
 
 The fibre map is the coordinate change over `b` from `e` to the pull-back of `e'` along `Φ`
 (`Bundle.Trivialization.compHomeomorphOver`, with the identity of the base), so the
@@ -33,9 +34,6 @@ diffeomorphism is `Bundle.Trivialization.coordChangeDiffeomorph` for that pair.
   `e` and `e'` exchanged.
 * `Bundle.Trivialization.fiberDiffeomorph_trans`: the fibre map of a composite `Ψ ∘ Φ` is the
   composite of the fibre maps, through a trivialization of the middle space.
-* `Bundle.Trivialization.contMDiffOn_snd_comp_symm`: the fibre maps are `C^n` jointly
-  in the base point and the fibre point, over `(e.baseSet ∩ e'.baseSet) × F`; this holds for any
-  `C^n` map over the base.
 * `Bundle.Trivialization.fiberDiffeomorph_eq_coordChangeDiffeomorph_trans` and
   `Bundle.Trivialization.fiberDiffeomorph_eq_trans_coordChangeDiffeomorph`: replacing `e` by `e₁`
   composes the fibre map on the right with the coordinate change from `e₁` to `e`, and replacing
@@ -67,21 +65,6 @@ variable {𝕜 : Type*} [NontriviallyNormedField 𝕜] {n : ℕ∞ω}
   [TopologicalSpace HM'] {IM' : ModelWithCorners 𝕜 EM' HM'} {M' : Type*} [TopologicalSpace M']
   [ChartedSpace HM' M'] {proj : M → B} {proj' : M' → B}
   (e : Trivialization F proj) (e' : Trivialization F proj') {b : B}
-
-/-- **Joint smoothness of the fibre maps.** For a `C^n` map `Φ : M → M'` with
-`proj' ∘ Φ = proj`, the fibre maps of `Φ` read through `e` and `e'`, taken together as the map
-`(b, v) ↦ (e' (Φ (e⁻¹ (b, v)))).2`, are `C^n` on `(e.baseSet ∩ e'.baseSet) × F` when the inverse
-of `e` is `C^n` on its target and `e'` is `C^n` on its source. -/
-theorem contMDiffOn_snd_comp_symm
-    (he : ContMDiffOn (IB.prod IF) IM n e.toOpenPartialHomeomorph.symm e.target)
-    (he' : ContMDiffOn IM' (IB.prod IF) n e' e'.source) {Φ : M → M'}
-    (hΦ : ContMDiff IM IM' n Φ) (h : ∀ p, proj' (Φ p) = proj p) :
-    ContMDiffOn (IB.prod IF) IF n (fun q : B × F ↦ (e' (Φ (e.toOpenPartialHomeomorph.symm q))).2)
-      ((e.baseSet ∩ e'.baseSet) ×ˢ univ) := by
-  have hs : (e.baseSet ∩ e'.baseSet) ×ˢ univ ⊆ e.target := fun q hq ↦ e.mem_target.2 hq.1.1
-  refine (e'.contMDiffOn_snd he').comp (hΦ.comp_contMDiffOn (he.mono hs)) fun q hq ↦ ?_
-  rw [mem_preimage, e'.mem_source, h, e.proj_symm_apply (hs hq)]
-  exact hq.1.2
 
 /-- The fibre map over `b` of a `C^n` diffeomorphism `Φ : M → M'` over the base
 (`proj' ∘ Φ = proj`), read through trivializations `e` of `proj` and `e'` of `proj'` that are
