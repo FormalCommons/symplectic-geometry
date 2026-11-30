@@ -16,6 +16,7 @@ public import SymplecticGeometry.Geometry.Manifold.VectorBundle.Riemannian.Pullb
 public import TauCeti.Geometry.Manifold.Quotient.AssociatedBundle
 import Mathlib.Geometry.Manifold.VectorBundle.Pullback
 import SymplecticGeometry.Geometry.Manifold.FiberBundle.SphereBundle.Classification
+import SymplecticGeometry.Geometry.Manifold.VectorBundle.Riemannian.Norm
 import SymplecticGeometry.Topology.VectorBundle.Pullback
 import TauCeti.Analysis.Complex.Circle.Basic
 import TauCeti.Analysis.Matrix.EuclideanLin
@@ -57,6 +58,25 @@ atlas is smooth (`SymplecticGeometry.flatSphereBundle.isContMDiff_atlas`) with s
 classification `SymplecticGeometry.exists_diffeomorph_prod_xor_ruledSurface` applies to it.
 Over each point, the determinant of the coordinate changes is
 `SymplecticGeometry.det_coordChangeL_trivializationAt_flatVectorBundleCore`.
+
+## Two sections and the unit section
+
+By Tau Ceti's `IsQuotientCoveringMap.associatedSectionEquiv`, sections of the flat bundle are
+`kleinFourRep`-equivariant functions on `Circle × Circle`. The functions
+`s(w) = (Im w₁, Im w₂, Re (w₁ w₂))` and `t(w) = (Re w₁, Re w₂, 0)`
+(`SymplecticGeometry.flatLiftS`, `SymplecticGeometry.flatLiftT`) are equivariant
+(`SymplecticGeometry.flatLiftS_smul`, `SymplecticGeometry.flatLiftT_smul`), and give the
+sections `SymplecticGeometry.flatSectionS` and `SymplecticGeometry.flatSectionT`. These are smooth
+(`SymplecticGeometry.contMDiff_flatSectionS`, `SymplecticGeometry.contMDiff_flatSectionT`), by
+`IsQuotientCoveringMap.contMDiff_section_associatedCore_iff` for the square map, a local
+diffeomorphism (`SymplecticGeometry.ClosedConnectedOrientedSurface.isLocalDiffeomorph_npow_torus`).
+The section `s` vanishes nowhere (`SymplecticGeometry.flatSectionS_ne_zero`): where
+`Im w₁ = Im w₂ = 0`, both `w₁` and `w₂` are `±1`, and so is `Re (w₁ w₂)`. Normalized for the
+fixed Euclidean fibre metric, it gives the smooth unit section `ŝ = s / ‖s‖` of the flat sphere
+bundle, `SymplecticGeometry.flatSphereBundle.unitSection`
+(`SymplecticGeometry.flatSphereBundle.contMDiff_unitSection`), smooth since the inclusion of the
+sphere bundle into the total space is a smooth embedding (Tau Ceti's
+`TauCeti.isSmoothEmbedding_coe_sphereBundle`).
 
 ## The pull-back to a surface
 
@@ -275,6 +295,180 @@ theorem hasStructureGroup_atlas : atlas.HasStructureGroup diffPlus :=
   SymplecticGeometry.Bundle.hasStructureGroup_unitVectorsAtlas flatVectorBundleCore.Fiber
     (fun b q _ ↦ norm_trivializationAt_snd b q) fun _ _ _ ↦
       det_coordChangeL_trivializationAt_flatVectorBundleCore
+
+end flatSphereBundle
+
+/-! ### The sections `s` and `t` of the flat bundle and the unit section -/
+
+/-- The `kleinFourRep`-equivariant function `w ↦ (Im w₁, Im w₂, Re (w₁ w₂))` on `Circle × Circle`
+of the section `flatSectionS` of the flat rank-three bundle. -/
+noncomputable def flatLiftS (w : Circle × Circle) : EuclideanSpace ℝ (Fin 3) :=
+  !₂[(w.1 : ℂ).im, (w.2 : ℂ).im, ((w.1 : ℂ) * w.2).re]
+
+/-- The `kleinFourRep`-equivariant function `w ↦ (Re w₁, Re w₂, 0)` on `Circle × Circle` of the
+section `flatSectionT` of the flat rank-three bundle. -/
+noncomputable def flatLiftT (w : Circle × Circle) : EuclideanSpace ℝ (Fin 3) :=
+  !₂[(w.1 : ℂ).re, (w.2 : ℂ).re, 0]
+
+/-- `flatLiftS w` is `(Im w₁, Im w₂, Re (w₁ w₂))`. -/
+theorem flatLiftS_def (w : Circle × Circle) :
+    flatLiftS w = !₂[(w.1 : ℂ).im, (w.2 : ℂ).im, ((w.1 : ℂ) * w.2).re] :=
+  (rfl)
+
+/-- `flatLiftT w` is `(Re w₁, Re w₂, 0)`. -/
+theorem flatLiftT_def (w : Circle × Circle) :
+    flatLiftT w = !₂[(w.1 : ℂ).re, (w.2 : ℂ).re, 0] :=
+  (rfl)
+
+/-- `flatLiftS` is equivariant for the action of `K` on `Circle × Circle` and `kleinFourRep`. -/
+theorem flatLiftS_smul (k : K) (w : Circle × Circle) :
+    flatLiftS (k • w) =
+      (kleinFourRep k : EuclideanSpace ℝ (Fin 3) →L[ℝ] EuclideanSpace ℝ (Fin 3)) (flatLiftS w) := by
+  have h₁ := im_coe_fst_eq_zero k
+  have h₂ := im_coe_snd_eq_zero k
+  ext i
+  rw [kleinFourRep_apply, Submonoid.smul_def, smul_eq_mul]
+  fin_cases i <;> simp [flatLiftS_def, Complex.mul_re, Complex.mul_im, h₁, h₂]; ring
+
+/-- `flatLiftT` is equivariant for the action of `K` on `Circle × Circle` and `kleinFourRep`. -/
+theorem flatLiftT_smul (k : K) (w : Circle × Circle) :
+    flatLiftT (k • w) =
+      (kleinFourRep k : EuclideanSpace ℝ (Fin 3) →L[ℝ] EuclideanSpace ℝ (Fin 3)) (flatLiftT w) := by
+  have h₁ := im_coe_fst_eq_zero k
+  have h₂ := im_coe_snd_eq_zero k
+  ext i
+  rw [kleinFourRep_apply, Submonoid.smul_def, smul_eq_mul]
+  fin_cases i <;> simp [flatLiftT_def, Complex.mul_re, h₁, h₂]
+
+/-- `flatLiftS` vanishes nowhere: where `Im w₁ = Im w₂ = 0`, the coordinates `w₁, w₂` are `±1`,
+and so is `Re (w₁ w₂)`. -/
+theorem flatLiftS_ne_zero (w : Circle × Circle) : flatLiftS w ≠ 0 := by
+  intro h
+  have h₁ : (w.1 : ℂ).im = 0 := by simpa [flatLiftS_def] using congrArg (· 0) h
+  have h₂ : (w.2 : ℂ).im = 0 := by simpa [flatLiftS_def] using congrArg (· 1) h
+  have h₃ : ((w.1 : ℂ) * w.2).re = 0 := by simpa [flatLiftS_def] using congrArg (· 2) h
+  have hn₁ := Complex.normSq_apply (w.1 : ℂ)
+  have hn₂ := Complex.normSq_apply (w.2 : ℂ)
+  rw [Circle.normSq_coe, h₁] at hn₁
+  rw [Circle.normSq_coe, h₂] at hn₂
+  rw [Complex.mul_re, h₁, zero_mul, sub_zero] at h₃
+  rcases mul_eq_zero.1 h₃ with h | h <;> simp [h] at hn₁ hn₂
+
+/-- `flatLiftS` is smooth on the torus. -/
+theorem contMDiff_flatLiftS :
+    ContMDiff (M := torus) (𝓡 2) 𝓘(ℝ, EuclideanSpace ℝ (Fin 3)) ∞ flatLiftS := by
+  refine ContDiff.contMDiff (f := fun z : ℂ × ℂ ↦ !₂[z.1.im, z.2.im, (z.1 * z.2).re]) ?_
+    |>.comp contMDiff_coe_prod_torus
+  rw [contDiff_euclidean]
+  intro i
+  fin_cases i
+  · exact Complex.imCLM.contDiff.comp contDiff_fst
+  · exact Complex.imCLM.contDiff.comp contDiff_snd
+  · exact Complex.reCLM.contDiff.comp (contDiff_fst.mul contDiff_snd)
+
+/-- `flatLiftT` is smooth on the torus. -/
+theorem contMDiff_flatLiftT :
+    ContMDiff (M := torus) (𝓡 2) 𝓘(ℝ, EuclideanSpace ℝ (Fin 3)) ∞ flatLiftT := by
+  refine ContDiff.contMDiff (f := fun z : ℂ × ℂ ↦ !₂[z.1.re, z.2.re, (0 : ℝ)]) ?_
+    |>.comp contMDiff_coe_prod_torus
+  rw [contDiff_euclidean]
+  intro i
+  fin_cases i
+  · exact Complex.reCLM.contDiff.comp contDiff_fst
+  · exact Complex.reCLM.contDiff.comp contDiff_snd
+  · exact contDiff_const
+
+/-- The section `s` of the flat rank-three bundle whose equivariant function on `Circle × Circle`
+is `flatLiftS`, `w ↦ (Im w₁, Im w₂, Re (w₁ w₂))`. -/
+noncomputable def flatSectionS : ∀ x, flatVectorBundleCore.Fiber x :=
+  ((isQuotientCoveringMap_npow_torus 2).associatedSectionEquiv kleinFourRep).symm
+    ⟨flatLiftS, flatLiftS_smul⟩
+
+/-- The section `t` of the flat rank-three bundle whose equivariant function on `Circle × Circle`
+is `flatLiftT`, `w ↦ (Re w₁, Re w₂, 0)`. -/
+noncomputable def flatSectionT : ∀ x, flatVectorBundleCore.Fiber x :=
+  ((isQuotientCoveringMap_npow_torus 2).associatedSectionEquiv kleinFourRep).symm
+    ⟨flatLiftT, flatLiftT_smul⟩
+
+/-- The equivariant function of `flatSectionS` is `flatLiftS`. -/
+@[simp]
+theorem associatedSectionEquiv_flatSectionS :
+    ((isQuotientCoveringMap_npow_torus 2).associatedSectionEquiv kleinFourRep flatSectionS :
+      Circle × Circle → EuclideanSpace ℝ (Fin 3)) = flatLiftS := by
+  rw [flatSectionS, Equiv.apply_symm_apply]
+
+/-- The equivariant function of `flatSectionT` is `flatLiftT`. -/
+@[simp]
+theorem associatedSectionEquiv_flatSectionT :
+    ((isQuotientCoveringMap_npow_torus 2).associatedSectionEquiv kleinFourRep flatSectionT :
+      Circle × Circle → EuclideanSpace ℝ (Fin 3)) = flatLiftT := by
+  rw [flatSectionT, Equiv.apply_symm_apply]
+
+/-- The section `flatSectionS` is smooth. -/
+theorem contMDiff_flatSectionS :
+    ContMDiff (𝓡 2) ((𝓡 2).prod 𝓘(ℝ, EuclideanSpace ℝ (Fin 3))) ∞
+      fun x ↦ TotalSpace.mk' (EuclideanSpace ℝ (Fin 3)) x (flatSectionS x) := by
+  -- The cover `Circle × Circle` carries the charts of the torus.
+  let : ChartedSpace (EuclideanSpace ℝ (Fin 2)) (Circle × Circle) :=
+    (inferInstance : ChartedSpace (EuclideanSpace ℝ (Fin 2)) torus)
+  rw [(isQuotientCoveringMap_npow_torus 2).contMDiff_section_associatedCore_iff kleinFourRep
+    (isLocalDiffeomorph_npow_torus two_ne_zero) le_rfl, associatedSectionEquiv_flatSectionS]
+  exact contMDiff_flatLiftS
+
+/-- The section `flatSectionT` is smooth. -/
+theorem contMDiff_flatSectionT :
+    ContMDiff (𝓡 2) ((𝓡 2).prod 𝓘(ℝ, EuclideanSpace ℝ (Fin 3))) ∞
+      fun x ↦ TotalSpace.mk' (EuclideanSpace ℝ (Fin 3)) x (flatSectionT x) := by
+  -- The cover `Circle × Circle` carries the charts of the torus.
+  let : ChartedSpace (EuclideanSpace ℝ (Fin 2)) (Circle × Circle) :=
+    (inferInstance : ChartedSpace (EuclideanSpace ℝ (Fin 2)) torus)
+  rw [(isQuotientCoveringMap_npow_torus 2).contMDiff_section_associatedCore_iff kleinFourRep
+    (isLocalDiffeomorph_npow_torus two_ne_zero) le_rfl, associatedSectionEquiv_flatSectionT]
+  exact contMDiff_flatLiftT
+
+/-- The section `flatSectionS` vanishes nowhere. -/
+theorem flatSectionS_ne_zero (x : torus) : flatSectionS x ≠ 0 := by
+  obtain ⟨w, rfl⟩ := (isQuotientCoveringMap_npow_torus 2).surjective x
+  have h := (isQuotientCoveringMap_npow_torus 2).associatedSectionEquiv_apply_eq_zero_iff
+    kleinFourRep flatSectionS w
+  rw [associatedSectionEquiv_flatSectionS] at h
+  exact fun h₀ ↦ flatLiftS_ne_zero w (h.2 h₀)
+
+namespace flatSphereBundle
+
+/-- The unit section `ŝ = s / ‖s‖` of the flat sphere bundle, for the Euclidean fibre metric of
+the flat rank-three bundle. -/
+noncomputable def unitSection (x : torus) : flatSphereBundle :=
+  ⟨⟨x, ‖flatSectionS x‖⁻¹ • flatSectionS x⟩, norm_smul_inv_norm (𝕜 := ℝ) (flatSectionS_ne_zero x)⟩
+
+/-- The unit section at `x` is `‖s x‖⁻¹ • s x` in the fibre over `x`. -/
+theorem unitSection_def (x : torus) :
+    unitSection x = ⟨⟨x, ‖flatSectionS x‖⁻¹ • flatSectionS x⟩,
+      norm_smul_inv_norm (𝕜 := ℝ) (flatSectionS_ne_zero x)⟩ :=
+  (rfl)
+
+/-- The unit section is a section of the flat sphere bundle. -/
+@[simp]
+theorem proj_unitSection (x : torus) : proj (unitSection x) = x :=
+  (rfl)
+
+/-- The unit section of the flat sphere bundle is smooth. -/
+theorem contMDiff_unitSection :
+    ContMDiff (𝓡 2)
+      𝓘(ℝ, Fin (finrank ℝ (EuclideanSpace ℝ (Fin 2) × EuclideanSpace ℝ (Fin 3)) - 1) → ℝ) ∞
+      unitSection := by
+  -- The charts of `flatSphereBundle` are those of the unit vectors as a regular level set.
+  let := sphereBundleChartedSpace (F := EuclideanSpace ℝ (Fin 3)) (V := flatVectorBundleCore.Fiber)
+    (contMDiff_const (I := 𝓡 2) (c := (1 : ℝ))) (n := ∞) (by simp) fun _ ↦ one_pos
+  exact (isSmoothEmbedding_coe_sphereBundle (F := EuclideanSpace ℝ (Fin 3))
+    (V := flatVectorBundleCore.Fiber) (contMDiff_const (I := 𝓡 2) (c := (1 : ℝ))) (n := ∞)
+    (by simp) fun _ ↦ one_pos).contMDiff_iff_comp.2
+      (contMDiff_flatSectionS.inv_norm_smul_bundle flatSectionS_ne_zero)
+
+/-- The vertical Chern number of `SymplecticGeometry.verticalChernNumber` is defined for the unit
+section of the flat sphere bundle. -/
+noncomputable example : ℤ :=
+  verticalChernNumber isContMDiff_atlas hasStructureGroup_atlas unitSection contMDiff_unitSection
 
 end flatSphereBundle
 
