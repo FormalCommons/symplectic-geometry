@@ -367,9 +367,11 @@ theorem contMDiff_unitSectionVerticalEquiv
     (contMDiff_unitSection f) (val_unitSection f) hW hD |>.comp hΦ).congr fun v ↦ ?_
   rw [unitSectionVerticalEquiv_def, ContinuousLinearEquiv.trans_apply,
     ContinuousLinearEquiv.trans_apply]
-  -- What is left is that `unitSectionOrthogonalEquiv`, the identity, sends `v.snd` to the
-  -- vector `v.snd` of the subbundle, which holds by definition.
-  rfl
+  -- What is left is that `unitSectionOrthogonalEquiv` sends `v.snd` to the vector `v.snd` of
+  -- the subbundle, which `coe_unitSectionOrthogonalEquiv_apply` gives.
+  rw [Function.comp_apply]
+  exact congrArg _ (congrArg _ (congrArg _
+    (Subtype.ext (coe_unitSectionOrthogonalEquiv_apply f v.proj v.snd))))
 
 section ChernNumber
 
