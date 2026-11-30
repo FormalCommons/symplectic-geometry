@@ -6,6 +6,8 @@ Authors: The FormalCommons contributors
 module
 
 public import TauCeti.Geometry.Manifold.VectorBundle.ComplementarySubbundle
+public import TauCeti.Geometry.Manifold.VectorBundle.Section.Linearization
+import TauCeti.Geometry.Manifold.MFDeriv.ContinuousLinearMap
 
 /-!
 # Images, sums and reindexing of smooth subbundles
@@ -25,6 +27,17 @@ keep such frames:
   (`TauCeti.HasLocalContMDiffSubbundleFrames.sup` and, with frames indexed by `Fin (r + s)`,
   `TauCeti.HasLocalContMDiffSubbundleFrames.sup_fin`): a frame of `V` followed by one of `W` is a
   frame of the sum.
+
+It also shows that, at a zero `x` of a section `σ` of `V` along a map `b`, the linearization of
+`σ` read as a section of `E` (Tau Ceti's `TauCeti.sectionLinearization`) is the linearization of
+`σ` followed by the inclusion `V (b x) → E (b x)`
+(`TauCeti.HasLocalContMDiffSubbundleFrames.sectionLinearization_coe_of_eq_zero`). In the
+preferred trivializations, the inclusion is the local frame of `V` read in the trivialization of
+`E` (Tau Ceti's `TauCeti.IsSubbundleFrameOn.trivOperator`), a family of linear maps that is
+continuous at `b x`, and Tau Ceti's `TauCeti.mvfderiv_eq_comp_of_eventuallyEq_clm_apply`
+differentiates such a product at a zero of its second factor. So the linearization of `σ` is
+surjective exactly when the ambient one has range `V (b x)`
+(`TauCeti.HasLocalContMDiffSubbundleFrames.surjective_sectionLinearization_iff_range_eq`).
 
 ## References
 
@@ -157,6 +170,120 @@ theorem contMDiff_totalSpace_projection_of_isCompl
     (hV.contMDiff_totalSpace_projectionOnto_of_isCompl hW hVW)
 
 end IsCompl
+
+section Linearization
+
+variable {𝕜 𝕜' : Type*} [NontriviallyNormedField 𝕜] [NontriviallyNormedField 𝕜']
+  [IsRCLikeNormedField 𝕜'] [NormedAlgebra 𝕜 𝕜']
+  {EB : Type*} [NormedAddCommGroup EB] [NormedSpace 𝕜 EB]
+  {HB : Type*} [TopologicalSpace HB] {IB : ModelWithCorners 𝕜 EB HB}
+  {B : Type*} [TopologicalSpace B] [ChartedSpace HB B] {n : ℕ∞ω}
+  {F : Type*} [NormedAddCommGroup F] [NormedSpace 𝕜 F] [NormedSpace 𝕜' F] [IsScalarTower 𝕜 𝕜' F]
+  {E : B → Type*} [∀ x, AddCommGroup (E x)] [∀ x, Module 𝕜' (E x)] [∀ x, Module 𝕜 (E x)]
+  [∀ x, IsScalarTower 𝕜 𝕜' (E x)]
+  [TopologicalSpace (TotalSpace F E)] [∀ x, TopologicalSpace (E x)]
+  [FiberBundle F E] [VectorBundle 𝕜' F E] [VectorBundle 𝕜 F E]
+  {ι : Type*} [Fintype ι] {V : Π x, Submodule 𝕜' (E x)}
+  {EM : Type*} [NormedAddCommGroup EM] [NormedSpace 𝕜 EM]
+  {HM : Type*} [TopologicalSpace HM] {IM : ModelWithCorners 𝕜 EM HM}
+  {M : Type*} [TopologicalSpace M] [ChartedSpace HM M] {b : M → B}
+
+/-- **The linearization of a section of a smooth subbundle, read in the ambient bundle.** Let `V`
+be a family of `𝕜'`-subspaces of the fibres of `E` with `C^n` local frames, with the structures
+`hV.fiberBundle` and `hV.vectorBundle`. Let `σ` be a section of `V` along a map `b` continuous at
+`x`, vanishing at `x`, whose fibre coordinate in the preferred trivialization of `V` at `b x` is
+differentiable at `x`. Then the linearization at `x` of `σ`, read as a section of `E`, is the
+linearization of `σ` followed by the inclusion of `V (b x)` into `E (b x)`. -/
+theorem sectionLinearization_coe_of_eq_zero (hV : HasLocalContMDiffSubbundleFrames IB n F ι V)
+    {σ : ∀ y, V (b y)} {x : M} (hb : ContinuousAt b x) :
+    letI := subbundleTopology F (F' := ι → 𝕜') V
+    letI := hV.fiberBundle
+    letI := hV.vectorBundle
+    letI := VectorBundle.restrictScalars 𝕜 𝕜' (ι → 𝕜') fun x ↦ V x
+    MDifferentiableAt IM 𝓘(𝕜, ι → 𝕜')
+        (fun y ↦ (trivializationAt (ι → 𝕜') (fun z ↦ V z) (b x) ⟨b y, σ y⟩).2) x →
+      σ x = 0 →
+      sectionLinearization (F := F) IM b (fun y ↦ (σ y : E (b y))) x =
+        ((V (b x)).subtypeL.restrictScalars 𝕜).comp
+          (sectionLinearization (F := ι → 𝕜') (E := fun z ↦ V z) IM b σ x) := by
+  let := subbundleTopology F (F' := ι → 𝕜') V
+  let := hV.fiberBundle
+  let := hV.vectorBundle
+  let := VectorBundle.restrictScalars 𝕜 𝕜' (ι → 𝕜') fun x ↦ V x
+  intro hσ hσx
+  set eV := trivializationAt (ι → 𝕜') (fun z ↦ V z) (b x)
+  set eE := trivializationAt F E (b x)
+  have hxV : b x ∈ eV.baseSet := FiberBundle.mem_baseSet_trivializationAt' (b x)
+  have hxE : b x ∈ eE.baseSet := FiberBundle.mem_baseSet_trivializationAt' (b x)
+  -- The preferred trivialization of `V` at `b x` is that of a `C^n` local frame `Y` on `U`.
+  obtain ⟨U, hU, Y, hY, hYn, hYe⟩ := (mem_trivializationAtlas_fiberBundle_iff hV eV).mp
+    (FiberBundle.trivialization_mem_atlas (ι → 𝕜') (fun z ↦ V z) (b x))
+  have hxU : b x ∈ U := by
+    rw [← IsSubbundleFrameOn.trivialization_baseSet hY hU, hYe]
+    exact hxV
+  -- The frame read in `eE`, as a family of `𝕜`-linear operators, is continuous at `x`, and
+  -- applied to the coordinates of `σ` in `eV` it gives the coordinates of `σ` in `eE`.
+  let A : M → (ι → 𝕜') →L[𝕜] F := fun y ↦
+    (IsSubbundleFrameOn.trivOperator 𝕜' F Y (b x) (b y)).restrictScalars 𝕜
+  have hA : ContinuousAt A x :=
+    (ContinuousLinearMap.restrictScalarsIsometry 𝕜' (ι → 𝕜') F 𝕜 𝕜).continuous.continuousAt.comp
+      ((IsSubbundleFrameOn.continuousAt_trivOperator fun i ↦
+        ((hYn i).continuousOn.continuousAt (hU.mem_nhds hxU))).comp hb)
+  have hcoord (y : M) (hy : b y ∈ U ∩ eE.baseSet) (v : V (b y)) :
+      A y (eV ⟨b y, v⟩).2 = (eE ⟨b y, (v : E (b y))⟩).2 := by
+    rw [← hYe, IsSubbundleFrameOn.trivialization_apply hY hU (p := ⟨b y, v⟩) hy.1]
+    simp only [A, ContinuousLinearMap.coe_restrictScalars']
+    rw [IsSubbundleFrameOn.trivOperator_apply hy.2, ← hY.coe_basis_equivFun_symm hy.1,
+      LinearEquiv.symm_apply_apply]
+  have hσ0 : (eV ⟨b x, σ x⟩).2 = 0 := by
+    rw [hσx]
+    exact congrArg Prod.snd (eV.zeroSection 𝕜' hxV)
+  rw [sectionLinearization_def, sectionLinearization_def,
+    mvfderiv_eq_comp_of_eventuallyEq_clm_apply
+      (Filter.eventually_of_mem (hb.preimage_mem_nhds ((hU.inter eE.open_baseSet).mem_nhds
+        ⟨hxU, hxE⟩)) fun y hy ↦ hcoord y hy (σ y)) hA hσ hσ0]
+  -- At `b x`, the frame read in `eE` and sent back by `eE` is the inclusion of `V (b x)`.
+  refine ContinuousLinearMap.ext fun w ↦ ?_
+  simp only [ContinuousLinearMap.comp_apply, ContinuousLinearMap.coe_restrictScalars',
+    Submodule.subtypeL_apply]
+  rw [Trivialization.symmL_apply _ hxE, Trivialization.symmL_apply _ hxV]
+  generalize mvfderiv IM (fun y ↦ (eV ⟨b y, σ y⟩).2) x w = d
+  obtain ⟨v, rfl⟩ : ∃ v, (eV ⟨b x, v⟩).2 = d :=
+    ⟨_, congrArg Prod.snd (eV.apply_mk_symm hxV d)⟩
+  rw [eV.symm_apply_apply_mk hxV, hcoord x ⟨hxU, hxE⟩, eE.symm_apply_apply_mk hxE]
+
+/-- **Surjectivity of the linearization of a section of a smooth subbundle, read in the ambient
+bundle.** Under the hypotheses of `sectionLinearization_coe_of_eq_zero`, the linearization of `σ`
+at `x` is surjective exactly when the range of the linearization of `σ` read as a section of `E`
+is the fibre `V (b x)`. -/
+theorem surjective_sectionLinearization_iff_range_eq
+    (hV : HasLocalContMDiffSubbundleFrames IB n F ι V) {σ : ∀ y, V (b y)} {x : M}
+    (hb : ContinuousAt b x) :
+    letI := subbundleTopology F (F' := ι → 𝕜') V
+    letI := hV.fiberBundle
+    letI := hV.vectorBundle
+    letI := VectorBundle.restrictScalars 𝕜 𝕜' (ι → 𝕜') fun x ↦ V x
+    MDifferentiableAt IM 𝓘(𝕜, ι → 𝕜')
+        (fun y ↦ (trivializationAt (ι → 𝕜') (fun z ↦ V z) (b x) ⟨b y, σ y⟩).2) x →
+      σ x = 0 →
+      (Function.Surjective
+          (sectionLinearization (F := ι → 𝕜') (E := fun z ↦ V z) IM b σ x) ↔
+        (sectionLinearization (F := F) IM b (fun y ↦ (σ y : E (b y))) x).range =
+          (V (b x)).restrictScalars 𝕜) := by
+  let := subbundleTopology F (F' := ι → 𝕜') V
+  let := hV.fiberBundle
+  let := hV.vectorBundle
+  let := VectorBundle.restrictScalars 𝕜 𝕜' (ι → 𝕜') fun x ↦ V x
+  intro hσ hσx
+  rw [hV.sectionLinearization_coe_of_eq_zero hb hσ hσx, ContinuousLinearMap.toLinearMap_comp,
+    LinearMap.range_comp, ← ContinuousLinearMap.coe_coe, ← LinearMap.range_eq_top]
+  have hV' : (V (b x)).restrictScalars 𝕜 =
+      Submodule.map ((V (b x)).subtypeL.restrictScalars 𝕜 : V (b x) →ₗ[𝕜] E (b x)) ⊤ := by
+    ext v
+    simp
+  rw [hV', (Submodule.map_injective_of_injective Subtype.val_injective).eq_iff]
+
+end Linearization
 
 end TauCeti.HasLocalContMDiffSubbundleFrames
 
