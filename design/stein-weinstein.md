@@ -627,7 +627,7 @@ containing `ι '' closedBall 0 1`:
     equal to `max (χ₁ r) (χ₂ r)` on `Icc r₁ r₂` off `O`, with
     `0 ≤ iteratedDeriv 2 χ r` wherever both `χᵢ` have it; no transversality
     of the crossings is needed. Condition (4.3) passes to
-    `smoothedMax δ (χ₁ r) (χ₂ r)` (`Analysis/SpecialFunctions/SmoothedMax.lean`),
+    `smoothedMax δ (χ₁ r) (χ₂ r)` (`Analysis/SpecialFunctions/SmoothedMax/Basic.lean`),
     whose value is at least each `χᵢ r` and whose slope is a convex
     combination of theirs; for (4.4) the book makes the second
     derivative large near each crossing by a quadratic bridge, and the
@@ -1053,7 +1053,7 @@ containing `ι '' closedBall 0 1`:
 
       Lemma 4.23 (`isConvexShapeAt_struweShape_two`) is not used here.
     - What this needs elsewhere: in
-      `Analysis/SpecialFunctions/SmoothedMax.lean`,
+      `Analysis/SpecialFunctions/SmoothedMax/`,
       `smoothedAbs_eq_mul_smoothedAbs_one`
       (`smoothedAbs δ t = δ * smoothedAbs 1 (t / δ)` for `δ ≠ 0`: both
       sides have derivative `smoothedSign δ t`, as
@@ -1085,7 +1085,7 @@ containing `ι '' closedBall 0 1`:
     `eventually_isConvexShapeAt_sqrtAddLeaf`, with the proof of
     `eventually_isConvexShapeAt_sqrtSubLeaf` rewritten through the estimate
     (about 300 lines); (2) the rescalings and the monotonicity in the
-    width above, in `SmoothedMax.lean` and `SpecialShape.lean` (about
+    width above, in `SmoothedMax/` and `SpecialShape.lean` (about
     150 lines), independent of (1); (3) in `Surround/CutoffLeaf.lean`,
     `struweSwitchLeaf` and `exists_isConvexShapeAt_struweSwitchLeaf`
     (about 350 lines), after (1) and (2).
