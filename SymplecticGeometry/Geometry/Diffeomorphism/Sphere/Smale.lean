@@ -7,22 +7,16 @@ module
 
 public import TauCeti.Geometry.Diffeomorphism.Congr
 public import TauCeti.Geometry.Diffeomorphism.Sphere
-public import TauCeti.Geometry.Manifold.DifferentialForm.Pullback.Smooth
-public import TauCeti.Geometry.Manifold.Instances.OnePoint.FubiniStudy
 public import TauCeti.Geometry.Manifold.Instances.OnePoint.Sphere
-public import TauCeti.Geometry.Manifold.Orientation.Sphere
 public import Mathlib.AlgebraicTopology.FundamentalGroupoid.FundamentalGroup
 public import Mathlib.Topology.Homotopy.Equiv
 public import SymplecticGeometry.Geometry.Diffeomorphism.Sphere.Trivialization
 public import SymplecticGeometry.Geometry.Diffeomorphism.OrthogonalSphere
 import SymplecticGeometry.Geometry.Diffeomorphism.Orientation
 import SymplecticGeometry.Geometry.Manifold.Diffeomorph.Basic
-import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Pullback.Smooth
-import SymplecticGeometry.Geometry.Manifold.Instances.OnePoint
 import TauCeti.AlgebraicTopology.FundamentalGroup.HomotopyEquiv
 import TauCeti.AlgebraicTopology.FundamentalGroup.Homeomorph
 import TauCeti.Topology.Algebra.CliffordAlgebra.Spin.UniversalCover
-import TauCeti.Geometry.Manifold.DifferentialForm.Pullback.Stabilizer
 import TauCeti.Topology.Homotopy.DeformationRetract
 import TauCeti.Topology.Homotopy.HomotopyEquiv
 import TauCeti.Topology.Algebra.Group.ClosedSubgroup
@@ -44,16 +38,6 @@ homotopy that keeps every rotation fixed.
   values are the round sphere coordinates `OnePoint.sphereCoords`
   (`SymplecticGeometry.coe_roundSphereDiffeomorph_apply`, from Tau Ceti's
   `OnePoint.diffeomorphSphere_sphereCoordsIsometry_apply`).
-* `SymplecticGeometry.mpullback_roundSphereDiffeomorph_sphereVolumeForm`: it pulls the
-  outward-normal area form of `S²` back to `4π` times the Fubini–Study form
-  `OnePoint.fubiniStudyForm` (`SymplecticGeometry.mpullback_diffeomorphSphere_sphereVolumeForm`).
-  So conjugation by it matches the diffeomorphisms of `S²` that preserve the area form with those
-  of the Riemann sphere that preserve the Fubini–Study form
-  (`SymplecticGeometry.diffCongr_symm_mem_diffeomorphStabilizer_fubiniStudyForm_iff`), and
-  rotations, which preserve the area form
-  (`TauCeti.range_specialOrthogonalToDiffSphere_le_diffeomorphStabilizer`), become
-  diffeomorphisms of the Riemann sphere preserving the Fubini–Study form
-  (`SymplecticGeometry.diffCongr_symm_specialOrthogonalToDiffSphere_mem_diffeomorphStabilizer`).
 * `SymplecticGeometry.roundDiffPlus`: the diffeomorphisms of `S²` that preserve the outward-normal
   orientation `Orientation.sphereOrientation` of the standard orientation of `ℝ³` at every point.
 * `SymplecticGeometry.map_diffPlus_diffCongr`: conjugation by `roundSphereDiffeomorph` maps
@@ -151,40 +135,6 @@ theorem coe_roundSphereDiffeomorph_apply (x : OnePoint ℂ) :
     (roundSphereDiffeomorph x : EuclideanSpace ℝ (Fin 3)) =
       WithLp.toLp 2 (OnePoint.sphereCoords x) := by
   rw [roundSphereDiffeomorph_apply, OnePoint.coe_homeomorphSphere]
-
-/-- `roundSphereDiffeomorph` pulls the outward-normal area form `vol(x, ·, ·)` of the unit sphere
-of `ℝ³`, for the standard orientation, back to `4π` times the Fubini–Study form of the Riemann
-sphere. -/
-theorem mpullback_roundSphereDiffeomorph_sphereVolumeForm :
-    SmoothForm.mpullback roundSphereDiffeomorph roundSphereDiffeomorph.contMDiff
-        (EuclideanSpace.basisFun (Fin 3) ℝ).toBasis.orientation.sphereVolumeForm =
-      (4 * Real.pi) • OnePoint.fubiniStudyForm := by
-  rw [SmoothForm.mpullback_congr _ ((OnePoint.diffeomorphSphere
-      (OnePoint.homeomorphSphere OnePoint.infty) OnePoint.sphereCoordsIsometry).contMDiff.of_le
-        le_top) (by rw [roundSphereDiffeomorph, Diffeomorph.coe_ofLE])]
-  exact mpullback_diffeomorphSphere_sphereVolumeForm
-
-/-- Conjugation by the inverse of `roundSphereDiffeomorph` carries a diffeomorphism of the unit
-sphere of `ℝ³` to one of the Riemann sphere that preserves the Fubini–Study form exactly when the
-first preserves the outward-normal area form of the sphere. -/
-theorem diffCongr_symm_mem_diffeomorphStabilizer_fubiniStudyForm_iff
-    {φ : Diff (𝓡 2) (sphere (0 : EuclideanSpace ℝ (Fin 3)) 1) ∞} :
-    (Diffeomorph.diffCongr roundSphereDiffeomorph).symm φ ∈
-        SmoothForm.diffeomorphStabilizer OnePoint.fubiniStudyForm ↔
-      φ ∈ SmoothForm.diffeomorphStabilizer
-        (EuclideanSpace.basisFun (Fin 3) ℝ).toBasis.orientation.sphereVolumeForm := by
-  rw [← SmoothForm.diffeomorphStabilizer_smul (by positivity : 4 * Real.pi ≠ 0),
-    ← Diffeomorph.diffCongr_mem_diffeomorphStabilizer_iff roundSphereDiffeomorph
-      mpullback_roundSphereDiffeomorph_sphereVolumeForm, MulEquiv.apply_symm_apply]
-
-/-- A rotation of `ℝ³`, restricted to the unit sphere and read on the Riemann sphere through
-`roundSphereDiffeomorph`, preserves the Fubini–Study form. -/
-theorem diffCongr_symm_specialOrthogonalToDiffSphere_mem_diffeomorphStabilizer
-    (k : specialOrthogonalGroup (Fin 3) ℝ) :
-    (Diffeomorph.diffCongr roundSphereDiffeomorph).symm (specialOrthogonalToDiffSphere 2 ∞ k) ∈
-      SmoothForm.diffeomorphStabilizer OnePoint.fubiniStudyForm :=
-  diffCongr_symm_mem_diffeomorphStabilizer_fubiniStudyForm_iff.2
-    (range_specialOrthogonalToDiffSphere_le_diffeomorphStabilizer _ ⟨k, rfl⟩)
 
 /-- The group `Diff⁺(S²)` of the round sphere: the smooth diffeomorphisms of the unit sphere of
 `ℝ³` that preserve, at every point, the outward-normal orientation of the standard orientation of

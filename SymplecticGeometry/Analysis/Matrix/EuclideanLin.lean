@@ -25,8 +25,6 @@ of its inverse.
   `UnitaryGroup.toLinearIsometryEquiv A` is `Matrix.toEuclideanCLM A`;
   `Matrix.UnitaryGroup.coe_toLinearIsometryEquiv_symm`: that of its inverse is
   `Matrix.toEuclideanCLM (star A)`.
-* `Matrix.UnitaryGroup.det_toLinearEquiv_toLinearIsometryEquiv`: its linear equivalence has the
-  determinant of `A`.
 -/
 
 public section
@@ -62,15 +60,6 @@ theorem UnitaryGroup.coe_toLinearIsometryEquiv_symm (A : unitaryGroup ι 𝕜) :
   simp only [ContinuousLinearEquiv.coe_coe, LinearIsometryEquiv.coe_toContinuousLinearEquiv]
   rw [← UnitaryGroup.toLinearIsometryEquiv_inv_apply, UnitaryGroup.toLinearIsometryEquiv_apply,
     UnitaryGroup.inv_val, ← ofLp_toEuclideanCLM, WithLp.toLp_ofLp]
-
-/-- The linear equivalence of the linear isometry equivalence of a unitary matrix `A`, read as a
-linear map, has the determinant of `A`. -/
-theorem UnitaryGroup.det_toLinearEquiv_toLinearIsometryEquiv (A : unitaryGroup ι 𝕜) :
-    LinearMap.det ((UnitaryGroup.toLinearIsometryEquiv A).toLinearEquiv :
-        EuclideanSpace 𝕜 ι →ₗ[𝕜] EuclideanSpace 𝕜 ι) =
-      (A : Matrix ι ι 𝕜).det := by
-  rw [← UnitaryGroup.det_toLinearIsometryEquiv]
-  exact congrArg LinearMap.det (LinearMap.ext fun _ ↦ by simp)
 
 end Matrix
 

@@ -12,6 +12,7 @@ public import TauCeti.Geometry.Symplectic.Manifold.AlmostComplex.Pullback
 public import TauCeti.Analysis.Matrix.Polar.SpecialLinear
 public import TauCeti.Geometry.Diffeomorphism.Topology
 public import TauCeti.Geometry.Manifold.Instances.OnePoint.PSLAction
+public import TauCeti.Geometry.Manifold.Instances.OnePoint.Rotation
 public import SymplecticGeometry.Geometry.Diffeomorphism.Sphere.ComplexStructure
 public import SymplecticGeometry.Geometry.Manifold.Algebra.SMul
 import Mathlib.Analysis.Complex.Polynomial.Basic
@@ -62,6 +63,9 @@ as a topological group, and deformation retracts it onto the rotations.
 * `SymplecticGeometry.continuous_mobiusHom` and `SymplecticGeometry.isEmbedding_mobiusHom`:
   `mobiusHom` is a topological embedding.
 * `SymplecticGeometry.rotationSubgroup_le_mobiusSubgroup`: rotations are Möbius transformations.
+* `SymplecticGeometry.rotationSubgroup_le_diffeomorphStabilizer_fubiniStudyForm`: they preserve
+  the Fubini–Study form, by Tau Ceti's
+  `OnePoint.mpullback_smul_fubiniStudyForm_eq_self_iff_mem_range_toPSL`.
 
 A diffeomorphism with `φ^* i = i` and its inverse are holomorphic
 (`TauCeti.SmoothAlmostComplexStructure.pullback_ofComplexManifold_eq_iff`), so `φ` is a
@@ -300,6 +304,16 @@ theorem mem_rotationSubgroup_iff {φ : TauCeti.Diff 𝓘(ℝ, ℂ) (OnePoint ℂ
 /-- The rotations are Möbius transformations. -/
 theorem rotationSubgroup_le_mobiusSubgroup : rotationSubgroup ≤ mobiusSubgroup :=
   mobiusSubgroup_eq_range ▸ Subgroup.map_le_range _ _
+
+/-- The rotations preserve the Fubini–Study form `OnePoint.fubiniStudyForm` of the Riemann
+sphere. -/
+theorem rotationSubgroup_le_diffeomorphStabilizer_fubiniStudyForm :
+    rotationSubgroup ≤ SmoothForm.diffeomorphStabilizer OnePoint.fubiniStudyForm := by
+  rw [rotationSubgroup_def]
+  rintro _ ⟨g, hg, rfl⟩
+  rw [SmoothForm.mem_diffeomorphStabilizer, SmoothForm.mpullback_congr _ (contMDiff_const_smul g)
+    (coe_mobiusHom g)]
+  exact (OnePoint.mpullback_smul_fubiniStudyForm_eq_self_iff_mem_range_toPSL g).2 hg
 
 /-- An element of `mobiusSubgroup` is a rotation exactly when its preimage under `mobiusEquiv`
 lies in `PSU(2)`. -/
