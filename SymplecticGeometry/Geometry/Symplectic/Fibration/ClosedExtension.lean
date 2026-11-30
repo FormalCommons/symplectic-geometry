@@ -24,17 +24,25 @@ along `A` (`TauCeti.MapFiber.Atlas.RestrictsTo`). This file compares closed exte
 classes on `M`: the class of a closed extension pulls back to the class of `σ` along every fibre
 inclusion `j_{e,b} : v ↦ e⁻¹ (b, v)` of a chart `e` of `A`, and, conversely, a class with this
 property is the class of a closed extension. Over a connected base it is enough to ask this of one
-fibre inclusion. This is the cohomological condition of Thurston's construction of symplectic
-forms on symplectic fibrations: step 1 of the proof, which needs neither compactness nor a form on
-the base.
+fibre inclusion. A class that every fibre inclusion sends to the class of `σ` restricts to it,
+in the sense of `TauCeti.MapFiber.Atlas.ClassRestrictsTo`. This is the cohomological condition
+of Thurston's construction of symplectic forms on symplectic fibrations: step 1 of the proof,
+which needs neither compactness nor a form on the base.
+
+## Main definitions
+
+* `TauCeti.MapFiber.Atlas.ClassRestrictsTo`: a de Rham class on `M` restricts to a de Rham class
+  `c` on `F` if every fibre inclusion of a chart of the atlas sends it to `c`.
 
 ## Main results
 
 * `TauCeti.MapFiber.Atlas.map_eq_of_restricts`: the map on de Rham cohomology induced by each fibre
   inclusion of the atlas sends the class of a closed extension of the fibre forms to the class of
-  `σ`.
-* `TauCeti.MapFiber.Atlas.forall_map_eq_of_map_eq`: for a smooth atlas whose coordinate changes
-  preserve a closed form `σ`, over a preconnected base, a class that one fibre inclusion sends to
+  `σ`. In terms of `ClassRestrictsTo`, this is
+  `TauCeti.MapFiber.Atlas.RestrictsTo.classRestrictsTo`.
+* `TauCeti.MapFiber.Atlas.classRestrictsTo_of_map_eq`: for a smooth atlas whose coordinate
+  changes preserve a closed form `σ`, over a preconnected base, a class that one fibre
+  inclusion sends to
   the class of `σ` is sent there by every fibre inclusion of the atlas. The proof changes charts
   with `Bundle.Trivialization.map_fiberInclusionMap_eq_of_mem_diffeomorphStabilizer` and moves
   along the base with `Bundle.Trivialization.eventually_map_fiberInclusionMap_eq`.
@@ -45,7 +53,7 @@ the base.
   `x ↦ (e x).2` differ by an exact form. Contracting `U` deforms the inclusion of `W` into the
   fibre coordinate followed by a fibre inclusion, and homotopy invariance of de Rham cohomology
   concludes. This is the local step of the construction of a closed extension with a given class.
-* `TauCeti.MapFiber.Atlas.exists_isClosed_restricts_of_map_eq`: for a smooth atlas whose
+* `TauCeti.MapFiber.Atlas.exists_isClosed_restricts_of_classRestrictsTo`: for a smooth atlas whose
   coordinate changes preserve a closed form `σ` of positive degree, over a Hausdorff σ-compact
   base of finite dimension, a class that every fibre inclusion sends to the class of `σ` is the
   class of a closed extension. Write the class as `[τ₀]`, cover the base by smoothly contractible
@@ -86,7 +94,27 @@ variable {EB : Type*} [NormedAddCommGroup EB] [NormedSpace ℝ EB] {HB : Type*}
 
 section Restricts
 
-variable [IsManifold IF 2 F] {σ : SmoothForm IF F ℝ k} {τ : SmoothForm IM M ℝ k}
+variable [IsManifold IF 2 F]
+
+/-- **Classes that restrict to a fibre class.** For a smooth atlas `A` of `proj`, a de Rham class
+`a` on `M` restricts to a de Rham class `c` on the model fibre `F` if, for every chart
+`A.trivAt b` and every point `b'` of its base set, the map on de Rham cohomology induced by the
+fibre inclusion `v ↦ (A.trivAt b)⁻¹ (b', v)` sends `a` to `c`. This is the cohomological
+counterpart of `TauCeti.MapFiber.Atlas.RestrictsTo` for forms. -/
+def ClassRestrictsTo (hA : A.IsContMDiff ∞ IB IF IM) (c : deRhamCohomology IF F k)
+    (a : deRhamCohomology IM M k) : Prop :=
+  ∀ b b' (hb' : b' ∈ (A.trivAt b).baseSet),
+    deRhamCohomology.map ((A.trivAt b).fiberInclusionMap hb')
+        ((A.trivAt b).contMDiff_fiberInclusionMap (hA.contMDiffOn_trivAt_symm b) hb') k a = c
+
+theorem classRestrictsTo_def (hA : A.IsContMDiff ∞ IB IF IM) (c : deRhamCohomology IF F k)
+    (a : deRhamCohomology IM M k) :
+    A.ClassRestrictsTo hA c a ↔ ∀ b b' (hb' : b' ∈ (A.trivAt b).baseSet),
+      deRhamCohomology.map ((A.trivAt b).fiberInclusionMap hb')
+          ((A.trivAt b).contMDiff_fiberInclusionMap (hA.contMDiffOn_trivAt_symm b) hb') k a = c :=
+  (Iff.rfl)
+
+variable {σ : SmoothForm IF F ℝ k} {τ : SmoothForm IM M ℝ k}
 
 /-- **Classes of closed extensions of the fibre forms.** Let `τ` be a closed form on `M` that
 restricts to `σ` along a smooth atlas `A`. For every chart `A.trivAt b` and every point `b'` of
@@ -102,6 +130,24 @@ theorem map_eq_of_restricts (hA : A.IsContMDiff ∞ IB IF IM) (hτ : A.Restricts
         ⟨σ, (haveI : Nonempty B := ⟨b⟩; hτ.isClosed hA hτc).mem_closedForms⟩ :=
   deRhamCohomology.map_mk_eq_mk_of_mpullback_eq _ (hτ.mpullback_fiberInclusionMap_eq hA hb')
 
+/-- **The class of a closed extension restricts to the fibre class.** If a closed form `τ` on `M`
+restricts to a closed form `σ` along a smooth atlas `A`, then the class of `τ` restricts to the
+class of `σ`. -/
+theorem RestrictsTo.classRestrictsTo (hA : A.IsContMDiff ∞ IB IF IM) (hτ : A.RestrictsTo σ τ)
+    (hσ : σ.IsClosed) (hτc : τ.IsClosed) :
+    A.ClassRestrictsTo hA (deRhamCohomology.mk IF k ⟨σ, hσ.mem_closedForms⟩)
+      (deRhamCohomology.mk IM k ⟨τ, hτc.mem_closedForms⟩) :=
+  (classRestrictsTo_def ..).2 fun _ _ hb' ↦ map_eq_of_restricts hA hτ hτc hb'
+
+/-- If a de Rham class `a` on `M` restricts to `c` along a smooth atlas `A`, then the fibre
+inclusion of the chart `A.trivAt b` at any point `b'` of its base set sends `a` to `c`. -/
+theorem ClassRestrictsTo.map_eq {hA : A.IsContMDiff ∞ IB IF IM} {c : deRhamCohomology IF F k}
+    {a : deRhamCohomology IM M k} (h : A.ClassRestrictsTo hA c a) {b b' : B}
+    (hb' : b' ∈ (A.trivAt b).baseSet) :
+    deRhamCohomology.map ((A.trivAt b).fiberInclusionMap hb')
+        ((A.trivAt b).contMDiff_fiberInclusionMap (hA.contMDiffOn_trivAt_symm b) hb') k a = c :=
+  (classRestrictsTo_def ..).1 h b b' hb'
+
 end Restricts
 
 section Connected
@@ -111,18 +157,16 @@ variable [IsManifold IF ∞ F] {σ : SmoothForm IF F ℝ k}
 /-- **One fibre inclusion is enough.** Let `A` be a smooth atlas, over a smooth preconnected
 base, whose coordinate changes preserve a closed form `σ` on the fibre. If the fibre inclusion
 `v ↦ (A.trivAt b₀)⁻¹ (b₀', v)` of one chart over one point sends a class `a` on `M` to the class
-of `σ`, then so does every fibre inclusion `v ↦ (A.trivAt b)⁻¹ (b', v)` of the atlas. -/
-theorem forall_map_eq_of_map_eq [IsManifold IB ∞ B] [PreconnectedSpace B]
+of `σ`, then `a` restricts to the class of `σ`: every fibre inclusion
+`v ↦ (A.trivAt b)⁻¹ (b', v)` of the atlas sends it there. -/
+theorem classRestrictsTo_of_map_eq [IsManifold IB ∞ B] [PreconnectedSpace B]
     (hA : A.IsContMDiff ∞ IB IF IM) (hH : A.HasStructureGroup (SmoothForm.diffeomorphStabilizer σ))
     (hσ : σ.IsClosed) {a : deRhamCohomology IM M k} {b₀ b₀' : B}
     (hb₀' : b₀' ∈ (A.trivAt b₀).baseSet)
     (h : deRhamCohomology.map ((A.trivAt b₀).fiberInclusionMap hb₀')
         ((A.trivAt b₀).contMDiff_fiberInclusionMap (hA.contMDiffOn_trivAt_symm b₀) hb₀') k a =
-      deRhamCohomology.mk IF k ⟨σ, hσ.mem_closedForms⟩)
-    {b b' : B} (hb' : b' ∈ (A.trivAt b).baseSet) :
-    deRhamCohomology.map ((A.trivAt b).fiberInclusionMap hb')
-        ((A.trivAt b).contMDiff_fiberInclusionMap (hA.contMDiffOn_trivAt_symm b) hb') k a =
-      deRhamCohomology.mk IF k ⟨σ, hσ.mem_closedForms⟩ := by
+      deRhamCohomology.mk IF k ⟨σ, hσ.mem_closedForms⟩) :
+    A.ClassRestrictsTo hA (deRhamCohomology.mk IF k ⟨σ, hσ.mem_closedForms⟩) a := by
   -- `P x`: every fibre inclusion of the atlas over `x` sends `a` to the class of `σ`.
   let P : B → Prop := fun x ↦ ∀ c (hx : x ∈ (A.trivAt c).baseSet),
     deRhamCohomology.map ((A.trivAt c).fiberInclusionMap hx)
@@ -145,7 +189,7 @@ theorem forall_map_eq_of_map_eq [IsManifold IB ∞ B] [PreconnectedSpace B]
       exact hPy x hy
     · rw [hyx]
       exact hPx x _
-  exact (hloc.apply_eq_of_preconnectedSpace b₀' b' ▸ hP b₀ b₀' hb₀' h) b hb'
+  exact fun b b' hb' ↦ (hloc.apply_eq_of_preconnectedSpace b₀' b' ▸ hP b₀ b₀' hb₀' h) b hb'
 
 end Connected
 
@@ -234,17 +278,13 @@ variable {EB : Type*} [NormedAddCommGroup EB] [NormedSpace ℝ EB] {HB : Type*}
 Hausdorff, σ-compact base modelled on a finite-dimensional space, whose coordinate changes
 preserve a closed form `σ` of positive degree on the fibre. If a de Rham class `a` on `M` is sent
 to the class of `σ` by the fibre inclusion `v ↦ (A.trivAt b)⁻¹ (b', v)` of every chart over every
-point of its base set, then `a` is the class of a closed form `τ` that restricts to `σ` along
-`A`. -/
-theorem exists_isClosed_restricts_of_map_eq [IsManifold IB ∞ B] [FiniteDimensional ℝ EB]
-    [T2Space B] [SigmaCompactSpace B] (hA : A.IsContMDiff ∞ IB IF IM)
+point of its base set (`ClassRestrictsTo`), then `a` is the class of a closed form `τ` that
+restricts to `σ` along `A`. -/
+theorem exists_isClosed_restricts_of_classRestrictsTo [IsManifold IB ∞ B]
+    [FiniteDimensional ℝ EB] [T2Space B] [SigmaCompactSpace B] (hA : A.IsContMDiff ∞ IB IF IM)
     (hH : A.HasStructureGroup (SmoothForm.diffeomorphStabilizer σ)) (hσ : σ.IsClosed)
     {a : deRhamCohomology IM M (k + 1)}
-    (h : ∀ b b' (hb' : b' ∈ (A.trivAt b).baseSet),
-      deRhamCohomology.map ((A.trivAt b).fiberInclusionMap hb')
-          ((A.trivAt b).contMDiff_fiberInclusionMap (hA.contMDiffOn_trivAt_symm b) hb') (k + 1)
-          a =
-        deRhamCohomology.mk IF (k + 1) ⟨σ, hσ.mem_closedForms⟩) :
+    (h : A.ClassRestrictsTo hA (deRhamCohomology.mk IF (k + 1) ⟨σ, hσ.mem_closedForms⟩) a) :
     ∃ τ : SmoothForm IM M ℝ (k + 1), ∃ hτ : τ.IsClosed, A.RestrictsTo σ τ ∧
       deRhamCohomology.mk IM (k + 1) ⟨τ, hτ.mem_closedForms⟩ = a := by
   obtain ⟨⟨τ₀, hτ₀⟩, rfl⟩ := deRhamCohomology.mk_surjective IM (k + 1) a
@@ -264,7 +304,7 @@ theorem exists_isClosed_restricts_of_map_eq [IsManifold IB ∞ B] [FiniteDimensi
   -- Over `U b`, it differs from `τ₀` by the derivative of a form `η b`.
   have hex := fun b ↦ (A.trivAt b).mpullback_snd_sub_mem_exactForms_of_map_eq
     (hA.isContMDiff_trivAt b) (hUe b) (hUc b) (W := W b)
-    subset_rfl hσ hτ₀c (hbU b) (h b b _)
+    subset_rfl hσ hτ₀c (hbU b) (h.map_eq _)
   simp only [exactForms_succ, LinearMap.mem_range] at hex
   choose η hη using hex
   let Λ : SmoothForm IM M ℝ k := ⟨ρ.glueForms proj W fun b ↦ (η b).val,
@@ -302,20 +342,18 @@ theorem exists_isClosed_restricts_of_map_eq [IsManifold IB ∞ B] [FiniteDimensi
 /-- **Existence of closed extensions.** For a smooth atlas `A` of `proj`, over a Hausdorff,
 σ-compact base modelled on a finite-dimensional space, whose coordinate changes preserve a closed
 form `σ` of positive degree on the fibre, some closed form on `M` restricts to `σ` along `A` if
-and only if some de Rham class on `M` is sent to the class of `σ` by the fibre inclusion of
-every chart over every point of its base set. -/
+and only if some de Rham class on `M` restricts to the class of `σ`: the fibre inclusion of
+every chart over every point of its base set sends it there. -/
 theorem exists_isClosed_restricts_iff [IsManifold IB ∞ B] [FiniteDimensional ℝ EB]
     [T2Space B] [SigmaCompactSpace B] (hA : A.IsContMDiff ∞ IB IF IM)
     (hH : A.HasStructureGroup (SmoothForm.diffeomorphStabilizer σ)) (hσ : σ.IsClosed) :
     (∃ τ : SmoothForm IM M ℝ (k + 1), τ.IsClosed ∧ A.RestrictsTo σ τ) ↔
-      ∃ a : deRhamCohomology IM M (k + 1), ∀ b b' (hb' : b' ∈ (A.trivAt b).baseSet),
-        deRhamCohomology.map ((A.trivAt b).fiberInclusionMap hb')
-            ((A.trivAt b).contMDiff_fiberInclusionMap (hA.contMDiffOn_trivAt_symm b) hb') (k + 1)
-            a =
-          deRhamCohomology.mk IF (k + 1) ⟨σ, hσ.mem_closedForms⟩ := by
-  refine ⟨fun ⟨τ, hτc, hτ⟩ ↦ ⟨_, fun b b' hb' ↦ map_eq_of_restricts hA hτ hτc hb'⟩,
+      ∃ a : deRhamCohomology IM M (k + 1),
+        A.ClassRestrictsTo hA (deRhamCohomology.mk IF (k + 1) ⟨σ, hσ.mem_closedForms⟩) a := by
+  refine ⟨fun ⟨τ, hτc, hτ⟩ ↦
+    ⟨_, hτ.classRestrictsTo hA hσ hτc⟩,
     fun ⟨a, ha⟩ ↦ ?_⟩
-  obtain ⟨τ, hτc, hτ, -⟩ := exists_isClosed_restricts_of_map_eq hA hH hσ ha
+  obtain ⟨τ, hτc, hτ, -⟩ := exists_isClosed_restricts_of_classRestrictsTo hA hH hσ ha
   exact ⟨τ, hτc, hτ⟩
 
 end TauCeti.MapFiber.Atlas
