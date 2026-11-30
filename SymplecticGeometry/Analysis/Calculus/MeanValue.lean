@@ -13,6 +13,7 @@ import Mathlib.Analysis.Calculus.FDeriv.CompCLM
 import Mathlib.Analysis.Calculus.MeanValue
 import Mathlib.Analysis.Normed.Operator.Bilinear
 import TauCeti.Analysis.Calculus.FDeriv.Remainder
+import TauCeti.Analysis.Calculus.IteratedFDeriv.Basic
 import TauCeti.Topology.Compactness.Normed
 
 /-!
@@ -265,11 +266,8 @@ theorem Convex.norm_fderiv_sub_le_of_norm_iteratedFDeriv_two_le {f : E → F} {s
     {x y : E} (hs : Convex ℝ s) (hf : ∀ z ∈ s, ContDiffAt ℝ 2 f z)
     (hA : ∀ z ∈ s, ‖iteratedFDeriv ℝ 2 f z‖ ≤ A) (hx : x ∈ s) (hy : y ∈ s) :
     ‖fderiv ℝ f y - fderiv ℝ f x‖ ≤ A * ‖y - x‖ := by
-  have h (z : E) :
-      iteratedFDeriv ℝ 1 f z = (continuousMultilinearCurryFin1 ℝ E F).symm (fderiv ℝ f z) := by
-    ext m
-    simp
-  simpa only [h, ← LinearIsometryEquiv.map_sub, LinearIsometryEquiv.norm_map] using
+  simpa only [TauCeti.fderiv_eq_continuousMultilinearCurryFin1_comp, Function.comp_apply,
+    ← LinearIsometryEquiv.map_sub, LinearIsometryEquiv.norm_map] using
     hs.norm_iteratedFDeriv_sub_le_of_norm_iteratedFDeriv_succ_le (k := 1) hf hA hx hy
 
 namespace SymplecticGeometry
