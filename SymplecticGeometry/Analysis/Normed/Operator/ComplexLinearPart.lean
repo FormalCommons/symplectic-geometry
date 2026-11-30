@@ -99,8 +99,11 @@ satisfies `A ∘L J = i • A`
 With this `J'`, both parts have closed formulas: `½ (F - i • F ∘L J)` for the linear one and
 `½ (F + i • F ∘L J)` for the antilinear one
 (`TauCeti.complexLinearPartContinuousLinearMap_smulIEquiv_eq`,
-`TauCeti.complexAntilinearPartContinuousLinearMap_smulIEquiv_eq`), and both commute with
-complex scalars (`TauCeti.complexLinearPartContinuousLinearMap_smulIEquiv_complex_smul`,
+`TauCeti.complexAntilinearPartContinuousLinearMap_smulIEquiv_eq`); taking the linear part of a
+real-bilinear map in each argument in turn gives
+`¼ (H x y - i H (J x) y - i H x (J y) - H (J x) (J y))`
+(`TauCeti.complexLinearPartContinuousLinearMap_smulIEquiv_comp_apply_apply`). Both parts commute
+with complex scalars (`TauCeti.complexLinearPartContinuousLinearMap_smulIEquiv_complex_smul`,
 `TauCeti.complexAntilinearPartContinuousLinearMap_smulIEquiv_complex_smul`).
 For multiplication by `i` on complex normed spaces,
 `TauCeti.complexAntilinearPartContinuousLinearMap` is Tau Ceti's
@@ -762,6 +765,19 @@ theorem complexAntilinearPartContinuousLinearMap_smulIEquiv_eq (J : V →L[ℝ] 
       (2⁻¹ : ℝ) • (F + Complex.I • F ∘L J) := by
   ext v
   simp [complexAntilinearPart_apply, Complex.smulIEquiv_apply]
+
+/-- For multiplication by `i` on `V →L[ℝ] W` and on `W`, taking the continuous complex-linear part
+for `J` of a real-bilinear map `H` in its first argument and then of each `H x` in the second
+gives `¼ (H x y - i H (J x) y - i H x (J y) - H (J x) (J y))`. -/
+theorem complexLinearPartContinuousLinearMap_smulIEquiv_comp_apply_apply (J : V →L[ℝ] V)
+    (H : V →L[ℝ] V →L[ℝ] W) (x y : V) :
+    (complexLinearPartContinuousLinearMap J (Complex.smulIEquiv W : W →L[ℝ] W)).comp
+        (complexLinearPartContinuousLinearMap J
+          (Complex.smulIEquiv (V →L[ℝ] W) : (V →L[ℝ] W) →L[ℝ] _) H) x y =
+      (4⁻¹ : ℝ) • (H x y - Complex.I • H (J x) y - Complex.I • H x (J y) - H (J x) (J y)) := by
+  simp only [ContinuousLinearMap.comp_apply, complexLinearPartContinuousLinearMap_smulIEquiv_eq,
+    smul_apply, sub_apply, smul_sub, smul_smul, Complex.I_mul_I, map_smul, map_sub]
+  module
 
 /-- For multiplication by `i` on a complex normed space `W`, the continuous complex-linear
 part for `J` commutes with complex scalars: the part of `c • F` is `c •` the part of `F`. -/
