@@ -14,7 +14,7 @@ import SymplecticGeometry.Topology.VectorBundle.Pullback
 
 The coordinate changes of the atlas `SymplecticGeometry.Bundle.unitVectorsAtlas` of the flat
 sphere bundle `SymplecticGeometry.flatSphereBundle` over the torus are locally constant in the
-base point (`SymplecticGeometry.flatSphereBundle.eventuallyEq_coordChange_unitVectorsAtlas`), and
+base point (`SymplecticGeometry.flatSphereBundle.coordChangeLocallyConstant_unitVectorsAtlas`), and
 they preserve the Fubini–Study form `σ₀ = OnePoint.fubiniStudyForm`
 (`SymplecticGeometry.flatSphereBundle.hasStructureGroup_fubiniStudyForm_unitVectorsAtlas`), both
 in `SphereBundle/Flat.lean`. So `σ₀` descends to the flat sphere bundle: the form
@@ -90,12 +90,12 @@ noncomputable def fiberForm :
     SmoothForm 𝓘(ℝ, Fin (finrank ℝ (EuclideanSpace ℝ (Fin 2) × EuclideanSpace ℝ (Fin 3)) - 1) → ℝ)
       flatSphereBundle ℝ 2 :=
   descendForm isContMDiff_unitVectorsAtlas hasStructureGroup_fubiniStudyForm_unitVectorsAtlas
-    fun _ _ _ ↦ eventuallyEq_coordChange_unitVectorsAtlas
+    coordChangeLocallyConstant_unitVectorsAtlas
 
 theorem fiberForm_def :
     fiberForm = descendForm isContMDiff_unitVectorsAtlas
       hasStructureGroup_fubiniStudyForm_unitVectorsAtlas
-      fun _ _ _ ↦ eventuallyEq_coordChange_unitVectorsAtlas :=
+      coordChangeLocallyConstant_unitVectorsAtlas :=
   (rfl)
 
 /-- Every chart of `unitVectorsAtlas` reads the fibre form `Θ` on its source as the pull-back of
@@ -157,12 +157,12 @@ noncomputable def fiberForm :
       (pullback f) ℝ 2 :=
   descendForm (isContMDiff_unitVectorsAtlas f)
     (hasStructureGroup_fubiniStudyForm_unitVectorsAtlas f)
-    fun _ _ _ ↦ eventuallyEq_coordChange_unitVectorsAtlas f
+    (coordChangeLocallyConstant_unitVectorsAtlas f)
 
 theorem fiberForm_def :
     fiberForm f = descendForm (isContMDiff_unitVectorsAtlas f)
       (hasStructureGroup_fubiniStudyForm_unitVectorsAtlas f)
-      fun _ _ _ ↦ eventuallyEq_coordChange_unitVectorsAtlas f :=
+      (coordChangeLocallyConstant_unitVectorsAtlas f) :=
   (rfl)
 
 /-- Every chart of `unitVectorsAtlas` of the pull-back reads its fibre form on its source as the
@@ -220,7 +220,8 @@ theorem snd_trivAt_unitVectorsAtlas_lift {b : S} {q : pullback f}
       ((unitVectorsAtlas ((f : S → torus) *ᵖ flatVectorBundleCore.Fiber)).trivAt b).baseSet) :
     ((unitVectorsAtlas flatVectorBundleCore.Fiber).trivAt (f b) (lift f q)).2 =
       ((unitVectorsAtlas ((f : S → torus) *ᵖ flatVectorBundleCore.Fiber)).trivAt b q).2 := by
-  rw [Bundle.unitVectorsAtlas_trivAt_baseSet, VectorBundle.baseSet_trivializationAt_pullback,
+  rw [Bundle.unitVectorsAtlas_trivAt_baseSet] at hq
+  simp only [FiberBundle.pullback_trivializationAt', Trivialization.pullback_baseSet,
     Set.mem_preimage] at hq
   rw [Bundle.unitVectorsAtlas_trivAt, Bundle.unitVectorsAtlas_trivAt,
     Trivialization.transFiberHomeomorph_apply, Trivialization.transFiberHomeomorph_apply]
@@ -229,7 +230,8 @@ theorem snd_trivAt_unitVectorsAtlas_lift {b : S} {q : pullback f}
       (by rw [UnitVectors.proj_val, proj_lift]; exact hq)
       ((flatSphereBundle.norm_trivializationAt_snd _ _).trans (lift f q).norm_val),
     Trivialization.coe_unitVectors_apply_snd _ _
-      (by rw [UnitVectors.proj_val, VectorBundle.baseSet_trivializationAt_pullback]; exact hq)
+      (by simpa only [UnitVectors.proj_val, FiberBundle.pullback_trivializationAt',
+        Trivialization.pullback_baseSet, Set.mem_preimage] using hq)
       ((norm_trivializationAt_snd f _ _).trans q.norm_val),
     Pullback.trivializationAt_snd, lift_def]
   exact congrArg (fun z ↦ (trivializationAt _ _ (f b) z).2) (UnitVectors.val_mk _ _)

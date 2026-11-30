@@ -900,9 +900,7 @@ value at `x` is that of the pull-back of `σ` along the fibre coordinate of the 
 source (`descendForm_apply_eq_mpullback_snd_trivAt`). -/
 noncomputable def descendForm (hA : A.IsContMDiff ∞ IB IF IM)
     (hH : A.HasStructureGroup (SmoothForm.diffeomorphStabilizer σ))
-    (hloc : ∀ b b' x, x ∈ (A.trivAt b).baseSet → x ∈ (A.trivAt b').baseSet →
-      (fun y ↦ (A.trivAt b).coordChange (A.trivAt b') y) =ᶠ[nhds x]
-        fun _ ↦ (A.trivAt b).coordChange (A.trivAt b') x) :
+    (hloc : A.CoordChangeLocallyConstant) :
     SmoothForm IM M V k :=
   ⟨fun x ↦ TauCeti.mpullback IM IF (fun y ↦ (A.trivAt (proj x) y).2) σ.val x, by
     obtain ⟨ρ, hρ⟩ := A.exists_isSubordinate_baseSet_trivAt IB
@@ -914,9 +912,7 @@ noncomputable def descendForm (hA : A.IsContMDiff ∞ IB IF IM)
 
 variable {hA : A.IsContMDiff ∞ IB IF IM}
   {hH : A.HasStructureGroup (SmoothForm.diffeomorphStabilizer σ)}
-  {hloc : ∀ b b' x, x ∈ (A.trivAt b).baseSet → x ∈ (A.trivAt b').baseSet →
-    (fun y ↦ (A.trivAt b).coordChange (A.trivAt b') y) =ᶠ[nhds x]
-      fun _ ↦ (A.trivAt b).coordChange (A.trivAt b') x}
+  {hloc : A.CoordChangeLocallyConstant}
 
 theorem descendForm_def :
     (descendForm hA hH hloc).val =
@@ -966,9 +962,7 @@ end General
 
 variable {hA : A.IsContMDiff ∞ IB IF IM}
   {hH : A.HasStructureGroup (SmoothForm.diffeomorphStabilizer σ)}
-  {hloc : ∀ b b' x, x ∈ (A.trivAt b).baseSet → x ∈ (A.trivAt b').baseSet →
-    (fun y ↦ (A.trivAt b).coordChange (A.trivAt b') y) =ᶠ[nhds x]
-      fun _ ↦ (A.trivAt b).coordChange (A.trivAt b') x}
+  {hloc : A.CoordChangeLocallyConstant}
 
 /-- **The descended form of a form of square zero has square zero.** If `σ ∧ σ = 0`, then the
 descended form wedged with itself is zero. -/

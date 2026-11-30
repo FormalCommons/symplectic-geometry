@@ -71,7 +71,7 @@ Over each point, the determinant of the coordinate changes is
 `SymplecticGeometry.det_coordChangeL_trivializationAt_flatVectorBundleCore`. They are locally
 constant (`SymplecticGeometry.eventuallyEq_coordChangeL_trivializationAt_flatVectorBundleCore`), so
 those of the atlas are too, and these preserve `OnePoint.fubiniStudyForm` (in the namespace
-`SymplecticGeometry.flatSphereBundle`: `eventuallyEq_coordChange_unitVectorsAtlas`,
+`SymplecticGeometry.flatSphereBundle`: `coordChangeLocallyConstant_unitVectorsAtlas`,
 `hasStructureGroup_fubiniStudyForm_unitVectorsAtlas`).
 
 ## Two sections and the unit section
@@ -394,21 +394,15 @@ theorem hasStructureGroup_unitVectorsAtlas :
     (fun b q _ ↦ norm_trivializationAt_snd b q) fun _ _ _ ↦
       det_coordChangeL_trivializationAt_flatVectorBundleCore
 
-open SymplecticGeometry.Bundle (unitVectorsAtlas) in
-/-- The coordinate changes of the atlas `unitVectorsAtlas` of the flat sphere bundle are locally
-constant in the base point: they are the half-turns `kleinFourRep k`, read on the Riemann sphere,
-of the locally constant transitions of the flat bundle. -/
-theorem eventuallyEq_coordChange_unitVectorsAtlas {b b' x : torus}
-    (hx : x ∈ ((unitVectorsAtlas flatVectorBundleCore.Fiber).trivAt b).baseSet)
-    (hx' : x ∈ ((unitVectorsAtlas flatVectorBundleCore.Fiber).trivAt b').baseSet) :
-    (fun y ↦ ((unitVectorsAtlas flatVectorBundleCore.Fiber).trivAt b).coordChange
-        ((unitVectorsAtlas flatVectorBundleCore.Fiber).trivAt b') y) =ᶠ[nhds x]
-      fun _ ↦ ((unitVectorsAtlas flatVectorBundleCore.Fiber).trivAt b).coordChange
-        ((unitVectorsAtlas flatVectorBundleCore.Fiber).trivAt b') x := by
-  rw [SymplecticGeometry.Bundle.unitVectorsAtlas_trivAt_baseSet] at hx hx'
-  exact SymplecticGeometry.Bundle.eventuallyEq_coordChange_unitVectorsAtlas
-    (fun q _ ↦ norm_trivializationAt_snd b q) (fun q _ ↦ norm_trivializationAt_snd b' q) hx hx'
-    (eventuallyEq_coordChangeL_trivializationAt_flatVectorBundleCore hx hx')
+/-- The coordinate changes of the atlas `SymplecticGeometry.Bundle.unitVectorsAtlas` of the flat
+sphere bundle are locally constant in the base point: they are the half-turns `kleinFourRep k`,
+read on the Riemann sphere, of the locally constant transitions of the flat bundle. -/
+theorem coordChangeLocallyConstant_unitVectorsAtlas :
+    (SymplecticGeometry.Bundle.unitVectorsAtlas
+      flatVectorBundleCore.Fiber).CoordChangeLocallyConstant :=
+  SymplecticGeometry.Bundle.coordChangeLocallyConstant_unitVectorsAtlas _
+    (fun b q _ ↦ norm_trivializationAt_snd b q) fun _ _ _ ↦
+      eventuallyEq_coordChangeL_trivializationAt_flatVectorBundleCore
 
 /-- The coordinate changes of the atlas `SymplecticGeometry.Bundle.unitVectorsAtlas` of the flat
 sphere bundle preserve the Fubini–Study form `OnePoint.fubiniStudyForm`: they are half-turns of
@@ -1242,31 +1236,23 @@ theorem hasStructureGroup_fubiniStudyForm_unitVectorsAtlas :
       (SmoothForm.diffeomorphStabilizer OnePoint.fubiniStudyForm) :=
   SymplecticGeometry.Bundle.hasStructureGroup_fubiniStudyForm_unitVectorsAtlas _
     (fun x q _ ↦ norm_trivializationAt_snd f x q) fun b b' x hx hx' ↦ by
-      simp only [VectorBundle.baseSet_trivializationAt_pullback, Set.mem_preimage,
-        VectorBundle.coordChangeL_trivializationAt_pullback] at hx hx' ⊢
+      simp only [FiberBundle.pullback_trivializationAt', Trivialization.pullback_baseSet,
+        Set.mem_preimage] at hx hx'
+      rw [VectorBundle.coordChangeL_trivializationAt_pullback]
       exact det_coordChangeL_trivializationAt_flatVectorBundleCore hx hx'
 
 /-- The coordinate changes of the atlas `unitVectorsAtlas` of the pull-back of the flat sphere
 bundle are locally constant in the base point: over `y` they are those of the flat sphere bundle
 over `f y`. -/
-theorem eventuallyEq_coordChange_unitVectorsAtlas {b b' x : S}
-    (hx : x ∈ ((unitVectorsAtlas ((f : S → torus) *ᵖ flatVectorBundleCore.Fiber)).trivAt b).baseSet)
-    (hx' :
-      x ∈ ((unitVectorsAtlas ((f : S → torus) *ᵖ flatVectorBundleCore.Fiber)).trivAt b').baseSet) :
-    (fun y ↦ ((unitVectorsAtlas ((f : S → torus) *ᵖ flatVectorBundleCore.Fiber)).trivAt
-        b).coordChange
-          ((unitVectorsAtlas ((f : S → torus) *ᵖ flatVectorBundleCore.Fiber)).trivAt b') y)
-      =ᶠ[nhds x] fun _ ↦ ((unitVectorsAtlas ((f : S → torus) *ᵖ flatVectorBundleCore.Fiber)).trivAt
-        b).coordChange
-          ((unitVectorsAtlas ((f : S → torus) *ᵖ flatVectorBundleCore.Fiber)).trivAt b') x := by
-  rw [SymplecticGeometry.Bundle.unitVectorsAtlas_trivAt_baseSet] at hx hx'
-  refine SymplecticGeometry.Bundle.eventuallyEq_coordChange_unitVectorsAtlas
-    (fun q _ ↦ norm_trivializationAt_snd f b q) (fun q _ ↦ norm_trivializationAt_snd f b' q) hx hx'
-    ?_
-  simp only [VectorBundle.baseSet_trivializationAt_pullback, Set.mem_preimage,
-    VectorBundle.coordChangeL_trivializationAt_pullback] at hx hx' ⊢
-  exact (f.contMDiff.continuous.tendsto x).eventually
-    (eventuallyEq_coordChangeL_trivializationAt_flatVectorBundleCore hx hx')
+theorem coordChangeLocallyConstant_unitVectorsAtlas :
+    (unitVectorsAtlas ((f : S → torus) *ᵖ flatVectorBundleCore.Fiber)).CoordChangeLocallyConstant :=
+  SymplecticGeometry.Bundle.coordChangeLocallyConstant_unitVectorsAtlas _
+    (fun x q _ ↦ norm_trivializationAt_snd f x q) fun b b' x hx hx' ↦ by
+      simp only [FiberBundle.pullback_trivializationAt', Trivialization.pullback_baseSet,
+        Set.mem_preimage] at hx hx'
+      simp only [VectorBundle.coordChangeL_trivializationAt_pullback]
+      exact (f.contMDiff.continuous.tendsto x).eventually
+        (eventuallyEq_coordChangeL_trivializationAt_flatVectorBundleCore hx hx')
 
 /-- The vertical Chern number of `SymplecticGeometry.verticalChernNumber` is defined for the
 sections of the pull-back of the flat sphere bundle. -/
