@@ -108,6 +108,7 @@ theorem exists_forall_assembledCylinderLeaf_eq {ψ : ℝ → ℝ → ℝ}
     have := cylinderCurve_lt_sub_of_le_add (Q := Q) hw_Q hw_Qw hwδ hP hS hPa (hc _ hu')
       (hV _ hu') (show R ≤ R_p u + a by linarith [hRp _ hu'])
       (show R ≤ R_s u by linarith [hRp _ hu', hRs _ hu'])
+    rw [cylinderProfile_def] at this
     linarith [le_max_left δ (leafOverR ψ δ rₐ u₃' u R)]
 
 /-- **At the switch, the leaf is locally the curve or the lower form.** Let `0 < δ < r₀`,
@@ -224,14 +225,14 @@ theorem contDiffOn_assembledCylinderLeaf {ψ : ℝ → ℝ → ℝ}
   · -- Past the switch, the local forms.
     obtain ⟨U₁, U₂, hU₁, -, hU₁q, hU₂s, hcover⟩ :=
       exists_isOpen_smoothedMin_max_leafOverR_cover (n := ∞) (by simp) hδrₐ hη.le hw_Q hw_Qw
-        hwδ hP hS hPa hc hV hRs hq hconv htop hs hRa
+        hwδ hP hS hPa hc hV hRs (by simpa only [cylinderProfile_def] using hq) hconv htop hs hRa
     have hpast : ∀ᶠ x : ℝ × ℝ in 𝓝 p, u₀ + η < x.1 :=
       continuous_fst.continuousAt.eventually (lt_mem_nhds hgt)
     rcases hcover ⟨⟨hgt, hp⟩, mem_univ _⟩ with h₁ | h₂
     · refine hqp.congr_of_eventuallyEq ?_
       filter_upwards [hpast, hU₁.mem_nhds h₁] with x hx hxU
       rw [assembledCylinderLeaf_of_lt hx, cylinderProfile_def]
-      exact hU₁q x hxU
+      simpa only [cylinderProfile_def] using hU₁q x hxU
     · refine ((hU₂s p h₂).2.2.smoothedMin hqp w).congr_of_eventuallyEq ?_
       filter_upwards [hpast] with x hx
       rw [assembledCylinderLeaf_of_lt hx, cylinderProfile_def]

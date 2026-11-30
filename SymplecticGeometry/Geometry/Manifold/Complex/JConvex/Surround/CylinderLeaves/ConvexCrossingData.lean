@@ -147,6 +147,9 @@ theorem isConvexShapeOverRAt_smoothedMin_max_leafOverR_of_cylinderLeafData_of_me
       (((hP.of_le (by simp)).comp (contDiff_snd.sub contDiff_const)).add
         ((hS.of_le (by simp)).comp (contDiff_snd.sub contDiff_const)))
     exact h.comp (contDiff_const.prodMk contDiff_id)
+  rw [← cylinderProfile_def P S (fun u ↦ smoothedMax w_R (R₀ u) (ψ u (5 * δ / 4) - a))
+    fun u ↦ smoothedMax w_R (6 * (8 * (r₀ + 2 * δ)))
+      (smoothedMax w_R (R₀ u) (ψ u (5 * δ / 4) - a) + a + 6 * δ / 5)] at hq ⊢
   refine isConvexShapeOverRAt_smoothedMin_max_leafOverR_cylinderCurve_of_eq_smoothedMax
     (R_p := fun u ↦ smoothedMax w_R (R₀ u) (ψ u (5 * δ / 4) - a))
     (R_s := fun u ↦ smoothedMax w_R (6 * (8 * (r₀ + 2 * δ)))

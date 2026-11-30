@@ -238,7 +238,8 @@ theorem deriv_smoothedMin_max_leafOverR_nonneg_of_cylinderLeafData (hδ : 0 < δ
   have hm : -64 * δ ^ 2 + η / 2 ∈ Ioo (-64 * δ ^ 2) u_T := ⟨by linarith, by linarith⟩
   have hRp := contDiff_cylinderBendRadius hψ₁ hψ₂ hu₄.le hu₄₂ hR₀ hR₀eq hm
   have hRs := contDiff_cylinderSlopeStepRadius (C_L := C_L) (δ := δ) hRp
-  exact deriv_smoothedMin_max_leafOverR_nonneg (u₂ := u₂) (u₃' := u₃') (ψ := ψ)
+  simpa only [cylinderProfile_def] using
+    deriv_smoothedMin_max_leafOverR_nonneg (u₂ := u₂) (u₃' := u₃') (ψ := ψ)
     (by linarith : δ ≤ 5 * δ / 4) hη.le hw_Q hw_Qw hwδ (hc.of_le (by simp))
     (hV.of_le (by simp)) (hQ.of_le (by simp)) (hP.of_le (by simp)) (hS.of_le (by simp))
     (hRp.of_le (by simp)) (hRs.of_le (by simp))
@@ -291,7 +292,8 @@ theorem deriv_smoothedMin_max_leafOverR_left_neg_of_cylinderLeafData (hδ : 0 < 
     (monotoneOn_apply_of_cylinderLeafData hψ₁ (hψ₄ _ le_rfl) hu₄.le hu₄₂) hm.1.le
     (hR₀eq (Ioo_subset_Icc_self hm))
   have hRsm := monotone_cylinderSlopeStepRadius (C_L := C_L) (δ := δ) hRpm
-  exact deriv_smoothedMin_max_leafOverR_left_neg (u₂ := u₂) (u₃' := u₃') (ψ := ψ)
+  simpa only [cylinderProfile_def] using
+    deriv_smoothedMin_max_leafOverR_left_neg (u₂ := u₂) (u₃' := u₃') (ψ := ψ)
     (by linarith : δ ≤ 5 * δ / 4) hη.le hw_Q hw_Qw hwδ (hc.of_le (by simp))
     (hV.of_le (by simp)) (hQ.of_le (by simp)) (hP.of_le (by simp)) (hS.of_le (by simp))
     (hRp.of_le (by simp)) (hRs.of_le (by simp))

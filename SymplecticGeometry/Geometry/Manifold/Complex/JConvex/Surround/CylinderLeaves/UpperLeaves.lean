@@ -102,6 +102,7 @@ theorem sq_le_of_le_smoothedMin_max_leafOverR {w_Q w a : ℝ} (hw_Q : 0 < w_Q)
     have := smoothedMin_cylinderCurve_lt_sub_of_le_add (g := fun R ↦ max δ (leafOverR ψ δ rₐ u₃'
       u R)) (Q := Q) (c := c) (V := V) hw_Q hw_Qw hwδ hP hS hPa hc hV (hR.trans hR_a)
       ((hR.trans hR_a).trans hRs)
+    rw [cylinderProfile_def] at this
     linarith
   · refine sq_le_of_lt_apply_of_le_leafOverR hδ hψc hconv hrₐ hstd hR ?_
     exact (le_max_iff.1 (h.trans (smoothedMin_le_left hw _ _))).resolve_left (by linarith)
