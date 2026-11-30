@@ -78,8 +78,8 @@ The third result takes the threshold `ε = η₀ / 2` and applies the second twi
 pairs `s₀`, then, with a smaller bound `lam`, to the swapped pairs after the first pass, so that
 the first component is corrected as the numerator of the swap. The second correction has
 `2`-jet norm at most `lam`, so by
-`SymplecticGeometry.RescaledUnitaryCharts.abs_quotientDelCutQuantity_add_sub_le_jetNorm`, for a
-stability constant fixed between the two passes, it lowers the cut-off quantity of the first
+`SymplecticGeometry.RescaledUnitaryCharts.exists_abs_quotientDelCutQuantity_add_sub_le_jetNorm`,
+for a stability constant fixed between the two passes, it lowers the cut-off quantity of the first
 pass by at most half its lower bound. Both corrections have `1`-jet norm at most `η₀ / 2`, so
 `SymplecticGeometry.IsUniformlyTransversePair.add_of_jetNorm_le` and
 `SymplecticGeometry.IsUniformlyTransverse.sub_of_jetNorm_le` keep the conditions for the pair and
@@ -511,7 +511,7 @@ private theorem exists_isUniformlyTransverseQuotientDel_sub_fst [I.Boundaryless]
   set AH := D.isAsymptoticallyHolomorphic_def
   obtain ⟨B₁, hB₁⟩ := ((AH _).1 hs₁).2 2
   obtain ⟨B₂, hB₂⟩ := ((AH _).1 hs₁').2 2
-  obtain ⟨C, hC₀, hC⟩ := D.abs_quotientDelCutQuantity_add_sub_le_jetNorm hρ₀ hε (max B₁ B₂)
+  obtain ⟨C, hC₀, hC⟩ := D.exists_abs_quotientDelCutQuantity_add_sub_le_jetNorm hρ₀ hε (max B₁ B₂)
   refine ⟨C, hC₀, fun {η₁ η₂ lam t} ht htlam hClam hcut₁ hcut₂ ↦ ?_⟩
   rw [isUniformlyTransverseQuotientDel_def]
   filter_upwards [hcut₁, hcut₂, hB₁, hB₂, ((AH _).1 hs₁).1, ((AH _).1 hs₁').1, ((AH _).1 ht).1,
