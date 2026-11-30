@@ -14,7 +14,7 @@ import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.CylinderLea
 /-!
 # The cylinder leaves are smooth in `(u, R)` across `u₀ + η`
 
-A step of `exists_shapeFoliation_cylinder` (`Surround/ModelHandle.lean`). The leaf `u` is the
+A step of `exists_shapeFoliation_cylinder` (`Surround/ModelHandle/Basic.lean`). The leaf `u` is the
 smoothed minimum `ρ u R = smoothedMin w (ρ̂ u R) (q u R)` of the curve
 `q = cylinderCurve w_Q c V Q P_u` (`CylinderLeaves/Curve.lean`), with
 `P_u R = P (R - R_p u) + S (R - R_s u)`, and of `ρ̂ u`, which switches at `u₀ + η`: it is the

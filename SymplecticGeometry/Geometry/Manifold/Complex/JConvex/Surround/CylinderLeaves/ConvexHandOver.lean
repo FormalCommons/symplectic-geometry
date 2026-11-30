@@ -19,7 +19,7 @@ import SymplecticGeometry.Order.Monotone.Basic
 /-!
 # The leaves of the hand-over are convex shapes over `R`
 
-A step of `exists_shapeFoliation_cylinder` (`Surround/ModelHandle.lean`), for the leaves `u`
+A step of `exists_shapeFoliation_cylinder` (`Surround/ModelHandle/Basic.lean`), for the leaves `u`
 with `u₀ + η < u ≤ u_T`. The leaf is `ρ u R = smoothedMin w (g R) (q u R)`, where
 `q = cylinderCurve w_Q c V Q P_u` (`CylinderLeaves/Curve.lean`) is built with the profile
 `P_u R = P (R - R_p u) + S (R - R_s u)` (`CylinderLeaves/Profile.lean`), and `g` stands for

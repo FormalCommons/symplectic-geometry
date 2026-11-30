@@ -15,8 +15,8 @@ import TauCeti.Analysis.Calculus.FDeriv.Prod
 /-!
 # The surrounding family relabelled by `u = ℓ * |ℓ|`
 
-A step of `exists_shapeFoliation_cylinder` (`Surround/ModelHandle.lean`), which the book does not
-have. The family `χ` of `exists_convexShapeFamily_surround` (`Surround/SurroundFamily.lean`) has
+A step of `exists_shapeFoliation_cylinder` (`Surround/ModelHandle/Basic.lean`), which the book does
+not have. The family `χ` of `exists_convexShapeFamily_surround` (`Surround/SurroundFamily.lean`) has
 the standard leaf `√(64 r ² + ℓ |ℓ|)` at the label `ℓ`. Before it is smoothed, it is relabelled
 by `u = ℓ * |ℓ|`, so that the standard leaf of label `u` is `√(64 r ² + u)`: the relabelled
 family is `u ↦ χ (signedSqrt u)`, where `signedSqrt` (`Analysis/SpecialFunctions/SignedSqrt.lean`)

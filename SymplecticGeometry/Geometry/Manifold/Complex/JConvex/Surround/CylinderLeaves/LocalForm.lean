@@ -10,7 +10,7 @@ public import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.Cyli
 /-!
 # The local forms of the cylinder leaves past `u₀ + η`
 
-A step of `exists_shapeFoliation_cylinder` (`Surround/ModelHandle.lean`), for the leaves `u`
+A step of `exists_shapeFoliation_cylinder` (`Surround/ModelHandle/Basic.lean`), for the leaves `u`
 past `u₀ + η`. There the leaf is `ρ u = smoothedMin w (max δ (ψ̂ u)) (q u)`, with
 `ψ̂ u = leafOverR ψ δ rₐ u₃' u` (`CylinderLeaves/OverR.lean`) and the curve
 `q = cylinderCurve w_Q c V Q P_u` (`CylinderLeaves/Curve.lean`) with the profile

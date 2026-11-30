@@ -16,7 +16,7 @@ import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.CylinderLea
 /-!
 # The height of the bend at the top
 
-Two steps of `exists_shapeFoliation_cylinder` (`Surround/ModelHandle.lean`). The first is the
+Two steps of `exists_shapeFoliation_cylinder` (`Surround/ModelHandle/Basic.lean`). The first is the
 height that the leaves of `exists_convexShapeFamily_surround` (`Surround/SurroundFamily.lean`)
 gain between `δ` and `5 δ / 4`, from their slope clause. The second turns this, for the top leaf
 `χ 1`, into a lower bound on the height `ψ u rₐ` of the top leaves of the smoothed family `ψ` of

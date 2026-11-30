@@ -12,8 +12,8 @@ import SymplecticGeometry.Analysis.SpecialFunctions.Sqrt
 /-!
 # A bound on the slopes of the leaves over `R` away from the cylinder
 
-A step of `exists_shapeFoliation_cylinder` (`Surround/ModelHandle.lean`). Let `ψ` be a family of
-leaves that is `C¹` in `(u, r)` on `[u₀, u₂] × (rₐ, ∞)`, whose leaves are `i`-convex shapes on
+A step of `exists_shapeFoliation_cylinder` (`Surround/ModelHandle/Basic.lean`). Let `ψ` be a family
+of leaves that is `C¹` in `(u, r)` on `[u₀, u₂] × (rₐ, ∞)`, whose leaves are `i`-convex shapes on
 `(δ, ∞)` for `u ∈ [u₀, u₃']` and on `(rₐ, ∞)` for `u ∈ [u₀, u₂]`, and whose leaves are the
 standard ones `√(64 r² + u)` from a radius `γ` on. Read as curves over the height `R`
 (`leafOverR ψ δ rₐ u₃'`, `CylinderLeaves/OverR.lean`), the leaves `u ∈ [u₀, u₂]` then have

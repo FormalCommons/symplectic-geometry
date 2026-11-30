@@ -16,7 +16,7 @@ import SymplecticGeometry.Order.Monotone.Basic
 /-!
 # The assembled cylinder leaves are convex shapes over `R`
 
-A step of `exists_shapeFoliation_cylinder` (`Surround/ModelHandle.lean`). Write `u₀ = -64 δ²`,
+A step of `exists_shapeFoliation_cylinder` (`Surround/ModelHandle/Basic.lean`). Write `u₀ = -64 δ²`,
 `rₐ = 5 δ / 4` and `m = u₀ + η / 2`, and let the data satisfy the clauses of
 `eventually_exists_cylinderLeafData` (`CylinderLeaves/Data.lean`). The leaves of the cylinder
 are `ρ u R = smoothedMin w ρ̂ (q u R)`, where `ρ̂ = √(R ^ 2 - u) / 8` for `u ≤ u₀ + η` and

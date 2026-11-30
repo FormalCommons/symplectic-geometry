@@ -13,9 +13,9 @@ import SymplecticGeometry.Topology.Constructions.SumProd
 /-!
 # The smoothed family of leaves near the cylinder
 
-A step of `exists_shapeFoliation_cylinder` (`Surround/ModelHandle.lean`), which the book does not
-have. The glued family `gluedLeafFamily χ` (`CylinderLeaves/Glued.lean`) of a family `χ` as given
-by `exists_convexShapeFamily_surround` is smooth in `(u, r)` near the low leaves, past `u = 1`
+A step of `exists_shapeFoliation_cylinder` (`Surround/ModelHandle/Basic.lean`), which the book does
+not have. The glued family `gluedLeafFamily χ` (`CylinderLeaves/Glued.lean`) of a family `χ` as
+given by `exists_convexShapeFamily_surround` is smooth in `(u, r)` near the low leaves, past `u = 1`
 and where the leaves are standard, but not in between. This file smooths it once, by
 `exists_shapeFoliation_bounded_below` (`Surround/ShapeFoliation/Smoothing.lean`), on a rectangle
 `Q = [u₃, u₄] × [r₁, r₂]` with `-64 δ² < u₃ < -ℓ₃²`, `δ < r₁ < r₂`, `r₂` above the radius from
