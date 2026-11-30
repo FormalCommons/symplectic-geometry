@@ -33,10 +33,9 @@ theorem DifferentiableAt.hasDerivAt_slice_left_of_eventuallyEq {g : 𝕜 × E �
     {f : 𝕜 → E → F} {x : 𝕜 × E} (hg : DifferentiableAt 𝕜 g x)
     (hgf : g =ᶠ[𝓝 x] Function.uncurry f) :
     HasDerivAt (fun t ↦ g (t, x.2)) (deriv (fun t ↦ f t x.2) x.1) x.1 := by
-  have hc : Continuous fun t : 𝕜 ↦ (t, x.2) := by fun_prop
   have hd : DifferentiableAt 𝕜 (fun t ↦ g (t, x.2)) x.1 :=
     hg.comp x.1 (differentiableAt_id.prodMk (differentiableAt_const _))
   have hslice : (fun t ↦ g (t, x.2)) =ᶠ[𝓝 x.1] fun t ↦ f t x.2 :=
-    hgf.comp_tendsto (hc.tendsto' x.1 x rfl)
+    hgf.comp_tendsto ((Continuous.prodMk_left x.2).tendsto x.1)
   rw [← hslice.deriv_eq]
   exact hd.hasDerivAt
