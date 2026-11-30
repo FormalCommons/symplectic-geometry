@@ -156,7 +156,7 @@ theorem exists_contMDiff_homotopic_forall_ne (hdim : finrank ℝ EN < finrank �
   simp only [mem_compl_iff, mem_iUnion, not_exists] at hs
   -- The slices at `s`.
   let g : ι → C(N, M) := fun i ↦
-    ⟨fun x ↦ F i (x, s.val i), (hF i).continuous.comp (continuous_id.prodMk continuous_const)⟩
+    ⟨fun x ↦ F i (x, s.val i), (hF i).continuous.curry_left⟩
   refine ⟨g, fun i ↦ ⟨(hF i).comp (contMDiff_id.prodMk contMDiff_const), (hfg₀ i).trans ?_⟩,
     fun i j hij x hx ↦ ?_⟩
   · -- The slices along the segment from `0` to `s i`.

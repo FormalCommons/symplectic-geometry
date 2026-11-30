@@ -108,7 +108,7 @@ theorem continuous_totalSpaceMk_ofFrame {Φ : ∀ y, G ≃L[𝕜] E (f y)}
   -- The determinant of the frame is the wedge of its values on the basis of `G`.
   simp only [ofFrame_def]
   exact continuous_totalSpaceMk_ιMulti (continuous_of_continuous_frame hΦ) fun i ↦
-    hΦ.comp (continuous_id.prodMk continuous_const)
+    hΦ.curry_left
 
 end Chart
 

@@ -187,7 +187,7 @@ theorem _root_.ContMDiff.exists_contMDiff_family_comp_eventuallyEq
   have hqx : (q, x) ∈ T ×ˢ A := ⟨hq, hx⟩
   filter_upwards [isOpen_interior.mem_nhds (hAA' hx),
     (V.isOpen.preimage (Continuous.prodMk_right q)).mem_nhds (hTAV hqx),
-    ((hΦ₀.continuous.comp (Continuous.prodMk_right q)).tendsto x).eventually
+    (hΦ₀.continuous.curry_right.tendsto x).eventually
       (hχ1.filter_mono (nhds_le_nhdsSet (mem_image_of_mem Φ₀ hqx))),
     ((hk.continuous.comp (continuous_const.prodMk (Continuous.prodMk_right s))).tendsto
       x).eventually

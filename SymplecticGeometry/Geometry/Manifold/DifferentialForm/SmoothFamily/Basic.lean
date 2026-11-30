@@ -630,7 +630,7 @@ theorem contMDiffAt_of_mpullback_family {f : N × M' → M} (hf : ContMDiff (J.p
   filter_upwards [hsrc] with q hq
   obtain ⟨t, y⟩ := q
   have hy : {y' | (t, y') ∈ L.source} ∈ 𝓝 y :=
-    (continuous_const.prodMk continuous_id).continuousAt.preimage_mem_nhds
+    (Continuous.prodMk_right t).continuousAt.preimage_mem_nhds
       (hΦ.localInverse_open_source.mem_nhds hq)
   obtain ⟨s, hs_def⟩ : ∃ s : M → M', s = fun y' ↦ (L (t, y')).2 := ⟨_, rfl⟩
   have hLs : ∀ y' ∈ {y' | (t, y') ∈ L.source}, L (t, y') = (t, s y') := fun y' hy' ↦

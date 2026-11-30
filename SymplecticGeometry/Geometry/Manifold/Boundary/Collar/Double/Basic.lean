@@ -795,7 +795,7 @@ theorem dense_range_inlInterior_union_range_inrInterior :
       have hU : Ioo (-1) 1 ×ˢ univ ∈ 𝓝 ((0 : ℝ), x) :=
         (isOpen_Ioo.prod isOpen_univ).mem_nhds ⟨hs, trivial⟩
       exact (((isLocalDiffeomorphOn_bandMap c).contMDiffOn.continuousOn).continuousAt hU).comp
-        (f := fun t : ℝ ↦ (t, x)) (continuous_id.prodMk continuous_const).continuousAt
+        (f := fun t : ℝ ↦ (t, x)) (Continuous.prodMk_left x).continuousAt
     -- The points `(t, x)` with `-1 < t < 0` lie on the first copy.
     have hmem : ∀ᶠ t in 𝓝[<] (0 : ℝ),
         bandMap c (t, x) ∈ range (inlInterior c) ∪ range (inrInterior c) := by

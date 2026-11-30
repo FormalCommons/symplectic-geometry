@@ -65,7 +65,7 @@ component of `x`. -/
 theorem connectedComponent_apply (Φ : Diffeotopy J n M) (p : unitInterval × M) :
     connectedComponent (Φ p) = connectedComponent p.2 := by
   have hc : Continuous fun s : unitInterval ↦ Φ (s, p.2) :=
-    Φ.contMDiff.continuous.comp (continuous_id.prodMk continuous_const)
+    Φ.contMDiff.continuous.curry_left
   have hsub := (isPreconnected_univ.image _ hc.continuousOn).subset_connectedComponent
     ⟨0, mem_univ _, Φ.apply_zero p.2⟩
   exact (connectedComponent_eq (hsub ⟨p.1, mem_univ _, rfl⟩)).symm

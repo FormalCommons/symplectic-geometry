@@ -400,7 +400,7 @@ theorem isOpen_setOfPred_isLocalDiffeomorphAt_liftRightTranslation_mk_one :
       (liftRightTranslation ι) (mk K (K.toRightTranslation 1) z)} := by
   let _ := rightTranslationChartedSpace K Z I IZ F
   have hc : Continuous fun z : Z ↦ mk K (K.toRightTranslation 1) z :=
-    continuous_quotient_mk'.comp (continuous_const.prodMk continuous_id)
+    continuous_quotient_mk'.curry_right
   exact (SymplecticGeometry.isOpen_setOfPred_isLocalDiffeomorphAt _ _ _ _).preimage hc
 
 end Lift

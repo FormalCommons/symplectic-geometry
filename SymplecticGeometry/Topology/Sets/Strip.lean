@@ -78,7 +78,7 @@ theorem val_comp_symmStripMk {ε r : ℝ} (hr : |r| < ε) :
 
 /-- The slice map of a symmetric strip is continuous. -/
 theorem continuous_symmStripMk {ε r : ℝ} (hr : |r| < ε) : Continuous (symmStripMk (X := X) hr) :=
-  (continuous_const.prodMk continuous_id).subtype_mk _
+  (Continuous.prodMk_right _).subtype_mk _
 
 /-- Symmetric strips grow with their width. -/
 theorem symmStrip_mono {ε δ : ℝ} (h : ε ≤ δ) : symmStrip X ε ≤ symmStrip X δ := fun _ hp ↦
