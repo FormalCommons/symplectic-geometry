@@ -285,7 +285,7 @@ theorem exists_shapeFoliation_cylinder {γ : ℝ} (hγ : 0 < γ) :
     have h₁ : -64 * δ ^ 2 + η < u := by linarith [huB.1, hu₁.1]
     have h₂ : -64 * δ ^ 2 + η / 2 < u := by linarith
     simp only [ρ]
-    rw [assembledCylinderLeaf_of_lt h₁]
+    rw [assembledCylinderLeaf_of_lt h₁, cylinderProfile_def]
     exact congrArg (smoothedMin w _) (congrFun (cylinderCurve_congr
       (by simp only [cylinderSlopeStepRadius_def, cylinderBendRadius_of_lt h₂])) R)
   refine ⟨u₄, hu₄, by linarith, η / 3, by positivity, σ, hσ, ρ, T,
