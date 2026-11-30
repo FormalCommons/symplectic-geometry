@@ -12,7 +12,6 @@ import Mathlib.Analysis.Calculus.ContDiff.Operations
 import Mathlib.Analysis.Calculus.Deriv.Inverse
 import Mathlib.Analysis.Calculus.Deriv.MeanValue
 import Mathlib.Topology.Order.IntermediateValue
-import Mathlib.Topology.Order.MonotoneContinuity
 
 /-!
 # Smooth increasing bijections of the real line
@@ -29,9 +28,9 @@ The proof adapts that of the private lemma `exists_orderIso_speed_eq_div` of Tau
 and the statement has the shape of the private lemma `exists_orderIso_straightenReal` of Tau Ceti,
 in `TauCeti/Geometry/Diffeomorphism/Interval.lean`.
 
-The inverse of an order isomorphism `e` of `ℝ` has derivative `f'⁻¹` at `y` wherever `e` has a
-nonzero derivative `f'` at `e.symm y` (`OrderIso.hasDerivAt_symm`), so it has positive derivative
-at `y` wherever `e` has positive derivative at `e.symm y` (`OrderIso.deriv_symm_pos`).
+The inverse of an order isomorphism `e` of `ℝ` has positive derivative at `y` wherever `e` has
+positive derivative at `e.symm y` (`OrderIso.deriv_symm_pos`), by Mathlib's inverse function
+theorem `OpenPartialHomeomorph.hasDerivAt_symm`.
 -/
 
 public section
@@ -54,18 +53,14 @@ theorem ContDiff.exists_orderIso_eq_contDiff_symm {f : ℝ → ℝ} {n : WithTop
   exact e.toHomeomorph.contDiff_symm_deriv (fun x ↦ (hf' x).ne')
     (fun x ↦ he ▸ (hd x).hasDerivAt) (he ▸ hf)
 
-/-- If an order isomorphism `e` of `ℝ` has derivative `f' ≠ 0` at `e.symm y`, then its inverse
-has derivative `f'⁻¹` at `y`. -/
-theorem OrderIso.hasDerivAt_symm (e : ℝ ≃o ℝ) {y f' : ℝ} (hf : HasDerivAt e f' (e.symm y))
-    (hf' : f' ≠ 0) : HasDerivAt e.symm f'⁻¹ y :=
-  HasDerivAt.of_local_left_inverse e.symm.continuous.continuousAt hf hf'
-    (Eventually.of_forall e.apply_symm_apply)
-
-/-- If an order isomorphism `e` of `ℝ` is differentiable at `e.symm y` with positive derivative
-there, then its inverse has positive derivative at `y`. -/
-theorem OrderIso.deriv_symm_pos (e : ℝ ≃o ℝ) {y : ℝ} (he : DifferentiableAt ℝ e (e.symm y))
-    (he' : 0 < deriv e (e.symm y)) : 0 < deriv e.symm y := by
-  rw [(e.hasDerivAt_symm he.hasDerivAt he'.ne').deriv]
+/-- If an order isomorphism `e` of `ℝ` has positive derivative at `e.symm y`, then its inverse
+has positive derivative at `y`. -/
+theorem OrderIso.deriv_symm_pos (e : ℝ ≃o ℝ) {y : ℝ} (he' : 0 < deriv e (e.symm y)) :
+    0 < deriv e.symm y := by
+  have hd := (differentiableAt_of_deriv_ne_zero he'.ne').hasDerivAt
+  have h := e.toHomeomorph.toOpenPartialHomeomorph.hasDerivAt_symm (Set.mem_univ _) he'.ne' hd
+  simp only [mfld_simps] at h
+  rw [← OrderIso.coe_toHomeomorph_symm, h.deriv]
   exact inv_pos.2 he'
 
 end

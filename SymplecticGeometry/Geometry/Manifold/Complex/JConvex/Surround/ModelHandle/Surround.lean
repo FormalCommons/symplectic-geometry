@@ -146,11 +146,11 @@ private lemma exists_collarWidth {M γ : ℝ} (hM : 1 ≤ M) (hγ : 0 < γ) :
       nlinarith [sq_nonneg γ]
     nlinarith
 
-/-- The reparametrization of the real line: for `g₀ x = κ + l exp (A x)` with `l > 0` and `A > 0`,
+/-- The reparametrization of the real line: for `g₀ x = κ + l exp (A x)` with `l ≥ 0`,
 and `c₀ < x₁` with `g₀ c₀ + 1 < c₀` and `x₁ + 1 ≤ g₀ x₁`, there is an order isomorphism `e` of
 `ℝ` equal to the identity up to `c₀`, to `smoothedMax 1 x (g₀ x)` beyond, and to `g₀` from `x₁`
 on, smooth with `e' > 0` and `e'' ≥ 0`, with smooth inverse of positive derivative. -/
-private lemma exists_orderIso_reparam {g₀ : ℝ → ℝ} {κ l A c₀ x₁ : ℝ} (hl : 0 < l) (hA : 0 < A)
+private lemma exists_orderIso_reparam {g₀ : ℝ → ℝ} {κ l A c₀ x₁ : ℝ} (hl : 0 ≤ l)
     (hg₀ : ∀ x, g₀ x = κ + l * exp (A * x)) (hc₀ : g₀ c₀ + 1 < c₀) (hx₁ : c₀ < x₁)
     (hgx₁ : x₁ + 1 ≤ g₀ x₁) :
     ∃ e : ℝ ≃o ℝ, (∀ x, x ≤ c₀ → e x = x) ∧ (∀ x, c₀ < x → e x = smoothedMax 1 x (g₀ x)) ∧
@@ -159,7 +159,7 @@ private lemma exists_orderIso_reparam {g₀ : ℝ → ℝ} {κ l A c₀ x₁ : �
   obtain rfl : g₀ = fun x ↦ κ + l * exp (A * x) := funext hg₀
   have hg₀s : ContDiff ℝ ∞ fun x ↦ κ + l * exp (A * x) := by fun_prop
   have hg₀c : ConvexOn ℝ (Ici c₀) fun x ↦ κ + l * exp (A * x) :=
-    (convexOn_const_add_mul_exp hl.le hA.le).subset (subset_univ _) (convex_Ici _)
+    (convexOn_const_add_mul_exp hl).subset (subset_univ _) (convex_Ici _)
   obtain ⟨e, he, hes⟩ :=
     exists_orderIso_ite_smoothedMax (n := ⊤) one_pos hg₀c hg₀s ENat.top_ne_zero hc₀
   have hed : ContDiff ℝ ∞ e := by rw [he]; exact contDiff_ite_smoothedMax one_pos hg₀s hc₀
@@ -169,7 +169,7 @@ private lemma exists_orderIso_reparam {g₀ : ℝ → ℝ} {κ l A c₀ x₁ : �
       (one_le_deriv_ite_smoothedMax one_pos hg₀c (hg₀s.differentiable (by simp)) hc₀ x)
   refine ⟨e, fun x hx ↦ by rw [he]; simp [not_lt.2 hx], fun x hx ↦ by rw [he]; simp [hx],
     fun x hx ↦ ?_, hed, hed', fun x ↦ ?_, hes,
-    fun y ↦ OrderIso.deriv_symm_pos e ((hed.differentiable (by simp)) _) (hed' _)⟩
+    fun y ↦ OrderIso.deriv_symm_pos e (hed' _)⟩
   · rw [he]
     exact ite_smoothedMax_eq_right one_pos hg₀c hc₀.le hx₁ hgx₁ hx
   · rw [he]
@@ -406,7 +406,7 @@ theorem exists_modelSurround {a γ : ℝ} (ha : 1 < a) (hγ : γ ∈ Ioo 0 1) :
     have := hg₀m (show c₀ < c₀ + η by linarith)
     linarith
   obtain ⟨e, he_le, he_gt, he_right, hed, hed', he2, hes, hesd'⟩ :=
-    exists_orderIso_reparam hl hA hg₀def hg₀c₀ (x₁ := -1 - η) (by linarith) (by linarith)
+    exists_orderIso_reparam hl.le hg₀def hg₀c₀ (x₁ := -1 - η) (by linarith) (by linarith)
   have hgx₁ : a * γe ^ 2 + 1 ≤ g₀ (-1 - η) := by linarith
   have hlt : ∀ p ∉ modelHandleExterior k m (ρ 1) t₁ G, e.symm (F (shape p)) < -1 :=
     fun p ↦ symm_glueShape_shape_lt ha₀ (by linarith) hg₀m (by linarith) (by linarith) hgx₁
