@@ -513,13 +513,7 @@ theorem complexLinearPartContinuousLinearMap_gaussianConnectionForm (z : StdSpac
       gaussianConnectionForm z := by
   have h := isComplexLinear_gaussianConnectionForm z
   rw [← coe_stdComplexStructureCLM] at h
-  calc _ = complexLinearPartContinuousLinearMap (stdComplexStructureCLM ι)
-          (Complex.smulIEquiv ℂ : ℂ →L[ℝ] ℂ) (gaussianConnectionForm z) +
-        complexAntilinearPartContinuousLinearMap (stdComplexStructureCLM ι)
-          (Complex.smulIEquiv ℂ : ℂ →L[ℝ] ℂ) (gaussianConnectionForm z) := by
-        rw [h.complexAntilinearPartContinuousLinearMap_smulIEquiv_eq_zero, add_zero]
-    _ = gaussianConnectionForm z := by
-      rw [complexLinearPartContinuousLinearMap_add_complexAntilinearPartContinuousLinearMap_apply]
+  exact h.complexLinearPartContinuousLinearMap_smulIEquiv_eq
 
 /-- The operator norm of the connection form of the Gaussian at `z` is at most `‖z‖ / 2`. -/
 theorem norm_gaussianConnectionForm_le (z : StdSpace ι) :

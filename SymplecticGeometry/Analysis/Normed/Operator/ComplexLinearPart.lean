@@ -72,7 +72,9 @@ for `J` and `J'` (`TauCeti.isComplexLinear_complexLinearPartContinuousLinearMap`
 `TauCeti.isComplexAntilinear_complexAntilinearPart`),
 and each vanishes on the maps of the other kind
 (`TauCeti.IsComplexLinear.complexAntilinearPartContinuousLinearMap_eq_zero`,
-`TauCeti.IsComplexAntilinear.complexLinearPartContinuousLinearMap_eq_zero`). Both parts commute
+`TauCeti.IsComplexAntilinear.complexLinearPartContinuousLinearMap_eq_zero`), so a map of the
+first kind is its own complex-linear part
+(`TauCeti.IsComplexLinear.complexLinearPartContinuousLinearMap_eq`). Both parts commute
 with composition, on either side, with a map that is complex linear for the structures there
 (`TauCeti.IsComplexLinear.complexLinearPartContinuousLinearMap_comp`,
 `TauCeti.IsComplexLinear.complexAntilinearPartContinuousLinearMap_comp` and their `_comp_right`
@@ -88,7 +90,9 @@ as real-linear maps, the two parts for `Complex.smulIEquiv W` are Tau Ceti's alg
 `TauCeti.toLinearMap_complexAntilinearPartContinuousLinearMap_smulIEquiv_apply`), and each
 vanishes on the maps of the other kind for that structure
 (`TauCeti.IsComplexLinear.complexAntilinearPartContinuousLinearMap_smulIEquiv_eq_zero`,
-`TauCeti.IsComplexAntilinear.complexLinearPartContinuousLinearMap_smulIEquiv_eq_zero`).
+`TauCeti.IsComplexAntilinear.complexLinearPartContinuousLinearMap_smulIEquiv_eq_zero`), so a
+complex-linear map for that structure is its own complex-linear part
+(`TauCeti.IsComplexLinear.complexLinearPartContinuousLinearMap_smulIEquiv_eq`).
 When `J` squares to `-1`, the complex-linear part `A` of an operator for `J` and `i` then
 satisfies `A ∘L J = i • A`
 (`TauCeti.complexLinearPartContinuousLinearMap_smulIEquiv_comp_eq_I_smul`).
@@ -507,6 +511,15 @@ theorem IsComplexLinear.complexAntilinearPartContinuousLinearMap_eq_zero {J : V 
         (mul_self_map_of_mul_self_eq_neg_one ContinuousLinearMap.toLinearMapRingHom hJ'),
       ContinuousLinearMap.toLinearMap_zero]
 
+/-- A map that is complex linear for `J` and `J'` is its own continuous complex-linear part,
+when `J'` squares to `-1`. -/
+theorem IsComplexLinear.complexLinearPartContinuousLinearMap_eq {J : V →L[ℝ] V}
+    {J' : W →L[ℝ] W} {F : V →L[ℝ] W}
+    (h : IsComplexLinear (J : V →ₗ[ℝ] V) (J' : W →ₗ[ℝ] W) (F : V →ₗ[ℝ] W))
+    (hJ' : J' ∘L J' = -1) : complexLinearPartContinuousLinearMap J J' F = F := by
+  simpa [h.complexAntilinearPartContinuousLinearMap_eq_zero hJ'] using
+    complexLinearPartContinuousLinearMap_add_complexAntilinearPartContinuousLinearMap_apply J J' F
+
 /-- A map that is complex antilinear for `J` and `J'` has zero continuous complex-linear part,
 when `J'` squares to `-1`. -/
 theorem IsComplexAntilinear.complexLinearPartContinuousLinearMap_eq_zero {J : V →L[ℝ] V}
@@ -667,6 +680,18 @@ theorem IsComplexLinear.complexAntilinearPartContinuousLinearMap_smulIEquiv_eq_z
     complexAntilinearPartContinuousLinearMap J (Complex.smulIEquiv W : W →L[ℝ] W) F = 0 := by
   rw [← Complex.toLinearMap_smulIEquiv_eq_ofComplexModule] at h
   exact h.complexAntilinearPartContinuousLinearMap_eq_zero (Complex.smulIEquiv_comp_smulIEquiv W)
+
+/-- A map that is complex linear for `J` and the almost complex structure
+`TauCeti.AlmostComplexStructure.ofComplexModule W` of a complex normed space `W` is its own
+continuous complex-linear part for `J` and multiplication by `i`, `Complex.smulIEquiv W`. -/
+theorem IsComplexLinear.complexLinearPartContinuousLinearMap_smulIEquiv_eq
+    {J : V →L[ℝ] V} {F : V →L[ℝ] W}
+    (h : IsComplexLinear (J : V →ₗ[ℝ] V) (AlmostComplexStructure.ofComplexModule W).toLinearMap
+      (F : V →ₗ[ℝ] W)) :
+    complexLinearPartContinuousLinearMap J (Complex.smulIEquiv W : W →L[ℝ] W) F = F := by
+  simpa [h.complexAntilinearPartContinuousLinearMap_smulIEquiv_eq_zero] using
+    complexLinearPartContinuousLinearMap_add_complexAntilinearPartContinuousLinearMap_apply J
+      (Complex.smulIEquiv W : W →L[ℝ] W) F
 
 /-- A map that is complex antilinear for `J` and the almost complex structure
 `TauCeti.AlmostComplexStructure.ofComplexModule W` of a complex normed space `W` has zero
