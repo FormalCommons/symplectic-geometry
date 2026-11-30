@@ -892,7 +892,10 @@ noncomputable def criticalPointChart (k : ℕ) (x : M) (ρ : ℝ) (A : (ι → �
     ((complexToRealEuclidean ι).symm.trans
       (A.toContinuousLinearEquiv.restrictScalars ℝ)).toDiffeomorph.toPartialDiffeomorph
 
-omit [DecidableEq ι] [∀ x, MulAction Circleᵐᵒᵖ (P x)] [PrincipalBundle Circle P] in
+section
+
+omit [DecidableEq ι] [∀ x, MulAction Circleᵐᵒᵖ (P x)] [PrincipalBundle Circle P]
+
 theorem criticalPointChart_def (k : ℕ) (x : M) (ρ : ℝ) (A : (ι → ℂ) ≃ₗ[ℂ] (ι → ℂ)) :
     D.criticalPointChart k x ρ A =
       ((D.chart k x).restrOpen ((D.chart k x).source ∩ D.chart k x ⁻¹' Metric.ball 0 ρ)
@@ -902,7 +905,6 @@ theorem criticalPointChart_def (k : ℕ) (x : M) (ρ : ℝ) (A : (ι → ℂ) �
           (A.toContinuousLinearEquiv.restrictScalars ℝ)).toDiffeomorph.toPartialDiffeomorph :=
   (rfl)
 
-omit [DecidableEq ι] [∀ x, MulAction Circleᵐᵒᵖ (P x)] [PrincipalBundle Circle P] in
 /-- The source of the chart at a critical point of radius `ρ` is the set of points of the
 source of `D.chart k x` that this chart sends into the open ball of radius `ρ`. -/
 @[simp]
@@ -911,7 +913,6 @@ theorem criticalPointChart_source (k : ℕ) (x : M) (ρ : ℝ) (A : (ι → ℂ)
       (D.chart k x).source ∩ D.chart k x ⁻¹' Metric.ball 0 ρ := by
   simp [criticalPointChart_def]
 
-omit [DecidableEq ι] [∀ x, MulAction Circleᵐᵒᵖ (P x)] [PrincipalBundle Circle P] in
 /-- For `ρ ≤ r`, the source of the chart at a critical point `x` of radius `ρ` lies in the
 image under `(D.chart k x).symm` of the closed ball of radius `r`. -/
 theorem criticalPointChart_source_subset_image_closedBall (k : ℕ) (x : M)
@@ -922,7 +923,6 @@ theorem criticalPointChart_source_subset_image_closedBall (k : ℕ) (x : M)
   exact ⟨D.chart k x y, Metric.closedBall_subset_closedBall hρr
     (Metric.ball_subset_closedBall hyb), (D.chart k x).left_inv hys⟩
 
-omit [DecidableEq ι] [∀ x, MulAction Circleᵐᵒᵖ (P x)] [PrincipalBundle Circle P] in
 /-- The chart at a critical point sends `y` to `A w`, for `w` the complex coordinates
 `(complexToRealEuclidean ι).symm` of the image of `y` under `D.chart k x`. -/
 @[simp]
@@ -930,7 +930,6 @@ theorem criticalPointChart_apply (k : ℕ) (x : M) (ρ : ℝ) (A : (ι → ℂ) 
     D.criticalPointChart k x ρ A y = A ((complexToRealEuclidean ι).symm (D.chart k x y)) := by
   simp [criticalPointChart_def]
 
-omit [DecidableEq ι] [∀ x, MulAction Circleᵐᵒᵖ (P x)] [PrincipalBundle Circle P] in
 /-- The target of the chart at a critical point of radius `ρ` is the set of `w` whose image
 `complexToRealEuclidean ι (A.symm w)` lies in the target of `D.chart k x` and in the open ball
 of radius `ρ`. -/
@@ -943,7 +942,6 @@ theorem criticalPointChart_target (k : ℕ) (x : M) (ρ : ℝ) (A : (ι → ℂ)
   simp +contextual [criticalPointChart_def, (D.chart k x).toPartialEquiv.right_inv,
     (D.chart k x).map_target]
 
-omit [DecidableEq ι] [∀ x, MulAction Circleᵐᵒᵖ (P x)] [PrincipalBundle Circle P] in
 /-- The inverse of the chart at a critical point sends `w` to the image under the inverse of
 `D.chart k x` of `complexToRealEuclidean ι (A.symm w)`. -/
 theorem criticalPointChart_symm_apply (k : ℕ) (x : M) (ρ : ℝ) (A : (ι → ℂ) ≃ₗ[ℂ] (ι → ℂ))
@@ -952,7 +950,6 @@ theorem criticalPointChart_symm_apply (k : ℕ) (x : M) (ρ : ℝ) (A : (ι → 
       (D.chart k x).symm (complexToRealEuclidean ι (A.symm w)) := by
   simp [criticalPointChart_def]
 
-omit [DecidableEq ι] [∀ x, MulAction Circleᵐᵒᵖ (P x)] [PrincipalBundle Circle P] in
 /-- At a point `y` of the source of `D.chart k x` where `D.chart k x` pushes an almost complex
 structure `J'` forward to the standard structure `J₀`, the chart at a critical point, of any
 radius, is pseudoholomorphic at `y` from `J'` to multiplication by `i` on `ι → ℂ`. -/
@@ -968,6 +965,29 @@ theorem isPseudoholomorphicAt_criticalPointChart {k : ℕ} {x : M} {ρ : ℝ}
         D.chart k x :=
     funext fun y ↦ by simp [criticalPointChart_apply]
   exact h ▸ isPseudoholomorphicAt_comp_complexToRealEuclidean_symm_comp J' (D.chart k x) hy hJ' _
+
+/-- For `k₀ ≤ k` and `0 < ρ`, the centre `x` lies in the source of the chart at `x`. -/
+theorem mem_criticalPointChart_source_self {k : ℕ} (hk : k₀ ≤ k) (x : M) {ρ : ℝ} (hρ : 0 < ρ)
+    (A : (ι → ℂ) ≃ₗ[ℂ] (ι → ℂ)) : x ∈ (D.criticalPointChart k x ρ A).source := by
+  simp [D.mem_source hk, D.apply_self hk, hρ]
+
+/-- For `k₀ ≤ k`, the chart at `x` sends its centre `x` to `0`. -/
+theorem criticalPointChart_apply_self {k : ℕ} (hk : k₀ ≤ k) (x : M) (ρ : ℝ)
+    (A : (ι → ℂ) ≃ₗ[ℂ] (ι → ℂ)) : D.criticalPointChart k x ρ A x = 0 := by
+  simp [D.apply_self hk]
+
+/-- Where `D.chart k x` pushes `J'` forward to `J₀` on the ball of radius `ρ`, the chart at `x` of
+radius `ρ` is pseudoholomorphic from `J'` to multiplication by `i` at each point of its source. -/
+theorem isPseudoholomorphicAt_criticalPointChart_of_mem_source {k : ℕ} {x : M} {ρ : ℝ}
+    {A : (ι → ℂ) ≃ₗ[ℂ] (ι → ℂ)} {J' : SmoothAlmostComplexStructure I M}
+    (hJ' : ∀ z ∈ Metric.ball 0 ρ, J'.chartPushforward (D.chart k x).toOpenPartialHomeomorph z =
+      stdComplexStructureCLM ι) {y : M} (hy : y ∈ (D.criticalPointChart k x ρ A).source) :
+    IsPseudoholomorphicAt J' (SmoothAlmostComplexStructure.ofComplexManifold (ι → ℂ) (ι → ℂ))
+      (D.criticalPointChart k x ρ A) y := by
+  rw [criticalPointChart_source] at hy
+  exact D.isPseudoholomorphicAt_criticalPointChart hy.1 (hJ' _ hy.2)
+
+end
 
 /-- **A chart in which the pencil quotient is the quadric is a Lefschetz chart.** Let `k₀ ≤ k`,
 `ρ > 0`, `t` a pair of sections whose first component has a reading at `a` that does not vanish
@@ -1003,14 +1023,11 @@ theorem isLefschetzChart_criticalPointChart (D : RescaledUnitaryCharts P σ J α
     refine ⟨(hf y ht').1, ?_⟩
     rw [(hf y ht').2, criticalPointChart_apply, ← hq _ hy.2, quotientReading_eq_pencilQuotient,
       hsymm hy.1]
-  have ha : a ∈ (D.criticalPointChart k a ρ A).source := by
-    simp [D.mem_source hk a, D.apply_self hk a, hρ]
-  have hb : affineChart i (f a) 0 = b := by
-    simpa [D.apply_self hk a] using (hmem ha).2
-  refine ⟨⟨ha, by simp [D.apply_self hk a], fun y hy ↦ (hmem hy).1, fun y hy ↦ ?_,
+  have ha := D.mem_criticalPointChart_source_self hk a hρ A
+  have hb : affineChart i (f a) 0 = b := by simpa [D.apply_self hk a] using (hmem ha).2
+  exact ⟨⟨ha, D.criticalPointChart_apply_self hk a ρ A, fun y hy ↦ (hmem hy).1,
+    fun y hy ↦ D.isPseudoholomorphicAt_criticalPointChart_of_mem_source hJ' hy,
     fun y hy ↦ by rw [hb, (hmem hy).2]⟩, hb⟩
-  rw [criticalPointChart_source] at hy
-  exact D.isPseudoholomorphicAt_criticalPointChart hy.1 (hJ' _ hy.2)
 
 /-- **The Lefschetz chart at a corrected critical point.** Let `k₀ ≤ k`, `0 < r` with
 `r / 2 < ρ₀ * √k`, and `s` a pair of sections whose first component has a reading at `a` that
