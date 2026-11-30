@@ -113,24 +113,15 @@ theorem exists_isothermal_partialDiffeomorph (J : SmoothAlmostComplexStructure I
       (Φ.map_source hx) fun p hp ↦ hA p hp
   let D : PartialDiffeomorph 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) ℂ ℂ ∞ :=
     PartialDiffeomorph.ofOpenPartialHomeomorph e hes hesymm
-  refine ⟨Φ.trans D, by simp [D, hx, hxe], fun y hy ↦
-    isPseudoholomorphicAt_iff_mfderiv.2 ⟨(Φ.trans D).mdifferentiableAt hn hy, fun v ↦ ?_⟩⟩
+  refine ⟨Φ.trans D, by simp [D, hx, hxe], fun y hy ↦ ?_⟩
   have hy' : y ∈ Φ.source ∧ Φ y ∈ e.source := by simpa [D] using hy
   have hc : (Φ.trans D : M → ℂ) = e ∘ Φ := by
     ext z
     simp [D]
-  have hed : DifferentiableAt ℝ e (Φ y) :=
-    (hes.contDiffAt (e.open_source.mem_nhds hy'.2)).differentiableAt hn
-  -- The derivative of `Φ` carries `J` to `A`.
-  have hJ : mfderiv I 𝓘(ℝ, ℂ) Φ y (J y v) = A (Φ y) (mfderiv I 𝓘(ℝ, ℂ) Φ y v) :=
-    (J.chartPushforward_apply_mfderiv Φ hy'.1 v).symm
-  refine Eq.trans ?_
-    ((ofComplexManifold_apply (E := ℂ) _ _).trans (smul_eq_mul (α := ℂ) _ _)).symm
-  rw [← mvfderiv_apply_eq_mfderiv_apply, ← mvfderiv_apply_eq_mfderiv_apply, hc,
-    mvfderiv_comp_apply_of_differentiableAt hed (Φ.mdifferentiableAt hn hy'.1),
-    mvfderiv_comp_apply_of_differentiableAt hed (Φ.mdifferentiableAt hn hy'.1),
-    mvfderiv_apply_eq_mfderiv_apply, mvfderiv_apply_eq_mfderiv_apply, hJ]
-  exact hlin _ hy'.2 _
+  rw [hc]
+  exact J.isPseudoholomorphicAt_comp_of_fderiv Φ hy'.1
+    ((hes.contDiffAt (e.open_source.mem_nhds hy'.2)).differentiableAt hn)
+    fun w ↦ (hlin _ hy'.2 w).trans (smul_eq_mul _ _).symm
 
 /-- **Integrability in real dimension two.** Every smooth almost complex
 structure on a boundaryless manifold whose model space has real dimension two is integrable.
