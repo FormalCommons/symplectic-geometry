@@ -1156,12 +1156,9 @@ theorem exists_norm_iteratedFDeriv_quotientReading_sub_quotientModel_sub_const_l
   obtain ⟨R₁, hR₁, C₁, hC₁⟩ :=
     IsAsymptoticallyHolomorphic.exists_norm_quotientReading_sub_quotientModel_le D hg hJ hα hρ₀
       hη hs₀ hs₁
-  obtain ⟨B₀, -, hB₀⟩ :=
-    IsAsymptoticallyHolomorphic.exists_forall_jetNormAt_le D hg hJ hα hρ₀ hs₀ 1 2
-  obtain ⟨B₁, -, hB₁⟩ :=
-    IsAsymptoticallyHolomorphic.exists_forall_jetNormAt_le D hg hJ hα hρ₀ hs₁ 1 2
-  obtain ⟨R₀, hR₀, hlow⟩ := IsAsymptoticallyHolomorphic.exists_eventually_half_le_norm_reading
-    D hg hJ hα hρ₀ (by positivity : 0 < η / 4) hs₀
+  obtain ⟨R₀, hR₀, B, -, hB⟩ :=
+    IsAsymptoticallyHolomorphic.exists_eventually_jetNormAt_reading_le_and_half_le_norm D hg hJ
+      hα hρ₀ (by positivity : 0 < η / 4) hs₀ hs₁ 2
   set C := max C₁ 0
   have hC : 0 ≤ C := le_max_right _ _
   set R := min 1 (min R₀ R₁)
@@ -1169,11 +1166,8 @@ theorem exists_norm_iteratedFDeriv_quotientReading_sub_quotientModel_sub_const_l
     ⟨min_le_left _ _, (min_le_right _ _).trans (min_le_left _ _),
       (min_le_right _ _).trans (min_le_right _ _)⟩
   refine ⟨R, lt_min one_pos (lt_min hR₀ hR₁), hR1, C + 1, by positivity, ?_⟩
-  filter_upwards [hC₁, hB₀, hB₁, hlow] with k hCk hk₀ hk₁ hkl y hy hy₁ hdel z hz
-  have hz1 : z ∈ Metric.ball (0 : StdSpace ι) 1 := Metric.ball_subset_ball hR1 hz
-  obtain ⟨hc₀, -, -, -⟩ := hk₀ y z hz1
-  obtain ⟨hc₁, -, -, -⟩ := hk₁ y z hz1
-  have hlz := hkl y (by linarith) z (Metric.ball_subset_ball hRR₀ hz)
+  filter_upwards [hC₁, hB] with k hCk hkB y hy hy₁ hdel z hz
+  obtain ⟨hc₀, hc₁, -, -, hlz⟩ := hkB y (by linarith) z (Metric.ball_subset_ball hRR₀ hz)
   have hne : D.reading k y (fun y ↦ (s k y).1) z ≠ 0 :=
     norm_pos_iff.1 ((by positivity : 0 < η / 4 / 2).trans_le hlz)
   have hE : ContDiffAt ℝ 2 (D.quotientReading k y (s k) - D.quotientModel k y (s k) 0) z :=
