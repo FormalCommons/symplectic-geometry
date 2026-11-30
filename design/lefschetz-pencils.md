@@ -925,9 +925,10 @@ for `γ` the Gaussian `exp (-‖z‖ ^ 2 / 4)`. Results,
 for a pair `s₀` with asymptotically holomorphic components and
 `IsUniformlyTransversePair J α η s₀`:
 
-- `exists_jetNorm_basePointCorrection_le`: there is `C` such that for `k`
-  large, at every zero `b` of `s₀ k` and `r ≤ 1`, the correction of either
-  component has `1`-jet norm at most `C * (r + k ^ (-1/2))` everywhere: the
+- `exists_jetNorm_basePointCorrection_le`, stated for one asymptotically
+  holomorphic sequence `s` and so for either component of `s₀`: there is `C`
+  such that for `k` large, at every zero `b` of `s k` and `0 < r ≤ 1`, the
+  correction has `1`-jet norm at most `C * (r + k ^ (-1/2))` everywhere: the
   reading minus `ℓγ` vanishes at `0`, its derivative at `0` is the `∂̄`
   reading there, `O(k ^ (-1/2))`, and its second derivative is bounded; 7b
   with `n = 1`.
@@ -965,8 +966,9 @@ for a pair `s₀` with asymptotically holomorphic components and
 **Critical points** (7d, `Perturbation/CriticalPoint.lean`). At a point `a`
 of `Δ` (6g) in the region of the first component, let `q` and `u` be
 `D.quotientReading k a s₀` and `D.quotientDelReading k a s₀`, and `H` the
-complex-linear part of `fderiv ℝ u 0`, read as a complex-linear map of
-`Fin 2 → ℂ` through `complexToRealEuclidean`.
+matrix `D.quotientHessian k a s₀`, whose column `j` is the complex-linear
+part of `fderiv ℝ u 0` at the image of the `j`-th basis vector of
+`Fin 2 → ℂ` under `complexToRealEuclidean`.
 
 - `LefschetzModel.exists_linearEquiv_quadric_comp`, in `Model.lean`: every
   quadratic form on `Fin 2 → ℂ` whose associated bilinear form is separating
@@ -975,10 +977,10 @@ complex-linear part of `fderiv ℝ u 0`, read as a complex-linear map of
   it equivalent to `QuadraticMap.weightedSumSquares ℂ 1`. Neither Mathlib, Tau Ceti nor
   `Analysis/Complex/HolomorphicQuadratic.lean` states it for `quadric`.
 - `D.quotientModel k a s₀ c : StdSpace (Fin 2) → ℂ`, `z ↦ q 0 + c + Q z` with
-  `Q z = (1 / 2) * ∑ i, H w i * w i` for `w = complexToRealEuclidean.symm z`,
+  `Q z = (1 / 2) * H.toQuadraticForm' w` for `w = complexToRealEuclidean.symm z`,
   and `quotientModel_def`. `H` is symmetric up to `C * k ^ (-1/2)`
-  (`exists_norm_sub_transpose_le`, from Tau Ceti's
-  `wirtingerDeriv_wirtingerDeriv_comm` for the flat reading and the bounds
+  (`IsAsymptoticallyHolomorphic.exists_norm_sub_transpose_le`, from the
+  symmetry of the second derivative of `q` and the bounds
   on the pushed-forward structure of `RescaledUnitaryCharts`), and
   `η' * ‖v‖ ≤ ‖H v‖` (6g, third item), so for `k` large the bilinear form of
   `Q` is separating and the first item gives `A` with `Q = quadric ∘ A`.
