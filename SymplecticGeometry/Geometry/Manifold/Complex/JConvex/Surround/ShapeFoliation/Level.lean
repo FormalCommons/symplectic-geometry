@@ -9,7 +9,7 @@ public import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.Conv
 
 import Mathlib.Analysis.Calculus.Deriv.Shift
 import SymplecticGeometry.Analysis.Calculus.Deriv.MeanValue
-import SymplecticGeometry.Analysis.Calculus.Deriv.Uncurry
+import SymplecticGeometry.Analysis.Calculus.Deriv.Rectangle
 import SymplecticGeometry.Analysis.Calculus.InverseFunctionTheorem.ContDiff
 import SymplecticGeometry.Topology.Algebra.Module.Equiv.Prod
 import TauCeti.Analysis.Calculus.ContDiff.Prod
@@ -537,6 +537,106 @@ private theorem shapeLevel_of_eventuallyEq {H φ : ℝ × ℝ → ℝ} {q : ℝ 
   rw [leviForm_congr_of_eventuallyEq hc]
   exact h4 p hp v hv hv₁ hv₂
 
+/-- A function that is `-u` on the leaf `u` of a family of leaves `(R ², ρ u R ²)`, `R ≥ 0`, no
+two of which meet at the same `R`, and `φ` off the leaves. -/
+private theorem exists_eq_neg_on_leaves (ρ : ℝ → ℝ → ℝ) (φ : ℝ × ℝ → ℝ)
+    (hinj : ∀ u ∈ Icc u₀ u₂, ∀ u' ∈ Icc u₀ u₂, ∀ R, 0 ≤ R → ρ u R ^ 2 = ρ u' R ^ 2 → u = u') :
+    ∃ H : ℝ × ℝ → ℝ, (∀ u ∈ Icc u₀ u₂, ∀ R, 0 ≤ R → H (R ^ 2, ρ u R ^ 2) = -u) ∧
+      ∀ z, (¬∃ u ∈ Icc u₀ u₂, ∃ R, 0 ≤ R ∧ (R ^ 2, ρ u R ^ 2) = z) → H z = φ z := by
+  classical
+  refine ⟨fun z ↦ if h : ∃ u ∈ Icc u₀ u₂, ∃ R, 0 ≤ R ∧ (R ^ 2, ρ u R ^ 2) = z then -h.choose
+    else φ z, fun u hu R hR ↦ ?_, fun z hz ↦ dite_eq_right hz⟩
+  have h : ∃ u' ∈ Icc u₀ u₂, ∃ R', 0 ≤ R' ∧ (R' ^ 2, ρ u' R' ^ 2) = (R ^ 2, ρ u R ^ 2) :=
+    ⟨u, hu, R, hR, rfl⟩
+  dsimp only
+  rw [dite_eq_left h]
+  obtain ⟨hu', R', hR', he⟩ := h.choose_spec
+  rw [Prod.mk.injEq] at he
+  obtain rfl := (sq_eq_sq₀ hR' hR).1 he.1
+  rw [hinj _ hu' u hu R' hR' he.2]
+
+/-- Near the point `(0, T u 0)` of an interior leaf on the axis, a function `H` that is `-u` on
+each leaf `u` and `φS` off the leaves agrees with `φS`, if `φS` is `-u` on the leaves `t = T u s`
+over `s ∈ Ioo (-e) σ`: the nearby leaves have labels in `Ioo u₀ u₂`. -/
+private theorem eventuallyEq_of_overS {ρ : ℝ → ℝ → ℝ} {H φS : ℝ × ℝ → ℝ} {e u : ℝ} (he : 0 < e)
+    (hσ : 0 < σ) (hT : ContinuousOn (Function.uncurry T) (Icc u₀ u₂ ×ˢ Ioo (-σ) σ))
+    (hρT : ∀ u ∈ Icc u₀ u₂, ∀ R, 0 ≤ R → R ^ 2 < σ → ρ u R ^ 2 = T u (R ^ 2))
+    (hantiT : ∀ s ∈ Ico 0 σ, StrictAntiOn (fun u ↦ T u s) (Icc u₀ u₂))
+    (hH : ∀ u ∈ Icc u₀ u₂, ∀ R, 0 ≤ R → H (R ^ 2, ρ u R ^ 2) = -u)
+    (hHn : ∀ z, (¬∃ u ∈ Icc u₀ u₂, ∃ R, 0 ≤ R ∧ (R ^ 2, ρ u R ^ 2) = z) → H z = φS z)
+    (hφS : ∀ u ∈ Ioo u₀ u₂, ∀ s ∈ Ioo (-e) σ, φS (s, T u s) = -u) (hu : u ∈ Ioo u₀ u₂) :
+    H =ᶠ[𝓝 (0, T u 0)] φS := by
+  obtain ⟨a, hua, hau⟩ := exists_between hu.1
+  obtain ⟨b, hub, hbu⟩ := exists_between hu.2
+  have hab : Icc a b ⊆ Ioo u₀ u₂ := Icc_subset_Ioo hua hbu
+  have ha : a ∈ Icc u₀ u₂ := Ioo_subset_Icc_self (hab ⟨le_rfl, (hau.trans hub).le⟩)
+  have hb : b ∈ Icc u₀ u₂ := Ioo_subset_Icc_self (hab ⟨(hau.trans hub).le, le_rfl⟩)
+  have hu' := Ioo_subset_Icc_self hu
+  have h0 : (0 : ℝ) ∈ Ico 0 σ := ⟨le_rfl, hσ⟩
+  have hcont (c : ℝ) (hc : c ∈ Icc u₀ u₂) :
+      ContinuousAt (fun z : ℝ × ℝ ↦ T c z.1) (0, T u 0) :=
+    ((hT.uncurry_left c hc).continuousAt (Ioo_mem_nhds (neg_lt_zero.2 hσ) hσ)).comp
+      (f := Prod.fst) continuousAt_fst
+  filter_upwards [continuousAt_snd.eventually_lt (hcont a ha) (hantiT 0 h0 ha hu' hau),
+    (hcont b hb).eventually_lt continuousAt_snd (hantiT 0 h0 hu' hb hub),
+    continuousAt_fst.eventually (Ioo_mem_nhds (neg_lt_zero.2 he) hσ)] with z h1 h2 h3
+  by_cases hz : ∃ u ∈ Icc u₀ u₂, ∃ R, 0 ≤ R ∧ (R ^ 2, ρ u R ^ 2) = z
+  · obtain ⟨u', hu'', R', hR', rfl⟩ := hz
+    dsimp only at h1 h2 h3
+    rw [hH u' hu'' R' hR']
+    rw [hρT u' hu'' R' hR' h3.2] at h1 h2 ⊢
+    have hs : R' ^ 2 ∈ Ico 0 σ := ⟨sq_nonneg _, h3.2⟩
+    have h1' := ((hantiT _ hs).lt_iff_gt hu'' ha).1 h1
+    have h2' := ((hantiT _ hs).lt_iff_gt hb hu'').1 h2
+    exact (hφS u' (hab ⟨h1'.le, h2'.le⟩) _ h3).symm
+  · exact hHn z hz
+
+/-- Near the point `(R ², ρ u R ²)` of an interior leaf over `R > 0`, a function `H` that is `-u`
+on each leaf `u` agrees with a function `φR` that is `-u` on the leaves over `R' ∈ Ioo 0 R₂`: by
+the intermediate value theorem, the leaves with labels near `u` sweep a neighbourhood of the
+point. -/
+private theorem eventuallyEq_of_overR {ρ : ℝ → ℝ → ℝ} {H φR : ℝ × ℝ → ℝ} {u R R₂ : ℝ}
+    (hρ : ContinuousOn (Function.uncurry ρ) (Icc u₀ u₂ ×ˢ Ioi 0))
+    (hpos : ∀ c ∈ Icc u₀ u₂, 0 < ρ c R) (hantiρ : StrictAntiOn (fun u ↦ ρ u R) (Icc u₀ u₂))
+    (hH : ∀ u ∈ Icc u₀ u₂, ∀ R, 0 ≤ R → H (R ^ 2, ρ u R ^ 2) = -u)
+    (hφR : ∀ u ∈ Ioo u₀ u₂, ∀ R' ∈ Ioo 0 R₂, φR (R' ^ 2, ρ u R' ^ 2) = -u)
+    (hu : u ∈ Ioo u₀ u₂) (hR : R ∈ Ioo 0 R₂) :
+    H =ᶠ[𝓝 (R ^ 2, ρ u R ^ 2)] φR := by
+  obtain ⟨a, hua, hau⟩ := exists_between hu.1
+  obtain ⟨b, hub, hbu⟩ := exists_between hu.2
+  have hab : Icc a b ⊆ Ioo u₀ u₂ := Icc_subset_Ioo hua hbu
+  have ha : a ∈ Icc u₀ u₂ := Ioo_subset_Icc_self (hab ⟨le_rfl, (hau.trans hub).le⟩)
+  have hb : b ∈ Icc u₀ u₂ := Ioo_subset_Icc_self (hab ⟨(hau.trans hub).le, le_rfl⟩)
+  have hu' := Ioo_subset_Icc_self hu
+  have hsq : √((R ^ 2, ρ u R ^ 2) : ℝ × ℝ).1 = R := Real.sqrt_sq hR.1.le
+  have hcont (c : ℝ) (hc : c ∈ Icc u₀ u₂) :
+      ContinuousAt (fun z : ℝ × ℝ ↦ ρ c √z.1 ^ 2) (R ^ 2, ρ u R ^ 2) := by
+    have h : ContinuousAt (ρ c) √((R ^ 2, ρ u R ^ 2) : ℝ × ℝ).1 := by
+      rw [hsq]
+      exact (hρ.uncurry_left c hc).continuousAt (Ioi_mem_nhds hR.1)
+    exact (h.comp (f := fun z : ℝ × ℝ ↦ √z.1)
+      (Real.continuous_sqrt.continuousAt.comp (f := Prod.fst) continuousAt_fst)).pow 2
+  have hTa : ρ u R ^ 2 < ρ a √((R ^ 2, ρ u R ^ 2) : ℝ × ℝ).1 ^ 2 := by
+    rw [hsq]
+    exact pow_lt_pow_left₀ (hantiρ ha hu' hau) (hpos u hu').le two_ne_zero
+  have hTb : ρ b √((R ^ 2, ρ u R ^ 2) : ℝ × ℝ).1 ^ 2 < ρ u R ^ 2 := by
+    rw [hsq]
+    exact pow_lt_pow_left₀ (hantiρ hu' hb hub) (hpos b hb).le two_ne_zero
+  have hsqrt : √((R ^ 2, ρ u R ^ 2) : ℝ × ℝ).1 < R₂ := by
+    rw [hsq]
+    exact hR.2
+  filter_upwards [continuousAt_snd.eventually_lt (hcont a ha) hTa,
+    (hcont b hb).eventually_lt continuousAt_snd hTb,
+    continuousAt_fst.eventually (lt_mem_nhds (pow_pos hR.1 2)),
+    (Real.continuous_sqrt.continuousAt.comp (f := Prod.fst) (x := ((R ^ 2, ρ u R ^ 2) : ℝ × ℝ))
+      continuousAt_fst).eventually (gt_mem_nhds hsqrt)] with z h1 h2 h3 h4
+  have hz1 : 0 < √z.1 := Real.sqrt_pos.2 h3
+  obtain ⟨u', hu'', hz⟩ := intermediate_value_Icc' (f := fun c ↦ ρ c √z.1 ^ 2)
+    (hau.trans hub).le
+    (((hρ.uncurry_right _ hz1).mono fun c hc ↦ Ioo_subset_Icc_self (hab hc)).pow 2) ⟨h2.le, h1.le⟩
+  have hz' : z = (√z.1 ^ 2, ρ u' √z.1 ^ 2) := Prod.ext (Real.sq_sqrt h3.le).symm hz.symm
+  rw [hz', hH u' (Ioo_subset_Icc_self (hab hu'')) _ hz1.le, hφR u' (hab hu'') _ ⟨hz1, h4⟩]
+
 /-- **One level function for leaves over `R` that reach the axis.** Let `ρ : ℝ → ℝ → ℝ` be smooth
 in `(u, R)` on `Icc u₀ u₂ ×ˢ Ioi 0`, each curve `r = ρ u R` satisfying the criterion over `R`
 (`SymplecticGeometry.IsConvexShapeOverRAt`) at each `R > 0`, with `∂ρ/∂u < 0` and
@@ -563,7 +663,6 @@ theorem exists_contDiff_shapeLevel_overR_overS {ρ : ℝ → ℝ → ℝ} (hσ :
         ∀ {k m : ℕ} (p : EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m)),
           shape p = (R ^ 2, ρ u R ^ 2) → ∀ v, v ≠ 0 → fderiv ℝ (H ∘ shape) p v = 0 →
             fderiv ℝ (H ∘ shape) p (I • v) = 0 → 0 < (leviForm (H ∘ shape) p v v).re := by
-  classical
   have h0σ : (0 : ℝ) ^ 2 < σ := by simpa using hσ
   -- At each height, the leaves are strictly ordered by their labels.
   have hantiT (s : ℝ) (hs : s ∈ Ico 0 σ) : StrictAntiOn (fun u ↦ T u s) (Icc u₀ u₂) :=
@@ -591,114 +690,31 @@ theorem exists_contDiff_shapeLevel_overR_overS {ρ : ℝ → ℝ → ℝ} (hσ :
     (hT.mono (prod_mono Ioo_subset_Icc_self (Ioo_subset_Ioo_left
       (neg_le_neg (min_le_right ε σ))))) hTneg
   -- `H` is `-u` on the leaf `u`, and `φS` off the leaves.
-  let H : ℝ × ℝ → ℝ := fun z ↦
-    if h : ∃ u ∈ Icc u₀ u₂, ∃ R, 0 ≤ R ∧ (R ^ 2, ρ u R ^ 2) = z then -h.choose else φS z
-  have hH (u : ℝ) (hu : u ∈ Icc u₀ u₂) (R : ℝ) (hR : 0 ≤ R) : H (R ^ 2, ρ u R ^ 2) = -u := by
-    have h : ∃ u' ∈ Icc u₀ u₂, ∃ R', 0 ≤ R' ∧ (R' ^ 2, ρ u' R' ^ 2) = (R ^ 2, ρ u R ^ 2) :=
-      ⟨u, hu, R, hR, rfl⟩
-    simp only [H]
-    rw [dite_eq_left h]
-    obtain ⟨hu', R', hR', he⟩ := h.choose_spec
-    rw [Prod.mk.injEq] at he
-    obtain rfl := (sq_eq_sq₀ hR' hR).1 he.1
-    rw [hinj _ hu' u hu R' hR' he.2]
-  have hHn (z : ℝ × ℝ) (hz : ¬∃ u ∈ Icc u₀ u₂, ∃ R, 0 ≤ R ∧ (R ^ 2, ρ u R ^ 2) = z) :
-      H z = φS z := by
-    simp only [H]
-    rw [dite_eq_right hz]
+  obtain ⟨H, hH, hHn⟩ := exists_eq_neg_on_leaves ρ φS hinj
   refine ⟨H, hH, fun u hu R hR ↦ ?_⟩
   have hu' := Ioo_subset_Icc_self hu
-  -- Two labels on either side of `u`.
-  set a := (u₀ + u) / 2 with ha_def
-  set b := (u + u₂) / 2 with hb_def
-  have ha : a ∈ Icc u₀ u₂ := ⟨by linarith [hu.1, ha_def], by linarith [hu.1, hu.2, ha_def]⟩
-  have hb : b ∈ Icc u₀ u₂ := ⟨by linarith [hu.1, hu.2, hb_def], by linarith [hu.2, hb_def]⟩
-  have hab : Icc a b ⊆ Ioo u₀ u₂ := fun x hx ↦
-    ⟨by linarith [hx.1, hu.1, ha_def], by linarith [hx.2, hu.2, hb_def]⟩
-  have hau : a < u := by linarith [hu.1, ha_def]
-  have hub : u < b := by linarith [hu.2, hb_def]
   rcases hR.eq_or_lt with rfl | hR
   · -- Near the axis, `H` agrees with `φS`.
-    rw [hρT u hu' 0 le_rfl h0σ]
-    have hs₀ : (0 : ℝ) ^ 2 ∈ Ioo (-e) σ := ⟨by linarith [sq_nonneg (0 : ℝ)], h0σ⟩
-    have hsI : (0 : ℝ) ^ 2 ∈ Ico 0 σ := ⟨sq_nonneg _, h0σ⟩
-    have hcont (c : ℝ) (hc : c ∈ Icc u₀ u₂) : ContinuousAt (fun s ↦ T c s) ((0 : ℝ) ^ 2) :=
-      (hT.continuousOn.comp (continuous_const.prodMk continuous_id).continuousOn
-        (fun s hs ↦ ⟨hc, hs⟩) : ContinuousOn (fun s ↦ T c s) (Ioo (-σ) σ)).continuousAt
-        (Ioo_mem_nhds (by linarith [h0σ, sq_nonneg (0 : ℝ)]) h0σ)
-    have hTa := (hantiT _ hsI) ha hu' hau
-    have hTb := (hantiT _ hsI) hu' hb hub
-    have hcont' (c : ℝ) (hc : c ∈ Icc u₀ u₂) :
-        ContinuousAt (fun z : ℝ × ℝ ↦ T c z.1) ((0 : ℝ) ^ 2, T u ((0 : ℝ) ^ 2)) :=
-      (hcont c hc).comp (f := Prod.fst) continuousAt_fst
-    have hev : H =ᶠ[𝓝 ((0 : ℝ) ^ 2, T u ((0 : ℝ) ^ 2))] φS := by
-      filter_upwards [continuousAt_snd.eventually_lt (hcont' a ha) hTa,
-        (hcont' b hb).eventually_lt continuousAt_snd hTb,
-        continuousAt_fst.eventually (Ioo_mem_nhds hs₀.1 hs₀.2)] with z h1 h2 h3
-      by_cases hz : ∃ u ∈ Icc u₀ u₂, ∃ R, 0 ≤ R ∧ (R ^ 2, ρ u R ^ 2) = z
-      · obtain ⟨u', hu'', R', hR', rfl⟩ := hz
-        dsimp only at h1 h2 h3
-        rw [hH u' hu'' R' hR']
-        rw [hρT u' hu'' R' hR' h3.2] at h1 h2 ⊢
-        have hsI' : R' ^ 2 ∈ Ico 0 σ := ⟨sq_nonneg _, h3.2⟩
-        have h1' := (StrictAntiOn.lt_iff_gt (hantiT _ hsI') hu'' ha).1 h1
-        have h2' := (StrictAntiOn.lt_iff_gt (hantiT _ hsI') hb hu'').1 h2
-        exact ((hφS u' (hab ⟨h1'.le, h2'.le⟩) _ h3).1).symm
-      · exact hHn z hz
-    refine shapeLevel_of_eventuallyEq hev ?_
-    obtain ⟨-, hc, hd₁, hd₂, hlevi⟩ := hφS u hu _ hs₀
-    obtain ⟨hpos, hd, hconv, hA⟩ := hTc u hu' _ hsI
+    rw [hρT u hu' 0 le_rfl h0σ, zero_pow two_ne_zero]
+    refine shapeLevel_of_eventuallyEq (eventuallyEq_of_overS he0 hσ hT.continuousOn hρT hantiT
+      hH hHn (fun u hu s hs ↦ (hφS u hu s hs).1) hu) ?_
+    obtain ⟨-, hc, hd₁, hd₂, hlevi⟩ := hφS u hu 0 ⟨neg_lt_zero.2 he0, hσ⟩
+    obtain ⟨hpos, hd, hconv, hA⟩ := hTc u hu' 0 ⟨le_rfl, hσ⟩
     refine ⟨hc, ?_, ?_, hlevi hpos hconv⟩
     · rw [hd₁]
       exact div_pos_of_neg_of_neg (by norm_num) hA
     · rw [hd₂]
       exact div_nonpos_iff.2 (Or.inl ⟨hd, hA.le⟩)
-  · -- Over `R > 0`, the leaves near `(u, R)` sweep a neighbourhood, and `H` agrees with the
-    -- level function over `R`.
+  · -- Over `R > 0`, `H` agrees with the level function over `R`.
     obtain ⟨φR, hφR⟩ := exists_contDiff_shapeLevel_overR (R₁ := 0) (R₂ := R + 1)
       (hρ.mono (prod_mono Ioo_subset_Icc_self Ioo_subset_Ioi_self))
       (fun u hu R' hR' ↦ (hρc u (Ioo_subset_Icc_self hu) R' hR'.1).1)
       (fun u hu R' hR' ↦ (hρc u (Ioo_subset_Icc_self hu) R' hR'.1).2.1)
-    have hslice (c : ℝ) (hc : c ∈ Icc u₀ u₂) : ContinuousOn (ρ c) (Ioi 0) :=
-      hρ.continuousOn.comp (continuous_const.prodMk continuous_id).continuousOn
-        (fun R' hR' ↦ ⟨hc, hR'⟩)
-    have hcont (c : ℝ) (hc : c ∈ Icc u₀ u₂) :
-        ContinuousAt (fun z : ℝ × ℝ ↦ ρ c √z.1 ^ 2) (R ^ 2, ρ u R ^ 2) := by
-      have h : ContinuousAt (ρ c) √((R ^ 2, ρ u R ^ 2) : ℝ × ℝ).1 := by
-        rw [Real.sqrt_sq hR.le]
-        exact (hslice c hc).continuousAt (Ioi_mem_nhds hR)
-      exact (h.comp (f := fun z : ℝ × ℝ ↦ √z.1)
-        (Real.continuous_sqrt.continuousAt.comp (f := Prod.fst) continuousAt_fst)).pow 2
-    have hsq (c : ℝ) : ρ c √((R ^ 2, ρ u R ^ 2) : ℝ × ℝ).1 ^ 2 = ρ c R ^ 2 := by
-      rw [Real.sqrt_sq hR.le]
-    have hpos (c : ℝ) (hc : c ∈ Icc u₀ u₂) : 0 < ρ c R := (hρc c hc R hR).1.pos_value
-    have hTa : ρ u R ^ 2 < ρ a √((R ^ 2, ρ u R ^ 2) : ℝ × ℝ).1 ^ 2 := by
-      rw [hsq]
-      exact pow_lt_pow_left₀ ((hantiρ R hR) ha hu' hau) (hpos u hu').le two_ne_zero
-    have hTb : ρ b √((R ^ 2, ρ u R ^ 2) : ℝ × ℝ).1 ^ 2 < ρ u R ^ 2 := by
-      rw [hsq]
-      exact pow_lt_pow_left₀ ((hantiρ R hR) hu' hb hub) (hpos b hb).le two_ne_zero
-    have hsqrt : √((R ^ 2, ρ u R ^ 2) : ℝ × ℝ).1 < R + 1 := by
-      rw [Real.sqrt_sq hR.le]
-      linarith
-    have hev : H =ᶠ[𝓝 (R ^ 2, ρ u R ^ 2)] φR := by
-      filter_upwards [continuousAt_snd.eventually_lt (hcont a ha) hTa,
-        (hcont b hb).eventually_lt continuousAt_snd hTb,
-        continuousAt_fst.eventually (lt_mem_nhds (by positivity : (0 : ℝ) < R ^ 2)),
-        (Real.continuous_sqrt.continuousAt.comp (f := Prod.fst) (x := ((R ^ 2, ρ u R ^ 2) : ℝ × ℝ))
-          continuousAt_fst).eventually
-          (gt_mem_nhds hsqrt)] with z h1 h2 h3 h4
-      have hz1 : 0 < √z.1 := Real.sqrt_pos.2 h3
-      obtain ⟨u', hu'', hz⟩ := intermediate_value_Icc' (f := fun c ↦ ρ c √z.1 ^ 2)
-        (hau.trans hub).le
-        ((hρ.continuousOn.comp (continuous_id.prodMk continuous_const).continuousOn
-          (fun c hc ↦ ⟨Ioo_subset_Icc_self (hab hc), hz1⟩)).pow 2) ⟨h2.le, h1.le⟩
-      have hz' : z = (√z.1 ^ 2, ρ u' √z.1 ^ 2) :=
-        Prod.ext (Real.sq_sqrt h3.le).symm hz.symm
-      rw [hz', hH u' (Ioo_subset_Icc_self (hab hu'')) _ hz1.le,
-        (hφR u' (hab hu'') _ ⟨hz1, h4⟩).1]
-    refine shapeLevel_of_eventuallyEq hev ?_
-    obtain ⟨-, hc, hd₁, hd₂, hlevi⟩ := hφR u hu R ⟨hR, by linarith⟩
+    have hRI : R ∈ Ioo 0 (R + 1) := ⟨hR, by linarith⟩
+    refine shapeLevel_of_eventuallyEq (eventuallyEq_of_overR hρ.continuousOn
+      (fun c hc ↦ (hρc c hc R hR).1.pos_value) (hantiρ R hR) hH
+      (fun u hu R' hR' ↦ (hφR u hu R' hR').1) hu hRI) ?_
+    obtain ⟨-, hc, hd₁, hd₂, hlevi⟩ := hφR u hu R hRI
     obtain ⟨-, hA, hd⟩ := hρc u hu' R hR
     refine ⟨hc, hd₁, ?_, hlevi⟩
     rw [hd₂]
