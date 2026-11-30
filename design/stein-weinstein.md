@@ -2526,6 +2526,101 @@ containing `ι '' closedBall 0 1`:
       `isShapeLevelMarginAt_iff_of_shapeGraph` (same file), about 350
       lines, blocked by the third.
 
+  *The margins of the explicit leaves (#12136).* The leaves `S`, `Q`,
+  `L` of the book's Lemma 4.32 (a), (b), (e), the quantitative forms of
+  Lemma 4.17 (a), (b), (e), and the standard leaves and cylinders,
+  have margins in the sense of `IsShapeLevelMarginAt` that depend on
+  their slope parameters only, not on `ℓ` (the predicate is
+  scale-free) and not on `γ`. They go in a new file
+  `Surround/ConvexShape/SpecialMargin.lean`, which imports
+  `ConvexShape/Margin.lean` and `SpecialShape.lean`.
+  - *The cylinders and the standard leaves*, from the definition, since
+    `H` is linear (`c` constant, `κ = 0`).
+    `isShapeLevelMarginAt_snd`: `IsShapeLevelMarginAt (1 / 2) Prod.snd q`
+    for every `q` (`c = 0`, so the condition is
+    `ε * (a + b) ≤ a / 2 + b`).
+    `isShapeLevelMarginAt_mul_snd_sub_fst`: for `0 < a` and every `q`,
+    `IsShapeLevelMarginAt ((a - 1) / (2 * a)) (fun q ↦ a * q.2 - q.1) q`
+    (`Hₜ = a`, `c = 1 / a`), so `63 / 128` for the level `64 * t - s`
+    of `Ψst`. Through `isShapeLevelMarginAt_comp_iff` the same holds
+    for `g` of these levels.
+  - *Leaves over `r`, in the book's terms.*
+    `isShapeLevelMarginAt_shapeGraph_sq_sq_iff`: for `χ` `C²` at `r`,
+    `0 < r`, `0 < χ r` and `0 < deriv χ r`,
+    `IsShapeLevelMarginAt ε (shapeGraph χ) (χ r ^ 2, r ^ 2)` holds if
+    and only if, with `χ'`, `χ''` the derivatives at `r`,
+    `2 * ε * χ' / r ≤ χ' / r - 1 / χ r` and
+    `2 * ε * χ' * (1 + χ' ^ 2) / r ≤ χ'' + χ' ^ 3 / r - 1 / χ r`: the
+    two inequalities of `isConvexShapeAt_iff` with a margin. It is
+    `isShapeLevelMarginAt_iff_of_shapeGraph` with `s = χ r ^ 2`,
+    `t = r ^ 2`, `T' = r / (χ * χ')` and `T''` as there, multiplied out:
+    `T' ≤ 1 - 2 * ε` becomes the first inequality here after
+    multiplication by `χ' / r`; of the two bounds on
+    `2 * ε * (t + s * T' ^ 2)`, multiplied by `χ' ^ 3 / r ^ 3`, the one
+    with `s * T' ^ 2 * (1 - T')` becomes the second inequality here,
+    and the one with `2 * s * T' ^ 2` becomes
+    `0 ≤ χ'' + (1 - 2 * ε) * χ' * (1 + χ' ^ 2) / r`, which the second
+    one here implies since `0 < χ' / r + 1 / χ r`; and `ε ≤ 1` follows
+    from the first one here, which gives `ε < 1 / 2`.
+  - `isShapeLevelMarginAt_sqrt` (`S`): for `0 < a`, `0 < r` and any
+    `ℓ`, `IsShapeLevelMarginAt ((a - 1) / (2 * a))
+    (shapeGraph fun r ↦ √(ℓ ^ 2 + a * r ^ 2)) (ℓ ^ 2 + a * r ^ 2, r ^ 2)`.
+    With `χ' = a * r / χ` and `χ'' = a * ℓ ^ 2 / χ ^ 3`
+    (`Real.deriv_sqrt_mul_sq_add`, `Real.iteratedDeriv_two_sqrt_mul_sq_add`)
+    both inequalities above are equalities at this `ε`: the first reads
+    `2 * ε * a ≤ a - 1` after multiplication by `χ`, the second
+    `2 * ε * a * P ≤ (a - 1) * P` after multiplication by `χ ^ 3`, with
+    `P = ℓ ^ 2 + a * (a + 1) * r ^ 2`. The margin is that of the
+    standard leaf `s = a * t + ℓ ^ 2` through the same point, as it
+    should be, since `S` is that leaf.
+  - `isShapeLevelMarginAt_quadratic` (`Q`): for `0 < ℓ`, `0 ≤ b`,
+    `0 < c`, `0 < r`, `ε ≤ (c - 1) / (2 * c)` and
+    `2 * c * ε * b ≤ b ^ 3`, `IsShapeLevelMarginAt ε (shapeGraph χ)
+    (χ r ^ 2, r ^ 2)` for `χ = fun r ↦ ℓ + b * r + c * r ^ 2 / (2 * ℓ)`.
+    Here `χ' = b + c * r / ℓ`, `χ'' = c / ℓ`
+    (`iteratedDeriv_two_quadratic`) and `ℓ ≤ χ r`, and the bound on `ε`
+    gives `1 ≤ c * (1 - 2 * ε)`. The first inequality is
+    `r ≤ (1 - 2 * ε) * χ' * χ r`, from `c * r ≤ χ' * χ r`. In the
+    second, `2 * ε * χ' / r` splits into `2 * ε * c / ℓ`, which
+    `c * (1 - 2 * ε) / ℓ - 1 / χ r ≥ 0` absorbs, and `2 * ε * b / r`,
+    which `(1 - 2 * ε) * χ' ^ 3 / r ≥ b ^ 3 / (c * r)` absorbs. The
+    second hypothesis is not an artefact: near `r = 0`, `Q` is close to
+    the line of slope `b`, whose margin there is of order `b ^ 2`
+    (below). For `0 < b` it holds with
+    `ε = min (c - 1) (b ^ 2) / (2 * c)`; for `b = 0` with
+    `ε = (c - 1) / (2 * c)`. With the constants of
+    `quadratic_lt_sqrt_of_mul_sq_le`, `b = γ * (a - 1) / 16` and
+    `c = (1 + a) / 2`, this is of order `γ ^ 2`.
+  - `isShapeLevelMarginAt_linear` (`L`): for `0 < ℓ`, `0 < d`, `0 < r`
+    and `r ≤ θ * ℓ * d ^ 3`,
+    `IsShapeLevelMarginAt ((1 - θ) * d ^ 2 / (2 * (1 + d ^ 2)))
+    (shapeGraph fun r ↦ ℓ + d * r) ((ℓ + d * r) ^ 2, r ^ 2)`; `θ`
+    measures how far `r` lies inside `Ioo 0 (ℓ * d ^ 3)`, and
+    `0 < θ` follows. With `χ' = d`, `χ'' = 0`
+    (`iteratedDeriv_two_linear`) and this `ε`, the second inequality is
+    `r ≤ θ * d ^ 3 * (ℓ + d * r)`, true since `r ≤ θ * ℓ * d ^ 3`; the
+    first is `r ≤ (1 - 2 * ε) * d * (ℓ + d * r)` with
+    `1 - 2 * ε = (1 + θ * d ^ 2) / (1 + d ^ 2)`, and from
+    `d * ℓ ≥ r / (θ * d ^ 2)` its right side is at least
+    `r * (1 + θ * d ^ 2) * (1 + θ * d ^ 4) / (θ * d ^ 2 * (1 + d ^ 2))`,
+    which is at least `r`, the product expanding to
+    `1 + θ * d ^ 2 + θ * d ^ 4 + θ ^ 2 * d ^ 6`.
+
+  The qualitative lemmas `isConvexShapeAt_sqrt`,
+  `isConvexShapeAt_quadratic` and `isConvexShapeAt_linear` stay as they
+  are, and are not made corollaries: they take no smoothness hypothesis,
+  which the leaf forms need, their proofs are a few lines of
+  `isConvexShapeAt_iff`, and `IsShapeLevelMarginAt` does not give
+  `IsConvexShapeAt` without a lemma that nothing else needs.
+  *Building issues*, in order:
+  - `isShapeLevelMarginAt_snd` and `isShapeLevelMarginAt_mul_snd_sub_fst`,
+    about 80 lines, blocked by the building issue of
+    `IsShapeLevelMarginAt` above.
+  - `isShapeLevelMarginAt_shapeGraph_sq_sq_iff`,
+    `isShapeLevelMarginAt_sqrt`, `isShapeLevelMarginAt_quadratic` and
+    `isShapeLevelMarginAt_linear`, about 300 lines, blocked by the first
+    and by the building issue of the leaf forms above.
+
 - **The model handle on the manifold (issues 14d9–14d15).** Issue 14d
   places the model of `Surround/ModelHandle/` along the disc through
   one map `Φ` from a neighbourhood of the core of `V` into `M`, and reads
