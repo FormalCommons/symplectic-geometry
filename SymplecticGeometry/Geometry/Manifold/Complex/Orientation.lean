@@ -53,9 +53,7 @@ reindexes the canonical orientation once, for every such `E` and `M`:
   (`TauCeti.reindex_complexManifoldOrientation_complex`);
 * `Diffeomorph.isOrientationPreservingAt_complexCurveOrientation`: biholomorphisms preserve it.
 * `SymplecticGeometry.apply_pos_of_isPositiveAt_complexCurveOrientation`: a top form positive for
-  it takes a positive value on `(v, i v)` for every nonzero tangent vector `v`;
-  conversely, by `SymplecticGeometry.isPositiveAt_complexCurveOrientation_of_apply_pos`, a top
-  form positive on `(v, i v)` for one nonzero `v` at a point is positive there.
+  it takes a positive value on `(v, i v)` for every nonzero tangent vector `v`.
 
 More generally, for complex dimension `finrank ℂ E = r + 1`, statements about real manifolds of
 dimension `2 r + 2` use the index type `Fin (2 * r + 1 + 1)`, and the real dimension
@@ -245,29 +243,6 @@ theorem apply_pos_of_isPositiveAt_complexCurveOrientation (h : finrank ℂ E = 1
     exact c.orientation_eq_complexOrientation_of_apply_one_eq_I_smul h (by simp [hc]))
   convert this using 2
   exact hc.symm
-
-/-- **Forms positive on one complex line are positive for the complex orientation.** If a top
-form `φ` on a complex curve takes a positive value on `(v, i v)` for one nonzero tangent vector
-`v` at `x`, then `φ` is positive at `x` for `complexCurveOrientation`. This is the converse of
-`SymplecticGeometry.apply_pos_of_isPositiveAt_complexCurveOrientation`. -/
-theorem isPositiveAt_complexCurveOrientation_of_apply_pos (h : finrank ℂ E = 1)
-    {φ : RoughForm 𝓘(ℝ, E) M ℝ 2} {x : M} {v : E} (hv : v ≠ 0)
-    (hφ : 0 < φ x ![(v : TangentSpace 𝓘(ℝ, E) x), (Complex.I • v : E)]) :
-    (complexCurveOrientation E M h).IsPositiveAt φ x := by
-  have hli : LinearIndependent ℝ ![v, Complex.I • v] := by
-    simpa only [AlmostComplexStructure.ofComplexModule_apply] using
-      (AlmostComplexStructure.ofComplexModule E).linearIndependent_pair hv
-  let c₀ : Basis (Fin 2) ℝ E := basisOfLinearIndependentOfCardEqFinrank hli
-    (by rw [Fintype.card_fin, finrank_real_of_complex, h])
-  have hc₀ : ⇑c₀ = ![v, Complex.I • v] := coe_basisOfLinearIndependentOfCardEqFinrank _ _
-  have ho : c₀.orientation = (complexCurveOrientation E M h).orientationAt x := by
-    rw [orientationAt_complexCurveOrientation]
-    exact c₀.orientation_eq_complexOrientation_of_apply_one_eq_I_smul h (by simp [hc₀])
-  refine Manifold.Orientation.isPositiveAt_iff.2 fun c hc ↦
-    (φ x).toAlternatingMap.apply_pos_of_orientation_eq (b₀ := c₀) (hc.trans ho.symm) ?_
-  rw [ContinuousAlternatingMap.coe_toAlternatingMap]
-  convert hφ using 2
-  exact hc₀
 
 variable (E M) in
 /-- The canonical orientation of a complex manifold `M` modelled on `𝓘(ℂ, E)`, of complex
