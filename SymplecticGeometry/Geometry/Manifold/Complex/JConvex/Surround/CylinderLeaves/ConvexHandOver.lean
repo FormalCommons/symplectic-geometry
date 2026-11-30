@@ -128,8 +128,7 @@ theorem isConvexShapeOverRAt_smoothedMin_sqrt_sq_sub_div_eight_cylinderCurve
   have hd₁ := deriv_cylinderProfile_of_lt (P := P) (R_p := R_p) hS0 hRs
   have hd₂ := iteratedDeriv_two_cylinderProfile_of_lt (P := P) (R_p := R_p) hS0 hRs
   have hdP₀ : 0 ≤ deriv P (R - R_p u) := hPm.deriv_nonneg
-  have hdP₁ : deriv P (R - R_p u) ≤ 7 / 4 :=
-    (hdP (le_max_left _ a)).trans_eq (hdPa (mem_Ici.2 (le_max_right _ a)))
+  have hdP₁ : deriv P (R - R_p u) ≤ 7 / 4 := hdP.ge_of_eqOn_Ici hdPa _
   have hdQR₀ : 0 ≤ deriv Q R := by
     have := hdQ hR
     rwa [hdQ₀ (mem_Iic.2 le_rfl), Pi.zero_apply] at this
