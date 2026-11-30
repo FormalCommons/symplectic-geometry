@@ -301,9 +301,7 @@ theorem exists_rescaledUnitaryCharts [FiniteDimensional ℝ E] [CompactSpace M]
   classical
   have hπ : 0 < 2 * Real.pi := by positivity
   -- `σ` is closed, as `-2π` times it is the curvature.
-  have hσ : σ.IsClosed := by
-    have h := (hασ ▸ hα.isClosed_curvature).smul (-(2 * Real.pi))⁻¹
-    rwa [inv_smul_smul₀ (neg_ne_zero.2 hπ.ne')] at h
+  have hσ : σ.IsClosed := hα.isClosed_of_curvature_eq_smul (neg_ne_zero.2 hπ.ne') hασ
   -- Centred Darboux charts whose sources lie in base sets of trivializations of `P`.
   obtain ⟨D, c, hc⟩ := exists_centeredDarbouxCharts_source_subset hE hσ hJ
     (U := fun p ↦ (trivializationAt Circle P p).baseSet) fun p ↦
