@@ -18,6 +18,7 @@ import SymplecticGeometry.Analysis.Calculus.Deriv.MeanValue
 import SymplecticGeometry.Analysis.Calculus.IteratedDeriv.Defs
 public import SymplecticGeometry.Analysis.SpecialFunctions.SmoothedMax
 import SymplecticGeometry.Analysis.SpecialFunctions.SmoothTransition.Basic
+import SymplecticGeometry.Order.Monotone.Basic
 import TauCeti.Analysis.SpecialFunctions.SmoothTransition
 
 /-!
@@ -392,9 +393,8 @@ theorem deriv_le_deriv_cylinderProfile {P S Q R_p R_s : ℝ → ℝ} {a δ C_L M
   rw [(hasDerivAt_cylinderProfile (hP _) (hS _)).deriv, hP' (show a ≤ R - R_p u by linarith)]
   rcases le_total R (C_L + δ) with hRC | hRC
   · linarith [hQm hRC, hS0 (R - R_s u)]
-  · -- `deriv Q` is at most its value `M₀` at `max R (C_L + 2 δ)`, since it is monotone.
-    rw [hS' (show δ / 5 ≤ R - R_s u by linarith)]
-    linarith [hQm (le_max_left R (C_L + 2 * δ)), hQM (le_max_right R (C_L + 2 * δ))]
+  · rw [hS' (show δ / 5 ≤ R - R_s u by linarith)]
+    linarith [hQm.ge_of_eqOn_Ici hQM R]
 
 /-- If `P` and `S` are nonnegative, `Q` vanishes on `(-∞, R_q]`, `Q x ≤ (x - R_q) ^ 2 / (4 R_q)`
 on `[R_q, R_q + a]` with `a ^ 2 / (4 R_q) ≤ ε`, and the slope of `Q` is at most

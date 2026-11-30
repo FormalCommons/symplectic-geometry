@@ -533,7 +533,7 @@ sphere. Let `oM` be an orientation of `M` that the chart `A.trivAt x` of `A` car
 product of `oB` and of the complex orientation `complexCurveOrientation ℂ (OnePoint ℂ)` of the
 fibre. If `Θ` is a closed `2`-form on `M` whose integral along every fibre inclusion of that
 chart is `c`, then for every `2`-form `β` on `B`, `∫_M Θ ∧ proj^* β = c ∫_B β`. -/
-theorem integralTopForm_wedge_mpullback [CompactSpace B] [PreconnectedSpace B] [T2Space M]
+theorem integralTopForm_wedge_mpullback [CompactSpace B] [PreconnectedSpace B]
     [BoundarylessManifold IM M]
     (oB : Manifold.Orientation IB B (Fin 2)) (oM : Manifold.Orientation IM M (Fin (2 + 2)))
     (x : B) (hoM : ∀ p ∈ (A.trivAt x).source, Manifold.Orientation.IsOrientationPreservingAt oM
@@ -543,6 +543,8 @@ theorem integralTopForm_wedge_mpullback [CompactSpace B] [PreconnectedSpace B] [
     integralTopForm oM
         (SmoothForm.wedge Θ.val (SmoothForm.mpullback proj hA.contMDiff_proj β)).val =
       c * integralTopForm oB β.val := by
+  -- `M` is Hausdorff, as `B` and the model fibre `OnePoint ℂ` are.
+  have : T2Space M := A.t2Space
   -- `M` is compact, since `proj` is proper: its model fibre `OnePoint ℂ` is compact.
   have : CompactSpace M := A.isProperMap_proj.compactSpace
   -- Every `2`-form on the surface `B` is closed.
