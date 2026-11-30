@@ -240,8 +240,8 @@ theorem IsNondegenerate.exists_hasCompactSupport_mvfderiv_hamiltonianVectorField
     (hσ.isInvertible_flat _) (mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) e.symm (e p) v) hU'
   refine ⟨G, hG, hGc, hGU,
     hσ.continuousOn_mvfderiv_hamiltonianVectorField he (hG.of_le (by simp)).contMDiffOn, ?_⟩
-  rw [hGv, mvfderiv_apply_eq_mfderiv_apply]
-  exact e.mfderiv_apply_mfderiv_symm_apply_of_mem_maximalAtlas he (e.map_source hp) v
+  rw [hGv]
+  exact e.mvfderiv_apply_mfderiv_symm_apply_of_mem_maximalAtlas he (e.map_source hp) v
 
 /-- **Local bounds for the inverse flat map in a chart.** For a nondegenerate `σ`, a chart `e` of
 the `C^1` maximal atlas and `p` in its source, there are `r > 0`, `B` and `B'` such that the ball
