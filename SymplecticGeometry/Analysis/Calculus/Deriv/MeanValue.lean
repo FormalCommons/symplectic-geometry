@@ -9,6 +9,7 @@ public import Mathlib.Analysis.Calculus.Deriv.Basic
 public import Mathlib.Analysis.Convex.Basic
 public import Mathlib.Analysis.SpecialFunctions.Sqrt
 import Mathlib.Analysis.Calculus.Deriv.MeanValue
+import SymplecticGeometry.Order.Monotone.Basic
 import TauCeti.Analysis.Real.Sqrt
 
 /-!
@@ -118,8 +119,7 @@ is monotone. -/
 theorem monotone_of_deriv_eqOn_Iic_of_monotone_deriv {f : ℝ → ℝ} {a : ℝ}
     (hf : Differentiable ℝ f) (hfa : EqOn (deriv f) (fun _ ↦ 0) (Iic a))
     (hdf : Monotone (deriv f)) : Monotone f :=
-  monotone_of_deriv_nonneg hf fun x ↦
-    (hfa (mem_Iic.2 (min_le_right x a))).symm.le.trans (hdf (min_le_left x a))
+  monotone_of_deriv_nonneg hf (hdf.le_of_eqOn_Iic hfa)
 
 open Set Filter Topology in
 /-- A differentiable function `f : ℝ → ℝ` that is equal to `c` on `(-∞, a]` and has a monotone
@@ -136,10 +136,8 @@ open Set in
 /-- A differentiable function `f : ℝ → ℝ` that is equal to `c` on `(-∞, a]` and has a monotone
 derivative is at least `c` everywhere. -/
 theorem le_of_eqOn_Iic_of_monotone_deriv {f : ℝ → ℝ} {a c : ℝ} (hf : Differentiable ℝ f)
-    (hfa : EqOn f (fun _ ↦ c) (Iic a)) (hdf : Monotone (deriv f)) (x : ℝ) : c ≤ f x := by
-  rcases le_total x a with hx | hx
-  · exact (hfa (mem_Iic.2 hx)).ge
-  · simpa [hfa (mem_Iic.2 le_rfl)] using monotone_of_eqOn_Iic_of_monotone_deriv hf hfa hdf hx
+    (hfa : EqOn f (fun _ ↦ c) (Iic a)) (hdf : Monotone (deriv f)) (x : ℝ) : c ≤ f x :=
+  (monotone_of_eqOn_Iic_of_monotone_deriv hf hfa hdf).le_of_eqOn_Iic hfa x
 
 /-- If `f g : ℝ → ℝ` are continuous on a convex set `D ⊆ ℝ` and differentiable on its interior,
 with `deriv g x ≤ deriv f x` there, then `f - g` is monotone on `D`. -/

@@ -12,6 +12,7 @@ import Mathlib.Analysis.Calculus.Deriv.Shift
 import Mathlib.Analysis.Calculus.Deriv.Slope
 import SymplecticGeometry.Analysis.Calculus.Deriv.MeanValue
 import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.CylinderLeaves.Profile
+import SymplecticGeometry.Order.Monotone.Basic
 
 /-!
 # The cylinder leaves below their crossing
@@ -220,12 +221,8 @@ theorem isConvexShapeOverRAt_smoothedMin_cylinderCurve_of_le_add {w_Q w δ a : �
     exact (isConvexShapeOverRAt_cylinderCurve_iff_add_right hw_Q c hV hPQ).2
       ((isConvexShapeOverRAt_const hR.1 hc).congr_of_eventuallyEq (h0.mono fun _ h ↦ by simp [h]))
   · -- The profile is nonnegative, as `P` vanishes on `(-∞, 0]` and is nondecreasing.
-    have hP₀ (x : ℝ) : 0 ≤ P x := by
-      rcases le_total x 0 with hx | hx
-      · exact (hP0 (mem_Iic.2 hx)).ge
-      · exact (hP0 (mem_Iic.2 le_rfl)).ge.trans (hP hx)
-    exact isConvexShapeOverRAt_cylinderCurve_of_le_add hw_Q hP hP₀ hdP hdPa hPa hddP hS hV hPQ
-      hc hcδ hR.2 hRs' hR₄₀
+    exact isConvexShapeOverRAt_cylinderCurve_of_le_add hw_Q hP (hP.le_of_eqOn_Iic hP0) hdP hdPa
+      hPa hddP hS hV hPQ hc hcδ hR.2 hRs' hR₄₀
 
 /-! ### The cylinders at the top -/
 

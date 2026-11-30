@@ -14,9 +14,15 @@ public import SymplecticGeometry.Geometry.Manifold.FiberBundle.SphereBundle.Unit
 public import SymplecticGeometry.Geometry.Manifold.VectorBundle.Riemannian.AssociatedBundle
 public import SymplecticGeometry.Geometry.Manifold.VectorBundle.Riemannian.Pullback
 public import TauCeti.Geometry.Manifold.Quotient.AssociatedBundle
+public import TauCeti.Analysis.InnerProductSpace.Euclidean.CrossProduct
+public import TauCeti.Geometry.Manifold.VectorBundle.Subbundle
+public import TauCeti.Topology.VectorBundle.Complex.Structure
 import Mathlib.Geometry.Manifold.VectorBundle.Pullback
+import Mathlib.Topology.Algebra.Module.FiniteDimensionBilinear
 import SymplecticGeometry.Geometry.Manifold.FiberBundle.SphereBundle.Classification
+import SymplecticGeometry.Geometry.Manifold.VectorBundle.Orthogonal
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.Riemannian.Norm
+import SymplecticGeometry.Geometry.Manifold.VectorBundle.ChernNumber.EulerNumber
 import SymplecticGeometry.Topology.VectorBundle.Pullback
 import TauCeti.Analysis.Complex.Circle.Basic
 import TauCeti.Analysis.Matrix.EuclideanLin
@@ -79,6 +85,29 @@ bundle, `SymplecticGeometry.flatSphereBundle.unitSection`
 (`SymplecticGeometry.flatSphereBundle.contMDiff_unitSection`), smooth since the inclusion of the
 sphere bundle into the total space is a smooth embedding (Tau Ceti's
 `TauCeti.isSmoothEmbedding_coe_sphereBundle`).
+
+## The orthogonal complement of the unit section
+
+Its vector `SymplecticGeometry.flatUnitS`
+(`SymplecticGeometry.flatSphereBundle.val_unitSection_eq_flatUnitS`), a smooth unit section of
+the flat rank-three bundle, has orthogonal complements
+`SymplecticGeometry.flatUnitSOrthogonal x = (ℝ ∙ ŝ x)ᗮ`. These form a smooth subbundle `ŝ^⊥` of
+rank two (`SymplecticGeometry.hasLocalContMDiffSubbundleFrames_flatUnitSOrthogonal`, from
+`Bundle.hasLocalContMDiffSubbundleFrames_orthogonal_span_singleton` in
+`VectorBundle/Orthogonal.lean`), with model fibre `ℝ²`. The half-turns `kleinFourRep k` are
+rotations, so they preserve the cross product of `ℝ³`
+(`SymplecticGeometry.kleinFourRep_euclideanCrossProduct`, with Tau Ceti's
+`TauCeti.euclideanCrossProduct`). So `w ↦ ŝ × w`, computed in the fibres
+(`SymplecticGeometry.flatCrossUnitS`), reads in every chart as the cross product of `ℝ³` with `ŝ`
+read in that chart, and is smooth on the total space
+(`SymplecticGeometry.contMDiff_flatCrossUnitS`). Its values are orthogonal to `ŝ`
+(`SymplecticGeometry.inner_flatUnitS_flatCrossUnitS`), and on `ŝ^⊥` it squares to `-1`
+(`SymplecticGeometry.flatCrossUnitS_flatCrossUnitS`), by the expansion
+`u × (u × w) = ⟪u, w⟫ u - ⟪u, u⟫ w` (Mathlib's `cross_cross_eq_smul_sub_smul'`). Restricted to
+`ŝ^⊥`, it is a smooth map of total spaces
+(`SymplecticGeometry.contMDiff_flatUnitSOrthogonalCross`) and a continuous complex structure
+`SymplecticGeometry.flatUnitSOrthogonalComplexStructure`, to which
+`SymplecticGeometry.Bundle.chernNumber_eq_sum_sign_of_transverse` applies (examples after it).
 
 ## The pull-back to a surface
 
@@ -442,6 +471,230 @@ noncomputable example : ℤ :=
     contMDiff_unitSection
 
 end flatSphereBundle
+
+/-! ### The orthogonal complement of the unit section and its complex structure -/
+
+/-- The unit vector field `ŝ = s / ‖s‖` of the flat rank-three bundle: the vector of the unit
+section `flatSphereBundle.unitSection` of the flat sphere bundle
+(`flatSphereBundle.val_unitSection_eq_flatUnitS`). -/
+noncomputable def flatUnitS (x : torus) : flatVectorBundleCore.Fiber x :=
+  ‖flatSectionS x‖⁻¹ • flatSectionS x
+
+/-- `flatUnitS x` is `‖s x‖⁻¹ • s x`. -/
+theorem flatUnitS_def (x : torus) : flatUnitS x = ‖flatSectionS x‖⁻¹ • flatSectionS x :=
+  (rfl)
+
+/-- The vector of the unit section `flatSphereBundle.unitSection` at `x` is `ŝ x`. -/
+theorem flatSphereBundle.val_unitSection_eq_flatUnitS (x : torus) :
+    (flatSphereBundle.unitSection x).val = ⟨x, flatUnitS x⟩ := by
+  rw [flatSphereBundle.val_unitSection, flatUnitS_def]
+
+/-- `flatUnitS` has norm one. -/
+@[simp]
+theorem norm_flatUnitS (x : torus) : ‖flatUnitS x‖ = 1 :=
+  norm_smul_inv_norm (𝕜 := ℝ) (flatSectionS_ne_zero x)
+
+/-- `flatUnitS` vanishes nowhere. -/
+theorem flatUnitS_ne_zero (x : torus) : flatUnitS x ≠ 0 :=
+  norm_ne_zero_iff.mp (by simp)
+
+/-- `flatUnitS` is a smooth section of the flat rank-three bundle. -/
+theorem contMDiff_flatUnitS :
+    ContMDiff (𝓡 2) ((𝓡 2).prod 𝓘(ℝ, EuclideanSpace ℝ (Fin 3))) ∞
+      fun x ↦ TotalSpace.mk' (EuclideanSpace ℝ (Fin 3)) x (flatUnitS x) :=
+  contMDiff_flatSectionS.inv_norm_smul_bundle flatSectionS_ne_zero
+
+/-- The orthogonal complement `ŝ^⊥ = (ℝ ∙ ŝ x)ᗮ` of the unit section in the fibres of the flat
+rank-three bundle. -/
+noncomputable def flatUnitSOrthogonal (x : torus) : Submodule ℝ (flatVectorBundleCore.Fiber x) :=
+  (ℝ ∙ flatUnitS x)ᗮ
+
+/-- `flatUnitSOrthogonal x` is `(ℝ ∙ ŝ x)ᗮ`. -/
+theorem flatUnitSOrthogonal_def (x : torus) : flatUnitSOrthogonal x = (ℝ ∙ flatUnitS x)ᗮ :=
+  (rfl)
+
+/-- A vector of the fibre lies in `ŝ^⊥` exactly when it is orthogonal to `ŝ`. -/
+theorem mem_flatUnitSOrthogonal_iff {x : torus} {w : flatVectorBundleCore.Fiber x} :
+    w ∈ flatUnitSOrthogonal x ↔ ⟪flatUnitS x, w⟫ = 0 := by
+  rw [flatUnitSOrthogonal_def, Submodule.mem_orthogonal_singleton_iff_inner_right]
+
+/-- `ŝ^⊥` has smooth local frames with two members: it is a smooth subbundle of rank two of the
+flat rank-three bundle. -/
+theorem hasLocalContMDiffSubbundleFrames_flatUnitSOrthogonal :
+    HasLocalContMDiffSubbundleFrames (𝓡 2) ∞ (EuclideanSpace ℝ (Fin 3)) (Fin 2)
+      flatUnitSOrthogonal := by
+  rw [show flatUnitSOrthogonal = fun x ↦ (ℝ ∙ flatUnitS x)ᗮ from funext flatUnitSOrthogonal_def]
+  exact Bundle.hasLocalContMDiffSubbundleFrames_orthogonal_span_singleton contMDiff_flatUnitS
+    flatUnitS_ne_zero (by simp)
+
+/-- The total space of `ŝ^⊥` carries the topology of a subspace of that of the flat bundle. -/
+noncomputable instance :
+    TopologicalSpace (TotalSpace (Fin 2 → ℝ) fun x ↦ flatUnitSOrthogonal x) :=
+  subbundleTopology (EuclideanSpace ℝ (Fin 3)) (F' := Fin 2 → ℝ) flatUnitSOrthogonal
+
+/-- `ŝ^⊥` is a fibre bundle with fibre `ℝ²`, with the charts of its smooth local frames. -/
+noncomputable instance : FiberBundle (Fin 2 → ℝ) fun x ↦ flatUnitSOrthogonal x :=
+  hasLocalContMDiffSubbundleFrames_flatUnitSOrthogonal.fiberBundle
+
+/-- `ŝ^⊥` is a vector bundle. -/
+instance : VectorBundle ℝ (Fin 2 → ℝ) fun x ↦ flatUnitSOrthogonal x :=
+  hasLocalContMDiffSubbundleFrames_flatUnitSOrthogonal.vectorBundle
+
+/-- `ŝ^⊥` is a smooth vector bundle. -/
+instance : ContMDiffVectorBundle ∞ (Fin 2 → ℝ) (fun x ↦ flatUnitSOrthogonal x) (𝓡 2) :=
+  hasLocalContMDiffSubbundleFrames_flatUnitSOrthogonal.contMDiffVectorBundle
+
+
+/-- The values of `kleinFourRep`, half-turns, preserve the cross product. -/
+theorem kleinFourRep_euclideanCrossProduct (k : K) (u v : EuclideanSpace ℝ (Fin 3)) :
+    (kleinFourRep k : EuclideanSpace ℝ (Fin 3) →L[ℝ] EuclideanSpace ℝ (Fin 3))
+        (euclideanCrossProduct u v) =
+      euclideanCrossProduct
+        ((kleinFourRep k : EuclideanSpace ℝ (Fin 3) →L[ℝ] EuclideanSpace ℝ (Fin 3)) u)
+        ((kleinFourRep k : EuclideanSpace ℝ (Fin 3) →L[ℝ] EuclideanSpace ℝ (Fin 3)) v) := by
+  rcases (Circle.sq_eq_one_iff _).1 (congrArg Prod.fst k.property) with h₁ | h₁ <;>
+  rcases (Circle.sq_eq_one_iff _).1 (congrArg Prod.snd k.property) with h₂ | h₂ <;>
+  ext i <;> fin_cases i <;> simp [kleinFourRep_apply, cross_apply, h₁, h₂] <;> ring
+
+/-- The cross product `w ↦ ŝ × w` with the unit section, on the fibres of the flat rank-three
+bundle. A fibre is `ℝ³`, read through `VectorBundleCore.fiberEquiv`; since the transitions are
+rotations (`SymplecticGeometry.kleinFourRep_euclideanCrossProduct`), the charts of the bundle
+carry it to the cross product of `ℝ³`. -/
+noncomputable def flatCrossUnitS (x : torus) :
+    flatVectorBundleCore.Fiber x →L[ℝ] flatVectorBundleCore.Fiber x :=
+  ((flatVectorBundleCore.fiberEquiv x).symm : EuclideanSpace ℝ (Fin 3) →L[ℝ] _).comp
+    ((euclideanCrossProduct.toContinuousBilinearMap
+        (flatVectorBundleCore.fiberEquiv x (flatUnitS x))).comp
+      (flatVectorBundleCore.fiberEquiv x : _ →L[ℝ] EuclideanSpace ℝ (Fin 3)))
+
+/-- Read in `ℝ³`, `flatCrossUnitS x w` is the cross product of `ŝ x` and `w`. -/
+theorem fiberEquiv_flatCrossUnitS (x : torus) (w : flatVectorBundleCore.Fiber x) :
+    flatVectorBundleCore.fiberEquiv x (flatCrossUnitS x w) =
+      euclideanCrossProduct (flatVectorBundleCore.fiberEquiv x (flatUnitS x))
+        (flatVectorBundleCore.fiberEquiv x w) := by
+  simp [flatCrossUnitS]
+
+/-- `ŝ × w` is orthogonal to `ŝ`. -/
+theorem inner_flatUnitS_flatCrossUnitS (x : torus) (w : flatVectorBundleCore.Fiber x) :
+    ⟪flatUnitS x, flatCrossUnitS x w⟫ = 0 := by
+  rw [← IsQuotientCoveringMap.inner_associatedCore_fiberEquiv, fiberEquiv_flatCrossUnitS,
+    euclideanCrossProduct_apply, EuclideanSpace.inner_eq_star_dotProduct, star_trivial,
+    WithLp.ofLp_toLp, dotProduct_comm, dot_self_cross]
+
+/-- `ŝ × w` lies in `ŝ^⊥`. -/
+theorem flatCrossUnitS_mem_flatUnitSOrthogonal (x : torus) (w : flatVectorBundleCore.Fiber x) :
+    flatCrossUnitS x w ∈ flatUnitSOrthogonal x :=
+  mem_flatUnitSOrthogonal_iff.mpr (inner_flatUnitS_flatCrossUnitS x w)
+
+/-- On `ŝ^⊥`, the cross product with `ŝ` squares to `-1`: `ŝ × (ŝ × w) = -w`. -/
+theorem flatCrossUnitS_flatCrossUnitS {x : torus} {w : flatVectorBundleCore.Fiber x}
+    (hw : w ∈ flatUnitSOrthogonal x) : flatCrossUnitS x (flatCrossUnitS x w) = -w := by
+  have h₁ := (IsQuotientCoveringMap.inner_associatedCore_fiberEquiv _ _ (flatUnitS x) w).trans
+    (mem_flatUnitSOrthogonal_iff.mp hw)
+  have h₂ := (IsQuotientCoveringMap.inner_associatedCore_fiberEquiv _ _ (flatUnitS x)
+    (flatUnitS x)).trans (real_inner_self_eq_norm_sq _)
+  rw [norm_flatUnitS, one_pow] at h₂
+  rw [EuclideanSpace.inner_eq_star_dotProduct, star_trivial] at h₁ h₂
+  apply (flatVectorBundleCore.fiberEquiv x).injective
+  rw [fiberEquiv_flatCrossUnitS, fiberEquiv_flatCrossUnitS, map_neg]
+  ext i
+  simp only [euclideanCrossProduct_apply, WithLp.ofLp_toLp, cross_cross_eq_smul_sub_smul',
+    dotProduct_comm _ (WithLp.ofLp (flatVectorBundleCore.fiberEquiv x w)), h₁,
+    dotProduct_comm _ (WithLp.ofLp (flatVectorBundleCore.fiberEquiv x (flatUnitS x))), h₂]
+  simp
+
+/-- The cross product with `ŝ` is a smooth map from the total space of the flat rank-three bundle
+to itself: in a chart, it is the cross product of `ℝ³` with `ŝ` read in that chart. -/
+theorem contMDiff_flatCrossUnitS :
+    ContMDiff ((𝓡 2).prod 𝓘(ℝ, EuclideanSpace ℝ (Fin 3)))
+      ((𝓡 2).prod 𝓘(ℝ, EuclideanSpace ℝ (Fin 3))) ∞
+      fun p : TotalSpace (EuclideanSpace ℝ (Fin 3)) flatVectorBundleCore.Fiber ↦
+        (⟨p.proj, flatCrossUnitS p.proj p.snd⟩ :
+          TotalSpace (EuclideanSpace ℝ (Fin 3)) flatVectorBundleCore.Fiber) := by
+  intro p₀
+  rw [contMDiffAt_totalSpace_iff]
+  refine ⟨contMDiffAt_proj (IB := 𝓡 2) flatVectorBundleCore.Fiber, ?_⟩
+  have hs := (contMDiffAt_totalSpace_iff.mp ((contMDiff_flatUnitS p₀.proj).comp p₀
+    (contMDiffAt_proj (IB := 𝓡 2) flatVectorBundleCore.Fiber))).2
+  have hv := (contMDiffAt_totalSpace_iff.mp
+    (contMDiffAt_id (I := (𝓡 2).prod 𝓘(ℝ, EuclideanSpace ℝ (Fin 3))) (n := ∞) (x := p₀))).2
+  refine ((euclideanCrossProduct.toContinuousBilinearMap.contMDiff.contMDiffAt.comp p₀
+    hs).clm_apply hv).congr_of_eventuallyEq
+    (Filter.Eventually.of_forall fun p ↦ ?_)
+  -- In the chart at `p₀.proj`, the three vectors are read through one value of `kleinFourRep`.
+  simp only [Function.comp_apply, VectorBundleCore.trivializationAt,
+    VectorBundleCore.localTrivAt, VectorBundleCore.localTriv_apply,
+    IsQuotientCoveringMap.associatedCore_coordChange, LinearMap.toContinuousBilinearMap_apply, id]
+  -- `VectorBundleCore.fiberEquiv` is the identity of `ℝ³`, so `ContinuousLinearEquiv.refl` applied
+  -- to a vector of a fibre is that vector, up to the definition of the fibre as `ℝ³`.
+  have h : flatCrossUnitS p.proj p.snd = euclideanCrossProduct (flatUnitS p.proj) p.snd := by
+    have h := fiberEquiv_flatCrossUnitS p.proj p.snd
+    rw [VectorBundleCore.fiberEquiv_def] at h
+    exact h
+  rw [h]
+  exact kleinFourRep_euclideanCrossProduct _ _ _
+
+/-- The cross product with `ŝ` on the fibres of `ŝ^⊥`. -/
+noncomputable def flatUnitSOrthogonalCross (x : torus) :
+    flatUnitSOrthogonal x →L[ℝ] flatUnitSOrthogonal x :=
+  ((flatCrossUnitS x).comp (flatUnitSOrthogonal x).subtypeL).codRestrict _ fun w ↦
+    flatCrossUnitS_mem_flatUnitSOrthogonal x w
+
+/-- On `ŝ^⊥`, `flatUnitSOrthogonalCross x w` is `ŝ × w`. -/
+@[simp]
+theorem coe_flatUnitSOrthogonalCross_apply (x : torus) (w : flatUnitSOrthogonal x) :
+    (flatUnitSOrthogonalCross x w : flatVectorBundleCore.Fiber x) = flatCrossUnitS x w :=
+  (rfl)
+
+/-- The cross product with `ŝ` is a smooth map from the total space of `ŝ^⊥` to itself. -/
+theorem contMDiff_flatUnitSOrthogonalCross :
+    ContMDiff ((𝓡 2).prod 𝓘(ℝ, Fin 2 → ℝ)) ((𝓡 2).prod 𝓘(ℝ, Fin 2 → ℝ)) ∞
+      fun p : TotalSpace (Fin 2 → ℝ) (fun x ↦ flatUnitSOrthogonal x) ↦
+        (⟨p.proj, flatUnitSOrthogonalCross p.proj p.snd⟩ :
+          TotalSpace (Fin 2 → ℝ) fun x ↦ flatUnitSOrthogonal x) :=
+  hasLocalContMDiffSubbundleFrames_flatUnitSOrthogonal.contMDiff_totalSpace_mk le_rfl
+    (contMDiff_flatCrossUnitS.comp
+      hasLocalContMDiffSubbundleFrames_flatUnitSOrthogonal.contMDiff_totalSpace_inclusion)
+    fun p ↦ flatCrossUnitS_mem_flatUnitSOrthogonal p.proj p.snd
+
+/-- The complex structure `w ↦ ŝ × w` on `ŝ^⊥`, a continuous complex structure on this real
+bundle of rank two (`flatCrossUnitS_flatCrossUnitS`). -/
+noncomputable def flatUnitSOrthogonalComplexStructure :
+    TauCeti.Bundle.ContinuousComplexStructure (Fin 2 → ℝ) fun x ↦ flatUnitSOrthogonal x :=
+  .ofContinuous flatUnitSOrthogonalCross contMDiff_flatUnitSOrthogonalCross.continuous
+    fun x w ↦ Subtype.ext <| by
+      rw [coe_flatUnitSOrthogonalCross_apply, coe_flatUnitSOrthogonalCross_apply,
+        Submodule.coe_neg]
+      exact flatCrossUnitS_flatCrossUnitS w.property
+
+/-- The complex structure on `ŝ^⊥` is the cross product with `ŝ`. -/
+@[simp]
+theorem flatUnitSOrthogonalComplexStructure_apply (x : torus) (w : flatUnitSOrthogonal x) :
+    flatUnitSOrthogonalComplexStructure x w = flatUnitSOrthogonalCross x w := by
+  rw [flatUnitSOrthogonalComplexStructure,
+    TauCeti.Bundle.ContinuousComplexStructure.ofContinuous_apply]
+
+/-- `SymplecticGeometry.Bundle.chernNumber_eq_sum_sign_of_transverse` applies to `ŝ^⊥` with the
+complex structure `w ↦ ŝ × w`: here, its first part, that a transverse section of `ŝ^⊥` has
+finitely many zeros. -/
+example {σ : ∀ x, flatUnitSOrthogonal x}
+    (hσ : ContMDiff (𝓡 2) ((𝓡 2).prod 𝓘(ℝ, Fin 2 → ℝ)) 1
+      fun x ↦ TotalSpace.mk' (Fin 2 → ℝ) x (σ x))
+    (htr : ∀ z, σ z = 0 →
+      Function.Surjective (sectionLinearization (F := Fin 2 → ℝ)
+        (E := fun x ↦ flatUnitSOrthogonal x) (𝓡 2) id σ z)) :
+    {z | σ z = 0}.Finite :=
+  haveI : Fact (finrank ℝ (Fin 2 → ℝ) = 2 * finrank ℂ ℂ) := ⟨by simp⟩
+  (SymplecticGeometry.Bundle.chernNumber_eq_sum_sign_of_transverse finrank_euclideanSpace_fin
+    torus.o flatUnitSOrthogonalComplexStructure hσ htr).1
+
+/-- The first Chern number of `ŝ^⊥` with the complex structure `w ↦ ŝ × w`, for the orientation
+of the torus. -/
+noncomputable example : ℤ :=
+  haveI : Fact (finrank ℝ (Fin 2 → ℝ) = 2 * finrank ℂ ℂ) := ⟨by simp⟩
+  SymplecticGeometry.Bundle.chernNumber
+    (torus.o.toHomologicalOrientation (finrank_euclideanSpace_fin (n := 2)))
+    (finrank_euclideanSpace_fin (n := 2)) ℂ flatUnitSOrthogonalComplexStructure.Fiber
 
 /-! ### The pull-back of the flat sphere bundle to a surface -/
 

@@ -19,6 +19,7 @@ import SymplecticGeometry.Analysis.SpecialFunctions.Sqrt
 import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.ConvexShape.SmoothedMax
 import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.CylinderLeaves.Curve
 import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.CylinderLeaves.NearAxis
+import SymplecticGeometry.Order.Monotone.Basic
 
 /-!
 # The cylinder leaves near the bottom leaf
@@ -414,11 +415,7 @@ theorem deriv_smoothedMin_sqrt_sq_sub_div_eight_add_nonneg {w c u R_q R : ℝ} {
     (hQ'₀ : EqOn (deriv Q) (fun _ ↦ 0) (Iic R_q)) :
     0 ≤ deriv (fun R ↦ smoothedMin w (√(R ^ 2 - u) / 8) (c + Q R)) R :=
   deriv_smoothedMin_sqrt_sq_sub_div_eight_nonneg hu hR (hQ.const_add c)
-    (by
-      rw [deriv_const_add]
-      rcases le_total R R_q with h | h
-      · exact (hQ'₀ h).ge
-      · exact (hQ'₀ (le_refl R_q)).symm.le.trans (hQm h))
+    (by rw [deriv_const_add]; exact hQm.le_of_eqOn_Iic hQ'₀ R)
 
 /-- **The leaves near the bottom decrease in the label.** For `u < 0`, if `c' u < 0`,
 then `u ↦ smoothedMin w (√(R² - u) / 8) (c u + Q R)` has negative derivative at `u`. -/
