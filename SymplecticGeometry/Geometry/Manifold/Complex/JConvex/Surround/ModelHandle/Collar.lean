@@ -7,17 +7,21 @@ module
 
 public import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.ModelHandle.Level
 
+import SymplecticGeometry.Analysis.Calculus.Deriv.StrictMonoExtension
 import SymplecticGeometry.Analysis.SpecialFunctions.SmoothTransition.Basic
+import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Hypersurface
 import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.ModelHandle.Basic
+import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.SurroundFamily
 
 /-!
-# The level function of the model handle
+# The level function and the collar of the model handle
 
 The function of Cieliebak and Eliashberg's Theorem 4.2 (i)–(iii) for the standard complex
-structure on `ℂᵏ × ℂᵐ`, without its plurisubharmonic clause, together with the function part of
-their Corollary 4.3: the level function keeps its clauses on an open set `Ω` around the closed
-outside `Ωext` of `Σ''`, where it takes values above `-1 - σ` and is below `-1` exactly off
-`Ωext`.
+structure on `ℂᵏ × ℂᵐ`, without its plurisubharmonic clause, and their Corollary 4.3: the level
+function keeps its clauses on an open set `Ω` around the closed outside `Ωext` of `Σ''`, where it
+takes values above `-1 - σ` and is below `-1` exactly off `Ωext`; on compact subsets of `Ω` it
+is strictly plurisubharmonic after a convex enough reparametrization; and near the cylinder `√t`
+is a smooth increasing function of it.
 
 ## Main results
 
@@ -42,6 +46,15 @@ outside `Ωext` of `Σ''`, where it takes values above `-1 - σ` and is below `-
   `SymplecticGeometry.contDiffAt_glueShapeLevel`,
   `SymplecticGeometry.glueShapeLevel_eq_neg_one_iff_of_mem_exterior` and
   `SymplecticGeometry.glueShapeLevel_eq_glueShapeLevel_zero_snd`.
+* `SymplecticGeometry.exists_modelHandle_collar`: Corollary 4.3 of the book, with `Σ''` for the
+  book's `Σ`. It adds to `exists_modelHandle_collar_level` the shape `χ` and the strict
+  plurisubharmonicity of `g ∘ Ψ` on compact subsets of `Ω`, obtained as in
+  `SymplecticGeometry.exists_modelHandle_exterior` (`ModelHandle/Exterior.lean`), and a
+  smooth `f` with `0 < f'` and `f (Ψ p) = √t` where `s ≤ 1` and `t ≤ ρ 1 0 ²`. The open set is
+  that of `exists_modelHandle_collar_level` less the closed set `{s ≤ 1, t ≤ e}` for a height
+  `e` between the height `t'` of that theorem and `ρ 1 0 ²`, which `Ωext` does not meet; there
+  `Ψ` is `H (0, t)`, and `f` comes from `ContDiffOn.exists_contDiff_deriv_pos_comp_eq` applied
+  to `t ↦ H (0, t)` and `√`.
 
 ## References
 
@@ -322,6 +335,136 @@ theorem exists_modelHandle_collar_level {a γ σ : ℝ} (ha : 1 < a) (hγ : 0 < 
       hTu hstd₀ hstd hφ₀ hφ hG hG₆₄ hG' hχs hχ₀ hχ₁ (by linarith) hu''u' (by linarith)
       (by linarith) hθ hθt₀ le_rfl ((sq_nonneg _).trans ht.le) hq
     exact ⟨hc, hd₁⟩
+
+/-- **The collar of the model handle** (Cieliebak–Eliashberg, Corollary 4.3, for the standard
+complex structure, with the hypersurface `Σ''` in place of the book's `Σ`). For `1 < a`, `0 < γ`,
+`0 < σ` and every small `δ > 0`: `δ < γ`; there is a shape `χ`, smooth on `(δ, ∞)` and
+continuous on `[δ, ∞)`, an `i`-convex shape at every `r > δ`, equal to `√(64 r² + 1)` on
+`[γ, ∞)`, with slope tending to `+∞` at `δ` and `1 < χ δ < 1 + γ`; there are data `γ'`, `t₁`,
+`u₂`, `ε`, `σ₀`, `ρ`, `T`, `δ₁`, `G` with the properties that
+`SymplecticGeometry.exists_modelHandle_collar_level` gives them, a function `H` of the shape
+coordinates `(s, t)`, and an open set `Ω` containing the closed outside
+`Ωext = modelHandleExterior k m (ρ 1) t₁ G` of `Σ''`, such that:
+* at each `p ∈ Ω`, the clauses of `SymplecticGeometry.exists_modelHandle_collar_level` hold:
+  `H ∘ shape` is continuous at `p`, `H` is smooth at `shape p` with `∂H/∂t > 0` and
+  `∂H/∂s ≤ 0`, the Levi form of `H ∘ shape` is positive on the complex tangencies of its level,
+  `H ∘ shape = a t - s` if `γ ² ≤ t`, its value is greater than `-1 - σ`, equal to `-1` exactly
+  on `Σ''`, less than `-1` exactly off `Ωext`, and equal to `H (0, t)` if `s ≤ 1` and
+  `t ≤ δ₁ ²`;
+* for every compact `K ⊆ Ω` there is `C ≥ 0` such that `g ∘ H ∘ shape` is strictly
+  plurisubharmonic on `K` for every `g` that is `C²` on the values of `H ∘ shape` on `K`, with
+  `0 < g'` and `C g' ≤ g''`;
+* there is a smooth `f : ℝ → ℝ` with `0 < f'` everywhere such that `f (H (shape p)) = √t` at
+  each `p ∈ Ω` with `t ≤ ρ 1 0 ²` and `s ≤ 1`: there `√t` is a smooth increasing function of
+  the level. -/
+theorem exists_modelHandle_collar {a γ σ : ℝ} (ha : 1 < a) (hγ : 0 < γ) (hσ : 0 < σ) :
+    ∀ᶠ δ in 𝓝[>] 0, δ < γ ∧
+      (∃ χ : ℝ → ℝ, ContDiffOn ℝ ∞ χ (Ioi δ) ∧ ContinuousOn χ (Ici δ) ∧
+        (∀ r, δ < r → IsConvexShapeAt χ r) ∧ (∀ r, γ ≤ r → χ r = √(64 * r ^ 2 + 1)) ∧
+        Tendsto (deriv χ) (𝓝[>] δ) atTop ∧ 1 < χ δ ∧ χ δ < 1 + γ) ∧
+      ∃ γ' t₁ : ℝ, 0 < γ' ∧ δ < γ' ∧ γ' ^ 2 < t₁ ∧ t₁ < γ ^ 2 ∧
+      ∃ u₂ > 1, u₂ < 1 + γ' ∧ ∃ ε > 0, ∃ σ₀ > 0, ∃ ρ T : ℝ → ℝ → ℝ,
+      ContDiffOn ℝ ∞ (Function.uncurry ρ) (Icc (-64 * δ ^ 2) u₂ ×ˢ Ioi 0) ∧
+      (∀ u ∈ Icc (-64 * δ ^ 2) u₂, ∀ R, 0 < R →
+        IsConvexShapeOverRAt (ρ u) R ∧ deriv (fun u' ↦ ρ u' R) u < 0 ∧
+          0 ≤ deriv (ρ u) R) ∧
+      ContDiffOn ℝ ∞ (Function.uncurry T) (Icc (-64 * δ ^ 2) u₂ ×ˢ Ioo (-σ₀) σ₀) ∧
+      (∀ u ∈ Icc (-64 * δ ^ 2) u₂, ∀ R, 0 ≤ R → R ^ 2 < σ₀ →
+        ρ u R ^ 2 = T u (R ^ 2)) ∧
+      (∀ u ∈ Icc (-64 * δ ^ 2) u₂, ∀ s ∈ Ico 0 σ₀, 0 < T u s ∧
+        0 ≤ deriv (T u) s ∧
+        deriv (T u) s + 2 * s * max (iteratedDeriv 2 (T u) s) 0 < 1 ∧
+        deriv (fun u' ↦ T u' s) u < 0) ∧
+      (∀ u ∈ Icc (-64 * δ ^ 2) (-64 * δ ^ 2 + ε), ∀ R, 0 ≤ R →
+        ρ u R = √(R ^ 2 - u) / 8) ∧
+      (∀ u ∈ Icc (-64 * δ ^ 2) u₂, ∀ R, 0 ≤ R →
+        (γ' ≤ ρ u R ∨ 64 * γ' ^ 2 + u ≤ R ^ 2) → ρ u R = √(R ^ 2 - u) / 8) ∧
+      (∃ u₁ < 1, ∀ u ∈ Icc u₁ u₂, ∀ R ∈ Icc 0 1, ρ u R = ρ u 0) ∧
+      0 < ρ 1 0 ∧ ρ 1 0 < δ ∧
+      ∃ δ₁ : ℝ, ρ 1 0 < δ₁ ∧ δ₁ ^ 2 < t₁ ∧
+      ∃ G : ℝ → ℝ, ContDiff ℝ ∞ G ∧ EqOn G (fun t ↦ 64 * t) (Iic t₁) ∧
+        EqOn G (fun t ↦ a * t) (Ici (γ ^ 2)) ∧
+      ∃ H : ℝ × ℝ → ℝ, ∃ Ω : Set (EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m)),
+        IsOpen Ω ∧ modelHandleExterior k m (ρ 1) t₁ G ⊆ Ω ∧
+        (∀ p ∈ Ω,
+          ContinuousAt (H ∘ shape) p ∧
+          ContDiffAt ℝ ∞ H (shape p) ∧ 0 < fderiv ℝ H (shape p) (0, 1) ∧
+          fderiv ℝ H (shape p) (1, 0) ≤ 0 ∧ IsLeviPosLevelAt (H ∘ shape) p ∧
+          (γ ^ 2 ≤ (shape p).2 → H (shape p) = modelHandle k m 1 a p) ∧
+          -1 - σ < H (shape p) ∧
+          (H (shape p) = -1 ↔ shape p ∈ modelHandleShapeHypersurface (ρ 1) t₁ G) ∧
+          (H (shape p) < -1 ↔ p ∉ modelHandleExterior k m (ρ 1) t₁ G) ∧
+          ((shape p).1 ≤ 1 → (shape p).2 ≤ δ₁ ^ 2 → H (shape p) = H (0, (shape p).2))) ∧
+        (∀ K : Set (EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m)), IsCompact K → K ⊆ Ω →
+          ∃ C, 0 ≤ C ∧ ∀ g : ℝ → ℝ,
+            (∀ t ∈ (H ∘ shape) '' K, ContDiffAt ℝ 2 g t) →
+            (∀ t ∈ (H ∘ shape) '' K, 0 < deriv g t) →
+            (∀ t ∈ (H ∘ shape) '' K, C * deriv g t ≤ iteratedDeriv 2 g t) →
+            ∀ p ∈ K, IsStrictlyPlurisubharmonicAt (g ∘ H ∘ shape) p) ∧
+        ∃ f : ℝ → ℝ, ContDiff ℝ ∞ f ∧ (∀ x, 0 < deriv f x) ∧
+          ∀ p ∈ Ω, (shape p).2 ≤ ρ 1 0 ^ 2 → (shape p).1 ≤ 1 →
+            f (H (shape p)) = √(shape p).2 := by
+  filter_upwards [exists_modelHandle_collar_level (k := k) (m := m) ha hγ hσ,
+    exists_convexShapeFamily_surround hγ 0, Ioo_mem_nhdsGT hγ] with δ hlev hfam hδγ
+  obtain ⟨γ', t₁, hγ', hδγ', hγ't₁, ht₁γ, u₂, hu₂, hu₂γ, ε, hε, σ₀, hσ₀, ρ, T, hρs, hρc, hTs,
+    hρT, hTc, hstd₀, hstd, ⟨u₁, hu₁, hconst⟩, hρ10, hρ1δ, δ₁, hδ₁, hδ₁t₁, G, hG, hG₆₄, hGa, H, Ω,
+    hΩ, hΩext, hH, t', ht', hax⟩ := hlev
+  obtain ⟨χ, -, hχs, hχc, -, hχconv, -, hχstd, -, -, hχt, -, -, hχ1, hχ1'⟩ := hfam
+  have h1 : (1 : ℝ) ∈ Icc (-8 * δ) 1 := ⟨by linarith [hδγ.1], le_rfl⟩
+  -- Below the height `e`, between `t'` and `ρ 1 0 ²`, the points with `s ≤ 1` are taken out of
+  -- `Ω`; none of them lies in `Ωext`.
+  set c := ρ 1 0 ^ 2
+  have hc : 0 < c := pow_pos hρ10 2
+  have hcδ₁ : c < δ₁ ^ 2 := pow_lt_pow_left₀ hδ₁ hρ10.le two_ne_zero
+  set t₂ := max t' (c / 2)
+  have ht₂c : t₂ < c := max_lt ht' (by linarith)
+  have ht₂ : 0 < t₂ := (half_pos hc).trans_le (le_max_right _ _)
+  obtain ⟨e, ht₂e, hec⟩ := exists_between ht₂c
+  set B : Set (EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m)) :=
+    {p | (shape p).1 ≤ 1 ∧ (shape p).2 ≤ e}
+  have hB : IsClosed B :=
+    (isClosed_le (continuous_fst.comp continuous_shape) continuous_const).inter
+      (isClosed_le (continuous_snd.comp continuous_shape) continuous_const)
+  have hBext : ∀ p ∈ modelHandleExterior k m (ρ 1) t₁ G, p ∉ B := by
+    rintro p hp ⟨hs, ht⟩
+    rcases mem_modelHandleShapeExterior.1 (mem_modelHandleExterior.1 hp) with ⟨-, h⟩ | ⟨h, -⟩
+    · rw [hconst 1 ⟨hu₁.le, hu₂.le⟩ _ ⟨Real.sqrt_nonneg _, Real.sqrt_le_one.2 hs⟩] at h
+      have := Real.le_sqrt' hρ10 |>.1 h
+      linarith
+    · linarith
+  -- The level on the axis, `t ↦ H (0, t)`, is smooth with positive derivative above `t'`.
+  have hax' : ∀ t ∈ Ioo t₂ (c + 1), ContDiffAt ℝ ∞ (fun t ↦ H (0, t)) t ∧
+      0 < deriv (fun t ↦ H (0, t)) t := fun t ht ↦ by
+    obtain ⟨hHc, hHd⟩ := hax t ((le_max_left _ _).trans_lt ht.1)
+    have hd : HasDerivAt (fun t ↦ H (0, t)) (fderiv ℝ H (0, t) (0, 1)) t :=
+      (hHc.differentiableAt (by simp)).hasFDerivAt.comp_hasDerivAt t
+        ((hasDerivAt_const t (0 : ℝ)).prodMk (hasDerivAt_id t))
+    exact ⟨hHc.comp t (contDiff_const.prodMk contDiff_id).contDiffAt, hd.deriv ▸ hHd⟩
+  obtain ⟨f, hf, hf', hfH⟩ := ContDiffOn.exists_contDiff_deriv_pos_comp_eq
+    (fun t ht ↦ (hax' t ht).1.contDiffWithinAt) (fun t ht ↦ (hax' t ht).2)
+    (fun t ht ↦ (Real.contDiffAt_sqrt (ht₂.trans ht.1).ne').contDiffWithinAt)
+    (fun t ht ↦ by
+      rw [(Real.hasDerivAt_sqrt (ht₂.trans ht.1).ne').deriv]
+      exact one_div_pos.2 (mul_pos two_pos (Real.sqrt_pos.2 (ht₂.trans ht.1))))
+    ht₂e (lt_add_one c)
+  refine ⟨hδγ.2, ⟨χ 1, hχs 1 h1, hχc 1 h1, hχconv 1 h1,
+    fun r hr ↦ by rw [hχstd 1 h1 r hr]; norm_num,
+    hχt 1 h1, hχ1, hχ1'⟩, γ', t₁, hγ', hδγ', hγ't₁, ht₁γ, u₂, hu₂, hu₂γ, ε, hε, σ₀, hσ₀, ρ, T,
+    hρs, hρc, hTs, hρT, hTc, hstd₀, hstd, ⟨u₁, hu₁, hconst⟩, hρ10, hρ1δ, δ₁, hδ₁, hδ₁t₁, G, hG,
+    hG₆₄, hGa, H, Ω \ B, hΩ.sdiff hB, fun p hp ↦ ⟨hΩext hp, hBext p hp⟩,
+    fun p hp ↦ hH p hp.1, fun K hK hKΩ ↦ ?_, f, hf, hf', fun p hp ht hs ↦ ?_⟩
+  · -- On a compact set, the Levi clause gives a convex reparametrization.
+    refine exists_isStrictlyPlurisubharmonicAt_comp_of_isCompact hK ?_ ?_
+    all_goals
+      intro p hp
+      obtain ⟨-, hHs, -, -, hLevi, -⟩ := hH p (hKΩ hp).1
+    · exact (hHs.of_le (by simp)).comp p contDiff_shape.contDiffAt
+    · exact hLevi
+  · -- Near the cylinder, `H ∘ shape` is the level on the axis, a function of `t` alone.
+    have he : e < (shape p).2 := not_le.1 fun h ↦ hp.2 ⟨hs, h⟩
+    obtain ⟨-, -, -, -, -, -, -, -, -, hax⟩ := hH p hp.1
+    rw [hax hs (ht.trans hcδ₁.le)]
+    exact hfH _ ⟨he.le, ht⟩
 
 end SymplecticGeometry
 
