@@ -836,10 +836,7 @@ theorem criticalPointCorrection_apply_eq_zero {k : ℕ} {x : M} {r : ℝ} (hr : 
     (hy : y ∉ (D.chart k x).symm '' Metric.ball 0 r) :
     D.criticalPointCorrection k x r c s y = 0 := by
   rw [criticalPointCorrection_def]
-  refine D.sectionOfReading_apply_eq_zero_of_notMem_image fun ⟨z, hz, hzy⟩ ↦ hy ⟨z, ?_, hzy⟩
-  rw [mem_ball_zero_iff]
-  by_contra h
-  exact hz (by simp [chartCutoff_of_le_norm hr (not_lt.1 h)])
+  exact D.sectionOfReading_chartCutoff_mul_apply_eq_zero hr _ hy
 
 /-- **The pencil quotient after the correction at a critical point, pointwise.** For `k₀ ≤ k`
 and `‖z‖ < ρ₀ * √k`, if the reading at `x` of the first component of `s` does not vanish at `z`,

@@ -74,6 +74,9 @@ from `PartialDiffeomorph.ofReal_le_mul_riemannianEDist_of_notMem`). So every `y`
   radius `R` and all large `k`, `d_k` from any `x` to the point with image `z` is at most
   `√(3 / 2) * ‖z‖` for every `z` in the ball of radius `R`; on the ball of radius `11 / 10` it
   is at most `2` (`RescaledUnitaryCharts.eventually_forall_rescaledDist_symm_le_two`).
+* `SymplecticGeometry.RescaledUnitaryCharts.eventually_disjoint_image_chart_symm_closedBall`: on
+  a preconnected `M`, for every radius `r` and all large `k`, centres at rescaled distance more
+  than `5 / 2 * r` have disjoint images of the closed ball of radius `r`.
 * `RescaledUnitaryCharts.eventually_exists_rescaledDist_lt_of_exists_chart_symm_mem`:
   if, for every `ε > 0` and all large `k`, every point of `S k` has a point of `Z k` reading as
   a vector of norm less than `ε` in the chart centred at it, then for every `ρ > 0` and all large
@@ -360,6 +363,35 @@ theorem eventually_forall_rescaledDist_symm_le_two
   refine (hd x z hz).trans ?_
   have h32 : √(3 / 2 : ℝ) ≤ 5 / 4 := Real.sqrt_le_iff.2 ⟨by norm_num, by norm_num⟩
   nlinarith [norm_nonneg z, mem_ball_zero_iff.1 hz]
+
+/-- **Far-apart centres have disjoint chart balls.** Let `M` be a preconnected manifold with a
+Riemannian metric whose inner product is `g_J(u, w) = σ(u, J w)`, and let `ρ₀ > 0`. For every
+radius `r` and all large `k`, if two points are at rescaled distance more than `5 / 2 * r`, the
+images of the closed ball of radius `r` under the inverses of the charts centred at them are
+disjoint. -/
+theorem eventually_disjoint_image_chart_symm_closedBall [PreconnectedSpace M]
+    [IsContinuousRiemannianBundle E (fun x : M ↦ TangentSpace I x)]
+    (hg : ∀ (x : M) (u w : TangentSpace I x), inner ℝ u w = σ.eval₂ x u (J x w))
+    (hρ₀ : 0 < ρ₀) (r : ℝ) :
+    ∀ᶠ k : ℕ in Filter.atTop, ∀ x y : M, 5 / 2 * r < rescaledDist I k x y →
+      Disjoint ((D.chart k x).symm '' closedBall (0 : StdSpace ι) r)
+        ((D.chart k y).symm '' closedBall 0 r) := by
+  filter_upwards [D.eventually_forall_rescaledDist_symm_le hg hρ₀ (r + 1)] with k hd x y hxy
+  rw [Set.disjoint_left]
+  rintro _ ⟨z, hz, rfl⟩ ⟨w, hw, hwz⟩
+  have h32 : √(3 / 2 : ℝ) ≤ 5 / 4 := Real.sqrt_le_iff.2 ⟨by norm_num, by norm_num⟩
+  have hz' := mem_closedBall_zero_iff.1 hz
+  have hw' := mem_closedBall_zero_iff.1 hw
+  have h1 := hd x z (mem_ball_zero_iff.2 (by linarith))
+  have h2 := hd y w (mem_ball_zero_iff.2 (by linarith))
+  rw [hwz] at h2
+  have htri := rescaledDist_triangle (I := I) k x ((D.chart k x).symm z) y
+  rw [rescaledDist_comm (I := I) k ((D.chart k x).symm z) y] at htri
+  have hz2 : √(3 / 2 : ℝ) * ‖z‖ ≤ 5 / 4 * r :=
+    mul_le_mul h32 hz' (norm_nonneg z) (by norm_num)
+  have hw2 : √(3 / 2 : ℝ) * ‖w‖ ≤ 5 / 4 * r :=
+    mul_le_mul h32 hw' (norm_nonneg w) (by norm_num)
+  linarith
 
 /-- **Points near a set in the charts are near it for `d_k`.** Let `M` carry a Riemannian metric
 whose inner product is `g_J(u, w) = σ(u, J w)`, let `ρ₀ > 0`, and let `S k` and `Z k` be sets of
