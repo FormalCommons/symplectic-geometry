@@ -1156,6 +1156,39 @@ theorem baseSet_trivAt_mapFiberAtlas (b : B) :
     ((mapFiberAtlas F E).trivAt b).baseSet = (trivializationAt F E b).baseSet := by
   rw [trivAt_mapFiberAtlas, Trivialization.compHomeomorph_baseSet]
 
+/-- The chart at `b` of the atlas of a fibre bundle sends a point `x` of the charted total space
+to the image of the corresponding point of the total space under the bundle's trivialization at
+`b`. -/
+@[simp]
+theorem trivAt_mapFiberAtlas_apply (b : B) (x : ManifoldTotalSpace F E) :
+    (mapFiberAtlas F E).trivAt b x = trivializationAt F E b ((homeomorph F E).symm x) := by
+  rw [trivAt_mapFiberAtlas, Trivialization.compHomeomorph_apply]
+
+/-- The source of the chart at `b` of the atlas of a fibre bundle is the preimage, in the charted
+total space, of the source of the bundle's trivialization at `b`. -/
+@[simp]
+theorem source_trivAt_mapFiberAtlas (b : B) :
+    ((mapFiberAtlas F E).trivAt b).source =
+      (homeomorph F E).symm ⁻¹' (trivializationAt F E b).source := by
+  rw [trivAt_mapFiberAtlas, Trivialization.compHomeomorph_source]
+
+/-- A point `x` of the charted total space lies in the source of the chart at `b` of the atlas of a
+fibre bundle exactly when the corresponding point of the total space lies in the source of the
+bundle's trivialization at `b`. -/
+theorem mem_source_trivAt_mapFiberAtlas_iff {b : B} {x : ManifoldTotalSpace F E} :
+    x ∈ ((mapFiberAtlas F E).trivAt b).source ↔
+      (homeomorph F E).symm x ∈ (trivializationAt F E b).source := by
+  rw [source_trivAt_mapFiberAtlas, Set.mem_preimage]
+
+/-- The inverse of the chart at `b` of the atlas of a fibre bundle sends `z` to the point of the
+charted total space given by the image of `z` under the inverse of the bundle's trivialization at
+`b`. -/
+@[simp]
+theorem trivAt_mapFiberAtlas_symm_apply (b : B) (z : B × F) :
+    ((mapFiberAtlas F E).trivAt b).toOpenPartialHomeomorph.symm z =
+      homeomorph F E ((trivializationAt F E b).toOpenPartialHomeomorph.symm z) := by
+  rw [trivAt_mapFiberAtlas, Trivialization.compHomeomorph_symm_apply, Homeomorph.symm_symm]
+
 /-- A point `z` lies in the target of the chart at `b` of the atlas of a fibre bundle exactly when
 `z.1` lies in the base set of the bundle's trivialization at `b`. -/
 theorem mem_target_trivAt_mapFiberAtlas_iff {b : B} {z : B × F} :

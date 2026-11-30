@@ -50,12 +50,71 @@ norm sends the image of a fibre vector `w` under the derivative of the inclusion
 `E b` to `2 ⟪y, w⟫` (`Bundle.mfderiv_norm_sq_mfderiv_totalSpaceMk_apply`). So the fibre vectors
 that it sends into the kernel of that derivative form `(ℝ ∙ y)ᗮ`
 (`Bundle.comap_mfderiv_totalSpaceMk_ker_mfderiv_norm_sq`).
+
+When a point `q` of the total space of a bundle with inner-product fibres equals `⟨b, a⟩` only
+propositionally, the fibres `V q.proj` and `V b` are different types, and
+`Bundle.orthogonalSpanEquivOfEq` transports `(ℝ ∙ a)ᗮ` to `(ℝ ∙ q.snd)ᗮ`. It is the identity
+for `q = ⟨b, a⟩` (`Bundle.orthogonalSpanEquivOfEq_rfl`), it fixes the points of the total space
+(`Bundle.totalSpaceMk_orthogonalSpanEquivOfEq_apply`), and the derivatives of the inclusions of
+the two fibres agree on it (`Bundle.mfderiv_totalSpaceMk_orthogonalSpanEquivOfEq_apply`).
 -/
 
 public section
 
 open Bundle
 open scoped Manifold ContDiff InnerProductSpace
+
+/-! ### Orthogonal complements at equal points of the total space -/
+
+namespace Bundle
+
+variable {B F : Type*} {V : B → Type*} [∀ b, NormedAddCommGroup (V b)]
+  [∀ b, InnerProductSpace ℝ (V b)]
+
+/-- For a point `q = ⟨b, a⟩` of the total space, the orthogonal complement of `a` in the fibre
+`V b` is that of `q.snd` in the fibre `V q.proj`. It helps where `q`, such as the value of a unit
+section, equals `⟨b, a⟩` only propositionally, so that the two fibres are not the same type by
+definition. -/
+noncomputable def orthogonalSpanEquivOfEq {q : TotalSpace F V} {b : B} {a : V b}
+    (h : q = ⟨b, a⟩) :
+    ((ℝ ∙ a)ᗮ : Submodule ℝ (V b)) ≃L[ℝ] ((ℝ ∙ q.snd)ᗮ : Submodule ℝ (V q.proj)) := by
+  subst h
+  exact ContinuousLinearEquiv.refl ℝ _
+
+/-- At `q = ⟨b, a⟩` itself, `orthogonalSpanEquivOfEq rfl` is the identity. -/
+@[simp]
+theorem orthogonalSpanEquivOfEq_rfl {b : B} {a : V b} :
+    orthogonalSpanEquivOfEq (rfl : (⟨b, a⟩ : TotalSpace F V) = ⟨b, a⟩) =
+      ContinuousLinearEquiv.refl ℝ _ :=
+  (rfl)
+
+/-- `orthogonalSpanEquivOfEq h` does not move the vectors: as points of the total space,
+`⟨q.proj, orthogonalSpanEquivOfEq h w⟩` is `⟨b, w⟩`. -/
+theorem totalSpaceMk_orthogonalSpanEquivOfEq_apply {q : TotalSpace F V} {b : B} {a : V b}
+    (h : q = ⟨b, a⟩) (w : ((ℝ ∙ a)ᗮ : Submodule ℝ (V b))) :
+    TotalSpace.mk' F q.proj (orthogonalSpanEquivOfEq h w : V q.proj) = ⟨b, (w : V b)⟩ := by
+  subst h
+  simp
+
+variable [TopologicalSpace B] {EB HB : Type*} [NormedAddCommGroup EB] [NormedSpace ℝ EB]
+  [TopologicalSpace HB] {I : ModelWithCorners ℝ EB HB} [ChartedSpace HB B] [NormedAddCommGroup F]
+  [NormedSpace ℝ F] [TopologicalSpace (TotalSpace F V)] [FiberBundle F V]
+
+/-- For `q = ⟨b, a⟩`, the derivative at `q.snd` of the inclusion of the fibre `V q.proj` in the
+total space sends `orthogonalSpanEquivOfEq h w` to the image of `w` under the derivative at `a`
+of the inclusion of the fibre `V b`. -/
+@[simp]
+theorem mfderiv_totalSpaceMk_orthogonalSpanEquivOfEq_apply {q : TotalSpace F V} {b : B}
+    {a : V b} (h : q = ⟨b, a⟩) (w : ((ℝ ∙ a)ᗮ : Submodule ℝ (V b))) :
+    mfderiv 𝓘(ℝ, V q.proj) (I.prod 𝓘(ℝ, F))
+        (TotalSpace.mk q.proj : V q.proj → TotalSpace F V) q.snd
+        (orthogonalSpanEquivOfEq h w : V q.proj) =
+      mfderiv 𝓘(ℝ, V b) (I.prod 𝓘(ℝ, F)) (TotalSpace.mk b : V b → TotalSpace F V) a
+        (w : V b) := by
+  subst h
+  simp
+
+end Bundle
 
 variable
   {EB : Type*} [NormedAddCommGroup EB] [NormedSpace ℝ EB]

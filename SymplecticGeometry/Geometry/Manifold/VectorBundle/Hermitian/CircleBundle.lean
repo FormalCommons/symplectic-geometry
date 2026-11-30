@@ -280,6 +280,22 @@ theorem normalizedFrame_frame_one {x : B} (φ : Fiber ℂ F E ℂ x) :
   Fiber.ext <| LinearIsometryEquiv.ext fun z ↦ by
     rw [frame_normalizedFrame_apply_of_norm_eq_one (by simp), ← map_eq_smul_map_one]
 
+/-- The normalization of a vector does not change when the vector is multiplied by a positive
+real number, for any real structure on the fibre compatible with the complex one. -/
+theorem normalizedFrame_smul_of_pos {r : ℝ} (hr : 0 < r) {x : B} [Module ℝ (E x)]
+    [IsScalarTower ℝ ℂ (E x)] (v : E x) :
+    normalizedFrame (F := F) (r • v) = normalizedFrame (F := F) v := by
+  rw [RCLike.real_smul_eq_coe_smul (K := ℂ), RCLike.ofReal_eq_complex_ofReal]
+  obtain rfl | hv := eq_or_ne v 0
+  · rw [smul_zero]
+  have hr' : (r : ℂ) ≠ 0 := Complex.ofReal_ne_zero.2 hr.ne'
+  refine Fiber.ext <| LinearIsometryEquiv.ext fun z ↦ ?_
+  simp only [frame_normalizedFrame_apply (smul_ne_zero hr' hv), frame_normalizedFrame_apply hv,
+    norm_smul, Complex.norm_real, Real.norm_of_nonneg hr.le, smul_smul]
+  congr 1
+  push_cast
+  field_simp
+
 /-- The total space of the unitary frame bundle of a complex line bundle is homeomorphic to its
 unit vectors: a frame `φ : ℂ ≃ₗᵢ[ℂ] E x` goes to the unit vector `φ 1`. -/
 def circleBundleHomeomorph :
