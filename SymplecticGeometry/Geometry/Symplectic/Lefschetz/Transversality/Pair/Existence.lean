@@ -32,7 +32,7 @@ Start from a sequence `s₀` that is asymptotically holomorphic and uniformly tr
 constant `η₀ > 0` (`SymplecticGeometry.RescaledUnitaryCharts.exists_isUniformlyTransverse`), and
 from the pair `(s₀ k, s₀ k)`. For each large `k`, the centres of a separated net
 (`exists_separated_chart_cover_coloring`) are corrected colour by colour by
-`exists_forall_le_sum_of_coloring`, each colour by the one-colour correction for pairs
+`exists_forall_le_sub_sum_of_coloring`, each colour by the one-colour correction for pairs
 `SymplecticGeometry.RescaledUnitaryCharts.exists_correction_pair_of_separated`, with the sizes
 and lower bounds of `exists_coloring_iteration_constants`. The jets of the partial sums are
 bounded uniformly by those of `s₀` and by `exists_jetNorm_sum_affinePeakSection_le_of_subset`.
@@ -43,7 +43,7 @@ from `(s₀, s₀)` instead of zero.
 
 The sizes of the corrections are kept below a constant `λ`, chosen so that the whole correction of
 each component, of `1`-jet norm at most `C * λ` by `exists_jetNorm_sum_affinePeakSection_le`, is
-at most `η₀ / 2`; `SymplecticGeometry.IsUniformlyTransverse.add_of_jetNorm_le` then keeps each
+at most `η₀ / 2`; `SymplecticGeometry.IsUniformlyTransverse.sub_of_jetNorm_le` then keeps each
 component uniformly transverse with constant `η₀ / 2`, and
 `isAsymptoticallyHolomorphic_sum_affinePeakSection` keeps it asymptotically holomorphic.
 
@@ -79,13 +79,13 @@ variable {E H M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [Topological
 /-- The iteration over the colours `c : M → Fin N` of a finite set `S` of centres, for one `k`,
 starting from the pair `(s, s)`: colour `j` is corrected with coefficients of size `δ j ≤ λ`, by
 `hcorr`, which is the conclusion of `exists_correction_pair_of_separated` for `δ j`. It is
-`exists_forall_le_sum_of_coloring` for the corrections of both components by
-`-D.affinePeakSection k x (λ • ·)` and the pair transversality quantity of `(s, s)` plus the
-corrections. -/
+`exists_forall_le_sub_sum_of_coloring`, starting from `(s, s)`, for the corrections of both
+components by `D.affinePeakSection k x`, the pair transversality quantity and the sets of
+centres at pairwise rescaled distance at least `R`. -/
 private theorem exists_forall_le_pairTransversalityQuantity_of_coloring [∀ y, Nonempty (P y)]
     {k : ℕ}
     {S : Finset M} {N : ℕ} (c : M → Fin N) (s : Π y, PowerBundle P k y)
-    {lam B₀ B C₁ C₂ c₂ R : ℝ} {p : ℕ} {b δ : ℕ → ℝ} (hlam : 0 < lam) (hlam1 : lam ≤ 1)
+    {lam B₀ B C₁ C₂ c₂ R : ℝ} {p : ℕ} {b δ : ℕ → ℝ} (hlam1 : lam ≤ 1) (hδ0 : ∀ j, 0 < δ j)
     (hδ : ∀ j, δ j ≤ lam) (hold : ∀ j, b (j + 1) ≤ b j - C₁ * δ j)
     (hnew : ∀ j < N,
       b (j + 1) ≤ δ j / Real.log (1 / δ j) ^ p / 8 - C₂ * δ j * Real.exp (-c₂ * R ^ 2))
@@ -127,17 +127,23 @@ private theorem exists_forall_le_pairTransversalityQuantity_of_coloring [∀ y, 
             (s - ∑ x ∈ S, D.affinePeakSection k x (WithLp.toLp 2 fun j ↦ w x (1, j))) y))
           ((D.chart k x).symm z) := by
   classical
-  -- The corrections, scaled by `lam`, and the base pair `(s, s)`.
-  set f : M → EuclideanSpace ℂ (Fin 2 × Option ι) → Π y, PowerBundle P k y × PowerBundle P k y :=
-    fun x w y ↦ (-D.affinePeakSection k x (WithLp.toLp 2 fun j ↦ (lam • w) (0, j)) y,
-      -D.affinePeakSection k x (WithLp.toLp 2 fun j ↦ (lam • w) (1, j)) y) with hf
-  set base : Π y, PowerBundle P k y × PowerBundle P k y := fun y ↦ (s y, s y) with hbase
-  have hsumf (U : Finset M) (w : M → EuclideanSpace ℂ (Fin 2 × Option ι)) :
-      base + ∑ x ∈ U, f x (w x) = fun y ↦
-        ((s - ∑ x ∈ U, D.affinePeakSection k x (WithLp.toLp 2 fun j ↦ (lam • w x) (0, j))) y,
-          (s - ∑ x ∈ U, D.affinePeakSection k x (WithLp.toLp 2 fun j ↦ (lam • w x) (1, j))) y) := by
+  -- The correction of both components at a centre, and its sums.
+  set g : M → EuclideanSpace ℂ (Fin 2 × Option ι) → Π y, PowerBundle P k y × PowerBundle P k y :=
+    fun x w y ↦ (D.affinePeakSection k x (WithLp.toLp 2 fun j ↦ w (0, j)) y,
+      D.affinePeakSection k x (WithLp.toLp 2 fun j ↦ w (1, j)) y) with hg
+  have hsumg (U : Finset M) (w : M → EuclideanSpace ℂ (Fin 2 × Option ι)) :
+      ∑ x ∈ U, g x (w x) = fun y ↦
+        (∑ x ∈ U, D.affinePeakSection k x (WithLp.toLp 2 fun j ↦ w x (0, j)) y,
+          ∑ x ∈ U, D.affinePeakSection k x (WithLp.toLp 2 fun j ↦ w x (1, j)) y) := by
     funext y
-    ext <;> simp [hf, hbase, Finset.sum_apply, Prod.fst_sum, Prod.snd_sum, sub_eq_add_neg]
+    ext <;> simp [hg, Finset.sum_apply, Prod.fst_sum, Prod.snd_sum]
+  have hbase (U : Finset M) (w : M → EuclideanSpace ℂ (Fin 2 × Option ι)) :
+      (fun y ↦ (s y, s y)) - ∑ x ∈ U, g x (w x) = fun y ↦
+        ((s - ∑ x ∈ U, D.affinePeakSection k x (WithLp.toLp 2 fun j ↦ w x (0, j))) y,
+          (s - ∑ x ∈ U, D.affinePeakSection k x (WithLp.toLp 2 fun j ↦ w x (1, j))) y) := by
+    rw [hsumg]
+    funext y
+    ext <;> simp [Finset.sum_apply]
   -- The hypotheses of the correction for a component `s - Σ_{x ∈ U} D.affinePeakSection k x (u x)`.
   have hcomp (U : Finset M) (hU : U ⊆ S) (u : M → EuclideanSpace ℂ (Option ι))
       (hu : ∀ x ∈ U, ‖u x‖ ≤ 1) (y : M) :
@@ -155,50 +161,32 @@ private theorem exists_forall_le_pairTransversalityQuantity_of_coloring [∀ y, 
     have h := D.jetNorm_and_dbarJetNorm_add_le_add (hs y) hneg (hsB y)
       (by rw [jetNorm_neg, dbarJetNorm_neg]; exact hB U hU u hu y)
     exact ⟨h.1, (D.dbarJetNorm_mono k _ y (by norm_num : 1 ≤ 2)).trans h.2⟩
-  have hnorm (w : EuclideanSpace ℂ (Fin 2 × Option ι)) (hw : ‖w‖ ≤ 1) (i : Fin 2) :
-      ‖(WithLp.toLp 2 fun j ↦ (lam • w) (i, j) : EuclideanSpace ℂ (Option ι))‖ ≤ lam := by
-    refine (EuclideanSpace.norm_toLp_apply_mk_le (lam • w) i).trans ?_
-    rw [norm_smul, Real.norm_of_nonneg hlam.le]
-    exact mul_le_of_le_one_right hlam.le hw
-  obtain ⟨w, hw, hlow⟩ := exists_forall_le_sum_of_coloring f
-    (fun v ↦ pairTransversalityQuantity J α k (base + v))
-    (fun x ↦ (D.chart k x).symm '' closedBall 0 1) c (fun j _ ↦ hold j) hnew
-    (fun j hj U hUS w hw ↦ by
-      set t := base + ∑ x ∈ U, f x (w x) with ht
-      have ht' := hsumf U w
-      rw [← ht] at ht'
-      have h₀ := hcomp U hUS _ fun x hx ↦ (hnorm (w x) (hw x hx) 0).trans hlam1
-      have h₁ := hcomp U hUS _ fun x hx ↦ (hnorm (w x) (hw x hx) 1).trans hlam1
-      obtain ⟨w'', hw'', hT, hall⟩ := hcorr j hj (S.filter fun x ↦ (c x : ℕ) = j)
-        (Finset.filter_subset _ _)
-        (fun x hx x' hx' hne ↦ hsep x (Finset.mem_filter.1 hx).1 x'
-          (Finset.mem_filter.1 hx').1 hne
-          (Fin.ext ((Finset.mem_filter.1 hx).2.trans (Finset.mem_filter.1 hx').2.symm))) t
-        (fun y ↦ by rw [ht']; exact (h₀ y).1) (fun y ↦ by rw [ht']; exact (h₁ y).1)
-        (fun y ↦ by rw [ht']; exact (h₀ y).2) (fun y ↦ by rw [ht']; exact (h₁ y).2)
-      have hlamC : (lam : ℂ) ≠ 0 := Complex.ofReal_ne_zero.2 hlam.ne'
-      have heq : base + (∑ x ∈ U, f x (w x) +
-          ∑ x ∈ S.filter (fun x ↦ (c x : ℕ) = j), f x (lam⁻¹ • w'' x)) = t - fun y ↦
-            (∑ x' ∈ S.filter (fun x ↦ (c x : ℕ) = j),
-                D.affinePeakSection k x' (WithLp.toLp 2 fun j ↦ w'' x' (0, j)) y,
-              ∑ x' ∈ S.filter (fun x ↦ (c x : ℕ) = j),
-                D.affinePeakSection k x' (WithLp.toLp 2 fun j ↦ w'' x' (1, j)) y) := by
-        rw [← add_assoc, ← ht]
-        funext y
-        ext <;> simp [hf, hlamC, Finset.sum_apply, Prod.fst_sum, Prod.snd_sum, sub_eq_add_neg]
-      refine ⟨fun x ↦ lam⁻¹ • w'' x, fun x hx ↦ ?_, fun x hx y hy ↦ ?_, fun x _ y _ ↦ ?_⟩
-      · rw [norm_smul, norm_inv, Real.norm_of_nonneg hlam.le, inv_mul_le_iff₀ hlam, mul_one]
-        exact (hw'' x hx).trans (hδ j)
-      · obtain ⟨z, hz, rfl⟩ := hy
-        rw [heq]
-        exact hT x hx z hz
-      · rw [heq]
+  obtain ⟨w, hw, hlow⟩ := exists_forall_le_sub_sum_of_coloring g (pairTransversalityQuantity J α k)
+    (fun x ↦ (D.chart k x).symm '' closedBall 0 1)
+    (fun T ↦ ∀ x ∈ T, ∀ x' ∈ T, x ≠ x' → R ≤ rescaledDist I k x x') c
+    (u₀ := fun y ↦ (s y, s y)) (e := fun j ↦ C₁ * δ j) hδ0 (fun j _ ↦ hold j) hnew
+    (fun j _ x hx x' hx' hne ↦ hsep x (Finset.mem_filter.1 hx).1 x' (Finset.mem_filter.1 hx').1
+      hne (Fin.ext ((Finset.mem_filter.1 hx).2.trans (Finset.mem_filter.1 hx').2.symm)))
+    (fun j hj T hT hsepT U hUS w hw ↦ by
+      have hw1 (x : M) (hx : x ∈ U) (i : Fin 2) :
+          ‖(WithLp.toLp 2 fun j ↦ w x (i, j) : EuclideanSpace ℂ (Option ι))‖ ≤ 1 :=
+        (EuclideanSpace.norm_toLp_apply_mk_le (w x) i).trans
+          (((hw x hx).trans (hδ _)).trans hlam1)
+      have h₀ := hcomp U hUS _ fun x hx ↦ hw1 x hx 0
+      have h₁ := hcomp U hUS _ fun x hx ↦ hw1 x hx 1
+      have ht := hbase U w
+      obtain ⟨w', hw', hT', hall⟩ := hcorr j hj T hT hsepT
+        ((fun y ↦ (s y, s y)) - ∑ x ∈ U, g x (w x))
+        (fun y ↦ by rw [ht]; exact (h₀ y).1) (fun y ↦ by rw [ht]; exact (h₁ y).1)
+        (fun y ↦ by rw [ht]; exact (h₀ y).2) (fun y ↦ by rw [ht]; exact (h₁ y).2)
+      refine ⟨w', hw', fun x hx _ ⟨z, hz, hy⟩ ↦ ?_, fun _ _ y _ ↦ ?_⟩
+      · rw [hsumg T w', ← hy]
+        exact hT' x hx z hz
+      · rw [hsumg T w']
         exact hall y)
-  refine ⟨fun x ↦ lam • w x, fun x hx ↦ ?_, fun x hx z hz ↦ ?_⟩
-  · rw [norm_smul, Real.norm_of_nonneg hlam.le]
-    exact mul_le_of_le_one_right hlam.le (hw x hx)
-  · have := hlow x hx _ (Set.mem_image_of_mem _ hz)
-    rwa [hsumf] at this
+  refine ⟨w, fun x hx ↦ (hw x hx).trans (hδ _), fun x hx z hz ↦ ?_⟩
+  have := hlow x hx _ (Set.mem_image_of_mem _ hz)
+  rwa [hbase] at this
 
 /-- **Pairs of sections satisfying the transversality conditions for pairs and for each
 component.** Let `M` be compact, Hausdorff, preconnected and boundaryless, `E` finite-dimensional,
@@ -255,7 +243,7 @@ theorem exists_isUniformlyTransversePair [FiniteDimensional ℝ E] [CompactSpace
       filter_upwards [hBk, D.eventually_contDiffAt_reading_and_dbarReading_sum_affinePeakSection
         hρ₀, hs₀sm, hB₀] with k hBk hsm hs0 hB0 S hS N hN c hc hcorr
       exact exists_forall_le_pairTransversalityQuantity_of_coloring D c (s₀ k)
-        (b := fun j ↦ b j / 2) hlam hlam1
+        (b := fun j ↦ b j / 2) hlam1 (fun j ↦ (hδ j).1)
         (fun j ↦ ((hδ j).2.1.trans_le (min_le_right _ _)).le)
         (fun j ↦ by have := hold j; linarith)
         (fun j hj ↦ by
@@ -274,25 +262,18 @@ theorem exists_isUniformlyTransversePair [FiniteDimensional ℝ E] [CompactSpace
       ‖(WithLp.toLp 2 fun j ↦ w k x (i, j) : EuclideanSpace ℂ (Option ι))‖ ≤ lam :=
     hw.mono fun k h x hx ↦ (EuclideanSpace.norm_toLp_apply_mk_le (w k x) i).trans (h.1 x hx)
   -- Each component is asymptotically holomorphic and uniformly transverse.
+  have hsum (i : Fin 2) := D.isAsymptoticallyHolomorphic_sum_affinePeakSection hg hJ hα hρ₀ S _
+    hlam.le hS (hu i)
   have hAH (i : Fin 2) : D.IsAsymptoticallyHolomorphic fun k ↦
-      s₀ k - ∑ x ∈ S k, D.affinePeakSection k x (WithLp.toLp 2 fun j ↦ w k x (i, j)) := by
-    simpa only [sub_eq_add_neg] using IsAsymptoticallyHolomorphic.add D hs₀
-      (D.isAsymptoticallyHolomorphic_sum_affinePeakSection hg hJ hα hρ₀ S _ hlam.le hS (hu i)).neg
+      s₀ k - ∑ x ∈ S k, D.affinePeakSection k x (WithLp.toLp 2 fun j ↦ w k x (i, j)) :=
+    hs₀.sub D (hsum i)
   have hUT (i : Fin 2) : IsUniformlyTransverse J α (η₀ / 2) fun k ↦
-      s₀ k - ∑ x ∈ S k, D.affinePeakSection k x (WithLp.toLp 2 fun j ↦ w k x (i, j)) := by
-    have h := hs₀T.add_of_jetNorm_le D hg hα hρ₀ (ε := C * lam)
-      (t := fun k ↦ -∑ x ∈ S k, D.affinePeakSection k x (WithLp.toLp 2 fun j ↦ w k x (i, j)))
-      (hs₀sm.mono fun k h x ↦ (h x).1.differentiableAt (by simp))
-      ((D.eventually_contDiffAt_reading_and_dbarReading_sum_affinePeakSection hρ₀).mono
-        fun k h x ↦ by
-          rw [reading_neg]
-          exact (h (S k) _ x).1.neg.differentiableAt (by simp))
-      (by
+      s₀ k - ∑ x ∈ S k, D.affinePeakSection k x (WithLp.toLp 2 fun j ↦ w k x (i, j)) :=
+    (hs₀T.sub_of_jetNorm_le D hg hα hρ₀ (ε := C * lam)
+      (hs₀.eventually_differentiableAt_reading D)
+      ((hsum i).eventually_differentiableAt_reading D) (by
         filter_upwards [hC, hS, hu i] with k hCk hSk huk x
-        rw [jetNorm_neg]
-        exact (hCk x (S k) (hSk x) lam _ hlam.le huk).1)
-    exact (h.mono (by linarith)).congr
-      (Filter.Eventually.of_forall fun k ↦ (sub_eq_add_neg _ _).symm)
+        exact (hCk x (S k) (hSk x) lam _ hlam.le huk).1)).mono (by linarith)
   refine ⟨fun k y ↦
       ((s₀ k - ∑ x ∈ S k, D.affinePeakSection k x (WithLp.toLp 2 fun j ↦ w k x (0, j))) y,
         (s₀ k - ∑ x ∈ S k, D.affinePeakSection k x (WithLp.toLp 2 fun j ↦ w k x (1, j))) y),

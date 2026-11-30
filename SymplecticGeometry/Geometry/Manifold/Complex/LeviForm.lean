@@ -94,8 +94,8 @@ Levi form of `f` at `x` is positive on the nonzero vectors `v` with `df(v) = df(
 for every large enough `c`, the real part of the Levi form plus `c (df(v)² + df(i v)²)` is
 positive on every nonzero `v`. -/
 theorem eventually_forall_re_manifoldLeviForm_add_mul_pos [FiniteDimensional ℂ E] {f : M → ℝ}
-    {x : M} (hL : ∀ v : E, mvfderiv 𝓘(ℝ, E) f x v = 0 →
-      mvfderiv 𝓘(ℝ, E) f x (Complex.I • v) = 0 → v ≠ 0 → 0 < (manifoldLeviForm E f x v v).re) :
+    {x : M} (hL : ∀ v : E, v ≠ 0 → mvfderiv 𝓘(ℝ, E) f x v = 0 →
+      mvfderiv 𝓘(ℝ, E) f x (Complex.I • v) = 0 → 0 < (manifoldLeviForm E f x v v).re) :
     ∀ᶠ c in atTop, ∀ v : E, v ≠ 0 → 0 < (manifoldLeviForm E f x v v).re +
       c * (mvfderiv 𝓘(ℝ, E) f x v ^ 2 + mvfderiv 𝓘(ℝ, E) f x (Complex.I • v) ^ 2) := by
   have : FiniteDimensional ℝ E := .complexToReal E
@@ -127,7 +127,7 @@ theorem eventually_forall_re_manifoldLeviForm_add_mul_pos [FiniteDimensional ℂ
       rw [hb]
       have h1 : mvfderiv 𝓘(ℝ, E) f x v = 0 := by nlinarith
       have h2 : mvfderiv 𝓘(ℝ, E) f x (Complex.I • v) = 0 := by nlinarith
-      exact hL v h1 h2 hv] with t ⟨c, hc, h⟩ v hv
+      exact hL v hv h1 h2] with t ⟨c, hc, h⟩ v hv
   have h := h () rfl v
   rw [ha, hb] at h
   have : 0 < c * ‖v‖ ^ 2 := by have := norm_pos_iff.2 hv; positivity

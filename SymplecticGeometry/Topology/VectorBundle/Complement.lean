@@ -109,7 +109,7 @@ private theorem exists_continuous_isInvertible_coprod_of_inner [NormedAddCommGro
     continuous_clm_apply.2 fun w ↦ ?_, fun y ↦ ?_⟩
   · exact (continuous_snd.comp (isEmbedding_totalSpace_range _
       (bundleComplementProjection (F := G₁) j')).continuous).comp
-      (hψ.comp (Continuous.prodMk_left (ι w)))
+      (hψ.curry_left (y := ι w))
   · refine ⟨((ContinuousLinearEquiv.refl 𝕜 G₁).prodCongr (ι.trans (ψ y))).trans
       (bundleComplementFiberEquiv (F := G₁) j' hinj y), ?_⟩
     ext v <;> simp [j']

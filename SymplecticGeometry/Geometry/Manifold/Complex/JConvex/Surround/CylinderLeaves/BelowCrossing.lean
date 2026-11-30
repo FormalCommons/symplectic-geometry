@@ -12,6 +12,7 @@ import Mathlib.Analysis.Calculus.Deriv.Shift
 import Mathlib.Analysis.Calculus.Deriv.Slope
 import SymplecticGeometry.Analysis.Calculus.Deriv.MeanValue
 import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.CylinderLeaves.Profile
+import SymplecticGeometry.Order.Monotone.Basic
 
 /-!
 # The cylinder leaves below their crossing
@@ -82,9 +83,7 @@ theorem cylinderCurve_lt_sub_of_le_add {w_Q w δ a : ℝ} (hw_Q : 0 < w_Q)
     (hP : Monotone P) (hS : EqOn S 0 (Iic 0)) (hPa : P a ≤ 7 * δ / 8) (hc : c u ≤ δ / 32)
     (hV : V u ≤ 2 * w_Q + δ / 160) (hR : R ≤ R_p u + a) (hRs : R ≤ R_s u) :
     cylinderCurve w_Q c V Q (cylinderProfile P S R_p R_s) u R < δ - w :=
-  cylinderCurve_lt_sub hw_Q hw_Qw hwδ hc hV <| by
-    rw [cylinderProfile_def]
-    exact (cylinderProfile_le_of_le_add hP hS hR hRs).trans hPa
+  cylinderCurve_lt_sub hw_Q hw_Qw hwδ hc hV ((cylinderProfile_le_of_le_add hP hS hR hRs).trans hPa)
 
 /-- **The leaf below `δ - w` up to `R_p u + a`.** Under the hypotheses of
 `cylinderCurve_lt_sub_of_le_add`, the leaf `smoothedMin w (g R) (q u R)` is below `δ - w` at
@@ -159,15 +158,14 @@ theorem isConvexShapeOverRAt_cylinderCurve_of_le_add {w_Q δ a : ℝ} (hw_Q : 0 
     (hdP : Monotone (deriv P)) (hdPa : EqOn (deriv P) (fun _ ↦ 7 / 4) (Ici a))
     (hPa : P a ≤ 7 * δ / 8) (hddP : ∀ x, deriv (deriv P) x ≤ 1 / (2 * (δ / 32 + P x)))
     (hS : EqOn S 0 (Iic 0)) (hV : V u = 0)
-    (h : ∀ᶠ R' in 𝓝 R, P (R' - R_p u) + S (R' - R_s u) ≤ Q R') (hc : 0 < c u)
+    (h : ∀ᶠ R' in 𝓝 R, cylinderProfile P S R_p R_s u R' ≤ Q R') (hc : 0 < c u)
     (hcδ : c u ≤ δ / 32) (hR : R ≤ R_p u + a) (hRs : R < R_s u) (hR₄₀ : 40 * δ ≤ R) :
     IsConvexShapeOverRAt
       (cylinderCurve w_Q c V Q (cylinderProfile P S R_p R_s) u) R := by
-  rw [cylinderProfile_def]
   -- Near `R`, the profile is `P (· - R_p u)`, as `S` vanishes below `R_s u`.
-  have hSR := cylinderProfile_eq_of_le (P := P) (R_p := R_p u) hS hRs.le
-  have hd := deriv_cylinderProfile_of_lt (P := P) (R_p := R_p u) hS hRs
-  have hdd := iteratedDeriv_two_cylinderProfile_of_lt (P := P) (R_p := R_p u) hS hRs
+  have hSR := cylinderProfile_eq_of_le (P := P) (R_p := R_p) hS hRs.le
+  have hd := deriv_cylinderProfile_of_lt (P := P) (R_p := R_p) hS hRs
+  have hdd := iteratedDeriv_two_cylinderProfile_of_lt (P := P) (R_p := R_p) hS hRs
   refine isConvexShapeOverRAt_cylinderCurve_of_iteratedDeriv_two_le (δ := δ) hw_Q c hV h hc hcδ
     ?_ ?_ ?_ ?_ ?_ hR₄₀
   · simpa [hSR] using hP₀ (R - R_p u)
@@ -197,7 +195,7 @@ theorem isConvexShapeOverRAt_smoothedMin_cylinderCurve_of_le_add {w_Q w δ a : �
     (hPa : P a ≤ 7 * δ / 8) (hddP : ∀ x, deriv (deriv P) x ≤ 1 / (2 * (δ / 32 + P x)))
     (hS : EqOn S 0 (Iic 0)) (hV : V u = 0) (hc : 0 < c u) (hcδ : c u ≤ δ / 32)
     (hR_p : 40 * δ ≤ R_p u) (hRs : R_p u + a < R_s u)
-    (hPQ : ∀ᶠ R' in 𝓝 R, P (R' - R_p u) + S (R' - R_s u) ≤ Q R')
+    (hPQ : ∀ᶠ R' in 𝓝 R, cylinderProfile P S R_p R_s u R' ≤ Q R')
     (hq : ContinuousAt
       (cylinderCurve w_Q c V Q (cylinderProfile P S R_p R_s) u) R)
     (hg : ∀ᶠ R' in 𝓝 R, δ ≤ g R') (hR : R ∈ Ioc 0 (R_p u + a)) :
@@ -218,18 +216,12 @@ theorem isConvexShapeOverRAt_smoothedMin_cylinderCurve_of_le_add {w_Q w δ a : �
   · -- Below `40 δ ≤ R_p u`, the profile vanishes near `R`, so the curve is `c u` there.
     have h0 : cylinderProfile P S R_p R_s u =ᶠ[𝓝 R] fun _ ↦ 0 := by
       filter_upwards [Iio_mem_nhds (hR₄₀.trans_le hR_p), Iio_mem_nhds hRs'] with R' h₁ h₂
-      rw [cylinderProfile_def]
       exact cylinderProfile_eq_zero_of_le hP0 hS (mem_Iio.1 h₁).le (mem_Iio.1 h₂).le
-    exact (isConvexShapeOverRAt_cylinderCurve_iff_add_right hw_Q c hV
-      (by simpa only [cylinderProfile_def] using hPQ)).2
+    exact (isConvexShapeOverRAt_cylinderCurve_iff_add_right hw_Q c hV hPQ).2
       ((isConvexShapeOverRAt_const hR.1 hc).congr_of_eventuallyEq (h0.mono fun _ h ↦ by simp [h]))
   · -- The profile is nonnegative, as `P` vanishes on `(-∞, 0]` and is nondecreasing.
-    have hP₀ (x : ℝ) : 0 ≤ P x := by
-      rcases le_total x 0 with hx | hx
-      · exact (hP0 (mem_Iic.2 hx)).ge
-      · exact (hP0 (mem_Iic.2 le_rfl)).ge.trans (hP hx)
-    exact isConvexShapeOverRAt_cylinderCurve_of_le_add hw_Q hP hP₀ hdP hdPa hPa hddP hS hV hPQ
-      hc hcδ hR.2 hRs' hR₄₀
+    exact isConvexShapeOverRAt_cylinderCurve_of_le_add hw_Q hP (hP.le_of_eqOn_Iic hP0) hdP hdPa
+      hPa hddP hS hV hPQ hc hcδ hR.2 hRs' hR₄₀
 
 /-! ### The cylinders at the top -/
 
@@ -251,9 +243,8 @@ theorem smoothedMin_cylinderCurve_eq_of_le {w_Q w δ : ℝ} (hw_Q : 0 < w_Q) (hw
     (hRs : R ≤ R_s u) (hQ : 0 ≤ Q R) (hg : δ ≤ g R) :
     smoothedMin w (g R)
         (cylinderCurve w_Q c V Q (cylinderProfile P S R_p R_s) u R) = c u := by
-  rw [cylinderCurve_eq_of_step_eq_zero_of_eq_zero hw_Q c hV (by
-      rw [cylinderProfile_def]
-      exact cylinderProfile_eq_zero_of_le hP hS hR hRs) hQ]
+  rw [cylinderCurve_eq_of_step_eq_zero_of_eq_zero hw_Q c hV
+    (cylinderProfile_eq_zero_of_le hP hS hR hRs) hQ]
   exact smoothedMin_eq_right hw (by linarith)
 
 /-- **The radius of the cylinder.** Under the hypotheses of `smoothedMin_cylinderCurve_eq_of_le`,
