@@ -148,9 +148,7 @@ theorem fiberDiffeomorph_eq_coordChangeDiffeomorph_trans :
     e₁.fiberDiffeomorph e' he₁ he' Φ h hb₁ hb' =
       (e₁.coordChangeDiffeomorph e he₁ he hb₁ hb).trans
         (e.fiberDiffeomorph e' he he' Φ h hb hb') := by
-  ext v
-  rw [Diffeomorph.coe_trans, comp_apply, fiberDiffeomorph_apply, fiberDiffeomorph_apply,
-    coe_coordChangeDiffeomorph, e₁.symm_apply_mk_coordChange e hb₁ hb]
+  rw [fiberDiffeomorph_def, fiberDiffeomorph_def, coordChangeDiffeomorph_trans]
 
 variable (e₁' : Trivialization F proj') (he₁' : e₁'.IsContMDiff n IB IF IM')
   (hb₁' : b ∈ e₁'.baseSet)
