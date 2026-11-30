@@ -241,7 +241,7 @@ theorem exists_isUniformlyTransversePair [FiniteDimensional ℝ E] [CompactSpace
     have h4 : (|C| + 1) * (η₀ / (2 * (|C| + 1))) = η₀ / 2 := by
       field_simp [hC1.ne']
     linarith
-  obtain ⟨R, hR, b, δ, hb, hbanti, hδ, hold, hnew⟩ :=
+  obtain ⟨R, hR, b, δ, hb, -, hbanti, hδ, hold, hnew⟩ :=
     exists_coloring_iteration_constants p m (2 * C₁) (2 * C₂) (lt_min hδ₀ hlam) hc₂ C₀
   have hgood := hcol (W := EuclideanSpace ℂ (Fin 2 × Option ι)) (lam := lam)
     (b := fun j ↦ b j / 2) _ (fun k S w y ↦

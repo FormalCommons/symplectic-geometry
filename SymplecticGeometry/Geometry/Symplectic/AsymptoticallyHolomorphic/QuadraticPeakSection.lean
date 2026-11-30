@@ -81,6 +81,8 @@ of its jet norms and `∂̄` jet norms in the rescaled distance, with a factor `
   the lemmas of `CentreSum.lean` for any family of sections with Gaussian bounds at each centre,
   such as `RescaledUnitaryCharts.exists_jetNorm_sum_le_of_forall_jetNorm_le`, to the bounds at
   one centre above.
+* `RescaledUnitaryCharts.isAsymptoticallyHolomorphic_sum_quadraticPeakSection`: with coefficients
+  of bounded norm, such sums form an asymptotically holomorphic sequence.
 
 The jet bounds of `peakFunction_mul₂` come from those of `peakFunction_mul` through
 `SymplecticGeometry.jetNormAt_coord_smul_le` and
@@ -568,6 +570,28 @@ theorem exists_jetNorm_sum_quadraticPeakSection_le_of_subset [T2Space M] [I.Boun
     (D.exists_jetNorm_quadraticPeakSection_le hg hJ hα hρ₀ r)
     (D.exists_dbarJetNorm_quadraticPeakSection_le hg hJ hα hρ₀ r)
     (D.eventually_contDiffAt_reading_and_dbarReading_quadraticPeakSection hρ₀) C₀ m
+
+/-- **Sums of quadratic peak sections are asymptotically holomorphic.** Let `M` be Hausdorff and
+boundaryless, with a metric whose inner product is `⟪u, w⟫ = σ(u, J w)`. For finite sets `S k`
+of centres with at most `C₀ * (1 + ρ) ^ m` points at rescaled distance at most `ρ` from any
+point, and coefficients `w k x` of norm at most `δ` on `S k`, both for large `k`, the sequence of
+sections `Σ_{x ∈ S k} D.quadraticPeakSection k x (w k x)` is asymptotically holomorphic. -/
+theorem isAsymptoticallyHolomorphic_sum_quadraticPeakSection [T2Space M] [I.Boundaryless]
+    (hg : ∀ (x : M) (u w : TangentSpace I x), inner ℝ u w = σ.eval₂ x u (J x w))
+    (hJ : σ.Compatible J) (hα : IsCircleConnectionForm α) (hρ₀ : 0 < ρ₀) {C₀ δ : ℝ} {m : ℕ}
+    (S : ℕ → Finset M) (w : ℕ → M → EuclideanSpace ℂ (ι ⊕ Sym2 ι)) (hδ : 0 ≤ δ)
+    (hS : ∀ᶠ k in Filter.atTop, ∀ (y : M) (ρ : ℝ), 0 ≤ ρ →
+      (((S k).filter fun x ↦ rescaledDist I k x y ≤ ρ).card : ℝ) ≤ C₀ * (1 + ρ) ^ m)
+    (hw : ∀ᶠ k in Filter.atTop, ∀ x ∈ S k, ‖w k x‖ ≤ δ) :
+    D.IsAsymptoticallyHolomorphic fun k ↦ ∑ x ∈ S k, D.quadraticPeakSection k x (w k x) := by
+  refine (D.isAsymptoticallyHolomorphic_def _).2
+    ⟨(D.eventually_contDiffAt_reading_and_dbarReading_sum_quadraticPeakSection hρ₀).mono
+      fun k h x ↦ h (S k) (w k) x, fun r ↦ ?_⟩
+  obtain ⟨C, _, -, Hsum⟩ := D.exists_jetNorm_sum_quadraticPeakSection_le hg hJ hα hρ₀ C₀ m r
+  refine ⟨C * δ, ?_⟩
+  filter_upwards [Hsum, hS, hw] with k hk hSk hwk x
+  obtain ⟨h1, h2, -⟩ := hk x (S k) (hSk x) δ (w k) hδ hwk
+  exact ⟨h1, h2⟩
 
 /-- **Quadratic peak sections at the other centres of a separated set.** Let `M` be
 preconnected, Hausdorff and boundaryless, with the metric `σ(·, J ·)`. For every counting
