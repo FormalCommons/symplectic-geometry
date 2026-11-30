@@ -44,14 +44,16 @@ give the bound `R / 8 + r₀ + δ` of `leafOverR_le` (`CylinderLeaves/RadiusBoun
 leaves over `R`, `leafOverR_le_of_cylinderLeafData`.
 
 The lemmas of `DerivSign.lean` ask `R_p` and `R_s` to be `C¹` and monotone on the whole line,
-while nothing in the data controls `ψ u` below `u₀`. But `R_p = R₀` on `[u₀, u_T]`, which
-contains `u₀ + η`. So the lemmas are applied to the radius `R₀` below a point `m` of
-`(u₀, u₀ + η)` and `R_p` past it, `cylinderBendRadius` (`CylinderLeaves/Radii.lean`). This
-radius and the matching `cylinderSlopeStepRadius` are smooth (`contDiff_cylinderBendRadius`,
-from `contDiff_ite_le_of_eqOn`) and monotone (`monotone_cylinderBendRadius`, from
-`Set.monotone_ite_le`), and they satisfy the two bounds that `DerivSign.lean` asks past `m`
-(`apply_le_cylinderBendRadius_add`, `cylinderBendRadius_add_le_cylinderSlopeStepRadius`). A
-lower bound on `R₀` is one on this radius too (`le_cylinderBendRadius`).
+while nothing in the data controls `ψ u` below `u₀`. But
+`smoothedMax w_R (R₀ u) (ψ u rₐ - a) = R₀ u` on `[u₀, u_T]`, which contains `u₀ + η`; this is
+why `R_p`, `cylinderBendRadius` (`CylinderLeaves/Radii.lean`), is `R₀` up to the point `m`
+of `(u₀, u₀ + η)`. This radius is smooth (`contDiff_cylinderBendRadius`, from
+`contDiff_ite_le_of_eqOn`) and monotone (`monotone_cylinderBendRadius`, from
+`Set.monotone_ite_le`), and so is `R_s`, `cylinderSlopeStepRadius`
+(`contDiff_cylinderSlopeStepRadius`, `monotone_cylinderSlopeStepRadius`). They satisfy the two
+bounds that `DerivSign.lean` asks past `m` (`apply_le_cylinderBendRadius_add`,
+`cylinderBendRadius_add_le_cylinderSlopeStepRadius`). A lower bound on `R₀` is one on `R_p` too
+(`le_cylinderBendRadius`).
 
 ## Main results
 
