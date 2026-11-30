@@ -70,8 +70,9 @@ the strict plurisubharmonicity of `f(s) + g(t)`.
   (`SymplecticGeometry.shape_fst_add_shape_snd`);
 * `SymplecticGeometry.leviForm_shape_fst_apply`, `SymplecticGeometry.leviForm_shape_snd_apply`:
   the Levi forms of `s` and `t` are `⟪v₁, w₁⟫ / 2` and `⟪v₁, w₁⟫ / 2 + ⟪v₂, w₂⟫`. So the Levi form
-  of `t` is positive definite (`SymplecticGeometry.re_leviForm_shape_snd_apply_self`,
-  `SymplecticGeometry.re_leviForm_shape_snd_pos`), and its differential vanishes only where
+  of `t` is positive definite (`SymplecticGeometry.re_leviForm_shape_snd_apply_self`), so `t` is
+  strictly plurisubharmonic (`SymplecticGeometry.isStrictlyPlurisubharmonicAt_shape_snd`), and
+  its differential vanishes only where
   `t = 0` (`SymplecticGeometry.fderiv_shape_snd_ne_zero`).
 * `SymplecticGeometry.re_leviForm_comp_shape_apply_self`: for `h` of class `C²`, the Levi form of
   `h ∘ shape` on `v` in terms of the partial derivatives of `h` and of
@@ -392,11 +393,12 @@ theorem re_leviForm_shape_snd_apply_self
   rw [leviForm_shape_snd_apply, add_re, div_ofNat_re, ← RCLike.re_to_complex,
     ← RCLike.re_to_complex, inner_self_eq_norm_sq, inner_self_eq_norm_sq]
 
-/-- The Levi form of `t = |y|² + |w|²` is positive definite: its real part on `(v, v)` is
-positive for `v ≠ 0`. -/
-theorem re_leviForm_shape_snd_pos (p : EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m))
-    {v : EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m)} (hv : v ≠ 0) :
-    0 < (leviForm (fun q ↦ (shape q).2) p v v).re := by
+/-- `t = |y|² + |w|²` is strictly plurisubharmonic at every point `p`: its Levi form is positive
+definite. -/
+theorem isStrictlyPlurisubharmonicAt_shape_snd
+    (p : EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m)) :
+    IsStrictlyPlurisubharmonicAt (fun q ↦ (shape q).2) p := by
+  refine isStrictlyPlurisubharmonicAt_iff.2 fun v hv ↦ ?_
   rw [re_leviForm_shape_snd_apply_self]
   by_contra hn
   refine hv (Prod.ext (norm_eq_zero.1 ?_) (norm_eq_zero.1 ?_)) <;>

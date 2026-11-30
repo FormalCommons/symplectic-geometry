@@ -146,8 +146,7 @@ theorem isConvexShapeOverRAt_assembledCylinderLeaf_of_cylinderLeafData
       (hw_Q.trans_le (hcw u hu₂.le)) (hQ.of_le (by simp)) hddQ hQ₃ hQ₀ hR
   · -- The leaves past `u₀ + η`: past `m` the radii are those of the data.
     have hm : -64 * δ ^ 2 + η / 2 < u := by linarith
-    rw [assembledCylinderLeaf_eq_of_lt hη₁, cylinderCurve_cylinderBendRadius_of_lt w_Q c V Q P S hm,
-      cylinderProfile_def]
+    rw [assembledCylinderLeaf_eq_of_lt hη₁, cylinderCurve_cylinderBendRadius_of_lt w_Q c V Q P S hm]
     rcases le_or_gt u_T u with hT | hT
     · exact isConvexShapeOverRAt_smoothedMin_max_leafOverR_of_cylinderLeafData_of_mem_Ico hδ
         hχ₂ hχ₅ hχ₆ hχ₉ hr₀ hr₀δ hu₃₀ hu₃₃' hu₃'v hv hvstd hε hu₄ hu₄₂ hu₂δ hψ₁ hψ₂ hψ₃ hψ₅
