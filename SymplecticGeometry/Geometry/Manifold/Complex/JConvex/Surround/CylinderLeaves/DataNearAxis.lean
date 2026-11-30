@@ -8,7 +8,7 @@ module
 public import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.CylinderLeaves.Curve
 public import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.CylinderLeaves.OverR
 public import SymplecticGeometry.Analysis.SpecialFunctions.SmoothedMax
-import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.CylinderLeaves.DataSigns
+public import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.CylinderLeaves.Radii
 import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.CylinderLeaves.NearAxis
 
 /-!
@@ -18,9 +18,9 @@ A step of `exists_shapeFoliation_cylinder` (`Surround/ModelHandle.lean`). Write 
 `rₐ = 5 δ / 4` and `m = u₀ + η / 2`, and let `ψ`, `u₃'`, `η`, `w`, `w_Q`, `w_R`, `Q`, `P`, `S`,
 `R₀`, `c`, `V` and `a` be data with the clauses of `eventually_exists_cylinderLeafData`
 (`CylinderLeaves/Data.lean`). The bend radii of the assembled leaf are
-`R_p u = R₀ u` for `u ≤ m` and `R_p u = smoothedMax w_R (R₀ u) (ψ u rₐ - a)` beyond, as in
-`contDiff_ite_bendRadius` (`CylinderLeaves/DataSigns.lean`), and
-`R_s u = smoothedMax w_R C_L (R_p u + a + 6 δ / 5)`; with the profile
+`R_p u = R₀ u` for `u ≤ m` and `R_p u = smoothedMax w_R (R₀ u) (ψ u rₐ - a)` beyond,
+`cylinderBendRadius` (`CylinderLeaves/Radii.lean`), and
+`R_s u = smoothedMax w_R C_L (R_p u + a + 6 δ / 5)`, `cylinderSlopeStepRadius`; with the profile
 `P_u R = P (R - R_p u) + S (R - R_s u)` and the curve `q = cylinderCurve w_Q c V Q P_u`, the
 assembled leaf is
 
@@ -29,8 +29,8 @@ assembled leaf is
 
 This file proves the near-axis clauses of `exists_shapeFoliation_cylinder` for that leaf, by
 `exists_leavesNearAxis` (`CylinderLeaves/NearAxis.lean`), whose hypotheses on `ρ` are checked on
-`[0, R_q]`. There `Q` vanishes, and `R_q ≤ R₀ u ≤ R_p u ≤ R_s u` (`le_ite_bendRadius`), so the
-curve is `c u` (`cylinderCurve_eq_of_le_bendRadius`). Up to
+`[0, R_q]`. There `Q` vanishes, and `R_q ≤ R₀ u ≤ R_p u ≤ R_s u` (`le_cylinderBendRadius`), so
+the curve is `c u` (`cylinderCurve_eq_of_le_bendRadius`). Up to
 `m` the leaf is then the smoothed minimum of the standard leaf and `c u`; on `(m, u₀ + η]` it is
 `c u`, as `c u ≤ √(-u) / 8 - w`; past `u₀ + η` it is `c u` too, as `c u + w ≤ 3 δ / 32 ≤ δ`
 (`smoothedMin_eq_right` in both cases). The radius is positive on `(-∞, u₂]`, as `w_Q ≤ c u`
@@ -83,10 +83,9 @@ theorem exists_leavesNearAxis_of_cylinderLeafData
           (if u ≤ -64 * δ ^ 2 + η then √(R ^ 2 - u) / 8
             else max δ (leafOverR ψ δ (5 * δ / 4) u₃' u R))
           (cylinderCurve w_Q c V Q (fun u R ↦
-            P (R - if u ≤ -64 * δ ^ 2 + η / 2 then R₀ u
-              else smoothedMax w_R (R₀ u) (ψ u (5 * δ / 4) - a)) +
-            S (R - smoothedMax w_R C_L ((if u ≤ -64 * δ ^ 2 + η / 2 then R₀ u
-              else smoothedMax w_R (R₀ u) (ψ u (5 * δ / 4) - a)) + a + 6 * δ / 5))) u R) ^ 2 =
+            P (R - cylinderBendRadius R₀ ψ (5 * δ / 4) a w_R (-64 * δ ^ 2 + η / 2) u) +
+            S (R - cylinderSlopeStepRadius R₀ ψ (5 * δ / 4) a w_R (-64 * δ ^ 2 + η / 2) C_L δ u))
+              u R) ^ 2 =
           T u (R ^ 2)) ∧
       (∀ u ∈ Icc (-64 * δ ^ 2) u₂', ∀ s ∈ Ico 0 σ, 0 < T u s ∧
         0 ≤ deriv (T u) s ∧
@@ -95,15 +94,15 @@ theorem exists_leavesNearAxis_of_cylinderLeafData
   -- On `[0, R_q]` the curve is the cylinder `c u`: `Q` and the profile vanish there.
   have hq : ∀ u R, R ≤ R_q →
       cylinderCurve w_Q c V Q (fun u R ↦
-        P (R - if u ≤ -64 * δ ^ 2 + η / 2 then R₀ u
-          else smoothedMax w_R (R₀ u) (ψ u (5 * δ / 4) - a)) +
-        S (R - smoothedMax w_R C_L ((if u ≤ -64 * δ ^ 2 + η / 2 then R₀ u
-          else smoothedMax w_R (R₀ u) (ψ u (5 * δ / 4) - a)) + a + 6 * δ / 5))) u R = c u := by
+        P (R - cylinderBendRadius R₀ ψ (5 * δ / 4) a w_R (-64 * δ ^ 2 + η / 2) u) +
+        S (R - cylinderSlopeStepRadius R₀ ψ (5 * δ / 4) a w_R (-64 * δ ^ 2 + η / 2) C_L δ u))
+          u R = c u := by
     intro u R hR
-    have hp := le_ite_bendRadius (ψ := ψ) (rₐ := 5 * δ / 4) (a := a)
+    have hp := le_cylinderBendRadius (ψ := ψ) (rₐ := 5 * δ / 4) (a := a)
       (m := -64 * δ ^ 2 + η / 2) hw_R (hR₀I u).1
-    have hs := le_smoothedMax_right hw_R C_L ((if u ≤ -64 * δ ^ 2 + η / 2 then R₀ u
-      else smoothedMax w_R (R₀ u) (ψ u (5 * δ / 4) - a)) + a + 6 * δ / 5)
+    have hs := cylinderBendRadius_add_le_cylinderSlopeStepRadius (R₀ := R₀) (ψ := ψ)
+      (rₐ := 5 * δ / 4) (a := a) (m := -64 * δ ^ 2 + η / 2) (u := u) (C_L := C_L) (δ := δ)
+      (by linarith) hw_R
     exact cylinderCurve_eq_of_le_bendRadius w_Q c V (hQ0 (mem_Iic.2 hR)) hP0
       (fun x hx ↦ hS0 hx) (by linarith) (by linarith)
   obtain ⟨σ, hσ, hσR, hσu, T, hT, hρT, hTs⟩ := exists_leavesNearAxis
@@ -112,10 +111,8 @@ theorem exists_leavesNearAxis_of_cylinderLeafData
       (if u ≤ -64 * δ ^ 2 + η then √(R ^ 2 - u) / 8
         else max δ (leafOverR ψ δ (5 * δ / 4) u₃' u R))
       (cylinderCurve w_Q c V Q (fun u R ↦
-        P (R - if u ≤ -64 * δ ^ 2 + η / 2 then R₀ u
-          else smoothedMax w_R (R₀ u) (ψ u (5 * δ / 4) - a)) +
-        S (R - smoothedMax w_R C_L ((if u ≤ -64 * δ ^ 2 + η / 2 then R₀ u
-          else smoothedMax w_R (R₀ u) (ψ u (5 * δ / 4) - a)) + a + 6 * δ / 5))) u R))
+        P (R - cylinderBendRadius R₀ ψ (5 * δ / 4) a w_R (-64 * δ ^ 2 + η / 2) u) +
+        S (R - cylinderSlopeStepRadius R₀ ψ (5 * δ / 4) a w_R (-64 * δ ^ 2 + η / 2) C_L δ u)) u R))
     hη hηδ hw hwδ (by rw [hR_q]; linarith) hc hc' hcη hcδ
     (fun u hu ↦ hw_Q.trans_le (hcQ u (hu.trans hu₂')))
     (fun u hu R hR ↦ by rw [ite_eq_left (by linarith [hu.2]), hq u R hR.2])
