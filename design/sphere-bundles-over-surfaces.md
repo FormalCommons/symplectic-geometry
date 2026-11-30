@@ -506,9 +506,10 @@ The bridge is one issue.
 ### `Geometry/Symplectic/RuledSurface.lean`
 
 - `ruledCoefficients S` (Decision 6), `ruledCoefficients_injective`,
-  `integralTopForm_wedge_self_eq` ($\mu_+^2-\mu_-^2$) and
-  `integral_fiber_eq` ($\mu_+-\mu_-$). By Decision 7 it is enough to
-  check them on $\pi^*\omega_S$ and on $\Theta=\tau_A$ (normalized).
+  `integralTopForm_wedge_self_eq_sq_sub_sq` ($\mu_+^2-\mu_-^2$) and
+  `fiberInclusionIntegral_ruledSurfaceAtlas_eq_sub` ($\mu_+-\mu_-$). By
+  Decision 7 it is enough to check them on $\pi^*\omega_S$ and on
+  $\Theta=\tau_A$ (normalized).
   The pull-back of $\tau_A$ along a pole section is $\lambda\mu(p)F_A$,
   where $p$ is the pole. Away from the poles
   $\omega_{FS}=d\mu\wedge d\theta$, so $\tau_A$ is exact there, and
