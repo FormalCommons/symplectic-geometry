@@ -51,10 +51,10 @@ The first three follow from the facts on inner product spaces of dimension one
 `norm_inner_div_norm_sq_of_finrank_eq_one` (`Analysis/InnerProductSpace/Basic.lean`), applied
 to the fibres, which are complex lines (`SymplecticGeometry.PowerBundle.finrank_eq_one`). The
 last needs no chart: in the trivialization of `PowerBundle P k` at the point, which is complex
-linear on the fibres, the quotient is the quotient of the coordinates of the two components. Its
-proof follows that of `Bundle.Trivialization.mdifferentiableAt_coordRatio`
-(`Geometry/Manifold/VectorBundle/CoordRatio.lean`), for the model fibre `PowerModel k` in place
-of the field.
+linear on the fibres, the quotient is the quotient of the coordinates of the two components, so
+it follows from `Bundle.Trivialization.mdifferentiableAt_of_eventually_eq_smul`
+(`Geometry/Manifold/VectorBundle/CoordRatio.lean`) with the functional `PowerModel.toComplex`
+and `SymplecticGeometry.pencilQuotient_smul_fst`.
 
 ## The reading in a chart
 

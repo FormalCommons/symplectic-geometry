@@ -13,7 +13,7 @@ import SymplecticGeometry.Geometry.Manifold.Algebra.Structures
 import TauCeti.Topology.VectorBundle.Trivialization
 
 /-!
-# Differentiability of the ratio of two sections of a line bundle
+# Differentiability of the ratio of two proportional sections of a vector bundle
 
 Let `L` be a vector bundle over `𝕜` with model fibre `F`, whose fibres are also modules over a
 larger field `𝕜'` (such as a complex vector bundle seen as a real vector bundle), and let `e` be a
