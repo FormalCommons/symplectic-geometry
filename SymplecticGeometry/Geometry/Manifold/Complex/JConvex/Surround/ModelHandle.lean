@@ -110,7 +110,8 @@ variable, and Proposition 3.26 is not used.
 
 * `SymplecticGeometry.cylinderLeaf_one_sq_eq_or_lt`: over each `s ≥ 0`, the leaf `1` is either
   standard, at the height `(s - 1) / 64` with `1 ≤ s`, or below the height `γ ²`, with
-  `s < 64 γ ² + 1`. On the axis it lies below the leaf `-64 δ ²`, at the height `δ ² < γ ²`.
+  `s < 64 γ ² + 1`. On the axis it lies below the leaf `-64 δ ²`, at the height `δ ² < γ ²`, as
+  every leaf past `-64 δ ²` does (`SymplecticGeometry.cylinderLeaf_apply_zero_sq_lt_sq`).
   So, by `SymplecticGeometry.cylinderLeaf_one_sq_le_iff` and
   `SymplecticGeometry.cylinderLeaf_one_sq_eq_iff`, where `γ ² ≤ t` the leaf `1` and its closed
   outside are the line `s = 64 t + 1` and the half-plane `s ≤ 64 t + 1`. This is where the two
@@ -499,6 +500,30 @@ theorem sq_apply_sqrt_eq_of_standardLeaf {ρ : ℝ → ℝ} {u s : ℝ}
   rw [hρ, div_pow, Real.sq_sqrt hs, Real.sq_sqrt (by linarith)]
   norm_num
 
+/-- **The leaves above the leaf `-64 δ ²` on the axis.** Write `u₀ = -64 δ ²`. Let the leaves
+`r = ρ u R`, `u ∈ Icc u₀ u₂`, be positive with `∂ρ/∂u < 0` at `R > 0`, with
+`ρ u 0 ^ 2 = T u 0` and `∂T/∂u < 0`, and let the leaves `u ∈ Icc u₀ (u₀ + ε)`, `0 ≤ ε`, be the
+standard leaves `ρ u R = √(R ^ 2 - u) / 8`. Then each leaf `u ∈ Ioc u₀ u₂` crosses the axis
+below the height `δ ²` of the leaf `u₀`. -/
+theorem cylinderLeaf_apply_zero_sq_lt_sq {δ u₂ ε u : ℝ} {ρ T : ℝ → ℝ → ℝ} (hε : 0 ≤ ε)
+    (hpos : ∀ u ∈ Icc (-64 * δ ^ 2) u₂, ∀ R, 0 < R → 0 < ρ u R)
+    (hρu : ∀ u ∈ Icc (-64 * δ ^ 2) u₂, ∀ R, 0 < R → deriv (fun u' ↦ ρ u' R) u < 0)
+    (hρT : ∀ u ∈ Icc (-64 * δ ^ 2) u₂, ρ u 0 ^ 2 = T u 0)
+    (hTu : ∀ u ∈ Icc (-64 * δ ^ 2) u₂, deriv (fun u' ↦ T u' 0) u < 0)
+    (hstd₀ : ∀ u ∈ Icc (-64 * δ ^ 2) (-64 * δ ^ 2 + ε), ∀ R, 0 ≤ R →
+      ρ u R = √(R ^ 2 - u) / 8)
+    (hu : u ∈ Ioc (-64 * δ ^ 2) u₂) :
+    ρ u 0 ^ 2 < δ ^ 2 := by
+  have hu₀ : ρ (-64 * δ ^ 2) √0 ^ 2 = δ ^ 2 := by
+    rw [sq_apply_sqrt_eq_of_standardLeaf (hstd₀ _ ⟨le_rfl, by linarith⟩ _ (Real.sqrt_nonneg 0))
+      le_rfl (by nlinarith [sq_nonneg δ])]
+    ring
+  have h : ρ u √0 ^ 2 < ρ (-64 * δ ^ 2) √0 ^ 2 :=
+    strictAntiOn_cylinderLeaf_sq_of_deriv_neg hpos hρu hρT hTu le_rfl
+      ⟨le_rfl, hu.1.le.trans hu.2⟩ (Ioc_subset_Icc_self hu) hu.1
+  rw [Real.sqrt_zero] at h hu₀
+  rwa [hu₀] at h
+
 /-- **The level of the leaves is `64 t - s` on the standard leaves.** Let `H` be `-u` at the
 points `(R ², ρ u R ²)`, `R ≥ 0`, of the leaves `u ∈ Icc u₀ u₂`, where the leaves `u ≤ u₀ + ε`
 are the standard leaves `ρ u R = √(R ² - u) / 8`, and so is every leaf at the heights where
@@ -523,22 +548,21 @@ theorem shapeLevel_eq_of_standardLeaf {ρ : ℝ → ℝ → ℝ} {H : ℝ × ℝ
   have hρsq : ρ u √q.1 ^ 2 = q.2 := by
     rw [sq_apply_sqrt_eq_of_standardLeaf hρ hq₁ (by rw [hu_def]; linarith), hu_def]
     ring
-  have h := hH u hu _ hR
-  rw [hRsq, hρsq] at h
-  rw [h, hu_def]
+  rw [apply_eq_neg_of_cylinderLeaf_sq_eq (hH u hu) hq₁ hρsq, hu_def]
   ring
 
 /-- **The level of the leaves between two leaves.** Let the leaves `r = ρ u R`,
-`u ∈ Icc u₀ u₂`, be as in `SymplecticGeometry.exists_contDiff_shapeLevel_overR_overS`, and let
-`H` be smooth with `∂H/∂t > 0`, `∂H/∂s ≤ 0` and Levi-positive levels on the leaves
-`u ∈ Ioo u₀ u₂`. Then `H` has these properties at each point `q` of the closed quadrant between
-the leaf `w` and a leaf `v ≤ w`, with `u₀ < v` and `w < u₂`, since `q` lies on a leaf
-`u ∈ Icc v w`. -/
+`u ∈ Icc u₀ u₂`, be positive with `∂ρ/∂u < 0` at `R > 0`, with `ρ u 0 ^ 2 = T u 0` and
+`∂T/∂u < 0`, as `SymplecticGeometry.cylinderLeaf_pos_and_deriv_neg_of_overR_overS` gives for
+the leaves of `SymplecticGeometry.exists_contDiff_shapeLevel_overR_overS`, and let `H` be smooth
+with `∂H/∂t > 0`, `∂H/∂s ≤ 0` and Levi-positive levels on the leaves `u ∈ Ioo u₀ u₂`. Then `H`
+has these properties at each point `q` of the closed quadrant between the leaf `w` and a leaf
+`v ≤ w`, with `u₀ < v` and `w < u₂`, since `q` lies on a leaf `u ∈ Icc v w`. -/
 theorem contDiffAt_shapeLevel_of_le_of_le {ρ T : ℝ → ℝ → ℝ} {H : ℝ × ℝ → ℝ}
-    {u₀ u₂ σ v w : ℝ} {q : ℝ × ℝ} (hσ : 0 < σ)
-    (hρc : ∀ u ∈ Icc u₀ u₂, ∀ R, 0 < R →
-      IsConvexShapeOverRAt (ρ u) R ∧ deriv (fun u' ↦ ρ u' R) u < 0 ∧ 0 ≤ deriv (ρ u) R)
-    (hρT : ∀ u ∈ Icc u₀ u₂, ∀ R, 0 ≤ R → R ^ 2 < σ → ρ u R ^ 2 = T u (R ^ 2))
+    {u₀ u₂ v w : ℝ} {q : ℝ × ℝ}
+    (hpos : ∀ u ∈ Icc u₀ u₂, ∀ R, 0 < R → 0 < ρ u R)
+    (hρu : ∀ u ∈ Icc u₀ u₂, ∀ R, 0 < R → deriv (fun u' ↦ ρ u' R) u < 0)
+    (hρT : ∀ u ∈ Icc u₀ u₂, ρ u 0 ^ 2 = T u 0)
     (hTu : ∀ u ∈ Icc u₀ u₂, deriv (fun u' ↦ T u' 0) u < 0)
     (hH : ∀ u ∈ Ioo u₀ u₂, ∀ R, 0 ≤ R →
       ContDiffAt ℝ ∞ H (R ^ 2, ρ u R ^ 2) ∧ 0 < fderiv ℝ H (R ^ 2, ρ u R ^ 2) (0, 1) ∧
@@ -549,13 +573,9 @@ theorem contDiffAt_shapeLevel_of_le_of_le {ρ T : ℝ → ℝ → ℝ} {H : ℝ 
     ContDiffAt ℝ ∞ H q ∧ 0 < fderiv ℝ H q (0, 1) ∧ fderiv ℝ H q (1, 0) ≤ 0 ∧
       IsLeviPosShapeLevelAt H q := by
   obtain ⟨u, ⟨hu, hut⟩, -⟩ :=
-    existsUnique_cylinderLeaf_sq_eq_of_deriv_neg (fun u hu R hR ↦ (hρc u hu R hR).1.pos_value)
-      (fun u hu R hR ↦ (hρc u hu R hR).2.1)
-      (fun u hu ↦ by simpa using hρT u hu 0 le_rfl (by simpa using hσ)) hTu hv.le hw.le hvw hq₁
-      ⟨hq, hq'⟩
-  have hqe : (√q.1 ^ 2, ρ u √q.1 ^ 2) = q := by rw [Real.sq_sqrt hq₁, hut]
+    existsUnique_cylinderLeaf_sq_eq_of_deriv_neg hpos hρu hρT hTu hv.le hw.le hvw hq₁ ⟨hq, hq'⟩
   have := hH u ⟨hv.trans_le hu.1, hu.2.trans_lt hw⟩ _ (Real.sqrt_nonneg q.1)
-  rwa [hqe] at this
+  rwa [mk_sq_sqrt_eq_of_cylinderLeaf_sq_eq hq₁ hut] at this
 
 /-- **The blend in the band of standard leaves.** Let `H` be a level function of the leaves
 `r = ρ u R`, `u ∈ Icc u₀ u₂`, that are standard for `u ≤ u₀ + ε`, and smooth on the leaves
@@ -603,7 +623,7 @@ theorem contDiffAt_one_sub_comp_mul_add_comp_mul_shapeLevel {ρ : ℝ → ℝ �
       hq₁ (by rw [hu_def]; linarith), hu_def]
     ring
   have hHc := hH u ⟨hu₀, hu₂⟩ _ (Real.sqrt_nonneg q.1)
-  rw [Real.sq_sqrt hq₁, hρq] at hHc
+  rw [mk_sq_sqrt_eq_of_cylinderLeaf_sq_eq hq₁ hρq] at hHc
   have hU : UniqueDiffWithinAt ℝ (Ici (0 : ℝ) ×ˢ Ici 0) q :=
     (uniqueDiffOn_Ici 0 _ hq₁).prod (uniqueDiffOn_Ici 0 _ hq₂)
   have h64 : DifferentiableAt ℝ (fun t : ℝ ↦ 64 * t) q.2 := by fun_prop
@@ -681,16 +701,10 @@ theorem cylinderLeaf_one_sq_eq_or_lt {γ δ u₂ ε s : ℝ} {ρ T : ℝ → ℝ
   rw [Real.sq_sqrt hs] at hc₂
   refine Or.inr ⟨?_, hc₂⟩
   rcases hs.eq_or_lt with rfl | hs'
-  · -- On the axis, the leaf `1` is below the leaf `u₀`, which is at the height `δ ²`.
-    have h := strictAntiOn_cylinderLeaf_sq_of_deriv_neg hpos hρu hρT hTu le_rfl
-      ⟨le_rfl, by linarith⟩ h1 (by linarith)
-    have hu₀ : ρ (-64 * δ ^ 2) √0 ^ 2 = δ ^ 2 := by
-      rw [sq_apply_sqrt_eq_of_standardLeaf (hstd₀ _ ⟨le_rfl, by linarith⟩ _ (Real.sqrt_nonneg 0))
-        le_rfl hδ₀.le]
-      ring
-    have := pow_lt_pow_left₀ hδγ hδ.le two_ne_zero
-    simp only at h
-    linarith
+  · -- On the axis, the leaf `1` is below the height `δ ²`.
+    rw [Real.sqrt_zero]
+    exact (cylinderLeaf_apply_zero_sq_lt_sq hε hpos hρu hρT hTu hstd₀ ⟨by linarith, hu₂⟩).trans
+      (pow_lt_pow_left₀ hδγ hδ.le two_ne_zero)
   · exact pow_lt_pow_left₀ hc₁ (hpos 1 h1 _ (Real.sqrt_pos.2 hs')).le two_ne_zero
 
 /-- **The closed outside of the leaf `1` above the height `γ ²`.** For leaves
@@ -736,11 +750,12 @@ theorem cylinderLeaf_one_sq_eq_iff {γ δ u₂ ε : ℝ} {ρ T : ℝ → ℝ →
   · exact ⟨fun _ ↦ by linarith, fun _ ↦ by linarith⟩
 
 /-- **The glued level on the outside of the leaf `1`.** Write `u₀ = -64 δ ²`, with
-`0 < δ < γ`. Let the leaves `r = ρ u R`, `u ∈ Icc u₀ u₂` with `1 < u₂`, be convex shapes with
-`∂ρ/∂u < 0` and `0 ≤ ∂ρ/∂R` at `R > 0`, with `ρ u R ^ 2 = T u (R ^ 2)` near the axis and
-`∂T/∂u < 0` at `s = 0`, standard (`ρ u R = √(R ² - u) / 8`) for `u ≤ u₀ + ε` and wherever
-`γ ≤ ρ u R` or `64 γ ² + u ≤ R ²`, as `SymplecticGeometry.exists_shapeFoliation_cylinder`
-gives them. Let `H` be a level function of the leaves with the clauses of
+`0 < δ < γ`. Let the leaves `r = ρ u R`, `u ∈ Icc u₀ u₂` with `1 < u₂`, be positive with
+`∂ρ/∂u < 0` at `R > 0`, with `ρ u 0 ^ 2 = T u 0` and `∂T/∂u < 0` at `s = 0`, standard
+(`ρ u R = √(R ² - u) / 8`) for `u ≤ u₀ + ε` and wherever `γ ≤ ρ u R` or `64 γ ² + u ≤ R ²`, as
+`SymplecticGeometry.exists_shapeFoliation_cylinder` gives them through
+`SymplecticGeometry.cylinderLeaf_pos_and_deriv_neg_of_overR_overS`. Let `H` be a level function of
+the leaves with the clauses of
 `SymplecticGeometry.exists_contDiff_shapeLevel_overR_overS`. Let `g` be smooth, `64 t` up to
 `t₀`, with `1 < g' t + 2 min (g'' t, 0) t` for `t ≥ 0`, as
 `SymplecticGeometry.eventually_exists_contDiff_eqOn_mul_Iic_eqOn_mul_Ici` gives it. Let
@@ -749,11 +764,11 @@ gives them. Let `H` be a level function of the leaves with the clauses of
 or above the leaf `1`, or strictly above the height `θ`, the glued function
 `SymplecticGeometry.glueShapeLevel H g χ θ` is smooth, with `∂/∂t > 0` and `∂/∂s ≤ 0`, and its
 levels over `q` are Levi-positive. -/
-theorem contDiffAt_glueShapeLevel {γ δ u₂ ε σ t₀ θ u' u'' : ℝ} {ρ T : ℝ → ℝ → ℝ}
-    {H : ℝ × ℝ → ℝ} {g χ : ℝ → ℝ} (hδ : 0 < δ) (hδγ : δ < γ) (hu₂ : 1 < u₂) (hσ : 0 < σ)
-    (hρc : ∀ u ∈ Icc (-64 * δ ^ 2) u₂, ∀ R, 0 < R →
-      IsConvexShapeOverRAt (ρ u) R ∧ deriv (fun u' ↦ ρ u' R) u < 0 ∧ 0 ≤ deriv (ρ u) R)
-    (hρT : ∀ u ∈ Icc (-64 * δ ^ 2) u₂, ∀ R, 0 ≤ R → R ^ 2 < σ → ρ u R ^ 2 = T u (R ^ 2))
+theorem contDiffAt_glueShapeLevel {γ δ u₂ ε t₀ θ u' u'' : ℝ} {ρ T : ℝ → ℝ → ℝ}
+    {H : ℝ × ℝ → ℝ} {g χ : ℝ → ℝ} (hδ : 0 < δ) (hδγ : δ < γ) (hu₂ : 1 < u₂)
+    (hpos : ∀ u ∈ Icc (-64 * δ ^ 2) u₂, ∀ R, 0 < R → 0 < ρ u R)
+    (hρu : ∀ u ∈ Icc (-64 * δ ^ 2) u₂, ∀ R, 0 < R → deriv (fun u' ↦ ρ u' R) u < 0)
+    (hρT : ∀ u ∈ Icc (-64 * δ ^ 2) u₂, ρ u 0 ^ 2 = T u 0)
     (hTu : ∀ u ∈ Icc (-64 * δ ^ 2) u₂, deriv (fun u' ↦ T u' 0) u < 0)
     (hstd₀ : ∀ u ∈ Icc (-64 * δ ^ 2) (-64 * δ ^ 2 + ε), ∀ R, 0 ≤ R →
       ρ u R = √(R ^ 2 - u) / 8)
@@ -806,7 +821,7 @@ theorem contDiffAt_glueShapeLevel {γ δ u₂ ε σ t₀ θ u' u'' : ℝ} {ρ T 
   · rcases lt_or_ge (64 * q.2 - q.1) (-u') with hL | hL
     · -- Past the band, `F = H`, and `q` lies between the leaves `1` and `u'`.
       refine hT H (glueShapeLevel_eventuallyEq_of_lt_of_lt H g hχ₀ hlt hL)
-        (contDiffAt_shapeLevel_of_le_of_le hσ hρc hρT hTu hH (by linarith) hu₂ hu'₁.le hq₁ hq ?_)
+        (contDiffAt_shapeLevel_of_le_of_le hpos hρu hρT hTu hH (by linarith) hu₂ hu'₁.le hq₁ hq ?_)
       rw [sq_apply_sqrt_eq_of_standardLeaf
         (hstd₀ u' ⟨by linarith, hu'ε.le⟩ _ (Real.sqrt_nonneg q.1)) hq₁ (by linarith)]
       linarith
@@ -823,10 +838,8 @@ theorem contDiffAt_glueShapeLevel {γ δ u₂ ε σ t₀ θ u' u'' : ℝ} {ρ T 
       -- `γ ² < t` there, and `q` lies below the leaf `1`.
       have hs : 0 < q.1 := by nlinarith
       have h₁ : q.1 - 64 * q.2 ≤ 1 := by
-        have := (cylinderLeaf_one_sq_le_iff hδ hδγ hu₂.le (by linarith)
-          (fun u hu R hR ↦ (hρc u hu R hR).1.pos_value) (fun u hu R hR ↦ (hρc u hu R hR).2.1)
-          (fun u hu ↦ by simpa using hρT u hu 0 le_rfl (by simpa using hσ)) hTu hstd₀ hstd hq₁
-          (heq ▸ hθ.le)).1 hq
+        have := (cylinderLeaf_one_sq_le_iff hδ hδγ hu₂.le (by linarith) hpos hρu hρT hTu hstd₀
+          hstd hq₁ (heq ▸ hθ.le)).1 hq
         linarith
       exact hG (glueShapeLevel_eventuallyEq_sub_of_standardLeaf hH₀ hstd₀ hstd hg₆₄ hs
         (heq ▸ hθ) (heq.trans_lt hθt₀) (by linarith) (by linarith))
@@ -1042,15 +1055,7 @@ theorem exists_mem_Ico_cylinderLeaf_eq_apply_zero {δ u₁ u₂ ε : ℝ} {ρ T 
   have hu₁'I : u₁' ∈ Icc (-64 * δ ^ 2) u₂ := ⟨by linarith, by linarith⟩
   refine ⟨u₁', ⟨hu₁'₀, hu₁'₁⟩, hconst', hρ0 1 ⟨hu₁'₁.le, le_rfl⟩,
     lt_of_pow_lt_pow_left₀ 2 (hρ0 u₁' ⟨le_rfl, hu₁'₁.le⟩).le (hanti hu₁'I h1 hu₁'₁), ?_⟩
-  -- The leaf `u₀` is standard, so it crosses the axis at the height `δ ²`.
-  have hu₀ : ρ (-64 * δ ^ 2) 0 ^ 2 = δ ^ 2 := by
-    have := sq_apply_sqrt_eq_of_standardLeaf
-      (hstd₀ _ ⟨le_rfl, by linarith⟩ _ (Real.sqrt_nonneg 0)) le_rfl hδ₀.le
-    rw [Real.sqrt_zero] at this
-    rw [this]
-    ring
-  rw [← hu₀]
-  exact hanti ⟨le_rfl, by linarith⟩ hu₁'I (by linarith)
+  exact cylinderLeaf_apply_zero_sq_lt_sq hε hpos hρu hρT hTu hstd₀ ⟨by linarith, hu₁'I.2⟩
 
 /-! ### The level function on the closed outside of `Σ''` -/
 
@@ -1116,14 +1121,7 @@ theorem exists_modelHandle_exterior_level {a γ : ℝ} (ha : 1 < a) (hγ : 0 < �
   obtain ⟨u₂, hu₂, hu₂γ, ε, hε, σ, hσ, ρ, T, hρs, hρc, hTs, hρT, hTc, hstd₀, hstd,
     ⟨u₁, hu₁, hconst⟩, hρ1⟩ := hδ'
   obtain ⟨φ, hφ₀, hφ⟩ := exists_contDiff_shapeLevel_overR_overS hσ hρs hρc hTs hρT hTc
-  have hpos : ∀ u ∈ Icc (-64 * δ ^ 2) u₂, ∀ R, 0 < R → 0 < ρ u R :=
-    fun u hu R hR ↦ (hρc u hu R hR).1.pos_value
-  have hρu : ∀ u ∈ Icc (-64 * δ ^ 2) u₂, ∀ R, 0 < R → deriv (fun u' ↦ ρ u' R) u < 0 :=
-    fun u hu R hR ↦ (hρc u hu R hR).2.1
-  have hρT₀ : ∀ u ∈ Icc (-64 * δ ^ 2) u₂, ρ u 0 ^ 2 = T u 0 :=
-    fun u hu ↦ by simpa using hρT u hu 0 le_rfl (by simpa using hσ)
-  have hTu : ∀ u ∈ Icc (-64 * δ ^ 2) u₂, deriv (fun u' ↦ T u' 0) u < 0 :=
-    fun u hu ↦ (hTc u hu 0 ⟨le_rfl, hσ⟩).2.2.2
+  obtain ⟨hpos, hρu, hρT₀, hTu⟩ := cylinderLeaf_pos_and_deriv_neg_of_overR_overS hσ hρc hρT hTc
   have hδ₀ : -64 * δ ^ 2 < 0 := by nlinarith
   have h1 : (1 : ℝ) ∈ Icc (-64 * δ ^ 2) u₂ := ⟨by linarith, hu₂.le⟩
   -- The radius `δ₁ = ρ u₁' 0` of a top leaf constant near the axis lies between `ρ 1 0` and `δ`.
@@ -1160,7 +1158,7 @@ theorem exists_modelHandle_exterior_level {a γ : ℝ} (ha : 1 < a) (hγ : 0 < �
     rcases le_or_gt (shape p).2 t₀ with ht | ht
     · exact Or.inl (hin ht)
     · exact Or.inr (by linarith)
-  obtain ⟨hc, hd₁, hd₂, hl⟩ := contDiffAt_glueShapeLevel hδ hδγ hu₂ hσ hρc hρT hTu hstd₀ hstd
+  obtain ⟨hc, hd₁, hd₂, hl⟩ := contDiffAt_glueShapeLevel hδ hδγ hu₂ hpos hρu hρT₀ hTu hstd₀ hstd
     hφ₀ hφ hG hG₆₄ hG' hχs hχ₀ hχ₁ (by linarith) hu''u' (by linarith) (by linarith) hθ hθt₀ hq₁
     hq₂ hq
   refine ⟨hc.continuousAt.comp continuous_shape.continuousAt, hc, hd₁, hd₂,

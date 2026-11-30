@@ -18,7 +18,7 @@ public import SymplecticGeometry.Geometry.Manifold.SmoothEmbedding.NormalSpace.T
 public import SymplecticGeometry.Geometry.Manifold.SmoothEmbedding.NormalSpace.ZeroSection
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Pullback.Smooth
 import SymplecticGeometry.Geometry.Manifold.SmoothEmbedding.Diffeomorph
-public import SymplecticGeometry.Geometry.Manifold.VectorBundle.ZeroSection
+import SymplecticGeometry.Geometry.Manifold.VectorBundle.TotalSpace.MFDeriv
 import SymplecticGeometry.Topology.VectorBundle.Basic
 import SymplecticGeometry.Topology.VectorBundle.ZeroSection
 import TauCeti.Geometry.Manifold.SmoothEmbedding.LocalDiffeomorph
@@ -701,6 +701,22 @@ theorem spherePrimitive_apply (hα : IsCircleConnectionForm α)
     ContMDiffMap.const_apply, Pi.sub_apply, Pi.smul_apply, Pi.pow_apply, ContMDiffMap.snd_apply,
     smul_eq_mul]
   ring
+
+omit [FiniteDimensional ℝ EB] [IB.Boundaryless] in
+/-- **The model primitive on the slice `r = 0`.** The pull-back of `spherePrimitive k hα` along
+the slice `φ ↦ (φ, 0)` of `S × ℝ` is `-(2 π k)⁻¹ A_S`, for `A_S = sphereConnectionForm hα k`. -/
+theorem mpullback_prodMk_zero_spherePrimitive (hα : IsCircleConnectionForm α) :
+    SmoothForm.mpullback
+        (fun φ : ManifoldTotalSpace Circle (Fiber ℂ (PowerModel k) (PowerBundle Q k) ℂ) ↦
+          (φ, (0 : ℝ)))
+        (contMDiff_id.prodMk contMDiff_const) (spherePrimitive k hα) =
+      -(2 * π * k : ℝ)⁻¹ • sphereConnectionForm hα k := by
+  rw [spherePrimitive_def, SmoothForm.mpullback_funSMulₗ,
+    SmoothForm.mpullback_mpullback_of_comp_eq (g := Prod.fst) _ _ contMDiff_id contMDiff_id rfl,
+    SmoothForm.mpullback_id, LinearMap.id_apply, ← SmoothForm.funSMulₗ_const]
+  refine congrArg (fun g ↦ SmoothForm.funSMulₗ g _) (ContMDiffMap.ext fun φ ↦ ?_)
+  refine (ContMDiffMap.comp_apply _ _ φ).trans ?_
+  simp
 
 /-- Under the curvature hypothesis `k F_α = -(2 π k) τ`, the pull-back of `A_S` to `S × ℝ` has
 exterior derivative `-(2 π k) p^* τ`, where `p` is the projection of `S × ℝ` to `B`. -/
