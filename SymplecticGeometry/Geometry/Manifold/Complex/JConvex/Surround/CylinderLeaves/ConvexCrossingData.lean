@@ -112,9 +112,9 @@ theorem isConvexShapeOverRAt_smoothedMin_max_leafOverR_of_cylinderLeafData_of_me
     (hdS : EqOn (deriv S) (fun _ ↦ M₀ - 7 / 4) (Ici (δ / 5)))
     (hdSI : ∀ x, deriv S x ∈ Icc 0 (M₀ - 7 / 4))
     (hR₀T : EqOn R₀ (fun _ ↦ R_T) (Ici u_T))
-    (hc : ContDiff ℝ ∞ c) (hcδ : ∀ u, -64 * δ ^ 2 + η ≤ u → c u ≤ δ / 32)
+    (hcδ : ∀ u, -64 * δ ^ 2 + η ≤ u → c u ≤ δ / 32)
     (hcw : ∀ u ≤ u₂, w_Q ≤ c u)
-    (hV : ContDiff ℝ ∞ V) (hV0 : ∀ u, u_V ≤ u → V u = 0)
+    (hV0 : ∀ u, u_V ≤ u → V u = 0)
     {u : ℝ} (hu : u ∈ Ico u_T u₂) {R : ℝ} (hR : 0 < R) :
     IsConvexShapeOverRAt (fun R ↦ smoothedMin w (max δ (leafOverR ψ δ (5 * δ / 4) u₃' u R))
       (cylinderCurve w_Q c V Q (cylinderProfile P S
@@ -134,19 +134,13 @@ theorem isConvexShapeOverRAt_smoothedMin_max_leafOverR_of_cylinderLeafData_of_me
   have hψu := hψ₂.uncurry_left u huc
   -- The radius `R₀ u` is `R_T` from `u_T` on.
   have hRu : R₀ u = 5 * (8 * (r₀ + 2 * δ)) := hR₀T (mem_Ici.2 hu.1)
-  -- The curve `q u` is smooth in `R`: it is the curve of the profile of the leaf `u` alone.
-  set p : ℝ := smoothedMax w_R (R₀ u) (ψ u (5 * δ / 4) - a)
-  set s : ℝ := smoothedMax w_R (6 * (8 * (r₀ + 2 * δ))) (p + a + 6 * δ / 5)
+  -- The curve `q u` is `C²` in `R`, as `Q`, `P` and `S` are.
   have hq : ContDiff ℝ 2 (cylinderCurve w_Q c V Q (cylinderProfile P S
       (fun u ↦ smoothedMax w_R (R₀ u) (ψ u (5 * δ / 4) - a))
       (fun u ↦ smoothedMax w_R (6 * (8 * (r₀ + 2 * δ)))
-        (smoothedMax w_R (R₀ u) (ψ u (5 * δ / 4) - a) + a + 6 * δ / 5))) u) := by
-    rw [cylinderCurve_congr (P' := cylinderProfile P S (fun _ ↦ p) fun _ ↦ s)
-      (by simp only [cylinderProfile_def, p, s])]
-    have h := contDiff_cylinderCurve (n := 2) w_Q (hc.of_le (by simp)) (hV.of_le (by simp))
-      (hQ.of_le (by simp)) (contDiff_cylinderProfile (hP.of_le (by simp)) (hS.of_le (by simp))
-        (contDiff_const (c := p)) (contDiff_const (c := s)))
-    exact h.comp (contDiff_const.prodMk contDiff_id)
+        (smoothedMax w_R (R₀ u) (ψ u (5 * δ / 4) - a) + a + 6 * δ / 5))) u) :=
+    contDiff_cylinderCurve_right w_Q c V u (hQ.of_le (by simp))
+      (contDiff_cylinderProfile_right (hP.of_le (by simp)) (hS.of_le (by simp)) u)
   refine isConvexShapeOverRAt_smoothedMin_max_leafOverR_cylinderCurve_of_eq_smoothedMax
     (R_p := fun u ↦ smoothedMax w_R (R₀ u) (ψ u (5 * δ / 4) - a))
     (R_s := fun u ↦ smoothedMax w_R (6 * (8 * (r₀ + 2 * δ)))
