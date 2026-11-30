@@ -278,6 +278,14 @@ theorem IsCircleConnectionForm.isClosed_curvature (hα : IsCircleConnectionForm 
   rw [curvature_def, SmoothForm.isClosed_descendedForm_iff]
   exact SmoothForm.isClosed_mextDerivₗ α
 
+/-- A `2`-form on the base is closed if a nonzero multiple of it is the curvature of a connection
+form. -/
+theorem IsCircleConnectionForm.isClosed_of_curvature_eq_smul (hα : IsCircleConnectionForm α)
+    {σ : SmoothForm IB B ℝ 2} {c : ℝ} (hc : c ≠ 0) (hασ : hα.curvature = c • σ) :
+    σ.IsClosed := by
+  have h := (hασ ▸ hα.isClosed_curvature).smul c⁻¹
+  rwa [inv_smul_smul₀ hc] at h
+
 end Curvature
 
 /-! ### The affine space of connection forms -/
