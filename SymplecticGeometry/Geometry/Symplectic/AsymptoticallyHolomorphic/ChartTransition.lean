@@ -18,6 +18,7 @@ import SymplecticGeometry.Geometry.Symplectic.Manifold.Rescale
 import SymplecticGeometry.Geometry.Symplectic.SymplecticTransport
 import TauCeti.Analysis.Calculus.FDeriv.Equiv
 import TauCeti.Geometry.Manifold.LocalDiffeomorph.MFDeriv
+import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.MFDeriv
 
 /-!
 # Transitions between rescaled unitary charts
@@ -708,8 +709,7 @@ theorem norm_fderiv_chartTransition_le_of_norm_mvfderiv_le {k : ℕ} {x y : M} {
         c * ‖mvfderiv I (D.chart k y) ((D.chart k y).symm w) v‖) :
     ‖fderiv ℝ (D.chartTransition k x y) w‖ ≤ c := by
   have hwt : w ∈ (D.chart k y).target := (D.mem_chartTransition_source_iff.1 hw).1
-  -- The derivative of the inverse of the chart at `y`, at `w`, and the chain rule there.
-  have hinv := (D.chart k y).mfderiv_apply_mfderiv_symm_apply (by simp) hwt
+  -- The chain rule through the chart at `y`, at `w`.
   have hT := (D.chart k y).mvfderiv_eq_fderiv_symm_trans_comp (D.chart k x) (by simp)
     (by rwa [chartTransition_def] at hw)
   rw [← chartTransition_def] at hT
@@ -718,9 +718,8 @@ theorem norm_fderiv_chartTransition_le_of_norm_mvfderiv_le {k : ℕ} {x y : M} {
   -- image of `u` under the derivative of the transition.
   set v : TangentSpace I ((D.chart k y).symm w) :=
     mfderiv 𝓘(ℝ, StdSpace ι) I (D.chart k y).symm w u
-  have hu : mvfderiv I (D.chart k y) ((D.chart k y).symm w) v = u := by
-    rw [mvfderiv_apply_eq_mfderiv_apply]
-    exact hinv u
+  have hu : mvfderiv I (D.chart k y) ((D.chart k y).symm w) v = u :=
+    (D.chart k y).mvfderiv_apply_mfderiv_symm_apply (by simp) hwt u
   have hTu : mvfderiv I (D.chart k x) ((D.chart k y).symm w) v =
       fderiv ℝ (D.chartTransition k x y) w u := by
     rw [hT, ContinuousLinearMap.comp_apply, hu]

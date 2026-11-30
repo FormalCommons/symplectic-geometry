@@ -7,6 +7,7 @@ module
 
 public import TauCeti.Geometry.Symplectic.Manifold.EquivariantDarboux
 import TauCeti.Geometry.Manifold.LocalDiffeomorph.MFDeriv
+import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.MFDeriv
 import TauCeti.Logic.Equiv.PartialEquiv
 
 /-!
@@ -89,9 +90,8 @@ theorem IsSymplectic.exists_equivariant_symplectomorphism_tangentSpace
     fun g u hu ↦ chart.toPartialEquiv.symm_map_of_intertwines (hequiv g) hu,
     fun g x hx ↦ (hequiv g x hx).1, fun u hu v w ↦ ?_⟩
   have hdiff (a : E) :
-      mvfderiv I chart (chart.symm u) (mfderiv 𝓘(ℝ, E) I chart.symm u a) = a := by
-    rw [mvfderiv_apply_eq_mfderiv_apply]
-    exact chart.mfderiv_apply_mfderiv_symm_apply (by simp) hu a
+      mvfderiv I chart (chart.symm u) (mfderiv 𝓘(ℝ, E) I chart.symm u a) = a :=
+    chart.mvfderiv_apply_mfderiv_symm_apply (by simp) hu a
   refine (hform' (chart.symm u) (chart.map_target hu) _ _).trans ?_
   rw [hdiff, hdiff]
 

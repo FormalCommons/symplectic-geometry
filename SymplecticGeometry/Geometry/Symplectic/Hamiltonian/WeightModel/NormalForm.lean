@@ -14,6 +14,7 @@ import SymplecticGeometry.Geometry.Symplectic.Hamiltonian.WeightModel.Basic
 import SymplecticGeometry.Geometry.Symplectic.Manifold.Darboux
 import TauCeti.Geometry.Manifold.LocalDiffeomorph.Constructions
 import TauCeti.Geometry.Manifold.LocalDiffeomorph.MFDeriv
+import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.MFDeriv
 import SymplecticGeometry.Geometry.Manifold.GroupAction.Opens
 import SymplecticGeometry.Geometry.Lie.FundamentalVectorField
 
@@ -310,9 +311,8 @@ private theorem exists_weightChart_fundamentalVectorField_of_boundaryless [I'.Bo
   · refine SmoothTwoForm.isSymplecticMapOn_iff.2 fun z hz v w ↦ ?_
     -- `chart'` undoes the differential of its inverse `Φ`.
     have hd (u : StdSpace (Fin n)) :
-        mvfderiv I' chart' (Φ z) (mfderiv 𝓘(ℝ, StdSpace (Fin n)) I' Φ z u) = u := by
-      rw [mvfderiv_apply_eq_mfderiv_apply]
-      exact chart'.mfderiv_apply_mfderiv_symm_apply (by simp) hz u
+        mvfderiv I' chart' (Φ z) (mfderiv 𝓘(ℝ, StdSpace (Fin n)) I' Φ z u) = u :=
+      chart'.mvfderiv_apply_mfderiv_symm_apply (by simp) hz u
     rw [SymplecticForm.constSmooth_apply (stdForm (Fin n)) z v w, hform' _ (hΦsrc hz), hd v, hd w]
   · intro z hz (ξ : E)
     -- Tau Ceti's chart sends `ξ_M` to the generator; `chart'` is that chart followed by
