@@ -5,7 +5,6 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import Mathlib.Geometry.Manifold.LocalDiffeomorph
 public import Mathlib.Geometry.Manifold.MFDeriv.FDeriv
 public import TauCeti.Geometry.Manifold.Instances.Projectivization
 
@@ -17,7 +16,7 @@ import Mathlib.Analysis.Calculus.Deriv.Prod
 import Mathlib.Geometry.Manifold.MFDeriv.Atlas
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.Prod
 import SymplecticGeometry.LinearAlgebra.Projectivization.Basic
-import TauCeti.Geometry.Manifold.LocalDiffeomorph.Basic
+import TauCeti.Geometry.Manifold.MFDeriv.ModelChart
 
 /-!
 # The derivatives of the charts and transition maps of projective space
@@ -27,7 +26,10 @@ Tau Ceti's `TauCeti/Geometry/Manifold/Instances/Projectivization.lean` makes
 smooth (`Fin.contDiffOn_insertNth_one_div`). This file computes their derivatives, which are the
 coordinate changes of the tangent bundle of projective space in the standard charts. On a product
 of two projective spaces, it also records the smoothness, the differential and the chain rule of
-the product of two standard affine charts, which is a chart of the product manifold.
+the product of two standard affine charts, which is a chart of the product manifold. For a single
+standard affine chart, and any model `𝓘(𝕜', Fin n → 𝕜)`, use Tau Ceti's
+`affineOpenPartialHomeomorph_mem_maximalAtlas` with the lemmas on charts of the maximal atlas,
+such as `TauCeti.isInvertible_mfderiv_chart` and Mathlib's `mdifferentiableAt_of_mem_maximalAtlas`.
 
 ## Main results
 
@@ -35,11 +37,6 @@ the product of two standard affine charts, which is a chart of the product manif
   transition map from the chart `i` to the chart `j`, in affine coordinates.
 * `Projectivization.insertNth_fderiv_affineChart_comp_affineChart_symm`: the same derivative at a
   point `x` of `U_i ∩ U_j`, in homogeneous coordinates.
-* `Projectivization.contMDiffAt_affineChart`, `Projectivization.mdifferentiableAt_affineChart`
-  and `Projectivization.isLocalDiffeomorphAt_affineChart`: the standard affine chart `i` is
-  `C^r`, differentiable, and a local `C^r` diffeomorphism at every point of `U_i`.
-* `Projectivization.bijective_mfderiv_affineChart`: the differential of the standard affine chart
-  `i` is bijective at every point of `U_i`.
 * `Projectivization.contMDiffAt_affineChart_prodMap`,
   `Projectivization.bijective_mfderiv_affineChart_prodMap` and
   `Projectivization.hasMFDerivAt_comp_affineChart_prodMap`: on a product of two projective
@@ -131,38 +128,6 @@ theorem insertNth_fderiv_affineChart_comp_affineChart_symm (i j : Fin (n + 1))
     simp only [Fin.insertNth_apply_succAbove, Pi.smul_apply, smul_eq_mul, Pi.sub_apply]
     field_simp
 
-/-- The standard affine chart `i` is `C^r` at every point of the affine open `affineOpen i`. -/
-theorem contMDiffAt_affineChart {i : Fin (n + 1)} {x : ℙ 𝕜 (Fin (n + 1) → 𝕜)}
-    (hx : x ∈ affineOpen i) (r : ℕ∞ω) :
-    ContMDiffAt 𝓘(𝕜, Fin n → 𝕜) 𝓘(𝕜, Fin n → 𝕜) r (affineChart i) x :=
-  (contMDiffOn_affineChart i r).contMDiffAt ((isOpen_affineOpen i).mem_nhds hx)
-
-/-- The standard affine chart `i` is differentiable at every point of the affine open
-`affineOpen i`. -/
-theorem mdifferentiableAt_affineChart {i : Fin (n + 1)} {x : ℙ 𝕜 (Fin (n + 1) → 𝕜)}
-    (hx : x ∈ affineOpen i) :
-    MDifferentiableAt 𝓘(𝕜, Fin n → 𝕜) 𝓘(𝕜, Fin n → 𝕜) (affineChart i) x :=
-  (contMDiffAt_affineChart hx 1).mdifferentiableAt one_ne_zero
-
-/-- The standard affine chart `i` is a local `C^r` diffeomorphism at every point of the affine
-open `affineOpen i`. -/
-theorem isLocalDiffeomorphAt_affineChart {i : Fin (n + 1)} {x : ℙ 𝕜 (Fin (n + 1) → 𝕜)}
-    (hx : x ∈ affineOpen i) (r : ℕ∞ω) :
-    IsLocalDiffeomorphAt 𝓘(𝕜, Fin n → 𝕜) 𝓘(𝕜, Fin n → 𝕜) r (affineChart i) x := by
-  rw [← coe_affineOpenPartialHomeomorph]
-  exact (affineOpenPartialHomeomorph i).isLocalDiffeomorphAt_of_mem_maximalAtlas
-    (affineOpenPartialHomeomorph_mem_maximalAtlas i) (by simpa using hx)
-
-/-- The standard affine chart `i` has a bijective differential at every point of the affine open
-`affineOpen i`. -/
-theorem bijective_mfderiv_affineChart {i : Fin (n + 1)} {x : ℙ 𝕜 (Fin (n + 1) → 𝕜)}
-    (hx : x ∈ affineOpen i) :
-    Function.Bijective (mfderiv 𝓘(𝕜, Fin n → 𝕜) 𝓘(𝕜, Fin n → 𝕜) (affineChart i) x) := by
-  -- `affineChart i` is a chart of the atlas, whose differential on its source is bijective.
-  have h := (mdifferentiable_of_mem_atlas (I := 𝓘(𝕜, Fin n → 𝕜))
-    (affineOpenPartialHomeomorph_mem_atlas (𝕜 := 𝕜) i)).mfderiv_bijective (by simpa using hx)
-  rwa [coe_affineOpenPartialHomeomorph] at h
-
 section Prod
 
 variable {m : ℕ} {i : Fin (m + 1)} {j : Fin (n + 1)}
@@ -175,8 +140,10 @@ theorem contMDiffAt_affineChart_prodMap (hi : x.1 ∈ affineOpen i) (hj : x.2 �
     ContMDiffAt (𝓘(𝕜, Fin m → 𝕜).prod 𝓘(𝕜, Fin n → 𝕜)) 𝓘(𝕜, (Fin m → 𝕜) × (Fin n → 𝕜)) r
       (Prod.map (affineChart i) (affineChart j)) x := by
   rw [Prod.map_def]
-  exact ((contMDiffAt_affineChart hi r).comp x contMDiffAt_fst).prodMk_space
-    ((contMDiffAt_affineChart hj r).comp x contMDiffAt_snd)
+  exact (((contMDiffOn_affineChart i r).contMDiffAt ((isOpen_affineOpen i).mem_nhds hi)).comp x
+    contMDiffAt_fst).prodMk_space
+      (((contMDiffOn_affineChart j r).contMDiffAt ((isOpen_affineOpen j).mem_nhds hj)).comp x
+        contMDiffAt_snd)
 
 /-- The product of the standard affine charts `i` and `j` has a bijective differential at every
 point of the product of the affine opens `affineOpen i` and `affineOpen j`. -/
@@ -184,10 +151,19 @@ theorem bijective_mfderiv_affineChart_prodMap (hi : x.1 ∈ affineOpen i)
     (hj : x.2 ∈ affineOpen j) :
     Function.Bijective (mfderiv (𝓘(𝕜, Fin m → 𝕜).prod 𝓘(𝕜, Fin n → 𝕜))
       𝓘(𝕜, (Fin m → 𝕜) × (Fin n → 𝕜)) (Prod.map (affineChart i) (affineChart j)) x) := by
-  -- The differential of the product is the product of the differentials of the two charts.
-  rw [← mfderiv_prod_modelWithCornersSelf_target,
-    mfderiv_prodMap (mdifferentiableAt_affineChart hi) (mdifferentiableAt_affineChart hj)]
-  have h := (bijective_mfderiv_affineChart hi).prodMap (bijective_mfderiv_affineChart hj)
+  -- The differential of the product is the product of the differentials of the two charts, which
+  -- lie in the maximal atlas.
+  have hi' : x.1 ∈ (affineOpenPartialHomeomorph i).source := by simpa using hi
+  have hj' : x.2 ∈ (affineOpenPartialHomeomorph j).source := by simpa using hj
+  have hai := affineOpenPartialHomeomorph_mem_maximalAtlas (I := 𝓘(𝕜, Fin m → 𝕜)) (r := 1) i
+  have haj := affineOpenPartialHomeomorph_mem_maximalAtlas (I := 𝓘(𝕜, Fin n → 𝕜)) (r := 1) j
+  have hbi := (TauCeti.isInvertible_mfderiv_chart hai hi').bijective
+  have hbj := (TauCeti.isInvertible_mfderiv_chart haj hj').bijective
+  have hdi := mdifferentiableAt_of_mem_maximalAtlas hai hi'
+  have hdj := mdifferentiableAt_of_mem_maximalAtlas haj hj'
+  rw [coe_affineOpenPartialHomeomorph] at hbi hbj hdi hdj
+  rw [← mfderiv_prod_modelWithCornersSelf_target, mfderiv_prodMap hdi hdj]
+  have h := hbi.prodMap hbj
   rwa [← ContinuousLinearMap.coe_prodMap'] at h
 
 /-- **The chain rule through the product of two affine charts.** If `G` has derivative `G'` at
