@@ -16,6 +16,7 @@ public import SymplecticGeometry.Geometry.Manifold.FiberBundle.Principal.RealChe
 public import SymplecticGeometry.Geometry.Manifold.FiberBundle.Associated.Pullback.Basic
 import SymplecticGeometry.Topology.VectorBundle.Associated.Pullback
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.CovariantDerivative.AlongMap
+import SymplecticGeometry.Data.Bundle
 
 /-!
 # The primitive of the symplectic form away from the zeros of a section
@@ -311,15 +312,9 @@ private theorem totalSpaceMk_inv_norm_smul_eq_frame
   refine (congrArg (TotalSpace.mk' (PowerModel k) (g (j ψ)))
     ((AssociatedBundle.pullbackContinuousLinearEquiv (G := Circle) (P := P) (F := PowerModel k) ℂ
       g (j ψ)).apply_symm_apply _)).trans ?_
-  -- Two points of the total space that agree also agree after normalization.
-  have hnorm {b b' : B} {v : PowerBundle P k b} {v' : PowerBundle P k b'}
-      (h : TotalSpace.mk' (PowerModel k) b v = TotalSpace.mk' (PowerModel k) b' v') :
-      TotalSpace.mk' (PowerModel k) b (‖v‖⁻¹ • v) =
-        TotalSpace.mk' (PowerModel k) b' (‖v'‖⁻¹ • v') := by
-    obtain ⟨rfl, hv⟩ := TotalSpace.mk.inj h
-    cases hv
-    rfl
-  refine (hnorm (hj ψ)).trans (congrArg (TotalSpace.mk' (PowerModel k) _) ?_)
+  refine (congrArg (fun z : TotalSpace (PowerModel k) (PowerBundle P k) ↦
+    TotalSpace.mk' (PowerModel k) z.proj (‖z.snd‖⁻¹ • z.snd)) (hj ψ)).trans
+      (congrArg (TotalSpace.mk' (PowerModel k) _) ?_)
   rw [AssociatedBundle.norm_pullbackContinuousLinearEquiv]
   -- `map_real_smul` scales in the fibre of `f *ᵖ PowerBundle P k`, the goal in that of
   -- `PowerBundle P k`; the two scalar actions agree by definition.
@@ -405,17 +400,9 @@ theorem zeroSetPrimitive_apply_mfderiv_eq_sphereConnectionForm (hα : IsCircleCo
   rw [sphereConnectionForm_mpullback_pullbackLift_apply k f hα]
   refine congrArg (fun t ↦ -(2 * Real.pi * k)⁻¹ * t) ?_
   rw [connectionCovector_mpullback_pullbackLift_apply_mfderiv k g hjφ hû]
-  -- Two points of the total space that agree have the same products `⟪i v, x⟫`.
-  have hinner {b b' : B} {v x : PowerBundle P k b} {v' x' : PowerBundle P k b'}
-      (hv : TotalSpace.mk' (PowerModel k) b v = TotalSpace.mk' (PowerModel k) b' v')
-      (hx : TotalSpace.mk' (PowerModel k) b x = TotalSpace.mk' (PowerModel k) b' x') :
-      ⟪Complex.I • v, x⟫_ℝ = ⟪Complex.I • v', x'⟫_ℝ := by
-    obtain ⟨rfl, hv⟩ := TotalSpace.mk.inj hv
-    cases hv
-    cases eq_of_heq (TotalSpace.mk.inj hx).2
-    rfl
   have hU := totalSpaceMk_inv_norm_smul_eq_frame g f hc hj
-  exact hinner (hU φ) (CovariantDerivative.totalSpaceMk_alongMap_congr (powerConnection α k) hU φ w)
+  exact TotalSpace.congr_fiber₂ (E := PowerBundle P k) (fun _ v x ↦ ⟪Complex.I • v, x⟫_ℝ) (hU φ)
+    (CovariantDerivative.totalSpaceMk_alongMap_congr (powerConnection α k) hU φ w)
 
 end Pullback
 
