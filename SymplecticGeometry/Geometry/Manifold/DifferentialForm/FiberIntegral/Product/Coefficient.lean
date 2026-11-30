@@ -131,7 +131,7 @@ theorem contMDiff_integralTopForm [IsManifold J ∞ F] [T2Space F] [CompactSpace
   have heq (p : P) : integralTopForm o (β p) = ∫ y, c (p, y) ∂riemannianVolume J F := by
     rw [show β p = fun y ↦ c (p, y) • riemannianVolumeForm o y from funext (hβc p)]
     exact integralTopForm_smul_riemannianVolumeForm o
-      (hc.continuous.comp (Continuous.prodMk_right p)) (HasCompactSupport.of_compactSpace _)
+      hc.continuous.curry_right (HasCompactSupport.of_compactSpace _)
   simp only [heq]
   exact ContMDiff.parametric_integral (J := J) hc
 
