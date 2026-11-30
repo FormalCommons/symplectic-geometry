@@ -57,14 +57,9 @@ smoothed minimum of the standard leaf and `c u + Q R`; this file shows that the 
   `5 δ / 8 > 3 w / 2`, as `w ≤ δ / 16`, and `c u + Q R > 0` (`smoothedMin_pos`).
 
 The hypotheses are the conjuncts of `eventually_exists_cylinderLeafData` that the proofs use,
-with `C_L = 6 R_q` substituted, and the values of the radii
-`R_p u = smoothedMax w_R (R₀ u) (ψ u rₐ - a)` and
-`R_s u = smoothedMax w_R C_L (R_p u + a + 6 δ / 5)`, which two lemmas derive from the data:
-
-* `SymplecticGeometry.smoothedMax_bendRadius_eq`: for `u₀ ≤ u ≤ u₀ + η`, `R_p u = R₀ u = R_q`, as
-  `u₀ + η < u_V < u_T`.
-* `SymplecticGeometry.smoothedMax_slopeStepRadius_eq`: then `R_s u = C_L` by
-  `smoothedMax_eq_left`, as `R_q + a + 6 δ / 5 + w_R ≤ C_L`.
+with `C_L = 6 R_q` substituted, and the values `R_p u = R_q` and `R_s u = C_L` of the radii up
+to `u₀ + η`, which `cylinderBendRadius_eq_of_mem_Icc` and `cylinderSlopeStepRadius_eq_of_mem_Icc`
+(`CylinderLeaves/Radii.lean`) derive from the data.
 
 The construction follows the surrounding foliation of Cieliebak and Eliashberg, §4.5–4.6, but
 the book has no counterpart of this step.
@@ -118,29 +113,6 @@ theorem deriv_smoothedMin_sqrt_sq_sub_div_eight_cylinderCurve_neg (hu : u < 0) (
   exact deriv_smoothedMin_sqrt_sub_div_eight_neg (by nlinarith)
     (deriv_cylinderCurve_neg w_Q hV hPu (antitone_cylinderProfile hP hS hRp hRs R).deriv_nonpos
       hc' hV')
-
-/-! ### The radii of the bend and of the slope step -/
-
-/-- **The bend radius up to `u₀ + η`.** Let `smoothedMax w_R (R₀ u) (ψ u (5 δ / 4) - a)` agree
-with `R₀ u` on `[u₀, u_T]`, and `R₀ = R_q` on `(-∞, u_V]`, with `u₀ + η < u_V < u_T`, as in
-`eventually_exists_cylinderLeafData`. Then for `u ∈ [u₀, u₀ + η]`, `u₀ = -64 δ²`, the bend
-radius `R_p u = smoothedMax w_R (R₀ u) (ψ u (5 δ / 4) - a)` is `R_q`. -/
-theorem smoothedMax_bendRadius_eq {w_R η u_V u_T : ℝ} {R₀ : ℝ → ℝ} {ψ : ℝ → ℝ → ℝ}
-    (hmax : EqOn (fun u ↦ smoothedMax w_R (R₀ u) (ψ u (5 * δ / 4) - a)) R₀
-      (Icc (-64 * δ ^ 2) u_T))
-    (hR₀ : EqOn R₀ (fun _ ↦ R_q) (Iic u_V)) (hηV : -64 * δ ^ 2 + η < u_V) (hVT : u_V < u_T)
-    (hu : u ∈ Icc (-64 * δ ^ 2) (-64 * δ ^ 2 + η)) :
-    smoothedMax w_R (R₀ u) (ψ u (5 * δ / 4) - a) = R_q :=
-  (hmax ⟨hu.1, by linarith [hu.2]⟩).trans (hR₀ (mem_Iic.2 (by linarith [hu.2])))
-
-/-- **The radius of the slope step up to `u₀ + η`.** Let `0 < w_R ≤ δ / 100`, `a ≤ δ`
-and `R_q = 8 (r₀ + 2 δ)` with `0 ≤ r₀`, as in `eventually_exists_cylinderLeafData`. Then where
-`R_p u = R_q`, the radius `R_s u = smoothedMax w_R C_L (R_p u + a + 6 δ / 5)` of the slope step,
-with `C_L = 6 R_q`, is `C_L`. -/
-theorem smoothedMax_slopeStepRadius_eq {w_R r₀ : ℝ} (hw_R : 0 < w_R)
-    (hw_Rδ : w_R ≤ δ / 100) (haδ : a ≤ δ) (hr₀ : 0 ≤ r₀) (hR_q : R_q = 8 * (r₀ + 2 * δ)) :
-    smoothedMax w_R (6 * R_q) (R_q + a + 6 * δ / 5) = 6 * R_q :=
-  smoothedMax_eq_left hw_R (by rw [hR_q]; linarith)
 
 /-! ### The curve is `c u + Q` -/
 

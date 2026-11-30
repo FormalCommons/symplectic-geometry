@@ -6,7 +6,6 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Analysis.SpecialFunctions.SmoothedMax
-import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.CylinderLeaves.LowerLeaves
 
 /-!
 # The bend radii of the assembled cylinder leaves
@@ -34,7 +33,8 @@ whole line (`contDiff_cylinderBendRadius`, `monotone_cylinderBendRadius`,
   the radii are those of the bottom leaf, `R_q` and `C_L = 6 R_q`;
 * `SymplecticGeometry.apply_le_cylinderBendRadius_add`,
   `SymplecticGeometry.cylinderBendRadius_add_le_cylinderSlopeStepRadius`: the two bounds
-  `ψ u rₐ ≤ R_p u + a` past `m` and `R_p u + a ≤ R_s u`.
+  `ψ u rₐ ≤ R_p u + a` past `m` and `R_p u + a ≤ R_s u`;
+* `SymplecticGeometry.le_cylinderBendRadius`: a lower bound on `R₀ u` is one on the bend radius.
 
 The construction follows the surrounding foliation of Cieliebak and Eliashberg, §4.5–4.6, but
 the book has no counterpart of this step.
@@ -87,6 +87,13 @@ theorem apply_le_cylinderBendRadius_add (hw_R : 0 < w_R) (hu : m < u) :
   rw [cylinderBendRadius_of_lt hu]
   linarith [le_smoothedMax_right hw_R (R₀ u) (ψ u rₐ - a)]
 
+/-- For `w_R > 0`, a lower bound `R_q ≤ R₀ u` is one of the bend radius at `u` too. -/
+theorem le_cylinderBendRadius {R_q : ℝ} (hw_R : 0 < w_R) (h : R_q ≤ R₀ u) :
+    R_q ≤ cylinderBendRadius R₀ ψ rₐ a w_R m u := by
+  rw [cylinderBendRadius_def]
+  split_ifs
+  exacts [h, h.trans (le_smoothedMax_left hw_R _ _)]
+
 /-- For `δ ≥ 0` and `w_R > 0`, the radius of the slope step is at least the bend radius plus
 `a`. -/
 theorem cylinderBendRadius_add_le_cylinderSlopeStepRadius (hδ : 0 ≤ δ) (hw_R : 0 < w_R) :
@@ -121,7 +128,7 @@ theorem cylinderBendRadius_eq_of_mem_Icc
   · rw [cylinderBendRadius_of_le h]
     exact hR₀V (mem_Iic.2 (by linarith [hu.2]))
   · rw [cylinderBendRadius_of_lt h]
-    exact smoothedMax_bendRadius_eq hR₀eq hR₀V hu_V hu_VT hu
+    exact (hR₀eq ⟨hu.1, by linarith [hu.2]⟩).trans (hR₀V (mem_Iic.2 (by linarith [hu.2])))
 
 /-- **The radius of the slope step up to `u₀ + η`.** With the hypotheses of
 `cylinderBendRadius_eq_of_mem_Icc`, and `0 < w_R ≤ δ / 100`, `a ≤ δ`, `R_q = 8 (r₀ + 2 δ)` with
@@ -137,7 +144,7 @@ theorem cylinderSlopeStepRadius_eq_of_mem_Icc
     cylinderSlopeStepRadius R₀ ψ (5 * δ / 4) a w_R m C_L δ u = C_L := by
   rw [cylinderSlopeStepRadius_def, cylinderBendRadius_eq_of_mem_Icc hR₀eq hR₀V hu_V hu_VT m hu,
     hC_L]
-  exact smoothedMax_slopeStepRadius_eq hw_R hw_Rδ haδ hr₀ hR_q
+  exact smoothedMax_eq_left hw_R (by rw [hR_q]; linarith)
 
 end SymplecticGeometry
 

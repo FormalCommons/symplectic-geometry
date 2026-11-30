@@ -31,7 +31,8 @@ This file proves that every leaf `u ∈ [u₀, u₂)` satisfies the criterion ov
 height `R > 0`, by cases on `u`:
 
 * for `u ≤ u₀ + η`, both radii are those of the bottom leaf, `R_p u = R_q` and `R_s u = C_L`
-  (`smoothedMax_bendRadius_eq`, `smoothedMax_slopeStepRadius_eq`), and the leaf is that of
+  (`cylinderBendRadius_eq_of_mem_Icc`, `cylinderSlopeStepRadius_eq_of_mem_Icc`), and the leaf
+  is that of
   `isConvexShapeOverRAt_smoothedMin_sqrt_sq_sub_div_eight_cylinderCurve_cylinderProfile`
   (`CylinderLeaves/LowerLeaves.lean`);
 * for `u > u₀ + η`, the radius `R_p u` is the data's, so the curve `q u` is that of the data
