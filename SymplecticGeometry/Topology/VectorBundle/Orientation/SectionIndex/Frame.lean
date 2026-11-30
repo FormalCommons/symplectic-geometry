@@ -15,6 +15,7 @@ public import SymplecticGeometry.Topology.VectorBundle.Complex.RestrictScalars
 public import TauCeti.Topology.VectorBundle.Orientation.SectionIndex
 public import TauCeti.AlgebraicTopology.Singular.LocalHomology.LocalIndex
 public import TauCeti.Topology.VectorBundle.Orientation.Complex.Basic
+public import SymplecticGeometry.LinearAlgebra.Complex.Finrank
 
 /-!
 # Local indices of sections of a complex line bundle read in a frame over a coordinate disc
@@ -91,7 +92,7 @@ theorem sectionIndex_eq_localIndex_of_eq_smul (hn : finrank ℝ E = 2) (hG : fin
     (hzU : z ∈ U) (hUz : ∀ w ∈ U, g w = 0 → w = z) :
     (VectorBundleOrientation.reindex (finCongr (by rw [hG]))
         (VectorBundleOrientation.complex G L)).sectionIndex
-        (by rw [finrank_real_eq_two_mul_finrank_complex, hG]) o hs (j z) =
+        (finrank_real_eq_two_of_finrank_complex_eq_one hG) o hs (j z) =
       (complexHomologicalOrientation ball).localIndex (complexHomologicalOrientation ℂ) g z := by
   subst hψj
   let _ : ChartedSpace E ball :=
@@ -118,7 +119,7 @@ theorem sectionIndex_eq_localIndex_of_eq_smul (hn : finrank ℝ E = 2) (hG : fin
     (Bundle.Trivial.isInducing_toProd ball ℂ).continuous_iff.2 (continuous_id.prodMk g.continuous)
   have h1 := VectorBundleOrientation.sectionIndex_comap_eq_of_fiberwise
     (VectorBundleOrientation.reindex (finCongr (by rw [hG])) (VectorBundleOrientation.complex G L))
-    (by rw [finrank_real_eq_two_mul_finrank_complex, hG]) o
+    (finrank_real_eq_two_of_finrank_complex_eq_one hG) o
     (VectorBundleOrientation.trivial ball Complex.orientation) Complex.finrank_real_complex
     (j := ⟨ψ, ψ.continuous⟩) ψ.isOpenEmbedding hΦc ho hs₁ hs (fun w ↦ (hΦ w _).trans (hsg w).symm) z
   simp only [ContinuousMap.coe_mk] at h1

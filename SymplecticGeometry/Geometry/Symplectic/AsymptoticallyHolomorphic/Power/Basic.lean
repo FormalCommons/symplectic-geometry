@@ -14,6 +14,7 @@ public import SymplecticGeometry.Geometry.Manifold.VectorBundle.Hermitian.Circle
 public import TauCeti.Topology.VectorBundle.Orientation.Complex.EulerClass
 import SymplecticGeometry.Analysis.Normed.Operator.LinearIsometryEquiv
 import SymplecticGeometry.Topology.VectorBundle.Orientation.Complex.Tensor
+import SymplecticGeometry.LinearAlgebra.Complex.Finrank
 
 /-!
 # Powers of a principal circle bundle
@@ -209,7 +210,7 @@ instance instFactFinrankEqOne : Fact (finrank ℂ (PowerModel k) = 1) :=
 variable (k) in
 /-- The model fibre has real dimension two. -/
 theorem finrank_real_eq_two : finrank ℝ (PowerModel k) = 2 :=
-  (toComplexReal (k := k)).toLinearEquiv.finrank_eq.trans Complex.finrank_real_complex
+  finrank_real_eq_two_of_finrank_complex_eq_one (finrank_eq_one k)
 
 /-- The circle acts on the model fibre of weight `k` by multiplication by `g ^ k`, through the
 homomorphism `g ↦ (g : ℂ) ^ k` and the `ℂ`-module structure. -/
@@ -307,8 +308,8 @@ theorem finrank_eq_one (b : B) : finrank ℂ (PowerBundle P k b) = 1 := by
 
 variable (P k) in
 /-- The fibres of `PowerBundle P k` have real dimension two. -/
-theorem finrank_real_eq_two (b : B) : finrank ℝ (PowerBundle P k b) = 2 := by
-  rw [finrank_real_eq_two_mul_finrank_complex, finrank_eq_one, mul_one]
+theorem finrank_real_eq_two (b : B) : finrank ℝ (PowerBundle P k b) = 2 :=
+  finrank_real_eq_two_of_finrank_complex_eq_one (finrank_eq_one P k b)
 
 /-- The coordinate of the fibre of `PowerBundle P k` at `b` in the unitary frame `[p, 1]` given by
 a point `p` of the fibre of `P`: the complex linear isometry onto `ℂ` that sends the class `[p, w]`

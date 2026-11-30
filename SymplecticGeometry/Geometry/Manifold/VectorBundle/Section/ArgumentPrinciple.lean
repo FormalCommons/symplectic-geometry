@@ -17,6 +17,7 @@ import SymplecticGeometry.Topology.VectorBundle.Orientation.Complex.LineBundle
 import SymplecticGeometry.Topology.VectorBundle.Section
 import SymplecticGeometry.Topology.VectorBundle.Complex.RestrictScalars
 import SymplecticGeometry.Topology.VectorBundle.Orientation.SectionIndex.FiberwiseEquiv
+import SymplecticGeometry.LinearAlgebra.Complex.Finrank
 
 /-!
 # The argument principle on a split closed surface
@@ -318,7 +319,7 @@ theorem evalFundamentalClass_complexEulerClass_eq_boundaryDegree (hG : finrank �
     map_toSpanSingletonEquiv hG1 (σ x) (hσ0 x)
   rw [complexEulerClass_def]
   refine evalFundamentalClass_eulerClass_eq_boundaryDegree _
-    (by rw [finrank_real_eq_two_mul_finrank_complex, hG]) oM hn hg h0
+    (SymplecticGeometry.finrank_real_eq_two_of_finrank_complex_eq_one hG1) oM hn hg h0
     (τ := fun x ↦ (Φ x).symm) hτ (fun x ↦ ?_) hs hs0 fun z hz ↦ ?_
   · rw [ContinuousLinearEquiv.toLinearEquiv_symm, ← ho, ← Orientation.map_symm,
       Equiv.symm_apply_apply]
