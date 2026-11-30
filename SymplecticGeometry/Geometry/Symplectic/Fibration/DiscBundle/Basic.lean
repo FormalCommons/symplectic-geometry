@@ -18,7 +18,7 @@ public import SymplecticGeometry.Geometry.Manifold.SmoothEmbedding.NormalSpace.T
 public import SymplecticGeometry.Geometry.Manifold.SmoothEmbedding.NormalSpace.ZeroSection
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Pullback.Smooth
 import SymplecticGeometry.Geometry.Manifold.SmoothEmbedding.Diffeomorph
-public import SymplecticGeometry.Geometry.Manifold.VectorBundle.ZeroSection
+import SymplecticGeometry.Geometry.Manifold.VectorBundle.TotalSpace.MFDeriv
 import SymplecticGeometry.Topology.VectorBundle.Basic
 import SymplecticGeometry.Topology.VectorBundle.ZeroSection
 import TauCeti.Geometry.Manifold.SmoothEmbedding.LocalDiffeomorph
