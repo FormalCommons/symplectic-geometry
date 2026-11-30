@@ -13,6 +13,7 @@ import Mathlib.Analysis.Calculus.FDeriv.CompCLM
 import Mathlib.Analysis.Calculus.MeanValue
 import Mathlib.Analysis.Normed.Operator.Bilinear
 import TauCeti.Analysis.Calculus.FDeriv.Remainder
+import TauCeti.Analysis.Calculus.IteratedFDeriv.Basic
 import TauCeti.Topology.Compactness.Normed
 
 /-!
@@ -55,9 +56,7 @@ of holonomic approximation in [EliashbergMishachev2002], Chapter 3.
 * `Convex.norm_iteratedFDeriv_sub_le_of_norm_iteratedFDeriv_succ_le`: in the same way, on a
   convex set where `f` is `C^(k+1)`, a bound `A` on `D^(k+1) f` makes `D^k f` `A`-Lipschitz.
 * `Convex.norm_fderiv_sub_le_of_norm_iteratedFDeriv_two_le`: on a convex set where `f` is `C²`,
-  a bound `A` on `D²f` makes `Df` `A`-Lipschitz. Its proof follows that of Tau Ceti's
-  `Convex.holderOnWith_fderiv_of_norm_iteratedFDeriv_two_le`, which gives the Hölder version
-  with a constant in `ℝ≥0`.
+  a bound `A` on `D²f` makes `Df` `A`-Lipschitz. It is the case `k = 1` of the bound above.
 * `SymplecticGeometry.norm_iteratedFDeriv_le_of_norm_iteratedFDeriv_succ_le`: on a closed ball
   about `c`, bounds `b` on `‖D^k f(c)‖` and `A` on `‖D^(k+1) f‖` give `‖D^k f‖ ≤ b + A r` on the
   ball.
@@ -266,11 +265,10 @@ and `f` be `C²` at each point of `s`, with `‖D²f‖ ≤ A` on `s`. Then the 
 theorem Convex.norm_fderiv_sub_le_of_norm_iteratedFDeriv_two_le {f : E → F} {s : Set E} {A : ℝ}
     {x y : E} (hs : Convex ℝ s) (hf : ∀ z ∈ s, ContDiffAt ℝ 2 f z)
     (hA : ∀ z ∈ s, ‖iteratedFDeriv ℝ 2 f z‖ ≤ A) (hx : x ∈ s) (hy : y ∈ s) :
-    ‖fderiv ℝ f y - fderiv ℝ f x‖ ≤ A * ‖y - x‖ :=
-  hs.norm_image_sub_le_of_norm_fderiv_le
-    (fun z hz ↦ ((hf z hz).fderiv_right (m := 1) le_rfl).differentiableAt one_ne_zero)
-    (fun z hz ↦ by rw [← norm_iteratedFDeriv_one, norm_iteratedFDeriv_fderiv]; exact hA z hz)
-    hx hy
+    ‖fderiv ℝ f y - fderiv ℝ f x‖ ≤ A * ‖y - x‖ := by
+  simpa only [TauCeti.fderiv_eq_continuousMultilinearCurryFin1_comp, Function.comp_apply,
+    ← LinearIsometryEquiv.map_sub, LinearIsometryEquiv.norm_map] using
+    hs.norm_iteratedFDeriv_sub_le_of_norm_iteratedFDeriv_succ_le (k := 1) hf hA hx hy
 
 namespace SymplecticGeometry
 
