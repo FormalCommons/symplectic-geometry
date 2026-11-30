@@ -16,6 +16,7 @@ public import TauCeti.Geometry.Symplectic.Restrict
 public import TauCeti.LinearAlgebra.Complex.LinearPart
 public import TauCeti.LinearAlgebra.Orientation.Exact.Basic
 public import SymplecticGeometry.LinearAlgebra.Complex.DominantLinearPart.AlmostComplex
+public import SymplecticGeometry.LinearAlgebra.Complex.Finrank
 import SymplecticGeometry.Topology.Algebra.Module.ComplexSmulI
 import SymplecticGeometry.Geometry.Symplectic.Orientation
 import SymplecticGeometry.LinearAlgebra.Complex.LinearPart
@@ -456,7 +457,7 @@ theorem SymplecticForm.orientation_ker_eq_of_norm_complexAntilinearPart_lt
         (LinearMap.exact_subtype_ker_map _)
         (AlmostComplexStructure.surjective_of_norm_complexAntilinearPart_lt hW h) (ω.orientation hV)
         (Orientation.reindex ℝ W (finCongr (by rw [hW])) (complexOrientation W)) hm
-        (by rw [finrank_real_eq_two_mul_finrank_complex, hW]) =
+        (SymplecticGeometry.finrank_real_eq_two_of_finrank_complex_eq_one hW) =
       (ω.restrict _ (isSymplectic_ker_of_norm_complexAntilinearPart_lt hg hW
         h).nondegenerate_restrict).orientation hm := by
   have : FiniteDimensional ℂ W := Module.finite_of_finrank_eq_succ hW
@@ -481,7 +482,7 @@ theorem SymplecticForm.orientation_ker_eq_of_norm_complexAntilinearPart_lt
     (surjective_of_apply_eq hG hxy.ne') (LinearEquiv.ofEq _ _ hker.symm) (LinearEquiv.refl ℝ V)
     (φ.toLinearEquiv.restrictScalars ℝ) (fun _ ↦ by simp) (fun _ ↦ by simp [G]) (ω.orientation hV)
     (Orientation.reindex ℝ W (finCongr (by rw [hW])) (complexOrientation W)) hm
-    (by rw [finrank_real_eq_two_mul_finrank_complex, hW])
+    (SymplecticGeometry.finrank_real_eq_two_of_finrank_complex_eq_one hW)
   rw [Orientation.map_refl, Equiv.refl_apply, hφo,
     orientation_ker_eq_of_apply_eq hG hxy hV] at key
   refine (Orientation.map (Fin m) (LinearEquiv.ofEq _ _ hker.symm)).injective (key.trans ?_)
@@ -513,7 +514,8 @@ theorem SymplecticForm.ofExact_orientation_ker_of_norm_complexAntilinearPart_lt
       ω.orientation hV := by
   have : FiniteDimensional ℂ W := Module.finite_of_finrank_eq_succ hW
   have : FiniteDimensional ℝ W := Module.Finite.trans ℂ W
-  obtain rfl : r = 2 := by rw [← hWr, finrank_real_eq_two_mul_finrank_complex, hW]
+  obtain rfl : r = 2 :=
+    hWr.symm.trans (SymplecticGeometry.finrank_real_eq_two_of_finrank_complex_eq_one hW)
   rw [← Orientation.kerOfExact_eq_iff]
   exact orientation_ker_eq_of_norm_complexAntilinearPart_lt hg hW h hV hm
 

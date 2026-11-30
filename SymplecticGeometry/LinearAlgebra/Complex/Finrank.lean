@@ -21,6 +21,8 @@ so this file states the dimension in the form `2 * r + 1 + 1`.
 * `finrank_real_of_finrank_complex_eq_add_one`: from `finrank ℂ V = r + 1`, for any real
   structure on `V` compatible with the complex one, `finrank ℝ V = 2 * r + 1 + 1`. It is Tau
   Ceti's `TauCeti.finrank_real_eq_two_mul_finrank_complex` in complex dimension `r + 1`.
+* `finrank_real_eq_two_of_finrank_complex_eq_one`: a complex line, with a compatible real
+  structure, has real dimension two.
 * `Complex.fact_finrank_real_eq_two_mul_finrank`: the real dimension of a complex vector space
   `E` is twice its complex dimension, Mathlib's `finrank_real_of_complex`, as a `Fact`: the form
   in which complex structures on vector bundles with model fibre `E` take it.
@@ -102,6 +104,12 @@ theorem finrank_real_of_finrank_complex_eq_add_one {V : Type*} [AddCommGroup V] 
     [Module ℂ V] [IsScalarTower ℝ ℂ V] {r : ℕ} (hV : finrank ℂ V = r + 1) :
     finrank ℝ V = 2 * r + 1 + 1 := by
   rw [TauCeti.finrank_real_eq_two_mul_finrank_complex, hV]; ring
+
+/-- A complex vector space of complex dimension one, with a compatible real structure, has real
+dimension two. -/
+theorem finrank_real_eq_two_of_finrank_complex_eq_one {V : Type*} [AddCommGroup V] [Module ℝ V]
+    [Module ℂ V] [IsScalarTower ℝ ℂ V] (h : finrank ℂ V = 1) : finrank ℝ V = 2 := by
+  rw [TauCeti.finrank_real_eq_two_mul_finrank_complex, h]
 
 end SymplecticGeometry
 

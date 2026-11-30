@@ -102,7 +102,7 @@ theorem chernNumber_eq_sum_sectionIndex (hG : finrank ℂ G = 1) {s : ∀ x, L x
     chernNumber o hn G L = ∑ z ∈ hZ.toFinset,
       (VectorBundleOrientation.reindex (finCongr (by rw [hG]))
         (VectorBundleOrientation.complex G L)).sectionIndex
-        (by rw [finrank_real_eq_two_mul_finrank_complex, hG]) o hs z := by
+        (finrank_real_eq_two_of_finrank_complex_eq_one hG) o hs z := by
   rw [chernNumber_def, firstChernClass_eq_complexEulerClass L (hG.trans (zero_add 1).symm),
     complexEulerClass_def]
   exact VectorBundleOrientation.evalFundamentalClass_eulerClass_eq_sum_sectionIndex _ _ o hs hn hZ
