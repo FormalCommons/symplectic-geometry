@@ -17,6 +17,7 @@ import TauCeti.Geometry.Symplectic.ExistsCompatible
 import TauCeti.LinearAlgebra.BilinearForm.Basic
 import TauCeti.Topology.Algebra.Module.BilinearForm
 import SymplecticGeometry.LinearAlgebra.BilinearForm.Pullback
+import SymplecticGeometry.LinearAlgebra.Symplectic.Prod
 import SymplecticGeometry.LinearAlgebra.Orientation.Prod
 
 /-!
@@ -69,12 +70,15 @@ For symplectic forms `β` on `U` and `σ` on `W` and a linear map `N : U → W`,
 product form `β.prod σ` along the shear `(a, w) ↦ (a, w + N a)`, which is
 `(LinearEquiv.refl ℝ U).skewProd (LinearEquiv.refl ℝ W) N`. It is therefore nondegenerate, and so
 is any form that a linear equivalence `D : V ≃ U × W` carries to it
-(`TauCeti.SymplecticForm.nondegenerate_of_apply_symm_eq_prod_shear`). Since the shear has
-determinant one (Tau Ceti's `Orientation.map_skewProd_refl`), `D` carries the symplectic
-orientation of such a form to the product of the orientations of `β` and `σ`
-(`TauCeti.SymplecticForm.map_orientation_of_apply_symm_eq_prod_shear`), by
+(`TauCeti.SymplecticForm.nondegenerate_of_apply_symm_eq_prod_shear`, in the library's
+`LinearAlgebra/Symplectic/Prod.lean`). Since the shear has determinant one (Tau Ceti's
+`Orientation.map_skewProd_refl`), `D` carries the symplectic orientation of such a form to the
+product of the orientations of `β` and `σ`
+(`TauCeti.SymplecticForm.map_orientation_of_apply_symm_eq_prod_shear`). Indeed `D` followed by
+the shear is a symplectomorphism from it to `β.prod σ`
+(`TauCeti.SymplecticForm.isSymplectomorphism_trans_skewProd`, from the same file), so
 `TauCeti.SymplecticForm.IsSymplectomorphism.map_orientation` and
-`TauCeti.SymplecticForm.orientation_prod`.
+`TauCeti.SymplecticForm.orientation_prod` apply.
 
 Adding a large multiple of a symplectic form `β` to an alternating form `τ` keeps the orientation
 of `β` for as long as the sum stays nondegenerate: if `τ + c • β` is nondegenerate for every
@@ -231,32 +235,7 @@ end Splitting
 
 section Shear
 
-variable {U : Type*} [AddCommGroup U] [Module ℝ U]
-
-omit [FiniteDimensional ℝ V] [FiniteDimensional ℝ W] in
-/-- Let `β` and `σ` be symplectic forms on `U` and `W`, and `N : U → W` a linear map. If a linear
-equivalence `D : V ≃ U × W` carries a bilinear form `τ` on `V` to the form
-`((a, w), (a', w')) ↦ β a a' + σ (w + N a) (w' + N a')`, then `τ` is nondegenerate. -/
-theorem nondegenerate_of_apply_symm_eq_prod_shear (β : SymplecticForm U) (σ : SymplecticForm W)
-    (N : U →ₗ[ℝ] W) (D : V ≃ₗ[ℝ] U × W) {τ : LinearMap.BilinForm ℝ V}
-    (hτ : ∀ x y, τ (D.symm x) (D.symm y) = β x.1 y.1 + σ (x.2 + N x.1) (y.2 + N y.1)) :
-    τ.Nondegenerate := by
-  -- `τ` is the pull-back of `β.prod σ` along `D` followed by the shear `(a, w) ↦ (a, w + N a)`.
-  convert (β.prod σ).nondegenerate.congr
-    (D.trans ((LinearEquiv.refl ℝ U).skewProd (LinearEquiv.refl ℝ W) N)).symm using 1
-  ext v w
-  simpa [LinearMap.BilinForm.congr_apply, prod_apply, add_comm] using hτ (D v) (D w)
-
-omit [FiniteDimensional ℝ W] in
-/-- Let `β` and `σ` be symplectic forms on `U` and `W`, and `N : U → W` a linear map. A bilinear
-form `((a, w), (a', w')) ↦ β a a' + σ (w + N a) (w' + N a')` on `U × W` is nondegenerate. -/
-theorem nondegenerate_of_apply_eq_prod_shear (β : SymplecticForm U) (σ : SymplecticForm W)
-    (N : U →ₗ[ℝ] W) {τ : LinearMap.BilinForm ℝ (U × W)}
-    (hτ : ∀ x y, τ x y = β x.1 y.1 + σ (x.2 + N x.1) (y.2 + N y.1)) :
-    τ.Nondegenerate :=
-  nondegenerate_of_apply_symm_eq_prod_shear β σ N (LinearEquiv.refl ℝ _) (by simpa using hτ)
-
-variable [FiniteDimensional ℝ U]
+variable {U : Type*} [AddCommGroup U] [Module ℝ U] [FiniteDimensional ℝ U]
 
 /-- Let `β` and `σ` be symplectic forms on `U` and `W`, and `N : U → W` a linear map. If a linear
 equivalence `D : V ≃ U × W` carries a symplectic form `ω` on `V` to the form
@@ -270,13 +249,11 @@ theorem map_orientation_of_apply_symm_eq_prod_shear (β : SymplecticForm U)
       (β.orientation hm).prod (σ.orientation hn) hm hn := by
   -- Followed by the shear `(a, w) ↦ (a, w + N a)`, which keeps every orientation, `D` is a
   -- symplectomorphism from `ω` to `β.prod σ`.
-  have hS : IsSymplectomorphism ω (β.prod σ)
-      (D.trans ((LinearEquiv.refl ℝ U).skewProd (LinearEquiv.refl ℝ W) N)) :=
-    isSymplectomorphism_iff.2 fun v w ↦ by simpa [prod_apply, add_comm] using (hω (D v) (D w)).symm
   have hk : Fintype.card (Fin (m + n)) = finrank ℝ (U × W) := by
     rw [Fintype.card_fin, finrank_prod, hm, hn]
   rw [← Orientation.map_skewProd_refl N (Orientation.map _ D (ω.orientation hV)) hk,
-    ← Orientation.map_trans, hS.map_orientation hV, orientation_prod]
+    ← Orientation.map_trans,
+    (isSymplectomorphism_trans_skewProd β σ N D ω hω).map_orientation hV, orientation_prod]
 
 /-- Let `β` and `σ` be symplectic forms on `U` and `W`, and `N : U → W` a linear map. A
 symplectic form `((a, w), (a', w')) ↦ β a a' + σ (w + N a) (w' + N a')` on `U × W` has the
