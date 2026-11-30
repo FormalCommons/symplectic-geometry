@@ -108,6 +108,7 @@ structures of the bundle by `example`s.
 * `SymplecticGeometry.PowerBundle.mk_eq_smul_mk`: `[p, x] = (g ^ k * x) • [p₀, 1]` for `p = p₀ · g`.
 * `SymplecticGeometry.PowerBundle.mk_one_ne_zero`: `[p, 1] ≠ 0`.
 * `SymplecticGeometry.PowerBundle.finrank_eq_one`: the fibres are complex lines.
+* `SymplecticGeometry.PowerModel.finrank_real_eq_two`: the model fibre has real dimension two.
 * `SymplecticGeometry.PowerBundle.contMDiffVectorBundle`: for a smooth principal bundle, a smooth
   vector bundle.
 * `SymplecticGeometry.powerAddEquiv_mk`: `[p, z * w] ↦ [p, z] ⊗ [p, w]`.
@@ -199,6 +200,11 @@ theorem finrank_eq_one : finrank ℂ (PowerModel k) = 1 :=
 /-- The model fibre has complex dimension one, as a `Fact` for instance arguments. -/
 instance instFactFinrankEqOne : Fact (finrank ℂ (PowerModel k) = 1) :=
   ⟨finrank_eq_one k⟩
+
+variable (k) in
+/-- The model fibre has real dimension two. -/
+theorem finrank_real_eq_two : finrank ℝ (PowerModel k) = 2 :=
+  (toComplexReal (k := k)).toLinearEquiv.finrank_eq.trans Complex.finrank_real_complex
 
 /-- The circle acts on the model fibre of weight `k` by multiplication by `g ^ k`, through the
 homomorphism `g ↦ (g : ℂ) ^ k` and the `ℂ`-module structure. -/
@@ -467,13 +473,9 @@ def powerAddEquiv (k l : ℤ) (b : B) :
   haveI := FiberBundle.t2Space (PowerModel (k + l)) (PowerBundle P (k + l)) b
   letI : IsModuleTopology ℂ (PowerBundle P (k + l) b) := isModuleTopologyOfFiniteDimensional
   LinearEquiv.toContinuousLinearEquivOfIsModuleTopology <|
-    (AssociatedBundle.mkContinuousLinearEquiv ℂ Circle p).symm.toLinearEquiv ≪≫ₗ
-      PowerModel.toComplex.toLinearEquiv ≪≫ₗ (TensorProduct.lid ℂ ℂ).symm ≪≫ₗ
-      TensorProduct.congr
-        (PowerModel.toComplex.symm.toLinearEquiv ≪≫ₗ
-          (AssociatedBundle.mkContinuousLinearEquiv ℂ Circle p).toLinearEquiv)
-        (PowerModel.toComplex.symm.toLinearEquiv ≪≫ₗ
-          (AssociatedBundle.mkContinuousLinearEquiv ℂ Circle p).toLinearEquiv)
+    (PowerBundle.frameEquiv p).toLinearEquiv ≪≫ₗ (TensorProduct.lid ℂ ℂ).symm ≪≫ₗ
+      TensorProduct.congr (PowerBundle.frameEquiv p).symm.toLinearEquiv
+        (PowerBundle.frameEquiv p).symm.toLinearEquiv
 
 variable {P} in
 /-- `powerAddEquiv` sends `[p, z * w]` to `[p, z] ⊗ [p, w]`, for every point `p` of the fibre
@@ -489,7 +491,7 @@ theorem powerAddEquiv_mk {k l : ℤ} {b : B} (p : P b) (z : PowerModel k) (w : P
   congr 1
   · rw [LinearIsometryEquiv.apply_symm_apply, zpow_add₀ (Circle.coe_ne_zero _)]
     ring
-  · simp [powerAddEquiv]
+  · simp [powerAddEquiv, PowerBundle.frameEquiv_symm_apply]
 
 /-- **`powerAddEquiv` is continuous on total spaces**: as a map from the total space of
 `PowerBundle P (k + l)` to that of Tau Ceti's tensor product bundle of `PowerBundle P k` and
