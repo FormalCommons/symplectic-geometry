@@ -687,6 +687,22 @@ theorem spherePrimitive_eq_sub (hα : IsCircleConnectionForm α) :
           SmoothForm.mpullback Prod.fst contMDiff_fst (sphereConnectionForm hα k) := by
   rw [spherePrimitive_def, SmoothForm.funSMulₗ_sub, SmoothForm.funSMulₗ_const]
 
+omit [FiniteDimensional ℝ EB] [IB.Boundaryless] in
+/-- **The model primitive on the slice `r = 0`.** The pull-back of `spherePrimitive k hα` along
+the slice `φ ↦ (φ, 0)` of `S × ℝ` is `-(2 π k)⁻¹ A_S`, for `A_S = sphereConnectionForm hα k`. -/
+theorem mpullback_prodMk_zero_spherePrimitive (hα : IsCircleConnectionForm α) :
+    SmoothForm.mpullback
+        (fun φ : ManifoldTotalSpace Circle (Fiber ℂ (PowerModel k) (PowerBundle Q k) ℂ) ↦
+          (φ, (0 : ℝ)))
+        (contMDiff_id.prodMk contMDiff_const) (spherePrimitive k hα) =
+      -(2 * π * k : ℝ)⁻¹ • sphereConnectionForm hα k := by
+  rw [spherePrimitive_def, SmoothForm.mpullback_funSMulₗ,
+    SmoothForm.mpullback_mpullback_of_comp_eq (g := Prod.fst) _ _ contMDiff_id contMDiff_id rfl,
+    SmoothForm.mpullback_id, LinearMap.id_apply, ← SmoothForm.funSMulₗ_const]
+  refine congrArg (fun g ↦ SmoothForm.funSMulₗ g _) (ContMDiffMap.ext fun φ ↦ ?_)
+  refine (ContMDiffMap.comp_apply _ _ φ).trans ?_
+  simp
+
 /-- Under the curvature hypothesis `k F_α = -(2 π k) τ`, the pull-back of `A_S` to `S × ℝ` has
 exterior derivative `-(2 π k) p^* τ`, where `p` is the projection of `S × ℝ` to `B`. -/
 theorem mextDerivₗ_mpullback_fst_sphereConnectionForm (hα : IsCircleConnectionForm α)
