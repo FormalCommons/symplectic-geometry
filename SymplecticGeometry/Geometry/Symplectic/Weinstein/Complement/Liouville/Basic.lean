@@ -7,7 +7,7 @@ module
 
 public import SymplecticGeometry.Geometry.Symplectic.Weinstein.Complement.Liouville.Correction
 public import SymplecticGeometry.Geometry.Symplectic.Weinstein.Complement.Liouville.Filling
-public import SymplecticGeometry.Geometry.Symplectic.Liouville.Completion
+public import SymplecticGeometry.Geometry.Symplectic.Liouville.Truncation
 public import Mathlib.Geometry.Manifold.IntegralCurve.Basic
 import Mathlib.Analysis.SpecialFunctions.Sqrt
 import SymplecticGeometry.Geometry.Manifold.VectorField.Pullback
@@ -24,7 +24,8 @@ zero set (`Complement/Liouville/Filling.lean`) by attaching a part of the end of
 On that end, the map to the complement follows the radial integral curves of the Liouville field
 `X' = correctedLiouvilleField` of the corrected primitive of Giroux's Lemma 7.
 
-So far it contains these radial curves, and the collar of `W_ε` along them. For `0 < k` and
+So far it contains these radial curves, the collar of `W_ε` along them, and the map `q` from a
+truncation of the completion of `W_ε` to `M`. For `0 < k` and
 `0 < ε` with `π k ε² < 1`, the radius
 `ρ = radialRadius k ε` is `ρ t = √((1 - (1 - π k ε²) eᵗ) / (π k))`: it solves
 `π k ρ(t)² = 1 - (1 - π k ε²) eᵗ`, starts at `ρ 0 = ε`, is positive and strictly decreasing for
@@ -51,6 +52,17 @@ of integral curves on a preconnected set with a common value at an endpoint
 (`IsMIntegralCurveOn.eqOn_of_isPreconnected`) makes the two curves agree there. The end of the
 completion of `W_ε` starts inside the collar, so this lets the radial curves describe it.
 
+The map `q` (`PowerBundle.truncationMap`) is stated for any strong filling `W` with a continuous
+map `ι : W → M` and a homeomorphism `e : S ≃ ∂W` with `ι (e φ) = Ψ (discBundlePolar (φ, ε))`,
+such as `W_ε` with the inclusion and `tubeSliceDiffeomorph`. It is the restriction to the part
+`W' = {completionHeight ≤ T}` of a continuous map on the whole completion
+(`PowerBundle.completionMap`), which is `ι` on `W` and `Ψ (discBundlePolar (e⁻¹ x, ρ s))` at the
+point `(s, x)` of the end with `s ≥ 0`. That map is glued along `∂W` from these two continuous
+pieces (`IsStrongFilling.completionGlue`), which agree there since `ρ 0 = ε`; the end is used only
+for `s ≥ 0`, where the radius stays in `[0, ε]`. At
+`T = -log (1 - π k ε²)` the radius vanishes, so `q (T, x)` is the point of the zero set over the
+base point of `e⁻¹ x`, when `Ψ` sends the zero section to `f`.
+
 ## Main results
 
 * `SymplecticGeometry.radialRadius`: the radius `ρ`, with `radialRadius_zero`,
@@ -60,6 +72,11 @@ completion of `W_ε` starts inside the collar, so this lets the radial curves de
   radial curves `t ↦ g (φ, ρ t)` are integral curves of `X'`.
 * `SymplecticGeometry.PowerBundle.coe_collarFlow_tubeSliceDiffeomorph`: the collar of the strong
   filling `W_ε` runs along these curves.
+* `SymplecticGeometry.PowerBundle.completionMap`: the map on the whole completion, with
+  `completionMap_toCompletion` and `completionMap_completionEnd`.
+* `SymplecticGeometry.PowerBundle.truncationMap`: the map `q`, its restriction, with
+  `truncationMap_toCompletion`, `truncationMap_completionEnd` and
+  `truncationMap_completionEnd_neg_log`.
 
 ## References
 
@@ -141,6 +158,24 @@ theorem strictAntiOn_radialRadius (hk : 0 < k) (hε : π * k * ε ^ 2 < 1) :
   rw [radialRadius_def, radialRadius_def]
   refine sqrt_lt_sqrt hu'.le (div_lt_div_of_pos_right ?_ (mul_pos pi_pos hk))
   linarith [mul_lt_mul_of_pos_left (exp_lt_exp.2 htu) hA]
+
+/-- The radius is nonnegative. -/
+theorem radialRadius_nonneg (k ε t : ℝ) : 0 ≤ radialRadius k ε t :=
+  sqrt_nonneg _
+
+/-- The radius is continuous. -/
+@[fun_prop]
+theorem continuous_radialRadius (k ε : ℝ) : Continuous (radialRadius k ε) := by
+  simp only [funext (radialRadius_def k ε)]
+  fun_prop
+
+/-- At nonnegative times, the radius is at most `ε`. -/
+theorem radialRadius_le (hk : 0 < k) (hε : 0 ≤ ε) (hkε : π * k * ε ^ 2 ≤ 1) (ht : 0 ≤ t) :
+    radialRadius k ε t ≤ ε := by
+  have hπk : 0 < π * k := mul_pos pi_pos hk
+  rw [radialRadius_def]
+  refine (sqrt_le_sqrt ((div_le_iff₀ hπk).2 ?_)).trans_eq (sqrt_sq hε)
+  nlinarith [mul_nonneg (sub_nonneg.2 hkε) (sub_nonneg.2 (one_le_exp ht))]
 
 /-- Before `T = -log (1 - π k ε²)`, the radius solves `ρ' = (π ρ² - 1/k) / (2 π ρ)`. -/
 theorem hasDerivAt_radialRadius (hk : 0 < k) (hε : π * k * ε ^ 2 < 1)
@@ -396,6 +431,134 @@ theorem coe_collarFlow_tubeSliceDiffeomorph [CompactSpace B] [I.Boundaryless] [T
   · rw [hγ 0 (hJT h0J) h0J.2, radialRadius_zero hk' hε.le]
     simp only [hW.collarFlow_zero, x]
     exact coe_tubeSliceDiffeomorph_apply f hn hs h0 hF hc hε hεS hlevel φ
+
+/-! ### The map from the truncated completion to `M` -/
+
+section TruncationMap
+
+variable {n : ℕ} {W : Type*} [TopologicalSpace W] [ChartedSpace (EuclideanHalfSpace (n + 1)) W]
+  [IsManifold (𝓡∂ (n + 1)) ∞ W] [T2Space W] [CompactSpace ((𝓡∂ (n + 1)).boundary W)]
+  {σW : SmoothTwoForm (𝓡∂ (n + 1)) W} {U : Set W} {Y : (x : W) → TangentSpace (𝓡∂ (n + 1)) x}
+  (hW : IsStrongFilling σW U Y) (ι : C(W, M))
+  (e : ManifoldTotalSpace Circle (Fiber ℂ (PowerModel k) (PowerBundle ((f : B → M) *ᵖ P) k) ℂ) ≃ₜ
+    (𝓡∂ (n + 1)).boundary W)
+  {ε : ℝ} (hk : 0 < k) (hε : 0 ≤ ε) (hkε : π * k * ε ^ 2 < 1)
+  (hsrc : ∀ φ, ∀ r ∈ Icc 0 ε, discBundlePolar ((f : B → M) *ᵖ P) k (φ, r) ∈ Ψ.source)
+  (he : ∀ φ, ι (e φ) = Ψ (discBundlePolar ((f : B → M) *ᵖ P) k (φ, ε)))
+
+/-- The radial formula on the end: `(t, x) ↦ Ψ (discBundlePolar (e⁻¹ x, ρ t))`, with
+`ρ = radialRadius k ε`. -/
+private def radialEndMap (t : ℝ) (x : (𝓡∂ (n + 1)).boundary W) : M :=
+  Ψ (discBundlePolar ((f : B → M) *ᵖ P) k (e.symm x, radialRadius k ε t))
+
+omit [FiniteDimensional ℝ EB] [IB.Boundaryless] [FiniteDimensional ℝ E] [IsManifold I ∞ M]
+  [IsManifold (𝓡∂ (n + 1)) ∞ W] [T2Space W] [CompactSpace ((𝓡∂ (n + 1)).boundary W)] in
+include hk hε hkε hsrc in
+private theorem continuousOn_radialEndMap :
+    ContinuousOn (fun p : ℝ × (𝓡∂ (n + 1)).boundary W ↦ radialEndMap f (Ψ := Ψ) e (ε := ε) p.1 p.2)
+      (Ici 0 ×ˢ univ) := by
+  have hk' : (0 : ℝ) < k := Int.cast_pos.2 hk
+  have hρ {t : ℝ} (ht : 0 ≤ t) : radialRadius k ε t ∈ Icc 0 ε :=
+    ⟨radialRadius_nonneg k ε t, radialRadius_le hk' hε hkε.le ht⟩
+  have hP : ContinuousOn
+      (fun p : ℝ × (𝓡∂ (n + 1)).boundary W ↦
+        discBundlePolar ((f : B → M) *ᵖ P) k (e.symm p.2, radialRadius k ε p.1))
+      (Ici 0 ×ˢ univ) :=
+    (contMDiffOn_discBundlePolar IB _ k).continuousOn.comp
+      ((e.symm.continuous.comp continuous_snd).prodMk
+        ((continuous_radialRadius k ε).comp continuous_fst)).continuousOn
+      fun p hp ↦ by
+        have := hρ hp.1
+        -- The membership in `{q | π k q.2 ² < 1}` unfolds to this inequality.
+        change π * k * radialRadius k ε p.1 ^ 2 < 1
+        calc π * k * radialRadius k ε p.1 ^ 2 ≤ π * k * ε ^ 2 :=
+              mul_le_mul_of_nonneg_left (pow_le_pow_left₀ this.1 this.2 2) (mul_pos pi_pos hk').le
+          _ < 1 := hkε
+  exact Ψ.contMDiffOn.continuousOn.comp hP fun p hp ↦ hsrc _ _ (hρ hp.1)
+
+omit [FiniteDimensional ℝ EB] [IB.Boundaryless] [FiniteDimensional ℝ E] [IsManifold I ∞ M] in
+/-- The continuous map from the completion of a strong filling `(W, σ, Y)` to `M` that is `ι` on
+`W` (`completionMap_toCompletion`) and `Ψ (discBundlePolar (e⁻¹ x, ρ s))`, with
+`ρ = radialRadius k ε`, at the point `(s, x)` of the end with `s ≥ 0`
+(`completionMap_completionEnd`). Here `ι` is a continuous map from `W` to `M`, and `e` a
+homeomorphism from the frames `S` of the power bundle onto `∂W` such that
+`ι (e φ) = Ψ (discBundlePolar (φ, ε))`, where `0 ≤ ε`, `π k ε² < 1` and the polar map sends the
+radii `0 ≤ r ≤ ε` into the source of `Ψ`. -/
+def completionMap : C(hW.Completion, M) :=
+  hW.completionGlue ι (fun p ↦ radialEndMap f (Ψ := Ψ) e (ε := ε) p.1 p.2)
+    (continuousOn_radialEndMap f e hk hε hkε hsrc) fun x ↦ by
+      rw [radialEndMap, radialRadius_zero (Int.cast_pos.2 hk) hε, ← he,
+        Homeomorph.apply_symm_apply]
+
+omit [FiniteDimensional ℝ EB] [IB.Boundaryless] [FiniteDimensional ℝ E] [IsManifold I ∞ M] in
+/-- On `W`, the map `completionMap` is `ι`. -/
+@[simp]
+theorem completionMap_toCompletion (p : W) :
+    completionMap f hW ι e hk hε hkε hsrc he (hW.toCompletion p) = ι p := by
+  rw [completionMap, IsStrongFilling.completionGlue_toCompletion]
+
+omit [FiniteDimensional ℝ EB] [IB.Boundaryless] [FiniteDimensional ℝ E] [IsManifold I ∞ M] in
+/-- At the point `(s, x)` of the end with `s ≥ 0`, the map `completionMap` is
+`Ψ (discBundlePolar (e⁻¹ x, ρ s))`, with `ρ = radialRadius k ε`. -/
+theorem completionMap_completionEnd {s : ℝ} (hs : 0 ≤ s) (x : (𝓡∂ (n + 1)).boundary W) :
+    completionMap f hW ι e hk hε hkε hsrc he (hW.completionEnd (s, x)) =
+      Ψ (discBundlePolar ((f : B → M) *ᵖ P) k (e.symm x, radialRadius k ε s)) := by
+  rw [completionMap, IsStrongFilling.completionGlue_completionEnd _ _ _ _ hs, radialEndMap]
+
+omit [FiniteDimensional ℝ EB] [IB.Boundaryless] [FiniteDimensional ℝ E] [IsManifold I ∞ M] in
+/-- **The map `q` from the truncated completion to `M`.** For `T : ℝ`, the restriction of
+`completionMap` to the part `{completionHeight ≤ T}` of the completion of `W`. It is `ι` on `W`
+(`truncationMap_toCompletion`) and `Ψ (discBundlePolar (e⁻¹ x, ρ s))`, with
+`ρ = radialRadius k ε`, at the point `(s, x)` of the end with `0 ≤ s ≤ T`
+(`truncationMap_completionEnd`). -/
+def truncationMap (T : ℝ) : C({z | hW.completionHeight z ≤ T}, M) :=
+  (completionMap f hW ι e hk hε hkε hsrc he).restrict _
+
+omit [FiniteDimensional ℝ EB] [IB.Boundaryless] [FiniteDimensional ℝ E] [IsManifold I ∞ M] in
+/-- The map `truncationMap` is `completionMap` at each point of the truncation. -/
+@[simp]
+theorem truncationMap_apply (T : ℝ) (z : {z | hW.completionHeight z ≤ T}) :
+    truncationMap f hW ι e hk hε hkε hsrc he T z = completionMap f hW ι e hk hε hkε hsrc he z := by
+  rw [truncationMap, ContinuousMap.restrict_apply]
+
+omit [FiniteDimensional ℝ EB] [IB.Boundaryless] [FiniteDimensional ℝ E] [IsManifold I ∞ M] in
+/-- On `W`, the map `truncationMap` is `ι`. -/
+theorem truncationMap_toCompletion {T : ℝ} (p : W)
+    (hp : hW.toCompletion p ∈ {z | hW.completionHeight z ≤ T}) :
+    truncationMap f hW ι e hk hε hkε hsrc he T ⟨_, hp⟩ = ι p := by
+  rw [truncationMap_apply, completionMap_toCompletion]
+
+omit [FiniteDimensional ℝ EB] [IB.Boundaryless] [FiniteDimensional ℝ E] [IsManifold I ∞ M] in
+/-- At the point `(s, x)` of the end with `0 ≤ s ≤ T`, the map `truncationMap` is
+`Ψ (discBundlePolar (e⁻¹ x, ρ s))`, with `ρ = radialRadius k ε`. -/
+theorem truncationMap_completionEnd {T s : ℝ} (hs : 0 ≤ s) (hsT : s ≤ T)
+    (x : (𝓡∂ (n + 1)).boundary W) :
+    truncationMap f hW ι e hk hε hkε hsrc he T
+        ⟨_, ((hW.completionHeight_completionEnd (q := (s, x))
+          (by linarith [hW.collarWidth_pos])).trans_le hsT :)⟩ =
+      Ψ (discBundlePolar ((f : B → M) *ᵖ P) k (e.symm x, radialRadius k ε s)) := by
+  rw [truncationMap_apply, completionMap_completionEnd f hW ι e hk hε hkε hsrc he hs]
+
+omit [FiniteDimensional ℝ E] [IsManifold I ∞ M] in
+/-- If `Ψ` sends the zero section to `f`, then at the point `(T, x)` of the end with
+`T = -log (1 - π k ε²)`, where the radius vanishes, the map `truncationMap` is `f` at the base
+point of the frame `e⁻¹ x`. -/
+theorem truncationMap_completionEnd_neg_log
+    (hΨf : ∀ b, Ψ (discBundleZeroSection IB ((f : B → M) *ᵖ P) k b) = f b)
+    (x : (𝓡∂ (n + 1)).boundary W) :
+    truncationMap f hW ι e hk hε hkε hsrc he (-log (1 - π * k * ε ^ 2))
+        ⟨_, ((hW.completionHeight_completionEnd (q := (-log (1 - π * k * ε ^ 2), x)) (by
+          have := mul_nonneg (mul_nonneg pi_pos.le (Int.cast_pos.2 hk).le) (sq_nonneg ε)
+          linarith [hW.collarWidth_pos, log_nonpos (x := 1 - π * k * ε ^ 2) (by linarith)
+            (by linarith)])).le :)⟩ =
+      f ((ManifoldTotalSpace.homeomorph _ _).symm (e.symm x)).proj := by
+  have hT : 0 ≤ -log (1 - π * k * ε ^ 2) := by
+    have := mul_nonneg (mul_nonneg pi_pos.le (Int.cast_pos.2 hk).le) (sq_nonneg ε)
+    exact neg_nonneg.2 (log_nonpos (by linarith) (by linarith))
+  rw [truncationMap_apply, completionMap_completionEnd f hW ι e hk hε hkε hsrc he hT,
+    radialRadius_neg_log hkε, discBundlePolar_zero IB, hΨf]
+
+end TruncationMap
 
 end PowerBundle
 

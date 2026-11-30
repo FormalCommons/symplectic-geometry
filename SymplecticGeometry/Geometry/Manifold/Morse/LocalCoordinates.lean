@@ -182,8 +182,7 @@ theorem IsGradientLikeAt.exists_mul_le_fderiv_comp_symm {f : M → ℝ}
     (fun u ↦ (e.fderiv_comp_symm_apply_of_mem_maximalAtlas (by simp) he hzt f u).trans
       (inner_mgradient _).symm) hH
   · exact e.mvfderiv_apply_mfderiv_symm_apply_of_mem_maximalAtlas he₁ hzt u
-  · rw [mvfderiv_apply_eq_mfderiv_apply]
-    exact e.mfderiv_symm_apply_mfderiv_apply_of_mem_maximalAtlas he₁ hzt v
+  · exact e.mfderiv_symm_apply_mvfderiv_apply_of_mem_maximalAtlas he₁ hzt v
 
 /-- **The gradient-like inequalities of two pairs in a chart.** Let `X` be gradient-like for `f`
 near `p` and `Y` gradient-like for `g` near `p`, and let `e` be a chart of the maximal atlas whose

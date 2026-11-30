@@ -14,6 +14,7 @@ import SymplecticGeometry.Analysis.SpecialFunctions.Pow.Asymptotics
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Smooth
 import SymplecticGeometry.Geometry.Manifold.FiberBundle.Principal.LocalSection
 import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.Basic
+import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.MFDeriv
 import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.RescaledChart.Basic
 import SymplecticGeometry.Geometry.Symplectic.Liouville.RadialPrimitive
 import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.Chart
@@ -439,10 +440,7 @@ derivative of the chart: it sends the image of a tangent vector `v` at `x` back 
 theorem mfderiv_chart_symm_zero_apply_mvfderiv_apply {k : ℕ} (hk : k₀ ≤ k) (x : M)
     (v : TangentSpace I x) :
     mfderiv 𝓘(ℝ, StdSpace ι) I (D.chart k x).symm 0 (mvfderiv I (D.chart k x) x v) = v := by
-  have h : mfderiv 𝓘(ℝ, StdSpace ι) I (D.chart k x).symm (D.chart k x x)
-      (mvfderiv I (D.chart k x) x v) = v := by
-    rw [mvfderiv_apply_eq_mfderiv_apply]
-    exact (D.chart k x).mfderiv_symm_apply_mfderiv_apply (by simp) (D.mem_source hk x) v
+  have h := (D.chart k x).mfderiv_symm_apply_mvfderiv_apply (by simp) (D.mem_source hk x) v
   rwa [D.apply_self hk x] at h
 
 /-- The inverse of the chart centred at `x` sends a compact subset of the ball of radius
