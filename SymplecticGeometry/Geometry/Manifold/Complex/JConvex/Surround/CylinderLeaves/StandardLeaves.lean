@@ -196,9 +196,8 @@ theorem smoothedMin_cylinderCurve_eq_of_le_apply_of_mem_Icc {w_Q w γ : ℝ} (hw
       g R ≤ R / 8 + r₀ + δ)
     (hgR₀ : g R ≤ R / 8 + r₀ + δ) (hγr₀ : 8 * r₀ < γ) (hγδ : 104 * δ < γ) (hγ : γ ≤ g R) :
     smoothedMin w (g R)
-      (cylinderCurve w_Q c V Q (cylinderProfile P S R_p R_s) u R) = g R := by
-  rw [cylinderProfile_def]
-  exact smoothedMin_cylinderCurve_eq_of_div_le hw_Q hr₀ ha₀ ha hw_R hR_p hP hP0 hdP hdPa hS hSd hS0
+      (cylinderCurve w_Q c V Q (cylinderProfile P S R_p R_s) u R) = g R :=
+  smoothedMin_cylinderCurve_eq_of_div_le hw_Q hr₀ ha₀ ha hw_R hR_p hP hP0 hdP hdPa hS hSd hS0
     hQ hQ0 hRs hV hc hw hw_Qw hwδ hg hg' hdg hgR
     (div_le_of_le_apply hr₀ ha₀ ha hw_R hR_p hgR₀ hγr₀ hγδ hγ)
 
@@ -236,9 +235,8 @@ theorem smoothedMin_cylinderCurve_eq_of_le_apply_of_le {w_Q w M₀ R₃ γ : ℝ
     (hg3 : ∀ R' ∈ Ioc (R_p u + a) (R_p u + a + 23 * δ / 20), g R' ≤ 3 * δ) (hγδ : 3 * δ < γ)
     (hR : R_p u + a < R) (hγ : γ ≤ g R) :
     smoothedMin w (g R)
-      (cylinderCurve w_Q c V Q (cylinderProfile P S R_p R_s) u R) = g R := by
-  rw [cylinderProfile_def]
-  exact smoothedMin_cylinderCurve_eq_of_add_add_div_le hw_Q hr₀ ha₀ ha hR_p hP hP0 hdP hdPa hS hSd
+      (cylinderCurve w_Q c V Q (cylinderProfile P S R_p R_s) u R) = g R :=
+  smoothedMin_cylinderCurve_eq_of_add_add_div_le hw_Q hr₀ ha₀ ha hR_p hP hP0 hdP hdPa hS hSd
     hS0 hS' hQ hQ0 hRs hV hc hPa hw hw_Qw hwδ hR₃ hg hg' hdg hdg' hy hgR
     (add_add_div_lt_of_le_apply hg3 hγδ hR hγ).le
 

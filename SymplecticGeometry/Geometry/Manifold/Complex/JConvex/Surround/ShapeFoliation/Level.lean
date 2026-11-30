@@ -8,6 +8,7 @@ module
 public import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.ConvexShape.Basic
 
 import Mathlib.Analysis.Calculus.Deriv.Shift
+import SymplecticGeometry.Analysis.Calculus.ContDiff.Blend
 import SymplecticGeometry.Analysis.Calculus.Deriv.MeanValue
 import SymplecticGeometry.Analysis.Calculus.Deriv.Rectangle
 import SymplecticGeometry.Analysis.Calculus.InverseFunctionTheorem.ContDiff
@@ -29,7 +30,9 @@ its form for families of curves `r = ρ ℓ R` over `R`.
   map, the Levi form of `φ ∘ shape` is positive on the nonzero complex tangencies of its level
   through `p`. It depends only on the germ of `φ` at `q` within the closed quadrant, where the
   shape map takes its values
-  (`SymplecticGeometry.IsLeviPosShapeLevelAt.congr_of_eventuallyEq_nhdsWithin`). The level
+  (`SymplecticGeometry.IsLeviPosShapeLevelAt.congr_of_eventuallyEq_nhdsWithin`), so it passes
+  from `L` to a blend `(1 - w) * H + w * L` when `H` agrees with `L` there
+  (`SymplecticGeometry.IsLeviPosShapeLevelAt.one_sub_mul_add_mul`). The level
   functions below have this property at the points they control.
 * `SymplecticGeometry.exists_contDiff_shapeLevel`: there is `φ : ℝ × ℝ → ℝ`, equal to `-ℓ` at
   `(χ ℓ r ², r ²)` and smooth there, with `∂φ/∂s < 0` and `∂φ/∂t > 0`, such that the Levi form
@@ -131,6 +134,14 @@ theorem IsLeviPosShapeLevelAt.congr_of_eventuallyEq_nhdsWithin {H φ : ℝ × �
 theorem IsLeviPosShapeLevelAt.congr_of_eventuallyEq {H φ : ℝ × ℝ → ℝ} {q : ℝ × ℝ}
     (hφ : IsLeviPosShapeLevelAt φ q) (h : H =ᶠ[𝓝 q] φ) : IsLeviPosShapeLevelAt H q :=
   hφ.congr_of_eventuallyEq_nhdsWithin (h.filter_mono nhdsWithin_le_nhds)
+
+/-- If `H` agrees with `L` near `q` on the closed quadrant, Levi positivity of the levels over
+`q` passes from `L` to any blend `(1 - w) * H + w * L` of them, such as the blend by a cutoff
+`w = χ ∘ L` of `L`. -/
+theorem IsLeviPosShapeLevelAt.one_sub_mul_add_mul {H L : ℝ × ℝ → ℝ} {q : ℝ × ℝ}
+    (hL : IsLeviPosShapeLevelAt L q) (h : H =ᶠ[𝓝[Ici 0 ×ˢ Ici 0] q] L) (w : ℝ × ℝ → ℝ) :
+    IsLeviPosShapeLevelAt (fun z ↦ (1 - w z) * H z + w z * L z) q :=
+  hL.congr_of_eventuallyEq_nhdsWithin (h.one_sub_mul_add_mul w)
 
 variable {χ : ℝ → ℝ → ℝ} {ℓ₀ ℓ₁ r₁ r₂ : ℝ}
 

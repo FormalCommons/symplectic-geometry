@@ -16,6 +16,7 @@ import SymplecticGeometry.Analysis.Calculus.FDeriv.Radial
 import SymplecticGeometry.Analysis.Calculus.IteratedFDeriv.Gaussian
 public import SymplecticGeometry.Analysis.Complex.Euclidean.Space
 import SymplecticGeometry.Analysis.SpecialFunctions.Pow.Asymptotics
+import TauCeti.Analysis.Calculus.IteratedFDeriv.CompContinuousLinearEquiv
 import TauCeti.Analysis.InnerProductSpace.SquaredDistance
 import TauCeti.Analysis.InnerProductSpace.Euclidean.Space
 
@@ -196,6 +197,22 @@ theorem exists_jetNormAt_peakCutoff_norm_div_le [FiniteDimensional ℝ E] (r : �
       ≤ ∑ _j ∈ Finset.range (r + 1), C :=
         Finset.sum_le_sum fun j hj ↦ hC j (Nat.lt_succ_iff.1 (Finset.mem_range.1 hj)) _
     _ = (r + 1) * C := by simp
+
+/-- The derivatives of the scaled cut-offs `z ↦ χ (‖z‖ / s)` scale like powers of `s⁻¹`: for an
+order `r` there is `C ≥ 0` such that for `j ≤ r`, `s > 0` and every `z`, the `j`-th derivative at
+`z` has norm at most `C / s ^ j`. -/
+theorem exists_norm_iteratedFDeriv_peakCutoff_norm_div_le [FiniteDimensional ℝ E] (r : ℕ) :
+    ∃ C, 0 ≤ C ∧ ∀ j ≤ r, ∀ s : ℝ, 0 < s → ∀ z : E,
+      ‖iteratedFDeriv ℝ j (fun z : E ↦ peakCutoff (‖z‖ / s)) z‖ ≤ C / s ^ j := by
+  obtain ⟨C, hC0, hC⟩ :=
+    hasCompactSupport_peakCutoff_norm.exists_bound_iteratedFDeriv
+      (contDiff_peakCutoff_norm (E := E)) r
+  refine ⟨C, hC0, fun j hj s hs z ↦ ?_⟩
+  simp_rw [peakCutoff_norm_div hs.le]
+  rw [TauCeti.norm_iteratedFDeriv_comp_const_smul (fun u : E ↦ peakCutoff ‖u‖), Real.norm_eq_abs,
+    abs_inv, abs_of_pos hs, inv_pow, inv_mul_eq_div]
+  gcongr
+  exact hC j hj _
 
 end Radial
 
