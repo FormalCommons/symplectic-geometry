@@ -81,7 +81,7 @@ every point where `∂̄` dominates: the counterparts for the pencil quotient of
   boundaryless manifold with `ρ₀ > 0`, there is `C` such that for `k` large, at every `y` with
   `η / 2 ≤ ‖s k y‖ ≤ 2 * ‖(s k y).1‖`, the quotient reading `q` is `C²` at `0`, the structure
   pushed forward by the chart centred at `y` is differentiable at `0` with derivative of norm at
-  most `D.bound 1 * k ^ (-1/2)` (`norm_fderiv_chartPushforward_le`), and the two bounds of
+  most `D.bound 1 * k ^ (-1/2)` (`norm_fderiv_chartPushforward_zero_le`), and the two bounds of
   `exists_norm_fderiv_dbarFun_quotientReading_le` hold with the constant `C`: the setting near
   the centre in which the bounds on the derivative of `u` at `0` are proved.
 * `IsAsymptoticallyHolomorphic.exists_norm_complexAntilinearPart_fderiv_quotientDelReading_le`:
@@ -256,9 +256,8 @@ theorem exists_norm_fderiv_dbarFun_quotientReading_le {η : ℝ} (hη : 0 < η)
   set q := D.quotientReading k y (s k)
   have h1 : ((1 : ℕ) : WithTop ℕ∞) ≤ ∞ := by exact_mod_cast le_top
   -- The first component is at least `η / 4` at `y`.
-  have hf₀ : ‖f₀ 0‖ = ‖(s k y).1‖ := by rw [D.norm_reading_apply_zero hk]
-  have hη₀ : η / 4 ≤ ‖f₀ 0‖ := by rw [hf₀]; linarith
-  have hne : f₀ 0 ≠ 0 := norm_pos_iff.1 (by linarith)
+  have hη₀ : η / 4 ≤ ‖f₀ 0‖ := D.div_four_le_norm_reading_fst_apply_zero hk hy hy₁
+  have hne : f₀ 0 ≠ 0 := D.reading_fst_apply_zero_ne_zero hk hη hy hy₁
   have hq : ContDiffAt ℝ ∞ q 0 := D.contDiffAt_quotientReading (h₀ y).1 (h₁ y).1 hne
   -- The `1`-jet bounds.
   have hJ₀ : jetNormAt ℝ 1 f₀ 0 ≤ max (max A₀ A₁) 1 :=
@@ -344,12 +343,11 @@ theorem exists_norm_zeroOnePart_pencilQuotient_le
   set q := D.quotientReading k y (s k)
   have hx := D.chart_symm_zero hk y
   -- The first component is at least `η / 4` at `y`.
-  have hf₀ : ‖f₀ 0‖ = ‖(s k y).1‖ := by rw [D.norm_reading_apply_zero hk]
-  have hη₀ : η / 4 ≤ ‖f₀ 0‖ := by rw [hf₀]; linarith
-  have hne : f₀ 0 ≠ 0 := norm_pos_iff.1 (by linarith)
+  have hη₀ : η / 4 ≤ ‖f₀ 0‖ := D.div_four_le_norm_reading_fst_apply_zero hk hy hy₁
+  have hne : f₀ 0 ≠ 0 := D.reading_fst_apply_zero_ne_zero hk hη hy hy₁
   have hgw (w : StdSpace ι) : pencilQuotient k (s k) ((D.chart k y).symm w) = q w :=
     (D.quotientReading_eq_pencilQuotient k y (s k) w).symm
-  have hne₀ : (s k y).1 ≠ 0 := norm_pos_iff.1 (by rw [← hf₀]; linarith)
+  have hne₀ : (s k y).1 ≠ 0 := norm_pos_iff.1 (by linarith)
   -- The Leibniz rule at the centre.
   set dq := D.dbarFun k y q 0
   have hL' : f₀ 0 • dq =
@@ -720,13 +718,8 @@ theorem IsAsymptoticallyHolomorphic.exists_contDiffAt_quotientReading_norm_fderi
   filter_upwards [hC, Filter.eventually_ge_atTop k₀, Filter.eventually_ge_atTop 1]
     with k hCk hk hk1 y hy hy₁
   obtain ⟨hq, hdq⟩ := hCk y hy hy₁
-  refine ⟨hq.of_le (by simp),
-    (J.contDiffAt_chartPushforward (D.chart k y) (D.zero_mem_chart_target hk y)).differentiableAt
-      (by simp), ?_, hdq⟩
-  -- The derivative of the pushed-forward structure is `O(k^(-1/2))`.
-  have : (0 : ℝ) < k := by exact_mod_cast hk1
-  rw [← Real.inv_sqrt_eq_rpow]
-  exact D.norm_fderiv_chartPushforward_le hk y (Metric.mem_ball_self (by positivity))
+  exact ⟨hq.of_le (by simp), D.differentiableAt_chartPushforward_zero hk y,
+    D.norm_fderiv_chartPushforward_zero_le hρ₀ hk (by omega) y, hdq⟩
 
 omit [RiemannianBundle (fun x : M ↦ TangentSpace I x)] in
 /-- **The antilinear part of the derivative of the reading of `∂` of the pencil quotient is

@@ -246,6 +246,24 @@ theorem norm_reading_apply_zero {k : ℕ} (hk : k₀ ≤ k) (x : M) (s : Π y, P
   (D.norm_reading k x s 0).trans <|
     congrArg (fun y ↦ ‖s y‖) (D.chart_symm_zero hk x)
 
+/-- For a pair `s` of sections with `η / 2 ≤ ‖s x‖ ≤ 2 * ‖(s x).1‖`, the reading of the first
+component at the centre `0` has norm at least `η / 4`. -/
+theorem div_four_le_norm_reading_fst_apply_zero {k : ℕ} (hk : k₀ ≤ k) {x : M}
+    {s : Π y, PowerBundle P k y × PowerBundle P k y} {η : ℝ} (hη : η / 2 ≤ ‖s x‖)
+    (hs : ‖s x‖ ≤ 2 * ‖(s x).1‖) :
+    η / 4 ≤ ‖D.reading k x (fun y ↦ (s y).1) 0‖ := by
+  rw [D.norm_reading_apply_zero hk]
+  linarith
+
+/-- For `η > 0` and a pair `s` of sections with `η / 2 ≤ ‖s x‖ ≤ 2 * ‖(s x).1‖`, the reading of
+the first component does not vanish at the centre `0`. -/
+theorem reading_fst_apply_zero_ne_zero {k : ℕ} (hk : k₀ ≤ k) {x : M}
+    {s : Π y, PowerBundle P k y × PowerBundle P k y} {η : ℝ} (hη₀ : 0 < η)
+    (hη : η / 2 ≤ ‖s x‖) (hs : ‖s x‖ ≤ 2 * ‖(s x).1‖) :
+    D.reading k x (fun y ↦ (s y).1) 0 ≠ 0 :=
+  norm_pos_iff.1 <| (by positivity : 0 < η / 4).trans_le
+    (D.div_four_le_norm_reading_fst_apply_zero hk hη hs)
+
 /-- The reading preserves inner products: at `z`, the inner product of the readings of `s` and
 `t` is that of the values of `s` and `t` at `(D.chart k x).symm z`. -/
 theorem inner_reading (k : ℕ) (x : M) (s t : Π y, PowerBundle P k y) (z : StdSpace ι) :
