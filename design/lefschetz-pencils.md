@@ -901,15 +901,15 @@ readings are smooth at the centres). Off the zeros, read in the affine chart:
 **Cut-offs in a chart** (7b, `Perturbation/Cutoff.lean`).
 `chartCutoff r : StdSpace ι → ℝ` is `z ↦ peakCutoff (2 * ‖z‖ / r)`: smooth
 for `0 < r`, `1` on `closedBall 0 (r / 2)`, `0` off `ball 0 r`, with
-`exists_jetNormAt_chartCutoff_le` (`jetNormAt ℝ n (chartCutoff r) z ≤ C * r ^ (-n)`
+`exists_jetNormAt_chartCutoff_le` (`jetNormAt ℝ n (chartCutoff r) z ≤ C / r ^ n`
 for `r ≤ 1`, `C` depending on `n`). The section lemma,
 `exists_jetNorm_sectionOfReading_chartCutoff_mul_le`: for `n` there is `C`
 such that, for `k` large, `0 < r ≤ 1`, every `x` and every `g : StdSpace ι → ℂ`
-that is `C^n` on `ball 0 r` with `‖iteratedFDeriv ℝ j g z‖ ≤ A * r ^ (n - j)`
+that is `C^n` at every point of `closedBall 0 r` with `‖iteratedFDeriv ℝ j g z‖ ≤ A * r ^ (n - j)`
 there for `j ≤ n`, the section `D.sectionOfReading k x (chartCutoff r * g)`
 has `D.jetNorm k n _ y ≤ C * A` at every `y`, and smooth readings at every
-centre when `g` is smooth on the ball. Proof: the Leibniz rule
-(`jetNormAt_fun_mul_le`) on the ball, and `jetNorm_le_of_chart_change` for the
+centre when `g` is smooth there. Proof: the Leibniz rule
+(`ContinuousLinearMap.norm_iteratedFDeriv_le_of_bilinear_of_contDiffAt`) on the ball, and `jetNorm_le_of_chart_change` for the
 readings in the charts at other centres, whose transitions are bounded on
 the unit ball. The scaling `r ^ (n - j)` is what the two models give: a
 function that vanishes to order `n` at `0` in the right sense.
