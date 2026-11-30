@@ -526,7 +526,7 @@ The bridge is one issue.
 - Part 2, `exists_isOrientedCompatible_of_lt_of_pos` (Decision 8).
 - Part 3, `exists_isOrientedCompatible_of_abs_lt` for
   `0 < surfaceGenus S` (Decision 9), on the pull-back of `flatSphereBundle`,
-  transported to `ruledSurface S` along the isomorphism of `Flat.lean`.
+  transported to `ruledSurface S` along the isomorphism of `Flat/Transverse.lean`.
   That isomorphism can be taken to preserve the fibre orientations: if it does not, compose it with complex
   conjugation on the fibres of the flat model, which commutes with the
   half-turns. The classes are compared through $\int_F a$ and

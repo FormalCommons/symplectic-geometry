@@ -134,6 +134,9 @@ on the product.
   along its image. Its derivatives on the vertical spaces
   (`Diffeomorph.contMDiff_mfderivKerEquiv`) carry a chosen form on the first bundle to a
   nondegenerate form on the second with the same number (`symplecticChernNumber_congr`).
+* `SymplecticGeometry.even_verticalChernNumber_of_diffeomorph_prod`: an oriented `S²`-bundle
+  diffeomorphic over `S` to the product has even vertical Chern number along every section, by
+  the two previous results.
 * `SymplecticGeometry.hasStructureGroup_mapFiberAtlas_circle`: the atlas of
   `P ×_{S¹} OnePoint ℂ` has structure group `diffPlus`, for every principal circle bundle `P`.
 * `SymplecticGeometry.PowerModel.toTangentSpace_smul_zero`,
@@ -617,6 +620,24 @@ theorem verticalChernNumber_modEq_of_diffeomorph (hA' : A'.IsContMDiff ∞ (𝓡
     (fun p ↦ (Ψ p).symm) hΨ']
   refine (symplecticChernNumber_modEq_verticalChernNumber hA' hH' (Φ ∘ s) (Φ.contMDiff.comp hs)
     hD' (Fin 1 → ℂ) _ (hω.pushforward_symm (fun p ↦ (Ψ p).symm) hΨ')).symm
+
+/-- **A bundle isomorphic to the product has even vertical Chern numbers.** If `M` is
+diffeomorphic over `S` to the product `S × OnePoint ℂ`, then the vertical Chern number of
+`proj : M → S` along every smooth section `s` is even. -/
+theorem even_verticalChernNumber_of_diffeomorph_prod
+    (Φ : M ≃ₘ⟮IM, (𝓡 2).prod 𝓘(ℝ, ℂ)⟯ (S × OnePoint ℂ)) (hΦ : ∀ y, (Φ y).1 = proj y)
+    (s : S → M) (hs : ContMDiff (𝓡 2) IM ∞ s) (hps : ∀ x, proj (s x) = x) :
+    Even (verticalChernNumber hA hH s hs) := by
+  have hmod := verticalChernNumber_modEq_of_diffeomorph hA hH
+    MapFiber.Atlas.isContMDiff_productAtlas
+    (MapFiber.Atlas.hasStructureGroup_productAtlas diffPlus) Φ (funext hΦ) s hs
+  -- The image of `s` is the section `x ↦ (x, g x)` of the product.
+  set g : S → OnePoint ℂ := fun x ↦ (Φ (s x)).2
+  have hg : ContMDiff (𝓡 2) 𝓘(ℝ, ℂ) ∞ g := contMDiff_snd.comp (Φ.contMDiff.comp hs)
+  have heq : Φ ∘ s = fun x ↦ (x, g x) := funext fun x ↦ Prod.ext ((hΦ _).trans (hps x)) rfl
+  simp only [heq] at hmod
+  exact Int.even_iff.2 ((Int.ModEq.eq hmod).symm.trans
+    (Int.even_iff.1 (even_verticalChernNumber_prod g hg)))
 
 end Diffeomorph
 

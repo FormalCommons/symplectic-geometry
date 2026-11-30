@@ -9,7 +9,6 @@ public import SymplecticGeometry.Geometry.Manifold.FiberBundle.SphereBundle.Flat
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
 import SymplecticGeometry.Geometry.Manifold.Quotient.AssociatedBundle
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.Subbundle
-import TauCeti.Geometry.Manifold.Complex.Analytic
 import TauCeti.Geometry.Manifold.MFDeriv.ContinuousLinearMap
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.ChernNumber.EulerNumber
 import SymplecticGeometry.Topology.Covering.AssociatedBundle
@@ -396,35 +395,14 @@ theorem exists_diffeomorph_flatSphereBundle_ruledSurface {S : ClosedConnectedOri
     ∃ Φ : flatSphereBundle.pullback f ≃ₘ⟮𝓘(ℝ, Fin (finrank ℝ (EuclideanSpace ℝ (Fin 2) ×
         EuclideanSpace ℝ (Fin 3)) - 1) → ℝ), (𝓡 2).prod 𝓘(ℝ, ℂ)⟯ ruledSurface S,
       ∀ y, ruledSurface.proj S (Φ y) = SymplecticGeometry.Bundle.UnitVectors.proj y := by
-  refine (exists_diffeomorph_prod_xor_ruledSurface
+  -- The product is ruled out: sections of it have even vertical Chern number, while that of the
+  -- pull-back along `f^*ŝ` is odd.
+  exact (exists_diffeomorph_prod_xor_ruledSurface
     (flatSphereBundle.pullback.isContMDiff_unitVectorsAtlas f)
-    (flatSphereBundle.pullback.hasStructureGroup_unitVectorsAtlas f)).or.resolve_left ?_
-  -- The product is ruled out: its vertical Chern number along a section is even, while that of
-  -- the pull-back along `f^*ŝ` is odd, and the two agree modulo `2` along `Φ ∘ f^*ŝ`.
-  rintro ⟨Φ, hΦ⟩
-  have : IsManifold 𝓘(ℝ, ℂ) ∞ (OnePoint ℂ) :=
-    IsManifold.restrictScalars_of_ne_zero ∞ (m := ω) (by simp) inferInstance
-  have hmod := verticalChernNumber_modEq_of_diffeomorph
-    (flatSphereBundle.pullback.isContMDiff_unitVectorsAtlas f)
-    (flatSphereBundle.pullback.hasStructureGroup_unitVectorsAtlas f)
-    MapFiber.Atlas.isContMDiff_productAtlas
-    (MapFiber.Atlas.hasStructureGroup_productAtlas diffPlus) Φ (funext hΦ)
-    (flatSphereBundle.pullback.unitSection f) (flatSphereBundle.pullback.contMDiff_unitSection f)
-  set g : S → OnePoint ℂ := fun x ↦ (Φ (flatSphereBundle.pullback.unitSection f x)).2
-  have hg : ContMDiff (𝓡 2) 𝓘(ℝ, ℂ) ∞ g :=
-    contMDiff_snd.comp (Φ.contMDiff.comp (flatSphereBundle.pullback.contMDiff_unitSection f))
-  have hs : Φ ∘ flatSphereBundle.pullback.unitSection f = fun x ↦ (x, g x) := by
-    funext x
-    exact Prod.ext ((hΦ _).trans (flatSphereBundle.pullback.proj_unitSection f x)) rfl
-  -- The vertical Chern number along `Φ ∘ f^*ŝ` is that along the section `x ↦ (x, g x)`.
-  have heven : ∀ (t : S → S × OnePoint ℂ) (ht : ContMDiff (𝓡 2) ((𝓡 2).prod 𝓘(ℝ, ℂ)) ∞ t),
-      t = (fun x ↦ (x, g x)) → Even (verticalChernNumber
-        (MapFiber.Atlas.isContMDiff_productAtlas (B := S) (F := OnePoint ℂ))
-        (MapFiber.Atlas.hasStructureGroup_productAtlas diffPlus) t ht) := by
-    rintro t ht rfl
-    exact even_verticalChernNumber_prod g hg
-  exact Int.not_even_iff_odd.2 (odd_verticalChernNumber_flatSphereBundle f hf)
-    (Int.even_iff.2 ((Int.ModEq.eq hmod).symm.trans (Int.even_iff.1 (heven _ _ hs))))
+    (flatSphereBundle.pullback.hasStructureGroup_unitVectorsAtlas f)).or.resolve_left
+    fun ⟨Φ, hΦ⟩ ↦ Int.not_even_iff_odd.2 (odd_verticalChernNumber_flatSphereBundle f hf)
+      (even_verticalChernNumber_of_diffeomorph_prod _ _ Φ hΦ _ _
+        (flatSphereBundle.pullback.proj_unitSection f))
 
 end SymplecticGeometry
 
