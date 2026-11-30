@@ -74,6 +74,21 @@ theorem isClosed_setOf_mem_le_comp_shape {H : ℝ × ℝ → ℝ} {Ω₀ : Set (
   have : shape x ∈ frontier Ω₀ := ⟨hxΩ, fun h ↦ hx' (interior_subset h)⟩
   linarith [hfr this]
 
+/-- A lower bound for the model handle function `b t - s`, `b ≥ 0`, at a point `p` where
+`s < μ` if `t ≤ γ ²`, and where `H (shape p) = b t - s` if `γ ² ≤ t`: if `-u₃ ≤ H (shape p)`
+and `u₃ ≤ μ`, then `-μ ≤ b t - s` at `p`. -/
+theorem neg_le_modelHandle {b γ μ u₃ : ℝ} {H : ℝ × ℝ → ℝ}
+    {p : EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m)} (hb : 0 ≤ b) (hu₃μ : u₃ ≤ μ)
+    (hs : (shape p).2 ≤ γ ^ 2 → (shape p).1 < μ)
+    (hH : γ ^ 2 ≤ (shape p).2 → H (shape p) = modelHandle k m 1 b p)
+    (hu : -u₃ ≤ H (shape p)) :
+    -μ ≤ modelHandle k m 1 b p := by
+  rcases le_or_gt (shape p).2 (γ ^ 2) with ht | ht
+  · rw [modelHandle_def]
+    nlinarith [hs ht, shape_snd_nonneg p]
+  · rw [← hH ht.le]
+    linarith
+
 /-- **The strictly plurisubharmonic glue of the model handle with the collar.** Let `1 < a`, let
 `Ω₀` be a set of the `(s, t)`-plane with `Ω = shape ⁻¹' Ω₀` open in `ℂᵏ × ℂᵐ`, and
 `H : ℝ × ℝ → ℝ` smooth at `shape p` for `p ∈ Ω`, with the Levi form of `H ∘ shape` positive on
@@ -177,12 +192,8 @@ theorem exists_modelHandle_glue {a γ μ u₃ c₀ η ε d : ℝ} {H : ℝ × �
       exact hy ⟨hyΩ, not_lt.1 h⟩
     have hg : g₀ (H (shape y)) ≤ -μ - d :=
       hg₀ ▸ ((strictMono_const_add_mul_exp hl hA) hy').le
-    have hΨy : -μ ≤ modelHandle k m 1 a y := by
-      rcases le_or_gt (shape y).2 (γ ^ 2) with ht | ht
-      · rw [modelHandle_def]
-        nlinarith [hs y hyΩ ht, shape_snd_nonneg y]
-      · rw [← (hH y hyΩ).2.2 ht.le]
-        linarith
+    have hΨy : -μ ≤ modelHandle k m 1 a y :=
+      neg_le_modelHandle (by linarith) hu₃μ (hs y hyΩ) (hH y hyΩ).2.2 (by linarith)
     linarith
   obtain ⟨F, hF, hFΨ, hFV'⟩ := exists_isStrictlyPlurisubharmonicAt_glue (n := ⊤)
     (by norm_cast) hd hV' (contDiff_modelHandle 1 a)

@@ -22,10 +22,10 @@ exponential `g₀`, by a smoothed maximum. The glued function is a function of t
 coordinates `(s, t)`: it is `SymplecticGeometry.glueShape a d c₀ H g₀ Ω₀ ∘ shape`. It is smooth
 and strictly plurisubharmonic on all of `ℂᵏ × ℂᵐ` by
 `SymplecticGeometry.exists_modelHandle_glue`. Its function of `(s, t)` is smooth at every point
-`shape p`, increasing in `t` and nonincreasing in `s` there, by
-`SymplecticGeometry.contDiffAt_glueShape`, once `g₀ c₀ + d < Ψst` on the level `c₀` of `Hc`. This
-last condition follows from the normalization `g₀ (c₀ + η) = -μ - d` and the bound `-μ < Ψst`
-on the collar.
+`shape p`, with `∂/∂t > 0` and `∂/∂s ≤ 0` there, by `SymplecticGeometry.contDiffAt_glueShape`,
+once `g₀ c₀ + d < Ψst` on the level `c₀` of `Hc`. This last condition follows from the
+normalization `g₀ (c₀ + η) = -μ - d` and the bound `-μ ≤ Ψst` at the points of `Ω` on the level
+`c₀` of `Hc`, which is `SymplecticGeometry.neg_le_modelHandle`.
 
 ## Main results
 
@@ -108,12 +108,8 @@ theorem exists_modelHandle_glueShape {a γ μ u₃ c₀ η ε d : ℝ} {H : ℝ 
     have hlt : κ + l * exp ((C + 1) * c₀) < -μ - d := by
       rw [← hg₀]
       exact strictMono_const_add_mul_exp hl hA (by linarith)
-    have hΨ : -μ ≤ modelHandle k m 1 a p := by
-      rcases le_or_gt (shape p).2 (γ ^ 2) with ht | ht
-      · rw [modelHandle_def]
-        nlinarith [hs p hp ht, shape_snd_nonneg p]
-      · rw [← (hH p hp).2.2.2.2 ht.le]
-        linarith
+    have hΨ : -μ ≤ modelHandle k m 1 a p :=
+      neg_le_modelHandle (by linarith) hu₃μ (hs p hp) (hH p hp).2.2.2.2 (by linarith)
     linarith
   refine contDiffAt_glueShape (by linarith) hd hc₀u (by fun_prop) (fun x ↦ ?_)
     (fun p hp ↦ ⟨(hH p hp).1, (hH p hp).2.1, (hH p hp).2.2.1⟩) hcl hc₀
