@@ -918,7 +918,6 @@ theorem criticalPointChart_target (k : ℕ) (x : M) (ρ : ℝ) (A : (ι → ℂ)
 omit [DecidableEq ι] [∀ x, MulAction Circleᵐᵒᵖ (P x)] [PrincipalBundle Circle P] in
 /-- The inverse of the chart at a critical point sends `w` to the image under the inverse of
 `D.chart k x` of `complexToRealEuclidean ι (A.symm w)`. -/
-@[simp]
 theorem criticalPointChart_symm_apply (k : ℕ) (x : M) (ρ : ℝ) (A : (ι → ℂ) ≃ₗ[ℂ] (ι → ℂ))
     (w : ι → ℂ) :
     (D.criticalPointChart k x ρ A).symm w =
