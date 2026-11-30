@@ -41,11 +41,26 @@ For a section `u₀` of `PowerBundle P k` differentiable at `f b`, Tau Ceti's
 composed with `mfderiv f b`, since the comparison preserves the real inner product of the fibres
 (`TauCeti.AssociatedBundle.inner_pullbackEquiv`).
 
+The same holds for sections along a further map `h : R → B'` differentiable at `z`. Here both
+sides are read directly in the preferred trivializations: near `z`, a section along `h` of
+`PowerBundle (f *ᵖ P) k` and its image along `f ∘ h` have the same coordinates
+(`TauCeti.AssociatedBundle.trivializationAt_pullbackEquiv_snd`), since the preferred local section
+of `f *ᵖ P` at `h z` is `τ ∘ f` (`TauCeti.PrincipalBundle.localSection_pullback`); the two
+Christoffel terms agree as above, with `mfderiv (f ∘ h) z = mfderiv f (h z) ∘ mfderiv h z`.
+Applied to the projection of the bundle of unitary frames of `PowerBundle (f *ᵖ P) k`, this
+computes the connection form `PowerBundle.sphereConnectionForm` of `f^* α` through the
+connection of `P`.
+
 ## Main results
 
 * `SymplecticGeometry.pullbackContinuousLinearEquiv_powerConnection_mpullback_pullbackLift`: the
   derivative for `powerConnection (f^* α) k` of a section along `f`, read back in
   `PowerBundle P k`, is its derivative along `f` for `powerConnection α k`.
+* `pullbackContinuousLinearEquiv_alongMap_powerConnection_mpullback_pullbackLift`:
+  the same for sections along a further map `h`, differentiated along `h` and along `f ∘ h`.
+* `SymplecticGeometry.sphereConnectionForm_mpullback_pullbackLift_apply`: the connection form of
+  the frame bundle of `PowerBundle (f *ᵖ P) k`, read through the comparison in
+  `PowerBundle P k`.
 * `SymplecticGeometry.connectionCovector_mpullback_pullbackLift`: the connection covector of the
   pull-back of a section `u₀` at `b` is that of `u₀` at `f b`, composed with `mfderiv f b`.
 
@@ -182,6 +197,7 @@ theorem pullbackContinuousLinearEquiv_alongMap_powerConnection_mpullback_pullbac
       show sectionCoord ℝ (F := PowerModel k) ((f : B' → B) ∘ h) u (f (h z)) p = _ from
         sectionCoord_apply (𝕜 := ℝ) (F := PowerModel k) ((f : B' → B) ∘ h) u (f (h z)) p,
       e₀.continuousLinearMapAt_apply_of_mem ℝ (by rwa [AssociatedBundle.baseSet_trivializationAt])]
+    -- The two sides differ only in the instances of the fibre of `PowerBundle P k` at `f (h p)`.
     rfl
   -- The comparison `e (h z)` sends the preferred frame at `h z` to that at `f (h z)`.
   have hsymm (x : PowerModel k) :
