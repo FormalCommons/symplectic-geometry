@@ -63,10 +63,10 @@ Two further steps are shared.
   differential of `φ`. The map `(ℓ, r) ↦ (χ ℓ r ², r ²)` is injective, with an invertible
   differential, triangular with diagonal `2 χ ∂χ/∂ℓ` and `2 r`. Over `R` it is
   applied to `ℓ ↦ ρ (-ℓ)`, with the two coordinates exchanged.
-* `SymplecticGeometry.re_leviForm_comp_shape_pos_of_fderiv_eq_smul`: if `dφ = c • dG` with
+* `SymplecticGeometry.isLeviPosLevelAt_comp_shape_of_fderiv_eq_smul`: if `dφ = c • dG` with
   `c > 0` at a zero of `G`, and the level of `φ` contains `{G = 0}` nearby, the positivity of the
   Levi form on complex tangencies passes from `G ∘ shape` to `φ ∘ shape`, by
-  `SymplecticGeometry.forall_re_manifoldLeviForm_pos_iff_of_mvfderiv_eq_smul`. It is applied with
+  `SymplecticGeometry.isManifoldLeviPosLevelAt_iff_of_mvfderiv_eq_smul`. It is applied with
   `G = shapeGraph (χ ℓ)` and `c = 1 / ∂χ/∂ℓ`, using
   `SymplecticGeometry.IsConvexShapeAt.re_leviForm_pos` and
   `SymplecticGeometry.fderiv_shapeGraph_comp_shape_ne_zero`, and with `G = shapeGraphOverR (ρ ℓ)`
@@ -98,30 +98,24 @@ open scoped ContDiff Manifold
 
 /-- The Levi form of `φ ∘ shape` is positive on the complex tangencies of its levels over `q`:
 at every `p ∈ ℂᵏ × ℂᵐ` with `shape p = q`, for all `k` and `m`, the Levi form of `φ ∘ shape` at
-`p` has positive real part on each nonzero `v` with `d(φ ∘ shape)_p v = 0` and
-`d(φ ∘ shape)_p (i v) = 0`. -/
+`p` is positive on the complex tangencies of the level of `φ ∘ shape` through `p`. -/
 def IsLeviPosShapeLevelAt (φ : ℝ × ℝ → ℝ) (q : ℝ × ℝ) : Prop :=
   ∀ {k m : ℕ} (p : EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m)),
-    shape p = q → ∀ v, v ≠ 0 → fderiv ℝ (φ ∘ shape) p v = 0 →
-      fderiv ℝ (φ ∘ shape) p (I • v) = 0 → 0 < (leviForm (φ ∘ shape) p v v).re
+    shape p = q → IsLeviPosLevelAt (φ ∘ shape) p
 
 theorem isLeviPosShapeLevelAt_iff {φ : ℝ × ℝ → ℝ} {q : ℝ × ℝ} :
     IsLeviPosShapeLevelAt φ q ↔
       ∀ {k m : ℕ} (p : EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m)),
-        shape p = q → ∀ v, v ≠ 0 → fderiv ℝ (φ ∘ shape) p v = 0 →
-          fderiv ℝ (φ ∘ shape) p (I • v) = 0 → 0 < (leviForm (φ ∘ shape) p v v).re :=
+        shape p = q → IsLeviPosLevelAt (φ ∘ shape) p :=
   Iff.rfl
 
 /-- Levi positivity of the levels over `q` passes to a function that agrees with `φ` near `q`. -/
 theorem IsLeviPosShapeLevelAt.congr_of_eventuallyEq {H φ : ℝ × ℝ → ℝ} {q : ℝ × ℝ}
     (hφ : IsLeviPosShapeLevelAt φ q) (h : H =ᶠ[𝓝 q] φ) : IsLeviPosShapeLevelAt H q := by
   rw [isLeviPosShapeLevelAt_iff] at hφ ⊢
-  intro k m p hp v hv hv₁ hv₂
+  intro k m p hp
   have ht : Tendsto shape (𝓝 p) (𝓝 q) := hp ▸ (contDiff_shape (n := 0)).continuous.tendsto p
-  have hc : H ∘ shape =ᶠ[𝓝 p] φ ∘ shape := ht.eventually h
-  rw [hc.fderiv_eq] at hv₁ hv₂
-  rw [leviForm_congr_of_eventuallyEq hc]
-  exact hφ p hp v hv hv₁ hv₂
+  exact (hφ p hp).congr_of_eventuallyEq (ht.eventually h)
 
 variable {χ : ℝ → ℝ → ℝ} {ℓ₀ ℓ₁ r₁ r₂ : ℝ}
 
@@ -291,7 +285,7 @@ theorem exists_contDiff_shapeLevel
     simp only [zero_div, zero_sub, one_mul, neg_neg]
     positivity
   rw [isLeviPosShapeLevelAt_iff]
-  intro k m p hp v hv hv₁ hv₂
+  intro k m p hp
   have hχr : ContDiffAt ℝ ∞ (χ ℓ) r :=
     (hχ.contDiffAt (x := (ℓ, r)) ((isOpen_Ioo.prod isOpen_Ioo).mem_nhds ⟨hℓ, hr⟩)).uncurry_left
   have hG : ContDiffAt ℝ ∞ (shapeGraph (χ ℓ)) (χ ℓ r ^ 2, r ^ 2) :=
@@ -305,11 +299,12 @@ theorem exists_contDiff_shapeLevel
         (by positivity) (by positivity), Real.sqrt_sq hc.le, Real.sqrt_sq hr0.le, smul_eq_mul]
     field_simp
     ring
-  refine re_leviForm_comp_shape_pos_of_fderiv_eq_smul hp (hG.of_le (by simp))
+  refine isLeviPosLevelAt_comp_shape_of_fderiv_eq_smul hp (hG.of_le (by simp))
     (hH.of_le (by simp)) (shapeGraph_sq_sq hc.le hr0.le)
     (fderiv_shapeGraph_comp_shape_ne_zero (hχr.differentiableAt (by simp)) hc hr0 hp)
     (one_div_pos.2 hA) hdφ (eventually_eq_of_shapeGraph_eq_zero (c₀ := -ℓ) hr0 hc ?_)
-    (fun u hu hu₁ hu₂ ↦ hconvx.re_leviForm_pos (hχr.of_le (by simp)) hp hu hu₁ hu₂) hv hv₁ hv₂
+    (isLeviPosLevelAt_iff.2 fun u hu hu₁ hu₂ ↦
+      hconvx.re_leviForm_pos (hχr.of_le (by simp)) hp hu hu₁ hu₂)
   filter_upwards [Ioo_mem_nhds hr.1 hr.2] with r' hr' using (hφ ℓ hℓ r' hr').1
 
 /-! ### The level function of a foliation by shapes over `R` -/
@@ -388,18 +383,19 @@ theorem exists_contDiff_shapeLevel_overR {ρ : ℝ → ℝ → ℝ} {R₁ R₂ :
     field_simp
     ring
   rw [isLeviPosShapeLevelAt_iff]
-  intro k m p hp v hv0 hv₁ hv₂
+  intro k m p hp
   have hρℓ : ContDiffAt ℝ ∞ (ρ ℓ) R :=
     (hρ.contDiffAt (x := (ℓ, R)) ((isOpen_Ioo.prod isOpen_Ioo).mem_nhds ⟨hℓ, hR⟩)).uncurry_left
   have hG : ContDiffAt ℝ ∞ (shapeGraphOverR (ρ ℓ)) (R ^ 2, ρ ℓ R ^ 2) :=
     contDiffAt_shapeGraphOverR (by rwa [Real.sqrt_sq hR0.le]) (by positivity) (by positivity)
-  refine re_leviForm_comp_shape_pos_of_fderiv_eq_smul hp (hG.of_le (by simp)) (hφc.of_le (by simp))
+  refine isLeviPosLevelAt_comp_shape_of_fderiv_eq_smul hp (hG.of_le (by simp)) (hφc.of_le (by simp))
     (shapeGraphOverR_sq_sq hR0.le hr0.le)
     (fderiv_shapeGraphOverR_comp_shape_ne_zero (hρℓ.differentiableAt (by simp)) hR0 hr0 hp)
     (c := 1 / -deriv (fun ℓ' ↦ ρ ℓ' R) ℓ) (one_div_pos.2 (neg_pos.2 hA)) ?_
     (eventually_eq_of_shapeGraphOverR_eq_zero hR0 hr0
       (Filter.eventually_of_mem (Ioo_mem_nhds hR.1 hR.2) hval))
-    (fun u hu hu₁ hu₂ ↦ hconvx.re_leviForm_pos (hρℓ.of_le (by simp)) hp hu hu₁ hu₂) hv0 hv₁ hv₂
+    (isLeviPosLevelAt_iff.2 fun u hu hu₁ hu₂ ↦
+      hconvx.re_leviForm_pos (hρℓ.of_le (by simp)) hp hu hu₁ hu₂)
   refine ContinuousLinearMap.ext fun ⟨a, b⟩ ↦ ?_
   rw [smul_apply, hdφ, fderiv_shapeGraphOverR_apply (by
       rw [Real.sqrt_sq hR0.le]; exact hρℓ.differentiableAt (by simp)) (by positivity)
@@ -506,7 +502,7 @@ theorem exists_contDiff_shapeLevel_overS
   refine ⟨hval s hs, hc, by rw [hdφ]; ring, by rw [hdφ]; ring, ?_⟩
   intro hpos hconv
   rw [isLeviPosShapeLevelAt_iff]
-  intro k m p hp v hv hv₁ hv₂
+  intro k m p hp
   have hTu : ContDiffAt ℝ ∞ (T u) s := hTx.uncurry_left
   -- `φ` is constant on the zero set of `G = t - T u s`, with `dφ = -1 / ∂T/∂u • dG` there.
   set G : ℝ × ℝ → ℝ := fun z ↦ z.2 - T u z.1 with hG
@@ -532,9 +528,9 @@ theorem exists_contDiff_shapeLevel_overS
     have h := isStrictlyPlurisubharmonicAt_shape_snd_sub (f := T u) (p := p)
       (by rw [hp]; exact hTu.of_le (by simp)) (by rw [hp]; linarith)
     rwa [hG, Function.comp_def]
-  refine re_leviForm_comp_shape_pos_of_fderiv_eq_smul hp (hGc.of_le (by simp))
+  refine isLeviPosLevelAt_comp_shape_of_fderiv_eq_smul hp (hGc.of_le (by simp))
     (hc.of_le (by simp)) (by simp only [hG, sub_self]) ?_ (div_pos_of_neg_of_neg (by norm_num) hA)
-    hφG hlevel (fun w hw _ _ ↦ isStrictlyPlurisubharmonicAt_iff.1 hpsh w hw) hv hv₁ hv₂
+    hφG hlevel hpsh.isLeviPosLevelAt
   refine fderiv_comp_shape_ne_zero (by rw [hp]; exact hGd.differentiableAt) (by rw [hp]; exact hpos)
     ?_
   rw [hp, hGd.fderiv, sub_apply, smul_apply, ContinuousLinearMap.coe_snd',
