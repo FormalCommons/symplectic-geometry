@@ -5,7 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import SymplecticGeometry.Geometry.Symplectic.Fibration.DiscBundle
+public import SymplecticGeometry.Geometry.Symplectic.Fibration.DiscBundle.Basic
 public import TauCeti.Geometry.Symplectic.Manifold.SymplecticMap
 public import SymplecticGeometry.Geometry.Manifold.FiberBundle.Principal.RealChernClass
 public import SymplecticGeometry.Geometry.Manifold.FiberBundle.Associated.Pullback.Basic
@@ -26,7 +26,8 @@ normal bundle is identified with the complex line bundle `L = PowerBundle Q k` o
 for a principal `Circle`-bundle `Q → B` with a connection form `α`, by smooth isomorphisms `N`
 of the normal spaces of `f` with the fibres of `L`. Suppose that `τ = f^* σ` and
 `k F_α = -(2π k) τ`, so that the model form `π^* τ + ω_A` of
-`Geometry/Symplectic/Fibration/DiscBundle.lean` is symplectic on the disc bundle of area `1/k`,
+`Geometry/Symplectic/Fibration/DiscBundle/Basic.lean` is symplectic on the disc bundle of area
+`1/k`,
 and that `N` is oriented: the normal symplectic form of `f` is positive on `(N⁻¹ ℓ, N⁻¹ (i • ℓ))`
 for every nonzero `ℓ`. This file builds the **tube**: a partial diffeomorphism `Φ` from the disc
 bundle to `M` whose source, for nonempty compact `B`, is the part `{‖v‖ < r₀}` of the disc
