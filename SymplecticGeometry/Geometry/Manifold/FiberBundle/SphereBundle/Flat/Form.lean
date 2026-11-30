@@ -16,10 +16,12 @@ The coordinate changes of the atlas `SymplecticGeometry.Bundle.unitVectorsAtlas`
 sphere bundle `SymplecticGeometry.flatSphereBundle` over the torus are the half-turns
 `SymplecticGeometry.kleinFourRep k` read on the Riemann sphere. They are locally constant in the
 base point (`SymplecticGeometry.flatSphereBundle.eventuallyEq_coordChange_unitVectorsAtlas`, from
-Tau Ceti's `IsQuotientCoveringMap.eventually_associatedCore_coordChange_eq` and
+Tau Ceti's `IsQuotientCoveringMap.eventually_associatedCore_coordChange_eq` through
+`SymplecticGeometry.eventuallyEq_coordChangeL_trivializationAt_flatVectorBundleCore` and
 `SymplecticGeometry.Bundle.eventuallyEq_coordChange_unitVectorsAtlas`), and they preserve the
 Fubini–Study form `σ₀ = OnePoint.fubiniStudyForm`
-(`SymplecticGeometry.Bundle.hasStructureGroup_fubiniStudyForm_unitVectorsAtlas`). So the
+(`SymplecticGeometry.flatSphereBundle.hasStructureGroup_fubiniStudyForm_unitVectorsAtlas`, by
+`SymplecticGeometry.Bundle.hasStructureGroup_fubiniStudyForm_unitVectorsAtlas`). So the
 pull-backs of `σ₀` along the fibre coordinates of the charts agree where two charts overlap, and
 they define one smooth two-form `Θ`, `SymplecticGeometry.flatSphereBundle.fiberForm`: at a point
 `x`, the pull-back of `σ₀` along the fibre coordinate of the chart over the projection of `x`.
@@ -40,9 +42,14 @@ surface, and it restricts to `σ₀` on every fibre
 The same holds for the pull-back `SymplecticGeometry.flatSphereBundle.pullback f` of the flat
 sphere bundle along a smooth map `f` from a surface to the torus: the linear coordinate changes of
 its charts are those of the flat bundle at the images under `f`
-(`SymplecticGeometry.Bundle.Trivialization.coordChangeL_pullback`), so they are locally constant
-too, and the form `SymplecticGeometry.flatSphereBundle.pullback.fiberForm f` is built and
-characterized in the same way.
+(`Bundle.Trivialization.coordChangeL_pullback`), so they are locally constant too, and the form
+`SymplecticGeometry.flatSphereBundle.pullback.fiberForm f` is built and characterized in the same
+way. It is the pull-back of `Θ` along the map `SymplecticGeometry.flatSphereBundle.pullback.lift f`
+to the flat sphere bundle
+(`SymplecticGeometry.flatSphereBundle.pullback.mpullback_lift_fiberForm`): that map is smooth
+(`SymplecticGeometry.flatSphereBundle.pullback.contMDiff_lift`), and the chart of the pull-back
+at `b` reads a unit vector as the chart of the flat sphere bundle at `f b` reads its image
+(`SymplecticGeometry.flatSphereBundle.pullback.snd_trivAt_unitVectorsAtlas_lift`).
 
 The form `σ₀` vanishes nowhere (Tau Ceti's `OnePoint.fubiniStudyForm_apply_ne_zero`), is positive
 for the orientation `complexCurveOrientation ℂ (OnePoint ℂ)` of the Riemann sphere
@@ -55,6 +62,18 @@ for the orientation `complexCurveOrientation ℂ (OnePoint ℂ)` of the Riemann 
   bundle that every chart reads as the Fubini–Study form of the fibre.
 * `SymplecticGeometry.flatSphereBundle.pullback.fiberForm`: the same form on the pull-back of the
   flat sphere bundle along a smooth map to the torus.
+
+## Main results
+
+* `SymplecticGeometry.flatSphereBundle.fiberForm_apply_eq_mpullback_snd_trivAt`: every chart
+  reads `Θ` on its source as the pull-back of `σ₀` along its fibre coordinate.
+* `SymplecticGeometry.flatSphereBundle.isClosed_fiberForm`,
+  `SymplecticGeometry.flatSphereBundle.wedge_fiberForm_self`: `Θ` is closed and `Θ ∧ Θ = 0`.
+* `SymplecticGeometry.flatSphereBundle.restrictsTo_fiberForm`: `Θ` restricts to `σ₀` on the
+  fibres.
+* The same statements for `SymplecticGeometry.flatSphereBundle.pullback.fiberForm f`, and
+  `SymplecticGeometry.flatSphereBundle.pullback.mpullback_lift_fiberForm`: it is the pull-back of
+  `Θ` along `lift f`.
 
 ## References
 
@@ -418,6 +437,70 @@ theorem restrictsTo_fiberForm :
   obtain ⟨ρ, hρ⟩ := exists_isSubordinate_baseSet_unitVectorsAtlas f
   exact restrictsTo_glueForm (isContMDiff_unitVectorsAtlas f)
     (hasStructureGroup_fubiniStudyForm_unitVectorsAtlas f) hρ (fiberForm_val_eq_glueForm f hρ)
+
+/-! ### The fibre form of the pull-back as a pull-back -/
+
+/-- The map `lift f` from the pull-back of the flat sphere bundle to the flat sphere bundle is
+smooth: on the total spaces it is the smooth map `Bundle.Pullback.lift f`. -/
+theorem contMDiff_lift :
+    ContMDiff 𝓘(ℝ, Fin (finrank ℝ (EuclideanSpace ℝ (Fin 2) × EuclideanSpace ℝ (Fin 3)) - 1) → ℝ)
+      𝓘(ℝ, Fin (finrank ℝ (EuclideanSpace ℝ (Fin 2) × EuclideanSpace ℝ (Fin 3)) - 1) → ℝ) ∞
+      (lift f) :=
+  UnitVectors.isSmoothEmbedding_val.contMDiff_iff_comp.2
+    (((Pullback.contMDiff_lift f f.contMDiff).comp UnitVectors.contMDiff_val).congr fun p ↦ by
+      rw [Function.comp_apply, lift_def]; exact UnitVectors.val_mk _ _)
+
+/-- Over the base set of the chart of `unitVectorsAtlas` at `b`, the fibre coordinate of a unit
+vector `q` of the pull-back is that of `lift f q` in the chart of the flat sphere bundle at
+`f b`. -/
+theorem snd_trivAt_unitVectorsAtlas_lift {b : S} {q : pullback f}
+    (hq : UnitVectors.proj q ∈
+      ((unitVectorsAtlas ((f : S → torus) *ᵖ flatVectorBundleCore.Fiber)).trivAt b).baseSet) :
+    ((unitVectorsAtlas flatVectorBundleCore.Fiber).trivAt (f b) (lift f q)).2 =
+      ((unitVectorsAtlas ((f : S → torus) *ᵖ flatVectorBundleCore.Fiber)).trivAt b q).2 := by
+  rw [Bundle.unitVectorsAtlas_trivAt_baseSet] at hq
+  have hq' : f (UnitVectors.proj q) ∈
+      (trivializationAt (EuclideanSpace ℝ (Fin 3)) flatVectorBundleCore.Fiber (f b)).baseSet := by
+    simpa only [trivializationAt, FiberBundle.pullback_trivializationAt',
+      Trivialization.pullback_baseSet, Set.mem_preimage] using hq
+  rw [Bundle.unitVectorsAtlas_trivAt, Bundle.unitVectorsAtlas_trivAt,
+    Trivialization.transFiberHomeomorph_apply, Trivialization.transFiberHomeomorph_apply]
+  refine congrArg _ (Subtype.ext ?_)
+  rw [Trivialization.coe_unitVectors_apply_snd _ _
+      (by rw [UnitVectors.proj_val, proj_lift]; exact hq')
+      ((flatSphereBundle.norm_trivializationAt_snd _ _).trans (lift f q).norm_val),
+    Trivialization.coe_unitVectors_apply_snd _ _ (by rwa [UnitVectors.proj_val])
+      ((norm_trivializationAt_snd f _ _).trans q.norm_val),
+    Pullback.trivializationAt_snd, lift_def]
+  exact congrArg (fun z ↦ (trivializationAt _ _ (f b) z).2) (UnitVectors.val_mk _ _)
+
+/-- The fibre form of the pull-back of the flat sphere bundle along `f` is the pull-back of the
+fibre form `Θ` of the flat sphere bundle along `lift f`. -/
+theorem mpullback_lift_fiberForm :
+    TauCeti.mpullback
+      𝓘(ℝ, Fin (finrank ℝ (EuclideanSpace ℝ (Fin 2) × EuclideanSpace ℝ (Fin 3)) - 1) → ℝ)
+      𝓘(ℝ, Fin (finrank ℝ (EuclideanSpace ℝ (Fin 2) × EuclideanSpace ℝ (Fin 3)) - 1) → ℝ)
+      (lift f) flatSphereBundle.fiberForm.val = (fiberForm f).val := by
+  funext p
+  have hp : UnitVectors.proj p ∈ ((unitVectorsAtlas ((f : S → torus) *ᵖ
+      flatVectorBundleCore.Fiber)).trivAt (UnitVectors.proj p)).baseSet :=
+    (unitVectorsAtlas _).mem_baseSet_trivAt _
+  have hsrc : lift f p ∈
+      ((unitVectorsAtlas flatVectorBundleCore.Fiber).trivAt (f (UnitVectors.proj p))).source :=
+    ((unitVectorsAtlas _).trivAt _).mem_source.2 (by
+      rw [proj_lift]; exact (unitVectorsAtlas _).mem_baseSet_trivAt _)
+  rw [flatSphereBundle.mpullback_fiberForm_apply_eq_mpullback_snd_trivAt
+    (((contMDiff_lift f) p).mdifferentiableAt (by simp)) hsrc, fiberForm_apply]
+  -- Near `p`, the two fibre coordinates agree.
+  have hev : (fun q ↦ ((unitVectorsAtlas flatVectorBundleCore.Fiber).trivAt
+      (f (UnitVectors.proj p)) (lift f q)).2) =ᶠ[𝓝 p] fun q ↦
+        ((unitVectorsAtlas ((f : S → torus) *ᵖ flatVectorBundleCore.Fiber)).trivAt
+          (UnitVectors.proj p) q).2 := by
+    filter_upwards [(((unitVectorsAtlas _).trivAt (UnitVectors.proj p)).open_baseSet.preimage
+      (unitVectorsAtlas ((f : S → torus) *ᵖ flatVectorBundleCore.Fiber)).continuous_proj).mem_nhds
+        hp] with q hq
+    exact snd_trivAt_unitVectorsAtlas_lift f hq
+  rw [hev.mpullback_eq]
 
 end flatSphereBundle.pullback
 
