@@ -114,7 +114,7 @@ theorem exists_hasStructureGroup_restrictsTo_of_isVerticallyClosed [CompactSpace
   let A' : MapFiber.Atlas F proj := MapFiber.Atlas.ofTrivAt e hb
   have hA' : A'.IsContMDiff ∞ IB IF IM := MapFiber.Atlas.isContMDiff_ofTrivAt_iff.2 he
   have hτ : A'.RestrictsTo σ τ := MapFiber.Atlas.restrictsTo_iff.2 fun b b' hb' ↦ by
-    dsimp only [A'] at hb' ⊢
+    simp only [A', MapFiber.Atlas.trivAt_ofTrivAt] at hb' ⊢
     have hs : q b b' hb' 0 ∈ (A.trivAt b₀).baseSet := (hq0 b b' hb').symm ▸ hb₀
     have ht : q b b' hb' 1 ∈ (A.trivAt b').baseSet :=
       (hq1 b b' hb').symm ▸ A.mem_baseSet_trivAt b'
