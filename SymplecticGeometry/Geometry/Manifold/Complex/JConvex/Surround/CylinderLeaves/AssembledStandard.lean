@@ -11,6 +11,7 @@ public import SymplecticGeometry.Analysis.SpecialFunctions.SmoothedMax
 public import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.CylinderLeaves.Radii
 import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.CylinderLeaves.DataStandard
 import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.CylinderLeaves.LowerLeaves
+import SymplecticGeometry.Order.Monotone.Basic
 
 /-!
 # The standard clauses of the assembled cylinder leaves
@@ -153,7 +154,7 @@ theorem assembledCylinderLeaf_eq_sqrt_of_cylinderLeafData (hδ : 0 < δ) (hγδ 
     (hQ'₂ : EqOn (deriv Q) (fun _ ↦ M₀) (Ici (C_L + 2 * δ)))
     (hQq : ∀ x ≤ C_L + δ, Q x ≤ (x - R_q) ^ 2 / (4 * R_q))
     (hQge : ∀ x, (x - 3 * R_q) / 2 ≤ Q x) (hQnn : ∀ x, 0 ≤ Q x)
-    (hP : ContDiff ℝ ∞ P) (hP0 : EqOn P 0 (Iic 0)) (hPm : Monotone P) (hP₀ : ∀ x, 0 ≤ P x)
+    (hP : ContDiff ℝ ∞ P) (hP0 : EqOn P 0 (Iic 0)) (hPm : Monotone P)
     (hdP : Monotone (deriv P)) (hP' : EqOn (deriv P) (fun _ ↦ 7 / 4) (Ici a)) (ha : 0 < a)
     (haδ : a ≤ δ) (hPa' : 3 * δ / 5 ≤ P a) (hPa : P a ≤ 7 * δ / 8)
     (hS : ContDiff ℝ ∞ S) (hS0 : EqOn S (fun _ ↦ 0) (Iic 0))
@@ -175,6 +176,7 @@ theorem assembledCylinderLeaf_eq_sqrt_of_cylinderLeafData (hδ : 0 < δ) (hγδ 
       (cylinderBendRadius R₀ ψ (5 * δ / 4) a w_R (-64 * δ ^ 2 + η / 2))
       (cylinderSlopeStepRadius R₀ ψ (5 * δ / 4) a w_R (-64 * δ ^ 2 + η / 2) C_L δ) u R =
       √(R ^ 2 - u) / 8 := by
+  have hP₀ : ∀ x, 0 ≤ P x := hPm.le_of_eqOn_Iic hP0
   rcases le_or_gt u (-64 * δ ^ 2 + η) with huη | huη
   · -- Up to `u₀ + η`, the leaves of `CylinderLeaves/LowerLeaves.lean`.
     subst hC_L
@@ -202,7 +204,7 @@ theorem assembledCylinderLeaf_eq_sqrt_of_cylinderLeafData (hδ : 0 < δ) (hγδ 
     exact smoothedMin_max_leafOverR_eq_sqrt_of_cylinderLeafData_of_mem_Ioo hδ hγδ hχ₃ hχ₅ hχ₆
       hr₀ hr₀δ (by linarith) hu₃'v.le hvstd hψ₂ hψ₃ hψ₅ hψ₆ hkeep hht hM₁ hM₂ hM₃ hR_q hC_L
       hR_T hη.1 hw.2.1 hw_Q.1 hw_Q.2.1 hw_Q.2.2 hw_R.1 hw_R.2 hu.1 hu.2.1 (by linarith) hQge
-      hQnn hP hP0 hPm hP₀ hdP hP' ha haδ hPa' hPa hS hS0 hS'' hS' hS₀ hR₀T hR₀I hR₀eq hcδ hcw
+      hQnn hP hP0 hPm hdP hP' ha haδ hPa' hPa hS hS0 hS'' hS' hS₀ hR₀T hR₀I hR₀eq hcδ hcw
       hVI hV0 ⟨huη, hu'.2⟩ hR h
 
 end SymplecticGeometry

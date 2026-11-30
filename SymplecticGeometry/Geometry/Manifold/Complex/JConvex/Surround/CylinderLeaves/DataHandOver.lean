@@ -74,7 +74,7 @@ theorem isConvexShapeOverRAt_smoothedMin_max_leafOverR_of_cylinderLeafData_of_me
     (hdQ₁ : EqOn (deriv Q) (fun _ ↦ 1 / 2) (Icc (3 * R_q) (C_L + δ)))
     (hddQ : ∀ x ≤ C_L + δ, deriv (deriv Q) x ≤ 1 / (2 * R_q))
     (hQ₃ : ∀ x, (x - 3 * R_q) / 2 ≤ Q x) (hQ₀ : ∀ x, 0 ≤ Q x)
-    (hP : ContDiff ℝ ∞ P) (hP0 : EqOn P 0 (Iic 0)) (hPm : Monotone P) (hP₀ : ∀ x, 0 ≤ P x)
+    (hP : ContDiff ℝ ∞ P) (hP0 : EqOn P 0 (Iic 0)) (hPm : Monotone P)
     (hdP : Monotone (deriv P)) (hdPa : EqOn (deriv P) (fun _ ↦ 7 / 4) (Ici a)) (ha : 0 < a)
     (hPa : P a ≤ 7 * δ / 8) (hddP : ∀ x, deriv (deriv P) x ≤ 1 / (2 * (δ / 32 + P x)))
     (hC_L' : 7 * (R_T + a) / 4 + 3 * δ ≤ 13 * C_L / 8)
@@ -110,7 +110,7 @@ theorem isConvexShapeOverRAt_smoothedMin_max_leafOverR_of_cylinderLeafData_of_me
     linarith
   refine isConvexShapeOverRAt_smoothedMin_max_leafOverR_cylinderCurve (R_q := R_q) (R_T := R_T)
     (C_L := C_L) (γ := r₀) (R₁ := 8 * r₀) hwδ hw_Q hw_Qw (by linarith) hwu
-    (hQ.of_le (by simp)) hQ0 hdQ hdQ₀ hdQ₁ hddQ hQ₃ hQ₀ (hP.of_le (by simp)) hP0 hPm hP₀ hdP
+    (hQ.of_le (by simp)) hQ0 hdQ hdQ₀ hdQ₁ hddQ hQ₃ hQ₀ (hP.of_le (by simp)) hP0 hPm hdP
     hdPa hPa hddP (hS.of_le (by simp)) hS0 hS₀ (hcQ u (by linarith)) (hcδ u hu₁.le) (hVI u).1
     (hVI u).2 ha.le ((hR₀I u).1.trans_eq hRp.symm) (hRp.trans_le (hR₀I u).2)
     (le_smoothedMax_left hw_R _ _)
