@@ -8,7 +8,6 @@ module
 public import TauCeti.Analysis.SpecialFunctions.ConcaveTruncation
 import SymplecticGeometry.Analysis.Calculus.Deriv.SecondOrderLowerBound
 import SymplecticGeometry.Analysis.SpecialFunctions.SmoothTransition.Deriv
-import SymplecticGeometry.Order.Monotone.Basic
 import TauCeti.Analysis.SpecialFunctions.SmoothTransition
 
 /-!
@@ -67,8 +66,9 @@ theorem neg_two_div_le_deriv_deriv_concaveTruncation {a b : ℝ} (hab : a ≤ b)
 /-- For `a < b`, the concave truncation is at most `b`. -/
 theorem concaveTruncation_le_right {a b : ℝ} (hab : a < b) (s : ℝ) :
     concaveTruncation a b s ≤ b :=
-  ((monotone_concaveTruncation a b).ge_of_eqOn_Ici
-    (fun _ h ↦ concaveTruncation_of_right_le hab h) s).trans (concaveTruncation_le_self hab.le b)
+  ((monotone_concaveTruncation a b (le_max_left s b)).trans_eq
+    (concaveTruncation_of_right_le hab (le_max_right s b))).trans
+    (concaveTruncation_le_self hab.le b)
 
 /-- For `a ≤ b`, the concave truncation falls short of the identity by at most
 `(s - a) ^ 2 / (b - a)`. -/
