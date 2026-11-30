@@ -31,6 +31,10 @@ and uniformly far from the zeros of `s`.
 * `SymplecticGeometry.delFunction_pencilQuotient_swap_eq_zero_iff`: where both components are
   nonzero, `∂f' = 0` exactly where `∂f = 0`, since `f' = f⁻¹` (`pencilQuotient_swap`) and
   `∂ (f⁻¹) = -(f ^ 2)⁻¹ • ∂f` (`TauCeti.SmoothAlmostComplexStructure.delFunction_fun_inv`).
+* `norm_dbarFunction_pencilQuotient_swap_lt_norm_delFunction_pencilQuotient_swap_iff`, in the
+  namespace `SymplecticGeometry`: in the same place, `‖∂̄f'‖ < ‖∂f'‖` exactly where
+  `‖∂̄f‖ < ‖∂f‖`, by
+  `TauCeti.SmoothAlmostComplexStructure.norm_dbarFunction_fun_inv_lt_norm_delFunction_fun_inv_iff`.
 * `IsUniformlyTransverseQuotientDel.exists_eventually_le_rescaledDist_of_mem_pencilCriticalSet`,
   in the namespace `SymplecticGeometry.RescaledUnitaryCharts`:
   for a uniformly transverse pair, a zero `a` of `∂f` where the first component carries half of
@@ -115,6 +119,19 @@ theorem delFunction_pencilQuotient_swap_eq_zero_iff
   rw [show pencilQuotient k (fun y ↦ (s y).swap) = fun y ↦ (pencilQuotient k s y)⁻¹ from
     funext pencilQuotient_swap]
   exact J.delFunction_fun_inv_eq_zero_iff (pencilQuotient_ne_zero h₀ h₁)
+
+/-- Where both components of the pair are nonzero, `∂̄` of the pencil quotient of the swapped pair
+has smaller norm than its `∂` exactly where the same holds for the pencil quotient: the first
+quotient is the inverse of the second, which does not vanish there. -/
+theorem norm_dbarFunction_pencilQuotient_swap_lt_norm_delFunction_pencilQuotient_swap_iff
+    [RiemannianBundle (fun x : M ↦ TangentSpace I x)]
+    {s : Π y, PowerBundle P k y × PowerBundle P k y} {y : M} (h₀ : (s y).1 ≠ 0)
+    (h₁ : (s y).2 ≠ 0) :
+    ‖J.dbarFunction (pencilQuotient k fun y ↦ (s y).swap) y‖ <
+        ‖J.delFunction (pencilQuotient k fun y ↦ (s y).swap) y‖ ↔
+      ‖J.dbarFunction (pencilQuotient k s) y‖ < ‖J.delFunction (pencilQuotient k s) y‖ := by
+  rw [funext pencilQuotient_swap]
+  exact J.norm_dbarFunction_fun_inv_lt_norm_delFunction_fun_inv_iff (pencilQuotient_ne_zero h₀ h₁)
 
 end CriticalSet
 
