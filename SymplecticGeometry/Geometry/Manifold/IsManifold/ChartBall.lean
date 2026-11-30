@@ -39,6 +39,7 @@ Tau Ceti's `TauCeti.Manifold.exists_contMDiff_eq_comp_extChartAt` extends it to 
 
 ## Main results
 
+* `SymplecticGeometry.chartBall_mono`: a chart ball grows with its radius.
 * `SymplecticGeometry.extChartAt_image_chartBall`: the image of a chart ball under the chart.
 * `SymplecticGeometry.exists_chartBall_subset`: every neighbourhood of `x` contains a chart ball
   about `x` of positive radius whose ball, within `range I`, lies in the chart target.
@@ -79,6 +80,12 @@ theorem mem_chartBall_iff {x y : M} {r : ℝ} :
 theorem chartBall_subset_source (x : M) (r : ℝ) :
     (chartBall I x r : Set M) ⊆ (extChartAt I x).source :=
   inter_subset_left
+
+/-- The chart ball about `x` grows with its radius. -/
+theorem chartBall_mono (x : M) {r r' : ℝ} (h : r ≤ r') :
+    (chartBall I x r : Set M) ⊆ chartBall I x r' := by
+  rw [coe_chartBall, coe_chartBall]
+  exact inter_subset_inter_right _ (preimage_mono (Metric.ball_subset_ball h))
 
 theorem mem_chartBall_self (x : M) {r : ℝ} (hr : 0 < r) : x ∈ chartBall I x r :=
   (mem_chartBall_iff I).2 ⟨mem_extChartAt_source x, Metric.mem_ball_self hr⟩

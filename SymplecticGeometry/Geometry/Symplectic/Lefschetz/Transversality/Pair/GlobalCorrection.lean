@@ -31,7 +31,8 @@ by at most a multiple of the size of the coefficients everywhere.
   `w x : EuclideanSpace ℂ (Fin 2 × Option ι)` of norm at most `δ`, and the lower bound
   `ε / 8 - C₂ * δ * exp (-c₂ * R ^ 2)` near the centres for `ε = δ / log (1 / δ) ^ p`.
 
-The proof is that of the scalar statement, with the same steps, applied to the two components.
+The proof is an instance of `SymplecticGeometry.exists_forall_le_sub_sum_of_forall_le_sub`, for
+the corrections of both components at once, measured by the larger of their two `1`-jet norms.
 Applied to each component, the scalar lemma `exists_forall_jetNormAt_le_of_forall_jetNorm_le`
 turns the global bounds into the hypotheses of the local correction for pairs
 `SymplecticGeometry.RescaledUnitaryCharts.exists_local_correction_pair` at every centre. Near a
@@ -121,93 +122,91 @@ theorem exists_correction_pair_of_separated [FiniteDimensional ℝ E] [T2Space M
   obtain ⟨C, c, -, Hsum⟩ := D.exists_jetNorm_sum_affinePeakSection_le hg hJ hα hρ₀ C₀ m 1
   obtain ⟨C₂, c₂, hc₂, Htail⟩ :=
     D.exists_jetNorm_sum_erase_affinePeakSection_le hg hJ hα hρ₀ C₀ m 1 2
-  refine ⟨p, hp, δ₀, hδ₀, max C 0, C₂, c₂, hc₂, fun δ hδ hδδ₀ ↦ ?_⟩
+  refine ⟨p, hp, δ₀, hδ₀, C, C₂, c₂, hc₂, fun δ hδ hδδ₀ ↦ ?_⟩
   filter_upwards [H δ hδ hδδ₀, Hsum, Htail, Filter.eventually_ge_atTop k₀,
     Filter.eventually_ne_atTop 0, D.eventually_forall_rescaledDist_symm_le_two hg hρ₀, HB',
     D.eventually_contDiffAt_reading_and_dbarReading_affinePeakSection hρ₀,
     D.eventually_contDiffAt_reading_and_dbarReading_sum_affinePeakSection hρ₀]
     with k hloc hsum htail hk hk0 hdist hhyp hsm₁ hsm T R hR hT hsep s hs₁ hs₂ hsB₁ hsB₂
-  choose w hw hwQ using fun x ↦ hloc x s (hhyp _ hs₁ hsB₁ x) (hhyp _ hs₂ hsB₂ x)
   -- The coefficients of the two components.
-  set w₀ : M → EuclideanSpace ℂ (Option ι) := fun x ↦ WithLp.toLp 2 fun j ↦ w x (0, j)
-  set w₁ : M → EuclideanSpace ℂ (Option ι) := fun x ↦ WithLp.toLp 2 fun j ↦ w x (1, j)
-  have hw₀ (x : M) : ‖w₀ x‖ ≤ δ := (EuclideanSpace.norm_toLp_apply_mk_le (w x) 0).trans (hw x)
-  have hw₁ (x : M) : ‖w₁ x‖ ≤ δ := (EuclideanSpace.norm_toLp_apply_mk_le (w x) 1).trans (hw x)
+  set c₀ : EuclideanSpace ℂ (Fin 2 × Option ι) → EuclideanSpace ℂ (Option ι) :=
+    fun w ↦ WithLp.toLp 2 fun j ↦ w (0, j)
+  set c₁ : EuclideanSpace ℂ (Fin 2 × Option ι) → EuclideanSpace ℂ (Option ι) :=
+    fun w ↦ WithLp.toLp 2 fun j ↦ w (1, j)
+  -- The correction of both components at one centre, and the components of a sum of them.
+  set f : M → EuclideanSpace ℂ (Fin 2 × Option ι) → Π y, PowerBundle P k y × PowerBundle P k y :=
+    fun x w y ↦ (D.affinePeakSection k x (c₀ w) y, D.affinePeakSection k x (c₁ w) y) with hf
+  have hsum_fst (U : Finset M) (w : M → EuclideanSpace ℂ (Fin 2 × Option ι)) :
+      (fun y ↦ ((∑ x ∈ U, f x (w x)) y).1) = ∑ x ∈ U, D.affinePeakSection k x (c₀ (w x)) := by
+    funext y; simp [hf, Finset.sum_apply, Prod.fst_sum]
+  have hsum_snd (U : Finset M) (w : M → EuclideanSpace ℂ (Fin 2 × Option ι)) :
+      (fun y ↦ ((∑ x ∈ U, f x (w x)) y).2) = ∑ x ∈ U, D.affinePeakSection k x (c₁ (w x)) := by
+    funext y; simp [hf, Finset.sum_apply, Prod.snd_sum]
+  have hsum_eq (U : Finset M) (w : M → EuclideanSpace ℂ (Fin 2 × Option ι)) :
+      ∑ x ∈ U, f x (w x) = fun y ↦
+        (∑ x ∈ U, D.affinePeakSection k x (c₀ (w x)) y,
+          ∑ x ∈ U, D.affinePeakSection k x (c₁ (w x)) y) := by
+    funext y
+    ext
+    · simpa [Finset.sum_apply] using congr_fun (hsum_fst U w) y
+    · simpa [Finset.sum_apply] using congr_fun (hsum_snd U w) y
   -- Smoothness of sections whose reading at the centre is `C²`, as maps into the total space.
   have hmd {u : Π y, PowerBundle P k y} {y : M} (hu : ContDiffAt ℝ 2 (D.reading k y u) 0) :
       MDifferentiableAt I (I.prod 𝓘(ℝ, PowerModel k))
         (fun y ↦ TotalSpace.mk' (PowerModel k) y (u y)) y :=
     (D.contMDiffAt_of_contDiffAt_reading hρ₀ hk hk0 hu).mdifferentiableAt (by simp)
-  have hsum2 (S : Finset M) (v : M → EuclideanSpace ℂ (Option ι)) (y : M) :
-      ContDiffAt ℝ 2 (D.reading k y (-∑ x' ∈ S, D.affinePeakSection k x' (v x'))) 0 := by
-    rw [reading_neg]
-    exact ((hsm S v y).1.of_le (by simp)).neg
-  refine ⟨w, fun x _ ↦ hw x, fun x hx z hz ↦ ?_, fun y ↦ ?_⟩
-  · have hz1 : z ∈ ball (0 : StdSpace ι) (11 / 10) :=
-      mem_ball_zero_iff.2 ((mem_closedBall_zero_iff.1 hz).trans_lt (by norm_num))
-    set y := (D.chart k x).symm z
-    -- The pair corrected at `x` alone, and the corrections at the other centres.
-    set a : Π y, PowerBundle P k y × PowerBundle P k y := s - fun y ↦
-      (D.affinePeakSection k x (w₀ x) y, D.affinePeakSection k x (w₁ x) y) with ha
-    set b : Π y, PowerBundle P k y × PowerBundle P k y := fun y ↦
-      ((-∑ x' ∈ T.erase x, D.affinePeakSection k x' (w₀ x')) y,
-        (-∑ x' ∈ T.erase x, D.affinePeakSection k x' (w₁ x')) y) with hb
-    have heq : (s - fun y ↦
-        (∑ x' ∈ T, D.affinePeakSection k x' (w₀ x') y,
-          ∑ x' ∈ T, D.affinePeakSection k x' (w₁ x') y)) = a + b := by
-      funext y'
-      ext <;> simp only [ha, hb, Pi.add_apply, Pi.sub_apply, Pi.neg_apply, Finset.sum_apply,
-        Prod.fst_add, Prod.snd_add, Prod.fst_sub, Prod.snd_sub,
-        ← Finset.add_sum_erase T _ hx] <;> abel
-    have ha₁ : ContDiffAt ℝ 2 (D.reading k y fun y ↦ (a y).1) 0 := by
-      have : (fun y ↦ (a y).1) = (fun y ↦ (s y).1) - D.affinePeakSection k x (w₀ x) := by
-        funext y'; simp [ha]
-      rw [this, reading_sub]
-      exact (hs₁ y).1.sub (((hsm₁ x y (w₀ x)).1).of_le (by simp))
-    have ha₂ : ContDiffAt ℝ 2 (D.reading k y fun y ↦ (a y).2) 0 := by
-      have : (fun y ↦ (a y).2) = (fun y ↦ (s y).2) - D.affinePeakSection k x (w₁ x) := by
-        funext y'; simp [ha]
-      rw [this, reading_sub]
-      exact (hs₂ y).1.sub (((hsm₁ x y (w₁ x)).1).of_le (by simp))
-    have hb₁ := hsum2 (T.erase x) w₀ y
-    have hb₂ := hsum2 (T.erase x) w₁ y
-    have hstab := D.abs_pairTransversalityQuantity_add_sub_le_jetNorm hg hα hρ₀ hk hk0
-      (s := a) (t := b) (y := y) (hmd ha₁) (hmd ha₂) (hmd hb₁) (hmd hb₂)
-      (hb₁.differentiableAt (by simp)) (hb₂.differentiableAt (by simp))
-    rw [← heq] at hstab
-    have htail₀ := htail T R hR hT hsep x hx y (hdist x z hz1) δ w₀ hδ.le fun x' _ ↦ hw₀ x'
-    have htail₁ := htail T R hR hT hsep x hx y (hdist x z hz1) δ w₁ hδ.le fun x' _ ↦ hw₁ x'
-    have hmax : max (D.jetNorm k 1 (fun y ↦ (b y).1) y) (D.jetNorm k 1 (fun y ↦ (b y).2) y) ≤
-        C₂ * δ * Real.exp (-c₂ * R ^ 2) := by
-      refine max_le ?_ ?_
-      · exact (D.jetNorm_neg k 1 _ y).trans_le htail₀
-      · exact (D.jetNorm_neg k 1 _ y).trans_le htail₁
-    have := hwQ x z hz
-    linarith [(abs_le.1 hstab).1]
-  · set b : Π y, PowerBundle P k y × PowerBundle P k y := fun y ↦
-      ((-∑ x' ∈ T, D.affinePeakSection k x' (w₀ x')) y,
-        (-∑ x' ∈ T, D.affinePeakSection k x' (w₁ x')) y) with hb
-    have heq : (s - fun y ↦
-        (∑ x' ∈ T, D.affinePeakSection k x' (w₀ x') y,
-          ∑ x' ∈ T, D.affinePeakSection k x' (w₁ x') y)) = s + b := by
-      funext y'
-      simp only [hb, Pi.add_apply, Pi.sub_apply, Pi.neg_apply, Finset.sum_apply]
-      exact sub_eq_add_neg _ _
-    have hb₁ := hsum2 T w₀ y
-    have hb₂ := hsum2 T w₁ y
-    have hstab := D.abs_pairTransversalityQuantity_add_sub_le_jetNorm hg hα hρ₀ hk hk0
-      (s := s) (t := b) (y := y) (hmd (hs₁ y).1) (hmd (hs₂ y).1) (hmd hb₁) (hmd hb₂)
-      (hb₁.differentiableAt (by simp)) (hb₂.differentiableAt (by simp))
-    rw [← heq] at hstab
-    have h₀ := (hsum y T (hT y) δ w₀ hδ.le fun x _ ↦ hw₀ x).1
-    have h₁ := (hsum y T (hT y) δ w₁ hδ.le fun x _ ↦ hw₁ x).1
-    have hmax : max (D.jetNorm k 1 (fun y ↦ (b y).1) y) (D.jetNorm k 1 (fun y ↦ (b y).2) y) ≤
-        max C 0 * δ := by
-      have h2 : C * δ ≤ max C 0 * δ := by gcongr; exact le_max_left _ _
-      refine max_le ?_ ?_
-      · exact (D.jetNorm_neg k 1 _ y).trans_le (h₀.trans h2)
-      · exact (D.jetNorm_neg k 1 _ y).trans_le (h₁.trans h2)
-    linarith [(abs_le.1 hstab).1]
+  have hneg {u : Π y, PowerBundle P k y × PowerBundle P k y} :
+      (fun y ↦ ((-u) y).1) = -(fun y ↦ (u y).1) ∧ (fun y ↦ ((-u) y).2) = -(fun y ↦ (u y).2) :=
+    ⟨by funext y; simp, by funext y; simp⟩
+  obtain ⟨w, hw, hnear, hall⟩ := exists_forall_le_sub_sum_of_forall_le_sub f
+    (pairTransversalityQuantity J α k)
+    (fun t y ↦ max (D.jetNorm k 1 (fun y ↦ (t y).1) y) (D.jetNorm k 1 (fun y ↦ (t y).2) y))
+    (fun y u ↦ ContDiffAt ℝ 2 (D.reading k y fun y ↦ (u y).1) 0 ∧
+      ContDiffAt ℝ 2 (D.reading k y fun y ↦ (u y).2) 0)
+    (fun x ↦ (D.chart k x).symm '' closedBall 0 1) zero_le_one
+    (fun y a t ha ht ↦ by
+      have ht₁ : ContDiffAt ℝ 2 (D.reading k y fun y ↦ ((-t) y).1) 0 := by
+        rw [hneg.1, reading_neg]; exact ht.1.neg
+      have ht₂ : ContDiffAt ℝ 2 (D.reading k y fun y ↦ ((-t) y).2) 0 := by
+        rw [hneg.2, reading_neg]; exact ht.2.neg
+      have h := D.abs_pairTransversalityQuantity_add_sub_le_jetNorm hg hα hρ₀ hk hk0
+        (hmd ha.1) (hmd ha.2) (hmd ht₁) (hmd ht₂) (ht₁.differentiableAt (by simp))
+        (ht₂.differentiableAt (by simp))
+      rw [hneg.1, hneg.2, jetNorm_neg, jetNorm_neg, ← sub_eq_add_neg] at h
+      linarith [(abs_le.1 h).1])
+    (fun y ↦ ⟨(hs₁ y).1, (hs₂ y).1⟩)
+    (fun x w _ y _ ↦ ⟨by
+      rw [show (fun y ↦ ((s - f x w) y).1) = (fun y ↦ (s y).1) -
+        D.affinePeakSection k x (c₀ w) by funext y; simp [hf], reading_sub]
+      exact (hs₁ y).1.sub ((hsm₁ x y _).1.of_le (by simp)), by
+      rw [show (fun y ↦ ((s - f x w) y).2) = (fun y ↦ (s y).2) -
+        D.affinePeakSection k x (c₁ w) by funext y; simp [hf], reading_sub]
+      exact (hs₂ y).1.sub ((hsm₁ x y _).1.of_le (by simp))⟩)
+    (fun U _ w _ y ↦ ⟨by rw [hsum_fst]; exact (hsm U _ y).1.of_le (by simp),
+      by rw [hsum_snd]; exact (hsm U _ y).1.of_le (by simp)⟩)
+    (fun x ↦
+      have ⟨w, hw, hwQ⟩ := hloc x s (hhyp _ hs₁ hsB₁ x) (hhyp _ hs₂ hsB₂ x)
+      ⟨w, hw, by rintro _ ⟨z, hz, rfl⟩; exact hwQ z hz⟩)
+    (fun w hw x hx y hy ↦ by
+      obtain ⟨z, hz, rfl⟩ := hy
+      have hz1 : z ∈ ball (0 : StdSpace ι) (11 / 10) :=
+        mem_ball_zero_iff.2 ((mem_closedBall_zero_iff.1 hz).trans_lt (by norm_num))
+      rw [hsum_fst, hsum_snd]
+      exact max_le
+        (htail T R hR hT hsep x hx _ (hdist x z hz1) δ (c₀ ∘ w) hδ.le fun x' _ ↦
+          (EuclideanSpace.norm_toLp_apply_mk_le (w x') 0).trans (hw x'))
+        (htail T R hR hT hsep x hx _ (hdist x z hz1) δ (c₁ ∘ w) hδ.le fun x' _ ↦
+          (EuclideanSpace.norm_toLp_apply_mk_le (w x') 1).trans (hw x')))
+    (fun w hw y ↦ by
+      rw [hsum_fst, hsum_snd]
+      exact max_le
+        (hsum y T (hT y) δ (c₀ ∘ w) hδ.le fun x _ ↦
+          (EuclideanSpace.norm_toLp_apply_mk_le (w x) 0).trans (hw x)).1
+        (hsum y T (hT y) δ (c₁ ∘ w) hδ.le fun x _ ↦
+          (EuclideanSpace.norm_toLp_apply_mk_le (w x) 1).trans (hw x)).1)
+  rw [hsum_eq] at hnear hall
+  exact ⟨w, fun x _ ↦ hw x, fun x hx z hz ↦ by
+    simpa using hnear x hx _ (Set.mem_image_of_mem _ hz), fun y ↦ by simpa using hall y⟩
 
 end RescaledUnitaryCharts
 
