@@ -8,9 +8,8 @@ module
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 public import TauCeti.Geometry.Manifold.DifferentialForm.Pullback.Family
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.IntegrationByParts
-import SymplecticGeometry.Geometry.Manifold.IsManifold.Basic
+import SymplecticGeometry.Geometry.Manifold.MFDeriv.Basic
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.Prod
-import TauCeti.Geometry.Manifold.MFDeriv.Prod
 
 /-!
 # Continuity of slice pullbacks in the parameter
@@ -98,10 +97,7 @@ theorem IsSmoothForm.continuous_apply_mfderiv_prod (hφ : IsSmoothForm I' 0 φ)
   have hd := (hasDerivAt_id' (0 : ℝ)).add_const s
   have hs : (fun t : ℝ ↦ t + s) 0 = s := zero_add s
   have hΨs := (hΨ (s, x)).mdifferentiableAt one_ne_zero
-  -- `Ψ` is `Function.uncurry (Function.curry Ψ)` by definition.
-  have hS : mfderiv (𝓘(ℝ, ℝ).prod I) I' Ψ (s, x) (0, v) = mfderiv I I' (fun u ↦ Ψ (s, u)) x v :=
-    hΨs.mfderiv_uncurry_apply_zero_mk (f := Function.curry Ψ) v
-  rw [← hS]
+  rw [← hΨs.mfderiv_apply_zero_mk v]
   -- The slice at `s` of `Ψ ∘ T` is `Ψ ∘ Prod.map (· + s) id` by the definitions of `Function.comp`
   -- and `Prod.map`; the chain rule `HasDerivAt.mfderiv_comp_prodMap_id_apply` needs that form.
   rw [show (fun x' : ℝ × M ↦ (Ψ ∘ fun p : (ℝ × M) × ℝ ↦ (p.1.1 + p.2, p.1.2)) (x', s)) =
@@ -132,15 +128,13 @@ theorem IsSmoothForm.intervalIntegral_apply_mfderiv_prod_comp_prodMap (hφ : IsS
   have hΨt : MDifferentiableAt (𝓘(ℝ, ℝ).prod I) I' Ψ (g t, x) :=
     (hΨ _).mdifferentiableAt one_ne_zero
   have hd (c : ℝ × E) : mfderiv (𝓘(ℝ, ℝ).prod I) I' Ψ' (t, x) c =
-      mfderiv (𝓘(ℝ, ℝ).prod I) I' (Ψ ∘ Prod.map g id) (t, x) c := by
-    rw [hev.mfderiv_eq]
-    exact tangentSpaceCast_apply _ _ _
+      mfderiv (𝓘(ℝ, ℝ).prod I) I' (Ψ ∘ Prod.map g id) (t, x) c :=
+    hev.mfderiv_apply_eq c
   -- Near `x`, the slice `Ψ' (t, ·)` agrees with the slice `Ψ (g t, ·)`.
   have hs : mfderiv I I' (fun u ↦ Ψ' (t, u)) x v = mfderiv I I' (fun u ↦ Ψ (g t, u)) x v := by
     have hs' : (fun u ↦ Ψ' (t, u)) =ᶠ[𝓝 x] fun u ↦ Ψ (g t, u) :=
       ((continuous_const.prodMk continuous_id).tendsto x).eventually hev
-    rw [hs'.mfderiv_eq]
-    exact tangentSpaceCast_apply _ _ _
+    exact hs'.mfderiv_apply_eq v
   rw [hd, hs, (hg' t).mfderiv_comp_prodMap_id_apply rfl hΨt, mul_one,
     Function.comp_apply, hev.eq_of_nhds]
   generalize mfderiv (𝓘(ℝ, ℝ).prod I) I' Ψ (g t, x) = L
