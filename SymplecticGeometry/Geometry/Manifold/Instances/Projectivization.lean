@@ -45,13 +45,6 @@ the product of two standard affine charts, which is a chart of the product manif
   `Projectivization.hasMFDerivAt_comp_affineChart_prodMap`: on a product of two projective
   spaces, the product of two standard affine charts is `C^r` with bijective differential on the
   product of the affine opens, and the chain rule for a function read in it.
-* `Projectivization.contMDiff_affineChart_symm_real` and
-  `Projectivization.contMDiffAt_real_of_eventually_eq_mk`: over a normed `ℝ`-algebra `𝕜`, for
-  the real structure `𝓘(ℝ, Fin n → 𝕜)` of projective space, the inverse affine charts are `C^r`,
-  and a map from a real manifold given near a point by `C^r` nonzero homogeneous coordinates is
-  `C^r` there. These are Tau Ceti's `Projectivization.contMDiff_affineChart_symm` and
-  `Projectivization.contMDiffAt_of_eventually_eq_mk`, whose proofs they follow, for a real model
-  on the source and on projective space.
 
 ## References
 
@@ -61,7 +54,7 @@ the product of two standard affine charts, which is a chart of the product manif
 
 public section
 
-open scoped ContDiff LinearAlgebra.Projectivization Manifold Topology
+open scoped ContDiff LinearAlgebra.Projectivization Manifold
 
 namespace Projectivization
 
@@ -214,42 +207,6 @@ theorem hasMFDerivAt_comp_affineChart_prodMap {F : Type*} [NormedAddCommGroup F]
     ((contMDiffAt_affineChart_prodMap hi hj 1).mdifferentiableAt one_ne_zero).hasMFDerivAt
 
 end Prod
-
-section Real
-
-variable {𝕜 : Type*} [NontriviallyNormedField 𝕜] [NormedAlgebra ℝ 𝕜]
-
-/-- Over a normed `ℝ`-algebra `𝕜`, the inverse `z ↦ [Fin.insertNth i 1 z]` of each standard
-affine chart is a `C^r` map for the real structure `𝓘(ℝ, Fin n → 𝕜)` of projective space. -/
-theorem contMDiff_affineChart_symm_real (i : Fin (n + 1)) (r : ℕ∞ω) :
-    ContMDiff 𝓘(ℝ, Fin n → 𝕜) 𝓘(ℝ, Fin n → 𝕜) r (affineChart (K := 𝕜) i).symm := by
-  rw [← contMDiffOn_univ]
-  simpa using contMDiffOn_symm_of_mem_maximalAtlas
-    (affineOpenPartialHomeomorph_mem_maximalAtlas (I := 𝓘(ℝ, Fin n → 𝕜)) (r := r) i)
-
-/-- Over a normed `ℝ`-algebra `𝕜`, a map from a real manifold to projective space which near
-`x` sends `y` to the line `[F y]` spanned by nonzero homogeneous coordinates `F y`, `C^r` at `x`,
-is `C^r` at `x` for the real structure `𝓘(ℝ, Fin n → 𝕜)` of projective space. -/
-theorem contMDiffAt_real_of_eventually_eq_mk {E H M : Type*} [NormedAddCommGroup E]
-    [NormedSpace ℝ E] [TopologicalSpace H] {I : ModelWithCorners ℝ E H} [TopologicalSpace M]
-    [ChartedSpace H M] {f : M → ℙ 𝕜 (Fin (n + 1) → 𝕜)} {F : M → Fin (n + 1) → 𝕜} {x : M}
-    {r : ℕ∞ω} (hF : ContMDiffAt I 𝓘(ℝ, Fin (n + 1) → 𝕜) r F x)
-    (hf : ∀ᶠ y in 𝓝 x, ∃ hy : F y ≠ 0, f y = mk 𝕜 (F y) hy) :
-    ContMDiffAt I 𝓘(ℝ, Fin n → 𝕜) r f x := by
-  obtain ⟨j, hj⟩ := Function.ne_iff.mp hf.self_of_nhds.1
-  have hratio : ContDiffAt ℝ r (fun v : Fin (n + 1) → 𝕜 ↦ fun k ↦ v (j.succAbove k) / v j)
-      (F x) := by
-    simpa only [div_eq_mul_inv, Pi.inv_apply] using contDiffAt_pi.2 fun k ↦
-      (contDiffAt_apply ℝ (fun _ ↦ 𝕜) _ _).mul ((contDiffAt_apply ℝ (fun _ ↦ 𝕜) _ _).inv hj)
-  have hj' : ∀ᶠ y in 𝓝 x, F y j ≠ 0 :=
-    ((continuous_apply j).continuousAt.comp hF.continuousAt).eventually_ne hj
-  refine ((contMDiff_affineChart_symm_real j r).contMDiffAt.comp x
-    (hratio.comp_contMDiffAt hF)).congr_of_eventuallyEq ?_
-  filter_upwards [hf, hj'] with y ⟨hy, hfy⟩ hyj
-  rw [Function.comp_apply, hfy, affineChart_symm_apply, eq_comm, mk_eq_mk_iff']
-  exact ⟨(F y j)⁻¹, (Fin.insertNth_one_div_eq_inv_smul j (F y) hyj).symm⟩
-
-end Real
 
 end Projectivization
 
