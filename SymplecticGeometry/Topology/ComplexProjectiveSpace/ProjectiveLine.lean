@@ -337,8 +337,7 @@ theorem annulusDeformation_zero
     (w : ↥(Prod.snd ⁻¹' innerDisc ∩ Prod.snd ⁻¹' outerDisc : Set (X × ℙ ℂ (Fin 2 → ℂ)))) :
     annulusDeformation X ⟨(w.val, 0), w.property⟩ = w :=
   Subtype.ext <| Prod.ext (by simp [coe_annulusDeformation_apply]) <| by
-    simpa [coe_annulusDeformation_apply] using
-      affineChart_symm_affineChart (innerDisc_subset_affineOpen w.property.1)
+    simp [coe_annulusDeformation_apply, innerDisc_subset_affineOpen w.property.1]
 
 /-- At time `1`, the radial deformation of the annulus is the radial retraction `clutchingMap`
 onto `X × Circle`, followed by the inclusion of `X × Circle` in the product with the annulus. -/

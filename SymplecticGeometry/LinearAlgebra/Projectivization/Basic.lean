@@ -39,6 +39,8 @@ For a linear form `φ` on a vector space `V` over a field `K`, every point `x` o
 * `Projectivization.affineOpen_injective`: distinct indices give distinct standard affine opens.
 * `Projectivization.affineChart_symm_affineChart`: on the standard affine open `U_i`, the inverse
   of the standard affine chart at `i` is a left inverse of the chart.
+* `Projectivization.mk_insertNth_one_affineChart`: the same in `simp`-normal form: on `U_i`, the
+  line through `Fin.insertNth i 1 (affineChart i x)` is `x`.
 * `Projectivization.affineChart_symm_injective`: the inverse of the standard affine chart is
   injective.
 * `Projectivization.insertNth_one_affineChart_eq_normalizedRep`: on the standard affine open
@@ -153,6 +155,16 @@ chart: it sends the affine coordinates of `x` back to `x`. -/
 theorem affineChart_symm_affineChart {n : ℕ} {i : Fin (n + 1)} {x : ℙ K (Fin (n + 1) → K)}
     (hx : x ∈ affineOpen i) : (affineChart i).symm (affineChart i x) = x :=
   (affineChart i).left_inv (by rwa [affineChart_source])
+
+/-- On the standard affine open `U_i`, the line through the homogeneous coordinates `[1 : z]`, with
+`1` in position `i` and `z` the affine coordinates of `x`, is `x`. This is
+`affineChart_symm_affineChart` with its left side in `simp`-normal form. -/
+@[simp]
+theorem mk_insertNth_one_affineChart {n : ℕ} {i : Fin (n + 1)} {x : ℙ K (Fin (n + 1) → K)}
+    (hx : x ∈ affineOpen i) :
+    mk K (Fin.insertNth (α := fun _ ↦ K) i 1 (affineChart i x))
+      (Fin.insertNth_one_ne_zero i _) = x := by
+  simpa using affineChart_symm_affineChart hx
 
 /-- The inverse of the standard affine chart at `i` is injective, since its target is all of
 `Fin n → K`. -/

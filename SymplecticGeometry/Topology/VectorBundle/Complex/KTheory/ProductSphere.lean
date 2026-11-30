@@ -209,8 +209,7 @@ theorem nonempty_pullback_subtypeVal_iso_of_subset_affineOpen {i : Fin 2}
           ((continuous_snd.comp continuous_subtypeVal).subtype_mk fun w ↦ w.property))⟩
   have hk : (affineChartMap X i).comp k = ContinuousMap.subtypeVal (Prod.snd ⁻¹' S) :=
     ContinuousMap.ext fun w ↦ Prod.ext (by simp [affineChartMap_apply, k])
-      (by simpa [affineChartMap_apply, k] using
-        affineChart_symm_affineChart (hS w.property))
+      (by simp [affineChartMap_apply, k, hS w.property])
   obtain ⟨e⟩ := F.nonempty_pullback_affineChartMap_iso i
   refine ⟨eqToIso ?_ ≪≫ (pullbackFunctor k).mapIso e ≪≫ eqToIso ?_⟩
   · rw [pullbackFunctor_obj, pullback_comp, hk]

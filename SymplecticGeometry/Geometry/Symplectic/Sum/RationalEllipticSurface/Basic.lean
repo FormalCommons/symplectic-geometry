@@ -955,8 +955,8 @@ private theorem exists_chart_of_mem_baseLocus {p : ℙ ℂ (Fin 3 → ℂ)} (hp 
     simp only [Pi.zero_apply]
   refine ⟨Φ, mem_complexProjectiveZeroLocusSliceChart_source _ _ _ _, (hzero hi).1 hp,
     fun x hx ↦ hzero (hsrc hx), fun x hx w hw ↦ ?_⟩
-  conv_lhs => rw [← Projectivization.affineChart_symm_affineChart (hsrc hx),
-    Projectivization.affineChart_symm_apply, mk_mem_rationalEllipticSurface_iff]
+  conv_lhs => rw [← Projectivization.mk_insertNth_one_affineChart (hsrc hx),
+    mk_mem_rationalEllipticSurface_iff]
   simp only [hΦ, eval_dehomogenize]
   simp
 
