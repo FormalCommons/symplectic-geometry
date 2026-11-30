@@ -315,7 +315,8 @@ theorem le_quotientDelTransversalityQuantity_swap [I.Boundaryless] [DecidableEq 
   set a := (c / b) ^ 2
   obtain ⟨C, hC, hCθ⟩ :=
     exists_div_le_maxNormInvRightInverseNorm_smul_add_smulRight (𝕜' := ℂ) (E := StdSpace ι)
-      (F := EuclideanSpace ℂ ι) (complexToRealEuclideanIsometry ι).toLinearEquiv.finrank_eq.symm
+      (F := EuclideanSpace ℂ ι)
+      (finrank_euclideanSpace_sum_self_eq_finrank_euclideanSpace_complex ι)
       (by positivity : 0 < a) K
   refine ⟨C, hC, fun {k} hk y s hs₁ hs₂ hB₁ hB₂ hc₁ hc₂ θ hθ ↦ ?_⟩
   rw [quotientDelTransversalityQuantity_def] at hθ ⊢

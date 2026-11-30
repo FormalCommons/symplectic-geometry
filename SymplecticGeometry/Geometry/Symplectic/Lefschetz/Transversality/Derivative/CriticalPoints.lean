@@ -91,10 +91,11 @@ every point where `∂̄` dominates: the counterparts for the pencil quotient of
   `η' / 2 * ‖v‖ ≤ ‖fderiv ℝ u 0 v‖`, since the antilinear part is `O(k^(-1/2))`
   (`TauCeti.sub_mul_norm_le_norm_apply_of_complexLinearPartContinuousLinearMap`).
 * `IsUniformlyTransverseQuotientDel.exists_eventually_delFunction_chart_symm_eq_zero`: the
-  quantitative inverse function theorem
-  (`SymplecticGeometry.exists_pos_forall_exists_mem_closedBall_eq_zero_of_finrank_eq`) applied
-  with the lower bound and the Lipschitz estimate. There is `r > 0` such that for `k` large, at
-  every `y` with `η ≤ ‖s k y‖ ≤ 2 * ‖(s k y).1‖` where `κ * ‖∂f y‖ ≤ ‖∂̄f y‖` and
+  quantitative inverse function theorem, applied with the lower bound and the Lipschitz estimate
+  in the form
+  `SymplecticGeometry.exists_pos_forall_exists_mem_closedBall_of_eq_zero_iff_of_finrank_eq`.
+  There is `r > 0` such that for `k` large, at every `y` with `η ≤ ‖s k y‖ ≤ 2 * ‖(s k y).1‖`
+  where `κ * ‖∂f y‖ ≤ ‖∂̄f y‖` and
   `‖u 0‖ ≤ η' / 2 * r / 2`, `∂f` vanishes at the image under the inverse chart of a unique point
   `z` of the closed ball of radius `r`, with `‖z‖ ≤ 2 * (η' / 2)⁻¹ * ‖u 0‖`;
   `quotientDelReading_eq_zero_iff` carries the zeros of `u` to those of `∂f`. This follows the
@@ -820,10 +821,10 @@ theorem IsUniformlyTransverseQuotientDel.exists_eventually_delFunction_chart_sym
   obtain ⟨R, hR, c, hc, hcL⟩ :=
     IsAsymptoticallyHolomorphic.exists_norm_fderiv_quotientDelReading_sub_le D hg hJ hα hρ₀
       (half_pos hη) hs₀ hs₁
-  have hEF : Module.finrank ℝ (StdSpace ι) = Module.finrank ℝ (EuclideanSpace ℂ ι) :=
-    (complexToRealEuclideanIsometry ι).toLinearEquiv.finrank_eq.symm
-  obtain ⟨r, hr, hrR, hball⟩ := exists_pos_forall_exists_mem_closedBall_eq_zero_of_finrank_eq hEF
-    (lt_min hR one_pos) hc.le (half_pos hη')
+  obtain ⟨r, hr, hrR, hball⟩ :=
+    exists_pos_forall_exists_mem_closedBall_of_eq_zero_iff_of_finrank_eq
+      (finrank_euclideanSpace_sum_self_eq_finrank_euclideanSpace_complex ι) (lt_min hR one_pos)
+      hc.le (half_pos hη')
   refine ⟨r, hr, ?_⟩
   filter_upwards [hcL,
     IsUniformlyTransverseQuotientDel.eventually_mul_norm_le_norm_fderiv_quotientDelReading D hg
@@ -832,23 +833,13 @@ theorem IsUniformlyTransverseQuotientDel.exists_eventually_delFunction_chart_sym
   have hy₀ : η / 2 ≤ ‖(s k y).1‖ := by linarith
   have hrR' : Metric.closedBall (0 : StdSpace ι) (min R 1) ⊆ Metric.closedBall 0 R :=
     Metric.closedBall_subset_closedBall (min_le_left _ _)
+  refine hball _ 0 _ (hDk y hy hy₁ hd) (fun z hz ↦ (hLk y hy₀ z (hrR' hz)).1)
+    (fun z hz ↦ by simpa only [sub_zero] using (hLk y hy₀ z (hrR' hz)).2) h0 fun z hz ↦ ?_
   -- On the ball of radius `r`, the zeros of the reading are the zeros of `∂` of the quotient.
-  have hzero (z : StdSpace ι) (hz : z ∈ Metric.closedBall (0 : StdSpace ι) r) :
-      D.quotientDelReading k y (s k) z = 0 ↔
-        J.delFunction (pencilQuotient k (s k)) ((D.chart k y).symm z) = 0 := by
-    have hz2 : ‖z‖ ≤ 2 := by
-      linarith [mem_closedBall_zero_iff.1 hz, hrR.trans (min_le_right R 1)]
-    exact D.quotientDelReading_eq_zero_iff
-      (D.ball_subset_target hJk.1 y (hJk.2 y hz2).1) (hJk.2 y hz2).2
-  obtain ⟨z, hz, hz0, huniq⟩ := hball _ 0 (hDk y hy hy₁ hd)
-    (fun z hz ↦ (hLk y hy₀ z (hrR' hz)).1)
-    (fun z hz ↦ by simpa only [sub_zero] using (hLk y hy₀ z (hrR' hz)).2) h0
-  have hzr : z ∈ Metric.closedBall (0 : StdSpace ι) r := by
-    refine Metric.closedBall_subset_closedBall ?_ hz
-    calc 2 * (η' / 2)⁻¹ * ‖D.quotientDelReading k y (s k) 0‖
-        ≤ 2 * (η' / 2)⁻¹ * (η' / 2 * r / 2) := by gcongr
-      _ = r := by field_simp
-  exact ⟨z, hz, (hzero z hzr).1 hz0, fun w hw hw0 ↦ huniq w hw ((hzero w hw).2 hw0)⟩
+  have hz2 : ‖z‖ ≤ 2 := by
+    linarith [mem_closedBall_zero_iff.1 hz, hrR.trans (min_le_right R 1)]
+  exact D.quotientDelReading_eq_zero_iff
+    (D.ball_subset_target hJk.1 y (hJk.2 y hz2).1) (hJk.2 y hz2).2
 
 end RescaledUnitaryCharts
 
