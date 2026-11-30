@@ -10,10 +10,12 @@ public import Mathlib.Analysis.Calculus.Deriv.Basic
 import Mathlib.Analysis.Calculus.ContDiff.Deriv
 import Mathlib.Analysis.Calculus.ContDiff.Operations
 import Mathlib.Analysis.Calculus.Deriv.Add
+import Mathlib.Analysis.Calculus.Deriv.MeanValue
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 import Mathlib.Topology.MetricSpace.Thickening
 import SymplecticGeometry.Analysis.Calculus.BumpFunction.FiniteDimension
 import SymplecticGeometry.Analysis.Calculus.BumpFunction.Thickening
+import SymplecticGeometry.Analysis.Calculus.InverseFunctionTheorem.ContDiff
 import SymplecticGeometry.Topology.MetricSpace.Thickening
 
 /-!
@@ -29,6 +31,14 @@ set, and `ρ` is a smooth cut-off with values in `[0, 1]`, equal to `1` near `Ic
 supported in `K`, from `SymplecticGeometry.exists_contDiff_cutoff_cthickening`. The
 integrand is a convex combination of `g' > 0` and `1` where `ρ ≠ 0`, and is `1` elsewhere, so it
 is positive; near `Icc a b` it is `g'`, so there `F = g` by the fundamental theorem of calculus.
+
+`ContDiffOn.exists_contDiff_deriv_pos_comp_eq`: if `h` and `k` are smooth with positive
+derivative on `Ioo c d`, then on each `Icc a b` inside it `k = F ∘ h` for a smooth `F : ℝ → ℝ`
+with positive derivative everywhere. The inverse `h⁻¹ = Function.invFunOn h (Ioo c d)` is a
+local left inverse of `h`, so by `ContDiffAt.invFunOn_of_injOn` it is smooth at each `h x`, with
+derivative `(h' x)⁻¹` there. By the chain rule `k ∘ h⁻¹` is then smooth at `h x`, with
+derivative `k' x / h' x > 0`. By the intermediate value theorem this holds on an open interval
+around `Icc (h a) (h b)`, and the first result extends `k ∘ h⁻¹` from there.
 
 ## References
 
@@ -95,3 +105,58 @@ theorem ContDiffOn.exists_contDiff_deriv_pos_eventuallyEq_nhdsSet_Icc {f : ℝ �
     isOpen_Ioo.mem_nhdsSet.2 fun x hx ↦ ⟨by linarith [hx.1], by linarith [hx.2]⟩
   have hK : Icc a b ⊆ K := Icc_subset_Icc (by linarith) (by linarith)
   exact EventuallyEq.trans (eventually_of_mem hIoo hFg) (hgf.filter_mono (nhdsSet_mono hK))
+
+/-- Let `h` and `k` be real functions that are smooth with positive derivative on `Ioo c d`, and
+let `c < a` and `b < d`. Then `k` is a smooth increasing function of `h` on `Icc a b`: there is
+a smooth `F : ℝ → ℝ` whose derivative is positive everywhere such that `F (h x) = k x` for
+`x ∈ Icc a b`. -/
+theorem ContDiffOn.exists_contDiff_deriv_pos_comp_eq {h k : ℝ → ℝ} {c d a b : ℝ}
+    (hh : ContDiffOn ℝ ∞ h (Ioo c d)) (hh' : ∀ x ∈ Ioo c d, 0 < deriv h x)
+    (hk : ContDiffOn ℝ ∞ k (Ioo c d)) (hk' : ∀ x ∈ Ioo c d, 0 < deriv k x)
+    (hca : c < a) (hbd : b < d) :
+    ∃ F : ℝ → ℝ, ContDiff ℝ ∞ F ∧ (∀ x, 0 < deriv F x) ∧ ∀ x ∈ Icc a b, F (h x) = k x := by
+  rcases lt_or_ge b a with hba | hab
+  · exact ⟨id, contDiff_id, fun x ↦ by simp, fun x hx ↦ absurd (hx.1.trans hx.2) hba.not_ge⟩
+  set D := Ioo c d
+  have hmono : StrictMonoOn h D :=
+    strictMonoOn_of_deriv_pos (convex_Ioo c d) hh.continuousOn (by rwa [interior_Ioo])
+  set g := Function.invFunOn h D
+  have hgh : ∀ x ∈ D, g (h x) = x := fun x hx ↦ hmono.injOn.leftInvOn_invFunOn hx
+  -- At each `h x`, `k ∘ g` is smooth with derivative `k' x / h' x > 0`.
+  have hloc : ∀ x ∈ D, ContDiffAt ℝ ∞ (k ∘ g) (h x) ∧ 0 < deriv (k ∘ g) (h x) := fun x hx ↦ by
+    have hD : D ∈ 𝓝 x := isOpen_Ioo.mem_nhds hx
+    have hhx := hh.contDiffAt hD
+    obtain ⟨hgc, hgd⟩ := hhx.invFunOn_of_injOn
+      ((hhx.differentiableAt (by simp)).hasDerivAt.hasFDerivAt_equiv (hh' x hx).ne') (by simp) hD
+      hmono.injOn
+    have hkx := hk.contDiffAt (isOpen_Ioo.mem_nhds hx)
+    rw [← hgh x hx] at hkx
+    refine ⟨hkx.comp _ hgc, ?_⟩
+    rw [((hkx.differentiableAt (by simp)).hasDerivAt.comp (h x) hgd.hasDerivAt).deriv, hgh x hx]
+    simpa using mul_pos (hk' x hx) (inv_pos.2 (hh' x hx))
+  -- `k ∘ g` is smooth with positive derivative on `Ioo (h a') (h b')`, around `Icc (h a) (h b)`.
+  obtain ⟨a', hca', ha'a⟩ := exists_between hca
+  obtain ⟨b', hbb', hb'd⟩ := exists_between hbd
+  have ha' : a' ∈ D := ⟨hca', by linarith⟩
+  have hb' : b' ∈ D := ⟨by linarith, hb'd⟩
+  have hsub : ∀ y ∈ Ioo (h a') (h b'), ∃ x ∈ D, h x = y := fun y hy ↦ by
+    obtain ⟨x, hx, rfl⟩ := intermediate_value_Ioo (by linarith) (hh.continuousOn.mono
+      (Icc_subset_Ioo ha'.1 hb'.2)) hy
+    exact ⟨x, ⟨ha'.1.trans hx.1, hx.2.trans hb'.2⟩, rfl⟩
+  have hD' : ∀ x ∈ Icc a b, x ∈ D := fun x hx ↦ ⟨by linarith [hx.1], by linarith [hx.2]⟩
+  obtain ⟨F, hF, hF', hFk⟩ := ContDiffOn.exists_contDiff_deriv_pos_eventuallyEq_nhdsSet_Icc
+    (f := k ∘ g) isOpen_Ioo (a := h a) (b := h b)
+    (Icc_subset_Ioo (hmono ha' (hD' a ⟨le_rfl, hab⟩) (by linarith))
+      (hmono (hD' b ⟨hab, le_rfl⟩) hb' (by linarith)))
+    (fun y hy ↦ by
+      obtain ⟨x, hx, rfl⟩ := hsub y hy
+      exact (hloc x hx).1.contDiffWithinAt)
+    (fun y hy ↦ by
+      obtain ⟨x, hx, rfl⟩ := hsub y hy
+      exact (hloc x hx).2)
+  refine ⟨F, hF, hF', fun x hx ↦ ?_⟩
+  have hx' : h x ∈ Icc (h a) (h b) :=
+    ⟨hmono.monotoneOn (hD' a ⟨le_rfl, hx.1.trans hx.2⟩) (hD' x hx) hx.1,
+      hmono.monotoneOn (hD' x hx) (hD' b ⟨hx.1.trans hx.2, le_rfl⟩) hx.2⟩
+  rw [(eventually_nhdsSet_iff_forall.1 hFk _ hx').self_of_nhds, Function.comp_apply,
+    hgh x (hD' x hx)]
