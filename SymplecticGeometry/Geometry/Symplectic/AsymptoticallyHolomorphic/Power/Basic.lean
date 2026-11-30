@@ -110,6 +110,7 @@ structures of the bundle by `example`s.
 * `SymplecticGeometry.PowerBundle.mk_one_ne_zero`: `[p, 1] ≠ 0`.
 * `SymplecticGeometry.PowerBundle.finrank_eq_one`: the fibres are complex lines.
 * `SymplecticGeometry.PowerBundle.finrank_real_eq_two`: the fibres have real dimension two.
+* `SymplecticGeometry.PowerBundle.frameEquiv_smul_mk_one`: `frameEquiv p₀ v • [p₀, 1] = v`.
 * `SymplecticGeometry.PowerBundle.mk_eq_smul_mk`: `[p, x] = (g ^ k * x) • [p₀, 1]` for `p = p₀ · g`.
 * `SymplecticGeometry.PowerModel.finrank_real_eq_two`: the model fibre has real dimension two.
 * `SymplecticGeometry.PowerBundle.contMDiffVectorBundle`: for a smooth principal bundle, a smooth
@@ -340,6 +341,14 @@ theorem frameEquiv_symm_apply {b : B} (p : P b) (w : ℂ) :
     (frameEquiv (k := k) p).symm w = AssociatedBundle.mk Circle p (PowerModel.toComplex.symm w) :=
   (frameEquiv p).injective <| by simp
 
+/-- Every vector `v` of the fibre of `PowerBundle P k` at `b` is the multiple of the unit vector
+`[p₀, 1]` by its coordinate `frameEquiv p₀ v` in that frame, for any point `p₀` of the fibre of
+`P` at `b`. -/
+theorem frameEquiv_smul_mk_one {b : B} (p₀ : P b) (v : PowerBundle P k b) :
+    (frameEquiv p₀ v • AssociatedBundle.mk Circle p₀ (PowerModel.toComplex.symm 1) :
+      PowerBundle P k b) = v :=
+  (frameEquiv p₀).injective <| by simp
+
 /-- The coordinates of a pair of vectors of the fibre of `PowerBundle P k` at `b` in the unitary
 frame `[p, 1]`: the real linear isometry onto `ℂ × ℂ`, both with the norm of the larger
 component, that applies `SymplecticGeometry.PowerBundle.frameEquiv p` to each component. -/
@@ -365,8 +374,8 @@ by `p₀`, so that `p = p₀ · g`. -/
 theorem mk_eq_smul_mk {b : B} (p₀ p : P b) (x : PowerModel k) :
     AssociatedBundle.mk Circle p x =
       (((PrincipalBundle.division Circle p₀ p : ℂ) ^ k * PowerModel.toComplex x) •
-        AssociatedBundle.mk Circle p₀ (PowerModel.toComplex.symm 1) : PowerBundle P k b) :=
-  (frameEquiv p₀).injective <| by simp [frameEquiv_apply_mk]
+        AssociatedBundle.mk Circle p₀ (PowerModel.toComplex.symm 1) : PowerBundle P k b) := by
+  rw [← frameEquiv_apply_mk, frameEquiv_smul_mk_one]
 
 /-! The vector bundle and metric structures of Tau Ceti apply. -/
 

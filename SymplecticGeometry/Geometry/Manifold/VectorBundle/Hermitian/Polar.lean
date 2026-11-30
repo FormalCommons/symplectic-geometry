@@ -154,14 +154,7 @@ def sphereScalePartialDiffeomorph :
     rw [sphereScale_homeomorph]
     refine Prod.ext (congrArg (ManifoldTotalSpace.homeomorph _ _)
       (TotalSpace.ext rfl (heq_of_eq ?_))) ?_
-    · refine Fiber.ext (LinearIsometryEquiv.ext fun w ↦ ?_)
-      have hφ : r • φ.frame 1 ≠ 0 :=
-        smul_ne_zero hr.ne' (φ.frame.map_ne_zero_iff.2 one_ne_zero)
-      rw [frame_normalizedFrame_apply hφ, norm_smul, LinearIsometryEquiv.norm_map,
-        norm_one, mul_one, Real.norm_of_nonneg hr.le, RCLike.real_smul_eq_coe_smul (K := ℂ),
-        smul_smul, map_eq_smul_map_one φ.frame w]
-      congr 1
-      exact div_mul_cancel₀ w (Complex.ofReal_ne_zero.2 hr.ne')
+    · rw [normalizedFrame_smul_of_pos hr, normalizedFrame_frame_one]
     · simp [norm_smul, abs_of_pos hr]
   right_inv' v hv := by
     rw [sphereScale_homeomorph]
