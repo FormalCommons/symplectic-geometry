@@ -193,8 +193,8 @@ theorem assembledCylinderLeaf_eq_sqrt_of_cylinderLeafData (hδ : 0 < δ) (hγδ 
       (by linarith [hr₀.1]) hR_q rfl _ ⟨hu'.1, huη⟩).le
   · -- Past `u₀ + η > u₀ + η / 2`, the radii are those of the data.
     have hm : -64 * δ ^ 2 + η / 2 < u := by linarith [hη.1]
-    rw [assembledCylinderLeaf_of_lt huη, cylinderCurve_cylinderBendRadius_of_lt w_Q c V Q P S hm,
-      cylinderProfile_def] at h ⊢
+    rw [assembledCylinderLeaf_of_lt huη, cylinderCurve_cylinderBendRadius_of_lt w_Q c V Q P S hm]
+      at h ⊢
     exact smoothedMin_max_leafOverR_eq_sqrt_of_cylinderLeafData_of_mem_Ioo hδ hγδ hχ₃ hχ₅ hχ₆
       hr₀ hr₀δ (by linarith) hu₃'v.le hvstd hψ₂ hψ₃ hψ₅ hψ₆ hkeep hht hM₁ hM₂ hM₃ hR_q hC_L
       hR_T hη.1 hw.2.1 hw_Q.1 hw_Q.2.1 hw_Q.2.2 hw_R.1 hw_R.2 hu.1 hu.2.1 (by linarith) hQge
