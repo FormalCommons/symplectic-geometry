@@ -271,9 +271,9 @@ theorem exists_shapeFoliation_cylinder {γ : ℝ} (hγ : 0 < γ) :
   have hu₁η : -64 * δ ^ 2 + η ≤ u₁ := by linarith [huB.1, hu₁.1]
   have hu₁V : u_V ≤ u₁ := by linarith [huB.1, hu₁.1]
   -- The curve and the leaf, written once.
-  let q : ℝ → ℝ → ℝ := cylinderCurve w_Q c V Q (fun u R ↦
-    P (R - cylinderBendRadius R₀ ψ (5 * δ / 4) a w_R (-64 * δ ^ 2 + η / 2) u) +
-    S (R - cylinderSlopeStepRadius R₀ ψ (5 * δ / 4) a w_R (-64 * δ ^ 2 + η / 2) C_L δ u))
+  let q : ℝ → ℝ → ℝ := cylinderCurve w_Q c V Q (cylinderProfile P S
+    (cylinderBendRadius R₀ ψ (5 * δ / 4) a w_R (-64 * δ ^ 2 + η / 2))
+    (cylinderSlopeStepRadius R₀ ψ (5 * δ / 4) a w_R (-64 * δ ^ 2 + η / 2) C_L δ))
   let ρ : ℝ → ℝ → ℝ := assembledCylinderLeaf w ψ δ (5 * δ / 4) u₃' (-64 * δ ^ 2 + η) w_Q c V Q P
     S (cylinderBendRadius R₀ ψ (5 * δ / 4) a w_R (-64 * δ ^ 2 + η / 2))
     (cylinderSlopeStepRadius R₀ ψ (5 * δ / 4) a w_R (-64 * δ ^ 2 + η / 2) C_L δ)
@@ -295,9 +295,7 @@ theorem exists_shapeFoliation_cylinder {γ : ℝ} (hγ : 0 < γ) :
     fun u hu R hR h ↦ ?_, ⟨u₁, hu₁.2, fun u hu R hR ↦ ?_⟩, ?_⟩
   · -- Smoothness, from that across the switch at `u₀ + η`.
     have hq : ContDiff ℝ ∞ fun p : ℝ × ℝ ↦ q p.1 p.2 :=
-      contDiff_cylinderCurve w_Q hcs hVs hQs
-        ((hPs.comp (contDiff_snd.sub (hRp.comp contDiff_fst))).add
-          (hSs.comp (contDiff_snd.sub (hRs.comp contDiff_fst))))
+      contDiff_cylinderCurve w_Q hcs hVs hQs (contDiff_cylinderProfile hPs hSs hRp hRs)
     refine (contDiffOn_assembledCylinderLeaf (u₀ := -64 * δ ^ 2) (u₂ := u₂) hδ
       (by linarith) hr₀.1 hR_q hη₀ (by linarith) (by linarith) (by linarith) hw_Q₀ hw_Qw hwδ
       hQs.continuous.continuousAt hQ0 hPm hP₀ ha₀ hPa (fun x hx ↦ hS0 hx) hS₀ hcη hVη

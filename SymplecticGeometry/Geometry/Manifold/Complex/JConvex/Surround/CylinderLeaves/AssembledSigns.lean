@@ -98,7 +98,7 @@ theorem deriv_assembledCylinderLeaf_nonneg_of_cylinderLeafData (hδ : 0 < δ)
       (cylinderSlopeStepRadius R₀ ψ (5 * δ / 4) a w_R (-64 * δ ^ 2 + η / 2) C_L δ) u) R := by
   rcases le_or_gt u (-64 * δ ^ 2 + η) with hu' | hu'
   · -- Up to `u₀ + η`, the lower form.
-    rw [assembledCylinderLeaf_eq_of_le hu', cylinderProfile_def]
+    rw [assembledCylinderLeaf_eq_of_le hu']
     exact deriv_smoothedMin_sqrt_sq_sub_div_eight_cylinderCurve_nonneg (by nlinarith [hη₃₂]) hR
       (hQ.differentiable (by simp)) (hP.differentiable (by simp)) (hS.differentiable (by simp))
       (monotone_of_deriv_eqOn_Iic_of_monotone_deriv (hQ.differentiable (by simp)) hQ0 hQ') hPm
@@ -163,9 +163,9 @@ theorem deriv_assembledCylinderLeaf_left_neg_of_cylinderLeafData {r₀ v : ℝ}
   have hRsm := monotone_cylinderSlopeStepRadius (C_L := C_L) (δ := δ) hRpm
   -- The lower form decreases in `u` up to `u₀ + η`.
   have hlow : u ≤ -64 * δ ^ 2 + η → deriv (fun u' ↦ smoothedMin w (√(R ^ 2 - u') / 8)
-      (cylinderCurve w_Q c V Q (fun u R ↦
-        P (R - cylinderBendRadius R₀ ψ (5 * δ / 4) a w_R (-64 * δ ^ 2 + η / 2) u) +
-        S (R - cylinderSlopeStepRadius R₀ ψ (5 * δ / 4) a w_R (-64 * δ ^ 2 + η / 2) C_L δ u)) u' R))
+      (cylinderCurve w_Q c V Q (cylinderProfile P S
+        (cylinderBendRadius R₀ ψ (5 * δ / 4) a w_R (-64 * δ ^ 2 + η / 2))
+        (cylinderSlopeStepRadius R₀ ψ (5 * δ / 4) a w_R (-64 * δ ^ 2 + η / 2) C_L δ)) u' R))
           u < 0 :=
     fun hu' ↦ deriv_smoothedMin_sqrt_sq_sub_div_eight_cylinderCurve_neg (by nlinarith [hη₃₂]) R
       (hP.differentiable (by simp)) (hS.differentiable (by simp)) hPm hSm
@@ -175,7 +175,7 @@ theorem deriv_assembledCylinderLeaf_left_neg_of_cylinderLeafData {r₀ v : ℝ}
   · -- Before the switch, the lower form.
     refine lt_of_eq_of_lt (EventuallyEq.deriv_eq ?_) (hlow hlt.le)
     filter_upwards [eventually_lt_nhds hlt] with u' hu'
-    rw [assembledCylinderLeaf_of_le hu'.le, cylinderProfile_def]
+    rw [assembledCylinderLeaf_of_le hu'.le]
   · -- At the switch, the curve or the lower form, pulled back along `u' ↦ (u', R)`.
     have hemb := (Continuous.prodMk_left R).tendsto' u (-64 * δ ^ 2 + η, R) (by rw [heq])
     rcases assembledCylinderLeaf_eventuallyEq_or (ψ := ψ) (rₐ := 5 * δ / 4)
@@ -187,8 +187,7 @@ theorem deriv_assembledCylinderLeaf_left_neg_of_cylinderLeafData {r₀ v : ℝ}
       (fun x hx ↦ isConvexShapeAt_of_cylinderLeafData hδ.le hχ hu₃'1 hψ₅ hkeep x (Or.inl hx))
       (fun u' hu' r hr ↦ by
         rw [hkeep u' hu'.2]; exact hvstd u' ⟨hu'.1.le, by linarith [hu'.2]⟩ r hr) R with h | h
-    · rw [← cylinderProfile_def P S] at h
-      refine lt_of_eq_of_lt (EventuallyEq.deriv_eq (hemb.eventually h))
+    · refine lt_of_eq_of_lt (EventuallyEq.deriv_eq (hemb.eventually h))
         (deriv_cylinderCurve_neg w_Q ((hV.differentiable (by simp)) u)
           (differentiableAt_cylinderProfile (hP.differentiable (by simp) _)
             (hS.differentiable (by simp) _) ((hRp.differentiable (by simp)) u)
