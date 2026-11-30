@@ -77,6 +77,9 @@ the connection term.
   `SymplecticGeometry.flatDel_const`: it vanishes on constant functions;
   `SymplecticGeometry.flatDel_congr_of_eventuallyEq`: its value at `z` depends only on the germ
   of `f` at `z`, and `SymplecticGeometry.flatDel_eventuallyEq` says the same of its germ.
+* `SymplecticGeometry.norm_flatDelWith_sub_flatDel_le`,
+  `SymplecticGeometry.norm_flatDbarWith_sub_flatDbar_le`: for a field `J'` of structures, the `∂`
+  and `∂̄` of `f` at `z` for `J'` are within `½ ‖df_z‖ ‖J' z - J₀‖` of the flat ones.
 * `SymplecticGeometry.conjWirtingerDeriv_comp_complexToRealEuclideanIsometry_apply`,
   `SymplecticGeometry.wirtingerDeriv_comp_complexToRealEuclideanIsometry_apply`: read through the
   real isometry `e = TauCeti.complexToRealEuclideanIsometry ι : ℂⁿ → StdSpace ι`, which carries
@@ -353,6 +356,28 @@ theorem flatDel_eq_zero_iff (f : StdSpace ι → ℂ) (z : StdSpace ι) :
 theorem flatDel_add_flatDbar (f : StdSpace ι → ℂ) (z : StdSpace ι) :
     flatDel f z + flatDbar f z = fderiv ℝ f z := by
   rw [flatDel_def, flatDbar_def, flatDelWith_add_flatDbarWith]
+
+/-- For a field `J'` of endomorphisms of `StdSpace ι`, the `∂` of `f` at `z` for `J'` is within
+`½ ‖df_z‖ ‖J' z - J₀‖` of the flat `∂` of `f` at `z`. -/
+theorem norm_flatDelWith_sub_flatDel_le (J' : StdSpace ι → StdSpace ι →L[ℝ] StdSpace ι)
+    (f : StdSpace ι → ℂ) (z : StdSpace ι) :
+    ‖flatDelWith J' f z - flatDel f z‖ ≤
+      2⁻¹ * (‖fderiv ℝ f z‖ * ‖J' z - stdComplexStructureCLM ι‖) := by
+  have h := norm_complexLinearPartContinuousLinearMap_sub_le (J' z) (stdComplexStructureCLM ι)
+    (J' := (Complex.smulIEquiv ℂ : ℂ →L[ℝ] ℂ)) (by simp) (fderiv ℝ f z)
+  rwa [← flatDelWith_def J', ← flatDel_eq] at h
+
+/-- For a field `J'` of endomorphisms of `StdSpace ι`, the `∂̄` of `f` at `z` for `J'` is within
+`½ ‖df_z‖ ‖J' z - J₀‖` of the flat `∂̄` of `f` at `z`. -/
+theorem norm_flatDbarWith_sub_flatDbar_le (J' : StdSpace ι → StdSpace ι →L[ℝ] StdSpace ι)
+    (f : StdSpace ι → ℂ) (z : StdSpace ι) :
+    ‖flatDbarWith J' f z - flatDbar f z‖ ≤
+      2⁻¹ * (‖fderiv ℝ f z‖ * ‖J' z - stdComplexStructureCLM ι‖) := by
+  have h : flatDbarWith J' f z - flatDbar f z = -(flatDelWith J' f z - flatDel f z) := by
+    rw [neg_sub, sub_eq_sub_iff_add_eq_add, add_comm, flatDelWith_add_flatDbarWith,
+      flatDel_add_flatDbar]
+  rw [h, norm_neg]
+  exact norm_flatDelWith_sub_flatDel_le J' f z
 
 /-- The flat `∂` commutes with complex scalars. -/
 @[simp]
