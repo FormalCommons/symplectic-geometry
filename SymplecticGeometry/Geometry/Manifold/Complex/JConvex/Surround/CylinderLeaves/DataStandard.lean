@@ -116,7 +116,6 @@ theorem smoothedMin_max_leafOverR_eq_sqrt_of_mem_Icc
     smoothedMin w (max δ (leafOverR ψ δ rₐ u₃' u R))
       (cylinderCurve w_Q c V Q (cylinderProfile P S R_p R_s) u R) =
         √(R ^ 2 - u) / 8 := by
-  rw [cylinderProfile_def] at h ⊢
   have hw : 0 < w := by linarith
   have hκ : (if u ≤ u₃' then δ else rₐ) ≤ rₐ := ite_le_of_le hδ
   have hconv' := forall_isConvexShapeAt_of_ite hδ hconv
@@ -183,7 +182,6 @@ theorem smoothedMin_max_leafOverR_eq_sqrt_of_eq {M₀ : ℝ}
     smoothedMin w (max δ (leafOverR ψ δ rₐ u₃' u R))
       (cylinderCurve w_Q c V Q (cylinderProfile P S R_p R_s) u R) =
         √(R ^ 2 - u) / 8 := by
-  rw [cylinderProfile_def] at h ⊢
   have hw : 0 < w := by linarith
   have hr₃ : rₐ < 3 * δ := by linarith
   have hrγ : rₐ < γ := by linarith
