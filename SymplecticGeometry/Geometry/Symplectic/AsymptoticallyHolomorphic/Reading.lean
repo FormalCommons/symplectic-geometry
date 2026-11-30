@@ -11,6 +11,7 @@ public import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.P
 public import SymplecticGeometry.Analysis.Calculus.IteratedFDeriv.JetNorm
 public import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.Power.Connection
 public import SymplecticGeometry.Geometry.Manifold.VectorBundle.CauchyRiemann.OneZeroPart
+import SymplecticGeometry.Analysis.InnerProductSpace.Basic
 import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.ChartTransition
 import TauCeti.Analysis.Calculus.ContDiff.Differentiable
 
@@ -25,7 +26,8 @@ unitary frame `[D.frame k x _, 1]` of that fibre. This is `D.reading k x s`, and
 `SymplecticGeometry.RescaledUnitaryCharts.apply_chart_symm_eq_mk` recovers `s` from it. The
 reading is complex linear in `s`. At each `z` it is the image of the value of `s` under the linear
 isometry `D.fibreEquiv k x z` of the fibre onto `ℂ` given by the frame; the reading is also the
-inner product of that value with the vector of coordinate `1`.
+inner product of the vector of coordinate `1` with that value (the inner product being
+conjugate-linear in its first argument).
 
 The `r`-jet norm `D.jetNorm k r s x` is the jet norm `SymplecticGeometry.jetNormAt ℝ r` of the
 reading at the centre `0` of the chart: the sum, over the orders `j ≤ r`, of the norms of the
@@ -178,13 +180,20 @@ theorem fibreEquiv_apply (k : ℕ) (x : M) (s : Π y, PowerBundle P k y) (z : St
     D.fibreEquiv k x z (s ((D.chart k x).symm z)) = D.reading k x s z := by
   rw [fibreEquiv_def, LinearIsometryEquiv.trans_apply, reading_def]
 
-/-- The coordinate of a vector of the fibre is its inner product with the vector of
-coordinate `1`. -/
+/-- The vector of coordinate `w` is the class of the frame and of `w`, seen in the model fibre
+`PowerModel k`. -/
+theorem fibreEquiv_symm_apply (k : ℕ) (x : M) (z : StdSpace ι) (w : ℂ) :
+    (D.fibreEquiv k x z).symm w =
+      AssociatedBundle.mk Circle (D.frame k x ((D.chart k x).symm z))
+        (PowerModel.toComplex.symm w) :=
+  (D.fibreEquiv k x z).injective <| by simp
+
+/-- The coordinate of a vector `v` of the fibre is the inner product of the vector of
+coordinate `1` with `v`, the inner product being conjugate-linear in its first argument. -/
 theorem inner_fibreEquiv_symm_one (k : ℕ) (x : M) (z : StdSpace ι)
     (v : PowerBundle P k ((D.chart k x).symm z)) :
-    inner ℂ ((D.fibreEquiv k x z).symm 1) v = D.fibreEquiv k x z v := by
-  rw [← (D.fibreEquiv k x z).inner_map_map, LinearIsometryEquiv.apply_symm_apply]
-  simp
+    inner ℂ ((D.fibreEquiv k x z).symm 1) v = D.fibreEquiv k x z v :=
+  (D.fibreEquiv k x z).inner_symm_one_left v
 
 /-- The reading of a section at `z` is the inner product of the vector of coordinate `1` with
 the value of the section at `(D.chart k x).symm z`. -/
