@@ -105,9 +105,9 @@ structures of the bundle by `example`s.
 ## Main results
 
 * `SymplecticGeometry.PowerBundle.mk_op_smul`: `[p · g, z] = (g : ℂ) ^ k • [p, z]`.
-* `SymplecticGeometry.PowerBundle.mk_eq_smul_mk`: `[p, x] = (g ^ k * x) • [p₀, 1]` for `p = p₀ · g`.
 * `SymplecticGeometry.PowerBundle.mk_one_ne_zero`: `[p, 1] ≠ 0`.
 * `SymplecticGeometry.PowerBundle.finrank_eq_one`: the fibres are complex lines.
+* `SymplecticGeometry.PowerBundle.mk_eq_smul_mk`: `[p, x] = (g ^ k * x) • [p₀, 1]` for `p = p₀ · g`.
 * `SymplecticGeometry.PowerModel.finrank_real_eq_two`: the model fibre has real dimension two.
 * `SymplecticGeometry.PowerBundle.contMDiffVectorBundle`: for a smooth principal bundle, a smooth
   vector bundle.
@@ -338,10 +338,8 @@ by `p₀`, so that `p = p₀ · g`. -/
 theorem mk_eq_smul_mk {b : B} (p₀ p : P b) (x : PowerModel k) :
     AssociatedBundle.mk Circle p x =
       (((PrincipalBundle.division Circle p₀ p : ℂ) ^ k * PowerModel.toComplex x) •
-        AssociatedBundle.mk Circle p₀ (PowerModel.toComplex.symm 1) : PowerBundle P k b) := by
-  -- Both sides have the same coordinate in the frame `[p₀, 1]`.
-  rw [← frameEquiv_apply_mk p₀ p x, ← frameEquiv_symm_apply, ← _root_.map_smul,
-    smul_eq_mul, mul_one, LinearIsometryEquiv.symm_apply_apply]
+        AssociatedBundle.mk Circle p₀ (PowerModel.toComplex.symm 1) : PowerBundle P k b) :=
+  (frameEquiv p₀).injective <| by simp [frameEquiv_apply_mk]
 
 /-! The vector bundle and metric structures of Tau Ceti apply. -/
 
