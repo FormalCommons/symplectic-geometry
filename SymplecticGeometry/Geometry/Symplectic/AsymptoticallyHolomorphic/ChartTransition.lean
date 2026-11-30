@@ -756,8 +756,7 @@ theorem exists_forall_norm_fderiv_chartTransition_zero_le (hρ₀ : 0 < ρ₀) :
       ‖fderiv ℝ (D.chartTransition k x ((D.chart k x).symm z)) 0‖ ≤ √2 := by
   obtain ⟨ρ₁, hρ₁, hρ₁₀, hcmp⟩ := D.exists_forall_isComparisonRadius hρ₀
   refine ⟨ρ₁, hρ₁, hρ₁₀, fun {k} hk x z hz ↦ ?_⟩
-  have hzt : z ∈ (D.chart k x).target :=
-    (ball_subset_ball (by gcongr)).trans (D.ball_subset_target hk x) hz
+  have hzt : z ∈ (D.chart k x).target := D.ball_subset_target_of_le hk x (by gcongr) hz
   refine D.norm_fderiv_chartTransition_zero_le hk (hcmp hk x)
     ((D.chart k x).map_target hzt) ?_
   convert hz using 2

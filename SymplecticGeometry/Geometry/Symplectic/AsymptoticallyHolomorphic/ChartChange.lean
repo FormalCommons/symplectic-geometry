@@ -444,13 +444,14 @@ theorem exists_forall_jetNormAt_chartChange_chart_symm_le [T2Space M] [I.Boundar
   obtain ⟨C, hC, hB⟩ := D.exists_forall_jetNormAt_chartChange_le_of_norm_fderiv_le hJ hα r √2
   have h2C : C ≤ 2 ^ r * C := le_mul_of_one_le_left hC (one_le_pow₀ one_le_two)
   refine ⟨2 ^ r * C, by positivity, fun {k} hk x z hz ↦ ?_⟩
-  have hz₀ : z ∈ ball (0 : StdSpace ι) (ρ₀ * √k) := ball_subset_ball (by gcongr) hz
+  obtain ⟨-, hz₀, hzt⟩ :=
+    D.mem_ball_and_mem_chart_target_of_norm_lt hρ₁₀ hk x (mem_ball_zero_iff.1 hz)
   set y := (D.chart k x).symm z
   set d := rescaledDist I k x y
   have hτz : D.chartTransition k y x z = 0 := D.chartTransition_chart_symm_apply_self hk x z
   have hzW := D.mem_chartTransitionDomain_chart_symm hk x hz₀
   obtain ⟨he, hdτ, hcomp⟩ := hB hk hzW (D.norm_fderiv_chartTransition_chart_symm_le hk
-    (hcmp hk x) (D.ball_subset_target hk x hz₀) hz)
+    (hcmp hk x) hzt hz)
   rw [hτz, norm_zero, add_zero] at he
   rw [hτz, norm_zero, add_zero, one_pow] at hcomp
   refine ⟨hzW, hτz, ?_, hdτ.trans h2C, fun hg ↦
