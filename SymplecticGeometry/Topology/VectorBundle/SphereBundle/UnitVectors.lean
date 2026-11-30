@@ -78,11 +78,15 @@ noncomputable instance [TopologicalSpace (TotalSpace F V)] : TopologicalSpace (U
 
 variable {F V}
 
-/-- The vector of the total space underlying a unit vector. Its argument has type
-`UnitVectors F V`, so `p.val`, which dot notation reads as this projection, is type-correct at
-reducible transparency, and `simp` rewrites through it. -/
-@[expose] protected def val : UnitVectors F V → TotalSpace F V :=
+-- A projection whose argument has type `UnitVectors F V`: dot notation reads `p.val` as it, and
+-- `simp` can rewrite through that term without unfolding `UnitVectors` to its subtype.
+/-- The vector of the total space underlying a unit vector. -/
+protected def val : UnitVectors F V → TotalSpace F V :=
   Subtype.val
+
+/-- `UnitVectors.val` is the inclusion of the subtype of vectors of norm one. -/
+theorem val_def : (UnitVectors.val : UnitVectors F V → TotalSpace F V) = Subtype.val :=
+  (rfl)
 
 /-- The unit vector given by a vector `p` of the total space of norm one. -/
 def mk (p : TotalSpace F V) (hp : ‖p.snd‖ = 1) : UnitVectors F V :=

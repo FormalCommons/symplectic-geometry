@@ -121,11 +121,11 @@ theorem isContMDiff_unitVectors
   let : ChartedSpace (Fin (finrank ℝ (EB × F) - 1) → ℝ) (UnitVectors F V) :=
     sphereBundleChartedSpace (F := F) (V := V)
       (contMDiff_const (I := I) (c := (1 : ℝ))) (n := ∞) (by simp) fun _ ↦ one_pos
-  -- Tau Ceti's embedding of the subtype of unit vectors, read on `UnitVectors F V`, which
-  -- is that subtype by definition; the local chart instance above is the same atlas.
+  -- Tau Ceti's embedding of the subtype of unit vectors, read on `UnitVectors F V` through
+  -- `UnitVectors.val_def`; the local chart instance above is the same atlas.
   have hemb : Manifold.IsSmoothEmbedding 𝓘(ℝ, Fin (finrank ℝ (EB × F) - 1) → ℝ)
       (I.prod 𝓘(ℝ, F)) ∞ (fun p : UnitVectors F V ↦ p.val) :=
-    isSmoothEmbedding_coe_sphereBundle (F := F) (V := V)
+    UnitVectors.val_def (F := F) (V := V) ▸ isSmoothEmbedding_coe_sphereBundle (F := F) (V := V)
       (contMDiff_const (I := I) (c := (1 : ℝ))) (n := ∞) (by simp) fun _ ↦ one_pos
   have hval := hemb.contMDiff
   refine ⟨?_, ?_⟩
@@ -191,7 +191,7 @@ embedding (`TauCeti.isSmoothEmbedding_coe_sphereBundle`). -/
 theorem isSmoothEmbedding_val :
     Manifold.IsSmoothEmbedding 𝓘(ℝ, Fin (finrank ℝ (EB × F) - 1) → ℝ) (𝓘(ℝ, EB).prod 𝓘(ℝ, F)) ∞
       (fun p : UnitVectors F V ↦ p.val) :=
-  isSmoothEmbedding_coe_sphereBundle (F := F) (V := V)
+  val_def (F := F) (V := V) ▸ isSmoothEmbedding_coe_sphereBundle (F := F) (V := V)
     (contMDiff_const (I := 𝓘(ℝ, EB)) (c := (1 : ℝ))) (n := ∞) (by simp) fun _ ↦ one_pos
 
 /-- The inclusion of the unit vectors of a smooth Riemannian bundle in its total space is
