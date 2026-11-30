@@ -15,8 +15,8 @@ import SymplecticGeometry.Topology.ContinuousOn
 /-!
 # The glued family of leaves
 
-A step of `exists_shapeFoliation_cylinder` (`Surround/ModelHandle.lean`), which the book does not
-have. A family `χ ℓ`, `ℓ ∈ [-8 δ, 1]`, as given by `exists_convexShapeFamily_surround`
+A step of `exists_shapeFoliation_cylinder` (`Surround/ModelHandle/Basic.lean`), which the book does
+not have. A family `χ ℓ`, `ℓ ∈ [-8 δ, 1]`, as given by `exists_convexShapeFamily_surround`
 (`Surround/SurroundFamily.lean`), is relabelled by `u = ℓ * |ℓ|` (`CylinderLeaves/Relabel.lean`)
 and continued past `u = 1` by `leafContinuation (χ 1)` (`CylinderLeaves/Continuation.lean`). The
 result is `SymplecticGeometry.gluedLeafFamily χ`:

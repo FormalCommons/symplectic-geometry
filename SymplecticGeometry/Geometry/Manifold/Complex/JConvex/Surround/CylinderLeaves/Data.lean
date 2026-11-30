@@ -14,9 +14,9 @@ import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.CylinderLea
 /-!
 # The data of the cylinder leaves
 
-A step of `exists_shapeFoliation_cylinder` (`Surround/ModelHandle.lean`), which the book does not
-have. It puts the two choices of constants of `Surround/CylinderLeaves/` together: for `γ > 0` and
-every small `δ > 0`, the family, its smoothing `ψ` and the constants that come with them
+A step of `exists_shapeFoliation_cylinder` (`Surround/ModelHandle/Basic.lean`), which the book does
+not have. It puts the two choices of constants of `Surround/CylinderLeaves/` together: for `γ > 0`
+and every small `δ > 0`, the family, its smoothing `ψ` and the constants that come with them
 (`eventually_exists_smoothed_convexShapeFamily_surround`), followed by the widths, the radii
 `R_q = 8 (r₀ + 2 δ)`, `C_L = 6 R_q`, `R_T = 5 R_q` and the profiles of one real variable
 (`exists_cylinderLeafData`), the latter for the height `R_a u = ψ u (5 δ / 4)` of the bend.

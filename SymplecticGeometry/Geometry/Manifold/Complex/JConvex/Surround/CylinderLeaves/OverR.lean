@@ -19,8 +19,8 @@ import TauCeti.Analysis.Calculus.ContDiff.Prod
 /-!
 # The leaves near the cylinder over the radius `R`
 
-A step of `exists_shapeFoliation_cylinder` (`Surround/ModelHandle.lean`). Let `ψ` be a family of
-leaves `r ↦ ψ u r` that is smooth in `(u, r)` on `[u₀, u₂] × [r₁, ∞)` with `∂ψ/∂u > 0` there, as
+A step of `exists_shapeFoliation_cylinder` (`Surround/ModelHandle/Basic.lean`). Let `ψ` be a family
+of leaves `r ↦ ψ u r` that is smooth in `(u, r)` on `[u₀, u₂] × [r₁, ∞)` with `∂ψ/∂u > 0` there, as
 `exists_smoothed_gluedLeafFamily` (`CylinderLeaves/Smoothing.lean`) gives with `u₀ = -64 δ²`.
 At a radius `rₐ ≥ r₁`, the height `R_a u = ψ u rₐ` that the leaf `u` reaches there is then
 smooth and strictly increasing in `u` on `[u₀, u₂]`.

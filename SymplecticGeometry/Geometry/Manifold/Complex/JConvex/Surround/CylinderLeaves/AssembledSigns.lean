@@ -17,7 +17,7 @@ import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.CylinderLea
 /-!
 # The signs of the derivatives of the assembled cylinder leaves
 
-A step of `exists_shapeFoliation_cylinder` (`Surround/ModelHandle.lean`). Write `u₀ = -64 δ²`,
+A step of `exists_shapeFoliation_cylinder` (`Surround/ModelHandle/Basic.lean`). Write `u₀ = -64 δ²`,
 `rₐ = 5 δ / 4` and `m = u₀ + η / 2`, and take the data of `eventually_exists_cylinderLeafData`
 (`CylinderLeaves/Data.lean`). The bend radius is `R_p u = R₀ u` for `u ≤ m` and
 `R_p u = smoothedMax w_R (R₀ u) (ψ u rₐ - a)` beyond, the radius of the slope step is

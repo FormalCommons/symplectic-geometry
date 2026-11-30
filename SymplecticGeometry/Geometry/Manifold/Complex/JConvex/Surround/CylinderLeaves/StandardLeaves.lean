@@ -15,10 +15,11 @@ import SymplecticGeometry.Order.Basic
 /-!
 # The cylinder leaves are standard high up
 
-A step of `exists_shapeFoliation_cylinder` (`Surround/ModelHandle.lean`), for the leaves `u ≥ u_T`:
-at every height `R ≥ 0` with `64 γ ^ 2 + u ≤ R ^ 2`, the crossing of the leaf `u` has ended, and
-the leaf `ρ u R = smoothedMin w (ρ̂ u R) (q u R)` is the leaf over `R`, `ρ̂ u R = √(R ^ 2 - u) / 8`,
-which is at least `γ`. The notation is that of `CylinderLeaves/Crossing.lean`.
+A step of `exists_shapeFoliation_cylinder` (`Surround/ModelHandle/Basic.lean`), for the leaves
+`u ≥ u_T`: at every height `R ≥ 0` with `64 γ ^ 2 + u ≤ R ^ 2`, the crossing of the leaf `u` has
+ended, and the leaf `ρ u R = smoothedMin w (ρ̂ u R) (q u R)` is the leaf over `R`,
+`ρ̂ u R = √(R ^ 2 - u) / 8`, which is at least `γ`. The notation is that of
+`CylinderLeaves/Crossing.lean`.
 
 The leaf `ψ u` is standard from the radius `γ` on, `ψ u r = √(64 r ^ 2 + u)`, so it reaches the
 height `√(64 γ ^ 2 + u)` at `γ`:

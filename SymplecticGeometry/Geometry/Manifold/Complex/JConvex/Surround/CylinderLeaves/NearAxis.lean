@@ -19,9 +19,9 @@ import SymplecticGeometry.Analysis.SpecialFunctions.Sqrt
 /-!
 # The cylinder leaves near the axis
 
-A step of `exists_shapeFoliation_cylinder` (`Surround/ModelHandle.lean`): near the axis `s = 0`
-of the shape coordinates `(s, t) = (R², r²)`, the leaf of label `u` of the cylinder foliation is
-the graph `t = T u s` of
+A step of `exists_shapeFoliation_cylinder` (`Surround/ModelHandle/Basic.lean`): near the axis
+`s = 0` of the shape coordinates `(s, t) = (R², r²)`, the leaf of label `u` of the cylinder
+foliation is the graph `t = T u s` of
 
 `T u s = smoothedMin w (√(s - u) / 8) (c u) ^ 2`,
 

@@ -21,7 +21,7 @@ import SymplecticGeometry.Order.Monotone.Basic
 /-!
 # The standard clause of the cylinder leaves past `u₀ + η`, from the data
 
-A step of `exists_shapeFoliation_cylinder` (`Surround/ModelHandle.lean`). Write `u₀ = -64 δ²`,
+A step of `exists_shapeFoliation_cylinder` (`Surround/ModelHandle/Basic.lean`). Write `u₀ = -64 δ²`,
 `rₐ = 5 δ / 4`, `ψ̂ u = leafOverR ψ δ rₐ u₃' u` for the leaf over `R`
 (`CylinderLeaves/OverR.lean`), and let the bend radii be
 `R_p u = smoothedMax w_R (R₀ u) (ψ u rₐ - a)` and

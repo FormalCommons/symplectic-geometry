@@ -17,7 +17,7 @@ import SymplecticGeometry.Order.Monotone.Basic
 /-!
 # The cylinder leaves below their crossing
 
-A step of `exists_shapeFoliation_cylinder` (`Surround/ModelHandle.lean`), for the leaves `u`
+A step of `exists_shapeFoliation_cylinder` (`Surround/ModelHandle/Basic.lean`), for the leaves `u`
 past `u₀ + η`. There the curve `q = cylinderCurve w_Q c V Q P` (`CylinderLeaves/Curve.lean`) is
 built with the profile `P_u R = P (R - R_p u) + S (R - R_s u)` (`CylinderLeaves/Profile.lean`),
 where `R_p u = smoothedMax w_R (R₀ u) (R_a u - a)` and `R_a u = ψ u rₐ` is the height of the

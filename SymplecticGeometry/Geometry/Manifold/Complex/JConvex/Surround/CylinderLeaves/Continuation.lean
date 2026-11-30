@@ -15,8 +15,8 @@ import TauCeti.Analysis.Real.Sqrt
 /-!
 # The continuation of the top leaf past `u = 1`
 
-A step of `exists_shapeFoliation_cylinder` (`Surround/ModelHandle.lean`), which the book does not
-have. The family of leaves indexed by `u ≤ 1` ends with a top leaf `χ₁`, standard
+A step of `exists_shapeFoliation_cylinder` (`Surround/ModelHandle/Basic.lean`), which the book does
+not have. The family of leaves indexed by `u ≤ 1` ends with a top leaf `χ₁`, standard
 (`√(64 r² + 1)`) far out; it is continued to heights `u` past `1` by
 `SymplecticGeometry.leafContinuation`:
 

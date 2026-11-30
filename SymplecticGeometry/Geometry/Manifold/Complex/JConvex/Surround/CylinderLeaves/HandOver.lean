@@ -18,7 +18,7 @@ import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.CylinderLea
 /-!
 # The hand-over of the cylinder leaves
 
-A step of `exists_shapeFoliation_cylinder` (`Surround/ModelHandle.lean`), for the leaves `u`
+A step of `exists_shapeFoliation_cylinder` (`Surround/ModelHandle/Basic.lean`), for the leaves `u`
 with `u₀ + η < u ≤ u_T`. There the radius `R_p u = smoothedMax w_R (R₀ u) (R_a u - a)` of the
 profile `P_u R = P (R - R_p u) + S (R - R_s u)` (`CylinderLeaves/Profile.lean`) is `R₀ u ≤ R_T`
 (`smoothedMax_sub_eqOn_Iic` and `exists_cylinderBendRadius`), and beyond `R_q` the leaf over `R`
