@@ -4298,9 +4298,10 @@ together with the bound on the `1`-jet of `s₁ - s₀`. The sizes `δ j` of
 `exists_coloring_iteration_constants` satisfy
 `∑ j, C₁ * δ j ≤ b 0 ≤ δ₀ / 2`, so the `1`-jet of `s₁ - s₀` is at most
 `δ₀ / 2` everywhere when `C₁` is at least the constant of the sums of
-peak sections; with `δ₀ ≤ η₀`, `IsUniformlyTransverse.add_of_jetNorm_le`
-(and `jetNorm_smul` with `|t| ≤ 1`, uniformly in `t`) gives the last
-conjunct. The asymptotic holomorphy of `s₁` is that of the sums of peak
+peak sections; with `δ₀ ≤ η₀`,
+`RescaledUnitaryCharts.abs_transversalityQuantity_add_sub_le_jetNorm`,
+applied at each point and uniformly in `t` (with `jetNorm_smul` and
+`|t| ≤ 1`), gives the last conjunct. The asymptotic holomorphy of `s₁` is that of the sums of peak
 sections with coefficients of norm at most `1`, as in
 `exists_isUniformlyTransverse`.
 
