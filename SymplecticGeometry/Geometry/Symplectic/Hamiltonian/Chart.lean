@@ -168,8 +168,7 @@ theorem IsNondegenerate.mvfderiv_eq_inverseFlatInChart_fderiv (hσ : σ.IsNondeg
     (fun y hy ↦ by simp [e.left_inv hy]) hx
   rw [e.right_inv hz] at hK
   ext w
-  have hAB := e.mfderiv_apply_mfderiv_symm_apply_of_mem_maximalAtlas he hz w
-  rw [← mvfderiv_apply_eq_mfderiv_apply] at hAB
+  have hAB := e.mvfderiv_apply_mfderiv_symm_apply_of_mem_maximalAtlas he hz w
   conv_lhs => rw [← hAB]
   conv_rhs => rw [← hAB]
   rw [flatInChart_mvfderiv_mvfderiv he hz, hv, mvfderiv_apply_eq_mfderiv_apply,
