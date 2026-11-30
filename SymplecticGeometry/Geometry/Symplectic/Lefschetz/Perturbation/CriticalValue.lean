@@ -5,34 +5,29 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import Mathlib.Analysis.Normed.Field.Basic
-public import TauCeti.LinearAlgebra.Projectivization.AffineChart
-import Mathlib.Topology.Separation.Basic
+public import TauCeti.Geometry.Manifold.Projectivization.ProjectiveLine
 import SymplecticGeometry.Data.Set.Finite
-import SymplecticGeometry.LinearAlgebra.Projectivization.Basic
 
 /-!
 # Choosing the constants that separate the critical values of a pencil
 
 In Donaldson's construction of Lefschetz pencils, the pencil map is changed near each of its
-finitely many critical points `a`: in an affine chart `affineChart (i a)` of the projective line,
-the critical value becomes `q a + c a` for a small constant `c a`, where `q a` is the value before
-the change. For a Lefschetz pencil, the critical values must be pairwise distinct, and they must
-also avoid finitely many prescribed points (in the construction, the two coordinate points
-`[1 : 0]` and `[0 : 1]`). This file shows that constants of norm at most any `δ > 0` can be chosen
-to achieve this.
+finitely many critical points `a`: in the affine coordinate `ProjectiveLine.affineParam (i a)` of
+the projective line, the critical value becomes `q a + c a` for a small constant `c a`, where
+`q a` is the value before the change. For a Lefschetz pencil, the critical values must be pairwise
+distinct, and they must also avoid finitely many prescribed points (in the construction, the two
+coordinate points `[1 : 0]` and `[0 : 1]`). This file shows that constants of norm at most any
+`δ > 0` can be chosen to achieve this.
 
 ## Main results
 
-* `SymplecticGeometry.exists_injOn_affineChart_symm_add`: for finitely many indices `a`, chart
-  indices `i a`, values `q a` and `δ > 0`, and a finite set `F` of points of the projective line,
-  there are constants `c a` with `‖c a‖ ≤ δ` such that the points of affine coordinate
-  `q a + c a` in the chart at `i a` lie outside `F` and are pairwise distinct. It follows from
-  `Set.Infinite.exists_injOn_apply_notMem`, since a closed ball of positive radius is infinite
-  and `c ↦ (affineChart i).symm ![v + c]` is injective
-  (`Projectivization.injective_affineChart_symm_add`). A point of the affine open `U_i` whose
-  affine coordinate is `w` is `(affineChart i).symm ![w]`
-  (`Projectivization.eq_affineChart_symm_of_apply_zero_eq`).
+* `SymplecticGeometry.exists_injOn_affineParam_add`: for finitely many indices `a`, chart
+  indices `i a`, values `q a` and `δ > 0`, and a finite set `F` of points of the complex
+  projective line, there are constants `c a` with `‖c a‖ ≤ δ` such that the points
+  `ProjectiveLine.affineParam (i a) (q a + c a)` lie outside `F` and are pairwise distinct. It
+  follows from `Set.Infinite.exists_injOn_apply_notMem`, since a closed ball of positive radius
+  is infinite and `c ↦ affineParam i (v + c)` is injective, the affine chart being a left
+  inverse of `affineParam i` (`TauCeti.ProjectiveLine.affineChart_affineParam`).
 
 ## References
 
@@ -42,28 +37,29 @@ to achieve this.
 
 public section
 
-open Metric Projectivization Set
+open Metric Projectivization Set TauCeti
 
 open scoped LinearAlgebra.Projectivization
 
 namespace SymplecticGeometry
 
-/-- Over a nontrivially normed field `𝕜`, for a finite set `S` of indices, a chart index `i a` and
-a value `q a` for each index, `δ > 0` and a finite set `F` of points of the projective line, there
-are constants `c a` with `‖c a‖ ≤ δ` for `a ∈ S` such that the points
-`(affineChart (i a)).symm ![q a + c a]`, of affine coordinate `q a + c a` in the chart at `i a`,
+/-- For a finite set `S` of indices, a chart index `i a` and a value `q a` for each index,
+`δ > 0` and a finite set `F` of points of the complex projective line, there are constants `c a`
+with `‖c a‖ ≤ δ` for `a ∈ S` such that the points `ProjectiveLine.affineParam (i a) (q a + c a)`
 lie outside `F` and are pairwise distinct for `a ∈ S`. -/
-theorem exists_injOn_affineChart_symm_add {𝕜 κ : Type*} [NontriviallyNormedField 𝕜]
-    (S : Finset κ) {δ : ℝ} (hδ : 0 < δ) (i : κ → Fin 2) (q : κ → 𝕜)
-    {F : Set (ℙ 𝕜 (Fin 2 → 𝕜))} (hF : F.Finite) :
-    ∃ c : κ → 𝕜, (∀ a ∈ S, ‖c a‖ ≤ δ) ∧
-      (∀ a ∈ S, (affineChart (i a)).symm ![q a + c a] ∉ F) ∧
-      InjOn (fun a ↦ (affineChart (i a)).symm ![q a + c a]) S := by
-  obtain ⟨c, hc, hcF, hinj⟩ :=
-    (infinite_of_mem_nhds (0 : 𝕜) (closedBall_mem_nhds 0 hδ)).exists_injOn_apply_notMem S
-      (g := fun a c ↦ (affineChart (i a)).symm ![q a + c])
-      (fun a _ ↦ (injective_affineChart_symm_add (i a) (q a)).injOn) hF
-  exact ⟨c, fun a ha ↦ mem_closedBall_zero_iff.1 (hc a ha), hcF, hinj⟩
+theorem exists_injOn_affineParam_add {κ : Type*} (S : Finset κ) {δ : ℝ} (hδ : 0 < δ)
+    (i : κ → Fin 2) (q : κ → ℂ) {F : Set (ℙ ℂ (Fin 2 → ℂ))} (hF : F.Finite) :
+    ∃ c : κ → ℂ, (∀ a ∈ S, ‖c a‖ ≤ δ) ∧
+      (∀ a ∈ S, ProjectiveLine.affineParam (i a) (q a + c a) ∉ F) ∧
+      InjOn (fun a ↦ ProjectiveLine.affineParam (i a) (q a + c a)) S := by
+  have hinj (j : Fin 2) : Function.Injective (ProjectiveLine.affineParam j) :=
+    Function.LeftInverse.injective (g := fun x ↦ affineChart (K := ℂ) (n := 1) j x 0)
+      fun t ↦ by simp
+  obtain ⟨c, hc, hcF, hinjOn⟩ :=
+    (infinite_of_mem_nhds (0 : ℂ) (closedBall_mem_nhds 0 hδ)).exists_injOn_apply_notMem S
+      (g := fun a c ↦ ProjectiveLine.affineParam (i a) (q a + c))
+      (fun a _ ↦ ((hinj (i a)).comp (add_right_injective (q a))).injOn) hF
+  exact ⟨c, fun a ha ↦ mem_closedBall_zero_iff.1 (hc a ha), hcF, hinjOn⟩
 
 end SymplecticGeometry
 
