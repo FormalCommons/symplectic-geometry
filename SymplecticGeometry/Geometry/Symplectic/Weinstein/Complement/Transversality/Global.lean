@@ -283,7 +283,8 @@ theorem IsUniformlyTransverse.exists_isUniformlyTransverseDel [CompactSpace M] [
   obtain ⟨B₀, hB₀⟩ := hs₀B 3
   obtain ⟨B₁, hB₁⟩ := D.exists_jetNorm_sum_quadraticPeakSection_le_of_subset hg hJ hα hρ₀ C₀ m 3
   obtain ⟨p, -, δ₀, hδ₀, C₁, C₂, c₂, hc₂, H⟩ := Hcorr (B₀ + B₁) C₀ m
-  obtain ⟨C, c, -, Hsum⟩ := D.exists_jetNorm_sum_quadraticPeakSection_le hg hJ hα hρ₀ C₀ m 1
+  obtain ⟨C, Hsum⟩ :=
+    D.exists_jetNorm_sum_quadraticPeakSection_le_of_coloring hg hJ hα hρ₀ C₀ m 1
   obtain ⟨R, hR, b, δ, hb, hb0, hbanti, hδ, hold, hnew⟩ :=
     exists_coloring_iteration_constants p m (max C₁ C) C₂ (lt_min hδ₀ hη₀) hc₂ C₀
   set N₀ := ⌈C₀ * R ^ m⌉₊
@@ -319,19 +320,12 @@ theorem IsUniformlyTransverse.exists_isUniformlyTransverseDel [CompactSpace M] [
           exact ⟨hU.1, (D.dbarJetNorm_mono k _ y (by norm_num : 2 ≤ 3)).trans hU.2⟩)
         hcorr
       refine ⟨w, ⟨fun x hx ↦ (hw x hx).trans (hδ _).2.2, fun y ↦ ?_⟩, hlow⟩
-      -- Split the sum by colours; colour `j` has coefficients of norm at most `δ j`.
-      rw [← Finset.sum_fiberwise_of_maps_to (g := fun x ↦ (col x : ℕ)) (t := Finset.range N)
-        fun x _ ↦ Finset.mem_range.2 (col x).isLt]
-      calc _ ≤ ∑ j ∈ Finset.range N, D.jetNorm k 1
-            (∑ x ∈ S with (col x : ℕ) = j, D.quadraticPeakSection k x (w x)) y :=
-            D.jetNorm_sum_le_of_contDiffAt_infty fun j _ ↦ (hsmk _ w y).1
+      -- Colour `j` has coefficients of norm at most `δ j`, and `C * δ j ≤ b j - b (j + 1)`.
+      calc _ ≤ C * ∑ j ∈ Finset.range N, δ j :=
+            (hsumk y S (hcount y) col δ w (fun j _ ↦ (hδ j).1.le) hw).1
         _ ≤ ∑ j ∈ Finset.range N, (b j - b (j + 1)) := by
-          refine Finset.sum_le_sum fun j _ ↦ ?_
-          refine ((hsumk y _ (card_filter_rescaledDist_le_of_subset (Finset.filter_subset _ _)
-            (hcount y)) (δ j) w (hδ j).1.le fun x hx ↦ ?_).1).trans
-              (hold' j C (le_max_right _ _))
-          obtain ⟨hxS, hxj⟩ := Finset.mem_filter.1 hx
-          simpa only [hxj] using hw x hxS
+          rw [Finset.mul_sum]
+          exact Finset.sum_le_sum fun j _ ↦ hold' j C (le_max_right _ _)
         _ = b 0 - b N := Finset.sum_range_sub' b N
         _ ≤ η₀ / 2 := by linarith [hb N, min_le_right δ₀ η₀])
   -- Choose the centres and the coefficients for each `k`.

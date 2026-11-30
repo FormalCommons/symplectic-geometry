@@ -670,7 +670,7 @@ size of the corrections is paid for by the iteration's constant, not by
 2. `r₁`, `p` and `δ₀` from 6e for `ε` and `B`. The swap uses the same.
 3. The net of 25h with cover radius `r₁`: its counting constant `C₀`, the
    exponent `m` and its colourings.
-4. `K` from `exists_jetNorm_sum_quadraticPeakSection_le` for `C₀`,
+4. `K` from `exists_jetNorm_sum_quadraticPeakSection_le_of_coloring` for `C₀`,
    `m` and order `3`, and the constants `C₁`, `C₂`, `c₂` that
    `exists_correction_quotientDel_of_separated` gives for `B`, `C₀`, `m`.
 5. The separation `R`, the sequence `b` and the `δ j`, from
