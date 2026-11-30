@@ -79,7 +79,8 @@ where `r = ‖z‖` and `α` is the coordinate of `A` along `circleLieGenerator`
 * `SymplecticGeometry.PowerBundle.hasBasis_nhdsSet_range_discBundleZeroSection`: over a compact
   base, the parts of the disc bundle where `‖v‖ < r`, for `r > 0`, form a basis of the
   neighbourhoods of the zero section.
-* `SymplecticGeometry.PowerBundle.contMDiffOn_discBundlePolar`: the polar map is smooth on
+* `SymplecticGeometry.PowerBundle.contMDiffOn_discBundlePolar`,
+  `SymplecticGeometry.PowerBundle.contMDiffAt_discBundlePolar`: the polar map is smooth on
   `{π k r² < 1}`; `discBundlePolar_zero`: it sends `(φ, 0)` to the zero section, and
   `proj_discBundlePolar`: it lies over the base point of `φ`.
 * `SymplecticGeometry.PowerBundle.mpullback_fiber_modelForm`: its pull-back along each fibre
@@ -551,6 +552,17 @@ theorem contMDiffOn_discBundlePolar :
   refine (((ManifoldTotalSpace.contMDiff_homeomorph ∞ _ _ IB).comp
     (Bundle.contMDiff_sphereScale IB ∞)).contMDiffOn).congr fun p hp ↦ ?_
   exact val_discBundlePolar hp
+
+omit [FiniteDimensional ℝ EB] [IB.Boundaryless] in
+variable (IB) in
+/-- The polar map is smooth at every point `(φ, r)` with `π k r² < 1`. -/
+theorem contMDiffAt_discBundlePolar
+    {p : ManifoldTotalSpace Circle (Fiber ℂ (PowerModel k) (PowerBundle Q k) ℂ) × ℝ}
+    (hp : π * k * p.2 ^ 2 < 1) :
+    ContMDiffAt ((IB.prod (𝓡 1)).prod 𝓘(ℝ)) (IB.prod 𝓘(ℝ, PowerModel k)) ∞
+      (discBundlePolar Q k) p :=
+  (contMDiffOn_discBundlePolar IB Q k).contMDiffAt
+    ((isOpen_lt (continuous_const.mul (continuous_snd.pow 2)) continuous_const).mem_nhds hp)
 
 variable (Q k) in
 /-- The norm `‖v‖` of the vector that a point of the disc bundle represents is continuous on the
