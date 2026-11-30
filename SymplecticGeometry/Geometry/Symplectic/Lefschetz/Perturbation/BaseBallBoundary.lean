@@ -139,7 +139,8 @@ theorem norm_dbarFunction_lt_norm_delFunction_of_mem_closedBaseBall [T2Space M] 
     simp only [s, D.basePointCorrection_apply_eq_zero hr0 _ hx, add_zero]
   have hss' : ∀ x ∉ (D.chart k b).symm '' ball 0 r, (s x).swap = (s₀ k x).swap :=
     fun x hx ↦ by rw [hss x hx]
-  have hsy : s y = s₀ k y := D.apply_chart_symm_eq_of_le_norm hk hss hzr.ge hzk
+  have hsy : s y = s₀ k y :=
+    hss _ (D.chart_symm_notMem_image_ball_of_le_norm hk b hzr.ge hzk)
   -- `y` is not a zero of `s₀ k`.
   have hne : s₀ k y ≠ 0 := by
     intro h0
