@@ -665,7 +665,7 @@ size of the corrections is paid for by the iteration's constant, not by
 1. `B₀`, for `k` large a bound on `D.jetNorm k 3` of both components of
    `s₀`, and on their `D.dbarJetNorm k 2` divided by `k ^ (-1/2)`, from
    their asymptotic holomorphy. Then `B`, the bound in the charts that
-   `exists_forall_jetNormAt_le_of_forall_jetNorm_le_succ` (order `2`) gives
+   `exists_forall_jetNormAt_le_of_forall_jetNorm_le` (order `2`) gives
    for sections whose norms are at most `B₀ + 1`.
 2. `r₁`, `p` and `δ₀` from 6e for `ε` and `B`. The swap uses the same.
 3. The net of 25h with cover radius `r₁`: its counting constant `C₀`, the
