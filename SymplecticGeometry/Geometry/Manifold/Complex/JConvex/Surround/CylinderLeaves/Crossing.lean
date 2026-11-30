@@ -664,10 +664,12 @@ theorem monotoneOn_add_cylinderProfile_sub {P S g R_p R_s : ℝ → ℝ} {c M₀
     (hg' : DifferentiableOn ℝ g (Ioi R₀)) (hdg : ∀ R ∈ Ioo R₀ R₃, deriv g R ≤ 7 / 4)
     (hdg' : ∀ R, R₀ < R → R₃ ≤ R → deriv g R ≤ M₀) :
     MonotoneOn (fun R ↦ c + cylinderProfile P S R_p R_s u R - g R) (Ici R₀) := by
-  have hd : ∀ x ∈ interior (Ici R₀), deriv g x ≤ deriv P (x - R_p u) + deriv S (x - R_s u) := by
+  have hd :
+      ∀ x ∈ interior (Ici R₀), deriv g x ≤ deriv (cylinderProfile P S R_p R_s u) x := by
     intro x hx
     rw [interior_Ici, mem_Ioi] at hx
-    rw [hdPa (mem_Ici.2 (by linarith : a ≤ x - R_p u))]
+    rw [(hasDerivAt_cylinderProfile (hP _) (hSd _)).deriv,
+      hdPa (mem_Ici.2 (by linarith : a ≤ x - R_p u))]
     rcases lt_or_ge x R₃ with h | h
     · linarith [hdg x ⟨hx, h⟩, hS0 (x - R_s u)]
     · linarith [hdg' x hx h, hS' (x - R_s u) (by linarith)]
