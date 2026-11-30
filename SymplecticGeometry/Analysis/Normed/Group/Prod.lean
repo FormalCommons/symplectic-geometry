@@ -14,6 +14,8 @@ Swapping the components of a pair does not change its norm (`Prod.norm_swap`), s
 norm on `E × F` is the sup norm. For the same reason, if the first component of a pair has at most
 half the norm of the pair, then the norm of the pair is that of its second component
 (`Prod.norm_eq_norm_snd_of_two_mul_norm_fst_le`).
+Where twice the norm of the first component is at least that of the pair, the first component is
+nonzero if the second one is (`Prod.fst_ne_zero_of_norm_le_two_mul_norm_fst`).
 
 A nonzero pair `v = (v₁, v₂)` in a product of normed groups has `0 < ‖v₁‖² + ‖v₂‖²`
 (`Prod.norm_fst_sq_add_norm_snd_sq_pos`): the right side is the square of the `L²` norm of `v`,
@@ -37,6 +39,14 @@ theorem Prod.norm_eq_norm_snd_of_two_mul_norm_fst_le {E F : Type*} [SeminormedAd
   · exact h'
   · rw [max_eq_left h'] at h
     linarith [norm_nonneg p.2]
+
+/-- If the norm of a pair is at most twice the norm of its first component and the second
+component is nonzero, then the first component is nonzero. -/
+theorem Prod.fst_ne_zero_of_norm_le_two_mul_norm_fst {E F : Type*} [NormedAddGroup E]
+    [NormedAddGroup F] {p : E × F} (h : ‖p‖ ≤ 2 * ‖p.1‖) (h₂ : p.2 ≠ 0) : p.1 ≠ 0 := by
+  intro h₁
+  rw [h₁, norm_zero, mul_zero] at h
+  exact h₂ (congrArg Prod.snd (norm_le_zero_iff.1 h))
 
 /-- A nonzero pair `v` has `0 < ‖v.1‖² + ‖v.2‖²`. -/
 theorem Prod.norm_fst_sq_add_norm_snd_sq_pos {E F : Type*} [NormedAddGroup E] [NormedAddGroup F]
