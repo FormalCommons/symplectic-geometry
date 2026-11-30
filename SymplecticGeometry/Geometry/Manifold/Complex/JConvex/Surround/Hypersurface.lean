@@ -30,7 +30,7 @@ file proves the three properties of their Theorem 4.1 in terms of the shape:
   `s = χ δ², t = δ²`, near each of its points `Σ` is a level of a function `F`, `C²` with a
   nonzero differential there, whose Levi form is positive on the nonzero complex tangent
   vectors of the level. On the curved part `F` is `shapeGraph χ ∘ shape`, and the positivity is
-  `SymplecticGeometry.IsConvexShapeAt.re_leviForm_pos`; on the cylinder `F` is `t`, whose Levi
+  `SymplecticGeometry.IsConvexShapeAt.isLeviPosLevelAt`; on the cylinder `F` is `t`, whose Levi
   form is positive definite (`SymplecticGeometry.fderiv_shape_snd_ne_zero`,
   `SymplecticGeometry.re_leviForm_shape_snd_pos`).
 
@@ -166,8 +166,7 @@ theorem exists_levelSet_of_mem_surroundHypersurface {δ : ℝ} {χ : ℝ → ℝ
     refine ⟨shapeGraph χ ∘ shape, 0, {q | δ ^ 2 < (shape q).2},
       (isOpen_lt continuous_const (continuous_snd.comp hsh)).mem_nhds ht, ?_, ?_,
       fderiv_shapeGraph_comp_shape_ne_zero (hχ₂.differentiableAt two_ne_zero) hχr.pos_value
-        hχr.pos hp', isLeviPosLevelAt_iff.2 fun v hv h₁ h₂ ↦
-          hχr.re_leviForm_pos hχ₂ hp' hv h₁ h₂⟩
+        hχr.pos hp', hχr.isLeviPosLevelAt hχ₂ hp'⟩
     · refine ContDiffAt.comp p ?_ contDiff_shape.contDiffAt
       rw [hp']
       exact contDiffAt_shapeGraph (by rwa [sqrt_sq hχr.pos.le]) (pow_pos hχr.pos_value 2)
