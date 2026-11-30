@@ -20,6 +20,8 @@ public import Mathlib.LinearAlgebra.QuadraticForm.Basic
 public import SymplecticGeometry.Geometry.Symplectic.Lefschetz.Perturbation.Cutoff
 public import SymplecticGeometry.Geometry.Symplectic.Lefschetz.Model
 import SymplecticGeometry.Analysis.Matrix.QuadraticForm
+import SymplecticGeometry.Analysis.Normed.Lp.PiLp
+import SymplecticGeometry.Analysis.SpecialFunctions.Pow.Asymptotics
 import TauCeti.Analysis.Calculus.IteratedFDeriv.Bilinear
 
 /-!
@@ -328,12 +330,8 @@ theorem IsAsymptoticallyHolomorphic.exists_linearEquiv_quotientModel_eq [I.Bound
         D.quotientReading k a (s k) 0 + c +
           LefschetzModel.quadric (A ((complexToRealEuclidean (Fin 2)).symm z)) := by
   obtain ⟨C, hC⟩ := IsAsymptoticallyHolomorphic.exists_norm_sub_transpose_le D hρ₀ hη hs₀ hs₁
-  have hlim : Filter.Tendsto (fun k : ℕ ↦ C * (k : ℝ) ^ (-1 / 2 : ℝ)) Filter.atTop (nhds 0) := by
-    rw [show (-1 / 2 : ℝ) = -(1 / 2) by norm_num]
-    simpa using tendsto_const_nhds.mul
-      ((tendsto_rpow_neg_atTop (by norm_num : (0 : ℝ) < 1 / 2)).comp
-        tendsto_natCast_atTop_atTop)
-  filter_upwards [hC, hlim.eventually_lt_const (half_pos hη')] with k hCk hk a ha ha₁ hL
+  filter_upwards [hC, Real.eventually_mul_rpow_neg_half_lt C (half_pos hη')]
+    with k hCk hk a ha ha₁ hL
   set H := D.quotientHessian k a (s k)
   -- The lower bound on the complex-linear part gives `η' / 2 * ‖w‖ ≤ ‖H *ᵥ w‖` in the sup
   -- norm on `Fin 2 → ℂ`, through `quotientHessian_mulVec`.
@@ -346,13 +344,8 @@ theorem IsAsymptoticallyHolomorphic.exists_linearEquiv_quotientModel_eq [I.Bound
       (pi_norm_le_iff_of_nonneg (norm_nonneg _)).2 fun i ↦ by
         simpa using norm_complexToRealEuclidean_symm_apply_le (complexToRealEuclidean (Fin 2) w) i
     have hx : ‖x‖ ≤ 2 * ‖WithLp.ofLp x‖ := by
-      have h0 := norm_le_pi_norm (WithLp.ofLp x) 0
-      have h1 := norm_le_pi_norm (WithLp.ofLp x) 1
-      rw [EuclideanSpace.norm_eq, Fin.sum_univ_two, Real.sqrt_le_iff]
-      refine ⟨by positivity, ?_⟩
-      have := norm_nonneg (x 0)
-      have := norm_nonneg (x 1)
-      nlinarith
+      simpa using PiLp.norm_le_card_mul_of_norm_apply_le (x := x)
+        fun i ↦ norm_le_pi_norm (WithLp.ofLp x) i
     rw [D.quotientHessian_mulVec]
     nlinarith [hL (complexToRealEuclidean (Fin 2) w)]
   have hsep := H.separatingLeft_associated_toQuadraticForm'_of_le_norm_mulVec hH (hCk a ha ha₁)
