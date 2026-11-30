@@ -1505,7 +1505,7 @@ containing `ι '' closedBall 0 1`:
     positive multiple of the differential of `shapeGraph (χ ℓ) ∘ shape`,
     and every level of `H ∘ shape` is $i$-convex by
     `IsConvexShapeAt.re_leviForm_pos` and
-    `forall_re_manifoldLeviForm_pos_iff_of_mvfderiv_eq_smul`.
+    `isManifoldLeviPosLevelAt_iff_of_mvfderiv_eq_smul`.
   - In `JConvex/Hypersurface.lean`:
     `exists_isManifoldStrictlyPlurisubharmonicAt_comp_of_isCompact`
     (the book's Lemma 2.7, on a compact set): let `f : M → ℝ` be `C²`
@@ -1963,7 +1963,7 @@ containing `ι '' closedBall 0 1`:
       `(u, R) ↦ (R ^ 2, ρ u R ^ 2)` of `exists_contDiff_shapeLevel_overR`;
       the Levi form comes from `isStrictlyPlurisubharmonicAt_shape`
       applied to `t - T u s` and
-      `re_leviForm_comp_shape_pos_of_fderiv_eq_smul`. On `R > 0` the level
+      `isLeviPosLevelAt_comp_shape_of_fderiv_eq_smul`. On `R > 0` the level
       is `exists_contDiff_shapeLevel_overR`, and the two agree where both
       apply, being `-u` on the same leaves.
   - `exists_modelHandle_exterior` (Theorem 4.2 (i)–(iii), with `Σ'` for

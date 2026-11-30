@@ -76,7 +76,7 @@ theorem ContDiffAt.exists_pos_eventually_mul_norm_snd_sq_le_sub {f : E × F → 
           exact (dist_eq_norm (fderiv ℝ (fderiv ℝ f) q) B₀).symm ▸ hq
   -- Along the slice, `f` is critical with constant value `f (a₀, 0)`.
   have hdiff : ∀ᶠ a in 𝓝 a₀, DifferentiableAt ℝ f (a, 0) :=
-    ((continuous_id.prodMk continuous_const).tendsto a₀).eventually
+    ((Continuous.prodMk_left (0 : F)).tendsto a₀).eventually
       (hf.eventually_differentiableAt (by simp))
   have hslice : ∀ᶠ q : E × F in 𝓝 (a₀, 0), f (q.1, 0) = f (a₀, 0) ∧ fderiv ℝ f (q.1, 0) = 0 :=
     (continuous_fst.tendsto ((a₀, 0) : E × F)).eventually
