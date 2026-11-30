@@ -31,7 +31,8 @@ coordinate change (`Bundle.Trivialization.coe_coordChange_unitVectors`).
 ## Main definitions
 
 * `SymplecticGeometry.Bundle.UnitVectors`: the unit vectors of `V`, with their constructor
-  `SymplecticGeometry.Bundle.UnitVectors.mk`, their topology, the embedding
+  `SymplecticGeometry.Bundle.UnitVectors.mk`, their underlying vectors
+  `SymplecticGeometry.Bundle.UnitVectors.val`, their topology, the embedding
   `SymplecticGeometry.Bundle.UnitVectors.isEmbedding_val` in the total space, and their
   projection `SymplecticGeometry.Bundle.UnitVectors.proj`.
 * `SymplecticGeometry.Bundle.UnitVectors.normalizedSection`: the section `x ↦ ‖σ x‖⁻¹ • σ x` of
@@ -77,6 +78,16 @@ noncomputable instance [TopologicalSpace (TotalSpace F V)] : TopologicalSpace (U
 
 variable {F V}
 
+-- A projection whose argument has type `UnitVectors F V`: dot notation reads `p.val` as it, and
+-- `simp` can rewrite through that term without unfolding `UnitVectors` to its subtype.
+/-- The vector of the total space underlying a unit vector. -/
+protected def val : UnitVectors F V → TotalSpace F V :=
+  Subtype.val
+
+/-- `UnitVectors.val` is the inclusion of the subtype of vectors of norm one. -/
+theorem val_def : (UnitVectors.val : UnitVectors F V → TotalSpace F V) = Subtype.val :=
+  (rfl)
+
 /-- The unit vector given by a vector `p` of the total space of norm one. -/
 def mk (p : TotalSpace F V) (hp : ‖p.snd‖ = 1) : UnitVectors F V :=
   ⟨p, hp⟩
@@ -100,6 +111,13 @@ theorem norm_val (p : UnitVectors F V) : ‖p.val.snd‖ = 1 :=
 @[simp]
 theorem mk_val (p : UnitVectors F V) : mk p.val p.norm_val = p :=
   (rfl)
+
+/-- A property holds for every unit vector if it holds for `UnitVectors.mk v hv` for each vector
+`v` of norm one. -/
+@[elab_as_elim, cases_eliminator, induction_eliminator]
+theorem induction_mk {motive : UnitVectors F V → Prop} (mk : ∀ v hv, motive (mk v hv))
+    (p : UnitVectors F V) : motive p :=
+  mk_val p ▸ mk _ _
 
 /-- The projection of the unit vectors onto the base. -/
 def proj (p : UnitVectors F V) : B :=
