@@ -10,6 +10,8 @@ public import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.M
 public import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.Basic
 import SymplecticGeometry.Geometry.Symplectic.Lefschetz.Transversality.Derivative.CriticalPoints
 import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.Chart
+import TauCeti.Analysis.Calculus.Bilinear
+import TauCeti.Topology.Algebra.Module.SymmetricBilinear.Basic
 public import Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 /-!
@@ -63,25 +65,33 @@ of the error `q - quotientModel` at a critical point.
   `SymplecticGeometry.RescaledUnitaryCharts.fderiv_fderiv_quotientModel` and
   `SymplecticGeometry.RescaledUnitaryCharts.iteratedFDeriv_three_quotientModel`: the model is
   smooth, its derivative at `z` is `F z`, so it vanishes at `0`, its second derivative is `F` at
-  every point, and its third derivative is `0`. The derivative of the diagonal of a bounded
-  bilinear map is Mathlib's `ContinuousLinearMap.hasFDerivAt_of_bilinear`. The third derivative is
-  taken through norms, as in the proof of Tau Ceti's private `iteratedFDeriv_three_halfSq`
+  every point, and its third derivative is `0`. The derivative and the smoothness of the
+  diagonal `z ↦ B z z` of a bounded bilinear map are Tau Ceti's
+  `ContinuousLinearMap.hasFDerivAt_apply_self` and
+  `ContinuousLinearMap.contDiff_apply_self`. The third derivative is taken through norms, as in
+  the proof of Tau Ceti's private `iteratedFDeriv_three_halfSq`
   (`TauCeti/Analysis/PDE/Regularity/Hessian/Schauder/FlatBoundary/Corrector.lean`).
 * `IsAsymptoticallyHolomorphic.exists_norm_fderiv_quotientReading_sub_quotientModel_le`, in the
   namespace `SymplecticGeometry.RescaledUnitaryCharts`: with the metric `g(v, w) = σ(v, J w)` and
   the hypotheses above, at a centre `y` where `∂` of the pencil quotient also vanishes, the
   error `E = q - quotientModel k y (s k) 0` has `‖fderiv ℝ E 0‖` and `‖fderiv ℝ (fderiv ℝ E) 0‖`
-  at most `C * k ^ (-1/2)`. The derivative of `q` at `0` is the sum of its flat `∂` and flat
-  `∂̄` (`SymplecticGeometry.flatDelWith_add_flatDbarWith`). The first is the reading of `∂` of the
-  pencil quotient, which vanishes at `y`
-  (`SymplecticGeometry.RescaledUnitaryCharts.norm_quotientDelReading_zero`), and the second is
-  the rescaled `∂̄` of the pencil quotient
-  (`SymplecticGeometry.RescaledUnitaryCharts.norm_dbarFun_comp_chart_symm_zero`), which is
-  `O(k ^ (-1/2))`
-  (`SymplecticGeometry.RescaledUnitaryCharts.exists_norm_zeroOnePart_pencilQuotient_le`). The
-  second derivative of `q` at `0` differs from `F` by the bound of
-  `SymplecticGeometry.norm_fderiv_fderiv_apply_sub_toLinearMap₂'_le`, whose right side is
-  `O(k ^ (-1/2))` by the bounds used for the near symmetry of `H`.
+  at most `C * k ^ (-1/2)`. It combines two facts that hold for each fixed `k`:
+  * `SymplecticGeometry.RescaledUnitaryCharts.fderiv_quotientReading_zero_eq_dbarFun`: where `∂`
+    of the pencil quotient vanishes at `y`, the derivative of `q` at `0` is its flat `∂̄`.
+    The derivative is the sum of the flat `∂` and the flat `∂̄`
+    (`SymplecticGeometry.flatDelWith_add_flatDbarWith`), and the first is the reading of `∂` of
+    the pencil quotient
+    (`SymplecticGeometry.RescaledUnitaryCharts.norm_quotientDelReading_zero`). The flat `∂̄` is
+    the rescaled `∂̄` of the pencil quotient
+    (`SymplecticGeometry.RescaledUnitaryCharts.norm_dbarFun_comp_chart_symm_zero`), which is
+    `O(k ^ (-1/2))`
+    (`SymplecticGeometry.RescaledUnitaryCharts.exists_norm_zeroOnePart_pencilQuotient_le`).
+  * `RescaledUnitaryCharts.norm_fderiv_fderiv_quotientReading_sub_quotientModel_le`, in the
+    namespace `SymplecticGeometry`:
+    where `q` is `C²` at `0`, the second derivative of the error at `0` is bounded by the
+    derivatives at `0` of the flat `∂̄` of `q` and of the pushed-forward structure, through
+    `SymplecticGeometry.norm_fderiv_fderiv_apply_sub_toLinearMap₂'_le`. These are
+    `O(k ^ (-1/2))` by the bounds used for the near symmetry of `H`.
 
 ## References
 
@@ -244,19 +254,18 @@ theorem IsAsymptoticallyHolomorphic.exists_norm_sub_transpose_le [I.Boundaryless
 /-! ### Calculus of the quadratic model -/
 
 /-- The **symmetrised complex Hessian** of the pencil quotient at the centre of the chart
-`D.chart k x`, as a real continuous bilinear form on `StdSpace ι`: the form
-`(a, v) ↦ M.toLinearMap₂' (w a) (w v)` of the matrix `M = ½ (H + Hᵀ)`, for
+`D.chart k x`, as a real continuous bilinear form on `StdSpace ι`: the symmetrisation
+`ContinuousLinearMap.symmetrizeBilinear` of the form `β a v = H.toLinearMap₂' (w a) (w v)`, for
 `H = D.quotientHessian k x s` and `w = (complexToRealEuclidean ι).symm` the complex coordinates.
 By `SymplecticGeometry.RescaledUnitaryCharts.quotientHessianForm_apply`, its value at `(a, v)` is
-`½ (β a v + β v a)` for `β a v = H.toLinearMap₂' (w a) (w v)`. -/
+`½ (β a v + β v a)`. -/
 noncomputable def quotientHessianForm (k : ℕ) (x : M)
     (s : Π y, PowerBundle P k y × PowerBundle P k y) : StdSpace ι →L[ℝ] StdSpace ι →L[ℝ] ℂ :=
-  (LinearMap.toContinuousLinearMap
+  (symmetrizeBilinear ((LinearMap.toContinuousLinearMap
     ((LinearMap.toContinuousLinearMap : ((ι → ℂ) →ₗ[ℝ] ℂ) ≃ₗ[ℝ] _).toLinearMap ∘ₗ
-      (Matrix.toLinearMap₂' ℂ ((2⁻¹ : ℂ) • (D.quotientHessian k x s +
-        (D.quotientHessian k x s)ᵀ))).restrictScalars₁₂ ℝ ℝ)).bilinearComp
+      (Matrix.toLinearMap₂' ℂ (D.quotientHessian k x s)).restrictScalars₁₂ ℝ ℝ)).bilinearComp
     ((complexToRealEuclidean ι).symm : StdSpace ι →L[ℝ] ι → ℂ)
-    ((complexToRealEuclidean ι).symm : StdSpace ι →L[ℝ] ι → ℂ)
+    ((complexToRealEuclidean ι).symm : StdSpace ι →L[ℝ] ι → ℂ))).val
 
 /-- The symmetrised complex Hessian at `(a, v)` is `½ (β a v + β v a)`, for
 `β a v = H.toLinearMap₂' (w a) (w v)`, `H = D.quotientHessian k x s` and
@@ -267,21 +276,14 @@ theorem quotientHessianForm_apply (k : ℕ) (x : M)
       2⁻¹ * (Matrix.toLinearMap₂' ℂ (D.quotientHessian k x s) ((complexToRealEuclidean ι).symm a)
         ((complexToRealEuclidean ι).symm v) + Matrix.toLinearMap₂' ℂ (D.quotientHessian k x s)
           ((complexToRealEuclidean ι).symm v) ((complexToRealEuclidean ι).symm a)) := by
-  have hT (b c : ι → ℂ) : Matrix.toLinearMap₂' ℂ (D.quotientHessian k x s)ᵀ b c =
-      Matrix.toLinearMap₂' ℂ (D.quotientHessian k x s) c b := by
-    rw [Matrix.toLinearMap₂'_apply', Matrix.toLinearMap₂'_apply', Matrix.dotProduct_mulVec,
-      Matrix.vecMul_transpose, dotProduct_comm]
-  simp only [quotientHessianForm, bilinearComp_apply, ContinuousLinearEquiv.coe_coe,
-    LinearMap.coe_toContinuousLinearMap', LinearMap.coe_comp, LinearEquiv.coe_coe,
-    Function.comp_apply, LinearMap.restrictScalars₁₂_apply_apply]
-  rw [map_smul, map_add, LinearMap.smul_apply, LinearMap.smul_apply, LinearMap.add_apply,
-    LinearMap.add_apply, hT, smul_eq_mul]
+  rw [quotientHessianForm, symmetrizeBilinear_apply]
+  simp [Complex.real_smul, mul_add]
 
 /-- The symmetrised complex Hessian is a symmetric bilinear form. -/
 theorem quotientHessianForm_comm (k : ℕ) (x : M)
     (s : Π y, PowerBundle P k y × PowerBundle P k y) (a v : StdSpace ι) :
-    D.quotientHessianForm k x s a v = D.quotientHessianForm k x s v a := by
-  rw [quotientHessianForm_apply, quotientHessianForm_apply, add_comm]
+    D.quotientHessianForm k x s a v = D.quotientHessianForm k x s v a :=
+  (mem_symmetricBilinearMaps _ _ _ _).1 (symmetrizeBilinear _).property a v
 
 /-- The quadratic model at `z` is `q 0 + c + ½ F z z`, for `q = D.quotientReading k x s` and
 `F = D.quotientHessianForm k x s` the symmetrised complex Hessian. -/
@@ -299,18 +301,15 @@ theorem hasFDerivAt_quotientModel (k : ℕ) (x : M)
     (s : Π y, PowerBundle P k y × PowerBundle P k y) (c : ℂ) (z : StdSpace ι) :
     HasFDerivAt (D.quotientModel k x s c) (D.quotientHessianForm k x s z) z := by
   set F := D.quotientHessianForm k x s
-  have h := ((F.hasFDerivAt_of_bilinear (hasFDerivAt_id z) (hasFDerivAt_id z)).const_mul
-    (2⁻¹ : ℂ)).const_add (D.quotientReading k x s 0 + c)
-  simp only [id_eq] at h
-  convert h using 1
-  · exact funext (D.quotientModel_eq_quotientHessianForm k x s c)
-  · ext v
-    simp only [smul_apply, add_apply, precompR_apply, precompL_apply, smul_eq_mul, compL_apply,
-      coe_comp, Function.comp_apply, coe_id', id_eq, F, D.quotientHessianForm_comm k x s v z]
-    ring
+  rw [funext (D.quotientModel_eq_quotientHessianForm k x s c)]
+  convert ((F.hasFDerivAt_apply_self z).const_mul (2⁻¹ : ℂ)).const_add _ using 1
+  ext v
+  simp [F, D.quotientHessianForm_comm k x s v z]
+  ring
 
 /-- The derivative of the quadratic model is the symmetrised complex Hessian
 `D.quotientHessianForm k x s`. -/
+@[simp]
 theorem fderiv_quotientModel (k : ℕ) (x : M)
     (s : Π y, PowerBundle P k y × PowerBundle P k y) (c : ℂ) :
     fderiv ℝ (D.quotientModel k x s c) = D.quotientHessianForm k x s :=
@@ -321,11 +320,9 @@ theorem contDiff_quotientModel {n : WithTop ℕ∞} (k : ℕ) (x : M)
     (s : Π y, PowerBundle P k y × PowerBundle P k y) (c : ℂ) :
     ContDiff ℝ n (D.quotientModel k x s c) := by
   rw [funext (D.quotientModel_eq_quotientHessianForm k x s c)]
-  exact contDiff_const.add (contDiff_const.mul
-    ((D.quotientHessianForm k x s).contDiff.clm_apply contDiff_id))
+  exact contDiff_const.add (contDiff_const.mul (D.quotientHessianForm k x s).contDiff_apply_self)
 
 /-- The quadratic model is critical at the centre. -/
-@[simp]
 theorem fderiv_quotientModel_zero (k : ℕ) (x : M)
     (s : Π y, PowerBundle P k y × PowerBundle P k y) (c : ℂ) :
     fderiv ℝ (D.quotientModel k x s c) 0 = 0 := by
@@ -333,7 +330,6 @@ theorem fderiv_quotientModel_zero (k : ℕ) (x : M)
 
 /-- The second derivative of the quadratic model is constant, equal at every point to the
 symmetrised complex Hessian `D.quotientHessianForm k x s`. -/
-@[simp]
 theorem fderiv_fderiv_quotientModel (k : ℕ) (x : M)
     (s : Π y, PowerBundle P k y × PowerBundle P k y) (c : ℂ) (z : StdSpace ι) :
     fderiv ℝ (fderiv ℝ (D.quotientModel k x s c)) z = D.quotientHessianForm k x s := by
@@ -351,6 +347,58 @@ theorem iteratedFDeriv_three_quotientModel (k : ℕ) (x : M)
     iteratedFDeriv_const_of_ne one_ne_zero, Pi.zero_apply, norm_zero]
 
 /-! ### The error of the model at the centre -/
+
+omit [DecidableEq ι] in
+/-- At a point `y` where `∂` of the pencil quotient vanishes, the derivative at `0` of the
+reading `q = D.quotientReading k y s` is the rescaled `∂̄` `D.dbarFun k y q 0`, that is, the
+flat `∂̄` at `0` of `q` for the structure pushed forward by the chart. -/
+theorem fderiv_quotientReading_zero_eq_dbarFun [RiemannianBundle (fun x : M ↦ TangentSpace I x)]
+    (hg : ∀ (y : M) (v w : TangentSpace I y), inner ℝ v w = σ.eval₂ y v (J y w)) {k : ℕ}
+    (hk : k₀ ≤ k) (hk0 : k ≠ 0) {y : M} {s : Π y, PowerBundle P k y × PowerBundle P k y}
+    (hdel : J.delFunction (pencilQuotient k s) y = 0) :
+    fderiv ℝ (D.quotientReading k y s) 0 = D.dbarFun k y (D.quotientReading k y s) 0 := by
+  classical
+  set J' := J.chartPushforward (D.chart k y).toOpenPartialHomeomorph
+  have hJ0 : J' 0 = stdComplexStructureCLM ι := D.chartPushforward_zero_eq hk y
+  have hdel0 : flatDelWith J' (D.quotientReading k y s) 0 = 0 := by
+    rw [← norm_eq_zero, flatDelWith_def, hJ0, ← flatDel_eq,
+      ← D.norm_quotientDelReading_zero_eq_norm_flatDel hk,
+      D.norm_quotientDelReading_zero hg hk hk0, hdel]
+    simp
+  rw [D.dbarFun_def, ← flatDelWith_add_flatDbarWith J', hdel0, zero_add]
+
+/-- Where the reading `q = D.quotientReading k x s` is `C²` at `0` and the structure `J'`
+pushed forward by the chart is differentiable at `0`, the second derivative at `0` of the
+error `q - D.quotientModel k x s c` has norm at most
+`(2 + card ι) * (‖d(∂̄_{J'} q)₀‖ + ‖dJ'₀‖ * ‖dq₀‖)`, for `∂̄_{J'}` the flat `∂̄` for `J'`. -/
+theorem norm_fderiv_fderiv_quotientReading_sub_quotientModel_le [I.Boundaryless] {k : ℕ}
+    (hk : k₀ ≤ k) {x : M} {s : Π y, PowerBundle P k y × PowerBundle P k y} (c : ℂ)
+    (hq2 : ContDiffAt ℝ 2 (D.quotientReading k x s) 0)
+    (hJd : DifferentiableAt ℝ (J.chartPushforward (D.chart k x).toOpenPartialHomeomorph) 0) :
+    ‖fderiv ℝ (fderiv ℝ (D.quotientReading k x s - D.quotientModel k x s c)) 0‖ ≤
+      (2 + Fintype.card ι : ℝ) *
+        (‖fderiv ℝ (flatDbarWith (J.chartPushforward (D.chart k x).toOpenPartialHomeomorph)
+            (D.quotientReading k x s)) 0‖ +
+          ‖fderiv ℝ (J.chartPushforward (D.chart k x).toOpenPartialHomeomorph) 0‖ *
+            ‖fderiv ℝ (D.quotientReading k x s) 0‖) := by
+  set q := D.quotientReading k x s
+  set Q := D.quotientModel k x s c
+  -- Near `0`, the derivative of the error is that of `q` minus that of the model.
+  have hE : fderiv ℝ (q - Q) =ᶠ[nhds 0] fderiv ℝ q - fderiv ℝ Q := by
+    filter_upwards [(hq2.eventually (by simp)).mono fun z hz ↦ hz.differentiableAt (by simp)] with
+      z hz
+    rw [fderiv_sub hz ((D.contDiff_quotientModel (n := 1) k x s c).differentiable
+      one_ne_zero z), Pi.sub_apply]
+  have hdf : DifferentiableAt ℝ (fderiv ℝ q) 0 :=
+    (hq2.fderiv_right (m := 1) (by norm_num)).differentiableAt (by norm_num)
+  have hdQ : DifferentiableAt ℝ (fderiv ℝ Q) 0 :=
+    ((D.contDiff_quotientModel (n := 2) k x s c).fderiv_right (m := 1)
+      (by norm_num)).differentiable one_ne_zero 0
+  rw [hE.fderiv_eq, fderiv_sub hdf hdQ]
+  refine opNorm_le_bound₂ _ (by positivity) fun a v ↦ ?_
+  rw [sub_apply, sub_apply, fderiv_fderiv_quotientModel, quotientHessianForm_apply]
+  exact norm_fderiv_fderiv_apply_sub_toLinearMap₂'_le hJd (D.chartPushforward_zero_eq hk x) hq2
+    (D.quotientHessian_eq hk hq2) a v
 
 /-- **The error of the quadratic model at a critical point.** Let `M` be boundaryless with the
 metric `g(v, w) = σ(v, J w)`, `ρ₀ > 0`, `s = (s⁰, s¹)` a pair of asymptotically holomorphic
@@ -379,53 +427,29 @@ theorem IsAsymptoticallyHolomorphic.exists_norm_fderiv_quotientReading_sub_quoti
     k hCk hCk₂ hk hk0 y hy hy₁ hdel
   obtain ⟨hq2, hJd, hdJ, hdq, hq⟩ := hCk y hy hy₁
   set q := D.quotientReading k y (s k)
-  set Q := D.quotientModel k y (s k) 0
-  set J' := J.chartPushforward (D.chart k y).toOpenPartialHomeomorph
-  have hJ0 : J' 0 = stdComplexStructureCLM ι := D.chartPushforward_zero_eq hk y
   have hkr : 0 ≤ (k : ℝ) ^ (-1 / 2 : ℝ) := Real.rpow_nonneg (Nat.cast_nonneg k) _
-  -- Near `0`, the derivative of the error is that of `q` minus that of the model.
-  have hE : fderiv ℝ (q - Q) =ᶠ[nhds 0] fderiv ℝ q - fderiv ℝ Q := by
-    filter_upwards [(hq2.eventually (by simp)).mono fun z hz ↦ hz.differentiableAt (by simp)] with
-      z hz
-    rw [fderiv_sub hz ((D.contDiff_quotientModel (n := 1) k y (s k) 0).differentiable
-      one_ne_zero z), Pi.sub_apply]
   constructor
-  · -- The flat `∂` of `q` vanishes at `0`, so the derivative is the flat `∂̄`.
-    have hdel0 : flatDelWith J' q 0 = 0 := by
-      rw [← norm_eq_zero, flatDelWith_def, hJ0, ← flatDel_eq,
-        ← D.norm_quotientDelReading_zero_eq_norm_flatDel hk,
-        D.norm_quotientDelReading_zero hg hk hk0, hdel]
-      simp
-    have hq' : q = fun w ↦ pencilQuotient k (s k) ((D.chart k y).symm w) :=
-      funext (D.quotientReading_eq_pencilQuotient k y (s k))
-    rw [hE.self_of_nhds, Pi.sub_apply, fderiv_quotientModel_zero, sub_zero,
-      ← flatDelWith_add_flatDbarWith J', hdel0, zero_add, ← D.dbarFun_def, hq',
+  · -- The model is critical at `0`, and the derivative of `q` there is its rescaled `∂̄`.
+    rw [fderiv_sub (hq2.differentiableAt (by norm_num))
+        ((D.contDiff_quotientModel (n := 1) k y (s k) 0).differentiable one_ne_zero 0),
+      fderiv_quotientModel_zero, sub_zero, D.fderiv_quotientReading_zero_eq_dbarFun hg hk hk0 hdel,
+      funext (D.quotientReading_eq_pencilQuotient k y (s k)),
       D.norm_dbarFun_comp_chart_symm_zero hg hk hk0]
     exact (hCk₂ y hy hy₁).trans (by gcongr; exact le_max_left _ _)
-  · -- The second derivative is that of `q` minus the symmetrised Hessian form.
-    have hdf : DifferentiableAt ℝ (fderiv ℝ q) 0 :=
-      (hq2.fderiv_right (m := 1) (by norm_num)).differentiableAt (by norm_num)
-    have hdQ : DifferentiableAt ℝ (fderiv ℝ Q) 0 :=
-      ((D.contDiff_quotientModel (n := 2) k y (s k) 0).fderiv_right (m := 1)
-        (by norm_num)).differentiable one_ne_zero 0
-    rw [hE.fderiv_eq, fderiv_sub hdf hdQ]
-    have hdbar : fderiv ℝ (flatDbarWith J' q) 0 = fderiv ℝ (D.dbarFun k y q) 0 := by
+  · refine (D.norm_fderiv_fderiv_quotientReading_sub_quotientModel_le hk 0 hq2 hJd).trans ?_
+    have hdbar : fderiv ℝ (flatDbarWith (J.chartPushforward (D.chart k y).toOpenPartialHomeomorph)
+        q) 0 = fderiv ℝ (D.dbarFun k y q) 0 := by
       rw [funext (D.dbarFun_def k y q)]
-    set N := (2 + Fintype.card ι : ℝ) *
-      (‖fderiv ℝ (flatDbarWith J' q) 0‖ + ‖fderiv ℝ J' 0‖ * ‖fderiv ℝ q 0‖)
-    have hN : N ≤ max C₂ ((2 + Fintype.card ι) * (C₁ + D.bound 1 * C₁)) *
-        (k : ℝ) ^ (-1 / 2 : ℝ) := by
-      have h1 : ‖fderiv ℝ J' 0‖ * ‖fderiv ℝ q 0‖ ≤ D.bound 1 * (k : ℝ) ^ (-1 / 2 : ℝ) * C₁ :=
-        mul_le_mul hdJ hq (norm_nonneg _) ((norm_nonneg (fderiv ℝ J' 0)).trans hdJ)
-      refine le_trans ?_ (mul_le_mul_of_nonneg_right (le_max_right _ _) hkr)
-      calc N ≤ (2 + Fintype.card ι : ℝ) * (C₁ * (k : ℝ) ^ (-1 / 2 : ℝ) +
-            D.bound 1 * (k : ℝ) ^ (-1 / 2 : ℝ) * C₁) :=
-            mul_le_mul_of_nonneg_left (add_le_add (hdbar ▸ hdq) h1) (by positivity)
-        _ = _ := by ring
-    refine (opNorm_le_bound₂ _ (by positivity) fun a v ↦ ?_).trans hN
-    rw [sub_apply, sub_apply, fderiv_fderiv_quotientModel, quotientHessianForm_apply]
-    exact norm_fderiv_fderiv_apply_sub_toLinearMap₂'_le hJd hJ0 hq2
-      (D.quotientHessian_eq hk hq2) a v
+    have h1 : ‖fderiv ℝ (J.chartPushforward (D.chart k y).toOpenPartialHomeomorph) 0‖ *
+        ‖fderiv ℝ q 0‖ ≤ D.bound 1 * (k : ℝ) ^ (-1 / 2 : ℝ) * C₁ :=
+      mul_le_mul hdJ hq (norm_nonneg _)
+        ((norm_nonneg (fderiv ℝ (J.chartPushforward (D.chart k y).toOpenPartialHomeomorph) 0)).trans
+          hdJ)
+    refine le_trans ?_ (mul_le_mul_of_nonneg_right (le_max_right _ _) hkr)
+    calc _ ≤ (2 + Fintype.card ι : ℝ) * (C₁ * (k : ℝ) ^ (-1 / 2 : ℝ) +
+          D.bound 1 * (k : ℝ) ^ (-1 / 2 : ℝ) * C₁) :=
+          mul_le_mul_of_nonneg_left (add_le_add (hdbar ▸ hdq) h1) (by positivity)
+      _ = _ := by ring
 
 end RescaledUnitaryCharts
 
