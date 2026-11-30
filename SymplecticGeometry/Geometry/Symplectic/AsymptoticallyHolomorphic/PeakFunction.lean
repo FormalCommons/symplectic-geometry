@@ -12,11 +12,11 @@ public import SymplecticGeometry.LinearAlgebra.Symplectic.Standard.Basic
 public import TauCeti.LinearAlgebra.Complex.LinearPart
 import Mathlib.Analysis.Complex.OperatorNorm
 import SymplecticGeometry.LinearAlgebra.Complex.DominantLinearPart.AlmostComplex
-import SymplecticGeometry.LinearAlgebra.Complex.LinearPart
 import SymplecticGeometry.Analysis.Calculus.FDeriv.Radial
 import SymplecticGeometry.Analysis.Calculus.IteratedFDeriv.Gaussian
 public import SymplecticGeometry.Analysis.Complex.Euclidean.Space
 import SymplecticGeometry.Analysis.SpecialFunctions.Pow.Asymptotics
+import TauCeti.Analysis.Calculus.IteratedFDeriv.CompContinuousLinearEquiv
 import TauCeti.Analysis.InnerProductSpace.SquaredDistance
 import TauCeti.Analysis.InnerProductSpace.Euclidean.Space
 
@@ -197,6 +197,22 @@ theorem exists_jetNormAt_peakCutoff_norm_div_le [FiniteDimensional ℝ E] (r : �
       ≤ ∑ _j ∈ Finset.range (r + 1), C :=
         Finset.sum_le_sum fun j hj ↦ hC j (Nat.lt_succ_iff.1 (Finset.mem_range.1 hj)) _
     _ = (r + 1) * C := by simp
+
+/-- The derivatives of the scaled cut-offs `z ↦ χ (‖z‖ / s)` scale like powers of `s⁻¹`: for an
+order `r` there is `C ≥ 0` such that for `j ≤ r`, `s > 0` and every `z`, the `j`-th derivative at
+`z` has norm at most `C / s ^ j`. -/
+theorem exists_norm_iteratedFDeriv_peakCutoff_norm_div_le [FiniteDimensional ℝ E] (r : ℕ) :
+    ∃ C, 0 ≤ C ∧ ∀ j ≤ r, ∀ s : ℝ, 0 < s → ∀ z : E,
+      ‖iteratedFDeriv ℝ j (fun z : E ↦ peakCutoff (‖z‖ / s)) z‖ ≤ C / s ^ j := by
+  obtain ⟨C, hC0, hC⟩ :=
+    hasCompactSupport_peakCutoff_norm.exists_bound_iteratedFDeriv
+      (contDiff_peakCutoff_norm (E := E)) r
+  refine ⟨C, hC0, fun j hj s hs z ↦ ?_⟩
+  simp_rw [peakCutoff_norm_div hs.le]
+  rw [TauCeti.norm_iteratedFDeriv_comp_const_smul (fun u : E ↦ peakCutoff ‖u‖), Real.norm_eq_abs,
+    abs_inv, abs_of_pos hs, inv_pow, inv_mul_eq_div]
+  gcongr
+  exact hC j hj _
 
 end Radial
 
@@ -508,13 +524,13 @@ theorem isComplexLinear_gaussianConnectionForm (z : StdSpace ι) :
 /-- The connection form of the Gaussian is its own complex-linear part, for `J₀` and
 multiplication by `i`. -/
 @[simp]
-theorem complexLinearPart_gaussianConnectionForm (z : StdSpace ι) :
-    complexLinearPart (stdComplexStructure ι).toLinearMap
-        (AlmostComplexStructure.ofComplexModule ℂ).toLinearMap
-        (gaussianConnectionForm z : StdSpace ι →ₗ[ℝ] ℂ) =
-      (gaussianConnectionForm z : StdSpace ι →ₗ[ℝ] ℂ) :=
-  (isComplexLinear_gaussianConnectionForm z).complexLinearPart_eq
-    (AlmostComplexStructure.ofComplexModule ℂ).square_neg
+theorem complexLinearPartContinuousLinearMap_gaussianConnectionForm (z : StdSpace ι) :
+    complexLinearPartContinuousLinearMap (stdComplexStructureCLM ι)
+        (Complex.smulIEquiv ℂ : ℂ →L[ℝ] ℂ) (gaussianConnectionForm z) =
+      gaussianConnectionForm z := by
+  have h := isComplexLinear_gaussianConnectionForm z
+  rw [← coe_stdComplexStructureCLM] at h
+  exact h.complexLinearPartContinuousLinearMap_smulIEquiv_eq
 
 /-- The operator norm of the connection form of the Gaussian at `z` is at most `‖z‖ / 2`. -/
 theorem norm_gaussianConnectionForm_le (z : StdSpace ι) :
@@ -543,10 +559,8 @@ theorem modelConnection_gaussian (z : StdSpace ι) :
 theorem modelDel_gaussian (z : StdSpace ι) :
     modelDel (fun y : StdSpace ι ↦ (Real.exp (-‖y‖ ^ 2 / 4) : ℂ)) z =
       (Real.exp (-‖z‖ ^ 2 / 4) : ℂ) • gaussianConnectionForm z := by
-  apply ContinuousLinearMap.coe_injective
-  simp only [toLinearMap_modelDel, modelConnection_gaussian, ← Complex.coe_smul,
-    ContinuousLinearMap.toLinearMap_smul, complexLinearPart_complex_smul,
-    complexLinearPart_gaussianConnectionForm]
+  rw [modelDel_def, modelDelWith_def, modelConnection_gaussian, map_smul,
+    complexLinearPartContinuousLinearMap_gaussianConnectionForm, ← Complex.coe_smul]
 
 /-- **`z_j` times the Gaussian is model-holomorphic**: the model `∂̄` of
 `z ↦ z_j * exp (-‖z‖ ^ 2 / 4)` vanishes. -/

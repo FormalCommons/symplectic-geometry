@@ -8,10 +8,12 @@ module
 public import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.PeakSection
 public import Mathlib.Analysis.InnerProductSpace.PiL2
 import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.ChartChange
+import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.RescaledChart.Distance
 import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.LocalTransversality
 import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.PeakQuotient
 import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.SeparatedNet
 import SymplecticGeometry.Analysis.SpecialFunctions.Log.Recurrence
+import SymplecticGeometry.Combinatorics.ColoringInduction
 import SymplecticGeometry.Analysis.SpecialFunctions.Pow.Asymptotics
 import Mathlib.Analysis.SpecialFunctions.Gaussian.PoissonSummation
 
@@ -46,20 +48,22 @@ Gaussian (`RescaledUnitaryCharts.reading_affinePeakSection`).
   most `δ`. Near each centre of `T` the corrected section has transversality quantity at least
   `ε / 4 - C₂ * δ * exp (-c₂ * R ^ 2)`, and at every point the quantity drops by at most `C₁ * δ`.
   Its hypotheses are global bounds on the `2`-jet of `s` and the `1`-jet of `∂̄ s`.
-* `SymplecticGeometry.exists_forall_le_sum_of_coloring`: the iteration over colours, for any
-  pointwise quantity `Q` of a sum of corrections at the centres of a coloured finite set. If
-  every colour class can be corrected, after any earlier partial sum, so that `Q` is at least
-  `a j` near its centres and drops by at most `e j` near the others, and the lower bounds
-  `b j` satisfy `b (j + 1) ≤ a j` and `b (j + 1) ≤ b j - e j`, then the sum over all colours
-  has `Q ≥ b N` near every centre.
+* `SymplecticGeometry.exists_forall_le_sub_sum_of_forall_le_sub`: the argument of one colour for
+  any pointwise quantity `Q` that is stable under small corrections. If each centre of `T` can be
+  corrected on its own so that `Q` is at least `ε` near it, the other centres of `T` contribute
+  at most `τ` near each centre and all of `T` at most `e` everywhere, then correcting at all of
+  `T` at once leaves `Q ≥ ε - C * τ` near each centre and lowers `Q` by at most `C * e`.
+  `exists_correction_of_separated` and its counterparts for pairs of sections and for `∂ s` are
+  proved from it.
 * `SymplecticGeometry.exists_coloring_iteration_constants`: the choice of the separation `R`,
   the sizes `δ j` and the lower bounds `b j` that make the iteration work when a correction of
   size `δ` gives `δ / log (1 / δ) ^ p / 4 - C₂ * δ * exp (-c₂ * R ^ 2)` and costs `C₁ * δ`,
   for at most `C * R ^ m` colours.
 * `SymplecticGeometry.RescaledUnitaryCharts.exists_eventually_forall_le_of_coloring`: the step
-  for all large `k`, for any quantity and any one-colour property. The separated nets of
-  `exists_separated_chart_cover_coloring` and their colourings are fed to a given iteration over
-  colours, and its bound on the chart balls of the centres becomes a bound on all of `M`.
+  for all large `k`, for any cover radius, quantity, property of the coefficients and one-colour
+  property. The separated nets of `exists_separated_chart_cover_coloring` and their colourings
+  are fed to a given iteration over colours, and its bound on the chart balls of the centres
+  becomes a bound on all of `M`.
 * `SymplecticGeometry.RescaledUnitaryCharts.exists_isUniformlyTransverse`: on a compact,
   Hausdorff, preconnected and boundaryless `M`, there are an asymptotically holomorphic sequence
   `s` of sections and `η > 0` such that `s` is uniformly transverse with constant `η`.
@@ -79,7 +83,8 @@ other centres are at rescaled distance at least `R - 2` and form a Gaussian tail
 (`exists_jetNorm_sum_erase_le_of_forall_jetNorm_le`, in `CentreSum.lean`), and at every point
 the whole sum has `1`-jet norm `O(δ)`.
 Both effects on the transversality quantity are bounded by
-`abs_transversalityQuantity_add_sub_le_jetNorm`.
+`abs_transversalityQuantity_add_sub_le_jetNorm`, and `exists_forall_le_sub_sum_of_forall_le_sub`
+combines the three bounds.
 
 For the milestone, `exists_separated_chart_cover_coloring` gives, for each large `k`, a finite
 set `S` of centres whose closed unit chart balls cover `M`, with polynomial counting, and for
@@ -98,8 +103,9 @@ most `1`, so `exists_jetNorm_sum_affinePeakSection_le_of_subset` gives the bound
 the correction needs, uniformly in the colour, and
 `isAsymptoticallyHolomorphic_sum_affinePeakSection` shows that the final sections are
 asymptotically holomorphic. The induction over the colours is
-`exists_forall_le_sum_of_coloring`, for the corrections `-D.affinePeakSection k x w` and the
-transversality quantity on the images of the closed unit ball.
+`exists_forall_le_sub_sum_of_coloring` (`ColoringInduction.lean`), starting from `0`, for the
+corrections `D.affinePeakSection k x w` and the transversality quantity on the images of the
+closed unit ball.
 
 ## References
 
@@ -231,12 +237,12 @@ private theorem exists_mul_exp_neg_mul_sq_mul_pow_le (p m : ℕ) {C₂ c₂ Q : 
 
 /-- The constants of the iteration over colours. Given an exponent `p`, a dimension `m`, a bound
 `δ₀ > 0` on the size of the corrections, constants `C₁, C₂`, `c₂ > 0` and a colour constant
-`C`, there are `R ≥ 1`, antitone lower bounds `b j > 0` and sizes `0 < δ j < δ₀` with `δ j ≤ 1`
-such that `b (j + 1) ≤ b j - C₁ * δ j` for every `j`, and
+`C`, there are `R ≥ 1`, antitone lower bounds `b j > 0` with `b 0 ≤ δ₀ / 2` and sizes
+`0 < δ j < δ₀` with `δ j ≤ 1` such that `b (j + 1) ≤ b j - C₁ * δ j` for every `j`, and
 `b (j + 1) ≤ δ j / log (1 / δ j) ^ p / 4 - C₂ * δ j * exp (-c₂ * R ^ 2)` for `j < C * R ^ m`. -/
 theorem exists_coloring_iteration_constants (p m : ℕ) (C₁ C₂ : ℝ) {δ₀ c₂ : ℝ} (hδ₀ : 0 < δ₀)
     (hc₂ : 0 < c₂) (C : ℝ) :
-    ∃ R ≥ (1 : ℝ), ∃ b δ : ℕ → ℝ, (∀ j, 0 < b j) ∧ Antitone b ∧
+    ∃ R ≥ (1 : ℝ), ∃ b δ : ℕ → ℝ, (∀ j, 0 < b j) ∧ b 0 ≤ δ₀ / 2 ∧ Antitone b ∧
       (∀ j, 0 < δ j ∧ δ j < δ₀ ∧ δ j ≤ 1) ∧ (∀ j, b (j + 1) ≤ b j - C₁ * δ j) ∧
       ∀ j : ℕ, (j : ℝ) < C * R ^ m →
         b (j + 1) ≤ δ j / Real.log (1 / δ j) ^ p / 4 - C₂ * δ j * Real.exp (-c₂ * R ^ 2) := by
@@ -272,7 +278,7 @@ theorem exists_coloring_iteration_constants (p m : ℕ) (C₁ C₂ : ℝ) {δ₀
   have hlogA : 0 ≤ Real.log A := Real.log_nonneg (by linarith)
   obtain ⟨R, hR, hRL⟩ := exists_mul_exp_neg_mul_sq_mul_pow_le p m (C₂ := C₂) hc₂
     (Q := max K 0 * (max C 0 + 1) ^ 2 + Real.log A + 1) (by positivity)
-  refine ⟨R, hR, b, δ, fun j ↦ (hb j).1.1,
+  refine ⟨R, hR, b, δ, fun j ↦ (hb j).1.1, min_le_left _ _,
     antitone_nat_of_succ_le fun j ↦ (hold j).trans (by
       have := mul_nonneg (le_max_right C₁ 0) (hδ j).1.le; linarith),
     hδ, fun j ↦ (hold j).trans ?_, fun j hj ↦ ?_⟩
@@ -283,75 +289,44 @@ theorem exists_coloring_iteration_constants (p m : ℕ) (C₁ C₂ : ℝ) {δ₀
     rw [hLu]
     exact add_le_mul_pow_of_lt_mul_pow hK hlogA hR hj
 
-/-- **The iteration over colours.** Let `S` be a finite set of centres coloured by
-`c : X → Fin N`, let `f x w` be the correction at the centre `x` with coefficient `w`, and let
-`Q v y` be a real quantity of `v` at the point `y`, to be bounded below on a region `K x` around
-each centre. Suppose that, for every colour `j < N` and every partial sum
-`v = Σ_{x ∈ U} f x (w x)` over `U ⊆ S` with coefficients of norm at most `1`, the colour class
-`T = {x ∈ S | c x = j}` can be corrected, to `v + Σ_{x ∈ T} f x (w' x)` with `‖w' x‖ ≤ 1` on
-`T`, so that `Q` is at least `a j` on the regions of the centres of `T` and drops by at most
-`e j` on the regions of all centres of `S`. If `b (j + 1) ≤ a j` and `b (j + 1) ≤ b j - e j`
-for `j < N`, then some coefficients `w` of norm at most `1` on `S` make
-`Q (Σ_{x ∈ S} f x (w x))` at least `b N` on the region of every centre of `S`. -/
-theorem exists_forall_le_sum_of_coloring {X Y V W : Type*} [AddCommMonoid V]
-    [SeminormedAddGroup W] (f : X → W → V) (Q : V → Y → ℝ) (K : X → Set Y) {S : Finset X}
-    {N : ℕ} (c : X → Fin N) {a b e : ℕ → ℝ} (hold : ∀ j < N, b (j + 1) ≤ b j - e j)
-    (hnew : ∀ j < N, b (j + 1) ≤ a j)
-    (hcorr : ∀ j < N, ∀ U ⊆ S, ∀ w : X → W, (∀ x ∈ U, ‖w x‖ ≤ 1) →
-      ∃ w' : X → W, (∀ x ∈ S.filter fun x ↦ (c x : ℕ) = j, ‖w' x‖ ≤ 1) ∧
-        (∀ x ∈ S.filter fun x ↦ (c x : ℕ) = j, ∀ y ∈ K x,
-          a j ≤ Q (∑ x ∈ U, f x (w x) + ∑ x ∈ S.filter fun x ↦ (c x : ℕ) = j, f x (w' x)) y) ∧
-        ∀ x ∈ S, ∀ y ∈ K x, Q (∑ x ∈ U, f x (w x)) y - e j ≤
-          Q (∑ x ∈ U, f x (w x) + ∑ x ∈ S.filter fun x ↦ (c x : ℕ) = j, f x (w' x)) y) :
-    ∃ w : X → W, (∀ x ∈ S, ‖w x‖ ≤ 1) ∧
-      ∀ x ∈ S, ∀ y ∈ K x, b N ≤ Q (∑ x ∈ S, f x (w x)) y := by
-  classical
-  set U : ℕ → Finset X := fun j ↦ S.filter fun x ↦ (c x : ℕ) < j
-  suffices h : ∀ j ≤ N, ∃ w : X → W, (∀ x ∈ S, ‖w x‖ ≤ 1) ∧
-      ∀ x ∈ U j, ∀ y ∈ K x, b j ≤ Q (∑ x ∈ U j, f x (w x)) y by
-    obtain ⟨w, hw, hb⟩ := h N le_rfl
-    have hU : U N = S := Finset.filter_true_of_mem fun x _ ↦ (c x).isLt
-    rw [hU] at hb
-    exact ⟨w, hw, hb⟩
-  intro j hj
-  induction j with
-  | zero => exact ⟨0, fun _ _ ↦ by simp, fun x hx ↦ by simp [U] at hx⟩
-  | succ j ih =>
-    obtain ⟨w, hw, hb⟩ := ih (by omega)
-    have hjN : j < N := by omega
-    set T := S.filter fun x ↦ (c x : ℕ) = j
-    have hUS : U j ⊆ S := Finset.filter_subset _ _
-    obtain ⟨w', hw', hT, hall⟩ := hcorr j hjN (U j) hUS w fun x hx ↦ hw x (hUS hx)
-    set w'' : X → W := fun x ↦ if (c x : ℕ) = j then w' x else w x
-    -- The corrected sum is the sum over the colours up to `j`.
-    have hsum : ∑ x ∈ U j, f x (w x) + ∑ x ∈ T, f x (w' x) =
-        ∑ x ∈ U (j + 1), f x (w'' x) := by
-      rw [← Finset.sum_filter_add_sum_filter_not (U (j + 1)) fun x ↦ (c x : ℕ) = j]
-      have h1 : (U (j + 1)).filter (fun x ↦ (c x : ℕ) = j) = T := by
-        ext x
-        simp only [U, T, Finset.mem_filter]
-        exact ⟨fun h ↦ ⟨h.1.1, h.2⟩, fun h ↦ ⟨⟨h.1, by omega⟩, h.2⟩⟩
-      have h2 : (U (j + 1)).filter (fun x ↦ ¬(c x : ℕ) = j) = U j := by
-        ext x
-        simp only [U, Finset.mem_filter]
-        exact ⟨fun h ↦ ⟨h.1.1, by omega⟩, fun h ↦ ⟨⟨h.1, by omega⟩, by omega⟩⟩
-      have e1 : ∑ x ∈ T, f x (w'' x) = ∑ x ∈ T, f x (w' x) :=
-        Finset.sum_congr rfl fun x hx ↦ by simp [w'', (Finset.mem_filter.1 hx).2]
-      have e2 : ∑ x ∈ U j, f x (w'' x) = ∑ x ∈ U j, f x (w x) :=
-        Finset.sum_congr rfl fun x hx ↦ by simp [w'', (Finset.mem_filter.1 hx).2.ne]
-      rw [h1, h2, e1, e2, add_comm]
-    refine ⟨w'', fun x hx ↦ ?_, fun x hx y hy ↦ ?_⟩
-    · simp only [w'']
-      split_ifs with hcx
-      · exact hw' x (Finset.mem_filter.2 ⟨hx, hcx⟩)
-      · exact hw x hx
-    · rw [← hsum]
-      obtain ⟨hxS, hxj⟩ := Finset.mem_filter.1 hx
-      by_cases hcx : (c x : ℕ) = j
-      · exact (hnew j hjN).trans (hT x (Finset.mem_filter.2 ⟨hxS, hcx⟩) y hy)
-      · have := hb x (Finset.mem_filter.2 ⟨hxS, by omega⟩) y hy
-        have := hall x hxS y hy
-        linarith [hold j hjN]
+/-- **Correcting one colour of centres at once.** Let `T` be a finite set of centres, let
+`f x w` be the correction at the centre `x` with coefficient `w`, let `Q v y` be a real quantity
+of `v` at the point `y`, to be bounded below on a region `K x` around each centre, and let
+`N v y` measure the size of `v` at `y`. Let `G y` be the regularity at `y` under which `Q` is
+stable: `Q (a - t) y ≥ Q a y - C * N t y` for `a` and `t` regular at `y`, with `C ≥ 0`.
+Suppose that `s` is regular everywhere, that `s - f x w` is regular on `K x` when `‖w‖ ≤ δ`, and
+that every sum of corrections over a subset of `T`, with coefficients of norm at most `δ`, is
+regular everywhere. Suppose that for every `x` some `w` of norm at most `δ` makes
+`Q (s - f x w)` at least `ε` on `K x`, and that for coefficients of norm at most `δ` the
+corrections at the other centres of `T` have size at most `τ` on the region of each centre of
+`T`, and the corrections at all of `T` have size at most `e` everywhere. Then some coefficients
+`w` of norm at most `δ` make `Q (s - Σ_{x ∈ T} f x (w x))` at least `ε - C * τ` on the region of
+every centre of `T`, and at least `Q s y - C * e` at every point `y`. -/
+theorem exists_forall_le_sub_sum_of_forall_le_sub {X Y V W : Type*} [DecidableEq X]
+    [AddCommGroup V] [Norm W] (f : X → W → V) (Q N : V → Y → ℝ) (G : Y → V → Prop)
+    (K : X → Set Y) {T : Finset X} {s : V} {C δ ε τ e : ℝ} (hC : 0 ≤ C)
+    (hstab : ∀ y a t, G y a → G y t → Q a y - C * N t y ≤ Q (a - t) y)
+    (hs : ∀ y, G y s) (hsf : ∀ x w, ‖w‖ ≤ δ → ∀ y ∈ K x, G y (s - f x w))
+    (hsum : ∀ U ⊆ T, ∀ w : X → W, (∀ x, ‖w x‖ ≤ δ) → ∀ y, G y (∑ x ∈ U, f x (w x)))
+    (hloc : ∀ x, ∃ w, ‖w‖ ≤ δ ∧ ∀ y ∈ K x, ε ≤ Q (s - f x w) y)
+    (htail : ∀ w : X → W, (∀ x, ‖w x‖ ≤ δ) → ∀ x ∈ T, ∀ y ∈ K x,
+      N (∑ x' ∈ T.erase x, f x' (w x')) y ≤ τ)
+    (hall : ∀ w : X → W, (∀ x, ‖w x‖ ≤ δ) → ∀ y, N (∑ x ∈ T, f x (w x)) y ≤ e) :
+    ∃ w : X → W, (∀ x, ‖w x‖ ≤ δ) ∧
+      (∀ x ∈ T, ∀ y ∈ K x, ε - C * τ ≤ Q (s - ∑ x' ∈ T, f x' (w x')) y) ∧
+      ∀ y, Q s y - C * e ≤ Q (s - ∑ x ∈ T, f x (w x)) y := by
+  choose w hw hwQ using hloc
+  refine ⟨w, hw, fun x hx y hy ↦ ?_, fun y ↦ ?_⟩
+  · have heq : s - ∑ x' ∈ T, f x' (w x') =
+        (s - f x (w x)) - ∑ x' ∈ T.erase x, f x' (w x') := by
+      rw [← Finset.add_sum_erase T _ hx]
+      abel
+    rw [heq]
+    have := mul_le_mul_of_nonneg_left (htail w hw x hx y hy) hC
+    linarith [hwQ x y hy, hstab y _ _ (hsf x (w x) (hw x) y hy)
+      (hsum (T.erase x) (Finset.erase_subset _ _) w hw y)]
+  · have := mul_le_mul_of_nonneg_left (hall w hw y) hC
+    linarith [hstab y _ _ (hs y) (hsum T subset_rfl w hw y)]
 
 /-- The bounds in `k` of a local correction. Let `0 < δ < 1`, let `p` be an exponent and
 `ρ₀ > 0`. Then for all large natural numbers `k`: `C * k ^ (-1 / 2) ≤ δ / log (1 / δ) ^ p`,
@@ -483,28 +458,31 @@ theorem exists_local_correction [I.Boundaryless] [RiemannianBundle (fun x : M �
     (D.reading_sub_affinePeakSection_eventuallyEq hk x s w (hz1.trans_lt hkρ) (hz1.trans_lt hk6))
     hqwd hB (hwz z hz)
 
-/-- **Global bounds give the hypotheses of the local correction.** Let `M` be Hausdorff and
+/-- **Global bounds give bounds in every chart, at any order.** Let `M` be Hausdorff and
 boundaryless, with the metric `σ(·, J ·)`, let `α` be a connection form and `ρ₀ > 0`. For every
-bound `B` there is `B'` such that, for all large `k`, every section `s` of `PowerBundle P k` whose
-readings are `C²` and whose `∂̄` readings are `C¹` at the centre of every chart, with
-`D.jetNorm k 2 s ≤ B` and `D.dbarJetNorm k 1 s ≤ B * k ^ (-1 / 2)` everywhere, has, in the chart
-at every point `x` and at every `z` of the ball of radius `11 / 10`, a `C²` reading of `2`-jet
-norm at most `B'` and a `∂̄` reading of `1`-jet norm at most `B' * k ^ (-1 / 2)`: these are the
-hypotheses of `exists_local_correction` with the bound `B'`. -/
+order `r` and bound `B` there is `B'` such that, for all large `k`, every section `s` of
+`PowerBundle P k` whose readings are `C^(r+1)` and whose `∂̄` readings are `C^r` at the centre of
+every chart, with `D.jetNorm k (r + 1) s ≤ B` and `D.dbarJetNorm k r s ≤ B * k ^ (-1 / 2)`
+everywhere, has, in the chart at every point `x` and at every `z` of the ball of radius `11 / 10`,
+a `C^(r+1)` reading of `(r + 1)`-jet norm at most `B'` and a `∂̄` reading of `r`-jet norm at most
+`B' * k ^ (-1 / 2)`. For `r = 1` these are the hypotheses of `exists_local_correction` with the
+bound `B'`. -/
 theorem exists_forall_jetNormAt_le_of_forall_jetNorm_le [T2Space M] [I.Boundaryless]
     [RiemannianBundle (fun x : M ↦ TangentSpace I x)]
     (hg : ∀ (y : M) (v w : TangentSpace I y), inner ℝ v w = σ.eval₂ y v (J y w))
-    (hJ : σ.Compatible J) (hα : IsCircleConnectionForm α) (hρ₀ : 0 < ρ₀) (B : ℝ) :
+    (hJ : σ.Compatible J) (hα : IsCircleConnectionForm α) (hρ₀ : 0 < ρ₀) (r : ℕ) (B : ℝ) :
     ∃ B' : ℝ, ∀ᶠ k : ℕ in Filter.atTop, ∀ s : Π y, PowerBundle P k y,
-      (∀ y, ContDiffAt ℝ 2 (D.reading k y s) 0 ∧ ContDiffAt ℝ 1 (D.dbarReading k y s) 0) →
-      (∀ y, D.jetNorm k 2 s y ≤ B ∧ D.dbarJetNorm k 1 s y ≤ B * (k : ℝ) ^ (-1 / 2 : ℝ)) →
-      ∀ (x : M), ∀ z ∈ ball (0 : StdSpace ι) (11 / 10), ContDiffAt ℝ 2 (D.reading k x s) z ∧
-        jetNormAt ℝ 2 (D.reading k x s) z ≤ B' ∧
-        jetNormAt ℝ 1 (D.dbarReading k x s) z ≤ B' * (k : ℝ) ^ (-1 / 2 : ℝ) := by
+      (∀ y, ContDiffAt ℝ (r + 1 : ℕ) (D.reading k y s) 0 ∧
+        ContDiffAt ℝ r (D.dbarReading k y s) 0) →
+      (∀ y, D.jetNorm k (r + 1) s y ≤ B ∧ D.dbarJetNorm k r s y ≤ B * (k : ℝ) ^ (-1 / 2 : ℝ)) →
+      ∀ (x : M), ∀ z ∈ ball (0 : StdSpace ι) (11 / 10),
+        ContDiffAt ℝ (r + 1 : ℕ) (D.reading k x s) z ∧
+        jetNormAt ℝ (r + 1) (D.reading k x s) z ≤ B' ∧
+        jetNormAt ℝ r (D.dbarReading k x s) z ≤ B' * (k : ℝ) ^ (-1 / 2 : ℝ) := by
   obtain ⟨C₃, hC₃, h₃⟩ :=
-    D.exists_forall_jetNormAt_le_jetNorm_of_mem_ball hg hJ hα hρ₀ (11 / 10) 2
+    D.exists_forall_jetNormAt_le_jetNorm_of_mem_ball hg hJ hα hρ₀ (11 / 10) (r + 1)
   obtain ⟨C₄, hC₄, h₄⟩ :=
-    D.exists_forall_jetNormAt_le_jetNorm_of_mem_ball hg hJ hα hρ₀ (11 / 10) 1
+    D.exists_forall_jetNormAt_le_jetNorm_of_mem_ball hg hJ hα hρ₀ (11 / 10) r
   refine ⟨max (C₃ * B) (C₄ * B), ?_⟩
   filter_upwards [h₃, h₄] with k h₃ h₄ s hs hsB x z hz
   set y := (D.chart k x).symm z
@@ -513,10 +491,10 @@ theorem exists_forall_jetNormAt_le_of_forall_jetNorm_le [T2Space M] [I.Boundaryl
   obtain ⟨hc, -, hb, -⟩ := h₃ x z hz s
   obtain ⟨-, -, -, hdb⟩ := h₄ x z hz s
   refine ⟨hc (hs y).1, ?_, ?_⟩
-  · calc _ ≤ C₃ * D.jetNorm k 2 s y := hb (hs y).1
+  · calc _ ≤ C₃ * D.jetNorm k (r + 1) s y := hb (hs y).1
       _ ≤ C₃ * B := by gcongr; exact (hsB y).1
       _ ≤ _ := le_max_left _ _
-  · calc _ ≤ C₄ * D.dbarJetNorm k 1 s y := hdb hdiff (hs y).2
+  · calc _ ≤ C₄ * D.dbarJetNorm k r s y := hdb hdiff (hs y).2
       _ ≤ C₄ * (B * (k : ℝ) ^ (-1 / 2 : ℝ)) := by gcongr; exact (hsB y).2
       _ = C₄ * B * (k : ℝ) ^ (-1 / 2 : ℝ) := by ring
       _ ≤ max (C₃ * B) (C₄ * B) * (k : ℝ) ^ (-1 / 2 : ℝ) := by
@@ -557,45 +535,42 @@ theorem exists_correction_of_separated [T2Space M] [I.Boundaryless] [Preconnecte
           ∀ y : M, transversalityQuantity J α k s y - C₁ * δ ≤
             transversalityQuantity J α k (s - ∑ x' ∈ T, D.affinePeakSection k x' (w x')) y := by
   classical
-  obtain ⟨B', HB'⟩ := D.exists_forall_jetNormAt_le_of_forall_jetNorm_le hg hJ hα hρ₀ B
+  obtain ⟨B', HB'⟩ := D.exists_forall_jetNormAt_le_of_forall_jetNorm_le hg hJ hα hρ₀ 1 B
   obtain ⟨p, hp, δ₀, hδ₀, H⟩ := D.exists_local_correction hg hα hρ₀ B'
   obtain ⟨C, c, -, Hsum⟩ := D.exists_jetNorm_sum_affinePeakSection_le hg hJ hα hρ₀ C₀ m 1
   obtain ⟨C₂, c₂, hc₂, Htail⟩ :=
     D.exists_jetNorm_sum_erase_affinePeakSection_le hg hJ hα hρ₀ C₀ m 1 2
-  refine ⟨p, hp, δ₀, hδ₀, max C 0, C₂, c₂, hc₂, fun δ hδ hδδ₀ ↦ ?_⟩
+  refine ⟨p, hp, δ₀, hδ₀, C, C₂, c₂, hc₂, fun δ hδ hδδ₀ ↦ ?_⟩
   filter_upwards [H δ hδ hδδ₀, Hsum, Htail, Filter.eventually_ge_atTop k₀,
     Filter.eventually_ne_atTop 0, D.eventually_forall_rescaledDist_symm_le_two hg hρ₀, HB',
     D.eventually_contDiffAt_reading_and_dbarReading_affinePeakSection hρ₀,
     D.eventually_contDiffAt_reading_and_dbarReading_sum_affinePeakSection hρ₀]
     with k hloc hsum htail hk hk0 hdist hhyp hsm₁ hsm T R hR hT hsep s hs hsB
-  choose w hw hwQ using fun x ↦ hloc x s (hhyp s hs hsB x)
-  refine ⟨w, fun x _ ↦ hw x, fun x hx z hz ↦ ?_, fun y ↦ ?_⟩
-  · have hz1 : z ∈ ball (0 : StdSpace ι) (11 / 10) :=
-      mem_ball_zero_iff.2 ((mem_closedBall_zero_iff.1 hz).trans_lt (by norm_num))
-    set y := (D.chart k x).symm z
-    have heq : s - ∑ x' ∈ T, D.affinePeakSection k x' (w x') =
-        (s - D.affinePeakSection k x (w x)) +
-          -∑ x' ∈ T.erase x, D.affinePeakSection k x' (w x') := by
-      rw [← Finset.add_sum_erase T _ hx]
-      abel
-    have hstab := D.abs_transversalityQuantity_add_sub_le_jetNorm hg hα hρ₀ hk hk0
-      (s := s - D.affinePeakSection k x (w x))
-      (t := -∑ x' ∈ T.erase x, D.affinePeakSection k x' (w x')) (y := y)
-      (by rw [reading_sub]; exact ((hs y).1.differentiableAt (by simp)).sub
-            ((hsm₁ x y (w x)).1.differentiableAt (by simp)))
-      (by rw [reading_neg]; exact ((hsm _ w y).1.differentiableAt (by simp)).neg)
-    rw [jetNorm_neg, ← heq] at hstab
-    have htail' := htail T R hR hT hsep x hx y (hdist x z hz1) δ w hδ.le fun x' _ ↦ hw x'
-    have := hwQ x z hz
-    linarith [(abs_le.1 hstab).1]
-  · have hstab := D.abs_transversalityQuantity_add_sub_le_jetNorm hg hα hρ₀ hk hk0
-      (s := s) (t := -∑ x' ∈ T, D.affinePeakSection k x' (w x')) (y := y)
-      ((hs y).1.differentiableAt (by simp))
-      (by rw [reading_neg]; exact ((hsm _ w y).1.differentiableAt (by simp)).neg)
-    rw [jetNorm_neg, ← sub_eq_add_neg] at hstab
-    have h1 := (hsum y T (hT y) δ w hδ.le fun x _ ↦ hw x).1
-    have h2 : C * δ ≤ max C 0 * δ := by gcongr; exact le_max_left _ _
-    linarith [(abs_le.1 hstab).1]
+  have hs₁ (y : M) : DifferentiableAt ℝ (D.reading k y s) 0 :=
+    (hs y).1.differentiableAt (by simp)
+  obtain ⟨w, hw, hnear, hall⟩ := exists_forall_le_sub_sum_of_forall_le_sub
+    (D.affinePeakSection k) (transversalityQuantity J α k) (D.jetNorm k 1)
+    (fun y u ↦ DifferentiableAt ℝ (D.reading k y u) 0)
+    (fun x ↦ (D.chart k x).symm '' closedBall 0 1) zero_le_one
+    (fun y a t ha ht ↦ by
+      have h := D.abs_transversalityQuantity_add_sub_le_jetNorm hg hα hρ₀ hk hk0 (t := -t) ha
+        (by rw [reading_neg]; exact ht.neg)
+      rw [jetNorm_neg, ← sub_eq_add_neg] at h
+      linarith [(abs_le.1 h).1])
+    hs₁ (fun x w _ y _ ↦ by
+      rw [reading_sub]; exact (hs₁ y).sub ((hsm₁ x y w).1.differentiableAt (by simp)))
+    (fun U _ w _ y ↦ (hsm U w y).1.differentiableAt (by simp))
+    (fun x ↦
+      have ⟨w, hw, hwQ⟩ := hloc x s (hhyp s hs hsB x)
+      ⟨w, hw, by rintro _ ⟨z, hz, rfl⟩; exact hwQ z hz⟩)
+    (fun w hw x hx y hy ↦ by
+      obtain ⟨z, hz, rfl⟩ := hy
+      exact htail T R hR hT hsep x hx _ (hdist x z
+        (mem_ball_zero_iff.2 ((mem_closedBall_zero_iff.1 hz).trans_lt (by norm_num))))
+        δ w hδ.le fun x' _ ↦ hw x')
+    (fun w hw y ↦ (hsum y T (hT y) δ w hδ.le fun x _ ↦ hw x).1)
+  exact ⟨w, fun x _ ↦ hw x, fun x hx z hz ↦ by
+    simpa using hnear x hx _ (Set.mem_image_of_mem _ hz), fun y ↦ by simpa using hall y⟩
 
 section Iteration
 
@@ -604,12 +579,13 @@ variable [RiemannianBundle (fun x : M ↦ TangentSpace I x)]
 /-- The iteration over the colours `c : M → Fin N` of a finite set `S` of centres, for one `k`:
 colour `j` is corrected with coefficients of size `δ j`, by `hcorr`, which is the conclusion of
 `exists_correction_of_separated` for `δ j`, and the lower bound `b j` holds near the centres of
-the colours below `j`. It is `exists_forall_le_sum_of_coloring` for the corrections
-`-D.affinePeakSection k x w` and the transversality quantity. -/
+the colours below `j`. It is `exists_forall_le_sub_sum_of_coloring` for the corrections
+`D.affinePeakSection k x w`, starting from `0`, the transversality quantity and the sets of
+centres at pairwise rescaled distance at least `R`. -/
 private theorem exists_forall_le_transversalityQuantity_of_coloring [∀ y, Nonempty (P y)]
     {k : ℕ} {S : Finset M}
     {N : ℕ} (c : M → Fin N) {B C₁ C₂ c₂ R : ℝ} {p : ℕ} {b δ : ℕ → ℝ}
-    (hδ : ∀ j, δ j ≤ 1) (hold : ∀ j, b (j + 1) ≤ b j - C₁ * δ j)
+    (hδ0 : ∀ j, 0 < δ j) (hδ : ∀ j, δ j ≤ 1) (hold : ∀ j, b (j + 1) ≤ b j - C₁ * δ j)
     (hnew : ∀ j < N,
       b (j + 1) ≤ δ j / Real.log (1 / δ j) ^ p / 4 - C₂ * δ j * Real.exp (-c₂ * R ^ 2))
     (hsep : ∀ x ∈ S, ∀ x' ∈ S, x ≠ x' → c x = c x' → R ≤ rescaledDist I k x x')
@@ -636,60 +612,52 @@ private theorem exists_forall_le_transversalityQuantity_of_coloring [∀ y, None
         b N ≤ transversalityQuantity J α k (-∑ x ∈ S, D.affinePeakSection k x (w x))
           ((D.chart k x).symm z) := by
   classical
-  have hneg (U : Finset M) (w : M → EuclideanSpace ℂ (Option ι)) :
-      ∑ x ∈ U, -D.affinePeakSection k x (w x) = -∑ x ∈ U, D.affinePeakSection k x (w x) :=
-    Finset.sum_neg_distrib _
-  obtain ⟨w, hw, hlow⟩ := exists_forall_le_sum_of_coloring
-    (fun x w ↦ -D.affinePeakSection k x w) (transversalityQuantity J α k)
-    (fun x ↦ (D.chart k x).symm '' closedBall 0 1) c (fun j _ ↦ hold j) hnew
-    (fun j hj U hUS w hw ↦ by
-      set s : Π y, PowerBundle P k y := -∑ x ∈ U, D.affinePeakSection k x (w x)
-      obtain ⟨w', hw', hT, hall⟩ := hcorr j hj (S.filter fun x ↦ (c x : ℕ) = j)
-        (Finset.filter_subset _ _)
-        (fun x hx x' hx' hne ↦ hsep x (Finset.mem_filter.1 hx).1 x'
-          (Finset.mem_filter.1 hx').1 hne
-          (Fin.ext ((Finset.mem_filter.1 hx).2.trans (Finset.mem_filter.1 hx').2.symm))) s
+  obtain ⟨w, hw, hlow⟩ := exists_forall_le_sub_sum_of_coloring (D.affinePeakSection k)
+    (transversalityQuantity J α k) (fun x ↦ (D.chart k x).symm '' closedBall 0 1)
+    (fun T ↦ ∀ x ∈ T, ∀ x' ∈ T, x ≠ x' → R ≤ rescaledDist I k x x') c (u₀ := 0)
+    (e := fun j ↦ C₁ * δ j) hδ0 (fun j _ ↦ hold j) hnew
+    (fun j _ ↦ Finset.forall_mem_filter_val_eq_of_forall_eq hsep j)
+    (fun j hj T hT hsepT U hUS w hw ↦ by
+      rw [zero_sub]
+      obtain ⟨w', hw', hT', hall⟩ := hcorr j hj T hT hsepT _
         (fun y ↦
-          have h := D.contDiffAt_reading_and_dbarReading_neg (hsm _ w y)
+          have h := D.contDiffAt_reading_and_dbarReading_neg (hsm U w y)
           ⟨h.1.of_le (by simp), h.2.of_le (by simp)⟩)
         (fun y ↦ by
           rw [jetNorm_neg, dbarJetNorm_neg]
-          have h := hB _ hUS w hw y
+          have h := hB U hUS w (fun x hx ↦ (hw x hx).trans (hδ _)) y
           exact ⟨h.1, (D.dbarJetNorm_mono k _ y (by norm_num : 1 ≤ 2)).trans h.2⟩)
-      refine ⟨w', fun x hx ↦ (hw' x hx).trans (hδ j), fun x hx y hy ↦ ?_, fun x _ y _ ↦ ?_⟩
-      · obtain ⟨z, hz, rfl⟩ := hy
-        rw [hneg, hneg, ← sub_eq_add_neg]
-        exact hT x hx z hz
-      · rw [hneg, hneg, ← sub_eq_add_neg]
-        exact hall y)
-  exact ⟨w, hw, fun x hx z hz ↦ by
-    simpa only [hneg] using hlow x hx _ (Set.mem_image_of_mem _ hz)⟩
+      exact ⟨w', hw', fun x hx _ ⟨z, hz, hy⟩ ↦ hy ▸ hT' x hx z hz, fun _ _ y _ ↦ hall y⟩)
+  exact ⟨w, fun x hx ↦ (hw x hx).trans (hδ _), fun x hx z hz ↦ by
+    simpa only [zero_sub] using hlow x hx _ (Set.mem_image_of_mem _ hz)⟩
 
 omit [∀ x, MulAction Circleᵐᵒᵖ (P x)] [PrincipalBundle Circle P] in
 /-- **The colouring step for all large `k`.** Let `M` be compact, Hausdorff and preconnected, with
-the metric `σ(·, J ·)`, and let `D` have radius `ρ₀ > 0`. There is a counting constant `C₀` with
-the following property. Fix a separation `R ≥ 1`, an antitone sequence of lower bounds `b`, a
-bound `lam` on coefficients in a normed type `W`, a quantity `Q k S w y` of the coefficients `w`
-on a finite set `S` of centres at the point `y`, and a property `Φ j k T` of the colour `j` and a
-set `T` of centres, such as the conclusion of a one-colour correction. Write `m` for the real
-dimension of `StdSpace ι` and `N₀ = ⌈C₀ * R ^ m⌉₊`. Suppose that
+the metric `σ(·, J ·)`, let `D` have radius `ρ₀ > 0`, and let `r > 0` be a cover radius. There is
+a counting constant `C₀` with the following property. Fix a separation `R ≥ 1`, an antitone
+sequence of lower bounds `b`, a quantity `Q k S w y` of coefficients `w : M → W` on a finite set
+`S` of centres at the point `y`, a property `Ψ k S w` of the coefficients, such as a bound on
+their norms, and a property `Φ j k T` of the colour `j` and a set `T` of centres, such as the
+conclusion of a one-colour correction. Write `m` for the real dimension of `StdSpace ι` and
+`N₀ = ⌈C₀ * R ^ m⌉₊`. Suppose that
 * for each `j < N₀`, for all large `k`, `Φ j k T` holds for every finite `T` with at most
   `C₀ * (1 + ρ) ^ m` points at rescaled distance at most `ρ` from any point and whose distinct
   points are at rescaled distance at least `R`;
 * for all large `k`, for every finite `S` with that counting bound and every colouring of `S` by
   `N ≤ N₀` colours in which distinct centres of one colour are at rescaled distance at least `R`,
   if `Φ j k T` holds for every colour `j < N` and every such `R`-separated `T ⊆ S`, then some
-  coefficients of norm at most `lam` on `S` make `Q` at least `b N` on the images of the closed
-  unit ball in the charts at the centres of `S`.
+  coefficients `w` with `Ψ k S w` make `Q` at least `b N` on the images of the closed ball of
+  radius `r` in the charts at the centres of `S`.
 
-Then, for all large `k`, there are a finite set `S` with the counting bound and coefficients of
-norm at most `lam` on `S` such that `Q` is at least `b N₀` everywhere. The set `S` and its
-colourings are those of `exists_separated_chart_cover_coloring`. -/
+Then, for all large `k`, there are a finite set `S` with the counting bound and coefficients `w`
+with `Ψ k S w` such that `Q` is at least `b N₀` everywhere. The set `S` and its colourings are
+those of `exists_separated_chart_cover_coloring` for the cover radius `r`. -/
 theorem exists_eventually_forall_le_of_coloring [CompactSpace M] [T2Space M]
     [PreconnectedSpace M] [IsContinuousRiemannianBundle E (fun x : M ↦ TangentSpace I x)]
     (hg : ∀ (y : M) (v w : TangentSpace I y), inner ℝ v w = σ.eval₂ y v (J y w))
-    (hρ₀ : 0 < ρ₀) :
-    ∃ C₀ : ℝ, ∀ {W : Type*} [Norm W] {R lam : ℝ} {b : ℕ → ℝ} (Φ : ℕ → ℕ → Finset M → Prop)
+    (hρ₀ : 0 < ρ₀) {r : ℝ} (hr : 0 < r) :
+    ∃ C₀ : ℝ, ∀ {W : Type*} {R : ℝ} {b : ℕ → ℝ} (Φ : ℕ → ℕ → Finset M → Prop)
+      (Ψ : ℕ → Finset M → (M → W) → Prop)
       (Q : ℕ → Finset M → (M → W) → M → ℝ), 1 ≤ R → Antitone b →
       (∀ j < ⌈C₀ * R ^ Module.finrank ℝ (StdSpace ι)⌉₊, ∀ᶠ k : ℕ in Filter.atTop,
         ∀ T : Finset M, (∀ (y : M) (ρ : ℝ), 0 ≤ ρ →
@@ -703,16 +671,15 @@ theorem exists_eventually_forall_le_of_coloring [CompactSpace M] [T2Space M]
         (∀ x ∈ S, ∀ x' ∈ S, x ≠ x' → c x = c x' → R ≤ rescaledDist I k x x') →
         (∀ j < N, ∀ T ⊆ S, (∀ x ∈ T, ∀ x' ∈ T, x ≠ x' → R ≤ rescaledDist I k x x') →
           Φ j k T) →
-        ∃ w : M → W, (∀ x ∈ S, ‖w x‖ ≤ lam) ∧
-          ∀ x ∈ S, ∀ z ∈ closedBall (0 : StdSpace ι) 1, b N ≤ Q k S w ((D.chart k x).symm z)) →
+        ∃ w : M → W, Ψ k S w ∧
+          ∀ x ∈ S, ∀ z ∈ closedBall (0 : StdSpace ι) r, b N ≤ Q k S w ((D.chart k x).symm z)) →
       ∀ᶠ k : ℕ in Filter.atTop, ∃ S : Finset M,
         (∀ (y : M) (ρ : ℝ), 0 ≤ ρ →
           ((S.filter fun x ↦ rescaledDist I k x y ≤ ρ).card : ℝ) ≤
             C₀ * (1 + ρ) ^ Module.finrank ℝ (StdSpace ι)) ∧
-        ∃ w : M → W, (∀ x ∈ S, ‖w x‖ ≤ lam) ∧
-          ∀ y, b ⌈C₀ * R ^ Module.finrank ℝ (StdSpace ι)⌉₊ ≤ Q k S w y := by
-  obtain ⟨r₀, -, C₀, hnet⟩ := D.exists_separated_chart_cover_coloring hg hρ₀ one_pos
-  refine ⟨C₀, fun {W} _ {R lam b} Φ Q hR hbanti hΦ hiter ↦ ?_⟩
+        ∃ w : M → W, Ψ k S w ∧ ∀ y, b ⌈C₀ * R ^ Module.finrank ℝ (StdSpace ι)⌉₊ ≤ Q k S w y := by
+  obtain ⟨r₀, -, C₀, hnet⟩ := D.exists_separated_chart_cover_coloring hg hρ₀ hr
+  refine ⟨C₀, fun {W} {R b} Φ Ψ Q hR hbanti hΦ hiter ↦ ?_⟩
   set N₀ := ⌈C₀ * R ^ Module.finrank ℝ (StdSpace ι)⌉₊
   filter_upwards [Filter.eventually_all.2 fun j : Fin N₀ ↦ hΦ j j.isLt, hiter,
     Filter.eventually_ge_atTop (max k₀ 1)] with k hΦk hiterk hk
@@ -743,19 +710,21 @@ theorem exists_isUniformlyTransverse [CompactSpace M] [T2Space M] [I.Boundaryles
       ∃ η > 0, IsUniformlyTransverse J α η s := by
   classical
   set m := Module.finrank ℝ (StdSpace ι)
-  obtain ⟨C₀, hcol⟩ := D.exists_eventually_forall_le_of_coloring hg hρ₀
+  obtain ⟨C₀, hcol⟩ := D.exists_eventually_forall_le_of_coloring hg hρ₀ one_pos
   obtain ⟨B, hBk⟩ := D.exists_jetNorm_sum_affinePeakSection_le_of_subset hg hJ hα hρ₀ C₀ m 2
   obtain ⟨p, -, δ₀, hδ₀, C₁, C₂, c₂, hc₂, Hcorr⟩ :=
     D.exists_correction_of_separated hg hJ hα hρ₀ B C₀ m
-  obtain ⟨R, hR, b, δ, hb, hbanti, hδ, hold, hnew⟩ :=
+  obtain ⟨R, hR, b, δ, hb, -, hbanti, hδ, hold, hnew⟩ :=
     exists_coloring_iteration_constants p m C₁ C₂ hδ₀ hc₂ C₀
-  have hgood := hcol _ (fun k S w y ↦ transversalityQuantity J α k
+  have hgood := hcol _ (fun _ S w ↦ ∀ x ∈ S, ‖w x‖ ≤ 1) (fun k S w y ↦
+      transversalityQuantity J α k
       (-∑ x ∈ S, D.affinePeakSection k x (w x)) y) hR hbanti
     (fun j _ ↦ (Hcorr (δ j) (hδ j).1 (hδ j).2.1).mono fun k h T hT ↦ h T R (by linarith) hT)
     (by
       filter_upwards [hBk, D.eventually_contDiffAt_reading_and_dbarReading_sum_affinePeakSection
         hρ₀] with k hBk hsm S hS N hN c hc hcorr
-      exact exists_forall_le_transversalityQuantity_of_coloring D c (fun j ↦ (hδ j).2.2) hold
+      exact exists_forall_le_transversalityQuantity_of_coloring D c (fun j ↦ (hδ j).1)
+        (fun j ↦ (hδ j).2.2) hold
         (fun j hj ↦ hnew j (Nat.lt_ceil.1 (hj.trans_le hN))) hc hsm
         (hBk S hS) hcorr)
   -- Choose the centres and the coefficients for each `k`.

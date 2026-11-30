@@ -30,9 +30,9 @@ file proves the three properties of their Theorem 4.1 in terms of the shape:
   `s = χ δ², t = δ²`, near each of its points `Σ` is a level of a function `F`, `C²` with a
   nonzero differential there, whose Levi form is positive on the nonzero complex tangent
   vectors of the level. On the curved part `F` is `shapeGraph χ ∘ shape`, and the positivity is
-  `SymplecticGeometry.IsConvexShapeAt.re_leviForm_pos`; on the cylinder `F` is `t`, whose Levi
+  `SymplecticGeometry.IsConvexShapeAt.isLeviPosLevelAt`; on the cylinder `F` is `t`, whose Levi
   form is positive definite (`SymplecticGeometry.fderiv_shape_snd_ne_zero`,
-  `SymplecticGeometry.re_leviForm_shape_snd_pos`).
+  `SymplecticGeometry.isStrictlyPlurisubharmonicAt_shape_snd`).
 
 Nothing here is claimed at the corner. For the `χ` of
 `SymplecticGeometry.exists_convexShape_surround`, whose slope tends to `+∞` as `r` decreases to
@@ -130,10 +130,7 @@ theorem exists_levelSet_of_mem_surroundHypersurface {δ : ℝ} {χ : ℝ → ℝ
     (hp : p ∈ surroundHypersurface k m δ χ) (hpc : shape p ≠ (χ δ ^ 2, δ ^ 2)) :
     ∃ F : EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m) → ℝ, ∃ c : ℝ, ∃ U ∈ 𝓝 p,
       ContDiffAt ℝ 2 F p ∧ U ∩ surroundHypersurface k m δ χ = U ∩ F ⁻¹' {c} ∧
-      fderiv ℝ F p ≠ 0 ∧ ∀ v, v ≠ 0 → fderiv ℝ F p v = 0 →
-        fderiv ℝ F p (Complex.I • v) = 0 → 0 < (leviForm F p v v).re := by
-  have hsh : Continuous (shape : EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m) → ℝ × ℝ) :=
-    contDiff_shape.continuous (n := 0)
+      fderiv ℝ F p ≠ 0 ∧ IsLeviPosLevelAt F p := by
   have hδ' {q : EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m)} (hq : δ ^ 2 < (shape q).2) :
       δ < √(shape q).2 :=
     (lt_sqrt hδ.le).2 hq
@@ -143,8 +140,9 @@ theorem exists_levelSet_of_mem_surroundHypersurface {δ : ℝ} {χ : ℝ → ℝ
       refine hsχ.lt_of_ne fun h ↦ hpc (Prod.ext ?_ ht)
       rw [← h, sq_sqrt (shape_fst_nonneg p)]
     refine ⟨fun q ↦ (shape q).2, δ ^ 2, {q | √(shape q).1 < χ δ},
-      (isOpen_lt (continuous_sqrt.comp (continuous_fst.comp hsh)) continuous_const).mem_nhds
-        hsχ', contDiff_shape.snd.contDiffAt, ?_, ?_, fun v hv _ _ ↦ ?_⟩
+      (isOpen_lt (continuous_sqrt.comp continuous_shape.fst) continuous_const).mem_nhds
+        hsχ', contDiff_shape.snd.contDiffAt, ?_, ?_,
+        (isStrictlyPlurisubharmonicAt_shape_snd p).isLeviPosLevelAt⟩
     · ext q
       simp only [mem_inter_iff, mem_surroundHypersurface_iff, mem_ofPred_eq, mem_preimage,
         mem_singleton_iff]
@@ -155,7 +153,6 @@ theorem exists_levelSet_of_mem_surroundHypersurface {δ : ℝ} {χ : ℝ → ℝ
           (mem_Ici.2 (hδ' hqt).le) (hδ' hqt)
         linarith
     · exact fderiv_shape_snd_ne_zero (by rw [ht]; positivity)
-    · exact re_leviForm_shape_snd_pos p hv
   · -- On the curved part, `Σ` is the zero level of `shapeGraph χ ∘ shape` near `p`.
     set r := √(shape p).2
     have hr : δ < r := hδ' ht
@@ -164,9 +161,9 @@ theorem exists_levelSet_of_mem_surroundHypersurface {δ : ℝ} {χ : ℝ → ℝ
     have hp' : shape p = (χ r ^ 2, r ^ 2) :=
       Prod.ext (by rw [← hsχ, sq_sqrt (shape_fst_nonneg p)]) (sq_sqrt (shape_snd_nonneg p)).symm
     refine ⟨shapeGraph χ ∘ shape, 0, {q | δ ^ 2 < (shape q).2},
-      (isOpen_lt continuous_const (continuous_snd.comp hsh)).mem_nhds ht, ?_, ?_,
+      (isOpen_lt continuous_const continuous_shape.snd).mem_nhds ht, ?_, ?_,
       fderiv_shapeGraph_comp_shape_ne_zero (hχ₂.differentiableAt two_ne_zero) hχr.pos_value
-        hχr.pos hp', fun v hv h₁ h₂ ↦ hχr.re_leviForm_pos hχ₂ hp' hv h₁ h₂⟩
+        hχr.pos hp', hχr.isLeviPosLevelAt hχ₂ hp'⟩
     · refine ContDiffAt.comp p ?_ contDiff_shape.contDiffAt
       rw [hp']
       exact contDiffAt_shapeGraph (by rwa [sqrt_sq hχr.pos.le]) (pow_pos hχr.pos_value 2)

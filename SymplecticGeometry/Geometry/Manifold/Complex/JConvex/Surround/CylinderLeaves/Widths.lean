@@ -103,8 +103,7 @@ radii `R_q = 8 (r₀ + 2 δ)`, `C_L = 6 R_q`, `R_T = 5 R_q`, and a height
   `0 < w_R ≤ δ / 100`;
 * heights `u₀ + η < u_V < u_T < u₃`;
 * the profile `Q` of `exists_cylinderLeafProfile` for `R_q`, `C_L` and `M₀`;
-* the bend profile `P`, with its end `a`, of `exists_bendProfile`, and `7 (R_T + a) / 4 + 3 δ`
-  at most `13 C_L / 8`;
+* the bend profile `P`, with its end `a`, of `exists_bendProfile`;
 * the slope step `S` of `exists_cylinderSlopeStep` from `s₀ = 7 / 4` to `M₀`;
 * the bend radius `R₀` of `exists_cylinderBendRadius` from `R_q` (up to `u_V`) to `R_T` (from
   `u_T` on), such that `smoothedMax w_R (R₀ u) (R_a u - a) = R₀ u` for `u ≤ u_T`;
@@ -133,11 +132,10 @@ theorem exists_cylinderLeafData {δ r₀ u₀ u₃ u₃' u₂ M₀ R_q C_L R_T :
         (∀ x, (x - 3 * R_q) / 2 ≤ Q x) ∧ ∀ x, 0 ≤ Q x) ∧
       -- The bend profile `P`.
       (ContDiff ℝ ∞ P ∧ EqOn P 0 (Iic 0) ∧ Monotone P ∧
-        (∀ x, 0 ≤ P x) ∧ Monotone (deriv P) ∧ EqOn (deriv P) 0 (Iic 0) ∧
+        Monotone (deriv P) ∧ EqOn (deriv P) 0 (Iic 0) ∧
         EqOn (deriv P) (fun _ ↦ 7 / 4) (Ici a) ∧ 0 < a ∧ a ≤ δ ∧
         3 * δ / 5 ≤ P a ∧ P a ≤ 7 * δ / 8 ∧
-        (∀ x, deriv (deriv P) x ≤ 1 / (2 * (δ / 32 + P x))) ∧
-        7 * (R_T + a) / 4 + 3 * δ ≤ 13 * C_L / 8) ∧
+        ∀ x, deriv (deriv P) x ≤ 1 / (2 * (δ / 32 + P x))) ∧
       -- The slope step `S`.
       (ContDiff ℝ ∞ S ∧ EqOn S (fun _ ↦ 0) (Iic 0) ∧ Monotone (deriv S) ∧
         EqOn (deriv S) (fun _ ↦ 0) (Iic 0) ∧ EqOn (deriv S) (fun _ ↦ M₀ - 7 / 4) (Ici (δ / 5)) ∧
@@ -170,7 +168,7 @@ theorem exists_cylinderLeafData {δ r₀ u₀ u₃ u₃' u₂ M₀ R_q C_L R_T :
   -- The profiles.
   obtain ⟨Q, hQ⟩ := exists_cylinderLeafProfile (R_q := R_q) (C_L := C_L) (M₀ := M₀) (by linarith)
     (by rw [hC_L]; linarith) hδ (by linarith)
-  obtain ⟨P, a, hP, hP0, hPm, hPnn, hdPm, hdP0, hdPa, ha₀, haδ, hPa₁, hPa₂, hddP⟩ :=
+  obtain ⟨P, a, hP, hP0, hPm, hdPm, hdP0, hdPa, ha₀, haδ, hPa₁, hPa₂, hddP⟩ :=
     exists_bendProfile hδ
   obtain ⟨S, hS⟩ := exists_cylinderSlopeStep (M₀ := M₀) (s₀ := 7 / 4) hδ (by linarith)
   obtain ⟨R₀, hR₀, hR₀m, hR₀V, hR₀T, hR₀I⟩ :=
@@ -195,10 +193,9 @@ theorem exists_cylinderLeafData {δ r₀ u₀ u₃ u₃' u₂ M₀ R_q C_L R_T :
     ⟨lt_min (by positivity) ha₀, min_le_left _ _⟩,
     ⟨by simp only [u_V]; linarith, by simp only [u_V, u_T]; linarith,
       by simp only [u_T]; linarith⟩, hQ,
-    ⟨hP, hP0, hPm, hPnn, hdPm, hdP0, hdPa, ha₀, haδ, hPa₁, hPa₂, hddP, ?_⟩, hS,
+    ⟨hP, hP0, hPm, hdPm, hdP0, hdPa, ha₀, haδ, hPa₁, hPa₂, hddP⟩, hS,
     ⟨hR₀, hR₀m, hR₀V, hR₀T, hR₀I, ?_⟩,
     ⟨hc, hc', fun u hu ↦ ?_, fun u hu ↦ ?_, fun u hu ↦ hcB u (by linarith), hcw⟩, hV⟩
-  · rw [hC_L, hR_T, hR_q]; linarith
   · -- Below `u₃` the bend height `R_a u` is below `8 r₀ < R_q ≤ R₀ u`.
     refine smoothedMax_sub_eqOn_Iic (lt_min (by positivity) ha₀) (min_le_right _ _)
       (fun u ↦ (hR₀I u).1) fun u hu ↦ ?_

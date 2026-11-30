@@ -7,6 +7,7 @@ module
 
 public import Mathlib.Geometry.Manifold.SmoothEmbedding
 public import SymplecticGeometry.Geometry.Symplectic.IsotopyExtension.Velocity
+import SymplecticGeometry.Geometry.Manifold.MFDeriv.Basic
 import SymplecticGeometry.Geometry.Manifold.SmoothIsotopy.Family
 import SymplecticGeometry.Geometry.Manifold.SmoothIsotopy.Transport
 
@@ -160,7 +161,7 @@ theorem exists_contMDiff_mfderiv_eq_velocity_contraction [FiniteDimensional ℝ 
           (mfderiv 𝓘(ℝ, E') I (fun y ↦ k (t, s, y)) x₀ w) := by
       refine (hLσ t s w).symm.trans (Eq.trans ?_ (mfderiv_comp_apply x₀ hFd hkd w))
       rw [show (fun y ↦ F (t, y, s)) ∘ (fun y ↦ k (t, s, y)) = fun y ↦ F (t, k (t, s, y), s)
-        from rfl, (hFk t s x₀ rfl).mfderiv_eq,
+        from rfl, (hFk t s x₀ rfl).mfderiv_apply_eq,
         show (fun y : P ↦ h (t, s, y)) = L (t, s) ∘ Subtype.val from rfl]
       exact ((Manifold.mfderiv_comp_subtype_val_apply (I := 𝓘(ℝ)) (f := ⇑(L (t, s))) w).trans
         (DFunLike.congr_fun (L (t, s)).mfderiv_eq w)).symm

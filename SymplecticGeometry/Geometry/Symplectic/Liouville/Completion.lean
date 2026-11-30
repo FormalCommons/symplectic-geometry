@@ -612,7 +612,7 @@ private theorem mfderiv_collarFlow_apply {q : ℝ × (𝓡∂ (n + 1)).boundary 
       Y (h.collarFlow q) := by
   obtain ⟨s, x⟩ := q
   have hs : s ∈ Ioo (-h.collarWidth) 0 := hq.1
-  have := MDifferentiableAt.mfderiv_uncurry_apply_mk_zero (f := fun s x ↦ h.collarFlow (s, x))
+  have := MDifferentiableAt.mfderiv_apply_mk_zero
     (h.mdifferentiableAt_collarFlow hq) (1 : ℝ)
   rw [(((h.isMIntegralCurveOn_collarFlow x) s (Ioo_subset_Ioc_self hs)).hasMFDerivAt
     (Ioc_mem_nhds hs.1 hs.2)).mfderiv] at this

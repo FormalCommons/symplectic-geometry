@@ -10,7 +10,7 @@ public import Mathlib.Geometry.Manifold.VectorBundle.Tangent
 public import Mathlib.Topology.Compactness.Paracompact
 public import Mathlib.Topology.Homotopy.Contractible
 public import SymplecticGeometry.Analysis.InnerProductSpace.Euclidean.ComplexExtension
-public import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.Shape
+public import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.Shape.Basic
 public import TauCeti.Geometry.Manifold.Complex.AlmostComplexStructure
 
 import Mathlib.Analysis.Convex.Contractible
@@ -189,8 +189,7 @@ theorem exists_continuous_isInvertible_coprod_tangentSpace [IsManifold 𝓘(ℝ,
       Continuous (fun q : Y × G₂ ↦ (⟨f q.1, K q.1 q.2⟩ : TangentBundle 𝓘(ℝ, E) M)) ∧
       (∀ y v, K y (Complex.I • v) = ofComplexManifold E M (f y) (K y v)) ∧
       ∀ y, ((L y).coprod (K y)).IsInvertible := by
-  have hf : Continuous f := (FiberBundle.continuous_proj E _).comp (hL.comp
-    (Continuous.prodMk_left 0))
+  have hf : Continuous f := (FiberBundle.continuous_proj E _).comp (hL.curry_left (y := 0))
   have := Complex.fact_finrank_real_eq_two_mul_finrank E
   -- A continuous frame of `TM` along `f` carrying multiplication by `i` to itself.
   obtain ⟨φ, hφ, hφI⟩ := ((TauCeti.SmoothAlmostComplexStructure.ofComplexManifold E M).toContMDiff

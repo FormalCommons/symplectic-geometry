@@ -5,7 +5,8 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.Reading
+public import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.Basic
+public import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.RescaledDist
 import SymplecticGeometry.Analysis.SpecialFunctions.Gaussian.Basic
 
 /-!
@@ -43,6 +44,10 @@ are such families.
   `SymplecticGeometry.RescaledUnitaryCharts.exists_jetNorm_sum_le_of_subset_of_forall_jetNorm_le`
   gives, with coefficients of norm at most `1`, one bound for the sums over all subsets of a set
   with that counting bound around every point.
+* `SymplecticGeometry.RescaledUnitaryCharts.isAsymptoticallyHolomorphic_sum_of_forall_jetNorm_le`:
+  if the family has these bounds at every order `r`, then the sums over sets `S k` with that
+  counting bound around every point, with coefficients of norm at most `δ`, form an
+  asymptotically holomorphic sequence.
 * `SymplecticGeometry.RescaledUnitaryCharts.exists_jetNorm_sum_erase_le_of_forall_jetNorm_le`: on
   a preconnected `M`, for such a family with the jet bound alone and a set `T` with that counting
   bound whose distinct points are at rescaled distance at least `R`, near a centre `x ∈ T` the
@@ -287,6 +292,40 @@ theorem exists_jetNorm_sum_le_of_subset_of_forall_jetNorm_le {r : ℕ}
     h y U (card_filter_rescaledDist_le_of_subset hU (hS y)) 1 w zero_le_one hw
   rw [mul_one] at e₁ e₂
   exact ⟨e₁, e₂⟩
+
+/-- **Sums of a family with Gaussian bounds are asymptotically holomorphic.** Let `F k x w` be
+sections whose readings and `∂̄` readings are smooth at `0` in every chart for large `k`, and such
+that for every order `r` their `r`-jet norm and `∂̄` `r`-jet norm at `y` are at most
+`C * ‖w‖ * (1 + d) ^ N * exp (-c * d ^ 2)` and
+`C * ‖w‖ * k ^ (-1 / 2) * (1 + d) ^ N * exp (-c * d ^ 2)` for large `k`, with
+`d = rescaledDist I k x y` and constants that depend on `r`. Let `S k` be finite sets of centres
+with at most `C₀ * (1 + ρ) ^ m` points at rescaled distance at most `ρ` from any point, and
+`w k x` coefficients of norm at most `δ` on `S k`, both for large `k`. Then the sequence of
+sections `∑ x ∈ S k, F k x (w k x)` is asymptotically holomorphic. -/
+theorem isAsymptoticallyHolomorphic_sum_of_forall_jetNorm_le
+    (hF : ∀ r : ℕ, ∃ C : ℝ, ∃ N : ℕ, ∃ c > 0, ∀ᶠ k : ℕ in Filter.atTop, ∀ (x y : M) (w : V),
+      D.jetNorm k r (F k x w) y ≤
+        C * ‖w‖ * (1 + rescaledDist I k x y) ^ N * Real.exp (-c * rescaledDist I k x y ^ 2))
+    (hFd : ∀ r : ℕ, ∃ C : ℝ, ∃ N : ℕ, ∃ c > 0, ∀ᶠ k : ℕ in Filter.atTop, ∀ (x y : M) (w : V),
+      D.dbarJetNorm k r (F k x w) y ≤
+        C * ‖w‖ * (k : ℝ) ^ (-1 / 2 : ℝ) * (1 + rescaledDist I k x y) ^ N *
+          Real.exp (-c * rescaledDist I k x y ^ 2))
+    (hs : ∀ᶠ k : ℕ in Filter.atTop, ∀ (x y : M) (w : V),
+      ContDiffAt ℝ ∞ (D.reading k y (F k x w)) 0 ∧
+        ContDiffAt ℝ ∞ (D.dbarReading k y (F k x w)) 0) {C₀ δ : ℝ} {m : ℕ}
+    (S : ℕ → Finset M) (w : ℕ → M → V) (hδ : 0 ≤ δ)
+    (hS : ∀ᶠ k in Filter.atTop, ∀ (y : M) (ρ : ℝ), 0 ≤ ρ →
+      (((S k).filter fun x ↦ rescaledDist I k x y ≤ ρ).card : ℝ) ≤ C₀ * (1 + ρ) ^ m)
+    (hw : ∀ᶠ k in Filter.atTop, ∀ x ∈ S k, ‖w k x‖ ≤ δ) :
+    D.IsAsymptoticallyHolomorphic fun k ↦ ∑ x ∈ S k, F k x (w k x) := by
+  refine (D.isAsymptoticallyHolomorphic_def _).2
+    ⟨(D.eventually_contDiffAt_reading_and_dbarReading_sum hs).mono
+      fun k h x ↦ h (S k) (w k) x, fun r ↦ ?_⟩
+  obtain ⟨C, _, -, hsum⟩ := D.exists_jetNorm_sum_le_of_forall_jetNorm_le (hF r) (hFd r) hs C₀ m
+  refine ⟨C * δ, ?_⟩
+  filter_upwards [hsum, hS, hw] with k hk hSk hwk x
+  obtain ⟨h1, h2, -⟩ := hk x (S k) (hSk x) δ (w k) hδ hwk
+  exact ⟨h1, h2⟩
 
 /-- **A family with Gaussian bounds at the other centres of a separated set.** Let `M` be
 preconnected, and let `F k x w` be sections whose readings are smooth at `0` in every chart for

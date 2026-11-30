@@ -258,7 +258,7 @@ These settle the points that `DESIGN.md` leaves to this file.
      and `W ⊆ (A.trivAt b).baseSet` be connected open sets with
      `q, q' ∈ V ∩ W`. Join `q` to `q'` by a smooth curve in `V` and `q'`
      to `q` by one in `W` (Tau Ceti's `exists_contMDiff_curve` on these
-     open manifolds). Flatten both curves at their ends and take their
+     open manifolds; its curves are constant near their ends). Take their
      `loopConcat`. That is a smooth 1-periodic loop `γ`, and `hL` gives a
      symplectic trivialization `Ψ` along it. Read in `e` on the first
      half and in `A.trivAt b` on the second, `Ψ` gives two smooth families
@@ -483,7 +483,8 @@ lines.
      `(QuotientAddGroup.mk' (fluxGroup σ)).comp g = hD.holonomyFluxHom … b₀`
      for the connection `hD` of `τ`;
   4. there is `a : deRhamCohomology IM M 2` that pulls back to `[σ]` along
-     every `(A.trivAt b).fiberInclusionMap hb'`, such that for every smooth
+     every `(A.trivAt b).fiberInclusionMap hb'`
+     (`A.ClassRestrictsTo hA [σ] a`), such that for every smooth
      1-periodic loop `γ` whose class in `H₁(B; ℤ)` is torsion and every
      symplectic trivialization `hΦ` along `γ`,
      `hΦ.loopTransgression a ∈ fluxGroup σ`.
@@ -518,10 +519,11 @@ The existence of `Φ` over an open set around $B_1$
   `SymplecticGeometry.exists_trivialization_union_of_inter_finite`, the
   gluing step of Decision 9 for any structure group `K`. Hypotheses: those
   of `exists_trivialization_union_square` without `hKc`, `hKp` and the
-  chart `φ`; a closed `S ⊆ e.baseSet`; a compact `C` in
-  `(A.trivAt b).baseSet` with `(S ∩ C).Finite`; and, for the family `g` of
-  coordinate changes from `A.trivAt b` to `e`
-  (`exists_coe_eq_coordChange_contMDiffOn`) and all `q, q' ∈ S ∩ C`, a
+  chart `φ`, with `B` also finite dimensional, σ-compact, smooth and
+  without boundary; a closed `S ⊆ e.baseSet`; a compact `C` in
+  `(A.trivAt b).baseSet` with `(S ∩ C).Finite`; and, for a family
+  `g : B → K` equal on `S ∩ C` to the coordinate changes from
+  `A.trivAt b` to `e`, and all `q, q' ∈ S ∩ C`, a
   diffeotopy whose time slices lie in `K` and whose final map is
   `(g q')⁻¹ * g q`. Conclusion: a trivialization `e'` with
   `S ∪ C ⊆ e'.baseSet` and `e'.IsContMDiffCoordChangeMem I J A K`.
@@ -538,11 +540,11 @@ The existence of `Φ` over an open set around $B_1$
   `hΦ.diffeomorphIn _ t _ * (hΦ.diffeomorphIn _ s _)⁻¹` lies in
   `isotopyStabilizer σ`.
 - `TauCeti.MapFiber.Atlas.coordChange_inv_mul_mem_isotopyStabilizer`:
-  under `hA`, `hS` and `hL`, for symplectic trivializations `e` and `e'`,
-  connected open sets `V ⊆ e.baseSet` and `W ⊆ e'.baseSet`, the family `g`
-  of coordinate changes from `e'` to `e`, and `q, q' ∈ V ∩ W`,
+  under `hL`, for symplectic trivializations `e` and `e'`, preconnected
+  open sets `V ⊆ e.baseSet` and `W ⊆ e'.baseSet`, `q, q' ∈ V ∩ W` and
+  any `g` with `⇑(g x) = e.coordChange e' x` at `x = q, q'`,
   `(g q')⁻¹ * g q ∈ isotopyStabilizer σ`. The loop of Decision 9 is a
-  `loopConcat` of two flattened curves from `exists_contMDiff_curve`.
+  `loopConcat` of two curves from `exists_contMDiff_curve`.
 - In the library's `AlgebraicTopology/SimplicialComplex/Realization/Skeleton.lean`,
   `AbstractSimplicialComplex.exists_finite_cover_image_skeleton_one`: for
   `K` on a finite vertex type, a continuous injective `f : Realization K → X`,
@@ -550,13 +552,16 @@ The existence of `Φ` over an open set around $B_1$
   a finite set `P` of compact connected subsets of `X`, each inside some
   `O i`, pairwise meeting in finite sets, whose union is that image.
 - `TauCeti.MapFiber.Atlas.exists_trivialization_sUnion`: under `hA`, `hS`
-  and `hL`, for a finite set `P` of compact connected subsets of `B`, each
-  in the base set of a chart of `A`, pairwise meeting in finite sets, with
-  connected union, a symplectic trivialization whose base set contains
-  `⋃₀ P`. The proof is the induction of Decision 9, by strong induction on
-  the number of pieces not yet added.
+  and `hL`, with `B` nonempty and as in
+  `exists_trivialization_union_of_inter_finite`, for a finite set `P` of
+  compact connected subsets of `B`, each in the base set of a chart of
+  `A`, pairwise meeting in finite sets, with preconnected union, a
+  symplectic trivialization whose base set contains `⋃₀ P`. The proof is
+  the induction of Decision 9, by induction on the number of pieces not
+  yet added.
 - `TauCeti.MapFiber.Atlas.exists_trivialization_skeleton_one`, the
-  existence theorem: under `[CompactSpace B]`, `[ConnectedSpace B]`, `hA`,
+  existence theorem: under `[CompactSpace B]`, `[ConnectedSpace B]`, with
+  `B` Hausdorff, finite dimensional and without boundary, `hA`,
   `hS` and `hL`, for a triangulation `f : Realization K ≃ₜ B`, there are
   `Φ : Bundle.Trivialization F proj` and `U : TopologicalSpace.Opens B`
   with `PathConnectedSpace U`, `(U : Set B) ⊆ Φ.baseSet`,
@@ -588,9 +593,10 @@ The page's form of statement 4. About 400 lines. Waits for the other files.
   `B₁` the image of the 1-skeleton (Tau Ceti's
   `AlgebraicTopology/SimplicialComplex/Realization/Skeleton.lean`), a path-connected
   open `U ⊇ B₁` and a symplectic trivialization `Φ` over `U`, a class `a` with
-  the fibre condition satisfies statement 4 exactly when
-  $\mu_{\Phi^*a}$ sends every class of $H_1(B_1;\mathbb Z)$ whose image in
-  $H_1(B;\mathbb Z)$ is torsion into $\Gamma_\sigma$. The map $H_1(B_1;\mathbb Z)\to H_1(B;\mathbb Z)$ is surjective
+  the fibre condition (`A.ClassRestrictsTo hA [σ] a`) satisfies statement 4
+  exactly when $\mu_{\Phi^*a}$ sends every class of $H_1(B_1;\mathbb Z)$ whose
+  image in $H_1(B;\mathbb Z)$ is torsion into $\Gamma_\sigma$
+  (`Φ.MapsTorsionToFluxGroup hΦ hU a b₀ hK`, for `hK : B₁ ⊆ U`). The map $H_1(B_1;\mathbb Z)\to H_1(B;\mathbb Z)$ is surjective
   (`surjective_singularHomologyMap_image_range_realizationMap_skeleton`, in
   the library's `Realization/Skeleton.lean`). Every class of $H_1(U)$ is a loop
   class, by the Hurewicz isomorphism `hurewiczHomologyAddEquiv`. With the
@@ -605,7 +611,8 @@ The page's form of statement 4. About 400 lines. Waits for the other files.
   `a` with the fibre condition has, for some `Φ`, `U` and base point
   `b₀' : U` as above, the property that the transgression homomorphism
   sends into $\Gamma_\sigma$ the image of every class of
-  $H_1(B_1;\mathbb Z)$ that is torsion in $H_1(B;\mathbb Z)$. In the
+  $H_1(B_1;\mathbb Z)$ that is torsion in $H_1(B;\mathbb Z)$
+  (`Φ.MapsTorsionToFluxGroup hΦ hU a b₀' hK`). In the
   second, some `a` has this property for every `Φ`, `U` and `b₀'`. The
   proof takes `Φ` and `U` from `exists_trivialization_skeleton_one`
   (`SkeletonTrivialization.lean`) and uses
@@ -644,9 +651,10 @@ The page's form of statement 4. About 400 lines. Waits for the other files.
   `rectangleIntegral`, `deRhamCohomology.map_eq_of_homotopy`,
   `homologyPeriod_surjective`, `homologyPeriodHom_loopClass`,
   `HurewiczOne.homologyLift`, `hurewiczHomologyAddEquiv`,
-  `finite_singularHomology_of_finiteCWType`; for `OneSkeleton.lean` only,
-  `IsSmoothTriangulation`, the CW structure of realizations and cellular
-  approximation.
+  `finite_singularHomology_of_finiteCWType`.
+- For `OneSkeleton.lean`: the library's `Realization/Skeleton.lean`, with
+  `surjective_singularHomologyMap_image_range_realizationMap_skeleton` and
+  `isPathConnected_image_range_realizationMap_skeleton`.
 - Mathlib: `AddCommGroup.torsion`, `QuotientAddGroup`, free modules,
   smooth partitions of unity.
 - For `SkeletonTrivialization.lean`: Tau Ceti's

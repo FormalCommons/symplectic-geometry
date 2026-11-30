@@ -34,10 +34,12 @@ derivatives of size `O(k ^ (-1/2))` in `C²`
 constant `M ≥ 1`, it satisfies the hypotheses of the local step
 `SymplecticGeometry.exists_isRealTransverseOn_gaussianDel_sub` for `δ / M` once `k` is large,
 which gives `w'`; then `w = M • w'`. Near the points of the unit ball, the reading of
-`s - D.quadraticPeakSection k x w` is the quotient minus `quadraticPerturbation w`, times the
-Gaussian (`reading_sub_quadraticPeakSection_eventuallyEq`), so the
-reading of `∂ (s - D.quadraticPeakSection k x w)` is, up to an error of size `O(k ^ (-1/2))` in
-`C¹` (`RescaledUnitaryCharts.delReading_mul_gaussian`), the Gaussian times `M` times the real
+`s - D.quadraticPeakSection k x w` divided by the Gaussian is the quotient minus
+`quadraticPerturbation w`
+(`RescaledUnitaryCharts.reading_sub_quadraticPeakSection_div_gaussian_eventuallyEq`, with the
+smoothness and the jet bound of that quotient that follow from it), so the reading of
+`∂ (s - D.quadraticPeakSection k x w)` is, up to an error of size `O(k ^ (-1/2))` in `C¹`
+(`RescaledUnitaryCharts.delReading_mul_gaussian`), the Gaussian times `M` times the real
 transverse map given by the local step. Multiplying by this factor
 (`IsRealTransverseOn.smul_of_le_abs`) and adding the error (`IsRealTransverseOn.add_of_norm_le`)
 keep real transversality up to a constant, and
@@ -167,33 +169,37 @@ private theorem exists_delReading_sub_quadraticPeakSection_eq_add
       D.reading k x (s - Q) y = q y * (Real.exp (-‖y‖ ^ 2 / 4) : ℂ) := fun y _ ↦ by
     rw [hq, div_mul_cancel₀ _ (hG0 y)]
   have hz1' : z ∈ ball (0 : StdSpace ι) 1 := mem_ball_zero_iff.2 (by linarith)
-  -- Near `z`, the reading of `s - Q` is `q₀ - quadraticPerturbation w` times the Gaussian.
-  have hsQ : D.reading k x (s - Q) =ᶠ[𝓝 z] fun y ↦
-      (q₀ (e.symm y) - quadraticPerturbation w (e.symm y)) * (Real.exp (-‖y‖ ^ 2 / 4) : ℂ) := by
-    filter_upwards [D.reading_sub_quadraticPeakSection_eventuallyEq hk x s w (by linarith)
-      (by linarith), isOpen_ball.mem_nhds hz1'] with y hy hy1
-    rw [hy, hq₀ y (mem_ball_zero_iff.1 hy1)]
+  have hzρ : ‖z‖ < ρ₀ * √k := by linarith
+  have hz6 : ‖z‖ < (k : ℝ) ^ (1 / 6 : ℝ) := by linarith
+  -- Near `e⁻¹ z`, the reading of `s` divided by the cut-off Gaussian, read through `e`, is `q₀`.
+  have hg₀ : (fun y ↦ D.reading k x s y / peakFunction k y) ∘ e =ᶠ[𝓝 (e.symm z)] q₀ := by
+    have hm : e (e.symm z) ∈ ball (0 : StdSpace ι) 1 := by rwa [e.apply_symm_apply]
+    filter_upwards [e.continuous.continuousAt.preimage_mem_nhds (isOpen_ball.mem_nhds hm)]
+      with v hv
+    rw [Function.comp_apply, ← hq₀ (e v) (mem_ball_zero_iff.1 hv), e.symm_apply_apply]
+  have hgC : ContDiffAt ℝ 3 ((fun y ↦ D.reading k x s y / peakFunction k y) ∘ e) (e.symm z) :=
+    hq₀C.congr_of_eventuallyEq hg₀
+  -- Near `z`, `q` is `q₀ - quadraticPerturbation w`, read through `e`.
   have hqz : q =ᶠ[𝓝 z] fun y ↦ q₀ (e.symm y) - quadraticPerturbation w (e.symm y) := by
-    filter_upwards [hsQ] with y hy
+    filter_upwards [D.reading_sub_quadraticPeakSection_div_gaussian_eventuallyEq hk x s w hzρ hz6,
+      isOpen_ball.mem_nhds hz1'] with y hy hy1
+    rw [← hq₀ y (mem_ball_zero_iff.1 hy1)] at hy
     rw [hq]
-    dsimp only
-    rw [hy, mul_div_cancel_right₀ _ (hG0 y)]
+    exact hy
   have hqp : ContDiff ℝ 2 (quadraticPerturbation w) :=
     (contDiff_quadraticPerturbation w).restrict_scalars ℝ
-  have hqp2 : ContDiffAt ℝ 2 (fun y ↦ quadraticPerturbation w (e.symm y)) z :=
-    hqp.contDiffAt.comp z e.symm.contDiff.contDiffAt
-  have hq₀2 : ContDiffAt ℝ 2 (fun y ↦ q₀ (e.symm y)) z :=
-    (hq₀C.of_le (by norm_num)).comp z e.symm.contDiff.contDiffAt
-  have hq2 : ContDiffAt ℝ 2 q z := (hq₀2.sub hqp2).congr_of_eventuallyEq hqz
+  have hq2 : ContDiffAt ℝ 2 q z := hq ▸
+    D.contDiffAt_reading_sub_quadraticPeakSection_div_gaussian hk x s w hzρ hz6
+      (hgC.of_le (by norm_num))
   -- The `2`-jet of `q` at `z` is at most `KQ`.
   have hqJ : jetNormAt ℝ 2 q z ≤ KQ := by
-    rw [jetNormAt_congr_of_eventuallyEq 2 hqz]
-    refine (jetNormAt_sub_le hq₀2 hqp2).trans (le_of_eq_of_le ?_ hKQ)
-    rw [← Function.comp_def q₀, ← Function.comp_def (quadraticPerturbation w),
-      jetNormAt_comp_linearIsometryEquiv, jetNormAt_comp_linearIsometryEquiv]
+    rw [hq]
+    refine (D.jetNormAt_reading_sub_quadraticPeakSection_div_gaussian_le hk x s w hzρ hz6
+      (hgC.of_le (by norm_num))).trans ?_
+    rwa [jetNormAt_congr_of_eventuallyEq 2 hg₀]
   -- The reading of `s - Q` is `C²` at `z`.
   have hsQ2 : ContDiffAt ℝ 2 (D.reading k x (s - Q)) z :=
-    ((hq₀2.sub hqp2).mul contDiff_ofReal_gaussian.contDiffAt).congr_of_eventuallyEq hsQ
+    D.contDiffAt_reading_sub_quadraticPeakSection hk x s w hzρ hz6 (hgC.of_le (by norm_num))
   refine ⟨hsQ2, ?_⟩
   -- The main term `u` and the error `t`.
   obtain ⟨u, hu_def⟩ : ∃ u : StdSpace ι → EuclideanSpace ℂ ι,
@@ -240,16 +246,17 @@ private theorem exists_delReading_sub_quadraticPeakSection_eq_add
   exact ⟨u, t, hut, hTu, hud, htd, htJ⟩
 
 /-- **The local correction for `∂ s`.** On a boundaryless manifold, let `α` be a connection form,
-`J` compatible with `σ`, `ρ₀ > 0`, `ι` nonempty and `B : ℝ`. There are `r₁ > 0`, `p > 0` and
-`δ₀ > 0` such that for every `0 < δ < δ₀`, for all large `k`, every centre `x` and every section
+`J` compatible with `σ`, `ρ₀ > 0` and `ι` nonempty. There is a radius `r₁ > 0`, independent of
+the bound, such that for every bound `B : ℝ` there are `p > 0` and `δ₀ > 0` such that for every
+`0 < δ < δ₀`, for all large `k`, every centre `x` and every section
 `s` of `PowerBundle P k` whose reading in the chart at `x` is `C³` with `3`-jet norm at most `B`,
 and whose `∂̄` reading has `2`-jet norm at most `B * k ^ (-1/2)`, at every point of the ball of
 radius `11 / 10`, some `w` with `‖w‖ ≤ δ` makes the transversality quantity of
 `∂ (s - D.quadraticPeakSection k x w)` at least `δ / log (1 / δ) ^ p / 4` at every point
 `(D.chart k x)⁻¹ z` with `‖z‖ ≤ r₁`. -/
 theorem exists_local_correction_del [Nonempty ι] (hα : IsCircleConnectionForm α)
-    (hJ : σ.Compatible J) (hρ₀ : 0 < ρ₀) (B : ℝ) :
-    ∃ r₁ > 0, ∃ p : ℕ, 0 < p ∧ ∃ δ₀ > 0, ∀ δ, 0 < δ → δ < δ₀ →
+    (hJ : σ.Compatible J) (hρ₀ : 0 < ρ₀) :
+    ∃ r₁ > 0, ∀ B : ℝ, ∃ p : ℕ, 0 < p ∧ ∃ δ₀ > 0, ∀ δ, 0 < δ → δ < δ₀ →
       ∀ᶠ k : ℕ in Filter.atTop, ∀ (x : M) (s : Π y, PowerBundle P k y),
         (∀ z ∈ ball (0 : StdSpace ι) (11 / 10), ContDiffAt ℝ 3 (D.reading k x s) z ∧
           jetNormAt ℝ 3 (D.reading k x s) z ≤ B ∧
@@ -261,12 +268,14 @@ theorem exists_local_correction_del [Nonempty ι] (hα : IsCircleConnectionForm 
                 ((D.chart k x).symm z) := by
   set e := complexToRealEuclideanIsometry ι
   set G : StdSpace ι → ℝ := fun y ↦ Real.exp (-‖y‖ ^ 2 / 4)
+  obtain ⟨r₀, hr₀, p, -, δ₁, hδ₁, hloc⟩ := exists_isRealTransverseOn_gaussianDel_sub ι (1 / 2)
+  set r₁ := min r₀ (1 / 2)
+  refine ⟨r₁, lt_min hr₀ (by norm_num), fun B ↦ ?_⟩
   obtain ⟨C₁, hC₁⟩ := D.exists_forall_jetNormAt_reading_div_peakFunction_comp_le hρ₀ B
   set M : ℝ := max C₁ 1
   have hM1 : 1 ≤ M := le_max_right _ _
   have hM0 : 0 < M := by linarith
   have hC₁M : C₁ ≤ M := le_max_left _ _
-  obtain ⟨r₀, hr₀, p, -, δ₁, hδ₁, hloc⟩ := exists_isRealTransverseOn_gaussianDel_sub ι (1 / 2)
   obtain ⟨Cg, hCg1, hCg⟩ := D.exists_le_delTransversalityQuantity_of_isRealTransverseOn hα hJ hρ₀
   obtain ⟨Cm, hCm0, hCm⟩ := D.delReading_mul_gaussian hρ₀
   obtain ⟨KQ, hKQ0, hKQ⟩ :=
@@ -279,8 +288,7 @@ theorem exists_local_correction_del [Nonempty ι] (hα : IsCircleConnectionForm 
   have hcA : 0 < cA := by positivity
   obtain ⟨δ₀, hδ₀, hδ₀'⟩ := exists_pos_forall_mul_div_log_pow_le (c := cA / 2 / Cg) (C := 1 / 4)
     (by positivity) hδ₁ hM1 p
-  set r₁ := min r₀ (1 / 2)
-  refine ⟨r₁, lt_min hr₀ (by norm_num), p + 1, p.succ_pos, δ₀, hδ₀, fun δ hδ hδδ₀ ↦ ?_⟩
+  refine ⟨p + 1, p.succ_pos, δ₀, hδ₀, fun δ hδ hδδ₀ ↦ ?_⟩
   obtain ⟨hδM, hlog, hfin⟩ := hδ₀' δ hδ hδδ₀
   set δ' := δ / M
   have hδ' : 0 < δ' := div_pos hδ hM0

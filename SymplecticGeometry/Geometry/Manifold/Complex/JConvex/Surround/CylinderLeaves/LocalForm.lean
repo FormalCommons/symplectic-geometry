@@ -64,15 +64,15 @@ theorem exists_isOpen_smoothedMin_max_leafOverR_cover {n : WithTop ℕ∞} (hn :
     (hV : ∀ u, u₀ + η < u → V u ≤ 2 * w_Q + δ / 160)
     (hRs : ∀ u, u₀ + η < u → R_p u + a ≤ R_s u)
     (hq : Continuous fun p : ℝ × ℝ ↦
-      cylinderCurve w_Q c V Q (fun u R ↦ P (R - R_p u) + S (R - R_s u)) p.1 p.2)
+      cylinderCurve w_Q c V Q (cylinderProfile P S R_p R_s) p.1 p.2)
     (hconv : ∀ x ∈ Ioc u₀ u₃' ×ˢ Ioi δ ∪ Ioo u₀ u₂ ×ˢ Ioi rₐ, IsConvexShapeAt (ψ x.1) x.2)
     (htop : ∀ u ∈ Ioo u₀ u₂, Tendsto (ψ u) atTop atTop)
     (hs : ContDiffOn ℝ n (Function.uncurry ψ) (Ioo u₀ u₂ ×ˢ Ici rₐ))
     (hRa : ∀ u ∈ Ioo (u₀ + η) u₂, ψ u rₐ ≤ R_p u + a) :
     ∃ U₁ U₂ : Set (ℝ × ℝ), IsOpen U₁ ∧ IsOpen U₂ ∧
       (∀ p ∈ U₁, smoothedMin w (max δ (leafOverR ψ δ rₐ u₃' p.1 p.2))
-        (cylinderCurve w_Q c V Q (fun u R ↦ P (R - R_p u) + S (R - R_s u)) p.1 p.2) =
-          cylinderCurve w_Q c V Q (fun u R ↦ P (R - R_p u) + S (R - R_s u)) p.1 p.2) ∧
+        (cylinderCurve w_Q c V Q (cylinderProfile P S R_p R_s) p.1 p.2) =
+          cylinderCurve w_Q c V Q (cylinderProfile P S R_p R_s) p.1 p.2) ∧
       (∀ p ∈ U₂, p.1 ∈ Ioo u₀ u₂ ∧ ψ p.1 rₐ < p.2 ∧
         ContDiffAt ℝ n (fun p : ℝ × ℝ ↦ max δ (leafOverR ψ δ rₐ u₃' p.1 p.2)) p) ∧
       Ioo (u₀ + η) u₂ ×ˢ univ ⊆ U₁ ∪ U₂ := by
@@ -87,7 +87,7 @@ theorem exists_isOpen_smoothedMin_max_leafOverR_cover {n : WithTop ℕ∞} (hn :
     hcont.isOpen_inter_preimage (isOpen_Ioo.preimage continuous_fst)
       (isOpen_lt continuous_fst continuous_snd), hU₁q, fun p ⟨hp, hR⟩ ↦ ⟨hp, hR, ?_⟩, ?_⟩
   · exact contDiffAt_max_leafOverR_of_apply_lt hn hδ hconv hp
-      ((hs.continuousOn.comp (continuous_const.prodMk continuous_id).continuousOn
+      ((hs.continuousOn.comp (Continuous.prodMk_right _).continuousOn
         fun _ hr ↦ ⟨hp, hr⟩) _ self_mem_Ici)
       (htop _ hp) (fun r hr ↦ hs.contDiffAt
         (prod_mem_nhds (isOpen_Ioo.mem_nhds hp) (Ici_mem_nhds hr))) hR

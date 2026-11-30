@@ -7,7 +7,7 @@ module
 
 public import Mathlib.Geometry.Manifold.MFDeriv.Basic
 public import TauCeti.Geometry.Manifold.VectorBundle.Tangent.Basic
-import SymplecticGeometry.Geometry.Manifold.IsManifold.Basic
+import SymplecticGeometry.Geometry.Manifold.MFDeriv.Basic
 import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.OpenSubset
 import Mathlib.Geometry.Manifold.ContMDiff.Basic
 import TauCeti.Geometry.Manifold.LocalDiffeomorph.Composition
@@ -28,7 +28,7 @@ A map between open subsets that agrees near a point with a map `A` of the ambien
 differential of `A` there (`mfderiv_apply_of_subtypeVal_comp_eventuallyEq`). This
 generalizes Tau Ceti's `TauCeti.Manifold.mfderiv_apply_of_subtype_val_comp_eq`, which asks for the
 maps to agree everywhere, and its proof is that of Tau Ceti's lemma with
-`Filter.EventuallyEq.mfderiv_eq` in place of a rewrite.
+`Filter.EventuallyEq.mfderiv_apply_eq` in place of a rewrite.
 
 Restricting a map `g` on an open subset `V` to a smaller open subset `U` does not change its
 differential (`mfderiv_comp_inclusion_apply`), whether or not `g` is
@@ -104,8 +104,7 @@ theorem mfderiv_apply_of_subtypeVal_comp_eventuallyEq {U : Opens M} {V : Opens M
     {A : M → M'} {x : U} (hcomp : Subtype.val ∘ f =ᶠ[𝓝 x] A ∘ Subtype.val)
     (v : TangentSpace I x) :
     mfderiv I I' f x v = mfderiv I I' A x v := by
-  rw [← mfderiv_subtype_val_comp_apply, hcomp.mfderiv_eq, ContinuousLinearMap.comp_apply,
-    ContinuousLinearEquiv.coe_coe, tangentSpaceCast_apply]
+  rw [← mfderiv_subtype_val_comp_apply, hcomp.mfderiv_apply_eq]
   exact mfderiv_comp_subtype_val_apply v
 
 /-- Restricting a map `g` on an open subset `V` to an open subset `U ≤ V` does not change its

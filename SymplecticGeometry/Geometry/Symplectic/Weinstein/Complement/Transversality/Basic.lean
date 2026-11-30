@@ -56,7 +56,7 @@ is the map whose transversality to zero Giroux's Lemmas 14 and 15 study.
   `stdFrameCoords_complexLinearPartContinuousLinearMap_eq_zero_iff`.
   Once `k` is large, this holds at every `z` with `‖z‖ ≤ 2`
   (`RescaledUnitaryCharts.eventually_mem_ball_and_norm_chartPushforward_sub_lt_one`, in
-  `AsymptoticallyHolomorphic/RescaledChart.lean`).
+  `AsymptoticallyHolomorphic/RescaledChart/Unitary.lean`).
 * `SymplecticGeometry.RescaledUnitaryCharts.norm_delReading_zero`: for the metric of `(σ, J)`,
   the norm of the reading of `∂ s` at the centre is `(2π k)^(-1/2)` times the norm of the
   `(1,0)`-part of `D_k s` at `x`, from
@@ -494,7 +494,7 @@ theorem le_delTransversalityQuantity_iff [Nonempty ι] {η : ℝ} (k : ℕ)
       (‖D.delReading k x s 0‖ < η →
         ∀ v, η * ‖v‖ ≤ ‖fderiv ℝ (D.delReading k x s) 0 v‖) :=
   ContinuousLinearMap.le_maxNormInvRightInverseNorm_iff
-    (complexToRealEuclideanIsometry ι).toLinearEquiv.finrank_eq.symm
+    (finrank_euclideanSpace_sum_self_eq_finrank_euclideanSpace_complex ι)
 
 /-- **Real transversality bounds the transversality quantity of `∂ s`.** For `ι` nonempty, if
 the reading of `∂ s` in the chart centred at `x` is real transverse to `0` with

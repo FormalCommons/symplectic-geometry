@@ -6,11 +6,13 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.FrameChange
+public import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.RescaledDist
 import SymplecticGeometry.Analysis.SpecialFunctions.Gaussian.Basic
 import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.ChartChange
 import SymplecticGeometry.Analysis.SpecialFunctions.Pow.Asymptotics
 import TauCeti.Analysis.SpecialFunctions.Gaussian.Basic
 import TauCeti.Analysis.SpecialFunctions.Pow.Real
+import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.RescaledChart.Distance
 
 /-!
 # Sections extended by zero from a rescaled unitary chart
@@ -48,9 +50,9 @@ the image of the support, the change of chart
 the Gaussian bound in `‖z‖` into one in `d_k(x, y)`
 (`Real.one_add_pow_mul_exp_neg_mul_sq_le_of_le_mul`); elsewhere
 the jet norm vanishes. Conversely, a point at rescaled distance less than `1 / √2` from `x` has a
-coordinate of norm less than `1` in the chart at `x`
-(`SymplecticGeometry.RescaledUnitaryCharts.exists_norm_lt_symm_eq_of_rescaledEDist_lt`), so a
-lower bound on `f k` on the unit ball bounds the section from below near `x`.
+coordinate of norm less than `1` in the chart at `x`, for large `k`
+(`SymplecticGeometry.RescaledUnitaryCharts.eventually_exists_norm_le_symm_eq_of_rescaledEDist_lt`),
+so a lower bound on `f k` on the unit ball bounds the section from below near `x`.
 
 The `∂̄` reading of a section in the chart at `x` is the antilinear part of its connection reading
 `L` for `J_{k,x}`, the structure `J` read in the chart, while the model `∂̄`
@@ -90,6 +92,9 @@ whose model `∂̄` has Gaussian bounds with that factor.
 * `SymplecticGeometry.RescaledUnitaryCharts.le_mul_one_add_pow_mul_exp_of_forall_symm_le`: a
   function on `M` vanishing off the image of a set in the comparison ball, with Gaussian bounds
   in `‖z‖` at the points `(D.chart k x).symm z`, has Gaussian bounds in the rescaled distance.
+* `SymplecticGeometry.RescaledUnitaryCharts.exists_jetNorm_sectionOfReading_chart_symm_le`: at a
+  point of the chart at `x`, the jet norm of the section is at most a polynomial in the rescaled
+  distance from `x` times that of `f`, uniformly in `k`, `x` and `f`.
 * `SymplecticGeometry.RescaledUnitaryCharts.exists_jetNorm_sectionOfReading_le`: Gaussian decay
   of the jet norms in the rescaled distance from the centre.
 * `SymplecticGeometry.RescaledUnitaryCharts.exists_le_norm_sectionOfReading`: the lower bound
@@ -424,6 +429,33 @@ theorem le_mul_one_add_pow_mul_exp_of_forall_symm_le [T2Space M]
     rw [h0 y hy]
     positivity
 
+/-- **Jet norms of a section extended by zero at the points of a chart.** Let `M` be a Hausdorff
+boundaryless manifold, let `σ` be compatible with `J`, let `M` carry a Riemannian metric whose
+inner product is `⟪u, w⟫ = σ(u, J w)`, and let `α` be a connection form and `ρ₀ > 0`. There is a
+radius `ρ` with `0 < ρ ≤ ρ₀` such that for every order `r` there is a constant `C ≥ 0` with the
+following property. For all `k ≥ k₀`, all points `x`, every function `f` on `StdSpace ι` and
+every `z` in the ball of radius `ρ * √k` at which `f` is `C^r`, the `r`-jet norm at
+`y = (D.chart k x)⁻¹ z` of the section extended by zero from `f` in the chart at `x` is at most
+`C * (1 + d_k(x, y)) ^ (2 * r)` times the `r`-jet norm of `f` at `z`, for `d_k(x, y)` the
+rescaled Riemannian distance `rescaledDist I k x y`. -/
+theorem exists_jetNorm_sectionOfReading_chart_symm_le [T2Space M] [I.Boundaryless]
+    (hg : ∀ (x : M) (u w : TangentSpace I x), inner ℝ u w = σ.eval₂ x u (J x w))
+    (hJ : σ.Compatible J) (hα : IsCircleConnectionForm α) (hρ₀ : 0 < ρ₀) :
+    ∃ ρ, 0 < ρ ∧ ρ ≤ ρ₀ ∧ ∀ r : ℕ, ∃ C : ℝ, 0 ≤ C ∧ ∀ {k : ℕ}, k₀ ≤ k → ∀ (x : M)
+      (f : StdSpace ι → ℂ), ∀ z ∈ ball (0 : StdSpace ι) (ρ * √k), ContDiffAt ℝ r f z →
+        D.jetNorm k r (D.sectionOfReading k x f) ((D.chart k x).symm z) ≤
+          C * (1 + rescaledDist I k x ((D.chart k x).symm z)) ^ (2 * r) * jetNormAt ℝ r f z := by
+  obtain ⟨ρ, hρ, hρρ₀, hchg⟩ := D.jetNorm_le_of_chart_change hg hJ hα hρ₀
+  refine ⟨ρ, hρ, hρρ₀, fun r ↦ ?_⟩
+  obtain ⟨C, hC0, hC⟩ := hchg r
+  refine ⟨C, hC0, fun {k} hk x f z hz hf ↦ ?_⟩
+  -- Near `z`, the reading in the chart at `x` is `f`.
+  have heq : D.reading k x (D.sectionOfReading k x f) =ᶠ[𝓝 z] f :=
+    Filter.eventually_of_mem (isOpen_ball.mem_nhds (ball_subset_ball (by gcongr) hz))
+      (D.reading_sectionOfReading hk x f)
+  have h := hC hk x z hz (hf.congr_of_eventuallyEq heq)
+  rwa [jetNormAt_congr_of_eventuallyEq r heq] at h
+
 /-- **Gaussian decay of sections extended by zero.** Let `M` be a Hausdorff boundaryless manifold,
 let `σ` be compatible with `J`, let `M` carry a Riemannian metric whose inner product is
 `⟪u, w⟫ = σ(u, J w)`, let `α` be a connection form, `ρ₀ > 0` and `r` an order. Let `f k` be, for
@@ -445,7 +477,7 @@ theorem exists_jetNorm_sectionOfReading_le [T2Space M] [I.Boundaryless]
       D.jetNorm k r (D.sectionOfReading k x (f k)) y ≤
         C * (1 + rescaledDist I k x y) ^ N *
           Real.exp (-c * rescaledDist I k x y ^ 2) := by
-  obtain ⟨ρ, hρ, hρρ₀, hchg⟩ := D.jetNorm_le_of_chart_change hg hJ hα hρ₀
+  obtain ⟨ρ, hρ, hρρ₀, hchg⟩ := D.exists_jetNorm_sectionOfReading_chart_symm_le hg hJ hα hρ₀
   obtain ⟨C₁, hC₁0, hC₁⟩ := hchg r
   obtain ⟨ρ₁, hρ₁, hρ₁ρ₀, hcmp⟩ := D.exists_forall_isComparisonRadius hρ₀
   obtain ⟨A, N, c, hc, hA⟩ := hfg
@@ -461,13 +493,7 @@ theorem exists_jetNorm_sectionOfReading_le [T2Space M] [I.Boundaryless]
   refine D.le_mul_one_add_pow_mul_exp_of_forall_symm_le hg hρ₁ρ₀ hk x (hcmp hk x)
     (hball.trans (hsub (min_le_right _ _))) (2 * r) N (by positivity) hc.le
     (fun y hy ↦ D.jetNorm_sectionOfReading_eq_zero hk r hfb₀ hy) fun z hz ↦ ?_
-  -- Near `z`, the reading in the chart at `x` is `f k`.
-  have heq : D.reading k x (D.sectionOfReading k x (f k)) =ᶠ[𝓝 z] f k :=
-    Filter.eventually_of_mem (isOpen_ball.mem_nhds (hfb₀ hz))
-      (D.reading_sectionOfReading hk x (f k))
-  have h1 := hC₁ hk x z (hsub (min_le_left _ _) (hball hz))
-    (hfs.contDiffAt.congr_of_eventuallyEq heq)
-  rw [jetNormAt_congr_of_eventuallyEq r heq] at h1
+  have h1 := hC₁ hk x (f k) z (hsub (min_le_left _ _) (hball hz)) hfs.contDiffAt
   set d := rescaledDist I k x ((D.chart k x).symm z)
   have hd : 0 ≤ d := rescaledDist_nonneg I k x _
   have hJ : jetNormAt ℝ r (f k) z ≤ max A 0 * ((1 + ‖z‖) ^ N * Real.exp (-c * ‖z‖ ^ 2)) :=
@@ -643,18 +669,19 @@ theorem exists_le_norm_sectionOfReading [T2Space M]
     ∃ R > 0, ∀ᶠ k : ℕ in Filter.atTop, ∀ x y : M,
       rescaledEDist I k x y < ENNReal.ofReal R →
         b ≤ ‖D.sectionOfReading k x (f k) y‖ := by
-  obtain ⟨ρ₁, hρ₁, hρ₁ρ₀, hcmp⟩ := D.exists_forall_isComparisonRadius hρ₀
   refine ⟨(√2)⁻¹, by positivity, ?_⟩
-  filter_upwards [hf, Filter.eventually_ge_atTop k₀, Real.eventually_lt_mul_sqrt 1 hρ₁]
-    with k hf hk hk1 x y hxy
-  have h2 : (0 : ℝ) < √2 := by positivity
-  obtain ⟨z, hz, rfl⟩ := D.exists_norm_lt_symm_eq_of_rescaledEDist_lt hg hρ₁ρ₀ hk x (hcmp hk x)
-    (R := (√2)⁻¹) (le_mul_of_one_le_right (by positivity) hk1.le) hxy
-  rw [mul_inv_cancel₀ h2.ne'] at hz
-  have hz₀ : z ∈ ball (0 : StdSpace ι) (ρ₀ * √k) :=
-    mem_ball_zero_iff.2 (hz.trans_le (hk1.le.trans (by gcongr)))
-  rw [← D.norm_reading, D.reading_sectionOfReading hk x (f k) hz₀]
-  exact hf z hz
+  filter_upwards [hf, Filter.eventually_ge_atTop k₀, Real.eventually_lt_mul_sqrt 1 hρ₀,
+    D.eventually_exists_norm_le_symm_eq_of_rescaledEDist_lt hg hρ₀ (√2)⁻¹]
+    with k hf hk hk1 hread x y hxy
+  obtain ⟨z, hz, hzy⟩ := hread x y hxy
+  have hz1 : ‖z‖ < 1 :=
+    calc ‖z‖ ≤ √2 * rescaledDist I k x y := hz
+      _ < √2 * (√2)⁻¹ := by
+        gcongr; rw [rescaledDist_def]; exact ENNReal.toReal_lt_of_lt_ofReal hxy
+      _ = 1 := mul_inv_cancel₀ (by positivity)
+  have hz₀ : z ∈ ball (0 : StdSpace ι) (ρ₀ * √k) := mem_ball_zero_iff.2 (hz1.trans hk1)
+  rw [← hzy, ← D.norm_reading, D.reading_sectionOfReading hk x (f k) hz₀]
+  exact hf z hz1
 
 end RiemannianEDist
 

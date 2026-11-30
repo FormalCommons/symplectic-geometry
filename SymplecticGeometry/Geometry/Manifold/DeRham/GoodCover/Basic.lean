@@ -103,7 +103,7 @@ theorem IsSmoothlyContractible.connectedSpace (h : IsSmoothlyContractible I N) :
   obtain ⟨c, F, hF, h₀, h₁⟩ := h
   have : PreconnectedSpace N := ⟨isPreconnected_of_forall c fun y _ ↦
     ⟨range fun s ↦ F (y, s), subset_univ _, ⟨0, h₀ y⟩, ⟨1, h₁ y⟩,
-      isPreconnected_range (hF.continuous.comp (continuous_const.prodMk continuous_id))⟩⟩
+      isPreconnected_range hF.continuous.curry_right⟩⟩
   exact ⟨⟨c⟩⟩
 
 /-- Smooth contractibility is invariant under diffeomorphisms. -/

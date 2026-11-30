@@ -31,6 +31,9 @@ that ball.
   the same proof.
 * `Diffeomorph.contMDiffOn_apply_of_eqOn_one`: a family equal to `1` on `s` is jointly `C^m` on
   `s`.
+* `Diffeomorph.contMDiff_list_prod_inv_apply`: the inverses of the pointwise product of a list of
+  families are jointly `C^m` when those of each family are. It is Tau Ceti's
+  `Diffeomorph.contMDiff_list_prod_apply` for the reversed list of the inverse families.
 * `Diffeomorph.contMDiffOn_inv_apply_of_isOpen`: over a real or complex field, the inverses of a
   family that is jointly `C^n` on an open set `s`, `1 ≤ n`, of a boundaryless `P` are jointly
   `C^n` on `s`, when `M` is boundaryless and the model spaces are complete. It is
@@ -71,6 +74,15 @@ theorem contMDiffOn_apply_of_eqOn_one {f : P → M ≃ₘ^n⟮I, I⟯ M} (hf : E
     ContMDiffOn (I'.prod I) I m (fun q : P × M ↦ f q.1 q.2) (s ×ˢ univ) :=
   contMDiffOn_snd.congr fun q hq ↦ by rw [hf hq.1, Pi.one_apply, one_apply]
 
+/-- The inverses of the pointwise product of a list `l` of families of self-diffeomorphisms are
+jointly `C^m` when the inverses of each family in `l` are. -/
+theorem contMDiff_list_prod_inv_apply (l : List (P → M ≃ₘ^n⟮I, I⟯ M))
+    (hl : ∀ f ∈ l, ContMDiff (I'.prod I) I m fun q : P × M ↦ (f q.1)⁻¹ q.2) :
+    ContMDiff (I'.prod I) I m fun q : P × M ↦ ((l.map (· q.1)).prod : M ≃ₘ^n⟮I, I⟯ M)⁻¹ q.2 :=
+  (contMDiff_list_prod_apply (l.map fun f x ↦ (f x)⁻¹).reverse
+    (by simpa using hl)).congr fun q ↦ by
+    simp [List.prod_inv_reverse, List.map_reverse, List.map_map, Function.comp_def]
+
 section Inv
 
 variable {𝕂 : Type*} [RCLike 𝕂]
@@ -88,16 +100,11 @@ theorem contMDiffOn_inv_apply_of_isOpen {f : P → M ≃ₘ^n⟮I, I⟯ M} (hs :
     (hf : ContMDiffOn (I'.prod I) I n (fun q : P × M ↦ f q.1 q.2) (s ×ˢ univ)) :
     ContMDiffOn (I'.prod I) I n (fun q : P × M ↦ (f q.1)⁻¹ q.2) (s ×ˢ univ) := by
   let U : TopologicalSpace.Opens P := ⟨s, hs⟩
-  let W : TopologicalSpace.Opens (P × M) := ⟨s ×ˢ univ, hs.prod isOpen_univ⟩
   have hU : ContMDiff (I'.prod I) I n fun z : U × M ↦ f z.1 z.2 :=
     hf.comp_contMDiff ((contMDiff_subtypeVal.comp contMDiff_fst).prodMk contMDiff_snd)
       fun z ↦ ⟨z.1.property, mem_univ _⟩
-  -- The first coordinate of a point of `W = s ×ˢ univ`, as a point of `U`.
-  have hWU : ContMDiff (I'.prod I) I' n fun z : W ↦ (⟨(z : P × M).1, z.property.1⟩ : U) :=
-    contMDiff_fst.restrict_opens fun _ ↦ rfl
-  refine contMDiff_subtype_iff (U := W) (f := fun q : P × M ↦ (f q.1)⁻¹ q.2) |>.1 ?_
-  exact ((contMDiff_symm_family (f := fun x : U ↦ f x) hU hn).comp
-    (hWU.prodMk (contMDiff_snd.comp contMDiff_subtypeVal))).congr fun _ ↦ by simp
+  exact (contMDiff_symm_family (f := fun x : U ↦ f x) hU hn).contMDiffOn_opens_prod_of_eq
+    (U := U) fun _ _ _ ↦ rfl
 
 end Inv
 

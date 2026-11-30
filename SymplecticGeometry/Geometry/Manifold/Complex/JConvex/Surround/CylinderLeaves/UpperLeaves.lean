@@ -12,6 +12,7 @@ public import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.Cyli
 import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.CylinderLeaves.BelowCrossing
 import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.CylinderLeaves.HandOver
 import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.CylinderLeaves.StandardLeaves
+import SymplecticGeometry.Order.Basic
 
 /-!
 # The cylinder leaves past `u₀ + η`: the standard clause
@@ -93,7 +94,7 @@ theorem sq_le_of_le_smoothedMin_max_leafOverR {w_Q w a : ℝ} (hw_Q : 0 < w_Q)
     (hconv : ∀ r', (if u ≤ u₃' then δ else rₐ) < r' → IsConvexShapeAt (ψ u) r')
     (hrₐ : rₐ < γ) (hstd : ψ u γ = √(64 * γ ^ 2 + u))
     (h : γ ≤ smoothedMin w (max δ (leafOverR ψ δ rₐ u₃' u R))
-      (cylinderCurve w_Q c V Q (fun u R ↦ P (R - R_p u) + S (R - R_s u)) u R)) :
+      (cylinderCurve w_Q c V Q (cylinderProfile P S R_p R_s) u R)) :
     64 * γ ^ 2 + u ≤ R ^ 2 := by
   have hw : 0 < w := by linarith
   rcases le_or_gt R (ψ u rₐ) with hR | hR
@@ -121,15 +122,15 @@ theorem smoothedMin_max_leafOverR_eq_sqrt_of_or {w_Q w a : ℝ} (hw_Q : 0 < w_Q)
     (hrₐ : rₐ < γ) (hstd : ∀ r, γ ≤ r → ψ u r = √(64 * r ^ 2 + u))
     (hR : 0 ≤ R)
     (hleaf : 64 * γ ^ 2 + u ≤ R ^ 2 → smoothedMin w (leafOverR ψ δ rₐ u₃' u R)
-      (cylinderCurve w_Q c V Q (fun u R ↦ P (R - R_p u) + S (R - R_s u)) u R) =
+      (cylinderCurve w_Q c V Q (cylinderProfile P S R_p R_s) u R) =
         leafOverR ψ δ rₐ u₃' u R)
     (h : γ ≤ smoothedMin w (max δ (leafOverR ψ δ rₐ u₃' u R))
-        (cylinderCurve w_Q c V Q (fun u R ↦ P (R - R_p u) + S (R - R_s u)) u R) ∨
+        (cylinderCurve w_Q c V Q (cylinderProfile P S R_p R_s) u R) ∨
       64 * γ ^ 2 + u ≤ R ^ 2) :
     smoothedMin w (max δ (leafOverR ψ δ rₐ u₃' u R))
-      (cylinderCurve w_Q c V Q (fun u R ↦ P (R - R_p u) + S (R - R_s u)) u R) =
+      (cylinderCurve w_Q c V Q (cylinderProfile P S R_p R_s) u R) =
         √(R ^ 2 - u) / 8 := by
-  have hcor : (if u ≤ u₃' then δ else rₐ) < γ := by split_ifs <;> linarith
+  have hcor : (if u ≤ u₃' then δ else rₐ) < γ := (ite_le_of_le hδ).trans_lt hrₐ
   have hsq : 64 * γ ^ 2 + u ≤ R ^ 2 := h.elim (sq_le_of_le_smoothedMin_max_leafOverR hw_Q hw_Qw
     hwδ hP hS hPa hc hV hR_a hRs hδ hψc hconv hrₐ (hstd γ le_rfl)) id
   have hγ := le_leafOverR_of_sq_le hconv hcor hstd hR hsq
@@ -160,17 +161,18 @@ theorem smoothedMin_cylinderCurve_eq_of_sqrt_of_le {w_Q w r₀ a : ℝ} (hw_Q : 
     (hQ : ∀ R', (R' - 3 * (8 * (r₀ + 2 * δ))) / 2 ≤ Q R') (hc : 0 ≤ c u) (hV₀ : 0 ≤ V u)
     (hV : V u ≤ 2 * w_Q + δ / 160) (hR : 48 * (r₀ + 2 * δ) ≤ R) (hg : g R = √(R ^ 2 - u) / 8) :
     smoothedMin w (g R)
-      (cylinderCurve w_Q c V Q (fun u R ↦ P (R - R_p u) + S (R - R_s u)) u R) = g R := by
+      (cylinderCurve w_Q c V Q (cylinderProfile P S R_p R_s) u R) = g R := by
   have hw : 0 < w := by linarith
   have hδ : 0 ≤ δ := by linarith
   obtain ⟨k₁, hk₁, k₂, hk₂, hq⟩ := cylinderCurve_eq_smoothedMin_add hw_Q hw_Qδ c V Q
-    (fun u R ↦ P (R - R_p u) + S (R - R_s u)) hV₀ hV
+    (cylinderProfile P S R_p R_s) hV₀ hV
   have h₁ := sqrt_sq_sub_div_eight_add_le_const_add_left (x := c u + k₁) (R := R)
     (R_q := 8 * (r₀ + 2 * δ)) hδ hwδ (by linarith) hu (by linarith [hk₁.1]) hQ (by linarith)
   have h₂ := sqrt_sq_sub_div_eight_add_le_const_add_right (x := c u + k₂) (R := R)
     (R_s := R_s u) (R_T := 40 * (r₀ + 2 * δ)) hP hP' hP₀ hS₀ hR_p (by linarith [hk₂.1]) hδ hwδ
     hu (by linarith) ha (by linarith)
   rw [hq, hg]
+  simp only [cylinderProfile_def]
   exact smoothedMin_smoothedMin_eq_left hw hw_Q (by linarith) (by linarith)
 
 /-- **The standard clause for the hand-over leaves.** Let the leaf `ψ u`, the profile and the
@@ -192,12 +194,12 @@ theorem smoothedMin_max_leafOverR_cylinderCurve_eq_sqrt_of_le {w_Q w r₀ a : �
     (hrₐ : rₐ < γ) (hstd : ∀ r, γ ≤ r → ψ u r = √(64 * r ^ 2 + u)) (hγr₀ : 8 * r₀ < γ)
     (hγδ : 104 * δ < γ) (hR : 0 ≤ R)
     (h : γ ≤ smoothedMin w (max δ (leafOverR ψ δ rₐ u₃' u R))
-        (cylinderCurve w_Q c V Q (fun u R ↦ P (R - R_p u) + S (R - R_s u)) u R) ∨
+        (cylinderCurve w_Q c V Q (cylinderProfile P S R_p R_s) u R) ∨
       64 * γ ^ 2 + u ≤ R ^ 2) :
     smoothedMin w (max δ (leafOverR ψ δ rₐ u₃' u R))
-      (cylinderCurve w_Q c V Q (fun u R ↦ P (R - R_p u) + S (R - R_s u)) u R) =
+      (cylinderCurve w_Q c V Q (cylinderProfile P S R_p R_s) u R) =
         √(R ^ 2 - u) / 8 := by
-  have hcor : (if u ≤ u₃' then δ else rₐ) < γ := by split_ifs <;> linarith
+  have hcor : (if u ≤ u₃' then δ else rₐ) < γ := (ite_le_of_le hδ).trans_lt hrₐ
   refine smoothedMin_max_leafOverR_eq_sqrt_of_or hw_Q hw_Qw hwδ hPm hS hPa hc hV hR_a hRs hδ hψc
     hconv hrₐ hstd hR (fun hsq ↦ ?_) h
   exact smoothedMin_cylinderCurve_eq_of_sqrt_of_le hw_Q (by linarith) hw_Qδ hwδ ha haδ hr₀
@@ -234,16 +236,16 @@ theorem smoothedMin_max_leafOverR_eq_sqrt_of_cylinderLeafData_of_mem_Ioc {χ ψ 
     (hVI : ∀ u, V u ∈ Icc 0 (2 * w_Q + δ / 160)) (hγδ : 104 * δ < γ)
     {u R : ℝ} (hu : u ∈ Ioc (-64 * δ ^ 2 + η) u_T) (huu₂ : u ≤ u₂) (hR : 0 ≤ R)
     (h : γ ≤ smoothedMin w (max δ (leafOverR ψ δ (5 * δ / 4) u₃' u R))
-        (cylinderCurve w_Q c V Q (fun u R ↦
-          P (R - smoothedMax w_R (R₀ u) (ψ u (5 * δ / 4) - a)) +
-          S (R - smoothedMax w_R C_L (smoothedMax w_R (R₀ u) (ψ u (5 * δ / 4) - a) + a +
-            6 * δ / 5))) u R) ∨
+        (cylinderCurve w_Q c V Q (cylinderProfile P S
+          (fun u ↦ smoothedMax w_R (R₀ u) (ψ u (5 * δ / 4) - a))
+          (fun u ↦ smoothedMax w_R C_L
+            (smoothedMax w_R (R₀ u) (ψ u (5 * δ / 4) - a) + a + 6 * δ / 5))) u R) ∨
       64 * γ ^ 2 + u ≤ R ^ 2) :
     smoothedMin w (max δ (leafOverR ψ δ (5 * δ / 4) u₃' u R))
-      (cylinderCurve w_Q c V Q (fun u R ↦
-        P (R - smoothedMax w_R (R₀ u) (ψ u (5 * δ / 4) - a)) +
-        S (R - smoothedMax w_R C_L (smoothedMax w_R (R₀ u) (ψ u (5 * δ / 4) - a) + a +
-          6 * δ / 5))) u R) =
+      (cylinderCurve w_Q c V Q (cylinderProfile P S
+        (fun u ↦ smoothedMax w_R (R₀ u) (ψ u (5 * δ / 4) - a))
+        (fun u ↦ smoothedMax w_R C_L
+          (smoothedMax w_R (R₀ u) (ψ u (5 * δ / 4) - a) + a + 6 * δ / 5))) u R) =
       √(R ^ 2 - u) / 8 := by
   subst hR_T hR_q
   obtain ⟨hu₁, hu₂⟩ := hu

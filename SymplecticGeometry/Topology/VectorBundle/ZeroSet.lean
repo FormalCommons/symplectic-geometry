@@ -28,6 +28,9 @@ The argument adapts the closedness step in the proof of Tau Ceti's
 * `VectorBundle.isClosed_setOfPred_eq_zero`: the zero set of a continuous section along a map is
   closed;
 * `VectorBundle.compactSpace_setOfPred_eq_zero`: so it is compact when the source of the map is.
+* `VectorBundle.eventually_forall_ne_zero`: a section along a map on `X × Y` that is continuous
+  and nonzero at the points of `K ×ˢ {y}`, for a compact `K`, is nonzero at `(x, y')` for all
+  `x ∈ K` and every `y'` near `y`.
 -/
 
 public section
@@ -76,6 +79,20 @@ include 𝕜 in
 theorem compactSpace_setOfPred_eq_zero [CompactSpace M] {b : M → B} {s : ∀ y, E (b y)}
     (hs : Continuous fun y ↦ (⟨b y, s y⟩ : TotalSpace F E)) : CompactSpace {x | s x = 0} :=
   (isClosed_setOfPred_eq_zero 𝕜 hs).isClosedEmbedding_subtypeVal.compactSpace
+
+variable (𝕜) in
+include 𝕜 in
+/-- **A section that is nonzero along a compact slice is nonzero on a tube around it.** Let `s`
+be a section of a topological vector bundle along a map `b : X × Y → B`, `K ⊆ X` compact and
+`y : Y`. If `s` is continuous and nonzero at every point of `K ×ˢ {y}`, then for every `y'` near
+`y`, `s (x, y') ≠ 0` for all `x ∈ K`. -/
+theorem eventually_forall_ne_zero {X Y : Type*} [TopologicalSpace X] [TopologicalSpace Y]
+    {b : X × Y → B} {s : ∀ p, E (b p)} {K : Set X} (hK : IsCompact K) {y : Y}
+    (hs : ∀ x ∈ K, ContinuousAt (fun p ↦ (⟨b p, s p⟩ : TotalSpace F E)) (x, y))
+    (h : ∀ x ∈ K, s (x, y) ≠ 0) :
+    ∀ᶠ y' in 𝓝 y, ∀ x ∈ K, s (x, y') ≠ 0 :=
+  hK.eventually_forall_of_forall_eventually (P := fun y' x ↦ s (x, y') ≠ 0) fun x hx ↦
+    continuous_swap.continuousAt.tendsto.eventually (eventually_ne_zero 𝕜 (hs x hx) (h x hx))
 
 end VectorBundle
 

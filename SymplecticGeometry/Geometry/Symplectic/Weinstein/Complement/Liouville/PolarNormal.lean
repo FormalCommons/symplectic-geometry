@@ -6,7 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Symplectic.Fibration.DiscBundle
-import TauCeti.Geometry.Manifold.MFDeriv.Prod
+import SymplecticGeometry.Geometry.Manifold.MFDeriv.Prod
 
 /-!
 # The radial derivative of the polar map of the disc bundle at the zero section
@@ -31,7 +31,7 @@ back along the tube in polar coordinates and divided by the radius.
 ## Implementation notes
 
 The derivative on `(0, 1)` is that of the slice `r ↦ discBundlePolar Q k (φ, r)` at `0` on `1`
-(Tau Ceti's `MDifferentiableAt.mfderiv_uncurry_apply_zero_mk`). Read in the total space of
+(`MDifferentiableAt.mfderiv_apply_zero_mk`). Read in the total space of
 `PowerBundle Q k`, this slice is near `0` the line `r ↦ r • φ 1` of the fibre over `x`, whose
 velocity has normal class `φ 1` under `discBundleZeroSectionNormalEquiv`
 (`discBundleZeroSectionNormalEquiv_normalClass_mfderiv`).
@@ -77,13 +77,9 @@ theorem normalClass_mfderiv_discBundlePolar_zero (x : B)
     ⟨x, φ⟩
   set e := ManifoldTotalSpace.homeomorph (PowerModel k) (PowerBundle Q k)
   -- The polar map is smooth near `(φ, 0)`.
-  have hU : {p : ManifoldTotalSpace Circle (Fiber ℂ (PowerModel k) (PowerBundle Q k) ℂ) × ℝ |
-      π * k * p.2 ^ 2 < 1} ∈ nhds (Φ, (0 : ℝ)) :=
-    (isOpen_lt (continuous_const.mul (continuous_snd.pow 2)) continuous_const).mem_nhds
-      (by simp)
   have hpolar : MDifferentiableAt ((IB.prod (𝓡 1)).prod 𝓘(ℝ)) (IB.prod 𝓘(ℝ, PowerModel k))
       (discBundlePolar Q k) (Φ, 0) :=
-    ((contMDiffOn_discBundlePolar IB Q k).contMDiffAt hU).mdifferentiableAt (by simp)
+    (contMDiffAt_discBundlePolar IB (by simp)).mdifferentiableAt (by simp)
   have hslice : MDifferentiableAt 𝓘(ℝ) (IB.prod 𝓘(ℝ, PowerModel k))
       (fun r : ℝ ↦ discBundlePolar Q k (Φ, r)) 0 :=
     hpolar.comp (0 : ℝ) (mdifferentiableAt_const.prodMk mdifferentiableAt_id)
@@ -102,7 +98,7 @@ theorem normalClass_mfderiv_discBundlePolar_zero (x : B)
       (discBundlePolar Q k) (Φ, 0) (0, 1) =
         mfderiv 𝓘(ℝ) (IB.prod 𝓘(ℝ, PowerModel k))
           (Subtype.val ∘ fun r : ℝ ↦ discBundlePolar Q k (Φ, r)) 0 1 :=
-    (hpolar.mfderiv_uncurry_apply_zero_mk (f := Function.curry (discBundlePolar Q k)) 1).trans
+    (hpolar.mfderiv_apply_zero_mk 1).trans
       ((TauCeti.Manifold.mfderiv_subtype_val_apply (I := IB.prod 𝓘(ℝ, PowerModel k))
         (discBundlePolar Q k (Φ, 0)) _).symm.trans (mfderiv_comp_apply _
           (contMDiff_subtypeVal.mdifferentiableAt (n := 1) (by simp)) hslice _).symm)

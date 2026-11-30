@@ -8,6 +8,7 @@ module
 public import TauCeti.Geometry.Manifold.Orientation.Preserving
 public import TauCeti.Geometry.Manifold.LocalDiffeomorph.Basic
 import Mathlib.Geometry.Manifold.MFDeriv.NormedSpace
+import SymplecticGeometry.Geometry.Manifold.MFDeriv.Basic
 import TauCeti.Topology.Algebra.Module.Determinant
 import TauCeti.Geometry.Manifold.Orientation.Pullback
 
@@ -100,10 +101,11 @@ theorem IsOrientationPreservingAt.openPartialHomeomorph_symm {H M E' H' M' : Typ
   refine h.of_comp (isOrientationPreservingAt_of_apply_eq_of_mfderiv_eq_id o'
     (e.right_inv hy) ?_) hd
   have heq : ⇑e ∘ ⇑e.symm =ᶠ[nhds y] id := e.eventually_right_inverse hy
-  rw [heq.mfderiv_eq, mfderiv_id]
-  -- `EventuallyEq.mfderiv_eq` composes with `tangentSpaceCast`, the identification of the
-  -- tangent spaces at `y` and `e (e.symm y)`, which is the identity map.
-  exact ContinuousLinearMap.ext fun _ ↦ rfl
+  refine ContinuousLinearMap.ext fun v ↦ (heq.mfderiv_apply_eq v).trans ?_
+  rw [mfderiv_id]
+  -- Both sides are `v`, but the identity maps act on the tangent spaces at `e (e.symm y)` and
+  -- at `y`, whose instances agree only by unfolding `TangentSpace`.
+  rfl
 
 /-- **The inverse of an oriented smooth chart preserves orientation.** If a chart `e` of the
 maximal `C¹` atlas of a manifold `M` modelled on `E` preserves orientations at `e.symm y`, from

@@ -202,50 +202,50 @@ theorem mul_sub_le_div_two_of_le (hr₀ : 0 ≤ r₀) (ha₀ : 0 ≤ a) (ha : a 
 /-! ### The curve before `R_x` -/
 
 /-- **The profile below `Q` before `R_x`.** For `0 ≤ r₀`, `0 ≤ a ≤ δ`, `w_R ≤ δ / 100` and
-`R_p ∈ [40 (r₀ + 2 δ), 40 (r₀ + 2 δ) + 2 w_R]`, let `P` be differentiable, vanish on `(-∞, 0]`,
-and have monotone slope equal to `7 / 4` on `[a, ∞)`, let `S` vanish on `(-∞, 0]`, and let `Q` be
-nonnegative with `(x - 3 (8 (r₀ + 2 δ))) / 2 ≤ Q x`. If `48 (r₀ + 2 δ) ≤ R_s`, then
-`P (R - R_p) + S (R - R_s) ≤ Q R` for every `R ≤ R_x`, where
-`R_x = (7 / 4 (R_p + a) + r₀ + 2 δ) / (7 / 4 - 1 / 8)`. -/
-theorem cylinderProfile_le_of_le_div {P S Q : ℝ → ℝ} {R_s R : ℝ} (hr₀ : 0 ≤ r₀) (ha₀ : 0 ≤ a)
-    (ha : a ≤ δ) (hw_R : w_R ≤ δ / 100)
-    (hR_p : R_p ∈ Icc (40 * (r₀ + 2 * δ)) (40 * (r₀ + 2 * δ) + 2 * w_R))
+`R_p u ∈ [40 (r₀ + 2 δ), 40 (r₀ + 2 δ) + 2 w_R]`, let `P` be differentiable, vanish on
+`(-∞, 0]`, and have monotone slope equal to `7 / 4` on `[a, ∞)`, let `S` vanish on `(-∞, 0]`, and
+let `Q` be nonnegative with `(x - 3 (8 (r₀ + 2 δ))) / 2 ≤ Q x`. If `48 (r₀ + 2 δ) ≤ R_s u`, then
+`cylinderProfile P S R_p R_s u R ≤ Q R` for every `R ≤ R_x`, where
+`R_x = (7 / 4 (R_p u + a) + r₀ + 2 δ) / (7 / 4 - 1 / 8)`. -/
+theorem cylinderProfile_le_of_le_div {P S Q R_p R_s : ℝ → ℝ} {u R : ℝ} (hr₀ : 0 ≤ r₀)
+    (ha₀ : 0 ≤ a) (ha : a ≤ δ) (hw_R : w_R ≤ δ / 100)
+    (hR_p : R_p u ∈ Icc (40 * (r₀ + 2 * δ)) (40 * (r₀ + 2 * δ) + 2 * w_R))
     (hP : Differentiable ℝ P) (hP0 : EqOn P 0 (Iic 0)) (hdP : Monotone (deriv P))
     (hdPa : EqOn (deriv P) (fun _ ↦ 7 / 4) (Ici a)) (hS : EqOn S 0 (Iic 0))
     (hQ : ∀ x, (x - 3 * (8 * (r₀ + 2 * δ))) / 2 ≤ Q x) (hQ0 : ∀ x, 0 ≤ Q x)
-    (hRs : 48 * (r₀ + 2 * δ) ≤ R_s)
-    (hR : R ≤ (7 / 4 * (R_p + a) + r₀ + 2 * δ) / (7 / 4 - 1 / 8)) :
-    P (R - R_p) + S (R - R_s) ≤ Q R :=
+    (hRs : 48 * (r₀ + 2 * δ) ≤ R_s u)
+    (hR : R ≤ (7 / 4 * (R_p u + a) + r₀ + 2 * δ) / (7 / 4 - 1 / 8)) :
+    cylinderProfile P S R_p R_s u R ≤ Q R :=
   cylinderProfile_le_of_le hP hP0
     (fun x ↦ (hdP (le_max_left x a)).trans_eq (hdPa (mem_Ici.2 (le_max_right x a))))
     (by norm_num) hS hQ hQ0 (by linarith [mul_sub_le_div_two_of_le hr₀ ha₀ ha hR_p.1]) hR
     (hR.trans ((div_mem_Icc_of_mem_Icc hr₀ ha₀ ha hw_R hR_p).2.trans hRs))
 
 /-- **The profile below `Q` near each radius before `R_x`.** Under the hypotheses of
-`cylinderProfile_le_of_le_div`, for `R < R_x` the bound `P (R' - R_p) + S (R' - R_s) ≤ Q R'`
+`cylinderProfile_le_of_le_div`, for `R < R_x` the bound `cylinderProfile P S R_p R_s u R' ≤ Q R'`
 holds for every `R'` near `R`. -/
-theorem eventually_cylinderProfile_le_of_lt_div {P S Q : ℝ → ℝ} {R_s R : ℝ} (hr₀ : 0 ≤ r₀)
-    (ha₀ : 0 ≤ a) (ha : a ≤ δ) (hw_R : w_R ≤ δ / 100)
-    (hR_p : R_p ∈ Icc (40 * (r₀ + 2 * δ)) (40 * (r₀ + 2 * δ) + 2 * w_R))
+theorem eventually_cylinderProfile_le_of_lt_div {P S Q R_p R_s : ℝ → ℝ} {u R : ℝ}
+    (hr₀ : 0 ≤ r₀) (ha₀ : 0 ≤ a) (ha : a ≤ δ) (hw_R : w_R ≤ δ / 100)
+    (hR_p : R_p u ∈ Icc (40 * (r₀ + 2 * δ)) (40 * (r₀ + 2 * δ) + 2 * w_R))
     (hP : Differentiable ℝ P) (hP0 : EqOn P 0 (Iic 0)) (hdP : Monotone (deriv P))
     (hdPa : EqOn (deriv P) (fun _ ↦ 7 / 4) (Ici a)) (hS : EqOn S 0 (Iic 0))
     (hQ : ∀ x, (x - 3 * (8 * (r₀ + 2 * δ))) / 2 ≤ Q x) (hQ0 : ∀ x, 0 ≤ Q x)
-    (hRs : 48 * (r₀ + 2 * δ) ≤ R_s)
-    (hR : R < (7 / 4 * (R_p + a) + r₀ + 2 * δ) / (7 / 4 - 1 / 8)) :
-    ∀ᶠ R' in 𝓝 R, P (R' - R_p) + S (R' - R_s) ≤ Q R' := by
+    (hRs : 48 * (r₀ + 2 * δ) ≤ R_s u)
+    (hR : R < (7 / 4 * (R_p u + a) + r₀ + 2 * δ) / (7 / 4 - 1 / 8)) :
+    ∀ᶠ R' in 𝓝 R, cylinderProfile P S R_p R_s u R' ≤ Q R' := by
   filter_upwards [Iio_mem_nhds hR] with R' hR'
   exact cylinderProfile_le_of_le_div hr₀ ha₀ ha hw_R hR_p hP hP0 hdP hdPa hS hQ hQ0 hRs hR'.le
 
 /-- **The profile is nonnegative before `R_x`.** For `0 ≤ r₀`, `0 ≤ a ≤ δ`, `w_R ≤ δ / 100` and
-`R_p ∈ [40 (r₀ + 2 δ), 40 (r₀ + 2 δ) + 2 w_R]`, let `P` be nonnegative and let `S` vanish on
-`(-∞, 0]`. If `48 (r₀ + 2 δ) ≤ R_s`, then `0 ≤ P (R - R_p) + S (R - R_s)` for every `R ≤ R_x`,
-where `R_x = (7 / 4 (R_p + a) + r₀ + 2 δ) / (7 / 4 - 1 / 8)`. -/
-theorem cylinderProfile_nonneg_of_le_div {P S : ℝ → ℝ} {R_s R : ℝ} (hr₀ : 0 ≤ r₀) (ha₀ : 0 ≤ a)
-    (ha : a ≤ δ) (hw_R : w_R ≤ δ / 100)
-    (hR_p : R_p ∈ Icc (40 * (r₀ + 2 * δ)) (40 * (r₀ + 2 * δ) + 2 * w_R))
-    (hP : ∀ x, 0 ≤ P x) (hS : EqOn S 0 (Iic 0)) (hRs : 48 * (r₀ + 2 * δ) ≤ R_s)
-    (hR : R ≤ (7 / 4 * (R_p + a) + r₀ + 2 * δ) / (7 / 4 - 1 / 8)) :
-    0 ≤ P (R - R_p) + S (R - R_s) :=
+`R_p u ∈ [40 (r₀ + 2 δ), 40 (r₀ + 2 δ) + 2 w_R]`, let `P` be nonnegative and let `S` vanish on
+`(-∞, 0]`. If `48 (r₀ + 2 δ) ≤ R_s u`, then `0 ≤ cylinderProfile P S R_p R_s u R` for every
+`R ≤ R_x`, where `R_x = (7 / 4 (R_p u + a) + r₀ + 2 δ) / (7 / 4 - 1 / 8)`. -/
+theorem cylinderProfile_nonneg_of_le_div {P S R_p R_s : ℝ → ℝ} {u R : ℝ} (hr₀ : 0 ≤ r₀)
+    (ha₀ : 0 ≤ a) (ha : a ≤ δ) (hw_R : w_R ≤ δ / 100)
+    (hR_p : R_p u ∈ Icc (40 * (r₀ + 2 * δ)) (40 * (r₀ + 2 * δ) + 2 * w_R))
+    (hP : ∀ x, 0 ≤ P x) (hS : EqOn S 0 (Iic 0)) (hRs : 48 * (r₀ + 2 * δ) ≤ R_s u)
+    (hR : R ≤ (7 / 4 * (R_p u + a) + r₀ + 2 * δ) / (7 / 4 - 1 / 8)) :
+    0 ≤ cylinderProfile P S R_p R_s u R :=
   cylinderProfile_nonneg_of_le hP hS
     (hR.trans ((div_mem_Icc_of_mem_Icc hr₀ ha₀ ha hw_R hR_p).2.trans hRs))
 
@@ -261,8 +261,8 @@ theorem cylinderCurve_eq_add_of_le_div {w_Q : ℝ} (hw_Q : 0 < w_Q) {c V Q P S R
     (hQ : ∀ x, (x - 3 * (8 * (r₀ + 2 * δ))) / 2 ≤ Q x) (hQ0 : ∀ x, 0 ≤ Q x)
     (hRs : 48 * (r₀ + 2 * δ) ≤ R_s u) (hV : V u = 0)
     (hR : R ≤ (7 / 4 * (R_p u + a) + r₀ + 2 * δ) / (7 / 4 - 1 / 8)) :
-    cylinderCurve w_Q c V Q (fun u R ↦ P (R - R_p u) + S (R - R_s u)) u R =
-      c u + (P (R - R_p u) + S (R - R_s u)) :=
+    cylinderCurve w_Q c V Q (cylinderProfile P S R_p R_s) u R =
+      c u + cylinderProfile P S R_p R_s u R :=
   cylinderCurve_eq_add_right hw_Q c hV
     (cylinderProfile_le_of_le_div hr₀ ha₀ ha hw_R hR_p hP hP0 hdP hdPa hS hQ hQ0 hRs hR)
 
@@ -278,12 +278,12 @@ profile `P_u R = P (R - R_p u) + S (R - R_s u)` has derivative `7 / 4` in `R`. -
 theorem hasDerivAt_cylinderCurve_of_lt_of_lt {w_Q : ℝ} (hw_Q : 0 < w_Q)
     {c V Q P S R_p R_s : ℝ → ℝ} {u R : ℝ} (hP : Differentiable ℝ P)
     (hdPa : EqOn (deriv P) (fun _ ↦ 7 / 4) (Ici a)) (hS : EqOn S 0 (Iic 0))
-    (hPQ : ∀ᶠ R' in 𝓝 R, P (R' - R_p u) + S (R' - R_s u) ≤ Q R') (hV : V u = 0)
+    (hPQ : ∀ᶠ R' in 𝓝 R, cylinderProfile P S R_p R_s u R' ≤ Q R') (hV : V u = 0)
     (hRa : R_p u + a < R) (hRs : R < R_s u) :
-    HasDerivAt (cylinderCurve w_Q c V Q (fun u R ↦ P (R - R_p u) + S (R - R_s u)) u) (7 / 4)
+    HasDerivAt (cylinderCurve w_Q c V Q (cylinderProfile P S R_p R_s) u) (7 / 4)
       R := by
   -- Near `R`, the curve is `c u + P (· - R_p u)`, as `S` vanishes below `R_s u`.
-  have he : cylinderCurve w_Q c V Q (fun u R ↦ P (R - R_p u) + S (R - R_s u)) u =ᶠ[𝓝 R]
+  have he : cylinderCurve w_Q c V Q (cylinderProfile P S R_p R_s) u =ᶠ[𝓝 R]
       fun R' ↦ c u + P (R' - R_p u) := by
     filter_upwards [hPQ, Iio_mem_nhds hRs] with R' h₁ h₂
     rw [cylinderCurve_eq_add_right hw_Q c hV h₁, cylinderProfile_eq_of_le hS (mem_Iio.1 h₂).le]
@@ -302,19 +302,19 @@ theorem isConvexShapeOverRAt_cylinderCurve_of_lt_of_lt {w_Q : ℝ} (hw_Q : 0 < w
     {c V Q P S R_p R_s : ℝ → ℝ} {u R : ℝ} (ha₀ : 0 ≤ a)
     (hR_p : 40 * (r₀ + 2 * δ) ≤ R_p u) (hP : Differentiable ℝ P) (hP0 : EqOn P 0 (Iic 0))
     (hdP : Monotone (deriv P)) (hdPa : EqOn (deriv P) (fun _ ↦ 7 / 4) (Ici a))
-    (hS : EqOn S 0 (Iic 0)) (hPQ : ∀ᶠ R' in 𝓝 R, P (R' - R_p u) + S (R' - R_s u) ≤ Q R')
+    (hS : EqOn S 0 (Iic 0)) (hPQ : ∀ᶠ R' in 𝓝 R, cylinderProfile P S R_p R_s u R' ≤ Q R')
     (hV : V u = 0) (hc : 0 < c u) (hRa : R_p u + a < R) (hRs : R < R_s u)
-    (hq : cylinderCurve w_Q c V Q (fun u R ↦ P (R - R_p u) + S (R - R_s u)) u R <
+    (hq : cylinderCurve w_Q c V Q (cylinderProfile P S R_p R_s) u R <
       R / 8 + r₀ + 2 * δ) :
     IsConvexShapeOverRAt
-      (cylinderCurve w_Q c V Q (fun u R ↦ P (R - R_p u) + S (R - R_s u)) u) R := by
+      (cylinderCurve w_Q c V Q (cylinderProfile P S R_p R_s) u) R := by
   rw [cylinderCurve_eq_add_right hw_Q c hV hPQ.self_of_nhds] at hq
   -- Near `R`, the profile is `P (· - R_p u)`, and its slope is `7 / 4`.
-  have hd : deriv (fun R' ↦ P (R' - R_p u) + S (R' - R_s u)) =ᶠ[𝓝 R] fun _ ↦ 7 / 4 := by
+  have hd : deriv (cylinderProfile P S R_p R_s u) =ᶠ[𝓝 R] fun _ ↦ 7 / 4 := by
     filter_upwards [Iio_mem_nhds hRs, Ioi_mem_nhds hRa] with R' h₁ h₂
     rw [deriv_cylinderProfile_of_lt hS h₁, hdPa (mem_Ici.2 (by linarith [mem_Ioi.1 h₂]))]
-  have hq₀ : 0 ≤ P (R - R_p u) + S (R - R_s u) :=
-    cylinderProfile_nonneg_of_le (le_of_eqOn_Iic_of_monotone_deriv hP hP0 hdP) hS hRs.le
+  have hq₀ := cylinderProfile_nonneg_of_le (R_p := R_p)
+    (le_of_eqOn_Iic_of_monotone_deriv hP hP0 hdP) hS hRs.le
   refine isConvexShapeOverRAt_cylinderCurve_of_iteratedDeriv_two_nonpos_right hw_Q c hV hPQ
     (by linarith) (by linarith) ?_ ?_ ?_
   · rw [iteratedDeriv_succ, iteratedDeriv_one, hd.deriv_eq, deriv_const]
@@ -335,14 +335,14 @@ theorem isConvexShapeOverRAt_smoothedMin_cylinderCurve_of_lt_of_lt {w_Q w : ℝ}
     {c V Q P S R_p R_s g : ℝ → ℝ} {u R : ℝ} (hr₀ : 0 ≤ r₀) (ha₀ : 0 ≤ a)
     (hR_p : 40 * (r₀ + 2 * δ) ≤ R_p u) (hP : Differentiable ℝ P) (hP0 : EqOn P 0 (Iic 0))
     (hdP : Monotone (deriv P)) (hdPa : EqOn (deriv P) (fun _ ↦ 7 / 4) (Ici a))
-    (hS : EqOn S 0 (Iic 0)) (hPQ : ∀ᶠ R' in 𝓝 R, P (R' - R_p u) + S (R' - R_s u) ≤ Q R')
+    (hS : EqOn S 0 (Iic 0)) (hPQ : ∀ᶠ R' in 𝓝 R, cylinderProfile P S R_p R_s u R' ≤ Q R')
     (hV : V u = 0) (hc : 0 < c u) (hw : 0 < w) (hwδ : 2 * w ≤ δ) (hRa : R_p u + a < R)
     (hRs : R < R_s u)
-    (hq : ContDiffAt ℝ 2 (cylinderCurve w_Q c V Q (fun u R ↦ P (R - R_p u) + S (R - R_s u)) u) R)
+    (hq : ContDiffAt ℝ 2 (cylinderCurve w_Q c V Q (cylinderProfile P S R_p R_s) u) R)
     (hg : ContDiffAt ℝ 2 g R) (hgc : IsConvexShapeOverRAt g R) (hgδ : δ ≤ g R)
     (hgR : g R ≤ R / 8 + r₀ + δ) (hdg : |deriv g R| ≤ 31 / 20) :
     IsConvexShapeOverRAt (fun R ↦ smoothedMin w (g R)
-      (cylinderCurve w_Q c V Q (fun u R ↦ P (R - R_p u) + S (R - R_s u)) u R)) R := by
+      (cylinderCurve w_Q c V Q (cylinderProfile P S R_p R_s) u R)) R := by
   have hd := (hasDerivAt_cylinderCurve_of_lt_of_lt (c := c) hw_Q hP hdPa hS hPQ hV hRa
     hRs).deriv
   refine isConvexShapeOverRAt_smoothedMin_of_imp hg hq hw (fun _ ↦ hgc) (fun h ↦
@@ -368,7 +368,7 @@ theorem div_add_add_two_mul_le_cylinderCurve {w_Q : ℝ} (hw_Q : 0 < w_Q)
     (hQ : ∀ x, (x - 3 * (8 * (r₀ + 2 * δ))) / 2 ≤ Q x) (hQ0 : ∀ x, 0 ≤ Q x)
     (hRs : 48 * (r₀ + 2 * δ) ≤ R_s u) (hV : V u = 0) (hc : 0 ≤ c u) :
     (7 / 4 * (R_p u + a) + r₀ + 2 * δ) / (7 / 4 - 1 / 8) / 8 + r₀ + 2 * δ ≤
-      cylinderCurve w_Q c V Q (fun u R ↦ P (R - R_p u) + S (R - R_s u)) u
+      cylinderCurve w_Q c V Q (cylinderProfile P S R_p R_s) u
         ((7 / 4 * (R_p u + a) + r₀ + 2 * δ) / (7 / 4 - 1 / 8)) := by
   have hx := div_mem_Icc_of_mem_Icc hr₀ ha₀ ha hw_R hR_p
   rw [cylinderCurve_eq_add_of_le_div hw_Q hr₀ ha₀ ha hw_R hR_p hP hP0 hdP hdPa hS hQ hQ0 hRs hV
@@ -399,10 +399,10 @@ theorem isConvexShapeOverRAt_cylinderCurve_of_lt_add {w_Q : ℝ} (hw_Q : 0 < w_Q
     (hQ : ∀ x, (x - 3 * (8 * (r₀ + 2 * δ))) / 2 ≤ Q x) (hQ0 : ∀ x, 0 ≤ Q x)
     (hRs : 48 * (r₀ + 2 * δ) ≤ R_s u) (hV : V u = 0) (hc : 0 < c u) (hRa : R_p u + a < R)
     (hR : R < (7 / 4 * (R_p u + a) + r₀ + 2 * δ) / (7 / 4 - 1 / 8))
-    (hq : cylinderCurve w_Q c V Q (fun u R ↦ P (R - R_p u) + S (R - R_s u)) u R <
+    (hq : cylinderCurve w_Q c V Q (cylinderProfile P S R_p R_s) u R <
       R / 8 + r₀ + 2 * δ) :
     IsConvexShapeOverRAt
-      (cylinderCurve w_Q c V Q (fun u R ↦ P (R - R_p u) + S (R - R_s u)) u) R := by
+      (cylinderCurve w_Q c V Q (cylinderProfile P S R_p R_s) u) R := by
   have hx := div_mem_Icc_of_mem_Icc hr₀ ha₀ ha hw_R hR_p
   exact isConvexShapeOverRAt_cylinderCurve_of_lt_of_lt hw_Q ha₀ hR_p.1 hP hP0 hdP hdPa hS
     (eventually_cylinderProfile_le_of_lt_div hr₀ ha₀ ha hw_R hR_p hP hP0 hdP hdPa hS hQ hQ0 hRs hR)
@@ -423,7 +423,7 @@ theorem hasDerivAt_cylinderCurve_of_lt_div {w_Q : ℝ} (hw_Q : 0 < w_Q)
     (hQ : ∀ x, (x - 3 * (8 * (r₀ + 2 * δ))) / 2 ≤ Q x) (hQ0 : ∀ x, 0 ≤ Q x)
     (hRs : 48 * (r₀ + 2 * δ) ≤ R_s u) (hV : V u = 0) (hRa : R_p u + a < R)
     (hR : R < (7 / 4 * (R_p u + a) + r₀ + 2 * δ) / (7 / 4 - 1 / 8)) :
-    HasDerivAt (cylinderCurve w_Q c V Q (fun u R ↦ P (R - R_p u) + S (R - R_s u)) u) (7 / 4)
+    HasDerivAt (cylinderCurve w_Q c V Q (cylinderProfile P S R_p R_s) u) (7 / 4)
       R := by
   have hx := div_mem_Icc_of_mem_Icc hr₀ ha₀ ha hw_R hR_p
   exact hasDerivAt_cylinderCurve_of_lt_of_lt hw_Q hP hdPa hS
@@ -450,11 +450,11 @@ theorem isConvexShapeOverRAt_smoothedMin_cylinderCurve_of_le_div {w_Q w : ℝ} (
     (hRs : 48 * (r₀ + 2 * δ) ≤ R_s u) (hV : V u = 0) (hc : 0 < c u) (hw : 0 < w)
     (hwδ : 2 * w ≤ δ) (hRa : R_p u + a < R)
     (hR : R ≤ (7 / 4 * (R_p u + a) + r₀ + 2 * δ) / (7 / 4 - 1 / 8))
-    (hq : ContDiffAt ℝ 2 (cylinderCurve w_Q c V Q (fun u R ↦ P (R - R_p u) + S (R - R_s u)) u) R)
+    (hq : ContDiffAt ℝ 2 (cylinderCurve w_Q c V Q (cylinderProfile P S R_p R_s) u) R)
     (hg : ContDiffAt ℝ 2 g R) (hgc : IsConvexShapeOverRAt g R) (hgδ : δ ≤ g R)
     (hgR : g R ≤ R / 8 + r₀ + δ) (hdg : |deriv g R| ≤ 31 / 20) :
     IsConvexShapeOverRAt (fun R ↦ smoothedMin w (g R)
-      (cylinderCurve w_Q c V Q (fun u R ↦ P (R - R_p u) + S (R - R_s u)) u R)) R := by
+      (cylinderCurve w_Q c V Q (cylinderProfile P S R_p R_s) u R)) R := by
   rcases hR.lt_or_eq with hR | rfl
   · have hx := div_mem_Icc_of_mem_Icc hr₀ ha₀ ha hw_R hR_p
     exact isConvexShapeOverRAt_smoothedMin_cylinderCurve_of_lt_of_lt hw_Q hr₀ ha₀ hR_p.1 hP hP0
@@ -485,7 +485,7 @@ theorem smoothedMin_cylinderCurve_le_of_le_div {w_Q w : ℝ} (hw_Q : 0 < w_Q)
     (hR : R ≤ (7 / 4 * (R_p u + a) + r₀ + 2 * δ) / (7 / 4 - 1 / 8))
     (hg : R_p u + a ≤ R → g R ≤ R / 8 + r₀ + δ) :
     smoothedMin w (g R)
-      (cylinderCurve w_Q c V Q (fun u R ↦ P (R - R_p u) + S (R - R_s u)) u R) ≤
+      (cylinderCurve w_Q c V Q (cylinderProfile P S R_p R_s) u R) ≤
         7 * r₀ + 13 * δ := by
   have hw : 0 < w := by linarith
   have hx := div_mem_Icc_of_mem_Icc hr₀ ha₀ ha hw_R hR_p
@@ -493,7 +493,7 @@ theorem smoothedMin_cylinderCurve_le_of_le_div {w_Q w : ℝ} (hw_Q : 0 < w_Q)
   · linarith [smoothedMin_cylinderCurve_lt_sub_of_le_add (g := g) (Q := Q) (R_s := R_s) hw_Q
       hw_Qw hwδ hP hS hPa hc hV h (by linarith [hx.2])]
   · linarith [smoothedMin_le_left hw (g R)
-      (cylinderCurve w_Q c V Q (fun u R ↦ P (R - R_p u) + S (R - R_s u)) u R), hg h, hx.2]
+      (cylinderCurve w_Q c V Q (cylinderProfile P S R_p R_s) u R), hg h, hx.2]
 
 /-- **The leaf is below `γ` up to `R_x`.** Under the hypotheses of
 `smoothedMin_cylinderCurve_le_of_le_div`, if `8 r₀ < γ` and `104 δ < γ`, the leaf
@@ -508,7 +508,7 @@ theorem smoothedMin_cylinderCurve_lt_of_le_div {w_Q w γ : ℝ} (hw_Q : 0 < w_Q)
     (hR : R ≤ (7 / 4 * (R_p u + a) + r₀ + 2 * δ) / (7 / 4 - 1 / 8))
     (hg : R_p u + a ≤ R → g R ≤ R / 8 + r₀ + δ) (hγr₀ : 8 * r₀ < γ) (hγδ : 104 * δ < γ) :
     smoothedMin w (g R)
-      (cylinderCurve w_Q c V Q (fun u R ↦ P (R - R_p u) + S (R - R_s u)) u R) < γ := by
+      (cylinderCurve w_Q c V Q (cylinderProfile P S R_p R_s) u R) < γ := by
   linarith [smoothedMin_cylinderCurve_le_of_le_div (Q := Q) hw_Q hw_Qw hwδ hr₀ ha₀ ha hw_R hR_p hP
     hPa hS hc hV hRs hR hg]
 
@@ -520,31 +520,31 @@ crossing ends before `R_p u + a + 6 δ / 5`, where `S` starts (`R_s u ≥ R_p u 
 `le_smoothedMax_right`). -/
 
 /-- **The profile below `Q` in the second case.** For `0 ≤ r₀`, `0 ≤ a ≤ δ` and
-`40 (r₀ + 2 δ) ≤ R_p`, let `P` be differentiable, vanish on `(-∞, 0]`, and have monotone slope
+`40 (r₀ + 2 δ) ≤ R_p u`, let `P` be differentiable, vanish on `(-∞, 0]`, and have monotone slope
 equal to `7 / 4` on `[a, ∞)`, let `S` vanish on `(-∞, 0]`, and let `Q` be nonnegative with
-`(x - 3 (8 (r₀ + 2 δ))) / 2 ≤ Q x`. If `R_p + a + 6 δ / 5 ≤ R_s`, then
-`P (R - R_p) + S (R - R_s) ≤ Q R` for every `R ≤ R_p + a + 6 δ / 5`. -/
-theorem cylinderProfile_le_of_le_add_add_div {P S Q : ℝ → ℝ} {R_s R : ℝ} (hr₀ : 0 ≤ r₀)
-    (ha₀ : 0 ≤ a) (ha : a ≤ δ) (hR_p : 40 * (r₀ + 2 * δ) ≤ R_p) (hP : Differentiable ℝ P)
+`(x - 3 (8 (r₀ + 2 δ))) / 2 ≤ Q x`. If `R_p u + a + 6 δ / 5 ≤ R_s u`, then
+`cylinderProfile P S R_p R_s u R ≤ Q R` for every `R ≤ R_p u + a + 6 δ / 5`. -/
+theorem cylinderProfile_le_of_le_add_add_div {P S Q R_p R_s : ℝ → ℝ} {u R : ℝ} (hr₀ : 0 ≤ r₀)
+    (ha₀ : 0 ≤ a) (ha : a ≤ δ) (hR_p : 40 * (r₀ + 2 * δ) ≤ R_p u) (hP : Differentiable ℝ P)
     (hP0 : EqOn P 0 (Iic 0)) (hdP : Monotone (deriv P))
     (hdPa : EqOn (deriv P) (fun _ ↦ 7 / 4) (Ici a)) (hS : EqOn S 0 (Iic 0))
     (hQ : ∀ x, (x - 3 * (8 * (r₀ + 2 * δ))) / 2 ≤ Q x) (hQ0 : ∀ x, 0 ≤ Q x)
-    (hRs : R_p + a + 6 * δ / 5 ≤ R_s) (hR : R ≤ R_p + a + 6 * δ / 5) :
-    P (R - R_p) + S (R - R_s) ≤ Q R :=
+    (hRs : R_p u + a + 6 * δ / 5 ≤ R_s u) (hR : R ≤ R_p u + a + 6 * δ / 5) :
+    cylinderProfile P S R_p R_s u R ≤ Q R :=
   cylinderProfile_le_of_le hP hP0
     (fun x ↦ (hdP (le_max_left x a)).trans_eq (hdPa (mem_Ici.2 (le_max_right x a))))
     (by norm_num) hS hQ hQ0 (by linarith) hR (hR.trans hRs)
 
 /-- **The profile below `Q` near each radius, in the second case.** Under the hypotheses of
-`cylinderProfile_le_of_le_add_add_div`, for `R < R_p + a + 6 δ / 5` the bound
-`P (R' - R_p) + S (R' - R_s) ≤ Q R'` holds for every `R'` near `R`. -/
-theorem eventually_cylinderProfile_le_of_lt_add_add_div {P S Q : ℝ → ℝ} {R_s R : ℝ}
-    (hr₀ : 0 ≤ r₀) (ha₀ : 0 ≤ a) (ha : a ≤ δ) (hR_p : 40 * (r₀ + 2 * δ) ≤ R_p)
+`cylinderProfile_le_of_le_add_add_div`, for `R < R_p u + a + 6 δ / 5` the bound
+`cylinderProfile P S R_p R_s u R' ≤ Q R'` holds for every `R'` near `R`. -/
+theorem eventually_cylinderProfile_le_of_lt_add_add_div {P S Q R_p R_s : ℝ → ℝ} {u R : ℝ}
+    (hr₀ : 0 ≤ r₀) (ha₀ : 0 ≤ a) (ha : a ≤ δ) (hR_p : 40 * (r₀ + 2 * δ) ≤ R_p u)
     (hP : Differentiable ℝ P) (hP0 : EqOn P 0 (Iic 0)) (hdP : Monotone (deriv P))
     (hdPa : EqOn (deriv P) (fun _ ↦ 7 / 4) (Ici a)) (hS : EqOn S 0 (Iic 0))
     (hQ : ∀ x, (x - 3 * (8 * (r₀ + 2 * δ))) / 2 ≤ Q x) (hQ0 : ∀ x, 0 ≤ Q x)
-    (hRs : R_p + a + 6 * δ / 5 ≤ R_s) (hR : R < R_p + a + 6 * δ / 5) :
-    ∀ᶠ R' in 𝓝 R, P (R' - R_p) + S (R' - R_s) ≤ Q R' := by
+    (hRs : R_p u + a + 6 * δ / 5 ≤ R_s u) (hR : R < R_p u + a + 6 * δ / 5) :
+    ∀ᶠ R' in 𝓝 R, cylinderProfile P S R_p R_s u R' ≤ Q R' := by
   filter_upwards [Iio_mem_nhds hR] with R' hR'
   exact cylinderProfile_le_of_le_add_add_div hr₀ ha₀ ha hR_p hP hP0 hdP hdPa hS hQ hQ0 hRs hR'.le
 
@@ -559,7 +559,7 @@ theorem cylinderCurve_eq_add_of_le_add_add_div {w_Q : ℝ} (hw_Q : 0 < w_Q)
     (hS : EqOn S 0 (Iic 0)) (hQ : ∀ x, (x - 3 * (8 * (r₀ + 2 * δ))) / 2 ≤ Q x)
     (hQ0 : ∀ x, 0 ≤ Q x) (hRs : R_p u + a + 6 * δ / 5 ≤ R_s u) (hV : V u = 0)
     (hR : R ≤ R_p u + a + 6 * δ / 5) :
-    cylinderCurve w_Q c V Q (fun u R ↦ P (R - R_p u) + S (R - R_s u)) u R =
+    cylinderCurve w_Q c V Q (cylinderProfile P S R_p R_s) u R =
       c u + P (R - R_p u) := by
   rw [cylinderCurve_eq_add_right hw_Q c hV
     (cylinderProfile_le_of_le_add_add_div hr₀ ha₀ ha hR_p hP hP0 hdP hdPa hS hQ hQ0 hRs hR),
@@ -576,7 +576,7 @@ theorem add_add_mul_sub_le_cylinderCurve {w_Q : ℝ} (hw_Q : 0 < w_Q)
     (hQ0 : ∀ x, 0 ≤ Q x) (hRs : R_p u + a + 6 * δ / 5 ≤ R_s u) (hV : V u = 0)
     (hR : R ∈ Icc (R_p u + a) (R_p u + a + 6 * δ / 5)) :
     c u + P a + 7 / 4 * (R - (R_p u + a)) ≤
-      cylinderCurve w_Q c V Q (fun u R ↦ P (R - R_p u) + S (R - R_s u)) u R := by
+      cylinderCurve w_Q c V Q (cylinderProfile P S R_p R_s) u R := by
   rw [cylinderCurve_eq_add_of_le_add_add_div hw_Q hr₀ ha₀ ha hR_p hP hP0 hdP hdPa hS hQ hQ0 hRs hV
     hR.2]
   -- The slope of `P` is `7 / 4` from `a` on.
@@ -599,7 +599,7 @@ theorem add_two_mul_le_cylinderCurve {w_Q w y : ℝ} (hw_Q : 0 < w_Q)
     (hPa : 3 * δ / 5 ≤ P a) (hwδ : w ≤ δ / 16)
     (hR : R ∈ Icc (R_p u + a + 23 * δ / 20) (R_p u + a + 6 * δ / 5))
     (hy : y ≤ 5 * δ / 4 + 15 / 14 * (R - (R_p u + a))) :
-    y + 2 * w ≤ cylinderCurve w_Q c V Q (fun u R ↦ P (R - R_p u) + S (R - R_s u)) u R := by
+    y + 2 * w ≤ cylinderCurve w_Q c V Q (cylinderProfile P S R_p R_s) u R := by
   linarith [add_add_mul_sub_le_cylinderCurve (c := c) hw_Q hr₀ ha₀ ha hR_p hP hP0 hdP hdPa hS hQ
     hQ0 hRs hV ⟨by linarith [hR.1], hR.2⟩, hR.1]
 
@@ -617,11 +617,11 @@ theorem isConvexShapeOverRAt_smoothedMin_cylinderCurve_of_lt_add_add_div {w_Q w 
     (hQ : ∀ x, (x - 3 * (8 * (r₀ + 2 * δ))) / 2 ≤ Q x) (hQ0 : ∀ x, 0 ≤ Q x)
     (hRs : R_p u + a + 6 * δ / 5 ≤ R_s u) (hV : V u = 0) (hc : 0 < c u) (hw : 0 < w)
     (hwδ : 2 * w ≤ δ) (hRa : R_p u + a < R) (hR : R < R_p u + a + 6 * δ / 5)
-    (hq : ContDiffAt ℝ 2 (cylinderCurve w_Q c V Q (fun u R ↦ P (R - R_p u) + S (R - R_s u)) u) R)
+    (hq : ContDiffAt ℝ 2 (cylinderCurve w_Q c V Q (cylinderProfile P S R_p R_s) u) R)
     (hg : ContDiffAt ℝ 2 g R) (hgc : IsConvexShapeOverRAt g R) (hgδ : δ ≤ g R)
     (hgR : g R ≤ R / 8 + r₀ + δ) (hdg : |deriv g R| ≤ 31 / 20) :
     IsConvexShapeOverRAt (fun R ↦ smoothedMin w (g R)
-      (cylinderCurve w_Q c V Q (fun u R ↦ P (R - R_p u) + S (R - R_s u)) u R)) R :=
+      (cylinderCurve w_Q c V Q (cylinderProfile P S R_p R_s) u R)) R :=
   isConvexShapeOverRAt_smoothedMin_cylinderCurve_of_lt_of_lt hw_Q hr₀ ha₀ hR_p hP hP0 hdP hdPa hS
     (eventually_cylinderProfile_le_of_lt_add_add_div hr₀ ha₀ ha hR_p hP hP0 hdP hdPa hS hQ hQ0 hRs
       hR) hV hc hw hwδ hRa (hR.trans_le hRs) hq hg hgc hgδ hgR hdg
@@ -652,24 +652,27 @@ theorem add_le_cylinderCurve_of_monotoneOn {w_Q w R₀ R : ℝ} (hw_Q : 0 < w_Q)
 
 /-- **The gap to a gentler curve grows past the bend.** Let `P` be differentiable with slope
 `7 / 4` on `[a, ∞)`, and `S` differentiable with nonnegative slope, at least `M₀ - 7 / 4` on
-`[δ / 5, ∞)`. Let `R_p + a ≤ R₀` and `R_s + δ / 5 ≤ R₃`, and let `g` be continuous on `[R₀, ∞)`
-and differentiable on `(R₀, ∞)`, with slope at most `7 / 4` on `(R₀, R₃)` and at most `M₀` on
-`[R₃, ∞) ∩ (R₀, ∞)`. Then `R ↦ c + (P (R - R_p) + S (R - R_s)) - g R` is monotone on
-`[R₀, ∞)`. -/
-theorem monotoneOn_add_cylinderProfile_sub {P S g : ℝ → ℝ} {c M₀ R_p R_s R₀ R₃ : ℝ}
+`[δ / 5, ∞)`. Let `R_p u + a ≤ R₀` and `R_s u + δ / 5 ≤ R₃`, and let `g` be continuous on
+`[R₀, ∞)` and differentiable on `(R₀, ∞)`, with slope at most `7 / 4` on `(R₀, R₃)` and at most
+`M₀` on `[R₃, ∞) ∩ (R₀, ∞)`. Then `R ↦ c + cylinderProfile P S R_p R_s u R - g R` is monotone
+on `[R₀, ∞)`. -/
+theorem monotoneOn_add_cylinderProfile_sub {P S g R_p R_s : ℝ → ℝ} {c M₀ u R₀ R₃ : ℝ}
     (hP : Differentiable ℝ P) (hdPa : EqOn (deriv P) (fun _ ↦ 7 / 4) (Ici a))
     (hSd : Differentiable ℝ S) (hS0 : ∀ x, 0 ≤ deriv S x)
-    (hS' : ∀ x, δ / 5 ≤ x → M₀ - 7 / 4 ≤ deriv S x) (hR₀ : R_p + a ≤ R₀)
-    (hR₃ : R_s + δ / 5 ≤ R₃) (hg : ContinuousOn g (Ici R₀)) (hg' : DifferentiableOn ℝ g (Ioi R₀))
-    (hdg : ∀ R ∈ Ioo R₀ R₃, deriv g R ≤ 7 / 4) (hdg' : ∀ R, R₀ < R → R₃ ≤ R → deriv g R ≤ M₀) :
-    MonotoneOn (fun R ↦ c + (P (R - R_p) + S (R - R_s)) - g R) (Ici R₀) := by
-  have hd : ∀ x ∈ interior (Ici R₀), deriv g x ≤ deriv P (x - R_p) + deriv S (x - R_s) := by
+    (hS' : ∀ x, δ / 5 ≤ x → M₀ - 7 / 4 ≤ deriv S x) (hR₀ : R_p u + a ≤ R₀)
+    (hR₃ : R_s u + δ / 5 ≤ R₃) (hg : ContinuousOn g (Ici R₀))
+    (hg' : DifferentiableOn ℝ g (Ioi R₀)) (hdg : ∀ R ∈ Ioo R₀ R₃, deriv g R ≤ 7 / 4)
+    (hdg' : ∀ R, R₀ < R → R₃ ≤ R → deriv g R ≤ M₀) :
+    MonotoneOn (fun R ↦ c + cylinderProfile P S R_p R_s u R - g R) (Ici R₀) := by
+  have hd :
+      ∀ x ∈ interior (Ici R₀), deriv g x ≤ deriv (cylinderProfile P S R_p R_s u) x := by
     intro x hx
     rw [interior_Ici, mem_Ioi] at hx
-    rw [hdPa (mem_Ici.2 (by linarith : a ≤ x - R_p))]
+    rw [(hasDerivAt_cylinderProfile (hP _) (hSd _)).deriv,
+      hdPa (mem_Ici.2 (by linarith : a ≤ x - R_p u))]
     rcases lt_or_ge x R₃ with h | h
-    · linarith [hdg x ⟨hx, h⟩, hS0 (x - R_s)]
-    · linarith [hdg' x hx h, hS' (x - R_s) (by linarith)]
+    · linarith [hdg x ⟨hx, h⟩, hS0 (x - R_s u)]
+    · linarith [hdg' x hx h, hS' (x - R_s u) (by linarith)]
   simpa only [add_sub_assoc] using
     (monotoneOn_cylinderProfile_sub hP hSd (convex_Ici R₀) hg (by rwa [interior_Ici]) hd).const_add
       c
@@ -708,7 +711,7 @@ theorem smoothedMin_cylinderCurve_eq_of_div_le {w_Q w : ℝ} (hw_Q : 0 < w_Q)
       g R ≤ R / 8 + r₀ + δ)
     (hR : (7 / 4 * (R_p u + a) + r₀ + 2 * δ) / (7 / 4 - 1 / 8) ≤ R) :
     smoothedMin w (g R)
-      (cylinderCurve w_Q c V Q (fun u R ↦ P (R - R_p u) + S (R - R_s u)) u R) = g R := by
+      (cylinderCurve w_Q c V Q (cylinderProfile P S R_p R_s) u R) = g R := by
   have hx := div_mem_Icc_of_mem_Icc hr₀ ha₀ ha hw_R hR_p
   have h₀ := div_add_add_two_mul_le_cylinderCurve (c := c) hw_Q hr₀ ha₀ ha hw_R hR_p hP hP0 hdP
     hdPa hS hQ hQ0 hRs hV hc
@@ -744,12 +747,12 @@ theorem isConvexShapeOverRAt_smoothedMin_cylinderCurve_of_add_lt_of_mem_Icc {w_Q
     (hRs : 48 * (r₀ + 2 * δ) ≤ R_s u) (hV : V u = 0) (hc : 0 < c u) (hw : 0 < w)
     (hw_Qw : w_Q ≤ w) (hwδ : 2 * w ≤ δ)
     (hq : ContDiffAt ℝ 2
-      (cylinderCurve w_Q c V Q (fun u R ↦ P (R - R_p u) + S (R - R_s u)) u) R)
+      (cylinderCurve w_Q c V Q (cylinderProfile P S R_p R_s) u) R)
     (hg : ∀ R, R_p u + a < R → ContDiffAt ℝ 2 g R) (hgc : IsConvexShapeOverRAt g R)
     (hgδ : δ ≤ g R) (hgR : ∀ R, R_p u + a < R → g R ≤ R / 8 + r₀ + δ)
     (hdg : ∀ R, R_p u + a < R → |deriv g R| ≤ 31 / 20) (hR : R_p u + a < R) :
     IsConvexShapeOverRAt (fun R ↦ smoothedMin w (g R)
-      (cylinderCurve w_Q c V Q (fun u R ↦ P (R - R_p u) + S (R - R_s u)) u R)) R := by
+      (cylinderCurve w_Q c V Q (cylinderProfile P S R_p R_s) u R)) R := by
   rcases le_or_gt R ((7 / 4 * (R_p u + a) + r₀ + 2 * δ) / (7 / 4 - 1 / 8)) with hRx | hRx
   · exact isConvexShapeOverRAt_smoothedMin_cylinderCurve_of_le_div hw_Q hr₀ ha₀ ha hw_R hR_p hP
       hP0 hdP hdPa hS hQ hQ0 hRs hV hc hw hwδ hR hRx hq (hg R hR) hgc hgδ (hgR R hR)
@@ -810,16 +813,16 @@ theorem smoothedMin_cylinderCurve_eq_of_add_add_div_le {w_Q w M₀ R₃ : ℝ} (
     (hgR : ∀ R, R_p u + a + 23 * δ / 20 ≤ R → g R ≤ R / 8 + r₀ + δ)
     (hR : R_p u + a + 23 * δ / 20 ≤ R) :
     smoothedMin w (g R)
-      (cylinderCurve w_Q c V Q (fun u R ↦ P (R - R_p u) + S (R - R_s u)) u R) = g R := by
+      (cylinderCurve w_Q c V Q (cylinderProfile P S R_p R_s) u R) = g R := by
   have hδ : 0 ≤ δ := ha₀.trans ha
   have h₀ := add_two_mul_le_cylinderCurve (c := c) (w := w)
     (y := g (R_p u + a + 23 * δ / 20)) (R := R_p u + a + 23 * δ / 20) hw_Q hr₀ ha₀ ha hR_p hP
     hP0 hdP hdPa hS hQ hQ0 hRs hV hc hPa hwδ ⟨le_rfl, by linarith⟩ (by linarith)
   rw [cylinderCurve_eq_add_of_le_add_add_div hw_Q hr₀ ha₀ ha hR_p hP hP0 hdP hdPa hS hQ hQ0 hRs
     hV (by linarith)] at h₀
-  have e := cylinderProfile_eq_of_le (P := P) (R_p := R_p u) (R_s := R_s u)
+  have e := cylinderProfile_eq_of_le (P := P) (R_p := R_p) (R_s := R_s) (u := u)
     (R := R_p u + a + 23 * δ / 20) hS (by linarith)
-  have hmono := monotoneOn_add_cylinderProfile_sub (c := c u) (R_p := R_p u) (R_s := R_s u) hP hdPa
+  have hmono := monotoneOn_add_cylinderProfile_sub (c := c u) (R_p := R_p) (R_s := R_s) hP hdPa
     hSd hS0 hS' (by linarith) hR₃ hg hg' hdg hdg'
   refine smoothedMin_eq_left hw (add_le_cylinderCurve_of_monotoneOn hw_Q hV hmono ?_
     (add_le_add_add_div hr₀ hδ (by linarith) (hQ R) hc hw_Q.le (by linarith) (hgR R hR)) hR)
@@ -847,7 +850,7 @@ theorem isConvexShapeOverRAt_smoothedMin_cylinderCurve_of_add_lt {w_Q w M₀ R�
     (hPa : 3 * δ / 5 ≤ P a) (hw : 0 < w) (hw_Qw : w_Q ≤ w) (hwδ : w ≤ δ / 16)
     (hR₃ : R_s u + δ / 5 ≤ R₃)
     (hq : ContDiffAt ℝ 2
-      (cylinderCurve w_Q c V Q (fun u R ↦ P (R - R_p u) + S (R - R_s u)) u) R)
+      (cylinderCurve w_Q c V Q (cylinderProfile P S R_p R_s) u) R)
     (hg : ∀ R, R_p u + a < R → ContDiffAt ℝ 2 g R) (hgc : IsConvexShapeOverRAt g R)
     (hgR : ∀ R, R_p u + a < R → g R ≤ R / 8 + r₀ + δ)
     (hgδ : R < R_p u + a + 6 * δ / 5 → δ ≤ g R)
@@ -857,7 +860,7 @@ theorem isConvexShapeOverRAt_smoothedMin_cylinderCurve_of_add_lt {w_Q w M₀ R�
     (hy : g (R_p u + a + 23 * δ / 20) ≤ 5 * δ / 4 + 15 / 14 * (23 * δ / 20))
     (hR : R_p u + a < R) :
     IsConvexShapeOverRAt (fun R ↦ smoothedMin w (g R)
-      (cylinderCurve w_Q c V Q (fun u R ↦ P (R - R_p u) + S (R - R_s u)) u R)) R := by
+      (cylinderCurve w_Q c V Q (cylinderProfile P S R_p R_s) u R)) R := by
   rcases lt_or_ge R (R_p u + a + 6 * δ / 5) with h | h
   · exact isConvexShapeOverRAt_smoothedMin_cylinderCurve_of_lt_add_add_div hw_Q hr₀ ha₀ ha hR_p
       hP hP0 hdP hdPa hS hQ hQ0 hRs hV hc hw (by linarith) hR h hq (hg R hR) hgc (hgδ h)

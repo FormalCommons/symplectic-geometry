@@ -8,7 +8,9 @@ module
 public import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.ConvexShape.Basic
 
 import Mathlib.Analysis.Calculus.Deriv.Shift
+import SymplecticGeometry.Analysis.Calculus.ContDiff.Blend
 import SymplecticGeometry.Analysis.Calculus.Deriv.MeanValue
+import SymplecticGeometry.Analysis.Calculus.Deriv.Rectangle
 import SymplecticGeometry.Analysis.Calculus.InverseFunctionTheorem.ContDiff
 import SymplecticGeometry.Topology.Algebra.Module.Equiv.Prod
 import TauCeti.Analysis.Calculus.ContDiff.Prod
@@ -24,6 +26,16 @@ with `∂χ/∂ℓ > 0`. Its leaves `{(s, t) = (χ ℓ r ², r ²)}` in the quad
 `(s, t)` are then disjoint, and this file builds the function that is `-ℓ` on the leaf `ℓ`, and
 its form for families of curves `r = ρ ℓ R` over `R`.
 
+* `SymplecticGeometry.IsLeviPosShapeLevelAt φ q`: at every point `p` over `q` of the shape
+  map, the Levi form of `φ ∘ shape` is positive on the nonzero complex tangencies of its level
+  through `p`. It depends only on the germ of `φ` at `q` within the closed quadrant, where the
+  shape map takes its values
+  (`SymplecticGeometry.IsLeviPosShapeLevelAt.congr_of_eventuallyEq_nhdsWithin`), so it passes
+  from `L` to a blend `(1 - w) * H + w * L` when `H` agrees with `L` there
+  (`SymplecticGeometry.IsLeviPosShapeLevelAt.one_sub_mul_add_mul`). The level
+  functions below have this property at the points they control, and so does `g t - s` where
+  `1 < g' t + 2 min (g'' t, 0) t` (`SymplecticGeometry.isLeviPosShapeLevelAt_sub_fst`), with its
+  differential in `SymplecticGeometry.hasFDerivAt_sub_fst`.
 * `SymplecticGeometry.exists_contDiff_shapeLevel`: there is `φ : ℝ × ℝ → ℝ`, equal to `-ℓ` at
   `(χ ℓ r ², r ²)` and smooth there, with `∂φ/∂s < 0` and `∂φ/∂t > 0`, such that the Levi form
   of `φ ∘ shape` is positive on the nonzero complex tangencies of its levels at every point over
@@ -37,6 +49,15 @@ its form for families of curves `r = ρ ℓ R` over `R`.
   `∂φ/∂s = ∂T/∂s / ∂T/∂u`, and the Levi form is positive where `0 < T u s` and
   `T' + 2 s max(T'', 0) < 1`. The map `(u, s) ↦ (s, T u s)` stays a local diffeomorphism at
   `s = 0`, where the leaves over `R = √s` degenerate, so these leaves may reach the axis.
+* `SymplecticGeometry.exists_contDiff_shapeLevel_overR_overS`: one `H` for a family of leaves
+  `r = ρ u R`, `u ∈ Icc u₀ u₂`, over all `R ≥ 0`, that near the axis are the leaves `t = T u s`
+  in the form over `s`: `H` is `-u` on the leaf `u`, and on the leaves `u ∈ Ioo u₀ u₂` it has
+  the properties of the two level functions above, with `∂H/∂s ≤ 0` where `ρ'` and `∂T/∂s` are
+  nonnegative. Off the leaves `H` is the level function over `s`, on a strip past the axis
+  where `∂T/∂u < 0` (`ContDiffOn.exists_pos_forall_deriv_uncurry_neg`). Near a point of a
+  leaf, `H` agrees with the level function over `R` for `R > 0`, since the nearby leaves
+  sweep a neighbourhood by the intermediate value theorem, and with the one over `s` at `R = 0`,
+  since the nearby leaves have labels in `Ioo u₀ u₂`.
 
 All of them take `φ` to be minus the first component of `Function.invFunOn` of the map from the
 parameters to the leaves, which is smooth by the inverse function theorem
@@ -48,20 +69,28 @@ Two further steps are shared.
   differential of `φ`. The map `(ℓ, r) ↦ (χ ℓ r ², r ²)` is injective, with an invertible
   differential, triangular with diagonal `2 χ ∂χ/∂ℓ` and `2 r`. Over `R` it is
   applied to `ℓ ↦ ρ (-ℓ)`, with the two coordinates exchanged.
-* `SymplecticGeometry.re_leviForm_comp_shape_pos_of_fderiv_eq_smul`: if `dφ = c • dG` with
+* `SymplecticGeometry.isLeviPosLevelAt_comp_shape_of_fderiv_eq_smul`: if `dφ = c • dG` with
   `c > 0` at a zero of `G`, and the level of `φ` contains `{G = 0}` nearby, the positivity of the
   Levi form on complex tangencies passes from `G ∘ shape` to `φ ∘ shape`, by
-  `SymplecticGeometry.forall_re_manifoldLeviForm_pos_iff_of_mvfderiv_eq_smul`. It is applied with
+  `SymplecticGeometry.isManifoldLeviPosLevelAt_iff_of_mvfderiv_eq_smul`. It is applied with
   `G = shapeGraph (χ ℓ)` and `c = 1 / ∂χ/∂ℓ`, using
-  `SymplecticGeometry.IsConvexShapeAt.re_leviForm_pos` and
+  `SymplecticGeometry.IsConvexShapeAt.isLeviPosLevelAt` and
   `SymplecticGeometry.fderiv_shapeGraph_comp_shape_ne_zero`, and with `G = shapeGraphOverR (ρ ℓ)`
-  and `c = -1 / ∂ρ/∂ℓ`, using `SymplecticGeometry.IsConvexShapeOverRAt.re_leviForm_pos` and
+  and `c = -1 / ∂ρ/∂ℓ`, using `SymplecticGeometry.IsConvexShapeOverRAt.isLeviPosLevelAt` and
   `SymplecticGeometry.fderiv_shapeGraphOverR_comp_shape_ne_zero`. The level condition comes from
   `SymplecticGeometry.eventually_eq_of_shapeGraph_eq_zero` and
   `SymplecticGeometry.eventually_eq_of_shapeGraphOverR_eq_zero`. Over `s` it is applied with
   `G = t - T u s` and `c = -1 / ∂T/∂u`, using
   `SymplecticGeometry.isStrictlyPlurisubharmonicAt_shape_snd_sub` and
   `SymplecticGeometry.fderiv_comp_shape_ne_zero`.
+
+For the leaves of `SymplecticGeometry.exists_contDiff_shapeLevel_overR_overS`, the label of the
+leaf through a point is found by `SymplecticGeometry.existsUnique_cylinderLeaf_sq_eq`: at each
+`s ≥ 0`, a height `t` between the squared leaves `ρ w √s ^ 2` and `ρ v √s ^ 2` of labels
+`v ≤ w` is `ρ u √s ^ 2` for exactly one `u ∈ Icc v w`. At `s = 0` the continuity and strict
+antitonicity in `u` come from `T`, through `ρ u 0 ^ 2 = T u 0`
+(`SymplecticGeometry.continuousOn_cylinderLeaf_sq`,
+`SymplecticGeometry.strictAntiOn_cylinderLeaf_sq`).
 
 ## References
 
@@ -78,6 +107,68 @@ namespace SymplecticGeometry
 
 open Set Filter Topology Complex TauCeti
 open scoped ContDiff Manifold
+
+/-! ### Levi positivity of the levels over a point of the shape coordinates -/
+
+/-- The Levi form of `φ ∘ shape` is positive on the complex tangencies of its levels over `q`:
+at every `p ∈ ℂᵏ × ℂᵐ` with `shape p = q`, for all `k` and `m`, the Levi form of `φ ∘ shape` at
+`p` is positive on the complex tangencies of the level of `φ ∘ shape` through `p`. -/
+def IsLeviPosShapeLevelAt (φ : ℝ × ℝ → ℝ) (q : ℝ × ℝ) : Prop :=
+  ∀ {k m : ℕ} (p : EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m)),
+    shape p = q → IsLeviPosLevelAt (φ ∘ shape) p
+
+theorem isLeviPosShapeLevelAt_iff {φ : ℝ × ℝ → ℝ} {q : ℝ × ℝ} :
+    IsLeviPosShapeLevelAt φ q ↔
+      ∀ {k m : ℕ} (p : EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m)),
+        shape p = q → IsLeviPosLevelAt (φ ∘ shape) p :=
+  Iff.rfl
+
+/-- Levi positivity of the levels over `q` passes to a function that agrees with `φ` near `q`
+on the closed quadrant `Ici 0 ×ˢ Ici 0`, where the shape coordinates take their values. -/
+theorem IsLeviPosShapeLevelAt.congr_of_eventuallyEq_nhdsWithin {H φ : ℝ × ℝ → ℝ} {q : ℝ × ℝ}
+    (hφ : IsLeviPosShapeLevelAt φ q) (h : H =ᶠ[𝓝[Ici 0 ×ˢ Ici 0] q] φ) :
+    IsLeviPosShapeLevelAt H q := by
+  rw [isLeviPosShapeLevelAt_iff] at hφ ⊢
+  rintro k m p rfl
+  exact (hφ p rfl).congr_of_eventuallyEq ((tendsto_shape_nhdsWithin p).eventually h)
+
+/-- Levi positivity of the levels over `q` passes to a function that agrees with `φ` near `q`. -/
+theorem IsLeviPosShapeLevelAt.congr_of_eventuallyEq {H φ : ℝ × ℝ → ℝ} {q : ℝ × ℝ}
+    (hφ : IsLeviPosShapeLevelAt φ q) (h : H =ᶠ[𝓝 q] φ) : IsLeviPosShapeLevelAt H q :=
+  hφ.congr_of_eventuallyEq_nhdsWithin (h.filter_mono nhdsWithin_le_nhds)
+
+/-- If `H` agrees with `L` near `q` on the closed quadrant, Levi positivity of the levels over
+`q` passes from `L` to any blend `(1 - w) * H + w * L` of them, such as the blend by a cutoff
+`w = χ ∘ L` of `L`. -/
+theorem IsLeviPosShapeLevelAt.one_sub_mul_add_mul {H L : ℝ × ℝ → ℝ} {q : ℝ × ℝ}
+    (hL : IsLeviPosShapeLevelAt L q) (h : H =ᶠ[𝓝[Ici 0 ×ˢ Ici 0] q] L) (w : ℝ × ℝ → ℝ) :
+    IsLeviPosShapeLevelAt (fun z ↦ (1 - w z) * H z + w z * L z) q :=
+  hL.congr_of_eventuallyEq_nhdsWithin (h.one_sub_mul_add_mul w)
+
+/-- The differential of `g t - s` in the coordinates `(s, t)`. -/
+theorem hasFDerivAt_sub_fst {g : ℝ → ℝ} {q : ℝ × ℝ} (hg : DifferentiableAt ℝ g q.2) :
+    HasFDerivAt (fun z : ℝ × ℝ ↦ g z.2 - z.1)
+      (deriv g q.2 • ContinuousLinearMap.snd ℝ ℝ ℝ - ContinuousLinearMap.fst ℝ ℝ ℝ) q :=
+  (hg.hasDerivAt.comp_hasFDerivAt q hasFDerivAt_snd).sub hasFDerivAt_fst
+
+/-- The derivative of `g t - s` in `t` is `g' t`. -/
+theorem fderiv_sub_fst_apply_zero_one {g : ℝ → ℝ} {q : ℝ × ℝ} (hg : DifferentiableAt ℝ g q.2) :
+    fderiv ℝ (fun z : ℝ × ℝ ↦ g z.2 - z.1) q (0, 1) = deriv g q.2 := by
+  simp [(hasFDerivAt_sub_fst hg).fderiv]
+
+/-- The derivative of `g t - s` in `s` is `-1`. -/
+theorem fderiv_sub_fst_apply_one_zero {g : ℝ → ℝ} {q : ℝ × ℝ} (hg : DifferentiableAt ℝ g q.2) :
+    fderiv ℝ (fun z : ℝ × ℝ ↦ g z.2 - z.1) q (1, 0) = -1 := by
+  simp [(hasFDerivAt_sub_fst hg).fderiv]
+
+/-- For `g` of class `C²` at `t` with `1 < g' t + 2 min (g'' t, 0) t`, the levels of `g t - s`
+over the point `q = (s, t)` are Levi-positive. -/
+theorem isLeviPosShapeLevelAt_sub_fst {g : ℝ → ℝ} {q : ℝ × ℝ} (hg : ContDiffAt ℝ 2 g q.2)
+    (hg' : 1 < deriv g q.2 + 2 * min (iteratedDeriv 2 g q.2) 0 * q.2) :
+    IsLeviPosShapeLevelAt (fun z ↦ g z.2 - z.1) q := by
+  rw [isLeviPosShapeLevelAt_iff]
+  rintro k m p rfl
+  exact (isStrictlyPlurisubharmonicAt_sub_shape_fst hg hg').isLeviPosLevelAt
 
 variable {χ : ℝ → ℝ → ℝ} {ℓ₀ ℓ₁ r₁ r₂ : ℝ}
 
@@ -228,9 +319,7 @@ theorem exists_contDiff_shapeLevel
     ∃ φ : ℝ × ℝ → ℝ, ∀ ℓ ∈ Ioo ℓ₀ ℓ₁, ∀ r ∈ Ioo r₁ r₂,
       φ (χ ℓ r ^ 2, r ^ 2) = -ℓ ∧ ContDiffAt ℝ ∞ φ (χ ℓ r ^ 2, r ^ 2) ∧
       fderiv ℝ φ (χ ℓ r ^ 2, r ^ 2) (1, 0) < 0 ∧ 0 < fderiv ℝ φ (χ ℓ r ^ 2, r ^ 2) (0, 1) ∧
-      ∀ {k m : ℕ} (p : EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m)),
-        shape p = (χ ℓ r ^ 2, r ^ 2) → ∀ v, v ≠ 0 → fderiv ℝ (φ ∘ shape) p v = 0 →
-          fderiv ℝ (φ ∘ shape) p (I • v) = 0 → 0 < (leviForm (φ ∘ shape) p v v).re := by
+      IsLeviPosShapeLevelAt φ (χ ℓ r ^ 2, r ^ 2) := by
   obtain ⟨φ, hφ⟩ := exists_contDiffAt_familyLevel hχ (forall_pos_of_isConvexShapeAt hconv) hmono
   refine ⟨φ, fun ℓ hℓ r hr ↦ ?_⟩
   obtain ⟨hval, hH, hdH⟩ := hφ ℓ hℓ r hr
@@ -248,7 +337,8 @@ theorem exists_contDiff_shapeLevel
     refine div_pos ?_ hA
     simp only [zero_div, zero_sub, one_mul, neg_neg]
     positivity
-  intro k m p hp v hv hv₁ hv₂
+  rw [isLeviPosShapeLevelAt_iff]
+  intro k m p hp
   have hχr : ContDiffAt ℝ ∞ (χ ℓ) r :=
     (hχ.contDiffAt (x := (ℓ, r)) ((isOpen_Ioo.prod isOpen_Ioo).mem_nhds ⟨hℓ, hr⟩)).uncurry_left
   have hG : ContDiffAt ℝ ∞ (shapeGraph (χ ℓ)) (χ ℓ r ^ 2, r ^ 2) :=
@@ -262,11 +352,11 @@ theorem exists_contDiff_shapeLevel
         (by positivity) (by positivity), Real.sqrt_sq hc.le, Real.sqrt_sq hr0.le, smul_eq_mul]
     field_simp
     ring
-  refine re_leviForm_comp_shape_pos_of_fderiv_eq_smul hp (hG.of_le (by simp))
+  refine isLeviPosLevelAt_comp_shape_of_fderiv_eq_smul hp (hG.of_le (by simp))
     (hH.of_le (by simp)) (shapeGraph_sq_sq hc.le hr0.le)
     (fderiv_shapeGraph_comp_shape_ne_zero (hχr.differentiableAt (by simp)) hc hr0 hp)
     (one_div_pos.2 hA) hdφ (eventually_eq_of_shapeGraph_eq_zero (c₀ := -ℓ) hr0 hc ?_)
-    (fun u hu hu₁ hu₂ ↦ hconvx.re_leviForm_pos (hχr.of_le (by simp)) hp hu hu₁ hu₂) hv hv₁ hv₂
+    (hconvx.isLeviPosLevelAt (hχr.of_le (by simp)) hp)
   filter_upwards [Ioo_mem_nhds hr.1 hr.2] with r' hr' using (hφ ℓ hℓ r' hr').1
 
 /-! ### The level function of a foliation by shapes over `R` -/
@@ -289,9 +379,7 @@ theorem exists_contDiff_shapeLevel_overR {ρ : ℝ → ℝ → ℝ} {R₁ R₂ :
       0 < fderiv ℝ φ (R ^ 2, ρ ℓ R ^ 2) (0, 1) ∧
       fderiv ℝ φ (R ^ 2, ρ ℓ R ^ 2) (1, 0) =
         deriv (ρ ℓ) R / (2 * R * deriv (fun ℓ' ↦ ρ ℓ' R) ℓ) ∧
-      ∀ {k m : ℕ} (p : EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m)),
-        shape p = (R ^ 2, ρ ℓ R ^ 2) → ∀ v, v ≠ 0 → fderiv ℝ (φ ∘ shape) p v = 0 →
-          fderiv ℝ (φ ∘ shape) p (I • v) = 0 → 0 < (leviForm (φ ∘ shape) p v v).re := by
+      IsLeviPosShapeLevelAt φ (R ^ 2, ρ ℓ R ^ 2) := by
   -- The family `ℓ ↦ ρ (-ℓ)`, with the coordinates swapped, is a family as in
   -- `exists_contDiffAt_familyLevel`.
   have hneg' : ∀ ℓ ∈ Ioo (-ℓ₁) (-ℓ₀), -ℓ ∈ Ioo ℓ₀ ℓ₁ := fun ℓ hℓ ↦
@@ -346,18 +434,19 @@ theorem exists_contDiff_shapeLevel_overR {ρ : ℝ → ℝ → ℝ} {R₁ R₂ :
   · rw [hdφ]
     field_simp
     ring
-  intro k m p hp v hv0 hv₁ hv₂
+  rw [isLeviPosShapeLevelAt_iff]
+  intro k m p hp
   have hρℓ : ContDiffAt ℝ ∞ (ρ ℓ) R :=
     (hρ.contDiffAt (x := (ℓ, R)) ((isOpen_Ioo.prod isOpen_Ioo).mem_nhds ⟨hℓ, hR⟩)).uncurry_left
   have hG : ContDiffAt ℝ ∞ (shapeGraphOverR (ρ ℓ)) (R ^ 2, ρ ℓ R ^ 2) :=
     contDiffAt_shapeGraphOverR (by rwa [Real.sqrt_sq hR0.le]) (by positivity) (by positivity)
-  refine re_leviForm_comp_shape_pos_of_fderiv_eq_smul hp (hG.of_le (by simp)) (hφc.of_le (by simp))
+  refine isLeviPosLevelAt_comp_shape_of_fderiv_eq_smul hp (hG.of_le (by simp)) (hφc.of_le (by simp))
     (shapeGraphOverR_sq_sq hR0.le hr0.le)
     (fderiv_shapeGraphOverR_comp_shape_ne_zero (hρℓ.differentiableAt (by simp)) hR0 hr0 hp)
     (c := 1 / -deriv (fun ℓ' ↦ ρ ℓ' R) ℓ) (one_div_pos.2 (neg_pos.2 hA)) ?_
     (eventually_eq_of_shapeGraphOverR_eq_zero hR0 hr0
       (Filter.eventually_of_mem (Ioo_mem_nhds hR.1 hR.2) hval))
-    (fun u hu hu₁ hu₂ ↦ hconvx.re_leviForm_pos (hρℓ.of_le (by simp)) hp hu hu₁ hu₂) hv0 hv₁ hv₂
+    (hconvx.isLeviPosLevelAt (hρℓ.of_le (by simp)) hp)
   refine ContinuousLinearMap.ext fun ⟨a, b⟩ ↦ ?_
   rw [smul_apply, hdφ, fderiv_shapeGraphOverR_apply (by
       rw [Real.sqrt_sq hR0.le]; exact hρℓ.differentiableAt (by simp)) (by positivity)
@@ -437,9 +526,7 @@ theorem exists_contDiff_shapeLevel_overS
       fderiv ℝ φ (s, T u s) (0, 1) = -1 / deriv (fun u' ↦ T u' s) u ∧
       fderiv ℝ φ (s, T u s) (1, 0) = deriv (T u) s / deriv (fun u' ↦ T u' s) u ∧
       (0 < T u s → deriv (T u) s + 2 * s * max (iteratedDeriv 2 (T u) s) 0 < 1 →
-        ∀ {k m : ℕ} (p : EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m)),
-          shape p = (s, T u s) → ∀ v, v ≠ 0 → fderiv ℝ (φ ∘ shape) p v = 0 →
-            fderiv ℝ (φ ∘ shape) p (I • v) = 0 → 0 < (leviForm (φ ∘ shape) p v v).re) := by
+        IsLeviPosShapeLevelAt φ (s, T u s)) := by
   have hD : IsOpen (Ioo a b ×ˢ Ioo s₁ s₂) := isOpen_Ioo.prod isOpen_Ioo
   have hinj := injOn_graphPoint hmono
   refine ⟨fun q ↦ -(Function.invFunOn (graphPoint T) (Ioo a b ×ˢ Ioo s₁ s₂) q).1,
@@ -464,7 +551,9 @@ theorem exists_contDiff_shapeLevel_overS
     simp only [φ]
     rw [← graphPoint_mk, hinj.leftInvOn_invFunOn ⟨hu, hs'⟩]
   refine ⟨hval s hs, hc, by rw [hdφ]; ring, by rw [hdφ]; ring, ?_⟩
-  intro hpos hconv k m p hp v hv hv₁ hv₂
+  intro hpos hconv
+  rw [isLeviPosShapeLevelAt_iff]
+  intro k m p hp
   have hTu : ContDiffAt ℝ ∞ (T u) s := hTx.uncurry_left
   -- `φ` is constant on the zero set of `G = t - T u s`, with `dφ = -1 / ∂T/∂u • dG` there.
   set G : ℝ × ℝ → ℝ := fun z ↦ z.2 - T u z.1 with hG
@@ -490,9 +579,9 @@ theorem exists_contDiff_shapeLevel_overS
     have h := isStrictlyPlurisubharmonicAt_shape_snd_sub (f := T u) (p := p)
       (by rw [hp]; exact hTu.of_le (by simp)) (by rw [hp]; linarith)
     rwa [hG, Function.comp_def]
-  refine re_leviForm_comp_shape_pos_of_fderiv_eq_smul hp (hGc.of_le (by simp))
+  refine isLeviPosLevelAt_comp_shape_of_fderiv_eq_smul hp (hGc.of_le (by simp))
     (hc.of_le (by simp)) (by simp only [hG, sub_self]) ?_ (div_pos_of_neg_of_neg (by norm_num) hA)
-    hφG hlevel (fun w hw _ _ ↦ isStrictlyPlurisubharmonicAt_iff.1 hpsh w hw) hv hv₁ hv₂
+    hφG hlevel hpsh.isLeviPosLevelAt
   refine fderiv_comp_shape_ne_zero (by rw [hp]; exact hGd.differentiableAt) (by rw [hp]; exact hpos)
     ?_
   rw [hp, hGd.fderiv, sub_apply, smul_apply, ContinuousLinearMap.coe_snd',
@@ -500,6 +589,245 @@ theorem exists_contDiff_shapeLevel_overS
   exact one_ne_zero
 
 end OverS
+
+/-! ### One level function for the leaves over `R` and near the axis -/
+
+section Cylinder
+
+variable {T : ℝ → ℝ → ℝ} {u₀ u₂ σ : ℝ}
+
+/-- A function that is `-u` on the leaf `u` of a family of leaves `(R ², ρ u R ²)`, `R ≥ 0`, no
+two of which meet at the same `R`, and `φ` off the leaves. -/
+private theorem exists_eq_neg_on_leaves (ρ : ℝ → ℝ → ℝ) (φ : ℝ × ℝ → ℝ)
+    (hinj : ∀ u ∈ Icc u₀ u₂, ∀ u' ∈ Icc u₀ u₂, ∀ R, 0 ≤ R → ρ u R ^ 2 = ρ u' R ^ 2 → u = u') :
+    ∃ H : ℝ × ℝ → ℝ, (∀ u ∈ Icc u₀ u₂, ∀ R, 0 ≤ R → H (R ^ 2, ρ u R ^ 2) = -u) ∧
+      ∀ z, (¬∃ u ∈ Icc u₀ u₂, ∃ R, 0 ≤ R ∧ (R ^ 2, ρ u R ^ 2) = z) → H z = φ z := by
+  classical
+  refine ⟨fun z ↦ if h : ∃ u ∈ Icc u₀ u₂, ∃ R, 0 ≤ R ∧ (R ^ 2, ρ u R ^ 2) = z then -h.choose
+    else φ z, fun u hu R hR ↦ ?_, fun z hz ↦ dite_eq_right hz⟩
+  have h : ∃ u' ∈ Icc u₀ u₂, ∃ R', 0 ≤ R' ∧ (R' ^ 2, ρ u' R' ^ 2) = (R ^ 2, ρ u R ^ 2) :=
+    ⟨u, hu, R, hR, rfl⟩
+  dsimp only
+  rw [dite_eq_left h]
+  obtain ⟨hu', R', hR', he⟩ := h.choose_spec
+  rw [Prod.mk.injEq] at he
+  obtain rfl := (sq_eq_sq₀ hR' hR).1 he.1
+  rw [hinj _ hu' u hu R' hR' he.2]
+
+/-- Near the point `(0, T u 0)` of an interior leaf on the axis, a function `H` that is `-u` on
+each leaf `u` and `φS` off the leaves agrees with `φS`, if `φS` is `-u` on the leaves `t = T u s`
+over `s ∈ Ioo (-e) σ`: the nearby leaves have labels in `Ioo u₀ u₂`. -/
+private theorem eventuallyEq_of_overS {ρ : ℝ → ℝ → ℝ} {H φS : ℝ × ℝ → ℝ} {e u : ℝ} (he : 0 < e)
+    (hσ : 0 < σ) (hT : ContinuousOn (Function.uncurry T) (Icc u₀ u₂ ×ˢ Ioo (-σ) σ))
+    (hρT : ∀ u ∈ Icc u₀ u₂, ∀ R, 0 ≤ R → R ^ 2 < σ → ρ u R ^ 2 = T u (R ^ 2))
+    (hantiT : ∀ s ∈ Ico 0 σ, StrictAntiOn (fun u ↦ T u s) (Icc u₀ u₂))
+    (hH : ∀ u ∈ Icc u₀ u₂, ∀ R, 0 ≤ R → H (R ^ 2, ρ u R ^ 2) = -u)
+    (hHn : ∀ z, (¬∃ u ∈ Icc u₀ u₂, ∃ R, 0 ≤ R ∧ (R ^ 2, ρ u R ^ 2) = z) → H z = φS z)
+    (hφS : ∀ u ∈ Ioo u₀ u₂, ∀ s ∈ Ioo (-e) σ, φS (s, T u s) = -u) (hu : u ∈ Ioo u₀ u₂) :
+    H =ᶠ[𝓝 (0, T u 0)] φS := by
+  obtain ⟨a, hua, hau⟩ := exists_between hu.1
+  obtain ⟨b, hub, hbu⟩ := exists_between hu.2
+  have hab : Icc a b ⊆ Ioo u₀ u₂ := Icc_subset_Ioo hua hbu
+  have ha : a ∈ Icc u₀ u₂ := Ioo_subset_Icc_self (hab ⟨le_rfl, (hau.trans hub).le⟩)
+  have hb : b ∈ Icc u₀ u₂ := Ioo_subset_Icc_self (hab ⟨(hau.trans hub).le, le_rfl⟩)
+  have hu' := Ioo_subset_Icc_self hu
+  have h0 : (0 : ℝ) ∈ Ico 0 σ := ⟨le_rfl, hσ⟩
+  have hcont (c : ℝ) (hc : c ∈ Icc u₀ u₂) :
+      ContinuousAt (fun z : ℝ × ℝ ↦ T c z.1) (0, T u 0) :=
+    ((hT.uncurry_left c hc).continuousAt (Ioo_mem_nhds (neg_lt_zero.2 hσ) hσ)).comp
+      (f := Prod.fst) continuousAt_fst
+  filter_upwards [continuousAt_snd.eventually_lt (hcont a ha) (hantiT 0 h0 ha hu' hau),
+    (hcont b hb).eventually_lt continuousAt_snd (hantiT 0 h0 hu' hb hub),
+    continuousAt_fst.eventually (Ioo_mem_nhds (neg_lt_zero.2 he) hσ)] with z h1 h2 h3
+  by_cases hz : ∃ u ∈ Icc u₀ u₂, ∃ R, 0 ≤ R ∧ (R ^ 2, ρ u R ^ 2) = z
+  · obtain ⟨u', hu'', R', hR', rfl⟩ := hz
+    dsimp only at h1 h2 h3
+    rw [hH u' hu'' R' hR']
+    rw [hρT u' hu'' R' hR' h3.2] at h1 h2 ⊢
+    have hs : R' ^ 2 ∈ Ico 0 σ := ⟨sq_nonneg _, h3.2⟩
+    have h1' := ((hantiT _ hs).lt_iff_gt hu'' ha).1 h1
+    have h2' := ((hantiT _ hs).lt_iff_gt hb hu'').1 h2
+    exact (hφS u' (hab ⟨h1'.le, h2'.le⟩) _ h3).symm
+  · exact hHn z hz
+
+/-- Near the point `(R ², ρ u R ²)` of an interior leaf over `R > 0`, a function `H` that is `-u`
+on each leaf `u` agrees with a function `φR` that is `-u` on the leaves over `R' ∈ Ioo 0 R₂`: by
+the intermediate value theorem, the leaves with labels near `u` sweep a neighbourhood of the
+point. -/
+private theorem eventuallyEq_of_overR {ρ : ℝ → ℝ → ℝ} {H φR : ℝ × ℝ → ℝ} {u R R₂ : ℝ}
+    (hρ : ContinuousOn (Function.uncurry ρ) (Icc u₀ u₂ ×ˢ Ioi 0))
+    (hpos : ∀ c ∈ Icc u₀ u₂, 0 < ρ c R) (hantiρ : StrictAntiOn (fun u ↦ ρ u R) (Icc u₀ u₂))
+    (hH : ∀ u ∈ Icc u₀ u₂, ∀ R, 0 ≤ R → H (R ^ 2, ρ u R ^ 2) = -u)
+    (hφR : ∀ u ∈ Ioo u₀ u₂, ∀ R' ∈ Ioo 0 R₂, φR (R' ^ 2, ρ u R' ^ 2) = -u)
+    (hu : u ∈ Ioo u₀ u₂) (hR : R ∈ Ioo 0 R₂) :
+    H =ᶠ[𝓝 (R ^ 2, ρ u R ^ 2)] φR := by
+  obtain ⟨a, hua, hau⟩ := exists_between hu.1
+  obtain ⟨b, hub, hbu⟩ := exists_between hu.2
+  have hab : Icc a b ⊆ Ioo u₀ u₂ := Icc_subset_Ioo hua hbu
+  have ha : a ∈ Icc u₀ u₂ := Ioo_subset_Icc_self (hab ⟨le_rfl, (hau.trans hub).le⟩)
+  have hb : b ∈ Icc u₀ u₂ := Ioo_subset_Icc_self (hab ⟨(hau.trans hub).le, le_rfl⟩)
+  have hu' := Ioo_subset_Icc_self hu
+  have hsq : √((R ^ 2, ρ u R ^ 2) : ℝ × ℝ).1 = R := Real.sqrt_sq hR.1.le
+  have hcont (c : ℝ) (hc : c ∈ Icc u₀ u₂) :
+      ContinuousAt (fun z : ℝ × ℝ ↦ ρ c √z.1 ^ 2) (R ^ 2, ρ u R ^ 2) := by
+    have h : ContinuousAt (ρ c) √((R ^ 2, ρ u R ^ 2) : ℝ × ℝ).1 := by
+      rw [hsq]
+      exact (hρ.uncurry_left c hc).continuousAt (Ioi_mem_nhds hR.1)
+    exact (h.comp (f := fun z : ℝ × ℝ ↦ √z.1)
+      (Real.continuous_sqrt.continuousAt.comp (f := Prod.fst) continuousAt_fst)).pow 2
+  have hTa : ρ u R ^ 2 < ρ a √((R ^ 2, ρ u R ^ 2) : ℝ × ℝ).1 ^ 2 := by
+    rw [hsq]
+    exact pow_lt_pow_left₀ (hantiρ ha hu' hau) (hpos u hu').le two_ne_zero
+  have hTb : ρ b √((R ^ 2, ρ u R ^ 2) : ℝ × ℝ).1 ^ 2 < ρ u R ^ 2 := by
+    rw [hsq]
+    exact pow_lt_pow_left₀ (hantiρ hu' hb hub) (hpos b hb).le two_ne_zero
+  have hsqrt : √((R ^ 2, ρ u R ^ 2) : ℝ × ℝ).1 < R₂ := by
+    rw [hsq]
+    exact hR.2
+  filter_upwards [continuousAt_snd.eventually_lt (hcont a ha) hTa,
+    (hcont b hb).eventually_lt continuousAt_snd hTb,
+    continuousAt_fst.eventually (lt_mem_nhds (pow_pos hR.1 2)),
+    (Real.continuous_sqrt.continuousAt.comp (f := Prod.fst) (x := ((R ^ 2, ρ u R ^ 2) : ℝ × ℝ))
+      continuousAt_fst).eventually (gt_mem_nhds hsqrt)] with z h1 h2 h3 h4
+  have hz1 : 0 < √z.1 := Real.sqrt_pos.2 h3
+  obtain ⟨u', hu'', hz⟩ := intermediate_value_Icc' (f := fun c ↦ ρ c √z.1 ^ 2)
+    (hau.trans hub).le
+    (((hρ.uncurry_right _ hz1).mono fun c hc ↦ Ioo_subset_Icc_self (hab hc)).pow 2) ⟨h2.le, h1.le⟩
+  have hz' : z = (√z.1 ^ 2, ρ u' √z.1 ^ 2) := Prod.ext (Real.sq_sqrt h3.le).symm hz.symm
+  rw [hz', hH u' (Ioo_subset_Icc_self (hab hu'')) _ hz1.le, hφR u' (hab hu'') _ ⟨hz1, h4⟩]
+
+/-- At each height `s ≥ 0`, the squared leaves `u ↦ ρ u √s ^ 2` of a family of curves `r = ρ u R`,
+positive and strictly antitone in `u` at each `R > 0` and with `ρ u 0 ^ 2 = T u 0` on the axis
+for some `T` with `u ↦ T u 0` strictly antitone, are strictly antitone in `u`. -/
+theorem strictAntiOn_cylinderLeaf_sq {ρ : ℝ → ℝ → ℝ} {s : ℝ} (hs : 0 ≤ s)
+    (hpos : ∀ u ∈ Icc u₀ u₂, ∀ R, 0 < R → 0 < ρ u R)
+    (hantiρ : ∀ R, 0 < R → StrictAntiOn (fun u ↦ ρ u R) (Icc u₀ u₂))
+    (hρT : ∀ u ∈ Icc u₀ u₂, ρ u 0 ^ 2 = T u 0)
+    (hantiT : StrictAntiOn (fun u ↦ T u 0) (Icc u₀ u₂)) :
+    StrictAntiOn (fun u ↦ ρ u √s ^ 2) (Icc u₀ u₂) := by
+  intro v hv w hw hvw
+  rcases hs.eq_or_lt with rfl | hs
+  · simpa only [Real.sqrt_zero, hρT v hv, hρT w hw] using hantiT hv hw hvw
+  · have hs' := Real.sqrt_pos.2 hs
+    exact pow_lt_pow_left₀ (hantiρ _ hs' hv hw hvw) (hpos w hw _ hs').le two_ne_zero
+
+/-- At each height `s ≥ 0`, the squared leaves `u ↦ ρ u √s ^ 2` of a family of curves
+`r = ρ u R`, continuous in `u` at each `R > 0` and with `ρ u 0 ^ 2 = T u 0` on the axis for some
+`T` with `u ↦ T u 0` continuous, are continuous in `u`. -/
+theorem continuousOn_cylinderLeaf_sq {ρ : ℝ → ℝ → ℝ} {s : ℝ} (hs : 0 ≤ s)
+    (hρ : ∀ R, 0 < R → ContinuousOn (fun u ↦ ρ u R) (Icc u₀ u₂))
+    (hρT : ∀ u ∈ Icc u₀ u₂, ρ u 0 ^ 2 = T u 0)
+    (hT : ContinuousOn (fun u ↦ T u 0) (Icc u₀ u₂)) :
+    ContinuousOn (fun u ↦ ρ u √s ^ 2) (Icc u₀ u₂) := by
+  rcases hs.eq_or_lt with rfl | hs
+  · simp only [Real.sqrt_zero]
+    exact hT.congr hρT
+  · exact (hρ _ (Real.sqrt_pos.2 hs)).pow 2
+
+/-- **The leaf through a point between two leaves.** Under the hypotheses of
+`SymplecticGeometry.strictAntiOn_cylinderLeaf_sq` and
+`SymplecticGeometry.continuousOn_cylinderLeaf_sq`, at a height `s ≥ 0`, every `t` with
+`ρ w √s ^ 2 ≤ t ≤ ρ v √s ^ 2` for two labels `v ≤ w` in `Icc u₀ u₂` is `ρ u √s ^ 2` for exactly
+one label `u ∈ Icc v w`. -/
+theorem existsUnique_cylinderLeaf_sq_eq {ρ : ℝ → ℝ → ℝ} {s t v w : ℝ} (hs : 0 ≤ s)
+    (hρ : ∀ R, 0 < R → ContinuousOn (fun u ↦ ρ u R) (Icc u₀ u₂))
+    (hpos : ∀ u ∈ Icc u₀ u₂, ∀ R, 0 < R → 0 < ρ u R)
+    (hantiρ : ∀ R, 0 < R → StrictAntiOn (fun u ↦ ρ u R) (Icc u₀ u₂))
+    (hρT : ∀ u ∈ Icc u₀ u₂, ρ u 0 ^ 2 = T u 0) (hT : ContinuousOn (fun u ↦ T u 0) (Icc u₀ u₂))
+    (hantiT : StrictAntiOn (fun u ↦ T u 0) (Icc u₀ u₂)) (hv : u₀ ≤ v) (hw : w ≤ u₂)
+    (hvw : v ≤ w) (ht : t ∈ Icc (ρ w √s ^ 2) (ρ v √s ^ 2)) :
+    ∃! u, u ∈ Icc v w ∧ ρ u √s ^ 2 = t := by
+  have hsub : Icc v w ⊆ Icc u₀ u₂ := Icc_subset_Icc hv hw
+  obtain ⟨u, hu, rfl⟩ := intermediate_value_Icc' hvw
+    ((continuousOn_cylinderLeaf_sq hs hρ hρT hT).mono hsub) ht
+  exact ⟨u, ⟨hu, rfl⟩, fun u' hu' ↦
+    (strictAntiOn_cylinderLeaf_sq hs hpos hantiρ hρT hantiT).injOn (hsub hu'.1) (hsub hu) hu'.2⟩
+
+/-- **One level function for leaves over `R` that reach the axis.** Let `ρ : ℝ → ℝ → ℝ` be smooth
+in `(u, R)` on `Icc u₀ u₂ ×ˢ Ioi 0`, each curve `r = ρ u R` satisfying the criterion over `R`
+(`SymplecticGeometry.IsConvexShapeOverRAt`) at each `R > 0`, with `∂ρ/∂u < 0` and
+`0 ≤ ∂ρ/∂R` there. Near the axis, let `ρ u R ^ 2 = T u (R ^ 2)` for `0 ≤ R` with `R ^ 2 < σ`,
+where `T` is smooth in `(u, s)` on `Icc u₀ u₂ ×ˢ Ioo (-σ) σ`, and for `s ∈ Ico 0 σ` let
+`0 < T u s`, `0 ≤ ∂T/∂s`, `T' + 2 s max(T'', 0) < 1` and `∂T/∂u < 0`. Then there is one
+`H : ℝ × ℝ → ℝ` that is `-u` at the points `(R ², ρ u R ²)` of the leaves, `R ≥ 0`, and at each
+such point of a leaf `u ∈ Ioo u₀ u₂` is smooth with `∂H/∂t > 0` and `∂H/∂s ≤ 0`, and at every
+`p ∈ ℂᵏ × ℂᵐ` over that point the Levi form of `H ∘ shape` has positive real part on the nonzero
+`v` with `d(H ∘ shape)_p v = 0` and `d(H ∘ shape)_p (i v) = 0`. -/
+theorem exists_contDiff_shapeLevel_overR_overS {ρ : ℝ → ℝ → ℝ} (hσ : 0 < σ)
+    (hρ : ContDiffOn ℝ ∞ (Function.uncurry ρ) (Icc u₀ u₂ ×ˢ Ioi 0))
+    (hρc : ∀ u ∈ Icc u₀ u₂, ∀ R, 0 < R →
+      IsConvexShapeOverRAt (ρ u) R ∧ deriv (fun u' ↦ ρ u' R) u < 0 ∧ 0 ≤ deriv (ρ u) R)
+    (hT : ContDiffOn ℝ ∞ (Function.uncurry T) (Icc u₀ u₂ ×ˢ Ioo (-σ) σ))
+    (hρT : ∀ u ∈ Icc u₀ u₂, ∀ R, 0 ≤ R → R ^ 2 < σ → ρ u R ^ 2 = T u (R ^ 2))
+    (hTc : ∀ u ∈ Icc u₀ u₂, ∀ s ∈ Ico 0 σ, 0 < T u s ∧ 0 ≤ deriv (T u) s ∧
+      deriv (T u) s + 2 * s * max (iteratedDeriv 2 (T u) s) 0 < 1 ∧
+      deriv (fun u' ↦ T u' s) u < 0) :
+    ∃ H : ℝ × ℝ → ℝ, (∀ u ∈ Icc u₀ u₂, ∀ R, 0 ≤ R → H (R ^ 2, ρ u R ^ 2) = -u) ∧
+      ∀ u ∈ Ioo u₀ u₂, ∀ R, 0 ≤ R →
+        ContDiffAt ℝ ∞ H (R ^ 2, ρ u R ^ 2) ∧ 0 < fderiv ℝ H (R ^ 2, ρ u R ^ 2) (0, 1) ∧
+        fderiv ℝ H (R ^ 2, ρ u R ^ 2) (1, 0) ≤ 0 ∧
+        IsLeviPosShapeLevelAt H (R ^ 2, ρ u R ^ 2) := by
+  have h0σ : (0 : ℝ) ^ 2 < σ := by simpa using hσ
+  -- At each height, the leaves are strictly ordered by their labels.
+  have hantiT (s : ℝ) (hs : s ∈ Ico 0 σ) : StrictAntiOn (fun u ↦ T u s) (Icc u₀ u₂) :=
+    StrictAntiOn.of_forall_deriv_neg (convex_Icc _ _) fun u hu ↦ (hTc u hu s hs).2.2.2
+  have hantiρ (R : ℝ) (hR : 0 < R) : StrictAntiOn (fun u ↦ ρ u R) (Icc u₀ u₂) :=
+    StrictAntiOn.of_forall_deriv_neg (convex_Icc _ _) fun u hu ↦ (hρc u hu R hR).2.1
+  have hinj (u : ℝ) (hu : u ∈ Icc u₀ u₂) (u' : ℝ) (hu' : u' ∈ Icc u₀ u₂) (R : ℝ) (hR : 0 ≤ R)
+      (h : ρ u R ^ 2 = ρ u' R ^ 2) : u = u' := by
+    have h' := (strictAntiOn_cylinderLeaf_sq (sq_nonneg R)
+      (fun c hc R' hR' ↦ (hρc c hc R' hR').1.pos_value) hantiρ
+      (fun c hc ↦ by simpa using hρT c hc 0 le_rfl h0σ) (hantiT 0 ⟨le_rfl, hσ⟩)).injOn hu hu'
+    rw [Real.sqrt_sq hR] at h'
+    exact h' h
+  -- The level function of the leaves over `s`, on a strip that reaches past the axis.
+  obtain ⟨ε, hε, hεT⟩ := (hT.of_le (by simp)).exists_pos_forall_deriv_uncurry_neg hσ
+    fun u hu ↦ (hTc u hu 0 ⟨le_rfl, hσ⟩).2.2.2
+  set e := min ε σ
+  have he0 : 0 < e := lt_min hε hσ
+  have hTneg : ∀ u ∈ Ioo u₀ u₂, ∀ s ∈ Ioo (-e) σ, deriv (fun u' ↦ T u' s) u < 0 := by
+    intro u hu s hs
+    rcases lt_or_ge s 0 with h | h
+    · exact hεT u hu s ⟨(neg_le_neg (min_le_left _ _)).trans_lt hs.1, h.trans hε⟩
+    · exact (hTc u (Ioo_subset_Icc_self hu) s ⟨h, hs.2⟩).2.2.2
+  obtain ⟨φS, hφS⟩ := exists_contDiff_shapeLevel_overS
+    (hT.mono (prod_mono Ioo_subset_Icc_self (Ioo_subset_Ioo_left
+      (neg_le_neg (min_le_right ε σ))))) hTneg
+  -- `H` is `-u` on the leaf `u`, and `φS` off the leaves.
+  obtain ⟨H, hH, hHn⟩ := exists_eq_neg_on_leaves ρ φS hinj
+  refine ⟨H, hH, fun u hu R hR ↦ ?_⟩
+  have hu' := Ioo_subset_Icc_self hu
+  rcases hR.eq_or_lt with rfl | hR
+  · -- Near the axis, `H` agrees with `φS`.
+    rw [hρT u hu' 0 le_rfl h0σ, zero_pow two_ne_zero]
+    have hHφ := eventuallyEq_of_overS he0 hσ hT.continuousOn hρT hantiT hH hHn
+      (fun u hu s hs ↦ (hφS u hu s hs).1) hu
+    obtain ⟨-, hc, hd₁, hd₂, hlevi⟩ := hφS u hu 0 ⟨neg_lt_zero.2 he0, hσ⟩
+    obtain ⟨hpos, hd, hconv, hA⟩ := hTc u hu' 0 ⟨le_rfl, hσ⟩
+    rw [hHφ.fderiv_eq]
+    refine ⟨hc.congr_of_eventuallyEq hHφ, ?_, ?_,
+      IsLeviPosShapeLevelAt.congr_of_eventuallyEq (hlevi hpos hconv) hHφ⟩
+    · rw [hd₁]
+      exact div_pos_of_neg_of_neg (by norm_num) hA
+    · rw [hd₂]
+      exact div_nonpos_iff.2 (Or.inl ⟨hd, hA.le⟩)
+  · -- Over `R > 0`, `H` agrees with the level function over `R`.
+    obtain ⟨φR, hφR⟩ := exists_contDiff_shapeLevel_overR (R₁ := 0) (R₂ := R + 1)
+      (hρ.mono (prod_mono Ioo_subset_Icc_self Ioo_subset_Ioi_self))
+      (fun u hu R' hR' ↦ (hρc u (Ioo_subset_Icc_self hu) R' hR'.1).1)
+      (fun u hu R' hR' ↦ (hρc u (Ioo_subset_Icc_self hu) R' hR'.1).2.1)
+    have hRI : R ∈ Ioo 0 (R + 1) := ⟨hR, by linarith⟩
+    have hHφ := eventuallyEq_of_overR hρ.continuousOn
+      (fun c hc ↦ (hρc c hc R hR).1.pos_value) (hantiρ R hR) hH
+      (fun u hu R' hR' ↦ (hφR u hu R' hR').1) hu hRI
+    obtain ⟨-, hc, hd₁, hd₂, hlevi⟩ := hφR u hu R hRI
+    obtain ⟨-, hA, hd⟩ := hρc u hu' R hR
+    rw [hHφ.fderiv_eq]
+    refine ⟨hc.congr_of_eventuallyEq hHφ, hd₁, ?_, hlevi.congr_of_eventuallyEq hHφ⟩
+    rw [hd₂]
+    exact div_nonpos_iff.2 (Or.inl ⟨hd, (mul_neg_of_pos_of_neg (by positivity) hA).le⟩)
+
+end Cylinder
 
 end SymplecticGeometry
 

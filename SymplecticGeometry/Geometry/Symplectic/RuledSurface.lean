@@ -10,7 +10,11 @@ public import TauCeti.Geometry.Manifold.DeRham.PoincarePairing.Basic
 public import SymplecticGeometry.Geometry.Manifold.FiberBundle.Integration
 public import SymplecticGeometry.Geometry.Symplectic.Fibration.Associated
 public import SymplecticGeometry.Geometry.Symplectic.Hamiltonian.MomentMap.RiemannSphere
+import SymplecticGeometry.Geometry.Manifold.DeRham.Integration.Bijective
+import SymplecticGeometry.Geometry.Manifold.DeRham.CompactSupport
 import SymplecticGeometry.Geometry.Manifold.DeRham.Map
+import SymplecticGeometry.Geometry.Manifold.DeRham.SphereBundle
+import SymplecticGeometry.Geometry.Manifold.FiberBundle.DeRham
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.ChernNumber.ChernWeil
 import TauCeti.Geometry.Manifold.DifferentialForm.Integration.RiemannSphere
 
@@ -42,11 +46,29 @@ the pole section through `∞` is `B_{+1}` and gives `μ₊` (second component),
 through `0` is `B_{-1}` and gives `μ₋` (first component). This agrees with their vertical Chern
 numbers `1` and `-1` (`SymplecticGeometry.verticalChernNumber_poleSection_ruledSurface`).
 
-The map is linear, and well defined on cohomology because it is assembled from Tau Ceti's
-pull-back on de Rham cohomology `TauCeti.deRhamCohomology.map` and its integration on a compact
-oriented manifold `TauCeti.deRhamCohomology.integral`, which is integration on compactly
-supported cohomology read through `toDeRhamCohomology_bijective`. So Stokes's theorem enters
-only through Tau Ceti.
+The integral of `Θ ∧ Θ`, for `Θ = ruledForm S hα`, needs no Stokes argument on the complement of
+the pole sections. Pointwise `Θ ∧ Θ = 2 μ̃ Θ ∧ π^* F_α`, for the function `μ̃ : [x, v] ↦ μ(v)(ξ₀)`
+(`SymplecticGeometry.IsCircleConnectionForm.wedge_associatedForm_self`), and `μ̃ Θ` restricts to
+`μ(·)(ξ₀) ω_FS` on every fibre. So the integral is `2 (∫_F μ(·)(ξ₀) ω_FS) (∫_S F_α)` by
+integration along the fibres
+(`TauCeti.MapFiber.Atlas.IsContMDiff.integralTopForm_wedge_mpullback_of_restrictsTo`), that is
+`2 · (-(4π)⁻¹) · (-2π) = 1`, which is `μ₊² - μ₋²` for its coefficients `(0, 1)`.
+
+The map `ruledCoefficients S` is linear, and well defined on cohomology because it is assembled
+from Tau Ceti's pull-back on de Rham cohomology `TauCeti.deRhamCohomology.map` and its integration
+on a compact oriented manifold `TauCeti.deRhamCohomology.integral`, which is integration on
+compactly supported cohomology read through `toDeRhamCohomology_bijective`. So Stokes's theorem
+enters only through Tau Ceti.
+
+Every class `a` of degree two is `(μ₊ - μ₋) [Θ] + π^* y` with `∫_S y = μ₋`, by the de Rham
+Leray–Hirsch theorem for sphere bundles (`SymplecticGeometry.exists_eq_smul_mk_add_map`) and the
+values of the coefficients on `[Θ]` and on classes pulled back from `S`. This gives the formulas
+for all classes: the integral of `a` over a fibre is `μ₊ - μ₋`, and for a closed form `φ` of
+class `a`, `∫ φ ∧ φ = (μ₊ - μ₋)² ∫ Θ ∧ Θ + 2 (μ₊ - μ₋) ∫ Θ ∧ π^* β = μ₊² - μ₋²`, since
+`π^* β ∧ π^* β = π^* (β ∧ β) = 0` and `∫ Θ ∧ π^* β = ∫_S β`
+(`SymplecticGeometry.integralTopForm_wedge_mpullback`); `∫ φ ∧ φ` depends only on `a` by
+`TauCeti.integralTopForm_wedge_self_eq_of_sub_mem_exactForms`. And `a` is determined by its
+coefficients, since `∫_S` is injective on the top cohomology of `S`.
 
 ## Main results
 
@@ -67,6 +89,20 @@ only through Tau Ceti.
   `SymplecticGeometry.mpullback_poleSection_infty_ruledForm`: its pull-backs along the pole
   sections are `0` and `-(2π)⁻¹` times the curvature of `α`.
 * `SymplecticGeometry.ruledCoefficients_ruledForm`: its coefficients are `(0, 1)`.
+* `SymplecticGeometry.integralTopForm_curvature_clutchingLineBundle`: the curvature of a circle
+  connection form on the unitary frame bundle of the clutching line bundle of Chern number `k`
+  integrates over `S` to `-2πk`.
+* `SymplecticGeometry.integralTopForm_wedge_ruledForm_self`: the square of the normalized
+  Weinstein form integrates to `1`.
+* `SymplecticGeometry.exists_eq_smul_mk_ruledForm_add_map`: every class of degree two is
+  `(μ₊ - μ₋) [Θ] + π^* y` with `∫_S y = μ₋`.
+* `SymplecticGeometry.integral_map_fiberInclusionMap_ruledSurfaceAtlas_eq_sub`,
+  `SymplecticGeometry.fiberInclusionIntegral_ruledSurfaceAtlas_eq_sub`: the integral of a class,
+  or of a closed form, over a fibre is `μ₊ - μ₋`.
+* `SymplecticGeometry.ruledCoefficients_injective`: a class of degree two is determined by its
+  coefficients.
+* `SymplecticGeometry.integralTopForm_wedge_self_eq_sq_sub_sq`: the square of a closed two-form
+  integrates to `μ₊² - μ₋²`.
 
 ## References
 
@@ -231,6 +267,21 @@ theorem mpullback_poleSection_infty_ruledForm (hα : IsCircleConnectionForm α) 
   rw [mpullback_poleSection_ruledForm, OnePoint.circleMomentMap_apply_circleLieGenerator,
     OnePoint.fubiniStudyHeight_infty, neg_div, one_div]
 
+/-- The curvature of a circle connection form `α` on the unitary frame bundle of the clutching line
+bundle of Chern number `k` integrates over `S` to `-2πk`
+(`SymplecticGeometry.Bundle.chernNumber_eq_integral_curvature`). -/
+theorem integralTopForm_curvature_clutchingLineBundle (k : ℤ)
+    {α : SmoothForm ((𝓡 2).prod (𝓡 1)) (ManifoldTotalSpace Circle (Fiber ℂ ℂ
+      (clutchingLineBundle (fun _ : Unit ↦ ruledSurfaceDisc S) (fun _ ↦ k)
+        Subsingleton.pairwise).Fiber ℂ)) ℝ 1}
+    (hα : IsCircleConnectionForm α) :
+    integralTopForm S.o hα.curvature.val = -(2 * π) * k := by
+  have h := Bundle.chernNumber_eq_integral_curvature (clutchingMetric _ _ _ ∞)
+    (clutchingMetric_inner_I_smul _ _ _ ∞) S.o hα
+  rw [chernNumber_clutchingLineBundle_unique _ _ (finrank_euclideanSpace_fin (n := 2))] at h
+  rw [h]
+  field_simp
+
 /-- **The coefficients of the normalized Weinstein form** are `0` along the pole section through
 `0` and `1` along the pole section through `∞`: `μ₋ = 0` for `B_{-1}` (first component) and
 `μ₊ = 1` for `B_{+1}` (second component). The second is `-(2π)⁻¹` times the integral of
@@ -242,15 +293,173 @@ theorem ruledCoefficients_ruledForm (hα : IsCircleConnectionForm α) :
     ruledCoefficients S (deRhamCohomology.mk _ 2 (ruledForm S hα)) = (0, 1) := by
   rw [ruledCoefficients_mk, mpullback_poleSection_zero_ruledForm,
     mpullback_poleSection_infty_ruledForm]
-  have hc : (chernNumber (S.o.toHomologicalOrientation (finrank_euclideanSpace_fin (n := 2)))
-      (finrank_euclideanSpace_fin (n := 2)) ℂ (clutchingLineBundle
-        (fun _ : Unit ↦ ruledSurfaceDisc S) (fun _ ↦ 1) Subsingleton.pairwise).Fiber : ℝ) = 1 := by
-    rw [chernNumber_clutchingLineBundle_ruledSurfaceDisc, Int.cast_one]
-  have h := Bundle.chernNumber_eq_integral_curvature (clutchingMetric _ _ _ ∞)
-    (clutchingMetric_inner_I_smul _ _ _ ∞) S.o hα
-  rw [hc] at h
-  simp only [ZeroMemClass.coe_zero, integralTopForm_zero, Submodule.coe_smul, integralTopForm_smul]
-  rw [← h]
+  simp only [ZeroMemClass.coe_zero, integralTopForm_zero, Submodule.coe_smul, integralTopForm_smul,
+    integralTopForm_curvature_clutchingLineBundle 1 hα, Int.cast_one]
+  field_simp
+
+/-! ### The integral of the square of the normalized Weinstein form -/
+
+/-- **The integral of the square of the normalized Weinstein form** over the ruled surface is `1`,
+for an orientation `oM` of `ruledSurface S` that every chart of `ruledSurfaceAtlas S` carries to
+the product of `S.o` and of the complex orientation of the Riemann sphere. -/
+theorem integralTopForm_wedge_ruledForm_self (hα : IsCircleConnectionForm α)
+    (oM : Manifold.Orientation ((𝓡 2).prod 𝓘(ℝ, ℂ)) (ruledSurface S) (Fin (2 + 2)))
+    (hoM : ∀ x, ∀ p ∈ ((ruledSurfaceAtlas S).trivAt x).source,
+      Manifold.Orientation.IsOrientationPreservingAt oM
+        (S.o.prod (complexCurveOrientation ℂ (OnePoint ℂ))) ((ruledSurfaceAtlas S).trivAt x) p) :
+    integralTopForm oM (SmoothForm.wedge (ruledForm S hα).val (ruledForm S hα).val).val = 1 := by
+  -- The function `μ̃ : [x, v] ↦ μ(v)(ξ₀)`, read on `ruledSurface S`: stating its type makes the
+  -- forms below use the instances of `ruledSurface S`, not those of the charted total space.
+  let g : C^∞⟮(𝓡 2).prod 𝓘(ℝ, ℂ), ruledSurface S; ℝ⟯ := associatedMomentFunction (𝓡 2) _
+    OnePoint.isEquivariantMomentMap_neg_circleMomentMap
+  -- `Θ ∧ Θ = 2 μ̃ Θ ∧ π^* F_α`, and `μ̃ Θ` restricts to `μ(·)(ξ₀) ω_FS` on the fibres.
+  have hsq : SmoothForm.wedge (ruledForm S hα).val (ruledForm S hα).val = (2 : ℝ) •
+      SmoothForm.wedge (SmoothForm.funSMulₗ g (ruledForm S hα).val) (SmoothForm.mpullback
+        (ruledSurface.proj S) (isContMDiff_ruledSurfaceAtlas S).contMDiff_proj hα.curvature) := by
+    rw [ruledForm_val]
+    -- `ruledSurface.proj S` is the projection `projContMDiffMap` of the charted total space, and
+    -- `g` is `μ̃`, both by definition; `ruledSurface S` has no lemma relating them.
+    exact IsCircleConnectionForm.wedge_associatedForm_self _ _ hα (by simp) (by simp)
+  have hres : (ruledSurfaceAtlas S).RestrictsTo
+      (SmoothForm.funSMulₗ
+        (circleMomentFunction OnePoint.isEquivariantMomentMap_neg_circleMomentMap)
+        OnePoint.fubiniStudyForm)
+      (SmoothForm.funSMulₗ g (ruledForm S hα).val) := by
+    rw [ruledForm_val, ruledSurfaceAtlas_def]
+    exact restrictsTo_funSMulₗ_associatedForm _ _ _
+  rw [hsq, Submodule.coe_smul, integralTopForm_smul,
+    (isContMDiff_ruledSurfaceAtlas S).integralTopForm_wedge_mpullback_of_restrictsTo S.o _ oM hoM
+      hres hα.curvature, SmoothForm.coe_funSMulₗ]
+  simp only [circleMomentFunction_apply]
+  rw [OnePoint.integralTopForm_circleMomentMap_smul_fubiniStudyForm,
+    integralTopForm_curvature_clutchingLineBundle 1 hα, Int.cast_one]
+  field_simp
+  ring
+
+/-! ### Every class of degree two -/
+
+/-- **A class of degree two in the basis of the normalized Weinstein form.** Every class `a` of
+degree two on the ruled surface is `(μ₊ - μ₋) • [Θ] + π^* y` for the normalized Weinstein form
+`Θ = ruledForm S hα`, its coefficients `(μ₋, μ₊) = ruledCoefficients S a` and a class `y` of
+degree two on `S` with `∫_S y = μ₋`. -/
+theorem exists_eq_smul_mk_ruledForm_add_map (hα : IsCircleConnectionForm α)
+    (a : deRhamCohomology ((𝓡 2).prod 𝓘(ℝ, ℂ)) (ruledSurface S) 2) :
+    ∃ y : deRhamCohomology (𝓡 2) S 2,
+      a = ((ruledCoefficients S a).2 - (ruledCoefficients S a).1) •
+          deRhamCohomology.mk _ 2 (ruledForm S hα) +
+        deRhamCohomology.map (ruledSurface.proj S)
+          (isContMDiff_ruledSurfaceAtlas S).contMDiff_proj 2 y ∧
+      deRhamCohomology.integral S.o y = (ruledCoefficients S a).1 := by
+  obtain ⟨c, y, h⟩ := exists_eq_smul_mk_add_map (isContMDiff_ruledSurfaceAtlas S)
+    (hasFiberIntegralOne_ruledForm hα) a
+  have hc : ruledCoefficients S a =
+      (deRhamCohomology.integral S.o y, c + deRhamCohomology.integral S.o y) := by
+    rw [h, map_add, _root_.map_smul, ruledCoefficients_ruledForm, ruledCoefficients_map_proj]
+    ext <;> simp
+  refine ⟨y, ?_, by rw [hc]⟩
+  rw [hc, add_sub_cancel_right]
+  exact h
+
+/-- **The integral over a fibre.** The integral of a class `a` of degree two on the ruled surface
+over the fibre inclusion of any chart of `ruledSurfaceAtlas S`, for the complex orientation of the
+Riemann sphere, is `μ₊ - μ₋` for its coefficients `(μ₋, μ₊) = ruledCoefficients S a`. -/
+theorem integral_map_fiberInclusionMap_ruledSurfaceAtlas_eq_sub {x b : S}
+    (hb : b ∈ ((ruledSurfaceAtlas S).trivAt x).baseSet)
+    (a : deRhamCohomology ((𝓡 2).prod 𝓘(ℝ, ℂ)) (ruledSurface S) 2) :
+    deRhamCohomology.integral (complexCurveOrientation ℂ (OnePoint ℂ))
+        (deRhamCohomology.map (((ruledSurfaceAtlas S).trivAt x).fiberInclusionMap hb)
+          (((ruledSurfaceAtlas S).trivAt x).contMDiff_fiberInclusionMap
+            ((isContMDiff_ruledSurfaceAtlas S).contMDiffOn_trivAt_symm x) hb) 2 a) =
+      (ruledCoefficients S a).2 - (ruledCoefficients S a).1 := by
+  obtain ⟨α, hα⟩ := exists_isCircleConnectionForm (IB := 𝓡 2) (P := Fiber ℂ ℂ
+    (clutchingLineBundle (fun _ : Unit ↦ ruledSurfaceDisc S) (fun _ ↦ 1)
+      Subsingleton.pairwise).Fiber ℂ)
+  obtain ⟨y, hy, -⟩ := exists_eq_smul_mk_ruledForm_add_map hα a
+  have h := integral_map_fiberInclusionMap_smul_mk_add_map (isContMDiff_ruledSurfaceAtlas S) hb
+    ((hasFiberIntegralOne_ruledForm hα).fiberInclusionIntegral_eq_one hb)
+    ((ruledCoefficients S a).2 - (ruledCoefficients S a).1) y
+  rwa [← hy] at h
+
+/-- **The integral over a fibre of a closed form.** The integral of a closed two-form `φ` on the
+ruled surface over the fibre inclusion of any chart of `ruledSurfaceAtlas S`, for the complex
+orientation of the Riemann sphere, is `μ₊ - μ₋` for the coefficients
+`(μ₋, μ₊) = ruledCoefficients S [φ]` of its class. -/
+theorem fiberInclusionIntegral_ruledSurfaceAtlas_eq_sub {x b : S}
+    (hb : b ∈ ((ruledSurfaceAtlas S).trivAt x).baseSet)
+    (φ : closedForms ((𝓡 2).prod 𝓘(ℝ, ℂ)) (ruledSurface S) 2) :
+    (isContMDiff_ruledSurfaceAtlas S).fiberInclusionIntegral
+        (complexCurveOrientation ℂ (OnePoint ℂ)) hb φ.val =
+      (ruledCoefficients S (deRhamCohomology.mk _ 2 φ)).2 -
+        (ruledCoefficients S (deRhamCohomology.mk _ 2 φ)).1 := by
+  rw [← (isContMDiff_ruledSurfaceAtlas S).integral_map_fiberInclusionMap_mk _ hb,
+    integral_map_fiberInclusionMap_ruledSurfaceAtlas_eq_sub]
+
+/-- **A class of degree two on the ruled surface is determined by its coefficients**: the
+integrals over the two pole sections. -/
+theorem ruledCoefficients_injective : Function.Injective (ruledCoefficients S) := by
+  obtain ⟨α, hα⟩ := exists_isCircleConnectionForm (IB := 𝓡 2) (P := Fiber ℂ ℂ
+    (clutchingLineBundle (fun _ : Unit ↦ ruledSurfaceDisc S) (fun _ ↦ 1)
+      Subsingleton.pairwise).Fiber ℂ)
+  refine (injective_iff_map_eq_zero _).2 fun a ha ↦ ?_
+  obtain ⟨y, hy, hyint⟩ := exists_eq_smul_mk_ruledForm_add_map hα a
+  rw [ha, Prod.fst_zero, ← map_zero (deRhamCohomology.integral S.o)] at hyint
+  rw [hy, ha, deRhamCohomology.injective_integral S.o hyint]
+  simp
+
+/-- **The integral of the square of a closed two-form on the ruled surface** is `μ₊² - μ₋²`, for
+the coefficients `(μ₋, μ₊) = ruledCoefficients S [φ]` of its class and an orientation `oM` of
+`ruledSurface S` that every chart of `ruledSurfaceAtlas S` carries to the product of `S.o` and of
+the complex orientation of the Riemann sphere. -/
+theorem integralTopForm_wedge_self_eq_sq_sub_sq
+    (φ : closedForms ((𝓡 2).prod 𝓘(ℝ, ℂ)) (ruledSurface S) 2)
+    (oM : Manifold.Orientation ((𝓡 2).prod 𝓘(ℝ, ℂ)) (ruledSurface S) (Fin (2 + 2)))
+    (hoM : ∀ x, ∀ p ∈ ((ruledSurfaceAtlas S).trivAt x).source,
+      Manifold.Orientation.IsOrientationPreservingAt oM
+        (S.o.prod (complexCurveOrientation ℂ (OnePoint ℂ))) ((ruledSurfaceAtlas S).trivAt x) p) :
+    integralTopForm oM (SmoothForm.wedge φ.val φ.val).val =
+      (ruledCoefficients S (deRhamCohomology.mk _ 2 φ)).2 ^ 2 -
+        (ruledCoefficients S (deRhamCohomology.mk _ 2 φ)).1 ^ 2 := by
+  obtain ⟨α, hα⟩ := exists_isCircleConnectionForm (IB := 𝓡 2) (P := Fiber ℂ ℂ
+    (clutchingLineBundle (fun _ : Unit ↦ ruledSurfaceDisc S) (fun _ ↦ 1)
+      Subsingleton.pairwise).Fiber ℂ)
+  obtain ⟨y, hy, hyint⟩ := exists_eq_smul_mk_ruledForm_add_map hα (deRhamCohomology.mk _ 2 φ)
+  obtain ⟨β, rfl⟩ := deRhamCohomology.mk_surjective (𝓡 2) 2 y
+  rw [deRhamCohomology.integral_mk] at hyint
+  set μ := ruledCoefficients S (deRhamCohomology.mk _ 2 φ)
+  set c := μ.2 - μ.1
+  set Θ := (ruledForm S hα).val
+  set πβ := SmoothForm.mpullback (ruledSurface.proj S)
+    (isContMDiff_ruledSurfaceAtlas S).contMDiff_proj β.val
+  -- `φ` is cohomologous to `ψ = c • Θ + π^* β`, so `φ ∧ φ` and `ψ ∧ ψ` have the same integral.
+  let ψ : closedForms ((𝓡 2).prod 𝓘(ℝ, ℂ)) (ruledSurface S) 2 := c • ruledForm S hα +
+    closedForms.mpullback (ruledSurface.proj S) (isContMDiff_ruledSurfaceAtlas S).contMDiff_proj 2 β
+  have hψ : ψ.val = c • Θ + πβ := by
+    simp only [ψ, Submodule.coe_add, Submodule.coe_smul, closedForms.coe_mpullback, Θ, πβ]
+  have hex : ψ.val - φ.val ∈ exactForms _ _ 2 := by
+    rw [← deRhamCohomology.mk_eq_mk_iff, hy, map_add, _root_.map_smul, deRhamCohomology.map_mk]
+  have hcs (ψ : closedForms ((𝓡 2).prod 𝓘(ℝ, ℂ)) (ruledSurface S) 2) :
+      ψ.val ∈ compactlySupportedClosedForms _ _ 2 :=
+    (compactlySupportedClosedForms_eq_closedForms _ 2).ge ψ.property
+  have hφψ := integralTopForm_wedge_self_eq_of_sub_mem_exactForms oM even_two (hcs φ) (hcs ψ) hex
+  rw [← SmoothForm.coe_wedge, ← SmoothForm.coe_wedge, hψ] at hφψ
+  -- `ψ ∧ ψ = c² Θ ∧ Θ + 2c Θ ∧ π^* β`, since forms of degree two commute and `β ∧ β = 0`.
+  have hππ : SmoothForm.wedge πβ πβ = 0 := by
+    rw [← SmoothForm.mpullback_wedge, SmoothForm.eq_zero_of_finrank_lt (by simp)
+      (SmoothForm.wedge β.val β.val), map_zero]
+  have hsq : SmoothForm.wedge (c • Θ + πβ) (c • Θ + πβ) =
+      c ^ 2 • SmoothForm.wedge Θ Θ + (2 * c) • SmoothForm.wedge Θ πβ := by
+    simp only [map_add, _root_.map_smul, LinearMap.add_apply, LinearMap.smul_apply, hππ,
+      SmoothForm.wedge_comm_of_even even_two πβ Θ]
+    module
+  obtain ⟨b⟩ : Nonempty S := inferInstance
+  have hΘπβ := integralTopForm_wedge_mpullback (isContMDiff_ruledSurfaceAtlas S) S.o oM b (hoM b)
+    (MapFiber.Atlas.IsContMDiff.hasFiberIntegralOne_def.1 (hasFiberIntegralOne_ruledForm hα) b)
+    β.val
+  rw [← hφψ, ← SmoothForm.integralTopFormₗ_apply, hsq, map_add, _root_.map_smul, _root_.map_smul,
+    SmoothForm.integralTopFormₗ_apply, SmoothForm.integralTopFormₗ_apply,
+    integralTopForm_wedge_ruledForm_self hα oM hoM, hΘπβ, hyint]
+  simp only [c, smul_eq_mul]
+  ring
 
 end RuledForm
 

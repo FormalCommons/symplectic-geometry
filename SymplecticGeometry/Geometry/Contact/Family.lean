@@ -182,7 +182,7 @@ theorem isContactDistribution (hξ : IsContactFamily ξ) (t : unitInterval) :
       TauCeti.IsContactFormAt β.val y ∧ ξ t y = β.kerDistribution y := by
     obtain ⟨α, hα⟩ := hξ (t, x)
     exact ⟨TauCeti.SmoothForm.mpullback (Prod.mk t) (contMDiff_const.prodMk contMDiff_id) α,
-      ((continuous_const.prodMk continuous_id).continuousAt.eventually hα).mono
+      ((Continuous.prodMk_right t).continuousAt.eventually hα).mono
       fun _ h ↦ h⟩
   have hD : TauCeti.IsContMDiffDistribution I ∞ (finrank ℝ E - 1) (ξ t) :=
     .of_forall_eventuallyEq_kerDistribution fun x ↦
@@ -223,9 +223,9 @@ theorem grayVectorField_eq_of_eventuallyEq_smul [I.Boundaryless]
     α'.grayVectorField t x = α.grayVectorField t x := by
   -- The relation holds near `x` at time `t`, and near `t` within `s` at the point `x`.
   have hy := (tendsto_nhdsWithin_of_tendsto_nhds_of_eventually_within (fun y : M ↦ (t, y))
-    ((continuous_const.prodMk continuous_id).tendsto x)
+    ((Continuous.prodMk_right t).tendsto x)
     (.of_forall fun y ↦ mk_mem_prod ht (mem_univ y))).eventually h
-  have hu := (((continuous_id.prodMk continuous_const).continuousWithinAt
+  have hu := (((Continuous.prodMk_left x).continuousWithinAt
     (x := t)).tendsto_nhdsWithin (t := s ×ˢ univ) fun _ hu ↦ ⟨hu, mem_univ x⟩).eventually h
   -- The velocities of the slices are related by the product rule.
   have hβ := hs.eq_deriv _ (hasDerivAt_mpullback_prodMk_timeDeriv α' t x).hasDerivWithinAt

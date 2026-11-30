@@ -15,6 +15,8 @@ import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.CylinderLea
 import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.CylinderLeaves.DataSigns
 import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.CylinderLeaves.StandardLeaves
 import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.CylinderLeaves.UpperLeaves
+import SymplecticGeometry.Order.Basic
+import SymplecticGeometry.Order.Monotone.Basic
 
 /-!
 # The standard clause of the cylinder leaves past `u₀ + η`, from the data
@@ -109,14 +111,14 @@ theorem smoothedMin_max_leafOverR_eq_sqrt_of_mem_Icc
     (hle : ∀ R, ψ u rₐ < R → leafOverR ψ δ rₐ u₃' u R ≤ R / 8 + r₀ + δ)
     (hd : ∀ R, ψ u rₐ < R → deriv (leafOverR ψ δ rₐ u₃' u) R < 1.55) (hR : 0 ≤ R)
     (h : γ ≤ smoothedMin w (max δ (leafOverR ψ δ rₐ u₃' u R))
-        (cylinderCurve w_Q c V Q (fun u R ↦ P (R - R_p u) + S (R - R_s u)) u R) ∨
+        (cylinderCurve w_Q c V Q (cylinderProfile P S R_p R_s) u R) ∨
       64 * γ ^ 2 + u ≤ R ^ 2) :
     smoothedMin w (max δ (leafOverR ψ δ rₐ u₃' u R))
-      (cylinderCurve w_Q c V Q (fun u R ↦ P (R - R_p u) + S (R - R_s u)) u R) =
+      (cylinderCurve w_Q c V Q (cylinderProfile P S R_p R_s) u R) =
         √(R ^ 2 - u) / 8 := by
   have hw : 0 < w := by linarith
-  have hκ : (if u ≤ u₃' then δ else rₐ) ≤ rₐ := by split_ifs <;> linarith
-  have hconv' : ∀ r', rₐ < r' → IsConvexShapeAt (ψ u) r' := fun r' h ↦ hconv r' (hκ.trans_lt h)
+  have hκ : (if u ≤ u₃' then δ else rₐ) ≤ rₐ := ite_le_of_le hδ
+  have hconv' := forall_isConvexShapeAt_of_ite hδ hconv
   have hcont := IsConvexShapeAt.continuousOn_Ici hconv' hψc
   have hdiff : ∀ R', ψ u rₐ < R' →
       DifferentiableAt ℝ (fun R' ↦ max δ (leafOverR ψ δ rₐ u₃' u R')) R' := fun R' h ↦
@@ -175,16 +177,16 @@ theorem smoothedMin_max_leafOverR_eq_sqrt_of_eq {M₀ : ℝ}
     (hlow : (∀ R, ψ u rₐ < R → deriv (leafOverR ψ δ rₐ u₃' u) R < 1.55) ∨
       R_s u ≤ R_p u + a + 6 * δ / 5) (hR : 0 ≤ R)
     (h : γ ≤ smoothedMin w (max δ (leafOverR ψ δ rₐ u₃' u R))
-        (cylinderCurve w_Q c V Q (fun u R ↦ P (R - R_p u) + S (R - R_s u)) u R) ∨
+        (cylinderCurve w_Q c V Q (cylinderProfile P S R_p R_s) u R) ∨
       64 * γ ^ 2 + u ≤ R ^ 2) :
     smoothedMin w (max δ (leafOverR ψ δ rₐ u₃' u R))
-      (cylinderCurve w_Q c V Q (fun u R ↦ P (R - R_p u) + S (R - R_s u)) u R) =
+      (cylinderCurve w_Q c V Q (cylinderProfile P S R_p R_s) u R) =
         √(R ^ 2 - u) / 8 := by
   have hw : 0 < w := by linarith
   have hr₃ : rₐ < 3 * δ := by linarith
   have hrγ : rₐ < γ := by linarith
-  have hκ : (if u ≤ u₃' then δ else rₐ) ≤ rₐ := by split_ifs <;> linarith
-  have hconv' : ∀ r', rₐ < r' → IsConvexShapeAt (ψ u) r' := fun r' h ↦ hconv r' (hκ.trans_lt h)
+  have hκ : (if u ≤ u₃' then δ else rₐ) ≤ rₐ := ite_le_of_le hδ
+  have hconv' := forall_isConvexShapeAt_of_ite hδ hconv
   have hcont := IsConvexShapeAt.continuousOn_Ici hconv' hψc
   -- The slope of `ψ u` is at least `14 / 15` on `(rₐ, 3 δ]`.
   have hd₁ : ∀ r ∈ Ioo rₐ (3 * δ), 14 / 15 ≤ deriv (ψ u) r := fun r hr ↦ by
@@ -281,10 +283,10 @@ theorem smoothedMin_max_leafOverR_eq_sqrt_of_eq_smoothedMax {M₀ N : ℝ}
     (hB : (∀ R, ψ u rₐ < R → deriv (leafOverR ψ δ rₐ u₃' u) R < 1.55) ∨
       N * (r₀ + δ) - 2 * δ ≤ ψ u rₐ) (hR : 0 ≤ R)
     (h : γ ≤ smoothedMin w (max δ (leafOverR ψ δ rₐ u₃' u R))
-        (cylinderCurve w_Q c V Q (fun u R ↦ P (R - R_p u) + S (R - R_s u)) u R) ∨
+        (cylinderCurve w_Q c V Q (cylinderProfile P S R_p R_s) u R) ∨
       64 * γ ^ 2 + u ≤ R ^ 2) :
     smoothedMin w (max δ (leafOverR ψ δ rₐ u₃' u R))
-      (cylinderCurve w_Q c V Q (fun u R ↦ P (R - R_p u) + S (R - R_s u)) u R) =
+      (cylinderCurve w_Q c V Q (cylinderProfile P S R_p R_s) u R) =
         √(R ^ 2 - u) / 8 := by
   have hδ₀ : 0 < δ := by linarith
   have hR_a : ψ u rₐ ≤ R_p u + a := by
@@ -355,16 +357,16 @@ theorem smoothedMin_max_leafOverR_eq_sqrt_of_cylinderLeafData (hδ : 0 < δ)
     (hcδ : ∀ u, -64 * δ ^ 2 + η ≤ u → c u ≤ δ / 32) (hcw : ∀ u ≤ u₂, w_Q ≤ c u)
     (hV0 : ∀ u, u_V ≤ u → V u = 0) (hu : u ∈ Ico u_T u₂) (hR : 0 ≤ R)
     (h : γ ≤ smoothedMin w (max δ (leafOverR ψ δ (5 * δ / 4) u₃' u R))
-        (cylinderCurve w_Q c V Q (fun u R ↦
-          P (R - smoothedMax w_R (R₀ u) (ψ u (5 * δ / 4) - a)) +
-          S (R - smoothedMax w_R C_L (smoothedMax w_R (R₀ u) (ψ u (5 * δ / 4) - a) + a +
-            6 * δ / 5))) u R) ∨
+        (cylinderCurve w_Q c V Q (cylinderProfile P S
+          (fun u ↦ smoothedMax w_R (R₀ u) (ψ u (5 * δ / 4) - a))
+          (fun u ↦ smoothedMax w_R C_L
+            (smoothedMax w_R (R₀ u) (ψ u (5 * δ / 4) - a) + a + 6 * δ / 5))) u R) ∨
       64 * γ ^ 2 + u ≤ R ^ 2) :
     smoothedMin w (max δ (leafOverR ψ δ (5 * δ / 4) u₃' u R))
-      (cylinderCurve w_Q c V Q (fun u R ↦
-        P (R - smoothedMax w_R (R₀ u) (ψ u (5 * δ / 4) - a)) +
-        S (R - smoothedMax w_R C_L (smoothedMax w_R (R₀ u) (ψ u (5 * δ / 4) - a) + a +
-          6 * δ / 5))) u R) =
+      (cylinderCurve w_Q c V Q (cylinderProfile P S
+        (fun u ↦ smoothedMax w_R (R₀ u) (ψ u (5 * δ / 4) - a))
+        (fun u ↦ smoothedMax w_R C_L
+          (smoothedMax w_R (R₀ u) (ψ u (5 * δ / 4) - a) + a + 6 * δ / 5))) u R) =
       √(R ^ 2 - u) / 8 := by
   subst hR_q hC_L hR_T
   have hu₀ : -64 * δ ^ 2 < u := by linarith [hu.1]
@@ -432,7 +434,7 @@ theorem smoothedMin_max_leafOverR_eq_sqrt_of_cylinderLeafData_of_mem_Ioo (hδ : 
     (hw_Qδ : w_Q ≤ δ / 1000) (hw_R : 0 < w_R) (hw_Rδ : w_R ≤ δ / 100)
     (hu_V : -64 * δ ^ 2 + η < u_V) (hu_VT : u_V < u_T) (hu_T : u_T ≤ u₃')
     (hQ : ∀ x, (x - 3 * R_q) / 2 ≤ Q x) (hQ0 : ∀ x, 0 ≤ Q x)
-    (hP : ContDiff ℝ ∞ P) (hP0 : EqOn P 0 (Iic 0)) (hPm : Monotone P) (hP₀ : ∀ x, 0 ≤ P x)
+    (hP : ContDiff ℝ ∞ P) (hP0 : EqOn P 0 (Iic 0)) (hPm : Monotone P)
     (hdP : Monotone (deriv P)) (hdPa : EqOn (deriv P) (fun _ ↦ 7 / 4) (Ici a)) (ha : 0 < a)
     (haδ : a ≤ δ) (hPa' : 3 * δ / 5 ≤ P a) (hPa : P a ≤ 7 * δ / 8)
     (hS : ContDiff ℝ ∞ S) (hS0 : EqOn S (fun _ ↦ 0) (Iic 0))
@@ -445,17 +447,18 @@ theorem smoothedMin_max_leafOverR_eq_sqrt_of_cylinderLeafData_of_mem_Ioo (hδ : 
     (hVI : ∀ u, V u ∈ Icc 0 (2 * w_Q + δ / 160)) (hV0 : ∀ u, u_V ≤ u → V u = 0)
     (hu : u ∈ Ioo (-64 * δ ^ 2 + η) u₂) (hR : 0 ≤ R)
     (h : γ ≤ smoothedMin w (max δ (leafOverR ψ δ (5 * δ / 4) u₃' u R))
-        (cylinderCurve w_Q c V Q (fun u R ↦
-          P (R - smoothedMax w_R (R₀ u) (ψ u (5 * δ / 4) - a)) +
-          S (R - smoothedMax w_R C_L (smoothedMax w_R (R₀ u) (ψ u (5 * δ / 4) - a) + a +
-            6 * δ / 5))) u R) ∨
+        (cylinderCurve w_Q c V Q (cylinderProfile P S
+          (fun u ↦ smoothedMax w_R (R₀ u) (ψ u (5 * δ / 4) - a))
+          (fun u ↦ smoothedMax w_R C_L
+            (smoothedMax w_R (R₀ u) (ψ u (5 * δ / 4) - a) + a + 6 * δ / 5))) u R) ∨
       64 * γ ^ 2 + u ≤ R ^ 2) :
     smoothedMin w (max δ (leafOverR ψ δ (5 * δ / 4) u₃' u R))
-      (cylinderCurve w_Q c V Q (fun u R ↦
-        P (R - smoothedMax w_R (R₀ u) (ψ u (5 * δ / 4) - a)) +
-        S (R - smoothedMax w_R C_L (smoothedMax w_R (R₀ u) (ψ u (5 * δ / 4) - a) + a +
-          6 * δ / 5))) u R) =
+      (cylinderCurve w_Q c V Q (cylinderProfile P S
+        (fun u ↦ smoothedMax w_R (R₀ u) (ψ u (5 * δ / 4) - a))
+        (fun u ↦ smoothedMax w_R C_L
+          (smoothedMax w_R (R₀ u) (ψ u (5 * δ / 4) - a) + a + 6 * δ / 5))) u R) =
       √(R ^ 2 - u) / 8 := by
+  have hP₀ : ∀ x, 0 ≤ P x := hPm.le_of_eqOn_Iic hP0
   rcases le_or_gt u u_T with hT | hT
   · exact smoothedMin_max_leafOverR_eq_sqrt_of_cylinderLeafData_of_mem_Ioc
       hδ hχ₃ hχ hr₀ hu₃' hψ₆ hkeep hR_q hR_T hη hwδ hw_Q hw_Qw

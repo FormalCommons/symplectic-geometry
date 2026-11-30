@@ -6,16 +6,18 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.Basic
+public import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.RescaledDist
 import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.ChartChange
+import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.RescaledChart.Distance
 
 /-!
 # Points where an asymptotically holomorphic section is large are far from its zeros
 
 Let `s` be an asymptotically holomorphic sequence of sections for rescaled unitary charts `D`
 (`SymplecticGeometry.RescaledUnitaryCharts.IsAsymptoticallyHolomorphic`). On the unit ball of
-the chart centred at any point, the reading `f` of `s k` satisfies `‖f z - f 0‖ ≤ B * ‖z‖` for
-`k` large, with a constant `B` that does not depend on `k` or on the centre
-(`RescaledUnitaryCharts.IsAsymptoticallyHolomorphic.exists_eventually_norm_reading_sub_reading_le`).
+the chart centred at any point `y`, the norm of `s k` at the point read as `z` is within
+`B * ‖z‖` of `‖s k y‖` for `k` large, with a constant `B` that does not depend on `k` or on
+the centre (`IsAsymptoticallyHolomorphic.exists_eventually_abs_norm_chart_symm_sub_norm_le`).
 A point `b` at small rescaled distance from `a` reads in the chart centred at `a` as a vector of
 small norm, for `k` large
 (`SymplecticGeometry.RescaledUnitaryCharts.eventually_exists_norm_le_symm_eq_of_rescaledDist_lt`).
@@ -76,25 +78,21 @@ theorem IsAsymptoticallyHolomorphic.exists_eventually_norm_sub_norm_le_mul_resca
     {s : ∀ k : ℕ, Π y, PowerBundle P k y} (hs : D.IsAsymptoticallyHolomorphic s) :
     ∃ L ≥ 0, ∃ δ > 0, ∀ᶠ k : ℕ in Filter.atTop, ∀ a b : M, rescaledDist I k a b < δ →
       ‖s k a‖ - ‖s k b‖ ≤ L * rescaledDist I k a b := by
-  obtain ⟨B, hB0, hB⟩ := hs.exists_eventually_norm_reading_sub_reading_le D hg hJ hα hρ₀ 1
+  obtain ⟨B, hB0, hB⟩ :=
+    hs.exists_eventually_abs_norm_chart_symm_sub_norm_le D hg hJ hα hρ₀ 1
   have h2 : √2 < 2 := by
     rw [Real.sqrt_lt' two_pos]
     norm_num
   refine ⟨B * √2, mul_nonneg hB0 (Real.sqrt_nonneg 2), 1 / 2, one_half_pos, ?_⟩
-  filter_upwards [hB, D.eventually_exists_norm_le_symm_eq_of_rescaledDist_lt hg hρ₀ (1 / 2),
-    Filter.eventually_ge_atTop k₀] with k hBk hzk hk a b hab
-  set f := D.reading k a (s k)
+  filter_upwards [hB, D.eventually_exists_norm_le_symm_eq_of_rescaledDist_lt hg hρ₀ (1 / 2)]
+    with k hBk hzk a b hab
   -- `b` reads as a point `z` of the unit ball in the chart centred at `a`.
   obtain ⟨z, hzn, hzb⟩ := hzk a b hab
   have hz1 : z ∈ ball (0 : StdSpace ι) 1 :=
     mem_ball_zero_iff.2 (hzn.trans_lt (by nlinarith [Real.sqrt_nonneg 2]))
-  have hf0 : ‖f 0‖ = ‖s k a‖ := by rw [D.norm_reading_apply_zero hk]
-  have hfz : ‖f z‖ = ‖s k b‖ := by rw [D.norm_reading, hzb]
-  calc ‖s k a‖ - ‖s k b‖ = ‖f 0‖ - ‖f z‖ := by rw [hf0, hfz]
-    _ ≤ ‖f z - f 0‖ := by rw [norm_sub_rev]; exact norm_sub_norm_le _ _
-    _ ≤ B * ‖z‖ := by
-      have h := hBk a z hz1 0 (mem_ball_self one_pos)
-      rwa [sub_zero] at h
+  have h := hBk a z hz1
+  rw [hzb, abs_sub_comm] at h
+  calc ‖s k a‖ - ‖s k b‖ ≤ B * ‖z‖ := (le_abs_self _).trans h
     _ ≤ B * (√2 * rescaledDist I k a b) := by gcongr
     _ = B * √2 * rescaledDist I k a b := by ring
 

@@ -5,9 +5,24 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.Shape
+public import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.ConvexShape.Basic
+public import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.Shape.Basic
+public import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.ShapeFoliation.Level
 
+import SymplecticGeometry.Analysis.Calculus.ContDiff.Blend
+import SymplecticGeometry.Analysis.Calculus.Deriv.MeanValue
+import SymplecticGeometry.Analysis.SpecialFunctions.Sqrt
+import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.CylinderLeaves.AssembledSigns
+import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.CylinderLeaves.AssembledStandard
+import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.CylinderLeaves.ConvexLeaves
+import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.CylinderLeaves.Data
+import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.CylinderLeaves.DataNearAxis
+import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.CylinderLeaves.DataSigns
+import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.CylinderLeaves.DataTop
+import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.CylinderLeaves.Leaf
+import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.CylinderLeaves.Switch
 import SymplecticGeometry.Geometry.Manifold.Riemannian.Surface.LogCutoff.SecondDeriv
+import SymplecticGeometry.Order.Monotone.Basic
 import TauCeti.Geometry.Manifold.Riemannian.Surface.LogCutoff.Profile
 
 /-!
@@ -15,8 +30,9 @@ import TauCeti.Geometry.Manifold.Riemannian.Surface.LogCutoff.Profile
 
 This file is for the model handle of Cieliebak and Eliashberg's Theorem 4.2 for the standard
 complex structure on `ℂᵏ × ℂᵐ`, in the shape coordinates `s = |x|²` and `t = |y|² + |w|²` of
-`Surround/Shape.lean`. So far it holds the separable interpolation below and its strictly
-plurisubharmonic consequence.
+`Surround/Shape/Basic.lean`. So far it holds the separable interpolation below and its strictly
+plurisubharmonic consequence, the leaves of the handle near the cylinder, and the level
+function glued from them on the outside of the leaf `1`.
 
 ## The separable interpolation
 
@@ -38,9 +54,54 @@ variable, and Proposition 3.26 is not used.
   lies between `a` and `b`. This `g` need not be concave.
 * `SymplecticGeometry.eventually_exists_contDiff_isStrictlyPlurisubharmonicAt_sub_shape_fst`:
   this `g`, for `b = 64` and `L = γ²`, with the strict plurisubharmonicity of `g (t q) - s q`
-  that `SymplecticGeometry.isStrictlyPlurisubharmonicAt_sub_shape_fst` of `Surround/Shape.lean`
-  then gives: the form in which the proof of Theorem 4.2 joins `64 t - s` to `a t - s` on
-  `{γ² ≤ t}`.
+  that `SymplecticGeometry.isStrictlyPlurisubharmonicAt_sub_shape_fst` of
+  `Surround/Shape/Basic.lean` then gives: the form in which the proof of Theorem 4.2 joins
+  `64 t - s` to `a t - s` on `{γ² ≤ t}`.
+
+## The leaves near the cylinder
+
+* `SymplecticGeometry.exists_shapeFoliation_cylinder`: for `γ > 0` and every small `δ > 0`, a
+  family of leaves `r = ρ u R`, labelled by `u ∈ [-64 δ², u₂]` with `1 < u₂ < 1 + γ`, that are
+  smooth in `(u, R)`, convex shapes over `R`, with `0 ≤ ∂ρ/∂R` and `∂ρ/∂u < 0`, graphs
+  `t = T u s` near the axis, standard (`ρ u R = √(R² - u) / 8`) near the bottom and where
+  `r ≥ γ`, constant in `R` on `[0, 1]` near the top, and with `ρ 1 0 < δ`.
+
+  The book has no counterpart of this step: it is where the library leaves the book's corner of
+  Theorem 4.2. The proof only puts together the steps of `Surround/CylinderLeaves/`. It takes the
+  data of `eventually_exists_cylinderLeafData` and the leaf
+  `ρ = assembledCylinderLeaf …` (`CylinderLeaves/Leaf.lean`), whose clauses are proved there for the
+  labels in `[-64 δ², u₂)`: smoothness (`contDiffOn_assembledCylinderLeaf`), convexity
+  (`isConvexShapeOverRAt_assembledCylinderLeaf_of_cylinderLeafData`), the signs of the
+  derivatives (`CylinderLeaves/AssembledSigns.lean`), the standard leaves
+  (`CylinderLeaves/AssembledStandard.lean`), the leaves near the axis
+  (`exists_leavesNearAxis_of_cylinderLeafData`) and the top leaves (`CylinderLeaves/DataTop.lean`).
+  The top label of the theorem is the data's `u₄`, below the data's `u₂`, so that the closed
+  interval of labels lies in that half-open one.
+
+## The glued level
+
+* `SymplecticGeometry.glueShapeLevel H g χ θ`: below the height `θ`, the blend
+  `(1 - χ ∘ L) * H + (χ ∘ L) * L` of a level function `H` of the leaves with `L = 64 t - s`;
+  from `θ` on, `g t - s`. `SymplecticGeometry.glueShapeLevel_of_lt` and
+  `SymplecticGeometry.glueShapeLevel_of_le` give the two branches, and the
+  `glueShapeLevel_eventuallyEq_…` lemmas the function it agrees with near a point in each case.
+* `SymplecticGeometry.shapeLevel_eq_of_standardLeaf`: on the closed quadrant, a level function
+  of the leaves is `L` wherever the label `s - 64 t` is that of a standard leaf, since such a
+  point lies on that leaf.
+* `SymplecticGeometry.contDiffAt_shapeLevel_of_le_of_le`: the clauses of a level function `H`
+  of the leaves hold between two leaves, at a point that `existsUnique_cylinderLeaf_sq_eq` puts
+  on a leaf. `SymplecticGeometry.contDiffAt_one_sub_comp_mul_add_comp_mul_shapeLevel`: they hold
+  for the blend of `H` with `L` in a band of standard leaves, where `H` and `L` agree on the
+  quadrant, so that the blend lemmas of `SymplecticGeometry/Analysis/Calculus/ContDiff/Blend.lean`
+  and `SymplecticGeometry.IsLeviPosShapeLevelAt.one_sub_mul_add_mul` apply.
+* `SymplecticGeometry.contDiffAt_glueShapeLevel`: for the leaves of
+  `exists_shapeFoliation_cylinder`, their level function `H` of
+  `exists_contDiff_shapeLevel_overR_overS`, a `g` as above that is `64 t` up to `t₀`, a cutoff
+  `χ` that switches from `0` to `1` along a band of standard leaves and `γ ² < θ < t₀`, the glued
+  function is smooth at each point of the closed quadrant on or above the leaf `1`, with
+  `∂/∂t > 0`, `∂/∂s ≤ 0` and Levi-positive levels. Near such a point it is `g t - s`; or `H`,
+  between the leaves `1` and `u'`; or, in the band, the blend of `H` with `L`. At the height
+  `θ`, both formulas are `L` nearby, by the standard leaves where `γ ² ≤ t`.
 
 ## References
 
@@ -171,6 +232,465 @@ theorem eventually_exists_contDiff_isStrictlyPlurisubharmonicAt_sub_shape_fst {a
     (pow_pos hγ 2)] with t₀ ⟨g, hg, h₁, h₂, h⟩
   exact ⟨g, hg, h₁, h₂, h, fun p ↦ isStrictlyPlurisubharmonicAt_sub_shape_fst
     (hg.contDiffAt.of_le (by norm_num)) (h _ (shape_snd_nonneg p))⟩
+
+/-- **The leaves of the model handle near the cylinder.** For `γ > 0` and every small `δ > 0`,
+write `u₀ = -64 δ²`. There are a top label `u₂ ∈ (1, 1 + γ)`, a width `ε > 0` of the standard
+leaves at the bottom, a radius `σ > 0` near the axis and functions `ρ` and `T` such that:
+
+* the leaves `r = ρ u R`, for `u ∈ [u₀, u₂]` and `R > 0`, are jointly smooth in `(u, R)`, convex
+  shapes over `R`, with `0 ≤ ∂ρ/∂R` and `∂ρ/∂u < 0`;
+* near the axis, `ρ u R ^ 2 = T u (R ^ 2)` for `0 ≤ R` with `R ^ 2 < σ`, where `T` is jointly
+  smooth in `(u, s)` for `|s| < σ`, and for `s ∈ [0, σ)` the leaf `t = T u s` is positive, with
+  `0 ≤ ∂T/∂s`, `∂T/∂s + 2 s max (∂²T/∂s², 0) < 1` and `∂T/∂u < 0`;
+* the leaves `u ∈ [u₀, u₀ + ε]` are the standard leaves `ρ u R = √(R ^ 2 - u) / 8`, and so is
+  every leaf at the heights `R ≥ 0` where `γ ≤ ρ u R` or `64 γ ^ 2 + u ≤ R ^ 2`;
+* for some `u₁ < 1`, the leaves `u ∈ [u₁, u₂]` are constant in `R` on `[0, 1]`;
+* `ρ 1 0 < δ`. -/
+theorem exists_shapeFoliation_cylinder {γ : ℝ} (hγ : 0 < γ) :
+    ∀ᶠ δ in 𝓝[>] 0, ∃ u₂ > 1, u₂ < 1 + γ ∧ ∃ ε > 0, ∃ σ > 0,
+      ∃ ρ T : ℝ → ℝ → ℝ,
+      ContDiffOn ℝ ∞ (Function.uncurry ρ) (Icc (-64 * δ ^ 2) u₂ ×ˢ Ioi 0) ∧
+      (∀ u ∈ Icc (-64 * δ ^ 2) u₂, ∀ R, 0 < R →
+        IsConvexShapeOverRAt (ρ u) R ∧ deriv (fun u' ↦ ρ u' R) u < 0 ∧
+          0 ≤ deriv (ρ u) R) ∧
+      ContDiffOn ℝ ∞ (Function.uncurry T) (Icc (-64 * δ ^ 2) u₂ ×ˢ Ioo (-σ) σ) ∧
+      (∀ u ∈ Icc (-64 * δ ^ 2) u₂, ∀ R, 0 ≤ R → R ^ 2 < σ →
+        ρ u R ^ 2 = T u (R ^ 2)) ∧
+      (∀ u ∈ Icc (-64 * δ ^ 2) u₂, ∀ s ∈ Ico 0 σ, 0 < T u s ∧
+        0 ≤ deriv (T u) s ∧
+        deriv (T u) s + 2 * s * max (iteratedDeriv 2 (T u) s) 0 < 1 ∧
+        deriv (fun u' ↦ T u' s) u < 0) ∧
+      (∀ u ∈ Icc (-64 * δ ^ 2) (-64 * δ ^ 2 + ε), ∀ R, 0 ≤ R →
+        ρ u R = √(R ^ 2 - u) / 8) ∧
+      (∀ u ∈ Icc (-64 * δ ^ 2) u₂, ∀ R, 0 ≤ R →
+        (γ ≤ ρ u R ∨ 64 * γ ^ 2 + u ≤ R ^ 2) → ρ u R = √(R ^ 2 - u) / 8) ∧
+      (∃ u₁ < 1, ∀ u ∈ Icc u₁ u₂, ∀ R ∈ Icc 0 1, ρ u R = ρ u 0) ∧
+      ρ 1 0 < δ := by
+  filter_upwards [eventually_exists_cylinderLeafData hγ, self_mem_nhdsWithin,
+    Ioo_mem_nhdsGT (show 0 < γ / 104 by positivity)] with δ hdata hδ hδγ
+  replace hδ : 0 < δ := hδ
+  have hγδ : 104 * δ < γ := by linarith [hδγ.2]
+  obtain ⟨χ, -, hχ₂, hχ₃, -, hχ₅, hχ₆, -, -, hχ₉, -, hχ₁₁, -,
+    r₀, hr₀, hr₀δ, -, ℓ₃, -, -, -, u₃, u₃', v, hu₃₀, hu₃₃', -, hu₃'v, hv, hvstd,
+    uB, huB, -, -, u₁, hu₁, ε, -, hεm, u₄, u₂, hu₄, hu₄₂, hu₂γ, hu₂δ,
+    ψ, hψ₁, hψ₂, hψ₃, hψ₄, hψ₅, hψ₆, hkeep, -, -, hψ₁₀, hht₁, hht₂,
+    M₀, -, hM₁, hM₂, hM₃, -, R_q, C_L, R_T, hR_q, hC_L, hR_T,
+    η, w, w_Q, w_R, u_V, u_T, Q, P, S, R₀, c, V, a, hη, hw, hw_Q, hw_R, hu, hQ, hP, hS,
+    hR₀, hc, hV⟩ := hdata
+  obtain ⟨hQs, hQ0, hdQ, hdQ₀, hdQ₁, hdQ₂, hddQ, hQq, hQ₃, hQ₀⟩ := hQ
+  obtain ⟨hPs, hP0, hPm, hdP, -, hdPa, ha₀, haδ, hPa', hPa, hddP⟩ := hP
+  have hP₀ : ∀ x, 0 ≤ P x := hPm.le_of_eqOn_Iic hP0
+  obtain ⟨hSs, hS0, -, -, hdS, hdSI, hSm, hS₀⟩ := hS
+  obtain ⟨hR₀s, hR₀m, hR₀V, hR₀T, hR₀I, hR₀eq⟩ := hR₀
+  obtain ⟨hcs, hc', hc3, hcη, hcδ, hcw⟩ := hc
+  obtain ⟨hVs, -, hVI, hVη, hV0, hV'⟩ := hV
+  obtain ⟨hη₀, hη₃₂, hηu₃⟩ := hη
+  obtain ⟨hw₀, hwδ, hwu₃'⟩ := hw
+  obtain ⟨hw_Q₀, hw_Qw, hw_Qδ⟩ := hw_Q
+  obtain ⟨hw_R₀, hw_Rδ⟩ := hw_R
+  obtain ⟨hu_V, hu_VT, hu_T⟩ := hu
+  -- The near-axis leaves.
+  obtain ⟨σ, hσ, -, -, T, hTs, hρT, hT⟩ := exists_leavesNearAxis_of_cylinderLeafData (ψ := ψ)
+    (u₃' := u₃') (C_L := C_L) hr₀δ hR_q hη₀ hη₃₂ hw₀ hwδ hw_Q₀ hw_R₀ hQ0 hP0 ha₀ hS0 hR₀I hcs
+    hc' hcη hcδ hcw hu₄₂.le
+  -- The radii of the bend and of the slope step are smooth.
+  have hRp := contDiff_cylinderBendRadius hψ₁ hψ₂ hu₄.le hu₄₂ hR₀s hR₀eq
+    (m := -64 * δ ^ 2 + η / 2) ⟨by linarith, by linarith⟩
+  have hRs := contDiff_cylinderSlopeStepRadius (C_L := C_L) (δ := δ) hRp
+  have hu₁η : -64 * δ ^ 2 + η ≤ u₁ := by linarith [huB.1, hu₁.1]
+  have hu₁V : u_V ≤ u₁ := by linarith [huB.1, hu₁.1]
+  -- The curve and the leaf, written once.
+  let q : ℝ → ℝ → ℝ := cylinderCurve w_Q c V Q (cylinderProfile P S
+    (cylinderBendRadius R₀ ψ (5 * δ / 4) a w_R (-64 * δ ^ 2 + η / 2))
+    (cylinderSlopeStepRadius R₀ ψ (5 * δ / 4) a w_R (-64 * δ ^ 2 + η / 2) C_L δ))
+  let ρ : ℝ → ℝ → ℝ := assembledCylinderLeaf w ψ δ (5 * δ / 4) u₃' (-64 * δ ^ 2 + η) w_Q c V Q P
+    S (cylinderBendRadius R₀ ψ (5 * δ / 4) a w_R (-64 * δ ^ 2 + η / 2))
+    (cylinderSlopeStepRadius R₀ ψ (5 * δ / 4) a w_R (-64 * δ ^ 2 + η / 2) C_L δ)
+  -- Past `u₁`, both `if`s of the leaf take their second branch.
+  have htop : ∀ u, u₁ ≤ u → ∀ R, ρ u R =
+      smoothedMin w (max δ (leafOverR ψ δ (5 * δ / 4) u₃' u R))
+        (cylinderCurve w_Q c V Q (cylinderProfile P S
+          (fun u ↦ smoothedMax w_R (R₀ u) (ψ u (5 * δ / 4) - a))
+          (fun u ↦ smoothedMax w_R C_L
+            (smoothedMax w_R (R₀ u) (ψ u (5 * δ / 4) - a) + a + 6 * δ / 5))) u R) := fun u hu R ↦ by
+    have h₁ : -64 * δ ^ 2 + η < u := by linarith [huB.1, hu₁.1]
+    have h₂ : -64 * δ ^ 2 + η / 2 < u := by linarith
+    simp only [ρ]
+    rw [assembledCylinderLeaf_of_lt h₁, cylinderCurve_cylinderBendRadius_of_lt w_Q c V Q P S h₂]
+  refine ⟨u₄, hu₄, by linarith, η / 3, by positivity, σ, hσ, ρ, T,
+    ?_, fun u hu R hR ↦ ⟨?_, ?_, ?_⟩, hTs, hρT, hT, fun u hu R hR ↦ ?_,
+    fun u hu R hR h ↦ ?_, ⟨u₁, hu₁.2, fun u hu R hR ↦ ?_⟩, ?_⟩
+  · -- Smoothness, from that across the switch at `u₀ + η`.
+    have hq : ContDiff ℝ ∞ fun p : ℝ × ℝ ↦ q p.1 p.2 :=
+      contDiff_cylinderCurve w_Q hcs hVs hQs (contDiff_cylinderProfile hPs hSs hRp hRs)
+    refine (contDiffOn_assembledCylinderLeaf (u₀ := -64 * δ ^ 2) (u₂ := u₂) hδ
+      (by linarith) hr₀.1 hR_q hη₀ (by linarith) (by linarith) (by linarith) hw_Q₀ hw_Qw hwδ
+      hQs.continuous.continuousAt hQ0 hPm hP₀ ha₀ hPa (fun x hx ↦ hS0 hx) hS₀ hcη hVη
+      (fun u hu ↦ hcδ u hu.le) (fun u _ ↦ (hVI u).2)
+      (fun u _ ↦ le_cylinderBendRadius hw_R₀ (hR₀I u).1)
+      (fun _ _ ↦ cylinderBendRadius_add_le_cylinderSlopeStepRadius hδ.le hw_R₀) hq.continuous
+      hq.contDiffOn
+      (isConvexShapeAt_of_cylinderLeafData hδ.le hχ₅ (by linarith) hψ₅ hkeep)
+      (fun u hu ↦ ?_) (hψ₂.mono (prod_mono Ioo_subset_Icc_self subset_rfl))
+      (fun u hu ↦ ?_) (fun u hu r hr ↦ ?_)).mono
+      (prod_mono (fun x hx ↦ lt_of_le_of_lt hx.2 hu₄₂) (subset_univ _))
+    · exact Real.tendsto_atTop_of_eq_sqrt_mul_sq_add (by norm_num) (hψ₆ u hu.1.le)
+    · exact apply_le_cylinderBendRadius_add hw_R₀ (by linarith [hu.1])
+    · rw [hkeep u hu.2]
+      exact hvstd u ⟨hu.1.le, by linarith [hu.2]⟩ r hr
+  · exact isConvexShapeOverRAt_assembledCylinderLeaf_of_cylinderLeafData hδ hχ₂ hχ₅ hχ₆
+      hχ₉ hr₀ hr₀δ hu₃₀ hu₃₃' hu₃'v hv hvstd hεm hu₄ hu₄₂ hu₂δ hψ₁ hψ₂ hψ₃ hψ₅ hψ₆ hkeep hψ₁₀
+      hht₁ hM₁ hM₃ hR_q hC_L hR_T hη₀ hw₀ hwδ hwu₃' hw_Q₀ hw_Qw hw_R₀ hw_Rδ hu_V hu_VT hu_T hQs
+      hQ0 hdQ hdQ₀ hdQ₁ hdQ₂ hddQ hQq hQ₃ hQ₀ hPs hP0 hPm hdP hdPa ha₀ haδ hPa' hPa hddP
+      hSs hS0 hdS hdSI hS₀ hR₀V hR₀T hR₀I hR₀eq hcs hcδ hcw hVs hVI hVη hV0
+      ⟨hu.1, lt_of_le_of_lt hu.2 hu₄₂⟩ hR
+  · exact deriv_assembledCylinderLeaf_left_neg_of_cylinderLeafData hδ hχ₅ hr₀.1 hu₃'v
+      hv hvstd hu₄ hu₄₂ hψ₁ hψ₂ hψ₃ hψ₄ hψ₅ hψ₆ hkeep hR_q hη₀ hη₃₂ hηu₃ hu₃₃' hwδ hw_Q₀ hw_Qw
+      hw_R₀ (by linarith) hQs hQ0 hPs hPm hP₀ ha₀ hPa hSs hS0 hSm hS₀ hR₀s hR₀m hR₀I hR₀eq hcs
+      hc' hcη hcδ hVs hVI hVη hV' ⟨hu.1, lt_of_le_of_lt hu.2 hu₄₂⟩ R
+  · exact deriv_assembledCylinderLeaf_nonneg_of_cylinderLeafData hδ hχ₅
+      (by linarith) hu₄ hu₄₂ hψ₁ hψ₂ hψ₅ hψ₆ hkeep hη₀ hη₃₂ hwδ hw_Q₀ hw_Qw hw_R₀
+      (by linarith) hQs hdQ hdQ₀ hPs hPm hPa hSs hS0 hSm hR₀s hR₀eq hcs hcδ hVs hVI
+      ⟨hu.1, lt_of_le_of_lt hu.2 hu₄₂⟩ hR.le
+  · exact assembledCylinderLeaf_eq_sqrt_of_cylinderLeafData_of_mem_Icc hδ hr₀δ hR_q
+      hC_L ⟨hη₀, hη₃₂, hηu₃⟩ ⟨hw₀, hwδ, hwu₃'⟩ ⟨hw_Q₀, hw_Qw, hw_Qδ⟩ ⟨hw_R₀, hw_Rδ⟩
+      ⟨hu_V, hu_VT, hu_T⟩ hQs hQ0 hdQ hdQ₁ hdQ₂ hQq hQ₃ hQ₀ hPs hP₀ hdPa ha₀ haδ hSs hdS hdSI
+      hS₀ hR₀V hR₀eq hc3 hVη hu hR
+  · exact assembledCylinderLeaf_eq_sqrt_of_cylinderLeafData hδ hγδ hχ₃ hχ₅ hχ₆ hr₀
+      hr₀δ hu₃₃' (by linarith) hu₃'v hvstd hψ₂ hψ₃ hψ₅ hψ₆ hkeep hht₁ hM₁ hM₂ hM₃ hR_q hC_L
+      hR_T ⟨hη₀, hη₃₂, hηu₃⟩ ⟨hw₀, hwδ, hwu₃'⟩ ⟨hw_Q₀, hw_Qw, hw_Qδ⟩ ⟨hw_R₀, hw_Rδ⟩
+      ⟨hu_V, hu_VT, hu_T⟩ hQs hQ0 hdQ hdQ₁ hdQ₂ hQq hQ₃ hQ₀ hPs hP0 hPm hdP hdPa ha₀ haδ
+      hPa' hPa hSs hS0 hdS hdSI hS₀ hR₀V hR₀T hR₀I hR₀eq hcδ hcw hVI hVη hV0
+      ⟨hu.1, lt_of_le_of_lt hu.2 hu₄₂⟩ hR h
+  · rw [htop u hu.1 R, htop u hu.1 0]
+    exact smoothedMin_max_leafOverR_eq_apply_zero_of_cylinderLeafData hχ₁₁ hu₁η hu₁V hht₂ hw₀
+      hwδ hw_Q₀ hw_R₀ hQ₀ hP0 haδ hS0 hcδ hV0 hu.1 hR
+  · rw [htop 1 hu₁.2.le 0]
+    exact smoothedMin_max_leafOverR_one_zero_lt_of_cylinderLeafData hχ₁₁ hu₁η hu₁V hu₁.2.le
+      hht₂ hw₀ hwδ hw_Q₀ hw_R₀ hQ₀ hP0 haδ hS0 hcδ hV0
+
+/-! ### The glued level on the outside of the leaf `1` -/
+
+/-- The level function of the model handle near the cylinder, glued from a level function `H`
+of the leaves, the function `L = 64 t - s` and a function `g t - s`: below the height `θ` it is
+the blend `(1 - χ ∘ L) * H + (χ ∘ L) * L`, and from `θ` on it is `g t - s`. -/
+noncomputable def glueShapeLevel (H : ℝ × ℝ → ℝ) (g χ : ℝ → ℝ) (θ : ℝ) (q : ℝ × ℝ) : ℝ :=
+  if q.2 < θ then (1 - χ (64 * q.2 - q.1)) * H q + χ (64 * q.2 - q.1) * (64 * q.2 - q.1)
+  else g q.2 - q.1
+
+theorem glueShapeLevel_def (H : ℝ × ℝ → ℝ) (g χ : ℝ → ℝ) (θ : ℝ) (q : ℝ × ℝ) :
+    glueShapeLevel H g χ θ q =
+      if q.2 < θ then (1 - χ (64 * q.2 - q.1)) * H q + χ (64 * q.2 - q.1) * (64 * q.2 - q.1)
+      else g q.2 - q.1 :=
+  (rfl)
+
+/-- Below the height `θ`, the glued level is the blend of `H` and `L = 64 t - s`. -/
+theorem glueShapeLevel_of_lt (H : ℝ × ℝ → ℝ) (g χ : ℝ → ℝ) {θ : ℝ} {q : ℝ × ℝ}
+    (hq : q.2 < θ) :
+    glueShapeLevel H g χ θ q =
+      (1 - χ (64 * q.2 - q.1)) * H q + χ (64 * q.2 - q.1) * (64 * q.2 - q.1) := by
+  simp only [glueShapeLevel_def, hq, ↓reduceIte]
+
+/-- From the height `θ` on, the glued level is `g t - s`. -/
+theorem glueShapeLevel_of_le (H : ℝ × ℝ → ℝ) (g χ : ℝ → ℝ) {θ : ℝ} {q : ℝ × ℝ}
+    (hq : θ ≤ q.2) : glueShapeLevel H g χ θ q = g q.2 - q.1 := by
+  simp only [glueShapeLevel_def, hq.not_gt, ↓reduceIte]
+
+/-- Below the height `θ`, the glued level agrees near `q` with the blend of `H` and
+`L = 64 t - s`. -/
+theorem glueShapeLevel_eventuallyEq_of_lt (H : ℝ × ℝ → ℝ) (g χ : ℝ → ℝ) {θ : ℝ} {q : ℝ × ℝ}
+    (hq : q.2 < θ) :
+    glueShapeLevel H g χ θ =ᶠ[𝓝 q]
+      fun z ↦ (1 - χ (64 * z.2 - z.1)) * H z + χ (64 * z.2 - z.1) * (64 * z.2 - z.1) := by
+  filter_upwards [continuous_snd.continuousAt.eventually_lt continuousAt_const hq] with z hz
+    using glueShapeLevel_of_lt H g χ hz
+
+/-- Below the height `θ`, where `L = 64 t - s < a` and the cutoff `χ` is `0` on `Iic a`, the
+glued level agrees with `H` near `q`. -/
+theorem glueShapeLevel_eventuallyEq_of_lt_of_lt (H : ℝ × ℝ → ℝ) (g : ℝ → ℝ) {χ : ℝ → ℝ}
+    {θ a : ℝ} {q : ℝ × ℝ} (hχ₀ : EqOn χ 0 (Iic a)) (hq : q.2 < θ) (hL : 64 * q.2 - q.1 < a) :
+    glueShapeLevel H g χ θ =ᶠ[𝓝 q] H := by
+  filter_upwards [glueShapeLevel_eventuallyEq_of_lt H g χ hq,
+    (by fun_prop : Continuous fun z : ℝ × ℝ ↦ 64 * z.2 - z.1).continuousAt.eventually_lt
+      continuousAt_const hL] with z hz hLz
+  rw [hz, hχ₀ (mem_Iic.2 hLz.le)]
+  simp
+
+/-- Below the height `t₀` up to which `g = 64 t`, where `b < L = 64 t - s` and the cutoff `χ`
+is `1` on `Ici b`, the glued level agrees with `g t - s` near `q`. -/
+theorem glueShapeLevel_eventuallyEq_sub_of_lt_of_lt (H : ℝ × ℝ → ℝ) {g χ : ℝ → ℝ}
+    {θ t₀ b : ℝ} {q : ℝ × ℝ} (hg₆₄ : EqOn g (fun t ↦ 64 * t) (Iic t₀))
+    (hχ₁ : EqOn χ 1 (Ici b)) (hq : q.2 < t₀) (hL : b < 64 * q.2 - q.1) :
+    glueShapeLevel H g χ θ =ᶠ[𝓝 q] fun z ↦ g z.2 - z.1 := by
+  filter_upwards [continuous_snd.continuousAt.eventually_lt continuousAt_const hq,
+    continuousAt_const.eventually_lt
+      (by fun_prop : Continuous fun z : ℝ × ℝ ↦ 64 * z.2 - z.1).continuousAt hL] with z hz hLz
+  rcases lt_or_ge z.2 θ with hzθ | hzθ
+  · rw [glueShapeLevel_of_lt H g χ hzθ, hχ₁ (mem_Ici.2 hLz.le), hg₆₄ (mem_Iic.2 hz.le)]
+    simp
+  · exact glueShapeLevel_of_le H g χ hzθ
+
+/-- Above the height `θ`, the glued level agrees with `g t - s` near `q`. -/
+theorem glueShapeLevel_eventuallyEq_sub_of_lt (H : ℝ × ℝ → ℝ) (g χ : ℝ → ℝ) {θ : ℝ}
+    {q : ℝ × ℝ} (hq : θ < q.2) : glueShapeLevel H g χ θ =ᶠ[𝓝 q] fun z ↦ g z.2 - z.1 := by
+  filter_upwards [continuousAt_const.eventually_lt continuous_snd.continuousAt hq] with z hz
+    using glueShapeLevel_of_le H g χ hz.le
+
+/-- On a standard leaf `ρ R = √(R ^ 2 - u) / 8`, the point over `s ≥ u`, `s ≥ 0`, has
+`t = ρ (√s) ^ 2 = (s - u) / 64`. -/
+theorem sq_apply_sqrt_eq_of_standardLeaf {ρ : ℝ → ℝ} {u s : ℝ}
+    (hρ : ρ √s = √(√s ^ 2 - u) / 8) (hs : 0 ≤ s) (hu : u ≤ s) :
+    ρ √s ^ 2 = (s - u) / 64 := by
+  rw [hρ, div_pow, Real.sq_sqrt hs, Real.sq_sqrt (by linarith)]
+  norm_num
+
+/-- **The level of the leaves is `64 t - s` on the standard leaves.** Let `H` be `-u` at the
+points `(R ², ρ u R ²)`, `R ≥ 0`, of the leaves `u ∈ Icc u₀ u₂`, where the leaves `u ≤ u₀ + ε`
+are the standard leaves `ρ u R = √(R ² - u) / 8`, and so is every leaf at the heights where
+`γ ≤ ρ u R` or `64 γ ² + u ≤ R ²`. Let `q` be a point of the closed quadrant whose label
+`u = s - 64 t` lies in `Icc u₀ u₂`, with `u ≤ u₀ + ε` or `γ ² ≤ t`. Then `q` lies on the leaf
+`u`, so `H q = 64 t - s`. -/
+theorem shapeLevel_eq_of_standardLeaf {ρ : ℝ → ℝ → ℝ} {H : ℝ × ℝ → ℝ} {γ u₀ u₂ ε : ℝ}
+    (hH : ∀ u ∈ Icc u₀ u₂, ∀ R, 0 ≤ R → H (R ^ 2, ρ u R ^ 2) = -u)
+    (hstd₀ : ∀ u ∈ Icc u₀ (u₀ + ε), ∀ R, 0 ≤ R → ρ u R = √(R ^ 2 - u) / 8)
+    (hstd : ∀ u ∈ Icc u₀ u₂, ∀ R, 0 ≤ R →
+      (γ ≤ ρ u R ∨ 64 * γ ^ 2 + u ≤ R ^ 2) → ρ u R = √(R ^ 2 - u) / 8)
+    {q : ℝ × ℝ} (hq₁ : 0 ≤ q.1) (hq₂ : 0 ≤ q.2) (hu : q.1 - 64 * q.2 ∈ Icc u₀ u₂)
+    (hstd' : q.1 - 64 * q.2 ≤ u₀ + ε ∨ γ ^ 2 ≤ q.2) :
+    H q = 64 * q.2 - q.1 := by
+  set u := q.1 - 64 * q.2 with hu_def
+  have hR := Real.sqrt_nonneg q.1
+  have hRsq : √q.1 ^ 2 = q.1 := Real.sq_sqrt hq₁
+  have hρ : ρ u √q.1 = √(√q.1 ^ 2 - u) / 8 := by
+    rcases hstd' with h | h
+    · exact hstd₀ u ⟨hu.1, h⟩ _ hR
+    · exact hstd u hu _ hR (Or.inr (by rw [hRsq, hu_def]; linarith))
+  have hρsq : ρ u √q.1 ^ 2 = q.2 := by
+    rw [sq_apply_sqrt_eq_of_standardLeaf hρ hq₁ (by rw [hu_def]; linarith), hu_def]
+    ring
+  have h := hH u hu _ hR
+  rw [hRsq, hρsq] at h
+  rw [h, hu_def]
+  ring
+
+/-- **The level of the leaves between two leaves.** Let the leaves `r = ρ u R`,
+`u ∈ Icc u₀ u₂`, be as in `SymplecticGeometry.exists_contDiff_shapeLevel_overR_overS`, and let
+`H` be smooth with `∂H/∂t > 0`, `∂H/∂s ≤ 0` and Levi-positive levels on the leaves
+`u ∈ Ioo u₀ u₂`. Then `H` has these properties at each point `q` of the closed quadrant between
+the leaf `w` and a leaf `v ≤ w`, with `u₀ < v` and `w < u₂`, since `q` lies on a leaf
+`u ∈ Icc v w`. -/
+theorem contDiffAt_shapeLevel_of_le_of_le {ρ T : ℝ → ℝ → ℝ} {H : ℝ × ℝ → ℝ}
+    {u₀ u₂ σ v w : ℝ} {q : ℝ × ℝ} (hσ : 0 < σ)
+    (hρc : ∀ u ∈ Icc u₀ u₂, ∀ R, 0 < R →
+      IsConvexShapeOverRAt (ρ u) R ∧ deriv (fun u' ↦ ρ u' R) u < 0 ∧ 0 ≤ deriv (ρ u) R)
+    (hρT : ∀ u ∈ Icc u₀ u₂, ∀ R, 0 ≤ R → R ^ 2 < σ → ρ u R ^ 2 = T u (R ^ 2))
+    (hTu : ∀ u ∈ Icc u₀ u₂, deriv (fun u' ↦ T u' 0) u < 0)
+    (hH : ∀ u ∈ Ioo u₀ u₂, ∀ R, 0 ≤ R →
+      ContDiffAt ℝ ∞ H (R ^ 2, ρ u R ^ 2) ∧ 0 < fderiv ℝ H (R ^ 2, ρ u R ^ 2) (0, 1) ∧
+        fderiv ℝ H (R ^ 2, ρ u R ^ 2) (1, 0) ≤ 0 ∧
+        IsLeviPosShapeLevelAt H (R ^ 2, ρ u R ^ 2))
+    (hv : u₀ < v) (hw : w < u₂) (hvw : v ≤ w) (hq₁ : 0 ≤ q.1) (hq : ρ w √q.1 ^ 2 ≤ q.2)
+    (hq' : q.2 ≤ ρ v √q.1 ^ 2) :
+    ContDiffAt ℝ ∞ H q ∧ 0 < fderiv ℝ H q (0, 1) ∧ fderiv ℝ H q (1, 0) ≤ 0 ∧
+      IsLeviPosShapeLevelAt H q := by
+  obtain ⟨u, ⟨hu, hut⟩, -⟩ := existsUnique_cylinderLeaf_sq_eq (T := T) hq₁
+    (fun R hR u hu ↦ (differentiableAt_of_deriv_ne_zero
+      (hρc u hu R hR).2.1.ne).continuousAt.continuousWithinAt)
+    (fun u hu R hR ↦ (hρc u hu R hR).1.pos_value)
+    (fun R hR ↦ StrictAntiOn.of_forall_deriv_neg (convex_Icc _ _)
+      fun u hu ↦ (hρc u hu R hR).2.1)
+    (fun u hu ↦ by simpa using hρT u hu 0 le_rfl (by simpa using hσ))
+    (fun u hu ↦ (differentiableAt_of_deriv_ne_zero
+      (hTu u hu).ne).continuousAt.continuousWithinAt)
+    (StrictAntiOn.of_forall_deriv_neg (convex_Icc _ _) hTu) hv.le hw.le hvw ⟨hq, hq'⟩
+  have hqe : (√q.1 ^ 2, ρ u √q.1 ^ 2) = q := by rw [Real.sq_sqrt hq₁, hut]
+  have := hH u ⟨hv.trans_le hu.1, hu.2.trans_lt hw⟩ _ (Real.sqrt_nonneg q.1)
+  rwa [hqe] at this
+
+/-- **The blend in the band of standard leaves.** Let `H` be a level function of the leaves
+`r = ρ u R`, `u ∈ Icc u₀ u₂`, that are standard for `u ≤ u₀ + ε`, and smooth on the leaves
+`u ∈ Ioo u₀ u₂`. At a point `q` of the
+closed quadrant with label `u₀ < s - 64 t < min (u₀ + ε) u₂`, `H` agrees with `L = 64 t - s` on
+the quadrant near `q`, so for `χ` smooth at `L q` the blend `(1 - χ ∘ L) * H + (χ ∘ L) * L` is
+smooth at `q`, with the derivatives `64` in `t` and `-1` in `s` of `L`, and Levi-positive levels
+over `q`. -/
+theorem contDiffAt_one_sub_comp_mul_add_comp_mul_shapeLevel {ρ : ℝ → ℝ → ℝ} {H : ℝ × ℝ → ℝ}
+    {χ : ℝ → ℝ} {γ u₀ u₂ ε : ℝ}
+    (hH₀ : ∀ u ∈ Icc u₀ u₂, ∀ R, 0 ≤ R → H (R ^ 2, ρ u R ^ 2) = -u)
+    (hH : ∀ u ∈ Ioo u₀ u₂, ∀ R, 0 ≤ R → ContDiffAt ℝ ∞ H (R ^ 2, ρ u R ^ 2))
+    (hstd₀ : ∀ u ∈ Icc u₀ (u₀ + ε), ∀ R, 0 ≤ R → ρ u R = √(R ^ 2 - u) / 8)
+    (hstd : ∀ u ∈ Icc u₀ u₂, ∀ R, 0 ≤ R →
+      (γ ≤ ρ u R ∨ 64 * γ ^ 2 + u ≤ R ^ 2) → ρ u R = √(R ^ 2 - u) / 8)
+    {q : ℝ × ℝ} (hχ : ContDiffAt ℝ ∞ χ (64 * q.2 - q.1)) (hq₁ : 0 ≤ q.1) (hq₂ : 0 ≤ q.2)
+    (hu₀ : u₀ < q.1 - 64 * q.2) (hu₀ε : q.1 - 64 * q.2 < u₀ + ε)
+    (hu₂ : q.1 - 64 * q.2 < u₂) :
+    ContDiffAt ℝ ∞
+        (fun z ↦ (1 - χ (64 * z.2 - z.1)) * H z + χ (64 * z.2 - z.1) * (64 * z.2 - z.1)) q ∧
+      0 < fderiv ℝ
+        (fun z ↦ (1 - χ (64 * z.2 - z.1)) * H z + χ (64 * z.2 - z.1) * (64 * z.2 - z.1)) q
+        (0, 1) ∧
+      fderiv ℝ
+        (fun z ↦ (1 - χ (64 * z.2 - z.1)) * H z + χ (64 * z.2 - z.1) * (64 * z.2 - z.1)) q
+        (1, 0) ≤ 0 ∧
+      IsLeviPosShapeLevelAt
+        (fun z ↦ (1 - χ (64 * z.2 - z.1)) * H z + χ (64 * z.2 - z.1) * (64 * z.2 - z.1)) q := by
+  set L : ℝ × ℝ → ℝ := fun z ↦ 64 * z.2 - z.1 with hL_def
+  have hLc : ContDiff ℝ ∞ L := by fun_prop
+  have hLa := hLc.continuous.continuousAt (x := q)
+  have hHL : H =ᶠ[𝓝[Ici 0 ×ˢ Ici 0] q] L := by
+    filter_upwards [self_mem_nhdsWithin,
+      nhdsWithin_le_nhds (hLa.eventually_lt continuousAt_const (show L q < -u₀ by linarith)),
+      nhdsWithin_le_nhds (continuousAt_const.eventually_lt hLa
+        (show -(u₀ + ε) < L q by linarith)),
+      nhdsWithin_le_nhds (continuousAt_const.eventually_lt hLa
+        (show -u₂ < L q by linarith))] with z hz h₁ h₂ h₃
+    simp only [hL_def] at h₁ h₂ h₃ ⊢
+    exact shapeLevel_eq_of_standardLeaf hH₀ hstd₀ hstd hz.1 hz.2
+      ⟨by linarith, by linarith⟩ (Or.inl (by linarith))
+  set u := q.1 - 64 * q.2 with hu_def
+  have hρq : ρ u √q.1 ^ 2 = q.2 := by
+    rw [sq_apply_sqrt_eq_of_standardLeaf (hstd₀ u ⟨hu₀.le, hu₀ε.le⟩ _ (Real.sqrt_nonneg q.1))
+      hq₁ (by rw [hu_def]; linarith), hu_def]
+    ring
+  have hHc := hH u ⟨hu₀, hu₂⟩ _ (Real.sqrt_nonneg q.1)
+  rw [Real.sq_sqrt hq₁, hρq] at hHc
+  have hU : UniqueDiffWithinAt ℝ (Ici (0 : ℝ) ×ˢ Ici 0) q :=
+    (uniqueDiffOn_Ici 0 _ hq₁).prod (uniqueDiffOn_Ici 0 _ hq₂)
+  have h64 : DifferentiableAt ℝ (fun t : ℝ ↦ 64 * t) q.2 := by fun_prop
+  rw [fderiv_one_sub_mul_add_mul_of_eventuallyEq_nhdsWithin (w := fun z ↦ χ (L z))
+    (hHc.differentiableAt (by simp)) (hLc.differentiable (by simp) q)
+    ((hχ.comp q hLc.contDiffAt).differentiableAt (by simp)) hHL hU]
+  refine ⟨hHc.one_sub_comp_mul_add_comp_mul hLc.contDiffAt hχ, ?_, ?_,
+    IsLeviPosShapeLevelAt.one_sub_mul_add_mul ?_ hHL _⟩
+  · rw [fderiv_sub_fst_apply_zero_one h64]
+    simp
+  · rw [fderiv_sub_fst_apply_one_zero h64]
+    norm_num
+  · exact isLeviPosShapeLevelAt_sub_fst (g := fun t ↦ 64 * t) (by fun_prop)
+      (by simp [iteratedDeriv_succ])
+
+/-- At a point `q` with `s > 0`, label `s - 64 t ∈ Ioo u₀ u₂` and height strictly between `γ ²`
+and `t₀`, up to which `g = 64 t`, the leaves are standard nearby, so the glued level agrees near
+`q` with `g t - s`: below `θ` both `H` and the blend are `L = 64 t - s`. -/
+theorem glueShapeLevel_eventuallyEq_sub_of_standardLeaf {ρ : ℝ → ℝ → ℝ} {H : ℝ × ℝ → ℝ}
+    {g χ : ℝ → ℝ} {γ u₀ u₂ ε θ t₀ : ℝ}
+    (hH₀ : ∀ u ∈ Icc u₀ u₂, ∀ R, 0 ≤ R → H (R ^ 2, ρ u R ^ 2) = -u)
+    (hstd₀ : ∀ u ∈ Icc u₀ (u₀ + ε), ∀ R, 0 ≤ R → ρ u R = √(R ^ 2 - u) / 8)
+    (hstd : ∀ u ∈ Icc u₀ u₂, ∀ R, 0 ≤ R →
+      (γ ≤ ρ u R ∨ 64 * γ ^ 2 + u ≤ R ^ 2) → ρ u R = √(R ^ 2 - u) / 8)
+    (hg₆₄ : EqOn g (fun t ↦ 64 * t) (Iic t₀)) {q : ℝ × ℝ} (hq₁ : 0 < q.1)
+    (hγ : γ ^ 2 < q.2) (ht₀ : q.2 < t₀) (hu₀ : u₀ < q.1 - 64 * q.2)
+    (hu₂ : q.1 - 64 * q.2 < u₂) :
+    glueShapeLevel H g χ θ =ᶠ[𝓝 q] fun z ↦ g z.2 - z.1 := by
+  have hsnd := continuous_snd.continuousAt (x := q)
+  have hLa := (by fun_prop : Continuous fun z : ℝ × ℝ ↦ 64 * z.2 - z.1).continuousAt (x := q)
+  filter_upwards [hsnd.eventually_lt continuousAt_const ht₀,
+    continuousAt_const.eventually_lt hsnd hγ,
+    continuousAt_const.eventually_lt continuous_fst.continuousAt hq₁,
+    hLa.eventually_lt continuousAt_const (show 64 * q.2 - q.1 < -u₀ by linarith),
+    continuousAt_const.eventually_lt hLa (show -u₂ < 64 * q.2 - q.1 by linarith)]
+    with z hzt hzγ hz₁ hz₂ hz₃
+  rcases lt_or_ge z.2 θ with hzθ | hzθ
+  · rw [glueShapeLevel_of_lt H g χ hzθ, shapeLevel_eq_of_standardLeaf hH₀ hstd₀ hstd hz₁.le
+      ((sq_nonneg γ).trans hzγ.le) ⟨by linarith, by linarith⟩ (Or.inr hzγ.le),
+      hg₆₄ (mem_Iic.2 hzt.le)]
+    ring
+  · exact glueShapeLevel_of_le H g χ hzθ
+
+/-- **The glued level on the outside of the leaf `1`.** Write `u₀ = -64 δ ²`, with
+`0 < δ < γ`. Let the leaves `r = ρ u R`, `u ∈ Icc u₀ u₂` with `1 < u₂`, be convex shapes with
+`∂ρ/∂u < 0` and `0 ≤ ∂ρ/∂R` at `R > 0`, with `ρ u R ^ 2 = T u (R ^ 2)` near the axis and
+`∂T/∂u < 0` at `s = 0`, standard (`ρ u R = √(R ² - u) / 8`) for `u ≤ u₀ + ε` and wherever
+`γ ≤ ρ u R` or `64 γ ² + u ≤ R ²`, as `SymplecticGeometry.exists_shapeFoliation_cylinder`
+gives them. Let `H` be a level function of the leaves with the clauses of
+`SymplecticGeometry.exists_contDiff_shapeLevel_overR_overS`. Let `g` be smooth, `64 t` up to
+`t₀`, with `1 < g' t + 2 min (g'' t, 0) t` for `t ≥ 0`, as
+`SymplecticGeometry.eventually_exists_contDiff_eqOn_mul_Iic_eqOn_mul_Ici` gives it. Let
+`u₀ < u'' < u' < min (u₀ + ε) 1`, let `χ` be smooth, `0` on `Iic (-u')` and `1` on
+`Ici (-u'')`, and let `γ ² < θ < t₀`. Then at each point `q` of the closed quadrant on or above
+the leaf `1`, the glued function `SymplecticGeometry.glueShapeLevel H g χ θ` is smooth, with
+`∂/∂t > 0` and `∂/∂s ≤ 0`, and its levels over `q` are Levi-positive. -/
+theorem contDiffAt_glueShapeLevel {γ δ u₂ ε σ t₀ θ u' u'' : ℝ} {ρ T : ℝ → ℝ → ℝ}
+    {H : ℝ × ℝ → ℝ} {g χ : ℝ → ℝ} (hδ : 0 < δ) (hδγ : δ < γ) (hu₂ : 1 < u₂) (hσ : 0 < σ)
+    (hρc : ∀ u ∈ Icc (-64 * δ ^ 2) u₂, ∀ R, 0 < R →
+      IsConvexShapeOverRAt (ρ u) R ∧ deriv (fun u' ↦ ρ u' R) u < 0 ∧ 0 ≤ deriv (ρ u) R)
+    (hρT : ∀ u ∈ Icc (-64 * δ ^ 2) u₂, ∀ R, 0 ≤ R → R ^ 2 < σ → ρ u R ^ 2 = T u (R ^ 2))
+    (hTu : ∀ u ∈ Icc (-64 * δ ^ 2) u₂, deriv (fun u' ↦ T u' 0) u < 0)
+    (hstd₀ : ∀ u ∈ Icc (-64 * δ ^ 2) (-64 * δ ^ 2 + ε), ∀ R, 0 ≤ R →
+      ρ u R = √(R ^ 2 - u) / 8)
+    (hstd : ∀ u ∈ Icc (-64 * δ ^ 2) u₂, ∀ R, 0 ≤ R →
+      (γ ≤ ρ u R ∨ 64 * γ ^ 2 + u ≤ R ^ 2) → ρ u R = √(R ^ 2 - u) / 8)
+    (hH₀ : ∀ u ∈ Icc (-64 * δ ^ 2) u₂, ∀ R, 0 ≤ R → H (R ^ 2, ρ u R ^ 2) = -u)
+    (hH : ∀ u ∈ Ioo (-64 * δ ^ 2) u₂, ∀ R, 0 ≤ R →
+      ContDiffAt ℝ ∞ H (R ^ 2, ρ u R ^ 2) ∧ 0 < fderiv ℝ H (R ^ 2, ρ u R ^ 2) (0, 1) ∧
+        fderiv ℝ H (R ^ 2, ρ u R ^ 2) (1, 0) ≤ 0 ∧
+        IsLeviPosShapeLevelAt H (R ^ 2, ρ u R ^ 2))
+    (hg : ContDiff ℝ ∞ g) (hg₆₄ : EqOn g (fun t ↦ 64 * t) (Iic t₀))
+    (hg' : ∀ t, 0 ≤ t → 1 < deriv g t + 2 * min (iteratedDeriv 2 g t) 0 * t)
+    (hχ : ContDiff ℝ ∞ χ) (hχ₀ : EqOn χ 0 (Iic (-u'))) (hχ₁ : EqOn χ 1 (Ici (-u'')))
+    (hu'' : -64 * δ ^ 2 < u'') (hu''u' : u'' < u') (hu'ε : u' < -64 * δ ^ 2 + ε)
+    (hu'₁ : u' < 1) (hθ : γ ^ 2 < θ) (hθt₀ : θ < t₀)
+    {q : ℝ × ℝ} (hq₁ : 0 ≤ q.1) (hq₂ : 0 ≤ q.2) (hq : ρ 1 √q.1 ^ 2 ≤ q.2) :
+    ContDiffAt ℝ ∞ (glueShapeLevel H g χ θ) q ∧
+      0 < fderiv ℝ (glueShapeLevel H g χ θ) q (0, 1) ∧
+      fderiv ℝ (glueShapeLevel H g χ θ) q (1, 0) ≤ 0 ∧
+      IsLeviPosShapeLevelAt (glueShapeLevel H g χ θ) q := by
+  set F := glueShapeLevel H g χ θ
+  -- The four clauses pass to `F` from a function that agrees with it near `q`.
+  have hT : ∀ G : ℝ × ℝ → ℝ, F =ᶠ[𝓝 q] G →
+      ContDiffAt ℝ ∞ G q ∧ 0 < fderiv ℝ G q (0, 1) ∧ fderiv ℝ G q (1, 0) ≤ 0 ∧
+        IsLeviPosShapeLevelAt G q →
+      ContDiffAt ℝ ∞ F q ∧ 0 < fderiv ℝ F q (0, 1) ∧ fderiv ℝ F q (1, 0) ≤ 0 ∧
+        IsLeviPosShapeLevelAt F q := fun G h ⟨hc, hd₁, hd₂, hl⟩ ↦ by
+    rw [h.fderiv_eq]
+    exact ⟨hc.congr_of_eventuallyEq h, hd₁, hd₂, hl.congr_of_eventuallyEq h⟩
+  -- They hold where `F` agrees with `g t - s` near `q`.
+  have hG : F =ᶠ[𝓝 q] (fun z ↦ g z.2 - z.1) →
+      ContDiffAt ℝ ∞ F q ∧ 0 < fderiv ℝ F q (0, 1) ∧ fderiv ℝ F q (1, 0) ≤ 0 ∧
+        IsLeviPosShapeLevelAt F q := fun h ↦ by
+    have hgq := hg' q.2 hq₂
+    have : 2 * min (iteratedDeriv 2 g q.2) 0 * q.2 ≤ 0 :=
+      mul_nonpos_of_nonpos_of_nonneg (by linarith [min_le_right (iteratedDeriv 2 g q.2) 0]) hq₂
+    have hgd := hg.differentiable (by simp) q.2
+    refine hT _ h ⟨((hg.comp contDiff_snd).sub contDiff_fst).contDiffAt, ?_, ?_,
+      isLeviPosShapeLevelAt_sub_fst (hg.contDiffAt.of_le (by norm_num)) hgq⟩
+    · rw [fderiv_sub_fst_apply_zero_one hgd]
+      linarith
+    · rw [fderiv_sub_fst_apply_one_zero hgd]
+      norm_num
+  have hδ₀ : -64 * δ ^ 2 < 0 := by nlinarith
+  have hγδ : δ ^ 2 < γ ^ 2 := pow_lt_pow_left₀ hδγ hδ.le two_ne_zero
+  rcases lt_trichotomy q.2 θ with hlt | heq | hgt
+  · rcases lt_or_ge (64 * q.2 - q.1) (-u') with hL | hL
+    · -- Past the band, `F = H`, and `q` lies between the leaves `1` and `u'`.
+      refine hT H (glueShapeLevel_eventuallyEq_of_lt_of_lt H g hχ₀ hlt hL)
+        (contDiffAt_shapeLevel_of_le_of_le hσ hρc hρT hTu hH (by linarith) hu₂ hu'₁.le hq₁ hq ?_)
+      rw [sq_apply_sqrt_eq_of_standardLeaf
+        (hstd₀ u' ⟨by linarith, hu'ε.le⟩ _ (Real.sqrt_nonneg q.1)) hq₁ (by linarith)]
+      linarith
+    rcases le_or_gt (64 * q.2 - q.1) (-u'') with hL' | hL'
+    · -- In the band, `F` is the blend of `H` and `L = 64 t - s`.
+      exact hT _ (glueShapeLevel_eventuallyEq_of_lt H g χ hlt)
+        (contDiffAt_one_sub_comp_mul_add_comp_mul_shapeLevel hH₀ (fun u hu R hR ↦ (hH u hu R hR).1)
+          hstd₀ hstd hχ.contDiffAt hq₁ hq₂ (by linarith) (by linarith) (by linarith))
+    · -- Before the band, `F = L = g t - s`.
+      exact hG (glueShapeLevel_eventuallyEq_sub_of_lt_of_lt H hg₆₄ hχ₁ (hlt.trans hθt₀) hL')
+  · rcases lt_or_ge (-u'') (64 * q.2 - q.1) with hL | hL
+    · exact hG (glueShapeLevel_eventuallyEq_sub_of_lt_of_lt H hg₆₄ hχ₁ (heq.trans_lt hθt₀) hL)
+    · -- At the height `θ` and in or past the band, the leaves are standard near `q`, as
+      -- `γ ² < t` there, and `q` lies below the leaf `1`.
+      have hs : 0 < q.1 := by nlinarith
+      have h₁ : q.1 - 64 * q.2 ≤ 1 := by
+        by_contra hc
+        push Not at hc
+        rw [sq_apply_sqrt_eq_of_standardLeaf (hstd 1 ⟨by linarith, hu₂.le⟩ _
+          (Real.sqrt_nonneg q.1) (Or.inr (by rw [Real.sq_sqrt hq₁]; nlinarith))) hq₁
+          (by linarith)] at hq
+        linarith
+      exact hG (glueShapeLevel_eventuallyEq_sub_of_standardLeaf hH₀ hstd₀ hstd hg₆₄ hs
+        (heq ▸ hθ) (heq.trans_lt hθt₀) (by linarith) (by linarith))
+  · -- Above `θ`, `F = g t - s`.
+    exact hG (glueShapeLevel_eventuallyEq_sub_of_lt H g χ hgt)
 
 end SymplecticGeometry
 

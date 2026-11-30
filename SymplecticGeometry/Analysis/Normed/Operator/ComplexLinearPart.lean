@@ -72,7 +72,9 @@ for `J` and `J'` (`TauCeti.isComplexLinear_complexLinearPartContinuousLinearMap`
 `TauCeti.isComplexAntilinear_complexAntilinearPart`),
 and each vanishes on the maps of the other kind
 (`TauCeti.IsComplexLinear.complexAntilinearPartContinuousLinearMap_eq_zero`,
-`TauCeti.IsComplexAntilinear.complexLinearPartContinuousLinearMap_eq_zero`). Both parts commute
+`TauCeti.IsComplexAntilinear.complexLinearPartContinuousLinearMap_eq_zero`), so a map of the
+first kind is its own complex-linear part
+(`TauCeti.IsComplexLinear.complexLinearPartContinuousLinearMap_eq`). Both parts commute
 with composition, on either side, with a map that is complex linear for the structures there
 (`TauCeti.IsComplexLinear.complexLinearPartContinuousLinearMap_comp`,
 `TauCeti.IsComplexLinear.complexAntilinearPartContinuousLinearMap_comp` and their `_comp_right`
@@ -88,14 +90,18 @@ as real-linear maps, the two parts for `Complex.smulIEquiv W` are Tau Ceti's alg
 `TauCeti.toLinearMap_complexAntilinearPartContinuousLinearMap_smulIEquiv_apply`), and each
 vanishes on the maps of the other kind for that structure
 (`TauCeti.IsComplexLinear.complexAntilinearPartContinuousLinearMap_smulIEquiv_eq_zero`,
-`TauCeti.IsComplexAntilinear.complexLinearPartContinuousLinearMap_smulIEquiv_eq_zero`).
+`TauCeti.IsComplexAntilinear.complexLinearPartContinuousLinearMap_smulIEquiv_eq_zero`), so a
+complex-linear map for that structure is its own complex-linear part
+(`TauCeti.IsComplexLinear.complexLinearPartContinuousLinearMap_smulIEquiv_eq`).
 When `J` squares to `-1`, the complex-linear part `A` of an operator for `J` and `i` then
 satisfies `A ∘L J = i • A`
 (`TauCeti.complexLinearPartContinuousLinearMap_smulIEquiv_comp_eq_I_smul`).
 With this `J'`, both parts have closed formulas: `½ (F - i • F ∘L J)` for the linear one and
 `½ (F + i • F ∘L J)` for the antilinear one
 (`TauCeti.complexLinearPartContinuousLinearMap_smulIEquiv_eq`,
-`TauCeti.complexAntilinearPartContinuousLinearMap_smulIEquiv_eq`).
+`TauCeti.complexAntilinearPartContinuousLinearMap_smulIEquiv_eq`), and both commute with
+complex scalars (`TauCeti.complexLinearPartContinuousLinearMap_smulIEquiv_complex_smul`,
+`TauCeti.complexAntilinearPartContinuousLinearMap_smulIEquiv_complex_smul`).
 For multiplication by `i` on complex normed spaces,
 `TauCeti.complexAntilinearPartContinuousLinearMap` is Tau Ceti's
 `ContinuousLinearMap.complexAntilinearPartL`
@@ -505,6 +511,15 @@ theorem IsComplexLinear.complexAntilinearPartContinuousLinearMap_eq_zero {J : V 
         (mul_self_map_of_mul_self_eq_neg_one ContinuousLinearMap.toLinearMapRingHom hJ'),
       ContinuousLinearMap.toLinearMap_zero]
 
+/-- A map that is complex linear for `J` and `J'` is its own continuous complex-linear part,
+when `J'` squares to `-1`. -/
+theorem IsComplexLinear.complexLinearPartContinuousLinearMap_eq {J : V →L[ℝ] V}
+    {J' : W →L[ℝ] W} {F : V →L[ℝ] W}
+    (h : IsComplexLinear (J : V →ₗ[ℝ] V) (J' : W →ₗ[ℝ] W) (F : V →ₗ[ℝ] W))
+    (hJ' : J' ∘L J' = -1) : complexLinearPartContinuousLinearMap J J' F = F := by
+  simpa [h.complexAntilinearPartContinuousLinearMap_eq_zero hJ'] using
+    complexLinearPartContinuousLinearMap_add_complexAntilinearPartContinuousLinearMap_apply J J' F
+
 /-- A map that is complex antilinear for `J` and `J'` has zero continuous complex-linear part,
 when `J'` squares to `-1`. -/
 theorem IsComplexAntilinear.complexLinearPartContinuousLinearMap_eq_zero {J : V →L[ℝ] V}
@@ -666,6 +681,18 @@ theorem IsComplexLinear.complexAntilinearPartContinuousLinearMap_smulIEquiv_eq_z
   rw [← Complex.toLinearMap_smulIEquiv_eq_ofComplexModule] at h
   exact h.complexAntilinearPartContinuousLinearMap_eq_zero (Complex.smulIEquiv_comp_smulIEquiv W)
 
+/-- A map that is complex linear for `J` and the almost complex structure
+`TauCeti.AlmostComplexStructure.ofComplexModule W` of a complex normed space `W` is its own
+continuous complex-linear part for `J` and multiplication by `i`, `Complex.smulIEquiv W`. -/
+theorem IsComplexLinear.complexLinearPartContinuousLinearMap_smulIEquiv_eq
+    {J : V →L[ℝ] V} {F : V →L[ℝ] W}
+    (h : IsComplexLinear (J : V →ₗ[ℝ] V) (AlmostComplexStructure.ofComplexModule W).toLinearMap
+      (F : V →ₗ[ℝ] W)) :
+    complexLinearPartContinuousLinearMap J (Complex.smulIEquiv W : W →L[ℝ] W) F = F := by
+  simpa [h.complexAntilinearPartContinuousLinearMap_smulIEquiv_eq_zero] using
+    complexLinearPartContinuousLinearMap_add_complexAntilinearPartContinuousLinearMap_apply J
+      (Complex.smulIEquiv W : W →L[ℝ] W) F
+
 /-- A map that is complex antilinear for `J` and the almost complex structure
 `TauCeti.AlmostComplexStructure.ofComplexModule W` of a complex normed space `W` has zero
 continuous complex-linear part for `J` and multiplication by `i`, `Complex.smulIEquiv W`. -/
@@ -735,6 +762,28 @@ theorem complexAntilinearPartContinuousLinearMap_smulIEquiv_eq (J : V →L[ℝ] 
       (2⁻¹ : ℝ) • (F + Complex.I • F ∘L J) := by
   ext v
   simp [complexAntilinearPart_apply, Complex.smulIEquiv_apply]
+
+/-- For multiplication by `i` on a complex normed space `W`, the continuous complex-linear
+part for `J` commutes with complex scalars: the part of `c • F` is `c •` the part of `F`. -/
+@[simp]
+theorem complexLinearPartContinuousLinearMap_smulIEquiv_complex_smul (J : V →L[ℝ] V) (c : ℂ)
+    (F : V →L[ℝ] W) :
+    complexLinearPartContinuousLinearMap J (Complex.smulIEquiv W : W →L[ℝ] W) (c • F) =
+      c • complexLinearPartContinuousLinearMap J (Complex.smulIEquiv W : W →L[ℝ] W) F := by
+  rw [complexLinearPartContinuousLinearMap_smulIEquiv_eq,
+    complexLinearPartContinuousLinearMap_smulIEquiv_eq, ContinuousLinearMap.smul_comp,
+    smul_comm Complex.I c (F ∘L J), ← smul_sub, smul_comm (2⁻¹ : ℝ) c]
+
+/-- For multiplication by `i` on a complex normed space `W`, the continuous complex-antilinear
+part for `J` commutes with complex scalars: the part of `c • F` is `c •` the part of `F`. -/
+@[simp]
+theorem complexAntilinearPartContinuousLinearMap_smulIEquiv_complex_smul (J : V →L[ℝ] V)
+    (c : ℂ) (F : V →L[ℝ] W) :
+    complexAntilinearPartContinuousLinearMap J (Complex.smulIEquiv W : W →L[ℝ] W) (c • F) =
+      c • complexAntilinearPartContinuousLinearMap J (Complex.smulIEquiv W : W →L[ℝ] W) F := by
+  rw [complexAntilinearPartContinuousLinearMap_smulIEquiv_eq,
+    complexAntilinearPartContinuousLinearMap_smulIEquiv_eq, ContinuousLinearMap.smul_comp,
+    smul_comm Complex.I c (F ∘L J), ← smul_add, smul_comm (2⁻¹ : ℝ) c]
 
 end SmulI
 

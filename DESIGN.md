@@ -1876,12 +1876,14 @@ it into issues; the overview fixes its folders and its dependencies.
     conventions agree with *Standard model*.
   - *The circle bundle of a Hermitian line bundle*
     (`Hermitian/CircleBundle.lean`). With the fibre norm of `g` (the local
-    `RiemannianBundle V` of `g.toRiemannianMetric`), the circle bundle is the
-    subtype `{p : TotalSpace F V // ‖p.snd‖ = 1}`, used throughout: it is
-    the type on which Tau Ceti's `sphereBundleChartedSpace` and
-    `isManifold_sphereBundle` (`Riemannian/Sphere.lean`, radius `1`) put the
-    smooth structure. Tau Ceti's set `TauCeti.sphereBundle F V` has the same
-    membership condition (`TauCeti.mem_sphereBundle`, by `Iff.rfl`), and a
+    `RiemannianBundle V` of `g.toRiemannianMetric`), the circle bundle is
+    `Bundle.UnitVectors F V`, the subtype
+    `{p : TotalSpace F V // ‖p.snd‖ = 1}` as a type of its own, used
+    throughout, with the smooth structure that Tau Ceti's
+    `sphereBundleChartedSpace` and `isManifold_sphereBundle`
+    (`Riemannian/Sphere.lean`, radius `1`) give it. Tau Ceti's set
+    `TauCeti.sphereBundle F V` has the same membership condition
+    (`TauCeti.mem_sphereBundle`, by `Iff.rfl`), and a
     lemma of `Topology/VectorBundle/SphereBundle/` is used through the
     homeomorphism `Homeomorph.setCongr` that this gives; no second circle
     bundle type is introduced. Its principal-bundle form is Tau Ceti's
@@ -2058,9 +2060,9 @@ complete target and a function on the whole half-space.
   `TauCeti.Diffeotopy.velocity`), with
   `Geometry/Manifold/Instances/Icc.lean` (the unit time field `∂ₜ` of a
   cylinder, and derivatives on intervals), `Geometry/Manifold/MFDeriv/Prod.lean` (the
-  derivative of a map on a product on `(v, 0)` is a partial derivative;
-  on `(0, w)` it is Tau Ceti's
-  `MDifferentiableAt.mfderiv_uncurry_apply_zero_mk`),
+  derivative of a map on a product on `(v, 0)` or on `(0, w)` is a partial
+  derivative: `MDifferentiableAt.mfderiv_apply_mk_zero` and
+  `MDifferentiableAt.mfderiv_apply_zero_mk`),
   `Geometry/Diffeomorphism/Diffeotopy/Basic.lean` (facts about diffeotopies
   of any smoothness, used by `Flux/Hamiltonian.lean`),
   `Geometry/Symplectic/Hamiltonian/SymplecticIsotopy.lean`
@@ -3523,8 +3525,7 @@ Differential topology and complex analysis only; it waits for no part of
   trivialization over the 1-skeleton is in `OneSkeleton.lean`.
 - **Builds on:** *Coupling forms*, *Flux homomorphism*, *Symplectic
   fibrations*, *Parallel transport*, *Compatible symplectic forms* (only
-  `Thurston.lean`); Tau Ceti (singular homology; smooth triangulations,
-  `Geometry/Manifold/SmoothTriangulation/`, only in `OneSkeleton.lean`).
+  `Thurston.lean`); Tau Ceti (singular homology).
 - **Milestones:** *Characterization of Hamiltonian fibrations*, in the
   corrected form with the torsion condition, as the page states it.
 - **The design file decides:** the meaning of a symplectic trivialization

@@ -6,18 +6,23 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Symplectic.Lefschetz.Transversality.Derivative.Basic
+public import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.RescaledDist
 public import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.Basic
 public import SymplecticGeometry.Geometry.Symplectic.Lefschetz.Transversality.Pair.Basic
 import SymplecticGeometry.Topology.VectorBundle.ZeroSet
 import TauCeti.Analysis.Calculus.ContDiff.Differentiable
 import SymplecticGeometry.Analysis.Calculus.MeanValue
+import SymplecticGeometry.Analysis.Normed.Operator.SmulRight
 import SymplecticGeometry.Analysis.SpecialFunctions.Pow.Asymptotics
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.CovariantDerivative.Complex
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.CauchyRiemann.OneZeroPart
 import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.ChartChange
+import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.RescaledChart.Distance
 import TauCeti.Analysis.SpecialFunctions.Pow.Real
 import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.ModelDbar
 import SymplecticGeometry.Analysis.Calculus.InverseFunctionTheorem.ZeroInBall
+import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.SeparatedNet
+import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.ZeroDistance
 
 /-!
 # Critical points of the pencil quotient
@@ -29,7 +34,9 @@ is not small and its first component carries a fixed share of its norm, shows th
 dominates `∂̄` where the pair is small and uniformly transverse, and proves estimates on the
 reading `u = D.quotientDelReading k y (s k)` of `∂` of the quotient in the chart centred at a
 point `y` where `∂̄` dominates, from which `∂` of the quotient has a unique zero in that chart
-near `y`: the counterparts for the pencil quotient of the results of
+near `y`. It deduces that, where the first component carries a fixed share of the norm, the
+zeros of `∂` of the quotient are uniformly separated and finite in number, and come close to
+every point where `∂̄` dominates: the counterparts for the pencil quotient of the results of
 `Weinstein/Complement/Transversality/Zeros.lean` for a single section.
 
 ## Main results
@@ -43,11 +50,23 @@ near `y`: the counterparts for the pencil quotient of the results of
   the same hypotheses, with `q` the reading of the pencil quotient in the chart centred at `y`,
   the derivative at `0` of the `∂̄` of `q` on the chart has norm at most `C * k ^ (-1/2)`, and
   that of `q` norm at most `C`.
+* `SymplecticGeometry.norm_dbarFunction_pencilQuotient_lt_norm_delFunction`: at a single point
+  `y` and a single `k`, with `(s y).1 ≠ 0`, `‖s y‖ ≤ 2 * ‖(s y).1‖` and both components of
+  the pair differentiable at `y`, if the `(1,0)`-parts of the pair have a right inverse of
+  rescaled norm at most `η⁻¹` and the rescaled `(0,1)`-parts of both components are below
+  `η / 3`, then, for the pencil quotient `f`, `‖∂̄f y‖ < ‖∂f y‖`. It is the case `κ = 1` of
+  `norm_dbarFunction_pencilQuotient_lt_mul_norm_delFunction`, which compares `‖∂̄f y‖` with
+  `κ * ‖∂f y‖`. Both rest on the Leibniz rule `powerConnection_snd_eq` for `s¹ = f • s⁰`, the
+  lower bound `one_le_norm_delFunction_mul` on `∂f` and the upper bound
+  `ContinuousLinearMap.norm_mul_norm_le_of_eq_smul_add_smulRight` on `∂̄f`.
 * `SymplecticGeometry.IsUniformlyTransversePair.eventually_norm_zeroOnePart_lt_norm_oneZeroPart`:
   if the pair is moreover uniformly transverse with constant `η > 0`, then for every `κ > 0` and
   `k` large, at every point `y` with `‖s k y‖ < η`, `(s k y).1 ≠ 0` and
   `‖s k y‖ ≤ 2 * ‖(s k y).1‖`, `‖∂̄f y‖ < κ * ‖∂f y‖` for the pencil quotient `f`. Taking
   `κ ≤ 1`, `f` has no critical point there.
+  `IsUniformlyTransversePair.eventually_le_norm_of_mul_norm_oneZeroPart_le` is its
+  contrapositive: where moreover `κ * ‖∂f y‖ ≤ ‖∂̄f y‖`, for instance where `∂f y = 0`,
+  `η ≤ ‖s k y‖`.
 * `IsAsymptoticallyHolomorphic.exists_norm_quotientDelReading_zero_le`:
   there is `C` such that for `k` large, at every `y` with `η / 2 ≤ ‖s k y‖ ≤ 2 * ‖(s k y).1‖`
   and every `κ > 0` with `κ * ‖∂f y‖ ≤ ‖∂̄f y‖`, `‖u 0‖ ≤ κ⁻¹ * C * k ^ (-1/2)`: by
@@ -84,14 +103,46 @@ near `y`: the counterparts for the pencil quotient of the results of
   `η' / 2 * ‖v‖ ≤ ‖fderiv ℝ u 0 v‖`, since the antilinear part is `O(k^(-1/2))`
   (`TauCeti.sub_mul_norm_le_norm_apply_of_complexLinearPartContinuousLinearMap`).
 * `IsUniformlyTransverseQuotientDel.exists_eventually_delFunction_chart_symm_eq_zero`: the
-  quantitative inverse function theorem
-  (`SymplecticGeometry.exists_pos_forall_exists_mem_closedBall_eq_zero_of_finrank_eq`) applied
-  with the lower bound and the Lipschitz estimate. There is `r > 0` such that for `k` large, at
-  every `y` with `η ≤ ‖s k y‖ ≤ 2 * ‖(s k y).1‖` where `κ * ‖∂f y‖ ≤ ‖∂̄f y‖` and
+  quantitative inverse function theorem, applied with the lower bound and the Lipschitz estimate
+  in the form
+  `SymplecticGeometry.exists_pos_forall_exists_mem_closedBall_of_eq_zero_iff_of_finrank_eq`.
+  There is `r > 0` such that for `k` large, at every `y` with `η ≤ ‖s k y‖ ≤ 2 * ‖(s k y).1‖`
+  where `κ * ‖∂f y‖ ≤ ‖∂̄f y‖` and
   `‖u 0‖ ≤ η' / 2 * r / 2`, `∂f` vanishes at the image under the inverse chart of a unique point
   `z` of the closed ball of radius `r`, with `‖z‖ ≤ 2 * (η' / 2)⁻¹ * ‖u 0‖`;
   `quotientDelReading_eq_zero_iff` carries the zeros of `u` to those of `∂f`. This follows the
   proof of `IsUniformlyTransverseDel.exists_eventually_oneZeroPart_chart_symm_eq_zero`.
+* `IsUniformlyTransverseQuotientDel.exists_eventually_le_rescaledDist_of_delFunction_eq_zero`,
+  `IsUniformlyTransverseQuotientDel.eventually_finite_setOf_delFunction_eq_zero` and
+  `IsUniformlyTransverseQuotientDel.eventually_exists_rescaledDist_lt_of_le_norm_zeroOnePart`:
+  on a closed manifold, if the pair is uniformly transverse with constant `η`, and in the sense
+  of `∂` of the pencil quotient with constants `η` and `η'`,
+  then let `Δ k` be the set of `a` with `(s k a).1 ≠ 0`, `‖s k a‖ ≤ 2 * ‖(s k a).1‖` and
+  `∂f a = 0`. There is `ρ₁ > 0` such that for `k` large each point of `Δ k` is at
+  `rescaledDist I k` at least `2 * ρ₁` from every other zero of `∂f`, so that `Δ k` is finite
+  (`finite_of_le_rescaledDist`, for `M` preconnected); and for every `κ > 0`, `ρ > 0` and `k`
+  large, every `y` with `(s k y).1 ≠ 0`, `‖(s k y).2‖ ≤ ‖(s k y).1‖` and
+  `κ * ‖∂f y‖ ≤ ‖∂̄f y‖` is at `rescaledDist I k` less than `ρ` from a point of `Δ k`. The
+  separation applies the uniqueness of the zero in the chart centred at a point of `Δ k`, where
+  `η ≤ ‖s k a‖` by the contrapositive above, and
+  `exists_eventually_le_rescaledDist_of_chart_symm_mem`; the covering takes the zero in the
+  chart centred at `y`, read at a point `z` so close to `0` that its image lies in `Δ k`, and
+  applies `eventually_exists_rescaledDist_lt_of_exists_chart_symm_mem`.
+  These follow the proofs of
+  `IsUniformlyTransverseDel.exists_eventually_le_rescaledDist_of_oneZeroPart_eq_zero` and
+  `IsUniformlyTransverseDel.eventually_exists_rescaledDist_lt_of_le_norm_zeroOnePart`.
+  That the image lies in `Δ k` is
+  `IsAsymptoticallyHolomorphic.exists_eventually_norm_le_two_mul_norm_fst_chart_symm`: near a
+  centre where `η ≤ ‖s k y‖` and the first component dominates, it keeps at least half of the
+  norm, since by `exists_eventually_abs_norm_chart_symm_sub_norm_le` the norm of each component
+  moves at most linearly in the chart.
+* `IsUniformlyTransverseQuotientDel.exists_rescaledDist_lt_of_le_norm_zeroOnePart`: the
+  combination of the three results above with what holds at each point `a` of `Δ k`. Since
+  `∂f a = 0`, `∂̄` dominates there with `κ = 1`, so `η ≤ ‖s k a‖` by the contrapositive above,
+  `exists_eventually_le_rescaledDist_of_le_norm_prod` keeps `a` at a fixed rescaled distance from
+  the zeros of `s k`, and the two lower bounds on the derivative of the reading of `∂f` hold
+  at `a`. It has the form of
+  `IsUniformlyTransverseDel.exists_rescaledDist_lt_of_le_norm_zeroOnePart`.
 
 ## Proof of the bound
 
@@ -140,6 +191,8 @@ so for `k` large `(2π k)^(-1/2) ‖∂̄f‖ ‖s⁰(y)‖ < κ η`.
 
 * [S. K. Donaldson, *Lefschetz pencils on symplectic manifolds*][Donaldson1999]
 * [D. Auroux, *Asymptotically holomorphic families of symplectic submanifolds*][Auroux1997]
+* [D. McDuff and D. Salamon, *Introduction to Symplectic Topology*, 3rd ed.][McDuffSalamon2017],
+  Section 7.4
 * [E. Giroux, *Remarks on Donaldson's symplectic submanifolds*][Giroux2017], Section B
 -/
 
@@ -343,17 +396,16 @@ variable {E H M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
   {σ : SmoothTwoForm I M} {J : SmoothAlmostComplexStructure I M}
   {α : SmoothForm (I.prod (𝓡 1)) (ManifoldTotalSpace Circle P) ℝ 1} {k₀ : ℕ} {ρ₀ : ℝ}
 
-/-- Step of the proof of
-`SymplecticGeometry.IsUniformlyTransversePair.eventually_norm_zeroOnePart_lt_norm_oneZeroPart`:
-where the first component of the pair `s` does not vanish, both components and the pencil
-quotient `f` are differentiable at `y`, `D_k s¹ = f(y) • D_k s⁰ + df_y ⊗ s⁰(y)` at `y`. -/
-private theorem powerConnection_snd_eq {k : ℕ} {s : Π y, PowerBundle P k y × PowerBundle P k y}
+/-- **The Leibniz rule for the pencil quotient.** Where the first component of the pair `s` does
+not vanish and both components are differentiable at `y`, the pencil quotient `f`
+satisfies `D_k s¹ = f(y) • D_k s⁰ + df_y ⊗ s⁰(y)` at `y`: near `y`, `s¹ = f • s⁰`. -/
+theorem powerConnection_snd_eq {k : ℕ} {s : Π y, PowerBundle P k y × PowerBundle P k y}
     {y : M}
     (hd₀ : MDifferentiableAt I (I.prod 𝓘(ℝ, PowerModel k))
       (fun y' ↦ TotalSpace.mk' (PowerModel k) y' (s y').1) y)
     (hd₁ : MDifferentiableAt I (I.prod 𝓘(ℝ, PowerModel k))
       (fun y' ↦ TotalSpace.mk' (PowerModel k) y' (s y').2) y)
-    (hf : MDifferentiableAt I 𝓘(ℝ, ℂ) (pencilQuotient k s) y) (hne : (s y).1 ≠ 0) :
+    (hne : (s y).1 ≠ 0) :
     powerConnection α k (fun y' ↦ (s y').2) y =
       pencilQuotient k s y • powerConnection α k (fun y' ↦ (s y').1) y +
         (mvfderiv I (pencilQuotient k s) y).smulRight (s y).1 := by
@@ -368,17 +420,17 @@ private theorem powerConnection_snd_eq {k : ℕ} {s : Π y, PowerBundle P k y ×
     hd₁.congr_of_eventuallyEq
       (hev.mono fun y' h ↦ congrArg (TotalSpace.mk' (PowerModel k) y') h.symm)
   have hcov := (powerConnection α k).isCovariantDerivativeOnUniv
-  rw [← hcov.leibniz_complex (isComplexLinearOperator_powerConnection α k) hd₀ hf]
+  rw [← hcov.leibniz_complex (isComplexLinearOperator_powerConnection α k) hd₀
+    (mdifferentiableAt_pencilQuotient hd₀ hd₁ hne)]
   exact hcov.congr_of_eventuallyEq hd₁ hd Filter.univ_mem hev
 
 variable [RiemannianBundle (fun x : M ↦ TangentSpace I x)]
 
-/-- Step of the proof of
-`SymplecticGeometry.IsUniformlyTransversePair.eventually_norm_zeroOnePart_lt_norm_oneZeroPart`:
-if `g` is a right inverse of the `(1,0)`-parts of the derivatives of the pair `s` at `y`, and
+/-- **A right inverse of the `(1,0)`-parts bounds `∂` of the pencil quotient below.** If `g` is a
+right inverse of the `(1,0)`-parts of the derivatives of the pair `s` at `y`, and
 `∂s¹ = f(y) • ∂s⁰ + ∂f ⊗ s⁰(y)` there for the pencil quotient `f`, with `s⁰(y) ≠ 0`, then
-`1 ≤ ‖∂f‖ ‖g‖ ‖s⁰(y)‖`: the vector `g (0, s⁰(y))` is one on which `∂f` takes the value `1`. -/
-private theorem one_le_norm_delFunction_mul {k : ℕ}
+`1 ≤ ‖∂f‖ ‖g‖ ‖s⁰(y)‖`: `∂f` takes the value `1` on the vector `g (0, s⁰(y))`. -/
+theorem one_le_norm_delFunction_mul {k : ℕ}
     {s : Π y, PowerBundle P k y × PowerBundle P k y} {y : M} (hne : (s y).1 ≠ 0)
     (hdel : J.oneZeroPart (powerConnection α k (fun y' ↦ (s y').2) y) =
       pencilQuotient k s y • J.oneZeroPart (powerConnection α k (fun y' ↦ (s y').1) y) +
@@ -399,6 +451,99 @@ private theorem one_le_norm_delFunction_mul {k : ℕ}
   calc (1 : ℝ) = ‖J.delFunction (pencilQuotient k s) y (g w)‖ := by rw [hone, norm_one]
     _ ≤ ‖J.delFunction (pencilQuotient k s) y‖ * (‖g‖ * ‖(s y).1‖) :=
         (J.delFunction _ y).le_opNorm_of_le (by rw [← hnw]; exact g.le_opNorm w)
+
+/-- **`∂` of the pencil quotient dominates `∂̄` at a point, up to a factor.** Let `s` be a pair
+of sections of `PowerBundle P k` and `y` a point with `(s y).1 ≠ 0` and
+`‖s y‖ ≤ 2 * ‖(s y).1‖`, where both components are differentiable, and `f` the pencil
+quotient. Write `c = (2π k)^(-1/2)`. If the `(1,0)`-parts of the derivatives of the pair at
+`y` have a right inverse `g` with `‖g‖ ≤ c * η⁻¹`, and the rescaled `(0,1)`-parts of the
+derivatives of the components satisfy `c * ‖∂̄s¹‖ + 2 * (c * ‖∂̄s⁰‖) < κ * η`, then
+`‖∂̄f y‖ < κ * ‖∂f y‖`. -/
+theorem norm_dbarFunction_pencilQuotient_lt_mul_norm_delFunction {k : ℕ}
+    {s : Π y, PowerBundle P k y × PowerBundle P k y} {y : M} {η κ : ℝ}
+    (hne : (s y).1 ≠ 0) (hy : ‖s y‖ ≤ 2 * ‖(s y).1‖)
+    (hd₀ : MDifferentiableAt I (I.prod 𝓘(ℝ, PowerModel k))
+      (fun y' ↦ TotalSpace.mk' (PowerModel k) y' (s y').1) y)
+    (hd₁ : MDifferentiableAt I (I.prod 𝓘(ℝ, PowerModel k))
+      (fun y' ↦ TotalSpace.mk' (PowerModel k) y' (s y').2) y)
+    {g : PowerBundle P k y × PowerBundle P k y →L[ℝ] TangentSpace I y}
+    (hg : pairOneZeroPart J α k s y ∘L g = ContinuousLinearMap.id ℝ _)
+    (hgn : ‖g‖ ≤ (2 * Real.pi * k) ^ (-1 / 2 : ℝ) * η⁻¹)
+    (hsum : (2 * Real.pi * k) ^ (-1 / 2 : ℝ) *
+          ‖J.zeroOnePart (powerConnection α k (fun y' ↦ (s y').2) y)‖ +
+        2 * ((2 * Real.pi * k) ^ (-1 / 2 : ℝ) *
+          ‖J.zeroOnePart (powerConnection α k (fun y' ↦ (s y').1) y)‖) < κ * η) :
+    ‖J.dbarFunction (pencilQuotient k s) y‖ < κ * ‖J.delFunction (pencilQuotient k s) y‖ := by
+  set f := pencilQuotient k s
+  set s₀ : Π y, PowerBundle P k y := fun y ↦ (s y).1
+  set s₁ : Π y, PowerBundle P k y := fun y ↦ (s y).2
+  set c := (2 * Real.pi * k) ^ (-1 / 2 : ℝ)
+  have hs₀y : 0 < ‖s₀ y‖ := norm_pos_iff.2 hne
+  -- The Leibniz rule splits the `(1,0)`- and `(0,1)`-parts of `D_k s¹` at `y`.
+  have hfs := powerConnection_snd_eq (α := α) hd₀ hd₁ hne
+  have hdel : J.oneZeroPart (powerConnection α k s₁ y) =
+      f y • J.oneZeroPart (powerConnection α k s₀ y) + (J.delFunction f y).smulRight (s₀ y) := by
+    rw [hfs, J.oneZeroPart_add, J.oneZeroPart_complex_smul, J.oneZeroPart_mvfderiv_smulRight]
+  have hdbar : J.zeroOnePart (powerConnection α k s₁ y) =
+      f y • J.zeroOnePart (powerConnection α k s₀ y) + (J.dbarFunction f y).smulRight (s₀ y) := by
+    rw [hfs, J.zeroOnePart_add, J.zeroOnePart_complex_smul, J.zeroOnePart_mvfderiv_smulRight]
+  -- The right inverse bounds `∂f` below: `1 ≤ ‖∂f‖ c η⁻¹ ‖s⁰ y‖`, so `c > 0` and `η > 0`.
+  have hlow : 1 ≤ ‖J.delFunction f y‖ * (c * η⁻¹ * ‖s₀ y‖) :=
+    (one_le_norm_delFunction_mul hne hdel hg).trans (by gcongr)
+  have hc₀ : 0 ≤ c := Real.rpow_nonneg (by positivity) _
+  have hcη : 0 < c * η⁻¹ := by
+    by_contra h
+    have : ‖J.delFunction f y‖ * (c * η⁻¹ * ‖s₀ y‖) ≤ 0 :=
+      mul_nonpos_of_nonneg_of_nonpos (by positivity)
+        (mul_nonpos_of_nonpos_of_nonneg (not_lt.1 h) hs₀y.le)
+    linarith
+  have hc : 0 < c := lt_of_le_of_ne hc₀ fun h ↦ by simp [← h] at hcη
+  have hη : 0 < η := inv_pos.1 (pos_of_mul_pos_right hcη hc₀)
+  -- The `(0,1)`-parts of the components bound `∂̄f` above: `c ‖∂̄f‖ ‖s⁰ y‖ < κ η`, as
+  -- `‖f y‖ ≤ 2`.
+  have hf2 : ‖f y‖ ≤ 2 := norm_pencilQuotient_le ((norm_snd_le (s y)).trans hy) hne
+  have hupc : c * (‖J.dbarFunction f y‖ * ‖s₀ y‖) < κ * η := by
+    refine lt_of_le_of_lt ?_ hsum
+    calc c * (‖J.dbarFunction f y‖ * ‖s₀ y‖)
+        ≤ c * (‖J.zeroOnePart (powerConnection α k s₁ y)‖ +
+          2 * ‖J.zeroOnePart (powerConnection α k s₀ y)‖) := by
+          gcongr
+          exact (ContinuousLinearMap.norm_mul_norm_le_of_eq_smul_add_smulRight hdbar).trans
+            (by gcongr)
+      _ = _ := by ring
+  have hκη : 0 ≤ κ * η := (by positivity : 0 ≤ c * (‖J.dbarFunction f y‖ * ‖s₀ y‖)).trans hupc.le
+  -- Combining the two bounds.
+  have hkey : (c * ‖s₀ y‖) * ‖J.dbarFunction f y‖ <
+      (c * ‖s₀ y‖) * (κ * ‖J.delFunction f y‖) := by
+    calc (c * ‖s₀ y‖) * ‖J.dbarFunction f y‖ = c * (‖J.dbarFunction f y‖ * ‖s₀ y‖) := by ring
+      _ < κ * η := hupc
+      _ ≤ κ * η * (‖J.delFunction f y‖ * (c * η⁻¹ * ‖s₀ y‖)) := by nlinarith
+      _ = (c * ‖s₀ y‖) * (κ * ‖J.delFunction f y‖) := by field_simp
+  exact lt_of_mul_lt_mul_left hkey (by positivity)
+
+/-- **`∂` of the pencil quotient dominates `∂̄` at a point.** Let `s` be a pair of sections of
+`PowerBundle P k` and `y` a point with `(s y).1 ≠ 0` and `‖s y‖ ≤ 2 * ‖(s y).1‖`, where both
+components are differentiable, and `f` the pencil quotient. Write `c = (2π k)^(-1/2)`. If the
+`(1,0)`-parts of the derivatives of the pair at `y` have a right inverse `g` with
+`‖g‖ ≤ c * η⁻¹`, and the rescaled `(0,1)`-parts `c * ‖∂̄sⁱ‖` of the derivatives of both
+components are less than `η / 3`, then `‖∂̄f y‖ < ‖∂f y‖`. -/
+theorem norm_dbarFunction_pencilQuotient_lt_norm_delFunction {k : ℕ}
+    {s : Π y, PowerBundle P k y × PowerBundle P k y} {y : M} {η : ℝ}
+    (hne : (s y).1 ≠ 0) (hy : ‖s y‖ ≤ 2 * ‖(s y).1‖)
+    (hd₀ : MDifferentiableAt I (I.prod 𝓘(ℝ, PowerModel k))
+      (fun y' ↦ TotalSpace.mk' (PowerModel k) y' (s y').1) y)
+    (hd₁ : MDifferentiableAt I (I.prod 𝓘(ℝ, PowerModel k))
+      (fun y' ↦ TotalSpace.mk' (PowerModel k) y' (s y').2) y)
+    {g : PowerBundle P k y × PowerBundle P k y →L[ℝ] TangentSpace I y}
+    (hg : pairOneZeroPart J α k s y ∘L g = ContinuousLinearMap.id ℝ _)
+    (hgn : ‖g‖ ≤ (2 * Real.pi * k) ^ (-1 / 2 : ℝ) * η⁻¹)
+    (h₀ : (2 * Real.pi * k) ^ (-1 / 2 : ℝ) *
+      ‖J.zeroOnePart (powerConnection α k (fun y' ↦ (s y').1) y)‖ < η / 3)
+    (h₁ : (2 * Real.pi * k) ^ (-1 / 2 : ℝ) *
+      ‖J.zeroOnePart (powerConnection α k (fun y' ↦ (s y').2) y)‖ < η / 3) :
+    ‖J.dbarFunction (pencilQuotient k s) y‖ < ‖J.delFunction (pencilQuotient k s) y‖ := by
+  simpa using norm_dbarFunction_pencilQuotient_lt_mul_norm_delFunction (κ := 1) hne hy hd₀ hd₁ hg
+    hgn (by linarith)
 
 variable [FiniteDimensional ℝ E] [CompactSpace M]
   [IsContinuousRiemannianBundle E (fun x : M ↦ TangentSpace I x)]
@@ -424,78 +569,37 @@ theorem IsUniformlyTransversePair.eventually_norm_zeroOnePart_lt_norm_oneZeroPar
   obtain ⟨C₀, hC₀⟩ := D.exists_rpow_mul_norm_zeroOnePart_powerConnection_le hJ hα hρ₀ hs₀
   obtain ⟨C₁, hC₁⟩ := D.exists_rpow_mul_norm_zeroOnePart_powerConnection_le hJ hα hρ₀ hs₁
   filter_upwards [isUniformlyTransversePair_def.1 ht, hC₀, hC₁,
-    hs₀.eventually_contMDiff D hρ₀, hs₁.eventually_contMDiff D hρ₀,
-    ((D.isAsymptoticallyHolomorphic_def _).1 hs₀).1,
-    ((D.isAsymptoticallyHolomorphic_def _).1 hs₁).1,
-    Filter.eventually_ge_atTop k₀, Filter.eventually_ne_atTop 0,
+    hs₀.eventually_contMDiff D hρ₀, hs₁.eventually_contMDiff D hρ₀, Filter.eventually_ne_atTop 0,
     Real.eventually_mul_rpow_neg_half_lt (C₁ + 2 * C₀) (mul_pos hκ hη)]
-    with k hk hk₀ hk₁ hc₀ hc₁ hr₀ hr₁ hkk hk0 hsmall y hy hne hy₁
-  set f := pencilQuotient k (s k)
-  set s₀ : Π y, PowerBundle P k y := fun y ↦ (s k y).1
-  set s₁ : Π y, PowerBundle P k y := fun y ↦ (s k y).2
-  set c := (2 * Real.pi * k) ^ (-1 / 2 : ℝ)
-  have hc : 0 < c := by
-    have : (0 : ℝ) < k := by exact_mod_cast Nat.pos_of_ne_zero hk0
-    positivity
-  have hs₀y : 0 < ‖s₀ y‖ := norm_pos_iff.2 hne
-  -- The Leibniz rule splits the `(1,0)`- and `(0,1)`-parts of `D_k s¹` at `y`.
-  have hfs := powerConnection_snd_eq (α := α) ((hc₀ y).mdifferentiableAt (by simp))
-    ((hc₁ y).mdifferentiableAt (by simp))
-    (D.mdifferentiableAt_pencilQuotient hkk ((hr₀ y).1.differentiableAt (by simp))
-      ((hr₁ y).1.differentiableAt (by simp)) hne) hne
-  have hdel : J.oneZeroPart (powerConnection α k s₁ y) =
-      f y • J.oneZeroPart (powerConnection α k s₀ y) + (J.delFunction f y).smulRight (s₀ y) := by
-    rw [hfs, J.oneZeroPart_add, J.oneZeroPart_complex_smul, J.oneZeroPart_mvfderiv_smulRight]
-  have hdbar : J.zeroOnePart (powerConnection α k s₁ y) =
-      f y • J.zeroOnePart (powerConnection α k s₀ y) + (J.dbarFunction f y).smulRight (s₀ y) := by
-    rw [hfs, J.zeroOnePart_add, J.zeroOnePart_complex_smul, J.zeroOnePart_mvfderiv_smulRight]
-  -- Uniform transversality bounds `∂f` below: `1 ≤ ‖∂f‖ c η⁻¹ ‖s⁰ y‖`.
+    with k hk hk₀ hk₁ hc₀ hc₁ hk0 hsmall y hy hne hy₁
   obtain ⟨g, hg, hgn⟩ := (le_pairTransversalityQuantity_iff hk0 hη (s k) y).1 (hk y) hy
-  have hlow : 1 ≤ ‖J.delFunction f y‖ * (c * η⁻¹ * ‖s₀ y‖) :=
-    (one_le_norm_delFunction_mul hne hdel hg).trans (by gcongr)
-  -- Asymptotic holomorphy bounds `∂̄f` above: `c ‖∂̄f‖ ‖s⁰ y‖ < κ η`. First
-  -- `∂̄f ⊗ s⁰ y = ∂̄s¹ - f y • ∂̄s⁰` with `‖f y‖ ≤ 2` gives `‖∂̄f‖ ‖s⁰ y‖ ≤ ‖∂̄s¹‖ + 2 ‖∂̄s⁰‖`.
-  have hf2 : ‖f y‖ ≤ 2 := norm_pencilQuotient_le ((norm_snd_le (s k y)).trans hy₁) hne
-  have hup : ‖J.dbarFunction f y‖ * ‖s₀ y‖ ≤
-      ‖J.zeroOnePart (powerConnection α k s₁ y)‖ +
-        2 * ‖J.zeroOnePart (powerConnection α k s₀ y)‖ := by
-    rw [← le_div_iff₀ hs₀y]
-    refine ContinuousLinearMap.opNorm_le_bound _ (by positivity) fun v ↦ ?_
-    rw [div_mul_eq_mul_div, le_div_iff₀ hs₀y, ← norm_smul]
-    have hv : J.dbarFunction f y v • s₀ y = J.zeroOnePart (powerConnection α k s₁ y) v -
-        f y • J.zeroOnePart (powerConnection α k s₀ y) v := by
-      rw [hdbar, add_apply, smul_apply, ContinuousLinearMap.smulRight_apply]
-      abel
-    rw [hv]
-    refine (norm_sub_le _ _).trans ?_
-    rw [norm_smul]
-    have h₁ := (J.zeroOnePart (powerConnection α k s₁ y)).le_opNorm v
-    have h₀ := (J.zeroOnePart (powerConnection α k s₀ y)).le_opNorm v
-    have : ‖f y‖ * ‖J.zeroOnePart (powerConnection α k s₀ y) v‖ ≤
-        2 * (‖J.zeroOnePart (powerConnection α k s₀ y)‖ * ‖v‖) :=
-      mul_le_mul hf2 h₀ (norm_nonneg _) zero_le_two
-    linarith
-  -- Then the rescaled bounds on `∂̄sⁱ` and the choice of `k`.
-  have hupc : c * (‖J.dbarFunction f y‖ * ‖s₀ y‖) < κ * η := by
-    refine lt_of_le_of_lt ?_ hsmall
-    calc c * (‖J.dbarFunction f y‖ * ‖s₀ y‖)
-        ≤ c * (‖J.zeroOnePart (powerConnection α k s₁ y)‖ +
-          2 * ‖J.zeroOnePart (powerConnection α k s₀ y)‖) := by gcongr
-      _ ≤ C₁ * (k : ℝ) ^ (-1 / 2 : ℝ) + 2 * (C₀ * (k : ℝ) ^ (-1 / 2 : ℝ)) := by
-        have := hk₀ y
-        have := hk₁ y
-        linarith
-      _ = (C₁ + 2 * C₀) * (k : ℝ) ^ (-1 / 2 : ℝ) := by ring
-  -- Combining the two bounds.
-  have hkey : (c * ‖s₀ y‖) * ‖J.dbarFunction f y‖ <
-      (c * ‖s₀ y‖) * (κ * ‖J.delFunction f y‖) := by
-    calc (c * ‖s₀ y‖) * ‖J.dbarFunction f y‖ = c * (‖J.dbarFunction f y‖ * ‖s₀ y‖) := by ring
-      _ < κ * η := hupc
-      _ ≤ κ * η * (‖J.delFunction f y‖ * (c * η⁻¹ * ‖s₀ y‖)) := by
-        have : 0 ≤ κ * η := by positivity
-        nlinarith
-      _ = (c * ‖s₀ y‖) * (κ * ‖J.delFunction f y‖) := by field_simp
-  exact lt_of_mul_lt_mul_left hkey (by positivity)
+  refine norm_dbarFunction_pencilQuotient_lt_mul_norm_delFunction hne hy₁
+    ((hc₀ y).mdifferentiableAt (by simp)) ((hc₁ y).mdifferentiableAt (by simp)) hg hgn
+    (lt_of_le_of_lt ?_ hsmall)
+  have := hk₀ y
+  have := hk₁ y
+  linarith
+
+/-- **Where `∂̄` of the pencil quotient is not dominated, the pair is not small.** Under the
+hypotheses of `IsUniformlyTransversePair.eventually_norm_zeroOnePart_lt_norm_oneZeroPart`, for
+`k` large, every point `y` with `(s k y).1 ≠ 0`, `‖s k y‖ ≤ 2 * ‖(s k y).1‖` and
+`κ * ‖∂f y‖ ≤ ‖∂̄f y‖`, for the pencil quotient `f`, has `η ≤ ‖s k y‖`. This holds in
+particular at every point with these first two properties where `∂f` vanishes. -/
+theorem IsUniformlyTransversePair.eventually_le_norm_of_mul_norm_oneZeroPart_le
+    (D : RescaledUnitaryCharts P σ J α ι k₀ ρ₀) (hJ : σ.Compatible J)
+    (hα : IsCircleConnectionForm α) (hρ₀ : 0 < ρ₀) {η κ : ℝ} (hη : 0 < η) (hκ : 0 < κ)
+    {s : ∀ k : ℕ, Π y, PowerBundle P k y × PowerBundle P k y}
+    (hs₀ : D.IsAsymptoticallyHolomorphic (fun k y ↦ (s k y).1))
+    (hs₁ : D.IsAsymptoticallyHolomorphic (fun k y ↦ (s k y).2))
+    (ht : IsUniformlyTransversePair J α η s) :
+    ∀ᶠ k : ℕ in Filter.atTop, ∀ y : M, (s k y).1 ≠ 0 → ‖s k y‖ ≤ 2 * ‖(s k y).1‖ →
+      κ * ‖J.delFunction (pencilQuotient k (s k)) y‖ ≤
+          ‖J.dbarFunction (pencilQuotient k (s k)) y‖ →
+        η ≤ ‖s k y‖ := by
+  filter_upwards [IsUniformlyTransversePair.eventually_norm_zeroOnePart_lt_norm_oneZeroPart D hJ
+    hα hρ₀ hη hκ hs₀ hs₁ ht] with k hk y hne hy₁ hd
+  by_contra h
+  exact (hk y (not_le.1 h) hne hy₁).not_ge hd
 
 end Small
 
@@ -761,10 +865,10 @@ theorem IsUniformlyTransverseQuotientDel.exists_eventually_delFunction_chart_sym
   obtain ⟨R, hR, c, hc, hcL⟩ :=
     IsAsymptoticallyHolomorphic.exists_norm_fderiv_quotientDelReading_sub_le D hg hJ hα hρ₀
       (half_pos hη) hs₀ hs₁
-  have hEF : Module.finrank ℝ (StdSpace ι) = Module.finrank ℝ (EuclideanSpace ℂ ι) :=
-    (complexToRealEuclideanIsometry ι).toLinearEquiv.finrank_eq.symm
-  obtain ⟨r, hr, hrR, hball⟩ := exists_pos_forall_exists_mem_closedBall_eq_zero_of_finrank_eq hEF
-    (lt_min hR one_pos) hc.le (half_pos hη')
+  obtain ⟨r, hr, hrR, hball⟩ :=
+    exists_pos_forall_exists_mem_closedBall_of_eq_zero_iff_of_finrank_eq
+      (finrank_euclideanSpace_sum_self_eq_finrank_euclideanSpace_complex ι) (lt_min hR one_pos)
+      hc.le (half_pos hη')
   refine ⟨r, hr, ?_⟩
   filter_upwards [hcL,
     IsUniformlyTransverseQuotientDel.eventually_mul_norm_le_norm_fderiv_quotientDelReading D hg
@@ -773,27 +877,262 @@ theorem IsUniformlyTransverseQuotientDel.exists_eventually_delFunction_chart_sym
   have hy₀ : η / 2 ≤ ‖(s k y).1‖ := by linarith
   have hrR' : Metric.closedBall (0 : StdSpace ι) (min R 1) ⊆ Metric.closedBall 0 R :=
     Metric.closedBall_subset_closedBall (min_le_left _ _)
+  refine hball _ 0 _ (hDk y hy hy₁ hd) (fun z hz ↦ (hLk y hy₀ z (hrR' hz)).1)
+    (fun z hz ↦ by simpa only [sub_zero] using (hLk y hy₀ z (hrR' hz)).2) h0 fun z hz ↦ ?_
   -- On the ball of radius `r`, the zeros of the reading are the zeros of `∂` of the quotient.
-  have hzero (z : StdSpace ι) (hz : z ∈ Metric.closedBall (0 : StdSpace ι) r) :
-      D.quotientDelReading k y (s k) z = 0 ↔
-        J.delFunction (pencilQuotient k (s k)) ((D.chart k y).symm z) = 0 := by
-    have hz2 : ‖z‖ ≤ 2 := by
-      linarith [mem_closedBall_zero_iff.1 hz, hrR.trans (min_le_right R 1)]
-    exact D.quotientDelReading_eq_zero_iff
-      (D.ball_subset_target hJk.1 y (hJk.2 y hz2).1) (hJk.2 y hz2).2
-  obtain ⟨z, hz, hz0, huniq⟩ := hball _ 0 (hDk y hy hy₁ hd)
-    (fun z hz ↦ (hLk y hy₀ z (hrR' hz)).1)
-    (fun z hz ↦ by simpa only [sub_zero] using (hLk y hy₀ z (hrR' hz)).2) h0
-  have hzr : z ∈ Metric.closedBall (0 : StdSpace ι) r := by
-    refine Metric.closedBall_subset_closedBall ?_ hz
-    calc 2 * (η' / 2)⁻¹ * ‖D.quotientDelReading k y (s k) 0‖
-        ≤ 2 * (η' / 2)⁻¹ * (η' / 2 * r / 2) := by gcongr
-      _ = r := by field_simp
-  exact ⟨z, hz, (hzero z hzr).1 hz0, fun w hw hw0 ↦ huniq w hw ((hzero w hw).2 hw0)⟩
+  have hz2 : ‖z‖ ≤ 2 := by
+    linarith [mem_closedBall_zero_iff.1 hz, hrR.trans (min_le_right R 1)]
+  exact D.quotientDelReading_eq_zero_iff
+    (D.ball_subset_target hJk.1 y (hJk.2 y hz2).1) (hJk.2 y hz2).2
 
 end RescaledUnitaryCharts
 
 end Dominates
+
+/-! ### Separation, finiteness and covering of the critical points of the pencil quotient -/
+
+section Separation
+
+namespace RescaledUnitaryCharts
+
+variable {E H M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
+  [TopologicalSpace H] {I : ModelWithCorners ℝ E H} [I.Boundaryless] [TopologicalSpace M]
+  [CompactSpace M] [T2Space M] [ChartedSpace H M] [IsManifold I ∞ M] {ι : Type*} [Fintype ι]
+  [DecidableEq ι] {P : M → Type*} [TopologicalSpace (TotalSpace Circle P)]
+  [∀ x, TopologicalSpace (P x)] [FiberBundle Circle P] [∀ x, Nonempty (P x)]
+  [∀ x, MulAction Circleᵐᵒᵖ (P x)] [PrincipalBundle Circle P]
+  [ContMDiffFiberBundle ∞ Circle P I (𝓡 1)]
+  {σ : SmoothTwoForm I M} {J : SmoothAlmostComplexStructure I M}
+  {α : SmoothForm (I.prod (𝓡 1)) (ManifoldTotalSpace Circle P) ℝ 1} {k₀ : ℕ} {ρ₀ : ℝ}
+  (D : RescaledUnitaryCharts P σ J α ι k₀ ρ₀) [RiemannianBundle (fun x : M ↦ TangentSpace I x)]
+  [IsContinuousRiemannianBundle E (fun x : M ↦ TangentSpace I x)]
+
+variable (hg : ∀ (y : M) (v w : TangentSpace I y), inner ℝ v w = σ.eval₂ y v (J y w))
+  (hJ : σ.Compatible J) (hα : IsCircleConnectionForm α) (hρ₀ : 0 < ρ₀) {η η' : ℝ}
+  (hη : 0 < η) (hη' : 0 < η') {s : ∀ k : ℕ, Π y, PowerBundle P k y × PowerBundle P k y}
+  (hs₀ : D.IsAsymptoticallyHolomorphic (fun k y ↦ (s k y).1))
+  (hs₁ : D.IsAsymptoticallyHolomorphic (fun k y ↦ (s k y).2))
+  (ht₁ : IsUniformlyTransversePair J α η s) (ht : D.IsUniformlyTransverseQuotientDel η η' s)
+
+omit [FiniteDimensional ℝ E] [CompactSpace M] [DecidableEq ι] [∀ x, Nonempty (P x)]
+  [IsContinuousRiemannianBundle E (fun x : M ↦ TangentSpace I x)] in
+include hg hJ hα hρ₀ hη hs₀ hs₁ in
+/-- **The first component keeps a fixed share of the norm near a point where it dominates.**
+Let `M` be Hausdorff and boundaryless, with the metric `g(v, w) = σ(v, J w)` of a compatible pair,
+`α` a connection form and `ρ₀ > 0`, and let `s` be a pair of asymptotically holomorphic sequences.
+For `η > 0` there is `R > 0` such that, for `k` large, at every centre `y` with `η ≤ ‖s k y‖` and
+`‖(s k y).2‖ ≤ ‖(s k y).1‖`, and every `z` in the open ball of radius `R`, the point
+`x = (D.chart k y).symm z` has `(s k x).1 ≠ 0` and `‖s k x‖ ≤ 2 * ‖(s k x).1‖`. -/
+theorem IsAsymptoticallyHolomorphic.exists_eventually_norm_le_two_mul_norm_fst_chart_symm :
+    ∃ R > 0, ∀ᶠ k : ℕ in Filter.atTop, ∀ y : M, η ≤ ‖s k y‖ → ‖(s k y).2‖ ≤ ‖(s k y).1‖ →
+      ∀ z ∈ Metric.ball (0 : StdSpace ι) R, (s k ((D.chart k y).symm z)).1 ≠ 0 ∧
+        ‖s k ((D.chart k y).symm z)‖ ≤ 2 * ‖(s k ((D.chart k y).symm z)).1‖ := by
+  obtain ⟨B₀, hB₀, hB₀k⟩ :=
+    hs₀.exists_eventually_abs_norm_chart_symm_sub_norm_le D hg hJ hα hρ₀ 1
+  obtain ⟨B₁, hB₁, hB₁k⟩ :=
+    hs₁.exists_eventually_abs_norm_chart_symm_sub_norm_le D hg hJ hα hρ₀ 1
+  refine ⟨min 1 (η / (2 * (B₀ + B₁ + 1))), lt_min one_pos (div_pos hη (by linarith)), ?_⟩
+  filter_upwards [hB₀k, hB₁k] with k hL₀ hL₁ y hyη hy₁ z hz
+  have hz1 := Metric.ball_subset_ball (min_le_left _ _) hz
+  have hBz : (B₀ + B₁ + 1) * ‖z‖ ≤ η / 2 :=
+    calc (B₀ + B₁ + 1) * ‖z‖ ≤ (B₀ + B₁ + 1) * (η / (2 * (B₀ + B₁ + 1))) := by
+          gcongr
+          exact (mem_ball_zero_iff.1 hz).le.trans (min_le_right _ _)
+      _ = η / 2 := by field_simp
+  -- The norms of the components move by at most `Bᵢ * ‖z‖` from the centre.
+  have h₀ := (abs_le.1 (hL₀ y z hz1)).1
+  have h₁ := (abs_le.1 (hL₁ y z hz1)).2
+  have hy : ‖s k y‖ ≤ ‖(s k y).1‖ := norm_prod_le_iff.2 ⟨le_rfl, hy₁⟩
+  have := mul_nonneg hB₀ (norm_nonneg z)
+  have := mul_nonneg hB₁ (norm_nonneg z)
+  have := norm_nonneg z
+  exact ⟨norm_pos_iff.1 (by linarith), norm_prod_le_iff.2 ⟨by linarith, by linarith⟩⟩
+
+include hg hJ hα hρ₀ hη hη' hs₀ hs₁ ht₁ ht
+
+/-- **The zeros of `∂` of the pencil quotient are uniformly separated.** Let `M` be closed,
+Hausdorff and preconnected, with the metric `g(v, w) = σ(v, J w)` of a compatible pair, `α` a
+connection form and `ρ₀ > 0`. Let the pair `s` of asymptotically holomorphic sequences be
+uniformly transverse with constant `η > 0`, and uniformly transverse in the sense of `∂` of the
+pencil quotient `f` with constants `η` and `η' > 0`. There is `ρ₁ > 0` such that, for `k` large,
+every point `a` with `(s k a).1 ≠ 0`, `‖s k a‖ ≤ 2 * ‖(s k a).1‖` and `∂f a = 0` is at rescaled
+distance at least `2 * ρ₁` from every other zero `b` of `∂f`; in particular distinct points
+with these three properties are. -/
+theorem IsUniformlyTransverseQuotientDel.exists_eventually_le_rescaledDist_of_delFunction_eq_zero
+    [PreconnectedSpace M] :
+    ∃ ρ₁ > 0, ∀ᶠ k : ℕ in Filter.atTop, ∀ a b,
+      (s k a).1 ≠ 0 → ‖s k a‖ ≤ 2 * ‖(s k a).1‖ →
+        J.delFunction (pencilQuotient k (s k)) a = 0 →
+      J.delFunction (pencilQuotient k (s k)) b = 0 →
+      a ≠ b → 2 * ρ₁ ≤ rescaledDist I k a b := by
+  obtain ⟨r, hr, hU⟩ :=
+    IsUniformlyTransverseQuotientDel.exists_eventually_delFunction_chart_symm_eq_zero D hg hJ hα
+      hρ₀ hη hη' one_pos hs₀ hs₁ ht
+  obtain ⟨ρ₁, hρ₁, hsep⟩ := D.exists_eventually_le_rescaledDist_of_chart_symm_mem hg hρ₀
+    (S := fun k ↦ {a | (s k a).1 ≠ 0 ∧ ‖s k a‖ ≤ 2 * ‖(s k a).1‖ ∧
+      J.delFunction (pencilQuotient k (s k)) a = 0})
+    (Z := fun k ↦ {a | J.delFunction (pencilQuotient k (s k)) a = 0}) hr (by
+      filter_upwards [hU, IsUniformlyTransversePair.eventually_le_norm_of_mul_norm_oneZeroPart_le
+          D hJ hα hρ₀ hη one_pos hs₀ hs₁ ht₁, Filter.eventually_ge_atTop k₀,
+          Filter.eventually_ne_atTop 0]
+        with k hUk hηk hk₀ hk0 a ⟨hne, ha₁, ha⟩ w hw hb
+      -- At a critical point `a`, `∂̄` dominates trivially and the reading of `∂f` vanishes at
+      -- `0`, so `0` is the only point of the ball where `∂f` vanishes.
+      have hd : 1 * ‖J.delFunction (pencilQuotient k (s k)) a‖ ≤
+          ‖J.dbarFunction (pencilQuotient k (s k)) a‖ := by
+        rw [ha, ContinuousLinearMap.opNorm_zero, mul_zero]
+        exact ContinuousLinearMap.opNorm_nonneg _
+      have h0 : ‖D.quotientDelReading k a (s k) 0‖ = 0 := by
+        rw [D.norm_quotientDelReading_zero hg hk₀ hk0, ha, ContinuousLinearMap.opNorm_zero,
+          mul_zero]
+      obtain ⟨z, -, -, huniq⟩ := hUk a (hηk a hne ha₁ hd) ha₁ hd (by rw [h0]; positivity)
+      exact (huniq w hw hb).trans
+        (huniq 0 (Metric.mem_closedBall_self hr.le) (by rwa [D.chart_symm_zero hk₀])).symm)
+  exact ⟨ρ₁, hρ₁, by
+    filter_upwards [hsep] with k hk a b hna ha₁ ha hb hab
+      using hk a ⟨hna, ha₁, ha⟩ b hb hab⟩
+
+/-- **The zeros of `∂` of the pencil quotient are finite in number.** Under the hypotheses
+of `IsUniformlyTransverseQuotientDel.exists_eventually_le_rescaledDist_of_delFunction_eq_zero`,
+for `k` large, the set of points `a` with `(s k a).1 ≠ 0`, `‖s k a‖ ≤ 2 * ‖(s k a).1‖` and
+`∂f a = 0` is finite. -/
+theorem IsUniformlyTransverseQuotientDel.eventually_finite_setOf_delFunction_eq_zero
+    [PreconnectedSpace M] :
+    ∀ᶠ k : ℕ in Filter.atTop, {a | (s k a).1 ≠ 0 ∧ ‖s k a‖ ≤ 2 * ‖(s k a).1‖ ∧
+      J.delFunction (pencilQuotient k (s k)) a = 0}.Finite := by
+  obtain ⟨ρ₁, hρ₁, hsep⟩ :=
+    IsUniformlyTransverseQuotientDel.exists_eventually_le_rescaledDist_of_delFunction_eq_zero D
+      hg hJ hα hρ₀ hη hη' hs₀ hs₁ ht₁ ht
+  filter_upwards [hsep] with k hk
+  exact D.finite_of_le_rescaledDist hg hρ₀ (by positivity) fun a ha b hb hab ↦
+    hk a b ha.1 ha.2.1 ha.2.2 hb.2.2 hab
+
+/-- **A zero of `∂` of the pencil quotient near every point where `∂̄` dominates.** Under
+the hypotheses of
+`IsUniformlyTransverseQuotientDel.exists_eventually_le_rescaledDist_of_delFunction_eq_zero`,
+except that `M` need not be preconnected, let `κ > 0` and `ρ > 0`. For `k` large, every point `y`
+with `(s k y).1 ≠ 0`, `‖(s k y).2‖ ≤ ‖(s k y).1‖` and `κ * ‖∂f y‖ ≤ ‖∂̄f y‖` is at rescaled
+distance less than `ρ` from a point `a` with `(s k a).1 ≠ 0`, `‖s k a‖ ≤ 2 * ‖(s k a).1‖` and
+`∂f a = 0`. -/
+theorem IsUniformlyTransverseQuotientDel.eventually_exists_rescaledDist_lt_of_le_norm_zeroOnePart
+    {κ : ℝ} (hκ : 0 < κ) {ρ : ℝ} (hρ : 0 < ρ) :
+    ∀ᶠ k : ℕ in Filter.atTop, ∀ y, (s k y).1 ≠ 0 → ‖(s k y).2‖ ≤ ‖(s k y).1‖ →
+      κ * ‖J.delFunction (pencilQuotient k (s k)) y‖ ≤
+          ‖J.dbarFunction (pencilQuotient k (s k)) y‖ →
+        ∃ a, (s k a).1 ≠ 0 ∧ ‖s k a‖ ≤ 2 * ‖(s k a).1‖ ∧
+          J.delFunction (pencilQuotient k (s k)) a = 0 ∧ rescaledDist I k a y < ρ := by
+  obtain ⟨r, hr, hU⟩ :=
+    IsUniformlyTransverseQuotientDel.exists_eventually_delFunction_chart_symm_eq_zero D hg hJ hα
+      hρ₀ hη hη' hκ hs₀ hs₁ ht
+  obtain ⟨C, hC⟩ :=
+    IsAsymptoticallyHolomorphic.exists_norm_quotientDelReading_zero_le D hg hη hs₀ hs₁
+  obtain ⟨R, hR, hΔ⟩ :=
+    IsAsymptoticallyHolomorphic.exists_eventually_norm_le_two_mul_norm_fst_chart_symm D hg hJ hα
+      hρ₀ hη hs₀ hs₁
+  have hnear := D.eventually_exists_rescaledDist_lt_of_exists_chart_symm_mem hg hρ₀
+    (S := fun k ↦ {y | (s k y).1 ≠ 0 ∧ ‖(s k y).2‖ ≤ ‖(s k y).1‖ ∧
+      κ * ‖J.delFunction (pencilQuotient k (s k)) y‖ ≤
+        ‖J.dbarFunction (pencilQuotient k (s k)) y‖})
+    (Z := fun k ↦ {a | (s k a).1 ≠ 0 ∧ ‖s k a‖ ≤ 2 * ‖(s k a).1‖ ∧
+      J.delFunction (pencilQuotient k (s k)) a = 0}) (fun ε hε ↦ by
+      -- The zero is read at a point `z` so close to `0` that the conditions on the components
+      -- carry over from `y` to it.
+      set ε' := min ε R
+      have hε' : 0 < ε' := lt_min hε hR
+      filter_upwards [hU, hC, hΔ,
+        IsUniformlyTransversePair.eventually_le_norm_of_mul_norm_oneZeroPart_le D hJ hα hρ₀ hη hκ
+          hs₀ hs₁ ht₁,
+        Real.eventually_mul_rpow_neg_half_lt (κ⁻¹ * C)
+          (lt_min (by positivity : 0 < η' / 2 * r / 2) (by positivity : 0 < η' / 2 * ε' / 2))]
+        with k hUk hCk hΔk hηk hsmall y ⟨hne, hy₁, hd⟩
+      have hy : ‖s k y‖ ≤ ‖(s k y).1‖ := norm_prod_le_iff.2 ⟨le_rfl, hy₁⟩
+      have hy₂ : ‖s k y‖ ≤ 2 * ‖(s k y).1‖ := hy.trans (by linarith [norm_nonneg (s k y).1])
+      have hyη : η ≤ ‖s k y‖ := hηk y hne hy₂ hd
+      have hu := (hCk y (by linarith) hy₂ hκ hd).trans_lt hsmall
+      obtain ⟨z, hz, hz0, -⟩ := hUk y hyη hy₂ hd (hu.le.trans (min_le_left _ _))
+      have hzε : ‖z‖ < ε' :=
+        calc ‖z‖ ≤ 2 * (η' / 2)⁻¹ * ‖D.quotientDelReading k y (s k) 0‖ :=
+              mem_closedBall_zero_iff.1 hz
+          _ < 2 * (η' / 2)⁻¹ * (η' / 2 * ε' / 2) := by
+              gcongr
+              exact hu.trans_le (min_le_right _ _)
+          _ = ε' := by field_simp
+      obtain ⟨h₀, h₂⟩ := hΔk y hyη hy₁ z (mem_ball_zero_iff.2 (hzε.trans_le (min_le_right _ _)))
+      exact ⟨z, hzε.trans_le (min_le_left _ _), h₀, h₂, hz0⟩) hρ
+  filter_upwards [hnear] with k hk y hne hy₁ hd
+  obtain ⟨a, ⟨ha₀, ha₁, ha⟩, hay⟩ := hk y ⟨hne, hy₁, hd⟩
+  exact ⟨a, ha₀, ha₁, ha, hay⟩
+
+/-- **The critical points of the pencil quotient where the first component dominates.** Let `M`
+be closed, Hausdorff and preconnected, with the metric `g(v, w) = σ(v, J w)` of a compatible
+pair, `α` a connection form and `ρ₀ > 0`. Let the pair `s` of asymptotically holomorphic
+sequences be uniformly transverse with constant `η > 0`, and uniformly transverse in the sense of
+`∂` of the pencil quotient `f` with constants `η` and `η' > 0`, and let `κ > 0`. Write `Δ k` for
+the set of points `a` with `(s k a).1 ≠ 0`, `‖s k a‖ ≤ 2 * ‖(s k a).1‖` and `∂f a = 0`. There
+are `ρ₁ > 0` and `c > 0` such that, for every `ρ > 0` and all large `k`:
+* `Δ k` is finite;
+* distinct points of `Δ k` are at rescaled distance `rescaledDist I k` at least `2 * ρ₁`;
+* every `a ∈ Δ k` has `η ≤ ‖s k a‖`, is at rescaled distance at least `c` from every zero of
+  `s k`, and the derivative at `0` of the reading `u` of `∂f` in the chart centred at `a` has
+  `η' * ‖v‖ ≤ ‖A v‖` for its complex-linear part `A` and `η' / 2 * ‖v‖ ≤ ‖fderiv ℝ u 0 v‖`, for
+  every `v`;
+* every `y` with `(s k y).1 ≠ 0`, `‖(s k y).2‖ ≤ ‖(s k y).1‖` and `κ * ‖∂f y‖ ≤ ‖∂̄f y‖` is at
+  rescaled distance less than `ρ` from a point of `Δ k`. -/
+theorem IsUniformlyTransverseQuotientDel.exists_rescaledDist_lt_of_le_norm_zeroOnePart
+    [PreconnectedSpace M] {κ : ℝ} (hκ : 0 < κ) :
+    ∃ ρ₁ > 0, ∃ c > 0, ∀ ρ > 0, ∀ᶠ k : ℕ in Filter.atTop,
+      {a | (s k a).1 ≠ 0 ∧ ‖s k a‖ ≤ 2 * ‖(s k a).1‖ ∧
+        J.delFunction (pencilQuotient k (s k)) a = 0}.Finite ∧
+      (∀ a b, (s k a).1 ≠ 0 → ‖s k a‖ ≤ 2 * ‖(s k a).1‖ →
+        J.delFunction (pencilQuotient k (s k)) a = 0 →
+        (s k b).1 ≠ 0 → ‖s k b‖ ≤ 2 * ‖(s k b).1‖ →
+        J.delFunction (pencilQuotient k (s k)) b = 0 →
+        a ≠ b → 2 * ρ₁ ≤ rescaledDist I k a b) ∧
+      (∀ a, (s k a).1 ≠ 0 → ‖s k a‖ ≤ 2 * ‖(s k a).1‖ →
+        J.delFunction (pencilQuotient k (s k)) a = 0 →
+        η ≤ ‖s k a‖ ∧ (∀ b, s k b = 0 → c ≤ rescaledDist I k a b) ∧
+        (∀ v, η' * ‖v‖ ≤
+          ‖complexLinearPartContinuousLinearMap (stdComplexStructureCLM ι)
+            (Complex.smulIEquiv (EuclideanSpace ℂ ι) :
+              EuclideanSpace ℂ ι →L[ℝ] EuclideanSpace ℂ ι)
+            (fderiv ℝ (D.quotientDelReading k a (s k)) 0) v‖) ∧
+        ∀ v, η' / 2 * ‖v‖ ≤ ‖fderiv ℝ (D.quotientDelReading k a (s k)) 0 v‖) ∧
+      ∀ y, (s k y).1 ≠ 0 → ‖(s k y).2‖ ≤ ‖(s k y).1‖ →
+        κ * ‖J.delFunction (pencilQuotient k (s k)) y‖ ≤
+            ‖J.dbarFunction (pencilQuotient k (s k)) y‖ →
+          ∃ a, (s k a).1 ≠ 0 ∧ ‖s k a‖ ≤ 2 * ‖(s k a).1‖ ∧
+            J.delFunction (pencilQuotient k (s k)) a = 0 ∧ rescaledDist I k a y < ρ := by
+  obtain ⟨ρ₁, hρ₁, hsep⟩ :=
+    IsUniformlyTransverseQuotientDel.exists_eventually_le_rescaledDist_of_delFunction_eq_zero D
+      hg hJ hα hρ₀ hη hη' hs₀ hs₁ ht₁ ht
+  obtain ⟨c, hc, hcB⟩ :=
+    D.exists_eventually_le_rescaledDist_of_le_norm_prod hg hJ hα hρ₀ hs₀ hs₁ hη
+  refine ⟨ρ₁, hρ₁, c, hc, fun ρ hρ ↦ ?_⟩
+  filter_upwards [hsep, hcB,
+    IsUniformlyTransverseQuotientDel.eventually_finite_setOf_delFunction_eq_zero D hg hJ hα hρ₀
+      hη hη' hs₀ hs₁ ht₁ ht,
+    IsUniformlyTransversePair.eventually_le_norm_of_mul_norm_oneZeroPart_le D hJ hα hρ₀ hη
+      one_pos hs₀ hs₁ ht₁,
+    IsUniformlyTransverseQuotientDel.eventually_mul_norm_le_norm_complexLinearPart D hg hη hη'
+      one_pos hs₀ hs₁ ht,
+    IsUniformlyTransverseQuotientDel.eventually_mul_norm_le_norm_fderiv_quotientDelReading D hg
+      hρ₀ hη hη' one_pos hs₀ hs₁ ht,
+    IsUniformlyTransverseQuotientDel.eventually_exists_rescaledDist_lt_of_le_norm_zeroOnePart D
+      hg hJ hα hρ₀ hη hη' hs₀ hs₁ ht₁ ht hκ hρ]
+    with k hsepk hcBk hfin hηk hAk hDk hnear
+  refine ⟨hfin, fun a b ha₀ ha₁ ha _ _ hb hab ↦ hsepk a b ha₀ ha₁ ha hb hab,
+    fun a ha₀ ha₁ ha ↦ ?_, hnear⟩
+  -- At a critical point, `∂̄` dominates `∂` trivially, with `κ = 1`.
+  have hd : 1 * ‖J.delFunction (pencilQuotient k (s k)) a‖ ≤
+      ‖J.dbarFunction (pencilQuotient k (s k)) a‖ := by
+    rw [ha, ContinuousLinearMap.opNorm_zero, mul_zero]
+    exact ContinuousLinearMap.opNorm_nonneg _
+  have haη := hηk a ha₀ ha₁ hd
+  exact ⟨haη, fun b hb ↦ hcBk a b haη hb, hAk a haη ha₁ hd, hDk a haη ha₁ hd⟩
+
+end RescaledUnitaryCharts
+
+end Separation
 
 end SymplecticGeometry
 

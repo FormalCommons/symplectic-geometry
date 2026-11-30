@@ -10,6 +10,7 @@ public import TauCeti.Geometry.Manifold.Complex.LeviForm
 public import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.Chart
 
 import SymplecticGeometry.Analysis.Complex.LeviForm.CompSymm
+import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.Shape.Handle
 import TauCeti.Geometry.Manifold.LocalDiffeomorph.MFDeriv
 
 /-!

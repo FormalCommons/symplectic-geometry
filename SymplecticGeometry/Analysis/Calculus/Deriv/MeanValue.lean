@@ -9,6 +9,7 @@ public import Mathlib.Analysis.Calculus.Deriv.Basic
 public import Mathlib.Analysis.Convex.Basic
 public import Mathlib.Analysis.SpecialFunctions.Sqrt
 import Mathlib.Analysis.Calculus.Deriv.MeanValue
+import SymplecticGeometry.Order.Monotone.Basic
 import TauCeti.Analysis.Real.Sqrt
 
 /-!
@@ -33,8 +34,9 @@ has `0 ≤ c` (`nonneg_of_bddBelow_of_hasDerivAt_le`): for `c < 0`, Mathlib's
 
 A differentiable real function that is equal to `c` on `(-∞, a]` and has a monotone derivative
 is nondecreasing (`monotone_of_eqOn_Iic_of_monotone_deriv`), hence at least `c` everywhere
-(`le_of_eqOn_Iic_of_monotone_deriv`): its derivative vanishes below `a`, so by monotonicity it is
-nonnegative everywhere, and Mathlib's `monotone_of_deriv_nonneg` applies.
+(`le_of_eqOn_Iic_of_monotone_deriv`). It is enough that the derivative vanishes on `(-∞, a]`
+(`monotone_of_deriv_eqOn_Iic_of_monotone_deriv`): by monotonicity it is then nonnegative
+everywhere, and Mathlib's `monotone_of_deriv_nonneg` applies.
 
 If `f` and `g` are continuous on a convex set `D ⊆ ℝ` and differentiable on its interior, where
 the slope of `g` is at most that of `f`, then `f - g` is monotone on `D`
@@ -111,28 +113,31 @@ theorem nonneg_of_bddBelow_of_hasDerivAt_le {f f' : ℝ → ℝ} {a c : ℝ}
     field_simp [hc.ne]
   linarith [hdec t hta]
 
+open Set in
+/-- A differentiable function `f : ℝ → ℝ` whose derivative is monotone and vanishes on `(-∞, a]`
+is monotone. -/
+theorem monotone_of_deriv_eqOn_Iic_of_monotone_deriv {f : ℝ → ℝ} {a : ℝ}
+    (hf : Differentiable ℝ f) (hfa : EqOn (deriv f) (fun _ ↦ 0) (Iic a))
+    (hdf : Monotone (deriv f)) : Monotone f :=
+  monotone_of_deriv_nonneg hf (hdf.le_of_eqOn_Iic hfa)
+
 open Set Filter Topology in
 /-- A differentiable function `f : ℝ → ℝ` that is equal to `c` on `(-∞, a]` and has a monotone
 derivative is monotone. -/
 theorem monotone_of_eqOn_Iic_of_monotone_deriv {f : ℝ → ℝ} {a c : ℝ} (hf : Differentiable ℝ f)
     (hfa : EqOn f (fun _ ↦ c) (Iic a)) (hdf : Monotone (deriv f)) : Monotone f := by
-  have h : ∀ x < a, deriv f x = 0 := fun x hx ↦ by
-    have : f =ᶠ[𝓝 x] fun _ ↦ c :=
-      (eventually_lt_nhds hx).mono fun y hy ↦ hfa (mem_Iic.2 hy.le)
-    rw [this.deriv_eq, deriv_const]
-  refine monotone_of_deriv_nonneg hf fun x ↦ ?_
-  rcases le_total x (a - 1) with hx | hx
-  · exact (h x (by linarith)).ge
-  · exact (h (a - 1) (by linarith)).symm.le.trans (hdf hx)
+  refine monotone_of_deriv_eqOn_Iic_of_monotone_deriv (a := a - 1) hf (fun x hx ↦ ?_) hdf
+  -- Below `a`, `f` is locally constant, so its derivative vanishes on `(-∞, a - 1]`.
+  have : f =ᶠ[𝓝 x] fun _ ↦ c := (eventually_lt_nhds (by linarith [mem_Iic.1 hx])).mono
+    fun y (hy : y < a) ↦ hfa (mem_Iic.2 hy.le)
+  rw [this.deriv_eq, deriv_const]
 
 open Set in
 /-- A differentiable function `f : ℝ → ℝ` that is equal to `c` on `(-∞, a]` and has a monotone
 derivative is at least `c` everywhere. -/
 theorem le_of_eqOn_Iic_of_monotone_deriv {f : ℝ → ℝ} {a c : ℝ} (hf : Differentiable ℝ f)
-    (hfa : EqOn f (fun _ ↦ c) (Iic a)) (hdf : Monotone (deriv f)) (x : ℝ) : c ≤ f x := by
-  rcases le_total x a with hx | hx
-  · exact (hfa (mem_Iic.2 hx)).ge
-  · simpa [hfa (mem_Iic.2 le_rfl)] using monotone_of_eqOn_Iic_of_monotone_deriv hf hfa hdf hx
+    (hfa : EqOn f (fun _ ↦ c) (Iic a)) (hdf : Monotone (deriv f)) (x : ℝ) : c ≤ f x :=
+  (monotone_of_eqOn_Iic_of_monotone_deriv hf hfa hdf).le_of_eqOn_Iic hfa x
 
 /-- If `f g : ℝ → ℝ` are continuous on a convex set `D ⊆ ℝ` and differentiable on its interior,
 with `deriv g x ≤ deriv f x` there, then `f - g` is monotone on `D`. -/

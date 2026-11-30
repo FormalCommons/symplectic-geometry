@@ -111,8 +111,7 @@ theorem isMIntegralCurveOn_completionEnd (x : (𝓡∂ (n + 1)).boundary W) :
   refine ContinuousLinearMap.ext_ring ?_
   have key := h.mfderiv_completionEnd_apply hq
   rw [Manifold.prodVectorField_constVectorField_zero_apply] at key
-  exact (MDifferentiableAt.mfderiv_uncurry_apply_mk_zero (f := fun s x ↦ h.completionEnd (s, x))
-    hd 1).symm.trans (key.trans (one_smul ℝ _).symm)
+  exact (hd.mfderiv_apply_mk_zero 1).symm.trans (key.trans (one_smul ℝ _).symm)
 
 /-- Along the lines `t ↦ Φ (t, x)` of the collar map, which are integral curves of `Y` on
 `(-ε, 0]`, a function `g` on `W` differentiable at `Φ (s, x)` has derivative `dg(Y)` at `s`. -/
@@ -209,7 +208,7 @@ theorem mvfderiv_completionField_completionEnd_of_eventuallyEq {F : h.Completion
   have hγ := ((h.isMIntegralCurveOn_completionEnd x) s hq).hasMFDerivAt
     (isOpen_Ioi.mem_nhds hq)
   have heq : F ∘ (fun t ↦ h.completionEnd (t, x)) =ᶠ[𝓝 s] fun t ↦ G (t, x) :=
-    hFG.comp_tendsto ((continuous_id.prodMk continuous_const).tendsto' s (s, x) rfl)
+    hFG.comp_tendsto ((Continuous.prodMk_left x).tendsto s)
   exact ((Manifold.hasDerivAt_comp_curve hd hγ).congr_of_eventuallyEq heq.symm).deriv.symm
 
 variable (h)

@@ -6,9 +6,10 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.FrameChange
+public import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.RescaledDist
 import SymplecticGeometry.Analysis.SpecialFunctions.Pow.Asymptotics
-import Mathlib.Analysis.Calculus.MeanValue
 import TauCeti.Analysis.Calculus.ContDiff.Differentiable
+import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.RescaledChart.Distance
 
 /-!
 # Jet norms under a change of rescaled unitary chart
@@ -105,6 +106,10 @@ sequence the bounds at the centres become bounds on balls of fixed radius.
   for an asymptotically holomorphic sequence `s` and a radius `R` there is `B ≥ 0` such that for
   large `k` the reading `f` of `s k` in every chart satisfies `‖f z - f w‖ ≤ B * ‖z - w‖` on the
   ball of radius `R`, by the previous bound for `r = 1` and the mean value inequality.
+* `IsAsymptoticallyHolomorphic.exists_eventually_abs_norm_chart_symm_sub_norm_le`: for an
+  asymptotically holomorphic sequence `s` and a radius `R` there is `B ≥ 0` such that for large
+  `k`, every centre `y` and every `z` in the ball of radius `R`,
+  `|‖s k ((D.chart k y).symm z)‖ - ‖s k y‖| ≤ B * ‖z‖`, by the previous bound at `w = 0`.
 * `RescaledUnitaryCharts.IsAsymptoticallyHolomorphic.exists_eventually_half_le_norm_reading`:
   for an asymptotically holomorphic sequence `s` and `η > 0` there is `R > 0` such that for
   large `k`, at every centre `y` with `η ≤ ‖s k y‖`, the reading of `s k` has norm at least
@@ -727,10 +732,29 @@ theorem IsAsymptoticallyHolomorphic.exists_eventually_norm_reading_sub_reading_l
     IsAsymptoticallyHolomorphic.exists_forall_jetNormAt_le D hg hJ hα hρ₀ hs R 1
   refine ⟨B, hB0, ?_⟩
   filter_upwards [hB] with k hkB y z hz w hw
-  exact (convex_ball (0 : StdSpace ι) R).norm_image_sub_le_of_norm_fderiv_le
-    (f := D.reading k y (s k)) (C := B)
-    (fun v hv ↦ (hkB y v hv).1.differentiableAt (by simp))
-    (fun v hv ↦ (norm_fderiv_le_jetNormAt le_rfl _ v).trans (hkB y v hv).2.2.1) hw hz
+  exact (convex_ball (0 : StdSpace ι) R).norm_image_sub_le_of_jetNormAt_le le_rfl
+    (fun v hv ↦ (hkB y v hv).1.differentiableAt (by simp)) (fun v hv ↦ (hkB y v hv).2.2.1) hw hz
+
+/-- **The norm of an asymptotically holomorphic sequence varies at most linearly in the
+rescaled charts.** Let `M` be a Hausdorff boundaryless manifold with the metric
+`g(v, w) = σ(v, J w)` of a compatible pair, `α` a connection form and `ρ₀ > 0`. For an
+asymptotically holomorphic sequence `s` and a radius `R` there is `B ≥ 0` such that, for `k`
+large, every centre `y` and every `z` in the open ball of radius `R`,
+`|‖s k ((D.chart k y).symm z)‖ - ‖s k y‖| ≤ B * ‖z‖`. -/
+theorem IsAsymptoticallyHolomorphic.exists_eventually_abs_norm_chart_symm_sub_norm_le [T2Space M]
+    [I.Boundaryless] [RiemannianBundle (fun x : M ↦ TangentSpace I x)]
+    (hg : ∀ (y : M) (v w : TangentSpace I y), inner ℝ v w = σ.eval₂ y v (J y w))
+    (hJ : σ.Compatible J) (hα : IsCircleConnectionForm α) (hρ₀ : 0 < ρ₀)
+    {s : ∀ k : ℕ, Π y, PowerBundle P k y} (hs : D.IsAsymptoticallyHolomorphic s) (R : ℝ) :
+    ∃ B ≥ 0, ∀ᶠ k : ℕ in Filter.atTop, ∀ y : M, ∀ z ∈ ball (0 : StdSpace ι) R,
+      |‖s k ((D.chart k y).symm z)‖ - ‖s k y‖| ≤ B * ‖z‖ := by
+  obtain ⟨B, hB0, hB⟩ := hs.exists_eventually_norm_reading_sub_reading_le D hg hJ hα hρ₀ R
+  refine ⟨B, hB0, ?_⟩
+  filter_upwards [hB, Filter.eventually_ge_atTop k₀] with k hkB hk y z hz
+  have h := hkB y z hz 0 (mem_ball_self (pos_of_mem_ball hz))
+  rw [sub_zero] at h
+  rw [← D.norm_reading k y (s k) z, ← D.norm_reading_apply_zero hk y (s k)]
+  exact (abs_norm_sub_norm_le _ _).trans h
 
 /-- **The reading of a section stays away from zero on a ball of fixed radius.** Let `M` be a
 Hausdorff boundaryless manifold with the metric `g(v, w) = σ(v, J w)` of a compatible pair, `α` a
@@ -745,22 +769,18 @@ theorem IsAsymptoticallyHolomorphic.exists_eventually_half_le_norm_reading [T2Sp
     {s : ∀ k : ℕ, Π y, PowerBundle P k y} (hs : D.IsAsymptoticallyHolomorphic s) :
     ∃ R > 0, ∀ᶠ k : ℕ in Filter.atTop, ∀ y : M, η ≤ ‖s k y‖ →
       ∀ z ∈ ball (0 : StdSpace ι) R, η / 2 ≤ ‖D.reading k y (s k) z‖ := by
-  obtain ⟨B, hB0, hB⟩ := hs.exists_eventually_norm_reading_sub_reading_le D hg hJ hα hρ₀ 1
+  obtain ⟨B, hB0, hB⟩ :=
+    hs.exists_eventually_abs_norm_chart_symm_sub_norm_le D hg hJ hα hρ₀ 1
   refine ⟨min 1 (η / (2 * (B + 1))), lt_min one_pos (div_pos hη (by linarith)), ?_⟩
-  filter_upwards [hB, Filter.eventually_ge_atTop k₀] with k hkB hk y hy z hz
-  set r := D.reading k y (s k)
+  filter_upwards [hB] with k hkB y hy z hz
   have hzR : ‖z‖ ≤ η / (2 * (B + 1)) := (mem_ball_zero_iff.1 hz).le.trans (min_le_right _ _)
-  have hr : η ≤ ‖r 0‖ := by rw [D.norm_reading_apply_zero hk]; exact hy
-  -- `‖r z - r 0‖ ≤ B * ‖z‖ ≤ η / 2`.
-  have hmv := hkB y z (ball_subset_ball (min_le_left _ _) hz) 0 (mem_ball_self one_pos)
-  rw [sub_zero] at hmv
+  have h := hkB y z (ball_subset_ball (min_le_left _ _) hz)
   have hBz : B * ‖z‖ ≤ η / 2 :=
     calc B * ‖z‖ ≤ (B + 1) * ‖z‖ := by nlinarith [norm_nonneg z]
       _ ≤ (B + 1) * (η / (2 * (B + 1))) := by gcongr
       _ = η / 2 := by field_simp
-  have := norm_sub_norm_le (r 0) (r z)
-  rw [norm_sub_rev] at this
-  linarith
+  rw [D.norm_reading]
+  linarith [neg_abs_le (‖s k ((D.chart k y).symm z)‖ - ‖s k y‖)]
 
 end RescaledUnitaryCharts
 

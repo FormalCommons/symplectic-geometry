@@ -103,7 +103,7 @@ adapts that of Tau Ceti's `TauCeti.contMDiff_fundamentalVectorField`, the case o
 with the varying `ξ` in place of the constant one. It pushes the field
 `(ξ, x) ↦ ((1, x), (ξ, 0))` forward along the action with
 `ContMDiffAt.contMDiffAt_mk_mfderiv`, and reads the derivative of the action at `(1, x)` on
-`(ξ, 0)` as `ξ_M(x)` with `MDifferentiableAt.mfderiv_uncurry_apply_mk_zero`. Composing with a
+`(ξ, 0)` as `ξ_M(x)` with `MDifferentiableAt.mfderiv_apply_mk_zero`. Composing with a
 `C^m` map `ζ : N → E` gives `ContMDiff.contMDiff_prod_fundamentalVectorField`, the regularity of
 `(t, x) ↦ (ζ t)_M(x)`: for `N = ℝ`, a time-dependent vector field.
 
@@ -503,7 +503,7 @@ theorem mfderiv_linearEquiv_apply_adjointContinuousLinearMap (rep : G →* V ≃
   let : MulAction G V := MulAction.compHom V rep
   have : ContMDiffSMul I 𝓘(ℝ, V) 1 G V := ⟨hrep⟩
   -- `rep g` is a continuous linear map, since the action is continuous.
-  let L : V →L[ℝ] V := ⟨(rep g).toLinearMap, hrep.continuous.comp (Continuous.prodMk_right g)⟩
+  let L : V →L[ℝ] V := ⟨(rep g).toLinearMap, hrep.continuous.curry_right⟩
   have hL : ⇑L = rep g := by rw [ContinuousLinearMap.coe_mk', LinearEquiv.coe_coe]
   have h := mfderiv_smul_fundamentalVectorField (I' := 𝓘(ℝ, V)) g ξ (rep g⁻¹ v)
   simp only [fundamentalVectorField_apply, MulAction.compHom_smul_def, LinearEquiv.smul_def] at h
@@ -552,7 +552,7 @@ theorem contMDiff_prod_fundamentalVectorField [ContMDiffSMul I I' n G M] (hmn : 
   have hdiff : MDifferentiableAt (I.prod I') I'
       (Function.uncurry fun (g : G) (y : M) ↦ g • y) (1, x) :=
     (hA.of_le (le_add_self.trans hmn)).mdifferentiableAt one_ne_zero
-  exact congrArg (Bundle.TotalSpace.mk x) ((hdiff.mfderiv_uncurry_apply_mk_zero ξ).trans
+  exact congrArg (Bundle.TotalSpace.mk x) ((hdiff.mfderiv_apply_mk_zero ξ).trans
     (fundamentalVectorField_apply (I' := I') (G := G) (M := M) ξ x).symm).symm
 
 /-- **Fundamental vector fields of a varying Lie algebra element.** For a `C^n` action,

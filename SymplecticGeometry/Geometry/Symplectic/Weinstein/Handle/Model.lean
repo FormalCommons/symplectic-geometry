@@ -5,7 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.Shape
+public import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.Shape.ModelLevel
 public import SymplecticGeometry.Geometry.Manifold.Flow.Linear
 public import SymplecticGeometry.Geometry.Manifold.Morse.GradientLike
 public import SymplecticGeometry.Geometry.Symplectic.Weinstein.Basic
@@ -33,7 +33,7 @@ given by three objects:
   `(x + i y, w) ↦ (-x + 2 i y, w / 2)`;
 * the model handle function `SymplecticGeometry.modelHandle k m a b = b t - a s` of the
   `J`-convex surrounding, with `s = |x|²`, `t = |y|² + |w|²`, `0 < a` and `0 < b`. Its Morse
-  data are those of `JConvex/Surround/Shape.lean`.
+  data are those of `JConvex/Surround/Shape/ModelLevel.lean`.
 
 For `k ≥ 1` the function is not bounded below, so the triple is not a Weinstein structure; it is
 stated property by property. For `k = 0` the coordinate `s` vanishes, the function is `b ‖p‖²`,
@@ -62,14 +62,15 @@ and the triple is a Weinstein structure.
   derivative above is a positive definite quadratic form in `p` while `A p` and `d(bt - as)_p`
   grow linearly in `p`. The differential of the model handle function and its bound,
   `SymplecticGeometry.fderiv_modelHandle_apply` and
-  `SymplecticGeometry.norm_fderiv_modelHandle_le`, come from `JConvex/Surround/Shape.lean`.
+  `SymplecticGeometry.norm_fderiv_modelHandle_le`, come from
+  `JConvex/Surround/Shape/ModelLevel.lean`.
   The lower bound `min (2 a) b * ‖p‖ ^ 2` on the derivative along the field is
   `SymplecticGeometry.min_mul_norm_sq_le_fderiv_modelHandle_modelHandleField`.
 * `SymplecticGeometry.isWeinsteinStructure_modelHandle_zero`: for `k = 0` and `0 < b` the triple
   is a Weinstein structure. It is checked condition by condition: the Liouville, completeness and
   gradient-like results above, the Morse property `SymplecticGeometry.isMorse_modelHandle`, and
   properness and boundedness below of `b ‖p‖²`, the form the function takes for `k = 0`
-  (`SymplecticGeometry.modelHandle_zero_apply`, from `JConvex/Surround/Shape.lean`).
+  (`SymplecticGeometry.modelHandle_zero_apply`, from `JConvex/Surround/Shape/ModelLevel.lean`).
 * `SymplecticGeometry.stableSubspace_modelHandleField`: the stable set of `0` for the handle
   field, Tau Ceti's `ContinuousLinearMap.stableSubspace`, is the core `range (modelDisc k m)`.
   In real coordinates the field is `(-1) • id ⊕ 2 • id ⊕ ½ • id`, so this follows from

@@ -13,6 +13,8 @@ import Mathlib.Analysis.Complex.ExponentialBounds
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 import Mathlib.Topology.Order.MonotoneContinuity
+import SymplecticGeometry.Analysis.SpecialFunctions.ConcaveTruncation
+import SymplecticGeometry.Order.Monotone.Basic
 import TauCeti.Analysis.Calculus.Deriv.MeanValue
 import TauCeti.Analysis.SpecialFunctions.ConcaveTruncation
 import TauCeti.MeasureTheory.Integral.IntervalIntegral.Primitive
@@ -23,8 +25,8 @@ import TauCeti.MeasureTheory.Integral.IntervalIntegral.Primitive
 A step of `exists_shapeFoliation_cylinder` (`Surround/ModelHandle.lean`): the profile `P` by which
 the curves that leave the cylinder turn from slope `0` to slope `s₀ = 7 / 4`.
 
-* `SymplecticGeometry.exists_bendProfile`: for `δ > 0`, a smooth, nondecreasing and nonnegative
-  `P : ℝ → ℝ` that vanishes on `(-∞, 0]`, whose slope is monotone, `0` on `(-∞, 0]` and `7 / 4`
+* `SymplecticGeometry.exists_bendProfile`: for `δ > 0`, a smooth and nondecreasing `P : ℝ → ℝ`
+  that vanishes on `(-∞, 0]`, whose slope is monotone, `0` on `(-∞, 0]` and `7 / 4`
   on `[a, ∞)` for some `a ∈ (0, δ]`, with `3 δ / 5 ≤ P a ≤ 7 δ / 8` and
   `P'' ≤ 1 / (2 (δ / 32 + P))`.
 
@@ -262,11 +264,6 @@ private theorem bendClamp_eq {y : ℝ} (hy : 113 / 64 ≤ y) : bendClamp y = 7 /
     TauCeti.concaveTruncation_of_right_le (a := 0) (by norm_num) (s := y - 7 / 4) (by linarith)]
   ring
 
-private theorem bendClamp_nonneg (y : ℝ) : 0 ≤ bendClamp y := by
-  rcases le_total y 0 with hy | hy
-  · exact (bendClamp_eq_zero hy).ge
-  · exact (bendClamp_eq_zero le_rfl).symm.le.trans (monotone_bendClamp hy)
-
 private theorem bendClamp_le {y : ℝ} (hy : 0 ≤ y) : bendClamp y ≤ y := by
   have := TauCeti.concaveTruncation_le_self (a := 0) (b := 1 / 64) (by norm_num) (y - 7 / 4)
   have := TauCeti.min_le_concaveTruncation 0 (1 / 64) y
@@ -274,11 +271,7 @@ private theorem bendClamp_le {y : ℝ} (hy : 0 ≤ y) : bendClamp y ≤ y := by
   unfold bendClamp; linarith
 
 private theorem sub_le_bendClamp {y : ℝ} (hy : y ≤ 113 / 64) : y - 1 / 32 ≤ bendClamp y := by
-  have h1 : TauCeti.concaveTruncation 0 (1 / 64) y ≤ 1 / 64 := by
-    rcases le_total y (1 / 64) with hy | hy
-    · exact (TauCeti.concaveTruncation_le_self (by norm_num) y).trans hy
-    · rw [TauCeti.concaveTruncation_of_right_le (by norm_num) hy]
-      exact TauCeti.concaveTruncation_le_self (by norm_num) _
+  have h1 := TauCeti.concaveTruncation_le_right (a := 0) (b := 1 / 64) (by norm_num) y
   have h2 := TauCeti.min_le_concaveTruncation 0 (1 / 64) (y - 7 / 4)
   have h3 : y - 7 / 4 - 1 / 64 ≤ min (y - 7 / 4) 0 := le_min (by linarith) (by linarith)
   unfold bendClamp; linarith
@@ -329,13 +322,12 @@ private theorem bendOne_eq_zero {x : ℝ} (hx : x ≤ 0) : bendOne x = 0 := by
   rw [uIcc_of_ge hx] at ht
   exact bendProfileSlope_eq_zero ht.2
 
-private theorem bendOne_nonneg (x : ℝ) : 0 ≤ bendOne x := by
-  rcases le_total x 0 with hx | hx
-  · exact (bendOne_eq_zero hx).ge
-  · exact integral_nonneg hx fun t _ ↦ bendClamp_nonneg _
-
 private theorem monotone_bendOne : Monotone bendOne :=
-  monotone_of_hasDerivAt_nonneg hasDerivAt_bendOne fun _ ↦ bendClamp_nonneg _
+  monotone_of_hasDerivAt_nonneg hasDerivAt_bendOne fun _ ↦
+    monotone_bendClamp.le_of_eqOn_Iic (a := 0) (fun _ hy ↦ bendClamp_eq_zero hy) _
+
+private theorem bendOne_nonneg (x : ℝ) : 0 ≤ bendOne x :=
+  monotone_bendOne.le_of_eqOn_Iic (a := 0) (fun _ hx ↦ bendOne_eq_zero hx) x
 
 private theorem bendSlope_mem_Icc {x : ℝ} (hx : x ∈ Icc 0 (bendTime (113 / 64))) :
     bendSlope x ∈ Icc 0 (113 / 64) :=
@@ -482,12 +474,12 @@ private theorem bendOne_spec :
 /-! ### The bend profile -/
 
 /-- **The bend profile.** For `δ > 0` there are a smooth `P : ℝ → ℝ` and a time `a ∈ (0, δ]`
-such that `P` is nondecreasing and nonnegative and vanishes on `(-∞, 0]`, its slope is monotone,
+such that `P` is nondecreasing and vanishes on `(-∞, 0]`, its slope is monotone,
 `0` on `(-∞, 0]` and `7 / 4` on `[a, ∞)`, `3 δ / 5 ≤ P a ≤ 7 δ / 8`, and
 `P'' ≤ 1 / (2 (δ / 32 + P))` everywhere. -/
 theorem exists_bendProfile {δ : ℝ} (hδ : 0 < δ) :
     ∃ (P : ℝ → ℝ) (a : ℝ), ContDiff ℝ ∞ P ∧ EqOn P 0 (Iic 0) ∧ Monotone P ∧
-      (∀ x, 0 ≤ P x) ∧ Monotone (deriv P) ∧ EqOn (deriv P) 0 (Iic 0) ∧
+      Monotone (deriv P) ∧ EqOn (deriv P) 0 (Iic 0) ∧
       EqOn (deriv P) (fun _ ↦ 7 / 4) (Ici a) ∧ 0 < a ∧ a ≤ δ ∧
       3 * δ / 5 ≤ P a ∧ P a ≤ 7 * δ / 8 ∧
       ∀ x, deriv (deriv P) x ≤ 1 / (2 * (δ / 32 + P x)) := by
@@ -511,7 +503,7 @@ theorem exists_bendProfile {δ : ℝ} (hδ : 0 < δ) :
   refine ⟨fun x ↦ δ / 32 * bendOne (32 * x / δ), δ / 32 * a₀,
     contDiff_const.mul (hc.comp (by fun_prop)), fun x hx ↦ ?_,
     (monotone_bendOne.comp hsm).const_mul (by positivity),
-    fun x ↦ mul_nonneg (by positivity) (bendOne_nonneg _), ?_, fun x hx ↦ ?_, fun x hx ↦ ?_,
+    ?_, fun x hx ↦ ?_, fun x hx ↦ ?_,
     by positivity, by nlinarith, by beta_reduce; rw [ha]; nlinarith,
     by beta_reduce; rw [ha]; nlinarith, fun x ↦ ?_⟩
   · have : 32 * x / δ ≤ 0 := div_nonpos_of_nonpos_of_nonneg (by linarith [mem_Iic.1 hx]) hδ.le

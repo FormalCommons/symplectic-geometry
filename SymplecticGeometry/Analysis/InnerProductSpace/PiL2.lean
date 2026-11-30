@@ -38,8 +38,11 @@ of the two blocks. Since a coordinate projection has operator norm at most one
 bounded by that of the map, and conversely the derivative of the map is bounded by the sum of
 those of its coordinates. A map into the linear operators on `EuclideanSpace 𝕜 ι` is
 differentiable exactly when its columns `y ↦ T y eₖ` are, and the norm of its derivative is at
-most the sum of those of its columns. Each row `j ↦ w (i, j)` of a point `w` of
-`EuclideanSpace 𝕜 (κ × ι)` has norm at most `‖w‖`. The vector of values of a linear functional
+most the sum of those of its columns. Currying the coordinates identifies
+`EuclideanSpace 𝕜 (κ × ι)` isometrically with the `L²` product over `κ` of copies of
+`EuclideanSpace 𝕜 ι`; its coordinate `i`, the row `j ↦ w (i, j)` of a point `w`, is a
+continuous linear map, `EuclideanSpace.row`, of norm at most one. The vector of values of a
+linear functional
 at the standard basis vectors has the operator norm of the functional, by the Fréchet–Riesz
 theorem. A nonzero vector, divided by a coordinate of largest norm, has all coordinates of norm
 at most one. Last, a vector is nonzero exactly when one of its coordinates in an orthonormal
@@ -71,7 +74,14 @@ basis is nonzero.
   by Mathlib's `ContinuousLinearMap.fderiv_comp_left`.
 * `EuclideanSpace.norm_fderiv_le_sum_norm_fderiv_apply`: `‖Df(x)‖ ≤ ∑ᵢ ‖D(f · i)(x)‖`, by Tau
   Ceti's `PiLp.norm_le_sum_norm` and `DifferentiableAt.fderiv_piLp_apply`.
-* `EuclideanSpace.norm_toLp_apply_mk_le`: `‖(w (i, j))ⱼ‖ ≤ ‖w‖`.
+* `EuclideanSpace.prodEquivPiLp`: currying, a linear isometric equivalence from
+  `EuclideanSpace 𝕜 (κ × ι)` to `PiLp 2 (fun _ : κ ↦ EuclideanSpace 𝕜 ι)`, Mathlib's
+  `LinearIsometryEquiv.piLpCurry` reindexed along `Equiv.sigmaEquivProd`.
+* `EuclideanSpace.row`: the row `w ↦ (w (i, j))ⱼ`, a continuous linear map from
+  `EuclideanSpace 𝕜 (κ × ι)` to `EuclideanSpace 𝕜 ι`, the coordinate `i` after
+  `prodEquivPiLp`.
+* `EuclideanSpace.norm_row_apply_le`, `EuclideanSpace.norm_row_le`: `‖row 𝕜 i w‖ ≤ ‖w‖`, and
+  `row 𝕜 i` has operator norm at most one.
 * `EuclideanSpace.norm_toLp_apply_single`: `‖(W eᵢ)ᵢ‖ = ‖W‖` for a continuous linear functional
   `W`, by Mathlib's `InnerProductSpace.toDual`.
 * `EuclideanSpace.exists_eq_smul_of_forall_norm_apply_le`,
@@ -271,15 +281,55 @@ theorem norm_fderiv_le_sum_norm_fderiv_apply {𝕜' E : Type*} [NontriviallyNorm
 
 end proj
 
-/-- Each row `j ↦ w (i, j)` of a point `w` of `EuclideanSpace 𝕜 (κ × ι)` has norm at most that
-of `w`. -/
-theorem norm_toLp_apply_mk_le {𝕜 κ ι : Type*} [RCLike 𝕜] [Fintype κ] [Fintype ι]
-    (w : EuclideanSpace 𝕜 (κ × ι)) (i : κ) :
-    ‖(WithLp.toLp 2 fun j ↦ w (i, j) : EuclideanSpace 𝕜 ι)‖ ≤ ‖w‖ := by
-  rw [EuclideanSpace.norm_eq, EuclideanSpace.norm_eq, Fintype.sum_prod_type]
-  refine Real.sqrt_le_sqrt ?_
-  exact Finset.single_le_sum (f := fun i ↦ ∑ j, ‖w (i, j)‖ ^ 2)
-    (fun _ _ ↦ by positivity) (Finset.mem_univ i)
+section row
+
+variable (𝕜 : Type*) {κ ι : Type*} [RCLike 𝕜] [Fintype κ] [Fintype ι]
+
+variable (κ ι) in
+/-- Currying the coordinates of `EuclideanSpace 𝕜 (κ × ι)`: the linear isometric equivalence
+with `PiLp 2 (fun _ : κ ↦ EuclideanSpace 𝕜 ι)` that sends `w` to `i ↦ (w (i, j))ⱼ`. It is
+Mathlib's `LinearIsometryEquiv.piLpCurry` for the `Sigma` index, after reindexing along
+`Equiv.sigmaEquivProd`. -/
+noncomputable def prodEquivPiLp :
+    EuclideanSpace 𝕜 (κ × ι) ≃ₗᵢ[𝕜] PiLp 2 (fun _ : κ ↦ EuclideanSpace 𝕜 ι) :=
+  (LinearIsometryEquiv.piLpCongrLeft 2 𝕜 𝕜 (Equiv.sigmaEquivProd κ ι).symm).trans
+    (LinearIsometryEquiv.piLpCurry 𝕜 2 fun _ _ ↦ 𝕜)
+
+@[simp]
+theorem prodEquivPiLp_apply (w : EuclideanSpace 𝕜 (κ × ι)) :
+    prodEquivPiLp 𝕜 κ ι w = WithLp.toLp 2 fun i ↦ WithLp.toLp 2 fun j ↦ w (i, j) :=
+  (rfl)
+
+@[simp]
+theorem prodEquivPiLp_symm_apply (f : PiLp 2 (fun _ : κ ↦ EuclideanSpace 𝕜 ι)) :
+    (prodEquivPiLp 𝕜 κ ι).symm f = WithLp.toLp 2 fun p ↦ f p.1 p.2 :=
+  (rfl)
+
+/-- The **row** `i` of a point of `EuclideanSpace 𝕜 (κ × ι)`: the continuous linear map
+`w ↦ (w (i, j))ⱼ` to `EuclideanSpace 𝕜 ι`, the coordinate `i` of `prodEquivPiLp 𝕜 κ ι w`. -/
+noncomputable def row (i : κ) : EuclideanSpace 𝕜 (κ × ι) →L[𝕜] EuclideanSpace 𝕜 ι :=
+  PiLp.proj 2 (fun _ : κ ↦ EuclideanSpace 𝕜 ι) i ∘L
+    (prodEquivPiLp 𝕜 κ ι).toContinuousLinearEquiv.toContinuousLinearMap
+
+theorem row_def (i : κ) (w : EuclideanSpace 𝕜 (κ × ι)) :
+    row 𝕜 i w = prodEquivPiLp 𝕜 κ ι w i :=
+  (rfl)
+
+@[simp]
+theorem row_apply (i : κ) (w : EuclideanSpace 𝕜 (κ × ι)) (j : ι) : row 𝕜 i w j = w (i, j) := by
+  rw [row_def, prodEquivPiLp_apply, PiLp.toLp_apply, PiLp.toLp_apply]
+
+/-- Each row of a point `w` of `EuclideanSpace 𝕜 (κ × ι)` has norm at most that of `w`. -/
+theorem norm_row_apply_le (i : κ) (w : EuclideanSpace 𝕜 (κ × ι)) : ‖row 𝕜 i w‖ ≤ ‖w‖ := by
+  rw [row_def]
+  exact (PiLp.norm_apply_le _ i).trans_eq ((prodEquivPiLp 𝕜 κ ι).norm_map w)
+
+/-- Taking a row of a point of `EuclideanSpace 𝕜 (κ × ι)` has operator norm at most one. -/
+theorem norm_row_le (i : κ) : ‖(row 𝕜 i : EuclideanSpace 𝕜 (κ × ι) →L[𝕜] _)‖ ≤ 1 :=
+  ContinuousLinearMap.opNorm_le_bound _ zero_le_one fun w ↦ by
+    simpa using norm_row_apply_le 𝕜 i w
+
+end row
 
 /-- The vector of values of a continuous linear functional `W` on `EuclideanSpace 𝕜 ι` at the
 standard basis vectors has the operator norm of `W`. -/

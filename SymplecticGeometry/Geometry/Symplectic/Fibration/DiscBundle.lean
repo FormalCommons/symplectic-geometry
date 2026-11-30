@@ -24,6 +24,7 @@ import SymplecticGeometry.Topology.VectorBundle.ZeroSection
 import TauCeti.Geometry.Manifold.SmoothEmbedding.LocalDiffeomorph
 import TauCeti.Geometry.Manifold.LocalDiffeomorph.OpenSubset
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Smooth
+import SymplecticGeometry.Geometry.Manifold.MFDeriv.Basic
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Wedge.Smooth.FunSMul
 import SymplecticGeometry.Geometry.Symplectic.Manifold.Opens
 import TauCeti.Geometry.Manifold.ContMDiff.Subtype
@@ -78,7 +79,8 @@ where `r = ‖z‖` and `α` is the coordinate of `A` along `circleLieGenerator`
 * `SymplecticGeometry.PowerBundle.hasBasis_nhdsSet_range_discBundleZeroSection`: over a compact
   base, the parts of the disc bundle where `‖v‖ < r`, for `r > 0`, form a basis of the
   neighbourhoods of the zero section.
-* `SymplecticGeometry.PowerBundle.contMDiffOn_discBundlePolar`: the polar map is smooth on
+* `SymplecticGeometry.PowerBundle.contMDiffOn_discBundlePolar`,
+  `SymplecticGeometry.PowerBundle.contMDiffAt_discBundlePolar`: the polar map is smooth on
   `{π k r² < 1}`; `discBundlePolar_zero`: it sends `(φ, 0)` to the zero section, and
   `proj_discBundlePolar`: it lies over the base point of `φ`.
 * `SymplecticGeometry.PowerBundle.mpullback_fiber_modelForm`: its pull-back along each fibre
@@ -551,6 +553,17 @@ theorem contMDiffOn_discBundlePolar :
     (Bundle.contMDiff_sphereScale IB ∞)).contMDiffOn).congr fun p hp ↦ ?_
   exact val_discBundlePolar hp
 
+omit [FiniteDimensional ℝ EB] [IB.Boundaryless] in
+variable (IB) in
+/-- The polar map is smooth at every point `(φ, r)` with `π k r² < 1`. -/
+theorem contMDiffAt_discBundlePolar
+    {p : ManifoldTotalSpace Circle (Fiber ℂ (PowerModel k) (PowerBundle Q k) ℂ) × ℝ}
+    (hp : π * k * p.2 ^ 2 < 1) :
+    ContMDiffAt ((IB.prod (𝓡 1)).prod 𝓘(ℝ)) (IB.prod 𝓘(ℝ, PowerModel k)) ∞
+      (discBundlePolar Q k) p :=
+  (contMDiffOn_discBundlePolar IB Q k).contMDiffAt
+    ((isOpen_lt (continuous_const.mul (continuous_snd.pow 2)) continuous_const).mem_nhds hp)
+
 variable (Q k) in
 /-- The norm `‖v‖` of the vector that a point of the disc bundle represents is continuous on the
 disc bundle. -/
@@ -998,7 +1011,7 @@ theorem discBundleZeroSectionNormalEquiv_normalClass_mfderiv {P : Type*} [Normed
   exact (discBundleZeroSectionNormalEquiv_normalClass b _).trans ((congrArg _
     ((mfderiv_comp_apply_of_eq 0 ((ManifoldTotalSpace.contMDiff_homeomorph_symm (IB := IB) ∞
       (PowerModel k) (PowerBundle Q k) _).mdifferentiableAt (by simp)) hγ h0 z).symm.trans
-      ((DFunLike.congr_fun hL.mfderiv_eq z).trans (tangentSpaceCast_apply _ _ _)))).trans
+      (hL.mfderiv_apply_eq z))).trans
     (TauCeti.Bundle.zeroSectionVerticalPart_mfderiv_totalSpaceMk_comp (IB := IB) b L z))
 
 /-- The inverse of `discBundleZeroSectionNormalEquiv` sends the class `[p, z]` of the fibre over

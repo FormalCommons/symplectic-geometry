@@ -541,7 +541,8 @@ containing `ι '' closedBall 0 1`:
   `IsJOrthogonallyAttached.comp` (for `h ∘ φ` with `h 0 = 0` and `h' > 0`),
   `IsJOrthogonallyAttached.comp_linearIsometry` (for `ι ∘ e`, `e` a linear
   isometry).
-- `Surround/Shape.lean` (issue 14c): the model. On
+- `Surround/Shape/Basic.lean`, `Surround/Shape/Handle.lean` and
+  `Surround/Shape/ModelLevel.lean` (issue 14c): the model. On
   `V = EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m)`, write
   `p = (x + i y, w)`, $s=|x|^2$ and $t=|y|^2+|w|^2$, and `ι₀` for the
   inclusion of `EuclideanSpace ℝ (Fin k)` as `y = 0`, `w = 0`. For `C²`
@@ -598,11 +599,12 @@ containing `ι '' closedBall 0 1`:
   `shapeGraph_def`.
 
 - `Surround/ConvexShape/Basic.lean` (issues 14d1 and 14d2): $i$-convex shapes.
-  - `IsConvexShapeAt.re_leviForm_pos` (14d1; the book's
+  - `IsConvexShapeAt.isLeviPosLevelAt` (14d1; the book's
     Proposition 4.8 (a), (b), Proposition 4.10 and Lemma 4.14 (a)): if
     `χ` is `C²` at `r` and `IsConvexShapeAt χ r`, then at every `p` with
     `shape p = (χ r ^ 2, r ^ 2)`, writing `F = shapeGraph χ ∘ shape`
-    (which is `C²` near `p`, since `s, t > 0` there), every `v ≠ 0` with
+    (which is `C²` near `p`, since `s, t > 0` there), `IsLeviPosLevelAt F p`:
+    every `v ≠ 0` with
     `fderiv ℝ F p v = 0` and `fderiv ℝ F p (Complex.I • v) = 0` has
     `0 < (leviForm F p v v).re`. The proof evaluates
     `re_leviForm_comp_shape_apply_self` on the complex tangencies; in
@@ -672,7 +674,7 @@ containing `ι '' closedBall 0 1`:
     theorems about this `χ` record (ii) and (iii) as
     `Σ ∩ {p | γ ^ 2 ≤ t p} = {p | a * t p - s p = -1} ∩ {p | γ ^ 2 ≤ t p}`
     and `Σ ∩ {p | s p ≤ 1} = {p | t p = δ ^ 2 ∧ s p ≤ 1}`, and (i) by
-    `IsConvexShapeAt.re_leviForm_pos` on the curved part and
+    `IsConvexShapeAt.isLeviPosLevelAt` on the curved part and
     `leviForm_shape_snd_apply` on the cylinder `t = δ ^ 2`. The book
     joins the two parts of $\Sigma$ at $r=\delta$, $R=\chi(\delta)>1$,
     where the Struwe curve meets the line $r=\delta$ with the same
@@ -1504,8 +1506,8 @@ containing `ι '' closedBall 0 1`:
     `H` falls as `s` grows and rises as `t` grows); `dH` is then a
     positive multiple of the differential of `shapeGraph (χ ℓ) ∘ shape`,
     and every level of `H ∘ shape` is $i$-convex by
-    `IsConvexShapeAt.re_leviForm_pos` and
-    `forall_re_manifoldLeviForm_pos_iff_of_mvfderiv_eq_smul`.
+    `IsConvexShapeAt.isLeviPosLevelAt` and
+    `isManifoldLeviPosLevelAt_iff_of_mvfderiv_eq_smul`.
   - In `JConvex/Hypersurface.lean`:
     `exists_isManifoldStrictlyPlurisubharmonicAt_comp_of_isCompact`
     (the book's Lemma 2.7, on a compact set): let `f : M → ℝ` be `C²`
@@ -1963,7 +1965,7 @@ containing `ι '' closedBall 0 1`:
       `(u, R) ↦ (R ^ 2, ρ u R ^ 2)` of `exists_contDiff_shapeLevel_overR`;
       the Levi form comes from `isStrictlyPlurisubharmonicAt_shape`
       applied to `t - T u s` and
-      `re_leviForm_comp_shape_pos_of_fderiv_eq_smul`. On `R > 0` the level
+      `isLeviPosLevelAt_comp_shape_of_fderiv_eq_smul`. On `R > 0` the level
       is `exists_contDiff_shapeLevel_overR`, and the two agree where both
       apply, being `-u` on the same leaves.
   - `exists_modelHandle_exterior` (Theorem 4.2 (i)–(iii), with `Σ'` for
@@ -2050,7 +2052,7 @@ containing `ι '' closedBall 0 1`:
   places the model of `Surround/ModelHandle.lean` along the disc through
   one map `Φ` from a neighbourhood of the core of `V` into `M`, and reads
   `g ∘ Ψ ∘ Φ⁻¹` there. Here `V`, `s`, `t` and `modelDisc k m` are those of
-  `Surround/Shape.lean`, `ι : EuclideanSpace ℝ (Fin k) → M` is a disc as
+  `Surround/Shape/Basic.lean`, `ι : EuclideanSpace ℝ (Fin k) → M` is a disc as
   above (issue 14d composes with a linear isometry onto `F`, which
   `IsJOrthogonallyAttached.comp_linearIsometry` allows), and
   `finrank ℂ E = k + m`. For `G : V → W` between complex normed spaces
@@ -2815,7 +2817,8 @@ structure.
 **The model (issue 16b, `Handle/Model.lean`).** On
 `V = EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m)`, with the
 coordinates `p = (x + i y, w)`, `s = |x|²` and `t = |y|² + |w|²` of issue
-14c (`JConvex/Surround/Shape.lean`):
+14c (`JConvex/Surround/Shape/Basic.lean`; the model handle function is in
+`JConvex/Surround/Shape/ModelLevel.lean`):
 
 - the form is the constant form of
   `(imInnerSymplecticForm _).prod (imInnerSymplecticForm _)` (Tau Ceti's
@@ -4218,8 +4221,8 @@ involves the second derivatives of `s`, which degree one cannot move.
 of `exists_local_correction`:
 
 ```lean
-theorem exists_local_correction_del [Nonempty ι] (hα) (hJ) (hρ₀ : 0 < ρ₀) (B : ℝ) :
-    ∃ r₁ > 0, ∃ p : ℕ, 0 < p ∧ ∃ δ₀ > 0, ∀ δ, 0 < δ → δ < δ₀ →
+theorem exists_local_correction_del [Nonempty ι] (hα) (hJ) (hρ₀ : 0 < ρ₀) :
+    ∃ r₁ > 0, ∀ B : ℝ, ∃ p : ℕ, 0 < p ∧ ∃ δ₀ > 0, ∀ δ, 0 < δ → δ < δ₀ →
       ∀ᶠ k : ℕ in Filter.atTop, ∀ (x : M) (s : Π y, PowerBundle P k y),
         (∀ z ∈ ball (0 : StdSpace ι) (11 / 10), ContDiffAt ℝ 3 (D.reading k x s) z ∧
           jetNormAt ℝ 3 (D.reading k x s) z ≤ B ∧
@@ -4257,8 +4260,8 @@ stated for any pointwise quantity `Q`, here
   not invariant under translations, the estimate is applied in the chart
   at each centre, so the net must cover by balls of radius `r₁`. 25h
   gives that lemma a cover radius `0 < r` as an argument, with the
-  same proof (the separation becomes a multiple of `r`), and moves its
-  one use, in `exists_eventually_forall_le_of_coloring`, to `r = 1`;
+  same proof (the separation becomes a multiple of `r`), and
+  `exists_eventually_forall_le_of_coloring` takes the same cover radius;
 - `exists_correction_del_of_separated`, the counterpart of
   `exists_correction_of_separated`: all centres of one colour at once,
   with `Q` at least `δ / log (1 / δ) ^ p / 4 - C₂ * δ * exp (-c₂ * R ^ 2)`
@@ -4275,7 +4278,7 @@ stated for any pointwise quantity `Q`, here
 theorem IsUniformlyTransverse.exists_isUniformlyTransverseDel
     [CompactSpace M] [T2Space M] [I.Boundaryless] [PreconnectedSpace M]
     [IsContinuousRiemannianBundle E (fun x : M ↦ TangentSpace I x)] [∀ y, Nonempty (P y)]
-    [Nonempty ι] (hg) (hJ) (hα) (hρ₀ : 0 < ρ₀) {η₀ : ℝ} (hη₀ : 0 < η₀)
+    [DecidableEq ι] [Nonempty ι] (hg) (hJ) (hα) (hρ₀ : 0 < ρ₀) {η₀ : ℝ} (hη₀ : 0 < η₀)
     {s₀ : ∀ k : ℕ, Π y, PowerBundle P k y} (hs₀ : D.IsAsymptoticallyHolomorphic s₀)
     (ht₀ : IsUniformlyTransverse J α η₀ s₀) :
     ∃ s₁ : ∀ k : ℕ, Π y, PowerBundle P k y, D.IsAsymptoticallyHolomorphic s₁ ∧
@@ -4288,15 +4291,19 @@ The last conjunct is the linear homotopy of Giroux's statement, with a
 threshold in `k` uniform in `t`; each `s₀ + t • (s₁ - s₀)` is
 asymptotically holomorphic by `IsAsymptoticallyHolomorphic.add` and
 `.const_smul`. Proof: `s₁ k = s₀ k - ∑ x ∈ S, D.quadraticPeakSection k x
-(w x)` over the net of 25h, by `exists_forall_le_sum_of_coloring` with
+(w x)` over the net of 25h, by `exists_eventually_forall_le_of_coloring`
+with cover radius `r₁` and `exists_forall_le_sum_of_coloring` with
 `exists_correction_del_of_separated`, as `exists_isUniformlyTransverse`
-is proved, but starting from `s₀` instead of `0`. The sizes `δ j` of
+is proved, but starting from `s₀` instead of `0`; the property of the
+coefficients that the colouring step passes on is their norm bound
+together with the bound on the `1`-jet of `s₁ - s₀`. The sizes `δ j` of
 `exists_coloring_iteration_constants` satisfy
 `∑ j, C₁ * δ j ≤ b 0 ≤ δ₀ / 2`, so the `1`-jet of `s₁ - s₀` is at most
 `δ₀ / 2` everywhere when `C₁` is at least the constant of the sums of
-peak sections; with `δ₀ ≤ η₀`, `IsUniformlyTransverse.add_of_jetNorm_le`
-(and `jetNorm_smul` with `|t| ≤ 1`, uniformly in `t`) gives the last
-conjunct. The asymptotic holomorphy of `s₁` is that of the sums of peak
+peak sections; with `δ₀ ≤ η₀`,
+`RescaledUnitaryCharts.abs_transversalityQuantity_add_sub_le_jetNorm`,
+applied at each point and uniformly in `t` (with `jetNorm_smul` and
+`|t| ≤ 1`), gives the last conjunct. The asymptotic holomorphy of `s₁` is that of the sums of peak
 sections with coefficients of norm at most `1`, as in
 `exists_isUniformlyTransverse`.
 
@@ -4357,7 +4364,7 @@ same sets. Steps:
    `0` the only zero in the ball of radius `r`; a zero
    `b` with `rescaledDist I k a b < 2 * ρ₁` lies in the image of that
    ball for `ρ₁` small, by the comparison of distances of
-   `RescaledChart.lean` (`IsComparisonRadius`,
+   `RescaledChart/Unitary.lean` and `RescaledChart/Distance.lean` (`IsComparisonRadius`,
    `exists_norm_lt_symm_eq_of_rescaledEDist_lt`), so `b = a`.
 5. Finiteness: a set whose distinct points are at rescaled distance at
    least `2 * ρ₁` in a compact `M` is finite, by the counting of
@@ -4476,7 +4483,7 @@ In this order; each is blocked by the ones listed. All are parts of
 | 13 | Design: $J$-convex surrounding | this file | 11, 12 | — |
 | 14a | Squared distance near a compact part of a totally real embedding | `JConvex/TotallyReal.lean` | 13 | 300 |
 | 14b | $J$-orthogonally attached discs | `JConvex/Surround/Attached.lean` | 13 | 300 |
-| 14c | Shape functions and the model handle | `JConvex/Surround/Shape.lean` | 13 | 400 |
+| 14c | Shape functions and the model handle | `JConvex/Surround/Shape/Basic.lean`, `JConvex/Surround/Shape/Handle.lean`, `JConvex/Surround/Shape/ModelLevel.lean` | 13 | 400 |
 | 14d1 | The Levi form of an $i$-convex shape | `JConvex/Surround/ConvexShape/Basic.lean` | 14c | 400 |
 | 14d2 | Sufficient conditions, shifts, rescaling and smoothed maxima of shapes | `JConvex/Surround/ConvexShape/Basic.lean`, `JConvex/Surround/ConvexShape/SmoothedMax.lean` | 14d1 | 400 |
 | 14d3 | Struwe’s solutions and the shapes $S$, $Q$, $L$ | `JConvex/Surround/SpecialShape.lean` | 14d2 | 400 |

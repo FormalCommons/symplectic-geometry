@@ -149,7 +149,7 @@ theorem exists_holonomic_approximation_cube_empty {f : (Fin m → ℝ) × (Fin k
   set Q₁ : Set (Fin m → ℝ) := closedBall 0 1
   -- The core points `u` with `(u, 0) ∈ U`: an open set containing `B`.
   set A : Set (Fin m → ℝ) := (fun u ↦ (u, (0 : Fin k → ℝ))) ⁻¹' U
-  have hA : IsOpen A := hU.preimage (continuous_id.prodMk continuous_const)
+  have hA : IsOpen A := hU.preimage (Continuous.prodMk_left _)
   have hBA : B ⊆ A := fun u hu ↦ hBU ⟨hu, rfl⟩
   -- The cutoff `c` of the core point: `0` near `B` and off the `δ / 2`-neighbourhood of the cube,
   -- `1` near the points of the cube outside `A`.
