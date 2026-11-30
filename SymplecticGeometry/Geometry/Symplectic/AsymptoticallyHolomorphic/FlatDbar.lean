@@ -103,7 +103,8 @@ the connection term.
   `SymplecticGeometry.modelDbar_add`, `SymplecticGeometry.modelDbar_neg`,
   `SymplecticGeometry.modelDbar_smul`: it is additive and commutes with negation and complex
   scalars; `SymplecticGeometry.modelDbar_congr_of_eventuallyEq`: its value at `z` depends only on
-  the germ of `f` at `z`.
+  the germ of `f` at `z`; `SymplecticGeometry.norm_modelDbar_le`: its norm is at most that of
+  the model connection.
 * `SymplecticGeometry.modelDbar_mul`, `SymplecticGeometry.modelDbar_coord_mul`: the Leibniz rule
   for the model `∂̄`, and its form for a product with a complex coordinate;
   `SymplecticGeometry.modelDel_mul`: the Leibniz rule for the model `∂`;
@@ -770,6 +771,14 @@ theorem norm_modelDel_le (f : StdSpace ι → ℂ) (z : StdSpace ι) :
     ‖modelDel f z‖ ≤ ‖modelConnection f z‖ := by
   rw [modelDel_def, modelDelWith_def]
   exact norm_complexLinearPartContinuousLinearMap_le
+    (fun v ↦ by simp [norm_stdComplexStructure]) (fun w ↦ by simp) _
+
+/-- The model `∂̄` of `f` at `z` has operator norm at most that of the model connection of `f` at
+`z`, since `J₀` and multiplication by `i` preserve norms. -/
+theorem norm_modelDbar_le (f : StdSpace ι → ℂ) (z : StdSpace ι) :
+    ‖modelDbar f z‖ ≤ ‖modelConnection f z‖ := by
+  rw [modelDbar_def, modelDbarWith_def]
+  exact norm_complexAntilinearPartContinuousLinearMap_le
     (fun v ↦ by simp [norm_stdComplexStructure]) (fun w ↦ by simp) _
 
 /-- The **Leibniz rule** for the model `∂`: for `f` and `g` differentiable at `z`, the model
