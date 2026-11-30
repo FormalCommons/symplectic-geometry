@@ -768,8 +768,8 @@ theorem norm_fderiv_flatDelWith_quotientReading_zero_sub_I_smul_le [I.Boundaryle
     rw [← ContinuousLinearMap.mul_def]
     exact J.chartPushforward_mul_self (D.chart k y) hp
   have hℓ0 : ‖ℓ 0‖ = N := by
-    rw [show N = _ from D.norm_quotientDelReading_zero_eq_norm_flatDel hk y s, flatDel_eq,
-      show ℓ 0 = _ from flatDelWith_def Jy f 0, hJ0]
+    rw [show N = _ from D.norm_quotientDelReading_zero_eq_norm_flatDel hk y s,
+      ← D.flatDelWith_chartPushforward_zero hk y]
   -- Differentiating at `0`, where `Jy 0 = J₀`.
   have hR (b' : StdSpace ι) :
       ‖fderiv ℝ ℓ 0 b' ∘L J₀ - Complex.I • fderiv ℝ ℓ 0 b'‖ ≤ N * ‖fderiv ℝ Jy 0‖ * ‖b'‖ := by
