@@ -28,7 +28,6 @@ vectors `e_i` form a complex basis, and so do they for a real-linear map `J` clo
 
 * `SymplecticGeometry.complexToRealEuclideanIsometry_eq_sum`: the image of `w` under
   `complexToRealEuclideanIsometry ι` is `∑ᵢ (re wᵢ • e_i + im wᵢ • J₀ e_i)`.
-* `SymplecticGeometry.norm_complexToRealEuclideanIsometry_single_one`: each `e_i` has norm one.
 * `SymplecticGeometry.apply_eq_sum_complexToRealEuclidean_symm_smul_of_isComplexLinear`: a map
   `ℓ` that is complex linear for `J₀` sends `a` to `∑ᵢ wᵢ • ℓ e_i`, for `w` the complex
   coordinates `(complexToRealEuclidean ι).symm a` of `a`.
@@ -78,12 +77,6 @@ theorem complexToRealEuclideanIsometry_eq_sum (w : EuclideanSpace ℂ ι) :
   refine Finset.sum_congr rfl fun i _ ↦ ?_
   rw [← Complex.re_smul_add_im_smul, map_add, map_smul, map_smul,
     stdComplexStructure_complexToRealEuclideanIsometry]
-
-/-- The vectors `e_i = complexToRealEuclideanIsometry ι (EuclideanSpace.single i 1)` of
-`StdSpace ι` have norm one. -/
-theorem norm_complexToRealEuclideanIsometry_single_one (i : ι) :
-    ‖complexToRealEuclideanIsometry ι (EuclideanSpace.single i (1 : ℂ))‖ = 1 := by
-  rw [LinearIsometryEquiv.norm_map, PiLp.norm_single, norm_one]
 
 /-- **A complex-linear map through its values on the `e_i`.** If a real-linear map
 `ℓ : StdSpace ι →ₗ[ℝ] F`, for a complex module `F`, is complex linear for `J₀` and multiplication
@@ -196,7 +189,7 @@ theorem norm_stdFrameCoords_le : ‖stdFrameCoords ι F‖ ≤ √(Fintype.card 
   refine ContinuousLinearMap.opNorm_le_bound _ (Real.sqrt_nonneg _) fun ℓ ↦
     PiLp.norm_le_sqrt_card_mul_of_norm_apply_le fun i ↦ ?_
   rw [stdFrameCoords_apply_apply]
-  exact ℓ.unit_le_opNorm _ (by rw [LinearIsometryEquiv.norm_map, PiLp.norm_single, norm_one])
+  exact ℓ.unit_le_opNorm _ (norm_complexToRealEuclideanIsometry_single_one i).le
 
 /-- The `L²` norm of the vector `stdFrameCoords ι F ℓ = (ℓ e_i)ᵢ` is at most `√(card ι) * ‖ℓ‖`. -/
 theorem norm_stdFrameCoords_apply_le (ℓ : StdSpace ι →L[ℝ] F) :
