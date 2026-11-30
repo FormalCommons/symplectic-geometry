@@ -5,7 +5,8 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import SymplecticGeometry.Analysis.SpecialFunctions.SmoothedMax
+public import SymplecticGeometry.Analysis.SpecialFunctions.SmoothedMax.SmoothedMin
+public import SymplecticGeometry.Analysis.SpecialFunctions.SmoothedMax.Chain
 public import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.ConvexShape.Basic
 
 import SymplecticGeometry.Algebra.Order.Ring.Basic
