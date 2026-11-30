@@ -31,6 +31,9 @@ The atlas of the charted total space of an associated bundle `P ×_G F` has stru
 soon as `H` contains the action of every element of `G`, since its coordinate changes act on `F`
 by elements of `G`.
 
+The coordinate changes of an atlas are *locally constant* when each of them, as a function of
+the base point, is constant near every point of the overlap of its two base sets.
+
 A reduction of the structure group of `A` from `H` to a subgroup `K` is an atlas `A'` with
 `A'.HasStructureGroup K` and `A.CoordChangeMem A' H`.
 
@@ -41,6 +44,8 @@ A reduction of the structure group of `A` from `H` to a subgroup `K` is an atlas
 * `TauCeti.MapFiber.Atlas.CoordChangeMem A A' H`: the coordinate changes from `A` to `A'` lie
   in `H`, that is, every chart of `A` is compatible with `A'` through `H`.
 * `TauCeti.MapFiber.Atlas.HasStructureGroup A H`: the atlas `A` has structure group `H`.
+* `TauCeti.MapFiber.Atlas.CoordChangeLocallyConstant A`: the coordinate changes of `A` are
+  locally constant in the base point.
 * `Bundle.Trivialization.IsContMDiffCoordChangeMem I J e A K`: the trivialization `e` is smooth
   with a smooth inverse (`Bundle.Trivialization.IsContMDiff`), and it is compatible with `A`
   through `K`.
@@ -66,7 +71,9 @@ A reduction of the structure group of `A` from `H` to a subgroup `K` is an atlas
 * `Bundle.Trivialization.CoordChangeMem.restrOpen`: so is the restriction of a compatible
   trivialization to an open set of the base.
 * `TauCeti.MapFiber.Atlas.hasStructureGroup_productAtlas`: the product atlas of `Prod.fst` has
-  structure group `H` for every subgroup `H`, since its coordinate changes are the identity.
+  structure group `H` for every subgroup `H`, since its coordinate changes are the identity; for
+  the same reason they are locally constant
+  (`TauCeti.MapFiber.Atlas.coordChangeLocallyConstant_productAtlas`).
 * `TauCeti.AssociatedBundle.hasStructureGroup_mapFiberAtlas`: the atlas of an associated bundle
   has structure group any subgroup containing the action of its structure group.
 * `Bundle.Trivialization.IsContMDiffCoordChangeMem.exists_coe_eq_coordChange_contMDiffOn`: the
@@ -246,6 +253,24 @@ theorem HasStructureGroup.coordChangeMem_trivAt (h : A.HasStructureGroup H) (b :
     (A.trivAt b).CoordChangeMem A H :=
   coordChangeMem_iff_forall_coordChangeMem_trivAt.1 (hasStructureGroup_iff_coordChangeMem.1 h) b
 
+/-! ### Locally constant coordinate changes -/
+
+/-- The coordinate changes of an atlas `A` are *locally constant* when, for any two charts
+`A.trivAt b` and `A.trivAt b'` and every point `x` of both base sets, the coordinate change
+`y ↦ (A.trivAt b).coordChange (A.trivAt b') y` between them equals its value at `x` on a
+neighbourhood of `x`. -/
+def CoordChangeLocallyConstant (A : Atlas F proj) : Prop :=
+  ∀ b b' x, x ∈ (A.trivAt b).baseSet → x ∈ (A.trivAt b').baseSet →
+    (fun y ↦ (A.trivAt b).coordChange (A.trivAt b') y) =ᶠ[nhds x]
+      fun _ ↦ (A.trivAt b).coordChange (A.trivAt b') x
+
+theorem coordChangeLocallyConstant_iff :
+    A.CoordChangeLocallyConstant ↔ ∀ b b' x, x ∈ (A.trivAt b).baseSet →
+      x ∈ (A.trivAt b').baseSet →
+        (fun y ↦ (A.trivAt b).coordChange (A.trivAt b') y) =ᶠ[nhds x]
+          fun _ ↦ (A.trivAt b).coordChange (A.trivAt b') x :=
+  Iff.rfl
+
 /-! ### Smooth atlases -/
 
 variable {EB : Type*} [NormedAddCommGroup EB] [NormedSpace 𝕜 EB] {HB : Type*}
@@ -296,6 +321,13 @@ theorem hasStructureGroup_productAtlas (H : Subgroup (F ≃ₘ^n⟮IF, IF⟯ F))
   rw [hasStructureGroup_iff]
   intro b b' x _ _
   exact ⟨1, one_mem H, by rw [coordChange_trivAt_productAtlas, Diffeomorph.coe_one]⟩
+
+/-- The coordinate changes of the product atlas are locally constant, since each of them is the
+identity. -/
+theorem coordChangeLocallyConstant_productAtlas :
+    (productAtlas B F).CoordChangeLocallyConstant :=
+  coordChangeLocallyConstant_iff.2 fun b b' x _ _ ↦
+    Filter.Eventually.of_forall fun y ↦ by simp only [coordChange_trivAt_productAtlas]
 
 end TauCeti.MapFiber.Atlas
 
