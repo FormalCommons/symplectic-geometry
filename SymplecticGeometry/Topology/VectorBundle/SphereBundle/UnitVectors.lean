@@ -31,7 +31,8 @@ coordinate change (`Bundle.Trivialization.coe_coordChange_unitVectors`).
 ## Main definitions
 
 * `SymplecticGeometry.Bundle.UnitVectors`: the unit vectors of `V`, with their constructor
-  `SymplecticGeometry.Bundle.UnitVectors.mk`, their topology, the embedding
+  `SymplecticGeometry.Bundle.UnitVectors.mk`, their underlying vectors
+  `SymplecticGeometry.Bundle.UnitVectors.val`, their topology, the embedding
   `SymplecticGeometry.Bundle.UnitVectors.isEmbedding_val` in the total space, and their
   projection `SymplecticGeometry.Bundle.UnitVectors.proj`.
 * `SymplecticGeometry.Bundle.UnitVectors.normalizedSection`: the section `x ↦ ‖σ x‖⁻¹ • σ x` of
@@ -76,6 +77,12 @@ noncomputable instance [TopologicalSpace (TotalSpace F V)] : TopologicalSpace (U
   inferInstanceAs (TopologicalSpace {p : TotalSpace F V // ‖p.snd‖ = 1})
 
 variable {F V}
+
+/-- The vector of the total space underlying a unit vector. Its argument has type
+`UnitVectors F V`, so `p.val`, which dot notation reads as this projection, is type-correct at
+reducible transparency, and `simp` rewrites through it. -/
+@[expose] protected def val : UnitVectors F V → TotalSpace F V :=
+  Subtype.val
 
 /-- The unit vector given by a vector `p` of the total space of norm one. -/
 def mk (p : TotalSpace F V) (hp : ‖p.snd‖ = 1) : UnitVectors F V :=
