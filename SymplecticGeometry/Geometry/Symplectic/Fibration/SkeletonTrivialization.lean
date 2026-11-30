@@ -9,6 +9,7 @@ public import SymplecticGeometry.Geometry.Symplectic.Fibration.LoopTrivializatio
 public import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.Realization.Skeleton
 import SymplecticGeometry.Geometry.Manifold.ContMDiff.Curve
 import SymplecticGeometry.Geometry.Manifold.FiberBundle.TrivializationExtension
+import SymplecticGeometry.Topology.Connected.Clopen
 import TauCeti.AlgebraicTopology.SimplicialComplex.Realization.Compact
 import TauCeti.Geometry.Manifold.Topology
 
@@ -41,9 +42,10 @@ The second step glues. Let `P` be a finite set of compact connected pieces of `B
 the base set of a chart of `A`, any two of which share only finitely many points, and whose union
 is preconnected. Start from the chart over one piece. While some piece is missing, the
 preconnectedness of the union gives a missing piece `C` that meets the union `S` of the pieces
-already covered; `S` and `C` lie in the connected components `W` of the current base set and `V`
-of the chart's base set, which are open since `B` is locally connected. By the first step, any
-two of the finitely many points of `S ∩ C` meet the condition of
+already covered (`IsPreconnected.exists_mem_sdiff_inter_nonempty`); `S` and `C` lie in the
+connected components `W` of the current base set and `V` of the chart's base set, which are
+open since `B` is locally connected. By the first step, any two of the finitely many points of
+`S ∩ C` meet the condition of
 `SymplecticGeometry.exists_trivialization_union_of_inter_finite`, which glues the chart to the
 current trivialization over `S ∪ C`
 (`TauCeti.MapFiber.Atlas.exists_trivialization_sUnion`).
@@ -234,15 +236,9 @@ theorem exists_trivialization_sUnion [SigmaCompactSpace B] [Nonempty B]
     obtain ⟨C₁, hC₁⟩ : (P \ Q).Nonempty := by
       rw [← Finset.card_pos, hn]
       exact n.succ_pos
-    obtain ⟨x, -, ⟨D, hD, hxD⟩, C, hC, hxC⟩ := isPreconnected_closed_iff.1 hPc _ _ (hcl Q hQ)
-      (hcl (P \ Q) Finset.sdiff_subset)
-      (fun y ⟨D, hD, hyD⟩ ↦ (em (D ∈ Q)).elim (fun h ↦ Or.inl ⟨D, h, hyD⟩)
-        fun h ↦ Or.inr ⟨D, by simpa [hD] using h, hyD⟩)
-      (hQn.mono fun y hy ↦ ⟨sUnion_mono (by exact_mod_cast hQ) hy, hy⟩)
-      (by
-        obtain ⟨y, hy⟩ := (hP C₁ (Finset.mem_sdiff.1 hC₁).1).2.1.nonempty
-        exact ⟨y, ⟨C₁, (Finset.mem_sdiff.1 hC₁).1, hy⟩, C₁, hC₁, hy⟩)
-    rw [Finset.mem_coe, Finset.mem_sdiff] at hC
+    obtain ⟨C, hC, x, ⟨D, hD, hxD⟩, hxC⟩ := hPc.exists_mem_sdiff_inter_nonempty hQ
+      (fun C hC ↦ (hP C hC).1.isClosed) hQn hC₁ (hP C₁ (Finset.mem_sdiff.1 hC₁).1).2.1.nonempty
+    rw [Finset.mem_sdiff] at hC
     obtain ⟨hCc, hCp, b, hCb⟩ := hP C hC.1
     have hQC : (⋃₀ (Q : Set (Set B)) ∩ C).Finite :=
       (Q.finite_toSet.biUnion fun D hD ↦ hPi (hQ hD) hC.1 fun h ↦ hC.2 (h ▸ hD)).subset
