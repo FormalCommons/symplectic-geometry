@@ -24,10 +24,15 @@ continuous function `f` is the planar integral of `f` against the Fubini–Study
 so `f ω_FS` is an integrable top form; Tau Ceti's `OnePoint.integralTopForm_eq_integral_apply_coe`
 turns its integral into a planar one; and on the tangent vectors `(1, i)` the form `ω_FS` is `ρ`.
 
+The same value on `(1, i)` shows that `ω_FS` is positive for the complex orientation
+(`OnePoint.isPositive_fubiniStudyForm`).
+
 ## Main results
 
 * `OnePoint.integralTopForm_smul_fubiniStudyForm`: the integral of `f ω_FS` over the sphere is
   the planar integral of `f ρ`.
+* `OnePoint.isPositive_fubiniStudyForm`: the Fubini–Study form is positive for the complex
+  orientation.
 
 ## References
 
@@ -61,6 +66,19 @@ theorem integralTopForm_smul_fubiniStudyForm {f : OnePoint ℂ → ℝ} (hf : Co
   simp only [map_one, one_mul, Complex.I_im, mul_one] at h
   beta_reduce
   rw [ContinuousAlternatingMap.smul_apply, smul_eq_mul, h]
+
+/-- **The Fubini–Study form is positive for the complex orientation** of the Riemann sphere: on
+the tangent vectors `(1, i)` at any point it is the Fubini–Study density read in the chart at
+that point, which is positive. -/
+theorem isPositive_fubiniStudyForm :
+    (complexCurveOrientation ℂ (OnePoint ℂ)).IsPositive fubiniStudyForm.val := by
+  refine Manifold.Orientation.isPositive_iff.2 fun x ↦
+    isPositiveAt_complexCurveOrientation_of_apply_pos (Module.finrank_self ℂ) one_ne_zero ?_
+  have h := (SmoothBundleForm.eval₂_apply fubiniStudyForm x (1 : ℂ) Complex.I).symm.trans
+    (eval₂_fubiniStudyForm x 1 Complex.I)
+  simp only [map_one, one_mul, Complex.I_im, mul_one, smul_eq_mul] at h ⊢
+  rw [h]
+  exact fubiniStudyDensity_pos _
 
 end OnePoint
 
