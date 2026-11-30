@@ -42,6 +42,8 @@ the map `y ↦ [s⁰ y : s¹ y]` of Donaldson's pencil is this quotient.
 * `SymplecticGeometry.norm_pencilQuotient`: the norm of the quotient is `‖(s y).2‖ / ‖(s y).1‖`;
   `SymplecticGeometry.norm_pencilQuotient_le` bounds it by `c` where `(s y).1 ≠ 0` and
   `‖(s y).2‖ ≤ c * ‖(s y).1‖`.
+* `SymplecticGeometry.pencilQuotient_eventuallyEq`: pairs that agree eventually along a filter
+  have pencil quotients that do.
 * `SymplecticGeometry.mdifferentiableAt_pencilQuotient`: the quotient is differentiable at a
   point where both components are, as maps into the total space, and the first is nonzero, by
   `Bundle.Trivialization.mdifferentiableAt_of_eventually_eq_smul`.
@@ -67,6 +69,8 @@ reading at `z` with the pencil quotient at `(D.chart k x).symm z`, for every `z`
 reading is complex linear,
 `SymplecticGeometry.RescaledUnitaryCharts.quotientReading_sub_snd` computes the effect of
 subtracting a section `t` from the second component.
+Pairs with the same germ at `(D.chart k x).symm z` have readings with the same germ at `z`
+(`SymplecticGeometry.RescaledUnitaryCharts.quotientReading_eventuallyEq`).
 By `SymplecticGeometry.RescaledUnitaryCharts.contDiffAt_quotientReading`, the reading is as
 smooth as the readings of the components where that of the first is nonzero, and by
 `SymplecticGeometry.RescaledUnitaryCharts.differentiableAt_quotientReading` it is differentiable
@@ -253,6 +257,13 @@ theorem norm_pencilQuotient_le {c : ℝ} (h : ‖(s y).2‖ ≤ c * ‖(s y).1�
     ‖pencilQuotient k s y‖ ≤ c := by
   rwa [norm_pencilQuotient, div_le_iff₀ (norm_pos_iff.2 hne)]
 
+/-- Pairs that agree eventually along a filter have pencil quotients that agree eventually along
+it; in particular, the germ of the pencil quotient at `y` depends only on that of the pair. -/
+theorem pencilQuotient_eventuallyEq {l : Filter M}
+    {t : Π y, PowerBundle P k y × PowerBundle P k y} (h : ∀ᶠ y in l, s y = t y) :
+    pencilQuotient k s =ᶠ[l] pencilQuotient k t :=
+  h.mono fun y hy ↦ by simp only [pencilQuotient_def, hy]
+
 section Differentiable
 
 variable {E H : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [TopologicalSpace H]
@@ -311,6 +322,16 @@ theorem quotientReading_eq_pencilQuotient (k : ℕ) (x : M)
     D.quotientReading k x s z = pencilQuotient k s ((D.chart k x).symm z) := by
   rw [quotientReading_def, pencilQuotient_def, ← RCLike.inner_div_norm_sq, inner_reading,
     norm_reading, RCLike.ofReal_eq_complex_ofReal]
+
+/-- For `z` in the target of the chart, pairs with the same germ at `(D.chart k x).symm z` have
+readings of their pencil quotients with the same germ at `z`. -/
+theorem quotientReading_eventuallyEq {k : ℕ} {x : M}
+    {s t : Π y, PowerBundle P k y × PowerBundle P k y} {z : StdSpace ι}
+    (hz : z ∈ (D.chart k x).target) (h : ∀ᶠ y in 𝓝 ((D.chart k x).symm z), s y = t y) :
+    D.quotientReading k x s =ᶠ[𝓝 z] D.quotientReading k x t := by
+  filter_upwards [D.reading_eventuallyEq hz (h.mono fun y hy ↦ congrArg Prod.fst hy),
+    D.reading_eventuallyEq hz (h.mono fun y hy ↦ congrArg Prod.snd hy)] with w h₀ h₁
+  rw [quotientReading_def, quotientReading_def, h₀, h₁]
 
 /-- Subtracting a section `t` from the second component of the pair subtracts the reading of `t`
 divided by that of the first component from the reading of the pencil quotient. -/

@@ -32,6 +32,8 @@ scalar.
 
 ## Main results
 
+* `SymplecticGeometry.pencilMap_eventuallyEq`: pairs that agree eventually along a filter have
+  pencil maps that do.
 * `SymplecticGeometry.pencilMap_eq_mk_inner`: the characteristic property, for any vector `e` of
   the fibre whose two coordinates do not both vanish; since the fibre is a complex line, these
   are the nonzero `e`, when `s y ≠ 0` (`vecCons_inner_ne_zero_iff_of_finrank_eq_one`).
@@ -118,6 +120,12 @@ variable {s : Π y, PowerBundle P k y × PowerBundle P k y}
 theorem pencilMap_of_eq_zero (h : s y = 0) : pencilMap k s y = mk ℂ ![1, 0] (by simp) := by
   rw [pencilMap_def]
   simp [h]
+
+/-- Pairs that agree eventually along a filter have pencil maps that agree eventually along it;
+in particular, the germ of the pencil map at `y` depends only on that of the pair. -/
+theorem pencilMap_eventuallyEq {l : Filter M} {t : Π y, PowerBundle P k y × PowerBundle P k y}
+    (h : ∀ᶠ y in l, s y = t y) : pencilMap k s =ᶠ[l] pencilMap k t :=
+  h.mono fun y hy ↦ by rw [pencilMap_def, pencilMap_def, hy]
 
 /-- **The pencil map in homogeneous coordinates.** For any vector `e` of the fibre at `y` whose
 coordinates `⟪e, (s y).1⟫` and `⟪e, (s y).2⟫` do not both vanish, the pencil map at `y` is the

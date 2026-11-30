@@ -89,6 +89,12 @@ neighbours). Since the frame is smooth near the centre of its chart, a section w
 `x` is smooth at `0` is smooth at `x` as a map into the total space
 (`SymplecticGeometry.RescaledUnitaryCharts.contMDiffAt_of_contDiffAt_reading`).
 
+The reading near `z` depends only on the germ of the section at `(D.chart k x).symm z`
+(`SymplecticGeometry.RescaledUnitaryCharts.reading_eventuallyEq`), so the jet norms at `x` depend
+only on its germ at `x`
+(`SymplecticGeometry.RescaledUnitaryCharts.jetNorm_congr_of_eventuallyEq`,
+`SymplecticGeometry.RescaledUnitaryCharts.dbarJetNorm_congr_of_eventuallyEq`).
+
 The asymptotically holomorphic sequences, stated with these norms, are in
 `SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.Basic`.
 
@@ -781,6 +787,34 @@ theorem dbarReading_eventuallyEq {k : ℕ} {x : M} {s t : Π y, PowerBundle P k 
     {z : StdSpace ι} (h : D.reading k x s =ᶠ[𝓝 z] D.reading k x t) :
     D.dbarReading k x s =ᶠ[𝓝 z] D.dbarReading k x t :=
   modelDbarWith_eventuallyEq h
+
+/-- The reading near `z`, for `z` in the target of the chart, depends only on the germ of the
+section at `(D.chart k x).symm z`: sections with the same germ there have readings with the same
+germ at `z`. -/
+theorem reading_eventuallyEq {k : ℕ} {x : M} {s t : Π y, PowerBundle P k y} {z : StdSpace ι}
+    (hz : z ∈ (D.chart k x).target) (h : ∀ᶠ y in 𝓝 ((D.chart k x).symm z), s y = t y) :
+    D.reading k x s =ᶠ[𝓝 z] D.reading k x t := by
+  have hc : ContinuousAt (D.chart k x).symm z :=
+    (D.chart k x).toOpenPartialHomeomorph.continuousAt_symm hz
+  filter_upwards [hc.eventually h] with w hw
+  rw [reading_def, reading_def, hw]
+
+/-- For `k₀ ≤ k`, the jet norm at `x` depends only on the germ of the section at `x`. -/
+theorem jetNorm_congr_of_eventuallyEq {k : ℕ} (hk : k₀ ≤ k) (r : ℕ) {x : M}
+    {s t : Π y, PowerBundle P k y} (h : ∀ᶠ y in 𝓝 x, s y = t y) :
+    D.jetNorm k r s x = D.jetNorm k r t x := by
+  rw [← D.chart_symm_zero hk x] at h
+  rw [jetNorm_def, jetNorm_def,
+    jetNormAt_congr_of_eventuallyEq r (D.reading_eventuallyEq (D.zero_mem_chart_target hk x) h)]
+
+/-- For `k₀ ≤ k`, the jet norm of the `∂̄` reading at `x` depends only on the germ of the
+section at `x`. -/
+theorem dbarJetNorm_congr_of_eventuallyEq {k : ℕ} (hk : k₀ ≤ k) (r : ℕ) {x : M}
+    {s t : Π y, PowerBundle P k y} (h : ∀ᶠ y in 𝓝 x, s y = t y) :
+    D.dbarJetNorm k r s x = D.dbarJetNorm k r t x := by
+  rw [← D.chart_symm_zero hk x] at h
+  rw [dbarJetNorm_def, dbarJetNorm_def, jetNormAt_congr_of_eventuallyEq r
+    (D.dbarReading_eventuallyEq (D.reading_eventuallyEq (D.zero_mem_chart_target hk x) h))]
 
 /-! ### Products with complex functions -/
 
