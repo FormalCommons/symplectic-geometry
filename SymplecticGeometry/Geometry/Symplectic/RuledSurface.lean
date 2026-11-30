@@ -9,13 +9,16 @@ public import SymplecticGeometry.Geometry.Manifold.FiberBundle.SphereBundle.Clas
 public import TauCeti.Geometry.Manifold.DeRham.PoincarePairing.Basic
 public import SymplecticGeometry.Geometry.Manifold.FiberBundle.Integration
 public import SymplecticGeometry.Geometry.Symplectic.Fibration.Associated
+public import SymplecticGeometry.Geometry.Symplectic.Fibration.Basic
 public import SymplecticGeometry.Geometry.Symplectic.Hamiltonian.MomentMap.RiemannSphere
 import SymplecticGeometry.Geometry.Manifold.DeRham.Integration.Bijective
+import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Integration.Positivity
 import SymplecticGeometry.Geometry.Manifold.DeRham.CompactSupport
 import SymplecticGeometry.Geometry.Manifold.DeRham.Map
 import SymplecticGeometry.Geometry.Manifold.DeRham.SphereBundle
 import SymplecticGeometry.Geometry.Manifold.FiberBundle.DeRham
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.ChernNumber.ChernWeil
+import SymplecticGeometry.Geometry.Symplectic.Manifold.LiouvilleMeasure
 import TauCeti.Geometry.Manifold.DifferentialForm.Integration.RiemannSphere
 
 /-!
@@ -70,6 +73,15 @@ class `a`, `∫ φ ∧ φ = (μ₊ - μ₋)² ∫ Θ ∧ Θ + 2 (μ₊ - μ₋) 
 `TauCeti.integralTopForm_wedge_self_eq_of_sub_mem_exactForms`. And `a` is determined by its
 coefficients, since `∫_S` is injective on the top cohomology of `S`.
 
+For a symplectic form `τ` compatible with the oriented atlas `ruledSurfaceAtlas S`
+(`TauCeti.MapFiber.Atlas.IsOrientedCompatible`, for `S.o` and the complex orientation of the
+Riemann sphere), these formulas bound the coefficients of `[τ]`. Its pull-back to a fibre is
+symplectic with the complex orientation, so it is positive for that orientation and
+`μ₊ - μ₋ = ∫_F τ > 0`. Each chart carries the symplectic orientation of `τ` to the product
+orientation, so `μ₊² - μ₋² = ∫ τ ∧ τ`, computed with that orientation, is positive
+(`TauCeti.SmoothTwoForm.IsNondegenerate.integralTopForm_wedge_self_pos`). Together they give
+`|μ₋| < μ₊`. Only the fields of the structure are used.
+
 ## Main results
 
 * `SymplecticGeometry.ruledCoefficients_mk`: on the class of a closed two-form `φ`, the two
@@ -103,6 +115,8 @@ coefficients, since `∫_S` is injective on the top cohomology of `S`.
   coefficients.
 * `SymplecticGeometry.integralTopForm_wedge_self_eq_sq_sub_sq`: the square of a closed two-form
   integrates to `μ₊² - μ₋²`.
+* `SymplecticGeometry.ruledCoefficients_abs_lt_of_isOrientedCompatible`: the coefficients of the
+  class of a compatible symplectic form satisfy `|μ₋| < μ₊`.
 
 ## References
 
@@ -460,6 +474,38 @@ theorem integralTopForm_wedge_self_eq_sq_sub_sq
     integralTopForm_wedge_ruledForm_self hα oM hoM, hΘπβ, hyint]
   simp only [c, smul_eq_mul]
   ring
+
+/-! ### The coefficients of a compatible symplectic form -/
+
+/-- **The coefficients of a compatible symplectic form.** If a symplectic form `τ` on the ruled
+surface is compatible with the oriented atlas `ruledSurfaceAtlas S`, for the orientation `S.o` of
+the base and the complex orientation of the Riemann sphere, then the coefficients
+`(μ₋, μ₊) = ruledCoefficients S [τ]` of its class satisfy `|μ₋| < μ₊`. -/
+theorem ruledCoefficients_abs_lt_of_isOrientedCompatible
+    {τ : SmoothTwoForm ((𝓡 2).prod 𝓘(ℝ, ℂ)) (ruledSurface S)}
+    (h : (ruledSurfaceAtlas S).IsOrientedCompatible (isContMDiff_ruledSurfaceAtlas S) S.o
+      (complexCurveOrientation ℂ (OnePoint ℂ)) τ) :
+    |(ruledCoefficients S (deRhamCohomology.mk _ 2
+        ⟨τ, h.isSymplectic.isClosed.mem_closedForms⟩)).1| <
+      (ruledCoefficients S (deRhamCohomology.mk _ 2
+        ⟨τ, h.isSymplectic.isClosed.mem_closedForms⟩)).2 := by
+  obtain ⟨b⟩ : Nonempty S := inferInstance
+  have : Nonempty (ruledSurface S) := ⟨poleSection S OnePoint.infty OnePoint.circle_smul_infty b⟩
+  have hb := (ruledSurfaceAtlas S).mem_baseSet_trivAt b
+  -- The form is positive on the fibres for the complex orientation, so `μ₊ - μ₋ > 0`.
+  have hF := fiberInclusionIntegral_ruledSurfaceAtlas_eq_sub hb
+    ⟨τ, h.isSymplectic.isClosed.mem_closedForms⟩
+  rw [MapFiber.Atlas.IsContMDiff.fiberInclusionIntegral_def] at hF
+  have hFpos := (h.isPositive_mpullback b hb).integralTopForm_pos
+    ((SmoothForm.isSmoothForm _).of_le bot_le) (isClosed_tsupport _).isCompact
+  rw [hF] at hFpos
+  -- `τ ∧ τ` is positive for the symplectic orientation of `τ`, so `μ₊² - μ₋² > 0`.
+  have hM := h.finrank_eq (Classical.arbitrary (ruledSurface S))
+  have hsq := h.isSymplectic.isNondegenerate.integralTopForm_wedge_self_pos hM
+  rw [integralTopForm_wedge_self_eq_sq_sub_sq ⟨τ, h.isSymplectic.isClosed.mem_closedForms⟩ _
+    fun _ _ hp ↦ h.isOrientationPreservingAt hM hp] at hsq
+  rw [abs_lt]
+  constructor <;> nlinarith
 
 end RuledForm
 
