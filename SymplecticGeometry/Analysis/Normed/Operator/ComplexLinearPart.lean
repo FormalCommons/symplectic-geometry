@@ -63,8 +63,9 @@ has operator norm at most `b` is bounded below by `c - b`
 (`TauCeti.sub_mul_norm_le_norm_apply_of_complexLinearPartContinuousLinearMap`). This is the case
 of the general fact that adding an operator of norm at most `b` to one bounded below by `c` gives
 one bounded below by `c - b` (`ContinuousLinearMap.sub_mul_norm_le_norm_add_apply`).
-When `J` and `J'` do not increase norms, the complex-linear part does not increase operator norms
-(`TauCeti.norm_complexLinearPartContinuousLinearMap_le`).
+When `J` and `J'` do not increase norms, neither part increases operator norms
+(`TauCeti.norm_complexLinearPartContinuousLinearMap_le`,
+`TauCeti.norm_complexAntilinearPartContinuousLinearMap_le`).
 When `J ∘L J = -1` and `J' ∘L J' = -1`, their values are complex linear and complex antilinear
 for `J` and `J'` (`TauCeti.isComplexLinear_complexLinearPartContinuousLinearMap`,
 `TauCeti.isComplexAntilinear_complexAntilinearPartContinuousLinearMap`, from Tau Ceti's

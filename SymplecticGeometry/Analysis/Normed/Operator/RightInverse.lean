@@ -39,8 +39,9 @@ right inverse of norm at most `c⁻¹`.
 * `ContinuousLinearMap.inv_rightInverseNorm_comp_le`: composing `f` with `A` on the source and a
   continuous linear equivalence `C` on the target multiplies `(rightInverseNorm f)⁻¹` by at most
   `‖A‖ ‖C‖`, and `ContinuousLinearMap.inv_rightInverseNorm_smul`: scaling `f` by `c` multiplies
-  it by `‖c‖`. `ContinuousLinearMap.rightInverseNorm_linearIsometryEquiv_comp`: composing `f`
-  with a linear isometry equivalence on the target does not change `rightInverseNorm f`.
+  it by `‖c‖`. `ContinuousLinearMap.inv_rightInverseNorm_linearIsometryEquiv_comp_le` and
+  `ContinuousLinearMap.rightInverseNorm_linearIsometryEquiv_comp`: composing `f` with a linear
+  isometry equivalence on the target does not change `rightInverseNorm f`.
 * `ContinuousLinearMap.le_inv_rightInverseNorm_iff`: in finite dimension,
   `c ≤ (rightInverseNorm f)⁻¹` exactly when `f` has a right inverse of norm at most `c⁻¹`, and
   `ContinuousLinearMap.le_inv_rightInverseNorm_iff_forall_mul_norm_le`: when `E` and `F` also
@@ -214,35 +215,31 @@ theorem inv_rightInverseNorm_comp_le {E' F' : Type*} [NormedAddCommGroup E'] [No
         inv_anti₀ (div_pos hpos hK) h'
     _ = K * (rightInverseNorm f)⁻¹ := by rw [inv_div, div_eq_mul_inv]
 
+/-- Composing with a linear isometry equivalence `C : F ≃ₗᵢ[𝕜] F'` on the target does not increase
+the reciprocal of the least norm of a right inverse:
+`(rightInverseNorm (C ∘L f))⁻¹ ≤ (rightInverseNorm f)⁻¹`. -/
+theorem inv_rightInverseNorm_linearIsometryEquiv_comp_le {F' : Type*} [NormedAddCommGroup F']
+    [NormedSpace 𝕜 F'] (C : F ≃ₗᵢ[𝕜] F') (f : E →L[𝕜] F) :
+    (rightInverseNorm ((C.toContinuousLinearEquiv : F →L[𝕜] F') ∘L f))⁻¹ ≤
+      (rightInverseNorm f)⁻¹ := by
+  have h := inv_rightInverseNorm_comp_le C.toContinuousLinearEquiv f (ContinuousLinearMap.id 𝕜 E)
+  rw [comp_id] at h
+  refine h.trans (mul_le_of_le_one_left (inv_nonneg.2 (rightInverseNorm_nonneg f)) ?_)
+  exact (mul_le_mul norm_id_le C.toLinearIsometry.norm_toContinuousLinearMap_le (norm_nonneg _)
+    zero_le_one).trans_eq (one_mul 1)
+
 /-- **Right inverses under a linear isometry of the target.** For a linear isometry equivalence
 `C : F ≃ₗᵢ[𝕜] F'`, the least norm of a right inverse of `C ∘L f` is that of `f`. -/
 theorem rightInverseNorm_linearIsometryEquiv_comp {F' : Type*} [NormedAddCommGroup F']
     [NormedSpace 𝕜 F'] (C : F ≃ₗᵢ[𝕜] F') (f : E →L[𝕜] F) :
     rightInverseNorm ((C.toContinuousLinearEquiv : F →L[𝕜] F') ∘L f) = rightInverseNorm f := by
-  set g := (C.toContinuousLinearEquiv : F →L[𝕜] F') ∘L f
-  have hid : ‖ContinuousLinearMap.id 𝕜 E‖ ≤ 1 := norm_id_le
-  have h₁ : (rightInverseNorm g)⁻¹ ≤ (rightInverseNorm f)⁻¹ := by
-    have h := inv_rightInverseNorm_comp_le C.toContinuousLinearEquiv f (ContinuousLinearMap.id 𝕜 E)
-    have hC : ‖(C.toContinuousLinearEquiv : F →L[𝕜] F')‖ ≤ 1 :=
-      opNorm_le_bound _ zero_le_one fun v ↦ by simp
-    have := inv_nonneg.2 (rightInverseNorm_nonneg f)
-    rw [comp_id] at h
-    exact h.trans (mul_le_of_le_one_left this
-      ((mul_le_mul hid hC (norm_nonneg _) zero_le_one).trans_eq (one_mul 1)))
-  have h₂ : (rightInverseNorm f)⁻¹ ≤ (rightInverseNorm g)⁻¹ := by
-    have h := inv_rightInverseNorm_comp_le C.symm.toContinuousLinearEquiv g
-      (ContinuousLinearMap.id 𝕜 E)
-    have hC : ‖(C.symm.toContinuousLinearEquiv : F' →L[𝕜] F)‖ ≤ 1 :=
-      opNorm_le_bound _ zero_le_one fun v ↦ by simp
-    have hfg : (C.symm.toContinuousLinearEquiv : F' →L[𝕜] F) ∘L g ∘L ContinuousLinearMap.id 𝕜 E =
-        f := by
-      ext v
-      simp [g]
-    have := inv_nonneg.2 (rightInverseNorm_nonneg g)
-    rw [hfg] at h
-    exact h.trans (mul_le_of_le_one_left this
-      ((mul_le_mul hid hC (norm_nonneg _) zero_le_one).trans_eq (one_mul 1)))
-  exact inv_inj.1 (le_antisymm h₁ h₂)
+  have h := inv_rightInverseNorm_linearIsometryEquiv_comp_le C.symm
+    ((C.toContinuousLinearEquiv : F →L[𝕜] F') ∘L f)
+  have hf : (C.symm.toContinuousLinearEquiv : F' →L[𝕜] F) ∘L
+      (C.toContinuousLinearEquiv : F →L[𝕜] F') ∘L f = f := by
+    ext; simp
+  rw [hf] at h
+  exact inv_inj.1 (le_antisymm (inv_rightInverseNorm_linearIsometryEquiv_comp_le C f) h)
 
 /-- **Scaling a map scales the reciprocal of the least norm of a right inverse**:
 `(rightInverseNorm (c • f))⁻¹ = ‖c‖ * (rightInverseNorm f)⁻¹`. -/
