@@ -205,9 +205,7 @@ theorem deriv_smoothedMin_ite_cylinderCurve_left_neg_of_cylinderLeafData {r₀ v
       (by linarith)
       (by linarith) (by linarith) hw_Q hw_Qw hwδ (hQ.continuous.continuousAt) hQ0 hPm hP0 ha
       hPa (fun x hx ↦ hS0 hx) hS₀ hcη hVη (fun u hu ↦ hcδ u hu.le) (fun u _ ↦ (hVI u).2)
-      (fun u hu ↦ by
-        rw [ite_eq_right (show ¬u ≤ -64 * δ ^ 2 + η / 2 by linarith)]
-        exact (hR₀I u).1.trans (le_smoothedMax_left hw_R _ _))
+      (fun u _ ↦ le_ite_bendRadius hw_R (hR₀I u).1)
       (fun u _ ↦ ite_bendRadius_add_le hδ.le hw_R _ u)
     rcases lt_or_ge R (R_q + ε) with hR | hR
     · refine lt_of_eq_of_lt (EventuallyEq.deriv_eq ?_)
