@@ -7,9 +7,6 @@ module
 
 public import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.ModelHandle.Collar
 
-import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Hypersurface
-import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.SurroundFamily
-
 /-!
 # The `i`-convex model handle outside `Σ''`
 
@@ -20,15 +17,14 @@ book's `Σ`.
 ## Main results
 
 * `SymplecticGeometry.exists_modelHandle_exterior`: Theorem 4.2 (i)–(iii) of the book, with
-  `Σ''` for the book's `Σ`. It takes the level function of
-  `SymplecticGeometry.exists_modelHandle_collar_level`, for `σ = 1`, on the closed outside
-  `Ωext ⊆ Ω` of `Σ''`, and adds two things. The first is a convex shape `χ` as in Theorem 4.1 but
-  standard of slope `64`, so the shape of that theorem for `a = 64`: the top leaf `χ 1` of
-  `SymplecticGeometry.exists_convexShapeFamily_surround` at the same `δ`. Its `Σ` agrees with the
-  leaf `1` on `{γ ² ≤ t}`. The second is the strict plurisubharmonicity of `g ∘ Ψ` on
-  `Ωext ∩ K` for compact `K` and convex enough `g`, from the Levi clause by
-  `SymplecticGeometry.exists_isStrictlyPlurisubharmonicAt_comp_of_isCompact`
-  (`JConvex/Hypersurface.lean`), since `Ωext ∩ K` is compact. The book's `Σ` has a corner of
+  `Σ''` for the book's `Σ`, derived from `SymplecticGeometry.exists_modelHandle_collar` for
+  `σ = 1` by restricting it to the closed outside `Ωext ⊆ Ω` of `Σ''`. The pointwise clauses are
+  those of the collar at the points of `Ωext`. The strict plurisubharmonicity of `g ∘ Ψ` on
+  `Ωext ∩ K`, for compact `K` and convex enough `g`, is the collar's on that subset of `Ω`, which
+  is compact since `Ωext` is closed (`SymplecticGeometry.isClosed_modelHandleExterior`). The
+  convex shape `χ` is the collar's: a shape as in Theorem 4.1 but standard of slope `64`, so
+  the shape of that theorem for `a = 64`, whose `Σ` agrees with the leaf `1` on `{γ ² ≤ t}`.
+  The book's `Σ` has a corner of
   class `C^{1,1}` where its Struwe curve meets the cylinder `r = δ`, so it is not a level of a
   function with nonzero gradient there. `Σ''` is the level `-1` of `Ψ`, where `∂H/∂t > 0`; the
   leaf `1` that it follows up to `t₁` and `Σ` are both the line `s = 64 t + 1` where `γ ² ≤ t`.
@@ -109,42 +105,24 @@ theorem exists_modelHandle_exterior {a γ : ℝ} (ha : 1 < a) (hγ : 0 < γ) :
             C * deriv g t ≤ iteratedDeriv 2 g t) →
           ∀ p ∈ modelHandleExterior k m (ρ 1) t₁ G ∩ K,
             IsStrictlyPlurisubharmonicAt (g ∘ H ∘ shape) p := by
-  filter_upwards [exists_modelHandle_collar_level (k := k) (m := m) ha hγ one_pos,
-    exists_convexShapeFamily_surround hγ 0, Ioo_mem_nhdsGT hγ] with δ hlev hfam hδγ
-  obtain ⟨γ', t₁, hγ', hδγ', hγ't₁, ht₁γ, u₂, hu₂, hu₂γ, ε, hε, σ, hσ, ρ, T, hρs, hρc, hTs,
-    hρT, hTc, hstd₀, hstd, ⟨u₁, hu₁, hconst⟩, hρ10, hρ1δ, δ₁, hδ₁, hδ₁t₁, G, hG, hG₆₄, hGa, H,
-    Ω, -, hΩ, hHΩ, -⟩ := hlev
-  -- On `Ωext ⊆ Ω`, the clauses of the level function, without those of its values below `-1`.
-  have hH : ∀ p ∈ modelHandleExterior k m (ρ 1) t₁ G,
-      ContinuousAt (H ∘ shape) p ∧
-      ContDiffAt ℝ ∞ H (shape p) ∧ 0 < fderiv ℝ H (shape p) (0, 1) ∧
-      fderiv ℝ H (shape p) (1, 0) ≤ 0 ∧ IsLeviPosLevelAt (H ∘ shape) p ∧
-      (γ ^ 2 ≤ (shape p).2 → H (shape p) = modelHandle k m 1 a p) ∧
-      (H (shape p) = -1 ↔ shape p ∈ modelHandleShapeHypersurface (ρ 1) t₁ G) ∧
-      ((shape p).1 ≤ 1 → (shape p).2 ≤ δ₁ ^ 2 → H (shape p) = H (0, (shape p).2)) :=
-    fun p hp ↦ by
-      obtain ⟨hc, hs, hd₁, hd₂, hl, hm, -, he, -, hn⟩ := hHΩ p (hΩ hp)
-      exact ⟨hc, hs, hd₁, hd₂, hl, hm, he, hn⟩
-  obtain ⟨χ, -, hχs, hχc, -, hχconv, -, hχstd, -, -, hχt, -, -, hχ1, hχ1'⟩ := hfam
-  have h1 : (1 : ℝ) ∈ Icc (-8 * δ) 1 := ⟨by linarith [hδγ.1], le_rfl⟩
-  have h1' : (1 : ℝ) ∈ Icc (-64 * δ ^ 2) u₂ := ⟨by nlinarith, hu₂.le⟩
+  filter_upwards [exists_modelHandle_collar (k := k) (m := m) ha hγ one_pos] with δ hδ
+  obtain ⟨hδγ, hχ, γ', t₁, hγ', hδγ', hγ't₁, ht₁γ, u₂, hu₂, hu₂γ, ε, hε, σ, hσ, ρ, T, hρs, hρc,
+    hTs, hρT, hTc, hstd₀, hstd, ⟨u₁, hu₁, hconst⟩, hρ10, hρ1δ, δ₁, hδ₁, hδ₁t₁, G, hG, hG₆₄, hGa, H,
+    Ω, -, hΩ, hHΩ, hpsh, -⟩ := hδ
+  have h1 : (1 : ℝ) ∈ Icc (-64 * δ ^ 2) u₂ := ⟨by nlinarith, hu₂.le⟩
   -- The closed outside of `Σ''` is closed, since the leaf `1` is continuous up to the axis.
   have hS : IsClosed (modelHandleExterior k m (ρ 1) t₁ G) :=
     isClosed_modelHandleExterior (continuousOn_cylinderLeaf hσ hρs.continuousOn hTs.continuousOn
-      hρT h1' fun R hR ↦ (cylinderLeaf_pos_of_nonneg (fun u hu R hR ↦ (hρc u hu R hR).1.pos_value)
-        hconst h1'.1 ⟨hu₁.le, hu₂.le⟩ hR).le) hG.continuous
-  refine ⟨hδγ.2, ⟨χ 1, hχs 1 h1, hχc 1 h1, hχconv 1 h1,
-    fun r hr ↦ by rw [hχstd 1 h1 r hr]; norm_num,
-    hχt 1 h1, hχ1, hχ1'⟩, γ', t₁, hγ', hδγ', hγ't₁, ht₁γ, u₂, hu₂, hu₂γ, ε, hε, σ, hσ, ρ, T, hρs,
-    hρc, hTs, hρT, hTc, hstd₀, hstd, ⟨u₁, hu₁, hconst⟩, hρ10, hρ1δ, δ₁, hδ₁, hδ₁t₁, G, hG, hG₆₄,
-    hGa, H, hH, fun K hK ↦ ?_⟩
-  -- On a compact set, the Levi clause gives a convex reparametrization.
-  refine exists_isStrictlyPlurisubharmonicAt_comp_of_isCompact (hK.inter_left hS) ?_ ?_
-  all_goals
-    intro p hp
-    obtain ⟨-, hHs, -, -, hLevi, -⟩ := hH p hp.1
-  · exact (hHs.of_le (by simp)).comp p contDiff_shape.contDiffAt
-  · exact hLevi
+      hρT h1 fun R hR ↦ (cylinderLeaf_pos_of_nonneg (fun u hu R hR ↦ (hρc u hu R hR).1.pos_value)
+        hconst h1.1 ⟨hu₁.le, hu₂.le⟩ hR).le) hG.continuous
+  -- On `Ωext ⊆ Ω`, the clauses of the collar, without those of its values below `-1`; on a
+  -- compact `K`, its convex reparametrization on the compact subset `Ωext ∩ K` of `Ω`.
+  refine ⟨hδγ, hχ, γ', t₁, hγ', hδγ', hγ't₁, ht₁γ, u₂, hu₂, hu₂γ, ε, hε, σ, hσ, ρ, T, hρs, hρc,
+    hTs, hρT, hTc, hstd₀, hstd, ⟨u₁, hu₁, hconst⟩, hρ10, hρ1δ, δ₁, hδ₁, hδ₁t₁, G, hG, hG₆₄, hGa,
+    H, fun p hp ↦ ?_, fun K hK ↦
+      hpsh _ (hK.inter_left hS) (inter_subset_left.trans hΩ)⟩
+  obtain ⟨hc, hs, hd₁, hd₂, hl, hm, -, he, -, hn⟩ := hHΩ p (hΩ hp)
+  exact ⟨hc, hs, hd₁, hd₂, hl, hm, he, hn⟩
 
 end SymplecticGeometry
 

@@ -47,9 +47,10 @@ is a smooth increasing function of it.
   `SymplecticGeometry.glueShapeLevel_eq_neg_one_iff_of_mem_exterior` and
   `SymplecticGeometry.glueShapeLevel_eq_glueShapeLevel_zero_snd`.
 * `SymplecticGeometry.exists_modelHandle_collar`: Corollary 4.3 of the book, with `Σ''` for the
-  book's `Σ`. It adds to `exists_modelHandle_collar_level` the shape `χ` and the strict
-  plurisubharmonicity of `g ∘ Ψ` on compact subsets of `Ω`, obtained as in
-  `SymplecticGeometry.exists_modelHandle_exterior` (`ModelHandle/Exterior.lean`), and a
+  book's `Σ`. It adds to `exists_modelHandle_collar_level` the shape `χ`, the top leaf `χ 1` of
+  `SymplecticGeometry.exists_convexShapeFamily_surround` at the same `δ`, the strict
+  plurisubharmonicity of `g ∘ Ψ` on compact subsets of `Ω`, from the Levi clause by
+  `SymplecticGeometry.exists_isStrictlyPlurisubharmonicAt_comp_of_isCompact`, and a
   smooth `f` with `0 < f'` and `f (Ψ p) = √t` where `s ≤ 1` and `t ≤ ρ 1 0 ²`. The open set is
   that of `exists_modelHandle_collar_level` less the closed set `{s ≤ 1, t ≤ e}` for a height
   `e` between the height `t'` of that theorem and `ρ 1 0 ²`, which `Ωext` does not meet; there

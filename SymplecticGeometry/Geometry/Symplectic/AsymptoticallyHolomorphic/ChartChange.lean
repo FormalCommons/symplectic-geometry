@@ -114,6 +114,13 @@ sequence the bounds at the centres become bounds on balls of fixed radius.
   for an asymptotically holomorphic sequence `s` and `η > 0` there is `R > 0` such that for
   large `k`, at every centre `y` with `η ≤ ‖s k y‖`, the reading of `s k` has norm at least
   `η / 2` on the ball of radius `R`, by the previous bound.
+* `IsAsymptoticallyHolomorphic.exists_eventually_jetNormAt_reading_le_and_half_le_norm`:
+  for a pair `s` of asymptotically holomorphic sequences, `η > 0` and an order `r` there are
+  `R > 0` and `B ≥ 0` such that for large `k`, at every centre `y` with `η ≤ ‖(s k y).1‖` and
+  on the ball of radius `R`, the readings of both components are smooth with `r`-jet norms at
+  most `B`, and that of the first has norm at least `η / 2`. It puts together
+  `IsAsymptoticallyHolomorphic.exists_forall_jetNormAt_le` for each component and the previous
+  bound.
 
 ## References
 
@@ -782,6 +789,41 @@ theorem IsAsymptoticallyHolomorphic.exists_eventually_half_le_norm_reading [T2Sp
       _ = η / 2 := by field_simp
   rw [D.norm_reading]
   linarith [neg_abs_le (‖s k ((D.chart k y).symm z)‖ - ‖s k y‖)]
+
+/-- **Uniform jet bounds for a pair near a centre where the first component is not small.** Let
+`M` be a Hausdorff boundaryless manifold with the metric `g(v, w) = σ(v, J w)` of a compatible
+pair, `α` a connection form and `ρ₀ > 0`. For a pair `s` of asymptotically holomorphic sequences,
+`η > 0` and an order `r`, there are `R > 0` and `B ≥ 0` such that, for `k` large, at every
+centre `y` with `η ≤ ‖(s k y).1‖` and every `z` in the open ball of radius `R`, the readings of
+both components in the chart centred at `y` are smooth at `z` with `r`-jet norms at most `B`
+there, and the reading of the first component has norm at least `η / 2` at `z`. -/
+theorem IsAsymptoticallyHolomorphic.exists_eventually_jetNormAt_reading_le_and_half_le_norm
+    [T2Space M] [I.Boundaryless] [RiemannianBundle (fun x : M ↦ TangentSpace I x)]
+    (hg : ∀ (y : M) (v w : TangentSpace I y), inner ℝ v w = σ.eval₂ y v (J y w))
+    (hJ : σ.Compatible J) (hα : IsCircleConnectionForm α) (hρ₀ : 0 < ρ₀) {η : ℝ} (hη : 0 < η)
+    {s : ∀ k : ℕ, Π y, PowerBundle P k y × PowerBundle P k y}
+    (hs₀ : D.IsAsymptoticallyHolomorphic (fun k y ↦ (s k y).1))
+    (hs₁ : D.IsAsymptoticallyHolomorphic (fun k y ↦ (s k y).2)) (r : ℕ) :
+    ∃ R > 0, ∃ B ≥ 0, ∀ᶠ k : ℕ in Filter.atTop, ∀ y : M, η ≤ ‖(s k y).1‖ →
+      ∀ z ∈ ball (0 : StdSpace ι) R,
+        ContDiffAt ℝ ∞ (D.reading k y fun y ↦ (s k y).1) z ∧
+          ContDiffAt ℝ ∞ (D.reading k y fun y ↦ (s k y).2) z ∧
+          jetNormAt ℝ r (D.reading k y fun y ↦ (s k y).1) z ≤ B ∧
+          jetNormAt ℝ r (D.reading k y fun y ↦ (s k y).2) z ≤ B ∧
+          η / 2 ≤ ‖D.reading k y (fun y ↦ (s k y).1) z‖ := by
+  obtain ⟨B₀, hB₀0, hB₀⟩ :=
+    IsAsymptoticallyHolomorphic.exists_forall_jetNormAt_le D hg hJ hα hρ₀ hs₀ 1 r
+  obtain ⟨B₁, -, hB₁⟩ :=
+    IsAsymptoticallyHolomorphic.exists_forall_jetNormAt_le D hg hJ hα hρ₀ hs₁ 1 r
+  obtain ⟨R₀, hR₀, hlow⟩ :=
+    IsAsymptoticallyHolomorphic.exists_eventually_half_le_norm_reading D hg hJ hα hρ₀ hη hs₀
+  refine ⟨min 1 R₀, lt_min one_pos hR₀, max B₀ B₁, le_max_of_le_left hB₀0, ?_⟩
+  filter_upwards [hB₀, hB₁, hlow] with k hk₀ hk₁ hkl y hy z hz
+  have hz1 : z ∈ ball (0 : StdSpace ι) 1 := ball_subset_ball (min_le_left _ _) hz
+  obtain ⟨hc₀, -, hj₀, -⟩ := hk₀ y z hz1
+  obtain ⟨hc₁, -, hj₁, -⟩ := hk₁ y z hz1
+  exact ⟨hc₀, hc₁, hj₀.trans (le_max_left _ _), hj₁.trans (le_max_right _ _),
+    hkl y hy z (ball_subset_ball (min_le_right _ _) hz)⟩
 
 end RescaledUnitaryCharts
 
