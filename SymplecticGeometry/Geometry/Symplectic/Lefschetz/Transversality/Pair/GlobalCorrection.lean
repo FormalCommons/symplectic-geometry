@@ -116,7 +116,7 @@ theorem exists_correction_pair_of_separated [FiniteDimensional ℝ E] [T2Space M
               (∑ x' ∈ T, D.affinePeakSection k x' (WithLp.toLp 2 fun j ↦ w x' (0, j)) y,
                 ∑ x' ∈ T, D.affinePeakSection k x' (WithLp.toLp 2 fun j ↦ w x' (1, j)) y)) y := by
   classical
-  obtain ⟨B', HB'⟩ := D.exists_forall_jetNormAt_le_of_forall_jetNorm_le hg hJ hα hρ₀ B
+  obtain ⟨B', HB'⟩ := D.exists_forall_jetNormAt_le_of_forall_jetNorm_le hg hJ hα hρ₀ 1 B
   obtain ⟨p, hp, δ₀, hδ₀, H⟩ := D.exists_local_correction_pair hg hα hρ₀ B'
   obtain ⟨C, c, -, Hsum⟩ := D.exists_jetNorm_sum_affinePeakSection_le hg hJ hα hρ₀ C₀ m 1
   obtain ⟨C₂, c₂, hc₂, Htail⟩ :=

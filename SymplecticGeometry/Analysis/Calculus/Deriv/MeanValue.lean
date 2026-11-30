@@ -34,7 +34,8 @@ has `0 ≤ c` (`nonneg_of_bddBelow_of_hasDerivAt_le`): for `c < 0`, Mathlib's
 A differentiable real function that is equal to `c` on `(-∞, a]` and has a monotone derivative
 is nondecreasing (`monotone_of_eqOn_Iic_of_monotone_deriv`), hence at least `c` everywhere
 (`le_of_eqOn_Iic_of_monotone_deriv`): its derivative vanishes below `a`, so by monotonicity it is
-nonnegative everywhere, and Mathlib's `monotone_of_deriv_nonneg` applies.
+nonnegative everywhere, and Mathlib's `monotone_of_deriv_nonneg` applies. The same holds when it
+is the derivative that vanishes on `(-∞, a]` (`monotone_of_deriv_eqOn_Iic_of_monotone_deriv`).
 
 If `f` and `g` are continuous on a convex set `D ⊆ ℝ` and differentiable on its interior, where
 the slope of `g` is at most that of `f`, then `f - g` is monotone on `D`
@@ -124,6 +125,15 @@ theorem monotone_of_eqOn_Iic_of_monotone_deriv {f : ℝ → ℝ} {a c : ℝ} (hf
   rcases le_total x (a - 1) with hx | hx
   · exact (h x (by linarith)).ge
   · exact (h (a - 1) (by linarith)).symm.le.trans (hdf hx)
+
+open Set in
+/-- A differentiable function `f : ℝ → ℝ` whose derivative is monotone and vanishes on `(-∞, a]`
+is monotone. -/
+theorem monotone_of_deriv_eqOn_Iic_of_monotone_deriv {f : ℝ → ℝ} {a : ℝ}
+    (hf : Differentiable ℝ f) (hfa : EqOn (deriv f) (fun _ ↦ 0) (Iic a))
+    (hdf : Monotone (deriv f)) : Monotone f :=
+  monotone_of_deriv_nonneg hf fun x ↦
+    (hfa (mem_Iic.2 (min_le_right x a))).symm.le.trans (hdf (min_le_left x a))
 
 open Set in
 /-- A differentiable function `f : ℝ → ℝ` that is equal to `c` on `(-∞, a]` and has a monotone
