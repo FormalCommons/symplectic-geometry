@@ -15,7 +15,6 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 import Mathlib.Topology.MetricSpace.Thickening
 import SymplecticGeometry.Analysis.Calculus.BumpFunction.FiniteDimension
 import SymplecticGeometry.Analysis.Calculus.BumpFunction.Thickening
-import SymplecticGeometry.Analysis.Calculus.Deriv.Inverse
 import SymplecticGeometry.Analysis.Calculus.InverseFunctionTheorem.ContDiff
 import SymplecticGeometry.Topology.MetricSpace.Thickening
 
@@ -35,11 +34,11 @@ is positive; near `Icc a b` it is `g'`, so there `F = g` by the fundamental theo
 
 `ContDiffOn.exists_contDiff_deriv_pos_comp_eq`: if `h` and `k` are smooth with positive
 derivative on `Ioo c d`, then on each `Icc a b` inside it `k = F ∘ h` for a smooth `F : ℝ → ℝ`
-with positive derivative everywhere. Near `h x` the function `k ∘ h⁻¹`, with `h⁻¹` the inverse
-`Function.invFunOn h (Ioo c d)`, is a local left inverse of `h`. So it is smooth by
-`ContDiffAt.to_local_left_inverse`, and `k ∘ h⁻¹` has derivative `k' x / h' x > 0` by
-`ContDiffAt.hasStrictDerivAt_to_local_left_inverse`; by the intermediate value theorem it is so on
-an open interval around `Icc (h a) (h b)`, and the first result extends it.
+with positive derivative everywhere. The inverse `h⁻¹ = Function.invFunOn h (Ioo c d)` is a
+local left inverse of `h`, so by `ContDiffAt.invFunOn_of_injOn` it is smooth at each `h x`, with
+derivative `(h' x)⁻¹` there. By the chain rule `k ∘ h⁻¹` is then smooth at `h x`, with
+derivative `k' x / h' x > 0`. By the intermediate value theorem this holds on an open interval
+around `Icc (h a) (h b)`, and the first result extends `k ∘ h⁻¹` from there.
 
 ## References
 
@@ -127,16 +126,14 @@ theorem ContDiffOn.exists_contDiff_deriv_pos_comp_eq {h k : ℝ → ℝ} {c d a 
   have hloc : ∀ x ∈ D, ContDiffAt ℝ ∞ (k ∘ g) (h x) ∧ 0 < deriv (k ∘ g) (h x) := fun x hx ↦ by
     have hD : D ∈ 𝓝 x := isOpen_Ioo.mem_nhds hx
     have hhx := hh.contDiffAt hD
-    have hgl : ∀ᶠ y in 𝓝 x, g (h y) = y := eventually_of_mem hD hgh
-    have hgc : ContDiffAt ℝ ∞ g (h x) := hhx.to_local_left_inverse
-      ((hhx.differentiableAt (by simp)).hasDerivAt.hasFDerivAt_equiv (hh' x hx).ne') (by simp) hgl
-    have hgd : HasDerivAt g (deriv h x)⁻¹ (h x) :=
-      (hhx.hasStrictDerivAt_to_local_left_inverse (by simp) (hh' x hx).ne' hgl).hasDerivAt
+    obtain ⟨hgc, hgd⟩ := hhx.invFunOn_of_injOn
+      ((hhx.differentiableAt (by simp)).hasDerivAt.hasFDerivAt_equiv (hh' x hx).ne') (by simp) hD
+      hmono.injOn
     have hkx := hk.contDiffAt (isOpen_Ioo.mem_nhds hx)
     rw [← hgh x hx] at hkx
     refine ⟨hkx.comp _ hgc, ?_⟩
-    rw [((hkx.differentiableAt (by simp)).hasDerivAt.comp (h x) hgd).deriv, hgh x hx]
-    exact mul_pos (hk' x hx) (inv_pos.2 (hh' x hx))
+    rw [((hkx.differentiableAt (by simp)).hasDerivAt.comp (h x) hgd.hasDerivAt).deriv, hgh x hx]
+    simpa using mul_pos (hk' x hx) (inv_pos.2 (hh' x hx))
   -- `k ∘ g` is smooth with positive derivative on `Ioo (h a') (h b')`, around `Icc (h a) (h b)`.
   obtain ⟨a', hca', ha'a⟩ := exists_between hca
   obtain ⟨b', hbb', hb'd⟩ := exists_between hbd

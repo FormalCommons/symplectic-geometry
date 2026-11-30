@@ -336,7 +336,7 @@ notes of the reviews of #2280 and #2445.
      $\hat s^\perp$ is a sum of three signs, so it is odd; no sign has to
      be computed. Along $f^*\hat s$ the vertical bundle of the flat model
      over `S` is $f^*(\hat s^\perp)$, whose number is $\deg f$ times that
-     one (`chernNumber_pullback_eq_degree_mul`), hence odd. So the flat
+     one (`symplecticChernNumber_pullback`), hence odd. So the flat
      model is not the product (`verticalChernNumber_modEq_of_diffeomorph`,
      `even_verticalChernNumber_prod`), and by the classification it is
      isomorphic to `ruledSurface S`.

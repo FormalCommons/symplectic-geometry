@@ -9,33 +9,47 @@ public import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.Mode
 
 import SymplecticGeometry.Analysis.Calculus.Deriv.StrictMonoExtension
 import SymplecticGeometry.Analysis.SpecialFunctions.SmoothTransition.Basic
-import SymplecticGeometry.Analysis.SpecialFunctions.Sqrt
 import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Hypersurface
 import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.ModelHandle.Basic
 import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.SurroundFamily
 
 /-!
-# The collar of the model handle
+# The level function and the collar of the model handle
 
-Cieliebak and Eliashberg's Corollary 4.3 for the standard complex structure: the level function
-of `SymplecticGeometry.exists_modelHandle_exterior_level` keeps its clauses on an open set `Ω`
-around the closed outside `Ωext` of `Σ''`, where it takes values above `-1 - σ` and is below
-`-1` exactly off `Ωext`; and near the cylinder `√t` is a smooth increasing function of it.
+The function of Cieliebak and Eliashberg's Theorem 4.2 (i)–(iii) for the standard complex
+structure on `ℂᵏ × ℂᵐ`, without its plurisubharmonic clause, and their Corollary 4.3: the level
+function keeps its clauses on an open set `Ω` around the closed outside `Ωext` of `Σ''`, where it
+takes values above `-1 - σ` and is below `-1` exactly off `Ωext`; on compact subsets of `Ω` it
+is strictly plurisubharmonic after a convex enough reparametrization; and near the cylinder `√t`
+is a smooth increasing function of it.
 
 ## Main results
 
-* `SymplecticGeometry.exists_modelHandle_collar_level`: the data of
-  `SymplecticGeometry.exists_modelHandle_exterior_level` together with an open set `Ω ⊇ Ωext` on
-  which the clauses of that theorem hold, with values above `-1 - σ`, below `-1` exactly off
-  `Ωext`, and smooth with `∂/∂t > 0` on the axis above a height below `ρ 1 0 ²`. The proof
-  re-runs that of `exists_modelHandle_exterior_level` with the outer leaf `1` replaced by a leaf
+* `SymplecticGeometry.exists_modelHandle_collar_level`: the hypersurface `Σ''`, the leaf `1`
+  up to a height `t₁` and then the graph `s = G t + 1`, with the leaves stated with every
+  property of `SymplecticGeometry.exists_shapeFoliation_cylinder` for a `γ'` with `γ' ² < t₁`,
+  so that later steps can use what the leaf `1` is, and a function `H` of the shape coordinates
+  and an open set `Ω ⊇ Ωext` on which `H ∘ shape` is smooth with the signs of the book,
+  Levi-positive on its levels, equal to `a t - s` from `γ ²` on, above `-1 - σ`, `-1` exactly
+  on `Σ''`, below `-1` exactly off `Ωext`, and a function of `t` alone near the cylinder; `H`
+  is also smooth with `∂/∂t > 0` on the axis above a height below `ρ 1 0 ²`. The data are
+  chosen in this order: `t₁ = t₀` and `G` from
+  `SymplecticGeometry.eventually_exists_contDiff_eqOn_mul_Iic_eqOn_mul_Ici`, then `γ'` and `θ`
+  with `γ' ² < θ < t₀`, then `δ` and the leaves of
+  `SymplecticGeometry.exists_shapeFoliation_cylinder` for `γ'`, then the band `u'' < u'` of the
+  cutoff `χ`, below the label `-64 δ₁ ²` of the leaf through the axis at the height `δ₁ ²`
+  (`SymplecticGeometry.exists_mem_Ico_cylinderLeaf_eq_apply_zero`), with `χ` from
+  `Real.exists_contDiff_monotone_eqOn_zero_Iic_deriv_pos_Ioo`, and last a leaf
   `u₃ ∈ (1, min u₂ (1 + σ))`: `Ω` is the set of points below `t₀` strictly above the leaf `u₃`,
   together with the points above the height `θ` of the gluing strictly inside the graph
-  `s = G t + u₃`.
+  `s = G t + u₃`. The clauses at a point come from
+  `SymplecticGeometry.contDiffAt_glueShapeLevel`,
+  `SymplecticGeometry.glueShapeLevel_eq_neg_one_iff_of_mem_exterior` and
+  `SymplecticGeometry.glueShapeLevel_eq_glueShapeLevel_zero_snd`.
 * `SymplecticGeometry.exists_modelHandle_collar`: Corollary 4.3 of the book, with `Σ''` for the
-  book's `Σ`. It adds to `exists_modelHandle_collar_level` what
-  `SymplecticGeometry.exists_modelHandle_exterior` adds to `exists_modelHandle_exterior_level`,
-  the shape `χ` and the strict plurisubharmonicity of `g ∘ Ψ` on compact subsets of `Ω`, and a
+  book's `Σ`. It adds to `exists_modelHandle_collar_level` the shape `χ` and the strict
+  plurisubharmonicity of `g ∘ Ψ` on compact subsets of `Ω`, obtained as in
+  `SymplecticGeometry.exists_modelHandle_exterior` (`ModelHandle/Exterior.lean`), and a
   smooth `f` with `0 < f'` and `f (Ψ p) = √t` where `s ≤ 1` and `t ≤ ρ 1 0 ²`. The open set is
   that of `exists_modelHandle_collar_level` less the closed set `{s ≤ 1, t ≤ e}` for a height
   `e` between the height `t'` of that theorem and `ρ 1 0 ²`, which `Ωext` does not meet; there
@@ -158,12 +172,17 @@ private theorem neg_le_glueShapeLevel_and_lt_neg_one_iff_of_mem_collar
     · push Not at h
       linarith [h.2 ht.le]
 
-/-- **The level function of the model handle on an open set around `Ωext`**, the function part
-of Cieliebak–Eliashberg, Corollary 4.3. For `1 < a`, `0 < γ`, `0 < σ` and every small `δ > 0`,
-there are data `γ'`, `t₁`, `u₂`, `ε`, `σ₀`, `ρ`, `T`, `δ₁`, `G` with the properties that
-`SymplecticGeometry.exists_modelHandle_exterior_level` gives them, a function `H` of the shape
-coordinates `(s, t)` and an open set `Ω` containing `Ωext = modelHandleExterior k m (ρ 1) t₁ G`
-with the following properties. At each `p ∈ Ω`, the function `H ∘ shape` is continuous at `p`;
+/-- **The level function of the model handle on an open set around `Ωext`**, the function of
+Cieliebak–Eliashberg, Theorem 4.2 (i)–(iii), and the function part of their Corollary 4.3. For
+`1 < a`, `0 < γ`, `0 < σ` and every small `δ > 0`, there are `γ' > δ` and a height `t₁` with
+`γ' ² < t₁ < γ ²`, leaves `ρ` with all the properties that
+`SymplecticGeometry.exists_shapeFoliation_cylinder` gives for `γ'` at `δ`, among them
+`0 < ρ 1 0 < δ`, a radius `δ₁ > ρ 1 0` with `δ₁ ² < t₁`, a smooth `G` equal to `64 t` up to
+`t₁` and to `a t` from `γ ²` on, a function `H` of the shape coordinates `(s, t)` and an open
+set `Ω` containing `Ωext = modelHandleExterior k m (ρ 1) t₁ G` with the following properties.
+Here `Ωext` is the set of the `p` with `t ≤ t₁` and `ρ 1 √s ≤ √t`, or with `t₁ ≤ t` and
+`s ≤ G t + 1`, and `Σ''` is the set of the `p` with `t ≤ t₁` and `ρ 1 √s = √t`, or with
+`t₁ ≤ t` and `s = G t + 1`. At each `p ∈ Ω`, the function `H ∘ shape` is continuous at `p`;
 `H` is smooth at `shape p` with `∂H/∂t > 0` and `∂H/∂s ≤ 0` there; the Levi form of `H ∘ shape`
 at `p` is positive on the complex tangencies of its level; `H ∘ shape` agrees with `a t - s` if
 `γ ² ≤ t`; its value is greater than `-1 - σ`; it is `-1` exactly when `p ∈ Σ''`, the set of
@@ -207,7 +226,7 @@ theorem exists_modelHandle_collar_level {a γ σ : ℝ} (ha : 1 < a) (hγ : 0 < 
           ((shape p).1 ≤ 1 → (shape p).2 ≤ δ₁ ^ 2 → H (shape p) = H (0, (shape p).2))) ∧
         ∃ t' < ρ 1 0 ^ 2, ∀ t, t' < t →
           ContDiffAt ℝ ∞ H (0, t) ∧ 0 < fderiv ℝ H (0, t) (0, 1) := by
-  -- The data are chosen as in `exists_modelHandle_exterior_level`.
+  -- First the height `t₀ < γ ²` and the function `G`, then `γ'` and `θ` below `t₀`.
   obtain ⟨t₀, ⟨G, hG, hG₆₄, hGa, hG'⟩, ht₀, ht₀γ⟩ :=
     ((eventually_exists_contDiff_eqOn_mul_Iic_eqOn_mul_Ici ha (by norm_num : (1 : ℝ) < 64)
       (pow_pos hγ 2)).and (Ioo_mem_nhdsGT (pow_pos hγ 2))).exists
@@ -240,12 +259,8 @@ theorem exists_modelHandle_collar_level {a γ σ : ℝ} (ha : 1 < a) (hγ : 0 < 
   obtain ⟨χ, hχs, -, -, hχ₀, hχ₁, -⟩ :=
     Real.exists_contDiff_monotone_eqOn_zero_Iic_deriv_pos_Ioo (neg_lt_neg hu''u') one_pos
   -- The leaves `v ∈ [1, u₂]` are nonnegative on `[0, ∞)`.
-  have hρ₀ : ∀ v, 1 ≤ v → v ≤ u₂ → ∀ R, 0 ≤ R → 0 ≤ ρ v R := fun v hv hvu₂ R hR ↦ by
-    have hv' : v ∈ Icc (-64 * δ ^ 2) u₂ := ⟨by linarith, hvu₂⟩
-    rcases hR.eq_or_lt with rfl | hR
-    · rw [← hconst v ⟨by linarith, hvu₂⟩ 1 ⟨zero_le_one, le_rfl⟩]
-      exact (hpos v hv' 1 one_pos).le
-    · exact (hpos v hv' R hR).le
+  have hρ₀ : ∀ v, 1 ≤ v → v ≤ u₂ → ∀ R, 0 ≤ R → 0 ≤ ρ v R := fun v hv hvu₂ R hR ↦
+    (cylinderLeaf_pos_of_nonneg hpos hconst (by linarith) ⟨by linarith, hvu₂⟩ hR).le
   -- The outer leaf `u₃ ∈ (1, min u₂ (1 + σ))` of the open set.
   set u₃ := min ((1 + u₂) / 2) (1 + σ / 2)
   have hu₃₁ : 1 < u₃ := lt_min (by linarith) (by linarith)
@@ -254,9 +269,8 @@ theorem exists_modelHandle_collar_level {a γ σ : ℝ} (ha : 1 < a) (hγ : 0 < 
   have h3 : u₃ ∈ Icc (-64 * δ ^ 2) u₂ := ⟨by linarith, hu₃₂.le⟩
   -- The leaf `u₃` is continuous up to the axis, so the open set is open.
   have hρ3 : ContinuousOn (ρ u₃) (Ici 0) :=
-    continuousOn_Ici_of_sq_eq_comp_sq hσ₀ (hρs.continuousOn.uncurry_left u₃ h3)
-      ((hTs.continuousOn.uncurry_left u₃ h3).continuousAt (Ioo_mem_nhds (by linarith) hσ₀))
-      (hρT u₃ h3) (hρ₀ u₃ hu₃₁.le hu₃₂.le)
+    continuousOn_cylinderLeaf hσ₀ hρs.continuousOn hTs.continuousOn hρT h3
+      (hρ₀ u₃ hu₃₁.le hu₃₂.le)
   set Ω₀ : Set (ℝ × ℝ) :=
     {q | q.2 < t₀ ∧ ρ u₃ √q.1 ^ 2 < q.2} ∪ {q | θ < q.2 ∧ q.1 < G q.2 + u₃}
   have hΩ₀ : IsOpen Ω₀ := by
@@ -324,11 +338,13 @@ theorem exists_modelHandle_collar_level {a γ σ : ℝ} (ha : 1 < a) (hγ : 0 < 
 
 /-- **The collar of the model handle** (Cieliebak–Eliashberg, Corollary 4.3, for the standard
 complex structure, with the hypersurface `Σ''` in place of the book's `Σ`). For `1 < a`, `0 < γ`,
-`0 < σ` and every small `δ > 0`: `δ < γ`; there is a shape `χ` as in
-`SymplecticGeometry.exists_modelHandle_exterior`; there are data `γ'`, `t₁`, `u₂`, `ε`, `σ₀`,
-`ρ`, `T`, `δ₁`, `G` with the properties that `SymplecticGeometry.exists_modelHandle_exterior`
-gives them, a function `H` of the shape coordinates `(s, t)`, and an open set `Ω` containing the
-closed outside `Ωext = modelHandleExterior k m (ρ 1) t₁ G` of `Σ''`, such that:
+`0 < σ` and every small `δ > 0`: `δ < γ`; there is a shape `χ`, smooth on `(δ, ∞)` and
+continuous on `[δ, ∞)`, an `i`-convex shape at every `r > δ`, equal to `√(64 r² + 1)` on
+`[γ, ∞)`, with slope tending to `+∞` at `δ` and `1 < χ δ < 1 + γ`; there are data `γ'`, `t₁`,
+`u₂`, `ε`, `σ₀`, `ρ`, `T`, `δ₁`, `G` with the properties that
+`SymplecticGeometry.exists_modelHandle_collar_level` gives them, a function `H` of the shape
+coordinates `(s, t)`, and an open set `Ω` containing the closed outside
+`Ωext = modelHandleExterior k m (ρ 1) t₁ G` of `Σ''`, such that:
 * at each `p ∈ Ω`, the clauses of `SymplecticGeometry.exists_modelHandle_collar_level` hold:
   `H ∘ shape` is continuous at `p`, `H` is smooth at `shape p` with `∂H/∂t > 0` and
   `∂H/∂s ≤ 0`, the Levi form of `H ∘ shape` is positive on the complex tangencies of its level,
