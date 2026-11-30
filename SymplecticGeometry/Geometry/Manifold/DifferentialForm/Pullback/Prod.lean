@@ -8,7 +8,7 @@ module
 public import TauCeti.Geometry.Manifold.DifferentialForm.Pullback.Basic
 public import TauCeti.Geometry.Manifold.DifferentialForm.Wedge.Basic
 public import TauCeti.Geometry.Manifold.VectorBundle.Tangent.Basic
-import TauCeti.Geometry.Manifold.DifferentialForm.Support
+import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Support
 import TauCeti.Topology.Algebra.Module.Alternating.Wedge.Append
 
 /-!
@@ -101,13 +101,9 @@ theorem tsupport_wedge_mpullback_fst_snd_subset (α : RoughForm I M ℝ k)
         (RoughForm.wedge (mpullback (I.prod I') I Prod.fst α)
           (mpullback (I.prod I') I' Prod.snd β)) ⊆
       _root_.tsupport (α := E [⋀^Fin k]→L[ℝ] ℝ) α ×ˢ
-        _root_.tsupport (α := E' [⋀^Fin l]→L[ℝ] ℝ) β := by
-  rw [RoughForm.wedge_def]
-  exact subset_inter
-    ((RoughForm.tsupport_wedgeWith_subset_left _ _ _).trans
-      (RoughForm.tsupport_mpullback_subset_preimage continuous_fst α))
-    ((RoughForm.tsupport_wedgeWith_subset_right _ _ _).trans
-      (RoughForm.tsupport_mpullback_subset_preimage continuous_snd β))
+        _root_.tsupport (α := E' [⋀^Fin l]→L[ℝ] ℝ) β :=
+  subset_inter (tsupport_mpullback_wedge_subset_preimage continuous_fst α _)
+    (tsupport_wedge_mpullback_subset_preimage continuous_snd _ β)
 
 /-- If `α` and `β` have compact support, so does `pr₁^* α ∧ pr₂^* β`. -/
 theorem isCompact_tsupport_wedge_mpullback_fst_snd {α : RoughForm I M ℝ k}
