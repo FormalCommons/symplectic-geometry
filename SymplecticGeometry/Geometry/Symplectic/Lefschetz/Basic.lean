@@ -568,7 +568,7 @@ theorem of_isRegularPoint {L : SmoothAlmostComplexStructure 𝓘(ℝ, Fin 1 → 
 of `U`, that `π` has a Lefschetz chart at each point of `A ∩ U` and is injective there, and that
 at each point of `U` outside `A` it is regular with `ω` nondegenerate on the kernel of its
 derivative. Then the restriction of `π` to `U` is a Lefschetz fibration for the restrictions of
-`ω` and `J`, whose critical points are the points of `A ∩ U`. -/
+`ω` and `J`. -/
 theorem restrictOpen_of_forall (U : Opens X) {A : Set X} (hω : ω.Tames J)
     (hπ : ∀ x ∈ U, ContMDiffAt I 𝓘(ℝ, Fin 1 → ℂ) (⊤ : ℕ∞) π x)
     (hchart : ∀ a ∈ A, a ∈ U → ∃ φ i, IsLefschetzChart J π a φ i) (hinj : InjOn π (A ∩ U))
@@ -670,8 +670,7 @@ points of `X`. Suppose that `ω` tames `J`; that off `B`, `π` is smooth, has a 
 each point of `A` and is injective on `A`, and at the other points is regular with `ω`
 nondegenerate on the kernel of its derivative; and that near each `b ∈ B`, `π` is `x ↦ [φ x]` off
 `B`, for a `J`-holomorphic chart `φ` into `ℂ²` with `φ b = 0`. Then the restriction of `π` to
-the complement of `B` is a Lefschetz pencil with base locus `B`, whose critical points are the
-points of `A` off `B`. -/
+the complement of `B` is a Lefschetz pencil with base locus `B`. -/
 theorem IsLefschetzPencil.of_isLefschetzChart {ω : SmoothTwoForm I X}
     {J : SmoothAlmostComplexStructure I X} {π : X → ℙ ℂ (Fin 2 → ℂ)} {A : Set X}
     (hω : ω.Tames J) (hπ : ∀ x ∉ B, ContMDiffAt I 𝓘(ℝ, Fin 1 → ℂ) (⊤ : ℕ∞) π x)
