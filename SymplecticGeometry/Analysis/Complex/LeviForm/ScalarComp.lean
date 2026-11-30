@@ -107,8 +107,9 @@ theorem div_mul_max_norm_le_re_leviForm_scalar_comp (hφ : ContDiffAt ℝ 2 φ (
   set B := ‖fderiv ℝ (fderiv ℝ f) x‖ + K' * ‖fderiv ℝ f x‖ ^ 2 + ‖fderiv ℝ f x‖
   set m := max ‖fderiv ℝ (fderiv ℝ (φ ∘ f)) x‖ ‖fderiv ℝ (φ ∘ f) x‖
   have hm : m ≤ deriv φ (f x) * B :=
-    SymplecticGeometry.max_norm_fderiv_fderiv_norm_fderiv_scalar_comp_le hφ hf
-      (Real.norm_of_nonneg hφ₁).le (by rwa [Real.norm_eq_abs])
+    (SymplecticGeometry.max_norm_fderiv_fderiv_norm_fderiv_scalar_comp_le hφ hf
+      (Real.norm_of_nonneg hφ₁).le (b := K' * deriv φ (f x))
+      (by rwa [Real.norm_eq_abs])).trans_eq (by ring)
   have hm₀ : 0 ≤ m := by positivity
   refine le_trans ?_ (mul_mul_norm_sq_le_re_leviForm_scalar_comp hφ hf hφ₁ hK hμ v)
   refine mul_le_mul_of_nonneg_right ?_ (by positivity)
