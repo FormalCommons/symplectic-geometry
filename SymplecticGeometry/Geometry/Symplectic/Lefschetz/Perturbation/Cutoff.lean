@@ -49,6 +49,8 @@ elsewhere the jets vanish.
   `r⁻¹`.
 * `SymplecticGeometry.exists_jetNormAt_chartCutoff_smul_le`: the pointwise bound `C * A` on the
   `n`-jet norm of `chartCutoff r • g`.
+* `SymplecticGeometry.norm_iteratedFDeriv_mul_le_of_le_mul_pow`: the bounds `A * r ^ (n - j)`
+  on the derivatives of `g` pass, up to a constant, to `g * f` for `f` with bounded derivatives.
 * `SymplecticGeometry.RescaledUnitaryCharts.exists_jetNorm_sectionOfReading_chartCutoff_mul_le`:
   the uniform bound `C * A` on the `n`-jet norms of the section extended by zero.
 * `SymplecticGeometry.RescaledUnitaryCharts.contDiffAt_reading_sectionOfReading_chartCutoff_mul`:
@@ -126,6 +128,40 @@ theorem tsupport_chartCutoff_subset {r : ℝ} (hr : 0 < r) :
     tsupport (chartCutoff r : V → ℝ) ⊆ closedBall 0 r := by
   rw [tsupport, support_chartCutoff hr]
   exact closure_ball_subset_closedBall
+
+/-- **A product at scale `r`.** Let `0 ≤ r ≤ 1` and `0 ≤ A`, and let `g` and `f` be `C^n` at `z`,
+with `i`-th derivative at `z` of norm at most `A * r ^ (n - i)` for `g` and at most `B` for `f`,
+for every `i ≤ n`. Then for `j ≤ n` the `j`-th derivative of `g * f` at `z` has norm at most
+`(n + 1) * 2 ^ n * A * B * r ^ (n - j)`. -/
+theorem norm_iteratedFDeriv_mul_le_of_le_mul_pow {𝕜 𝔸 : Type*} [NontriviallyNormedField 𝕜]
+    [NormedSpace 𝕜 V] [NormedRing 𝔸] [NormedAlgebra 𝕜 𝔸] {n j : ℕ} (hj : j ≤ n)
+    {r A B : ℝ} (hr : 0 ≤ r) (hr1 : r ≤ 1) (hA : 0 ≤ A) {g f : V → 𝔸} {z : V}
+    (hg : ContDiffAt 𝕜 n g z) (hf : ContDiffAt 𝕜 n f z)
+    (hgA : ∀ i ≤ n, ‖iteratedFDeriv 𝕜 i g z‖ ≤ A * r ^ (n - i))
+    (hfB : ∀ i ≤ n, ‖iteratedFDeriv 𝕜 i f z‖ ≤ B) :
+    ‖iteratedFDeriv 𝕜 j (fun w ↦ g w * f w) z‖ ≤ (n + 1) * 2 ^ n * A * B * r ^ (n - j) := by
+  have hB : 0 ≤ B := (norm_nonneg _).trans (hfB 0 (Nat.zero_le n))
+  have h := ContinuousLinearMap.norm_iteratedFDeriv_le_of_bilinear_of_contDiffAt
+    (ContinuousLinearMap.mul 𝕜 𝔸) hg hf (by exact_mod_cast hj)
+  simp only [ContinuousLinearMap.mul_apply'] at h
+  refine h.trans ((mul_le_of_le_one_left (Finset.sum_nonneg fun i _ ↦ by positivity)
+    (ContinuousLinearMap.opNorm_mul_le _ _)).trans ?_)
+  calc ∑ i ∈ Finset.range (j + 1), (j.choose i : ℝ) * ‖iteratedFDeriv 𝕜 i g z‖ *
+        ‖iteratedFDeriv 𝕜 (j - i) f z‖
+      ≤ ∑ _i ∈ Finset.range (j + 1), 2 ^ n * (A * r ^ (n - j)) * B := by
+        refine Finset.sum_le_sum fun i hi ↦ ?_
+        have hij := Nat.lt_succ_iff.1 (Finset.mem_range.1 hi)
+        have hc : (j.choose i : ℝ) ≤ 2 ^ n := by
+          exact_mod_cast (Nat.choose_le_two_pow j i).trans (Nat.pow_le_pow_right two_pos hj)
+        have hri : r ^ (n - i) ≤ r ^ (n - j) := pow_le_pow_of_le_one hr hr1 (by omega)
+        gcongr
+        exacts [(hgA i (hij.trans hj)).trans (by gcongr), hfB (j - i) (by omega)]
+    _ = (j + 1) * 2 ^ n * A * B * r ^ (n - j) := by
+        simp only [Finset.sum_const, Finset.card_range, nsmul_eq_mul]
+        push_cast
+        ring
+    _ ≤ (n + 1) * 2 ^ n * A * B * r ^ (n - j) := by
+        gcongr
 
 variable [InnerProductSpace ℝ V]
 

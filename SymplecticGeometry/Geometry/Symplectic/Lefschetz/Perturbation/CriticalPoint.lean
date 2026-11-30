@@ -16,6 +16,8 @@ import TauCeti.Analysis.Calculus.Bilinear
 import TauCeti.Analysis.Calculus.SecondDerivative
 import TauCeti.Topology.Algebra.Module.SymmetricBilinear.Basic
 public import Mathlib.LinearAlgebra.QuadraticForm.Basic
+public import SymplecticGeometry.Geometry.Symplectic.Lefschetz.Perturbation.Cutoff
+import TauCeti.Analysis.Calculus.IteratedFDeriv.Bilinear
 
 /-!
 # The quadratic model of the pencil quotient at a point
@@ -25,8 +27,9 @@ For rescaled unitary charts `D` and a pair `s = (s⁰, s¹)` of sections of `Pow
 and `u = D.quotientDelReading k x s` the reading of its `∂`. This file defines the quadratic
 model of `q` at the centre, the function that the perturbation near a critical point of the
 pencil quotient makes `q` equal to, shows that the matrix of its quadratic part is nearly
-symmetric, works out the derivatives of the model, and bounds the error
-`q - quotientModel` and its first two derivatives near a critical point.
+symmetric, works out the derivatives of the model, bounds the error
+`q - quotientModel` and its first two derivatives near a critical point, and gives the change
+of the second component that makes `q` equal to the model near the centre.
 
 * `SymplecticGeometry.RescaledUnitaryCharts.quotientHessian`: the matrix `H` whose column `j` is
   the value, on the real image of the `j`-th complex basis vector, of the complex-linear part
@@ -109,6 +112,27 @@ symmetric, works out the derivatives of the model, and bounds the error
   `SymplecticGeometry.norm_fderiv_le_of_norm_iteratedFDeriv_three_le` and
   `SymplecticGeometry.norm_iteratedFDeriv_le_of_norm_iteratedFDeriv_succ_le` carry the bounds at
   `0` out to the ball.
+* `SymplecticGeometry.RescaledUnitaryCharts.criticalPointCorrection`: for a radius `r` and
+  `c : ℂ`, the section extended by zero from `χ * (E - c) * f⁰` in the chart at `x`, for
+  `χ = SymplecticGeometry.chartCutoff r`, `E = q - quotientModel k x s 0` and `f⁰` the
+  reading of `s⁰`. It vanishes off the image of the ball of radius `r`
+  (`SymplecticGeometry.RescaledUnitaryCharts.criticalPointCorrection_apply_eq_zero`).
+* `SymplecticGeometry.RescaledUnitaryCharts.quotientReading_sub_criticalPointCorrection_eqOn`:
+  where `f⁰` does not vanish on the closed ball of radius `r / 2`, subtracting the correction
+  from `s¹` makes the reading of the pencil quotient equal to `quotientModel k x s c` there,
+  since the reading of the quotient loses `χ * (E - c)`
+  (`SymplecticGeometry.RescaledUnitaryCharts.quotientReading_sub_snd`).
+* `IsAsymptoticallyHolomorphic.exists_jetNorm_criticalPointCorrection_le`, in the namespace
+  `SymplecticGeometry.RescaledUnitaryCharts`: with the hypotheses of the error bounds, there are
+  `R > 0` and `C` such that for `k` large, `0 < r ≤ R` and every `c`, the correction at such
+  a centre has `2`-jet norm at most `C * (r + k ^ (-1/2) / r + ‖c‖ / r ^ 2)` everywhere. On the
+  closed ball of radius `r`, the error bounds give `‖Dⁱ (E - c)‖ ≤ A * r ^ (2 - i)` for
+  `A = (C' + 1) * (r + k ^ (-1/2) / r + ‖c‖ / r ^ 2)`, so by
+  `SymplecticGeometry.norm_iteratedFDeriv_mul_le_of_le_mul_pow` the product with `f⁰`, whose
+  `2`-jet is bounded, satisfies the same bounds up to a constant, and the bound on sections cut
+  off at radius `r`
+  (`SymplecticGeometry.RescaledUnitaryCharts.exists_jetNorm_sectionOfReading_chartCutoff_mul_le`,
+  with `n = 2`) gives the bound on the section.
 
 ## References
 
@@ -551,6 +575,176 @@ theorem IsAsymptoticallyHolomorphic.exists_norm_quotientReading_sub_quotientMode
     nlinarith [mul_nonneg hC (pow_nonneg hz0 3), mul_nonneg (mul_nonneg hQ0 hκ) hz0]
   · nlinarith [mul_nonneg hQ0 (pow_nonneg hz0 2), mul_nonneg hC hκ]
   · nlinarith [mul_nonneg hQ0 hz0, mul_nonneg hC hκ]
+
+/-- The **correction at a critical point** `x` of the pencil quotient of a pair
+`s = (s⁰, s¹)`, at radius `r` and with shift `c : ℂ`: the section extended by zero from
+`z ↦ χ z * ((E z - c) * f⁰ z)` in the chart at `x`, where `χ = chartCutoff r`, `f⁰` is the
+reading of `s⁰` and `E = D.quotientReading k x s - D.quotientModel k x s 0` is the error of the
+quadratic model. -/
+noncomputable def criticalPointCorrection (k : ℕ) (x : M) (r : ℝ) (c : ℂ)
+    (s : Π y, PowerBundle P k y × PowerBundle P k y) : Π y, PowerBundle P k y :=
+  D.sectionOfReading k x fun z ↦ (chartCutoff r z : ℂ) *
+    (((D.quotientReading k x s - D.quotientModel k x s 0) z - c) *
+      D.reading k x (fun y ↦ (s y).1) z)
+
+theorem criticalPointCorrection_def (k : ℕ) (x : M) (r : ℝ) (c : ℂ)
+    (s : Π y, PowerBundle P k y × PowerBundle P k y) :
+    D.criticalPointCorrection k x r c s = D.sectionOfReading k x fun z ↦ (chartCutoff r z : ℂ) *
+      (((D.quotientReading k x s - D.quotientModel k x s 0) z - c) *
+        D.reading k x (fun y ↦ (s y).1) z) :=
+  (rfl)
+
+/-- For `k₀ ≤ k` and `‖z‖ < ρ₀ * √k`, the reading at `x` of the correction at `x` is
+`χ z * ((E z - c) * f⁰ z)`, for `χ = chartCutoff r`, `E` the error of the quadratic model and
+`f⁰` the reading of the first component. -/
+theorem reading_criticalPointCorrection {k : ℕ} (hk : k₀ ≤ k) (x : M) (r : ℝ) (c : ℂ)
+    (s : Π y, PowerBundle P k y × PowerBundle P k y) {z : StdSpace ι} (hz : ‖z‖ < ρ₀ * √k) :
+    D.reading k x (D.criticalPointCorrection k x r c s) z = (chartCutoff r z : ℂ) *
+      (((D.quotientReading k x s - D.quotientModel k x s 0) z - c) *
+        D.reading k x (fun y ↦ (s y).1) z) := by
+  rw [criticalPointCorrection_def, D.reading_sectionOfReading hk x _ (mem_ball_zero_iff.2 hz)]
+
+/-- For `r > 0`, the correction at `x` vanishes at the points that are not the image under
+`(D.chart k x).symm` of a point of the open ball of radius `r`. -/
+theorem criticalPointCorrection_apply_eq_zero {k : ℕ} {x : M} {r : ℝ} (hr : 0 < r) (c : ℂ)
+    (s : Π y, PowerBundle P k y × PowerBundle P k y) {y : M}
+    (hy : y ∉ (D.chart k x).symm '' Metric.ball 0 r) :
+    D.criticalPointCorrection k x r c s y = 0 := by
+  rw [criticalPointCorrection_def]
+  refine D.sectionOfReading_apply_eq_zero_of_notMem_image fun ⟨z, hz, hzy⟩ ↦ hy ⟨z, ?_, hzy⟩
+  rw [mem_ball_zero_iff]
+  by_contra h
+  exact hz (by simp [chartCutoff_of_le_norm hr (not_lt.1 h)])
+
+/-- **The pencil quotient after the correction at a critical point.** For `k₀ ≤ k` and
+`r / 2 < ρ₀ * √k`, if the reading at `x` of the first component of `s` does not vanish on the
+closed ball of radius `r / 2`, then on that ball the reading at `x` of the pencil quotient of the
+pair `(s⁰, s¹ - D.criticalPointCorrection k x r c s)` is the quadratic model
+`D.quotientModel k x s c`. Applied to the swapped pair `fun y ↦ (s y).swap`, it gives the same
+where the second component does not vanish. -/
+theorem quotientReading_sub_criticalPointCorrection_eqOn {k : ℕ} (hk : k₀ ≤ k) (x : M) {r : ℝ}
+    (hrk : r / 2 < ρ₀ * √k) (c : ℂ) {s : Π y, PowerBundle P k y × PowerBundle P k y}
+    (hs : ∀ z ∈ Metric.closedBall (0 : StdSpace ι) (r / 2),
+      D.reading k x (fun y ↦ (s y).1) z ≠ 0) :
+    Set.EqOn
+      (D.quotientReading k x fun y ↦ ((s y).1, (s y).2 - D.criticalPointCorrection k x r c s y))
+      (D.quotientModel k x s c) (Metric.closedBall 0 (r / 2)) := by
+  intro z hz
+  rw [quotientReading_sub_snd, D.reading_criticalPointCorrection hk x r c s
+      (mem_ball_zero_iff.1 (Metric.closedBall_subset_ball hrk hz)),
+    chartCutoff_eqOn_closedBall r hz, Pi.sub_apply, quotientModel_def, quotientModel_def,
+    Pi.one_apply, Complex.ofReal_one, one_mul, mul_div_assoc, div_self (hs z hz), mul_one]
+  ring
+
+/-- **The size of the correction at a critical point.** Let `M` be a Hausdorff boundaryless
+manifold with the metric `g(v, w) = σ(v, J w)` of a compatible pair, `α` a connection form,
+`ρ₀ > 0`, `s = (s⁰, s¹)` a pair of asymptotically holomorphic sequences and `η > 0`. There are
+`R > 0` and `C` such that, for `k` large, at every point `y` with
+`η / 2 ≤ ‖s k y‖ ≤ 2 * ‖(s k y).1‖` where `∂` of the pencil quotient vanishes, for every
+`0 < r ≤ R` and every `c : ℂ`, the correction `D.criticalPointCorrection k y r c (s k)` has
+`2`-jet norm at most `C * (r + k ^ (-1/2) / r + ‖c‖ / r ^ 2)` at every point. Applied to the
+swapped pair `fun k y ↦ (s k y).swap`, it gives the same bound where the second component
+dominates. -/
+theorem IsAsymptoticallyHolomorphic.exists_jetNorm_criticalPointCorrection_le
+    [T2Space M] [I.Boundaryless] [RiemannianBundle (fun x : M ↦ TangentSpace I x)]
+    (hg : ∀ (y : M) (v w : TangentSpace I y), inner ℝ v w = σ.eval₂ y v (J y w))
+    (hJ : σ.Compatible J) (hα : IsCircleConnectionForm α) (hρ₀ : 0 < ρ₀) {η : ℝ} (hη : 0 < η)
+    {s : ∀ k : ℕ, Π y, PowerBundle P k y × PowerBundle P k y}
+    (hs₀ : D.IsAsymptoticallyHolomorphic (fun k y ↦ (s k y).1))
+    (hs₁ : D.IsAsymptoticallyHolomorphic (fun k y ↦ (s k y).2)) :
+    ∃ R > 0, ∃ C, ∀ᶠ k : ℕ in Filter.atTop, ∀ y : M, η / 2 ≤ ‖s k y‖ →
+      ‖s k y‖ ≤ 2 * ‖(s k y).1‖ → J.delFunction (pencilQuotient k (s k)) y = 0 →
+      ∀ (r : ℝ) (c : ℂ), 0 < r → r ≤ R → ∀ x : M,
+        D.jetNorm k 2 (D.criticalPointCorrection k y r c (s k)) x ≤
+          C * (r + (k : ℝ) ^ (-1 / 2 : ℝ) / r + ‖c‖ / r ^ 2) := by
+  obtain ⟨R₁, hR₁, C₁, hC₁⟩ :=
+    IsAsymptoticallyHolomorphic.exists_norm_quotientReading_sub_quotientModel_le D hg hJ hα hρ₀
+      hη hs₀ hs₁
+  obtain ⟨B₀, -, hB₀⟩ :=
+    IsAsymptoticallyHolomorphic.exists_forall_jetNormAt_le D hg hJ hα hρ₀ hs₀ 1 2
+  obtain ⟨B₁, -, hB₁⟩ :=
+    IsAsymptoticallyHolomorphic.exists_forall_jetNormAt_le D hg hJ hα hρ₀ hs₁ 1 2
+  have hη4 : 0 < η / 4 := by positivity
+  obtain ⟨R₀, hR₀, hlow⟩ :=
+    IsAsymptoticallyHolomorphic.exists_eventually_half_le_norm_reading D hg hJ hα hρ₀ hη4 hs₀
+  obtain ⟨C₂, -, hC₂⟩ := D.exists_jetNorm_sectionOfReading_chartCutoff_mul_le hg hJ hα hρ₀ 2
+  set C := max C₁ 0
+  have hC : 0 ≤ C := le_max_right _ _
+  set R := min 1 (min R₀ R₁)
+  have hR : 0 < R := lt_min one_pos (lt_min hR₀ hR₁)
+  refine ⟨R / 2, half_pos hR, C₂ * (12 * B₀ * (C + 1)), ?_⟩
+  filter_upwards [hC₁, hB₀, hB₁, hlow, hC₂] with k hCk hk₀ hk₁ hkl hC₂k
+  intro y hy hy₁ hdel r c hr hrR x
+  set f := D.reading k y fun y ↦ (s k y).1
+  set Er := D.quotientReading k y (s k) - D.quotientModel k y (s k) 0
+  set κ := (k : ℝ) ^ (-1 / 2 : ℝ)
+  have hκ : 0 ≤ κ := Real.rpow_nonneg (Nat.cast_nonneg k) _
+  have hrR' : r < R := hrR.trans_lt (half_lt_self hR)
+  have hr1 : r < 1 := hrR'.trans_le (min_le_left _ _)
+  have hrR₀ : r < R₀ := hrR'.trans_le ((min_le_right _ _).trans (min_le_left _ _))
+  have hrR₁ : r < R₁ := hrR'.trans_le ((min_le_right _ _).trans (min_le_right _ _))
+  have hy₀ : η / 4 ≤ ‖(s k y).1‖ := by linarith
+  -- On the closed ball of radius `r`, the error and `f` are `C²`, and `f` has `2`-jet norm at
+  -- most `B₀`.
+  have hpt : ∀ z ∈ Metric.closedBall (0 : StdSpace ι) r,
+      ContDiffAt ℝ 2 Er z ∧ ContDiffAt ℝ 2 f z ∧ jetNormAt ℝ 2 f z ≤ B₀ := by
+    intro z hz
+    have hz1 : z ∈ Metric.ball (0 : StdSpace ι) 1 := Metric.closedBall_subset_ball hr1 hz
+    obtain ⟨hc₀, -, hj₀, -⟩ := hk₀ y z hz1
+    obtain ⟨hc₁, -, -, -⟩ := hk₁ y z hz1
+    have hlz := hkl y hy₀ z (Metric.closedBall_subset_ball hrR₀ hz)
+    have hne : f z ≠ 0 := norm_pos_iff.1 ((half_pos hη4).trans_le hlz)
+    have h2₀ : ContDiffAt ℝ 2 f z := hc₀.of_le (by simp)
+    exact ⟨(D.contDiffAt_quotientReading h2₀ (hc₁.of_le (by simp)) hne).sub
+      (D.contDiff_quotientModel k y (s k) 0).contDiffAt, h2₀, hj₀⟩
+  -- The derivatives of `E - c` on that ball.
+  set A := (C + 1) * (r + κ / r + ‖c‖ / r ^ 2)
+  have hh : ∀ z ∈ Metric.closedBall (0 : StdSpace ι) r, ∀ i ≤ 2,
+      ‖iteratedFDeriv ℝ i (fun w ↦ Er w - c) z‖ ≤ A * r ^ (2 - i) := by
+    intro z hz i hi
+    obtain ⟨h0, h1, h2⟩ := hCk y hy hy₁ hdel z (Metric.closedBall_subset_ball hrR₁ hz)
+    have hzr : ‖z‖ ≤ r := mem_closedBall_zero_iff.1 hz
+    have hCC : C₁ ≤ C := le_max_left _ _
+    have hκr : κ ≤ κ / r := le_div_self hκ hr hr1.le
+    have hc0 : 0 ≤ ‖c‖ := norm_nonneg c
+    interval_cases i
+    · have hA : A * r ^ (2 - 0) = (C + 1) * (r ^ 3 + κ * r + ‖c‖) := by
+        simp only [A]; field_simp
+      rw [norm_iteratedFDeriv_zero, hA]
+      have hE : ‖Er z‖ ≤ C * (κ * r + r ^ 3) := h0.trans
+        (by gcongr ?_ * (κ * ?_ + ?_ ^ 3))
+      calc ‖Er z - c‖ ≤ ‖Er z‖ + ‖c‖ := norm_sub_le _ _
+        _ ≤ _ := by nlinarith [mul_nonneg hC hc0, pow_nonneg hr.le 3, mul_nonneg hκ hr.le,
+            mul_nonneg hC (mul_nonneg hκ hr.le)]
+    · have hA : A * r ^ (2 - 1) = (C + 1) * (r ^ 2 + κ + ‖c‖ / r) := by
+        simp only [A, Nat.add_one_sub_one, pow_one]; field_simp
+      rw [norm_iteratedFDeriv_one, fderiv_sub_const, hA]
+      have hE : ‖fderiv ℝ Er z‖ ≤ C * (κ + r ^ 2) := h1.trans
+        (by gcongr ?_ * (κ + ?_ ^ 2))
+      have : 0 ≤ ‖c‖ / r := by positivity
+      nlinarith [mul_nonneg hC (pow_nonneg hr.le 2), mul_nonneg hC this]
+    · rw [fun_iteratedFDeriv_sub_apply (hpt z hz).1 contDiffAt_const,
+        iteratedFDeriv_const_of_ne two_ne_zero, Pi.zero_apply, sub_zero]
+      have hE : ‖iteratedFDeriv ℝ 2 Er z‖ ≤ C * (κ / r + r) := h2.trans
+        (by gcongr ?_ * (?_ + ?_))
+      have : 0 ≤ ‖c‖ / r ^ 2 := by positivity
+      simp only [A, Nat.sub_self, pow_zero, mul_one]
+      nlinarith [mul_nonneg hC this, div_nonneg hκ hr.le]
+  -- By the Leibniz rule, `(E - c) * f` has `j`-th derivative at most `12 * A * B₀ * r ^ (2 - j)`.
+  have hprod : ∀ z ∈ Metric.closedBall (0 : StdSpace ι) r, ∀ j ≤ 2,
+      ‖iteratedFDeriv ℝ j (fun w ↦ (Er w - c) * f w) z‖ ≤ 12 * A * B₀ * r ^ (2 - j) := by
+    intro z hz j hj
+    obtain ⟨hE2, hf2, hfB⟩ := hpt z hz
+    have h := norm_iteratedFDeriv_mul_le_of_le_mul_pow hj hr.le hr1.le (by positivity)
+      (hE2.sub (contDiffAt_const (c := c))) hf2 (hh z hz)
+      (fun i hi ↦ (norm_iteratedFDeriv_le_jetNormAt hi f z).trans hfB)
+    exact h.trans_eq (by norm_num)
+  have hcut := hC₂k y (A := 12 * A * B₀) hr hr1.le
+    (fun z hz ↦ ((hpt z hz).1.sub (contDiffAt_const (c := c))).mul (hpt z hz).2.1) hprod x
+  rw [criticalPointCorrection_def]
+  refine hcut.trans (le_of_eq ?_)
+  simp only [A]
+  ring
 
 end RescaledUnitaryCharts
 
