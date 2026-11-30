@@ -492,8 +492,7 @@ quantity is not stable where it vanishes. So the global step uses the cut-off
 quantity
 `D.quotientDelCutQuantity ε k s y = min (ε / 16) (max (max (ε - ‖s y‖) (‖s y‖ - 3 * ‖(s y).1‖)) (D.quotientDelTransversalityQuantity k s y))`,
 with `abs_quotientDelCutQuantity_add_sub_le_jetNorm`: it moves by at most
-`C` times the `2`-jet norms of `t` everywhere, for those norms below a
-constant times `ε`. The first two terms are at least `ε / 8` where `‖s y‖ < ε / 2`
+`C` times the `2`-jet norms of `t` everywhere. The first two terms are at least `ε / 8` where `‖s y‖ < ε / 2`
 or `‖(s y).1‖ < ‖s y‖ / 4`, and move by at most `4` times the `0`-jet of `t`;
 elsewhere the denominator is at least `ε / 8` and the previous lemma
 applies. A lower bound `b ≤ ε / 16` on the cut-off quantity gives
@@ -670,17 +669,19 @@ size of the corrections is paid for by the iteration's constant, not by
 2. `r₁`, `p` and `δ₀` from 6e for `ε` and `B`. The swap uses the same.
 3. The net of 25h with cover radius `r₁`: its counting constant `C₀`, the
    exponent `m` and its colourings.
-4. `K` from `exists_jetNorm_sum_quadraticPeakSection_le_of_subset` for `C₀`,
+4. `K` from `exists_jetNorm_sum_quadraticPeakSection_le` for `C₀`,
    `m` and order `3`, and the constants `C₁`, `C₂`, `c₂` that
    `exists_correction_quotientDel_of_separated` gives for `B`, `C₀`, `m`.
 5. The separation `R`, the sequence `b` and the `δ j`, from
    `exists_coloring_iteration_constants` with `max C₁ K` for `C₁` and
-   `min δ₀ 1` for `δ₀`; its bound `b 0 ≤ δ₀ / 2` gives `b 0 ≤ 1 / 2`, and
+   `min δ₀ (min 1 lam)` for `δ₀`, `lam > 0` being the bound wanted on the
+   `2`-jet of the corrections; its bound `b 0 ≤ δ₀ / 2` gives
+   `b 0 ≤ 1 / 2` and `b 0 ≤ lam / 2`, and
    `max C₁ K * δ j ≤ b j - b (j + 1)`.
 
 The coefficients at the centres of colour `j` have norm at most `δ j`.
-Since `quadraticPeakSection` is linear in its coefficients, the sum lemma
-of step 4, applied to them divided by `δ j`, bounds the `3`-jet norm of the
+The sum lemma of step 4, with `δ j` as the bound on the coefficients,
+bounds the `3`-jet norm of the
 correction of colour `j` by `K * δ j`, and its `∂̄` `2`-jet norm by
 `K * δ j * k ^ (-1/2)`. Before colour `j` the numerator is that of `s₀`
 minus the corrections of the earlier colours, so its norms are at most

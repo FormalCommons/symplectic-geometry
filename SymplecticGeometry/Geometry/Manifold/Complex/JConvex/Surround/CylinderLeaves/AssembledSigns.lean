@@ -177,8 +177,7 @@ theorem deriv_assembledCylinderLeaf_left_neg_of_cylinderLeafData {r₀ v : ℝ}
     filter_upwards [eventually_lt_nhds hlt] with u' hu'
     exact assembledCylinderLeaf_of_le hu'.le
   · -- At the switch, the curve or the lower form, pulled back along `u' ↦ (u', R)`.
-    have hemb : Tendsto (fun u' : ℝ ↦ (u', R)) (𝓝 u) (𝓝 (-64 * δ ^ 2 + η, R)) :=
-      (continuous_id.prodMk continuous_const).tendsto' u _ (by simp [heq])
+    have hemb := (Continuous.prodMk_left R).tendsto' u (-64 * δ ^ 2 + η, R) (by rw [heq])
     rcases assembledCylinderLeaf_eventuallyEq_or (ψ := ψ) (rₐ := 5 * δ / 4)
       (u₀ := -64 * δ ^ 2) (u₃' := u₃') hδ hr₀ hR_q hη (by linarith) (by linarith) (by linarith)
       hw_Q hw_Qw hwδ hQ.continuous.continuousAt hQ0 hPm hP0 ha hPa (fun x hx ↦ hS0 hx) hS₀ hcη

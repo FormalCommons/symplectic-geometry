@@ -97,7 +97,8 @@ latter, and that peak sections at any sequence of centres are asymptotically hol
 * `SymplecticGeometry.RescaledUnitaryCharts.exists_peakSection_estimates`: all of these together.
 * `SymplecticGeometry.RescaledUnitaryCharts.isAsymptoticallyHolomorphic_sum_affinePeakSection`:
   sums of `affinePeakSection` over sets of centres with the counting bound above, with bounded
-  coefficients, are asymptotically holomorphic.
+  coefficients, are asymptotically holomorphic, by
+  `SymplecticGeometry.RescaledUnitaryCharts.isAsymptoticallyHolomorphic_sum_of_forall_jetNorm_le`.
 
 ## References
 
@@ -681,15 +682,11 @@ theorem isAsymptoticallyHolomorphic_sum_affinePeakSection [T2Space M] [I.Boundar
     (hS : ∀ᶠ k in Filter.atTop, ∀ (y : M) (ρ : ℝ), 0 ≤ ρ →
       (((S k).filter fun x ↦ rescaledDist I k x y ≤ ρ).card : ℝ) ≤ C₀ * (1 + ρ) ^ m)
     (hw : ∀ᶠ k in Filter.atTop, ∀ x ∈ S k, ‖w k x‖ ≤ δ) :
-    D.IsAsymptoticallyHolomorphic fun k ↦ ∑ x ∈ S k, D.affinePeakSection k x (w k x) := by
-  refine (D.isAsymptoticallyHolomorphic_def _).2
-    ⟨(D.eventually_contDiffAt_reading_and_dbarReading_sum_affinePeakSection hρ₀).mono
-      fun k h x ↦ h (S k) (w k) x, fun r ↦ ?_⟩
-  obtain ⟨C, _, -, hsum⟩ := D.exists_jetNorm_sum_affinePeakSection_le hg hJ hα hρ₀ C₀ m r
-  refine ⟨C * δ, ?_⟩
-  filter_upwards [hsum, hS, hw] with k hk hSk hwk x
-  obtain ⟨h1, h2, -⟩ := hk x (S k) (hSk x) δ (w k) hδ hwk
-  exact ⟨h1, h2⟩
+    D.IsAsymptoticallyHolomorphic fun k ↦ ∑ x ∈ S k, D.affinePeakSection k x (w k x) :=
+  D.isAsymptoticallyHolomorphic_sum_of_forall_jetNorm_le
+    (D.exists_jetNorm_affinePeakSection_le hg hJ hα hρ₀)
+    (D.exists_dbarJetNorm_affinePeakSection_le hg hJ hα hρ₀)
+    (D.eventually_contDiffAt_reading_and_dbarReading_affinePeakSection hρ₀) S w hδ hS hw
 
 end RiemannianEDist
 
