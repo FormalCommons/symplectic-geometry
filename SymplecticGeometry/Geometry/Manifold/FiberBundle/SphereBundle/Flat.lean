@@ -400,9 +400,8 @@ read on the Riemann sphere, of the locally constant transitions of the flat bund
 theorem coordChangeLocallyConstant_unitVectorsAtlas :
     (SymplecticGeometry.Bundle.unitVectorsAtlas
       flatVectorBundleCore.Fiber).CoordChangeLocallyConstant :=
-  SymplecticGeometry.Bundle.coordChangeLocallyConstant_unitVectorsAtlas _
-    (fun b q _ ↦ norm_trivializationAt_snd b q) fun _ _ _ ↦
-      eventuallyEq_coordChangeL_trivializationAt_flatVectorBundleCore
+  SymplecticGeometry.Bundle.coordChangeLocallyConstant_unitVectorsAtlas _ fun _ _ _ ↦
+    eventuallyEq_coordChangeL_trivializationAt_flatVectorBundleCore
 
 /-- The coordinate changes of the atlas `SymplecticGeometry.Bundle.unitVectorsAtlas` of the flat
 sphere bundle preserve the Fubini–Study form `OnePoint.fubiniStudyForm`: they are half-turns of
@@ -1246,13 +1245,12 @@ bundle are locally constant in the base point: over `y` they are those of the fl
 over `f y`. -/
 theorem coordChangeLocallyConstant_unitVectorsAtlas :
     (unitVectorsAtlas ((f : S → torus) *ᵖ flatVectorBundleCore.Fiber)).CoordChangeLocallyConstant :=
-  SymplecticGeometry.Bundle.coordChangeLocallyConstant_unitVectorsAtlas _
-    (fun x q _ ↦ norm_trivializationAt_snd f x q) fun b b' x hx hx' ↦ by
-      simp only [FiberBundle.pullback_trivializationAt', Trivialization.pullback_baseSet,
-        Set.mem_preimage] at hx hx'
-      simp only [VectorBundle.coordChangeL_trivializationAt_pullback]
-      exact (f.contMDiff.continuous.tendsto x).eventually
-        (eventuallyEq_coordChangeL_trivializationAt_flatVectorBundleCore hx hx')
+  SymplecticGeometry.Bundle.coordChangeLocallyConstant_unitVectorsAtlas _ fun b b' x hx hx' ↦ by
+    simp only [FiberBundle.pullback_trivializationAt', Trivialization.pullback_baseSet,
+      Set.mem_preimage] at hx hx'
+    simp only [VectorBundle.coordChangeL_trivializationAt_pullback]
+    exact (f.contMDiff.continuous.tendsto x).eventually
+      (eventuallyEq_coordChangeL_trivializationAt_flatVectorBundleCore hx hx')
 
 /-- The vertical Chern number of `SymplecticGeometry.verticalChernNumber` is defined for the
 sections of the pull-back of the flat sphere bundle. -/
