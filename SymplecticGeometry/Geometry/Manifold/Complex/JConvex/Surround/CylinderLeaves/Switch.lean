@@ -105,7 +105,7 @@ theorem exists_forall_assembledCylinderLeaf_eq {ψ : ℝ → ℝ → ℝ}
     rw [assembledCylinderLeaf_of_le hu', hqx]
     exact hNB _ _ _ (by linarith) (by linarith) (hcη _ ⟨hu.le, hu'⟩) (by linarith)
   · -- Past it, `q < δ - w`.
-    rw [assembledCylinderLeaf_of_lt hu', cylinderProfile_def]
+    rw [assembledCylinderLeaf_of_lt hu']
     refine smoothedMin_eq_right hw ?_
     have := cylinderCurve_lt_sub_of_le_add (Q := Q) hw_Q hw_Qw hwδ hP hS hPa (hc _ hu')
       (hV _ hu') (show R ≤ R_p u + a by linarith [hRp _ hu'])
@@ -200,7 +200,6 @@ theorem contDiffOn_assembledCylinderLeaf {ψ : ℝ → ℝ → ℝ}
     ContDiffOn ℝ ∞
       (fun p : ℝ × ℝ ↦ assembledCylinderLeaf w ψ δ rₐ u₃' (u₀ + η) w_Q c V Q P S R_p R_s p.1 p.2)
       (Iio u₂ ×ˢ univ) := by
-  rw [cylinderProfile_def] at hq
   set q := cylinderCurve w_Q c V Q (cylinderProfile P S R_p R_s)
   rintro p ⟨hp, -⟩
   replace hp : p.1 < u₂ := hp
@@ -234,7 +233,7 @@ theorem contDiffOn_assembledCylinderLeaf {ψ : ℝ → ℝ → ℝ}
     · refine hqp.congr_of_eventuallyEq ?_
       filter_upwards [hpast, hU₁.mem_nhds h₁] with x hx hxU
       rw [assembledCylinderLeaf_of_lt hx]
-      simpa only [q, cylinderProfile_def] using hU₁q x hxU
+      exact hU₁q x hxU
     · refine ((hU₂s p h₂).2.2.smoothedMin hqp w).congr_of_eventuallyEq ?_
       filter_upwards [hpast] with x hx
       rw [assembledCylinderLeaf_of_lt hx]
