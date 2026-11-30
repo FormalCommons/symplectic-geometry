@@ -227,7 +227,7 @@ connection form and `ρ₀ > 0`. Let the pair `s` of asymptotically holomorphic 
 uniformly transverse with constant `η > 0`, and uniformly transverse in the sense of `∂` of the
 pencil quotient with constants `η` and `η' > 0`. Let `ρ > 0`. For `k` large, let `s'` agree with
 `s k` off the image `(D.chart k x).symm '' ball 0 r`, let `r ≤ ‖z‖ < ρ₀ * √k`, let the readings
-at `x` of the components of `s k` and of `s'` be differentiable at `z`, and let the point
+at `x` of the components of `s'` be differentiable at `z`, and let the point
 `w = (D.chart k x).symm z` be at rescaled distance at least `ρ` from every point of
 `pencilCriticalSet J k (s k)`. Then:
 * if `(s k w).1 ≠ 0`, the pencil quotient `f` of `s'` satisfies `‖∂̄f w‖ < ‖∂f w‖`;
@@ -244,8 +244,6 @@ theorem IsUniformlyTransverseQuotientDel.eventually_norm_dbarFunction_lt_norm_de
     ∀ᶠ k : ℕ in Filter.atTop, ∀ (x : M) (r : ℝ)
       (s' : Π y, PowerBundle P k y × PowerBundle P k y) (z : StdSpace ι),
       (∀ y ∉ (D.chart k x).symm '' ball 0 r, s' y = s k y) → r ≤ ‖z‖ → ‖z‖ < ρ₀ * √k →
-      DifferentiableAt ℝ (D.reading k x fun y ↦ (s k y).1) z →
-      DifferentiableAt ℝ (D.reading k x fun y ↦ (s k y).2) z →
       DifferentiableAt ℝ (D.reading k x fun y ↦ (s' y).1) z →
       DifferentiableAt ℝ (D.reading k x fun y ↦ (s' y).2) z →
       (∀ a ∈ pencilCriticalSet J k (s k), ρ ≤ rescaledDist I k a ((D.chart k x).symm z)) →
@@ -256,11 +254,17 @@ theorem IsUniformlyTransverseQuotientDel.eventually_norm_dbarFunction_lt_norm_de
         ‖J.dbarFunction (pencilQuotient k fun y ↦ (s' y).swap) ((D.chart k x).symm z)‖ <
           ‖J.delFunction (pencilQuotient k fun y ↦ (s' y).swap) ((D.chart k x).symm z)‖) := by
   filter_upwards [Filter.eventually_ge_atTop k₀,
+    ((D.isAsymptoticallyHolomorphic_def _).1 hs₀).1,
+    ((D.isAsymptoticallyHolomorphic_def _).1 hs₁).1,
     IsUniformlyTransverseQuotientDel.eventually_norm_dbarFunction_lt_norm_delFunction D hg hJ hα
       hρ₀ hη hη' hs₀ hs₁ ht₁ ht hρ,
     IsUniformlyTransverseQuotientDel.eventually_norm_dbarFunction_lt_norm_delFunction_swap D hg
       hJ hα hρ₀ hη hη' hs₀ hs₁ ht₁ ht hρ]
-    with k hk hreg hreg' x r s' z hs hrz hz h₀ h₁ h₀' h₁' hfar
+    with k hk hc₀ hc₁ hreg hreg' x r s' z hs hrz hz h₀' h₁' hfar
+  have h₀ := (D.contDiffAt_reading_of_forall_contDiffAt_zero hk x (mem_ball_zero_iff.2 hz)
+    fun y ↦ (hc₀ y).1).differentiableAt (by simp)
+  have h₁ := (D.contDiffAt_reading_of_forall_contDiffAt_zero hk x (mem_ball_zero_iff.2 hz)
+    fun y ↦ (hc₁ y).1).differentiableAt (by simp)
   have hs' : ∀ y ∉ (D.chart k x).symm '' ball 0 r, (s' y).swap = (s k y).swap :=
     fun y hy ↦ by rw [hs y hy]
   refine ⟨fun hne ↦ ?_, fun hne ↦ ?_⟩

@@ -167,7 +167,7 @@ theorem norm_dbarFunction_lt_norm_delFunction_of_mem_criticalSphere :
         hsepk y (norm_pos_iff.1 ((half_pos hη).trans_le hy₀)) hy₁ hdel a ha (Ne.symm hay)
       have htri := rescaledDist_sub_rescaledDist_le (I := I) k y a ((D.chart k y).symm z)
       linarith
-  have hbd := hbd y r _ z hagree hrz hzk h₀ h₁ h₀ h₁' hfar
+  have hbd := hbd y r _ z hagree hrz hzk h₀ h₁' hfar
   refine ⟨hbd.1 (by rwa [Ne, reading_eq_zero_iff] at hne), fun h2 ↦ ?_⟩
   -- At `w`, the correction vanishes, so the second component of `s k` does not.
   rw [hu0 _ (D.chart_symm_notMem_image_ball_of_le_norm hk y hrz hzk), sub_zero] at h2

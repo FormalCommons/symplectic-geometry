@@ -145,7 +145,7 @@ theorem norm_dbarFunction_lt_norm_delFunction_of_mem_closedBaseBall [T2Space M] 
   -- `y` is at rescaled distance at least `c' / 2` from the critical set of `s₀ k`.
   have hfar : ∀ a ∈ pencilCriticalSet J k (s₀ k), c' / 2 ≤ rescaledDist I k a y :=
     fun a ha ↦ hfark a b ((hcritk.2.2 a ha).2 b hb) z (hzr ▸ hrc')
-  -- The readings of the components of `s₀ k` and of the corrections are `C¹` near `b`.
+  -- The readings of the components of the corrected pair are differentiable at `z`.
   have hzb : z ∈ ball (0 : StdSpace (Fin 2)) (ρ₀ * √k) := mem_ball_zero_iff.2 hzk
   have hu₁ : ∀ x, ContDiffAt ℝ 1 (D.reading k x (fun y ↦ (s₀ k y).1)) 0 :=
     fun x ↦ (hs₁k x).1.of_le (by simp)
@@ -158,13 +158,9 @@ theorem norm_dbarFunction_lt_norm_delFunction_of_mem_closedBaseBall [T2Space M] 
       (D.contDiffAt_reading_basePointCorrection_of_mem_ball hk b hr0 hrk hzk fun w hw ↦
         D.contDiffAt_reading_of_forall_contDiffAt_zero hk b (closedBall_subset_ball hrk hw)
           hu)).differentiableAt one_ne_zero
-  have h₁ := (D.contDiffAt_reading_of_forall_contDiffAt_zero hk b hzb hu₁).differentiableAt
-    one_ne_zero
-  have h₂ := (D.contDiffAt_reading_of_forall_contDiffAt_zero hk b hzb hu₂).differentiableAt
-    one_ne_zero
   have h₁' := hd' _ hu₁
   have h₂' := hd' _ hu₂
-  have hbd := hbd b r s z hss hzr.ge hzk h₁ h₂ h₁' h₂' hfar
+  have hbd := hbd b r s z hss hzr.ge hzk h₁' h₂' hfar
   refine ⟨fun hy ↦ hbd.1 ?_, fun hy ↦ hbd.2 ?_⟩ <;> rw [hsy] at hy
   · -- The first component dominates, so it does not vanish.
     intro h
