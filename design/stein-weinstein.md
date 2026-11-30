@@ -2201,8 +2201,8 @@ containing `ι '' closedBall 0 1`:
          `Ω ∩ {p | γ_e ^ 2 < t p}`, where `Hc = Ψst` nearby; so on all of
          `V' = {p ∈ Ω | c₀ < Hc p}`.
        - Glue `Ψst` on `V` and `g₀ ∘ Hc` on `V'` by
-         `exists_isManifoldStrictlyPlurisubharmonicAt_glue` (through
-         `isManifoldStrictlyPlurisubharmonicAt_iff_isStrictlyPlurisubharmonicAt`),
+         `exists_isStrictlyPlurisubharmonicAt_glue` (the form on a complex
+         normed space of `exists_isManifoldStrictlyPlurisubharmonicAt_glue`),
          with width `d`. Its condition holds at the frontier of `V'`:
          there `Hc = c₀` by (a), so nearby points of `V'` have
          `g₀ ∘ Hc ≤ -μ - d`, at most `Ψst - d`, by the bound on `Ψst`
