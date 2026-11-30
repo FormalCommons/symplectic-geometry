@@ -7,7 +7,9 @@ module
 
 public import SymplecticGeometry.Geometry.Symplectic.Lefschetz.Perturbation.Cutoff
 public import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.Basic
+public import SymplecticGeometry.Geometry.Symplectic.Lefschetz.Transversality.Pair.Basic
 import SymplecticGeometry.Analysis.Calculus.MeanValue
+import SymplecticGeometry.LinearAlgebra.ComplexStructure.Standard
 import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.GlobalTransversality
 
 /-!
@@ -37,6 +39,18 @@ The derivative of `ℓ γ` at `0` comes from the Leibniz rule
 `SymplecticGeometry.modelConnection_mul`. To bound the second derivative of `ℓ γ` uniformly in
 `ℓ`, it is written as `ℓ ∘ h` for the fixed smooth map `h z = γ z • z`.
 
+For a pair `s₀` that is uniformly transverse with constant `η`, the linear parts
+`ℓⁱ = modelDel (D.reading k b sⁱ) 0` of its components at a common zero `b` are bounded below
+together: `η * ‖v‖ ≤ ‖(ℓ⁰.prod ℓ¹) v‖`. Since `s₀ k b = 0`, uniform transversality bounds the
+right inverses of the `(1,0)`-part of `s₀ k` at `b`, and at the centre of the chart this
+`(1,0)`-part is `ℓ⁰.prod ℓ¹` read through the chart and the frame
+(`SymplecticGeometry.RescaledUnitaryCharts.rpow_mul_inv_rightInverseNorm_pairOneZeroPart_le`);
+as both sides have real dimension `4`, the bound on right inverses is a lower bound
+(`ContinuousLinearMap.le_inv_rightInverseNorm_iff_forall_mul_norm_le`). So the pair of linear
+parts, which is complex linear for `J₀`, is injective, and in the complex coordinates
+`complexToRealEuclidean` it is a matrix `g : GL (Fin 2) ℂ`
+(`SymplecticGeometry.exists_generalLinearGroup_smul_eq_apply_complexToRealEuclidean`).
+
 ## Main definitions
 
 * `SymplecticGeometry.RescaledUnitaryCharts.basePointCorrection`: the correction at `x`.
@@ -48,6 +62,10 @@ The derivative of `ℓ γ` at `0` comes from the Leibniz rule
 * `SymplecticGeometry.RescaledUnitaryCharts.exists_jetNorm_basePointCorrection_le`: at the zeros
   of an asymptotically holomorphic sequence, the correction has `1`-jet norm at most
   `C * (r + k ^ (-1/2))`.
+* `SymplecticGeometry.RescaledUnitaryCharts.eventually_mul_norm_le_norm_prod_modelDel_reading`:
+  at the zeros of a uniformly transverse pair, the pair of linear parts is bounded below by `η`.
+* `RescaledUnitaryCharts.eventually_exists_generalLinearGroup_smul_eq_modelDel_reading`:
+  at those zeros, the pair of linear parts in complex coordinates is some `g : GL (Fin 2) ℂ`.
 
 ## References
 
@@ -211,6 +229,83 @@ theorem exists_jetNorm_basePointCorrection_le [T2Space M] [I.Boundaryless]
   rw [mul_assoc]
   gcongr
   nlinarith [mul_nonneg hB₀ hδ0, mul_nonneg (mul_nonneg hB₀ hK0) hδ0, mul_nonneg hB₀ hr.le]
+
+/-- **The linear parts at a base point are bounded below.** Let the metric of `M` be
+`g(u, w) = σ(u, J w)`, `α` a connection form, `D` rescaled unitary charts with `ι = Fin 2` and
+`ρ₀ > 0`. Let the pair `s₀` be uniformly transverse with constant `η`, and let the readings of
+its components be differentiable at the centre of every chart for `k` large. Then for `k` large,
+at every zero `b` of `s₀ k`, the pair `ℓ⁰.prod ℓ¹` of the linear parts
+`ℓⁱ = modelDel (D.reading k b sⁱ) 0` satisfies `η * ‖v‖ ≤ ‖(ℓ⁰.prod ℓ¹) v‖` for every `v`. -/
+theorem eventually_mul_norm_le_norm_prod_modelDel_reading [∀ y, Nonempty (P y)]
+    (D : RescaledUnitaryCharts P σ J α (Fin 2) k₀ ρ₀)
+    [RiemannianBundle (fun x : M ↦ TangentSpace I x)]
+    (hg : ∀ (y : M) (v w : TangentSpace I y), inner ℝ v w = σ.eval₂ y v (J y w))
+    (hα : IsCircleConnectionForm α) (hρ₀ : 0 < ρ₀) {η : ℝ}
+    {s₀ : ∀ k : ℕ, Π y, PowerBundle P k y × PowerBundle P k y}
+    (hs : IsUniformlyTransversePair J α η s₀)
+    (hs₁ : ∀ᶠ k in Filter.atTop, ∀ x : M,
+      DifferentiableAt ℝ (D.reading k x fun y ↦ (s₀ k y).1) 0)
+    (hs₂ : ∀ᶠ k in Filter.atTop, ∀ x : M,
+      DifferentiableAt ℝ (D.reading k x fun y ↦ (s₀ k y).2) 0) :
+    ∀ᶠ k in Filter.atTop, ∀ b : M, s₀ k b = 0 → ∀ v : StdSpace (Fin 2),
+      η * ‖v‖ ≤ ‖(modelDel (D.reading k b fun y ↦ (s₀ k y).1) 0).prod
+        (modelDel (D.reading k b fun y ↦ (s₀ k y).2) 0) v‖ := by
+  filter_upwards [isUniformlyTransversePair_def.1 hs, hs₁, hs₂, Filter.eventually_ge_atTop k₀,
+    Filter.eventually_ne_atTop 0]
+    with k hk hk₁ hk₂ hk₀ hk0 b hb
+  -- At a zero, condition 1 of uniform transversality bounds the right inverses of the
+  -- `(1,0)`-part, hence those of the linear parts.
+  have hq := hk b
+  rw [pairTransversalityQuantity_eq_max, hb, norm_zero, max_eq_right (mul_nonneg (by positivity)
+    (inv_nonneg.2 (ContinuousLinearMap.rightInverseNorm_nonneg _)))] at hq
+  refine (ContinuousLinearMap.le_inv_rightInverseNorm_iff_forall_mul_norm_le ?_).1
+    (hq.trans (D.rpow_mul_inv_rightInverseNorm_pairOneZeroPart_le hg hα hρ₀ hk₀ hk0
+      (hk₁ b) (hk₂ b)))
+  simp
+
+/-- **The pencil's linear model at a base point.** Under the hypotheses of
+`SymplecticGeometry.RescaledUnitaryCharts.eventually_mul_norm_le_norm_prod_modelDel_reading`, for
+`η > 0`: for `k` large, at every zero `b` of `s₀ k`, the pair of linear parts
+`ℓⁱ = modelDel (D.reading k b sⁱ) 0`, read in the complex coordinates `complexToRealEuclidean`, is
+an invertible complex matrix: some `g : GL (Fin 2) ℂ` has `g • w = ![ℓ⁰ w', ℓ¹ w']` for
+`w' = complexToRealEuclidean (Fin 2) w`. -/
+theorem eventually_exists_generalLinearGroup_smul_eq_modelDel_reading [∀ y, Nonempty (P y)]
+    (D : RescaledUnitaryCharts P σ J α (Fin 2) k₀ ρ₀)
+    [RiemannianBundle (fun x : M ↦ TangentSpace I x)]
+    (hg : ∀ (y : M) (v w : TangentSpace I y), inner ℝ v w = σ.eval₂ y v (J y w))
+    (hα : IsCircleConnectionForm α) (hρ₀ : 0 < ρ₀) {η : ℝ} (hη : 0 < η)
+    {s₀ : ∀ k : ℕ, Π y, PowerBundle P k y × PowerBundle P k y}
+    (hs : IsUniformlyTransversePair J α η s₀)
+    (hs₁ : ∀ᶠ k in Filter.atTop, ∀ x : M,
+      DifferentiableAt ℝ (D.reading k x fun y ↦ (s₀ k y).1) 0)
+    (hs₂ : ∀ᶠ k in Filter.atTop, ∀ x : M,
+      DifferentiableAt ℝ (D.reading k x fun y ↦ (s₀ k y).2) 0) :
+    ∀ᶠ k in Filter.atTop, ∀ b : M, s₀ k b = 0 → ∃ g : GL (Fin 2) ℂ, ∀ w : Fin 2 → ℂ,
+      g • w = ![modelDel (D.reading k b fun y ↦ (s₀ k y).1) 0 (complexToRealEuclidean (Fin 2) w),
+        modelDel (D.reading k b fun y ↦ (s₀ k y).2) 0 (complexToRealEuclidean (Fin 2) w)] := by
+  filter_upwards [D.eventually_mul_norm_le_norm_prod_modelDel_reading hg hα hρ₀ hs hs₁ hs₂]
+    with k hk b hb
+  set ℓ₀ := modelDel (D.reading k b fun y ↦ (s₀ k y).1) 0
+  set ℓ₁ := modelDel (D.reading k b fun y ↦ (s₀ k y).2) 0
+  set L : StdSpace (Fin 2) →L[ℝ] (Fin 2 → ℂ) := ContinuousLinearMap.pi ![ℓ₀, ℓ₁]
+  have hJ (f : StdSpace (Fin 2) → ℂ) (v : StdSpace (Fin 2)) :
+      modelDel f 0 (stdComplexStructure (Fin 2) v) = Complex.I • modelDel f 0 v := by
+    simpa [modelDel_def] using congr($(modelDelWith_comp_eq_I_smul (z := 0)
+      (J := fun _ ↦ stdComplexStructureCLM (Fin 2)) stdComplexStructureCLM_comp_self f) v)
+  have hL : ∀ v, L (stdComplexStructure (Fin 2) v) = Complex.I • L v := fun v ↦ by
+    ext i
+    fin_cases i <;> simp [L, ℓ₀, ℓ₁, hJ]
+  have hinj : Function.Injective L := by
+    refine (injective_iff_map_eq_zero L).2 fun v hv ↦ ?_
+    have h0 : (ℓ₀.prod ℓ₁) v = 0 := by
+      simpa [L] using congr(((ContinuousLinearEquiv.finTwoArrow ℝ ℂ) $hv))
+    have := hk b hb v
+    rw [h0, norm_zero] at this
+    exact norm_le_zero_iff.1 (nonpos_of_mul_nonpos_right this hη)
+  obtain ⟨g, hg⟩ := exists_generalLinearGroup_smul_eq_apply_complexToRealEuclidean hL hinj
+  refine ⟨g, fun w ↦ (hg w).trans ?_⟩
+  ext i
+  fin_cases i <;> simp [L]
 
 end RescaledUnitaryCharts
 
