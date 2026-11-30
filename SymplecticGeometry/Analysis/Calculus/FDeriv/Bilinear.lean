@@ -10,6 +10,8 @@ public import Mathlib.Analysis.Normed.Operator.Basic
 import Mathlib.Analysis.Calculus.ContDiff.Basic
 import Mathlib.Analysis.Calculus.FDeriv.Add
 import TauCeti.Analysis.Calculus.Bilinear
+import TauCeti.Analysis.Calculus.IteratedFDeriv.Basic
+import TauCeti.Analysis.Calculus.IteratedFDeriv.Polynomial
 
 /-!
 # Derivatives of quadratic maps
@@ -21,13 +23,15 @@ Tau Ceti's `ContinuousLinearMap.hasFDerivAt_apply_self`, the derivative of `z �
 chain rule and the symmetry of `B`.
 
 A function whose second derivative is constant has vanishing iterated derivatives of every order
-above two. In particular, for a continuous bilinear map `B` over any nontrivially normed field,
-the iterated derivatives of `z ↦ B z z` of order three and more vanish, since its second
-derivative is constant by Tau Ceti's `ContinuousLinearMap.fderiv_fderiv_apply_self`. The proof
-goes through the norm identity `norm_iteratedFDeriv_fderiv`, as the private
+above two. The proof goes through the norm identity `norm_iteratedFDeriv_fderiv`, as the private
 `iteratedFDeriv_three_halfSq` of Tau Ceti's
 `TauCeti/Analysis/PDE/Regularity/Hessian/Schauder/FlatBoundary/Corrector.lean` does, here for
 every order above two rather than order three only.
+
+For a continuous bilinear map `B` over any nontrivially normed field, the iterated derivatives of
+`z ↦ B z z` of order three and more vanish. This is the bilinear case of Tau Ceti's
+`ContinuousMultilinearMap.iteratedFDeriv_comp_diagonal_eq_zero`, through the currying
+equivalence `TauCeti.continuousMultilinearCurryFin2`.
 
 ## Main results
 
@@ -36,7 +40,8 @@ every order above two rather than order three only.
 * `iteratedFDeriv_eq_zero_of_fderiv_fderiv_eq_const`: if `fderiv 𝕜 (fderiv 𝕜 f)` is constant,
   then `iteratedFDeriv 𝕜 n f = 0` for `2 < n`.
 * `ContinuousLinearMap.iteratedFDeriv_apply_self_of_two_lt`: for `2 < n`, the `n`-th iterated
-  derivative of `z ↦ B z z` vanishes.
+  derivative of `z ↦ B z z` vanishes; the bilinear case of
+  `ContinuousMultilinearMap.iteratedFDeriv_comp_diagonal_eq_zero`.
 -/
 
 public section
@@ -57,10 +62,12 @@ theorem iteratedFDeriv_eq_zero_of_fderiv_fderiv_eq_const {f : E → G} {L : E �
     funext h, iteratedFDeriv_const_of_ne m.succ_ne_zero, Pi.zero_apply, norm_zero]
 
 /-- For a continuous bilinear map `B`, every iterated derivative of `z ↦ B z z` of order `n > 2`
-vanishes. -/
+vanishes. This is the bilinear case of
+`ContinuousMultilinearMap.iteratedFDeriv_comp_diagonal_eq_zero`. -/
 theorem ContinuousLinearMap.iteratedFDeriv_apply_self_of_two_lt (B : E →L[𝕜] E →L[𝕜] G)
-    {n : ℕ} (hn : 2 < n) : iteratedFDeriv 𝕜 n (fun z ↦ B z z) = 0 :=
-  iteratedFDeriv_eq_zero_of_fderiv_fderiv_eq_const B.fderiv_fderiv_apply_self hn
+    {n : ℕ} (hn : 2 < n) : iteratedFDeriv 𝕜 n (fun z ↦ B z z) = 0 := by
+  simpa using
+    ((TauCeti.continuousMultilinearCurryFin2 𝕜 E G).symm B).iteratedFDeriv_comp_diagonal_eq_zero hn
 
 end IteratedFDeriv
 
