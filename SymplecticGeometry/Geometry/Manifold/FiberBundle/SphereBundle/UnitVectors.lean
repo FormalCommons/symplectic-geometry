@@ -141,7 +141,8 @@ theorem isSmoothEmbedding_val_levelSetChartedSpace (hn : 1 ≤ n) :
     letI := levelSetChartedSpace (F := F) (V := V) I hn
     Manifold.IsSmoothEmbedding 𝓘(ℝ, Fin (finrank ℝ (EB × F) - 1) → ℝ) (I.prod 𝓘(ℝ, F)) n
       (fun p : UnitVectors F V ↦ p.val) :=
-  isSmoothEmbedding_coe_sphereBundle (F := F) (V := V)
+  -- Tau Ceti's embedding is stated for `Subtype.val`; `val_def` reads it on `UnitVectors.val`.
+  val_def (F := F) (V := V) ▸ isSmoothEmbedding_coe_sphereBundle (F := F) (V := V)
     (contMDiff_const (I := I) (c := (1 : ℝ))) hn fun _ ↦ one_pos
 
 end SymplecticGeometry.Bundle.UnitVectors

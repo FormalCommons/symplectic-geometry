@@ -575,16 +575,18 @@ and the prerequisites, placed by topic.
   two results before it.
   At a zero, $Ds$ is the intrinsic linearization for every $D$, so the
   statement holds for every $D$.
-- `RescaledChart.lean`: the rescaled unitary charts. `CenteredDarbouxCharts`
-  are charts centred at every point with derivative at the centre complex
+- `RescaledChart/`: the rescaled unitary charts. `CenteredDarbouxCharts`
+  (`RescaledChart/Basic.lean`) are charts centred at every point with
+  derivative at the centre complex
   linear for $J$, with uniform $C^r$ bounds. They come from finitely many
   `IsSymplectic.exists_darbouxChart_stdForm`
   charts, composed with translations and unitary symplectic linear maps,
-  by compactness. `RescaledUnitaryCharts k₀ ρ₀` adds the rescaling and the
+  by compactness. `RescaledUnitaryCharts k₀ ρ₀` (`RescaledChart/Unitary.lean`)
+  adds the rescaling and the
   frames in which the connection form is the model, with `jStruct_sub_le`, `iteratedFDeriv_jStruct_le` and
   `connectionForm_eq_model`. The existence theorem is
   `exists_rescaledUnitaryCharts`, and
-  `rescaledEDist_symm_mem_Icc` compares $d_k$ with
+  `rescaledEDist_symm_mem_Icc` (`RescaledChart/Distance.lean`) compares $d_k$ with
   chart distances.
 - `Basic.lean`: `IsAsymptoticallyHolomorphic`,
   `IsUniformlyTransverse`, closure under sums and under products with
@@ -676,9 +678,10 @@ each prerequisite issue first searches both for its statement.
     9 and for the issues of *Poincaré duals of submanifolds* for
     `ZeroSet/DualClass.lean`, #3396 (done), and for
     `Orientation/DualClass.lean`, #3391.
-11. **Centred Darboux charts with uniform bounds** (`RescaledChart.lean`,
-    first half). Waits for nothing.
-12. **Rescaled unitary charts** (`RescaledChart.lean`, second half). Waits
+11. **Centred Darboux charts with uniform bounds** (`RescaledChart/Basic.lean`).
+    Waits for nothing.
+12. **Rescaled unitary charts** (`RescaledChart/Unitary.lean` and
+    `RescaledChart/Distance.lean`). Waits
     for 7 and 11.
 13. **Jet norms and asymptotically holomorphic sequences**
     (`Basic.lean`). Waits for 12.

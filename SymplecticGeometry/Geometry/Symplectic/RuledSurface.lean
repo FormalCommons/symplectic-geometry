@@ -11,6 +11,7 @@ public import SymplecticGeometry.Geometry.Manifold.FiberBundle.Integration
 public import SymplecticGeometry.Geometry.Symplectic.Fibration.Associated
 public import SymplecticGeometry.Geometry.Symplectic.Hamiltonian.MomentMap.RiemannSphere
 import SymplecticGeometry.Geometry.Manifold.DeRham.Integration.Bijective
+import SymplecticGeometry.Geometry.Manifold.DeRham.CompactSupport
 import SymplecticGeometry.Geometry.Manifold.DeRham.Map
 import SymplecticGeometry.Geometry.Manifold.DeRham.SphereBundle
 import SymplecticGeometry.Geometry.Manifold.FiberBundle.DeRham
@@ -438,7 +439,7 @@ theorem integralTopForm_wedge_self_eq_sq_sub_sq
     rw [← deRhamCohomology.mk_eq_mk_iff, hy, map_add, _root_.map_smul, deRhamCohomology.map_mk]
   have hcs (ψ : closedForms ((𝓡 2).prod 𝓘(ℝ, ℂ)) (ruledSurface S) 2) :
       ψ.val ∈ compactlySupportedClosedForms _ _ 2 :=
-    (mem_compactlySupportedClosedForms _).2 ⟨by simp, ψ.property⟩
+    (compactlySupportedClosedForms_eq_closedForms _ 2).ge ψ.property
   have hφψ := integralTopForm_wedge_self_eq_of_sub_mem_exactForms oM even_two (hcs φ) (hcs ψ) hex
   rw [← SmoothForm.coe_wedge, ← SmoothForm.coe_wedge, hψ] at hφψ
   -- `ψ ∧ ψ = c² Θ ∧ Θ + 2c Θ ∧ π^* β`, since forms of degree two commute and `β ∧ β = 0`.
