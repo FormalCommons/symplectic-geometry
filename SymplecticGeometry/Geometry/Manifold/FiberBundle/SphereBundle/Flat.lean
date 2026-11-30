@@ -901,8 +901,7 @@ theorem flatProjT_eq_zero_iff (x : torus) :
   obtain ⟨w, rfl⟩ := (isQuotientCoveringMap_npowTorus 2).surjective x
   rw [flatProjT_npowTorus_eq_zero_iff, exists_smul_flatLiftS_eq_flatLiftT_iff]
   -- The coordinates of `npowTorus 2 w` are the squares of those of `w`.
-  rw [npowTorus_apply, show HPow.hPow (γ := torus) w 2 = ((w.1 ^ 2, w.2 ^ 2) : Circle × Circle) from
-    Prod.pow_def w 2, Circle.coe_pow, Circle.coe_pow]
+  rw [npowTorus_fst, npowTorus_snd, Circle.coe_pow, Circle.coe_pow]
 
 /-! ### `ŝ^⊥` and the vertical bundle along the unit section -/
 
