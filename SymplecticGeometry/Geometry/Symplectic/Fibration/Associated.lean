@@ -109,7 +109,8 @@ on every fibre: this is Weinstein's construction.
   `TauCeti.ManifoldTotalSpace.mapFiberAtlas`, whose inverse is `(b', u) ↦ [s b', u]` for the
   preferred local section `s` of `P` at `b`, the associated form at `(b', u)` on two vectors
   `(a, w)` is Weinstein's form at `(s b', u)` on `(ds a, w)`.
-* `SymplecticGeometry.IsCircleConnectionForm.associatedForm_trivAt_symm_apply`: for `G = Circle`
+* `SymplecticGeometry.IsCircleConnectionForm.associatedForm_trivAt_symm_apply` and
+  `SymplecticGeometry.IsCircleConnectionForm.associatedForm_apply_mfderiv_symm`: for `G = Circle`
   and a circle connection form `α`, the same value is
   `σ_u (w₁ + α(ds a₁) X_{ξ₀}(u), w₂ + α(ds a₂) X_{ξ₀}(u)) + μ(u)(ξ₀) F_α(a₁, a₂)`.
 * `SymplecticGeometry.exists_isClosed_mpullback_eq_weinsteinForm`: Weinstein's construction.
@@ -1005,6 +1006,58 @@ theorem IsCircleConnectionForm.associatedForm_trivAt_symm_apply
     -- What is left is `v = v`, its two sides typed in the tangent spaces at `π (s b')` and at
     -- `b'`, which are both the model space `EB`.
     fin_cases i <;> simp [ManifoldTotalSpace.mfderiv_proj_mfderiv_section_apply hs] <;> rfl
+
+/-- **The associated form of a circle bundle through the derivative of a chart.** Let `α` be a
+circle connection form on a principal `Circle`-bundle `P`, `ξ₀ = circleLieGenerator`, `e` the chart
+at `b` of the atlas `TauCeti.ManifoldTotalSpace.mapFiberAtlas` of `P ×_{S¹} F`, `x` a point of its
+source with `e x = (b', u)`, `D` the derivative of `e` at `x`, and `s` the preferred local section
+of `P` at `b`. The associated form at `x` on `D⁻¹ (a₁, w₁)` and `D⁻¹ (a₂, w₂)` is
+
+  `σ_u (w₁ + λ(a₁) X, w₂ + λ(a₂) X) + μ(u)(ξ₀) F_α(a₁, a₂)`,
+
+where `X = X_{ξ₀}(u)`, `λ(a) = α_{s b'}(ds a)`, and `F_α = hα.curvature` is evaluated at `b'`. -/
+theorem IsCircleConnectionForm.associatedForm_apply_mfderiv_symm
+    {σ : SmoothTwoForm IF F} {μ : F → Module.Dual ℝ (GroupLieAlgebra (𝓡 1) Circle)}
+    (hμ : σ.IsEquivariantMomentMap fun v ↦ -μ v)
+    (hσG : ∀ g : Circle, SmoothForm.mpullback (fun v : F ↦ g • v)
+      (ContMDiffSMul.contMDiff_const_smul (I := 𝓡 1) g) σ = σ)
+    {α : SmoothForm (IB.prod (𝓡 1)) (ManifoldTotalSpace Circle P) ℝ 1}
+    (hα : IsCircleConnectionForm α) [∀ b, Nonempty (P b)] {b : B}
+    {x : ManifoldTotalSpace F (AssociatedBundle Circle P F)}
+    (hx : x ∈ ((ManifoldTotalSpace.mapFiberAtlas F (AssociatedBundle Circle P F)).trivAt b).source)
+    (v₁ v₂ : TangentSpace IB (((ManifoldTotalSpace.mapFiberAtlas F
+        (AssociatedBundle Circle P F)).trivAt b) x).1 ×
+      TangentSpace IF (((ManifoldTotalSpace.mapFiberAtlas F (AssociatedBundle Circle P F)).trivAt
+        b) x).2) :
+    (associatedForm σ hμ hσG (isConnectionForm_mapCoeff_iff.2 hα)).val x
+        ![((ManifoldTotalSpace.mdifferentiable_trivAt_mapFiberAtlas (n := ∞) (by simp) b).mfderiv
+            hx).symm ((Manifold.tangentSpaceProdEquiv (I := IB) (J := IF) _).symm v₁),
+          ((ManifoldTotalSpace.mdifferentiable_trivAt_mapFiberAtlas (n := ∞) (by simp) b).mfderiv
+            hx).symm ((Manifold.tangentSpaceProdEquiv (I := IB) (J := IF) _).symm v₂)] =
+      σ.val (((ManifoldTotalSpace.mapFiberAtlas F (AssociatedBundle Circle P F)).trivAt b) x).2
+          ![v₁.2 + α.val (manifoldLocalSection Circle P b _)
+              ![mfderiv IB (IB.prod (𝓡 1)) (manifoldLocalSection Circle P b) _ v₁.1] •
+            fundamentalVectorField (I := 𝓡 1) (G := Circle) IF circleLieGenerator _,
+          v₂.2 + α.val (manifoldLocalSection Circle P b _)
+              ![mfderiv IB (IB.prod (𝓡 1)) (manifoldLocalSection Circle P b) _ v₂.1] •
+            fundamentalVectorField (I := 𝓡 1) (G := Circle) IF circleLieGenerator _] +
+        μ (((ManifoldTotalSpace.mapFiberAtlas F (AssociatedBundle Circle P F)).trivAt b) x).2
+            circleLieGenerator *
+          hα.curvature.val
+            (((ManifoldTotalSpace.mapFiberAtlas F (AssociatedBundle Circle P F)).trivAt b) x).1
+            ![v₁.1, v₂.1] := by
+  have hb' : (((ManifoldTotalSpace.mapFiberAtlas F (AssociatedBundle Circle P F)).trivAt b) x).1 ∈
+      (trivializationAt Circle P b).baseSet :=
+    AssociatedBundle.mem_target_trivAt_mapFiberAtlas_iff.1
+      (((ManifoldTotalSpace.mapFiberAtlas F (AssociatedBundle Circle P F)).trivAt b).map_source hx)
+  have h := hα.associatedForm_trivAt_symm_apply hμ hσG hb' v₁ v₂
+  have hxx : ((ManifoldTotalSpace.mapFiberAtlas F (AssociatedBundle Circle P F)).trivAt
+      b).toOpenPartialHomeomorph.symm
+        (((ManifoldTotalSpace.mapFiberAtlas F (AssociatedBundle Circle P F)).trivAt b) x) = x :=
+    ((ManifoldTotalSpace.mapFiberAtlas F (AssociatedBundle Circle P F)).trivAt b).left_inv hx
+  rw [hxx] at h
+  rw [OpenPartialHomeomorph.MDifferentiable.coe_mfderiv_symm]
+  exact h
 
 /-! ### The square of the associated form of a circle bundle -/
 

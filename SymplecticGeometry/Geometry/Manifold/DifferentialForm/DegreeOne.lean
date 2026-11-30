@@ -7,7 +7,7 @@ module
 
 public import TauCeti.Geometry.Manifold.DifferentialForm.DegreeOne
 import Mathlib.Geometry.Manifold.ContMDiffMFDeriv
-import SymplecticGeometry.Geometry.Manifold.VectorBundle.Tangent.Trivialization
+import SymplecticGeometry.Geometry.Manifold.VectorBundle.TotalSpace.MFDeriv
 import SymplecticGeometry.Topology.Algebra.Module.Alternating.Basic
 
 /-!
@@ -32,8 +32,8 @@ Tau Ceti's `TauCeti.SmoothBundleForm.contMDiffAt_eval₂`. Two cases follow:
 * `TauCeti.SmoothForm.contMDiff_apply_prodMk_zero_prodMk`: on a product `M × N` whose second
   factor is modelled on `E'`, and for a fixed `y : N`, the map `(q, v) ↦ α_{(q, y)} (0, v)` on
   `M × E'`. The vectors `(0, v)` at `(q, y)` pair the zero section of `M` with the inclusion of
-  the tangent space at `y` (`TangentBundle.contMDiff_totalSpaceMk`), through Mathlib's
-  `contMDiff_equivTangentBundleProd_symm`.
+  the tangent space at `y` (`Bundle.contMDiff_totalSpaceMk_comp` for the identity), through
+  Mathlib's `contMDiff_equivTangentBundleProd_symm`.
 
 ## References
 
@@ -125,7 +125,7 @@ theorem contMDiff_apply_prodMk_zero_prodMk {E' H' N : Type*} [NormedAddCommGroup
   contMDiff_apply_fin_one (b := fun p : M × E' ↦ (p.1, y)) (V := fun p ↦ ((0 : E), p.2)) α <|
     contMDiff_equivTangentBundleProd_symm.comp
       (((contMDiff_zeroSection ℝ (TangentSpace I)).comp contMDiff_fst).prodMk
-        ((TangentBundle.contMDiff_totalSpaceMk y).comp contMDiff_snd))
+        ((Bundle.contMDiff_totalSpaceMk_comp y (.id ℝ E')).comp contMDiff_snd))
 
 end TauCeti.SmoothForm
 
