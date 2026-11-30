@@ -108,10 +108,9 @@ private theorem surjective_sectionLinearization_flatProjT_npowTorus {w : Circle 
     obtain ⟨L, hL⟩ := hp.exists_associatedSectionEquiv_apply_eq kleinFourRep w
     rw [hg, hL, hw, ZeroMemClass.coe_zero, map_zero]
   -- The cross product with `flatLiftS` turns the derivative of `g` into that of `s × t`.
-  let c : EuclideanSpace ℝ (Fin 3) →ₗ[ℝ] EuclideanSpace ℝ (Fin 3) →L[ℝ] EuclideanSpace ℝ (Fin 3) :=
-    LinearMap.toContinuousLinearMap.toLinearMap ∘ₗ euclideanCrossProduct
+  let c := euclideanCrossProduct.toContinuousBilinearMap
   have hc : Continuous fun w : torus ↦ c (flatLiftS w) :=
-    (LinearMap.continuous_of_finiteDimensional c).comp contMDiff_flatLiftS.continuous
+    c.continuous.comp contMDiff_flatLiftS.continuous
   have hD := mvfderiv_eq_comp_of_eventuallyEq_clm_apply (I := 𝓡 2) (M := torus) (x := w)
     (f := fun w ↦ euclideanCrossProduct (flatLiftS w) (flatLiftT w))
     (Filter.Eventually.of_forall fun w ↦
@@ -121,9 +120,8 @@ private theorem surjective_sectionLinearization_flatProjT_npowTorus {w : Circle 
   -- Through the cover, the linearization of `flatProjT` read in the flat bundle is injective.
   have hpd : IsLocalDiffeomorphAt (𝓡 2) (𝓡 2) ∞ (npowTorus 2) w :=
     isLocalDiffeomorph_npowTorus two_ne_zero w
-  have hsurj : Function.Surjective (mfderiv (𝓡 2) (𝓡 2) (npowTorus 2) w) := by
-    rw [← hpd.mfderivToContinuousLinearEquiv_coe (by simp), ContinuousLinearEquiv.coe_coe]
-    exact (hpd.mfderivToContinuousLinearEquiv _).surjective
+  have hsurj : Function.Surjective (mfderiv (𝓡 2) (𝓡 2) (npowTorus 2) w) :=
+    (hpd.isInvertible_mfderiv (by simp)).surjective
   have hamb := congrArg DFunLike.coe <| hp.sectionLinearization_comp_mfderiv kleinFourRep
     (hpd.mdifferentiableAt (by simp)) (contMDiff_coe_flatProjT.mdifferentiableAt (by simp))
     (by simp [hw])
@@ -160,11 +158,8 @@ private theorem surjective_sectionLinearization_flatProjT_npowTorus {w : Circle 
 private theorem contMDiff_flatLiftS_cross_flatLiftT :
     ContMDiff (M := torus) (𝓡 2) 𝓘(ℝ, EuclideanSpace ℝ (Fin 3)) ∞
       fun w ↦ euclideanCrossProduct (flatLiftS w) (flatLiftT w) :=
-  ((LinearMap.toContinuousLinearMap
-    (LinearMap.toContinuousLinearMap.toLinearMap ∘ₗ euclideanCrossProduct :
-      EuclideanSpace ℝ (Fin 3) →ₗ[ℝ] EuclideanSpace ℝ (Fin 3) →L[ℝ] EuclideanSpace ℝ (Fin 3)))
-    |>.contDiff.comp_contMDiff
-    contMDiff_flatLiftS).clm_apply contMDiff_flatLiftT
+  (euclideanCrossProduct.toContinuousBilinearMap.contMDiff.comp contMDiff_flatLiftS).clm_apply
+    contMDiff_flatLiftT
 
 /-- The map `(a, b) ↦ (e^{ia}, e^{ib})` from `ℝ²` to the torus. -/
 private noncomputable def circleExpTorus (θ : ℝ × ℝ) : torus :=
@@ -263,10 +258,7 @@ private theorem injective_mvfderiv_flatLiftS_cross_flatLiftT_circleExp {a : ℝ}
     (f := (mfderiv 𝓘(ℝ, ℝ × ℝ) (𝓡 2) (M' := torus)
       (circleExpTorus) (a, a)).toLinearMap)
     (by simp)).1 hinj.of_comp
-  intro x y hxy
-  obtain ⟨u, rfl⟩ := hB x
-  obtain ⟨u', rfl⟩ := hB y
-  exact congrArg _ (hinj hxy)
+  exact hinj.of_comp_right hB
 
 /-- The coordinates of the square of `(e^{ia}, e^{ia})` are both `e^{2ia}`. -/
 private theorem coe_npowTorus_circleExp (a : ℝ) :
