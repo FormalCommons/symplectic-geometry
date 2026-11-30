@@ -998,7 +998,8 @@ part of `fderiv ℝ u 0` at the image of the `j`-th basis vector of
   (`quotientReading_sub_criticalPointCorrection_eqOn`). Its `2`-jet norm is
   at most `C * (r + k ^ (-1/2) / r + |c| / r ^ 2)` everywhere (7b with
   `n = 2`), and it vanishes off the ball of radius `r`.
-- `norm_dbarFunction_lt_norm_delFunction_of_mem_criticalBall`: for `r` small
+- `norm_dbarFunction_lt_norm_delFunction_of_mem_criticalBall`, in
+  `Perturbation/CriticalBall.lean`: for `r` small
   (depending on `η'` and the jet bounds), `|c| ≤ c₀ * r ^ 2` and `k` large,
   on the ball of radius `r`, off `a`, the corrected quotient has
   `‖∂̄f‖ < ‖∂f‖` for the original `J`. On the inner ball it is holomorphic

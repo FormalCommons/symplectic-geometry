@@ -20,9 +20,12 @@ import TauCeti.Topology.Algebra.Module.SymmetricBilinear.Basic
 public import Mathlib.LinearAlgebra.QuadraticForm.Basic
 public import SymplecticGeometry.Geometry.Symplectic.Lefschetz.Perturbation.Cutoff
 public import SymplecticGeometry.Geometry.Symplectic.Lefschetz.Model
+public import SymplecticGeometry.Geometry.Symplectic.Lefschetz.Basic
+public import SymplecticGeometry.Geometry.Symplectic.Lefschetz.Perturbation.PencilMap
+import TauCeti.Geometry.Manifold.LocalDiffeomorph.OpenSubset
+import TauCeti.Geometry.Manifold.LocalDiffeomorph.Constructions
 import SymplecticGeometry.Analysis.Matrix.QuadraticForm
 import SymplecticGeometry.Analysis.Normed.Lp.PiLp
-import SymplecticGeometry.Analysis.Normed.Group.Prod
 import SymplecticGeometry.Analysis.SpecialFunctions.Pow.Asymptotics
 import TauCeti.Analysis.Calculus.IteratedFDeriv.Bilinear
 
@@ -37,8 +40,7 @@ pencil quotient makes `q` equal to, shows that the matrix of its quadratic part 
 symmetric, works out the derivatives of the model, bounds the error
 `q - quotientModel` and its first two derivatives near a critical point, and gives the change
 of the second component that makes `q` equal to the model near the centre. Finally it bounds
-`∂` and `∂̄` of the model for the structure `J` read in the chart, and deduces `‖∂̄f‖ < ‖∂f‖` on
-the ball of the correction for the corrected pencil quotient `f`.
+`∂` and `∂̄` of the model for the structure `J` read in the chart.
 
 * `SymplecticGeometry.RescaledUnitaryCharts.quotientHessian`: the matrix `H` whose column `j` is
   the value, on the real image of the `j`-th complex basis vector, of the complex-linear part
@@ -119,9 +121,9 @@ the ball of the correction for the corrected pencil quotient `f`.
   for `k` large, at such a centre `y`, the error `E` satisfies on the ball of radius `R`
   `‖E z‖ ≤ C * (k ^ (-1/2) * ‖z‖ + ‖z‖ ^ 3)`, `‖dE z‖ ≤ C * (k ^ (-1/2) + ‖z‖ ^ 2)` and
   `‖d²E z‖ ≤ C * (k ^ (-1/2) + ‖z‖)`. The third derivative of `E` is that of `q`, bounded on a
-  ball where the readings of the components have bounded `3`-jets
-  (`IsAsymptoticallyHolomorphic.exists_forall_jetNormAt_le`) and the first stays away from `0`
-  (`IsAsymptoticallyHolomorphic.exists_eventually_half_le_norm_reading`), by
+  ball where the readings of the components have bounded `3`-jets and the first stays away
+  from `0`
+  (`IsAsymptoticallyHolomorphic.exists_eventually_jetNormAt_reading_le_and_half_le_norm`), by
   `SymplecticGeometry.RescaledUnitaryCharts.exists_jetNormAt_quotientReading_le`; since
   `E 0 = 0`, `SymplecticGeometry.norm_sub_le_of_norm_iteratedFDeriv_three_le`,
   `SymplecticGeometry.norm_fderiv_le_of_norm_iteratedFDeriv_three_le` and
@@ -137,6 +139,25 @@ the ball of the correction for the corrected pencil quotient `f`.
   from `s¹` makes the reading of the pencil quotient equal to `quotientModel k x s c` there,
   since the reading of the quotient loses `χ * (E - c)`
   (`SymplecticGeometry.RescaledUnitaryCharts.quotientReading_sub_snd`).
+* `SymplecticGeometry.RescaledUnitaryCharts.criticalPointChart`: for a radius `ρ` and a
+  complex-linear automorphism `A` of `ι → ℂ`, the chart `D.chart k x` restricted to the
+  preimage of the ball of radius `ρ`, followed by `(complexToRealEuclidean ι).symm` and `A`. Where
+  the chart pushes an almost complex structure `J'` forward to `J₀`, it is pseudoholomorphic
+  from `J'` (`SymplecticGeometry.RescaledUnitaryCharts.isPseudoholomorphicAt_criticalPointChart`,
+  through `TauCeti.SmoothAlmostComplexStructure.isPseudoholomorphicAt_comp_of_fderiv`).
+* `SymplecticGeometry.RescaledUnitaryCharts.isLefschetzChart_criticalPointChart`: where the
+  reading of a pencil quotient is `b + quadric ∘ A` on the ball, this chart is a
+  `SymplecticGeometry.IsLefschetzChart` of any map to `ℂℙ¹` whose affine coordinate is that
+  pencil quotient, with critical value `b`.
+* `SymplecticGeometry.RescaledUnitaryCharts.isLefschetzChart_criticalPointCorrection`: for
+  `ι = Fin 2`, with `A` as in `exists_linearEquiv_quotientModel_eq` and `J'` pushed forward to
+  `J₀` on the ball of radius `r / 4`, the chart of radius `r / 4` is a Lefschetz chart, for the
+  affine chart `affineChart 0` and with critical value `q 0 + c`, of the pencil map of the pair
+  corrected by `criticalPointCorrection`: its affine coordinate is the pencil quotient
+  (`SymplecticGeometry.affineChart_pencilMap`), whose reading is the model there.
+  `SymplecticGeometry.RescaledUnitaryCharts.isLefschetzChart_criticalPointCorrection_swap` is the
+  same for the swapped pair and `affineChart 1`
+  (`SymplecticGeometry.affineChart_one_pencilMap`).
 * `IsAsymptoticallyHolomorphic.exists_jetNorm_criticalPointCorrection_le`, in the namespace
   `SymplecticGeometry.RescaledUnitaryCharts`: with the hypotheses of the error bounds, there are
   `R > 0` and `C` such that for `k` large, `0 < r ≤ R` and every `c`, the correction at such
@@ -187,29 +208,13 @@ the ball of the correction for the corrected pencil quotient `f`.
   every `c` and `‖z‖ ≤ 1`, the flat `∂̄` of `quotientModel k y (s k) c` for the structure pushed
   forward by the chart has norm at most `C * k ^ (-1/2) * ‖z‖`. Here `‖F z‖` is at most a
   constant times `‖z‖`, since the `2`-jet of `u` at `0` is bounded
-  (`SymplecticGeometry.RescaledUnitaryCharts.exists_forall_jetNormAt_quotientDelReading_le`).
-* `norm_dbarFunction_lt_norm_delFunction_of_mem_criticalBall`, in the namespace
-  `SymplecticGeometry.RescaledUnitaryCharts`:
-  for a uniformly transverse pair, there are `R > 0` and `c₀ > 0` such that for `0 < r ≤ R`,
-  then `k` large, at a centre `y` with `η ≤ ‖s k y‖ ≤ 2 * ‖(s k y).1‖` where `∂` of the pencil
-  quotient vanishes, and for `‖c‖ ≤ c₀ * r ^ 2`, the pencil quotient of the corrected pair has
-  `‖∂̄f‖ < ‖∂f‖` at every point `(D.chart k y).symm z` with `0 < ‖z‖ < r`. In the chart, write
-  `q'` for the reading of that quotient and `e` for the norm of the derivative at `z` of
-  `q' - quotientModel k y s c`. The flat `∂` and `∂̄` of `q'` for the pushed-forward structure
-  are those of the model up to `2 * e` (`SymplecticGeometry.norm_flatDelWith_le`,
-  `SymplecticGeometry.norm_flatDbarWith_le`). For `‖z‖ < r / 2` the quotient is the model, so
-  `e = 0`, and the model bounds above give `2 * ‖∂̄‖ < ‖∂‖` once `k` is large. For
-  `r / 2 ≤ ‖z‖ < r`, `e ≤ C * (k ^ (-1/2) + r ^ 2 + ‖c‖ / r)` is below `η' * ‖z‖ / 24` once
-  `r` and `c₀` are small and `k` is large. The factor `2` leaves room for the distortion of
-  lengths by the chart
-  (`SymplecticGeometry.RescaledUnitaryCharts.norm_dbarFunction_chart_symm_lt_norm_delFunction`).
-  Its companion `norm_dbarFunction_lt_norm_delFunction_of_mem_criticalBall_swap`
-  is the same statement where the second component dominates, for the swapped pair.
+  (`IsAsymptoticallyHolomorphic.exists_eventually_jetNormAt_quotientDelReading_le`).
 
 ## References
 
 * [S. K. Donaldson, *Lefschetz pencils on symplectic manifolds*][Donaldson1999]
-* [D. McDuff and D. Salamon, *Introduction to Symplectic Topology*][McDuffSalamon2017], §7.4
+* [D. McDuff and D. Salamon, *Introduction to Symplectic Topology*][McDuffSalamon2017],
+  Definition 7.4.10 and §7.4
 -/
 
 public section
@@ -723,21 +728,18 @@ theorem IsAsymptoticallyHolomorphic.exists_norm_quotientReading_sub_quotientMode
   obtain ⟨C₀, hC₀⟩ :=
     IsAsymptoticallyHolomorphic.exists_norm_fderiv_quotientReading_sub_quotientModel_le D hg hρ₀
       hη hs₀ hs₁
-  obtain ⟨B₀, -, hB₀⟩ :=
-    IsAsymptoticallyHolomorphic.exists_forall_jetNormAt_le D hg hJ hα hρ₀ hs₀ 1 3
-  obtain ⟨B₁, -, hB₁⟩ :=
-    IsAsymptoticallyHolomorphic.exists_forall_jetNormAt_le D hg hJ hα hρ₀ hs₁ 1 3
   have hη4 : 0 < η / 4 := by positivity
-  obtain ⟨R₀, hR₀, hlow⟩ :=
-    IsAsymptoticallyHolomorphic.exists_eventually_half_le_norm_reading D hg hJ hα hρ₀ hη4 hs₀
-  obtain ⟨Q, hQ0, hQ⟩ := D.exists_jetNormAt_quotientReading_le 3 (half_pos hη4) (max B₀ B₁)
+  obtain ⟨R₀, hR₀, B, -, hB⟩ :=
+    IsAsymptoticallyHolomorphic.exists_eventually_jetNormAt_reading_le_and_half_le_norm D hg hJ
+      hα hρ₀ hη4 hs₀ hs₁ 3
+  obtain ⟨Q, hQ0, hQ⟩ := D.exists_jetNormAt_quotientReading_le 3 (half_pos hη4) B
   -- On the ball of radius `R`, the readings have bounded `3`-jets and the first stays away
   -- from `0`.
   set R := min 1 R₀
   have hR1 : R ≤ 1 := min_le_left _ _
   set C := max C₀ 0
   refine ⟨R, lt_min one_pos hR₀, 2 * C + Q, ?_⟩
-  filter_upwards [hC₀, hB₀, hB₁, hlow] with k hCk hk₀ hk₁ hkl y hy hy₁ hdel z hz
+  filter_upwards [hC₀, hB] with k hCk hkB y hy hy₁ hdel z hz
   set q := D.quotientReading k y (s k)
   set Er := q - D.quotientModel k y (s k) 0
   set κ := (k : ℝ) ^ (-1 / 2 : ℝ)
@@ -747,10 +749,8 @@ theorem IsAsymptoticallyHolomorphic.exists_norm_quotientReading_sub_quotientMode
   have hE : ∀ w ∈ Metric.ball (0 : StdSpace ι) R,
       ContDiffAt ℝ 3 Er w ∧ ‖iteratedFDeriv ℝ 3 Er w‖ ≤ Q := by
     intro w hw
-    have hw1 : w ∈ Metric.ball (0 : StdSpace ι) 1 := Metric.ball_subset_ball hR1 hw
-    obtain ⟨hc₀, -, hj₀, -⟩ := hk₀ y w hw1
-    obtain ⟨hc₁, -, hj₁, -⟩ := hk₁ y w hw1
-    have hlw := hkl y hy₀ w (Metric.ball_subset_ball (min_le_right _ _) hw)
+    obtain ⟨hc₀, hc₁, hj₀, hj₁, hlw⟩ :=
+      hkB y hy₀ w (Metric.ball_subset_ball (min_le_right _ _) hw)
     have h3₀ : ContDiffAt ℝ 3 (D.reading k y fun y ↦ (s k y).1) w := hc₀.of_le (by simp)
     have h3₁ : ContDiffAt ℝ 3 (D.reading k y fun y ↦ (s k y).2) w := hc₁.of_le (by simp)
     have hq3 : ContDiffAt ℝ 3 q w := D.contDiffAt_quotientReading h3₀ h3₁
@@ -759,8 +759,7 @@ theorem IsAsymptoticallyHolomorphic.exists_norm_quotientReading_sub_quotientMode
       (D.contDiff_quotientModel k y (s k) 0).contDiffAt
     refine ⟨hq3.sub hm3, ?_⟩
     rw [iteratedFDeriv_sub_apply hq3 hm3, iteratedFDeriv_three_quotientModel, sub_zero]
-    exact (norm_iteratedFDeriv_le_jetNormAt le_rfl q w).trans (hQ h3₀ h3₁
-      (hj₀.trans (le_max_left _ _)) (hj₁.trans (le_max_right _ _)) hlw)
+    exact (norm_iteratedFDeriv_le_jetNormAt le_rfl q w).trans (hQ h3₀ h3₁ hj₀ hj₁ hlw)
   -- The bounds at the centre.
   obtain ⟨ha, hb⟩ := hCk y hy hy₁ hdel
   have ha' : ‖fderiv ℝ Er 0‖ ≤ C * κ := ha.trans (by gcongr; exact le_max_left _ _)
@@ -850,6 +849,219 @@ theorem quotientReading_sub_criticalPointCorrection_eqOn {k : ℕ} (hk : k₀ �
     chartCutoff_eqOn_closedBall r hz, Pi.sub_apply, quotientModel_def, quotientModel_def,
     Pi.one_apply, Complex.ofReal_one, one_mul, mul_div_assoc, div_self (hs z hz), mul_one]
   ring
+
+/-! ### The Lefschetz chart at a critical point -/
+
+section LefschetzChart
+
+open Projectivization
+open scoped LinearAlgebra.Projectivization
+
+/-- The **chart at a critical point** `x`, of radius `ρ` and normalized by a complex-linear
+automorphism `A` of `ι → ℂ`: the chart `D.chart k x`, restricted to the points it sends into
+the open ball of radius `ρ` about `0`, followed by the identification
+`(complexToRealEuclidean ι).symm` of `StdSpace ι` with `ι → ℂ` and by `A`. -/
+noncomputable def criticalPointChart (k : ℕ) (x : M) (ρ : ℝ) (A : (ι → ℂ) ≃ₗ[ℂ] (ι → ℂ)) :
+    PartialDiffeomorph I 𝓘(ℝ, ι → ℂ) M (ι → ℂ) ∞ :=
+  ((D.chart k x).restrOpen ((D.chart k x).source ∩ D.chart k x ⁻¹' Metric.ball 0 ρ)
+      ((D.chart k x).contMDiffOn_toFun.continuousOn.isOpen_inter_preimage
+        (D.chart k x).open_source Metric.isOpen_ball)).trans
+    ((complexToRealEuclidean ι).symm.trans
+      (A.toContinuousLinearEquiv.restrictScalars ℝ)).toDiffeomorph.toPartialDiffeomorph
+
+omit [DecidableEq ι] [∀ x, MulAction Circleᵐᵒᵖ (P x)] [PrincipalBundle Circle P] in
+theorem criticalPointChart_def (k : ℕ) (x : M) (ρ : ℝ) (A : (ι → ℂ) ≃ₗ[ℂ] (ι → ℂ)) :
+    D.criticalPointChart k x ρ A =
+      ((D.chart k x).restrOpen ((D.chart k x).source ∩ D.chart k x ⁻¹' Metric.ball 0 ρ)
+          ((D.chart k x).contMDiffOn_toFun.continuousOn.isOpen_inter_preimage
+            (D.chart k x).open_source Metric.isOpen_ball)).trans
+        ((complexToRealEuclidean ι).symm.trans
+          (A.toContinuousLinearEquiv.restrictScalars ℝ)).toDiffeomorph.toPartialDiffeomorph :=
+  (rfl)
+
+omit [DecidableEq ι] [∀ x, MulAction Circleᵐᵒᵖ (P x)] [PrincipalBundle Circle P] in
+/-- The source of the chart at a critical point of radius `ρ` is the set of points of the
+source of `D.chart k x` that this chart sends into the open ball of radius `ρ`. -/
+@[simp]
+theorem criticalPointChart_source (k : ℕ) (x : M) (ρ : ℝ) (A : (ι → ℂ) ≃ₗ[ℂ] (ι → ℂ)) :
+    (D.criticalPointChart k x ρ A).source =
+      (D.chart k x).source ∩ D.chart k x ⁻¹' Metric.ball 0 ρ := by
+  simp [criticalPointChart_def]
+
+omit [DecidableEq ι] [∀ x, MulAction Circleᵐᵒᵖ (P x)] [PrincipalBundle Circle P] in
+/-- The chart at a critical point sends `y` to `A w`, for `w` the complex coordinates
+`(complexToRealEuclidean ι).symm` of the image of `y` under `D.chart k x`. -/
+@[simp]
+theorem criticalPointChart_apply (k : ℕ) (x : M) (ρ : ℝ) (A : (ι → ℂ) ≃ₗ[ℂ] (ι → ℂ)) (y : M) :
+    D.criticalPointChart k x ρ A y = A ((complexToRealEuclidean ι).symm (D.chart k x y)) := by
+  simp [criticalPointChart_def]
+
+omit [DecidableEq ι] [∀ x, MulAction Circleᵐᵒᵖ (P x)] [PrincipalBundle Circle P] in
+/-- The target of the chart at a critical point of radius `ρ` is the set of `w` whose image
+`complexToRealEuclidean ι (A.symm w)` lies in the target of `D.chart k x` and in the open ball
+of radius `ρ`. -/
+@[simp]
+theorem criticalPointChart_target (k : ℕ) (x : M) (ρ : ℝ) (A : (ι → ℂ) ≃ₗ[ℂ] (ι → ℂ)) :
+    (D.criticalPointChart k x ρ A).target =
+      (fun w ↦ complexToRealEuclidean ι (A.symm w)) ⁻¹'
+        ((D.chart k x).target ∩ Metric.ball 0 ρ) := by
+  ext w
+  simp +contextual [criticalPointChart_def, (D.chart k x).toPartialEquiv.right_inv,
+    (D.chart k x).map_target]
+
+omit [DecidableEq ι] [∀ x, MulAction Circleᵐᵒᵖ (P x)] [PrincipalBundle Circle P] in
+/-- The inverse of the chart at a critical point sends `w` to the image under the inverse of
+`D.chart k x` of `complexToRealEuclidean ι (A.symm w)`. -/
+theorem criticalPointChart_symm_apply (k : ℕ) (x : M) (ρ : ℝ) (A : (ι → ℂ) ≃ₗ[ℂ] (ι → ℂ))
+    (w : ι → ℂ) :
+    (D.criticalPointChart k x ρ A).symm w =
+      (D.chart k x).symm (complexToRealEuclidean ι (A.symm w)) := by
+  simp [criticalPointChart_def]
+
+omit [DecidableEq ι] [∀ x, MulAction Circleᵐᵒᵖ (P x)] [PrincipalBundle Circle P] in
+/-- At a point `y` of the source of `D.chart k x` where `D.chart k x` pushes an almost complex
+structure `J'` forward to the standard structure `J₀`, the chart at a critical point, of any
+radius, is pseudoholomorphic at `y` from `J'` to multiplication by `i` on `ι → ℂ`. -/
+theorem isPseudoholomorphicAt_criticalPointChart {k : ℕ} {x : M} {ρ : ℝ}
+    {A : (ι → ℂ) ≃ₗ[ℂ] (ι → ℂ)} {J' : SmoothAlmostComplexStructure I M} {y : M}
+    (hy : y ∈ (D.chart k x).source)
+    (hJ' : J'.chartPushforward (D.chart k x).toOpenPartialHomeomorph (D.chart k x y) =
+      stdComplexStructureCLM ι) :
+    IsPseudoholomorphicAt J' (SmoothAlmostComplexStructure.ofComplexManifold (ι → ℂ) (ι → ℂ))
+      (D.criticalPointChart k x ρ A) y := by
+  set L : StdSpace ι →L[ℝ] (ι → ℂ) := (A.toContinuousLinearEquiv.restrictScalars ℝ :
+    (ι → ℂ) →L[ℝ] (ι → ℂ)).comp (complexToRealEuclidean ι).symm.toContinuousLinearMap
+  have h : ⇑(D.criticalPointChart k x ρ A) = L ∘ D.chart k x := by
+    funext y
+    simp [L]
+  rw [h]
+  refine J'.isPseudoholomorphicAt_comp_of_fderiv (D.chart k x) hy L.differentiableAt
+    fun w ↦ ?_
+  rw [L.fderiv, hJ']
+  simp [L]
+
+/-- **A chart in which the pencil quotient is the quadric is a Lefschetz chart.** Let `k₀ ≤ k`,
+`ρ > 0`, `t` a pair of sections whose first component has a reading at `a` that does not vanish
+on the ball of radius `ρ`, and on which the reading at `a` of the pencil quotient of `t` is
+`z ↦ b + quadric (A w)`, for `w = (complexToRealEuclidean (Fin 2)).symm z`. Let `f` be a map to
+the projective line that, wherever the first component of `t` does not vanish, lies in the
+affine open `affineOpen i` with affine coordinate the pencil quotient of `t`. If
+`D.chart k a` pushes `J'` forward to `J₀` on the ball, then the chart
+`D.criticalPointChart k a ρ A` is a Lefschetz chart of `f` at `a` for `J'` and the affine chart
+`affineChart i`, with critical value `b` in that chart. -/
+theorem isLefschetzChart_criticalPointChart (D : RescaledUnitaryCharts P σ J α (Fin 2) k₀ ρ₀)
+    {k : ℕ} (hk : k₀ ≤ k) {a : M} {ρ : ℝ} (hρ : 0 < ρ) {A : (Fin 2 → ℂ) ≃ₗ[ℂ] (Fin 2 → ℂ)}
+    {J' : SmoothAlmostComplexStructure I M} {f : M → ℙ ℂ (Fin 2 → ℂ)} {i : Fin 2}
+    {t : Π y, PowerBundle P k y × PowerBundle P k y} {b : ℂ}
+    (hf : ∀ y, (t y).1 ≠ 0 → f y ∈ affineOpen i ∧ affineChart i (f y) 0 = pencilQuotient k t y)
+    (ht : ∀ z ∈ Metric.ball 0 ρ, D.reading k a (fun y ↦ (t y).1) z ≠ 0)
+    (hq : ∀ z ∈ Metric.ball 0 ρ, D.quotientReading k a t z =
+      b + LefschetzModel.quadric (A ((complexToRealEuclidean (Fin 2)).symm z)))
+    (hJ' : ∀ z ∈ Metric.ball 0 ρ, J'.chartPushforward (D.chart k a).toOpenPartialHomeomorph z =
+      stdComplexStructureCLM (Fin 2)) :
+    IsLefschetzChart J' f a (D.criticalPointChart k a ρ A) i ∧ affineChart i (f a) 0 = b := by
+  have hsymm {y : M} (hy : y ∈ (D.chart k a).source) : (D.chart k a).symm (D.chart k a y) = y :=
+    (D.chart k a).left_inv hy
+  -- On the source, the first component does not vanish, and the affine coordinate of `f` is the
+  -- pencil quotient read in the chart.
+  have hmem {y : M} (hy : y ∈ (D.criticalPointChart k a ρ A).source) :
+      f y ∈ affineOpen i ∧ affineChart i (f y) 0 =
+        b + LefschetzModel.quadric (D.criticalPointChart k a ρ A y) := by
+    rw [criticalPointChart_source] at hy
+    have ht' : (t y).1 ≠ 0 := by
+      have h := ht _ hy.2
+      rwa [Ne, reading_eq_zero_iff, hsymm hy.1] at h
+    refine ⟨(hf y ht').1, ?_⟩
+    rw [(hf y ht').2, criticalPointChart_apply, ← hq _ hy.2, quotientReading_eq_pencilQuotient,
+      hsymm hy.1]
+  have ha : a ∈ (D.criticalPointChart k a ρ A).source := by
+    simp [D.mem_source hk a, D.apply_self hk a, hρ]
+  have hb : affineChart i (f a) 0 = b := by
+    simpa [D.apply_self hk a] using (hmem ha).2
+  refine ⟨⟨ha, by simp [D.apply_self hk a], fun y hy ↦ (hmem hy).1, fun y hy ↦ ?_,
+    fun y hy ↦ by rw [hb, (hmem hy).2]⟩, hb⟩
+  rw [criticalPointChart_source] at hy
+  exact D.isPseudoholomorphicAt_criticalPointChart hy.1 (hJ' _ hy.2)
+
+/-- **The Lefschetz chart at a corrected critical point.** Let `k₀ ≤ k`, `0 < r` with
+`r / 2 < ρ₀ * √k`, and `s` a pair of sections whose first component has a reading at `a` that
+does not vanish on the closed ball of radius `r / 2`. Let `A` be a complex-linear automorphism
+of `ℂ²` such that the quadratic model `D.quotientModel k a s c` is
+`z ↦ q 0 + c + quadric (A w)`, for `q = D.quotientReading k a s` and
+`w = (complexToRealEuclidean (Fin 2)).symm z`, and `J'` an almost complex structure that
+`D.chart k a` pushes forward to `J₀` on the ball of radius `r / 4`. Then, for `π` the pencil
+map of the pair `(s⁰, s¹ - D.criticalPointCorrection k a r c s)`, the chart
+`D.criticalPointChart k a (r / 4) A` is a Lefschetz chart of `π` at `a` for `J'` and the affine
+chart `affineChart 0`, and the critical value `π a` has affine coordinate `q 0 + c`. -/
+theorem isLefschetzChart_criticalPointCorrection
+    (D : RescaledUnitaryCharts P σ J α (Fin 2) k₀ ρ₀) {k : ℕ} (hk : k₀ ≤ k) {a : M} {r : ℝ}
+    (hr : 0 < r) (hrk : r / 2 < ρ₀ * √k) (c : ℂ) {s : Π y, PowerBundle P k y × PowerBundle P k y}
+    (hs : ∀ z ∈ Metric.closedBall (0 : StdSpace (Fin 2)) (r / 2),
+      D.reading k a (fun y ↦ (s y).1) z ≠ 0)
+    {A : (Fin 2 → ℂ) ≃ₗ[ℂ] (Fin 2 → ℂ)}
+    (hA : ∀ z, D.quotientModel k a s c z = D.quotientReading k a s 0 + c +
+      LefschetzModel.quadric (A ((complexToRealEuclidean (Fin 2)).symm z)))
+    {J' : SmoothAlmostComplexStructure I M}
+    (hJ' : ∀ z ∈ Metric.ball 0 (r / 4),
+      J'.chartPushforward (D.chart k a).toOpenPartialHomeomorph z =
+        stdComplexStructureCLM (Fin 2)) :
+    IsLefschetzChart J'
+        (pencilMap k fun y ↦ ((s y).1, (s y).2 - D.criticalPointCorrection k a r c s y)) a
+        (D.criticalPointChart k a (r / 4) A) 0 ∧
+      affineChart 0
+          (pencilMap k (fun y ↦ ((s y).1, (s y).2 - D.criticalPointCorrection k a r c s y)) a)
+          0 =
+        D.quotientReading k a s 0 + c := by
+  have hball : Metric.ball (0 : StdSpace (Fin 2)) (r / 4) ⊆ Metric.closedBall 0 (r / 2) :=
+    Metric.ball_subset_closedBall.trans (Metric.closedBall_subset_closedBall (by linarith))
+  refine D.isLefschetzChart_criticalPointChart hk (by positivity)
+    (t := fun y ↦ ((s y).1, (s y).2 - D.criticalPointCorrection k a r c s y))
+    (fun y hy ↦ ⟨pencilMap_mem_affineOpen hy, congrFun (affineChart_pencilMap
+      (s := fun y ↦ ((s y).1, (s y).2 - D.criticalPointCorrection k a r c s y)) hy) 0⟩)
+    (fun z hz ↦ hs z (hball hz)) (fun z hz ↦ ?_) hJ'
+  rw [D.quotientReading_sub_criticalPointCorrection_eqOn hk a hrk c hs (hball hz), hA]
+
+/-- **The Lefschetz chart at a corrected critical point, where the second component
+dominates.** `isLefschetzChart_criticalPointCorrection` for the swapped pair
+`fun y ↦ (s y).swap`: if the reading at `a` of the second component of `s` does not vanish on
+the closed ball of radius `r / 2`, and `A` puts the quadratic model of the swapped pair in the
+form `z ↦ q 0 + c + quadric (A w)`, for `q` the reading at `a` of the pencil quotient of the
+swapped pair, then for `π` the pencil map of
+`(s⁰ - D.criticalPointCorrection k a r c (fun y ↦ (s y).swap), s¹)` the chart
+`D.criticalPointChart k a (r / 4) A` is a Lefschetz chart of `π` at `a` for `J'` and the affine
+chart `affineChart 1`, and `π a` has affine coordinate `q 0 + c` there. -/
+theorem isLefschetzChart_criticalPointCorrection_swap
+    (D : RescaledUnitaryCharts P σ J α (Fin 2) k₀ ρ₀) {k : ℕ} (hk : k₀ ≤ k) {a : M} {r : ℝ}
+    (hr : 0 < r) (hrk : r / 2 < ρ₀ * √k) (c : ℂ) {s : Π y, PowerBundle P k y × PowerBundle P k y}
+    (hs : ∀ z ∈ Metric.closedBall (0 : StdSpace (Fin 2)) (r / 2),
+      D.reading k a (fun y ↦ (s y).2) z ≠ 0)
+    {A : (Fin 2 → ℂ) ≃ₗ[ℂ] (Fin 2 → ℂ)}
+    (hA : ∀ z, D.quotientModel k a (fun y ↦ (s y).swap) c z =
+      D.quotientReading k a (fun y ↦ (s y).swap) 0 + c +
+        LefschetzModel.quadric (A ((complexToRealEuclidean (Fin 2)).symm z)))
+    {J' : SmoothAlmostComplexStructure I M}
+    (hJ' : ∀ z ∈ Metric.ball 0 (r / 4),
+      J'.chartPushforward (D.chart k a).toOpenPartialHomeomorph z =
+        stdComplexStructureCLM (Fin 2)) :
+    IsLefschetzChart J' (pencilMap k fun y ↦
+          ((s y).1 - D.criticalPointCorrection k a r c (fun y ↦ (s y).swap) y, (s y).2)) a
+        (D.criticalPointChart k a (r / 4) A) 1 ∧
+      affineChart 1 (pencilMap k (fun y ↦
+          ((s y).1 - D.criticalPointCorrection k a r c (fun y ↦ (s y).swap) y, (s y).2)) a) 0 =
+        D.quotientReading k a (fun y ↦ (s y).swap) 0 + c := by
+  have hball : Metric.ball (0 : StdSpace (Fin 2)) (r / 4) ⊆ Metric.closedBall 0 (r / 2) :=
+    Metric.ball_subset_closedBall.trans (Metric.closedBall_subset_closedBall (by linarith))
+  -- The swap of the corrected pair is the corrected swapped pair, up to `Prod.swap` reducing on
+  -- a pair.
+  refine D.isLefschetzChart_criticalPointChart hk (by positivity)
+    (t := fun y ↦ ((s y).2, (s y).1 - D.criticalPointCorrection k a r c (fun y ↦ (s y).swap) y))
+    (fun y hy ↦ ⟨pencilMap_mem_affineOpen_one hy, congrFun (affineChart_one_pencilMap (s := fun y ↦
+      ((s y).1 - D.criticalPointCorrection k a r c (fun y ↦ (s y).swap) y, (s y).2)) hy) 0⟩)
+    (fun z hz ↦ hs z (hball hz)) (fun z hz ↦ ?_) hJ'
+  exact (D.quotientReading_sub_criticalPointCorrection_eqOn (s := fun y ↦ (s y).swap) hk a hrk c
+    hs (hball hz)).trans (hA z)
+
+end LefschetzChart
 
 /-- **The error of a model at scale `r`.** Let `0 < r ≤ 1`, `0 ≤ C`, `0 ≤ κ` and `‖z‖ ≤ r`, and
 let `f` be `C²` at `z` with `‖f z‖ ≤ C * (κ * ‖z‖ + ‖z‖ ^ 3)`, `‖df z‖ ≤ C * (κ + ‖z‖ ^ 2)` and
@@ -1179,37 +1391,28 @@ theorem IsAsymptoticallyHolomorphic.exists_norm_flatDbarWith_quotientModel_le
         ‖flatDbarWith (J.chartPushforward (D.chart k y).toOpenPartialHomeomorph)
           (D.quotientModel k y (s k) c) z‖ ≤ C * (k : ℝ) ^ (-1 / 2 : ℝ) * ‖z‖ := by
   obtain ⟨C₁, hC₁⟩ := IsAsymptoticallyHolomorphic.exists_norm_sub_transpose_le D hρ₀ hη hs₀ hs₁
-  obtain ⟨B₀, -, hB₀⟩ :=
-    IsAsymptoticallyHolomorphic.exists_forall_jetNormAt_le D hg hJ hα hρ₀ hs₀ 1 3
-  obtain ⟨B₁, -, hB₁⟩ :=
-    IsAsymptoticallyHolomorphic.exists_forall_jetNormAt_le D hg hJ hα hρ₀ hs₁ 1 3
   have hη4 : 0 < η / 4 := by positivity
-  obtain ⟨R₀, hR₀, hlow⟩ :=
-    IsAsymptoticallyHolomorphic.exists_eventually_half_le_norm_reading D hg hJ hα hρ₀ hη4 hs₀
-  obtain ⟨Cu, hCu⟩ := D.exists_forall_jetNormAt_quotientDelReading_le (half_pos hη4) (max B₀ B₁)
+  obtain ⟨R₀, hR₀, Cu, hCu0, hCu⟩ :=
+    IsAsymptoticallyHolomorphic.exists_eventually_jetNormAt_quotientDelReading_le D hg hJ hα hρ₀
+      hη4 hs₀ hs₁
   set Cb := max (D.bound 1) 0
-  refine ⟨2⁻¹ * (max Cu 0 + 1) * Cb, ?_⟩
-  filter_upwards [hC₁, hB₀, hB₁, hlow, Filter.eventually_ge_atTop k₀,
+  refine ⟨2⁻¹ * (Cu + 1) * Cb, ?_⟩
+  filter_upwards [hC₁, hCu, Filter.eventually_ge_atTop k₀,
     Real.eventually_lt_mul_sqrt 1 hρ₀,
     Real.eventually_mul_rpow_neg_half_lt (2⁻¹ * (Fintype.card ι ^ 2 * C₁)) one_pos]
-    with k hTk hk₀ hk₁ hkl hk hkρ hsm y hy hy₁ c z hz
+    with k hTk hku hk hkρ hsm y hy hy₁ c z hz
   set F := D.quotientHessianForm k y (s k)
   set κ := (k : ℝ) ^ (-1 / 2 : ℝ)
   set u := D.quotientDelReading k y (s k)
   have hz0 : 0 ≤ ‖z‖ := norm_nonneg z
   -- The derivative of `u` at `0` is bounded by its `2`-jet norm, at most `Cu`.
-  have h0 : (0 : StdSpace ι) ∈ Metric.ball 0 1 := Metric.mem_ball_self one_pos
-  obtain ⟨hc₀, -, hj₀, -⟩ := hk₀ y 0 h0
-  obtain ⟨hc₁, -, hj₁, -⟩ := hk₁ y 0 h0
-  have hl0 := hkl y (by linarith) 0 (Metric.mem_ball_self hR₀)
-  have hdu : ‖fderiv ℝ u 0‖ ≤ max Cu 0 :=
-    (norm_fderiv_le_jetNormAt (by norm_num) u 0).trans ((hCu hk y (s k)
-      (Metric.mem_ball_self (by positivity)) (hc₀.of_le (by simp)) (hc₁.of_le (by simp))
-      (hj₀.trans (le_max_left _ _)) (hj₁.trans (le_max_right _ _)) hl0).trans (le_max_left _ _))
+  have hdu : ‖fderiv ℝ u 0‖ ≤ Cu :=
+    (norm_fderiv_le_jetNormAt (by norm_num) u 0).trans
+      (hku y (by linarith) 0 (Metric.mem_ball_self hR₀)).2
   set A := complexLinearPartContinuousLinearMap (stdComplexStructureCLM ι)
     (Complex.smulIEquiv (EuclideanSpace ℂ ι) : EuclideanSpace ℂ ι →L[ℝ] EuclideanSpace ℂ ι)
     (fderiv ℝ u 0)
-  have hAz : ‖A z‖ ≤ max Cu 0 * ‖z‖ :=
+  have hAz : ‖A z‖ ≤ Cu * ‖z‖ :=
     (A.le_opNorm z).trans (mul_le_mul_of_nonneg_right ((norm_complexLinearPartContinuousLinearMap_le
       (fun v ↦ by simp [norm_stdComplexStructure]) (fun w ↦ by simp [norm_smul]) _).trans hdu) hz0)
   -- The symmetrised Hessian at `z` is within `‖z‖` of `A z`.
@@ -1217,7 +1420,7 @@ theorem IsAsymptoticallyHolomorphic.exists_norm_flatDbarWith_quotientModel_le
   have hd' : 2⁻¹ * (Fintype.card ι ^ 2 * (C₁ * κ) * ‖z‖) ≤ ‖z‖ := by
     have := mul_le_mul_of_nonneg_right hsm.le hz0
     linarith
-  have hF : ‖F z‖ ≤ (max Cu 0 + 1) * ‖z‖ := by
+  have hF : ‖F z‖ ≤ (Cu + 1) * ‖z‖ := by
     rw [← norm_stdFrameCoords_of_isComplexLinear
       (D.isComplexLinear_quotientHessianForm k y (s k) z)]
     have := norm_le_norm_add_norm_sub' (stdFrameCoords ι ℂ (F z)) (A z)
@@ -1231,186 +1434,9 @@ theorem IsAsymptoticallyHolomorphic.exists_norm_flatDbarWith_quotientModel_le
   rw [flatDbar_quotientModel, sub_zero, fderiv_quotientModel] at hW
   refine hW.trans ?_
   calc 2⁻¹ * (‖F z‖ * ‖J.chartPushforward (D.chart k y).toOpenPartialHomeomorph z -
-        stdComplexStructureCLM ι‖) ≤ 2⁻¹ * ((max Cu 0 + 1) * ‖z‖ * (Cb * κ)) := by
+        stdComplexStructureCLM ι‖) ≤ 2⁻¹ * ((Cu + 1) * ‖z‖ * (Cb * κ)) := by
         gcongr
-    _ = 2⁻¹ * (max Cu 0 + 1) * Cb * κ * ‖z‖ := by ring
-
-/-! ### `∂̄ < ∂` on the ball of the correction -/
-
-/-- **`∂̄ < ∂` on the critical ball after the correction.** Let `M` be a Hausdorff boundaryless
-manifold with the metric `g(v, w) = σ(v, J w)` of a compatible pair, `α` a connection form,
-`ρ₀ > 0`, and let the pair `s = (s⁰, s¹)` of asymptotically holomorphic sequences be uniformly
-transverse in the sense of `∂` of the pencil quotient with constants `η > 0` and `η' > 0`. There
-are `R > 0` and `c₀ > 0` such that, for every `0 < r ≤ R` and then for `k` large, at every point
-`y` with `η ≤ ‖s k y‖ ≤ 2 * ‖(s k y).1‖` where `∂` of the pencil quotient vanishes, for every
-`c : ℂ` with `‖c‖ ≤ c₀ * r ^ 2` and every `z ≠ 0` with `‖z‖ < r`, the pencil quotient `f` of the
-pair `(s⁰, s¹ - D.criticalPointCorrection k y r c (s k))` satisfies `‖∂̄f‖ < ‖∂f‖` at
-`(D.chart k y).symm z`, for the structure `J`. -/
-theorem norm_dbarFunction_lt_norm_delFunction_of_mem_criticalBall
-    [T2Space M] [I.Boundaryless] [RiemannianBundle (fun x : M ↦ TangentSpace I x)]
-    (hg : ∀ (y : M) (v w : TangentSpace I y), inner ℝ v w = σ.eval₂ y v (J y w))
-    (hJ : σ.Compatible J) (hα : IsCircleConnectionForm α) (hρ₀ : 0 < ρ₀) {η η' : ℝ}
-    (hη : 0 < η) (hη' : 0 < η') {s : ∀ k : ℕ, Π y, PowerBundle P k y × PowerBundle P k y}
-    (hs₀ : D.IsAsymptoticallyHolomorphic (fun k y ↦ (s k y).1))
-    (hs₁ : D.IsAsymptoticallyHolomorphic (fun k y ↦ (s k y).2))
-    (ht : D.IsUniformlyTransverseQuotientDel η η' s) :
-    ∃ R > 0, ∃ c₀ > 0, ∀ r : ℝ, 0 < r → r ≤ R → ∀ᶠ k : ℕ in Filter.atTop, ∀ y : M,
-      η ≤ ‖s k y‖ → ‖s k y‖ ≤ 2 * ‖(s k y).1‖ → J.delFunction (pencilQuotient k (s k)) y = 0 →
-      ∀ c : ℂ, ‖c‖ ≤ c₀ * r ^ 2 → ∀ z ∈ Metric.ball (0 : StdSpace ι) r, z ≠ 0 →
-        ‖J.dbarFunction (pencilQuotient k fun x ↦
-            ((s k x).1, (s k x).2 - D.criticalPointCorrection k y r c (s k) x))
-            ((D.chart k y).symm z)‖ <
-          ‖J.delFunction (pencilQuotient k fun x ↦
-            ((s k x).1, (s k x).2 - D.criticalPointCorrection k y r c (s k) x))
-            ((D.chart k y).symm z)‖ := by
-  obtain ⟨R₁, hR₁, C₁, hC₁⟩ :=
-    hs₀.exists_norm_fderiv_quotientReading_sub_criticalPointCorrection_sub_quotientModel_le
-      D hg hJ hα hρ₀ hη hs₁
-  obtain ⟨Cd, hCd⟩ :=
-    IsAsymptoticallyHolomorphic.exists_norm_flatDbarWith_quotientModel_le D hg hJ hα hρ₀ hη hs₀ hs₁
-  obtain ⟨R₀, hR₀, hlow⟩ := IsAsymptoticallyHolomorphic.exists_eventually_half_le_norm_reading
-    D hg hJ hα hρ₀ (half_pos hη) hs₀
-  set C := max C₁ 1
-  have hC : 0 < C := lt_of_lt_of_le one_pos (le_max_right _ _)
-  set c₀ := η' / (192 * C)
-  have hc₀ : 0 < c₀ := by positivity
-  set R := min (min 1 R₀) (min R₁ c₀)
-  refine ⟨R, lt_min (lt_min one_pos hR₀) (lt_min hR₁ hc₀), c₀, hc₀, fun r hr hrR ↦ ?_⟩
-  obtain ⟨⟨hr1, hrR₀⟩, hrR₁, hrc₀⟩ : (r ≤ 1 ∧ r ≤ R₀) ∧ r ≤ R₁ ∧ r ≤ c₀ :=
-    ⟨le_min_iff.1 (hrR.trans (min_le_left _ _)),
-      le_min_iff.1 (hrR.trans (min_le_right _ _))⟩
-  set Bm := max (D.bound 1) 0
-  filter_upwards [hC₁, hCd, hlow,
-    IsUniformlyTransverseQuotientDel.eventually_mul_norm_le_norm_flatDelWith_quotientModel
-      D hg hρ₀ hη hη' hs₀ hs₁ ht,
-    Filter.eventually_ge_atTop k₀, Real.eventually_lt_mul_sqrt 1 hρ₀,
-    Real.eventually_mul_rpow_neg_half_lt Bm (by norm_num : (0 : ℝ) < 1 / 2),
-    Real.eventually_mul_rpow_neg_half_lt (2 * max Cd 0) (by positivity : 0 < η' / 4),
-    Real.eventually_mul_rpow_neg_half_lt (6 * C) (by positivity : 0 < η' * r / 32)]
-    with k hC₁k hCdk hlowk hdelk hk hkρ hBk hCdκ hCκ y hy hy₁ hdel c hc z hz hz0
-  set s' : Π x, PowerBundle P k x × PowerBundle P k x :=
-    fun x ↦ ((s k x).1, (s k x).2 - D.criticalPointCorrection k y r c (s k) x)
-  set q' := D.quotientReading k y s'
-  set m := D.quotientModel k y (s k) c
-  set J' := J.chartPushforward (D.chart k y).toOpenPartialHomeomorph
-  set κ := (k : ℝ) ^ (-1 / 2 : ℝ)
-  have hκ : 0 ≤ κ := Real.rpow_nonneg (Nat.cast_nonneg k) _
-  have hzr : ‖z‖ < r := mem_ball_zero_iff.1 hz
-  have hz1 : ‖z‖ ≤ 1 := hzr.le.trans hr1
-  have hzpos : 0 < ‖z‖ := norm_pos_iff.2 hz0
-  have hzk : z ∈ Metric.ball (0 : StdSpace ι) (ρ₀ * √k) := mem_ball_zero_iff.2 (hz1.trans_lt hkρ)
-  -- The error `e` of the derivative of `q'` against the model.
-  obtain ⟨hq'd, he⟩ := hC₁k y (by linarith) hy₁ hdel r c hr hrR₁ z hzr
-  set e := ‖fderiv ℝ (q' - m) z‖
-  have hmd : DifferentiableAt ℝ m z :=
-    (D.contDiff_quotientModel (n := 1) k y (s k) c).differentiable one_ne_zero z
-  have hdd : DifferentiableAt ℝ (q' - m) z := hq'd.sub hmd
-  -- On the ball of radius `r / 2`, `q'` is the model, so `e` vanishes there.
-  have hin : ‖z‖ < r / 2 → e = 0 := fun hz2 ↦ by
-    have hne : ∀ w ∈ Metric.closedBall (0 : StdSpace ι) (r / 2),
-        D.reading k y (fun x ↦ (s k x).1) w ≠ 0 := fun w hw ↦ norm_pos_iff.1
-      ((by positivity : 0 < η / 2 / 2).trans_le (hlowk y (by linarith) w
-        (Metric.closedBall_subset_ball (by linarith) hw)))
-    have hEq := D.quotientReading_sub_criticalPointCorrection_eqOn hk y
-      (by linarith : r / 2 < ρ₀ * √k) c hne
-    have hev : q' - m =ᶠ[nhds z] fun _ ↦ 0 :=
-      Filter.eventuallyEq_of_mem (Metric.isOpen_ball.mem_nhds (mem_ball_zero_iff.2 hz2))
-        fun w hw ↦ sub_eq_zero.2 (hEq (Metric.ball_subset_closedBall hw))
-    simp only [e, hev.fderiv_eq, fderiv_const_apply, norm_zero]
-  -- The structure read in the chart is close to `J₀`.
-  have hJ' : ‖J' z - stdComplexStructureCLM ι‖ ≤ 2 := by
-    exact (D.norm_chartPushforward_sub_le_of_norm_le_one hk y hzk hz1).trans
-      (by linarith [hBk] : Bm * κ ≤ 2)
-  have hfac : 1 + 2⁻¹ * ‖J' z - stdComplexStructureCLM ι‖ ≤ 2 := by linarith
-  have he0 : 0 ≤ e := norm_nonneg _
-  -- `∂` and `∂̄` of `q'` against those of the model.
-  have hdec : q' = (q' - m) + m := (sub_add_cancel q' m).symm
-  have hdbar : ‖flatDbarWith J' q' z‖ ≤ ‖flatDbarWith J' m z‖ + 2 * e := by
-    rw [hdec, flatDbarWith_add hdd hmd]
-    refine (norm_add_le _ _).trans ?_
-    have := (norm_flatDbarWith_le J' (q' - m) z).trans (mul_le_mul_of_nonneg_left hfac he0)
-    linarith
-  have hdel' : ‖flatDelWith J' m z‖ - 2 * e ≤ ‖flatDelWith J' q' z‖ := by
-    rw [hdec, flatDelWith_add hdd hmd]
-    have := (norm_flatDelWith_le J' (q' - m) z).trans (mul_le_mul_of_nonneg_left hfac he0)
-    have := norm_sub_norm_le (flatDelWith J' m z) (-flatDelWith J' (q' - m) z)
-    rw [sub_neg_eq_add, norm_neg, add_comm] at this
-    linarith
-  have hm₁ := hCdk y (by linarith) hy₁ c z hz1
-  have hm₂ := hdelk y hy hy₁ hdel c z hz1
-  -- The comparison of the flat operators, with room for the distortion of the chart.
-  have hkey : 2 * ‖flatDbarWith J' q' z‖ < ‖flatDelWith J' q' z‖ := by
-    have hCdz : 2 * (Cd * κ * ‖z‖) < η' / 4 * ‖z‖ := by
-      have h1 : Cd * κ * ‖z‖ ≤ max Cd 0 * κ * ‖z‖ := by gcongr; exact le_max_left _ _
-      nlinarith [hκ]
-    rcases lt_or_ge ‖z‖ (r / 2) with hz2 | hz2
-    · have := hin hz2
-      nlinarith [hκ]
-    · have hc' : ‖c‖ / r ≤ c₀ * r := by
-        rw [div_le_iff₀ hr]
-        linarith
-      have he' : e ≤ C * (κ + r ^ 2 + c₀ * r) := he.trans (by
-        gcongr
-        exact le_max_left _ _)
-      have h6 : 6 * e < η' / 4 * ‖z‖ := by
-        have hCc : C * c₀ = η' / 192 := by
-          simp only [c₀]
-          field_simp
-        have hr2 : C * r ^ 2 ≤ C * (c₀ * r) := by
-          rw [sq]
-          gcongr
-        nlinarith [hκ]
-      nlinarith [hκ]
-  -- The transfer from the chart to `M`.
-  have hread : (fun w ↦ pencilQuotient k s' ((D.chart k y).symm w)) = q' :=
-    funext fun w ↦ (D.quotientReading_eq_pencilQuotient k y s' w).symm
-  set t := Bm * ‖z‖ / √k
-  have htκ : t ≤ Bm * κ := by
-    have hBm : 0 ≤ Bm := le_max_right _ _
-    calc t = Bm * ‖z‖ * κ := by simp only [t, κ, div_eq_mul_inv, Real.inv_sqrt_eq_rpow]
-      _ ≤ Bm * 1 * κ := mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left hz1 hBm) hκ
-      _ = Bm * κ := by ring
-  have ht0 : 0 ≤ t := by positivity
-  have ht1 : t < 1 / 2 := htκ.trans_lt hBk
-  refine D.norm_dbarFunction_chart_symm_lt_norm_delFunction hg hk y hzk (by linarith [ht1]) ?_
-  rw [hread]
-  have hsq : √((1 + t) / (1 - t)) ≤ 2 := by
-    rw [Real.sqrt_le_left (by norm_num), div_le_iff₀ (by linarith)]
-    linarith [ht0, ht1]
-  calc _ ≤ 2 * ‖flatDbarWith J' q' z‖ := by gcongr
-    _ < _ := hkey
-
-/-- **`∂̄ < ∂` on the critical ball after the correction, where the second component
-dominates.** With the hypotheses of
-`RescaledUnitaryCharts.norm_dbarFunction_lt_norm_delFunction_of_mem_criticalBall`,
-there are `R > 0` and `c₀ > 0` such that, for every `0 < r ≤ R` and then for `k` large, at every
-point `y` with `η ≤ ‖s k y‖ ≤ 2 * ‖(s k y).2‖` where `∂` of the pencil quotient of the swapped
-pair vanishes, for every `c : ℂ` with `‖c‖ ≤ c₀ * r ^ 2` and every `z ≠ 0` with `‖z‖ < r`, the
-pencil quotient `f` of the pair `(s¹, s⁰ - D.criticalPointCorrection k y r c s')`, for
-`s' = fun x ↦ (s k x).swap`, satisfies `‖∂̄f‖ < ‖∂f‖` at `(D.chart k y).symm z`. -/
-theorem norm_dbarFunction_lt_norm_delFunction_of_mem_criticalBall_swap
-    [T2Space M] [I.Boundaryless] [RiemannianBundle (fun x : M ↦ TangentSpace I x)]
-    (hg : ∀ (y : M) (v w : TangentSpace I y), inner ℝ v w = σ.eval₂ y v (J y w))
-    (hJ : σ.Compatible J) (hα : IsCircleConnectionForm α) (hρ₀ : 0 < ρ₀) {η η' : ℝ}
-    (hη : 0 < η) (hη' : 0 < η') {s : ∀ k : ℕ, Π y, PowerBundle P k y × PowerBundle P k y}
-    (hs₀ : D.IsAsymptoticallyHolomorphic (fun k y ↦ (s k y).1))
-    (hs₁ : D.IsAsymptoticallyHolomorphic (fun k y ↦ (s k y).2))
-    (ht : D.IsUniformlyTransverseQuotientDel η η' s) :
-    ∃ R > 0, ∃ c₀ > 0, ∀ r : ℝ, 0 < r → r ≤ R → ∀ᶠ k : ℕ in Filter.atTop, ∀ y : M,
-      η ≤ ‖s k y‖ → ‖s k y‖ ≤ 2 * ‖(s k y).2‖ →
-      J.delFunction (pencilQuotient k fun x ↦ (s k x).swap) y = 0 →
-      ∀ c : ℂ, ‖c‖ ≤ c₀ * r ^ 2 → ∀ z ∈ Metric.ball (0 : StdSpace ι) r, z ≠ 0 →
-        ‖J.dbarFunction (pencilQuotient k fun x ↦
-            ((s k x).2, (s k x).1 -
-              D.criticalPointCorrection k y r c (fun x ↦ (s k x).swap) x))
-            ((D.chart k y).symm z)‖ <
-          ‖J.delFunction (pencilQuotient k fun x ↦
-            ((s k x).2, (s k x).1 -
-              D.criticalPointCorrection k y r c (fun x ↦ (s k x).swap) x))
-            ((D.chart k y).symm z)‖ := by
-  simpa only [Prod.norm_swap, Prod.fst_swap, Prod.snd_swap] using
-    D.norm_dbarFunction_lt_norm_delFunction_of_mem_criticalBall hg hJ hα hρ₀ hη hη' hs₁ hs₀
-      (D.isUniformlyTransverseQuotientDel_swap.2 ht) (s := fun k y ↦ (s k y).swap)
+    _ = 2⁻¹ * (Cu + 1) * Cb * κ * ‖z‖ := by ring
 
 end RescaledUnitaryCharts
 

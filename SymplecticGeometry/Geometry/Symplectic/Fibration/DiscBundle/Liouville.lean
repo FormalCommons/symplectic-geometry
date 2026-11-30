@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Symplectic.Fibration.DiscBundle.Basic
+import SymplecticGeometry.Geometry.Symplectic.Manifold.Flat
 import SymplecticGeometry.Geometry.Symplectic.Manifold.Opens
 
 /-!
@@ -230,15 +231,12 @@ theorem interiorEquiv_symm_mpullback_subtypeVal_spherePrimitive (hk : k ≠ 0)
       contMDiff_subtypeVal (mextDerivₗ _ 1 (spherePrimitive k hα)))) (x : U) :
     hnd.interiorEquiv.symm (SmoothForm.mpullback Subtype.val contMDiff_subtypeVal
       (spherePrimitive k hα)) x = sphereLiouvilleField IB k x.val := by
-  rw [SmoothTwoForm.IsNondegenerate.interiorEquiv_symm_apply]
-  refine (hnd.isInvertible_flat x).inverse_apply_eq.2 ?_
-  ext w
-  rw [SmoothForm.degreeOneEquiv_apply_apply_vec, SmoothForm.mpullback_apply_one,
-    Manifold.mfderiv_subtype_val_apply]
+  refine (hnd.interiorEquiv_symm_apply_eq_iff _).2 fun w ↦ ?_
+  rw [SmoothForm.mpullback_apply_one, Manifold.mfderiv_subtype_val_apply]
   have hx := ne_zero_of_nondegenerate_bilinFormAt_mextDerivₗ_spherePrimitive hk hα hcurv
     (SmoothTwoForm.isNondegenerate_mpullback_subtypeVal_iff.1 hnd x x.property)
-  exact (eval₂_mextDerivₗ_spherePrimitive_sphereLiouvilleField hk hα hcurv hx w).symm.trans
-    ((SmoothTwoForm.flat_apply _ _ _ _).trans (SmoothForm.eval₂_mpullback_subtypeVal _ x _ w)).symm
+  exact (SmoothForm.eval₂_mpullback_subtypeVal _ x _ w).trans
+    (eval₂_mextDerivₗ_spherePrimitive_sphereLiouvilleField hk hα hcurv hx w)
 
 end PowerBundle
 

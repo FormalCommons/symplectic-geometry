@@ -23,6 +23,7 @@ import SymplecticGeometry.Topology.VectorBundle.ZeroSet
 import SymplecticGeometry.Topology.VectorBundle.Associated.Pullback
 import SymplecticGeometry.Geometry.Manifold.TubularNeighborhood.RelativePoincare
 import SymplecticGeometry.Geometry.Symplectic.Manifold.SymplecticMap
+import SymplecticGeometry.Geometry.Symplectic.Manifold.Flat
 import SymplecticGeometry.Geometry.Symplectic.Manifold.TwoForm
 
 /-!
@@ -883,14 +884,9 @@ theorem eval₂_correctedLiouvilleField (hα : IsCircleConnectionForm α)
     (u : TangentSpace I x) :
     SmoothBundleForm.eval₂ σ (x : M) (correctedLiouvilleField k α hα hs hσ hh x) u =
       (zeroSetPrimitive α k hα hs).val x ![u] - (show ℝ from mfderiv I 𝓘(ℝ) h x u) := by
-  have hx := congrArg (fun β : SmoothForm I (nonzeroOpens hs) ℝ 1 ↦ β.val x ![u])
-    (hσ.interiorₗ_interiorEquiv_symm (zeroSetPrimitive α k hα hs -
-      mextDerivₗ I 0 (SmoothForm.ofFunction
-        ⟨h ∘ Subtype.val, hh.comp_contMDiff contMDiff_subtypeVal fun x ↦ x.property⟩)))
-  simp only [SmoothTwoForm.coe_interiorₗ, SmoothTwoForm.interior_apply_eq_ofSubsingleton_flat,
-    ContinuousAlternatingMap.ofSubsingleton_apply_apply, Matrix.cons_val_zero,
-    SmoothTwoForm.flat_apply, SmoothForm.eval₂_mpullback_subtypeVal] at hx
-  rw [correctedLiouvilleField_def, hx, AddSubgroupClass.coe_sub, Pi.sub_apply,
+  rw [correctedLiouvilleField_def]
+  refine (SmoothForm.eval₂_mpullback_subtypeVal σ x _ u).symm.trans ?_
+  rw [hσ.eval₂_interiorEquiv_symm, AddSubgroupClass.coe_sub, Pi.sub_apply,
     ContinuousAlternatingMap.sub_apply, mextDerivₗ_zero_apply]
   simp only [mvfderiv_apply_eq_mfderiv_apply]
   congr 1
@@ -937,13 +933,14 @@ theorem correctedLiouvilleField_tubePolarMap (hk : k ≠ 0)
       mfderiv ((IB.prod (𝓡 1)).prod 𝓘(ℝ)) I (tubePolarMap Ψ hs h0) p
         (sphereLiouvilleField IB k p.val) := by
   set q : nonzeroOpens hs := ⟨tubePolarMap Ψ hs h0 p, tubePolarMap_mem_nonzeroOpens hs h0 hp⟩
-  -- Both vectors pair with every tangent vector `u = dg_p w` at `q` in `σ` to `λ'(u)`.
-  refine (hσ.isInvertible_flat q).injective (ContinuousLinearMap.ext fun u ↦ ?_)
+  -- `X' q` is the vector pairing in `σ` with each `u = dg_p w` to `λ'(u)`; so is `dg_p X₀`.
+  rw [correctedLiouvilleField_def]
+  refine (hσ.interiorEquiv_symm_apply_eq_iff _).2 fun u ↦ ?_
   obtain ⟨w, rfl⟩ := surjective_mfderiv_tubePolarMap hk (hα.mpullback_pullbackLift f) hcurv hτ
     hΨ hs h0 hp u
-  refine (SmoothTwoForm.flat_apply _ _ _ _).trans <|
-    Eq.trans ?_ (SmoothTwoForm.flat_apply _ _ _ _).symm
-  refine (SmoothForm.eval₂_mpullback_subtypeVal _ _ _ _).trans <|
+  refine Eq.trans ?_ (hσ.eval₂_interiorEquiv_symm _ q _)
+  rw [← correctedLiouvilleField_def k α hα hs hσ hh]
+  refine Eq.symm <| (SmoothForm.eval₂_mpullback_subtypeVal _ _ _ _).trans <|
     ((eval₂_correctedLiouvilleField hα hs hσ hh q _).trans (hprim w)).trans <|
     Eq.trans ?_ (SmoothForm.eval₂_mpullback_subtypeVal _ _ _ _).symm
   -- In polar coordinates, `σ` is `d λ₀`, which pairs `X₀` with `w` to `λ₀(w)`.
