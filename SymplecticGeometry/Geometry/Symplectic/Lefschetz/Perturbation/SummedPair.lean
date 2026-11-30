@@ -38,6 +38,10 @@ reads of the summed pair `s + ∑ i ∈ S, t i` can be read off one ball at a ti
   (`SymplecticGeometry.RescaledUnitaryCharts.pencilMap_add_sum_basePointCorrection_chart_symm`,
   `SymplecticGeometry.RescaledUnitaryCharts.isLefschetzChart_add_sum_criticalPointCorrection`,
   `SymplecticGeometry.RescaledUnitaryCharts.isLefschetzChart_add_sum_criticalPointCorrection_swap`).
+* Near a corrected base point the pencil map of the summed pair is `y ↦ [φ y]` for a chart `φ`
+  into `ℂ²`, centred at the point and pseudoholomorphic for any almost complex structure that
+  the rescaled chart pushes forward to `J₀`: the chart at a critical point normalized by `g`
+  (`SymplecticGeometry.RescaledUnitaryCharts.exists_chart_add_sum_basePointCorrection`).
 
 ## References
 
@@ -215,6 +219,52 @@ theorem pencilMap_add_sum_basePointCorrection_chart_symm
     rw [hti, Pi.add_apply, Prod.add_def]
   rw [D.pencilMap_add_sum_eqOn s ht hd hi ⟨z, hzr, rfl⟩, he]
   exact D.pencilMap_basePointCorrection_chart_symm hk (x i) hrk s g hg hz hz0
+
+/-- **A holomorphic chart of the summed pair at a corrected base point.** Under the hypotheses
+of `SymplecticGeometry.RescaledUnitaryCharts.pencilMap_add_sum_basePointCorrection_chart_symm`,
+let `0 < ρ ≤ r / 2` and let `J'` be an almost complex structure that `D.chart k (x i)` pushes
+forward to `J₀` on the ball of radius `ρ`. Then there is a chart `φ` of `M` into `ℂ²` with
+`x i` in its source and `φ (x i) = 0`, pseudoholomorphic on its source from `J'` to
+multiplication by `i`, such that the pencil map of `s + ∑ j ∈ S, t j` is `[φ y]` at every point
+`y` of the source where `φ y ≠ 0`. The chart is `D.criticalPointChart k (x i) ρ A`, for `A`
+the action of `g`. -/
+theorem exists_chart_add_sum_basePointCorrection
+    (D : RescaledUnitaryCharts P σ J α (Fin 2) k₀ ρ₀)
+    (hk : k₀ ≤ k) (hrk : r / 2 < ρ₀ * √k)
+    (ht : ∀ i ∈ S, ∀ y ∉ (D.chart k (x i)).symm '' ball 0 r, t i y = 0)
+    (hd : (S : Set κ).PairwiseDisjoint fun i ↦ (D.chart k (x i)).symm '' closedBall 0 r)
+    {i : κ} (hi : i ∈ S)
+    (hti : t i = fun y ↦ (D.basePointCorrection k (x i) r (fun y ↦ (s y).1) y,
+      D.basePointCorrection k (x i) r (fun y ↦ (s y).2) y))
+    (g : GL (Fin 2) ℂ)
+    (hg : ∀ w : Fin 2 → ℂ,
+      g • w = ![modelDel (D.reading k (x i) fun y ↦ (s y).1) 0 (complexToRealEuclidean (Fin 2) w),
+        modelDel (D.reading k (x i) fun y ↦ (s y).2) 0 (complexToRealEuclidean (Fin 2) w)])
+    {ρ : ℝ} (hρ : 0 < ρ) (hρr : ρ ≤ r / 2) {J' : SmoothAlmostComplexStructure I M}
+    (hJ' : ∀ z ∈ ball 0 ρ,
+      J'.chartPushforward (D.chart k (x i)).toOpenPartialHomeomorph z =
+        stdComplexStructureCLM (Fin 2)) :
+    ∃ φ : PartialDiffeomorph I 𝓘(ℝ, Fin 2 → ℂ) M (Fin 2 → ℂ) (⊤ : ℕ∞),
+      x i ∈ φ.source ∧ φ (x i) = 0 ∧
+      (∀ y ∈ φ.source, IsPseudoholomorphicAt J'
+        (SmoothAlmostComplexStructure.ofComplexManifold (Fin 2 → ℂ) (Fin 2 → ℂ)) φ y) ∧
+      ∀ y ∈ φ.source, ∀ hy : φ y ≠ 0, pencilMap k (s + ∑ j ∈ S, t j) y =
+        Projectivization.mk ℂ (φ y) hy := by
+  set A : (Fin 2 → ℂ) ≃ₗ[ℂ] (Fin 2 → ℂ) := DistribMulAction.toLinearEquiv ℂ (Fin 2 → ℂ) g
+  refine ⟨D.criticalPointChart k (x i) ρ A, ?_, ?_, fun y hy ↦ ?_, fun y hy hy0 ↦ ?_⟩
+  · simp [D.mem_source hk, D.apply_self hk, hρ]
+  · simp [D.apply_self hk]
+  · rw [criticalPointChart_source] at hy
+    exact D.isPseudoholomorphicAt_criticalPointChart hy.1 (hJ' _ hy.2)
+  · rw [criticalPointChart_source] at hy
+    have hz0 : D.chart k (x i) y ≠ 0 := fun h ↦ hy0 (by simp [criticalPointChart_apply, h])
+    have h := D.pencilMap_add_sum_basePointCorrection_chart_symm s hk hrk ht hd hi hti g hg
+      (closedBall_subset_closedBall hρr (ball_subset_closedBall hy.2)) hz0
+    have hsymm : (D.chart k (x i)).symm (D.chart k (x i) y) = y := (D.chart k (x i)).left_inv hy.1
+    rw [hsymm, Projectivization.smul_mk] at h
+    rw [h]
+    congr 1
+    simp [A, criticalPointChart_apply]
 
 /-- **The Lefschetz chart of the summed pair at a corrected critical point.** Let each pair
 `t j`, `j ∈ S`, vanish off the image under `(D.chart k (x j)).symm` of the ball of radius `r`,
