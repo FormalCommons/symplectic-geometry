@@ -23,6 +23,7 @@ import SymplecticGeometry.Topology.VectorBundle.ZeroSet
 import SymplecticGeometry.Topology.VectorBundle.Associated.Pullback
 import SymplecticGeometry.Geometry.Manifold.TubularNeighborhood.RelativePoincare
 import SymplecticGeometry.Geometry.Symplectic.Manifold.SymplecticMap
+import SymplecticGeometry.Geometry.Symplectic.Manifold.TwoForm
 
 /-!
 # The primitives along the tube in polar coordinates, Lemma 7, and the corrected Liouville field
@@ -152,7 +153,7 @@ same identity for `X₀`.
 ## References
 
 * [E. Giroux, *Remarks on Donaldson's symplectic submanifolds*][Giroux2017], Section A, Lemma 7
-  and its proof.
+  and its proof, and the proof of Proposition 5.
 -/
 
 public section
@@ -358,20 +359,14 @@ theorem surjective_mfderiv_tubePolarMap (hk : k ≠ 0)
     (h0 : ∀ b, s (Ψ (discBundleZeroSection IB Q k b)) = 0) {p : polarQuotientOpens Ψ hs h0}
     (hp : p.val.2 ≠ 0) :
     Function.Surjective (mfderiv ((IB.prod (𝓡 1)).prod 𝓘(ℝ)) I (tubePolarMap Ψ hs h0) p) := by
-  have hpk := (mem_polarQuotientOpens.1 p.property).1
   -- `d λ₀` is nondegenerate at `p` and is the pull-back of `σ`, so the differential is injective.
-  have hnd : ((mextDerivₗ _ 1 (spherePrimitive k hαQ)).bilinFormAt p.val).Nondegenerate :=
-    nondegenerate_bilinFormAt_mextDerivₗ_spherePrimitive hk hαQ hcurv hp hpk.ne
-      (hτ.nondegenerate_bilinFormAt _)
-  have hpull := mpullback_tubePolarMap_eq_mextDerivₗ_spherePrimitive hk hαQ hcurv hΨ hs h0
-  have hinj : Function.Injective
-      (mfderiv ((IB.prod (𝓡 1)).prod 𝓘(ℝ)) I (tubePolarMap Ψ hs h0) p) := by
-    refine (injective_iff_map_eq_zero _).2 fun v hv ↦ hnd.1 v fun w ↦ ?_
-    have h := SmoothForm.eval₂_mpullback _ (tubePolarMap Ψ hs h0).contMDiff σ p v w
-    rw [hpull] at h
-    simp only [hv] at h
-    exact (SmoothForm.bilinFormAt_apply _ _ _ _).trans <|
-      (SmoothForm.eval₂_mpullback_subtypeVal _ p v w).symm.trans (h.trans (σ.eval₂_zero_left _ _))
+  have hinj := SmoothTwoForm.injective_mfderiv_of_mpullback_apply_eq (ω₁ := σ)
+    ((SmoothTwoForm.nondegenerate_bilinFormAt_mpullback_subtype_val_iff p).2
+      (nondegenerate_bilinFormAt_mextDerivₗ_spherePrimitive hk hαQ hcurv hp
+        (mem_polarQuotientOpens.1 p.property).1.ne (hτ.nondegenerate_bilinFormAt _)))
+    (by
+      rw [← SmoothForm.coe_mpullback _ (tubePolarMap Ψ hs h0).contMDiff,
+        mpullback_tubePolarMap_eq_mextDerivₗ_spherePrimitive hk hαQ hcurv hΨ hs h0])
   -- The two tangent spaces have the same dimension, through the differential of `Ψ`.
   have hdim : Module.finrank ℝ (EB × PowerModel k) = Module.finrank ℝ E :=
     (Ψ.isLocalDiffeomorphAt _ _ _ (mem_polarQuotientOpens.1 p.property).2.1).finrank_eq
