@@ -982,6 +982,8 @@ theorem abs_quotientDelCutQuantity_add_sub_le_jetNorm [I.Boundaryless] [Decidabl
     constructor <;> linarith [D.quotientDelCutQuantity_nonneg hε.le k (s + t) y,
       D.quotientDelCutQuantity_nonneg hε.le k s y, D.quotientDelCutQuantity_le ε k (s + t) y,
       D.quotientDelCutQuantity_le ε k s y]
+  have ht₁ε : D.jetNorm k 2 (fun y ↦ (t y).1) y ≤ ε / 64 := (le_max_left _ _).trans hmε
+  have ht₂ε : D.jetNorm k 2 (fun y ↦ (t y).2) y ≤ ε / 64 := (le_max_right _ _).trans hmε
   have hty : ‖t y‖ ≤ m := D.norm_le_max_jetNorm hk 2 t y
   have hn : |‖(s + t) y‖ - ‖s y‖| ≤ m := by
     rw [Pi.add_apply]
