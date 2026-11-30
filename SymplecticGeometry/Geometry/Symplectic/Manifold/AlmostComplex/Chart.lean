@@ -7,9 +7,13 @@ module
 
 public import Mathlib.Geometry.Manifold.LocalDiffeomorph
 public import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.MFDeriv
+public import SymplecticGeometry.LinearAlgebra.Symplectic.Standard.Basic
+public import TauCeti.Geometry.Manifold.Complex.AlmostComplexStructure
 public import TauCeti.Geometry.Symplectic.Manifold.AlmostComplex.Chart
 public import TauCeti.Geometry.Symplectic.Manifold.AlmostComplex.Pushforward
+public import TauCeti.Geometry.Symplectic.Manifold.JHolomorphic
 public import TauCeti.Geometry.Symplectic.Manifold.TwoForm
+import TauCeti.Geometry.Manifold.MFDeriv.NormedSpace
 
 /-!
 # The chart pushforward of a smooth almost complex structure
@@ -28,7 +32,9 @@ smooth on the target of `ψ` when `M` has no boundary. Tau Ceti's
 `PartialDiffeomorph.pushforwardAt`, the pushforward at a point of the target as an almost complex
 structure on `G`, then depends continuously on the point in the operator norm; and if `ψ` pulls a
 symplectic form `σ₀` on `G` back to a two-form compatible with `J`, then `σ₀` is compatible with
-it.
+it. Finally, a chart into `StdSpace ι` that pushes `J` forward to the standard structure `J₀`
+at the image of a point, read in `ι → ℂ` through `complexToRealEuclidean`, is pseudoholomorphic
+at that point into `ι → ℂ` with multiplication by `i`.
 
 ## Main declarations
 
@@ -65,11 +71,13 @@ it.
   form `σ₀` back to a form compatible with `J` makes `σ₀` compatible with the pushforward of `J`
   at every point of its target. It is a corollary of Tau Ceti's
   `PartialDiffeomorph.compatible_pushforwardAt`, applied to the constant form `σ₀.constSmooth`.
+* `SymplecticGeometry.isPseudoholomorphicAt_complexToRealEuclidean_symm_comp`: a chart into
+  `StdSpace ι` pushing `J` forward to `J₀` at `ψ y`, read in `ι → ℂ`, is pseudoholomorphic at `y`.
 
 ## References
 
 * [D. McDuff and D. Salamon, *Introduction to Symplectic Topology*][McDuffSalamon2017],
-  Section 4.2.
+  Sections 4.2 and 7.4.
 -/
 
 public section
@@ -268,5 +276,39 @@ theorem continuous_toContinuousLinearMap_pushforwardAt [I.Boundaryless] [FiniteD
       (toContinuousLinearMap_pushforwardAt ψ J p.property).symm
 
 end PartialDiffeomorph
+
+/-! ### Charts that carry `J` to the standard structure -/
+
+namespace SymplecticGeometry
+
+open TauCeti
+
+variable {E H M ι : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [TopologicalSpace H]
+  {I : ModelWithCorners ℝ E H} [TopologicalSpace M] [ChartedSpace H M] [IsManifold I ∞ M]
+  [Fintype ι]
+
+/-- Let `ψ` be a smooth chart from `M` into `StdSpace ι` and `y` a point of its source at which
+`ψ` pushes `J` forward to the standard complex structure `J₀`. Then `ψ`, followed by the
+identification `(complexToRealEuclidean ι).symm` of `StdSpace ι` with `ι → ℂ`, is
+pseudoholomorphic at `y` from `J` to multiplication by `i` on `ι → ℂ`. -/
+theorem isPseudoholomorphicAt_complexToRealEuclidean_symm_comp
+    (J : SmoothAlmostComplexStructure I M)
+    (ψ : PartialDiffeomorph I 𝓘(ℝ, StdSpace ι) M (StdSpace ι) ∞) {y : M} (hy : y ∈ ψ.source)
+    (hJ : J.chartPushforward ψ.toOpenPartialHomeomorph (ψ y) = stdComplexStructureCLM ι) :
+    IsPseudoholomorphicAt J (SmoothAlmostComplexStructure.ofComplexManifold (ι → ℂ) (ι → ℂ))
+      ((complexToRealEuclidean ι).symm ∘ ψ) y := by
+  have hψ : MDifferentiableAt I 𝓘(ℝ, StdSpace ι) ψ y := ψ.mdifferentiableAt (by simp) hy
+  have he : DifferentiableAt ℝ (complexToRealEuclidean ι).symm (ψ y) :=
+    (complexToRealEuclidean ι).symm.differentiableAt
+  refine isPseudoholomorphicAt_iff_mfderiv.2 ⟨he.mdifferentiableAt.comp y hψ, fun v ↦ ?_⟩
+  refine Eq.trans ?_
+    (SmoothAlmostComplexStructure.ofComplexManifold_apply (E := ι → ℂ) _ _).symm
+  rw [← mvfderiv_apply_eq_mfderiv_apply, ← mvfderiv_apply_eq_mfderiv_apply,
+    mvfderiv_comp_apply_of_differentiableAt he hψ, mvfderiv_comp_apply_of_differentiableAt he hψ,
+    ContinuousLinearEquiv.fderiv, ← J.chartPushforward_apply_mvfderiv ψ hy, hJ,
+    stdComplexStructureCLM_apply]
+  exact complexToRealEuclidean_symm_stdComplexStructure _
+
+end SymplecticGeometry
 
 end
