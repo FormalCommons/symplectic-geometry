@@ -66,6 +66,8 @@ Tau Ceti's `PartialDiffeomorph.inner_fderiv_comp_symm`, with `B` in place of the
   readings in such a chart agree near `e p` agree near `p`.
 * `PartialDiffeomorph.mvfderiv_apply_mfderiv_symm_apply`: for `Φ` into a normed space and `w` in
   its target, `dΦ_{Φ⁻¹ w} ∘ d(Φ⁻¹)_w` is the identity, with `dΦ` read as a map into the space.
+* `PartialDiffeomorph.mfderiv_symm_apply_mvfderiv_apply`: for `Φ` into a normed space and `x` in
+  its source, `d(Φ⁻¹)_{Φ x} ∘ dΦ_x` is the identity, with `dΦ` read as a map into the space.
 * `PartialDiffeomorph.fderiv_comp_symm`: for a partial diffeomorphism `Φ` from `M` into a normed
   space, `n ≠ 0`, and any `g` from `M` into a normed space, the derivative of `g ∘ Φ.symm` is the
   differential of `g` composed with that of `Φ.symm`.
@@ -76,6 +78,9 @@ Tau Ceti's `PartialDiffeomorph.inner_fderiv_comp_symm`, with `B` in place of the
 * `OpenPartialHomeomorph.mvfderiv_apply_mfderiv_symm_apply_of_mem_maximalAtlas`: for a chart `e`
   of the `C^1` maximal atlas of a manifold modelled on `E` and `z` in its target,
   `de_{e⁻¹ z} ∘ d(e⁻¹)_z` is the identity, with `de` read as a map into `E`.
+* `OpenPartialHomeomorph.mfderiv_symm_apply_mvfderiv_apply_of_mem_maximalAtlas`: for such a chart
+  `e` and `z` in its target, `d(e⁻¹)_z ∘ de_{e⁻¹ z}` is the identity, with `de` read as a map
+  into `E`.
 * `PartialDiffeomorph.mvfderiv_apply_eq_fderiv_comp_symm`: for a partial diffeomorphism `Φ` into a
   normed space and any `f` into a normed space, `df_x v` is the derivative of `f ∘ Φ.symm` at
   `Φ x` on `dΦ_x v`.
@@ -175,6 +180,15 @@ theorem mvfderiv_apply_mfderiv_symm_apply (Φ : PartialDiffeomorph I 𝓘(𝕜, 
   rw [mvfderiv_apply_eq_mfderiv_apply]
   exact Φ.mfderiv_apply_mfderiv_symm_apply hn hw u
 
+/-- For a partial diffeomorphism `Φ` of nonzero regularity from `M` into a normed space `F` and a
+point `x` of its source, the differential of `Φ.symm` at `Φ x` undoes the differential of `Φ` at
+`x`, read as a map into `F`. -/
+theorem mfderiv_symm_apply_mvfderiv_apply (Φ : PartialDiffeomorph I 𝓘(𝕜, F) M F n) (hn : n ≠ 0)
+    {x : M} (hx : x ∈ Φ.source) (v : TangentSpace I x) :
+    mfderiv 𝓘(𝕜, F) I Φ.symm (Φ x) (mvfderiv I Φ x v) = v := by
+  rw [mvfderiv_apply_eq_mfderiv_apply]
+  exact Φ.mfderiv_symm_apply_mfderiv_apply hn hx v
+
 /-- **The derivative of a map read through a partial diffeomorphism.** For a partial
 diffeomorphism `Φ` from `M` into a normed space `F`, of nonzero regularity, and `w` in its target,
 the derivative of `g ∘ Φ.symm` at `w` is the differential of `g` at `Φ.symm w` composed with that
@@ -207,8 +221,7 @@ of `f` at `x` on a tangent vector `v` is the derivative of `f ∘ Φ.symm` at `�
 theorem mvfderiv_apply_eq_fderiv_comp_symm (Φ : PartialDiffeomorph I 𝓘(𝕜, F) M F n)
     (hn : n ≠ 0) {x : M} (hx : x ∈ Φ.source) (f : M → G) (v : TangentSpace I x) :
     mvfderiv I f x v = fderiv 𝕜 (f ∘ Φ.symm) (Φ x) (mvfderiv I Φ x v) := by
-  rw [Φ.fderiv_comp_symm_apply hn f (Φ.map_source hx), mvfderiv_apply_eq_mfderiv_apply Φ,
-    Φ.mfderiv_symm_apply_mfderiv_apply hn hx]
+  rw [Φ.fderiv_comp_symm_apply hn f (Φ.map_source hx), Φ.mfderiv_symm_apply_mvfderiv_apply hn hx]
   -- `Φ.left_inv hx` does not rewrite here, since `v` lives in the tangent space at `x`.
   generalize hy : Φ.symm (Φ x) = y
   obtain rfl : y = x := hy ▸ Φ.left_inv hx
@@ -279,6 +292,16 @@ theorem _root_.OpenPartialHomeomorph.mvfderiv_apply_mfderiv_symm_apply_of_mem_ma
     mvfderiv 𝓘(𝕜, E) e (e.symm z) (mfderiv 𝓘(𝕜, E) 𝓘(𝕜, E) e.symm z u) = u := by
   rw [mvfderiv_apply_eq_mfderiv_apply]
   exact e.mfderiv_apply_mfderiv_symm_apply_of_mem_maximalAtlas he hz u
+
+/-- For a chart `e` of the `C^1` maximal atlas of a manifold modelled on `E` and a point `z` of its
+target, the differential of `e.symm` at `z` undoes the differential of `e` at `e.symm z`, read as
+a map into `E`. -/
+theorem _root_.OpenPartialHomeomorph.mfderiv_symm_apply_mvfderiv_apply_of_mem_maximalAtlas
+    {e : OpenPartialHomeomorph M' E} (he : e ∈ IsManifold.maximalAtlas 𝓘(𝕜, E) 1 M') {z : E}
+    (hz : z ∈ e.target) (v : TangentSpace 𝓘(𝕜, E) (e.symm z)) :
+    mfderiv 𝓘(𝕜, E) 𝓘(𝕜, E) e.symm z (mvfderiv 𝓘(𝕜, E) e (e.symm z) v) = v := by
+  rw [mvfderiv_apply_eq_mfderiv_apply]
+  exact e.mfderiv_symm_apply_mfderiv_apply_of_mem_maximalAtlas he hz v
 
 end ChartComp
 

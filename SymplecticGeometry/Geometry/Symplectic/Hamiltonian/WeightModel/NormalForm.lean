@@ -318,9 +318,9 @@ private theorem exists_weightChart_fundamentalVectorField_of_boundaryless [I'.Bo
     -- Tau Ceti's chart sends `ξ_M` to the generator; `chart'` is that chart followed by
     -- `A⁻¹`, and `Φ` is the inverse of `chart'`. As in the moment map step below, `ξ` is
     -- read in the model space `E`.
-    have h := chart'.mfderiv_symm_apply_mfderiv_apply (by simp)
+    have h := chart'.mfderiv_symm_apply_mvfderiv_apply (by simp)
       (by simpa [chart'] using hΦsrc hz) (fundamentalVectorField (I := I) (G := G) I' ξ (Φ z))
-    rw [← mvfderiv_apply_eq_mfderiv_apply (f := chart'), hderiv (Φ z),
+    rw [hderiv (Φ z),
       ContinuousLinearMap.comp_apply, mvfderiv_apply_eq_mfderiv_apply, hvf _ (hΦsrc hz) ξ,
       weightInfinitesimalAction_apply, hchartΦ hz,
       show chart' (Φ z) = z from chart'.right_inv hz] at h

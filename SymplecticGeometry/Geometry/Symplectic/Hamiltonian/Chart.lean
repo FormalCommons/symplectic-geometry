@@ -121,8 +121,8 @@ theorem flatInChart_mvfderiv_mvfderiv (he : e ∈ IsManifold.maximalAtlas 𝓘(�
     (hz : z ∈ e.target) (v w : TangentSpace 𝓘(ℝ, E) (e.symm z)) :
     σ.flatInChart e z (mvfderiv 𝓘(ℝ, E) e (e.symm z) v)
         (mvfderiv 𝓘(ℝ, E) e (e.symm z) w) = SmoothBundleForm.eval₂ σ (e.symm z) v w := by
-  have h := e.mfderiv_symm_apply_mfderiv_apply_of_mem_maximalAtlas he hz
-  rw [flatInChart_apply, mvfderiv_apply_eq_mfderiv_apply, mvfderiv_apply_eq_mfderiv_apply]
+  have h := e.mfderiv_symm_apply_mvfderiv_apply_of_mem_maximalAtlas he hz
+  rw [flatInChart_apply]
   exact congrArg₂ _ (h v) (h w)
 
 section FiniteDimensional
