@@ -129,7 +129,7 @@ theorem pullbackContinuousLinearEquiv_alongMap_powerConnection_mpullback_pullbac
   have hτ : (fun x ↦ ManifoldTotalSpace.homeomorph Circle P ⟨x, τ x⟩) =
       manifoldLocalSection Circle P (f (h z)) :=
     funext fun x ↦ (PrincipalBundle.manifoldLocalSection_def Circle P (f (h z)) x).symm
-  have hτf := manifoldLocalSection_pullback (G := Circle) (P := P) (HB' := HB') f (h z)
+  have hτf := manifoldLocalSection_pullback (G := Circle) (P := P) f (h z)
   set g := sectionCoord ℝ (F := PowerModel k) ((f : B' → B) ∘ h) u (f (h z))
   set c : ℂ := Complex.I * k * (TauCeti.mpullback IB (IB.prod (𝓡 1))
     (manifoldLocalSection Circle P (f (h z))) α.val (f (h z))

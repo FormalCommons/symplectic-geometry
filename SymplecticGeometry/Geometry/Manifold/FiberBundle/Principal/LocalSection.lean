@@ -81,9 +81,8 @@ variable {G P} in
 /-- Near `b`, the preferred local section at `b` of the pull-back `f *ᵖ P` along a continuous map
 `f`, in the charted total space, takes at `y` the value at `f y` of the preferred local section of
 `P` at `f b` (`TauCeti.PrincipalBundle.localSection_pullback`). -/
-theorem manifoldLocalSection_pullback {B' HB' : Type*} [TopologicalSpace B'] [TopologicalSpace HB']
-    [ChartedSpace HB' B'] {K : Type*} [FunLike K B' B] [ContinuousMapClass K B' B] (f : K)
-    (b : B') :
+theorem manifoldLocalSection_pullback {B' : Type*} [TopologicalSpace B'] {K : Type*}
+    [FunLike K B' B] [ContinuousMapClass K B' B] (f : K) (b : B') :
     manifoldLocalSection G ((f : B' → B) *ᵖ P) b =ᶠ[𝓝 b] fun y ↦
       ManifoldTotalSpace.homeomorph G ((f : B' → B) *ᵖ P)
         ⟨y, (localSection G P (f b) (f y) : ((f : B' → B) *ᵖ P) y)⟩ := by
