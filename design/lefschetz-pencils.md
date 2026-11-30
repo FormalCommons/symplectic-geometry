@@ -1028,9 +1028,9 @@ two sets `Δ` of 6g for `s₀` and its swap, finite (6g), with points at
 all the balls are disjoint. The constants `c_a`, `|c_a| ≤ δ`, are chosen one
 point after another (`Finset.induction`): each must avoid finitely many
 values, those that would send the critical value to `[1:0]`, `[0:1]` or an
-earlier one. Away from the balls the pair is `s₀`, and `‖∂̄f‖ < ‖∂f‖` there:
-where `‖s₀‖ < η` by 7a's pointwise lemma, elsewhere by the fourth item of
-6g with `κ = 1` and `ρ` below the inner radius. So the critical points of the
+earlier one. Away from the balls the pair is `s₀`, and `‖∂̄f‖ < ‖∂f‖` there,
+by the fourth item of 6g with `κ = 1` and `ρ` below the inner radius, for
+`s₀` and for its swap. So the critical points of the
 new pencil map are exactly the centres `a`, one per fibre.
 
 ```lean
