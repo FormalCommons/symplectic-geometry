@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import Mathlib.Geometry.Manifold.MFDeriv.Basic
+import SymplecticGeometry.Geometry.Manifold.MFDeriv.Basic
 
 /-!
 # Kernels of differentials under a map that covers another
@@ -45,11 +46,11 @@ theorem Filter.EventuallyEq.map_ker_mfderiv {p : P → M} {q : Q → N} {Φ : P 
     (hΦs : Function.Surjective (mfderiv K L Φ y)) :
     (mfderiv K I p y).ker.map (mfderiv K L Φ y).toLinearMap =
       (mfderiv L J q (Φ y)).ker := by
-  have h := (mfderiv_comp y hq hΦ).symm.trans <|
-    (hcomm.mfderiv_eq (I := K) (I' := J)).trans (mfderiv_comp y hψ hp)
   rw [← Submodule.map_comap_eq_of_surjective hΦs (mfderiv L J q (Φ y)).ker]
   congr 1
   ext v
-  simpa [← map_eq_zero_iff _ hψi] using congr($h v = 0).symm
+  have h := (mfderiv_comp_apply y hq hΦ v).symm.trans <|
+    (hcomm.mfderiv_apply_eq v).trans (mfderiv_comp_apply y hψ hp v)
+  simpa [← map_eq_zero_iff _ hψi] using congr($h = 0).symm
 
 end

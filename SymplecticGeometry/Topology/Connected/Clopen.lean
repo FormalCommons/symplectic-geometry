@@ -32,6 +32,10 @@ with boundary, this shows that the interior of a connected manifold is connected
   it has only one.
 * `IsPreconnected.sdiff_of_forall_exists_mem_nhds`: the same inside a preconnected set `U`, with
   the neighbourhoods taken inside `U`.
+* `IsPreconnected.exists_mem_sdiff_inter_nonempty`: in a finite family of closed sets with
+  preconnected union, if a subfamily has nonempty union and some member outside it is nonempty,
+  then some member outside it meets that union. This is a one-step form of Tau Ceti's
+  `IsPreconnected.transGen_of_iUnion_of_isClosed`, and is proved the same way.
 * `IsPreconnected.of_isOpen_of_union_eq_univ`: in a preconnected space covered by open sets `s`
   and `t` that meet in a nonempty preconnected set, `s` is preconnected.
 * `IsPathConnected.of_isOpen_of_union_eq_univ`: the same for path connectedness, in a locally
@@ -268,6 +272,25 @@ theorem IsPreconnected.sdiff_of_forall_exists_mem_nhds {U A : Set X} (hUc : IsPr
     rw [hcl hPU, hcl hQU]
     exact fun y hy ↦ hPQcl hy
 
+
+/-- Let a finite family `P` of closed sets have preconnected union, and let `Q ⊆ P` be a
+subfamily with nonempty union. If some member of `P \ Q` is nonempty, then some member of
+`P \ Q` meets the union of `Q`. -/
+theorem IsPreconnected.exists_mem_sdiff_inter_nonempty [DecidableEq (Set X)]
+    {P Q : Finset (Set X)} (hQ : Q ⊆ P) (hcl : ∀ C ∈ P, IsClosed C)
+    (hP : IsPreconnected (⋃₀ (P : Set (Set X)))) (hQn : (⋃₀ (Q : Set (Set X))).Nonempty)
+    {C₁ : Set X} (hC₁ : C₁ ∈ P \ Q) (hC₁n : C₁.Nonempty) :
+    ∃ C ∈ P \ Q, (⋃₀ (Q : Set (Set X)) ∩ C).Nonempty := by
+  have hcl' {R : Finset (Set X)} (hR : R ⊆ P) : IsClosed (⋃₀ (R : Set (Set X))) :=
+    R.finite_toSet.isClosed_sUnion fun C hC ↦ hcl C (hR hC)
+  -- The unions of `Q` and of `P \ Q` are closed, cover the union of `P`, and both meet it.
+  obtain ⟨x, -, hxQ, C, hC, hxC⟩ := isPreconnected_closed_iff.1 hP _ _ (hcl' hQ)
+    (hcl' Finset.sdiff_subset)
+    (fun y ⟨D, hD, hyD⟩ ↦ (em (D ∈ Q)).elim (fun h ↦ Or.inl ⟨D, h, hyD⟩)
+      fun h ↦ Or.inr ⟨D, by simpa [hD] using h, hyD⟩)
+    (hQn.mono fun y hy ↦ ⟨sUnion_mono (by exact_mod_cast hQ) hy, hy⟩)
+    (hC₁n.mono fun y hy ↦ ⟨⟨C₁, (Finset.mem_sdiff.1 hC₁).1, hy⟩, C₁, hC₁, hy⟩)
+  exact ⟨C, hC, x, hxQ, hxC⟩
 
 /-- In a preconnected space covered by two open sets `s` and `t` whose intersection is
 preconnected and nonempty, `s` is preconnected. A piece of a separation of `s` that misses
