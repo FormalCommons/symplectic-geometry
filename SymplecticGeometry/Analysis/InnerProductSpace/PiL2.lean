@@ -296,13 +296,13 @@ noncomputable def prodEquivPiLp :
     (LinearIsometryEquiv.piLpCurry 𝕜 2 fun _ _ ↦ 𝕜)
 
 @[simp]
-theorem prodEquivPiLp_apply (w : EuclideanSpace 𝕜 (κ × ι)) (i : κ) (j : ι) :
-    prodEquivPiLp 𝕜 κ ι w i j = w (i, j) :=
+theorem prodEquivPiLp_apply (w : EuclideanSpace 𝕜 (κ × ι)) :
+    prodEquivPiLp 𝕜 κ ι w = WithLp.toLp 2 fun i ↦ WithLp.toLp 2 fun j ↦ w (i, j) :=
   (rfl)
 
 @[simp]
-theorem prodEquivPiLp_symm_apply (f : PiLp 2 (fun _ : κ ↦ EuclideanSpace 𝕜 ι)) (p : κ × ι) :
-    (prodEquivPiLp 𝕜 κ ι).symm f p = f p.1 p.2 :=
+theorem prodEquivPiLp_symm_apply (f : PiLp 2 (fun _ : κ ↦ EuclideanSpace 𝕜 ι)) :
+    (prodEquivPiLp 𝕜 κ ι).symm f = WithLp.toLp 2 fun p ↦ f p.1 p.2 :=
   (rfl)
 
 /-- The **row** `i` of a point of `EuclideanSpace 𝕜 (κ × ι)`: the continuous linear map
@@ -317,7 +317,7 @@ theorem row_def (i : κ) (w : EuclideanSpace 𝕜 (κ × ι)) :
 
 @[simp]
 theorem row_apply (i : κ) (w : EuclideanSpace 𝕜 (κ × ι)) (j : ι) : row 𝕜 i w j = w (i, j) := by
-  rw [row_def, prodEquivPiLp_apply]
+  rw [row_def, prodEquivPiLp_apply, PiLp.toLp_apply, PiLp.toLp_apply]
 
 /-- Each row of a point `w` of `EuclideanSpace 𝕜 (κ × ι)` has norm at most that of `w`. -/
 theorem norm_row_apply_le (i : κ) (w : EuclideanSpace 𝕜 (κ × ι)) : ‖row 𝕜 i w‖ ≤ ‖w‖ := by
