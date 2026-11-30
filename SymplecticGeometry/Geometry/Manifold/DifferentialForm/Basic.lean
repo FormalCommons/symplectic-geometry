@@ -14,10 +14,6 @@ public import TauCeti.Geometry.Manifold.DifferentialForm.Basic
 
 Facts about Tau Ceti's rough forms `TauCeti.RoughForm` that Tau Ceti does not state.
 
-A rough form cast along an equality of degrees `p = q` by `LinearEquiv.cast` evaluates as the
-original form on the reindexed vectors (`TauCeti.RoughForm.cast_apply`), as Tau Ceti's
-`TauCeti.SmoothForm.cast_apply` says for smooth forms.
-
 A rough `k`-form `φ` on `M` with values in `F` is a section of the bundle of continuous
 alternating maps on the tangent spaces. If that section is differentiable at `x`, then
 evaluating `φ` on `k` vector fields that are differentiable at `x` gives an `F`-valued function
@@ -32,7 +28,6 @@ scalar multiplication.
 
 ## Main results
 
-* `TauCeti.RoughForm.cast_apply`: evaluation of a rough form cast along an equality of degrees.
 * `TauCeti.RoughForm.mdifferentiableAt_apply_vectorField`: a rough form differentiable at `x`,
   evaluated on vector fields differentiable at `x`, is differentiable at `x`.
 * `TauCeti.RoughForm.mdifferentiableAt_apply_one`: the same for a one-form on one vector field,
@@ -49,25 +44,6 @@ open Bundle
 open scoped Manifold
 
 namespace TauCeti.RoughForm
-
-section Cast
-
-variable {E H M V : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [TopologicalSpace H]
-  {I : ModelWithCorners ℝ E H} [TopologicalSpace M] [ChartedSpace H M]
-  [AddCommGroup V] [Module ℝ V] [TopologicalSpace V] [IsTopologicalAddGroup V]
-  [ContinuousConstSMul ℝ V]
-
-/-- A rough form cast along an equality of degrees `p = q` takes on `w` the value of the
-original form on `w` reindexed along `Fin.cast h`, as `TauCeti.SmoothForm.cast_apply` says for
-smooth forms. -/
-theorem cast_apply {p q : ℕ} (h : p = q) (α : RoughForm I M V p) (x : M)
-    (w : Fin q → TangentSpace I x) :
-    LinearEquiv.cast (R := ℝ) (M := fun k ↦ RoughForm I M V k) h α x w =
-      α x (w ∘ Fin.cast h) := by
-  subst h
-  simp only [LinearEquiv.cast_apply, cast_eq, Function.comp_def, Fin.cast_eq_self]
-
-end Cast
 
 section OfFunction
 

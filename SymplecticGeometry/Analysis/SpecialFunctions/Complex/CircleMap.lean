@@ -10,6 +10,7 @@ public import Mathlib.Topology.Path
 
 public import TauCeti.Topology.Homotopy.AddCircle
 
+import Mathlib.MeasureTheory.Integral.CircleIntegral
 import TauCeti.Analysis.SpecialFunctions.Complex.CircleMap
 
 /-!
@@ -48,7 +49,7 @@ angle `θ`: the loop `t ↦ circleMap z₀ r (θ + 2πt)` based at `circleMap z�
 noncomputable def circlePath (z₀ : ℂ) (r θ : ℝ) :
     Path (circleMap z₀ r θ) (circleMap z₀ r θ) :=
   (periodic_circleMap z₀ r).loop
-    ((TauCeti.continuous_circleMap_uncurry z₀).comp (f := fun θ : ℝ ↦ (r, θ)) (by fun_prop)) θ
+    (continuous_circleMap z₀ r) θ
 
 /-- `circlePath z₀ r θ` is the loop that `Function.Periodic.loop` builds from the `2π`-periodic
 curve `circleMap z₀ r` at the angle `θ`, for any proof `hγ` that `circleMap z₀ r` is
@@ -61,7 +62,7 @@ theorem circlePath_def (z₀ : ℂ) (r θ : ℝ) (hγ : Continuous (circleMap z�
 theorem circlePath_apply (z₀ : ℂ) (r θ : ℝ) (t : unitInterval) :
     circlePath z₀ r θ t = circleMap z₀ r (θ + 2 * π * t) := by
   simp [circlePath_def z₀ r θ
-    ((TauCeti.continuous_circleMap_uncurry z₀).comp (f := fun θ : ℝ ↦ (r, θ)) (by fun_prop)),
+    (continuous_circleMap z₀ r),
     mul_comm]
 
 /-- Between the angles `0` and `π`, a circle of radius `r ≥ 0` lies on or above its centre. -/

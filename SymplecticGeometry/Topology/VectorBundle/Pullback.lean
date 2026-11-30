@@ -37,12 +37,7 @@ for `W = V`. Its form near a point,
 `Bundle.Pullback.eventually_inCoordinates_pullback_eq`, a private step of
 `Bundle.Pullback.contMDiff_homEquiv`, for bilinear forms.
 
-`Bundle.Trivialization.linearMapAt_pullback` says that a pulled-back linear trivialization reads
-a vector over `x` as the original one reads it over `f x`: the `linearMapAt` form of Tau Ceti's
-`Bundle.Trivialization.linearEquivAt_pullback`. `Bundle.Trivialization.coordChangeL_pullback` says
-that the linear coordinate change of two pulled-back linear trivializations over `x` is that of
-the original ones over `f x`: the linear form of Tau Ceti's
-`Bundle.Trivialization.coordChange_pullback`. `VectorBundle.continuousLinearEquivAt_pullback`
+`VectorBundle.continuousLinearEquivAt_pullback`
 says that the preferred chart of `f *ᵖ E` at `x` is that of `E` at `f x`: the form for preferred
 charts of Tau Ceti's `Bundle.Trivialization.continuousLinearEquivAt_pullback`.
 
@@ -170,51 +165,6 @@ theorem eventually_inCoordinates_pullback_bilinear (f : K) (x₀ : X) :
 end ContinuousLinearMap
 
 end Coordinates
-
-namespace Bundle.Trivialization
-
-variable {𝕜 B B' F : Type*} [NontriviallyNormedField 𝕜] [TopologicalSpace B] [TopologicalSpace B']
-  [NormedAddCommGroup F] [NormedSpace 𝕜 F] {E : B → Type*} [∀ b, AddCommGroup (E b)]
-  [∀ b, Module 𝕜 (E b)] [TopologicalSpace (TotalSpace F E)]
-  {K : Type*} [FunLike K B' B] [ContinuousMapClass K B' B]
-
-/-- A pulled-back linear trivialization reads a vector of the fibre over `x` as the original
-trivialization reads it over `f x`. This is the counterpart for `linearMapAt` of Tau Ceti's
-`Bundle.Trivialization.linearEquivAt_pullback`. -/
-@[simp]
-theorem linearMapAt_pullback (e : Trivialization F (π F E)) [e.IsLinear 𝕜] (f : K) (x : B')
-    (v : ((f : B' → B) *ᵖ E) x) : (e.pullback f).linearMapAt 𝕜 x v = e.linearMapAt 𝕜 (f x) v := by
-  rw [linearMapAt_apply (e.pullback f), linearMapAt_apply e (b := f x) (y := (v : E (f x)))]
-  -- `x ∈ f ⁻¹' e.baseSet` is `f x ∈ e.baseSet` and `Pullback.lift f ⟨x, v⟩` is `⟨f x, v⟩`, by
-  -- definition; the fibre types differ by the synonym `*ᵖ`, so `simp` does not rewrite them.
-  rfl
-
-end Bundle.Trivialization
-
-namespace Bundle.Trivialization
-
-variable {𝕜 B B' F : Type*} [NontriviallyNormedField 𝕜] [TopologicalSpace B] [TopologicalSpace B']
-  [NormedAddCommGroup F] [NormedSpace 𝕜 F] {E : B → Type*} [∀ b, AddCommMonoid (E b)]
-  [∀ b, Module 𝕜 (E b)] [TopologicalSpace (TotalSpace F E)]
-  {K : Type*} [FunLike K B' B] [ContinuousMapClass K B' B]
-
-/-- The linear coordinate change of the pull-backs along `f` of two linear trivializations `e`
-and `e'` over `x` is that of `e` and `e'` over `f x`. -/
-theorem coordChangeL_pullback (e e' : Trivialization F (π F E)) [e.IsLinear 𝕜] [e'.IsLinear 𝕜]
-    (f : K) (x : B') :
-    (e.pullback f).coordChangeL 𝕜 (e'.pullback f) x = e.coordChangeL 𝕜 e' (f x) := by
-  by_cases hx : f x ∈ e.baseSet ∩ e'.baseSet
-  · refine ContinuousLinearEquiv.ext (funext fun v ↦ ?_)
-    -- The base sets of the pull-backs are the preimages `f ⁻¹' e.baseSet` and
-    -- `f ⁻¹' e'.baseSet`, so `hx` is also the membership of `x` in both of them.
-    rw [coordChangeL_apply (e.pullback f) (e'.pullback f) hx, coordChangeL_apply e e' hx,
-      symm_pullback e f hx.1, pullback_apply, Pullback.lift_mk]
-  · -- Outside the base sets both coordinate changes are the identity; `x` lies in the
-    -- pulled-back base sets exactly when `f x` lies in those of `e` and `e'`.
-    rw [e.coordChangeL_of_notMem 𝕜 e' hx,
-      (e.pullback f).coordChangeL_of_notMem 𝕜 (e'.pullback f) hx]
-
-end Bundle.Trivialization
 
 namespace VectorBundle
 

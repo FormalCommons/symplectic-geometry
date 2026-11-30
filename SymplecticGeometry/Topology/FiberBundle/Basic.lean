@@ -62,9 +62,8 @@ is trivial when it is isomorphic to `Prod.fst` with this atlas.
   `b ∈ U` with `χ b`.
 * `Bundle.Trivialization.coordChange_compHomeomorph`: precomposing two trivializations with a
   homeomorphism leaves their coordinate change unchanged.
-* `Bundle.Trivialization.compTotalSpaceHomeomorph_refl`: a trivialization transported by Tau
-  Ceti's `Bundle.Trivialization.compTotalSpaceHomeomorph` along the identity of the total space
-  is itself.
+* `Bundle.Trivialization.compHomeomorphOfEq_refl`: a trivialization transported by Tau Ceti's
+  `Bundle.Trivialization.compHomeomorphOfEq` along the identity of the total space is itself.
 * `TauCeti.MapFiber.Atlas.mem_baseSetOpens_trivAt`: each point `b` of the base lies in
   `(A.trivAt b).baseSetOpens`.
 * `TauCeti.MapFiber.Atlas.iUnion_baseSet_trivAt` and
@@ -263,9 +262,9 @@ theorem coordChange_compHomeomorph {Z' : Type*} [TopologicalSpace Z']
   simp [coordChange, Trivialization.compHomeomorph]
 
 /-- A trivialization of a bundle, transported along the identity of its total space, is itself. -/
-theorem compTotalSpaceHomeomorph_refl {E : B → Type*} [TopologicalSpace (TotalSpace F E)]
+theorem compHomeomorphOfEq_refl {E : B → Type*} [TopologicalSpace (TotalSpace F E)]
     (e : Trivialization F (π F E)) (hh : ∀ x, (Homeomorph.refl (TotalSpace F E) x).proj = x.proj) :
-    e.compTotalSpaceHomeomorph (Homeomorph.refl _) hh = e :=
+    e.compHomeomorphOfEq (Homeomorph.refl _) hh = e :=
   Trivialization.ext' _ _
     (OpenPartialHomeomorph.ext _ _ (fun _ ↦ by simp) (fun _ ↦ by simp) (by simp)) (by simp)
 
@@ -347,6 +346,8 @@ of `B` is the identity of `B × F`, a trivialization over all of `B`. -/
 def productAtlas : Atlas F (Prod.fst : B × F → B) where
   trivAt _ := (Homeomorph.refl (B × F)).toTrivialization (proj := Prod.fst) fun _ ↦ by simp
   mem_baseSet_trivAt _ := by simp
+  charts := {(Homeomorph.refl (B × F)).toTrivialization (proj := Prod.fst) fun _ ↦ by simp}
+  trivAt_mem_charts _ := rfl
 
 theorem trivAt_productAtlas (b : B) :
     (productAtlas B F).trivAt b =
@@ -415,7 +416,7 @@ theorem trivializationAt_fiberBundleOfHomeomorph_refl (A : Atlas F (π F E))
     letI := A.fiberBundleOfHomeomorph (Homeomorph.refl _) (fun _ ↦ rfl) hE
     trivializationAt F E b = A.trivAt b :=
   (A.trivializationAt_fiberBundleOfHomeomorph _ _ _ b).trans
-    (Trivialization.compTotalSpaceHomeomorph_refl _ _)
+    (Trivialization.compHomeomorphOfEq_refl _ _)
 
 /-- The atlas of the fibre bundle structure given by an atlas `A` of a bundle and the identity of
 its total space consists of the trivializations of `A`. -/
@@ -423,9 +424,9 @@ theorem mem_trivializationAtlas_fiberBundleOfHomeomorph_refl_iff (A : Atlas F (�
     (hE : ∀ b, IsInducing (TotalSpace.mk b : E b → TotalSpace F E))
     (e : Trivialization F (π F E)) :
     letI := A.fiberBundleOfHomeomorph (Homeomorph.refl _) (fun _ ↦ rfl) hE
-    e ∈ trivializationAtlas F E ↔ e ∈ Set.range A.trivAt :=
-  (A.mem_trivializationAtlas_fiberBundleOfHomeomorph_iff _ _ hE e).trans <| exists_congr fun b ↦
-    iff_of_eq (congrArg (· = e) ((A.trivAt b).compTotalSpaceHomeomorph_refl _))
+    e ∈ trivializationAtlas F E ↔ e ∈ A.charts :=
+  (A.mem_trivializationAtlas_fiberBundleOfHomeomorph_iff _ _ hE e).trans <| by
+    simp only [Trivialization.compHomeomorphOfEq_refl, exists_eq_right]
 
 end TauCeti.MapFiber.Atlas
 
