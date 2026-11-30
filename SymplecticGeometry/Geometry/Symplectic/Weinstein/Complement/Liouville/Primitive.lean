@@ -70,9 +70,8 @@ in polar coordinates, `j φ = (φ, 0)` is the slice `r = 0`.
 * `SymplecticGeometry.zeroSetPrimitive_apply`: its value on a tangent vector.
 * `SymplecticGeometry.mextDeriv_zeroSetPrimitive`: if the curvature of `α` is `-(2π) σ` and
   `k ≠ 0`, then `dλ_s` is the restriction of `σ` to the open set where `s` does not vanish.
-* `SymplecticGeometry.mextDeriv_zeroSetPrimitive_sub_mextDerivₗ`,
-  `SymplecticGeometry.isSymplectic_mpullback_nonzeroOpens`: then `λ_s - dφ` is a primitive of
-  that restriction too, which is therefore closed, and symplectic where it is nondegenerate.
+* `SymplecticGeometry.mextDeriv_zeroSetPrimitive_sub_mextDerivₗ`: then `λ_s - dφ` is a
+  primitive of that restriction too, for every function `φ` on that open set.
 * `SymplecticGeometry.zeroSetPrimitive_apply_mfderiv`: along a smooth map `g` with
   `s ∘ g = r • ŝ`, the pull-back of `λ_s` is, where `s ∘ g` does not vanish, the primitive of
   the pulled-back connection form and of `ŝ`, a smooth form wherever `ŝ` does not vanish.
@@ -448,21 +447,6 @@ theorem mextDeriv_zeroSetPrimitive_sub_mextDerivₗ (hα : IsCircleConnectionFor
       (SmoothForm.mpullback Subtype.val contMDiff_subtypeVal σ).val := by
   rw [← mextDerivₗ_apply, map_sub, ← LinearMap.comp_apply, mextDerivₗ_comp_mextDerivₗ,
     LinearMap.zero_apply, sub_zero, mextDerivₗ_apply, mextDeriv_zeroSetPrimitive α hα hασ hk hs]
-
-variable (α) in
-/-- If the curvature of `α` is `-(2π) σ` and `k ≠ 0`, the restriction of `σ` to the open set where
-`s` does not vanish is closed, being the differential of `zeroSetPrimitive`; so it is symplectic
-as soon as it is nondegenerate. -/
-theorem isSymplectic_mpullback_nonzeroOpens (hα : IsCircleConnectionForm α)
-    {σ : SmoothTwoForm IB B} (hασ : hα.curvature = -(2 * Real.pi) • σ) (hk : k ≠ 0)
-    (hs : ContMDiff IB (IB.prod 𝓘(ℝ, PowerModel k)) ∞
-      (fun y ↦ TotalSpace.mk' (PowerModel k) y (s y)))
-    (hσ : SmoothTwoForm.IsNondegenerate
-      (SmoothForm.mpullback (Subtype.val : nonzeroOpens hs → B) contMDiff_subtypeVal σ)) :
-    SmoothTwoForm.IsSymplectic
-      (SmoothForm.mpullback (Subtype.val : nonzeroOpens hs → B) contMDiff_subtypeVal σ) :=
-  ⟨by rw [SmoothForm.isClosed_def, ← mextDeriv_zeroSetPrimitive α hα hασ hk hs,
-    SmoothForm.mextDeriv_mextDeriv], hσ⟩
 
 end SymplecticGeometry
 

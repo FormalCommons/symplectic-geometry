@@ -38,8 +38,9 @@ which is positive since `π k ε² < 1` on `polarQuotientOpens` and `k > 0`. In 
 not vanish on the level, and `c` is a regular value of `F`.
 
 For any smooth `F` on `nonzeroOpens hs` and regular value `c` with `dF(X') > 0` along `{F = c}`,
-the sublevel `{F ≤ c}` is then a strong filling: the restriction of `σ` is closed, being `dλ_s`
-(`isSymplectic_mpullback_nonzeroOpens`), and `X'` is a Liouville field of it
+the sublevel `{F ≤ c}` is then a strong filling: `σ` is closed, since `-(2π) σ` is a curvature
+(`IsCircleConnectionForm.isClosed_of_curvature_eq_smul`), hence so is its restriction, and `X'`
+is a Liouville field of it
 (`PowerBundle.isLiouvilleVectorField_correctedLiouvilleField`), so
 `isStrongFilling_scalarRegularSublevel` applies. The theorem is stated for every such `F`, since
 the function above is only given by an existential.
@@ -274,7 +275,8 @@ theorem isStrongFilling_correctedLiouvilleField_scalarRegularSublevel [I.Boundar
         (SmoothForm.mpullback (Subtype.val : nonzeroOpens hs → M) contMDiff_subtypeVal σ))
       univ (VectorField.mpullback (𝓡∂ (n + 1)) I Subtype.val
         (correctedLiouvilleField k α hα hs hσ hh)) :=
-  isStrongFilling_scalarRegularSublevel hn (isSymplectic_mpullback_nonzeroOpens α hα hασ hk hs hσ)
+  isStrongFilling_scalarRegularSublevel hn
+    ⟨(hα.isClosed_of_curvature_eq_smul (neg_ne_zero.2 two_pi_pos.ne') hασ).mpullback _ _, hσ⟩
     (correctedLiouvilleField k α hα hs hσ hh).contMDiff
     (isLiouvilleVectorField_correctedLiouvilleField hk hα hασ hs hσ hh) hF hc hXF
 

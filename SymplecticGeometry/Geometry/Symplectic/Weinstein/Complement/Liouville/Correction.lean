@@ -911,7 +911,9 @@ theorem isLiouvilleVectorField_correctedLiouvilleField [I.Boundaryless] (hk : k 
       (SmoothForm.mpullback (Subtype.val : nonzeroOpens hs → M) contMDiff_subtypeVal σ).val
       (correctedLiouvilleField k α hα hs hσ hh) := by
   rw [isLiouvilleVectorField_iff, correctedLiouvilleField_def,
-    (isSymplectic_mpullback_nonzeroOpens α hα hασ hk hs hσ).mlieDerivForm_interiorEquiv_symm,
+    SmoothTwoForm.IsSymplectic.mlieDerivForm_interiorEquiv_symm
+      ⟨(hα.isClosed_of_curvature_eq_smul (neg_ne_zero.2 two_pi_pos.ne') hασ).mpullback _ _,
+        hσ⟩,
     mextDeriv_zeroSetPrimitive_sub_mextDerivₗ α hα hασ hk hs]
 
 variable (f : C^∞⟮IB, B; I, M⟯)
