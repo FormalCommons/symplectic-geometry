@@ -8,11 +8,11 @@ module
 public import Mathlib.Analysis.SpecialFunctions.SmoothTransition
 import Mathlib.Analysis.Calculus.Deriv.MeanValue
 import Mathlib.Analysis.Calculus.LocalExtr.Basic
-import Mathlib.Analysis.Normed.Module.Ball.Pointwise
 import SymplecticGeometry.Analysis.Calculus.BumpFunction.Thickening
 import SymplecticGeometry.Analysis.SpecialFunctions.ConcaveTruncation
 import SymplecticGeometry.Analysis.SpecialFunctions.SmoothTransition.Deriv
 import SymplecticGeometry.Order.Monotone.Basic
+import SymplecticGeometry.Topology.MetricSpace.Thickening
 public import TauCeti.Geometry.Manifold.Instances.Icc.CollaredSmoothTransition
 import TauCeti.Analysis.Calculus.Deriv.Parity
 public import TauCeti.Analysis.SpecialFunctions.SmoothTransition
@@ -457,36 +457,28 @@ theorem exists_contDiff_eqOn_id_Icc_mem_Ioo {a b ε : ℝ} (hab : a ≤ b) (hε 
       (∀ t, c t ∈ Set.Ioo (a - ε) (b + ε)) ∧
       ∀ t ∉ Set.Ioo (a - ε) (b + ε), c t = (a + b) / 2 := by
   obtain ⟨m, hm⟩ : ∃ m : ℝ, m = (a + b) / 2 := ⟨_, rfl⟩
-  -- A cut-off `f` equal to `1` on `[a, b]` and `0` at distance at least `(b - a) / 2 + ε` from
-  -- the midpoint `m`.
+  -- A cut-off `f` equal to `1` on `[a, b]` and `0` outside `(a - ε, b + ε)`.
   obtain ⟨f, hf, hf01, hf1, hfs, -⟩ :=
     exists_contDiff_cutoff_cthickening (Set.Icc a b) (by positivity : 0 < ε / 4)
-  rw [Real.Icc_eq_closedBall, ← hm, cthickening_closedBall (by positivity) (by linarith)]
-    at hfs
-  have hf0 (t : ℝ) (ht : (b - a) / 2 + ε ≤ dist t m) : f t = 0 :=
-    image_eq_zero_of_notMem_tsupport fun h ↦ by
-      linarith [Metric.mem_closedBall.1 (hfs h)]
+  rw [Real.cthickening_Icc hab (by positivity)] at hfs
+  have hf0 (t : ℝ) (ht : t ∉ Set.Ioo (a - ε) (b + ε)) : f t = 0 :=
+    image_eq_zero_of_notMem_tsupport fun h ↦
+      ht ⟨by linarith [(hfs h).1], by linarith [(hfs h).2]⟩
   refine ⟨fun t ↦ m + f t * (t - m), contDiff_const.add (hf.mul (contDiff_id.sub
     contDiff_const)), fun t ht ↦ ?_, fun t ↦ ?_, fun t ht ↦ ?_⟩
   · have : f t = 1 := hf1 (Metric.self_subset_cthickening _ ht)
     simp [this]
-  · suffices |f t * (t - m)| < (b - a) / 2 + ε by
-      rw [abs_lt] at this
-      dsimp only
-      constructor <;> linarith [this.1, this.2]
-    rcases lt_or_ge (dist t m) ((b - a) / 2 + ε) with ht | ht
-    · rw [abs_mul, abs_of_nonneg (hf01 t).1, ← Real.dist_eq]
-      exact (mul_le_of_le_one_left dist_nonneg (hf01 t).2).trans_lt ht
-    · rw [hf0 t ht, zero_mul, abs_zero]
-      linarith
-  · -- Outside `(a - ε, b + ε)`, `t` is at distance at least `(b - a) / 2 + ε` from `m`.
-    have : (b - a) / 2 + ε ≤ dist t m := by
-      rw [Set.mem_Ioo, not_and_or, not_lt, not_lt] at ht
-      rw [Real.dist_eq, le_abs]
-      rcases ht with ht | ht
-      · right; linarith
-      · left; linarith
-    simp [hf0 t this, hm]
+  · by_cases ht : t ∈ Set.Ioo (a - ε) (b + ε)
+    · have htm : |t - m| < (b - a) / 2 + ε := abs_lt.2 ⟨by linarith [ht.1], by linarith [ht.2]⟩
+      suffices |f t * (t - m)| < (b - a) / 2 + ε by
+        rw [abs_lt] at this
+        dsimp only
+        constructor <;> linarith [this.1, this.2]
+      rw [abs_mul, abs_of_nonneg (hf01 t).1]
+      exact (mul_le_of_le_one_left (abs_nonneg _) (hf01 t).2).trans_lt htm
+    · simp only [hf0 t ht, zero_mul, add_zero]
+      constructor <;> linarith
+  · simp [hf0 t ht, hm]
 
 /-- For a differentiable `ν` with values in `[0, 1]`, equal to `1` on `(-∞, r]` for some
 `0 ≤ r ≤ R ≤ 1`, with `|ν'| ≤ τ` everywhere and `ν' = 0` outside `(r, R)`, the derivative of
