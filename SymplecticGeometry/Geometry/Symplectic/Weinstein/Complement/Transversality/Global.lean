@@ -272,18 +272,15 @@ theorem IsUniformlyTransverse.exists_isUniformlyTransverseDel [CompactSpace M] [
     zero_le_one (hSw.mono fun _ h ↦ h.1) (hw.mono fun _ h ↦ h.1.1)
   refine ⟨fun k ↦ s₀ k - ∑ x ∈ S k, D.quadraticPeakSection k x (w k x), ?_,
     ⟨b N₀, hb _, (D.isUniformlyTransverseDel_def).2 (hw.mono fun _ h ↦ h.2)⟩, ?_⟩
-  · simpa only [sub_eq_add_neg] using
-      IsAsymptoticallyHolomorphic.add D hs₀ (IsAsymptoticallyHolomorphic.neg D hsum)
+  · exact hs₀.sub D hsum
   · filter_upwards [isUniformlyTransverse_def.1 ht₀, hw,
-      ((D.isAsymptoticallyHolomorphic_def _).1 hsum).1, hs₀sm,
+      hsum.eventually_differentiableAt_reading D, hs₀.eventually_differentiableAt_reading D,
       Filter.eventually_ge_atTop k₀, Filter.eventually_ne_atTop 0]
       with k hk hwk hsmk hs₀k hk₀ hk0 t ht x
     rw [sub_sub_cancel_left]
     have h := D.abs_transversalityQuantity_add_sub_le_jetNorm hg hα hρ₀ hk₀ hk0 (y := x)
       (s := s₀ k) (t := (t : ℂ) • -∑ x ∈ S k, D.quadraticPeakSection k x (w k x))
-      ((hs₀k x).1.differentiableAt (by simp))
-      (by rw [reading_smul, reading_neg]
-          exact (((hsmk x).1.differentiableAt (by simp)).neg).const_smul _)
+      (hs₀k x) (by rw [reading_smul, reading_neg]; exact ((hsmk x).neg).const_smul _)
     rw [jetNorm_smul, jetNorm_neg, Complex.norm_real, Real.norm_of_nonneg ht.1] at h
     have : t * D.jetNorm k 1 (∑ x ∈ S k, D.quadraticPeakSection k x (w k x)) x ≤ η₀ / 2 :=
       (mul_le_of_le_one_left (D.jetNorm_nonneg _ _ _ _) ht.2).trans (hwk.1.2 x)
