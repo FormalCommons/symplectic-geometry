@@ -11,6 +11,7 @@ public import TauCeti.Analysis.Distribution.TestFunction.LineDeriv
 public import Mathlib.MeasureTheory.Measure.Haar.Unique
 import SymplecticGeometry.Analysis.Distribution.OfFun
 import SymplecticGeometry.MeasureTheory.Function.LocallyIntegrable
+import TauCeti.Analysis.Distribution.OfFun
 import TauCeti.MeasureTheory.Measure.Haar.NormedSpace
 
 /-!
@@ -145,7 +146,8 @@ theorem transportCLM_ofFun_of_isAddHaarMeasure [FiniteDimensional ℝ E'] (e : E
     [ν.IsAddHaarMeasure] (hf : LocallyIntegrableOn f U μ) :
     transportCLM e h (ofFun U f μ n) =
       ((μ.map e.symm).addHaarScalarFactor ν : ℝ) • ofFun Ω' (fun x ↦ f (e x)) ν n := by
-  rw [transportCLM_ofFun e h hf, ← ofFun_smul_measure, ← Measure.isAddLeftInvariant_eq_smul]
+  rw [transportCLM_ofFun e h hf, ← ofFun_smul_measure, Measure.coe_nnreal_smul,
+    ← Measure.isAddLeftInvariant_eq_smul]
 
 end Distribution
 

@@ -8,7 +8,7 @@ module
 public import SymplecticGeometry.Geometry.Manifold.Projectivization.Hypersurface.Basic
 public import TauCeti.AlgebraicTopology.Cellular.EulerCharacteristic.FiniteCWType
 import Mathlib.Analysis.Complex.Polynomial.Basic
-import SymplecticGeometry.Algebra.Module.LinearMap.Polynomial
+import TauCeti.RingTheory.MvPolynomial.LinearSubst
 import SymplecticGeometry.LinearAlgebra.Projectivization.BinaryForm
 import TauCeti.Algebra.MvPolynomial.PDeriv
 import TauCeti.RingTheory.MvPolynomial.LinearSubst

@@ -119,7 +119,7 @@ to it without change. Compactness of `W` is an instance argument rather than a f
 `SymplecticGeometry.IsStrongFilling.isLiouvilleCompletion_completion`. The derivative of
 `f` along `Y` is positive on `∂W`, so the critical points of `f` are interior points; they form a
 closed, hence compact, subset of `W`. The inclusion of the interior is a local diffeomorphism
-(`ModelWithCorners.isLocalDiffeomorph_subtypeVal_interior`), so they are critical points of the
+(`ModelWithCorners.isLocalDiffeomorph_subtypeVal_interior'`), so they are critical points of the
 restriction of `f`, in a compact subset of the interior, and so finitely many by
 `SymplecticGeometry.IsGeneralizedMorse.finite_criticalPoints_inter`.
 
@@ -469,7 +469,7 @@ theorem finite_criticalPoints [CompactSpace W] (h : IsWeinsteinDomain σ Y f c) 
   have hcrit : (Subtype.val ⁻¹' criticalPoints (𝓡∂ (n + 1)) f : Set ((𝓡∂ (n + 1)).interior W)) ⊆
       criticalPoints 𝓘(ℝ, EuclideanSpace ℝ (Fin (n + 1)))
         (fun x : (𝓡∂ (n + 1)).interior W ↦ f x) := fun x hx ↦
-    (ModelWithCorners.isLocalDiffeomorph_subtypeVal_interior (n := 1) x
+    (ModelWithCorners.isLocalDiffeomorph_subtypeVal_interior' (n := 1) x
       |>.mem_criticalPoints_comp_iff le_rfl).2 hx
   have hfin := (h.isGeneralizedMorse.finite_criticalPoints_inter hK).image Subtype.val
   rwa [inter_eq_right.2 hcrit, image_preimage_eq_of_subset (by simpa using hsub)] at hfin

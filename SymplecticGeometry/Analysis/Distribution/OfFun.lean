@@ -29,8 +29,6 @@ For a function `f` on an open set `Ω`, Mathlib's `Distribution.ofFun Ω f μ` i
   distribution with a smooth function `g` is the distribution of `g • f`.
 * `Distribution.ofFun_finsetSum`: the distribution of a finite sum of locally integrable
   functions is the sum of their distributions.
-* `Distribution.ofFun_smul_measure`: multiplying the measure by `c : ℝ≥0` multiplies the
-  distribution by `c`.
 
 ## References
 
@@ -91,22 +89,6 @@ theorem ofFun_finsetSum {ι : Type*} {n : ℕ∞} (s : Finset ι) {f : ι → E 
     rw [Finset.sum_cons, ← ih hf.2, ← ofFun_add hf.1 (locallyIntegrableOn_finsetSum s hf.2)]
     congr 1 with x
     simp
-
-/-- The distribution of `f` for the measure `c • μ` is `c` times its distribution for `μ`. -/
-@[simp]
-theorem ofFun_smul_measure {n : ℕ∞} (c : ℝ≥0) :
-    ofFun Ω f (c • μ) n = (c : ℝ) • ofFun Ω f μ n := by
-  rcases eq_or_ne c 0 with rfl | hc
-  · ext φ
-    simp [ofFun_apply_eq_ite]
-  have hiff : LocallyIntegrableOn f Ω (c • μ) ↔ LocallyIntegrableOn f Ω μ := by
-    rw [← Measure.coe_nnreal_smul]
-    exact locallyIntegrableOn_smul_measure_iff (ENNReal.coe_ne_zero.2 hc) ENNReal.coe_ne_top
-  by_cases hf : LocallyIntegrableOn f Ω μ
-  · ext φ
-    rw [ofFun_apply (hiff.2 hf), smul_apply, ofFun_apply hf, integral_smul_nnreal_measure,
-      NNReal.smul_def]
-  · rw [ofFun_eq_zero hf, ofFun_eq_zero (mt hiff.1 hf), smul_zero]
 
 end Distribution
 

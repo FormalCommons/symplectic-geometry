@@ -277,7 +277,6 @@ The list is in the order of the paths.
 
 | File | Contents | Issue |
 |---|---|---|
-| `Algebra/Module/LinearMap/Polynomial.lean` | differentiating the linear forms of `Matrix.toMvPolynomial` | 9 |
 | `AlgebraicTopology/Cohomology/Cap/PoincareDuality.lean` (addition) | Poincaré duality for Betti numbers over a field | 13 |
 | `AlgebraicTopology/Singular/HomologyMap.lean` | homology isomorphisms across a commutative square | 12 |
 | `Geometry/Manifold/Complex/EulerCharacteristic.lean` | real and complex tangent bundles of a complex manifold; $\chi=\langle c_{top},[M]\rangle$ | 7 |

@@ -11,7 +11,7 @@ public import TauCeti.LinearAlgebra.Alternating.Curry
 public import Mathlib.LinearAlgebra.InvariantBasisNumber
 public import Mathlib.LinearAlgebra.Dimension.Finrank
 import SymplecticGeometry.LinearAlgebra.Alternating.Basic
-import SymplecticGeometry.Logic.Equiv.Fin.Basic
+import TauCeti.Data.Fin.Tuple.Basic
 import TauCeti.Algebra.BigOperators.Finset.Pairs
 import TauCeti.Data.Fin.VecNotation
 import TauCeti.Topology.Algebra.Module.Alternating.Basic
