@@ -378,15 +378,9 @@ theorem rpow_mul_inv_rightInverseNorm_pairOneZeroPart_le
   have hkpos : (0 : ℝ) < 2 * Real.pi * k := by
     have : (0 : ℝ) < k := by exact_mod_cast Nat.pos_of_ne_zero hk0
     positivity
-  have h0 : (0 : StdSpace ι) ∈ ball 0 (ρ₀ * √k) := mem_ball_self (by positivity)
   -- The fibre at `x` is identified with `ℂ` by the frame, isometrically.
   set e : PowerBundle P k x ≃L[ℝ] ℂ :=
     (PowerBundle.frameEquiv (D.frame k x x)).toContinuousLinearEquiv.restrictScalars' ℝ
-  have he (w : PowerModel k) :
-      e (AssociatedBundle.mk Circle (D.frame k x x) w) = PowerModel.toComplex w := by
-    simp only [e, ContinuousLinearEquiv.coe_restrictScalars',
-      LinearIsometryEquiv.coe_toContinuousLinearEquiv]
-    exact PowerBundle.frameEquiv_mk _ w
   set C := (e.prodCongr e).symm
   have hC : ‖(C : ℂ × ℂ →L[ℝ] PowerBundle P k x × PowerBundle P k x)‖ ≤ 1 :=
     ContinuousLinearMap.opNorm_le_bound _ zero_le_one fun w ↦ by
@@ -402,13 +396,9 @@ theorem rpow_mul_inv_rightInverseNorm_pairOneZeroPart_le
       (v : TangentSpace I x) :
       J.oneZeroPart (powerConnection α k r x) v =
         e.symm (modelDel (D.reading k x r) 0 (mvfderiv I (D.chart k x) x v)) := by
-    rw [ContinuousLinearEquiv.eq_symm_apply]
-    have h := D.oneZeroPart_powerConnection_chart_symm_apply hα hk h0 hr
-      (mvfderiv I (D.chart k x) x v)
-    rw [D.mfderiv_chart_symm_zero_apply_mvfderiv_apply hk x, D.chart_symm_zero hk x,
-      D.chartPushforward_zero_eq hk x, coe_stdComplexStructureCLM] at h
-    rw [h, he, LinearIsometryEquiv.apply_symm_apply, modelDel_apply_eq_complexLinearPart,
-      connectionReading_def]
+    rw [ContinuousLinearEquiv.eq_symm_apply,
+      ← D.frameEquiv_oneZeroPart_powerConnection_apply hα hρ₀ hk hk0 hr v]
+    simp [e]
   have hA : pairOneZeroPart J α k s x =
       (C : ℂ × ℂ →L[ℝ] _) ∘L T ∘L mvfderiv I (D.chart k x) x := by
     ext v <;> simp [C, T, key hs₁, key hs₂, -mvfderiv_apply_eq_mfderiv_apply]

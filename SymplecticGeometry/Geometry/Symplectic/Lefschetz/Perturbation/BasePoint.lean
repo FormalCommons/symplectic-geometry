@@ -64,7 +64,8 @@ parts, which is complex linear for `J₀`, is injective, and in the complex coor
   `C * (r + k ^ (-1/2))`.
 * `SymplecticGeometry.RescaledUnitaryCharts.eventually_mul_norm_le_norm_prod_modelDel_reading`:
   at the zeros of a uniformly transverse pair, the pair of linear parts is bounded below by `η`.
-* `RescaledUnitaryCharts.eventually_exists_generalLinearGroup_smul_eq_modelDel_reading`:
+* `RescaledUnitaryCharts.eventually_exists_generalLinearGroup_smul_eq_modelDel_reading`, in the
+  namespace `SymplecticGeometry`:
   at those zeros, the pair of linear parts in complex coordinates is some `g : GL (Fin 2) ℂ`.
 
 ## References
@@ -288,13 +289,13 @@ theorem eventually_exists_generalLinearGroup_smul_eq_modelDel_reading [∀ y, No
   set ℓ₀ := modelDel (D.reading k b fun y ↦ (s₀ k y).1) 0
   set ℓ₁ := modelDel (D.reading k b fun y ↦ (s₀ k y).2) 0
   set L : StdSpace (Fin 2) →L[ℝ] (Fin 2 → ℂ) := ContinuousLinearMap.pi ![ℓ₀, ℓ₁]
-  have hJ (f : StdSpace (Fin 2) → ℂ) (v : StdSpace (Fin 2)) :
-      modelDel f 0 (stdComplexStructure (Fin 2) v) = Complex.I • modelDel f 0 v := by
-    simpa [modelDel_def] using congr($(modelDelWith_comp_eq_I_smul (z := 0)
-      (J := fun _ ↦ stdComplexStructureCLM (Fin 2)) stdComplexStructureCLM_comp_self f) v)
   have hL : ∀ v, L (stdComplexStructure (Fin 2) v) = Complex.I • L v := fun v ↦ by
     ext i
-    fin_cases i <;> simp [L, ℓ₀, ℓ₁, hJ]
+    fin_cases i
+    · simpa [L, ℓ₀, AlmostComplexStructure.ofComplexModule_apply] using
+        (isComplexLinear_modelDel (D.reading k b fun y ↦ (s₀ k y).1) 0).apply v
+    · simpa [L, ℓ₁, AlmostComplexStructure.ofComplexModule_apply] using
+        (isComplexLinear_modelDel (D.reading k b fun y ↦ (s₀ k y).2) 0).apply v
   have hinj : Function.Injective L := by
     refine (injective_iff_map_eq_zero L).2 fun v hv ↦ ?_
     have h0 : (ℓ₀.prod ℓ₁) v = 0 := by
