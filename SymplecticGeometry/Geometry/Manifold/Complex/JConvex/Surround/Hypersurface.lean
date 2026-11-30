@@ -131,8 +131,6 @@ theorem exists_levelSet_of_mem_surroundHypersurface {δ : ℝ} {χ : ℝ → ℝ
     ∃ F : EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m) → ℝ, ∃ c : ℝ, ∃ U ∈ 𝓝 p,
       ContDiffAt ℝ 2 F p ∧ U ∩ surroundHypersurface k m δ χ = U ∩ F ⁻¹' {c} ∧
       fderiv ℝ F p ≠ 0 ∧ IsLeviPosLevelAt F p := by
-  have hsh : Continuous (shape : EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m) → ℝ × ℝ) :=
-    contDiff_shape.continuous (n := 0)
   have hδ' {q : EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m)} (hq : δ ^ 2 < (shape q).2) :
       δ < √(shape q).2 :=
     (lt_sqrt hδ.le).2 hq
@@ -142,7 +140,7 @@ theorem exists_levelSet_of_mem_surroundHypersurface {δ : ℝ} {χ : ℝ → ℝ
       refine hsχ.lt_of_ne fun h ↦ hpc (Prod.ext ?_ ht)
       rw [← h, sq_sqrt (shape_fst_nonneg p)]
     refine ⟨fun q ↦ (shape q).2, δ ^ 2, {q | √(shape q).1 < χ δ},
-      (isOpen_lt (continuous_sqrt.comp (continuous_fst.comp hsh)) continuous_const).mem_nhds
+      (isOpen_lt (continuous_sqrt.comp continuous_shape.fst) continuous_const).mem_nhds
         hsχ', contDiff_shape.snd.contDiffAt, ?_, ?_,
         (isStrictlyPlurisubharmonicAt_shape_snd p).isLeviPosLevelAt⟩
     · ext q
@@ -163,7 +161,7 @@ theorem exists_levelSet_of_mem_surroundHypersurface {δ : ℝ} {χ : ℝ → ℝ
     have hp' : shape p = (χ r ^ 2, r ^ 2) :=
       Prod.ext (by rw [← hsχ, sq_sqrt (shape_fst_nonneg p)]) (sq_sqrt (shape_snd_nonneg p)).symm
     refine ⟨shapeGraph χ ∘ shape, 0, {q | δ ^ 2 < (shape q).2},
-      (isOpen_lt continuous_const (continuous_snd.comp hsh)).mem_nhds ht, ?_, ?_,
+      (isOpen_lt continuous_const continuous_shape.snd).mem_nhds ht, ?_, ?_,
       fderiv_shapeGraph_comp_shape_ne_zero (hχ₂.differentiableAt two_ne_zero) hχr.pos_value
         hχr.pos hp', hχr.isLeviPosLevelAt hχ₂ hp'⟩
     · refine ContDiffAt.comp p ?_ contDiff_shape.contDiffAt
