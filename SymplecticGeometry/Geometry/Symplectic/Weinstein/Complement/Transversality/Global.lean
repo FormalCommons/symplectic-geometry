@@ -10,6 +10,7 @@ public import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.Q
 import SymplecticGeometry.Combinatorics.ColoringInduction
 import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.GlobalTransversality
 import SymplecticGeometry.Geometry.Symplectic.Weinstein.Complement.Transversality.LocalCorrection
+import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.RescaledChart.Distance
 
 /-!
 # Giroux's Lemma 14: uniform transversality of `∂ s`

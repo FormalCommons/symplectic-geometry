@@ -60,6 +60,8 @@ Facts about inner product spaces that complement Mathlib's
   says that `⟪v, w⟫ = 0` for a nonzero `v` only when `w = 0`, and
   `vecCons_inner_ne_zero_iff_of_finrank_eq_one` says the same for the pair of inner products of
   `v` with the components of a pair.
+* `LinearIsometryEquiv.inner_symm_one_left`: a linear isometry `e` of an inner product space onto
+  its scalar field is `v ↦ ⟪e.symm 1, v⟫`.
 
 ## References
 
@@ -145,6 +147,20 @@ theorem RCLike.inner_div_norm_sq (a b : 𝕜) : inner 𝕜 a b / (‖a‖ : 𝕜
   exact inner_div_norm_sq_smul_of_finrank_eq_one (Module.finrank_self 𝕜) ha b
 
 end FinrankEqOne
+
+section IsometryOntoScalars
+
+variable {𝕜 E : Type*} [RCLike 𝕜] [NormedAddCommGroup E] [InnerProductSpace 𝕜 E]
+
+/-- For a linear isometry `e` of an inner product space onto its scalar field, `e v` is the inner
+product of the vector `e.symm 1` with `v`. The inner product is conjugate-linear in its first
+argument, so `e.symm 1` comes first. -/
+theorem LinearIsometryEquiv.inner_symm_one_left (e : E ≃ₗᵢ[𝕜] 𝕜) (v : E) :
+    inner 𝕜 (e.symm 1) v = e v := by
+  rw [← e.inner_map_map, e.apply_symm_apply]
+  simp
+
+end IsometryOntoScalars
 
 namespace SymplecticGeometry
 
