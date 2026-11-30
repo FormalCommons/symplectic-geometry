@@ -39,9 +39,7 @@ Near a centre `x ∈ T`, the corrections at the other centres form a Gaussian ta
 (`exists_jetNorm_sum_erase_quadraticPeakSection_le`), and at every point the whole correction
 has `2`-jet norm `O(δ)` (`exists_jetNorm_sum_quadraticPeakSection_le`). Both effects on the
 cut-off quantity are bounded by
-`SymplecticGeometry.RescaledUnitaryCharts.abs_quotientDelCutQuantity_add_sub_le_jetNorm`; where
-the perturbation is too large for that lemma, the bound holds since the cut-off quantity lies
-between `0` and `ε / 16`.
+`SymplecticGeometry.RescaledUnitaryCharts.abs_quotientDelCutQuantity_add_sub_le_jetNorm`.
 
 ## References
 
@@ -124,9 +122,7 @@ theorem exists_correction_quotientDel_of_separated [DecidableEq ι] [Nonempty ι
     D.exists_jetNorm_sum_erase_quadraticPeakSection_le hg hJ hα hρ₀ C₀ m 2 2
   -- The bound on the `2`-jets of the pairs to which the stability lemma is applied.
   set Bs := max B 0 + 1
-  obtain ⟨Cs, Hstab⟩ := D.abs_quotientDelCutQuantity_add_sub_le_jetNorm hρ₀ hε Bs
-  set C' := max Cs 4
-  have hC' : 0 ≤ C' := le_max_of_le_right (by norm_num)
+  obtain ⟨C', hC', Hstab⟩ := D.abs_quotientDelCutQuantity_add_sub_le_jetNorm hρ₀ hε Bs
   refine ⟨p, hp, min δ₀ (1 / (max C 0 + 1)), lt_min hδ₀ (by positivity), C' * C, C' * C₂, c₂,
     hc₂, fun δ hδ hδδ₀ ↦ ?_⟩
   have hCδ : C * δ ≤ 1 := by
@@ -179,22 +175,13 @@ theorem exists_correction_quotientDel_of_separated [DecidableEq ι] [Nonempty ι
     (fun t y ↦ max (D.jetNorm k 2 (fun y ↦ (t y).1) y) (D.jetNorm k 2 (fun y ↦ (t y).2) y)) G
     (fun x ↦ {y ∈ (D.chart k x).symm '' closedBall 0 (min r₁ 1) | x ∈ T}) hC'
     (fun y a t ha ht ↦ by
-      set N := max (D.jetNorm k 2 (fun y ↦ (t y).1) y) (D.jetNorm k 2 (fun y ↦ (t y).2) y)
-      have hN : 0 ≤ N := (D.jetNorm_nonneg k 2 _ y).trans (le_max_left _ _)
-      have h0 := D.quotientDelCutQuantity_nonneg hε.le k (a - t) y
-      rcases le_or_gt N (ε / 64) with hNε | hNε
-      · have ht₁ : ContDiffAt ℝ 2 (D.reading k y fun y ↦ ((-t) y).1) 0 := by
-          rw [hneg.1, reading_neg]; exact ht.1.1.neg
-        have ht₂ : ContDiffAt ℝ 2 (D.reading k y fun y ↦ ((-t) y).2) 0 := by
-          rw [hneg.2, reading_neg]; exact ht.1.2.neg
-        have h := Hstab hk hk0 y a (-t) ha.1.1 ha.1.2 ht₁ ht₂ ha.2.1 ha.2.2
-          (by rw [hneg.1, jetNorm_neg]; exact (le_max_left _ _).trans hNε)
-          (by rw [hneg.2, jetNorm_neg]; exact (le_max_right _ _).trans hNε)
-        rw [hneg.1, hneg.2, jetNorm_neg, jetNorm_neg, ← sub_eq_add_neg] at h
-        have : Cs * N ≤ C' * N := mul_le_mul_of_nonneg_right (le_max_left _ _) hN
-        linarith [(abs_le.1 h).1]
-      · have : 4 * N ≤ C' * N := mul_le_mul_of_nonneg_right (le_max_right _ _) hN
-        linarith [D.quotientDelCutQuantity_le ε k a y])
+      have ht₁ : ContDiffAt ℝ 2 (D.reading k y fun y ↦ ((-t) y).1) 0 := by
+        rw [hneg.1, reading_neg]; exact ht.1.1.neg
+      have ht₂ : ContDiffAt ℝ 2 (D.reading k y fun y ↦ ((-t) y).2) 0 := by
+        rw [hneg.2, reading_neg]; exact ht.1.2.neg
+      have h := Hstab hk hk0 y a (-t) ha.1.1 ha.1.2 ht₁ ht₂ ha.2.1 ha.2.2
+      rw [hneg.1, hneg.2, jetNorm_neg, jetNorm_neg, ← sub_eq_add_neg] at h
+      linarith [(abs_le.1 h).1])
     (fun y ↦ ⟨⟨(hs₁ y).1.of_le (by norm_num), (hs₂ y).1.of_le (by norm_num)⟩,
       (hs2 (fun y ↦ (hsB₁ y).1) y).trans (by linarith),
       (hs2 (fun y ↦ (hsB₂ y).1) y).trans (by linarith)⟩)

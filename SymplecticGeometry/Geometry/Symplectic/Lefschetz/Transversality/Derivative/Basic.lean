@@ -176,8 +176,9 @@ Where `(s y).1` is small this bound fails, so the cut-off quantity
 `D.quotientDelCutQuantity ε k s y` is the smaller of `ε / 16` and the largest of the
 transversality quantity, `ε - ‖s y‖` and `‖s y‖ - 3 * ‖(s y).1‖`. It is `ε / 16` where
 `4 * ‖(s y).1‖ ≤ ε` (`RescaledUnitaryCharts.quotientDelCutQuantity_eq_of_four_mul_norm_fst_le`),
-so it moves by at most a constant times the `2`-jet norms of `t` at every point, once these are
-at most `ε / 64` (`RescaledUnitaryCharts.abs_quotientDelCutQuantity_add_sub_le_jetNorm`). Where
+so it moves by at most a constant times the `2`-jet norms of `t` at every point; for large `t`
+this holds since the cut-off quantity lies in `[0, ε / 16]`
+(`RescaledUnitaryCharts.abs_quotientDelCutQuantity_add_sub_le_jetNorm`). Where
 `ε ≤ ‖s y‖ ≤ 3 * ‖(s y).1‖`, a lower bound of the cut-off quantity is one of the transversality
 quantity
 (`RescaledUnitaryCharts.le_quotientDelTransversalityQuantity_of_le_quotientDelCutQuantity`).
@@ -950,31 +951,37 @@ theorem exists_forall_quotientDelCutQuantity_eq_of_norm_lt [DecidableEq ι] {ε 
     · exact le_max_of_le_right (by linarith)
 
 /-- **Stability of the cut-off quantity.** On a boundaryless manifold, for `ρ₀ > 0`, `ε > 0` and
-`B` there is a constant `C`, independent of `k ≥ k₀` with `k ≠ 0`, of the point `y` and of the
-pairs `s` and `t`, with the following property. Let the readings in the chart centred at `y` of
-the components of `s` and `t` be `C²` at `0`, those of `s` with `2`-jet norms at most `B` there,
-and let the `2`-jet norms of the components of `t` at `y` be at most `ε / 64`. Then the cut-off
-quantity at `y` changes by at most `C` times the larger of those `2`-jet norms of `t` when `t` is
-added to `s`. -/
+`B` there is a constant `C ≥ 0`, independent of `k ≥ k₀` with `k ≠ 0`, of the point `y` and of
+the pairs `s` and `t`, with the following property. Let the readings in the chart centred at `y`
+of the components of `s` and `t` be `C²` at `0`, those of `s` with `2`-jet norms at most `B`
+there. Then the cut-off quantity at `y` changes by at most `C` times the larger of the `2`-jet
+norms of the components of `t` at `y` when `t` is added to `s`. -/
 theorem abs_quotientDelCutQuantity_add_sub_le_jetNorm [I.Boundaryless] [DecidableEq ι]
     (hρ₀ : 0 < ρ₀) {ε : ℝ} (hε : 0 < ε) (B : ℝ) :
-    ∃ C : ℝ, ∀ {k : ℕ}, k₀ ≤ k → k ≠ 0 →
+    ∃ C : ℝ, 0 ≤ C ∧ ∀ {k : ℕ}, k₀ ≤ k → k ≠ 0 →
       ∀ (y : M) (s t : Π y, PowerBundle P k y × PowerBundle P k y),
       ContDiffAt ℝ 2 (D.reading k y fun y ↦ (s y).1) 0 →
       ContDiffAt ℝ 2 (D.reading k y fun y ↦ (s y).2) 0 →
       ContDiffAt ℝ 2 (D.reading k y fun y ↦ (t y).1) 0 →
       ContDiffAt ℝ 2 (D.reading k y fun y ↦ (t y).2) 0 →
       D.jetNorm k 2 (fun y ↦ (s y).1) y ≤ B → D.jetNorm k 2 (fun y ↦ (s y).2) y ≤ B →
-      D.jetNorm k 2 (fun y ↦ (t y).1) y ≤ ε / 64 → D.jetNorm k 2 (fun y ↦ (t y).2) y ≤ ε / 64 →
       |D.quotientDelCutQuantity ε k (s + t) y - D.quotientDelCutQuantity ε k s y| ≤
         C * max (D.jetNorm k 2 (fun y ↦ (t y).1) y) (D.jetNorm k 2 (fun y ↦ (t y).2) y) := by
   obtain ⟨C₁, hC₁⟩ :=
     D.abs_quotientDelTransversalityQuantity_add_sub_le_jetNorm hρ₀ (c := ε / 8) (by positivity) B
-  refine ⟨max 4 C₁, fun {k} hk hk0 y s t hs₁ hs₂ ht₁ ht₂ hB₁ hB₂ ht₁ε ht₂ε ↦ ?_⟩
+  refine ⟨max 4 C₁, le_max_of_le_left (by norm_num),
+    fun {k} hk hk0 y s t hs₁ hs₂ ht₁ ht₂ hB₁ hB₂ ↦ ?_⟩
   set m := max (D.jetNorm k 2 (fun y ↦ (t y).1) y) (D.jetNorm k 2 (fun y ↦ (t y).2) y)
   have hm : 0 ≤ m := (D.jetNorm_nonneg k 2 _ y).trans (le_max_left _ _)
   have hCm : 0 ≤ max 4 C₁ * m := mul_nonneg (le_max_of_le_left (by norm_num)) hm
-  have hmε : m ≤ ε / 64 := max_le ht₁ε ht₂ε
+  -- A perturbation larger than `ε / 64` moves the quantity, which lies in `[0, ε / 16]`, by at
+  -- most `ε / 16 ≤ 4 * m`.
+  rcases lt_or_ge (ε / 64) m with hmε | hmε
+  · have : 4 * m ≤ max 4 C₁ * m := mul_le_mul_of_nonneg_right (le_max_left _ _) hm
+    rw [abs_le]
+    constructor <;> linarith [D.quotientDelCutQuantity_nonneg hε.le k (s + t) y,
+      D.quotientDelCutQuantity_nonneg hε.le k s y, D.quotientDelCutQuantity_le ε k (s + t) y,
+      D.quotientDelCutQuantity_le ε k s y]
   have hty : ‖t y‖ ≤ m := D.norm_le_max_jetNorm hk 2 t y
   have hn : |‖(s + t) y‖ - ‖s y‖| ≤ m := by
     rw [Pi.add_apply]
