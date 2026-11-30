@@ -106,8 +106,8 @@ bounds the rescaled `∂̄ s(x)`
 Off the centre, at `y = (D.chart k x).symm z`, Tau Ceti's `∂̄` and `∂` of `f` applied to `v` are the
 flat `∂̄` and `∂` of the reading, for the pushed-forward structure `J_z`, applied to the image of
 `v` under the derivative of the chart
-(`SymplecticGeometry.RescaledUnitaryCharts.dbarFunction_chart_symm_apply` and
-`SymplecticGeometry.RescaledUnitaryCharts.delFunction_chart_symm_apply`). For the metric
+(`SymplecticGeometry.dbarFunction_symm_apply` and `SymplecticGeometry.delFunction_symm_apply`,
+which hold for any smooth chart). For the metric
 `σ(·, J ·)`, that derivative is no longer `√(2π k)` times an isometry, but `2π k ‖v‖ ^ 2` is
 `‖d v‖ ^ 2` up to `t ‖d v‖ ^ 2`, for `t = max (D.bound 1) 0 * ‖z‖ / √k`
 (`SymplecticGeometry.RescaledUnitaryCharts.abs_mul_norm_sq_sub_norm_mvfderiv_chart_sq_le`). So
@@ -137,6 +137,7 @@ uniformly transverse, with `η - ε` in place of `η`
 * [S. K. Donaldson, *Symplectic submanifolds and almost-complex geometry*][Donaldson1996]
 * [D. Auroux, *A remark about Donaldson's construction of symplectic submanifolds*][Auroux2002],
   Lemma 1
+* [S. K. Donaldson, *Lefschetz pencils on symplectic manifolds*][Donaldson1999]
 -/
 
 public section
@@ -215,6 +216,50 @@ theorem transversalityQuantity_of_eq_zero {k : ℕ} {s : Π y, PowerBundle P k y
   exact max_eq_right (by positivity)
 
 end TransversalityQuantity
+
+/-! ### `∂̄` and `∂` of a function read in a chart -/
+
+section ChartReading
+
+variable {E H M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [TopologicalSpace H]
+  {I : ModelWithCorners ℝ E H} [TopologicalSpace M] [ChartedSpace H M]
+  [IsManifold I ∞ M] {ι : Type*} [Fintype ι] {J : SmoothAlmostComplexStructure I M}
+
+/-- **`∂̄` of a function read in a chart.** Let `ψ` be a smooth chart of `M` with values in
+`StdSpace ι`, `z` a point of its target and `y = ψ.symm z`. For any function `f : M → ℂ` and
+tangent vector `v` at `y`, Tau Ceti's `∂̄` of `f` at `y`, applied to `v`, is the flat `∂̄`
+`SymplecticGeometry.flatDbarWith` at `z` of the reading `w ↦ f (ψ.symm w)`, for the structure `J`
+pushed forward by `ψ`, applied to the image of `v` under the derivative of `ψ`. -/
+theorem dbarFunction_symm_apply (ψ : PartialDiffeomorph I 𝓘(ℝ, StdSpace ι) M (StdSpace ι) ∞)
+    {z : StdSpace ι} (hz : z ∈ ψ.target) (f : M → ℂ) (v : TangentSpace I (ψ.symm z)) :
+    J.dbarFunction f (ψ.symm z) v =
+      flatDbarWith (J.chartPushforward ψ.toOpenPartialHomeomorph) (fun w ↦ f (ψ.symm w)) z
+        (mvfderiv I ψ (ψ.symm z) v) := by
+  have hy : ψ.symm z ∈ ψ.source := ψ.map_target hz
+  have hz' : ψ (ψ.symm z) = z := ψ.right_inv hz
+  rw [J.dbarFunction_apply, ψ.mvfderiv_apply_eq_fderiv_comp_symm (by simp) hy f v,
+    ψ.mvfderiv_apply_eq_fderiv_comp_symm (by simp) hy f (J _ v),
+    ← J.chartPushforward_apply_mvfderiv ψ hy v, hz',
+    flatDbarWith_apply, Function.comp_def, smul_eq_mul]
+
+/-- **`∂` of a function read in a chart.** Let `ψ` be a smooth chart of `M` with values in
+`StdSpace ι`, `z` a point of its target and `y = ψ.symm z`. For any function `f : M → ℂ` and
+tangent vector `v` at `y`, Tau Ceti's `∂` of `f` at `y`, applied to `v`, is the flat `∂`
+`SymplecticGeometry.flatDelWith` at `z` of the reading `w ↦ f (ψ.symm w)`, for the structure `J`
+pushed forward by `ψ`, applied to the image of `v` under the derivative of `ψ`. -/
+theorem delFunction_symm_apply (ψ : PartialDiffeomorph I 𝓘(ℝ, StdSpace ι) M (StdSpace ι) ∞)
+    {z : StdSpace ι} (hz : z ∈ ψ.target) (f : M → ℂ) (v : TangentSpace I (ψ.symm z)) :
+    J.delFunction f (ψ.symm z) v =
+      flatDelWith (J.chartPushforward ψ.toOpenPartialHomeomorph) (fun w ↦ f (ψ.symm w)) z
+        (mvfderiv I ψ (ψ.symm z) v) := by
+  have hy : ψ.symm z ∈ ψ.source := ψ.map_target hz
+  have hz' : ψ (ψ.symm z) = z := ψ.right_inv hz
+  rw [J.delFunction_apply, ψ.mvfderiv_apply_eq_fderiv_comp_symm (by simp) hy f v,
+    ψ.mvfderiv_apply_eq_fderiv_comp_symm (by simp) hy f (J _ v),
+    ← J.chartPushforward_apply_mvfderiv ψ hy v, hz',
+    flatDelWith_apply, Function.comp_def, smul_eq_mul]
+
+end ChartReading
 
 namespace RescaledUnitaryCharts
 
@@ -640,48 +685,6 @@ theorem norm_modelDel_reading_le_of_inner_eq
   D.norm_modelDel_reading_le hα hk hz hs (by positivity) fun v ↦
     (ContinuousLinearMap.le_opNorm _ v).trans_eq (by rw [norm_eq_sqrt_real_inner v, hg])
 
-omit [∀ x, MulAction Circleᵐᵒᵖ (P x)] [PrincipalBundle Circle P] in
-/-- **`∂̄` of a function off the centre of a chart.** Let `z` be a point of the target of the chart
-`D.chart k x` and `y = (D.chart k x).symm z`. For any function `f : M → ℂ` and tangent vector `v`
-at `y`, Tau Ceti's `∂̄` of `f` at `y`, applied to `v`, is the flat `∂̄`
-`SymplecticGeometry.flatDbarWith` at `z` of the reading `w ↦ f ((D.chart k x).symm w)`, for the
-structure `J` pushed forward by the chart, applied to the image of `v` under the derivative of the
-chart. -/
-theorem dbarFunction_chart_symm_apply {k : ℕ} (x : M) {z : StdSpace ι}
-    (hz : z ∈ (D.chart k x).target) (f : M → ℂ) (v : TangentSpace I ((D.chart k x).symm z)) :
-    J.dbarFunction f ((D.chart k x).symm z) v =
-      flatDbarWith (J.chartPushforward (D.chart k x).toOpenPartialHomeomorph)
-        (fun w ↦ f ((D.chart k x).symm w)) z
-        (mvfderiv I (D.chart k x) ((D.chart k x).symm z) v) := by
-  have hy : (D.chart k x).symm z ∈ (D.chart k x).source := (D.chart k x).map_target hz
-  have hz' : D.chart k x ((D.chart k x).symm z) = z := (D.chart k x).right_inv hz
-  rw [J.dbarFunction_apply,
-    (D.chart k x).mvfderiv_apply_eq_fderiv_comp_symm (by simp) hy f v,
-    (D.chart k x).mvfderiv_apply_eq_fderiv_comp_symm (by simp) hy f (J _ v),
-    ← J.chartPushforward_apply_mvfderiv (D.chart k x) hy v, hz',
-    flatDbarWith_apply, Function.comp_def, smul_eq_mul]
-
-omit [∀ x, MulAction Circleᵐᵒᵖ (P x)] [PrincipalBundle Circle P] in
-/-- **`∂` of a function off the centre of a chart.** Let `z` be a point of the target of the chart
-`D.chart k x` and `y = (D.chart k x).symm z`. For any function `f : M → ℂ` and tangent vector `v`
-at `y`, Tau Ceti's `∂` of `f` at `y`, applied to `v`, is the flat `∂`
-`SymplecticGeometry.flatDelWith` at `z` of the reading `w ↦ f ((D.chart k x).symm w)`, for the
-structure `J` pushed forward by the chart, applied to the image of `v` under the derivative of the
-chart. -/
-theorem delFunction_chart_symm_apply {k : ℕ} (x : M) {z : StdSpace ι}
-    (hz : z ∈ (D.chart k x).target) (f : M → ℂ) (v : TangentSpace I ((D.chart k x).symm z)) :
-    J.delFunction f ((D.chart k x).symm z) v =
-      flatDelWith (J.chartPushforward (D.chart k x).toOpenPartialHomeomorph)
-        (fun w ↦ f ((D.chart k x).symm w)) z
-        (mvfderiv I (D.chart k x) ((D.chart k x).symm z) v) := by
-  have hy : (D.chart k x).symm z ∈ (D.chart k x).source := (D.chart k x).map_target hz
-  have hz' : D.chart k x ((D.chart k x).symm z) = z := (D.chart k x).right_inv hz
-  rw [J.delFunction_apply,
-    (D.chart k x).mvfderiv_apply_eq_fderiv_comp_symm (by simp) hy f v,
-    (D.chart k x).mvfderiv_apply_eq_fderiv_comp_symm (by simp) hy f (J _ v),
-    ← J.chartPushforward_apply_mvfderiv (D.chart k x) hy v, hz',
-    flatDelWith_apply, Function.comp_def, smul_eq_mul]
-
 /-! ### The transversality quantity at the centre of a chart -/
 
 section Riemannian
@@ -884,8 +887,8 @@ omit [∀ x, MulAction Circleᵐᵒᵖ (P x)] [PrincipalBundle Circle P] in
 `g(u, w) = σ(u, J w)`, `k₀ ≤ k`, `z` a point of the ball of radius `ρ₀ * √k`,
 `y = (D.chart k x).symm z`, `J_z` the structure `J` pushed forward by the chart and
 `t = max (D.bound 1) 0 * ‖z‖ / √k < 1`. For a function `f : M → ℂ` with reading
-`g = fun w ↦ f ((D.chart k x).symm w)`, if
-`√((1 + t) / (1 - t)) * ‖flatDbarWith J_z g z‖ < ‖flatDelWith J_z g z‖`, then Tau Ceti's `∂̄` and
+`φ = fun w ↦ f ((D.chart k x).symm w)`, if
+`√((1 + t) / (1 - t)) * ‖flatDbarWith J_z φ z‖ < ‖flatDelWith J_z φ z‖`, then Tau Ceti's `∂̄` and
 `∂` of `f` at `y` satisfy `‖J.dbarFunction f y‖ < ‖J.delFunction f y‖`. -/
 theorem norm_dbarFunction_chart_symm_lt_norm_delFunction
     (hg : ∀ (y : M) (v w : TangentSpace I y), inner ℝ v w = σ.eval₂ y v (J y w)) {k : ℕ}
@@ -902,10 +905,10 @@ theorem norm_dbarFunction_chart_symm_lt_norm_delFunction
   have hzt := D.ball_subset_target hk x hz
   have h₁ := D.sqrt_one_sub_mul_opNorm_le_of_norm_apply_eq hg hk x hz
     (A := J.dbarFunction f ((D.chart k x).symm z)) fun v ↦ by
-      rw [D.dbarFunction_chart_symm_apply x hzt f v]
+      rw [dbarFunction_symm_apply (D.chart k x) hzt f v]
   have h₂ := D.sqrt_mul_opNorm_le_sqrt_one_add_mul_of_norm_apply_eq hg hk x hz
     (A := J.delFunction f ((D.chart k x).symm z)) fun v ↦ by
-      rw [D.delFunction_chart_symm_apply x hzt f v]
+      rw [delFunction_symm_apply (D.chart k x) hzt f v]
   have ht₀ : 0 ≤ t := by positivity
   have hc : 0 < c := by
     have h0 : 0 < ρ₀ * √k := (norm_nonneg _).trans_lt (mem_ball_zero_iff.1 hz)
