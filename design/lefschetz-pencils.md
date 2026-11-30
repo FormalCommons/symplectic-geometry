@@ -961,7 +961,8 @@ for a pair `s₀` with asymptotically holomorphic components and
   rescaled `∂̄` is at most `C * (r + k ^ (-1/2)) < η / 6`, and 7a's pointwise
   lemma applies.
 
-**Critical points** (7d, `Perturbation/CriticalPoint.lean`). At a point `a`
+**Critical points** (7d, `Perturbation/CriticalPoint/Model.lean`,
+`CriticalPoint/Correction.lean` and `CriticalPoint/Chart.lean`). At a point `a`
 of `Δ` (6g) in the region of the first component, let `q` and `u` be
 `D.quotientReading k a s₀` and `D.quotientDelReading k a s₀`, and `H` the
 matrix `D.quotientHessian k a s₀`, whose column `j` is the complex-linear
@@ -1122,7 +1123,8 @@ radius of the corrections.
   `Derivative/CriticalPoints.lean`. 400 lines.
 - 7b, `Perturbation/Cutoff.lean`. 250 lines.
 - 7c, `Perturbation/BasePoint.lean`. 450 lines.
-- 7d, `Perturbation/CriticalPoint.lean` and
+- 7d, `Perturbation/CriticalPoint/Model.lean`, `CriticalPoint/Correction.lean`,
+  `CriticalPoint/Chart.lean` and
   `LefschetzModel.exists_linearEquiv_quadric_comp` in `Model.lean`. 500
   lines.
 - 7e, `Perturbation/Existence.lean`: `exists_isLefschetzPencil_pencilMap`.
