@@ -141,7 +141,7 @@ theorem ContDiffOn.exists_openPartialHomeomorph_eq_add_pow_three_div_three_add_s
     rintro rfl
     simp at h3
   obtain ⟨ℓ, hℓ⟩ := SeparatingDual.exists_eq_one (R := ℝ) he
-  obtain ⟨ψ, φ, hψ0, hψ00, hψ1, hψ1', hψ, hψsymm, hφ0, hφ00, hφ, hφsymm, hFψ⟩ :=
+  obtain ⟨ψ, φ, hψ0, hψ00, hψ1, -, hψ, hψsymm, hφ0, hφ00, hφ, hφsymm, hFψ⟩ :=
     exists_splitting_chart_and_cubic hF hW hc hker hℓ h3
   -- The splitting chart with the parameter split off as the first coordinate, and its slice at
   -- the parameter `0`.
