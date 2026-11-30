@@ -66,6 +66,10 @@ diffeomorphism from `∂W` onto the boundary of `{f ≤ T}`; when `∂W` is empt
   diffeomorphism from `∂W` onto the boundary of the truncation `{f ≤ T}` sending `x` to the
   point `(T, x)` of the end
   (`SymplecticGeometry.IsStrongFilling.coe_truncationBoundaryDiffeomorph_apply`).
+* `SymplecticGeometry.IsStrongFilling.completionGlue`: the continuous map on the completion
+  glued from a continuous map on `W` and one on `[0, ∞) × ∂W` that agree on `∂W`
+  (`SymplecticGeometry.IsStrongFilling.completionGlue_toCompletion`,
+  `SymplecticGeometry.IsStrongFilling.completionGlue_completionEnd`).
 
 ## Main results
 
@@ -226,6 +230,90 @@ theorem setOf_completionHeight_nonpos :
 theorem completionHeight_toCompletion_nonpos (p : W) :
     h.completionHeight (h.toCompletion p) ≤ 0 :=
   (setOf_completionHeight_nonpos (h := h)).ge (mem_range_self p)
+
+/-- Where `completionHeight` is nonnegative, the retraction onto `W` is a boundary point. -/
+theorem completionRetraction_mem_boundary {z : h.Completion} (hz : 0 ≤ h.completionHeight z) :
+    h.completionRetraction z ∈ (𝓡∂ (n + 1)).boundary W := by
+  obtain ⟨x, hx⟩ := exists_completionEnd_eq_of_le_completionHeight
+    ((by linarith [h.collarWidth_pos] : -h.collarWidth / 4 ≤ 0).trans hz)
+  rw [← hx, h.completionRetraction_completionEnd hz]
+  exact x.property
+
+variable (h) in
+/-- **Maps out of the completion, glued from `W` and the end.** Given a continuous map `j` on
+`W` and a map `g` on `ℝ × ∂W`, continuous on `[0, ∞) × ∂W` and equal to `j` on `{0} × ∂W`, the
+continuous map on the completion that is `j` on `W` and `g` at the points `(s, x)` of the end
+with `s ≥ 0` (`completionGlue_toCompletion`, `completionGlue_completionEnd`). It is
+`g (f z, r z)` where `f = completionHeight` is nonnegative, `r` being the retraction onto `W`,
+and `j (r z)` elsewhere. -/
+noncomputable def completionGlue {X : Type*} [TopologicalSpace X] (j : C(W, X))
+    (g : ℝ × (𝓡∂ (n + 1)).boundary W → X) (hg : ContinuousOn g (Ici 0 ×ˢ univ))
+    (hgj : ∀ x, g (0, x) = j x) : C(h.Completion, X) where
+  toFun z := if hz : 0 ≤ h.completionHeight z then
+      g (h.completionHeight z, ⟨h.completionRetraction z, completionRetraction_mem_boundary hz⟩)
+    else j (h.completionRetraction z)
+  continuous_toFun := by
+    have hf := h.contMDiff_completionHeight.continuous
+    let G : h.Completion → X := fun z ↦ if hz : 0 ≤ h.completionHeight z then
+      g (h.completionHeight z, ⟨h.completionRetraction z, completionRetraction_mem_boundary hz⟩)
+      else j (h.completionRetraction z)
+    -- On the closed set `{0 ≤ f}`, the map is `g` composed with a continuous map.
+    have hG : ContinuousOn G {z | 0 ≤ h.completionHeight z} := by
+      rw [continuousOn_iff_continuous_domRestrict]
+      refine (hg.comp_continuous ((hf.comp continuous_subtypeVal).prodMk
+        ((h.completionRetraction.continuous.comp continuous_subtypeVal).subtype_mk
+          fun z ↦ completionRetraction_mem_boundary z.property))
+        fun z ↦ ⟨z.property, trivial⟩).congr
+        fun z ↦ by
+          simp only [Function.comp_apply, Set.domRestrict, G]
+          rw [dite_eq_left (show 0 ≤ h.completionHeight z from z.property)]
+    refine (continuous_if_le (f := fun _ ↦ (0 : ℝ)) continuous_const hf hG
+      (j.continuous.comp h.completionRetraction.continuous).continuousOn
+      fun z hz ↦ ?_).congr fun z ↦ ?_
+    · simp only [G, Function.comp_apply]
+      rw [dite_eq_left hz.le]
+      have hb := completionRetraction_mem_boundary hz.le
+      calc g (h.completionHeight z, ⟨h.completionRetraction z, _⟩)
+          = g (0, ⟨h.completionRetraction z, hb⟩) := congrArg g (Prod.ext hz.symm rfl)
+        _ = j (h.completionRetraction z) := hgj _
+    · simp only [G]
+      split_ifs <;> rfl
+
+theorem completionGlue_def {X : Type*} [TopologicalSpace X] (j : C(W, X))
+    (g : ℝ × (𝓡∂ (n + 1)).boundary W → X) (hg : ContinuousOn g (Ici 0 ×ˢ univ))
+    (hgj : ∀ x, g (0, x) = j x) (z : h.Completion) :
+    h.completionGlue j g hg hgj z = if hz : 0 ≤ h.completionHeight z then
+      g (h.completionHeight z, ⟨h.completionRetraction z, completionRetraction_mem_boundary hz⟩)
+    else j (h.completionRetraction z) :=
+  (rfl)
+
+/-- On `W`, the glued map `completionGlue j g` is `j`. -/
+@[simp]
+theorem completionGlue_toCompletion {X : Type*} [TopologicalSpace X] (j : C(W, X))
+    (g : ℝ × (𝓡∂ (n + 1)).boundary W → X) (hg : ContinuousOn g (Ici 0 ×ˢ univ))
+    (hgj : ∀ x, g (0, x) = j x) (p : W) :
+    h.completionGlue j g hg hgj (h.toCompletion p) = j p := by
+  rw [completionGlue_def]
+  split_ifs with hz
+  · have h0 := le_antisymm (completionHeight_toCompletion_nonpos p) hz
+    have hp := completionRetraction_mem_boundary hz
+    simp only [h.completionRetraction_toCompletion] at hp
+    calc g (h.completionHeight (h.toCompletion p), ⟨h.completionRetraction _, _⟩)
+        = g (0, ⟨p, hp⟩) := by simp only [h0, h.completionRetraction_toCompletion]
+      _ = j p := hgj _
+  · rw [h.completionRetraction_toCompletion]
+
+/-- At the point `(s, x)` of the end with `s ≥ 0`, the glued map `completionGlue j g` is
+`g (s, x)`. -/
+theorem completionGlue_completionEnd {X : Type*} [TopologicalSpace X] (j : C(W, X))
+    (g : ℝ × (𝓡∂ (n + 1)).boundary W → X) (hg : ContinuousOn g (Ici 0 ×ˢ univ))
+    (hgj : ∀ x, g (0, x) = j x) {s : ℝ} (hs : 0 ≤ s) (x : (𝓡∂ (n + 1)).boundary W) :
+    h.completionGlue j g hg hgj (h.completionEnd (s, x)) = g (s, x) := by
+  have hfs : h.completionHeight (h.completionEnd (s, x)) = s :=
+    completionHeight_completionEnd (by linarith [h.collarWidth_pos])
+  rw [completionGlue_def, dite_eq_left (by rw [hfs]; exact hs)]
+  congr 1
+  exact Prod.ext hfs (Subtype.ext (h.completionRetraction_completionEnd hs x))
 
 /-- At the image of an interior point of `W`, the function `completionHeight` is negative. -/
 theorem completionHeight_toCompletion_neg {p : W} (hp : p ∈ (𝓡∂ (n + 1)).interior W) :
