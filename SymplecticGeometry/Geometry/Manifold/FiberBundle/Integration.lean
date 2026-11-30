@@ -270,6 +270,22 @@ theorem HasFiberIntegralOne.fiberInclusionIntegral_eq_one {hA : A.IsContMDiff �
     hA.fiberInclusionIntegral o hb α = 1 :=
   (hα.hasFiberIntegralAt x).fiberInclusionIntegral_eq hb
 
+omit [FiniteDimensional ℝ EF] in
+/-- **The pull-back of `proj^* β` through one chart.** Let `e = A.trivAt x` be a chart of a
+smooth atlas of `proj : M → B`, let `U` be an open set in the base set of `e`, and
+`Φ (u, y) = e⁻¹ (u, y)` on `U × F`. Then for every `q`-form `β` on `B`, with restriction `β|_U`
+to `U`, `Φ^* (proj^* β) = pr₁^* (β|_U)`. -/
+theorem mpullback_symm_val_prod_mpullback_proj
+    [IsManifold IB 1 B] (hA : A.IsContMDiff ∞ IB IF IM) {x : B} {U : TopologicalSpace.Opens B}
+    (hU : (U : Set B) ⊆ (A.trivAt x).baseSet) {q : ℕ} (β : SmoothForm IB B ℝ q) :
+    SmoothForm.mpullback (fun p : U × F ↦ (A.trivAt x).toOpenPartialHomeomorph.symm (p.1, p.2))
+        ((A.trivAt x).contMDiff_symm_val_prod (hA.contMDiffOn_trivAt_symm x) hU)
+        (SmoothForm.mpullback proj hA.contMDiff_proj β) =
+      SmoothForm.mpullback (I := IB.prod IF) Prod.fst contMDiff_fst
+        (SmoothForm.mpullback (Subtype.val : U → B) contMDiff_subtypeVal β) :=
+  SmoothForm.mpullback_mpullback_of_comp_eq _ _ _ _
+    (funext fun p ↦ (A.trivAt x).proj_symm_apply' (hU p.1.property)) β
+
 end TauCeti.MapFiber.Atlas.IsContMDiff
 
 namespace TauCeti
@@ -288,22 +304,6 @@ variable {EB : Type*} [NormedAddCommGroup EB] [NormedSpace ℝ EB] [FiniteDimens
   {HM : Type*} [TopologicalSpace HM] {IM : ModelWithCorners ℝ EM HM} {M : Type*}
   [TopologicalSpace M] [ChartedSpace HM M] [IsManifold IM ∞ M]
   {proj : M → B} {A : MapFiber.Atlas F proj}
-
-omit [FiniteDimensional ℝ EB] in
-/-- **The pull-back of `proj^* β` through one chart.** Let `e = A.trivAt x` be a chart of a
-smooth atlas of `proj : M → B`, let `U` be an open set in the base set of `e`, and
-`Φ (u, y) = e⁻¹ (u, y)` on `U × F`. Then for every `q`-form `β` on `B`, with restriction `β|_U`
-to `U`, `Φ^* (proj^* β) = pr₁^* (β|_U)`. -/
-theorem MapFiber.Atlas.IsContMDiff.mpullback_symm_val_prod_mpullback_proj
-    (hA : A.IsContMDiff ∞ IB IF IM) {x : B} {U : TopologicalSpace.Opens B}
-    (hU : (U : Set B) ⊆ (A.trivAt x).baseSet) {q : ℕ} (β : SmoothForm IB B ℝ q) :
-    SmoothForm.mpullback (fun p : U × F ↦ (A.trivAt x).toOpenPartialHomeomorph.symm (p.1, p.2))
-        ((A.trivAt x).contMDiff_symm_val_prod (hA.contMDiffOn_trivAt_symm x) hU)
-        (SmoothForm.mpullback proj hA.contMDiff_proj β) =
-      SmoothForm.mpullback (I := IB.prod IF) Prod.fst contMDiff_fst
-        (SmoothForm.mpullback (Subtype.val : U → B) contMDiff_subtypeVal β) :=
-  SmoothForm.mpullback_mpullback_of_comp_eq _ _ _ _
-    (funext fun p ↦ (A.trivAt x).proj_symm_apply' (hU p.1.property)) β
 
 /-- **The pull-back of `η ∧ proj^* β` through one chart.** Let `e = A.trivAt x` be a chart of a
 smooth atlas of `proj : M → B`, with `B` modelled on a space of dimension at most `q`, let `U`
