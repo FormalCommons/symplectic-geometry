@@ -12,6 +12,7 @@ public import TauCeti.Geometry.Manifold.VectorBundle.Riemannian.Sphere
 public import TauCeti.Topology.VectorBundle.Riemannian.Hermitian
 import SymplecticGeometry.Geometry.Manifold.FiberBundle.ChangeModelFiber
 import SymplecticGeometry.Geometry.Manifold.Instances.Sphere
+import SymplecticGeometry.Geometry.Manifold.MFDeriv.Arith
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.Riemannian.Norm
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.Riemannian.Sphere
 import TauCeti.Geometry.Diffeomorphism.Topology
@@ -198,22 +199,11 @@ theorem range_mfderiv_val_levelSetChartedSpace (hn : 1 ≤ n) (u : UnitVectors F
     (mfderiv 𝓘(ℝ, Fin (finrank ℝ (EB × F) - 1) → ℝ) (I.prod 𝓘(ℝ, F))
         (fun p : UnitVectors F V ↦ p.val) u).range =
       (mfderiv (I.prod 𝓘(ℝ, F)) 𝓘(ℝ) (fun z : TotalSpace F V ↦ ‖z.snd‖ ^ 2) u.val).ker := by
-  have : IsContMDiffRiemannianBundle I 1 F V := .of_le hn
-  have hsq : MDifferentiableAt (I.prod 𝓘(ℝ, F)) 𝓘(ℝ)
-      (fun z : TotalSpace F V ↦ ‖z.snd‖ ^ 2) u.val := by
-    simpa only [real_inner_self_eq_norm_sq] using
-      (mdifferentiableAt_id (I := I.prod 𝓘(ℝ, F))).inner_bundle mdifferentiableAt_id
-  have heq : sphereBundleEquation (F := F) (V := V) (fun _ ↦ (1 : ℝ)) =
-      (fun z : TotalSpace F V ↦ ‖z.snd‖ ^ 2) - fun _ ↦ 1 := by
-    ext z
-    simp
-  have hd : mfderiv (I.prod 𝓘(ℝ, F)) 𝓘(ℝ) (sphereBundleEquation (F := F) (V := V) fun _ ↦ 1)
-      u.val = mfderiv (I.prod 𝓘(ℝ, F)) 𝓘(ℝ) (fun z : TotalSpace F V ↦ ‖z.snd‖ ^ 2) u.val := by
-    rw [heq, mfderiv_sub hsq mdifferentiableAt_const, mfderiv_const]
-    exact sub_zero _
-  rw [← hd, val_def]
-  exact range_mfderiv_coe_sphereBundle (F := F) (V := V)
+  have h := range_mfderiv_coe_sphereBundle (F := F) (V := V)
     (contMDiff_const (I := I) (c := (1 : ℝ))) hn (fun _ ↦ one_pos) u
+  rwa [← val_def, show sphereBundleEquation (F := F) (V := V) (fun _ ↦ (1 : ℝ)) =
+    fun z ↦ ‖z.snd‖ ^ 2 - 1 ^ 2 from funext (sphereBundleEquation_apply _),
+    mfderiv_sub_const] at h
 
 variable (I) in
 /-- With the charts `levelSetChartedSpace I hn`, the derivative of the projection of the unit
@@ -291,6 +281,7 @@ noncomputable def mfderivProjKerEquivLevelSetChartedSpace (hn : 1 ≤ n) (u : Un
         (Submodule.equivMapOfInjective _
           (TauCeti.Manifold.injective_mfderiv_totalSpaceMk _ _) _).symm))
 
+variable (I) in
 theorem mfderivProjKerEquivLevelSetChartedSpace_def (hn : 1 ≤ n) (u : UnitVectors F V) :
     letI := levelSetChartedSpace (F := F) (V := V) I hn
     mfderivProjKerEquivLevelSetChartedSpace I hn u = LinearEquiv.toContinuousLinearEquiv
@@ -308,6 +299,7 @@ variable (I) in
 `mfderivProjKerEquivLevelSetChartedSpace I hn u v` under the derivative of the inclusion of the
 fibre `V u.val.proj` in the total space is the image of `v` under the derivative of
 `UnitVectors.val` at `u`. -/
+@[simp]
 theorem mfderiv_totalSpaceMk_mfderivProjKerEquivLevelSetChartedSpace_apply (hn : 1 ≤ n)
     (u : UnitVectors F V)
     (v : letI := levelSetChartedSpace (F := F) (V := V) I hn
@@ -331,6 +323,7 @@ variable (I) in
 `(mfderivProjKerEquivLevelSetChartedSpace I hn u).symm w` under the derivative of
 `UnitVectors.val` at `u` is the image of `w` under the derivative of the inclusion of the fibre
 `V u.val.proj` in the total space. -/
+@[simp]
 theorem mfderiv_val_mfderivProjKerEquivLevelSetChartedSpace_symm_apply (hn : 1 ≤ n)
     (u : UnitVectors F V) (w : ((ℝ ∙ u.val.snd)ᗮ : Submodule ℝ (V u.val.proj))) :
     letI := levelSetChartedSpace (F := F) (V := V) I hn

@@ -23,7 +23,7 @@ and apply `TauCeti.range_mfderiv_coe_regularLevel`. It follows the proof of that
 the derivative of the inclusion is injective, since the inclusion is a smooth embedding
 (`TauCeti.isSmoothEmbedding_coe_sphereBundle`), its image lies in the kernel, and the two have
 the same dimension (`TauCeti.IsRegularPoint.range_mfderiv_eq_ker_mfderiv`). When `r` is not
-constant, the kernel is not that of the derivative of the squared fibre norm alone.
+constant, the kernel can differ from that of the derivative of the squared fibre norm alone.
 
 ## Main results
 
