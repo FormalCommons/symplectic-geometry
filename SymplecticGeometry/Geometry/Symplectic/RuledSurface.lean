@@ -42,11 +42,19 @@ the pole section through `∞` is `B_{+1}` and gives `μ₊` (second component),
 through `0` is `B_{-1}` and gives `μ₋` (first component). This agrees with their vertical Chern
 numbers `1` and `-1` (`SymplecticGeometry.verticalChernNumber_poleSection_ruledSurface`).
 
-The map is linear, and well defined on cohomology because it is assembled from Tau Ceti's
-pull-back on de Rham cohomology `TauCeti.deRhamCohomology.map` and its integration on a compact
-oriented manifold `TauCeti.deRhamCohomology.integral`, which is integration on compactly
-supported cohomology read through `toDeRhamCohomology_bijective`. So Stokes's theorem enters
-only through Tau Ceti.
+The integral of `Θ ∧ Θ`, for `Θ = ruledForm S hα`, needs no Stokes argument on the complement of
+the pole sections. Pointwise `Θ ∧ Θ = 2 μ̃ Θ ∧ π^* F_α`, for the function `μ̃ : [x, v] ↦ μ(v)(ξ₀)`
+(`SymplecticGeometry.IsCircleConnectionForm.wedge_associatedForm_self`), and `μ̃ Θ` restricts to
+`μ(·)(ξ₀) ω_FS` on every fibre. So the integral is `2 (∫_F μ(·)(ξ₀) ω_FS) (∫_S F_α)` by
+integration along the fibres
+(`TauCeti.MapFiber.Atlas.IsContMDiff.integralTopForm_wedge_mpullback_of_restrictsTo`), that is
+`2 · (-(4π)⁻¹) · (-2π) = 1`, which is `μ₊² - μ₋²` for its coefficients `(0, 1)`.
+
+The map `ruledCoefficients S` is linear, and well defined on cohomology because it is assembled
+from Tau Ceti's pull-back on de Rham cohomology `TauCeti.deRhamCohomology.map` and its integration
+on a compact oriented manifold `TauCeti.deRhamCohomology.integral`, which is integration on
+compactly supported cohomology read through `toDeRhamCohomology_bijective`. So Stokes's theorem
+enters only through Tau Ceti.
 
 ## Main results
 
@@ -67,6 +75,12 @@ only through Tau Ceti.
   `SymplecticGeometry.mpullback_poleSection_infty_ruledForm`: its pull-backs along the pole
   sections are `0` and `-(2π)⁻¹` times the curvature of `α`.
 * `SymplecticGeometry.ruledCoefficients_ruledForm`: its coefficients are `(0, 1)`.
+* `SymplecticGeometry.integralTopForm_curvature_clutchingLineBundle`: the curvature of a circle
+  connection form on the unitary frame bundle of the clutching line bundle of Chern number `k`
+  integrates over `S` to `-2πk`.
+* `SymplecticGeometry.integralTopForm_wedge_ruledForm_self`,
+  `SymplecticGeometry.integralTopForm_wedge_ruledForm_self_eq`: the square of the normalized
+  Weinstein form integrates to `1`, which is `μ₊² - μ₋²` for its coefficients.
 
 ## References
 
@@ -231,6 +245,21 @@ theorem mpullback_poleSection_infty_ruledForm (hα : IsCircleConnectionForm α) 
   rw [mpullback_poleSection_ruledForm, OnePoint.circleMomentMap_apply_circleLieGenerator,
     OnePoint.fubiniStudyHeight_infty, neg_div, one_div]
 
+/-- The curvature of a circle connection form `α` on the unitary frame bundle of the clutching line
+bundle of Chern number `k` integrates over `S` to `-2πk`
+(`SymplecticGeometry.Bundle.chernNumber_eq_integral_curvature`). -/
+theorem integralTopForm_curvature_clutchingLineBundle (k : ℤ)
+    {α : SmoothForm ((𝓡 2).prod (𝓡 1)) (ManifoldTotalSpace Circle (Fiber ℂ ℂ
+      (clutchingLineBundle (fun _ : Unit ↦ ruledSurfaceDisc S) (fun _ ↦ k)
+        Subsingleton.pairwise).Fiber ℂ)) ℝ 1}
+    (hα : IsCircleConnectionForm α) :
+    integralTopForm S.o hα.curvature.val = -(2 * π) * k := by
+  have h := Bundle.chernNumber_eq_integral_curvature (clutchingMetric _ _ _ ∞)
+    (clutchingMetric_inner_I_smul _ _ _ ∞) S.o hα
+  rw [chernNumber_clutchingLineBundle_unique _ _ (finrank_euclideanSpace_fin (n := 2))] at h
+  rw [h]
+  field_simp
+
 /-- **The coefficients of the normalized Weinstein form** are `0` along the pole section through
 `0` and `1` along the pole section through `∞`: `μ₋ = 0` for `B_{-1}` (first component) and
 `μ₊ = 1` for `B_{+1}` (second component). The second is `-(2π)⁻¹` times the integral of
@@ -242,15 +271,63 @@ theorem ruledCoefficients_ruledForm (hα : IsCircleConnectionForm α) :
     ruledCoefficients S (deRhamCohomology.mk _ 2 (ruledForm S hα)) = (0, 1) := by
   rw [ruledCoefficients_mk, mpullback_poleSection_zero_ruledForm,
     mpullback_poleSection_infty_ruledForm]
-  have hc : (chernNumber (S.o.toHomologicalOrientation (finrank_euclideanSpace_fin (n := 2)))
-      (finrank_euclideanSpace_fin (n := 2)) ℂ (clutchingLineBundle
-        (fun _ : Unit ↦ ruledSurfaceDisc S) (fun _ ↦ 1) Subsingleton.pairwise).Fiber : ℝ) = 1 := by
-    rw [chernNumber_clutchingLineBundle_unique, Int.cast_one]
-  have h := Bundle.chernNumber_eq_integral_curvature (clutchingMetric _ _ _ ∞)
-    (clutchingMetric_inner_I_smul _ _ _ ∞) S.o hα
-  rw [hc] at h
-  simp only [ZeroMemClass.coe_zero, integralTopForm_zero, Submodule.coe_smul, integralTopForm_smul]
-  rw [← h]
+  simp only [ZeroMemClass.coe_zero, integralTopForm_zero, Submodule.coe_smul, integralTopForm_smul,
+    integralTopForm_curvature_clutchingLineBundle 1 hα, Int.cast_one]
+  field_simp
+
+/-! ### The integral of the square of the normalized Weinstein form -/
+
+/-- **The integral of the square of the normalized Weinstein form** over the ruled surface is `1`,
+for an orientation `oM` of `ruledSurface S` that every chart of `ruledSurfaceAtlas S` carries to
+the product of `S.o` and of the complex orientation of the Riemann sphere. -/
+theorem integralTopForm_wedge_ruledForm_self (hα : IsCircleConnectionForm α)
+    (oM : Manifold.Orientation ((𝓡 2).prod 𝓘(ℝ, ℂ)) (ruledSurface S) (Fin (2 + 2)))
+    (hoM : ∀ x, ∀ p ∈ ((ruledSurfaceAtlas S).trivAt x).source,
+      Manifold.Orientation.IsOrientationPreservingAt oM
+        (S.o.prod (complexCurveOrientation ℂ (OnePoint ℂ))) ((ruledSurfaceAtlas S).trivAt x) p) :
+    integralTopForm oM (SmoothForm.wedge (ruledForm S hα).val (ruledForm S hα).val).val = 1 := by
+  -- The function `μ̃ : [x, v] ↦ μ(v)(ξ₀)`, read on `ruledSurface S`: stating its type makes the
+  -- forms below use the instances of `ruledSurface S`, not those of the charted total space.
+  let g : C^∞⟮(𝓡 2).prod 𝓘(ℝ, ℂ), ruledSurface S; ℝ⟯ := associatedMomentFunction (𝓡 2) _
+    OnePoint.isEquivariantMomentMap_neg_circleMomentMap
+  -- `Θ ∧ Θ = 2 μ̃ Θ ∧ π^* F_α`, and `μ̃ Θ` restricts to `μ(·)(ξ₀) ω_FS` on the fibres.
+  have hsq : SmoothForm.wedge (ruledForm S hα).val (ruledForm S hα).val = (2 : ℝ) •
+      SmoothForm.wedge (SmoothForm.funSMulₗ g (ruledForm S hα).val) (SmoothForm.mpullback
+        (ruledSurface.proj S) (isContMDiff_ruledSurfaceAtlas S).contMDiff_proj hα.curvature) := by
+    rw [ruledForm_val]
+    -- `ruledSurface.proj S` is the projection `projContMDiffMap` of the charted total space, and
+    -- `g` is `μ̃`, both by definition; `ruledSurface S` has no lemma relating them.
+    exact IsCircleConnectionForm.wedge_associatedForm_self _ _ hα (by simp) (by simp)
+  have hres : (ruledSurfaceAtlas S).RestrictsTo
+      (SmoothForm.funSMulₗ
+        (circleMomentFunction OnePoint.isEquivariantMomentMap_neg_circleMomentMap)
+        OnePoint.fubiniStudyForm)
+      (SmoothForm.funSMulₗ g (ruledForm S hα).val) := by
+    rw [ruledForm_val, ruledSurfaceAtlas_def]
+    exact restrictsTo_funSMulₗ_associatedForm _ _ _
+  rw [hsq, Submodule.coe_smul, integralTopForm_smul,
+    (isContMDiff_ruledSurfaceAtlas S).integralTopForm_wedge_mpullback_of_restrictsTo S.o _ oM hoM
+      hres hα.curvature, SmoothForm.coe_funSMulₗ]
+  simp only [circleMomentFunction_apply]
+  rw [OnePoint.integralTopForm_circleMomentMap_smul_fubiniStudyForm,
+    integralTopForm_curvature_clutchingLineBundle 1 hα, Int.cast_one]
+  field_simp
+  ring
+
+/-- **The square of the normalized Weinstein form** integrates to `μ₊² - μ₋²`, for its
+coefficients `(μ₋, μ₊) = ruledCoefficients S [Θ]` and an orientation `oM` of `ruledSurface S` that
+every chart of `ruledSurfaceAtlas S` carries to the product of `S.o` and of the complex
+orientation of the Riemann sphere. -/
+theorem integralTopForm_wedge_ruledForm_self_eq (hα : IsCircleConnectionForm α)
+    (oM : Manifold.Orientation ((𝓡 2).prod 𝓘(ℝ, ℂ)) (ruledSurface S) (Fin (2 + 2)))
+    (hoM : ∀ x, ∀ p ∈ ((ruledSurfaceAtlas S).trivAt x).source,
+      Manifold.Orientation.IsOrientationPreservingAt oM
+        (S.o.prod (complexCurveOrientation ℂ (OnePoint ℂ))) ((ruledSurfaceAtlas S).trivAt x) p) :
+    integralTopForm oM (SmoothForm.wedge (ruledForm S hα).val (ruledForm S hα).val).val =
+      (ruledCoefficients S (deRhamCohomology.mk _ 2 (ruledForm S hα))).2 ^ 2 -
+        (ruledCoefficients S (deRhamCohomology.mk _ 2 (ruledForm S hα))).1 ^ 2 := by
+  rw [integralTopForm_wedge_ruledForm_self hα oM hoM, ruledCoefficients_ruledForm]
+  norm_num
 
 end RuledForm
 

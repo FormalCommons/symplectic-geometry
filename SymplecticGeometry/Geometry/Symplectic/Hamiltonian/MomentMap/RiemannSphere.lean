@@ -76,6 +76,8 @@ weight `k` on `ℂ`, read in the affine chart of the sphere.
   `OnePoint.integralTopForm_fubiniStudyHeight_smul_fubiniStudyForm`: the height integrates to
   `1 / 2` against the Fubini–Study density over `ℂ`, and against `ω_FS` over the sphere with its
   complex orientation.
+* `OnePoint.integralTopForm_circleMomentMap_smul_fubiniStudyForm`: hence the pairing of the
+  moment map with `circleLieGenerator` integrates to `-(4π)⁻¹` against `ω_FS`.
 
 ## References
 
@@ -306,6 +308,22 @@ theorem integralTopForm_fubiniStudyHeight_smul_fubiniStudyForm :
       (fun x ↦ fubiniStudyHeight x • fubiniStudyForm.val x) = 1 / 2 :=
   (integralTopForm_smul_fubiniStudyForm (contMDiff_fubiniStudyHeight (n := 0)).continuous).trans
     integral_fubiniStudyHeight_mul_fubiniStudyDensity
+
+/-- **The mean of the moment map**: over the Riemann sphere with its complex orientation, the
+pairing `μ(·)(ξ₀) = -h / (2π)` of the moment map with `circleLieGenerator` integrates to
+`-(4π)⁻¹` against the Fubini–Study form. -/
+theorem integralTopForm_circleMomentMap_smul_fubiniStudyForm :
+    integralTopForm (complexCurveOrientation ℂ (OnePoint ℂ))
+      (fun x ↦ circleMomentMap x circleLieGenerator • fubiniStudyForm.val x) = -(4 * π)⁻¹ := by
+  have h : (fun x ↦ circleMomentMap x circleLieGenerator • fubiniStudyForm.val x) =
+      (-(2 * π)⁻¹) • fun x ↦ fubiniStudyHeight x • fubiniStudyForm.val x := by
+    ext1 x
+    rw [circleMomentMap_apply_circleLieGenerator, Pi.smul_apply, smul_smul]
+    congr 1
+    ring
+  rw [h, integralTopForm_smul, integralTopForm_fubiniStudyHeight_smul_fubiniStudyForm]
+  field_simp
+  ring
 
 end OnePoint
 
