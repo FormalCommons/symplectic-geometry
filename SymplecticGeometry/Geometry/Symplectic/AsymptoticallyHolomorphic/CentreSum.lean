@@ -361,9 +361,7 @@ theorem exists_jetNorm_sum_erase_le_of_forall_jetNorm_le [PreconnectedSpace M] [
     refine Finset.filter_true_of_mem fun x' hx' ↦ max_le ?_ (rescaledDist_nonneg I k x' y)
     obtain ⟨hne, hx'T⟩ := Finset.mem_erase.1 hx'
     have h1 := hsep hx hx'T (Ne.symm hne)
-    have h2 := rescaledDist_triangle (I := I) k x y x'
-    rw [rescaledDist_comm (I := I) k y x'] at h2
-    linarith
+    linarith [rescaledDist_sub_rescaledDist_le (I := I) k x x' y]
   have htail := (hsum y (T.erase x)
     (card_filter_rescaledDist_le_of_subset (Finset.erase_subset x T) (hT y)) δ w hδ fun x' hx' ↦
     hw x' (Finset.mem_of_mem_erase hx')).2 R' (le_max_right _ _)

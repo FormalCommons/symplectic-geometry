@@ -310,9 +310,12 @@ notes of the reviews of #2280 and #2445.
      the metric that `TauCeti.sphereBundleChartedSpace` needs; a Whitney
      sum of line bundles would not serve, since Mathlib's fibres of `×ᵇ`
      carry the sup norm. The unit sphere bundle of $E$ is
-     `TauCeti.sphereBundle`, charted by `TauCeti.sphereBundleChartedSpace`
-     and smooth by `TauCeti.isManifold_sphereBundle`; read on `OnePoint ℂ`
-     by `roundSphereDiffeomorph` of part 46, the half-turns are
+     `SymplecticGeometry.Bundle.UnitVectors`, homeomorphic to
+     `TauCeti.sphereBundle` of radius one, with the smooth structure of
+     `TauCeti.sphereBundleChartedSpace` and `TauCeti.isManifold_sphereBundle`.
+     Its atlas with fibre `OnePoint ℂ` is `Bundle.unitVectorsAtlas`, which
+     reads the fibres by `roundSphereDiffeomorph` of part 46; there the
+     half-turns are
      $z\mapsto\pm z$ and $z\mapsto\pm1/z$, so it is an oriented
      $S^2$-bundle. The flat model over `S` is the unit sphere bundle of
      $f^*E$.
@@ -348,8 +351,9 @@ notes of the reviews of #2280 and #2445.
      model is not the product (`verticalChernNumber_modEq_of_diffeomorph`,
      `even_verticalChernNumber_prod`), and by the classification it is
      isomorphic to `ruledSurface S`.
-   - *The form.* The transitions are isometries, so the round area form of
-     the fibres descends to a closed form $\Theta_\rho$ on the sphere
+   - *The form.* The transitions are rotations, so the Fubini–Study form
+     `OnePoint.fubiniStudyForm` of the fibres (up to sign, the round area
+     form over $4\pi$) descends to a closed form $\Theta_\rho$ on the sphere
      bundle of $E$, and its pull-back to the flat model over `S` restricts
      to the fibre forms. Then $\kappa\,\pi^*\omega_S+\tau\,\Theta_\rho$ is
      symplectic and compatible for all $\kappa,\tau>0$, since the flat

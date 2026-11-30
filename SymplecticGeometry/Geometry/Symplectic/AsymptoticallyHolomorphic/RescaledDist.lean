@@ -35,7 +35,8 @@ version on any manifold, but for the real version only on a preconnected one
 ## Main results
 
 * `SymplecticGeometry.rescaledEDist_triangle` and `SymplecticGeometry.rescaledDist_triangle`: the
-  triangle inequality, the latter on a preconnected manifold.
+  triangle inequality, the latter on a preconnected manifold, where
+  `SymplecticGeometry.rescaledDist_sub_rescaledDist_le` is the reverse one.
 * `SymplecticGeometry.sqrt_mul_rescaledEDist` and `SymplecticGeometry.sqrt_mul_rescaledDist`:
   the rescaled distances for two powers are proportional.
 * `SymplecticGeometry.ofReal_rescaledDist_of_ne_top`,
@@ -210,6 +211,15 @@ theorem rescaledDist_triangle [PreconnectedSpace M] [IsManifold I 1 M]
   simp only [rescaledDist_def]
   exact ENNReal.toReal_le_add (rescaledEDist_triangle k x y z) (rescaledEDist_ne_top k x y)
     (rescaledEDist_ne_top k y z)
+
+/-- The reverse triangle inequality for the real rescaled distance, on a preconnected manifold:
+`d_k(a, b) - d_k(b, y) ≤ d_k(a, y)`. -/
+theorem rescaledDist_sub_rescaledDist_le [PreconnectedSpace M] [IsManifold I 1 M]
+    [IsContinuousRiemannianBundle E (fun x : M ↦ TangentSpace I x)] (k : ℕ) (a b y : M) :
+    rescaledDist I k a b - rescaledDist I k b y ≤ rescaledDist I k a y := by
+  have h := rescaledDist_triangle (I := I) k a y b
+  rw [rescaledDist_comm (I := I) k y b] at h
+  linarith
 
 /-- **A subset keeps a counting bound.** If, for every `ρ ≥ 0`, at most `C * (1 + ρ) ^ m` points
 of the finite set `S` lie at rescaled distance at most `ρ` from `y`, then the same holds for every

@@ -36,7 +36,8 @@ then at distance at least `c / 2` from the critical set, where `∂` of the penc
 `s₀ k` dominates `∂̄`
 (`IsUniformlyTransverseQuotientDel.eventually_norm_dbarFunction_lt_norm_delFunction` and its
 `_swap`). The component that dominates does not vanish, since `s₀ k` has no zero other
-than `b` near `b` (`SymplecticGeometry.RescaledUnitaryCharts.eventually_eq_zero_iff_of_mem_ball`).
+than `b` near `b`
+(`SymplecticGeometry.RescaledUnitaryCharts.eventually_apply_chart_symm_ne_zero`).
 
 ## Main results
 
@@ -104,7 +105,7 @@ theorem norm_dbarFunction_lt_norm_delFunction_of_mem_closedBaseBall [T2Space M] 
             ‖J.delFunction (pencilQuotient k fun y ↦ (s y).swap) ((D.chart k b).symm z)‖) := by
   obtain ⟨c₁, hc₁, hopen⟩ :=
     D.norm_dbarFunction_lt_norm_delFunction_of_mem_baseBall hg hJ hα hρ₀ hη hs hs₁ hs₂
-  obtain ⟨c₀, hc₀, hzero⟩ := D.eventually_eq_zero_iff_of_mem_ball hg hJ hα hρ₀ hs hs₁ hs₂
+  obtain ⟨c₀, hc₀, hzero⟩ := D.eventually_apply_chart_symm_ne_zero hg hJ hα hρ₀ hs hs₁ hs₂
   obtain ⟨ρ₁, -, c', hc', hcrit⟩ :=
     IsUniformlyTransverseQuotientDel.exists_eventually_finite_pencilCriticalSet D hg hJ hα hρ₀
       hη hη' hs₁ hs₂ hs ht
@@ -114,11 +115,11 @@ theorem norm_dbarFunction_lt_norm_delFunction_of_mem_closedBaseBall [T2Space M] 
       hρ₀ hη hη' hs₁ hs₂ hs ht (half_pos hc'),
     IsUniformlyTransverseQuotientDel.eventually_norm_dbarFunction_lt_norm_delFunction_swap D hg
       hJ hα hρ₀ hη hη' hs₁ hs₂ hs ht (half_pos hc'),
-    D.eventually_forall_rescaledDist_symm_le hg hρ₀ 2,
+    D.eventually_half_le_rescaledDist_chart_symm hg hρ₀ c',
     ((D.isAsymptoticallyHolomorphic_def _).1 hs₁).1,
     ((D.isAsymptoticallyHolomorphic_def _).1 hs₂).1,
     Filter.eventually_ge_atTop k₀, Real.eventually_lt_mul_sqrt 1 hρ₀]
-    with k hopenk hzerok hcritk hreg hreg' hdist hs₁k hs₂k hk hρk b hb r hr0 hrc z hz hz0 s hsdef
+    with k hopenk hzerok hcritk hreg hreg' hfark hs₁k hs₂k hk hρk b hb r hr0 hrc z hz hz0 s hsdef
   have hzr := mem_closedBall_zero_iff.1 hz
   rcases hzr.lt_or_eq with hzr | hzr
   · -- Inside the open ball, the open-ball statement applies.
@@ -142,37 +143,30 @@ theorem norm_dbarFunction_lt_norm_delFunction_of_mem_closedBaseBall [T2Space M] 
   have hsy : s y = s₀ k y :=
     hss _ (D.chart_symm_notMem_image_ball_of_le_norm hk b hzr.ge hzk)
   -- `y` is not a zero of `s₀ k`.
-  have hne : s₀ k y ≠ 0 := by
-    intro h0
-    refine hz0 ((hzerok b hb (c₀ * η) le_rfl z (mem_ball_zero_iff.2 ?_)).2.1 ⟨?_, ?_⟩)
-    · nlinarith [mul_pos hc₀ hη]
-    · rw [reading_eq_zero_iff]
-      exact congrArg Prod.fst h0
-    · rw [reading_eq_zero_iff]
-      exact congrArg Prod.snd h0
+  have hne : s₀ k y ≠ 0 :=
+    hzerok b hb z (mem_ball_zero_iff.2 (by nlinarith [mul_pos hc₀ hη])) hz0
   -- `y` is at rescaled distance at least `c' / 2` from the critical set of `s₀ k`.
-  have hfar : ∀ a ∈ pencilCriticalSet J k (s₀ k), c' / 2 ≤ rescaledDist I k a y := by
-    intro a ha
-    have h32 : √(3 / 2 : ℝ) ≤ 2 := Real.sqrt_le_iff.2 ⟨by norm_num, by norm_num⟩
-    have hby := hdist b z (mem_ball_zero_iff.2 (by linarith))
-    have hab := (hcritk.2.2 a ha).2 b hb
-    have htri := rescaledDist_triangle (I := I) k a y b
-    rw [rescaledDist_comm k y b] at htri
-    nlinarith [norm_nonneg z]
+  have hfar : ∀ a ∈ pencilCriticalSet J k (s₀ k), c' / 2 ≤ rescaledDist I k a y :=
+    fun a ha ↦ hfark a b ((hcritk.2.2 a ha).2 b hb) z (hzr ▸ hrc')
   -- The readings of the components of `s₀ k` and of the corrections are `C¹` near `b`.
-  have hd (u : Π y, PowerBundle P k y) (hu : ∀ x, ContDiffAt ℝ ∞ (D.reading k x u) 0)
-      {w : StdSpace (Fin 2)} (hw : ‖w‖ < ρ₀ * √k) : ContDiffAt ℝ 1 (D.reading k b u) w :=
-    D.contDiffAt_reading_of_chart_change hk b (mem_ball_zero_iff.2 hw) ((hu _).of_le (by simp))
-  have hd' (u : Π y, PowerBundle P k y) (hu : ∀ x, ContDiffAt ℝ ∞ (D.reading k x u) 0) :
+  have hzb : z ∈ ball (0 : StdSpace (Fin 2)) (ρ₀ * √k) := mem_ball_zero_iff.2 hzk
+  have hu₁ : ∀ x, ContDiffAt ℝ 1 (D.reading k x (fun y ↦ (s₀ k y).1)) 0 :=
+    fun x ↦ (hs₁k x).1.of_le (by simp)
+  have hu₂ : ∀ x, ContDiffAt ℝ 1 (D.reading k x (fun y ↦ (s₀ k y).2)) 0 :=
+    fun x ↦ (hs₂k x).1.of_le (by simp)
+  have hd' (u : Π y, PowerBundle P k y) (hu : ∀ x, ContDiffAt ℝ 1 (D.reading k x u) 0) :
       DifferentiableAt ℝ (D.reading k b fun x ↦ u x + D.basePointCorrection k b r u x) z := by
     rw [← Pi.add_def, D.reading_add]
-    exact ((hd u hu hzk).add (D.contDiffAt_reading_basePointCorrection_of_mem_ball hk b hr0 hrk
-      hzk fun w hw ↦ hd u hu ((mem_closedBall_zero_iff.1 hw).trans_lt hrk))).differentiableAt
-      one_ne_zero
-  have h₁ := (hd _ (fun x ↦ (hs₁k x).1) hzk).differentiableAt one_ne_zero
-  have h₂ := (hd _ (fun x ↦ (hs₂k x).1) hzk).differentiableAt one_ne_zero
-  have h₁' := hd' _ fun x ↦ (hs₁k x).1
-  have h₂' := hd' _ fun x ↦ (hs₂k x).1
+    exact ((D.contDiffAt_reading_of_forall_contDiffAt_zero hk b hzb hu).add
+      (D.contDiffAt_reading_basePointCorrection_of_mem_ball hk b hr0 hrk hzk fun w hw ↦
+        D.contDiffAt_reading_of_forall_contDiffAt_zero hk b (closedBall_subset_ball hrk hw)
+          hu)).differentiableAt one_ne_zero
+  have h₁ := (D.contDiffAt_reading_of_forall_contDiffAt_zero hk b hzb hu₁).differentiableAt
+    one_ne_zero
+  have h₂ := (D.contDiffAt_reading_of_forall_contDiffAt_zero hk b hzb hu₂).differentiableAt
+    one_ne_zero
+  have h₁' := hd' _ hu₁
+  have h₂' := hd' _ hu₂
   refine ⟨fun hy ↦ ?_, fun hy ↦ ?_⟩
   · -- The first component dominates and does not vanish.
     rw [hsy] at hy

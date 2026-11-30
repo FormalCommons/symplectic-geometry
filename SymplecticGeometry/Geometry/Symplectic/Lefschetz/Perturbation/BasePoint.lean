@@ -103,6 +103,8 @@ to its swap according to which component dominates, gives `‖∂̄f‖ < ‖∂
 * `SymplecticGeometry.RescaledUnitaryCharts.eventually_eq_zero_iff_of_mem_ball`: on the ball of
   radius `r ≤ c * η` in the chart at a common zero, the corrected pair, and `s₀ k` itself,
   vanish only at the centre.
+* `SymplecticGeometry.RescaledUnitaryCharts.eventually_apply_chart_symm_ne_zero`: hence, at a
+  common zero `b`, the pair `s₀ k` vanishes at no `(D.chart k b).symm z` with `z ≠ 0` in that ball.
 * `SymplecticGeometry.RescaledUnitaryCharts.exists_eventually_le_rescaledDist_of_eq_zero`: the
   common zeros of `s₀ k` are a uniform rescaled distance apart.
 * `SymplecticGeometry.RescaledUnitaryCharts.pencilMap_basePointCorrection_chart_symm`: near a
@@ -567,6 +569,26 @@ theorem eventually_eq_zero_iff_of_mem_ball [T2Space M] [I.Boundaryless] [∀ y, 
   · rintro rfl
     exact ⟨hR0 _ hb₁, hR0 _ hb₂⟩
 
+/-- **A zero of a transverse pair is isolated.** Under the hypotheses of
+`SymplecticGeometry.RescaledUnitaryCharts.eventually_eq_zero_iff_of_mem_ball`, there is `c > 0`
+such that, for large `k`, at every zero `b` of `s₀ k`, the pair `s₀ k` does not vanish at
+`(D.chart k b).symm z` for any `z ≠ 0` in `ball 0 (c * η)`. -/
+theorem eventually_apply_chart_symm_ne_zero [T2Space M] [I.Boundaryless] [∀ y, Nonempty (P y)]
+    (D : RescaledUnitaryCharts P σ J α (Fin 2) k₀ ρ₀)
+    [RiemannianBundle (fun x : M ↦ TangentSpace I x)]
+    (hg : ∀ (y : M) (v w : TangentSpace I y), inner ℝ v w = σ.eval₂ y v (J y w))
+    (hJ : σ.Compatible J) (hα : IsCircleConnectionForm α) (hρ₀ : 0 < ρ₀) {η : ℝ}
+    {s₀ : ∀ k : ℕ, Π y, PowerBundle P k y × PowerBundle P k y}
+    (hs : IsUniformlyTransversePair J α η s₀)
+    (hs₁ : D.IsAsymptoticallyHolomorphic fun k y ↦ (s₀ k y).1)
+    (hs₂ : D.IsAsymptoticallyHolomorphic fun k y ↦ (s₀ k y).2) :
+    ∃ c > 0, ∀ᶠ k : ℕ in Filter.atTop, ∀ b : M, s₀ k b = 0 →
+      ∀ z ∈ ball (0 : StdSpace (Fin 2)) (c * η), z ≠ 0 → s₀ k ((D.chart k b).symm z) ≠ 0 := by
+  obtain ⟨c, hc, h⟩ := D.eventually_eq_zero_iff_of_mem_ball hg hJ hα hρ₀ hs hs₁ hs₂
+  refine ⟨c, hc, h.mono fun k hk b hb z hz hz0 h0 ↦ hz0 ((hk b hb _ le_rfl z hz).2.1 ⟨?_, ?_⟩)⟩
+  · rw [reading_eq_zero_iff, h0, Prod.fst_zero]
+  · rw [reading_eq_zero_iff, h0, Prod.snd_zero]
+
 /-- **The zeros of a transverse pair are separated.** Under the hypotheses of
 `SymplecticGeometry.RescaledUnitaryCharts.eventually_eq_zero_iff_of_mem_ball`, with `M`
 preconnected, a continuous metric and `η > 0`: there is `ρ₁ > 0` such that, for large `k`,
@@ -584,18 +606,13 @@ theorem exists_eventually_le_rescaledDist_of_eq_zero [T2Space M] [I.Boundaryless
     (hs₂ : D.IsAsymptoticallyHolomorphic fun k y ↦ (s₀ k y).2) :
     ∃ ρ₁ > 0, ∀ᶠ k : ℕ in Filter.atTop, ∀ a b : M, s₀ k a = 0 → s₀ k b = 0 → a ≠ b →
       2 * ρ₁ ≤ rescaledDist I k a b := by
-  obtain ⟨c, hc, h⟩ := D.eventually_eq_zero_iff_of_mem_ball hg hJ hα hρ₀ hs hs₁ hs₂
+  obtain ⟨c, hc, h⟩ := D.eventually_apply_chart_symm_ne_zero hg hJ hα hρ₀ hs hs₁ hs₂
   obtain ⟨ρ₁, hρ₁, hsep⟩ := D.exists_eventually_le_rescaledDist_of_chart_symm_mem hg hρ₀
     (S := fun k ↦ {b | s₀ k b = 0}) (Z := fun k ↦ {b | s₀ k b = 0})
     (r := c * η / 2) (by positivity) (by
       filter_upwards [h] with k hk a ha w hw hwZ
-      have hwr : w ∈ ball (0 : StdSpace (Fin 2)) (c * η) :=
-        closedBall_subset_ball (by linarith [mul_pos hc hη]) hw
-      refine ((hk a ha (c * η) le_rfl w hwr).2.1 ⟨?_, ?_⟩)
-      · rw [reading_eq_zero_iff, show s₀ k _ = 0 from hwZ]
-        rfl
-      · rw [reading_eq_zero_iff, show s₀ k _ = 0 from hwZ]
-        rfl)
+      by_contra hw0
+      exact hk a ha w (closedBall_subset_ball (by linarith [mul_pos hc hη]) hw) hw0 hwZ)
   exact ⟨ρ₁, hρ₁, hsep.mono fun k hk a b ha hb hab ↦ hk a ha b hb hab⟩
 
 /-- **The pencil map of the corrected pair near a base point.** Let `r / 2 < ρ₀ * √k`, and let
@@ -715,8 +732,8 @@ theorem exists_rpow_mul_norm_zeroOnePart_powerConnection_add_basePointCorrection
   have hsd : ContDiffAt ℝ 1 (D.reading k y (s k)) 0 := (hsk y).1.of_le (by simp)
   have hcd : ContDiffAt ℝ 1 (D.reading k y (D.basePointCorrection k b r (s k))) 0 :=
     D.contDiffAt_reading_basePointCorrection hk b hr0 hrk (fun z hz ↦
-      D.contDiffAt_reading_of_chart_change hk b (closedBall_subset_ball hrk hz)
-        ((hsk _).1.of_le (by simp))) y
+      D.contDiffAt_reading_of_forall_contDiffAt_zero hk b (closedBall_subset_ball hrk hz)
+        fun x ↦ (hsk x).1.of_le (by simp)) y
   -- The rescaled `∂̄` of a sum is at most the sum of those of its terms.
   rw [← Pi.add_def, (powerConnection α k).isCovariantDerivativeOnUniv.add
     ((D.contMDiffAt_of_contDiffAt_reading hρ₀ hk hk0 hsd).mdifferentiableAt one_ne_zero)
@@ -805,13 +822,12 @@ theorem norm_dbarFunction_lt_norm_delFunction_of_mem_baseBall [T2Space M] [I.Bou
   -- The components and their corrections are `C¹` at `y`.
   have hd₁ : ContDiffAt ℝ 1 (D.reading k y fun y ↦ (s₀ k y).1) 0 := (hs₁k y).1.of_le (by simp)
   have hd₂ : ContDiffAt ℝ 1 (D.reading k y fun y ↦ (s₀ k y).2) 0 := (hs₂k y).1.of_le (by simp)
-  have hc (u : Π y, PowerBundle P k y) (hu : ∀ x, ContDiffAt ℝ ∞ (D.reading k x u) 0) :
+  have hc (u : Π y, PowerBundle P k y) (hu : ∀ x, ContDiffAt ℝ 1 (D.reading k x u) 0) :
       ContDiffAt ℝ 1 (D.reading k y (D.basePointCorrection k b r u)) 0 :=
     D.contDiffAt_reading_basePointCorrection hk b hr0 hrk (fun w hw ↦
-      D.contDiffAt_reading_of_chart_change hk b (closedBall_subset_ball hrk hw)
-        ((hu _).of_le (by simp))) y
-  have hc₁ := hc _ fun x ↦ (hs₁k x).1
-  have hc₂ := hc _ fun x ↦ (hs₂k x).1
+      D.contDiffAt_reading_of_forall_contDiffAt_zero hk b (closedBall_subset_ball hrk hw) hu) y
+  have hc₁ := hc _ fun x ↦ (hs₁k x).1.of_le (by simp)
+  have hc₂ := hc _ fun x ↦ (hs₂k x).1.of_le (by simp)
   have hm (u : Π y, PowerBundle P k y) (hu : ContDiffAt ℝ 1 (D.reading k y u) 0) :=
     (D.contMDiffAt_of_contDiffAt_reading hρ₀ hk hk0 hu).mdifferentiableAt one_ne_zero
   have hadd (u v : Π y, PowerBundle P k y) (hu : ContDiffAt ℝ 1 (D.reading k y u) 0)
