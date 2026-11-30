@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import TauCeti.Geometry.Manifold.Complex.LeviForm
+import SymplecticGeometry.Analysis.Complex.LeviForm.ScalarComp
 import SymplecticGeometry.Analysis.Complex.Pseudoconvex
 import TauCeti.Topology.Algebra.Module.BilinearForm
 
@@ -26,8 +27,8 @@ nearby points.
 It also records two facts about the real part of the Levi form on the diagonal:
 
 * `TauCeti.re_manifoldLeviForm_scalar_comp_apply_self`: for a composition `φ ∘ f` with a real
-  function `φ`, in terms of `df(v)` and `df(i v)`, from Tau Ceti's
-  `TauCeti.manifoldLeviForm_scalar_comp_apply`;
+  function `φ`, in terms of `df(v)` and `df(i v)`, read in the preferred chart from its
+  normed-space form `TauCeti.re_leviForm_scalar_comp_apply_self`;
 * `TauCeti.eventually_forall_re_manifoldLeviForm_add_mul_pos`: if it is positive on the nonzero
   `v` with `df(v) = df(i v) = 0`, it becomes positive on all nonzero `v` once a large multiple of
   `df(v)² + df(i v)²` is added. This is Tau Ceti's Finsler lemma
@@ -79,15 +80,11 @@ theorem re_manifoldLeviForm_scalar_comp_apply_self {φ : ℝ → ℝ} {f : M →
     (manifoldLeviForm E (φ ∘ f) x v v).re = deriv φ (f x) * (manifoldLeviForm E f x v v).re +
       iteratedDeriv 2 φ (f x) / 4 * (mvfderiv 𝓘(ℝ, E) f x v ^ 2 +
         mvfderiv 𝓘(ℝ, E) f x (Complex.I • v) ^ 2) := by
-  -- Tau Ceti's lemma applies `StrongDual.extendRCLike` to `mvfderiv`, a covector on
-  -- `TangentSpace 𝓘(ℝ, E) x`; `key` states its value on `E` so that `rw` can use it.
-  have key (u : E) :
-      (StrongDual.extendRCLike (F := E) (mvfderiv 𝓘(ℝ, E) f x) : StrongDual ℂ E) u =
-        ↑(mvfderiv 𝓘(ℝ, E) f x u) - Complex.I * ↑(mvfderiv 𝓘(ℝ, E) f x (Complex.I • u)) :=
-    StrongDual.extendRCLike_apply _ u
-  rw [manifoldLeviForm_scalar_comp_apply hφ hf v v, key]
-  simp [Complex.mul_re, Complex.mul_im]
-  ring
+  have hfx : (f ∘ (chartAt E x).symm) (chartAt E x x) = f x := by
+    rw [Function.comp_apply, (chartAt E x).left_inv (mem_chart_source E x)]
+  have h := re_leviForm_scalar_comp_apply_self (hfx ▸ hφ) hf.contDiffAt_comp_chartAt_symm v
+  rwa [hfx, TauCeti.fderiv_comp_chartAt_symm, ← Function.comp_assoc, ← manifoldLeviForm_def,
+    ← manifoldLeviForm_def] at h
 
 /-- **The Levi form plus a large multiple of the squared differential.** If the real part of the
 Levi form of `f` at `x` is positive on the nonzero vectors `v` with `df(v) = df(i v) = 0`, then

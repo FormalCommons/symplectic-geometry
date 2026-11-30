@@ -99,10 +99,11 @@ map is invariant under the almost complex structure, so a taming two-form is non
   fibration has an open neighbourhood on which `J` is integrable.
 * `SymplecticGeometry.IsLefschetzChart.eqOn_source`: on the source of a Lefschetz chart `φ`,
   `π` is the inverse affine chart composed with the shifted quadric and with `φ`.
-* `SymplecticGeometry.IsLefschetzChart.isRegularPoint`: in the source of a Lefschetz chart `φ`,
-  every point at which `φ` does not vanish is a regular point of `π`.
-* `SymplecticGeometry.IsLefschetzChart.mem_criticalSet`: the centre of a Lefschetz chart is a
-  critical point.
+* `SymplecticGeometry.IsLefschetzChart.isRegularPoint_iff`: in the source of a Lefschetz chart
+  `φ`, a point is a regular point of `π` exactly when `φ` does not vanish there.
+* `SymplecticGeometry.IsLefschetzChart.mem_criticalSet_iff`: the only critical point of `π` in
+  the source of a Lefschetz chart is its centre, which is one
+  (`SymplecticGeometry.IsLefschetzChart.mem_criticalSet`).
 * `SymplecticGeometry.IsLefschetzChart.subtypeRestr`: a Lefschetz chart at a point of an open
   subset `U` restricts to one of the restriction of `π` to `U`, for `J.restrictOpen U`.
 * `SymplecticGeometry.IsLefschetzFibration.restrictOpen_of_isLefschetzChart` and
@@ -275,64 +276,66 @@ theorem mdifferentiableAt_of_mem (h : IsLefschetzChart J π p φ i) {z : Fin 2 �
     MDifferentiableAt 𝓘(ℂ, Fin 2 → ℂ) 𝓘(ℂ, Fin 1 → ℂ) (π ∘ φ.symm) z :=
   (h.contMDiffAt_comp_symm hz).mdifferentiableAt (by simp)
 
-/-- **Regular points in a Lefschetz chart.** A point `x` of the source of a Lefschetz
-chart `φ` with `φ x ≠ 0` is a regular point of `π`: there `π` is the quadric read through `φ` and
-the affine chart, and the quadric is regular away from `0`. -/
-theorem isRegularPoint (h : IsLefschetzChart J π p φ i) {x : X} (hx : x ∈ φ.source)
-    (hx0 : φ x ≠ 0) : IsRegularPoint I 𝓘(ℝ, Fin 1 → ℂ) π x := by
+/-- **Regular points in a Lefschetz chart.** A point `x` of the source of a Lefschetz chart `φ`
+is a regular point of `π` exactly when `φ x ≠ 0`: there `π` is the shifted quadric read through
+`φ` and the affine chart `affineChart i`, and the derivative of the quadric vanishes only at
+`0`. -/
+theorem isRegularPoint_iff (h : IsLefschetzChart J π p φ i) {x : X} (hx : x ∈ φ.source) :
+    IsRegularPoint I 𝓘(ℝ, Fin 1 → ℂ) π x ↔ φ x ≠ 0 := by
   let q : (Fin 2 → ℂ) → ℂ := fun w ↦ affineChart i (π p) 0 + LefschetzModel.quadric w
   let e := (ContinuousLinearEquiv.funUnique (Fin 1) ℝ ℂ).symm
-  have heq : π =ᶠ[𝓝 x] ((affineChart i).symm ∘ e ∘ q) ∘ φ := by
-    rw [ContinuousLinearEquiv.coe_funUnique_symm]
-    exact eventually_of_mem (φ.open_source.mem_nhds hx) fun y hy ↦ h.eqOn_source hy
-  refine IsRegularPoint.congr_of_eventuallyEq ?_ heq
-  refine ((PartialDiffeomorph.isLocalDiffeomorphAt _ _ _ φ hx).isRegularPoint_comp_iff
-    (by simp)).2 ((IsRegularPoint.comp ?_ ((e.comp_isRegularPoint_iff).2 ?_)))
-  · -- The inverse of an affine chart is a local diffeomorphism.
+  have hφ := (φ.isLocalDiffeomorphAt _ _ _ hx).isRegularPoint_comp_iff
+    (J := 𝓘(ℝ, Fin 1 → ℂ)) (f := e ∘ q) (by simp)
+  rw [e.comp_isRegularPoint_iff, isRegularPoint_iff_surjective_fderiv, fderiv_const_add] at hφ
+  refine ⟨fun hreg h0 ↦ ?_, fun hx0 ↦ ?_⟩
+  · -- The affine chart is a local diffeomorphism at `π x`, so `(e ∘ q) ∘ φ` is regular at `x`.
+    have hπx : π x ∈ (affineOpenPartialHomeomorph (K := ℂ) (n := 1) i).source := by
+      simpa using h.source_subset hx
+    have hchart := (OpenPartialHomeomorph.isLocalDiffeomorphAt_of_mem_maximalAtlas (n := 1) _
+      (affineOpenPartialHomeomorph_mem_maximalAtlas (I := 𝓘(ℝ, Fin 1 → ℂ)) i) hπx).isRegularPoint
+      one_ne_zero
+    rw [coe_affineOpenPartialHomeomorph] at hchart
+    have heq : (e ∘ q) ∘ φ =ᶠ[𝓝 x] affineChart i ∘ π := by
+      refine eventually_of_mem (φ.open_source.mem_nhds hx) fun y hy ↦ ?_
+      funext j
+      simp [e, q, Subsingleton.elim j 0, h.affineChart_apply y hy]
+    have hsurj := hφ.1 ((hchart.comp hreg).congr_of_eventuallyEq heq)
+    rw [LefschetzModel.fderiv_real_quadric_eq_zero_iff.2 h0] at hsurj
+    obtain ⟨v, hv⟩ := hsurj 1
+    exact one_ne_zero hv.symm
+  · have heq : π =ᶠ[𝓝 x] (affineChart i).symm ∘ ((e ∘ q) ∘ φ) := by
+      rw [ContinuousLinearEquiv.coe_funUnique_symm]
+      exact eventually_of_mem (φ.open_source.mem_nhds hx) fun y hy ↦ h.eqOn_source hy
+    refine IsRegularPoint.congr_of_eventuallyEq ?_ heq
+    refine IsRegularPoint.comp ?_ (hφ.2 (LefschetzModel.surjective_fderiv_real_quadric hx0))
+    -- The inverse of an affine chart is a local diffeomorphism.
     rw [← coe_affineOpenPartialHomeomorph_symm]
     exact ((affineOpenPartialHomeomorph i).isLocalDiffeomorphAt_symm_of_mem_maximalAtlas
       (n := 1) (affineOpenPartialHomeomorph_mem_maximalAtlas i) (by simp)).isRegularPoint
       one_ne_zero
-  · rw [isRegularPoint_iff_surjective_fderiv, fderiv_const_add]
-    exact LefschetzModel.surjective_fderiv_real_quadric hx0
 
-/-- The only critical point of `π` in the source of a Lefschetz chart at `p` is `p`. -/
+/-- **Regular points in a Lefschetz chart.** A point `x` of the source of a Lefschetz
+chart `φ` with `φ x ≠ 0` is a regular point of `π`. -/
+theorem isRegularPoint (h : IsLefschetzChart J π p φ i) {x : X} (hx : x ∈ φ.source)
+    (hx0 : φ x ≠ 0) : IsRegularPoint I 𝓘(ℝ, Fin 1 → ℂ) π x :=
+  (h.isRegularPoint_iff hx).2 hx0
+
+/-- **Critical points in a Lefschetz chart.** The only critical point of `π` in the source of a
+Lefschetz chart at `p` is `p`. -/
+theorem mem_criticalSet_iff (h : IsLefschetzChart J π p φ i) {x : X} (hx : x ∈ φ.source) :
+    x ∈ criticalSet I 𝓘(ℝ, Fin 1 → ℂ) π ↔ x = p := by
+  rw [SymplecticGeometry.mem_criticalSet_iff, h.isRegularPoint_iff hx, not_not,
+    ← h.apply_eq_zero, φ.injOn.eq_iff hx h.mem_source]
+
+/-- A critical point of `π` in the source of a Lefschetz chart at `p` is `p`. -/
 theorem eq_of_mem_criticalSet (h : IsLefschetzChart J π p φ i) {x : X} (hx : x ∈ φ.source)
-    (hxc : x ∈ criticalSet I 𝓘(ℝ, Fin 1 → ℂ) π) : x = p := by
-  by_contra hne
-  refine mem_criticalSet_iff.1 hxc (h.isRegularPoint hx fun h0 ↦ hne ?_)
-  exact φ.injOn hx h.mem_source (h0.trans h.apply_eq_zero.symm)
+    (hxc : x ∈ criticalSet I 𝓘(ℝ, Fin 1 → ℂ) π) : x = p :=
+  (h.mem_criticalSet_iff hx).1 hxc
 
-/-- **The centre of a Lefschetz chart is a critical point.** In the affine chart `affineChart i`
-and the chart `φ`, `π` reads near `p` as the shifted quadric, whose derivative vanishes at
-`φ p = 0`. -/
+/-- **The centre of a Lefschetz chart is a critical point.** -/
 theorem mem_criticalSet (h : IsLefschetzChart J π p φ i) :
-    p ∈ criticalSet I 𝓘(ℝ, Fin 1 → ℂ) π := by
-  let q : (Fin 2 → ℂ) → ℂ := fun w ↦ affineChart i (π p) 0 + LefschetzModel.quadric w
-  let e := (ContinuousLinearEquiv.funUnique (Fin 1) ℝ ℂ).symm
-  have hpi : π p ∈ (affineOpenPartialHomeomorph (K := ℂ) (n := 1) i).source := by
-    simpa using h.source_subset h.mem_source
-  have heq : (e ∘ q) ∘ φ =ᶠ[𝓝 p] affineChart i ∘ π := by
-    refine eventually_of_mem (φ.open_source.mem_nhds h.mem_source) fun y hy ↦ ?_
-    funext j
-    simp [e, q, Subsingleton.elim j 0, h.affineChart_apply y hy]
-  rw [mem_criticalSet_iff]
-  intro hreg
-  -- The affine chart is a local diffeomorphism at `π p`, so `(e ∘ q) ∘ φ` is regular at `p`.
-  have hchart := (OpenPartialHomeomorph.isLocalDiffeomorphAt_of_mem_maximalAtlas (n := 1) _
-    (affineOpenPartialHomeomorph_mem_maximalAtlas (I := 𝓘(ℝ, Fin 1 → ℂ)) i) hpi).isRegularPoint
-    one_ne_zero
-  rw [coe_affineOpenPartialHomeomorph] at hchart
-  have h1 : IsRegularPoint I 𝓘(ℝ, Fin 1 → ℂ) ((e ∘ q) ∘ φ) p :=
-    (hchart.comp hreg).congr_of_eventuallyEq heq
-  have h2 := ((φ.isLocalDiffeomorphAt _ _ _ h.mem_source).isRegularPoint_comp_iff
-    (by simp)).1 h1
-  rw [h.apply_eq_zero] at h2
-  have h3 := e.comp_isRegularPoint_iff.1 h2
-  rw [isRegularPoint_iff_surjective_fderiv, fderiv_const_add,
-    LefschetzModel.fderiv_real_quadric_eq_zero_iff.2 rfl] at h3
-  obtain ⟨v, hv⟩ := h3 1
-  exact one_ne_zero hv.symm
+    p ∈ criticalSet I 𝓘(ℝ, Fin 1 → ℂ) π :=
+  (h.mem_criticalSet_iff h.mem_source).2 rfl
 
 /-- **Restricting a Lefschetz chart to an open subset.** A Lefschetz chart `φ` of `π` at a point
 `p` of an open subset `U` restricts to a Lefschetz chart at `p` of the restriction of `π` to `U`,
