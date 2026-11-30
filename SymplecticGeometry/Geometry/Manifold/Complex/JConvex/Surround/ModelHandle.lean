@@ -98,10 +98,10 @@ variable, and Proposition 3.26 is not used.
   `exists_shapeFoliation_cylinder`, their level function `H` of
   `exists_contDiff_shapeLevel_overR_overS`, a `g` as above that is `64 t` up to `t₀`, a cutoff
   `χ` that switches from `0` to `1` along a band of standard leaves and `γ ² < θ < t₀`, the glued
-  function is smooth at each point of the closed quadrant on or above the leaf `1`, with
-  `∂/∂t > 0`, `∂/∂s ≤ 0` and Levi-positive levels. Near such a point it is `g t - s`; or `H`,
-  between the leaves `1` and `u'`; or, in the band, the blend of `H` with `L`. At the height
-  `θ`, both formulas are `L` nearby, by the standard leaves where `γ ² ≤ t`.
+  function is smooth at each point of the closed quadrant on or above the leaf `1`, or above
+  `θ`, with `∂/∂t > 0`, `∂/∂s ≤ 0` and Levi-positive levels. Near such a point it is
+  `g t - s`; or `H`, between the leaves `1` and `u'`; or, in the band, the blend of `H` with
+  `L`. At the height `θ`, both formulas are `L` nearby, by the standard leaves where `γ ² ≤ t`.
 
 ## The level `-1`
 
@@ -119,6 +119,13 @@ variable, and Proposition 3.26 is not used.
   (`SymplecticGeometry.existsUnique_cylinderLeaf_sq_eq_of_deriv_neg`); in and before the band it
   is `64 t - s ≥ -u' > -1`, at a point strictly above the leaf `1`; from `θ` on it is
   `64 t - s`, and the leaf `1` there is the line `s = 64 t + 1`.
+
+## Near the cylinder
+
+* `SymplecticGeometry.glueShapeLevel_eq_glueShapeLevel_zero_snd`: where the leaves `u ∈ [u₁, 1]`
+  are constant in `R` on `[0, 1]`, on the part `s ≤ 1`, `t ≤ ρ u₁ 0 ²` of the closed outside of
+  the leaf `1` the glued level is `H`, and its value at a point is its value at the point of the
+  axis at the same height `t`: both lie on the same leaf, at the height `ρ u 0 ²`.
 
 ## References
 
@@ -707,9 +714,10 @@ gives them. Let `H` be a level function of the leaves with the clauses of
 `t₀`, with `1 < g' t + 2 min (g'' t, 0) t` for `t ≥ 0`, as
 `SymplecticGeometry.eventually_exists_contDiff_eqOn_mul_Iic_eqOn_mul_Ici` gives it. Let
 `u₀ < u'' < u' < min (u₀ + ε) 1`, let `χ` be smooth, `0` on `Iic (-u')` and `1` on
-`Ici (-u'')`, and let `γ ² < θ < t₀`. Then at each point `q` of the closed quadrant on or above
-the leaf `1`, the glued function `SymplecticGeometry.glueShapeLevel H g χ θ` is smooth, with
-`∂/∂t > 0` and `∂/∂s ≤ 0`, and its levels over `q` are Levi-positive. -/
+`Ici (-u'')`, and let `γ ² < θ < t₀`. Then at each point `q` of the closed quadrant that is on
+or above the leaf `1`, or strictly above the height `θ`, the glued function
+`SymplecticGeometry.glueShapeLevel H g χ θ` is smooth, with `∂/∂t > 0` and `∂/∂s ≤ 0`, and its
+levels over `q` are Levi-positive. -/
 theorem contDiffAt_glueShapeLevel {γ δ u₂ ε σ t₀ θ u' u'' : ℝ} {ρ T : ℝ → ℝ → ℝ}
     {H : ℝ × ℝ → ℝ} {g χ : ℝ → ℝ} (hδ : 0 < δ) (hδγ : δ < γ) (hu₂ : 1 < u₂) (hσ : 0 < σ)
     (hρc : ∀ u ∈ Icc (-64 * δ ^ 2) u₂, ∀ R, 0 < R →
@@ -730,7 +738,7 @@ theorem contDiffAt_glueShapeLevel {γ δ u₂ ε σ t₀ θ u' u'' : ℝ} {ρ T 
     (hχ : ContDiff ℝ ∞ χ) (hχ₀ : EqOn χ 0 (Iic (-u'))) (hχ₁ : EqOn χ 1 (Ici (-u'')))
     (hu'' : -64 * δ ^ 2 < u'') (hu''u' : u'' < u') (hu'ε : u' < -64 * δ ^ 2 + ε)
     (hu'₁ : u' < 1) (hθ : γ ^ 2 < θ) (hθt₀ : θ < t₀)
-    {q : ℝ × ℝ} (hq₁ : 0 ≤ q.1) (hq₂ : 0 ≤ q.2) (hq : ρ 1 √q.1 ^ 2 ≤ q.2) :
+    {q : ℝ × ℝ} (hq₁ : 0 ≤ q.1) (hq₂ : 0 ≤ q.2) (hq : ρ 1 √q.1 ^ 2 ≤ q.2 ∨ θ < q.2) :
     ContDiffAt ℝ ∞ (glueShapeLevel H g χ θ) q ∧
       0 < fderiv ℝ (glueShapeLevel H g χ θ) q (0, 1) ∧
       fderiv ℝ (glueShapeLevel H g χ θ) q (1, 0) ≤ 0 ∧
@@ -759,7 +767,11 @@ theorem contDiffAt_glueShapeLevel {γ δ u₂ ε σ t₀ θ u' u'' : ℝ} {ρ T 
     · rw [fderiv_sub_fst_apply_one_zero hgd]
       norm_num
   have hγδ : δ ^ 2 < γ ^ 2 := pow_lt_pow_left₀ hδγ hδ.le two_ne_zero
-  rcases lt_trichotomy q.2 θ with hlt | heq | hgt
+  rcases lt_or_ge θ q.2 with hgt | hle
+  · -- Above `θ`, `F = g t - s`.
+    exact hG (glueShapeLevel_eventuallyEq_sub_of_lt H g χ hgt)
+  replace hq := hq.resolve_right hle.not_gt
+  rcases hle.lt_or_eq with hlt | heq
   · rcases lt_or_ge (64 * q.2 - q.1) (-u') with hL | hL
     · -- Past the band, `F = H`, and `q` lies between the leaves `1` and `u'`.
       refine hT H (glueShapeLevel_eventuallyEq_of_lt_of_lt H g hχ₀ hlt hL)
@@ -787,8 +799,6 @@ theorem contDiffAt_glueShapeLevel {γ δ u₂ ε σ t₀ θ u' u'' : ℝ} {ρ T 
         linarith
       exact hG (glueShapeLevel_eventuallyEq_sub_of_standardLeaf hH₀ hstd₀ hstd hg₆₄ hs
         (heq ▸ hθ) (heq.trans_lt hθt₀) (by linarith) (by linarith))
-  · -- Above `θ`, `F = g t - s`.
-    exact hG (glueShapeLevel_eventuallyEq_sub_of_lt H g χ hgt)
 
 /-- **The level `-1` of the glued level on the outside of the leaf `1`.** For leaves `ρ` as in
 `SymplecticGeometry.cylinderLeaf_one_sq_eq_or_lt`, their level function `H`, equal to `-u` on the
@@ -862,6 +872,46 @@ theorem neg_one_le_glueShapeLevel_and_eq_neg_one_iff {γ δ u₂ ε t₀ θ u' u
       cylinderLeaf_one_sq_eq_iff hδ hδγ hu₂ hε hpos hρu hρT hTu hstd₀ hstd hq₁ hγt]
     have := (cylinderLeaf_one_sq_le_iff hδ hδγ hu₂ hε hpos hρu hρT hTu hstd₀ hstd hq₁ hγt).1 hq
     refine ⟨by linarith, fun h ↦ by linarith, fun h ↦ by linarith⟩
+
+/-! ### The glued level near the cylinder -/
+
+/-- **The glued level depends on `t` alone near the cylinder.** Let the leaves `r = ρ u R`,
+`u ∈ Icc u₀ u₂` with `1 ≤ u₂`, be positive with `∂ρ/∂u < 0` at `R > 0`, with
+`ρ u 0 ^ 2 = T u 0` and `∂T/∂u < 0`, let `H` be `-u` on the leaf `u`, and let the cutoff `χ` be
+`0` on `Iic (-u')`. Let the leaves `u ∈ Icc u₁ 1`, `u₀ ≤ u₁ ≤ 1`, be constant in `R` on
+`Icc 0 1`, and let `u' < -64 ρ u₁ 0 ²` and `ρ u₁ 0 ² < θ`. Then at each point `q` with
+`0 ≤ s ≤ 1` and `t ≤ ρ u₁ 0 ²` on or above the leaf `1`, the glued level
+`SymplecticGeometry.glueShapeLevel H g χ θ` takes the same value as at the point `(0, t)` of the
+axis. -/
+theorem glueShapeLevel_eq_glueShapeLevel_zero_snd {u₀ u₁ u₂ θ u' : ℝ} {ρ T : ℝ → ℝ → ℝ}
+    {H : ℝ × ℝ → ℝ} {g χ : ℝ → ℝ}
+    (hpos : ∀ u ∈ Icc u₀ u₂, ∀ R, 0 < R → 0 < ρ u R)
+    (hρu : ∀ u ∈ Icc u₀ u₂, ∀ R, 0 < R → deriv (fun u' ↦ ρ u' R) u < 0)
+    (hρT : ∀ u ∈ Icc u₀ u₂, ρ u 0 ^ 2 = T u 0)
+    (hTu : ∀ u ∈ Icc u₀ u₂, deriv (fun u' ↦ T u' 0) u < 0)
+    (hH₀ : ∀ u ∈ Icc u₀ u₂, ∀ R, 0 ≤ R → H (R ^ 2, ρ u R ^ 2) = -u)
+    (hχ₀ : EqOn χ 0 (Iic (-u'))) (hu₀₁ : u₀ ≤ u₁) (hu₁ : u₁ ≤ 1) (hu₂ : 1 ≤ u₂)
+    (hconst : ∀ u ∈ Icc u₁ 1, ∀ R ∈ Icc 0 1, ρ u R = ρ u 0)
+    (hu' : u' < -64 * ρ u₁ 0 ^ 2) (hθ : ρ u₁ 0 ^ 2 < θ)
+    {q : ℝ × ℝ} (hq₁ : 0 ≤ q.1) (hs : q.1 ≤ 1) (ht : q.2 ≤ ρ u₁ 0 ^ 2)
+    (hq : ρ 1 √q.1 ^ 2 ≤ q.2) :
+    glueShapeLevel H g χ θ q = glueShapeLevel H g χ θ (0, q.2) := by
+  have hR : √q.1 ∈ Icc 0 1 := ⟨Real.sqrt_nonneg _, Real.sqrt_le_one.2 hs⟩
+  -- The point `q` lies on a leaf `u ∈ Icc u₁ 1`, which is at the height `t` over `Icc 0 1`.
+  obtain ⟨u, ⟨hu, hut⟩, -⟩ := existsUnique_cylinderLeaf_sq_eq_of_deriv_neg hpos hρu hρT hTu
+    hu₀₁ hu₂ hu₁ hq₁ ⟨hq, by rwa [hconst u₁ ⟨le_rfl, hu₁⟩ _ hR]⟩
+  have hu₀₂ : u ∈ Icc u₀ u₂ := ⟨hu₀₁.trans hu.1, hu.2.trans hu₂⟩
+  have hHq : H q = -u := by
+    have := hH₀ u hu₀₂ _ (Real.sqrt_nonneg q.1)
+    rwa [Real.sq_sqrt hq₁, hut] at this
+  have hH0 : H (0, q.2) = -u := by
+    have := hH₀ u hu₀₂ 0 le_rfl
+    rwa [← hconst u hu _ hR, hut, zero_pow two_ne_zero] at this
+  -- At both points, `t < θ` and `L = 64 t - s < -u'`, so the glued level is `H`.
+  have hlt : q.2 < θ := ht.trans_lt hθ
+  rw [(glueShapeLevel_eventuallyEq_of_lt_of_lt H g hχ₀ hlt (by linarith)).eq_of_nhds,
+    (glueShapeLevel_eventuallyEq_of_lt_of_lt H g hχ₀ (q := (0, q.2)) hlt
+      (by simp only; linarith)).eq_of_nhds, hHq, hH0]
 
 end SymplecticGeometry
 

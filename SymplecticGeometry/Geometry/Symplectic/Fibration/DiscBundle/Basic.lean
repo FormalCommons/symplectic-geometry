@@ -1217,10 +1217,12 @@ theorem symplecticNormalForm_discBundleZeroSection_symm_pos (hk : k ≠ 0)
         ((discBundleZeroSectionNormalEquiv IB Q k b).symm ℓ)
         ((discBundleZeroSectionNormalEquiv IB Q k b).symm (Complex.I • ℓ)) := by
   obtain ⟨p⟩ : Nonempty (Q b) := inferInstance
-  obtain ⟨z, rfl⟩ :=
-    (AssociatedBundle.mkContinuousLinearEquiv ℂ Circle (F := PowerModel k) p).surjective ℓ
-  have hz : z ≠ 0 := by rintro rfl; exact hℓ (map_zero _)
-  rw [AssociatedBundle.mkContinuousLinearEquiv_apply, ← AssociatedBundle.mk_smul_scalar,
+  obtain ⟨w, rfl⟩ := (frameEquiv (k := k) p).symm.surjective ℓ
+  have hz : (PowerModel.toComplex.symm w : PowerModel k) ≠ 0 := by
+    simpa using fun hw : w = 0 ↦ hℓ (by rw [hw, map_zero])
+  rw [frameEquiv_symm_apply]
+  generalize PowerModel.toComplex.symm w = z at hz ⊢
+  rw [← AssociatedBundle.mk_smul_scalar,
     symplecticNormalForm_discBundleZeroSection_symm_mk hk hα hτ hcurv]
   rw [PowerModel.areaForm_def]
   erw [SymplecticForm.fromTangentSpace_constSmooth_apply, NormedSpace.fromTangentSpace_apply,
