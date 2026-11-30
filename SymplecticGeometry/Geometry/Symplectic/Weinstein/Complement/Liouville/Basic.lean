@@ -74,12 +74,15 @@ When `ι` sends the collar of `W` along the radial curves, as for `W_ε`, the fo
 that interior to `nonzeroOpens hs` (`PowerBundle.truncationInteriorMap`), through Tau Ceti's
 `ContinuousMap.codRestrict`.
 
-That restriction is a local diffeomorphism at each point `toCompletion p` with `p` interior to
-`W`, when `ι` is one at `p`, as the inclusion of `W_ε` is. Near such a point the map is `ι` read
-through the inclusion of `W` in its completion, a local diffeomorphism on the interior of `W`
-(`IsStrongFilling.isLocalDiffeomorphAt_toCompletion`), and the inclusion of the charted interior
-of the truncation into the completion is one as well
-(`TauCeti.isLocalDiffeomorph_coe_interior_scalarRegularSublevel`).
+Since the inclusion of the charted interior of the truncation into the completion is a local
+diffeomorphism (`TauCeti.isLocalDiffeomorph_coe_interior_scalarRegularSublevel`), that
+restriction is one at a point exactly when `completionMap` is one at its image in the completion.
+Take `p` interior to `W` with `ι` a local diffeomorphism at `p`, as the inclusion of `W_ε` is.
+Near `toCompletion p` the map `completionMap` is `ι` read through the inclusion of `W` in its
+completion, a local diffeomorphism on the interior of `W`
+(`IsStrongFilling.isLocalDiffeomorphAt_toCompletion`). So the restriction is a local
+diffeomorphism at each point of the charted interior of the truncation lying over
+`toCompletion p`.
 
 ## Main results
 
@@ -100,8 +103,11 @@ of the truncation into the completion is one as well
 * `SymplecticGeometry.PowerBundle.truncationInteriorMap`: the map `q` from the interior of the
   truncation to the complement of the zero set, with `truncationMap_mem_nonzeroOpens` and
   `coe_truncationInteriorMap_apply`.
+* `SymplecticGeometry.PowerBundle.isLocalDiffeomorphAt_truncationInteriorMap_iff`: it is a local
+  diffeomorphism at a point exactly when `completionMap` is one at its image in the completion.
 * `SymplecticGeometry.PowerBundle.isLocalDiffeomorphAt_truncationInteriorMap_of_toCompletion`:
-  it is a local diffeomorphism near the image of the interior of `W`, through
+  it is a local diffeomorphism at each point of the charted interior of the truncation lying over
+  `toCompletion p`, for `p` interior to `W` with `ι` a local diffeomorphism at `p`, through
   `isLocalDiffeomorphAt_completionMap_toCompletion`.
 
 ## References
@@ -687,12 +693,45 @@ theorem isLocalDiffeomorphAt_completionMap_toCompletion {p : W}
   simp
 
 omit [FiniteDimensional ℝ E] [IsManifold I ∞ M] in
+/-- **The map `q` is a local diffeomorphism where the completion map is one.** In the setting of
+`truncationInteriorMap`, at a point `z` of the charted interior of `{completionHeight ≤ T}`,
+modelled on `ℝⁿ⁺¹`, the map `truncationInteriorMap` to `nonzeroOpens hs` is a smooth local
+diffeomorphism at `z` exactly when `completionMap` is one at the image of `z` in the
+completion. -/
+theorem isLocalDiffeomorphAt_truncationInteriorMap_iff
+    (hs : ContMDiff I (I.prod 𝓘(ℝ, PowerModel k)) ∞
+      fun x ↦ TotalSpace.mk' (PowerModel k) x (s x))
+    (h0 : ∀ b, s (Ψ (discBundleZeroSection IB ((f : B → M) *ᵖ P) k b)) = 0)
+    (hι : ∀ p, ι p ∈ nonzeroOpens hs)
+    (hpq : ∀ φ, ∀ r ∈ Ioc 0 ε, (φ, r) ∈ polarQuotientOpens Ψ hs h0)
+    {T : ℝ} (hT : 0 ≤ T) (hTρ : T ≤ -log (1 - π * k * ε ^ 2)) :
+    letI := hW.truncationChartedSpace hT
+    ∀ z : (𝓡∂ (n + 1)).interior {z | hW.completionHeight z ≤ T},
+      IsLocalDiffeomorphAt (𝓡 (n + 1)) I ∞
+          (truncationInteriorMap f hW ι e hk hε hkε hsrc he hs h0 hι hpq hT hTρ) z ↔
+        IsLocalDiffeomorphAt (𝓡 (n + 1)) I ∞ (completionMap f hW ι e hk hε hkε hsrc he)
+          ((z : {z | hW.completionHeight z ≤ T}) : hW.Completion) := by
+  let _ := hW.truncationChartedSpace hT
+  intro z
+  -- The inclusion of the charted interior of the truncation into the completion.
+  have hj := isLocalDiffeomorph_coe_interior_scalarRegularSublevel
+    (IsStrongFilling.isRegularValue_completionHeight (h := hW) hT) finrank_euclideanSpace_fin
+    (by simp) hW.contMDiff_completionHeight z
+  rw [← IsLocalDiffeomorphAt.subtypeVal_comp_iff, ← (hj.comp_iff_right (f := completionMap f hW ι
+    e hk hε hkε hsrc he))]
+  -- Read in `M`, the map is `completionMap` after that inclusion.
+  congr! 1
+  ext z'
+  simp
+
+omit [FiniteDimensional ℝ E] [IsManifold I ∞ M] in
 /-- **The map `q` is a local diffeomorphism near the image of the interior of `W`.** In the
 setting of `truncationInteriorMap`, let `p` be an interior point of `W` at which `ι` is a smooth
 local diffeomorphism, as the inclusion of a regular sublevel is at its points off the level
 (`TauCeti.isLocalDiffeomorphAt_subtypeVal_scalarRegularSublevel`). Then
 `truncationInteriorMap`, from the charted interior of `{completionHeight ≤ T}`, modelled on
-`ℝⁿ⁺¹`, to `nonzeroOpens hs`, is a smooth local diffeomorphism at the point `toCompletion p`. -/
+`ℝⁿ⁺¹`, to `nonzeroOpens hs`, is a smooth local diffeomorphism at each point `z` of that
+interior whose image in the completion is `toCompletion p`. -/
 theorem isLocalDiffeomorphAt_truncationInteriorMap_of_toCompletion
     (hs : ContMDiff I (I.prod 𝓘(ℝ, PowerModel k)) ∞
       fun x ↦ TotalSpace.mk' (PowerModel k) x (s x))
@@ -706,19 +745,11 @@ theorem isLocalDiffeomorphAt_truncationInteriorMap_of_toCompletion
       ((z : {z | hW.completionHeight z ≤ T}) : hW.Completion) = hW.toCompletion p →
       IsLocalDiffeomorphAt (𝓡 (n + 1)) I ∞
         (truncationInteriorMap f hW ι e hk hε hkε hsrc he hs h0 hι hpq hT hTρ) z := by
-  let _ := hW.truncationChartedSpace hT
   intro z hz
-  -- Read in `M`, the map is `completionMap` after the inclusion of the interior of the
-  -- truncation into the completion.
-  have hj := isLocalDiffeomorph_coe_interior_scalarRegularSublevel
-    (IsStrongFilling.isRegularValue_completionHeight (h := hW) hT) finrank_euclideanSpace_fin
-    (by simp) hW.contMDiff_completionHeight z
-  have hq := isLocalDiffeomorphAt_completionMap_toCompletion f hW ι e hk hε hkε hsrc he hp hιp
-  rw [← hz] at hq
-  refine IsLocalDiffeomorphAt.subtypeVal_comp_iff.1 ?_
-  convert hj.comp (hg := hq) using 1
-  ext z'
-  simp
+  refine (isLocalDiffeomorphAt_truncationInteriorMap_iff f hW ι e hk hε hkε hsrc he hs h0 hι hpq
+    hT hTρ z).2 ?_
+  rw [hz]
+  exact isLocalDiffeomorphAt_completionMap_toCompletion f hW ι e hk hε hkε hsrc he hp hιp
 
 end TruncationMap
 
