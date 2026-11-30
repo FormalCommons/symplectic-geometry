@@ -40,6 +40,8 @@ norms `‖iteratedFDeriv 𝕜 j f z‖` of the derivatives of `f` at `z`.
 * `Convex.norm_image_sub_le_of_jetNormAt_le`: a function differentiable on a convex set whose
   jet norm of order at least `1` is at most `C` there is `C`-Lipschitz on it, from Mathlib's
   `Convex.norm_image_sub_le_of_norm_fderiv_le`.
+  `Convex.abs_norm_image_sub_norm_image_le_of_jetNormAt_le` gives the same bound for the change
+  of `‖f‖`.
 * `SymplecticGeometry.continuous_jetNormAt`: the `r`-jet norm of a `C^r` function is continuous,
   and so bounded on compact sets (`SymplecticGeometry.exists_jetNormAt_le_of_isCompact`).
 * `SymplecticGeometry.jetNormAt_zero`: the jet norm of order `0` is `‖f z‖`.
@@ -184,6 +186,15 @@ theorem _root_.Convex.norm_image_sub_le_of_jetNormAt_le [IsRCLikeNormedField �
     (hx : x ∈ s) (hy : y ∈ s) : ‖f y - f x‖ ≤ C * ‖y - x‖ :=
   hs.norm_image_sub_le_of_norm_fderiv_le hf
     (fun z hz ↦ (norm_fderiv_le_jetNormAt hr f z).trans (hC z hz)) hx hy
+
+/-- The mean value inequality for the norm of `f`, under a bound on a jet norm of order
+`r ≥ 1`: if `f` is differentiable at each point of a convex set `s` and `jetNormAt 𝕜 r f ≤ C` on
+`s`, then `|‖f y‖ - ‖f x‖| ≤ C * ‖y - x‖` for all `x`, `y` in `s`. -/
+theorem _root_.Convex.abs_norm_image_sub_norm_image_le_of_jetNormAt_le [IsRCLikeNormedField 𝕜]
+    [NormedSpace ℝ E] {f : E → F} {s : Set E} {r : ℕ} {C : ℝ} {x y : E} (hs : Convex ℝ s)
+    (hr : 1 ≤ r) (hf : ∀ z ∈ s, DifferentiableAt 𝕜 f z) (hC : ∀ z ∈ s, jetNormAt 𝕜 r f z ≤ C)
+    (hx : x ∈ s) (hy : y ∈ s) : |‖f y‖ - ‖f x‖| ≤ C * ‖y - x‖ :=
+  (abs_norm_sub_norm_le _ _).trans (hs.norm_image_sub_le_of_jetNormAt_le hr hf hC hx hy)
 
 /-- The `r`-jet norm of a `C^r` function is a continuous function of the point. -/
 theorem continuous_jetNormAt {r : ℕ} {f : E → F} (hf : ContDiff 𝕜 r f) :
