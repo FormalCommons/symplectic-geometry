@@ -149,8 +149,8 @@ at `t = 0`, inside the interior of the truncation as `T > 0`; a point of the ban
 * `SymplecticGeometry.PowerBundle.completionMap_completionEnd_of_collarFlow`: the end formula
   below the collar.
 * `SymplecticGeometry.PowerBundle.truncationInteriorMap`: the map `q` from the interior of the
-  truncation to the complement of the zero set, with `truncationMap_mem_nonzeroOpens` and
-  `coe_truncationInteriorMap_apply`.
+  truncation to the complement of the zero set, with `truncationMap_mem_nonzeroOpens`,
+  `coe_truncationInteriorMap_apply` and `val_comp_truncationInteriorMap`.
 * `SymplecticGeometry.PowerBundle.isLocalDiffeomorphAt_truncationInteriorMap_iff`: it is a local
   diffeomorphism at a point exactly when `completionMap` is one at its image in the completion.
 * `SymplecticGeometry.PowerBundle.isLocalDiffeomorphAt_truncationInteriorMap_of_toCompletion`:
@@ -836,6 +836,26 @@ theorem coe_truncationInteriorMap_apply
   fun z ↦ by
     rw [truncationInteriorMap]
     exact (ContinuousMap.coe_codRestrict_apply _ _ _ _).trans (ContinuousMap.restrict_apply _ _ _)
+
+omit [FiniteDimensional ℝ E] [IsManifold I ∞ M] in
+/-- The map `truncationInteriorMap`, read in `M`, is `completionMap` at the image of each point
+in the completion. -/
+@[simp]
+theorem val_comp_truncationInteriorMap
+    (hs : ContMDiff I (I.prod 𝓘(ℝ, PowerModel k)) ∞
+      fun x ↦ TotalSpace.mk' (PowerModel k) x (s x))
+    (h0 : ∀ b, s (Ψ (discBundleZeroSection IB ((f : B → M) *ᵖ P) k b)) = 0)
+    (hι : ∀ p, ι p ∈ nonzeroOpens hs)
+    (hpq : ∀ φ, ∀ r ∈ Ioc 0 ε, (φ, r) ∈ polarQuotientOpens Ψ hs h0)
+    {T : ℝ} (hT : 0 ≤ T) (hTρ : T ≤ -log (1 - π * k * ε ^ 2)) :
+    letI := hW.truncationChartedSpace hT
+    Subtype.val ∘ truncationInteriorMap f hW ι e hk hε hkε hsrc he hs h0 hι hpq hT hTρ =
+      fun z : (𝓡∂ (n + 1)).interior {z | hW.completionHeight z ≤ T} ↦
+        completionMap f hW ι e hk hε hkε hsrc he
+          ((z : {z | hW.completionHeight z ≤ T}) : hW.Completion) := by
+  let _ := hW.truncationChartedSpace hT
+  ext z
+  simp
 
 omit [FiniteDimensional ℝ EB] [IB.Boundaryless] [FiniteDimensional ℝ E] [IsManifold I ∞ M] in
 /-- At the image of an interior point `p` of `W` at which `ι` is a smooth local diffeomorphism,
