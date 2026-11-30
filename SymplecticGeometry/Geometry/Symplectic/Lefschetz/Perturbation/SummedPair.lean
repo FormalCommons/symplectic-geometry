@@ -24,10 +24,11 @@ reads of the summed pair `s + ∑ i ∈ S, t i` can be read off one ball at a ti
 ## Main results
 
 * Near each point of `K i`, the summed pair is `s + t i`, and near each point outside every `K i`
-  it is `s` (`SymplecticGeometry.RescaledUnitaryCharts.eventually_add_sum_apply_eq_of_mem`,
-  `SymplecticGeometry.RescaledUnitaryCharts.eventually_add_sum_apply_eq_self`).
-* Hence there the pencil map, its smoothness and the inequality `‖∂̄f‖ < ‖∂f‖` for the pencil
-  quotient `f` of the pair or of its swap are those of `s + t i`, respectively of `s`
+  it is `s`, by `SymplecticGeometry.RescaledUnitaryCharts.eventually_add_sum_apply_eq_of_mem` and
+  `SymplecticGeometry.RescaledUnitaryCharts.eventually_add_sum_apply_eq_self` of
+  `Perturbation/DisjointBalls.lean`. Hence there the pencil map, its smoothness and the
+  inequality `‖∂̄f‖ < ‖∂f‖` for the pencil quotient `f` of the pair or of its swap are those of
+  `s + t i`, respectively of `s`
   (`SymplecticGeometry.RescaledUnitaryCharts.pencilMap_add_sum_eqOn`,
   `SymplecticGeometry.RescaledUnitaryCharts.contMDiffAt_pencilMap_add_sum_iff_of_mem`,
   `RescaledUnitaryCharts.norm_dbarFunction_lt_norm_delFunction_add_sum_iff_of_mem`
@@ -64,38 +65,6 @@ variable {E H M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [Topological
   {κ : Type*} {S : Finset κ} {k : ℕ} {x : κ → M} {r : ℝ}
   {t : κ → Π y, PowerBundle P k y × PowerBundle P k y}
   (s : Π y, PowerBundle P k y × PowerBundle P k y)
-
-/-! ### The summed pair near a point -/
-
-section Germ
-
-variable [T2Space M]
-
-/-- **The summed pair near one of the chart balls.** Let `k₀ ≤ k` and `r < ρ₀ * √k`, and let each
-pair `t j`, `j ∈ S`, vanish off the image under `(D.chart k (x j)).symm` of the ball of radius
-`r`, the images of the closed balls of radius `r` being pairwise disjoint. Near a point of the
-image of the closed ball of `i ∈ S`, the pair `s + ∑ j ∈ S, t j` is `s + t i`. -/
-theorem eventually_add_sum_apply_eq_of_mem (hk : k₀ ≤ k) (hr : r < ρ₀ * √k)
-    (ht : ∀ i ∈ S, ∀ y ∉ (D.chart k (x i)).symm '' ball 0 r, t i y = 0)
-    (hd : (S : Set κ).PairwiseDisjoint fun i ↦ (D.chart k (x i)).symm '' closedBall 0 r)
-    {i : κ} (hi : i ∈ S) {y : M} (hy : y ∈ (D.chart k (x i)).symm '' closedBall 0 r) :
-    ∀ᶠ y' in 𝓝 y, (s + ∑ j ∈ S, t j) y' = (s + t i) y' := by
-  filter_upwards [D.eventually_sum_apply_eq hk hr ht hi fun j hj hji hyj ↦
-    Set.disjoint_left.1 (hd hj hi hji) hyj hy] with y' hy'
-  rw [Pi.add_apply, Pi.add_apply, hy']
-
-/-- **The summed pair away from the chart balls.** Let `k₀ ≤ k` and `r < ρ₀ * √k`, and let each
-pair `t i`, `i ∈ S`, vanish off the image under `(D.chart k (x i)).symm` of the ball of radius
-`r`. Near a point that lies in none of the images of the closed balls of radius `r`, the pair
-`s + ∑ i ∈ S, t i` is `s`. -/
-theorem eventually_add_sum_apply_eq_self (hk : k₀ ≤ k) (hr : r < ρ₀ * √k)
-    (ht : ∀ i ∈ S, ∀ y ∉ (D.chart k (x i)).symm '' ball 0 r, t i y = 0) {y : M}
-    (hy : ∀ i ∈ S, y ∉ (D.chart k (x i)).symm '' closedBall 0 r) :
-    ∀ᶠ y' in 𝓝 y, (s + ∑ i ∈ S, t i) y' = s y' := by
-  filter_upwards [D.eventually_sum_apply_eq_zero hk hr ht hy] with y' hy'
-  rw [Pi.add_apply, hy', add_zero]
-
-end Germ
 
 /-! ### The pencil map of the summed pair -/
 
@@ -212,17 +181,6 @@ end PencilMap
 section Corrections
 
 open Projectivization
-
-omit [∀ x, MulAction Circleᵐᵒᵖ (P x)] [PrincipalBundle Circle P] in
-/-- For `ρ ≤ r`, the source of the chart at a critical point `x` of radius `ρ` lies in the
-image under `(D.chart k x).symm` of the closed ball of radius `r`. -/
-theorem criticalPointChart_source_subset_image_closedBall (k : ℕ) (x : M)
-    {ρ r : ℝ} (hρr : ρ ≤ r) (A : (ι → ℂ) ≃ₗ[ℂ] (ι → ℂ)) :
-    (D.criticalPointChart k x ρ A).source ⊆ (D.chart k x).symm '' closedBall 0 r := by
-  rw [criticalPointChart_source]
-  rintro y ⟨hys, hyb⟩
-  exact ⟨D.chart k x y, closedBall_subset_closedBall hρr (ball_subset_closedBall hyb),
-    (D.chart k x).left_inv hys⟩
 
 /-- **The pencil map of the summed pair near a corrected base point.** Let each pair `t j`,
 `j ∈ S`, vanish off the image under `(D.chart k (x j)).symm` of the ball of radius `r`, the

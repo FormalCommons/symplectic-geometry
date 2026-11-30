@@ -30,6 +30,10 @@ For `k₀ ≤ k` and `r < ρ₀ * √k`, each `K i` is closed in a Hausdorff `M`
   `SymplecticGeometry.RescaledUnitaryCharts.jetNorm_sum_eq`), and, when the `K i` are pairwise
   disjoint, every bound that holds for all the `t i` at a point holds for the sum there
   (`SymplecticGeometry.RescaledUnitaryCharts.jetNorm_sum_le_of_pairwiseDisjoint`);
+* so, for any section `s`, near a point outside every `K j` the section `s + ∑ j ∈ S, t j` is `s`,
+  and, when the `K j` are pairwise disjoint, near a point of `K i` it is `s + t i`
+  (`SymplecticGeometry.RescaledUnitaryCharts.eventually_add_sum_apply_eq_self`,
+  `SymplecticGeometry.RescaledUnitaryCharts.eventually_add_sum_apply_eq_of_mem`);
 * when the `K i` are pairwise disjoint, the sum is `t i` on `K i`
   (`SymplecticGeometry.RescaledUnitaryCharts.sum_apply_eq_of_mem`), so on the closed ball of
   radius `r` the reading at `x i` of `u + ∑ j ∈ S, t j` is that of `u + t i`, and the same holds
@@ -118,6 +122,31 @@ theorem sum_apply_eq_of_mem
   rw [Finset.sum_apply]
   refine Finset.sum_eq_single_of_mem i hi fun j hj hji ↦ ht j hj y fun hyj ↦ ?_
   exact Set.disjoint_left.1 (hd hj hi hji) (Set.image_mono ball_subset_closedBall hyj) hy
+
+/-- **A section plus a sum supported on disjoint chart balls, near one of the balls.** Let
+`k₀ ≤ k` and `r < ρ₀ * √k`, and let each `t j`, `j ∈ S`, vanish off the image under
+`(D.chart k (x j)).symm` of the ball of radius `r`, the images of the closed balls of radius `r`
+being pairwise disjoint. Near a point of the image of the closed ball of `i ∈ S`, the section
+`s + ∑ j ∈ S, t j` is `s + t i`. -/
+theorem eventually_add_sum_apply_eq_of_mem (s : Π y, V y) (hk : k₀ ≤ k) (hr : r < ρ₀ * √k)
+    (ht : ∀ i ∈ S, ∀ y ∉ (D.chart k (x i)).symm '' ball 0 r, t i y = 0)
+    (hd : (S : Set κ).PairwiseDisjoint fun i ↦ (D.chart k (x i)).symm '' closedBall 0 r)
+    {i : κ} (hi : i ∈ S) {y : M} (hy : y ∈ (D.chart k (x i)).symm '' closedBall 0 r) :
+    ∀ᶠ y' in 𝓝 y, (s + ∑ j ∈ S, t j) y' = (s + t i) y' := by
+  filter_upwards [D.eventually_sum_apply_eq hk hr ht hi fun j hj hji hyj ↦
+    Set.disjoint_left.1 (hd hj hi hji) hyj hy] with y' hy'
+  rw [Pi.add_apply, Pi.add_apply, hy']
+
+/-- **A section plus a sum supported on chart balls, away from the balls.** Let `k₀ ≤ k` and
+`r < ρ₀ * √k`, and let each `t i`, `i ∈ S`, vanish off the image under `(D.chart k (x i)).symm`
+of the ball of radius `r`. Near a point that lies in none of the images of the closed balls of
+radius `r`, the section `s + ∑ i ∈ S, t i` is `s`. -/
+theorem eventually_add_sum_apply_eq_self (s : Π y, V y) (hk : k₀ ≤ k) (hr : r < ρ₀ * √k)
+    (ht : ∀ i ∈ S, ∀ y ∉ (D.chart k (x i)).symm '' ball 0 r, t i y = 0) {y : M}
+    (hy : ∀ i ∈ S, y ∉ (D.chart k (x i)).symm '' closedBall 0 r) :
+    ∀ᶠ y' in 𝓝 y, (s + ∑ i ∈ S, t i) y' = s y' := by
+  filter_upwards [D.eventually_sum_apply_eq_zero hk hr ht hy] with y' hy'
+  rw [Pi.add_apply, hy', add_zero]
 
 end Germ
 

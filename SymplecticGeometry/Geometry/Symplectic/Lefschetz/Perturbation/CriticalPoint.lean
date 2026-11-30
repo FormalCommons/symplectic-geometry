@@ -912,6 +912,17 @@ theorem criticalPointChart_source (k : ℕ) (x : M) (ρ : ℝ) (A : (ι → ℂ)
   simp [criticalPointChart_def]
 
 omit [DecidableEq ι] [∀ x, MulAction Circleᵐᵒᵖ (P x)] [PrincipalBundle Circle P] in
+/-- For `ρ ≤ r`, the source of the chart at a critical point `x` of radius `ρ` lies in the
+image under `(D.chart k x).symm` of the closed ball of radius `r`. -/
+theorem criticalPointChart_source_subset_image_closedBall (k : ℕ) (x : M)
+    {ρ r : ℝ} (hρr : ρ ≤ r) (A : (ι → ℂ) ≃ₗ[ℂ] (ι → ℂ)) :
+    (D.criticalPointChart k x ρ A).source ⊆ (D.chart k x).symm '' Metric.closedBall 0 r := by
+  rw [criticalPointChart_source]
+  rintro y ⟨hys, hyb⟩
+  exact ⟨D.chart k x y, Metric.closedBall_subset_closedBall hρr
+    (Metric.ball_subset_closedBall hyb), (D.chart k x).left_inv hys⟩
+
+omit [DecidableEq ι] [∀ x, MulAction Circleᵐᵒᵖ (P x)] [PrincipalBundle Circle P] in
 /-- The chart at a critical point sends `y` to `A w`, for `w` the complex coordinates
 `(complexToRealEuclidean ι).symm` of the image of `y` under `D.chart k x`. -/
 @[simp]
