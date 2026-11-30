@@ -482,6 +482,15 @@ theorem norm_complexLinearPartContinuousLinearMap_le {J : V →L[ℝ] V} {J' : W
   rw [norm_neg]
   exact (hJ' _).trans (F.le_opNorm_of_le (hJ v))
 
+/-- When `J` and `J'` do not increase norms, the continuous complex-antilinear part
+`TauCeti.complexAntilinearPartContinuousLinearMap J J' F` has operator norm at most `‖F‖`. -/
+theorem norm_complexAntilinearPartContinuousLinearMap_le {J : V →L[ℝ] V} {J' : W →L[ℝ] W}
+    (hJ : ∀ v, ‖J v‖ ≤ ‖v‖) (hJ' : ∀ w, ‖J' w‖ ≤ ‖w‖) (F : V →L[ℝ] W) :
+    ‖complexAntilinearPartContinuousLinearMap J J' F‖ ≤ ‖F‖ := by
+  refine ContinuousLinearMap.opNorm_le_bound _ (norm_nonneg F) fun v ↦ ?_
+  rw [complexAntilinearPartContinuousLinearMap_apply_apply, complexAntilinearPart_apply]
+  exact norm_two_inv_smul_add_le (F.le_opNorm v) ((hJ' _).trans (F.le_opNorm_of_le (hJ v)))
+
 /-- The value at `F` of `TauCeti.complexLinearPartContinuousLinearMap J J'` is complex linear for
 `J` and `J'`, when both square to `-1`. -/
 theorem isComplexLinear_complexLinearPartContinuousLinearMap {J : V →L[ℝ] V} {J' : W →L[ℝ] W}
