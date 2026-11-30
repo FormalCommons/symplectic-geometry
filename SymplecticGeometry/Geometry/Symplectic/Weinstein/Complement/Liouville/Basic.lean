@@ -14,6 +14,7 @@ import SymplecticGeometry.Geometry.Manifold.VectorField.Pullback
 import TauCeti.Geometry.Manifold.IntegralCurve.Basic
 import TauCeti.Geometry.Manifold.IntegralCurve.Interval
 import TauCeti.Geometry.Manifold.MFDeriv.Curve
+import TauCeti.Topology.ContinuousMap.CodRestrict
 
 /-!
 # The complement of the zero set as a Liouville domain
@@ -63,6 +64,14 @@ for `s ≥ 0`, where the radius stays in `[0, ε]`. At
 `T = -log (1 - π k ε²)` the radius vanishes, so `q (T, x)` is the point of the zero set over the
 base point of `e⁻¹ x`, when `Ψ` sends the zero section to `f`.
 
+When `ι` sends the collar of `W` along the radial curves, as for `W_ε`, the formula
+`Ψ (discBundlePolar (e⁻¹ x, ρ s))` extends to the times `s > -collarWidth` of the end with
+`ρ s < r₁`, because there the end is the collar. On the charted interior of `W'`, for
+`T ≤ -log (1 - π k ε²)`, the map `q` avoids the zero set: on `W` when `ι` does, and on the end
+`[0, T) × ∂W` because the radius is positive there. So `q` restricts to a continuous map from
+that interior to `nonzeroOpens hs` (`PowerBundle.truncationInteriorMap`), through Tau Ceti's
+`ContinuousMap.codRestrict`.
+
 ## Main results
 
 * `SymplecticGeometry.radialRadius`: the radius `ρ`, with `radialRadius_zero`,
@@ -77,6 +86,11 @@ base point of `e⁻¹ x`, when `Ψ` sends the zero section to `f`.
 * `SymplecticGeometry.PowerBundle.truncationMap`: the map `q`, its restriction, with
   `truncationMap_toCompletion`, `truncationMap_completionEnd` and
   `truncationMap_completionEnd_neg_log`.
+* `SymplecticGeometry.PowerBundle.completionMap_completionEnd_of_collarFlow`: the end formula
+  below the collar.
+* `SymplecticGeometry.PowerBundle.truncationInteriorMap`: the map `q` from the interior of the
+  truncation to the complement of the zero set, with `truncationMap_mem_nonzeroOpens` and
+  `coe_truncationInteriorMap_apply`.
 
 ## References
 
@@ -557,6 +571,100 @@ theorem truncationMap_completionEnd_neg_log
     exact neg_nonneg.2 (log_nonpos (by linarith) (by linarith))
   rw [truncationMap_apply, completionMap_completionEnd f hW ι e hk hε hkε hsrc he hT,
     radialRadius_neg_log hkε, discBundlePolar_zero IB, hΨf]
+
+omit [FiniteDimensional ℝ EB] [IB.Boundaryless] [FiniteDimensional ℝ E] [IsManifold I ∞ M] in
+/-- **The end formula below the collar.** Suppose that for each frame `φ`, the map `ι` sends the
+point `Φ (t, e φ)` of the collar of `W` to `Ψ (discBundlePolar (φ, ρ t))`, with
+`ρ = radialRadius k ε`, at each time `t ∈ (-collarWidth, 0]` with `ρ t < r₁`, as
+`coe_collarFlow_tubeSliceDiffeomorph` gives for the region `W_ε` outside a thin tube. Then
+`completionMap` is `Ψ (discBundlePolar (e⁻¹ x, ρ t))` at each point `(t, x)` of the end with
+`t > -collarWidth` and `ρ t < r₁`. -/
+theorem completionMap_completionEnd_of_collarFlow {r₁ : ℝ}
+    (hcollar : ∀ φ, ∀ t ∈ Ioc (-hW.collarWidth) 0, radialRadius k ε t < r₁ →
+      ι (hW.collarFlow (t, e φ)) =
+        Ψ (discBundlePolar ((f : B → M) *ᵖ P) k (φ, radialRadius k ε t)))
+    {t : ℝ} (ht : -hW.collarWidth < t) (htr : radialRadius k ε t < r₁)
+    (x : (𝓡∂ (n + 1)).boundary W) :
+    completionMap f hW ι e hk hε hkε hsrc he (hW.completionEnd (t, x)) =
+      Ψ (discBundlePolar ((f : B → M) *ᵖ P) k (e.symm x, radialRadius k ε t)) := by
+  rcases le_total 0 t with h | h
+  · exact completionMap_completionEnd f hW ι e hk hε hkε hsrc he h x
+  · rw [hW.completionEnd_eq_toCompletion ⟨ht, h⟩, completionMap_toCompletion,
+      ← hcollar _ t ⟨ht, h⟩ htr, e.apply_symm_apply]
+
+omit [FiniteDimensional ℝ E] [IsManifold I ∞ M] in
+/-- **The map `q` sends the interior of the truncation into the complement of the zero set.**
+Suppose that `ι` takes its values in `nonzeroOpens hs`, the complement of the zero set of `s`,
+and that the points `(φ, r)` with `0 < r ≤ ε` lie in `polarQuotientOpens`. Then for
+`0 ≤ T ≤ -log (1 - π k ε²)`, the map `truncationMap` sends each point of the charted interior of
+the truncation `{completionHeight ≤ T}`, with Tau Ceti's atlas
+`TauCeti.scalarRegularSublevelChartedSpace`, into `nonzeroOpens hs`. -/
+theorem truncationMap_mem_nonzeroOpens
+    (hs : ContMDiff I (I.prod 𝓘(ℝ, PowerModel k)) ∞
+      fun x ↦ TotalSpace.mk' (PowerModel k) x (s x))
+    (h0 : ∀ b, s (Ψ (discBundleZeroSection IB ((f : B → M) *ᵖ P) k b)) = 0)
+    (hι : ∀ p, ι p ∈ nonzeroOpens hs)
+    (hpq : ∀ φ, ∀ r ∈ Ioc 0 ε, (φ, r) ∈ polarQuotientOpens Ψ hs h0)
+    {T : ℝ} (hT : 0 ≤ T) (hTρ : T ≤ -log (1 - π * k * ε ^ 2)) :
+    letI := scalarRegularSublevelChartedSpace (hW.contMDiff_completionHeight.of_le (by simp))
+      (IsStrongFilling.isRegularValue_completionHeight (h := hW) hT) finrank_euclideanSpace_fin
+    ∀ z ∈ (𝓡∂ (n + 1)).interior {z | hW.completionHeight z ≤ T},
+      truncationMap f hW ι e hk hε hkε hsrc he T z ∈ nonzeroOpens hs := by
+  let _ := scalarRegularSublevelChartedSpace (hW.contMDiff_completionHeight.of_le (by simp))
+    (IsStrongFilling.isRegularValue_completionHeight (h := hW) hT) finrank_euclideanSpace_fin
+  have hk' : (0 : ℝ) < k := Int.cast_pos.2 hk
+  intro z hz
+  rw [IsStrongFilling.interior_setOf_completionHeight_le (h := hW) hT] at hz
+  rcases hz with ⟨p, -, hp⟩ | ⟨⟨t, x⟩, ⟨ht, -⟩, hq⟩
+  · rw [truncationMap_apply, ← hp, completionMap_toCompletion]
+    exact hι p
+  · rw [truncationMap_apply, ← hq, completionMap_completionEnd f hW ι e hk hε hkε hsrc he ht.1]
+    -- Below `T`, the radius is positive, so the point lies off the zero set.
+    have hρ := radialRadius_pos hk' hkε (ht.2.trans_le hTρ)
+    have hmem := hpq (e.symm x) _ ⟨hρ, radialRadius_le hk' hε hkε.le ht.1⟩
+    simpa using tubePolarMap_mem_nonzeroOpens hs h0 (p := ⟨_, hmem⟩) hρ.ne'
+
+omit [FiniteDimensional ℝ E] [IsManifold I ∞ M] in
+/-- **The map `q` on the interior of the truncation**, as a continuous map into the complement
+`nonzeroOpens hs` of the zero set of `s`: the restriction of `truncationMap` to the charted
+interior of `{completionHeight ≤ T}`, with Tau Ceti's atlas
+`TauCeti.scalarRegularSublevelChartedSpace`, for `0 ≤ T ≤ -log (1 - π k ε²)`, when `ι` takes its
+values in `nonzeroOpens hs` and the points `(φ, r)` with `0 < r ≤ ε` lie in
+`polarQuotientOpens` (`truncationMap_mem_nonzeroOpens`). -/
+def truncationInteriorMap
+    (hs : ContMDiff I (I.prod 𝓘(ℝ, PowerModel k)) ∞
+      fun x ↦ TotalSpace.mk' (PowerModel k) x (s x))
+    (h0 : ∀ b, s (Ψ (discBundleZeroSection IB ((f : B → M) *ᵖ P) k b)) = 0)
+    (hι : ∀ p, ι p ∈ nonzeroOpens hs)
+    (hpq : ∀ φ, ∀ r ∈ Ioc 0 ε, (φ, r) ∈ polarQuotientOpens Ψ hs h0)
+    {T : ℝ} (hT : 0 ≤ T) (hTρ : T ≤ -log (1 - π * k * ε ^ 2)) :
+    letI := scalarRegularSublevelChartedSpace (hW.contMDiff_completionHeight.of_le (by simp))
+      (IsStrongFilling.isRegularValue_completionHeight (h := hW) hT) finrank_euclideanSpace_fin
+    C((𝓡∂ (n + 1)).interior {z | hW.completionHeight z ≤ T}, nonzeroOpens hs) :=
+  letI := scalarRegularSublevelChartedSpace (hW.contMDiff_completionHeight.of_le (by simp))
+    (IsStrongFilling.isRegularValue_completionHeight (h := hW) hT) finrank_euclideanSpace_fin
+  ((truncationMap f hW ι e hk hε hkε hsrc he T).restrict _).codRestrict (nonzeroOpens hs)
+    fun z ↦
+      truncationMap_mem_nonzeroOpens f hW ι e hk hε hkε hsrc he hs h0 hι hpq hT hTρ z z.property
+
+omit [FiniteDimensional ℝ E] [IsManifold I ∞ M] in
+/-- The map `truncationInteriorMap`, read in `M`, is `truncationMap`. -/
+@[simp]
+theorem coe_truncationInteriorMap_apply
+    (hs : ContMDiff I (I.prod 𝓘(ℝ, PowerModel k)) ∞
+      fun x ↦ TotalSpace.mk' (PowerModel k) x (s x))
+    (h0 : ∀ b, s (Ψ (discBundleZeroSection IB ((f : B → M) *ᵖ P) k b)) = 0)
+    (hι : ∀ p, ι p ∈ nonzeroOpens hs)
+    (hpq : ∀ φ, ∀ r ∈ Ioc 0 ε, (φ, r) ∈ polarQuotientOpens Ψ hs h0)
+    {T : ℝ} (hT : 0 ≤ T) (hTρ : T ≤ -log (1 - π * k * ε ^ 2)) :
+    letI := scalarRegularSublevelChartedSpace (hW.contMDiff_completionHeight.of_le (by simp))
+      (IsStrongFilling.isRegularValue_completionHeight (h := hW) hT) finrank_euclideanSpace_fin
+    ∀ z : (𝓡∂ (n + 1)).interior {z | hW.completionHeight z ≤ T},
+      (truncationInteriorMap f hW ι e hk hε hkε hsrc he hs h0 hι hpq hT hTρ z : M) =
+        truncationMap f hW ι e hk hε hkε hsrc he T z :=
+  fun z ↦ by
+    rw [truncationInteriorMap]
+    exact (ContinuousMap.coe_codRestrict_apply _ _ _ _).trans (ContinuousMap.restrict_apply _ _ _)
 
 end TruncationMap
 
