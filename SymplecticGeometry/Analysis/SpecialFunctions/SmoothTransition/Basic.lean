@@ -433,7 +433,7 @@ theorem exists_contDiff_eqOn_zero_Iic_deriv_deriv_le {a b s : ℝ} (hab : a < b)
     exact mul_le_mul_of_nonneg_left (by linarith) hs
   · exact mul_nonneg hs (sub_nonneg.2 (concaveTruncation_le_self hab.le x))
   · rw [mul_div_assoc]
-    exact mul_le_mul_of_nonneg_left (by linarith [sub_sq_div_le_concaveTruncation hab x]) hs
+    exact mul_le_mul_of_nonneg_left (by linarith [sub_sq_div_le_concaveTruncation hab.le x]) hs
   · exact mul_le_mul_of_nonneg_left (by linarith [concaveTruncation_le_right hab x]) hs
   · refine mul_le_mul_of_nonneg_left ?_ hs
     have := min_le_concaveTruncation a b x
