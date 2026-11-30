@@ -182,7 +182,7 @@ theorem isContactDistribution (hξ : IsContactFamily ξ) (t : unitInterval) :
       TauCeti.IsContactFormAt β.val y ∧ ξ t y = β.kerDistribution y := by
     obtain ⟨α, hα⟩ := hξ (t, x)
     exact ⟨TauCeti.SmoothForm.mpullback (Prod.mk t) (contMDiff_const.prodMk contMDiff_id) α,
-      ((continuous_const.prodMk continuous_id).continuousAt.eventually hα).mono
+      ((Continuous.prodMk_right t).continuousAt.eventually hα).mono
       fun _ h ↦ h⟩
   have hD : TauCeti.IsContMDiffDistribution I ∞ (finrank ℝ E - 1) (ξ t) :=
     .of_forall_eventuallyEq_kerDistribution fun x ↦
