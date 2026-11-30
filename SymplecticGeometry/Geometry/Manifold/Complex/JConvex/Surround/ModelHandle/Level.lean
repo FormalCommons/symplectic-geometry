@@ -76,8 +76,12 @@ plurisubharmonic clause, and Theorem 4.2 (i)–(iii) itself.
   `SymplecticGeometry.mem_modelHandleShapeExterior` and
   `SymplecticGeometry.isClosed_modelHandleShapeExterior`: it is closed when the leaf is
   continuous on `[0, ∞)` and `G` is continuous.
-* `SymplecticGeometry.modelHandleExterior`: its preimage `Ωext` under `shape`, with
-  `SymplecticGeometry.mem_modelHandleExterior` and
+* `SymplecticGeometry.modelHandleShapeHypersurface`: the hypersurface `Σ''` itself in the shape
+  coordinates, the same data with equalities in place of the inequalities, with
+  `SymplecticGeometry.mem_modelHandleShapeHypersurface`; it lies in the closed outside
+  (`SymplecticGeometry.modelHandleShapeHypersurface_subset_modelHandleShapeExterior`).
+* `SymplecticGeometry.modelHandleExterior`: the preimage `Ωext` of the closed outside under
+  `shape`, with `SymplecticGeometry.mem_modelHandleExterior` and
   `SymplecticGeometry.isClosed_modelHandleExterior`. The leaf `1` is continuous on `[0, ∞)`, by
   `continuousOn_Ici_of_sq_eq_comp_sq` (`Analysis/SpecialFunctions/Sqrt.lean`), since near the
   axis it is `√(T 1 (R ²))`.
@@ -660,6 +664,7 @@ theorem neg_le_glueShapeLevel_and_lt_neg_iff_and_eq_neg_iff {γ δ u₂ ε t₀ 
 def modelHandleShapeExterior (ρ₁ : ℝ → ℝ) (t₁ : ℝ) (G : ℝ → ℝ) : Set (ℝ × ℝ) :=
   {q | q.2 ≤ t₁ ∧ ρ₁ √q.1 ≤ √q.2 ∨ t₁ ≤ q.2 ∧ q.1 ≤ G q.2 + 1}
 
+@[simp]
 theorem mem_modelHandleShapeExterior {ρ₁ G : ℝ → ℝ} {t₁ : ℝ} {q : ℝ × ℝ} :
     q ∈ modelHandleShapeExterior ρ₁ t₁ G ↔
       q.2 ≤ t₁ ∧ ρ₁ √q.1 ≤ √q.2 ∨ t₁ ≤ q.2 ∧ q.1 ≤ G q.2 + 1 :=
@@ -676,6 +681,25 @@ theorem isClosed_modelHandleShapeExterior {ρ₁ G : ℝ → ℝ} {t₁ : ℝ}
     (isClosed_le (hρ'.comp continuous_fst) continuous_snd.sqrt)).union
     ((isClosed_le continuous_const continuous_snd).inter
       (isClosed_le continuous_fst ((hG.comp continuous_snd).add continuous_const)))
+
+/-- The hypersurface `Σ''` of the model handle in the shape coordinates `(s, t)`, for a leaf
+`ρ₁`, a height `t₁` and a function `G`: the points with `t ≤ t₁` and `ρ₁ √s = √t`, or with
+`t₁ ≤ t` and `s = G t + 1`. -/
+def modelHandleShapeHypersurface (ρ₁ : ℝ → ℝ) (t₁ : ℝ) (G : ℝ → ℝ) : Set (ℝ × ℝ) :=
+  {q | q.2 ≤ t₁ ∧ ρ₁ √q.1 = √q.2 ∨ t₁ ≤ q.2 ∧ q.1 = G q.2 + 1}
+
+@[simp]
+theorem mem_modelHandleShapeHypersurface {ρ₁ G : ℝ → ℝ} {t₁ : ℝ} {q : ℝ × ℝ} :
+    q ∈ modelHandleShapeHypersurface ρ₁ t₁ G ↔
+      q.2 ≤ t₁ ∧ ρ₁ √q.1 = √q.2 ∨ t₁ ≤ q.2 ∧ q.1 = G q.2 + 1 :=
+  Iff.rfl
+
+/-- `Σ''` lies in its closed outside, in the shape coordinates. -/
+theorem modelHandleShapeHypersurface_subset_modelHandleShapeExterior {ρ₁ G : ℝ → ℝ} {t₁ : ℝ} :
+    modelHandleShapeHypersurface ρ₁ t₁ G ⊆ modelHandleShapeExterior ρ₁ t₁ G := by
+  rintro q (⟨h, h'⟩ | ⟨h, h'⟩)
+  · exact Or.inl ⟨h, h'.le⟩
+  · exact Or.inr ⟨h, h'.le⟩
 
 /-- The closed outside `Ωext` of the hypersurface `Σ''` of the model handle, for a leaf `ρ₁`, a
 height `t₁` and a function `G`: the points `p` whose shape coordinates lie in
@@ -729,7 +753,8 @@ theorem cylinderLeaf_one_sq_le_of_mem_exterior {γ δ u₂ ε t₀ : ℝ} {ρ T 
 `SymplecticGeometry.neg_le_glueShapeLevel_and_lt_neg_iff_and_eq_neg_iff` with `v = w = 1`
 and `θ < t₀`, let `q` be a point of the closed quadrant with `0 ≤ ρ 1 √s`, and with
 `t ≤ t₀` and `ρ 1 √s ≤ √t`, or with `t₀ ≤ t` and `s ≤ g t + 1`. Then the glued level
-`SymplecticGeometry.glueShapeLevel H g χ θ` is `-1` at `q` exactly when `t ≤ t₀` and
+`SymplecticGeometry.glueShapeLevel H g χ θ` is `-1` at `q` exactly when `q` lies on
+`Σ'' = SymplecticGeometry.modelHandleShapeHypersurface (ρ 1) t₀ g`: when `t ≤ t₀` and
 `ρ 1 √s = √t`, or `t₀ ≤ t` and `s = g t + 1`. -/
 theorem glueShapeLevel_eq_neg_one_iff_of_mem_exterior {γ δ u₂ ε t₀ θ u' u'' : ℝ}
     {ρ T : ℝ → ℝ → ℝ} {H : ℝ × ℝ → ℝ} {g χ : ℝ → ℝ} (hδ : 0 < δ) (hδγ : δ < γ) (hu₂ : 1 ≤ u₂)
@@ -748,9 +773,9 @@ theorem glueShapeLevel_eq_neg_one_iff_of_mem_exterior {γ δ u₂ ε t₀ θ u' 
     (hu'₁ : u' < 1) (hθ : γ ^ 2 < θ) (hθt₀ : θ < t₀)
     {q : ℝ × ℝ} (hq₁ : 0 ≤ q.1) (hq₂ : 0 ≤ q.2) (hρq : 0 ≤ ρ 1 √q.1)
     (hq : q ∈ modelHandleShapeExterior (ρ 1) t₀ g) :
-    glueShapeLevel H g χ θ q = -1 ↔
-      q.2 ≤ t₀ ∧ ρ 1 √q.1 = √q.2 ∨ t₀ ≤ q.2 ∧ q.1 = g q.2 + 1 := by
+    glueShapeLevel H g χ θ q = -1 ↔ q ∈ modelHandleShapeHypersurface (ρ 1) t₀ g := by
   have hε : 0 ≤ ε := by linarith
+  rw [mem_modelHandleShapeHypersurface]
   rcases le_or_gt q.2 t₀ with ht | ht
   · -- Up to `t₀`, the level `-1` is the leaf `1`, which from `γ ²` on is `s = 64 t + 1`.
     rw [(neg_le_glueShapeLevel_and_lt_neg_iff_and_eq_neg_iff hδ hδγ hu₂ hpos hρu hρT hTu hstd₀
@@ -855,7 +880,8 @@ theorem exists_mem_Ico_cylinderLeaf_eq_apply_zero {δ u₁ u₂ ε : ℝ} {ρ T 
 `t₁` and to `a t` from `γ ²` on, and a function `H` of the shape coordinates `(s, t)` with the
 following properties. Write `Ωext = modelHandleExterior k m (ρ 1) t₁ G` for the set of the `p`
 with `t ≤ t₁` and `ρ 1 √s ≤ √t`, or with `t₁ ≤ t` and `s ≤ G t + 1`, and `Σ''` for the set of
-the `p` with `t ≤ t₁` and `ρ 1 √s = √t`, or with `t₁ ≤ t` and `s = G t + 1`. At each `p ∈ Ωext`,
+the `p` whose shape coordinates lie in `modelHandleShapeHypersurface (ρ 1) t₁ G`: those with
+`t ≤ t₁` and `ρ 1 √s = √t`, or with `t₁ ≤ t` and `s = G t + 1`. At each `p ∈ Ωext`,
 the function `H ∘ shape` is continuous at `p`; `H` is smooth at `shape p` with `∂H/∂t > 0` and
 `∂H/∂s ≤ 0` there; the Levi form of `H ∘ shape` at `p` is positive on the complex tangencies of
 its level;
@@ -890,8 +916,7 @@ theorem exists_modelHandle_exterior_level {a γ : ℝ} (ha : 1 < a) (hγ : 0 < �
         ContDiffAt ℝ ∞ H (shape p) ∧ 0 < fderiv ℝ H (shape p) (0, 1) ∧
         fderiv ℝ H (shape p) (1, 0) ≤ 0 ∧ IsLeviPosLevelAt (H ∘ shape) p ∧
         (γ ^ 2 ≤ (shape p).2 → H (shape p) = modelHandle k m 1 a p) ∧
-        (H (shape p) = -1 ↔ (shape p).2 ≤ t₁ ∧ ρ 1 √(shape p).1 = √(shape p).2 ∨
-          t₁ ≤ (shape p).2 ∧ (shape p).1 = G (shape p).2 + 1) ∧
+        (H (shape p) = -1 ↔ shape p ∈ modelHandleShapeHypersurface (ρ 1) t₁ G) ∧
         ((shape p).1 ≤ 1 → (shape p).2 ≤ δ₁ ^ 2 → H (shape p) = H (0, (shape p).2)) := by
   -- First the height `t₀ < γ ²` and the function `G`, then `γ'` and `θ` below `t₀`.
   obtain ⟨t₀, ⟨G, hG, hG₆₄, hGa, hG'⟩, ht₀, ht₀γ⟩ :=
@@ -1009,8 +1034,7 @@ theorem exists_modelHandle_exterior {a γ : ℝ} (ha : 1 < a) (hγ : 0 < γ) :
         ContDiffAt ℝ ∞ H (shape p) ∧ 0 < fderiv ℝ H (shape p) (0, 1) ∧
         fderiv ℝ H (shape p) (1, 0) ≤ 0 ∧ IsLeviPosLevelAt (H ∘ shape) p ∧
         (γ ^ 2 ≤ (shape p).2 → H (shape p) = modelHandle k m 1 a p) ∧
-        (H (shape p) = -1 ↔ (shape p).2 ≤ t₁ ∧ ρ 1 √(shape p).1 = √(shape p).2 ∨
-          t₁ ≤ (shape p).2 ∧ (shape p).1 = G (shape p).2 + 1) ∧
+        (H (shape p) = -1 ↔ shape p ∈ modelHandleShapeHypersurface (ρ 1) t₁ G) ∧
         ((shape p).1 ≤ 1 → (shape p).2 ≤ δ₁ ^ 2 → H (shape p) = H (0, (shape p).2))) ∧
       ∀ K : Set (EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m)), IsCompact K →
         ∃ C, 0 ≤ C ∧ ∀ g : ℝ → ℝ,
