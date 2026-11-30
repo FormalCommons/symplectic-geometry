@@ -39,7 +39,8 @@ model of `q` at the centre, the function that the perturbation near a critical p
 pencil quotient makes `q` equal to, shows that the matrix of its quadratic part is nearly
 symmetric, works out the derivatives of the model, bounds the error
 `q - quotientModel` and its first two derivatives near a critical point, and gives the change
-of the second component that makes `q` equal to the model near the centre.
+of the second component that makes `q` equal to the model near the centre. Finally it bounds
+`∂` and `∂̄` of the model for the structure `J` read in the chart.
 
 * `SymplecticGeometry.RescaledUnitaryCharts.quotientHessian`: the matrix `H` whose column `j` is
   the value, on the real image of the `j`-th complex basis vector, of the complex-linear part
@@ -179,6 +180,35 @@ of the second component that makes `q` equal to the model near the centre.
   derivative is at most `‖dχ‖ * ‖E - c‖ + ‖d(E - c)‖`, with `‖dχ‖ ≤ C / r`
   (`SymplecticGeometry.exists_norm_iteratedFDeriv_chartCutoff_le`) and the bounds on `E - c` of
   `SymplecticGeometry.norm_iteratedFDeriv_sub_const_le_mul_pow`.
+* `SymplecticGeometry.RescaledUnitaryCharts.flatDel_quotientModel` and
+  `SymplecticGeometry.RescaledUnitaryCharts.flatDbar_quotientModel`: the symmetrised complex
+  Hessian `F z` is complex linear for `J₀`
+  (`SymplecticGeometry.RescaledUnitaryCharts.isComplexLinear_quotientHessianForm`), so the
+  model is holomorphic for `J₀` and its flat `∂` at `z` is `F z`. For another field `J'` of
+  structures, the `∂` and `∂̄` for `J'` move by at most `½ ‖F z‖ ‖J' z - J₀‖`
+  (`SymplecticGeometry.norm_flatDelWith_sub_flatDel_le`,
+  `SymplecticGeometry.norm_flatDbarWith_sub_flatDbar_le`).
+  The coordinates of `F z` on the complex frame are `½ (Hᵀ w + H w)`, so they lie within
+  `½ (card ι) ^ 2 * m * ‖z‖` of `H w`, the value at `z` of the complex-linear part of
+  `fderiv ℝ u 0`, when the entries of `H - Hᵀ` are at most `m`
+  (`SymplecticGeometry.RescaledUnitaryCharts.norm_stdFrameCoords_quotientHessianForm_sub_le`).
+* `IsUniformlyTransverseQuotientDel.eventually_mul_norm_le_norm_flatDelWith_quotientModel`, in
+  the namespace `SymplecticGeometry.RescaledUnitaryCharts`: for a pair that is uniformly
+  transverse in the sense of `∂` of the pencil quotient with constants `η` and `η'`, for `k`
+  large, at a centre `y` with `η ≤ ‖s k y‖ ≤ 2 * ‖(s k y).1‖` where `∂` of the pencil quotient
+  vanishes, for every `c` and `‖z‖ ≤ 1`, the flat `∂` of `quotientModel k y (s k) c` for the
+  structure pushed forward by the chart has norm at least `η' / 2 * ‖z‖`. The complex-linear
+  part of `fderiv ℝ u 0` is bounded below by `η'`
+  (`IsUniformlyTransverseQuotientDel.eventually_mul_norm_le_norm_complexLinearPart`), `H` is
+  nearly symmetric, and the pushed-forward structure is within `O(k ^ (-1/2))` of `J₀`
+  (`SymplecticGeometry.RescaledUnitaryCharts.norm_chartPushforward_sub_le_of_norm_le_one`).
+* `IsAsymptoticallyHolomorphic.exists_norm_flatDbarWith_quotientModel_le`, in the namespace
+  `SymplecticGeometry.RescaledUnitaryCharts`: with the hypotheses of the error bounds, there is
+  `C` such that, for `k` large, at a centre `y` with `η / 2 ≤ ‖s k y‖ ≤ 2 * ‖(s k y).1‖`, for
+  every `c` and `‖z‖ ≤ 1`, the flat `∂̄` of `quotientModel k y (s k) c` for the structure pushed
+  forward by the chart has norm at most `C * k ^ (-1/2) * ‖z‖`. Here `‖F z‖` is at most a
+  constant times `‖z‖`, since the `2`-jet of `u` at `0` is bounded
+  (`SymplecticGeometry.RescaledUnitaryCharts.exists_forall_jetNormAt_quotientDelReading_le`).
 
 ## References
 
@@ -484,6 +514,96 @@ theorem iteratedFDeriv_three_quotientModel (k : ℕ) (x : M)
     iteratedFDeriv ℝ 3 (D.quotientModel k x s c) z = 0 :=
   congrFun (iteratedFDeriv_eq_zero_of_fderiv_fderiv_eq_const
     (D.fderiv_fderiv_quotientModel k x s c) (by norm_num)) z
+
+/-! ### `∂` and `∂̄` of the quadratic model -/
+
+/-- The symmetrised complex Hessian at `z` is complex linear for `J₀` and multiplication by `i`
+on `ℂ`: `F z (J₀ v) = i * F z v`, for `F = D.quotientHessianForm k x s`. -/
+theorem isComplexLinear_quotientHessianForm (k : ℕ) (x : M)
+    (s : Π y, PowerBundle P k y × PowerBundle P k y) (z : StdSpace ι) :
+    IsComplexLinear (stdComplexStructure ι).toLinearMap
+      (AlmostComplexStructure.ofComplexModule ℂ).toLinearMap
+      (D.quotientHessianForm k x s z : StdSpace ι →ₗ[ℝ] ℂ) := by
+  refine isComplexLinear_iff.2 (LinearMap.ext fun v ↦ ?_)
+  simp [AlmostComplexStructure.ofComplexModule_apply, quotientHessianForm_apply]
+  ring
+
+/-- The flat `∂` of the quadratic model at `z` is the symmetrised complex Hessian at `z`. -/
+@[simp]
+theorem flatDel_quotientModel (k : ℕ) (x : M) (s : Π y, PowerBundle P k y × PowerBundle P k y)
+    (c : ℂ) (z : StdSpace ι) :
+    flatDel (D.quotientModel k x s c) z = D.quotientHessianForm k x s z := by
+  rw [flatDel_eq, fderiv_quotientModel]
+  refine IsComplexLinear.complexLinearPartContinuousLinearMap_smulIEquiv_eq ?_
+  rw [coe_stdComplexStructureCLM]
+  exact D.isComplexLinear_quotientHessianForm k x s z
+
+/-- The quadratic model is holomorphic for `J₀`: its flat `∂̄` vanishes at every point. -/
+@[simp]
+theorem flatDbar_quotientModel (k : ℕ) (x : M) (s : Π y, PowerBundle P k y × PowerBundle P k y)
+    (c : ℂ) (z : StdSpace ι) : flatDbar (D.quotientModel k x s c) z = 0 := by
+  rw [flatDbar_eq, fderiv_quotientModel]
+  refine IsComplexLinear.complexAntilinearPartContinuousLinearMap_smulIEquiv_eq_zero ?_
+  rw [coe_stdComplexStructureCLM]
+  exact D.isComplexLinear_quotientHessianForm k x s z
+
+/-- The coordinates `stdFrameCoords ι ℂ` of the symmetrised complex Hessian at `z`: the `i`-th
+one is `½ ((w ᵥ* H) i + (H *ᵥ w) i)`, for `H = D.quotientHessian k x s` and
+`w = (complexToRealEuclidean ι).symm z` the complex coordinates of `z`. -/
+theorem stdFrameCoords_quotientHessianForm_apply (k : ℕ) (x : M)
+    (s : Π y, PowerBundle P k y × PowerBundle P k y) (z : StdSpace ι) (i : ι) :
+    stdFrameCoords ι ℂ (D.quotientHessianForm k x s z) i =
+      2⁻¹ * (((complexToRealEuclidean ι).symm z ᵥ* D.quotientHessian k x s) i +
+        (D.quotientHessian k x s *ᵥ (complexToRealEuclidean ι).symm z) i) := by
+  rw [stdFrameCoords_apply_apply, quotientHessianForm_apply, complexToRealEuclideanIsometry_apply,
+    PiLp.ofLp_single, ContinuousLinearEquiv.symm_apply_apply]
+  simp [Matrix.toLinearMap₂'_apply, Matrix.vecMul, Matrix.mulVec, dotProduct, Pi.single_apply,
+    mul_comm]
+
+/-- **The coordinates of the symmetrised complex Hessian against the complex Hessian.** If every
+entry of `H - Hᵀ`, for `H = D.quotientHessian k x s`, has norm at most `m`, then the coordinates
+`stdFrameCoords ι ℂ (F z)` of the symmetrised complex Hessian at `z` are within
+`½ (card ι) ^ 2 * m * ‖z‖` of `A z`, for `A` the complex-linear part, for `J₀` and multiplication
+by `i`, of the derivative at `0` of the reading `D.quotientDelReading k x s` of `∂` of the pencil
+quotient. -/
+theorem norm_stdFrameCoords_quotientHessianForm_sub_le {k : ℕ} {x : M}
+    {s : Π y, PowerBundle P k y × PowerBundle P k y} {m : ℝ}
+    (hm : ∀ i j, ‖(D.quotientHessian k x s - (D.quotientHessian k x s)ᵀ) i j‖ ≤ m)
+    (z : StdSpace ι) :
+    ‖stdFrameCoords ι ℂ (D.quotientHessianForm k x s z) -
+        complexLinearPartContinuousLinearMap (stdComplexStructureCLM ι)
+          (Complex.smulIEquiv (EuclideanSpace ℂ ι) : EuclideanSpace ℂ ι →L[ℝ] EuclideanSpace ℂ ι)
+          (fderiv ℝ (D.quotientDelReading k x s) 0) z‖ ≤
+      2⁻¹ * (Fintype.card ι ^ 2 * m * ‖z‖) := by
+  set H := D.quotientHessian k x s
+  set w := (complexToRealEuclidean ι).symm z
+  have hAz : complexLinearPartContinuousLinearMap (stdComplexStructureCLM ι)
+      (Complex.smulIEquiv (EuclideanSpace ℂ ι) : EuclideanSpace ℂ ι →L[ℝ] EuclideanSpace ℂ ι)
+      (fderiv ℝ (D.quotientDelReading k x s) 0) z = WithLp.toLp 2 (H *ᵥ w) := by
+    rw [D.quotientHessian_mulVec, ContinuousLinearEquiv.apply_symm_apply, WithLp.toLp_ofLp]
+  rw [hAz]
+  refine (PiLp.norm_le_sum_norm _).trans ?_
+  have hi (i : ι) : ‖(stdFrameCoords ι ℂ (D.quotientHessianForm k x s z) -
+      WithLp.toLp 2 (H *ᵥ w)) i‖ ≤ 2⁻¹ * (Fintype.card ι * m * ‖z‖) := by
+    have he : (stdFrameCoords ι ℂ (D.quotientHessianForm k x s z) - WithLp.toLp 2 (H *ᵥ w)) i =
+        2⁻¹ * ∑ j, w j * (H - Hᵀ) j i := by
+      rw [PiLp.sub_apply, stdFrameCoords_quotientHessianForm_apply, PiLp.toLp_apply]
+      simp only [Matrix.vecMul, Matrix.mulVec, dotProduct, Matrix.sub_apply,
+        Matrix.transpose_apply, mul_sub, Finset.sum_sub_distrib]
+      rw [show ∑ j, w j * H i j = ∑ j, H i j * w j from
+        Finset.sum_congr rfl fun j _ ↦ mul_comm _ _]
+      ring
+    rw [he, norm_mul, norm_inv, Complex.norm_ofNat]
+    gcongr
+    refine (norm_sum_le _ _).trans ?_
+    calc ∑ j, ‖w j * (H - Hᵀ) j i‖ ≤ ∑ _j : ι, ‖z‖ * m := Finset.sum_le_sum fun j _ ↦ by
+          rw [norm_mul]
+          exact mul_le_mul (norm_complexToRealEuclidean_symm_apply_le z j) (hm j i)
+            (norm_nonneg _) (norm_nonneg _)
+      _ = Fintype.card ι * m * ‖z‖ := by simp; ring
+  calc ∑ i, ‖(stdFrameCoords ι ℂ (D.quotientHessianForm k x s z) - WithLp.toLp 2 (H *ᵥ w)) i‖
+      ≤ ∑ _i : ι, 2⁻¹ * (Fintype.card ι * m * ‖z‖) := Finset.sum_le_sum fun i _ ↦ hi i
+    _ = 2⁻¹ * (Fintype.card ι ^ 2 * m * ‖z‖) := by simp; ring
 
 /-! ### The error of the model at the centre -/
 
@@ -1188,6 +1308,151 @@ theorem exists_norm_fderiv_quotientReading_sub_criticalPointCorrection_sub_quoti
         ring
 
 end IsAsymptoticallyHolomorphic
+
+/-! ### `∂` and `∂̄` of the quadratic model for the structure read in the chart -/
+
+/-- **`∂` of the quadratic model grows linearly.** Let `M` be boundaryless with the metric
+`g(v, w) = σ(v, J w)`, `ρ₀ > 0`, and let the pair `s = (s⁰, s¹)` of asymptotically holomorphic
+sequences be uniformly transverse in the sense of `∂` of the pencil quotient with constants
+`η > 0` and `η' > 0`. Then for `k` large, at every point `y` with
+`η ≤ ‖s k y‖ ≤ 2 * ‖(s k y).1‖` where `∂` of the pencil quotient vanishes, for every `c : ℂ` and
+every `z` with `‖z‖ ≤ 1`, the flat `∂` of the quadratic model `D.quotientModel k y (s k) c` at
+`z`, for the structure `J` pushed forward by the chart `D.chart k y`, has norm at least
+`η' / 2 * ‖z‖`. Applied to the swapped pair `fun k y ↦ (s k y).swap`, it gives the same bound
+where the second component dominates. -/
+theorem IsUniformlyTransverseQuotientDel.eventually_mul_norm_le_norm_flatDelWith_quotientModel
+    [I.Boundaryless] [RiemannianBundle (fun x : M ↦ TangentSpace I x)]
+    (hg : ∀ (y : M) (v w : TangentSpace I y), inner ℝ v w = σ.eval₂ y v (J y w))
+    (hρ₀ : 0 < ρ₀) {η η' : ℝ} (hη : 0 < η) (hη' : 0 < η')
+    {s : ∀ k : ℕ, Π y, PowerBundle P k y × PowerBundle P k y}
+    (hs₀ : D.IsAsymptoticallyHolomorphic (fun k y ↦ (s k y).1))
+    (hs₁ : D.IsAsymptoticallyHolomorphic (fun k y ↦ (s k y).2))
+    (ht : D.IsUniformlyTransverseQuotientDel η η' s) :
+    ∀ᶠ k : ℕ in Filter.atTop, ∀ y : M, η ≤ ‖s k y‖ → ‖s k y‖ ≤ 2 * ‖(s k y).1‖ →
+      J.delFunction (pencilQuotient k (s k)) y = 0 → ∀ (c : ℂ) (z : StdSpace ι), ‖z‖ ≤ 1 →
+        η' / 2 * ‖z‖ ≤ ‖flatDelWith (J.chartPushforward (D.chart k y).toOpenPartialHomeomorph)
+          (D.quotientModel k y (s k) c) z‖ := by
+  obtain ⟨C₁, hC₁⟩ := IsAsymptoticallyHolomorphic.exists_norm_sub_transpose_le D hρ₀ hη hs₀ hs₁
+  filter_upwards [hC₁,
+    IsUniformlyTransverseQuotientDel.eventually_mul_norm_le_norm_complexLinearPart
+      D hg hη hη' one_pos hs₀ hs₁ ht, Filter.eventually_ge_atTop k₀,
+    Real.eventually_lt_mul_sqrt 1 hρ₀,
+    Real.eventually_mul_rpow_neg_half_lt (2⁻¹ * (Fintype.card ι ^ 2 * C₁)) (by positivity :
+      0 < η' / 4),
+    Real.eventually_mul_rpow_neg_half_lt (max (D.bound 1) 0) (by norm_num : (0 : ℝ) < 1 / 2)]
+    with k hTk hAk hk hkρ hsm₁ hsm₂ y hy hy₁ hdel c z hz
+  set F := D.quotientHessianForm k y (s k)
+  set κ := (k : ℝ) ^ (-1 / 2 : ℝ)
+  have hz0 : 0 ≤ ‖z‖ := norm_nonneg z
+  -- `∂` of the quotient vanishes at `y`, so the complex-linear part `A` is bounded below by `η'`.
+  have hA := hAk y hy hy₁ (by
+    rw [hdel, ContinuousLinearMap.opNorm_zero, mul_zero]
+    exact ContinuousLinearMap.opNorm_nonneg _) z
+  -- The symmetrised Hessian at `z` is within `η' / 4 * ‖z‖` of `A z`.
+  have hd := D.norm_stdFrameCoords_quotientHessianForm_sub_le (hTk y (by linarith) hy₁) z
+  have hd' : 2⁻¹ * (Fintype.card ι ^ 2 * (C₁ * κ) * ‖z‖) ≤ η' / 4 * ‖z‖ := by
+    have := mul_le_mul_of_nonneg_right hsm₁.le hz0
+    linarith
+  have hF : 3 * η' / 4 * ‖z‖ ≤ ‖F z‖ := by
+    rw [← norm_stdFrameCoords_of_isComplexLinear
+      (D.isComplexLinear_quotientHessianForm k y (s k) z)]
+    have := norm_sub_norm_le
+      (complexLinearPartContinuousLinearMap (stdComplexStructureCLM ι)
+        (Complex.smulIEquiv (EuclideanSpace ℂ ι) : EuclideanSpace ℂ ι →L[ℝ] EuclideanSpace ℂ ι)
+        (fderiv ℝ (D.quotientDelReading k y (s k)) 0) z) (stdFrameCoords ι ℂ (F z))
+    rw [norm_sub_rev] at this
+    linarith
+  -- The pushed-forward structure is within `1 / 2` of `J₀` at `z`.
+  have hJ := D.norm_chartPushforward_sub_le_of_norm_le_one hk y
+    (mem_ball_zero_iff.2 (hz.trans_lt hkρ)) hz
+  have hW := norm_flatDelWith_sub_flatDel_le
+    (J.chartPushforward (D.chart k y).toOpenPartialHomeomorph) (D.quotientModel k y (s k) c) z
+  rw [flatDel_quotientModel, fderiv_quotientModel] at hW
+  have hW' : ‖flatDelWith (J.chartPushforward (D.chart k y).toOpenPartialHomeomorph)
+      (D.quotientModel k y (s k) c) z - F z‖ ≤ ‖F z‖ / 4 := by
+    refine hW.trans ?_
+    have := mul_le_mul_of_nonneg_left (hJ.trans hsm₂.le) (norm_nonneg (F z))
+    linarith
+  have := norm_sub_norm_le (F z) (flatDelWith (J.chartPushforward
+    (D.chart k y).toOpenPartialHomeomorph) (D.quotientModel k y (s k) c) z)
+  rw [norm_sub_rev] at this
+  nlinarith
+
+/-- **`∂̄` of the quadratic model is small.** Let `M` be a Hausdorff boundaryless manifold with
+the metric `g(v, w) = σ(v, J w)` of a compatible pair, `α` a connection form, `ρ₀ > 0`,
+`s = (s⁰, s¹)` a pair of asymptotically holomorphic sequences and `η > 0`. There is a constant `C`
+such that, for `k` large, at every point `y` with `η / 2 ≤ ‖s k y‖ ≤ 2 * ‖(s k y).1‖`, for every
+`c : ℂ` and every `z` with `‖z‖ ≤ 1`, the flat `∂̄` of the quadratic model
+`D.quotientModel k y (s k) c` at `z`, for the structure `J` pushed forward by the chart
+`D.chart k y`, has norm at most `C * k ^ (-1/2) * ‖z‖`. Applied to the swapped pair
+`fun k y ↦ (s k y).swap`, it gives the same bound where the second component dominates. -/
+theorem IsAsymptoticallyHolomorphic.exists_norm_flatDbarWith_quotientModel_le
+    [T2Space M] [I.Boundaryless] [RiemannianBundle (fun x : M ↦ TangentSpace I x)]
+    (hg : ∀ (y : M) (v w : TangentSpace I y), inner ℝ v w = σ.eval₂ y v (J y w))
+    (hJ : σ.Compatible J) (hα : IsCircleConnectionForm α) (hρ₀ : 0 < ρ₀) {η : ℝ} (hη : 0 < η)
+    {s : ∀ k : ℕ, Π y, PowerBundle P k y × PowerBundle P k y}
+    (hs₀ : D.IsAsymptoticallyHolomorphic (fun k y ↦ (s k y).1))
+    (hs₁ : D.IsAsymptoticallyHolomorphic (fun k y ↦ (s k y).2)) :
+    ∃ C, ∀ᶠ k : ℕ in Filter.atTop, ∀ y : M, η / 2 ≤ ‖s k y‖ → ‖s k y‖ ≤ 2 * ‖(s k y).1‖ →
+      ∀ (c : ℂ) (z : StdSpace ι), ‖z‖ ≤ 1 →
+        ‖flatDbarWith (J.chartPushforward (D.chart k y).toOpenPartialHomeomorph)
+          (D.quotientModel k y (s k) c) z‖ ≤ C * (k : ℝ) ^ (-1 / 2 : ℝ) * ‖z‖ := by
+  obtain ⟨C₁, hC₁⟩ := IsAsymptoticallyHolomorphic.exists_norm_sub_transpose_le D hρ₀ hη hs₀ hs₁
+  obtain ⟨B₀, -, hB₀⟩ :=
+    IsAsymptoticallyHolomorphic.exists_forall_jetNormAt_le D hg hJ hα hρ₀ hs₀ 1 3
+  obtain ⟨B₁, -, hB₁⟩ :=
+    IsAsymptoticallyHolomorphic.exists_forall_jetNormAt_le D hg hJ hα hρ₀ hs₁ 1 3
+  have hη4 : 0 < η / 4 := by positivity
+  obtain ⟨R₀, hR₀, hlow⟩ :=
+    IsAsymptoticallyHolomorphic.exists_eventually_half_le_norm_reading D hg hJ hα hρ₀ hη4 hs₀
+  obtain ⟨Cu, hCu⟩ := D.exists_forall_jetNormAt_quotientDelReading_le (half_pos hη4) (max B₀ B₁)
+  set Cb := max (D.bound 1) 0
+  refine ⟨2⁻¹ * (max Cu 0 + 1) * Cb, ?_⟩
+  filter_upwards [hC₁, hB₀, hB₁, hlow, Filter.eventually_ge_atTop k₀,
+    Real.eventually_lt_mul_sqrt 1 hρ₀,
+    Real.eventually_mul_rpow_neg_half_lt (2⁻¹ * (Fintype.card ι ^ 2 * C₁)) one_pos]
+    with k hTk hk₀ hk₁ hkl hk hkρ hsm y hy hy₁ c z hz
+  set F := D.quotientHessianForm k y (s k)
+  set κ := (k : ℝ) ^ (-1 / 2 : ℝ)
+  set u := D.quotientDelReading k y (s k)
+  have hz0 : 0 ≤ ‖z‖ := norm_nonneg z
+  -- The derivative of `u` at `0` is bounded by its `2`-jet norm, at most `Cu`.
+  have h0 : (0 : StdSpace ι) ∈ Metric.ball 0 1 := Metric.mem_ball_self one_pos
+  obtain ⟨hc₀, -, hj₀, -⟩ := hk₀ y 0 h0
+  obtain ⟨hc₁, -, hj₁, -⟩ := hk₁ y 0 h0
+  have hl0 := hkl y (by linarith) 0 (Metric.mem_ball_self hR₀)
+  have hdu : ‖fderiv ℝ u 0‖ ≤ max Cu 0 :=
+    (norm_fderiv_le_jetNormAt (by norm_num) u 0).trans ((hCu hk y (s k)
+      (Metric.mem_ball_self (by positivity)) (hc₀.of_le (by simp)) (hc₁.of_le (by simp))
+      (hj₀.trans (le_max_left _ _)) (hj₁.trans (le_max_right _ _)) hl0).trans (le_max_left _ _))
+  set A := complexLinearPartContinuousLinearMap (stdComplexStructureCLM ι)
+    (Complex.smulIEquiv (EuclideanSpace ℂ ι) : EuclideanSpace ℂ ι →L[ℝ] EuclideanSpace ℂ ι)
+    (fderiv ℝ u 0)
+  have hAz : ‖A z‖ ≤ max Cu 0 * ‖z‖ :=
+    (A.le_opNorm z).trans (mul_le_mul_of_nonneg_right ((norm_complexLinearPartContinuousLinearMap_le
+      (fun v ↦ by simp [norm_stdComplexStructure]) (fun w ↦ by simp [norm_smul]) _).trans hdu) hz0)
+  -- The symmetrised Hessian at `z` is within `‖z‖` of `A z`.
+  have hd := D.norm_stdFrameCoords_quotientHessianForm_sub_le (hTk y hy hy₁) z
+  have hd' : 2⁻¹ * (Fintype.card ι ^ 2 * (C₁ * κ) * ‖z‖) ≤ ‖z‖ := by
+    have := mul_le_mul_of_nonneg_right hsm.le hz0
+    linarith
+  have hF : ‖F z‖ ≤ (max Cu 0 + 1) * ‖z‖ := by
+    rw [← norm_stdFrameCoords_of_isComplexLinear
+      (D.isComplexLinear_quotientHessianForm k y (s k) z)]
+    have := norm_le_norm_add_norm_sub' (stdFrameCoords ι ℂ (F z)) (A z)
+    linarith
+  -- The pushed-forward structure is within `Cb * κ` of `J₀` at `z`.
+  have hJz := D.norm_chartPushforward_sub_le_of_norm_le_one hk y
+    (mem_ball_zero_iff.2 (hz.trans_lt hkρ)) hz
+  -- The flat `∂̄` of the model for `J₀` vanishes.
+  have hW := norm_flatDbarWith_sub_flatDbar_le
+    (J.chartPushforward (D.chart k y).toOpenPartialHomeomorph) (D.quotientModel k y (s k) c) z
+  rw [flatDbar_quotientModel, sub_zero, fderiv_quotientModel] at hW
+  refine hW.trans ?_
+  calc 2⁻¹ * (‖F z‖ * ‖J.chartPushforward (D.chart k y).toOpenPartialHomeomorph z -
+        stdComplexStructureCLM ι‖) ≤ 2⁻¹ * ((max Cu 0 + 1) * ‖z‖ * (Cb * κ)) := by
+        gcongr
+    _ = 2⁻¹ * (max Cu 0 + 1) * Cb * κ * ‖z‖ := by ring
 
 end RescaledUnitaryCharts
 
