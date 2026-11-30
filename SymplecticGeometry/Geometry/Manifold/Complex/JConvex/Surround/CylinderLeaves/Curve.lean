@@ -27,7 +27,8 @@ minimum `m = smoothedMin w` of width `w`, a height `c u`, a step `V u`, a profil
 * `SymplecticGeometry.cylinderCurve`: the curve `q`, with `SymplecticGeometry.cylinderCurve_def`;
   `SymplecticGeometry.cylinderCurve_congr`: the leaf `q u` depends on `P` only through `P u`.
 * `SymplecticGeometry.contDiff_cylinderCurve`: `q` is smooth in `(u, R)` when `c`, `V`, `Q` and
-  `P` are.
+  `P` are; `SymplecticGeometry.contDiff_cylinderCurve_right`: the leaf `q u` is `Cⁿ` in `R` when
+  `Q` and `P u` are.
 * `SymplecticGeometry.deriv_cylinderCurve_le`: where `P · R` has nonpositive derivative, the
   `u`-derivative of `q` is at most `c' + |V'|`, since the slopes of `m` in its two arguments are
   in `[0, 1]` (`min_deriv_le_deriv_smoothedMin`, `deriv_smoothedMin_le_max`).
@@ -125,6 +126,19 @@ theorem contDiff_cylinderCurve {n : ℕ∞} (w : ℝ) {c V Q : ℝ → ℝ} {P :
   exact (hc'.add (((hQ.comp contDiff_snd).add contDiff_const).smoothedMin
     ((hP.add hV').add contDiff_const) w)).sub
     (contDiff_const.smoothedMin (hV'.add contDiff_const) w)
+
+/-- The leaf `cylinderCurve w c V Q P u` is `Cⁿ` in `R` when `Q` and `P u` are; unlike
+`contDiff_cylinderCurve`, this asks nothing of `c`, `V` and `P · R`. -/
+@[fun_prop]
+theorem contDiff_cylinderCurve_right {n : ℕ∞} (w : ℝ) (c V : ℝ → ℝ) {Q : ℝ → ℝ}
+    {P : ℝ → ℝ → ℝ} (u : ℝ) (hQ : ContDiff ℝ n Q) (hP : ContDiff ℝ n (P u)) :
+    ContDiff ℝ n (cylinderCurve w c V Q P u) := by
+  have e : cylinderCurve w c V Q P u = fun R ↦ c u + smoothedMin w (Q R + 2 * w)
+      (P u R + V u + w) - smoothedMin w (2 * w) (V u + w) :=
+    funext fun R ↦ cylinderCurve_def _ _ _ _ _ _ _
+  rw [e]
+  exact (contDiff_const.add ((hQ.add contDiff_const).smoothedMin
+    ((hP.add contDiff_const).add contDiff_const) w)).sub contDiff_const
 
 /-- Where `c`, `V` and `P · R` are differentiable at `u` and `P · R` has nonpositive derivative
 there, the `u`-derivative of `cylinderCurve w c V Q P · R` is at most `c' u + |V' u|`. -/
