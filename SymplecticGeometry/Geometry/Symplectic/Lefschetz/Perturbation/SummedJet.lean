@@ -10,7 +10,6 @@ public import SymplecticGeometry.Geometry.Symplectic.Lefschetz.Perturbation.Crit
 public import SymplecticGeometry.Geometry.Symplectic.Lefschetz.Transversality.Pair.Basic
 import SymplecticGeometry.Analysis.Normed.Group.Prod
 import SymplecticGeometry.Analysis.SpecialFunctions.Pow.Asymptotics
-import SymplecticGeometry.Geometry.Manifold.Complex.DbarFunction
 import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.ChartChange
 import SymplecticGeometry.Geometry.Symplectic.Lefschetz.Perturbation.DisjointBalls
 import SymplecticGeometry.Geometry.Symplectic.Lefschetz.Transversality.Derivative.CriticalPoints
@@ -151,8 +150,8 @@ private theorem exists_jetNorm_sum_fst_le [T2Space M] [I.Boundaryless] [FiniteDi
     rw [le_div_iff₀ (by positivity : (0 : ℝ) < 8 * K)] at hrη
     linarith
   filter_upwards [hC₁, hC₂, hA,
-    IsUniformlyTransversePair.eventually_le_norm_of_mul_norm_oneZeroPart_le D hJ hα hρ₀ hη
-      one_pos (s := fun k y ↦ (s₀ k y).swap) hs₁ hs₀ ht.swap,
+    IsUniformlyTransversePair.eventually_le_norm_of_delFunction_pencilQuotient_swap_eq_zero D hJ
+      hα hρ₀ hη hs₀ hs₁ ht,
     Filter.eventually_ge_atTop k₀, Real.eventually_lt_mul_sqrt 1 hρ₀,
     Real.eventually_mul_rpow_neg_half_lt K (by positivity : 0 < lam * r / 3)]
     with k hC₁k hC₂k hAk hηk hk hρk hκk
@@ -200,9 +199,8 @@ private theorem exists_jetNorm_sum_fst_le [T2Space M] [I.Boundaryless] [FiniteDi
           (fun y hy ↦ D.basePointCorrection_apply_eq_zero hr _ hy)
           (hfar i hb y hy)).trans_le hlam.le⟩
     · exact ⟨hlam.le, fun _ ↦ hlam.le⟩
-    · rw [← Prod.norm_swap] at h₁
-      have ha := hηk _ h₀ h₁
-        (J.mul_norm_delFunction_le_norm_dbarFunction_of_delFunction_eq_zero h₂ 1)
+    · have ha := hηk _ h₀ h₁ h₂
+      rw [← Prod.norm_swap] at h₁ ha
       have hn : ∀ n ≤ 2, D.jetNorm k n
           (D.criticalPointCorrection k (x i) r (c i) fun y ↦ (s₀ k y).swap) y ≤ lam :=
         fun n hn ↦ (D.jetNorm_mono k _ y hn).trans
