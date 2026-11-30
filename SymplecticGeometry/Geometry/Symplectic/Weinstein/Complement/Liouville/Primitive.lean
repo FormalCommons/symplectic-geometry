@@ -11,6 +11,11 @@ public import TauCeti.Geometry.Manifold.DifferentialForm.Pullback.Smooth
 public import TauCeti.Geometry.Manifold.TwoForm.Basic
 import TauCeti.Geometry.Manifold.DifferentialForm.Naturality
 import TauCeti.Geometry.Manifold.DifferentialForm.Opens
+public import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.Power.Pullback
+public import SymplecticGeometry.Geometry.Manifold.FiberBundle.Principal.RealChernClass
+import SymplecticGeometry.Geometry.Manifold.FiberBundle.Associated.Pullback.Basic
+import TauCeti.Geometry.Manifold.VectorBundle.Pullback
+import SymplecticGeometry.Topology.VectorBundle.Associated.Pullback
 
 /-!
 # The primitive of the symplectic form away from the zeros of a section
@@ -32,6 +37,17 @@ its tangent spaces are those of `M` and the restriction does not change the valu
 exterior derivative through the restriction, at each point of `W` where the form on `M` is of
 class `C¹`. No transversality of `s` is used.
 
+Along a smooth map `g : X → M`, if `s ∘ g = r • ŝ` for a real function `r` and a smooth section
+`ŝ` of `PowerBundle P k` along `g`, as for the Hadamard quotient of `s` along the tube in polar
+coordinates (`Geometry/Symplectic/Weinstein/Complement/Liouville/PolarQuotient.lean`), the
+pull-back of `λ_s` extends across the zeros of `r`: moved into `PowerBundle (g *ᵖ P) k`, the
+section `ŝ` has its own primitive for the pulled-back connection form `g^* α`, which is smooth
+wherever `ŝ` does not vanish, and it agrees with the pull-back of `λ_s` where `s ∘ g` does not
+vanish. Near such a point `r` has a constant sign, so the pull-back of `u` is `± ‖ŝ‖⁻¹ • ŝ`, and
+the connection covector does not see the sign (`SymplecticGeometry.connectionCovector_neg`); the
+naturality of the connection covector
+(`SymplecticGeometry.connectionCovector_mpullback_pullbackLift`) gives the rest.
+
 ## Main definitions
 
 * `SymplecticGeometry.zeroSetPrimitive`: the smooth one-form `λ_s = -(2πk)⁻¹ ⟪i u, D_k u⟫` on
@@ -42,11 +58,14 @@ class `C¹`. No transversality of `s` is used.
 * `SymplecticGeometry.zeroSetPrimitive_apply`: its value on a tangent vector.
 * `SymplecticGeometry.mextDeriv_zeroSetPrimitive`: if the curvature of `α` is `-(2π) σ` and
   `k ≠ 0`, then `dλ_s` is the restriction of `σ` to the open set where `s` does not vanish.
+* `SymplecticGeometry.zeroSetPrimitive_apply_mfderiv`: along a smooth map `g` with
+  `s ∘ g = r • ŝ`, the pull-back of `λ_s` is, where `s ∘ g` does not vanish, the primitive of
+  the pulled-back connection form and of `ŝ`, a smooth form wherever `ŝ` does not vanish.
 
 ## References
 
 * [E. Giroux, *Remarks on Donaldson's symplectic submanifolds*][Giroux2017], Section B, proof of
-  Lemma 12.
+  Lemma 12, and Section A (the pull-back along the tube).
 -/
 
 public section
@@ -131,6 +150,116 @@ theorem zeroSetPrimitive_apply (hα : IsCircleConnectionForm α)
   rw [coe_zeroSetPrimitive, mpullback_subtype_val_apply]
   -- The values of the form lie in `Trivial B ℝ x`, whose scalar action is that of `ℝ`.
   exact ContinuousAlternatingMap.smul_apply _ _ _
+
+section Pullback
+
+/-! ### The pull-back of the primitive along a map -/
+
+variable {EX HX X : Type*} [NormedAddCommGroup EX] [NormedSpace ℝ EX] [TopologicalSpace HX]
+  {IX : ModelWithCorners ℝ EX HX} [TopologicalSpace X] [ChartedSpace HX X] [IsManifold IX ∞ X]
+  (g : C^∞⟮IX, X; IB, B⟯) {ŝ : Π p, PowerBundle P k (g p)}
+
+omit [IsManifold IB ∞ B] [ContMDiffFiberBundle ∞ Circle P IB (𝓡 1)] [IsManifold IX ∞ X] in
+/-- A smooth section `ŝ` of `PowerBundle P k` along a smooth map `g`, moved into the pull-back
+bundle `PowerBundle (g *ᵖ P) k` by the comparison
+`AssociatedBundle.pullbackContinuousLinearEquiv ℂ g`, is a smooth section of it. -/
+theorem contMDiff_pullbackContinuousLinearEquiv_symm_powerBundle
+    (hŝ : ContMDiff IX (IB.prod 𝓘(ℝ, PowerModel k)) ∞
+      (fun p ↦ TotalSpace.mk' (PowerModel k) (g p) (ŝ p))) :
+    ContMDiff IX (IX.prod 𝓘(ℝ, PowerModel k)) ∞ (fun p ↦ TotalSpace.mk' (PowerModel k) p
+      ((AssociatedBundle.pullbackContinuousLinearEquiv ℂ g p).symm (ŝ p) :
+        PowerBundle ((g : X → B) *ᵖ P) k p)) :=
+  (AssociatedBundle.contMDiff_totalSpaceMk_pullbackContinuousLinearEquiv_symm (n := ∞)
+    (IB' := IX) (𝕜' := ℂ) (f := g) (G := Circle) (P := P) (F := PowerModel k)).comp
+      ((Bundle.Pullback.contMDiff_iff g g.contMDiff (q := fun p ↦
+        (⟨p, ŝ p⟩ : TotalSpace (PowerModel k) ((g : X → B) *ᵖ (PowerBundle P k))))).2
+          ⟨contMDiff_id, hŝ⟩)
+
+variable (α k) in
+/-- **The pull-back of the primitive extends across the zeros of the quotient.** Let `g : X → B`
+be smooth, `r` a real function on `X`, and `ŝ` a smooth section of `PowerBundle P k` along `g`
+with `s (g p) = r p • ŝ p` for all `p`. At a point `p` of `X` where `ŝ` does not vanish and whose
+image `x = g p` lies in the open set where `s` does not vanish, if `r` is continuous at `p`, the
+value of `zeroSetPrimitive α k` at `x` on `mfderiv g p v` is the value at `p` on `v` of the
+primitive of the pulled-back connection form `g^* α` and of `ŝ`, moved into
+`PowerBundle (g *ᵖ P) k`. The latter form is smooth on the whole open set where `ŝ` does not
+vanish, including the points where `r` vanishes. -/
+theorem zeroSetPrimitive_apply_mfderiv (hα : IsCircleConnectionForm α)
+    (hs : ContMDiff IB (IB.prod 𝓘(ℝ, PowerModel k)) ∞
+      (fun y ↦ TotalSpace.mk' (PowerModel k) y (s y)))
+    (hŝ : ContMDiff IX (IB.prod 𝓘(ℝ, PowerModel k)) ∞
+      (fun p ↦ TotalSpace.mk' (PowerModel k) (g p) (ŝ p)))
+    {r : X → ℝ} (hsr : ∀ p, s (g p) = r p • ŝ p) {p : X} (hx : g p ∈ nonzeroOpens hs)
+    (hp : p ∈ nonzeroOpens (contMDiff_pullbackContinuousLinearEquiv_symm_powerBundle g hŝ))
+    (hr : ContinuousAt r p) (v : TangentSpace IX p) :
+    (zeroSetPrimitive α k hα hs).val ⟨g p, hx⟩ ![mfderiv IX IB g p v] =
+      (zeroSetPrimitive _ k (hα.mpullback_pullbackLift g)
+        (contMDiff_pullbackContinuousLinearEquiv_symm_powerBundle g hŝ)).val ⟨p, hp⟩ ![v] := by
+  -- The comparison `e q` of the fibre at `q` of `PowerBundle (g *ᵖ P) k` with that of
+  -- `PowerBundle P k` at `g q` preserves norms and real multiples.
+  have hnorm (q : X) (y : PowerBundle ((g : X → B) *ᵖ P) k q) :
+      ‖(AssociatedBundle.pullbackContinuousLinearEquiv (G := Circle) (P := P)
+        (F := PowerModel k) ℂ g q y : PowerBundle P k (g q))‖ = ‖y‖ := by
+    rw [AssociatedBundle.pullbackContinuousLinearEquiv_apply]
+    exact AssociatedBundle.norm_pullbackEquiv g q y
+  have hsmul (q : X) (y : PowerBundle ((g : X → B) *ᵖ P) k q) (c : ℝ) :
+      (AssociatedBundle.pullbackContinuousLinearEquiv (G := Circle) (P := P)
+        (F := PowerModel k) ℂ g q (c • y) : PowerBundle P k (g q)) =
+      c • (AssociatedBundle.pullbackContinuousLinearEquiv (G := Circle) (P := P)
+        (F := PowerModel k) ℂ g q y : PowerBundle P k (g q)) := by
+    have h := (AssociatedBundle.pullbackContinuousLinearEquiv (G := Circle) (P := P)
+      (F := PowerModel k) ℝ g q).map_smul c y
+    simp only [AssociatedBundle.pullbackContinuousLinearEquiv_apply] at h ⊢
+    exact h
+  set ŝ' : Π q, PowerBundle ((g : X → B) *ᵖ P) k q := fun q ↦
+    (AssociatedBundle.pullbackContinuousLinearEquiv ℂ g q).symm (ŝ q)
+  have hsx : s (g p) ≠ 0 := mem_nonzeroOpens.1 hx
+  have hrp : r p ≠ 0 := fun h ↦ hsx (by rw [hsr, h, zero_smul])
+  have hu := ((hs (g p)).inv_norm_smul_bundle hsx).mdifferentiableAt (by simp)
+  have hŝp : ŝ' p ≠ 0 := mem_nonzeroOpens.1 hp
+  have hû := (((contMDiff_pullbackContinuousLinearEquiv_symm_powerBundle g hŝ) p
+    ).inv_norm_smul_bundle hŝp).mdifferentiableAt (by simp)
+  refine (zeroSetPrimitive_apply α k hα hs ⟨g p, hx⟩ (mfderiv IX IB g p v)).trans
+    (Eq.trans ?_ (zeroSetPrimitive_apply _ k (hα.mpullback_pullbackLift g) _ ⟨p, hp⟩ v).symm)
+  refine congrArg (fun t ↦ -(2 * Real.pi * k)⁻¹ * t)
+    ((connectionCovector_mpullback_pullbackLift k g hα hu v).symm.trans ?_)
+  -- The pulled-back unit section of `s` is `|r|⁻¹ r` times the unit section of `ŝ'`.
+  have hw (q : X) : (AssociatedBundle.pullbackContinuousLinearEquiv (G := Circle) (P := P)
+      (F := PowerModel k) ℂ g q).symm (‖s (g q)‖⁻¹ • s (g q)) =
+        (|r q|⁻¹ * r q) • (‖ŝ' q‖⁻¹ • ŝ' q) := by
+    have hŝq : (AssociatedBundle.pullbackContinuousLinearEquiv (G := Circle) (P := P)
+        (F := PowerModel k) ℂ g q (ŝ' q) : PowerBundle P k (g q)) = ŝ q :=
+      ContinuousLinearEquiv.apply_symm_apply _ _
+    have hn : ‖ŝ' q‖ = ‖ŝ q‖ := (hnorm q _).symm.trans (congrArg norm hŝq)
+    apply (AssociatedBundle.pullbackContinuousLinearEquiv (G := Circle) (P := P)
+      (F := PowerModel k) ℂ g q).injective
+    refine (ContinuousLinearEquiv.apply_symm_apply _ _).trans (Eq.trans ?_ (hsmul q _ _).symm)
+    refine Eq.trans ?_ (congrArg ((|r q|⁻¹ * r q) • ·) (hsmul q _ _)).symm
+    rw [hn, hŝq, hsr, norm_smul, smul_smul]
+    refine (congrArg (· • ŝ q) ?_).trans (smul_smul _ _ (ŝ q)).symm
+    rw [Real.norm_eq_abs, mul_inv]
+    ring
+  -- Near `p`, the factor `|r|⁻¹ r` is a constant `ε = ± 1`.
+  obtain ⟨ε, hε, hεr⟩ : ∃ ε : ℝ, (ε = 1 ∨ ε = -1) ∧ ∀ᶠ q in 𝓝 p, |r q|⁻¹ * r q = ε := by
+    rcases hrp.lt_or_gt with h | h
+    · refine ⟨-1, Or.inr rfl, (hr.eventually (gt_mem_nhds h)).mono fun q hq ↦ ?_⟩
+      rw [abs_of_neg hq]
+      field_simp [hq.ne]
+    · refine ⟨1, Or.inl rfl, (hr.eventually (lt_mem_nhds h)).mono fun q hq ↦ ?_⟩
+      rw [abs_of_pos hq]
+      field_simp [hq.ne']
+  have heq : (fun q ↦ (AssociatedBundle.pullbackContinuousLinearEquiv (G := Circle) (P := P)
+      (F := PowerModel k) ℂ g q).symm (‖s (g q)‖⁻¹ • s (g q)))
+        =ᶠ[𝓝 p] ε • fun q ↦ ‖ŝ' q‖⁻¹ • ŝ' q :=
+    hεr.mono fun q hq ↦ (hw q).trans (congrArg (· • _) hq)
+  have hεû := hû.const_smul_section ε
+  rw [connectionCovector_congr_of_eventuallyEq _ k (hεû.congr_of_eventuallyEq (heq.mono fun q hq ↦
+    congrArg (TotalSpace.mk' (PowerModel k) q) hq)) hεû heq]
+  rcases hε with rfl | rfl
+  · rw [one_smul]
+  · rw [neg_one_smul, connectionCovector_neg]
+
+end Pullback
 
 variable [CompleteSpace EB] [IB.Boundaryless]
 

@@ -169,6 +169,18 @@ theorem connectionCovector_neg (u : Π y, PowerBundle P k y) (y : B) :
   ext v
   simp [connectionCovector_apply]
 
+/-- The connection covector at `y` of a section differentiable at `y` depends only on the germ of
+the section at `y`. -/
+theorem connectionCovector_congr_of_eventuallyEq {u u' : Π y, PowerBundle P k y} {y : B}
+    (hu : MDifferentiableAt IB (IB.prod 𝓘(ℝ, PowerModel k))
+      (fun z ↦ TotalSpace.mk' (PowerModel k) z (u z)) y)
+    (hu' : MDifferentiableAt IB (IB.prod 𝓘(ℝ, PowerModel k))
+      (fun z ↦ TotalSpace.mk' (PowerModel k) z (u' z)) y)
+    (h : u =ᶠ[𝓝 y] u') :
+    connectionCovector α k u y = connectionCovector α k u' y := by
+  rw [connectionCovector_def, connectionCovector_def, h.eq_of_nhds,
+    (powerConnection α k).isCovariantDerivativeOn.congr_of_eventuallyEq hu hu' Filter.univ_mem h]
+
 /-- On a section `u` of `PowerBundle P k` that is differentiable at `y` and has norm one near
 `y`, the connection `D_k` acts at `y` by an imaginary multiple of `u y`:
 `D_k u y v = (i β_y v) • u y`, for the connection covector `β_y v = ⟪i u y, D_k u y v⟫`. -/
