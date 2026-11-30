@@ -5,7 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import SymplecticGeometry.Geometry.Manifold.FiberBundle.SphereBundle.Flat
+public import SymplecticGeometry.Geometry.Manifold.FiberBundle.SphereBundle.Flat.Pullback
 public import SymplecticGeometry.Geometry.Manifold.FiberBundle.FiberDiffeomorph
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
 import SymplecticGeometry.Geometry.Manifold.Quotient.AssociatedBundle
@@ -28,7 +28,7 @@ of `ŝ^⊥` with the complex structure `w ↦ ŝ × w` is a sum of three signs `
 the flat sphere bundle along its unit section `ŝ` is congruent to it modulo `2`, so it is odd too
 (`SymplecticGeometry.flatSphereBundle.odd_verticalChernNumber_unitSection`). For a smooth map
 `f : S → torus` of degree `±1`, the vertical Chern number of the pull-back along `f^*ŝ` is the
-degree times that Chern number modulo `2`, so it is odd as well
+degree times that Chern number modulo `2` (`SphereBundle/Flat/Pullback.lean`), so it is odd as well
 (`SymplecticGeometry.odd_verticalChernNumber_flatSphereBundle`).
 
 Since sections of the product `S × OnePoint ℂ` have even vertical Chern number, and the parity
