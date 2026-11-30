@@ -9,6 +9,7 @@ public import Mathlib.Topology.UnitInterval
 public import SymplecticGeometry.Analysis.Complex.RadialProjection
 public import SymplecticGeometry.Topology.Sets.Annulus
 public import TauCeti.Topology.Algebra.Projectivization
+import SymplecticGeometry.LinearAlgebra.Projectivization.Basic
 
 /-!
 # Two discs and an annulus in the complex projective line
@@ -289,8 +290,8 @@ def annulusDeformation :
       (radialDeform (affineChart 1 w.val.1.2) (w.val.2 : ℝ))),
       (affineChart_symm_mem_annulus_iff _).2 <| radialDeform_mem
         (by
-          rw [← affineChart_symm_mem_annulus_iff, (affineChart 1).left_inv
-            (by rw [affineChart_source]; exact innerDisc_subset_affineOpen w.property.1)]
+          rw [← affineChart_symm_mem_annulus_iff,
+            affineChart_symm_affineChart (innerDisc_subset_affineOpen w.property.1)]
           exact w.property)
         w.val.2.property⟩, by
     refine Continuous.subtype_mk (continuous_fst.comp (continuous_fst.comp continuous_subtypeVal)
@@ -336,8 +337,7 @@ theorem annulusDeformation_zero
     (w : ↥(Prod.snd ⁻¹' innerDisc ∩ Prod.snd ⁻¹' outerDisc : Set (X × ℙ ℂ (Fin 2 → ℂ)))) :
     annulusDeformation X ⟨(w.val, 0), w.property⟩ = w :=
   Subtype.ext <| Prod.ext (by simp [coe_annulusDeformation_apply]) <| by
-    simpa [coe_annulusDeformation_apply] using (affineChart 1).left_inv
-      (by rw [affineChart_source]; exact innerDisc_subset_affineOpen w.property.1)
+    simp [coe_annulusDeformation_apply, innerDisc_subset_affineOpen w.property.1]
 
 /-- At time `1`, the radial deformation of the annulus is the radial retraction `clutchingMap`
 onto `X × Circle`, followed by the inclusion of `X × Circle` in the product with the annulus. -/
