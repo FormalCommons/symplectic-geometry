@@ -475,11 +475,10 @@ theorem eventually_exists_norm_le_symm_eq_of_rescaledEDist_lt [T2Space M]
   obtain ⟨ρ₁, hρ₁, hρ₁₀, hcmp⟩ := D.exists_forall_isComparisonRadius hρ₀
   filter_upwards [Real.eventually_lt_mul_sqrt (√2 * c) hρ₁, Filter.eventually_ge_atTop k₀]
     with k hkc hk a b hab
-  rw [rescaledDist_def]
   obtain ⟨hbs, hb⟩ := D.mem_source_and_norm_le_of_rescaledEDist_le hg hρ₁₀ hk a (hcmp hk a)
-    ENNReal.toReal_nonneg ((lt_inv_mul_iff₀ (by positivity)).2 ((mul_lt_mul_of_pos_left
-      (ENNReal.toReal_lt_of_lt_ofReal hab) (by positivity)).trans hkc))
-    (by rw [ENNReal.ofReal_toReal hab.ne_top, rescaledEDist_comm])
+    (rescaledDist_nonneg I k a b) ((lt_inv_mul_iff₀ (by positivity)).2 ((mul_lt_mul_of_pos_left
+      (rescaledDist_lt_of_rescaledEDist_lt_ofReal hab) (by positivity)).trans hkc))
+    (by rw [ofReal_rescaledDist_of_ne_top hab.ne_top, rescaledEDist_comm])
   exact ⟨D.chart k a b, hb, (D.chart k a).left_inv hbs⟩
 
 /-- `eventually_exists_norm_le_symm_eq_of_rescaledEDist_lt` for the real rescaled distance. -/
