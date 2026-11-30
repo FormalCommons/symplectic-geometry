@@ -47,13 +47,15 @@ so it is smooth (Tau Ceti's `IsQuotientCoveringMap.isContMDiff_associatedCore`),
 are isometries, the inner product of `ℝ³` on its fibres makes it a smooth Riemannian bundle
 (`IsQuotientCoveringMap.isContMDiffRiemannianBundle_associatedCore`,
 `Riemannian/AssociatedBundle.lean`). Its unit vectors form the flat sphere bundle
-`SymplecticGeometry.flatSphereBundle`, a smooth manifold as a regular level set
-(`TauCeti.sphereBundleChartedSpace`, `TauCeti.isManifold_sphereBundle`). Its atlas
-`SymplecticGeometry.flatSphereBundle.atlas` with fibre `OnePoint ℂ` is
-`SymplecticGeometry.Bundle.unitVectorsAtlas` (`SphereBundle/UnitVectors.lean`); since the charts
+`SymplecticGeometry.flatSphereBundle`, an abbreviation of
+`SymplecticGeometry.Bundle.UnitVectors` (`SphereBundle/UnitVectors.lean`), which gives it its
+topology, its projection and its smooth structure as a regular level set
+(`TauCeti.sphereBundleChartedSpace`, `TauCeti.isManifold_sphereBundle`). Its atlas with fibre
+`OnePoint ℂ` is `SymplecticGeometry.Bundle.unitVectorsAtlas`; since the charts
 of the flat bundle preserve the norms of the fibres and its transitions have determinant one, the
-atlas is smooth (`SymplecticGeometry.flatSphereBundle.isContMDiff_atlas`) with structure group
-`diffPlus` (`SymplecticGeometry.flatSphereBundle.hasStructureGroup_atlas`). So the
+atlas is smooth (`SymplecticGeometry.flatSphereBundle.isContMDiff_unitVectorsAtlas`) with
+structure group `diffPlus`
+(`SymplecticGeometry.flatSphereBundle.hasStructureGroup_unitVectorsAtlas`). So the
 classification `SymplecticGeometry.exists_diffeomorph_prod_xor_ruledSurface` applies to it.
 Over each point, the determinant of the coordinate changes is
 `SymplecticGeometry.det_coordChangeL_trivializationAt_flatVectorBundleCore`.
@@ -63,19 +65,21 @@ Over each point, the determinant of the coordinate changes is
 For a closed connected oriented surface `S` and a smooth map `f : S → torus`, the flat sphere
 bundle pulls back to `S` as the unit vectors `SymplecticGeometry.flatSphereBundle.pullback f` of
 the pulled-back vector bundle `f *ᵖ flatVectorBundleCore.Fiber`, whose fibre over `x` is that of
-the flat bundle over `f x`, with the same inner product. It maps continuously to the flat sphere
+the flat bundle over `f x`, with the same inner product; it is again an abbreviation of
+`UnitVectors`. It maps continuously to the flat sphere
 bundle over `f` (`SymplecticGeometry.flatSphereBundle.pullback.lift`,
 `SymplecticGeometry.flatSphereBundle.pullback.proj_lift`,
 `SymplecticGeometry.flatSphereBundle.pullback.continuous_lift`). Since the vector bundle, not the
-sphere bundle, is pulled back, the construction above applies again over `S`: the pull-back is a
+sphere bundle, is pulled back, `UnitVectors` applies again over `S`: the pull-back is a
 smooth vector bundle (Mathlib's `ContMDiffVectorBundle.pullback`) and a smooth Riemannian bundle
 (`Bundle.Pullback.instIsContMDiffRiemannianBundle`, `Riemannian/Pullback.lean`), so its unit
 vectors are a smooth manifold, and its charts are the pull-backs of those of the flat bundle.
 These preserve the norms, and over `x` their coordinate changes are those of the flat bundle over
 `f x` (`Bundle.Trivialization.coordChangeL_pullback`), of determinant one. So the atlas
-`SymplecticGeometry.flatSphereBundle.pullback.atlas f`, again `unitVectorsAtlas`, is smooth
-(`SymplecticGeometry.flatSphereBundle.pullback.isContMDiff_atlas`) with structure group
-`diffPlus` (`SymplecticGeometry.flatSphereBundle.pullback.hasStructureGroup_atlas`). Examples at
+`unitVectorsAtlas` of the pull-back is smooth
+(`SymplecticGeometry.flatSphereBundle.pullback.isContMDiff_unitVectorsAtlas`) with structure group
+`diffPlus` (`SymplecticGeometry.flatSphereBundle.pullback.hasStructureGroup_unitVectorsAtlas`).
+Examples at
 the end of the file apply `SymplecticGeometry.verticalChernNumber` and the classification to it.
 
 ## References
@@ -205,52 +209,14 @@ theorem det_coordChangeL_trivializationAt_flatVectorBundleCore {b b' x : torus}
   have h' := congrArg ContinuousLinearMap.det h
   rwa [det_kleinFourRep] at h'
 
-/-- The **flat sphere bundle** over the torus: the unit vectors of the flat rank-three bundle
-`flatVectorBundleCore`, for the inner product of `ℝ³` on its fibres. -/
-@[expose] def flatSphereBundle : Type :=
-  {p : TotalSpace (EuclideanSpace ℝ (Fin 3)) flatVectorBundleCore.Fiber // ‖p.snd‖ = 1}
+/-- The **flat sphere bundle** over the torus: the unit vectors
+`SymplecticGeometry.Bundle.UnitVectors` of the flat rank-three bundle `flatVectorBundleCore`, for
+the inner product of `ℝ³` on its fibres. Its topology, its smooth structure and its projection
+`SymplecticGeometry.Bundle.UnitVectors.proj` are those of `UnitVectors`. -/
+abbrev flatSphereBundle : Type :=
+  SymplecticGeometry.Bundle.UnitVectors (EuclideanSpace ℝ (Fin 3)) flatVectorBundleCore.Fiber
 
 namespace flatSphereBundle
-
-/-- The flat sphere bundle carries the topology of a subspace of the total space. -/
-noncomputable instance : TopologicalSpace flatSphereBundle :=
-  inferInstanceAs (TopologicalSpace
-    {p : TotalSpace (EuclideanSpace ℝ (Fin 3)) flatVectorBundleCore.Fiber // ‖p.snd‖ = 1})
-
-/-- The charts of the flat sphere bundle as a regular level set of the squared fibre norm in the
-total space of `flatVectorBundleCore` (`TauCeti.sphereBundleChartedSpace`). -/
-noncomputable instance : ChartedSpace
-    (Fin (finrank ℝ (EuclideanSpace ℝ (Fin 2) × EuclideanSpace ℝ (Fin 3)) - 1) → ℝ)
-    flatSphereBundle :=
-  sphereBundleChartedSpace (F := EuclideanSpace ℝ (Fin 3)) (V := flatVectorBundleCore.Fiber)
-    (contMDiff_const (I := 𝓡 2) (c := (1 : ℝ))) (n := ∞) (by simp) fun _ ↦ one_pos
-
-/-- The flat sphere bundle is a smooth manifold (`TauCeti.isManifold_sphereBundle`). -/
-instance : IsManifold
-    𝓘(ℝ, Fin (finrank ℝ (EuclideanSpace ℝ (Fin 2) × EuclideanSpace ℝ (Fin 3)) - 1) → ℝ) ∞
-    flatSphereBundle :=
-  isManifold_sphereBundle (F := EuclideanSpace ℝ (Fin 3)) (V := flatVectorBundleCore.Fiber)
-    (contMDiff_const (I := 𝓡 2) (c := (1 : ℝ))) (n := ∞) (by simp) fun _ ↦ one_pos
-
-/-- The projection of the flat sphere bundle onto the torus. -/
-@[expose] def proj (p : flatSphereBundle) : torus :=
-  p.val.proj
-
-/-- The projection of a unit vector is the base point of the underlying vector. -/
-theorem proj_def (p : flatSphereBundle) : proj p = p.val.proj :=
-  (rfl)
-
-/-- The atlas of the flat sphere bundle with fibre the Riemann sphere `OnePoint ℂ`: the atlas
-`SymplecticGeometry.Bundle.unitVectorsAtlas` of the unit vectors of `flatVectorBundleCore`, whose
-chart at `b` is `trivializationAt ℝ³ _ b` on unit vectors followed on the fibre by the inverse of
-`roundSphereDiffeomorph`. -/
-noncomputable def atlas : MapFiber.Atlas (OnePoint ℂ) proj :=
-  SymplecticGeometry.Bundle.unitVectorsAtlas flatVectorBundleCore.Fiber
-
-/-- The atlas of the flat sphere bundle is `unitVectorsAtlas` of `flatVectorBundleCore`. -/
-theorem atlas_def :
-    atlas = SymplecticGeometry.Bundle.unitVectorsAtlas flatVectorBundleCore.Fiber :=
-  (rfl)
 
 /-- The charts `trivializationAt ℝ³ _ b` of the flat rank-three bundle preserve the norms of the
 fibres. -/
@@ -261,17 +227,21 @@ private theorem norm_trivializationAt_snd (b : torus)
   (isQuotientCoveringMap_npow_torus 2).norm_trivializationAt_associatedCore_snd _
     norm_kleinFourRep_apply b q
 
-/-- The atlas of the flat sphere bundle is smooth. -/
-theorem isContMDiff_atlas :
-    atlas.IsContMDiff ∞ (𝓡 2) 𝓘(ℝ, ℂ)
+/-- The atlas `SymplecticGeometry.Bundle.unitVectorsAtlas` of the flat sphere bundle with fibre the
+Riemann sphere `OnePoint ℂ` is smooth. -/
+theorem isContMDiff_unitVectorsAtlas :
+    (SymplecticGeometry.Bundle.unitVectorsAtlas flatVectorBundleCore.Fiber).IsContMDiff ∞ (𝓡 2)
+      𝓘(ℝ, ℂ)
       𝓘(ℝ, Fin (finrank ℝ (EuclideanSpace ℝ (Fin 2) × EuclideanSpace ℝ (Fin 3)) - 1) → ℝ) :=
   SymplecticGeometry.Bundle.isContMDiff_unitVectorsAtlas (I := 𝓡 2) flatVectorBundleCore.Fiber
     fun b q _ ↦ norm_trivializationAt_snd b q
 
-/-- The coordinate changes of the atlas of the flat sphere bundle are orientation-preserving
-diffeomorphisms of `OnePoint ℂ`: they are the half-turns `kleinFourRep k`, which have determinant
-one, read on the Riemann sphere. -/
-theorem hasStructureGroup_atlas : atlas.HasStructureGroup diffPlus :=
+/-- The coordinate changes of the atlas `SymplecticGeometry.Bundle.unitVectorsAtlas` of the flat
+sphere bundle are orientation-preserving diffeomorphisms of `OnePoint ℂ`: they are the half-turns
+`kleinFourRep k`, which have determinant one, read on the Riemann sphere. -/
+theorem hasStructureGroup_unitVectorsAtlas :
+    (SymplecticGeometry.Bundle.unitVectorsAtlas flatVectorBundleCore.Fiber).HasStructureGroup
+      diffPlus :=
   SymplecticGeometry.Bundle.hasStructureGroup_unitVectorsAtlas flatVectorBundleCore.Fiber
     (fun b q _ ↦ norm_trivializationAt_snd b q) fun _ _ _ ↦
       det_coordChangeL_trivializationAt_flatVectorBundleCore
@@ -283,49 +253,18 @@ end flatSphereBundle
 variable {S : ClosedConnectedOrientedSurface} (f : C^∞⟮𝓡 2, S; 𝓡 2, torus⟯)
 
 /-- The pull-back of the flat sphere bundle along a smooth map `f : S → torus`: the unit vectors
-of the pull-back `f *ᵖ flatVectorBundleCore.Fiber` of the flat rank-three bundle, whose fibre over
-`x` is the fibre of `flatVectorBundleCore` over `f x` with the inner product of `ℝ³`. -/
-@[expose] def flatSphereBundle.pullback : Type :=
-  {p : TotalSpace (EuclideanSpace ℝ (Fin 3)) ((f : S → torus) *ᵖ flatVectorBundleCore.Fiber) //
-    ‖p.snd‖ = 1}
+`SymplecticGeometry.Bundle.UnitVectors` of the pull-back `f *ᵖ flatVectorBundleCore.Fiber` of the
+flat rank-three bundle, whose fibre over `x` is the fibre of `flatVectorBundleCore` over `f x` with
+the inner product of `ℝ³`. Its topology, its smooth structure and its projection are those of
+`UnitVectors`, since the pull-back is a smooth Riemannian bundle over `S`
+(`Bundle.Pullback.instIsContMDiffRiemannianBundle`). -/
+abbrev flatSphereBundle.pullback : Type :=
+  SymplecticGeometry.Bundle.UnitVectors (EuclideanSpace ℝ (Fin 3))
+    ((f : S → torus) *ᵖ flatVectorBundleCore.Fiber)
 
 namespace flatSphereBundle.pullback
 
-/-- The pull-back of the flat sphere bundle carries the topology of a subspace of the total
-space. -/
-noncomputable instance : TopologicalSpace (pullback f) :=
-  inferInstanceAs (TopologicalSpace
-    {p : TotalSpace (EuclideanSpace ℝ (Fin 3)) ((f : S → torus) *ᵖ flatVectorBundleCore.Fiber) //
-      ‖p.snd‖ = 1})
-
-/-- The charts of the pull-back of the flat sphere bundle as a regular level set of the squared
-fibre norm in the total space of `f *ᵖ flatVectorBundleCore.Fiber`
-(`TauCeti.sphereBundleChartedSpace`), which is a smooth Riemannian bundle over `S`
-(`Bundle.Pullback.instIsContMDiffRiemannianBundle`). -/
-noncomputable instance : ChartedSpace
-    (Fin (finrank ℝ (EuclideanSpace ℝ (Fin 2) × EuclideanSpace ℝ (Fin 3)) - 1) → ℝ)
-    (pullback f) :=
-  sphereBundleChartedSpace (F := EuclideanSpace ℝ (Fin 3))
-    (V := (f : S → torus) *ᵖ flatVectorBundleCore.Fiber)
-    (contMDiff_const (I := 𝓡 2) (c := (1 : ℝ))) (n := ∞) (by simp) fun _ ↦ one_pos
-
-/-- The pull-back of the flat sphere bundle is a smooth manifold
-(`TauCeti.isManifold_sphereBundle`). -/
-instance : IsManifold
-    𝓘(ℝ, Fin (finrank ℝ (EuclideanSpace ℝ (Fin 2) × EuclideanSpace ℝ (Fin 3)) - 1) → ℝ) ∞
-    (pullback f) :=
-  isManifold_sphereBundle (F := EuclideanSpace ℝ (Fin 3))
-    (V := (f : S → torus) *ᵖ flatVectorBundleCore.Fiber)
-    (contMDiff_const (I := 𝓡 2) (c := (1 : ℝ))) (n := ∞) (by simp) fun _ ↦ one_pos
-
-/-- The projection of the pull-back of the flat sphere bundle onto `S`. -/
-@[expose] def proj (p : pullback f) : S :=
-  p.val.proj
-
-/-- The projection of a unit vector of the pull-back is the base point of the underlying
-vector. -/
-theorem proj_def (p : pullback f) : proj f p = p.val.proj :=
-  (rfl)
+open SymplecticGeometry.Bundle (UnitVectors unitVectorsAtlas)
 
 /-- The map of the pull-back of the flat sphere bundle to the flat sphere bundle over `f`: a unit
 vector of the fibre over `x` is a unit vector of the fibre of the flat bundle over `f x`. -/
@@ -338,27 +277,12 @@ theorem lift_def (p : pullback f) : lift f p = ⟨Pullback.lift f p.val, p.prope
 
 /-- The map to the flat sphere bundle lies over `f`. -/
 @[simp]
-theorem proj_lift (p : pullback f) : flatSphereBundle.proj (lift f p) = f (proj f p) := by
-  rw [flatSphereBundle.proj_def, lift_def, proj_def, Pullback.lift_proj]
+theorem proj_lift (p : pullback f) : UnitVectors.proj (lift f p) = f (UnitVectors.proj p) := by
+  rw [UnitVectors.proj_def, lift_def, UnitVectors.proj_def, Pullback.lift_proj]
 
 /-- The map to the flat sphere bundle is continuous. -/
 theorem continuous_lift : Continuous (lift f) :=
   ((Pullback.continuous_lift _ _ f).comp continuous_subtypeVal).subtype_mk _
-
-/-- The atlas of the pull-back of the flat sphere bundle with fibre the Riemann sphere
-`OnePoint ℂ`: the atlas `SymplecticGeometry.Bundle.unitVectorsAtlas` of the unit vectors of
-`f *ᵖ flatVectorBundleCore.Fiber`, whose chart at `x` is the pull-back of the chart
-`trivializationAt ℝ³ _ (f x)` of the flat rank-three bundle, on unit vectors, followed on the
-fibre by the inverse of `roundSphereDiffeomorph`. -/
-noncomputable def atlas : MapFiber.Atlas (OnePoint ℂ) (proj f) :=
-  SymplecticGeometry.Bundle.unitVectorsAtlas ((f : S → torus) *ᵖ flatVectorBundleCore.Fiber)
-
-/-- The atlas of the pull-back of the flat sphere bundle is `unitVectorsAtlas` of
-`f *ᵖ flatVectorBundleCore.Fiber`. -/
-theorem atlas_def :
-    atlas f = SymplecticGeometry.Bundle.unitVectorsAtlas
-      ((f : S → torus) *ᵖ flatVectorBundleCore.Fiber) :=
-  (rfl)
 
 /-- The charts `trivializationAt ℝ³ _ x` of the pull-back of the flat rank-three bundle preserve
 the norms of the fibres, as the charts of the flat bundle at `f x` do. -/
@@ -370,17 +294,23 @@ private theorem norm_trivializationAt_snd (x : S)
   exact (isQuotientCoveringMap_npow_torus 2).norm_trivializationAt_associatedCore_snd _
     norm_kleinFourRep_apply (f x) (Pullback.lift f q)
 
-/-- The atlas of the pull-back of the flat sphere bundle is smooth. -/
-theorem isContMDiff_atlas :
-    (atlas f).IsContMDiff ∞ (𝓡 2) 𝓘(ℝ, ℂ)
+/-- The atlas `SymplecticGeometry.Bundle.unitVectorsAtlas` of the pull-back of the flat sphere
+bundle, whose chart at `x` is the pull-back of the chart `trivializationAt ℝ³ _ (f x)` of the
+flat rank-three bundle on unit vectors, is smooth. -/
+theorem isContMDiff_unitVectorsAtlas :
+    (unitVectorsAtlas ((f : S → torus) *ᵖ flatVectorBundleCore.Fiber)).IsContMDiff ∞ (𝓡 2)
+      𝓘(ℝ, ℂ)
       𝓘(ℝ, Fin (finrank ℝ (EuclideanSpace ℝ (Fin 2) × EuclideanSpace ℝ (Fin 3)) - 1) → ℝ) :=
   SymplecticGeometry.Bundle.isContMDiff_unitVectorsAtlas (I := 𝓡 2)
     ((f : S → torus) *ᵖ flatVectorBundleCore.Fiber) fun x q _ ↦ norm_trivializationAt_snd f x q
 
-/-- The coordinate changes of the atlas of the pull-back of the flat sphere bundle are
-orientation-preserving diffeomorphisms of `OnePoint ℂ`: over `x` they are those of the flat sphere
-bundle over `f x`, the half-turns `kleinFourRep k` read on the Riemann sphere. -/
-theorem hasStructureGroup_atlas : (atlas f).HasStructureGroup diffPlus := by
+/-- The coordinate changes of the atlas `SymplecticGeometry.Bundle.unitVectorsAtlas` of the
+pull-back of the flat sphere bundle are orientation-preserving diffeomorphisms of `OnePoint ℂ`:
+over `x` they are those of the flat sphere bundle over `f x`, the half-turns `kleinFourRep k` read
+on the Riemann sphere. -/
+theorem hasStructureGroup_unitVectorsAtlas :
+    (unitVectorsAtlas ((f : S → torus) *ᵖ flatVectorBundleCore.Fiber)).HasStructureGroup
+      diffPlus := by
   refine SymplecticGeometry.Bundle.hasStructureGroup_unitVectorsAtlas _
     (fun x q _ ↦ norm_trivializationAt_snd f x q) fun b b' x hx hx' ↦ ?_
   -- The charts of the pull-back are the pull-backs of the charts of the flat bundle
@@ -396,7 +326,8 @@ noncomputable example (s : S → pullback f)
     (hs : ContMDiff (𝓡 2)
       𝓘(ℝ, Fin (finrank ℝ (EuclideanSpace ℝ (Fin 2) × EuclideanSpace ℝ (Fin 3)) - 1) → ℝ) ∞ s) :
     ℤ :=
-  verticalChernNumber (isContMDiff_atlas f) (hasStructureGroup_atlas f) s hs
+  verticalChernNumber (isContMDiff_unitVectorsAtlas f) (hasStructureGroup_unitVectorsAtlas f) s
+    hs
 
 /-- The classification `SymplecticGeometry.exists_diffeomorph_prod_xor_ruledSurface` applies to
 the pull-back of the flat sphere bundle: it is diffeomorphic over `S` to exactly one of
@@ -404,11 +335,12 @@ the pull-back of the flat sphere bundle: it is diffeomorphic over `S` to exactly
 example :
     Xor (∃ Φ : pullback f ≃ₘ⟮𝓘(ℝ, Fin (finrank ℝ (EuclideanSpace ℝ (Fin 2) ×
         EuclideanSpace ℝ (Fin 3)) - 1) → ℝ), (𝓡 2).prod 𝓘(ℝ, ℂ)⟯ (S × OnePoint ℂ),
-          ∀ y, (Φ y).1 = proj f y)
+          ∀ y, (Φ y).1 = UnitVectors.proj y)
       (∃ Φ : pullback f ≃ₘ⟮𝓘(ℝ, Fin (finrank ℝ (EuclideanSpace ℝ (Fin 2) ×
         EuclideanSpace ℝ (Fin 3)) - 1) → ℝ), (𝓡 2).prod 𝓘(ℝ, ℂ)⟯ ruledSurface S,
-          ∀ y, ruledSurface.proj S (Φ y) = proj f y) :=
-  exists_diffeomorph_prod_xor_ruledSurface (isContMDiff_atlas f) (hasStructureGroup_atlas f)
+          ∀ y, ruledSurface.proj S (Φ y) = UnitVectors.proj y) :=
+  exists_diffeomorph_prod_xor_ruledSurface (isContMDiff_unitVectorsAtlas f)
+    (hasStructureGroup_unitVectorsAtlas f)
 
 end flatSphereBundle.pullback
 

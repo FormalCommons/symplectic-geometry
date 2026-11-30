@@ -18,14 +18,18 @@ import TauCeti.Geometry.Diffeomorphism.Topology
 # The unit vectors of a rank-three bundle as an `S²`-bundle
 
 Let `V` be a real vector bundle over `B` with a continuous fibre norm, and
-`e.unitVectors hnorm` the trivialization of its unit vectors `{p : TotalSpace F V // ‖p.snd‖ = 1}`
-given by a linear trivialization `e` of `V` (`Topology/VectorBundle/SphereBundle/UnitVectors.lean`).
+`e.unitVectors hnorm` the trivialization of its unit vectors
+`SymplecticGeometry.Bundle.UnitVectors F V` given by a linear trivialization `e` of `V`
+(`Topology/VectorBundle/SphereBundle/UnitVectors.lean`).
 
 For a smooth Riemannian bundle over a boundaryless finite-dimensional manifold, with model fibre
 `F` of dimension `d + 1`, the unit vectors carry Tau Ceti's smooth structure as a regular level
 set (`TauCeti.sphereBundleChartedSpace`), and `e.unitVectors hnorm` is then smooth with smooth
 inverse for every smooth `e` that is an isometry on the fibres
-(`Bundle.Trivialization.isContMDiff_unitVectors`).
+(`Bundle.Trivialization.isContMDiff_unitVectors`). When the base is modelled on a
+finite-dimensional normed space `EB` itself, as a surface is on `EuclideanSpace ℝ (Fin 2)`, this
+smooth structure is an instance on `UnitVectors F V`, with its `IsManifold` instance, so that
+every bundle of this kind, such as the flat sphere bundle and its pull-backs, takes it from there.
 
 In rank three, following the charts `trivializationAt ℝ³ V b` by the inverse of
 `SymplecticGeometry.roundSphereDiffeomorph` gives an atlas
@@ -46,6 +50,7 @@ such as a bundle built from a cocycle of rotations and its pull-backs.
 
 ## Main definitions
 
+* The instances `ChartedSpace` and `IsManifold` on `SymplecticGeometry.Bundle.UnitVectors F V`.
 * `SymplecticGeometry.Bundle.unitVectorsAtlas`: the atlas with fibre `OnePoint ℂ` of the unit
   vectors of a rank-three bundle.
 
@@ -68,6 +73,7 @@ such as a bundle built from a cocycle of rotations and its pull-backs.
 public section
 
 open Bundle Metric Module Set TauCeti
+open SymplecticGeometry.Bundle (UnitVectors)
 open scoped Manifold ContDiff
 
 universe u
@@ -93,33 +99,37 @@ smooth trivialization `e.unitVectors hnorm` of the unit vectors, with smooth inv
 smooth structure as a regular level set (`TauCeti.sphereBundleChartedSpace`). -/
 theorem isContMDiff_unitVectors
     (he : ∀ p : TotalSpace F V, p.proj ∈ e.baseSet → ‖(e p).2‖ = ‖p.snd‖) :
-    let := sphereBundleChartedSpace (F := F) (V := V)
-      (contMDiff_const (I := I) (c := (1 : ℝ))) (n := ∞) (by simp) fun _ ↦ one_pos
+    letI : ChartedSpace (Fin (finrank ℝ (EB × F) - 1) → ℝ) (UnitVectors F V) :=
+      sphereBundleChartedSpace (F := F) (V := V)
+        (contMDiff_const (I := I) (c := (1 : ℝ))) (n := ∞) (by simp) fun _ ↦ one_pos
     (e.unitVectors hnorm).IsContMDiff ∞ I (𝓡 d)
       𝓘(ℝ, Fin (finrank ℝ (EB × F) - 1) → ℝ) := by
-  let := sphereBundleChartedSpace (F := F) (V := V)
-    (contMDiff_const (I := I) (c := (1 : ℝ))) (n := ∞) (by simp) fun _ ↦ one_pos
-  have hemb := isSmoothEmbedding_coe_sphereBundle (F := F) (V := V)
-    (contMDiff_const (I := I) (c := (1 : ℝ))) (n := ∞) (by simp) fun _ ↦ one_pos
-  have hval : ContMDiff 𝓘(ℝ, Fin (finrank ℝ (EB × F) - 1) → ℝ) (I.prod 𝓘(ℝ, F)) ∞
-      (Subtype.val : {p : TotalSpace F V // ‖p.snd‖ = 1} → TotalSpace F V) :=
-    hemb.contMDiff
+  let : ChartedSpace (Fin (finrank ℝ (EB × F) - 1) → ℝ) (UnitVectors F V) :=
+    sphereBundleChartedSpace (F := F) (V := V)
+      (contMDiff_const (I := I) (c := (1 : ℝ))) (n := ∞) (by simp) fun _ ↦ one_pos
+  -- Tau Ceti's embedding of the subtype of unit vectors, read on `UnitVectors F V`, which
+  -- is that subtype by definition; the local chart instance above is the same atlas.
+  have hemb : Manifold.IsSmoothEmbedding 𝓘(ℝ, Fin (finrank ℝ (EB × F) - 1) → ℝ)
+      (I.prod 𝓘(ℝ, F)) ∞ (fun p : UnitVectors F V ↦ p.val) :=
+    isSmoothEmbedding_coe_sphereBundle (F := F) (V := V)
+      (contMDiff_const (I := I) (c := (1 : ℝ))) (n := ∞) (by simp) fun _ ↦ one_pos
+  have hval := hemb.contMDiff
   refine ⟨?_, ?_⟩
   · -- On its source the trivialization reads `p ↦ (p.proj, (e p).2)`.
     have h1 : ContMDiffOn 𝓘(ℝ, Fin (finrank ℝ (EB × F) - 1) → ℝ) I ∞
-        (fun p : {p : TotalSpace F V // ‖p.snd‖ = 1} ↦ p.val.proj)
+        (fun p : UnitVectors F V ↦ p.val.proj)
         (e.unitVectors hnorm).source :=
       ((Bundle.contMDiff_proj (IB := I) (F := F) V).comp hval).contMDiffOn
     have h2 : ContMDiffOn 𝓘(ℝ, Fin (finrank ℝ (EB × F) - 1) → ℝ) 𝓘(ℝ, F) ∞
-        (fun p : {p : TotalSpace F V // ‖p.snd‖ = 1} ↦ (e p.val).2)
+        (fun p : UnitVectors F V ↦ (e p.val).2)
         (e.unitVectors hnorm).source :=
       contMDiff_snd.comp_contMDiffOn (e.contMDiffOn.comp hval.contMDiffOn fun p hp ↦
-        e.mem_source.2 (by simpa using hp))
+        e.mem_source.2 (by simpa [UnitVectors.proj_def] using hp))
     refine (h1.prodMk (ContMDiffOn.of_coe_sphere (f := fun p ↦ (e.unitVectors hnorm p).2)
       (h2.congr fun p hp ↦ ?_))).congr fun p hp ↦ ?_
-    · have hp' : p.val.proj ∈ e.baseSet := by simpa using hp
+    · have hp' : p.val.proj ∈ e.baseSet := by simpa [UnitVectors.proj_def] using hp
       exact e.coe_unitVectors_apply_snd hnorm hp' (by rw [he _ hp', p.property])
-    · exact Prod.ext ((e.unitVectors hnorm).coe_fst hp) rfl
+    · exact Prod.ext (((e.unitVectors hnorm).coe_fst hp).trans (UnitVectors.proj_def p)) rfl
   · -- On its target the inverse reads `(b, w) ↦ e.symm (b, w)`.
     rw [hemb.contMDiffOn_iff_comp]
     have hs : ContMDiffOn (I.prod (𝓡 d)) (I.prod 𝓘(ℝ, F)) ∞
@@ -136,9 +146,35 @@ theorem isContMDiff_unitVectors
 
 end Bundle.Trivialization
 
-/-! ### The atlas with fibre the Riemann sphere -/
+/-! ### The unit vectors as a manifold -/
 
 namespace SymplecticGeometry.Bundle
+
+namespace UnitVectors
+
+variable {B : Type u} {F : Type*} {V : B → Type u} [∀ b, NormedAddCommGroup (V b)]
+  [TopologicalSpace (TotalSpace F V)]
+variable {EB : Type*} [NormedAddCommGroup EB] [NormedSpace ℝ EB] [FiniteDimensional ℝ EB]
+  [TopologicalSpace B] [ChartedSpace EB B] [IsManifold 𝓘(ℝ, EB) ∞ B]
+  [NormedAddCommGroup F] [InnerProductSpace ℝ F] [FiniteDimensional ℝ F]
+  [∀ b, InnerProductSpace ℝ (V b)] [FiberBundle F V] [VectorBundle ℝ F V]
+  [ContMDiffVectorBundle ∞ F V 𝓘(ℝ, EB)] [IsContMDiffRiemannianBundle 𝓘(ℝ, EB) ∞ F V]
+
+/-- The charts of the unit vectors of a smooth Riemannian bundle as a regular level set of the
+squared fibre norm in the total space (`TauCeti.sphereBundleChartedSpace`). -/
+noncomputable instance : ChartedSpace (Fin (finrank ℝ (EB × F) - 1) → ℝ) (UnitVectors F V) :=
+  sphereBundleChartedSpace (F := F) (V := V) (contMDiff_const (I := 𝓘(ℝ, EB)) (c := (1 : ℝ)))
+    (n := ∞) (by simp) fun _ ↦ one_pos
+
+/-- The unit vectors of a smooth Riemannian bundle are a smooth manifold
+(`TauCeti.isManifold_sphereBundle`). -/
+instance : IsManifold 𝓘(ℝ, Fin (finrank ℝ (EB × F) - 1) → ℝ) ∞ (UnitVectors F V) :=
+  isManifold_sphereBundle (F := F) (V := V) (contMDiff_const (I := 𝓘(ℝ, EB)) (c := (1 : ℝ)))
+    (n := ∞) (by simp) fun _ ↦ one_pos
+
+end UnitVectors
+
+/-! ### The atlas with fibre the Riemann sphere -/
 
 open Bundle.Trivialization Matrix
 open scoped TauCeti.ComplexManifold TauCeti.DiffeomorphWeakWhitney
@@ -159,9 +195,7 @@ its chart at `b` is the trivialization `trivializationAt ℝ³ V b` restricted t
 (`Bundle.Trivialization.unitVectors`), followed on the fibre by the inverse of
 `roundSphereDiffeomorph`. -/
 noncomputable def unitVectorsAtlas :
-    MapFiber.Atlas (OnePoint ℂ)
-      fun p : {p : TotalSpace (EuclideanSpace ℝ (Fin 3)) V // ‖p.snd‖ = 1} ↦
-        p.val.proj where
+    MapFiber.Atlas (OnePoint ℂ) (UnitVectors.proj (F := EuclideanSpace ℝ (Fin 3)) (V := V)) where
   trivAt b := ((trivializationAt (EuclideanSpace ℝ (Fin 3)) V b).unitVectors
     ContinuousFiberNorm.continuous_norm).transFiberHomeomorph
       roundSphereDiffeomorph.symm.toHomeomorph
@@ -279,12 +313,16 @@ theorem isContMDiff_unitVectorsAtlas
     (hV : ∀ b, ∀ p : TotalSpace (EuclideanSpace ℝ (Fin 3)) V,
       p.proj ∈ (trivializationAt (EuclideanSpace ℝ (Fin 3)) V b).baseSet →
         ‖(trivializationAt (EuclideanSpace ℝ (Fin 3)) V b p).2‖ = ‖p.snd‖) :
-    letI := sphereBundleChartedSpace (F := EuclideanSpace ℝ (Fin 3)) (V := V)
-      (contMDiff_const (I := I) (c := (1 : ℝ))) (n := ∞) (by simp) fun _ ↦ one_pos
+    letI : ChartedSpace (Fin (finrank ℝ (EB × EuclideanSpace ℝ (Fin 3)) - 1) → ℝ)
+        (UnitVectors (EuclideanSpace ℝ (Fin 3)) V) :=
+      sphereBundleChartedSpace (F := EuclideanSpace ℝ (Fin 3)) (V := V)
+        (contMDiff_const (I := I) (c := (1 : ℝ))) (n := ∞) (by simp) fun _ ↦ one_pos
     (unitVectorsAtlas V).IsContMDiff ∞ I 𝓘(ℝ, ℂ)
       𝓘(ℝ, Fin (finrank ℝ (EB × EuclideanSpace ℝ (Fin 3)) - 1) → ℝ) := by
-  let := sphereBundleChartedSpace (F := EuclideanSpace ℝ (Fin 3)) (V := V)
-    (contMDiff_const (I := I) (c := (1 : ℝ))) (n := ∞) (by simp) fun _ ↦ one_pos
+  let : ChartedSpace (Fin (finrank ℝ (EB × EuclideanSpace ℝ (Fin 3)) - 1) → ℝ)
+      (UnitVectors (EuclideanSpace ℝ (Fin 3)) V) :=
+    sphereBundleChartedSpace (F := EuclideanSpace ℝ (Fin 3)) (V := V)
+      (contMDiff_const (I := I) (c := (1 : ℝ))) (n := ∞) (by simp) fun _ ↦ one_pos
   refine MapFiber.Atlas.isContMDiff_iff_forall_isContMDiff_trivAt.2 fun b ↦ ?_
   rw [unitVectorsAtlas_trivAt]
   exact ((trivializationAt _ V b).isContMDiff_unitVectors I _
