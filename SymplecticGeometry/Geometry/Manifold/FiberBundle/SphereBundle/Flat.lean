@@ -1204,6 +1204,7 @@ theorem unitSection_def :
   (rfl)
 
 /-- The vector of `f^*ŝ` at `x` is `ŝ (f x)`. -/
+@[simp]
 theorem val_unitSection (x : S) :
     (unitSection f x).val =
       ⟨x, (flatUnitS (f x) : ((f : S → torus) *ᵖ flatVectorBundleCore.Fiber) x)⟩ := by
@@ -1211,6 +1212,20 @@ theorem val_unitSection (x : S) :
   -- The two sides differ only in the norm and scalar multiplication instances, those of the
   -- pull-back fibre against those of the fibre over `f x`, which agree by definition.
   exact (UnitVectors.val_normalizedSection _ _ x).trans (by rw [flatUnitS_def]; rfl)
+
+/-- `f^*ŝ` is a section of the pull-back of the flat sphere bundle. -/
+@[simp]
+theorem proj_unitSection (x : S) : UnitVectors.proj (unitSection f x) = x := by
+  rw [UnitVectors.proj_def, val_unitSection]
+
+/-- The map to the flat sphere bundle sends `f^*ŝ x` to `ŝ (f x)`. -/
+theorem lift_unitSection (x : S) :
+    lift f (unitSection f x) = flatSphereBundle.unitSection (f x) := by
+  ext1
+  rw [lift_def, flatSphereBundle.val_unitSection]
+  refine (UnitVectors.val_mk _ _).trans ?_
+  rw [val_unitSection]
+  rfl
 
 /-- The pulled-back section `x ↦ s (f x)` of `f *ᵖ flatVectorBundleCore.Fiber` is smooth. -/
 private theorem contMDiff_flatSectionS_comp :
@@ -1230,18 +1245,10 @@ theorem contMDiff_unitSection :
 /-- The fibre of `f *ᵖ ŝ^⊥` over `x`, the plane `ŝ^⊥` over `f x`, is the orthogonal complement of
 `ŝ (f x)` in the fibre of `f *ᵖ flatVectorBundleCore.Fiber` over `x`: the identity on vectors. -/
 noncomputable def unitSectionOrthogonalEquiv (x : S) :
-    ((f : S → torus) *ᵖ fun y ↦ flatUnitSOrthogonal y) x ≃ₗ[ℝ]
+    ((f : S → torus) *ᵖ fun y ↦ flatUnitSOrthogonal y) x ≃L[ℝ]
       ((ℝ ∙ (flatUnitS (f x) : ((f : S → torus) *ᵖ flatVectorBundleCore.Fiber) x))ᗮ :
-        Submodule ℝ (((f : S → torus) *ᵖ flatVectorBundleCore.Fiber) x)) where
-  toFun w := ⟨(w : flatUnitSOrthogonal (f x)).val,
-    Submodule.mem_orthogonal_singleton_iff_inner_right.2
-      (mem_flatUnitSOrthogonal_iff.1 (w : flatUnitSOrthogonal (f x)).property)⟩
-  invFun w := ⟨show flatVectorBundleCore.Fiber (f x) from w.val,
-    mem_flatUnitSOrthogonal_iff.2 (Submodule.mem_orthogonal_singleton_iff_inner_right.1 w.property)⟩
-  map_add' _ _ := rfl
-  map_smul' _ _ := rfl
-  left_inv _ := rfl
-  right_inv _ := rfl
+        Submodule ℝ (((f : S → torus) *ᵖ flatVectorBundleCore.Fiber) x)) :=
+  ContinuousLinearEquiv.refl ℝ _
 
 /-- `unitSectionOrthogonalEquiv f x` does not change the underlying vector. -/
 @[simp]
@@ -1259,9 +1266,7 @@ noncomputable def unitSectionVerticalEquiv (x : S) :
     ((f : S → torus) *ᵖ fun y ↦ flatUnitSOrthogonal y) x ≃L[ℝ]
       (mfderiv 𝓘(ℝ, Fin (finrank ℝ (EuclideanSpace ℝ (Fin 2) × EuclideanSpace ℝ (Fin 3)) - 1) → ℝ)
         (𝓡 2) UnitVectors.proj (unitSection f x)).ker :=
-  letI : FiniteDimensional ℝ (((f : S → torus) *ᵖ flatVectorBundleCore.Fiber) x) :=
-    inferInstanceAs (FiniteDimensional ℝ (EuclideanSpace ℝ (Fin 3)))
-  ((unitSectionOrthogonalEquiv f x).symm.toContinuousLinearEquiv.symm.trans
+  ((unitSectionOrthogonalEquiv f x).trans
     (Bundle.orthogonalSpanEquivOfEq (val_unitSection f x))).trans
     (UnitVectors.mfderivProjKerEquiv (unitSection f x)).symm
 
@@ -1269,12 +1274,30 @@ noncomputable def unitSectionVerticalEquiv (x : S) :
 `unitSectionOrthogonalEquiv f x`. -/
 theorem unitSectionVerticalEquiv_def (x : S) :
     unitSectionVerticalEquiv f x =
-      letI : FiniteDimensional ℝ (((f : S → torus) *ᵖ flatVectorBundleCore.Fiber) x) :=
-        inferInstanceAs (FiniteDimensional ℝ (EuclideanSpace ℝ (Fin 3)))
-      ((unitSectionOrthogonalEquiv f x).symm.toContinuousLinearEquiv.symm.trans
+      ((unitSectionOrthogonalEquiv f x).trans
         (Bundle.orthogonalSpanEquivOfEq (val_unitSection f x))).trans
         (UnitVectors.mfderivProjKerEquiv (unitSection f x)).symm :=
   (rfl)
+
+/-- The vertical vector `unitSectionVerticalEquiv f x w` at `f^*ŝ x` is the derivative, at
+`ŝ (f x)`, of the inclusion of the fibre over `x`, applied to `w`. -/
+@[simp]
+theorem mfderiv_val_unitSectionVerticalEquiv_apply (x : S)
+    (w : ((f : S → torus) *ᵖ fun y ↦ flatUnitSOrthogonal y) x) :
+    mfderiv 𝓘(ℝ, Fin (finrank ℝ (EuclideanSpace ℝ (Fin 2) × EuclideanSpace ℝ (Fin 3)) - 1) → ℝ)
+        ((𝓡 2).prod 𝓘(ℝ, EuclideanSpace ℝ (Fin 3)))
+        (fun p : pullback f ↦ p.val) (unitSection f x)
+        (unitSectionVerticalEquiv f x w).val =
+      mfderiv 𝓘(ℝ, ((f : S → torus) *ᵖ flatVectorBundleCore.Fiber) x)
+        ((𝓡 2).prod 𝓘(ℝ, EuclideanSpace ℝ (Fin 3)))
+        (TotalSpace.mk x : ((f : S → torus) *ᵖ flatVectorBundleCore.Fiber) x →
+          TotalSpace (EuclideanSpace ℝ (Fin 3)) ((f : S → torus) *ᵖ flatVectorBundleCore.Fiber))
+        (flatUnitS (f x))
+        (w : flatUnitSOrthogonal (f x)).val := by
+  rw [unitSectionVerticalEquiv_def, ContinuousLinearEquiv.trans_apply,
+    ContinuousLinearEquiv.trans_apply]
+  exact UnitVectors.mfderiv_val_mfderivProjKerEquiv_symm_orthogonalSpanEquivOfEq_apply
+    (val_unitSection f x) _
 
 /-- **`f *ᵖ ŝ^⊥` is the vertical bundle along `f^*ŝ`.** For any proof `hD` that the vertical
 spaces of the pull-back of the flat sphere bundle form a smooth distribution, the isomorphisms
@@ -1326,7 +1349,7 @@ theorem contMDiff_unitSectionVerticalEquiv
     (contMDiff_unitSection f) (val_unitSection f) hW hD |>.comp hΦ).congr fun v ↦ ?_
   rw [unitSectionVerticalEquiv_def, ContinuousLinearEquiv.trans_apply,
     ContinuousLinearEquiv.trans_apply]
-  -- What is left is that `unitSectionOrthogonalEquiv`, made continuous, sends `v.snd` to the
+  -- What is left is that `unitSectionOrthogonalEquiv`, the identity, sends `v.snd` to the
   -- vector `v.snd` of the subbundle, which holds by definition.
   rfl
 
