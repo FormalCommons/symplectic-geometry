@@ -6,7 +6,6 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Symplectic.Lefschetz.Perturbation.CriticalSet
-import SymplecticGeometry.Geometry.Manifold.VectorBundle.CauchyRiemann.Inv
 
 /-!
 # `∂̄ < ∂` away from the critical set of the pencil quotient
@@ -27,10 +26,9 @@ outside the zeros of `s k`.
   rescaled distance less than `ρ` from a zero of `∂f` in the critical set, by
   `IsUniformlyTransverseQuotientDel.eventually_exists_rescaledDist_lt_of_le_norm_zeroOnePart`
   with `κ = 1`. Where `‖(s k y).1‖ < ‖(s k y).2‖`, the same lemma applies to the swapped pair,
-  whose critical set is the same (`pencilCriticalSet_swap`). Its quotient is `f⁻¹`
-  (`pencilQuotient_swap`), and
-  `SmoothAlmostComplexStructure.norm_dbarFunction_fun_inv_lt_norm_delFunction_fun_inv_iff`
-  carries the inequality back to `f`.
+  whose critical set is the same (`pencilCriticalSet_swap`). Its quotient is `f⁻¹`, and
+  `norm_dbarFunction_pencilQuotient_swap_lt_norm_delFunction_pencilQuotient_swap_iff` carries
+  the inequality back to `f`.
 * `IsUniformlyTransverseQuotientDel.eventually_norm_dbarFunction_lt_norm_delFunction_swap`, in
   the same namespace: the statement for the quotient of the swapped pair.
 
@@ -102,9 +100,7 @@ theorem IsUniformlyTransverseQuotientDel.eventually_norm_dbarFunction_lt_norm_de
   · -- The second component dominates: argue for the swapped pair, whose critical set is the same.
     have h₁₀ : ‖(s k y).1‖ < ‖(s k y).2‖ := not_le.1 h₁₀
     have h₁ : (s k y).2 ≠ 0 := norm_pos_iff.1 ((norm_nonneg _).trans_lt h₁₀)
-    rw [← J.norm_dbarFunction_fun_inv_lt_norm_delFunction_fun_inv_iff
-        (pencilQuotient_ne_zero h₀ h₁),
-      ← funext pencilQuotient_swap]
+    rw [← norm_dbarFunction_pencilQuotient_swap_lt_norm_delFunction_pencilQuotient_swap_iff h₀ h₁]
     by_contra hlt
     obtain ⟨a, ha₀, ha₁, ha, hay⟩ := hk₂ y h₁ h₁₀.le (by rw [one_mul]; exact not_lt.1 hlt)
     refine (hfar a ?_).not_gt hay

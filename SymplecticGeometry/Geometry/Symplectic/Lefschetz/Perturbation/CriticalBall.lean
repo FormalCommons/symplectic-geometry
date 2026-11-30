@@ -10,7 +10,7 @@ import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.ChartCha
 import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.FlatDbar
 import SymplecticGeometry.Analysis.Normed.Group.Prod
 import SymplecticGeometry.Analysis.SpecialFunctions.Pow.Asymptotics
-import SymplecticGeometry.Geometry.Manifold.VectorBundle.CauchyRiemann.Inv
+import SymplecticGeometry.Geometry.Symplectic.Lefschetz.Perturbation.CriticalSet
 
 /-!
 # `∂̄ < ∂` on the ball of the correction at a critical point
@@ -58,9 +58,9 @@ The last two results give the comparison for the pencil quotient of the swapped 
 `s'` does not vanish. On the ball the first component of `s'` is that of `s k`, whose norm stays
 at least `η / 4` for a small radius
 (`IsAsymptoticallyHolomorphic.exists_eventually_half_le_norm_reading`,
-`RescaledUnitaryCharts.norm_reading`), so `f` does not vanish there. Then `pencilQuotient_swap`
-and `SmoothAlmostComplexStructure.norm_dbarFunction_fun_inv_lt_norm_delFunction_fun_inv_iff`
-carry the comparison from `f` to `f⁻¹`, as in `RegularPoint.lean`.
+`RescaledUnitaryCharts.norm_reading`), so `f` does not vanish there. Then
+`norm_dbarFunction_pencilQuotient_swap_lt_norm_delFunction_pencilQuotient_swap_iff` carries the
+comparison from `f` to `f⁻¹`, as in `RegularPoint.lean`.
 
 ## References
 
@@ -305,9 +305,8 @@ theorem norm_dbarFunction_swap_lt_norm_delFunction_swap_of_mem_criticalBall
     exact norm_pos_iff.1 ((by positivity : (0 : ℝ) < η / 2 / 2).trans_le h)
   set s' : Π x, PowerBundle P k x × PowerBundle P k x :=
     fun x ↦ ((s k x).1, (s k x).2 - D.criticalPointCorrection k y r c (s k) x)
-  rw [funext (pencilQuotient_swap (s := s')),
-    J.norm_dbarFunction_fun_inv_lt_norm_delFunction_fun_inv_iff
-      (pencilQuotient_ne_zero (s := s') h₀ h₁)]
+  rw [norm_dbarFunction_pencilQuotient_swap_lt_norm_delFunction_pencilQuotient_swap_iff
+    (s := s') h₀ h₁]
   exact hk y hy hy₁ hdel c hc z hz hz0
 
 /-- **`∂̄ < ∂` on the critical ball after the correction, where the second component dominates,

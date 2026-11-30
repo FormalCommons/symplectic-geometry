@@ -36,7 +36,8 @@ then at distance at least `c / 2` from the critical set, where `∂` of the penc
 `s₀ k` dominates `∂̄`
 (`IsUniformlyTransverseQuotientDel.eventually_norm_dbarFunction_lt_norm_delFunction` and its
 `_swap`). The component that dominates does not vanish, since `s₀ k` has no zero other
-than `b` near `b` (`SymplecticGeometry.RescaledUnitaryCharts.eventually_eq_zero_iff_of_mem_ball`).
+than `b` near `b`
+(`SymplecticGeometry.RescaledUnitaryCharts.eventually_apply_chart_symm_ne_zero`).
 
 ## Main results
 
@@ -104,7 +105,7 @@ theorem norm_dbarFunction_lt_norm_delFunction_of_mem_closedBaseBall [T2Space M] 
             ‖J.delFunction (pencilQuotient k fun y ↦ (s y).swap) ((D.chart k b).symm z)‖) := by
   obtain ⟨c₁, hc₁, hopen⟩ :=
     D.norm_dbarFunction_lt_norm_delFunction_of_mem_baseBall hg hJ hα hρ₀ hη hs hs₁ hs₂
-  obtain ⟨c₀, hc₀, hzero⟩ := D.eventually_eq_zero_iff_of_mem_ball hg hJ hα hρ₀ hs hs₁ hs₂
+  obtain ⟨c₀, hc₀, hzero⟩ := D.eventually_apply_chart_symm_ne_zero hg hJ hα hρ₀ hs hs₁ hs₂
   obtain ⟨ρ₁, -, c', hc', hcrit⟩ :=
     IsUniformlyTransverseQuotientDel.exists_eventually_finite_pencilCriticalSet D hg hJ hα hρ₀
       hη hη' hs₁ hs₂ hs ht
@@ -142,14 +143,8 @@ theorem norm_dbarFunction_lt_norm_delFunction_of_mem_closedBaseBall [T2Space M] 
   have hsy : s y = s₀ k y :=
     hss _ (D.chart_symm_notMem_image_ball_of_le_norm hk b hzr.ge hzk)
   -- `y` is not a zero of `s₀ k`.
-  have hne : s₀ k y ≠ 0 := by
-    intro h0
-    refine hz0 ((hzerok b hb (c₀ * η) le_rfl z (mem_ball_zero_iff.2 ?_)).2.1 ⟨?_, ?_⟩)
-    · nlinarith [mul_pos hc₀ hη]
-    · rw [reading_eq_zero_iff]
-      exact congrArg Prod.fst h0
-    · rw [reading_eq_zero_iff]
-      exact congrArg Prod.snd h0
+  have hne : s₀ k y ≠ 0 :=
+    hzerok b hb z (mem_ball_zero_iff.2 (by nlinarith [mul_pos hc₀ hη])) hz0
   -- `y` is at rescaled distance at least `c' / 2` from the critical set of `s₀ k`.
   have hfar : ∀ a ∈ pencilCriticalSet J k (s₀ k), c' / 2 ≤ rescaledDist I k a y := by
     intro a ha
