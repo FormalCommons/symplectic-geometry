@@ -546,9 +546,7 @@ theorem shapeLevel_eq_of_standardLeaf {ρ : ℝ → ℝ → ℝ} {H : ℝ × ℝ
   have hρsq : ρ u √q.1 ^ 2 = q.2 := by
     rw [sq_apply_sqrt_eq_of_standardLeaf hρ hq₁ (by rw [hu_def]; linarith), hu_def]
     ring
-  have h := hH u hu _ hR
-  rw [hRsq, hρsq] at h
-  rw [h, hu_def]
+  rw [apply_eq_neg_of_cylinderLeaf_sq_eq (hH u hu) hq₁ hρsq, hu_def]
   ring
 
 /-- **The level of the leaves between two leaves.** Let the leaves `r = ρ u R`,
@@ -576,9 +574,8 @@ theorem contDiffAt_shapeLevel_of_le_of_le {ρ T : ℝ → ℝ → ℝ} {H : ℝ 
       (fun u hu R hR ↦ (hρc u hu R hR).2.1)
       (fun u hu ↦ by simpa using hρT u hu 0 le_rfl (by simpa using hσ)) hTu hv.le hw.le hvw hq₁
       ⟨hq, hq'⟩
-  have hqe : (√q.1 ^ 2, ρ u √q.1 ^ 2) = q := by rw [Real.sq_sqrt hq₁, hut]
   have := hH u ⟨hv.trans_le hu.1, hu.2.trans_lt hw⟩ _ (Real.sqrt_nonneg q.1)
-  rwa [hqe] at this
+  rwa [mk_sq_sqrt_eq_of_cylinderLeaf_sq_eq hq₁ hut] at this
 
 /-- **The blend in the band of standard leaves.** Let `H` be a level function of the leaves
 `r = ρ u R`, `u ∈ Icc u₀ u₂`, that are standard for `u ≤ u₀ + ε`, and smooth on the leaves
@@ -626,7 +623,7 @@ theorem contDiffAt_one_sub_comp_mul_add_comp_mul_shapeLevel {ρ : ℝ → ℝ �
       hq₁ (by rw [hu_def]; linarith), hu_def]
     ring
   have hHc := hH u ⟨hu₀, hu₂⟩ _ (Real.sqrt_nonneg q.1)
-  rw [Real.sq_sqrt hq₁, hρq] at hHc
+  rw [mk_sq_sqrt_eq_of_cylinderLeaf_sq_eq hq₁ hρq] at hHc
   have hU : UniqueDiffWithinAt ℝ (Ici (0 : ℝ) ×ˢ Ici 0) q :=
     (uniqueDiffOn_Ici 0 _ hq₁).prod (uniqueDiffOn_Ici 0 _ hq₂)
   have h64 : DifferentiableAt ℝ (fun t : ℝ ↦ 64 * t) q.2 := by fun_prop

@@ -7,6 +7,7 @@ module
 
 public import SymplecticGeometry.Geometry.Symplectic.Lefschetz.Transversality.Derivative.Basic
 import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.ModelDbar
+import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.Basic
 public import SymplecticGeometry.Analysis.Complex.QuotientDel.BadParameters
 public import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.ChartTransition
 import SymplecticGeometry.Analysis.SpecialFunctions.Pow.Asymptotics
@@ -499,8 +500,8 @@ theorem norm_flatDelWith_quotientReading_le {ρ₁ : ℝ} (hρ₁ : ρ₁ ≤ ρ
     rw [hτ'z]
     exact D.differentiableAt_quotientReading_of_mem_chartTransition_source h0
       (D.chartTransition_symm_zero hk hzt ▸ hq)
-  rw [D.flatDelWith_quotientReading_eq_comp s hzs hqy, hτ'z, flatDelWith_def,
-    D.chartPushforward_zero_eq hk y, ← flatDel_eq, mul_comm]
+  rw [D.flatDelWith_quotientReading_eq_comp s hzs hqy, hτ'z,
+    D.flatDelWith_chartPushforward_zero hk y, mul_comm]
   exact (opNorm_comp_le _ _).trans (mul_le_mul_of_nonneg_left
     (D.norm_fderiv_chartTransition_chart_symm_le hk hcmp hzt hz) (norm_nonneg _))
 
@@ -766,8 +767,8 @@ theorem norm_fderiv_flatDelWith_quotientReading_zero_sub_I_smul_le [I.Boundaryle
     rw [← ContinuousLinearMap.mul_def]
     exact J.chartPushforward_mul_self (D.chart k y) hp
   have hℓ0 : ‖ℓ 0‖ = N := by
-    rw [show N = _ from D.norm_quotientDelReading_zero_eq_norm_flatDel hk y s, flatDel_eq,
-      show ℓ 0 = _ from flatDelWith_def Jy f 0, hJ0]
+    rw [show N = _ from D.norm_quotientDelReading_zero_eq_norm_flatDel hk y s,
+      ← D.flatDelWith_chartPushforward_zero hk y]
   -- Differentiating at `0`, where `Jy 0 = J₀`.
   have hR (b' : StdSpace ι) :
       ‖fderiv ℝ ℓ 0 b' ∘L J₀ - Complex.I • fderiv ℝ ℓ 0 b'‖ ≤ N * ‖fderiv ℝ Jy 0‖ * ‖b'‖ := by

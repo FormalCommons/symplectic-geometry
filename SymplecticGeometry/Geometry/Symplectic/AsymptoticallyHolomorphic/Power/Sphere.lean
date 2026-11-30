@@ -627,10 +627,8 @@ omit [∀ b, Nonempty (Q b)] in
 `[p, 1]`. -/
 theorem unitFrameAt_eq_normalizedFrame (p : Q b) :
     unitFrameAt k p = Bundle.normalizedFrame (F := PowerModel k)
-      (AssociatedBundle.mk Circle p (PowerModel.toComplex.symm 1) : PowerBundle Q k b) :=
-  Fiber.ext <| LinearIsometryEquiv.ext fun z ↦ by
-    rw [frame_unitFrameAt, Bundle.frame_normalizedFrame_apply_of_norm_eq_one (by simp),
-      ← AssociatedBundle.mk_smul_scalar, ← _root_.map_smul, smul_eq_mul, mul_one]
+      (AssociatedBundle.mk Circle p (PowerModel.toComplex.symm 1) : PowerBundle Q k b) := by
+  rw [← frame_unitFrameAt, Bundle.normalizedFrame_frame_one]
 
 omit [∀ b, Nonempty (Q b)] in
 /-- **`unitFrameAt` is equivariant with weight `k`**: the frame given by `p · g` is the frame
