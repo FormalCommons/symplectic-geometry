@@ -483,45 +483,6 @@ theorem exists_local_correction [I.Boundaryless] [RiemannianBundle (fun x : M �
     (D.reading_sub_affinePeakSection_eventuallyEq hk x s w (hz1.trans_lt hkρ) (hz1.trans_lt hk6))
     hqwd hB (hwz z hz)
 
-/-- **Global bounds give the hypotheses of the local correction.** Let `M` be Hausdorff and
-boundaryless, with the metric `σ(·, J ·)`, let `α` be a connection form and `ρ₀ > 0`. For every
-bound `B` there is `B'` such that, for all large `k`, every section `s` of `PowerBundle P k` whose
-readings are `C²` and whose `∂̄` readings are `C¹` at the centre of every chart, with
-`D.jetNorm k 2 s ≤ B` and `D.dbarJetNorm k 1 s ≤ B * k ^ (-1 / 2)` everywhere, has, in the chart
-at every point `x` and at every `z` of the ball of radius `11 / 10`, a `C²` reading of `2`-jet
-norm at most `B'` and a `∂̄` reading of `1`-jet norm at most `B' * k ^ (-1 / 2)`: these are the
-hypotheses of `exists_local_correction` with the bound `B'`. -/
-theorem exists_forall_jetNormAt_le_of_forall_jetNorm_le [T2Space M] [I.Boundaryless]
-    [RiemannianBundle (fun x : M ↦ TangentSpace I x)]
-    (hg : ∀ (y : M) (v w : TangentSpace I y), inner ℝ v w = σ.eval₂ y v (J y w))
-    (hJ : σ.Compatible J) (hα : IsCircleConnectionForm α) (hρ₀ : 0 < ρ₀) (B : ℝ) :
-    ∃ B' : ℝ, ∀ᶠ k : ℕ in Filter.atTop, ∀ s : Π y, PowerBundle P k y,
-      (∀ y, ContDiffAt ℝ 2 (D.reading k y s) 0 ∧ ContDiffAt ℝ 1 (D.dbarReading k y s) 0) →
-      (∀ y, D.jetNorm k 2 s y ≤ B ∧ D.dbarJetNorm k 1 s y ≤ B * (k : ℝ) ^ (-1 / 2 : ℝ)) →
-      ∀ (x : M), ∀ z ∈ ball (0 : StdSpace ι) (11 / 10), ContDiffAt ℝ 2 (D.reading k x s) z ∧
-        jetNormAt ℝ 2 (D.reading k x s) z ≤ B' ∧
-        jetNormAt ℝ 1 (D.dbarReading k x s) z ≤ B' * (k : ℝ) ^ (-1 / 2 : ℝ) := by
-  obtain ⟨C₃, hC₃, h₃⟩ :=
-    D.exists_forall_jetNormAt_le_jetNorm_of_mem_ball hg hJ hα hρ₀ (11 / 10) 2
-  obtain ⟨C₄, hC₄, h₄⟩ :=
-    D.exists_forall_jetNormAt_le_jetNorm_of_mem_ball hg hJ hα hρ₀ (11 / 10) 1
-  refine ⟨max (C₃ * B) (C₄ * B), ?_⟩
-  filter_upwards [h₃, h₄] with k h₃ h₄ s hs hsB x z hz
-  set y := (D.chart k x).symm z
-  have hdiff : ∀ᶠ v in 𝓝 0, DifferentiableAt ℝ (D.reading k y s) v :=
-    ((hs y).1.eventually (by simp)).mono fun _ hv ↦ hv.differentiableAt (by simp)
-  obtain ⟨hc, -, hb, -⟩ := h₃ x z hz s
-  obtain ⟨-, -, -, hdb⟩ := h₄ x z hz s
-  refine ⟨hc (hs y).1, ?_, ?_⟩
-  · calc _ ≤ C₃ * D.jetNorm k 2 s y := hb (hs y).1
-      _ ≤ C₃ * B := by gcongr; exact (hsB y).1
-      _ ≤ _ := le_max_left _ _
-  · calc _ ≤ C₄ * D.dbarJetNorm k 1 s y := hdb hdiff (hs y).2
-      _ ≤ C₄ * (B * (k : ℝ) ^ (-1 / 2 : ℝ)) := by gcongr; exact (hsB y).2
-      _ = C₄ * B * (k : ℝ) ^ (-1 / 2 : ℝ) := by ring
-      _ ≤ max (C₃ * B) (C₄ * B) * (k : ℝ) ^ (-1 / 2 : ℝ) := by
-        gcongr; exact le_max_right _ _
-
 /-- **Global bounds give bounds in every chart, at any order.** Let `M` be Hausdorff and
 boundaryless, with the metric `σ(·, J ·)`, let `α` be a connection form and `ρ₀ > 0`. For every
 order `r` and bound `B` there is `B'` such that, for all large `k`, every section `s` of
@@ -529,8 +490,9 @@ order `r` and bound `B` there is `B'` such that, for all large `k`, every sectio
 every chart, with `D.jetNorm k (r + 1) s ≤ B` and `D.dbarJetNorm k r s ≤ B * k ^ (-1 / 2)`
 everywhere, has, in the chart at every point `x` and at every `z` of the ball of radius `11 / 10`,
 a `C^(r+1)` reading of `(r + 1)`-jet norm at most `B'` and a `∂̄` reading of `r`-jet norm at most
-`B' * k ^ (-1 / 2)`. -/
-theorem exists_forall_jetNormAt_le_of_forall_jetNorm_le_succ [T2Space M] [I.Boundaryless]
+`B' * k ^ (-1 / 2)`. For `r = 1` these are the hypotheses of `exists_local_correction` with the
+bound `B'`. -/
+theorem exists_forall_jetNormAt_le_of_forall_jetNorm_le [T2Space M] [I.Boundaryless]
     [RiemannianBundle (fun x : M ↦ TangentSpace I x)]
     (hg : ∀ (y : M) (v w : TangentSpace I y), inner ℝ v w = σ.eval₂ y v (J y w))
     (hJ : σ.Compatible J) (hα : IsCircleConnectionForm α) (hρ₀ : 0 < ρ₀) (r : ℕ) (B : ℝ) :
@@ -598,7 +560,7 @@ theorem exists_correction_of_separated [T2Space M] [I.Boundaryless] [Preconnecte
           ∀ y : M, transversalityQuantity J α k s y - C₁ * δ ≤
             transversalityQuantity J α k (s - ∑ x' ∈ T, D.affinePeakSection k x' (w x')) y := by
   classical
-  obtain ⟨B', HB'⟩ := D.exists_forall_jetNormAt_le_of_forall_jetNorm_le hg hJ hα hρ₀ B
+  obtain ⟨B', HB'⟩ := D.exists_forall_jetNormAt_le_of_forall_jetNorm_le hg hJ hα hρ₀ 1 B
   obtain ⟨p, hp, δ₀, hδ₀, H⟩ := D.exists_local_correction hg hα hρ₀ B'
   obtain ⟨C, c, -, Hsum⟩ := D.exists_jetNorm_sum_affinePeakSection_le hg hJ hα hρ₀ C₀ m 1
   obtain ⟨C₂, c₂, hc₂, Htail⟩ :=

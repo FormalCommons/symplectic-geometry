@@ -124,7 +124,7 @@ theorem exists_correction_del_of_separated [DecidableEq ι] [Nonempty ι] [T2Spa
   classical
   obtain ⟨r₁, hr₁, H₀⟩ := D.exists_local_correction_del hα hJ hρ₀
   refine ⟨min r₁ 1, lt_min hr₁ one_pos, min_le_right _ _, fun B C₀ m ↦ ?_⟩
-  obtain ⟨B', HB'⟩ := D.exists_forall_jetNormAt_le_of_forall_jetNorm_le_succ hg hJ hα hρ₀ 2 B
+  obtain ⟨B', HB'⟩ := D.exists_forall_jetNormAt_le_of_forall_jetNorm_le hg hJ hα hρ₀ 2 B
   obtain ⟨p, hp, δ₀, hδ₀, H⟩ := H₀ B'
   obtain ⟨C, c, -, Hsum⟩ := D.exists_jetNorm_sum_quadraticPeakSection_le hg hJ hα hρ₀ C₀ m 2
   obtain ⟨C₂, c₂, hc₂, Htail⟩ :=
