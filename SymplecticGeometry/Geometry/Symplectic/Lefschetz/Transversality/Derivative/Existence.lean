@@ -46,7 +46,7 @@ Near a centre `x ∈ T`, the corrections at the other centres form a Gaussian ta
 (`exists_jetNorm_sum_erase_quadraticPeakSection_le`), and at every point the whole correction
 has `2`-jet norm `O(δ)` (`exists_jetNorm_sum_quadraticPeakSection_le`). Both effects on the
 cut-off quantity are bounded by
-`SymplecticGeometry.RescaledUnitaryCharts.abs_quotientDelCutQuantity_add_sub_le_jetNorm`.
+`SymplecticGeometry.RescaledUnitaryCharts.exists_abs_quotientDelCutQuantity_add_sub_le_jetNorm`.
 
 The proof of the second adapts that of
 `SymplecticGeometry.IsUniformlyTransverse.exists_isUniformlyTransverseDel`, with the step over the
@@ -141,7 +141,7 @@ theorem exists_correction_quotientDel_of_separated [DecidableEq ι] [Nonempty ι
     D.exists_jetNorm_sum_erase_quadraticPeakSection_le hg hJ hα hρ₀ C₀ m 2 2
   -- The bound on the `2`-jets of the pairs to which the stability lemma is applied.
   set Bs := max B 0 + 1
-  obtain ⟨C', hC', Hstab⟩ := D.abs_quotientDelCutQuantity_add_sub_le_jetNorm hρ₀ hε Bs
+  obtain ⟨C', hC', Hstab⟩ := D.exists_abs_quotientDelCutQuantity_add_sub_le_jetNorm hρ₀ hε Bs
   refine ⟨p, hp, min δ₀ (1 / (max C 0 + 1)), lt_min hδ₀ (by positivity), C' * C, C' * C₂, c₂,
     hc₂, fun δ hδ hδδ₀ ↦ ?_⟩
   have hCδ : C * δ ≤ 1 := by
@@ -319,43 +319,22 @@ theorem exists_forall_le_quotientDelCutQuantity_sub_snd [CompactSpace M] [T2Spac
       filter_upwards [hB₀, hB₀', Hsum, hs₀sm, hs₀sm',
         D.eventually_contDiffAt_reading_and_dbarReading_sum_quadraticPeakSection hρ₀]
         with k hB₀k hB₀'k hsumk hs₀k hs₀'k hsmk S hcount N hN col hc hcorr
-      -- Split a partial sum by colours; colour `j` has coefficients of norm at most `δ j`.
+      -- A partial sum, with coefficients of norm at most `δ j` on colour `j`, is bounded by the
+      -- telescoping sum of the `b j - b (j + 1) ≥ K * δ j`.
       have hsplit (U : Finset M) (hU : U ⊆ S) (w : M → EuclideanSpace ℂ (ι ⊕ Sym2 ι))
           (hw : ∀ x ∈ U, ‖w x‖ ≤ δ (col x)) (y : M) :
           D.jetNorm k 3 (∑ x ∈ U, D.quadraticPeakSection k x (w x)) y ≤ b 0 ∧
             D.dbarJetNorm k 3 (∑ x ∈ U, D.quadraticPeakSection k x (w x)) y ≤
               b 0 * (k : ℝ) ^ (-1 / 2 : ℝ) := by
-        rw [← Finset.sum_fiberwise_of_maps_to (g := fun x ↦ (col x : ℕ)) (t := Finset.range N)
-          fun x _ ↦ Finset.mem_range.2 (col x).isLt]
-        have hj (j : ℕ) : D.jetNorm k 3
-              (∑ x ∈ U with (col x : ℕ) = j, D.quadraticPeakSection k x (w x)) y ≤
-              b j - b (j + 1) ∧
-            D.dbarJetNorm k 3
-              (∑ x ∈ U with (col x : ℕ) = j, D.quadraticPeakSection k x (w x)) y ≤
-              (b j - b (j + 1)) * (k : ℝ) ^ (-1 / 2 : ℝ) := by
-          obtain ⟨h1, h2, -⟩ := hsumk y _ (card_filter_rescaledDist_le_of_subset
-            ((Finset.filter_subset (fun x ↦ (col x : ℕ) = j) U).trans hU) (hcount y)) (δ j) w
-            (hδ j).1.le fun x hx ↦ by
-              obtain ⟨hxU, hxj⟩ := Finset.mem_filter.1 hx
-              simpa only [hxj] using hw x hxU
-          have := hold' j K (le_max_right _ _)
-          exact ⟨h1.trans this, h2.trans (by gcongr)⟩
-        have htel : ∑ j ∈ Finset.range N, (b j - b (j + 1)) ≤ b 0 := by
+        have h0 : ∀ j ∈ Finset.range N, 0 ≤ δ j := fun j _ ↦ (hδ j).1.le
+        obtain ⟨h1, h2, -⟩ := hsumk y U (card_filter_rescaledDist_le_of_subset hU (hcount y))
+          (∑ j ∈ Finset.range N, δ j) w (Finset.sum_nonneg h0) fun x hx ↦ (hw x hx).trans
+            (Finset.single_le_sum h0 (Finset.mem_range.2 (col x).isLt))
+        have htel : K * ∑ j ∈ Finset.range N, δ j ≤ b 0 := by
+          rw [Finset.mul_sum]
+          refine (Finset.sum_le_sum fun j _ ↦ hold' j K (le_max_right _ _)).trans ?_
           rw [Finset.sum_range_sub']; linarith [hb N]
-        constructor
-        · calc _ ≤ ∑ j ∈ Finset.range N, D.jetNorm k 3
-                (∑ x ∈ U with (col x : ℕ) = j, D.quadraticPeakSection k x (w x)) y :=
-                D.jetNorm_sum_le_of_contDiffAt_infty fun j _ ↦ (hsmk _ w y).1
-            _ ≤ ∑ j ∈ Finset.range N, (b j - b (j + 1)) :=
-                Finset.sum_le_sum fun j _ ↦ (hj j).1
-            _ ≤ b 0 := htel
-        · calc _ ≤ ∑ j ∈ Finset.range N, D.dbarJetNorm k 3
-                (∑ x ∈ U with (col x : ℕ) = j, D.quadraticPeakSection k x (w x)) y :=
-                D.dbarJetNorm_sum_le_of_contDiffAt_infty fun j _ ↦ hsmk _ w y
-            _ ≤ ∑ j ∈ Finset.range N, (b j - b (j + 1)) * (k : ℝ) ^ (-1 / 2 : ℝ) :=
-                Finset.sum_le_sum fun j _ ↦ (hj j).2
-            _ ≤ b 0 * (k : ℝ) ^ (-1 / 2 : ℝ) := by
-                rw [← Finset.sum_mul]; gcongr
+        exact ⟨h1.trans htel, h2.trans (by gcongr)⟩
       obtain ⟨w, hw, hlow⟩ := exists_forall_le_sub_sum_of_coloring (D.quadraticPeakSection k)
         (fun u y ↦ D.quotientDelCutQuantity ε k (fun y ↦ ((s₀ k y).1, u y)) y)
         (fun x ↦ (D.chart k x).symm '' closedBall 0 r₁)

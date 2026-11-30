@@ -133,7 +133,7 @@ theorem IsSmoothForm.intervalIntegral_apply_mfderiv_prod_comp_prodMap (hφ : IsS
   -- Near `x`, the slice `Ψ' (t, ·)` agrees with the slice `Ψ (g t, ·)`.
   have hs : mfderiv I I' (fun u ↦ Ψ' (t, u)) x v = mfderiv I I' (fun u ↦ Ψ (g t, u)) x v := by
     have hs' : (fun u ↦ Ψ' (t, u)) =ᶠ[𝓝 x] fun u ↦ Ψ (g t, u) :=
-      ((continuous_const.prodMk continuous_id).tendsto x).eventually hev
+      ((Continuous.prodMk_right t).tendsto x).eventually hev
     exact hs'.mfderiv_apply_eq v
   rw [hd, hs, (hg' t).mfderiv_comp_prodMap_id_apply rfl hΨt, mul_one,
     Function.comp_apply, hev.eq_of_nhds]
