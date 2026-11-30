@@ -105,7 +105,7 @@ theorem assembledCylinderLeaf_eq_sqrt_of_cylinderLeafData_of_mem_Icc (hδ : 0 < 
   have huη : u ≤ -64 * δ ^ 2 + η := by linarith [hu'.2, hη.1]
   have hRp := cylinderBendRadius_eq_of_mem_Icc hR₀eq hR₀V hu.1 hu.2.1 (-64 * δ ^ 2 + η / 2)
     ⟨hu'.1, huη⟩
-  rw [assembledCylinderLeaf_of_le huη, cylinderProfile_def]
+  rw [assembledCylinderLeaf_of_le huη]
   refine smoothedMin_sqrt_sq_sub_div_eight_cylinderCurve_eq_of_le (M₀ := M₀)
     hw_Q.1 hδ ha.le haδ (by rw [hR_q]; linarith) (hP.differentiable (by simp)) hP' hP₀
     (hS.differentiable (by simp)) hS' hS'' hS₀ (hQ.differentiable (by simp)) hQ₀ hQm hQ'₁ hQ'₂
@@ -183,7 +183,7 @@ theorem assembledCylinderLeaf_eq_sqrt_of_cylinderLeafData (hδ : 0 < δ) (hγδ 
     subst hC_L
     have hRp := cylinderBendRadius_eq_of_mem_Icc hR₀eq hR₀V hu.1 hu.2.1 (-64 * δ ^ 2 + η / 2)
       ⟨hu'.1, huη⟩
-    rw [assembledCylinderLeaf_of_le huη, cylinderProfile_def] at h ⊢
+    rw [assembledCylinderLeaf_of_le huη] at h ⊢
     refine smoothedMin_sqrt_sq_sub_div_eight_cylinderCurve_eq_of_le_or_le (M₀ := M₀)
       hw_Q.1 hδ ha.le haδ (by rw [hR_q]; linarith) (hP.differentiable (by simp)) hP' hP₀
       (hS.differentiable (by simp)) hS' hS'' hS₀ (hQ.differentiable (by simp)) hQ₀ hQm hQ'₁

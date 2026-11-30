@@ -1872,18 +1872,19 @@ smoothness of `g`) and `1 ≤ n`, are stated only where that atlas is used, in
 
 **Contents.**
 
-- The circle bundle is the subtype `{p : TotalSpace F E // ‖p.snd‖ = 1}`,
-  on which Tau Ceti's `sphereBundleChartedSpace` and
-  `isManifold_sphereBundle` (`Riemannian/Sphere.lean`, radius `1`) put the
-  smooth structure. Tau Ceti's set `TauCeti.sphereBundle F E` has the same
-  condition (`TauCeti.mem_sphereBundle`), so its lemmas are used through
+- The circle bundle is `Bundle.UnitVectors F E`, the subtype
+  `{p : TotalSpace F E // ‖p.snd‖ = 1}` as a type of its own, to which Tau
+  Ceti's `sphereBundleChartedSpace` and `isManifold_sphereBundle`
+  (`Riemannian/Sphere.lean`, radius `1`) give the smooth structure. Tau
+  Ceti's set `TauCeti.sphereBundle F E` has the same condition
+  (`TauCeti.mem_sphereBundle`), so its lemmas are used through
   `Homeomorph.setCongr`; no second circle bundle type is introduced.
-- The action of `Circle` on the subtype by scalar multiplication in the
-  fibres: the instance `instMulActionCircleBundle`, with
+- The action of `Circle` on `Bundle.UnitVectors F E` by scalar
+  multiplication in the fibres: the instance `instMulActionCircleBundle`, with
   `@[simp] circleBundle_smul_apply`; freeness, the iff
   `@[simp] circleBundle_smul_eq_iff` (`z • p = w • p ↔ z = w`); the orbits
   are the fibres, `exists_circleBundle_smul_eq_iff`
-  (`(∃ z, z • p = q) ↔ p.val.proj = q.val.proj`, in rank one); and
+  (`(∃ z, z • p = q) ↔ p.proj = q.proj`, in rank one); and
   continuity, the instance `instContinuousSMulCircleBundle`.
 - The principal-bundle form is Tau Ceti's rank-one unitary frame bundle
   `OrthonormalFrameBundle.Fiber ℂ F E ℂ` (fibre `ℂ ≃ₗᵢ[ℂ] E x`), a principal
