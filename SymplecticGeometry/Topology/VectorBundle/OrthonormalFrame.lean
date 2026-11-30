@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import TauCeti.Topology.VectorBundle.OrthonormalFrame.Principal
+import Mathlib.Topology.VectorBundle.FiniteDimensional
 
 /-!
 # Orthonormal frames of a vector bundle
@@ -15,9 +16,9 @@ and an inner product on each fibre, and let `V` be a finite-dimensional inner pr
 dimension of `F`. Every fibre `E b` then has an orthonormal frame `V ≃ₗᵢ[𝕜] E b`: the fibres of
 Tau Ceti's orthonormal frame bundle `TauCeti.OrthonormalFrameBundle.Fiber 𝕜 F E V` are nonempty
 (`TauCeti.OrthonormalFrameBundle.Fiber.instNonempty`). Neither continuity of the fibre norms nor
-completeness of `V` is needed: the trivialization at `b` makes `E b` finite-dimensional of the
-dimension of `V`, and `OrthonormalBasis.equiv` turns orthonormal bases of `V` and of `E b` into
-a frame.
+completeness of `V` is needed: `E b` is finite-dimensional of the dimension of `V`
+(`VectorBundle.finiteDimensional`, `VectorBundle.finrank_eq`), and `OrthonormalBasis.equiv` turns
+orthonormal bases of `V` and of `E b` into a frame.
 
 ## Main results
 
@@ -47,12 +48,10 @@ variable {𝕜 : Type*} [RCLike 𝕜] {B : Type*} {F : Type*} {E : B → Type*}
 of a vector bundle with an inner product on each fibre has an orthonormal frame
 `V ≃ₗᵢ[𝕜] E b`. -/
 instance instNonempty (b : B) : Nonempty (Fiber 𝕜 F E V b) := by
-  let L := (trivializationAt F E b).continuousLinearEquivAt 𝕜 b
-    (mem_baseSet_trivializationAt F E b)
-  have : FiniteDimensional 𝕜 (E b) := L.symm.toLinearEquiv.finiteDimensional
-  have h : Module.finrank 𝕜 V = Module.finrank 𝕜 (E b) :=
-    (Fact.out : Module.finrank 𝕜 V = _).trans L.toLinearEquiv.finrank_eq.symm
-  exact ⟨⟨(stdOrthonormalBasis 𝕜 V).equiv (stdOrthonormalBasis 𝕜 (E b)) (finCongr h)⟩⟩
+  have := VectorBundle.finiteDimensional 𝕜 F E b
+  exact ⟨⟨(stdOrthonormalBasis 𝕜 V).equiv (stdOrthonormalBasis 𝕜 (E b))
+    (finCongr ((Fact.out : Module.finrank 𝕜 V = _).trans
+      (VectorBundle.finrank_eq 𝕜 F E b).symm))⟩⟩
 
 end TauCeti.OrthonormalFrameBundle.Fiber
 
