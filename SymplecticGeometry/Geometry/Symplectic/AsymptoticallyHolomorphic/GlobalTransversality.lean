@@ -59,6 +59,11 @@ Gaussian (`RescaledUnitaryCharts.reading_affinePeakSection`).
   `a j` near its centres and drops by at most `e j` near the others, and the lower bounds
   `b j` satisfy `b (j + 1) ≤ a j` and `b (j + 1) ≤ b j - e j`, then the sum over all colours
   has `Q ≥ b N` near every centre.
+* `SymplecticGeometry.exists_forall_le_sub_sum_of_coloring`: the same iteration starting from
+  `u₀` and subtracting the corrections, with coefficients of norm at most `δ j` at the centres of
+  colour `j`, where each colour can be corrected on any set of centres with a given property
+  that the colour classes have. It rescales the coefficients of each colour by `δ j` and applies
+  `exists_forall_le_sum_of_coloring`.
 * `SymplecticGeometry.exists_coloring_iteration_constants`: the choice of the separation `R`,
   the sizes `δ j` and the lower bounds `b j` that make the iteration work when a correction of
   size `δ` gives `δ / log (1 / δ) ^ p / 4 - C₂ * δ * exp (-c₂ * R ^ 2)` and costs `C₁ * δ`,
@@ -400,6 +405,66 @@ theorem exists_forall_le_sum_of_coloring {X Y V W : Type*} [AddCommMonoid V]
       · have := hb x (Finset.mem_filter.2 ⟨hxS, by omega⟩) y hy
         have := hall x hxS y hy
         linarith [hold j hjN]
+
+/-- **The iteration over colours, with sizes per colour.** Let `S` be a finite set of centres
+coloured by `c : X → Fin N`, let `g x w` be the correction at the centre `x` with coefficient
+`w`, let `Q v y` be a real quantity of `v` at the point `y`, to be bounded below on a region
+`K x` around each centre, let `P` be a property of sets of centres that every colour class of
+`S` has, and let `δ j > 0`. Suppose that, for every colour `j < N`, every `T ⊆ S` with `P T`,
+and every `u = u₀ - Σ_{x ∈ U} g x (w x)` with `U ⊆ S` and `‖w x‖ ≤ δ (c x)` on `U`, some
+coefficients `w'` of norm at most `δ j` on `T` make `Q (u - Σ_{x ∈ T} g x (w' x))` at least
+`a j` on `K x` for every `x ∈ T`, and at least `Q u - e j` on `K x` for every `x ∈ S`. If
+`b (j + 1) ≤ b j - e j` and `b (j + 1) ≤ a j` for `j < N`, then some coefficients `w` with
+`‖w x‖ ≤ δ (c x)` on `S` make `Q (u₀ - Σ_{x ∈ S} g x (w x))` at least `b N` on `K x` for every
+`x ∈ S`. -/
+theorem exists_forall_le_sub_sum_of_coloring {X Y V W : Type*} [AddCommGroup V]
+    [SeminormedAddCommGroup W] [NormedSpace ℝ W] (g : X → W → V) (Q : V → Y → ℝ)
+    (K : X → Set Y) (P : Finset X → Prop) {S : Finset X} {N : ℕ} (c : X → Fin N) {u₀ : V}
+    {a b e δ : ℕ → ℝ} (hδ : ∀ j, 0 < δ j) (hold : ∀ j < N, b (j + 1) ≤ b j - e j)
+    (hnew : ∀ j < N, b (j + 1) ≤ a j) (hsep : ∀ j < N, P (S.filter fun x ↦ (c x : ℕ) = j))
+    (hcorr : ∀ j < N, ∀ T ⊆ S, P T → ∀ U ⊆ S, ∀ w : X → W, (∀ x ∈ U, ‖w x‖ ≤ δ (c x)) →
+      ∃ w' : X → W, (∀ x ∈ T, ‖w' x‖ ≤ δ j) ∧
+        (∀ x ∈ T, ∀ y ∈ K x,
+          a j ≤ Q (u₀ - ∑ x ∈ U, g x (w x) - ∑ x' ∈ T, g x' (w' x')) y) ∧
+        ∀ x ∈ S, ∀ y ∈ K x, Q (u₀ - ∑ x ∈ U, g x (w x)) y - e j ≤
+          Q (u₀ - ∑ x ∈ U, g x (w x) - ∑ x' ∈ T, g x' (w' x')) y) :
+    ∃ w : X → W, (∀ x ∈ S, ‖w x‖ ≤ δ (c x)) ∧
+      ∀ x ∈ S, ∀ y ∈ K x, b N ≤ Q (u₀ - ∑ x ∈ S, g x (w x)) y := by
+  classical
+  -- The coefficient `w` at a centre `x` stands for `δ (c x) • w`.
+  set f : X → W → V := fun x w ↦ -g x (δ (c x) • w)
+  have hf (U : Finset X) (w : X → W) :
+      u₀ + ∑ x ∈ U, f x (w x) = u₀ - ∑ x ∈ U, g x (δ (c x) • w x) := by
+    rw [Finset.sum_neg_distrib, ← sub_eq_add_neg]
+  have hnorm {x : X} {w : W} (hw : ‖w‖ ≤ 1) : ‖δ (c x) • w‖ ≤ δ (c x) := by
+    rw [norm_smul, Real.norm_of_nonneg (hδ _).le]
+    exact mul_le_of_le_one_right (hδ _).le hw
+  obtain ⟨w, hw, hlow⟩ := exists_forall_le_sum_of_coloring f (fun v y ↦ Q (u₀ + v) y) K c
+    hold hnew (fun j hj U hUS w hw ↦ by
+      set T := S.filter fun x ↦ (c x : ℕ) = j
+      obtain ⟨w', hw', hT, hall⟩ := hcorr j hj T (Finset.filter_subset _ _) (hsep j hj)
+        U hUS (fun x ↦ δ (c x) • w x) fun x hx ↦ hnorm (hw x hx)
+      -- On the colour `j`, the coefficient `(δ j)⁻¹ • w' x` stands for `w' x`.
+      have hT' : ∑ x ∈ T, f x ((δ j)⁻¹ • w' x) = -∑ x ∈ T, g x (w' x) := by
+        rw [← Finset.sum_neg_distrib]
+        refine Finset.sum_congr rfl fun x hx ↦ ?_
+        simp only [f, (Finset.mem_filter.1 hx).2, smul_smul, mul_inv_cancel₀ (hδ j).ne',
+          one_smul]
+      have heq : u₀ + (∑ x ∈ U, f x (w x) + ∑ x ∈ T, f x ((δ j)⁻¹ • w' x)) =
+          u₀ - ∑ x ∈ U, g x (δ (c x) • w x) - ∑ x ∈ T, g x (w' x) := by
+        rw [hT', ← add_assoc, hf, sub_eq_add_neg _ (∑ x ∈ T, _)]
+      refine ⟨fun x ↦ (δ j)⁻¹ • w' x, fun x hx ↦ ?_, fun x hx y hy ↦ ?_,
+        fun x hx y hy ↦ ?_⟩
+      · rw [norm_smul, norm_inv, Real.norm_of_nonneg (hδ j).le, inv_mul_le_iff₀ (hδ j),
+          mul_one]
+        exact hw' x hx
+      · rw [heq]
+        exact hT x hx y hy
+      · rw [heq, hf]
+        exact hall x hx y hy)
+  refine ⟨fun x ↦ δ (c x) • w x, fun x hx ↦ hnorm (hw x hx), fun x hx y hy ↦ ?_⟩
+  have := hlow x hx y hy
+  rwa [hf] at this
 
 /-- The bounds in `k` of a local correction. Let `0 < δ < 1`, let `p` be an exponent and
 `ρ₀ > 0`. Then for all large natural numbers `k`: `C * k ^ (-1 / 2) ≤ δ / log (1 / δ) ^ p`,

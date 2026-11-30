@@ -519,7 +519,7 @@ private theorem ContinuousStageData.exists_next {g : M → ℝ} {a₀ a b : ℝ}
     ContinuousLinearEquiv.ofFinrankEq (Module.finrank_fin_fun ℝ).symm
   exact ⟨{ s' with
       m := _, B := fun v ↦ B'' (φ.symm v), u := fun l ↦ φ (s.u l, fun i ↦ σ i l),
-      hτ := hs'τ ▸ hH.comp (continuous_id.prodMk continuous_const), hα := hs'α ▸ hα',
+      hτ := hs'τ ▸ hH.curry_left, hα := hs'α ▸ hα',
       hB := hB''.comp _ φ.symm.contDiff.contMDiff,
       hu := φ.continuous.comp (s.hu.prodMk (continuous_pi hσ)),
       hβ := fun l ↦ by rw [hs'β, ContinuousLinearEquiv.symm_apply_apply] },

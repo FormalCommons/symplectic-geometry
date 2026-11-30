@@ -618,8 +618,7 @@ theorem continuous_polarComplexStructure_compatibleForm (hcover : ∀ x, ∃ i, 
     Continuous fun J : ContMDiffComplexStructure I n F V ↦
       (compatible_compatibleForm g₀ J).isNondegenerate.polarComplexStructure g₁ := by
   let _ := frameTopology (I := I) (n := n) e U hU
-  exact ((continuous_cayleyPath_polarComplexStructure e U hU g₀ g₁ hcover).comp
-    (continuous_const.prodMk continuous_id)).congr
+  exact (continuous_cayleyPath_polarComplexStructure e U hU g₀ g₁ hcover).curry_right.congr
     fun J ↦ ((compatible_compatibleForm g₀ J).isNondegenerate.compatible_polarComplexStructure
       g₁).cayleyPath_of_nonpos (compatible_compatibleForm g₀ J).tames le_rfl
 

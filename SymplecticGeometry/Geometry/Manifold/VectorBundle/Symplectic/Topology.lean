@@ -261,9 +261,9 @@ theorem continuous_tangentEquiv_symm_mpullback_of_contMDiff {g : M → N}
   let f : C^((⊤ : ℕ∞) : WithTop ℕ∞)⟮𝓘(ℝ, ℝ).prod I, ℝ × M; J, N⟯ :=
     ⟨fun q ↦ g q.2, hg.comp contMDiff_snd⟩
   have hf (p : ℝ) : (fun y ↦ f (p, y)) = g := by ext; simp [f]
-  have h := (continuous_tangentEquiv_symm_mpullback_prod e W hW e' W' hW' f hcover).comp
-    (continuous_id.prodMk continuous_const : Continuous fun σ ↦ (σ, (0 : ℝ)))
-  simp_rw [Function.comp_def, hf] at h
+  have h := (continuous_tangentEquiv_symm_mpullback_prod e W hW e' W' hW' f hcover).curry_left
+    (y := (0 : ℝ))
+  simp_rw [hf] at h
   exact h
 
 end Isotopy
@@ -531,9 +531,8 @@ theorem continuous_tangentEquiv_symm {τ : N → TauCeti.SmoothTwoForm I M}
     ((⊤ : ℕ∞) : WithTop ℕ∞)
   have h := continuous_tangentEquiv_symm_mpullback_prod_trivializationAt (J := J.prod I) e' W' hW'
     (ContMDiffMap.id (I := J.prod I) (M := N × M))
-  refine (h.comp (continuous_const.prodMk continuous_id :
-    Continuous fun t : N ↦ (tangentEquiv.symm Ω, t))).congr fun t ↦ ?_
-  simp only [Function.comp_apply, LinearEquiv.apply_symm_apply, ← hΩ t]
+  refine (h.curry_right (x := tangentEquiv.symm Ω)).congr fun t ↦ ?_
+  simp only [LinearEquiv.apply_symm_apply, ← hΩ t]
   exact congrArg _
     (TauCeti.SmoothForm.mpullback_congr _ _ (funext fun y ↦ ContMDiffMap.id_apply _) Ω)
 

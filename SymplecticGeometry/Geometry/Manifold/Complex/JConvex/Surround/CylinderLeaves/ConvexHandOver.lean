@@ -213,7 +213,8 @@ theorem isConvexShapeOverRAt_smoothedMin_cylinderCurve_of_eqOn_sqrt {g : ℝ →
         (cylinderCurve w_Q c V Q (fun u R ↦ P (R - R_p u) + S (R - R_s u)) u R)) =ᶠ[𝓝 R]
           fun _ ↦ c u := by
       filter_upwards [Iio_mem_nhds hRq] with R' hR'
-      rw [cylinderCurve_eq_of_le_bendRadius w_Q c V (hQ0 (mem_Iic.2 (mem_Iio.1 hR').le)) hP0 hS0
+      rw [← cylinderProfile_def, cylinderCurve_eq_of_le_bendRadius w_Q c V
+        (hQ0 (mem_Iic.2 (mem_Iio.1 hR').le)) hP0 hS0
         (by linarith [mem_Iio.1 hR']) (by linarith [mem_Iio.1 hR'])]
       exact smoothedMin_eq_right hw (by linarith [hg R'])
     exact (isConvexShapeOverRAt_const hR hc₀).congr_of_eventuallyEq he

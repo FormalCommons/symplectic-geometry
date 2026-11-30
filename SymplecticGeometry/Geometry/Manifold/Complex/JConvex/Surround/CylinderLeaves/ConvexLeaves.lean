@@ -133,7 +133,7 @@ theorem isConvexShapeOverRAt_assembledCylinderLeaf_of_cylinderLeafData
   obtain ⟨hu₀, hu₂⟩ := hu
   rcases le_or_gt u (-64 * δ ^ 2 + η) with hη₁ | hη₁
   · -- The leaves up to `u₀ + η`: both radii are those of the bottom leaf.
-    rw [assembledCylinderLeaf_eq_of_le hη₁]
+    rw [assembledCylinderLeaf_eq_of_le hη₁, cylinderProfile_def]
     have hRp := cylinderBendRadius_eq_of_mem_Icc hR₀eq hR₀V hu_V hu_VT (-64 * δ ^ 2 + η / 2)
       ⟨hu₀, hη₁⟩
     have hRs := cylinderSlopeStepRadius_eq_of_mem_Icc hR₀eq hR₀V hu_V hu_VT hw_R₀ hw_R ha
@@ -145,7 +145,7 @@ theorem isConvexShapeOverRAt_assembledCylinderLeaf_of_cylinderLeafData
       hw hwδ (by linarith) (by linarith : u ≤ u₃') hwu₃'
       (hw_Q.trans_le (hcw u hu₂.le)) (hQ.of_le (by simp)) hddQ hQ₃ hQ₀ hR
   · -- The leaves past `u₀ + η`: past `m` the radii are those of the data.
-    rw [assembledCylinderLeaf_eq_of_lt hη₁]
+    rw [assembledCylinderLeaf_eq_of_lt hη₁, cylinderProfile_def]
     have hm : -64 * δ ^ 2 + η / 2 < u := by linarith
     rw [cylinderCurve_congr (P' := fun u R ↦
       P (R - smoothedMax w_R (R₀ u) (ψ u (5 * δ / 4) - a)) +

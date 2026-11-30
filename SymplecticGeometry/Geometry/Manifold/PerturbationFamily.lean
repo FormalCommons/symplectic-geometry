@@ -119,7 +119,7 @@ theorem exists_contMDiff_family_isRegularPoint (hn : 1 ≤ n) (y : M) :
     hS.comp (contMDiff_snd.prodMk contMDiff_fst)
   have hO := isOpen_setOfPred_isRegularPoint_slice hS' (by exact_mod_cast hn)
   refine ⟨(fun z : M ↦ (z, (0 : E))) ⁻¹' {p : M × E | IsRegularPoint 𝓘(ℝ, E) I
-    (fun d ↦ S d p.1) p.2}, hO.preimage (continuous_id.prodMk continuous_const), hreg,
+    (fun d ↦ S d p.1) p.2}, hO.preimage (Continuous.prodMk_left _), hreg,
     fun d ↦ S d, hS, hS0, fun z hz ↦ hz⟩
 
 variable {EN : Type*} [NormedAddCommGroup EN] [NormedSpace ℝ EN] [FiniteDimensional ℝ EN]
