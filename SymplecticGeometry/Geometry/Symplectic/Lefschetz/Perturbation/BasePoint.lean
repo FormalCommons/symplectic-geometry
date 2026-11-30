@@ -56,7 +56,7 @@ parts, which is complex linear for `J₀`, is injective, and in the complex coor
 The same Taylor bounds show that, on the closed unit ball, the reading of a component at a common
 zero is `ℓ z * γ z` up to `C * (k ^ (-1/2) + ‖z‖) * ‖z‖`, and the corrected reading
 `R + χ (ℓ γ - R)`, for `R` the reading, is `ℓ z * γ z` up to the same error, since `0 ≤ χ ≤ 1`.
-As `γ ≥ 1 / 2` there and the pair of linear parts is bounded below by `η * ‖z‖`, neither pair
+As `γ ≥ 3 / 4` there and the pair of linear parts is bounded below by `η * ‖z‖`, neither pair
 vanishes on the ball of radius `r ≤ c * η` off the centre, once `k ^ (-1/2)` is small. Fed to
 `SymplecticGeometry.RescaledUnitaryCharts.exists_eventually_le_rescaledDist_of_chart_symm_mem`,
 this separates the common zeros of `s₀ k` in the rescaled distance.
@@ -380,10 +380,7 @@ private theorem eq_zero_of_norm_mul_gaussian_le {ℓ₀ ℓ₁ : StdSpace (Fin 2
     (h₁ : ‖ℓ₁ z * (Real.exp (-‖z‖ ^ 2 / 4) : ℂ)‖ ≤ C * (δ + ‖z‖) * ‖z‖) : z = 0 := by
   by_contra hz0
   have hpos : 0 < ‖z‖ := norm_pos_iff.2 hz0
-  -- On the unit ball the Gaussian is at least `exp (-1 / 4) ≥ 3 / 4`.
-  have hγ : 1 / 2 ≤ Real.exp (-‖z‖ ^ 2 / 4) := by
-    have h1 : -1 / 4 ≤ -‖z‖ ^ 2 / 4 := by nlinarith [norm_nonneg z]
-    linarith [Real.add_one_le_exp (-1 / 4 : ℝ), Real.exp_le_exp.2 h1]
+  have hγ := three_div_four_le_exp_neg_norm_sq_div_four hz
   rw [norm_mul, Complex.norm_real, Real.norm_of_nonneg (Real.exp_pos _).le] at h₀ h₁
   have hlt : 2 * (C * (δ + ‖z‖) * ‖z‖) < η * ‖z‖ := by nlinarith
   have hb (w : ℂ) (hw : ‖w‖ * Real.exp (-‖z‖ ^ 2 / 4) ≤ C * (δ + ‖z‖) * ‖z‖) :
