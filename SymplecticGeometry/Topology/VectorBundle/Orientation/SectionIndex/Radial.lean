@@ -16,6 +16,7 @@ public import TauCeti.Topology.VectorBundle.Orientation.Complex.Basic
 public import SymplecticGeometry.Topology.VectorBundle.Complex.RestrictScalars
 public import TauCeti.Analysis.Normed.Module.Ball.Radial.Cone
 public import TauCeti.Topology.VectorBundle.Orientation.SectionIndex
+public import SymplecticGeometry.LinearAlgebra.Complex.Finrank
 
 /-!
 # The local index of a section extended radially into a coordinate disc
@@ -124,7 +125,7 @@ theorem sectionIndex_eq_degree_sphereCone (hn : finrank ℝ E = 2) (hG : finrank
       s (φ z) = sphereCone (u ∘ Circle.homeomorphSphere.symm) z • σ z) :
     (VectorBundleOrientation.reindex (finCongr (by rw [hG]))
         (VectorBundleOrientation.complex G L)).sectionIndex
-        (by rw [finrank_real_eq_two_mul_finrank_complex, hG]) o hs (φ 0) =
+        (finrank_real_eq_two_of_finrank_complex_eq_one hG) o hs (φ 0) =
       Circle.degree (u.normalizeToCircle hu).toBasedLoop := by
   -- The coordinate disc `ψ w = φ (w / 2)`, whose image lies in the open unit disc of `φ`.
   have hr : (0 : ℝ) < 1 / 2 := by norm_num
