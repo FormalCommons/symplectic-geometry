@@ -36,7 +36,7 @@ height `R > 0`, by cases on `u`:
   `isConvexShapeOverRAt_smoothedMin_sqrt_sq_sub_div_eight_cylinderCurve_cylinderProfile`
   (`CylinderLeaves/LowerLeaves.lean`);
 * for `u > u₀ + η`, the radius `R_p u` is the data's, so the curve `q u` is that of the data
-  (`cylinderCurve_congr`), and the leaf is that of
+  (`cylinderCurve_cylinderBendRadius_of_lt`), and the leaf is that of
   `isConvexShapeOverRAt_smoothedMin_max_leafOverR_of_cylinderLeafData_of_mem_Ioc`
   (`CylinderLeaves/DataHandOver.lean`) up to `u_T` and of
   `isConvexShapeOverRAt_smoothedMin_max_leafOverR_of_cylinderLeafData_of_mem_Ico`
@@ -145,10 +145,7 @@ theorem isConvexShapeOverRAt_assembledCylinderLeaf_of_cylinderLeafData
   · -- The leaves past `u₀ + η`: past `m` the radii are those of the data.
     rw [assembledCylinderLeaf_eq_of_lt hη₁]
     have hm : -64 * δ ^ 2 + η / 2 < u := by linarith
-    rw [cylinderCurve_congr (P' := fun u R ↦
-      P (R - smoothedMax w_R (R₀ u) (ψ u (5 * δ / 4) - a)) +
-      S (R - smoothedMax w_R C_L (smoothedMax w_R (R₀ u) (ψ u (5 * δ / 4) - a) + a +
-        6 * δ / 5))) (by simp only [cylinderSlopeStepRadius_def, cylinderBendRadius_of_lt hm])]
+    rw [cylinderCurve_cylinderBendRadius_of_lt w_Q c V Q P S hm]
     rcases le_or_gt u_T u with hT | hT
     · exact isConvexShapeOverRAt_smoothedMin_max_leafOverR_of_cylinderLeafData_of_mem_Ico hδ
         hχ₂ hχ₅ hχ₆ hχ₉ hr₀ hr₀δ hu₃₀ hu₃₃' hu₃'v hv hvstd hε hu₄ hu₄₂ hu₂δ hψ₁ hψ₂ hψ₃ hψ₅
