@@ -867,10 +867,7 @@ theorem neg_one_le_glueShapeLevel_and_eq_neg_one_iff {γ δ u₂ ε t₀ θ u' u
         linarith
       obtain ⟨u, ⟨hu, hut⟩, huniq⟩ := existsUnique_cylinderLeaf_sq_eq_of_deriv_neg hpos hρu hρT
         hTu (by linarith) hu₂ hu'₁.le hq₁ ⟨hq, hq'⟩
-      have hHq : H q = -u := by
-        have := hH₀ u ⟨by linarith [hu.1], hu.2.trans hu₂⟩ _ (Real.sqrt_nonneg q.1)
-        rwa [Real.sq_sqrt hq₁, hut] at this
-      rw [hHq]
+      rw [apply_eq_neg_of_cylinderLeaf_sq_eq (hH₀ u ⟨by linarith [hu.1], hu.2.trans hu₂⟩) hq₁ hut]
       refine ⟨by linarith [hu.2], fun h ↦ ?_, fun h ↦ ?_⟩
       · rwa [show u = 1 by linarith] at hut
       · rw [← huniq 1 ⟨⟨hu'₁.le, le_rfl⟩, h⟩]
@@ -1002,9 +999,7 @@ theorem glueShapeLevel_eq_glueShapeLevel_zero_snd {u₀ u₁ u₂ θ u' : ℝ} {
   obtain ⟨u, ⟨hu, hut⟩, -⟩ := existsUnique_cylinderLeaf_sq_eq_of_deriv_neg hpos hρu hρT hTu
     hu₀₁ hu₂ hu₁ hq₁ ⟨hq, by rwa [hconst u₁ ⟨le_rfl, hu₁⟩ _ hR]⟩
   have hu₀₂ : u ∈ Icc u₀ u₂ := ⟨hu₀₁.trans hu.1, hu.2.trans hu₂⟩
-  have hHq : H q = -u := by
-    have := hH₀ u hu₀₂ _ (Real.sqrt_nonneg q.1)
-    rwa [Real.sq_sqrt hq₁, hut] at this
+  have hHq : H q = -u := apply_eq_neg_of_cylinderLeaf_sq_eq (hH₀ u hu₀₂) hq₁ hut
   have hH0 : H (0, q.2) = -u := by
     have := hH₀ u hu₀₂ 0 le_rfl
     rwa [← hconst u hu _ hR, hut, zero_pow two_ne_zero] at this
