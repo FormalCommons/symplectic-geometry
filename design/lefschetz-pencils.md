@@ -914,11 +914,11 @@ the unit ball. The scaling `r ^ (n - j)` is what the two models give: a
 function that vanishes to order `n` at `0` in the right sense.
 
 **Base points** (7c, `Perturbation/BasePoint.lean`). For a section `u` of
-`PowerBundle P k`, `D.linearPartReading k x u : StdSpace ι →L[ℝ] ℂ` is the
-complex-linear part, for `stdComplexStructureCLM ι` and multiplication by
-`i`, of `fderiv ℝ (D.reading k x u) 0`, and `D.basePointCorrection k x r u`
+`PowerBundle P k`, let `ℓ := modelDel (D.reading k x u) 0`, the complex-linear
+part of `fderiv ℝ (D.reading k x u) 0` for `J₀`; `modelConnection_zero_eq_fderiv`
+gives the `fderiv` form where it is needed. `D.basePointCorrection k x r u` is
 the section `D.sectionOfReading k x (chartCutoff r * (ℓγ - D.reading k x u))`,
-for `ℓ` that linear part and `γ` the Gaussian `exp (-‖z‖ ^ 2 / 4)`. Results,
+for `γ` the Gaussian `exp (-‖z‖ ^ 2 / 4)`. Results,
 for a pair `s₀` with asymptotically holomorphic components and
 `IsUniformlyTransversePair J α η s₀`:
 
@@ -930,14 +930,17 @@ for a pair `s₀` with asymptotically holomorphic components and
   with `n = 1`.
 - `reading_add_basePointCorrection_eqOn`: on `closedBall 0 (r / 2)` the
   reading of `u + D.basePointCorrection k b r u` is `ℓγ`.
-- `exists_mul_norm_le_norm_linearPartReading`: for `k` large, at every zero
-  `b`, the pair of linear parts `L b = (ℓ⁰, ℓ¹) : StdSpace (Fin 2) →L[ℝ] (Fin 2 → ℂ)`,
-  which is complex-linear, has `η / 2 * ‖v‖ ≤ ‖L b v‖`; from condition 1 at
-  `b`, where `‖s₀ k b‖ = 0 < η`: at the centre `A₀` vanishes and the chart
-  reads `J` as `J₀`, so `L b` is the pair of model `∂`s of the readings at
-  `0`, which is `pairOneZeroPart` at `b` read in the chart and the frame
-  (as for `inv_rightInverseNorm_prod_modelDel_sub_le` at `z = 0`). So `L b`
-  is an isomorphism, and `L b ∘ complexToRealEuclidean` is a
+- `exists_mul_norm_le_norm_prod_modelDel_reading`: for `k` large, at every
+  zero `b`, with `ℓⁱ = modelDel (D.reading k b sⁱ) 0`, the pair
+  `L b = ContinuousLinearMap.pi ![ℓ⁰, ℓ¹] : StdSpace (Fin 2) →L[ℝ] (Fin 2 → ℂ)`,
+  which is complex-linear and has the norms of `ℓ⁰.prod ℓ¹` (both are sup
+  norms), has `η / 2 * ‖v‖ ≤ ‖L b v‖`; from condition 1 at `b`, where
+  `‖s₀ k b‖ = 0 < η`: at the centre `A₀` vanishes and the chart reads `J` as
+  `J₀`, so `L b` is `pairOneZeroPart` at `b` read in the chart and the frame
+  (`modelDelWith_chartPushforward_zero`,
+  `RescaledUnitaryCharts.norm_delReading_zero_eq_norm_modelDel`; as for
+  `inv_rightInverseNorm_prod_modelDel_sub_le` at `z = 0`). So `L b` is an
+  isomorphism, and `L b ∘ complexToRealEuclidean` is a
   `g : GL (Fin 2) ℂ`.
 - `eventually_eq_zero_iff_of_mem_ball`: there is `c > 0` such that for
   `r ≤ c * η` and `k` large, at every zero `b`, the corrected pair read in
