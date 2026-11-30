@@ -7,7 +7,7 @@ module
 
 public import SymplecticGeometry.Geometry.Symplectic.Weinstein.Complement.Liouville.Correction
 public import Mathlib.Geometry.Manifold.IntegralCurve.Basic
-public import Mathlib.Analysis.SpecialFunctions.Sqrt
+import Mathlib.Analysis.SpecialFunctions.Sqrt
 import SymplecticGeometry.Geometry.Manifold.VectorField.Pullback
 import TauCeti.Geometry.Manifold.IntegralCurve.Basic
 import TauCeti.Geometry.Manifold.VectorBundle.Tangent.Basic
@@ -76,14 +76,6 @@ theorem radialRadius_def (k ε t : ℝ) :
     radialRadius k ε t = √((1 - (1 - π * k * ε ^ 2) * exp t) / (π * k)) :=
   (rfl)
 
-/-- Before `T = -log (1 - π k ε²)`, the number `(1 - π k ε²) eᵗ` is less than `1`. -/
-private theorem one_sub_mul_exp_lt_one (hε : π * k * ε ^ 2 < 1)
-    (ht : t < -log (1 - π * k * ε ^ 2)) : (1 - π * k * ε ^ 2) * exp t < 1 := by
-  have hA : 0 < 1 - π * k * ε ^ 2 := by linarith
-  calc (1 - π * k * ε ^ 2) * exp t < (1 - π * k * ε ^ 2) * exp (-log (1 - π * k * ε ^ 2)) :=
-        mul_lt_mul_of_pos_left (exp_lt_exp.2 ht) hA
-    _ = 1 := by rw [exp_neg, exp_log hA, mul_inv_cancel₀ hA.ne']
-
 /-- Up to `T = -log (1 - π k ε²)`, the radius solves `π k ρ(t)² = 1 - (1 - π k ε²) eᵗ`. -/
 theorem mul_sq_radialRadius (hk : 0 < k) (hε : π * k * ε ^ 2 < 1)
     (ht : t ≤ -log (1 - π * k * ε ^ 2)) :
@@ -114,17 +106,23 @@ theorem radialRadius_neg_log (hε : π * k * ε ^ 2 < 1) :
 /-- Before `T = -log (1 - π k ε²)`, the radius is positive. -/
 theorem radialRadius_pos (hk : 0 < k) (hε : π * k * ε ^ 2 < 1)
     (ht : t < -log (1 - π * k * ε ^ 2)) : 0 < radialRadius k ε t := by
+  have hA : 0 < 1 - π * k * ε ^ 2 := by linarith
+  have hlt : (1 - π * k * ε ^ 2) * exp t < 1 := by
+    calc (1 - π * k * ε ^ 2) * exp t < (1 - π * k * ε ^ 2) * exp (-log (1 - π * k * ε ^ 2)) :=
+          mul_lt_mul_of_pos_left (exp_lt_exp.2 ht) hA
+      _ = 1 := by rw [exp_neg, exp_log hA, mul_inv_cancel₀ hA.ne']
   rw [radialRadius_def, sqrt_pos]
-  exact div_pos (by linarith [one_sub_mul_exp_lt_one hε ht]) (mul_pos pi_pos hk)
+  exact div_pos (by linarith) (mul_pos pi_pos hk)
 
 /-- Before `T = -log (1 - π k ε²)`, the radius is strictly decreasing. -/
 theorem strictAntiOn_radialRadius (hk : 0 < k) (hε : π * k * ε ^ 2 < 1) :
     StrictAntiOn (radialRadius k ε) (Iio (-log (1 - π * k * ε ^ 2))) := by
   intro t _ u hu htu
   have hA : 0 < 1 - π * k * ε ^ 2 := by linarith
+  have hu' := radialRadius_pos hk hε hu
+  rw [radialRadius_def, sqrt_pos] at hu'
   rw [radialRadius_def, radialRadius_def]
-  refine sqrt_lt_sqrt (div_nonneg (by linarith [one_sub_mul_exp_lt_one hε (mem_Iio.1 hu)])
-    (mul_pos pi_pos hk).le) (div_lt_div_of_pos_right ?_ (mul_pos pi_pos hk))
+  refine sqrt_lt_sqrt hu'.le (div_lt_div_of_pos_right ?_ (mul_pos pi_pos hk))
   linarith [mul_lt_mul_of_pos_left (exp_lt_exp.2 htu) hA]
 
 /-- Before `T = -log (1 - π k ε²)`, the radius solves `ρ' = (π ρ² - 1/k) / (2 π ρ)`. -/
@@ -132,16 +130,15 @@ theorem hasDerivAt_radialRadius (hk : 0 < k) (hε : π * k * ε ^ 2 < 1)
     (ht : t < -log (1 - π * k * ε ^ 2)) :
     HasDerivAt (radialRadius k ε)
       ((π * radialRadius k ε t ^ 2 - k⁻¹) / (2 * π * radialRadius k ε t)) t := by
-  have hπk : 0 < π * k := mul_pos pi_pos hk
   have hρ := radialRadius_pos hk hε ht
   have hsq := mul_sq_radialRadius hk hε ht.le
+  have hpos := hρ
+  rw [radialRadius_def, sqrt_pos] at hpos
   have hu : HasDerivAt (fun t ↦ (1 - (1 - π * k * ε ^ 2) * exp t) / (π * k))
       (-((1 - π * k * ε ^ 2) * exp t) / (π * k)) t := by
     simpa using (((hasDerivAt_exp t).const_mul (1 - π * k * ε ^ 2)).const_sub 1).div_const
       (π * k)
-  have hpos : (1 - (1 - π * k * ε ^ 2) * exp t) / (π * k) ≠ 0 :=
-    (div_pos (by linarith [one_sub_mul_exp_lt_one hε ht]) hπk).ne'
-  convert hu.sqrt hpos using 1
+  convert hu.sqrt hpos.ne' using 1
   · exact funext fun u ↦ radialRadius_def k ε u
   rw [← radialRadius_def]
   have h2 : (1 - π * k * ε ^ 2) * exp t = 1 - π * k * radialRadius k ε t ^ 2 := by linarith
@@ -150,6 +147,7 @@ theorem hasDerivAt_radialRadius (hk : 0 < k) (hε : π * k * ε ^ 2 < 1)
   ring
 
 end Radius
+
 /-! ### The radial integral curves of the corrected Liouville field -/
 
 attribute [local instance] finrank_real_complex_fact'
