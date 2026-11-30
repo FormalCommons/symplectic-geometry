@@ -24,7 +24,11 @@ The file also evaluates Mathlib's `tangentSpaceCast I x y`, which identifies the
 at two points through the identity of the model space: `tangentSpaceCast_apply` says that it sends
 each vector to itself. Tau Ceti's `TauCeti.tangentSpaceCast_self` covers only the case of a single
 point, while `Filter.EventuallyEq.mfderiv_eq` inserts the cast between two points that are equal
-only propositionally; rewriting with `tangentSpaceCast_apply` removes it there.
+only propositionally; rewriting with `tangentSpaceCast_apply` removes it there. For equal points
+`x` and `y`, `map_tangentSpaceCast` says that `tangentSpaceCast I x y` maps the member at `x` of
+a family of submodules of the tangent spaces onto the member at `y`, so that a submodule given at
+one point, such as a kernel of a derivative, can be compared with the one at the other within
+the tangent space at `y`.
 In the same way, `tangentSpaceCastModel_apply` and `tangentSpaceCastModel_symm_apply` evaluate
 Mathlib's `tangentSpaceCastModel I x`, which identifies the tangent space at `x` with the model
 space, and its inverse.
@@ -79,6 +83,18 @@ read as a tangent vector at `x`. -/
 theorem tangentSpaceCastModel_symm_apply (x : M) (v : E) :
     (tangentSpaceCastModel I x).symm v = v :=
   (rfl)
+
+/-- For a family `S` of submodules of the tangent spaces of a manifold, the identification
+`tangentSpaceCast I x y` maps `S x` onto `S y` when `x = y`. With it, a submodule that depends on
+a point, such as the kernel of a derivative there, moves along an equality of points while each
+submodule stays in the tangent space at its own point. -/
+theorem map_tangentSpaceCast (S : ∀ x : M, Submodule 𝕜 (TangentSpace I x)) {x y : M}
+    (h : x = y) : (S x).map (tangentSpaceCast I x y : TangentSpace I x →ₗ[𝕜] TangentSpace I y) =
+      S y := by
+  subst h
+  ext v
+  simp only [Submodule.mem_map, LinearEquiv.coe_coe, ContinuousLinearEquiv.coe_toLinearEquiv,
+    tangentSpaceCast_apply, exists_eq_right]
 
 end tangentSpaceCast
 
