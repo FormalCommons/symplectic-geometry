@@ -6,10 +6,11 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Symplectic.Lefschetz.Transversality.Derivative.Basic
+public import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.ModelDbar
 public import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.Basic
 import SymplecticGeometry.Geometry.Symplectic.Lefschetz.Transversality.Derivative.CriticalPoints
 import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.Chart
-import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.ModelDbar
+public import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.ModelDbar
 
 /-!
 # The quadratic model of the pencil quotient at a point
