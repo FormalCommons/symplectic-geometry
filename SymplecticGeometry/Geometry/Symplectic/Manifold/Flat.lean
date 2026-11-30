@@ -28,6 +28,9 @@ fields smooth only near a set, and to families of two-forms along a map.
   `σ♭` is invertible, and
   `TauCeti.SmoothTwoForm.IsNondegenerate.interior_flat_inverse_ofSubsingleton`, the identity of
   rough one-forms for a nondegenerate `σ`.
+* `TauCeti.SmoothTwoForm.eval₂_flat_inverse_apply` and
+  `TauCeti.SmoothTwoForm.flat_inverse_apply_eq_iff`: at a point where `σ♭` is invertible,
+  `(σ♭)⁻¹ c` pairs in `σ` with each vector `v` to `c v`, and it is the only such vector.
 * `TauCeti.SmoothTwoForm.exists_forall_val_apply_eq`: in finite dimensions, at a point where
   `σ` is nondegenerate, every covector is `σ_x(z, ·)` for some vector `z`.
 * `TauCeti.SmoothTwoForm.IsNondegenerate.eval₂_interiorEquiv_symm` and
@@ -78,6 +81,21 @@ theorem interior_flat_inverse_apply (σ : SmoothTwoForm I M)
     RoughForm.interior (fun y ↦ (σ.flat y).inverse (c y)) σ.val x =
       ContinuousAlternatingMap.ofSubsingleton ℝ (TangentSpace I x) ℝ 0 (c x) := by
   rw [interior_apply_eq_ofSubsingleton_flat, hx.self_apply_inverse]
+
+/-- At a point `x` where the flat map of `σ` is invertible, the vector `(σ♭_x)⁻¹ c` pairs in `σ`
+with each tangent vector `v` at `x` to `c v`: `σ_x((σ♭_x)⁻¹ c, v) = c v`. -/
+theorem eval₂_flat_inverse_apply {x : M} (hx : (σ.flat x).IsInvertible)
+    (c : TangentSpace I x →L[ℝ] ℝ) (v : TangentSpace I x) :
+    SmoothBundleForm.eval₂ σ x ((σ.flat x).inverse c) v = c v := by
+  rw [← flat_apply, hx.self_apply_inverse]
+
+/-- At a point `x` where the flat map of `σ` is invertible, `(σ♭_x)⁻¹ c` is the unique tangent
+vector `v` at `x` with `σ_x(v, w) = c w` for all `w`. -/
+theorem flat_inverse_apply_eq_iff {x : M} (hx : (σ.flat x).IsInvertible)
+    (c : TangentSpace I x →L[ℝ] ℝ) {v : TangentSpace I x} :
+    (σ.flat x).inverse c = v ↔ ∀ w, SmoothBundleForm.eval₂ σ x v w = c w := by
+  rw [hx.inverse_apply_eq, ContinuousLinearMap.ext_iff]
+  simp only [flat_apply, eq_comm]
 
 /-- For a nondegenerate two-form `σ` on a finite-dimensional manifold and a rough one-form `β`,
 the vector field `x ↦ (σ♭_x)⁻¹ β_x`, with `β_x` read as a covector, contracts with `σ` to `β`. -/
@@ -141,17 +159,16 @@ variable {E H M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimen
 theorem IsNondegenerate.eval₂_interiorEquiv_symm (h : σ.IsNondegenerate)
     (α : SmoothForm I M ℝ 1) (x : M) (v : TangentSpace I x) :
     SmoothBundleForm.eval₂ σ x (h.interiorEquiv.symm α x) v = α.val x ![v] := by
-  rw [← flat_apply, IsNondegenerate.interiorEquiv_symm_apply,
-    (h.isInvertible_flat x).self_apply_inverse, SmoothForm.degreeOneEquiv_apply_apply_vec]
+  rw [IsNondegenerate.interiorEquiv_symm_apply, eval₂_flat_inverse_apply (h.isInvertible_flat x),
+    SmoothForm.degreeOneEquiv_apply_apply_vec]
 
 /-- For a nondegenerate two-form `σ` and a smooth one-form `α`, the value at `x` of the vector
 field `(σ♭)⁻¹ α` is the unique vector `v` with `σ_x(v, w) = α_x(w)` for all `w`. -/
 theorem IsNondegenerate.interiorEquiv_symm_apply_eq_iff (h : σ.IsNondegenerate)
     (α : SmoothForm I M ℝ 1) {x : M} {v : TangentSpace I x} :
     h.interiorEquiv.symm α x = v ↔ ∀ w, SmoothBundleForm.eval₂ σ x v w = α.val x ![w] := by
-  rw [IsNondegenerate.interiorEquiv_symm_apply, (h.isInvertible_flat x).inverse_apply_eq,
-    ContinuousLinearMap.ext_iff]
-  simp only [flat_apply, SmoothForm.degreeOneEquiv_apply_apply_vec, eq_comm]
+  simp only [IsNondegenerate.interiorEquiv_symm_apply,
+    flat_inverse_apply_eq_iff (h.isInvertible_flat x), SmoothForm.degreeOneEquiv_apply_apply_vec]
 
 end InteriorEquiv
 
