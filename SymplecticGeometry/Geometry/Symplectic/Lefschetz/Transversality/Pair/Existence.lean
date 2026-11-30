@@ -80,8 +80,8 @@ variable {E H M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [Topological
 starting from the pair `(s, s)`: colour `j` is corrected with coefficients of size `δ j ≤ λ`, by
 `hcorr`, which is the conclusion of `exists_correction_pair_of_separated` for `δ j`. It is
 `exists_forall_le_sub_sum_of_coloring`, starting from `(s, s)`, for the corrections of both
-components by `D.affinePeakSectionPair k x`, the pair transversality quantity and the sets of
-centres at pairwise rescaled distance at least `R`. -/
+components by `D.affinePeakSectionPair k x`, the pair transversality quantity and the relation
+of rescaled distance at least `R`. -/
 private theorem exists_forall_le_pairTransversalityQuantity_of_coloring [∀ y, Nonempty (P y)]
     {k : ℕ}
     {S : Finset M} {N : ℕ} (c : M → Fin N) (s : Π y, PowerBundle P k y)
@@ -152,9 +152,9 @@ private theorem exists_forall_le_pairTransversalityQuantity_of_coloring [∀ y, 
   obtain ⟨w, hw, hlow⟩ := exists_forall_le_sub_sum_of_coloring (D.affinePeakSectionPair k)
     (pairTransversalityQuantity J α k)
     (fun x ↦ (D.chart k x).symm '' closedBall 0 1)
-    (fun T ↦ ∀ x ∈ T, ∀ x' ∈ T, x ≠ x' → R ≤ rescaledDist I k x x') c
+    (fun x x' ↦ R ≤ rescaledDist I k x x') c
     (u₀ := fun y ↦ (s y, s y)) (e := fun j ↦ C₁ * δ j) hδ0 (fun j _ ↦ hold j) hnew
-    (fun j _ ↦ Finset.forall_mem_filter_val_eq_of_forall_eq hsep j)
+    hsep
     (fun j hj T hT hsepT U hUS w hw ↦ by
       have hw1 (x : M) (hx : x ∈ U) (i : Fin 2) : ‖EuclideanSpace.row ℂ i (w x)‖ ≤ 1 :=
         (EuclideanSpace.norm_row_apply_le ℂ i (w x)).trans

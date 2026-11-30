@@ -8,9 +8,11 @@ module
 public import SymplecticGeometry.Geometry.Manifold.FiberBundle.RestrictsTo
 public import TauCeti.Geometry.Symplectic.Manifold.Orientation
 public import TauCeti.Geometry.Symplectic.Manifold.TwoForm
+public import SymplecticGeometry.Geometry.Manifold.Orientation.PositiveForm
 import SymplecticGeometry.LinearAlgebra.BilinearForm.Nondegenerate
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Smooth
 import SymplecticGeometry.Geometry.Symplectic.Manifold.Family
+import SymplecticGeometry.Geometry.Symplectic.Manifold.Volume
 
 /-!
 # Vertically nondegenerate two-forms and forms compatible with an oriented atlas
@@ -53,6 +55,8 @@ to the product orientation `oB × oF`.
   an oriented atlas is vertically nondegenerate.
 * `TauCeti.MapFiber.Atlas.IsOrientedCompatible.finrank_eq`: if `M` has a point, a form compatible
   with an oriented atlas forces the dimension of `M` to be `m + k`.
+* `TauCeti.MapFiber.Atlas.IsOrientedCompatible.isPositive_mpullback`: when the fibre is a
+  surface, a compatible form pulls back on each fibre to a form positive for its orientation.
 
 ## Implementation notes
 
@@ -297,6 +301,16 @@ theorem isVerticallyNondegenerate (h : A.IsOrientedCompatible hA oB oF τ) :
     SmoothTwoForm.IsVerticallyNondegenerate IB proj τ :=
   isVerticallyNondegenerate_of_isNondegenerate_mpullback hA fun b ↦
     h.isNondegenerate_mpullback b b (A.mem_baseSet_trivAt b)
+
+/-- **Compatible forms are positive on the fibres of a surface bundle.** If the model fibre is
+oriented by an orientation `oF` indexed by `Fin 2`, then the pull-back of a form `τ` compatible
+with an oriented atlas to each fibre, read through a chart, is positive for `oF`. -/
+theorem isPositive_mpullback {oF : TauCeti.Manifold.Orientation IF F (Fin 2)}
+    (h : A.IsOrientedCompatible hA oB oF τ) (b : B) {b' : B} (hb' : b' ∈ (A.trivAt b).baseSet) :
+    oF.IsPositive (SmoothForm.mpullback ((A.trivAt b).fiberInclusionMap hb')
+      ((A.trivAt b).contMDiff_fiberInclusionMap (hA.contMDiffOn_trivAt_symm b) hb') τ).val :=
+  ((h.isNondegenerate_mpullback b b' hb').orientation_eq_iff_isPositive
+    (oF.card_eq.symm.trans (Fintype.card_fin 2))).1 (h.orientation_mpullback b b' hb')
 
 end IsOrientedCompatible
 

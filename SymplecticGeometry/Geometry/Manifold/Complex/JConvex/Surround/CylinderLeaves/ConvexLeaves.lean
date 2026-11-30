@@ -120,9 +120,9 @@ theorem isConvexShapeOverRAt_assembledCylinderLeaf_of_cylinderLeafData
     (hR₀I : ∀ u, R₀ u ∈ Icc R_q R_T)
     (hR₀eq : EqOn (fun u ↦ smoothedMax w_R (R₀ u) (ψ u (5 * δ / 4) - a)) R₀
       (Icc (-64 * δ ^ 2) u_T))
-    (hc : ContDiff ℝ ∞ c) (hcδ : ∀ u, -64 * δ ^ 2 + η ≤ u → c u ≤ δ / 32)
+    (hcδ : ∀ u, -64 * δ ^ 2 + η ≤ u → c u ≤ δ / 32)
     (hcw : ∀ u ≤ u₂, w_Q ≤ c u)
-    (hV : ContDiff ℝ ∞ V) (hVI : ∀ u, V u ∈ Icc 0 (2 * w_Q + δ / 160))
+    (hVI : ∀ u, V u ∈ Icc 0 (2 * w_Q + δ / 160))
     (hVη : ∀ u ≤ -64 * δ ^ 2 + η, V u = 2 * w_Q + δ / 160) (hV0 : ∀ u, u_V ≤ u → V u = 0)
     {u : ℝ} (hu : u ∈ Ico (-64 * δ ^ 2) u₂) {R : ℝ} (hR : 0 < R) :
     IsConvexShapeOverRAt (assembledCylinderLeaf w ψ δ (5 * δ / 4) u₃' (-64 * δ ^ 2 + η) w_Q c V
@@ -151,7 +151,7 @@ theorem isConvexShapeOverRAt_assembledCylinderLeaf_of_cylinderLeafData
     · exact isConvexShapeOverRAt_smoothedMin_max_leafOverR_of_cylinderLeafData_of_mem_Ico hδ
         hχ₂ hχ₅ hχ₆ hχ₉ hr₀ hr₀δ hu₃₀ hu₃₃' hu₃'v hv hvstd hε hu₄ hu₄₂ hu₂δ hψ₁ hψ₂ hψ₃ hψ₅
         hψ₆ hkeep hψ₁₀ hht₁ hM₁ hM₃ hR_q hC_L hR_T hwδ hw_Q hw_Qw hw_R₀ hw_R hη hu_V hu_VT hQ
-        hQ₃ hQ₀ hP hP0 hPm hdP hdPa ha₀ ha hPa' hPa hddP hS hS0 hdS hdSI hR₀T hc hcδ hcw hV hV0
+        hQ₃ hQ₀ hP hP0 hPm hdP hdPa ha₀ ha hPa' hPa hddP hS hS0 hdS hdSI hR₀T hcδ hcw hV0
         ⟨hT, hu₂⟩ hR
     · exact isConvexShapeOverRAt_smoothedMin_max_leafOverR_of_cylinderLeafData_of_mem_Ioc hδ
         hχ₅ hr₀δ hu₃₃' hu₃'v hv hvstd hu₄ hu₄₂ hkeep hR_q hC_L hη hwδ hwu₃' hw_Q hw_Qw hw_R₀
