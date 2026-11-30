@@ -477,8 +477,8 @@ API: `quotientDelTransversalityQuantity_def`, `_nonneg`,
 `.congr`, `isUniformlyTransverseQuotientDel_swap`.
 
 **Stability under `C²` perturbations** (the note of #3348).
-`abs_quotientDelTransversalityQuantity_add_sub_le_jetNorm`: for `c > 0` and
-`B` there is `C` such that, for `k` large, if the readings of `s` at `y`
+`exists_abs_quotientDelTransversalityQuantity_add_sub_le_jetNorm`: for `c > 0` and
+`B` there is `C ≥ 0` such that, for `k` large, if the readings of `s` at `y`
 have `2`-jet at most `B` at `0`, `c ≤ ‖(s y).1‖` and the `2`-jet norms of
 the components of `t` at `y` are at most `c / 2`, then the quantity of
 `s + t` at `y` differs from that of `s` by at most `C` times the larger of
@@ -491,7 +491,7 @@ where the denominator is bounded below. The bound needs the denominator: the
 quantity is not stable where it vanishes. So the global step uses the cut-off
 quantity
 `D.quotientDelCutQuantity ε k s y = min (ε / 16) (max (max (ε - ‖s y‖) (‖s y‖ - 3 * ‖(s y).1‖)) (D.quotientDelTransversalityQuantity k s y))`,
-with `abs_quotientDelCutQuantity_add_sub_le_jetNorm`: it moves by at most
+with `exists_abs_quotientDelCutQuantity_add_sub_le_jetNorm`: it moves by at most
 `C` times the `2`-jet norms of `t` everywhere. The first two terms are at least `ε / 8` where `‖s y‖ < ε / 2`
 or `‖(s y).1‖ < ‖s y‖ / 4`, and move by at most `4` times the `0`-jet of `t`;
 elsewhere the denominator is at least `ε / 8` and the previous lemma
@@ -695,7 +695,7 @@ the points of the balls of radius `r₁` about the centres.
 
 The iteration runs twice, first correcting the numerators, then, for the
 swap, the denominators; the second keeps the first by
-`abs_quotientDelCutQuantity_add_sub_le_jetNorm`, since its corrections have
+`exists_abs_quotientDelCutQuantity_add_sub_le_jetNorm`, since its corrections have
 `2`-jet norm at most `∑ j, C₁ * δ j`, which the constants make small. Both
 keep conditions 1 and 2 with half their constant, by
 `IsUniformlyTransversePair.add_of_jetNorm_le` and
