@@ -15,7 +15,7 @@ public import SymplecticGeometry.Geometry.Diffeomorphism.OrthogonalSphere
 import SymplecticGeometry.Geometry.Diffeomorphism.Orientation
 import SymplecticGeometry.Geometry.Manifold.Diffeomorph.Basic
 import TauCeti.AlgebraicTopology.FundamentalGroup.HomotopyEquiv
-import TauCeti.AlgebraicTopology.FundamentalGroup.Homeomorph
+import TauCeti.AlgebraicTopology.FundamentalGroup.Homeomorph.Basic
 import TauCeti.Topology.Algebra.CliffordAlgebra.Spin.UniversalCover
 import TauCeti.Topology.Homotopy.DeformationRetract
 import TauCeti.Topology.Homotopy.HomotopyEquiv

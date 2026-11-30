@@ -15,7 +15,7 @@ public import TauCeti.Analysis.ODE.DysonSeries
 import SymplecticGeometry.Analysis.ODE.DysonSeries
 import SymplecticGeometry.Analysis.SpecialFunctions.SmoothSegmentPath
 import SymplecticGeometry.Analysis.Calculus.Deriv.ContinuousLinearMap
-import TauCeti.Analysis.Calculus.ContDiff.FDerivApply
+import TauCeti.Analysis.Calculus.ContDiff.FDeriv.Apply
 import TauCeti.Analysis.Calculus.FDeriv.Prod
 import TauCeti.Analysis.Calculus.ContinuousLinearMapInverse
 import TauCeti.Analysis.Calculus.FDeriv.Mul

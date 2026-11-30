@@ -9,7 +9,7 @@ public import Mathlib.LinearAlgebra.Projectivization.Basic
 public import Mathlib.Algebra.MvPolynomial.PDeriv
 public import Mathlib.RingTheory.MvPolynomial.Homogeneous
 public import Mathlib.FieldTheory.IsAlgClosed.Basic
-import TauCeti.Algebra.Polynomial.Homogenize
+import TauCeti.Algebra.Polynomial.Homogenize.Basic
 import TauCeti.LinearAlgebra.Projectivization.Basic
 
 /-!
