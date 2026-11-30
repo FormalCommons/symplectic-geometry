@@ -80,7 +80,7 @@ variable {E H M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [Topological
 starting from the pair `(s, s)`: colour `j` is corrected with coefficients of size `δ j ≤ λ`, by
 `hcorr`, which is the conclusion of `exists_correction_pair_of_separated` for `δ j`. It is
 `exists_forall_le_sub_sum_of_coloring`, starting from `(s, s)`, for the corrections of both
-components by `D.affinePeakSection k x`, the pair transversality quantity and the sets of
+components by `D.affinePeakSectionPair k x`, the pair transversality quantity and the sets of
 centres at pairwise rescaled distance at least `R`. -/
 private theorem exists_forall_le_pairTransversalityQuantity_of_coloring [∀ y, Nonempty (P y)]
     {k : ℕ}
@@ -112,14 +112,11 @@ private theorem exists_forall_le_pairTransversalityQuantity_of_coloring [∀ y, 
       ∃ w : M → EuclideanSpace ℂ (Fin 2 × Option ι), (∀ x ∈ T, ‖w x‖ ≤ δ j) ∧
         (∀ x ∈ T, ∀ z ∈ closedBall (0 : StdSpace ι) 1,
           δ j / Real.log (1 / δ j) ^ p / 8 - C₂ * δ j * Real.exp (-c₂ * R ^ 2) ≤
-            pairTransversalityQuantity J α k (t - fun y ↦
-              (∑ x' ∈ T, D.affinePeakSection k x' (WithLp.toLp 2 fun j ↦ w x' (0, j)) y,
-                ∑ x' ∈ T, D.affinePeakSection k x' (WithLp.toLp 2 fun j ↦ w x' (1, j)) y))
+            pairTransversalityQuantity J α k (t - ∑ x' ∈ T, D.affinePeakSectionPair k x' (w x'))
               ((D.chart k x).symm z)) ∧
         ∀ y : M, pairTransversalityQuantity J α k t y - C₁ * δ j ≤
-          pairTransversalityQuantity J α k (t - fun y ↦
-            (∑ x' ∈ T, D.affinePeakSection k x' (WithLp.toLp 2 fun j ↦ w x' (0, j)) y,
-              ∑ x' ∈ T, D.affinePeakSection k x' (WithLp.toLp 2 fun j ↦ w x' (1, j)) y)) y) :
+          pairTransversalityQuantity J α k (t - ∑ x' ∈ T, D.affinePeakSectionPair k x' (w x'))
+            y) :
     ∃ w : M → EuclideanSpace ℂ (Fin 2 × Option ι), (∀ x ∈ S, ‖w x‖ ≤ lam) ∧
       ∀ x ∈ S, ∀ z ∈ closedBall (0 : StdSpace ι) 1,
         b N ≤ pairTransversalityQuantity J α k (fun y ↦
@@ -127,21 +124,12 @@ private theorem exists_forall_le_pairTransversalityQuantity_of_coloring [∀ y, 
             (s - ∑ x ∈ S, D.affinePeakSection k x (WithLp.toLp 2 fun j ↦ w x (1, j))) y))
           ((D.chart k x).symm z) := by
   classical
-  -- The correction of both components at a centre, and its sums.
-  set g : M → EuclideanSpace ℂ (Fin 2 × Option ι) → Π y, PowerBundle P k y × PowerBundle P k y :=
-    fun x w y ↦ (D.affinePeakSection k x (WithLp.toLp 2 fun j ↦ w (0, j)) y,
-      D.affinePeakSection k x (WithLp.toLp 2 fun j ↦ w (1, j)) y) with hg
-  have hsumg (U : Finset M) (w : M → EuclideanSpace ℂ (Fin 2 × Option ι)) :
-      ∑ x ∈ U, g x (w x) = fun y ↦
-        (∑ x ∈ U, D.affinePeakSection k x (WithLp.toLp 2 fun j ↦ w x (0, j)) y,
-          ∑ x ∈ U, D.affinePeakSection k x (WithLp.toLp 2 fun j ↦ w x (1, j)) y) := by
-    funext y
-    ext <;> simp [hg, Finset.sum_apply, Prod.fst_sum, Prod.snd_sum]
+  -- The pair `(s, s)` minus a sum of corrections, component by component.
   have hbase (U : Finset M) (w : M → EuclideanSpace ℂ (Fin 2 × Option ι)) :
-      (fun y ↦ (s y, s y)) - ∑ x ∈ U, g x (w x) = fun y ↦
+      (fun y ↦ (s y, s y)) - ∑ x ∈ U, D.affinePeakSectionPair k x (w x) = fun y ↦
         ((s - ∑ x ∈ U, D.affinePeakSection k x (WithLp.toLp 2 fun j ↦ w x (0, j))) y,
           (s - ∑ x ∈ U, D.affinePeakSection k x (WithLp.toLp 2 fun j ↦ w x (1, j))) y) := by
-    rw [hsumg]
+    rw [sum_affinePeakSectionPair]
     funext y
     ext <;> simp [Finset.sum_apply]
   -- The hypotheses of the correction for a component `s - Σ_{x ∈ U} D.affinePeakSection k x (u x)`.
@@ -161,7 +149,8 @@ private theorem exists_forall_le_pairTransversalityQuantity_of_coloring [∀ y, 
     have h := D.jetNorm_and_dbarJetNorm_add_le_add (hs y) hneg (hsB y)
       (by rw [jetNorm_neg, dbarJetNorm_neg]; exact hB U hU u hu y)
     exact ⟨h.1, (D.dbarJetNorm_mono k _ y (by norm_num : 1 ≤ 2)).trans h.2⟩
-  obtain ⟨w, hw, hlow⟩ := exists_forall_le_sub_sum_of_coloring g (pairTransversalityQuantity J α k)
+  obtain ⟨w, hw, hlow⟩ := exists_forall_le_sub_sum_of_coloring (D.affinePeakSectionPair k)
+    (pairTransversalityQuantity J α k)
     (fun x ↦ (D.chart k x).symm '' closedBall 0 1)
     (fun T ↦ ∀ x ∈ T, ∀ x' ∈ T, x ≠ x' → R ≤ rescaledDist I k x x') c
     (u₀ := fun y ↦ (s y, s y)) (e := fun j ↦ C₁ * δ j) hδ0 (fun j _ ↦ hold j) hnew
@@ -176,14 +165,13 @@ private theorem exists_forall_le_pairTransversalityQuantity_of_coloring [∀ y, 
       have h₁ := hcomp U hUS _ fun x hx ↦ hw1 x hx 1
       have ht := hbase U w
       obtain ⟨w', hw', hT', hall⟩ := hcorr j hj T hT hsepT
-        ((fun y ↦ (s y, s y)) - ∑ x ∈ U, g x (w x))
+        ((fun y ↦ (s y, s y)) - ∑ x ∈ U, D.affinePeakSectionPair k x (w x))
         (fun y ↦ by rw [ht]; exact (h₀ y).1) (fun y ↦ by rw [ht]; exact (h₁ y).1)
         (fun y ↦ by rw [ht]; exact (h₀ y).2) (fun y ↦ by rw [ht]; exact (h₁ y).2)
       refine ⟨w', hw', fun x hx _ ⟨z, hz, hy⟩ ↦ ?_, fun _ _ y _ ↦ ?_⟩
-      · rw [hsumg T w', ← hy]
+      · rw [← hy]
         exact hT' x hx z hz
-      · rw [hsumg T w']
-        exact hall y)
+      · exact hall y)
   refine ⟨w, fun x hx ↦ (hw x hx).trans (hδ _), fun x hx z hz ↦ ?_⟩
   have := hlow x hx _ (Set.mem_image_of_mem _ hz)
   rwa [hbase] at this
