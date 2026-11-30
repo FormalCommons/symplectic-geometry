@@ -183,17 +183,16 @@ theorem exists_local_correction_quotientDel [I.Boundaryless] [DecidableEq ι] [N
   have hf₁ : ∀ y : StdSpace ι, ‖y‖ < R → ε / 10 ≤ ‖f₁ y‖ := by
     intro y hy
     have hy' : y ∈ ball (0 : StdSpace ι) (11 / 10) := mem_ball_zero_iff.2 (by linarith)
-    have h := (convex_ball (0 : StdSpace ι) (11 / 10)).norm_image_sub_le_of_jetNormAt_le (r := 3)
-      (by norm_num) (fun w hw ↦ (hs₁ w hw).1.differentiableAt (by norm_num))
+    have h := Convex.abs_norm_image_sub_norm_image_le_of_jetNormAt_le
+      (convex_ball (0 : StdSpace ι) (11 / 10))
+      (r := 3) (by norm_num) (fun w hw ↦ (hs₁ w hw).1.differentiableAt (by norm_num))
       (fun w hw ↦ (hs₁ w hw).2.1.trans (le_max_left B 1)) (mem_ball_self (by norm_num)) hy'
     rw [sub_zero] at h
     have hRy : B' * ‖y‖ ≤ ε / 20 := by
       calc B' * ‖y‖ ≤ B' * (ε / (20 * B')) := by gcongr; exact hy.le.trans (min_le_right _ _)
         _ = ε / 20 := by field_simp
     have h0 : ‖f₁ 0‖ = ‖(s x).1‖ := D.norm_reading_apply_zero hk x _
-    have := norm_sub_norm_le (f₁ 0) (f₁ y)
-    rw [norm_sub_rev] at this
-    linarith
+    linarith [neg_abs_le (‖f₁ y‖ - ‖f₁ 0‖)]
   have hh₀ : ∀ z' ∈ ball (0 : EuclideanSpace ℂ ι) R, A⁻¹ ≤ ‖h₀ z'‖ := by
     intro z' hz'
     have hz'' : ‖e z'‖ < R := by rwa [e.norm_map, ← mem_ball_zero_iff]
@@ -264,14 +263,11 @@ theorem exists_local_correction_quotientDel [I.Boundaryless] [DecidableEq ι] [N
   have hU : quotientDel (fun v ↦ D.reading k x (fun y ↦ (s' y).2) (e v) / (peakFunction k ∘ e) v)
       (fun v ↦ D.reading k x (fun y ↦ (s' y).1) (e v) / (peakFunction k ∘ e) v)
       =ᶠ[𝓝 (e.symm z)] quotientDel (fun v ↦ g₀ v - quadraticPerturbation w v) h₀ := by
-    filter_upwards [hnum.eventually_nhds] with y hy
-    ext i
-    simp only [quotientDel_apply]
-    rw [Filter.EventuallyEq.wirtingerDeriv_eq]
-    filter_upwards [hy] with v hv
-    rw [Function.comp_apply, hv]
-    -- the denominators agree by the definitions of `s'` and `h₀`
-    rfl
+    have hden : (fun v ↦ D.reading k x (fun y ↦ (s' y).1) (e v) / (peakFunction k ∘ e) v) = h₀ :=
+      by simp only [s', h₀, f₁, Function.comp_def]
+    -- `hnum` writes `peakFunction k (e v)` for the `(peakFunction k ∘ e) v` of `hkf`, which is
+    -- the same term by definition of the composition.
+    exact hnum.quotientDel (Filter.EventuallyEq.of_eq hden)
   have halt := hT (e.symm z) (mem_closedBall_zero_iff.2 (hzu ▸ hzR₀))
   have hQ := hkf x z hz1 s' h₀C h₁C hB₀ hB₁ hc₀ (peakFunction k ∘ e) hG θ (by
     dsimp only

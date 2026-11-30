@@ -223,7 +223,7 @@ theorem exists_isUniformlyTransversePair [FiniteDimensional ℝ E] [CompactSpace
   obtain ⟨s₀, hs₀, η₀, hη₀, hs₀T⟩ := D.exists_isUniformlyTransverse hg hJ hα hρ₀
   obtain ⟨hs₀sm, hs₀B⟩ := (D.isAsymptoticallyHolomorphic_def s₀).1 hs₀
   obtain ⟨B₀, hB₀⟩ := hs₀B 2
-  obtain ⟨C₀, hcol⟩ := D.exists_eventually_forall_le_of_coloring hg hρ₀
+  obtain ⟨C₀, hcol⟩ := D.exists_eventually_forall_le_of_coloring hg hρ₀ one_pos
   obtain ⟨B, hBk⟩ := D.exists_jetNorm_sum_affinePeakSection_le_of_subset hg hJ hα hρ₀ C₀ m 2
   obtain ⟨C, c, -, hC⟩ := D.exists_jetNorm_sum_affinePeakSection_le hg hJ hα hρ₀ C₀ m 1
   obtain ⟨p, -, δ₀, hδ₀, C₁, C₂, c₂, hc₂, Hcorr⟩ :=
@@ -243,8 +243,8 @@ theorem exists_isUniformlyTransversePair [FiniteDimensional ℝ E] [CompactSpace
     linarith
   obtain ⟨R, hR, b, δ, hb, -, hbanti, hδ, hold, hnew⟩ :=
     exists_coloring_iteration_constants p m (2 * C₁) (2 * C₂) (lt_min hδ₀ hlam) hc₂ C₀
-  have hgood := hcol (W := EuclideanSpace ℂ (Fin 2 × Option ι)) (lam := lam)
-    (b := fun j ↦ b j / 2) _ (fun k S w y ↦
+  have hgood := hcol (W := EuclideanSpace ℂ (Fin 2 × Option ι)) (b := fun j ↦ b j / 2) _
+    (fun _ S w ↦ ∀ x ∈ S, ‖w x‖ ≤ lam) (fun k S w y ↦
       pairTransversalityQuantity J α k (fun y ↦
         ((s₀ k - ∑ x ∈ S, D.affinePeakSection k x (WithLp.toLp 2 fun j ↦ w x (0, j))) y,
           (s₀ k - ∑ x ∈ S, D.affinePeakSection k x (WithLp.toLp 2 fun j ↦ w x (1, j))) y)) y)

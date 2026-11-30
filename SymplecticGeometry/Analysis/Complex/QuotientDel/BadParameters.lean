@@ -55,6 +55,9 @@ symmetric, with no correction by conjugate derivatives.
 ## Main results
 
 * `SymplecticGeometry.quotientDel_apply_of_differentiableAt`: `∂ᵢ (f / h) = ∂ᵢf / h - f ∂ᵢh / h²`.
+* `Filter.EventuallyEq.quotientDel`: `quotientDel` is a local operator; near a point it depends
+  only on the quotient `f / h` near that point
+  (`SymplecticGeometry.quotientDel_eventuallyEq_of_div_eventuallyEq`).
 * `SymplecticGeometry.quotientDel_div_eventuallyEq`: a common factor of `f` and `h` that does not
   vanish near a point does not change `quotientDel f h` there.
 * `SymplecticGeometry.quotientDel_comp_smul`: after the dilation `y ↦ c • y` of the variable,
@@ -141,6 +144,21 @@ theorem quotientDel_apply (f h : EuclideanSpace ℂ σ → ℂ) (y : EuclideanSp
     quotientDel f h y i = wirtingerDeriv (fun y ↦ f y / h y) y (EuclideanSpace.single i 1) := by
   simp [quotientDel_def]
 
+/-- `quotientDel f h` near `z` depends only on the quotient `f / h` near `z`. -/
+theorem quotientDel_eventuallyEq_of_div_eventuallyEq {f f' h h' : EuclideanSpace ℂ σ → ℂ}
+    {z : EuclideanSpace ℂ σ} (hq : (fun y ↦ f y / h y) =ᶠ[𝓝 z] fun y ↦ f' y / h' y) :
+    quotientDel f h =ᶠ[𝓝 z] quotientDel f' h' := by
+  filter_upwards [hq.eventuallyEq_nhds] with y hy
+  ext i
+  simp only [quotientDel_apply, hy.wirtingerDeriv_eq]
+
+/-- `quotientDel` is a local operator: if `f = f'` and `h = h'` near `z`, then
+`quotientDel f h = quotientDel f' h'` near `z`. -/
+theorem _root_.Filter.EventuallyEq.quotientDel {f f' h h' : EuclideanSpace ℂ σ → ℂ}
+    {z : EuclideanSpace ℂ σ} (hf : f =ᶠ[𝓝 z] f') (hh : h =ᶠ[𝓝 z] h') :
+    quotientDel f h =ᶠ[𝓝 z] quotientDel f' h' :=
+  quotientDel_eventuallyEq_of_div_eventuallyEq (hf.div hh)
+
 /-- After a complex dilation of the variable, `quotientDel` gets the factor `c`:
 `(∂ᵢ (f (c ·) / h (c ·)) y)ᵢ = c (∂ᵢ (f / h) (c y))ᵢ`. -/
 theorem quotientDel_comp_smul (f h : EuclideanSpace ℂ σ → ℂ) (c : ℂ) (y : EuclideanSpace ℂ σ) :
@@ -164,11 +182,8 @@ theorem quotientDel_apply_of_differentiableAt (hf : DifferentiableAt ℝ f y)
 `quotientDel` near a point where `G` does not vanish. -/
 theorem quotientDel_div_eventuallyEq {G : EuclideanSpace ℂ σ → ℂ} (hG : ∀ᶠ w in 𝓝 z, G w ≠ 0) :
     quotientDel (fun w ↦ f w / G w) (fun w ↦ h w / G w) =ᶠ[𝓝 z] quotientDel f h := by
-  filter_upwards [hG.eventually_nhds] with y hy
-  ext i
-  simp only [quotientDel_apply]
-  rw [Filter.EventuallyEq.wirtingerDeriv_eq]
-  filter_upwards [hy] with w hw
+  refine quotientDel_eventuallyEq_of_div_eventuallyEq ?_
+  filter_upwards [hG] with w hw
   exact div_div_div_cancel_right₀ hw _ _
 
 /-- Where `f` and `h` are `C^(m+1)` and `h` does not vanish, `quotientDel f h` is `C^m`. -/
