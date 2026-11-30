@@ -15,7 +15,7 @@ public import SymplecticGeometry.Topology.VectorBundle.Complex.ChernClass.Projec
 import SymplecticGeometry.AlgebraicTopology.Cohomology.LerayHirsch.ProjectiveSpace
 import SymplecticGeometry.AlgebraicTopology.Cohomology.MapComp
 import SymplecticGeometry.Analysis.Normed.Module.TensorProduct.ProjectiveSeminorm
-import SymplecticGeometry.Topology.VectorBundle.TensorProduct.Pullback
+import TauCeti.Topology.VectorBundle.TensorProduct.Pullback
 import SymplecticGeometry.Topology.VectorBundle.ProjectiveBundle.ClassifyingMap
 import SymplecticGeometry.Geometry.Manifold.Projectivization.Tautological
 import SymplecticGeometry.Geometry.Manifold.Projectivization.TwistCore

@@ -202,7 +202,7 @@ by `I'` on a finite-dimensional space, `σ.IsSymplectic`, `hG` as above, and
 `h : σ.IsMomentMap (InfinitesimalAction.fundamental I G I' M) μ`:
 
 ```lean
-theorem TauCeti.SmoothTwoForm.IsMomentMap.exists_isConvexChart
+theorem TauCeti.SmoothTwoForm.IsMomentMap.exists_isConvexChart_comp
     (h : σ.IsMomentMap (InfinitesimalAction.fundamental I G I' M) μ) (hσ : σ.IsSymplectic)
     (hG : ∀ g : G, SmoothForm.mpullback (fun x : M ↦ g • x)
       (ContMDiffSMul.contMDiff_const_smul (I := I) g) σ = σ)
@@ -241,8 +241,8 @@ Ceti's `exists_weightModelChart` and
 The global results and the milestone. With `G` a torus acting smoothly on a
 compact connected boundaryless manifold, `σ.IsSymplectic` and `hG`:
 
-- `TauCeti.SmoothTwoForm.IsMomentMap.convex_range`: the image of $\mu$ is
-  convex. From `IsMomentMap.exists_isConvexChart` and Tau Ceti's
+- `TauCeti.SmoothTwoForm.IsMomentMap.convex_range_of_preconnectedSpace`: the image of $\mu$ is
+  convex. From `IsMomentMap.exists_isConvexChart_comp` and Tau Ceti's
   `IsProperMap.convex_range_of_isConvexChart` for `e ∘ μ` with `e` the
   equivalence of a basis (`Continuous.isProperMap` on a compact space), and
   `Convex.linear_image` for `e.symm`;
@@ -250,8 +250,8 @@ compact connected boundaryless manifold, `σ.IsSymplectic` and `hG`:
   nonempty fibre is connected, from Tau Ceti's
   `IsProperMap.isPreconnected_preimage_singleton_of_isConvexChart` in the same
   way;
-- `TauCeti.SmoothTwoForm.IsMomentMap.range_eq_convexHull_image_fixedPoints`:
-  `range μ = convexHull ℝ (μ '' MulAction.fixedPoints G M)`, from `convex_range`,
+- `TauCeti.SmoothTwoForm.IsMomentMap.range_eq_convexHull_image_fixedPoints_of_preconnectedSpace`:
+  `range μ = convexHull ℝ (μ '' MulAction.fixedPoints G M)`, from `convex_range_of_preconnectedSpace`,
   Tau Ceti's `range_subset_convexHull_image_fixedPoints` and
   `image_subset_range`;
 - the milestone, in the page's sign, with the model `𝓘(ℝ, E')`:

@@ -17,7 +17,7 @@ import SymplecticGeometry.Geometry.Symplectic.Hamiltonian.MomentMap.ContMDiff
 
 Let a compact commutative Lie group `G` act smoothly on a compact connected symplectic manifold
 `(M, σ)` without boundary, preserving `σ`, with moment map `μ : M → 𝔤*`. Every point of `M` lies
-in a convexity chart of `μ` (`TauCeti.SmoothTwoForm.IsMomentMap.exists_isConvexChart`), and `μ`
+in a convexity chart of `μ` (`TauCeti.SmoothTwoForm.IsMomentMap.exists_isConvexChart_comp`), and `μ`
 is proper since `M` is compact, so the local-to-global theorem of Bjorndahl and Karshon, in the
 form of Tau Ceti's `IsProperMap.convex_range_of_isConvexChart` and
 `IsProperMap.isPreconnected_preimage_singleton_of_isConvexChart`, shows that the image of `μ` is
@@ -51,13 +51,17 @@ The results in Tau Ceti's namespace are stated in Tau Ceti's sign for moment map
 for which `fun x ↦ -μ x` is a moment map in Tau Ceti's sense. Convexity, the convex hull and the
 fibres are unchanged by the sign, up to negation.
 
+Tau Ceti's `TauCeti.SmoothTwoForm.IsMomentMap.convex_range` and
+`TauCeti.SmoothTwoForm.IsMomentMap.range_eq_convexHull_image_fixedPoints` state the first and
+third results below for a connected `M`; here `M` need only be preconnected.
+
 ## Main results
 
-* `TauCeti.SmoothTwoForm.IsMomentMap.convex_range`: the image of `μ` is convex.
+* `TauCeti.SmoothTwoForm.IsMomentMap.convex_range_of_preconnectedSpace`: the image of `μ` is convex.
 * `TauCeti.SmoothTwoForm.IsMomentMap.isConnected_preimage_singleton`: every nonempty fibre of `μ`
   is connected, over critical values included.
-* `TauCeti.SmoothTwoForm.IsMomentMap.range_eq_convexHull_image_fixedPoints`: for a torus, the
-  image of `μ` is the convex hull of the image of the fixed set.
+* `IsMomentMap.range_eq_convexHull_image_fixedPoints_of_preconnectedSpace`: for a torus, the image
+  of `μ` is the convex hull of the image of the fixed set.
 * `SymplecticGeometry.atiyah_guillemin_sternberg`: the convexity theorem of Atiyah and
   Guillemin–Sternberg, with connected fibres.
 
@@ -94,7 +98,7 @@ attribute [local instance] ContMDiffMul.boundarylessManifold
 /-- **The image of a moment map is convex.** Let a compact commutative Lie group `G` act smoothly
 on a compact connected symplectic manifold `(M, σ)` without boundary, preserving `σ`, with moment
 map `μ`. Then the image of `μ` is a convex subset of `𝔤*`. -/
-theorem convex_range
+theorem convex_range_of_preconnectedSpace
     (h : σ.IsMomentMap (InfinitesimalAction.fundamental I G I' M) μ) (hσ : σ.IsSymplectic)
     (hG : ∀ g : G, SmoothForm.mpullback (fun x : M ↦ g • x)
       (ContMDiffSMul.contMDiff_const_smul (I := I) g) σ = σ) :
@@ -102,7 +106,7 @@ theorem convex_range
   -- `𝔤*` carries no norm, so `μ` is read in the coordinates `e` of a basis.
   set e := (Module.finBasis ℝ (Module.Dual ℝ (GroupLieAlgebra I G))).equivFun
   have hp : IsProperMap (e ∘ μ) := (h.continuous_linearMap_comp e).isProperMap
-  have hloc := h.exists_isConvexChart hσ hG e
+  have hloc := h.exists_isConvexChart_comp hσ hG e
   have hc := (hp.convex_range_of_isConvexChart hloc).linear_image e.symm.toLinearMap
   rw [range_comp, image_image] at hc
   simpa using hc
@@ -120,7 +124,7 @@ theorem isConnected_preimage_singleton
   -- `𝔤*` carries no norm, so `μ` is read in the coordinates `e` of a basis.
   set e := (Module.finBasis ℝ (Module.Dual ℝ (GroupLieAlgebra I G))).equivFun
   have hp : IsProperMap (e ∘ μ) := (h.continuous_linearMap_comp e).isProperMap
-  have hloc := h.exists_isConvexChart hσ hG e
+  have hloc := h.exists_isConvexChart_comp hσ hG e
   obtain ⟨x, rfl⟩ := hη
   refine ⟨⟨x, rfl⟩, ?_⟩
   convert hp.isPreconnected_preimage_singleton_of_isConvexChart hloc (e (μ x)) using 1
@@ -131,13 +135,13 @@ theorem isConnected_preimage_singleton
 torus `G` act smoothly on a compact connected symplectic manifold `(M, σ)` without boundary,
 preserving `σ`, with moment map `μ`. Then the image of `μ` is the convex hull of the image under
 `μ` of the fixed set `M^G`. -/
-theorem range_eq_convexHull_image_fixedPoints [PreconnectedSpace G]
+theorem range_eq_convexHull_image_fixedPoints_of_preconnectedSpace [PreconnectedSpace G]
     (h : σ.IsMomentMap (InfinitesimalAction.fundamental I G I' M) μ) (hσ : σ.IsSymplectic)
     (hG : ∀ g : G, SmoothForm.mpullback (fun x : M ↦ g • x)
       (ContMDiffSMul.contMDiff_const_smul (I := I) g) σ = σ) :
     range μ = convexHull ℝ (μ '' MulAction.fixedPoints G M) :=
   (h.range_subset_convexHull_image_fixedPoints hσ.isNondegenerate).antisymm <|
-    convexHull_min (image_subset_range _ _) (h.convex_range hσ hG)
+    convexHull_min (image_subset_range _ _) (h.convex_range_of_preconnectedSpace hσ hG)
 
 end TauCeti.SmoothTwoForm.IsMomentMap
 
@@ -201,7 +205,7 @@ theorem atiyah_guillemin_sternberg
   · rw [himage]
     exact (h.finite_image_fixedPoints).neg
   · rw [← image_univ, himage, himage, convexHull_neg, image_univ,
-      h.range_eq_convexHull_image_fixedPoints hσ hG]
+      h.range_eq_convexHull_image_fixedPoints_of_preconnectedSpace hσ hG]
   · rw [hμν, preimage_comp, neg_preimage, neg_singleton]
     refine h.isConnected_preimage_singleton hσ hG ?_
     rw [hμν, range_comp] at hη
