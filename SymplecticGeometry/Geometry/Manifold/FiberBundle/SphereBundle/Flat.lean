@@ -76,10 +76,13 @@ By Tau Ceti's `IsQuotientCoveringMap.associatedSectionEquiv`, sections of the fl
 `s(w) = (Im w₁, Im w₂, Re (w₁ w₂))` and `t(w) = (Re w₁, Re w₂, 0)`
 (`SymplecticGeometry.flatLiftS`, `SymplecticGeometry.flatLiftT`) are equivariant
 (`SymplecticGeometry.flatLiftS_smul`, `SymplecticGeometry.flatLiftT_smul`), and give the
-sections `SymplecticGeometry.flatSectionS` and `SymplecticGeometry.flatSectionT`. These are smooth
-(`SymplecticGeometry.contMDiff_flatSectionS`, `SymplecticGeometry.contMDiff_flatSectionT`), by
+sections `SymplecticGeometry.flatSectionS` and `SymplecticGeometry.flatSectionT`. A section of
+the flat bundle is `C^n` exactly when its equivariant function is
+(`SymplecticGeometry.contMDiff_section_flatVectorBundleCore_iff`), by
 `IsQuotientCoveringMap.contMDiff_section_associatedCore_iff` for the square map, a local
 diffeomorphism (`SymplecticGeometry.ClosedConnectedOrientedSurface.isLocalDiffeomorph_npowTorus`).
+So both sections are smooth
+(`SymplecticGeometry.contMDiff_flatSectionS`, `SymplecticGeometry.contMDiff_flatSectionT`).
 The section `s` vanishes nowhere (`SymplecticGeometry.flatSectionS_ne_zero`): where
 `Im w₁ = Im w₂ = 0`, both `w₁` and `w₂` are `±1`, and so is `Re (w₁ w₂)`. Normalized for the
 fixed Euclidean fibre metric, it gives the smooth unit section `ŝ = s / ‖s‖` of the flat sphere
@@ -410,26 +413,34 @@ theorem associatedSectionEquiv_flatSectionT :
       Circle × Circle → EuclideanSpace ℝ (Fin 3)) = flatLiftT := by
   rw [flatSectionT, Equiv.apply_symm_apply]
 
+/-- A section of the flat rank-three bundle is `C^n` exactly when its `kleinFourRep`-equivariant
+function on `Circle × Circle`, given by `IsQuotientCoveringMap.associatedSectionEquiv`, is `C^n`
+for the charts of the torus. -/
+theorem contMDiff_section_flatVectorBundleCore_iff {n : ℕ∞ω}
+    {σ : ∀ x, flatVectorBundleCore.Fiber x} :
+    ContMDiff (𝓡 2) ((𝓡 2).prod 𝓘(ℝ, EuclideanSpace ℝ (Fin 3))) n
+        (fun x ↦ TotalSpace.mk' (EuclideanSpace ℝ (Fin 3)) x (σ x)) ↔
+      ContMDiff (M := torus) (𝓡 2) 𝓘(ℝ, EuclideanSpace ℝ (Fin 3)) n
+        ((isQuotientCoveringMap_npowTorus 2).associatedSectionEquiv kleinFourRep σ :
+          Circle × Circle → EuclideanSpace ℝ (Fin 3)) := by
+  -- The cover `Circle × Circle` carries the charts of the torus.
+  let : ChartedSpace (EuclideanSpace ℝ (Fin 2)) (Circle × Circle) :=
+    (inferInstance : ChartedSpace (EuclideanSpace ℝ (Fin 2)) torus)
+  exact (isQuotientCoveringMap_npowTorus 2).contMDiff_section_associatedCore_iff kleinFourRep
+    (isLocalDiffeomorph_npowTorus two_ne_zero) le_rfl
+
 /-- The section `flatSectionS` is smooth. -/
 theorem contMDiff_flatSectionS :
     ContMDiff (𝓡 2) ((𝓡 2).prod 𝓘(ℝ, EuclideanSpace ℝ (Fin 3))) ∞
       fun x ↦ TotalSpace.mk' (EuclideanSpace ℝ (Fin 3)) x (flatSectionS x) := by
-  -- The cover `Circle × Circle` carries the charts of the torus.
-  let : ChartedSpace (EuclideanSpace ℝ (Fin 2)) (Circle × Circle) :=
-    (inferInstance : ChartedSpace (EuclideanSpace ℝ (Fin 2)) torus)
-  rw [(isQuotientCoveringMap_npowTorus 2).contMDiff_section_associatedCore_iff kleinFourRep
-    (isLocalDiffeomorph_npowTorus two_ne_zero) le_rfl, associatedSectionEquiv_flatSectionS]
+  rw [contMDiff_section_flatVectorBundleCore_iff, associatedSectionEquiv_flatSectionS]
   exact contMDiff_flatLiftS
 
 /-- The section `flatSectionT` is smooth. -/
 theorem contMDiff_flatSectionT :
     ContMDiff (𝓡 2) ((𝓡 2).prod 𝓘(ℝ, EuclideanSpace ℝ (Fin 3))) ∞
       fun x ↦ TotalSpace.mk' (EuclideanSpace ℝ (Fin 3)) x (flatSectionT x) := by
-  -- The cover `Circle × Circle` carries the charts of the torus.
-  let : ChartedSpace (EuclideanSpace ℝ (Fin 2)) (Circle × Circle) :=
-    (inferInstance : ChartedSpace (EuclideanSpace ℝ (Fin 2)) torus)
-  rw [(isQuotientCoveringMap_npowTorus 2).contMDiff_section_associatedCore_iff kleinFourRep
-    (isLocalDiffeomorph_npowTorus two_ne_zero) le_rfl, associatedSectionEquiv_flatSectionT]
+  rw [contMDiff_section_flatVectorBundleCore_iff, associatedSectionEquiv_flatSectionT]
   exact contMDiff_flatLiftT
 
 /-- The section `flatSectionS` vanishes nowhere. -/

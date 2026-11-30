@@ -32,7 +32,7 @@ file proves the three properties of their Theorem 4.1 in terms of the shape:
   vectors of the level. On the curved part `F` is `shapeGraph χ ∘ shape`, and the positivity is
   `SymplecticGeometry.IsConvexShapeAt.isLeviPosLevelAt`; on the cylinder `F` is `t`, whose Levi
   form is positive definite (`SymplecticGeometry.fderiv_shape_snd_ne_zero`,
-  `SymplecticGeometry.re_leviForm_shape_snd_pos`).
+  `SymplecticGeometry.isStrictlyPlurisubharmonicAt_shape_snd`).
 
 Nothing here is claimed at the corner. For the `χ` of
 `SymplecticGeometry.exists_convexShape_surround`, whose slope tends to `+∞` as `r` decreases to
@@ -144,7 +144,7 @@ theorem exists_levelSet_of_mem_surroundHypersurface {δ : ℝ} {χ : ℝ → ℝ
     refine ⟨fun q ↦ (shape q).2, δ ^ 2, {q | √(shape q).1 < χ δ},
       (isOpen_lt (continuous_sqrt.comp (continuous_fst.comp hsh)) continuous_const).mem_nhds
         hsχ', contDiff_shape.snd.contDiffAt, ?_, ?_,
-        isLeviPosLevelAt_iff.2 fun v hv _ _ ↦ ?_⟩
+        (isStrictlyPlurisubharmonicAt_shape_snd p).isLeviPosLevelAt⟩
     · ext q
       simp only [mem_inter_iff, mem_surroundHypersurface_iff, mem_ofPred_eq, mem_preimage,
         mem_singleton_iff]
@@ -155,7 +155,6 @@ theorem exists_levelSet_of_mem_surroundHypersurface {δ : ℝ} {χ : ℝ → ℝ
           (mem_Ici.2 (hδ' hqt).le) (hδ' hqt)
         linarith
     · exact fderiv_shape_snd_ne_zero (by rw [ht]; positivity)
-    · exact re_leviForm_shape_snd_pos p hv
   · -- On the curved part, `Σ` is the zero level of `shapeGraph χ ∘ shape` near `p`.
     set r := √(shape p).2
     have hr : δ < r := hδ' ht
