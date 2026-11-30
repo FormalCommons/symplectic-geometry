@@ -18,7 +18,9 @@ A map `φ` that is symplectic on a set `s` from `σ` to `σ'`, in the sense of T
 `TauCeti.SmoothTwoForm.IsSymplecticMapOn`, pulls `σ'` back to `σ` at each point of `s`
 (`TauCeti.SmoothTwoForm.IsSymplecticMapOn.mpullback_apply`). This is the pointwise form, on a
 set and with no regularity of `φ`, of Tau Ceti's
-`TauCeti.SmoothTwoForm.isSymplecticMap_iff_mpullback_eq`.
+`TauCeti.SmoothTwoForm.isSymplecticMap_iff_mpullback_eq`. Along a smooth map `j` with values
+in `s`, the composite `φ ∘ j` pulls `σ'` back to the pull-back of `σ` along `j`
+(`TauCeti.SmoothTwoForm.IsSymplecticMapOn.mpullback_comp_eq`).
 
 Symplectomorphisms restrict to open subsets that correspond under them, for the restricted forms:
 `TauCeti.SmoothTwoForm.IsSymplectomorphism.subtype`, for Tau Ceti's `Diffeomorph.subtype`;
@@ -57,6 +59,19 @@ theorem IsSymplecticMapOn.mpullback_apply (h : σ.IsSymplecticMapOn σ' φ s) {x
     have h' := h.apply hx v w
     rw [SmoothBundleForm.eval₂_apply, SmoothBundleForm.eval₂_apply] at h'
     rw [TauCeti.mpullback_apply_pair, ← h']
+
+/-- **Pulling back along a map into the set where a map is symplectic.** If `φ` is symplectic on
+`s` from `σ` to `σ'`, and `j : N → M` is a smooth map with values in `s` at whose values `φ` is
+differentiable, then pulling `σ'` back along `φ ∘ j` gives the pull-back of `σ` along `j`. -/
+theorem IsSymplecticMapOn.mpullback_comp_eq {F G N : Type*} [NormedAddCommGroup F]
+    [NormedSpace ℝ F] [TopologicalSpace G] {J : ModelWithCorners ℝ F G} [TopologicalSpace N]
+    [ChartedSpace G N] [IsManifold J ∞ N] (h : σ.IsSymplecticMapOn σ' φ s) {j : N → M}
+    (hj : ContMDiff J I ∞ j) (hjs : ∀ y, j y ∈ s) (hφ : ∀ y, MDifferentiableAt I I' φ (j y))
+    (hφj : ContMDiff J I' ∞ (φ ∘ j)) :
+    SmoothForm.mpullback (φ ∘ j) hφj σ' = SmoothForm.mpullback j hj σ :=
+  (isSymplecticMap_iff_mpullback_eq hφj).1 <| isSymplecticMapOn_univ.1 <|
+    h.comp ((isSymplecticMap_mpullback σ hj).isSymplecticMapOn _) (fun y _ ↦ hjs y)
+      (fun y _ ↦ hφ y) (fun _ _ ↦ hj.mdifferentiableAt (by simp))
 
 /-! ### Restriction to open subsets -/
 
