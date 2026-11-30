@@ -12,11 +12,13 @@ public import TauCeti.Topology.FiberBundle.Associated.Section
 public import TauCeti.Topology.VectorBundle.Associated.Basic
 public import SymplecticGeometry.Geometry.Manifold.FiberBundle.MapFiber
 public import SymplecticGeometry.Geometry.Manifold.FiberBundle.Associated.Pullback.Principal
+public import SymplecticGeometry.Geometry.Manifold.FiberBundle.Principal.LocalSection
 public import Mathlib.Geometry.Manifold.Algebra.SMul
 public import SymplecticGeometry.Geometry.Manifold.Orientation.PositiveForm
 import Mathlib.Topology.Algebra.Module.Equiv.Submodule
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.Prod
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.ZeroSection
+import SymplecticGeometry.Topology.FiberBundle.Associated.Basic
 import TauCeti.Geometry.Manifold.Diffeomorph.Basic
 import TauCeti.Geometry.Manifold.FiberBundle.Associated.Basic
 import TauCeti.Geometry.Manifold.VectorBundle.Associated.Basic
@@ -81,6 +83,9 @@ smoothness proof here follows.
   the fibre inclusion over that point after the action of the coordinate of `p`.
 * `TauCeti.AssociatedBundle.fiberInclusionMap_trivAt_mapFiberAtlas_apply`: the same fibre inclusion
   is `w ↦ [p, g⁻¹ • w]`, `g` being the coordinate of `p`, read through the quotient map.
+* `TauCeti.AssociatedBundle.trivAt_mapFiberAtlas_symm_apply`: the inverse of the chart at `b`
+  sends `(b', u)` to `[s b', u]`, `s` being the preferred local section of `P` at `b`
+  (`TauCeti.PrincipalBundle.manifoldLocalSection`).
 * `TauCeti.AssociatedBundle.coe_mfderivMkEquiv_apply`: `mfderivMkEquiv` is that derivative.
 * `TauCeti.AssociatedBundle.mfderivMkEquiv_smul_apply`: the isomorphism at `op g • p` is that at
   `p` after the derivative at `v` of `w ↦ g • w`.
@@ -275,6 +280,24 @@ theorem fiberInclusionMap_trivAt_mapFiberAtlas_apply {b b' : B}
       chartedMk G F P (ManifoldTotalSpace.homeomorph G P ⟨b', p⟩,
         (trivializationAt G P b ⟨b', p⟩).2⁻¹ • w) := by
   rw [chartedMk_homeomorph, ← fiberInclusionMap_trivAt_mapFiberAtlas_smul hb' p, smul_inv_smul]
+
+/-- The inverse of the chart at `b` of the atlas `TauCeti.ManifoldTotalSpace.mapFiberAtlas` of the
+associated bundle sends `(b', u)`, for `b'` in its base set, to `[s b', u]`, the image under the
+quotient map `TauCeti.AssociatedBundle.chartedMk` of `(s b', u)`, where
+`s = TauCeti.PrincipalBundle.manifoldLocalSection G P b` is the preferred local section of `P` at
+`b`. -/
+theorem trivAt_mapFiberAtlas_symm_apply [∀ b, Nonempty (P b)] {b b' : B}
+    (hb' : b' ∈ (trivializationAt G P b).baseSet) (u : F) :
+    ((ManifoldTotalSpace.mapFiberAtlas F (AssociatedBundle G P F)).trivAt
+        b).toOpenPartialHomeomorph.symm (b', u) =
+      chartedMk G F P (PrincipalBundle.manifoldLocalSection G P b b', u) := by
+  have : Nonempty F := ⟨u⟩
+  rw [ManifoldTotalSpace.trivAt_mapFiberAtlas, Trivialization.compHomeomorph_symm_apply,
+    Homeomorph.symm_symm, PrincipalBundle.manifoldLocalSection_def, chartedMk_homeomorph]
+  -- Reduce the projections of the point `⟨b', localSection G P b b'⟩`.
+  dsimp only
+  rw [← trivializationAt_symm_eq_mk hb', Trivialization.mk_symm]
+  rwa [baseSet_trivializationAt]
 
 variable [ContMDiffSMul IG IF n G F] [ContMDiffFiberBundle n G P IB IG]
 
