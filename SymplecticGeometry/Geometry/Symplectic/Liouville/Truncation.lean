@@ -66,6 +66,10 @@ diffeomorphism from `∂W` onto the boundary of `{f ≤ T}`; when `∂W` is empt
   diffeomorphism from `∂W` onto the boundary of the truncation `{f ≤ T}` sending `x` to the
   point `(T, x)` of the end
   (`SymplecticGeometry.IsStrongFilling.coe_truncationBoundaryDiffeomorph_apply`).
+* `SymplecticGeometry.IsStrongFilling.completionGlue`: the continuous map on the completion
+  glued from a continuous map on `W` and one on `[0, ∞) × ∂W` that agree on `∂W`
+  (`SymplecticGeometry.IsStrongFilling.completionGlue_toCompletion`,
+  `SymplecticGeometry.IsStrongFilling.completionGlue_completionEnd`).
 
 ## Main results
 

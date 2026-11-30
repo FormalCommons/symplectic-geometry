@@ -24,7 +24,8 @@ zero set (`Complement/Liouville/Filling.lean`) by attaching a part of the end of
 On that end, the map to the complement follows the radial integral curves of the Liouville field
 `X' = correctedLiouvilleField` of the corrected primitive of Giroux's Lemma 7.
 
-So far it contains these radial curves, and the collar of `W_ε` along them. For `0 < k` and
+So far it contains these radial curves, the collar of `W_ε` along them, and the map `q` from a
+truncation of the completion of `W_ε` to `M`. For `0 < k` and
 `0 < ε` with `π k ε² < 1`, the radius
 `ρ = radialRadius k ε` is `ρ t = √((1 - (1 - π k ε²) eᵗ) / (π k))`: it solves
 `π k ρ(t)² = 1 - (1 - π k ε²) eᵗ`, starts at `ρ 0 = ε`, is positive and strictly decreasing for
@@ -51,6 +52,16 @@ of integral curves on a preconnected set with a common value at an endpoint
 (`IsMIntegralCurveOn.eqOn_of_isPreconnected`) makes the two curves agree there. The end of the
 completion of `W_ε` starts inside the collar, so this lets the radial curves describe it.
 
+The map `q` (`PowerBundle.truncationMap`) is stated for any strong filling `W` with a continuous
+map `ι : W → M` and a homeomorphism `e : S ≃ ∂W` with `ι (e φ) = Ψ (discBundlePolar (φ, ε))`,
+such as `W_ε` with the inclusion and `tubeSliceDiffeomorph`. On the part
+`W' = {completionHeight ≤ T}` of the completion, it is `ι` on `W` and
+`Ψ (discBundlePolar (e⁻¹ x, ρ s))` at the point `(s, x)` of the end with `s ≥ 0`. It is glued
+along `∂W` from these two continuous pieces (`IsStrongFilling.completionGlue`), which agree there
+since `ρ 0 = ε`; the end is used only for `s ≥ 0`, where the radius stays in `[0, ε]`. At
+`T = -log (1 - π k ε²)` the radius vanishes, so `q (T, x)` is the point of the zero set over the
+base point of `e⁻¹ x`, when `Ψ` sends the zero section to `f`.
+
 ## Main results
 
 * `SymplecticGeometry.radialRadius`: the radius `ρ`, with `radialRadius_zero`,
@@ -60,6 +71,9 @@ completion of `W_ε` starts inside the collar, so this lets the radial curves de
   radial curves `t ↦ g (φ, ρ t)` are integral curves of `X'`.
 * `SymplecticGeometry.PowerBundle.coe_collarFlow_tubeSliceDiffeomorph`: the collar of the strong
   filling `W_ε` runs along these curves.
+* `SymplecticGeometry.PowerBundle.truncationMap`: the map `q`, with
+  `truncationMap_toCompletion`, `truncationMap_completionEnd` and
+  `truncationMap_completionEnd_neg_log`.
 
 ## References
 
