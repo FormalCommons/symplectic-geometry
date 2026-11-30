@@ -9,7 +9,7 @@ public import SymplecticGeometry.Geometry.Symplectic.Lefschetz.Transversality.De
 public import TauCeti.Geometry.Manifold.Instances.Projectivization
 import SymplecticGeometry.Analysis.InnerProductSpace.Basic
 import SymplecticGeometry.Geometry.Manifold.Instances.Projectivization
-import SymplecticGeometry.LinearAlgebra.Projectivization.Basic
+import TauCeti.LinearAlgebra.Projectivization.Basic
 import TauCeti.Geometry.Manifold.LocalDiffeomorph.Composition
 
 /-!
@@ -31,8 +31,8 @@ scalar.
 ## Main results
 
 * `SymplecticGeometry.pencilMap_eq_mk_inner`: the characteristic property, for any vector `e` of
-  the fibre whose two coordinates do not both vanish (`SymplecticGeometry.inner_ne_zero_iff_ne_zero`
-  says that this means `e ≠ 0` and `s y ≠ 0`).
+  the fibre whose two coordinates do not both vanish; since the fibre is a complex line, these
+  are the nonzero `e`, when `s y ≠ 0` (`vecCons_inner_ne_zero_iff_of_finrank_eq_one`).
 * `SymplecticGeometry.pencilMap_eq_mk_iff`: where `s y ≠ 0`, the pencil map takes the value
   `[α : β]` exactly where `β • (s y).1 - α • (s y).2 = 0`.
 * `SymplecticGeometry.pencilMap_mem_affineOpen` and `SymplecticGeometry.affineChart_pencilMap`:
@@ -72,16 +72,6 @@ variable {M : Type*} [TopologicalSpace M] {P : M → Type*}
 
 variable {k : ℤ} {y : M}
 
-/-- For a nonzero vector `e` of a fibre of `PowerBundle P k`, the coordinates `⟪e, v.1⟫` and
-`⟪e, v.2⟫` of a pair `v` of vectors of that fibre both vanish only when `v = 0`, since the fibre
-is a complex line. -/
-theorem inner_ne_zero_iff_ne_zero {e : PowerBundle P k y} (he : e ≠ 0)
-    {v : PowerBundle P k y × PowerBundle P k y} :
-    ![inner ℂ e v.1, inner ℂ e v.2] ≠ 0 ↔ v ≠ 0 := by
-  have h := PowerBundle.finrank_eq_one P k y
-  simp only [ne_eq, Matrix.cons_eq_zero_iff, Matrix.zero_empty, and_true,
-    inner_eq_zero_iff_of_finrank_eq_one h he, Prod.ext_iff, Prod.fst_zero, Prod.snd_zero]
-
 open Classical in
 /-- The **pencil map** of a pair `s = (s⁰, s¹)` of sections of `PowerBundle P k`: the point
 `[⟪e, s⁰ y⟫ : ⟪e, s¹ y⟫]` of the projective line, for `e` the first nonzero component of `s y`,
@@ -116,7 +106,8 @@ theorem pencilMap_eq_mk_inner {e : PowerBundle P k y}
   have he : e ≠ 0 := by
     rintro rfl
     simp at h
-  have hs : s y ≠ 0 := (inner_ne_zero_iff_ne_zero he).1 h
+  have hV := PowerBundle.finrank_eq_one P k y
+  have hs : s y ≠ 0 := (vecCons_inner_ne_zero_iff_of_finrank_eq_one hV he).1 h
   classical
   set e₀ := if (s y).1 = 0 then (s y).2 else (s y).1 with he₀_def
   have he₀ : e₀ ≠ 0 := by
@@ -124,11 +115,12 @@ theorem pencilMap_eq_mk_inner {e : PowerBundle P k y}
     split_ifs with h₁
     · exact fun h₂ ↦ hs (Prod.ext h₁ h₂)
     · exact h₁
-  have h₀ : ![inner ℂ e₀ (s y).1, inner ℂ e₀ (s y).2] ≠ 0 := (inner_ne_zero_iff_ne_zero he₀).2 hs
+  have h₀ : ![inner ℂ e₀ (s y).1, inner ℂ e₀ (s y).2] ≠ 0 :=
+    (vecCons_inner_ne_zero_iff_of_finrank_eq_one hV he₀).2 hs
   rw [pencilMap_def]
   simp only [← he₀_def]
   rw [dite_eq_right_of_eq_false (eq_false h₀)]
-  obtain ⟨c, rfl⟩ := (finrank_eq_one_iff_of_ne_zero' e₀ he₀).1 (PowerBundle.finrank_eq_one P k y) e
+  obtain ⟨c, rfl⟩ := (finrank_eq_one_iff_of_ne_zero' e₀ he₀).1 hV e
   rw [eq_comm, mk_eq_mk_iff']
   exact ⟨starRingEnd ℂ c, funext (Fin.forall_fin_two.2 ⟨by simp [inner_smul_left],
     by simp [inner_smul_left]⟩)⟩
@@ -140,17 +132,17 @@ theorem pencilMap_eq_mk_iff (hs : s y ≠ 0) {α β : ℂ} (h : ![α, β] ≠ 0)
   have hV := PowerBundle.finrank_eq_one P k y
   have : Nontrivial (PowerBundle P k y) := Module.nontrivial_of_finrank_eq_succ hV
   obtain ⟨e, he⟩ := exists_ne (0 : PowerBundle P k y)
-  have h₀ := (inner_ne_zero_iff_ne_zero he).2 hs
-  rw [pencilMap_eq_mk_inner h₀, mk_eq_mk_iff_mul_sub_mul_eq_zero, ←
+  have h₀ := (vecCons_inner_ne_zero_iff_of_finrank_eq_one hV he).2 hs
+  rw [pencilMap_eq_mk_inner h₀, mk_eq_mk_iff_det_eq_zero, Matrix.det_fin_two_of, ←
     inner_eq_zero_iff_of_finrank_eq_one hV he, inner_sub_right, inner_smul_right,
     inner_smul_right]
-  simp only [Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_fin_one]
   constructor <;> intro h' <;> linear_combination h'
 
 /-- Where the first component of the pair does not vanish, the pencil map lies in the standard
 affine open `affineOpen 0` of the projective line. -/
 theorem pencilMap_mem_affineOpen (h : (s y).1 ≠ 0) : pencilMap k s y ∈ affineOpen 0 := by
-  have h₀ := (inner_ne_zero_iff_ne_zero (v := s y) h).2 fun hs ↦ h (congrArg Prod.fst hs)
+  have h₀ := (vecCons_inner_ne_zero_iff_of_finrank_eq_one
+    (PowerBundle.finrank_eq_one P k y) (w := s y) h).2 fun hs ↦ h (congrArg Prod.fst hs)
   rw [pencilMap_eq_mk_inner h₀, mk_mem_affineOpen_iff]
   simpa using h
 
@@ -158,7 +150,8 @@ theorem pencilMap_mem_affineOpen (h : (s y).1 ≠ 0) : pencilMap k s y ∈ affin
 in the standard affine chart `affineChart 0` is the pencil quotient. -/
 theorem affineChart_pencilMap (h : (s y).1 ≠ 0) :
     affineChart 0 (pencilMap k s y) = fun _ ↦ pencilQuotient k s y := by
-  have h₀ := (inner_ne_zero_iff_ne_zero (v := s y) h).2 fun hs ↦ h (congrArg Prod.fst hs)
+  have h₀ := (vecCons_inner_ne_zero_iff_of_finrank_eq_one
+    (PowerBundle.finrank_eq_one P k y) (w := s y) h).2 fun hs ↦ h (congrArg Prod.fst hs)
   rw [pencilMap_eq_mk_inner h₀, affineChart_mk, pencilQuotient_def]
   funext j
   simp [inner_self_eq_norm_sq_to_K]
@@ -166,7 +159,8 @@ theorem affineChart_pencilMap (h : (s y).1 ≠ 0) :
 /-- Where the second component of the pair does not vanish, the pencil map lies in the standard
 affine open `affineOpen 1` of the projective line. -/
 theorem pencilMap_mem_affineOpen_one (h : (s y).2 ≠ 0) : pencilMap k s y ∈ affineOpen 1 := by
-  have h₀ := (inner_ne_zero_iff_ne_zero (v := s y) h).2 fun hs ↦ h (congrArg Prod.snd hs)
+  have h₀ := (vecCons_inner_ne_zero_iff_of_finrank_eq_one
+    (PowerBundle.finrank_eq_one P k y) (w := s y) h).2 fun hs ↦ h (congrArg Prod.snd hs)
   rw [pencilMap_eq_mk_inner h₀, mk_mem_affineOpen_iff]
   simpa using h
 
@@ -174,7 +168,8 @@ theorem pencilMap_mem_affineOpen_one (h : (s y).2 ≠ 0) : pencilMap k s y ∈ a
 map in the standard affine chart `affineChart 1` is the pencil quotient of the swapped pair. -/
 theorem affineChart_one_pencilMap (h : (s y).2 ≠ 0) :
     affineChart 1 (pencilMap k s y) = fun _ ↦ pencilQuotient k (fun y ↦ (s y).swap) y := by
-  have h₀ := (inner_ne_zero_iff_ne_zero (v := s y) h).2 fun hs ↦ h (congrArg Prod.snd hs)
+  have h₀ := (vecCons_inner_ne_zero_iff_of_finrank_eq_one
+    (PowerBundle.finrank_eq_one P k y) (w := s y) h).2 fun hs ↦ h (congrArg Prod.snd hs)
   rw [pencilMap_eq_mk_inner h₀, affineChart_mk, pencilQuotient_def]
   funext j
   simp [inner_self_eq_norm_sq_to_K, Subsingleton.elim j 0]

@@ -57,7 +57,9 @@ Facts about inner product spaces that complement Mathlib's
   is the whole space), exchanging `v` and `w` inverts it, and its norm is `‖w‖ / ‖v‖`.
   They lie in the root namespace too. On the scalar field itself, `RCLike.inner_div_norm_sq`
   says that this quotient is `w / v`. In such a space, `inner_eq_zero_iff_of_finrank_eq_one`
-  says that `⟪v, w⟫ = 0` for a nonzero `v` only when `w = 0`.
+  says that `⟪v, w⟫ = 0` for a nonzero `v` only when `w = 0`, and
+  `vecCons_inner_ne_zero_iff_of_finrank_eq_one` says the same for the pair of inner products of
+  `v` with the components of a pair.
 
 ## References
 
@@ -103,6 +105,13 @@ theorem inner_eq_zero_iff_of_finrank_eq_one (h : Module.finrank 𝕜 E = 1) {v :
     {w : E} : inner 𝕜 v w = 0 ↔ w = 0 := by
   refine ⟨fun hw ↦ ?_, fun hw ↦ by rw [hw, inner_zero_right]⟩
   rw [← inner_div_norm_sq_smul_of_finrank_eq_one h hv w, hw, zero_div, zero_smul]
+
+/-- In an inner product space of dimension one, the inner products `⟪v, w.1⟫` and `⟪v, w.2⟫` of a
+nonzero vector `v` with the two components of a pair `w` both vanish only when `w = 0`. -/
+theorem vecCons_inner_ne_zero_iff_of_finrank_eq_one (h : Module.finrank 𝕜 E = 1) {v : E}
+    (hv : v ≠ 0) {w : E × E} : ![inner 𝕜 v w.1, inner 𝕜 v w.2] ≠ 0 ↔ w ≠ 0 := by
+  simp only [ne_eq, Matrix.cons_eq_zero_iff, Matrix.zero_empty, and_true,
+    inner_eq_zero_iff_of_finrank_eq_one h hv, Prod.ext_iff, Prod.fst_zero, Prod.snd_zero]
 
 /-- In an inner product space of dimension one, the quotient `⟪w, v⟫ / ‖w‖ ^ 2` of `v` by `w` is
 the inverse of the quotient `⟪v, w⟫ / ‖v‖ ^ 2` of `w` by `v`. Both are `0` when `v` or `w`
