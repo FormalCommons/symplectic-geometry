@@ -93,7 +93,8 @@ the corrected pair at `(D.chart k b).symm z` is the line through them, which is 
 * `SymplecticGeometry.RescaledUnitaryCharts.exists_eventually_le_rescaledDist_of_eq_zero`: the
   common zeros of `s₀ k` are a uniform rescaled distance apart.
 * `SymplecticGeometry.RescaledUnitaryCharts.pencilMap_basePointCorrection_chart_symm`: near a
-  common zero, off it, the pencil map of the corrected pair is `z ↦ g • [w]` in the chart.
+  point `b`, off it, the pencil map of a pair corrected at `b` is `z ↦ g • [w]` in the chart, for
+  `g` the matrix of the pair of linear parts at `b`.
 
 ## References
 
@@ -527,45 +528,36 @@ theorem exists_eventually_le_rescaledDist_of_eq_zero [T2Space M] [I.Boundaryless
         rfl)
   exact ⟨ρ₁, hρ₁, hsep.mono fun k hk a b ha hb hab ↦ hk a ha b hb hab⟩
 
-/-- **The pencil map of the corrected pair near a base point.** Under the hypotheses of
-`RescaledUnitaryCharts.eventually_exists_generalLinearGroup_smul_eq_modelDel_reading`,
-for `k` large, at every zero `b` of `s₀ k` there is `g : GL (Fin 2) ℂ` such that for every `r`
-with `r / 2 < ρ₀ * √k` and every `z ≠ 0` in the closed ball of radius `r / 2`, the pencil map of
-the pair `s₀ k` with both components corrected at `b` with radius `r` takes at
-`(D.chart k b).symm z` the value `g • [w]`, for `w = (complexToRealEuclidean (Fin 2)).symm z`. -/
-theorem pencilMap_basePointCorrection_chart_symm [∀ y, Nonempty (P y)]
-    (D : RescaledUnitaryCharts P σ J α (Fin 2) k₀ ρ₀)
-    [RiemannianBundle (fun x : M ↦ TangentSpace I x)]
-    (hg : ∀ (y : M) (v w : TangentSpace I y), inner ℝ v w = σ.eval₂ y v (J y w))
-    (hα : IsCircleConnectionForm α) (hρ₀ : 0 < ρ₀) {η : ℝ} (hη : 0 < η)
-    {s₀ : ∀ k : ℕ, Π y, PowerBundle P k y × PowerBundle P k y}
-    (hs : IsUniformlyTransversePair J α η s₀)
-    (hs₁ : ∀ᶠ k in Filter.atTop, ∀ x : M,
-      DifferentiableAt ℝ (D.reading k x fun y ↦ (s₀ k y).1) 0)
-    (hs₂ : ∀ᶠ k in Filter.atTop, ∀ x : M,
-      DifferentiableAt ℝ (D.reading k x fun y ↦ (s₀ k y).2) 0) :
-    ∀ᶠ k in Filter.atTop, ∀ b : M, s₀ k b = 0 → ∃ g : GL (Fin 2) ℂ, ∀ r : ℝ,
-      r / 2 < ρ₀ * √k → ∀ z ∈ closedBall (0 : StdSpace (Fin 2)) (r / 2), ∀ hz : z ≠ 0,
-        pencilMap k (fun y ↦
-            ((s₀ k y).1 + D.basePointCorrection k b r (fun y ↦ (s₀ k y).1) y,
-              (s₀ k y).2 + D.basePointCorrection k b r (fun y ↦ (s₀ k y).2) y))
-            ((D.chart k b).symm z) =
-          g • Projectivization.mk ℂ ((complexToRealEuclidean (Fin 2)).symm z)
-            ((LinearEquiv.map_ne_zero_iff _).2 hz) := by
-  filter_upwards [D.eventually_exists_generalLinearGroup_smul_eq_modelDel_reading hg hα hρ₀ hη
-      hs hs₁ hs₂, Filter.eventually_ge_atTop k₀] with k hk hk₀ b hb
-  obtain ⟨g, hg⟩ := hk b hb
-  refine ⟨g, fun r hrk z hz hz0 ↦ ?_⟩
+/-- **The pencil map of the corrected pair near a base point.** Let `r / 2 < ρ₀ * √k`, and let
+`g : GL (Fin 2) ℂ` act on `w` as the pair of linear parts `ℓⁱ = modelDel (D.reading k b sⁱ) 0`
+of the components of `s` at `b`, evaluated at `complexToRealEuclidean (Fin 2) w`. Then for every
+`z ≠ 0` in the closed ball of radius `r / 2`, the pencil map of the pair `s` with both components
+corrected at `b` with radius `r` takes at `(D.chart k b).symm z` the value `g • [w]`, for
+`w = (complexToRealEuclidean (Fin 2)).symm z`. -/
+theorem pencilMap_basePointCorrection_chart_symm
+    (D : RescaledUnitaryCharts P σ J α (Fin 2) k₀ ρ₀) {k : ℕ} (hk₀ : k₀ ≤ k) (b : M) {r : ℝ}
+    (hrk : r / 2 < ρ₀ * √k) (s : Π y, PowerBundle P k y × PowerBundle P k y)
+    (g : GL (Fin 2) ℂ)
+    (hg : ∀ w : Fin 2 → ℂ,
+      g • w = ![modelDel (D.reading k b fun y ↦ (s y).1) 0 (complexToRealEuclidean (Fin 2) w),
+        modelDel (D.reading k b fun y ↦ (s y).2) 0 (complexToRealEuclidean (Fin 2) w)])
+    {z : StdSpace (Fin 2)} (hz : z ∈ closedBall 0 (r / 2)) (hz0 : z ≠ 0) :
+    pencilMap k (fun y ↦
+        ((s y).1 + D.basePointCorrection k b r (fun y ↦ (s y).1) y,
+          (s y).2 + D.basePointCorrection k b r (fun y ↦ (s y).2) y))
+        ((D.chart k b).symm z) =
+      g • Projectivization.mk ℂ ((complexToRealEuclidean (Fin 2)).symm z)
+        ((LinearEquiv.map_ne_zero_iff _).2 hz0) := by
   set w := (complexToRealEuclidean (Fin 2)).symm z
   set γ : ℂ := ((Real.exp (-‖z‖ ^ 2 / 4) : ℝ) : ℂ)
   have hw : w ≠ 0 := (LinearEquiv.map_ne_zero_iff _).2 hz0
   have hgw : g • w ≠ 0 := (smul_ne_zero_iff_ne g).2 hw
   have hγ : γ ≠ 0 := Complex.ofReal_ne_zero.2 (Real.exp_pos _).ne'
   -- Both corrected readings at `z` are `ℓⁱ z * γ z`, so together they are `γ z • g • w`.
-  have hread : ![D.reading k b (fun y ↦ (s₀ k y).1 +
-        D.basePointCorrection k b r (fun y ↦ (s₀ k y).1) y) z,
-      D.reading k b (fun y ↦ (s₀ k y).2 +
-        D.basePointCorrection k b r (fun y ↦ (s₀ k y).2) y) z] = γ • (g • w) := by
+  have hread : ![D.reading k b (fun y ↦ (s y).1 +
+        D.basePointCorrection k b r (fun y ↦ (s y).1) y) z,
+      D.reading k b (fun y ↦ (s y).2 +
+        D.basePointCorrection k b r (fun y ↦ (s y).2) y) z] = γ • (g • w) := by
     rw [← Pi.add_def, ← Pi.add_def, D.reading_add_basePointCorrection_eqOn hk₀ b hrk _ hz,
       D.reading_add_basePointCorrection_eqOn hk₀ b hrk _ hz, hg w,
       (complexToRealEuclidean (Fin 2)).apply_symm_apply z]
