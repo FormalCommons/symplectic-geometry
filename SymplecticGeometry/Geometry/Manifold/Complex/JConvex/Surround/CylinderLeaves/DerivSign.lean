@@ -135,9 +135,9 @@ theorem deriv_smoothedMin_max_leafOverR_left_neg (hδ : δ ≤ rₐ) (hη : 0 �
     one_ne_zero hδ hη hw_Q hw_Qw hwδ hP hS hPa hc hV hRs hq.continuous hconv htop hs hRa
   have hVu := (hVd.differentiable one_ne_zero).differentiableAt (x := u)
   -- The profile at the height `R` is differentiable and nonincreasing in `u`.
-  have hPu : DifferentiableAt ℝ (fun u ↦ P (R - R_p u) + S (R - R_s u)) u :=
-    ((contDiff_cylinderProfile hPd hSd hRpd hRsd).differentiable one_ne_zero).differentiableAt.comp
-      u (differentiableAt_id.prodMk (differentiableAt_const R))
+  have hPu := differentiableAt_cylinderProfile (R := R) (u := u)
+    (hPd.differentiable one_ne_zero _) (hSd.differentiable one_ne_zero _)
+    (hRpd.differentiable one_ne_zero _) (hRsd.differentiable one_ne_zero _)
   have hP' := (antitone_cylinderProfile hP hSm hRpm hRsm R).deriv_nonpos (x := u)
   -- The embedding `u' ↦ (u', R)` of the height `R`.
   have hemb : Tendsto (fun u' : ℝ ↦ (u', R)) (𝓝 u) (𝓝 (u, R)) :=

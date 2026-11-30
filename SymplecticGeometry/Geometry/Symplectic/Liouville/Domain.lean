@@ -111,8 +111,7 @@ theorem isMIntegralCurveOn_completionEnd (x : (𝓡∂ (n + 1)).boundary W) :
   refine ContinuousLinearMap.ext_ring ?_
   have key := h.mfderiv_completionEnd_apply hq
   rw [Manifold.prodVectorField_constVectorField_zero_apply] at key
-  exact (MDifferentiableAt.mfderiv_uncurry_apply_mk_zero (f := fun s x ↦ h.completionEnd (s, x))
-    hd 1).symm.trans (key.trans (one_smul ℝ _).symm)
+  exact (hd.mfderiv_apply_mk_zero 1).symm.trans (key.trans (one_smul ℝ _).symm)
 
 /-- Along the lines `t ↦ Φ (t, x)` of the collar map, which are integral curves of `Y` on
 `(-ε, 0]`, a function `g` on `W` differentiable at `Φ (s, x)` has derivative `dg(Y)` at `s`. -/
