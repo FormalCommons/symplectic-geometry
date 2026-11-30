@@ -60,27 +60,29 @@ theorem isSmoothEmbedding_prodMkRight_of_extChartAt_eq_zero [IsManifold I n M] [
 
 namespace SmoothEmbedding
 
-variable [IsManifold I n M] [IsManifold J n N] {c : N}
+variable [IsManifold I n M] [IsManifold J n N]
 
 variable (I M n) in
 /-- **Slices of a product.** If the preferred chart of `N` at `c` sends `c` to `0`, this is the
 slice `x ↦ (x, c)` of the product `M × N`, as a bundled `C^n` smooth embedding. -/
-def prodMkLeft (hc : extChartAt J c c = 0) : SmoothEmbedding I (I.prod J) n M (M × N) :=
+def prodMkLeft (c : N) (hc : extChartAt J c c = 0) :
+    SmoothEmbedding I (I.prod J) n M (M × N) :=
   .ofIsSmoothEmbedding (fun x ↦ (x, c)) (isSmoothEmbedding_prodMkLeft_of_extChartAt_eq_zero hc)
 
 @[simp]
-theorem prodMkLeft_apply (hc : extChartAt J c c = 0) (x : M) :
-    prodMkLeft I M n hc x = (x, c) :=
+theorem prodMkLeft_apply (c : N) (hc : extChartAt J c c = 0) (x : M) :
+    prodMkLeft I M n c hc x = (x, c) :=
   ofIsSmoothEmbedding_apply _ _ x
 
-theorem coe_prodMkLeft (hc : extChartAt J c c = 0) :
-    ⇑(prodMkLeft I M n hc) = fun x ↦ (x, c) :=
+theorem coe_prodMkLeft (c : N) (hc : extChartAt J c c = 0) :
+    ⇑(prodMkLeft I M n c hc) = fun x ↦ (x, c) :=
   coe_ofIsSmoothEmbedding _ _
 
 /-- The differential of the slice `x ↦ (x, c)` at `x` sends a tangent vector `w` of `M` to the
 tangent vector `(w, 0)` of `M × N` at `(x, c)`. -/
-theorem mfderiv_prodMkLeft_apply (hc : extChartAt J c c = 0) (x : M) (w : TangentSpace I x) :
-    mfderiv I (I.prod J) (prodMkLeft I M n hc) x w = (w, 0) := by
+theorem mfderiv_prodMkLeft_apply (c : N) (hc : extChartAt J c c = 0) (x : M)
+    (w : TangentSpace I x) :
+    mfderiv I (I.prod J) (prodMkLeft I M n c hc) x w = (w, 0) := by
   rw [coe_prodMkLeft]
   exact mfderiv_prodMk_left_apply w
 

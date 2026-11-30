@@ -300,7 +300,7 @@ def polarZeroSlice (hs : ContMDiff I (I.prod 𝓘(ℝ, F)) ∞ fun x ↦ TotalSp
     SmoothEmbedding (IB.prod (𝓡 1)) ((IB.prod (𝓡 1)).prod 𝓘(ℝ)) ∞
       (ManifoldTotalSpace Circle (Fiber ℂ (PowerModel k) (PowerBundle Q k) ℂ))
       (polarQuotientOpens Ψ hs h0) :=
-  (SmoothEmbedding.prodMkLeft _ _ ∞ (c := (0 : ℝ)) (by simp)).codRestrict _
+  (SmoothEmbedding.prodMkLeft _ _ ∞ (0 : ℝ) (by simp)).codRestrict _
     fun φ ↦ by rw [SmoothEmbedding.prodMkLeft_apply]; exact hX φ
 
 @[simp]
@@ -331,7 +331,7 @@ theorem mfderiv_polarZeroSlice_apply
       (w, (0 : ℝ)) := by
   rw [← Manifold.mfderiv_subtype_val_comp_apply, polarZeroSlice,
     SmoothEmbedding.val_comp_codRestrict]
-  exact SmoothEmbedding.mfderiv_prodMkLeft_apply _ φ w
+  exact SmoothEmbedding.mfderiv_prodMkLeft_apply _ _ φ w
 
 end Opens
 

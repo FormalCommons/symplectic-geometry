@@ -155,7 +155,7 @@ variable {EQ HQ E H M : Type*}
 variable (J Q) in
 /-- The zero slice `q ↦ (q, 0)` of `Q × ℂ`, as a smooth embedding. -/
 def zeroSlice : SmoothEmbedding J (J.prod 𝓘(ℝ, ℂ)) ∞ Q (Q × ℂ) :=
-  SmoothEmbedding.prodMkLeft J Q ∞ (c := (0 : ℂ)) (by simp)
+  SmoothEmbedding.prodMkLeft J Q ∞ (0 : ℂ) (by simp)
 
 @[simp]
 theorem zeroSlice_apply (q : Q) : zeroSlice J Q q = (q, 0) := by
