@@ -105,10 +105,10 @@ structures of the bundle by `example`s.
 ## Main results
 
 * `SymplecticGeometry.PowerBundle.mk_op_smul`: `[p · g, z] = (g : ℂ) ^ k • [p, z]`.
-* `SymplecticGeometry.PowerBundle.mk_eq_smul_mk`: `[p, x] = (g ^ k * x) • [p₀, 1]` for `p = p₀ · g`.
 * `SymplecticGeometry.PowerBundle.mk_one_ne_zero`: `[p, 1] ≠ 0`.
 * `SymplecticGeometry.PowerBundle.finrank_eq_one`: the fibres are complex lines.
 * `SymplecticGeometry.PowerBundle.finrank_real_eq_two`: the fibres have real dimension two.
+* `SymplecticGeometry.PowerBundle.mk_eq_smul_mk`: `[p, x] = (g ^ k * x) • [p₀, 1]` for `p = p₀ · g`.
 * `SymplecticGeometry.PowerModel.finrank_real_eq_two`: the model fibre has real dimension two.
 * `SymplecticGeometry.PowerBundle.contMDiffVectorBundle`: for a smooth principal bundle, a smooth
   vector bundle.
@@ -291,19 +291,6 @@ theorem mk_op_smul {b : B} (p : P b) (g : Circle) (z : PowerModel k) :
       ((g : ℂ) ^ k) • (AssociatedBundle.mk Circle p z : PowerBundle P k b) := by
   rw [AssociatedBundle.mk_smul, PowerModel.smul_def, AssociatedBundle.mk_smul_scalar]
 
-/-- Every point `[p, x]` of a fibre of `PowerBundle P k` is a multiple of `[p₀, 1]`, for any point
-`p₀` of the same fibre of `P`: the factor is `g ^ k * x`, where `g` is the division of `p`
-by `p₀`, so that `p = p₀ · g`. -/
-theorem mk_eq_smul_mk {b : B} (p₀ p : P b) (x : PowerModel k) :
-    AssociatedBundle.mk Circle p x =
-      (((PrincipalBundle.division Circle p₀ p : ℂ) ^ k * PowerModel.toComplex x) •
-        AssociatedBundle.mk Circle p₀ (PowerModel.toComplex.symm 1) : PowerBundle P k b) := by
-  conv_lhs => rw [← PrincipalBundle.smul_division (G := Circle) p₀ p]
-  rw [mk_op_smul, mul_smul, ← AssociatedBundle.mk_smul_scalar p₀ (PowerModel.toComplex x)]
-  congr 2
-  apply PowerModel.toComplex.injective
-  simp
-
 /-- The class `[p, 1]` in a fibre of `PowerBundle P k` is nonzero. -/
 theorem mk_one_ne_zero {b : B} (p : P b) :
     (AssociatedBundle.mk Circle p (PowerModel.toComplex.symm 1) : PowerBundle P k b) ≠ 0 :=
@@ -346,9 +333,19 @@ theorem frameEquiv_mk {b : B} (p : P b) (w : PowerModel k) :
 
 /-- The vector of coordinate `w` in the frame `[p, 1]` is the class `[p, w]`, with `w` seen in
 the model fibre `PowerModel k`. -/
+@[simp]
 theorem frameEquiv_symm_apply {b : B} (p : P b) (w : ℂ) :
     (frameEquiv (k := k) p).symm w = AssociatedBundle.mk Circle p (PowerModel.toComplex.symm w) :=
   (frameEquiv p).injective <| by simp
+
+/-- Every point `[p, x]` of a fibre of `PowerBundle P k` is a multiple of `[p₀, 1]`, for any point
+`p₀` of the same fibre of `P`: the factor is `g ^ k * x`, where `g` is the division of `p`
+by `p₀`, so that `p = p₀ · g`. -/
+theorem mk_eq_smul_mk {b : B} (p₀ p : P b) (x : PowerModel k) :
+    AssociatedBundle.mk Circle p x =
+      (((PrincipalBundle.division Circle p₀ p : ℂ) ^ k * PowerModel.toComplex x) •
+        AssociatedBundle.mk Circle p₀ (PowerModel.toComplex.symm 1) : PowerBundle P k b) :=
+  (frameEquiv p₀).injective <| by simp [frameEquiv_apply_mk]
 
 /-! The vector bundle and metric structures of Tau Ceti apply. -/
 
@@ -497,7 +494,7 @@ theorem powerAddEquiv_mk {k l : ℤ} {b : B} (p : P b) (z : PowerModel k) (w : P
   congr 1
   · rw [LinearIsometryEquiv.apply_symm_apply, zpow_add₀ (Circle.coe_ne_zero _)]
     ring
-  · simp [powerAddEquiv, PowerBundle.frameEquiv_symm_apply]
+  · simp [powerAddEquiv]
 
 /-- **`powerAddEquiv` is continuous on total spaces**: as a map from the total space of
 `PowerBundle P (k + l)` to that of Tau Ceti's tensor product bundle of `PowerBundle P k` and
