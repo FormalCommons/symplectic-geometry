@@ -10,6 +10,7 @@ public import SymplecticGeometry.Analysis.SpecialFunctions.SmoothedMax
 import Mathlib.Geometry.Manifold.Algebra.LieGroup
 import Mathlib.Geometry.Manifold.ContMDiff.Constructions
 import Mathlib.Geometry.Manifold.ContMDiff.NormedSpace
+import SymplecticGeometry.Geometry.Manifold.Complex.LeviForm
 
 /-!
 # Smoothing the maximum of strictly plurisubharmonic functions
@@ -39,6 +40,8 @@ it, `φ` dominating on the side of `U` and `ψ` on the side of `V`.
   `x`.
 * `SymplecticGeometry.exists_isManifoldStrictlyPlurisubharmonicAt_glue`: gluing two strictly
   plurisubharmonic functions by a smoothed maximum where they overlap.
+* `SymplecticGeometry.exists_isStrictlyPlurisubharmonicAt_glue`: its form on a complex normed
+  space, for `φ` strictly plurisubharmonic everywhere and `ψ` on an open set.
 
 ## References
 
@@ -169,6 +172,31 @@ theorem exists_isManifoldStrictlyPlurisubharmonicAt_glue {n : ℕ∞} (hn : 2 �
     exact ⟨(hψ.contMDiffAt (hV.mem_nhds hxV)).congr_of_eventuallyEq hEq,
       (hψV x hxV).congr_of_eventuallyEq hEq⟩
   · exact absurd hx (by simp [hxU, hxV])
+
+/-- **Gluing strictly plurisubharmonic functions on a complex normed space.** Let `φ : E → ℝ` be
+`C^n` (`n ≥ 2`) and strictly plurisubharmonic everywhere, and `ψ` be `C^n` and strictly
+plurisubharmonic on an open set `V`. Suppose that every point outside `V` has a neighbourhood on
+whose points in `V` we have `ψ + δ ≤ φ`, with `δ > 0`. Then there is a function `F`, `C^n` and
+strictly plurisubharmonic at every point, equal to `φ` outside `V` and to `smoothedMax δ φ ψ` on
+`V`. -/
+theorem exists_isStrictlyPlurisubharmonicAt_glue {n : ℕ∞} (hn : 2 ≤ n) {φ ψ : E → ℝ}
+    {V : Set E} {δ : ℝ} (hδ : 0 < δ) (hV : IsOpen V) (hφ : ContDiff ℝ n φ)
+    (hψ : ContDiffOn ℝ n ψ V) (hφs : ∀ x, IsStrictlyPlurisubharmonicAt φ x)
+    (hψV : ∀ x ∈ V, IsStrictlyPlurisubharmonicAt ψ x)
+    (hfr : ∀ x ∉ V, ∀ᶠ y in 𝓝 x, y ∈ V → ψ y + δ ≤ φ y) :
+    ∃ F : E → ℝ, (∀ x, ContDiffAt ℝ n F x ∧ IsStrictlyPlurisubharmonicAt F x) ∧
+      (∀ x ∉ V, F x = φ x) ∧ ∀ x ∈ V, F x = smoothedMax δ (φ x) (ψ x) := by
+  obtain ⟨F, hF, hFφ, -, hFV⟩ := exists_isManifoldStrictlyPlurisubharmonicAt_glue hn hδ
+    isOpen_univ hV (contMDiffOn_iff_contDiffOn.2 hφ.contDiffOn)
+    (contMDiffOn_iff_contDiffOn.2 hψ)
+    (fun x _ ↦ isManifoldStrictlyPlurisubharmonicAt_iff_isStrictlyPlurisubharmonicAt.2 (hφs x))
+    (fun x hx ↦ isManifoldStrictlyPlurisubharmonicAt_iff_isStrictlyPlurisubharmonicAt.2
+      (hψV x hx))
+    (fun x hx ↦ hfr x hx.2) fun x hx ↦ (hx.2 (mem_univ x)).elim
+  refine ⟨F, fun x ↦ ?_, fun x hx ↦ hFφ ⟨mem_univ x, hx⟩, fun x hx ↦ hFV x ⟨mem_univ x, hx⟩⟩
+  obtain ⟨h1, h2⟩ := hF x (Or.inl (mem_univ x))
+  exact ⟨contMDiffAt_iff_contDiffAt.1 h1,
+    isManifoldStrictlyPlurisubharmonicAt_iff_isStrictlyPlurisubharmonicAt.1 h2⟩
 
 end SymplecticGeometry
 

@@ -20,6 +20,8 @@ is needed, since `-σ` tames `-J` and not `J`.
 ## Main results
 
 * `TauCeti.SmoothTwoForm.Compatible.smul`: `c • σ` is compatible with `J` for `c > 0`.
+* `TauCeti.SmoothTwoForm.compatible_smul_iff`: for `c > 0`, `c • σ` is compatible with `J` if
+  and only if `σ` is.
 * `TauCeti.SmoothTwoForm.IsKahler.smul`: `c • σ` is Kähler for `J` for `c > 0`.
 
 ## References
@@ -47,6 +49,12 @@ theorem Compatible.smul (h : σ.Compatible J) (c : ℝ) (hc : 0 < c) : (c • σ
     tames_iff.2 fun x v hv ↦ by
       simpa only [SmoothForm.eval₂_smul, smul_eq_mul] using
         mul_pos hc (tames_iff.1 h.tames x v hv)⟩
+
+/-- For `c > 0`, `c • σ` is compatible with `J` if and only if `σ` is. -/
+@[simp]
+theorem compatible_smul_iff (c : ℝ) (hc : 0 < c) : (c • σ).Compatible J ↔ σ.Compatible J := by
+  refine ⟨fun h ↦ ?_, fun h ↦ h.smul c hc⟩
+  simpa only [smul_smul, inv_mul_cancel₀ hc.ne', one_smul] using h.smul c⁻¹ (inv_pos.2 hc)
 
 /-- A positive constant multiple of a Kähler form for `J` is a Kähler form for `J`. -/
 theorem IsKahler.smul [FiniteDimensional ℝ E] (h : σ.IsKahler J) (c : ℝ) (hc : 0 < c) :

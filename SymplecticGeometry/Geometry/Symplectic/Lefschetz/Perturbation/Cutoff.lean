@@ -49,6 +49,8 @@ elsewhere the jets vanish.
   `r⁻¹`.
 * `SymplecticGeometry.exists_jetNormAt_chartCutoff_smul_le`: the pointwise bound `C * A` on the
   `n`-jet norm of `chartCutoff r • g`.
+* `SymplecticGeometry.RescaledUnitaryCharts.sectionOfReading_chartCutoff_mul_apply_eq_zero`:
+  the section extended by zero vanishes off the image of the open ball of radius `r`.
 * `SymplecticGeometry.RescaledUnitaryCharts.exists_jetNorm_sectionOfReading_chartCutoff_mul_le`:
   the uniform bound `C * A` on the `n`-jet norms of the section extended by zero.
 * `SymplecticGeometry.RescaledUnitaryCharts.contDiffAt_reading_sectionOfReading_chartCutoff_mul`:
@@ -237,6 +239,16 @@ variable {E H M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [Topological
   {σ : SmoothTwoForm I M} {J : SmoothAlmostComplexStructure I M}
   {α : SmoothForm (I.prod (𝓡 1)) (ManifoldTotalSpace Circle P) ℝ 1} {k₀ : ℕ} {ρ₀ : ℝ}
   (D : RescaledUnitaryCharts P σ J α ι k₀ ρ₀)
+
+/-- For `r > 0`, the section extended by zero from `fun z ↦ (chartCutoff r z : ℂ) * g z` in the
+chart at `x` vanishes at the points that are not the image under `(D.chart k x).symm` of a point
+of the open ball of radius `r`. -/
+theorem sectionOfReading_chartCutoff_mul_apply_eq_zero {k : ℕ} {x : M} {r : ℝ} (hr : 0 < r)
+    (g : StdSpace ι → ℂ) {y : M} (hy : y ∉ (D.chart k x).symm '' ball 0 r) :
+    D.sectionOfReading k x (fun z ↦ (chartCutoff r z : ℂ) * g z) y = 0 := by
+  refine D.sectionOfReading_apply_eq_zero_of_notMem_image fun ⟨z, hz, hzy⟩ ↦ hy ⟨z, ?_, hzy⟩
+  rw [← support_chartCutoff hr]
+  exact fun h ↦ hz (by simp [h])
 
 /-- For `k ≥ k₀` and `0 < r < ρ₀ * √k`, let `g` be `C^m` at every point of the closed ball of
 radius `r`. Then the readings at every point `y` of the section extended by zero from

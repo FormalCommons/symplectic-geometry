@@ -70,7 +70,8 @@ two strictly plurisubharmonic functions is strictly plurisubharmonic.
   `iteratedDeriv_two_smoothedMax` of the smoothed maximum of two functions (the second one
   nonnegative where theirs are, `iteratedDeriv_two_smoothedMax_nonneg`, and at least the smaller
   of theirs, `min_iteratedDeriv_two_le_iteratedDeriv_two_smoothedMax`), the first one also
-  as a weighted average (`hasDerivAt_smoothedMax_weighted`, `deriv_smoothedMax_weighted`, with
+  as a weighted average (`hasDerivAt_smoothedMax_weighted`, `deriv_smoothedMax_weighted`, and
+  for functions on a normed space `hasFDerivAt_smoothedMax_weighted`, with
   the weight in `[0, 1]` by `one_add_smoothedSign_div_two_mem_Icc`), the bounds
   `min_deriv_le_deriv_smoothedMax` and `deriv_smoothedMax_le_max`, its positivity where the
   larger argument increases and the other does not decrease (`deriv_smoothedMax_pos_left`,
@@ -646,6 +647,20 @@ theorem deriv_smoothedMax_weighted {f g : ℝ → ℝ} {x : ℝ} (hf : Different
       (1 + smoothedSign δ (f x - g x)) / 2 * deriv f x +
         (1 - (1 + smoothedSign δ (f x - g x)) / 2) * deriv g x :=
   (hasDerivAt_smoothedMax_weighted hf.hasDerivAt hg.hasDerivAt).deriv
+
+/-- The Fréchet derivative of the smoothed maximum of two functions on a normed space, as a
+weighted average: with `w = (1 + smoothedSign δ (f x - g x)) / 2`, which lies in `[0, 1]`
+(`one_add_smoothedSign_div_two_mem_Icc`), it is `w • f' + (1 - w) • g'`. -/
+theorem hasFDerivAt_smoothedMax_weighted {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+    {f g : E → ℝ} {f' g' : E →L[ℝ] ℝ} {x : E} (hf : HasFDerivAt f f' x)
+    (hg : HasFDerivAt g g' x) :
+    HasFDerivAt (fun y ↦ smoothedMax δ (f y) (g y))
+      (((1 + smoothedSign δ (f x - g x)) / 2) • f' +
+        (1 - (1 + smoothedSign δ (f x - g x)) / 2) • g') x := by
+  convert ((hf.add hg).add ((hasDerivAt_smoothedAbs δ (f x - g x)).comp_hasFDerivAt x
+    (hf.sub hg))).mul_const (1 / 2 : ℝ) using 1
+  · funext y; simp only [smoothedMax_def, Pi.add_apply, Pi.sub_apply, Function.comp_apply]; ring
+  · ext v; simp; ring
 
 /-- The derivative of the smoothed maximum of two functions differentiable at `x` is at least
 the smaller of their derivatives. -/

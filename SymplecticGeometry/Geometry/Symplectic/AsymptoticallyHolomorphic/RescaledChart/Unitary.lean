@@ -301,9 +301,7 @@ theorem exists_rescaledUnitaryCharts [FiniteDimensional ℝ E] [CompactSpace M]
   classical
   have hπ : 0 < 2 * Real.pi := by positivity
   -- `σ` is closed, as `-2π` times it is the curvature.
-  have hσ : σ.IsClosed := by
-    have h := (hασ ▸ hα.isClosed_curvature).smul (-(2 * Real.pi))⁻¹
-    rwa [inv_smul_smul₀ (neg_ne_zero.2 hπ.ne')] at h
+  have hσ : σ.IsClosed := hα.isClosed_of_curvature_eq_smul (neg_ne_zero.2 hπ.ne') hασ
   -- Centred Darboux charts whose sources lie in base sets of trivializations of `P`.
   obtain ⟨D, c, hc⟩ := exists_centeredDarbouxCharts_source_subset hE hσ hJ
     (U := fun p ↦ (trivializationAt Circle P p).baseSet) fun p ↦
@@ -454,6 +452,14 @@ theorem isCompact_chart_symm_image {k : ℕ} (hk : k₀ ≤ k) (x : M) {K : Set 
   hK.image_of_continuousOn ((D.chart k x).toOpenPartialHomeomorph.continuousOn_symm.mono
     (hKB.trans (D.ball_subset_target hk x)))
 
+/-- In a Hausdorff `M`, for `r < ρ₀ * √k`, the inverse of the chart centred at `x` sends the
+closed ball of radius `r` to a closed subset of `M`. -/
+theorem isClosed_chart_symm_image_closedBall [T2Space M] {k : ℕ} (hk : k₀ ≤ k) (x : M)
+    {r : ℝ} (hr : r < ρ₀ * √k) :
+    IsClosed ((D.chart k x).symm '' closedBall (0 : StdSpace ι) r) :=
+  (D.isCompact_chart_symm_image hk x (isCompact_closedBall 0 r)
+    (closedBall_subset_ball hr)).isClosed
+
 /-- At a point `y` whose image `z` under the chart `D.chart k x` lies in the ball of radius
 `ρ₀ * √k`, the quadratic form `2π k σ(v, J v)` of a tangent vector `v` at `y` differs from
 `‖u‖ ^ 2`, for `u` the image of `v` under the derivative of the chart, by at most
@@ -602,10 +608,7 @@ theorem sqrt_eval₂_mfderiv_chart_symm_apply_le {k : ℕ} (hk : k₀ ≤ k) (x 
       (2 * Real.pi * k) ^ (-1 / 2 : ℝ) * ((1 + max (D.bound 1) 0 * ‖z‖ / √k) * ‖u‖) := by
   have hzt : z ∈ (D.chart k x).target := D.ball_subset_target hk x hz
   have hy : D.chart k x ((D.chart k x).symm z) = z := (D.chart k x).right_inv hzt
-  have hu : mvfderiv I (D.chart k x) ((D.chart k x).symm z)
-      (mfderiv 𝓘(ℝ, StdSpace ι) I (D.chart k x).symm z u) = u := by
-    rw [mvfderiv_apply_eq_mfderiv_apply]
-    exact (D.chart k x).mfderiv_apply_mfderiv_symm_apply (by simp) hzt u
+  have hu := (D.chart k x).mvfderiv_apply_mfderiv_symm_apply (by simp) hzt u
   have h := D.sqrt_eval₂_apply_le hk x ((D.chart k x).map_target hzt) (by rw [hy]; exact hz)
     (mfderiv 𝓘(ℝ, StdSpace ι) I (D.chart k x).symm z u)
   rwa [hu, hy] at h

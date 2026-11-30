@@ -119,6 +119,13 @@ whose added wedge pulls back to zero on every fibre too.
   `σ i` along the fibre coordinates composed with `Φ`; in
   `TauCeti.MapFiber.Atlas.mpullback_glueForm_apply_eq_sum_coordChange`, each term is read in a
   chart `A.trivAt b` around the image, as a pull-back along a coordinate change.
+* `TauCeti.MapFiber.Atlas.glueForm_apply_eq_mpullback_snd_trivAt`: when the coordinate changes
+  preserve `σ` and are locally constant in the base point, the glued form of the constant family
+  `σ` is, on the source of each chart, the pull-back of `σ` along its fibre coordinate;
+  `TauCeti.MapFiber.Atlas.mpullback_glueForm_apply_eq_mpullback_snd_trivAt` is the same for its
+  pull-back along a map. Then the glued form is closed when `σ` is
+  (`TauCeti.MapFiber.Atlas.mextDeriv_glueForm_eq_zero`), and its wedge with itself vanishes when
+  that of `σ` does (`TauCeti.MapFiber.Atlas.wedge_glueForm_self_eq_zero`).
 * `TauCeti.MapFiber.Atlas.restrictsTo_of_apply_eq_sum`: when the coordinate changes preserve `σ`,
   a form that on vertical vectors is a sum of the pull-backs of `σ` along the fibre coordinates of
   the charts, with the weights of a subordinate partition of unity of the base, restricts to `σ`.
@@ -690,7 +697,115 @@ theorem mpullback_glueForm_apply_eq_sum_coordChange {n : WithTop ℕ∞}
         ((A.trivAt b).coordChange_apply_snd (A.trivAt i) ((A.trivAt b).mem_source.1 hq)).symm
   rw [hev.mpullback_eq]
 
+omit [IsManifold IM 1 M] in
+/-- **The pull-back of the glued form of one form, with locally constant coordinate changes.**
+Along a `C^n` atlas with `n ≠ 0` whose coordinate changes preserve `σ` and are locally constant
+in the base point, for a partition of unity `ρ` of the base subordinate to the base sets of the
+charts and a map `Φ : X → M` differentiable at `p` with `Φ p` in the source of `A.trivAt b`, the
+pull-back along `Φ` at `p` of the glued form of the constant family `σ` is the pull-back of `σ`
+at `p` along `q ↦ (A.trivAt b (Φ q)).2`. -/
+theorem mpullback_glueForm_apply_eq_mpullback_snd_trivAt {n : WithTop ℕ∞}
+    (hA : A.IsContMDiff n IB IF IM) (hn : n ≠ 0) {σ : SmoothForm IF F V k}
+    (hH : A.HasStructureGroup (SmoothForm.diffeomorphStabilizer σ))
+    (hloc : ∀ b b' x, x ∈ (A.trivAt b).baseSet → x ∈ (A.trivAt b').baseSet →
+      (fun y ↦ (A.trivAt b).coordChange (A.trivAt b') y) =ᶠ[nhds x]
+        fun _ ↦ (A.trivAt b).coordChange (A.trivAt b') x)
+    {ρ : SmoothPartitionOfUnity B IB B univ} (hρ : ρ.IsSubordinate fun i ↦ (A.trivAt i).baseSet)
+    {Φ : X → M} {p : X} (hΦ : MDifferentiableAt IX IM Φ p) {b : B}
+    (hp : Φ p ∈ (A.trivAt b).source) :
+    TauCeti.mpullback IX IM Φ (glueForm A ρ fun _ ↦ σ.val) p =
+      TauCeti.mpullback IX IF (fun q ↦ (A.trivAt b (Φ q)).2) σ.val p := by
+  have hb := (A.trivAt b).mem_source.1 hp
+  have hg : MDifferentiableAt IX IF (fun q ↦ (A.trivAt b (Φ q)).2) p :=
+    ((hA.contMDiffAt_snd_trivAt hb).mdifferentiableAt hn).comp p hΦ
+  -- Near `p`, the coordinate change to each chart `A.trivAt i` that the sum sees is one
+  -- diffeomorphism `φ` of the fibre that preserves `σ`.
+  have hterm : ∀ i ∈ ρ.finsupport (proj (Φ p)), TauCeti.mpullback (F := V) IX IF
+      (fun q ↦ (A.trivAt b).coordChange (A.trivAt i) (proj (Φ q)) (A.trivAt b (Φ q)).2) σ.val p =
+        TauCeti.mpullback (F := V) IX IF (fun q ↦ (A.trivAt b (Φ q)).2) σ.val p := fun i hi ↦ by
+    have hi := hρ.mem_of_mem_finsupport hi
+    obtain ⟨φ, hφH, hφ⟩ := hasStructureGroup_iff.1 hH b i _ hb hi
+    have hev : (fun q ↦ (A.trivAt b).coordChange (A.trivAt i) (proj (Φ q)) (A.trivAt b (Φ q)).2)
+        =ᶠ[nhds p] φ ∘ fun q ↦ (A.trivAt b (Φ q)).2 :=
+      ((A.continuous_proj.continuousAt.comp hΦ.continuousAt).tendsto.eventually
+        (hloc b i _ hb hi)).mono fun q hq ↦ by rw [comp_apply, hφ]; exact congrFun hq _
+    -- The `show` fixes the coefficient space `V`, which `rw` cannot infer from the coercion.
+    rw [hev.mpullback_eq,
+      TauCeti.mpullback_comp_at hg (φ.mdifferentiable (by simp) _),
+      show TauCeti.mpullback (F := V) IF IF φ σ.val = σ.val from
+        funext (SmoothForm.mem_diffeomorphStabilizer_iff_forall.1 hφH)]
+  rw [mpullback_glueForm_apply_eq_sum_coordChange hA hn hρ _ hΦ hp,
+    Finset.sum_congr rfl fun i hi ↦ by rw [hterm i hi], ← Finset.sum_smul,
+    ρ.sum_finsupport _ (mem_univ _), one_smul]
+
 end Pullback
+
+omit [IsManifold IM 1 M] in
+/-- **The glued form of one form, with locally constant coordinate changes.** Along a `C^n` atlas
+with `n ≠ 0` whose coordinate changes preserve `σ` and are locally constant in the base point,
+for a partition of unity `ρ` of the base subordinate to the base sets of the charts, the glued
+form of the constant family `σ` is, on the source of each chart `A.trivAt b`, the pull-back of
+`σ` along the fibre coordinate `y ↦ (A.trivAt b y).2`. -/
+theorem glueForm_apply_eq_mpullback_snd_trivAt {n : WithTop ℕ∞}
+    (hA : A.IsContMDiff n IB IF IM) (hn : n ≠ 0) {σ : SmoothForm IF F V k}
+    (hH : A.HasStructureGroup (SmoothForm.diffeomorphStabilizer σ))
+    (hloc : ∀ b b' x, x ∈ (A.trivAt b).baseSet → x ∈ (A.trivAt b').baseSet →
+      (fun y ↦ (A.trivAt b).coordChange (A.trivAt b') y) =ᶠ[nhds x]
+        fun _ ↦ (A.trivAt b).coordChange (A.trivAt b') x)
+    {ρ : SmoothPartitionOfUnity B IB B univ} (hρ : ρ.IsSubordinate fun i ↦ (A.trivAt i).baseSet)
+    {b : B} {x : M} (hx : x ∈ (A.trivAt b).source) :
+    glueForm A ρ (fun _ ↦ σ.val) x = TauCeti.mpullback IM IF (fun y ↦ (A.trivAt b y).2) σ.val x :=
+  by simpa only [TauCeti.mpullback_id, id_eq] using
+    mpullback_glueForm_apply_eq_mpullback_snd_trivAt (IX := IM) hA hn hH hloc hρ
+      (Φ := id) mdifferentiableAt_id hx
+
+omit [IsManifold IM 1 M] in
+/-- **The glued form of a closed form is closed.** Along a smooth atlas whose coordinate changes
+preserve a closed form `σ` and are locally constant in the base point, for a partition of unity
+of the base subordinate to the base sets of the charts, the glued form of the constant family `σ`
+has exterior derivative zero. -/
+theorem mextDeriv_glueForm_eq_zero [IsManifold IF 2 F] [IsManifold IM 2 M]
+    (hA : A.IsContMDiff ∞ IB IF IM) {σ : SmoothForm IF F V k}
+    (hH : A.HasStructureGroup (SmoothForm.diffeomorphStabilizer σ))
+    (hloc : ∀ b b' x, x ∈ (A.trivAt b).baseSet → x ∈ (A.trivAt b').baseSet →
+      (fun y ↦ (A.trivAt b).coordChange (A.trivAt b') y) =ᶠ[nhds x]
+        fun _ ↦ (A.trivAt b).coordChange (A.trivAt b') x)
+    {ρ : SmoothPartitionOfUnity B IB B univ} (hρ : ρ.IsSubordinate fun i ↦ (A.trivAt i).baseSet)
+    (hσ : σ.IsClosed) :
+    TauCeti.mextDeriv (glueForm A ρ (fun _ ↦ σ.val) : TauCeti.RoughForm IM M V k) = 0 := by
+  funext x
+  have hb := A.mem_baseSet_trivAt (proj x)
+  rw [TauCeti.mextDeriv_congr_of_eventuallyEq (Filter.eventually_of_mem
+      ((A.trivAt (proj x)).open_source.mem_nhds ((A.trivAt _).mem_source.2 hb))
+      fun y hy ↦ glueForm_apply_eq_mpullback_snd_trivAt hA (by simp) hH hloc hρ hy),
+    ← TauCeti.mpullback_mextDeriv_at ((hA.contMDiffAt_snd_trivAt hb).of_le (by simp))
+      ((σ.contMDiff _).of_le (by simp)), (SmoothForm.isClosed_def _).1 hσ,
+    TauCeti.mpullback_zero]
+
+omit [IsManifold IM 1 M] in
+/-- **The glued form of a form of square zero has square zero.** Along a `C^n` atlas with
+`n ≠ 0` whose coordinate changes preserve `σ` and are locally constant in the base point, for a
+partition of unity of the base subordinate to the base sets of the charts, if `σ ∧ σ = 0` then the
+glued form of the constant family `σ` wedged with itself is zero. -/
+theorem wedge_glueForm_self_eq_zero {n : WithTop ℕ∞}
+    (hA : A.IsContMDiff n IB IF IM) (hn : n ≠ 0)
+    (hH : A.HasStructureGroup (SmoothForm.diffeomorphStabilizer σ))
+    (hloc : ∀ b b' x, x ∈ (A.trivAt b).baseSet → x ∈ (A.trivAt b').baseSet →
+      (fun y ↦ (A.trivAt b).coordChange (A.trivAt b') y) =ᶠ[nhds x]
+        fun _ ↦ (A.trivAt b).coordChange (A.trivAt b') x)
+    {ρ : SmoothPartitionOfUnity B IB B univ} (hρ : ρ.IsSubordinate fun i ↦ (A.trivAt i).baseSet)
+    (hσ : RoughForm.wedge σ.val σ.val = 0) :
+    RoughForm.wedge (glueForm A ρ (fun _ ↦ σ.val) : TauCeti.RoughForm IM M ℝ k)
+      (glueForm A ρ fun _ ↦ σ.val) = 0 := by
+  funext x
+  -- The wedge of a form with itself at `x` depends only on the value of the form at `x`.
+  have hx : ∀ φ ψ : TauCeti.RoughForm IM M ℝ k, φ x = ψ x → φ.wedge φ x = ψ.wedge ψ x :=
+    fun φ ψ h ↦ by
+      rw [RoughForm.wedge_def, RoughForm.wedge_def, RoughForm.wedgeWith_apply',
+        RoughForm.wedgeWith_apply', h]
+  rw [hx _ _ (glueForm_apply_eq_mpullback_snd_trivAt hA hn hH hloc hρ
+      ((A.trivAt (proj x)).mem_source.2 (A.mem_baseSet_trivAt _))),
+    ← TauCeti.mpullback_wedge, hσ, TauCeti.mpullback_zero]
 
 omit [IsManifold IF 1 F] [IsManifold IM 1 M] in
 /-- **The glued form on a fibre.** Along a smooth atlas, for a partition of unity `ρ` of the base
