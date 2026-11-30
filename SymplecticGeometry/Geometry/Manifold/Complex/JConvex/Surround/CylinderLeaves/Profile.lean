@@ -82,6 +82,8 @@ bend profile `SymplecticGeometry.exists_bendProfile`.
 * `SymplecticGeometry.cylinderProfile_le_of_le`: hence `P_u R ≤ Q R` up to a radius `R_x` with
   `s (R_x - R_p u) ≤ (R_x - 3 R_q) / 2`, when `(x - 3 R_q) / 2 ≤ Q x`, `0 ≤ Q x` and `1 / 2 ≤ s`:
   the difference of the two sides grows with `R`.
+* `SymplecticGeometry.differentiable_cylinderProfile`, `SymplecticGeometry.cylinderProfile_nonneg`:
+  `P_u` is differentiable in `R`, and nonnegative, when `P` and `S` are.
 * `SymplecticGeometry.monotoneOn_cylinderProfile_sub`: `P_u - g` is monotone on a convex set
   where the slope of `g` is at most that of `P_u` (`monotoneOn_sub_of_deriv_le`).
 * `SymplecticGeometry.deriv_le_deriv_cylinderProfile`: past `R_p u + a`, the slope of `P_u` is at
@@ -366,18 +368,27 @@ theorem hasDerivAt_cylinderProfile {P S R_p R_s : ℝ → ℝ} {u R : ℝ}
   rw [cylinderProfile_def]
   exact (hP.hasDerivAt.comp_sub_const R (R_p u)).add (hS.hasDerivAt.comp_sub_const R (R_s u))
 
+/-- The profile `cylinderProfile P S R_p R_s u` is differentiable when `P` and `S` are. -/
+theorem differentiable_cylinderProfile {P S R_p R_s : ℝ → ℝ} (hP : Differentiable ℝ P)
+    (hS : Differentiable ℝ S) (u : ℝ) : Differentiable ℝ (cylinderProfile P S R_p R_s u) :=
+  fun _ ↦ (hasDerivAt_cylinderProfile (hP _) (hS _)).differentiableAt
+
+/-- The profile `cylinderProfile P S R_p R_s` is nonnegative when `P` and `S` are. -/
+theorem cylinderProfile_nonneg {P S R_p R_s : ℝ → ℝ} (hP : ∀ x, 0 ≤ P x) (hS : ∀ x, 0 ≤ S x)
+    (u R : ℝ) : 0 ≤ cylinderProfile P S R_p R_s u R := by
+  rw [cylinderProfile_def]
+  exact add_nonneg (hP _) (hS _)
+
 /-- The profile `cylinderProfile P S R_p R_s u` minus a curve `g` is monotone on a convex set `D`
 on which `g` is continuous, and on whose interior `g` is differentiable with slope at most that
 of the profile. -/
 theorem monotoneOn_cylinderProfile_sub {P S g R_p R_s : ℝ → ℝ} {u : ℝ} {D : Set ℝ}
     (hP : Differentiable ℝ P) (hS : Differentiable ℝ S) (hD : Convex ℝ D)
     (hg : ContinuousOn g D) (hg' : DifferentiableOn ℝ g (interior D))
-    (hdg : ∀ x ∈ interior D, deriv g x ≤ deriv P (x - R_p u) + deriv S (x - R_s u)) :
-    MonotoneOn (fun R ↦ cylinderProfile P S R_p R_s u R - g R) D := by
-  have hf x := hasDerivAt_cylinderProfile (R_p := R_p) (R_s := R_s) (u := u) (R := x) (hP _) (hS _)
-  exact monotoneOn_sub_of_deriv_le hD (fun x _ ↦ (hf x).continuousAt.continuousWithinAt)
-    (fun x _ ↦ (hf x).differentiableAt.differentiableWithinAt) hg hg' fun x hx ↦
-      (hf x).deriv ▸ hdg x hx
+    (hdg : ∀ x ∈ interior D, deriv g x ≤ deriv (cylinderProfile P S R_p R_s u) x) :
+    MonotoneOn (fun R ↦ cylinderProfile P S R_p R_s u R - g R) D :=
+  have hf := differentiable_cylinderProfile (R_p := R_p) (R_s := R_s) hP hS u
+  monotoneOn_sub_of_deriv_le hD hf.continuous.continuousOn hf.differentiableOn hg hg' hdg
 
 /-- Past `R_p u + a`, the slope of the profile `cylinderProfile P S R_p R_s u` is at least that of
 `Q`, when `P` has slope `s₀` on `[a, ∞)`, `S` has nonnegative slope that is `M₀ - s₀` on
@@ -408,9 +419,7 @@ theorem sub_le_cylinderProfile {P S Q R_p R_s : ℝ → ℝ} {a ε R_q u : ℝ} 
     (hQ' : ∀ x, R_q + a ≤ x → deriv Q x ≤ deriv (cylinderProfile P S R_p R_s u) x) (R : ℝ) :
     Q R - ε ≤ cylinderProfile P S R_p R_s u R := by
   have hε : 0 ≤ ε := (by positivity : 0 ≤ a ^ 2 / (4 * R_q)).trans haε
-  have hf0 x : 0 ≤ cylinderProfile P S R_p R_s u x := by
-    rw [cylinderProfile_def]
-    exact add_nonneg (hP0 _) (hS0 _)
+  have hf0 := cylinderProfile_nonneg (R_p := R_p) (R_s := R_s) hP0 hS0 u
   -- Up to `R_q + a`, `Q` is at most `ε` and the profile is nonnegative.
   have hle : ∀ x ≤ R_q + a, Q x ≤ ε := fun x hx ↦ by
     rcases le_total x R_q with hxq | hxq
@@ -421,12 +430,9 @@ theorem sub_le_cylinderProfile {P S Q R_p R_s : ℝ → ℝ} {a ε R_q u : ℝ} 
   rcases le_total R (R_q + a) with hR | hR
   · linarith [hle R hR, hf0 R]
   -- Beyond `R_q + a`, the profile minus `Q` is nondecreasing.
-  have hf : Differentiable ℝ (cylinderProfile P S R_p R_s u) := fun x ↦
-    (hasDerivAt_cylinderProfile (hP _) (hS _)).differentiableAt
   have hg : MonotoneOn (fun x ↦ cylinderProfile P S R_p R_s u x - Q x) (Ici (R_q + a)) :=
-    monotoneOn_sub_of_deriv_le (convex_Ici _) hf.continuous.continuousOn hf.differentiableOn
-      hQ.continuous.continuousOn hQ.differentiableOn fun x hx ↦
-        hQ' x (by rw [interior_Ici] at hx; exact hx.le)
+    monotoneOn_cylinderProfile_sub hP hS (convex_Ici _) hQ.continuous.continuousOn
+      hQ.differentiableOn fun x hx ↦ hQ' x (by rw [interior_Ici] at hx; exact hx.le)
   have := hg (mem_Ici.2 le_rfl) hR hR
   linarith [hle (R_q + a) le_rfl, hf0 (R_q + a)]
 
