@@ -16,6 +16,7 @@ import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Smooth
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.Prod
 import SymplecticGeometry.Topology.VectorBundle.ZeroSet
 import SymplecticGeometry.Topology.VectorBundle.Associated.Pullback
+import SymplecticGeometry.Geometry.Symplectic.Manifold.SymplecticMap
 
 /-!
 # The difference of the two primitives along the tube in polar coordinates
@@ -281,14 +282,9 @@ theorem mpullback_tubePolarMap_eq_mextDerivₗ_spherePrimitive (hk : k ≠ 0)
       (fun p ↦ ManifoldTotalSpace.homeomorph (PowerModel k) (PowerBundle Q k)
         (Bundle.sphereScale p)) ∘ Subtype.val :=
     funext fun p ↦ val_discBundlePolar (mem_polarQuotientOpens.1 p.property).1
-  have hΨj : SmoothTwoForm.IsSymplecticMap (SmoothForm.mpullback j hj
-      (SmoothForm.mpullback (Subtype.val : discBundleOpens Q k → _) contMDiff_subtypeVal
-        (modelForm k τ (isConnectionForm_mapCoeff_iff.2 hαQ)))) σ (tubePolarMap Ψ hs h0) :=
-    SmoothTwoForm.isSymplecticMapOn_univ.1 (hΨ.comp
-      ((SmoothTwoForm.isSymplecticMap_mpullback _ hj).isSymplecticMapOn _) (fun p _ ↦ hjs p)
-      (fun p _ ↦ Ψ.mdifferentiableAt (by simp) (hjs p)) fun _ _ ↦ hj.mdifferentiableAt (by simp))
-  rw [(SmoothTwoForm.isSymplecticMap_iff_mpullback_eq _).1 hΨj,
-    ← mpullback_sphereScale_modelForm_eq_mextDerivₗ_spherePrimitive hk hαQ hcurv]
+  refine (hΨ.mpullback_comp_eq hj hjs (fun p ↦ Ψ.mdifferentiableAt (by simp) (hjs p))
+    (tubePolarMap Ψ hs h0).contMDiff).trans ?_
+  rw [← mpullback_sphereScale_modelForm_eq_mextDerivₗ_spherePrimitive hk hαQ hcurv]
   exact SmoothForm.mpullback_mpullback_of_comp_eq _ _ _ _ hcomp _
 
 variable (Ψ) in
