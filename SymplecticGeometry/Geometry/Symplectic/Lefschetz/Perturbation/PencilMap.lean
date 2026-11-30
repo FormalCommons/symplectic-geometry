@@ -44,7 +44,7 @@ scalar.
 * `SymplecticGeometry.RescaledUnitaryCharts.pencilMap_chart_symm`: at the point
   `(D.chart k x).symm z`, the pencil map is the line spanned by the readings of the two components
   at `z`, when these do not both vanish, since both are read in the same unitary frame
-  (`SymplecticGeometry.RescaledUnitaryCharts.apply_chart_symm_eq_mk`).
+  (`SymplecticGeometry.RescaledUnitaryCharts.inner_fibreEquiv_symm_one_apply`).
 * `SymplecticGeometry.RescaledUnitaryCharts.contMDiffAt_pencilMap` and
   `SymplecticGeometry.RescaledUnitaryCharts.contMDiffOn_pencilMap`: off the base locus, the pencil
   map is as smooth as the readings of the components at the centres of the charts, for the real
@@ -194,19 +194,11 @@ theorem pencilMap_chart_symm (k : ℕ) (x : M) (s : Π y, PowerBundle P k y × P
     (z : StdSpace ι)
     (h : ![D.reading k x (fun y ↦ (s y).1) z, D.reading k x (fun y ↦ (s y).2) z] ≠ 0) :
     pencilMap k s ((D.chart k x).symm z) = Projectivization.mk ℂ _ h := by
-  set y := (D.chart k x).symm z
-  -- The coordinate in the frame, as a linear isometry of the fibre onto `ℂ`.
-  set L : PowerBundle P k y ≃ₗᵢ[ℂ] ℂ :=
-    (AssociatedBundle.mkLinearIsometryEquiv ℂ Circle (D.frame k x y)).symm.trans
-      PowerModel.toComplex
-  have hL (t : Π y, PowerBundle P k y) : L (t y) = D.reading k x t z := by
-    rw [reading_def, LinearIsometryEquiv.trans_apply]
-  have hinner (v : PowerBundle P k y) : inner ℂ (L.symm 1) v = L v := by
-    rw [← L.inner_map_map, LinearIsometryEquiv.apply_symm_apply]
-    simp
-  have hcoords : ![inner ℂ (L.symm 1) (s y).1, inner ℂ (L.symm 1) (s y).2] =
+  have hcoords : ![inner ℂ ((D.fibreEquiv k x z).symm 1) (s ((D.chart k x).symm z)).1,
+      inner ℂ ((D.fibreEquiv k x z).symm 1) (s ((D.chart k x).symm z)).2] =
       ![D.reading k x (fun y ↦ (s y).1) z, D.reading k x (fun y ↦ (s y).2) z] := by
-    rw [hinner, hinner, ← hL (fun y ↦ (s y).1), ← hL (fun y ↦ (s y).2)]
+    rw [D.inner_fibreEquiv_symm_one_apply k x (fun y ↦ (s y).1),
+      D.inner_fibreEquiv_symm_one_apply k x (fun y ↦ (s y).2)]
   rw [pencilMap_eq_mk_inner (hcoords ▸ h)]
   simp only [hcoords]
 

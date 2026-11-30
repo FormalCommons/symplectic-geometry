@@ -299,17 +299,13 @@ theorem inv_rightInverseNorm_prod_modelDel_sub_le
   set t := max (D.bound 1) 0 * ‖z‖ / √k
   set p := (2 * Real.pi * k) ^ (-1 / 2 : ℝ)
   -- The fibre at `y` is identified with `ℂ` by the frame, isometrically.
-  set eI : PowerBundle P k y ≃ₗᵢ[ℂ] ℂ :=
-    (AssociatedBundle.mkLinearIsometryEquiv ℂ Circle (D.frame k x y)).symm.trans
-      PowerModel.toComplex
-  set e : PowerBundle P k y ≃L[ℝ] ℂ := eI.toContinuousLinearEquiv.restrictScalars' ℝ
+  set e : PowerBundle P k y ≃L[ℝ] ℂ :=
+    (D.fibreEquiv k x z).toContinuousLinearEquiv.restrictScalars' ℝ
   have he (w : PowerModel k) :
       e (AssociatedBundle.mk Circle (D.frame k x y) w) = PowerModel.toComplex w := by
-    simp only [e, eI, ContinuousLinearEquiv.coe_restrictScalars',
-      LinearIsometryEquiv.coe_toContinuousLinearEquiv, LinearIsometryEquiv.trans_apply]
-    rw [← AssociatedBundle.mkLinearIsometryEquiv_apply (𝕜 := ℂ)]
-    exact congrArg PowerModel.toComplex
-      ((AssociatedBundle.mkLinearIsometryEquiv ℂ Circle (D.frame k x y)).symm_apply_apply w)
+    simp only [e, ContinuousLinearEquiv.coe_restrictScalars',
+      LinearIsometryEquiv.coe_toContinuousLinearEquiv]
+    exact D.fibreEquiv_mk k x z w
   have hen (w : PowerBundle P k y) : ‖e w‖ = ‖w‖ := by
     simp [e]
   set C := e.prodCongr e
