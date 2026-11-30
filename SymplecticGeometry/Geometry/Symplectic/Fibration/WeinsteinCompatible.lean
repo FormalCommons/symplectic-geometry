@@ -40,7 +40,7 @@ derivative `D` of a chart at a point `x` over `b'`, with fibre coordinate `u`, t
   `γ(a₁, a₂) + c σ_u (w₁ + N a₁, w₂ + N a₂)`,
 
 where `γ = β + c μ(u)(ξ₀) F_α` at `b'` and `N a = α(ds a) X_{ξ₀}(u)` for the local section `s` of
-the chart (`SymplecticGeometry.IsCircleConnectionForm.associatedForm_trivAt_symm_apply`). This is
+the chart (`SymplecticGeometry.IsCircleConnectionForm.associatedForm_apply_mfderiv_symm`). This is
 the pull-back of the product of the area forms `γ` and `c σ_u` along a shear, so it is
 nondegenerate (`TauCeti.SymplecticForm.nondegenerate_of_apply_symm_eq_prod_shear`) and `D`
 carries its symplectic orientation to the product of those of `γ` and `c σ_u`
@@ -116,13 +116,13 @@ private theorem smul_associatedForm_add_apply_mfderiv_symm
             fundamentalVectorField (I := 𝓡 1) (G := Circle) IF circleLieGenerator _) := by
   have hd := ManifoldTotalSpace.mdifferentiable_trivAt_mapFiberAtlas (n := ∞) (IB := IB)
     (IF := IF) (F := F) (E := AssociatedBundle Circle P F) (by simp) b
-  have hb' : (((𝒜).trivAt b) x).1 ∈ (trivializationAt Circle P b).baseSet :=
-    AssociatedBundle.mem_target_trivAt_mapFiberAtlas_iff.1 (((𝒜).trivAt b).map_source hx)
-  -- The associated form, through the chart.
-  have hΘ := hα.associatedForm_trivAt_symm_apply hμ hσG hb' X Y
-  have hxx : ((𝒜).trivAt b).toOpenPartialHomeomorph.symm (((𝒜).trivAt b) x) = x :=
-    ((𝒜).trivAt b).left_inv hx
-  rw [hxx] at hΘ
+  -- The associated form, through the derivative of the chart. The lemma names the point `e x`
+  -- through `toOpenPartialHomeomorph`, so the rewrite is given that point.
+  have hΘ := hα.associatedForm_apply_mfderiv_symm hμ hσG hx X Y
+  rw [Manifold.tangentSpaceProdEquiv_symm_apply (I := IB) (J := IF)
+      (((𝒜).trivAt b).toOpenPartialHomeomorph x) X,
+    Manifold.tangentSpaceProdEquiv_symm_apply (I := IB) (J := IF)
+      (((𝒜).trivAt b).toOpenPartialHomeomorph x) Y] at hΘ
   -- The derivative of the projection after `D⁻¹` is the first projection.
   have hπ (Z : TangentSpace IB (((𝒜).trivAt b) x).1 × TangentSpace IF (((𝒜).trivAt b) x).2) :
       mfderiv (IB.prod IF) IB (fun x : ManifoldTotalSpace F (AssociatedBundle Circle P F) ↦
@@ -138,11 +138,6 @@ private theorem smul_associatedForm_add_apply_mfderiv_symm
     LinearMap.BilinForm.comp_apply, ContinuousLinearMap.coe_coe, hπ, hπ, hpx]
   simp only [SmoothForm.bilinFormAt_add, SmoothForm.bilinFormAt_smul, LinearMap.add_apply,
     LinearMap.smul_apply, SmoothForm.bilinFormAt_apply, SmoothBundleForm.eval₂_apply, smul_eq_mul]
-  -- `hΘ` is stated through the derivative of the inverse chart at `e x` and the identification
-  -- `tangentSpaceProdEquiv`, which are `(hd.mfderiv hx).symm` and the identity by definition
-  -- (`coe_mfderiv_symm`, `tangentSpaceProdEquiv_symm_apply`).
-  erw [Manifold.tangentSpaceProdEquiv_symm_apply, Manifold.tangentSpaceProdEquiv_symm_apply,
-    ← hd.coe_mfderiv_symm hx] at hΘ
   rw [hΘ]
   ring
 
