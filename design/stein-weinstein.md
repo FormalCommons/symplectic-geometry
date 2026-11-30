@@ -2106,10 +2106,9 @@ containing `ι '' closedBall 0 1`:
        it is smooth on `ℝ`, with `deriv g x = exp ((C + 1) * x) > 0` and
        `iteratedDeriv 2 g = (C + 1) * deriv g`, at least `C * deriv g`
        and `0`. Off `K`, `Ψ = Ψst` on a neighbourhood of each point, so
-       `g ∘ Ψ` is strictly plurisubharmonic there as well. So the inside
-       function needs only `IsLeviPosLevelAt` at each point, and no `g`
-       of its own. The `Ψ` of step 6 comes with a `g` of its own, so
-       it does not need this step.
+       `g ∘ Ψ` is strictly plurisubharmonic there as well. So any such
+       `Ψ` needs only `IsLeviPosLevelAt` at each point. The `Ψ` of
+       step 6 comes with its `g` already, so it does not use this step.
     3. *A bound on the inside leaves (a necessary condition).* Take a
        level `c` with `-(1 + γ) ^ 2 < c < e 0`. By step 1 `e = id` on
        `Iic (-(1 + γ) ^ 2)`, so its leaf meets `{p | t p = 0}` where
