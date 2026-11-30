@@ -8,6 +8,7 @@ module
 public import Mathlib.LinearAlgebra.UnitaryGroup
 public import SymplecticGeometry.Geometry.Manifold.Projectivization.FubiniStudy.Basic
 public import SymplecticGeometry.LinearAlgebra.Matrix.ToLin
+public import SymplecticGeometry.Geometry.Manifold.Instances.Projectivization
 public import TauCeti.Geometry.Manifold.Projectivization.Map
 public import TauCeti.Geometry.Symplectic.Manifold.Kahler
 public import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.Submanifold
@@ -265,14 +266,14 @@ of the affine chart of `j`, the Fubini–Study form pulls back to `(1/4) d (J* d
 `a ↦ -a ∘ J` on one-forms of the complex structure `J` of `ℂⁿ`. -/
 theorem mpullback_affineChart_symm_fubiniStudyForm (j : Fin (n + 1)) :
     SmoothForm.mpullback (affineChart (K := ℂ) j).symm
-        (contMDiff_affineChart_symm_restrictScalars j ∞) (fubiniStudyForm n) =
+        (contMDiff_affineChart_symm_of_isManifold j) (fubiniStudyForm n) =
       (ofComplexManifold (Fin n → ℂ) (Fin n → ℂ)).potentialForm (fubiniStudyAffinePotential n) := by
   have hJ : IsPseudoholomorphic (ofComplexManifold (Fin n → ℂ) (Fin n → ℂ))
       (ofComplexManifold (Fin (n + 1) → ℂ) (puncturedSpace (Fin (n + 1) → ℂ))) (affineLift ℂ j) :=
     isPseudoholomorphic_ofComplexManifold_iff.2
       ((contMDiff_affineLift_self ℂ j ∞).mdifferentiable (by simp))
   have h : SmoothForm.mpullback (affineChart (K := ℂ) j).symm
-      (contMDiff_affineChart_symm_restrictScalars j ∞) (fubiniStudyForm n) =
+      (contMDiff_affineChart_symm_of_isManifold j) (fubiniStudyForm n) =
         SmoothForm.mpullback (affineLift ℂ j) (contMDiff_affineLift ℂ j ∞)
           (SmoothForm.mpullback (mkNonzero ℂ n) (contMDiff_mkNonzero ℂ n ∞)
             (fubiniStudyForm n)) := by
@@ -286,7 +287,7 @@ complexified Fubini–Study form is `(i/2) ∂∂bar f` for `f = fubiniStudyAffi
 function `w ↦ log (1 + ∑ₖ ‖wₖ‖²)`, with the Dolbeault operators of `ℂⁿ`. -/
 theorem mpullback_affineChart_symm_fubiniStudyForm_eq_del_delBar (j : Fin (n + 1)) :
     SmoothForm.mapCoeff Complex.ofRealCLM (SmoothForm.mpullback (affineChart (K := ℂ) j).symm
-        (contMDiff_affineChart_symm_restrictScalars j ∞) (fubiniStudyForm n)) =
+        (contMDiff_affineChart_symm_of_isManifold j) (fubiniStudyForm n)) =
       (Complex.I / 2) • (ofComplexManifold (Fin n → ℂ) (Fin n → ℂ)).del
         ((ofComplexManifold (Fin n → ℂ) (Fin n → ℂ)).delBar
           (SmoothForm.mapCoeff Complex.ofRealCLM (fubiniStudyAffinePotential n))) := by
