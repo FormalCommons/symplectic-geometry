@@ -59,6 +59,9 @@ form `PowerBundle.sphereConnectionForm` of `f^* α` through the connection of `P
   `PowerBundle P k`.
 * `SymplecticGeometry.connectionCovector_mpullback_pullbackLift`: the connection covector of the
   pull-back of a section `u₀` at `b` is that of `u₀` at `f b`, composed with `mfderiv f b`.
+* `SymplecticGeometry.connectionCovector_mpullback_pullbackLift_apply_mfderiv`: the connection
+  covector of a section of `PowerBundle (f *ᵖ P) k` on the image of `mfderiv h z`, through its
+  derivative along `f ∘ h` read in `PowerBundle P k`.
 
 ## References
 
@@ -227,6 +230,41 @@ theorem connectionCovector_mpullback_pullbackLift
   -- The two sides differ only in the instances of the fibre at `f b`, seen as a fibre of the
   -- pull-back `f *ᵖ PowerBundle P k` on the left.
   rfl
+
+/-- **The connection covector of a pulled-back section, along a further map.** Let `f : B' → B`
+be smooth, `α` a real one-form on the total space of `P` and `f^* α` its pull-back to `f *ᵖ P`.
+Let `h : R → B'` be differentiable at `z` and `W` a section of `PowerBundle (f *ᵖ P) k`
+differentiable at `h z`. On `mfderiv h z w`, the connection covector of `W` at `h z` for
+`powerConnection (f^* α) k` is `⟪i e (W (h z)), D_k (e ∘ W ∘ h) w⟫`, where
+`e y = AssociatedBundle.pullbackContinuousLinearEquiv ℂ f y` and `D_k` is the derivative along
+`f ∘ h` for `powerConnection α k`. -/
+theorem connectionCovector_mpullback_pullbackLift_apply_mfderiv
+    {ER HR R : Type*} [NormedAddCommGroup ER] [NormedSpace ℝ ER] [TopologicalSpace HR]
+    {K : ModelWithCorners ℝ ER HR} [TopologicalSpace R] [ChartedSpace HR R]
+    {h : R → B'} {W : Π y, PowerBundle ((f : B' → B) *ᵖ P) k y} {z : R}
+    (hh : MDifferentiableAt K IB' h z)
+    (hW : MDifferentiableAt IB' (IB'.prod 𝓘(ℝ, PowerModel k))
+      (fun y ↦ TotalSpace.mk' (PowerModel k) y (W y)) (h z))
+    (w : TangentSpace K z) :
+    connectionCovector (SmoothForm.mpullback _
+        (ManifoldTotalSpace.contMDiff_pullbackLift ∞ (𝓡 1) f f.contMDiff) α) k W (h z)
+        (mfderiv K IB' h z w) =
+      ⟪Complex.I • AssociatedBundle.pullbackContinuousLinearEquiv (P := P) (F := PowerModel k) ℂ
+          f (h z) (W (h z)),
+        (powerConnection α k).alongMap K ((f : B' → B) ∘ h)
+          (fun p ↦ AssociatedBundle.pullbackContinuousLinearEquiv (P := P) (F := PowerModel k) ℂ
+            f (h p) (W (h p))) z w⟫_ℝ := by
+  have hcomp := (powerConnection (SmoothForm.mpullback _
+    (ManifoldTotalSpace.contMDiff_pullbackLift ∞ (𝓡 1) f f.contMDiff) α) k).alongMap_pullback
+      h hh hW
+  have key := pullbackContinuousLinearEquiv_alongMap_powerConnection_mpullback_pullbackLift k f
+    (α := α) (u := fun p ↦ AssociatedBundle.pullbackContinuousLinearEquiv (G := Circle) (P := P)
+      (F := PowerModel k) ℂ f (h p) (W (h p))) hh w
+  simp only [ContinuousLinearEquiv.symm_apply_apply] at key
+  rw [connectionCovector_apply, ← ContinuousLinearMap.comp_apply, ← hcomp,
+    ← AssociatedBundle.inner_pullbackEquiv f,
+    ← AssociatedBundle.pullbackContinuousLinearEquiv_apply (𝕜 := ℂ),
+    ← AssociatedBundle.pullbackContinuousLinearEquiv_apply (𝕜 := ℂ), map_smul, key]
 
 attribute [local instance] finrank_real_complex_fact' Bundle.contMDiffFiberBundle_circleFiber in
 /-- **The connection form of the frame bundle of a pulled-back power.** Let `f : B' → B` be

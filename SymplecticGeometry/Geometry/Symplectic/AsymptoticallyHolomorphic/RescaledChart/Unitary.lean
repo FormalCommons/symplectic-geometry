@@ -423,6 +423,12 @@ theorem zero_mem_chart_target {k : ℕ} (hk : k₀ ≤ k) (x : M) :
   rw [← D.apply_self hk x]
   exact (D.chart k x).map_source (D.mem_source hk x)
 
+/-- If `ρ₁ ≤ ρ₀` and `‖z‖ < ρ₁ * √k`, `z` is in `ball 0 (ρᵢ * √k)` for `i = 0, 1` and the target. -/
+theorem mem_ball_and_mem_chart_target_of_norm_lt {ρ₁ : ℝ} (hρ₁ : ρ₁ ≤ ρ₀) {k : ℕ} (hk : k₀ ≤ k)
+    (x : M) {z : StdSpace ι} (hz : ‖z‖ < ρ₁ * √k) :
+    z ∈ ball 0 (ρ₁ * √k) ∧ z ∈ ball 0 (ρ₀ * √k) ∧ z ∈ (D.chart k x).target :=
+  have h := mem_ball_zero_iff.2 hz; ⟨h, by grw [hρ₁] at h; exact ⟨h, D.ball_subset_target hk x h⟩⟩
+
 /-- At the centre, the derivative of the inverse of the chart centred at `x` inverts the
 derivative of the chart: it sends the image of a tangent vector `v` at `x` back to `v`. -/
 theorem mfderiv_chart_symm_zero_apply_mvfderiv_apply {k : ℕ} (hk : k₀ ≤ k) (x : M)

@@ -537,7 +537,8 @@ The bridge is one issue.
   the three parts together. Its docstring ends with "Milestone: *Symplectic classes on the
   nontrivial 2-sphere bundle over a surface*."
 
-The orientation `oF` of `OnePoint ℂ` is `TauCeti.complexManifoldOrientation`.
+The orientation `oF` of `OnePoint ℂ` is `complexCurveOrientation ℂ (OnePoint ℂ)`, that is
+`TauCeti.complexManifoldOrientation` indexed by `Fin 2`.
 The flat model itself is in `SphereBundle/Flat.lean`; this file has its
 form. Over issues 9, 10 and 13.
 

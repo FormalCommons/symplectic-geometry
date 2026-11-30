@@ -50,7 +50,11 @@ operators `TauCeti.complexLinearPartContinuousLinearMap` and
 (`TauCeti.SmoothAlmostComplexStructure.oneZeroPart_eq_complexLinearPartContinuousLinearMap`,
 `TauCeti.SmoothAlmostComplexStructure.zeroOnePart_eq_complexAntilinearPartContinuousLinearMap`),
 which is how the hypotheses of the zero set results of
-`SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.ZeroSet` are stated.
+`SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.ZeroSet` are stated. For a
+function `f : M → F`, Tau Ceti's operators `∂ f` and `∂̄ f` are these operators evaluated at the
+differential `mvfderiv I f x`
+(`TauCeti.SmoothAlmostComplexStructure.delFunction_eq_complexLinearPartContinuousLinearMap`,
+`TauCeti.SmoothAlmostComplexStructure.dbarFunction_eq_complexAntilinearPartContinuousLinearMap`).
 
 For a complex-valued one-form `η` and a vector `w` of the fibre, the two parts of the rank-one form
 `η ⊗ w = η.smulRight w` are `v ↦ ½ (η v ∓ i η (j v)) • w`
@@ -333,6 +337,28 @@ theorem zeroOnePart_eq_complexAntilinearPartContinuousLinearMap
       (Complex.smulIEquiv (W x) : W x →L[ℝ] W x) η := by
   ext v
   simp [zeroOnePart_apply, complexAntilinearPart_apply]
+
+/-- For a Riemannian metric on `M`, the operator `∂` on functions `f : M → F` into a complex
+normed space is the complex-linear part of the differential, the operator
+`TauCeti.complexLinearPartContinuousLinearMap` for `j.toEndomorphism x` and multiplication by
+`i` on `F`, evaluated at `mvfderiv I f x`. -/
+theorem delFunction_eq_complexLinearPartContinuousLinearMap {F : Type*} [NormedAddCommGroup F]
+    [NormedSpace ℂ F] (f : M → F) (x : M) :
+    j.delFunction f x = complexLinearPartContinuousLinearMap (j.toEndomorphism x)
+      (Complex.smulIEquiv F : F →L[ℝ] F) (mvfderiv I f x) := by
+  ext v
+  simp [delFunction_apply, complexLinearPart_apply, -mvfderiv_apply_eq_mfderiv_apply]
+
+/-- For a Riemannian metric on `M`, the operator `∂bar` on functions `f : M → F` into a complex
+normed space is the complex-antilinear part of the differential, the operator
+`TauCeti.complexAntilinearPartContinuousLinearMap` for `j.toEndomorphism x` and multiplication
+by `i` on `F`, evaluated at `mvfderiv I f x`. -/
+theorem dbarFunction_eq_complexAntilinearPartContinuousLinearMap {F : Type*}
+    [NormedAddCommGroup F] [NormedSpace ℂ F] (f : M → F) (x : M) :
+    j.dbarFunction f x = complexAntilinearPartContinuousLinearMap (j.toEndomorphism x)
+      (Complex.smulIEquiv F : F →L[ℝ] F) (mvfderiv I f x) := by
+  ext v
+  simp [dbarFunction_apply, complexAntilinearPart_apply, -mvfderiv_apply_eq_mfderiv_apply]
 
 /-- For a metric on `T_x M` for which `j x` preserves norms, the `(1,0)`-part of the rank-one form
 `η ⊗ w` has operator norm `‖a‖ ‖w‖ / 2`, where `a = Re η + Im η ∘ j` is the real one-form of
