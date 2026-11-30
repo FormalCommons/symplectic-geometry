@@ -330,10 +330,7 @@ private theorem chartError_le (D : RescaledUnitaryCharts P σ J α ι k₀ ρ₀
   have hdG := (norm_fderiv_le_jetNormAt le_rfl _ _).trans hdbar
   have hG0 := (norm_le_jetNormAt 1 _ _).trans hdbar
   have hdF := (norm_fderiv_le_jetNormAt le_rfl _ _).trans hjet
-  have hball : (0 : StdSpace ι) ∈ Metric.ball 0 (ρ₀ * √k) :=
-    Metric.mem_ball_self (by positivity)
-  have hdJ := D.norm_fderiv_chartPushforward_le hk x hball
-  rw [Real.inv_sqrt_eq_rpow] at hdJ
+  have hdJ := D.norm_fderiv_chartPushforward_zero_le hρ₀ hk (by omega) x
   have hbt : 0 ≤ D.bound 1 * t := hdJ.trans' (ContinuousLinearMap.opNorm_nonneg _)
   have hCt : 0 ≤ C * t := hG0.trans' (norm_nonneg _)
   have hC0 : 0 ≤ C := hdF.trans' (norm_nonneg _)
@@ -371,12 +368,9 @@ theorem IsUniformlyTransverse.isComplexNegativeAt_log_norm_sq [I.Boundaryless]
   obtain ⟨hF, hGd⟩ := hregk x
   obtain ⟨hjet, hdbar⟩ := hCk x
   have hsrc := D.mem_source hk x
-  have h0 : (0 : StdSpace ι) ∈ (D.chart k x).target :=
-    D.apply_self hk x ▸ (D.chart k x).map_source hsrc
   have hF0 : ‖D.reading k x (s k) 0‖ = ‖s k x‖ := by
     rw [D.norm_reading_apply_zero hk]
-  have hJd : DifferentiableAt ℝ (J.chartPushforward (D.chart k x).toOpenPartialHomeomorph) 0 :=
-    (J.contDiffAt_chartPushforward (D.chart k x) h0).differentiableAt (by simp)
+  have hJd := D.differentiableAt_chartPushforward_zero hk x
   rw [criticalHessian_add_criticalHessian_eq D hk (hF.of_le (by simp)) hx hcrit v]
   have hu : (mfderiv I 𝓘(ℝ, StdSpace ι) (D.chart k x) x v : StdSpace ι) ≠ 0 := by
     intro h

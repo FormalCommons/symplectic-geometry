@@ -1002,10 +1002,9 @@ theorem exists_norm_wirtingerDeriv_quotientDel_le [I.Boundaryless] [DecidableEq 
     rw [← hKs, ← div_eq_mul_inv]
     exact div_le_div_of_nonneg_right (mul_le_of_le_one_right hC₀ hz) (Real.sqrt_nonneg _)
   have hdJy : ‖fderiv ℝ (J.chartPushforward (D.chart k y).toOpenPartialHomeomorph) 0‖ ≤ C₀ := by
-    have h0b : (0 : StdSpace ι) ∈ ball 0 (ρ₀ * √k) := by
-      have hk0 : 0 < √(k : ℝ) := by nlinarith [norm_nonneg z, hz.trans_lt hk1]
-      exact mem_ball_self (mul_pos hρ₀ hk0)
-    refine (D.norm_fderiv_chartPushforward_le hk y h0b).trans ?_
+    have hk0 : 0 < √(k : ℝ) := by nlinarith [norm_nonneg z, hz.trans_lt hk1]
+    refine (D.norm_fderiv_chartPushforward_zero_le hρ₀ hk (by rintro rfl; simp at hk0) y).trans ?_
+    rw [← Real.inv_sqrt_eq_rpow]
     calc D.bound 1 * (√k)⁻¹ ≤ C₀ * (√k)⁻¹ := by gcongr; exact le_max_left _ _
       _ ≤ C₀ * 1 := by gcongr; exact Real.inv_sqrt_natCast_le_one k
       _ = C₀ := mul_one _

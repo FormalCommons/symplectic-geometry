@@ -176,9 +176,7 @@ theorem quotientHessian_eq [I.Boundaryless] {k : ℕ} (hk : k₀ ≤ k) {x : M}
         (complexToRealEuclideanIsometry ι (EuclideanSpace.single i 1)) := by
   have hdf : DifferentiableAt ℝ (fderiv ℝ (D.quotientReading k x s)) 0 :=
     (hq2.fderiv_right (m := 1) (by norm_num)).differentiableAt (by norm_num)
-  have hJd : DifferentiableAt ℝ (J.chartPushforward (D.chart k x).toOpenPartialHomeomorph) 0 :=
-    (J.contDiffAt_chartPushforward (D.chart k x) (D.zero_mem_chart_target hk x)).differentiableAt
-      (by simp)
+  have hJd := D.differentiableAt_chartPushforward_zero hk x
   rw [quotientHessian_apply,
     (D.hasFDerivAt_quotientDelReading (hasFDerivAt_flatDelWith hJd hdf).differentiableAt).fderiv,
     (isComplexLinear_stdFrameCoords ι ℂ).complexLinearPartContinuousLinearMap_comp, comp_apply,
