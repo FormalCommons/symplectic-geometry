@@ -355,7 +355,7 @@ theorem exists_forall_le_quotientDelCutQuantity_sub_snd [CompactSpace M] [T2Spac
               ((D.dbarJetNorm_mono k _ y (by norm_num : 2 ≤ 3)).trans (hB₀k y).2).trans
                 (by gcongr; linarith [le_max_left B₀ B₀'])⟩) (fun y ↦ ?_)
           · obtain ⟨w', hw', hT', hall⟩ := key
-            refine ⟨w', hw', fun x hx _ ⟨z, hz, hy⟩ ↦ hy ▸ ?_, fun y ↦ ?_⟩
+            refine ⟨w', hw', fun x hx _ ⟨z, hz, hy⟩ ↦ hy ▸ ?_, fun _ _ y _ ↦ ?_⟩
             · simpa only [Pi.sub_apply, Finset.sum_apply] using hT' x hx z hz
             · simpa only [Pi.sub_apply, Finset.sum_apply] using hall y
           all_goals

@@ -250,7 +250,7 @@ theorem IsUniformlyTransverse.exists_isUniformlyTransverseDel [CompactSpace M] [
           have hw1 : ∀ x ∈ U, ‖w x‖ ≤ 1 := fun x hx ↦ (hw x hx).trans (hδ _).2.2
           let ⟨w', hw', hT', hall⟩ := hcorr j hj T hT hsepT _ (fun y ↦ (hs U hU w hw1 y).1)
             fun y ↦ (hs U hU w hw1 y).2
-          ⟨w', hw', fun x hx _ ⟨z, hz, hy⟩ ↦ hy ▸ hT' x hx z hz, hall⟩
+          ⟨w', hw', fun x hx _ ⟨z, hz, hy⟩ ↦ hy ▸ hT' x hx z hz, fun _ _ y _ ↦ hall y⟩
       refine ⟨w, ⟨fun x hx ↦ (hw x hx).trans (hδ _).2.2, fun y ↦ ?_⟩,
         fun x hx z hz ↦ hlow x hx _ (Set.mem_image_of_mem _ hz)⟩
       -- Colour `j` has coefficients of norm at most `δ j ≤ ∑ i < N, δ i`, and

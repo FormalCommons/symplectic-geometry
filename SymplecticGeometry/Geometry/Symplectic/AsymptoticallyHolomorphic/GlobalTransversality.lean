@@ -413,7 +413,7 @@ coloured by `c : X → Fin N`, let `g x w` be the correction at the centre `x` w
 `S` has, and let `δ j > 0`. Suppose that, for every colour `j < N`, every `T ⊆ S` with `P T`,
 and every `u = u₀ - Σ_{x ∈ U} g x (w x)` with `U ⊆ S` and `‖w x‖ ≤ δ (c x)` on `U`, some
 coefficients `w'` of norm at most `δ j` on `T` make `Q (u - Σ_{x ∈ T} g x (w' x))` at least
-`a j` on `K x` for every `x ∈ T`, and at least `Q u - e j` everywhere. If
+`a j` on `K x` for every `x ∈ T`, and at least `Q u - e j` on `K x` for every `x ∈ S`. If
 `b (j + 1) ≤ b j - e j` and `b (j + 1) ≤ a j` for `j < N`, then some coefficients `w` with
 `‖w x‖ ≤ δ (c x)` on `S` make `Q (u₀ - Σ_{x ∈ S} g x (w x))` at least `b N` on `K x` for every
 `x ∈ S`. -/
@@ -426,7 +426,7 @@ theorem exists_forall_le_sub_sum_of_coloring {X Y V W : Type*} [AddCommGroup V]
       ∃ w' : X → W, (∀ x ∈ T, ‖w' x‖ ≤ δ j) ∧
         (∀ x ∈ T, ∀ y ∈ K x,
           a j ≤ Q (u₀ - ∑ x ∈ U, g x (w x) - ∑ x' ∈ T, g x' (w' x')) y) ∧
-        ∀ y, Q (u₀ - ∑ x ∈ U, g x (w x)) y - e j ≤
+        ∀ x ∈ S, ∀ y ∈ K x, Q (u₀ - ∑ x ∈ U, g x (w x)) y - e j ≤
           Q (u₀ - ∑ x ∈ U, g x (w x) - ∑ x' ∈ T, g x' (w' x')) y) :
     ∃ w : X → W, (∀ x ∈ S, ‖w x‖ ≤ δ (c x)) ∧
       ∀ x ∈ S, ∀ y ∈ K x, b N ≤ Q (u₀ - ∑ x ∈ S, g x (w x)) y := by
@@ -454,14 +454,14 @@ theorem exists_forall_le_sub_sum_of_coloring {X Y V W : Type*} [AddCommGroup V]
           u₀ - ∑ x ∈ U, g x (δ (c x) • w x) - ∑ x ∈ T, g x (w' x) := by
         rw [hT', ← add_assoc, hf, sub_eq_add_neg _ (∑ x ∈ T, _)]
       refine ⟨fun x ↦ (δ j)⁻¹ • w' x, fun x hx ↦ ?_, fun x hx y hy ↦ ?_,
-        fun x _ y _ ↦ ?_⟩
+        fun x hx y hy ↦ ?_⟩
       · rw [norm_smul, norm_inv, Real.norm_of_nonneg (hδ j).le, inv_mul_le_iff₀ (hδ j),
           mul_one]
         exact hw' x hx
       · rw [heq]
         exact hT x hx y hy
       · rw [heq, hf]
-        exact hall y)
+        exact hall x hx y hy)
   refine ⟨fun x ↦ δ (c x) • w x, fun x hx ↦ hnorm (hw x hx), fun x hx y hy ↦ ?_⟩
   have := hlow x hx y hy
   rwa [hf] at this
