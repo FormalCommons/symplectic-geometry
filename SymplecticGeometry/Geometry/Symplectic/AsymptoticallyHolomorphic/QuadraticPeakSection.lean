@@ -88,7 +88,8 @@ of its jet norms and `∂̄` jet norms in the rescaled distance, with a factor `
   such as `RescaledUnitaryCharts.exists_jetNorm_sum_le_of_forall_jetNorm_le`, to the bounds at
   one centre above.
 * `RescaledUnitaryCharts.isAsymptoticallyHolomorphic_sum_quadraticPeakSection`: with coefficients
-  of bounded norm, such sums form an asymptotically holomorphic sequence.
+  of bounded norm, such sums form an asymptotically holomorphic sequence, by
+  `RescaledUnitaryCharts.isAsymptoticallyHolomorphic_sum_of_forall_jetNorm_le`.
 
 The jet bounds of `peakFunction_mul₂` come from those of `peakFunction_mul` through
 `SymplecticGeometry.jetNormAt_coord_smul_le` and
@@ -646,15 +647,11 @@ theorem isAsymptoticallyHolomorphic_sum_quadraticPeakSection [T2Space M] [I.Boun
     (hS : ∀ᶠ k in Filter.atTop, ∀ (y : M) (ρ : ℝ), 0 ≤ ρ →
       (((S k).filter fun x ↦ rescaledDist I k x y ≤ ρ).card : ℝ) ≤ C₀ * (1 + ρ) ^ m)
     (hw : ∀ᶠ k in Filter.atTop, ∀ x ∈ S k, ‖w k x‖ ≤ δ) :
-    D.IsAsymptoticallyHolomorphic fun k ↦ ∑ x ∈ S k, D.quadraticPeakSection k x (w k x) := by
-  refine (D.isAsymptoticallyHolomorphic_def _).2
-    ⟨(D.eventually_contDiffAt_reading_and_dbarReading_sum_quadraticPeakSection hρ₀).mono
-      fun k h x ↦ h (S k) (w k) x, fun r ↦ ?_⟩
-  obtain ⟨C, _, -, Hsum⟩ := D.exists_jetNorm_sum_quadraticPeakSection_le hg hJ hα hρ₀ C₀ m r
-  refine ⟨C * δ, ?_⟩
-  filter_upwards [Hsum, hS, hw] with k hk hSk hwk x
-  obtain ⟨h1, h2, -⟩ := hk x (S k) (hSk x) δ (w k) hδ hwk
-  exact ⟨h1, h2⟩
+    D.IsAsymptoticallyHolomorphic fun k ↦ ∑ x ∈ S k, D.quadraticPeakSection k x (w k x) :=
+  D.isAsymptoticallyHolomorphic_sum_of_forall_jetNorm_le
+    (D.exists_jetNorm_quadraticPeakSection_le hg hJ hα hρ₀)
+    (D.exists_dbarJetNorm_quadraticPeakSection_le hg hJ hα hρ₀)
+    (D.eventually_contDiffAt_reading_and_dbarReading_quadraticPeakSection hρ₀) S w hδ hS hw
 
 /-- **Quadratic peak sections at the other centres of a separated set.** Let `M` be
 preconnected, Hausdorff and boundaryless, with the metric `σ(·, J ·)`. For every counting
