@@ -20,8 +20,8 @@ derivative of `f` at `y` is then onto, for any metric; and if `σ` is compatible
 metric is `σ(·, J ·)`, then `σ` is nondegenerate on its kernel. These are the pointwise statements
 `TauCeti.AlmostComplexStructure.surjective_of_norm_complexAntilinearPart_lt` and
 `TauCeti.SymplecticForm.isSymplectic_ker_of_norm_complexAntilinearPart_lt` applied on
-`(T_y M, σ_y, J_y)`, once `∂ f` and `∂bar f` are written as the complex-linear and
-complex-antilinear parts of the differential
+`(T_y M, σ_y, J_y)`, after `∂ f` and `∂bar f` are identified with the two parts of the differential
+that commute and anticommute with `J`
 (`TauCeti.SmoothAlmostComplexStructure.delFunction_eq_complexLinearPartContinuousLinearMap`,
 `TauCeti.SmoothAlmostComplexStructure.dbarFunction_eq_complexAntilinearPartContinuousLinearMap`).
 
