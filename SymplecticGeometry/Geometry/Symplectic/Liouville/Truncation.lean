@@ -62,6 +62,9 @@ diffeomorphism from `∂W` onto the boundary of `{f ≤ T}`; when `∂W` is empt
 
 * `SymplecticGeometry.IsStrongFilling.completionHeight`: a smooth function on the completion,
   equal to the end coordinate on `[-ε / 4, ∞) × ∂W`.
+* `SymplecticGeometry.IsStrongFilling.truncationChartedSpace`: for `T ≥ 0`, the atlas of the
+  truncation `{f ≤ T}`, Tau Ceti's regular sublevel atlas; with it the truncation is a manifold
+  with boundary (`SymplecticGeometry.IsStrongFilling.isManifold_truncationChartedSpace`).
 * `SymplecticGeometry.IsStrongFilling.truncationBoundaryDiffeomorph`: for `T ≥ 0`, the
   diffeomorphism from `∂W` onto the boundary of the truncation `{f ≤ T}` sending `x` to the
   point `(T, x)` of the end
@@ -363,12 +366,38 @@ theorem setOf_completionHeight_lt {T : ℝ} (hT : 0 ≤ T) :
     · rw [mem_ofPred_eq, completionHeight_completionEnd (by linarith [hq.1])]
       exact hq.2
 
+variable (h) in
+/-- The atlas of the truncation `{f ≤ T}`, `f = completionHeight`, for `T ≥ 0`: Tau Ceti's atlas
+`TauCeti.scalarRegularSublevelChartedSpace` on the sublevel of `f` at its regular value `T`
+(`SymplecticGeometry.IsStrongFilling.isRegularValue_completionHeight`), which makes it a manifold
+with boundary modelled on the half-space of dimension `n + 1`
+(`SymplecticGeometry.IsStrongFilling.isManifold_truncationChartedSpace`). It is reducible, so
+that Tau Ceti's results about that atlas apply to it. -/
+noncomputable abbrev truncationChartedSpace {T : ℝ} (hT : 0 ≤ T) :
+    ChartedSpace (EuclideanHalfSpace (n + 1)) {z | h.completionHeight z ≤ T} :=
+  scalarRegularSublevelChartedSpace (h.contMDiff_completionHeight.of_le (by simp))
+    (isRegularValue_completionHeight hT) finrank_euclideanSpace_fin
+
+/-- The atlas `truncationChartedSpace` is Tau Ceti's regular sublevel atlas. -/
+theorem truncationChartedSpace_def {T : ℝ} (hT : 0 ≤ T) :
+    h.truncationChartedSpace hT =
+      scalarRegularSublevelChartedSpace (h.contMDiff_completionHeight.of_le (by simp))
+        (isRegularValue_completionHeight hT) finrank_euclideanSpace_fin :=
+  rfl
+
+/-- For `T ≥ 0`, the truncation `{f ≤ T}`, `f = completionHeight`, with the atlas
+`truncationChartedSpace`, is a smooth manifold with boundary. -/
+theorem isManifold_truncationChartedSpace {T : ℝ} (hT : 0 ≤ T) :
+    letI := h.truncationChartedSpace hT
+    IsManifold (𝓡∂ (n + 1)) ∞ {z | h.completionHeight z ≤ T} :=
+  isManifold_scalarRegularSublevel (isRegularValue_completionHeight hT) finrank_euclideanSpace_fin
+    (by simp) h.contMDiff_completionHeight
+
 /-- For `T ≥ 0`, the charted interior of the truncation `{f ≤ T}`, `f = completionHeight`, with
-Tau Ceti's atlas `TauCeti.scalarRegularSublevelChartedSpace`, consists of its points in the image
-of the interior of `W` or in the slab `[0, T) × ∂W` of the end. -/
+the atlas `truncationChartedSpace`, consists of its points in the image of the interior of `W` or
+in the slab `[0, T) × ∂W` of the end. -/
 theorem interior_setOf_completionHeight_le {T : ℝ} (hT : 0 ≤ T) :
-    letI := scalarRegularSublevelChartedSpace (h.contMDiff_completionHeight.of_le (by simp))
-      (isRegularValue_completionHeight hT) finrank_euclideanSpace_fin
+    letI := h.truncationChartedSpace hT
     (𝓡∂ (n + 1)).interior {z | h.completionHeight z ≤ T} =
       Subtype.val ⁻¹'
         (h.toCompletion '' (𝓡∂ (n + 1)).interior W ∪ h.completionEnd '' (Ico 0 T ×ˢ univ)) := by
@@ -376,12 +405,10 @@ theorem interior_setOf_completionHeight_le {T : ℝ} (hT : 0 ≤ T) :
     finrank_euclideanSpace_fin (by simp) h.contMDiff_completionHeight,
     ← setOf_completionHeight_lt hT, preimage_ofPred_eq]
 
-/-- For `T ≥ 0`, the boundary of the truncation `{f ≤ T}`, `f = completionHeight`, with Tau
-Ceti's atlas `TauCeti.scalarRegularSublevelChartedSpace`, consists of its points in the slice
-`{T} × ∂W` of the end. -/
+/-- For `T ≥ 0`, the boundary of the truncation `{f ≤ T}`, `f = completionHeight`, with the
+atlas `truncationChartedSpace`, consists of its points in the slice `{T} × ∂W` of the end. -/
 theorem boundary_setOf_completionHeight_le {T : ℝ} (hT : 0 ≤ T) :
-    letI := scalarRegularSublevelChartedSpace (h.contMDiff_completionHeight.of_le (by simp))
-      (isRegularValue_completionHeight hT) finrank_euclideanSpace_fin
+    letI := h.truncationChartedSpace hT
     (𝓡∂ (n + 1)).boundary {z | h.completionHeight z ≤ T} =
       Subtype.val ⁻¹' (h.completionEnd '' ({T} ×ˢ univ)) := by
   rw [boundary_scalarRegularSublevel (isRegularValue_completionHeight hT)
@@ -391,15 +418,13 @@ theorem boundary_setOf_completionHeight_le {T : ℝ} (hT : 0 ≤ T) :
 open Classical in
 variable (h) in
 /-- **The boundary of a truncation is `∂W`.** For `T ≥ 0`, the boundary of the truncation
-`{f ≤ T}` of the completion, `f = completionHeight`, with Tau Ceti's atlas
-`TauCeti.scalarRegularSublevelChartedSpace` and the boundary atlas, is diffeomorphic to the
-boundary `∂W` of `W` by the map sending `x` to the point `(T, x)` of the end. -/
+`{f ≤ T}` of the completion, `f = completionHeight`, with the atlas `truncationChartedSpace` and
+the boundary atlas, is diffeomorphic to the boundary `∂W` of `W` by the map sending `x` to the
+point `(T, x)` of the end. -/
 noncomputable def truncationBoundaryDiffeomorph {T : ℝ} (hT : 0 ≤ T) :
-    letI := scalarRegularSublevelChartedSpace (h.contMDiff_completionHeight.of_le (by simp))
-      (isRegularValue_completionHeight hT) finrank_euclideanSpace_fin
+    letI := h.truncationChartedSpace hT
     (𝓡∂ (n + 1)).boundary W ≃ₘ⟮𝓡 n, 𝓡 n⟯ (𝓡∂ (n + 1)).boundary {z | h.completionHeight z ≤ T} :=
-  letI := scalarRegularSublevelChartedSpace (h.contMDiff_completionHeight.of_le (by simp))
-    (isRegularValue_completionHeight hT) finrank_euclideanSpace_fin
+  letI := h.truncationChartedSpace hT
   have hε := h.collarWidth_pos
   have hS (x : (𝓡∂ (n + 1)).boundary W) : (T, x) ∈ Ioi (-h.collarWidth) ×ˢ univ :=
     ⟨by simp only [mem_Ioi]; linarith, trivial⟩
@@ -442,16 +467,13 @@ theorem coe_truncationBoundaryDiffeomorph_apply {T : ℝ} (hT : 0 ≤ T)
 
 /-- **The truncations of the completion are strong fillings.** For a strong filling
 `(W, σ, Y)` with `U = univ` and compact boundary, and `T ≥ 0`, the sublevel `{f ≤ T}` of the
-function `f = completionHeight` on the completion, with Tau Ceti's atlas
-`TauCeti.scalarRegularSublevelChartedSpace`, the pull-back of the symplectic form of the
-completion and the pull-back of its Liouville field along the inclusion, is a strong filling whose
-field is Liouville everywhere. -/
+function `f = completionHeight` on the completion, with the atlas `truncationChartedSpace`, the
+pull-back of the symplectic form of the completion and the pull-back of its Liouville field along
+the inclusion, is a strong filling whose field is Liouville everywhere. -/
 theorem isStrongFilling_setOf_completionHeight_le (h : IsStrongFilling σ univ Y) {T : ℝ}
     (hT : 0 ≤ T) :
-    letI := scalarRegularSublevelChartedSpace (h.contMDiff_completionHeight.of_le (by simp))
-      (isRegularValue_completionHeight hT) finrank_euclideanSpace_fin
-    haveI := isManifold_scalarRegularSublevel (isRegularValue_completionHeight hT)
-      finrank_euclideanSpace_fin (by simp) h.contMDiff_completionHeight
+    letI := h.truncationChartedSpace hT
+    haveI := h.isManifold_truncationChartedSpace hT
     IsStrongFilling
       (SmoothForm.mpullback Subtype.val
         (contMDiff_subtypeVal_scalarRegularSublevel (isRegularValue_completionHeight hT)

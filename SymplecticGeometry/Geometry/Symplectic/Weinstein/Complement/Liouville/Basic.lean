@@ -597,8 +597,8 @@ omit [FiniteDimensional ℝ E] [IsManifold I ∞ M] in
 Suppose that `ι` takes its values in `nonzeroOpens hs`, the complement of the zero set of `s`,
 and that the points `(φ, r)` with `0 < r ≤ ε` lie in `polarQuotientOpens`. Then for
 `0 ≤ T ≤ -log (1 - π k ε²)`, the map `truncationMap` sends each point of the charted interior of
-the truncation `{completionHeight ≤ T}`, with Tau Ceti's atlas
-`TauCeti.scalarRegularSublevelChartedSpace`, into `nonzeroOpens hs`. -/
+the truncation `{completionHeight ≤ T}`, with the atlas
+`IsStrongFilling.truncationChartedSpace`, into `nonzeroOpens hs`. -/
 theorem truncationMap_mem_nonzeroOpens
     (hs : ContMDiff I (I.prod 𝓘(ℝ, PowerModel k)) ∞
       fun x ↦ TotalSpace.mk' (PowerModel k) x (s x))
@@ -606,12 +606,10 @@ theorem truncationMap_mem_nonzeroOpens
     (hι : ∀ p, ι p ∈ nonzeroOpens hs)
     (hpq : ∀ φ, ∀ r ∈ Ioc 0 ε, (φ, r) ∈ polarQuotientOpens Ψ hs h0)
     {T : ℝ} (hT : 0 ≤ T) (hTρ : T ≤ -log (1 - π * k * ε ^ 2)) :
-    letI := scalarRegularSublevelChartedSpace (hW.contMDiff_completionHeight.of_le (by simp))
-      (IsStrongFilling.isRegularValue_completionHeight (h := hW) hT) finrank_euclideanSpace_fin
+    letI := hW.truncationChartedSpace hT
     ∀ z ∈ (𝓡∂ (n + 1)).interior {z | hW.completionHeight z ≤ T},
       truncationMap f hW ι e hk hε hkε hsrc he T z ∈ nonzeroOpens hs := by
-  let _ := scalarRegularSublevelChartedSpace (hW.contMDiff_completionHeight.of_le (by simp))
-    (IsStrongFilling.isRegularValue_completionHeight (h := hW) hT) finrank_euclideanSpace_fin
+  let _ := hW.truncationChartedSpace hT
   have hk' : (0 : ℝ) < k := Int.cast_pos.2 hk
   intro z hz
   rw [IsStrongFilling.interior_setOf_completionHeight_le (h := hW) hT] at hz
@@ -627,8 +625,8 @@ theorem truncationMap_mem_nonzeroOpens
 omit [FiniteDimensional ℝ E] [IsManifold I ∞ M] in
 /-- **The map `q` on the interior of the truncation**, as a continuous map into the complement
 `nonzeroOpens hs` of the zero set of `s`: the restriction of `truncationMap` to the charted
-interior of `{completionHeight ≤ T}`, with Tau Ceti's atlas
-`TauCeti.scalarRegularSublevelChartedSpace`, for `0 ≤ T ≤ -log (1 - π k ε²)`, when `ι` takes its
+interior of `{completionHeight ≤ T}`, with the atlas
+`IsStrongFilling.truncationChartedSpace`, for `0 ≤ T ≤ -log (1 - π k ε²)`, when `ι` takes its
 values in `nonzeroOpens hs` and the points `(φ, r)` with `0 < r ≤ ε` lie in
 `polarQuotientOpens` (`truncationMap_mem_nonzeroOpens`). -/
 def truncationInteriorMap
@@ -638,11 +636,9 @@ def truncationInteriorMap
     (hι : ∀ p, ι p ∈ nonzeroOpens hs)
     (hpq : ∀ φ, ∀ r ∈ Ioc 0 ε, (φ, r) ∈ polarQuotientOpens Ψ hs h0)
     {T : ℝ} (hT : 0 ≤ T) (hTρ : T ≤ -log (1 - π * k * ε ^ 2)) :
-    letI := scalarRegularSublevelChartedSpace (hW.contMDiff_completionHeight.of_le (by simp))
-      (IsStrongFilling.isRegularValue_completionHeight (h := hW) hT) finrank_euclideanSpace_fin
+    letI := hW.truncationChartedSpace hT
     C((𝓡∂ (n + 1)).interior {z | hW.completionHeight z ≤ T}, nonzeroOpens hs) :=
-  letI := scalarRegularSublevelChartedSpace (hW.contMDiff_completionHeight.of_le (by simp))
-    (IsStrongFilling.isRegularValue_completionHeight (h := hW) hT) finrank_euclideanSpace_fin
+  letI := hW.truncationChartedSpace hT
   ((truncationMap f hW ι e hk hε hkε hsrc he T).restrict _).codRestrict (nonzeroOpens hs)
     fun z ↦
       truncationMap_mem_nonzeroOpens f hW ι e hk hε hkε hsrc he hs h0 hι hpq hT hTρ z z.property
@@ -657,8 +653,7 @@ theorem coe_truncationInteriorMap_apply
     (hι : ∀ p, ι p ∈ nonzeroOpens hs)
     (hpq : ∀ φ, ∀ r ∈ Ioc 0 ε, (φ, r) ∈ polarQuotientOpens Ψ hs h0)
     {T : ℝ} (hT : 0 ≤ T) (hTρ : T ≤ -log (1 - π * k * ε ^ 2)) :
-    letI := scalarRegularSublevelChartedSpace (hW.contMDiff_completionHeight.of_le (by simp))
-      (IsStrongFilling.isRegularValue_completionHeight (h := hW) hT) finrank_euclideanSpace_fin
+    letI := hW.truncationChartedSpace hT
     ∀ z : (𝓡∂ (n + 1)).interior {z | hW.completionHeight z ≤ T},
       (truncationInteriorMap f hW ι e hk hε hkε hsrc he hs h0 hι hpq hT hTρ z : M) =
         truncationMap f hW ι e hk hε hkε hsrc he T z :=
