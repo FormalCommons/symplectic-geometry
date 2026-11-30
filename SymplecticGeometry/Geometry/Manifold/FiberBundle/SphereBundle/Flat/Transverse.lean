@@ -87,14 +87,6 @@ private theorem euclideanCrossProduct_associatedSectionEquiv_coe_flatProjT (w : 
   rw [ha, map_sub, map_smul]
   simp [cross_self]
 
-/-- `flatProjT`, read in the flat rank-three bundle, is smooth. -/
-theorem contMDiff_coe_flatProjT :
-    ContMDiff (𝓡 2) ((𝓡 2).prod 𝓘(ℝ, EuclideanSpace ℝ (Fin 3))) ∞ fun x ↦
-      TotalSpace.mk' (EuclideanSpace ℝ (Fin 3)) x (flatProjT x : flatVectorBundleCore.Fiber x) := by
-  simp_rw [coe_flatProjT]
-  exact contMDiff_flatSectionT.sub_section
-    ((contMDiff_flatUnitS.inner_bundle contMDiff_flatSectionT).smul_section contMDiff_flatUnitS)
-
 /-- If the derivative of `w ↦ flatLiftS w × flatLiftT w` on the cover is injective at a point `w`
 over a zero of `flatProjT`, then `flatProjT` is transverse to the zero section at `w²`. -/
 private theorem surjective_sectionLinearization_flatProjT_npowTorus {w : Circle × Circle}
@@ -213,10 +205,13 @@ private theorem injective_fderiv_flatLiftS_cross_flatLiftT_circleExp {a : ℝ}
   have hGd : DifferentiableAt ℝ G (a, a) :=
     ((contMDiff_flatLiftS_cross_flatLiftT.comp contMDiff_circleExp_prod).mdifferentiableAt
       (by simp)).differentiableAt
-  have hc₁ := (Real.hasDerivAt_cos a).comp_hasFDerivAt (a, a) (hasFDerivAt_fst (𝕜 := ℝ) (p := (a, a)))
-  have hc₂ := (Real.hasDerivAt_cos a).comp_hasFDerivAt (a, a) (hasFDerivAt_snd (𝕜 := ℝ) (p := (a, a)))
-  have hs₁ := (Real.hasDerivAt_sin a).comp_hasFDerivAt (a, a) (hasFDerivAt_fst (𝕜 := ℝ) (p := (a, a)))
-  have hs₂ := (Real.hasDerivAt_sin a).comp_hasFDerivAt (a, a) (hasFDerivAt_snd (𝕜 := ℝ) (p := (a, a)))
+  -- The derivatives of the first and last coordinates, from those of `sin` and `cos`.
+  have h₁ := hasFDerivAt_fst (𝕜 := ℝ) (p := (a, a))
+  have h₂ := hasFDerivAt_snd (𝕜 := ℝ) (p := (a, a))
+  have hc₁ := (Real.hasDerivAt_cos a).comp_hasFDerivAt (a, a) h₁
+  have hc₂ := (Real.hasDerivAt_cos a).comp_hasFDerivAt (a, a) h₂
+  have hs₁ := (Real.hasDerivAt_sin a).comp_hasFDerivAt (a, a) h₁
+  have hs₂ := (Real.hasDerivAt_sin a).comp_hasFDerivAt (a, a) h₂
   have e₀ := (((hc₁.mul hc₂).sub (hs₁.mul hs₂)).mul hc₂).neg
   have e₂ := (hs₁.mul hc₂).sub (hs₂.mul hc₁)
   have h₀ := e₀.unique (((EuclideanSpace.proj (0 : Fin 3)).hasFDerivAt.comp (a, a)
@@ -233,7 +228,10 @@ private theorem injective_fderiv_flatLiftS_cross_flatLiftT_circleExp {a : ℝ}
   intro v hv
   have k₀ := congrArg (· v) h₀
   have k₂ := congrArg (· v) h₂
-  simp [hv] at k₀ k₂
+  simp only [Pi.sub_apply, Pi.mul_apply, Function.comp_apply, neg_smul, smul_neg, neg_add_rev,
+    neg_neg, add_apply, neg_apply, smul_apply, sub_apply, ContinuousLinearMap.coe_snd',
+    smul_eq_mul, ContinuousLinearMap.coe_fst', Fin.isValue, ContinuousLinearMap.comp_apply, hv,
+    PiLp.proj_apply, PiLp.zero_apply] at k₀ k₂
   have e : v.1 = v.2 := by linear_combination k₂ - (v.1 - v.2) * Real.sin_sq_add_cos_sq a
   rw [e] at k₀
   have e₂ : v.2 = 0 := (mul_eq_zero.1 (by
