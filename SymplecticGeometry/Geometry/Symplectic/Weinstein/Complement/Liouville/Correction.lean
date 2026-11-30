@@ -11,7 +11,6 @@ public import TauCeti.Geometry.Symplectic.Manifold.SymplecticMap
 import TauCeti.Geometry.Manifold.ContMDiff.Subtype
 import TauCeti.Geometry.Manifold.VectorBundle.Tangent.Basic
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Smooth
-import SymplecticGeometry.Geometry.Symplectic.Manifold.SymplecticMap
 import SymplecticGeometry.Topology.VectorBundle.ZeroSet
 import SymplecticGeometry.Topology.VectorBundle.Associated.Pullback
 
@@ -236,6 +235,45 @@ theorem apply_tubePolarMap_eq_smul
         (fun p ↦ s (Ψ (discBundlePolar Q k p))) p :=
   (smul_hadamardQuotient_discBundlePolar h0 p).symm
 
+variable [IsManifold I ∞ M] [∀ b, Nonempty (Q b)]
+  {αQ : SmoothForm (IB.prod (𝓡 1)) (ManifoldTotalSpace Circle Q) ℝ 1} in
+/-- **The pulled-back symplectic form in polar coordinates.** For `k ≠ 0`, a two-form `τ` on `B`
+with `k F_{αQ} = -(2 π k) τ`, and `Ψ` symplectic on its source from the model form
+`modelForm k τ _` to a two-form `σ` on `M`, the pull-back of `σ` along `tubePolarMap` is the
+restriction to `polarQuotientOpens` of the exterior derivative of `spherePrimitive k hαQ`. -/
+theorem mpullback_tubePolarMap_eq_mextDerivₗ_spherePrimitive (hk : k ≠ 0)
+    (hαQ : IsCircleConnectionForm αQ) {τ : SmoothForm IB B ℝ 2}
+    (hcurv : (k : ℝ) • hαQ.curvature = -(2 * π * k) • τ) {σ : SmoothTwoForm I M}
+    (hΨ : SmoothTwoForm.IsSymplecticMapOn
+      (SmoothForm.mpullback (Subtype.val : discBundleOpens Q k → _) contMDiff_subtypeVal
+        (modelForm k τ (isConnectionForm_mapCoeff_iff.2 hαQ))) σ Ψ Ψ.source)
+    (hs : ContMDiff I (I.prod 𝓘(ℝ, F)) ∞ fun x ↦ TotalSpace.mk' F x (s x))
+    (h0 : ∀ b, s (Ψ (discBundleZeroSection IB Q k b)) = 0) :
+    SmoothForm.mpullback (tubePolarMap Ψ hs h0) (tubePolarMap Ψ hs h0).contMDiff σ =
+      SmoothForm.mpullback Subtype.val contMDiff_subtypeVal
+        (mextDerivₗ _ 1 (spherePrimitive k hαQ)) := by
+  -- The polar map on `polarQuotientOpens`, with values in the source of `Ψ`.
+  let j : polarQuotientOpens Ψ hs h0 → discBundleOpens Q k := fun p ↦ discBundlePolar Q k p
+  have hj : ContMDiff ((IB.prod (𝓡 1)).prod 𝓘(ℝ)) (IB.prod 𝓘(ℝ, PowerModel k)) ∞ j :=
+    (contMDiffOn_discBundlePolar IB Q k).comp_contMDiff contMDiff_subtypeVal
+      fun p ↦ (mem_polarQuotientOpens.1 p.property).1
+  have hjs (p : polarQuotientOpens Ψ hs h0) : j p ∈ Ψ.source :=
+    (mem_polarQuotientOpens.1 p.property).2.1
+  -- Followed by the inclusion of the disc bundle, it is the polar map `sphereScale`.
+  have hcomp : (Subtype.val : discBundleOpens Q k → _) ∘ j =
+      (fun p ↦ ManifoldTotalSpace.homeomorph (PowerModel k) (PowerBundle Q k)
+        (Bundle.sphereScale p)) ∘ Subtype.val :=
+    funext fun p ↦ val_discBundlePolar (mem_polarQuotientOpens.1 p.property).1
+  have hΨj : SmoothTwoForm.IsSymplecticMap (SmoothForm.mpullback j hj
+      (SmoothForm.mpullback (Subtype.val : discBundleOpens Q k → _) contMDiff_subtypeVal
+        (modelForm k τ (isConnectionForm_mapCoeff_iff.2 hαQ)))) σ (tubePolarMap Ψ hs h0) :=
+    SmoothTwoForm.isSymplecticMapOn_univ.1 (hΨ.comp
+      ((SmoothTwoForm.isSymplecticMap_mpullback _ hj).isSymplecticMapOn _) (fun p _ ↦ hjs p)
+      (fun p _ ↦ Ψ.mdifferentiableAt (by simp) (hjs p)) fun _ _ ↦ hj.mdifferentiableAt (by simp))
+  rw [(SmoothTwoForm.isSymplecticMap_iff_mpullback_eq _).1 hΨj,
+    ← mpullback_sphereScale_modelForm_eq_mextDerivₗ_spherePrimitive hk hαQ hcurv]
+  exact SmoothForm.mpullback_mpullback_of_comp_eq _ _ _ _ hcomp _
+
 end Opens
 
 /-! ### The difference of the primitives -/
@@ -400,46 +438,6 @@ theorem polarPrimitiveDifference_apply_of_ne_zero (hα : IsCircleConnectionForm 
     zeroSetPrimitive_apply_mfderiv α k (tubePolarMap Ψ hs h0) hα hs
       (contMDiff_hadamardQuotient_tubePolarMap hs h0) (apply_tubePolarMap_eq_smul hs h0)
       (tubePolarMap_mem_nonzeroOpens hs h0 hp) v]
-
-omit [∀ x, Nonempty (P x)] in
-/-- **The pulled-back symplectic form in polar coordinates.** For `k ≠ 0`, a two-form `τ` on `B`
-with `k F_{αQ} = -(2 π k) τ`, and `Ψ` symplectic on its source from the model form
-`modelForm k τ _` to a two-form `σ` on `M`, the pull-back of `σ` along `tubePolarMap` is the
-restriction to `polarQuotientOpens` of the exterior derivative of `spherePrimitive k hαQ`. -/
-theorem mpullback_tubePolarMap_eq_mextDerivₗ_spherePrimitive (hk : k ≠ 0)
-    (hαQ : IsCircleConnectionForm αQ) {τ : SmoothForm IB B ℝ 2}
-    (hcurv : (k : ℝ) • hαQ.curvature = -(2 * π * k) • τ) {σ : SmoothTwoForm I M}
-    (hΨ : SmoothTwoForm.IsSymplecticMapOn
-      (SmoothForm.mpullback (Subtype.val : discBundleOpens Q k → _) contMDiff_subtypeVal
-        (modelForm k τ (isConnectionForm_mapCoeff_iff.2 hαQ))) σ Ψ Ψ.source)
-    (hs : ContMDiff I (I.prod 𝓘(ℝ, PowerModel k)) ∞
-      fun x ↦ TotalSpace.mk' (PowerModel k) x (s x))
-    (h0 : ∀ b, s (Ψ (discBundleZeroSection IB Q k b)) = 0) :
-    SmoothForm.mpullback (tubePolarMap Ψ hs h0) (tubePolarMap Ψ hs h0).contMDiff σ =
-      SmoothForm.mpullback Subtype.val contMDiff_subtypeVal
-        (mextDerivₗ _ 1 (spherePrimitive k hαQ)) := by
-  -- The polar map on `polarQuotientOpens`, with values in the source of `Ψ`.
-  let j : polarQuotientOpens Ψ hs h0 → discBundleOpens Q k := fun p ↦ discBundlePolar Q k p
-  have hj : ContMDiff ((IB.prod (𝓡 1)).prod 𝓘(ℝ)) (IB.prod 𝓘(ℝ, PowerModel k)) ∞ j :=
-    (contMDiffOn_discBundlePolar IB Q k).comp_contMDiff contMDiff_subtypeVal
-      fun p ↦ (mem_polarQuotientOpens.1 p.property).1
-  have hjs (p : polarQuotientOpens Ψ hs h0) : j p ∈ Ψ.source :=
-    (mem_polarQuotientOpens.1 p.property).2.1
-  -- Followed by the inclusion of the disc bundle, it is the polar map `sphereScale`.
-  have hcomp : (Subtype.val : discBundleOpens Q k → _) ∘ j =
-      (fun p ↦ ManifoldTotalSpace.homeomorph (PowerModel k) (PowerBundle Q k)
-        (Bundle.sphereScale p)) ∘ Subtype.val :=
-    funext fun p ↦ val_discBundlePolar (mem_polarQuotientOpens.1 p.property).1
-  have hg : ⇑(tubePolarMap Ψ hs h0) = Ψ ∘ j := funext tubePolarMap_apply
-  rw [← mpullback_sphereScale_modelForm_eq_mextDerivₗ_spherePrimitive hk hαQ hcurv,
-    SmoothForm.mpullback_mpullback]
-  refine Subtype.ext (funext fun p ↦ ?_)
-  rw [SmoothForm.coe_mpullback, SmoothForm.coe_mpullback, ← hcomp, hg,
-    mpullback_comp_at (hj.mdifferentiableAt (by simp)) (Ψ.mdifferentiableAt (by simp) (hjs p)),
-    mpullback_comp_at (hj.mdifferentiableAt (by simp))
-      ((contMDiff_subtypeVal (n := ∞)).mdifferentiableAt (by simp))]
-  ext v
-  rw [mpullback_apply, mpullback_apply j, hΨ.mpullback_apply (hjs p), SmoothForm.coe_mpullback]
 
 variable (α k) [I.Boundaryless] in
 /-- **The difference of the polar primitives is closed.** For `k ≠ 0`, a circle connection form
