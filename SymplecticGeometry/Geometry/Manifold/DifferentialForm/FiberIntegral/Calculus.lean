@@ -13,6 +13,7 @@ import SymplecticGeometry.Geometry.Manifold.DifferentialForm.FiberIntegral.Produ
 import TauCeti.Geometry.Manifold.DifferentialForm.Integration.ChangeOfVariables
 import TauCeti.Geometry.Manifold.DifferentialForm.Naturality
 import TauCeti.Geometry.Manifold.DeRham.DegreeZero
+import TauCeti.LinearAlgebra.LinearEquiv.Basic
 
 /-!
 # Calculus of the fibre integral of a fibration
@@ -131,14 +132,14 @@ theorem IsContMDiff.fiberInclusionIntegral_eq_fiberInclusionIntegral [IsManifold
   have hα₀ : ∀ {n} (h : m = n),
       LinearEquiv.cast (R := ℝ) (M := fun k ↦ SmoothForm IM M ℝ k) h α ∈ closedForms IM M n := by
     rintro _ rfl
-    rwa [SmoothForm.cast_refl]
+    rwa [LinearEquiv.cast_refl_apply]
   -- The fibre integral of `α` read in degree `0 + m` is a closed `0`-form on `B`, hence
   -- constant, and its value at a point of the base set of any chart is the integral along the
   -- fibre inclusion of that chart.
   have h := ((mem_closedForms_zero_iff I _).1 (fiberIntegral_mem_closedForms hA ho
     (hα₀ (zero_add m).symm))).apply_eq_of_preconnectedSpace b b'
   rwa [fiberIntegral_apply_zero _ hA ho _ hb, fiberIntegral_apply_zero _ hA ho _ hb',
-    SmoothForm.cast_cast, SmoothForm.cast_refl] at h
+    LinearEquiv.cast_cast, LinearEquiv.cast_refl_apply] at h
 
 variable {hA} in
 /-- Under the hypotheses of
