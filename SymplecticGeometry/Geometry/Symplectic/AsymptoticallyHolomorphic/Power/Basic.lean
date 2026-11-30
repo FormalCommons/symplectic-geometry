@@ -12,6 +12,7 @@ public import SymplecticGeometry.Topology.VectorBundle.Associated.Basic
 public import TauCeti.Topology.VectorBundle.TensorProduct.Basic
 public import SymplecticGeometry.Geometry.Manifold.VectorBundle.Hermitian.CircleBundle
 public import TauCeti.Topology.VectorBundle.Orientation.Complex.EulerClass
+import SymplecticGeometry.Analysis.Normed.Operator.LinearIsometryEquiv
 import SymplecticGeometry.Topology.VectorBundle.Orientation.Complex.Tensor
 
 /-!
@@ -344,20 +345,18 @@ theorem frameEquiv_symm_apply {b : B} (p : P b) (w : ℂ) :
 frame `[p, 1]`: the real linear isometry onto `ℂ × ℂ`, both with the norm of the larger
 component, that applies `SymplecticGeometry.PowerBundle.frameEquiv p` to each component. -/
 def pairFrameEquiv {b : B} (p : P b) :
-    PowerBundle P k b × PowerBundle P k b ≃ₗᵢ[ℝ] ℂ × ℂ where
-  toLinearEquiv := ((frameEquiv p).toLinearEquiv.restrictScalars ℝ).prodCongr
-    ((frameEquiv p).toLinearEquiv.restrictScalars ℝ)
-  norm_map' w := by simp [Prod.norm_def]
+    PowerBundle P k b × PowerBundle P k b ≃ₗᵢ[ℝ] ℂ × ℂ :=
+  ((frameEquiv p).restrictScalars ℝ).prodCongr ((frameEquiv p).restrictScalars ℝ)
 
 @[simp]
 theorem pairFrameEquiv_apply {b : B} (p : P b) (w : PowerBundle P k b × PowerBundle P k b) :
     pairFrameEquiv p w = (frameEquiv p w.1, frameEquiv p w.2) :=
-  (rfl)
+  by simp [pairFrameEquiv]
 
 @[simp]
 theorem pairFrameEquiv_symm_apply {b : B} (p : P b) (w : ℂ × ℂ) :
     (pairFrameEquiv (k := k) p).symm w = ((frameEquiv p).symm w.1, (frameEquiv p).symm w.2) :=
-  (rfl)
+  by simp [pairFrameEquiv]
 
 /-- Every point `[p, x]` of a fibre of `PowerBundle P k` is a multiple of `[p₀, 1]`, for any point
 `p₀` of the same fibre of `P`: the factor is `g ^ k * x`, where `g` is the division of `p`
