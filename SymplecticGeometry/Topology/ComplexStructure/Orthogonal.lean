@@ -169,10 +169,7 @@ decomposition `A = √(A Aᵀ) U` of the matrix `A` of `J`. -/
 noncomputable def complexStructurePolarRetraction :
     C(AlmostComplexStructure (EuclideanSpace ℝ n), orthogonalComplexStructures n) where
   toFun J := ⟨polarDeformationAux 1 J, polarDeformationAux_one_mem J⟩
-  continuous_toFun := (continuous_polarDeformationAux.comp
-    (continuous_const.prodMk continuous_id :
-      Continuous fun J : AlmostComplexStructure (EuclideanSpace ℝ n) ↦
-        ((1 : I), J))).subtype_mk _
+  continuous_toFun := ((continuous_polarDeformationAux (n := n)).curry_right (x := 1)).subtype_mk _
 
 variable {n}
 

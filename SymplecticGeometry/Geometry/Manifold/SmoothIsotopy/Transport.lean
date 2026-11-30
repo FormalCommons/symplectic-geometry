@@ -186,10 +186,10 @@ theorem _root_.ContMDiff.exists_contMDiff_family_comp_eventuallyEq
     fun q hq s x hx ↦ ?_, fun q hq y s ↦ by simp only [g, hq, mul_zero]⟩
   have hqx : (q, x) ∈ T ×ˢ A := ⟨hq, hx⟩
   filter_upwards [isOpen_interior.mem_nhds (hAA' hx),
-    (V.isOpen.preimage (continuous_const.prodMk continuous_id)).mem_nhds (hTAV hqx),
-    ((hΦ₀.continuous.comp (continuous_const.prodMk continuous_id)).tendsto x).eventually
+    (V.isOpen.preimage (Continuous.prodMk_right q)).mem_nhds (hTAV hqx),
+    (hΦ₀.continuous.curry_right.tendsto x).eventually
       (hχ1.filter_mono (nhds_le_nhdsSet (mem_image_of_mem Φ₀ hqx))),
-    ((hk.continuous.comp (continuous_const.prodMk (continuous_const.prodMk continuous_id))).tendsto
+    ((hk.continuous.comp (continuous_const.prodMk (Continuous.prodMk_right s))).tendsto
       x).eventually
       (hρ1.filter_mono (nhds_le_nhdsSet (mem_image_of_mem k
         (show (q, s, x) ∈ T ×ˢ univ ×ˢ A from ⟨hq, mem_univ s, hx⟩))))]
@@ -199,7 +199,7 @@ theorem _root_.ContMDiff.exists_contMDiff_family_comp_eventuallyEq
   have h₂ : inv (q, k (q, 0, y)) = ⟨(q, y), hyV⟩ :=
     hinj.injOn.leftInvOn_invFunOn (f := f) (mem_univ ⟨(q, y), hyV⟩)
   simp only [g, h₁, h₂]
-  simp only [comp_apply, Φ₀, id] at hyχ hyρ
+  simp only [comp_apply, Φ₀] at hyχ hyρ
   rw [hyχ, hyρ, one_mul, one_mul]
 
 /-- **Transport of functions along an isotopy.** Let `F` be a smooth isotopy of embeddings of `P`

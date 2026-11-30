@@ -84,16 +84,17 @@ theorem cylinderBendRadius_of_lt (hu : m < u) :
     cylinderBendRadius R₀ ψ rₐ a w_R m u = smoothedMax w_R (R₀ u) (ψ u rₐ - a) := by
   rw [cylinderBendRadius_def, ite_eq_right hu.not_ge]
 
-/-- Past `m`, the curve `cylinderCurve w_Q c V Q` on the profile
-`P (R - R_p u) + S (R - R_s u)`, for the bend radius `R_p` and the radius of the slope step `R_s`,
-is the curve on the profile with `R_p u = smoothedMax w_R (R₀ u) (ψ u rₐ - a)` and
+/-- Past `m`, the curve `cylinderCurve w_Q c V Q` on the profile `cylinderProfile P S R_p R_s`,
+for the bend radius `R_p` and the radius of the slope step `R_s`, is the curve on the profile with
+`R_p u = smoothedMax w_R (R₀ u) (ψ u rₐ - a)` and
 `R_s u = smoothedMax w_R C_L (R_p u + a + 6 δ / 5)`. -/
 theorem cylinderCurve_cylinderBendRadius_of_lt (w_Q : ℝ) (c V Q P S : ℝ → ℝ) (hu : m < u) :
-    cylinderCurve w_Q c V Q (fun u R ↦ P (R - cylinderBendRadius R₀ ψ rₐ a w_R m u) +
-      S (R - cylinderSlopeStepRadius R₀ ψ rₐ a w_R m C_L δ u)) u =
-    cylinderCurve w_Q c V Q (fun u R ↦ P (R - smoothedMax w_R (R₀ u) (ψ u rₐ - a)) +
-      S (R - smoothedMax w_R C_L (smoothedMax w_R (R₀ u) (ψ u rₐ - a) + a + 6 * δ / 5))) u :=
-  cylinderCurve_congr (by simp only [cylinderSlopeStepRadius_def, cylinderBendRadius_of_lt hu])
+    cylinderCurve w_Q c V Q (cylinderProfile P S (cylinderBendRadius R₀ ψ rₐ a w_R m)
+      (cylinderSlopeStepRadius R₀ ψ rₐ a w_R m C_L δ)) u =
+    cylinderCurve w_Q c V Q (cylinderProfile P S (fun u ↦ smoothedMax w_R (R₀ u) (ψ u rₐ - a))
+      (fun u ↦ smoothedMax w_R C_L (smoothedMax w_R (R₀ u) (ψ u rₐ - a) + a + 6 * δ / 5))) u :=
+  cylinderCurve_congr (by
+    simp only [cylinderProfile_def, cylinderSlopeStepRadius_def, cylinderBendRadius_of_lt hu])
 
 /-- For `w_R > 0`, past `m`, the bend radius is at least `ψ u rₐ - a`. -/
 theorem apply_le_cylinderBendRadius_add (hw_R : 0 < w_R) (hu : m < u) :

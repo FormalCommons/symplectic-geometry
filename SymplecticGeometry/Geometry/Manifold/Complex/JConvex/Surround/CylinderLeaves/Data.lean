@@ -128,11 +128,10 @@ theorem eventually_exists_cylinderLeafData {γ : ℝ} (hγ : 0 < γ) :
         (∀ x, (x - 3 * R_q) / 2 ≤ Q x) ∧ ∀ x, 0 ≤ Q x) ∧
       -- The bend profile `P`.
       (ContDiff ℝ ∞ P ∧ EqOn P 0 (Iic 0) ∧ Monotone P ∧
-        (∀ x, 0 ≤ P x) ∧ Monotone (deriv P) ∧ EqOn (deriv P) 0 (Iic 0) ∧
+        Monotone (deriv P) ∧ EqOn (deriv P) 0 (Iic 0) ∧
         EqOn (deriv P) (fun _ ↦ 7 / 4) (Ici a) ∧ 0 < a ∧ a ≤ δ ∧
         3 * δ / 5 ≤ P a ∧ P a ≤ 7 * δ / 8 ∧
-        (∀ x, deriv (deriv P) x ≤ 1 / (2 * (δ / 32 + P x))) ∧
-        7 * (R_T + a) / 4 + 3 * δ ≤ 13 * C_L / 8) ∧
+        ∀ x, deriv (deriv P) x ≤ 1 / (2 * (δ / 32 + P x))) ∧
       -- The slope step `S`.
       (ContDiff ℝ ∞ S ∧ EqOn S (fun _ ↦ 0) (Iic 0) ∧ Monotone (deriv S) ∧
         EqOn (deriv S) (fun _ ↦ 0) (Iic 0) ∧ EqOn (deriv S) (fun _ ↦ M₀ - 7 / 4) (Ici (δ / 5)) ∧

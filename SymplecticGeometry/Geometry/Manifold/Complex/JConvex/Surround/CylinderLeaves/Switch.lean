@@ -100,10 +100,10 @@ theorem exists_forall_assembledCylinderLeaf_eq {ψ : ℝ → ℝ → ℝ}
         c u + Q R := by
       refine cylinderCurve_eq_add_left hw_Q c ?_ ?_ <;>
         rw [hVη _ hu'] <;> linarith [hQlt R (by linarith)]
-    rw [assembledCylinderLeaf_of_le hu', hqx]
+    rw [assembledCylinderLeaf_of_le hu', cylinderProfile_def, hqx]
     exact hNB _ _ _ (by linarith) (by linarith) (hcη _ ⟨hu.le, hu'⟩) (by linarith)
   · -- Past it, `q < δ - w`.
-    rw [assembledCylinderLeaf_of_lt hu']
+    rw [assembledCylinderLeaf_of_lt hu', cylinderProfile_def]
     refine smoothedMin_eq_right hw ?_
     have := cylinderCurve_lt_sub_of_le_add (Q := Q) hw_Q hw_Qw hwδ hP hS hPa (hc _ hu')
       (hV _ hu') (show R ≤ R_p u + a by linarith [hRp _ hu'])
@@ -155,8 +155,9 @@ theorem assembledCylinderLeaf_eventuallyEq_or {ψ : ℝ → ℝ → ℝ}
       (Ioi_mem_nhds (show 8 * r₀ < R by rw [hR_q] at hR; linarith))] with x ⟨hx₁, hx₂⟩
     replace hx₁ : x.1 < u₃' := hx₁
     rcases le_or_gt x.1 (u₀ + η) with hx | hx
-    · exact assembledCylinderLeaf_of_le hx
-    rw [assembledCylinderLeaf_of_lt hx, max_leafOverR_eq_sqrt_of_le_of_lt hδ.le hr₀ hx₁.le
+    · rw [assembledCylinderLeaf_of_le hx, cylinderProfile_def]
+    rw [assembledCylinderLeaf_of_lt hx, cylinderProfile_def,
+      max_leafOverR_eq_sqrt_of_le_of_lt hδ.le hr₀ hx₁.le
       (hx₁.trans hu₃'0).le hx₂ (fun r' hr' ↦ hconv ⟨x.1, r'⟩ ⟨⟨by linarith, hx₁.le⟩, hr'⟩)
       (hstd _ ⟨by linarith, hx₁.le⟩)]
 
@@ -212,7 +213,7 @@ theorem contDiffOn_assembledCylinderLeaf {ψ : ℝ → ℝ → ℝ}
   · -- Before the switch.
     refine (hbefore (by linarith)).congr_of_eventuallyEq ?_
     filter_upwards [continuous_fst.continuousAt.eventually (gt_mem_nhds hlt)] with x hx
-    exact assembledCylinderLeaf_of_le hx.le
+    rw [assembledCylinderLeaf_of_le hx.le, cylinderProfile_def]
   · -- At the switch, the leaf is locally the curve or the lower form.
     have hp' : (u₀ + η, p.2) = p := Prod.ext heq.symm rfl
     rcases assembledCylinderLeaf_eventuallyEq_or (ψ := ψ) (rₐ := rₐ) hδ hr₀ hR_q hη hu₀
@@ -229,11 +230,11 @@ theorem contDiffOn_assembledCylinderLeaf {ψ : ℝ → ℝ → ℝ}
     rcases hcover ⟨⟨hgt, hp⟩, mem_univ _⟩ with h₁ | h₂
     · refine hqp.congr_of_eventuallyEq ?_
       filter_upwards [hpast, hU₁.mem_nhds h₁] with x hx hxU
-      rw [assembledCylinderLeaf_of_lt hx]
+      rw [assembledCylinderLeaf_of_lt hx, cylinderProfile_def]
       exact hU₁q x hxU
     · refine ((hU₂s p h₂).2.2.smoothedMin hqp w).congr_of_eventuallyEq ?_
       filter_upwards [hpast] with x hx
-      exact assembledCylinderLeaf_of_lt hx
+      rw [assembledCylinderLeaf_of_lt hx, cylinderProfile_def]
 
 end SymplecticGeometry
 

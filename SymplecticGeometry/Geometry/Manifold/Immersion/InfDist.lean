@@ -176,7 +176,7 @@ private theorem exists_eventually_infDist_le_mul_norm_snd [I'.Boundaryless]
   obtain ⟨K, t, ht, hK⟩ := hT.exists_lipschitzOnWith
   -- Near `(a₀, 0)`, the slice point over `u` lies on the image of `ι` in the source of `e`.
   have hmk : Tendsto (fun a : E' ↦ ((a, 0) : E' × F)) (𝓝 a₀) (𝓝 (a₀, 0)) :=
-    (continuous_id.prodMk continuous_const).tendsto a₀
+    (Continuous.prodMk_left (0 : F)).tendsto a₀
   have hΦ : Tendsto (fun a : E' ↦ ψ.symm (L (a, 0))) (𝓝 a₀) (𝓝 (ι y)) := by
     have h1 := (h.codChart.continuousAt_extend_symm (I := 𝓘(ℝ, E)) hyψ).tendsto
     rw [h.codChart.extend_left_inv hyψ, ← hLu₀] at h1
@@ -245,7 +245,7 @@ theorem exists_eventually_infDist_sq_le_mul [I'.Boundaryless]
   -- `g` is nonnegative near `(a₀, 0)` and vanishes on the slice, so it is critical along it.
   have hg0 : ∀ᶠ u in 𝓝 ((a₀, 0) : E' × F), 0 ≤ g u := hΦ.eventually hρ0
   have hmk : Tendsto (fun a : E' ↦ ((a, 0) : E' × F)) (𝓝 a₀) (𝓝 (a₀, 0)) :=
-    (continuous_id.prodMk continuous_const).tendsto a₀
+    (Continuous.prodMk_left (0 : F)).tendsto a₀
   have hcrit : ∀ᶠ a in 𝓝 a₀, fderiv ℝ g (a, 0) = 0 := by
     filter_upwards [hslice, hφ.eventually hρι, hmk.eventually (eventually_eventually_nhds.2 hg0)]
       with a ha hρa ha'

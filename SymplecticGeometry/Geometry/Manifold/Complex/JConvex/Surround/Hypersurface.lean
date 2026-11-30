@@ -130,8 +130,7 @@ theorem exists_levelSet_of_mem_surroundHypersurface {δ : ℝ} {χ : ℝ → ℝ
     (hp : p ∈ surroundHypersurface k m δ χ) (hpc : shape p ≠ (χ δ ^ 2, δ ^ 2)) :
     ∃ F : EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m) → ℝ, ∃ c : ℝ, ∃ U ∈ 𝓝 p,
       ContDiffAt ℝ 2 F p ∧ U ∩ surroundHypersurface k m δ χ = U ∩ F ⁻¹' {c} ∧
-      fderiv ℝ F p ≠ 0 ∧ ∀ v, v ≠ 0 → fderiv ℝ F p v = 0 →
-        fderiv ℝ F p (Complex.I • v) = 0 → 0 < (leviForm F p v v).re := by
+      fderiv ℝ F p ≠ 0 ∧ IsLeviPosLevelAt F p := by
   have hsh : Continuous (shape : EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m) → ℝ × ℝ) :=
     contDiff_shape.continuous (n := 0)
   have hδ' {q : EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m)} (hq : δ ^ 2 < (shape q).2) :
@@ -144,7 +143,8 @@ theorem exists_levelSet_of_mem_surroundHypersurface {δ : ℝ} {χ : ℝ → ℝ
       rw [← h, sq_sqrt (shape_fst_nonneg p)]
     refine ⟨fun q ↦ (shape q).2, δ ^ 2, {q | √(shape q).1 < χ δ},
       (isOpen_lt (continuous_sqrt.comp (continuous_fst.comp hsh)) continuous_const).mem_nhds
-        hsχ', contDiff_shape.snd.contDiffAt, ?_, ?_, fun v hv _ _ ↦ ?_⟩
+        hsχ', contDiff_shape.snd.contDiffAt, ?_, ?_,
+        isLeviPosLevelAt_iff.2 fun v hv _ _ ↦ ?_⟩
     · ext q
       simp only [mem_inter_iff, mem_surroundHypersurface_iff, mem_ofPred_eq, mem_preimage,
         mem_singleton_iff]
@@ -166,7 +166,8 @@ theorem exists_levelSet_of_mem_surroundHypersurface {δ : ℝ} {χ : ℝ → ℝ
     refine ⟨shapeGraph χ ∘ shape, 0, {q | δ ^ 2 < (shape q).2},
       (isOpen_lt continuous_const (continuous_snd.comp hsh)).mem_nhds ht, ?_, ?_,
       fderiv_shapeGraph_comp_shape_ne_zero (hχ₂.differentiableAt two_ne_zero) hχr.pos_value
-        hχr.pos hp', fun v hv h₁ h₂ ↦ hχr.re_leviForm_pos hχ₂ hp' hv h₁ h₂⟩
+        hχr.pos hp', isLeviPosLevelAt_iff.2 fun v hv h₁ h₂ ↦
+          hχr.re_leviForm_pos hχ₂ hp' hv h₁ h₂⟩
     · refine ContDiffAt.comp p ?_ contDiff_shape.contDiffAt
       rw [hp']
       exact contDiffAt_shapeGraph (by rwa [sqrt_sq hχr.pos.le]) (pow_pos hχr.pos_value 2)

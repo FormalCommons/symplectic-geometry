@@ -11,6 +11,7 @@ public import TauCeti.Topology.VectorBundle.Core.Congr
 public import TauCeti.Topology.VectorBundle.FiniteRank.Pullback
 public import TauCeti.Topology.VectorBundle.Trivialization
 import SymplecticGeometry.Topology.VectorBundle.Core.Basic
+import SymplecticGeometry.Topology.VectorBundle.Pullback
 
 /-!
 # The finite-rank core of a vector bundle with any finite-dimensional model
@@ -209,16 +210,7 @@ pulled-back bundle `f *ᵖ E`. -/
     rw [coordChange_ofBundleOfFinrankEq, coordChange_ofBundleOfFinrankEq]
     congr 1
     simp only [htriv]
-    set eᵢ := trivializationAt G E (f i); set eⱼ := trivializationAt G E (f j)
-    by_cases hx : x ∈ (eᵢ.pullback f).baseSet ∩ (eⱼ.pullback f).baseSet
-    · have hfx : f x ∈ eᵢ.baseSet ∩ eⱼ.baseSet := hx
-      refine ContinuousLinearMap.ext fun v ↦ ?_; simp only [ContinuousLinearEquiv.coe_coe]
-      rw [Trivialization.coordChangeL_apply' eᵢ eⱼ hfx,
-        Trivialization.coordChangeL_apply' (eᵢ.pullback f) (eⱼ.pullback f) hx]
-      exact (eᵢ.coordChange_pullback eⱼ f hfx.1 v).symm
-    · have hfx : f x ∉ eᵢ.baseSet ∩ eⱼ.baseSet := hx
-      rw [eᵢ.coordChangeL_of_notMem 𝕜 eⱼ hfx,
-        (eᵢ.pullback f).coordChangeL_of_notMem 𝕜 (eⱼ.pullback f) hx]
+    rw [Trivialization.coordChangeL_pullback]
 
 end Pullback
 
