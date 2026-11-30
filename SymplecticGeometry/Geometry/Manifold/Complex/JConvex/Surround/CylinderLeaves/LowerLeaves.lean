@@ -88,15 +88,13 @@ theorem deriv_smoothedMin_sqrt_sq_sub_div_eight_cylinderCurve_nonneg (hu : u < 0
     (hR : 0 ≤ R) (hQd : Differentiable ℝ Q) (hPd : Differentiable ℝ P)
     (hSd : Differentiable ℝ S) (hQ : Monotone Q) (hP : Monotone P) (hS : Monotone S) :
     0 ≤ deriv (fun R ↦ smoothedMin w (√(R ^ 2 - u) / 8)
-      (cylinderCurve w_Q c V Q (fun u R ↦ P (R - R_p u) + S (R - R_s u)) u R)) R := by
+      (cylinderCurve w_Q c V Q (cylinderProfile P S R_p R_s) u R)) R := by
   have hq := differentiableAt_cylinderCurve_right w_Q (c := c) (V := V) (u := u) (hQd R)
-    (P := fun u R ↦ P (R - R_p u) + S (R - R_s u))
-    (((hPd.comp (differentiable_id.sub_const _)).add (hSd.comp (differentiable_id.sub_const _))) R)
-  have hPm : Monotone fun R ↦ P (R - R_p u) + S (R - R_s u) := by
-    simpa only [cylinderProfile_def] using
-      monotone_cylinderProfile (R_p := R_p) (R_s := R_s) hP hS u
+    (P := cylinderProfile P S R_p R_s) (by
+      rw [cylinderProfile_def]; exact ((hPd.comp (differentiable_id.sub_const _)).add
+        (hSd.comp (differentiable_id.sub_const _))) R)
   exact deriv_smoothedMin_sqrt_sq_sub_div_eight_nonneg hu hR hq
-    (monotone_cylinderCurve w_Q c V u hQ hPm).deriv_nonneg
+    (monotone_cylinderCurve w_Q c V u hQ (monotone_cylinderProfile hP hS u)).deriv_nonneg
 
 /-- **The leaves decrease in `u`.** Let `P` and `S` be differentiable and nondecreasing, let
 `R_p` and `R_s` be nondecreasing and differentiable at `u < 0`, and let `c' u < 0`, with `V`
@@ -109,10 +107,9 @@ theorem deriv_smoothedMin_sqrt_sq_sub_div_eight_cylinderCurve_neg (hu : u < 0) (
     (hRs : Monotone R_s) (hV : DifferentiableAt ℝ V u) (hc' : deriv c u < 0)
     (hV' : |deriv V u| ≤ -deriv c u / 2) :
     deriv (fun u ↦ smoothedMin w (√(R ^ 2 - u) / 8)
-      (cylinderCurve w_Q c V Q (fun u R ↦ P (R - R_p u) + S (R - R_s u)) u R)) u < 0 := by
+      (cylinderCurve w_Q c V Q (cylinderProfile P S R_p R_s) u R)) u < 0 := by
   have hPu := differentiableAt_cylinderProfile (R := R) (hPd _) (hSd _) hRpd hRsd
   have hP' := (antitone_cylinderProfile hP hS hRp hRs R).deriv_nonpos (x := u)
-  simp only [cylinderProfile_def] at hPu hP'
   exact deriv_smoothedMin_sqrt_sub_div_eight_neg (by nlinarith)
     (deriv_cylinderCurve_neg w_Q hV hPu hP' hc' hV')
 
@@ -141,7 +138,7 @@ the profiles be as in `eventually_exists_cylinderLeafData`, with `C_L = 6 R_q`: 
 `q u R = c u + Q R`. -/
 theorem cylinderCurve_cylinderProfile_eq_add (hR_p : R_p u = R_q) (hR_s : R_s u ≤ 6 * R_q)
     (hV : V u = 2 * w_Q + δ / 160) (R : ℝ) :
-    cylinderCurve w_Q c V Q (fun u R ↦ P (R - R_p u) + S (R - R_s u)) u R = c u + Q R := by
+    cylinderCurve w_Q c V Q (cylinderProfile P S R_p R_s) u R = c u + Q R := by
   have hR_q₀ : 0 < R_q := by linarith
   have hQ' (x : ℝ) (hx : R_q + a ≤ x) :
       deriv Q x ≤ deriv (fun R ↦ P (R - R_q) + S (R - R_s u)) x :=
@@ -154,6 +151,7 @@ theorem cylinderCurve_cylinderProfile_eq_add (hR_p : R_p u = R_q) (hR_s : R_s u 
   have hle := sub_le_cylinderProfile (R_s := R_s u) hPd hSd hQd hP₀ hS₀ hR_q₀ haε hQ₀
     (fun x hx ↦ hQq x (by linarith [hx.2])) hQ' R
   refine cylinderCurve_eq_add_left hw_Q c (by rw [hV]; linarith) ?_
+  simp only [cylinderProfile_def]
   rw [hR_p, hV]
   linarith
 
@@ -173,7 +171,7 @@ theorem isConvexShapeOverRAt_smoothedMin_sqrt_sq_sub_div_eight_cylinderCurve_cyl
     (hQ'' : ∀ x ≤ 6 * R_q + δ, deriv (deriv Q) x ≤ 1 / (2 * R_q))
     (hQge : ∀ x, (x - 3 * R_q) / 2 ≤ Q x) (hQnn : ∀ x, 0 ≤ Q x) (hR : 0 < R) :
     IsConvexShapeOverRAt (fun R ↦ smoothedMin w (√(R ^ 2 - u) / 8)
-      (cylinderCurve w_Q c V Q (fun u R ↦ P (R - R_p u) + S (R - R_s u)) u R)) R := by
+      (cylinderCurve w_Q c V Q (cylinderProfile P S R_p R_s) u R)) R := by
   simp only [cylinderCurve_cylinderProfile_eq_add hw_Q hδ ha haδ hR_q hPd hP' hP₀ hSd hS' hS''
     hS₀ (hQ.differentiable (by norm_num)) hQ₀ hQm hQ'₁ hQ'₂ hQq hR_p hR_s hV]
   exact isConvexShapeOverRAt_smoothedMin_sqrt_sq_sub_div_eight_add_of_monotone_deriv hδ hw hwδ
@@ -188,7 +186,7 @@ theorem smoothedMin_sqrt_sq_sub_div_eight_cylinderCurve_eq_of_le {R : ℝ}
     (hw : 0 < w) (hu : u ≤ 0) (hc : √((3 * R_q) ^ 2 - u) / 8 + w ≤ c u)
     (hQge : ∀ x, (x - 3 * R_q) / 2 ≤ Q x) (hQnn : ∀ x, 0 ≤ Q x) (hR : 0 ≤ R) :
     smoothedMin w (√(R ^ 2 - u) / 8)
-      (cylinderCurve w_Q c V Q (fun u R ↦ P (R - R_p u) + S (R - R_s u)) u R) =
+      (cylinderCurve w_Q c V Q (cylinderProfile P S R_p R_s) u R) =
         √(R ^ 2 - u) / 8 := by
   rw [cylinderCurve_cylinderProfile_eq_add hw_Q hδ ha haδ hR_q hPd hP' hP₀ hSd hS' hS'' hS₀ hQd
     hQ₀ hQm hQ'₁ hQ'₂ hQq hR_p hR_s hV]
@@ -204,7 +202,7 @@ theorem exists_forall_smoothedMin_sqrt_sq_sub_div_eight_cylinderCurve_eq (hw : 0
     ∃ ε > 0, ∀ u R, -(64 * δ ^ 2) ≤ u → u ≤ 0 → c u ≤ √(-u) / 8 - w → R_p u = R_q →
       R_s u ≤ 6 * R_q → V u = 2 * w_Q + δ / 160 → R < R_q + ε →
       smoothedMin w (√(R ^ 2 - u) / 8)
-        (cylinderCurve w_Q c V Q (fun u R ↦ P (R - R_p u) + S (R - R_s u)) u R) = c u + Q R := by
+        (cylinderCurve w_Q c V Q (cylinderProfile P S R_p R_s) u R) = c u + Q R := by
   obtain ⟨ε, hε, h⟩ := exists_forall_smoothedMin_sqrt_sq_sub_div_eight_add_eq hδ hw
     (by linarith) (hQd R_q).continuousAt hQ₀
   refine ⟨ε, hε, fun u R hu₀ hu hc hR_p hR_s hV hR ↦ ?_⟩
@@ -223,10 +221,10 @@ theorem smoothedMin_sqrt_sq_sub_div_eight_cylinderCurve_eq_of_le_or_le {r₀ γ 
     (hw : 0 < w) (hwδ : w ≤ 5 * δ / 4) (hu : -(64 * δ ^ 2) ≤ u) (hc : 0 < c u)
     (hQge : ∀ x, (x - 3 * R_q) / 2 ≤ Q x) (hR : 0 ≤ R)
     (h : γ ≤ smoothedMin w (√(R ^ 2 - u) / 8)
-        (cylinderCurve w_Q c V Q (fun u R ↦ P (R - R_p u) + S (R - R_s u)) u R) ∨
+        (cylinderCurve w_Q c V Q (cylinderProfile P S R_p R_s) u R) ∨
       64 * γ ^ 2 + u ≤ R ^ 2) :
     smoothedMin w (√(R ^ 2 - u) / 8)
-      (cylinderCurve w_Q c V Q (fun u R ↦ P (R - R_p u) + S (R - R_s u)) u R) =
+      (cylinderCurve w_Q c V Q (cylinderProfile P S R_p R_s) u R) =
         √(R ^ 2 - u) / 8 := by
   rw [cylinderCurve_cylinderProfile_eq_add hw_Q hδ ha haδ hR_q hPd hP' hP₀ hSd hS' hS'' hS₀ hQd
     hQ₀ hQm hQ'₁ hQ'₂ hQq hR_p hR_s hV] at h ⊢
@@ -242,7 +240,7 @@ theorem smoothedMin_sqrt_sq_sub_div_eight_cylinderCurve_pos {R : ℝ}
     (hw : 0 < w) (hwδ : w ≤ δ / 16) (hu : u ≤ -(32 * δ ^ 2)) (hc : 0 < c u)
     (hQnn : ∀ x, 0 ≤ Q x) :
     0 < smoothedMin w (√(R ^ 2 - u) / 8)
-      (cylinderCurve w_Q c V Q (fun u R ↦ P (R - R_p u) + S (R - R_s u)) u R) := by
+      (cylinderCurve w_Q c V Q (cylinderProfile P S R_p R_s) u R) := by
   rw [cylinderCurve_cylinderProfile_eq_add hw_Q hδ ha haδ hR_q hPd hP' hP₀ hSd hS' hS'' hS₀ hQd
     hQ₀ hQm hQ'₁ hQ'₂ hQq hR_p hR_s hV]
   -- The standard leaf is at least `5 δ / 8`, as `-u ≥ 32 δ²`.
