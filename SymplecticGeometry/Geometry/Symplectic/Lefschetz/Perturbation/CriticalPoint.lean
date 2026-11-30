@@ -154,7 +154,7 @@ of the second component that makes `q` equal to the model near the centre. Final
   preimage of the ball of radius `ρ`, followed by `(complexToRealEuclidean ι).symm` and `A`. Where
   the chart pushes an almost complex structure `J'` forward to `J₀`, it is pseudoholomorphic
   from `J'` (`SymplecticGeometry.RescaledUnitaryCharts.isPseudoholomorphicAt_criticalPointChart`,
-  through `TauCeti.SmoothAlmostComplexStructure.isPseudoholomorphicAt_comp_of_fderiv`).
+  through `SymplecticGeometry.isPseudoholomorphicAt_comp_complexToRealEuclidean_symm_comp`).
 * `SymplecticGeometry.RescaledUnitaryCharts.isLefschetzChart_criticalPointChart`: where the
   reading of a pencil quotient is `b + quadric ∘ A` on the ball, this chart is a
   `SymplecticGeometry.IsLefschetzChart` of any map to `ℂℙ¹` whose affine coordinate is that
@@ -954,16 +954,11 @@ theorem isPseudoholomorphicAt_criticalPointChart {k : ℕ} {x : M} {ρ : ℝ}
       stdComplexStructureCLM ι) :
     IsPseudoholomorphicAt J' (SmoothAlmostComplexStructure.ofComplexManifold (ι → ℂ) (ι → ℂ))
       (D.criticalPointChart k x ρ A) y := by
-  set L : StdSpace ι →L[ℝ] (ι → ℂ) := (A.toContinuousLinearEquiv.restrictScalars ℝ :
-    (ι → ℂ) →L[ℝ] (ι → ℂ)).comp (complexToRealEuclidean ι).symm.toContinuousLinearMap
-  have h : ⇑(D.criticalPointChart k x ρ A) = L ∘ D.chart k x := by
-    funext y
-    simp [L]
-  rw [h]
-  refine J'.isPseudoholomorphicAt_comp_of_fderiv (D.chart k x) hy L.differentiableAt
-    fun w ↦ ?_
-  rw [L.fderiv, hJ']
-  simp [L]
+  have h : ⇑(D.criticalPointChart k x ρ A) =
+      ⇑(A.toContinuousLinearEquiv : (ι → ℂ) →L[ℂ] (ι → ℂ)) ∘ (complexToRealEuclidean ι).symm ∘
+        D.chart k x :=
+    funext fun y ↦ by simp [criticalPointChart_apply]
+  exact h ▸ isPseudoholomorphicAt_comp_complexToRealEuclidean_symm_comp J' (D.chart k x) hy hJ' _
 
 /-- **A chart in which the pencil quotient is the quadric is a Lefschetz chart.** Let `k₀ ≤ k`,
 `ρ > 0`, `t` a pair of sections whose first component has a reading at `a` that does not vanish
@@ -1156,12 +1151,9 @@ theorem exists_norm_iteratedFDeriv_quotientReading_sub_quotientModel_sub_const_l
   obtain ⟨R₁, hR₁, C₁, hC₁⟩ :=
     IsAsymptoticallyHolomorphic.exists_norm_quotientReading_sub_quotientModel_le D hg hJ hα hρ₀
       hη hs₀ hs₁
-  obtain ⟨B₀, -, hB₀⟩ :=
-    IsAsymptoticallyHolomorphic.exists_forall_jetNormAt_le D hg hJ hα hρ₀ hs₀ 1 2
-  obtain ⟨B₁, -, hB₁⟩ :=
-    IsAsymptoticallyHolomorphic.exists_forall_jetNormAt_le D hg hJ hα hρ₀ hs₁ 1 2
-  obtain ⟨R₀, hR₀, hlow⟩ := IsAsymptoticallyHolomorphic.exists_eventually_half_le_norm_reading
-    D hg hJ hα hρ₀ (by positivity : 0 < η / 4) hs₀
+  obtain ⟨R₀, hR₀, B, -, hB⟩ :=
+    IsAsymptoticallyHolomorphic.exists_eventually_jetNormAt_reading_le_and_half_le_norm D hg hJ
+      hα hρ₀ (by positivity : 0 < η / 4) hs₀ hs₁ 2
   set C := max C₁ 0
   have hC : 0 ≤ C := le_max_right _ _
   set R := min 1 (min R₀ R₁)
@@ -1169,11 +1161,8 @@ theorem exists_norm_iteratedFDeriv_quotientReading_sub_quotientModel_sub_const_l
     ⟨min_le_left _ _, (min_le_right _ _).trans (min_le_left _ _),
       (min_le_right _ _).trans (min_le_right _ _)⟩
   refine ⟨R, lt_min one_pos (lt_min hR₀ hR₁), hR1, C + 1, by positivity, ?_⟩
-  filter_upwards [hC₁, hB₀, hB₁, hlow] with k hCk hk₀ hk₁ hkl y hy hy₁ hdel z hz
-  have hz1 : z ∈ Metric.ball (0 : StdSpace ι) 1 := Metric.ball_subset_ball hR1 hz
-  obtain ⟨hc₀, -, -, -⟩ := hk₀ y z hz1
-  obtain ⟨hc₁, -, -, -⟩ := hk₁ y z hz1
-  have hlz := hkl y (by linarith) z (Metric.ball_subset_ball hRR₀ hz)
+  filter_upwards [hC₁, hB] with k hCk hkB y hy hy₁ hdel z hz
+  obtain ⟨hc₀, hc₁, -, -, hlz⟩ := hkB y (by linarith) z (Metric.ball_subset_ball hRR₀ hz)
   have hne : D.reading k y (fun y ↦ (s k y).1) z ≠ 0 :=
     norm_pos_iff.1 ((by positivity : 0 < η / 4 / 2).trans_le hlz)
   have hE : ContDiffAt ℝ 2 (D.quotientReading k y (s k) - D.quotientModel k y (s k) 0) z :=
