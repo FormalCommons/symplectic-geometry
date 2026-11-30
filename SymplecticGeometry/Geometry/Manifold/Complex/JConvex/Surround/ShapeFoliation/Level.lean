@@ -25,6 +25,11 @@ with `∂χ/∂ℓ > 0`. Its leaves `{(s, t) = (χ ℓ r ², r ²)}` in the quad
 `(s, t)` are then disjoint, and this file builds the function that is `-ℓ` on the leaf `ℓ`, and
 its form for families of curves `r = ρ ℓ R` over `R`.
 
+* `SymplecticGeometry.IsLeviPosShapeLevelAt φ q`: at every point `p` over `q` of the shape
+  map, the Levi form of `φ ∘ shape` is positive on the nonzero complex tangencies of its level
+  through `p`. It depends only on the germ of `φ` at `q`
+  (`SymplecticGeometry.IsLeviPosShapeLevelAt.congr_of_eventuallyEq`). The level functions
+  below have this property at the points they control.
 * `SymplecticGeometry.exists_contDiff_shapeLevel`: there is `φ : ℝ × ℝ → ℝ`, equal to `-ℓ` at
   `(χ ℓ r ², r ²)` and smooth there, with `∂φ/∂s < 0` and `∂φ/∂t > 0`, such that the Levi form
   of `φ ∘ shape` is positive on the nonzero complex tangencies of its levels at every point over
@@ -88,6 +93,35 @@ namespace SymplecticGeometry
 
 open Set Filter Topology Complex TauCeti
 open scoped ContDiff Manifold
+
+/-! ### Levi positivity of the levels over a point of the shape coordinates -/
+
+/-- The Levi form of `φ ∘ shape` is positive on the complex tangencies of its levels over `q`:
+at every `p ∈ ℂᵏ × ℂᵐ` with `shape p = q`, for all `k` and `m`, the Levi form of `φ ∘ shape` at
+`p` has positive real part on each nonzero `v` with `d(φ ∘ shape)_p v = 0` and
+`d(φ ∘ shape)_p (i v) = 0`. -/
+def IsLeviPosShapeLevelAt (φ : ℝ × ℝ → ℝ) (q : ℝ × ℝ) : Prop :=
+  ∀ {k m : ℕ} (p : EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m)),
+    shape p = q → ∀ v, v ≠ 0 → fderiv ℝ (φ ∘ shape) p v = 0 →
+      fderiv ℝ (φ ∘ shape) p (I • v) = 0 → 0 < (leviForm (φ ∘ shape) p v v).re
+
+theorem isLeviPosShapeLevelAt_iff {φ : ℝ × ℝ → ℝ} {q : ℝ × ℝ} :
+    IsLeviPosShapeLevelAt φ q ↔
+      ∀ {k m : ℕ} (p : EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m)),
+        shape p = q → ∀ v, v ≠ 0 → fderiv ℝ (φ ∘ shape) p v = 0 →
+          fderiv ℝ (φ ∘ shape) p (I • v) = 0 → 0 < (leviForm (φ ∘ shape) p v v).re :=
+  Iff.rfl
+
+/-- Levi positivity of the levels over `q` passes to a function that agrees with `φ` near `q`. -/
+theorem IsLeviPosShapeLevelAt.congr_of_eventuallyEq {H φ : ℝ × ℝ → ℝ} {q : ℝ × ℝ}
+    (hφ : IsLeviPosShapeLevelAt φ q) (h : H =ᶠ[𝓝 q] φ) : IsLeviPosShapeLevelAt H q := by
+  rw [isLeviPosShapeLevelAt_iff] at hφ ⊢
+  intro k m p hp v hv hv₁ hv₂
+  have ht : Tendsto shape (𝓝 p) (𝓝 q) := hp ▸ (contDiff_shape (n := 0)).continuous.tendsto p
+  have hc : H ∘ shape =ᶠ[𝓝 p] φ ∘ shape := ht.eventually h
+  rw [hc.fderiv_eq] at hv₁ hv₂
+  rw [leviForm_congr_of_eventuallyEq hc]
+  exact hφ p hp v hv hv₁ hv₂
 
 variable {χ : ℝ → ℝ → ℝ} {ℓ₀ ℓ₁ r₁ r₂ : ℝ}
 
@@ -238,9 +272,7 @@ theorem exists_contDiff_shapeLevel
     ∃ φ : ℝ × ℝ → ℝ, ∀ ℓ ∈ Ioo ℓ₀ ℓ₁, ∀ r ∈ Ioo r₁ r₂,
       φ (χ ℓ r ^ 2, r ^ 2) = -ℓ ∧ ContDiffAt ℝ ∞ φ (χ ℓ r ^ 2, r ^ 2) ∧
       fderiv ℝ φ (χ ℓ r ^ 2, r ^ 2) (1, 0) < 0 ∧ 0 < fderiv ℝ φ (χ ℓ r ^ 2, r ^ 2) (0, 1) ∧
-      ∀ {k m : ℕ} (p : EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m)),
-        shape p = (χ ℓ r ^ 2, r ^ 2) → ∀ v, v ≠ 0 → fderiv ℝ (φ ∘ shape) p v = 0 →
-          fderiv ℝ (φ ∘ shape) p (I • v) = 0 → 0 < (leviForm (φ ∘ shape) p v v).re := by
+      IsLeviPosShapeLevelAt φ (χ ℓ r ^ 2, r ^ 2) := by
   obtain ⟨φ, hφ⟩ := exists_contDiffAt_familyLevel hχ (forall_pos_of_isConvexShapeAt hconv) hmono
   refine ⟨φ, fun ℓ hℓ r hr ↦ ?_⟩
   obtain ⟨hval, hH, hdH⟩ := hφ ℓ hℓ r hr
@@ -258,6 +290,7 @@ theorem exists_contDiff_shapeLevel
     refine div_pos ?_ hA
     simp only [zero_div, zero_sub, one_mul, neg_neg]
     positivity
+  rw [isLeviPosShapeLevelAt_iff]
   intro k m p hp v hv hv₁ hv₂
   have hχr : ContDiffAt ℝ ∞ (χ ℓ) r :=
     (hχ.contDiffAt (x := (ℓ, r)) ((isOpen_Ioo.prod isOpen_Ioo).mem_nhds ⟨hℓ, hr⟩)).uncurry_left
@@ -299,9 +332,7 @@ theorem exists_contDiff_shapeLevel_overR {ρ : ℝ → ℝ → ℝ} {R₁ R₂ :
       0 < fderiv ℝ φ (R ^ 2, ρ ℓ R ^ 2) (0, 1) ∧
       fderiv ℝ φ (R ^ 2, ρ ℓ R ^ 2) (1, 0) =
         deriv (ρ ℓ) R / (2 * R * deriv (fun ℓ' ↦ ρ ℓ' R) ℓ) ∧
-      ∀ {k m : ℕ} (p : EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m)),
-        shape p = (R ^ 2, ρ ℓ R ^ 2) → ∀ v, v ≠ 0 → fderiv ℝ (φ ∘ shape) p v = 0 →
-          fderiv ℝ (φ ∘ shape) p (I • v) = 0 → 0 < (leviForm (φ ∘ shape) p v v).re := by
+      IsLeviPosShapeLevelAt φ (R ^ 2, ρ ℓ R ^ 2) := by
   -- The family `ℓ ↦ ρ (-ℓ)`, with the coordinates swapped, is a family as in
   -- `exists_contDiffAt_familyLevel`.
   have hneg' : ∀ ℓ ∈ Ioo (-ℓ₁) (-ℓ₀), -ℓ ∈ Ioo ℓ₀ ℓ₁ := fun ℓ hℓ ↦
@@ -356,6 +387,7 @@ theorem exists_contDiff_shapeLevel_overR {ρ : ℝ → ℝ → ℝ} {R₁ R₂ :
   · rw [hdφ]
     field_simp
     ring
+  rw [isLeviPosShapeLevelAt_iff]
   intro k m p hp v hv0 hv₁ hv₂
   have hρℓ : ContDiffAt ℝ ∞ (ρ ℓ) R :=
     (hρ.contDiffAt (x := (ℓ, R)) ((isOpen_Ioo.prod isOpen_Ioo).mem_nhds ⟨hℓ, hR⟩)).uncurry_left
@@ -447,9 +479,7 @@ theorem exists_contDiff_shapeLevel_overS
       fderiv ℝ φ (s, T u s) (0, 1) = -1 / deriv (fun u' ↦ T u' s) u ∧
       fderiv ℝ φ (s, T u s) (1, 0) = deriv (T u) s / deriv (fun u' ↦ T u' s) u ∧
       (0 < T u s → deriv (T u) s + 2 * s * max (iteratedDeriv 2 (T u) s) 0 < 1 →
-        ∀ {k m : ℕ} (p : EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m)),
-          shape p = (s, T u s) → ∀ v, v ≠ 0 → fderiv ℝ (φ ∘ shape) p v = 0 →
-            fderiv ℝ (φ ∘ shape) p (I • v) = 0 → 0 < (leviForm (φ ∘ shape) p v v).re) := by
+        IsLeviPosShapeLevelAt φ (s, T u s)) := by
   have hD : IsOpen (Ioo a b ×ˢ Ioo s₁ s₂) := isOpen_Ioo.prod isOpen_Ioo
   have hinj := injOn_graphPoint hmono
   refine ⟨fun q ↦ -(Function.invFunOn (graphPoint T) (Ioo a b ×ˢ Ioo s₁ s₂) q).1,
@@ -474,7 +504,9 @@ theorem exists_contDiff_shapeLevel_overS
     simp only [φ]
     rw [← graphPoint_mk, hinj.leftInvOn_invFunOn ⟨hu, hs'⟩]
   refine ⟨hval s hs, hc, by rw [hdφ]; ring, by rw [hdφ]; ring, ?_⟩
-  intro hpos hconv k m p hp v hv hv₁ hv₂
+  intro hpos hconv
+  rw [isLeviPosShapeLevelAt_iff]
+  intro k m p hp v hv hv₁ hv₂
   have hTu : ContDiffAt ℝ ∞ (T u) s := hTx.uncurry_left
   -- `φ` is constant on the zero set of `G = t - T u s`, with `dφ = -1 / ∂T/∂u • dG` there.
   set G : ℝ × ℝ → ℝ := fun z ↦ z.2 - T u z.1 with hG
@@ -516,26 +548,6 @@ end OverS
 section Cylinder
 
 variable {T : ℝ → ℝ → ℝ} {u₀ u₂ σ : ℝ}
-
-/-- The properties of a level function at a point pass along a function that agrees with it near
-that point. -/
-private theorem shapeLevel_of_eventuallyEq {H φ : ℝ × ℝ → ℝ} {q : ℝ × ℝ} (h : H =ᶠ[𝓝 q] φ)
-    (hφ : ContDiffAt ℝ ∞ φ q ∧ 0 < fderiv ℝ φ q (0, 1) ∧ fderiv ℝ φ q (1, 0) ≤ 0 ∧
-      ∀ {k m : ℕ} (p : EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m)),
-        shape p = q → ∀ v, v ≠ 0 → fderiv ℝ (φ ∘ shape) p v = 0 →
-          fderiv ℝ (φ ∘ shape) p (I • v) = 0 → 0 < (leviForm (φ ∘ shape) p v v).re) :
-    ContDiffAt ℝ ∞ H q ∧ 0 < fderiv ℝ H q (0, 1) ∧ fderiv ℝ H q (1, 0) ≤ 0 ∧
-      ∀ {k m : ℕ} (p : EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m)),
-        shape p = q → ∀ v, v ≠ 0 → fderiv ℝ (H ∘ shape) p v = 0 →
-          fderiv ℝ (H ∘ shape) p (I • v) = 0 → 0 < (leviForm (H ∘ shape) p v v).re := by
-  obtain ⟨h1, h2, h3, h4⟩ := hφ
-  refine ⟨h1.congr_of_eventuallyEq h, by rwa [h.fderiv_eq], by rwa [h.fderiv_eq], ?_⟩
-  intro k m p hp v hv hv₁ hv₂
-  have ht : Tendsto shape (𝓝 p) (𝓝 q) := hp ▸ (contDiff_shape (n := 0)).continuous.tendsto p
-  have hc : H ∘ shape =ᶠ[𝓝 p] φ ∘ shape := ht.eventually h
-  rw [hc.fderiv_eq] at hv₁ hv₂
-  rw [leviForm_congr_of_eventuallyEq hc]
-  exact h4 p hp v hv hv₁ hv₂
 
 /-- A function that is `-u` on the leaf `u` of a family of leaves `(R ², ρ u R ²)`, `R ≥ 0`, no
 two of which meet at the same `R`, and `φ` off the leaves. -/
@@ -660,9 +672,7 @@ theorem exists_contDiff_shapeLevel_overR_overS {ρ : ℝ → ℝ → ℝ} (hσ :
       ∀ u ∈ Ioo u₀ u₂, ∀ R, 0 ≤ R →
         ContDiffAt ℝ ∞ H (R ^ 2, ρ u R ^ 2) ∧ 0 < fderiv ℝ H (R ^ 2, ρ u R ^ 2) (0, 1) ∧
         fderiv ℝ H (R ^ 2, ρ u R ^ 2) (1, 0) ≤ 0 ∧
-        ∀ {k m : ℕ} (p : EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m)),
-          shape p = (R ^ 2, ρ u R ^ 2) → ∀ v, v ≠ 0 → fderiv ℝ (H ∘ shape) p v = 0 →
-            fderiv ℝ (H ∘ shape) p (I • v) = 0 → 0 < (leviForm (H ∘ shape) p v v).re := by
+        IsLeviPosShapeLevelAt H (R ^ 2, ρ u R ^ 2) := by
   have h0σ : (0 : ℝ) ^ 2 < σ := by simpa using hσ
   -- At each height, the leaves are strictly ordered by their labels.
   have hantiT (s : ℝ) (hs : s ∈ Ico 0 σ) : StrictAntiOn (fun u ↦ T u s) (Icc u₀ u₂) :=
@@ -696,11 +706,13 @@ theorem exists_contDiff_shapeLevel_overR_overS {ρ : ℝ → ℝ → ℝ} (hσ :
   rcases hR.eq_or_lt with rfl | hR
   · -- Near the axis, `H` agrees with `φS`.
     rw [hρT u hu' 0 le_rfl h0σ, zero_pow two_ne_zero]
-    refine shapeLevel_of_eventuallyEq (eventuallyEq_of_overS he0 hσ hT.continuousOn hρT hantiT
-      hH hHn (fun u hu s hs ↦ (hφS u hu s hs).1) hu) ?_
+    have hHφ := eventuallyEq_of_overS he0 hσ hT.continuousOn hρT hantiT hH hHn
+      (fun u hu s hs ↦ (hφS u hu s hs).1) hu
     obtain ⟨-, hc, hd₁, hd₂, hlevi⟩ := hφS u hu 0 ⟨neg_lt_zero.2 he0, hσ⟩
     obtain ⟨hpos, hd, hconv, hA⟩ := hTc u hu' 0 ⟨le_rfl, hσ⟩
-    refine ⟨hc, ?_, ?_, hlevi hpos hconv⟩
+    rw [hHφ.fderiv_eq]
+    refine ⟨hc.congr_of_eventuallyEq hHφ, ?_, ?_,
+      IsLeviPosShapeLevelAt.congr_of_eventuallyEq (hlevi hpos hconv) hHφ⟩
     · rw [hd₁]
       exact div_pos_of_neg_of_neg (by norm_num) hA
     · rw [hd₂]
@@ -711,12 +723,13 @@ theorem exists_contDiff_shapeLevel_overR_overS {ρ : ℝ → ℝ → ℝ} (hσ :
       (fun u hu R' hR' ↦ (hρc u (Ioo_subset_Icc_self hu) R' hR'.1).1)
       (fun u hu R' hR' ↦ (hρc u (Ioo_subset_Icc_self hu) R' hR'.1).2.1)
     have hRI : R ∈ Ioo 0 (R + 1) := ⟨hR, by linarith⟩
-    refine shapeLevel_of_eventuallyEq (eventuallyEq_of_overR hρ.continuousOn
+    have hHφ := eventuallyEq_of_overR hρ.continuousOn
       (fun c hc ↦ (hρc c hc R hR).1.pos_value) (hantiρ R hR) hH
-      (fun u hu R' hR' ↦ (hφR u hu R' hR').1) hu hRI) ?_
+      (fun u hu R' hR' ↦ (hφR u hu R' hR').1) hu hRI
     obtain ⟨-, hc, hd₁, hd₂, hlevi⟩ := hφR u hu R hRI
     obtain ⟨-, hA, hd⟩ := hρc u hu' R hR
-    refine ⟨hc, hd₁, ?_, hlevi⟩
+    rw [hHφ.fderiv_eq]
+    refine ⟨hc.congr_of_eventuallyEq hHφ, hd₁, ?_, hlevi.congr_of_eventuallyEq hHφ⟩
     rw [hd₂]
     exact div_nonpos_iff.2 (Or.inl ⟨hd, (mul_neg_of_pos_of_neg (by positivity) hA).le⟩)
 
