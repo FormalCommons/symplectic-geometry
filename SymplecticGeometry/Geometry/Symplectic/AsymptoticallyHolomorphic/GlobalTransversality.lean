@@ -64,9 +64,10 @@ Gaussian (`RescaledUnitaryCharts.reading_affinePeakSection`).
   size `δ` gives `δ / log (1 / δ) ^ p / 4 - C₂ * δ * exp (-c₂ * R ^ 2)` and costs `C₁ * δ`,
   for at most `C * R ^ m` colours.
 * `SymplecticGeometry.RescaledUnitaryCharts.exists_eventually_forall_le_of_coloring`: the step
-  for all large `k`, for any quantity and any one-colour property. The separated nets of
-  `exists_separated_chart_cover_coloring` and their colourings are fed to a given iteration over
-  colours, and its bound on the chart balls of the centres becomes a bound on all of `M`.
+  for all large `k`, for any cover radius, quantity, property of the coefficients and one-colour
+  property. The separated nets of `exists_separated_chart_cover_coloring` and their colourings
+  are fed to a given iteration over colours, and its bound on the chart balls of the centres
+  becomes a bound on all of `M`.
 * `SymplecticGeometry.RescaledUnitaryCharts.exists_isUniformlyTransverse`: on a compact,
   Hausdorff, preconnected and boundaryless `M`, there are an asymptotically holomorphic sequence
   `s` of sections and `η > 0` such that `s` is uniformly transverse with constant `η`.
@@ -714,29 +715,31 @@ private theorem exists_forall_le_transversalityQuantity_of_coloring [∀ y, None
 
 omit [∀ x, MulAction Circleᵐᵒᵖ (P x)] [PrincipalBundle Circle P] in
 /-- **The colouring step for all large `k`.** Let `M` be compact, Hausdorff and preconnected, with
-the metric `σ(·, J ·)`, and let `D` have radius `ρ₀ > 0`. There is a counting constant `C₀` with
-the following property. Fix a separation `R ≥ 1`, an antitone sequence of lower bounds `b`, a
-bound `lam` on coefficients in a normed type `W`, a quantity `Q k S w y` of the coefficients `w`
-on a finite set `S` of centres at the point `y`, and a property `Φ j k T` of the colour `j` and a
-set `T` of centres, such as the conclusion of a one-colour correction. Write `m` for the real
-dimension of `StdSpace ι` and `N₀ = ⌈C₀ * R ^ m⌉₊`. Suppose that
+the metric `σ(·, J ·)`, let `D` have radius `ρ₀ > 0`, and let `r > 0` be a cover radius. There is
+a counting constant `C₀` with the following property. Fix a separation `R ≥ 1`, an antitone
+sequence of lower bounds `b`, a quantity `Q k S w y` of coefficients `w : M → W` on a finite set
+`S` of centres at the point `y`, a property `Ψ k S w` of the coefficients, such as a bound on
+their norms, and a property `Φ j k T` of the colour `j` and a set `T` of centres, such as the
+conclusion of a one-colour correction. Write `m` for the real dimension of `StdSpace ι` and
+`N₀ = ⌈C₀ * R ^ m⌉₊`. Suppose that
 * for each `j < N₀`, for all large `k`, `Φ j k T` holds for every finite `T` with at most
   `C₀ * (1 + ρ) ^ m` points at rescaled distance at most `ρ` from any point and whose distinct
   points are at rescaled distance at least `R`;
 * for all large `k`, for every finite `S` with that counting bound and every colouring of `S` by
   `N ≤ N₀` colours in which distinct centres of one colour are at rescaled distance at least `R`,
   if `Φ j k T` holds for every colour `j < N` and every such `R`-separated `T ⊆ S`, then some
-  coefficients of norm at most `lam` on `S` make `Q` at least `b N` on the images of the closed
-  unit ball in the charts at the centres of `S`.
+  coefficients `w` with `Ψ k S w` make `Q` at least `b N` on the images of the closed ball of
+  radius `r` in the charts at the centres of `S`.
 
-Then, for all large `k`, there are a finite set `S` with the counting bound and coefficients of
-norm at most `lam` on `S` such that `Q` is at least `b N₀` everywhere. The set `S` and its
-colourings are those of `exists_separated_chart_cover_coloring`. -/
+Then, for all large `k`, there are a finite set `S` with the counting bound and coefficients `w`
+with `Ψ k S w` such that `Q` is at least `b N₀` everywhere. The set `S` and its colourings are
+those of `exists_separated_chart_cover_coloring` for the cover radius `r`. -/
 theorem exists_eventually_forall_le_of_coloring [CompactSpace M] [T2Space M]
     [PreconnectedSpace M] [IsContinuousRiemannianBundle E (fun x : M ↦ TangentSpace I x)]
     (hg : ∀ (y : M) (v w : TangentSpace I y), inner ℝ v w = σ.eval₂ y v (J y w))
-    (hρ₀ : 0 < ρ₀) :
-    ∃ C₀ : ℝ, ∀ {W : Type*} [Norm W] {R lam : ℝ} {b : ℕ → ℝ} (Φ : ℕ → ℕ → Finset M → Prop)
+    (hρ₀ : 0 < ρ₀) {r : ℝ} (hr : 0 < r) :
+    ∃ C₀ : ℝ, ∀ {W : Type*} {R : ℝ} {b : ℕ → ℝ} (Φ : ℕ → ℕ → Finset M → Prop)
+      (Ψ : ℕ → Finset M → (M → W) → Prop)
       (Q : ℕ → Finset M → (M → W) → M → ℝ), 1 ≤ R → Antitone b →
       (∀ j < ⌈C₀ * R ^ Module.finrank ℝ (StdSpace ι)⌉₊, ∀ᶠ k : ℕ in Filter.atTop,
         ∀ T : Finset M, (∀ (y : M) (ρ : ℝ), 0 ≤ ρ →
@@ -750,16 +753,15 @@ theorem exists_eventually_forall_le_of_coloring [CompactSpace M] [T2Space M]
         (∀ x ∈ S, ∀ x' ∈ S, x ≠ x' → c x = c x' → R ≤ rescaledDist I k x x') →
         (∀ j < N, ∀ T ⊆ S, (∀ x ∈ T, ∀ x' ∈ T, x ≠ x' → R ≤ rescaledDist I k x x') →
           Φ j k T) →
-        ∃ w : M → W, (∀ x ∈ S, ‖w x‖ ≤ lam) ∧
-          ∀ x ∈ S, ∀ z ∈ closedBall (0 : StdSpace ι) 1, b N ≤ Q k S w ((D.chart k x).symm z)) →
+        ∃ w : M → W, Ψ k S w ∧
+          ∀ x ∈ S, ∀ z ∈ closedBall (0 : StdSpace ι) r, b N ≤ Q k S w ((D.chart k x).symm z)) →
       ∀ᶠ k : ℕ in Filter.atTop, ∃ S : Finset M,
         (∀ (y : M) (ρ : ℝ), 0 ≤ ρ →
           ((S.filter fun x ↦ rescaledDist I k x y ≤ ρ).card : ℝ) ≤
             C₀ * (1 + ρ) ^ Module.finrank ℝ (StdSpace ι)) ∧
-        ∃ w : M → W, (∀ x ∈ S, ‖w x‖ ≤ lam) ∧
-          ∀ y, b ⌈C₀ * R ^ Module.finrank ℝ (StdSpace ι)⌉₊ ≤ Q k S w y := by
-  obtain ⟨r₀, -, C₀, hnet⟩ := D.exists_separated_chart_cover_coloring hg hρ₀ one_pos
-  refine ⟨C₀, fun {W} _ {R lam b} Φ Q hR hbanti hΦ hiter ↦ ?_⟩
+        ∃ w : M → W, Ψ k S w ∧ ∀ y, b ⌈C₀ * R ^ Module.finrank ℝ (StdSpace ι)⌉₊ ≤ Q k S w y := by
+  obtain ⟨r₀, -, C₀, hnet⟩ := D.exists_separated_chart_cover_coloring hg hρ₀ hr
+  refine ⟨C₀, fun {W} {R b} Φ Ψ Q hR hbanti hΦ hiter ↦ ?_⟩
   set N₀ := ⌈C₀ * R ^ Module.finrank ℝ (StdSpace ι)⌉₊
   filter_upwards [Filter.eventually_all.2 fun j : Fin N₀ ↦ hΦ j j.isLt, hiter,
     Filter.eventually_ge_atTop (max k₀ 1)] with k hΦk hiterk hk
@@ -790,13 +792,14 @@ theorem exists_isUniformlyTransverse [CompactSpace M] [T2Space M] [I.Boundaryles
       ∃ η > 0, IsUniformlyTransverse J α η s := by
   classical
   set m := Module.finrank ℝ (StdSpace ι)
-  obtain ⟨C₀, hcol⟩ := D.exists_eventually_forall_le_of_coloring hg hρ₀
+  obtain ⟨C₀, hcol⟩ := D.exists_eventually_forall_le_of_coloring hg hρ₀ one_pos
   obtain ⟨B, hBk⟩ := D.exists_jetNorm_sum_affinePeakSection_le_of_subset hg hJ hα hρ₀ C₀ m 2
   obtain ⟨p, -, δ₀, hδ₀, C₁, C₂, c₂, hc₂, Hcorr⟩ :=
     D.exists_correction_of_separated hg hJ hα hρ₀ B C₀ m
   obtain ⟨R, hR, b, δ, hb, -, hbanti, hδ, hold, hnew⟩ :=
     exists_coloring_iteration_constants p m C₁ C₂ hδ₀ hc₂ C₀
-  have hgood := hcol _ (fun k S w y ↦ transversalityQuantity J α k
+  have hgood := hcol _ (fun _ S w ↦ ∀ x ∈ S, ‖w x‖ ≤ 1) (fun k S w y ↦
+      transversalityQuantity J α k
       (-∑ x ∈ S, D.affinePeakSection k x (w x)) y) hR hbanti
     (fun j _ ↦ (Hcorr (δ j) (hδ j).1 (hδ j).2.1).mono fun k h T hT ↦ h T R (by linarith) hT)
     (by

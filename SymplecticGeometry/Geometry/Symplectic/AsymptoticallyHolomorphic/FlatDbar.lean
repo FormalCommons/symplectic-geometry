@@ -15,7 +15,6 @@ import SymplecticGeometry.Analysis.InnerProductSpace.RightInverse
 import SymplecticGeometry.Topology.Algebra.Module.ComplexSmulI
 import SymplecticGeometry.Analysis.Calculus.FDeriv.Equiv
 import SymplecticGeometry.Analysis.Complex.Wirtinger.Basic
-import SymplecticGeometry.LinearAlgebra.Complex.LinearPart
 import TauCeti.Geometry.Manifold.MFDeriv.NormedSpace
 
 /-!
@@ -133,7 +132,8 @@ Tau Ceti has no vanishing criterion for `delFunction`, so that of the flat `∂`
 The model `∂̄` is `modelDbarWith` for the constant field `J₀`, and its API is the constant-`J₀`
 case of that of `modelDbarWith`. The model `∂` is
 `TauCeti.complexLinearPartContinuousLinearMap` applied to the model connection, and its
-linearity and Leibniz rule come from those of `modelConnection` and of `TauCeti.complexLinearPart`.
+linearity and Leibniz rule come from those of `modelConnection` and of
+`TauCeti.complexLinearPartContinuousLinearMap`.
 
 ## References
 
@@ -778,10 +778,8 @@ theorem norm_modelDel_le (f : StdSpace ι → ℂ) (z : StdSpace ι) :
 theorem modelDel_mul {f g : StdSpace ι → ℂ} {z : StdSpace ι} (hf : DifferentiableAt ℝ f z)
     (hg : DifferentiableAt ℝ g z) :
     modelDel (fun y ↦ f y * g y) z = f z • modelDel g z + g z • flatDel f z := by
-  apply ContinuousLinearMap.coe_injective
-  simp only [toLinearMap_modelDel, modelConnection_mul hf hg, ContinuousLinearMap.toLinearMap_add,
-    ContinuousLinearMap.toLinearMap_smul, complexLinearPart_add, complexLinearPart_complex_smul,
-    toLinearMap_flatDel]
+  simp only [modelDel_def, modelDelWith_def, flatDel_eq, modelConnection_mul hf hg, map_add,
+    complexLinearPartContinuousLinearMap_smulIEquiv_complex_smul]
 
 /-- The model `∂̄` of `z_j` times `f` is `z_j` times the model `∂̄` of `f`. -/
 theorem modelDbar_coord_mul {f : StdSpace ι → ℂ} {z : StdSpace ι} (hf : DifferentiableAt ℝ f z)
