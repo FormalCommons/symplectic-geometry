@@ -31,6 +31,8 @@ are pulled back along it.
 * `TauCeti.PrincipalBundle.contMDiffOn_manifoldLocalSection`: for a `C^n` fibre bundle, it is
   `C^n` on the base set of the preferred trivialization at `b`, by Tau Ceti's
   `TauCeti.ManifoldTotalSpace.contMDiffOn_trivialization_symm`.
+* `TauCeti.PrincipalBundle.manifoldLocalSection_pullback`: near `b`, the preferred local section
+  at `b` of a pull-back `f *ᵖ P` is that of `P` at `f b`, composed with `f`.
 
 ## References
 
@@ -43,7 +45,7 @@ public section
 noncomputable section
 
 open Bundle
-open scoped ContDiff
+open scoped ContDiff Topology
 
 namespace TauCeti.PrincipalBundle
 
@@ -74,6 +76,21 @@ theorem homeomorph_symm_manifoldLocalSection (b y : B) :
     (ManifoldTotalSpace.homeomorph G P).symm (manifoldLocalSection G P b y) =
       ⟨y, localSection G P b y⟩ := by
   rw [manifoldLocalSection_def, Homeomorph.symm_apply_apply]
+
+variable {G P} in
+/-- Near `b`, the preferred local section at `b` of the pull-back `f *ᵖ P` along a continuous map
+`f`, in the charted total space, takes at `y` the value at `f y` of the preferred local section of
+`P` at `f b` (`TauCeti.PrincipalBundle.localSection_pullback`). -/
+theorem manifoldLocalSection_pullback {B' HB' : Type*} [TopologicalSpace B'] [TopologicalSpace HB']
+    [ChartedSpace HB' B'] {K : Type*} [FunLike K B' B] [ContinuousMapClass K B' B] (f : K)
+    (b : B') :
+    manifoldLocalSection G ((f : B' → B) *ᵖ P) b =ᶠ[𝓝 b] fun y ↦
+      ManifoldTotalSpace.homeomorph G ((f : B' → B) *ᵖ P)
+        ⟨y, (localSection G P (f b) (f y) : ((f : B' → B) *ᵖ P) y)⟩ := by
+  filter_upwards [(map_continuous f).continuousAt.preimage_mem_nhds
+    ((trivializationAt G P (f b)).open_baseSet.mem_nhds (mem_baseSet_trivializationAt G P (f b)))]
+    with y hy
+  rw [manifoldLocalSection_def, localSection_pullback f hy]
 
 variable {G P} (IB IG n)
 
