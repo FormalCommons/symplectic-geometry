@@ -28,6 +28,8 @@ also for its inverse; the inverse then commutes with normalization.
 
 * `TauCeti.AssociatedBundle.inner_pullbackEquiv`, `TauCeti.AssociatedBundle.norm_pullbackEquiv`:
   the comparison preserves the inner product and the norm of the fibres.
+* `TauCeti.AssociatedBundle.inner_smul_pullbackContinuousLinearEquiv`: the continuous linear
+  form of the comparison preserves the products `⟪c • x, y⟫` for scalars `c` of a second field.
 * `TauCeti.AssociatedBundle.norm_pullbackContinuousLinearEquiv`,
   `TauCeti.AssociatedBundle.norm_pullbackContinuousLinearEquiv_symm`: the continuous linear form
   of the comparison and its inverse preserve the norm.
@@ -70,6 +72,20 @@ theorem inner_pullbackEquiv (b : B') (x y : AssociatedBundle G ((f : B' → B) *
   -- The left side is an inner product in a fibre of `AssociatedBundle G P F`, the right side in
   -- one of `AssociatedBundle G (f *ᵖ P) F`.
   exact (inner_mk (P := P) (p : P (f b)) v w).trans (inner_mk p v w).symm
+
+/-- The continuous linear form `e = pullbackContinuousLinearEquiv 𝕜' f b` of the pull-back
+comparison, for a second field of scalars `𝕜'` of `F`, preserves the inner products
+`⟪c • x, y⟫_𝕜` of the fibres for every scalar `c : 𝕜'`: `⟪c • e x, e y⟫_𝕜 = ⟪c • x, y⟫_𝕜`. The
+left side is taken in the fibre of `AssociatedBundle G P F` at `f b`. For `𝕜 = ℝ`, `𝕜' = ℂ` and
+`c = i`, these are the products `⟪i x, y⟫_ℝ` of a connection covector. -/
+theorem inner_smul_pullbackContinuousLinearEquiv {𝕜' : Type*} [NontriviallyNormedField 𝕜']
+    [NormedSpace 𝕜' F] [SMulCommClass G 𝕜' F] (b : B') (c : 𝕜')
+    (x y : AssociatedBundle G ((f : B' → B) *ᵖ P) F b) :
+    ⟪(c • pullbackContinuousLinearEquiv 𝕜' f b x : AssociatedBundle G P F (f b)),
+        (pullbackContinuousLinearEquiv 𝕜' f b y : AssociatedBundle G P F (f b))⟫_𝕜 =
+      ⟪c • x, y⟫_𝕜 := by
+  rw [← map_smul, pullbackContinuousLinearEquiv_apply, pullbackContinuousLinearEquiv_apply,
+    inner_pullbackEquiv]
 
 /-- The pull-back comparison `pullbackEquiv f b`, from the fibre of
 `AssociatedBundle G (f *ᵖ P) F` at `b` to that of `AssociatedBundle G P F` at `f b`, preserves
