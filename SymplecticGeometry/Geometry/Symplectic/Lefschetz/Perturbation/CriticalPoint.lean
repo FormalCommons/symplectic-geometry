@@ -119,20 +119,22 @@ theorem quotientHessian_mulVec (k : ℕ) (x : M) (s : Π y, PowerBundle P k y ×
     rw [← stdComplexStructure_complexToRealEuclidean, ← stdComplexStructureCLM_apply,
       ← comp_apply, complexLinearPartContinuousLinearMap_smulIEquiv_comp_eq_I_smul
         stdComplexStructureCLM_comp_self, smul_apply]
-  have hsmul (c : ℂ) (u : ι → ℂ) : A (complexToRealEuclidean ι (c • u)) =
-      c • A (complexToRealEuclidean ι u) := by
-    have hc {V : Type _} [AddCommGroup V] [Module ℂ V] (y : V) :
-        c • y = c.re • y + c.im • (Complex.I • y) := by
-      rw [← Complex.coe_smul, ← Complex.coe_smul, smul_smul, ← add_smul]
-      congr 1
-      exact (Complex.re_add_im c).symm
-    rw [hc u, map_add, map_add, map_smul, map_smul, map_smul, map_smul, hI, ← hc]
-  ext i
-  conv_rhs => rw [pi_eq_sum_univ' w]
-  simp only [map_sum, hsmul, WithLp.ofLp_sum, WithLp.ofLp_smul, Finset.sum_apply, Pi.smul_apply,
-    smul_eq_mul, Matrix.mulVec, dotProduct, quotientHessian_apply,
-    complexToRealEuclideanIsometry_apply, PiLp.ofLp_single]
-  exact Finset.sum_congr rfl fun j _ ↦ mul_comm _ _
+  -- So is its reading `u` with values in `ι → ℂ`, whose matrix is the complex Hessian.
+  have hHA (i j : ι) : D.quotientHessian k x s i j =
+      A (complexToRealEuclidean ι (Pi.single j 1)) i := by
+    rw [quotientHessian_apply, complexToRealEuclideanIsometry_apply, PiLp.ofLp_single]
+  clear_value A
+  set u : (ι → ℂ) →ₗ[ℝ] ι → ℂ := (WithLp.linearEquiv 2 ℝ (ι → ℂ)).toLinearMap ∘ₗ
+    (A : StdSpace ι →ₗ[ℝ] EuclideanSpace ℂ ι) ∘ₗ
+      (complexToRealEuclidean ι : (ι → ℂ) →ₗ[ℝ] EuclideanSpace ℝ (ι ⊕ ι)) with hu_def
+  have hu_apply (v : ι → ℂ) : u v = WithLp.ofLp (A (complexToRealEuclidean ι v)) := by
+    simp [hu_def]
+  have hu (v : ι → ℂ) : u (Complex.I • v) = Complex.I • u v := by
+    rw [hu_apply, hu_apply, hI, WithLp.ofLp_smul]
+  have hH : D.quotientHessian k x s = LinearMap.toMatrix' (u.complexOfMapISmul hu) := by
+    ext i j
+    rw [LinearMap.toMatrix'_apply, LinearMap.coe_complexOfMapISmul, hu_apply, hHA]
+  rw [hH, LinearMap.toMatrix'_mulVec, LinearMap.coe_complexOfMapISmul, hu_apply]
 
 /-- The **quadratic model of the pencil quotient** at the centre of the chart `D.chart k x`,
 shifted by `c : ℂ`: the function `z ↦ q 0 + c + (1 / 2) * H.toQuadraticForm' w` on
