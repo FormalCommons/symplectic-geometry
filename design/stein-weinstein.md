@@ -598,11 +598,12 @@ containing `ι '' closedBall 0 1`:
   `shapeGraph_def`.
 
 - `Surround/ConvexShape/Basic.lean` (issues 14d1 and 14d2): $i$-convex shapes.
-  - `IsConvexShapeAt.re_leviForm_pos` (14d1; the book's
+  - `IsConvexShapeAt.isLeviPosLevelAt` (14d1; the book's
     Proposition 4.8 (a), (b), Proposition 4.10 and Lemma 4.14 (a)): if
     `χ` is `C²` at `r` and `IsConvexShapeAt χ r`, then at every `p` with
     `shape p = (χ r ^ 2, r ^ 2)`, writing `F = shapeGraph χ ∘ shape`
-    (which is `C²` near `p`, since `s, t > 0` there), every `v ≠ 0` with
+    (which is `C²` near `p`, since `s, t > 0` there), `IsLeviPosLevelAt F p`:
+    every `v ≠ 0` with
     `fderiv ℝ F p v = 0` and `fderiv ℝ F p (Complex.I • v) = 0` has
     `0 < (leviForm F p v v).re`. The proof evaluates
     `re_leviForm_comp_shape_apply_self` on the complex tangencies; in
@@ -672,7 +673,7 @@ containing `ι '' closedBall 0 1`:
     theorems about this `χ` record (ii) and (iii) as
     `Σ ∩ {p | γ ^ 2 ≤ t p} = {p | a * t p - s p = -1} ∩ {p | γ ^ 2 ≤ t p}`
     and `Σ ∩ {p | s p ≤ 1} = {p | t p = δ ^ 2 ∧ s p ≤ 1}`, and (i) by
-    `IsConvexShapeAt.re_leviForm_pos` on the curved part and
+    `IsConvexShapeAt.isLeviPosLevelAt` on the curved part and
     `leviForm_shape_snd_apply` on the cylinder `t = δ ^ 2`. The book
     joins the two parts of $\Sigma$ at $r=\delta$, $R=\chi(\delta)>1$,
     where the Struwe curve meets the line $r=\delta$ with the same
@@ -1504,7 +1505,7 @@ containing `ι '' closedBall 0 1`:
     `H` falls as `s` grows and rises as `t` grows); `dH` is then a
     positive multiple of the differential of `shapeGraph (χ ℓ) ∘ shape`,
     and every level of `H ∘ shape` is $i$-convex by
-    `IsConvexShapeAt.re_leviForm_pos` and
+    `IsConvexShapeAt.isLeviPosLevelAt` and
     `isManifoldLeviPosLevelAt_iff_of_mvfderiv_eq_smul`.
   - In `JConvex/Hypersurface.lean`:
     `exists_isManifoldStrictlyPlurisubharmonicAt_comp_of_isCompact`

@@ -88,7 +88,7 @@ Eliashberg describe the hypersurfaces of their model handle by curves `R = χ(r)
   (`SymplecticGeometry.fderiv_shapeGraph_comp_shape_ne_zero`). A function that is constant along
   the curve near such a point is constant near it on the zeros of `shapeGraph χ`
   (`SymplecticGeometry.eventually_eq_of_shapeGraph_eq_zero`).
-* `SymplecticGeometry.IsConvexShapeAt.re_leviForm_pos`: if `χ` is `C²` at `r` and
+* `SymplecticGeometry.IsConvexShapeAt.isLeviPosLevelAt`: if `χ` is `C²` at `r` and
   `IsConvexShapeAt χ r`, then at every `p` with `shape p = (χ r ², r ²)` the Levi form of
   `shapeGraph χ ∘ shape` is positive on the nonzero complex tangencies of its level set.
 * Near the cylinder `r = δ` the shapes have vertical tangents and are graphs `r = ρ(R)` over `R`.
@@ -108,7 +108,7 @@ Eliashberg describe the hypersurfaces of their model handle by curves `R = χ(r)
   (`SymplecticGeometry.isConvexShapeOverRAt_of_iteratedDeriv_two_nonpos`). For the inverse of a
   shape the first two are (4.3) and the case `σ = r` of (4.4). Unlike the slope of a shape, `ρ'`
   may vanish, as on the cylinder itself.
-  `SymplecticGeometry.IsConvexShapeOverRAt.re_leviForm_pos` is its Levi theorem, at `R > 0`.
+  `SymplecticGeometry.IsConvexShapeOverRAt.isLeviPosLevelAt` is its Levi theorem, at `R > 0`.
   As for `shapeGraph χ`, at a point `(R ², ρ R ²)` of the curve `shapeGraphOverR ρ` vanishes
   (`SymplecticGeometry.shapeGraphOverR_sq_sq`) and the differential of
   `shapeGraphOverR ρ ∘ shape` does not
@@ -666,12 +666,10 @@ there, and let `p ∈ ℂᵏ × ℂᵐ` lie on the hypersurface of the shape, `s
 the Levi form of `F = shapeGraph χ ∘ shape` at `p` is positive on every nonzero `v` with
 `dF_p v = 0` and `dF_p (i v) = 0`, that is on the nonzero complex tangent vectors of the level set
 of `F` through `p`. -/
-theorem IsConvexShapeAt.re_leviForm_pos (hχ : ContDiffAt ℝ 2 χ r) (h : IsConvexShapeAt χ r)
-    {p : EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m)} (hp : shape p = (χ r ^ 2, r ^ 2))
-    {v : EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m)} (hv : v ≠ 0)
-    (hv₁ : fderiv ℝ (shapeGraph χ ∘ shape) p v = 0)
-    (hv₂ : fderiv ℝ (shapeGraph χ ∘ shape) p (I • v) = 0) :
-    0 < (leviForm (shapeGraph χ ∘ shape) p v v).re := by
+theorem IsConvexShapeAt.isLeviPosLevelAt (hχ : ContDiffAt ℝ 2 χ r) (h : IsConvexShapeAt χ r)
+    {p : EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m)} (hp : shape p = (χ r ^ 2, r ^ 2)) :
+    IsLeviPosLevelAt (shapeGraph χ ∘ shape) p := by
+  refine isLeviPosLevelAt_iff.2 fun v hv hv₁ hv₂ ↦ ?_
   have hr := h.pos
   have hR := h.pos_value
   have hd := h.deriv_pos
@@ -1313,13 +1311,11 @@ theorem exists_forall_isConvexShapeOverRAt_mul_add_one_sub_mul_of_iteratedDeriv_
 `shape p = (R ², ρ R ²)`. Then the Levi form of `F = shapeGraphOverR ρ ∘ shape` at `p` is positive
 on every nonzero `v` with `dF_p v = 0` and `dF_p (i v) = 0`, that is on the nonzero complex
 tangent vectors of the level set of `F` through `p`. -/
-theorem IsConvexShapeOverRAt.re_leviForm_pos (hρ : ContDiffAt ℝ 2 ρ R)
+theorem IsConvexShapeOverRAt.isLeviPosLevelAt (hρ : ContDiffAt ℝ 2 ρ R)
     (h : IsConvexShapeOverRAt ρ R)
-    {p : EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m)} (hp : shape p = (R ^ 2, ρ R ^ 2))
-    {v : EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m)} (hv : v ≠ 0)
-    (hv₁ : fderiv ℝ (shapeGraphOverR ρ ∘ shape) p v = 0)
-    (hv₂ : fderiv ℝ (shapeGraphOverR ρ ∘ shape) p (I • v) = 0) :
-    0 < (leviForm (shapeGraphOverR ρ ∘ shape) p v v).re := by
+    {p : EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m)} (hp : shape p = (R ^ 2, ρ R ^ 2)) :
+    IsLeviPosLevelAt (shapeGraphOverR ρ ∘ shape) p := by
+  refine isLeviPosLevelAt_iff.2 fun v hv hv₁ hv₂ ↦ ?_
   have hR := h.pos
   have hr := h.pos_value
   have hl := h.levi

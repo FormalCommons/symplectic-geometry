@@ -699,7 +699,7 @@ swap, the denominators; the second keeps the first by
 `2`-jet norm at most `∑ j, C₁ * δ j`, which the constants make small. Both
 keep conditions 1 and 2 with half their constant, by
 `IsUniformlyTransversePair.add_of_jetNorm_le` and
-`IsUniformlyTransverse.add_of_jetNorm_le`, as `Pair/Existence.lean` keeps
+`IsUniformlyTransverse.sub_of_jetNorm_le`, as `Pair/Existence.lean` keeps
 condition 2 while it corrects condition 1:
 
 ```lean
