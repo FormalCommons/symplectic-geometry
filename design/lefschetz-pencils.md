@@ -878,11 +878,13 @@ sets of issue 8); `contMDiffOn_pencilMap` (smooth on `{y | s y ≠ 0}` when the
 readings are smooth at the centres). Off the zeros, read in the affine chart:
 
 - `isRegularPoint_pencilMap_of_norm_dbarFunction_lt` and
-  `nondegenerate_ker_pencilMap_of_norm_dbarFunction_lt`: where
-  `(s y).1 ≠ 0` and `‖∂̄f y‖ < ‖∂f y‖` for the quotient `f`, `pencilMap k s`
+  `isNondegenerate_ker_pencilMap_of_norm_dbarFunction_lt`: where
+  `(s y).1 ≠ 0`, `pencilMap k s` is differentiable at `y` and
+  `‖∂̄f y‖ < ‖∂f y‖` for the quotient `f`, `pencilMap k s`
   is regular at `y` and `ω` is nondegenerate on the kernel of its
   derivative, by `TauCeti.SymplecticForm.isSymplectic_ker_of_norm_complexAntilinearPart_lt`
-  for `J` compatible with `ω`; and the same for the swap.
+  for `J` compatible with `ω` and the metric `ω(·, J ·)` on `T_y M`; and the
+  same for the swap.
 - `norm_dbarFunction_pencilQuotient_lt_norm_delFunction`, in
   `Derivative/CriticalPoints.lean`, the pointwise form of the first item of
   6g: at `y` with `(s y).1 ≠ 0`, `‖s y‖ ≤ 2 * ‖(s y).1‖`, components
@@ -1073,7 +1075,7 @@ fields of `IsLefschetzPencil`: `tames` from `σ.Compatible J'`;
 `contMDiff` from `contMDiffOn_pencilMap`; `injOn_criticalPoints` from the
 choice of the `c_a`; `exists_model` from
 `isLefschetzChart_criticalPointCorrection`; `isNondegenerate_ker` from
-`nondegenerate_ker_pencilMap_of_norm_dbarFunction_lt` and the regular-point
+`isNondegenerate_ker_pencilMap_of_norm_dbarFunction_lt` and the regular-point
 inequality, which holds away from the balls (above), on the base balls
 (7c) and on the critical balls off their centres (7d); `exists_chart` at `b`
 from 7c, with `φ = L b ∘ D.chart k b` on the ball of radius `r`, which is
