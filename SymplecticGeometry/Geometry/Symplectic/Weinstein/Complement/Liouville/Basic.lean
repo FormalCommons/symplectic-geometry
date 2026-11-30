@@ -443,7 +443,6 @@ variable {n : ℕ} {W : Type*} [TopologicalSpace W] [ChartedSpace (EuclideanHalf
   (hsrc : ∀ φ, ∀ r ∈ Icc 0 ε, discBundlePolar ((f : B → M) *ᵖ P) k (φ, r) ∈ Ψ.source)
   (he : ∀ φ, ι (e φ) = Ψ (discBundlePolar ((f : B → M) *ᵖ P) k (φ, ε)))
 
-
 /-- The radial formula on the end: `(t, x) ↦ Ψ (discBundlePolar (e⁻¹ x, ρ t))`, with
 `ρ = radialRadius k ε`. -/
 private def radialEndMap (t : ℝ) (x : (𝓡∂ (n + 1)).boundary W) : M :=
