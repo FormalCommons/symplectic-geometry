@@ -45,6 +45,9 @@ induce the symplectic orientation of `ω₀` (Tau Ceti's `TauCeti.SymplecticForm
   on the complex structures of `StdSpace ι`.
 * `SymplecticGeometry.stabilizer_stdComplexStructure`: the stabilizer of `J₀` in `GL (ι ⊕ ι) ℝ`
   is the range of `Matrix.GeneralLinearGroup.realify ι ℂ`.
+* `SymplecticGeometry.exists_generalLinearGroup_smul_eq_apply_complexToRealEuclidean`: an
+  injective map `StdSpace ι → (ι → ℂ)` commuting with `J₀` and `i` is, in complex coordinates,
+  an invertible complex matrix.
 * `SymplecticGeometry.compatible_generalLinearGroup_smul_iff`: an invertible symplectic matrix
   preserves and reflects compatibility with `ω₀`; so the symplectic group acts on the compatible
   structures (`SymplecticGeometry.instMulActionSymplecticGroupCompatible`).
@@ -124,6 +127,24 @@ theorem stabilizer_stdComplexStructure :
   ext g
   rw [MulAction.mem_stabilizer_iff, generalLinearGroup_smul_stdComplexStructure_eq_iff,
     Matrix.GeneralLinearGroup.mem_range_realify_iff]
+
+/-- An injective real-linear map `L : StdSpace ι → (ι → ℂ)` that is complex linear for `J₀` and
+multiplication by `i`, read in the complex coordinates `complexToRealEuclidean ι`, is an
+invertible complex matrix: some `g : GL ι ℂ` has `g • w = L (complexToRealEuclidean ι w)`. -/
+theorem exists_generalLinearGroup_smul_eq_apply_complexToRealEuclidean
+    {L : StdSpace ι →L[ℝ] (ι → ℂ)}
+    (hL : ∀ v, L (stdComplexStructure ι v) = Complex.I • L v) (hinj : Function.Injective L) :
+    ∃ g : GL ι ℂ, ∀ w : ι → ℂ, g • w = L (complexToRealEuclidean ι w) := by
+  set u : (ι → ℂ) →L[ℝ] (ι → ℂ) := L ∘L (complexToRealEuclidean ι : (ι → ℂ) →L[ℝ] StdSpace ι)
+  have hu (w : ι → ℂ) : u (Complex.I • w) = Complex.I • u w := by
+    simp [u, ← stdComplexStructure_complexToRealEuclidean, hL]
+  set e := LinearEquiv.ofInjectiveEndo (u.complexOfMapISmul hu : (ι → ℂ) →ₗ[ℂ] (ι → ℂ))
+    fun a b h ↦ (complexToRealEuclidean ι).injective (hinj (by simpa [u] using h))
+  refine ⟨Matrix.GeneralLinearGroup.toLin.symm (LinearMap.GeneralLinearGroup.ofLinearEquiv e),
+    fun w ↦ ?_⟩
+  rw [Units.smul_def, Matrix.smul_eq_mulVec, ← Matrix.mulVecLin_apply,
+    ← Matrix.GeneralLinearGroup.toLin_apply, MulEquiv.apply_symm_apply]
+  simp [e, u]
 
 /-! ### Positively oriented structures -/
 
