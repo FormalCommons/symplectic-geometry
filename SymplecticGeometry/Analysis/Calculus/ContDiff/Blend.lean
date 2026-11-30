@@ -51,10 +51,9 @@ theorem Filter.EventuallyEq.fderiv_eq_of_nhdsWithin {𝕜 F : Type*} [Nontrivial
     (hf : DifferentiableAt 𝕜 f q) (hg : DifferentiableAt 𝕜 g q) :
     fderiv 𝕜 f q = fderiv 𝕜 g q := by
   have : (𝓝[s] q).NeBot := mem_closure_iff_nhdsWithin_neBot.mp hs.mem_closure
-  have hq : f q = g q :=
-    tendsto_nhds_unique ((hf.continuousAt.tendsto.mono_left nhdsWithin_le_nhds).congr' h)
-      (hg.continuousAt.tendsto.mono_left nhdsWithin_le_nhds)
-  rw [← hf.fderivWithin hs, ← hg.fderivWithin hs, h.fderivWithin_eq hq]
+  rw [← hf.fderivWithin hs, ← hg.fderivWithin hs, h.fderivWithin_eq <|
+    tendsto_nhds_unique_of_eventuallyEq (hf.continuousAt.mono_left nhdsWithin_le_nhds)
+      (hg.continuousAt.mono_left nhdsWithin_le_nhds) h]
 
 /-- If `H` and `L` agree near `q` within a set `s` with unique derivatives at `q`, a blend
 `(1 - w) * H + w * L` of them by a weight `w` differentiable at `q` has the differential of `L`
