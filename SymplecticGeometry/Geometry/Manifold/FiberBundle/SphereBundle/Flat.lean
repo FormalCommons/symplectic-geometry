@@ -347,12 +347,8 @@ theorem flatLiftS_ne_zero (w : Circle × Circle) : flatLiftS w ≠ 0 := by
   have h₁ : (w.1 : ℂ).im = 0 := by simpa [flatLiftS_def] using congrArg (· 0) h
   have h₂ : (w.2 : ℂ).im = 0 := by simpa [flatLiftS_def] using congrArg (· 1) h
   have h₃ : ((w.1 : ℂ) * w.2).re = 0 := by simpa [flatLiftS_def] using congrArg (· 2) h
-  have hn₁ := Complex.normSq_apply (w.1 : ℂ)
-  have hn₂ := Complex.normSq_apply (w.2 : ℂ)
-  rw [Circle.normSq_coe, h₁] at hn₁
-  rw [Circle.normSq_coe, h₂] at hn₂
-  rw [Complex.mul_re, h₁, zero_mul, sub_zero] at h₃
-  rcases mul_eq_zero.1 h₃ with h | h <;> simp [h] at hn₁ hn₂
+  rcases (Circle.im_coe_eq_zero_iff _).1 h₁ with e₁ | e₁ <;>
+    rcases (Circle.im_coe_eq_zero_iff _).1 h₂ with e₂ | e₂ <;> simp [e₁, e₂] at h₃
 
 /-- `flatLiftS` is smooth on the torus. -/
 theorem contMDiff_flatLiftS :
@@ -445,6 +441,12 @@ noncomputable def unitSection (x : torus) : flatSphereBundle :=
 theorem unitSection_def (x : torus) :
     unitSection x = ⟨⟨x, ‖flatSectionS x‖⁻¹ • flatSectionS x⟩,
       norm_smul_inv_norm (𝕜 := ℝ) (flatSectionS_ne_zero x)⟩ :=
+  (rfl)
+
+/-- The vector of the unit section at `x` is `‖s x‖⁻¹ • s x`, in the fibre over `x`. -/
+@[simp]
+theorem val_unitSection (x : torus) :
+    (unitSection x).val = ⟨x, ‖flatSectionS x‖⁻¹ • flatSectionS x⟩ :=
   (rfl)
 
 /-- The unit section is a section of the flat sphere bundle. -/
