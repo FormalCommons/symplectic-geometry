@@ -63,9 +63,12 @@ Over each point, the determinant of the coordinate changes is
 For a closed connected oriented surface `S` and a smooth map `f : S → torus`, the flat sphere
 bundle pulls back to `S` as the unit vectors `SymplecticGeometry.flatSphereBundle.pullback f` of
 the pulled-back vector bundle `f *ᵖ flatVectorBundleCore.Fiber`, whose fibre over `x` is that of
-the flat bundle over `f x`, with the same inner product. Since the vector bundle, not the sphere
-bundle, is pulled back, the construction above applies again over `S`: the pull-back is a smooth
-vector bundle (Mathlib's `ContMDiffVectorBundle.pullback`) and a smooth Riemannian bundle
+the flat bundle over `f x`, with the same inner product. It maps continuously to the flat sphere
+bundle over `f` (`SymplecticGeometry.flatSphereBundle.pullback.lift`,
+`SymplecticGeometry.flatSphereBundle.pullback.proj_lift`,
+`SymplecticGeometry.flatSphereBundle.pullback.continuous_lift`). Since the vector bundle, not the
+sphere bundle, is pulled back, the construction above applies again over `S`: the pull-back is a
+smooth vector bundle (Mathlib's `ContMDiffVectorBundle.pullback`) and a smooth Riemannian bundle
 (`Bundle.Pullback.instIsContMDiffRiemannianBundle`, `Riemannian/Pullback.lean`), so its unit
 vectors are a smooth manifold, and its charts are the pull-backs of those of the flat bundle.
 These preserve the norms, and over `x` their coordinate changes are those of the flat bundle over
@@ -324,6 +327,24 @@ vector. -/
 theorem proj_def (p : pullback f) : proj f p = p.val.proj :=
   (rfl)
 
+/-- The map of the pull-back of the flat sphere bundle to the flat sphere bundle over `f`: a unit
+vector of the fibre over `x` is a unit vector of the fibre of the flat bundle over `f x`. -/
+@[expose] def lift (p : pullback f) : flatSphereBundle :=
+  ⟨Pullback.lift f p.val, p.property⟩
+
+/-- The map to the flat sphere bundle is `Bundle.Pullback.lift f` on the underlying vectors. -/
+theorem lift_def (p : pullback f) : lift f p = ⟨Pullback.lift f p.val, p.property⟩ :=
+  (rfl)
+
+/-- The map to the flat sphere bundle lies over `f`. -/
+@[simp]
+theorem proj_lift (p : pullback f) : flatSphereBundle.proj (lift f p) = f (proj f p) := by
+  rw [flatSphereBundle.proj_def, lift_def, proj_def, Pullback.lift_proj]
+
+/-- The map to the flat sphere bundle is continuous. -/
+theorem continuous_lift : Continuous (lift f) :=
+  ((Pullback.continuous_lift _ _ f).comp continuous_subtypeVal).subtype_mk _
+
 /-- The atlas of the pull-back of the flat sphere bundle with fibre the Riemann sphere
 `OnePoint ℂ`: the atlas `SymplecticGeometry.Bundle.unitVectorsAtlas` of the unit vectors of
 `f *ᵖ flatVectorBundleCore.Fiber`, whose chart at `x` is the pull-back of the chart
@@ -364,13 +385,10 @@ theorem hasStructureGroup_atlas : (atlas f).HasStructureGroup diffPlus := by
     (fun x q _ ↦ norm_trivializationAt_snd f x q) fun b b' x hx hx' ↦ ?_
   -- The charts of the pull-back are the pull-backs of the charts of the flat bundle
   -- (`FiberBundle.pullback`), whose base sets are preimages under `f`.
-  have h : f x ∈ (trivializationAt (EuclideanSpace ℝ (Fin 3)) flatVectorBundleCore.Fiber
-      (f b)).baseSet ∩
-        (trivializationAt (EuclideanSpace ℝ (Fin 3)) flatVectorBundleCore.Fiber (f b')).baseSet :=
-    ⟨hx, hx'⟩
-  simp only [trivializationAt, FiberBundle.pullback_trivializationAt'] at h ⊢
-  rw [Trivialization.coordChangeL_pullback _ _ f h]
-  exact det_coordChangeL_trivializationAt_flatVectorBundleCore h.1 h.2
+  simp only [trivializationAt, FiberBundle.pullback_trivializationAt',
+    Trivialization.pullback_baseSet, Set.mem_preimage] at hx hx' ⊢
+  rw [Trivialization.coordChangeL_pullback]
+  exact det_coordChangeL_trivializationAt_flatVectorBundleCore hx hx'
 
 /-- The vertical Chern number of `SymplecticGeometry.verticalChernNumber` is defined for the
 sections of the pull-back of the flat sphere bundle. -/

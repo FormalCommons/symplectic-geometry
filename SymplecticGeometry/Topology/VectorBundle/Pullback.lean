@@ -197,17 +197,23 @@ variable {𝕜 B B' F : Type*} [NontriviallyNormedField 𝕜] [TopologicalSpace 
   [∀ b, Module 𝕜 (E b)] [TopologicalSpace (TotalSpace F E)]
   {K : Type*} [FunLike K B' B] [ContinuousMapClass K B' B]
 
-/-- Over a point `x` such that `f x` lies in the base sets of two linear trivializations `e` and
-`e'`, the linear coordinate change of their pull-backs along `f` is that of `e` and `e'` over
-`f x`. -/
+/-- The linear coordinate change of the pull-backs along `f` of two linear trivializations `e`
+and `e'` over `x` is that of `e` and `e'` over `f x`. -/
 theorem coordChangeL_pullback (e e' : Trivialization F (π F E)) [e.IsLinear 𝕜] [e'.IsLinear 𝕜]
-    (f : K) {x : B'} (hx : f x ∈ e.baseSet ∩ e'.baseSet) :
+    (f : K) (x : B') :
     (e.pullback f).coordChangeL 𝕜 (e'.pullback f) x = e.coordChangeL 𝕜 e' (f x) := by
-  refine ContinuousLinearEquiv.ext (funext fun v ↦ ?_)
-  -- The base sets of the pull-backs are the preimages `f ⁻¹' e.baseSet` and `f ⁻¹' e'.baseSet`,
-  -- so `hx` is also the membership of `x` in both of them.
-  rw [coordChangeL_apply (e.pullback f) (e'.pullback f) hx, coordChangeL_apply e e' hx,
-    symm_pullback e f hx.1, pullback_apply, Pullback.lift_mk]
+  by_cases hx : f x ∈ e.baseSet ∩ e'.baseSet
+  · refine ContinuousLinearEquiv.ext (funext fun v ↦ ?_)
+    -- The base sets of the pull-backs are the preimages `f ⁻¹' e.baseSet` and
+    -- `f ⁻¹' e'.baseSet`, so `hx` is also the membership of `x` in both of them.
+    rw [coordChangeL_apply (e.pullback f) (e'.pullback f) hx, coordChangeL_apply e e' hx,
+      symm_pullback e f hx.1, pullback_apply, Pullback.lift_mk]
+  · -- Outside the base sets both coordinate changes are the identity, by definition of
+    -- `coordChangeL`; `x` lies in the pulled-back base sets exactly when `f x` lies in those of
+    -- `e` and `e'`.
+    have hx' : x ∉ (e.pullback f).baseSet ∩ (e'.pullback f).baseSet := hx
+    apply ContinuousLinearEquiv.toLinearEquiv_injective
+    simp only [coordChangeL, dite_eq_right hx, dite_eq_right hx']
 
 end Bundle.Trivialization
 
