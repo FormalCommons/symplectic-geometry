@@ -171,7 +171,7 @@ private noncomputable def circleExpTorus (θ : ℝ × ℝ) : torus :=
   (Circle.exp θ.1, Circle.exp θ.2)
 
 /-- The map `(a, b) ↦ (e^{ia}, e^{ib})` is smooth into the torus. -/
-private theorem contMDiff_circleExp_prod :
+private theorem contMDiff_circleExpTorus :
     ContMDiff (M' := torus) 𝓘(ℝ, ℝ × ℝ) (𝓡 2) ∞
       circleExpTorus :=
   contMDiff_prodMk_torus (contMDiff_circleExp.comp contDiff_fst.contMDiff)
@@ -203,7 +203,7 @@ private theorem injective_fderiv_flatLiftS_cross_flatLiftT_circleExp {a : ℝ}
   set G := fun θ : ℝ × ℝ ↦ euclideanCrossProduct (flatLiftS (Circle.exp θ.1, Circle.exp θ.2))
     (flatLiftT (Circle.exp θ.1, Circle.exp θ.2)) with hG
   have hGd : DifferentiableAt ℝ G (a, a) :=
-    ((contMDiff_flatLiftS_cross_flatLiftT.comp contMDiff_circleExp_prod).mdifferentiableAt
+    ((contMDiff_flatLiftS_cross_flatLiftT.comp contMDiff_circleExpTorus).mdifferentiableAt
       (by simp)).differentiableAt
   -- The derivatives of the first and last coordinates, from those of `sin` and `cos`.
   have h₁ := hasFDerivAt_fst (𝕜 := ℝ) (p := (a, a))
@@ -249,7 +249,7 @@ private theorem injective_mvfderiv_flatLiftS_cross_flatLiftT_circleExp {a : ℝ}
   have hcomp := mvfderiv_comp (I := 𝓡 2) (I' := 𝓘(ℝ, ℝ × ℝ)) (M := torus)
     (f := circleExpTorus) (a, a)
     (contMDiff_flatLiftS_cross_flatLiftT.mdifferentiableAt (by simp))
-    (contMDiff_circleExp_prod.mdifferentiableAt (by simp))
+    (contMDiff_circleExpTorus.mdifferentiableAt (by simp))
   rw [mvfderiv_eq_fderiv] at hcomp
   have hinj : Function.Injective ((fderiv ℝ ((fun w : torus ↦
       euclideanCrossProduct (flatLiftS w) (flatLiftT w)) ∘
