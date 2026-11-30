@@ -48,8 +48,8 @@ every point where `∂̄` dominates: the counterparts for the pencil quotient of
   `C * k ^ (-1/2)`.
 * `SymplecticGeometry.RescaledUnitaryCharts.exists_norm_fderiv_dbarFun_quotientReading_le`: under
   the same hypotheses, with `q` the reading of the pencil quotient in the chart centred at `y`,
-  the derivative at `0` of the `∂̄` of `q` on the chart has norm at most `C * k ^ (-1/2)`, and
-  that of `q` norm at most `C`.
+  `q` is smooth at `0`, the derivative at `0` of the `∂̄` of `q` on the chart has norm at most
+  `C * k ^ (-1/2)`, and that of `q` norm at most `C`.
 * `SymplecticGeometry.norm_dbarFunction_pencilQuotient_lt_norm_delFunction`: at a single point
   `y` and a single `k`, with `(s y).1 ≠ 0`, `‖s y‖ ≤ 2 * ‖(s y).1‖` and both components of
   the pair differentiable at `y`, if the `(1,0)`-parts of the pair have a right inverse of
@@ -226,13 +226,15 @@ variable {E H M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [Topological
 Let `s = (s⁰, s¹)` be a pair of asymptotically holomorphic sequences of sections and `η > 0`.
 There is a constant `C` such that, for `k` large, at every point `y` with
 `η / 2 ≤ ‖s k y‖ ≤ 2 * ‖(s k y).1‖`, the reading `q` of the pencil quotient in the chart centred
-at `y` has `‖fderiv ℝ (D.dbarFun k y q) 0‖ ≤ C * k ^ (-1/2)` and `‖fderiv ℝ q 0‖ ≤ C`. -/
+at `y` is smooth at `0`, and has `‖fderiv ℝ (D.dbarFun k y q) 0‖ ≤ C * k ^ (-1/2)` and
+`‖fderiv ℝ q 0‖ ≤ C`. -/
 theorem exists_norm_fderiv_dbarFun_quotientReading_le {η : ℝ} (hη : 0 < η)
     {s : ∀ k : ℕ, Π y, PowerBundle P k y × PowerBundle P k y}
     (hs₀ : D.IsAsymptoticallyHolomorphic (fun k y ↦ (s k y).1))
     (hs₁ : D.IsAsymptoticallyHolomorphic (fun k y ↦ (s k y).2)) :
     ∃ C, ∀ᶠ k : ℕ in Filter.atTop, ∀ y : M, η / 2 ≤ ‖s k y‖ → ‖s k y‖ ≤ 2 * ‖(s k y).1‖ →
-      ‖fderiv ℝ (D.dbarFun k y (D.quotientReading k y (s k))) 0‖ ≤
+      ContDiffAt ℝ ∞ (D.quotientReading k y (s k)) 0 ∧
+        ‖fderiv ℝ (D.dbarFun k y (D.quotientReading k y (s k))) 0‖ ≤
           C * (k : ℝ) ^ (-1 / 2 : ℝ) ∧
         ‖fderiv ℝ (D.quotientReading k y (s k)) 0‖ ≤ C := by
   rw [isAsymptoticallyHolomorphic_def] at hs₀ hs₁
@@ -277,7 +279,7 @@ theorem exists_norm_fderiv_dbarFun_quotientReading_le {η : ℝ} (hη : 0 < η)
     (D.dbarJetNorm_def k 1 _ y ▸ (hk₀ y).2).trans (by gcongr; exact le_max_left _ _)
   have hR₁ : jetNormAt ℝ 1 R₁ 0 ≤ B₁ * (k : ℝ) ^ (-1 / 2 : ℝ) :=
     (D.dbarJetNorm_def k 1 _ y ▸ (hk₁ y).2).trans (by gcongr; exact le_max_left _ _)
-  refine ⟨?_, (norm_fderiv_le_jetNormAt le_rfl q 0).trans (hqK.trans ?_)⟩
+  refine ⟨hq, ?_, (norm_fderiv_le_jetNormAt le_rfl q 0).trans (hqK.trans ?_)⟩
   swap
   · have : 0 ≤ K' := le_max_right _ _
     have : 0 ≤ 2 * K' * (B₁ + 2 * K' * B₀) :=
@@ -714,19 +716,13 @@ theorem IsAsymptoticallyHolomorphic.exists_contDiffAt_quotientReading_norm_fderi
           C * (k : ℝ) ^ (-1 / 2 : ℝ) ∧
         ‖fderiv ℝ (D.quotientReading k y (s k)) 0‖ ≤ C := by
   obtain ⟨C, hC⟩ := D.exists_norm_fderiv_dbarFun_quotientReading_le hη hs₀ hs₁
-  have hsm₀ := ((isAsymptoticallyHolomorphic_def D _).1 hs₀).1
-  have hsm₁ := ((isAsymptoticallyHolomorphic_def D _).1 hs₁).1
   refine ⟨C, ?_⟩
-  filter_upwards [hC, hsm₀, hsm₁, Filter.eventually_ge_atTop k₀, Filter.eventually_ge_atTop 1]
-    with k hCk h₀ h₁ hk hk1 y hy hy₁
-  -- The first component does not vanish at `y`, so the quotient reading is smooth at `0`.
-  have hne : D.reading k y (fun y ↦ (s k y).1) 0 ≠ 0 := by
-    rw [← norm_pos_iff, D.norm_reading_apply_zero hk]
-    linarith [norm_nonneg (s k y)]
-  have h2 : (2 : WithTop ℕ∞) ≤ ∞ := by simp
-  refine ⟨(D.contDiffAt_quotientReading (h₀ y).1 (h₁ y).1 hne).of_le h2,
+  filter_upwards [hC, Filter.eventually_ge_atTop k₀, Filter.eventually_ge_atTop 1]
+    with k hCk hk hk1 y hy hy₁
+  obtain ⟨hq, hdq⟩ := hCk y hy hy₁
+  refine ⟨hq.of_le (by simp),
     (J.contDiffAt_chartPushforward (D.chart k y) (D.zero_mem_chart_target hk y)).differentiableAt
-      (by simp), ?_, hCk y hy hy₁⟩
+      (by simp), ?_, hdq⟩
   -- The derivative of the pushed-forward structure is `O(k^(-1/2))`.
   have : (0 : ℝ) < k := by exact_mod_cast hk1
   rw [← Real.inv_sqrt_eq_rpow]
