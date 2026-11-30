@@ -12,6 +12,7 @@ public import SymplecticGeometry.Geometry.Symplectic.Lefschetz.Transversality.Pa
 import SymplecticGeometry.Topology.VectorBundle.ZeroSet
 import TauCeti.Analysis.Calculus.ContDiff.Differentiable
 import SymplecticGeometry.Analysis.Calculus.MeanValue
+import SymplecticGeometry.Analysis.Normed.Group.Prod
 import SymplecticGeometry.Analysis.Normed.Operator.SmulRight
 import SymplecticGeometry.Analysis.SpecialFunctions.Pow.Asymptotics
 import SymplecticGeometry.Geometry.Manifold.Complex.DbarFunction
@@ -66,8 +67,9 @@ every point where `∂̄` dominates: the counterparts for the pencil quotient of
   `‖s k y‖ ≤ 2 * ‖(s k y).1‖`, `‖∂̄f y‖ < κ * ‖∂f y‖` for the pencil quotient `f`. Taking
   `κ ≤ 1`, `f` has no critical point there.
   `IsUniformlyTransversePair.eventually_le_norm_of_mul_norm_oneZeroPart_le` is its
-  contrapositive: where moreover `κ * ‖∂f y‖ ≤ ‖∂̄f y‖`, for instance where `∂f y = 0`,
-  `η ≤ ‖s k y‖`.
+  contrapositive: where moreover `κ * ‖∂f y‖ ≤ ‖∂̄f y‖`, `η ≤ ‖s k y‖`.
+  `IsUniformlyTransversePair.eventually_le_norm_of_delFunction_eq_zero` and its form for the
+  swapped pair give this at the zeros of `∂f`.
 * `IsAsymptoticallyHolomorphic.exists_norm_quotientDelReading_zero_le`:
   there is `C` such that for `k` large, at every `y` with `η / 2 ≤ ‖s k y‖ ≤ 2 * ‖(s k y).1‖`
   and every `κ > 0` with `κ * ‖∂f y‖ ≤ ‖∂̄f y‖`, `‖u 0‖ ≤ κ⁻¹ * C * k ^ (-1/2)`: by
@@ -609,6 +611,42 @@ theorem IsUniformlyTransversePair.eventually_le_norm_of_mul_norm_oneZeroPart_le
   by_contra h
   exact (hk y (not_le.1 h) hne hy₁).not_ge hd
 
+/-- **At a critical point of the pencil quotient, the pair is not small.** Under the hypotheses
+of `IsUniformlyTransversePair.eventually_norm_zeroOnePart_lt_norm_oneZeroPart`, for `k` large,
+every point `y` with `(s k y).1 ≠ 0`, `‖s k y‖ ≤ 2 * ‖(s k y).1‖` and `∂f y = 0`, for the
+pencil quotient `f` of `s k`, has `η ≤ ‖s k y‖`. -/
+theorem IsUniformlyTransversePair.eventually_le_norm_of_delFunction_eq_zero
+    (D : RescaledUnitaryCharts P σ J α ι k₀ ρ₀) (hJ : σ.Compatible J)
+    (hα : IsCircleConnectionForm α) (hρ₀ : 0 < ρ₀) {η : ℝ} (hη : 0 < η)
+    {s : ∀ k : ℕ, Π y, PowerBundle P k y × PowerBundle P k y}
+    (hs₀ : D.IsAsymptoticallyHolomorphic (fun k y ↦ (s k y).1))
+    (hs₁ : D.IsAsymptoticallyHolomorphic (fun k y ↦ (s k y).2))
+    (ht : IsUniformlyTransversePair J α η s) :
+    ∀ᶠ k : ℕ in Filter.atTop, ∀ y : M, (s k y).1 ≠ 0 → ‖s k y‖ ≤ 2 * ‖(s k y).1‖ →
+      J.delFunction (pencilQuotient k (s k)) y = 0 → η ≤ ‖s k y‖ := by
+  filter_upwards [IsUniformlyTransversePair.eventually_le_norm_of_mul_norm_oneZeroPart_le D hJ
+    hα hρ₀ hη one_pos hs₀ hs₁ ht] with k hk y hne hy₁ hy
+  exact hk y hne hy₁ (J.mul_norm_delFunction_le_norm_dbarFunction_of_delFunction_eq_zero hy 1)
+
+/-- **At a critical point of the swapped pencil quotient, the pair is not small.** The form of
+`IsUniformlyTransversePair.eventually_le_norm_of_delFunction_eq_zero` for the pair with its
+components exchanged: for `k` large, every point `y` with `(s k y).2 ≠ 0`,
+`‖s k y‖ ≤ 2 * ‖(s k y).2‖` and `∂f y = 0`, for the pencil quotient `f` of the swapped pair,
+has `η ≤ ‖s k y‖`. -/
+theorem IsUniformlyTransversePair.eventually_le_norm_of_delFunction_pencilQuotient_swap_eq_zero
+    (D : RescaledUnitaryCharts P σ J α ι k₀ ρ₀) (hJ : σ.Compatible J)
+    (hα : IsCircleConnectionForm α) (hρ₀ : 0 < ρ₀) {η : ℝ} (hη : 0 < η)
+    {s : ∀ k : ℕ, Π y, PowerBundle P k y × PowerBundle P k y}
+    (hs₀ : D.IsAsymptoticallyHolomorphic (fun k y ↦ (s k y).1))
+    (hs₁ : D.IsAsymptoticallyHolomorphic (fun k y ↦ (s k y).2))
+    (ht : IsUniformlyTransversePair J α η s) :
+    ∀ᶠ k : ℕ in Filter.atTop, ∀ y : M, (s k y).2 ≠ 0 → ‖s k y‖ ≤ 2 * ‖(s k y).2‖ →
+      J.delFunction (pencilQuotient k fun y ↦ (s k y).swap) y = 0 → η ≤ ‖s k y‖ := by
+  filter_upwards [IsUniformlyTransversePair.eventually_le_norm_of_delFunction_eq_zero D hJ hα
+    hρ₀ hη (s := fun k y ↦ (s k y).swap) hs₁ hs₀ ht.swap] with k hk y hne hy₂ hy
+  simpa only [Prod.norm_swap] using
+    hk y hne (by simpa only [Prod.norm_swap, Prod.fst_swap] using hy₂) hy
+
 end Small
 
 /-! ### The reading of `∂` of the pencil quotient where `∂̄` dominates -/
@@ -977,8 +1015,8 @@ theorem IsUniformlyTransverseQuotientDel.exists_eventually_le_rescaledDist_of_de
     (S := fun k ↦ {a | (s k a).1 ≠ 0 ∧ ‖s k a‖ ≤ 2 * ‖(s k a).1‖ ∧
       J.delFunction (pencilQuotient k (s k)) a = 0})
     (Z := fun k ↦ {a | J.delFunction (pencilQuotient k (s k)) a = 0}) hr (by
-      filter_upwards [hU, IsUniformlyTransversePair.eventually_le_norm_of_mul_norm_oneZeroPart_le
-          D hJ hα hρ₀ hη one_pos hs₀ hs₁ ht₁, Filter.eventually_ge_atTop k₀,
+      filter_upwards [hU, IsUniformlyTransversePair.eventually_le_norm_of_delFunction_eq_zero
+          D hJ hα hρ₀ hη hs₀ hs₁ ht₁, Filter.eventually_ge_atTop k₀,
           Filter.eventually_ne_atTop 0]
         with k hUk hηk hk₀ hk0 a ⟨hne, ha₁, ha⟩ w hw hb
       -- At a critical point `a`, `∂̄` dominates trivially and the reading of `∂f` vanishes at
@@ -987,7 +1025,7 @@ theorem IsUniformlyTransverseQuotientDel.exists_eventually_le_rescaledDist_of_de
       have h0 : ‖D.quotientDelReading k a (s k) 0‖ = 0 := by
         rw [D.norm_quotientDelReading_zero hg hk₀ hk0, ha, ContinuousLinearMap.opNorm_zero,
           mul_zero]
-      obtain ⟨z, -, -, huniq⟩ := hUk a (hηk a hne ha₁ hd) ha₁ hd (by rw [h0]; positivity)
+      obtain ⟨z, -, -, huniq⟩ := hUk a (hηk a hne ha₁ ha) ha₁ hd (by rw [h0]; positivity)
       exact (huniq w hw hb).trans
         (huniq 0 (Metric.mem_closedBall_self hr.le) (by rwa [D.chart_symm_zero hk₀])).symm)
   exact ⟨ρ₁, hρ₁, by
@@ -1111,8 +1149,8 @@ theorem IsUniformlyTransverseQuotientDel.exists_rescaledDist_lt_of_le_norm_zeroO
   filter_upwards [hsep, hcB,
     IsUniformlyTransverseQuotientDel.eventually_finite_setOf_delFunction_eq_zero D hg hJ hα hρ₀
       hη hη' hs₀ hs₁ ht₁ ht,
-    IsUniformlyTransversePair.eventually_le_norm_of_mul_norm_oneZeroPart_le D hJ hα hρ₀ hη
-      one_pos hs₀ hs₁ ht₁,
+    IsUniformlyTransversePair.eventually_le_norm_of_delFunction_eq_zero D hJ hα hρ₀ hη
+      hs₀ hs₁ ht₁,
     IsUniformlyTransverseQuotientDel.eventually_mul_norm_le_norm_complexLinearPart D hg hη hη'
       one_pos hs₀ hs₁ ht,
     IsUniformlyTransverseQuotientDel.eventually_mul_norm_le_norm_fderiv_quotientDelReading D hg
@@ -1124,7 +1162,7 @@ theorem IsUniformlyTransverseQuotientDel.exists_rescaledDist_lt_of_le_norm_zeroO
     fun a ha₀ ha₁ ha ↦ ?_, hnear⟩
   -- At a critical point, `∂̄` dominates `∂` trivially, with `κ = 1`.
   have hd := J.mul_norm_delFunction_le_norm_dbarFunction_of_delFunction_eq_zero ha 1
-  have haη := hηk a ha₀ ha₁ hd
+  have haη := hηk a ha₀ ha₁ ha
   exact ⟨haη, fun b hb ↦ hcBk a b haη hb, hAk a haη ha₁ hd, hDk a haη ha₁ hd⟩
 
 end RescaledUnitaryCharts

@@ -38,7 +38,10 @@ with Tau Ceti's `TauCeti.norm_fderiv_fderiv` and Mathlib's
 `norm_iteratedFDeriv_eq_norm_iteratedDeriv`, becomes
 `‖D²(φ ∘ f)(x)‖ ≤ ‖φ''(f x)‖ ‖Df(x)‖² + ‖φ'(f x)‖ ‖D²f(x)‖`
 (`SymplecticGeometry.norm_fderiv_fderiv_scalar_comp_le`), the norm form of Tau Ceti's
-`TauCeti.fderiv_fderiv_scalar_comp_apply`.
+`TauCeti.fderiv_fderiv_scalar_comp_apply`. Hence, if `‖φ'(f x)‖ ≤ a` and `‖φ''(f x)‖ ≤ b`,
+the first and second derivatives of `φ ∘ f` have norm at most
+`a ‖D²f(x)‖ + b ‖Df(x)‖² + a ‖Df(x)‖`
+(`SymplecticGeometry.max_norm_fderiv_fderiv_norm_fderiv_scalar_comp_le`).
 
 If `g` is a left inverse of `h` near `x`, and `T` has the same value and derivative as
 `h` at `x`, then `g ∘ T` has derivative the identity at `x`
@@ -140,6 +143,30 @@ theorem norm_fderiv_fderiv_scalar_comp_le (hφ : ContDiffAt 𝕜 2 φ (f x))
   rw [← norm_iteratedFDeriv_eq_norm_iteratedDeriv, ← TauCeti.norm_fderiv_fderiv,
     norm_deriv_eq_norm_fderiv]
   exact norm_fderiv_fderiv_comp_le hφ hf
+
+/-- **The first two derivatives of a composite with a function of one variable, together.** Let
+`φ` of one variable be `C²` at `f x` and `f : E → 𝕜` be `C²` at `x`. If `‖φ'(f x)‖ ≤ a` and
+`‖φ''(f x)‖ ≤ b`, then the first and second derivatives of `φ ∘ f` at `x` both have norm at
+most `a ‖D²f(x)‖ + b ‖Df(x)‖² + a ‖Df(x)‖`. -/
+theorem max_norm_fderiv_fderiv_norm_fderiv_scalar_comp_le (hφ : ContDiffAt 𝕜 2 φ (f x))
+    (hf : ContDiffAt 𝕜 2 f x) {a b : ℝ} (h₁ : ‖deriv φ (f x)‖ ≤ a)
+    (h₂ : ‖iteratedDeriv 2 φ (f x)‖ ≤ b) :
+    max ‖fderiv 𝕜 (fderiv 𝕜 (φ ∘ f)) x‖ ‖fderiv 𝕜 (φ ∘ f) x‖ ≤
+      a * ‖fderiv 𝕜 (fderiv 𝕜 f) x‖ + b * ‖fderiv 𝕜 f x‖ ^ 2 + a * ‖fderiv 𝕜 f x‖ := by
+  have ha : 0 ≤ a := (norm_nonneg _).trans h₁
+  have hb : 0 ≤ b := (norm_nonneg _).trans h₂
+  have hD := norm_fderiv_scalar_comp (hφ.differentiableAt (by norm_num))
+    (hf.differentiableAt (by norm_num))
+  have hD2 := norm_fderiv_fderiv_scalar_comp_le hφ hf
+  have h1 : ‖deriv φ (f x)‖ * ‖fderiv 𝕜 f x‖ ≤ a * ‖fderiv 𝕜 f x‖ := by gcongr
+  have h2 : ‖deriv φ (f x)‖ * ‖fderiv 𝕜 (fderiv 𝕜 f) x‖ ≤ a * ‖fderiv 𝕜 (fderiv 𝕜 f) x‖ := by
+    gcongr
+  have h3 : ‖iteratedDeriv 2 φ (f x)‖ * ‖fderiv 𝕜 f x‖ ^ 2 ≤ b * ‖fderiv 𝕜 f x‖ ^ 2 := by
+    gcongr
+  have h4 : 0 ≤ b * ‖fderiv 𝕜 f x‖ ^ 2 := by positivity
+  have h5 : 0 ≤ a * ‖fderiv 𝕜 f x‖ := by positivity
+  have h6 : 0 ≤ a * ‖fderiv 𝕜 (fderiv 𝕜 f) x‖ := by positivity
+  exact max_le (by linarith) (by linarith)
 
 /-- Let `g : F → E` be a left inverse of `h : E → F` near `x`, differentiable at `h x`, and let
 `T : E → F` have the same value and the same derivative as `h` at `x`, with `h` and `T`

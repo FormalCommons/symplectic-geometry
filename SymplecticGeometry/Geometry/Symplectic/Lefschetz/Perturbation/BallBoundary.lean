@@ -24,6 +24,9 @@ pencil quotients at `(D.chart k x).symm z`, for any almost complex structure.
 
 ## Main results
 
+* `SymplecticGeometry.RescaledUnitaryCharts.chart_symm_notMem_image_ball_of_le_norm`: for
+  `r ≤ ‖w‖ < ρ₀ * √k`, the point `(D.chart k x).symm w` is not in the image of the ball of
+  radius `r`.
 * `SymplecticGeometry.RescaledUnitaryCharts.fderiv_quotientReading_eq_of_le_norm`: the
   derivatives at `z` of the readings of the two pencil quotients agree.
 * `SymplecticGeometry.RescaledUnitaryCharts.dbarFunction_pencilQuotient_eq_of_le_norm` and
@@ -68,20 +71,17 @@ section BallBoundary
 
 variable {k : ℕ} {x : M} {r : ℝ} {s s' : Π y, PowerBundle P k y × PowerBundle P k y}
 
-/-- If two pairs agree off the image of the ball of radius `r` in the chart at `x`, their values
-agree at `(D.chart k x).symm w` for every `w` of the ball of radius `ρ₀ * √k` outside the ball of
-radius `r`. -/
-private theorem apply_chart_symm_eq_of_le_norm (hk : k₀ ≤ k)
-    (hs : ∀ y ∉ (D.chart k x).symm '' ball 0 r, s' y = s y) {w : StdSpace ι}
+omit [∀ x, MulAction Circleᵐᵒᵖ (P x)] [PrincipalBundle Circle P] in
+/-- For `r ≤ ‖w‖ < ρ₀ * √k`, the point `(D.chart k x).symm w` does not lie in the image under
+`(D.chart k x).symm` of the ball of radius `r`. -/
+theorem chart_symm_notMem_image_ball_of_le_norm (hk : k₀ ≤ k) (x : M) {w : StdSpace ι}
     (hrw : r ≤ ‖w‖) (hw : ‖w‖ < ρ₀ * √k) :
-    s' ((D.chart k x).symm w) = s ((D.chart k x).symm w) := by
-  refine hs _ fun ⟨w', hw', he⟩ ↦ ?_
-  have hsub := D.ball_subset_target_of_le hk x (hrw.trans hw.le)
-  have hwt : w ∈ (D.chart k x).target :=
-    D.ball_subset_target hk x (mem_ball_zero_iff.2 hw)
-  have : w' = w := (D.chart k x).symm.injOn (by simpa using hsub hw') (by simpa using hwt) he
-  rw [this, mem_ball_zero_iff] at hw'
-  exact hw'.not_ge hrw
+    (D.chart k x).symm w ∉ (D.chart k x).symm '' ball 0 r := by
+  rw [(D.chart k x).symm.injOn.mem_image_iff
+      (by simpa using D.ball_subset_target_of_le hk x (hrw.trans hw.le))
+      (by simpa using D.ball_subset_target hk x (mem_ball_zero_iff.2 hw)),
+    mem_ball_zero_iff, not_lt]
+  exact hrw
 
 variable (hk : k₀ ≤ k) (hs : ∀ y ∉ (D.chart k x).symm '' ball 0 r, s' y = s y)
   {z : StdSpace ι} (hrz : r ≤ ‖z‖) (hz : ‖z‖ < ρ₀ * √k)
@@ -103,9 +103,10 @@ theorem fderiv_quotientReading_eq_of_le_norm :
   -- Near `z` and outside the ball of radius `r`, the two readings agree.
   have heq : ∀ w : StdSpace ι, r ≤ ‖w‖ → ‖w‖ < ρ₀ * √k →
       D.quotientReading k x s' w = D.quotientReading k x s w := fun w hrw hw ↦ by
-    simp only [quotientReading_def, reading_def, D.apply_chart_symm_eq_of_le_norm hk hs hrw hw]
+    simp only [quotientReading_def, reading_def,
+      hs _ (D.chart_symm_notMem_image_ball_of_le_norm hk x hrw hw)]
   have hne' : D.reading k x (fun y ↦ (s' y).1) z ≠ 0 := by
-    rw [reading_def, D.apply_chart_symm_eq_of_le_norm hk hs hrz hz]
+    rw [reading_def, hs _ (D.chart_symm_notMem_image_ball_of_le_norm hk x hrz hz)]
     rwa [reading_def] at hne
   have hzs : z ∈ (ball (0 : StdSpace ι) r)ᶜ := by
     rwa [Set.mem_compl_iff, mem_ball_zero_iff, not_lt]
