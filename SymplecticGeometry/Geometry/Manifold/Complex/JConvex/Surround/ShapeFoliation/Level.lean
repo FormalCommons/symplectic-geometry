@@ -27,9 +27,10 @@ its form for families of curves `r = ρ ℓ R` over `R`.
 
 * `SymplecticGeometry.IsLeviPosShapeLevelAt φ q`: at every point `p` over `q` of the shape
   map, the Levi form of `φ ∘ shape` is positive on the nonzero complex tangencies of its level
-  through `p`. It depends only on the germ of `φ` at `q`
-  (`SymplecticGeometry.IsLeviPosShapeLevelAt.congr_of_eventuallyEq`). The level functions
-  below have this property at the points they control.
+  through `p`. It depends only on the germ of `φ` at `q` within the closed quadrant, where the
+  shape map takes its values
+  (`SymplecticGeometry.IsLeviPosShapeLevelAt.congr_of_eventuallyEq_nhdsWithin`). The level
+  functions below have this property at the points they control.
 * `SymplecticGeometry.exists_contDiff_shapeLevel`: there is `φ : ℝ × ℝ → ℝ`, equal to `-ℓ` at
   `(χ ℓ r ², r ²)` and smooth there, with `∂φ/∂s < 0` and `∂φ/∂t > 0`, such that the Levi form
   of `φ ∘ shape` is positive on the nonzero complex tangencies of its levels at every point over
@@ -117,13 +118,19 @@ theorem isLeviPosShapeLevelAt_iff {φ : ℝ × ℝ → ℝ} {q : ℝ × ℝ} :
         shape p = q → IsLeviPosLevelAt (φ ∘ shape) p :=
   Iff.rfl
 
+/-- Levi positivity of the levels over `q` passes to a function that agrees with `φ` near `q`
+on the closed quadrant `Ici 0 ×ˢ Ici 0`, where the shape coordinates take their values. -/
+theorem IsLeviPosShapeLevelAt.congr_of_eventuallyEq_nhdsWithin {H φ : ℝ × ℝ → ℝ} {q : ℝ × ℝ}
+    (hφ : IsLeviPosShapeLevelAt φ q) (h : H =ᶠ[𝓝[Ici 0 ×ˢ Ici 0] q] φ) :
+    IsLeviPosShapeLevelAt H q := by
+  rw [isLeviPosShapeLevelAt_iff] at hφ ⊢
+  rintro k m p rfl
+  exact (hφ p rfl).congr_of_eventuallyEq ((tendsto_shape_nhdsWithin p).eventually h)
+
 /-- Levi positivity of the levels over `q` passes to a function that agrees with `φ` near `q`. -/
 theorem IsLeviPosShapeLevelAt.congr_of_eventuallyEq {H φ : ℝ × ℝ → ℝ} {q : ℝ × ℝ}
-    (hφ : IsLeviPosShapeLevelAt φ q) (h : H =ᶠ[𝓝 q] φ) : IsLeviPosShapeLevelAt H q := by
-  rw [isLeviPosShapeLevelAt_iff] at hφ ⊢
-  intro k m p hp
-  have ht : Tendsto shape (𝓝 p) (𝓝 q) := hp ▸ (contDiff_shape (n := 0)).continuous.tendsto p
-  exact (hφ p hp).congr_of_eventuallyEq (ht.eventually h)
+    (hφ : IsLeviPosShapeLevelAt φ q) (h : H =ᶠ[𝓝 q] φ) : IsLeviPosShapeLevelAt H q :=
+  hφ.congr_of_eventuallyEq_nhdsWithin (h.filter_mono nhdsWithin_le_nhds)
 
 variable {χ : ℝ → ℝ → ℝ} {ℓ₀ ℓ₁ r₁ r₂ : ℝ}
 
