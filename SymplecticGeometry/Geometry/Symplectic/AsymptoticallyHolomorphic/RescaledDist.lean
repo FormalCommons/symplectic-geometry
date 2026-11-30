@@ -14,7 +14,7 @@ import TauCeti.Geometry.Manifold.Riemannian.Distance
 
 On a manifold `M` with a Riemannian metric `g`, the estimates for the `k`-th powers of a line
 bundle are stated in the distance `d_k = √(2π k) · d_g`, in which the rescaled unitary charts of
-`RescaledChart.lean` are close to isometries. This file names it, as an extended distance
+`RescaledChart/Unitary.lean` are close to isometries. This file names it, as an extended distance
 `SymplecticGeometry.rescaledEDist I k x y` and as a real number
 `SymplecticGeometry.rescaledDist I k x y`.
 
