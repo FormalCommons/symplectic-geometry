@@ -2661,7 +2661,7 @@ complete target and a function on the whole half-space.
   relation to $\omega_0$ through the radial projection, and the form
   $\omega_{\mathrm{FS}}$, carried over from Tau Ceti's
   `TauCeti.ComplexProjectiveSpace.fubiniStudyForm` by
-  `TauCeti.ComplexProjectiveSpace.diffeomorphProjectivization`), `Kahler.lean` (closedness, nondegeneracy, the local potentials
+  `TauCeti.ComplexProjectiveSpace.realDiffeomorphProjectivization`), `Kahler.lean` (closedness, nondegeneracy, the local potentials
   on the affine charts, compatibility with `ofComplexManifold`, `IsKahler`,
   invariance under $\mathrm U(n+1)$, and with *Complex submanifolds* the
   Kähler structure of every complex submanifold), `Normalization.lean` (the

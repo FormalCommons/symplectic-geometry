@@ -120,7 +120,7 @@ This part adds them.
   quotient, enters only to carry Tau Ceti's form over: the inverse of
   `complexToRealEuclideanIsometry`, restricted by `unitSphereEquiv`,
   identifies the two spheres, and Tau Ceti's
-  `ComplexProjectiveSpace.diffeomorphProjectivization` identifies the
+  `ComplexProjectiveSpace.realDiffeomorphProjectivization` identifies the
   quotient with `ℙ ℂ (Fin (n + 1) → ℂ)`.
 
 ### The route
@@ -147,7 +147,7 @@ the form on $\mathbb CP^n$ is carried over from Tau Ceti's.
    that Tau Ceti's `ComplexProjectiveSpace.fubiniStudyForm n` pulls back to,
    up to the factor $\pi^{-1}$. So `fubiniStudyForm n` is defined as
    `Real.pi •` the pull-back of Tau Ceti's form along the inverse of
-   `ComplexProjectiveSpace.diffeomorphProjectivization n`, and the Hopf map
+   `ComplexProjectiveSpace.realDiffeomorphProjectivization n`, and the Hopf map
    is Tau Ceti's Hopf projection read through these identifications. Its
    pull-back along the sphere Hopf map is $\sigma$, by Tau Ceti's
    `mpullback_mk_fubiniStudyForm`, and it is symplectic by Tau Ceti's
@@ -450,7 +450,7 @@ $\omega_0=$ `stdComplexPiSymplecticForm (Fin (n + 1))`:
 - `fubiniStudyForm n : TauCeti.SmoothTwoForm 𝓘(ℝ, Fin n → ℂ) (ℙ ℂ (Fin (n + 1) → ℂ))`,
   `Real.pi •` the pull-back of Tau Ceti's
   `TauCeti.ComplexProjectiveSpace.fubiniStudyForm n` along the inverse of the
-  diffeomorphism `TauCeti.ComplexProjectiveSpace.diffeomorphProjectivization n`, with
+  diffeomorphism `TauCeti.ComplexProjectiveSpace.realDiffeomorphProjectivization n`, with
   `mpullback_sphereHopf_fubiniStudyForm`, `isSymplectic_fubiniStudyForm`,
   `mpullback_mkNonzero_fubiniStudyForm : mpullback (mkNonzero ℂ n) _
   (fubiniStudyForm n) = fubiniStudyLift n`,
@@ -494,7 +494,7 @@ Mathlib's `LinearAlgebra/Matrix/ToLin.lean`, where `Matrix.toLin'` lives.
   (Matrix.UnitaryGroup.toLinearEquiv U) ∞` (part 4, first sentence).
 - `compatible_fubiniStudyForm : (fubiniStudyForm n).Compatible J_P`, from
   Tau Ceti's `ComplexProjectiveSpace.compatible_fubiniStudyForm`, pulled back
-  along the holomorphic `(diffeomorphProjectivization n).symm`.
+  along the holomorphic `(realDiffeomorphProjectivization n).symm`.
 - `isKahler_fubiniStudyForm : (fubiniStudyForm n).IsKahler J_P`, with
   `nijenhuis_ofComplexManifold` (part 3, first two sentences).
 - `mpullback_affineChart_symm_fubiniStudyForm (j : Fin (n + 1))`: along the
