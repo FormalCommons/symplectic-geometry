@@ -12,6 +12,7 @@ public import TauCeti.Geometry.Symplectic.Manifold.Prod
 public import Mathlib.Analysis.CStarAlgebra.Classes
 public import SymplecticGeometry.Geometry.Manifold.SmoothEmbedding.NormalSpace.CompDiffeomorphOfBoundaryless
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Pullback.Smooth
+import SymplecticGeometry.Geometry.Manifold.SmoothEmbedding.Basic
 import SymplecticGeometry.Geometry.Symplectic.Neighborhood.Symplectic
 import SymplecticGeometry.Geometry.Symplectic.Manifold.Prod
 import TauCeti.Geometry.Symplectic.Lagrangian.Embedding.Symplectic.Basic
@@ -154,12 +155,11 @@ variable {EQ HQ E H M : Type*}
 variable (J Q) in
 /-- The zero slice `q ↦ (q, 0)` of `Q × ℂ`, as a smooth embedding. -/
 def zeroSlice : SmoothEmbedding J (J.prod 𝓘(ℝ, ℂ)) ∞ Q (Q × ℂ) :=
-  .ofIsSmoothEmbedding (fun q ↦ (q, 0))
-    (isSmoothEmbedding_prodMkLeft_of_extChartAt_eq_zero (by simp))
+  SmoothEmbedding.prodMkLeft J Q ∞ (c := (0 : ℂ)) (by simp)
 
 @[simp]
-theorem zeroSlice_apply (q : Q) : zeroSlice J Q q = (q, 0) :=
-  SmoothEmbedding.ofIsSmoothEmbedding_apply _ _ q
+theorem zeroSlice_apply (q : Q) : zeroSlice J Q q = (q, 0) := by
+  rw [zeroSlice, SmoothEmbedding.prodMkLeft_apply]
 
 theorem coe_zeroSlice : ⇑(zeroSlice J Q) = fun q ↦ (q, 0) :=
   funext zeroSlice_apply
