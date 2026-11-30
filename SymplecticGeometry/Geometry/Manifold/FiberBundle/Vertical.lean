@@ -68,7 +68,7 @@ spaces, the two isomorphisms agree
 (`TauCeti.MapFiber.Atlas.coe_mfderivFiberInclusionMapEquiv_trivAt_productAtlas_apply`). The
 smoothness proofs follow that in `TauCeti.MapFiber.Atlas.map_realFirstChernClass_vertical`: a map
 into a pull-back of a distribution is smooth when its lift to the tangent bundle is
-(`TauCeti.IsContMDiffDistribution.contMDiffAt_totalSpace_mk`).
+(`TauCeti.IsContMDiffDistribution.contMDiff_pullback_totalSpace_mk`).
 
 ## References
 

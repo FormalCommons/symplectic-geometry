@@ -137,9 +137,9 @@ smooth map from the total space of `ŝ^⊥` to the pull-back of the vertical bun
 (`SymplecticGeometry.contMDiff_flatUnitSOrthogonalVerticalEquiv`). The proof follows that of
 `SymplecticGeometry.contMDiff_mfderivProdMkKerEquiv` (`FiberBundle/Vertical.lean`): into the
 vertical bundle it is enough to have a smooth map into the tangent bundle
-(`TauCeti.IsContMDiffDistribution.contMDiffAt_totalSpace_mk`); into the tangent bundle of the unit
-vectors, a smooth embedding of the total space, it is enough that the composite with the tangent
-map of the inclusion is smooth
+(`TauCeti.IsContMDiffDistribution.contMDiff_pullback_totalSpace_mk`); into the tangent bundle of
+the unit vectors, a smooth embedding of the total space, it is enough that the composite with the
+tangent map of the inclusion is smooth
 (`Manifold.IsSmoothEmbedding.contMDiff_iff_tangentMap_comp`); and that composite is the vertical
 lift of `(ŝ, w)`, smooth by `Bundle.contMDiff_mfderiv_totalSpaceMk`. So
 `SymplecticGeometry.verticalChernNumber_eq_symplecticChernNumber_pushforward_symm` applies to
