@@ -75,7 +75,11 @@ of Cieliebak and Eliashberg's Theorem 4.2 (i)–(iii) for the standard complex s
 * `SymplecticGeometry.modelHandleShapeHypersurface`: the hypersurface `Σ''` itself in the shape
   coordinates, the same data with equalities in place of the inequalities, with
   `SymplecticGeometry.mem_modelHandleShapeHypersurface`; it lies in the closed outside
-  (`SymplecticGeometry.modelHandleShapeHypersurface_subset_modelHandleShapeExterior`).
+  (`SymplecticGeometry.modelHandleShapeHypersurface_subset_modelHandleShapeExterior`). Near
+  the cylinder of a leaf constant on `[0, 1]`, the part `s ≤ 1` of the cylinder lies on `Σ''`
+  (`SymplecticGeometry.mem_modelHandleShapeHypersurface_of_snd_eq`) and the inside off its closed
+  outside (`SymplecticGeometry.notMem_modelHandleShapeExterior_of_snd_lt`); for a positive leaf,
+  `t > 0` on `Σ''` (`SymplecticGeometry.snd_pos_of_mem_modelHandleShapeHypersurface`).
 * `SymplecticGeometry.modelHandleExterior`: the preimage `Ωext` of the closed outside under
   `shape`, with `SymplecticGeometry.mem_modelHandleExterior` and
   `SymplecticGeometry.isClosed_modelHandleExterior`.
@@ -664,6 +668,39 @@ theorem modelHandleShapeHypersurface_subset_modelHandleShapeExterior {ρ₁ G : 
   rintro q (⟨h, h'⟩ | ⟨h, h'⟩)
   · exact Or.inl ⟨h, h'.le⟩
   · exact Or.inr ⟨h, h'.le⟩
+
+/-- If the leaf `ρ₁` is nonnegative at `0` and constant on `[0, 1]`, and `ρ₁ 0 ² ≤ t₁`, then
+the points `(s, t)` with `s ≤ 1` on the cylinder `t = ρ₁ 0 ²` lie on `Σ''`. -/
+theorem mem_modelHandleShapeHypersurface_of_snd_eq {ρ₁ G : ℝ → ℝ} {t₁ : ℝ} {q : ℝ × ℝ}
+    (hρ₀ : 0 ≤ ρ₁ 0) (hconst : ∀ R ∈ Icc 0 1, ρ₁ R = ρ₁ 0) (ht₁ : ρ₁ 0 ^ 2 ≤ t₁)
+    (hq₁ : q.1 ≤ 1) (hq₂ : q.2 = ρ₁ 0 ^ 2) : q ∈ modelHandleShapeHypersurface ρ₁ t₁ G := by
+  rw [mem_modelHandleShapeHypersurface, hq₂,
+    hconst _ ⟨Real.sqrt_nonneg _, (Real.sqrt_le_sqrt hq₁).trans_eq Real.sqrt_one⟩,
+    Real.sqrt_sq hρ₀]
+  exact Or.inl ⟨ht₁, rfl⟩
+
+/-- If the leaf `ρ₁` is nonnegative at `0` and constant on `[0, 1]`, and `ρ₁ 0 ² ≤ t₁`, then
+the points `(s, t)` with `s ≤ 1` inside the cylinder, `0 ≤ t < ρ₁ 0 ²`, lie off the closed
+outside of `Σ''`. -/
+theorem notMem_modelHandleShapeExterior_of_snd_lt {ρ₁ G : ℝ → ℝ} {t₁ : ℝ} {q : ℝ × ℝ}
+    (hρ₀ : 0 ≤ ρ₁ 0) (hconst : ∀ R ∈ Icc 0 1, ρ₁ R = ρ₁ 0) (ht₁ : ρ₁ 0 ^ 2 ≤ t₁)
+    (hq₁ : q.1 ≤ 1) (hq₂ : 0 ≤ q.2) (hq₂' : q.2 < ρ₁ 0 ^ 2) :
+    q ∉ modelHandleShapeExterior ρ₁ t₁ G := by
+  rw [mem_modelHandleShapeExterior,
+    hconst _ ⟨Real.sqrt_nonneg _, (Real.sqrt_le_sqrt hq₁).trans_eq Real.sqrt_one⟩]
+  have : √q.2 < ρ₁ 0 := by
+    rw [← Real.sqrt_sq hρ₀]
+    exact Real.sqrt_lt_sqrt hq₂ hq₂'
+  rintro (⟨-, h⟩ | ⟨h, -⟩) <;> linarith
+
+/-- If the leaf `ρ₁` is positive on `[0, ∞)` and `0 < t₁`, then `0 < t` on `Σ''`. -/
+theorem snd_pos_of_mem_modelHandleShapeHypersurface {ρ₁ G : ℝ → ℝ} {t₁ : ℝ} {q : ℝ × ℝ}
+    (hρ : ∀ R, 0 ≤ R → 0 < ρ₁ R) (ht₁ : 0 < t₁)
+    (hq : q ∈ modelHandleShapeHypersurface ρ₁ t₁ G) : 0 < q.2 := by
+  rw [mem_modelHandleShapeHypersurface] at hq
+  rcases hq with ⟨-, h⟩ | ⟨h, -⟩
+  · exact Real.sqrt_pos.1 (h ▸ hρ _ (Real.sqrt_nonneg _))
+  · linarith
 
 /-- The closed outside `Ωext` of the hypersurface `Σ''` of the model handle, for a leaf `ρ₁`, a
 height `t₁` and a function `G`: the points `p` whose shape coordinates lie in

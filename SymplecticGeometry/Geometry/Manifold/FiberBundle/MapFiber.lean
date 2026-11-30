@@ -74,6 +74,13 @@ which is smooth with onto derivative.
 * `Bundle.Trivialization.contMDiffOn_snd` and `Bundle.Trivialization.contMDiff_snd_subtypeVal`:
   the fibre coordinate of a trivialization that is smooth on its source is smooth on the source
   and on every open set inside it.
+* `Bundle.Trivialization.contMDiffOn_snd_comp_symm`: for a `C^n` map `Φ` over the base, the map
+  `(b, v) ↦ (e₁ (Φ (e⁻¹ (b, v)))).2` is `C^n` on `(e.baseSet ∩ e₁.baseSet) × F`; for `Φ` the
+  identity this is `Bundle.Trivialization.contMDiffOn_coordChange_uncurry`, the joint smoothness
+  of coordinate changes.
+* `Bundle.Trivialization.coordChangeDiffeomorph_trans` and
+  `Bundle.Trivialization.coordChangeDiffeomorph_self`: coordinate changes compose, and the one
+  from a trivialization to itself is the identity.
 * `Bundle.Trivialization.mfderiv_proj_apply` and
   `Bundle.Trivialization.mfderiv_fiberInclusionMap_apply`: the derivative of `proj` is the first
   coordinate of the derivative of `e`, and the derivative of a fibre inclusion is that of the
@@ -485,19 +492,40 @@ theorem contMDiff_coordChange
   exact h.congr fun v ↦ by
     rw [comp_apply, fiberInclusionMap_apply, comp_apply, ← e.mk_coordChange e' hb hb' v]
 
+section sndCompSymm
+
+variable {EM' : Type*} [NormedAddCommGroup EM'] [NormedSpace 𝕜 EM'] {HM' : Type*}
+  [TopologicalSpace HM'] {IM' : ModelWithCorners 𝕜 EM' HM'} {M' : Type*} [TopologicalSpace M']
+  [ChartedSpace HM' M'] {proj' : M' → B} (e₁ : Trivialization F proj')
+
+/-- **Joint smoothness of the fibre maps.** For a `C^n` map `Φ : M → M'` with
+`proj' ∘ Φ = proj`, the fibre maps of `Φ` read through `e` and `e₁`, taken together as the map
+`(b, v) ↦ (e₁ (Φ (e⁻¹ (b, v)))).2`, are `C^n` on `(e.baseSet ∩ e₁.baseSet) × F` when the inverse
+of `e` is `C^n` on its target and `e₁` is `C^n` on its source. -/
+theorem contMDiffOn_snd_comp_symm
+    (he : ContMDiffOn (IB.prod IF) IM n e.toOpenPartialHomeomorph.symm e.target)
+    (he₁ : ContMDiffOn IM' (IB.prod IF) n e₁ e₁.source) {Φ : M → M'}
+    (hΦ : ContMDiff IM IM' n Φ) (h : ∀ p, proj' (Φ p) = proj p) :
+    ContMDiffOn (IB.prod IF) IF n (fun q : B × F ↦ (e₁ (Φ (e.toOpenPartialHomeomorph.symm q))).2)
+      ((e.baseSet ∩ e₁.baseSet) ×ˢ univ) := by
+  have hs : (e.baseSet ∩ e₁.baseSet) ×ˢ univ ⊆ e.target := fun q hq ↦ e.mem_target.2 hq.1.1
+  refine (e₁.contMDiffOn_snd he₁).comp (hΦ.comp_contMDiffOn (he.mono hs)) fun q hq ↦ ?_
+  rw [mem_preimage, e₁.mem_source, h, e.proj_symm_apply (hs hq)]
+  exact hq.1.2
+
+end sndCompSymm
+
 /-- The coordinate change `(b, v) ↦ e.coordChange e' b v` from `e` to `e'` is `C^n` jointly in
 the base point and the fibre point over `(e.baseSet ∩ e'.baseSet) × F`, when the inverse of `e` is
-`C^n` on its target and `e'` is `C^n` on its source. -/
+`C^n` on its target and `e'` is `C^n` on its source. This is
+`Bundle.Trivialization.contMDiffOn_snd_comp_symm` for the identity of `M`. -/
 theorem contMDiffOn_coordChange_uncurry
     (he : ContMDiffOn (IB.prod IF) IM n e.toOpenPartialHomeomorph.symm e.target)
     (he' : ContMDiffOn IM (IB.prod IF) n e' e'.source) :
     ContMDiffOn (IB.prod IF) IF n (fun q : B × F ↦ e.coordChange e' q.1 q.2)
-      ((e.baseSet ∩ e'.baseSet) ×ˢ univ) := by
-  have hs : (e.baseSet ∩ e'.baseSet) ×ˢ univ ⊆ e.target := fun q hq ↦ e.mem_target.2 hq.1.1
-  refine ((e'.contMDiffOn_snd he').comp (he.mono hs) fun q hq ↦ ?_).congr fun q hq ↦ ?_
-  · rw [mem_preimage, e'.mem_source, e.proj_symm_apply (e.mem_target.2 hq.1.1)]
-    exact hq.1.2
-  · rw [comp_apply, ← e.mk_coordChange e' hq.1.1 hq.1.2]
+      ((e.baseSet ∩ e'.baseSet) ×ˢ univ) :=
+  (e.contMDiffOn_snd_comp_symm e' he he' contMDiff_id fun _ ↦ rfl).congr fun _ hq ↦
+    by rw [id_eq, ← e.mk_coordChange e' hq.1.1 hq.1.2]
 
 /-- The coordinate change from `e` to `e'` over a point `b` of both base sets, as a `C^n`
 diffeomorphism of the model fibre, when both trivializations are `C^n` with `C^n` inverses.
@@ -520,6 +548,25 @@ theorem coe_coordChangeDiffeomorph :
 theorem coordChangeDiffeomorph_symm :
     (e.coordChangeDiffeomorph e' he he' hb hb').symm = e'.coordChangeDiffeomorph e he' he hb' hb :=
   Diffeomorph.ext fun _ ↦ (rfl)
+
+/-- The coordinate change from a trivialization to itself is the identity: the diffeomorphism
+form of Mathlib's `Bundle.Trivialization.coordChange_same`. -/
+@[simp]
+theorem coordChangeDiffeomorph_self :
+    e.coordChangeDiffeomorph e he he hb hb = Diffeomorph.refl IF F n :=
+  Diffeomorph.ext fun v ↦ by
+    rw [coe_coordChangeDiffeomorph, e.coordChange_same_apply hb, Diffeomorph.coe_refl, id_eq]
+
+/-- The coordinate change from `e` to `e'` followed by the one from `e'` to `e''` is the
+coordinate change from `e` to `e''`: the diffeomorphism form of Mathlib's
+`Bundle.Trivialization.coordChange_coordChange`. -/
+@[simp]
+theorem coordChangeDiffeomorph_trans {e'' : Trivialization F proj}
+    (he'' : e''.IsContMDiff n IB IF IM) (hb'' : b ∈ e''.baseSet) :
+    (e.coordChangeDiffeomorph e' he he' hb hb').trans
+        (e'.coordChangeDiffeomorph e'' he' he'' hb' hb'') =
+      e.coordChangeDiffeomorph e'' he he'' hb hb'' :=
+  Diffeomorph.ext fun v ↦ by simp [e.coordChange_coordChange e' e'' hb hb']
 
 /-! ### Fibres as manifolds -/
 
