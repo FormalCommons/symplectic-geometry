@@ -231,35 +231,6 @@ theorem le_pairTransversalityQuantity_iff [FiniteDimensional ℝ E] {k : ℕ} (h
 
 end PairTransversalityQuantity
 
-/-! ### The coordinates of a pair in a frame -/
-
-namespace PowerBundle
-
-variable {B : Type*} [TopologicalSpace B] {P : B → Type*} [TopologicalSpace (TotalSpace Circle P)]
-  [∀ b, TopologicalSpace (P b)] [FiberBundle Circle P] [∀ b, MulAction Circleᵐᵒᵖ (P b)]
-  [PrincipalBundle Circle P] {k : ℤ}
-
-/-- The coordinates of a pair of vectors of the fibre of `PowerBundle P k` at `b` in the unitary
-frame `[p, 1]`: the real linear isometry onto `ℂ × ℂ`, both with the norm of the larger
-component, that applies `SymplecticGeometry.PowerBundle.frameEquiv p` to each component. -/
-noncomputable def pairFrameEquiv {b : B} (p : P b) :
-    PowerBundle P k b × PowerBundle P k b ≃ₗᵢ[ℝ] ℂ × ℂ where
-  toLinearEquiv := ((frameEquiv p).toLinearEquiv.restrictScalars ℝ).prodCongr
-    ((frameEquiv p).toLinearEquiv.restrictScalars ℝ)
-  norm_map' w := by simp [Prod.norm_def]
-
-@[simp]
-theorem pairFrameEquiv_apply {b : B} (p : P b) (w : PowerBundle P k b × PowerBundle P k b) :
-    pairFrameEquiv p w = (frameEquiv p w.1, frameEquiv p w.2) :=
-  (rfl)
-
-@[simp]
-theorem pairFrameEquiv_symm_apply {b : B} (p : P b) (w : ℂ × ℂ) :
-    (pairFrameEquiv (k := k) p).symm w = ((frameEquiv p).symm w.1, (frameEquiv p).symm w.2) :=
-  (rfl)
-
-end PowerBundle
-
 namespace RescaledUnitaryCharts
 
 variable {E H M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [TopologicalSpace H]
