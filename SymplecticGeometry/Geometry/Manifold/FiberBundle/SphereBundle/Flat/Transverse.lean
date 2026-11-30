@@ -44,7 +44,7 @@ so `flatLiftS × g = flatLiftS × flatLiftT` pointwise. At a zero `w`
 of `g`, the derivative of `flatLiftS × g` is the cross product with `flatLiftS w` after the
 derivative of `g` (Tau Ceti's `mvfderiv_eq_comp_of_eventuallyEq_clm_apply`); so if the derivative
 of `s × t` is injective at `w`, so is that of `g`. Through
-`IsQuotientCoveringMap.sectionLinearization_comp_mfderiv`, the linearization of `flatProjT` at
+`IsQuotientCoveringMap.injective_sectionLinearization_iff`, the linearization of `flatProjT` at
 `w²`, read in the flat rank-three bundle, is then injective, and so is that of `flatProjT` itself
 (`TauCeti.HasLocalContMDiffSubbundleFrames.sectionLinearization_coe_of_eq_zero`). Both its source
 and its target have dimension two, so it is onto.
@@ -113,19 +113,10 @@ private theorem surjective_sectionLinearization_flatProjT_npowTorus {w : Circle 
   -- Through the cover, the linearization of `flatProjT` read in the flat bundle is injective.
   have hpd : IsLocalDiffeomorphAt (𝓡 2) (𝓡 2) ∞ (npowTorus 2) w :=
     isLocalDiffeomorph_npowTorus two_ne_zero w
-  have hsurj : Function.Surjective (mfderiv (𝓡 2) (𝓡 2) (npowTorus 2) w) :=
-    (hpd.isInvertible_mfderiv (by simp)).surjective
-  have hamb := congrArg DFunLike.coe <| hp.sectionLinearization_comp_mfderiv kleinFourRep
-    (hpd.mdifferentiableAt (by simp)) (contMDiff_coe_flatProjT.mdifferentiableAt (by simp))
-    (by simp [hw])
-  rw [ContinuousLinearMap.coe_comp, ContinuousLinearMap.coe_comp,
-    ← Trivialization.symm_continuousLinearEquivAt_eq' _
-      (hp.mem_associatedCore_baseSet_self kleinFourRep w)] at hamb
   have hambinj : Function.Injective (sectionLinearization (F := EuclideanSpace ℝ (Fin 3)) (𝓡 2) id
-      (fun x ↦ (flatProjT x : flatVectorBundleCore.Fiber x)) (npowTorus 2 w)) := by
-    refine Function.Injective.of_comp_right ?_ hsurj
-    rw [hamb]
-    exact (ContinuousLinearEquiv.injective _).comp
+      (fun x ↦ (flatProjT x : flatVectorBundleCore.Fiber x)) (npowTorus 2 w)) :=
+    (hp.injective_sectionLinearization_iff kleinFourRep hpd (by simp)
+      (contMDiff_coe_flatProjT.mdifferentiableAt (by simp)) (by simp [hw])).2
       (Function.Injective.of_comp (f := ⇑(c (flatLiftS w))) h)
   -- The linearization of `flatProjT` is then injective, and onto by dimension.
   have hσ := (Trivialization.mdifferentiableAt_section_iff (𝓡 2)
