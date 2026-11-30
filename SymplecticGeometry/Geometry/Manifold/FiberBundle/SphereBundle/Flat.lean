@@ -25,12 +25,12 @@ import Mathlib.Topology.Algebra.Module.FiniteDimensionBilinear
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.Orthogonal
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.ChernNumber.EulerNumber
 import SymplecticGeometry.Topology.VectorBundle.Pullback
+import SymplecticGeometry.Topology.Covering.AssociatedBundle
 import TauCeti.Analysis.Complex.Circle.Basic
 import TauCeti.Analysis.Matrix.EuclideanLin
 import SymplecticGeometry.Topology.Algebra.Module.Equiv.Submodule
 import TauCeti.Topology.VectorBundle.Coordinates
-import SymplecticGeometry.Geometry.Manifold.SmoothEmbedding.TangentBundle
-import SymplecticGeometry.Geometry.Manifold.VectorBundle.TotalSpace.MFDeriv
+import SymplecticGeometry.Geometry.Manifold.FiberBundle.SphereBundle.Vertical
 
 /-!
 # The flat sphere bundle over the torus and its pull-backs
@@ -125,6 +125,19 @@ of `ŝ^⊥` with `w ↦ ŝ × w`
 (`SymplecticGeometry.symplecticChernNumber_eq_chernNumber_flatUnitSOrthogonal`, by
 `SymplecticGeometry.Bundle.symplecticChernNumber_eq_chernNumber`).
 
+## The projection of `t` to `ŝ^⊥` and its zeros
+
+Mathlib's `Submodule.orthogonalProjectionOnto` sends `t` to the section
+`SymplecticGeometry.flatProjT x = t x - ⟪ŝ x, t x⟫ • ŝ x` of `ŝ^⊥`
+(`SymplecticGeometry.coe_flatProjT`), which is smooth (`SymplecticGeometry.contMDiff_flatProjT`).
+It vanishes exactly where `t` is a multiple of `s`
+(`SymplecticGeometry.flatProjT_eq_zero_iff_mem_span`). At `w²` this reads on the equivariant
+functions, since at `w` they all read the fibre through one linear isomorphism
+(`IsQuotientCoveringMap.exists_associatedSectionEquiv_apply_eq`,
+`SymplecticGeometry.flatProjT_npowTorus_eq_zero_iff`), and solving `a • s(w) = t(w)` on
+`Circle × Circle` (`SymplecticGeometry.exists_smul_flatLiftS_eq_flatLiftT_iff`) gives the three
+zeros `(i, i)`, `(-1, -1)` and `(-i, -i)` of the torus (`SymplecticGeometry.flatProjT_eq_zero_iff`).
+
 ## `ŝ^⊥` as the vertical bundle along `ŝ`
 
 At a unit vector `u`, the vertical space of the projection of the unit vectors is isomorphic to
@@ -135,14 +148,10 @@ of the unit vectors are the vertical lifts `mfderiv (TotalSpace.mk x) (ŝ x) w`
 (`SymplecticGeometry.mfderiv_val_flatUnitSOrthogonalVerticalEquiv_apply`). For any smooth
 structure on the vertical bundle given by a proof that it is a smooth distribution, they form a
 smooth map from the total space of `ŝ^⊥` to the pull-back of the vertical bundle along `ŝ`
-(`SymplecticGeometry.contMDiff_flatUnitSOrthogonalVerticalEquiv`). The proof follows that of
-`SymplecticGeometry.contMDiff_mfderivProdMkKerEquiv` (`FiberBundle/Vertical.lean`): into the
-vertical bundle it is enough to have a smooth map into the tangent bundle
-(`TauCeti.IsContMDiffDistribution.contMDiff_pullback_totalSpace_mk`); into the tangent bundle of
-the unit vectors, a smooth embedding of the total space, it is enough that the composite with the
-tangent map of the inclusion is smooth
-(`Manifold.IsSmoothEmbedding.contMDiff_iff_tangentMap_comp`); and that composite is the vertical
-lift of `(ŝ, w)`, smooth by `Bundle.contMDiff_mfderiv_totalSpaceMk`. So
+(`SymplecticGeometry.contMDiff_flatUnitSOrthogonalVerticalEquiv`). This is the case of the unit
+section `ŝ` of the same statement along any smooth unit section
+(`SymplecticGeometry.Bundle.UnitVectors.contMDiff_mfderivProjKerEquiv_symm_orthogonalSpanEquivOfEq`,
+`SphereBundle/Vertical.lean`), since `ŝ^⊥` is by definition the orthogonal complement of `ŝ`. So
 `SymplecticGeometry.verticalChernNumber_eq_or_eq_neg_symplecticChernNumber` reads the vertical
 Chern number along `ŝ` on `ŝ^⊥`, up to sign, with any nondegenerate form, such as
 `SymplecticGeometry.flatUnitSOrthogonalForm`; so the vertical Chern number along `ŝ` is that of
@@ -767,6 +776,134 @@ theorem tames_flatUnitSOrthogonalForm :
 theorem isNondegenerate_flatUnitSOrthogonalForm : flatUnitSOrthogonalForm.IsNondegenerate :=
   tames_flatUnitSOrthogonalForm.isNondegenerate
 
+/-! ### The projection of `t` to `ŝ^⊥` and its zeros -/
+
+/-- `ŝ^⊥` has an orthogonal projection, as the orthogonal complement of a line. -/
+instance (x : torus) : (flatUnitSOrthogonal x).HasOrthogonalProjection := by
+  rw [flatUnitSOrthogonal_def]
+  infer_instance
+
+/-- The section `t - ⟪ŝ, t⟫ ŝ` of `ŝ^⊥`: the orthogonal projection of the section
+`t = flatSectionT` of the flat rank-three bundle to `ŝ^⊥` (`SymplecticGeometry.coe_flatProjT`). -/
+noncomputable def flatProjT (x : torus) : flatUnitSOrthogonal x :=
+  (flatUnitSOrthogonal x).orthogonalProjectionOnto (flatSectionT x)
+
+/-- `flatProjT x` is the orthogonal projection of `t x` to `ŝ^⊥`. -/
+theorem flatProjT_def (x : torus) :
+    flatProjT x = (flatUnitSOrthogonal x).orthogonalProjectionOnto (flatSectionT x) :=
+  (rfl)
+
+/-- In the fibre of the flat rank-three bundle, `flatProjT x` is `t x - ⟪ŝ x, t x⟫ • ŝ x`. -/
+@[simp]
+theorem coe_flatProjT (x : torus) :
+    (flatProjT x : flatVectorBundleCore.Fiber x) =
+      flatSectionT x - ⟪flatUnitS x, flatSectionT x⟫ • flatUnitS x := by
+  rw [flatProjT_def]
+  -- `flatUnitSOrthogonal x` is `(ℝ ∙ ŝ x)ᗮ` (`flatUnitSOrthogonal_def`), which `rw` and `simp`
+  -- cannot rewrite under the instance of its orthogonal projection, so `exact` unfolds it.
+  exact Submodule.coe_orthogonalProjectionOnto_orthogonal_singleton (norm_flatUnitS x) _
+
+/-- The section `flatProjT` of `ŝ^⊥` is smooth. -/
+theorem contMDiff_flatProjT :
+    ContMDiff (𝓡 2) ((𝓡 2).prod 𝓘(ℝ, Fin 2 → ℝ)) ∞
+      fun x ↦ TotalSpace.mk' (Fin 2 → ℝ) x (flatProjT x) := by
+  have h : ContMDiff (𝓡 2) ((𝓡 2).prod 𝓘(ℝ, EuclideanSpace ℝ (Fin 3))) ∞ fun x ↦
+      TotalSpace.mk' (EuclideanSpace ℝ (Fin 3)) x (flatProjT x : flatVectorBundleCore.Fiber x) := by
+    simp_rw [coe_flatProjT]
+    exact contMDiff_flatSectionT.sub_section
+      ((contMDiff_flatUnitS.inner_bundle contMDiff_flatSectionT).smul_section contMDiff_flatUnitS)
+  exact hasLocalContMDiffSubbundleFrames_flatUnitSOrthogonal.contMDiff_totalSpace_mk (b := id)
+    le_rfl h fun x ↦ (flatProjT x).property
+
+/-- `flatProjT` vanishes exactly where `t` is a multiple of `s`. -/
+theorem flatProjT_eq_zero_iff_mem_span (x : torus) :
+    flatProjT x = 0 ↔ flatSectionT x ∈ ℝ ∙ flatSectionS x := by
+  rw [flatProjT_def, Submodule.orthogonalProjectionOnto_eq_zero_iff, flatUnitSOrthogonal_def,
+    Submodule.orthogonal_orthogonal, flatUnitS_def, Submodule.span_singleton_smul_eq
+      (inv_ne_zero (norm_ne_zero_iff.2 (flatSectionS_ne_zero x))).isUnit]
+
+/-- On the cover, `flatProjT` vanishes at `w²` exactly when `flatLiftT w` is a multiple of
+`flatLiftS w`. -/
+theorem flatProjT_npowTorus_eq_zero_iff (w : Circle × Circle) :
+    flatProjT (npowTorus 2 w) = 0 ↔ ∃ a : ℝ, a • flatLiftS w = flatLiftT w := by
+  obtain ⟨L, hL⟩ :=
+    (isQuotientCoveringMap_npowTorus 2).exists_associatedSectionEquiv_apply_eq kleinFourRep w
+  have hS := hL flatSectionS
+  have hT := hL flatSectionT
+  rw [associatedSectionEquiv_flatSectionS] at hS
+  rw [associatedSectionEquiv_flatSectionT] at hT
+  rw [flatProjT_eq_zero_iff_mem_span, Submodule.mem_span_singleton, hS, hT]
+  exact exists_congr fun a ↦ by rw [← map_smul, L.injective.eq_iff]
+
+/-- `flatLiftT w` is a multiple of `flatLiftS w` exactly when `(w₁², w₂²)` is one of `(i, i)`,
+`(-1, -1)` and `(-i, -i)`. -/
+theorem exists_smul_flatLiftS_eq_flatLiftT_iff (w : Circle × Circle) :
+    (∃ a : ℝ, a • flatLiftS w = flatLiftT w) ↔
+      ((w.1 : ℂ) ^ 2, (w.2 : ℂ) ^ 2) = (Complex.I, Complex.I) ∨
+        ((w.1 : ℂ) ^ 2, (w.2 : ℂ) ^ 2) = (-1, -1) ∨
+        ((w.1 : ℂ) ^ 2, (w.2 : ℂ) ^ 2) = (-Complex.I, -Complex.I) := by
+  have n₁ := Circle.re_sq_add_im_sq w.1
+  have n₂ := Circle.re_sq_add_im_sq w.2
+  -- In coordinates, `a • s = t` reads `a Im w₁ = Re w₁`, `a Im w₂ = Re w₂`, `a Re (w₁ w₂) = 0`.
+  have key (a : ℝ) : a • flatLiftS w = flatLiftT w ↔ a * (w.1 : ℂ).im = (w.1 : ℂ).re ∧
+      a * (w.2 : ℂ).im = (w.2 : ℂ).re ∧
+      a * ((w.1 : ℂ).re * (w.2 : ℂ).re - (w.1 : ℂ).im * (w.2 : ℂ).im) = 0 := by
+    rw [flatLiftS_def, flatLiftT_def]
+    refine ⟨fun h ↦ ⟨?_, ?_, ?_⟩, fun ⟨h₁, h₂, h₃⟩ ↦ ?_⟩
+    · simpa using congrArg (· 0) h
+    · simpa using congrArg (· 1) h
+    · simpa [Complex.mul_re] using congrArg (· 2) h
+    · ext i
+      fin_cases i <;> simp [Complex.mul_re, h₁, h₂, h₃]
+  simp only [key, Prod.mk.injEq, Complex.ext_iff, sq, Complex.mul_re, Complex.mul_im,
+    Complex.I_re, Complex.I_im, Complex.neg_re, Complex.neg_im, Complex.one_re, Complex.one_im]
+  generalize (w.1 : ℂ).re = a₁ at *
+  generalize (w.1 : ℂ).im = b₁ at *
+  generalize (w.2 : ℂ).re = a₂ at *
+  generalize (w.2 : ℂ).im = b₂ at *
+  constructor
+  · rintro ⟨c, rfl, rfl, h₃⟩
+    have hb : b₁ * b₂ ≠ 0 := by
+      refine mul_ne_zero (fun h ↦ ?_) fun h ↦ ?_ <;> subst h
+      · norm_num at n₁
+      · norm_num at n₂
+    have hc : b₁ * b₂ * (c * ((c - 1) * (c + 1))) = 0 := by linear_combination h₃
+    rcases mul_eq_zero.1 hc with h | h
+    · exact absurd h hb
+    rcases mul_eq_zero.1 h with rfl | h
+    · right; left
+      exact ⟨⟨by linear_combination -n₁, by ring⟩, by linear_combination -n₂, by ring⟩
+    rcases mul_eq_zero.1 h with h | h
+    · obtain rfl : c = 1 := by linear_combination h
+      left
+      exact ⟨⟨by ring, by linear_combination n₁⟩, by ring, by linear_combination n₂⟩
+    · obtain rfl : c = -1 := by linear_combination h
+      right; right
+      exact ⟨⟨by ring, by linear_combination -n₁⟩, by ring, by linear_combination -n₂⟩
+  · rintro (⟨⟨-, i₁⟩, -, i₂⟩ | ⟨⟨r₁, -⟩, r₂, -⟩ | ⟨⟨-, i₁⟩, -, i₂⟩)
+    · have e₁ : a₁ - b₁ = 0 := pow_eq_zero_iff two_ne_zero |>.1 (by linear_combination n₁ - i₁)
+      have e₂ : a₂ - b₂ = 0 := pow_eq_zero_iff two_ne_zero |>.1 (by linear_combination n₂ - i₂)
+      exact ⟨1, by linear_combination -e₁, by linear_combination -e₂,
+        by linear_combination a₂ * e₁ + b₁ * e₂⟩
+    · have e₁ : a₁ = 0 := pow_eq_zero_iff two_ne_zero |>.1 (by linear_combination (n₁ + r₁) / 2)
+      have e₂ : a₂ = 0 := pow_eq_zero_iff two_ne_zero |>.1 (by linear_combination (n₂ + r₂) / 2)
+      exact ⟨0, by linear_combination -e₁, by linear_combination -e₂, by ring⟩
+    · have e₁ : a₁ + b₁ = 0 := pow_eq_zero_iff two_ne_zero |>.1 (by linear_combination n₁ + i₁)
+      have e₂ : a₂ + b₂ = 0 := pow_eq_zero_iff two_ne_zero |>.1 (by linear_combination n₂ + i₂)
+      exact ⟨-1, by linear_combination -e₁, by linear_combination -e₂,
+        by linear_combination -(a₂ * e₁ - b₁ * e₂)⟩
+
+/-- **The zeros of the projection of `t` to `ŝ^⊥`.** The section `flatProjT` of `ŝ^⊥` vanishes
+exactly at the three points `(i, i)`, `(-1, -1)` and `(-i, -i)` of the torus `Circle × Circle`. -/
+theorem flatProjT_eq_zero_iff (x : torus) :
+    flatProjT x = 0 ↔ ((x.1 : ℂ), (x.2 : ℂ)) = (Complex.I, Complex.I) ∨
+      ((x.1 : ℂ), (x.2 : ℂ)) = (-1, -1) ∨ ((x.1 : ℂ), (x.2 : ℂ)) = (-Complex.I, -Complex.I) := by
+  obtain ⟨w, rfl⟩ := (isQuotientCoveringMap_npowTorus 2).surjective x
+  rw [flatProjT_npowTorus_eq_zero_iff, exists_smul_flatLiftS_eq_flatLiftT_iff]
+  -- The coordinates of `npowTorus 2 w` are the squares of those of `w`.
+  rw [npowTorus_apply, show HPow.hPow (γ := torus) w 2 = ((w.1 ^ 2, w.2 ^ 2) : Circle × Circle) from
+    Prod.pow_def w 2, Circle.coe_pow, Circle.coe_pow]
+
 /-! ### `ŝ^⊥` and the vertical bundle along the unit section -/
 
 section Vertical
@@ -840,29 +977,20 @@ theorem contMDiff_flatUnitSOrthogonalVerticalEquiv
               𝓘(ℝ, Fin (finrank ℝ (EuclideanSpace ℝ (Fin 2) × EuclideanSpace ℝ (Fin 3)) - 1) → ℝ)
               (𝓡 2) UnitVectors.proj p).ker)
           v.proj (flatUnitSOrthogonalVerticalEquiv v.proj v.snd)) := by
-  let := hD.fiberBundle
-  -- Into the vertical bundle, it is enough to be a smooth map into the tangent bundle.
-  refine hD.contMDiff_pullback_totalSpace_mk
-    (ContinuousMap.mk _ flatSphereBundle.contMDiff_unitSection.continuous) (contMDiff_proj _) ?_
-  -- The unit vectors are embedded in the total space of the flat rank-three bundle.
-  refine ((UnitVectors.isSmoothEmbedding_val (EB := EuclideanSpace ℝ (Fin 2))
-    (F := EuclideanSpace ℝ (Fin 3)) (V := flatVectorBundleCore.Fiber)).contMDiff_iff_tangentMap_comp
-      (m := ∞) (by simp)).2 ?_
-  -- There, the map is the vertical lift of `(ŝ, w)`.
-  have hg : ContMDiff ((𝓡 2).prod 𝓘(ℝ, Fin 2 → ℝ))
-      ((𝓡 2).prod 𝓘(ℝ, EuclideanSpace ℝ (Fin 3) × EuclideanSpace ℝ (Fin 3))) ∞
-      (fun v : TotalSpace (Fin 2 → ℝ) (fun x ↦ flatUnitSOrthogonal x) ↦
-        TotalSpace.mk' (EuclideanSpace ℝ (Fin 3) × EuclideanSpace ℝ (Fin 3))
-          (E := flatVectorBundleCore.Fiber ×ᵇ flatVectorBundleCore.Fiber) v.proj
-          ((flatUnitS v.proj, (v.snd : flatVectorBundleCore.Fiber v.proj)) :
-            flatVectorBundleCore.Fiber v.proj × flatVectorBundleCore.Fiber v.proj)) :=
-    fun v ↦ Bundle.contMDiffAt_totalSpace_prod_iff.2
-      ⟨(contMDiff_flatUnitS.comp (contMDiff_proj _)) v,
-        hasLocalContMDiffSubbundleFrames_flatUnitSOrthogonal.contMDiff_totalSpace_inclusion v⟩
-  refine (Bundle.contMDiff_mfderiv_totalSpaceMk.comp hg).congr fun v ↦ ?_
-  refine TotalSpace.ext ?_ (heq_of_eq ?_)
-  · exact flatSphereBundle.val_unitSection v.proj
-  · exact mfderiv_val_flatUnitSOrthogonalVerticalEquiv_apply v.proj v.snd
+  -- `ŝ^⊥` is the orthogonal complement of the vector of `ŝ`, so the general result applies.
+  have h (v : TotalSpace (Fin 2 → ℝ) fun x ↦ flatUnitSOrthogonal x) :
+      flatUnitSOrthogonalVerticalEquiv v.proj v.snd =
+        (UnitVectors.mfderivProjKerEquiv (flatSphereBundle.unitSection v.proj)).symm
+          (Bundle.orthogonalSpanEquivOfEq (flatSphereBundle.val_unitSection v.proj) v.snd) := by
+    rw [flatUnitSOrthogonalVerticalEquiv_def, ContinuousLinearEquiv.trans_apply,
+      ContinuousLinearEquiv.trans_apply]
+    exact congrArg _ (congrArg _ (Subtype.ext (ContinuousLinearEquiv.coe_ofEq_apply _ _)))
+  simp only [h]
+  -- The bundle structure of `ŝ^⊥` is that of `x ↦ (ℝ ∙ ŝ x)ᗮ`, which `flatUnitSOrthogonal`
+  -- unfolds to; `flatUnitSOrthogonal_def` cannot rewrite under the total space.
+  exact UnitVectors.contMDiff_mfderivProjKerEquiv_symm_orthogonalSpanEquivOfEq
+    flatSphereBundle.contMDiff_unitSection flatSphereBundle.val_unitSection
+    hasLocalContMDiffSubbundleFrames_flatUnitSOrthogonal hD
 
 end Vertical
 
