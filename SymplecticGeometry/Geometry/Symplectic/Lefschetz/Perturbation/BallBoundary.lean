@@ -7,8 +7,10 @@ module
 
 public import SymplecticGeometry.Geometry.Symplectic.Lefschetz.Perturbation.BasePoint
 public import SymplecticGeometry.Geometry.Symplectic.Lefschetz.Perturbation.CriticalPoint.Correction
+public import SymplecticGeometry.Geometry.Symplectic.Lefschetz.Perturbation.CriticalSet
 import SymplecticGeometry.Analysis.Calculus.TangentCone.ComplBall
 import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.ChartChange
+import SymplecticGeometry.Geometry.Symplectic.Lefschetz.Perturbation.RegularPoint
 
 /-!
 # The pencil quotient on the boundary of a correction ball
@@ -39,6 +41,16 @@ pencil quotients at `(D.chart k x).symm z`, for any almost complex structure.
   `SymplecticGeometry.RescaledUnitaryCharts.contDiffAt_reading_criticalPointCorrection_of_mem_ball`:
   the readings at `x` of the corrections at `x` are `C^m` at every point of the ball of radius
   `ρ₀ * √k`, so the corrected pairs meet the differentiability hypotheses above.
+* `IsUniformlyTransverseQuotientDel.eventually_norm_dbarFunction_lt_norm_delFunction_of_le_norm`,
+  in the namespace `SymplecticGeometry.RescaledUnitaryCharts`: for a pair `s` that is uniformly
+  transverse in the sense of `∂` of the pencil quotient and `k` large, a pair `s'` that agrees
+  with `s k` off the image of the ball of radius `r` has `‖∂̄f‖ < ‖∂f‖` at the points
+  `(D.chart k x).symm z` with `r ≤ ‖z‖` that are far from the critical set of `s k`, for `f` the
+  pencil quotient of `s'` where the first component of `s k` does not vanish, and for that of the
+  swapped pair where the second does not. It combines the equalities above with
+  `IsUniformlyTransverseQuotientDel.eventually_norm_dbarFunction_lt_norm_delFunction` and its
+  `_swap` form. Both the boundary of the ball about a base point and that of the ball about a
+  critical point use it.
 
 ## References
 
@@ -190,6 +202,77 @@ theorem contDiffAt_reading_criticalPointCorrection_of_mem_ball [DecidableEq ι] 
     (D.contDiff_quotientModel k x s 0).contDiffAt).sub contDiffAt_const).mul (h₀ w hw)
 
 end Corrections
+
+end RescaledUnitaryCharts
+
+/-! ### `∂̄ < ∂` on the boundary of a ball, far from the critical set -/
+
+namespace RescaledUnitaryCharts
+
+variable {E H M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
+  [TopologicalSpace H] {I : ModelWithCorners ℝ E H} [I.Boundaryless] [TopologicalSpace M]
+  [CompactSpace M] [T2Space M] [ChartedSpace H M] [IsManifold I ∞ M] {ι : Type*} [Fintype ι]
+  [DecidableEq ι] {P : M → Type*} [TopologicalSpace (TotalSpace Circle P)]
+  [∀ x, TopologicalSpace (P x)] [FiberBundle Circle P] [∀ x, Nonempty (P x)]
+  [∀ x, MulAction Circleᵐᵒᵖ (P x)] [PrincipalBundle Circle P]
+  [ContMDiffFiberBundle ∞ Circle P I (𝓡 1)]
+  {σ : SmoothTwoForm I M} {J : SmoothAlmostComplexStructure I M}
+  {α : SmoothForm (I.prod (𝓡 1)) (ManifoldTotalSpace Circle P) ℝ 1} {k₀ : ℕ} {ρ₀ : ℝ}
+  (D : RescaledUnitaryCharts P σ J α ι k₀ ρ₀) [RiemannianBundle (fun x : M ↦ TangentSpace I x)]
+  [IsContinuousRiemannianBundle E (fun x : M ↦ TangentSpace I x)]
+
+/-- **`∂` dominates `∂̄` on the boundary of a correction ball, far from the critical set.** Let
+`M` be closed and Hausdorff, with the metric `g(v, w) = σ(v, J w)` of a compatible pair, `α` a
+connection form and `ρ₀ > 0`. Let the pair `s` of asymptotically holomorphic sequences be
+uniformly transverse with constant `η > 0`, and uniformly transverse in the sense of `∂` of the
+pencil quotient with constants `η` and `η' > 0`. Let `ρ > 0`. For `k` large, let `s'` agree with
+`s k` off the image `(D.chart k x).symm '' ball 0 r`, let `r ≤ ‖z‖ < ρ₀ * √k`, let the readings
+at `x` of the components of `s k` and of `s'` be differentiable at `z`, and let the point
+`w = (D.chart k x).symm z` be at rescaled distance at least `ρ` from every point of
+`pencilCriticalSet J k (s k)`. Then:
+* if `(s k w).1 ≠ 0`, the pencil quotient `f` of `s'` satisfies `‖∂̄f w‖ < ‖∂f w‖`;
+* if `(s k w).2 ≠ 0`, the pencil quotient of the swapped pair `y ↦ (s' y).swap` satisfies the
+  same strict inequality at `w`. -/
+theorem IsUniformlyTransverseQuotientDel.eventually_norm_dbarFunction_lt_norm_delFunction_of_le_norm
+    (hg : ∀ (y : M) (v w : TangentSpace I y), inner ℝ v w = σ.eval₂ y v (J y w))
+    (hJ : σ.Compatible J) (hα : IsCircleConnectionForm α) (hρ₀ : 0 < ρ₀) {η η' : ℝ}
+    (hη : 0 < η) (hη' : 0 < η') {s : ∀ k : ℕ, Π y, PowerBundle P k y × PowerBundle P k y}
+    (hs₀ : D.IsAsymptoticallyHolomorphic (fun k y ↦ (s k y).1))
+    (hs₁ : D.IsAsymptoticallyHolomorphic (fun k y ↦ (s k y).2))
+    (ht₁ : IsUniformlyTransversePair J α η s) (ht : D.IsUniformlyTransverseQuotientDel η η' s)
+    {ρ : ℝ} (hρ : 0 < ρ) :
+    ∀ᶠ k : ℕ in Filter.atTop, ∀ (x : M) (r : ℝ)
+      (s' : Π y, PowerBundle P k y × PowerBundle P k y) (z : StdSpace ι),
+      (∀ y ∉ (D.chart k x).symm '' ball 0 r, s' y = s k y) → r ≤ ‖z‖ → ‖z‖ < ρ₀ * √k →
+      DifferentiableAt ℝ (D.reading k x fun y ↦ (s k y).1) z →
+      DifferentiableAt ℝ (D.reading k x fun y ↦ (s k y).2) z →
+      DifferentiableAt ℝ (D.reading k x fun y ↦ (s' y).1) z →
+      DifferentiableAt ℝ (D.reading k x fun y ↦ (s' y).2) z →
+      (∀ a ∈ pencilCriticalSet J k (s k), ρ ≤ rescaledDist I k a ((D.chart k x).symm z)) →
+      ((s k ((D.chart k x).symm z)).1 ≠ 0 →
+        ‖J.dbarFunction (pencilQuotient k s') ((D.chart k x).symm z)‖ <
+          ‖J.delFunction (pencilQuotient k s') ((D.chart k x).symm z)‖) ∧
+      ((s k ((D.chart k x).symm z)).2 ≠ 0 →
+        ‖J.dbarFunction (pencilQuotient k fun y ↦ (s' y).swap) ((D.chart k x).symm z)‖ <
+          ‖J.delFunction (pencilQuotient k fun y ↦ (s' y).swap) ((D.chart k x).symm z)‖) := by
+  filter_upwards [Filter.eventually_ge_atTop k₀,
+    IsUniformlyTransverseQuotientDel.eventually_norm_dbarFunction_lt_norm_delFunction D hg hJ hα
+      hρ₀ hη hη' hs₀ hs₁ ht₁ ht hρ,
+    IsUniformlyTransverseQuotientDel.eventually_norm_dbarFunction_lt_norm_delFunction_swap D hg
+      hJ hα hρ₀ hη hη' hs₀ hs₁ ht₁ ht hρ]
+    with k hk hreg hreg' x r s' z hs hrz hz h₀ h₁ h₀' h₁' hfar
+  have hs' : ∀ y ∉ (D.chart k x).symm '' ball 0 r, (s' y).swap = (s k y).swap :=
+    fun y hy ↦ by rw [hs y hy]
+  refine ⟨fun hne ↦ ?_, fun hne ↦ ?_⟩
+  · have hR : D.reading k x (fun y ↦ (s k y).1) z ≠ 0 := by rwa [Ne, reading_eq_zero_iff]
+    rw [D.dbarFunction_pencilQuotient_eq_of_le_norm hk hs hrz hz h₀ h₁ h₀' h₁' hR,
+      D.delFunction_pencilQuotient_eq_of_le_norm hk hs hrz hz h₀ h₁ h₀' h₁' hR]
+    exact hreg _ hfar hne
+  · have hR : D.reading k x (fun y ↦ ((s k y).swap).1) z ≠ 0 := by
+      rwa [Ne, reading_eq_zero_iff]
+    rw [D.dbarFunction_pencilQuotient_eq_of_le_norm hk hs' hrz hz h₁ h₀ h₁' h₀' hR,
+      D.delFunction_pencilQuotient_eq_of_le_norm hk hs' hrz hz h₁ h₀ h₁' h₀' hR]
+    exact hreg' _ hfar hne
 
 end RescaledUnitaryCharts
 

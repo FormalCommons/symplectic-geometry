@@ -6,7 +6,6 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Symplectic.Lefschetz.Perturbation.BallBoundary
-import SymplecticGeometry.Geometry.Symplectic.Lefschetz.Perturbation.RegularPoint
 import SymplecticGeometry.Analysis.Normed.Group.Prod
 import SymplecticGeometry.Analysis.SpecialFunctions.Pow.Asymptotics
 import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.ChartChange
@@ -39,7 +38,8 @@ once `r` is small and `k` is large.
   at least `2 * ρ₁ - √(3 / 2) * r` from `b`. For `r ≤ ρ₁` both bounds are at least `r / 2`, and
   the estimates away from the critical set
   (`IsUniformlyTransverseQuotientDel.eventually_norm_dbarFunction_lt_norm_delFunction` and its
-  `_swap` form) apply at `w`.
+  `_swap` form) apply at `w`. These steps, apart from the bounds on distances, are those of
+  `IsUniformlyTransverseQuotientDel.eventually_norm_dbarFunction_lt_norm_delFunction_of_le_norm`.
 * `norm_dbarFunction_lt_norm_delFunction_of_mem_criticalSphere_swap`, in the same namespace: the
   same statement at a centre where the second component dominates, for the correction of the
   swapped pair.
@@ -122,11 +122,9 @@ theorem norm_dbarFunction_lt_norm_delFunction_of_mem_criticalSphere :
   have hrR₀ : r < R₀ := by linarith [min_le_left (R₀ / 2) ρ₁]
   have hrρ₁ : r ≤ ρ₁ := hrR.trans (min_le_right _ _)
   filter_upwards [hR₀k, hsep, Filter.eventually_ge_atTop k₀, Real.eventually_lt_mul_sqrt r hρc,
-    IsUniformlyTransverseQuotientDel.eventually_norm_dbarFunction_lt_norm_delFunction D hg hJ hα
-      hρ₀ hη hη' hs₀ hs₁ ht₁ ht (half_pos hr),
-    IsUniformlyTransverseQuotientDel.eventually_norm_dbarFunction_lt_norm_delFunction_swap D hg
-      hJ hα hρ₀ hη hη' hs₀ hs₁ ht₁ ht (half_pos hr)]
-    with k hRk hsepk hk hkc hreg hreg' y hy hy₁ hdel c z hz
+    IsUniformlyTransverseQuotientDel.eventually_norm_dbarFunction_lt_norm_delFunction_of_le_norm
+      D hg hJ hα hρ₀ hη hη' hs₀ hs₁ ht₁ ht (half_pos hr)]
+    with k hRk hsepk hk hkc hbd y hy hy₁ hdel c z hz
   set u := D.criticalPointCorrection k y r c (s k)
   have hy₀ : η / 2 ≤ ‖(s k y).1‖ := by linarith
   have hrk : r < ρ₀ * √k := hkc.trans_le (by gcongr)
@@ -154,9 +152,6 @@ theorem norm_dbarFunction_lt_norm_delFunction_of_mem_criticalSphere :
     fun x hx ↦ D.criticalPointCorrection_apply_eq_zero hr c (s k) hx
   have hagree : ∀ x ∉ (D.chart k y).symm '' ball 0 r, ((s k x).1, (s k x).2 - u x) = s k x :=
     fun x hx ↦ by rw [hu0 x hx, sub_zero]
-  have hagree' : ∀ x ∉ (D.chart k y).symm '' ball 0 r,
-      ((s k x).2 - u x, (s k x).1) = (s k x).swap :=
-    fun x hx ↦ by rw [hu0 x hx, sub_zero, Prod.swap]
   have hrz : r ≤ ‖z‖ := hz.ge
   -- The point `w` is at rescaled distance at least `r / 2` from the critical set.
   have hfar : ∀ a ∈ pencilCriticalSet J k (s k),
@@ -173,20 +168,11 @@ theorem norm_dbarFunction_lt_norm_delFunction_of_mem_criticalSphere :
         hsepk y (norm_pos_iff.1 ((half_pos hη).trans_le hy₀)) hy₁ hdel a ha (Ne.symm hay)
       have htri := rescaledDist_sub_rescaledDist_le (I := I) k y a ((D.chart k y).symm z)
       nlinarith [norm_nonneg z]
-  refine ⟨?_, fun h2 ↦ ?_⟩
-  · rw [D.dbarFunction_pencilQuotient_eq_of_le_norm hk hagree hrz hzk h₀ h₁ h₀ h₁' hne J,
-      D.delFunction_pencilQuotient_eq_of_le_norm hk hagree hrz hzk h₀ h₁ h₀ h₁' hne J]
-    exact hreg _ hfar (by rwa [Ne, reading_eq_zero_iff] at hne)
-  · -- At `w`, the correction vanishes, so the second component of `s k` does not.
-    have hw0 : u ((D.chart k y).symm z) = 0 := by
-      rw [← reading_eq_zero_iff, D.reading_criticalPointCorrection hk y r c (s k) hzk,
-        chartCutoff_of_le_norm hr hrz, Complex.ofReal_zero, zero_mul]
-    rw [hw0, sub_zero] at h2
-    have hne' : D.reading k y (fun x ↦ ((s k x).swap).1) z ≠ 0 := by
-      rwa [Ne, reading_eq_zero_iff]
-    rw [D.dbarFunction_pencilQuotient_eq_of_le_norm hk hagree' hrz hzk h₁ h₀ h₁' h₀ hne' J,
-      D.delFunction_pencilQuotient_eq_of_le_norm hk hagree' hrz hzk h₁ h₀ h₁' h₀ hne' J]
-    exact hreg' _ hfar h2
+  have hbd := hbd y r _ z hagree hrz hzk h₀ h₁ h₀ h₁' hfar
+  refine ⟨hbd.1 (by rwa [Ne, reading_eq_zero_iff] at hne), fun h2 ↦ ?_⟩
+  -- At `w`, the correction vanishes, so the second component of `s k` does not.
+  rw [hu0 _ (D.chart_symm_notMem_image_ball_of_le_norm hk y hrz hzk), sub_zero] at h2
+  simpa only [Prod.swap_prod_mk] using hbd.2 h2
 
 /-- **`∂̄ < ∂` on the boundary sphere of the critical ball after the correction, where the second
 component dominates.** With the hypotheses of
