@@ -258,7 +258,7 @@ These settle the points that `DESIGN.md` leaves to this file.
      and `W ⊆ (A.trivAt b).baseSet` be connected open sets with
      `q, q' ∈ V ∩ W`. Join `q` to `q'` by a smooth curve in `V` and `q'`
      to `q` by one in `W` (Tau Ceti's `exists_contMDiff_curve` on these
-     open manifolds). Flatten both curves at their ends and take their
+     open manifolds; its curves are constant near their ends). Take their
      `loopConcat`. That is a smooth 1-periodic loop `γ`, and `hL` gives a
      symplectic trivialization `Ψ` along it. Read in `e` on the first
      half and in `A.trivAt b` on the second, `Ψ` gives two smooth families
@@ -539,11 +539,11 @@ The existence of `Φ` over an open set around $B_1$
   `hΦ.diffeomorphIn _ t _ * (hΦ.diffeomorphIn _ s _)⁻¹` lies in
   `isotopyStabilizer σ`.
 - `TauCeti.MapFiber.Atlas.coordChange_inv_mul_mem_isotopyStabilizer`:
-  under `hA`, `hS` and `hL`, for symplectic trivializations `e` and `e'`,
-  connected open sets `V ⊆ e.baseSet` and `W ⊆ e'.baseSet`, the family `g`
-  of coordinate changes from `e'` to `e`, and `q, q' ∈ V ∩ W`,
+  under `hL`, for symplectic trivializations `e` and `e'`, preconnected
+  open sets `V ⊆ e.baseSet` and `W ⊆ e'.baseSet`, `q, q' ∈ V ∩ W` and
+  any `g` with `⇑(g x) = e.coordChange e' x` at `x = q, q'`,
   `(g q')⁻¹ * g q ∈ isotopyStabilizer σ`. The loop of Decision 9 is a
-  `loopConcat` of two flattened curves from `exists_contMDiff_curve`.
+  `loopConcat` of two curves from `exists_contMDiff_curve`.
 - In the library's `AlgebraicTopology/SimplicialComplex/Realization/Skeleton.lean`,
   `AbstractSimplicialComplex.exists_finite_cover_image_skeleton_one`: for
   `K` on a finite vertex type, a continuous injective `f : Realization K → X`,

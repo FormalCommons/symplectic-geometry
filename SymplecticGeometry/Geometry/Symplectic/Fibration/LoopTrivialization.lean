@@ -79,6 +79,9 @@ along a loop with a symplectic trivialization lies in the isotopy stabilizer of 
 * `IsSymplecticTrivializationAlong.diffeomorphIn_mul_inv_mem_isotopyStabilizer`: if `γ` maps the
   interval between `s` and `t` into the base set of `e`, the reading at `t` times the inverse of
   the reading at `s` lies in the isotopy stabilizer of `σ`.
+* `IsSymplecticTrivializationAlong.diffeomorphIn_eq_mul_diffeomorphIn`,
+  `IsSymplecticTrivializationAlong.diffeomorphIn_add_one`: the readings in two trivializations
+  differ by their coordinate change, and the readings are `1`-periodic in time.
 * `ContMDiff.contMDiff_periodic_range_subset_comp_add_mul`: a segment of a curve inside a set,
   run forth and back by `t ↦ γ (a + (c - a) * h t)`, is a loop inside that set; by
   `TauCeti.IsEhresmannConnection.parallelTransportIn_comp_add_mul_half`, transport along it up
@@ -556,6 +559,24 @@ theorem diffeomorphIn_mul_inv_mem_isotopyStabilizer [CompleteSpace EF] [Boundary
     rw [hφ p.1 (hst (mem_image_of_mem γ hp.1)), diffeomorphIn_apply]
   · rw [hφ r (hst (mem_image_of_mem γ hr))]
     exact hΦ.diffeomorphIn_mem _ _ _
+
+/-- **Readings in two trivializations.** At a time `t` with `γ t` in the base sets of `e` and
+`e'`, the reading of `Φ` in `e'` is the reading in `e` followed by a diffeomorphism `g` of `F`
+that is the coordinate change from `e` to `e'` over `γ t`. -/
+theorem diffeomorphIn_eq_mul_diffeomorphIn {e' : Bundle.Trivialization F proj}
+    (he' : e'.CoordChangeMem A (SmoothForm.diffeomorphStabilizer σ)) {t : ℝ}
+    (ht : γ t ∈ e.baseSet) (ht' : γ t ∈ e'.baseSet) {g : F ≃ₘ⟮IF, IF⟯ F}
+    (hg : ⇑g = e.coordChange e' (γ t)) :
+    hΦ.diffeomorphIn he' t ht' = g * hΦ.diffeomorphIn he t ht :=
+  DFunLike.ext _ _ fun v ↦ by
+    rw [diffeomorphIn_apply, Diffeomorph.coe_mul, comp_apply, diffeomorphIn_apply, hg,
+      ← hΦ.proj_apply t v,
+      Bundle.Trivialization.coordChange_apply_snd _ _ (hΦ.proj_apply t v ▸ ht)]
+
+/-- The readings of `Φ` in `e` at times `t` and `t + 1` agree, since `Φ` is `1`-periodic. -/
+theorem diffeomorphIn_add_one {t : ℝ} (ht : γ t ∈ e.baseSet) (ht₁ : γ (t + 1) ∈ e.baseSet) :
+    hΦ.diffeomorphIn he (t + 1) ht₁ = hΦ.diffeomorphIn he t ht :=
+  DFunLike.ext _ _ fun v ↦ by rw [diffeomorphIn_apply, diffeomorphIn_apply, hΦ.periodic]
 
 end IsSymplecticTrivializationAlong
 

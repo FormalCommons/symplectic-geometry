@@ -11,6 +11,7 @@ import SymplecticGeometry.Geometry.Diffeomorphism.Diffeotopy.Velocity
 import SymplecticGeometry.Geometry.Manifold.SmoothIsotopy.Transport
 import TauCeti.Geometry.Manifold.DifferentialForm.Squared
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Smooth
+import SymplecticGeometry.Geometry.Manifold.MFDeriv.Basic
 
 /-!
 # Extension of isotopies by symplectic and Hamiltonian flows
@@ -117,10 +118,8 @@ theorem apply_eq_mfderiv_of_interior_eq (hσ : σ.IsNondegenerate) (k : SmoothIs
       mfderiv I 𝓘(ℝ) (fun z ↦ G (z, t)) (k (t, x)) (mfderiv J I (fun y ↦ k (t, y)) x v) :=
     mfderiv_comp_apply x hGt hkt v
   have hmf : mfderiv J 𝓘(ℝ) (fun y ↦ G (k (t, y), t)) x v =
-      mfderiv J 𝓘(ℝ) (fun y ↦ h (t, y)) x v := by
-    rw [hGk.mfderiv_eq]
-    -- The cast between the tangent spaces `TangentSpace 𝓘(ℝ) _` is the identity of `ℝ`.
-    rfl
+      mfderiv J 𝓘(ℝ) (fun y ↦ h (t, y)) x v :=
+    hGk.mfderiv_apply_eq v
   rw [← RoughForm.interior_apply, hY, hα, Pi.add_apply, Pi.add_apply,
     ContinuousAlternatingMap.add_apply, ContinuousAlternatingMap.add_apply, mpullback_apply_one,
     mextDeriv_ofFunction_apply, mextDeriv_ofFunction_apply, ← hcomp, hmf]
