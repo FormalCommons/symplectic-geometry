@@ -79,9 +79,9 @@ so the hypotheses on `ι` are stated with `HasSymplecticTangentImages`.
   `SymplecticGeometry.SymplecticFraming.transLocalDiffeomorph`, the framing of `ι' = k ∘ ι` for
   `σ'` obtained from a framing of `ι` and a local diffeomorphism `k : M → M'`, possibly into a
   manifold on another model, with `k^* σ' = σ`. It follows the framing by the identification of
-  normal spaces by `dk`, `TauCeti.SmoothEmbedding.normalSpaceEquivOfTriangle`, which is smooth by
-  `TauCeti.SmoothEmbedding.contMDiff_normalSpaceEquivOfTriangle` and carries one normal form to the
-  other by `TauCeti.SmoothEmbedding.symplecticNormalForm_normalSpaceEquivOfTriangle`;
+  normal spaces by `dk`, `TauCeti.SmoothEmbedding.normalSpaceEquivOfComp`, which is smooth by
+  `TauCeti.SmoothEmbedding.contMDiff_normalSpaceEquivOfComp` and carries one normal form to the
+  other by `TauCeti.SmoothEmbedding.symplecticNormalForm_normalSpaceEquivOfComp`;
   `SymplecticGeometry.SymplecticFraming.ofTransLocalDiffeomorph`, its inverse, from a framing of
   `ι'` to one of `ι`, by the inverse identification, which is smooth by Tau Ceti's
   `TauCeti.contMDiff_bundle_symm`; and `SymplecticGeometry.SymplecticFraming.transDiffeomorph`,
@@ -472,20 +472,20 @@ variable {E' H' M' : Type*} [NormedAddCommGroup E'] [NormedSpace ℝ E'] [Finite
 diffeomorphism, possibly into a manifold on another model, pulling `σ'` back to `σ`, and let `ι'`
 be the embedding `k ∘ ι`. A framing `Φ` of `ι` for `σ` gives the framing of `ι'` for `σ'` that
 follows `Φ q` by the identification of the normal spaces of `ι` and of `ι'` at `q` induced by the
-derivative of `k` (`TauCeti.SmoothEmbedding.normalSpaceEquivOfTriangle`). -/
+derivative of `k` (`TauCeti.SmoothEmbedding.normalSpaceEquivOfComp`). -/
 def transLocalDiffeomorph (Φ : SymplecticFraming hι hP) : SymplecticFraming hι' hP' where
-  toFun q := (Φ q).trans (ι.normalSpaceEquivOfTriangle ι' _ _
-    (fun q ↦ hk.isInvertible_mfderiv (by simp) (ι q)) hkι q)
+  toFun q := (Φ q).trans (ι.normalSpaceEquivOfComp ι' _ _ hkι q
+    (hk.isInvertible_mfderiv (by simp) (ι q)))
   contMDiff_toFun := by
     let := (zeroSlice J Q).normalSpaceFiberBundle ENat.coe_top_ne_zero
       (Complex.finrank_real_eq_finrank_prod_complex_sub (F := EQ))
     let := ι.normalSpaceFiberBundle ENat.coe_top_ne_zero hP
     let := ι'.normalSpaceFiberBundle ENat.coe_top_ne_zero hP'
-    exact (ι.contMDiff_normalSpaceEquivOfTriangle (r := ∞) ι' _ _ le_rfl le_rfl hP hP' hk.contMDiff
+    exact (ι.contMDiff_normalSpaceEquivOfComp (r := ∞) ι' _ _ le_rfl le_rfl hP hP' hk.contMDiff
       (fun q ↦ hk.isInvertible_mfderiv (by simp) (ι q)) hkι).comp Φ.contMDiff_toFun
   symplecticNormalForm_toFun q v w := by
     rw [ContinuousLinearEquiv.trans_apply, ContinuousLinearEquiv.trans_apply,
-      ι.symplecticNormalForm_normalSpaceEquivOfTriangle ι' hι hι' _ _ _ hkι q
+      ι.symplecticNormalForm_normalSpaceEquivOfComp ι' hι hι' _ _ hkι q _
         (fun a b ↦ by rw [← hkσ, SmoothForm.eval₂_mpullback]),
       Φ.symplecticNormalForm_toFun, symplecticNormalForm_zeroSlice, symplecticNormalForm_zeroSlice]
 
@@ -496,8 +496,7 @@ at `q` to the image of `Φ q v` under the identification of the normal spaces of
 theorem transLocalDiffeomorph_apply (Φ : SymplecticFraming hι hP) (q : Q)
     (v : (zeroSlice J Q).isImmersion.NormalSpace q ENat.coe_top_ne_zero) :
     Φ.transLocalDiffeomorph (hι' := hι') (hP' := hP') hk hkσ hkι q v =
-      ι.normalSpaceEquivOfTriangle ι' _ _ (fun q ↦ hk.isInvertible_mfderiv (by simp) (ι q)) hkι q
-        (Φ q v) :=
+      ι.normalSpaceEquivOfComp ι' _ _ hkι q (hk.isInvertible_mfderiv (by simp) (ι q)) (Φ q v) :=
   (rfl)
 
 /-- **A framing pulled back along a local symplectomorphism.** Let `k : M → M'` be a local
@@ -506,8 +505,8 @@ be the embedding `k ∘ ι`. A framing `Φ'` of `ι'` for `σ'` gives the framin
 follows `Φ' q` by the inverse of the identification of the normal spaces of `ι` and of `ι'` at
 `q` induced by the derivative of `k`. This undoes `transLocalDiffeomorph`. -/
 def ofTransLocalDiffeomorph (Φ' : SymplecticFraming hι' hP') : SymplecticFraming hι hP where
-  toFun q := (Φ' q).trans (ι.normalSpaceEquivOfTriangle ι' _ _
-    (fun q ↦ hk.isInvertible_mfderiv (by simp) (ι q)) hkι q).symm
+  toFun q := (Φ' q).trans (ι.normalSpaceEquivOfComp ι' _ _ hkι q
+    (hk.isInvertible_mfderiv (by simp) (ι q))).symm
   contMDiff_toFun := by
     let := (zeroSlice J Q).normalSpaceFiberBundle ENat.coe_top_ne_zero
       (Complex.finrank_real_eq_finrank_prod_complex_sub (F := EQ))
@@ -516,13 +515,14 @@ def ofTransLocalDiffeomorph (Φ' : SymplecticFraming hι' hP') : SymplecticFrami
     let := ι'.normalSpaceFiberBundle ENat.coe_top_ne_zero hP'
     let := ι'.normalSpaceVectorBundle ENat.coe_top_ne_zero hP'
     -- The inverse identification is smooth, as the inverse of a smooth fibrewise isomorphism.
-    exact (contMDiff_bundle_symm _ (ι.contMDiff_normalSpaceEquivOfTriangle (r := ∞) ι' _ _ le_rfl
-      le_rfl hP hP' hk.contMDiff (fun q ↦ hk.isInvertible_mfderiv (by simp) (ι q)) hkι)).comp
-        Φ'.contMDiff_toFun
+    exact (contMDiff_bundle_symm
+      (fun q ↦ ι.normalSpaceEquivOfComp ι' _ _ hkι q (hk.isInvertible_mfderiv (by simp) (ι q)))
+      (ι.contMDiff_normalSpaceEquivOfComp (r := ∞) ι' _ _ le_rfl le_rfl hP hP' hk.contMDiff
+        (fun q ↦ hk.isInvertible_mfderiv (by simp) (ι q)) hkι)).comp Φ'.contMDiff_toFun
   symplecticNormalForm_toFun q v w := by
     rw [ContinuousLinearEquiv.trans_apply, ContinuousLinearEquiv.trans_apply,
-      ← ι.symplecticNormalForm_normalSpaceEquivOfTriangle ι' hι hι' (by simp) (by simp)
-        (fun q ↦ hk.isInvertible_mfderiv (by simp) (ι q)) hkι q
+      ← ι.symplecticNormalForm_normalSpaceEquivOfComp ι' hι hι' (by simp) (by simp) hkι q
+        (hk.isInvertible_mfderiv (by simp) (ι q))
         (fun a b ↦ by rw [← hkσ, SmoothForm.eval₂_mpullback]),
       ContinuousLinearEquiv.apply_symm_apply, ContinuousLinearEquiv.apply_symm_apply,
       Φ'.symplecticNormalForm_toFun, symplecticNormalForm_zeroSlice, symplecticNormalForm_zeroSlice]
@@ -534,8 +534,8 @@ of `ι' = k ∘ ι` induced by the derivative of `k`. -/
 theorem ofTransLocalDiffeomorph_apply (Φ' : SymplecticFraming hι' hP') (q : Q)
     (v : (zeroSlice J Q).isImmersion.NormalSpace q ENat.coe_top_ne_zero) :
     Φ'.ofTransLocalDiffeomorph (hι := hι) (hP := hP) hk hkσ hkι q v =
-      (ι.normalSpaceEquivOfTriangle ι' _ _ (fun q ↦ hk.isInvertible_mfderiv (by simp) (ι q)) hkι
-        q).symm (Φ' q v) :=
+      (ι.normalSpaceEquivOfComp ι' _ _ hkι q (hk.isInvertible_mfderiv (by simp) (ι q))).symm
+        (Φ' q v) :=
   (rfl)
 
 /-- Pulling back a framing along `k` after moving it along `k` gives the framing back. -/
@@ -544,7 +544,8 @@ theorem ofTransLocalDiffeomorph_transLocalDiffeomorph (Φ : SymplecticFraming h�
     (Φ.transLocalDiffeomorph (hι' := hι') (hP' := hP') hk hkσ hkι).ofTransLocalDiffeomorph hk hkσ
       hkι = Φ := by
   ext q v
-  simp
+  rw [ofTransLocalDiffeomorph_apply, transLocalDiffeomorph_apply,
+    ContinuousLinearEquiv.symm_apply_apply]
 
 /-- Moving a framing along `k` after pulling it back along `k` gives the framing back. -/
 @[simp]
@@ -552,7 +553,8 @@ theorem transLocalDiffeomorph_ofTransLocalDiffeomorph (Φ' : SymplecticFraming h
     (Φ'.ofTransLocalDiffeomorph (hι := hι) (hP := hP) hk hkσ hkι).transLocalDiffeomorph hk hkσ
       hkι = Φ' := by
   ext q v
-  simp
+  rw [transLocalDiffeomorph_apply, ofTransLocalDiffeomorph_apply,
+    ContinuousLinearEquiv.apply_symm_apply]
 
 end TransLocalDiffeomorph
 
@@ -568,7 +570,7 @@ variable [J.Boundaryless] {E' H' M' : Type*} [NormedAddCommGroup E'] [NormedSpac
 diffeomorphism, possibly onto a manifold on another model, pulling a nondegenerate form `σ'` back
 to `σ`, such as `σ' = (ψ⁻¹)^* σ`. A framing `Φ` of `ι` for `σ` gives the framing of `ψ ∘ ι` for
 `σ'` that follows `Φ q` by the identification of the normal spaces of `ι` and of `ψ ∘ ι` at `q`
-induced by the derivative of `ψ` (`TauCeti.SmoothEmbedding.normalSpaceEquivOfTriangle` for the
+induced by the derivative of `ψ` (`TauCeti.SmoothEmbedding.normalSpaceEquivOfComp` for the
 triangle `ψ ∘ ι = ψ ∘ ι`): `transLocalDiffeomorph` along `ψ`. -/
 def transDiffeomorph (Φ : SymplecticFraming hι hP) (ψ : M ≃ₘ⟮I, I'⟯ M')
     (hσ' : σ'.IsNondegenerate) (hψ : SmoothForm.mpullback ψ ψ.contMDiff σ' = σ)
@@ -588,9 +590,9 @@ theorem transDiffeomorph_apply (Φ : SymplecticFraming hι hP) (ψ : M ≃ₘ⟮
     (hP' : finrank ℝ ℂ = finrank ℝ E' - finrank ℝ EQ) (q : Q)
     (v : (zeroSlice J Q).isImmersion.NormalSpace q ENat.coe_top_ne_zero) :
     Φ.transDiffeomorph ψ hσ' hψ hP' q v =
-      ι.normalSpaceEquivOfTriangle (ι.transDiffeomorphOfBoundaryless ψ (by simp)) _ _
-        (fun _ ↦ ψ.isInvertible_mfderiv (by simp))
-        (SmoothEmbedding.coe_transDiffeomorphOfBoundaryless ι ψ _).symm q (Φ q v) :=
+      ι.normalSpaceEquivOfComp (ι.transDiffeomorphOfBoundaryless ψ (by simp)) _ _
+        (SmoothEmbedding.coe_transDiffeomorphOfBoundaryless ι ψ _).symm q
+        (ψ.isInvertible_mfderiv (by simp)) (Φ q v) :=
   (rfl)
 
 end TransDiffeomorph

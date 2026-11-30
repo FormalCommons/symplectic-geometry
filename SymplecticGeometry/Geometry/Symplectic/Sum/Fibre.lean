@@ -752,16 +752,14 @@ then forward through that of `inl`. -/
 theorem inlEmbeddingFraming_apply (Φ : SymplecticFraming hι' hP') (q : Q')
     (v : (zeroSlice J' Q').isImmersion.NormalSpace q ENat.coe_top_ne_zero) :
     inlEmbeddingFraming hω Φ q v =
-      (ι.codRestrict (f₁.complTube hδε) hι).normalSpaceEquivOfTriangle (inlEmbedding f₂ hδ ι hι)
-        ENat.coe_top_ne_zero ENat.coe_top_ne_zero
-        (fun q ↦ (GluedAlong.isLocalDiffeomorph_inl _).isInvertible_mfderiv (by simp)
+      (ι.codRestrict (f₁.complTube hδε) hι).normalSpaceEquivOfComp (inlEmbedding f₂ hδ ι hι)
+        ENat.coe_top_ne_zero ENat.coe_top_ne_zero (coe_inlEmbedding ι hι).symm q
+        ((GluedAlong.isLocalDiffeomorph_inl _).isInvertible_mfderiv (by simp)
           (ι.codRestrict (f₁.complTube hδε) hι q))
-        (coe_inlEmbedding ι hι).symm q
-        (((ι.codRestrict (f₁.complTube hδε) hι).normalSpaceEquivOfTriangle ι
-          ENat.coe_top_ne_zero ENat.coe_top_ne_zero
-          (fun q ↦ (isLocalDiffeomorph_subtype_val (n := ∞)).isInvertible_mfderiv (by simp)
-            (ι.codRestrict (f₁.complTube hδε) hι q))
-          (ι.val_comp_codRestrict _ hι) q).symm (Φ q v)) :=
+        (((ι.codRestrict (f₁.complTube hδε) hι).normalSpaceEquivOfComp ι
+          ENat.coe_top_ne_zero ENat.coe_top_ne_zero (ι.val_comp_codRestrict _ hι) q
+          ((isLocalDiffeomorph_subtype_val (n := ∞)).isInvertible_mfderiv (by simp)
+            (ι.codRestrict (f₁.complTube hδε) hι q))).symm (Φ q v)) :=
   by rw [inlEmbeddingFraming, SymplecticFraming.transLocalDiffeomorph_apply,
     SymplecticFraming.ofTransLocalDiffeomorph_apply]
 

@@ -1193,16 +1193,16 @@ variable (F E) in
 /-- The atlas of the projection of the charted total space of a fibre bundle: at each point `b`
 of the base, the bundle's trivialization at `b`, read on the charted total space. -/
 def mapFiberAtlas :
-    MapFiber.Atlas F (fun x : ManifoldTotalSpace F E ↦ ((homeomorph F E).symm x).proj) where
-  trivAt b := (trivializationAt F E b).compHomeomorph (homeomorph F E).symm
-  mem_baseSet_trivAt b := FiberBundle.mem_baseSet_trivializationAt F E b
-  charts := Set.range fun b ↦ (trivializationAt F E b).compHomeomorph (homeomorph F E).symm
-  trivAt_mem_charts b := Set.mem_range_self b
+    MapFiber.Atlas F (fun x : ManifoldTotalSpace F E ↦ ((homeomorph F E).symm x).proj) :=
+  .ofTrivAt (fun b ↦ (trivializationAt F E b).compHomeomorph (homeomorph F E).symm)
+    fun b ↦ by
+      rw [Trivialization.compHomeomorph_baseSet]
+      exact FiberBundle.mem_baseSet_trivializationAt F E b
 
 theorem trivAt_mapFiberAtlas (b : B) :
     (mapFiberAtlas F E).trivAt b =
-      (trivializationAt F E b).compHomeomorph (homeomorph F E).symm :=
-  (rfl)
+      (trivializationAt F E b).compHomeomorph (homeomorph F E).symm := by
+  rw [mapFiberAtlas, MapFiber.Atlas.trivAt_ofTrivAt]
 
 /-- The chart at `b` of the atlas of a fibre bundle has the base set of the bundle's
 trivialization at `b`. -/
@@ -1260,10 +1260,10 @@ theorem coordChange_mapFiberAtlas (b b' x : B) :
 /-- **The atlas of a smooth fibre bundle is smooth.** The trivializations of a `C^n` fibre bundle,
 read on its charted total space, are `C^n` with `C^n` inverses. -/
 theorem isContMDiff_mapFiberAtlas [ContMDiffFiberBundle n F E IB IF] :
-    (mapFiberAtlas F E).IsContMDiff n IB IF (IB.prod IF) := by
-  refine ⟨?_, ?_⟩ <;> rintro _ ⟨b, rfl⟩
-  · exact contMDiffOn_trivialization (trivializationAt F E b)
-  · exact contMDiffOn_trivialization_symm (trivializationAt F E b)
+    (mapFiberAtlas F E).IsContMDiff n IB IF (IB.prod IF) :=
+  MapFiber.Atlas.isContMDiff_ofTrivAt_iff.2 fun b ↦
+    ⟨contMDiffOn_trivialization (trivializationAt F E b),
+      contMDiffOn_trivialization_symm (trivializationAt F E b)⟩
 
 /-- The trivializations of a `C^n` fibre bundle, `n ≠ 0`, read on its charted total space, are
 differentiable with differentiable inverses. -/

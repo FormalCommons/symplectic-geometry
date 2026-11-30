@@ -79,7 +79,7 @@ For a diffeomorphism `φ : X' ≃ X` and the embedding `f' = φ⁻¹ ∘ f`
 (`f.transDiffeomorph φ.symm`), the triangle `φ ∘ f' = f` (`comp_transDiffeomorph_symm`) has an
 ambient map with invertible derivative, so `NormalSpace/ThomPairMap.lean` gives the isomorphism
 of the normal spaces of `f'` with those of `f` by the derivative of `φ`
-(`transDiffeomorphNormalSpaceEquiv`, from `normalSpaceEquivOfTriangle`) and the map of Thom pairs
+(`transDiffeomorphNormalSpaceEquiv`, from `normalSpaceEquivOfComp`) and the map of Thom pairs
 `(ν_{f'}, ν_{f'} ∖ 0) ⟶ (ν_f, ν_f ∖ 0)` that it induces (`transDiffeomorphThomPairMap`, from
 `thomPairMapOfComp`), which on the fibre over `x` is the isomorphism of fibre pairs of the
 equivalence at `x` (`fiberThomPairMap_comp_transDiffeomorphThomPairMap`).
@@ -732,22 +732,22 @@ variable {X' : Type w} [TopologicalSpace X'] [ChartedSpace G X'] [IsManifold J �
 
 /-- **The normal spaces of an embedding moved by an ambient diffeomorphism.** For a
 diffeomorphism `φ : X' ≃ X`, the derivative of `φ` identifies the normal space at `x` of the
-embedding `φ⁻¹ ∘ f` with that of `f`: `normalSpaceEquivOfTriangle` for the triangle
+embedding `φ⁻¹ ∘ f` with that of `f`: `normalSpaceEquivOfComp` for the triangle
 `φ ∘ (φ⁻¹ ∘ f) = f`. -/
 def transDiffeomorphNormalSpaceEquiv (f : SmoothEmbedding I J ∞ Z X) (hn : (∞ : ℕ∞ω) ≠ 0)
     (φ : X' ≃ₘ^∞⟮J, J⟯ X) (x : Z) :
     (f.transDiffeomorph φ.symm).isImmersion.NormalSpace x hn ≃L[ℝ] f.isImmersion.NormalSpace x hn :=
-  (f.transDiffeomorph φ.symm).normalSpaceEquivOfTriangle f hn hn
-    (fun _ ↦ φ.isInvertible_mfderiv hn) (f.comp_transDiffeomorph_symm φ) x
+  (f.transDiffeomorph φ.symm).normalSpaceEquivOfComp f hn hn
+    (f.comp_transDiffeomorph_symm φ) x (φ.isInvertible_mfderiv hn)
 
 omit [FiniteDimensional ℝ E] [FiniteDimensional ℝ V] [IsManifold I ∞ Z] [IsManifold J ∞ X] in
-/-- `transDiffeomorphNormalSpaceEquiv` is `normalSpaceEquivOfTriangle` for the triangle
+/-- `transDiffeomorphNormalSpaceEquiv` is `normalSpaceEquivOfComp` for the triangle
 `φ ∘ (φ⁻¹ ∘ f) = f`. -/
 theorem transDiffeomorphNormalSpaceEquiv_def (f : SmoothEmbedding I J ∞ Z X)
     (hn : (∞ : ℕ∞ω) ≠ 0) (φ : X' ≃ₘ^∞⟮J, J⟯ X) (x : Z) :
     f.transDiffeomorphNormalSpaceEquiv hn φ x =
-      (f.transDiffeomorph φ.symm).normalSpaceEquivOfTriangle f hn hn
-        (fun _ ↦ φ.isInvertible_mfderiv hn) (f.comp_transDiffeomorph_symm φ) x :=
+      (f.transDiffeomorph φ.symm).normalSpaceEquivOfComp f hn hn
+        (f.comp_transDiffeomorph_symm φ) x (φ.isInvertible_mfderiv hn) :=
   (rfl)
 
 omit [FiniteDimensional ℝ E] [FiniteDimensional ℝ V] [IsManifold I ∞ Z] [IsManifold J ∞ X] in
@@ -761,7 +761,7 @@ theorem transDiffeomorphNormalSpaceEquiv_normalClass (f : SmoothEmbedding I J �
         ((f.transDiffeomorph φ.symm).isImmersion.normalClass x hn w) =
       f.isImmersion.normalClass x hn (tangentSpaceCast J (φ (f.transDiffeomorph φ.symm x)) (f x)
         (mfderiv J J φ (f.transDiffeomorph φ.symm x) w)) := by
-  rw [transDiffeomorphNormalSpaceEquiv_def, normalSpaceEquivOfTriangle_normalClass]
+  rw [transDiffeomorphNormalSpaceEquiv_def, normalSpaceEquivOfComp_apply, normalMap_normalClass]
 
 /-- **The map of Thom pairs of normal bundles under an ambient diffeomorphism.** For a
 diffeomorphism `φ : X' ≃ X`, the map `(ν', ν' ∖ 0) ⟶ (ν, ν ∖ 0)` from the Thom pair of the normal
@@ -974,7 +974,7 @@ theorem dualClassOf_transDiffeomorph (f : SmoothEmbedding I J ∞ Z X) (hn : (�
 /-- **Naturality of the relative dual class under a diffeomorphism.** Let `φ : X' ≃ X` be a
 diffeomorphism and `o` an orientation of the normal bundle of `f`, of rank `r`. The relative dual
 class of `φ⁻¹ ∘ f`, normally oriented by the pull-back of `o` along the derivative of `φ`
-(`normalSpaceEquivOfTriangle` for `φ ∘ (φ⁻¹ ∘ f) = f`), is the pull-back along
+(`normalSpaceEquivOfComp` for `φ ∘ (φ⁻¹ ∘ f) = f`), is the pull-back along
 `φ : (X', X' ∖ φ⁻¹(f(Z))) ⟶ (X, X ∖ f(Z))` of `relDualClass f hn hdim hf o hr`. -/
 theorem relDualClass_transDiffeomorph (f : SmoothEmbedding I J ∞ Z X) (hn : (∞ : ℕ∞ω) ≠ 0)
     (hdim : finrank ℝ P = finrank ℝ V - finrank ℝ E) (hf : IsClosed (range f))
@@ -988,8 +988,11 @@ theorem relDualClass_transDiffeomorph (f : SmoothEmbedding I J ∞ Z X) (hn : (�
     letI := (f.transDiffeomorph φ.symm).normalSpaceFiberBundle hn hdim
     letI := (f.transDiffeomorph φ.symm).normalSpaceVectorBundle hn hdim
     (f.transDiffeomorph φ.symm).relDualClass hn hdim (f.isClosed_range_transDiffeomorph hf φ.symm)
-        (o.comap (g := ContinuousMap.id Z) ((Fintype.card_fin r).trans hr.symm)
-          ((f.transDiffeomorph φ.symm).continuous_normalSpaceEquivOfTriangle f hn hn
+        (o.comap (g := ContinuousMap.id Z) (E := fun x ↦ f.isImmersion.NormalSpace x hn)
+          (φ := fun x ↦ (f.transDiffeomorph φ.symm).normalSpaceEquivOfComp f hn hn
+            (f.comp_transDiffeomorph_symm φ) x (φ.isInvertible_mfderiv hn))
+          ((Fintype.card_fin r).trans hr.symm)
+          ((f.transDiffeomorph φ.symm).continuous_normalSpaceEquivOfComp f hn hn
             (φ.contMDiff.of_le (ENat.one_le_iff_ne_zero_withTop.mpr hn))
             (fun _ ↦ φ.isInvertible_mfderiv hn) (f.comp_transDiffeomorph_symm φ))) hr =
       TopPair.singularCohomologyMap
@@ -1016,7 +1019,7 @@ theorem relDualClass_transDiffeomorph (f : SmoothEmbedding I J ∞ Z X) (hn : (�
 /-- **Naturality of the dual class under a diffeomorphism.** Let `φ : X' ≃ X` be a diffeomorphism
 and `o` an orientation of the normal bundle of `f`, of rank `r`. The dual class of `φ⁻¹ ∘ f`,
 normally oriented by the pull-back of `o` along the derivative of `φ`
-(`normalSpaceEquivOfTriangle` for `φ ∘ (φ⁻¹ ∘ f) = f`), is the pull-back along `φ` of
+(`normalSpaceEquivOfComp` for `φ ∘ (φ⁻¹ ∘ f) = f`), is the pull-back along `φ` of
 `dualClass f hn hdim hf o hr`. -/
 theorem dualClass_transDiffeomorph (f : SmoothEmbedding I J ∞ Z X) (hn : (∞ : ℕ∞ω) ≠ 0)
     (hdim : finrank ℝ P = finrank ℝ V - finrank ℝ E) (hf : IsClosed (range f))
@@ -1030,8 +1033,11 @@ theorem dualClass_transDiffeomorph (f : SmoothEmbedding I J ∞ Z X) (hn : (∞ 
     letI := (f.transDiffeomorph φ.symm).normalSpaceFiberBundle hn hdim
     letI := (f.transDiffeomorph φ.symm).normalSpaceVectorBundle hn hdim
     (f.transDiffeomorph φ.symm).dualClass hn hdim (f.isClosed_range_transDiffeomorph hf φ.symm)
-        (o.comap (g := ContinuousMap.id Z) ((Fintype.card_fin r).trans hr.symm)
-          ((f.transDiffeomorph φ.symm).continuous_normalSpaceEquivOfTriangle f hn hn
+        (o.comap (g := ContinuousMap.id Z) (E := fun x ↦ f.isImmersion.NormalSpace x hn)
+          (φ := fun x ↦ (f.transDiffeomorph φ.symm).normalSpaceEquivOfComp f hn hn
+            (f.comp_transDiffeomorph_symm φ) x (φ.isInvertible_mfderiv hn))
+          ((Fintype.card_fin r).trans hr.symm)
+          ((f.transDiffeomorph φ.symm).continuous_normalSpaceEquivOfComp f hn hn
             (φ.contMDiff.of_le (ENat.one_le_iff_ne_zero_withTop.mpr hn))
             (fun _ ↦ φ.isInvertible_mfderiv hn) (f.comp_transDiffeomorph_symm φ))) hr =
       TopCat.singularCohomologyMap (TopCat.ofHom ⟨φ, φ.continuous⟩) _

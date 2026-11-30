@@ -15,7 +15,7 @@ import SymplecticGeometry.Geometry.Symplectic.Hamiltonian.MomentMap.ContMDiff
 /-!
 # Convexity of the image of a torus moment map, and connectedness of its fibres
 
-Let a compact commutative Lie group `G` act smoothly on a compact connected symplectic manifold
+Let a compact commutative Lie group `G` act smoothly on a compact preconnected symplectic manifold
 `(M, σ)` without boundary, preserving `σ`, with moment map `μ : M → 𝔤*`. Every point of `M` lies
 in a convexity chart of `μ` (`TauCeti.SmoothTwoForm.IsMomentMap.exists_isConvexChart_comp`), and `μ`
 is proper since `M` is compact, so the local-to-global theorem of Bjorndahl and Karshon, in the
@@ -96,8 +96,8 @@ attribute [local instance] LieGroup.minSmoothness_of_isRCLikeNormedField
 attribute [local instance] ContMDiffMul.boundarylessManifold
 
 /-- **The image of a moment map is convex.** Let a compact commutative Lie group `G` act smoothly
-on a compact connected symplectic manifold `(M, σ)` without boundary, preserving `σ`, with moment
-map `μ`. Then the image of `μ` is a convex subset of `𝔤*`. -/
+on a compact preconnected symplectic manifold `(M, σ)` without boundary, preserving `σ`, with
+moment map `μ`. Then the image of `μ` is a convex subset of `𝔤*`. -/
 theorem convex_range_of_preconnectedSpace
     (h : σ.IsMomentMap (InfinitesimalAction.fundamental I G I' M) μ) (hσ : σ.IsSymplectic)
     (hG : ∀ g : G, SmoothForm.mpullback (fun x : M ↦ g • x)
@@ -132,9 +132,10 @@ theorem isConnected_preimage_singleton
   simp
 
 /-- **The image of a torus moment map is the convex hull of the image of the fixed set.** Let a
-torus `G` act smoothly on a compact connected symplectic manifold `(M, σ)` without boundary,
+torus `G` act smoothly on a compact preconnected symplectic manifold `(M, σ)` without boundary,
 preserving `σ`, with moment map `μ`. Then the image of `μ` is the convex hull of the image under
-`μ` of the fixed set `M^G`. -/
+`μ` of the fixed set `M^G`. The suffix `_of_preconnectedSpace` refers to `M`; the hypothesis
+`[PreconnectedSpace G]` is what makes `G` a torus. -/
 theorem range_eq_convexHull_image_fixedPoints_of_preconnectedSpace [PreconnectedSpace G]
     (h : σ.IsMomentMap (InfinitesimalAction.fundamental I G I' M) μ) (hσ : σ.IsSymplectic)
     (hG : ∀ g : G, SmoothForm.mpullback (fun x : M ↦ g • x)

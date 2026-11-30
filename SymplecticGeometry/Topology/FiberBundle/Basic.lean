@@ -350,6 +350,7 @@ def productAtlas : Atlas F (Prod.fst : B × F → B) where
   trivAt_mem_charts _ := rfl
 
 /-- The product atlas has one chart, the identity of `B × F`. -/
+@[simp]
 theorem charts_productAtlas :
     (productAtlas B F).charts =
       {(Homeomorph.refl (B × F)).toTrivialization (proj := Prod.fst) fun _ ↦ by simp} :=

@@ -60,7 +60,7 @@ orientation of `M`.
   first-order behaviour of the ambient data along the surface. A map `φ` with `φ ∘ f = f'` that
   is `C¹` and `(J, J')`-holomorphic, with invertible derivative, at the points of `f(M)` gives
   equal numbers for `f` and `f'`: its derivative identifies the two complex normal bundles
-  (`TauCeti.SmoothEmbedding.normalSpaceEquivOfTriangle`), and Tau Ceti's
+  (`TauCeti.SmoothEmbedding.normalSpaceEquivOfComp`), and Tau Ceti's
   `TauCeti.complexEulerClass_eq_of_fiberwise` gives equal Euler classes.
 * `TauCeti.SmoothEmbedding.selfIntersectionNumber_compDiffeomorphOfBoundaryless_symm`: for a
   surface `C` charted on another two-dimensional space and a diffeomorphism `e` from `C` to a
@@ -231,17 +231,17 @@ theorem selfIntersectionNumber_eq_of_comp (f : SmoothEmbedding (𝓡 2) I ∞ M 
   let := f'.normalSpaceFiberBundle hn hdim'
   let := f'.normalSpaceVectorBundle hn hdim'
   -- The derivative of `φ` on normal spaces.
-  let Φ := f.normalSpaceEquivOfTriangle f' hn hn hφd hφ
+  let Φ := fun x ↦ f.normalSpaceEquivOfComp f' hn hn hφ x (hφd x)
   have hc : ∀ x v, Φ x (f.normalComplexStructure hn J hdim hJ x v) =
       f'.normalComplexStructure hn J' hdim' hJ' x (Φ x v) := fun x v ↦ by
     rw [normalComplexStructure_apply, normalComplexStructure_apply]
-    exact normalSpaceEquivOfTriangle_normalComplexStructureAt f f' hn hn hφd hφ x (hJ x) (hJ' x)
+    exact normalSpaceEquivOfComp_normalComplexStructureAt f f' hn hn hφ x (hφd x) (hJ x) (hJ' x)
       (hφJ x) v
   rw [selfIntersectionNumber_def, selfIntersectionNumber_def,
     complexEulerClass_eq_of_fiberwise (finrank_self ℂ) (finrank_self ℂ)
       ((f.normalComplexStructure hn J hdim hJ).continuous_fiberEquivOfCommute
         (G₁ := ℂ) (G₂ := ℂ) (f'.normalComplexStructure hn J' hdim' hJ') Φ hc
-        (f.continuous_normalSpaceEquivOfTriangle_of_contMDiffAt f' hn hn hφ₁ hφd hφ))]
+        (f.continuous_normalSpaceEquivOfComp_of_contMDiffAt f' hn hn hφ₁ hφd hφ))]
 
 end Number
 

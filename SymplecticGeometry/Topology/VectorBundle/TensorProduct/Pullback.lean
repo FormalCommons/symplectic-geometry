@@ -7,7 +7,6 @@ module
 
 public import TauCeti.Topology.VectorBundle.TensorProduct.Basic
 public import TauCeti.Topology.VectorBundle.Pullback
-import SymplecticGeometry.Topology.VectorBundle.Pullback
 
 /-!
 # Tensor products of pulled-back vector bundles

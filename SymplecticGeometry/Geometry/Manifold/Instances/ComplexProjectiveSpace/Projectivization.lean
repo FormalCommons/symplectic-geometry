@@ -18,13 +18,12 @@ import SymplecticGeometry.Geometry.Manifold.ContMDiff.RestrictScalars
 Tau Ceti's homeomorphism `TauCeti.ComplexProjectiveSpace.homeomorphProjectivization n` from the
 circle quotient of the unit sphere to the space of complex lines in `ℂⁿ⁺¹` is a diffeomorphism
 (Tau Ceti's `TauCeti.ComplexProjectiveSpace.diffeomorphProjectivization`, for the complex
-models). This file gives it as an analytic diffeomorphism of the underlying real manifolds.
-Both spaces are charted by their standard affine charts, and in these charts the homeomorphism and
-its inverse are the identity
-(`TauCeti.ComplexProjectiveSpace.homeomorphProjectivization_eq_affineChart_symm_affineChart` and
-`TauCeti.ComplexProjectiveSpace.homeomorphProjectivization_symm_eq_affineParam_affineChart`, in
-`SymplecticGeometry.Topology.ComplexProjectiveSpace.Homeomorph`), so both are holomorphic. The
-diffeomorphism is equivariant for the unitary group `U(n + 1)`, as the homeomorphism is
+models). This file gives it as an analytic diffeomorphism of the underlying real manifolds:
+the homeomorphism and its inverse are analytic for the complex models, by Tau Ceti's
+`TauCeti.ComplexProjectiveSpace.contMDiff_homeomorphProjectivization` and
+`TauCeti.ComplexProjectiveSpace.contMDiff_homeomorphProjectivization_symm`, so also for the real
+ones, by restriction of scalars. The diffeomorphism is equivariant for the unitary group
+`U(n + 1)`, as the homeomorphism is
 (`TauCeti.ComplexProjectiveSpace.homeomorphProjectivization_smul`).
 
 ## Main declarations

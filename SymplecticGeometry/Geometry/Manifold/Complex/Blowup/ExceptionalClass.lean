@@ -100,21 +100,21 @@ model, followed by `BlowupModel.normalSpaceZeroSectionRealEquiv`. -/
 def divisorNormalEquiv (ℓ : ℙ ℂ (Fin (n + 1) → ℂ)) :
     (divisorRealEmbedding c).isImmersion.NormalSpace ℓ ENat.coe_top_ne_zero ≃L[ℝ]
       Projectivization.Tautological ℂ (Fin (n + 1) → ℂ) ℓ :=
-  ((divisorRealEmbedding c).normalSpaceEquivOfTriangle (BlowupModel.zeroSectionRealEmbedding n)
+  ((divisorRealEmbedding c).normalSpaceEquivOfComp (BlowupModel.zeroSectionRealEmbedding n)
       ENat.coe_top_ne_zero ENat.coe_top_ne_zero
-      (isInvertible_mfderiv_lift_divisorRealEmbedding c)
       ((lift_comp_divisorRealEmbedding c).trans
-        (BlowupModel.coe_zeroSectionRealEmbedding (n := n)).symm) ℓ).trans
+        (BlowupModel.coe_zeroSectionRealEmbedding (n := n)).symm) ℓ
+      (isInvertible_mfderiv_lift_divisorRealEmbedding c ℓ)).trans
     (BlowupModel.normalSpaceZeroSectionRealEquiv n ENat.coe_top_ne_zero ℓ)
 
 /-- `divisorNormalEquiv c`, unfolded. -/
 theorem divisorNormalEquiv_def (ℓ : ℙ ℂ (Fin (n + 1) → ℂ)) :
     divisorNormalEquiv c ℓ =
-      ((divisorRealEmbedding c).normalSpaceEquivOfTriangle (BlowupModel.zeroSectionRealEmbedding n)
+      ((divisorRealEmbedding c).normalSpaceEquivOfComp (BlowupModel.zeroSectionRealEmbedding n)
           ENat.coe_top_ne_zero ENat.coe_top_ne_zero
-          (isInvertible_mfderiv_lift_divisorRealEmbedding c)
           ((lift_comp_divisorRealEmbedding c).trans
-            (BlowupModel.coe_zeroSectionRealEmbedding (n := n)).symm) ℓ).trans
+            (BlowupModel.coe_zeroSectionRealEmbedding (n := n)).symm) ℓ
+          (isInvertible_mfderiv_lift_divisorRealEmbedding c ℓ)).trans
         (BlowupModel.normalSpaceZeroSectionRealEquiv n ENat.coe_top_ne_zero ℓ) :=
   (rfl)
 
@@ -132,7 +132,7 @@ theorem divisorNormalEquiv_normalClass (ℓ : ℙ ℂ (Fin (n + 1) → ℂ))
             (divisorRealEmbedding c ℓ) w),
         BlowupModel.mfderiv_blowdown_zeroSection_mem ℓ _⟩ := by
   rw [divisorNormalEquiv_def, ContinuousLinearEquiv.trans_apply,
-    SmoothEmbedding.normalSpaceEquivOfTriangle_normalClass,
+    SmoothEmbedding.normalSpaceEquivOfComp_apply, SmoothEmbedding.normalMap_normalClass,
     BlowupModel.normalSpaceZeroSectionRealEquiv_normalClass, tangentSpaceCast_apply]
 
 /-- **A curve along a lifted line crosses the exceptional divisor with normal velocity `v`.**
@@ -177,7 +177,7 @@ theorem continuous_divisorNormalEquiv {K : Type*} :
         (fun ℓ ↦ (divisorRealEmbedding c).isImmersion.NormalSpace ℓ ENat.coe_top_ne_zero) ↦
       (⟨p.proj, divisorNormalEquiv c p.proj p.snd⟩ :
         TotalSpace ℂ (Projectivization.Tautological ℂ (Fin (n + 1) → ℂ))) := by
-  have h₁ := (divisorRealEmbedding c).continuous_normalSpaceEquivOfTriangle_of_contMDiffAt (K := K)
+  have h₁ := (divisorRealEmbedding c).continuous_normalSpaceEquivOfComp_of_contMDiffAt (K := K)
     (K' := K) (BlowupModel.zeroSectionRealEmbedding n) ENat.coe_top_ne_zero ENat.coe_top_ne_zero
     (fun ℓ ↦ (isLocalDiffeomorphAt_lift_divisorRealEmbedding c ℓ).contMDiffAt.of_le
       ENat.LEInfty.out)

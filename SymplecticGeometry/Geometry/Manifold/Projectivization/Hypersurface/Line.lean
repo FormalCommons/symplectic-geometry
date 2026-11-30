@@ -11,7 +11,6 @@ import Mathlib.Analysis.Complex.Polynomial.Basic
 import TauCeti.RingTheory.MvPolynomial.LinearSubst
 import SymplecticGeometry.LinearAlgebra.Projectivization.BinaryForm
 import TauCeti.Algebra.MvPolynomial.PDeriv
-import TauCeti.RingTheory.MvPolynomial.LinearSubst
 
 /-!
 # Lines meeting a smooth projective hypersurface
