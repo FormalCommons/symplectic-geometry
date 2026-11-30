@@ -657,8 +657,8 @@ private theorem eventuallyEq_of_overR {ρ : ℝ → ℝ → ℝ} {H φR : ℝ ×
   have hz' : z = (√z.1 ^ 2, ρ u' √z.1 ^ 2) := Prod.ext (Real.sq_sqrt h3.le).symm hz.symm
   rw [hz', hH u' (Ioo_subset_Icc_self (hab hu'')) _ hz1.le, hφR u' (hab hu'') _ ⟨hz1, h4⟩]
 
-/-- At each height `s ≥ 0`, the squared leaves `u ↦ ρ u √s ^ 2` of a family of positive curves
-`r = ρ u R`, strictly antitone in `u` at each `R > 0` and with `ρ u 0 ^ 2 = T u 0` on the axis
+/-- At each height `s ≥ 0`, the squared leaves `u ↦ ρ u √s ^ 2` of a family of curves `r = ρ u R`,
+positive and strictly antitone in `u` at each `R > 0` and with `ρ u 0 ^ 2 = T u 0` on the axis
 for some `T` with `u ↦ T u 0` strictly antitone, are strictly antitone in `u`. -/
 theorem strictAntiOn_cylinderLeaf_sq {ρ : ℝ → ℝ → ℝ} {s : ℝ} (hs : 0 ≤ s)
     (hpos : ∀ u ∈ Icc u₀ u₂, ∀ R, 0 < R → 0 < ρ u R)
