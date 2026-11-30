@@ -29,10 +29,13 @@ Tau Ceti's concave truncation `TauCeti.concaveTruncation a b` is the primitive o
   `SymplecticGeometry.add_mul_sub_add_mul_sub_sq_div_two_le`.
 
 The bounds on `τ` come from
-`SymplecticGeometry/Analysis/SpecialFunctions/SmoothTransition/Deriv.lean`. The statements
-involve only Tau Ceti's `concaveTruncation` and, for the second derivative, the derivative of
-`Real.smoothTransition`, so once those bounds on `τ` are in Tau Ceti, this file could move to
-Tau Ceti's `TauCeti/Analysis/SpecialFunctions/ConcaveTruncation.lean`.
+`SymplecticGeometry/Analysis/SpecialFunctions/SmoothTransition/Deriv.lean`, and the
+second-order lower bound `SymplecticGeometry.add_mul_sub_add_mul_sub_sq_div_two_le` from
+`SymplecticGeometry/Analysis/Calculus/Deriv/SecondOrderLowerBound.lean`. The statements involve
+only Tau Ceti's `concaveTruncation` and, for the second derivative, the derivative of
+`Real.smoothTransition`, so once those bounds on `τ` and that second-order lower bound are in
+Tau Ceti, this file could move to Tau Ceti's
+`TauCeti/Analysis/SpecialFunctions/ConcaveTruncation.lean`.
 -/
 
 public section
