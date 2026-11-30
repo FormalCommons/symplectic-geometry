@@ -12,12 +12,17 @@ import SymplecticGeometry.Analysis.Calculus.FDeriv.Bilinear
 import SymplecticGeometry.Geometry.Symplectic.Lefschetz.Transversality.Derivative.CriticalPoints
 import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.Chart
 import SymplecticGeometry.Analysis.Calculus.MeanValue
+import SymplecticGeometry.Analysis.SpecialFunctions.Pow.Asymptotics
 import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.ChartChange
 import TauCeti.Analysis.Calculus.Bilinear
 import TauCeti.Analysis.Calculus.SecondDerivative
 import TauCeti.Topology.Algebra.Module.SymmetricBilinear.Basic
 public import Mathlib.LinearAlgebra.QuadraticForm.Basic
 public import SymplecticGeometry.Geometry.Symplectic.Lefschetz.Perturbation.Cutoff
+public import SymplecticGeometry.Geometry.Symplectic.Lefschetz.Model
+import SymplecticGeometry.Analysis.Matrix.QuadraticForm
+import SymplecticGeometry.Analysis.Normed.Lp.PiLp
+import SymplecticGeometry.Analysis.SpecialFunctions.Pow.Asymptotics
 import TauCeti.Analysis.Calculus.IteratedFDeriv.Bilinear
 
 /-!
@@ -64,6 +69,15 @@ of the second component that makes `q` equal to the model near the centre.
   (`SymplecticGeometry.RescaledUnitaryCharts.exists_norm_fderiv_dbarFun_quotientReading_le`).
   Applied to the swapped pair `fun k y ↦ (s k y).swap`, it gives the same bound where the second
   component dominates.
+* `IsAsymptoticallyHolomorphic.exists_linearEquiv_quotientModel_eq`, in the namespace
+  `SymplecticGeometry.RescaledUnitaryCharts`: for `ι = Fin 2` and with the hypotheses above and
+  `η' > 0`, for `k` large, at such a centre `a` where the complex-linear part of
+  `fderiv ℝ (D.quotientDelReading k a (s k)) 0` is bounded below by `η'`, the model is
+  `z ↦ q 0 + c + LefschetzModel.quadric (A w)` for a complex-linear automorphism `A` of `ℂ²`.
+  Read through `quotientHessian_mulVec`, the lower bound makes `H` bounded below by `η' / 2` in
+  the sup norm; once `C * k ^ (-1/2) < η' / 2`, the near symmetry above and
+  `Matrix.separatingLeft_associated_toQuadraticForm'_of_le_norm_mulVec` make the bilinear form of
+  the quadratic part separating, and `LefschetzModel.exists_linearEquiv_quadric_comp` gives `A`.
 * `SymplecticGeometry.RescaledUnitaryCharts.contDiff_quotientModel`,
   `SymplecticGeometry.RescaledUnitaryCharts.fderiv_quotientModel`,
   `SymplecticGeometry.RescaledUnitaryCharts.fderiv_fderiv_quotientModel` and
@@ -132,6 +146,16 @@ of the second component that makes `q` equal to the model near the centre.
   sections cut off at radius `r`
   (`SymplecticGeometry.RescaledUnitaryCharts.exists_jetNorm_sectionOfReading_chartCutoff_mul_le`,
   with `n = 2`) gives the bound on the section.
+* `exists_norm_fderiv_quotientReading_sub_criticalPointCorrection_sub_quotientModel_le`, in
+  the namespace `SymplecticGeometry.RescaledUnitaryCharts.IsAsymptoticallyHolomorphic`: with the
+  same hypotheses, there are `R > 0` and `C` such that for `k` large, `0 < r ≤ R`, every `c`
+  and `‖z‖ < r`, the reading `q'` of the pencil quotient of the corrected pair is
+  differentiable at `z` and
+  `‖d(q' - quotientModel k y s c) z‖ ≤ C * (k ^ (-1/2) + r ^ 2 + ‖c‖ / r)`. Near `z`, where the
+  reading of `s⁰` does not vanish, `q' - quotientModel k y s c` is `(1 - χ) • (E - c)`, so its
+  derivative is at most `‖dχ‖ * ‖E - c‖ + ‖d(E - c)‖`, with `‖dχ‖ ≤ C / r`
+  (`SymplecticGeometry.exists_norm_iteratedFDeriv_chartCutoff_le`) and the bounds on `E - c` of
+  `SymplecticGeometry.norm_iteratedFDeriv_sub_const_le_mul_pow`.
 
 ## References
 
@@ -291,6 +315,59 @@ theorem IsAsymptoticallyHolomorphic.exists_norm_sub_transpose_le [I.Boundaryless
   calc _ ≤ D.bound 1 * (k : ℝ) ^ (-1 / 2 : ℝ) * C :=
       mul_le_mul hdJ hq (norm_nonneg _) hb
     _ = D.bound 1 * C * (k : ℝ) ^ (-1 / 2 : ℝ) := by ring
+
+/-! ### The model as the quadric in linear coordinates -/
+
+/-- **The quadratic model is the quadric in linear coordinates.** Let `M` be boundaryless,
+`ρ₀ > 0`, `s = (s⁰, s¹)` a pair of asymptotically holomorphic sequences and `η, η' > 0`. For
+`k` large, at every point `a` with `η / 2 ≤ ‖s k a‖ ≤ 2 * ‖(s k a).1‖` where the complex-linear
+part `L` of the derivative at `0` of the reading `D.quotientDelReading k a (s k)` of `∂` of the
+pencil quotient satisfies `η' * ‖v‖ ≤ ‖L v‖` for every `v`, there is a complex-linear
+automorphism `A` of `ℂ²` such that for every `c : ℂ` the quadratic model
+`D.quotientModel k a (s k) c` is `z ↦ q 0 + c + quadric (A w)`, for
+`q = D.quotientReading k a (s k)` and `w = (complexToRealEuclidean (Fin 2)).symm z`. -/
+theorem IsAsymptoticallyHolomorphic.exists_linearEquiv_quotientModel_eq [I.Boundaryless]
+    (D : RescaledUnitaryCharts P σ J α (Fin 2) k₀ ρ₀) (hρ₀ : 0 < ρ₀) {η η' : ℝ} (hη : 0 < η)
+    (hη' : 0 < η') {s : ∀ k : ℕ, Π y, PowerBundle P k y × PowerBundle P k y}
+    (hs₀ : D.IsAsymptoticallyHolomorphic (fun k y ↦ (s k y).1))
+    (hs₁ : D.IsAsymptoticallyHolomorphic (fun k y ↦ (s k y).2)) :
+    ∀ᶠ k : ℕ in Filter.atTop, ∀ a : M, η / 2 ≤ ‖s k a‖ → ‖s k a‖ ≤ 2 * ‖(s k a).1‖ →
+      (∀ v, η' * ‖v‖ ≤
+        ‖complexLinearPartContinuousLinearMap (stdComplexStructureCLM (Fin 2))
+          (Complex.smulIEquiv (EuclideanSpace ℂ (Fin 2)) :
+            EuclideanSpace ℂ (Fin 2) →L[ℝ] EuclideanSpace ℂ (Fin 2))
+          (fderiv ℝ (D.quotientDelReading k a (s k)) 0) v‖) →
+      ∃ A : (Fin 2 → ℂ) ≃ₗ[ℂ] (Fin 2 → ℂ), ∀ c z, D.quotientModel k a (s k) c z =
+        D.quotientReading k a (s k) 0 + c +
+          LefschetzModel.quadric (A ((complexToRealEuclidean (Fin 2)).symm z)) := by
+  obtain ⟨C, hC⟩ := IsAsymptoticallyHolomorphic.exists_norm_sub_transpose_le D hρ₀ hη hs₀ hs₁
+  filter_upwards [hC, Real.eventually_mul_rpow_neg_half_lt C (half_pos hη')]
+    with k hCk hk a ha ha₁ hL
+  set H := D.quotientHessian k a (s k)
+  -- The lower bound on the complex-linear part gives `η' / 2 * ‖w‖ ≤ ‖H *ᵥ w‖` in the sup
+  -- norm on `Fin 2 → ℂ`, through `quotientHessian_mulVec`.
+  have hH (w : Fin 2 → ℂ) : η' / 2 * ‖w‖ ≤ ‖H *ᵥ w‖ := by
+    set x := complexLinearPartContinuousLinearMap (stdComplexStructureCLM (Fin 2))
+      (Complex.smulIEquiv (EuclideanSpace ℂ (Fin 2)) :
+        EuclideanSpace ℂ (Fin 2) →L[ℝ] EuclideanSpace ℂ (Fin 2))
+      (fderiv ℝ (D.quotientDelReading k a (s k)) 0) (complexToRealEuclidean (Fin 2) w)
+    have hw : ‖w‖ ≤ ‖complexToRealEuclidean (Fin 2) w‖ :=
+      (pi_norm_le_iff_of_nonneg (norm_nonneg _)).2 fun i ↦ by
+        simpa using norm_complexToRealEuclidean_symm_apply_le (complexToRealEuclidean (Fin 2) w) i
+    have hx : ‖x‖ ≤ 2 * ‖WithLp.ofLp x‖ := by
+      simpa using PiLp.norm_le_card_mul_of_norm_apply_le (x := x)
+        fun i ↦ norm_le_pi_norm (WithLp.ofLp x) i
+    rw [D.quotientHessian_mulVec]
+    nlinarith [hL (complexToRealEuclidean (Fin 2) w)]
+  have hsep := H.separatingLeft_associated_toQuadraticForm'_of_le_norm_mulVec hH (hCk a ha ha₁)
+    (by rw [Fintype.card_fin]; push_cast; linarith)
+  obtain ⟨A, hA⟩ := LefschetzModel.exists_linearEquiv_quadric_comp
+    ((1 / 2 : ℂ) • H.toQuadraticForm') (by
+      rw [map_smul]
+      exact fun v hv ↦ hsep v fun w ↦ by simpa using hv w)
+  refine ⟨A, fun c z ↦ ?_⟩
+  rw [quotientModel_def, ← Function.comp_apply (f := LefschetzModel.quadric), ← hA,
+    _root_.smul_apply, smul_eq_mul]
 
 /-! ### Calculus of the quadratic model -/
 
@@ -758,6 +835,121 @@ theorem IsAsymptoticallyHolomorphic.exists_jetNorm_criticalPointCorrection_le
   rw [criticalPointCorrection_def]
   exact (hC₂k y (A := 4 * A * B₀) hr hr1.le (fun z hz ↦ ((hpt z hz).1.sub contDiffAt_const).mul
     (hpt z hz).2.1) hprod x).trans_eq (by simp only [A]; ring)
+
+namespace IsAsymptoticallyHolomorphic
+
+/-- **The corrected pencil quotient against the model on the critical ball.** Let `M` be a
+Hausdorff boundaryless manifold with the metric `g(v, w) = σ(v, J w)` of a compatible pair, `α` a
+connection form, `ρ₀ > 0`, `s = (s⁰, s¹)` a pair of asymptotically holomorphic sequences and
+`η > 0`. There are `R > 0` and `C` such that, for `k` large, at every point `y` with
+`η / 2 ≤ ‖s k y‖ ≤ 2 * ‖(s k y).1‖` where `∂` of the pencil quotient vanishes, for every
+`0 < r ≤ R`, every `c : ℂ` and every `z` with `‖z‖ < r`, the reading `q'` at `y` of the pencil
+quotient of the pair `(s⁰, s¹ - D.criticalPointCorrection k y r c (s k))` is differentiable at
+`z`, and the derivative at `z` of `q' - D.quotientModel k y (s k) c` has norm at most
+`C * (k ^ (-1/2) + r ^ 2 + ‖c‖ / r)`. Applied to the swapped pair `fun k y ↦ (s k y).swap`, it
+gives the same where the second component dominates. -/
+theorem exists_norm_fderiv_quotientReading_sub_criticalPointCorrection_sub_quotientModel_le
+    [T2Space M] [I.Boundaryless] [RiemannianBundle (fun x : M ↦ TangentSpace I x)]
+    (hg : ∀ (y : M) (v w : TangentSpace I y), inner ℝ v w = σ.eval₂ y v (J y w))
+    (hJ : σ.Compatible J) (hα : IsCircleConnectionForm α) (hρ₀ : 0 < ρ₀) {η : ℝ} (hη : 0 < η)
+    {s : ∀ k : ℕ, Π y, PowerBundle P k y × PowerBundle P k y}
+    (hs₀ : D.IsAsymptoticallyHolomorphic (fun k y ↦ (s k y).1))
+    (hs₁ : D.IsAsymptoticallyHolomorphic (fun k y ↦ (s k y).2)) :
+    ∃ R > 0, ∃ C, ∀ᶠ k : ℕ in Filter.atTop, ∀ y : M, η / 2 ≤ ‖s k y‖ →
+      ‖s k y‖ ≤ 2 * ‖(s k y).1‖ → J.delFunction (pencilQuotient k (s k)) y = 0 →
+      ∀ (r : ℝ) (c : ℂ), 0 < r → r ≤ R → ∀ z : StdSpace ι, ‖z‖ < r →
+        DifferentiableAt ℝ (D.quotientReading k y fun x ↦
+          ((s k x).1, (s k x).2 - D.criticalPointCorrection k y r c (s k) x)) z ∧
+        ‖fderiv ℝ ((D.quotientReading k y fun x ↦
+            ((s k x).1, (s k x).2 - D.criticalPointCorrection k y r c (s k) x)) -
+              D.quotientModel k y (s k) c) z‖ ≤
+          C * ((k : ℝ) ^ (-1 / 2 : ℝ) + r ^ 2 + ‖c‖ / r) := by
+  obtain ⟨R₁, hR₁, C₁, hC₁⟩ :=
+    IsAsymptoticallyHolomorphic.exists_norm_quotientReading_sub_quotientModel_le D hg hJ hα hρ₀
+      hη hs₀ hs₁
+  obtain ⟨B₀, -, hB₀⟩ :=
+    IsAsymptoticallyHolomorphic.exists_forall_jetNormAt_le D hg hJ hα hρ₀ hs₀ 1 2
+  obtain ⟨B₁, -, hB₁⟩ :=
+    IsAsymptoticallyHolomorphic.exists_forall_jetNormAt_le D hg hJ hα hρ₀ hs₁ 1 2
+  obtain ⟨R₀, hR₀, hlow⟩ := IsAsymptoticallyHolomorphic.exists_eventually_half_le_norm_reading
+    D hg hJ hα hρ₀ (by positivity : 0 < η / 4) hs₀
+  obtain ⟨Cχ, hCχ0, hCχ⟩ := exists_norm_iteratedFDeriv_chartCutoff_le (V := StdSpace ι) 1
+  set C := max C₁ 0
+  have hC : 0 ≤ C := le_max_right _ _
+  set R := min 1 (min R₀ R₁)
+  have hR : 0 < R := lt_min one_pos (lt_min hR₀ hR₁)
+  obtain ⟨hR1, hRR₀, hRR₁⟩ : R ≤ 1 ∧ R ≤ R₀ ∧ R ≤ R₁ :=
+    ⟨min_le_left _ _, (min_le_right _ _).trans (min_le_left _ _),
+      (min_le_right _ _).trans (min_le_right _ _)⟩
+  refine ⟨R, hR, (1 + Cχ) * (C + 1), ?_⟩
+  filter_upwards [hC₁, hB₀, hB₁, hlow, Filter.eventually_ge_atTop k₀,
+    Real.eventually_lt_mul_sqrt 1 hρ₀] with k hCk hk₀ hk₁ hkl hk hks
+  intro y hy hy₁ hdel r c hr hrR z hz
+  set f := D.reading k y fun y ↦ (s k y).1
+  set q' := D.quotientReading k y fun x ↦
+    ((s k x).1, (s k x).2 - D.criticalPointCorrection k y r c (s k) x) with hq'
+  set Er := D.quotientReading k y (s k) - D.quotientModel k y (s k) 0 with hEr
+  set κ := (k : ℝ) ^ (-1 / 2 : ℝ)
+  set χ : StdSpace ι → ℝ := chartCutoff r
+  -- On the ball of radius `R`, the error is `C²`, and `q'` minus the model is `(1 - χ) • (E - c)`.
+  have hU : ∀ w ∈ Metric.ball (0 : StdSpace ι) R, ContDiffAt ℝ 2 Er w ∧
+      q' w - D.quotientModel k y (s k) c w = (1 - χ w) • (Er w - c) := by
+    intro w hw
+    have hw1 : w ∈ Metric.ball (0 : StdSpace ι) 1 := Metric.ball_subset_ball hR1 hw
+    obtain ⟨hc₀, -, -, -⟩ := hk₀ y w hw1
+    obtain ⟨hc₁, -, -, -⟩ := hk₁ y w hw1
+    have hlw := hkl y (by linarith) w (Metric.ball_subset_ball hRR₀ hw)
+    have hne : f w ≠ 0 := norm_pos_iff.1 ((by positivity : 0 < η / 4 / 2).trans_le hlw)
+    have hwk : ‖w‖ < ρ₀ * √k := ((mem_ball_zero_iff.1 hw).trans_le hR1).trans hks
+    refine ⟨(D.contDiffAt_quotientReading (hc₀.of_le (by simp)) (hc₁.of_le (by simp)) hne).sub
+      (D.contDiff_quotientModel k y (s k) 0).contDiffAt, ?_⟩
+    rw [hq', quotientReading_sub_snd,
+      D.reading_criticalPointCorrection hk y r c (s k) hwk,
+      mul_div_assoc, mul_div_cancel_right₀ _ hne, hEr, Pi.sub_apply, quotientModel_def,
+      quotientModel_def, Complex.real_smul, Complex.ofReal_sub, Complex.ofReal_one]
+    ring
+  have hzR : z ∈ Metric.ball (0 : StdSpace ι) R := mem_ball_zero_iff.2 (hz.trans_le hrR)
+  have hev : q' - D.quotientModel k y (s k) c =ᶠ[nhds z] fun w ↦ (1 - χ w) • (Er w - c) :=
+    Filter.eventuallyEq_of_mem (Metric.isOpen_ball.mem_nhds hzR) fun w hw ↦ (hU w hw).2
+  have hEd : HasFDerivAt (fun w ↦ Er w - c) (fderiv ℝ (fun w ↦ Er w - c) z) z :=
+    (((hU z hzR).1.sub contDiffAt_const).differentiableAt two_ne_zero).hasFDerivAt
+  have hχd : HasFDerivAt χ (fderiv ℝ χ z) z :=
+    ((contDiff_chartCutoff (n := 1) r).differentiable one_ne_zero z).hasFDerivAt
+  have hd := ((hχd.const_sub 1).smul hEd).congr_of_eventuallyEq hev
+  have hq'd := hd.differentiableAt.add
+    ((D.contDiff_quotientModel (n := 1) k y (s k) c).differentiable one_ne_zero z)
+  rw [sub_add_cancel] at hq'd
+  refine ⟨hq'd, ?_⟩
+  -- The bounds on `E - c`, its derivative and that of `χ` at `z`.
+  set A := (C + 1) * (r + κ / r + ‖c‖ / r ^ 2)
+  have hr1 : r ≤ 1 := hrR.trans hR1
+  have hκ : 0 ≤ κ := Real.rpow_nonneg (Nat.cast_nonneg k) _
+  obtain ⟨h0, h1, h2⟩ := hCk y hy hy₁ hdel z (Metric.ball_subset_ball hRR₁ hzR)
+  have hCC : C₁ ≤ C := le_max_left _ _
+  have hh := fun {i : ℕ} (hi : i ≤ 2) ↦ norm_iteratedFDeriv_sub_const_le_mul_pow hr hr1 hC hκ
+    hz.le (hU z hzR).1 (h0.trans (mul_le_mul_of_nonneg_right hCC (by positivity)))
+    (h1.trans (mul_le_mul_of_nonneg_right hCC (by positivity)))
+    (h2.trans (mul_le_mul_of_nonneg_right hCC (by positivity))) c hi
+  have hE0 : ‖Er z - c‖ ≤ A * r ^ 2 := by
+    simpa only [norm_iteratedFDeriv_zero] using hh (i := 0) (by norm_num)
+  have hE1 : ‖fderiv ℝ (fun w ↦ Er w - c) z‖ ≤ A * r := by
+    simpa only [norm_iteratedFDeriv_one, Nat.reduceSub, pow_one] using hh (i := 1) (by norm_num)
+  have hχ1 : ‖fderiv ℝ χ z‖ ≤ Cχ / r := by
+    simpa only [norm_iteratedFDeriv_one, pow_one] using hCχ 1 le_rfl r hr z
+  have hχ0 : ‖1 - χ z‖ ≤ 1 := by
+    rw [Real.norm_eq_abs, abs_le]
+    constructor <;> linarith [chartCutoff_nonneg r z, chartCutoff_le_one r z]
+  rw [hd.fderiv]
+  calc _ ≤ ‖1 - χ z‖ * ‖fderiv ℝ (fun w ↦ Er w - c) z‖ + ‖fderiv ℝ χ z‖ * ‖Er z - c‖ := by
+        refine (norm_add_le _ _).trans (add_le_add (norm_smul (1 - χ z) _).le ?_)
+        rw [norm_smulRight_apply, norm_neg]
+    _ ≤ 1 * (A * r) + Cχ / r * (A * r ^ 2) := by gcongr
+    _ = (1 + Cχ) * (C + 1) * (κ + r ^ 2 + ‖c‖ / r) := by
+        simp only [A]
+        field_simp
+        ring
+
+end IsAsymptoticallyHolomorphic
 
 end RescaledUnitaryCharts
 

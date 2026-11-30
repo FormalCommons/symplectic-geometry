@@ -6,16 +6,19 @@ Authors: The FormalCommons contributors
 module
 
 public import TauCeti.Topology.VectorBundle.OrthonormalFrame.Principal
-import SymplecticGeometry.Topology.FiberBundle.Basic
+import Mathlib.Topology.VectorBundle.FiniteDimensional
 
 /-!
 # Orthonormal frames of a vector bundle
 
 Let `E → B` be a vector bundle over an `RCLike` field `𝕜` with finite-dimensional model fibre `F`
-and fibre inner products with continuous norm, and let `V` be a finite-dimensional inner product
-space of the dimension of `F`. Every fibre `E b` then has an orthonormal frame `V ≃ₗᵢ[𝕜] E b`:
-the fibres of Tau Ceti's orthonormal frame bundle `TauCeti.OrthonormalFrameBundle.Fiber 𝕜 F E V`
-are nonempty (`TauCeti.OrthonormalFrameBundle.Fiber.instNonempty`).
+and an inner product on each fibre, and let `V` be a finite-dimensional inner product space of the
+dimension of `F`. Every fibre `E b` then has an orthonormal frame `V ≃ₗᵢ[𝕜] E b`: the fibres of
+Tau Ceti's orthonormal frame bundle `TauCeti.OrthonormalFrameBundle.Fiber 𝕜 F E V` are nonempty
+(`TauCeti.OrthonormalFrameBundle.Fiber.instNonempty`). Neither continuity of the fibre norms nor
+completeness of `V` is needed: `E b` is finite-dimensional of the dimension of `V`
+(`VectorBundle.finiteDimensional`, `VectorBundle.finrank_eq`), and `OrthonormalBasis.equiv` turns
+orthonormal bases of `V` and of `E b` into a frame.
 
 ## Main results
 
@@ -36,16 +39,19 @@ namespace TauCeti.OrthonormalFrameBundle.Fiber
 
 variable {𝕜 : Type*} [RCLike 𝕜] {B : Type*} {F : Type*} {E : B → Type*}
   [∀ x, NormedAddCommGroup (E x)] [∀ x, InnerProductSpace 𝕜 (E x)]
-  {V : Type*} [NormedAddCommGroup V] [InnerProductSpace 𝕜 V] [CompleteSpace V]
+  {V : Type*} [NormedAddCommGroup V] [InnerProductSpace 𝕜 V]
   [NormedAddCommGroup F] [NormedSpace 𝕜 F] [TopologicalSpace (TotalSpace F E)]
-  [TopologicalSpace B] [FiberBundle F E] [VectorBundle 𝕜 F E] [ContinuousFiberNorm F E]
+  [TopologicalSpace B] [FiberBundle F E] [VectorBundle 𝕜 F E]
   [FiniteDimensional 𝕜 F] [FiniteDimensional 𝕜 V] [Fact (Module.finrank 𝕜 V = Module.finrank 𝕜 F)]
 
 /-- If `V` is finite-dimensional of the dimension of the model fibre `F`, then each fibre `E b`
-of a vector bundle with fibre inner products of continuous norm has an orthonormal frame
+of a vector bundle with an inner product on each fibre has an orthonormal frame
 `V ≃ₗᵢ[𝕜] E b`. -/
-instance instNonempty (b : B) : Nonempty (Fiber 𝕜 F E V b) :=
-  FiberBundle.nonempty_fiber (unitary (V →L[𝕜] V)) _ b
+instance instNonempty (b : B) : Nonempty (Fiber 𝕜 F E V b) := by
+  have := VectorBundle.finiteDimensional 𝕜 F E b
+  exact ⟨⟨(stdOrthonormalBasis 𝕜 V).equiv (stdOrthonormalBasis 𝕜 (E b))
+    (finCongr ((Fact.out : Module.finrank 𝕜 V = _).trans
+      (VectorBundle.finrank_eq 𝕜 F E b).symm))⟩⟩
 
 end TauCeti.OrthonormalFrameBundle.Fiber
 

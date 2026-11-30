@@ -10,11 +10,11 @@ public import Mathlib.Analysis.Calculus.Deriv.Basic
 import Mathlib.Analysis.Calculus.ContDiff.Deriv
 import Mathlib.Analysis.Calculus.ContDiff.Operations
 import Mathlib.Analysis.Calculus.Deriv.Add
-import Mathlib.Analysis.Normed.Module.Ball.Pointwise
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 import Mathlib.Topology.MetricSpace.Thickening
 import SymplecticGeometry.Analysis.Calculus.BumpFunction.FiniteDimension
 import SymplecticGeometry.Analysis.Calculus.BumpFunction.Thickening
+import SymplecticGeometry.Topology.MetricSpace.Thickening
 
 /-!
 # Smooth functions with positive derivative extending a given one
@@ -52,11 +52,8 @@ theorem ContDiffOn.exists_contDiff_deriv_pos_eventuallyEq_nhdsSet_Icc {f : ℝ �
   rcases lt_or_ge b a with hba | hab
   · exact ⟨id, contDiff_id, fun x ↦ by simp, by simp [Icc_eq_empty_of_lt hba, EventuallyEq]⟩
   obtain ⟨δ, hδ, hδU⟩ := isCompact_Icc.exists_cthickening_subset_open hU habU
+  rw [Real.cthickening_Icc hab hδ.le] at hδU
   set K := Icc (a - δ) (b + δ)
-  replace hδU : K ⊆ U := fun x hx ↦ hδU <| Metric.mem_cthickening_of_dist_le x (max a (min x b))
-    δ _ ⟨le_max_left _ _, max_le hab (min_le_right _ _)⟩ <| by
-      rw [Real.dist_eq, abs_le]
-      constructor <;> cases max_cases a (min x b) <;> cases min_cases x b <;> linarith [hx.1, hx.2]
   obtain ⟨g, hg, hgf⟩ :=
     hf.exists_contDiff_eventuallyEq_nhdsSet isCompact_Icc (hU.mem_nhdsSet.2 hδU)
   have hgK : ∀ x ∈ K, 0 < deriv g x := fun x hx ↦
@@ -66,10 +63,7 @@ theorem ContDiffOn.exists_contDiff_deriv_pos_eventuallyEq_nhdsSet_Icc {f : ℝ �
   -- `0` outside `K`.
   obtain ⟨ρ, hρ, hρ01, hρ1, hρs, -⟩ :=
     SymplecticGeometry.exists_contDiff_cutoff_cthickening (Icc a b) (by positivity : 0 < δ / 6)
-  rw [Real.Icc_eq_closedBall, cthickening_closedBall (by positivity) (by linarith),
-    Real.closedBall_eq_Icc] at hρ1 hρs
-  have hρ₁ : ∀ x ∈ Icc (a - δ / 6) (b + δ / 6), ρ x = 1 := fun x hx ↦
-    hρ1 ⟨by linarith [hx.1], by linarith [hx.2]⟩
+  rw [Real.cthickening_Icc hab (by positivity)] at hρ1 hρs
   have hρ₀ : ∀ x ∉ K, ρ x = 0 := fun x hx ↦ image_eq_zero_of_notMem_tsupport fun h ↦
     hx ⟨by linarith [(hρs h).1], by linarith [(hρs h).2]⟩
   set h : ℝ → ℝ := fun x ↦ ρ x * deriv g x + (1 - ρ x) with h_def
@@ -93,7 +87,7 @@ theorem ContDiffOn.exists_contDiff_deriv_pos_eventuallyEq_nhdsSet_Icc {f : ℝ �
     have hsub : uIcc a x ⊆ Icc (a - δ / 6) (b + δ / 6) :=
       uIcc_subset_Icc ⟨by linarith, by linarith⟩ (Ioo_subset_Icc_self hx)
     have : ∫ t in a..x, h t = ∫ t in a..x, deriv g t :=
-      intervalIntegral.integral_congr fun t ht ↦ by simp [h_def, hρ₁ t (hsub ht)]
+      intervalIntegral.integral_congr fun t ht ↦ by simp [h_def, hρ1 (hsub ht)]
     simp only [hF, this, intervalIntegral.integral_deriv_eq_sub (fun t _ ↦ hg₁ t)
       (hg'.continuous.intervalIntegrable _ _)]
     ring

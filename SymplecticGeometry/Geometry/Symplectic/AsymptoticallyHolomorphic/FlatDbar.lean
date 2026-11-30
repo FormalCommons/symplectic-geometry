@@ -104,14 +104,16 @@ the connection term.
   `SymplecticGeometry.modelDbar_smul`: it is additive and commutes with negation and complex
   scalars; `SymplecticGeometry.modelDbar_congr_of_eventuallyEq`: its value at `z` depends only on
   the germ of `f` at `z`; `SymplecticGeometry.norm_modelDbar_le`: its norm is at most that of
-  the model connection.
+  the model connection, and `SymplecticGeometry.norm_modelDbar_le_jetNormAt` that at the origin it
+  is at most the jet norm of `f`.
 * `SymplecticGeometry.modelDbar_mul`, `SymplecticGeometry.modelDbar_coord_mul`: the Leibniz rule
   for the model `∂̄`, and its form for a product with a complex coordinate;
   `SymplecticGeometry.modelDel_mul`: the Leibniz rule for the model `∂`;
   `SymplecticGeometry.modelDel_add`, `SymplecticGeometry.modelDel_neg`,
   `SymplecticGeometry.modelDel_smul`: it is additive and commutes with negation and complex
   scalars; `SymplecticGeometry.norm_modelDel_le`: its norm is at most that of the model
-  connection; `SymplecticGeometry.modelDel_congr_of_eventuallyEq`: its value at `z` depends only
+  connection, and `SymplecticGeometry.norm_modelDel_le_jetNormAt` at the origin that of the jet
+  norm of `f`; `SymplecticGeometry.modelDel_congr_of_eventuallyEq`: its value at `z` depends only
   on the germ of `f` at `z`, and `SymplecticGeometry.modelDel_eventuallyEq` says the same of its
   germ.
 
@@ -780,6 +782,22 @@ theorem norm_modelDbar_le (f : StdSpace ι → ℂ) (z : StdSpace ι) :
   rw [modelDbar_def, modelDbarWith_def]
   exact norm_complexAntilinearPartContinuousLinearMap_le
     (fun v ↦ by simp [norm_stdComplexStructure]) (fun w ↦ by simp) _
+
+/-- At the origin, the model `∂` of `f` has operator norm at most the `n`-jet norm of `f` at `0`,
+for `1 ≤ n`. -/
+theorem norm_modelDel_le_jetNormAt {n : ℕ} (hn : 1 ≤ n) (f : StdSpace ι → ℂ) :
+    ‖modelDel f 0‖ ≤ jetNormAt ℝ n f 0 :=
+  calc ‖modelDel f 0‖ ≤ ‖modelConnection f 0‖ := norm_modelDel_le f 0
+    _ = ‖fderiv ℝ f 0‖ := by rw [modelConnection_zero_eq_fderiv]
+    _ ≤ jetNormAt ℝ n f 0 := norm_fderiv_le_jetNormAt hn f 0
+
+/-- At the origin, the model `∂̄` of `f` has operator norm at most the `n`-jet norm of `f` at `0`,
+for `1 ≤ n`. -/
+theorem norm_modelDbar_le_jetNormAt {n : ℕ} (hn : 1 ≤ n) (f : StdSpace ι → ℂ) :
+    ‖modelDbar f 0‖ ≤ jetNormAt ℝ n f 0 :=
+  calc ‖modelDbar f 0‖ ≤ ‖modelConnection f 0‖ := norm_modelDbar_le f 0
+    _ = ‖fderiv ℝ f 0‖ := by rw [modelConnection_zero_eq_fderiv]
+    _ ≤ jetNormAt ℝ n f 0 := norm_fderiv_le_jetNormAt hn f 0
 
 /-- The **Leibniz rule** for the model `∂`: for `f` and `g` differentiable at `z`, the model
 `∂` of `f * g` at `z` is `f z` times the model `∂` of `g` plus `g z` times the flat `∂` of

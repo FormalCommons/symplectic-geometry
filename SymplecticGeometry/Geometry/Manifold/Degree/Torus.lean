@@ -240,6 +240,18 @@ theorem npowTorus_apply (n : ℕ) (w : Circle × Circle) :
     npowTorus n w = HPow.hPow (γ := torus) w n :=
   (rfl)
 
+/-- The first coordinate of `npowTorus n w` is the power `w.1 ^ n` of the first coordinate of
+`w`. -/
+@[simp]
+theorem npowTorus_fst (n : ℕ) (w : Circle × Circle) : (npowTorus n w).1 = w.1 ^ n :=
+  Prod.pow_fst w n
+
+/-- The second coordinate of `npowTorus n w` is the power `w.2 ^ n` of the second coordinate of
+`w`. -/
+@[simp]
+theorem npowTorus_snd (n : ℕ) (w : Circle × Circle) : (npowTorus n w).2 = w.2 ^ n :=
+  Prod.pow_snd w n
+
 /-- The power map `npowTorus n`, `w ↦ w ^ n`, of `Circle × Circle`, charted as the torus, to the
 torus is a `C^m` local diffeomorphism for `n ≠ 0`. -/
 theorem isLocalDiffeomorph_npowTorus {m : ℕ∞ω} {n : ℕ} (hn : n ≠ 0) :
@@ -254,10 +266,8 @@ theorem isLocalDiffeomorph_npowTorus {m : ℕ∞ω} {n : ℕ} (hn : n ≠ 0) :
     have h₂ :=
       coe_prodEuclideanDiffeomorph_symm (𝕜 := ℝ) (n := 1) (m := 1) (M := Circle) (N := Circle) m
     funext w
-    simp only [npowTorus_apply, D, Function.comp_apply, h₁, h₂, id, Prod.map]
-    -- The power of `npowTorus_apply` has codomain `torus`, which `simp` does not unfold to rewrite
-    -- with `Prod.pow_def`.
-    exact Prod.pow_def w n
+    simp only [D, Function.comp_apply, h₁, h₂, id, Prod.map]
+    exact Prod.ext (npowTorus_fst n w) (npowTorus_snd n w)
   rw [heq]
   exact fun x ↦ ((D.isLocalDiffeomorph x).comp (hg := hprod _)).comp
     (hg := D.symm.isLocalDiffeomorph _)

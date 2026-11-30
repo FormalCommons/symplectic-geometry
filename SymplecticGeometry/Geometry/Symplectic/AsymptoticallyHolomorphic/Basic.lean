@@ -103,6 +103,21 @@ The model `∂̄` is bounded by the model connection in the same way, so the `1`
 bounds the rescaled `∂̄ s(x)`
 (`SymplecticGeometry.RescaledUnitaryCharts.rpow_mul_norm_zeroOnePart_powerConnection_le_jetNorm`).
 
+Off the centre, at `y = (D.chart k x).symm z`, Tau Ceti's `∂̄` and `∂` of `f` applied to `v` are the
+flat `∂̄` and `∂` of the reading, for the pushed-forward structure `J_z`, applied to the image of
+`v` under the derivative of the chart
+(`SymplecticGeometry.dbarFunction_symm_apply` and `SymplecticGeometry.delFunction_symm_apply`,
+which hold for any smooth chart). For the metric
+`σ(·, J ·)`, that derivative is no longer `√(2π k)` times an isometry, but `2π k ‖v‖ ^ 2` is
+`‖d v‖ ^ 2` up to `t ‖d v‖ ^ 2`, for `t = max (D.bound 1) 0 * ‖z‖ / √k`
+(`SymplecticGeometry.RescaledUnitaryCharts.abs_mul_norm_sq_sub_norm_mvfderiv_chart_sq_le`). So
+operator norms read through it change by factors between `√(1 - t)` and `√(1 + t)`
+(`SymplecticGeometry.RescaledUnitaryCharts.sqrt_one_sub_mul_opNorm_le_of_norm_apply_eq` and
+`SymplecticGeometry.RescaledUnitaryCharts.sqrt_mul_opNorm_le_sqrt_one_add_mul_of_norm_apply_eq`),
+and for `t < 1` a comparison `√((1 + t) / (1 - t)) ‖∂̄‖ < ‖∂‖` of the flat operators of the
+reading at `z` gives `‖∂̄ f(y)‖ < ‖∂ f(y)‖` on `M`
+(`SymplecticGeometry.RescaledUnitaryCharts.norm_dbarFunction_chart_symm_lt_norm_delFunction`).
+
 A sequence
 is uniformly transverse with constant `η`
 (`SymplecticGeometry.IsUniformlyTransverse`) when, for large `k` and every `x`, its
@@ -122,6 +137,7 @@ uniformly transverse, with `η - ε` in place of `η`
 * [S. K. Donaldson, *Symplectic submanifolds and almost-complex geometry*][Donaldson1996]
 * [D. Auroux, *A remark about Donaldson's construction of symplectic submanifolds*][Auroux2002],
   Lemma 1
+* [S. K. Donaldson, *Lefschetz pencils on symplectic manifolds*][Donaldson1999]
 -/
 
 public section
@@ -200,6 +216,50 @@ theorem transversalityQuantity_of_eq_zero {k : ℕ} {s : Π y, PowerBundle P k y
   exact max_eq_right (by positivity)
 
 end TransversalityQuantity
+
+/-! ### `∂̄` and `∂` of a function read in a chart -/
+
+section ChartReading
+
+variable {E H M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [TopologicalSpace H]
+  {I : ModelWithCorners ℝ E H} [TopologicalSpace M] [ChartedSpace H M]
+  [IsManifold I ∞ M] {ι : Type*} [Fintype ι] {J : SmoothAlmostComplexStructure I M}
+
+/-- **`∂̄` of a function read in a chart.** Let `ψ` be a smooth chart of `M` with values in
+`StdSpace ι`, `z` a point of its target and `y = ψ.symm z`. For any function `f : M → ℂ` and
+tangent vector `v` at `y`, Tau Ceti's `∂̄` of `f` at `y`, applied to `v`, is the flat `∂̄`
+`SymplecticGeometry.flatDbarWith` at `z` of the reading `w ↦ f (ψ.symm w)`, for the structure `J`
+pushed forward by `ψ`, applied to the image of `v` under the derivative of `ψ`. -/
+theorem dbarFunction_symm_apply (ψ : PartialDiffeomorph I 𝓘(ℝ, StdSpace ι) M (StdSpace ι) ∞)
+    {z : StdSpace ι} (hz : z ∈ ψ.target) (f : M → ℂ) (v : TangentSpace I (ψ.symm z)) :
+    J.dbarFunction f (ψ.symm z) v =
+      flatDbarWith (J.chartPushforward ψ.toOpenPartialHomeomorph) (fun w ↦ f (ψ.symm w)) z
+        (mvfderiv I ψ (ψ.symm z) v) := by
+  have hy : ψ.symm z ∈ ψ.source := ψ.map_target hz
+  have hz' : ψ (ψ.symm z) = z := ψ.right_inv hz
+  rw [J.dbarFunction_apply, ψ.mvfderiv_apply_eq_fderiv_comp_symm (by simp) hy f v,
+    ψ.mvfderiv_apply_eq_fderiv_comp_symm (by simp) hy f (J _ v),
+    ← J.chartPushforward_apply_mvfderiv ψ hy v, hz',
+    flatDbarWith_apply, Function.comp_def, smul_eq_mul]
+
+/-- **`∂` of a function read in a chart.** Let `ψ` be a smooth chart of `M` with values in
+`StdSpace ι`, `z` a point of its target and `y = ψ.symm z`. For any function `f : M → ℂ` and
+tangent vector `v` at `y`, Tau Ceti's `∂` of `f` at `y`, applied to `v`, is the flat `∂`
+`SymplecticGeometry.flatDelWith` at `z` of the reading `w ↦ f (ψ.symm w)`, for the structure `J`
+pushed forward by `ψ`, applied to the image of `v` under the derivative of `ψ`. -/
+theorem delFunction_symm_apply (ψ : PartialDiffeomorph I 𝓘(ℝ, StdSpace ι) M (StdSpace ι) ∞)
+    {z : StdSpace ι} (hz : z ∈ ψ.target) (f : M → ℂ) (v : TangentSpace I (ψ.symm z)) :
+    J.delFunction f (ψ.symm z) v =
+      flatDelWith (J.chartPushforward ψ.toOpenPartialHomeomorph) (fun w ↦ f (ψ.symm w)) z
+        (mvfderiv I ψ (ψ.symm z) v) := by
+  have hy : ψ.symm z ∈ ψ.source := ψ.map_target hz
+  have hz' : ψ (ψ.symm z) = z := ψ.right_inv hz
+  rw [J.delFunction_apply, ψ.mvfderiv_apply_eq_fderiv_comp_symm (by simp) hy f v,
+    ψ.mvfderiv_apply_eq_fderiv_comp_symm (by simp) hy f (J _ v),
+    ← J.chartPushforward_apply_mvfderiv ψ hy v, hz',
+    flatDelWith_apply, Function.comp_def, smul_eq_mul]
+
+end ChartReading
 
 namespace RescaledUnitaryCharts
 
@@ -728,6 +788,142 @@ theorem norm_flatDel_comp_chart_symm_zero
     D.apply_self hk x, Function.comp_def,
     D.mvfderiv_chart_apply_almostComplex hk, flatDel_apply, smul_eq_mul]
 
+omit [∀ x, MulAction Circleᵐᵒᵖ (P x)] [PrincipalBundle Circle P] in
+/-- **The derivative of a chart off its centre, for the metric of `(σ, J)`.** Let the metric of
+`M` be `g(u, w) = σ(u, J w)` and `k₀ ≤ k`. At `y = (D.chart k x).symm z`, for `z` in the ball of
+radius `ρ₀ * √k`, and for a tangent vector `v` at `y` with image `u` under the derivative of the
+chart, `2π k ‖v‖ ^ 2` differs from `‖u‖ ^ 2` by at most `t * ‖u‖ ^ 2`, for
+`t = max (D.bound 1) 0 * ‖z‖ / √k`. -/
+theorem abs_mul_norm_sq_sub_norm_mvfderiv_chart_sq_le
+    (hg : ∀ (y : M) (v w : TangentSpace I y), inner ℝ v w = σ.eval₂ y v (J y w)) {k : ℕ}
+    (hk : k₀ ≤ k) (x : M) {z : StdSpace ι} (hz : z ∈ ball 0 (ρ₀ * √k))
+    (v : TangentSpace I ((D.chart k x).symm z)) :
+    |2 * Real.pi * k * ‖v‖ ^ 2 - ‖mvfderiv I (D.chart k x) ((D.chart k x).symm z) v‖ ^ 2| ≤
+      max (D.bound 1) 0 * ‖z‖ / √k *
+        ‖mvfderiv I (D.chart k x) ((D.chart k x).symm z) v‖ ^ 2 := by
+  have hzt := D.ball_subset_target hk x hz
+  have hz' : D.chart k x ((D.chart k x).symm z) = z := (D.chart k x).right_inv hzt
+  have hy : (D.chart k x).symm z ∈ (D.chart k x).source := (D.chart k x).map_target hzt
+  have h := D.abs_eval₂_apply_sub_norm_sq_le hk x hy (by rw [hz']; exact hz) v
+  rw [← hg, real_inner_self_eq_norm_sq, hz'] at h
+  refine h.trans (mul_le_mul_of_nonneg_right ?_ (sq_nonneg _))
+  simp only [div_eq_mul_inv, mul_right_comm _ (√(k : ℝ))⁻¹]
+  gcongr
+  exact le_max_left _ _
+
+omit [∀ x, MulAction Circleᵐᵒᵖ (P x)] [PrincipalBundle Circle P] in
+/-- **Operator norms through the derivative of a chart off its centre, from above.** Let the metric
+of `M` be `g(u, w) = σ(u, J w)`, `k₀ ≤ k`, `z` a point of the ball of radius `ρ₀ * √k`,
+`y = (D.chart k x).symm z` and `t = max (D.bound 1) 0 * ‖z‖ / √k`. If a continuous linear map `A`
+on `T_y M` and a continuous linear map `L` on `StdSpace ι` satisfy `‖A v‖ = ‖L (d v)‖` for every
+tangent vector `v`, where `d` is the derivative of the chart at `y`, then
+`√(1 - t) * ‖A‖ ≤ √(2π k) * ‖L‖`. -/
+theorem sqrt_one_sub_mul_opNorm_le_of_norm_apply_eq {F G : Type*} [NormedAddCommGroup F]
+    [NormedSpace ℝ F] [NormedAddCommGroup G] [NormedSpace ℝ G]
+    (hg : ∀ (y : M) (v w : TangentSpace I y), inner ℝ v w = σ.eval₂ y v (J y w)) {k : ℕ}
+    (hk : k₀ ≤ k) (x : M) {z : StdSpace ι} (hz : z ∈ ball 0 (ρ₀ * √k))
+    {A : TangentSpace I ((D.chart k x).symm z) →L[ℝ] F} {L : StdSpace ι →L[ℝ] G}
+    (h : ∀ v, ‖A v‖ = ‖L (mvfderiv I (D.chart k x) ((D.chart k x).symm z) v)‖) :
+    √(1 - max (D.bound 1) 0 * ‖z‖ / √k) * ‖A‖ ≤ √(2 * Real.pi * k) * ‖L‖ := by
+  set t := max (D.bound 1) 0 * ‖z‖ / √k
+  set d := mvfderiv I (D.chart k x) ((D.chart k x).symm z)
+  have hd : ∀ v, √(1 - t) * ‖d v‖ ≤ √(2 * Real.pi * k) * ‖v‖ := fun v ↦ by
+    have := (abs_le.1 (D.abs_mul_norm_sq_sub_norm_mvfderiv_chart_sq_le hg hk x hz v)).1
+    rw [← Real.sqrt_sq (norm_nonneg (d v)), ← Real.sqrt_sq (norm_nonneg v),
+      ← Real.sqrt_mul' _ (sq_nonneg _), ← Real.sqrt_mul' _ (sq_nonneg _)]
+    exact Real.sqrt_le_sqrt (by linarith)
+  rcases (Real.sqrt_nonneg (1 - t)).eq_or_lt with h0 | h0
+  · rw [← h0, zero_mul]
+    positivity
+  rw [← le_div_iff₀' h0]
+  refine A.opNorm_le_bound (by positivity) fun v ↦ ?_
+  rw [h v, div_mul_eq_mul_div, le_div_iff₀' h0]
+  calc √(1 - t) * ‖L (d v)‖ ≤ √(1 - t) * (‖L‖ * ‖d v‖) := by gcongr; exact L.le_opNorm _
+    _ = ‖L‖ * (√(1 - t) * ‖d v‖) := by ring
+    _ ≤ ‖L‖ * (√(2 * Real.pi * k) * ‖v‖) :=
+        mul_le_mul_of_nonneg_left (hd v) (norm_nonneg _)
+    _ = √(2 * Real.pi * k) * ‖L‖ * ‖v‖ := by ring
+
+omit [∀ x, MulAction Circleᵐᵒᵖ (P x)] [PrincipalBundle Circle P] in
+/-- **Operator norms through the derivative of a chart off its centre, from below.** Let the metric
+of `M` be `g(u, w) = σ(u, J w)`, `k₀ ≤ k`, `z` a point of the ball of radius `ρ₀ * √k`,
+`y = (D.chart k x).symm z` and `t = max (D.bound 1) 0 * ‖z‖ / √k`. If a continuous linear map `A`
+on `T_y M` and a continuous linear map `L` on `StdSpace ι` satisfy `‖A v‖ = ‖L (d v)‖` for every
+tangent vector `v`, where `d` is the derivative of the chart at `y`, then
+`√(2π k) * ‖L‖ ≤ √(1 + t) * ‖A‖`. -/
+theorem sqrt_mul_opNorm_le_sqrt_one_add_mul_of_norm_apply_eq {F G : Type*}
+    [NormedAddCommGroup F] [NormedSpace ℝ F] [NormedAddCommGroup G] [NormedSpace ℝ G]
+    (hg : ∀ (y : M) (v w : TangentSpace I y), inner ℝ v w = σ.eval₂ y v (J y w)) {k : ℕ}
+    (hk : k₀ ≤ k) (x : M) {z : StdSpace ι} (hz : z ∈ ball 0 (ρ₀ * √k))
+    {A : TangentSpace I ((D.chart k x).symm z) →L[ℝ] F} {L : StdSpace ι →L[ℝ] G}
+    (h : ∀ v, ‖A v‖ = ‖L (mvfderiv I (D.chart k x) ((D.chart k x).symm z) v)‖) :
+    √(2 * Real.pi * k) * ‖L‖ ≤ √(1 + max (D.bound 1) 0 * ‖z‖ / √k) * ‖A‖ := by
+  set t := max (D.bound 1) 0 * ‖z‖ / √k
+  set d := mvfderiv I (D.chart k x) ((D.chart k x).symm z)
+  have hd : ∀ v, √(2 * Real.pi * k) * ‖v‖ ≤ √(1 + t) * ‖d v‖ := fun v ↦ by
+    have := (abs_le.1 (D.abs_mul_norm_sq_sub_norm_mvfderiv_chart_sq_le hg hk x hz v)).2
+    rw [← Real.sqrt_sq (norm_nonneg (d v)), ← Real.sqrt_sq (norm_nonneg v),
+      ← Real.sqrt_mul' _ (sq_nonneg _), ← Real.sqrt_mul' _ (sq_nonneg _)]
+    exact Real.sqrt_le_sqrt (by linarith)
+  have hy : (D.chart k x).symm z ∈ (D.chart k x).source :=
+    (D.chart k x).map_target (D.ball_subset_target hk x hz)
+  have hsurj := ((D.chart k x).bijective_mvfderiv (by simp) hy).surjective
+  rcases (Real.sqrt_nonneg (2 * Real.pi * k)).eq_or_lt with h0 | h0
+  · rw [← h0, zero_mul]
+    positivity
+  rw [← le_div_iff₀' h0]
+  refine L.opNorm_le_bound (by positivity) fun u ↦ ?_
+  obtain ⟨v, rfl⟩ := hsurj u
+  rw [← h v, div_mul_eq_mul_div, le_div_iff₀' h0]
+  calc √(2 * Real.pi * k) * ‖A v‖ ≤ √(2 * Real.pi * k) * (‖A‖ * ‖v‖) := by
+        gcongr; exact A.le_opNorm _
+    _ = ‖A‖ * (√(2 * Real.pi * k) * ‖v‖) := by ring
+    _ ≤ ‖A‖ * (√(1 + t) * ‖d v‖) :=
+        mul_le_mul_of_nonneg_left (hd v) (norm_nonneg A)
+    _ = √(1 + t) * ‖A‖ * ‖d v‖ := by ring
+
+omit [∀ x, MulAction Circleᵐᵒᵖ (P x)] [PrincipalBundle Circle P] in
+/-- **`∂̄ < ∂` at a point of a chart, from the chart reading.** Let the metric of `M` be
+`g(u, w) = σ(u, J w)`, `k₀ ≤ k`, `z` a point of the ball of radius `ρ₀ * √k`,
+`y = (D.chart k x).symm z`, `J_z` the structure `J` pushed forward by the chart and
+`t = max (D.bound 1) 0 * ‖z‖ / √k < 1`. For a function `f : M → ℂ` with reading
+`φ = fun w ↦ f ((D.chart k x).symm w)`, if
+`√((1 + t) / (1 - t)) * ‖flatDbarWith J_z φ z‖ < ‖flatDelWith J_z φ z‖`, then Tau Ceti's `∂̄` and
+`∂` of `f` at `y` satisfy `‖J.dbarFunction f y‖ < ‖J.delFunction f y‖`. -/
+theorem norm_dbarFunction_chart_symm_lt_norm_delFunction
+    (hg : ∀ (y : M) (v w : TangentSpace I y), inner ℝ v w = σ.eval₂ y v (J y w)) {k : ℕ}
+    (hk : k₀ ≤ k) (x : M) {z : StdSpace ι} (hz : z ∈ ball 0 (ρ₀ * √k))
+    (ht : max (D.bound 1) 0 * ‖z‖ / √k < 1) {f : M → ℂ}
+    (h : √((1 + max (D.bound 1) 0 * ‖z‖ / √k) / (1 - max (D.bound 1) 0 * ‖z‖ / √k)) *
+        ‖flatDbarWith (J.chartPushforward (D.chart k x).toOpenPartialHomeomorph)
+          (fun w ↦ f ((D.chart k x).symm w)) z‖ <
+      ‖flatDelWith (J.chartPushforward (D.chart k x).toOpenPartialHomeomorph)
+          (fun w ↦ f ((D.chart k x).symm w)) z‖) :
+    ‖J.dbarFunction f ((D.chart k x).symm z)‖ < ‖J.delFunction f ((D.chart k x).symm z)‖ := by
+  set t := max (D.bound 1) 0 * ‖z‖ / √k
+  set c := √(2 * Real.pi * k)
+  have hzt := D.ball_subset_target hk x hz
+  have h₁ := D.sqrt_one_sub_mul_opNorm_le_of_norm_apply_eq hg hk x hz
+    (A := J.dbarFunction f ((D.chart k x).symm z)) fun v ↦ by
+      rw [dbarFunction_symm_apply (D.chart k x) hzt f v]
+  have h₂ := D.sqrt_mul_opNorm_le_sqrt_one_add_mul_of_norm_apply_eq hg hk x hz
+    (A := J.delFunction f ((D.chart k x).symm z)) fun v ↦ by
+      rw [delFunction_symm_apply (D.chart k x) hzt f v]
+  have ht₀ : 0 ≤ t := by positivity
+  have hc : 0 < c := by
+    have h0 : 0 < ρ₀ * √k := (norm_nonneg _).trans_lt (mem_ball_zero_iff.1 hz)
+    have hk0 : (0 : ℝ) < k := by
+      by_contra hn
+      rw [Real.sqrt_eq_zero'.2 (not_lt.1 hn), mul_zero] at h0
+      exact lt_irrefl 0 h0
+    positivity
+  have hm : 0 < √(1 - t) := Real.sqrt_pos.2 (by linarith)
+  have hp : 0 < √(1 + t) := Real.sqrt_pos.2 (by linarith)
+  rw [Real.sqrt_div' _ (by linarith), div_mul_eq_mul_div, div_lt_iff₀ hm] at h
+  refine lt_of_mul_lt_mul_left (a := √(1 - t) * √(1 + t)) ?_ (by positivity)
+  linarith [mul_le_mul_of_nonneg_left h₁ hp.le, mul_lt_mul_of_pos_left h hc,
+    mul_le_mul_of_nonneg_left h₂ hm.le]
+
 variable [∀ y, Nonempty (P y)]
 
 /-- **The rescaled `∂ s` at the centre of a chart, for the metric of `(σ, J)`.** Let the metric
@@ -756,9 +952,7 @@ theorem rpow_mul_norm_oneZeroPart_powerConnection_le_jetNorm
     (2 * Real.pi * k) ^ (-1 / 2 : ℝ) * ‖J.oneZeroPart (powerConnection α k s x)‖ ≤
       D.jetNorm k 1 s x := by
   rw [D.rpow_mul_norm_oneZeroPart_powerConnection_eq hg hα hρ₀ hk hk0 hs, jetNorm_def]
-  refine (norm_modelDel_le _ _).trans ?_
-  rw [modelConnection_zero_eq_fderiv]
-  exact norm_fderiv_le_jetNormAt le_rfl _ _
+  exact norm_modelDel_le_jetNormAt le_rfl _
 
 /-- **The `1`-jet norm bounds the rescaled `∂̄ s` at the centre of a chart.** Let the metric of
 `M` be `g(u, w) = σ(u, J w)`, `k₀ ≤ k` with `k ≠ 0` and `ρ₀ > 0`. If the reading of `s` in the
@@ -773,9 +967,7 @@ theorem rpow_mul_norm_zeroOnePart_powerConnection_le_jetNorm
   rw [D.rpow_mul_opNorm_eq_of_norm_apply_eq hg hk hk0
       (D.norm_zeroOnePart_powerConnection_apply hα hρ₀ hk hk0 hs),
     D.dbarReading_zero_eq_modelDbar hk, jetNorm_def]
-  refine (norm_modelDbar_le _ _).trans ?_
-  rw [modelConnection_zero_eq_fderiv]
-  exact norm_fderiv_le_jetNormAt le_rfl _ _
+  exact norm_modelDbar_le_jetNormAt le_rfl _
 
 /-- **Stability of the transversality quantity.** Let the metric of `M` be
 `g(u, w) = σ(u, J w)`, let `k₀ ≤ k` with `k ≠ 0` and `ρ₀ > 0`, and let `s` and `t` be sections of
