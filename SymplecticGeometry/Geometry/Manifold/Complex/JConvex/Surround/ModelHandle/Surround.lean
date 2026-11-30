@@ -109,7 +109,7 @@ theorem exists_modelHandle_glueShape {a γ μ u₃ c₀ η ε d : ℝ} {H : ℝ 
       rw [← hg₀]
       exact strictMono_const_add_mul_exp hl hA (by linarith)
     have hΨ : -μ ≤ modelHandle k m 1 a p :=
-      neg_le_modelHandle (by linarith) hu₃μ (hs p hp) (hH p hp).2.2.2.2 (by linarith)
+      neg_le_modelHandle (by linarith) (hs p hp) (hH p hp).2.2.2.2 (by linarith)
     linarith
   refine contDiffAt_glueShape (by linarith) hd hc₀u (by fun_prop) (fun x ↦ ?_)
     (fun p hp ↦ ⟨(hH p hp).1, (hH p hp).2.1, (hH p hp).2.2.1⟩) hcl hc₀
