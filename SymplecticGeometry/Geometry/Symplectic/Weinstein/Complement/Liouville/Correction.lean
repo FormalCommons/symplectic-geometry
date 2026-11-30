@@ -8,6 +8,10 @@ module
 public import SymplecticGeometry.Geometry.Symplectic.Weinstein.Complement.Liouville.PolarQuotient
 public import SymplecticGeometry.Geometry.Symplectic.Weinstein.Complement.Liouville.Primitive
 import SymplecticGeometry.Geometry.Symplectic.Fibration.DiscBundle.Descent
+public import SymplecticGeometry.Geometry.Symplectic.Fibration.DiscBundle.Liouville
+public import TauCeti.Geometry.Symplectic.Manifold.Flat
+public import TauCeti.Geometry.Manifold.DifferentialForm.Regularity
+import TauCeti.Geometry.Manifold.LocalDiffeomorph.MFDeriv
 public import TauCeti.Geometry.Symplectic.Manifold.SymplecticMap
 public import TauCeti.Geometry.Manifold.SmoothEmbedding.Basic
 import TauCeti.Geometry.Manifold.ContMDiff.Subtype
@@ -19,9 +23,10 @@ import SymplecticGeometry.Topology.VectorBundle.ZeroSet
 import SymplecticGeometry.Topology.VectorBundle.Associated.Pullback
 import SymplecticGeometry.Geometry.Manifold.TubularNeighborhood.RelativePoincare
 import SymplecticGeometry.Geometry.Symplectic.Manifold.SymplecticMap
+import SymplecticGeometry.Geometry.Symplectic.Manifold.TwoForm
 
 /-!
-# The difference of the two primitives along the tube in polar coordinates, and Lemma 7
+# The primitives along the tube in polar coordinates, Lemma 7, and the corrected Liouville field
 
 Let `Ψ` be a partial diffeomorphism from the disc bundle `PowerBundle.discBundleOpens Q k` to a
 manifold `M`, such as the tube of
@@ -92,6 +97,21 @@ hypersurface and a tubular neighbourhood of it. Here it is stated for the primit
 Proposition 5 uses; the exact form `dh` is written through the differential `mfderiv` of `h`,
 evaluated along `tubePolarMap`.
 
+Where `σ` is nondegenerate off the zero set of `s`, the corrected primitive
+`λ' = zeroSetPrimitive α k hα hs - dh` has a Liouville field `X'` on `nonzeroOpens hs`
+(`PowerBundle.correctedLiouvilleField`), the field that Tau Ceti's
+`TauCeti.SmoothTwoForm.IsNondegenerate.interiorEquiv` gives `λ'` for the restriction of `σ`. At a
+point `p` of `polarQuotientOpens` with `r ≠ 0` where the pull-back of `λ'` along `g` is `λ₀`, as
+Lemma 7 gives on the punctured band `0 < r < r₁`, the field `X'` at `g p` is `dg_p` of the
+Liouville field `X₀ = sphereLiouvilleField IB k` of `λ₀`
+(`PowerBundle.correctedLiouvilleField_tubePolarMap`): for a nondegenerate `τ`, the form
+`dλ₀ = g^* σ` is nondegenerate at `p`, so `dg_p` is injective, hence onto by the dimension count
+through `Ψ`
+(`PowerBundle.surjective_mfderiv_tubePolarMap`), and `σ(dg_p X₀, dg_p w) = dλ₀(X₀, w) = λ₀(w)`
+is `λ'(dg_p w)`. In the area coordinate `t = π r²`, read on `M` through `g`, this gives
+`dt(X') = t - 1/k` there (`PowerBundle.mfderiv_correctedLiouvilleField_tubePolarMap`), from the
+same identity for `X₀`.
+
 ## Main definitions
 
 * `SymplecticGeometry.PowerBundle.polarQuotientOpens`: the open set of `S × ℝ` described above.
@@ -100,6 +120,8 @@ evaluated along `tubePolarMap`.
 * `SymplecticGeometry.PowerBundle.polarPrimitiveDifference`: the one-form `λ̂ - λ₀` on it.
 * `SymplecticGeometry.PowerBundle.polarZeroSlice`: the slice `φ ↦ (φ, 0)` of it, as a smooth
   embedding.
+* `SymplecticGeometry.PowerBundle.correctedLiouvilleField`: the Liouville field `X'` of
+  `λ' = zeroSetPrimitive α k hα hs - dh` on `nonzeroOpens hs`.
 
 ## Main results
 
@@ -121,11 +143,17 @@ evaluated along `tubePolarMap`.
   base, the form is the differential of a function on a band `|r| < r₂` around the slice.
 * `SymplecticGeometry.PowerBundle.exists_zeroSetPrimitive_sub_mfderiv_eq_spherePrimitive`:
   Giroux's Lemma 7, near the zero set of `s`.
+* `SymplecticGeometry.PowerBundle.surjective_mfderiv_tubePolarMap`: for a symplectic `Ψ` and a
+  nondegenerate `τ`, the differential of `tubePolarMap` is onto where `r ≠ 0`.
+* `SymplecticGeometry.PowerBundle.correctedLiouvilleField_tubePolarMap`: where the pull-back of
+  `λ'` is `λ₀`, the field `X'` is the image of `X₀` under the differential of `tubePolarMap`;
+* `SymplecticGeometry.PowerBundle.mfderiv_correctedLiouvilleField_tubePolarMap`: there
+  `dt(X') = t - 1/k` in the area coordinate `t = π r²`.
 
 ## References
 
 * [E. Giroux, *Remarks on Donaldson's symplectic submanifolds*][Giroux2017], Section A, Lemma 7
-  and its proof.
+  and its proof, and the proof of Proposition 5.
 -/
 
 public section
@@ -313,6 +341,42 @@ theorem mpullback_tubePolarMap_eq_mextDerivₗ_spherePrimitive (hk : k ≠ 0)
     (tubePolarMap Ψ hs h0).contMDiff).trans ?_
   rw [← mpullback_sphereScale_modelForm_eq_mextDerivₗ_spherePrimitive hk hαQ hcurv]
   exact SmoothForm.mpullback_mpullback_of_comp_eq _ _ _ _ hcomp _
+
+variable [IsManifold I ∞ M] [FiniteDimensional ℝ E] [∀ b, Nonempty (Q b)]
+  {αQ : SmoothForm (IB.prod (𝓡 1)) (ManifoldTotalSpace Circle Q) ℝ 1} in
+/-- **The differential of the polar map of the tube is onto off the slice.** Under the hypotheses
+of `mpullback_tubePolarMap_eq_mextDerivₗ_spherePrimitive`, if `τ` is nondegenerate, then at each
+point `p = (φ, r)` of `polarQuotientOpens` with `r ≠ 0` the differential of `tubePolarMap` is
+surjective. -/
+theorem surjective_mfderiv_tubePolarMap (hk : k ≠ 0)
+    (hαQ : IsCircleConnectionForm αQ) {τ : SmoothForm IB B ℝ 2}
+    (hcurv : (k : ℝ) • hαQ.curvature = -(2 * π * k) • τ) (hτ : SmoothTwoForm.IsNondegenerate τ)
+    {σ : SmoothTwoForm I M}
+    (hΨ : SmoothTwoForm.IsSymplecticMapOn
+      (SmoothForm.mpullback (Subtype.val : discBundleOpens Q k → _) contMDiff_subtypeVal
+        (modelForm k τ (isConnectionForm_mapCoeff_iff.2 hαQ))) σ Ψ Ψ.source)
+    (hs : ContMDiff I (I.prod 𝓘(ℝ, F)) ∞ fun x ↦ TotalSpace.mk' F x (s x))
+    (h0 : ∀ b, s (Ψ (discBundleZeroSection IB Q k b)) = 0) {p : polarQuotientOpens Ψ hs h0}
+    (hp : p.val.2 ≠ 0) :
+    Function.Surjective (mfderiv ((IB.prod (𝓡 1)).prod 𝓘(ℝ)) I (tubePolarMap Ψ hs h0) p) := by
+  -- `d λ₀` is nondegenerate at `p` and is the pull-back of `σ`, so the differential is injective.
+  have hinj := SmoothTwoForm.injective_mfderiv_of_mpullback_apply_eq (ω₁ := σ)
+    ((SmoothTwoForm.nondegenerate_bilinFormAt_mpullback_subtype_val_iff p).2
+      (nondegenerate_bilinFormAt_mextDerivₗ_spherePrimitive hk hαQ hcurv hp
+        (mem_polarQuotientOpens.1 p.property).1.ne (hτ.nondegenerate_bilinFormAt _)))
+    (by
+      rw [← SmoothForm.coe_mpullback _ (tubePolarMap Ψ hs h0).contMDiff,
+        mpullback_tubePolarMap_eq_mextDerivₗ_spherePrimitive hk hαQ hcurv hΨ hs h0])
+  -- The two tangent spaces have the same dimension, through the differential of `Ψ`.
+  have hdim : Module.finrank ℝ (EB × PowerModel k) = Module.finrank ℝ E :=
+    (Ψ.isLocalDiffeomorphAt _ _ _ (mem_polarQuotientOpens.1 p.property).2.1).finrank_eq
+      (by simp)
+  have hC : Module.finrank ℝ (PowerModel k) = 2 := Complex.finrank_real_complex
+  refine (LinearMap.injective_iff_surjective_of_finrank_eq_finrank (f := (mfderiv
+    ((IB.prod (𝓡 1)).prod 𝓘(ℝ)) I (tubePolarMap Ψ hs h0) p).toLinearMap) ?_).1 hinj
+  rw [TauCeti.finrank_tangentSpace, TauCeti.finrank_tangentSpace, ← hdim, Module.finrank_prod,
+    Module.finrank_prod, Module.finrank_prod, hC, finrank_euclideanSpace, Fintype.card_fin,
+    Module.finrank_self]
 
 variable (Ψ) in
 /-- The slice `φ ↦ (φ, 0)` of `polarQuotientOpens`, as a smooth embedding of the bundle `S` of
@@ -763,6 +827,177 @@ theorem exists_zeroSetPrimitive_sub_mfderiv_eq_spherePrimitive [CompactSpace B] 
   rw [hdh, polarPrimitiveDifference_apply_of_ne_zero k α hα _ hs h0 hp.ne', sub_sub_cancel]
 
 end Lemma7
+
+/-! ### The Liouville field of the corrected primitive -/
+
+section LiouvilleField
+
+variable {E H M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
+  [TopologicalSpace H]
+  {I : ModelWithCorners ℝ E H} [TopologicalSpace M] [ChartedSpace H M] [IsManifold I ∞ M]
+  {P : M → Type*} [TopologicalSpace (TotalSpace Circle P)] [∀ x, TopologicalSpace (P x)]
+  [FiberBundle Circle P] [∀ x, MulAction Circleᵐᵒᵖ (P x)] [PrincipalBundle Circle P]
+  [ContMDiffFiberBundle ∞ Circle P I (𝓡 1)] [∀ x, Nonempty (P x)]
+  {α : SmoothForm (I.prod (𝓡 1)) (ManifoldTotalSpace Circle P) ℝ 1}
+  {s : Π x, PowerBundle P k x} {σ : SmoothTwoForm I M}
+
+variable (α k) in
+/-- The **Liouville field of the corrected primitive**: for a function `h`, smooth where the
+section `s` does not vanish, and `σ` nondegenerate there, the vector field `X'` on the open
+submanifold `nonzeroOpens hs` with `ι_{X'} σ = λ' = zeroSetPrimitive α k hα hs - dh`, given by Tau
+Ceti's `SmoothTwoForm.IsNondegenerate.interiorEquiv`. -/
+def correctedLiouvilleField (hα : IsCircleConnectionForm α)
+    (hs : ContMDiff I (I.prod 𝓘(ℝ, PowerModel k)) ∞
+      fun x ↦ TotalSpace.mk' (PowerModel k) x (s x))
+    (hσ : SmoothTwoForm.IsNondegenerate
+      (SmoothForm.mpullback (Subtype.val : nonzeroOpens hs → M) contMDiff_subtypeVal σ))
+    {h : M → ℝ} (hh : ContMDiffOn I 𝓘(ℝ) ∞ h (nonzeroOpens hs)) :
+    Cₛ^∞⟮I; E, TangentSpace I (M := nonzeroOpens hs)⟯ :=
+  hσ.interiorEquiv.symm (zeroSetPrimitive α k hα hs -
+    mextDerivₗ I 0 (SmoothForm.ofFunction
+      ⟨h ∘ Subtype.val, hh.comp_contMDiff contMDiff_subtypeVal fun x ↦ x.property⟩))
+
+variable (α k) in
+/-- The Liouville field of the corrected primitive is the field that `interiorEquiv` gives the
+restriction of `zeroSetPrimitive α k hα hs - dh` to `nonzeroOpens hs`. -/
+theorem correctedLiouvilleField_def (hα : IsCircleConnectionForm α)
+    (hs : ContMDiff I (I.prod 𝓘(ℝ, PowerModel k)) ∞
+      fun x ↦ TotalSpace.mk' (PowerModel k) x (s x))
+    (hσ : SmoothTwoForm.IsNondegenerate
+      (SmoothForm.mpullback (Subtype.val : nonzeroOpens hs → M) contMDiff_subtypeVal σ))
+    {h : M → ℝ} (hh : ContMDiffOn I 𝓘(ℝ) ∞ h (nonzeroOpens hs)) :
+    correctedLiouvilleField k α hα hs hσ hh = hσ.interiorEquiv.symm (zeroSetPrimitive α k hα hs -
+      mextDerivₗ I 0 (SmoothForm.ofFunction
+        ⟨h ∘ Subtype.val, hh.comp_contMDiff contMDiff_subtypeVal fun x ↦ x.property⟩)) :=
+  (rfl)
+
+/-- The Liouville field of the corrected primitive contracts with the restriction of `σ` to
+`λ' = zeroSetPrimitive α k hα hs - dh`: at a point `x` where `s` does not vanish, it pairs with a
+tangent vector `u` to `λ_s(u) - dh_x(u)`. -/
+theorem eval₂_correctedLiouvilleField (hα : IsCircleConnectionForm α)
+    (hs : ContMDiff I (I.prod 𝓘(ℝ, PowerModel k)) ∞
+      fun x ↦ TotalSpace.mk' (PowerModel k) x (s x))
+    (hσ : SmoothTwoForm.IsNondegenerate
+      (SmoothForm.mpullback (Subtype.val : nonzeroOpens hs → M) contMDiff_subtypeVal σ))
+    {h : M → ℝ} (hh : ContMDiffOn I 𝓘(ℝ) ∞ h (nonzeroOpens hs)) (x : nonzeroOpens hs)
+    (u : TangentSpace I x) :
+    SmoothBundleForm.eval₂ σ (x : M) (correctedLiouvilleField k α hα hs hσ hh x) u =
+      (zeroSetPrimitive α k hα hs).val x ![u] - (show ℝ from mfderiv I 𝓘(ℝ) h x u) := by
+  have hx := congrArg (fun β : SmoothForm I (nonzeroOpens hs) ℝ 1 ↦ β.val x ![u])
+    (hσ.interiorₗ_interiorEquiv_symm (zeroSetPrimitive α k hα hs -
+      mextDerivₗ I 0 (SmoothForm.ofFunction
+        ⟨h ∘ Subtype.val, hh.comp_contMDiff contMDiff_subtypeVal fun x ↦ x.property⟩)))
+  simp only [SmoothTwoForm.coe_interiorₗ, SmoothTwoForm.interior_apply_eq_ofSubsingleton_flat,
+    ContinuousAlternatingMap.ofSubsingleton_apply_apply, Matrix.cons_val_zero,
+    SmoothTwoForm.flat_apply, SmoothForm.eval₂_mpullback_subtypeVal] at hx
+  rw [correctedLiouvilleField_def, hx, AddSubgroupClass.coe_sub, Pi.sub_apply,
+    ContinuousAlternatingMap.sub_apply, mextDerivₗ_zero_apply]
+  simp only [mvfderiv_apply_eq_mfderiv_apply]
+  congr 1
+  exact (congrArg (fun g ↦ mfderiv I 𝓘(ℝ) g x u) (SmoothForm.ofFunction_apply_zero _)).trans
+    (Manifold.mfderiv_comp_subtype_val_apply u)
+
+variable (f : C^∞⟮IB, B; I, M⟯)
+  {Ψ : PartialDiffeomorph (IB.prod 𝓘(ℝ, PowerModel k)) I
+    (discBundleOpens ((f : B → M) *ᵖ P) k) M ∞}
+
+/-- **The Liouville field of the corrected primitive on the punctured tube.** In the setting of
+`exists_zeroSetPrimitive_sub_mfderiv_eq_spherePrimitive`, for a nondegenerate `τ` and `σ`
+nondegenerate where `s` does not vanish, let `p = (φ, r)` be a point of `polarQuotientOpens` with
+`r ≠ 0` at which the pull-back of `λ' = zeroSetPrimitive α k hα hs - dh` along
+`g = tubePolarMap` is the model primitive `λ₀`, as Lemma 7 gives for `0 < r < r₁`. Then the
+Liouville field `X'` of `λ'` at `g p` is the image `dg_p (X₀ p)` of the Liouville field
+`X₀ = sphereLiouvilleField IB k` of `λ₀`. -/
+theorem correctedLiouvilleField_tubePolarMap (hk : k ≠ 0)
+    (hα : IsCircleConnectionForm α)
+    {τ : SmoothForm IB B ℝ 2}
+    (hcurv : (k : ℝ) • (hα.mpullback_pullbackLift f).curvature = -(2 * π * k) • τ)
+    (hτ : SmoothTwoForm.IsNondegenerate τ)
+    (hΨ : SmoothTwoForm.IsSymplecticMapOn
+      (SmoothForm.mpullback (Subtype.val : discBundleOpens ((f : B → M) *ᵖ P) k → _)
+        contMDiff_subtypeVal
+        (modelForm k τ (isConnectionForm_mapCoeff_iff.2 (hα.mpullback_pullbackLift f)))) σ Ψ
+      Ψ.source)
+    (hs : ContMDiff I (I.prod 𝓘(ℝ, PowerModel k)) ∞
+      fun x ↦ TotalSpace.mk' (PowerModel k) x (s x))
+    (h0 : ∀ b, s (Ψ (discBundleZeroSection IB ((f : B → M) *ᵖ P) k b)) = 0)
+    (hσ : SmoothTwoForm.IsNondegenerate
+      (SmoothForm.mpullback (Subtype.val : nonzeroOpens hs → M) contMDiff_subtypeVal σ))
+    {h : M → ℝ} (hh : ContMDiffOn I 𝓘(ℝ) ∞ h (nonzeroOpens hs))
+    {p : polarQuotientOpens Ψ hs h0} (hp : p.val.2 ≠ 0)
+    (hprim : ∀ v : TangentSpace ((IB.prod (𝓡 1)).prod 𝓘(ℝ)) p,
+      (zeroSetPrimitive α k hα hs).val
+          ⟨tubePolarMap Ψ hs h0 p, tubePolarMap_mem_nonzeroOpens hs h0 hp⟩
+          ![mfderiv ((IB.prod (𝓡 1)).prod 𝓘(ℝ)) I (tubePolarMap Ψ hs h0) p v] -
+        (show ℝ from mfderiv I 𝓘(ℝ) h (tubePolarMap Ψ hs h0 p)
+          (mfderiv ((IB.prod (𝓡 1)).prod 𝓘(ℝ)) I (tubePolarMap Ψ hs h0) p v)) =
+      (spherePrimitive k (hα.mpullback_pullbackLift f)).val p ![v]) :
+    correctedLiouvilleField k α hα hs hσ hh
+        ⟨tubePolarMap Ψ hs h0 p, tubePolarMap_mem_nonzeroOpens hs h0 hp⟩ =
+      mfderiv ((IB.prod (𝓡 1)).prod 𝓘(ℝ)) I (tubePolarMap Ψ hs h0) p
+        (sphereLiouvilleField IB k p.val) := by
+  set q : nonzeroOpens hs := ⟨tubePolarMap Ψ hs h0 p, tubePolarMap_mem_nonzeroOpens hs h0 hp⟩
+  -- Both vectors pair with every tangent vector `u = dg_p w` at `q` in `σ` to `λ'(u)`.
+  refine (hσ.isInvertible_flat q).injective (ContinuousLinearMap.ext fun u ↦ ?_)
+  obtain ⟨w, rfl⟩ := surjective_mfderiv_tubePolarMap hk (hα.mpullback_pullbackLift f) hcurv hτ
+    hΨ hs h0 hp u
+  refine (SmoothTwoForm.flat_apply _ _ _ _).trans <|
+    Eq.trans ?_ (SmoothTwoForm.flat_apply _ _ _ _).symm
+  refine (SmoothForm.eval₂_mpullback_subtypeVal _ _ _ _).trans <|
+    ((eval₂_correctedLiouvilleField hα hs hσ hh q _).trans (hprim w)).trans <|
+    Eq.trans ?_ (SmoothForm.eval₂_mpullback_subtypeVal _ _ _ _).symm
+  -- In polar coordinates, `σ` is `d λ₀`, which pairs `X₀` with `w` to `λ₀(w)`.
+  refine (eval₂_mextDerivₗ_spherePrimitive_sphereLiouvilleField hk _ hcurv hp w).symm.trans <|
+    (SmoothForm.eval₂_mpullback_subtypeVal _ p _ w).symm.trans <|
+    (congrArg (fun β ↦ SmoothBundleForm.eval₂ β p (sphereLiouvilleField IB k p.val) w)
+      (mpullback_tubePolarMap_eq_mextDerivₗ_spherePrimitive hk (hα.mpullback_pullbackLift f) hcurv
+        hΨ hs h0).symm).trans
+    (SmoothForm.eval₂_mpullback _ (tubePolarMap Ψ hs h0).contMDiff σ p _ w)
+
+/-- **The Liouville field of the corrected primitive in the area coordinate.** Under the
+hypotheses of `correctedLiouvilleField_tubePolarMap`, let `t : M → ℝ` be differentiable at `g p`,
+for `g = tubePolarMap`, and equal near `p` along `g` to the area coordinate `π r²`. Then
+`dt(X') = t - 1/k` at `g p`: the derivative of `t` along `X'` there is `π r² - 1/k`. -/
+theorem mfderiv_correctedLiouvilleField_tubePolarMap (hk : k ≠ 0)
+    (hα : IsCircleConnectionForm α)
+    {τ : SmoothForm IB B ℝ 2}
+    (hcurv : (k : ℝ) • (hα.mpullback_pullbackLift f).curvature = -(2 * π * k) • τ)
+    (hτ : SmoothTwoForm.IsNondegenerate τ)
+    (hΨ : SmoothTwoForm.IsSymplecticMapOn
+      (SmoothForm.mpullback (Subtype.val : discBundleOpens ((f : B → M) *ᵖ P) k → _)
+        contMDiff_subtypeVal
+        (modelForm k τ (isConnectionForm_mapCoeff_iff.2 (hα.mpullback_pullbackLift f)))) σ Ψ
+      Ψ.source)
+    (hs : ContMDiff I (I.prod 𝓘(ℝ, PowerModel k)) ∞
+      fun x ↦ TotalSpace.mk' (PowerModel k) x (s x))
+    (h0 : ∀ b, s (Ψ (discBundleZeroSection IB ((f : B → M) *ᵖ P) k b)) = 0)
+    (hσ : SmoothTwoForm.IsNondegenerate
+      (SmoothForm.mpullback (Subtype.val : nonzeroOpens hs → M) contMDiff_subtypeVal σ))
+    {h : M → ℝ} (hh : ContMDiffOn I 𝓘(ℝ) ∞ h (nonzeroOpens hs))
+    {p : polarQuotientOpens Ψ hs h0} (hp : p.val.2 ≠ 0)
+    (hprim : ∀ v : TangentSpace ((IB.prod (𝓡 1)).prod 𝓘(ℝ)) p,
+      (zeroSetPrimitive α k hα hs).val
+          ⟨tubePolarMap Ψ hs h0 p, tubePolarMap_mem_nonzeroOpens hs h0 hp⟩
+          ![mfderiv ((IB.prod (𝓡 1)).prod 𝓘(ℝ)) I (tubePolarMap Ψ hs h0) p v] -
+        (show ℝ from mfderiv I 𝓘(ℝ) h (tubePolarMap Ψ hs h0 p)
+          (mfderiv ((IB.prod (𝓡 1)).prod 𝓘(ℝ)) I (tubePolarMap Ψ hs h0) p v)) =
+      (spherePrimitive k (hα.mpullback_pullbackLift f)).val p ![v])
+    {t : M → ℝ} (ht : MDifferentiableAt I 𝓘(ℝ) t (tubePolarMap Ψ hs h0 p))
+    (htg : t ∘ tubePolarMap Ψ hs h0 =ᶠ[𝓝 p] fun q ↦ π * q.val.2 ^ 2) :
+    mfderiv I 𝓘(ℝ) t (tubePolarMap Ψ hs h0 p)
+        (correctedLiouvilleField k α hα hs hσ hh
+          ⟨tubePolarMap Ψ hs h0 p, tubePolarMap_mem_nonzeroOpens hs h0 hp⟩) =
+      π * p.val.2 ^ 2 - (k : ℝ)⁻¹ := by
+  rw [correctedLiouvilleField_tubePolarMap f hk hα hcurv hτ hΨ hs h0 hσ hh hp hprim]
+  refine (mfderiv_comp_apply p ht
+    ((tubePolarMap Ψ hs h0).contMDiff.mdifferentiableAt (by simp)) _).symm.trans ?_
+  rw [htg.mfderiv_eq]
+  exact (Manifold.mfderiv_comp_subtype_val_apply
+    (f := fun q : ManifoldTotalSpace Circle
+      (Fiber ℂ (PowerModel k) (PowerBundle ((f : B → M) *ᵖ P) k) ℂ) × ℝ ↦ π * q.2 ^ 2) _).trans
+    (mfderiv_pi_mul_sq_snd_sphereLiouvilleField p.val hp)
+
+end LiouvilleField
 
 end PowerBundle
 
