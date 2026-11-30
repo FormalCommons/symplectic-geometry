@@ -169,6 +169,17 @@ theorem jetNorm_sum_eq_zero (hk : k₀ ≤ k) (n : ℕ) (hr : r < ρ₀ * √k)
   rw [D.jetNorm_congr_of_eventuallyEq hk n (t := 0) (D.eventually_sum_apply_eq_zero hk hr ht hy),
     jetNorm_zero_fun]
 
+/-- **The jet norm of a section away from its chart ball.** Let `k₀ ≤ k` and `r < ρ₀ * √k`, and
+let `u` vanish off the image under `(D.chart k b).symm` of the ball of radius `r`. At a point
+outside the image of the closed ball of radius `r`, every jet norm of `u` is `0`. -/
+theorem jetNorm_eq_zero_of_notMem_image_closedBall (hk : k₀ ≤ k) (n : ℕ) (hr : r < ρ₀ * √k)
+    {b : M} {u : Π y, PowerBundle P k y}
+    (hu : ∀ y ∉ (D.chart k b).symm '' ball 0 r, u y = 0) {y : M}
+    (hy : y ∉ (D.chart k b).symm '' closedBall 0 r) :
+    D.jetNorm k n u y = 0 := by
+  simpa using D.jetNorm_sum_eq_zero hk n hr (S := {()}) (x := fun _ ↦ b) (t := fun _ ↦ u)
+    (by simpa using hu) (by simpa using hy)
+
 /-- **The jet norm of a sum near one of the chart balls.** Under the hypotheses of
 `SymplecticGeometry.RescaledUnitaryCharts.jetNorm_sum_eq_zero`, at a point that lies in none of
 the images of the closed balls of radius `r` but the one of `i ∈ S`, every jet norm of
