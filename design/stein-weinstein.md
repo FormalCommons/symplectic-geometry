@@ -687,7 +687,7 @@ containing `ι '' closedBall 0 1`:
     disjoint there and their level function is not defined on the
     cylinder. Issue 14d7 avoids both. Its final function is `-u` on the
     leaf `u` of `exists_shapeFoliation_cylinder` (item of
-    `Surround/ModelHandle.lean`), a smooth family of leaves
+    `Surround/ModelHandle/Basic.lean`), a smooth family of leaves
     `r = ρ u R` over `R`, and `Σ'` is the leaf `1`, the level `-1` up to `t₁`.
     Followed outwards in `R`, `Σ'` is first the cylinder `t = δ' ^ 2`,
     `δ' = ρ 1 0 ≤ δ / 32`, on `{p | s p ≤ 1}` and a little beyond; then
@@ -1524,7 +1524,7 @@ containing `ι '' closedBall 0 1`:
     `C * deriv g ≤ iteratedDeriv 2 g` on `f '' K`. This is a
     statement about $J$-convex levels and belongs with them.
 
-- `Surround/ModelHandle.lean` (issue 14d7): Theorems 4.2 (i)–(iii),
+- `Surround/ModelHandle/` (issue 14d7): Theorems 4.2 (i)–(iii),
   Corollary 4.3 and Corollary 4.4 for `J = i`, with `1 < a`,
   `γ ∈ Ioo 0 1` and `Ψst = modelHandle k m 1 a`.
   - `exists_shapeFoliation_cylinder` (the leaves near the cylinder; the
@@ -2078,7 +2078,7 @@ containing `ι '' closedBall 0 1`:
   chooses the order of the chart of issue 14d13 after it.
 
 - **The model handle on the manifold (issues 14d9–14d15).** Issue 14d
-  places the model of `Surround/ModelHandle.lean` along the disc through
+  places the model of `Surround/ModelHandle/` along the disc through
   one map `Φ` from a neighbourhood of the core of `V` into `M`, and reads
   `g ∘ Ψ ∘ Φ⁻¹` there. Here `V`, `s`, `t` and `modelDisc k m` are those of
   `Surround/Shape/Basic.lean`, `ι : EuclideanSpace ℝ (Fin k) → M` is a disc as
@@ -2288,7 +2288,7 @@ containing `ι '' closedBall 0 1`:
     margin as a hypothesis, so it does not depend on issue 14d8.
 
 - **Interpolation and the normal form near the sphere (issues
-  14d16–14d19).** Before the model of `Surround/ModelHandle.lean` is
+  14d16–14d19).** Before the model of `Surround/ModelHandle/` is
   placed near the attaching sphere, `φ` is replaced there by the model
   level read through the chart `Φ` of 14d13. Cieliebak–Eliashberg do this
   in Steps 2–4 of their proof of Theorem 8.5: a parametrization of the
@@ -4518,7 +4518,7 @@ In this order; each is blocked by the ones listed. All are parts of
 | 14d4 | The surrounding shape: Theorem 4.1 (i)–(iii) | `JConvex/Surround/SpecialShape.lean` | 14d3 | 400 |
 | 14d5 | Families of special shapes | `JConvex/Surround/ShapeFamily.lean` | 14d4 | 400 |
 | 14d6 | Foliations by shapes and their level functions | `JConvex/Surround/ShapeFoliation/`, `JConvex/Hypersurface.lean` | 14d2 | 400 |
-| 14d7 | The model handle: Theorem 4.2 (i)–(iii), Corollaries 4.3 and 4.4 | `JConvex/Surround/ModelHandle.lean` | 14d5, 14d6 | 400 |
+| 14d7 | The model handle: Theorem 4.2 (i)–(iii), Corollaries 4.3 and 4.4 | `JConvex/Surround/ModelHandle/` | 14d5, 14d6 | 400 |
 | 14d8 | The margin of the model handle (§4.7) | `JConvex/Surround/ModelMargin.lean` | 14d7 | 400 |
 | 14d9 | Complex frames along a totally real disc | `JConvex/Surround/ComplexFrame.lean` | 14c | 300 |
 | 14d10 | The first-order chart along a disc | `JConvex/Surround/Chart.lean` | 14d9 | 250 |

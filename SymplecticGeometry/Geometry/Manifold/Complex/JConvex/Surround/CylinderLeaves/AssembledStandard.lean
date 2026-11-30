@@ -16,7 +16,7 @@ import SymplecticGeometry.Order.Monotone.Basic
 /-!
 # The standard clauses of the assembled cylinder leaves
 
-A step of `exists_shapeFoliation_cylinder` (`Surround/ModelHandle.lean`). Write `u₀ = -64 δ²`,
+A step of `exists_shapeFoliation_cylinder` (`Surround/ModelHandle/Basic.lean`). Write `u₀ = -64 δ²`,
 `rₐ = 5 δ / 4` and `m = u₀ + η / 2`, and take the data of `eventually_exists_cylinderLeafData`
 (`CylinderLeaves/Data.lean`). The assembled cylinder leaf, `assembledCylinderLeaf`
 (`CylinderLeaves/Leaf.lean`), is

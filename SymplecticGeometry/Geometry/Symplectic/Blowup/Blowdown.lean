@@ -886,11 +886,8 @@ private theorem mpullback_modelMap :
       𝓘(ℝ, Fin (n + 1) → ℂ) Ψ.symm (p : BlowupModel n) := fun p ↦
     (PartialDiffeomorph.isLocalDiffeomorphAt _ _ _ Ψ.symm (x := p.val)
       (by simpa using coe_mem_target hΨ hδε p)).mdifferentiableAt (by simp)
-  refine (SmoothTwoForm.isSymplecticMap_iff_mpullback_eq _).1 ?_
-  refine SmoothTwoForm.isSymplecticMapOn_univ.1 ((Ψ.isSymplecticMapOn_symm hσ (by simp)).comp
-    (((SmoothTwoForm.isSymplecticMap_iff_mpullback_eq contMDiff_subtypeVal).2 rfl).isSymplecticMapOn
-      _) (fun p _ ↦ coe_mem_target hΨ hδε p) (fun p _ ↦ hd p)
-    (fun _ _ ↦ mdifferentiableAt_subtypeVal))
+  exact (Ψ.isSymplecticMapOn_symm hσ (by simp)).mpullback_comp_eq contMDiff_subtypeVal
+    (coe_mem_target hΨ hδε) hd _
 
 /-- **Blowing up the blowdown gives `M` back**: the diffeomorphism from the blowup of weight `l`
 and constant `δ` of the blowdown along `blowdownBall`, for `0 < δ < ε`, onto `M`. It is the

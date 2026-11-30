@@ -17,7 +17,7 @@ import Mathlib.Analysis.Calculus.IteratedDeriv.Lemmas
 /-!
 # The curve of the cylinder leaves
 
-A step of `exists_shapeFoliation_cylinder` (`Surround/ModelHandle.lean`): the curve whose
+A step of `exists_shapeFoliation_cylinder` (`Surround/ModelHandle/Basic.lean`): the curve whose
 graphs over the radius `R` are the cylinder leaves, indexed by the height `u`. With the smoothed
 minimum `m = smoothedMin w` of width `w`, a height `c u`, a step `V u`, a profile
 `Q R` and the profiles `P u R` of `Profile.lean`, it is

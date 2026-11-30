@@ -82,14 +82,15 @@ are these at the constant structure `J₀ = stdComplexStructure ι`.
   `d²f_z`; with the coordinates `SymplecticGeometry.stdFrameCoords` on the vectors `e_i`, the
   bound gains a factor `√(card ι)`
   (`SymplecticGeometry.norm_complexAntilinearPart_fderiv_stdFrameCoords_flatDelWith_le`).
-  Under the same hypotheses, its complex-linear part, a real-bilinear form, is symmetric up to
-  `‖dJ_z‖ ‖df_z‖`
-  (`SymplecticGeometry.norm_complexLinearPart_fderiv_flatDelWith_apply_sub_le`).
-  Write `B` for the part of `d²f_z` that is complex linear in both arguments. That complex-linear
-  part differs from `B` by at most `½ ‖dJ_z‖ ‖df_z‖ ‖x‖ ‖y‖`
-  (`SymplecticGeometry.norm_complexLinearPart_fderiv_flatDelWith_sub_complexLinearPart_le`); so
-  the sum over `i` of the complex coordinates `(w x)ᵢ` times its values at `(y, e_i)` differs
-  from `B y x` by at most `card ι` times that bound
+  Write `B` for the part of `d²f_z` that is complex linear in both arguments. The complex-linear
+  part of the derivative of the flat `∂`, a real-bilinear form, differs from `B` by at most
+  `½ ‖dJ_z‖ ‖df_z‖ ‖x‖ ‖y‖`
+  (`SymplecticGeometry.norm_complexLinearPart_fderiv_flatDelWith_sub_complexLinearPart_le`).
+  Where `f` is `C²` at `z`, `B` is symmetric, as `d²f_z` is, so that complex-linear part is
+  symmetric up to `‖dJ_z‖ ‖df_z‖`
+  (`SymplecticGeometry.norm_complexLinearPart_fderiv_flatDelWith_apply_sub_le`). The sum over `i`
+  of the complex coordinates `(w x)ᵢ` times the values of that complex-linear part at `(y, e_i)`
+  differs from `B y x` by at most `card ι * (½ ‖dJ_z‖ ‖df_z‖ ‖x‖ ‖y‖)`
   (`SymplecticGeometry.norm_sum_complexLinearPart_fderiv_flatDelWith_sub_complexLinearPart_le`);
   `d²f_z` differs from `B` by at most `(2 ‖d(∂̄f)_z‖ + ‖dJ_z‖ ‖df_z‖) ‖x‖ ‖y‖`
   (`SymplecticGeometry.norm_fderiv_fderiv_apply_sub_complexLinearPart_le`).
@@ -545,13 +546,12 @@ theorem norm_fderiv_flatDelWith_apply_sub_le {f : StdSpace ι → ℂ} {z : StdS
   rw [mul_assoc]
   exact le_opNorm_of_le _ (le_opNorm _ _)
 
-/-- The four terms `L (DJ x y)` of the derivative of the flat `∂` where the structure is `J₀`,
-the last three joined to the first by a factor `ε` of norm one: their combination has norm at
-most `4 ‖DJ‖ ‖L‖ ‖a‖ ‖v‖`. -/
+/-- The four terms `L (DJ x y)` of the derivative of the flat `∂` where the structure is `J₀`:
+their combination has norm at most `4 ‖DJ‖ ‖L‖ ‖a‖ ‖v‖`. -/
 private theorem norm_neg_I_mul_add_mul_le (DJ : StdSpace ι →L[ℝ] StdSpace ι →L[ℝ] StdSpace ι)
-    (L : StdSpace ι →L[ℝ] ℂ) (a v : StdSpace ι) {ε : ℂ} (hε : ‖ε‖ = 1) :
-    ‖-(Complex.I * L (DJ a v)) + ε * (L (DJ (stdComplexStructure ι a) v) -
-        Complex.I * L (DJ v a) - L (DJ (stdComplexStructure ι v) a))‖ ≤
+    (L : StdSpace ι →L[ℝ] ℂ) (a v : StdSpace ι) :
+    ‖-(Complex.I * L (DJ a v)) + L (DJ (stdComplexStructure ι a) v) -
+        Complex.I * L (DJ v a) - L (DJ (stdComplexStructure ι v) a)‖ ≤
       4 * (‖DJ‖ * ‖L‖ * ‖a‖ * ‖v‖) := by
   set J₀ := stdComplexStructure ι
   have hE (x y : StdSpace ι) : ‖L (DJ x y)‖ ≤ ‖DJ‖ * ‖L‖ * (‖x‖ * ‖y‖) := by
@@ -563,12 +563,12 @@ private theorem norm_neg_I_mul_add_mul_le (DJ : StdSpace ι →L[ℝ] StdSpace �
   have h₄ := hE (J₀ v) a
   rw [norm_stdComplexStructure] at h₂ h₄
   have hI (x : ℂ) : ‖Complex.I * x‖ = ‖x‖ := by rw [norm_mul, Complex.norm_I, one_mul]
-  have h₅ := norm_sub_le (L (DJ (J₀ a) v) - Complex.I * L (DJ v a)) (L (DJ (J₀ v) a))
-  have h₆ := norm_sub_le (L (DJ (J₀ a) v)) (Complex.I * L (DJ v a))
-  rw [hI] at h₆
-  refine (norm_add_le _ _).trans ?_
-  rw [norm_neg, hI, norm_mul, hε, one_mul]
-  nlinarith [norm_nonneg a, norm_nonneg v]
+  calc _ ≤ ‖Complex.I * L (DJ a v)‖ + ‖L (DJ (J₀ a) v)‖ + ‖Complex.I * L (DJ v a)‖ +
+        ‖L (DJ (J₀ v) a)‖ := by
+        grw [norm_sub_le, norm_sub_le, norm_add_le, norm_neg]
+    _ ≤ _ := by
+        rw [hI, hI]
+        nlinarith [norm_nonneg a, norm_nonneg v]
 
 /-- The bound on the terms of the antilinear part of the derivative of the flat `∂`, once written
 through a bilinear map `G` (the derivative of the flat `∂̄`) and the terms `L (DJ x y)`. -/
@@ -583,14 +583,9 @@ private theorem norm_half_smul_add_quarter_smul_le (G : StdSpace ι →L[ℝ] St
   have h₁ := G.le_opNorm₂ v a
   have h₂ := G.le_opNorm₂ (J₀ v) a
   rw [norm_stdComplexStructure] at h₂
-  have h₃ := norm_neg_I_mul_add_mul_le DJ L a v (ε := 1) (by simp)
-  rw [one_mul] at h₃
-  have heq : -(Complex.I * L (DJ a v)) + L (DJ (J₀ a) v) - Complex.I * L (DJ v a) -
-      L (DJ (J₀ v) a) = -(Complex.I * L (DJ a v)) + (L (DJ (J₀ a) v) -
-        Complex.I * L (DJ v a) - L (DJ (J₀ v) a)) := by ring
+  have h₃ := norm_neg_I_mul_add_mul_le DJ L a v
   calc _ ≤ 2⁻¹ * (‖G v a‖ + ‖G (J₀ v) a‖) + 4⁻¹ * ‖-(Complex.I * L (DJ a v)) +
-        (L (DJ (J₀ a) v) - Complex.I * L (DJ v a) - L (DJ (J₀ v) a))‖ := by
-        rw [← heq]
+        L (DJ (J₀ a) v) - Complex.I * L (DJ v a) - L (DJ (J₀ v) a)‖ := by
         refine (norm_add_le _ _).trans ?_
         rw [norm_smul, norm_smul, Real.norm_of_nonneg (by norm_num),
           Real.norm_of_nonneg (by norm_num)]
@@ -682,48 +677,6 @@ theorem norm_complexAntilinearPart_fderiv_stdFrameCoords_flatDelWith_le [Decidab
   · exact norm_stdFrameCoords_le ι ℂ
   · exact norm_complexAntilinearPart_fderiv_flatDelWith_le hJ hJz hf
 
-/-- **The complex-linear part of the derivative of the flat `∂` is nearly symmetric.** Let `J` be
-differentiable at `z` with `J z = J₀` and let `f` be `C²` at `z`. The complex-linear part, for
-`J₀` on the source and multiplication by `i` on `StdSpace ι →L[ℝ] ℂ`, of the derivative of the
-flat `∂` of `f` at `z`, a real-bilinear form `B`, has `‖B a v - B v a‖ ≤ ‖dJ_z‖ ‖df_z‖ ‖a‖ ‖v‖`:
-by the symmetry of `d²f_z`, only the terms in `dJ_z` fail to be symmetric. -/
-theorem norm_complexLinearPart_fderiv_flatDelWith_apply_sub_le {f : StdSpace ι → ℂ}
-    {z : StdSpace ι} (hJ : DifferentiableAt ℝ J z) (hJz : J z = stdComplexStructureCLM ι)
-    (hf : ContDiffAt ℝ 2 f z) (a v : StdSpace ι) :
-    ‖complexLinearPartContinuousLinearMap (stdComplexStructureCLM ι)
-          (Complex.smulIEquiv (StdSpace ι →L[ℝ] ℂ) : (StdSpace ι →L[ℝ] ℂ) →L[ℝ] _)
-          (fderiv ℝ (flatDelWith J f) z) a v -
-        complexLinearPartContinuousLinearMap (stdComplexStructureCLM ι)
-          (Complex.smulIEquiv (StdSpace ι →L[ℝ] ℂ) : (StdSpace ι →L[ℝ] ℂ) →L[ℝ] _)
-          (fderiv ℝ (flatDelWith J f) z) v a‖ ≤
-      ‖fderiv ℝ J z‖ * ‖fderiv ℝ f z‖ * ‖a‖ * ‖v‖ := by
-  have hdf : DifferentiableAt ℝ (fderiv ℝ f) z :=
-    (hf.fderiv_right (m := 1) (by norm_num)).differentiableAt (by norm_num)
-  have hH : IsSymmSndFDerivAt ℝ f z := hf.isSymmSndFDerivAt (by simp)
-  have hK (a v : StdSpace ι) := fderiv_flatDelWith_apply_of_eq hJ hJz hdf a v
-  set K := fderiv ℝ (flatDelWith J f) z
-  set H := fderiv ℝ (fderiv ℝ f) z
-  set L := fderiv ℝ f z
-  set DJ := fderiv ℝ J z
-  set J₀ := stdComplexStructure ι
-  have hHs (x y : StdSpace ι) : H x y = H y x := hH x y
-  rw [complexLinearPartContinuousLinearMap_smulIEquiv_eq]
-  -- The symmetric second derivative cancels; the terms in `dJ_z` remain.
-  have key : ((2⁻¹ : ℝ) • (K - Complex.I • K ∘L stdComplexStructureCLM ι)) a v -
-      ((2⁻¹ : ℝ) • (K - Complex.I • K ∘L stdComplexStructureCLM ι)) v a =
-      (4⁻¹ : ℝ) • (-(Complex.I * L (DJ a v)) + (-1) * (L (DJ (J₀ a) v) -
-        Complex.I * L (DJ v a) - L (DJ (J₀ v) a))) := by
-    simp only [smul_apply, sub_apply, comp_apply, stdComplexStructureCLM_apply,
-      Complex.real_smul, smul_eq_mul]
-    rw [hK a v, hK (J₀ a) v, hK v a, hK (J₀ v) a, hHs v a, hHs (J₀ v) a, hHs v (J₀ a),
-      hHs (J₀ v) (J₀ a)]
-    simp only [Complex.real_smul]
-    push_cast
-    linear_combination (4⁻¹ * (L (DJ (J₀ a) v) - L (DJ (J₀ v) a))) * Complex.I_sq
-  rw [key, norm_smul, Real.norm_of_nonneg (by norm_num)]
-  have := norm_neg_I_mul_add_mul_le DJ L a v (ε := -1) (by simp)
-  linarith
-
 /-- **The complex-linear part of the derivative of the flat `∂` and that of `d²f_z`.** Let `J`
 be differentiable at `z` with `J z = J₀` and let `df` be differentiable at `z`. At `(x, y)`, the
 complex-linear part, for `J₀` and multiplication by `i` on `StdSpace ι →L[ℝ] ℂ`, of the
@@ -766,6 +719,39 @@ theorem norm_complexLinearPart_fderiv_flatDelWith_sub_complexLinearPart_le {f : 
         have h₂ := L.le_opNorm_of_le (DJ.le_opNorm₂ (J₀ x) y)
         rw [norm_stdComplexStructure] at h₂
         nlinarith [norm_nonneg x, norm_nonneg y, norm_nonneg L, norm_nonneg DJ]
+
+/-- **The complex-linear part of the derivative of the flat `∂` is nearly symmetric.** Let `J` be
+differentiable at `z` with `J z = J₀` and let `f` be `C²` at `z`. The complex-linear part, for
+`J₀` on the source and multiplication by `i` on `StdSpace ι →L[ℝ] ℂ`, of the derivative of the
+flat `∂` of `f` at `z`, a real-bilinear form `K`, has `‖K a v - K v a‖ ≤ ‖dJ_z‖ ‖df_z‖ ‖a‖ ‖v‖`:
+by the symmetry of `d²f_z`, only the terms in `dJ_z` fail to be symmetric. -/
+theorem norm_complexLinearPart_fderiv_flatDelWith_apply_sub_le {f : StdSpace ι → ℂ}
+    {z : StdSpace ι} (hJ : DifferentiableAt ℝ J z) (hJz : J z = stdComplexStructureCLM ι)
+    (hf : ContDiffAt ℝ 2 f z) (a v : StdSpace ι) :
+    ‖complexLinearPartContinuousLinearMap (stdComplexStructureCLM ι)
+          (Complex.smulIEquiv (StdSpace ι →L[ℝ] ℂ) : (StdSpace ι →L[ℝ] ℂ) →L[ℝ] _)
+          (fderiv ℝ (flatDelWith J f) z) a v -
+        complexLinearPartContinuousLinearMap (stdComplexStructureCLM ι)
+          (Complex.smulIEquiv (StdSpace ι →L[ℝ] ℂ) : (StdSpace ι →L[ℝ] ℂ) →L[ℝ] _)
+          (fderiv ℝ (flatDelWith J f) z) v a‖ ≤
+      ‖fderiv ℝ J z‖ * ‖fderiv ℝ f z‖ * ‖a‖ * ‖v‖ := by
+  have hdf : DifferentiableAt ℝ (fderiv ℝ f) z :=
+    (hf.fderiv_right (m := 1) (by norm_num)).differentiableAt (by norm_num)
+  have hH : IsSymmSndFDerivAt ℝ f z := hf.isSymmSndFDerivAt (by simp)
+  have h₁ := norm_complexLinearPart_fderiv_flatDelWith_sub_complexLinearPart_le hJ hJz hdf a v
+  have h₂ := norm_complexLinearPart_fderiv_flatDelWith_sub_complexLinearPart_le hJ hJz hdf v a
+  set K := complexLinearPartContinuousLinearMap (stdComplexStructureCLM ι)
+    (Complex.smulIEquiv (StdSpace ι →L[ℝ] ℂ) : (StdSpace ι →L[ℝ] ℂ) →L[ℝ] _)
+    (fderiv ℝ (flatDelWith J f) z)
+  set B := (complexLinearPartContinuousLinearMap (stdComplexStructureCLM ι)
+    (Complex.smulIEquiv ℂ : ℂ →L[ℝ] ℂ)).comp
+    (complexLinearPartContinuousLinearMap (stdComplexStructureCLM ι)
+      (Complex.smulIEquiv (StdSpace ι →L[ℝ] ℂ) : (StdSpace ι →L[ℝ] ℂ) →L[ℝ] _)
+      (fderiv ℝ (fderiv ℝ f) z))
+  have hB : B v a = B a v :=
+    complexLinearPartContinuousLinearMap_smulIEquiv_comp_apply_apply_comm _ hH v a
+  calc _ = ‖(K a v - B a v) - (K v a - B v a)‖ := by rw [hB]; abel_nf
+    _ ≤ _ := (norm_sub_le _ _).trans (by linarith)
 
 /-- **The second derivative and its part that is complex linear in both arguments.** Let `J` be
 differentiable at `z` with `J z = J₀` and let `f` be `C²` at `z`. At `(x, y)`, `d²f_z` differs

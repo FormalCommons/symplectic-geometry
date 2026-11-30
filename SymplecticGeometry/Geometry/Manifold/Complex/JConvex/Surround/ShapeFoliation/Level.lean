@@ -95,6 +95,8 @@ antitonicity in `u` come from `T`, through `ρ u 0 ^ 2 = T u 0`
 `SymplecticGeometry.existsUnique_cylinderLeaf_sq_eq_of_deriv_neg` state both for positive
 leaves with `∂ρ/∂u < 0` off the axis, `ρ u 0 ^ 2 = T u 0` and `∂T/∂u < 0`: the signs of the
 derivatives give the continuity and the strict antitonicity.
+`SymplecticGeometry.cylinderLeaf_pos_and_deriv_neg_of_overR_overS` derives these four
+hypotheses from those of `SymplecticGeometry.exists_contDiff_shapeLevel_overR_overS`.
 
 ## References
 
@@ -654,6 +656,20 @@ private theorem eventuallyEq_of_overS {ρ : ℝ → ℝ → ℝ} {H φS : ℝ ×
     exact (hφS u' (hab ⟨h1'.le, h2'.le⟩) _ h3).symm
   · exact hHn z hz
 
+/-- A point `q` with `0 ≤ q.1` on the leaf `u`, that is, with `ρ u √q.1 ^ 2 = q.2`, is the
+point `(R ^ 2, ρ u R ^ 2)` of that leaf at `R = √q.1`. -/
+theorem mk_sq_sqrt_eq_of_cylinderLeaf_sq_eq {ρ : ℝ → ℝ → ℝ} {u : ℝ} {q : ℝ × ℝ}
+    (hq₁ : 0 ≤ q.1) (hq : ρ u √q.1 ^ 2 = q.2) : (√q.1 ^ 2, ρ u √q.1 ^ 2) = q := by
+  rw [Real.sq_sqrt hq₁, hq]
+
+/-- A function `H` that is `-u` at the points `(R ^ 2, ρ u R ^ 2)`, `R ≥ 0`, of the leaf `u` is
+`-u` at each point `q` with `0 ≤ q.1` on that leaf, that is, with `ρ u √q.1 ^ 2 = q.2`. -/
+theorem apply_eq_neg_of_cylinderLeaf_sq_eq {ρ : ℝ → ℝ → ℝ} {H : ℝ × ℝ → ℝ} {u : ℝ}
+    {q : ℝ × ℝ} (hH : ∀ R, 0 ≤ R → H (R ^ 2, ρ u R ^ 2) = -u) (hq₁ : 0 ≤ q.1)
+    (hq : ρ u √q.1 ^ 2 = q.2) : H q = -u := by
+  rw [← mk_sq_sqrt_eq_of_cylinderLeaf_sq_eq hq₁ hq]
+  exact hH _ (Real.sqrt_nonneg q.1)
+
 /-- Near the point `(R ², ρ u R ²)` of an interior leaf over `R > 0`, a function `H` that is `-u`
 on each leaf `u` agrees with a function `φR` that is `-u` on the leaves over `R' ∈ Ioo 0 R₂`: by
 the intermediate value theorem, the leaves with labels near `u` sweep a neighbourhood of the
@@ -697,7 +713,7 @@ private theorem eventuallyEq_of_overR {ρ : ℝ → ℝ → ℝ} {H φR : ℝ ×
   obtain ⟨u', hu'', hz⟩ := intermediate_value_Icc' (f := fun c ↦ ρ c √z.1 ^ 2)
     (hau.trans hub).le
     (((hρ.uncurry_right _ hz1).mono fun c hc ↦ Ioo_subset_Icc_self (hab hc)).pow 2) ⟨h2.le, h1.le⟩
-  have hz' : z = (√z.1 ^ 2, ρ u' √z.1 ^ 2) := Prod.ext (Real.sq_sqrt h3.le).symm hz.symm
+  have hz' := (mk_sq_sqrt_eq_of_cylinderLeaf_sq_eq h3.le hz).symm
   rw [hz', hH u' (Ioo_subset_Icc_self (hab hu'')) _ hz1.le, hφR u' (hab hu'') _ ⟨hz1, h4⟩]
 
 /-- At each height `s ≥ 0`, the squared leaves `u ↦ ρ u √s ^ 2` of a family of curves `r = ρ u R`,
@@ -779,19 +795,27 @@ theorem existsUnique_cylinderLeaf_sq_eq_of_deriv_neg {ρ : ℝ → ℝ → ℝ} 
       (hTu u hu).ne).continuousAt.continuousWithinAt)
     (StrictAntiOn.of_forall_deriv_neg (convex_Icc _ _) hTu) hv hw hvw ht
 
-/-- A point `q` with `0 ≤ q.1` on the leaf `u`, that is, with `ρ u √q.1 ^ 2 = q.2`, is the
-point `(R ^ 2, ρ u R ^ 2)` of that leaf at `R = √q.1`. -/
-theorem mk_sq_sqrt_eq_of_cylinderLeaf_sq_eq {ρ : ℝ → ℝ → ℝ} {u : ℝ} {q : ℝ × ℝ}
-    (hq₁ : 0 ≤ q.1) (hq : ρ u √q.1 ^ 2 = q.2) : (√q.1 ^ 2, ρ u √q.1 ^ 2) = q := by
-  rw [Real.sq_sqrt hq₁, hq]
-
-/-- A function `H` that is `-u` at the points `(R ^ 2, ρ u R ^ 2)`, `R ≥ 0`, of the leaf `u` is
-`-u` at each point `q` with `0 ≤ q.1` on that leaf, that is, with `ρ u √q.1 ^ 2 = q.2`. -/
-theorem apply_eq_neg_of_cylinderLeaf_sq_eq {ρ : ℝ → ℝ → ℝ} {H : ℝ × ℝ → ℝ} {u : ℝ}
-    {q : ℝ × ℝ} (hH : ∀ R, 0 ≤ R → H (R ^ 2, ρ u R ^ 2) = -u) (hq₁ : 0 ≤ q.1)
-    (hq : ρ u √q.1 ^ 2 = q.2) : H q = -u := by
-  rw [← mk_sq_sqrt_eq_of_cylinderLeaf_sq_eq hq₁ hq]
-  exact hH _ (Real.sqrt_nonneg q.1)
+/-- **The leaves of `SymplecticGeometry.exists_contDiff_shapeLevel_overR_overS` in the form of
+`SymplecticGeometry.strictAntiOn_cylinderLeaf_sq_of_deriv_neg`.** Let the leaves `r = ρ u R`,
+`u ∈ Icc u₀ u₂`, be convex shapes over `R` with `∂ρ/∂u < 0` at `R > 0`, let
+`ρ u R ^ 2 = T u (R ^ 2)` for `0 ≤ R` with `R ^ 2 < σ`, where `σ > 0`, and let `T` have the
+properties of that theorem at the heights `s ∈ Ico 0 σ`, among them `∂T/∂u < 0`. Then the leaves
+are positive with `∂ρ/∂u < 0` at `R > 0`, and `ρ u 0 ^ 2 = T u 0` with `∂T/∂u < 0` at
+`s = 0`. -/
+theorem cylinderLeaf_pos_and_deriv_neg_of_overR_overS {ρ : ℝ → ℝ → ℝ} (hσ : 0 < σ)
+    (hρc : ∀ u ∈ Icc u₀ u₂, ∀ R, 0 < R →
+      IsConvexShapeOverRAt (ρ u) R ∧ deriv (fun u' ↦ ρ u' R) u < 0 ∧ 0 ≤ deriv (ρ u) R)
+    (hρT : ∀ u ∈ Icc u₀ u₂, ∀ R, 0 ≤ R → R ^ 2 < σ → ρ u R ^ 2 = T u (R ^ 2))
+    (hTc : ∀ u ∈ Icc u₀ u₂, ∀ s ∈ Ico 0 σ, 0 < T u s ∧ 0 ≤ deriv (T u) s ∧
+      deriv (T u) s + 2 * s * max (iteratedDeriv 2 (T u) s) 0 < 1 ∧
+      deriv (fun u' ↦ T u' s) u < 0) :
+    (∀ u ∈ Icc u₀ u₂, ∀ R, 0 < R → 0 < ρ u R) ∧
+      (∀ u ∈ Icc u₀ u₂, ∀ R, 0 < R → deriv (fun u' ↦ ρ u' R) u < 0) ∧
+      (∀ u ∈ Icc u₀ u₂, ρ u 0 ^ 2 = T u 0) ∧
+      ∀ u ∈ Icc u₀ u₂, deriv (fun u' ↦ T u' 0) u < 0 :=
+  ⟨fun u hu R hR ↦ (hρc u hu R hR).1.pos_value, fun u hu R hR ↦ (hρc u hu R hR).2.1,
+    fun u hu ↦ by simpa using hρT u hu 0 le_rfl (by simpa using hσ),
+    fun u hu ↦ (hTc u hu 0 ⟨le_rfl, hσ⟩).2.2.2⟩
 
 /-- **One level function for leaves over `R` that reach the axis.** Let `ρ : ℝ → ℝ → ℝ` be smooth
 in `(u, R)` on `Icc u₀ u₂ ×ˢ Ioi 0`, each curve `r = ρ u R` satisfying the criterion over `R`
@@ -817,23 +841,20 @@ theorem exists_contDiff_shapeLevel_overR_overS {ρ : ℝ → ℝ → ℝ} (hσ :
         ContDiffAt ℝ ∞ H (R ^ 2, ρ u R ^ 2) ∧ 0 < fderiv ℝ H (R ^ 2, ρ u R ^ 2) (0, 1) ∧
         fderiv ℝ H (R ^ 2, ρ u R ^ 2) (1, 0) ≤ 0 ∧
         IsLeviPosShapeLevelAt H (R ^ 2, ρ u R ^ 2) := by
-  have h0σ : (0 : ℝ) ^ 2 < σ := by simpa using hσ
+  obtain ⟨hpos, hρu, hρT₀, hTu⟩ := cylinderLeaf_pos_and_deriv_neg_of_overR_overS hσ hρc hρT hTc
   -- At each height, the leaves are strictly ordered by their labels.
   have hantiT (s : ℝ) (hs : s ∈ Ico 0 σ) : StrictAntiOn (fun u ↦ T u s) (Icc u₀ u₂) :=
     StrictAntiOn.of_forall_deriv_neg (convex_Icc _ _) fun u hu ↦ (hTc u hu s hs).2.2.2
   have hantiρ (R : ℝ) (hR : 0 < R) : StrictAntiOn (fun u ↦ ρ u R) (Icc u₀ u₂) :=
-    StrictAntiOn.of_forall_deriv_neg (convex_Icc _ _) fun u hu ↦ (hρc u hu R hR).2.1
+    StrictAntiOn.of_forall_deriv_neg (convex_Icc _ _) fun u hu ↦ hρu u hu R hR
   have hinj (u : ℝ) (hu : u ∈ Icc u₀ u₂) (u' : ℝ) (hu' : u' ∈ Icc u₀ u₂) (R : ℝ) (hR : 0 ≤ R)
       (h : ρ u R ^ 2 = ρ u' R ^ 2) : u = u' := by
-    have h' := (strictAntiOn_cylinderLeaf_sq_of_deriv_neg
-      (fun c hc R' hR' ↦ (hρc c hc R' hR').1.pos_value) (fun c hc R' hR' ↦ (hρc c hc R' hR').2.1)
-      (fun c hc ↦ by simpa using hρT c hc 0 le_rfl h0σ)
-      (fun c hc ↦ (hTc c hc 0 ⟨le_rfl, hσ⟩).2.2.2) (sq_nonneg R)).injOn hu hu'
+    have h' := (strictAntiOn_cylinderLeaf_sq_of_deriv_neg hpos hρu hρT₀ hTu (sq_nonneg R)).injOn
+      hu hu'
     rw [Real.sqrt_sq hR] at h'
     exact h' h
   -- The level function of the leaves over `s`, on a strip that reaches past the axis.
-  obtain ⟨ε, hε, hεT⟩ := (hT.of_le (by simp)).exists_pos_forall_deriv_uncurry_neg hσ
-    fun u hu ↦ (hTc u hu 0 ⟨le_rfl, hσ⟩).2.2.2
+  obtain ⟨ε, hε, hεT⟩ := (hT.of_le (by simp)).exists_pos_forall_deriv_uncurry_neg hσ hTu
   set e := min ε σ
   have he0 : 0 < e := lt_min hε hσ
   have hTneg : ∀ u ∈ Ioo u₀ u₂, ∀ s ∈ Ioo (-e) σ, deriv (fun u' ↦ T u' s) u < 0 := by
@@ -850,7 +871,7 @@ theorem exists_contDiff_shapeLevel_overR_overS {ρ : ℝ → ℝ → ℝ} (hσ :
   have hu' := Ioo_subset_Icc_self hu
   rcases hR.eq_or_lt with rfl | hR
   · -- Near the axis, `H` agrees with `φS`.
-    rw [hρT u hu' 0 le_rfl h0σ, zero_pow two_ne_zero]
+    rw [hρT₀ u hu', zero_pow two_ne_zero]
     have hHφ := eventuallyEq_of_overS he0 hσ hT.continuousOn hρT hantiT hH hHn
       (fun u hu s hs ↦ (hφS u hu s hs).1) hu
     obtain ⟨-, hc, hd₁, hd₂, hlevi⟩ := hφS u hu 0 ⟨neg_lt_zero.2 he0, hσ⟩
@@ -866,10 +887,10 @@ theorem exists_contDiff_shapeLevel_overR_overS {ρ : ℝ → ℝ → ℝ} (hσ :
     obtain ⟨φR, hφR⟩ := exists_contDiff_shapeLevel_overR (R₁ := 0) (R₂ := R + 1)
       (hρ.mono (prod_mono Ioo_subset_Icc_self Ioo_subset_Ioi_self))
       (fun u hu R' hR' ↦ (hρc u (Ioo_subset_Icc_self hu) R' hR'.1).1)
-      (fun u hu R' hR' ↦ (hρc u (Ioo_subset_Icc_self hu) R' hR'.1).2.1)
+      (fun u hu R' hR' ↦ hρu u (Ioo_subset_Icc_self hu) R' hR'.1)
     have hRI : R ∈ Ioo 0 (R + 1) := ⟨hR, by linarith⟩
     have hHφ := eventuallyEq_of_overR hρ.continuousOn
-      (fun c hc ↦ (hρc c hc R hR).1.pos_value) (hantiρ R hR) hH
+      (fun c hc ↦ hpos c hc R hR) (hantiρ R hR) hH
       (fun u hu R' hR' ↦ (hφR u hu R' hR').1) hu hRI
     obtain ⟨-, hc, hd₁, hd₂, hlevi⟩ := hφR u hu R hRI
     obtain ⟨-, hA, hd⟩ := hρc u hu' R hR

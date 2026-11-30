@@ -15,8 +15,8 @@ import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.CylinderLea
 /-!
 # The leaves at the crossing are convex shapes over `R`
 
-A step of `exists_shapeFoliation_cylinder` (`Surround/ModelHandle.lean`), for the leaves `u ≥ u_T`
-past `u₀ + η`. The leaf is `ρ u R = smoothedMin w (g R) (q u R)`, where
+A step of `exists_shapeFoliation_cylinder` (`Surround/ModelHandle/Basic.lean`), for the leaves
+`u ≥ u_T` past `u₀ + η`. The leaf is `ρ u R = smoothedMin w (g R) (q u R)`, where
 `q = cylinderCurve w_Q c V Q P_u` (`CylinderLeaves/Curve.lean`) is built with the profile
 `P_u R = P (R - R_p u) + S (R - R_s u)`, and `g` stands for `max δ (ψ̂ u)`, the leaf over `R`
 `ψ̂ u = leafOverR ψ δ rₐ u₃' u` (`CylinderLeaves/OverR.lean`) clamped at `δ`. The notation is that
