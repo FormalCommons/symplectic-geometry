@@ -90,9 +90,7 @@ theorem deriv_smoothedMin_sqrt_sq_sub_div_eight_cylinderCurve_nonneg (hu : u < 0
     0 ≤ deriv (fun R ↦ smoothedMin w (√(R ^ 2 - u) / 8)
       (cylinderCurve w_Q c V Q (cylinderProfile P S R_p R_s) u R)) R := by
   have hq := differentiableAt_cylinderCurve_right w_Q (c := c) (V := V) (u := u) (hQd R)
-    (P := cylinderProfile P S R_p R_s) (by
-      rw [cylinderProfile_def]; exact ((hPd.comp (differentiable_id.sub_const _)).add
-        (hSd.comp (differentiable_id.sub_const _))) R)
+    (P := cylinderProfile P S R_p R_s) (differentiable_cylinderProfile hPd hSd u R)
   exact deriv_smoothedMin_sqrt_sq_sub_div_eight_nonneg hu hR hq
     (monotone_cylinderCurve w_Q c V u hQ (monotone_cylinderProfile hP hS u)).deriv_nonneg
 
