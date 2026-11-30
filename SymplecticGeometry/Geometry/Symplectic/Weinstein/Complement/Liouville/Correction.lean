@@ -101,25 +101,6 @@ variable {E H M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [Topological
   (Ψ : PartialDiffeomorph (IB.prod 𝓘(ℝ, PowerModel k)) I (discBundleOpens Q k) M ∞)
   {s : Π x, V x}
 
-omit [FiniteDimensional ℝ EB] [IB.Boundaryless] in
-/-- The open set of the `(φ, r)` with `π k r² < 1` that the polar map sends into the source of
-`Ψ`: the Hadamard quotient of `p ↦ s (Ψ (discBundlePolar Q k p))` is smooth there. -/
-private theorem isOpen_setOf_discBundlePolar_mem_source :
-    IsOpen ({p | π * k * p.2 ^ 2 < 1} ∩ discBundlePolar Q k ⁻¹' Ψ.source) :=
-  (contMDiffOn_discBundlePolar IB Q k).continuousOn.isOpen_inter_preimage
-    (isOpen_lt (by fun_prop) continuous_const) Ψ.open_source
-
-private theorem contMDiffOn_hadamardQuotient_discBundlePolar_source
-    (hs : ContMDiff I (I.prod 𝓘(ℝ, F)) ∞ fun x ↦ TotalSpace.mk' F x (s x))
-    (h0 : ∀ b, s (Ψ (discBundleZeroSection IB Q k b)) = 0) :
-    ContMDiffOn ((IB.prod (𝓡 1)).prod 𝓘(ℝ)) (I.prod 𝓘(ℝ, F)) ∞
-      (fun p ↦ TotalSpace.mk' F (Ψ (discBundlePolar Q k p))
-        (hadamardQuotient (IB.prod (𝓡 1)) F (fun p ↦ Ψ (discBundlePolar Q k p))
-          (fun p ↦ s (Ψ (discBundlePolar Q k p))) p))
-      ({p | π * k * p.2 ^ 2 < 1} ∩ discBundlePolar Q k ⁻¹' Ψ.source) :=
-  contMDiffOn_hadamardQuotient_discBundlePolar (n := ⊤) Ψ.open_source
-    (Ψ.contMDiffOn.of_le (by exact_mod_cast le_rfl)) (hs.of_le (by exact_mod_cast le_rfl)) h0
-
 /-- The open set of the points `p = (φ, r)` of `S × ℝ`, for `S` the bundle of unitary frames of
 `PowerBundle Q k`, with `π k r² < 1`, whose image under the polar map lies in the source of `Ψ`,
 and at which the Hadamard quotient of `p ↦ s (Ψ (discBundlePolar Q k p))` does not vanish. -/
@@ -130,8 +111,11 @@ def polarQuotientOpens (hs : ContMDiff I (I.prod 𝓘(ℝ, F)) ∞ fun x ↦ Tot
     hadamardQuotient (IB.prod (𝓡 1)) F (fun p ↦ Ψ (discBundlePolar Q k p))
       (fun p ↦ s (Ψ (discBundlePolar Q k p))) p ≠ 0}
   is_open' := by
-    have hA := isOpen_setOf_discBundlePolar_mem_source Ψ
-    have hc := contMDiffOn_hadamardQuotient_discBundlePolar_source Ψ hs h0
+    have hA : IsOpen ({p | π * k * p.2 ^ 2 < 1} ∩ discBundlePolar Q k ⁻¹' Ψ.source) :=
+      (contMDiffOn_discBundlePolar IB Q k).continuousOn.isOpen_inter_preimage
+        (isOpen_lt (by fun_prop) continuous_const) Ψ.open_source
+    have hc := contMDiffOn_hadamardQuotient_discBundlePolar (n := ⊤) Ψ.open_source
+      (Ψ.contMDiffOn.of_le (by exact_mod_cast le_rfl)) (hs.of_le (by exact_mod_cast le_rfl)) h0
     refine isOpen_iff_mem_nhds.2 fun p ⟨h1, h2, h3⟩ ↦ ?_
     have hp : p ∈ {p | π * k * p.2 ^ 2 < 1} ∩ discBundlePolar Q k ⁻¹' Ψ.source := ⟨h1, h2⟩
     filter_upwards [hA.mem_nhds hp, VectorBundle.eventually_ne_zero ℝ
@@ -140,6 +124,7 @@ def polarQuotientOpens (hs : ContMDiff I (I.prod 𝓘(ℝ, F)) ∞ fun x ↦ Tot
 
 variable {Ψ}
 
+/-- Membership in `polarQuotientOpens`. -/
 @[simp]
 theorem mem_polarQuotientOpens
     {hs : ContMDiff I (I.prod 𝓘(ℝ, F)) ∞ fun x ↦ TotalSpace.mk' F x (s x)}
@@ -220,8 +205,9 @@ theorem contMDiff_hadamardQuotient_tubePolarMap
       (fun p : polarQuotientOpens Ψ hs h0 ↦ TotalSpace.mk' F (tubePolarMap Ψ hs h0 p)
         (hadamardQuotient (IB.prod (𝓡 1)) F (fun p ↦ Ψ (discBundlePolar Q k p))
           (fun p ↦ s (Ψ (discBundlePolar Q k p))) p)) :=
-  (contMDiffOn_hadamardQuotient_discBundlePolar_source Ψ hs h0).comp_contMDiff
-    contMDiff_subtypeVal fun p ↦
+  (contMDiffOn_hadamardQuotient_discBundlePolar (n := ⊤) Ψ.open_source
+      (Ψ.contMDiffOn.of_le (by exact_mod_cast le_rfl)) (hs.of_le (by exact_mod_cast le_rfl))
+      h0).comp_contMDiff contMDiff_subtypeVal fun p ↦
       ⟨(mem_polarQuotientOpens.1 p.property).1, (mem_polarQuotientOpens.1 p.property).2.1⟩
 
 /-- Along `tubePolarMap`, the section `s` is the radius times the Hadamard quotient. -/
