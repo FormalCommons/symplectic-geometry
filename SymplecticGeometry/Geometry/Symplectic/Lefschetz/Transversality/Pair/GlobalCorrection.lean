@@ -96,7 +96,7 @@ theorem exists_correction_pair_of_separated [FiniteDimensional ℝ E] [T2Space M
       ∀ᶠ k : ℕ in Filter.atTop, ∀ (T : Finset M) (R : ℝ), 0 ≤ R →
         (∀ (y : M) (ρ : ℝ), 0 ≤ ρ →
           ((T.filter fun x ↦ rescaledDist I k x y ≤ ρ).card : ℝ) ≤ C₀ * (1 + ρ) ^ m) →
-        (∀ x ∈ T, ∀ x' ∈ T, x ≠ x' → R ≤ rescaledDist I k x x') →
+        (T : Set M).Pairwise (fun x x' ↦ R ≤ rescaledDist I k x x') →
         ∀ s : Π y, PowerBundle P k y × PowerBundle P k y,
         (∀ y, ContDiffAt ℝ 2 (D.reading k y fun y ↦ (s y).1) 0 ∧
           ContDiffAt ℝ 1 (D.dbarReading k y fun y ↦ (s y).1) 0) →
