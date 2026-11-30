@@ -19,6 +19,7 @@ import SymplecticGeometry.Geometry.Manifold.Orientation.Preserving
 import SymplecticGeometry.Topology.FiberBundle.Trivialization
 import TauCeti.Geometry.Manifold.DifferentialForm.Integration.ChangeOfVariables
 import TauCeti.Geometry.Manifold.DifferentialForm.Integration.Regularity
+import TauCeti.Topology.Maps.Proper.Basic
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Integration.Prod
 
 /-!
@@ -70,7 +71,7 @@ Over a compact surface, the same formula then holds for every `2`-form `β` when
   `∫_M η ∧ proj^* β = (∫_F σ) (∫_B β)` for `η` restricting to `σ` on the fibres of one chart and
   `β` supported in its base set.
 * `TauCeti.MapFiber.Atlas.IsContMDiff.integralTopForm_wedge_mpullback_of_restrictsTo`: the same
-  formula for every `β`, when `B` and `M` are compact and `A.RestrictsTo σ η`.
+  formula for every `β`, when `B` is compact and `A.RestrictsTo σ η`.
 
 ## Implementation notes
 
@@ -380,15 +381,13 @@ theorem MapFiber.Atlas.IsContMDiff.integralTopForm_wedge_mpullback_of_tsupport_s
       (isClosed_tsupport _).isCompact, mul_comm]
 
 /-- **The integral of `η ∧ proj^* β` over a fibre bundle.** Let `A` be a smooth atlas of a map
-`proj : M → B` from a compact manifold `M` to a compact boundaryless surface `B` oriented by `oB`,
-with compact boundaryless model fibre `F` oriented by `oF`, and let `oM` be an orientation of `M`
-that every chart of `A` carries to `oB.prod oF` on its source. If the `2`-form `η` on `M`
-restricts to the `2`-form `σ` on `F` along `A`, then for every `2`-form `β` on `B`,
-`∫_M η ∧ proj^* β = (∫_F σ) (∫_B β)`. Neither `η` nor `σ` need be closed, and `B` need not be
-connected. -/
+`proj : M → B` to a compact boundaryless surface `B` oriented by `oB`, with compact boundaryless
+model fibre `F` oriented by `oF`, and let `oM` be an orientation of `M` that every chart of `A`
+carries to `oB.prod oF` on its source. If the `2`-form `η` on `M` restricts to the `2`-form `σ` on
+`F` along `A`, then for every `2`-form `β` on `B`, `∫_M η ∧ proj^* β = (∫_F σ) (∫_B β)`. Neither
+`η` nor `σ` need be closed, and `B` need not be connected. -/
 theorem MapFiber.Atlas.IsContMDiff.integralTopForm_wedge_mpullback_of_restrictsTo
-    [CompactSpace B] [CompactSpace M]
-    (hA : A.IsContMDiff ∞ IB IF IM) (oB : Manifold.Orientation IB B (Fin 2))
+    [CompactSpace B] (hA : A.IsContMDiff ∞ IB IF IM) (oB : Manifold.Orientation IB B (Fin 2))
     (oF : Manifold.Orientation IF F (Fin 2)) (oM : Manifold.Orientation IM M (Fin (2 + 2)))
     (hoM : ∀ x, ∀ p ∈ (A.trivAt x).source,
       Manifold.Orientation.IsOrientationPreservingAt oM (oB.prod oF) (A.trivAt x) p)
@@ -396,28 +395,24 @@ theorem MapFiber.Atlas.IsContMDiff.integralTopForm_wedge_mpullback_of_restrictsT
     (β : SmoothForm IB B ℝ 2) :
     integralTopForm oM (SmoothForm.wedge η (SmoothForm.mpullback proj hA.contMDiff_proj β)).val =
       integralTopForm oF σ.val * integralTopForm oB β.val := by
-  classical
+  have : CompactSpace M := A.isProperMap_proj.compactSpace
   -- A smooth partition of unity on `B` subordinate to the base sets of the charts, of which
   -- only finitely many functions are not zero, as `B` is compact.
   obtain ⟨ρ, hρ⟩ := SmoothPartitionOfUnity.exists_isSubordinate IB isClosed_univ
     (fun x ↦ (A.trivAt x).baseSet) (fun x ↦ (A.trivAt x).open_baseSet)
-    (fun x _ ↦ mem_iUnion.2 ⟨x, A.mem_baseSet_trivAt x⟩)
-  set s := (ρ.locallyFinite.finite_nonempty_inter_compact isCompact_univ).toFinset
-  let βi : B → SmoothForm IB B ℝ 2 := fun i ↦ ⟨fun x ↦ ρ i x • β.val x,
-    (β.isSmoothForm.fun_smul (ρ i).contMDiff).mem_smoothBundleForms⟩
-  have hβ : β = ∑ i ∈ s, βi i := by
-    refine Subtype.ext (funext fun x ↦ ?_)
-    rw [Submodule.coe_sum, Finset.sum_apply]
-    simp only [βi]
-    rw [← Finset.sum_smul, ← finsum_eq_sum_of_support_subset (fun i ↦ ρ i x) fun i hi ↦ by
-        simpa [s] using fun h ↦ hi (congrFun h x), ρ.sum_eq_one (mem_univ x), one_smul]
+    A.iUnion_baseSet_trivAt.ge
+  obtain ⟨s, hs, -⟩ := RoughForm.exists_finset_partition_eq β.val
+    (isCompact_univ.of_isClosed_subset (isClosed_tsupport _) (subset_univ _))
+    ρ.toPartitionOfUnity
+  have hβ : β = ∑ i ∈ s, SmoothForm.funSMulₗ (ρ i) β :=
+    Subtype.ext (hs.trans (funext fun x ↦ by simp))
   -- Each piece is supported in the base set of a chart, where the formula holds.
-  have hloc (i : B) : integralTopForm oM
-      (SmoothForm.wedge η (SmoothForm.mpullback proj hA.contMDiff_proj (βi i))).val =
-      integralTopForm oF σ.val * integralTopForm oB (βi i).val :=
+  have hloc (i : B) : integralTopForm oM (SmoothForm.wedge η
+      (SmoothForm.mpullback proj hA.contMDiff_proj (SmoothForm.funSMulₗ (ρ i) β))).val =
+      integralTopForm oF σ.val * integralTopForm oB (SmoothForm.funSMulₗ (ρ i) β).val :=
     hA.integralTopForm_wedge_mpullback_of_tsupport_subset oB oF oM (hoM i)
       (fun b hb ↦ restrictsTo_iff.1 hη i b hb) (isClosed_tsupport _).isCompact
-      ((tsupport_smul_subset_left _ _).trans (hρ i))
+      (by rw [SmoothForm.coe_funSMulₗ]; exact (tsupport_smul_subset_left _ _).trans (hρ i))
   rw [← SmoothForm.integralTopFormₗ_apply, ← SmoothForm.integralTopFormₗ_apply oB, hβ, map_sum,
     map_sum, map_sum, map_sum, Finset.mul_sum]
   simp only [SmoothForm.integralTopFormₗ_apply, hloc]
