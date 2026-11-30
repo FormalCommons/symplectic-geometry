@@ -7,6 +7,7 @@ module
 
 public import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.Reading
 public import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.FlatDbar
+import SymplecticGeometry.Analysis.Normed.Operator.NormApplyEq
 import SymplecticGeometry.Analysis.SpecialFunctions.Pow.Asymptotics
 import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.Metric
 import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.ChartTransition
@@ -79,19 +80,22 @@ isometry (`SymplecticGeometry.RescaledUnitaryCharts.norm_mvfderiv_chart_apply_se
 continuous linear map on `T_x M` whose values have the norms of those of a map `L` on the
 images of the tangent vectors has `(2π k)^(-1/2)` times its operator norm equal to `‖L‖`
 (`SymplecticGeometry.RescaledUnitaryCharts.opNorm_eq_sqrt_mul_opNorm_of_norm_apply_eq` and
-`SymplecticGeometry.RescaledUnitaryCharts.rpow_mul_opNorm_eq_of_norm_apply_eq`), so
+`SymplecticGeometry.RescaledUnitaryCharts.rpow_mul_opNorm_eq_of_norm_apply_eq`, from the two
+comparisons `ContinuousLinearMap.sqrt_mul_opNorm_le_of_norm_apply_eq` and
+`ContinuousLinearMap.sqrt_mul_opNorm_le_of_norm_apply_eq_of_surjective` of operator norms read
+through a map that scales norms), so
 `(2π k)^(-1/2) ‖∂ s(x)‖` is the operator norm of that model `∂`
 (`SymplecticGeometry.RescaledUnitaryCharts.rpow_mul_norm_oneZeroPart_powerConnection_eq`). In the
 same way, for any function
-`f : M → ℂ`, the norm at `0` of the `∂̄` on the chart of its reading is
-`(2π k)^(-1/2)` times the operator norm of Tau Ceti's `∂̄` of `f` at `x`
-(`SymplecticGeometry.RescaledUnitaryCharts.norm_dbarFun_comp_chart_symm_zero`), and that of the
-flat `∂` `SymplecticGeometry.flatDel` of its reading is `(2π k)^(-1/2)` times that of Tau Ceti's
-`∂` of `f` at `x` (`SymplecticGeometry.RescaledUnitaryCharts.norm_flatDel_comp_chart_symm_zero`).
-Both follow from the chain rule through the chart, which needs no differentiability of `f`
-(`PartialDiffeomorph.mvfderiv_apply_eq_fderiv_comp_symm`), and
-from the derivative of the chart carrying `J` to `J₀` there
-(`SymplecticGeometry.RescaledUnitaryCharts.mvfderiv_chart_apply_almostComplex`). The
+`f : M → ℂ`, the norm at `0` of the flat `∂̄` `SymplecticGeometry.flatDbarWith` of its reading,
+for the structure pushed forward by the chart, is `(2π k)^(-1/2)` times the operator norm of
+Tau Ceti's `∂̄` of `f` at `x`
+(`SymplecticGeometry.RescaledUnitaryCharts.norm_flatDbarWith_comp_chart_symm_zero`), and that of
+the flat `∂` `SymplecticGeometry.flatDel` of its reading is `(2π k)^(-1/2)` times that of Tau
+Ceti's `∂` of `f` at `x`
+(`SymplecticGeometry.RescaledUnitaryCharts.norm_flatDel_comp_chart_symm_zero`). Both are the
+readings of `∂̄` and `∂` through any chart, below, taken at the centre `z = 0`, where the
+pushed-forward structure is `J₀`. The
 model `∂` is additive, and its norm is at most that of the model connection, which at `0` is the
 derivative of the reading, so `(2π k)^(-1/2) ‖∂ s(x)‖ ≤ D.jetNorm k 1 s x`
 (`SymplecticGeometry.RescaledUnitaryCharts.rpow_mul_norm_oneZeroPart_powerConnection_le_jetNorm`).
@@ -111,7 +115,8 @@ which hold for any smooth chart). For the metric
 `σ(·, J ·)`, that derivative is no longer `√(2π k)` times an isometry, but `2π k ‖v‖ ^ 2` is
 `‖d v‖ ^ 2` up to `t ‖d v‖ ^ 2`, for `t = max (D.bound 1) 0 * ‖z‖ / √k`
 (`SymplecticGeometry.RescaledUnitaryCharts.abs_mul_norm_sq_sub_norm_mvfderiv_chart_sq_le`). So
-operator norms read through it change by factors between `√(1 - t)` and `√(1 + t)`
+operator norms read through it change by factors between `√(1 - t)` and `√(1 + t)`, by the same
+two comparisons
 (`SymplecticGeometry.RescaledUnitaryCharts.sqrt_one_sub_mul_opNorm_le_of_norm_apply_eq` and
 `SymplecticGeometry.RescaledUnitaryCharts.sqrt_mul_opNorm_le_sqrt_one_add_mul_of_norm_apply_eq`),
 and for `t < 1` a comparison `√((1 + t) / (1 - t)) ‖∂̄‖ < ‖∂‖` of the flat operators of the
@@ -393,11 +398,12 @@ theorem IsAsymptoticallyHolomorphic.fun_smul {s : ∀ k : ℕ, Π y, PowerBundle
     {g : ℕ → M → ℂ} (hs : D.IsAsymptoticallyHolomorphic s)
     (hg : ∀ r : ℕ, ∃ C : ℝ, ∀ᶠ k in Filter.atTop, ∀ x : M,
       jetNormAt ℝ r (fun z ↦ g k ((D.chart k x).symm z)) 0 ≤ C ∧
-        jetNormAt ℝ r (D.dbarFun k x fun z ↦ g k ((D.chart k x).symm z)) 0 ≤
-          C * (k : ℝ) ^ (-1 / 2 : ℝ))
+        jetNormAt ℝ r (flatDbarWith (J.chartPushforward (D.chart k x).toOpenPartialHomeomorph)
+          fun z ↦ g k ((D.chart k x).symm z)) 0 ≤ C * (k : ℝ) ^ (-1 / 2 : ℝ))
     (hg' : ∀ᶠ k in Filter.atTop, ∀ x : M,
       ContDiffAt ℝ ∞ (fun z ↦ g k ((D.chart k x).symm z)) 0 ∧
-        ContDiffAt ℝ ∞ (D.dbarFun k x fun z ↦ g k ((D.chart k x).symm z)) 0) :
+        ContDiffAt ℝ ∞ (flatDbarWith (J.chartPushforward (D.chart k x).toOpenPartialHomeomorph)
+          fun z ↦ g k ((D.chart k x).symm z)) 0) :
     D.IsAsymptoticallyHolomorphic fun k y ↦ g k y • s k y := by
   refine ⟨(hs.1.and hg').mono fun k ⟨hks, hkg⟩ x ↦ ?_, fun r ↦ ?_⟩
   · obtain ⟨hf, hdf⟩ := hks x
@@ -423,7 +429,9 @@ theorem IsAsymptoticallyHolomorphic.fun_smul {s : ∀ k : ℕ, Π y, PowerBundle
   have hCg₀ : 0 ≤ Cg := (jetNormAt_nonneg r _ 0).trans hJG
   have := D.dbarJetNorm_nonneg k r (s k) x
   have := D.jetNorm_nonneg k r (s k) x
-  have := jetNormAt_nonneg (𝕜 := ℝ) r (D.dbarFun k x fun z ↦ g k ((D.chart k x).symm z)) 0
+  have := jetNormAt_nonneg (𝕜 := ℝ) r
+    (flatDbarWith (J.chartPushforward (D.chart k x).toOpenPartialHomeomorph)
+      fun z ↦ g k ((D.chart k x).symm z)) 0
   have := jetNormAt_nonneg (𝕜 := ℝ) r (fun z ↦ g k ((D.chart k x).symm z)) 0
   constructor
   · refine (D.jetNorm_fun_smul_le (hG.of_le hr) (hf.of_le hr)).trans ?_
@@ -438,7 +446,8 @@ theorem IsAsymptoticallyHolomorphic.fun_smul {s : ∀ k : ℕ, Π y, PowerBundle
       (hG.of_le hr) (hf.of_le hr) (hdG.of_le hr) (hdf.of_le hr)).trans ?_
     calc c * (jetNormAt ℝ r (fun z ↦ g k ((D.chart k x).symm z)) 0 * D.dbarJetNorm k r (s k) x +
           D.jetNorm k r (s k) x *
-            jetNormAt ℝ r (D.dbarFun k x fun z ↦ g k ((D.chart k x).symm z)) 0)
+            jetNormAt ℝ r (flatDbarWith (J.chartPushforward (D.chart k x).toOpenPartialHomeomorph)
+              fun z ↦ g k ((D.chart k x).symm z)) 0)
         ≤ c * (Cg * (Cs * (k : ℝ) ^ (-1 / 2 : ℝ)) + Cs * (Cg * (k : ℝ) ^ (-1 / 2 : ℝ))) := by
           gcongr
       _ = 2 * c * Cg * Cs * (k : ℝ) ^ (-1 / 2 : ℝ) := by ring
@@ -713,22 +722,15 @@ theorem opNorm_eq_sqrt_mul_opNorm_of_norm_apply_eq {F G : Type*} [NormedAddCommG
     (hk : k₀ ≤ k) {x : M} {A : TangentSpace I x →L[ℝ] F} {L : StdSpace ι →L[ℝ] G}
     (h : ∀ v, ‖A v‖ = ‖L (mvfderiv I (D.chart k x) x v)‖) :
     ‖A‖ = √(2 * Real.pi * k) * ‖L‖ := by
+  have hd (v : TangentSpace I x) :
+      1 * ‖mvfderiv I (D.chart k x) x v‖ ^ 2 = 2 * Real.pi * k * ‖v‖ ^ 2 := by
+    rw [one_mul, D.norm_mvfderiv_chart_apply_self hg hk, mul_pow, Real.sq_sqrt (by positivity)]
   have hsurj := ((D.chart k x).bijective_mvfderiv (by simp) (D.mem_source hk x)).surjective
-  refine le_antisymm ?_ ?_
-  · refine A.opNorm_le_bound (by positivity) fun v ↦ ?_
-    calc ‖A v‖ = ‖L (mvfderiv I (D.chart k x) x v)‖ := h v
-      _ ≤ ‖L‖ * ‖mvfderiv I (D.chart k x) x v‖ := L.le_opNorm _
-      _ = _ := by rw [D.norm_mvfderiv_chart_apply_self hg hk]; ring
-  · have hc : ‖√(2 * Real.pi * k)‖ = √(2 * Real.pi * k) :=
-      Real.norm_of_nonneg (Real.sqrt_nonneg _)
-    rw [← hc, ← norm_smul]
-    refine ContinuousLinearMap.opNorm_le_bound _ (norm_nonneg A) fun u ↦ ?_
-    obtain ⟨v, rfl⟩ := hsurj u
-    rw [smul_apply, norm_smul, hc, ← h v,
-      D.norm_mvfderiv_chart_apply_self hg hk]
-    calc √(2 * Real.pi * k) * ‖A v‖ ≤ √(2 * Real.pi * k) * (‖A‖ * ‖v‖) := by
-          gcongr; exact A.le_opNorm v
-      _ = _ := by ring
+  have h₁ := ContinuousLinearMap.sqrt_mul_opNorm_le_of_norm_apply_eq (fun v ↦ (hd v).le) h
+  have h₂ := ContinuousLinearMap.sqrt_mul_opNorm_le_of_norm_apply_eq_of_surjective hsurj
+    (fun v ↦ (hd v).ge) h
+  rw [Real.sqrt_one, one_mul] at h₁ h₂
+  exact le_antisymm h₁ h₂
 
 omit [∀ x, MulAction Circleᵐᵒᵖ (P x)] [PrincipalBundle Circle P] in
 /-- **Rescaled operator norms through the derivative of a chart at its centre.** Let the metric of
@@ -751,23 +753,19 @@ theorem rpow_mul_opNorm_eq_of_norm_apply_eq {F G : Type*} [NormedAddCommGroup F]
 
 omit [∀ x, MulAction Circleᵐᵒᵖ (P x)] [PrincipalBundle Circle P] in
 /-- **`∂̄` of a function at the centre of a chart.** Let the metric of `M` be
-`g(u, w) = σ(u, J w)` and `k₀ ≤ k` with `k ≠ 0`. For any function `f : M → ℂ`, the `∂̄` on the
-chart `D.dbarFun` of its reading `w ↦ f ((D.chart k x).symm w)` in the chart centred at `x` has
-norm at `0` equal to `(2π k)^(-1/2)` times the operator norm of Tau Ceti's `∂̄` of `f` at `x`,
-`J.dbarFunction f x`. -/
-theorem norm_dbarFun_comp_chart_symm_zero
+`g(u, w) = σ(u, J w)` and `k₀ ≤ k` with `k ≠ 0`. For any function `f : M → ℂ`, the flat `∂̄`
+`SymplecticGeometry.flatDbarWith`, for the structure `J` pushed forward by the chart centred at
+`x`, of the reading `w ↦ f ((D.chart k x).symm w)` has norm at `0` equal to `(2π k)^(-1/2)`
+times the operator norm of Tau Ceti's `∂̄` of `f` at `x`, `J.dbarFunction f x`. -/
+theorem norm_flatDbarWith_comp_chart_symm_zero
     (hg : ∀ (y : M) (v w : TangentSpace I y), inner ℝ v w = σ.eval₂ y v (J y w)) {k : ℕ}
     (hk : k₀ ≤ k) (hk0 : k ≠ 0) {x : M} {f : M → ℂ} :
-    ‖D.dbarFun k x (fun w ↦ f ((D.chart k x).symm w)) 0‖ =
+    ‖flatDbarWith (J.chartPushforward (D.chart k x).toOpenPartialHomeomorph)
+        (fun w ↦ f ((D.chart k x).symm w)) 0‖ =
       (2 * Real.pi * k) ^ (-1 / 2 : ℝ) * ‖J.dbarFunction f x‖ := by
-  refine (D.rpow_mul_opNorm_eq_of_norm_apply_eq hg hk hk0
-    (L := D.dbarFun k x (fun w ↦ f ((D.chart k x).symm w)) 0) fun v ↦ ?_).symm
-  rw [J.dbarFunction_apply,
-    (D.chart k x).mvfderiv_apply_eq_fderiv_comp_symm (by simp) (D.mem_source hk x) f v,
-    (D.chart k x).mvfderiv_apply_eq_fderiv_comp_symm (by simp) (D.mem_source hk x) f (J x v),
-    D.apply_self hk x, Function.comp_def,
-    D.mvfderiv_chart_apply_almostComplex hk, dbarFun_apply, D.chartPushforward_zero hk x,
-    smul_eq_mul]
+  have h := dbarFunction_symm_apply (J := J) (D.chart k x) (D.zero_mem_chart_target hk x) f
+  rw [D.chart_symm_zero hk x] at h
+  exact (D.rpow_mul_opNorm_eq_of_norm_apply_eq hg hk hk0 fun v ↦ by rw [h v]).symm
 
 omit [∀ x, MulAction Circleᵐᵒᵖ (P x)] [PrincipalBundle Circle P] in
 /-- **`∂` of a function at the centre of a chart.** Let the metric of `M` be
@@ -780,13 +778,10 @@ theorem norm_flatDel_comp_chart_symm_zero
     (hk : k₀ ≤ k) (hk0 : k ≠ 0) {x : M} {f : M → ℂ} :
     ‖flatDel (fun w ↦ f ((D.chart k x).symm w)) 0‖ =
       (2 * Real.pi * k) ^ (-1 / 2 : ℝ) * ‖J.delFunction f x‖ := by
-  refine (D.rpow_mul_opNorm_eq_of_norm_apply_eq hg hk hk0
-    (L := flatDel (fun w ↦ f ((D.chart k x).symm w)) 0) fun v ↦ ?_).symm
-  rw [J.delFunction_apply,
-    (D.chart k x).mvfderiv_apply_eq_fderiv_comp_symm (by simp) (D.mem_source hk x) f v,
-    (D.chart k x).mvfderiv_apply_eq_fderiv_comp_symm (by simp) (D.mem_source hk x) f (J x v),
-    D.apply_self hk x, Function.comp_def,
-    D.mvfderiv_chart_apply_almostComplex hk, flatDel_apply, smul_eq_mul]
+  have h := delFunction_symm_apply (J := J) (D.chart k x) (D.zero_mem_chart_target hk x) f
+  rw [D.chart_symm_zero hk x] at h
+  exact (D.rpow_mul_opNorm_eq_of_norm_apply_eq hg hk hk0 fun v ↦ by
+    rw [h v, D.flatDelWith_chartPushforward_zero hk x]).symm
 
 omit [∀ x, MulAction Circleᵐᵒᵖ (P x)] [PrincipalBundle Circle P] in
 /-- **The derivative of a chart off its centre, for the metric of `(σ, J)`.** Let the metric of
@@ -824,25 +819,11 @@ theorem sqrt_one_sub_mul_opNorm_le_of_norm_apply_eq {F G : Type*} [NormedAddComm
     (hk : k₀ ≤ k) (x : M) {z : StdSpace ι} (hz : z ∈ ball 0 (ρ₀ * √k))
     {A : TangentSpace I ((D.chart k x).symm z) →L[ℝ] F} {L : StdSpace ι →L[ℝ] G}
     (h : ∀ v, ‖A v‖ = ‖L (mvfderiv I (D.chart k x) ((D.chart k x).symm z) v)‖) :
-    √(1 - max (D.bound 1) 0 * ‖z‖ / √k) * ‖A‖ ≤ √(2 * Real.pi * k) * ‖L‖ := by
-  set t := max (D.bound 1) 0 * ‖z‖ / √k
-  set d := mvfderiv I (D.chart k x) ((D.chart k x).symm z)
-  have hd : ∀ v, √(1 - t) * ‖d v‖ ≤ √(2 * Real.pi * k) * ‖v‖ := fun v ↦ by
+    √(1 - max (D.bound 1) 0 * ‖z‖ / √k) * ‖A‖ ≤ √(2 * Real.pi * k) * ‖L‖ :=
+  ContinuousLinearMap.sqrt_mul_opNorm_le_of_norm_apply_eq (fun v ↦ by
     have := (abs_le.1 (D.abs_mul_norm_sq_sub_norm_mvfderiv_chart_sq_le hg hk x hz v)).1
-    rw [← Real.sqrt_sq (norm_nonneg (d v)), ← Real.sqrt_sq (norm_nonneg v),
-      ← Real.sqrt_mul' _ (sq_nonneg _), ← Real.sqrt_mul' _ (sq_nonneg _)]
-    exact Real.sqrt_le_sqrt (by linarith)
-  rcases (Real.sqrt_nonneg (1 - t)).eq_or_lt with h0 | h0
-  · rw [← h0, zero_mul]
-    positivity
-  rw [← le_div_iff₀' h0]
-  refine A.opNorm_le_bound (by positivity) fun v ↦ ?_
-  rw [h v, div_mul_eq_mul_div, le_div_iff₀' h0]
-  calc √(1 - t) * ‖L (d v)‖ ≤ √(1 - t) * (‖L‖ * ‖d v‖) := by gcongr; exact L.le_opNorm _
-    _ = ‖L‖ * (√(1 - t) * ‖d v‖) := by ring
-    _ ≤ ‖L‖ * (√(2 * Real.pi * k) * ‖v‖) :=
-        mul_le_mul_of_nonneg_left (hd v) (norm_nonneg _)
-    _ = √(2 * Real.pi * k) * ‖L‖ * ‖v‖ := by ring
+    rw [sub_mul, one_mul]
+    linarith) h
 
 omit [∀ x, MulAction Circleᵐᵒᵖ (P x)] [PrincipalBundle Circle P] in
 /-- **Operator norms through the derivative of a chart off its centre, from below.** Let the metric
@@ -858,29 +839,13 @@ theorem sqrt_mul_opNorm_le_sqrt_one_add_mul_of_norm_apply_eq {F G : Type*}
     {A : TangentSpace I ((D.chart k x).symm z) →L[ℝ] F} {L : StdSpace ι →L[ℝ] G}
     (h : ∀ v, ‖A v‖ = ‖L (mvfderiv I (D.chart k x) ((D.chart k x).symm z) v)‖) :
     √(2 * Real.pi * k) * ‖L‖ ≤ √(1 + max (D.bound 1) 0 * ‖z‖ / √k) * ‖A‖ := by
-  set t := max (D.bound 1) 0 * ‖z‖ / √k
-  set d := mvfderiv I (D.chart k x) ((D.chart k x).symm z)
-  have hd : ∀ v, √(2 * Real.pi * k) * ‖v‖ ≤ √(1 + t) * ‖d v‖ := fun v ↦ by
-    have := (abs_le.1 (D.abs_mul_norm_sq_sub_norm_mvfderiv_chart_sq_le hg hk x hz v)).2
-    rw [← Real.sqrt_sq (norm_nonneg (d v)), ← Real.sqrt_sq (norm_nonneg v),
-      ← Real.sqrt_mul' _ (sq_nonneg _), ← Real.sqrt_mul' _ (sq_nonneg _)]
-    exact Real.sqrt_le_sqrt (by linarith)
   have hy : (D.chart k x).symm z ∈ (D.chart k x).source :=
     (D.chart k x).map_target (D.ball_subset_target hk x hz)
-  have hsurj := ((D.chart k x).bijective_mvfderiv (by simp) hy).surjective
-  rcases (Real.sqrt_nonneg (2 * Real.pi * k)).eq_or_lt with h0 | h0
-  · rw [← h0, zero_mul]
-    positivity
-  rw [← le_div_iff₀' h0]
-  refine L.opNorm_le_bound (by positivity) fun u ↦ ?_
-  obtain ⟨v, rfl⟩ := hsurj u
-  rw [← h v, div_mul_eq_mul_div, le_div_iff₀' h0]
-  calc √(2 * Real.pi * k) * ‖A v‖ ≤ √(2 * Real.pi * k) * (‖A‖ * ‖v‖) := by
-        gcongr; exact A.le_opNorm _
-    _ = ‖A‖ * (√(2 * Real.pi * k) * ‖v‖) := by ring
-    _ ≤ ‖A‖ * (√(1 + t) * ‖d v‖) :=
-        mul_le_mul_of_nonneg_left (hd v) (norm_nonneg A)
-    _ = √(1 + t) * ‖A‖ * ‖d v‖ := by ring
+  refine ContinuousLinearMap.sqrt_mul_opNorm_le_of_norm_apply_eq_of_surjective
+    ((D.chart k x).bijective_mvfderiv (by simp) hy).surjective (fun v ↦ ?_) h
+  have := (abs_le.1 (D.abs_mul_norm_sq_sub_norm_mvfderiv_chart_sq_le hg hk x hz v)).2
+  rw [add_mul, one_mul]
+  linarith
 
 omit [∀ x, MulAction Circleᵐᵒᵖ (P x)] [PrincipalBundle Circle P] in
 /-- **`∂̄ < ∂` at a point of a chart, from the chart reading.** Let the metric of `M` be

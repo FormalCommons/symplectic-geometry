@@ -46,9 +46,9 @@ every point where `∂̄` dominates: the counterparts for the pencil quotient of
   at every point `y` with `η / 2 ≤ ‖s k y‖ ≤ 2 * ‖(s k y).1‖`, the rescaled `∂̄` of the pencil
   quotient, `(2π k)^(-1/2) * ‖J.dbarFunction (pencilQuotient k (s k)) y‖`, is at most
   `C * k ^ (-1/2)`.
-* `SymplecticGeometry.RescaledUnitaryCharts.exists_norm_fderiv_dbarFun_quotientReading_le`: under
-  the same hypotheses, with `q` the reading of the pencil quotient in the chart centred at `y`,
-  `q` is smooth at `0`, the derivative at `0` of the `∂̄` of `q` on the chart has norm at most
+* `SymplecticGeometry.RescaledUnitaryCharts.exists_norm_fderiv_flatDbarWith_quotientReading_le`:
+  under the same hypotheses, with `q` the reading of the pencil quotient in the chart centred at
+  `y`, `q` is smooth at `0`, the derivative at `0` of the `∂̄` of `q` on the chart has norm at most
   `C * k ^ (-1/2)`, and that of `q` norm at most `C`.
 * `SymplecticGeometry.norm_dbarFunction_pencilQuotient_lt_norm_delFunction`: at a single point
   `y` and a single `k`, with `(s y).1 ≠ 0`, `‖s y‖ ≤ 2 * ‖(s y).1‖` and both components of
@@ -85,7 +85,7 @@ every point where `∂̄` dominates: the counterparts for the pencil quotient of
   `SymplecticGeometry.norm_complexAntilinearPart_fderiv_stdFrameCoords_flatDelWith_le` bounds
   that part by the derivative at `0` of `∂̄` of the quotient reading and the product of the
   derivatives of the structure and of the quotient reading, which
-  `exists_norm_fderiv_dbarFun_quotientReading_le` and `norm_fderiv_chartPushforward_zero_le`
+  `exists_norm_fderiv_flatDbarWith_quotientReading_le` and `norm_fderiv_chartPushforward_zero_le`
   bound.
 * `IsAsymptoticallyHolomorphic.exists_norm_fderiv_quotientDelReading_sub_le`:
   there are `R > 0` and `c > 0` such that for `k` large, at every `y` with `η ≤ ‖(s k y).1‖`,
@@ -150,19 +150,19 @@ every point where `∂̄` dominates: the counterparts for the pencil quotient of
 Write `f⁰`, `f¹` for the readings of the components in the chart centred at `y` and `q` for the
 reading of the pencil quotient, so that `q * f⁰ = f¹` near the centre, where `f⁰` does not vanish.
 The germ identity
-`SymplecticGeometry.RescaledUnitaryCharts.dbarFun_quotientReading_eventuallyEq` (the
+`SymplecticGeometry.RescaledUnitaryCharts.flatDbarWith_quotientReading_eventuallyEq` (the
 connection terms of the two components cancel in the quotient) gives, at the centre,
 `f⁰(0) • ∂̄q(0) = ∂̄f¹(0) - q(0) • ∂̄f⁰(0)`. The `∂̄` readings at the centre are
 `O(k^(-1/2))` by asymptotic holomorphy, `|q(0)| = ‖s¹ y‖ / ‖s⁰ y‖ ≤ 2` and
 `|f⁰(0)| = ‖s⁰ y‖ ≥ η / 4`, so `∂̄q(0)` is `O(k^(-1/2))`. The norm of `∂̄q(0)` is
 `(2π k)^(-1/2)` times the operator norm of `∂̄` of the pencil quotient at `y`
-(`SymplecticGeometry.RescaledUnitaryCharts.norm_dbarFun_comp_chart_symm_zero`), which gives
+(`SymplecticGeometry.RescaledUnitaryCharts.norm_flatDbarWith_comp_chart_symm_zero`), which gives
 the bound.
 
 ## Proof of the bound on the derivative
 
 Near the centre, `∂̄q = (f⁰)⁻¹ • (∂̄f¹ - q • ∂̄f⁰)`
-(`SymplecticGeometry.RescaledUnitaryCharts.dbarFun_quotientReading_eventuallyEq`). The
+(`SymplecticGeometry.RescaledUnitaryCharts.flatDbarWith_quotientReading_eventuallyEq`). The
 derivative at `0` of a function is at most its `1`-jet norm there
 (`SymplecticGeometry.norm_fderiv_le_jetNormAt`). The Leibniz bound
 `SymplecticGeometry.jetNormAt_fun_smul_le` for jet norms, and the bound
@@ -220,15 +220,16 @@ variable {E H M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [Topological
 Let `s = (s⁰, s¹)` be a pair of asymptotically holomorphic sequences of sections and `η > 0`.
 There is a constant `C` such that, for `k` large, at every point `y` with
 `η / 2 ≤ ‖s k y‖ ≤ 2 * ‖(s k y).1‖`, the reading `q` of the pencil quotient in the chart centred
-at `y` is smooth at `0`, and has `‖fderiv ℝ (D.dbarFun k y q) 0‖ ≤ C * k ^ (-1/2)` and
-`‖fderiv ℝ q 0‖ ≤ C`. -/
-theorem exists_norm_fderiv_dbarFun_quotientReading_le {η : ℝ} (hη : 0 < η)
+at `y` is smooth at `0`, and has `‖fderiv ℝ (flatDbarWith J_y q) 0‖ ≤ C * k ^ (-1/2)`, for `J_y`
+the structure `J` pushed forward by the chart, and `‖fderiv ℝ q 0‖ ≤ C`. -/
+theorem exists_norm_fderiv_flatDbarWith_quotientReading_le {η : ℝ} (hη : 0 < η)
     {s : ∀ k : ℕ, Π y, PowerBundle P k y × PowerBundle P k y}
     (hs₀ : D.IsAsymptoticallyHolomorphic (fun k y ↦ (s k y).1))
     (hs₁ : D.IsAsymptoticallyHolomorphic (fun k y ↦ (s k y).2)) :
     ∃ C, ∀ᶠ k : ℕ in Filter.atTop, ∀ y : M, η / 2 ≤ ‖s k y‖ → ‖s k y‖ ≤ 2 * ‖(s k y).1‖ →
       ContDiffAt ℝ ∞ (D.quotientReading k y (s k)) 0 ∧
-        ‖fderiv ℝ (D.dbarFun k y (D.quotientReading k y (s k))) 0‖ ≤
+        ‖fderiv ℝ (flatDbarWith (J.chartPushforward (D.chart k y).toOpenPartialHomeomorph)
+          (D.quotientReading k y (s k))) 0‖ ≤
           C * (k : ℝ) ^ (-1 / 2 : ℝ) ∧
         ‖fderiv ℝ (D.quotientReading k y (s k)) 0‖ ≤ C := by
   rw [isAsymptoticallyHolomorphic_def] at hs₀ hs₁
@@ -280,7 +281,7 @@ theorem exists_norm_fderiv_dbarFun_quotientReading_le {η : ℝ} (hη : 0 < η)
         (mul_nonneg (by positivity) (le_max_right _ _)))
     linarith
   -- Near the centre, `∂̄q = (f⁰)⁻¹ • G` with `G = ∂̄f¹ - q • ∂̄f⁰`.
-  have heq := D.dbarFun_quotientReading_eventuallyEq
+  have heq := D.flatDbarWith_quotientReading_eventuallyEq
     (ContDiffAt.eventually_differentiableAt (h₀ y).1 (by simp))
     (ContDiffAt.eventually_differentiableAt (h₁ y).1 (by simp)) hne
   set G := R₁ - fun z ↦ q z • R₀ z
@@ -343,11 +344,11 @@ theorem exists_norm_zeroOnePart_pencilQuotient_le
     (D.quotientReading_eq_pencilQuotient k y (s k) w).symm
   have hne₀ : (s k y).1 ≠ 0 := norm_pos_iff.1 (by linarith)
   -- The Leibniz rule at the centre.
-  set dq := D.dbarFun k y q 0
+  set dq := flatDbarWith (J.chartPushforward (D.chart k y).toOpenPartialHomeomorph) q 0
   have hL' : f₀ 0 • dq =
       D.dbarReading k y (fun y ↦ (s k y).2) 0 -
         q 0 • D.dbarReading k y (fun y ↦ (s k y).1) 0 := by
-    have h : dq = _ := (D.dbarFun_quotientReading_eventuallyEq
+    have h : dq = _ := (D.flatDbarWith_quotientReading_eventuallyEq
       (ContDiffAt.eventually_differentiableAt (h₀ y).1 (by simp))
       (ContDiffAt.eventually_differentiableAt (h₁ y).1 (by simp)) hne).self_of_nhds
     rw [h, smul_inv_smul₀ hne]
@@ -371,7 +372,7 @@ theorem exists_norm_zeroOnePart_pencilQuotient_le
       mul_le_mul hq0 hb₀ (norm_nonneg _) zero_le_two
     simp only [B]
     linarith
-  rw [← D.norm_dbarFun_comp_chart_symm_zero hg hk hk0, funext hgw]
+  rw [← D.norm_flatDbarWith_comp_chart_symm_zero hg hk hk0, funext hgw]
   calc ‖dq‖ ≤ B / (η / 4) := by
         rw [le_div_iff₀ (by positivity)]
         calc ‖dq‖ * (η / 4) ≤ ‖dq‖ * ‖f₀ 0‖ := by gcongr
@@ -704,7 +705,7 @@ theorem IsAsymptoticallyHolomorphic.exists_norm_complexAntilinearPart_fderiv_quo
           (Complex.smulIEquiv (EuclideanSpace ℂ ι) :
             EuclideanSpace ℂ ι →L[ℝ] EuclideanSpace ℂ ι)
           (fderiv ℝ (D.quotientDelReading k y (s k)) 0)‖ ≤ C * (k : ℝ) ^ (-1 / 2 : ℝ) := by
-  obtain ⟨C, hC⟩ := D.exists_norm_fderiv_dbarFun_quotientReading_le hη hs₀ hs₁
+  obtain ⟨C, hC⟩ := D.exists_norm_fderiv_flatDbarWith_quotientReading_le hη hs₀ hs₁
   refine ⟨√(Fintype.card ι) * (C + D.bound 1 * C), ?_⟩
   filter_upwards [hC, Filter.eventually_ge_atTop k₀, Filter.eventually_ne_atTop 0] with
     k hCk hk hk0 y hy hy₁
@@ -714,15 +715,13 @@ theorem IsAsymptoticallyHolomorphic.exists_norm_complexAntilinearPart_fderiv_quo
   have hq2 : ContDiffAt ℝ 2 q 0 := hqs.of_le (by simp)
   have hdJ := D.norm_fderiv_chartPushforward_zero_le hρ₀ hk hk0 y
   have hb : 0 ≤ D.bound 1 * (k : ℝ) ^ (-1 / 2 : ℝ) := (norm_nonneg (fderiv ℝ Jy 0)).trans hdJ
-  have hdbar : fderiv ℝ (flatDbarWith Jy q) 0 = fderiv ℝ (D.dbarFun k y q) 0 := by
-    rw [show D.dbarFun k y q = flatDbarWith Jy q from funext (D.dbarFun_def k y q)]
   rw [D.quotientDelReading_def]
   refine (norm_complexAntilinearPart_fderiv_stdFrameCoords_flatDelWith_le
     (D.differentiableAt_chartPushforward_zero hk y)
     (D.chartPushforward_zero_eq hk y) hq2).trans ?_
-  rw [hdbar, mul_assoc]
+  rw [mul_assoc]
   gcongr
-  calc ‖fderiv ℝ (D.dbarFun k y q) 0‖ + ‖fderiv ℝ Jy 0‖ * ‖fderiv ℝ q 0‖
+  calc ‖fderiv ℝ (flatDbarWith Jy q) 0‖ + ‖fderiv ℝ Jy 0‖ * ‖fderiv ℝ q 0‖
       ≤ C * (k : ℝ) ^ (-1 / 2 : ℝ) + D.bound 1 * (k : ℝ) ^ (-1 / 2 : ℝ) * C := by
         gcongr
     _ = (C + D.bound 1 * C) * (k : ℝ) ^ (-1 / 2 : ℝ) := by ring

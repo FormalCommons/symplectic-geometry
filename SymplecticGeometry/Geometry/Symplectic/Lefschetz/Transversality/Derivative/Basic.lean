@@ -78,7 +78,7 @@ corresponding point of `M`
 (`SymplecticGeometry.RescaledUnitaryCharts.mdifferentiableAt_pencilQuotient_chart_symm`, by Tau
 Ceti's `IsLocalDiffeomorphAt.mdifferentiableAt_comp_iff`).
 Near a point where the readings of the components are differentiable and that of the first is
-nonzero, `SymplecticGeometry.RescaledUnitaryCharts.dbarFun_quotientReading_eventuallyEq` writes
+nonzero, `SymplecticGeometry.RescaledUnitaryCharts.flatDbarWith_quotientReading_eventuallyEq` writes
 the `∂̄` of the reading of the quotient through the `∂̄` readings of the components, by the
 Leibniz rule `SymplecticGeometry.RescaledUnitaryCharts.dbarReading_fun_smul_eventuallyEq` for
 `s¹ = q • s⁰`.
@@ -367,12 +367,13 @@ theorem exists_jetNormAt_quotientReading_le (r : ℕ) {c : ℝ} (hc : 0 < c) (B 
 `f¹` of the components are differentiable nearby and `f⁰ z₀ ≠ 0`, the `∂̄` on the chart of the
 reading `q` of the pencil quotient is `(f⁰)⁻¹ • (∂̄f¹ - q • ∂̄f⁰)`, where `∂̄fⁱ` are the `∂̄`
 readings of the components: the connection terms of the two components cancel. -/
-theorem dbarFun_quotientReading_eventuallyEq {k : ℕ} {x : M}
+theorem flatDbarWith_quotientReading_eventuallyEq {k : ℕ} {x : M}
     {s : Π y, PowerBundle P k y × PowerBundle P k y} {z₀ : StdSpace ι}
     (h₀ : ∀ᶠ z in 𝓝 z₀, DifferentiableAt ℝ (D.reading k x (fun y ↦ (s y).1)) z)
     (h₁ : ∀ᶠ z in 𝓝 z₀, DifferentiableAt ℝ (D.reading k x (fun y ↦ (s y).2)) z)
     (hne : D.reading k x (fun y ↦ (s y).1) z₀ ≠ 0) :
-    D.dbarFun k x (D.quotientReading k x s) =ᶠ[𝓝 z₀] fun z ↦
+    flatDbarWith (J.chartPushforward (D.chart k x).toOpenPartialHomeomorph)
+        (D.quotientReading k x s) =ᶠ[𝓝 z₀] fun z ↦
       (D.reading k x (fun y ↦ (s y).1) z)⁻¹ • (D.dbarReading k x (fun y ↦ (s y).2) z -
         D.quotientReading k x s z • D.dbarReading k x (fun y ↦ (s y).1) z) := by
   have hc := h₀.self_of_nhds.continuousAt.eventually_ne hne
@@ -518,15 +519,13 @@ theorem quotientDelReading_eq_zero_iff [DecidableEq ι] {k : ℕ} {x : M}
   have hpart (u : StdSpace ι) :
       J.delFunction (pencilQuotient k s) ((D.chart k x).symm z)
         (mfderiv 𝓘(ℝ, StdSpace ι) I (D.chart k x).symm z u) = ℓ u := by
-    have hd (w : StdSpace ι) : mvfderiv I (pencilQuotient k s) ((D.chart k x).symm z)
-        (mfderiv 𝓘(ℝ, StdSpace ι) I (D.chart k x).symm z w) = fderiv ℝ f z w := by
-      rw [mvfderiv_apply_eq_mfderiv_apply, D.fderiv_quotientReading hz]
-      -- `ContinuousLinearMap.comp_apply`; it does not rewrite here, since the two derivatives
-      -- differ in the base point of their tangent spaces.
-      rfl
-    rw [J.delFunction_apply, ← J.mfderiv_symm_apply_chartPushforward_apply (D.chart k x) hz, hd,
-      hd, complexLinearPartContinuousLinearMap_smulIEquiv_apply_apply, complexLinearPart_apply]
-    simp [Jz]
+    have hu : mvfderiv I (D.chart k x) ((D.chart k x).symm z)
+        (mfderiv 𝓘(ℝ, StdSpace ι) I (D.chart k x).symm z u) = u := by
+      rw [mvfderiv_apply_eq_mfderiv_apply]
+      exact (D.chart k x).mfderiv_apply_mfderiv_symm_apply (by simp) hz u
+    rw [delFunction_symm_apply (D.chart k x) hz, hu, flatDelWith_def]
+    simp_rw [← D.quotientReading_eq_pencilQuotient]
+    simp only [ℓ, Jz, f]
   constructor
   · intro h0
     ext v
