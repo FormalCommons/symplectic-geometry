@@ -28,6 +28,8 @@ import SymplecticGeometry.Topology.VectorBundle.Pullback
 import TauCeti.Analysis.Complex.Circle.Basic
 import TauCeti.Analysis.Matrix.EuclideanLin
 import TauCeti.Topology.VectorBundle.Coordinates
+import SymplecticGeometry.Geometry.Manifold.SmoothEmbedding.TangentBundle
+import SymplecticGeometry.Geometry.Manifold.VectorBundle.TotalSpace.MFDeriv
 
 /-!
 # The flat sphere bundle over the torus and its pull-backs
@@ -121,6 +123,27 @@ it tames it and is nondegenerate. For every smooth two-form `Ω` on `ŝ^⊥` tha
 of `ŝ^⊥` with `w ↦ ŝ × w`
 (`SymplecticGeometry.symplecticChernNumber_eq_chernNumber_flatUnitSOrthogonal`, by
 `SymplecticGeometry.Bundle.symplecticChernNumber_eq_chernNumber`).
+
+## `ŝ^⊥` as the vertical bundle along `ŝ`
+
+At a unit vector `u`, the vertical space of the projection of the unit vectors is isomorphic to
+`(ℝ ∙ u.val.snd)ᗮ` (`SymplecticGeometry.Bundle.UnitVectors.mfderivProjKerEquiv`). Along `ŝ` this
+gives the isomorphisms `SymplecticGeometry.flatUnitSOrthogonalVerticalEquiv x` from the fibre of
+`ŝ^⊥` over `x` onto the vertical space at `ŝ x`. Their images under the derivative of the inclusion
+of the unit vectors are the vertical lifts `mfderiv (TotalSpace.mk x) (ŝ x) w`
+(`SymplecticGeometry.mfderiv_val_flatUnitSOrthogonalVerticalEquiv_apply`). For any smooth
+structure on the vertical bundle given by a proof that it is a smooth distribution, they form a
+smooth map from the total space of `ŝ^⊥` to the pull-back of the vertical bundle along `ŝ`
+(`SymplecticGeometry.contMDiff_flatUnitSOrthogonalVerticalEquiv`). The proof follows that of
+`SymplecticGeometry.contMDiff_mfderivProdMkKerEquiv` (`FiberBundle/Vertical.lean`): into the
+vertical bundle it is enough to have a smooth map into the tangent bundle
+(`TauCeti.IsContMDiffDistribution.contMDiffAt_totalSpace_mk`); into the tangent bundle of the unit
+vectors, a smooth embedding of the total space, it is enough that the composite with the tangent
+map of the inclusion is smooth
+(`Manifold.IsSmoothEmbedding.contMDiff_iff_tangentMap_comp`); and that composite is the vertical
+lift of `(ŝ, w)`, smooth by `Bundle.contMDiff_mfderiv_totalSpaceMk`. So
+`SymplecticGeometry.verticalChernNumber_eq_symplecticChernNumber_pushforward_symm` applies to
+the flat sphere bundle with `ŝ^⊥` (an example among those on Chern numbers).
 
 ## The pull-back to a surface
 
@@ -744,6 +767,110 @@ theorem tames_flatUnitSOrthogonalForm :
 theorem isNondegenerate_flatUnitSOrthogonalForm : flatUnitSOrthogonalForm.IsNondegenerate :=
   tames_flatUnitSOrthogonalForm.isNondegenerate
 
+/-! ### `ŝ^⊥` and the vertical bundle along the unit section -/
+
+section Vertical
+
+open SymplecticGeometry.Bundle (UnitVectors)
+
+/-- The fibre of `ŝ^⊥` over `x` is isomorphic to the vertical space of the flat sphere bundle at
+`ŝ x`, the kernel of the derivative of its projection there: by the inverse of
+`SymplecticGeometry.Bundle.UnitVectors.mfderivProjKerEquiv`, since `ŝ^⊥` is the orthogonal
+complement of the vector of `ŝ x`. -/
+noncomputable def flatUnitSOrthogonalVerticalEquiv (x : torus) :
+    flatUnitSOrthogonal x ≃L[ℝ]
+      (mfderiv 𝓘(ℝ, Fin (finrank ℝ (EuclideanSpace ℝ (Fin 2) × EuclideanSpace ℝ (Fin 3)) - 1) → ℝ)
+        (𝓡 2) UnitVectors.proj (flatSphereBundle.unitSection x)).ker :=
+  ((ContinuousLinearEquiv.ofEq _ _ (flatUnitSOrthogonal_def x)).trans
+    (Bundle.orthogonalSpanEquivOfEq (flatSphereBundle.val_unitSection x))).trans
+    (UnitVectors.mfderivProjKerEquiv (flatSphereBundle.unitSection x)).symm
+
+/-- `flatUnitSOrthogonalVerticalEquiv x` is the inverse of `mfderivProjKerEquiv` at `ŝ x`, after
+the identification of `ŝ^⊥` with the orthogonal complement of the vector of `ŝ x`. -/
+theorem flatUnitSOrthogonalVerticalEquiv_def (x : torus) :
+    flatUnitSOrthogonalVerticalEquiv x =
+      ((ContinuousLinearEquiv.ofEq _ _ (flatUnitSOrthogonal_def x)).trans
+        (Bundle.orthogonalSpanEquivOfEq (flatSphereBundle.val_unitSection x))).trans
+        (UnitVectors.mfderivProjKerEquiv (flatSphereBundle.unitSection x)).symm :=
+  (rfl)
+
+/-- The derivative of the inclusion `UnitVectors.val` at `ŝ x` sends
+`flatUnitSOrthogonalVerticalEquiv x w` to the image of `w` under the derivative at `ŝ x` of the
+inclusion of the fibre over `x` in the total space of the flat rank-three bundle. -/
+@[simp]
+theorem mfderiv_val_flatUnitSOrthogonalVerticalEquiv_apply (x : torus)
+    (w : flatUnitSOrthogonal x) :
+    mfderiv 𝓘(ℝ, Fin (finrank ℝ (EuclideanSpace ℝ (Fin 2) × EuclideanSpace ℝ (Fin 3)) - 1) → ℝ)
+        ((𝓡 2).prod 𝓘(ℝ, EuclideanSpace ℝ (Fin 3)))
+        (fun p : flatSphereBundle ↦ p.val) (flatSphereBundle.unitSection x)
+        (flatUnitSOrthogonalVerticalEquiv x w).val =
+      mfderiv 𝓘(ℝ, flatVectorBundleCore.Fiber x) ((𝓡 2).prod 𝓘(ℝ, EuclideanSpace ℝ (Fin 3)))
+        (TotalSpace.mk x :
+          flatVectorBundleCore.Fiber x → TotalSpace (EuclideanSpace ℝ (Fin 3))
+            flatVectorBundleCore.Fiber) (flatUnitS x)
+        (w : flatVectorBundleCore.Fiber x) := by
+  rw [flatUnitSOrthogonalVerticalEquiv_def, ContinuousLinearEquiv.trans_apply,
+    ContinuousLinearEquiv.trans_apply,
+    UnitVectors.mfderiv_val_mfderivProjKerEquiv_symm_orthogonalSpanEquivOfEq_apply]
+  -- `ContinuousLinearEquiv.ofEq` does not change the vectors; Mathlib states no lemma for it.
+  rfl
+
+/-- **`ŝ^⊥` is the vertical bundle along the unit section.** For any proof `hD` that the vertical
+spaces of the flat sphere bundle form a smooth distribution, the isomorphisms
+`flatUnitSOrthogonalVerticalEquiv x` form a smooth map from the total space of `ŝ^⊥` to that of
+the pull-back along `ŝ` of the vertical bundle, with the bundle structure that `hD` gives. -/
+theorem contMDiff_flatUnitSOrthogonalVerticalEquiv
+    (hD : IsContMDiffDistribution
+      𝓘(ℝ, Fin (finrank ℝ (EuclideanSpace ℝ (Fin 2) × EuclideanSpace ℝ (Fin 3)) - 1) → ℝ) ∞
+      (finrank ℝ (Fin (finrank ℝ (EuclideanSpace ℝ (Fin 2) × EuclideanSpace ℝ (Fin 3)) - 1) → ℝ) -
+        finrank ℝ (EuclideanSpace ℝ (Fin 2)))
+      fun p : flatSphereBundle ↦
+        (mfderiv 𝓘(ℝ, Fin (finrank ℝ (EuclideanSpace ℝ (Fin 2) × EuclideanSpace ℝ (Fin 3)) - 1) → ℝ)
+          (𝓡 2) UnitVectors.proj p).ker) :
+    letI := hD.fiberBundle
+    ContMDiff ((𝓡 2).prod 𝓘(ℝ, Fin 2 → ℝ))
+      ((𝓡 2).prod 𝓘(ℝ, Fin (finrank ℝ (Fin (finrank ℝ (EuclideanSpace ℝ (Fin 2) ×
+        EuclideanSpace ℝ (Fin 3)) - 1) → ℝ) - finrank ℝ (EuclideanSpace ℝ (Fin 2))) → ℝ)) ∞
+      (fun v : TotalSpace (Fin 2 → ℝ) (fun x ↦ flatUnitSOrthogonal x) ↦
+        TotalSpace.mk' (Fin (finrank ℝ (Fin (finrank ℝ (EuclideanSpace ℝ (Fin 2) ×
+            EuclideanSpace ℝ (Fin 3)) - 1) → ℝ) - finrank ℝ (EuclideanSpace ℝ (Fin 2))) → ℝ)
+          (E := ((⟨flatSphereBundle.unitSection,
+              flatSphereBundle.contMDiff_unitSection.continuous⟩ : C(torus, flatSphereBundle)) :
+              torus → flatSphereBundle) *ᵖ fun p ↦
+            (mfderiv
+              𝓘(ℝ, Fin (finrank ℝ (EuclideanSpace ℝ (Fin 2) × EuclideanSpace ℝ (Fin 3)) - 1) → ℝ)
+              (𝓡 2) UnitVectors.proj p).ker)
+          v.proj (flatUnitSOrthogonalVerticalEquiv v.proj v.snd)) := by
+  let := hD.fiberBundle
+  rw [Bundle.Pullback.contMDiff_iff _ flatSphereBundle.contMDiff_unitSection]
+  -- Into the vertical bundle, it is enough to be a smooth map into the tangent bundle.
+  refine ⟨contMDiff_proj _, fun p ↦ hD.contMDiffAt_totalSpace_mk
+    (b := fun v : TotalSpace (Fin 2 → ℝ) (fun x ↦ flatUnitSOrthogonal x) ↦
+      flatSphereBundle.unitSection v.proj)
+    (w := fun v ↦ (flatUnitSOrthogonalVerticalEquiv v.proj v.snd).val) ?_
+    fun v ↦ (flatUnitSOrthogonalVerticalEquiv v.proj v.snd).property⟩
+  -- The unit vectors are embedded in the total space of the flat rank-three bundle.
+  refine ((UnitVectors.isSmoothEmbedding_val (EB := EuclideanSpace ℝ (Fin 2))
+    (F := EuclideanSpace ℝ (Fin 3)) (V := flatVectorBundleCore.Fiber)).contMDiff_iff_tangentMap_comp
+      (m := ∞) (by simp)).2 ?_ p
+  -- There, the map is the vertical lift of `(ŝ, w)`.
+  have hg : ContMDiff ((𝓡 2).prod 𝓘(ℝ, Fin 2 → ℝ))
+      ((𝓡 2).prod 𝓘(ℝ, EuclideanSpace ℝ (Fin 3) × EuclideanSpace ℝ (Fin 3))) ∞
+      (fun v : TotalSpace (Fin 2 → ℝ) (fun x ↦ flatUnitSOrthogonal x) ↦
+        TotalSpace.mk' (EuclideanSpace ℝ (Fin 3) × EuclideanSpace ℝ (Fin 3))
+          (E := flatVectorBundleCore.Fiber ×ᵇ flatVectorBundleCore.Fiber) v.proj
+          ((flatUnitS v.proj, (v.snd : flatVectorBundleCore.Fiber v.proj)) :
+            flatVectorBundleCore.Fiber v.proj × flatVectorBundleCore.Fiber v.proj)) :=
+    fun v ↦ Bundle.contMDiffAt_totalSpace_prod_iff.2
+      ⟨(contMDiff_flatUnitS.comp (contMDiff_proj _)) v,
+        hasLocalContMDiffSubbundleFrames_flatUnitSOrthogonal.contMDiff_totalSpace_inclusion v⟩
+  refine (Bundle.contMDiff_mfderiv_totalSpaceMk.comp hg).congr fun v ↦ ?_
+  refine TotalSpace.ext ?_ (heq_of_eq ?_)
+  · exact flatSphereBundle.val_unitSection v.proj
+  · exact mfderiv_val_flatUnitSOrthogonalVerticalEquiv_apply v.proj v.snd
+
+end Vertical
+
 section ChernNumber
 
 /-- The model `ℝ²` of `ŝ^⊥` has twice the complex dimension of `ℂ`. -/
@@ -784,6 +911,31 @@ noncomputable example : ℤ :=
   SymplecticGeometry.Bundle.chernNumber
     (torus.o.toHomologicalOrientation (finrank_euclideanSpace_fin (n := 2)))
     (finrank_euclideanSpace_fin (n := 2)) ℂ flatUnitSOrthogonalComplexStructure.Fiber
+
+
+/-- `SymplecticGeometry.verticalChernNumber_eq_symplecticChernNumber_pushforward_symm` applies to
+the flat sphere bundle with `ŝ^⊥` and `SymplecticGeometry.flatUnitSOrthogonalVerticalEquiv`: the
+vertical Chern number along `ŝ` is the first Chern number of `ŝ^⊥` for some smooth two-form. -/
+example
+    (hD : IsContMDiffDistribution
+      𝓘(ℝ, Fin (finrank ℝ (EuclideanSpace ℝ (Fin 2) × EuclideanSpace ℝ (Fin 3)) - 1) → ℝ) ∞
+      (finrank ℝ (Fin (finrank ℝ (EuclideanSpace ℝ (Fin 2) × EuclideanSpace ℝ (Fin 3)) - 1) → ℝ) -
+        finrank ℝ (EuclideanSpace ℝ (Fin 2)))
+      fun p : flatSphereBundle ↦
+        (mfderiv 𝓘(ℝ, Fin (finrank ℝ (EuclideanSpace ℝ (Fin 2) × EuclideanSpace ℝ (Fin 3)) - 1) → ℝ)
+          (𝓡 2) Bundle.UnitVectors.proj p).ker) :
+    ∃ β : Bundle.ContMDiffTwoForm (𝓡 2) ⊤ (Fin 2 → ℝ) fun x ↦ flatUnitSOrthogonal x,
+      verticalChernNumber flatSphereBundle.isContMDiff_unitVectorsAtlas
+          flatSphereBundle.hasStructureGroup_unitVectorsAtlas flatSphereBundle.unitSection
+          flatSphereBundle.contMDiff_unitSection =
+        Bundle.symplecticChernNumber
+          (torus.o.toHomologicalOrientation (finrank_euclideanSpace_fin (n := 2)))
+          (finrank_euclideanSpace_fin (n := 2)) ℂ β := by
+  obtain ⟨τ, hτ⟩ := exists_isPositive_complexCurveOrientation_mpullback
+    flatSphereBundle.isContMDiff_unitVectorsAtlas
+    flatSphereBundle.hasStructureGroup_unitVectorsAtlas
+  exact ⟨_, verticalChernNumber_eq_symplecticChernNumber_pushforward_symm _ _ hτ _ _ hD ℂ _
+    (contMDiff_flatUnitSOrthogonalVerticalEquiv hD)⟩
 
 end ChernNumber
 

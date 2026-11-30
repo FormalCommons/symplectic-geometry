@@ -12,6 +12,7 @@ public import SymplecticGeometry.Geometry.Manifold.Orientation.PositiveForm
 import SymplecticGeometry.LinearAlgebra.BilinearForm.Nondegenerate
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Smooth
 import SymplecticGeometry.Geometry.Symplectic.Manifold.Family
+import SymplecticGeometry.Geometry.Symplectic.Manifold.Surface
 import SymplecticGeometry.Geometry.Symplectic.Manifold.Volume
 
 /-!
@@ -56,7 +57,8 @@ to the product orientation `oB × oF`.
 * `TauCeti.MapFiber.Atlas.IsOrientedCompatible.finrank_eq`: if `M` has a point, a form compatible
   with an oriented atlas forces the dimension of `M` to be `m + k`.
 * `TauCeti.MapFiber.Atlas.IsOrientedCompatible.isPositive_mpullback`: when the fibre is a
-  surface, a compatible form pulls back on each fibre to a form positive for its orientation.
+  surface, a compatible form pulls back on each fibre to a form positive for its orientation,
+  and conversely `TauCeti.MapFiber.Atlas.IsOrientedCompatible.of_isPositive_mpullback`.
 
 ## Implementation notes
 
@@ -311,6 +313,27 @@ theorem isPositive_mpullback {oF : TauCeti.Manifold.Orientation IF F (Fin 2)}
       ((A.trivAt b).contMDiff_fiberInclusionMap (hA.contMDiffOn_trivAt_symm b) hb') τ).val :=
   ((h.isNondegenerate_mpullback b b' hb').orientation_eq_iff_isPositive
     (oF.card_eq.symm.trans (Fintype.card_fin 2))).1 (h.orientation_mpullback b b' hb')
+
+/-- **Compatibility from positive fibre forms.** Over a surface fibre oriented by `oF`, a
+symplectic form `τ` is compatible with the oriented atlas `A` when its pull-back to each fibre,
+read through a chart, is positive for `oF`, and every chart carries the symplectic orientation of
+`τ` to `oB × oF` at every point of its source. This is the converse of
+`IsOrientedCompatible.isPositive_mpullback`. -/
+theorem of_isPositive_mpullback {oF : TauCeti.Manifold.Orientation IF F (Fin 2)}
+    (hτ : τ.IsSymplectic)
+    (hpos : ∀ b b' (hb' : b' ∈ (A.trivAt b).baseSet),
+      oF.IsPositive (SmoothForm.mpullback ((A.trivAt b).fiberInclusionMap hb')
+        ((A.trivAt b).contMDiff_fiberInclusionMap (hA.contMDiffOn_trivAt_symm b) hb') τ).val)
+    (horient : ∀ b, ∀ x ∈ (A.trivAt b).source,
+      ∃ hM : Module.finrank ℝ EM = m + 2,
+        TauCeti.Manifold.Orientation.IsOrientationPreservingAt
+          (hτ.isNondegenerate.orientation hM) (oB.prod oF) (A.trivAt b) x) :
+    A.IsOrientedCompatible hA oB oF τ where
+  isSymplectic := hτ
+  isNondegenerate_mpullback b b' hb' := (hpos b b' hb').isSymplectic.isNondegenerate
+  orientation_mpullback b b' hb' :=
+    (hpos b b' hb').isSymplectic.isNondegenerate.orientation_eq_of_isPositive _ (hpos b b' hb')
+  exists_isOrientationPreservingAt := horient
 
 end IsOrientedCompatible
 
