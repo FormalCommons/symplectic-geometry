@@ -127,8 +127,9 @@ theorem exists_correction_del_of_separated [DecidableEq ι] [Nonempty ι] [T2Spa
       have h := Hstab hk hk0 (t := -t) ha (by rw [reading_neg]; exact ht.neg)
       rw [jetNorm_neg, ← sub_eq_add_neg] at h
       linarith [(abs_le.1 h).1])
-    hs2 (fun x w y ↦ by rw [reading_sub]; exact (hs2 y).sub ((hsm₁ x y w).1.of_le (by simp)))
-    (fun U w y ↦ (hsm U w y).1.of_le (by simp))
+    hs2 (fun x w _ y _ ↦ by
+      rw [reading_sub]; exact (hs2 y).sub ((hsm₁ x y w).1.of_le (by simp)))
+    (fun U _ w _ y ↦ (hsm U w y).1.of_le (by simp))
     (fun x ↦
       have ⟨w, hw, hwQ⟩ := hloc x s (hhyp s hs hsB x)
       ⟨w, hw, by

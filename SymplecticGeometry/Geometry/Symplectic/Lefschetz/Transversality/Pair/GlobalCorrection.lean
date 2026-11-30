@@ -175,14 +175,14 @@ theorem exists_correction_pair_of_separated [FiniteDimensional ℝ E] [T2Space M
       rw [hneg.1, hneg.2, jetNorm_neg, jetNorm_neg, ← sub_eq_add_neg] at h
       linarith [(abs_le.1 h).1])
     (fun y ↦ ⟨(hs₁ y).1, (hs₂ y).1⟩)
-    (fun x w y ↦ ⟨by
+    (fun x w _ y _ ↦ ⟨by
       rw [show (fun y ↦ ((s - f x w) y).1) = (fun y ↦ (s y).1) -
         D.affinePeakSection k x (c₀ w) by funext y; simp [hf], reading_sub]
       exact (hs₁ y).1.sub ((hsm₁ x y _).1.of_le (by simp)), by
       rw [show (fun y ↦ ((s - f x w) y).2) = (fun y ↦ (s y).2) -
         D.affinePeakSection k x (c₁ w) by funext y; simp [hf], reading_sub]
       exact (hs₂ y).1.sub ((hsm₁ x y _).1.of_le (by simp))⟩)
-    (fun U w y ↦ ⟨by rw [hsum_fst]; exact (hsm U _ y).1.of_le (by simp),
+    (fun U _ w _ y ↦ ⟨by rw [hsum_fst]; exact (hsm U _ y).1.of_le (by simp),
       by rw [hsum_snd]; exact (hsm U _ y).1.of_le (by simp)⟩)
     (fun x ↦
       have ⟨w, hw, hwQ⟩ := hloc x s (hhyp _ hs₁ hsB₁ x) (hhyp _ hs₂ hsB₂ x)

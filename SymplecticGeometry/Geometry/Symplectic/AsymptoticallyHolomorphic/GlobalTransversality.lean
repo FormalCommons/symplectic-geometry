@@ -295,20 +295,21 @@ theorem exists_coloring_iteration_constants (p m : ℕ) (C₁ C₂ : ℝ) {δ₀
 `f x w` be the correction at the centre `x` with coefficient `w`, let `Q v y` be a real quantity
 of `v` at the point `y`, to be bounded below on a region `K x` around each centre, and let
 `N v y` measure the size of `v` at `y`. Let `G y` be the regularity at `y` under which `Q` is
-stable: `Q (a - t) y ≥ Q a y - C * N t y` for `a` and `t` regular at `y`, with `C ≥ 0`, and
-suppose that `s`, every `s - f x w` and every finite sum of corrections are regular everywhere.
-Suppose that for every `x` some `w` of norm at most `δ` makes `Q (s - f x w)` at least `ε`
-on `K x`, and that for coefficients of norm at most `δ` the corrections at the other centres of
-`T` have size at most `τ` on the region of each centre of `T`, and the corrections at all of
-`T` have size at most `e` everywhere. Then some coefficients `w` of norm at most `δ` make
-`Q (s - Σ_{x ∈ T} f x (w x))` at least `ε - C * τ` on the region of every centre of `T`, and at
-least `Q s y - C * e` at every point `y`. -/
+stable: `Q (a - t) y ≥ Q a y - C * N t y` for `a` and `t` regular at `y`, with `C ≥ 0`.
+Suppose that `s` is regular everywhere, that `s - f x w` is regular on `K x` when `‖w‖ ≤ δ`, and
+that every sum of corrections over a subset of `T`, with coefficients of norm at most `δ`, is
+regular everywhere. Suppose that for every `x` some `w` of norm at most `δ` makes
+`Q (s - f x w)` at least `ε` on `K x`, and that for coefficients of norm at most `δ` the
+corrections at the other centres of `T` have size at most `τ` on the region of each centre of
+`T`, and the corrections at all of `T` have size at most `e` everywhere. Then some coefficients
+`w` of norm at most `δ` make `Q (s - Σ_{x ∈ T} f x (w x))` at least `ε - C * τ` on the region of
+every centre of `T`, and at least `Q s y - C * e` at every point `y`. -/
 theorem exists_forall_le_sub_sum_of_forall_le_sub {X Y V W : Type*} [DecidableEq X]
     [AddCommGroup V] [Norm W] (f : X → W → V) (Q N : V → Y → ℝ) (G : Y → V → Prop)
     (K : X → Set Y) {T : Finset X} {s : V} {C δ ε τ e : ℝ} (hC : 0 ≤ C)
     (hstab : ∀ y a t, G y a → G y t → Q a y - C * N t y ≤ Q (a - t) y)
-    (hs : ∀ y, G y s) (hsf : ∀ x w y, G y (s - f x w))
-    (hsum : ∀ (U : Finset X) (w : X → W) (y : Y), G y (∑ x ∈ U, f x (w x)))
+    (hs : ∀ y, G y s) (hsf : ∀ x w, ‖w‖ ≤ δ → ∀ y ∈ K x, G y (s - f x w))
+    (hsum : ∀ U ⊆ T, ∀ w : X → W, (∀ x, ‖w x‖ ≤ δ) → ∀ y, G y (∑ x ∈ U, f x (w x)))
     (hloc : ∀ x, ∃ w, ‖w‖ ≤ δ ∧ ∀ y ∈ K x, ε ≤ Q (s - f x w) y)
     (htail : ∀ w : X → W, (∀ x, ‖w x‖ ≤ δ) → ∀ x ∈ T, ∀ y ∈ K x,
       N (∑ x' ∈ T.erase x, f x' (w x')) y ≤ τ)
@@ -324,9 +325,10 @@ theorem exists_forall_le_sub_sum_of_forall_le_sub {X Y V W : Type*} [DecidableEq
       abel
     rw [heq]
     have := mul_le_mul_of_nonneg_left (htail w hw x hx y hy) hC
-    linarith [hwQ x y hy, hstab y _ _ (hsf x (w x) y) (hsum (T.erase x) w y)]
+    linarith [hwQ x y hy, hstab y _ _ (hsf x (w x) (hw x) y hy)
+      (hsum (T.erase x) (Finset.erase_subset _ _) w hw y)]
   · have := mul_le_mul_of_nonneg_left (hall w hw y) hC
-    linarith [hstab y _ _ (hs y) (hsum T w y)]
+    linarith [hstab y _ _ (hs y) (hsum T subset_rfl w hw y)]
 
 /-- **The iteration over colours.** Let `S` be a finite set of centres coloured by
 `c : X → Fin N`, let `f x w` be the correction at the centre `x` with coefficient `w`, and let
@@ -665,9 +667,9 @@ theorem exists_correction_of_separated [T2Space M] [I.Boundaryless] [Preconnecte
         (by rw [reading_neg]; exact ht.neg)
       rw [jetNorm_neg, ← sub_eq_add_neg] at h
       linarith [(abs_le.1 h).1])
-    hs₁ (fun x w y ↦ by
+    hs₁ (fun x w _ y _ ↦ by
       rw [reading_sub]; exact (hs₁ y).sub ((hsm₁ x y w).1.differentiableAt (by simp)))
-    (fun U w y ↦ (hsm U w y).1.differentiableAt (by simp))
+    (fun U _ w _ y ↦ (hsm U w y).1.differentiableAt (by simp))
     (fun x ↦
       have ⟨w, hw, hwQ⟩ := hloc x s (hhyp s hs hsB x)
       ⟨w, hw, by rintro _ ⟨z, hz, rfl⟩; exact hwQ z hz⟩)
