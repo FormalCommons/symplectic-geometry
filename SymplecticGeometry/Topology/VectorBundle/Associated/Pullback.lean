@@ -36,8 +36,12 @@ in the latter fibre the norm is also given there, where `rw` can use it.
   and `TauCeti.AssociatedBundle.norm_pullbackEquiv_symm`,
   `TauCeti.AssociatedBundle.inner_pullbackEquiv_symm`: the comparison and its inverse preserve
   the norm and the inner product of the fibres.
-* `TauCeti.AssociatedBundle.norm_pullbackContinuousLinearEquiv`: the norm of an image under the
-  continuous linear comparison, in the fibre of `AssociatedBundle G P F` where `rw` can use it.
+* `TauCeti.AssociatedBundle.inner_smul_pullbackContinuousLinearEquiv`: the continuous linear
+  form of the comparison preserves the products `⟪c • x, y⟫` for scalars `c` of a second field.
+* `TauCeti.AssociatedBundle.norm_pullbackContinuousLinearEquiv`,
+  `TauCeti.AssociatedBundle.norm_pullbackContinuousLinearEquiv_symm`: the norm of an image under
+  the continuous linear comparison and its inverse, in the fibre of `AssociatedBundle G P F` where
+  `rw` can use it.
 * `TauCeti.AssociatedBundle.pullbackContinuousLinearEquiv_symm_inv_norm_smul`: the inverse of the
   comparison commutes with normalization `v ↦ ‖v‖⁻¹ • v`.
 
@@ -134,6 +138,15 @@ theorem norm_pullbackContinuousLinearEquiv (b : B')
   -- The two norms agree once `Bundle.Pullback` is unfolded.
   (pullbackLinearIsometryEquiv 𝕜 f b).norm_map x
 
+/-- The inverse of the continuous linear form `pullbackContinuousLinearEquiv 𝕜 f b` of the
+pull-back comparison preserves the norm of the fibres, for `v` in the fibre of
+`AssociatedBundle G P F` at `f b`. As for `norm_pullbackContinuousLinearEquiv`, this is the
+form that `rw` can use in goals stated with that fibre. -/
+theorem norm_pullbackContinuousLinearEquiv_symm (b : B') (v : AssociatedBundle G P F (f b)) :
+    ‖(pullbackContinuousLinearEquiv (G := G) (P := P) (F := F) 𝕜 f b).symm v‖ = ‖v‖ :=
+  -- The two norms of `v` agree once `Bundle.Pullback` is unfolded.
+  (pullbackLinearIsometryEquiv 𝕜 f b).symm.norm_map v
+
 variable [NormedSpace ℝ F]
 
 /-- The inverse `e⁻¹` of the pull-back comparison `e = pullbackContinuousLinearEquiv 𝕜 f b`
@@ -144,11 +157,7 @@ theorem pullbackContinuousLinearEquiv_symm_inv_norm_smul (b : B')
     (pullbackContinuousLinearEquiv (G := G) (P := P) (F := F) 𝕜 f b).symm (‖v‖⁻¹ • v) =
       ‖(pullbackContinuousLinearEquiv (G := G) (P := P) (F := F) 𝕜 f b).symm v‖⁻¹ •
         (pullbackContinuousLinearEquiv (G := G) (P := P) (F := F) 𝕜 f b).symm v := by
-  have h : ‖(pullbackContinuousLinearEquiv (G := G) (P := P) (F := F) 𝕜 f b).symm v‖ = ‖v‖ :=
-    -- The inverse of the isometry is that of `pullbackContinuousLinearEquiv 𝕜 f b`, and the norms
-    -- of the two fibres agree once `Bundle.Pullback` is unfolded.
-    (pullbackLinearIsometryEquiv 𝕜 f b).symm.norm_map v
-  rw [h]
+  rw [norm_pullbackContinuousLinearEquiv_symm]
   exact map_real_smul _ (ContinuousLinearEquiv.continuous _) _ _
 
 end NormedSpace
@@ -176,6 +185,20 @@ theorem inner_pullbackEquiv_symm (b : B')
   simpa using LinearIsometryEquiv.inner_map_map
     (E := Bundle.Pullback (f : B' → B) (AssociatedBundle G P F) b)
     (E' := AssociatedBundle G ((f : B' → B) *ᵖ P) F b) (pullbackLinearIsometryEquiv 𝕜 f b).symm v w
+
+/-- The continuous linear form `e = pullbackContinuousLinearEquiv 𝕜' f b` of the pull-back
+comparison, for a second field of scalars `𝕜'` of `F`, preserves the inner products
+`⟪c • x, y⟫_𝕜` of the fibres for every scalar `c : 𝕜'`: `⟪c • e x, e y⟫_𝕜 = ⟪c • x, y⟫_𝕜`. The
+left side is taken in the fibre of `AssociatedBundle G P F` at `f b`. For `𝕜 = ℝ`, `𝕜' = ℂ` and
+`c = i`, these are the products `⟪i x, y⟫_ℝ` of a connection covector. -/
+theorem inner_smul_pullbackContinuousLinearEquiv {𝕜' : Type*} [NontriviallyNormedField 𝕜']
+    [NormedSpace 𝕜' F] [SMulCommClass G 𝕜' F] (b : B') (c : 𝕜')
+    (x y : AssociatedBundle G ((f : B' → B) *ᵖ P) F b) :
+    ⟪(c • pullbackContinuousLinearEquiv 𝕜' f b x : AssociatedBundle G P F (f b)),
+        (pullbackContinuousLinearEquiv 𝕜' f b y : AssociatedBundle G P F (f b))⟫_𝕜 =
+      ⟪c • x, y⟫_𝕜 := by
+  rw [← map_smul, pullbackContinuousLinearEquiv_apply, pullbackContinuousLinearEquiv_apply,
+    inner_pullbackEquiv]
 
 end TauCeti.AssociatedBundle
 

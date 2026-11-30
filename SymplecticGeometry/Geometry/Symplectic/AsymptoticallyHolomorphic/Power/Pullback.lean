@@ -42,10 +42,11 @@ forms of both sides (`SymplecticGeometry.christoffelForm_powerConnection`) agree
 For a section `u₀` of `PowerBundle P k` differentiable at `f b`, Tau Ceti's
 `CovariantDerivative.alongMap_pullback` then gives the naturality of the connection covector of
 `UnitFrame.lean`: the covector of the pulled-back section at `b` is that of `u₀` at `f b`
-composed with `mfderiv f b`, since the comparison preserves the real inner product of the fibres
-(`TauCeti.AssociatedBundle.inner_pullbackEquiv`). Applied to the projection of the bundle of
-unitary frames of `PowerBundle (f *ᵖ P) k`, the case of a further map computes the connection
-form `PowerBundle.sphereConnectionForm` of `f^* α` through the connection of `P`.
+composed with `mfderiv f b`, since the comparison preserves the products `⟪i x, y⟫` of the
+fibres (`TauCeti.AssociatedBundle.inner_smul_pullbackContinuousLinearEquiv`). Applied to the
+projection of the bundle of unitary frames of `PowerBundle (f *ᵖ P) k`, the case of a further
+map computes the connection form `PowerBundle.sphereConnectionForm` of `f^* α` through the
+connection of `P`.
 
 ## Main results
 
@@ -222,9 +223,7 @@ theorem connectionCovector_mpullback_pullbackLift
         (F := PowerModel k) ℂ f b).symm (u₀ (f b))) = u₀ (f b) :=
     ContinuousLinearEquiv.apply_symm_apply _ _
   rw [connectionCovector_apply, connectionCovector_apply,
-    ← AssociatedBundle.inner_pullbackEquiv f b,
-    ← AssociatedBundle.pullbackContinuousLinearEquiv_apply (𝕜 := ℂ) f b,
-    ← AssociatedBundle.pullbackContinuousLinearEquiv_apply (𝕜 := ℂ) f b, map_smul,
+    ← AssociatedBundle.inner_smul_pullbackContinuousLinearEquiv f b,
     pullbackContinuousLinearEquiv_powerConnection_mpullback_pullbackLift k f hg,
     he, CovariantDerivative.alongMap_pullback _ _ hf hu₀, ContinuousLinearMap.comp_apply]
   -- The two sides differ only in the instances of the fibre at `f b`, seen as a fibre of the
@@ -261,10 +260,8 @@ theorem connectionCovector_mpullback_pullbackLift_apply_mfderiv
     (α := α) (u := fun p ↦ AssociatedBundle.pullbackContinuousLinearEquiv (G := Circle) (P := P)
       (F := PowerModel k) ℂ f (h p) (W (h p))) hh w
   simp only [ContinuousLinearEquiv.symm_apply_apply] at key
-  rw [connectionCovector_apply, ← ContinuousLinearMap.comp_apply, ← hcomp,
-    ← AssociatedBundle.inner_pullbackEquiv f,
-    ← AssociatedBundle.pullbackContinuousLinearEquiv_apply (𝕜 := ℂ),
-    ← AssociatedBundle.pullbackContinuousLinearEquiv_apply (𝕜 := ℂ), map_smul, key]
+  rw [connectionCovector_apply, ← ContinuousLinearMap.comp_apply, ← hcomp, ← key]
+  exact (AssociatedBundle.inner_smul_pullbackContinuousLinearEquiv f _ _ _ _).symm
 
 attribute [local instance] finrank_real_complex_fact' Bundle.contMDiffFiberBundle_circleFiber in
 /-- **The connection form of the frame bundle of a pulled-back power.** Let `f : B' → B` be
@@ -297,9 +294,8 @@ theorem sphereConnectionForm_mpullback_pullbackLift_apply (hα : IsCircleConnect
       ((ManifoldTotalSpace.homeomorph _ _).symm φ).proj
       (((ManifoldTotalSpace.homeomorph _ _).symm φ).snd.frame 1)) hπ v
   simp only [ContinuousLinearEquiv.symm_apply_apply] at key
-  rw [PowerBundle.sphereConnectionForm_apply, ← key, ← AssociatedBundle.inner_pullbackEquiv f,
-    ← AssociatedBundle.pullbackContinuousLinearEquiv_apply (𝕜 := ℂ),
-    ← AssociatedBundle.pullbackContinuousLinearEquiv_apply (𝕜 := ℂ), map_smul]
+  rw [PowerBundle.sphereConnectionForm_apply, ← key]
+  exact (AssociatedBundle.inner_smul_pullbackContinuousLinearEquiv f _ _ _ _).symm
 
 end SymplecticGeometry
 
