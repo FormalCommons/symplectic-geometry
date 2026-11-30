@@ -8,6 +8,7 @@ module
 public import Mathlib.Geometry.Manifold.MFDeriv.NormedSpace
 public import Mathlib.Topology.Compactification.OnePoint.ProjectiveLine
 public import SymplecticGeometry.Geometry.Manifold.Complex.Orientation
+public import SymplecticGeometry.Geometry.Manifold.Orientation.PositiveForm
 public import TauCeti.Geometry.Manifold.Instances.OnePoint.FubiniStudy
 public import TauCeti.Geometry.Manifold.Instances.OnePoint.Projectivization
 public import TauCeti.Geometry.Manifold.Instances.OnePoint.Sphere
@@ -48,7 +49,8 @@ reads for the underlying real surface, modelled on `𝓘(ℝ, ℂ)`, and compare
   a real manifold without common zero, `y ↦ [f y : g y]` is a `C^n` map to the sphere;
 * `OnePoint.ofTopForm_fubiniStudyForm`: the orientation of Tau Ceti's `OnePoint.fubiniStudyForm`
   is the canonical orientation `SymplecticGeometry.complexCurveOrientation ℂ (OnePoint ℂ)` of the
-  Riemann sphere as a complex manifold;
+  Riemann sphere as a complex manifold, so that `OnePoint.isPositive_fubiniStudyForm` holds: the
+  Fubini–Study form is positive for that orientation;
 * `OnePoint.isOrientationPreservingAt_equivProjectivization`: the identification with `ℂP¹`
   preserves the canonical orientations `SymplecticGeometry.complexCurveOrientation` of both;
 * `OnePoint.coe_homeomorphSphere_infty`, `OnePoint.inner_homeomorphSphere_infty` and
@@ -181,6 +183,12 @@ theorem ofTopForm_fubiniStudyForm :
     Complex.coe_basisOneI
   refine lt_of_lt_of_eq ?_ ((congrArg (fubiniStudyForm.val x) hb).trans h).symm
   simpa using fubiniStudyDensity_pos _
+
+/-- The Fubini–Study form of the Riemann sphere is positive for its canonical orientation as a
+complex manifold. -/
+theorem isPositive_fubiniStudyForm :
+    (SymplecticGeometry.complexCurveOrientation ℂ (OnePoint ℂ)).IsPositive fubiniStudyForm.val :=
+  ofTopForm_fubiniStudyForm ▸ Manifold.Orientation.isPositive_ofTopForm _ _ _
 
 /-- Mathlib's identification of the Riemann sphere with `ℂP¹`, the map of Tau Ceti's
 biholomorphism `OnePoint.diffeomorphProjectivization`, preserves the canonical orientations of

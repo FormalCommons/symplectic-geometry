@@ -86,8 +86,7 @@ theorem fiberInclusionMap_trivAt_mapFiberAtlas_smul {b b' : B}
   have hex : (ManifoldTotalSpace.mapFiberAtlas F (AssociatedBundle G P F)).trivAt b
       (ManifoldTotalSpace.homeomorph F (AssociatedBundle G P F) ⟨b', mk G p w⟩) =
       (b', (trivializationAt G P b ⟨b', p⟩).2 • w) := by
-    rw [ManifoldTotalSpace.trivAt_mapFiberAtlas, Trivialization.compHomeomorph_apply,
-      Homeomorph.symm_apply_apply]
+    rw [ManifoldTotalSpace.trivAt_mapFiberAtlas_apply, Homeomorph.symm_apply_apply]
     exact trivializationAt_mk (by simpa using hb') p w
   have := ((ManifoldTotalSpace.mapFiberAtlas F (AssociatedBundle G P F)).trivAt b
     ).fiberInclusionMap_snd_apply
@@ -120,8 +119,8 @@ theorem trivAt_mapFiberAtlas_symm_apply [∀ b, Nonempty (P b)] {b b' : B}
         b).toOpenPartialHomeomorph.symm (b', u) =
       chartedMk G F P (PrincipalBundle.manifoldLocalSection G P b b', u) := by
   have : Nonempty F := ⟨u⟩
-  rw [ManifoldTotalSpace.trivAt_mapFiberAtlas, Trivialization.compHomeomorph_symm_apply,
-    Homeomorph.symm_symm, PrincipalBundle.manifoldLocalSection_def, chartedMk_homeomorph]
+  rw [ManifoldTotalSpace.trivAt_mapFiberAtlas_symm_apply, PrincipalBundle.manifoldLocalSection_def,
+    chartedMk_homeomorph]
   -- Reduce the projections of the point `⟨b', localSection G P b b'⟩`.
   dsimp only
   rw [← trivializationAt_symm_eq_mk hb', Trivialization.mk_symm]

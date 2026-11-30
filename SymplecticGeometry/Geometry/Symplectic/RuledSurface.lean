@@ -10,6 +10,7 @@ public import TauCeti.Geometry.Manifold.DeRham.PoincarePairing.Basic
 public import SymplecticGeometry.Geometry.Manifold.FiberBundle.Integration
 public import SymplecticGeometry.Geometry.Symplectic.Fibration.Associated
 public import SymplecticGeometry.Geometry.Symplectic.Fibration.Basic
+import SymplecticGeometry.Geometry.Symplectic.Fibration.WeinsteinCompatible
 public import SymplecticGeometry.Geometry.Symplectic.Hamiltonian.MomentMap.RiemannSphere
 import SymplecticGeometry.Geometry.Manifold.DeRham.Integration.Bijective
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Integration.Positivity
@@ -17,6 +18,8 @@ import SymplecticGeometry.Geometry.Manifold.DeRham.CompactSupport
 import SymplecticGeometry.Geometry.Manifold.DeRham.Map
 import SymplecticGeometry.Geometry.Manifold.DeRham.SphereBundle
 import SymplecticGeometry.Geometry.Manifold.FiberBundle.DeRham
+import SymplecticGeometry.Geometry.Manifold.Instances.OnePoint
+import SymplecticGeometry.Geometry.Manifold.FiberBundle.Principal.CurvatureIntegral
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.ChernNumber.ChernWeil
 import SymplecticGeometry.Geometry.Symplectic.Manifold.LiouvilleMeasure
 import TauCeti.Geometry.Manifold.DifferentialForm.Integration.RiemannSphere
@@ -82,6 +85,18 @@ orientation, so `μ₊² - μ₋² = ∫ τ ∧ τ`, computed with that orientat
 (`TauCeti.SmoothTwoForm.IsNondegenerate.integralTopForm_wedge_self_pos`). Together they give
 `|μ₋| < μ₊`. Only the fields of the structure are used.
 
+Conversely, for `0 < μ₋ < μ₊` the form `τ = (μ₊ - μ₋) Θ + μ₋ π^* ω_S` is such a symplectic form
+with coefficients `(μ₋, μ₊)`. Here `ω_S` is a positive area form on `S` of total area one
+(`TauCeti.exists_smoothForm_isPositive_integralTopForm_eq_one`), and `Θ` is built from a circle
+connection whose curvature is `-2π ω_S`, which exists because the clutching line bundle has Chern
+number `1`
+(`SymplecticGeometry.IsCircleConnectionForm.isCircleConnectionCurvature_of_integralTopForm_eq`).
+Over a point of the fibre of height `h ∈ [0, 1]` the base part of `τ` is
+`μ₋ ω_S + (μ₊ - μ₋) μ(v)(ξ₀) F_α = (μ₋ + (μ₊ - μ₋) h) ω_S`, which is positive, so
+`SymplecticGeometry.IsCircleConnectionForm.isOrientedCompatible_smul_associatedForm_add` gives the
+compatibility; the Fubini–Study form is positive for the complex orientation
+(`OnePoint.isPositive_fubiniStudyForm`).
+
 ## Main results
 
 * `SymplecticGeometry.ruledCoefficients_mk`: on the class of a closed two-form `φ`, the two
@@ -117,6 +132,8 @@ orientation, so `μ₊² - μ₋² = ∫ τ ∧ τ`, computed with that orientat
   integrates to `μ₊² - μ₋²`.
 * `SymplecticGeometry.ruledCoefficients_abs_lt_of_isOrientedCompatible`: the coefficients of the
   class of a compatible symplectic form satisfy `|μ₋| < μ₊`.
+* `SymplecticGeometry.exists_isOrientedCompatible_of_lt_of_pos`: conversely, every pair
+  `0 < μ₋ < μ₊` is the pair of coefficients of a compatible symplectic form.
 
 ## References
 
@@ -506,6 +523,73 @@ theorem ruledCoefficients_abs_lt_of_isOrientedCompatible
     fun _ _ hp ↦ h.isOrientationPreservingAt hM hp] at hsq
   rw [abs_lt]
   constructor <;> nlinarith
+
+
+/-! ### Compatible symplectic forms with given coefficients -/
+
+/-- **Compatible symplectic forms with given coefficients.** For real numbers `0 < μm < μp`, some
+symplectic form `τ` on the ruled surface is compatible with the oriented atlas
+`ruledSurfaceAtlas S`, for the orientation `S.o` of the base and the complex orientation of the
+Riemann sphere, and the coefficients of its class are `ruledCoefficients S [τ] = (μm, μp)`.
+These are McDuff–Salamon's `μ₋` and `μ₊`. -/
+theorem exists_isOrientedCompatible_of_lt_of_pos {μm μp : ℝ} (hm : 0 < μm) (h : μm < μp) :
+    ∃ (τ : SmoothTwoForm ((𝓡 2).prod 𝓘(ℝ, ℂ)) (ruledSurface S))
+      (hτ : (ruledSurfaceAtlas S).IsOrientedCompatible (isContMDiff_ruledSurfaceAtlas S) S.o
+        (complexCurveOrientation ℂ (OnePoint ℂ)) τ),
+      ruledCoefficients S (deRhamCohomology.mk _ 2
+        ⟨τ, hτ.isSymplectic.isClosed.mem_closedForms⟩) = (μm, μp) := by
+  -- An area form `ω_S` of total area one, and a circle connection with curvature `-2π ω_S`.
+  obtain ⟨η, hη, hη1⟩ := exists_smoothForm_isPositive_integralTopForm_eq_one S.o
+  obtain ⟨α₀, hα₀⟩ := exists_isCircleConnectionForm (IB := 𝓡 2) (P := Fiber ℂ ℂ
+    (clutchingLineBundle (fun _ : Unit ↦ ruledSurfaceDisc S) (fun _ ↦ 1)
+      Subsingleton.pairwise).Fiber ℂ)
+  obtain ⟨α, hα, hcurv⟩ := (isCircleConnectionCurvature_def _ _).1
+    (hα₀.isCircleConnectionCurvature_of_integralTopForm_eq S.o (σ := (-(2 * π)) • η) (by
+      rw [Submodule.coe_smul, integralTopForm_smul, hη1,
+        integralTopForm_curvature_clutchingLineBundle 1 hα₀, Int.cast_one, mul_one]))
+  have hηc : (μm • η).IsClosed := SmoothForm.isClosed_of_finrank_le (by simp) _
+  -- The form `τ = (μp - μm) Θ + π^* (μm ω_S)`, as a closed form.
+  let ψ : closedForms ((𝓡 2).prod 𝓘(ℝ, ℂ)) (ruledSurface S) 2 := (μp - μm) • ruledForm S hα +
+    closedForms.mpullback (ruledSurface.proj S) (isContMDiff_ruledSurfaceAtlas S).contMDiff_proj 2
+      ⟨μm • η, hηc.mem_closedForms⟩
+  have hψ : ψ.val = (μp - μm) • (ruledForm S hα).val + SmoothForm.mpullback (ruledSurface.proj S)
+      (isContMDiff_ruledSurfaceAtlas S).contMDiff_proj (μm • η) := by
+    simp only [ψ, Submodule.coe_add, Submodule.coe_smul, closedForms.coe_mpullback]
+  -- On a fibre over a point of height `h`, the base part is `(μm + (μp - μm) h) ω_S`.
+  have hβ (v : OnePoint ℂ) : S.o.IsPositive
+      (μm • η + ((μp - μm) * OnePoint.circleMomentMap v circleLieGenerator) •
+        hα.curvature).val := by
+    have hpos : 0 < μm + (μp - μm) * OnePoint.fubiniStudyHeight v := by
+      nlinarith [OnePoint.fubiniStudyHeight_nonneg v]
+    have heq : μm • η + ((μp - μm) * OnePoint.circleMomentMap v circleLieGenerator) •
+        hα.curvature = (μm + (μp - μm) * OnePoint.fubiniStudyHeight v) • η := by
+      rw [hcurv, smul_smul, ← add_smul, OnePoint.circleMomentMap_apply_circleLieGenerator]
+      congr 1
+      field_simp
+    rw [heq, Submodule.coe_smul]
+    exact hη.smul hpos
+  have (b : S) : Nonempty (Fiber ℂ ℂ (clutchingLineBundle (fun _ : Unit ↦ ruledSurfaceDisc S)
+      (fun _ ↦ 1) Subsingleton.pairwise).Fiber ℂ b) :=
+    ⟨(FiberBundle.homeomorphAt Circle _ b).symm 1⟩
+  have hτ : (ruledSurfaceAtlas S).IsOrientedCompatible (isContMDiff_ruledSurfaceAtlas S) S.o
+      (complexCurveOrientation ℂ (OnePoint ℂ)) ψ.val := by
+    have := hα.isOrientedCompatible_smul_associatedForm_add
+      OnePoint.isEquivariantMomentMap_neg_circleMomentMap
+      OnePoint.mpullback_circle_smul_fubiniStudyForm OnePoint.isPositive_fubiniStudyForm
+      (sub_pos.2 h) hβ
+    -- The proof of smoothness is an argument of `IsOrientedCompatible`, so it is generalized
+    -- before `ruledSurfaceAtlas S` is unfolded.
+    suffices ∀ hA : (ruledSurfaceAtlas S).IsContMDiff ∞ (𝓡 2) 𝓘(ℝ, ℂ) ((𝓡 2).prod 𝓘(ℝ, ℂ)),
+        (ruledSurfaceAtlas S).IsOrientedCompatible hA S.o
+          (complexCurveOrientation ℂ (OnePoint ℂ)) ψ.val from this _
+    rw [ruledSurfaceAtlas_def, hψ, ruledForm_val]
+    -- `ruledSurface.proj S` is the projection of the charted total space by definition, and
+    -- `ruledSurface S` has no lemma relating them.
+    exact fun _ ↦ this
+  refine ⟨ψ.val, hτ, ?_⟩
+  rw [Subtype.coe_eta, map_add, _root_.map_smul, map_add, _root_.map_smul,
+    ruledCoefficients_ruledForm, ruledCoefficients_mk_mpullback_proj]
+  simp [integralTopForm_smul, hη1]
 
 end RuledForm
 
