@@ -41,11 +41,18 @@ the map `y ↦ [s⁰ y : s¹ y]` of Donaldson's pencil is this quotient.
 * `SymplecticGeometry.norm_pencilQuotient`: the norm of the quotient is `‖(s y).2‖ / ‖(s y).1‖`;
   `SymplecticGeometry.norm_pencilQuotient_le` bounds it by `c` where `(s y).1 ≠ 0` and
   `‖(s y).2‖ ≤ c * ‖(s y).1‖`.
+* `SymplecticGeometry.mdifferentiableAt_pencilQuotient`: the quotient is differentiable at a
+  point where both components are, as maps into the total space, and the first is nonzero.
 
-They follow from the facts on inner product spaces of dimension one
+The first three follow from the facts on inner product spaces of dimension one
 `inner_div_norm_sq_smul_of_finrank_eq_one`, `inner_div_norm_sq_eq_inv_of_finrank_eq_one` and
 `norm_inner_div_norm_sq_of_finrank_eq_one` (`Analysis/InnerProductSpace/Basic.lean`), applied
-to the fibres, which are complex lines (`SymplecticGeometry.PowerBundle.finrank_eq_one`).
+to the fibres, which are complex lines (`SymplecticGeometry.PowerBundle.finrank_eq_one`). The
+last needs no chart: in the trivialization of `PowerBundle P k` at the point, which is complex
+linear on the fibres, the quotient is the quotient of the coordinates of the two components. Its
+proof follows that of `Bundle.Trivialization.mdifferentiableAt_coordRatio`
+(`Geometry/Manifold/VectorBundle/CoordRatio.lean`), for the model fibre `PowerModel k` in place
+of the field.
 
 ## The reading in a chart
 
@@ -245,6 +252,47 @@ pencil quotient has norm at most `c`. -/
 theorem norm_pencilQuotient_le {c : ℝ} (h : ‖(s y).2‖ ≤ c * ‖(s y).1‖) (hne : (s y).1 ≠ 0) :
     ‖pencilQuotient k s y‖ ≤ c := by
   rwa [norm_pencilQuotient, div_le_iff₀ (norm_pos_iff.2 hne)]
+
+section Differentiable
+
+variable {E H : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [TopologicalSpace H]
+  {I : ModelWithCorners ℝ E H} [ChartedSpace H M] [ContMDiffFiberBundle 1 Circle P I (𝓡 1)]
+
+/-- **The pencil quotient is differentiable where the first component does not vanish.** If both
+components of the pair `s` are differentiable at `y`, as maps into the total space of
+`PowerBundle P k`, and `(s y).1 ≠ 0`, then the pencil quotient is differentiable at `y`: in the
+trivialization at `y` it is the quotient of the coordinates of the two components. -/
+theorem mdifferentiableAt_pencilQuotient
+    (hd₀ : MDifferentiableAt I (I.prod 𝓘(ℝ, PowerModel k))
+      (fun y' ↦ TotalSpace.mk' (PowerModel k) y' (s y').1) y)
+    (hd₁ : MDifferentiableAt I (I.prod 𝓘(ℝ, PowerModel k))
+      (fun y' ↦ TotalSpace.mk' (PowerModel k) y' (s y').2) y)
+    (hne : (s y).1 ≠ 0) :
+    MDifferentiableAt I 𝓘(ℝ, ℂ) (pencilQuotient k s) y := by
+  set e := trivializationAt (PowerModel k) (PowerBundle P k) y
+  have hy : y ∈ e.baseSet := mem_baseSet_trivializationAt _ _ y
+  -- The coordinates of the two components in `e`, as complex functions.
+  have hc : ∀ z, MDifferentiableAt 𝓘(ℝ, PowerModel k) 𝓘(ℝ, ℂ)
+      (PowerModel.toComplex (k := k)) z := fun z ↦
+    ((PowerModel.toComplex (k := k)).toContinuousLinearEquiv.toContinuousLinearMap.restrictScalars
+      ℝ).mdifferentiableAt
+  have hnum := (hc _).comp y ((e.mdifferentiableAt_section_iff I (fun y' ↦ (s y').2) hy).1 hd₁)
+  have hden := (hc _).comp y ((e.mdifferentiableAt_section_iff I (fun y' ↦ (s y').1) hy).1 hd₀)
+  have hden0 : PowerModel.toComplex (e ⟨y, (s y).1⟩).2 ≠ 0 := by
+    simpa using (e.snd_apply_ne_zero_iff ℂ (v := ⟨y, (s y).1⟩) hy).2 hne
+  refine (hnum.div hden hden0).congr_of_eventuallyEq ?_
+  -- Near `y`, the quotient times the coordinate of the first component is that of the second.
+  filter_upwards [e.open_baseSet.mem_nhds hy, hden.continuousAt.eventually_ne hden0]
+    with y' hy' h0
+  rw [Function.comp_apply] at h0
+  have hne' : (s y').1 ≠ 0 :=
+    (e.snd_apply_ne_zero_iff ℂ (v := ⟨y', (s y').1⟩) hy').1 fun h ↦ h0 (by rw [h, map_zero])
+  have hsm := congrArg (fun v ↦ PowerModel.toComplex (e ⟨y', v⟩).2)
+    (pencilQuotient_smul_fst hne')
+  simp only [(e.linear ℂ hy').map_smul, map_smul, smul_eq_mul] at hsm
+  rw [Pi.div_apply, Function.comp_apply, Function.comp_apply, ← hsm, mul_div_cancel_right₀ _ h0]
+
+end Differentiable
 
 namespace RescaledUnitaryCharts
 

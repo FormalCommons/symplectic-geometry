@@ -84,6 +84,8 @@ bend profile `SymplecticGeometry.exists_bendProfile`.
   the difference of the two sides grows with `R`.
 * `SymplecticGeometry.differentiable_cylinderProfile`, `SymplecticGeometry.cylinderProfile_nonneg`:
   `P_u` is differentiable in `R`, and nonnegative, when `P` and `S` are.
+* `SymplecticGeometry.contDiff_cylinderProfile_right`: `P_u` is `C^n` in `R` when `P` and `S`
+  are.
 * `SymplecticGeometry.monotoneOn_cylinderProfile_sub`: `P_u - g` is monotone on a convex set
   where the slope of `g` is at most that of `P_u` (`monotoneOn_sub_of_deriv_le`).
 * `SymplecticGeometry.deriv_le_deriv_cylinderProfile`: past `R_p u + a`, the slope of `P_u` is at
@@ -372,6 +374,15 @@ theorem hasDerivAt_cylinderProfile {P S R_p R_s : ℝ → ℝ} {u R : ℝ}
 theorem differentiable_cylinderProfile {P S R_p R_s : ℝ → ℝ} (hP : Differentiable ℝ P)
     (hS : Differentiable ℝ S) (u : ℝ) : Differentiable ℝ (cylinderProfile P S R_p R_s u) :=
   fun _ ↦ (hasDerivAt_cylinderProfile (hP _) (hS _)).differentiableAt
+
+/-- The profile `cylinderProfile P S R_p R_s u` is `C^n` in `R` when `P` and `S` are; unlike
+`contDiff_cylinderProfile`, this asks nothing of `R_p` and `R_s`. -/
+@[fun_prop]
+theorem contDiff_cylinderProfile_right {n : WithTop ℕ∞} {P S R_p R_s : ℝ → ℝ}
+    (hP : ContDiff ℝ n P) (hS : ContDiff ℝ n S) (u : ℝ) :
+    ContDiff ℝ n (cylinderProfile P S R_p R_s u) := by
+  rw [cylinderProfile_def]
+  fun_prop
 
 /-- The profile `cylinderProfile P S R_p R_s` is nonnegative when `P` and `S` are. -/
 theorem cylinderProfile_nonneg {P S R_p R_s : ℝ → ℝ} (hP : ∀ x, 0 ≤ P x) (hS : ∀ x, 0 ≤ S x)

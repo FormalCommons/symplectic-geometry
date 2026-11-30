@@ -33,7 +33,9 @@ its form for families of curves `r = ρ ℓ R` over `R`.
   (`SymplecticGeometry.IsLeviPosShapeLevelAt.congr_of_eventuallyEq_nhdsWithin`), so it passes
   from `L` to a blend `(1 - w) * H + w * L` when `H` agrees with `L` there
   (`SymplecticGeometry.IsLeviPosShapeLevelAt.one_sub_mul_add_mul`). The level
-  functions below have this property at the points they control.
+  functions below have this property at the points they control, and so does `g t - s` where
+  `1 < g' t + 2 min (g'' t, 0) t` (`SymplecticGeometry.isLeviPosShapeLevelAt_sub_fst`), with its
+  differential in `SymplecticGeometry.hasFDerivAt_sub_fst`.
 * `SymplecticGeometry.exists_contDiff_shapeLevel`: there is `φ : ℝ × ℝ → ℝ`, equal to `-ℓ` at
   `(χ ℓ r ², r ²)` and smooth there, with `∂φ/∂s < 0` and `∂φ/∂t > 0`, such that the Levi form
   of `φ ∘ shape` is positive on the nonzero complex tangencies of its levels at every point over
@@ -142,6 +144,31 @@ theorem IsLeviPosShapeLevelAt.one_sub_mul_add_mul {H L : ℝ × ℝ → ℝ} {q 
     (hL : IsLeviPosShapeLevelAt L q) (h : H =ᶠ[𝓝[Ici 0 ×ˢ Ici 0] q] L) (w : ℝ × ℝ → ℝ) :
     IsLeviPosShapeLevelAt (fun z ↦ (1 - w z) * H z + w z * L z) q :=
   hL.congr_of_eventuallyEq_nhdsWithin (h.one_sub_mul_add_mul w)
+
+/-- The differential of `g t - s` in the coordinates `(s, t)`. -/
+theorem hasFDerivAt_sub_fst {g : ℝ → ℝ} {q : ℝ × ℝ} (hg : DifferentiableAt ℝ g q.2) :
+    HasFDerivAt (fun z : ℝ × ℝ ↦ g z.2 - z.1)
+      (deriv g q.2 • ContinuousLinearMap.snd ℝ ℝ ℝ - ContinuousLinearMap.fst ℝ ℝ ℝ) q :=
+  (hg.hasDerivAt.comp_hasFDerivAt q hasFDerivAt_snd).sub hasFDerivAt_fst
+
+/-- The derivative of `g t - s` in `t` is `g' t`. -/
+theorem fderiv_sub_fst_apply_zero_one {g : ℝ → ℝ} {q : ℝ × ℝ} (hg : DifferentiableAt ℝ g q.2) :
+    fderiv ℝ (fun z : ℝ × ℝ ↦ g z.2 - z.1) q (0, 1) = deriv g q.2 := by
+  simp [(hasFDerivAt_sub_fst hg).fderiv]
+
+/-- The derivative of `g t - s` in `s` is `-1`. -/
+theorem fderiv_sub_fst_apply_one_zero {g : ℝ → ℝ} {q : ℝ × ℝ} (hg : DifferentiableAt ℝ g q.2) :
+    fderiv ℝ (fun z : ℝ × ℝ ↦ g z.2 - z.1) q (1, 0) = -1 := by
+  simp [(hasFDerivAt_sub_fst hg).fderiv]
+
+/-- For `g` of class `C²` at `t` with `1 < g' t + 2 min (g'' t, 0) t`, the levels of `g t - s`
+over the point `q = (s, t)` are Levi-positive. -/
+theorem isLeviPosShapeLevelAt_sub_fst {g : ℝ → ℝ} {q : ℝ × ℝ} (hg : ContDiffAt ℝ 2 g q.2)
+    (hg' : 1 < deriv g q.2 + 2 * min (iteratedDeriv 2 g q.2) 0 * q.2) :
+    IsLeviPosShapeLevelAt (fun z ↦ g z.2 - z.1) q := by
+  rw [isLeviPosShapeLevelAt_iff]
+  rintro k m p rfl
+  exact (isStrictlyPlurisubharmonicAt_sub_shape_fst hg hg').isLeviPosLevelAt
 
 variable {χ : ℝ → ℝ → ℝ} {ℓ₀ ℓ₁ r₁ r₂ : ℝ}
 
