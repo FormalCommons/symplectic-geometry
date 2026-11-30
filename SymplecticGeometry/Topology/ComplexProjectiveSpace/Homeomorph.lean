@@ -10,6 +10,7 @@ public import Mathlib.Topology.Algebra.Module.FiniteDimension
 public import TauCeti.Topology.ComplexProjectiveSpace.Charts
 public import TauCeti.Topology.ComplexProjectiveSpace.Homogeneous
 public import TauCeti.Topology.ComplexProjectiveSpace.Projectivization
+import TauCeti.Geometry.Manifold.Instances.ComplexProjectiveSpace.Projectivization
 
 /-!
 # Projectivizations of complex vector spaces as Tau Ceti's `ℂPⁿ`
@@ -35,13 +36,11 @@ unit vector `x` to the class of `A *ᵥ x`, which is again a unit vector.
 ## Main declarations
 
 * `Projectivization.complexProjectiveSpaceHomeomorph`: the homeomorphism `CPⁿ ≃ₜ ℙ ℂ V`.
-* `TauCeti.ComplexProjectiveSpace.homeomorphProjectivization_affineParam`: the homeomorphism
-  matches the standard affine parametrizations of the two models;
-  `TauCeti.ComplexProjectiveSpace.homeomorphProjectivization_symm_mk_insertNth` is its inverse
-  form, and
-  `TauCeti.ComplexProjectiveSpace.homeomorphProjectivization_eq_affineChart_symm_affineChart` and
-  `TauCeti.ComplexProjectiveSpace.homeomorphProjectivization_symm_eq_affineParam_affineChart`
-  are its forms on the affine opens.
+* `TauCeti.ComplexProjectiveSpace.homeomorphProjectivization_eq_affineChart_symm_affineChart` and
+  `TauCeti.ComplexProjectiveSpace.homeomorphProjectivization_symm_eq_affineParam_affineChart`:
+  the homeomorphism and its inverse on the affine opens, from Tau Ceti's
+  `TauCeti.ComplexProjectiveSpace.homeomorphProjectivization_affineParam`, by which it matches
+  the standard affine parametrizations of the two models.
 * `TauCeti.ComplexProjectiveSpace.homeomorphProjectivization_smul` and
   `TauCeti.ComplexProjectiveSpace.homeomorphProjectivization_symm_smul`: the homeomorphism and its
   inverse commute with the actions of `Matrix.unitaryGroup (Fin (n + 1)) ℂ`.
@@ -82,33 +81,6 @@ namespace TauCeti.ComplexProjectiveSpace
 
 variable (n : ℕ)
 
-/-- The homeomorphism `CPⁿ ≃ₜ ℙ ℂ (Fin (n + 1) → ℂ)` sends the point with affine coordinates `z`
-in the chart `X_k ≠ 0` of the sphere-quotient model to the point with the same affine coordinates
-in the chart `X_k ≠ 0` of the projectivization: both are the line through
-`Fin.insertNth k 1 z`. -/
-@[simp]
-theorem homeomorphProjectivization_affineParam (k : Fin (n + 1)) (z : Fin n → ℂ) :
-    homeomorphProjectivization n (affineParam k z) = (Projectivization.affineChart k).symm z := by
-  rw [affineParam_def, Projectivization.affineChart_symm_apply,
-    homeomorphProjectivization_mk_eq_mk_iff]
-  refine ⟨((‖affineVector k z‖⁻¹ : ℝ) : ℂ), ?_⟩
-  funext j
-  rw [Pi.smul_apply, smul_eq_mul, affineUnitVector_apply]
-  rcases Fin.eq_self_or_eq_succAbove k j with rfl | ⟨j, rfl⟩
-  · rw [Fin.insertNth_apply_same, affineVector_apply_self]
-  · rw [Fin.insertNth_apply_succAbove, affineVector_apply_succAbove]
-
-/-- The inverse of the homeomorphism `CPⁿ ≃ₜ ℙ ℂ (Fin (n + 1) → ℂ)` sends the line through
-`Fin.insertNth k 1 z` to the point with affine coordinates `z` in the chart `X_k ≠ 0` of the
-sphere-quotient model. -/
-@[simp]
-theorem homeomorphProjectivization_symm_mk_insertNth (k : Fin (n + 1)) (z : Fin n → ℂ) :
-    (homeomorphProjectivization n).symm (Projectivization.mk ℂ
-      (Fin.insertNth (α := fun _ ↦ ℂ) k 1 z) (Fin.insertNth_one_ne_zero k z)) =
-      affineParam k z := by
-  rw [Homeomorph.symm_apply_eq, homeomorphProjectivization_affineParam,
-    Projectivization.affineChart_symm_apply]
-
 /-- On the affine open `X_k ≠ 0`, the homeomorphism `CPⁿ ≃ₜ ℙ ℂ (Fin (n + 1) → ℂ)` reads, in the
 standard charts, as the identity: it is the inverse of the chart of `ℙ ℂ (Fin (n + 1) → ℂ)`
 after the chart of `CPⁿ`. -/
@@ -117,7 +89,7 @@ theorem homeomorphProjectivization_eq_affineChart_symm_affineChart (k : Fin (n +
     homeomorphProjectivization n p = (Projectivization.affineChart k).symm (affineChart k p) := by
   conv_lhs => rw [← (affineChart k).left_inv (x := p) (by rwa [affineChart_source])]
   rw [affineChart_symm_apply]
-  exact homeomorphProjectivization_affineParam n k _
+  exact homeomorphProjectivization_affineParam (n := n) k _
 
 /-- On the affine open `X_k ≠ 0` of `ℙ ℂ (Fin (n + 1) → ℂ)`, the inverse of the homeomorphism
 `CPⁿ ≃ₜ ℙ ℂ (Fin (n + 1) → ℂ)` is the standard affine parametrization of `CPⁿ` after the chart of
