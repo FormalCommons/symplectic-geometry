@@ -1978,8 +1978,9 @@ containing `ι '' closedBall 0 1`:
       apply, being `-u` on the same leaves.
   - `exists_modelHandle_exterior` (Theorem 4.2 (i)–(iii), with `Σ''` for
     `Σ`): there are `δ ∈ Ioo 0 γ` and a shape `χ` with the properties
-    that `exists_convexShape_surround` gives, so that `Σ` is a
-    hypersurface as in Theorem 4.1, a `δ' ∈ Ioo 0 δ` and the `Σ'` of
+    that `exists_convexShape_surround` gives, but standard of slope
+    `64` (that theorem's shape for `a = 64`), so that its `Σ` agrees
+    with the leaf `1` on `{p | γ ^ 2 ≤ t p}`, a `δ' ∈ Ioo 0 δ` and the `Σ'` of
     issue 14d4's paragraph on the corner (the leaf `1` of
     `exists_shapeFoliation_cylinder`, `δ' = ρ 1 0`), a `δ₁ > δ'`, a
     height `t₁` with `δ₁ ^ 2 < t₁ < γ ^ 2` and a smooth `G : ℝ → ℝ`,
