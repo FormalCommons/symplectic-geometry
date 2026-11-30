@@ -29,12 +29,13 @@ at `0`, its derivative at `0` is minus the `∂̄` reading of `s k` there, of si
 and its second derivative is bounded on the unit ball. So on the closed ball of radius `r ≤ 1` its
 derivative is `O(r + k ^ (-1/2))` and its value `O(r * (r + k ^ (-1/2)))`
 (`SymplecticGeometry.norm_fderiv_le_of_norm_iteratedFDeriv_two_le` and
-`SymplecticGeometry.norm_le_of_norm_iteratedFDeriv_two_le`), and the bound on
+`SymplecticGeometry.norm_sub_le_of_norm_iteratedFDeriv_two_le`), and the bound on
 sections cut off at radius `r`
 (`SymplecticGeometry.RescaledUnitaryCharts.exists_jetNorm_sectionOfReading_chartCutoff_mul_le`,
 with `n = 1`) bounds the `1`-jet norm of the correction by `C * (r + k ^ (-1/2))` everywhere.
-To bound the second derivative of `ℓ γ` uniformly in `ℓ`, it is written as `ℓ ∘ h` for the fixed
-smooth map `h z = γ z • z`.
+The derivative of `ℓ γ` at `0` comes from the Leibniz rule
+`SymplecticGeometry.modelConnection_mul`. To bound the second derivative of `ℓ γ` uniformly in
+`ℓ`, it is written as `ℓ ∘ h` for the fixed smooth map `h z = γ z • z`.
 
 ## Main definitions
 
@@ -101,18 +102,6 @@ theorem reading_add_basePointCorrection_eqOn {k : ℕ} (hk : k₀ ≤ k) (x : M)
     chartCutoff_eqOn_closedBall r hz]
   simp
 
-/-- The derivative at `0` of `z ↦ γ z • z` is the identity, since `γ 0 = 1`. -/
-private theorem fderiv_gaussian_smul_zero :
-    fderiv ℝ (fun z : StdSpace ι ↦ Real.exp (-‖z‖ ^ 2 / 4) • z) 0 =
-      ContinuousLinearMap.id ℝ (StdSpace ι) := by
-  have hγ : DifferentiableAt ℝ (fun z : StdSpace ι ↦ Real.exp (-‖z‖ ^ 2 / 4)) 0 :=
-    (contDiff_gaussian (n := 1)).differentiable one_ne_zero 0
-  refine (hγ.hasFDerivAt.smul (hasFDerivAt_id (0 : StdSpace ι))).fderiv.trans ?_
-  have h1 : Real.exp (-‖(0 : StdSpace ι)‖ ^ 2 / 4) = 1 := by simp
-  rw [h1, one_smul, id_eq]
-  ext v : 1
-  simp
-
 /-- `ℓ γ` is `ℓ ∘ h` for `h z = γ z • z`. -/
 private theorem mul_gaussian_eq_comp (ℓ : StdSpace ι →L[ℝ] ℂ) :
     (fun z ↦ ℓ z * (Real.exp (-‖z‖ ^ 2 / 4) : ℂ)) =
@@ -125,13 +114,12 @@ private theorem fderiv_modelDel_mul_gaussian_sub_zero {f : StdSpace ι → ℂ}
     (hf : DifferentiableAt ℝ f 0) :
     fderiv ℝ (fun z ↦ modelDel f 0 z * (Real.exp (-‖z‖ ^ 2 / 4) : ℂ) - f z) 0 =
       -modelDbar f 0 := by
-  have hh : DifferentiableAt ℝ (fun z : StdSpace ι ↦ Real.exp (-‖z‖ ^ 2 / 4) • z) 0 :=
-    ((contDiff_gaussian (n := 1)).smul contDiff_id).differentiable one_ne_zero 0
-  have hfun : (fun z ↦ modelDel f 0 z * (Real.exp (-‖z‖ ^ 2 / 4) : ℂ) - f z) =
-      (fun z ↦ modelDel f 0 z * (Real.exp (-‖z‖ ^ 2 / 4) : ℂ)) - f := (Pi.sub_def _ _).symm
-  rw [hfun, mul_gaussian_eq_comp, fderiv_sub ((modelDel f 0).differentiableAt.comp 0 hh) hf,
-    fderiv_comp 0 (modelDel f 0).differentiableAt hh, ContinuousLinearMap.fderiv,
-    fderiv_gaussian_smul_zero, ← modelConnection_zero_eq_fderiv, ← modelDel_add_modelDbar]
+  have hG : DifferentiableAt ℝ (fun y : StdSpace ι ↦ (Real.exp (-‖y‖ ^ 2 / 4) : ℂ)) 0 :=
+    (contDiff_ofReal_gaussian (n := 1)).differentiable one_ne_zero 0
+  rw [fderiv_fun_sub ((modelDel f 0).differentiableAt.fun_mul hG) hf,
+    ← modelConnection_zero_eq_fderiv, modelConnection_mul (modelDel f 0).differentiableAt hG,
+    ContinuousLinearMap.fderiv, ← modelConnection_zero_eq_fderiv f, ← modelDel_add_modelDbar f]
+  ext v
   simp
 
 /-- The `2`-jet norm of `ℓ γ - f` at `z` is at most `‖ℓ‖` times that of `h w = γ w • w`, plus that
@@ -215,7 +203,7 @@ theorem exists_jetNorm_basePointCorrection_le [T2Space M] [I.Boundaryless]
   have hcut := hC₁k b (A := A) (g := g) hr hr1 (fun z hz ↦ (hg2 z hz).of_le (by norm_num))
     (fun z hz j hj ↦ by
       interval_cases j
-      · simpa using norm_le_of_norm_iteratedFDeriv_two_le hg2 hg0 hdg0 hd2 hz
+      · simpa [hg0] using norm_sub_le_of_norm_iteratedFDeriv_two_le hg2 hdg0 hd2 hz
       · simpa [norm_iteratedFDeriv_one] using
           norm_fderiv_le_of_norm_iteratedFDeriv_two_le hg2 hdg0 hd2 hz) y
   rw [basePointCorrection_def]

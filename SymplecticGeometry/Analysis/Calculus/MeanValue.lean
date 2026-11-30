@@ -59,9 +59,9 @@ of holonomic approximation in [EliashbergMishachev2002], Chapter 3.
   `Convex.holderOnWith_fderiv_of_norm_iteratedFDeriv_two_le`, which gives the Hölder version
   with a constant in `ℝ≥0`.
 * `SymplecticGeometry.norm_fderiv_le_of_norm_iteratedFDeriv_two_le` and
-  `SymplecticGeometry.norm_le_of_norm_iteratedFDeriv_two_le`: on a closed ball about `c`, bounds
-  `a` on `‖Df(c)‖` and `A` on `‖D²f‖` give `‖Df‖ ≤ a + A r` on the ball, and, if `f c = 0`,
-  `‖f‖ ≤ (a + A r) r`.
+  `SymplecticGeometry.norm_sub_le_of_norm_iteratedFDeriv_two_le`: on a closed ball about `c`,
+  bounds `a` on `‖Df(c)‖` and `A` on `‖D²f‖` give `‖Df‖ ≤ a + A r` and
+  `‖f - f c‖ ≤ (a + A r) r` on the ball.
 
 ## References
 
@@ -282,22 +282,20 @@ theorem norm_fderiv_le_of_norm_iteratedFDeriv_two_le {f : E → F} {c x : E} {r 
         ((convex_closedBall c r).norm_fderiv_sub_le_of_norm_iteratedFDeriv_two_le hf hA hc hx)
     _ ≤ a + A * r := by gcongr; exact mem_closedBall_iff_norm.1 hx
 
-/-- **A bound on a map vanishing at the centre of a ball from one on its second derivative.** Let
-`f` be `C²` at each point of the closed ball of radius `r` about `c`, with `f c = 0`,
-`‖Df(c)‖ ≤ a` and `‖D²f‖ ≤ A` on the ball. Then `‖f x‖ ≤ (a + A r) r` for every `x` in the
-ball. -/
-theorem norm_le_of_norm_iteratedFDeriv_two_le {f : E → F} {c x : E} {r a A : ℝ}
-    (hf : ∀ z ∈ Metric.closedBall c r, ContDiffAt ℝ 2 f z) (hfc : f c = 0)
+/-- **A bound on the variation of a map on a ball from one on its second derivative.** Let `f` be
+`C²` at each point of the closed ball of radius `r` about `c`, with `‖Df(c)‖ ≤ a` and `‖D²f‖ ≤ A`
+on the ball. Then `‖f x - f c‖ ≤ (a + A r) r` for every `x` in the ball. -/
+theorem norm_sub_le_of_norm_iteratedFDeriv_two_le {f : E → F} {c x : E} {r a A : ℝ}
+    (hf : ∀ z ∈ Metric.closedBall c r, ContDiffAt ℝ 2 f z)
     (ha : ‖fderiv ℝ f c‖ ≤ a) (hA : ∀ z ∈ Metric.closedBall c r, ‖iteratedFDeriv ℝ 2 f z‖ ≤ A)
     (hx : x ∈ Metric.closedBall c r) :
-    ‖f x‖ ≤ (a + A * r) * r := by
+    ‖f x - f c‖ ≤ (a + A * r) * r := by
   have hc : c ∈ Metric.closedBall c r := Metric.mem_closedBall_self (dist_nonneg.trans hx)
   have hB : 0 ≤ a + A * r :=
     (norm_nonneg _).trans (norm_fderiv_le_of_norm_iteratedFDeriv_two_le hf ha hA hc)
   have hmv := (convex_closedBall c r).norm_image_sub_le_of_norm_fderiv_le
     (fun z hz ↦ (hf z hz).differentiableAt two_ne_zero)
     (fun z hz ↦ norm_fderiv_le_of_norm_iteratedFDeriv_two_le hf ha hA hz) hc hx
-  rw [hfc, sub_zero] at hmv
   exact hmv.trans (by gcongr; exact mem_closedBall_iff_norm.1 hx)
 
 end SymplecticGeometry
