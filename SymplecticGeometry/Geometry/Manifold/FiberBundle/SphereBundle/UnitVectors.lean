@@ -108,7 +108,7 @@ are on the charts `trivializationAt`, so that the atlas applies to any bundle wh
 isometric rotations, such as a bundle built from a cocycle of rotations and its pull-backs.
 Where the linear coordinate changes of `V` are locally constant, so are those of the atlas, for
 any charts, isometric or not
-(`SymplecticGeometry.Bundle.eventuallyEq_coordChange_unitVectorsAtlas`).
+(`SymplecticGeometry.Bundle.coordChangeLocallyConstant_unitVectorsAtlas`).
 
 ## Main definitions
 
@@ -143,7 +143,7 @@ any charts, isometric or not
   (`SymplecticGeometry.Bundle.hasStructureGroup_unitVectorsAtlas`).
 * `SymplecticGeometry.Bundle.hasStructureGroup_fubiniStudyForm_unitVectorsAtlas`:
   under the same condition, its coordinate changes preserve the Fubini–Study form.
-* `SymplecticGeometry.Bundle.eventuallyEq_coordChange_unitVectorsAtlas`: its coordinate changes
+* `SymplecticGeometry.Bundle.coordChangeLocallyConstant_unitVectorsAtlas`: its coordinate changes
   are locally constant where the linear ones are.
 
 ## References
@@ -783,22 +783,22 @@ theorem hasStructureGroup_fubiniStudyForm_unitVectorsAtlas
   (hasStructureGroup_rotationSubgroup_unitVectorsAtlas V hV hdet).mono
     rotationSubgroup_le_diffeomorphStabilizer_fubiniStudyForm
 
-variable {V} in
-/-- If the linear coordinate change of the trivializations `trivializationAt ℝ³ V b` and
-`trivializationAt ℝ³ V b'` is, near a point `x` of both base sets, equal to its value at `x`, then
-so is the coordinate change of their charts in `unitVectorsAtlas V`, as a map of the Riemann
-sphere. -/
-theorem eventuallyEq_coordChange_unitVectorsAtlas {b b' x : B}
-    (hx : x ∈ (trivializationAt (EuclideanSpace ℝ (Fin 3)) V b).baseSet)
-    (hx' : x ∈ (trivializationAt (EuclideanSpace ℝ (Fin 3)) V b').baseSet)
-    (hL : (fun y ↦ (trivializationAt (EuclideanSpace ℝ (Fin 3)) V b).coordChangeL ℝ
-        (trivializationAt (EuclideanSpace ℝ (Fin 3)) V b') y) =ᶠ[𝓝 x]
-      fun _ ↦ (trivializationAt (EuclideanSpace ℝ (Fin 3)) V b).coordChangeL ℝ
-        (trivializationAt (EuclideanSpace ℝ (Fin 3)) V b') x) :
-    (fun y ↦ ((unitVectorsAtlas V).trivAt b).coordChange ((unitVectorsAtlas V).trivAt b') y)
-      =ᶠ[𝓝 x]
-        fun _ ↦ ((unitVectorsAtlas V).trivAt b).coordChange ((unitVectorsAtlas V).trivAt b') x := by
-  filter_upwards [hL, (trivializationAt (EuclideanSpace ℝ (Fin 3)) V b).open_baseSet.mem_nhds hx,
+/-- If the linear coordinate changes of the trivializations `trivializationAt ℝ³ V b` are locally
+constant in the base point, then so are the coordinate changes of `unitVectorsAtlas V`, as maps of
+the Riemann sphere. The trivializations need not be isometries on the fibres. -/
+theorem coordChangeLocallyConstant_unitVectorsAtlas
+    (hL : ∀ b b' x, x ∈ (trivializationAt (EuclideanSpace ℝ (Fin 3)) V b).baseSet →
+      x ∈ (trivializationAt (EuclideanSpace ℝ (Fin 3)) V b').baseSet →
+        (fun y ↦ (trivializationAt (EuclideanSpace ℝ (Fin 3)) V b).coordChangeL ℝ
+          (trivializationAt (EuclideanSpace ℝ (Fin 3)) V b') y) =ᶠ[𝓝 x]
+        fun _ ↦ (trivializationAt (EuclideanSpace ℝ (Fin 3)) V b).coordChangeL ℝ
+          (trivializationAt (EuclideanSpace ℝ (Fin 3)) V b') x) :
+    (unitVectorsAtlas V).CoordChangeLocallyConstant := by
+  rw [MapFiber.Atlas.coordChangeLocallyConstant_iff]
+  intro b b' x hx hx'
+  rw [unitVectorsAtlas_trivAt_baseSet] at hx hx'
+  filter_upwards [hL b b' x hx hx',
+    (trivializationAt (EuclideanSpace ℝ (Fin 3)) V b).open_baseSet.mem_nhds hx,
     (trivializationAt (EuclideanSpace ℝ (Fin 3)) V b').open_baseSet.mem_nhds hx']
     with y hy hyb hyb'
   refine funext fun z ↦ roundSphereDiffeomorph.injective (Subtype.ext ?_)
