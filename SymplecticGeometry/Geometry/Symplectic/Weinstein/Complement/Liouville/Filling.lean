@@ -7,10 +7,11 @@ module
 
 public import SymplecticGeometry.Geometry.Symplectic.Weinstein.Complement.Liouville.Correction
 public import TauCeti.Geometry.Manifold.RegularValue
+public import SymplecticGeometry.Geometry.Symplectic.Liouville.Sublevel
 import SymplecticGeometry.Geometry.Symplectic.Fibration.DiscBundle.Descent
 
 /-!
-# The height function outside a thin tube around the zero set
+# The region outside a thin tube around the zero set
 
 In the setting of Giroux's Lemma 7
 (`SymplecticGeometry.PowerBundle.exists_zeroSetPrimitive_sub_mfderiv_eq_spherePrimitive`), let
@@ -36,11 +37,20 @@ slice `r = ε`. There, in the area coordinate
 which is positive since `π k ε² < 1` on `polarQuotientOpens` and `k > 0`. In particular `dF` does
 not vanish on the level, and `c` is a regular value of `F`.
 
+For any smooth `F` on `nonzeroOpens hs` and regular value `c` with `dF(X') > 0` along `{F = c}`,
+the sublevel `{F ≤ c}` is then a strong filling: the restriction of `σ` is closed, being `dλ_s`
+(`isSymplectic_mpullback_nonzeroOpens`), and `X'` is a Liouville field of it
+(`PowerBundle.isLiouvilleVectorField_correctedLiouvilleField`), so
+`isStrongFilling_scalarRegularSublevel` applies. The theorem is stated for every such `F`, since
+the function above is only given by an existential.
+
 ## Main results
 
 * `SymplecticGeometry.PowerBundle.exists_isRegularValue_mvfderiv_correctedLiouvilleField_pos`:
   the function `F`, its values on the tube, where it is positive, its sublevels and levels at
   `a - ε²`, the positivity of `dF(X')` along the levels, and their regularity.
+* `SymplecticGeometry.PowerBundle.isStrongFilling_correctedLiouvilleField_scalarRegularSublevel`:
+  such a regular sublevel, with the restriction of `σ` and the field `X'`, is a strong filling.
 
 ## References
 
@@ -230,6 +240,43 @@ theorem exists_isRegularValue_mvfderiv_correctedLiouvilleField_pos [CompactSpace
     exact key _ hdt
   exact ⟨fun x ↦ hsub ε hε hε4 x, fun x ↦ hlevel ε hε hε4 x, hderiv, isRegularValue_iff.2 fun x hx ↦
     isRegularPoint_iff_mvfderiv_ne_zero.2 fun h0' ↦ (hderiv x hx).ne' (by simp [h0'])⟩
+
+/-! ### The region outside a thin tube is a strong filling -/
+
+/-- **The region outside a thin tube is a strong filling.** Let `α` be a connection form with
+curvature `-(2π) σ`, `k ≠ 0`, `s` a smooth section of `PowerBundle P k`, `σ` nondegenerate on the
+open set `nonzeroOpens hs` where `s` does not vanish, `h` smooth there, and
+`X' = correctedLiouvilleField` the Liouville field of `λ' = zeroSetPrimitive α k hα hs - dh` on
+`nonzeroOpens hs`. On a boundaryless `M` of dimension `n + 1`, let `c` be a regular value of a
+smooth function `F` on `nonzeroOpens hs` with `dF(X') > 0` along the level `{F = c}`. Then the
+sublevel `{F ≤ c}`, with Tau Ceti's atlas `scalarRegularSublevelChartedSpace`, the pull-back of
+the restriction of `σ` and the pull-back of `X'`, is a strong filling whose field is Liouville
+everywhere.
+
+For the function `F` of `exists_isRegularValue_mvfderiv_correctedLiouvilleField_pos` and
+`c = (r₁ / 4)² - ε²`, this sublevel is the set of points outside the open tube of radius `ε`. -/
+theorem isStrongFilling_correctedLiouvilleField_scalarRegularSublevel [I.Boundaryless] {n : ℕ}
+    (hn : Module.finrank ℝ E = n + 1) (hk : k ≠ 0) (hα : IsCircleConnectionForm α)
+    (hασ : hα.curvature = -(2 * π) • σ)
+    (hs : ContMDiff I (I.prod 𝓘(ℝ, PowerModel k)) ∞
+      fun x ↦ TotalSpace.mk' (PowerModel k) x (s x))
+    (hσ : SmoothTwoForm.IsNondegenerate
+      (SmoothForm.mpullback (Subtype.val : nonzeroOpens hs → M) contMDiff_subtypeVal σ))
+    {h : M → ℝ} (hh : ContMDiffOn I 𝓘(ℝ) ∞ h (nonzeroOpens hs))
+    {F : nonzeroOpens hs → ℝ} (hF : ContMDiff I 𝓘(ℝ) ∞ F) {c : ℝ}
+    (hc : IsRegularValue I 𝓘(ℝ) F c)
+    (hXF : ∀ x, F x = c → 0 < mvfderiv I F x (correctedLiouvilleField k α hα hs hσ hh x)) :
+    letI := scalarRegularSublevelChartedSpace (hF.of_le (by simp)) hc hn
+    haveI := isManifold_scalarRegularSublevel hc hn (by simp) hF
+    IsStrongFilling
+      (SmoothForm.mpullback Subtype.val
+        (contMDiff_subtypeVal_scalarRegularSublevel hc hn (by simp) hF)
+        (SmoothForm.mpullback (Subtype.val : nonzeroOpens hs → M) contMDiff_subtypeVal σ))
+      univ (VectorField.mpullback (𝓡∂ (n + 1)) I Subtype.val
+        (correctedLiouvilleField k α hα hs hσ hh)) :=
+  isStrongFilling_scalarRegularSublevel hn (isSymplectic_mpullback_nonzeroOpens α hα hασ hk hs hσ)
+    (correctedLiouvilleField k α hα hs hσ hh).contMDiff
+    (isLiouvilleVectorField_correctedLiouvilleField hk hα hασ hs hσ hh) hF hc hXF
 
 end PowerBundle
 
