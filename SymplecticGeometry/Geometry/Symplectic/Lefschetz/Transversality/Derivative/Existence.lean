@@ -385,8 +385,7 @@ theorem exists_forall_le_quotientDelCutQuantity_sub_snd [CompactSpace M] [T2Spac
     D.exists_correction_quotientDel_of_separated hg hJ hα hρ₀ hε (max B₀ B₀' + 1)
   obtain ⟨C₀, hcol⟩ := D.exists_eventually_forall_le_of_coloring hg hρ₀ hr₁
   obtain ⟨p, -, δ₀, hδ₀, C₁, C₂, c₂, hc₂, H⟩ := Hcorr C₀ m
-  obtain ⟨K, Hsum⟩ :=
-    D.exists_jetNorm_sum_quadraticPeakSection_le_of_coloring hg hJ hα hρ₀ C₀ m 3
+  obtain ⟨K, c, -, Hsum⟩ := D.exists_jetNorm_sum_quadraticPeakSection_le hg hJ hα hρ₀ C₀ m 3
   obtain ⟨R, hR, b, δ, hb, hb0, hbanti, hδ, hold, hnew⟩ := exists_coloring_iteration_constants p m
     (max C₁ K) C₂ (lt_min hδ₀ (lt_min one_pos hlam)) hc₂ C₀
   have hb0' : b 0 ≤ 1 / 2 ∧ b 0 ≤ lam / 2 := by
@@ -423,8 +422,10 @@ theorem exists_forall_le_quotientDelCutQuantity_sub_snd [CompactSpace M] [T2Spac
           D.jetNorm k 3 (∑ x ∈ U, D.quadraticPeakSection k x (w x)) y ≤ b 0 ∧
             D.dbarJetNorm k 3 (∑ x ∈ U, D.quadraticPeakSection k x (w x)) y ≤
               b 0 * (k : ℝ) ^ (-1 / 2 : ℝ) := by
-        obtain ⟨h1, h2⟩ := hsumk y U (card_filter_rescaledDist_le_of_subset hU (hcount y)) col δ w
-          (fun j _ ↦ (hδ j).1.le) hw
+        have h0 : ∀ j ∈ Finset.range N, 0 ≤ δ j := fun j _ ↦ (hδ j).1.le
+        obtain ⟨h1, h2, -⟩ := hsumk y U (card_filter_rescaledDist_le_of_subset hU (hcount y))
+          (∑ j ∈ Finset.range N, δ j) w (Finset.sum_nonneg h0) fun x hx ↦ (hw x hx).trans
+            (Finset.single_le_sum h0 (Finset.mem_range.2 (col x).isLt))
         have htel : K * ∑ j ∈ Finset.range N, δ j ≤ b 0 := by
           rw [Finset.mul_sum]
           refine (Finset.sum_le_sum fun j _ ↦ hold' j K (le_max_right _ _)).trans ?_

@@ -87,10 +87,6 @@ of its jet norms and `∂̄` jet norms in the rescaled distance, with a factor `
   the lemmas of `CentreSum.lean` for any family of sections with Gaussian bounds at each centre,
   such as `RescaledUnitaryCharts.exists_jetNorm_sum_le_of_forall_jetNorm_le`, to the bounds at
   one centre above.
-* `RescaledUnitaryCharts.exists_jetNorm_sum_quadraticPeakSection_le_of_coloring`: for a colouring
-  `col : M → Fin N` of the centres and coefficients of norm at most `δ j` on colour `j`, the sum
-  has jet norms at most `C * ∑ j < N, δ j`, by regrouping it by colours and bounding each colour
-  class with `exists_jetNorm_sum_quadraticPeakSection_le`.
 * `RescaledUnitaryCharts.isAsymptoticallyHolomorphic_sum_quadraticPeakSection`: with coefficients
   of bounded norm, such sums form an asymptotically holomorphic sequence, by
   `RescaledUnitaryCharts.isAsymptoticallyHolomorphic_sum_of_forall_jetNorm_le`.
@@ -638,47 +634,6 @@ theorem exists_jetNorm_sum_quadraticPeakSection_le_of_subset [T2Space M] [I.Boun
     (D.exists_jetNorm_quadraticPeakSection_le hg hJ hα hρ₀ r)
     (D.exists_dbarJetNorm_quadraticPeakSection_le hg hJ hα hρ₀ r)
     (D.eventually_contDiffAt_reading_and_dbarReading_quadraticPeakSection hρ₀) C₀ m
-
-/-- **Sums of quadratic peak sections with coefficients bounded by colour.** Under the
-hypotheses of `SymplecticGeometry.RescaledUnitaryCharts.exists_jetNorm_peakSection_le`, for every
-counting constant `C₀`, exponent `m` and order `r` there is `C` such that for large `k` the
-following holds. Let `y` be a point, `S` a finite set of centres with at most `C₀ * (1 + ρ) ^ m`
-of them at rescaled distance at most `ρ` from `y` for every `ρ ≥ 0`, `col : M → Fin N` a
-colouring, `δ j ≥ 0` for `j < N`, and `w x` coefficients of norm at most `δ (col x)` on `S`.
-Then for `t = ∑ x ∈ S, quadraticPeakSection k x (w x)`, the `r`-jet norm of `t` at `y` is at
-most `C * ∑ j < N, δ j`, and that of `∂̄ t` is at most `C * (∑ j < N, δ j) * k ^ (-1 / 2)`. -/
-theorem exists_jetNorm_sum_quadraticPeakSection_le_of_coloring [T2Space M] [I.Boundaryless]
-    (hg : ∀ (x : M) (u w : TangentSpace I x), inner ℝ u w = σ.eval₂ x u (J x w))
-    (hJ : σ.Compatible J) (hα : IsCircleConnectionForm α) (hρ₀ : 0 < ρ₀) (C₀ : ℝ) (m r : ℕ) :
-    ∃ C : ℝ, ∀ᶠ k : ℕ in Filter.atTop, ∀ (y : M) (S : Finset M),
-      (∀ ρ : ℝ, 0 ≤ ρ → ((S.filter fun x ↦ rescaledDist I k x y ≤ ρ).card : ℝ) ≤
-        C₀ * (1 + ρ) ^ m) →
-      ∀ {N : ℕ} (col : M → Fin N) (δ : ℕ → ℝ) (w : M → EuclideanSpace ℂ (ι ⊕ Sym2 ι)),
-        (∀ j < N, 0 ≤ δ j) → (∀ x ∈ S, ‖w x‖ ≤ δ (col x)) →
-        D.jetNorm k r (∑ x ∈ S, D.quadraticPeakSection k x (w x)) y ≤
-            C * ∑ j ∈ Finset.range N, δ j ∧
-          D.dbarJetNorm k r (∑ x ∈ S, D.quadraticPeakSection k x (w x)) y ≤
-            C * (∑ j ∈ Finset.range N, δ j) * (k : ℝ) ^ (-1 / 2 : ℝ) := by
-  classical
-  obtain ⟨C, c, -, Hsum⟩ := D.exists_jetNorm_sum_quadraticPeakSection_le hg hJ hα hρ₀ C₀ m r
-  refine ⟨C, ?_⟩
-  filter_upwards [Hsum,
-    D.eventually_contDiffAt_reading_and_dbarReading_sum_quadraticPeakSection hρ₀]
-    with k hsumk hsmk y S hcount N col δ w hδ hw
-  -- Regroup the sum by colours; colour `j` has coefficients of norm at most `δ j`.
-  rw [← Finset.sum_fiberwise_of_maps_to (g := fun x ↦ (col x : ℕ)) (t := Finset.range N)
-    fun x _ ↦ Finset.mem_range.2 (col x).isLt]
-  simp only [Finset.mul_sum, Finset.sum_mul]
-  have hj (j : ℕ) (hj : j ∈ Finset.range N) :=
-    hsumk y _ (card_filter_rescaledDist_le_of_subset
-      (Finset.filter_subset (fun x ↦ (col x : ℕ) = j) S) hcount) (δ j) w
-      (hδ j (Finset.mem_range.1 hj)) fun x hx ↦ by
-        obtain ⟨hxS, hxj⟩ := Finset.mem_filter.1 hx
-        simpa only [hxj] using hw x hxS
-  exact ⟨(D.jetNorm_sum_le_of_contDiffAt_infty fun j _ ↦ (hsmk _ w y).1).trans
-      (Finset.sum_le_sum fun j hj' ↦ (hj j hj').1),
-    (D.dbarJetNorm_sum_le_of_contDiffAt_infty fun j _ ↦ hsmk _ w y).trans
-      (Finset.sum_le_sum fun j hj' ↦ (hj j hj').2.1)⟩
 
 /-- **Sums of quadratic peak sections are asymptotically holomorphic.** Let `M` be Hausdorff and
 boundaryless, with a metric whose inner product is `⟪u, w⟫ = σ(u, J w)`. For finite sets `S k`
