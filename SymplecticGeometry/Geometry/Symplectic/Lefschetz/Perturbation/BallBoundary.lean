@@ -24,6 +24,9 @@ pencil quotients at `(D.chart k x).symm z`, for any almost complex structure.
 
 ## Main results
 
+* `SymplecticGeometry.RescaledUnitaryCharts.apply_chart_symm_eq_of_le_norm`: two pairs that
+  agree off the image of the ball of radius `r` agree at `(D.chart k x).symm w` for
+  `r ≤ ‖w‖ < ρ₀ * √k`.
 * `SymplecticGeometry.RescaledUnitaryCharts.fderiv_quotientReading_eq_of_le_norm`: the
   derivatives at `z` of the readings of the two pencil quotients agree.
 * `SymplecticGeometry.RescaledUnitaryCharts.dbarFunction_pencilQuotient_eq_of_le_norm` and
@@ -71,7 +74,7 @@ variable {k : ℕ} {x : M} {r : ℝ} {s s' : Π y, PowerBundle P k y × PowerBun
 /-- If two pairs agree off the image of the ball of radius `r` in the chart at `x`, their values
 agree at `(D.chart k x).symm w` for every `w` of the ball of radius `ρ₀ * √k` outside the ball of
 radius `r`. -/
-private theorem apply_chart_symm_eq_of_le_norm (hk : k₀ ≤ k)
+theorem apply_chart_symm_eq_of_le_norm (hk : k₀ ≤ k)
     (hs : ∀ y ∉ (D.chart k x).symm '' ball 0 r, s' y = s y) {w : StdSpace ι}
     (hrw : r ≤ ‖w‖) (hw : ‖w‖ < ρ₀ * √k) :
     s' ((D.chart k x).symm w) = s ((D.chart k x).symm w) := by
