@@ -23,6 +23,7 @@ import SymplecticGeometry.Geometry.Manifold.FiberBundle.Principal.CurvatureInteg
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.ChernNumber.ChernWeil
 import SymplecticGeometry.Geometry.Symplectic.Manifold.LiouvilleMeasure
 import TauCeti.Geometry.Manifold.DifferentialForm.Integration.RiemannSphere
+import SymplecticGeometry.Topology.VectorBundle.OrthonormalFrame
 
 /-!
 # The coefficients of a degree-two class on the ruled surface, and the normalized Weinstein form
@@ -568,9 +569,6 @@ theorem exists_isOrientedCompatible_of_lt_of_pos {μm μp : ℝ} (hm : 0 < μm) 
       field_simp
     rw [heq, Submodule.coe_smul]
     exact hη.smul hpos
-  have (b : S) : Nonempty (Fiber ℂ ℂ (clutchingLineBundle (fun _ : Unit ↦ ruledSurfaceDisc S)
-      (fun _ ↦ 1) Subsingleton.pairwise).Fiber ℂ b) :=
-    ⟨(FiberBundle.homeomorphAt Circle _ b).symm 1⟩
   have hτ : (ruledSurfaceAtlas S).IsOrientedCompatible (isContMDiff_ruledSurfaceAtlas S) S.o
       (complexCurveOrientation ℂ (OnePoint ℂ)) ψ.val := by
     have := hα.isOrientedCompatible_smul_associatedForm_add

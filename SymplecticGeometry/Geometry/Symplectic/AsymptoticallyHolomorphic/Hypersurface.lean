@@ -20,6 +20,7 @@ import SymplecticGeometry.Geometry.Symplectic.Manifold.LiouvilleMeasure
 import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.LineBundle
 import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.GlobalTransversality
 import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.RescaledChart.Unitary
+import SymplecticGeometry.Topology.VectorBundle.OrthonormalFrame
 
 /-!
 # Symplectic hypersurfaces as zero sets of sections
@@ -360,7 +361,6 @@ theorem eventually_exists_symplecticSubmanifoldEmbedding_of_isConnectionCurvatur
     instIsContinuousRiemannianBundle g.toContinuousRiemannianMetric
   have : ContMDiffFiberBundle ∞ Circle (Fiber ℂ F V ℂ) I (𝓡 1) :=
     Bundle.contMDiffFiberBundle_circleFiber
-  have (x : M) : Nonempty (Fiber ℂ F V ℂ x) := ⟨(FiberBundle.homeomorphAt Circle _ x).symm 1⟩
   obtain ⟨α, hα, hασ⟩ :=
     (isCircleConnectionCurvature_def _ _).1 ((g.isConnectionCurvature_def hI _).1 hcurv)
   filter_upwards [eventually_exists_symplecticSubmanifoldEmbedding hn hE' hσ hα hασ] with k hk
