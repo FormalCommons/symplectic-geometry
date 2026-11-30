@@ -11,6 +11,7 @@ import SymplecticGeometry.Geometry.Manifold.Diffeomorph.RestrictScalars
 import TauCeti.Geometry.Manifold.MFDeriv.RestrictScalars
 import TauCeti.Geometry.Manifold.Morse.ScalarComposition
 import TauCeti.Geometry.Manifold.RegularValue.Open
+import TauCeti.Geometry.Manifold.LocalDiffeomorph.OpenSubset
 
 /-!
 # The critical set of a map between manifolds
@@ -31,6 +32,8 @@ Tau Ceti's own `criticalPoints` is the corresponding notion for real-valued func
 * `TauCeti.IsRegularValue.of_eqOn_compl`: changing a map on a closed set keeps a regular value
   that the new map does not take there, since regularity depends only on the germ
   (`TauCeti.IsRegularPoint.congr_of_eventuallyEq`).
+* `SymplecticGeometry.criticalSet_restrict_opens`: restricting a map to an open subset of its
+  source restricts its critical set to that subset.
 * `SymplecticGeometry.isClosed_criticalSet`: the critical set of a `C¹` map into a
   finite-dimensional manifold is closed, by Tau Ceti's `TauCeti.isOpen_setOf_isRegularPoint`.
 * `Diffeomorph.comp_isRegularPoint_iff`, `Diffeomorph.comp_isRegularValue_iff` and
@@ -113,6 +116,14 @@ theorem isClosed_criticalSet [CompleteSpace 𝕜] [FiniteDimensional 𝕜 E'] [I
     IsClosed (criticalSet I I' f) := by
   rw [← isOpen_compl_iff, compl_criticalSet]
   exact isOpen_setOf_isRegularPoint hf hn
+
+/-- The critical set of the restriction of `f` to an open subset `U` of its source is the trace on
+`U` of the critical set of `f`, since the inclusion of `U` is a local diffeomorphism. -/
+theorem criticalSet_restrict_opens (U : TopologicalSpace.Opens M) (f : M → N) :
+    criticalSet I I' (fun x : U ↦ f x) = Subtype.val ⁻¹' criticalSet I I' f := by
+  ext x
+  simp only [mem_criticalSet_iff, Set.mem_preimage]
+  exact not_congr ((isLocalDiffeomorph_subtype_val (n := 1) x).isRegularPoint_comp_iff one_ne_zero)
 
 /-- Postcomposing a map with a `C^n` diffeomorphism (`n ≠ 0`) preserves regular points. -/
 theorem _root_.Diffeomorph.comp_isRegularPoint_iff {n : WithTop ℕ∞}

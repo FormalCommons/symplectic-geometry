@@ -56,6 +56,10 @@ A `C^n` vector field on `U` restricts to a `C^n` vector field on every smaller o
 (`TauCeti.Manifold.contMDiff_tangentBundle_comp_inclusion`), and a field on `M` that agrees with
 it on `U` is `C^n` at each point of `U` (`TauCeti.Manifold.contMDiffAt_tangentBundle_of_forall_eq`).
 
+Restricting a map to an open subset of its source keeps the kernel of its differential at each
+point of the subset (`TauCeti.Manifold.ker_mfderiv_comp_subtype_val`), by Tau Ceti's
+`TauCeti.Manifold.mfderiv_comp_subtype_val_apply`.
+
 The proof of `TauCeti.Manifold.contMDiffOn_tangentSpaceOpenEquiv_dite` adapts that of
 `TauCeti.IsContactDistributionFamily.contMDiff_distributionGrayVectorField`, in Tau Ceti's file
 `TauCeti/Geometry/Contact/Gray/Distribution.lean`. Both proofs read the open subset of the
@@ -217,6 +221,22 @@ theorem contMDiffAt_tangentBundle_of_forall_eq {n : ℕ∞ω} {U : Opens M}
   exact congrArg _ (hYX y y.property)
 
 end Inclusion
+
+section Kernel
+
+variable {𝕜 E H M E' H' N : Type*} [NontriviallyNormedField 𝕜] [NormedAddCommGroup E]
+  [NormedSpace 𝕜 E] [TopologicalSpace H] {I : ModelWithCorners 𝕜 E H} [TopologicalSpace M]
+  [ChartedSpace H M] [NormedAddCommGroup E'] [NormedSpace 𝕜 E'] [TopologicalSpace H']
+  {I' : ModelWithCorners 𝕜 E' H'} [TopologicalSpace N] [ChartedSpace H' N]
+
+/-- Restricting a map `f` to an open subset `U` of its source does not change the kernel of its
+differential at a point of `U`: the tangent spaces of `U` and `M` at that point are the same. -/
+theorem ker_mfderiv_comp_subtype_val {U : Opens M} {f : M → N} (x : U) :
+    (mfderiv I I' (f ∘ (Subtype.val : U → M)) x).ker = (mfderiv I I' f x).ker :=
+  Submodule.ext fun v ↦ LinearMap.mem_ker.trans <|
+    (Iff.of_eq (congrArg (· = 0) (mfderiv_comp_subtype_val_apply v))).trans LinearMap.mem_ker.symm
+
+end Kernel
 
 end TauCeti.Manifold
 
