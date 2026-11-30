@@ -92,8 +92,11 @@ theorem deriv_smoothedMin_sqrt_sq_sub_div_eight_cylinderCurve_nonneg (hu : u < 0
   have hq := differentiableAt_cylinderCurve_right w_Q (c := c) (V := V) (u := u) (hQd R)
     (P := fun u R ↦ P (R - R_p u) + S (R - R_s u))
     (((hPd.comp (differentiable_id.sub_const _)).add (hSd.comp (differentiable_id.sub_const _))) R)
+  have hPm : Monotone fun R ↦ P (R - R_p u) + S (R - R_s u) := by
+    simpa only [cylinderProfile_def] using
+      monotone_cylinderProfile (R_p := R_p) (R_s := R_s) hP hS u
   exact deriv_smoothedMin_sqrt_sq_sub_div_eight_nonneg hu hR hq
-    (monotone_cylinderCurve w_Q c V u hQ (monotone_cylinderProfile hP hS _ _)).deriv_nonneg
+    (monotone_cylinderCurve w_Q c V u hQ hPm).deriv_nonneg
 
 /-- **The leaves decrease in `u`.** Let `P` and `S` be differentiable and nondecreasing, let
 `R_p` and `R_s` be nondecreasing and differentiable at `u < 0`, and let `c' u < 0`, with `V`
@@ -107,9 +110,11 @@ theorem deriv_smoothedMin_sqrt_sq_sub_div_eight_cylinderCurve_neg (hu : u < 0) (
     (hV' : |deriv V u| ≤ -deriv c u / 2) :
     deriv (fun u ↦ smoothedMin w (√(R ^ 2 - u) / 8)
       (cylinderCurve w_Q c V Q (fun u R ↦ P (R - R_p u) + S (R - R_s u)) u R)) u < 0 := by
+  have hPu := differentiableAt_cylinderProfile (R := R) (hPd _) (hSd _) hRpd hRsd
+  have hP' := (antitone_cylinderProfile hP hS hRp hRs R).deriv_nonpos (x := u)
+  simp only [cylinderProfile_def] at hPu hP'
   exact deriv_smoothedMin_sqrt_sub_div_eight_neg (by nlinarith)
-    (deriv_cylinderCurve_neg w_Q hV (differentiableAt_cylinderProfile (hPd _) (hSd _) hRpd hRsd)
-      (antitone_cylinderProfile hP hS hRp hRs R).deriv_nonpos hc' hV')
+    (deriv_cylinderCurve_neg w_Q hV hPu hP' hc' hV')
 
 /-! ### The curve is `c u + Q` -/
 

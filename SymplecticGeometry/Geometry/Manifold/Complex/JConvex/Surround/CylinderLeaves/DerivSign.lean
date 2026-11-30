@@ -75,11 +75,15 @@ theorem deriv_smoothedMin_max_leafOverR_nonneg (hδ : δ ≤ rₐ) (hη : 0 ≤ 
     0 ≤ deriv (fun R ↦ smoothedMin w (max δ (leafOverR ψ δ rₐ u₃' u R))
       (cylinderCurve w_Q c V Q (fun u R ↦ P (R - R_p u) + S (R - R_s u)) u R)) R := by
   have hq := contDiff_cylinderCurve (n := 1) (P := fun u R ↦ P (R - R_p u) + S (R - R_s u)) w_Q
-    hcd hVd hQd (contDiff_cylinderProfile hPd hSd hRpd hRsd)
+    hcd hVd hQd (by simpa only [cylinderProfile_def] using
+      contDiff_cylinderProfile (n := (1 : ℕ∞)) hPd hSd hRpd hRsd)
   obtain ⟨U₁, U₂, hU₁, -, hU₁q, hU₂, hcover⟩ := exists_isOpen_smoothedMin_max_leafOverR_cover
     one_ne_zero hδ hη hw_Q hw_Qw hwδ hP hS hPa hc hV hRs hq.continuous hconv htop hs hRa
+  have hPm : Monotone fun R ↦ P (R - R_p u) + S (R - R_s u) := by
+    simpa only [cylinderProfile_def] using
+      monotone_cylinderProfile (R_p := R_p) (R_s := R_s) hP hSm u
   have hmono := monotone_cylinderCurve (P := fun u R ↦ P (R - R_p u) + S (R - R_s u)) w_Q c V u
-    hQ (monotone_cylinderProfile hP hSm _ _)
+    hQ hPm
   rcases @hcover (u, R) ⟨hu, mem_univ R⟩ with h | h
   · -- Near `(u, R)` the leaf is the curve.
     rw [EventuallyEq.deriv_eq ((((Continuous.prodMk_right u).tendsto R).eventually
@@ -97,7 +101,7 @@ theorem deriv_smoothedMin_max_leafOverR_nonneg (hδ : δ ≤ rₐ) (hη : 0 ≤ 
       (hq.differentiable one_ne_zero).differentiableAt.comp (ψ u r)
         ((differentiableAt_const u).prodMk differentiableAt_id)
     have hg := deriv_max_leafOverR_pos hδ hconv' hr' hsr
-    exact deriv_smoothedMin_cylinderCurve_nonneg hQ (monotone_cylinderProfile hP hSm _ _) hqR
+    exact deriv_smoothedMin_cylinderCurve_nonneg hQ hPm hqR
       (differentiableAt_of_deriv_ne_zero hg.ne') hg.le
 
 /-- **The cylinder leaves past `u₀ + η` decrease in `u`.** Let the constants and the leaves `ψ`
@@ -128,7 +132,8 @@ theorem deriv_smoothedMin_max_leafOverR_left_neg (hδ : δ ≤ rₐ) (hη : 0 �
     deriv (fun u' ↦ smoothedMin w (max δ (leafOverR ψ δ rₐ u₃' u' R))
       (cylinderCurve w_Q c V Q (fun u R ↦ P (R - R_p u) + S (R - R_s u)) u' R)) u < 0 := by
   have hq := contDiff_cylinderCurve (n := 1) (P := fun u R ↦ P (R - R_p u) + S (R - R_s u)) w_Q
-    hcd hVd hQd (contDiff_cylinderProfile hPd hSd hRpd hRsd)
+    hcd hVd hQd (by simpa only [cylinderProfile_def] using
+      contDiff_cylinderProfile (n := (1 : ℕ∞)) hPd hSd hRpd hRsd)
   obtain ⟨U₁, U₂, hU₁, -, hU₁q, hU₂, hcover⟩ := exists_isOpen_smoothedMin_max_leafOverR_cover
     one_ne_zero hδ hη hw_Q hw_Qw hwδ hP hS hPa hc hV hRs hq.continuous hconv htop hs hRa
   have hVu := (hVd.differentiable one_ne_zero).differentiableAt (x := u)
@@ -137,6 +142,7 @@ theorem deriv_smoothedMin_max_leafOverR_left_neg (hδ : δ ≤ rₐ) (hη : 0 �
     (hPd.differentiable one_ne_zero _) (hSd.differentiable one_ne_zero _)
     (hRpd.differentiable one_ne_zero _) (hRsd.differentiable one_ne_zero _)
   have hP' := (antitone_cylinderProfile hP hSm hRpm hRsm R).deriv_nonpos (x := u)
+  simp only [cylinderProfile_def] at hPu hP'
   rcases @hcover (u, R) ⟨hu, mem_univ R⟩ with h | h
   · -- Near `(u, R)` the leaf is the curve.
     rw [EventuallyEq.deriv_eq ((((Continuous.prodMk_left R).tendsto u).eventually
