@@ -50,7 +50,8 @@ and the `1`-jet norm bounds the rescaled `(1,0)`-part of each component
 `SymplecticGeometry.RescaledUnitaryCharts.abs_pairTransversalityQuantity_add_sub_le_jetNorm`
 follows the proof of
 `SymplecticGeometry.RescaledUnitaryCharts.abs_transversalityQuantity_add_sub_le_jetNorm` for
-pairs.
+pairs. Subtracting such a pair does the same
+(`SymplecticGeometry.IsUniformlyTransversePair.sub_of_jetNorm_le`).
 
 Read in a rescaled chart, the `(1,0)`-part of a pair is compared with the pair of model `∂`s
 `SymplecticGeometry.modelDel` of the readings of its components
@@ -447,6 +448,44 @@ theorem IsUniformlyTransversePair.add_of_jetNorm_le [FiniteDimensional ℝ E]
     (hsk.1 x) (hsk.2 x) (htk.1 x) (htk.2 x) (htrk x).1 (htrk x).2
   rw [Pi.add_apply]
   linarith [(abs_le.1 h).1, hk x, max_le (hεk x).1 (hεk x).2]
+
+/-- **Subtracting a small pair keeps uniform transversality.** Under the hypotheses of
+`SymplecticGeometry.IsUniformlyTransversePair.add_of_jetNorm_le`, `s - t` is uniformly transverse
+with constant `η - ε`. -/
+theorem IsUniformlyTransversePair.sub_of_jetNorm_le [FiniteDimensional ℝ E]
+    {σ : SmoothTwoForm I M} {ι : Type*} [Fintype ι]
+    {k₀ : ℕ} {ρ₀ : ℝ} (D : RescaledUnitaryCharts P σ J α ι k₀ ρ₀)
+    (hg : ∀ (y : M) (v w : TangentSpace I y), inner ℝ v w = σ.eval₂ y v (J y w))
+    (hα : IsCircleConnectionForm α) (hρ₀ : 0 < ρ₀) {η ε : ℝ}
+    {s t : ∀ k : ℕ, Π y, PowerBundle P k y × PowerBundle P k y}
+    (hs : IsUniformlyTransversePair J α η s)
+    (hsd : ∀ᶠ k : ℕ in Filter.atTop,
+      MDifferentiable I (I.prod 𝓘(ℝ, PowerModel k))
+          (fun y ↦ TotalSpace.mk' (PowerModel k) y (s k y).1) ∧
+        MDifferentiable I (I.prod 𝓘(ℝ, PowerModel k))
+          (fun y ↦ TotalSpace.mk' (PowerModel k) y (s k y).2))
+    (htd : ∀ᶠ k : ℕ in Filter.atTop,
+      MDifferentiable I (I.prod 𝓘(ℝ, PowerModel k))
+          (fun y ↦ TotalSpace.mk' (PowerModel k) y (t k y).1) ∧
+        MDifferentiable I (I.prod 𝓘(ℝ, PowerModel k))
+          (fun y ↦ TotalSpace.mk' (PowerModel k) y (t k y).2))
+    (htr : ∀ᶠ k : ℕ in Filter.atTop, ∀ x : M,
+      DifferentiableAt ℝ (D.reading k x fun y ↦ (t k y).1) 0 ∧
+        DifferentiableAt ℝ (D.reading k x fun y ↦ (t k y).2) 0)
+    (hε : ∀ᶠ k : ℕ in Filter.atTop, ∀ x : M,
+      D.jetNorm k 1 (fun y ↦ (t k y).1) x ≤ ε ∧ D.jetNorm k 1 (fun y ↦ (t k y).2) x ≤ ε) :
+    IsUniformlyTransversePair J α (η - ε) (s - t) := by
+  have h₁ (k : ℕ) : (fun y ↦ ((-t) k y).1) = -fun y ↦ (t k y).1 := funext fun y ↦ by simp
+  have h₂ (k : ℕ) : (fun y ↦ ((-t) k y).2) = -fun y ↦ (t k y).2 := funext fun y ↦ by simp
+  rw [sub_eq_add_neg s t]
+  refine hs.add_of_jetNorm_le D hg hα hρ₀ hsd (htd.mono fun k hk ↦ ?_)
+    (htr.mono fun k hk x ↦ ?_) (hε.mono fun k hk x ↦ ?_)
+  · simp only [Pi.neg_apply, Prod.fst_neg, Prod.snd_neg]
+    exact ⟨mdifferentiable_neg_section hk.1, mdifferentiable_neg_section hk.2⟩
+  · rw [h₁, h₂, D.reading_neg, D.reading_neg]
+    exact ⟨(hk x).1.neg, (hk x).2.neg⟩
+  · rw [h₁, h₂, D.jetNorm_neg, D.jetNorm_neg]
+    exact hk x
 
 end Transverse
 
