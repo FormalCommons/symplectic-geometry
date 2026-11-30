@@ -684,8 +684,9 @@ theorem mem_modelHandleExterior {ρ₁ G : ℝ → ℝ} {t₁ : ℝ}
     p ∈ modelHandleExterior k m ρ₁ t₁ G ↔ shape p ∈ modelHandleShapeExterior ρ₁ t₁ G :=
   Iff.rfl
 
-/-- A leaf `ρ v` of a family positive at `R > 0`, with `v` among the labels `u ∈ Icc u₁ u₂`
-whose leaves are constant in `R` on `Icc 0 1`, is positive at every `R ≥ 0`. -/
+/-- Let the leaves `ρ u`, `u ∈ Icc u₀ u₂`, be positive at `R > 0`, and the leaves
+`u ∈ Icc u₁ u₂` constant in `R` on `Icc 0 1`. Then a leaf `ρ v` with `u₀ ≤ v` and
+`v ∈ Icc u₁ u₂` is positive at every `R ≥ 0`. -/
 theorem cylinderLeaf_pos_of_nonneg {u₀ u₁ u₂ v R : ℝ} {ρ : ℝ → ℝ → ℝ}
     (hpos : ∀ u ∈ Icc u₀ u₂, ∀ R, 0 < R → 0 < ρ u R)
     (hconst : ∀ u ∈ Icc u₁ u₂, ∀ R ∈ Icc 0 1, ρ u R = ρ u 0) (hv₀ : u₀ ≤ v)
