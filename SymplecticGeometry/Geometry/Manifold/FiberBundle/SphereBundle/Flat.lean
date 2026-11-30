@@ -695,7 +695,7 @@ noncomputable def flatUnitSOrthogonalComplexStructure :
     fun x w ↦ Subtype.ext <| by
       rw [coe_flatUnitSOrthogonalCross_apply, coe_flatUnitSOrthogonalCross_apply,
         Submodule.coe_neg]
-      exact flatCrossUnitS_flatCrossUnitS w.2
+      exact flatCrossUnitS_flatCrossUnitS w.property
 
 /-- The complex structure on `ŝ^⊥` is the cross product with `ŝ`. -/
 @[simp]
