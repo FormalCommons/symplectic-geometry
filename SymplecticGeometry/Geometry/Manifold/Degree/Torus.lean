@@ -51,13 +51,12 @@ the coordinates in `ℂ`
 `x ↦ (f x, g x)` of smooth maps `f g : M → Circle`, as a map into the torus
 (`SymplecticGeometry.ClosedConnectedOrientedSurface.contMDiff_prodMk_torus`). For `n ≠ 0`, the
 power map `w ↦ w ^ n` of the torus is a local diffeomorphism
-(`SymplecticGeometry.ClosedConnectedOrientedSurface.isLocalDiffeomorph_npow_torus`): in the product
-charts it is the product of the power maps of the circles, `Circle.isLocalDiffeomorph_npow`
-(`Instances/Sphere.lean`), by Tau Ceti's `IsLocalDiffeomorph.prodMap`. For `n ≠ 0` it is also a
-quotient covering map onto `torus` for its kernel
-(`SymplecticGeometry.ClosedConnectedOrientedSurface.isQuotientCoveringMap_npow_torus`, for the
-power map `SymplecticGeometry.ClosedConnectedOrientedSurface.npowTorus` with values in `torus`,
-which is
+(`SymplecticGeometry.ClosedConnectedOrientedSurface.isLocalDiffeomorph_npowTorus`): in the
+product charts it is the product of the power maps of the circles, `Circle.isLocalDiffeomorph_npow`
+(`Instances/Sphere.lean`), by Tau Ceti's `IsLocalDiffeomorph.prodMap`. For `n ≠ 0` the power map
+`SymplecticGeometry.ClosedConnectedOrientedSurface.npowTorus n : Circle × Circle → torus` is also
+a quotient covering map onto `torus` for its kernel
+(`SymplecticGeometry.ClosedConnectedOrientedSurface.isQuotientCoveringMap_npowTorus`, from
 `Circle.isQuotientCoveringMap_prod_npow` of `Topology/Circle/PowerCover.lean`). The last section
 maps every closed connected oriented surface of positive genus onto the torus with degree `±1`.
 
@@ -226,7 +225,7 @@ theorem contMDiff_coe_prod_torus {n : WithTop ℕ∞} :
 
 /-- The power map `w ↦ w ^ n` of `Circle × Circle`, with values in the surface `torus`.
 
-The fibres of a bundle associated with the covering `isQuotientCoveringMap_npow_torus n` mention
+The fibres of a bundle associated with the covering `isQuotientCoveringMap_npowTorus n` mention
 this constant, whose type is `Circle × Circle → torus` at every transparency. The power of
 `Circle × Circle` itself has type `torus` only once `torus` is unfolded, and inside a fibre it
 stops `simp` and `dsimp` from rewriting. Its value is `npowTorus_apply`. -/
@@ -243,7 +242,7 @@ theorem npowTorus_apply (n : ℕ) (w : Circle × Circle) :
 
 /-- The power map `npowTorus n`, `w ↦ w ^ n`, of `Circle × Circle`, charted as the torus, to the
 torus is a `C^m` local diffeomorphism for `n ≠ 0`. -/
-theorem isLocalDiffeomorph_npow_torus {m : ℕ∞ω} {n : ℕ} (hn : n ≠ 0) :
+theorem isLocalDiffeomorph_npowTorus {m : ℕ∞ω} {n : ℕ} (hn : n ≠ 0) :
     IsLocalDiffeomorph (𝓡 2) (𝓡 2) m (npowTorus n) := by
   -- In the product charts it is the product of the power maps of the two circles.
   let D := torusProdDiffeomorph m
@@ -268,8 +267,8 @@ theorem isLocalDiffeomorph_npow_torus {m : ℕ∞ω} {n : ℕ} (hn : n ≠ 0) :
 
 The map has type `Circle × Circle → torus`: with codomain `Circle × Circle`, instance search on
 the fibres of a bundle associated with a specialization, such as
-`isQuotientCoveringMap_npow_torus 2`, fails to unify the map. -/
-theorem isQuotientCoveringMap_npow_torus (n : ℕ) [NeZero n] :
+`isQuotientCoveringMap_npowTorus 2`, fails to unify the map. -/
+theorem isQuotientCoveringMap_npowTorus (n : ℕ) [NeZero n] :
     IsQuotientCoveringMap (X := torus) (npowTorus n)
       (powMonoidHom (α := Circle × Circle) n).ker := by
   rw [funext (npowTorus_apply n)]

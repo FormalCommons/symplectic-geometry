@@ -29,7 +29,7 @@ This file builds the flat `S²`-bundle over the torus `Circle × Circle` of McDu
 Exercises 6.2.8 and 6.2.9, as a bundle associated with a finite covering. The covering is the
 square map of the torus, a quotient covering map for its kernel, the Klein four-group
 `{±1} × {±1}`, read as a map onto the surface `ClosedConnectedOrientedSurface.torus`
-(`SymplecticGeometry.ClosedConnectedOrientedSurface.isQuotientCoveringMap_npow_torus`,
+(`SymplecticGeometry.ClosedConnectedOrientedSurface.isQuotientCoveringMap_npowTorus`,
 `Degree/Torus.lean`, from `Circle.isQuotientCoveringMap_prod_npow`).
 
 ## The representation of the deck group
@@ -71,7 +71,7 @@ By Tau Ceti's `IsQuotientCoveringMap.associatedSectionEquiv`, sections of the fl
 sections `SymplecticGeometry.flatSectionS` and `SymplecticGeometry.flatSectionT`. These are smooth
 (`SymplecticGeometry.contMDiff_flatSectionS`, `SymplecticGeometry.contMDiff_flatSectionT`), by
 `IsQuotientCoveringMap.contMDiff_section_associatedCore_iff` for the square map, a local
-diffeomorphism (`SymplecticGeometry.ClosedConnectedOrientedSurface.isLocalDiffeomorph_npow_torus`).
+diffeomorphism (`SymplecticGeometry.ClosedConnectedOrientedSurface.isLocalDiffeomorph_npowTorus`).
 The section `s` vanishes nowhere (`SymplecticGeometry.flatSectionS_ne_zero`): where
 `Im w₁ = Im w₂ = 0`, both `w₁` and `w₂` are `±1`, and so is `Re (w₁ w₂)`. Normalized for the
 fixed Euclidean fibre metric, it gives the smooth unit section `ŝ = s / ‖s‖` of the flat sphere
@@ -197,16 +197,16 @@ open scoped Manifold ContDiff
 /-- The flat rank-three bundle over the torus: the bundle `(Circle × Circle) ×_K ℝ³` associated
 with `kleinFourRep` and the square map `w ↦ w²` of `Circle × Circle` onto `torus`, a quotient
 covering map for `K`
-(`SymplecticGeometry.ClosedConnectedOrientedSurface.isQuotientCoveringMap_npow_torus`). -/
+(`SymplecticGeometry.ClosedConnectedOrientedSurface.isQuotientCoveringMap_npowTorus`). -/
 noncomputable abbrev flatVectorBundleCore :
     VectorBundleCore ℝ torus (EuclideanSpace ℝ (Fin 3)) (Circle × Circle) :=
-  (isQuotientCoveringMap_npow_torus 2).associatedCore kleinFourRep
+  (isQuotientCoveringMap_npowTorus 2).associatedCore kleinFourRep
 
 /-- With the inner product of `ℝ³` on its fibres, the flat rank-three bundle over the torus is a
 smooth Riemannian bundle, since `kleinFourRep` acts by isometries. -/
 instance {n : ℕ∞ω} :
     IsContMDiffRiemannianBundle (𝓡 2) n (EuclideanSpace ℝ (Fin 3)) flatVectorBundleCore.Fiber :=
-  (isQuotientCoveringMap_npow_torus 2).isContMDiffRiemannianBundle_associatedCore _
+  (isQuotientCoveringMap_npowTorus 2).isContMDiffRiemannianBundle_associatedCore _
     norm_kleinFourRep_apply
 
 /-- The fibre metric of the flat rank-three bundle over the torus is continuous. -/
@@ -244,7 +244,7 @@ private theorem norm_trivializationAt_snd (b : torus)
     (q : TotalSpace (EuclideanSpace ℝ (Fin 3)) flatVectorBundleCore.Fiber) :
     ‖(trivializationAt (EuclideanSpace ℝ (Fin 3)) flatVectorBundleCore.Fiber b q).2‖ =
       ‖q.snd‖ :=
-  (isQuotientCoveringMap_npow_torus 2).norm_trivializationAt_associatedCore_snd _
+  (isQuotientCoveringMap_npowTorus 2).norm_trivializationAt_associatedCore_snd _
     norm_kleinFourRep_apply b q
 
 /-- The atlas `SymplecticGeometry.Bundle.unitVectorsAtlas` of the flat sphere bundle with fibre the
@@ -347,26 +347,26 @@ theorem contMDiff_flatLiftT :
 /-- The section `s` of the flat rank-three bundle whose equivariant function on `Circle × Circle`
 is `flatLiftS`, `w ↦ (Im w₁, Im w₂, Re (w₁ w₂))`. -/
 noncomputable def flatSectionS : ∀ x, flatVectorBundleCore.Fiber x :=
-  ((isQuotientCoveringMap_npow_torus 2).associatedSectionEquiv kleinFourRep).symm
+  ((isQuotientCoveringMap_npowTorus 2).associatedSectionEquiv kleinFourRep).symm
     ⟨flatLiftS, flatLiftS_smul⟩
 
 /-- The section `t` of the flat rank-three bundle whose equivariant function on `Circle × Circle`
 is `flatLiftT`, `w ↦ (Re w₁, Re w₂, 0)`. -/
 noncomputable def flatSectionT : ∀ x, flatVectorBundleCore.Fiber x :=
-  ((isQuotientCoveringMap_npow_torus 2).associatedSectionEquiv kleinFourRep).symm
+  ((isQuotientCoveringMap_npowTorus 2).associatedSectionEquiv kleinFourRep).symm
     ⟨flatLiftT, flatLiftT_smul⟩
 
 /-- The equivariant function of `flatSectionS` is `flatLiftS`. -/
 @[simp]
 theorem associatedSectionEquiv_flatSectionS :
-    ((isQuotientCoveringMap_npow_torus 2).associatedSectionEquiv kleinFourRep flatSectionS :
+    ((isQuotientCoveringMap_npowTorus 2).associatedSectionEquiv kleinFourRep flatSectionS :
       Circle × Circle → EuclideanSpace ℝ (Fin 3)) = flatLiftS := by
   rw [flatSectionS, Equiv.apply_symm_apply]
 
 /-- The equivariant function of `flatSectionT` is `flatLiftT`. -/
 @[simp]
 theorem associatedSectionEquiv_flatSectionT :
-    ((isQuotientCoveringMap_npow_torus 2).associatedSectionEquiv kleinFourRep flatSectionT :
+    ((isQuotientCoveringMap_npowTorus 2).associatedSectionEquiv kleinFourRep flatSectionT :
       Circle × Circle → EuclideanSpace ℝ (Fin 3)) = flatLiftT := by
   rw [flatSectionT, Equiv.apply_symm_apply]
 
@@ -377,8 +377,8 @@ theorem contMDiff_flatSectionS :
   -- The cover `Circle × Circle` carries the charts of the torus.
   let : ChartedSpace (EuclideanSpace ℝ (Fin 2)) (Circle × Circle) :=
     (inferInstance : ChartedSpace (EuclideanSpace ℝ (Fin 2)) torus)
-  rw [(isQuotientCoveringMap_npow_torus 2).contMDiff_section_associatedCore_iff kleinFourRep
-    (isLocalDiffeomorph_npow_torus two_ne_zero) le_rfl, associatedSectionEquiv_flatSectionS]
+  rw [(isQuotientCoveringMap_npowTorus 2).contMDiff_section_associatedCore_iff kleinFourRep
+    (isLocalDiffeomorph_npowTorus two_ne_zero) le_rfl, associatedSectionEquiv_flatSectionS]
   exact contMDiff_flatLiftS
 
 /-- The section `flatSectionT` is smooth. -/
@@ -388,14 +388,14 @@ theorem contMDiff_flatSectionT :
   -- The cover `Circle × Circle` carries the charts of the torus.
   let : ChartedSpace (EuclideanSpace ℝ (Fin 2)) (Circle × Circle) :=
     (inferInstance : ChartedSpace (EuclideanSpace ℝ (Fin 2)) torus)
-  rw [(isQuotientCoveringMap_npow_torus 2).contMDiff_section_associatedCore_iff kleinFourRep
-    (isLocalDiffeomorph_npow_torus two_ne_zero) le_rfl, associatedSectionEquiv_flatSectionT]
+  rw [(isQuotientCoveringMap_npowTorus 2).contMDiff_section_associatedCore_iff kleinFourRep
+    (isLocalDiffeomorph_npowTorus two_ne_zero) le_rfl, associatedSectionEquiv_flatSectionT]
   exact contMDiff_flatLiftT
 
 /-- The section `flatSectionS` vanishes nowhere. -/
 theorem flatSectionS_ne_zero (x : torus) : flatSectionS x ≠ 0 := by
-  obtain ⟨w, rfl⟩ := (isQuotientCoveringMap_npow_torus 2).surjective x
-  have h := (isQuotientCoveringMap_npow_torus 2).associatedSectionEquiv_apply_eq_zero_iff
+  obtain ⟨w, rfl⟩ := (isQuotientCoveringMap_npowTorus 2).surjective x
+  have h := (isQuotientCoveringMap_npowTorus 2).associatedSectionEquiv_apply_eq_zero_iff
     kleinFourRep flatSectionS w
   rw [associatedSectionEquiv_flatSectionS] at h
   exact fun h₀ ↦ flatLiftS_ne_zero w (h.2 h₀)
@@ -487,7 +487,7 @@ private theorem norm_trivializationAt_snd (x : S)
     ‖(trivializationAt (EuclideanSpace ℝ (Fin 3))
       ((f : S → torus) *ᵖ flatVectorBundleCore.Fiber) x q).2‖ = ‖q.snd‖ := by
   rw [Pullback.trivializationAt_snd]
-  exact (isQuotientCoveringMap_npow_torus 2).norm_trivializationAt_associatedCore_snd _
+  exact (isQuotientCoveringMap_npowTorus 2).norm_trivializationAt_associatedCore_snd _
     norm_kleinFourRep_apply (f x) (Pullback.lift f q)
 
 /-- The atlas `SymplecticGeometry.Bundle.unitVectorsAtlas` of the pull-back of the flat sphere
