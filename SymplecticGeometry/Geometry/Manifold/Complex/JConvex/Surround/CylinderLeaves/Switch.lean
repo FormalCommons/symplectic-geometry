@@ -95,9 +95,7 @@ theorem exists_forall_assembledCylinderLeaf_eq {ψ : ℝ → ℝ → ℝ}
   have hε₂' : min (min ε₁ ε₂) a ≤ ε₂ := (min_le_left _ _).trans (min_le_right _ _)
   rcases le_or_gt u (u₀ + η) with hu' | hu'
   · -- Before the switch, `q = c u + Q`, which lies below the standard leaf.
-    have hPu : 0 ≤ cylinderProfile P S R_p R_s u R := by
-      rw [cylinderProfile_def]
-      exact add_nonneg (hP₀ _) (hS₀ _)
+    have hPu := cylinderProfile_nonneg (R_p := R_p) (R_s := R_s) hP₀ hS₀ u R
     have hqx : cylinderCurve w_Q c V Q (cylinderProfile P S R_p R_s) u R =
         c u + Q R := by
       refine cylinderCurve_eq_add_left hw_Q c ?_ ?_ <;>
