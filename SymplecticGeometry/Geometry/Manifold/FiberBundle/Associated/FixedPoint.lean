@@ -79,6 +79,8 @@ smoothness proof here follows.
 * `TauCeti.AssociatedBundle.fiberInclusionMap_trivAt_mapFiberAtlas_smul`: in the chart at `b`
   of the atlas of the associated bundle, for `p` over any point of its base set, `w ↦ [p, w]` is
   the fibre inclusion over that point after the action of the coordinate of `p`.
+* `TauCeti.AssociatedBundle.fiberInclusionMap_trivAt_mapFiberAtlas_apply`: the same fibre inclusion
+  is `w ↦ [p, g⁻¹ • w]`, `g` being the coordinate of `p`, read through the quotient map.
 * `TauCeti.AssociatedBundle.coe_mfderivMkEquiv_apply`: `mfderivMkEquiv` is that derivative.
 * `TauCeti.AssociatedBundle.mfderivMkEquiv_smul_apply`: the isomorphism at `op g • p` is that at
   `p` after the derivative at `v` of `w ↦ g • w`.
@@ -261,6 +263,18 @@ theorem fiberInclusionMap_trivAt_mapFiberAtlas_smul {b b' : B}
     exact trivializationAt_mk (baseSet_trivializationAt (G := G) (F := F) (P := P) b ▸ hb) p w
   rw [Trivialization.fiberInclusionMap_apply, ← hex]
   exact ((ManifoldTotalSpace.mapFiberAtlas F _).trivAt b).toOpenPartialHomeomorph.left_inv hx
+
+/-- The fibre inclusion over a point `b'` of the base set of the chart at `b` of the atlas
+`TauCeti.ManifoldTotalSpace.mapFiberAtlas` of the associated bundle is `w ↦ [p, g⁻¹ • w]`, for
+any `p` over `b'`, where `g` is the coordinate of `p` in the trivialization of `P` at `b`. -/
+theorem fiberInclusionMap_trivAt_mapFiberAtlas_apply {b b' : B}
+    (hb' : b' ∈ ((ManifoldTotalSpace.mapFiberAtlas F (AssociatedBundle G P F)).trivAt b).baseSet)
+    (p : P b') (w : F) :
+    ((ManifoldTotalSpace.mapFiberAtlas F (AssociatedBundle G P F)).trivAt b).fiberInclusionMap hb'
+        w =
+      chartedMk G F P (ManifoldTotalSpace.homeomorph G P ⟨b', p⟩,
+        (trivializationAt G P b ⟨b', p⟩).2⁻¹ • w) := by
+  rw [chartedMk_homeomorph, ← fiberInclusionMap_trivAt_mapFiberAtlas_smul hb' p, smul_inv_smul]
 
 variable [ContMDiffSMul IG IF n G F] [ContMDiffFiberBundle n G P IB IG]
 

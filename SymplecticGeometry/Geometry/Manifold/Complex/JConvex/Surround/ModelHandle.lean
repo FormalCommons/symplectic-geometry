@@ -5,8 +5,18 @@ Authors: The FormalCommons contributors
 -/
 module
 
+public import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.ConvexShape.Basic
 public import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.Shape
 
+import SymplecticGeometry.Analysis.SpecialFunctions.Sqrt
+import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.CylinderLeaves.AssembledSigns
+import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.CylinderLeaves.AssembledStandard
+import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.CylinderLeaves.ConvexLeaves
+import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.CylinderLeaves.Data
+import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.CylinderLeaves.DataNearAxis
+import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.CylinderLeaves.DataSigns
+import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.CylinderLeaves.DataTop
+import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.CylinderLeaves.Switch
 import SymplecticGeometry.Geometry.Manifold.Riemannian.Surface.LogCutoff.SecondDeriv
 import TauCeti.Geometry.Manifold.Riemannian.Surface.LogCutoff.Profile
 
@@ -16,7 +26,7 @@ import TauCeti.Geometry.Manifold.Riemannian.Surface.LogCutoff.Profile
 This file is for the model handle of Cieliebak and Eliashberg's Theorem 4.2 for the standard
 complex structure on `ℂᵏ × ℂᵐ`, in the shape coordinates `s = |x|²` and `t = |y|² + |w|²` of
 `Surround/Shape.lean`. So far it holds the separable interpolation below and its strictly
-plurisubharmonic consequence.
+plurisubharmonic consequence, and the leaves of the handle near the cylinder.
 
 ## The separable interpolation
 
@@ -41,6 +51,26 @@ variable, and Proposition 3.26 is not used.
   that `SymplecticGeometry.isStrictlyPlurisubharmonicAt_sub_shape_fst` of `Surround/Shape.lean`
   then gives: the form in which the proof of Theorem 4.2 joins `64 t - s` to `a t - s` on
   `{γ² ≤ t}`.
+
+## The leaves near the cylinder
+
+* `SymplecticGeometry.exists_shapeFoliation_cylinder`: for `γ > 0` and every small `δ > 0`, a
+  family of leaves `r = ρ u R`, labelled by `u ∈ [-64 δ², u₂]` with `1 < u₂ < 1 + γ`, that are
+  smooth in `(u, R)`, convex shapes over `R`, with `0 ≤ ∂ρ/∂R` and `∂ρ/∂u < 0`, graphs
+  `t = T u s` near the axis, standard (`ρ u R = √(R² - u) / 8`) near the bottom and where
+  `r ≥ γ`, constant in `R` on `[0, 1]` near the top, and with `ρ 1 0 < δ`.
+
+  The book has no counterpart of this step: it is where the library leaves the book's corner of
+  Theorem 4.2. The proof only puts together the steps of `Surround/CylinderLeaves/`. It takes the
+  data of `eventually_exists_cylinderLeafData` and the leaf
+  `ρ u R = smoothedMin w (ρ̂ u R) (q u R)` of those files, whose clauses are proved there for the
+  labels in `[-64 δ², u₂)`: smoothness (`contDiffOn_smoothedMin_ite_cylinderCurve`), convexity
+  (`isConvexShapeOverRAt_smoothedMin_ite_cylinderCurve_of_cylinderLeafData`), the signs of the
+  derivatives (`CylinderLeaves/AssembledSigns.lean`), the standard leaves
+  (`CylinderLeaves/AssembledStandard.lean`), the leaves near the axis
+  (`exists_leavesNearAxis_of_cylinderLeafData`) and the top leaves (`CylinderLeaves/DataTop.lean`).
+  The top label of the theorem is the data's `u₄`, below the data's `u₂`, so that the closed
+  interval of labels lies in that half-open one.
 
 ## References
 
@@ -171,6 +201,144 @@ theorem eventually_exists_contDiff_isStrictlyPlurisubharmonicAt_sub_shape_fst {a
     (pow_pos hγ 2)] with t₀ ⟨g, hg, h₁, h₂, h⟩
   exact ⟨g, hg, h₁, h₂, h, fun p ↦ isStrictlyPlurisubharmonicAt_sub_shape_fst
     (hg.contDiffAt.of_le (by norm_num)) (h _ (shape_snd_nonneg p))⟩
+
+/-- **The leaves of the model handle near the cylinder.** For `γ > 0` and every small `δ > 0`,
+write `u₀ = -64 δ²`. There are a top label `u₂ ∈ (1, 1 + γ)`, a width `ε > 0` of the standard
+leaves at the bottom, a radius `σ > 0` near the axis and functions `ρ` and `T` such that:
+
+* the leaves `r = ρ u R`, for `u ∈ [u₀, u₂]` and `R > 0`, are jointly smooth in `(u, R)`, convex
+  shapes over `R`, with `0 ≤ ∂ρ/∂R` and `∂ρ/∂u < 0`;
+* near the axis, `ρ u R ^ 2 = T u (R ^ 2)` for `0 ≤ R` with `R ^ 2 < σ`, where `T` is jointly
+  smooth in `(u, s)` for `|s| < σ`, and for `s ∈ [0, σ)` the leaf `t = T u s` is positive, with
+  `0 ≤ ∂T/∂s`, `∂T/∂s + 2 s max (∂²T/∂s², 0) < 1` and `∂T/∂u < 0`;
+* the leaves `u ∈ [u₀, u₀ + ε]` are the standard leaves `ρ u R = √(R ^ 2 - u) / 8`, and so is
+  every leaf at the heights `R ≥ 0` where `γ ≤ ρ u R` or `64 γ ^ 2 + u ≤ R ^ 2`;
+* for some `u₁ < 1`, the leaves `u ∈ [u₁, u₂]` are constant in `R` on `[0, 1]`;
+* `ρ 1 0 < δ`. -/
+theorem exists_shapeFoliation_cylinder {γ : ℝ} (hγ : 0 < γ) :
+    ∀ᶠ δ in 𝓝[>] 0, ∃ u₂ > 1, u₂ < 1 + γ ∧ ∃ ε > 0, ∃ σ > 0,
+      ∃ ρ T : ℝ → ℝ → ℝ,
+      ContDiffOn ℝ ∞ (Function.uncurry ρ) (Icc (-64 * δ ^ 2) u₂ ×ˢ Ioi 0) ∧
+      (∀ u ∈ Icc (-64 * δ ^ 2) u₂, ∀ R, 0 < R →
+        IsConvexShapeOverRAt (ρ u) R ∧ deriv (fun u' ↦ ρ u' R) u < 0 ∧
+          0 ≤ deriv (ρ u) R) ∧
+      ContDiffOn ℝ ∞ (Function.uncurry T) (Icc (-64 * δ ^ 2) u₂ ×ˢ Ioo (-σ) σ) ∧
+      (∀ u ∈ Icc (-64 * δ ^ 2) u₂, ∀ R, 0 ≤ R → R ^ 2 < σ →
+        ρ u R ^ 2 = T u (R ^ 2)) ∧
+      (∀ u ∈ Icc (-64 * δ ^ 2) u₂, ∀ s ∈ Ico 0 σ, 0 < T u s ∧
+        0 ≤ deriv (T u) s ∧
+        deriv (T u) s + 2 * s * max (iteratedDeriv 2 (T u) s) 0 < 1 ∧
+        deriv (fun u' ↦ T u' s) u < 0) ∧
+      (∀ u ∈ Icc (-64 * δ ^ 2) (-64 * δ ^ 2 + ε), ∀ R, 0 ≤ R →
+        ρ u R = √(R ^ 2 - u) / 8) ∧
+      (∀ u ∈ Icc (-64 * δ ^ 2) u₂, ∀ R, 0 ≤ R →
+        (γ ≤ ρ u R ∨ 64 * γ ^ 2 + u ≤ R ^ 2) → ρ u R = √(R ^ 2 - u) / 8) ∧
+      (∃ u₁ < 1, ∀ u ∈ Icc u₁ u₂, ∀ R ∈ Icc 0 1, ρ u R = ρ u 0) ∧
+      ρ 1 0 < δ := by
+  filter_upwards [eventually_exists_cylinderLeafData hγ, self_mem_nhdsWithin,
+    Ioo_mem_nhdsGT (show 0 < γ / 104 by positivity)] with δ hdata hδ hδγ
+  replace hδ : 0 < δ := hδ
+  have hγδ : 104 * δ < γ := by linarith [hδγ.2]
+  obtain ⟨χ, -, hχ₂, hχ₃, -, hχ₅, hχ₆, -, -, hχ₉, -, hχ₁₁, -,
+    r₀, hr₀, hr₀δ, -, ℓ₃, -, -, -, u₃, u₃', v, hu₃₀, hu₃₃', -, hu₃'v, hv, hvstd,
+    uB, huB, -, -, u₁, hu₁, ε, -, hεm, u₄, u₂, hu₄, hu₄₂, hu₂γ, hu₂δ,
+    ψ, hψ₁, hψ₂, hψ₃, hψ₄, hψ₅, hψ₆, hkeep, -, -, hψ₁₀, hht₁, hht₂,
+    M₀, -, hM₁, hM₂, hM₃, -, R_q, C_L, R_T, hR_q, hC_L, hR_T,
+    η, w, w_Q, w_R, u_V, u_T, Q, P, S, R₀, c, V, a, hη, hw, hw_Q, hw_R, hu, hQ, hP, hS,
+    hR₀, hc, hV⟩ := hdata
+  obtain ⟨hQs, hQ0, hdQ, hdQ₀, hdQ₁, hdQ₂, hddQ, hQq, hQ₃, hQ₀⟩ := hQ
+  obtain ⟨hPs, hP0, hPm, hP₀, hdP, -, hdPa, ha₀, haδ, hPa', hPa, hddP, hC_L'⟩ := hP
+  obtain ⟨hSs, hS0, -, -, hdS, hdSI, hSm, hS₀⟩ := hS
+  obtain ⟨hR₀s, hR₀m, hR₀V, hR₀T, hR₀I, hR₀eq⟩ := hR₀
+  obtain ⟨hcs, hc', hc3, hcη, hcδ, hcw⟩ := hc
+  obtain ⟨hVs, -, hVI, hVη, hV0, hV'⟩ := hV
+  obtain ⟨hη₀, hη₃₂, hηu₃⟩ := hη
+  obtain ⟨hw₀, hwδ, hwu₃'⟩ := hw
+  obtain ⟨hw_Q₀, hw_Qw, hw_Qδ⟩ := hw_Q
+  obtain ⟨hw_R₀, hw_Rδ⟩ := hw_R
+  obtain ⟨hu_V, hu_VT, hu_T⟩ := hu
+  -- The near-axis leaves.
+  obtain ⟨σ, hσ, -, -, T, hTs, hρT, hT⟩ := exists_leavesNearAxis_of_cylinderLeafData (ψ := ψ)
+    (u₃' := u₃') (C_L := C_L) hr₀δ hR_q hη₀ hη₃₂ hw₀ hwδ hw_Q₀ hw_R₀ hQ0 hP0 ha₀ hS0 hR₀I hcs
+    hc' hcη hcδ hcw hu₄₂.le
+  -- The radii of the bend and of the slope step are smooth.
+  obtain ⟨hRp, hRs⟩ := contDiff_ite_bendRadius (C_L := C_L) (δ := δ) hψ₁ hψ₂ hu₄.le hu₄₂ hR₀s
+    hR₀eq (m := -64 * δ ^ 2 + η / 2) ⟨by linarith, by linarith⟩
+  have hu₁η : -64 * δ ^ 2 + η ≤ u₁ := by linarith [huB.1, hu₁.1]
+  have hu₁V : u_V ≤ u₁ := by linarith [huB.1, hu₁.1]
+  -- The bend radius, the curve and the leaf, written once.
+  let Rb : ℝ → ℝ := fun u ↦ if u ≤ -64 * δ ^ 2 + η / 2 then R₀ u
+    else smoothedMax w_R (R₀ u) (ψ u (5 * δ / 4) - a)
+  let q : ℝ → ℝ → ℝ := cylinderCurve w_Q c V Q (fun u R ↦
+    P (R - Rb u) + S (R - smoothedMax w_R C_L (Rb u + a + 6 * δ / 5)))
+  let ρ : ℝ → ℝ → ℝ := fun u R ↦ smoothedMin w
+    (if u ≤ -64 * δ ^ 2 + η then √(R ^ 2 - u) / 8
+      else max δ (leafOverR ψ δ (5 * δ / 4) u₃' u R)) (q u R)
+  -- Past `u₁`, both `if`s of the leaf take their second branch.
+  have htop : ∀ u, u₁ ≤ u → ∀ R, ρ u R =
+      smoothedMin w (max δ (leafOverR ψ δ (5 * δ / 4) u₃' u R))
+        (cylinderCurve w_Q c V Q (fun u R ↦
+          P (R - smoothedMax w_R (R₀ u) (ψ u (5 * δ / 4) - a)) +
+          S (R - smoothedMax w_R C_L (smoothedMax w_R (R₀ u) (ψ u (5 * δ / 4) - a) + a +
+            6 * δ / 5))) u R) := fun u hu R ↦ by
+    have h₁ : ¬u ≤ -64 * δ ^ 2 + η := by linarith [huB.1, hu₁.1]
+    have h₂ : ¬u ≤ -64 * δ ^ 2 + η / 2 := by linarith
+    simp only [ρ, q, Rb, h₁, ↓reduceIte]
+    exact congrArg (smoothedMin w _)
+      (congrFun (cylinderCurve_congr (by simp only [h₂, ↓reduceIte])) R)
+  refine ⟨u₄, hu₄, by linarith, η / 3, by positivity, σ, hσ, ρ, T,
+    ?_, fun u hu R hR ↦ ⟨?_, ?_, ?_⟩, hTs, hρT, hT, fun u hu R hR ↦ ?_,
+    fun u hu R hR h ↦ ?_, ⟨u₁, hu₁.2, fun u hu R hR ↦ ?_⟩, ?_⟩
+  · -- Smoothness, from that across the switch at `u₀ + η`.
+    have hq : ContDiff ℝ ∞ fun p : ℝ × ℝ ↦ q p.1 p.2 :=
+      contDiff_cylinderCurve w_Q hcs hVs hQs
+        ((hPs.comp (contDiff_snd.sub (hRp.comp contDiff_fst))).add
+          (hSs.comp (contDiff_snd.sub (hRs.comp contDiff_fst))))
+    refine (contDiffOn_smoothedMin_ite_cylinderCurve (u₀ := -64 * δ ^ 2) (u₂ := u₂) hδ
+      (by linarith) hr₀.1 hR_q hη₀ (by linarith) (by linarith) (by linarith) hw_Q₀ hw_Qw hwδ
+      hQs.continuous.continuousAt hQ0 hPm hP₀ ha₀ hPa (fun x hx ↦ hS0 hx) hS₀ hcη hVη
+      (fun u hu ↦ hcδ u hu.le) (fun u _ ↦ (hVI u).2) (fun u hu ↦ ?_)
+      (fun u _ ↦ ite_bendRadius_add_le hδ.le hw_R₀ _ u) hq.continuous hq.contDiffOn
+      (isConvexShapeAt_of_cylinderLeafData hδ.le hχ₅ (by linarith) hψ₅ hkeep)
+      (fun u hu ↦ ?_) (hψ₂.mono (prod_mono Ioo_subset_Icc_self subset_rfl))
+      (fun u hu ↦ ?_) (fun u hu r hr ↦ ?_)).mono
+      (prod_mono (fun x hx ↦ lt_of_le_of_lt hx.2 hu₄₂) (subset_univ _))
+    · rw [ite_eq_right (show ¬u ≤ -64 * δ ^ 2 + η / 2 by linarith)]
+      exact (hR₀I u).1.trans (le_smoothedMax_left hw_R₀ _ _)
+    · exact Real.tendsto_atTop_of_eq_sqrt_mul_sq_add (by norm_num) (hψ₆ u hu.1.le)
+    · exact apply_le_ite_bendRadius_add hw_R₀ (by linarith [hu.1])
+    · rw [hkeep u hu.2]
+      exact hvstd u ⟨hu.1.le, by linarith [hu.2]⟩ r hr
+  · exact isConvexShapeOverRAt_smoothedMin_ite_cylinderCurve_of_cylinderLeafData hδ hχ₂ hχ₅ hχ₆
+      hχ₉ hr₀ hr₀δ hu₃₀ hu₃₃' hu₃'v hv hvstd hεm hu₄ hu₄₂ hu₂δ hψ₁ hψ₂ hψ₃ hψ₅ hψ₆ hkeep hψ₁₀
+      hht₁ hM₁ hM₃ hR_q hC_L hR_T hη₀ hw₀ hwδ hwu₃' hw_Q₀ hw_Qw hw_R₀ hw_Rδ hu_V hu_VT hu_T hQs
+      hQ0 hdQ hdQ₀ hdQ₁ hdQ₂ hddQ hQq hQ₃ hQ₀ hPs hP0 hPm hP₀ hdP hdPa ha₀ haδ hPa' hPa hddP
+      hC_L' hSs hS0 hdS hdSI hS₀ hR₀V hR₀T hR₀I hR₀eq hcs hcδ hcw hVs hVI hVη hV0
+      ⟨hu.1, lt_of_le_of_lt hu.2 hu₄₂⟩ hR
+  · exact deriv_smoothedMin_ite_cylinderCurve_left_neg_of_cylinderLeafData hδ hχ₅ hr₀.1 hu₃'v
+      hv hvstd hu₄ hu₄₂ hψ₁ hψ₂ hψ₃ hψ₄ hψ₅ hψ₆ hkeep hR_q hη₀ hη₃₂ hηu₃ hu₃₃' hwδ hw_Q₀ hw_Qw
+      hw_R₀ (by linarith) hQs hQ0 hPs hPm hP₀ ha₀ hPa hSs hS0 hSm hS₀ hR₀s hR₀m hR₀I hR₀eq hcs
+      hc' hcη hcδ hVs hVI hVη hV' ⟨hu.1, lt_of_le_of_lt hu.2 hu₄₂⟩ R
+  · exact deriv_smoothedMin_ite_cylinderCurve_nonneg_of_cylinderLeafData hδ hχ₅
+      (by linarith) hu₄ hu₄₂ hψ₁ hψ₂ hψ₅ hψ₆ hkeep hη₀ hη₃₂ hwδ hw_Q₀ hw_Qw hw_R₀
+      (by linarith) hQs hdQ hdQ₀ hPs hPm hPa hSs hS0 hSm hR₀s hR₀eq hcs hcδ hVs hVI
+      ⟨hu.1, lt_of_le_of_lt hu.2 hu₄₂⟩ hR.le
+  · exact smoothedMin_ite_cylinderCurve_eq_sqrt_of_cylinderLeafData_of_mem_Icc hδ hr₀δ hR_q
+      hC_L ⟨hη₀, hη₃₂, hηu₃⟩ ⟨hw₀, hwδ, hwu₃'⟩ ⟨hw_Q₀, hw_Qw, hw_Qδ⟩ ⟨hw_R₀, hw_Rδ⟩
+      ⟨hu_V, hu_VT, hu_T⟩ hQs hQ0 hdQ hdQ₁ hdQ₂ hQq hQ₃ hQ₀ hPs hP₀ hdPa ha₀ haδ hSs hdS hdSI
+      hS₀ hR₀V hR₀eq hc3 hVη hu hR
+  · exact smoothedMin_ite_cylinderCurve_eq_sqrt_of_cylinderLeafData hδ hγδ hχ₃ hχ₅ hχ₆ hr₀
+      hr₀δ hu₃₃' (by linarith) hu₃'v hvstd hψ₂ hψ₃ hψ₅ hψ₆ hkeep hht₁ hM₁ hM₂ hM₃ hR_q hC_L
+      hR_T ⟨hη₀, hη₃₂, hηu₃⟩ ⟨hw₀, hwδ, hwu₃'⟩ ⟨hw_Q₀, hw_Qw, hw_Qδ⟩ ⟨hw_R₀, hw_Rδ⟩
+      ⟨hu_V, hu_VT, hu_T⟩ hQs hQ0 hdQ hdQ₁ hdQ₂ hQq hQ₃ hQ₀ hPs hP0 hPm hP₀ hdP hdPa ha₀ haδ
+      hPa' hPa hSs hS0 hdS hdSI hS₀ hR₀V hR₀T hR₀I hR₀eq hcδ hcw hVI hVη hV0
+      ⟨hu.1, lt_of_le_of_lt hu.2 hu₄₂⟩ hR h
+  · rw [htop u hu.1 R, htop u hu.1 0]
+    exact smoothedMin_max_leafOverR_eq_apply_zero_of_cylinderLeafData hχ₁₁ hu₁η hu₁V hht₂ hw₀
+      hwδ hw_Q₀ hw_R₀ hQ₀ hP0 haδ hS0 hcδ hV0 hu.1 hR
+  · rw [htop 1 hu₁.2.le 0]
+    exact smoothedMin_max_leafOverR_one_zero_lt_of_cylinderLeafData hχ₁₁ hu₁η hu₁V hu₁.2.le
+      hht₂ hw₀ hwδ hw_Q₀ hw_R₀ hQ₀ hP0 haδ hS0 hcδ hV0
 
 end SymplecticGeometry
 

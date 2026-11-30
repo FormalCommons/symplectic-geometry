@@ -77,13 +77,9 @@ theorem normalClass_mfderiv_discBundlePolar_zero (x : B)
     ⟨x, φ⟩
   set e := ManifoldTotalSpace.homeomorph (PowerModel k) (PowerBundle Q k)
   -- The polar map is smooth near `(φ, 0)`.
-  have hU : {p : ManifoldTotalSpace Circle (Fiber ℂ (PowerModel k) (PowerBundle Q k) ℂ) × ℝ |
-      π * k * p.2 ^ 2 < 1} ∈ nhds (Φ, (0 : ℝ)) :=
-    (isOpen_lt (continuous_const.mul (continuous_snd.pow 2)) continuous_const).mem_nhds
-      (by simp)
   have hpolar : MDifferentiableAt ((IB.prod (𝓡 1)).prod 𝓘(ℝ)) (IB.prod 𝓘(ℝ, PowerModel k))
       (discBundlePolar Q k) (Φ, 0) :=
-    ((contMDiffOn_discBundlePolar IB Q k).contMDiffAt hU).mdifferentiableAt (by simp)
+    (contMDiffAt_discBundlePolar IB (by simp)).mdifferentiableAt (by simp)
   have hslice : MDifferentiableAt 𝓘(ℝ) (IB.prod 𝓘(ℝ, PowerModel k))
       (fun r : ℝ ↦ discBundlePolar Q k (Φ, r)) 0 :=
     hpolar.comp (0 : ℝ) (mdifferentiableAt_const.prodMk mdifferentiableAt_id)
