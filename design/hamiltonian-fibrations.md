@@ -651,9 +651,10 @@ The page's form of statement 4. About 400 lines. Waits for the other files.
   `rectangleIntegral`, `deRhamCohomology.map_eq_of_homotopy`,
   `homologyPeriod_surjective`, `homologyPeriodHom_loopClass`,
   `HurewiczOne.homologyLift`, `hurewiczHomologyAddEquiv`,
-  `finite_singularHomology_of_finiteCWType`; for `OneSkeleton.lean` only,
-  `IsSmoothTriangulation`, the CW structure of realizations and cellular
-  approximation.
+  `finite_singularHomology_of_finiteCWType`.
+- For `OneSkeleton.lean`: the library's `Realization/Skeleton.lean`, with
+  `surjective_singularHomologyMap_image_range_realizationMap_skeleton` and
+  `isPathConnected_image_range_realizationMap_skeleton`.
 - Mathlib: `AddCommGroup.torsion`, `QuotientAddGroup`, free modules,
   smooth partitions of unity.
 - For `SkeletonTrivialization.lean`: Tau Ceti's
