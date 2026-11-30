@@ -1167,6 +1167,14 @@ theorem isContMDiff_mapFiberAtlas [ContMDiffFiberBundle n F E IB IF] :
     rw [trivAt_mapFiberAtlas]
     exact contMDiffOn_trivialization_symm (trivializationAt F E b)
 
+/-- The trivializations of a `C^n` fibre bundle, `n ≠ 0`, read on its charted total space, are
+differentiable with differentiable inverses. -/
+theorem mdifferentiable_trivAt_mapFiberAtlas [ContMDiffFiberBundle n F E IB IF] (hn : n ≠ 0)
+    (b : B) :
+    ((mapFiberAtlas F E).trivAt b).toOpenPartialHomeomorph.MDifferentiable (IB.prod IF)
+      (IB.prod IF) :=
+  isContMDiff_mapFiberAtlas.mdifferentiable_trivAt hn b
+
 end TauCeti.ManifoldTotalSpace
 
 end
