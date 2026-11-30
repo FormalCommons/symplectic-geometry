@@ -496,9 +496,10 @@ The bridge is one issue.
   over the torus, for the square map `p` and the representation `ρ` of
   Decision 9, its atlas with fibre `OnePoint ℂ` and its structure group in
   `diffPlus`, and its pull-back along a smooth map to the torus.
-- `odd_verticalChernNumber_flatSphereBundle`: the number of the vertical
-  bundle along $\hat s$ is odd, by the three transverse zeros of
-  Decision 9, and so is that of its pull-back along a map of degree ±1.
+- `odd_verticalChernNumber_flatSphereBundle` (in `SphereBundle/Flat/Transverse.lean`): the
+  number of the vertical bundle of the pull-back along a map of degree ±1 is odd; over the
+  torus, along $\hat s$, this is `flatSphereBundle.odd_verticalChernNumber_unitSection`, by
+  the three transverse zeros of Decision 9.
 - `nonempty_diffeomorph_flatSphereBundle_ruledSurface`: for `f` as in
   `Degree/Torus.lean`, the pull-back is isomorphic over `S` to
   `ruledSurface S`.

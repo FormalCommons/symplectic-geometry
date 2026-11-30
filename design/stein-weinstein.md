@@ -1977,9 +1977,10 @@ containing `ι '' closedBall 0 1`:
       is `exists_contDiff_shapeLevel_overR`, and the two agree where both
       apply, being `-u` on the same leaves.
   - `exists_modelHandle_exterior` (Theorem 4.2 (i)–(iii), with `Σ''` for
-    `Σ`): there are `δ ∈ Ioo 0 γ` and a shape `χ` with the properties
-    that `exists_convexShape_surround` gives, but standard of slope
-    `64` (that theorem's shape for `a = 64`), so that its `Σ` agrees
+    `Σ`): there are `δ ∈ Ioo 0 γ` and a shape `χ` with
+    `IsSurroundShape χ δ γ 64` (`Surround/SpecialShape.lean`; the
+    properties that `exists_convexShape_surround` gives, but standard of
+    slope `64`, that theorem's shape for `a = 64`), so that its `Σ` agrees
     with the leaf `1` on `{p | γ ^ 2 ≤ t p}`, a `δ' ∈ Ioo 0 δ` and the `Σ'` of
     issue 14d4's paragraph on the corner (the leaf `1` of
     `exists_shapeFoliation_cylinder`, `δ' = ρ 1 0`), a `δ₁ > δ'`, a

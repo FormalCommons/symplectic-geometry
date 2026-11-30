@@ -24,13 +24,17 @@ of `ŝ^⊥` with the complex structure `w ↦ ŝ × w` is a sum of three signs `
 (`SymplecticGeometry.odd_chernNumber_flatUnitSOrthogonal`, by
 `SymplecticGeometry.Bundle.chernNumber_eq_sum_sign_of_transverse`). The vertical Chern number of
 the flat sphere bundle along its unit section `ŝ` is congruent to it modulo `2`, so it is odd too
-(`SymplecticGeometry.flatSphereBundle.odd_verticalChernNumber_unitSection`).
+(`SymplecticGeometry.flatSphereBundle.odd_verticalChernNumber_unitSection`). For a smooth map
+`f : S → torus` of degree `±1`, the vertical Chern number of the pull-back along `f^*ŝ` is the
+degree times that Chern number modulo `2`, so it is odd as well
+(`SymplecticGeometry.odd_verticalChernNumber_flatSphereBundle`).
 
 ## Transversality through the cover and the cross product
 
 The linearization is computed on the cover `Circle × Circle` of the square map, a local
 diffeomorphism. There `flatProjT` reads as an equivariant function `g` of the form
-`flatLiftT - a • flatLiftS`, so `flatLiftS × g = flatLiftS × flatLiftT` pointwise. At a zero `w`
+`flatLiftT - a • flatLiftS` (`SymplecticGeometry.associatedSectionEquiv_coe_flatProjT_apply`),
+so `flatLiftS × g = flatLiftS × flatLiftT` pointwise. At a zero `w`
 of `g`, the derivative of `flatLiftS × g` is the cross product with `flatLiftS w` after the
 derivative of `g` (Tau Ceti's `mvfderiv_eq_comp_of_eventuallyEq_clm_apply`); so if the derivative
 of `s × t` is injective at `w`, so is that of `g`. Through
@@ -59,22 +63,6 @@ namespace SymplecticGeometry
 open _root_.Bundle Module TauCeti ClosedConnectedOrientedSurface
 open scoped Manifold ContDiff
 
-/-- The equivariant function of `flatProjT`, read in the flat rank-three bundle, is
-`flatLiftT - a • flatLiftS` at each point, for some `a`. -/
-private theorem exists_associatedSectionEquiv_coe_flatProjT (w : Circle × Circle) :
-    ∃ a : ℝ, ((isQuotientCoveringMap_npowTorus 2).associatedSectionEquiv kleinFourRep
-        (fun x ↦ (flatProjT x : flatVectorBundleCore.Fiber x)) :
-        Circle × Circle → EuclideanSpace ℝ (Fin 3)) w = flatLiftT w - a • flatLiftS w := by
-  obtain ⟨L, hL⟩ :=
-    (isQuotientCoveringMap_npowTorus 2).exists_associatedSectionEquiv_apply_eq kleinFourRep w
-  have hS := hL flatSectionS
-  have hT := hL flatSectionT
-  rw [associatedSectionEquiv_flatSectionS] at hS
-  rw [associatedSectionEquiv_flatSectionT] at hT
-  refine ⟨⟪flatUnitS (npowTorus 2 w), flatSectionT (npowTorus 2 w)⟫ *
-    ‖flatSectionS (npowTorus 2 w)‖⁻¹, ?_⟩
-  rw [hL, coe_flatProjT, map_sub, map_smul, flatUnitS_def, map_smul, ← hS, ← hT, smul_smul]
-
 /-- The cross product with `flatLiftS w` kills the multiples of `flatLiftS w`, so it sends the
 equivariant function of `flatProjT` to `flatLiftS × flatLiftT`. -/
 private theorem euclideanCrossProduct_associatedSectionEquiv_coe_flatProjT (w : Circle × Circle) :
@@ -83,8 +71,7 @@ private theorem euclideanCrossProduct_associatedSectionEquiv_coe_flatProjT (w : 
           (fun x ↦ (flatProjT x : flatVectorBundleCore.Fiber x)) :
           Circle × Circle → EuclideanSpace ℝ (Fin 3)) w) =
       euclideanCrossProduct (flatLiftS w) (flatLiftT w) := by
-  obtain ⟨a, ha⟩ := exists_associatedSectionEquiv_coe_flatProjT w
-  rw [ha, map_sub, map_smul]
+  rw [associatedSectionEquiv_coe_flatProjT_apply, map_sub, map_smul]
   simp [cross_self]
 
 /-- If the derivative of `w ↦ flatLiftS w × flatLiftT w` on the cover is injective at a point `w`
@@ -375,6 +362,22 @@ theorem flatSphereBundle.odd_verticalChernNumber_unitSection :
       flatSphereBundle.contMDiff_unitSection) :=
   Int.odd_iff.2 ((Int.ModEq.eq flatSphereBundle.verticalChernNumber_unitSection_modEq).trans
     (Int.odd_iff.1 odd_chernNumber_flatUnitSOrthogonal))
+
+/-- **The vertical Chern number of the pulled-back flat sphere bundle is odd.** For a smooth map
+`f : S → torus` of degree `±1`, the vertical Chern number of the pull-back of the flat sphere
+bundle along the pulled-back unit section `f^*ŝ` is odd: modulo `2` it is the degree of `f` times
+the first Chern number of `ŝ^⊥`, and both factors are odd. Over the torus itself this is
+`SymplecticGeometry.flatSphereBundle.odd_verticalChernNumber_unitSection`. -/
+theorem odd_verticalChernNumber_flatSphereBundle {S : ClosedConnectedOrientedSurface}
+    (f : C^∞⟮𝓡 2, S; 𝓡 2, torus⟯) (hf : (degree S.o torus.o f).natAbs = 1) :
+    Odd (verticalChernNumber (flatSphereBundle.pullback.isContMDiff_unitVectorsAtlas f)
+      (flatSphereBundle.pullback.hasStructureGroup_unitVectorsAtlas f)
+      (flatSphereBundle.pullback.unitSection f)
+      (flatSphereBundle.pullback.contMDiff_unitSection f)) := by
+  have hdeg : Odd (degree S.o torus.o f) := Int.natAbs_odd.1 (by rw [hf]; exact odd_one)
+  exact Int.odd_iff.2 ((Int.ModEq.eq
+    (flatSphereBundle.pullback.verticalChernNumber_unitSection_modEq f)).trans
+    (Int.odd_iff.1 (hdeg.mul odd_chernNumber_flatUnitSOrthogonal)))
 
 end SymplecticGeometry
 
