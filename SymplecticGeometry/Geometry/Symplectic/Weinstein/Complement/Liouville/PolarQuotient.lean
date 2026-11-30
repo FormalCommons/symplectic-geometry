@@ -68,9 +68,8 @@ nonzero, which gives such an `r₁`.
   tube around the zero set of a transverse section, with the normal derivative of the tube, the
   value at `(φ, 0)` is the pull-back identification applied to `√(c z) • φ 1`.
 * `PowerBundle.exists_forall_abs_lt_hadamardQuotient_discBundlePolar_ne_zero_of_transverse`:
-  along a tube around the zero set of a transverse section of `PowerBundle P k` over a compact
-  `M`, with the normal derivative of the tube, the Hadamard quotient is nonzero for `|r| < r₁`,
-  for some `0 < r₁ ≤ r₀`.
+  for a transverse `s` over a compact `M` and a tube around its zeros with that normal
+  derivative, the Hadamard quotient is nonzero for `|r| < r₁`, for some `0 < r₁ ≤ r₀`.
 
 ## References
 
