@@ -9,20 +9,18 @@ public import Mathlib.Analysis.RCLike.Basic
 public import Mathlib.LinearAlgebra.QuadraticForm.Basic
 public import Mathlib.Algebra.CharP.Invertible
 import Mathlib.LinearAlgebra.Matrix.DotProduct
+import SymplecticGeometry.LinearAlgebra.QuadraticForm.Basic
 
 /-!
 # Nondegeneracy of the quadratic form of a nearly symmetric matrix
 
-For a square matrix `H` over a commutative ring in which `2` is invertible, the bilinear form
-associated with the quadratic form `H.toQuadraticForm'` is that of the symmetric part
-`⅟2 • (H + Hᵀ)`. Over `ℝ` or `ℂ`, if `H` is bounded below, `η * ‖w‖ ≤ ‖H *ᵥ w‖` in the sup norm,
-and its antisymmetric part `H - Hᵀ` is small compared with `η`, then the symmetric part is still
-injective, so the associated form is separating.
+Over `ℝ` or `ℂ`, if a square matrix `H` is bounded below, `η * ‖w‖ ≤ ‖H *ᵥ w‖` in the sup norm,
+and its antisymmetric part `H - Hᵀ` is small compared with `η`, then the symmetric part
+`⅟2 • (H + Hᵀ)` is still injective. Since the bilinear form associated with `H.toQuadraticForm'`
+is that of the symmetric part (`Matrix.associated_toQuadraticForm'_apply`), it is separating.
 
 ## Main results
 
-* `Matrix.associated_toQuadraticForm'_apply`: the associated form of `H.toQuadraticForm'` at
-  `(x, y)` is `⅟2 * ((H + Hᵀ) *ᵥ x ⬝ᵥ y)`.
 * `Matrix.separatingLeft_associated_toQuadraticForm'_of_le_norm_mulVec`: if
   `η * ‖w‖ ≤ ‖H *ᵥ w‖` for every `w` and every entry of `H - Hᵀ` has norm at most `δ`, with
   `card n * δ < 2 * η`, then `QuadraticMap.associated H.toQuadraticForm'` is separating.
@@ -32,20 +30,7 @@ public section
 
 namespace Matrix
 
-variable {R 𝕜 n : Type*} [Fintype n] [DecidableEq n]
-
-/-- Over a commutative ring in which `2` is invertible, the bilinear form associated with the
-quadratic form `H.toQuadraticForm'` of a square matrix `H` is that of the symmetric part
-`⅟2 • (H + Hᵀ)`: its value at `(x, y)` is `⅟2 * ((H + Hᵀ) *ᵥ x ⬝ᵥ y)`. -/
-theorem associated_toQuadraticForm'_apply [CommRing R] [Invertible (2 : R)] (H : Matrix n n R)
-    (x y : n → R) :
-    QuadraticMap.associated H.toQuadraticForm' x y = ⅟2 * ((H + Hᵀ) *ᵥ x ⬝ᵥ y) := by
-  rw [Matrix.toQuadraticForm', QuadraticMap.associated_toQuadraticMap, Module.End.smul_def,
-    Matrix.toLinearMap₂'_apply', Matrix.toLinearMap₂'_apply', add_mulVec, add_dotProduct,
-    mulVec_transpose, ← dotProduct_mulVec, QuadraticMap.half_moduleEnd_apply_eq_half_smul,
-    smul_eq_mul, dotProduct_comm (H *ᵥ x), add_comm]
-
-variable [RCLike 𝕜]
+variable {𝕜 n : Type*} [Fintype n] [DecidableEq n] [RCLike 𝕜]
 
 /-- **A nearly symmetric matrix bounded below has a nondegenerate quadratic form.** Let `H` be a
 square matrix over `𝕜 = ℝ` or `ℂ` with `η * ‖w‖ ≤ ‖H *ᵥ w‖` for every vector `w` (sup norm),
