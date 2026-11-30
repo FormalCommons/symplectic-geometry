@@ -657,15 +657,10 @@ theorem hasFDerivAt_smoothedMax_weighted {E : Type*} [NormedAddCommGroup E] [Nor
     HasFDerivAt (fun y ↦ smoothedMax δ (f y) (g y))
       (((1 + smoothedSign δ (f x - g x)) / 2) • f' +
         (1 - (1 + smoothedSign δ (f x - g x)) / 2) • g') x := by
-  have h := ((hf.add hg).add ((hasDerivAt_smoothedAbs δ (f x - g x)).comp_hasFDerivAt x
-    (hf.sub hg))).mul_const (1 / 2 : ℝ)
-  convert h using 1
-  · funext y
-    simp only [smoothedMax_def, Pi.add_apply, Pi.sub_apply, Function.comp_apply]
-    ring
-  · ext v
-    simp
-    ring
+  convert ((hf.add hg).add ((hasDerivAt_smoothedAbs δ (f x - g x)).comp_hasFDerivAt x
+    (hf.sub hg))).mul_const (1 / 2 : ℝ) using 1
+  · funext y; simp only [smoothedMax_def, Pi.add_apply, Pi.sub_apply, Function.comp_apply]; ring
+  · ext v; simp; ring
 
 /-- The derivative of the smoothed maximum of two functions differentiable at `x` is at least
 the smaller of their derivatives. -/

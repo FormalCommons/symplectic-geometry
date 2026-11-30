@@ -8,6 +8,8 @@ module
 public import SymplecticGeometry.Analysis.SpecialFunctions.SmoothedMax
 public import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.Shape.ModelLevel
 
+import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.ShapeFoliation.Level
+
 /-!
 # The glue of the model handle and the collar in the shape coordinates
 
@@ -30,10 +32,11 @@ function of the collar of `SymplecticGeometry.exists_modelHandle_collar_level` o
   point `shape p`, with `∂/∂t > 0` and `∂/∂s ≤ 0` there.
 
 Near a point where `H < c₀`, or outside the closure of `Ω₀`, the glued function is `a t - s`; at
-a point of `Ω₀` where `H = c₀` it is too, as the smoothed maximum is its first argument there
-(`SymplecticGeometry.smoothedMax_eq_left`); and near a point of `Ω₀` where `c₀ < H`, which is
-not on the frontier and so is interior to `Ω₀`, it is the smoothed maximum, whose slope is a
-convex combination of the two slopes (`SymplecticGeometry.hasFDerivAt_smoothedMax_weighted`).
+a point of `Ω₀` where `H = c₀` it is too nearby, as the smoothed maximum is its first argument
+near such a point (`SymplecticGeometry.smoothedMax_eventuallyEq_left_of_continuousAt`);
+and near a point of `Ω₀` where `c₀ < H`, which is not on the frontier and so is interior to
+`Ω₀`, it is the smoothed maximum, whose slope is a convex combination of the two
+slopes (`SymplecticGeometry.hasFDerivAt_smoothedMax_weighted`).
 The smoothness is stated at the points `shape p` rather than on the quadrant, which `shape`
 does not cover when `k = 0`.
 
@@ -77,14 +80,6 @@ theorem glueShape_of_notMem (hq : q ∉ Ω₀) : glueShape a d c₀ H g₀ Ω₀
 theorem glueShape_of_le (hH : H q ≤ c₀) : glueShape a d c₀ H g₀ Ω₀ q = a * q.2 - q.1 := by
   rw [glueShape_def, ite_eq_right fun h ↦ (hH.trans_lt h.2).false]
 
-/-- The linear function `a t - s` of the shape coordinates, the model handle function in them,
-has Fréchet derivative `(v₁, v₂) ↦ a v₂ - v₁`. -/
-private theorem hasFDerivAt_linear (a : ℝ) (q : ℝ × ℝ) :
-    HasFDerivAt (fun q : ℝ × ℝ ↦ a * q.2 - q.1)
-      (a • ContinuousLinearMap.snd ℝ ℝ ℝ - ContinuousLinearMap.fst ℝ ℝ ℝ) q :=
-  ((hasFDerivAt_snd (𝕜 := ℝ) (p := q)).const_mul a).sub
-    (hasFDerivAt_fst (𝕜 := ℝ) (p := q))
-
 /-- Where the glued function is `a t - s` near `q`, it is smooth at `q` with the slopes `a` in
 `t` and `-1` in `s`. -/
 private theorem contDiffAt_glueShape_of_eventuallyEq (ha : 0 < a)
@@ -93,7 +88,8 @@ private theorem contDiffAt_glueShape_of_eventuallyEq (ha : 0 < a)
       0 < fderiv ℝ (glueShape a d c₀ H g₀ Ω₀) q (0, 1) ∧
       fderiv ℝ (glueShape a d c₀ H g₀ Ω₀) q (1, 0) ≤ 0 := by
   refine ⟨ContDiffAt.congr_of_eventuallyEq (by fun_prop) h, ?_⟩
-  rw [h.fderiv_eq, (hasFDerivAt_linear a q).fderiv]
+  have hl : DifferentiableAt ℝ (a * ·) q.2 := by fun_prop
+  rw [h.fderiv_eq, fderiv_sub_fst_apply_zero_one hl, fderiv_sub_fst_apply_one_zero hl]
   simp [ha]
 
 /-- At an interior point of `Ω₀` where `c₀ < H`, `H` is smooth with `∂H/∂t > 0` and
@@ -118,7 +114,10 @@ private theorem contDiffAt_glueShape_of_mem_interior (ha : 0 < a) (hg₀ : ContD
   refine ⟨ContDiffAt.congr_of_eventuallyEq
     ((by fun_prop : ContDiffAt ℝ ∞ (fun q : ℝ × ℝ ↦ a * q.2 - q.1) q).smoothedMax
       (hg₀.contDiffAt.comp q hHs) d) hev, ?_⟩
-  rw [hev.fderiv_eq, (hasFDerivAt_smoothedMax_weighted (hasFDerivAt_linear a q) hgd).fderiv]
+  have hl : HasFDerivAt (fun q : ℝ × ℝ ↦ a * q.2 - q.1)
+      (a • ContinuousLinearMap.snd ℝ ℝ ℝ - ContinuousLinearMap.fst ℝ ℝ ℝ) q := by
+    simpa using hasFDerivAt_sub_fst (g := (a * ·)) (q := q) (by fun_prop)
+  rw [hev.fderiv_eq, (hasFDerivAt_smoothedMax_weighted hl hgd).fderiv]
   obtain ⟨hw₀, hw₁⟩ := one_add_smoothedSign_div_two_mem_Icc d (a * q.2 - q.1 - g₀ (H q))
   set w := (1 + smoothedSign d (a * q.2 - q.1 - g₀ (H q))) / 2
   have hg := hg₀' (H q)
@@ -179,16 +178,13 @@ theorem contDiffAt_glueShape {u₃ : ℝ} (ha : 0 < a) (hd : 0 < d) (hu₃ : -u�
     rw [modelHandle_def, one_mul] at this
     rw [← heq]
     exact this
-  have hcont : ContinuousAt (fun q' : ℝ × ℝ ↦ a * q'.2 - q'.1 - (g₀ (H q') + d)) q :=
-    (by fun_prop : Continuous fun q' : ℝ × ℝ ↦ a * q'.2 - q'.1).continuousAt.sub
-      ((hg₀.continuous.continuousAt.comp hHc).add continuousAt_const)
-  filter_upwards [hcont.eventually (lt_mem_nhds (sub_pos.2 hlin))] with q' hq'
-  by_cases hq'Ω : q' ∈ Ω₀
-  · rcases le_or_gt (H q') c₀ with hle | hgt
-    · exact glueShape_of_le hle
-    rw [glueShape_of_mem hq'Ω hgt]
-    exact smoothedMax_eq_left hd (by linarith)
-  · exact glueShape_of_notMem hq'Ω
+  filter_upwards [smoothedMax_eventuallyEq_left_of_continuousAt hd
+    (by fun_prop : Continuous fun q' : ℝ × ℝ ↦ a * q'.2 - q'.1).continuousAt
+    (hg₀.continuous.continuousAt.comp hHc) hlin] with q' hq'
+  by_cases hq'Ω : q' ∈ Ω₀ ∧ c₀ < H q'
+  · rw [glueShape_of_mem hq'Ω.1 hq'Ω.2]
+    exact hq'
+  · rw [glueShape_def, ite_eq_right hq'Ω]
 
 end SymplecticGeometry
 
