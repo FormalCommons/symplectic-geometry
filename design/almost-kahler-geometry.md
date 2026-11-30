@@ -26,8 +26,8 @@ derivative on $TM$. In the statements,
 
 - $\nabla_uJ$ at `x` is `cov.hom cov J.toEndomorphism x u`, Tau Ceti's Hom
   connection applied to the section of $J$, as `DESIGN.md` defines $\nabla J$
-  for *Nijenhuis tensor*'s `Covariant.lean`; written `D u` below. If that
-  file gives the operator a name, the statements use it instead, through
+  for *Nijenhuis tensor*; written `D u` below. If the library
+  gives the operator a name, the statements use it instead, through
   its defining lemma, and nothing else changes;
 - $d\sigma(u,v,w)$ is `TauCeti.mextDeriv σ.val x ![u, v, w]`, the book's $d$
   with no factor (`TauCeti.SmoothForm.mextDeriv_apply_two`, see
@@ -106,7 +106,8 @@ derivative on $TM$. In the statements,
   only prose in Tau Ceti's Seiberg–Witten files).
   The anticommutation $(\nabla_vJ)J+J(\nabla_vJ)=0$ is Tau Ceti's
   `CovariantDerivative.hom_apply_apply_anticomm`, in pointwise form, with
-  the differentiability of `J` from `Covariant.lean`; the formula of $N_J$
+  the differentiability of `J` from Tau Ceti's
+  `mdifferentiableAt_toEndomorphism`; the formula of $N_J$
   through a torsion-free connection is built by *Nijenhuis tensor*
   (`Nijenhuis.lean`, #863).
 
@@ -184,8 +185,8 @@ follow.
 
 `TwoForm.lean` uses only Mathlib and Tau Ceti. `Trilinear.lean` uses only
 Mathlib. `LeviCivita.lean` imports `TwoForm.lean`, `Trilinear.lean`,
-*Almost complex manifolds*' `Metric.lean` and *Nijenhuis tensor*'s
-`Covariant.lean`. `Kahler.lean` imports `LeviCivita.lean` and *Nijenhuis
+*Almost complex manifolds*' `Metric.lean` and Tau Ceti's
+`Geometry/Symplectic/Manifold/AlmostComplex/Basic.lean`. `Kahler.lean` imports `LeviCivita.lean` and *Nijenhuis
 tensor*'s `Nijenhuis.lean`.
 
 ## Definitions and their API
@@ -271,7 +272,8 @@ Variables: `[RiemannianBundle (fun x : M ↦ TangentSpace I x)]`,
   the fourth identity, from `LinearMap.apply_left_eq_apply_right_of_cyclic`
   for $\alpha(u,v,w)=\langle(\nabla_uJ)v,w\rangle$, whose hypotheses are
   the first identity (Tau Ceti's `CovariantDerivative.hom_apply_apply_anticomm`,
-  with the differentiability of `J` from `Covariant.lean`) with the
+  with the differentiability of `J` from Tau Ceti's
+  `mdifferentiableAt_toEndomorphism`) with the
   skew-adjointness of $J$, and the third identity with $d\sigma=0$.
 
 In the namespace `TauCeti.SmoothTwoForm`, the milestone:
@@ -347,12 +349,12 @@ About 250 lines.
   (`TauCeti/Geometry/Symplectic/Manifold/AlmostComplex/Metric.lean`), in its identities.
 - From *Almost complex manifolds*: `Metric.lean` (#860), for `inner_apply_left_eq_neg`, in its
   identities.
-- From *Nijenhuis tensor*: `Covariant.lean`, for the differentiability of
-  `J` as a section of `End(TM)`, which Tau Ceti's $\nabla J$ and its
-  anticommutation lemma `CovariantDerivative.hom_apply_apply_anticomm` take,
-  in `LeviCivita.lean`; `Nijenhuis.lean`, for the formula of $N_J$
-  through a torsion-free connection, in `Kahler.lean` (both #863, or the
-  issue it splits off for `Covariant.lean`).
+- From *Nijenhuis tensor*: `Nijenhuis.lean`, for the formula of $N_J$
+  through a torsion-free connection, in `Kahler.lean` (#863). The
+  differentiability of `J` as a section of `End(TM)`, which Tau Ceti's
+  $\nabla J$ and its anticommutation lemma
+  `CovariantDerivative.hom_apply_apply_anticomm` take, in `LeviCivita.lean`,
+  is Tau Ceti's `mdifferentiableAt_toEndomorphism`.
 - From Tau Ceti and Mathlib: the declarations of *What there is*.
 
 ## Building issues
@@ -363,8 +365,7 @@ Each is a few hundred lines; each is blocked by the issues it names.
    About 150 lines. No blockers.
 2. **The identities for $\nabla J$, and the first milestone.**
    `Trilinear.lean` and `LeviCivita.lean`. About 300 lines. Blocked by 1,
-   by #860 (`Metric.lean`) and by #863 (`Covariant.lean`, or the issue
-   that #863 splits off for it).
+   by #860 (`Metric.lean`).
 3. **The Kähler condition, and the second milestone.** `Kahler.lean`.
    About 250 lines. Blocked by 2 and by #863 (`Nijenhuis.lean`).
 

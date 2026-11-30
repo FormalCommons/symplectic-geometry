@@ -27,7 +27,7 @@ differentiable smooth.
 
 For embeddings `f' : Z → X'` and `f : Z → X` with symplectic tangent images and a map `v` with
 `v ∘ f' = f` whose derivative is invertible along `f'` and carries one form to the other, the
-identification `TauCeti.SmoothEmbedding.normalSpaceEquivOfComp` of their normal spaces carries one
+identification `TauCeti.SmoothEmbedding.normalSpaceEquivOfTriangle` of their normal spaces carries one
 normal symplectic form to the other: this is Tau Ceti's `symplecticNormalForm_normalMap` read
 through `normalSpaceEquiv_toContinuousLinearMap`.
 
@@ -46,7 +46,7 @@ diffeomorphism `e : M' ≃ M` from a manifold on another model
   the transport of symplectic tangent images, and
   `TauCeti.SmoothTwoForm.IsNondegenerate.hasSymplecticTangentImages_codRestrict_iff`, the case of
   an embedding into an open subset.
-* `TauCeti.SmoothEmbedding.symplecticNormalForm_normalSpaceEquivOfComp`: the normal symplectic
+* `TauCeti.SmoothEmbedding.symplecticNormalForm_normalSpaceEquivOfTriangle`: the normal symplectic
   forms of a commuting triangle of embeddings.
 * `TauCeti.SmoothEmbedding.hasSymplecticTangentImages_transDiffeomorphOfBoundaryless_iff`: the
   symplectic tangent images of an embedding moved along a diffeomorphism.
@@ -137,19 +137,19 @@ variable {E V V' H G G' Z X X' : Type*} [NormedAddCommGroup E] [NormedSpace ℝ 
 /-- **Normal symplectic forms of a commuting triangle.** Let `f' : Z → X'` and `f : Z → X` be
 embeddings with symplectic tangent images and `v : X' → X` a map with `v ∘ f' = f`, with
 invertible derivative at each point `f' x`, whose derivative at `f' x` carries `σ` to `σ'`.
-Then the identification `normalSpaceEquivOfComp` of the normal spaces of `f'` and `f` at `x`
+Then the identification `normalSpaceEquivOfTriangle` of the normal spaces of `f'` and `f` at `x`
 carries the normal symplectic form of `f'` to that of `f`. -/
-theorem symplecticNormalForm_normalSpaceEquivOfComp (f' : SmoothEmbedding I J' n Z X')
+theorem symplecticNormalForm_normalSpaceEquivOfTriangle (f' : SmoothEmbedding I J' n Z X')
     (f : SmoothEmbedding I J m Z X) (hf' : hσ'.HasSymplecticTangentImages I f')
     (hf : hσ.HasSymplecticTangentImages I f) (hn : n ≠ 0) (hm : m ≠ 0)
     (hv : ∀ x, (mfderiv J' J v (f' x)).IsInvertible) (h : v ∘ f' = f) (x : Z)
     (hvσ : ∀ a b, SmoothBundleForm.eval₂ σ (v (f' x)) (mfderiv J' J v (f' x) a)
       (mfderiv J' J v (f' x) b) = SmoothBundleForm.eval₂ σ' (f' x) a b)
     (a b : f'.isImmersion.NormalSpace x hn) :
-    f.symplecticNormalForm hf x hm (f'.normalSpaceEquivOfComp f hn hm hv h x a)
-        (f'.normalSpaceEquivOfComp f hn hm hv h x b) =
+    f.symplecticNormalForm hf x hm (f'.normalSpaceEquivOfTriangle f hn hm hv h x a)
+        (f'.normalSpaceEquivOfTriangle f hn hm hv h x b) =
       f'.symplecticNormalForm hf' x hn a b := by
-  rw [normalSpaceEquivOfComp_def, ← ContinuousLinearEquiv.coe_coe,
+  rw [normalSpaceEquivOfTriangle_def, ← ContinuousLinearEquiv.coe_coe,
     normalSpaceEquiv_toContinuousLinearMap]
   exact f'.symplecticNormalForm_normalMap f hf' hf hn hm _
     (mdifferentiableAt_of_isInvertible_mfderiv (hv x)) hvσ

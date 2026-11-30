@@ -18,6 +18,7 @@ import TauCeti.Geometry.Manifold.VectorField.ModelChart
 import TauCeti.Geometry.Manifold.ContMDiff.MFDeriv
 import TauCeti.Geometry.Manifold.Diffeomorph.Prod
 import SymplecticGeometry.Topology.VectorBundle.Basic
+import TauCeti.Geometry.Manifold.VectorField.Constant
 
 /-!
 # Time-dependent flows: joint smoothness, uniqueness on intervals, naturality

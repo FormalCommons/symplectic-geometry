@@ -9,6 +9,7 @@ public import TauCeti.Geometry.Manifold.DifferentialForm.Smooth
 public import TauCeti.Geometry.Manifold.DifferentialForm.Pullback.Basic
 public import TauCeti.Geometry.Manifold.DifferentialForm.Wedge.Basic
 import TauCeti.Geometry.Manifold.DifferentialForm.Support
+import Mathlib.Topology.PartitionOfUnity
 
 /-!
 # Localizing continuous compactly supported forms

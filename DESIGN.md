@@ -2529,14 +2529,7 @@ complete target and a function on the whole half-space.
   `nijenhuis_pullback`, for Tau Ceti's `pullback` along a diffeomorphism,
   from `mfderiv_nijenhuis_of_eventually_related`; and the formula of
   $N_J$ through any torsion-free covariant derivative on $TM$, with the
-  milestone as one theorem),
-  `Geometry/Symplectic/Manifold/AlmostComplex/Covariant.lean` (the covariant
-  derivative $\nabla J$ of an almost complex structure for a covariant
-  derivative on $TM$, Tau Ceti's `CovariantDerivative.hom` applied to the
-  section `toEndomorphism`, with the differentiability of that section that
-  Tau Ceti's `CovariantDerivative.hom_apply_apply_anticomm`,
-  $(\nabla_vJ)J=-J(\nabla_vJ)$ for every covariant derivative, the
-  derivative of $J^2=-1$, takes; *Almost Kähler geometry* uses both) and
+  milestone as one theorem) and
   `Geometry/Manifold/Complex/Integrable.lean`
   (`TauCeti.SmoothAlmostComplexStructure.IsIntegrable J`: every point lies
   in the source of a chart `ψ : PartialDiffeomorph I 𝓘(ℝ, E) M E ∞` on
@@ -2646,7 +2639,7 @@ complete target and a function on the whole half-space.
   $\nabla J$, and $\nabla J=0$ if and only if $d\omega=0$ and $N_J=0$, that
   is, for a compatible pair, if and only if it is `IsKahler`).
 - **Builds on:** *Almost complex manifolds* (only `Metric.lean`); *Nijenhuis
-  tensor* (`Covariant.lean` and the connection formula of `Nijenhuis.lean`);
+  tensor* (the connection formula of `Nijenhuis.lean`);
   Mathlib's Levi-Civita connection.
 - **Milestones:** *Levi-Civita derivative of a compatible almost complex
   structure* and *Parallel almost complex structures and the Kähler
@@ -4049,7 +4042,7 @@ behind.
 | 1 | *Moser isotopy* | *Smooth families* (only `Stability.lean`; the other files can start at once); `Isotopy.lean` derives its theorem from `Moser/Family.lean` of *Isotopy extension* |
 | 1 | *Isothermal coordinates* | *Nijenhuis tensor* (only `Integrable.lean`) |
 | 1 | *Complex submanifolds* | *Nijenhuis tensor* |
-| 1 | *Almost Kähler geometry* | *Almost complex manifolds* (only `Metric.lean`), *Nijenhuis tensor* (only `Covariant.lean` and `Nijenhuis.lean`); `TwoForm.lean` can start at once |
+| 1 | *Almost Kähler geometry* | *Almost complex manifolds* (only `Metric.lean`), *Nijenhuis tensor* (only `Nijenhuis.lean`); `TwoForm.lean` can start at once |
 | 1 | *Space of compatible complex structures* | *Nijenhuis tensor* (only `Integrable.lean`), *Almost complex manifolds* (only `Metric.lean`); the merged *Siegel upper half space* and *Compatible complex structures* |
 | 1 | *Energy of pseudoholomorphic curves* | *Almost complex manifolds* (only `Metric.lean`) |
 | 1 | *Hodge theory* | *Nijenhuis tensor* (only `Integrable.lean`), *Almost complex manifolds* (only `Metric.lean`), each for one issue of its design file; the Hodge theorem for the Laplacian can start at once |

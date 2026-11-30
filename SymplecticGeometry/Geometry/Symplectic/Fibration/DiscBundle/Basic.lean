@@ -1062,13 +1062,13 @@ variable (IB Q k) in
 /-- **The normal bundle of the zero section of the disc bundle is the line bundle.** The
 isomorphism from the normal space at `b` of the zero section `discBundleZeroSection IB Q k` of the
 disc bundle onto the fibre of `PowerBundle Q k` over `b`: the derivative of the inclusion of the
-disc bundle into the total space (`TauCeti.SmoothEmbedding.normalSpaceEquivOfComp`), followed by
+disc bundle into the total space (`TauCeti.SmoothEmbedding.normalSpaceEquivOfTriangle`), followed by
 the identification `SymplecticGeometry.Bundle.normalSpaceZeroSectionEquiv` of the normal spaces of
 the zero section of a vector bundle with its fibres. -/
 def discBundleZeroSectionNormalEquiv (b : B) :
     (discBundleZeroSection IB Q k).isImmersion.NormalSpace b ENat.coe_top_ne_zero ≃L[ℝ]
       PowerBundle Q k b :=
-  ((discBundleZeroSection IB Q k).normalSpaceEquivOfComp
+  ((discBundleZeroSection IB Q k).normalSpaceEquivOfTriangle
       (Bundle.zeroSectionEmbedding IB (PowerModel k) (PowerBundle Q k) (by simp))
       ENat.coe_top_ne_zero ENat.coe_top_ne_zero
       (fun b ↦ ManifoldTotalSpace.isInvertible_mfderiv_homeomorph_symm_comp_subtypeVal _)
@@ -1078,7 +1078,7 @@ def discBundleZeroSectionNormalEquiv (b : B) :
 /-- `discBundleZeroSectionNormalEquiv` is the composite of the two identifications. -/
 theorem discBundleZeroSectionNormalEquiv_def (b : B) :
     discBundleZeroSectionNormalEquiv IB Q k b =
-      ((discBundleZeroSection IB Q k).normalSpaceEquivOfComp
+      ((discBundleZeroSection IB Q k).normalSpaceEquivOfTriangle
           (Bundle.zeroSectionEmbedding IB (PowerModel k) (PowerBundle Q k) (by simp))
           ENat.coe_top_ne_zero ENat.coe_top_ne_zero
           (fun b ↦ ManifoldTotalSpace.isInvertible_mfderiv_homeomorph_symm_comp_subtypeVal _)
@@ -1097,7 +1097,7 @@ theorem discBundleZeroSectionNormalEquiv_normalClass (b : B)
           (ManifoldTotalSpace.homeomorph (PowerModel k) (PowerBundle Q k)).symm
           (discBundleZeroSection IB Q k b) w) := by
   rw [discBundleZeroSectionNormalEquiv_def, ContinuousLinearEquiv.trans_apply,
-    SmoothEmbedding.normalSpaceEquivOfComp_normalClass]
+    SmoothEmbedding.normalSpaceEquivOfTriangle_normalClass]
   refine (Bundle.normalSpaceZeroSectionEquiv_normalClass _ b _).trans (congrArg _ ?_)
   rw [tangentSpaceCast_apply,
     mfderiv_comp_apply _ ((ManifoldTotalSpace.contMDiff_homeomorph_symm (IB := IB) ∞
@@ -1169,7 +1169,7 @@ theorem contMDiff_discBundleZeroSectionNormalEquiv {P₀ : Type*} [NormedAddComm
   have hdim : Module.finrank ℝ (PowerModel k) =
       Module.finrank ℝ (EB × PowerModel k) - Module.finrank ℝ EB := by
     rw [Module.finrank_prod, Nat.add_sub_cancel_left]
-  have h₁ := (discBundleZeroSection IB Q k).contMDiff_normalSpaceEquivOfComp
+  have h₁ := (discBundleZeroSection IB Q k).contMDiff_normalSpaceEquivOfTriangle
     (Bundle.zeroSectionEmbedding IB (PowerModel k) (PowerBundle Q k) (by simp))
     ENat.coe_top_ne_zero ENat.coe_top_ne_zero (r := ∞) (by simp) (by simp) hP₀ hdim
     (ContMDiff.comp (ManifoldTotalSpace.contMDiff_homeomorph_symm (∞ + 1) (PowerModel k)

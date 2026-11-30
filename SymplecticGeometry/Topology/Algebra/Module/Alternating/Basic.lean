@@ -131,7 +131,7 @@ def appendLeft (f : W [⋀^Fin (r + m)]→L[R] N) (u : Fin r → W) : W [⋀^Fin
       have h : ⇑((f.toAlternatingMap.domDomCongr finSumFinEquiv.symm).currySum u) =
           fun w ↦ f (Fin.append u w) := by
         funext w
-        simp
+        simp [Fin.sumElim_comp_finSumFinEquiv_symm]
       simp only [MultilinearMap.toFun_eq_coe, AlternatingMap.coe_multilinearMap, h]
       refine f.cont.comp <| continuous_pi fun p ↦ ?_
       refine Fin.addCases (fun j ↦ ?_) (fun j ↦ ?_) p

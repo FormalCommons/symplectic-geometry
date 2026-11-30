@@ -13,7 +13,7 @@ public import TauCeti.Geometry.Symplectic.Manifold.AlmostComplex.CompatibleMetri
 public import TauCeti.Geometry.Manifold.VectorBundle.CovariantDerivative.Trivial
 public import TauCeti.Geometry.Symplectic.Manifold.Flat
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.CovariantDerivative.TwoForm
-import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.Covariant
+import TauCeti.Geometry.Symplectic.Manifold.AlmostComplex.Basic
 public import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.Metric
 import SymplecticGeometry.LinearAlgebra.ComplexStructure.Trilinear
 
