@@ -75,8 +75,8 @@ variable {k : ℤ} {y : M}
 open Classical in
 /-- The **pencil map** of a pair `s = (s⁰, s¹)` of sections of `PowerBundle P k`: the point
 `[⟪e, s⁰ y⟫ : ⟪e, s¹ y⟫]` of the projective line, for `e` the first nonzero component of `s y`,
-and `[1 : 0]` where `s y = 0`. Any nonzero vector `e` of the fibre gives the same point
-(`SymplecticGeometry.pencilMap_eq_mk_inner`). -/
+and `[1 : 0]` where `s y = 0`. Where `s y ≠ 0`, any nonzero vector `e` of the fibre gives the
+same point (`SymplecticGeometry.pencilMap_eq_mk_inner`). -/
 noncomputable def pencilMap (k : ℤ) (s : Π y, PowerBundle P k y × PowerBundle P k y) (y : M) :
     ℙ ℂ (Fin 2 → ℂ) :=
   let e := if (s y).1 = 0 then (s y).2 else (s y).1
