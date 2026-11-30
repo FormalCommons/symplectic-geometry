@@ -49,10 +49,10 @@ every point where `∂̄` dominates: the counterparts for the pencil quotient of
   the derivative at `0` of the `∂̄` of `q` on the chart has norm at most `C * k ^ (-1/2)`, and
   that of `q` norm at most `C`.
 * `SymplecticGeometry.norm_dbarFunction_pencilQuotient_lt_norm_delFunction`: at a single point
-  `y` and a single `k`, with `(s y).1 ≠ 0`, `‖s y‖ ≤ 2 * ‖(s y).1‖` and the pair and its
-  quotient `f` differentiable at `y`, if the `(1,0)`-parts of the pair have a right inverse of
+  `y` and a single `k`, with `(s y).1 ≠ 0`, `‖s y‖ ≤ 2 * ‖(s y).1‖` and both components of
+  the pair differentiable at `y`, if the `(1,0)`-parts of the pair have a right inverse of
   rescaled norm at most `η⁻¹` and the rescaled `(0,1)`-parts of both components are below
-  `η / 3`, then `‖∂̄f y‖ < ‖∂f y‖`. It is the case `κ = 1` of
+  `η / 3`, then, for the pencil quotient `f`, `‖∂̄f y‖ < ‖∂f y‖`. It is the case `κ = 1` of
   `norm_dbarFunction_pencilQuotient_lt_mul_norm_delFunction`, which compares `‖∂̄f y‖` with
   `κ * ‖∂f y‖`. Both rest on the Leibniz rule `powerConnection_snd_eq` for `s¹ = f • s⁰`, the
   lower bound `one_le_norm_delFunction_mul` on `∂f` and the upper bound
@@ -395,15 +395,15 @@ variable {E H M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
   {α : SmoothForm (I.prod (𝓡 1)) (ManifoldTotalSpace Circle P) ℝ 1} {k₀ : ℕ} {ρ₀ : ℝ}
 
 /-- **The Leibniz rule for the pencil quotient.** Where the first component of the pair `s` does
-not vanish and both components and the pencil quotient `f` are differentiable at `y`,
-`D_k s¹ = f(y) • D_k s⁰ + df_y ⊗ s⁰(y)` at `y`: near `y`, `s¹ = f • s⁰`. -/
+not vanish and both components are differentiable at `y`, the pencil quotient `f`
+satisfies `D_k s¹ = f(y) • D_k s⁰ + df_y ⊗ s⁰(y)` at `y`: near `y`, `s¹ = f • s⁰`. -/
 theorem powerConnection_snd_eq {k : ℕ} {s : Π y, PowerBundle P k y × PowerBundle P k y}
     {y : M}
     (hd₀ : MDifferentiableAt I (I.prod 𝓘(ℝ, PowerModel k))
       (fun y' ↦ TotalSpace.mk' (PowerModel k) y' (s y').1) y)
     (hd₁ : MDifferentiableAt I (I.prod 𝓘(ℝ, PowerModel k))
       (fun y' ↦ TotalSpace.mk' (PowerModel k) y' (s y').2) y)
-    (hf : MDifferentiableAt I 𝓘(ℝ, ℂ) (pencilQuotient k s) y) (hne : (s y).1 ≠ 0) :
+    (hne : (s y).1 ≠ 0) :
     powerConnection α k (fun y' ↦ (s y').2) y =
       pencilQuotient k s y • powerConnection α k (fun y' ↦ (s y').1) y +
         (mvfderiv I (pencilQuotient k s) y).smulRight (s y).1 := by
@@ -418,7 +418,8 @@ theorem powerConnection_snd_eq {k : ℕ} {s : Π y, PowerBundle P k y × PowerBu
     hd₁.congr_of_eventuallyEq
       (hev.mono fun y' h ↦ congrArg (TotalSpace.mk' (PowerModel k) y') h.symm)
   have hcov := (powerConnection α k).isCovariantDerivativeOnUniv
-  rw [← hcov.leibniz_complex (isComplexLinearOperator_powerConnection α k) hd₀ hf]
+  rw [← hcov.leibniz_complex (isComplexLinearOperator_powerConnection α k) hd₀
+    (mdifferentiableAt_pencilQuotient hd₀ hd₁ hne)]
   exact hcov.congr_of_eventuallyEq hd₁ hd Filter.univ_mem hev
 
 variable [RiemannianBundle (fun x : M ↦ TangentSpace I x)]
@@ -451,10 +452,11 @@ theorem one_le_norm_delFunction_mul {k : ℕ}
 
 /-- **`∂` of the pencil quotient dominates `∂̄` at a point, up to a factor.** Let `s` be a pair
 of sections of `PowerBundle P k` and `y` a point with `(s y).1 ≠ 0` and
-`‖s y‖ ≤ 2 * ‖(s y).1‖`, where both components and the pencil quotient `f` are differentiable.
-Write `c = (2π k)^(-1/2)`. If the `(1,0)`-parts of the derivatives of the pair at `y` have a
-right inverse `g` with `‖g‖ ≤ c * η⁻¹`, and the rescaled `(0,1)`-parts of the derivatives of the
-components satisfy `c * ‖∂̄s¹‖ + 2 * (c * ‖∂̄s⁰‖) < κ * η`, then `‖∂̄f y‖ < κ * ‖∂f y‖`. -/
+`‖s y‖ ≤ 2 * ‖(s y).1‖`, where both components are differentiable, and `f` the pencil
+quotient. Write `c = (2π k)^(-1/2)`. If the `(1,0)`-parts of the derivatives of the pair at
+`y` have a right inverse `g` with `‖g‖ ≤ c * η⁻¹`, and the rescaled `(0,1)`-parts of the
+derivatives of the components satisfy `c * ‖∂̄s¹‖ + 2 * (c * ‖∂̄s⁰‖) < κ * η`, then
+`‖∂̄f y‖ < κ * ‖∂f y‖`. -/
 theorem norm_dbarFunction_pencilQuotient_lt_mul_norm_delFunction {k : ℕ}
     {s : Π y, PowerBundle P k y × PowerBundle P k y} {y : M} {η κ : ℝ}
     (hne : (s y).1 ≠ 0) (hy : ‖s y‖ ≤ 2 * ‖(s y).1‖)
@@ -462,7 +464,6 @@ theorem norm_dbarFunction_pencilQuotient_lt_mul_norm_delFunction {k : ℕ}
       (fun y' ↦ TotalSpace.mk' (PowerModel k) y' (s y').1) y)
     (hd₁ : MDifferentiableAt I (I.prod 𝓘(ℝ, PowerModel k))
       (fun y' ↦ TotalSpace.mk' (PowerModel k) y' (s y').2) y)
-    (hf : MDifferentiableAt I 𝓘(ℝ, ℂ) (pencilQuotient k s) y)
     {g : PowerBundle P k y × PowerBundle P k y →L[ℝ] TangentSpace I y}
     (hg : pairOneZeroPart J α k s y ∘L g = ContinuousLinearMap.id ℝ _)
     (hgn : ‖g‖ ≤ (2 * Real.pi * k) ^ (-1 / 2 : ℝ) * η⁻¹)
@@ -477,7 +478,7 @@ theorem norm_dbarFunction_pencilQuotient_lt_mul_norm_delFunction {k : ℕ}
   set c := (2 * Real.pi * k) ^ (-1 / 2 : ℝ)
   have hs₀y : 0 < ‖s₀ y‖ := norm_pos_iff.2 hne
   -- The Leibniz rule splits the `(1,0)`- and `(0,1)`-parts of `D_k s¹` at `y`.
-  have hfs := powerConnection_snd_eq (α := α) hd₀ hd₁ hf hne
+  have hfs := powerConnection_snd_eq (α := α) hd₀ hd₁ hne
   have hdel : J.oneZeroPart (powerConnection α k s₁ y) =
       f y • J.oneZeroPart (powerConnection α k s₀ y) + (J.delFunction f y).smulRight (s₀ y) := by
     rw [hfs, J.oneZeroPart_add, J.oneZeroPart_complex_smul, J.oneZeroPart_mvfderiv_smulRight]
@@ -520,7 +521,7 @@ theorem norm_dbarFunction_pencilQuotient_lt_mul_norm_delFunction {k : ℕ}
 
 /-- **`∂` of the pencil quotient dominates `∂̄` at a point.** Let `s` be a pair of sections of
 `PowerBundle P k` and `y` a point with `(s y).1 ≠ 0` and `‖s y‖ ≤ 2 * ‖(s y).1‖`, where both
-components and the pencil quotient `f` are differentiable. Write `c = (2π k)^(-1/2)`. If the
+components are differentiable, and `f` the pencil quotient. Write `c = (2π k)^(-1/2)`. If the
 `(1,0)`-parts of the derivatives of the pair at `y` have a right inverse `g` with
 `‖g‖ ≤ c * η⁻¹`, and the rescaled `(0,1)`-parts `c * ‖∂̄sⁱ‖` of the derivatives of both
 components are less than `η / 3`, then `‖∂̄f y‖ < ‖∂f y‖`. -/
@@ -531,7 +532,6 @@ theorem norm_dbarFunction_pencilQuotient_lt_norm_delFunction {k : ℕ}
       (fun y' ↦ TotalSpace.mk' (PowerModel k) y' (s y').1) y)
     (hd₁ : MDifferentiableAt I (I.prod 𝓘(ℝ, PowerModel k))
       (fun y' ↦ TotalSpace.mk' (PowerModel k) y' (s y').2) y)
-    (hf : MDifferentiableAt I 𝓘(ℝ, ℂ) (pencilQuotient k s) y)
     {g : PowerBundle P k y × PowerBundle P k y →L[ℝ] TangentSpace I y}
     (hg : pairOneZeroPart J α k s y ∘L g = ContinuousLinearMap.id ℝ _)
     (hgn : ‖g‖ ≤ (2 * Real.pi * k) ^ (-1 / 2 : ℝ) * η⁻¹)
@@ -540,8 +540,8 @@ theorem norm_dbarFunction_pencilQuotient_lt_norm_delFunction {k : ℕ}
     (h₁ : (2 * Real.pi * k) ^ (-1 / 2 : ℝ) *
       ‖J.zeroOnePart (powerConnection α k (fun y' ↦ (s y').2) y)‖ < η / 3) :
     ‖J.dbarFunction (pencilQuotient k s) y‖ < ‖J.delFunction (pencilQuotient k s) y‖ := by
-  simpa using norm_dbarFunction_pencilQuotient_lt_mul_norm_delFunction (κ := 1) hne hy hd₀ hd₁ hf
-    hg hgn (by linarith)
+  simpa using norm_dbarFunction_pencilQuotient_lt_mul_norm_delFunction (κ := 1) hne hy hd₀ hd₁ hg
+    hgn (by linarith)
 
 variable [FiniteDimensional ℝ E] [CompactSpace M]
   [IsContinuousRiemannianBundle E (fun x : M ↦ TangentSpace I x)]
@@ -567,17 +567,13 @@ theorem IsUniformlyTransversePair.eventually_norm_zeroOnePart_lt_norm_oneZeroPar
   obtain ⟨C₀, hC₀⟩ := D.exists_rpow_mul_norm_zeroOnePart_powerConnection_le hJ hα hρ₀ hs₀
   obtain ⟨C₁, hC₁⟩ := D.exists_rpow_mul_norm_zeroOnePart_powerConnection_le hJ hα hρ₀ hs₁
   filter_upwards [isUniformlyTransversePair_def.1 ht, hC₀, hC₁,
-    hs₀.eventually_contMDiff D hρ₀, hs₁.eventually_contMDiff D hρ₀,
-    ((D.isAsymptoticallyHolomorphic_def _).1 hs₀).1,
-    ((D.isAsymptoticallyHolomorphic_def _).1 hs₁).1,
-    Filter.eventually_ge_atTop k₀, Filter.eventually_ne_atTop 0,
+    hs₀.eventually_contMDiff D hρ₀, hs₁.eventually_contMDiff D hρ₀, Filter.eventually_ne_atTop 0,
     Real.eventually_mul_rpow_neg_half_lt (C₁ + 2 * C₀) (mul_pos hκ hη)]
-    with k hk hk₀ hk₁ hc₀ hc₁ hr₀ hr₁ hkk hk0 hsmall y hy hne hy₁
+    with k hk hk₀ hk₁ hc₀ hc₁ hk0 hsmall y hy hne hy₁
   obtain ⟨g, hg, hgn⟩ := (le_pairTransversalityQuantity_iff hk0 hη (s k) y).1 (hk y) hy
   refine norm_dbarFunction_pencilQuotient_lt_mul_norm_delFunction hne hy₁
-    ((hc₀ y).mdifferentiableAt (by simp)) ((hc₁ y).mdifferentiableAt (by simp))
-    (D.mdifferentiableAt_pencilQuotient hkk ((hr₀ y).1.differentiableAt (by simp))
-      ((hr₁ y).1.differentiableAt (by simp)) hne) hg hgn (lt_of_le_of_lt ?_ hsmall)
+    ((hc₀ y).mdifferentiableAt (by simp)) ((hc₁ y).mdifferentiableAt (by simp)) hg hgn
+    (lt_of_le_of_lt ?_ hsmall)
   have := hk₀ y
   have := hk₁ y
   linarith

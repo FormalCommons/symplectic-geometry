@@ -9,11 +9,11 @@ public import Mathlib.Analysis.Calculus.BumpFunction.InnerProduct
 public import Mathlib.Analysis.SpecialFunctions.SmoothTransition
 import Mathlib.Analysis.Calculus.Deriv.MeanValue
 import Mathlib.Analysis.Calculus.LocalExtr.Basic
+import SymplecticGeometry.Analysis.SpecialFunctions.ConcaveTruncation
 import SymplecticGeometry.Analysis.SpecialFunctions.SmoothTransition.Deriv
 import SymplecticGeometry.Order.Monotone.Basic
 public import TauCeti.Geometry.Manifold.Instances.Icc.CollaredSmoothTransition
 import TauCeti.Analysis.Calculus.Deriv.Parity
-public import TauCeti.Analysis.SpecialFunctions.ConcaveTruncation
 public import TauCeti.Analysis.SpecialFunctions.SmoothTransition
 
 /-!
@@ -61,12 +61,9 @@ is a smooth monotone function that is `0` up to `p`, `κ` from `q` on, positive 
 has positive derivative on `(p, q)` (`Real.exists_contDiff_monotone_eqOn_zero_Iic_deriv_pos_Ioo`).
 
 For Tau Ceti's concave truncation `TauCeti.concaveTruncation a b`, the primitive of
-`x ↦ 1 - τ((x - a) / (b - a))` that is the identity up to `a`, it computes the second derivative,
-`-τ'((x - a) / (b - a)) / (b - a)` (`TauCeti.deriv_deriv_concaveTruncation`), which is at
-least `-2 / (b - a)` for `a ≤ b` (`TauCeti.neg_two_div_le_deriv_deriv_concaveTruncation`), by
-`τ' ≤ 2`. For `a < b` the truncation is at most `b` (`TauCeti.concaveTruncation_le_right`) and at
-least `x - (x - a) ^ 2 / (b - a)` (`TauCeti.sub_sq_div_le_concaveTruncation`), by `τ y ≤ 2 y` for
-`y ≥ 0`. So for `0 ≤ s` the function `x ↦ s (x - concaveTruncation a b x)` is a smooth ramp: it
+`x ↦ 1 - τ((x - a) / (b - a))` that is the identity up to `a`, the bounds on its values and on its
+second derivative in `SymplecticGeometry/Analysis/SpecialFunctions/ConcaveTruncation.lean` show
+that for `0 ≤ s` the function `x ↦ s (x - concaveTruncation a b x)` is a smooth ramp: it
 is `0` up to `a`, its slope `s τ((x - a) / (b - a))` lies in `[0, s]` and rises monotonically
 from `0` on `(-∞, a]` to `s` on `[b, ∞)`, its second derivative is at most `2 s / (b - a)`,
 and it lies between `max 0 (s (x - b))` and `s (x - a) ^ 2 / (b - a)`, and below `s (x - a)`
@@ -305,61 +302,6 @@ theorem deriv_smoothLowerTruncation_pos {a b s : ℝ} (hab : a < b) (hs : a < s)
   have := sub_pos.2 hs
   positivity
 
-/-- The second derivative of the concave truncation is `-τ' ((s - a) / (b - a)) / (b - a)`. -/
-theorem hasDerivAt_deriv_concaveTruncation (a b s : ℝ) :
-    HasDerivAt (deriv (concaveTruncation a b))
-      (-(deriv Real.smoothTransition ((s - a) / (b - a)) / (b - a))) s := by
-  rw [funext (deriv_concaveTruncation a b)]
-  have h := ((((hasDerivAt_id' s).sub_const a).div_const (b - a)).smoothTransition).const_sub 1
-  convert h using 1
-  ring
-
-/-- The second derivative of the concave truncation is `-τ' ((s - a) / (b - a)) / (b - a)`. -/
-@[simp]
-theorem deriv_deriv_concaveTruncation (a b s : ℝ) :
-    deriv (deriv (concaveTruncation a b)) s =
-      -(deriv Real.smoothTransition ((s - a) / (b - a)) / (b - a)) :=
-  (hasDerivAt_deriv_concaveTruncation a b s).deriv
-
-/-- For `a ≤ b`, the second derivative of the concave truncation is at least `-2 / (b - a)`. -/
-theorem neg_two_div_le_deriv_deriv_concaveTruncation {a b : ℝ} (hab : a ≤ b) (s : ℝ) :
-    -(2 / (b - a)) ≤ deriv (deriv (concaveTruncation a b)) s := by
-  rw [deriv_deriv_concaveTruncation, neg_le_neg_iff]
-  exact div_le_div_of_nonneg_right (Real.smoothTransition.deriv_le_two _) (sub_nonneg.2 hab)
-
-/-- For `a < b`, the concave truncation is at most `b`. -/
-theorem concaveTruncation_le_right {a b : ℝ} (hab : a < b) (s : ℝ) :
-    concaveTruncation a b s ≤ b :=
-  ((monotone_concaveTruncation a b).ge_of_eqOn_Ici
-    (fun _ h ↦ concaveTruncation_of_right_le hab h) s).trans (concaveTruncation_le_self hab.le b)
-
-/-- For `a < b`, the concave truncation falls short of the identity by at most
-`(s - a) ^ 2 / (b - a)`. -/
-theorem sub_sq_div_le_concaveTruncation {a b : ℝ} (hab : a < b) (s : ℝ) :
-    s - (s - a) ^ 2 / (b - a) ≤ concaveTruncation a b s := by
-  rcases le_total s a with h | h
-  · rw [concaveTruncation_of_le_left hab.le h]
-    exact sub_le_self s (div_nonneg (sq_nonneg _) (sub_pos.2 hab).le)
-  have hba := sub_pos.2 hab
-  let g : ℝ → ℝ := fun x ↦ concaveTruncation a b x - (x - (x - a) ^ 2 / (b - a))
-  have hg : ∀ x, HasDerivAt g
-      (1 - Real.smoothTransition ((x - a) / (b - a)) - (1 - 2 * ((x - a) / (b - a)))) x := by
-    intro x
-    refine HasDerivAt.congr_deriv ((hasDerivAt_concaveTruncation a b x).sub ((hasDerivAt_id' x).sub
-      ((((hasDerivAt_id' x).sub_const a).pow 2).div_const (b - a)))) ?_
-    field_simp
-    ring
-  have hm : MonotoneOn g (Set.Ici a) := by
-    refine monotoneOn_of_hasDerivWithinAt_nonneg (convex_Ici a)
-      (fun x _ ↦ (hg x).continuousAt.continuousWithinAt) (fun x _ ↦ (hg x).hasDerivWithinAt)
-      fun x hx ↦ ?_
-    rw [interior_Ici] at hx
-    have := Real.smoothTransition.le_two_mul (div_nonneg (sub_nonneg.2 (le_of_lt hx)) hba.le)
-    linarith
-  have := hm Set.self_mem_Ici h h
-  simp only [g, concaveTruncation_left, sub_self, ne_eq, OfNat.ofNat_ne_zero,
-    not_false_eq_true, zero_pow, zero_div, sub_zero] at this
-  linarith
 end TauCeti
 
 namespace Real
