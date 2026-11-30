@@ -102,7 +102,9 @@ With this `J'`, both parts have closed formulas: `½ (F - i • F ∘L J)` for t
 `TauCeti.complexAntilinearPartContinuousLinearMap_smulIEquiv_eq`); taking the linear part of a
 real-bilinear map in each argument in turn gives
 `¼ (H x y - i H (J x) y - i H x (J y) - H (J x) (J y))`
-(`TauCeti.complexLinearPartContinuousLinearMap_smulIEquiv_comp_apply_apply`). Both parts commute
+(`TauCeti.complexLinearPartContinuousLinearMap_smulIEquiv_comp_apply_apply`), which is symmetric
+when `H` is (`TauCeti.complexLinearPartContinuousLinearMap_smulIEquiv_comp_apply_apply_comm`).
+Both parts commute
 with complex scalars (`TauCeti.complexLinearPartContinuousLinearMap_smulIEquiv_complex_smul`,
 `TauCeti.complexAntilinearPartContinuousLinearMap_smulIEquiv_complex_smul`).
 For multiplication by `i` on complex normed spaces,
@@ -778,6 +780,20 @@ theorem complexLinearPartContinuousLinearMap_smulIEquiv_comp_apply_apply (J : V 
   simp only [ContinuousLinearMap.comp_apply, complexLinearPartContinuousLinearMap_smulIEquiv_eq,
     smul_apply, sub_apply, smul_sub, smul_smul, Complex.I_mul_I, map_smul, map_sub]
   module
+
+/-- For multiplication by `i` on `V →L[ℝ] W` and on `W`, the part of a symmetric real-bilinear map
+`H` that is complex linear for `J` in both arguments is symmetric. -/
+theorem complexLinearPartContinuousLinearMap_smulIEquiv_comp_apply_apply_comm (J : V →L[ℝ] V)
+    {H : V →L[ℝ] V →L[ℝ] W} (hH : ∀ x y, H x y = H y x) (x y : V) :
+    (complexLinearPartContinuousLinearMap J (Complex.smulIEquiv W : W →L[ℝ] W)).comp
+        (complexLinearPartContinuousLinearMap J
+          (Complex.smulIEquiv (V →L[ℝ] W) : (V →L[ℝ] W) →L[ℝ] _) H) x y =
+      (complexLinearPartContinuousLinearMap J (Complex.smulIEquiv W : W →L[ℝ] W)).comp
+        (complexLinearPartContinuousLinearMap J
+          (Complex.smulIEquiv (V →L[ℝ] W) : (V →L[ℝ] W) →L[ℝ] _) H) y x := by
+  simp only [complexLinearPartContinuousLinearMap_smulIEquiv_comp_apply_apply]
+  rw [hH x y, hH (J x) y, hH x (J y), hH (J x) (J y)]
+  abel_nf
 
 /-- For multiplication by `i` on a complex normed space `W`, the continuous complex-linear
 part for `J` commutes with complex scalars: the part of `c • F` is `c •` the part of `F`. -/

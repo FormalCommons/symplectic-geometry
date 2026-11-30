@@ -24,8 +24,8 @@ import SymplecticGeometry.Order.Monotone.Basic
 /-!
 # The cylinder leaves near the bottom leaf
 
-A step of `exists_shapeFoliation_cylinder` (`Surround/ModelHandle.lean`): the leaves whose label
-`u` lies in `[u₀, u₀ + η]`, a little above the bottom leaf `u₀ = -64 δ²`. Over the radius `R`
+A step of `exists_shapeFoliation_cylinder` (`Surround/ModelHandle/Basic.lean`): the leaves whose
+label `u` lies in `[u₀, u₀ + η]`, a little above the bottom leaf `u₀ = -64 δ²`. Over the radius `R`
 such a leaf is the smoothed minimum
 
 `ρ u R = smoothedMin w (√(R² - u) / 8) (c u + Q R)`

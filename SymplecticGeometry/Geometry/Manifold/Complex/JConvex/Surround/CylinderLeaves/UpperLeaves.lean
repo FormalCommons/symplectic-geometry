@@ -17,7 +17,7 @@ import SymplecticGeometry.Order.Basic
 /-!
 # The cylinder leaves past `u₀ + η`: the standard clause
 
-A step of `exists_shapeFoliation_cylinder` (`Surround/ModelHandle.lean`), for the leaves
+A step of `exists_shapeFoliation_cylinder` (`Surround/ModelHandle/Basic.lean`), for the leaves
 `u ∈ (u₀ + η, u₂]`. With the leaf over `R`, `ψ̂ u = leafOverR ψ δ rₐ u₃' u`
 (`CylinderLeaves/OverR.lean`), and the curve `q = cylinderCurve w_Q c V Q P_u` of the profile
 `P_u R = P (R - R_p u) + S (R - R_s u)` (`CylinderLeaves/Curve.lean`), the leaf is

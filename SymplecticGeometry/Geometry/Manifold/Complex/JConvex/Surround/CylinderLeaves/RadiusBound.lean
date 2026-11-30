@@ -14,8 +14,8 @@ import SymplecticGeometry.Analysis.Calculus.ContDiff.Prod
 /-!
 # A bound on the radius of the leaves over `R`
 
-A step of `exists_shapeFoliation_cylinder` (`Surround/ModelHandle.lean`). Let `ψ` be a family of
-leaves, smooth in `(u, r)` on `[u₀, u₂] × [rₐ, ∞)` with `∂ψ/∂u > 0` there, where `u₀ ≥ -64 δ²`;
+A step of `exists_shapeFoliation_cylinder` (`Surround/ModelHandle/Basic.lean`). Let `ψ` be a family
+of leaves, smooth in `(u, r)` on `[u₀, u₂] × [rₐ, ∞)` with `∂ψ/∂u > 0` there, where `u₀ ≥ -64 δ²`;
 `exists_smoothed_gluedLeafFamily` (`CylinderLeaves/Smoothing.lean`) gives such a family with
 `u₀ = -64 δ²`. Suppose that the leaves `u ∈ [u₀, u₃]` are standard, `ψ u r = √(64 r² + u)`,
 from a radius `r₀ ≥ rₐ` on, and that the lowest leaf is nonnegative. Then every leaf

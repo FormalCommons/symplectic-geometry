@@ -13,7 +13,7 @@ import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.CylinderLea
 /-!
 # The cylinder leaves up to `u₀ + η`
 
-A step of `exists_shapeFoliation_cylinder` (`Surround/ModelHandle.lean`), for the leaves
+A step of `exists_shapeFoliation_cylinder` (`Surround/ModelHandle/Basic.lean`), for the leaves
 `u ∈ [u₀, u₀ + η]`, `u₀ = -64 δ²`, with the data of `eventually_exists_cylinderLeafData`
 (`CylinderLeaves/Data.lean`). With the curve `q = cylinderCurve w_Q c V Q P_u`
 (`CylinderLeaves/Curve.lean`) of the profile `P_u R = P (R - R_p u) + S (R - R_s u)`, such a leaf
