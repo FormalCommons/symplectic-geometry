@@ -43,7 +43,7 @@ from `(s₀, s₀)` instead of zero.
 
 The sizes of the corrections are kept below a constant `λ`, chosen so that the whole correction of
 each component, of `1`-jet norm at most `C * λ` by `exists_jetNorm_sum_affinePeakSection_le`, is
-at most `η₀ / 2`; `SymplecticGeometry.IsUniformlyTransverse.add_of_jetNorm_le` then keeps each
+at most `η₀ / 2`; `SymplecticGeometry.IsUniformlyTransverse.sub_of_jetNorm_le` then keeps each
 component uniformly transverse with constant `η₀ / 2`, and
 `isAsymptoticallyHolomorphic_sum_affinePeakSection` keeps it asymptotically holomorphic.
 
@@ -262,25 +262,18 @@ theorem exists_isUniformlyTransversePair [FiniteDimensional ℝ E] [CompactSpace
       ‖(WithLp.toLp 2 fun j ↦ w k x (i, j) : EuclideanSpace ℂ (Option ι))‖ ≤ lam :=
     hw.mono fun k h x hx ↦ (EuclideanSpace.norm_toLp_apply_mk_le (w k x) i).trans (h.1 x hx)
   -- Each component is asymptotically holomorphic and uniformly transverse.
+  have hsum (i : Fin 2) := D.isAsymptoticallyHolomorphic_sum_affinePeakSection hg hJ hα hρ₀ S _
+    hlam.le hS (hu i)
   have hAH (i : Fin 2) : D.IsAsymptoticallyHolomorphic fun k ↦
-      s₀ k - ∑ x ∈ S k, D.affinePeakSection k x (WithLp.toLp 2 fun j ↦ w k x (i, j)) := by
-    simpa only [sub_eq_add_neg] using IsAsymptoticallyHolomorphic.add D hs₀
-      (D.isAsymptoticallyHolomorphic_sum_affinePeakSection hg hJ hα hρ₀ S _ hlam.le hS (hu i)).neg
+      s₀ k - ∑ x ∈ S k, D.affinePeakSection k x (WithLp.toLp 2 fun j ↦ w k x (i, j)) :=
+    hs₀.sub D (hsum i)
   have hUT (i : Fin 2) : IsUniformlyTransverse J α (η₀ / 2) fun k ↦
-      s₀ k - ∑ x ∈ S k, D.affinePeakSection k x (WithLp.toLp 2 fun j ↦ w k x (i, j)) := by
-    have h := hs₀T.add_of_jetNorm_le D hg hα hρ₀ (ε := C * lam)
-      (t := fun k ↦ -∑ x ∈ S k, D.affinePeakSection k x (WithLp.toLp 2 fun j ↦ w k x (i, j)))
-      (hs₀sm.mono fun k h x ↦ (h x).1.differentiableAt (by simp))
-      ((D.eventually_contDiffAt_reading_and_dbarReading_sum_affinePeakSection hρ₀).mono
-        fun k h x ↦ by
-          rw [reading_neg]
-          exact (h (S k) _ x).1.neg.differentiableAt (by simp))
-      (by
+      s₀ k - ∑ x ∈ S k, D.affinePeakSection k x (WithLp.toLp 2 fun j ↦ w k x (i, j)) :=
+    (hs₀T.sub_of_jetNorm_le D hg hα hρ₀ (ε := C * lam)
+      (hs₀.eventually_differentiableAt_reading D)
+      ((hsum i).eventually_differentiableAt_reading D) (by
         filter_upwards [hC, hS, hu i] with k hCk hSk huk x
-        rw [jetNorm_neg]
-        exact (hCk x (S k) (hSk x) lam _ hlam.le huk).1)
-    exact (h.mono (by linarith)).congr
-      (Filter.Eventually.of_forall fun k ↦ (sub_eq_add_neg _ _).symm)
+        exact (hCk x (S k) (hSk x) lam _ hlam.le huk).1)).mono (by linarith)
   refine ⟨fun k y ↦
       ((s₀ k - ∑ x ∈ S k, D.affinePeakSection k x (WithLp.toLp 2 fun j ↦ w k x (0, j))) y,
         (s₀ k - ∑ x ∈ S k, D.affinePeakSection k x (WithLp.toLp 2 fun j ↦ w k x (1, j))) y),
