@@ -112,12 +112,9 @@ theorem deriv_smoothedMin_sqrt_sq_sub_div_eight_cylinderCurve_neg (hu : u < 0) (
     (hV' : |deriv V u| ≤ -deriv c u / 2) :
     deriv (fun u ↦ smoothedMin w (√(R ^ 2 - u) / 8)
       (cylinderCurve w_Q c V Q (fun u R ↦ P (R - R_p u) + S (R - R_s u)) u R)) u < 0 := by
-  have hPu : DifferentiableAt ℝ (fun u ↦ P (R - R_p u) + S (R - R_s u)) u :=
-    (hPd.differentiableAt.comp u ((differentiableAt_const R).sub hRpd)).add
-      (hSd.differentiableAt.comp u ((differentiableAt_const R).sub hRsd))
   exact deriv_smoothedMin_sqrt_sub_div_eight_neg (by nlinarith)
-    (deriv_cylinderCurve_neg w_Q hV hPu (antitone_cylinderProfile hP hS hRp hRs R).deriv_nonpos
-      hc' hV')
+    (deriv_cylinderCurve_neg w_Q hV (differentiableAt_cylinderProfile (hPd _) (hSd _) hRpd hRsd)
+      (antitone_cylinderProfile hP hS hRp hRs R).deriv_nonpos hc' hV')
 
 /-! ### The radii of the bend and of the slope step -/
 
