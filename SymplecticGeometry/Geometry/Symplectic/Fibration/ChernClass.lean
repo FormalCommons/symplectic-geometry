@@ -239,13 +239,9 @@ theorem map_realFirstChernClass_vertical [FiniteDimensional ℝ EF] [IF.Boundary
     Trivialization.coe_mfderivFiberInclusionMapEquiv_apply hdj hb' y v
   have hΦ : ContMDiff (IF.prod 𝓘(ℝ, EF)) (IF.prod 𝓘(ℝ, Fin k → ℝ)) ∞
       (fun p : TangentBundle IF F ↦ TotalSpace.mk' (Fin k → ℝ) p.proj (Φ p.proj p.snd)) := by
-    rw [_root_.Bundle.Pullback.contMDiff_iff j hj]
-    refine ⟨contMDiff_proj _, fun p ↦ hD.contMDiffAt_totalSpace_mk
-      (b := fun p : TangentBundle IF F ↦ j p.proj)
-      (w := fun p ↦ Subtype.val (Φ p.proj p.snd)) ?_
-      fun p ↦ (Φ p.proj p.snd).property⟩
+    refine hD.contMDiff_pullback_totalSpace_mk hj (contMDiff_proj _) ?_
     simp_rw [hΦv]
-    exact hj.contMDiff_tangentMap (by simp) p
+    exact hj.contMDiff_tangentMap (by simp)
   obtain ⟨hτ, -⟩ := (SmoothTwoForm.exists_restrictsTo_isVerticallyClosed hA hH
     hσ.isClosed).choose_spec
   have hτj := hτ.mpullback_fiberInclusionMap_eq hA hb'
