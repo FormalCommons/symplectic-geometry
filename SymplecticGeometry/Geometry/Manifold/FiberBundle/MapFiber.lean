@@ -1033,8 +1033,8 @@ theorem IsContMDiff.contMDiffAt_patchMap [IB.Boundaryless] [IsManifold IB n B]
 theorem isContMDiff_productAtlas :
     (productAtlas B F).IsContMDiff n IB IF (IB.prod IF) := by
   -- The one chart of the product atlas is the identity of `B × F`.
-  refine ⟨fun {t} ht ↦ ?_, fun {t} ht ↦ ?_⟩ <;> rw [charts_productAtlas, Set.mem_singleton_iff] at ht <;>
-    subst ht
+  refine ⟨fun {t} ht ↦ ?_, fun {t} ht ↦ ?_⟩ <;>
+    rw [charts_productAtlas, Set.mem_singleton_iff] at ht <;> subst ht
   · exact contMDiffOn_id.congr fun _ _ ↦ by simp
   · exact contMDiffOn_id.congr fun _ _ ↦ by simp
 
