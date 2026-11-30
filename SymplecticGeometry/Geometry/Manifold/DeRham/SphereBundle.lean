@@ -495,11 +495,8 @@ theorem integralTopForm_wedge_mpullback_of_isSmoothlyContractible
     β.val).trans (Set.preimage_mono hβU)
   rw [← SmoothForm.coe_mpullback _ hA.contMDiff_proj, ← SmoothForm.coe_wedge] at hΘβ
   rw [← hA.integralTopForm_mpullback_symm_val_prod oB oF oM hoM hU hΘβ,
-    ← SmoothForm.coe_mpullback _ hΦ, SmoothForm.mpullback_wedge, SmoothForm.mpullback_mpullback,
-    SmoothForm.mpullback_congr (f := proj ∘ Φ) _ (contMDiff_subtypeVal.comp contMDiff_fst)
-      (funext fun p ↦ e.proj_symm_apply' (hU p.1.property)),
-    ← SmoothForm.mpullback_mpullback (I := IB.prod 𝓘(ℝ, ℂ)) (I' := IB) Prod.fst Subtype.val
-      contMDiff_fst contMDiff_subtypeVal]
+    ← SmoothForm.coe_mpullback _ hΦ, SmoothForm.mpullback_wedge,
+    hA.mpullback_symm_val_prod_mpullback_proj hU β]
   -- Step 2: replace `Φ^* Θ` by the pull-back of its restriction `θ` to the fibre over `u₀`.
   have hex := SmoothForm.sub_mpullback_snd_mpullback_prodMk_mem_exactForms (J := 𝓘(ℝ, ℂ))
     (G := fun p : U × Set.Icc (0 : ℝ) 1 ↦ G (p.1, unitInterval.symm p.2))
