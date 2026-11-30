@@ -329,7 +329,7 @@ theorem proj_def (p : pullback f) : proj f p = p.val.proj :=
 
 /-- The map of the pull-back of the flat sphere bundle to the flat sphere bundle over `f`: a unit
 vector of the fibre over `x` is a unit vector of the fibre of the flat bundle over `f x`. -/
-@[expose] def lift (p : pullback f) : flatSphereBundle :=
+def lift (p : pullback f) : flatSphereBundle :=
   ⟨Pullback.lift f p.val, p.property⟩
 
 /-- The map to the flat sphere bundle is `Bundle.Pullback.lift f` on the underlying vectors. -/

@@ -9,6 +9,7 @@ public import Mathlib.Topology.VectorBundle.ContinuousAlternatingMap
 public import TauCeti.Topology.VectorBundle.Pullback
 public import Mathlib.Topology.VectorBundle.Hom
 public import Mathlib.Topology.Algebra.Module.ModuleTopology
+import TauCeti.Topology.VectorBundle.Trivialization
 import SymplecticGeometry.Data.Bundle
 import SymplecticGeometry.Topology.FiberBundle.Basic
 import SymplecticGeometry.Topology.FiberBundle.Pullback
@@ -208,12 +209,10 @@ theorem coordChangeL_pullback (e e' : Trivialization F (π F E)) [e.IsLinear �
     -- `f ⁻¹' e'.baseSet`, so `hx` is also the membership of `x` in both of them.
     rw [coordChangeL_apply (e.pullback f) (e'.pullback f) hx, coordChangeL_apply e e' hx,
       symm_pullback e f hx.1, pullback_apply, Pullback.lift_mk]
-  · -- Outside the base sets both coordinate changes are the identity, by definition of
-    -- `coordChangeL`; `x` lies in the pulled-back base sets exactly when `f x` lies in those of
-    -- `e` and `e'`.
-    have hx' : x ∉ (e.pullback f).baseSet ∩ (e'.pullback f).baseSet := hx
-    apply ContinuousLinearEquiv.toLinearEquiv_injective
-    simp only [coordChangeL, dite_eq_right hx, dite_eq_right hx']
+  · -- Outside the base sets both coordinate changes are the identity; `x` lies in the
+    -- pulled-back base sets exactly when `f x` lies in those of `e` and `e'`.
+    rw [e.coordChangeL_of_notMem 𝕜 e' hx,
+      (e.pullback f).coordChangeL_of_notMem 𝕜 (e'.pullback f) hx]
 
 end Bundle.Trivialization
 
