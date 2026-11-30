@@ -9,6 +9,7 @@ public import SymplecticGeometry.Geometry.Symplectic.Fibration.Basic
 public import SymplecticGeometry.Geometry.Manifold.Distribution.TwoForm
 public import SymplecticGeometry.Geometry.Manifold.VectorBundle.Symplectic.RealChernClass
 public import SymplecticGeometry.Geometry.Symplectic.Fibration.HorizontalDistribution
+public import SymplecticGeometry.Geometry.Symplectic.Fibration.ClosedExtension
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Smooth
 import SymplecticGeometry.Geometry.Manifold.Distribution.VectorBundle
 import SymplecticGeometry.Geometry.Manifold.FiberBundle.MapFiber
@@ -46,9 +47,10 @@ to every fibre is the real first Chern class of `σ`.
 * `TauCeti.MapFiber.Atlas.map_realFirstChernClass_vertical`: the pull-back of
   `realFirstChernClass_vertical A` along each fibre inclusion `j` of a chart is the real first
   Chern class of `σ`.
-* `TauCeti.MapFiber.Atlas.map_inv_smul_realFirstChernClass_vertical`: the Chern class criterion;
-  if `c₁(TF) = c • [σ]` with `c ≠ 0`, the class `c⁻¹ • realFirstChernClass_vertical A` restricts
-  to `[σ]` on every fibre.
+* `TauCeti.MapFiber.Atlas.classRestrictsTo_inv_smul_realFirstChernClass_vertical`: the Chern
+  class criterion; if `c₁(TF) = c • [σ]` with `c ≠ 0`, the class
+  `c⁻¹ • realFirstChernClass_vertical A` restricts to `[σ]` on every fibre
+  (`TauCeti.MapFiber.Atlas.ClassRestrictsTo`).
 * `TauCeti.MapFiber.Atlas.exists_isSymplectic_compatible_of_realFirstChernClass_eq`: then, for
   compact `M` and a connected symplectic base, Thurston's theorem
   (`TauCeti.MapFiber.Atlas.exists_isSymplectic_restricts_mk_eq`) gives a symplectic form on `M`
@@ -264,24 +266,24 @@ theorem map_realFirstChernClass_vertical [FiniteDimensional ℝ EF] [IF.Boundary
 /-! ### The Chern class criterion -/
 
 /-- **The Chern class criterion.** Let `A` be a symplectic atlas of `proj : M → B` for `(F, σ)`
-such that `c₁(TF) = c • [σ]` in `H²(F; ℝ)` for a real `c ≠ 0`. Then the fibre inclusion of every
-chart of `A` over every point of its base set pulls `c⁻¹ • realFirstChernClass_vertical A` back
-to `[σ]`.
+such that `c₁(TF) = c • [σ]` in `H²(F; ℝ)` for a real `c ≠ 0`. Then the class
+`c⁻¹ • realFirstChernClass_vertical A` restricts to `[σ]`: the fibre inclusion of every chart of
+`A` over every point of its base set pulls it back to `[σ]`.
 
 Milestone: *Chern class criterion for compatible symplectic forms*. -/
-theorem map_inv_smul_realFirstChernClass_vertical [FiniteDimensional ℝ EF] [IF.Boundaryless]
+theorem classRestrictsTo_inv_smul_realFirstChernClass_vertical [FiniteDimensional ℝ EF]
+    [IF.Boundaryless]
     [T2Space F] [SigmaCompactSpace F] (G' : Type*) [NormedAddCommGroup G'] [NormedSpace ℂ G']
     [FiniteDimensional ℂ G'] [Fact (finrank ℝ EF = 2 * finrank ℂ G')]
     (hA : A.IsContMDiff ∞ IB IF IM)
     (hH : A.HasStructureGroup (SmoothForm.diffeomorphStabilizer σ)) (hσ : σ.IsSymplectic)
     {c : ℝ} (hc : c ≠ 0)
     (hσc : hσ.isNondegenerate.realFirstChernClass G' =
-      c • deRhamCohomology.mk IF 2 ⟨σ, hσ.isClosed.mem_closedForms⟩)
-    {b b' : B} (hb' : b' ∈ (A.trivAt b).baseSet) :
-    deRhamCohomology.map ((A.trivAt b).fiberInclusionMap hb')
-        ((A.trivAt b).contMDiff_fiberInclusionMap (hA.contMDiffOn_trivAt_symm b) hb') 2
-        (c⁻¹ • A.realFirstChernClass_vertical G hA hH hσ) =
-      deRhamCohomology.mk IF 2 ⟨σ, hσ.isClosed.mem_closedForms⟩ := by
+      c • deRhamCohomology.mk IF 2 ⟨σ, hσ.isClosed.mem_closedForms⟩) :
+    A.ClassRestrictsTo hA (deRhamCohomology.mk IF 2 ⟨σ, hσ.isClosed.mem_closedForms⟩)
+      (c⁻¹ • A.realFirstChernClass_vertical G hA hH hσ) := by
+  rw [classRestrictsTo_def]
+  intro b b' hb'
   rw [map_smul, map_realFirstChernClass_vertical G G' hA hH hσ hb', hσc, smul_smul,
     inv_mul_cancel₀ hc, one_smul]
 
@@ -315,7 +317,9 @@ theorem exists_isSymplectic_compatible_of_realFirstChernClass_eq [FiniteDimensio
     ⟨(hA.finrank_sub_finrank_eq (by simp)).trans Fact.out⟩
   obtain ⟨b⟩ := ‹ConnectedSpace B›.toNonempty
   obtain ⟨K₀, hK₀⟩ := exists_isSymplectic_restricts_mk_eq hA hH hσ hβ (A.mem_baseSet_trivAt b)
-    (map_inv_smul_realFirstChernClass_vertical G' G' hA hH hσ hc hσc (A.mem_baseSet_trivAt b))
+    ((classRestrictsTo_def ..).1
+      (classRestrictsTo_inv_smul_realFirstChernClass_vertical G' G' hA hH hσ hc hσc) b b
+      (A.mem_baseSet_trivAt b))
   obtain ⟨θ, hθ, hθA, -⟩ := hK₀ K₀ le_rfl
   exact ⟨θ, hθ, hθA⟩
 

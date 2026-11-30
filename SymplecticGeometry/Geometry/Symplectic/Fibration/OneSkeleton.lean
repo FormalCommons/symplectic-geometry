@@ -81,6 +81,9 @@ over an open neighbourhood of it. The triangulation need not be smooth.
   homomorphism on the fundamental group of `U`.
 * `Bundle.Trivialization.transgressionHom`: its lift to `H₁(U; ℤ)`, with
   `Bundle.Trivialization.transgressionHom_loopClass`, its value on the class of a smooth loop.
+* `Bundle.Trivialization.MapsTorsionToFluxGroup`: for a set `S ⊆ U`, the transgression
+  homomorphism sends into `Γ_σ` the image of every class of `H₁(S; ℤ)` whose image in
+  `H₁(B; ℤ)` is torsion.
 
 ## Main results
 
@@ -103,7 +106,7 @@ over an open neighbourhood of it. The triangulation need not be smooth.
   for `U` containing the image `B₁` of the `1`-skeleton of a triangulation, the condition on
   loop transgressions along loops with torsion class is equivalent to the transgression
   homomorphism sending into `Γ_σ` the image of every class of `H₁(B₁; ℤ)`
-  whose image in `H₁(B; ℤ)` is torsion.
+  whose image in `H₁(B; ℤ)` is torsion (`Bundle.Trivialization.MapsTorsionToFluxGroup`).
 * `TauCeti.MapFiber.Atlas.isHamiltonianFibration_tfae_oneSkeleton`: the characterization of
   Hamiltonian fibrations with that form of the fourth statement, for the given `Φ` and for every
   such trivialization.
@@ -156,8 +159,8 @@ smooth loop in `U` (`TauCeti.HurewiczOne.exists_contMDiff_periodic_loopClass_eq`
 `U`), and then applies
 `TauCeti.IsEhresmannConnection.loopTransgression_mk_mem_fluxGroup_iff_mem_ker` to that loop.
 `forall_loopTransgression_mem_fluxGroup_iff_transgressionHom_skeleton` takes a closed `τ` in the
-class `a` (`TauCeti.MapFiber.Atlas.exists_isClosed_restricts_of_map_eq`); both sides then say
-that the flux homomorphism of its connection vanishes on torsion, the left side by
+class `a` (`TauCeti.MapFiber.Atlas.exists_isClosed_restricts_of_classRestrictsTo`); both sides
+then say that the flux homomorphism of its connection vanishes on torsion, the left side by
 `TauCeti.IsEhresmannConnection.forall_loopTransgression_mem_fluxGroup_iff_torsion_le_ker` and the
 right side since `H₁(B₁; ℤ) → H₁(B; ℤ)` is surjective
 (`AbstractSimplicialComplex.surjective_singularHomologyMap_image_range_realizationMap_skeleton`).
@@ -468,6 +471,44 @@ theorem transgressionHom_loopClass
   rw [transgressionHom_def, HurewiczOne.homologyLift_H₁AddEquivHomology_loopClass,
     transgressionLoopHom_apply hΦ hU a hγ hγp hq, toAdd_ofAdd]
 
+section FluxGroup
+
+variable {σ : closedForms IF F 2}
+
+variable (Φ) in
+/-- **Transgressions of torsion classes in the flux group.** Let `Φ` be a symplectic
+trivialization over its base set, `U` a path-connected open set contained in the base set, `a` a
+class of `H²_dR(M)`, `b₀ ∈ U`, and `S ⊆ U` a set of the base. The transgression homomorphism
+`H₁(U; ℤ) → H¹_dR(F)` of `a` along `Φ` at `b₀` sends into `Γ_σ` the image in `H₁(U; ℤ)` of every
+class of `H₁(S; ℤ)` whose image in `H₁(B; ℤ)` is torsion. For `S` the image of the `1`-skeleton
+of a triangulation, this is the form of statement 4 of the characterization of Hamiltonian
+fibrations in `TauCeti.MapFiber.Atlas.isHamiltonianFibration_tfae_oneSkeleton`. -/
+def MapsTorsionToFluxGroup
+    (hΦ : Φ.IsContMDiffCoordChangeMem IM IB A (SmoothForm.diffeomorphStabilizer σ.val))
+    (hU : (U : Set B) ⊆ Φ.baseSet) (a : deRhamCohomology IM M 2) (b₀ : U) {S : Set B}
+    (hS : S ⊆ U) : Prop :=
+  ∀ z : ((singularChains ℤ).obj (TopCat.of S)).homology 1,
+    ContinuousMap.singularHomologyMap ℤ 1 ⟨Subtype.val, continuous_subtypeVal⟩ z ∈
+        AddCommGroup.torsion _ →
+      Φ.transgressionHom hΦ hU a b₀
+          (ContinuousMap.singularHomologyMap ℤ 1 ⟨inclusion hS, continuous_inclusion hS⟩ z) ∈
+        fluxGroup σ
+
+theorem mapsTorsionToFluxGroup_def
+    (hΦ : Φ.IsContMDiffCoordChangeMem IM IB A (SmoothForm.diffeomorphStabilizer σ.val))
+    (hU : (U : Set B) ⊆ Φ.baseSet) (a : deRhamCohomology IM M 2) (b₀ : U) {S : Set B}
+    (hS : S ⊆ U) :
+    Φ.MapsTorsionToFluxGroup hΦ hU a b₀ hS ↔
+      ∀ z : ((singularChains ℤ).obj (TopCat.of S)).homology 1,
+        ContinuousMap.singularHomologyMap ℤ 1 ⟨Subtype.val, continuous_subtypeVal⟩ z ∈
+            AddCommGroup.torsion _ →
+          Φ.transgressionHom hΦ hU a b₀
+              (ContinuousMap.singularHomologyMap ℤ 1 ⟨inclusion hS, continuous_inclusion hS⟩ z) ∈
+            fluxGroup σ :=
+  (Iff.rfl)
+
+end FluxGroup
+
 end Bundle.Trivialization
 
 /-! ### The transgression homomorphism and the flux homomorphism -/
@@ -570,30 +611,21 @@ theorem forall_loopTransgression_mem_fluxGroup_iff_transgressionHom_skeleton
     (hΦ : Φ.IsContMDiffCoordChangeMem IM IB A (SmoothForm.diffeomorphStabilizer σ.val))
     (hU : (U : Set B) ⊆ Φ.baseSet) (hK : f '' range (realizationMap (K.skeleton_le 1)) ⊆ U)
     (b₀ : U) {a : deRhamCohomology IM M 2}
-    (ha : ∀ b b' (hb' : b' ∈ (A.trivAt b).baseSet),
-      deRhamCohomology.map ((A.trivAt b).fiberInclusionMap hb')
-          ((A.trivAt b).contMDiff_fiberInclusionMap (hA.contMDiffOn_trivAt_symm b) hb') 2 a =
-        deRhamCohomology.mk IF 2 σ) :
+    (ha : A.ClassRestrictsTo hA (deRhamCohomology.mk IF 2 σ) a) :
     (∀ {γ : ℝ → B} (_ : ContMDiff 𝓘(ℝ, ℝ) IB ∞ γ) (_ : Function.Periodic γ 1)
       {q : Path (γ 0) (γ 0)}, (∀ t : unitInterval, q t = γ t) →
       HurewiczOne.H₁AddEquivHomology ℤ (TopCat.of B) (HurewiczOne.loopClass ℤ q) ∈
         AddCommGroup.torsion _ →
       ∀ {Ψ : ℝ × F → M} (hΨ : A.IsSymplecticTrivializationAlong IM σ.val γ Ψ),
-        hΨ.loopTransgression a ∈ fluxGroup σ) ↔
-      ∀ z : ((singularChains ℤ).obj
-          (TopCat.of (f '' range (realizationMap (K.skeleton_le 1))))).homology 1,
-        ContinuousMap.singularHomologyMap ℤ 1 ⟨Subtype.val, continuous_subtypeVal⟩ z ∈
-            AddCommGroup.torsion _ →
-          Φ.transgressionHom hΦ hU a b₀
-              (ContinuousMap.singularHomologyMap ℤ 1 ⟨inclusion hK, continuous_inclusion hK⟩ z) ∈
-            fluxGroup σ := by
-  obtain ⟨τ, hτ, hr, rfl⟩ := A.exists_isClosed_restricts_of_map_eq hA hG
+        hΨ.loopTransgression a ∈ fluxGroup σ) ↔ Φ.MapsTorsionToFluxGroup hΦ hU a b₀ hK := by
+  obtain ⟨τ, hτ, hr, rfl⟩ := A.exists_isClosed_restricts_of_classRestrictsTo hA hG
     ((SmoothForm.isClosed_iff_mem_closedForms _).2 σ.prop) ha
   have hD := hr.isEhresmannConnection hA hσ.isNondegenerate
   -- Both sides say that the flux homomorphism of the connection of `τ` vanishes on torsion: the
   -- left side by `forall_loopTransgression_mem_fluxGroup_iff_torsion_le_ker`, the right side
   -- since every class of `H₁(B; ℤ)` comes from `B₁`.
-  rw [forall_loopTransgression_mem_fluxGroup_iff_torsion_le_ker (hD := hD) hA hG hσ hL hτ hr b₀]
+  rw [forall_loopTransgression_mem_fluxGroup_iff_torsion_le_ker (hD := hD) hA hG hσ hL hτ hr b₀,
+    Bundle.Trivialization.mapsTorsionToFluxGroup_def]
   have hj (z) : ContinuousMap.singularHomologyMap ℤ 1 ⟨Subtype.val, continuous_subtypeVal⟩
       (ContinuousMap.singularHomologyMap ℤ 1 ⟨inclusion hK, continuous_inclusion hK⟩ z) =
       ContinuousMap.singularHomologyMap ℤ 1 ⟨Subtype.val, continuous_subtypeVal⟩ z :=
@@ -650,36 +682,14 @@ theorem isHamiltonianFibration_tfae_oneSkeleton [CompactSpace M] [ConnectedSpace
             (SmoothTwoForm.horizontalDistribution IB proj τ),
           (QuotientAddGroup.mk' (fluxGroup σ)).comp g =
             hD.holonomyFluxHom hA hS hσ hL hτ hr b₀,
-      ∃ a : deRhamCohomology IM M 2,
-        (∀ b b' (hb' : b' ∈ (A.trivAt b).baseSet),
-          deRhamCohomology.map ((A.trivAt b).fiberInclusionMap hb')
-              ((A.trivAt b).contMDiff_fiberInclusionMap (hA.contMDiffOn_trivAt_symm b) hb') 2 a =
-            deRhamCohomology.mk IF 2 σ) ∧
-        ∀ z : ((singularChains ℤ).obj
-            (TopCat.of (f '' range (realizationMap (K.skeleton_le 1))))).homology 1,
-          ContinuousMap.singularHomologyMap ℤ 1 ⟨Subtype.val, continuous_subtypeVal⟩ z ∈
-              AddCommGroup.torsion _ →
-            Φ.transgressionHom hΦ hU a b₀
-                (ContinuousMap.singularHomologyMap ℤ 1 ⟨inclusion hK, continuous_inclusion hK⟩
-                  z) ∈
-              fluxGroup σ,
-      ∃ a : deRhamCohomology IM M 2,
-        (∀ b b' (hb' : b' ∈ (A.trivAt b).baseSet),
-          deRhamCohomology.map ((A.trivAt b).fiberInclusionMap hb')
-              ((A.trivAt b).contMDiff_fiberInclusionMap (hA.contMDiffOn_trivAt_symm b) hb') 2 a =
-            deRhamCohomology.mk IF 2 σ) ∧
+      ∃ a : deRhamCohomology IM M 2, A.ClassRestrictsTo hA (deRhamCohomology.mk IF 2 σ) a ∧
+        Φ.MapsTorsionToFluxGroup hΦ hU a b₀ hK,
+      ∃ a : deRhamCohomology IM M 2, A.ClassRestrictsTo hA (deRhamCohomology.mk IF 2 σ) a ∧
         ∀ (Φ' : Bundle.Trivialization F proj)
           (hΦ' : Φ'.IsContMDiffCoordChangeMem IM IB A (SmoothForm.diffeomorphStabilizer σ.val))
           (U' : TopologicalSpace.Opens B) [PathConnectedSpace U'] (hU' : (U' : Set B) ⊆ Φ'.baseSet)
-          (hK' : f '' range (realizationMap (K.skeleton_le 1)) ⊆ U') (b₀' : U')
-          (z : ((singularChains ℤ).obj
-            (TopCat.of (f '' range (realizationMap (K.skeleton_le 1))))).homology 1),
-          ContinuousMap.singularHomologyMap ℤ 1 ⟨Subtype.val, continuous_subtypeVal⟩ z ∈
-              AddCommGroup.torsion _ →
-            Φ'.transgressionHom hΦ' hU' a b₀'
-                (ContinuousMap.singularHomologyMap ℤ 1 ⟨inclusion hK', continuous_inclusion hK'⟩
-                  z) ∈
-              fluxGroup σ] := by
+          (hK' : f '' range (realizationMap (K.skeleton_le 1)) ⊆ U') (b₀' : U'),
+          Φ'.MapsTorsionToFluxGroup hΦ' hU' a b₀' hK'] := by
   have : CompactSpace B := A.compactSpace_base
   have : ConnectedSpace B := A.connectedSpace_base
   have : PathConnectedSpace B := IB.pathConnectedSpace B
@@ -741,41 +751,19 @@ theorem isHamiltonianFibration_tfae_triangulation [CompactSpace M] [ConnectedSpa
             (SmoothTwoForm.horizontalDistribution IB proj τ),
           (QuotientAddGroup.mk' (fluxGroup σ)).comp g =
             hD.holonomyFluxHom hA hS hσ hL hτ hr b₀,
-      ∃ a : deRhamCohomology IM M 2,
-        (∀ b b' (hb' : b' ∈ (A.trivAt b).baseSet),
-          deRhamCohomology.map ((A.trivAt b).fiberInclusionMap hb')
-              ((A.trivAt b).contMDiff_fiberInclusionMap (hA.contMDiffOn_trivAt_symm b) hb') 2 a =
-            deRhamCohomology.mk IF 2 σ) ∧
+      ∃ a : deRhamCohomology IM M 2, A.ClassRestrictsTo hA (deRhamCohomology.mk IF 2 σ) a ∧
         ∃ (Φ' : Bundle.Trivialization F proj)
           (hΦ' : Φ'.IsContMDiffCoordChangeMem IM IB A (SmoothForm.diffeomorphStabilizer σ.val))
           (U' : TopologicalSpace.Opens B) (_ : PathConnectedSpace U')
           (hU' : (U' : Set B) ⊆ Φ'.baseSet)
           (hK' : f '' range (realizationMap (K.skeleton_le 1)) ⊆ U') (b₀' : U'),
-          ∀ z : ((singularChains ℤ).obj
-              (TopCat.of (f '' range (realizationMap (K.skeleton_le 1))))).homology 1,
-            ContinuousMap.singularHomologyMap ℤ 1 ⟨Subtype.val, continuous_subtypeVal⟩ z ∈
-                AddCommGroup.torsion _ →
-              Φ'.transgressionHom hΦ' hU' a b₀'
-                  (ContinuousMap.singularHomologyMap ℤ 1
-                    ⟨inclusion hK', continuous_inclusion hK'⟩ z) ∈
-                fluxGroup σ,
-      ∃ a : deRhamCohomology IM M 2,
-        (∀ b b' (hb' : b' ∈ (A.trivAt b).baseSet),
-          deRhamCohomology.map ((A.trivAt b).fiberInclusionMap hb')
-              ((A.trivAt b).contMDiff_fiberInclusionMap (hA.contMDiffOn_trivAt_symm b) hb') 2 a =
-            deRhamCohomology.mk IF 2 σ) ∧
+          Φ'.MapsTorsionToFluxGroup hΦ' hU' a b₀' hK',
+      ∃ a : deRhamCohomology IM M 2, A.ClassRestrictsTo hA (deRhamCohomology.mk IF 2 σ) a ∧
         ∀ (Φ' : Bundle.Trivialization F proj)
           (hΦ' : Φ'.IsContMDiffCoordChangeMem IM IB A (SmoothForm.diffeomorphStabilizer σ.val))
           (U' : TopologicalSpace.Opens B) [PathConnectedSpace U'] (hU' : (U' : Set B) ⊆ Φ'.baseSet)
-          (hK' : f '' range (realizationMap (K.skeleton_le 1)) ⊆ U') (b₀' : U')
-          (z : ((singularChains ℤ).obj
-            (TopCat.of (f '' range (realizationMap (K.skeleton_le 1))))).homology 1),
-          ContinuousMap.singularHomologyMap ℤ 1 ⟨Subtype.val, continuous_subtypeVal⟩ z ∈
-              AddCommGroup.torsion _ →
-            Φ'.transgressionHom hΦ' hU' a b₀'
-                (ContinuousMap.singularHomologyMap ℤ 1 ⟨inclusion hK', continuous_inclusion hK'⟩
-                  z) ∈
-              fluxGroup σ] := by
+          (hK' : f '' range (realizationMap (K.skeleton_le 1)) ⊆ U') (b₀' : U'),
+          Φ'.MapsTorsionToFluxGroup hΦ' hU' a b₀' hK'] := by
   have : CompactSpace B := A.compactSpace_base
   have : ConnectedSpace B := A.connectedSpace_base
   have : PathConnectedSpace B := IB.pathConnectedSpace B

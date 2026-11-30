@@ -483,7 +483,8 @@ lines.
      `(QuotientAddGroup.mk' (fluxGroup σ)).comp g = hD.holonomyFluxHom … b₀`
      for the connection `hD` of `τ`;
   4. there is `a : deRhamCohomology IM M 2` that pulls back to `[σ]` along
-     every `(A.trivAt b).fiberInclusionMap hb'`, such that for every smooth
+     every `(A.trivAt b).fiberInclusionMap hb'`
+     (`A.ClassRestrictsTo hA [σ] a`), such that for every smooth
      1-periodic loop `γ` whose class in `H₁(B; ℤ)` is torsion and every
      symplectic trivialization `hΦ` along `γ`,
      `hΦ.loopTransgression a ∈ fluxGroup σ`.
@@ -592,9 +593,10 @@ The page's form of statement 4. About 400 lines. Waits for the other files.
   `B₁` the image of the 1-skeleton (Tau Ceti's
   `AlgebraicTopology/SimplicialComplex/Realization/Skeleton.lean`), a path-connected
   open `U ⊇ B₁` and a symplectic trivialization `Φ` over `U`, a class `a` with
-  the fibre condition satisfies statement 4 exactly when
-  $\mu_{\Phi^*a}$ sends every class of $H_1(B_1;\mathbb Z)$ whose image in
-  $H_1(B;\mathbb Z)$ is torsion into $\Gamma_\sigma$. The map $H_1(B_1;\mathbb Z)\to H_1(B;\mathbb Z)$ is surjective
+  the fibre condition (`A.ClassRestrictsTo hA [σ] a`) satisfies statement 4
+  exactly when $\mu_{\Phi^*a}$ sends every class of $H_1(B_1;\mathbb Z)$ whose
+  image in $H_1(B;\mathbb Z)$ is torsion into $\Gamma_\sigma$
+  (`Φ.MapsTorsionToFluxGroup hΦ hU a b₀ hK`, for `hK : B₁ ⊆ U`). The map $H_1(B_1;\mathbb Z)\to H_1(B;\mathbb Z)$ is surjective
   (`surjective_singularHomologyMap_image_range_realizationMap_skeleton`, in
   the library's `Realization/Skeleton.lean`). Every class of $H_1(U)$ is a loop
   class, by the Hurewicz isomorphism `hurewiczHomologyAddEquiv`. With the
@@ -609,7 +611,8 @@ The page's form of statement 4. About 400 lines. Waits for the other files.
   `a` with the fibre condition has, for some `Φ`, `U` and base point
   `b₀' : U` as above, the property that the transgression homomorphism
   sends into $\Gamma_\sigma$ the image of every class of
-  $H_1(B_1;\mathbb Z)$ that is torsion in $H_1(B;\mathbb Z)$. In the
+  $H_1(B_1;\mathbb Z)$ that is torsion in $H_1(B;\mathbb Z)$
+  (`Φ.MapsTorsionToFluxGroup hΦ hU a b₀' hK`). In the
   second, some `a` has this property for every `Φ`, `U` and `b₀'`. The
   proof takes `Φ` and `U` from `exists_trivialization_skeleton_one`
   (`SkeletonTrivialization.lean`) and uses

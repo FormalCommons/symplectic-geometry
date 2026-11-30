@@ -7,7 +7,7 @@ module
 
 public import SymplecticGeometry.Geometry.Symplectic.Fibration.FluxHomomorphism
 public import SymplecticGeometry.Geometry.Symplectic.Fibration.Coupling
-import SymplecticGeometry.Geometry.Symplectic.Fibration.ClosedExtension
+public import SymplecticGeometry.Geometry.Symplectic.Fibration.ClosedExtension
 import SymplecticGeometry.Geometry.Symplectic.Fibration.HamiltonianCoupling
 public import SymplecticGeometry.Geometry.Symplectic.Fibration.FiberClass
 public import Mathlib.GroupTheory.Torsion
@@ -90,8 +90,9 @@ of `H₁(B; ℤ)` is the Hurewicz class of a smooth loop at `b₀`
 
 Then a homomorphism that lifts to the torsion-free group `H¹_dR(F)` vanishes on torsion classes
 (`AddMonoidHom.torsion_le_ker_of_lift`), which gives the result after it. Its converse starts
-from the closed extension of `a` of `TauCeti.MapFiber.Atlas.exists_isClosed_restricts_of_map_eq`,
-Thurston's first step: the flux homomorphism of its connection vanishes on torsion, and since
+from the closed extension of `a` of
+`TauCeti.MapFiber.Atlas.exists_isClosed_restricts_of_classRestrictsTo`, Thurston's first step:
+the flux homomorphism of its connection vanishes on torsion, and since
 `H₁(B; ℤ)` is finitely generated for compact `B` (`TauCeti.addGroupFG_homology_one`), it
 lifts to `H¹_dR(F)` (`AddMonoidHom.exists_lift_of_torsion_le_ker`).
 
@@ -323,11 +324,7 @@ theorem exists_closed_of_torsion_loopTransgression [CompactSpace B]
     (hG : A.HasStructureGroup (SmoothForm.diffeomorphStabilizer σ.val))
     (hσ : SmoothTwoForm.IsSymplectic σ.val)
     (hL : A.HasSymplecticTrivializationsAlongLoops IB IM σ.val) (b₀ : B)
-    {a : deRhamCohomology IM M 2}
-    (ha : ∀ b b' (hb' : b' ∈ (A.trivAt b).baseSet),
-      deRhamCohomology.map ((A.trivAt b).fiberInclusionMap hb')
-          ((A.trivAt b).contMDiff_fiberInclusionMap (hA.contMDiffOn_trivAt_symm b) hb') 2 a =
-        deRhamCohomology.mk IF 2 σ)
+    {a : deRhamCohomology IM M 2} (ha : A.ClassRestrictsTo hA (deRhamCohomology.mk IF 2 σ) a)
     (ht : ∀ {γ : ℝ → B} (_ : ContMDiff 𝓘(ℝ, ℝ) IB ∞ γ) (_ : Function.Periodic γ 1)
       {q : Path (γ 0) (γ 0)}, (∀ t : unitInterval, q t = γ t) →
       HurewiczOne.H₁AddEquivHomology ℤ (TopCat.of B) (HurewiczOne.loopClass ℤ q) ∈
@@ -341,7 +338,7 @@ theorem exists_closed_of_torsion_loopTransgression [CompactSpace B]
             (SmoothTwoForm.horizontalDistribution IB proj τ),
           (QuotientAddGroup.mk' (fluxGroup σ)).comp g =
             hD.holonomyFluxHom hA hG hσ hL hτ hr b₀ := by
-  obtain ⟨τ, hτ, hr, rfl⟩ := A.exists_isClosed_restricts_of_map_eq hA hG
+  obtain ⟨τ, hτ, hr, rfl⟩ := A.exists_isClosed_restricts_of_classRestrictsTo hA hG
     ((SmoothForm.isClosed_iff_mem_closedForms _).2 σ.prop) ha
   refine ⟨τ, hτ, hr, rfl, ?_⟩
   have hD := hr.isEhresmannConnection hA hσ.isNondegenerate
@@ -408,11 +405,7 @@ theorem isHamiltonianFibration_tfae [ConnectedSpace M] (hA : A.IsContMDiff ∞ I
             (SmoothTwoForm.horizontalDistribution IB proj τ),
           (QuotientAddGroup.mk' (fluxGroup σ)).comp g =
             hD.holonomyFluxHom hA hS hσ hL hτ hr b₀,
-      ∃ a : deRhamCohomology IM M 2,
-        (∀ b b' (hb' : b' ∈ (A.trivAt b).baseSet),
-          deRhamCohomology.map ((A.trivAt b).fiberInclusionMap hb')
-              ((A.trivAt b).contMDiff_fiberInclusionMap (hA.contMDiffOn_trivAt_symm b) hb') 2 a =
-            deRhamCohomology.mk IF 2 σ) ∧
+      ∃ a : deRhamCohomology IM M 2, A.ClassRestrictsTo hA (deRhamCohomology.mk IF 2 σ) a ∧
         ∀ {γ : ℝ → B} (_ : ContMDiff 𝓘(ℝ, ℝ) IB ∞ γ) (_ : Function.Periodic γ 1)
           {q : Path (γ 0) (γ 0)}, (∀ t : unitInterval, q t = γ t) →
           HurewiczOne.H₁AddEquivHomology ℤ (TopCat.of B) (HurewiczOne.loopClass ℤ q) ∈
@@ -439,7 +432,8 @@ theorem isHamiltonianFibration_tfae [ConnectedSpace M] (hA : A.IsContMDiff ∞ I
   tfae_have 3 → 1 := fun ⟨τ, hτ, hr, g, hg⟩ ↦
     IsSymplectic.exists_isHamiltonian_of_lift hA hS hσ hL hτ hr b₀ g (hg (hD hr))
   tfae_have 3 → 4 := fun ⟨τ, hτ, hr, g, hg⟩ ↦
-    ⟨_, fun _ _ hb' ↦ map_eq_of_restricts hA hr hτ hb', fun hγ hγp _ hq htor _ hΦ ↦
+    ⟨_, (classRestrictsTo_def ..).2 fun _ _ hb' ↦ map_eq_of_restricts hA hr hτ hb',
+      fun hγ hγp _ hq htor _ hΦ ↦
       loopTransgression_mem_fluxGroup_of_lift hA hS hσ hL hτ hr b₀ (hg (hD hr)) hγ hγp hq htor
         hΦ⟩
   tfae_have 4 → 3 := fun ⟨a, ha, ht⟩ ↦ by
