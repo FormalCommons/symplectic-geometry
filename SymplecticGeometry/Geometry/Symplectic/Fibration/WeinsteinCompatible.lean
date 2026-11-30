@@ -89,8 +89,8 @@ variable {EB HB B : Type*} [NormedAddCommGroup EB] [NormedSpace ℝ EB] [FiniteD
 local notation "𝒜" => ManifoldTotalSpace.mapFiberAtlas F (AssociatedBundle Circle P F)
 
 /-- Let `e` be the chart at `b` of the atlas of `P ×_{S¹} F`, `x` a point of its source with
-`e x = (b', u)`, and `D` the derivative of `e` at `x`. The form `c Θ + π^* β` on `D⁻¹ X` and `D⁻¹ Y` is
-`γ(X.1, Y.1) + c σ_u (X.2 + N X.1, Y.2 + N Y.1)`, for `γ = β + c μ(u)(ξ₀) F_α` and
+`e x = (b', u)`, and `D` the derivative of `e` at `x`. The form `c Θ + π^* β` on `D⁻¹ X` and
+`D⁻¹ Y` is `γ(X.1, Y.1) + c σ_u (X.2 + N X.1, Y.2 + N Y.1)`, for `γ = β + c μ(u)(ξ₀) F_α` and
 `N a = α(ds a) X_{ξ₀}(u)`. -/
 private theorem smul_associatedForm_add_apply_mfderiv_symm
     (hμ : σ.IsEquivariantMomentMap fun v ↦ -μ v)
