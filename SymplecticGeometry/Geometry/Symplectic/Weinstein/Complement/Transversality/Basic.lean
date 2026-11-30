@@ -56,7 +56,7 @@ is the map whose transversality to zero Giroux's Lemmas 14 and 15 study.
   `stdFrameCoords_complexLinearPartContinuousLinearMap_eq_zero_iff`.
   Once `k` is large, this holds at every `z` with `‖z‖ ≤ 2`
   (`RescaledUnitaryCharts.eventually_mem_ball_and_norm_chartPushforward_sub_lt_one`, in
-  `AsymptoticallyHolomorphic/RescaledChart.lean`).
+  `AsymptoticallyHolomorphic/RescaledChart/Unitary.lean`).
 * `SymplecticGeometry.RescaledUnitaryCharts.norm_delReading_zero`: for the metric of `(σ, J)`,
   the norm of the reading of `∂ s` at the centre is `(2π k)^(-1/2)` times the norm of the
   `(1,0)`-part of `D_k s` at `x`, from

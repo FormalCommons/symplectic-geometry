@@ -4364,7 +4364,7 @@ same sets. Steps:
    `0` the only zero in the ball of radius `r`; a zero
    `b` with `rescaledDist I k a b < 2 * ρ₁` lies in the image of that
    ball for `ρ₁` small, by the comparison of distances of
-   `RescaledChart.lean` (`IsComparisonRadius`,
+   `RescaledChart/Unitary.lean` and `RescaledChart/Distance.lean` (`IsComparisonRadius`,
    `exists_norm_lt_symm_eq_of_rescaledEDist_lt`), so `b = a`.
 5. Finiteness: a set whose distinct points are at rescaled distance at
    least `2 * ρ₁` in a compact `M` is finite, by the counting of
