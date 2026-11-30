@@ -39,6 +39,9 @@ So a map `g'` into the boundary is as regular as the map `ι ∘ g'` into `M`, w
 * `TauCeti.isSmoothEmbedding_of_isImmersion_comp_coe_boundary_scalarRegularSublevel`: if the source
   of `g'` is compact and boundaryless, `M` is Hausdorff and `ι ∘ g'` is an injective `C^k`
   immersion, `1 ≤ k ≤ m`, then `g'` is a `C^k` smooth embedding.
+* `TauCeti.boundaryScalarRegularSublevelDiffeomorphOfLeftInverse`: a `C^m` map `g : N → M` whose
+  range is `f⁻¹(a)`, with a left inverse that is `C^m` on that range, is a `C^m` diffeomorphism
+  from `N` onto the boundary.
 
 ## References
 
@@ -152,6 +155,70 @@ theorem isSmoothEmbedding_of_isImmersion_comp_coe_boundary_scalarRegularSublevel
   have := isManifold_boundary (n := n) (k := k) {x | f x ≤ a}
   exact ((isSmoothEmbedding_coe_boundary_scalarRegularSublevel hreg hn hm hfm).of_le hkm).of_comp
     hk ⟨himm, (himm.contMDiff.continuous.isClosedEmbedding hinj).isEmbedding⟩
+
+/-- **A parametrization of the level gives a diffeomorphism onto the boundary of a regular
+sublevel.** Let `a` be a regular value of a `C^m` function `f : M → ℝ`, `1 ≤ m`, and `g : N → M` a
+`C^m` map whose range is the level `{x | f x = a}`. If `g` has a left inverse `r` that is `C^m` on
+the range of `g`, then `y ↦ g y` is a `C^m` diffeomorphism from `N` onto the boundary of the
+sublevel `{x | f x ≤ a}`, for the boundary atlas of the preferred atlas of the sublevel, with
+inverse `r` (`TauCeti.boundaryScalarRegularSublevelDiffeomorphOfLeftInverse_symm_apply`). -/
+noncomputable def boundaryScalarRegularSublevelDiffeomorphOfLeftInverse {g : N → M}
+    (hg : ContMDiff J I m g) (hlevel : ∀ x, f x = a ↔ ∃ y, g y = x) {r : M → N}
+    (hr : ContMDiffOn I J m r (range g)) (hrg : LeftInverse r g) :
+    letI := scalarRegularSublevelChartedSpace (hfm.of_le hm) hreg hn
+    N ≃ₘ^m⟮J, 𝓘(ℝ, EuclideanSpace ℝ (Fin n))⟯ (𝓡∂ (n + 1)).boundary {x | f x ≤ a} :=
+  letI := scalarRegularSublevelChartedSpace (hfm.of_le hm) hreg hn
+  have hb := boundary_scalarRegularSublevel hreg hn hm hfm
+  let e : N ≃ (𝓡∂ (n + 1)).boundary {x | f x ≤ a} :=
+    Equiv.ofBijective
+      (fun y ↦ ⟨⟨g y, ((hlevel _).2 ⟨y, rfl⟩).le⟩, by rw [hb]; exact (hlevel _).2 ⟨y, rfl⟩⟩)
+      ⟨fun y z hyz ↦ hrg.injective (congrArg (fun q : (𝓡∂ (n + 1)).boundary {x | f x ≤ a} ↦
+          ((q : {x | f x ≤ a}) : M)) hyz),
+        fun q ↦ (((hlevel _).1 (hb.le q.property)).imp fun _ hy ↦
+          Subtype.ext (Subtype.ext hy))⟩
+  -- The inclusion of the boundary into `M` takes `e y` to `g y`, so `e⁻¹` is `r` after it.
+  have he (y) : (((e y : {x | f x ≤ a})) : M) = g y := rfl
+  { toEquiv := e
+    contMDiff_toFun := (contMDiff_iff_comp_coe_boundary_scalarRegularSublevel hreg hn hm hfm
+      le_rfl).2 hg
+    contMDiff_invFun := by
+      have key := hr.comp_contMDiff
+        (isSmoothEmbedding_coe_boundary_scalarRegularSublevel hreg hn hm hfm).contMDiff
+        fun q ↦ by
+          obtain ⟨y, rfl⟩ := e.surjective q
+          exact ⟨y, (he y).symm⟩
+      convert key using 1
+      funext q
+      obtain ⟨y, rfl⟩ := e.surjective q
+      rw [comp_apply, he, hrg y]
+      exact e.symm_apply_apply y }
+
+/-- The diffeomorphism `boundaryScalarRegularSublevelDiffeomorphOfLeftInverse` sends `y` to the
+point `g y` of `M`. -/
+@[simp]
+theorem coe_boundaryScalarRegularSublevelDiffeomorphOfLeftInverse_apply {g : N → M}
+    (hg : ContMDiff J I m g) (hlevel : ∀ x, f x = a ↔ ∃ y, g y = x) {r : M → N}
+    (hr : ContMDiffOn I J m r (range g)) (hrg : LeftInverse r g) (y : N) :
+    letI := scalarRegularSublevelChartedSpace (hfm.of_le hm) hreg hn
+    ((boundaryScalarRegularSublevelDiffeomorphOfLeftInverse hreg hn hm hfm hg hlevel hr hrg y :
+      {x | f x ≤ a}) : M) = g y :=
+  (rfl)
+
+/-- The inverse of `boundaryScalarRegularSublevelDiffeomorphOfLeftInverse` is the left inverse
+`r` of `g`, applied to the point of `M`. -/
+@[simp]
+theorem boundaryScalarRegularSublevelDiffeomorphOfLeftInverse_symm_apply {g : N → M}
+    (hg : ContMDiff J I m g) (hlevel : ∀ x, f x = a ↔ ∃ y, g y = x) {r : M → N}
+    (hr : ContMDiffOn I J m r (range g)) (hrg : LeftInverse r g)
+    (q : letI := scalarRegularSublevelChartedSpace (hfm.of_le hm) hreg hn
+      (𝓡∂ (n + 1)).boundary {x | f x ≤ a}) :
+    letI := scalarRegularSublevelChartedSpace (hfm.of_le hm) hreg hn
+    (boundaryScalarRegularSublevelDiffeomorphOfLeftInverse hreg hn hm hfm hg hlevel hr hrg).symm q =
+      r ((q : {x | f x ≤ a}) : M) := by
+  let := scalarRegularSublevelChartedSpace (hfm.of_le hm) hreg hn
+  obtain ⟨y, rfl⟩ := (boundaryScalarRegularSublevelDiffeomorphOfLeftInverse hreg hn hm hfm hg hlevel
+    hr hrg).surjective q
+  simp [hrg y]
 
 end TauCeti
 
