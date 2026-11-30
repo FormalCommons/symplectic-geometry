@@ -13,6 +13,7 @@ import SymplecticGeometry.Combinatorics.ColoringInduction
 import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.GlobalTransversality
 import SymplecticGeometry.Geometry.Symplectic.Lefschetz.Transversality.Derivative.LocalCorrection
 import SymplecticGeometry.Geometry.Symplectic.Lefschetz.Transversality.Pair.Existence
+import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.RescaledChart.Distance
 
 /-!
 # Pairs of sections transverse for `∂` of the pencil quotient
