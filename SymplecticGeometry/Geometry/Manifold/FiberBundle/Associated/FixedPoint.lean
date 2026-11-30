@@ -265,6 +265,28 @@ def mfderivMkEquiv (hn : n ≠ 0) (hv : ∀ g : G, g • v = v) {b : B} (p : P b
         ((ManifoldTotalSpace.mapFiberAtlas F _).mem_baseSet_trivAt b) p,
         fixedPointSection_eq_mk hv p]
 
+/-- `TauCeti.AssociatedBundle.mfderivMkEquiv` is the derivative at `v` of the action of the
+element of `G` that the trivialization of `P` at `b` gives `p`, followed by the derivative of
+the inclusion of the fibre over `b` in the trivialization at `b` of the charted total space,
+followed by `ContinuousLinearEquiv.ofEq` between the kernels of the derivative of the projection
+at two equal points. -/
+theorem mfderivMkEquiv_def (hn : n ≠ 0) (hv : ∀ g : G, g • v = v) {b : B} (p : P b) :
+    haveI := contMDiffFiberBundle (n := n) (G := G) (P := P) (F := F) (IB := IB) (IF := IF) IG
+    mfderivMkEquiv IB IG hn hv p =
+      ((Diffeomorph.smul IG IF n (trivializationAt G P b ⟨b, p⟩).2).mfderivToContinuousLinearEquiv
+        hn v).trans
+        ((Trivialization.mfderivFiberInclusionMapEquiv
+          ((ManifoldTotalSpace.isContMDiff_mapFiberAtlas (n := n) (F := F)
+            (E := AssociatedBundle G P F) (IB := IB) (IF := IF)).mdifferentiable_trivAt hn b)
+          ((ManifoldTotalSpace.mapFiberAtlas F (AssociatedBundle G P F)).mem_baseSet_trivAt b)
+          _).trans <|
+        .ofEq (M := TangentSpace (IB.prod IF) (ManifoldTotalSpace.homeomorph F
+          (AssociatedBundle G P F) ⟨b, fixedPointSection G P hv b⟩)) _ _ <| by
+          rw [Diffeomorph.smul_apply, fiberInclusionMap_trivAt_mapFiberAtlas_smul
+            ((ManifoldTotalSpace.mapFiberAtlas F _).mem_baseSet_trivAt b) p,
+            fixedPointSection_eq_mk hv p]) :=
+  (rfl)
+
 /-- `TauCeti.AssociatedBundle.mfderivMkEquiv` is the derivative at `v` of `w ↦ [p, w]`. -/
 @[simp]
 theorem coe_mfderivMkEquiv_apply (hn : n ≠ 0) (hv : ∀ g : G, g • v = v) {b : B} (p : P b)
@@ -288,8 +310,12 @@ theorem coe_mfderivMkEquiv_apply (hn : n ≠ 0) (hv : ∀ g : G, g • v = v) {b
   have hb := (ManifoldTotalSpace.mapFiberAtlas F (AssociatedBundle G P F)).mem_baseSet_trivAt b
   have h₁ : (mfderivMkEquiv IB IG hn hv p w).val =
       (Trivialization.mfderivFiberInclusionMapEquiv he hb (h v)
-        (h.mfderivToContinuousLinearEquiv hn v w)).val :=
-    ContinuousLinearEquiv.coe_ofEq_apply (M := TangentSpace (IB.prod IF)
+        (h.mfderivToContinuousLinearEquiv hn v w)).val := by
+    rw [mfderivMkEquiv_def]
+    -- `rw` does not match `ContinuousLinearEquiv.trans_apply` here: the factors are stated on
+    -- tangent spaces, which agree with their model spaces only by definition.
+    erw [ContinuousLinearEquiv.trans_apply, ContinuousLinearEquiv.trans_apply]
+    exact ContinuousLinearEquiv.coe_ofEq_apply (M := TangentSpace (IB.prod IF)
       (ManifoldTotalSpace.homeomorph F (AssociatedBundle G P F) ⟨b, fixedPointSection G P hv b⟩))
       (by rw [fixedPointSection_eq_mk hv p, congrFun hc v, Function.comp_apply]) _
   rw [h₁, hc, h.mfderiv_comp_diffeomorph hn]

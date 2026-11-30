@@ -803,8 +803,12 @@ def tautologicalInlEquiv (p : ProjectiveBundle 𝕜 G₁ E₁) :
 theorem coe_tautologicalInlEquiv_apply (p : ProjectiveBundle 𝕜 G₁ E₁)
     (v : Tautological 𝕜 G₁ E₁ p) :
     (tautologicalInlEquiv G₂ E₂ p v).val = ((v : E₁ p.proj), 0) :=
-  ContinuousLinearMap.coe_equivMapOfLeftInverse_apply (ContinuousLinearMap.inl 𝕜 _ _)
-    (ContinuousLinearMap.fst 𝕜 (E₁ p.proj) (E₂ p.proj)) (fun _ ↦ rfl) p.snd.submodule v
+  (ContinuousLinearEquiv.coe_ofEq_apply
+    (submodule_map (LinearMap.inl 𝕜 (E₁ p.proj) (E₂ p.proj)) LinearMap.inl_injective
+      p.snd).symm
+    _).trans <|
+    ContinuousLinearMap.coe_equivMapOfLeftInverse_apply (ContinuousLinearMap.inl 𝕜 _ _)
+      (ContinuousLinearMap.fst 𝕜 (E₁ p.proj) (E₂ p.proj)) (fun _ ↦ rfl) p.snd.submodule v
 
 theorem continuous_tautologicalInlEquiv :
     Continuous fun v : TotalSpace 𝕜 (Tautological 𝕜 G₁ E₁) ↦
@@ -835,8 +839,12 @@ def tautologicalInrEquiv (p : ProjectiveBundle 𝕜 G₂ E₂) :
 theorem coe_tautologicalInrEquiv_apply (p : ProjectiveBundle 𝕜 G₂ E₂)
     (v : Tautological 𝕜 G₂ E₂ p) :
     (tautologicalInrEquiv G₁ E₁ p v).val = (0, (v : E₂ p.proj)) :=
-  ContinuousLinearMap.coe_equivMapOfLeftInverse_apply (ContinuousLinearMap.inr 𝕜 _ _)
-    (ContinuousLinearMap.snd 𝕜 (E₁ p.proj) (E₂ p.proj)) (fun _ ↦ rfl) p.snd.submodule v
+  (ContinuousLinearEquiv.coe_ofEq_apply
+    (submodule_map (LinearMap.inr 𝕜 (E₁ p.proj) (E₂ p.proj)) LinearMap.inr_injective
+      p.snd).symm
+    _).trans <|
+    ContinuousLinearMap.coe_equivMapOfLeftInverse_apply (ContinuousLinearMap.inr 𝕜 _ _)
+      (ContinuousLinearMap.snd 𝕜 (E₁ p.proj) (E₂ p.proj)) (fun _ ↦ rfl) p.snd.submodule v
 
 theorem continuous_tautologicalInrEquiv :
     Continuous fun v : TotalSpace 𝕜 (Tautological 𝕜 G₂ E₂) ↦
