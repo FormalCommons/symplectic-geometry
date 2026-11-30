@@ -3806,12 +3806,12 @@ sign of *Liouville structures*.
   `normalSpaceEquivOfTransverseSection`, which `hdom` gives.
   400 lines.
 - 22d, `Geometry/Symplectic/Weinstein/Complement/Liouville/Primitive.lean`: `zeroSetPrimitive`,
-  the form $\lambda_s=-c\,\langle i u, D_k u\rangle$ on `Bundle.nonzeroOpens hs`,
-  which is `(range ι)ᶜ` (`contMDiffAt_connectionCovector`), with
+  the form $\lambda_s=-c\,\langle i u, D_k u\rangle$, smooth by `contMDiffAt_connectionCovector`,
+  on `Bundle.nonzeroOpens hs`, which is `(range ι)ᶜ`, with
   `mextDeriv_zeroSetPrimitive` ($d\lambda_s=\sigma$); and its pull-back
   along `Φ ∘ sphereScale`, which extends smoothly to `S × (-r₀, r₀)`
   (write $s\circ\Phi(r v)=r\,\hat s(v,r)$ by Hadamard's lemma, with
-  $\hat s(v,0)$ the unit vector `v` up to a positive factor by the normal
+  $\hat s(v,0)$ the vector `φ 1`, for a frame `φ`, up to a positive factor by the normal
   derivative of 22c; the form does not change under `u ↦ -u`), and
   equals `-c • A` on the slice `r = 0`, since the pull-back of
   `powerConnection α k` to `Z` is the power connection of the pulled-back
