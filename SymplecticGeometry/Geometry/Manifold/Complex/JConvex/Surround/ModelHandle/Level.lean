@@ -11,17 +11,15 @@ public import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.Shap
 import SymplecticGeometry.Analysis.Calculus.ContDiff.Blend
 import SymplecticGeometry.Analysis.SpecialFunctions.SmoothTransition.Basic
 import SymplecticGeometry.Analysis.SpecialFunctions.Sqrt
-import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Hypersurface
 import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.ModelHandle.Basic
-import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.SurroundFamily
 
 /-!
 # The level function of the `i`-convex model handle
 
 The level function glued from the leaves of `Surround/ModelHandle/Basic.lean` on the outside of
-the leaf `1`, its level `-1`, its values near the cylinder, the function of Cieliebak and
-Eliashberg's Theorem 4.2 (i)–(iii) for the standard complex structure on `ℂᵏ × ℂᵐ` without its
-plurisubharmonic clause, and Theorem 4.2 (i)–(iii) itself.
+the leaf `1`, its level `-1` and its values near the cylinder: the steps of the level function
+of Cieliebak and Eliashberg's Theorem 4.2 (i)–(iii) for the standard complex structure on
+`ℂᵏ × ℂᵐ`, which `Surround/ModelHandle/Collar.lean` assembles.
 
 ## The glued level
 
@@ -82,9 +80,12 @@ plurisubharmonic clause, and Theorem 4.2 (i)–(iii) itself.
   (`SymplecticGeometry.modelHandleShapeHypersurface_subset_modelHandleShapeExterior`).
 * `SymplecticGeometry.modelHandleExterior`: the preimage `Ωext` of the closed outside under
   `shape`, with `SymplecticGeometry.mem_modelHandleExterior` and
-  `SymplecticGeometry.isClosed_modelHandleExterior`. The leaf `1` is continuous on `[0, ∞)`, by
+  `SymplecticGeometry.isClosed_modelHandleExterior`.
+* `SymplecticGeometry.cylinderLeaf_pos_of_nonneg` and
+  `SymplecticGeometry.continuousOn_cylinderLeaf`: a leaf that is constant in `R` on `[0, 1]` is
+  positive on `[0, ∞)`, and a leaf that is nonnegative there is continuous on `[0, ∞)`, by
   `continuousOn_Ici_of_sq_eq_comp_sq` (`Analysis/SpecialFunctions/Sqrt.lean`), since near the
-  axis it is `√(T 1 (R ²))`.
+  axis it is `√(T v (R ²))`. So the closed outside of the leaf `1` is closed.
 * `SymplecticGeometry.cylinderLeaf_one_sq_le_of_mem_exterior` and
   `SymplecticGeometry.glueShapeLevel_eq_neg_one_iff_of_mem_exterior`: the statements of the
   level `-1` on the closed outside of `Σ''`, the leaf `1` up to `t₀` and then the graph
@@ -102,43 +103,6 @@ plurisubharmonic clause, and Theorem 4.2 (i)–(iii) itself.
 * `SymplecticGeometry.exists_mem_Ico_cylinderLeaf_eq_apply_zero`: such a label `u₁' ∈ [0, 1)`
   for the leaves of `SymplecticGeometry.exists_shapeFoliation_cylinder`, whose leaf crosses the
   axis between the leaf `1` and the height `δ ²`.
-
-## The level function on the closed outside of `Σ''`
-
-* `SymplecticGeometry.exists_modelHandle_exterior_level`: Theorem 4.2 (i)–(iii) of the book for
-  the function alone, without the strict plurisubharmonicity of `g ∘ Ψ` on compact sets. Its
-  hypersurface `Σ''` is the leaf `1` up to a height `t₁`, then the graph `s = G t + 1`; the
-  leaves are stated with every property of `SymplecticGeometry.exists_shapeFoliation_cylinder`
-  for a `γ'` with `γ' ² < t₁`, so that later steps can use what the leaf `1` is. On
-  the closed outside of `Σ''` the function `Ψ = glueShapeLevel H G χ θ ∘ shape` is smooth with
-  the signs of the book, Levi-positive on its levels, equal to `a t - s` from `γ ²` on, `-1`
-  exactly on `Σ''`, and a function of `t` alone near the cylinder. The data are chosen in this
-  order: `t₁ = t₀` and `G` from
-  `SymplecticGeometry.eventually_exists_contDiff_eqOn_mul_Iic_eqOn_mul_Ici`, then `γ'` and
-  `θ` with `γ' ² < θ < t₀`, then `δ` and the leaves of
-  `SymplecticGeometry.exists_shapeFoliation_cylinder` for `γ'`, then the band `u'' < u'` of the
-  cutoff `χ`, below the label `-64 δ₁ ²` of the leaf through the axis at the height `δ₁ ²`
-  (`SymplecticGeometry.exists_mem_Ico_cylinderLeaf_eq_apply_zero`), with `χ` from
-  `Real.exists_contDiff_monotone_eqOn_zero_Iic_deriv_pos_Ioo`. The clauses at a point come from
-  `SymplecticGeometry.contDiffAt_glueShapeLevel`,
-  `SymplecticGeometry.glueShapeLevel_eq_neg_one_iff_of_mem_exterior` and
-  `SymplecticGeometry.glueShapeLevel_eq_glueShapeLevel_zero_snd`.
-
-## The model handle outside `Σ''`
-
-* `SymplecticGeometry.exists_modelHandle_exterior`: Theorem 4.2 (i)–(iii) of the book, with
-  `Σ''` for the book's `Σ`. It adds two things to `exists_modelHandle_exterior_level`. The first
-  is a convex shape `χ` as in Theorem 4.1 but standard of slope `64`, so the shape of that
-  theorem for `a = 64`: the top leaf `χ 1` of
-  `SymplecticGeometry.exists_convexShapeFamily_surround` at the same `δ`. Its `Σ` agrees with the
-  leaf `1` on `{γ ² ≤ t}`. The second is the strict plurisubharmonicity of `g ∘ Ψ` on
-  `Ωext ∩ K` for compact `K` and convex enough `g`, from the Levi clause by
-  `SymplecticGeometry.exists_isStrictlyPlurisubharmonicAt_comp_of_isCompact`
-  (`JConvex/Hypersurface.lean`), since `Ωext ∩ K` is compact. The book's `Σ` has a corner of
-  class `C^{1,1}` where its Struwe curve meets the cylinder `r = δ`, so it is not a level of a
-  function with nonzero gradient there. `Σ''` is the level `-1` of `Ψ`, where `∂H/∂t > 0`; the
-  leaf `1` that it follows up to `t₁` and `Σ` are both the line `s = 64 t + 1` where `γ ² ≤ t`.
-  See `ERRATA.md`.
 
 ## References
 
@@ -720,6 +684,28 @@ theorem mem_modelHandleExterior {ρ₁ G : ℝ → ℝ} {t₁ : ℝ}
     p ∈ modelHandleExterior k m ρ₁ t₁ G ↔ shape p ∈ modelHandleShapeExterior ρ₁ t₁ G :=
   Iff.rfl
 
+/-- A leaf `ρ v` of a family positive at `R > 0`, with `v` among the labels `u ∈ Icc u₁ u₂`
+whose leaves are constant in `R` on `Icc 0 1`, is positive at every `R ≥ 0`. -/
+theorem cylinderLeaf_pos_of_nonneg {u₀ u₁ u₂ v R : ℝ} {ρ : ℝ → ℝ → ℝ}
+    (hpos : ∀ u ∈ Icc u₀ u₂, ∀ R, 0 < R → 0 < ρ u R)
+    (hconst : ∀ u ∈ Icc u₁ u₂, ∀ R ∈ Icc 0 1, ρ u R = ρ u 0) (hv₀ : u₀ ≤ v)
+    (hv : v ∈ Icc u₁ u₂) (hR : 0 ≤ R) : 0 < ρ v R := by
+  rcases hR.eq_or_lt with rfl | hR
+  · rw [← hconst v hv 1 ⟨zero_le_one, le_rfl⟩]
+    exact hpos v ⟨hv₀, hv.2⟩ 1 one_pos
+  · exact hpos v ⟨hv₀, hv.2⟩ R hR
+
+/-- A leaf `ρ v`, `v ∈ Icc u₀ u₂`, nonnegative on `[0, ∞)`, of a family continuous in `(u, R)`
+at `R > 0` whose squares near the axis are `ρ u R ^ 2 = T u (R ^ 2)`, with `T` continuous in
+`(u, s)` for `s ∈ Ioo (-σ) σ` and `0 < σ`, is continuous on `[0, ∞)`. -/
+theorem continuousOn_cylinderLeaf {u₀ u₂ σ v : ℝ} {ρ T : ℝ → ℝ → ℝ} (hσ : 0 < σ)
+    (hρs : ContinuousOn (Function.uncurry ρ) (Icc u₀ u₂ ×ˢ Ioi 0))
+    (hTs : ContinuousOn (Function.uncurry T) (Icc u₀ u₂ ×ˢ Ioo (-σ) σ))
+    (hρT : ∀ u ∈ Icc u₀ u₂, ∀ R, 0 ≤ R → R ^ 2 < σ → ρ u R ^ 2 = T u (R ^ 2))
+    (hv : v ∈ Icc u₀ u₂) (hρ₀ : ∀ R, 0 ≤ R → 0 ≤ ρ v R) : ContinuousOn (ρ v) (Ici 0) :=
+  continuousOn_Ici_of_sq_eq_comp_sq hσ (hρs.uncurry_left v hv)
+    ((hTs.uncurry_left v hv).continuousAt (Ioo_mem_nhds (by linarith) hσ)) (hρT v hv) hρ₀
+
 /-- The closed outside of `Σ''` is closed when the leaf `ρ₁` is continuous on `[0, ∞)` and `G`
 is continuous. -/
 theorem isClosed_modelHandleExterior {ρ₁ G : ℝ → ℝ} {t₁ : ℝ} (hρ : ContinuousOn ρ₁ (Ici 0))
@@ -884,218 +870,13 @@ theorem exists_mem_Ico_cylinderLeaf_eq_apply_zero {δ u₁ u₂ ε : ℝ} {ρ T 
   have hu₁'₁ : u₁' < 1 := max_lt hu₁ one_pos
   have hconst' : ∀ u ∈ Icc u₁' u₂, ∀ R ∈ Icc 0 1, ρ u R = ρ u 0 :=
     fun u hu ↦ hconst u ⟨(le_max_left _ _).trans hu.1, hu.2⟩
-  have hρ0 : ∀ u ∈ Icc u₁' 1, 0 < ρ u 0 := fun u hu ↦ by
-    rw [← hconst' u ⟨hu.1, hu.2.trans hu₂⟩ 1 ⟨zero_le_one, le_rfl⟩]
-    exact hpos u ⟨by linarith [hu.1], hu.2.trans hu₂⟩ 1 one_pos
+  have hρ0 : ∀ u ∈ Icc u₁' 1, 0 < ρ u 0 := fun u hu ↦
+    cylinderLeaf_pos_of_nonneg hpos hconst' (by linarith [hu.1]) ⟨hu.1, hu.2.trans hu₂⟩ le_rfl
   have h1 : (1 : ℝ) ∈ Icc (-64 * δ ^ 2) u₂ := ⟨by linarith, hu₂⟩
   have hu₁'I : u₁' ∈ Icc (-64 * δ ^ 2) u₂ := ⟨by linarith, by linarith⟩
   refine ⟨u₁', ⟨hu₁'₀, hu₁'₁⟩, hconst', hρ0 1 ⟨hu₁'₁.le, le_rfl⟩,
     lt_of_pow_lt_pow_left₀ 2 (hρ0 u₁' ⟨le_rfl, hu₁'₁.le⟩).le (hanti hu₁'I h1 hu₁'₁), ?_⟩
   exact cylinderLeaf_apply_zero_sq_lt_sq hε hpos hρu hρT hTu hstd₀ ⟨by linarith, hu₁'I.2⟩
-
-/-! ### The level function on the closed outside of `Σ''` -/
-
-/-- **The level function of the model handle on the closed outside of `Σ''`.** For `1 < a`,
-`0 < γ` and every small `δ > 0`, there are `γ' > δ` and a height `t₁` with
-`γ' ² < t₁ < γ ²`, leaves `ρ` with all the properties that
-`SymplecticGeometry.exists_shapeFoliation_cylinder` gives for `γ'` at `δ`, among them
-`0 < ρ 1 0 < δ`, a radius `δ₁ > ρ 1 0` with `δ₁ ² < t₁`, a smooth `G` equal to `64 t` up to
-`t₁` and to `a t` from `γ ²` on, and a function `H` of the shape coordinates `(s, t)` with the
-following properties. Write `Ωext = modelHandleExterior k m (ρ 1) t₁ G` for the set of the `p`
-with `t ≤ t₁` and `ρ 1 √s ≤ √t`, or with `t₁ ≤ t` and `s ≤ G t + 1`, and `Σ''` for the set of
-the `p` whose shape coordinates lie in `modelHandleShapeHypersurface (ρ 1) t₁ G`: those with
-`t ≤ t₁` and `ρ 1 √s = √t`, or with `t₁ ≤ t` and `s = G t + 1`. At each `p ∈ Ωext`,
-the function `H ∘ shape` is continuous at `p`; `H` is smooth at `shape p` with `∂H/∂t > 0` and
-`∂H/∂s ≤ 0` there; the Levi form of `H ∘ shape` at `p` is positive on the complex tangencies of
-its level;
-`H ∘ shape` agrees with the model handle function `a t - s` if `γ ² ≤ t`; it is `-1` exactly
-when `p ∈ Σ''`; and if `s ≤ 1` and `t ≤ δ₁ ²`, its value is that of `H` at the point `(0, t)`
-of the axis. -/
-theorem exists_modelHandle_exterior_level {a γ : ℝ} (ha : 1 < a) (hγ : 0 < γ) :
-    ∀ᶠ δ in 𝓝[>] 0, ∃ γ' t₁ : ℝ, 0 < γ' ∧ δ < γ' ∧ γ' ^ 2 < t₁ ∧ t₁ < γ ^ 2 ∧
-      ∃ u₂ > 1, u₂ < 1 + γ' ∧ ∃ ε > 0, ∃ σ > 0, ∃ ρ T : ℝ → ℝ → ℝ,
-      ContDiffOn ℝ ∞ (Function.uncurry ρ) (Icc (-64 * δ ^ 2) u₂ ×ˢ Ioi 0) ∧
-      (∀ u ∈ Icc (-64 * δ ^ 2) u₂, ∀ R, 0 < R →
-        IsConvexShapeOverRAt (ρ u) R ∧ deriv (fun u' ↦ ρ u' R) u < 0 ∧
-          0 ≤ deriv (ρ u) R) ∧
-      ContDiffOn ℝ ∞ (Function.uncurry T) (Icc (-64 * δ ^ 2) u₂ ×ˢ Ioo (-σ) σ) ∧
-      (∀ u ∈ Icc (-64 * δ ^ 2) u₂, ∀ R, 0 ≤ R → R ^ 2 < σ →
-        ρ u R ^ 2 = T u (R ^ 2)) ∧
-      (∀ u ∈ Icc (-64 * δ ^ 2) u₂, ∀ s ∈ Ico 0 σ, 0 < T u s ∧
-        0 ≤ deriv (T u) s ∧
-        deriv (T u) s + 2 * s * max (iteratedDeriv 2 (T u) s) 0 < 1 ∧
-        deriv (fun u' ↦ T u' s) u < 0) ∧
-      (∀ u ∈ Icc (-64 * δ ^ 2) (-64 * δ ^ 2 + ε), ∀ R, 0 ≤ R →
-        ρ u R = √(R ^ 2 - u) / 8) ∧
-      (∀ u ∈ Icc (-64 * δ ^ 2) u₂, ∀ R, 0 ≤ R →
-        (γ' ≤ ρ u R ∨ 64 * γ' ^ 2 + u ≤ R ^ 2) → ρ u R = √(R ^ 2 - u) / 8) ∧
-      (∃ u₁ < 1, ∀ u ∈ Icc u₁ u₂, ∀ R ∈ Icc 0 1, ρ u R = ρ u 0) ∧
-      0 < ρ 1 0 ∧ ρ 1 0 < δ ∧
-      ∃ δ₁ : ℝ, ρ 1 0 < δ₁ ∧ δ₁ ^ 2 < t₁ ∧
-      ∃ G : ℝ → ℝ, ContDiff ℝ ∞ G ∧ EqOn G (fun t ↦ 64 * t) (Iic t₁) ∧
-        EqOn G (fun t ↦ a * t) (Ici (γ ^ 2)) ∧
-      ∃ H : ℝ × ℝ → ℝ, ∀ p ∈ modelHandleExterior k m (ρ 1) t₁ G,
-        ContinuousAt (H ∘ shape) p ∧
-        ContDiffAt ℝ ∞ H (shape p) ∧ 0 < fderiv ℝ H (shape p) (0, 1) ∧
-        fderiv ℝ H (shape p) (1, 0) ≤ 0 ∧ IsLeviPosLevelAt (H ∘ shape) p ∧
-        (γ ^ 2 ≤ (shape p).2 → H (shape p) = modelHandle k m 1 a p) ∧
-        (H (shape p) = -1 ↔ shape p ∈ modelHandleShapeHypersurface (ρ 1) t₁ G) ∧
-        ((shape p).1 ≤ 1 → (shape p).2 ≤ δ₁ ^ 2 → H (shape p) = H (0, (shape p).2)) := by
-  -- First the height `t₀ < γ ²` and the function `G`, then `γ'` and `θ` below `t₀`.
-  obtain ⟨t₀, ⟨G, hG, hG₆₄, hGa, hG'⟩, ht₀, ht₀γ⟩ :=
-    ((eventually_exists_contDiff_eqOn_mul_Iic_eqOn_mul_Ici ha (by norm_num : (1 : ℝ) < 64)
-      (pow_pos hγ 2)).and (Ioo_mem_nhdsGT (pow_pos hγ 2))).exists
-  set γ' := √(t₀ / 2)
-  have hγ' : 0 < γ' := Real.sqrt_pos.2 (by linarith)
-  have hγ't₀ : γ' ^ 2 = t₀ / 2 := Real.sq_sqrt (by linarith)
-  set θ := 3 * t₀ / 4 with hθdef
-  have hθ : γ' ^ 2 < θ := by linarith
-  have hθt₀ : θ < t₀ := by linarith
-  filter_upwards [exists_shapeFoliation_cylinder hγ', Ioo_mem_nhdsGT hγ'] with δ hδ' hδγ'
-  obtain ⟨hδ, hδγ⟩ := hδγ'
-  obtain ⟨u₂, hu₂, hu₂γ, ε, hε, σ, hσ, ρ, T, hρs, hρc, hTs, hρT, hTc, hstd₀, hstd,
-    ⟨u₁, hu₁, hconst⟩, hρ1⟩ := hδ'
-  obtain ⟨φ, hφ₀, hφ⟩ := exists_contDiff_shapeLevel_overR_overS hσ hρs hρc hTs hρT hTc
-  obtain ⟨hpos, hρu, hρT₀, hTu⟩ := cylinderLeaf_pos_and_deriv_neg_of_overR_overS hσ hρc hρT hTc
-  have hδ₀ : -64 * δ ^ 2 < 0 := by nlinarith
-  have h1 : (1 : ℝ) ∈ Icc (-64 * δ ^ 2) u₂ := ⟨by linarith, hu₂.le⟩
-  -- The radius `δ₁ = ρ u₁' 0` of a top leaf constant near the axis lies between `ρ 1 0` and `δ`.
-  obtain ⟨u₁', ⟨hu₁'₀, hu₁'₁⟩, hconst', hρ1pos, hδ₁, hδ₁δ⟩ :=
-    exists_mem_Ico_cylinderLeaf_eq_apply_zero hδ hu₂.le hε.le hpos hρu hρT₀ hTu hstd₀ hu₁ hconst
-  set δ₁ := ρ u₁' 0
-  have hδγ' : δ ^ 2 < γ' ^ 2 := pow_lt_pow_left₀ hδγ hδ.le two_ne_zero
-  -- The band of the cutoff: `u₀ < u'' < u' < min (u₀ + ε) 1`, with `u' < -64 δ₁ ²`.
-  set w := min (min (-64 * δ ^ 2 + ε) 1) (-64 * δ₁ ^ 2)
-  have hw : -64 * δ ^ 2 < w := lt_min (lt_min (by linarith) (by linarith)) (by linarith)
-  set u' := (-64 * δ ^ 2 + w) / 2 with hu'def
-  set u'' := (-64 * δ ^ 2 + u') / 2 with hu''def
-  have hwε : w ≤ -64 * δ ^ 2 + ε := (min_le_left _ _).trans (min_le_left _ _)
-  have hw₁ : w ≤ 1 := (min_le_left _ _).trans (min_le_right _ _)
-  have hwδ₁ : w ≤ -64 * δ₁ ^ 2 := min_le_right _ _
-  have hu''u' : u'' < u' := by linarith
-  obtain ⟨χ, hχs, -, -, hχ₀, hχ₁, -⟩ :=
-    Real.exists_contDiff_monotone_eqOn_zero_Iic_deriv_pos_Ioo (neg_lt_neg hu''u') one_pos
-  refine ⟨γ', t₀, hγ', hδγ, by linarith, ht₀γ, u₂, hu₂, hu₂γ, ε, hε, σ, hσ, ρ, T, hρs, hρc,
-    hTs, hρT, hTc, hstd₀, hstd, ⟨u₁, hu₁, hconst⟩, hρ1pos, hρ1, δ₁, hδ₁, by linarith, G, hG,
-    hG₆₄, hGa, glueShapeLevel φ G χ θ, fun p hp ↦ ?_⟩
-  replace hp := mem_modelHandleExterior.1 hp
-  have hq₁ := shape_fst_nonneg p
-  have hq₂ := shape_snd_nonneg p
-  have hρq : 0 ≤ ρ 1 √(shape p).1 := by
-    rcases hq₁.eq_or_lt with h | h
-    · rw [← h, Real.sqrt_zero]
-      exact hρ1pos.le
-    · exact (hpos 1 h1 _ (Real.sqrt_pos.2 h)).le
-  -- Up to `t₀`, the point is on or above the leaf `1`.
-  have hin : (shape p).2 ≤ t₀ → ρ 1 √(shape p).1 ^ 2 ≤ (shape p).2 :=
-    cylinderLeaf_one_sq_le_of_mem_exterior hδ hδγ hu₂.le hε.le hpos hρu hρT₀ hTu hstd₀ hstd
-      hG₆₄ (by linarith) hq₁ hq₂ hρq hp
-  have hq : ρ 1 √(shape p).1 ^ 2 ≤ (shape p).2 ∨ θ < (shape p).2 := by
-    rcases le_or_gt (shape p).2 t₀ with ht | ht
-    · exact Or.inl (hin ht)
-    · exact Or.inr (by linarith)
-  obtain ⟨hc, hd₁, hd₂, hl⟩ := contDiffAt_glueShapeLevel hδ hδγ hu₂ hpos hρu hρT₀ hTu hstd₀ hstd
-    hφ₀ hφ hG hG₆₄ hG' hχs hχ₀ hχ₁ (by linarith) hu''u' (by linarith) (by linarith) hθ hθt₀ hq₁
-    hq₂ hq
-  refine ⟨hc.continuousAt.comp continuous_shape.continuousAt, hc, hd₁, hd₂,
-    isLeviPosShapeLevelAt_iff.1 hl p rfl, fun ht ↦ ?_,
-    glueShapeLevel_eq_neg_one_iff_of_mem_exterior hδ hδγ hu₂.le hpos hρu hρT₀ hTu hstd₀ hstd
-      hφ₀ hG₆₄ hχ₀ hχ₁ (by linarith) hu''u' (by linarith) (by linarith) hθ hθt₀ hq₁ hq₂ hρq hp,
-    fun hs ht ↦ ?_⟩
-  · -- From `γ ²` on, the glued level is `G t - s = a t - s`.
-    rw [glueShapeLevel_of_le φ G χ (by linarith), hGa (mem_Ici.2 ht), modelHandle_def]
-    ring
-  · -- Near the cylinder, the glued level depends on `t` alone.
-    exact glueShapeLevel_eq_glueShapeLevel_zero_snd (g := G) (θ := θ) hpos hρu hρT₀ hTu hφ₀
-      hχ₀ (by linarith) hu₁'₁.le hu₂.le (fun u hu ↦ hconst' u ⟨hu.1, hu.2.trans hu₂.le⟩)
-      (by linarith) (by linarith) hq₁ hs (by linarith) (hin (by linarith))
-
-/-- **The model handle outside `Σ''`** (Cieliebak–Eliashberg, Theorem 4.2 (i)–(iii), for the
-standard complex structure, with the hypersurface `Σ''` in place of the book's `Σ`). For `1 < a`,
-`0 < γ` and every small `δ > 0`: `δ < γ`; there is a shape `χ`, smooth on `(δ, ∞)` and continuous
-on `[δ, ∞)`, an `i`-convex shape at every `r > δ`, equal to `√(64 r² + 1)` on `[γ, ∞)`, with
-slope tending to `+∞` at `δ` and `1 < χ δ < 1 + γ`. So `χ` is a shape as in Theorem 4.1, but
-standard of slope `64`: it is the shape of that theorem for `a = 64`, not for `a`. There are
-leaves `ρ`, heights `t₁` and `δ₁`, a function `G` and a function `H` of the shape coordinates with
-all the properties of `SymplecticGeometry.exists_modelHandle_exterior_level`, stated on the
-closed outside `Ωext = modelHandleExterior k m (ρ 1) t₁ G` of `Σ''`. Moreover, for every compact
-`K` there is `C ≥ 0` such that `g ∘ H ∘ shape` is strictly plurisubharmonic on `Ωext ∩ K` for
-every `g` that is `C²` on the values of `H ∘ shape` there, with `0 < g'` and `C g' ≤ g''`.
-
-The leaves and `χ` come from two separate constructions. Both the leaf `1` and the
-hypersurface of `χ` are the line `s = 64 t + 1` where `γ ² ≤ t`, and the cylinder of the
-leaf `1` has radius `ρ 1 0 < δ`, so it lies inside that of `χ`. -/
-theorem exists_modelHandle_exterior {a γ : ℝ} (ha : 1 < a) (hγ : 0 < γ) :
-    ∀ᶠ δ in 𝓝[>] 0, δ < γ ∧
-      (∃ χ : ℝ → ℝ, ContDiffOn ℝ ∞ χ (Ioi δ) ∧ ContinuousOn χ (Ici δ) ∧
-        (∀ r, δ < r → IsConvexShapeAt χ r) ∧ (∀ r, γ ≤ r → χ r = √(64 * r ^ 2 + 1)) ∧
-        Tendsto (deriv χ) (𝓝[>] δ) atTop ∧ 1 < χ δ ∧ χ δ < 1 + γ) ∧
-      ∃ γ' t₁ : ℝ, 0 < γ' ∧ δ < γ' ∧ γ' ^ 2 < t₁ ∧ t₁ < γ ^ 2 ∧
-      ∃ u₂ > 1, u₂ < 1 + γ' ∧ ∃ ε > 0, ∃ σ > 0, ∃ ρ T : ℝ → ℝ → ℝ,
-      ContDiffOn ℝ ∞ (Function.uncurry ρ) (Icc (-64 * δ ^ 2) u₂ ×ˢ Ioi 0) ∧
-      (∀ u ∈ Icc (-64 * δ ^ 2) u₂, ∀ R, 0 < R →
-        IsConvexShapeOverRAt (ρ u) R ∧ deriv (fun u' ↦ ρ u' R) u < 0 ∧
-          0 ≤ deriv (ρ u) R) ∧
-      ContDiffOn ℝ ∞ (Function.uncurry T) (Icc (-64 * δ ^ 2) u₂ ×ˢ Ioo (-σ) σ) ∧
-      (∀ u ∈ Icc (-64 * δ ^ 2) u₂, ∀ R, 0 ≤ R → R ^ 2 < σ →
-        ρ u R ^ 2 = T u (R ^ 2)) ∧
-      (∀ u ∈ Icc (-64 * δ ^ 2) u₂, ∀ s ∈ Ico 0 σ, 0 < T u s ∧
-        0 ≤ deriv (T u) s ∧
-        deriv (T u) s + 2 * s * max (iteratedDeriv 2 (T u) s) 0 < 1 ∧
-        deriv (fun u' ↦ T u' s) u < 0) ∧
-      (∀ u ∈ Icc (-64 * δ ^ 2) (-64 * δ ^ 2 + ε), ∀ R, 0 ≤ R →
-        ρ u R = √(R ^ 2 - u) / 8) ∧
-      (∀ u ∈ Icc (-64 * δ ^ 2) u₂, ∀ R, 0 ≤ R →
-        (γ' ≤ ρ u R ∨ 64 * γ' ^ 2 + u ≤ R ^ 2) → ρ u R = √(R ^ 2 - u) / 8) ∧
-      (∃ u₁ < 1, ∀ u ∈ Icc u₁ u₂, ∀ R ∈ Icc 0 1, ρ u R = ρ u 0) ∧
-      0 < ρ 1 0 ∧ ρ 1 0 < δ ∧
-      ∃ δ₁ : ℝ, ρ 1 0 < δ₁ ∧ δ₁ ^ 2 < t₁ ∧
-      ∃ G : ℝ → ℝ, ContDiff ℝ ∞ G ∧ EqOn G (fun t ↦ 64 * t) (Iic t₁) ∧
-        EqOn G (fun t ↦ a * t) (Ici (γ ^ 2)) ∧
-      ∃ H : ℝ × ℝ → ℝ, (∀ p ∈ modelHandleExterior k m (ρ 1) t₁ G,
-        ContinuousAt (H ∘ shape) p ∧
-        ContDiffAt ℝ ∞ H (shape p) ∧ 0 < fderiv ℝ H (shape p) (0, 1) ∧
-        fderiv ℝ H (shape p) (1, 0) ≤ 0 ∧ IsLeviPosLevelAt (H ∘ shape) p ∧
-        (γ ^ 2 ≤ (shape p).2 → H (shape p) = modelHandle k m 1 a p) ∧
-        (H (shape p) = -1 ↔ shape p ∈ modelHandleShapeHypersurface (ρ 1) t₁ G) ∧
-        ((shape p).1 ≤ 1 → (shape p).2 ≤ δ₁ ^ 2 → H (shape p) = H (0, (shape p).2))) ∧
-      ∀ K : Set (EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m)), IsCompact K →
-        ∃ C, 0 ≤ C ∧ ∀ g : ℝ → ℝ,
-          (∀ t ∈ (H ∘ shape) '' (modelHandleExterior k m (ρ 1) t₁ G ∩ K),
-            ContDiffAt ℝ 2 g t) →
-          (∀ t ∈ (H ∘ shape) '' (modelHandleExterior k m (ρ 1) t₁ G ∩ K), 0 < deriv g t) →
-          (∀ t ∈ (H ∘ shape) '' (modelHandleExterior k m (ρ 1) t₁ G ∩ K),
-            C * deriv g t ≤ iteratedDeriv 2 g t) →
-          ∀ p ∈ modelHandleExterior k m (ρ 1) t₁ G ∩ K,
-            IsStrictlyPlurisubharmonicAt (g ∘ H ∘ shape) p := by
-  filter_upwards [exists_modelHandle_exterior_level (k := k) (m := m) ha hγ,
-    exists_convexShapeFamily_surround hγ 0, Ioo_mem_nhdsGT hγ] with δ hlev hfam hδγ
-  obtain ⟨γ', t₁, hγ', hδγ', hγ't₁, ht₁γ, u₂, hu₂, hu₂γ, ε, hε, σ, hσ, ρ, T, hρs, hρc, hTs,
-    hρT, hTc, hstd₀, hstd, hconst, hρ10, hρ1δ, δ₁, hδ₁, hδ₁t₁, G, hG, hG₆₄, hGa, H, hH⟩ := hlev
-  obtain ⟨χ, -, hχs, hχc, -, hχconv, -, hχstd, -, -, hχt, -, -, hχ1, hχ1'⟩ := hfam
-  have h1 : (1 : ℝ) ∈ Icc (-8 * δ) 1 := ⟨by linarith [hδγ.1], le_rfl⟩
-  have h1' : (1 : ℝ) ∈ Icc (-64 * δ ^ 2) u₂ := ⟨by nlinarith, hu₂.le⟩
-  -- The closed outside of `Σ''` is closed, since the leaf `1` is continuous up to the axis.
-  have hS : IsClosed (modelHandleExterior k m (ρ 1) t₁ G) :=
-    isClosed_modelHandleExterior (continuousOn_Ici_of_sq_eq_comp_sq hσ
-      (hρs.continuousOn.uncurry_left 1 h1')
-      ((hTs.continuousOn.uncurry_left 1 h1').continuousAt (Ioo_mem_nhds (by linarith) hσ))
-      (hρT 1 h1') fun R hR ↦ by
-        rcases hR.eq_or_lt with rfl | hR
-        · exact hρ10.le
-        · exact (hρc 1 h1' R hR).1.pos_value.le) hG.continuous
-  refine ⟨hδγ.2, ⟨χ 1, hχs 1 h1, hχc 1 h1, hχconv 1 h1,
-    fun r hr ↦ by rw [hχstd 1 h1 r hr]; norm_num,
-    hχt 1 h1, hχ1, hχ1'⟩, γ', t₁, hγ', hδγ', hγ't₁, ht₁γ, u₂, hu₂, hu₂γ, ε, hε, σ, hσ, ρ, T, hρs,
-    hρc, hTs, hρT, hTc, hstd₀, hstd, hconst, hρ10, hρ1δ, δ₁, hδ₁, hδ₁t₁, G, hG, hG₆₄, hGa, H,
-    hH, fun K hK ↦ ?_⟩
-  -- On a compact set, the Levi clause gives a convex reparametrization.
-  refine exists_isStrictlyPlurisubharmonicAt_comp_of_isCompact (hK.inter_left hS) ?_ ?_
-  all_goals
-    intro p hp
-    obtain ⟨-, hHs, -, -, hLevi, -⟩ := hH p hp.1
-  · exact (hHs.of_le (by simp)).comp p contDiff_shape.contDiffAt
-  · exact hLevi
 
 end SymplecticGeometry
 
