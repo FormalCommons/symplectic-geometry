@@ -304,8 +304,7 @@ private theorem exists_bounds_modelDel_mul_gaussian_sub_reading [T2Space M] [I.B
     ⟨(hloc z (hball hz)).1, (hloc z (hball hz)).2.1.trans (le_max_left _ _)⟩
   have h01 : (0 : StdSpace ι) ∈ closedBall 0 1 := mem_closedBall_self zero_le_one
   have hℓ : ‖modelDel R 0‖ ≤ B₀ :=
-    ((norm_modelDel_le R 0).trans_eq (by rw [modelConnection_zero_eq_fderiv])).trans
-      ((norm_fderiv_le_jetNormAt one_le_two R 0).trans (hR 0 h01).2)
+    (norm_modelDel_le_jetNormAt one_le_two R).trans (hR 0 h01).2
   refine ⟨fun z hz ↦ ⟨?_, ?_⟩, ?_, ?_⟩
   · exact contDiffAt_mul_gaussian_sub _ (hR z hz).1
   · -- The second derivative of `g` is at most `B₀ * K + B₀` on the closed ball.
@@ -655,9 +654,8 @@ theorem exists_norm_add_basePointCorrection_le [T2Space M] [I.Boundaryless]
   set ℓ := modelDel R 0
   set γ : ℂ := ((Real.exp (-‖z‖ ^ 2 / 4) : ℝ) : ℂ)
   have hℓ : ‖ℓ‖ ≤ max A 0 :=
-    ((norm_modelDel_le R 0).trans_eq (by rw [modelConnection_zero_eq_fderiv])).trans
-      ((norm_fderiv_le_jetNormAt le_rfl R 0).trans ((D.jetNorm_def k 1 (s k) b).symm.le.trans
-        ((hAk b).1.trans (le_max_left _ _))))
+    (norm_modelDel_le_jetNormAt le_rfl R).trans ((D.jetNorm_def k 1 (s k) b).symm.le.trans
+      ((hAk b).1.trans (le_max_left _ _)))
   have hγ : ‖γ‖ ≤ 1 := by
     rw [Complex.norm_real, Real.norm_of_nonneg (Real.exp_pos _).le, Real.exp_le_one_iff]
     have := sq_nonneg ‖z‖
@@ -869,20 +867,14 @@ theorem norm_dbarFunction_lt_norm_delFunction_of_mem_baseBall [T2Space M] [I.Bou
       hdb₁' hdb₂'
   · -- Off the region of the first component, the second one dominates.
     have hpos : 0 < ‖s y‖ := norm_pos_iff.2 hne
-    have h₂eq : ‖s y‖ = ‖(s y).2‖ := by
-      rw [Prod.norm_def] at hy ⊢
-      exact max_eq_right (by
-        by_contra h
-        rw [max_eq_left (not_le.1 h).le] at hy
-        linarith [norm_nonneg (s y).1])
-    have h₂ne : (s y).2 ≠ 0 := norm_ne_zero_iff.1 (h₂eq ▸ hpos.ne')
+    have h₂ := Prod.norm_le_two_mul_norm_snd_of_two_mul_norm_fst_le hy.le
+    have h₂ne : (s y).2 ≠ 0 := norm_pos_iff.1 (by linarith)
     obtain ⟨g, hgi, hgn⟩ :=
       (le_pairTransversalityQuantity_iff hk0 (half_pos hη) (fun y ↦ (s y).swap) y).1
         ((pairTransversalityQuantity_swap (J := J) (α := α) k s y).symm ▸ hQ)
         ((Prod.norm_swap (s y)).trans_lt hnorm)
     have hy₂ : ‖(s y).swap‖ ≤ 2 * ‖((s y).swap).1‖ := by
-      rw [Prod.norm_swap, h₂eq, Prod.fst_swap]
-      linarith [norm_nonneg (s y).2]
+      rwa [Prod.norm_swap, Prod.fst_swap]
     exact norm_dbarFunction_pencilQuotient_lt_norm_delFunction (s := fun y ↦ (s y).swap) (y := y)
       h₂ne hy₂ hms₂ hms₁ hgi hgn hdb₂' hdb₁'
 

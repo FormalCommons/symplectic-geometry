@@ -1226,11 +1226,7 @@ private theorem exists_le_quotientDelTransversalityQuantity_add [I.Boundaryless]
   have hQs : min η (η / Cs) ≤ D.quotientDelTransversalityQuantity k s y := by
     rcases le_total ‖s y‖ (2 * ‖(s y).1‖) with h | h
     · exact (min_le_left _ _).trans ((hs hsε).1 h)
-    · have h2 : ‖s y‖ ≤ 2 * ‖(s y).2‖ := by
-        rw [Prod.norm_def] at h ⊢
-        rcases le_total ‖(s y).1‖ ‖(s y).2‖ with h' | h'
-        · rw [max_eq_right h']; linarith [norm_nonneg (s y).2]
-        · rw [max_eq_left h'] at h; linarith
+    · have h2 := Prod.norm_le_two_mul_norm_snd_of_two_mul_norm_fst_le h
       have h := hCsθ hk y (fun y ↦ (s y).swap) (by simpa only [Prod.fst_swap] using hs₂)
         (by simpa only [Prod.snd_swap] using hs₁)
         (by simpa only [Prod.fst_swap] using
