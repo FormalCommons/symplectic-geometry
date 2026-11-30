@@ -108,6 +108,8 @@ to its swap according to which component dominates, gives `‖∂̄f‖ < ‖∂
 * `SymplecticGeometry.RescaledUnitaryCharts.pencilMap_basePointCorrection_chart_symm`: near a
   point `b`, off it, the pencil map of a pair corrected at `b` is `z ↦ g • [w]` in the chart, for
   `g` the matrix of the pair of linear parts at `b`.
+* `SymplecticGeometry.RescaledUnitaryCharts.basePointCorrection_apply_eq_zero`: the correction
+  vanishes off the image of the ball of radius `r`.
 * `SymplecticGeometry.RescaledUnitaryCharts.norm_reading_add_basePointCorrection_sub_le`: the
   corrected reading is at least as near `ℓ γ` as the reading.
 * `SymplecticGeometry.RescaledUnitaryCharts.contDiffAt_reading_basePointCorrection`: the
@@ -183,6 +185,17 @@ theorem reading_add_basePointCorrection_eqOn {k : ℕ} (hk : k₀ ≤ k) (x : M)
   rw [D.reading_add_basePointCorrection hk x r u
       (mem_ball_zero_iff.1 (closedBall_subset_ball hrk hz)), chartCutoff_eqOn_closedBall r hz]
   simp
+
+/-- For `r > 0`, the correction at `x` vanishes at the points that are not the image under
+`(D.chart k x).symm` of a point of the open ball of radius `r`. -/
+theorem basePointCorrection_apply_eq_zero {k : ℕ} {x : M} {r : ℝ} (hr : 0 < r)
+    (u : Π y, PowerBundle P k y) {y : M} (hy : y ∉ (D.chart k x).symm '' ball 0 r) :
+    D.basePointCorrection k x r u y = 0 := by
+  rw [basePointCorrection_def]
+  refine D.sectionOfReading_apply_eq_zero_of_notMem_image fun ⟨z, hz, hzy⟩ ↦ hy ⟨z, ?_, hzy⟩
+  rw [mem_ball_zero_iff]
+  by_contra h
+  exact hz (by simp [chartCutoff_of_le_norm hr (not_lt.1 h)])
 
 /-- **The corrected reading is nearer the linear model.** For `k₀ ≤ k` and `‖z‖ < ρ₀ * √k`, the
 reading at `x` of `u + D.basePointCorrection k x r u` differs at `z` from `ℓ z * γ z` by at most
