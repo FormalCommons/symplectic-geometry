@@ -75,9 +75,11 @@ form is the connection covector of `u = τ 1`, whose exterior derivative is `k F
 `mextDeriv_connectionCovector_apply`.
 
 The points of `Q` give frames of `S`: a point `q` over `b` gives the unitary frame `z ↦ [q, z]`
-of the fibre of `PowerBundle Q k` over `b` (`PowerBundle.unitFrameAt`), since `[q, 1]` has norm
-one (Tau Ceti's `AssociatedBundle.norm_mk`); it is the library's `Bundle.normalizedFrame` of
-`[q, 1]`. This is the unit frame map `PowerBundle.unitFrame k : Q → S`, the map
+of the fibre of `PowerBundle Q k` over `b` (`PowerBundle.unitFrameAt`), the inverse of the
+coordinate `PowerBundle.frameEquiv q` in the frame `[q, 1]`. Since `[q, 1]` has norm one (Tau
+Ceti's `AssociatedBundle.norm_mk`), it is the library's `Bundle.normalizedFrame` of `[q, 1]`
+(`PowerBundle.unitFrameAt_eq_normalizedFrame`). This is the unit frame map
+`PowerBundle.unitFrame k : Q → S`, the map
 `Bundle.normalizedFrameMap id` of the family `q ↦ [q, 1]` over the identity of `B`, so that it lies
 over `B` (`PowerBundle.projContMDiffMap_comp_unitFrame`). It is smooth
 (`PowerBundle.contMDiff_unitFrame`), by `Bundle.contMDiff_normalizedFrameMap` and the smoothness
@@ -603,15 +605,14 @@ section UnitFrame
 variable {b : B}
 
 /-- The unitary frame `z ↦ [p, z]` of the fibre over `b` of `PowerBundle Q k` given by a point
-`p` of the fibre of `Q` over `b`; its unit vector is `[p, 1]`, which has norm one. -/
+`p` of the fibre of `Q` over `b`: the inverse of the coordinate `frameEquiv p` in the frame
+`[p, 1]`. -/
 def unitFrameAt (p : Q b) : Fiber ℂ (PowerModel k) (PowerBundle Q k) ℂ b :=
-  Bundle.normalizedFrame (F := PowerModel k)
-    (AssociatedBundle.mk Circle p (PowerModel.toComplex.symm 1) : PowerBundle Q k b)
+  .ofFrame (frameEquiv p).symm
 
 omit [∀ b, Nonempty (Q b)] in
 theorem unitFrameAt_def (p : Q b) :
-    unitFrameAt k p = Bundle.normalizedFrame (F := PowerModel k)
-      (AssociatedBundle.mk Circle p (PowerModel.toComplex.symm 1) : PowerBundle Q k b) :=
+    unitFrameAt k p = .ofFrame (frameEquiv p).symm :=
   (rfl)
 
 omit [∀ b, Nonempty (Q b)] in
@@ -619,18 +620,25 @@ omit [∀ b, Nonempty (Q b)] in
 @[simp]
 theorem frame_unitFrameAt (p : Q b) (z : ℂ) :
     (unitFrameAt k p).frame z = AssociatedBundle.mk Circle p (PowerModel.toComplex.symm z) := by
-  rw [unitFrameAt_def,
-    Bundle.frame_normalizedFrame_apply_of_norm_eq_one (by simp),
-    ← AssociatedBundle.mk_smul_scalar, ← _root_.map_smul, smul_eq_mul, mul_one]
+  rw [unitFrameAt_def, Fiber.frame_ofFrame, frameEquiv_symm_apply]
+
+omit [∀ b, Nonempty (Q b)] in
+/-- The frame `unitFrameAt k p` is the library's `Bundle.normalizedFrame` of its unit vector
+`[p, 1]`. -/
+theorem unitFrameAt_eq_normalizedFrame (p : Q b) :
+    unitFrameAt k p = Bundle.normalizedFrame (F := PowerModel k)
+      (AssociatedBundle.mk Circle p (PowerModel.toComplex.symm 1) : PowerBundle Q k b) :=
+  Fiber.ext <| LinearIsometryEquiv.ext fun z ↦ by
+    rw [frame_unitFrameAt, Bundle.frame_normalizedFrame_apply_of_norm_eq_one (by simp),
+      ← AssociatedBundle.mk_smul_scalar, ← _root_.map_smul, smul_eq_mul, mul_one]
 
 omit [∀ b, Nonempty (Q b)] in
 /-- **`unitFrameAt` is equivariant with weight `k`**: the frame given by `p · g` is the frame
 given by `p`, acted on by `g ^ k`. -/
 theorem unitFrameAt_op_smul (p : Q b) (g : Circle) :
     unitFrameAt k (op g • p) = op (g ^ k) • unitFrameAt k p := by
-  rw [unitFrameAt_def, mk_op_smul, ← Circle.coe_zpow, Bundle.normalizedFrame_circle_smul,
-    unitFrameAt_def]
-  exact mk_one_ne_zero p
+  rw [unitFrameAt_eq_normalizedFrame, mk_op_smul, ← Circle.coe_zpow,
+    Bundle.normalizedFrame_circle_smul _ (mk_one_ne_zero p), unitFrameAt_eq_normalizedFrame]
 
 omit [∀ b, Nonempty (Q b)] in
 /-- The real inner product of `c • [p₀, 1]` and `[p, 1]`, the unit vectors of the frames given by
@@ -666,7 +674,7 @@ over the base point of `p`. -/
 theorem unitFrame_homeomorph (p : TotalSpace Circle Q) :
     unitFrame k (ManifoldTotalSpace.homeomorph Circle Q p) =
       ManifoldTotalSpace.homeomorph _ _ ⟨p.proj, unitFrameAt k p.snd⟩ := by
-  rw [unitFrame_def, Bundle.normalizedFrameMap_homeomorph, unitFrameAt_def, id_eq]
+  rw [unitFrame_def, Bundle.normalizedFrameMap_homeomorph, unitFrameAt_eq_normalizedFrame, id_eq]
 
 omit [∀ b, Nonempty (Q b)] in
 /-- Read in the total space of the frame bundle, the unit frame map sends `q` to the frame
@@ -676,7 +684,8 @@ theorem homeomorph_symm_unitFrame (q : ManifoldTotalSpace Circle Q) :
     (ManifoldTotalSpace.homeomorph _ _).symm (unitFrame k q) =
       ⟨((ManifoldTotalSpace.homeomorph Circle Q).symm q).proj,
         unitFrameAt k ((ManifoldTotalSpace.homeomorph Circle Q).symm q).snd⟩ := by
-  rw [unitFrame_def, Bundle.homeomorph_symm_normalizedFrameMap, unitFrameAt_def, id_eq]
+  rw [unitFrame_def, Bundle.homeomorph_symm_normalizedFrameMap, unitFrameAt_eq_normalizedFrame,
+    id_eq]
 
 omit [IsManifold IB ∞ B] [ContMDiffFiberBundle ∞ Circle Q IB (𝓡 1)] [∀ b, Nonempty (Q b)] in
 /-- **The unit frame map lies over the base**: it commutes with the projections to `B`. -/
