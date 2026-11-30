@@ -940,8 +940,12 @@ theorem contMDiffAt_real_iff_contMDiffAt_pr_comp_and_blowdown_comp {F H M : Type
       Fin.insertNth (α := fun _ => ℂ) i (q.2 i) q.1 :=
     ((contDiff_apply ℝ (fun _ => ℂ) i).comp contDiff_snd).finInsertNth (F := fun _ => ℂ) i
       contDiff_fst
-  have hc : ContMDiffAt I 𝓘(ℝ, Fin n → ℂ) r (fun y => affineChart i (f y).pr) x :=
-    (((contMDiffOn_affineChart i r).restrictScalars' ℝ).contMDiffAt hU).comp x hpr
+  have hc : ContMDiffAt I 𝓘(ℝ, Fin n → ℂ) r (fun y => affineChart i (f y).pr) x := by
+    have h : ContMDiffOn 𝓘(ℝ, Fin n → ℂ) 𝓘(ℝ, Fin n → ℂ) r (affineChart i)
+        (affineOpen (K := ℂ) i) := by
+      simpa using contMDiffOn_of_mem_maximalAtlas
+        (affineOpenPartialHomeomorph_mem_maximalAtlas (I := 𝓘(ℝ, Fin n → ℂ)) (r := r) i)
+    exact (h.contMDiffAt hU).comp x hpr
   refine ((((contMDiff_blowupModelChart_symm i r).restrictScalars' ℝ).contMDiffAt).comp x
     (hL.contMDiff.contMDiffAt.comp x (hc.prodMk_space hbl))).congr_of_eventuallyEq ?_
   filter_upwards [hpr.continuousAt.preimage_mem_nhds hU] with y hy
