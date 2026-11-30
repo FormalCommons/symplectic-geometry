@@ -9,6 +9,7 @@ public import SymplecticGeometry.Geometry.Manifold.FiberBundle.Associated.FixedP
 public import SymplecticGeometry.Geometry.Manifold.FiberBundle.Associated.Pullback.Principal
 public import SymplecticGeometry.Geometry.Manifold.FiberBundle.Principal.Connection.Circle
 public import SymplecticGeometry.Geometry.Manifold.FiberBundle.Principal.Connection.Curvature
+public import SymplecticGeometry.Geometry.Manifold.FiberBundle.Principal.LocalSection
 public import SymplecticGeometry.Geometry.Manifold.FiberBundle.RestrictsTo
 public import SymplecticGeometry.Geometry.Symplectic.Hamiltonian.MomentMap.ContMDiff
 public import TauCeti.Geometry.Manifold.DifferentialForm.Closed
@@ -28,6 +29,7 @@ import SymplecticGeometry.Geometry.Symplectic.Hamiltonian.MomentMap.Commutative
 import SymplecticGeometry.Topology.Algebra.Module.Alternating.Basic
 import TauCeti.Geometry.Manifold.ContMDiffMap.Basic
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.Prod
+import SymplecticGeometry.Geometry.Manifold.MFDeriv.Atlas
 import TauCeti.Data.Fin.VecNotation
 import TauCeti.Geometry.Manifold.MFDeriv.Prod
 
@@ -102,6 +104,14 @@ on every fibre: this is Weinstein's construction.
   `G = Circle` and a circle connection form `α`, the associated form pulls back along the section
   through `v₀` to `μ(v₀)(ξ₀)` times the curvature of `α` on the base, `ξ₀` being
   `SymplecticGeometry.circleLieGenerator`.
+* `SymplecticGeometry.associatedForm_trivAt_symm_apply` and
+  `SymplecticGeometry.associatedForm_apply_mfderiv_symm`: through the chart at `b` of the atlas
+  `TauCeti.ManifoldTotalSpace.mapFiberAtlas`, whose inverse is `(b', u) ↦ [s b', u]` for the
+  preferred local section `s` of `P` at `b`, the associated form at `(b', u)` on two vectors
+  `(a, w)` is Weinstein's form at `(s b', u)` on `(ds a, w)`.
+* `SymplecticGeometry.IsCircleConnectionForm.associatedForm_trivAt_symm_apply`: for `G = Circle`
+  and a circle connection form `α`, the same value is
+  `σ_u (w₁ + α(ds a₁) X_{ξ₀}(u), w₂ + α(ds a₂) X_{ξ₀}(u)) + μ(u)(ξ₀) F_α(a₁, a₂)`.
 * `SymplecticGeometry.exists_isClosed_mpullback_eq_weinsteinForm`: Weinstein's construction.
 * `SymplecticGeometry.IsCircleConnectionForm.weinsteinForm_apply`: for `G = Circle` and a circle
   connection form `α`, Weinstein's form at `(x, v)` is `σ_v` pulled back by
@@ -159,7 +169,8 @@ public section
 noncomputable section
 
 open Bundle Manifold MulOpposite TauCeti TauCeti.Lie
-open TauCeti.PrincipalBundle (IsConnectionForm)
+open TauCeti.PrincipalBundle (IsConnectionForm manifoldLocalSection
+  mdifferentiableAt_manifoldLocalSection)
 open scoped Manifold ContDiff
 
 attribute [local instance] LieGroup.minSmoothness_of_isRCLikeNormedField
@@ -746,6 +757,95 @@ theorem exists_isClosed_mpullback_eq_weinsteinForm {σ : SmoothTwoForm IF F} (h�
     mpullback_chartedMk_associatedForm hμ hσG hA, mpullback_associatedForm_fiber hμ hσG hA,
     weinsteinForm_apply hμ A⟩
 
+/-! ### The associated form through the charts of the atlas -/
+
+/-- **The associated form through a chart of the atlas.** Let `e` be the chart at `b` of the atlas
+`TauCeti.ManifoldTotalSpace.mapFiberAtlas` of `P ×_G F`, and `s` the preferred local section of
+`P` at `b` (`TauCeti.PrincipalBundle.manifoldLocalSection`). At a point `y = (b', u)` with `b'`
+in the base set of `e`, the associated form at `e⁻¹ y` on the images of `(a₁, w₁)` and
+`(a₂, w₂)` under the derivative of `e⁻¹` is Weinstein's form at `(s b', u)` on
+`(ds a₁, w₁)` and `(ds a₂, w₂)`: near `y`, `e⁻¹` is `(b'', v) ↦ [s b'', v]`
+(`TauCeti.AssociatedBundle.trivAt_mapFiberAtlas_symm_apply`). -/
+theorem associatedForm_trivAt_symm_apply {σ : SmoothTwoForm IF F}
+    {μ : F → Module.Dual ℝ (GroupLieAlgebra IG G)} (hμ : σ.IsEquivariantMomentMap fun v ↦ -μ v)
+    (hσG : ∀ g : G, SmoothForm.mpullback (fun v : F ↦ g • v)
+      (ContMDiffSMul.contMDiff_const_smul (I := IG) g) σ = σ)
+    {A : SmoothForm (IB.prod IG) (ManifoldTotalSpace G P) EG 1}
+    (hA : IsConnectionForm A) [∀ b, Nonempty (P b)] {b : B} {y : B × F}
+    (hy : y.1 ∈ (trivializationAt G P b).baseSet)
+    (v₁ v₂ : TangentSpace IB y.1 × TangentSpace IF y.2) :
+    (associatedForm σ hμ hσG hA).val
+        (((ManifoldTotalSpace.mapFiberAtlas F (AssociatedBundle G P F)).trivAt
+          b).toOpenPartialHomeomorph.symm y)
+        ![mfderiv (IB.prod IF) (IB.prod IF)
+            ((ManifoldTotalSpace.mapFiberAtlas F (AssociatedBundle G P F)).trivAt
+              b).toOpenPartialHomeomorph.symm y
+            ((Manifold.tangentSpaceProdEquiv (I := IB) (J := IF) y).symm v₁),
+          mfderiv (IB.prod IF) (IB.prod IF)
+            ((ManifoldTotalSpace.mapFiberAtlas F (AssociatedBundle G P F)).trivAt
+              b).toOpenPartialHomeomorph.symm y
+            ((Manifold.tangentSpaceProdEquiv (I := IB) (J := IF) y).symm v₂)] =
+      (weinsteinForm σ μ hμ.toIsMomentMap.contMDiff_of_neg A).val
+        (manifoldLocalSection G P b y.1, y.2)
+        ![(Manifold.tangentSpaceProdEquiv (I := IB.prod IG) (J := IF)
+            (manifoldLocalSection G P b y.1, y.2)).symm
+            (mfderiv IB (IB.prod IG) (manifoldLocalSection G P b) y.1 v₁.1, v₁.2),
+          (Manifold.tangentSpaceProdEquiv (I := IB.prod IG) (J := IF)
+            (manifoldLocalSection G P b y.1, y.2)).symm
+            (mfderiv IB (IB.prod IG) (manifoldLocalSection G P b) y.1 v₂.1, v₂.2)] := by
+  rw [AssociatedBundle.mfderiv_trivAt_mapFiberAtlas_symm_apply (n := ∞) (IG := IG) (by simp) hy,
+    AssociatedBundle.mfderiv_trivAt_mapFiberAtlas_symm_apply (n := ∞) (IG := IG) (by simp) hy,
+    show _ = AssociatedBundle.chartedMk G F P (manifoldLocalSection G P b y.1, y.2) from
+      AssociatedBundle.trivAt_mapFiberAtlas_symm_apply hy y.2,
+    ← mpullback_chartedMk_associatedForm hμ hσG hA, SmoothForm.coe_mpullback,
+    TauCeti.mpullback_apply_pair]
+
+/-- **The associated form through the derivative of a chart.** Let `e` be the chart at `b` of the
+atlas `TauCeti.ManifoldTotalSpace.mapFiberAtlas` of `P ×_G F`, which is differentiable with a
+differentiable inverse (`TauCeti.ManifoldTotalSpace.mdifferentiable_trivAt_mapFiberAtlas`), `x` a
+point of its source with `e x = (b', u)`, and `D` the derivative of
+`e` at `x`, a linear isomorphism onto `T_{b'} B × T_u F`. The associated form at `x` on
+`D⁻¹ (a₁, w₁)` and `D⁻¹ (a₂, w₂)` is Weinstein's form at `(s b', u)` on `(ds a₁, w₁)` and
+`(ds a₂, w₂)`, for the preferred local section `s` of `P` at `b`
+(`TauCeti.PrincipalBundle.manifoldLocalSection`). -/
+theorem associatedForm_apply_mfderiv_symm {σ : SmoothTwoForm IF F}
+    {μ : F → Module.Dual ℝ (GroupLieAlgebra IG G)} (hμ : σ.IsEquivariantMomentMap fun v ↦ -μ v)
+    (hσG : ∀ g : G, SmoothForm.mpullback (fun v : F ↦ g • v)
+      (ContMDiffSMul.contMDiff_const_smul (I := IG) g) σ = σ)
+    {A : SmoothForm (IB.prod IG) (ManifoldTotalSpace G P) EG 1}
+    (hA : IsConnectionForm A) [∀ b, Nonempty (P b)] {b : B}
+    {x : ManifoldTotalSpace F (AssociatedBundle G P F)}
+    (hx : x ∈ ((ManifoldTotalSpace.mapFiberAtlas F (AssociatedBundle G P F)).trivAt b).source)
+    (v₁ v₂ : TangentSpace IB (((ManifoldTotalSpace.mapFiberAtlas F
+        (AssociatedBundle G P F)).trivAt b) x).1 ×
+      TangentSpace IF (((ManifoldTotalSpace.mapFiberAtlas F (AssociatedBundle G P F)).trivAt
+        b) x).2) :
+    (associatedForm σ hμ hσG hA).val x
+        ![((ManifoldTotalSpace.mdifferentiable_trivAt_mapFiberAtlas (n := ∞) (by simp) b).mfderiv
+            hx).symm ((Manifold.tangentSpaceProdEquiv (I := IB) (J := IF) _).symm v₁),
+          ((ManifoldTotalSpace.mdifferentiable_trivAt_mapFiberAtlas (n := ∞) (by simp) b).mfderiv
+            hx).symm ((Manifold.tangentSpaceProdEquiv (I := IB) (J := IF) _).symm v₂)] =
+      (weinsteinForm σ μ hμ.toIsMomentMap.contMDiff_of_neg A).val
+        (manifoldLocalSection G P b (((ManifoldTotalSpace.mapFiberAtlas F
+            (AssociatedBundle G P F)).trivAt b) x).1,
+          (((ManifoldTotalSpace.mapFiberAtlas F (AssociatedBundle G P F)).trivAt b) x).2)
+        ![(Manifold.tangentSpaceProdEquiv (I := IB.prod IG) (J := IF) _).symm
+            (mfderiv IB (IB.prod IG) (manifoldLocalSection G P b) _ v₁.1, v₁.2),
+          (Manifold.tangentSpaceProdEquiv (I := IB.prod IG) (J := IF) _).symm
+            (mfderiv IB (IB.prod IG) (manifoldLocalSection G P b) _ v₂.1, v₂.2)] := by
+  have hb' : (((ManifoldTotalSpace.mapFiberAtlas F (AssociatedBundle G P F)).trivAt b) x).1 ∈
+      (trivializationAt G P b).baseSet := by
+    exact AssociatedBundle.mem_target_trivAt_mapFiberAtlas_iff.1
+      (((ManifoldTotalSpace.mapFiberAtlas F (AssociatedBundle G P F)).trivAt b).map_source hx)
+  have h := associatedForm_trivAt_symm_apply hμ hσG hA hb' v₁ v₂
+  have hxx : ((ManifoldTotalSpace.mapFiberAtlas F (AssociatedBundle G P F)).trivAt
+      b).toOpenPartialHomeomorph.symm
+        (((ManifoldTotalSpace.mapFiberAtlas F (AssociatedBundle G P F)).trivAt b) x) = x :=
+    ((ManifoldTotalSpace.mapFiberAtlas F (AssociatedBundle G P F)).trivAt b).left_inv hx
+  rw [hxx] at h
+  rw [OpenPartialHomeomorph.MDifferentiable.coe_mfderiv_symm]
+  exact h
+
 end SymplecticGeometry
 
 /-! ### Circle bundles -/
@@ -840,6 +940,71 @@ theorem IsCircleConnectionForm.weinsteinForm_apply {σ : SmoothTwoForm IF F}
     congr 2
     ext i
     fin_cases i <;> simp
+
+/-- **The associated form of a circle bundle through a chart of the atlas.** Let `α` be a circle
+connection form on a principal `Circle`-bundle `P`, `ξ₀ = circleLieGenerator`, `e` the chart at
+`b` of the atlas `TauCeti.ManifoldTotalSpace.mapFiberAtlas` of `P ×_{S¹} F`, and `s` the preferred
+local section of `P` at `b`. At `y = (b', u)` with `b'` in the base set of `e`, the associated
+form at `e⁻¹ y` on the images of `(a₁, w₁)` and `(a₂, w₂)` under the derivative of `e⁻¹` is
+
+  `σ_u (w₁ + λ(a₁) X, w₂ + λ(a₂) X) + μ(u)(ξ₀) F_α(a₁, a₂)`,
+
+where `X = X_{ξ₀}(u)` is the fundamental vector field of `ξ₀` at `u`, `λ(a) = α_{s b'}(ds a)`, and
+`F_α = hα.curvature` is the curvature of `α` on the base, evaluated at `b'`. -/
+theorem IsCircleConnectionForm.associatedForm_trivAt_symm_apply
+    {σ : SmoothTwoForm IF F} {μ : F → Module.Dual ℝ (GroupLieAlgebra (𝓡 1) Circle)}
+    (hμ : σ.IsEquivariantMomentMap fun v ↦ -μ v)
+    (hσG : ∀ g : Circle, SmoothForm.mpullback (fun v : F ↦ g • v)
+      (ContMDiffSMul.contMDiff_const_smul (I := 𝓡 1) g) σ = σ)
+    {α : SmoothForm (IB.prod (𝓡 1)) (ManifoldTotalSpace Circle P) ℝ 1}
+    (hα : IsCircleConnectionForm α) [∀ b, Nonempty (P b)] {b : B} {y : B × F}
+    (hy : y.1 ∈ (trivializationAt Circle P b).baseSet)
+    (v₁ v₂ : TangentSpace IB y.1 × TangentSpace IF y.2) :
+    (associatedForm σ hμ hσG (isConnectionForm_mapCoeff_iff.2 hα)).val
+        (((ManifoldTotalSpace.mapFiberAtlas F (AssociatedBundle Circle P F)).trivAt
+          b).toOpenPartialHomeomorph.symm y)
+        ![mfderiv (IB.prod IF) (IB.prod IF)
+            ((ManifoldTotalSpace.mapFiberAtlas F (AssociatedBundle Circle P F)).trivAt
+              b).toOpenPartialHomeomorph.symm y
+            ((Manifold.tangentSpaceProdEquiv (I := IB) (J := IF) y).symm v₁),
+          mfderiv (IB.prod IF) (IB.prod IF)
+            ((ManifoldTotalSpace.mapFiberAtlas F (AssociatedBundle Circle P F)).trivAt
+              b).toOpenPartialHomeomorph.symm y
+            ((Manifold.tangentSpaceProdEquiv (I := IB) (J := IF) y).symm v₂)] =
+      σ.val y.2
+          ![v₁.2 + α.val (manifoldLocalSection Circle P b y.1)
+                ![mfderiv IB (IB.prod (𝓡 1)) (manifoldLocalSection Circle P b) y.1 v₁.1] •
+              fundamentalVectorField (I := 𝓡 1) (G := Circle) IF circleLieGenerator y.2,
+            v₂.2 + α.val (manifoldLocalSection Circle P b y.1)
+                ![mfderiv IB (IB.prod (𝓡 1)) (manifoldLocalSection Circle P b) y.1 v₂.1] •
+              fundamentalVectorField (I := 𝓡 1) (G := Circle) IF circleLieGenerator y.2] +
+        μ y.2 circleLieGenerator * hα.curvature.val y.1 ![v₁.1, v₂.1] := by
+  have hs := mdifferentiableAt_manifoldLocalSection (IB := IB) (IG := 𝓡 1) (n := ∞) (by simp) hy
+  rw [SymplecticGeometry.associatedForm_trivAt_symm_apply hμ hσG _ hy, hα.weinsteinForm_apply hμ]
+  simp only [ContinuousAlternatingMap.add_apply, ContinuousAlternatingMap.smul_apply,
+    ContinuousAlternatingMap.compContinuousLinearMap_apply, Matrix.comp_vec2,
+    SmoothForm.mpullback_fst_apply, smul_eq_mul]
+  congr 1
+  · -- The two arguments of `σ_u`.
+    congr 1
+    ext i
+    fin_cases i <;> simp [Matrix.vec_single_eq_const]
+  · -- The curvature term: the derivative of the projection after `ds` is the identity.
+    -- Tau Ceti's lemmas on sections are stated for `fun y ↦ homeomorph ⟨y, τ y⟩`.
+    have hsec : manifoldLocalSection Circle P b = fun y ↦
+        ManifoldTotalSpace.homeomorph Circle P ⟨y, PrincipalBundle.localSection Circle P b y⟩ :=
+      funext (PrincipalBundle.manifoldLocalSection_def Circle P b)
+    rw [hsec] at hs
+    rw [SmoothForm.coe_mpullback, TauCeti.mpullback_apply, hsec]
+    congr 1
+    refine (congrArg (hα.curvature.val _) ?_).trans (congrArg
+      (fun z : B ↦ hα.curvature.val z ![v₁.1, v₂.1])
+      (congrFun (ManifoldTotalSpace.projContMDiffMap_comp_homeomorph_mk (n := ∞) (IB := IB)
+        (IF := 𝓡 1) (PrincipalBundle.localSection Circle P b)) y.1))
+    funext i
+    -- What is left is `v = v`, its two sides typed in the tangent spaces at `π (s b')` and at
+    -- `b'`, which are both the model space `EB`.
+    fin_cases i <;> simp [ManifoldTotalSpace.mfderiv_proj_mfderiv_section_apply hs] <;> rfl
 
 /-! ### The square of the associated form of a circle bundle -/
 

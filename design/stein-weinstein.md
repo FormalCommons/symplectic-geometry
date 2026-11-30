@@ -3810,7 +3810,7 @@ sign of *Liouville structures*.
   along `normalSpaceEquivOfTransverseSection`, and the identification of
   `PowerBundle (ι *ᵖ P) k` with `ι *ᵖ PowerBundle P k` (Tau Ceti's
   `Topology/VectorBundle/Associated/Pullback.lean`). 350 lines.
-- 22b, `Geometry/Symplectic/Fibration/DiscBundle.lean`: the model form on the total space of
+- 22b, `Geometry/Symplectic/Fibration/DiscBundle/Basic.lean`: the model form on the total space of
   `PowerBundle Q k`: the pull-back of a closed form `τ` on `B` plus the
   descended Weinstein form `associatedForm` for the weight-`k` action on
   `PowerModel k`, with the area form of `ℂ` and its moment map
@@ -4564,7 +4564,7 @@ In this order; each is blocked by the ones listed. All are parts of
 | 20 | Stein structures on Weinstein manifolds | `SteinHandle.lean` | 19 | 500 |
 | 21 | From Weinstein to Stein up to homotopy; first milestone | `Weinstein/Stein.lean` | 9, 20 | 400 |
 | 22a | Unit circle bundles of powers and their connection form | `Hermitian/Polar.lean`, `AsymptoticallyHolomorphic/Power/Sphere.lean` | — | 350 |
-| 22b | The model form on a disc bundle | `Fibration/DiscBundle.lean` | — | 400 |
+| 22b | The model form on a disc bundle | `Fibration/DiscBundle/Basic.lean` | — | 400 |
 | 22c | The symplectic tube around a zero set | `Complement/Liouville/Tube.lean` | 22a, 22b | 400 |
 | 22d | The primitive of the complement and its polar pull-back | `Complement/Liouville/Primitive.lean` | 22c | 450 |
 | 22e | Giroux's Lemma 7 | `Complement/Liouville/Correction.lean` | 22d | 400 |
