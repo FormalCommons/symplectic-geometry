@@ -730,8 +730,8 @@ theorem hasStructureGroup_rotationSubgroup_unitVectorsAtlas
 
 /-- If the trivializations `trivializationAt ℝ³ V b` are isometries on the fibres and their
 coordinate changes have determinant one, so that these are rotations, the atlas
-`unitVectorsAtlas V` has structure group `diffPlus`: rotations of the Riemann sphere are Möbius
-transformations, which preserve the orientation. -/
+`unitVectorsAtlas V` has structure group `diffPlus`: its structure group `rotationSubgroup` lies
+in `mobiusSubgroup`, whose elements preserve the orientation. -/
 theorem hasStructureGroup_unitVectorsAtlas
     (hV : ∀ b, ∀ p : TotalSpace (EuclideanSpace ℝ (Fin 3)) V,
       p.proj ∈ (trivializationAt (EuclideanSpace ℝ (Fin 3)) V b).baseSet →
