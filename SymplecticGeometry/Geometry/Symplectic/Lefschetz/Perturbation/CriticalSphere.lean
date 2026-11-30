@@ -171,8 +171,7 @@ theorem norm_dbarFunction_lt_norm_delFunction_of_mem_criticalSphere :
       nlinarith [rescaledDist_nonneg I k a ((D.chart k a).symm z)]
     · have hya :=
         hsepk y (norm_pos_iff.1 ((half_pos hη).trans_le hy₀)) hy₁ hdel a ha (Ne.symm hay)
-      have htri := rescaledDist_triangle (I := I) k y ((D.chart k y).symm z) a
-      rw [rescaledDist_comm (I := I) k ((D.chart k y).symm z) a] at htri
+      have htri := rescaledDist_sub_rescaledDist_le (I := I) k y a ((D.chart k y).symm z)
       nlinarith [norm_nonneg z]
   refine ⟨?_, fun h2 ↦ ?_⟩
   · rw [D.dbarFunction_pencilQuotient_eq_of_le_norm hk hagree hrz hzk h₀ h₁ h₀ h₁' hne J,
