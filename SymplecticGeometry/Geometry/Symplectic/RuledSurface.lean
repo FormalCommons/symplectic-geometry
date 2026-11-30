@@ -75,8 +75,9 @@ enters only through Tau Ceti.
   `SymplecticGeometry.mpullback_poleSection_infty_ruledForm`: its pull-backs along the pole
   sections are `0` and `-(2π)⁻¹` times the curvature of `α`.
 * `SymplecticGeometry.ruledCoefficients_ruledForm`: its coefficients are `(0, 1)`.
-* `SymplecticGeometry.integralTopForm_curvature_clutchingLineBundle`: the curvature of `α`
-  integrates over `S` to `-2π`.
+* `SymplecticGeometry.integralTopForm_curvature_clutchingLineBundle`: the curvature of a circle
+  connection form on the unitary frame bundle of the clutching line bundle of Chern number `k`
+  integrates over `S` to `-2πk`.
 * `SymplecticGeometry.integralTopForm_wedge_ruledForm_self`,
   `SymplecticGeometry.integralTopForm_wedge_ruledForm_self_eq`: the square of the normalized
   Weinstein form integrates to `1`, which is `μ₊² - μ₋²` for its coefficients.
@@ -245,19 +246,19 @@ theorem mpullback_poleSection_infty_ruledForm (hα : IsCircleConnectionForm α) 
     OnePoint.fubiniStudyHeight_infty, neg_div, one_div]
 
 /-- The curvature of a circle connection form `α` on the unitary frame bundle of the clutching line
-bundle of Chern number `1` integrates over `S` to `-2π`
+bundle of Chern number `k` integrates over `S` to `-2πk`
 (`SymplecticGeometry.Bundle.chernNumber_eq_integral_curvature`). -/
-theorem integralTopForm_curvature_clutchingLineBundle (hα : IsCircleConnectionForm α) :
-    integralTopForm S.o hα.curvature.val = -(2 * π) := by
-  have hc : (chernNumber (S.o.toHomologicalOrientation (finrank_euclideanSpace_fin (n := 2)))
-      (finrank_euclideanSpace_fin (n := 2)) ℂ (clutchingLineBundle
-        (fun _ : Unit ↦ ruledSurfaceDisc S) (fun _ ↦ 1) Subsingleton.pairwise).Fiber : ℝ) = 1 := by
-    rw [chernNumber_clutchingLineBundle_unique, Int.cast_one]
+theorem integralTopForm_curvature_clutchingLineBundle (k : ℤ)
+    {α : SmoothForm ((𝓡 2).prod (𝓡 1)) (ManifoldTotalSpace Circle (Fiber ℂ ℂ
+      (clutchingLineBundle (fun _ : Unit ↦ ruledSurfaceDisc S) (fun _ ↦ k)
+        Subsingleton.pairwise).Fiber ℂ)) ℝ 1}
+    (hα : IsCircleConnectionForm α) :
+    integralTopForm S.o hα.curvature.val = -(2 * π) * k := by
   have h := Bundle.chernNumber_eq_integral_curvature (clutchingMetric _ _ _ ∞)
     (clutchingMetric_inner_I_smul _ _ _ ∞) S.o hα
-  rw [hc] at h
-  field_simp at h
-  linarith
+  rw [chernNumber_clutchingLineBundle_unique _ _ (finrank_euclideanSpace_fin (n := 2))] at h
+  rw [h]
+  field_simp
 
 /-- **The coefficients of the normalized Weinstein form** are `0` along the pole section through
 `0` and `1` along the pole section through `∞`: `μ₋ = 0` for `B_{-1}` (first component) and
@@ -271,7 +272,7 @@ theorem ruledCoefficients_ruledForm (hα : IsCircleConnectionForm α) :
   rw [ruledCoefficients_mk, mpullback_poleSection_zero_ruledForm,
     mpullback_poleSection_infty_ruledForm]
   simp only [ZeroMemClass.coe_zero, integralTopForm_zero, Submodule.coe_smul, integralTopForm_smul,
-    integralTopForm_curvature_clutchingLineBundle hα]
+    integralTopForm_curvature_clutchingLineBundle 1 hα, Int.cast_one]
   field_simp
 
 /-! ### The integral of the square of the normalized Weinstein form -/
@@ -309,7 +310,7 @@ theorem integralTopForm_wedge_ruledForm_self (hα : IsCircleConnectionForm α)
       hres hα.curvature, SmoothForm.coe_funSMulₗ]
   simp only [circleMomentFunction_apply]
   rw [OnePoint.integralTopForm_circleMomentMap_smul_fubiniStudyForm,
-    integralTopForm_curvature_clutchingLineBundle hα]
+    integralTopForm_curvature_clutchingLineBundle 1 hα, Int.cast_one]
   field_simp
   ring
 
