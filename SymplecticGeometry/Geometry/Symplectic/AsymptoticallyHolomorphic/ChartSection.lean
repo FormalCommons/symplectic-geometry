@@ -184,8 +184,7 @@ theorem sectionOfReading_chart_symm {k : ℕ} (hk : k₀ ≤ k) (x : M) (f : Std
 theorem reading_sectionOfReading {k : ℕ} (hk : k₀ ≤ k) (x : M) (f : StdSpace ι → ℂ) :
     Set.EqOn (D.reading k x (D.sectionOfReading k x f)) f (ball 0 (ρ₀ * √k)) := fun z hz ↦ by
   rw [reading_def, D.sectionOfReading_chart_symm hk x f hz,
-    AssociatedBundle.mkLinearIsometryEquiv_symm_apply_mk, PrincipalBundle.division_self, one_smul,
-    LinearIsometryEquiv.apply_symm_apply]
+    fibreEquiv_mk, LinearIsometryEquiv.apply_symm_apply]
 
 @[simp]
 theorem sectionOfReading_zero (k : ℕ) (x : M) :
@@ -242,7 +241,7 @@ theorem reading_sectionOfReading_eventuallyEq_zero [T2Space M] {k : ℕ} (hk : k
     hc.preimage_mem_nhds (hK.isOpen_compl.mem_nhds (by rwa [D.chart_symm_zero hk y]))
   filter_upwards [hmem] with w hw
   rw [reading_def, D.sectionOfReading_apply_eq_zero_of_notMem_image
-    fun h ↦ hw (Set.image_mono (subset_tsupport f) h), map_zero, map_zero, Pi.zero_apply]
+    fun h ↦ hw (Set.image_mono (subset_tsupport f) h), map_zero, Pi.zero_apply]
 
 /-- Under the hypotheses of
 `SymplecticGeometry.RescaledUnitaryCharts.reading_sectionOfReading_eventuallyEq_zero`, the `∂̄`

@@ -705,8 +705,11 @@ containing `ι '' closedBall 0 1`:
     and near the corner of `Σ` it passes inside it, at radius below
     `δ`. The statement of issue 14d7 exports only the agreement on
     `{p | γ ^ 2 ≤ t p}`. Relabelling the leaves cannot move the label
-    `1` to another leaf: the label of a leaf is its level on its
-    standard part, which `Ψ = Ψst` fixes there. Issue 14d7 records the
+    `1` to another leaf: the label `u` of a leaf is fixed by its
+    standard part, where the level of the leaves is `64 * t - s = -u`.
+    Above a height `t₁ < γ ^ 2` the level `-1` of the final function
+    leaves `Σ'` for that of `Ψst` (item `exists_modelHandle_exterior`),
+    which is `Σ'` there only for `a = 64`. Issue 14d7 records the
     corner of `Σ` in `ERRATA.md`, with this route, in the pull request
     for `exists_modelHandle_exterior` (issue #9005), the first statement
     of the library that meets it.
@@ -1563,8 +1566,11 @@ containing `ι '' closedBall 0 1`:
     The leaf `u` is `{p | ρ u (√(s p)) = √(t p)}`, and `Σ'` is the leaf
     `1`. The `u₁` clause is what `exists_modelHandle_collar` needs, the
     leaves `u ∈ Ioc 1 u₂` the collar inside `Σ'`, and `δ' = ρ 1 0` is the
-    radius of its cylinder. The clause on standard leaves gives
-    `Ψ = Ψst` on `{p | γ ^ 2 ≤ t p}` (its first case), and says that
+    radius of its cylinder. The clause on standard leaves makes the
+    level of the leaves `64 * t - s` on `{p | γ ^ 2 ≤ t p}` (its first
+    case), which is `Ψst` only for `a = 64`; there
+    `exists_modelHandle_exterior` hands over to the interpolation
+    `g t - s` towards `Ψst`. It also says that
     `Σ'` is the standard level `s = 64 * t + 1` there (its second case
     at `u = 1`, with `R ^ 2 = 64 * r ^ 2 + 1`); that is what `Σ'`
     shares with `Σ` by this statement, see issue 14d4's paragraph on
@@ -1898,7 +1904,8 @@ containing `ι '' closedBall 0 1`:
       edge, taking `γ - κ > 3 * δ` so that the crossing has ended, and
       from `γ` on. Below that strip the smoothing need not keep the
       leaf `1`. Moving the label `1` to another leaf is not possible:
-      the standard part of a leaf fixes its label, as `Ψ = Ψst` there.
+      the standard part of a leaf fixes its label, as the level of the
+      leaves is `64 * t - s` there.
     - *The clause on standard leaves.* Before its crossing every leaf
       has `ρ̂ u < γ` at the heights past `R_a u` (the bounds `3 * δ`,
       `C_L / 8 + r₀ + δ` and `st u R_e` above), and `ρ̂ u` reaches `γ` at
@@ -1968,19 +1975,31 @@ containing `ι '' closedBall 0 1`:
       `isLeviPosLevelAt_comp_shape_of_fderiv_eq_smul`. On `R > 0` the level
       is `exists_contDiff_shapeLevel_overR`, and the two agree where both
       apply, being `-u` on the same leaves.
-  - `exists_modelHandle_exterior` (Theorem 4.2 (i)–(iii), with `Σ'` for
+  - `exists_modelHandle_exterior` (Theorem 4.2 (i)–(iii), with `Σ''` for
     `Σ`): there are `δ ∈ Ioo 0 γ` and a shape `χ` with the properties
     that `exists_convexShape_surround` gives, so that `Σ` is a
     hypersurface as in Theorem 4.1, a `δ' ∈ Ioo 0 δ` and the `Σ'` of
     issue 14d4's paragraph on the corner (the leaf `1` of
-    `exists_shapeFoliation_cylinder`, `δ' = ρ 1 0`), and on the closed
-    outside `Ωext = {p | ρ 1 (√(s p)) ≤ √(t p)}` of `Σ'` a continuous
+    `exists_shapeFoliation_cylinder`, `δ' = ρ 1 0`), a `δ₁ > δ'`, a
+    height `t₁` with `δ₁ ^ 2 < t₁ < γ ^ 2` and a smooth `G : ℝ → ℝ`,
+    `64 * t` on `Iic t₁` and `a * t` on `Ici (γ ^ 2)`, and the following.
+    The hypersurface is
+    `Σ'' = {p ∈ Σ' | t p ≤ t₁} ∪ {p | t₁ ≤ t p ∧ s p = G (t p) + 1}`:
+    the leaf `1` up to the height `t₁`, then the graph of `G + 1`, which
+    is the level `-1` of `Ψst` on `{p | γ ^ 2 ≤ t p}`. Its closed outside
+    is
+    `Ωext = {p | t p ≤ t₁ ∧ ρ 1 (√(s p)) ≤ √(t p)} ∪ {p | t₁ ≤ t p ∧ s p ≤ G (t p) + 1}`,
+    and on `Ωext` there is a continuous
     `Ψ = H ∘ shape`, with `Ψ = Ψst` on `Ωext ∩ {p | γ ^ 2 ≤ t p}` and
-    `Ψ = -1` exactly on `Σ'`, smooth on `Ωext` with `∂H/∂t > 0` and
+    `Ψ p = -1 ↔ p ∈ Σ''` for `p ∈ Ωext`, smooth on `Ωext` with
+    `∂H/∂t > 0` and
     `∂H/∂s ≤ 0`, such that `g ∘ Ψ` is strictly plurisubharmonic on
     `Ωext ∩ K` for each compact `K` and a `g` as in the lemma of
     `Hypersurface.lean`, and `Ψ` is a function of `t` alone on
-    `Ωext ∩ {p | s p ≤ 1 ∧ t p ≤ δ₁ ^ 2}` for some `δ₁ > δ'`. Below
+    `Ωext ∩ {p | s p ≤ 1 ∧ t p ≤ δ₁ ^ 2}`. The hypersurface cannot be
+    `Σ'` itself unless `a = 64`: `Σ'` is the standard level
+    `s = 64 * t + 1` on `{p | γ ^ 2 ≤ t p}`, where `Ψst = -1` is
+    `s = a * t + 1`. Below
     the leaf `χ (-8 * δ)`, which the family does not sweep, `Ψ` is
     `64 * t - s`, the value on the standard leaves
     `s = 64 * t + ℓ * |ℓ|` with `ℓ < -8 * δ` (whose foliation level is
@@ -1995,11 +2014,19 @@ containing `ι '' closedBall 0 1`:
     `exists_contDiff_shapeLevel_overR` on `R > 0` and by
     `exists_contDiff_shapeLevel_overS` near the axis, and `Σ'` is its
     leaf `1`, the smoothed leaf `ψ 1` beyond its crossing, not `χ 1`.
+    With `G` the `g` of
+    `eventually_exists_contDiff_isStrictlyPlurisubharmonicAt_sub_shape_fst`,
+    `64 * t` up to `t₁ = t₀`, and a height `θ` with `γ' ^ 2 < θ < t₀`,
+    `Ψ` is `glueShapeLevel H G _ θ ∘ shape`, whose clauses at each
+    point are `contDiffAt_glueShapeLevel`: from `θ` on it is
+    `G t - s`, and on `{p | θ ≤ t p ≤ t₁}` both pieces of `Σ''` are the
+    standard level `s = 64 * t + 1`, as the leaf `1` is standard where
+    `γ' ^ 2 ≤ t`.
     The `χ` of the statement is `χ 1` of
-    `exists_convexShapeFamily_surround` at the same `δ`, and `Σ'`
-    agrees with its `Σ` on `{p | γ ^ 2 ≤ t p}`, where both are the
-    standard level; `δ₁` is the radius `ρ u₁ 0 > δ'` of the leaf `u₁`
-    of the `u₁` clause.
+    `exists_convexShapeFamily_surround` at the same `δ`, and the leaf
+    `1` agrees with its `Σ` on `{p | γ ^ 2 ≤ t p}`, where both are the
+    standard level `s = 64 * t + 1`; `δ₁` is the radius `ρ u₁ 0 > δ'`
+    of the leaf `u₁` of the `u₁` clause.
   - `exists_modelHandle_collar` (Corollary 4.3): for small `σ > 0`, the
     same on an open `Ω ⊇ Ωext` with values in `Ioi (-1 - σ)`, and a
     smooth increasing `f` with `f (Ψ p) = √(t p)` on
@@ -2022,7 +2049,7 @@ containing `ι '' closedBall 0 1`:
     book's (iii)); issue 14e needs the positive derivative for the
     nondegeneracy of `ι 0`. Its
     `δ` is the `δ'` of `exists_modelHandle_collar`, and its level `-1`
-    is `Σ'`. The
+    is the `Σ''` of `exists_modelHandle_exterior`. The
     homotopy `Ψ_t` of the book's Corollary 4.4 is not stated: the
     statements of issues 14d and 14e need only its end, and the book's
     homotopy serves its Theorem 8.5, which the design does not state.

@@ -396,8 +396,7 @@ theorem norm_zeroOnePart_powerConnection_apply [∀ y, Nonempty (P y)]
   have h := D.zeroOnePart_powerConnection_chart_symm_apply hα hk hz hs
     (mvfderiv I (D.chart k x) x v)
   rw [D.mfderiv_chart_symm_zero_apply_mvfderiv_apply hk x, D.chart_symm_zero hk x] at h
-  rw [h, ← AssociatedBundle.mkLinearIsometryEquiv_apply (𝕜 := ℂ), LinearIsometryEquiv.norm_map,
-    LinearIsometryEquiv.norm_map]
+  rw [h, AssociatedBundle.norm_mk, LinearIsometryEquiv.norm_map]
 
 /-- **`∂ s` at the centre of a chart.** For `k₀ ≤ k` with `k ≠ 0` and `ρ₀ > 0`, if the reading of
 `s` in the chart centred at `x` is differentiable at `0`, then the `(1,0)`-part
