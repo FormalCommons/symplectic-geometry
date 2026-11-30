@@ -7,11 +7,14 @@ module
 
 public import SymplecticGeometry.Geometry.Symplectic.Lefschetz.Transversality.Derivative.Basic
 public import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.QuadraticPeakSection
+public import SymplecticGeometry.Geometry.Symplectic.Lefschetz.Transversality.Pair.Basic
+import SymplecticGeometry.Analysis.Normed.Group.Prod
 import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.GlobalTransversality
 import SymplecticGeometry.Geometry.Symplectic.Lefschetz.Transversality.Derivative.LocalCorrection
+import SymplecticGeometry.Geometry.Symplectic.Lefschetz.Transversality.Pair.Existence
 
 /-!
-# Correcting the numerator of a pair for `∂` of the pencil quotient
+# Pairs of sections transverse for `∂` of the pencil quotient
 
 Let `D` be rescaled unitary charts of radius `ρ₀ > 0`, and let `M` carry the metric `σ(·, J ·)`.
 This file corrects the numerator of a pair `s = (s⁰, s¹)` of sections of `PowerBundle P k` at
@@ -20,7 +23,9 @@ the distinct points of `T` are at rescaled distance at least `R`, the cut-off qu
 `RescaledUnitaryCharts.quotientDelCutQuantity` of the corrected pair is bounded below near every
 centre of `T`, up to a Gaussian error in `R`, and drops by at most a multiple of the size of the
 coefficients everywhere. Iterating this over the colours of a net, starting from a pair of
-asymptotically holomorphic sequences, bounds the cut-off quantity below everywhere.
+asymptotically holomorphic sequences, bounds the cut-off quantity below everywhere. Running the
+iteration twice, once for each component, gives pairs that satisfy the transversality condition
+for `∂` of the pencil quotient on top of the conditions for the pair and for its components.
 
 ## Main results
 
@@ -36,6 +41,15 @@ asymptotically holomorphic sequences, bounds the cut-off quantity below everywhe
   holomorphic components and `lam > 0`, an asymptotically holomorphic correction `t` of the
   second component, with `2`-jet norm at most `lam` for large `k`, bounds the cut-off quantity of
   `((s₀ k)⁰, (s₀ k)¹ - t k)` below by a positive constant everywhere, for large `k`.
+* `SymplecticGeometry.IsUniformlyTransversePair.exists_isUniformlyTransverseQuotientDel`: a
+  sequence of pairs with asymptotically holomorphic components, uniformly transverse with
+  constant `η₀ > 0` as a pair and in each component, can be changed into one with the same
+  properties for `η₀ / 2` that is also uniformly transverse in the sense of `∂` of the pencil
+  quotient (`SymplecticGeometry.RescaledUnitaryCharts.IsUniformlyTransverseQuotientDel`), with
+  threshold `η₀ / 2`.
+* `SymplecticGeometry.RescaledUnitaryCharts.exists_isUniformlyTransverseQuotientDel`: such
+  sequences exist, by the previous result applied to those of
+  `SymplecticGeometry.RescaledUnitaryCharts.exists_isUniformlyTransversePair`.
 
 Like `SymplecticGeometry.RescaledUnitaryCharts.exists_correction_del_of_separated`, the proof of
 the first is
@@ -50,20 +64,38 @@ cut-off quantity are bounded by
 
 The proof of the second adapts that of
 `SymplecticGeometry.IsUniformlyTransverse.exists_isUniformlyTransverseDel`, with the step over the
-colours adapted from the private `exists_forall_le_delTransversalityQuantity_of_coloring` of
-`Weinstein/Complement/Transversality/Global.lean`. The constants are fixed in this order: the bound
-`B` on the jets of `s₀`, plus a margin of `1`; the radius `r₁` for `B`; the counting constant of
-the net of `SymplecticGeometry.RescaledUnitaryCharts.exists_eventually_forall_le_of_coloring`
-with cover radius `r₁`; the constants of the corrections; and those of
+colours given by `SymplecticGeometry.exists_forall_le_sub_sum_of_coloring`. The constants are
+fixed in this order: the bound `B` on the jets of `s₀`, plus a margin of `1`; the radius `r₁`
+for `B`; the counting constant of the net of
+`SymplecticGeometry.RescaledUnitaryCharts.exists_eventually_forall_le_of_coloring` with cover
+radius `r₁`; the constants of the corrections; and those of
 `exists_coloring_iteration_constants`. The coefficients at the centres of colour `j`
 have norm at most `δ j`, so every partial sum of the corrections has `3`-jet norm at most
 `∑ j, K * δ j ≤ b 0 ≤ min (1 / 2) (lam / 2)`; hence every pair met during the iteration
 satisfies the bound `B`, whatever the counting constant of the net.
 
+The third result takes the threshold `ε = η₀ / 2` and applies the second twice: first to the
+pairs `s₀`, then, with a smaller bound `lam`, to the swapped pairs after the first pass, so that
+the first component is corrected as the numerator of the swap. The second correction has
+`2`-jet norm at most `lam`, so by
+`SymplecticGeometry.RescaledUnitaryCharts.exists_abs_quotientDelCutQuantity_add_sub_le_jetNorm`,
+for a stability constant fixed between the two passes, it lowers the cut-off quantity of the first
+pass by at most half its lower bound. Both corrections have `1`-jet norm at most `η₀ / 2`, so
+`SymplecticGeometry.IsUniformlyTransversePair.add_of_jetNorm_le` and
+`SymplecticGeometry.IsUniformlyTransverse.sub_of_jetNorm_le` keep the conditions for the pair and
+for its components with constant `η₀ / 2`, as in the proof of
+`SymplecticGeometry.RescaledUnitaryCharts.exists_isUniformlyTransversePair`. Where
+`η₀ / 2 ≤ ‖s y‖ ≤ 2 * ‖(s y)⁰‖`, the lower bound on the cut-off quantity of the final pair is one
+on its transversality quantity
+(`RescaledUnitaryCharts.le_quotientDelTransversalityQuantity_of_le_quotientDelCutQuantity`),
+and the same holds for the swapped pair where `‖s y‖ ≤ 2 * ‖(s y)¹‖`. This last step is the
+private lemma `exists_isUniformlyTransverseQuotientDel_sub_fst`.
+
 ## References
 
 * [D. Auroux, *A remark about Donaldson's construction of symplectic submanifolds*][Auroux2002],
   proof of Proposition 2, for the argument over one colour followed here
+* [D. Auroux, *Asymptotically holomorphic families of symplectic submanifolds*][Auroux1997]
 * [S. K. Donaldson, *Lefschetz pencils on symplectic manifolds*][Donaldson1999]
 -/
 
@@ -257,89 +289,6 @@ theorem exists_correction_quotientDel_of_separated [DecidableEq ι] [Nonempty ι
   · have := hall y
     linarith
 
-
-/-- The iteration over the colours `c : M → Fin N` of a finite set `S` of centres, for one `k`,
-starting from the pair `(s₁, u₀)` and correcting its second component: colour `j` is corrected
-with coefficients of size `δ j`, by `hcorr`, which is the conclusion of
-`exists_correction_quotientDel_of_separated` for `δ j` applied to the partial sums, and the lower
-bound `b j` holds near the centres of the colours below `j`. The coefficients at a centre of
-colour `j` have norm at most `δ j`. It is `exists_forall_le_sum_of_coloring` for the corrections
-`-D.quadraticPeakSection k x (δ (c x) • w)` and the cut-off quantity of `(s₁, u₀ + ·)`. -/
-private theorem exists_forall_le_quotientDelCutQuantity_of_coloring [DecidableEq ι]
-    [RiemannianBundle (fun x : M ↦ TangentSpace I x)] {ε : ℝ} {k : ℕ}
-    {S : Finset M} {N : ℕ} (c : M → Fin N) {s₁ u₀ : Π y, PowerBundle P k y} {C₁ C₂ c₂ R r₁ : ℝ}
-    {p : ℕ} {b δ : ℕ → ℝ} (hδ : ∀ j, 0 < δ j) (hold : ∀ j, b (j + 1) ≤ b j - C₁ * δ j)
-    (hnew : ∀ j < N,
-      b (j + 1) ≤ δ j / Real.log (1 / δ j) ^ p - C₂ * δ j * Real.exp (-c₂ * R ^ 2))
-    (hsep : ∀ x ∈ S, ∀ x' ∈ S, x ≠ x' → c x = c x' → R ≤ rescaledDist I k x x')
-    (hcorr : ∀ j < N, ∀ T ⊆ S, (∀ x ∈ T, ∀ x' ∈ T, x ≠ x' → R ≤ rescaledDist I k x x') →
-      ∀ U ⊆ S, ∀ w : M → EuclideanSpace ℂ (ι ⊕ Sym2 ι), (∀ x ∈ U, ‖w x‖ ≤ δ (c x)) →
-      ∃ w' : M → EuclideanSpace ℂ (ι ⊕ Sym2 ι), (∀ x ∈ T, ‖w' x‖ ≤ δ j) ∧
-        (∀ x ∈ T, ∀ z ∈ closedBall (0 : StdSpace ι) r₁,
-          δ j / Real.log (1 / δ j) ^ p - C₂ * δ j * Real.exp (-c₂ * R ^ 2) ≤
-            D.quotientDelCutQuantity ε k (fun y ↦ (s₁ y,
-              (u₀ - ∑ x ∈ U, D.quadraticPeakSection k x (w x)) y -
-                ∑ x' ∈ T, D.quadraticPeakSection k x' (w' x') y)) ((D.chart k x).symm z)) ∧
-        ∀ y : M, D.quotientDelCutQuantity ε k (fun y ↦ (s₁ y,
-            (u₀ - ∑ x ∈ U, D.quadraticPeakSection k x (w x)) y)) y - C₁ * δ j ≤
-          D.quotientDelCutQuantity ε k (fun y ↦ (s₁ y,
-            (u₀ - ∑ x ∈ U, D.quadraticPeakSection k x (w x)) y -
-              ∑ x' ∈ T, D.quadraticPeakSection k x' (w' x') y)) y) :
-    ∃ w : M → EuclideanSpace ℂ (ι ⊕ Sym2 ι), (∀ x ∈ S, ‖w x‖ ≤ δ (c x)) ∧
-      ∀ x ∈ S, ∀ z ∈ closedBall (0 : StdSpace ι) r₁,
-        b N ≤ D.quotientDelCutQuantity ε k (fun y ↦ (s₁ y,
-          (u₀ - ∑ x ∈ S, D.quadraticPeakSection k x (w x)) y)) ((D.chart k x).symm z) := by
-  classical
-  -- The coefficient `w` at a centre `x` stands for `δ (c x) • w`.
-  set f : M → EuclideanSpace ℂ (ι ⊕ Sym2 ι) → Π y, PowerBundle P k y :=
-    fun x w ↦ -D.quadraticPeakSection k x ((δ (c x) : ℂ) • w)
-  have hf (U : Finset M) (w : M → EuclideanSpace ℂ (ι ⊕ Sym2 ι)) :
-      u₀ + ∑ x ∈ U, f x (w x) =
-        u₀ - ∑ x ∈ U, D.quadraticPeakSection k x ((δ (c x) : ℂ) • w x) := by
-    rw [Finset.sum_neg_distrib, ← sub_eq_add_neg]
-  have hnorm {x : M} {w : EuclideanSpace ℂ (ι ⊕ Sym2 ι)} (hw : ‖w‖ ≤ 1) :
-      ‖(δ (c x) : ℂ) • w‖ ≤ δ (c x) := by
-    rw [norm_smul, Complex.norm_real, Real.norm_of_nonneg (hδ _).le]
-    exact mul_le_of_le_one_right (hδ _).le hw
-  obtain ⟨w, hw, hlow⟩ := exists_forall_le_sum_of_coloring f
-    (fun v y ↦ D.quotientDelCutQuantity ε k (fun y ↦ (s₁ y, (u₀ + v) y)) y)
-    (fun x ↦ (D.chart k x).symm '' closedBall 0 r₁) c (fun j _ ↦ hold j) hnew
-    (fun j hj U hUS w hw ↦ by
-      set T := S.filter fun x ↦ (c x : ℕ) = j
-      obtain ⟨w', hw', hT, hall⟩ := hcorr j hj T (Finset.filter_subset _ _)
-        (fun x hx x' hx' hne ↦ hsep x (Finset.mem_filter.1 hx).1 x'
-          (Finset.mem_filter.1 hx').1 hne
-          (Fin.ext ((Finset.mem_filter.1 hx).2.trans (Finset.mem_filter.1 hx').2.symm)))
-        U hUS (fun x ↦ (δ (c x) : ℂ) • w x) fun x hx ↦ hnorm (hw x hx)
-      -- On the colour `j`, the coefficient `(δ j)⁻¹ • w' x` stands for `w' x`.
-      have hT' : ∑ x ∈ T, f x (((δ j : ℂ))⁻¹ • w' x) =
-          -∑ x ∈ T, D.quadraticPeakSection k x (w' x) := by
-        rw [← Finset.sum_neg_distrib]
-        refine Finset.sum_congr rfl fun x hx ↦ ?_
-        simp only [f, (Finset.mem_filter.1 hx).2, smul_smul,
-          mul_inv_cancel₀ (Complex.ofReal_ne_zero.2 (hδ j).ne'), one_smul]
-      have heq : u₀ + (∑ x ∈ U, f x (w x) + ∑ x ∈ T, f x (((δ j : ℂ))⁻¹ • w' x)) =
-          fun y ↦ (u₀ - ∑ x ∈ U, D.quadraticPeakSection k x ((δ (c x) : ℂ) • w x)) y -
-            ∑ x ∈ T, D.quadraticPeakSection k x (w' x) y := by
-        rw [hT', ← add_assoc, hf]
-        funext y
-        simp [sub_eq_add_neg, Finset.sum_apply]
-      refine ⟨fun x ↦ ((δ j : ℂ))⁻¹ • w' x, fun x hx ↦ ?_, fun x hx y hy ↦ ?_,
-        fun x _ y _ ↦ ?_⟩
-      · rw [norm_smul, norm_inv, Complex.norm_real, Real.norm_of_nonneg (hδ j).le,
-          inv_mul_le_iff₀ (hδ j), mul_one]
-        exact hw' x hx
-      · obtain ⟨z, hz, rfl⟩ := hy
-        simp only
-        rw [heq]
-        exact hT x hx z hz
-      · simp only
-        rw [heq, hf]
-        exact hall y)
-  refine ⟨fun x ↦ (δ (c x) : ℂ) • w x, fun x hx ↦ hnorm (hw x hx), fun x hx z hz ↦ ?_⟩
-  have := hlow x hx _ (Set.mem_image_of_mem _ hz)
-  rwa [hf] at this
-
 /-- **One pass of the colouring iteration for `∂` of the pencil quotient.** Let `M` be compact,
 Hausdorff, preconnected and boundaryless, with the metric `σ(·, J ·)`, let `α` be a connection
 form, `ρ₀ > 0`, `ι` nonempty and `ε > 0`. Let `s₀` be a sequence of pairs of sections of
@@ -418,19 +367,29 @@ theorem exists_forall_le_quotientDelCutQuantity_sub_snd [CompactSpace M] [T2Spac
           refine (Finset.sum_le_sum fun j _ ↦ hold' j K (le_max_right _ _)).trans ?_
           rw [Finset.sum_range_sub']; linarith [hb N]
         exact ⟨h1.trans htel, h2.trans (by gcongr)⟩
-      obtain ⟨w, hw, hlow⟩ := D.exists_forall_le_quotientDelCutQuantity_of_coloring col
-        (s₁ := fun y ↦ (s₀ k y).1) (u₀ := fun y ↦ (s₀ k y).2) (C₁ := C₁) (fun j ↦ (hδ j).1)
-        (fun j ↦ by linarith [hold' j C₁ (le_max_left _ _)])
-        (fun j hj ↦ hnew' j (Nat.lt_ceil.1 (hj.trans_le hN))) hc
+      obtain ⟨w, hw, hlow⟩ := exists_forall_le_sub_sum_of_coloring (D.quadraticPeakSection k)
+        (fun u y ↦ D.quotientDelCutQuantity ε k (fun y ↦ ((s₀ k y).1, u y)) y)
+        (fun x ↦ (D.chart k x).symm '' closedBall 0 r₁)
+        (fun T ↦ ∀ x ∈ T, ∀ x' ∈ T, x ≠ x' → R ≤ rescaledDist I k x x') col
+        (u₀ := fun y ↦ (s₀ k y).2) (e := fun j ↦ C₁ * δ j)
+        (a := fun j ↦ δ j / Real.log (1 / δ j) ^ p - C₂ * δ j * Real.exp (-c₂ * R ^ 2))
+        (fun j ↦ (hδ j).1) (fun j _ ↦ by linarith [hold' j C₁ (le_max_left _ _)])
+        (fun j hj ↦ hnew' j (Nat.lt_ceil.1 (hj.trans_le hN)))
+        (fun j _ x hx x' hx' hne ↦ hc x (Finset.mem_filter.1 hx).1 x' (Finset.mem_filter.1 hx').1
+          hne (Fin.ext ((Finset.mem_filter.1 hx).2.trans (Finset.mem_filter.1 hx').2.symm)))
         (fun j hj T hT hsepT U hU w hw ↦ by
           have hUb := hsplit U hU w hw
-          refine hcorr j hj T hT hsepT
+          have key := hcorr j hj T hT hsepT
             (fun y ↦ ((s₀ k y).1,
               ((fun y ↦ (s₀ k y).2) - ∑ x ∈ U, D.quadraticPeakSection k x (w x)) y))
             (fun y ↦ ⟨(hs₀k y).1.of_le (by simp), (hs₀k y).2.of_le (by simp)⟩) (fun y ↦ ?_)
             (fun y ↦ ⟨(hB₀k y).1.trans (by linarith [le_max_left B₀ B₀']),
               ((D.dbarJetNorm_mono k _ y (by norm_num : 2 ≤ 3)).trans (hB₀k y).2).trans
                 (by gcongr; linarith [le_max_left B₀ B₀'])⟩) (fun y ↦ ?_)
+          · obtain ⟨w', hw', hT', hall⟩ := key
+            refine ⟨w', hw', fun x hx _ ⟨z, hz, hy⟩ ↦ hy ▸ ?_, fun _ _ y _ ↦ ?_⟩
+            · simpa only [Pi.sub_apply, Finset.sum_apply] using hT' x hx z hz
+            · simpa only [Pi.sub_apply, Finset.sum_apply] using hall y
           all_goals
             have hneg := D.contDiffAt_reading_and_dbarReading_neg (hsmk U w y)
             rw [sub_eq_add_neg]
@@ -444,7 +403,8 @@ theorem exists_forall_le_quotientDelCutQuantity_sub_snd [CompactSpace M] [T2Spac
                   (D.dbarJetNorm_mono k _ y (by norm_num : 2 ≤ 3)).trans (hUb y).2⟩)
             exact ⟨h1.trans (by linarith [le_max_right B₀ B₀', hb0'.1]),
               h2.trans (by gcongr <;> linarith [le_max_right B₀ B₀', hb0'.1])⟩)
-      refine ⟨w, ⟨fun x hx ↦ (hw x hx).trans (hδ _).2.2, fun y ↦ ?_⟩, hlow⟩
+      refine ⟨w, ⟨fun x hx ↦ (hw x hx).trans (hδ _).2.2, fun y ↦ ?_⟩,
+        fun x hx z hz ↦ hlow x hx _ (Set.mem_image_of_mem _ hz)⟩
       have := (hsplit S subset_rfl w hw y).1
       linarith [D.jetNorm_mono k (∑ x ∈ S, D.quadraticPeakSection k x (w x)) y
         (by norm_num : 2 ≤ 3)])
@@ -455,6 +415,167 @@ theorem exists_forall_le_quotientDelCutQuantity_sub_snd [CompactSpace M] [T2Spac
     D.isAsymptoticallyHolomorphic_sum_quadraticPeakSection hg hJ hα hρ₀ S w
       zero_le_one (hSw.mono fun _ h ↦ h.1) (hw.mono fun _ h ↦ h.1.1),
     hw.mono fun _ h ↦ h.1.2, b N₀, hb _, hw.mono fun _ h ↦ h.2⟩
+
+/-- **The second pass keeps the lower bound of the first.** Let `s₁` be a sequence of pairs with
+asymptotically holomorphic components and `ε > 0`. There is `C ≥ 0` with the following property.
+Let `t` be an asymptotically holomorphic sequence with `2`-jet norm at most `lam` for large `k`,
+with `C * lam ≤ η₁ / 2`. If, for large `k` and everywhere, the cut-off quantity of `s₁ k` is at
+least `η₁` and that of `((s₁ k)¹, (s₁ k)⁰ - t k)` is at least `η₂`, then
+`((s₁ k)⁰ - t k, (s₁ k)¹)` is uniformly transverse in the sense of `∂` of the pencil quotient with
+constants `ε` and `min (η₁ / 2) η₂`. -/
+private theorem exists_isUniformlyTransverseQuotientDel_sub_fst [I.Boundaryless] [DecidableEq ι]
+    (hρ₀ : 0 < ρ₀) {ε : ℝ} (hε : 0 < ε)
+    {s₁ : ∀ k : ℕ, Π y, PowerBundle P k y × PowerBundle P k y}
+    (hs₁ : D.IsAsymptoticallyHolomorphic fun k y ↦ (s₁ k y).1)
+    (hs₁' : D.IsAsymptoticallyHolomorphic fun k y ↦ (s₁ k y).2) :
+    ∃ C ≥ 0, ∀ {η₁ η₂ lam : ℝ} {t : ∀ k : ℕ, Π y, PowerBundle P k y},
+      D.IsAsymptoticallyHolomorphic t →
+      (∀ᶠ k in Filter.atTop, ∀ y, D.jetNorm k 2 (t k) y ≤ lam) → C * lam ≤ η₁ / 2 →
+      (∀ᶠ k in Filter.atTop, ∀ y, η₁ ≤ D.quotientDelCutQuantity ε k (s₁ k) y) →
+      (∀ᶠ k in Filter.atTop, ∀ y,
+        η₂ ≤ D.quotientDelCutQuantity ε k (fun y ↦ ((s₁ k y).2, (s₁ k y).1 - t k y)) y) →
+      D.IsUniformlyTransverseQuotientDel ε (min (η₁ / 2) η₂)
+        fun k y ↦ ((s₁ k y).1 - t k y, (s₁ k y).2) := by
+  set AH := D.isAsymptoticallyHolomorphic_def
+  obtain ⟨B₁, hB₁⟩ := ((AH _).1 hs₁).2 2
+  obtain ⟨B₂, hB₂⟩ := ((AH _).1 hs₁').2 2
+  obtain ⟨C, hC₀, hC⟩ := D.exists_abs_quotientDelCutQuantity_add_sub_le_jetNorm hρ₀ hε (max B₁ B₂)
+  refine ⟨C, hC₀, fun {η₁ η₂ lam t} ht htlam hClam hcut₁ hcut₂ ↦ ?_⟩
+  rw [isUniformlyTransverseQuotientDel_def]
+  filter_upwards [hcut₁, hcut₂, hB₁, hB₂, ((AH _).1 hs₁).1, ((AH _).1 hs₁').1, ((AH _).1 ht).1,
+    htlam, Filter.eventually_ge_atTop k₀, Filter.eventually_ne_atTop 0]
+    with k hk₁ hk₂ hB₁k hB₂k hs₁k hs₁'k htk htk' hk hk0 y hy
+  -- The pair after the second pass is `s₁ k + τ`.
+  set τ : Π y, PowerBundle P k y × PowerBundle P k y := fun y ↦ ((-t k) y, 0)
+  have hτ : (fun y ↦ ((s₁ k y).1 - t k y, (s₁ k y).2)) = s₁ k + τ := by
+    funext y
+    ext <;> simp [τ, sub_eq_add_neg]
+  have hτ₁ : (fun y ↦ (τ y).1) = -t k := rfl
+  have hτ₂ : (fun y ↦ (τ y).2) = 0 := rfl
+  have hm : max (D.jetNorm k 2 (fun y ↦ (τ y).1) y) (D.jetNorm k 2 (fun y ↦ (τ y).2) y) ≤
+      lam := by
+    rw [hτ₁, hτ₂, jetNorm_neg, jetNorm_zero_fun]
+    exact max_le (htk' y) ((D.jetNorm_nonneg k 2 _ y).trans (htk' y))
+  have hstab := hC hk hk0 y (s₁ k) τ ((hs₁k y).1.of_le (by simp)) ((hs₁'k y).1.of_le (by simp))
+    (by rw [hτ₁, reading_neg]; exact (htk y).1.neg.of_le (by simp))
+    (by rw [hτ₂, reading_zero]; exact contDiffAt_const)
+    ((hB₁k y).1.trans (le_max_left _ _)) ((hB₂k y).1.trans (le_max_right _ _))
+  rw [← hτ] at hstab
+  have hCm := (mul_le_mul_of_nonneg_left hm hC₀).trans hClam
+  refine ⟨fun h ↦ D.le_quotientDelTransversalityQuantity_of_le_quotientDelCutQuantity hy
+    (by linarith [norm_nonneg ((s₁ k y).1 - t k y)]) ?_, fun h ↦
+    D.le_quotientDelTransversalityQuantity_of_le_quotientDelCutQuantity
+      (by rwa [Prod.norm_swap]) ?_ ((min_le_right _ _).trans (hk₂ y))⟩
+  · linarith [(abs_le.1 hstab).1, hk₁ y, min_le_left (η₁ / 2) η₂]
+  · rw [Prod.norm_swap, Prod.fst_swap]
+    linarith [norm_nonneg (s₁ k y).2]
+
+/-- **Sections satisfying the three transversality conditions, from the first two.** Let `M` be
+compact, Hausdorff, preconnected and boundaryless, `E` finite-dimensional, with the metric
+`σ(·, J ·)`, let `α` be a connection form, `ρ₀ > 0`, `ι` nonempty and `η₀ > 0`. Let `s₀` be a
+sequence of pairs of sections of `PowerBundle P k` whose two component sequences are
+asymptotically holomorphic, which is uniformly transverse with constant `η₀` as a pair, and each of
+whose component sequences is uniformly transverse with constant `η₀`. Then there is a sequence `s`
+of pairs with the same properties for the constant `η₀ / 2`, which moreover, for some `η > 0`, is
+uniformly transverse in the sense of `∂` of the pencil quotient with constants `η₀ / 2` and
+`η`. -/
+theorem _root_.SymplecticGeometry.IsUniformlyTransversePair.exists_isUniformlyTransverseQuotientDel
+    [FiniteDimensional ℝ E] [CompactSpace M] [T2Space M] [I.Boundaryless] [PreconnectedSpace M]
+    [RiemannianBundle (fun x : M ↦ TangentSpace I x)]
+    [IsContinuousRiemannianBundle E (fun x : M ↦ TangentSpace I x)] [∀ y, Nonempty (P y)]
+    [DecidableEq ι] [Nonempty ι]
+    (hg : ∀ (y : M) (v w : TangentSpace I y), inner ℝ v w = σ.eval₂ y v (J y w))
+    (hJ : σ.Compatible J) (hα : IsCircleConnectionForm α) (hρ₀ : 0 < ρ₀) {η₀ : ℝ} (hη₀ : 0 < η₀)
+    {s₀ : ∀ k : ℕ, Π y, PowerBundle P k y × PowerBundle P k y}
+    (hs₀ : D.IsAsymptoticallyHolomorphic (fun k y ↦ (s₀ k y).1))
+    (hs₀' : D.IsAsymptoticallyHolomorphic (fun k y ↦ (s₀ k y).2))
+    (hp₀ : IsUniformlyTransversePair J α η₀ s₀)
+    (h₀ : IsUniformlyTransverse J α η₀ (fun k y ↦ (s₀ k y).1))
+    (h₁ : IsUniformlyTransverse J α η₀ (fun k y ↦ (s₀ k y).2)) :
+    ∃ s : ∀ k : ℕ, Π y, PowerBundle P k y × PowerBundle P k y,
+      D.IsAsymptoticallyHolomorphic (fun k y ↦ (s k y).1) ∧
+      D.IsAsymptoticallyHolomorphic (fun k y ↦ (s k y).2) ∧
+      IsUniformlyTransversePair J α (η₀ / 2) s ∧
+      IsUniformlyTransverse J α (η₀ / 2) (fun k y ↦ (s k y).1) ∧
+      IsUniformlyTransverse J α (η₀ / 2) (fun k y ↦ (s k y).2) ∧
+      ∃ η > 0, D.IsUniformlyTransverseQuotientDel (η₀ / 2) η s := by
+  have hε : 0 < η₀ / 2 := by positivity
+  -- The first pass corrects the second component, the numerator.
+  obtain ⟨t₁, ht₁, ht₁lam, η₁, hη₁, hcut₁⟩ :=
+    D.exists_forall_le_quotientDelCutQuantity_sub_snd hg hJ hα hρ₀ hε hs₀ hs₀' hε
+  have hu₁ : D.IsAsymptoticallyHolomorphic fun k y ↦ (s₀ k y).2 - t₁ k y := hs₀'.sub D ht₁
+  -- The stability constant of the cut-off quantity after the first pass, and the size `lam` of
+  -- the second pass, small for it.
+  obtain ⟨C, hC₀, hC⟩ := exists_isUniformlyTransverseQuotientDel_sub_fst D hρ₀ hε
+    (s₁ := fun k y ↦ ((s₀ k y).1, (s₀ k y).2 - t₁ k y)) hs₀ hu₁
+  set lam := min (η₀ / 2) (η₁ / (2 * (C + 1)))
+  have hlam : 0 < lam := lt_min hε (by positivity)
+  have hClam : C * lam ≤ η₁ / 2 := calc
+    C * lam ≤ (C + 1) * (η₁ / (2 * (C + 1))) :=
+      mul_le_mul (by linarith) (min_le_right _ _) hlam.le (by positivity)
+    _ = η₁ / 2 := by field_simp
+  -- The second pass corrects the first component, the denominator, as the numerator of the swap.
+  obtain ⟨t₂, ht₂, ht₂lam, η₂, hη₂, hcut₂⟩ :=
+    D.exists_forall_le_quotientDelCutQuantity_sub_snd hg hJ hα hρ₀ hε
+      (s₀ := fun k y ↦ ((s₀ k y).2 - t₁ k y, (s₀ k y).1)) hu₁ hs₀ hlam
+  -- Both corrections have `1`-jet norm at most `η₀ / 2`, so conditions 1 and 2 survive with half
+  -- their constant.
+  have ht₁1 : ∀ᶠ k in Filter.atTop, ∀ y, D.jetNorm k 1 (t₁ k) y ≤ η₀ / 2 :=
+    ht₁lam.mono fun k h y ↦ (D.jetNorm_mono k _ y (by norm_num : 1 ≤ 2)).trans (h y)
+  have ht₂1 : ∀ᶠ k in Filter.atTop, ∀ y, D.jetNorm k 1 (t₂ k) y ≤ η₀ / 2 :=
+    ht₂lam.mono fun k h y ↦
+      ((D.jetNorm_mono k _ y (by norm_num : 1 ≤ 2)).trans (h y)).trans (min_le_left _ _)
+  have hcomp {u t : ∀ k : ℕ, Π y, PowerBundle P k y}
+      (hu : IsUniformlyTransverse J α η₀ u) (hua : D.IsAsymptoticallyHolomorphic u)
+      (ht : D.IsAsymptoticallyHolomorphic t)
+      (ht1 : ∀ᶠ k in Filter.atTop, ∀ y, D.jetNorm k 1 (t k) y ≤ η₀ / 2) :
+      IsUniformlyTransverse J α (η₀ / 2) (u - t) :=
+    (hu.sub_of_jetNorm_le D hg hα hρ₀ (hua.eventually_differentiableAt_reading D)
+      (ht.eventually_differentiableAt_reading D) ht1).mono (by linarith)
+  have hpair : IsUniformlyTransversePair J α (η₀ / 2)
+      fun k y ↦ ((s₀ k y).1 - t₂ k y, (s₀ k y).2 - t₁ k y) := by
+    refine ((hp₀.add_of_jetNorm_le D hg hα hρ₀ (t := fun k y ↦ (-t₂ k y, -t₁ k y))
+      ((hs₀.eventually_mdifferentiable D hρ₀).and (hs₀'.eventually_mdifferentiable D hρ₀))
+      (((ht₂.neg D).eventually_mdifferentiable D hρ₀).and
+        ((ht₁.neg D).eventually_mdifferentiable D hρ₀))
+      ((((ht₂.neg D).eventually_differentiableAt_reading D).and
+        ((ht₁.neg D).eventually_differentiableAt_reading D)).mono fun k h x ↦ ⟨h.1 x, h.2 x⟩)
+      ((ht₂1.and ht₁1).mono fun k h x ↦
+        ⟨(D.jetNorm_neg k 1 (t₂ k) x).trans_le (h.1 x),
+          (D.jetNorm_neg k 1 (t₁ k) x).trans_le (h.2 x)⟩)).mono (by linarith)).congr
+      (.of_forall fun k ↦ funext fun y ↦ ?_)
+    ext <;> simp [sub_eq_add_neg]
+  -- Condition 3: the second pass moves the cut-off quantity of the first by at most `η₁ / 2`.
+  exact ⟨fun k y ↦ ((s₀ k y).1 - t₂ k y, (s₀ k y).2 - t₁ k y), hs₀.sub D ht₂, hu₁, hpair,
+    hcomp h₀ hs₀ ht₂ ht₂1, hcomp h₁ hs₀' ht₁ ht₁1, min (η₁ / 2) η₂, lt_min (by positivity) hη₂,
+    hC ht₂ ht₂lam hClam hcut₁ hcut₂⟩
+
+/-- **Sections satisfying the three transversality conditions.** Let `M` be compact, Hausdorff,
+preconnected and boundaryless, `E` finite-dimensional, with the metric `σ(·, J ·)`, let `α` be a
+connection form, `D` rescaled unitary charts of radius `ρ₀ > 0` and `ι` nonempty. There are a
+sequence `s` of pairs of sections, `s k` of `PowerBundle P k`, whose two component sequences are
+asymptotically holomorphic, and constants `η > 0` and `η' > 0`, such that `s` is uniformly
+transverse with constant `η` as a pair, each of its component sequences is uniformly transverse
+with constant `η`, and `s` is uniformly transverse in the sense of `∂` of the pencil quotient with
+constants `η` and `η'`. -/
+theorem exists_isUniformlyTransverseQuotientDel [FiniteDimensional ℝ E] [CompactSpace M]
+    [T2Space M] [I.Boundaryless] [PreconnectedSpace M]
+    [RiemannianBundle (fun x : M ↦ TangentSpace I x)]
+    [IsContinuousRiemannianBundle E (fun x : M ↦ TangentSpace I x)] [∀ y, Nonempty (P y)]
+    [DecidableEq ι] [Nonempty ι]
+    (hg : ∀ (y : M) (v w : TangentSpace I y), inner ℝ v w = σ.eval₂ y v (J y w))
+    (hJ : σ.Compatible J) (hα : IsCircleConnectionForm α) (hρ₀ : 0 < ρ₀) :
+    ∃ s : ∀ k : ℕ, Π y, PowerBundle P k y × PowerBundle P k y,
+      D.IsAsymptoticallyHolomorphic (fun k y ↦ (s k y).1) ∧
+      D.IsAsymptoticallyHolomorphic (fun k y ↦ (s k y).2) ∧
+      ∃ η > 0, IsUniformlyTransversePair J α η s ∧
+        IsUniformlyTransverse J α η (fun k y ↦ (s k y).1) ∧
+        IsUniformlyTransverse J α η (fun k y ↦ (s k y).2) ∧
+        ∃ η' > 0, D.IsUniformlyTransverseQuotientDel η η' s := by
+  obtain ⟨s₀, hs₀, hs₀', η₀, hη₀, hp₀, h₀, h₁⟩ := D.exists_isUniformlyTransversePair hg hJ hα hρ₀
+  obtain ⟨s, hs, hs', hp, hu₀, hu₁, η', hη', hq⟩ :=
+    hp₀.exists_isUniformlyTransverseQuotientDel D hg hJ hα hρ₀ hη₀ hs₀ hs₀' h₀ h₁
+  exact ⟨s, hs, hs', η₀ / 2, by positivity, hp, hu₀, hu₁, η', hη', hq⟩
 
 end RescaledUnitaryCharts
 
