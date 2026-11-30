@@ -46,7 +46,7 @@ Near a centre `x ∈ T`, the corrections at the other centres form a Gaussian ta
 (`exists_jetNorm_sum_erase_quadraticPeakSection_le`), and at every point the whole correction
 has `2`-jet norm `O(δ)` (`exists_jetNorm_sum_quadraticPeakSection_le`). Both effects on the
 cut-off quantity are bounded by
-`SymplecticGeometry.RescaledUnitaryCharts.abs_quotientDelCutQuantity_add_sub_le_jetNorm`.
+`SymplecticGeometry.RescaledUnitaryCharts.exists_abs_quotientDelCutQuantity_add_sub_le_jetNorm`.
 
 The proof of the second adapts that of
 `SymplecticGeometry.IsUniformlyTransverse.exists_isUniformlyTransverseDel`, with the step over the
@@ -141,7 +141,7 @@ theorem exists_correction_quotientDel_of_separated [DecidableEq ι] [Nonempty ι
     D.exists_jetNorm_sum_erase_quadraticPeakSection_le hg hJ hα hρ₀ C₀ m 2 2
   -- The bound on the `2`-jets of the pairs to which the stability lemma is applied.
   set Bs := max B 0 + 1
-  obtain ⟨C', hC', Hstab⟩ := D.abs_quotientDelCutQuantity_add_sub_le_jetNorm hρ₀ hε Bs
+  obtain ⟨C', hC', Hstab⟩ := D.exists_abs_quotientDelCutQuantity_add_sub_le_jetNorm hρ₀ hε Bs
   refine ⟨p, hp, min δ₀ (1 / (max C 0 + 1)), lt_min hδ₀ (by positivity), C' * C, C' * C₂, c₂,
     hc₂, fun δ hδ hδδ₀ ↦ ?_⟩
   have hCδ : C * δ ≤ 1 := by
