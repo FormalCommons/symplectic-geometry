@@ -11,6 +11,7 @@ public import SymplecticGeometry.Geometry.Symplectic.Lefschetz.Transversality.Pa
 import SymplecticGeometry.Topology.VectorBundle.ZeroSet
 import TauCeti.Analysis.Calculus.ContDiff.Differentiable
 import SymplecticGeometry.Analysis.Calculus.MeanValue
+import SymplecticGeometry.Analysis.Normed.Operator.SmulRight
 import SymplecticGeometry.Analysis.SpecialFunctions.Pow.Asymptotics
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.CovariantDerivative.Complex
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.CauchyRiemann.OneZeroPart
@@ -55,7 +56,7 @@ every point where `∂̄` dominates: the counterparts for the pencil quotient of
   `norm_dbarFunction_pencilQuotient_lt_mul_norm_delFunction`, which compares `‖∂̄f y‖` with
   `κ * ‖∂f y‖`. Both rest on the Leibniz rule `powerConnection_snd_eq` for `s¹ = f • s⁰`, the
   lower bound `one_le_norm_delFunction_mul` on `∂f` and the upper bound
-  `norm_dbarFunction_mul_le` on `∂̄f`.
+  `ContinuousLinearMap.norm_mul_norm_le_of_eq_smul_add_smulRight` on `∂̄f`.
 * `SymplecticGeometry.IsUniformlyTransversePair.eventually_norm_zeroOnePart_lt_norm_oneZeroPart`:
   if the pair is moreover uniformly transverse with constant `η > 0`, then for every `κ > 0` and
   `k` large, at every point `y` with `‖s k y‖ < η`, `(s k y).1 ≠ 0` and
@@ -448,36 +449,6 @@ theorem one_le_norm_delFunction_mul {k : ℕ}
     _ ≤ ‖J.delFunction (pencilQuotient k s) y‖ * (‖g‖ * ‖(s y).1‖) :=
         (J.delFunction _ y).le_opNorm_of_le (by rw [← hnw]; exact g.le_opNorm w)
 
-/-- **The `(0,1)`-parts of the pair bound `∂̄` of the pencil quotient above.** If
-`∂̄s¹ = f(y) • ∂̄s⁰ + ∂̄f ⊗ s⁰(y)` at `y` for the pencil quotient `f` of the pair `s`, then
-`‖∂̄f‖ ‖s⁰(y)‖ ≤ ‖∂̄s¹‖ + ‖f(y)‖ ‖∂̄s⁰‖`. -/
-theorem norm_dbarFunction_mul_le {k : ℕ} {s : Π y, PowerBundle P k y × PowerBundle P k y}
-    {y : M}
-    (hdbar : J.zeroOnePart (powerConnection α k (fun y' ↦ (s y').2) y) =
-      pencilQuotient k s y • J.zeroOnePart (powerConnection α k (fun y' ↦ (s y').1) y) +
-        (J.dbarFunction (pencilQuotient k s) y).smulRight (s y).1) :
-    ‖J.dbarFunction (pencilQuotient k s) y‖ * ‖(s y).1‖ ≤
-      ‖J.zeroOnePart (powerConnection α k (fun y' ↦ (s y').2) y)‖ +
-        ‖pencilQuotient k s y‖ * ‖J.zeroOnePart (powerConnection α k (fun y' ↦ (s y').1) y)‖ := by
-  rcases eq_or_ne (s y).1 0 with h | hne
-  · simp only [h, norm_zero, mul_zero]
-    positivity
-  have hs₀y : 0 < ‖(s y).1‖ := norm_pos_iff.2 hne
-  rw [← le_div_iff₀ hs₀y]
-  refine ContinuousLinearMap.opNorm_le_bound _ (by positivity) fun v ↦ ?_
-  rw [div_mul_eq_mul_div, le_div_iff₀ hs₀y, ← norm_smul]
-  have hv : J.dbarFunction (pencilQuotient k s) y v • (s y).1 =
-      J.zeroOnePart (powerConnection α k (fun y' ↦ (s y').2) y) v -
-        pencilQuotient k s y • J.zeroOnePart (powerConnection α k (fun y' ↦ (s y').1) y) v := by
-    rw [hdbar, add_apply, smul_apply, ContinuousLinearMap.smulRight_apply]
-    abel
-  rw [hv, add_mul, mul_assoc]
-  refine (norm_sub_le _ _).trans (add_le_add ?_ ?_)
-  · exact (J.zeroOnePart (powerConnection α k (fun y' ↦ (s y').2) y)).le_opNorm v
-  · rw [norm_smul]
-    gcongr
-    exact (J.zeroOnePart (powerConnection α k (fun y' ↦ (s y').1) y)).le_opNorm v
-
 /-- **`∂` of the pencil quotient dominates `∂̄` at a point, up to a factor.** Let `s` be a pair
 of sections of `PowerBundle P k` and `y` a point with `(s y).1 ≠ 0` and
 `‖s y‖ ≤ 2 * ‖(s y).1‖`, where both components and the pencil quotient `f` are differentiable.
@@ -534,7 +505,8 @@ theorem norm_dbarFunction_pencilQuotient_lt_mul_norm_delFunction {k : ℕ}
         ≤ c * (‖J.zeroOnePart (powerConnection α k s₁ y)‖ +
           2 * ‖J.zeroOnePart (powerConnection α k s₀ y)‖) := by
           gcongr
-          exact (norm_dbarFunction_mul_le hdbar).trans (by gcongr)
+          exact (ContinuousLinearMap.norm_mul_norm_le_of_eq_smul_add_smulRight hdbar).trans
+            (by gcongr)
       _ = _ := by ring
   have hκη : 0 ≤ κ * η := (by positivity : 0 ≤ c * (‖J.dbarFunction f y‖ * ‖s₀ y‖)).trans hupc.le
   -- Combining the two bounds.
