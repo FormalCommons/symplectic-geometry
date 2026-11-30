@@ -56,6 +56,11 @@ of its jet norms and `∂̄` jet norms in the rescaled distance, with a factor `
   `RescaledUnitaryCharts.reading_sub_quadraticPeakSection_eventuallyEq`: near the points where the
   cut-off is `1`, the reading of `s - quadraticPeakSection k x w` is the quotient of the reading
   of `s` by the cut-off Gaussian, minus `quadraticPerturbation w`, times the Gaussian.
+* `RescaledUnitaryCharts.reading_sub_quadraticPeakSection_div_peakFunction_eventuallyEq`,
+  `RescaledUnitaryCharts.contDiffAt_reading_sub_quadraticPeakSection` and
+  `RescaledUnitaryCharts.jetNormAt_reading_sub_quadraticPeakSection_le`: consequences of it, the
+  same identity in complex coordinates after division by the cut-off Gaussian, and the smoothness
+  and a Leibniz bound on the jet norms of the reading of `s - quadraticPeakSection k x w`.
 * `RescaledUnitaryCharts.eventually_contDiffAt_reading_and_dbarReading_quadraticPeakSection`:
   for large `k` its readings and `∂̄` readings are smooth.
 * `SymplecticGeometry.RescaledUnitaryCharts.exists_jetNorm_quadraticPeakSection_le`,
@@ -285,6 +290,86 @@ theorem reading_sub_quadraticPeakSection_eventuallyEq {k : ℕ} (hk : k₀ ≤ k
           Real.exp (-‖y‖ ^ 2 / 4) :=
   D.reading_sub_eventuallyEq x s ((D.reading_quadraticPeakSection hk x w).eventuallyEq_of_mem
     (isOpen_ball.mem_nhds (mem_ball_zero_iff.2 hzρ))) hz6
+
+/-- For `k₀ ≤ k` and `z` in the balls of radii `ρ₀ * √k` and `k ^ (1 / 6)`, near the complex
+coordinates `(complexToRealEuclideanIsometry ι).symm z` of `z`, the reading of
+`s - D.quadraticPeakSection k x w` divided by the cut-off Gaussian, in complex coordinates, is the
+reading of `s` divided by the cut-off Gaussian, in complex coordinates, minus
+`quadraticPerturbation w`. -/
+theorem reading_sub_quadraticPeakSection_div_peakFunction_eventuallyEq {k : ℕ} (hk : k₀ ≤ k)
+    (x : M) (s : Π y, PowerBundle P k y) (w : EuclideanSpace ℂ (ι ⊕ Sym2 ι)) {z : StdSpace ι}
+    (hzρ : ‖z‖ < ρ₀ * √k) (hz6 : ‖z‖ < (k : ℝ) ^ (1 / 6 : ℝ)) :
+    (fun v ↦ D.reading k x (s - D.quadraticPeakSection k x w)
+        (complexToRealEuclideanIsometry ι v) /
+        peakFunction k (complexToRealEuclideanIsometry ι v))
+      =ᶠ[𝓝 ((complexToRealEuclideanIsometry ι).symm z)]
+      fun v ↦ ((fun y ↦ D.reading k x s y / peakFunction k y) ∘
+        complexToRealEuclideanIsometry ι) v - quadraticPerturbation w v := by
+  set e := complexToRealEuclideanIsometry ι
+  have h1 := (D.reading_sub_quadraticPeakSection_eventuallyEq hk x s w hzρ hz6).comp_tendsto
+    (e.continuous.tendsto' (e.symm z) z (by simp))
+  have hm : e (e.symm z) ∈ ball (0 : StdSpace ι) ((k : ℝ) ^ (1 / 6 : ℝ)) := by
+    rwa [e.apply_symm_apply, mem_ball_zero_iff]
+  filter_upwards [h1, e.continuous.continuousAt.preimage_mem_nhds (isOpen_ball.mem_nhds hm)]
+    with v hv hv1
+  simp only [Function.comp_apply] at hv ⊢
+  rw [hv, peakFunction_eqOn_ball k hv1,
+    mul_div_cancel_right₀ _ (Complex.ofReal_ne_zero.2 (Real.exp_pos _).ne')]
+  simp [e]
+
+/-- For `k₀ ≤ k` and `z` in the balls of radii `ρ₀ * √k` and `k ^ (1 / 6)`, if the reading of `s`
+divided by the cut-off Gaussian is `C^n` at `z`, read in complex coordinates at
+`(complexToRealEuclideanIsometry ι).symm z`, then the reading of
+`s - D.quadraticPeakSection k x w` is `C^n` at `z`. -/
+theorem contDiffAt_reading_sub_quadraticPeakSection {k : ℕ} (hk : k₀ ≤ k) (x : M)
+    (s : Π y, PowerBundle P k y) (w : EuclideanSpace ℂ (ι ⊕ Sym2 ι)) {z : StdSpace ι}
+    (hzρ : ‖z‖ < ρ₀ * √k) (hz6 : ‖z‖ < (k : ℝ) ^ (1 / 6 : ℝ)) {n : WithTop ℕ∞}
+    (hs : ContDiffAt ℝ n ((fun y ↦ D.reading k x s y / peakFunction k y) ∘
+      complexToRealEuclideanIsometry ι) ((complexToRealEuclideanIsometry ι).symm z)) :
+    ContDiffAt ℝ n (D.reading k x (s - D.quadraticPeakSection k x w)) z := by
+  set e := complexToRealEuclideanIsometry ι
+  have hq : ContDiffAt ℝ n (fun y ↦ D.reading k x s y / peakFunction k y) z := by
+    have := hs.comp z e.symm.contDiff.contDiffAt
+    simpa [Function.comp_def, e] using this
+  exact ((hq.sub (((contDiff_quadraticPerturbation w).restrict_scalars ℝ).contDiffAt.comp z
+    e.symm.contDiff.contDiffAt)).mul contDiff_ofReal_gaussian.contDiffAt).congr_of_eventuallyEq
+    (D.reading_sub_quadraticPeakSection_eventuallyEq hk x s w hzρ hz6)
+
+/-- For `k₀ ≤ k` and `z` in the balls of radii `ρ₀ * √k` and `k ^ (1 / 6)`, if the reading of `s`
+divided by the cut-off Gaussian, in complex coordinates, is `C^r` at
+`v = (complexToRealEuclideanIsometry ι).symm z`, then the `r`-jet norm of the reading of
+`s - D.quadraticPeakSection k x w` at `z` is at most `2 ^ r` times the sum of the `r`-jet norms
+of that quotient and of `quadraticPerturbation w` at `v`, times the `r`-jet norm of the Gaussian
+`exp (-‖·‖ ^ 2 / 4)` at `z`. -/
+theorem jetNormAt_reading_sub_quadraticPeakSection_le {k : ℕ} (hk : k₀ ≤ k) (x : M)
+    (s : Π y, PowerBundle P k y) (w : EuclideanSpace ℂ (ι ⊕ Sym2 ι)) {z : StdSpace ι}
+    (hzρ : ‖z‖ < ρ₀ * √k) (hz6 : ‖z‖ < (k : ℝ) ^ (1 / 6 : ℝ)) {r : ℕ}
+    (hs : ContDiffAt ℝ r ((fun y ↦ D.reading k x s y / peakFunction k y) ∘
+      complexToRealEuclideanIsometry ι) ((complexToRealEuclideanIsometry ι).symm z)) :
+    jetNormAt ℝ r (D.reading k x (s - D.quadraticPeakSection k x w)) z ≤
+      2 ^ r * (jetNormAt ℝ r ((fun y ↦ D.reading k x s y / peakFunction k y) ∘
+          complexToRealEuclideanIsometry ι) ((complexToRealEuclideanIsometry ι).symm z) +
+        jetNormAt ℝ r (quadraticPerturbation w) ((complexToRealEuclideanIsometry ι).symm z)) *
+        jetNormAt ℝ r (fun y : StdSpace ι ↦ (Real.exp (-‖y‖ ^ 2 / 4) : ℂ)) z := by
+  rw [jetNormAt_congr_of_eventuallyEq r
+    (D.reading_sub_quadraticPeakSection_eventuallyEq hk x s w hzρ hz6)]
+  set e := complexToRealEuclideanIsometry ι
+  set g := (fun y ↦ D.reading k x s y / peakFunction k y) ∘ e
+  have hqp : ContDiff ℝ r (quadraticPerturbation w) :=
+    (contDiff_quadraticPerturbation w).restrict_scalars ℝ
+  -- The quotient minus `quadraticPerturbation w`, read in the real coordinates.
+  have hΦ : ∀ y, D.reading k x s y / peakFunction k y - quadraticPerturbation w (e.symm y) =
+      ((fun v ↦ g v - quadraticPerturbation w v) ∘ e.symm) y := by
+    intro y
+    simp [g, e]
+  have hΦC : ContDiffAt ℝ r ((fun v ↦ g v - quadraticPerturbation w v) ∘ e.symm) z :=
+    (hs.sub hqp.contDiffAt).comp z e.symm.contDiff.contDiffAt
+  simp only [hΦ]
+  refine (jetNormAt_fun_mul_le hΦC contDiff_ofReal_gaussian.contDiffAt).trans ?_
+  rw [jetNormAt_comp_linearIsometryEquiv]
+  gcongr
+  · exact jetNormAt_nonneg _ _ _
+  · exact jetNormAt_sub_le hs hqp.contDiffAt
 
 /-! ### Smoothness of the readings -/
 
