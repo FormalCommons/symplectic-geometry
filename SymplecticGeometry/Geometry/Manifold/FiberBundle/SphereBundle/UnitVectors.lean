@@ -55,11 +55,16 @@ has for image the kernel of the derivative of the squared fibre norm `z ↦ ‖z
 `TauCeti.range_mfderiv_coe_regularLevel`. On the vertical vectors of the total space at
 `u.val`, the images of the fibre `V b` over `b = u.val.proj`
 (`TauCeti.Manifold.ker_mfderiv_proj_eq_range_mfderiv_totalSpaceMk`), that kernel is the image
-of `(ℝ ∙ u.val.snd)ᗮ` (`Bundle.mfderiv_norm_sq_mfderiv_totalSpaceMk_apply`). So the vertical
+of `(ℝ ∙ u.val.snd)ᗮ` (`Bundle.comap_mfderiv_totalSpaceMk_ker_mfderiv_norm_sq`), and the
+vertical space of `UnitVectors.proj` at `u` is the preimage of the vertical vectors under the
+derivative of `UnitVectors.val`
+(`SymplecticGeometry.Bundle.UnitVectors.ker_mfderiv_proj`). So the vertical
 space of `UnitVectors.proj` at `u` is isomorphic to `(ℝ ∙ u.val.snd)ᗮ`, by
 `SymplecticGeometry.Bundle.UnitVectors.mfderivProjKerEquiv u`, which the two derivatives of
 inclusions intertwine
-(`SymplecticGeometry.Bundle.UnitVectors.mfderiv_totalSpaceMk_mfderivProjKerEquiv_apply`).
+(`SymplecticGeometry.Bundle.UnitVectors.mfderiv_totalSpaceMk_mfderivProjKerEquiv_apply`, and
+`SymplecticGeometry.Bundle.UnitVectors.mfderiv_val_mfderivProjKerEquiv_symm_apply` for the
+inverse).
 
 In rank three, following the charts `trivializationAt ℝ³ V b` by the inverse of
 `SymplecticGeometry.roundSphereDiffeomorph` gives an atlas
@@ -318,6 +323,20 @@ theorem mfderiv_proj_apply (u : UnitVectors F V)
     mfderiv_comp_apply u ((Bundle.contMDiff_proj (n := 1) V _).mdifferentiableAt one_ne_zero)
       (contMDiff_val.mdifferentiableAt (by simp))]
 
+/-- The vertical space of `proj` at a unit vector `u` consists of the tangent vectors whose
+image under the derivative of the inclusion `UnitVectors.val` is vertical for the projection of
+the total space at `u.val`. -/
+theorem ker_mfderiv_proj (u : UnitVectors F V) :
+    (mfderiv 𝓘(ℝ, Fin (finrank ℝ (EB × F) - 1) → ℝ) 𝓘(ℝ, EB) proj u).ker =
+      (mfderiv (𝓘(ℝ, EB).prod 𝓘(ℝ, F)) 𝓘(ℝ, EB) (π F V) u.val).ker.comap
+        (mfderiv 𝓘(ℝ, Fin (finrank ℝ (EB × F) - 1) → ℝ) (𝓘(ℝ, EB).prod 𝓘(ℝ, F))
+          (fun p : UnitVectors F V ↦ p.val) u).toLinearMap := by
+  ext v
+  simp only [Submodule.mem_comap, LinearMap.mem_ker, ContinuousLinearMap.coe_coe,
+    mfderiv_proj_apply]
+  -- The tangent spaces at `proj u` and at `u.val.proj`, where the two sides vanish, are both `EB`.
+  exact Iff.rfl
+
 /-- The derivative of the inclusion `UnitVectors.val` at a unit vector `u` maps the vertical
 space of `proj` at `u` onto the image of `(ℝ ∙ u.val.snd)ᗮ` under the derivative of the
 inclusion of the fibre `V u.val.proj` in the total space. -/
@@ -328,49 +347,12 @@ theorem map_mfderiv_val_ker_mfderiv_proj (u : UnitVectors F V) :
       ((ℝ ∙ u.val.snd)ᗮ : Submodule ℝ (V u.val.proj)).map
         (mfderiv 𝓘(ℝ, V u.val.proj) (𝓘(ℝ, EB).prod 𝓘(ℝ, F))
           (TotalSpace.mk u.val.proj : V u.val.proj → TotalSpace F V) u.val.snd).toLinearMap := by
-  have hker := TauCeti.Manifold.ker_mfderiv_proj_eq_range_mfderiv_totalSpaceMk (IB := 𝓘(ℝ, EB))
-    (F := F) u.val.proj u.val.snd
-  have hN (w : V u.val.proj) := mfderiv_norm_sq_mfderiv_totalSpaceMk_apply (IB := 𝓘(ℝ, EB))
-    (F := F) u.val.proj u.val.snd w
-  -- Both sides are the vertical vectors at `u.val` tangent to the level of the squared norm.
-  ext x
-  constructor
-  · rintro ⟨v, hv, rfl⟩
-    have h1 := LinearMap.mem_ker.1 ((range_mfderiv_val u).le ⟨v, rfl⟩)
-    have h2 : (mfderiv 𝓘(ℝ, Fin (finrank ℝ (EB × F) - 1) → ℝ) (𝓘(ℝ, EB).prod 𝓘(ℝ, F))
-        (fun p : UnitVectors F V ↦ p.val) u v) ∈
-        (mfderiv (𝓘(ℝ, EB).prod 𝓘(ℝ, F)) 𝓘(ℝ, EB) (π F V) u.val).ker := by
-      have := LinearMap.mem_ker.1 hv
-      rw [ContinuousLinearMap.coe_coe, mfderiv_proj_apply] at this
-      -- The tangent spaces at `proj u` and at `u.val.proj` are both `EB`.
-      exact this
-    -- The tangent spaces of `V u.val.proj` are `V u.val.proj`; the ascription takes the vector
-    -- that `hker` gives as a fibre vector, to pair it with `u.val.snd`.
-    obtain ⟨w, hw⟩ : ∃ w : V u.val.proj, mfderiv 𝓘(ℝ, V u.val.proj) (𝓘(ℝ, EB).prod 𝓘(ℝ, F))
-        (TotalSpace.mk u.val.proj : V u.val.proj → TotalSpace F V) u.val.snd w = _ :=
-      hker.le h2
-    have h3 : 2 * ⟪u.val.snd, w⟫_ℝ = 0 := by
-      refine (hN w).symm.trans ?_
-      rw [hw]
-      -- `h1` is stated at `u.val`, the goal at `⟨u.val.proj, u.val.snd⟩`, which is `u.val`.
-      exact h1
-    have hw0 : w ∈ (ℝ ∙ u.val.snd)ᗮ :=
-      Submodule.mem_orthogonal_singleton_iff_inner_right.2 (by simpa using h3)
-    exact ⟨w, hw0, hw⟩
-  · intro hx
-    obtain ⟨w, hw, rfl⟩ : ∃ w : V u.val.proj, w ∈ (ℝ ∙ u.val.snd)ᗮ ∧ _ = x := hx
-    have h3 : mfderiv (𝓘(ℝ, EB).prod 𝓘(ℝ, F)) 𝓘(ℝ) (fun z : TotalSpace F V ↦ ‖z.snd‖ ^ 2) u.val
-        (mfderiv 𝓘(ℝ, V u.val.proj) (𝓘(ℝ, EB).prod 𝓘(ℝ, F))
-          (TotalSpace.mk u.val.proj : V u.val.proj → TotalSpace F V) u.val.snd w) = 0 := by
-      refine (hN w).trans ?_
-      simp only [Submodule.mem_orthogonal_singleton_iff_inner_right.1 hw, mul_zero]
-      -- The two sides are `0` in `ℝ` and in its tangent space at a point, which is `ℝ`.
-      rfl
-    obtain ⟨v, hv⟩ := (range_mfderiv_val u).ge (LinearMap.mem_ker.2 h3)
-    refine ⟨v, LinearMap.mem_ker.2 ?_, hv⟩
-    rw [ContinuousLinearMap.coe_coe] at hv
-    rw [ContinuousLinearMap.coe_coe, mfderiv_proj_apply, hv]
-    exact hker.ge ⟨w, rfl⟩
+  have : IsContMDiffRiemannianBundle 𝓘(ℝ, EB) 1 F V := .of_le (n := ∞) (by simp)
+  rw [ker_mfderiv_proj,
+    ← comap_mfderiv_totalSpaceMk_ker_mfderiv_norm_sq (IB := 𝓘(ℝ, EB)) (F := F) (E := V),
+    Submodule.map_comap_eq, Submodule.map_comap_eq,
+    range_mfderiv_val, ← TauCeti.Manifold.ker_mfderiv_proj_eq_range_mfderiv_totalSpaceMk,
+    inf_comm]
 
 /-- At a unit vector `u`, the vertical space of `proj`, the kernel of its derivative at `u`, is
 isomorphic to the orthogonal complement `(ℝ ∙ u.val.snd)ᗮ` in the fibre `V u.val.proj`: a
@@ -399,6 +381,7 @@ theorem mfderivProjKerEquiv_def (u : UnitVectors F V) :
 /-- The image of `mfderivProjKerEquiv u v` under the derivative of the inclusion of the fibre
 `V u.val.proj` in the total space is the image of `v` under the derivative of
 `UnitVectors.val` at `u`. -/
+@[simp]
 theorem mfderiv_totalSpaceMk_mfderivProjKerEquiv_apply (u : UnitVectors F V)
     (v : (mfderiv 𝓘(ℝ, Fin (finrank ℝ (EB × F) - 1) → ℝ) 𝓘(ℝ, EB) proj u).ker) :
     mfderiv 𝓘(ℝ, V u.val.proj) (𝓘(ℝ, EB).prod 𝓘(ℝ, F))
@@ -411,6 +394,19 @@ theorem mfderiv_totalSpaceMk_mfderivProjKerEquiv_apply (u : UnitVectors F V)
     (TauCeti.Manifold.injective_mfderiv_totalSpaceMk (IB := 𝓘(ℝ, EB)) (F := F) _ _) _ _).trans
     (Submodule.coe_equivMapOfInjective_apply _
       ((isSmoothEmbedding_val (EB := EB)).isImmersion.mfderiv_injective (by simp) u) _ v)
+
+/-- The image of `(mfderivProjKerEquiv u).symm w` under the derivative of `UnitVectors.val` at
+`u` is the image of `w` under the derivative of the inclusion of the fibre `V u.val.proj` in the
+total space. -/
+@[simp]
+theorem mfderiv_val_mfderivProjKerEquiv_symm_apply (u : UnitVectors F V)
+    (w : ((ℝ ∙ u.val.snd)ᗮ : Submodule ℝ (V u.val.proj))) :
+    mfderiv 𝓘(ℝ, Fin (finrank ℝ (EB × F) - 1) → ℝ) (𝓘(ℝ, EB).prod 𝓘(ℝ, F))
+        (fun p : UnitVectors F V ↦ p.val) u ((mfderivProjKerEquiv u).symm w).val =
+      mfderiv 𝓘(ℝ, V u.val.proj) (𝓘(ℝ, EB).prod 𝓘(ℝ, F))
+        (TotalSpace.mk u.val.proj : V u.val.proj → TotalSpace F V) u.val.snd
+        (w : V u.val.proj) := by
+  rw [← mfderiv_totalSpaceMk_mfderivProjKerEquiv_apply, ContinuousLinearEquiv.apply_symm_apply]
 
 end UnitVectors
 

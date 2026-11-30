@@ -5,6 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
+public import Mathlib.Analysis.InnerProductSpace.Orthogonal
 public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 public import Mathlib.Geometry.Manifold.ContMDiffMap
 public import Mathlib.Geometry.Manifold.VectorBundle.Riemannian
@@ -46,7 +47,9 @@ the points where `t` does not vanish form an open set `Bundle.nonzeroOpens ht`, 
 
 For a `C¹` metric, at a point `⟨b, y⟩` of the total space, the derivative of the squared fibre
 norm sends the image of a fibre vector `w` under the derivative of the inclusion of the fibre
-`E b` to `2 ⟪y, w⟫` (`Bundle.mfderiv_norm_sq_mfderiv_totalSpaceMk_apply`).
+`E b` to `2 ⟪y, w⟫` (`Bundle.mfderiv_norm_sq_mfderiv_totalSpaceMk_apply`). So the fibre vectors
+that it sends into the kernel of that derivative form `(ℝ ∙ y)ᗮ`
+(`Bundle.comap_mfderiv_totalSpaceMk_ker_mfderiv_norm_sq`).
 -/
 
 public section
@@ -194,6 +197,22 @@ theorem Bundle.mfderiv_norm_sq_mfderiv_totalSpaceMk_apply (b : B) (y w : E b) :
   rw [hcomp, (hasStrictFDerivAt_norm_sq y).hasFDerivAt.hasMFDerivAt.mfderiv] at h
   have hval : (2 • innerSL ℝ y : E b →L[ℝ] ℝ) w = 2 * ⟪y, w⟫_ℝ := by simp
   exact h.symm.trans hval
+
+/-- In a Riemannian bundle with a `C¹` metric, the fibre vectors `w` over `b` whose image under
+the derivative of the inclusion of the fibre lies in the kernel of the derivative of the squared
+fibre norm at `⟨b, y⟩` are those of the orthogonal complement `(ℝ ∙ y)ᗮ`. -/
+theorem Bundle.comap_mfderiv_totalSpaceMk_ker_mfderiv_norm_sq (b : B) (y : E b) :
+    (mfderiv (IB.prod 𝓘(ℝ, F)) 𝓘(ℝ) (fun z : TotalSpace F E ↦ ‖z.snd‖ ^ 2) ⟨b, y⟩).ker.comap
+        (mfderiv 𝓘(ℝ, E b) (IB.prod 𝓘(ℝ, F))
+          (TotalSpace.mk b : E b → TotalSpace F E) y).toLinearMap =
+      ((ℝ ∙ y)ᗮ : Submodule ℝ (E b)) := by
+  -- The tangent space of `E b` at `y` is `E b`; the ascription pairs `w` with `y`.
+  refine Submodule.ext fun w : E b ↦ ?_
+  exact Submodule.mem_comap.trans <| LinearMap.mem_ker.trans <|
+    (Iff.of_eq (congrArg (fun r : ℝ ↦ r = 0)
+      (mfderiv_norm_sq_mfderiv_totalSpaceMk_apply b y w))).trans <|
+      (mul_eq_zero.trans (or_iff_right two_ne_zero)).trans
+        Submodule.mem_orthogonal_singleton_iff_inner_right.symm
 
 end MDifferentiable
 
