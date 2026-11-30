@@ -454,6 +454,14 @@ theorem isCompact_chart_symm_image {k : ℕ} (hk : k₀ ≤ k) (x : M) {K : Set 
   hK.image_of_continuousOn ((D.chart k x).toOpenPartialHomeomorph.continuousOn_symm.mono
     (hKB.trans (D.ball_subset_target hk x)))
 
+/-- In a Hausdorff `M`, for `r < ρ₀ * √k`, the inverse of the chart centred at `x` sends the
+closed ball of radius `r` to a closed subset of `M`. -/
+theorem isClosed_chart_symm_image_closedBall [T2Space M] {k : ℕ} (hk : k₀ ≤ k) (x : M)
+    {r : ℝ} (hr : r < ρ₀ * √k) :
+    IsClosed ((D.chart k x).symm '' closedBall (0 : StdSpace ι) r) :=
+  (D.isCompact_chart_symm_image hk x (isCompact_closedBall 0 r)
+    (closedBall_subset_ball hr)).isClosed
+
 /-- At a point `y` whose image `z` under the chart `D.chart k x` lies in the ball of radius
 `ρ₀ * √k`, the quadratic form `2π k σ(v, J v)` of a tangent vector `v` at `y` differs from
 `‖u‖ ^ 2`, for `u` the image of `v` under the derivative of the chart, by at most

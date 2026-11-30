@@ -20,7 +20,8 @@ statements that make this precise.
 
 Let `t i`, for `i` in a finite set `S`, be sections, each vanishing off the image
 `(D.chart k (x i)).symm '' ball 0 r`, and let `K i = (D.chart k (x i)).symm '' closedBall 0 r`.
-For `k₀ ≤ k` and `r < ρ₀ * √k`, each `K i` is compact, so closed in a Hausdorff `M`. Then:
+For `k₀ ≤ k` and `r < ρ₀ * √k`, each `K i` is closed in a Hausdorff `M`
+(`SymplecticGeometry.RescaledUnitaryCharts.isClosed_chart_symm_image_closedBall`). Then:
 
 * near a point outside every `K j`, `j ∈ S`, the sum `∑ j ∈ S, t j` vanishes, and near a point
   outside every `K j` with `j ≠ i`, it is `t i`
@@ -75,13 +76,6 @@ section Germ
 variable [T2Space M] {κ : Type*} {S : Finset κ} {k : ℕ} {x : κ → M} {r : ℝ}
   {V : M → Type*} [∀ y, AddCommMonoid (V y)] {t : κ → Π y, V y}
 
-/-- For `k₀ ≤ k` and `r < ρ₀ * √k`, the image under `(D.chart k x).symm` of the closed ball of
-radius `r` is closed. -/
-theorem isClosed_image_chart_symm_closedBall (hk : k₀ ≤ k) (x : M) (hr : r < ρ₀ * √k) :
-    IsClosed ((D.chart k x).symm '' closedBall (0 : StdSpace ι) r) :=
-  (D.isCompact_chart_symm_image hk x (isCompact_closedBall 0 r)
-    (closedBall_subset_ball hr)).isClosed
-
 /-- **A sum of sections supported on chart balls vanishes away from them.** Let `k₀ ≤ k` and
 `r < ρ₀ * √k`, and let each `t i`, `i ∈ S`, vanish off the image under `(D.chart k (x i)).symm`
 of the ball of radius `r`. Near a point `y` that lies in none of the images of the closed balls
@@ -92,7 +86,7 @@ theorem eventually_sum_apply_eq_zero (hk : k₀ ≤ k) (hr : r < ρ₀ * √k)
     ∀ᶠ y' in 𝓝 y, (∑ i ∈ S, t i) y' = 0 := by
   have hS : ∀ᶠ y' in 𝓝 y, ∀ i ∈ S, y' ∉ (D.chart k (x i)).symm '' closedBall 0 r :=
     (Filter.eventually_all_finset S).2 fun i hi ↦
-      (D.isClosed_image_chart_symm_closedBall hk (x i) hr).isOpen_compl.mem_nhds (hy i hi)
+      (D.isClosed_chart_symm_image_closedBall hk (x i) hr).isOpen_compl.mem_nhds (hy i hi)
   filter_upwards [hS] with y' hy'
   rw [Finset.sum_apply]
   exact Finset.sum_eq_zero fun i hi ↦ ht i hi y' fun h ↦
