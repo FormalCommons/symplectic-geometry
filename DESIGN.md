@@ -3523,8 +3523,7 @@ Differential topology and complex analysis only; it waits for no part of
   trivialization over the 1-skeleton is in `OneSkeleton.lean`.
 - **Builds on:** *Coupling forms*, *Flux homomorphism*, *Symplectic
   fibrations*, *Parallel transport*, *Compatible symplectic forms* (only
-  `Thurston.lean`); Tau Ceti (singular homology; smooth triangulations,
-  `Geometry/Manifold/SmoothTriangulation/`, only in `OneSkeleton.lean`).
+  `Thurston.lean`); Tau Ceti (singular homology).
 - **Milestones:** *Characterization of Hamiltonian fibrations*, in the
   corrected form with the torsion condition, as the page states it.
 - **The design file decides:** the meaning of a symplectic trivialization
