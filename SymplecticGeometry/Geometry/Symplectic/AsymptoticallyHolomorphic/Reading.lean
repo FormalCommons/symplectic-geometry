@@ -187,6 +187,12 @@ theorem norm_reading (k : ℕ) (x : M) (s : Π y, PowerBundle P k y) (z : StdSpa
     ‖D.reading k x s z‖ = ‖s ((D.chart k x).symm z)‖ := by
   rw [reading_def, LinearIsometryEquiv.norm_map, LinearIsometryEquiv.norm_map]
 
+/-- The reading of `s` vanishes at `z` exactly where `s` vanishes at `(D.chart k x).symm z`. -/
+@[simp]
+theorem reading_eq_zero_iff (k : ℕ) (x : M) (s : Π y, PowerBundle P k y) (z : StdSpace ι) :
+    D.reading k x s z = 0 ↔ s ((D.chart k x).symm z) = 0 := by
+  rw [← norm_eq_zero, norm_reading, norm_eq_zero]
+
 /-- At the centre `0`, the reading has the norm of the section at `x`. -/
 theorem norm_reading_apply_zero {k : ℕ} (hk : k₀ ≤ k) (x : M) (s : Π y, PowerBundle P k y) :
     ‖D.reading k x s 0‖ = ‖s x‖ :=

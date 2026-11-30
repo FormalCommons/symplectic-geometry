@@ -9,6 +9,7 @@ public import SymplecticGeometry.Geometry.Symplectic.Lefschetz.Transversality.De
 public import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.QuadraticPeakSection
 public import SymplecticGeometry.Geometry.Symplectic.Lefschetz.Transversality.Pair.Basic
 import SymplecticGeometry.Analysis.Normed.Group.Prod
+import SymplecticGeometry.Combinatorics.ColoringInduction
 import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.GlobalTransversality
 import SymplecticGeometry.Geometry.Symplectic.Lefschetz.Transversality.Derivative.LocalCorrection
 import SymplecticGeometry.Geometry.Symplectic.Lefschetz.Transversality.Pair.Existence

@@ -867,10 +867,10 @@ what issue 8 uses.
 is `[⟪e, (s y).1⟫ : ⟪e, (s y).2⟫]` for `e` the first nonzero component of
 `s y`, and `[1:0]` where `s y = 0`; the fibres are complex lines, so any
 nonzero `e` of the fibre gives the same point. API: `pencilMap_def`;
-`pencilMap_eq_mk_inner` (any nonzero `e`); `pencilMap_mem_affineOpen` and
+`pencilMap_eq_mk_inner` (any `e` with coordinates not both `0`); `pencilMap_mem_affineOpen` and
 `affineChart_pencilMap` (where `(s y).1 ≠ 0`, `affineChart 0` of it is
 `pencilQuotient k s y`), and the same for `affineChart 1` and the swap;
-`pencilMap_chart_symm` (at `z` of the ball of radius `ρ₀ * √k` where the
+`pencilMap_chart_symm` (at any `z` where the
 readings do not both vanish, it is `mk` of the two readings at `z`: the frame
 cancels, by `apply_chart_symm_eq_mk`); `pencilMap_eq_mk_iff` (for `s y ≠ 0`,
 `pencilMap k s y = mk ℂ ![α, β] _ ↔ β • (s y).1 - α • (s y).2 = 0`, the zero
@@ -894,8 +894,9 @@ readings are smooth at the centres). Off the zeros, read in the affine chart:
   makes the two private steps it uses, `powerConnection_snd_eq` and
   `one_le_norm_delFunction_mul`, public lemmas of that file, and reproves
   `IsUniformlyTransversePair.eventually_norm_zeroOnePart_lt_norm_oneZeroPart`
-  from it. It holds with a bound `η / 3` instead of `O(k ^ (-1/2))`, which is
-  what makes it apply to the changed pair near the base points.
+  from its form with a factor `κ` on `‖∂f y‖`. It holds with a bound `η / 3`
+  instead of `O(k ^ (-1/2))`, which is what makes it apply to the changed
+  pair near the base points.
 
 **Cut-offs in a chart** (7b, `Perturbation/Cutoff.lean`).
 `chartCutoff r : StdSpace ι → ℝ` is `z ↦ peakCutoff (2 * ‖z‖ / r)`: smooth
