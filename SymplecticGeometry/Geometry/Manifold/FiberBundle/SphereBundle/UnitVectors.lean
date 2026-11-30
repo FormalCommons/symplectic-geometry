@@ -105,7 +105,7 @@ has structure group the stabilizer of `OnePoint.fubiniStudyForm`
 are on the charts `trivializationAt`, so that the atlas applies to any bundle whose charts are
 isometric rotations, such as a bundle built from a cocycle of rotations and its pull-backs.
 Where the linear coordinate changes of `V` are locally constant, so are those of the atlas
-(`SymplecticGeometry.Bundle.eventuallyEq_coordChange_unitVectorsAtlas`).
+(`SymplecticGeometry.Bundle.coordChangeLocallyConstant_unitVectorsAtlas`).
 
 ## Main definitions
 
@@ -140,7 +140,7 @@ Where the linear coordinate changes of `V` are locally constant, so are those of
   (`SymplecticGeometry.Bundle.hasStructureGroup_unitVectorsAtlas`).
 * `SymplecticGeometry.Bundle.hasStructureGroup_fubiniStudyForm_unitVectorsAtlas`:
   under the same condition, its coordinate changes preserve the Fubini–Study form.
-* `SymplecticGeometry.Bundle.eventuallyEq_coordChange_unitVectorsAtlas`: its coordinate changes
+* `SymplecticGeometry.Bundle.coordChangeLocallyConstant_unitVectorsAtlas`: its coordinate changes
   are locally constant where the linear ones are.
 
 ## References
@@ -764,34 +764,31 @@ theorem hasStructureGroup_fubiniStudyForm_unitVectorsAtlas
   (hasStructureGroup_rotationSubgroup_unitVectorsAtlas V hV hdet).mono
     rotationSubgroup_le_diffeomorphStabilizer_fubiniStudyForm
 
-variable {V} in
-/-- If the trivializations `trivializationAt ℝ³ V b` and `trivializationAt ℝ³ V b'` are
-isometries on the fibres and their linear coordinate change is, near a point `x` of both base
-sets, equal to its value at `x`, then so is the coordinate change of their charts in
-`unitVectorsAtlas V`, as a map of the Riemann sphere. -/
-theorem eventuallyEq_coordChange_unitVectorsAtlas {b b' x : B}
-    (he : ∀ p : TotalSpace (EuclideanSpace ℝ (Fin 3)) V,
+/-- If the trivializations `trivializationAt ℝ³ V b` are isometries on the fibres and their
+linear coordinate changes are locally constant in the base point, then so are the coordinate
+changes of `unitVectorsAtlas V`, as maps of the Riemann sphere. -/
+theorem coordChangeLocallyConstant_unitVectorsAtlas
+    (hV : ∀ b, ∀ p : TotalSpace (EuclideanSpace ℝ (Fin 3)) V,
       p.proj ∈ (trivializationAt (EuclideanSpace ℝ (Fin 3)) V b).baseSet →
         ‖(trivializationAt (EuclideanSpace ℝ (Fin 3)) V b p).2‖ = ‖p.snd‖)
-    (he' : ∀ p : TotalSpace (EuclideanSpace ℝ (Fin 3)) V,
-      p.proj ∈ (trivializationAt (EuclideanSpace ℝ (Fin 3)) V b').baseSet →
-        ‖(trivializationAt (EuclideanSpace ℝ (Fin 3)) V b' p).2‖ = ‖p.snd‖)
-    (hx : x ∈ (trivializationAt (EuclideanSpace ℝ (Fin 3)) V b).baseSet)
-    (hx' : x ∈ (trivializationAt (EuclideanSpace ℝ (Fin 3)) V b').baseSet)
-    (hL : (fun y ↦ (trivializationAt (EuclideanSpace ℝ (Fin 3)) V b).coordChangeL ℝ
-        (trivializationAt (EuclideanSpace ℝ (Fin 3)) V b') y) =ᶠ[𝓝 x]
-      fun _ ↦ (trivializationAt (EuclideanSpace ℝ (Fin 3)) V b).coordChangeL ℝ
-        (trivializationAt (EuclideanSpace ℝ (Fin 3)) V b') x) :
-    (fun y ↦ ((unitVectorsAtlas V).trivAt b).coordChange ((unitVectorsAtlas V).trivAt b') y)
-      =ᶠ[𝓝 x]
-        fun _ ↦ ((unitVectorsAtlas V).trivAt b).coordChange ((unitVectorsAtlas V).trivAt b') x := by
-  filter_upwards [hL, (trivializationAt (EuclideanSpace ℝ (Fin 3)) V b).open_baseSet.mem_nhds hx,
+    (hL : ∀ b b' x, x ∈ (trivializationAt (EuclideanSpace ℝ (Fin 3)) V b).baseSet →
+      x ∈ (trivializationAt (EuclideanSpace ℝ (Fin 3)) V b').baseSet →
+        (fun y ↦ (trivializationAt (EuclideanSpace ℝ (Fin 3)) V b).coordChangeL ℝ
+          (trivializationAt (EuclideanSpace ℝ (Fin 3)) V b') y) =ᶠ[𝓝 x]
+        fun _ ↦ (trivializationAt (EuclideanSpace ℝ (Fin 3)) V b).coordChangeL ℝ
+          (trivializationAt (EuclideanSpace ℝ (Fin 3)) V b') x) :
+    (unitVectorsAtlas V).CoordChangeLocallyConstant := by
+  rw [MapFiber.Atlas.coordChangeLocallyConstant_iff]
+  intro b b' x hx hx'
+  rw [unitVectorsAtlas_trivAt_baseSet] at hx hx'
+  filter_upwards [hL b b' x hx hx',
+    (trivializationAt (EuclideanSpace ℝ (Fin 3)) V b).open_baseSet.mem_nhds hx,
     (trivializationAt (EuclideanSpace ℝ (Fin 3)) V b').open_baseSet.mem_nhds hx']
     with y hy hyb hyb'
   refine funext fun z ↦ roundSphereDiffeomorph.injective (Subtype.ext ?_)
   rw [Diffeomorph.coe_toEquiv,
-    coe_roundSphereDiffeomorph_coordChange_unitVectorsAtlas he he' hyb hyb',
-    coe_roundSphereDiffeomorph_coordChange_unitVectorsAtlas he he' hx hx', hy]
+    coe_roundSphereDiffeomorph_coordChange_unitVectorsAtlas (hV b) (hV b') hyb hyb',
+    coe_roundSphereDiffeomorph_coordChange_unitVectorsAtlas (hV b) (hV b') hx hx', hy]
 
 end Atlas
 
