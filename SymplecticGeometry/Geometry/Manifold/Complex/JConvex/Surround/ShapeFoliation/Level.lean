@@ -811,9 +811,10 @@ theorem exists_contDiff_shapeLevel_overR_overS {ρ : ℝ → ℝ → ℝ} (hσ :
     StrictAntiOn.of_forall_deriv_neg (convex_Icc _ _) fun u hu ↦ (hρc u hu R hR).2.1
   have hinj (u : ℝ) (hu : u ∈ Icc u₀ u₂) (u' : ℝ) (hu' : u' ∈ Icc u₀ u₂) (R : ℝ) (hR : 0 ≤ R)
       (h : ρ u R ^ 2 = ρ u' R ^ 2) : u = u' := by
-    have h' := (strictAntiOn_cylinderLeaf_sq (sq_nonneg R)
-      (fun c hc R' hR' ↦ (hρc c hc R' hR').1.pos_value) hantiρ
-      (fun c hc ↦ by simpa using hρT c hc 0 le_rfl h0σ) (hantiT 0 ⟨le_rfl, hσ⟩)).injOn hu hu'
+    have h' := (strictAntiOn_cylinderLeaf_sq_of_deriv_neg
+      (fun c hc R' hR' ↦ (hρc c hc R' hR').1.pos_value) (fun c hc R' hR' ↦ (hρc c hc R' hR').2.1)
+      (fun c hc ↦ by simpa using hρT c hc 0 le_rfl h0σ)
+      (fun c hc ↦ (hTc c hc 0 ⟨le_rfl, hσ⟩).2.2.2) (sq_nonneg R)).injOn hu hu'
     rw [Real.sqrt_sq hR] at h'
     exact h' h
   -- The level function of the leaves over `s`, on a strip that reaches past the axis.
