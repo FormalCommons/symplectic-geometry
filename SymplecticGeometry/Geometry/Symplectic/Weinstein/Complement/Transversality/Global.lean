@@ -8,7 +8,6 @@ module
 public import SymplecticGeometry.Geometry.Symplectic.Weinstein.Complement.Transversality.Basic
 public import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.QuadraticPeakSection
 import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.GlobalTransversality
-import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.SeparatedNet
 import SymplecticGeometry.Geometry.Symplectic.Weinstein.Complement.Transversality.LocalCorrection
 
 /-!
@@ -49,9 +48,10 @@ transversality quantity of `∂ s` are bounded by
 
 The proof of Lemma 14 adapts that of
 `SymplecticGeometry.RescaledUnitaryCharts.exists_isUniformlyTransverse`, starting from `s₀`
-instead of `0`: the net of `exists_separated_chart_cover_coloring`, now with cover radius `r₁`,
-its colouring, the constants of `exists_coloring_iteration_constants` and the iteration
-`exists_forall_le_sum_of_coloring`. The coefficients at the centres of colour `j` have norm at
+instead of `0`: the colouring step `exists_eventually_forall_le_of_coloring`, now with cover
+radius `r₁`, the constants of `exists_coloring_iteration_constants` and the iteration
+`exists_forall_le_sum_of_coloring`. The colouring step also passes on the bound on the `1`-jet
+of the correction. The coefficients at the centres of colour `j` have norm at
 most `δ j`, so the `1`-jet of `s₁ - s₀` is at most `∑ j, C * δ j ≤ b 0 ≤ η₀ / 2`, and the bound
 along the path follows from
 `SymplecticGeometry.RescaledUnitaryCharts.abs_transversalityQuantity_add_sub_le_jetNorm`.
@@ -278,7 +278,7 @@ theorem IsUniformlyTransverse.exists_isUniformlyTransverseDel [CompactSpace M] [
   classical
   set m := Module.finrank ℝ (StdSpace ι)
   obtain ⟨r₁, hr₁, -, Hcorr⟩ := D.exists_correction_del_of_separated hg hJ hα hρ₀
-  obtain ⟨r₀, -, C₀, hnet⟩ := D.exists_separated_chart_cover_coloring hg hρ₀ hr₁
+  obtain ⟨C₀, hcol⟩ := D.exists_eventually_forall_le_of_coloring hg hρ₀ hr₁
   obtain ⟨hs₀sm, hs₀B⟩ := (D.isAsymptoticallyHolomorphic_def _).1 hs₀
   obtain ⟨B₀, hB₀⟩ := hs₀B 3
   obtain ⟨B₁, hB₁⟩ := D.exists_jetNorm_sum_quadraticPeakSection_le_of_subset hg hJ hα hρ₀ C₀ m 3
@@ -292,40 +292,34 @@ theorem IsUniformlyTransverse.exists_isUniformlyTransverseDel [CompactSpace M] [
     linarith [hold j]
   -- For each large `k`: centres, and coefficients that make `∂ s₁` transverse and keep the
   -- `1`-jet of `s₁ - s₀` at most `η₀ / 2`.
-  have hstep : ∀ᶠ k in Filter.atTop, ∃ S : Finset M,
-      (∀ (y : M) (ρ : ℝ), 0 ≤ ρ →
-        ((S.filter fun x ↦ rescaledDist I k x y ≤ ρ).card : ℝ) ≤ C₀ * (1 + ρ) ^ m) ∧
-      ∃ w : M → EuclideanSpace ℂ (ι ⊕ Sym2 ι), (∀ x ∈ S, ‖w x‖ ≤ 1) ∧
-        (∀ y, b N₀ ≤ D.delTransversalityQuantity k
-          (s₀ k - ∑ x ∈ S, D.quadraticPeakSection k x (w x)) y) ∧
-        ∀ y, D.jetNorm k 1 (∑ x ∈ S, D.quadraticPeakSection k x (w x)) y ≤ η₀ / 2 := by
-    filter_upwards [Filter.eventually_all.2 fun j : Fin N₀ ↦
-      H (δ j) (hδ j).1 ((hδ j).2.1.trans_le (min_le_left _ _)), hB₀,
-      hB₁, Hsum, hs₀sm, D.eventually_contDiffAt_reading_and_dbarReading_sum_quadraticPeakSection
-      hρ₀, Filter.eventually_ge_atTop (max k₀ 1)] with k hHk hB₀k hB₁k hsumk hs₀k hsmk hk
-    obtain ⟨S, -, hcover, hcount, hcol⟩ := hnet hk
-    obtain ⟨N, hN, col, hc⟩ := hcol hR
-    have hNN₀ : N ≤ N₀ := by exact_mod_cast hN.trans (Nat.le_ceil _)
-    obtain ⟨w, hw, hlow⟩ := D.exists_forall_le_delTransversalityQuantity_of_coloring col
-      (s₀ := s₀ k) (fun j ↦ ⟨(hδ j).1, (hδ j).2.2⟩)
-      (fun j ↦ by linarith [hold' j C₁ (le_max_left _ _)])
-      (fun j hj ↦ hnew j (Nat.lt_ceil.1 (hj.trans_le hNN₀))) hc
-      (fun U hUS w hw y ↦ by
-        have hneg := D.contDiffAt_reading_and_dbarReading_neg (hsmk U w y)
-        have hadd := D.contDiffAt_reading_and_dbarReading_add (hs₀k y) hneg
-        have hU := hB₁k S hcount U hUS w hw y
-        rw [sub_eq_add_neg]
-        refine ⟨⟨hadd.1.of_le (by simp), hadd.2.of_le (by simp)⟩,
-          D.jetNorm_and_dbarJetNorm_add_le_add (hs₀k y) hneg
-            ⟨(hB₀k y).1, (D.dbarJetNorm_mono k _ y (by norm_num : 2 ≤ 3)).trans (hB₀k y).2⟩ ?_⟩
-        rw [jetNorm_neg, dbarJetNorm_neg]
-        exact ⟨hU.1, (D.dbarJetNorm_mono k _ y (by norm_num : 2 ≤ 3)).trans hU.2⟩)
-      (fun j hj T hT hsep ↦ hHk ⟨j, hj.trans_le hNN₀⟩ T R (by linarith)
-        (fun y ↦ card_filter_rescaledDist_le_of_subset hT (hcount y)) hsep)
-    refine ⟨S, hcount, w, fun x hx ↦ (hw x hx).trans (hδ _).2.2, fun y ↦ ?_, fun y ↦ ?_⟩
-    · obtain ⟨x, hx, z, hz, rfl⟩ := hcover y
-      exact (hbanti hNN₀).trans (hlow x hx z hz)
-    · -- Split the sum by colours; colour `j` has coefficients of norm at most `δ j`.
+  have hstep := hcol _ (fun k S w ↦ (∀ x ∈ S, ‖w x‖ ≤ 1) ∧
+      ∀ y, D.jetNorm k 1 (∑ x ∈ S, D.quadraticPeakSection k x (w x)) y ≤ η₀ / 2)
+    (fun k S w y ↦ D.delTransversalityQuantity k
+      (s₀ k - ∑ x ∈ S, D.quadraticPeakSection k x (w x)) y) hR hbanti
+    (fun j _ ↦ (H (δ j) (hδ j).1 ((hδ j).2.1.trans_le (min_le_left _ _))).mono
+      fun k h T hT ↦ h T R (by linarith) hT)
+    (by
+      filter_upwards [hB₀, hB₁, Hsum, hs₀sm,
+        D.eventually_contDiffAt_reading_and_dbarReading_sum_quadraticPeakSection hρ₀]
+        with k hB₀k hB₁k hsumk hs₀k hsmk S hcount N hN col hc hcorr
+      obtain ⟨w, hw, hlow⟩ := D.exists_forall_le_delTransversalityQuantity_of_coloring col
+        (s₀ := s₀ k) (fun j ↦ ⟨(hδ j).1, (hδ j).2.2⟩)
+        (fun j ↦ by linarith [hold' j C₁ (le_max_left _ _)])
+        (fun j hj ↦ hnew j (Nat.lt_ceil.1 (hj.trans_le hN))) hc
+        (fun U hUS w hw y ↦ by
+          have hneg := D.contDiffAt_reading_and_dbarReading_neg (hsmk U w y)
+          have hadd := D.contDiffAt_reading_and_dbarReading_add (hs₀k y) hneg
+          have hU := hB₁k S hcount U hUS w hw y
+          rw [sub_eq_add_neg]
+          refine ⟨⟨hadd.1.of_le (by simp), hadd.2.of_le (by simp)⟩,
+            D.jetNorm_and_dbarJetNorm_add_le_add (hs₀k y) hneg
+              ⟨(hB₀k y).1, (D.dbarJetNorm_mono k _ y (by norm_num : 2 ≤ 3)).trans (hB₀k y).2⟩
+              ?_⟩
+          rw [jetNorm_neg, dbarJetNorm_neg]
+          exact ⟨hU.1, (D.dbarJetNorm_mono k _ y (by norm_num : 2 ≤ 3)).trans hU.2⟩)
+        hcorr
+      refine ⟨w, ⟨fun x hx ↦ (hw x hx).trans (hδ _).2.2, fun y ↦ ?_⟩, hlow⟩
+      -- Split the sum by colours; colour `j` has coefficients of norm at most `δ j`.
       rw [← Finset.sum_fiberwise_of_maps_to (g := fun x ↦ (col x : ℕ)) (t := Finset.range N)
         fun x _ ↦ Finset.mem_range.2 (col x).isLt]
       calc _ ≤ ∑ j ∈ Finset.range N, D.jetNorm k 1
@@ -339,17 +333,17 @@ theorem IsUniformlyTransverse.exists_isUniformlyTransverseDel [CompactSpace M] [
           obtain ⟨hxS, hxj⟩ := Finset.mem_filter.1 hx
           simpa only [hxj] using hw x hxS
         _ = b 0 - b N := Finset.sum_range_sub' b N
-        _ ≤ η₀ / 2 := by linarith [hb N, min_le_right δ₀ η₀]
+        _ ≤ η₀ / 2 := by linarith [hb N, min_le_right δ₀ η₀])
   -- Choose the centres and the coefficients for each `k`.
   obtain ⟨S, hSw⟩ := hstep.choice
   obtain ⟨w, hw⟩ := (hSw.mono fun _ h ↦ h.2).choice
   have hsum := D.isAsymptoticallyHolomorphic_sum_quadraticPeakSection hg hJ hα hρ₀ S w
-    zero_le_one (hSw.mono fun _ h ↦ h.1) (hw.mono fun _ h ↦ h.1)
+    zero_le_one (hSw.mono fun _ h ↦ h.1) (hw.mono fun _ h ↦ h.1.1)
   refine ⟨fun k ↦ s₀ k - ∑ x ∈ S k, D.quadraticPeakSection k x (w k x), ?_,
-    ⟨b N₀, hb _, (D.isUniformlyTransverseDel_def).2 (hw.mono fun _ h ↦ h.2.1)⟩, ?_⟩
+    ⟨b N₀, hb _, (D.isUniformlyTransverseDel_def).2 (hw.mono fun _ h ↦ h.2)⟩, ?_⟩
   · simpa only [sub_eq_add_neg] using
       IsAsymptoticallyHolomorphic.add D hs₀ (IsAsymptoticallyHolomorphic.neg D hsum)
-  · filter_upwards [isUniformlyTransverse_def.1 ht₀, hw, 
+  · filter_upwards [isUniformlyTransverse_def.1 ht₀, hw,
       ((D.isAsymptoticallyHolomorphic_def _).1 hsum).1, hs₀sm,
       Filter.eventually_ge_atTop k₀, Filter.eventually_ne_atTop 0]
       with k hk hwk hsmk hs₀k hk₀ hk0 t ht x
@@ -361,7 +355,7 @@ theorem IsUniformlyTransverse.exists_isUniformlyTransverseDel [CompactSpace M] [
           exact (((hsmk x).1.differentiableAt (by simp)).neg).const_smul _)
     rw [jetNorm_smul, jetNorm_neg, Complex.norm_real, Real.norm_of_nonneg ht.1] at h
     have : t * D.jetNorm k 1 (∑ x ∈ S k, D.quadraticPeakSection k x (w k x)) x ≤ η₀ / 2 :=
-      (mul_le_of_le_one_left (D.jetNorm_nonneg _ _ _ _) ht.2).trans (hwk.2.2 x)
+      (mul_le_of_le_one_left (D.jetNorm_nonneg _ _ _ _) ht.2).trans (hwk.1.2 x)
     linarith [(abs_le.1 h).1, hk x]
 
 end SymplecticGeometry

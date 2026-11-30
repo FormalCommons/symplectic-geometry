@@ -848,6 +848,21 @@ theorem quotientDelCutQuantity_def [DecidableEq ι] (ε : ℝ) (k : ℕ)
         (D.quotientDelTransversalityQuantity k s y)) :=
   (rfl)
 
+/-- The cut-off quantity is nonnegative, for `ε ≥ 0`. -/
+theorem quotientDelCutQuantity_nonneg [DecidableEq ι] {ε : ℝ} (hε : 0 ≤ ε) (k : ℕ)
+    (s : Π y, PowerBundle P k y × PowerBundle P k y) (y : M) :
+    0 ≤ D.quotientDelCutQuantity ε k s y := by
+  rw [quotientDelCutQuantity_def]
+  exact le_min (by positivity)
+    (le_max_of_le_right (D.quotientDelTransversalityQuantity_nonneg k s y))
+
+/-- The cut-off quantity is at most `ε / 16`. -/
+theorem quotientDelCutQuantity_le [DecidableEq ι] (ε : ℝ) (k : ℕ)
+    (s : Π y, PowerBundle P k y × PowerBundle P k y) (y : M) :
+    D.quotientDelCutQuantity ε k s y ≤ ε / 16 := by
+  rw [quotientDelCutQuantity_def]
+  exact min_le_left _ _
+
 /-- Where the first component of the pair is small, `4 * ‖(s y).1‖ ≤ ε`, the cut-off quantity is
 `ε / 16`, for `ε ≥ 0`. -/
 theorem quotientDelCutQuantity_eq_of_four_mul_norm_fst_le [DecidableEq ι] {ε : ℝ} (hε : 0 ≤ ε)
@@ -903,8 +918,8 @@ theorem exists_forall_quotientDelCutQuantity_eq_of_norm_lt [DecidableEq ι] {ε 
   have hmv (f : StdSpace ι → ℂ)
       (hf : ∀ w ∈ Metric.ball (0 : StdSpace ι) (11 / 10),
         ContDiffAt ℝ 1 f w ∧ jetNormAt ℝ 1 f w ≤ B) : |‖f z‖ - ‖f 0‖| ≤ ε / 20 := by
-    refine (abs_norm_sub_norm_le _ _).trans ?_
-    have h := (convex_ball (0 : StdSpace ι) (11 / 10)).norm_image_sub_le_of_jetNormAt_le le_rfl
+    have h := Convex.abs_norm_image_sub_norm_image_le_of_jetNormAt_le
+      (convex_ball (0 : StdSpace ι) (11 / 10)) le_rfl
       (fun w hw ↦ ((hf w hw).1.differentiableAt one_ne_zero))
       (fun w hw ↦ (hf w hw).2.trans (le_max_left B 1))
       (Metric.mem_ball_self (by norm_num)) hz'
