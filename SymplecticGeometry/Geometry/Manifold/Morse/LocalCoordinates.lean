@@ -181,8 +181,7 @@ theorem IsGradientLikeAt.exists_mul_le_fderiv_comp_symm {f : M → ℝ}
     (fun u ↦ ?_) (fun v ↦ ?_) (fun v ↦ (hAg _ hzK v).1) (fun v ↦ (hAg _ hzK v).2)
     (fun u ↦ (e.fderiv_comp_symm_apply_of_mem_maximalAtlas (by simp) he hzt f u).trans
       (inner_mgradient _).symm) hH
-  · rw [mvfderiv_apply_eq_mfderiv_apply]
-    exact e.mfderiv_apply_mfderiv_symm_apply_of_mem_maximalAtlas he₁ hzt u
+  · exact e.mvfderiv_apply_mfderiv_symm_apply_of_mem_maximalAtlas he₁ hzt u
   · rw [mvfderiv_apply_eq_mfderiv_apply]
     exact e.mfderiv_symm_apply_mfderiv_apply_of_mem_maximalAtlas he₁ hzt v
 

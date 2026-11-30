@@ -11,6 +11,7 @@ public import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.R
 import Mathlib.Algebra.Order.Star.Real
 import SymplecticGeometry.Analysis.SpecialFunctions.Pow.Asymptotics
 import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.Basic
+import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.MFDeriv
 import SymplecticGeometry.Geometry.Manifold.Riemannian.Distance
 
 /-!
@@ -150,9 +151,7 @@ theorem mul_norm_mfderiv_symm_le
   set φ := D.chart k x with hφ
   have hwt : w ∈ φ.target := D.ball_subset_target_of_le hk x (by gcongr) hw
   set v := mfderiv 𝓘(ℝ, StdSpace ι) I φ.symm w u
-  have hu : mvfderiv I φ (φ.symm w) v = u := by
-    rw [mvfderiv_apply_eq_mfderiv_apply]
-    exact φ.mfderiv_apply_mfderiv_symm_apply (by simp) hwt u
+  have hu : mvfderiv I φ (φ.symm w) v = u := φ.mvfderiv_apply_mfderiv_symm_apply (by simp) hwt u
   have h := (hcmp.mem_Icc (y := φ.symm w) (φ.map_target hwt)
     (by convert hw; exact φ.right_inv hwt) v).2
   rw [← hφ, hu, ← hg, real_inner_self_eq_norm_sq] at h
