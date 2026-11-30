@@ -19,7 +19,6 @@ public import TauCeti.Geometry.Manifold.VectorBundle.Subbundle
 public import TauCeti.Topology.VectorBundle.Complex.Structure
 public import SymplecticGeometry.Geometry.Manifold.VectorBundle.ChernNumber.Basic
 public import SymplecticGeometry.Geometry.Manifold.VectorBundle.Symplectic.ComplexStructure.Basic
-import Mathlib.Geometry.Manifold.VectorBundle.Pullback
 import Mathlib.Topology.Algebra.Module.FiniteDimensionBilinear
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.Orthogonal
 import SymplecticGeometry.Topology.Covering.AssociatedBundle

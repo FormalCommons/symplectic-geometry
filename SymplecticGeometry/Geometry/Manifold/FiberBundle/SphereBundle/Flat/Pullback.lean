@@ -5,11 +5,11 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import Mathlib.Geometry.Manifold.VectorBundle.Pullback
 public import SymplecticGeometry.Geometry.Manifold.FiberBundle.SphereBundle.Flat
 public import SymplecticGeometry.Geometry.Manifold.VectorBundle.Riemannian.Pullback
 import SymplecticGeometry.Geometry.Manifold.FiberBundle.SphereBundle.Vertical
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.Orthogonal
+import SymplecticGeometry.Topology.Algebra.Module.Equiv.Submodule
 import SymplecticGeometry.Topology.VectorBundle.Pullback
 
 /-!
@@ -266,7 +266,7 @@ noncomputable def unitSectionOrthogonalEquiv (x : S) :
     ((f : S → torus) *ᵖ fun y ↦ flatUnitSOrthogonal y) x ≃L[ℝ]
       ((ℝ ∙ (flatUnitS (f x) : ((f : S → torus) *ᵖ flatVectorBundleCore.Fiber) x))ᗮ :
         Submodule ℝ (((f : S → torus) *ᵖ flatVectorBundleCore.Fiber) x)) :=
-  ContinuousLinearEquiv.refl ℝ _
+  ContinuousLinearEquiv.ofEq _ _ (flatUnitSOrthogonal_def (f x))
 
 /-- `unitSectionOrthogonalEquiv f x` does not change the underlying vector. -/
 @[simp]
@@ -274,7 +274,7 @@ theorem coe_unitSectionOrthogonalEquiv_apply (x : S)
     (w : ((f : S → torus) *ᵖ fun y ↦ flatUnitSOrthogonal y) x) :
     (unitSectionOrthogonalEquiv f x w : ((f : S → torus) *ᵖ flatVectorBundleCore.Fiber) x) =
       (w : flatUnitSOrthogonal (f x)).val :=
-  (rfl)
+  ContinuousLinearEquiv.coe_ofEq_apply _ w
 
 /-- The fibre of `f *ᵖ ŝ^⊥` over `x` is isomorphic to the vertical space of the pull-back of the
 flat sphere bundle at `f^*ŝ x`, the kernel of the derivative of its projection there: by
