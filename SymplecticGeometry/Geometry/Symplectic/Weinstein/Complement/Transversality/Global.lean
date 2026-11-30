@@ -12,14 +12,15 @@ import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.Separate
 import SymplecticGeometry.Geometry.Symplectic.Weinstein.Complement.Transversality.LocalCorrection
 
 /-!
-# Correcting one colour of a separated set for `∂ s`
+# Giroux's Lemma 14: uniform transversality of `∂ s`
 
 Let `D` be rescaled unitary charts of radius `ρ₀ > 0`, and let `M` carry the metric `σ(·, J ·)`.
-This file corrects a section `s` of `PowerBundle P k` at all centres of a finite set `T` at once,
-by quadratic peak sections at the centres of `T`, so that the transversality quantity of `∂ s`,
-`RescaledUnitaryCharts.delTransversalityQuantity`, becomes bounded below near every centre of
-`T`, up to a Gaussian error in the separation `R` of the points of `T`, while it drops by at most
-a multiple of the size of the coefficients everywhere.
+This file first corrects a section `s` of `PowerBundle P k` at all centres of a finite set `T` at
+once, by quadratic peak sections at the centres of `T`, so that the transversality quantity of
+`∂ s`, `RescaledUnitaryCharts.delTransversalityQuantity`, becomes bounded below near every centre
+of `T`, up to a Gaussian error in the separation `R` of the points of `T`, while it drops by at
+most a multiple of the size of the coefficients everywhere. Iterating this over the colours of a
+net, starting from a uniformly transverse section, gives Giroux's Lemma 14.
 
 ## Main results
 
@@ -28,9 +29,15 @@ a multiple of the size of the coefficients everywhere.
   quadratic peak sections `RescaledUnitaryCharts.quadraticPeakSection` as corrections, global
   bounds on the `3`-jet of `s` and the `2`-jet of `∂̄ s`, and the lower bound
   `δ / log (1 / δ) ^ p / 4 - C₂ * δ * exp (-c₂ * R ^ 2)` on the images of the balls of a radius
-  `r₁ ∈ (0, 1]` in the charts at the centres.
+  `r₁ ∈ (0, 1]` in the charts at the centres. The radius does not depend on the bounds, so that
+  the net may be chosen before them.
+* `SymplecticGeometry.IsUniformlyTransverse.exists_isUniformlyTransverseDel`: Giroux's Lemma 14.
+  An asymptotically holomorphic `s₀` that is uniformly transverse with constant `η₀ > 0` is
+  joined by the linear path `s₀ + t • (s₁ - s₀)`, `t ∈ [0, 1]`, along which the transversality
+  quantity stays at least `η₀ / 2` for all large `k`, to an asymptotically holomorphic `s₁` that
+  is uniformly transverse in the sense of `∂`.
 
-The proof has the steps of that of
+The proof of the first has the steps of that of
 `SymplecticGeometry.RescaledUnitaryCharts.exists_correction_of_separated`. The global bounds give
 the hypotheses of the local correction
 `SymplecticGeometry.RescaledUnitaryCharts.exists_local_correction_del` at every centre. Near a
@@ -40,9 +47,18 @@ has `2`-jet norm `O(δ)` (`exists_jetNorm_sum_quadraticPeakSection_le`). Both ef
 transversality quantity of `∂ s` are bounded by
 `SymplecticGeometry.RescaledUnitaryCharts.exists_abs_delTransversalityQuantity_add_sub_le_jetNorm`.
 
+The proof of Lemma 14 adapts that of
+`SymplecticGeometry.RescaledUnitaryCharts.exists_isUniformlyTransverse`, starting from `s₀`
+instead of `0`: the net of `exists_separated_chart_cover_coloring`, now with cover radius `r₁`,
+its colouring, the constants of `exists_coloring_iteration_constants` and the iteration
+`exists_forall_le_sum_of_coloring`. The coefficients at the centres of colour `j` have norm at
+most `δ j`, so the `1`-jet of `s₁ - s₀` is at most `∑ j, C * δ j ≤ b 0 ≤ η₀ / 2`, and the bound
+along the path follows from
+`SymplecticGeometry.RescaledUnitaryCharts.abs_transversalityQuantity_add_sub_le_jetNorm`.
+
 ## References
 
-* [E. Giroux, *Remarks on Donaldson's symplectic submanifolds*][Giroux2017], Section B
+* [E. Giroux, *Remarks on Donaldson's symplectic submanifolds*][Giroux2017], Section B, Lemma 14
 * [S. K. Donaldson, *Symplectic submanifolds and almost-complex geometry*][Donaldson1996]
 * [D. Auroux, *A remark about Donaldson's construction of symplectic submanifolds*][Auroux2002],
   proof of Proposition 2, for the argument over one colour followed here
