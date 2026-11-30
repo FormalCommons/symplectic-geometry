@@ -118,11 +118,12 @@ No statement of this part is one that the authors' errata
   *Contact geometry* compose with such a map in time, and the part adds it.
   Tau Ceti's `TauCeti.exists_contDiff_odd_truncation` is the identity on
   `[-r, r]` but does not bound its values between `r` and `R`, so the part
-  builds the map from Mathlib's `ContDiffBump` instead, as Tau Ceti's
+  builds the map from a smooth cut-off instead, as Tau Ceti's
   `TauCeti.exists_contDiff_eventuallyEq_id_forall_mem_ball` and
-  `TauCeti.exists_contDiff_cutoff_id` do. Both need `0 < r`; the first is
-  the identity only on some neighbourhood of `0`, and the second is the
-  identity on `[-r, r]` but states no bound on its values.
+  `TauCeti.exists_contDiff_cutoff_id` do with Mathlib's `ContDiffBump`.
+  Both need `0 < r`; the first is the identity only on some neighbourhood
+  of `0`, and the second is the identity on `[-r, r]` but states no bound
+  on its values.
 - **Embeddings.** Mathlib's `exists_embedding_euclidean_of_compact`
   (`Geometry/Manifold/WhitneyEmbedding.lean`): a compact Hausdorff manifold
   has a smooth closed embedding into some `EuclideanSpace ℝ (Fin N)` with
@@ -249,11 +250,11 @@ lemmas about Tau Ceti's `TauCeti.collaredSmoothTransition` are in `TauCeti`.
   (hab : a ≤ b) (hε : 0 < ε) : ∃ c : ℝ → ℝ, ContDiff ℝ ∞ c ∧
   Set.EqOn c id (Set.Icc a b) ∧ (∀ t, c t ∈ Set.Ioo (a - ε) (b + ε)) ∧
   ∀ t ∉ Set.Ioo (a - ε) (b + ε), c t = (a + b) / 2`. Proof:
-  let $m=(a+b)/2$, let $f$ be a `ContDiffBump m` with radii
-  $(b-a)/2+\varepsilon/2$ and $(b-a)/2+\varepsilon$, and set
-  $c(t)=m+f(t)(t-m)$. Then $f=1$ on $[a,b]$
-  (`ContDiffBump.one_of_mem_closedBall`). Since $0\le f\le1$ and $f$
-  vanishes off the open ball (`ContDiffBump.support_eq`),
+  let $m=(a+b)/2$, let $f$ be the cut-off of
+  `SymplecticGeometry.exists_contDiff_cutoff_cthickening` for
+  $[a,b]=\bar B(m,(b-a)/2)$ and $\delta=\varepsilon/4$, and set
+  $c(t)=m+f(t)(t-m)$. Then $f=1$ on $[a,b]$. Since $0\le f\le1$ and $f$
+  vanishes off $\bar B(m,(b-a)/2+3\varepsilon/4)$ (`cthickening_closedBall`),
   $|c(t)-m|<(b-a)/2+\varepsilon$, and $c=m$ off that ball. The case $a=b$
   is included. The statement
   does not mention `Real.smoothTransition`. It sits in this file because Tau
