@@ -6,7 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Symplectic.Lefschetz.Perturbation.BallBoundary
-public import SymplecticGeometry.Geometry.Symplectic.Lefschetz.Perturbation.RegularPoint
+import SymplecticGeometry.Geometry.Symplectic.Lefschetz.Perturbation.RegularPoint
 import SymplecticGeometry.Analysis.Normed.Group.Prod
 import SymplecticGeometry.Analysis.SpecialFunctions.Pow.Asymptotics
 import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.ChartChange
@@ -148,9 +148,8 @@ theorem norm_dbarFunction_lt_norm_delFunction_of_mem_criticalSphere :
     (D.contDiffAt_reading_criticalPointCorrection_of_mem_ball (m := ⊤) hk y hr hrk hzk c
       (fun v hv ↦ (hsm v hv).1) (fun v hv ↦ (hsm v hv).2.1)
       (fun v hv ↦ (hsm v hv).2.2)).differentiableAt (by simp)
-  have h₁' : DifferentiableAt ℝ (D.reading k y fun x ↦ (s k x).2 - u x) z := by
-    rw [show (fun x ↦ (s k x).2 - u x) = (fun x ↦ (s k x).2) - u from rfl, reading_sub]
-    exact h₁.sub hu
+  have h₁' : DifferentiableAt ℝ (D.reading k y fun x ↦ (s k x).2 - u x) z :=
+    (D.reading_sub k y (fun x ↦ (s k x).2) u) ▸ h₁.sub hu
   have hu0 : ∀ x ∉ (D.chart k y).symm '' ball 0 r, u x = 0 :=
     fun x hx ↦ D.criticalPointCorrection_apply_eq_zero hr c (s k) hx
   have hagree : ∀ x ∉ (D.chart k y).symm '' ball 0 r, ((s k x).1, (s k x).2 - u x) = s k x :=
