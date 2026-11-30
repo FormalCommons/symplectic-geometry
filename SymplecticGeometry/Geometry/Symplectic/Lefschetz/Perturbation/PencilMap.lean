@@ -11,6 +11,8 @@ import SymplecticGeometry.Analysis.InnerProductSpace.Basic
 import SymplecticGeometry.Geometry.Manifold.Projectivization.Action
 import TauCeti.LinearAlgebra.Projectivization.Basic
 import TauCeti.Geometry.Manifold.LocalDiffeomorph.Composition
+import SymplecticGeometry.Geometry.Manifold.VectorBundle.CauchyRiemann.OneZeroPart
+import SymplecticGeometry.LinearAlgebra.Complex.DominantLinearPart.Symplectic
 
 /-!
 # The pencil map of a pair of sections
@@ -52,6 +54,22 @@ scalar.
   homogeneous coordinates, so this follows from
   `Projectivization.contMDiffAt_of_eventually_eq_mk_restrictScalars`, through the chart, which
   is a local diffeomorphism (Tau Ceti's `IsLocalDiffeomorphAt.contMDiffAt_comp_iff`).
+* `SymplecticGeometry.mvfderiv_pencilQuotient_eq_comp` and
+  `SymplecticGeometry.mvfderiv_pencilQuotient_swap_eq_comp`: where the pencil map is
+  differentiable and the first (second) component of the pair does not vanish, the derivative of
+  the pencil quotient (of the swapped pair) is the differential of the pencil map followed by the
+  injective differential of the affine chart `affineChart 0` (`affineChart 1`) and the coordinate
+  of `Fin 1 → ℂ`.
+* `SymplecticGeometry.isRegularPoint_pencilMap_of_norm_dbarFunction_lt` and
+  `SymplecticGeometry.isNondegenerate_ker_pencilMap_of_norm_dbarFunction_lt`: at such a point,
+  if `‖∂̄f y‖ < ‖∂f y‖` for the pencil quotient `f`, the pencil map is regular at `y`, and, for
+  `σ` compatible with `J` and the metric `σ(·, J ·)` on `T_y M`, `σ` is nondegenerate on the
+  kernel of its differential; the `_swap_lt` forms are the same for the swapped pair, where the
+  second component does not vanish. By the first item, the surjectivity and the kernel are those
+  of the derivative of `f`, to which the linear-algebra statements
+  `TauCeti.AlmostComplexStructure.surjective_of_norm_complexAntilinearPart_lt` and
+  `TauCeti.SymplecticForm.isSymplectic_ker_of_norm_complexAntilinearPart_lt` apply, as in
+  `SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.ZeroSet`.
 
 ## References
 
@@ -250,6 +268,232 @@ theorem contMDiffOn_pencilMap {n : ℕ∞} {k : ℕ} (hk : k₀ ≤ k)
   (D.contMDiffAt_pencilMap hk (h₀ y) (h₁ y) hy).contMDiffWithinAt
 
 end RescaledUnitaryCharts
+
+section Regular
+
+open scoped InnerProductSpace
+
+variable {E H M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [TopologicalSpace H]
+  {I : ModelWithCorners ℝ E H} [TopologicalSpace M] [ChartedSpace H M]
+  {P : M → Type*} [TopologicalSpace (TotalSpace Circle P)] [∀ y, TopologicalSpace (P y)]
+  [FiberBundle Circle P] [∀ y, MulAction Circleᵐᵒᵖ (P y)] [PrincipalBundle Circle P]
+  {k : ℤ} {s : Π y, PowerBundle P k y × PowerBundle P k y} {y : M}
+
+/-- Where the pencil map lies in the affine open `affineOpen 0`, its affine coordinate is the
+pencil quotient: either the first component of the pair does not vanish
+(`SymplecticGeometry.affineChart_pencilMap`), or both vanish and both sides are `0`. -/
+theorem affineChart_pencilMap_of_mem_affineOpen (h : pencilMap k s y ∈ affineOpen 0) :
+    affineChart 0 (pencilMap k s y) = fun _ ↦ pencilQuotient k s y := by
+  by_cases h₁ : (s y).1 = 0
+  · by_cases h₂ : (s y).2 = 0
+    · have hs : s y = 0 := Prod.ext h₁ h₂
+      rw [pencilMap_of_eq_zero hs, pencilQuotient_eq_zero_of_fst_eq_zero h₁, affineChart_mk]
+      simp
+    · have h₀ := (vecCons_inner_ne_zero_iff_of_finrank_eq_one
+        (PowerBundle.finrank_eq_one P k y) (w := s y) h₂).2 fun hs ↦ h₂ (congrArg Prod.snd hs)
+      rw [pencilMap_eq_mk_inner h₀, mk_mem_affineOpen_iff] at h
+      simp [h₁] at h
+  · exact affineChart_pencilMap h₁
+
+/-- Where the pencil map lies in the affine open `affineOpen 1`, the second component of the pair
+does not vanish. -/
+theorem snd_ne_zero_of_pencilMap_mem_affineOpen_one (h : pencilMap k s y ∈ affineOpen 1) :
+    (s y).2 ≠ 0 := by
+  intro h₂
+  by_cases h₁ : (s y).1 = 0
+  · rw [pencilMap_of_eq_zero (Prod.ext h₁ h₂), mk_mem_affineOpen_iff] at h
+    simp at h
+  · have h₀ := (vecCons_inner_ne_zero_iff_of_finrank_eq_one
+      (PowerBundle.finrank_eq_one P k y) (w := s y) h₁).2 fun hs ↦ h₁ (congrArg Prod.fst hs)
+    rw [pencilMap_eq_mk_inner h₀, mk_mem_affineOpen_iff] at h
+    simp [h₂] at h
+
+/-- The standard affine chart `i` of the projective line, for its real structure, followed by the
+coordinate of `Fin 1 → ℂ`, has an injective differential on the affine open `affineOpen i`. -/
+private theorem injective_proj_comp_mvfderiv_affineChart {i : Fin 2} {p : ℙ ℂ (Fin 2 → ℂ)}
+    (hp : p ∈ affineOpen i) :
+    Function.Injective (ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : Fin 1 ↦ ℂ) 0 ∘L
+      mvfderiv 𝓘(ℝ, Fin 1 → ℂ) (affineChart i) p) := by
+  have h := (mdifferentiable_of_mem_atlas (I := 𝓘(ℝ, Fin 1 → ℂ))
+    (affineOpenPartialHomeomorph_mem_atlas (𝕜 := ℂ) i)).mfderiv_bijective (by simpa using hp)
+  rw [coe_affineOpenPartialHomeomorph] at h
+  refine fun a b hab ↦ h.1 (funext fun j ↦ ?_)
+  rw [Subsingleton.elim j 0]
+  simp only [ContinuousLinearMap.comp_apply, mvfderiv_apply_eq_mfderiv_apply] at hab
+  -- A tangent vector of the model space `Fin 1 → ℂ` is a vector of it, to which `proj 0` applies.
+  exact (ContinuousLinearMap.proj_apply (R := ℝ) (φ := fun _ : Fin 1 ↦ ℂ) 0 _).symm.trans
+    (hab.trans (ContinuousLinearMap.proj_apply (R := ℝ) (φ := fun _ : Fin 1 ↦ ℂ) 0 _))
+
+/-- The chain rule through an affine chart: if `g` is the affine coordinate of the pencil map
+wherever this lies in `affineOpen i`, then at a point where the pencil map lies in `affineOpen i`
+and is differentiable, the derivative of `g` is that of the pencil map followed by the
+differential of the chart and the coordinate of `Fin 1 → ℂ`. -/
+private theorem mvfderiv_eq_comp_mfderiv_pencilMap {i : Fin 2} {g : M → ℂ}
+    (hg : ∀ y', pencilMap k s y' ∈ affineOpen i → affineChart i (pencilMap k s y') = fun _ ↦ g y')
+    (hy : pencilMap k s y ∈ affineOpen i)
+    (hp : MDifferentiableAt I 𝓘(ℝ, Fin 1 → ℂ) (pencilMap k s) y) :
+    mvfderiv I g y = (ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : Fin 1 ↦ ℂ) 0 ∘L
+      mvfderiv 𝓘(ℝ, Fin 1 → ℂ) (affineChart i) (pencilMap k s y)) ∘L
+        mfderiv I 𝓘(ℝ, Fin 1 → ℂ) (pencilMap k s) y := by
+  have hev : g =ᶠ[𝓝 y] (ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : Fin 1 ↦ ℂ) 0 :
+      (Fin 1 → ℂ) → ℂ) ∘ (affineChart i ∘ pencilMap k s) := by
+    filter_upwards [hp.continuousAt.preimage_mem_nhds ((isOpen_affineOpen i).mem_nhds hy)]
+      with y' hy'
+    simp [hg y' hy']
+  have hc : MDifferentiableAt 𝓘(ℝ, Fin 1 → ℂ) 𝓘(ℝ, Fin 1 → ℂ) (affineChart i)
+      (pencilMap k s y) := by
+    have h := (mdifferentiable_of_mem_atlas (I := 𝓘(ℝ, Fin 1 → ℂ))
+      (affineOpenPartialHomeomorph_mem_atlas (𝕜 := ℂ) i)).mdifferentiableAt
+      (by simpa using hy)
+    rwa [coe_affineOpenPartialHomeomorph] at h
+  ext v
+  rw [hev.mvfderiv_eq, mvfderiv_comp_apply_of_differentiableAt
+    (ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : Fin 1 ↦ ℂ) 0).differentiableAt
+    (hc.comp y hp), mvfderiv_apply_eq_mfderiv_apply, mfderiv_comp y hc hp]
+  simp
+
+/-- **The derivative of the pencil quotient through the pencil map.** Where the first component
+of the pair does not vanish and the pencil map is differentiable, the derivative of the pencil
+quotient is that of the pencil map, followed by the differential of the affine chart
+`affineChart 0` and the coordinate of `Fin 1 → ℂ`. -/
+theorem mvfderiv_pencilQuotient_eq_comp (h : (s y).1 ≠ 0)
+    (hp : MDifferentiableAt I 𝓘(ℝ, Fin 1 → ℂ) (pencilMap k s) y) :
+    mvfderiv I (pencilQuotient k s) y =
+      (ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : Fin 1 ↦ ℂ) 0 ∘L
+        mvfderiv 𝓘(ℝ, Fin 1 → ℂ) (affineChart 0) (pencilMap k s y)) ∘L
+          mfderiv I 𝓘(ℝ, Fin 1 → ℂ) (pencilMap k s) y :=
+  mvfderiv_eq_comp_mfderiv_pencilMap (fun _ ↦ affineChart_pencilMap_of_mem_affineOpen)
+    (pencilMap_mem_affineOpen h) hp
+
+/-- **The derivative of the swapped pencil quotient through the pencil map.** Where the second
+component of the pair does not vanish and the pencil map is differentiable, the derivative of the
+pencil quotient of the swapped pair is that of the pencil map, followed by the differential of
+the affine chart `affineChart 1` and the coordinate of `Fin 1 → ℂ`. -/
+theorem mvfderiv_pencilQuotient_swap_eq_comp (h : (s y).2 ≠ 0)
+    (hp : MDifferentiableAt I 𝓘(ℝ, Fin 1 → ℂ) (pencilMap k s) y) :
+    mvfderiv I (pencilQuotient k (fun y ↦ (s y).swap)) y =
+      (ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : Fin 1 ↦ ℂ) 0 ∘L
+        mvfderiv 𝓘(ℝ, Fin 1 → ℂ) (affineChart 1) (pencilMap k s y)) ∘L
+          mfderiv I 𝓘(ℝ, Fin 1 → ℂ) (pencilMap k s) y :=
+  mvfderiv_eq_comp_mfderiv_pencilMap
+    (fun _ hy' ↦ affineChart_one_pencilMap (snd_ne_zero_of_pencilMap_mem_affineOpen_one hy'))
+    (pencilMap_mem_affineOpen_one h) hp
+
+/-- If `g` is the affine coordinate of the pencil map wherever this lies in `affineOpen i`, then at
+a point of `affineOpen i` where the pencil map is differentiable, the kernel of its differential
+is that of the derivative of `g`. -/
+private theorem ker_mfderiv_pencilMap_eq {i : Fin 2} {g : M → ℂ}
+    (hg : ∀ y', pencilMap k s y' ∈ affineOpen i → affineChart i (pencilMap k s y') = fun _ ↦ g y')
+    (hy : pencilMap k s y ∈ affineOpen i)
+    (hp : MDifferentiableAt I 𝓘(ℝ, Fin 1 → ℂ) (pencilMap k s) y) :
+    (mfderiv I 𝓘(ℝ, Fin 1 → ℂ) (pencilMap k s) y).ker = (mvfderiv I g y).ker := by
+  ext v
+  simp only [LinearMap.mem_ker, ContinuousLinearMap.coe_coe,
+    mvfderiv_eq_comp_mfderiv_pencilMap hg hy hp, ContinuousLinearMap.comp_apply]
+  exact (map_eq_zero_iff _ (injective_proj_comp_mvfderiv_affineChart hy)).symm
+
+/-- If `g` is the affine coordinate of the pencil map wherever this lies in `affineOpen i`, then at
+a point of `affineOpen i` where the pencil map is differentiable and `g` has a surjective
+derivative, the pencil map is regular. -/
+private theorem isRegularPoint_pencilMap_of_surjective {i : Fin 2} {g : M → ℂ}
+    (hg : ∀ y', pencilMap k s y' ∈ affineOpen i → affineChart i (pencilMap k s y') = fun _ ↦ g y')
+    (hy : pencilMap k s y ∈ affineOpen i)
+    (hp : MDifferentiableAt I 𝓘(ℝ, Fin 1 → ℂ) (pencilMap k s) y)
+    (h : Function.Surjective (mvfderiv I g y)) :
+    IsRegularPoint I 𝓘(ℝ, Fin 1 → ℂ) (pencilMap k s) y := by
+  rw [mvfderiv_eq_comp_mfderiv_pencilMap hg hy hp, ContinuousLinearMap.coe_comp] at h
+  exact isRegularPoint_iff.2 (h.of_comp_left (injective_proj_comp_mvfderiv_affineChart hy))
+
+variable [IsManifold I ∞ M] [FiniteDimensional ℝ E]
+  [RiemannianBundle (fun x : M ↦ TangentSpace I x)] {J : SmoothAlmostComplexStructure I M}
+
+/-- A function to `ℂ` whose `∂bar` has smaller operator norm than its `∂` at `y`, for any metric
+on `T_y M`, has a surjective derivative at `y`. -/
+private theorem surjective_mvfderiv_of_norm_dbarFunction_lt {g : M → ℂ}
+    (h : ‖J.dbarFunction g y‖ < ‖J.delFunction g y‖) : Function.Surjective (mvfderiv I g y) := by
+  refine AlmostComplexStructure.surjective_of_norm_complexAntilinearPart_lt
+    (J := J.almostComplexStructureAt y) (Module.finrank_self ℂ) ?_
+  rwa [J.toContinuousLinearMap_almostComplexStructureAt,
+    ← J.dbarFunction_eq_complexAntilinearPartContinuousLinearMap,
+    ← J.delFunction_eq_complexLinearPartContinuousLinearMap]
+
+/-- For `σ` compatible with `J` and the metric `⟪v, w⟫ = σ(v, J w)` on `T_y M`, a function to `ℂ`
+whose `∂bar` has smaller operator norm than its `∂` at `y` has a kernel of its derivative at `y`
+on which `σ` is nondegenerate. -/
+private theorem nondegenerate_restrict_ker_mvfderiv_of_norm_dbarFunction_lt
+    {σ : SmoothTwoForm I M} (hc : σ.Compatible J)
+    (hgJ : ∀ v w : TangentSpace I y, ⟪v, w⟫_ℝ = σ.eval₂ y v (J y w)) {g : M → ℂ}
+    (h : ‖J.dbarFunction g y‖ < ‖J.delFunction g y‖) :
+    ((σ.bilinFormAt y).restrict
+      (mvfderiv I g y).ker).Nondegenerate := by
+  have hω (v w : TangentSpace I y) :
+      hc.isNondegenerate.symplecticFormAt y v (J.almostComplexStructureAt y w) = ⟪v, w⟫_ℝ := by
+    rw [SmoothTwoForm.IsNondegenerate.symplecticFormAt_apply,
+      SmoothAlmostComplexStructure.almostComplexStructureAt_apply, hgJ]
+  rw [← hc.isNondegenerate.toBilinForm_symplecticFormAt]
+  refine (SymplecticForm.isSymplectic_ker_of_norm_complexAntilinearPart_lt hω
+    (Module.finrank_self ℂ) ?_).nondegenerate_restrict
+  rwa [J.toContinuousLinearMap_almostComplexStructureAt,
+      ← J.dbarFunction_eq_complexAntilinearPartContinuousLinearMap,
+      ← J.delFunction_eq_complexLinearPartContinuousLinearMap]
+
+/-- **The pencil map is regular where `∂` of the pencil quotient dominates.** Where the first
+component of the pair does not vanish, the pencil map is differentiable, and `∂bar` of the pencil
+quotient has smaller operator norm than its `∂`, for any metric on `T_y M`, the pencil map is
+regular at `y`. -/
+theorem isRegularPoint_pencilMap_of_norm_dbarFunction_lt (h₁ : (s y).1 ≠ 0)
+    (hp : MDifferentiableAt I 𝓘(ℝ, Fin 1 → ℂ) (pencilMap k s) y)
+    (h : ‖J.dbarFunction (pencilQuotient k s) y‖ < ‖J.delFunction (pencilQuotient k s) y‖) :
+    IsRegularPoint I 𝓘(ℝ, Fin 1 → ℂ) (pencilMap k s) y :=
+  isRegularPoint_pencilMap_of_surjective (fun _ ↦ affineChart_pencilMap_of_mem_affineOpen)
+    (pencilMap_mem_affineOpen h₁) hp (surjective_mvfderiv_of_norm_dbarFunction_lt h)
+
+/-- **The pencil map is regular where `∂` of the swapped pencil quotient dominates.** Where the
+second component of the pair does not vanish, the pencil map is differentiable, and `∂bar` of the
+pencil quotient of the swapped pair has smaller operator norm than its `∂`, for any metric on
+`T_y M`, the pencil map is regular at `y`. -/
+theorem isRegularPoint_pencilMap_of_norm_dbarFunction_swap_lt (h₂ : (s y).2 ≠ 0)
+    (hp : MDifferentiableAt I 𝓘(ℝ, Fin 1 → ℂ) (pencilMap k s) y)
+    (h : ‖J.dbarFunction (pencilQuotient k (fun y ↦ (s y).swap)) y‖ <
+      ‖J.delFunction (pencilQuotient k (fun y ↦ (s y).swap)) y‖) :
+    IsRegularPoint I 𝓘(ℝ, Fin 1 → ℂ) (pencilMap k s) y :=
+  isRegularPoint_pencilMap_of_surjective
+    (fun _ hy' ↦ affineChart_one_pencilMap (snd_ne_zero_of_pencilMap_mem_affineOpen_one hy'))
+    (pencilMap_mem_affineOpen_one h₂) hp (surjective_mvfderiv_of_norm_dbarFunction_lt h)
+
+/-- **The kernel of the pencil map is symplectic where `∂` of the pencil quotient dominates.** Let
+`σ` be compatible with `J`, and let the metric on `T_y M` be `⟪v, w⟫ = σ(v, J w)`. Where the first
+component of the pair does not vanish, the pencil map is differentiable, and `∂bar` of the pencil
+quotient has smaller operator norm than its `∂`, `σ` is nondegenerate on the kernel of the
+differential of the pencil map at `y`. -/
+theorem isNondegenerate_ker_pencilMap_of_norm_dbarFunction_lt {σ : SmoothTwoForm I M}
+    (hc : σ.Compatible J) (hgJ : ∀ v w : TangentSpace I y, ⟪v, w⟫_ℝ = σ.eval₂ y v (J y w))
+    (h₁ : (s y).1 ≠ 0) (hp : MDifferentiableAt I 𝓘(ℝ, Fin 1 → ℂ) (pencilMap k s) y)
+    (h : ‖J.dbarFunction (pencilQuotient k s) y‖ < ‖J.delFunction (pencilQuotient k s) y‖) :
+    ((σ.bilinFormAt y).restrict
+      (mfderiv I 𝓘(ℝ, Fin 1 → ℂ) (pencilMap k s) y).ker).Nondegenerate := by
+  rw [ker_mfderiv_pencilMap_eq (fun _ ↦ affineChart_pencilMap_of_mem_affineOpen)
+    (pencilMap_mem_affineOpen h₁) hp]
+  exact nondegenerate_restrict_ker_mvfderiv_of_norm_dbarFunction_lt hc hgJ h
+
+/-- **The kernel of the pencil map is symplectic where `∂` of the swapped pencil quotient
+dominates.** Let `σ` be compatible with `J`, and let the metric on `T_y M` be
+`⟪v, w⟫ = σ(v, J w)`. Where the second component of the pair does not vanish, the pencil map is
+differentiable, and `∂bar` of the pencil quotient of the swapped pair has smaller operator norm
+than its `∂`, `σ` is nondegenerate on the kernel of the differential of the pencil map at `y`. -/
+theorem isNondegenerate_ker_pencilMap_of_norm_dbarFunction_swap_lt {σ : SmoothTwoForm I M}
+    (hc : σ.Compatible J) (hgJ : ∀ v w : TangentSpace I y, ⟪v, w⟫_ℝ = σ.eval₂ y v (J y w))
+    (h₂ : (s y).2 ≠ 0) (hp : MDifferentiableAt I 𝓘(ℝ, Fin 1 → ℂ) (pencilMap k s) y)
+    (h : ‖J.dbarFunction (pencilQuotient k (fun y ↦ (s y).swap)) y‖ <
+      ‖J.delFunction (pencilQuotient k (fun y ↦ (s y).swap)) y‖) :
+    ((σ.bilinFormAt y).restrict
+      (mfderiv I 𝓘(ℝ, Fin 1 → ℂ) (pencilMap k s) y).ker).Nondegenerate := by
+  rw [ker_mfderiv_pencilMap_eq
+    (fun _ hy' ↦ affineChart_one_pencilMap (snd_ne_zero_of_pencilMap_mem_affineOpen_one hy'))
+    (pencilMap_mem_affineOpen_one h₂) hp]
+  exact nondegenerate_restrict_ker_mvfderiv_of_norm_dbarFunction_lt hc hgJ h
+
+end Regular
 
 end SymplecticGeometry
 
