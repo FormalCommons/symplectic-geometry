@@ -35,6 +35,10 @@ the product of two standard affine charts, which is a chart of the product manif
   transition map from the chart `i` to the chart `j`, in affine coordinates.
 * `Projectivization.insertNth_fderiv_affineChart_comp_affineChart_symm`: the same derivative at a
   point `x` of `U_i ∩ U_j`, in homogeneous coordinates.
+* `Projectivization.contMDiffOn_affineChart_of_isManifold` and
+  `Projectivization.contMDiff_affineChart_symm_of_isManifold`: the standard affine chart `i` is
+  `C^r` on `U_i`, and its inverse is `C^r`, for any trivial model `𝓘(𝕜', Fin n → 𝕜)` under which
+  projective space is a `C^r` manifold.
 * `Projectivization.contMDiffAt_affineChart`, `Projectivization.mdifferentiableAt_affineChart`
   and `Projectivization.isLocalDiffeomorphAt_affineChart`: the standard affine chart `i` is
   `C^r`, differentiable, and a local `C^r` diffeomorphism at every point of `U_i`.
@@ -130,6 +134,30 @@ theorem insertNth_fderiv_affineChart_comp_affineChart_symm (i j : Fin (n + 1))
   | p k =>
     simp only [Fin.insertNth_apply_succAbove, Pi.smul_apply, smul_eq_mul, Pi.sub_apply]
     field_simp
+
+section Model
+
+variable {𝕜' : Type*} [NontriviallyNormedField 𝕜'] [NormedSpace 𝕜' (Fin n → 𝕜)] {r : ℕ∞ω}
+  [IsManifold 𝓘(𝕜', Fin n → 𝕜) r (ℙ 𝕜 (Fin (n + 1) → 𝕜))]
+
+/-- The standard affine chart `i` is `C^r` on the affine open `affineOpen i` for any trivial
+model `𝓘(𝕜', Fin n → 𝕜)` under which projective space is a `C^r` manifold, such as the real
+model `𝓘(ℝ, Fin n → ℂ)` of complex projective space. -/
+theorem contMDiffOn_affineChart_of_isManifold (i : Fin (n + 1)) :
+    ContMDiffOn 𝓘(𝕜', Fin n → 𝕜) 𝓘(𝕜', Fin n → 𝕜) r (affineChart i) (affineOpen (K := 𝕜) i) := by
+  simpa using contMDiffOn_of_mem_maximalAtlas
+    (affineOpenPartialHomeomorph_mem_maximalAtlas (I := 𝓘(𝕜', Fin n → 𝕜)) (r := r) i)
+
+/-- The inverse of the standard affine chart `i` is `C^r` for any trivial model
+`𝓘(𝕜', Fin n → 𝕜)` under which projective space is a `C^r` manifold, such as the real model
+`𝓘(ℝ, Fin n → ℂ)` of complex projective space. -/
+theorem contMDiff_affineChart_symm_of_isManifold (i : Fin (n + 1)) :
+    ContMDiff 𝓘(𝕜', Fin n → 𝕜) 𝓘(𝕜', Fin n → 𝕜) r (affineChart (K := 𝕜) i).symm := by
+  rw [← contMDiffOn_univ]
+  simpa using contMDiffOn_symm_of_mem_maximalAtlas
+    (affineOpenPartialHomeomorph_mem_maximalAtlas (I := 𝓘(𝕜', Fin n → 𝕜)) (r := r) i)
+
+end Model
 
 /-- The standard affine chart `i` is `C^r` at every point of the affine open `affineOpen i`. -/
 theorem contMDiffAt_affineChart {i : Fin (n + 1)} {x : ℙ 𝕜 (Fin (n + 1) → 𝕜)}

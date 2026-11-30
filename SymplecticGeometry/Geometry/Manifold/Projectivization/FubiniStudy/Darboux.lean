@@ -100,13 +100,9 @@ noncomputable def fubiniStudyDarbouxChart (j : Fin (n + 1)) :
   open_target := isOpen_ball
   contMDiffOn_toFun :=
     ((contDiff_univUnitBall.comp (complexToRealEuclidean (Fin n)).contDiff).contMDiff
-      |>.comp_contMDiffOn (by
-        simpa using contMDiffOn_of_mem_maximalAtlas <|
-          affineOpenPartialHomeomorph_mem_maximalAtlas (I := 𝓘(ℝ, Fin n → ℂ)) (r := ∞) j) :)
+      |>.comp_contMDiffOn (contMDiffOn_affineChart_of_isManifold j) :)
   contMDiffOn_invFun :=
-    ContMDiff.comp_contMDiffOn (by
-        simpa [contMDiffOn_univ] using contMDiffOn_symm_of_mem_maximalAtlas <|
-          affineOpenPartialHomeomorph_mem_maximalAtlas (I := 𝓘(ℝ, Fin n → ℂ)) (r := ∞) j)
+    (contMDiff_affineChart_symm_of_isManifold j).comp_contMDiffOn
       (((complexToRealEuclidean (Fin n)).symm.contDiff.comp_contDiffOn
         (contDiffOn_univUnitBall_symm (n := ⊤))).contMDiffOn)
 

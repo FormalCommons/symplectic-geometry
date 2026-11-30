@@ -406,9 +406,7 @@ theorem fubiniStudyForm_spec :
       (fubiniStudyForm n).IsKahler (ofComplexManifold (Fin n → ℂ) (ℙ ℂ (Fin (n + 1) → ℂ))) ∧
       ∀ j : Fin (n + 1),
         SmoothForm.mapCoeff Complex.ofRealCLM (SmoothForm.mpullback (affineChart (K := ℂ) j).symm
-            (by simpa [contMDiffOn_univ] using contMDiffOn_symm_of_mem_maximalAtlas <|
-                  affineOpenPartialHomeomorph_mem_maximalAtlas (I := 𝓘(ℝ, Fin n → ℂ)) (r := ∞) j)
-            (fubiniStudyForm n)) =
+            (contMDiff_affineChart_symm_of_isManifold j) (fubiniStudyForm n)) =
           (Complex.I / 2) • (ofComplexManifold (Fin n → ℂ) (Fin n → ℂ)).del
             ((ofComplexManifold (Fin n → ℂ) (Fin n → ℂ)).delBar
               (SmoothForm.mapCoeff Complex.ofRealCLM (fubiniStudyAffinePotential n)))) ∧
