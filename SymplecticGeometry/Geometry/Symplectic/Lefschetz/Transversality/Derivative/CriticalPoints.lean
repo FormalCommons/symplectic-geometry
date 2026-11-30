@@ -14,6 +14,7 @@ import TauCeti.Analysis.Calculus.ContDiff.Differentiable
 import SymplecticGeometry.Analysis.Calculus.MeanValue
 import SymplecticGeometry.Analysis.Normed.Operator.SmulRight
 import SymplecticGeometry.Analysis.SpecialFunctions.Pow.Asymptotics
+import SymplecticGeometry.Geometry.Manifold.Complex.DbarFunction
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.CovariantDerivative.Complex
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.CauchyRiemann.OneZeroPart
 import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.ChartChange
@@ -982,10 +983,7 @@ theorem IsUniformlyTransverseQuotientDel.exists_eventually_le_rescaledDist_of_de
         with k hUk hηk hk₀ hk0 a ⟨hne, ha₁, ha⟩ w hw hb
       -- At a critical point `a`, `∂̄` dominates trivially and the reading of `∂f` vanishes at
       -- `0`, so `0` is the only point of the ball where `∂f` vanishes.
-      have hd : 1 * ‖J.delFunction (pencilQuotient k (s k)) a‖ ≤
-          ‖J.dbarFunction (pencilQuotient k (s k)) a‖ := by
-        rw [ha, ContinuousLinearMap.opNorm_zero, mul_zero]
-        exact ContinuousLinearMap.opNorm_nonneg _
+      have hd := J.mul_norm_delFunction_le_norm_dbarFunction_of_delFunction_eq_zero ha 1
       have h0 : ‖D.quotientDelReading k a (s k) 0‖ = 0 := by
         rw [D.norm_quotientDelReading_zero hg hk₀ hk0, ha, ContinuousLinearMap.opNorm_zero,
           mul_zero]
@@ -1125,10 +1123,7 @@ theorem IsUniformlyTransverseQuotientDel.exists_rescaledDist_lt_of_le_norm_zeroO
   refine ⟨hfin, fun a ⟨ha₀, ha₁, ha⟩ b ⟨_, _, hb⟩ hab ↦ hsepk a b ha₀ ha₁ ha hb hab,
     fun a ha₀ ha₁ ha ↦ ?_, hnear⟩
   -- At a critical point, `∂̄` dominates `∂` trivially, with `κ = 1`.
-  have hd : 1 * ‖J.delFunction (pencilQuotient k (s k)) a‖ ≤
-      ‖J.dbarFunction (pencilQuotient k (s k)) a‖ := by
-    rw [ha, ContinuousLinearMap.opNorm_zero, mul_zero]
-    exact ContinuousLinearMap.opNorm_nonneg _
+  have hd := J.mul_norm_delFunction_le_norm_dbarFunction_of_delFunction_eq_zero ha 1
   have haη := hηk a ha₀ ha₁ hd
   exact ⟨haη, fun b hb ↦ hcBk a b haη hb, hAk a haη ha₁ hd, hDk a haη ha₁ hd⟩
 
