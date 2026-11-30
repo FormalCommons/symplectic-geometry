@@ -17,6 +17,7 @@ import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Basic
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Interior
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Pullback.Smooth
 import TauCeti.Geometry.Symplectic.Manifold.Family
+import SymplecticGeometry.Geometry.Symplectic.Manifold.Flat
 import TauCeti.Geometry.Manifold.MFDeriv.Prod
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.Prod
 import SymplecticGeometry.Geometry.Manifold.VectorField.Prod
@@ -862,9 +863,7 @@ theorem mixedVectorField_eq_interiorEquiv_symm [FiniteDimensional ℝ EF] {x : E
     τ.mixedVectorField bs i x y = hσ.interiorEquiv.symm
       (SmoothForm.mpullback (Prod.mk x) (contMDiff_const.prodMk contMDiff_id) α) y := by
   refine (τ.mixedVectorField_eq_iff bs hσ i y).2 fun w ↦ ?_
-  rw [← flat_apply, IsNondegenerate.interiorEquiv_symm_apply,
-    (hσ.isInvertible_flat y).self_apply_inverse, SmoothForm.degreeOneEquiv_apply_apply, hα,
-    Matrix.vec_single_eq_const]
+  rw [hσ.eval₂_interiorEquiv_symm, hα]
 
 /-- Where the fibre component `σ(x)` is nondegenerate, the vector `(bs i, Xᵢ(x)(y))` at `(x, y)`
 is horizontal for `τ` and the first projection. -/

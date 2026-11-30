@@ -30,6 +30,10 @@ fields smooth only near a set, and to families of two-forms along a map.
   rough one-forms for a nondegenerate `σ`.
 * `TauCeti.SmoothTwoForm.exists_forall_val_apply_eq`: in finite dimensions, at a point where
   `σ` is nondegenerate, every covector is `σ_x(z, ·)` for some vector `z`.
+* `TauCeti.SmoothTwoForm.IsNondegenerate.eval₂_interiorEquiv_symm` and
+  `TauCeti.SmoothTwoForm.IsNondegenerate.interiorEquiv_symm_apply_eq_iff`: pointwise, the field
+  that Tau Ceti's `interiorEquiv` assigns to a one-form `α` pairs in `σ` with each vector `v` to
+  `α(v)`, and it is the only vector with that property.
 * `TauCeti.SmoothTwoForm.contMDiffAt_sectionAlong_flat_inverse_apply`: the field `(σ♭)⁻¹ c`, for
   a family of two-forms along a map, is smooth where `c` and the forms are and the flat map is
   invertible. For a single two-form, Tau Ceti's `TauCeti.SmoothTwoForm.contMDiffAt_inverse_flat`
@@ -125,6 +129,31 @@ theorem contMDiffAt_sectionAlong_flat_inverse_apply {EN HN N : Type*} [NormedAdd
     (contMDiffAt_sectionAlong_flat hσ) hinv).clm_bundle_apply hc
 
 end FlatInverse
+
+section InteriorEquiv
+
+variable {E H M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
+  [TopologicalSpace H] {I : ModelWithCorners ℝ E H} [TopologicalSpace M] [ChartedSpace H M]
+  [IsManifold I ∞ M] {σ : SmoothTwoForm I M}
+
+/-- For a nondegenerate two-form `σ` and a smooth one-form `α`, the vector field
+`X = (σ♭)⁻¹ α` pairs with every tangent vector `v` at `x` to `α_x(v)`: `σ_x(X x, v) = α_x(v)`. -/
+theorem IsNondegenerate.eval₂_interiorEquiv_symm (h : σ.IsNondegenerate)
+    (α : SmoothForm I M ℝ 1) (x : M) (v : TangentSpace I x) :
+    SmoothBundleForm.eval₂ σ x (h.interiorEquiv.symm α x) v = α.val x ![v] := by
+  rw [← flat_apply, IsNondegenerate.interiorEquiv_symm_apply,
+    (h.isInvertible_flat x).self_apply_inverse, SmoothForm.degreeOneEquiv_apply_apply_vec]
+
+/-- For a nondegenerate two-form `σ` and a smooth one-form `α`, the value at `x` of the vector
+field `(σ♭)⁻¹ α` is the unique vector `v` with `σ_x(v, w) = α_x(w)` for all `w`. -/
+theorem IsNondegenerate.interiorEquiv_symm_apply_eq_iff (h : σ.IsNondegenerate)
+    (α : SmoothForm I M ℝ 1) {x : M} {v : TangentSpace I x} :
+    h.interiorEquiv.symm α x = v ↔ ∀ w, SmoothBundleForm.eval₂ σ x v w = α.val x ![w] := by
+  rw [IsNondegenerate.interiorEquiv_symm_apply, (h.isInvertible_flat x).inverse_apply_eq,
+    ContinuousLinearMap.ext_iff]
+  simp only [flat_apply, SmoothForm.degreeOneEquiv_apply_apply_vec, eq_comm]
+
+end InteriorEquiv
 
 section Orthogonal
 
