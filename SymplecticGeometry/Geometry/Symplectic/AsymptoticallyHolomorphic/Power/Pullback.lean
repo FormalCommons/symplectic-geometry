@@ -59,6 +59,11 @@ form `PowerBundle.sphereConnectionForm` of `f^* α` through the connection of `P
   `PowerBundle P k`.
 * `SymplecticGeometry.connectionCovector_mpullback_pullbackLift`: the connection covector of the
   pull-back of a section `u₀` at `b` is that of `u₀` at `f b`, composed with `mfderiv f b`.
+* `SymplecticGeometry.connectionCovector_mpullback_pullbackLift_apply_mfderiv`: the connection
+  covector of a section of `PowerBundle (f *ᵖ P) k` on the image of `mfderiv h z`, through its
+  derivative along `f ∘ h` read in `PowerBundle P k`.
+* `SymplecticGeometry.pullbackContinuousLinearEquiv_symm_inv_norm_smul`: the comparison commutes
+  with normalization.
 
 ## References
 

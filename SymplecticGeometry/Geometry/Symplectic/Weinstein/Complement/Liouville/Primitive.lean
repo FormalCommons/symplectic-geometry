@@ -48,6 +48,17 @@ the connection covector does not see the sign (`SymplecticGeometry.connectionCov
 naturality of the connection covector
 (`SymplecticGeometry.connectionCovector_mpullback_pullbackLift`) gives the rest.
 
+On a slice where `g` factors as `f ∘ π` through the projection `π` of the bundle `S` of unitary
+frames of `PowerBundle (f *ᵖ P) k`, along a map `j : S → X`, and where `ŝ ∘ j` is a positive
+multiple of the tautological vector `φ ↦ φ 1`, the unit section of `ŝ` along `j` is that vector,
+carried to `PowerBundle P k`. The covariant derivative along `j` for the connection of `g^* α`,
+read in `PowerBundle P k`, is then the derivative along `f ∘ π` for that of `α`
+(`SymplecticGeometry.connectionCovector_mpullback_pullbackLift_apply_mfderiv`), which is the
+connection form of `S` for `f^* α`
+(`SymplecticGeometry.sphereConnectionForm_mpullback_pullbackLift_apply`).
+So the extended form pulls back along `j` to `-(2πk)⁻¹` times that connection form. For the tube
+in polar coordinates, `j φ = (φ, 0)` is the slice `r = 0`.
+
 ## Main definitions
 
 * `SymplecticGeometry.zeroSetPrimitive`: the smooth one-form `λ_s = -(2πk)⁻¹ ⟪i u, D_k u⟫` on
@@ -61,6 +72,9 @@ naturality of the connection covector
 * `SymplecticGeometry.zeroSetPrimitive_apply_mfderiv`: along a smooth map `g` with
   `s ∘ g = r • ŝ`, the pull-back of `λ_s` is, where `s ∘ g` does not vanish, the primitive of
   the pulled-back connection form and of `ŝ`, a smooth form wherever `ŝ` does not vanish.
+* `SymplecticGeometry.zeroSetPrimitive_apply_mfderiv_eq_sphereConnectionForm`: on a slice of
+  unitary frames along which `ŝ` is a positive multiple of the tautological vector, the extended
+  form pulls back to `-(2πk)⁻¹` times `PowerBundle.sphereConnectionForm`.
 
 ## References
 
@@ -249,8 +263,9 @@ where `j` is differentiable and `ŝ (j φ) ≠ 0`, the primitive of `g^* α` and
 `PowerBundle.sphereConnectionForm` of `f^* α` on `w`.
 
 For the tube `Φ` around the zero set `Z` of a transverse section, `f` the inclusion of `Z`,
-`g = Φ ∘ discBundlePolar _ k` and `ŝ` the Hadamard quotient along `g`, the map `j φ = (φ, 0)`
-satisfies these hypotheses with `c φ = √(c' (π φ))` for the function `c'` of the tube
+`g = Φ ∘ discBundlePolar _ k` on an open set of the `(φ, r)` where it is smooth, and `ŝ` the
+Hadamard quotient along `g`, the map `j φ = (φ, 0)` satisfies these hypotheses
+with `c φ = √(c' (π φ))` for the function `c'` of the tube
 (`PowerBundle.totalSpaceMk_hadamardQuotient_discBundlePolar_zero`): on the slice `r = 0`, the
 extended form is `-(2πk)⁻¹` times the connection form of the frame bundle. -/
 theorem zeroSetPrimitive_apply_mfderiv_eq_sphereConnectionForm (hα : IsCircleConnectionForm α)
