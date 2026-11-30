@@ -115,11 +115,11 @@ theorem norm_dbarFunction_lt_norm_delFunction_of_mem_closedBaseBall [T2Space M] 
       hρ₀ hη hη' hs₁ hs₂ hs ht (half_pos hc'),
     IsUniformlyTransverseQuotientDel.eventually_norm_dbarFunction_lt_norm_delFunction_swap D hg
       hJ hα hρ₀ hη hη' hs₁ hs₂ hs ht (half_pos hc'),
-    D.eventually_forall_rescaledDist_symm_le hg hρ₀ 2,
+    D.eventually_half_le_rescaledDist_chart_symm hg hρ₀ c',
     ((D.isAsymptoticallyHolomorphic_def _).1 hs₁).1,
     ((D.isAsymptoticallyHolomorphic_def _).1 hs₂).1,
     Filter.eventually_ge_atTop k₀, Real.eventually_lt_mul_sqrt 1 hρ₀]
-    with k hopenk hzerok hcritk hreg hreg' hdist hs₁k hs₂k hk hρk b hb r hr0 hrc z hz hz0 s hsdef
+    with k hopenk hzerok hcritk hreg hreg' hfark hs₁k hs₂k hk hρk b hb r hr0 hrc z hz hz0 s hsdef
   have hzr := mem_closedBall_zero_iff.1 hz
   rcases hzr.lt_or_eq with hzr | hzr
   · -- Inside the open ball, the open-ball statement applies.
@@ -146,14 +146,8 @@ theorem norm_dbarFunction_lt_norm_delFunction_of_mem_closedBaseBall [T2Space M] 
   have hne : s₀ k y ≠ 0 :=
     hzerok b hb z (mem_ball_zero_iff.2 (by nlinarith [mul_pos hc₀ hη])) hz0
   -- `y` is at rescaled distance at least `c' / 2` from the critical set of `s₀ k`.
-  have hfar : ∀ a ∈ pencilCriticalSet J k (s₀ k), c' / 2 ≤ rescaledDist I k a y := by
-    intro a ha
-    have h32 : √(3 / 2 : ℝ) ≤ 2 := Real.sqrt_le_iff.2 ⟨by norm_num, by norm_num⟩
-    have hby := hdist b z (mem_ball_zero_iff.2 (by linarith))
-    have hab := (hcritk.2.2 a ha).2 b hb
-    have htri := rescaledDist_triangle (I := I) k a y b
-    rw [rescaledDist_comm k y b] at htri
-    nlinarith [norm_nonneg z]
+  have hfar : ∀ a ∈ pencilCriticalSet J k (s₀ k), c' / 2 ≤ rescaledDist I k a y :=
+    fun a ha ↦ hfark a b ((hcritk.2.2 a ha).2 b hb) z (hzr ▸ hrc')
   -- The readings of the components of `s₀ k` and of the corrections are `C¹` near `b`.
   have hd (u : Π y, PowerBundle P k y) (hu : ∀ x, ContDiffAt ℝ ∞ (D.reading k x u) 0)
       {w : StdSpace (Fin 2)} (hw : ‖w‖ < ρ₀ * √k) : ContDiffAt ℝ 1 (D.reading k b u) w :=
