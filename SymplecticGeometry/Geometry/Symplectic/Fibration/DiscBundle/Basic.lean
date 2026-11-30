@@ -688,6 +688,21 @@ theorem spherePrimitive_eq_sub (hα : IsCircleConnectionForm α) :
   rw [spherePrimitive_def, SmoothForm.funSMulₗ_sub, SmoothForm.funSMulₗ_const]
 
 omit [FiniteDimensional ℝ EB] [IB.Boundaryless] in
+/-- The model primitive takes the value `(r² / 2 - c) A_S(v₁)` on a tangent vector `v = (v₁, v₂)`
+at `(φ, r)`, for `c = (2 π k)⁻¹`. -/
+theorem spherePrimitive_apply (hα : IsCircleConnectionForm α)
+    (p : ManifoldTotalSpace Circle (Fiber ℂ (PowerModel k) (PowerBundle Q k) ℂ) × ℝ)
+    (v : TangentSpace ((IB.prod (𝓡 1)).prod 𝓘(ℝ)) p) :
+    (spherePrimitive k hα).val p ![v] =
+      (p.2 ^ 2 / 2 - (2 * π * k)⁻¹) * (sphereConnectionForm hα k).val p.1 ![v.1] := by
+  rw [spherePrimitive_def, SmoothForm.coe_funSMulₗ, ContinuousAlternatingMap.smul_apply,
+    SmoothForm.mpullback_apply_one, mfderiv_fst_apply]
+  simp only [ContMDiffMap.coe_sub, ContMDiffMap.coe_smul, ContMDiffMap.coe_pow,
+    ContMDiffMap.const_apply, Pi.sub_apply, Pi.smul_apply, Pi.pow_apply, ContMDiffMap.snd_apply,
+    smul_eq_mul]
+  ring
+
+omit [FiniteDimensional ℝ EB] [IB.Boundaryless] in
 /-- **The model primitive on the slice `r = 0`.** The pull-back of `spherePrimitive k hα` along
 the slice `φ ↦ (φ, 0)` of `S × ℝ` is `-(2 π k)⁻¹ A_S`, for `A_S = sphereConnectionForm hα k`. -/
 theorem mpullback_prodMk_zero_spherePrimitive (hα : IsCircleConnectionForm α) :
