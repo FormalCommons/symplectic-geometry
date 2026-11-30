@@ -11,6 +11,7 @@ public import SymplecticGeometry.Geometry.Manifold.MFDeriv.Prod
 public import TauCeti.Analysis.Normed.Operator.Splitting.Basic
 public import TauCeti.Geometry.Manifold.Distribution.VectorBundle
 public import TauCeti.Geometry.Manifold.VectorBundle.Pullback
+import SymplecticGeometry.Geometry.Manifold.Distribution.VectorBundle
 import TauCeti.Geometry.Manifold.Diffeomorph.Basic
 import TauCeti.Geometry.Manifold.MFDeriv.Prod
 
@@ -67,7 +68,7 @@ spaces, the two isomorphisms agree
 (`TauCeti.MapFiber.Atlas.coe_mfderivFiberInclusionMapEquiv_trivAt_productAtlas_apply`). The
 smoothness proofs follow that in `TauCeti.MapFiber.Atlas.map_realFirstChernClass_vertical`: a map
 into a pull-back of a distribution is smooth when its lift to the tangent bundle is
-(`TauCeti.IsContMDiffDistribution.contMDiffAt_totalSpace_mk`).
+(`TauCeti.IsContMDiffDistribution.contMDiff_pullback_totalSpace_mk`).
 
 ## References
 
@@ -173,17 +174,11 @@ theorem contMDiff_mfderivKerEquiv [IsManifold IM (m + 1) M] [IsManifold IM' (m +
             fun z ↦ (mfderiv IM' IB proj' z).ker)
           p.proj (Φ.mfderivKerEquiv IB hn h (s p.proj) p.snd)) := by
   let := hD.fiberBundle; let := hD'.fiberBundle
-  have hΦs : ContMDiff IB IM' m (⟨Φ ∘ s, Φ.continuous.comp s.continuous⟩ : C(B, M')) :=
-    (Φ.contMDiff.of_le (le_self_add.trans hmn)).comp hs
-  rw [Bundle.Pullback.contMDiff_iff _ hΦs]
-  refine ⟨contMDiff_proj _, fun p ↦ hD'.contMDiffAt_totalSpace_mk
-    (b := fun p : TotalSpace (Fin k → 𝕜) ((s : B → M) *ᵖ fun y ↦ (mfderiv IM IB proj y).ker) ↦
-      Φ (s p.proj))
-    (w := fun p ↦ Subtype.val (Φ.mfderivKerEquiv IB hn h (s p.proj) p.snd)) ?_
-    fun p ↦ (Φ.mfderivKerEquiv IB hn h (s p.proj) p.snd).property⟩
+  refine hD'.contMDiff_pullback_totalSpace_mk (⟨Φ ∘ s, Φ.continuous.comp s.continuous⟩ : C(B, M'))
+    (contMDiff_proj _) ?_
   have key := (Φ.contMDiff.contMDiff_tangentMap hmn).comp
     (hD.contMDiff_totalSpace_inclusion.comp (Bundle.Pullback.contMDiff_lift s hs))
-  refine (key p).congr_of_eventuallyEq (Filter.Eventually.of_forall fun q ↦ ?_)
+  refine key.congr fun q ↦ ?_
   exact congrArg (TotalSpace.mk _) (Φ.coe_mfderivKerEquiv_apply hn h _ _)
 
 end Smooth
@@ -292,18 +287,12 @@ theorem contMDiff_mfderivProdMkKerEquiv [IsManifold IB (m + 1) B] [IsManifold IF
             fun z ↦ (mfderiv (IB.prod IF) IB Prod.fst z).ker)
           p.proj (mfderivProdMkKerEquiv IB IF p.proj (g p.proj) p.snd)) := by
   let := hD.fiberBundle
-  have hσ : ContMDiff IB (IB.prod IF) m
-      (⟨fun x ↦ (x, g x), continuous_id.prodMk g.continuous⟩ : C(B, B × F)) :=
-    contMDiff_id.prodMk hg
-  rw [Bundle.Pullback.contMDiff_iff _ hσ]
-  refine ⟨contMDiff_proj _, fun p ↦ hD.contMDiffAt_totalSpace_mk
-    (b := fun p : TotalSpace EF ((g : B → F) *ᵖ (TangentSpace IF)) ↦ (p.proj, g p.proj))
-    (w := fun p ↦ Subtype.val (mfderivProdMkKerEquiv IB IF p.proj (g p.proj) p.snd)) ?_
-    fun p ↦ (mfderivProdMkKerEquiv IB IF p.proj (g p.proj) p.snd).property⟩
+  refine hD.contMDiff_pullback_totalSpace_mk
+    (⟨fun x ↦ (x, g x), continuous_id.prodMk g.continuous⟩ : C(B, B × F)) (contMDiff_proj _) ?_
   have key := (contMDiff_equivTangentBundleProd_symm (n := m) (I := IB) (M := B) (I' := IF)
     (M' := F)).comp (((contMDiff_zeroSection 𝕜 (TangentSpace IB : B → Type _)).comp
       (contMDiff_proj _)).prodMk (Bundle.Pullback.contMDiff_lift g hg))
-  refine (key p).congr_of_eventuallyEq (Filter.Eventually.of_forall fun q ↦ ?_)
+  refine key.congr fun q ↦ ?_
   refine TotalSpace.ext (by simp) (heq_of_eq ?_)
   refine ((coe_mfderivProdMkKerEquiv_apply IB IF _ _ _).trans ?_).trans
     (equivTangentBundleProd_symm_apply_snd _ _ _ _ _).symm
