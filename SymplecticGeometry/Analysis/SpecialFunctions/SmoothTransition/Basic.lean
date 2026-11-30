@@ -329,12 +329,9 @@ theorem neg_two_div_le_deriv_deriv_concaveTruncation {a b : ℝ} (hab : a ≤ b)
 
 /-- For `a < b`, the concave truncation is at most `b`. -/
 theorem concaveTruncation_le_right {a b : ℝ} (hab : a < b) (s : ℝ) :
-    concaveTruncation a b s ≤ b := by
-  have hb := concaveTruncation_le_self hab.le b
-  rcases le_total s b with h | h
-  · exact (monotone_concaveTruncation a b h).trans hb
-  · rw [concaveTruncation_of_right_le hab h]
-    exact hb
+    concaveTruncation a b s ≤ b :=
+  ((monotone_concaveTruncation a b).ge_of_eqOn_Ici
+    (fun _ h ↦ concaveTruncation_of_right_le hab h) s).trans (concaveTruncation_le_self hab.le b)
 
 /-- For `a < b`, the concave truncation falls short of the identity by at most
 `(s - a) ^ 2 / (b - a)`. -/

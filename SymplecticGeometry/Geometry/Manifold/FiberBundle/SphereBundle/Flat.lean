@@ -92,7 +92,7 @@ normalization `SymplecticGeometry.Bundle.UnitVectors.normalizedSection` of a now
 ## The orthogonal complement of the unit section
 
 Its vector `SymplecticGeometry.flatUnitS`
-(`SymplecticGeometry.flatSphereBundle.val_unitSection_eq_flatUnitS`), a smooth unit section of
+(`SymplecticGeometry.flatSphereBundle.val_unitSection`), a smooth unit section of
 the flat rank-three bundle, has orthogonal complements
 `SymplecticGeometry.flatUnitSOrthogonal x = (ℝ ∙ ŝ x)ᗮ`. These form a smooth subbundle `ŝ^⊥` of
 rank two (`SymplecticGeometry.hasLocalContMDiffSubbundleFrames_flatUnitSOrthogonal`, from
@@ -450,6 +450,16 @@ theorem flatSectionS_ne_zero (x : torus) : flatSectionS x ≠ 0 := by
   rw [associatedSectionEquiv_flatSectionS] at h
   exact fun h₀ ↦ flatLiftS_ne_zero w (h.2 h₀)
 
+/-- The unit vector field `ŝ = s / ‖s‖` of the flat rank-three bundle: the vector of the unit
+section `flatSphereBundle.unitSection` of the flat sphere bundle
+(`flatSphereBundle.val_unitSection`). -/
+noncomputable def flatUnitS (x : torus) : flatVectorBundleCore.Fiber x :=
+  ‖flatSectionS x‖⁻¹ • flatSectionS x
+
+/-- `flatUnitS x` is `‖s x‖⁻¹ • s x`. -/
+theorem flatUnitS_def (x : torus) : flatUnitS x = ‖flatSectionS x‖⁻¹ • flatSectionS x :=
+  (rfl)
+
 namespace flatSphereBundle
 
 open SymplecticGeometry.Bundle (UnitVectors)
@@ -464,11 +474,11 @@ theorem unitSection_def :
     unitSection = UnitVectors.normalizedSection _ flatSectionS flatSectionS_ne_zero :=
   (rfl)
 
-/-- The vector of the unit section at `x` is `‖s x‖⁻¹ • s x`, in the fibre over `x`. -/
+/-- The vector of the unit section at `x` is `flatUnitS x = ‖s x‖⁻¹ • s x`, in the fibre
+over `x`. -/
 @[simp]
-theorem val_unitSection (x : torus) :
-    (unitSection x).val = ⟨x, ‖flatSectionS x‖⁻¹ • flatSectionS x⟩ := by
-  rw [unitSection_def, UnitVectors.val_normalizedSection]
+theorem val_unitSection (x : torus) : (unitSection x).val = ⟨x, flatUnitS x⟩ := by
+  rw [unitSection_def, UnitVectors.val_normalizedSection, flatUnitS_def]
 
 /-- The unit section is a section of the flat sphere bundle. -/
 @[simp]
@@ -493,26 +503,11 @@ end flatSphereBundle
 
 /-! ### The orthogonal complement of the unit section and its complex structure -/
 
-/-- The unit vector field `ŝ = s / ‖s‖` of the flat rank-three bundle: the vector of the unit
-section `flatSphereBundle.unitSection` of the flat sphere bundle
-(`flatSphereBundle.val_unitSection_eq_flatUnitS`). -/
-noncomputable def flatUnitS (x : torus) : flatVectorBundleCore.Fiber x :=
-  ‖flatSectionS x‖⁻¹ • flatSectionS x
-
-/-- `flatUnitS x` is `‖s x‖⁻¹ • s x`. -/
-theorem flatUnitS_def (x : torus) : flatUnitS x = ‖flatSectionS x‖⁻¹ • flatSectionS x :=
-  (rfl)
-
-/-- The vector of the unit section `flatSphereBundle.unitSection` at `x` is `ŝ x`. -/
-theorem flatSphereBundle.val_unitSection_eq_flatUnitS (x : torus) :
-    (flatSphereBundle.unitSection x).val = ⟨x, flatUnitS x⟩ := by
-  rw [flatSphereBundle.val_unitSection, flatUnitS_def]
-
 /-- `flatUnitS` has norm one. -/
 @[simp]
 theorem norm_flatUnitS (x : torus) : ‖flatUnitS x‖ = 1 := by
   have h := Bundle.UnitVectors.norm_val (flatSphereBundle.unitSection x)
-  rwa [flatSphereBundle.val_unitSection_eq_flatUnitS] at h
+  rwa [flatSphereBundle.val_unitSection] at h
 
 /-- `flatUnitS` vanishes nowhere. -/
 theorem flatUnitS_ne_zero (x : torus) : flatUnitS x ≠ 0 :=
@@ -523,7 +518,7 @@ theorem contMDiff_flatUnitS :
     ContMDiff (𝓡 2) ((𝓡 2).prod 𝓘(ℝ, EuclideanSpace ℝ (Fin 3))) ∞
       fun x ↦ TotalSpace.mk' (EuclideanSpace ℝ (Fin 3)) x (flatUnitS x) :=
   (Bundle.UnitVectors.contMDiff_val.comp flatSphereBundle.contMDiff_unitSection).congr
-    fun x ↦ (flatSphereBundle.val_unitSection_eq_flatUnitS x).symm
+    fun x ↦ (flatSphereBundle.val_unitSection x).symm
 
 /-- The orthogonal complement `ŝ^⊥ = (ℝ ∙ ŝ x)ᗮ` of the unit section in the fibres of the flat
 rank-three bundle. -/
