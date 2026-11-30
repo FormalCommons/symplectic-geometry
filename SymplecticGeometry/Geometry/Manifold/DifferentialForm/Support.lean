@@ -7,6 +7,7 @@ module
 
 public import TauCeti.Geometry.Manifold.DifferentialForm.Smooth
 public import TauCeti.Geometry.Manifold.DifferentialForm.Pullback.Basic
+public import TauCeti.Geometry.Manifold.DifferentialForm.Wedge.Basic
 import TauCeti.Geometry.Manifold.DifferentialForm.Support
 
 /-!
@@ -24,12 +25,16 @@ continuous forms of any degree in place of integrable top forms.
 Along an inducing map `f`, for instance the inclusion of a subset, the pull-back of a form with
 compact support in the range of `f` has compact support
 (`TauCeti.RoughForm.isCompact_tsupport_mpullback_of_isInducing`), as for a proper map in Tau Ceti's
-`TauCeti.RoughForm.isCompact_tsupport_mpullback`.
+`TauCeti.RoughForm.isCompact_tsupport_mpullback`. Along a continuous map `f`, the wedge
+`η ∧ f^* β` vanishes off `f ⁻¹' tsupport β`
+(`TauCeti.RoughForm.tsupport_wedge_mpullback_subset_preimage`).
 
 ## Main results
 
 * `TauCeti.RoughForm.isCompact_tsupport_mpullback_of_isInducing`: the pull-back along an inducing
   map of a form with compact support in its range has compact support.
+* `TauCeti.RoughForm.tsupport_wedge_mpullback_subset_preimage`: the support of `η ∧ f^* β` lies
+  in the preimage under `f` of the support of `β`.
 * `TauCeti.IsSmoothForm.exists_eq_sum_tsupport_subset`: a continuous compactly supported form on a
   Hausdorff manifold is a finite sum of continuous compactly supported forms, each supported in a
   given neighbourhood of a point.
@@ -61,6 +66,16 @@ theorem RoughForm.isCompact_tsupport_mpullback_of_isInducing {f : X → Y} (hf :
   (hf.isCompact_preimage' hφ hφf).of_isClosed_subset
     (_root_.isClosed_tsupport (α := E [⋀^Fin k]→L[ℝ] F) _)
     (tsupport_mpullback_subset_preimage hf.continuous φ)
+
+/-- For a continuous map `f : X → Y`, a `p`-form `η` on `X` and a `q`-form `β` on `Y`, the
+support of `η ∧ f^* β` lies in the preimage under `f` of the support of `β`. -/
+theorem RoughForm.tsupport_wedge_mpullback_subset_preimage {f : X → Y} (hf : Continuous f)
+    {p q : ℕ} (η : RoughForm I X ℝ p) (β : RoughForm I' Y ℝ q) :
+    _root_.tsupport (α := E [⋀^Fin (p + q)]→L[ℝ] ℝ) (RoughForm.wedge η (mpullback I I' f β)) ⊆
+      f ⁻¹' _root_.tsupport (α := E' [⋀^Fin q]→L[ℝ] ℝ) β := by
+  rw [RoughForm.wedge_def]
+  exact (RoughForm.tsupport_wedgeWith_subset_right _ _ _).trans
+    (RoughForm.tsupport_mpullback_subset_preimage hf β)
 
 end Inducing
 

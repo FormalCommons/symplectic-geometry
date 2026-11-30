@@ -91,7 +91,7 @@ that chart. Since
 form of integral `1` (`TauCeti.exists_compactlySupportedClosedForms_integralTopForm_eq_one`)
 supported in a smoothly contractible open set `U` of a base set
 (`exists_mem_subset_isSmoothlyContractible`). The integral over `M` is then one over `U × F`
-(`TauCeti.MapFiber.Atlas.IsContMDiff.integralTopForm_mpullback_symm_val_prod_wedge_mpullback`).
+(`TauCeti.MapFiber.Atlas.IsContMDiff.integralTopForm_mpullback_symm_val_prod`).
 There the pull-back of `Θ` differs by an exact form from the pull-back of its restriction to one
 fibre (`TauCeti.SmoothForm.sub_mpullback_snd_mpullback_prodMk_mem_exactForms`), which does not
 change the integral (`TauCeti.integralTopForm_wedge_eq_zero_of_mem_exactForms`), and the integral
@@ -491,7 +491,10 @@ theorem integralTopForm_wedge_mpullback_of_isSmoothlyContractible
       (SmoothForm.mpullback_mem_closedForms _ _
         (mem_closedForms_of_finrank_le IB (by simpa using oB.card_eq.ge) β))⟩
   -- Step 1: compute the integral through `Φ`.
-  rw [← hA.integralTopForm_mpullback_symm_val_prod_wedge_mpullback oB oF oM hoM hU Θ.val hβU,
+  have hΘβ := (RoughForm.tsupport_wedge_mpullback_subset_preimage A.continuous_proj Θ.val.val
+    β.val).trans (Set.preimage_mono hβU)
+  rw [← SmoothForm.coe_mpullback _ hA.contMDiff_proj, ← SmoothForm.coe_wedge] at hΘβ
+  rw [← hA.integralTopForm_mpullback_symm_val_prod oB oF oM hoM hU hΘβ,
     ← SmoothForm.coe_mpullback _ hΦ, SmoothForm.mpullback_wedge, SmoothForm.mpullback_mpullback,
     SmoothForm.mpullback_congr (f := proj ∘ Φ) _ (contMDiff_subtypeVal.comp contMDiff_fst)
       (funext fun p ↦ e.proj_symm_apply' (hU p.1.property)),
