@@ -90,7 +90,7 @@ are these at the constant structure `J₀ = stdComplexStructure ι`.
   symmetric up to `‖dJ_z‖ ‖df_z‖`
   (`SymplecticGeometry.norm_complexLinearPart_fderiv_flatDelWith_apply_sub_le`). The sum over `i`
   of the complex coordinates `(w x)ᵢ` times the values of that complex-linear part at `(y, e_i)`
-  differs from `B y x` by at most `card ι` times that bound
+  differs from `B y x` by at most `card ι * (½ ‖dJ_z‖ ‖df_z‖ ‖x‖ ‖y‖)`
   (`SymplecticGeometry.norm_sum_complexLinearPart_fderiv_flatDelWith_sub_complexLinearPart_le`);
   `d²f_z` differs from `B` by at most `(2 ‖d(∂̄f)_z‖ + ‖dJ_z‖ ‖df_z‖) ‖x‖ ‖y‖`
   (`SymplecticGeometry.norm_fderiv_fderiv_apply_sub_complexLinearPart_le`).
@@ -723,7 +723,7 @@ theorem norm_complexLinearPart_fderiv_flatDelWith_sub_complexLinearPart_le {f : 
 /-- **The complex-linear part of the derivative of the flat `∂` is nearly symmetric.** Let `J` be
 differentiable at `z` with `J z = J₀` and let `f` be `C²` at `z`. The complex-linear part, for
 `J₀` on the source and multiplication by `i` on `StdSpace ι →L[ℝ] ℂ`, of the derivative of the
-flat `∂` of `f` at `z`, a real-bilinear form `B`, has `‖B a v - B v a‖ ≤ ‖dJ_z‖ ‖df_z‖ ‖a‖ ‖v‖`:
+flat `∂` of `f` at `z`, a real-bilinear form `K`, has `‖K a v - K v a‖ ≤ ‖dJ_z‖ ‖df_z‖ ‖a‖ ‖v‖`:
 by the symmetry of `d²f_z`, only the terms in `dJ_z` fail to be symmetric. -/
 theorem norm_complexLinearPart_fderiv_flatDelWith_apply_sub_le {f : StdSpace ι → ℂ}
     {z : StdSpace ι} (hJ : DifferentiableAt ℝ J z) (hJz : J z = stdComplexStructureCLM ι)
@@ -747,13 +747,9 @@ theorem norm_complexLinearPart_fderiv_flatDelWith_apply_sub_le {f : StdSpace ι 
     (Complex.smulIEquiv ℂ : ℂ →L[ℝ] ℂ)).comp
     (complexLinearPartContinuousLinearMap (stdComplexStructureCLM ι)
       (Complex.smulIEquiv (StdSpace ι →L[ℝ] ℂ) : (StdSpace ι →L[ℝ] ℂ) →L[ℝ] _)
-      (fderiv ℝ (fderiv ℝ f) z)) with hB_def
-  -- The part of `d²f_z` that is complex linear in both arguments is symmetric, as `d²f_z` is.
-  have hB : B v a = B a v := by
-    simp only [hB_def, complexLinearPartContinuousLinearMap_smulIEquiv_comp_apply_apply]
-    rw [hH v a, hH (stdComplexStructureCLM ι v) a, hH v (stdComplexStructureCLM ι a),
-      hH (stdComplexStructureCLM ι v) (stdComplexStructureCLM ι a)]
-    abel_nf
+      (fderiv ℝ (fderiv ℝ f) z))
+  have hB : B v a = B a v :=
+    complexLinearPartContinuousLinearMap_smulIEquiv_comp_apply_apply_comm _ hH v a
   calc _ = ‖(K a v - B a v) - (K v a - B v a)‖ := by rw [hB]; abel_nf
     _ ≤ _ := (norm_sub_le _ _).trans (by linarith)
 
