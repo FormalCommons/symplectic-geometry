@@ -127,7 +127,8 @@ theorem injective_mfderiv_globalFlow_timeChange {x : M}
     exact h
   refine (injective_iff_map_eq_zero _).2 fun w hw ↦ ?_
   have h0 : mvfderiv I τ x w • v x + w = 0 :=
-    injective_mfderiv_flowOf hv hcomplete (τ x) x (by rw [← hd, map_zero]; exact hw)
+    (bijective_mfderiv_flowOf hv (hcomplete.mem_flowDomain (τ x) x)).1
+      (by rw [← hd, map_zero]; exact hw)
   -- Applying `dτ` gives `dτ(w) (1 + dτ(v)) = 0`, so `dτ(w) = 0`, and then `w = 0`.
   have h1 : mvfderiv I τ x w * (1 + mvfderiv I τ x (v x)) = 0 := by
     have := congrArg (mvfderiv I τ x) h0

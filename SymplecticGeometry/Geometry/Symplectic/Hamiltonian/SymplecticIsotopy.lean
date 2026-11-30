@@ -98,7 +98,7 @@ theorem mem_symplecticVectorFields_iff_forall_mpullback_flowOf_apply [FiniteDime
   -- Near `t = 0` the pulled-back forms at `y` are constant, so their derivative there vanishes.
   have hopen : {s | (s, y) ∈ flowDomain X} ∈ 𝓝 (0 : ℝ) :=
     ((isOpen_flowDomain hX).preimage (Continuous.prodMk_left y)).mem_nhds
-      (mem_flowDomain_zero hX y)
+      (mem_flowDomain_zero (hX y))
   have hconst : (fun s ↦ mpullback J J (flowOf X s) σ.val y) =ᶠ[𝓝 0] fun _ ↦ σ.val y :=
     Filter.mem_of_superset hopen fun s hs ↦ h s y hs
   exact ((hasDerivAt_mpullback_flowOf_zero hX y (σ.mdifferentiableAt y)).congr_of_eventuallyEq

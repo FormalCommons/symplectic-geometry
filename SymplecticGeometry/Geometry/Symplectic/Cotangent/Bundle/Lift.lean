@@ -384,10 +384,10 @@ theorem isMIntegralCurveOn_liftFlow (z : CotangentBundle I L) :
   -- Near time `t`, the lifted curve is the flow of `X` through `w`, restarted at time `t`.
   have h₁ : ∀ᶠ s in 𝓝 (0 : ℝ), (s, flowOf Y t z.proj) ∈ flowDomain Y :=
     (isOpen_setOf_mem_flowDomain hY1 continuous_id continuous_const).mem_nhds
-      (mem_flowDomain_zero hY1 _)
+      (mem_flowDomain_zero (hY1 _))
   have h₂ : ∀ᶠ s in 𝓝 (0 : ℝ), (s, w) ∈ flowDomain X :=
     (isOpen_setOf_mem_flowDomain hX1 continuous_id continuous_const).mem_nhds
-      (mem_flowDomain_zero hX1 _)
+      (mem_flowDomain_zero (hX1 _))
   have hsub : Tendsto (fun r ↦ r - t) (𝓝 t) (𝓝 0) := by
     simpa using (continuous_sub_right t).tendsto t
   have heq : (fun r ↦ liftFlow Y r z) =ᶠ[𝓝 t] (fun s ↦ flowOf X s w) ∘ (· + -t) := by
@@ -396,7 +396,7 @@ theorem isMIntegralCurveOn_liftFlow (z : CotangentBundle I L) :
       flowOf_eq_liftFlow_of_isHamiltonianVectorField hY hX hr.2,
       liftFlow_liftFlow hY1 hD hr.1, add_sub_cancel]
   have hd :=
-    ((isMIntegralCurveAt_flowOf hX1 (mem_flowDomain_zero hX1 w)).comp_add (-t)).hasMFDerivAt
+    ((isMIntegralCurveAt_flowOf hX1 (mem_flowDomain_zero (hX1 w))).comp_add (-t)).hasMFDerivAt
   have hval : ((fun s ↦ flowOf X s w) ∘ (· + -t)) (0 - -t) = w := by
     simp
   rw [hval, zero_sub, neg_neg] at hd

@@ -316,7 +316,8 @@ theorem mfderiv_flow_apply_self (t : ℝ) (y : M) :
 theorem injective_mfderiv_flow (t : ℝ) (x : M) :
     Injective (mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) (hW.flow t) x) := by
   rw [← hW.flowOf_eq_flow]
-  exact injective_mfderiv_flowOf (hW.contMDiff_field.of_le (by simp)) hW.isCompleteVectorField t x
+  exact (bijective_mfderiv_flowOf (hW.contMDiff_field.of_le (by simp))
+    (hW.isCompleteVectorField.mem_flowDomain t x)).1
 
 /-- The critical points of `f` are rest points of the flow, since the gradient-like field `X`
 vanishes there. -/
