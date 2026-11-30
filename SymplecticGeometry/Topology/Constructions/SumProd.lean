@@ -41,13 +41,13 @@ variable {X Y Z : Type*} [TopologicalSpace X] [TopologicalSpace Y] {f g : X → 
 agree near `x.2`. -/
 theorem uncurry_left (h : Function.uncurry f =ᶠ[𝓝 x] Function.uncurry g) :
     f x.1 =ᶠ[𝓝 x.2] g x.1 :=
-  h.comp_tendsto ((continuous_const.prodMk continuous_id).tendsto' x.2 x rfl)
+  h.comp_tendsto ((Continuous.prodMk_right x.1).tendsto x.2)
 
 /-- If `Function.uncurry f` and `Function.uncurry g` agree near `x`, then `fun a ↦ f a x.2` and
 `fun a ↦ g a x.2` agree near `x.1`. -/
 theorem uncurry_right (h : Function.uncurry f =ᶠ[𝓝 x] Function.uncurry g) :
     (fun a ↦ f a x.2) =ᶠ[𝓝 x.1] fun a ↦ g a x.2 :=
-  h.comp_tendsto ((continuous_id.prodMk continuous_const).tendsto' x.1 x rfl)
+  h.comp_tendsto ((Continuous.prodMk_left x.2).tendsto x.1)
 
 end Filter.EventuallyEq
 

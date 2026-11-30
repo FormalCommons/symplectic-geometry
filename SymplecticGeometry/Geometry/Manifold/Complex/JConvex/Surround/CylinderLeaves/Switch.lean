@@ -5,6 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
+public import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.CylinderLeaves.Leaf
 public import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.CylinderLeaves.LocalForm
 import Mathlib.Analysis.SpecialFunctions.Sqrt
 import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.CylinderLeaves.NearBottom
@@ -18,13 +19,14 @@ smoothed minimum `ρ u R = smoothedMin w (ρ̂ u R) (q u R)` of the curve
 `q = cylinderCurve w_Q c V Q P_u` (`CylinderLeaves/Curve.lean`), with
 `P_u R = P (R - R_p u) + S (R - R_s u)`, and of `ρ̂ u`, which switches at `u₀ + η`: it is the
 standard leaf `√(R ^ 2 - u) / 8` for `u ≤ u₀ + η` and the clamped leaf over `R`,
-`max δ (leafOverR ψ δ rₐ u₃' u)` (`CylinderLeaves/OverR.lean`), beyond.
+`max δ (leafOverR ψ δ rₐ u₃' u)` (`CylinderLeaves/OverR.lean`), beyond: this is
+`assembledCylinderLeaf w ψ δ rₐ u₃' (u₀ + η) w_Q c V Q P S R_p R_s` (`CylinderLeaves/Leaf.lean`).
 
-* `SymplecticGeometry.contDiffOn_smoothedMin_ite_cylinderCurve`: `ρ` is `C^∞` in `(u, R)` at
+* `SymplecticGeometry.contDiffOn_assembledCylinderLeaf`: `ρ` is `C^∞` in `(u, R)` at
   every point with `u < u₂`.
-* `SymplecticGeometry.exists_forall_smoothedMin_ite_cylinderCurve_eq`: below a height
+* `SymplecticGeometry.exists_forall_assembledCylinderLeaf_eq`: below a height
   `R_q + ε`, the leaf near the switch is the curve `q`.
-* `SymplecticGeometry.smoothedMin_ite_cylinderCurve_eventuallyEq_or`: near each point
+* `SymplecticGeometry.assembledCylinderLeaf_eventuallyEq_or`: near each point
   `(u₀ + η, R)`, the leaf is the curve `q` or the lower form
   `smoothedMin w (√(R ^ 2 - u) / 8) (q u R)`.
 
@@ -64,7 +66,7 @@ for `u > u₀ + η / 2` and `R < R_q + ε`, the leaf
 `P_u R = P (R - R_p u) + S (R - R_s u)`, and `ρ̂ u R` is `√(R ^ 2 - u) / 8` for `u ≤ u₀ + η` and
 `max δ (leafOverR ψ δ rₐ u₃' u R)` beyond. Up to `u₀ + η`, `q u = c u + Q` lies below the
 standard leaf; past it, `q u < δ - w`. -/
-theorem exists_forall_smoothedMin_ite_cylinderCurve_eq {ψ : ℝ → ℝ → ℝ}
+theorem exists_forall_assembledCylinderLeaf_eq {ψ : ℝ → ℝ → ℝ}
     {w_Q w δ a rₐ R_q u₀ u₃' η : ℝ} {c V Q P S R_p R_s : ℝ → ℝ}
     (hδ : 0 < δ) (hR_q : 16 * δ ≤ R_q) (hu₀ : -(64 * δ ^ 2) ≤ u₀) (hu₃' : u₀ + η < u₃')
     (hu₃'0 : u₃' < 0) (hw_Q : 0 < w_Q) (hw_Qw : w_Q ≤ w / 1000) (hwδ : w ≤ δ / 16)
@@ -76,9 +78,7 @@ theorem exists_forall_smoothedMin_ite_cylinderCurve_eq {ψ : ℝ → ℝ → ℝ
     (hc : ∀ u, u₀ + η < u → c u ≤ δ / 32) (hV : ∀ u, u₀ + η < u → V u ≤ 2 * w_Q + δ / 160)
     (hRp : ∀ u, u₀ + η < u → R_q ≤ R_p u) (hRs : ∀ u, u₀ + η < u → R_p u + a ≤ R_s u) :
     ∃ ε > 0, ∀ u R, u₀ + η / 2 < u → R < R_q + ε →
-      smoothedMin w
-        (if u ≤ u₀ + η then √(R ^ 2 - u) / 8 else max δ (leafOverR ψ δ rₐ u₃' u R))
-        (cylinderCurve w_Q c V Q (fun u R ↦ P (R - R_p u) + S (R - R_s u)) u R) =
+      assembledCylinderLeaf w ψ δ rₐ u₃' (u₀ + η) w_Q c V Q P S R_p R_s u R =
       cylinderCurve w_Q c V Q (fun u R ↦ P (R - R_p u) + S (R - R_s u)) u R := by
   have hw : 0 < w := by linarith
   obtain ⟨ε₁, hε₁, hNB⟩ :=
@@ -93,17 +93,17 @@ theorem exists_forall_smoothedMin_ite_cylinderCurve_eq {ψ : ℝ → ℝ → ℝ
   have hεa : min (min ε₁ ε₂) a ≤ a := min_le_right _ _
   have hε₁' : min (min ε₁ ε₂) a ≤ ε₁ := (min_le_left _ _).trans (min_le_left _ _)
   have hε₂' : min (min ε₁ ε₂) a ≤ ε₂ := (min_le_left _ _).trans (min_le_right _ _)
-  split_ifs with hu'
+  rcases le_or_gt u (u₀ + η) with hu' | hu'
   · -- Before the switch, `q = c u + Q`, which lies below the standard leaf.
     have hPu : 0 ≤ P (R - R_p u) + S (R - R_s u) := add_nonneg (hP₀ _) (hS₀ _)
     have hqx : cylinderCurve w_Q c V Q (fun u R ↦ P (R - R_p u) + S (R - R_s u)) u R =
         c u + Q R := by
       refine cylinderCurve_eq_add_left hw_Q c ?_ ?_ <;>
         rw [hVη _ hu'] <;> linarith [hQlt R (by linarith)]
-    rw [hqx]
+    rw [assembledCylinderLeaf_of_le hu', hqx]
     exact hNB _ _ _ (by linarith) (by linarith) (hcη _ ⟨hu.le, hu'⟩) (by linarith)
   · -- Past it, `q < δ - w`.
-    replace hu' := not_le.1 hu'
+    rw [assembledCylinderLeaf_of_lt hu']
     refine smoothedMin_eq_right hw ?_
     have := cylinderCurve_lt_sub_of_le_add (Q := Q) hw_Q hw_Qw hwδ hP hS hPa (hc _ hu')
       (hV _ hu') (show R ≤ R_p u + a by linarith [hRp _ hu'])
@@ -112,13 +112,13 @@ theorem exists_forall_smoothedMin_ite_cylinderCurve_eq {ψ : ℝ → ℝ → ℝ
 
 /-- **At the switch, the leaf is locally the curve or the lower form.** Let `0 < δ < r₀`,
 `R_q = 8 (r₀ + 2 δ)`, `0 < η`, and let the data be as in
-`exists_forall_smoothedMin_ite_cylinderCurve_eq`, with the leaves `ψ u` convex shapes on
+`exists_forall_assembledCylinderLeaf_eq`, with the leaves `ψ u` convex shapes on
 `(u₀, u₃'] × (δ, ∞)` and standard from `r₀` on for `u ∈ (u₀, u₃']`. Then near each point
 `(u₀ + η, R)`, the leaf `smoothedMin w (ρ̂ u R) (q u R)`, where `ρ̂ u R = √(R ^ 2 - u) / 8` for
 `u ≤ u₀ + η` and `max δ (leafOverR ψ δ rₐ u₃' u R)` beyond, is equal to the curve
 `q = cylinderCurve w_Q c V Q P_u`, with `P_u R = P (R - R_p u) + S (R - R_s u)`, or to the
 lower form `smoothedMin w (√(R ^ 2 - u) / 8) (q u R)`. -/
-theorem smoothedMin_ite_cylinderCurve_eventuallyEq_or {ψ : ℝ → ℝ → ℝ}
+theorem assembledCylinderLeaf_eventuallyEq_or {ψ : ℝ → ℝ → ℝ}
     {w_Q w δ a rₐ r₀ R_q u₀ u₃' η : ℝ} {c V Q P S R_p R_s : ℝ → ℝ}
     (hδ : 0 < δ) (hr₀ : δ < r₀) (hR_q : R_q = 8 * (r₀ + 2 * δ))
     (hη : 0 < η) (hu₀ : -(64 * δ ^ 2) ≤ u₀) (hu₃' : u₀ + η < u₃') (hu₃'0 : u₃' < 0)
@@ -132,21 +132,17 @@ theorem smoothedMin_ite_cylinderCurve_eventuallyEq_or {ψ : ℝ → ℝ → ℝ}
     (hRp : ∀ u, u₀ + η < u → R_q ≤ R_p u) (hRs : ∀ u, u₀ + η < u → R_p u + a ≤ R_s u)
     (hconv : ∀ x ∈ Ioc u₀ u₃' ×ˢ Ioi δ, IsConvexShapeAt (ψ x.1) x.2)
     (hstd : ∀ u ∈ Ioc u₀ u₃', ∀ r, r₀ ≤ r → ψ u r = √(64 * r ^ 2 + u)) (R : ℝ) :
-    (fun x : ℝ × ℝ ↦ smoothedMin w
-      (if x.1 ≤ u₀ + η then √(x.2 ^ 2 - x.1) / 8 else max δ (leafOverR ψ δ rₐ u₃' x.1 x.2))
-      (cylinderCurve w_Q c V Q (fun u R ↦ P (R - R_p u) + S (R - R_s u)) x.1 x.2))
+    (fun x : ℝ × ℝ ↦ assembledCylinderLeaf w ψ δ rₐ u₃' (u₀ + η) w_Q c V Q P S R_p R_s x.1 x.2)
       =ᶠ[𝓝 (u₀ + η, R)]
       (fun x : ℝ × ℝ ↦
         cylinderCurve w_Q c V Q (fun u R ↦ P (R - R_p u) + S (R - R_s u)) x.1 x.2) ∨
-    (fun x : ℝ × ℝ ↦ smoothedMin w
-      (if x.1 ≤ u₀ + η then √(x.2 ^ 2 - x.1) / 8 else max δ (leafOverR ψ δ rₐ u₃' x.1 x.2))
-      (cylinderCurve w_Q c V Q (fun u R ↦ P (R - R_p u) + S (R - R_s u)) x.1 x.2))
+    (fun x : ℝ × ℝ ↦ assembledCylinderLeaf w ψ δ rₐ u₃' (u₀ + η) w_Q c V Q P S R_p R_s x.1 x.2)
       =ᶠ[𝓝 (u₀ + η, R)]
       (fun x : ℝ × ℝ ↦ smoothedMin w (√(x.2 ^ 2 - x.1) / 8)
         (cylinderCurve w_Q c V Q (fun u R ↦ P (R - R_p u) + S (R - R_s u)) x.1 x.2)) := by
   -- Below a height `R_q + ε` the leaf is `q`, and above `8 r₀` both choices of `ρ̂ u` are the
   -- standard leaf.
-  obtain ⟨ε, hε, hbot⟩ := exists_forall_smoothedMin_ite_cylinderCurve_eq (ψ := ψ) (rₐ := rₐ)
+  obtain ⟨ε, hε, hbot⟩ := exists_forall_assembledCylinderLeaf_eq (ψ := ψ) (rₐ := rₐ)
     hδ (by rw [hR_q]; linarith) hu₀ hu₃' hu₃'0 hw_Q hw_Qw hwδ hQ hQ₀ hP hP₀ ha hPa hS hS₀ hcη
     hVη hc hV hRp hRs
   rcases lt_or_ge R (R_q + ε) with hR | hR
@@ -158,11 +154,11 @@ theorem smoothedMin_ite_cylinderCurve_eventuallyEq_or {ψ : ℝ → ℝ → ℝ}
     filter_upwards [prod_mem_nhds (Iio_mem_nhds hu₃')
       (Ioi_mem_nhds (show 8 * r₀ < R by rw [hR_q] at hR; linarith))] with x ⟨hx₁, hx₂⟩
     replace hx₁ : x.1 < u₃' := hx₁
-    split_ifs with hx
-    · rfl
-    rw [max_leafOverR_eq_sqrt_of_le_of_lt hδ.le hr₀ hx₁.le (hx₁.trans hu₃'0).le hx₂
-      (fun r' hr' ↦ hconv ⟨x.1, r'⟩ ⟨⟨by linarith [not_le.1 hx], hx₁.le⟩, hr'⟩)
-      (hstd _ ⟨by linarith [not_le.1 hx], hx₁.le⟩)]
+    rcases le_or_gt x.1 (u₀ + η) with hx | hx
+    · exact assembledCylinderLeaf_of_le hx
+    rw [assembledCylinderLeaf_of_lt hx, max_leafOverR_eq_sqrt_of_le_of_lt hδ.le hr₀ hx₁.le
+      (hx₁.trans hu₃'0).le hx₂ (fun r' hr' ↦ hconv ⟨x.1, r'⟩ ⟨⟨by linarith, hx₁.le⟩, hr'⟩)
+      (hstd _ ⟨by linarith, hx₁.le⟩)]
 
 /-- **The cylinder leaves are smooth across `u₀ + η`.** Let
 `q = cylinderCurve w_Q c V Q P_u`, with `P_u R = P (R - R_p u) + S (R - R_s u)`, be continuous,
@@ -176,7 +172,7 @@ continuous at `R_q` and zero on `(-∞, R_q]`; `P ≥ 0` nondecreasing, `0 < a` 
 `(u₀ + η, u₂)`, and standard from `r₀` on for `u ∈ (u₀, u₃']`. Then the leaf
 `smoothedMin w (ρ̂ u R) (q u R)`, where `ρ̂ u R = √(R ^ 2 - u) / 8` for `u ≤ u₀ + η` and
 `ρ̂ u R = max δ (leafOverR ψ δ rₐ u₃' u R)` beyond, is `C^∞` in `(u, R)` on `(-∞, u₂) × ℝ`. -/
-theorem contDiffOn_smoothedMin_ite_cylinderCurve {ψ : ℝ → ℝ → ℝ}
+theorem contDiffOn_assembledCylinderLeaf {ψ : ℝ → ℝ → ℝ}
     {w_Q w δ a rₐ r₀ R_q u₀ u₂ u₃' η : ℝ} {c V Q P S R_p R_s : ℝ → ℝ}
     (hδ : 0 < δ) (hδrₐ : δ ≤ rₐ) (hr₀ : δ < r₀) (hR_q : R_q = 8 * (r₀ + 2 * δ))
     (hη : 0 < η) (hu₀ : -(64 * δ ^ 2) ≤ u₀) (hu₃' : u₀ + η < u₃') (hu₃'0 : u₃' < 0)
@@ -198,9 +194,8 @@ theorem contDiffOn_smoothedMin_ite_cylinderCurve {ψ : ℝ → ℝ → ℝ}
     (hs : ContDiffOn ℝ ∞ (Function.uncurry ψ) (Ioo u₀ u₂ ×ˢ Ici rₐ))
     (hRa : ∀ u ∈ Ioo (u₀ + η) u₂, ψ u rₐ ≤ R_p u + a)
     (hstd : ∀ u ∈ Ioc u₀ u₃', ∀ r, r₀ ≤ r → ψ u r = √(64 * r ^ 2 + u)) :
-    ContDiffOn ℝ ∞ (fun p : ℝ × ℝ ↦ smoothedMin w
-      (if p.1 ≤ u₀ + η then √(p.2 ^ 2 - p.1) / 8 else max δ (leafOverR ψ δ rₐ u₃' p.1 p.2))
-      (cylinderCurve w_Q c V Q (fun u R ↦ P (R - R_p u) + S (R - R_s u)) p.1 p.2))
+    ContDiffOn ℝ ∞
+      (fun p : ℝ × ℝ ↦ assembledCylinderLeaf w ψ δ rₐ u₃' (u₀ + η) w_Q c V Q P S R_p R_s p.1 p.2)
       (Iio u₂ ×ˢ univ) := by
   set q := cylinderCurve w_Q c V Q (fun u R ↦ P (R - R_p u) + S (R - R_s u))
   rintro p ⟨hp, -⟩
@@ -217,10 +212,10 @@ theorem contDiffOn_smoothedMin_ite_cylinderCurve {ψ : ℝ → ℝ → ℝ}
   · -- Before the switch.
     refine (hbefore (by linarith)).congr_of_eventuallyEq ?_
     filter_upwards [continuous_fst.continuousAt.eventually (gt_mem_nhds hlt)] with x hx
-    simp only [hx.le, ↓reduceIte]
+    exact assembledCylinderLeaf_of_le hx.le
   · -- At the switch, the leaf is locally the curve or the lower form.
     have hp' : (u₀ + η, p.2) = p := Prod.ext heq.symm rfl
-    rcases smoothedMin_ite_cylinderCurve_eventuallyEq_or (ψ := ψ) (rₐ := rₐ) hδ hr₀ hR_q hη hu₀
+    rcases assembledCylinderLeaf_eventuallyEq_or (ψ := ψ) (rₐ := rₐ) hδ hr₀ hR_q hη hu₀
       hu₃' hu₃'0 hw_Q hw_Qw hwδ hQ hQ₀ hP hP₀ ha hPa hS hS₀ hcη hVη hc hV hRp hRs
       (fun x hx ↦ hconv x (Or.inl hx)) hstd p.2 with h | h <;> rw [hp'] at h
     · exact hqp.congr_of_eventuallyEq h
@@ -234,11 +229,11 @@ theorem contDiffOn_smoothedMin_ite_cylinderCurve {ψ : ℝ → ℝ → ℝ}
     rcases hcover ⟨⟨hgt, hp⟩, mem_univ _⟩ with h₁ | h₂
     · refine hqp.congr_of_eventuallyEq ?_
       filter_upwards [hpast, hU₁.mem_nhds h₁] with x hx hxU
-      simp only [hx.not_ge, ↓reduceIte]
+      rw [assembledCylinderLeaf_of_lt hx]
       exact hU₁q x hxU
     · refine ((hU₂s p h₂).2.2.smoothedMin hqp w).congr_of_eventuallyEq ?_
       filter_upwards [hpast] with x hx
-      simp only [hx.not_ge, ↓reduceIte]
+      exact assembledCylinderLeaf_of_lt hx
 
 end SymplecticGeometry
 

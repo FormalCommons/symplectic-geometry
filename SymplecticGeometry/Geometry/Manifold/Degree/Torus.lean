@@ -45,8 +45,10 @@ The area form vanishes nowhere (`SymplecticGeometry.torusAreaForm_ne_zero`): the
 sends to `(a, 0)` and a vector `w` that it sends to `(0, b)` give
 `(pr₁^* dθ ∧ pr₂^* dθ)(u, w) = dθ(a) dθ(b)`, which is not zero when `dθ(a)` and `dθ(b)` are not.
 
-The two projections `torus → Circle` are smooth, and so is the pair `x ↦ (f x, g x)` of smooth
-maps `f g : M → Circle`, as a map into the torus
+The two projections `torus → Circle` are smooth, and so is the pair `w ↦ (w₁, w₂) ∈ ℂ × ℂ` of
+the coordinates in `ℂ`
+(`SymplecticGeometry.ClosedConnectedOrientedSurface.contMDiff_coe_prod_torus`). So is the pair
+`x ↦ (f x, g x)` of smooth maps `f g : M → Circle`, as a map into the torus
 (`SymplecticGeometry.ClosedConnectedOrientedSurface.contMDiff_prodMk_torus`). For `n ≠ 0`, the
 power map `w ↦ w ^ n` of the torus is a local diffeomorphism
 (`SymplecticGeometry.ClosedConnectedOrientedSurface.isLocalDiffeomorph_npow_torus`): in the product
@@ -212,6 +214,13 @@ theorem contMDiff_fst_torus {n : WithTop ℕ∞} : ContMDiff (M := torus) (𝓡 
 /-- The second projection of the torus onto the circle is `C^n`. -/
 theorem contMDiff_snd_torus {n : WithTop ℕ∞} : ContMDiff (M := torus) (𝓡 2) (𝓡 1) n Prod.snd :=
   contMDiff_snd_torusChartedSpace
+
+attribute [local instance] finrank_real_complex_fact' in
+/-- The pair `w ↦ (w₁, w₂) ∈ ℂ × ℂ` of the coordinates of a point of the torus is `C^n`. -/
+theorem contMDiff_coe_prod_torus {n : WithTop ℕ∞} :
+    ContMDiff (M := torus) (𝓡 2) 𝓘(ℝ, ℂ × ℂ) n fun w : Circle × Circle ↦ ((w.1 : ℂ), (w.2 : ℂ)) :=
+  ((contMDiff_coe_sphere (m := n)).comp contMDiff_fst_torus).prodMk_space
+    ((contMDiff_coe_sphere (m := n)).comp contMDiff_snd_torus)
 
 /-- The power map `w ↦ w ^ n` of the torus, for `n ≠ 0`, is a `C^m` local diffeomorphism. -/
 theorem isLocalDiffeomorph_npow_torus {m : ℕ∞ω} {n : ℕ} (hn : n ≠ 0) :

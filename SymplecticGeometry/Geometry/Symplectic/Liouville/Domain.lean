@@ -208,7 +208,7 @@ theorem mvfderiv_completionField_completionEnd_of_eventuallyEq {F : h.Completion
   have hγ := ((h.isMIntegralCurveOn_completionEnd x) s hq).hasMFDerivAt
     (isOpen_Ioi.mem_nhds hq)
   have heq : F ∘ (fun t ↦ h.completionEnd (t, x)) =ᶠ[𝓝 s] fun t ↦ G (t, x) :=
-    hFG.comp_tendsto ((continuous_id.prodMk continuous_const).tendsto' s (s, x) rfl)
+    hFG.comp_tendsto ((Continuous.prodMk_left x).tendsto s)
   exact ((Manifold.hasDerivAt_comp_curve hd hγ).congr_of_eventuallyEq heq.symm).deriv.symm
 
 variable (h)
