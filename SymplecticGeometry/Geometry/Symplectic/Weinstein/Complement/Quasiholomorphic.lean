@@ -19,6 +19,8 @@ public import TauCeti.Geometry.Symplectic.Liouville.VectorField
 public import TauCeti.Geometry.Symplectic.Manifold.TwoForm
 public import TauCeti.Geometry.Symplectic.Manifold.Flat
 import TauCeti.Geometry.Manifold.LocalDiffeomorph.OpenSubset
+import SymplecticGeometry.Geometry.Symplectic.Manifold.Flat
+import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Opens
 
 /-!
 # Quasiholomorphic sections
@@ -340,13 +342,10 @@ theorem eval₂_zeroSetLiouvilleField (hα : IsCircleConnectionForm α) (hσ : �
     (x : nonzeroOpens hs) (v : TangentSpace I (x : M)) :
     σ.eval₂ x (zeroSetLiouvilleField α k hα hσ hs x) v =
       -(2 * Real.pi * k)⁻¹ * connectionCovector α k (fun z ↦ ‖s z‖⁻¹ • s z) x v := by
-  have h := congrArg (fun γ : RoughForm I (nonzeroOpens hs) ℝ 1 ↦ γ x ![v])
-    (interior_zeroSetLiouvilleField α k hα hσ hs)
-  rw [SmoothTwoForm.interior_apply_eq_ofSubsingleton_flat,
-    ContinuousAlternatingMap.ofSubsingleton_apply_apply, SmoothTwoForm.flat_apply,
-    SmoothBundleForm.eval₂_apply, SmoothForm.coe_mpullback_subtype_val_apply] at h
-  exact (SmoothBundleForm.eval₂_apply σ x _ v).trans
-    (h.trans (zeroSetPrimitive_apply α k hα hs x v))
+  rw [zeroSetLiouvilleField_def]
+  exact (SmoothForm.eval₂_mpullback_subtypeVal σ x _ v).symm.trans <|
+    (SmoothTwoForm.IsNondegenerate.eval₂_interiorEquiv_symm _ _ x v).trans
+      (zeroSetPrimitive_apply α k hα hs x v)
 
 variable [I.Boundaryless]
 
