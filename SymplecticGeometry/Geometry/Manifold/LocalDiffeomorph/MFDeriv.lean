@@ -64,6 +64,8 @@ Tau Ceti's `PartialDiffeomorph.inner_fderiv_comp_symm`, with `B` in place of the
   inverse.
 * `OpenPartialHomeomorph.eventuallyEq_of_eventually_mfderiv_apply_eq`: two vector fields whose
   readings in such a chart agree near `e p` agree near `p`.
+* `PartialDiffeomorph.mvfderiv_apply_mfderiv_symm_apply`: for `Φ` into a normed space and `w` in
+  its target, `dΦ_{Φ⁻¹ w} ∘ d(Φ⁻¹)_w` is the identity, with `dΦ` read as a map into the space.
 * `PartialDiffeomorph.fderiv_comp_symm`: for a partial diffeomorphism `Φ` from `M` into a normed
   space, `n ≠ 0`, and any `g` from `M` into a normed space, the derivative of `g ∘ Φ.symm` is the
   differential of `g` composed with that of `Φ.symm`.
@@ -160,6 +162,15 @@ section CompSymm
 
 variable {F G : Type*} [NormedAddCommGroup F] [NormedSpace 𝕜 F] [NormedAddCommGroup G]
   [NormedSpace 𝕜 G]
+
+/-- For a partial diffeomorphism `Φ` of nonzero regularity from `M` into a normed space `F` and a
+point `w` of its target, the differential of `Φ` at `Φ.symm w`, as a map into `F`, undoes the
+differential of `Φ.symm` at `w`. -/
+theorem mvfderiv_apply_mfderiv_symm_apply (Φ : PartialDiffeomorph I 𝓘(𝕜, F) M F n) (hn : n ≠ 0)
+    {w : F} (hw : w ∈ Φ.target) (u : F) :
+    mvfderiv I Φ (Φ.symm w) (mfderiv 𝓘(𝕜, F) I Φ.symm w u) = u := by
+  rw [mvfderiv_apply_eq_mfderiv_apply]
+  exact Φ.mfderiv_apply_mfderiv_symm_apply hn hw u
 
 /-- **The derivative of a map read through a partial diffeomorphism.** For a partial
 diffeomorphism `Φ` from `M` into a normed space `F`, of nonzero regularity, and `w` in its target,
@@ -374,9 +385,7 @@ theorem apply_fderiv_symm_trans_eq_of_mvfderiv {R : Type*}
       B u v := by
   have hw' : w ∈ Φ.target ∧ Φ.symm w ∈ Ψ.source := by simpa using hw
   -- The preimage of a vector under the derivative of `Φ` at `Φ⁻¹ w`.
-  have hinv (u : F) : mvfderiv I Φ (Φ.symm w) (mfderiv 𝓘(𝕜, F) I Φ.symm w u) = u := by
-    rw [mvfderiv_apply_eq_mfderiv_apply]
-    exact Φ.mfderiv_apply_mfderiv_symm_apply hn hw'.1 u
+  have hinv := Φ.mvfderiv_apply_mfderiv_symm_apply hn hw'.1
   have hT (u : F) :
       fderiv 𝕜 (Φ.toOpenPartialHomeomorph.symm ≫ₕ Ψ.toOpenPartialHomeomorph) w u =
         mvfderiv I Ψ (Φ.symm w) (mfderiv 𝓘(𝕜, F) I Φ.symm w u) := by
