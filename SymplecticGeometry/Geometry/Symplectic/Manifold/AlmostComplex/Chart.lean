@@ -33,8 +33,9 @@ smooth on the target of `ψ` when `M` has no boundary. Tau Ceti's
 structure on `G`, then depends continuously on the point in the operator norm; and if `ψ` pulls a
 symplectic form `σ₀` on `G` back to a two-form compatible with `J`, then `σ₀` is compatible with
 it. Finally, a chart into `StdSpace ι` that pushes `J` forward to the standard structure `J₀`
-at the image of a point, read in `ι → ℂ` through `complexToRealEuclidean`, is pseudoholomorphic
-at that point into `ι → ℂ` with multiplication by `i`.
+at the image of a point, read in `ι → ℂ` through `complexToRealEuclidean` and followed by a
+continuous complex-linear map into a complex normed space, is pseudoholomorphic at that point
+for multiplication by `i` on the target.
 
 ## Main declarations
 
@@ -74,9 +75,10 @@ at that point into `ι → ℂ` with multiplication by `i`.
   form `σ₀` back to a form compatible with `J` makes `σ₀` compatible with the pushforward of `J`
   at every point of its target. It is a corollary of Tau Ceti's
   `PartialDiffeomorph.compatible_pushforwardAt`, applied to the constant form `σ₀.constSmooth`.
-* `SymplecticGeometry.isPseudoholomorphicAt_complexToRealEuclidean_symm_comp`: a chart into
-  `StdSpace ι` pushing `J` forward to `J₀` at `ψ y`, read in `ι → ℂ`, is pseudoholomorphic at `y`;
-  the case `f = (complexToRealEuclidean ι).symm` of
+* `SymplecticGeometry.isPseudoholomorphicAt_comp_complexToRealEuclidean_symm_comp`: a chart into
+  `StdSpace ι` pushing `J` forward to `J₀` at `ψ y`, read in `ι → ℂ` and followed by a continuous
+  complex-linear map `L` into a complex normed space, is pseudoholomorphic at `y`; the case
+  `f = L ∘ (complexToRealEuclidean ι).symm` of
   `TauCeti.SmoothAlmostComplexStructure.isPseudoholomorphicAt_comp_of_fderiv`.
 
 ## References
@@ -311,17 +313,24 @@ variable {E H M ι : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [Topologi
   [Fintype ι]
 
 /-- Let `ψ` be a smooth chart from `M` into `StdSpace ι` and `y` a point of its source at which
-`ψ` pushes `J` forward to the standard complex structure `J₀`. Then `ψ`, followed by the
-identification `(complexToRealEuclidean ι).symm` of `StdSpace ι` with `ι → ℂ`, is
-pseudoholomorphic at `y` from `J` to multiplication by `i` on `ι → ℂ`. -/
-theorem isPseudoholomorphicAt_complexToRealEuclidean_symm_comp
-    (J : SmoothAlmostComplexStructure I M)
+`ψ` pushes `J` forward to the standard complex structure `J₀`, and let `L` be a continuous
+complex-linear map from `ι → ℂ` to a complex normed space `F`. Then `ψ`, followed by the
+identification `(complexToRealEuclidean ι).symm` of `StdSpace ι` with `ι → ℂ` and then by `L`,
+is pseudoholomorphic at `y` from `J` to multiplication by `i` on `F`. -/
+theorem isPseudoholomorphicAt_comp_complexToRealEuclidean_symm_comp {F : Type*}
+    [NormedAddCommGroup F] [NormedSpace ℂ F] (J : SmoothAlmostComplexStructure I M)
     (ψ : PartialDiffeomorph I 𝓘(ℝ, StdSpace ι) M (StdSpace ι) ∞) {y : M} (hy : y ∈ ψ.source)
-    (hJ : J.chartPushforward ψ.toOpenPartialHomeomorph (ψ y) = stdComplexStructureCLM ι) :
-    IsPseudoholomorphicAt J (SmoothAlmostComplexStructure.ofComplexManifold (ι → ℂ) (ι → ℂ))
-      ((complexToRealEuclidean ι).symm ∘ ψ) y :=
-  J.isPseudoholomorphicAt_comp_of_fderiv ψ hy (complexToRealEuclidean ι).symm.differentiableAt
-    fun w ↦ by simp [hJ, ContinuousLinearEquiv.fderiv]
+    (hJ : J.chartPushforward ψ.toOpenPartialHomeomorph (ψ y) = stdComplexStructureCLM ι)
+    (L : (ι → ℂ) →L[ℂ] F) :
+    IsPseudoholomorphicAt J (SmoothAlmostComplexStructure.ofComplexManifold F F)
+      (L ∘ (complexToRealEuclidean ι).symm ∘ ψ) y := by
+  set L' : StdSpace ι →L[ℝ] F :=
+    (L.restrictScalars ℝ).comp (complexToRealEuclidean ι).symm.toContinuousLinearMap
+  have h : ⇑L ∘ ⇑(complexToRealEuclidean ι).symm = ⇑L' :=
+    funext fun v ↦ by simp [L']
+  rw [← Function.comp_assoc, h]
+  refine J.isPseudoholomorphicAt_comp_of_fderiv ψ hy L'.differentiableAt fun w ↦ ?_
+  simp [L'.fderiv, hJ, L']
 
 end SymplecticGeometry
 

@@ -154,7 +154,7 @@ of the second component that makes `q` equal to the model near the centre. Final
   preimage of the ball of radius `ρ`, followed by `(complexToRealEuclidean ι).symm` and `A`. Where
   the chart pushes an almost complex structure `J'` forward to `J₀`, it is pseudoholomorphic
   from `J'` (`SymplecticGeometry.RescaledUnitaryCharts.isPseudoholomorphicAt_criticalPointChart`,
-  through `TauCeti.SmoothAlmostComplexStructure.isPseudoholomorphicAt_comp_of_fderiv`).
+  through `SymplecticGeometry.isPseudoholomorphicAt_comp_complexToRealEuclidean_symm_comp`).
 * `SymplecticGeometry.RescaledUnitaryCharts.isLefschetzChart_criticalPointChart`: where the
   reading of a pencil quotient is `b + quadric ∘ A` on the ball, this chart is a
   `SymplecticGeometry.IsLefschetzChart` of any map to `ℂℙ¹` whose affine coordinate is that
@@ -954,16 +954,11 @@ theorem isPseudoholomorphicAt_criticalPointChart {k : ℕ} {x : M} {ρ : ℝ}
       stdComplexStructureCLM ι) :
     IsPseudoholomorphicAt J' (SmoothAlmostComplexStructure.ofComplexManifold (ι → ℂ) (ι → ℂ))
       (D.criticalPointChart k x ρ A) y := by
-  set L : StdSpace ι →L[ℝ] (ι → ℂ) := (A.toContinuousLinearEquiv.restrictScalars ℝ :
-    (ι → ℂ) →L[ℝ] (ι → ℂ)).comp (complexToRealEuclidean ι).symm.toContinuousLinearMap
-  have h : ⇑(D.criticalPointChart k x ρ A) = L ∘ D.chart k x := by
-    funext y
-    simp [L]
-  rw [h]
-  refine J'.isPseudoholomorphicAt_comp_of_fderiv (D.chart k x) hy L.differentiableAt
-    fun w ↦ ?_
-  rw [L.fderiv, hJ']
-  simp [L]
+  have h : ⇑(D.criticalPointChart k x ρ A) =
+      ⇑(A.toContinuousLinearEquiv : (ι → ℂ) →L[ℂ] (ι → ℂ)) ∘ (complexToRealEuclidean ι).symm ∘
+        D.chart k x :=
+    funext fun y ↦ by simp [criticalPointChart_apply]
+  exact h ▸ isPseudoholomorphicAt_comp_complexToRealEuclidean_symm_comp J' (D.chart k x) hy hJ' _
 
 /-- **A chart in which the pencil quotient is the quadric is a Lefschetz chart.** Let `k₀ ≤ k`,
 `ρ > 0`, `t` a pair of sections whose first component has a reading at `a` that does not vanish
