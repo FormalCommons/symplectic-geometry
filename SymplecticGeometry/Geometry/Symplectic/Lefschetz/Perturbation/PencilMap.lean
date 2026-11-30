@@ -12,7 +12,7 @@ import SymplecticGeometry.Geometry.Manifold.Projectivization.Action
 import TauCeti.LinearAlgebra.Projectivization.Basic
 import TauCeti.Geometry.Manifold.LocalDiffeomorph.Composition
 import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.DominantDel
-import SymplecticGeometry.Geometry.Manifold.Instances.Projectivization
+import TauCeti.Geometry.Manifold.MFDeriv.ModelChart
 
 /-!
 # The pencil map of a pair of sections
@@ -42,7 +42,11 @@ scalar.
   affine coordinate there is the pencil quotient `SymplecticGeometry.pencilQuotient k s y`;
   `SymplecticGeometry.pencilMap_mem_affineOpen_one` and
   `SymplecticGeometry.affineChart_one_pencilMap` are the same where `(s y).2 ≠ 0`, for the
-  quotient of the swapped pair.
+  quotient of the swapped pair. Wherever the pencil map lies in `affineOpen 0`, its affine
+  coordinate there is the pencil quotient
+  (`SymplecticGeometry.affineChart_pencilMap_of_mem_affineOpen`), and wherever it lies in
+  `affineOpen 1`, the second component does not vanish
+  (`SymplecticGeometry.snd_ne_zero_of_pencilMap_mem_affineOpen_one`).
 * `SymplecticGeometry.RescaledUnitaryCharts.pencilMap_chart_symm`: at the point
   `(D.chart k x).symm z`, the pencil map is the line spanned by the readings of the two components
   at `z`, when these do not both vanish, since both are read in the same unitary frame
@@ -314,12 +318,11 @@ private theorem injective_proj_comp_mvfderiv_affineChart {i : Fin 2} {p : ℙ �
     (hp : p ∈ affineOpen i) :
     Function.Injective (ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : Fin 1 ↦ ℂ) 0 ∘L
       mvfderiv 𝓘(ℝ, Fin 1 → ℂ) (affineChart i) p) := by
-  refine fun a b hab ↦ (bijective_mfderiv_affineChart_real hp).1 (funext fun j ↦ ?_)
-  rw [Subsingleton.elim j 0]
-  simp only [ContinuousLinearMap.comp_apply, mvfderiv_apply_eq_mfderiv_apply] at hab
-  -- A tangent vector of the model space `Fin 1 → ℂ` is a vector of it, to which `proj 0` applies.
-  exact (ContinuousLinearMap.proj_apply (R := ℝ) (φ := fun _ : Fin 1 ↦ ℂ) 0 _).symm.trans
-    (hab.trans (ContinuousLinearMap.proj_apply (R := ℝ) (φ := fun _ : Fin 1 ↦ ℂ) 0 _))
+  have h := TauCeti.isInvertible_mvfderiv_chart
+    (affineOpenPartialHomeomorph_mem_maximalAtlas (I := 𝓘(ℝ, Fin 1 → ℂ)) (r := 1) i)
+    (by simpa using hp)
+  rw [coe_affineOpenPartialHomeomorph] at h
+  exact (ContinuousLinearEquiv.funUnique (Fin 1) ℝ ℂ).injective.comp h.injective
 
 /-- The chain rule through an affine chart: if `g` is the affine coordinate of the pencil map
 wherever this lies in `affineOpen i`, then at a point where the pencil map lies in `affineOpen i`
@@ -339,8 +342,8 @@ private theorem mvfderiv_eq_comp_mfderiv_pencilMap {i : Fin 2} {g : M → ℂ}
     simp [hg y' hy']
   have hc : MDifferentiableAt 𝓘(ℝ, Fin 1 → ℂ) 𝓘(ℝ, Fin 1 → ℂ) (affineChart i)
       (pencilMap k s y) := by
-    have h := (mdifferentiable_of_mem_atlas (I := 𝓘(ℝ, Fin 1 → ℂ))
-      (affineOpenPartialHomeomorph_mem_atlas (𝕜 := ℂ) i)).mdifferentiableAt
+    have h := mdifferentiableAt_of_mem_maximalAtlas
+      (affineOpenPartialHomeomorph_mem_maximalAtlas (I := 𝓘(ℝ, Fin 1 → ℂ)) (r := 1) i)
       (by simpa using hy)
     rwa [coe_affineOpenPartialHomeomorph] at h
   ext v
