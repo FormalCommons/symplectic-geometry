@@ -14,10 +14,8 @@ public import TauCeti.Geometry.Manifold.SmoothEmbedding.Basic
 public import TauCeti.LinearAlgebra.TotallyReal.Euclidean
 
 import SymplecticGeometry.Algebra.Order.Ring.Basic
-import SymplecticGeometry.Analysis.Complex.LeviForm.Basic
 import SymplecticGeometry.Analysis.Complex.LeviForm.Prod
 import SymplecticGeometry.Analysis.Complex.Pseudoconvex
-import SymplecticGeometry.Analysis.InnerProductSpace.Euclidean.ComplexExtension
 import SymplecticGeometry.Geometry.Manifold.Complex.LeviForm
 import Mathlib.Analysis.InnerProductSpace.ProdL2
 import TauCeti.Analysis.InnerProductSpace.Euclidean.Complex

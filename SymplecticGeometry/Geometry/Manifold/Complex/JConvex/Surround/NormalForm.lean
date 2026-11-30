@@ -8,6 +8,7 @@ module
 public import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.Attached
 public import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.ChartLeviForm
 public import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.ComplexFrame
+public import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.Shape.ModelLevel
 public import TauCeti.Geometry.Manifold.Complex.AlmostComplexStructure
 public import Mathlib.Geometry.Manifold.Diffeomorph
 public import Mathlib.Geometry.Manifold.LocalDiffeomorph
@@ -15,6 +16,7 @@ public import Mathlib.Geometry.Manifold.LocalDiffeomorph
 import Mathlib.Analysis.Calculus.ContDiff.FiniteDimension
 import SymplecticGeometry.Algebra.Order.Ring.Basic
 import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Interpolation
+import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.Shape.Handle
 import SymplecticGeometry.Geometry.Manifold.Complex.TotallyReal.Basic
 import SymplecticGeometry.Geometry.Manifold.Diffeomorph.Radial
 import SymplecticGeometry.Geometry.Manifold.Instances.Sphere

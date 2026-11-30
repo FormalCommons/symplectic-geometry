@@ -12,11 +12,10 @@ public import TauCeti.Geometry.Manifold.Morse.CriticalPoints
 
 import SymplecticGeometry.Analysis.Complex.LeviForm.Basic
 import SymplecticGeometry.Analysis.Complex.Pseudoconvex
+import SymplecticGeometry.Analysis.InnerProductSpace.Euclidean.ComplexExtension
 import SymplecticGeometry.Geometry.Manifold.Complex.LeviForm
-import Mathlib.Analysis.InnerProductSpace.ProdL2
 import Mathlib.Geometry.Manifold.LocalDiffeomorph
 import TauCeti.Analysis.InnerProductSpace.Euclidean.Complex
-import TauCeti.Analysis.Normed.Operator.Prod
 import TauCeti.Geometry.Manifold.Morse.Examples.Saddle
 
 /-!

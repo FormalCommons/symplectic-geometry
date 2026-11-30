@@ -62,7 +62,8 @@ and the triple is a Weinstein structure.
   derivative above is a positive definite quadratic form in `p` while `A p` and `d(bt - as)_p`
   grow linearly in `p`. The differential of the model handle function and its bound,
   `SymplecticGeometry.fderiv_modelHandle_apply` and
-  `SymplecticGeometry.norm_fderiv_modelHandle_le`, come from `JConvex/Surround/Shape/ModelLevel.lean`.
+  `SymplecticGeometry.norm_fderiv_modelHandle_le`, come from
+  `JConvex/Surround/Shape/ModelLevel.lean`.
   The lower bound `min (2 a) b * ‖p‖ ^ 2` on the derivative along the field is
   `SymplecticGeometry.min_mul_norm_sq_le_fderiv_modelHandle_modelHandleField`.
 * `SymplecticGeometry.isWeinsteinStructure_modelHandle_zero`: for `k = 0` and `0 < b` the triple
