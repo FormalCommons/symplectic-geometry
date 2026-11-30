@@ -20,6 +20,7 @@ import SymplecticGeometry.Geometry.Symplectic.Manifold.LiouvilleMeasure
 import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.LineBundle
 import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.GlobalTransversality
 import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.RescaledChart.Unitary
+import SymplecticGeometry.Topology.VectorBundle.OrthonormalFrame
 
 /-!
 # Symplectic hypersurfaces as zero sets of sections

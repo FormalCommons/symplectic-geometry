@@ -23,6 +23,7 @@ import SymplecticGeometry.Geometry.Manifold.FiberBundle.Principal.CurvatureInteg
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.ChernNumber.ChernWeil
 import SymplecticGeometry.Geometry.Symplectic.Manifold.LiouvilleMeasure
 import TauCeti.Geometry.Manifold.DifferentialForm.Integration.RiemannSphere
+import SymplecticGeometry.Topology.VectorBundle.OrthonormalFrame
 
 /-!
 # The coefficients of a degree-two class on the ruled surface, and the normalized Weinstein form
