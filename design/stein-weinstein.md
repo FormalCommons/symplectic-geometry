@@ -2265,21 +2265,93 @@ containing `ι '' closedBall 0 1`:
 - `Surround/ModelMargin.lean` (issue 14d8): the margin of §4.7 that the
   move onto a manifold (issue 14d15) needs. With the normalized modulus
   of the book's (3.10), the statement is
-  `exists_modelSurround_margin`: there are `c > 0` and `N : ℕ`,
-  depending on `a`, `k`, `m` only, such that for every `γ ∈ Ioo 0 1`
-  the `Ψ` and `g` of `exists_modelSurround` can be chosen with
+  `exists_modelSurround_margin`: there are `c > 0`, `N : ℕ` and
+  `γ₁ ∈ Ioc 0 1`, depending on `a`, `k`, `m` only, such that for every
+  `γ ∈ Ioo 0 γ₁` the `Ψ` and `g` of `exists_modelSurround` can be chosen
+  with
   `c * γ ^ N * max ‖fderiv ℝ (fderiv ℝ (g ∘ Ψ)) p‖ ‖fderiv ℝ (g ∘ Ψ) p‖ * ‖v‖ ^ 2 ≤
   (leviForm (g ∘ Ψ) p v v).re` for all `v` and all `p` with
-  `t p ≤ γ ^ 2` and `s p ≤ (1 + γ) ^ 2`. Its steps are the quantitative
+  `t p ≤ γ ^ 2` and `s p ≤ (1 + γ) ^ 2`. Issue 14d20 calls this `N`
+  `N₀`. Its steps are the quantitative
   versions of the above: Proposition 4.30 (the margin conditions
   (4.15)–(4.20) on a shape), Lemma 4.31 (Struwe's solutions),
   Lemma 4.32 (a), (b), (e) (the shapes `S`, `Q`, `L`), Propositions 4.33
   and 4.34, and the book's Proposition 3.38 in shape form (a defining
   function of a convex shape with a margin). The book reaches
   `‖J - i‖_{C²} ≤ c γ ^ 12` in (4.1), from a margin `c γ ^ 6` on each
-  shape (proof of Proposition 4.33); the statement keeps `N`
-  existential, since issue 14d needs only a fixed power of `γ` and
-  chooses the order of the chart of issue 14d13 after it.
+  shape (proof of Proposition 4.33). The statement keeps `N`
+  existential: issue 14d20 needs only some fixed power of `γ`, and it
+  takes the order of the chart of issue 14d13 to be `N + 2` once `N` is
+  known.
+
+  *Why a fixed power of `γ`.* No property simpler than this margin serves
+  issues 14d15 and 14d20; the one weakening allowed is that the margin
+  need only hold for small `γ`, which the `γ₁` above records.
+  - In 14d20 the chart `Φ` is chosen (its step 2) before `γ`, and must
+    not depend on it: `Φ ∘ modelDisc k m = ι`, with differential along
+    the core the complex-linear extension of `dι` on the first factor.
+    A holomorphic change of `Φ` that keeps these can rescale the `w`
+    directions (`(z, w) ↦ (z, λ • w)`) but not the imaginary directions
+    of the first factor, which `ι` fixes to first order. So the tube
+    `H γ` is not made thinner by a change of chart, and `Φ '' H γ ⊆ U`
+    for a small `U` forces `γ` to be small.
+  - With `Φ` fixed, the error of 14d14 on `H γ` is at most
+    `C * γ ^ (N' - 1) * max ‖D²u p‖ ‖Du p‖ * ‖v‖ ^ 2`, where `N'` is the
+    order of `Φ` and `C` depends on `Φ` only (the proof of
+    `isManifoldStrictlyPlurisubharmonicAt_comp_modelChart_symm`). For
+    each `γ` compactness gives some margin `m γ > 0` of `g ∘ Ψ` on
+    `H γ`, but the error lies below `m γ` for small `γ` only if `m γ`
+    is at least `c * γ ^ N` with `N + 1 < N'`. A chart holomorphic to
+    infinite order along the core does not help: the constant `C` of
+    each order depends on the order, so no choice of `N'` absorbs a
+    margin that decays faster than every power.
+  - The margin need not hold for `γ` near `1`: 14d15 gives its
+    conclusion only for `γ < γ₀`, and 14d20 takes `γ` below both `γ₀`
+    and `γ₁`. Asking it on all of `Ioo 0 1` would make the building
+    issue prove a bound on handles that no step uses.
+  So the statement stays a margin `c * γ ^ N` relative to
+  `max ‖D²u‖ ‖Du‖`, the quantity that the error of 14d14 is
+  proportional to.
+
+  *The reduction to bounds on `Ψ` and `g`.* The proof of
+  `exists_modelSurround_margin` produces `Ψ` and `g` and then reads the
+  margin off bounds on them, by the book's Proposition 3.38 in the
+  following form for a complex normed space `V`. It goes in a new file
+  `Analysis/Complex/LeviForm/ScalarComp.lean`, in the namespace
+  `TauCeti` (the Levi form is Tau Ceti's), and is issue 14d8a. Let
+  `Ψ : V → ℝ` be `C²` at `p`, `g : ℝ → ℝ` be `C²` at `Ψ p`, and write
+  `g₁ = deriv g (Ψ p)`, `g₂ = iteratedDeriv 2 g (Ψ p)`,
+  `Q v = fderiv ℝ Ψ p v ^ 2 + fderiv ℝ Ψ p (Complex.I • v) ^ 2`.
+  - `TauCeti.re_leviForm_scalar_comp_apply_self`: the normed-space form
+    of the manifold lemma of the same name in
+    `Geometry/Manifold/Complex/LeviForm.lean`,
+    `(leviForm (g ∘ Ψ) p v v).re = g₁ * (leviForm Ψ p v v).re + g₂ / 4 * Q v`.
+    Its proof is that of the manifold lemma, from Tau Ceti's
+    `leviForm_scalar_comp_apply` and `StrongDual.extendRCLike_apply`.
+  - `TauCeti.mul_mul_norm_sq_le_re_leviForm_scalar_comp`: if
+    `0 ≤ g₁`, `K * g₁ ≤ g₂` and
+    `∀ v, μ * ‖v‖ ^ 2 ≤ (leviForm Ψ p v v).re + K / 4 * Q v`, then
+    `g₁ * μ * ‖v‖ ^ 2 ≤ (leviForm (g ∘ Ψ) p v v).re` for all `v`. With
+    `0 < μ` and `0 < g₁` this gives `IsStrictlyPlurisubharmonicAt` of
+    `g ∘ Ψ` at `p`, through `isStrictlyPlurisubharmonicAt_iff`.
+  - `TauCeti.div_mul_max_norm_le_re_leviForm_scalar_comp`: if moreover
+    `0 ≤ μ` and `|g₂| ≤ K' * g₁`, then for all `v`,
+    `μ / (‖fderiv ℝ (fderiv ℝ Ψ) p‖ + K' * ‖fderiv ℝ Ψ p‖ ^ 2 + ‖fderiv ℝ Ψ p‖) *
+    max ‖fderiv ℝ (fderiv ℝ (g ∘ Ψ)) p‖ ‖fderiv ℝ (g ∘ Ψ) p‖ * ‖v‖ ^ 2 ≤
+    (leviForm (g ∘ Ψ) p v v).re`. By `norm_fderiv_scalar_comp` and
+    `norm_fderiv_fderiv_scalar_comp_le` (`Analysis/Calculus/FDeriv/Comp.lean`,
+    for `𝕜 = ℝ`) the maximum is at most `g₁` times the denominator `B`,
+    so the left side is at most `g₁ * μ * ‖v‖ ^ 2` when `B > 0`; when
+    `B ≤ 0` the factor `μ / B` is at most `0`, and the right side is at
+    least `0` by the previous lemma. No other hypothesis is needed:
+    the constants may have any sign once these hold, and `V` may be `0`.
+
+  Issue 14d8a is blocked by issue 13 only, and is about 150 lines. Then
+  the rest of 14d8 needs, for each small `γ`, a `Ψ` and `g` as in
+  `exists_modelSurround` with `μ`, `K` and `K'` as above at each point
+  of `H γ`, and bounds on `‖DΨ‖` and `‖D²Ψ‖` there, all polynomial in
+  `γ` (`μ` from below, the others from above); the design of that route
+  is #12103.
 
 - **The model handle on the manifold (issues 14d9–14d15).** Issue 14d
   places the model of `Surround/ModelHandle/` along the disc through
@@ -2710,13 +2782,13 @@ containing `ι '' closedBall 0 1`:
     through `Φ`, where `Ψ = e ∘ Ψst`.
 
     The choices are made in this order, each by the statement named:
-    1. `c` and `N₀` by `exists_modelSurround_margin` for `a = 2`. They
-       depend on `k` and `m` only. Then `N = N₀ + 2`.
+    1. `c`, `N₀` and `γ₁` by `exists_modelSurround_margin` for `a = 2`.
+       They depend on `k` and `m` only. Then `N = N₀ + 2`.
     2. `σ`, the frame, `Φ`, `V₀`, `W₀` and `θ` by `exists_normalForm`
        for `O = univ`, `U` and `N`. None of these depends on `γ`.
     3. `γ₀` by `isManifoldStrictlyPlurisubharmonicAt_comp_modelChart_symm`
        for `Φ`, `c` and `N₀`.
-    4. `ε ∈ Ioo 0 γ₀` with
+    4. `ε ∈ Ioo 0 (min γ₀ γ₁)` with
        `Φ '' {p | t p ≤ ε ^ 2 ∧ (1 - ε) ^ 2 ≤ s p ∧ s p ≤ (1 + ε) ^ 2} ⊆ V₀`.
        These compact sets lie in `Φ.source` and decrease, as `ε → 0`, to
        `modelDisc k m '' sphere 0 1`. Its image `ι '' sphere 0 1` lies in
@@ -4726,7 +4798,8 @@ In this order; each is blocked by the ones listed. All are parts of
 | 14d5 | Families of special shapes | `JConvex/Surround/ShapeFamily.lean` | 14d4 | 400 |
 | 14d6 | Foliations by shapes and their level functions | `JConvex/Surround/ShapeFoliation/`, `JConvex/Hypersurface.lean` | 14d2 | 400 |
 | 14d7 | The model handle: Theorem 4.2 (i)–(iii), Corollaries 4.3 and 4.4 | `JConvex/Surround/ModelHandle/` | 14d5, 14d6 | 400 |
-| 14d8 | The margin of the model handle (§4.7) | `JConvex/Surround/ModelMargin.lean` | 14d7 | 400 |
+| 14d8a | Margins of a composite `g ∘ Ψ` from bounds on `Ψ` and `g` | `Analysis/Complex/LeviForm/ScalarComp.lean` | 13 | 150 |
+| 14d8 | The margin of the model handle (§4.7) | `JConvex/Surround/ModelMargin.lean` | 14d7, 14d8a | 400 |
 | 14d9 | Complex frames along a totally real disc | `JConvex/Surround/ComplexFrame.lean` | 14c | 300 |
 | 14d10 | The first-order chart along a disc | `JConvex/Surround/Chart.lean` | 14d9 | 250 |
 | 14d11 | Almost holomorphic Taylor extensions | `JConvex/Surround/AlmostHolomorphic.lean` | 13 | 350 |
