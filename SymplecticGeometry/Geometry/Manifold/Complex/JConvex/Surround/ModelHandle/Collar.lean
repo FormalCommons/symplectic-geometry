@@ -446,7 +446,8 @@ theorem exists_modelHandle_collar {a γ σ : ℝ} (ha : 1 < a) (hγ : 0 < γ) (h
     · exact hLevi
   · -- Near the cylinder, `H ∘ shape` is the level on the axis, a function of `t` alone.
     have he : e < (shape p).2 := not_le.1 fun h ↦ hp.2 ⟨hs, h⟩
-    rw [(hH p hp.1).2.2.2.2.2.2.2.2.2 hs (ht.trans hcδ₁.le)]
+    obtain ⟨-, -, -, -, -, -, -, -, -, hax⟩ := hH p hp.1
+    rw [hax hs (ht.trans hcδ₁.le)]
     exact hfH _ ⟨he.le, ht⟩
 
 end SymplecticGeometry

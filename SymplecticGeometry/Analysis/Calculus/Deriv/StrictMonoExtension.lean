@@ -10,17 +10,14 @@ public import Mathlib.Analysis.Calculus.Deriv.Basic
 import Mathlib.Analysis.Calculus.ContDiff.Deriv
 import Mathlib.Analysis.Calculus.ContDiff.Operations
 import Mathlib.Analysis.Calculus.Deriv.Add
-import Mathlib.Analysis.Calculus.Deriv.Comp
 import Mathlib.Analysis.Calculus.Deriv.MeanValue
-import Mathlib.Analysis.Normed.Module.Ball.Pointwise
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 import Mathlib.Topology.MetricSpace.Thickening
-import Mathlib.Topology.Order.IntermediateValue
-import TauCeti.Analysis.Calculus.Deriv.Inverse
-import TauCeti.Topology.Order.IntermediateValue
 import SymplecticGeometry.Analysis.Calculus.BumpFunction.FiniteDimension
 import SymplecticGeometry.Analysis.Calculus.BumpFunction.Thickening
+import SymplecticGeometry.Analysis.Calculus.Deriv.Inverse
 import SymplecticGeometry.Analysis.Calculus.InverseFunctionTheorem.ContDiff
+import SymplecticGeometry.Topology.MetricSpace.Thickening
 
 /-!
 # Smooth functions with positive derivative extending a given one
@@ -39,9 +36,9 @@ is positive; near `Icc a b` it is `g'`, so there `F = g` by the fundamental theo
 `ContDiffOn.exists_contDiff_deriv_pos_comp_eq`: if `h` and `k` are smooth with positive
 derivative on `Ioo c d`, then on each `Icc a b` inside it `k = F ∘ h` for a smooth `F : ℝ → ℝ`
 with positive derivative everywhere. Near `h x` the function `k ∘ h⁻¹`, with `h⁻¹` the inverse
-`Function.invFunOn h (Ioo c d)`, has derivative `k' x / h' x > 0` by Tau Ceti's
-`StrictMonoOn.hasDerivAt_invFunOn`, and is smooth by
-`ContDiffAt.of_local_left_inverse_of_finrank_eq`; by the intermediate value theorem it is so on
+`Function.invFunOn h (Ioo c d)`, is a local left inverse of `h`. So it is smooth by
+`ContDiffAt.to_local_left_inverse`, and `k ∘ h⁻¹` has derivative `k' x / h' x > 0` by
+`ContDiffAt.hasStrictDerivAt_to_local_left_inverse`; by the intermediate value theorem it is so on
 an open interval around `Icc (h a) (h b)`, and the first result extends it.
 
 ## References
@@ -66,11 +63,8 @@ theorem ContDiffOn.exists_contDiff_deriv_pos_eventuallyEq_nhdsSet_Icc {f : ℝ �
   rcases lt_or_ge b a with hba | hab
   · exact ⟨id, contDiff_id, fun x ↦ by simp, by simp [Icc_eq_empty_of_lt hba, EventuallyEq]⟩
   obtain ⟨δ, hδ, hδU⟩ := isCompact_Icc.exists_cthickening_subset_open hU habU
+  rw [Real.cthickening_Icc hab hδ.le] at hδU
   set K := Icc (a - δ) (b + δ)
-  replace hδU : K ⊆ U := fun x hx ↦ hδU <| Metric.mem_cthickening_of_dist_le x (max a (min x b))
-    δ _ ⟨le_max_left _ _, max_le hab (min_le_right _ _)⟩ <| by
-      rw [Real.dist_eq, abs_le]
-      constructor <;> cases max_cases a (min x b) <;> cases min_cases x b <;> linarith [hx.1, hx.2]
   obtain ⟨g, hg, hgf⟩ :=
     hf.exists_contDiff_eventuallyEq_nhdsSet isCompact_Icc (hU.mem_nhdsSet.2 hδU)
   have hgK : ∀ x ∈ K, 0 < deriv g x := fun x hx ↦
@@ -80,10 +74,7 @@ theorem ContDiffOn.exists_contDiff_deriv_pos_eventuallyEq_nhdsSet_Icc {f : ℝ �
   -- `0` outside `K`.
   obtain ⟨ρ, hρ, hρ01, hρ1, hρs, -⟩ :=
     SymplecticGeometry.exists_contDiff_cutoff_cthickening (Icc a b) (by positivity : 0 < δ / 6)
-  rw [Real.Icc_eq_closedBall, cthickening_closedBall (by positivity) (by linarith),
-    Real.closedBall_eq_Icc] at hρ1 hρs
-  have hρ₁ : ∀ x ∈ Icc (a - δ / 6) (b + δ / 6), ρ x = 1 := fun x hx ↦
-    hρ1 ⟨by linarith [hx.1], by linarith [hx.2]⟩
+  rw [Real.cthickening_Icc hab (by positivity)] at hρ1 hρs
   have hρ₀ : ∀ x ∉ K, ρ x = 0 := fun x hx ↦ image_eq_zero_of_notMem_tsupport fun h ↦
     hx ⟨by linarith [(hρs h).1], by linarith [(hρs h).2]⟩
   set h : ℝ → ℝ := fun x ↦ ρ x * deriv g x + (1 - ρ x) with h_def
@@ -107,7 +98,7 @@ theorem ContDiffOn.exists_contDiff_deriv_pos_eventuallyEq_nhdsSet_Icc {f : ℝ �
     have hsub : uIcc a x ⊆ Icc (a - δ / 6) (b + δ / 6) :=
       uIcc_subset_Icc ⟨by linarith, by linarith⟩ (Ioo_subset_Icc_self hx)
     have : ∫ t in a..x, h t = ∫ t in a..x, deriv g t :=
-      intervalIntegral.integral_congr fun t ht ↦ by simp [h_def, hρ₁ t (hsub ht)]
+      intervalIntegral.integral_congr fun t ht ↦ by simp [h_def, hρ1 (hsub ht)]
     simp only [hF, this, intervalIntegral.integral_deriv_eq_sub (fun t _ ↦ hg₁ t)
       (hg'.continuous.intervalIntegrable _ _)]
     ring
@@ -136,14 +127,11 @@ theorem ContDiffOn.exists_contDiff_deriv_pos_comp_eq {h k : ℝ → ℝ} {c d a 
   have hloc : ∀ x ∈ D, ContDiffAt ℝ ∞ (k ∘ g) (h x) ∧ 0 < deriv (k ∘ g) (h x) := fun x hx ↦ by
     have hD : D ∈ 𝓝 x := isOpen_Ioo.mem_nhds hx
     have hhx := hh.contDiffAt hD
-    have hgd : HasDerivAt g (deriv h x)⁻¹ (h x) := hmono.hasDerivAt_invFunOn hh.continuousOn hD
-      (hhx.differentiableAt (by simp)).hasDerivAt (hh' x hx).ne'
-    have hhg : ∀ᶠ y in 𝓝 (h x), h (g y) = y := by
-      filter_upwards [hmono.image_mem_nhds hh.continuousOn hD] with y ⟨z, hz, hzy⟩
-      rw [← hzy, hgh z hz]
-    have hgc : ContDiffAt ℝ ∞ g (h x) :=
-      ContDiffAt.of_local_left_inverse_of_finrank_eq (by rwa [hgh x hx]) hgd.differentiableAt
-        hhg (by simp) rfl
+    have hgl : ∀ᶠ y in 𝓝 x, g (h y) = y := eventually_of_mem hD hgh
+    have hgc : ContDiffAt ℝ ∞ g (h x) := hhx.to_local_left_inverse
+      ((hhx.differentiableAt (by simp)).hasDerivAt.hasFDerivAt_equiv (hh' x hx).ne') (by simp) hgl
+    have hgd : HasDerivAt g (deriv h x)⁻¹ (h x) :=
+      (hhx.hasStrictDerivAt_to_local_left_inverse (by simp) (hh' x hx).ne' hgl).hasDerivAt
     have hkx := hk.contDiffAt (isOpen_Ioo.mem_nhds hx)
     rw [← hgh x hx] at hkx
     refine ⟨hkx.comp _ hgc, ?_⟩
