@@ -18,7 +18,6 @@ import Mathlib.Analysis.Complex.Polynomial.Basic
 import Mathlib.LinearAlgebra.QuadraticForm.AlgClosed
 import TauCeti.Analysis.Analytic.Inverse
 import TauCeti.Analysis.Complex.BranchLogRoot
-import TauCeti.LinearAlgebra.QuadraticForm.Diagonal.Basic
 
 /-!
 # The local model of a Lefschetz critical point
@@ -64,10 +63,9 @@ critical point is nondegenerate by
 at `0`, since the quadric is critical there, and that derivative is `t ↦ Re (c * t)` by
 `ContinuousLinearMap.exists_apply_eq_re_mul`.
 
-The normal form compares the given form with the sum of squares
-`QuadraticMap.weightedSumSquares ℂ 1` through Mathlib's `QuadraticForm.equivalent_of_isAlgClosed`,
-which holds on any finite-dimensional space over an algebraically closed field; Tau Ceti's
-`QuadraticMap.nondegenerate_weightedSumSquares_iff` shows that the sum of squares is nondegenerate.
+The normal form comes from Mathlib's `QuadraticForm.equivalent_weightedSumSquares_of_isAlgClosed`:
+over an algebraically closed field, a quadratic form with separating associated bilinear form is
+equivalent to the sum of squares `QuadraticMap.weightedSumSquares ℂ 1`.
 
 The reparametrisation adapts the proof of Tau Ceti's
 `AnalyticAt.exists_openPartialHomeomorph_sub_eq_pow` from one variable to the quadric on `ℂ²`.
@@ -179,12 +177,9 @@ theorem fderiv_fderiv_quadric (z : Fin 2 → ℂ) :
 theorem exists_linearEquiv_quadric_comp (Q : QuadraticForm ℂ (Fin 2 → ℂ))
     (hQ : (QuadraticMap.associated Q).SeparatingLeft) :
     ∃ A : (Fin 2 → ℂ) ≃ₗ[ℂ] (Fin 2 → ℂ), ⇑Q = quadric ∘ A := by
-  have h₁ : (QuadraticMap.associated
-      (QuadraticMap.weightedSumSquares ℂ (1 : Fin 2 → ℂ))).SeparatingLeft :=
-    (QuadraticForm.associated_isSymm ℂ _).isRefl.nondegenerate_iff_separatingLeft.1
-      (QuadraticMap.nondegenerate_associated_iff.2
-        (QuadraticMap.nondegenerate_weightedSumSquares_iff.2 fun _ ↦ isRegular_one))
-  obtain ⟨e⟩ := QuadraticForm.equivalent_of_isAlgClosed Q _ hQ h₁
+  have h := Q.equivalent_weightedSumSquares_of_isAlgClosed hQ
+  rw [Module.finrank_fin_fun] at h
+  obtain ⟨e⟩ := h
   refine ⟨e.toLinearEquiv, funext fun v ↦ ?_⟩
   rw [Function.comp_apply, ← e.map_app v, QuadraticMap.weightedSumSquares_apply]
   simp [quadric_def, Fin.sum_univ_two, sq]
