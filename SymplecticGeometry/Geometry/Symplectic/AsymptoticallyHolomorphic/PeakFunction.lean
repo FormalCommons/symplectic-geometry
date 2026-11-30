@@ -12,7 +12,6 @@ public import SymplecticGeometry.LinearAlgebra.Symplectic.Standard.Basic
 public import TauCeti.LinearAlgebra.Complex.LinearPart
 import Mathlib.Analysis.Complex.OperatorNorm
 import SymplecticGeometry.LinearAlgebra.Complex.DominantLinearPart.AlmostComplex
-import SymplecticGeometry.LinearAlgebra.Complex.LinearPart
 import SymplecticGeometry.Analysis.Calculus.FDeriv.Radial
 import SymplecticGeometry.Analysis.Calculus.IteratedFDeriv.Gaussian
 public import SymplecticGeometry.Analysis.Complex.Euclidean.Space
@@ -508,13 +507,13 @@ theorem isComplexLinear_gaussianConnectionForm (z : StdSpace ι) :
 /-- The connection form of the Gaussian is its own complex-linear part, for `J₀` and
 multiplication by `i`. -/
 @[simp]
-theorem complexLinearPart_gaussianConnectionForm (z : StdSpace ι) :
-    complexLinearPart (stdComplexStructure ι).toLinearMap
-        (AlmostComplexStructure.ofComplexModule ℂ).toLinearMap
-        (gaussianConnectionForm z : StdSpace ι →ₗ[ℝ] ℂ) =
-      (gaussianConnectionForm z : StdSpace ι →ₗ[ℝ] ℂ) :=
-  (isComplexLinear_gaussianConnectionForm z).complexLinearPart_eq
-    (AlmostComplexStructure.ofComplexModule ℂ).square_neg
+theorem complexLinearPartContinuousLinearMap_gaussianConnectionForm (z : StdSpace ι) :
+    complexLinearPartContinuousLinearMap (stdComplexStructureCLM ι)
+        (Complex.smulIEquiv ℂ : ℂ →L[ℝ] ℂ) (gaussianConnectionForm z) =
+      gaussianConnectionForm z := by
+  have h := isComplexLinear_gaussianConnectionForm z
+  rw [← coe_stdComplexStructureCLM] at h
+  exact h.complexLinearPartContinuousLinearMap_smulIEquiv_eq
 
 /-- The operator norm of the connection form of the Gaussian at `z` is at most `‖z‖ / 2`. -/
 theorem norm_gaussianConnectionForm_le (z : StdSpace ι) :
@@ -543,10 +542,8 @@ theorem modelConnection_gaussian (z : StdSpace ι) :
 theorem modelDel_gaussian (z : StdSpace ι) :
     modelDel (fun y : StdSpace ι ↦ (Real.exp (-‖y‖ ^ 2 / 4) : ℂ)) z =
       (Real.exp (-‖z‖ ^ 2 / 4) : ℂ) • gaussianConnectionForm z := by
-  apply ContinuousLinearMap.coe_injective
-  simp only [toLinearMap_modelDel, modelConnection_gaussian, ← Complex.coe_smul,
-    ContinuousLinearMap.toLinearMap_smul, complexLinearPart_complex_smul,
-    complexLinearPart_gaussianConnectionForm]
+  rw [modelDel_def, modelDelWith_def, modelConnection_gaussian, map_smul,
+    complexLinearPartContinuousLinearMap_gaussianConnectionForm, ← Complex.coe_smul]
 
 /-- **`z_j` times the Gaussian is model-holomorphic**: the model `∂̄` of
 `z ↦ z_j * exp (-‖z‖ ^ 2 / 4)` vanishes. -/
