@@ -271,7 +271,7 @@ theorem exists_isManifoldStrictlyPlurisubharmonicAt_comp_of_isCompact [FiniteDim
     fun x hx ↦ by
       obtain ⟨n, hn⟩ := (tendsto_natCast_atTop_atTop.eventually
         (eventually_forall_re_manifoldLeviForm_add_mul_pos
-          fun v h₁ h₂ hv ↦ isManifoldLeviPosLevelAt_iff.1 (hL x hx) v hv h₁ h₂)).exists
+          (isManifoldLeviPosLevelAt_iff.1 (hL x hx)))).exists
       exact ⟨n + 1, nhdsWithin_le_nhds <| by
         exact_mod_cast hnhds x hx (n + 1) (by positivity) (hPmono (by simp) hn)⟩
   -- With `g' > 0` and `4 n g' ≤ g''`, the Levi form of `g ∘ f` is at least `g'` times
