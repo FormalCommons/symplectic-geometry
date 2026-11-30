@@ -372,12 +372,12 @@ theorem exists_forall_le_quotientDelCutQuantity_sub_snd [CompactSpace M] [T2Spac
       obtain ⟨w, hw, hlow⟩ := exists_forall_le_sub_sum_of_coloring (D.quadraticPeakSection k)
         (fun u y ↦ D.quotientDelCutQuantity ε k (fun y ↦ ((s₀ k y).1, u y)) y)
         (fun x ↦ (D.chart k x).symm '' closedBall 0 r₁)
-        (fun T ↦ ∀ x ∈ T, ∀ x' ∈ T, x ≠ x' → R ≤ rescaledDist I k x x') col
+        (fun x x' ↦ R ≤ rescaledDist I k x x') col
         (u₀ := fun y ↦ (s₀ k y).2) (e := fun j ↦ C₁ * δ j)
         (a := fun j ↦ δ j / Real.log (1 / δ j) ^ p - C₂ * δ j * Real.exp (-c₂ * R ^ 2))
         (fun j ↦ (hδ j).1) (fun j _ ↦ by linarith [hold' j C₁ (le_max_left _ _)])
         (fun j hj ↦ hnew' j (Nat.lt_ceil.1 (hj.trans_le hN)))
-        (fun j _ ↦ Finset.forall_mem_filter_val_eq_of_forall_eq hc j)
+        hc
         (fun j hj T hT hsepT U hU w hw ↦ by
           have hUb := hsplit U hU w hw
           have key := hcorr j hj T hT hsepT
