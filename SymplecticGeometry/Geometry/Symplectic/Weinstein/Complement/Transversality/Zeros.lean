@@ -45,8 +45,8 @@ separated for the rescaled distance, and every point where `∂̄ (s k)` dominat
   `Convex.norm_fderiv_sub_le_of_norm_iteratedFDeriv_two_le` concludes.
 * `IsUniformlyTransverseDel.exists_eventually_oneZeroPart_chart_symm_eq_zero`: the inverse
   function theorem applied with these estimates, in the form with a radius that depends only on
-  the constants (`exists_pos_forall_exists_mem_closedBall_eq_zero_of_finrank_eq`). There is
-  `0 < r ≤ 1` such that, for `k` large, at every point where `∂̄ (s k)` dominates and
+  the constants (`exists_pos_forall_exists_mem_closedBall_of_eq_zero_iff_of_finrank_eq`).
+  There is `0 < r ≤ 1` such that, for `k` large, at every point where `∂̄ (s k)` dominates and
   `‖u 0‖ ≤ η * r / 2`, `∂ (s k)` has a zero in the chart, at chart distance at most
   `2 * η⁻¹ * ‖u 0‖` from the centre, and no other zero in the image of the closed ball of
   radius `r`.
@@ -232,29 +232,20 @@ theorem IsUniformlyTransverseDel.exists_eventually_oneZeroPart_chart_symm_eq_zer
   obtain ⟨c, hc, hcL⟩ :=
     IsAsymptoticallyHolomorphic.exists_norm_fderiv_delReading_sub_le D hg hJ hα hρ₀ hs
   obtain ⟨B, -, hB⟩ := IsAsymptoticallyHolomorphic.exists_forall_jetNormAt_le D hg hJ hα hρ₀ hs 2 0
-  have hEF : Module.finrank ℝ (StdSpace ι) = Module.finrank ℝ (EuclideanSpace ℂ ι) :=
-    (complexToRealEuclideanIsometry ι).toLinearEquiv.finrank_eq.symm
   obtain ⟨r, hr, hr1, hball⟩ :=
-    exists_pos_forall_exists_mem_closedBall_eq_zero_of_finrank_eq hEF one_pos hc.le hη
+    exists_pos_forall_exists_mem_closedBall_of_eq_zero_iff_of_finrank_eq
+      (finrank_euclideanSpace_sum_self_eq_finrank_euclideanSpace_complex ι) one_pos hc.le hη
   refine ⟨r, hr, hr1, ?_⟩
   filter_upwards [hcL, IsUniformlyTransverseDel.eventually_mul_norm_le_norm_fderiv_delReading D hg
       hJ hα hρ₀ hη hκ hs ht, hB, D.eventually_mem_ball_and_norm_chartPushforward_sub_lt_one hρ₀]
     with k hLk hDk hBk hJk x hx h0
+  refine hball _ 0 _ (hDk x hx) (fun z hz ↦ (hLk x z hz).1)
+    (fun z hz ↦ by simpa only [sub_zero] using (hLk x z hz).2) h0 fun z hz ↦ ?_
   -- On the unit ball, the zeros of the reading of `∂ (s k)` are those of `∂ (s k)`.
-  have hzero (z : StdSpace ι) (hz : z ∈ closedBall (0 : StdSpace ι) r) :
-      D.delReading k x (s k) z = 0 ↔
-        J.oneZeroPart (powerConnection α k (s k) ((D.chart k x).symm z)) = 0 := by
-    have hz2 : ‖z‖ ≤ 2 := (mem_closedBall_zero_iff.1 hz).trans (hr1.trans one_le_two)
-    have hz1 := mem_closedBall_zero_iff.1 hz
-    exact D.delReading_eq_zero_iff hα hJk.1 (hJk.2 x hz2).1
-      ((hBk x z (mem_ball_zero_iff.2 (by linarith))).1.differentiableAt (by simp)) (hJk.2 x hz2).2
-  obtain ⟨z, hz, hz0, huniq⟩ := hball _ 0 (hDk x hx) (fun z hz ↦ (hLk x z hz).1)
-    (fun z hz ↦ by simpa only [sub_zero] using (hLk x z hz).2) h0
-  have hzr : z ∈ closedBall (0 : StdSpace ι) r := by
-    refine closedBall_subset_closedBall ?_ hz
-    calc 2 * η⁻¹ * ‖D.delReading k x (s k) 0‖ ≤ 2 * η⁻¹ * (η * r / 2) := by gcongr
-      _ = r := by field_simp
-  exact ⟨z, hz, (hzero z hzr).1 hz0, fun w hw hw0 ↦ huniq w hw ((hzero w hw).2 hw0)⟩
+  have hz2 : ‖z‖ ≤ 2 := (mem_closedBall_zero_iff.1 hz).trans (hr1.trans one_le_two)
+  have hz1 := mem_closedBall_zero_iff.1 hz
+  exact D.delReading_eq_zero_iff hα hJk.1 (hJk.2 x hz2).1
+    ((hBk x z (mem_ball_zero_iff.2 (by linarith))).1.differentiableAt (by simp)) (hJk.2 x hz2).2
 
 omit hκ in
 /-- **The zeros of `∂ s` are uniformly separated.** Under the hypotheses of

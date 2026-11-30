@@ -494,7 +494,7 @@ theorem le_delTransversalityQuantity_iff [Nonempty ι] {η : ℝ} (k : ℕ)
       (‖D.delReading k x s 0‖ < η →
         ∀ v, η * ‖v‖ ≤ ‖fderiv ℝ (D.delReading k x s) 0 v‖) :=
   ContinuousLinearMap.le_maxNormInvRightInverseNorm_iff
-    (complexToRealEuclideanIsometry ι).toLinearEquiv.finrank_eq.symm
+    (finrank_euclideanSpace_sum_self_eq_finrank_euclideanSpace_complex ι)
 
 /-- **Real transversality bounds the transversality quantity of `∂ s`.** For `ι` nonempty, if
 the reading of `∂ s` in the chart centred at `x` is real transverse to `0` with

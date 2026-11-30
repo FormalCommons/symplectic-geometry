@@ -621,7 +621,7 @@ theorem le_quotientDelTransversalityQuantity_iff [DecidableEq ι] [Nonempty ι] 
             EuclideanSpace ℂ ι →L[ℝ] EuclideanSpace ℂ ι)
           (fderiv ℝ (D.quotientDelReading k x s) 0) v‖) :=
   ContinuousLinearMap.le_maxNormInvRightInverseNorm_iff
-    (complexToRealEuclideanIsometry ι).toLinearEquiv.finrank_eq.symm
+    (finrank_euclideanSpace_sum_self_eq_finrank_euclideanSpace_complex ι)
 
 /-- A sequence `s` of pairs, `s k` a pair of sections of `PowerBundle P k`, is **uniformly
 transverse in the sense of `∂` of the pencil quotient** with constants `ε` and `η` when, for `k`
