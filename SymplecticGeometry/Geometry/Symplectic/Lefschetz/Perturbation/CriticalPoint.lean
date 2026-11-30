@@ -133,10 +133,11 @@ of the second component that makes `q` equal to the model near the centre.
   sections cut off at radius `r`
   (`SymplecticGeometry.RescaledUnitaryCharts.exists_jetNorm_sectionOfReading_chartCutoff_mul_le`,
   with `n = 2`) gives the bound on the section.
-* `IsAsymptoticallyHolomorphic.exists_norm_fderiv_criticalPointCorrection_sub_quotientModel_le`,
-  in the namespace `SymplecticGeometry.RescaledUnitaryCharts`: with the same hypotheses, there
-  are `R > 0` and `C` such that for `k` large, `0 < r ≤ R`, every `c` and `‖z‖ < r`, the reading
-  `q'` of the pencil quotient of the corrected pair is differentiable at `z` and
+* `exists_norm_fderiv_quotientReading_sub_criticalPointCorrection_sub_quotientModel_le`, in
+  the namespace `SymplecticGeometry.RescaledUnitaryCharts.IsAsymptoticallyHolomorphic`: with the
+  same hypotheses, there are `R > 0` and `C` such that for `k` large, `0 < r ≤ R`, every `c`
+  and `‖z‖ < r`, the reading `q'` of the pencil quotient of the corrected pair is
+  differentiable at `z` and
   `‖d(q' - quotientModel k y s c) z‖ ≤ C * (k ^ (-1/2) + r ^ 2 + ‖c‖ / r)`. Near `z`, where the
   reading of `s⁰` does not vanish, `q' - quotientModel k y s c` is `(1 - χ) • (E - c)`, so its
   derivative is at most `‖dχ‖ * ‖E - c‖ + ‖d(E - c)‖`, with `‖dχ‖ ≤ C / r`
@@ -769,6 +770,8 @@ theorem IsAsymptoticallyHolomorphic.exists_jetNorm_criticalPointCorrection_le
   exact (hC₂k y (A := 4 * A * B₀) hr hr1.le (fun z hz ↦ ((hpt z hz).1.sub contDiffAt_const).mul
     (hpt z hz).2.1) hprod x).trans_eq (by simp only [A]; ring)
 
+namespace IsAsymptoticallyHolomorphic
+
 /-- **The corrected pencil quotient against the model on the critical ball.** Let `M` be a
 Hausdorff boundaryless manifold with the metric `g(v, w) = σ(v, J w)` of a compatible pair, `α` a
 connection form, `ρ₀ > 0`, `s = (s⁰, s¹)` a pair of asymptotically holomorphic sequences and
@@ -779,7 +782,7 @@ quotient of the pair `(s⁰, s¹ - D.criticalPointCorrection k y r c (s k))` is 
 `z`, and the derivative at `z` of `q' - D.quotientModel k y (s k) c` has norm at most
 `C * (k ^ (-1/2) + r ^ 2 + ‖c‖ / r)`. Applied to the swapped pair `fun k y ↦ (s k y).swap`, it
 gives the same where the second component dominates. -/
-theorem IsAsymptoticallyHolomorphic.exists_norm_fderiv_criticalPointCorrection_sub_quotientModel_le
+theorem exists_norm_fderiv_quotientReading_sub_criticalPointCorrection_sub_quotientModel_le
     [T2Space M] [I.Boundaryless] [RiemannianBundle (fun x : M ↦ TangentSpace I x)]
     (hg : ∀ (y : M) (v w : TangentSpace I y), inner ℝ v w = σ.eval₂ y v (J y w))
     (hJ : σ.Compatible J) (hα : IsCircleConnectionForm α) (hρ₀ : 0 < ρ₀) {η : ℝ} (hη : 0 < η)
@@ -818,7 +821,7 @@ theorem IsAsymptoticallyHolomorphic.exists_norm_fderiv_criticalPointCorrection_s
   intro y hy hy₁ hdel r c hr hrR z hz
   set f := D.reading k y fun y ↦ (s k y).1
   set q' := D.quotientReading k y fun x ↦
-    ((s k x).1, (s k x).2 - D.criticalPointCorrection k y r c (s k) x)
+    ((s k x).1, (s k x).2 - D.criticalPointCorrection k y r c (s k) x) with hq'
   set Er := D.quotientReading k y (s k) - D.quotientModel k y (s k) 0 with hEr
   set κ := (k : ℝ) ^ (-1 / 2 : ℝ)
   set χ : StdSpace ι → ℝ := chartCutoff r
@@ -834,7 +837,7 @@ theorem IsAsymptoticallyHolomorphic.exists_norm_fderiv_criticalPointCorrection_s
     have hwk : ‖w‖ < ρ₀ * √k := ((mem_ball_zero_iff.1 hw).trans_le hR1).trans hks
     refine ⟨(D.contDiffAt_quotientReading (hc₀.of_le (by simp)) (hc₁.of_le (by simp)) hne).sub
       (D.contDiff_quotientModel k y (s k) 0).contDiffAt, ?_⟩
-    rw [show q' w = _ from quotientReading_sub_snd ..,
+    rw [hq', quotientReading_sub_snd,
       D.reading_criticalPointCorrection hk y r c (s k) hwk,
       mul_div_assoc, mul_div_cancel_right₀ _ hne, hEr, Pi.sub_apply, quotientModel_def,
       quotientModel_def, Complex.real_smul, Complex.ofReal_sub, Complex.ofReal_one]
@@ -879,6 +882,8 @@ theorem IsAsymptoticallyHolomorphic.exists_norm_fderiv_criticalPointCorrection_s
         simp only [A]
         field_simp
         ring
+
+end IsAsymptoticallyHolomorphic
 
 end RescaledUnitaryCharts
 
