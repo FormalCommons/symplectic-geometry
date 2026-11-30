@@ -51,6 +51,7 @@ theorem Compatible.smul (h : σ.Compatible J) (c : ℝ) (hc : 0 < c) : (c • σ
         mul_pos hc (tames_iff.1 h.tames x v hv)⟩
 
 /-- For `c > 0`, `c • σ` is compatible with `J` if and only if `σ` is. -/
+@[simp]
 theorem compatible_smul_iff (c : ℝ) (hc : 0 < c) : (c • σ).Compatible J ↔ σ.Compatible J := by
   refine ⟨fun h ↦ ?_, fun h ↦ h.smul c hc⟩
   simpa only [smul_smul, inv_mul_cancel₀ hc.ne', one_smul] using h.smul c⁻¹ (inv_pos.2 hc)
