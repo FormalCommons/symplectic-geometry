@@ -8,10 +8,12 @@ module
 public import TauCeti.Geometry.Diffeomorphism.Congr
 public import TauCeti.Geometry.Diffeomorphism.Sphere
 public import TauCeti.Geometry.Manifold.Orientation.Preserving
+public import TauCeti.Geometry.Manifold.DifferentialForm.Pullback.Smooth
 public import TauCeti.Geometry.Manifold.Orientation.Sphere
 public import SymplecticGeometry.Geometry.Diffeomorphism.OrthogonalSphere
 public import SymplecticGeometry.Geometry.Manifold.Orientation.Diffeomorph
 import Mathlib.Topology.Algebra.OpenSubgroup
+import SymplecticGeometry.Analysis.Matrix.EuclideanLin
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.Chart
 import SymplecticGeometry.Geometry.Manifold.Orientation.Preserving
 import SymplecticGeometry.Geometry.Manifold.Orientation.Reindex
@@ -37,6 +39,9 @@ the weak Whitney topology when `M` is compact.
   unit sphere `Sⁿ` by `TauCeti.specialOrthogonalToDiffSphere n m`, preserve the
   outward-normal orientation `o.sphereOrientation` of every orientation `o` of `ℝⁿ⁺¹`, by Tau
   Ceti's `Orientation.isOrientationPreservingAt_unitSphereEquiv`.
+* `TauCeti.range_specialOrthogonalToDiffSphere_le_diffeomorphStabilizer`: they also preserve the
+  volume form `o.sphereVolumeForm` of `Sⁿ`, which a linear isometry pulls back to its determinant
+  times itself (Tau Ceti's `Orientation.mpullback_unitSphereEquiv_sphereVolumeForm`).
 
 ## Openness and closedness for the weak Whitney topology
 
@@ -260,12 +265,26 @@ theorem range_specialOrthogonalToDiffSphere_le {n : ℕ}
   intro u
   rw [specialOrthogonalToDiffSphere_apply, coe_orthogonalToDiffSphere]
   refine o.isOrientationPreservingAt_unitSphereEquiv ?_ u
-  have he : ∀ e : EuclideanSpace ℝ (Fin (n + 1)) ≃ₗᵢ[ℝ] EuclideanSpace ℝ (Fin (n + 1)),
-      (e.toLinearEquiv : _ →ₗ[ℝ] _) = e.toLinearIsometry.toLinearMap :=
-    fun e ↦ LinearMap.ext fun _ ↦ by simp
-  rw [he, UnitaryGroup.det_toLinearIsometryEquiv, specialOrthogonalGroup.coe_toOrthogonalGroup,
-    (mem_specialOrthogonalGroup_iff.1 A.property).2]
+  rw [UnitaryGroup.det_toLinearEquiv_toLinearIsometryEquiv,
+    specialOrthogonalGroup.coe_toOrthogonalGroup, (mem_specialOrthogonalGroup_iff.1 A.property).2]
   exact one_pos
+
+/-- The rotations `SO(n + 1)` of `ℝⁿ⁺¹`, restricted to the unit sphere `Sⁿ`, preserve its volume
+form `(v₁, …, vₙ) ↦ vol(u, v₁, …, vₙ)` (`Orientation.sphereVolumeForm o`), for every orientation
+`o` of `ℝⁿ⁺¹`. -/
+theorem range_specialOrthogonalToDiffSphere_le_diffeomorphStabilizer {n : ℕ}
+    [Fact (finrank ℝ (EuclideanSpace ℝ (Fin (n + 1))) = n + 1)]
+    (o : _root_.Orientation ℝ (EuclideanSpace ℝ (Fin (n + 1))) (Fin (n + 1))) :
+    (specialOrthogonalToDiffSphere n ∞).range ≤
+      SmoothForm.diffeomorphStabilizer o.sphereVolumeForm := by
+  rintro _ ⟨A, rfl⟩
+  rw [SmoothForm.mem_diffeomorphStabilizer_iff_forall]
+  intro u
+  rw [specialOrthogonalToDiffSphere_apply, coe_orthogonalToDiffSphere,
+    o.mpullback_unitSphereEquiv_sphereVolumeForm,
+    UnitaryGroup.det_toLinearEquiv_toLinearIsometryEquiv,
+    specialOrthogonalGroup.coe_toOrthogonalGroup, (mem_specialOrthogonalGroup_iff.1 A.property).2,
+    one_smul]
 
 end TauCeti
 

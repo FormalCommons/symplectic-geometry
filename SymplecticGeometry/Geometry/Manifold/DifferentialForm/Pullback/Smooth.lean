@@ -56,7 +56,8 @@ Let `g : M → M'` be `C^n` on an open set `u`, and `f : M → ℝ` a `C^m` func
 
 Pulling a form back commutes with negation (`TauCeti.mpullback_neg`), as Tau Ceti's
 `TauCeti.mpullback_sub` says for subtraction. So a diffeomorphism preserves `-σ` exactly when it
-preserves `σ` (`TauCeti.SmoothForm.diffeomorphStabilizer_neg`).
+preserves `σ` (`TauCeti.SmoothForm.diffeomorphStabilizer_neg`), and the same holds for `c • σ` with
+`c ≠ 0` (`TauCeti.SmoothForm.diffeomorphStabilizer_smul`).
 
 By Tau Ceti's naturality `TauCeti.mpullback_mextDeriv_ofFunction_apply`, and
 `TauCeti.mextDeriv_ofFunction_sub_apply` of `DifferentialForm/ExtDeriv.lean`, if `α = β + dg` at
@@ -120,7 +121,8 @@ under translation by `c`, so is the pullback along `u` of every form
   equation of their underlying rough forms; `TauCeti.SmoothForm.mpullback_eq_mpullback_iff` does
   the same for an equation `f^* φ = g^* ψ` of two pullbacks.
 * `TauCeti.SmoothForm.diffeomorphStabilizer_neg`: a diffeomorphism preserves `-σ` exactly when
-  it preserves `σ`.
+  it preserves `σ`; `TauCeti.SmoothForm.diffeomorphStabilizer_smul` does the same for `c • σ`
+  with `c ≠ 0`.
 * `TauCeti.mpullback_apply_sub_eq_of_eq_add_mextDeriv`: if `α = β + dg` at `x` and at `f x`,
   then `(f^* α - α) x = (f^* β - β) x + d(g ∘ f - g) x`.
 * `TauCeti.SmoothForm.mpullback_const`: the pullback of a smooth `(k + 1)`-form along a constant
@@ -372,6 +374,13 @@ theorem diffeomorphStabilizer_neg (σ : SmoothForm I M F k) :
     diffeomorphStabilizer (-σ) = diffeomorphStabilizer σ := by
   ext φ
   simp only [mem_diffeomorphStabilizer, map_neg, neg_inj]
+
+/-- For a nonzero scalar `c`, a diffeomorphism preserves `c • σ` exactly when it preserves
+`σ`. -/
+theorem diffeomorphStabilizer_smul {c : ℝ} (hc : c ≠ 0) (σ : SmoothForm I M F k) :
+    diffeomorphStabilizer (c • σ) = diffeomorphStabilizer σ := by
+  ext φ
+  simp only [mem_diffeomorphStabilizer, map_smul, smul_right_inj hc]
 
 /-- The pullback of a smooth form of positive degree along a constant map is zero. -/
 @[simp]
