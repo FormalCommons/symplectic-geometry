@@ -16,8 +16,9 @@ compact base, and `Ψ` a partial diffeomorphism from the disc bundle `discBundle
 Hausdorff manifold `M`. A function `g₀` on `S × ℝ` that is smooth on a band `|r| < r₂`, on which
 the polar map `discBundlePolar Q k` is defined and lands in the source of `Ψ`, gives a function
 `h` on `M` with `h (Ψ (discBundlePolar Q k (φ, r))) = g₀ (φ, r)` for `0 < r ≤ r₂ / 4`, smooth off
-the image under `Ψ` of the zero section and with topological support in the target of `Ψ`
-(`PowerBundle.exists_tsupport_subset_target_and_apply_discBundlePolar_eq`).
+the image under `Ψ` of the zero section and with topological support in the target of `Ψ`;
+where `h` does not vanish, it is a number in `[0, 1]` times `g₀ (φ, r)` at such a point with
+`0 < r < r₂ / 2` (`PowerBundle.exists_tsupport_subset_target_and_apply_discBundlePolar_eq`).
 
 The function `h` is `χ(r) g₀(φ, r)` at the image under `Ψ` of the point of the disc bundle
 with polar coordinates `(φ, r)` (`PowerBundle.discBundlePolarPartialDiffeomorph`), for a
@@ -64,7 +65,9 @@ attribute [local instance] SymplecticGeometry.Bundle.contMDiffFiberBundle_circle
 let `g₀` be a function on `S × ℝ`, smooth on a band `|r| < r₂` on which `π k r² < 1` and the
 polar map lands in the source of `Ψ`. Then there is a function `h` on `M`, smooth off the image
 under `Ψ` of the zero section, with topological support in the target of `Ψ`, such that
-`h (Ψ (discBundlePolar Q k (φ, r))) = g₀ (φ, r)` for `0 < r ≤ r₂ / 4`. -/
+`h (Ψ (discBundlePolar Q k (φ, r))) = g₀ (φ, r)` for `0 < r ≤ r₂ / 4`, and each point `x` with
+`h x ≠ 0` is `Ψ (discBundlePolar Q k (φ, r))` for some `(φ, r)` with `0 < r < r₂ / 2`, at which
+`h x = a * g₀ (φ, r)` for some `a ∈ [0, 1]`. -/
 theorem exists_tsupport_subset_target_and_apply_discBundlePolar_eq [CompactSpace B]
     [T2Space M] {r₂ : ℝ} (hr₂ : 0 < r₂)
     (hband : ∀ p : ManifoldTotalSpace Circle (Fiber ℂ (PowerModel k) (PowerBundle Q k) ℂ) × ℝ,
@@ -73,8 +76,12 @@ theorem exists_tsupport_subset_target_and_apply_discBundlePolar_eq [CompactSpace
     (hg₀ : ContMDiffOn ((IB.prod (𝓡 1)).prod 𝓘(ℝ)) 𝓘(ℝ) ∞ g₀ {p | |p.2| < r₂}) :
     ∃ h : M → ℝ, tsupport h ⊆ Ψ.target ∧
       ContMDiffOn I 𝓘(ℝ) ∞ h {x | ∀ b, Ψ (discBundleZeroSection IB Q k b) ≠ x} ∧
-      ∀ p : ManifoldTotalSpace Circle (Fiber ℂ (PowerModel k) (PowerBundle Q k) ℂ) × ℝ,
-        0 < p.2 → p.2 ≤ r₂ / 4 → h (Ψ (discBundlePolar Q k p)) = g₀ p := by
+      (∀ p : ManifoldTotalSpace Circle (Fiber ℂ (PowerModel k) (PowerBundle Q k) ℂ) × ℝ,
+        0 < p.2 → p.2 ≤ r₂ / 4 → h (Ψ (discBundlePolar Q k p)) = g₀ p) ∧
+      ∀ x, h x ≠ 0 →
+        ∃ p : ManifoldTotalSpace Circle (Fiber ℂ (PowerModel k) (PowerBundle Q k) ℂ) × ℝ,
+          0 < p.2 ∧ p.2 < r₂ / 2 ∧ Ψ (discBundlePolar Q k p) = x ∧
+            ∃ a ∈ Icc (0 : ℝ) 1, h x = a * g₀ p := by
   classical
   -- The function is `χ(r) g₀(φ, r)` at the image under `Ψ` of the nonzero vector `r • φ 1` of
   -- norm `r < r₂`, and `0` elsewhere, for a cut-off `χ` equal to `1` up to `r₂ / 4` and to `0`
@@ -112,8 +119,12 @@ theorem exists_tsupport_subset_target_and_apply_discBundlePolar_eq [CompactSpace
   have hKT : K ⊆ Ψ.target := by
     rintro _ ⟨p, hp, rfl⟩
     exact Ψ.map_source (hband p (hsub hp)).2
-  -- The support of the function lies in `K`.
-  have hsupp : Function.support (T.indicator fun x ↦ χ (w x).2 * g₀ (w x)) ⊆ K := by
+  -- Where the function does not vanish, it is `χ(r) g₀(φ, r)` at `Ψ (discBundlePolar Q k (φ, r))`
+  -- with `0 < r < r₂ / 2`, and `0 ≤ χ ≤ 1`.
+  have hnz : ∀ x, (T.indicator fun x ↦ χ (w x).2 * g₀ (w x)) x ≠ 0 →
+      ∃ p : ManifoldTotalSpace Circle (Fiber ℂ (PowerModel k) (PowerBundle Q k) ℂ) × ℝ,
+        0 < p.2 ∧ p.2 < r₂ / 2 ∧ Ψ (discBundlePolar Q k p) = x ∧
+          ∃ a ∈ Icc (0 : ℝ) 1, (T.indicator fun x ↦ χ (w x).2 * g₀ (w x)) x = a * g₀ p := by
     intro x hx
     obtain ⟨hxT, hx⟩ := Set.indicator_apply_ne_zero.1 hx
     have hχx : χ (w x).2 ≠ 0 := left_ne_zero_of_mul hx
@@ -122,14 +133,19 @@ theorem exists_tsupport_subset_target_and_apply_discBundlePolar_eq [CompactSpace
       refine hχx (Real.smoothTransition.zero_of_nonpos (div_nonpos_of_nonpos_of_nonneg ?_ ?_))
       · linarith [not_lt.1 hle]
       · positivity
-    refine ⟨w x, ⟨mem_univ _, ((hPs _).1 (P.map_target hxT.2.1)).1.le, hlt.le⟩, ?_⟩
-    dsimp only
+    refine ⟨w x, ((hPs _).1 (P.map_target hxT.2.1)).1, hlt, ?_, χ (w x).2,
+      ⟨Real.smoothTransition.nonneg _, Real.smoothTransition.le_one _⟩, indicator_of_mem hxT _⟩
     rw [← coe_discBundlePolarPartialDiffeomorph IB, P.toPartialEquiv.right_inv hxT.2.1,
       Ψ.toPartialEquiv.right_inv hxT.1]
+  -- The support of the function lies in `K`.
+  have hsupp : Function.support (T.indicator fun x ↦ χ (w x).2 * g₀ (w x)) ⊆ K := by
+    intro x hx
+    obtain ⟨p, hp0, hlt, hpx, -⟩ := hnz x hx
+    exact ⟨p, ⟨mem_univ _, hp0.le, hlt.le⟩, hpx⟩
   have htK : tsupport (T.indicator fun x ↦ χ (w x).2 * g₀ (w x)) ⊆ K :=
     closure_minimal hsupp hKc.isClosed
   refine ⟨T.indicator fun x ↦ χ (w x).2 * g₀ (w x), htK.trans hKT, fun x hx ↦ ?_,
-    fun p hp hp4 ↦ ?_⟩
+    fun p hp hp4 ↦ ?_, hnz⟩
   swap
   · -- Where `0 < r ≤ r₂ / 4`, the cut-off is `1`.
     have hp' : |p.2| < r₂ := by rw [abs_of_pos hp]; linarith

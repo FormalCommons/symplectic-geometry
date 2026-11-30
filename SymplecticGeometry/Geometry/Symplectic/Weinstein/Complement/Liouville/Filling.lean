@@ -1,0 +1,207 @@
+/-
+Copyright (c) 2026 The FormalCommons contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: The FormalCommons contributors
+-/
+module
+
+public import SymplecticGeometry.Geometry.Symplectic.Weinstein.Complement.Liouville.Correction
+public import TauCeti.Geometry.Manifold.RegularValue
+import SymplecticGeometry.Geometry.Symplectic.Fibration.DiscBundle.Descent
+
+/-!
+# The height function outside a thin tube around the zero set
+
+In the setting of Giroux's Lemma 7
+(`SymplecticGeometry.PowerBundle.exists_zeroSetPrimitive_sub_mfderiv_eq_spherePrimitive`), let
+`h` be the function and `r₁` the radius that it gives, with the band `|r| < r₁` of `S × ℝ` inside
+`polarQuotientOpens`, and `X' = correctedLiouvilleField` the Liouville field of the corrected
+primitive `λ' = zeroSetPrimitive α k hα hs - dh` on the open submanifold `nonzeroOpens hs`, the
+complement of the zero set of `s`. This file builds a smooth function `F` on `nonzeroOpens hs`
+whose level `{F = c}`, for `c = a - ε²` with `a = (r₁ / 4)²` and `0 < ε < r₁ / 4`, is the image of
+the slice `r = ε`, with `dF(X') > 0` along it and `c` a regular value: the hypotheses of
+`isStrongFilling_scalarRegularSublevel` for the sublevel `{F ≤ c}`.
+
+The function `F` is the restriction of the descent
+(`PowerBundle.exists_tsupport_subset_target_and_apply_discBundlePolar_eq`) of
+`g₀ (φ, r) = a - r²` from the band `|r| < r₁`. Along `g = tubePolarMap` it is `a - r²` for
+`0 < r ≤ r₁ / 4`, and at a point where it does not vanish it is a number in `[0, 1]` times
+`g₀ (φ, r)`, so it is positive only where `r < r₁ / 4`. Since `c > 0`, the level `{F = c}` is the
+image of the slice `r = ε` under `g`. There, in the area coordinate
+`t = π (a - F) = π r²`, the field `X'` has `dt(X') = π ε² - 1/k`
+(`PowerBundle.mfderiv_correctedLiouvilleField_tubePolarMap`), so `dF(X') = (1/k - π ε²) / π`,
+which is positive since `π k ε² < 1` on `polarQuotientOpens` and `k > 0`. In particular `dF` does
+not vanish on the level, and `c` is a regular value of `F`.
+
+## Main results
+
+* `SymplecticGeometry.PowerBundle.exists_isRegularValue_mvfderiv_correctedLiouvilleField_pos`:
+  the function `F`, its values on the tube, its levels `{F = a - ε²}`, the positivity of `dF(X')`
+  along them, and their regularity.
+
+## References
+
+* [E. Giroux, *Remarks on Donaldson's symplectic submanifolds*][Giroux2017], Section A, proof
+  of Proposition 5.
+-/
+
+public section
+
+noncomputable section
+
+open Bundle Set TauCeti TauCeti.OrthonormalFrameBundle Real
+open scoped Manifold ContDiff Topology
+
+attribute [local instance] finrank_real_complex_fact'
+
+namespace SymplecticGeometry
+
+namespace PowerBundle
+
+variable {EB HB B : Type*} [NormedAddCommGroup EB] [NormedSpace ℝ EB] [TopologicalSpace HB]
+  {IB : ModelWithCorners ℝ EB HB} [TopologicalSpace B] [ChartedSpace HB B] [IsManifold IB ∞ B]
+  {Q : B → Type*} [TopologicalSpace (TotalSpace Circle Q)] [∀ b, TopologicalSpace (Q b)]
+  [FiberBundle Circle Q] [∀ b, MulAction Circleᵐᵒᵖ (Q b)] [PrincipalBundle Circle Q]
+  [ContMDiffFiberBundle ∞ Circle Q IB (𝓡 1)] [FiniteDimensional ℝ EB] [IB.Boundaryless] {k : ℤ}
+
+attribute [local instance] SymplecticGeometry.Bundle.contMDiffFiberBundle_circleFiber
+
+variable {E H M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
+  [TopologicalSpace H]
+  {I : ModelWithCorners ℝ E H} [TopologicalSpace M] [ChartedSpace H M] [IsManifold I ∞ M]
+  {P : M → Type*} [TopologicalSpace (TotalSpace Circle P)] [∀ x, TopologicalSpace (P x)]
+  [FiberBundle Circle P] [∀ x, MulAction Circleᵐᵒᵖ (P x)] [PrincipalBundle Circle P]
+  [ContMDiffFiberBundle ∞ Circle P I (𝓡 1)] [∀ x, Nonempty (P x)]
+  {α : SmoothForm (I.prod (𝓡 1)) (ManifoldTotalSpace Circle P) ℝ 1}
+  {s : Π x, PowerBundle P k x} {σ : SmoothTwoForm I M}
+  (f : C^∞⟮IB, B; I, M⟯)
+  {Ψ : PartialDiffeomorph (IB.prod 𝓘(ℝ, PowerModel k)) I
+    (discBundleOpens ((f : B → M) *ᵖ P) k) M ∞}
+
+/-- **The height function outside a thin tube.** Over a compact base and for a Hausdorff `M`,
+with `0 < k`, let `h` and `r₁ > 0` be as Giroux's Lemma 7
+(`exists_zeroSetPrimitive_sub_mfderiv_eq_spherePrimitive`) gives them: the band `|r| < r₁` lies
+in `polarQuotientOpens`, and on its part `0 < r < r₁` the pull-back of
+`λ' = zeroSetPrimitive α k hα hs - dh` along `g = tubePolarMap` is the model primitive. Let `X'`
+be the Liouville field `correctedLiouvilleField` of `λ'` on `nonzeroOpens hs`. Then there is a
+smooth function `F` on `nonzeroOpens hs`, equal to `(r₁ / 4)² - r²` at `g (φ, r)` for
+`0 < r ≤ r₁ / 4`, such that for `0 < ε < r₁ / 4` and `c = (r₁ / 4)² - ε²`:
+* a point lies in the level `{F = c}` exactly when it is `Ψ (discBundlePolar (φ, ε))` for some
+  frame `φ`;
+* `dF(X') > 0` at each point of the level;
+* `c` is a regular value of `F`. -/
+theorem exists_isRegularValue_mvfderiv_correctedLiouvilleField_pos [CompactSpace B] [T2Space M]
+    (hk : 0 < k) (hα : IsCircleConnectionForm α)
+    {τ : SmoothForm IB B ℝ 2}
+    (hcurv : (k : ℝ) • (hα.mpullback_pullbackLift f).curvature = -(2 * π * k) • τ)
+    (hτ : SmoothTwoForm.IsNondegenerate τ)
+    (hΨ : SmoothTwoForm.IsSymplecticMapOn
+      (SmoothForm.mpullback (Subtype.val : discBundleOpens ((f : B → M) *ᵖ P) k → _)
+        contMDiff_subtypeVal
+        (modelForm k τ (isConnectionForm_mapCoeff_iff.2 (hα.mpullback_pullbackLift f)))) σ Ψ
+      Ψ.source)
+    (hs : ContMDiff I (I.prod 𝓘(ℝ, PowerModel k)) ∞
+      fun x ↦ TotalSpace.mk' (PowerModel k) x (s x))
+    (h0 : ∀ b, s (Ψ (discBundleZeroSection IB ((f : B → M) *ᵖ P) k b)) = 0)
+    (hσ : SmoothTwoForm.IsNondegenerate
+      (SmoothForm.mpullback (Subtype.val : nonzeroOpens hs → M) contMDiff_subtypeVal σ))
+    {h : M → ℝ} (hh : ContMDiffOn I 𝓘(ℝ) ∞ h (nonzeroOpens hs)) {r₁ : ℝ} (hr₁ : 0 < r₁)
+    (hband : {p : ManifoldTotalSpace Circle
+          (Fiber ℂ (PowerModel k) (PowerBundle ((f : B → M) *ᵖ P) k) ℂ) × ℝ | |p.2| < r₁} ⊆
+        polarQuotientOpens Ψ hs h0)
+    (hprim : ∀ (p : polarQuotientOpens Ψ hs h0) (hp : 0 < p.val.2), p.val.2 < r₁ →
+        ∀ v : TangentSpace ((IB.prod (𝓡 1)).prod 𝓘(ℝ)) p,
+          (zeroSetPrimitive α k hα hs).val
+              ⟨tubePolarMap Ψ hs h0 p, tubePolarMap_mem_nonzeroOpens hs h0 hp.ne'⟩
+              ![mfderiv ((IB.prod (𝓡 1)).prod 𝓘(ℝ)) I (tubePolarMap Ψ hs h0) p v] -
+            (show ℝ from mfderiv I 𝓘(ℝ) h (tubePolarMap Ψ hs h0 p)
+              (mfderiv ((IB.prod (𝓡 1)).prod 𝓘(ℝ)) I (tubePolarMap Ψ hs h0) p v)) =
+          (spherePrimitive k (hα.mpullback_pullbackLift f)).val p ![v]) :
+    ∃ F : nonzeroOpens hs → ℝ, ContMDiff I 𝓘(ℝ) ∞ F ∧
+      (∀ (p : polarQuotientOpens Ψ hs h0) (hp : 0 < p.val.2), p.val.2 ≤ r₁ / 4 →
+        F ⟨tubePolarMap Ψ hs h0 p, tubePolarMap_mem_nonzeroOpens hs h0 hp.ne'⟩ =
+          (r₁ / 4) ^ 2 - p.val.2 ^ 2) ∧
+      ∀ ε : ℝ, 0 < ε → ε < r₁ / 4 →
+        (∀ x, F x = (r₁ / 4) ^ 2 - ε ^ 2 ↔
+          ∃ φ, Ψ (discBundlePolar ((f : B → M) *ᵖ P) k (φ, ε)) = x) ∧
+        (∀ x, F x = (r₁ / 4) ^ 2 - ε ^ 2 →
+          0 < mvfderiv I F x (correctedLiouvilleField k α hα hs hσ hh x)) ∧
+        IsRegularValue I 𝓘(ℝ) F ((r₁ / 4) ^ 2 - ε ^ 2) := by
+  set a := (r₁ / 4) ^ 2 with ha
+  obtain ⟨g, -, hgs, hgv, hgnz⟩ :=
+    exists_tsupport_subset_target_and_apply_discBundlePolar_eq (Ψ := Ψ) hr₁
+      (fun p hp ↦ ⟨(mem_polarQuotientOpens.1 (hband hp)).1,
+        (mem_polarQuotientOpens.1 (hband hp)).2.1⟩)
+      (g₀ := fun p ↦ a - p.2 ^ 2)
+      (contMDiff_const.sub (contMDiff_snd.pow 2)).contMDiffOn
+  have hgsm : ContMDiffOn I 𝓘(ℝ) ∞ g (nonzeroOpens hs) :=
+    hgs.mono fun _ hx b hb ↦ mem_nonzeroOpens.1 hx (hb ▸ h0 b)
+  -- Along `tubePolarMap`, `g` is `a - r²` for `0 < r ≤ r₁ / 4`.
+  have hgt (p : polarQuotientOpens Ψ hs h0) (hp : 0 < p.val.2) (hp4 : p.val.2 ≤ r₁ / 4) :
+      g (tubePolarMap Ψ hs h0 p) = a - p.val.2 ^ 2 :=
+    hgv p.val hp hp4
+  -- The level `{g = a - ε²}` in the complement is the image of the slice `r = ε`.
+  have hlevel (ε : ℝ) (hε : 0 < ε) (hε4 : ε < r₁ / 4) (x : M) :
+      g x = a - ε ^ 2 ↔ ∃ φ, Ψ (discBundlePolar ((f : B → M) *ᵖ P) k (φ, ε)) = x := by
+    have hεa : ε ^ 2 < a := by rw [ha]; gcongr
+    constructor
+    · intro hx
+      obtain ⟨p, hp0, -, hpx, b, hb, hgx⟩ := hgnz x (by rw [hx]; linarith)
+      -- Where `g` is positive, `a - r² > 0`, so `r < r₁ / 4` and `g` is `a - r²` there.
+      have hpos : 0 < a - p.2 ^ 2 := pos_of_mul_pos_right (hgx ▸ hx ▸ by linarith) hb.1
+      have hp4 : p.2 ≤ r₁ / 4 := by
+        rw [ha] at hpos
+        nlinarith
+      have hpε : p.2 = ε := by
+        have := hgv p hp0 hp4
+        rw [hpx, hx] at this
+        exact (pow_left_inj₀ hp0.le hε.le two_ne_zero).1 (by linarith)
+      exact ⟨p.1, by rw [← hpε]; exact hpx⟩
+    · rintro ⟨φ, rfl⟩
+      exact hgv (φ, ε) hε hε4.le
+  refine ⟨g ∘ Subtype.val, hgsm.comp_contMDiff contMDiff_subtypeVal fun x ↦ x.property,
+    hgt, fun ε hε hε4 ↦ ?_⟩
+  have hderiv (x : nonzeroOpens hs) (hx : g x = a - ε ^ 2) :
+      0 < mvfderiv I (g ∘ Subtype.val) x (correctedLiouvilleField k α hα hs hσ hh x) := by
+    obtain ⟨φ, hφ⟩ := (hlevel ε hε hε4 x).1 hx
+    have hεr₁ : |ε| < r₁ := by rw [abs_of_pos hε]; linarith
+    set p : polarQuotientOpens Ψ hs h0 := ⟨(φ, ε), hband hεr₁⟩
+    have hpx : x = ⟨tubePolarMap Ψ hs h0 p, tubePolarMap_mem_nonzeroOpens hs h0 hε.ne'⟩ :=
+      Subtype.ext hφ.symm
+    subst hpx
+    have hmem := tubePolarMap_mem_nonzeroOpens hs h0 (p := p) hε.ne'
+    have hd : MDifferentiableAt I 𝓘(ℝ) g (tubePolarMap Ψ hs h0 p) :=
+      (hgsm.contMDiffAt ((nonzeroOpens hs).isOpen.mem_nhds hmem)).mdifferentiableAt (by simp)
+    -- In the area coordinate `t = π (a - g)`, which is `π r²` along `tubePolarMap` near `p`,
+    -- the field `X'` has `dt(X') = π ε² - 1/k`.
+    have hdt := mfderiv_correctedLiouvilleField_tubePolarMap f hk.ne' hα hcurv hτ hΨ hs h0 hσ hh
+      (p := p) hε.ne' (hprim p hε (by linarith)) (t := π • ((fun _ ↦ a) - g))
+      ((mdifferentiableAt_const.sub hd).const_smul π) (by
+        filter_upwards [((continuous_snd.comp continuous_subtypeVal).continuousAt
+          (x := p)).eventually (Ioo_mem_nhds hε hε4)] with q hq
+        simp only [Function.comp_apply, Pi.smul_apply, Pi.sub_apply, smul_eq_mul,
+          hgt q hq.1 hq.2.le]
+        ring)
+    rw [const_smul_mfderiv (mdifferentiableAt_const.sub hd),
+      mfderiv_sub mdifferentiableAt_const hd,
+      mfderiv_const] at hdt
+    -- So `dg(X') = (1/k - π ε²) / π`, which is positive since `π k ε² < 1`.
+    have hkε : π * k * ε ^ 2 < 1 := (mem_polarQuotientOpens.1 p.property).1
+    have hk' : (0 : ℝ) < k := Int.cast_pos.2 hk
+    rw [mvfderiv_apply_eq_mfderiv_apply, Manifold.mfderiv_comp_subtype_val_apply]
+    have key (D : ℝ) (hD : π * (0 - D) = π * ε ^ 2 - (k : ℝ)⁻¹) : 0 < D := by
+      have h1 : (k : ℝ)⁻¹ - π * ε ^ 2 = (k : ℝ)⁻¹ * (1 - π * k * ε ^ 2) := by
+        field_simp
+      have h2 : 0 < (k : ℝ)⁻¹ * (1 - π * k * ε ^ 2) := mul_pos (inv_pos.2 hk') (by linarith)
+      exact pos_of_mul_pos_right (a := π) (by linarith) pi_pos.le
+    -- The value of `π • (0 - dg)` on `X'` is `π * (0 - dg(X'))` by definition, which `exact` sees
+    -- through the tangent space `TangentSpace 𝓘(ℝ) _ = ℝ`, where `smul_apply` does not rewrite.
+    exact key _ hdt
+  exact ⟨fun x ↦ hlevel ε hε hε4 x, hderiv, isRegularValue_iff.2 fun x hx ↦
+    isRegularPoint_iff_mvfderiv_ne_zero.2 fun h0' ↦ (hderiv x hx).ne' (by simp [h0'])⟩
+
+end PowerBundle
+
+end SymplecticGeometry
+
+end
