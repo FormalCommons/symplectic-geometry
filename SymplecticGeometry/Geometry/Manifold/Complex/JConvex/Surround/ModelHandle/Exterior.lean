@@ -53,10 +53,12 @@ There are leaves `ρ`, heights `t₁` and `δ₁`, a function `G` and a function
 coordinates with the properties of `SymplecticGeometry.exists_modelHandle_collar_level` for
 `σ = 1`, its pointwise clauses being stated on the closed outside
 `Ωext = modelHandleExterior k m (ρ 1) t₁ G` of `Σ''` instead of on the open set `Ω`. Left out
-are `Ω` and its openness, the bounds `-2 < H` and `H < -1 ↔ p ∉ Ωext`, and the clause on `H`
-along the axis `{0} × (t', ∞)` with `t' < ρ 1 0 ^ 2`. Moreover, for every compact `K` there is
-`C ≥ 0` such that `g ∘ H ∘ shape` is strictly plurisubharmonic on `Ωext ∩ K` for every `g` that
-is `C²` on the values of `H ∘ shape` there, with `0 < g'` and `C g' ≤ g''`.
+are `Ω` and its openness, the bounds `-2 < H` and `H < -1 ↔ p ∉ Ωext`, the clause on `H`
+along the axis `{0} × (t', ∞)` with `t' < ρ 1 0 ^ 2`, the bound on `G`, and the clauses on
+`Ω`: the bound on `s` below `γ ²`, and the leaf `u₃` with the set `Ω₀`. Moreover, for every
+compact `K` there is `C ≥ 0` such that `g ∘ H ∘ shape` is strictly plurisubharmonic on
+`Ωext ∩ K` for every `g` that is `C²` on the values of `H ∘ shape` there, with `0 < g'` and
+`C g' ≤ g''`.
 
 The leaves and `χ` come from two separate constructions. Both the leaf `1` and the
 hypersurface of `χ` are the line `s = 64 t + 1` where `γ ² ≤ t`, and the cylinder of the
