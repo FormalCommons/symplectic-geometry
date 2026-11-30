@@ -58,6 +58,10 @@ of holonomic approximation in [EliashbergMishachev2002], Chapter 3.
   a bound `A` on `D²f` makes `Df` `A`-Lipschitz. Its proof follows that of Tau Ceti's
   `Convex.holderOnWith_fderiv_of_norm_iteratedFDeriv_two_le`, which gives the Hölder version
   with a constant in `ℝ≥0`.
+* `SymplecticGeometry.norm_fderiv_le_of_norm_iteratedFDeriv_two_le` and
+  `SymplecticGeometry.norm_sub_le_of_norm_iteratedFDeriv_two_le`: on a closed ball about `c`,
+  bounds `a` on `‖Df(c)‖` and `A` on `‖D²f‖` give `‖Df‖ ≤ a + A r` and
+  `‖f - f c‖ ≤ (a + A r) r` on the ball.
 
 ## References
 
@@ -260,5 +264,40 @@ theorem Convex.norm_fderiv_sub_le_of_norm_iteratedFDeriv_two_le {f : E → F} {s
     (fun z hz ↦ ((hf z hz).fderiv_right (m := 1) le_rfl).differentiableAt one_ne_zero)
     (fun z hz ↦ by rw [← norm_iteratedFDeriv_one, norm_iteratedFDeriv_fderiv]; exact hA z hz)
     hx hy
+
+namespace SymplecticGeometry
+
+/-- **A bound on the derivative on a ball from one on the second derivative.** Let `f` be `C²` at
+each point of the closed ball of radius `r` about `c`, with `‖Df(c)‖ ≤ a` and `‖D²f‖ ≤ A` on the
+ball. Then `‖Df(x)‖ ≤ a + A r` for every `x` in the ball. -/
+theorem norm_fderiv_le_of_norm_iteratedFDeriv_two_le {f : E → F} {c x : E} {r a A : ℝ}
+    (hf : ∀ z ∈ Metric.closedBall c r, ContDiffAt ℝ 2 f z) (ha : ‖fderiv ℝ f c‖ ≤ a)
+    (hA : ∀ z ∈ Metric.closedBall c r, ‖iteratedFDeriv ℝ 2 f z‖ ≤ A)
+    (hx : x ∈ Metric.closedBall c r) :
+    ‖fderiv ℝ f x‖ ≤ a + A * r := by
+  have hc : c ∈ Metric.closedBall c r := Metric.mem_closedBall_self (dist_nonneg.trans hx)
+  have hA0 : 0 ≤ A := (norm_nonneg _).trans (hA c hc)
+  calc ‖fderiv ℝ f x‖ ≤ ‖fderiv ℝ f c‖ + ‖fderiv ℝ f x - fderiv ℝ f c‖ := norm_le_insert' _ _
+    _ ≤ a + A * ‖x - c‖ := add_le_add ha
+        ((convex_closedBall c r).norm_fderiv_sub_le_of_norm_iteratedFDeriv_two_le hf hA hc hx)
+    _ ≤ a + A * r := by gcongr; exact mem_closedBall_iff_norm.1 hx
+
+/-- **A bound on the variation of a map on a ball from one on its second derivative.** Let `f` be
+`C²` at each point of the closed ball of radius `r` about `c`, with `‖Df(c)‖ ≤ a` and `‖D²f‖ ≤ A`
+on the ball. Then `‖f x - f c‖ ≤ (a + A r) r` for every `x` in the ball. -/
+theorem norm_sub_le_of_norm_iteratedFDeriv_two_le {f : E → F} {c x : E} {r a A : ℝ}
+    (hf : ∀ z ∈ Metric.closedBall c r, ContDiffAt ℝ 2 f z)
+    (ha : ‖fderiv ℝ f c‖ ≤ a) (hA : ∀ z ∈ Metric.closedBall c r, ‖iteratedFDeriv ℝ 2 f z‖ ≤ A)
+    (hx : x ∈ Metric.closedBall c r) :
+    ‖f x - f c‖ ≤ (a + A * r) * r := by
+  have hc : c ∈ Metric.closedBall c r := Metric.mem_closedBall_self (dist_nonneg.trans hx)
+  have hB : 0 ≤ a + A * r :=
+    (norm_nonneg _).trans (norm_fderiv_le_of_norm_iteratedFDeriv_two_le hf ha hA hc)
+  have hmv := (convex_closedBall c r).norm_image_sub_le_of_norm_fderiv_le
+    (fun z hz ↦ (hf z hz).differentiableAt two_ne_zero)
+    (fun z hz ↦ norm_fderiv_le_of_norm_iteratedFDeriv_two_le hf ha hA hz) hc hx
+  exact hmv.trans (by gcongr; exact mem_closedBall_iff_norm.1 hx)
+
+end SymplecticGeometry
 
 end
