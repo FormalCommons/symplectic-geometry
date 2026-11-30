@@ -22,6 +22,7 @@ public import SymplecticGeometry.Geometry.Manifold.IsManifold.Basic
 public import SymplecticGeometry.Geometry.Manifold.FiberBundle.Basic
 public import SymplecticGeometry.Geometry.Manifold.FiberBundle.SphereBundle.UnitVectors
 import SymplecticGeometry.Analysis.InnerProductSpace.Basic
+import SymplecticGeometry.Topology.FiberBundle.Basic
 import SymplecticGeometry.Topology.FiberBundle.Principal.ChangeGroup
 import SymplecticGeometry.Topology.VectorBundle.LineBundle
 import SymplecticGeometry.Geometry.Manifold.Instances.Sphere
@@ -129,6 +130,7 @@ and its inverse are computed by `SymplecticGeometry.Bundle.circleBundleDiffeomor
 * `SymplecticGeometry.Bundle.instFiberBundleCircleFiber`,
   `SymplecticGeometry.Bundle.instPrincipalBundleCircleFiber`: the unitary frame bundle as a
   principal `Circle`-bundle.
+* `TauCeti.OrthonormalFrameBundle.Fiber.instNonempty`: its fibres are nonempty.
 * `SymplecticGeometry.Bundle.contMDiffFiberBundle_circleFiber`: for a smooth Hermitian line
   bundle, it is a smooth principal `Circle`-bundle.
 * `SymplecticGeometry.Bundle.circleBundleDiffeomorph`: `circleBundleHomeomorph` as a
@@ -457,6 +459,12 @@ frame bundle with its model fibre `unitary (ℂ →L[ℂ] ℂ)` replaced by `Cir
 instance instFiberBundleCircleFiber : FiberBundle Circle (Fiber ℂ F E ℂ) :=
   FiberBundle.ofModelFiberHomeomorph _ (Unitary.continuousLinearMapCircleEquiv : _ ≃ₜ Circle)
       isInducing_totalSpaceMk'_circleFiber
+
+/-- Every fibre of the unitary frame bundle of a complex line bundle is nonempty, since it is
+homeomorphic to `Circle` (`FiberBundle.nonempty_fiber`). -/
+instance _root_.TauCeti.OrthonormalFrameBundle.Fiber.instNonempty (x : B) :
+    Nonempty (Fiber ℂ F E ℂ x) :=
+  FiberBundle.nonempty_fiber Circle _ x
 
 /-- **The unitary frames of a complex line bundle form a principal `Circle`-bundle**, `Circle`
 acting on the right by precomposition with multiplication: the change of structure group of
