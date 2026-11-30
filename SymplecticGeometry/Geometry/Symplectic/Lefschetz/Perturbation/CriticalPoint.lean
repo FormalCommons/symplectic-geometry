@@ -121,9 +121,9 @@ of the second component that makes `q` equal to the model near the centre. Final
   for `k` large, at such a centre `y`, the error `E` satisfies on the ball of radius `R`
   `‖E z‖ ≤ C * (k ^ (-1/2) * ‖z‖ + ‖z‖ ^ 3)`, `‖dE z‖ ≤ C * (k ^ (-1/2) + ‖z‖ ^ 2)` and
   `‖d²E z‖ ≤ C * (k ^ (-1/2) + ‖z‖)`. The third derivative of `E` is that of `q`, bounded on a
-  ball where the readings of the components have bounded `3`-jets
-  (`IsAsymptoticallyHolomorphic.exists_forall_jetNormAt_le`) and the first stays away from `0`
-  (`IsAsymptoticallyHolomorphic.exists_eventually_half_le_norm_reading`), by
+  ball where the readings of the components have bounded `3`-jets and the first stays away
+  from `0`
+  (`IsAsymptoticallyHolomorphic.exists_eventually_jetNormAt_reading_le_and_half_le_norm`), by
   `SymplecticGeometry.RescaledUnitaryCharts.exists_jetNormAt_quotientReading_le`; since
   `E 0 = 0`, `SymplecticGeometry.norm_sub_le_of_norm_iteratedFDeriv_three_le`,
   `SymplecticGeometry.norm_fderiv_le_of_norm_iteratedFDeriv_three_le` and
@@ -208,7 +208,7 @@ of the second component that makes `q` equal to the model near the centre. Final
   every `c` and `‖z‖ ≤ 1`, the flat `∂̄` of `quotientModel k y (s k) c` for the structure pushed
   forward by the chart has norm at most `C * k ^ (-1/2) * ‖z‖`. Here `‖F z‖` is at most a
   constant times `‖z‖`, since the `2`-jet of `u` at `0` is bounded
-  (`SymplecticGeometry.RescaledUnitaryCharts.exists_forall_jetNormAt_quotientDelReading_le`).
+  (`IsAsymptoticallyHolomorphic.exists_eventually_jetNormAt_quotientDelReading_le`).
 
 ## References
 
@@ -728,21 +728,18 @@ theorem IsAsymptoticallyHolomorphic.exists_norm_quotientReading_sub_quotientMode
   obtain ⟨C₀, hC₀⟩ :=
     IsAsymptoticallyHolomorphic.exists_norm_fderiv_quotientReading_sub_quotientModel_le D hg hρ₀
       hη hs₀ hs₁
-  obtain ⟨B₀, -, hB₀⟩ :=
-    IsAsymptoticallyHolomorphic.exists_forall_jetNormAt_le D hg hJ hα hρ₀ hs₀ 1 3
-  obtain ⟨B₁, -, hB₁⟩ :=
-    IsAsymptoticallyHolomorphic.exists_forall_jetNormAt_le D hg hJ hα hρ₀ hs₁ 1 3
   have hη4 : 0 < η / 4 := by positivity
-  obtain ⟨R₀, hR₀, hlow⟩ :=
-    IsAsymptoticallyHolomorphic.exists_eventually_half_le_norm_reading D hg hJ hα hρ₀ hη4 hs₀
-  obtain ⟨Q, hQ0, hQ⟩ := D.exists_jetNormAt_quotientReading_le 3 (half_pos hη4) (max B₀ B₁)
+  obtain ⟨R₀, hR₀, B, -, hB⟩ :=
+    IsAsymptoticallyHolomorphic.exists_eventually_jetNormAt_reading_le_and_half_le_norm D hg hJ
+      hα hρ₀ hη4 hs₀ hs₁ 3
+  obtain ⟨Q, hQ0, hQ⟩ := D.exists_jetNormAt_quotientReading_le 3 (half_pos hη4) B
   -- On the ball of radius `R`, the readings have bounded `3`-jets and the first stays away
   -- from `0`.
   set R := min 1 R₀
   have hR1 : R ≤ 1 := min_le_left _ _
   set C := max C₀ 0
   refine ⟨R, lt_min one_pos hR₀, 2 * C + Q, ?_⟩
-  filter_upwards [hC₀, hB₀, hB₁, hlow] with k hCk hk₀ hk₁ hkl y hy hy₁ hdel z hz
+  filter_upwards [hC₀, hB] with k hCk hkB y hy hy₁ hdel z hz
   set q := D.quotientReading k y (s k)
   set Er := q - D.quotientModel k y (s k) 0
   set κ := (k : ℝ) ^ (-1 / 2 : ℝ)
@@ -752,10 +749,8 @@ theorem IsAsymptoticallyHolomorphic.exists_norm_quotientReading_sub_quotientMode
   have hE : ∀ w ∈ Metric.ball (0 : StdSpace ι) R,
       ContDiffAt ℝ 3 Er w ∧ ‖iteratedFDeriv ℝ 3 Er w‖ ≤ Q := by
     intro w hw
-    have hw1 : w ∈ Metric.ball (0 : StdSpace ι) 1 := Metric.ball_subset_ball hR1 hw
-    obtain ⟨hc₀, -, hj₀, -⟩ := hk₀ y w hw1
-    obtain ⟨hc₁, -, hj₁, -⟩ := hk₁ y w hw1
-    have hlw := hkl y hy₀ w (Metric.ball_subset_ball (min_le_right _ _) hw)
+    obtain ⟨hc₀, hc₁, hj₀, hj₁, hlw⟩ :=
+      hkB y hy₀ w (Metric.ball_subset_ball (min_le_right _ _) hw)
     have h3₀ : ContDiffAt ℝ 3 (D.reading k y fun y ↦ (s k y).1) w := hc₀.of_le (by simp)
     have h3₁ : ContDiffAt ℝ 3 (D.reading k y fun y ↦ (s k y).2) w := hc₁.of_le (by simp)
     have hq3 : ContDiffAt ℝ 3 q w := D.contDiffAt_quotientReading h3₀ h3₁
@@ -764,8 +759,7 @@ theorem IsAsymptoticallyHolomorphic.exists_norm_quotientReading_sub_quotientMode
       (D.contDiff_quotientModel k y (s k) 0).contDiffAt
     refine ⟨hq3.sub hm3, ?_⟩
     rw [iteratedFDeriv_sub_apply hq3 hm3, iteratedFDeriv_three_quotientModel, sub_zero]
-    exact (norm_iteratedFDeriv_le_jetNormAt le_rfl q w).trans (hQ h3₀ h3₁
-      (hj₀.trans (le_max_left _ _)) (hj₁.trans (le_max_right _ _)) hlw)
+    exact (norm_iteratedFDeriv_le_jetNormAt le_rfl q w).trans (hQ h3₀ h3₁ hj₀ hj₁ hlw)
   -- The bounds at the centre.
   obtain ⟨ha, hb⟩ := hCk y hy hy₁ hdel
   have ha' : ‖fderiv ℝ Er 0‖ ≤ C * κ := ha.trans (by gcongr; exact le_max_left _ _)
@@ -1397,37 +1391,28 @@ theorem IsAsymptoticallyHolomorphic.exists_norm_flatDbarWith_quotientModel_le
         ‖flatDbarWith (J.chartPushforward (D.chart k y).toOpenPartialHomeomorph)
           (D.quotientModel k y (s k) c) z‖ ≤ C * (k : ℝ) ^ (-1 / 2 : ℝ) * ‖z‖ := by
   obtain ⟨C₁, hC₁⟩ := IsAsymptoticallyHolomorphic.exists_norm_sub_transpose_le D hρ₀ hη hs₀ hs₁
-  obtain ⟨B₀, -, hB₀⟩ :=
-    IsAsymptoticallyHolomorphic.exists_forall_jetNormAt_le D hg hJ hα hρ₀ hs₀ 1 3
-  obtain ⟨B₁, -, hB₁⟩ :=
-    IsAsymptoticallyHolomorphic.exists_forall_jetNormAt_le D hg hJ hα hρ₀ hs₁ 1 3
   have hη4 : 0 < η / 4 := by positivity
-  obtain ⟨R₀, hR₀, hlow⟩ :=
-    IsAsymptoticallyHolomorphic.exists_eventually_half_le_norm_reading D hg hJ hα hρ₀ hη4 hs₀
-  obtain ⟨Cu, hCu⟩ := D.exists_forall_jetNormAt_quotientDelReading_le (half_pos hη4) (max B₀ B₁)
+  obtain ⟨R₀, hR₀, Cu, hCu0, hCu⟩ :=
+    IsAsymptoticallyHolomorphic.exists_eventually_jetNormAt_quotientDelReading_le D hg hJ hα hρ₀
+      hη4 hs₀ hs₁
   set Cb := max (D.bound 1) 0
-  refine ⟨2⁻¹ * (max Cu 0 + 1) * Cb, ?_⟩
-  filter_upwards [hC₁, hB₀, hB₁, hlow, Filter.eventually_ge_atTop k₀,
+  refine ⟨2⁻¹ * (Cu + 1) * Cb, ?_⟩
+  filter_upwards [hC₁, hCu, Filter.eventually_ge_atTop k₀,
     Real.eventually_lt_mul_sqrt 1 hρ₀,
     Real.eventually_mul_rpow_neg_half_lt (2⁻¹ * (Fintype.card ι ^ 2 * C₁)) one_pos]
-    with k hTk hk₀ hk₁ hkl hk hkρ hsm y hy hy₁ c z hz
+    with k hTk hku hk hkρ hsm y hy hy₁ c z hz
   set F := D.quotientHessianForm k y (s k)
   set κ := (k : ℝ) ^ (-1 / 2 : ℝ)
   set u := D.quotientDelReading k y (s k)
   have hz0 : 0 ≤ ‖z‖ := norm_nonneg z
   -- The derivative of `u` at `0` is bounded by its `2`-jet norm, at most `Cu`.
-  have h0 : (0 : StdSpace ι) ∈ Metric.ball 0 1 := Metric.mem_ball_self one_pos
-  obtain ⟨hc₀, -, hj₀, -⟩ := hk₀ y 0 h0
-  obtain ⟨hc₁, -, hj₁, -⟩ := hk₁ y 0 h0
-  have hl0 := hkl y (by linarith) 0 (Metric.mem_ball_self hR₀)
-  have hdu : ‖fderiv ℝ u 0‖ ≤ max Cu 0 :=
-    (norm_fderiv_le_jetNormAt (by norm_num) u 0).trans ((hCu hk y (s k)
-      (Metric.mem_ball_self (by positivity)) (hc₀.of_le (by simp)) (hc₁.of_le (by simp))
-      (hj₀.trans (le_max_left _ _)) (hj₁.trans (le_max_right _ _)) hl0).trans (le_max_left _ _))
+  have hdu : ‖fderiv ℝ u 0‖ ≤ Cu :=
+    (norm_fderiv_le_jetNormAt (by norm_num) u 0).trans
+      (hku y (by linarith) 0 (Metric.mem_ball_self hR₀)).2
   set A := complexLinearPartContinuousLinearMap (stdComplexStructureCLM ι)
     (Complex.smulIEquiv (EuclideanSpace ℂ ι) : EuclideanSpace ℂ ι →L[ℝ] EuclideanSpace ℂ ι)
     (fderiv ℝ u 0)
-  have hAz : ‖A z‖ ≤ max Cu 0 * ‖z‖ :=
+  have hAz : ‖A z‖ ≤ Cu * ‖z‖ :=
     (A.le_opNorm z).trans (mul_le_mul_of_nonneg_right ((norm_complexLinearPartContinuousLinearMap_le
       (fun v ↦ by simp [norm_stdComplexStructure]) (fun w ↦ by simp [norm_smul]) _).trans hdu) hz0)
   -- The symmetrised Hessian at `z` is within `‖z‖` of `A z`.
@@ -1435,7 +1420,7 @@ theorem IsAsymptoticallyHolomorphic.exists_norm_flatDbarWith_quotientModel_le
   have hd' : 2⁻¹ * (Fintype.card ι ^ 2 * (C₁ * κ) * ‖z‖) ≤ ‖z‖ := by
     have := mul_le_mul_of_nonneg_right hsm.le hz0
     linarith
-  have hF : ‖F z‖ ≤ (max Cu 0 + 1) * ‖z‖ := by
+  have hF : ‖F z‖ ≤ (Cu + 1) * ‖z‖ := by
     rw [← norm_stdFrameCoords_of_isComplexLinear
       (D.isComplexLinear_quotientHessianForm k y (s k) z)]
     have := norm_le_norm_add_norm_sub' (stdFrameCoords ι ℂ (F z)) (A z)
@@ -1449,9 +1434,9 @@ theorem IsAsymptoticallyHolomorphic.exists_norm_flatDbarWith_quotientModel_le
   rw [flatDbar_quotientModel, sub_zero, fderiv_quotientModel] at hW
   refine hW.trans ?_
   calc 2⁻¹ * (‖F z‖ * ‖J.chartPushforward (D.chart k y).toOpenPartialHomeomorph z -
-        stdComplexStructureCLM ι‖) ≤ 2⁻¹ * ((max Cu 0 + 1) * ‖z‖ * (Cb * κ)) := by
+        stdComplexStructureCLM ι‖) ≤ 2⁻¹ * ((Cu + 1) * ‖z‖ * (Cb * κ)) := by
         gcongr
-    _ = 2⁻¹ * (max Cu 0 + 1) * Cb * κ * ‖z‖ := by ring
+    _ = 2⁻¹ * (Cu + 1) * Cb * κ * ‖z‖ := by ring
 
 end RescaledUnitaryCharts
 
