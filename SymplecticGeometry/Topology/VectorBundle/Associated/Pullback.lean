@@ -157,11 +157,7 @@ theorem pullbackContinuousLinearEquiv_symm_inv_norm_smul (b : B')
     (pullbackContinuousLinearEquiv (G := G) (P := P) (F := F) 𝕜 f b).symm (‖v‖⁻¹ • v) =
       ‖(pullbackContinuousLinearEquiv (G := G) (P := P) (F := F) 𝕜 f b).symm v‖⁻¹ •
         (pullbackContinuousLinearEquiv (G := G) (P := P) (F := F) 𝕜 f b).symm v := by
-  have h : ‖(pullbackContinuousLinearEquiv (G := G) (P := P) (F := F) 𝕜 f b).symm v‖ = ‖v‖ :=
-    -- The inverse of the isometry is that of `pullbackContinuousLinearEquiv 𝕜 f b`, and the norms
-    -- of the two fibres agree once `Bundle.Pullback` is unfolded.
-    (pullbackLinearIsometryEquiv 𝕜 f b).symm.norm_map v
-  rw [h]
+  rw [norm_pullbackContinuousLinearEquiv_symm]
   exact map_real_smul _ (ContinuousLinearEquiv.continuous _) _ _
 
 end NormedSpace
