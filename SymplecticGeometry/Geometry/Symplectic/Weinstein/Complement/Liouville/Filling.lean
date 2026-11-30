@@ -12,6 +12,7 @@ public import TauCeti.Geometry.Manifold.Boundary.Charts
 import SymplecticGeometry.Geometry.Manifold.RegularValue.SublevelBoundary
 import SymplecticGeometry.Geometry.Symplectic.Fibration.DiscBundle.Descent
 import TauCeti.Geometry.Manifold.ContMDiff.Subtype
+import TauCeti.Geometry.Manifold.LocalDiffeomorph.Constructions
 
 /-!
 # The height function outside a thin tube around the zero set
@@ -281,12 +282,11 @@ def tubeSliceDiffeomorph :
       simpa [D] using ⟨hε, (mem_polarQuotientOpens.1 (hεS φ)).1⟩
     have hΨ : D (φ, ε) ∈ Ψ.source := by
       simpa [D] using (mem_polarQuotientOpens.1 (hεS φ)).2.1
-    simp only [T, PartialDiffeomorph.trans_toPartialEquiv]
+    rw [PartialDiffeomorph.trans_source]
     exact ⟨hD, hΨ⟩
-  -- Mathlib has no lemma for the values of `PartialDiffeomorph.trans`, so this unfolds `T`.
   have hgT (φ) : (g φ : M) = T (φ, ε) := by
-    simp only [g, tubePolarMap_apply, ← coe_discBundlePolarPartialDiffeomorph IB]
-    rfl
+    rw [PartialDiffeomorph.coe_trans, Function.comp_apply, coe_discBundlePolarPartialDiffeomorph]
+    simp only [g, tubePolarMap_apply]
   have hg : ContMDiff (IB.prod (𝓡 1)) I ∞ g :=
     (ContMDiff.subtypeVal_comp_iff (nonzeroOpens hs) _).1 <| (tubePolarMap Ψ hs h0).contMDiff.comp
       ((ContMDiff.subtypeVal_comp_iff (polarQuotientOpens Ψ hs h0) fun φ ↦ ⟨(φ, ε), hεS φ⟩).1
