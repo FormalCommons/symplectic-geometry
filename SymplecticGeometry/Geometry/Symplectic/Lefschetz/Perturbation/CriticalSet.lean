@@ -113,11 +113,9 @@ theorem delFunction_pencilQuotient_swap_eq_zero_iff
     (h₁ : (s y).2 ≠ 0) :
     J.delFunction (pencilQuotient k fun y ↦ (s y).swap) y = 0 ↔
       J.delFunction (pencilQuotient k s) y = 0 := by
-  have hf : pencilQuotient k s y ≠ 0 := fun h ↦ h₁ (by
-    rw [← pencilQuotient_smul_fst h₀, h, zero_smul])
   rw [show pencilQuotient k (fun y ↦ (s y).swap) = fun y ↦ (pencilQuotient k s y)⁻¹ from
     funext pencilQuotient_swap]
-  exact J.delFunction_fun_inv_eq_zero_iff hf
+  exact J.delFunction_fun_inv_eq_zero_iff (pencilQuotient_ne_zero h₀ h₁)
 
 end CriticalSet
 
