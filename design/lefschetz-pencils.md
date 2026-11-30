@@ -655,6 +655,43 @@ since `δ` is fixed before `k`.
 radius `r₁`, and `exists_correction_quotientDel_of_separated`, the
 counterpart of `exists_correction_pair_of_separated`, with the bounds of
 `quadraticPeakSection` from 25i in place of those of `affinePeakSection`.
+
+*The order of the constants.* The radius `r₁` of 6e depends on the bound
+`B` of its hypotheses, and the net's counting constant `C₀` depends on its
+cover radius `r₁`. So `B` must not depend on `C₀`, and it does not: the
+size of the corrections is paid for by the iteration's constant, not by
+`B`. The choices are made in this order, each from those before it.
+
+1. `B₀`, for `k` large a bound on `D.jetNorm k 3` of both components of
+   `s₀`, and on their `D.dbarJetNorm k 2` divided by `k ^ (-1/2)`, from
+   their asymptotic holomorphy. Then `B`, the bound in the charts that
+   `exists_forall_jetNormAt_le_of_forall_jetNorm_le_succ` (order `2`) gives
+   for sections whose norms are at most `B₀ + 1`.
+2. `r₁`, `p` and `δ₀` from 6e for `ε` and `B`. The swap uses the same.
+3. The net of 25h with cover radius `r₁`: its counting constant `C₀`, the
+   exponent `m` and its colourings.
+4. `K` from `exists_jetNorm_sum_quadraticPeakSection_le_of_subset` for `C₀`,
+   `m` and order `3`, and the constants `C₁`, `C₂`, `c₂` that
+   `exists_correction_quotientDel_of_separated` gives for `B`, `C₀`, `m`.
+5. The separation `R`, the sequence `b` and the `δ j`, from
+   `exists_coloring_iteration_constants` with `max C₁ K` for `C₁` and
+   `min δ₀ 1` for `δ₀`; its bound `b 0 ≤ δ₀ / 2` gives `b 0 ≤ 1 / 2`, and
+   `max C₁ K * δ j ≤ b j - b (j + 1)`.
+
+The coefficients at the centres of colour `j` have norm at most `δ j`.
+Since `quadraticPeakSection` is linear in its coefficients, the sum lemma
+of step 4, applied to them divided by `δ j`, bounds the `3`-jet norm of the
+correction of colour `j` by `K * δ j`, and its `∂̄` `2`-jet norm by
+`K * δ j * k ^ (-1/2)`. Before colour `j` the numerator is that of `s₀`
+minus the corrections of the earlier colours, so its norms are at most
+`B₀ + K * ∑ j' < j, δ j' ≤ B₀ + b 0 ≤ B₀ + 1 / 2`, and the denominator is
+that of `s₀`. The second iteration, with its own run of step 5, corrects
+the other component in the same way. So the hypotheses of 6e hold with `B`
+at every step of both iterations, whatever `C₀` is. Accordingly
+`exists_correction_quotientDel_of_separated` gives, for `B`, first `r₁ > 0`
+and then, for every `C₀` and `m`, its exponent and constants; it corrects
+the points of the balls of radius `r₁` about the centres.
+
 The iteration runs twice, first correcting the numerators, then, for the
 swap, the denominators; the second keeps the first by
 `abs_quotientDelCutQuantity_add_sub_le_jetNorm`, since its corrections have
