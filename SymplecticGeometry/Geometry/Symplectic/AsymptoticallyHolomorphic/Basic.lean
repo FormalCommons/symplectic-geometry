@@ -408,6 +408,26 @@ theorem norm_zeroOnePart_powerConnection_apply [∀ y, Nonempty (P y)]
   rw [D.mfderiv_chart_symm_zero_apply_mvfderiv_apply hk x, D.chart_symm_zero hk x] at h
   rw [h, AssociatedBundle.norm_mk, LinearIsometryEquiv.norm_map]
 
+/-- **`∂ s` at the centre of a chart, in the frame.** For `k₀ ≤ k` with `k ≠ 0` and `ρ₀ > 0`, if
+the reading of `s` in the chart centred at `x` is differentiable at `0`, then the coordinate in the
+frame `D.frame k x x` of the `(1,0)`-part `J.oneZeroPart` of `D_k s` at `x`, evaluated on a tangent
+vector `v`, is the model `∂` `SymplecticGeometry.modelDel` of the reading at `0` evaluated on the
+image of `v` under the derivative of the chart. -/
+theorem frameEquiv_oneZeroPart_powerConnection_apply [∀ y, Nonempty (P y)]
+    (hα : IsCircleConnectionForm α) (hρ₀ : 0 < ρ₀) {k : ℕ} (hk : k₀ ≤ k) (hk0 : k ≠ 0) {x : M}
+    {s : Π y, PowerBundle P k y} (hs : DifferentiableAt ℝ (D.reading k x s) 0)
+    (v : TangentSpace I x) :
+    PowerBundle.frameEquiv (D.frame k x x) (J.oneZeroPart (powerConnection α k s x) v) =
+      modelDel (D.reading k x s) 0 (mvfderiv I (D.chart k x) x v) := by
+  have hz : (0 : StdSpace ι) ∈ ball 0 (ρ₀ * √k) :=
+    mem_ball_self (by positivity)
+  have h := D.oneZeroPart_powerConnection_chart_symm_apply hα hk hz hs
+    (mvfderiv I (D.chart k x) x v)
+  rw [D.mfderiv_chart_symm_zero_apply_mvfderiv_apply hk x, D.chart_symm_zero hk x,
+    D.chartPushforward_zero_eq hk x, coe_stdComplexStructureCLM] at h
+  rw [h, PowerBundle.frameEquiv_mk, LinearIsometryEquiv.apply_symm_apply,
+    modelDel_apply_eq_complexLinearPart, connectionReading_def]
+
 /-- **`∂ s` at the centre of a chart.** For `k₀ ≤ k` with `k ≠ 0` and `ρ₀ > 0`, if the reading of
 `s` in the chart centred at `x` is differentiable at `0`, then the `(1,0)`-part
 `J.oneZeroPart` of `D_k s` at `x`, evaluated on a tangent vector `v`, has the norm of the model
