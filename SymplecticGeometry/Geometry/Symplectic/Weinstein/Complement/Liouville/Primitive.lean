@@ -175,12 +175,12 @@ theorem zeroSetPrimitive_apply_mfderiv (hα : IsCircleConnectionForm α)
     {r : X → ℝ} (hsr : ∀ p, s (g p) = r p • ŝ p) {p : X} (hx : g p ∈ nonzeroOpens hs)
     (hp : p ∈ nonzeroOpens
       (AssociatedBundle.contMDiff_totalSpaceMk_pullbackContinuousLinearEquiv_symm_apply
-        (𝕜' := ℂ) g g.contMDiff hŝ))
+        g ℂ g.contMDiff hŝ))
     (hr : ContinuousAt r p) (v : TangentSpace IX p) :
     (zeroSetPrimitive α k hα hs).val ⟨g p, hx⟩ ![mfderiv IX IB g p v] =
       (zeroSetPrimitive _ k (hα.mpullback_pullbackLift g)
         (AssociatedBundle.contMDiff_totalSpaceMk_pullbackContinuousLinearEquiv_symm_apply
-          (𝕜' := ℂ) g g.contMDiff hŝ)).val ⟨p, hp⟩ ![v] := by
+          g ℂ g.contMDiff hŝ)).val ⟨p, hp⟩ ![v] := by
   -- The comparison of the fibre at `q` of `PowerBundle (g *ᵖ P) k` with that of
   -- `PowerBundle P k` at `g q`, over `ℂ` and over `ℝ`.
   let e (q : X) := AssociatedBundle.pullbackContinuousLinearEquiv (G := Circle) (P := P)
@@ -200,7 +200,7 @@ theorem zeroSetPrimitive_apply_mfderiv (hα : IsCircleConnectionForm α)
   have hu := ((hs (g p)).inv_norm_smul_bundle hsx).mdifferentiableAt (by simp)
   have hŝp : ŝ' p ≠ 0 := mem_nonzeroOpens.1 hp
   have hû := (((AssociatedBundle.contMDiff_totalSpaceMk_pullbackContinuousLinearEquiv_symm_apply
-    (𝕜' := ℂ) g g.contMDiff hŝ) p).inv_norm_smul_bundle hŝp
+    g ℂ g.contMDiff hŝ) p).inv_norm_smul_bundle hŝp
       ).mdifferentiableAt (by simp)
   refine (zeroSetPrimitive_apply α k hα hs ⟨g p, hx⟩ (mfderiv IX IB g p v)).trans
     (Eq.trans ?_ (zeroSetPrimitive_apply _ k (hα.mpullback_pullbackLift g) _ ⟨p, hp⟩ v).symm)

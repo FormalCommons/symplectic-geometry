@@ -138,6 +138,7 @@ theorem contMDiff_totalSpaceMk_pullbackContinuousLinearEquiv_symm :
     rw [coe_pullbackTotalSpaceDiffeomorph_symm, pullbackContinuousLinearEquiv_symm_apply,
       pullbackHomeomorph_symm_apply]
 
+variable (𝕜') in
 variable {EB HB : Type*} [NormedAddCommGroup EB] [NormedSpace 𝕜 EB] [TopologicalSpace HB]
   {IB : ModelWithCorners 𝕜 EB HB} [ChartedSpace HB B] in
 /-- A `C^n` section `s` of `AssociatedBundle G P F` along a `C^n` map `f`, moved into
