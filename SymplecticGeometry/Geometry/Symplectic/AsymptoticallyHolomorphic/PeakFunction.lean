@@ -63,7 +63,8 @@ The model `∂̄` and `∂`, `SymplecticGeometry.modelDbar` and
   `SymplecticGeometry.contDiff_ofReal_exp_norm_sq_div_four`:
   the Gaussian `exp (-‖z‖ ^ 2 / 4)` and its inverse `exp (‖z‖ ^ 2 / 4)` are smooth;
   `SymplecticGeometry.three_div_four_le_exp_neg_norm_sq_div_four`: the Gaussian is at least
-  `3 / 4` on the closed unit ball.
+  `3 / 4` on the closed unit ball; `SymplecticGeometry.fderiv_ofReal_gaussian_apply`: its
+  derivative at `z` in the direction `v` is `-⟪z, v⟫ / 2` times its value.
 * `SymplecticGeometry.peakFunction_eqOn_ball`: on the ball of radius `k ^ (1 / 6)` the cut-off
   Gaussian is the Gaussian `exp (-‖z‖ ^ 2 / 4)`; so near a point of that ball, `f / peakFunction k`
   is `f * exp (‖z‖ ^ 2 / 4)` (`SymplecticGeometry.div_peakFunction_eventuallyEq`).
@@ -249,6 +250,23 @@ theorem contDiff_gaussian [InnerProductSpace ℝ E] {n : WithTop ℕ∞} :
 theorem contDiff_ofReal_gaussian [InnerProductSpace ℝ E] {n : WithTop ℕ∞} :
     ContDiff ℝ n fun z : E ↦ (Real.exp (-‖z‖ ^ 2 / 4) : ℂ) :=
   Complex.ofRealCLM.contDiff.comp (contDiff_gaussian (E := E))
+
+/-- The derivative of the Gaussian `exp (-‖z‖ ^ 2 / 4)`, as a complex function: at `z`, in the
+direction `v`, it is `-⟪z, v⟫ / 2` times the value at `z`. -/
+theorem fderiv_ofReal_gaussian_apply [InnerProductSpace ℝ E] (z v : E) :
+    fderiv ℝ (fun y : E ↦ (Real.exp (-‖y‖ ^ 2 / 4) : ℂ)) z v =
+      (-(2⁻¹ * inner ℝ z v) : ℝ) * Real.exp (-‖z‖ ^ 2 / 4) := by
+  have he (y : E) : -(1 / 4 : ℝ) * ‖y - 0‖ ^ 2 = -‖y‖ ^ 2 / 4 := by
+    rw [sub_zero]
+    ring
+  have h := Complex.ofRealCLM.hasFDerivAt.comp z
+    (hasFDerivAt_exp_neg_mul_norm_sub_sq (1 / 4) (0 : E) z)
+  simp only [he, Function.comp_def, Complex.ofRealCLM_apply] at h
+  rw [h.fderiv]
+  simp only [ContinuousLinearMap.comp_apply, smul_apply, innerSL_apply_apply, sub_zero,
+    Complex.ofRealCLM_apply, smul_eq_mul]
+  push_cast
+  ring
 
 /-- On the closed unit ball the Gaussian `exp (-‖z‖ ^ 2 / 4)` is at least `3 / 4`. -/
 theorem three_div_four_le_exp_neg_norm_sq_div_four {z : E} (hz : ‖z‖ ≤ 1) :
@@ -442,28 +460,12 @@ theorem exists_jetNormAt_peakFunction_mul_le (r : ℕ) :
 
 /-! ### The model `∂̄` and `∂` of the Gaussian -/
 
-/-- The derivative of the Gaussian `exp (-‖z‖ ^ 2 / 4)`, as a complex function. -/
-private theorem fderiv_gaussian_apply (z v : StdSpace ι) :
-    fderiv ℝ (fun y : StdSpace ι ↦ (Real.exp (-‖y‖ ^ 2 / 4) : ℂ)) z v =
-      (-(2⁻¹ * inner ℝ z v) : ℝ) * Real.exp (-‖z‖ ^ 2 / 4) := by
-  have he (y : StdSpace ι) : -(1 / 4 : ℝ) * ‖y - 0‖ ^ 2 = -‖y‖ ^ 2 / 4 := by
-    rw [sub_zero]
-    ring
-  have h := Complex.ofRealCLM.hasFDerivAt.comp z
-    (hasFDerivAt_exp_neg_mul_norm_sub_sq (1 / 4) (0 : StdSpace ι) z)
-  simp only [he, Function.comp_def, Complex.ofRealCLM_apply] at h
-  rw [h.fderiv]
-  simp only [ContinuousLinearMap.comp_apply, smul_apply, innerSL_apply_apply, sub_zero,
-    Complex.ofRealCLM_apply, smul_eq_mul]
-  push_cast
-  ring
-
 /-- **The Gaussian is model-holomorphic**: the model `∂̄` of `z ↦ exp (-‖z‖ ^ 2 / 4)` vanishes. -/
 theorem modelDbar_gaussian :
     modelDbar (fun z : StdSpace ι ↦ (Real.exp (-‖z‖ ^ 2 / 4) : ℂ)) = 0 := by
   ext z v
-  rw [modelDbar_apply, flatDbar_apply, fderiv_gaussian_apply, fderiv_gaussian_apply,
-    stdForm_apply_eq_inner, inner_stdComplexStructure_right]
+  rw [modelDbar_apply, flatDbar_apply, fderiv_ofReal_gaussian_apply,
+    fderiv_ofReal_gaussian_apply, stdForm_apply_eq_inner, inner_stdComplexStructure_right]
   simp only [Complex.real_smul, zero_apply, Pi.zero_apply]
   push_cast
   ring
@@ -549,7 +551,7 @@ theorem modelConnection_gaussian (z : StdSpace ι) :
     modelConnection (fun y : StdSpace ι ↦ (Real.exp (-‖y‖ ^ 2 / 4) : ℂ)) z =
       Real.exp (-‖z‖ ^ 2 / 4) • gaussianConnectionForm z := by
   ext v
-  rw [modelConnection_apply, fderiv_gaussian_apply, smul_apply,
+  rw [modelConnection_apply, fderiv_ofReal_gaussian_apply, smul_apply,
     gaussianConnectionForm_apply, Complex.real_smul, Complex.real_smul]
   push_cast
   ring
