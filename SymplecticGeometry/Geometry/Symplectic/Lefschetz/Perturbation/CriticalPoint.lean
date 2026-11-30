@@ -11,6 +11,7 @@ public import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.B
 import SymplecticGeometry.Geometry.Symplectic.Lefschetz.Transversality.Derivative.CriticalPoints
 import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.Chart
 import TauCeti.Analysis.Calculus.Bilinear
+import TauCeti.Analysis.Calculus.SecondDerivative
 import TauCeti.Topology.Algebra.Module.SymmetricBilinear.Basic
 public import Mathlib.LinearAlgebra.QuadraticForm.Basic
 
@@ -367,38 +368,24 @@ theorem fderiv_quotientReading_zero_eq_dbarFun [RiemannianBundle (fun x : M ↦ 
     simp
   rw [D.dbarFun_def, ← flatDelWith_add_flatDbarWith J', hdel0, zero_add]
 
-/-- Where the reading `q = D.quotientReading k x s` is `C²` at `0` and the structure `J'`
-pushed forward by the chart is differentiable at `0`, the second derivative at `0` of the
-error `q - D.quotientModel k x s c` has norm at most
+/-- Where the reading `q = D.quotientReading k x s` is `C²` at `0`, the second derivative at
+`0` of the error `q - D.quotientModel k x s c` has norm at most
 `(2 + card ι) * (‖d(∂̄_{J'} q)₀‖ + ‖dJ'₀‖ * ‖dq₀‖)`, for `∂̄_{J'}` the flat `∂̄` for `J'`. -/
 theorem norm_fderiv_fderiv_quotientReading_sub_quotientModel_le [I.Boundaryless] {k : ℕ}
     (hk : k₀ ≤ k) {x : M} {s : Π y, PowerBundle P k y × PowerBundle P k y} (c : ℂ)
-    (hq2 : ContDiffAt ℝ 2 (D.quotientReading k x s) 0)
-    (hJd : DifferentiableAt ℝ (J.chartPushforward (D.chart k x).toOpenPartialHomeomorph) 0) :
+    (hq2 : ContDiffAt ℝ 2 (D.quotientReading k x s) 0) :
     ‖fderiv ℝ (fderiv ℝ (D.quotientReading k x s - D.quotientModel k x s c)) 0‖ ≤
       (2 + Fintype.card ι : ℝ) *
         (‖fderiv ℝ (flatDbarWith (J.chartPushforward (D.chart k x).toOpenPartialHomeomorph)
             (D.quotientReading k x s)) 0‖ +
           ‖fderiv ℝ (J.chartPushforward (D.chart k x).toOpenPartialHomeomorph) 0‖ *
             ‖fderiv ℝ (D.quotientReading k x s) 0‖) := by
-  set q := D.quotientReading k x s
-  set Q := D.quotientModel k x s c
-  -- Near `0`, the derivative of the error is that of `q` minus that of the model.
-  have hE : fderiv ℝ (q - Q) =ᶠ[nhds 0] fderiv ℝ q - fderiv ℝ Q := by
-    filter_upwards [(hq2.eventually (by simp)).mono fun z hz ↦ hz.differentiableAt (by simp)] with
-      z hz
-    rw [fderiv_sub hz ((D.contDiff_quotientModel (n := 1) k x s c).differentiable
-      one_ne_zero z), Pi.sub_apply]
-  have hdf : DifferentiableAt ℝ (fderiv ℝ q) 0 :=
-    (hq2.fderiv_right (m := 1) (by norm_num)).differentiableAt (by norm_num)
-  have hdQ : DifferentiableAt ℝ (fderiv ℝ Q) 0 :=
-    ((D.contDiff_quotientModel (n := 2) k x s c).fderiv_right (m := 1)
-      (by norm_num)).differentiable one_ne_zero 0
-  rw [hE.fderiv_eq, fderiv_sub hdf hdQ]
+  rw [TauCeti.fderiv_fderiv_sub hq2 (D.contDiff_quotientModel k x s c).contDiffAt]
   refine opNorm_le_bound₂ _ (by positivity) fun a v ↦ ?_
   rw [sub_apply, sub_apply, fderiv_fderiv_quotientModel, quotientHessianForm_apply]
-  exact norm_fderiv_fderiv_apply_sub_toLinearMap₂'_le hJd (D.chartPushforward_zero_eq hk x) hq2
-    (D.quotientHessian_eq hk hq2) a v
+  exact norm_fderiv_fderiv_apply_sub_toLinearMap₂'_le
+    (D.differentiableAt_chartPushforward_zero hk x)
+    (D.chartPushforward_zero_eq hk x) hq2 (D.quotientHessian_eq hk hq2) a v
 
 /-- **The error of the quadratic model at a critical point.** Let `M` be boundaryless with the
 metric `g(v, w) = σ(v, J w)`, `ρ₀ > 0`, `s = (s⁰, s¹)` a pair of asymptotically holomorphic
@@ -425,7 +412,7 @@ theorem IsAsymptoticallyHolomorphic.exists_norm_fderiv_quotientReading_sub_quoti
   refine ⟨max C₂ ((2 + Fintype.card ι) * (C₁ + D.bound 1 * C₁)), ?_⟩
   filter_upwards [hC₁, hC₂, Filter.eventually_ge_atTop k₀, Filter.eventually_ne_atTop 0] with
     k hCk hCk₂ hk hk0 y hy hy₁ hdel
-  obtain ⟨hq2, hJd, hdJ, hdq, hq⟩ := hCk y hy hy₁
+  obtain ⟨hq2, -, hdJ, hdq, hq⟩ := hCk y hy hy₁
   set q := D.quotientReading k y (s k)
   have hkr : 0 ≤ (k : ℝ) ^ (-1 / 2 : ℝ) := Real.rpow_nonneg (Nat.cast_nonneg k) _
   constructor
@@ -436,7 +423,7 @@ theorem IsAsymptoticallyHolomorphic.exists_norm_fderiv_quotientReading_sub_quoti
       funext (D.quotientReading_eq_pencilQuotient k y (s k)),
       D.norm_dbarFun_comp_chart_symm_zero hg hk hk0]
     exact (hCk₂ y hy hy₁).trans (by gcongr; exact le_max_left _ _)
-  · refine (D.norm_fderiv_fderiv_quotientReading_sub_quotientModel_le hk 0 hq2 hJd).trans ?_
+  · refine (D.norm_fderiv_fderiv_quotientReading_sub_quotientModel_le hk 0 hq2).trans ?_
     have hdbar : fderiv ℝ (flatDbarWith (J.chartPushforward (D.chart k y).toOpenPartialHomeomorph)
         q) 0 = fderiv ℝ (D.dbarFun k y q) 0 := by
       rw [funext (D.dbarFun_def k y q)]
