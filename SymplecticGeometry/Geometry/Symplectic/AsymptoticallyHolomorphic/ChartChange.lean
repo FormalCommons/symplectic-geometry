@@ -767,22 +767,18 @@ theorem IsAsymptoticallyHolomorphic.exists_eventually_half_le_norm_reading [T2Sp
     {s : ∀ k : ℕ, Π y, PowerBundle P k y} (hs : D.IsAsymptoticallyHolomorphic s) :
     ∃ R > 0, ∀ᶠ k : ℕ in Filter.atTop, ∀ y : M, η ≤ ‖s k y‖ →
       ∀ z ∈ ball (0 : StdSpace ι) R, η / 2 ≤ ‖D.reading k y (s k) z‖ := by
-  obtain ⟨B, hB0, hB⟩ := hs.exists_eventually_norm_reading_sub_reading_le D hg hJ hα hρ₀ 1
+  obtain ⟨B, hB0, hB⟩ :=
+    hs.exists_eventually_abs_norm_chart_symm_sub_norm_le D hg hJ hα hρ₀ 1
   refine ⟨min 1 (η / (2 * (B + 1))), lt_min one_pos (div_pos hη (by linarith)), ?_⟩
-  filter_upwards [hB, Filter.eventually_ge_atTop k₀] with k hkB hk y hy z hz
-  set r := D.reading k y (s k)
+  filter_upwards [hB] with k hkB y hy z hz
   have hzR : ‖z‖ ≤ η / (2 * (B + 1)) := (mem_ball_zero_iff.1 hz).le.trans (min_le_right _ _)
-  have hr : η ≤ ‖r 0‖ := by rw [D.norm_reading_apply_zero hk]; exact hy
-  -- `‖r z - r 0‖ ≤ B * ‖z‖ ≤ η / 2`.
-  have hmv := hkB y z (ball_subset_ball (min_le_left _ _) hz) 0 (mem_ball_self one_pos)
-  rw [sub_zero] at hmv
+  have h := hkB y z (ball_subset_ball (min_le_left _ _) hz)
   have hBz : B * ‖z‖ ≤ η / 2 :=
     calc B * ‖z‖ ≤ (B + 1) * ‖z‖ := by nlinarith [norm_nonneg z]
       _ ≤ (B + 1) * (η / (2 * (B + 1))) := by gcongr
       _ = η / 2 := by field_simp
-  have := norm_sub_norm_le (r 0) (r z)
-  rw [norm_sub_rev] at this
-  linarith
+  rw [D.norm_reading]
+  linarith [neg_abs_le (‖s k ((D.chart k y).symm z)‖ - ‖s k y‖)]
 
 end RescaledUnitaryCharts
 
