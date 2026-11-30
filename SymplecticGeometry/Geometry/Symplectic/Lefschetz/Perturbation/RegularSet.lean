@@ -10,7 +10,6 @@ public import SymplecticGeometry.Geometry.Symplectic.Lefschetz.Perturbation.Crit
 public import SymplecticGeometry.Geometry.Symplectic.Lefschetz.Perturbation.CriticalPoint.Correction
 import SymplecticGeometry.Analysis.Normed.Group.Prod
 import SymplecticGeometry.Analysis.SpecialFunctions.Pow.Asymptotics
-import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.ChartChange
 import SymplecticGeometry.Geometry.Symplectic.Lefschetz.Perturbation.BaseBallBoundary
 import SymplecticGeometry.Geometry.Symplectic.Lefschetz.Perturbation.ClosedCriticalBall
 import SymplecticGeometry.Geometry.Symplectic.Lefschetz.Perturbation.OffBalls
@@ -33,12 +32,10 @@ The proof reads the summed pair one ball at a time (`Perturbation/SummedPair.lea
 * on the closed ball about a base point it is the pair corrected there, and
   `RescaledUnitaryCharts.norm_dbarFunction_lt_norm_delFunction_of_mem_closedBaseBall` applies;
 * on the closed ball about a critical point it is the pair corrected there, and
-  `RescaledUnitaryCharts.norm_dbarFunction_lt_norm_delFunction_of_mem_closedCriticalBall` or its
-  `_swap` applies. The latter is stated for the swapped corrected pair, so where both components
-  carry at least half of the norm, the estimate passes from one quotient to the other
-  (`norm_dbarFunction_pencilQuotient_swap_lt_norm_delFunction_pencilQuotient_swap_iff`); the
-  uncorrected component does not vanish on the ball
-  (`RescaledUnitaryCharts.IsAsymptoticallyHolomorphic.exists_eventually_half_le_norm_reading`);
+  `RescaledUnitaryCharts.norm_dbarFunction_lt_norm_delFunction_of_mem_closedCriticalBall` or
+  `RescaledUnitaryCharts.`
+  `norm_dbarFunction_lt_norm_delFunction_of_mem_closedCriticalBall_of_two_mul_norm_fst_lt`
+  applies, by the region of the centre;
 * off all balls it is `s₀ k`, and `IsUniformlyTransverseQuotientDel.`
   `eventually_norm_dbarFunction_lt_norm_delFunction_of_notMem_image_closedBall` applies.
 
@@ -133,22 +130,19 @@ theorem norm_dbarFunction_lt_norm_delFunction_add_sum
     D.norm_dbarFunction_lt_norm_delFunction_of_mem_closedCriticalBall hg hJ hα hρ₀ hη hη' hs₁
       hs₂ hs ht
   obtain ⟨R₂, hR₂, c₂, hc₂, hcrit₂⟩ :=
-    D.norm_dbarFunction_lt_norm_delFunction_of_mem_closedCriticalBall_swap hg hJ hα hρ₀ hη hη'
-      hs₁ hs₂ hs ht
-  obtain ⟨R₃, hR₃, hhalf⟩ :=
-    IsAsymptoticallyHolomorphic.exists_eventually_half_le_norm_reading D hg hJ hα hρ₀ hη hs₂
+    D.norm_dbarFunction_lt_norm_delFunction_of_mem_closedCriticalBall_of_two_mul_norm_fst_lt hg
+      hJ hα hρ₀ hη hη' hs₁ hs₂ hs ht
   obtain ⟨_ρ₁, -, _c, -, hfin⟩ :=
     IsUniformlyTransverseQuotientDel.exists_eventually_finite_pencilCriticalSet D hg hJ hα hρ₀
       hη hη' hs₁ hs₂ hs ht
-  refine ⟨min (min cB R₁) (min R₂ (R₃ / 2)), by positivity, min c₁ c₂, lt_min hc₁ hc₂,
-    fun r hr hrR ↦ ?_⟩
-  obtain ⟨⟨hrB, hr₁⟩, hr₂, hr₃⟩ : (r ≤ cB ∧ r ≤ R₁) ∧ r ≤ R₂ ∧ r ≤ R₃ / 2 := by
+  refine ⟨min (min cB R₁) R₂, by positivity, min c₁ c₂, lt_min hc₁ hc₂, fun r hr hrR ↦ ?_⟩
+  obtain ⟨⟨hrB, hr₁⟩, hr₂⟩ : (r ≤ cB ∧ r ≤ R₁) ∧ r ≤ R₂ := by
     simpa only [le_min_iff] using hrR
-  filter_upwards [hbase, hcrit₁ r hr hr₁, hcrit₂ r hr hr₂, hhalf, hfin,
+  filter_upwards [hbase, hcrit₁ r hr hr₁, hcrit₂ r hr hr₂, hfin,
     eventually_norm_dbarFunction_lt_norm_delFunction_of_notMem_image_closedBall D hg hJ hα hρ₀ hη
       hη' hs₁ hs₂ hs ht hr,
     Filter.eventually_ge_atTop k₀, Real.eventually_lt_mul_sqrt r hρ₀]
-    with k hbasek hcrit₁k hcrit₂k hhalfk hfink hoffk hk hrk S x c t hS hc hcover hd y hy hyC
+    with k hbasek hcrit₁k hcrit₂k hfink hoffk hk hrk S x c t hS hc hcover hd y hy hyC
   set s := s₀ k + ∑ i ∈ S, t i
   -- Each `t i` vanishes off the image of the open ball of radius `r`.
   have htv : ∀ i ∈ S, ∀ y ∉ (D.chart k (x i)).symm '' ball 0 r, t i y = 0 := by
@@ -198,39 +192,13 @@ theorem norm_dbarFunction_lt_norm_delFunction_add_sum
           (Prod.fst_ne_zero_of_norm_le_two_mul_norm_fst hx₁ h₂) h₂).1 h
     exact hcrit₁k (x i) ((hfink.2.2 _ hx).1) hx₁ hdel (c i) hc₁ z hz hz0 (s₀ k + t i)
       (by funext y; rw [hti, Pi.add_apply, Prod.add_def, add_zero, ← sub_eq_add_neg])
-  · -- A critical ball where the second component carries more than half of the norm; the
-    -- estimates are those of the swapped corrected pair.
-    have hn₂ := Prod.norm_eq_norm_snd_of_two_mul_norm_fst_le hx₂.le
-    have hx₂' : ‖s₀ k (x i)‖ ≤ 2 * ‖(s₀ k (x i)).2‖ := by
-      rw [← hn₂]; linarith [norm_nonneg (s₀ k (x i))]
+  · -- A critical ball where the second component carries more than half of the norm.
     have hdel : J.delFunction (pencilQuotient k fun y ↦ (s₀ k y).swap) (x i) = 0 := by
       rcases mem_pencilCriticalSet_iff.1 hx with ⟨-, h, -⟩ | ⟨-, -, h⟩
       · exact absurd h (not_le.2 hx₂)
       · exact h
-    have hpair : (fun y ↦ ((s₀ k + t i) y).swap) = fun y ↦ ((s₀ k y).2,
-        (s₀ k y).1 - D.criticalPointCorrection k (x i) r (c i) (fun y ↦ (s₀ k y).swap) y) := by
-      funext y
-      rw [hti, Pi.add_apply, Prod.add_def, add_zero, ← sub_eq_add_neg, Prod.swap_prod_mk]
-    obtain ⟨hA, hB⟩ := hcrit₂k (x i) ((hfink.2.2 _ hx).1) hx₂' hdel (c i) hc₂ z hz hz0 _ hpair
-    simp only [Prod.norm_swap, Prod.fst_swap, Prod.swap_swap] at hA hB
-    -- The second component is not corrected, and does not vanish on the ball.
-    have h₂ne : ((s₀ k + t i) ((D.chart k (x i)).symm z)).2 ≠ 0 := by
-      have hη₂ : η ≤ ‖(s₀ k (x i)).2‖ := hn₂ ▸ (hfink.2.2 _ hx).1
-      have hR := hhalfk (x i) hη₂ z (mem_ball_zero_iff.2 (by
-        linarith [mem_closedBall_zero_iff.1 hz]))
-      have hR0 : D.reading k (x i) (fun y ↦ (s₀ k y).2) z ≠ 0 :=
-        norm_ne_zero_iff.1 (by linarith)
-      rw [Ne, reading_eq_zero_iff] at hR0
-      rwa [hti, Pi.add_apply, Prod.snd_add, add_zero]
-    refine ⟨fun h ↦ ?_, fun h ↦ hA ?_⟩
-    swap
-    · rw [← Prod.norm_eq_norm_snd_of_two_mul_norm_fst_le h.le]
-      linarith [norm_nonneg ((s₀ k + t i) ((D.chart k (x i)).symm z))]
-    rcases lt_or_ge (2 * ‖((s₀ k + t i) ((D.chart k (x i)).symm z)).2‖)
-      ‖(s₀ k + t i) ((D.chart k (x i)).symm z)‖ with h' | h'
-    · exact hB h'
-    · exact (norm_dbarFunction_pencilQuotient_swap_lt_norm_delFunction_pencilQuotient_swap_iff
-        (Prod.fst_ne_zero_of_norm_le_two_mul_norm_fst h h₂ne) h₂ne).1 (hA h')
+    exact hcrit₂k (x i) ((hfink.2.2 _ hx).1) hx₂ hdel (c i) hc₂ z hz hz0 (s₀ k + t i)
+      (by funext y; rw [hti, Pi.add_apply, Prod.add_def, add_zero, ← sub_eq_add_neg])
 
 end IsUniformlyTransverseQuotientDel
 
