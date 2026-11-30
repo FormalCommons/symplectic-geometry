@@ -14,6 +14,7 @@ public import TauCeti.Geometry.Manifold.SmoothEmbedding.Basic
 public import TauCeti.Geometry.Manifold.SmoothEmbedding.NormalSpace.Level
 
 import SymplecticGeometry.Geometry.Manifold.Instances.Projectivization
+import SymplecticGeometry.LinearAlgebra.Projectivization.Basic
 
 /-!
 # Regular bihomogeneous zero sets in a product of two projective spaces are complex manifolds
@@ -113,11 +114,8 @@ theorem mem_complexProjectiveProdZeroLocus_iff_prodChartEquations
     x ∈ complexProjectiveProdZeroLocus p ↔
       ∀ k, prodChartEquations i j p (affineChart i x.1, affineChart j x.2) k = 0 := by
   obtain ⟨x₁, x₂⟩ := x
-  have h₁ : (affineChart i).symm (affineChart i x₁) = x₁ :=
-    (affineChart i).left_inv (by rwa [affineChart_source])
-  have h₂ : (affineChart j).symm (affineChart j x₂) = x₂ :=
-    (affineChart j).left_inv (by rwa [affineChart_source])
-  conv_lhs => rw [← h₁, ← h₂, affineChart_symm_apply, affineChart_symm_apply,
+  conv_lhs => rw [← affineChart_symm_affineChart (x := x₁) hi,
+    ← affineChart_symm_affineChart (x := x₂) hj, affineChart_symm_apply, affineChart_symm_apply,
     mk_mem_complexProjectiveProdZeroLocus_iff hp₁ hp₂]
   simp only [prodChartEquations_apply]
 
