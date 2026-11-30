@@ -522,10 +522,9 @@ theorem norm_flatDel_quotientReading_le {ρ₁ : ℝ} (hρ₁ : ρ₁ ≤ ρ₀)
           ‖J.chartPushforward (D.chart k x).toOpenPartialHomeomorph z -
             stdComplexStructureCLM ι‖) := by
   have hℓ := D.norm_flatDelWith_quotientReading_le hρ₁ hk hcmp hz hq
-  have h := norm_complexLinearPartContinuousLinearMap_sub_le (stdComplexStructureCLM ι)
-    (J.chartPushforward (D.chart k x).toOpenPartialHomeomorph z)
-    (J' := (Complex.smulIEquiv ℂ : ℂ →L[ℝ] ℂ)) (by simp) (fderiv ℝ (D.quotientReading k x s) z)
-  rw [← flatDel_eq, ← flatDelWith_def, norm_sub_rev (stdComplexStructureCLM ι)] at h
+  have h := norm_flatDelWith_sub_flatDel_le
+    (J.chartPushforward (D.chart k x).toOpenPartialHomeomorph) (D.quotientReading k x s) z
+  rw [norm_sub_rev] at h
   linarith [norm_le_norm_add_norm_sub' (flatDel (D.quotientReading k x s) z)
     (flatDelWith (J.chartPushforward (D.chart k x).toOpenPartialHomeomorph)
       (D.quotientReading k x s) z)]
