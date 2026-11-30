@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.ModelHandle.Level
+public import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.SpecialShape
 
 import SymplecticGeometry.Analysis.Calculus.Deriv.StrictMonoExtension
 import SymplecticGeometry.Analysis.SpecialFunctions.SmoothTransition.Basic
@@ -339,9 +340,9 @@ theorem exists_modelHandle_collar_level {a γ σ : ℝ} (ha : 1 < a) (hγ : 0 < 
 
 /-- **The collar of the model handle** (Cieliebak–Eliashberg, Corollary 4.3, for the standard
 complex structure, with the hypersurface `Σ''` in place of the book's `Σ`). For `1 < a`, `0 < γ`,
-`0 < σ` and every small `δ > 0`: `δ < γ`; there is a shape `χ`, smooth on `(δ, ∞)` and
-continuous on `[δ, ∞)`, an `i`-convex shape at every `r > δ`, equal to `√(64 r² + 1)` on
-`[γ, ∞)`, with slope tending to `+∞` at `δ` and `1 < χ δ < 1 + γ`; there are data `γ'`, `t₁`,
+`0 < σ` and every small `δ > 0`: `δ < γ`; there is a surrounding shape `χ` of the cylinder of
+radius `δ` that is standard of slope `64` from `γ` on (`SymplecticGeometry.IsSurroundShape`),
+equal to `√(1 + 64 r²)` on `[γ, ∞)`; there are data `γ'`, `t₁`,
 `u₂`, `ε`, `σ₀`, `ρ`, `T`, `δ₁`, `G` with the properties that
 `SymplecticGeometry.exists_modelHandle_collar_level` gives them, a function `H` of the shape
 coordinates `(s, t)`, and an open set `Ω` containing the closed outside
@@ -360,9 +361,7 @@ coordinates `(s, t)`, and an open set `Ω` containing the closed outside
   the level. -/
 theorem exists_modelHandle_collar {a γ σ : ℝ} (ha : 1 < a) (hγ : 0 < γ) (hσ : 0 < σ) :
     ∀ᶠ δ in 𝓝[>] 0, δ < γ ∧
-      (∃ χ : ℝ → ℝ, ContDiffOn ℝ ∞ χ (Ioi δ) ∧ ContinuousOn χ (Ici δ) ∧
-        (∀ r, δ < r → IsConvexShapeAt χ r) ∧ (∀ r, γ ≤ r → χ r = √(64 * r ^ 2 + 1)) ∧
-        Tendsto (deriv χ) (𝓝[>] δ) atTop ∧ 1 < χ δ ∧ χ δ < 1 + γ) ∧
+      (∃ χ : ℝ → ℝ, IsSurroundShape χ δ γ 64) ∧
       ∃ γ' t₁ : ℝ, 0 < γ' ∧ δ < γ' ∧ γ' ^ 2 < t₁ ∧ t₁ < γ ^ 2 ∧
       ∃ u₂ > 1, u₂ < 1 + γ' ∧ ∃ ε > 0, ∃ σ₀ > 0, ∃ ρ T : ℝ → ℝ → ℝ,
       ContDiffOn ℝ ∞ (Function.uncurry ρ) (Icc (-64 * δ ^ 2) u₂ ×ˢ Ioi 0) ∧
@@ -449,7 +448,7 @@ theorem exists_modelHandle_collar {a γ σ : ℝ} (ha : 1 < a) (hγ : 0 < γ) (h
       exact one_div_pos.2 (mul_pos two_pos (Real.sqrt_pos.2 (ht₂.trans ht.1))))
     ht₂e (lt_add_one c)
   refine ⟨hδγ.2, ⟨χ 1, hχs 1 h1, hχc 1 h1, hχconv 1 h1,
-    fun r hr ↦ by rw [hχstd 1 h1 r hr]; norm_num,
+    fun r hr ↦ by rw [hχstd 1 h1 r hr]; norm_num [add_comm],
     hχt 1 h1, hχ1, hχ1'⟩, γ', t₁, hγ', hδγ', hγ't₁, ht₁γ, u₂, hu₂, hu₂γ, ε, hε, σ₀, hσ₀, ρ, T,
     hρs, hρc, hTs, hρT, hTc, hstd₀, hstd, ⟨u₁, hu₁, hconst⟩, hρ10, hρ1δ, δ₁, hδ₁, hδ₁t₁, G, hG,
     hG₆₄, hGa, H, Ω \ B, hΩ.sdiff hB, fun p hp ↦ ⟨hΩext hp, hBext p hp⟩,

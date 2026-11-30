@@ -103,6 +103,8 @@ Explicit `i`-convex shapes (`SymplecticGeometry.IsConvexShapeAt`) from Cieliebak
   there the two are joined by `SymplecticGeometry.exists_isConvexShapeAt_eqOn_Iic_Ici`, applied
   to a smooth function on `ℝ` that is Struwe's shape near `[K δ / 4, 2 K δ]` (Tau Ceti's
   `ContDiffOn.exists_contDiff_eventuallyEq_on_isCompact`).
+* `SymplecticGeometry.IsSurroundShape`: the properties of the shape of Proposition 4.21, for a
+  radius `δ`, a height `γ` and a slope `a`.
 * `SymplecticGeometry.exists_convexShape_surround`: for `1 < a` and `0 < γ`, some `δ ∈ (0, γ)` and
   an `i`-convex shape on `(δ, ∞)`, smooth there and continuous on `[δ, ∞)`, that is `√(1 + a r²)`
   on `[γ, ∞)`, has infinite slope at `δ` and a value in `(1, 1 + γ)` at `δ`: the previous shape
@@ -1143,14 +1145,27 @@ theorem exists_isConvexShapeAt_eq_struweShape_eq_linear {δ K d ℓ : ℝ} (hd :
     · exact (hJc r ⟨by linarith, hr.2⟩).congr_of_eventuallyEq (hGJ r (by linarith))
   · rw [(hGJ r (by linarith)).eq_of_nhds, hJ₂ (mem_Ici.2 hr)]
 
+/-- A **surrounding shape** of the cylinder of radius `δ`, standard of slope `a` from `γ` on:
+`χ : ℝ → ℝ` is smooth on `(δ, ∞)` and continuous on `[δ, ∞)`, an `i`-convex shape at every
+`r > δ`, equal to `√(1 + a r²)` on `[γ, ∞)`, with slope tending to `+∞` at `δ` and a value in
+`(1, 1 + γ)` at `δ`. These are the properties of the shape of Cieliebak–Eliashberg's
+Proposition 4.21. -/
+structure IsSurroundShape (χ : ℝ → ℝ) (δ γ a : ℝ) : Prop where
+  contDiffOn : ContDiffOn ℝ ∞ χ (Ioi δ)
+  continuousOn : ContinuousOn χ (Ici δ)
+  isConvexShapeAt : ∀ r, δ < r → IsConvexShapeAt χ r
+  eq_sqrt : ∀ r, γ ≤ r → χ r = √(1 + a * r ^ 2)
+  tendsto_deriv : Tendsto (deriv χ) (𝓝[>] δ) atTop
+  one_lt : 1 < χ δ
+  lt_one_add : χ δ < 1 + γ
+
 /-- **The surrounding shape** (Cieliebak–Eliashberg, Proposition 4.21, the part about the shape).
 For `1 < a` and `0 < γ` there are `δ ∈ (0, γ)` and a function `χ`, smooth on `(δ, ∞)` and
 continuous on `[δ, ∞)`, that is an `i`-convex shape at every `r > δ`, equals `√(1 + a r²)` on
-`[γ, ∞)`, has slope tending to `+∞` at `δ`, and takes at `δ` a value in `(1, 1 + γ)`. -/
+`[γ, ∞)`, has slope tending to `+∞` at `δ`, and takes at `δ` a value in `(1, 1 + γ)`: a
+surrounding shape in the sense of `SymplecticGeometry.IsSurroundShape`. -/
 theorem exists_convexShape_surround {a γ : ℝ} (ha : 1 < a) (hγ : 0 < γ) :
-    ∃ δ ∈ Ioo 0 γ, ∃ χ : ℝ → ℝ, ContDiffOn ℝ ∞ χ (Ioi δ) ∧ ContinuousOn χ (Ici δ) ∧
-      (∀ r, δ < r → IsConvexShapeAt χ r) ∧ (∀ r, γ ≤ r → χ r = √(1 + a * r ^ 2)) ∧
-      Tendsto (deriv χ) (𝓝[>] δ) atTop ∧ 1 < χ δ ∧ χ δ < 1 + γ := by
+    ∃ δ ∈ Ioo 0 γ, ∃ χ : ℝ → ℝ, IsSurroundShape χ δ γ a := by
   obtain ⟨d, hd, β, hβ, ψ, hψs, hψc, hψS, hψL, -⟩ :=
     exists_isConvexShapeAt_eq_linear_eq_sqrt ha hγ
   obtain ⟨K, hKd⟩ : ∃ K, K = exp (4 / d ^ 2) := ⟨_, rfl⟩
@@ -1192,10 +1207,10 @@ theorem exists_convexShape_surround {a γ : ℝ} (ha : 1 < a) (hγ : 0 < γ) :
   have hu : δ < 3 * K * δ / 4 := by nlinarith
   have hχS' : EqOn χ S (Ico δ (3 * K * δ / 4)) := fun x hx ↦ (hχS x hx.2).eq_of_nhds
   have hχδ : χ δ = S δ := hχS' ⟨le_rfl, hu⟩
-  refine ⟨δ, ⟨hδ, by nlinarith [hβ.2]⟩, χ, hχs,
+  refine ⟨δ, ⟨hδ, by nlinarith [hβ.2]⟩, χ, ⟨hχs,
     continuousOn_Ici_of_eqOn_struweShape hδ hK.le hχs.continuousOn hu hχS', fun r hr ↦ ?_,
     fun r hr ↦ ?_, tendsto_deriv_of_eqOn_struweShape hδ hK.le hu (hχS'.mono Ioo_subset_Ico_self),
-    ?_, ?_⟩
+    ?_, ?_⟩⟩
   · rcases le_or_gt r (2 * K * δ) with h | h
     · exact (hGc r ⟨hr, h⟩).congr_of_eventuallyEq (hχG r (by linarith))
     · exact (hψc r (by linarith)).congr_of_eventuallyEq (hχψ r (by linarith))
