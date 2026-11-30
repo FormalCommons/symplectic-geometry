@@ -11,6 +11,7 @@ import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.CentreSu
 import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.LinearCombination
 import SymplecticGeometry.Analysis.SpecialFunctions.Pow.Asymptotics
 import TauCeti.Analysis.Calculus.ContDiff.Differentiable
+import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.GlobalTransversality
 
 /-!
 # Quadratic peak sections
@@ -90,6 +91,11 @@ of its jet norms and `∂̄` jet norms in the rescaled distance, with a factor `
 * `RescaledUnitaryCharts.isAsymptoticallyHolomorphic_sum_quadraticPeakSection`: with coefficients
   of bounded norm, such sums form an asymptotically holomorphic sequence, by
   `RescaledUnitaryCharts.isAsymptoticallyHolomorphic_sum_of_forall_jetNorm_le`.
+* `RescaledUnitaryCharts.exists_forall_le_sub_sum_quadraticPeakSection_of_coloring`: the
+  iteration over the colours of a set of centres for corrections by quadratic peak sections,
+  for any real quantity of a section. Colour `j` is corrected with coefficients of norm at most
+  `δ j`; it is `SymplecticGeometry.exists_forall_le_sum_of_coloring` for the corrections
+  `-D.quadraticPeakSection k x (δ (c x) • w)`.
 
 The jet bounds of `peakFunction_mul₂` come from those of `peakFunction_mul` through
 `SymplecticGeometry.jetNormAt_coord_smul_le` and
@@ -681,6 +687,81 @@ theorem exists_jetNorm_sum_erase_quadraticPeakSection_le [T2Space M] [I.Boundary
     ((D.eventually_contDiffAt_reading_and_dbarReading_quadraticPeakSection hρ₀).mono
       fun _ h x y w ↦ (h x y w).1) C₀ m a
 
+
+/-- **The iteration over colours for quadratic peak sections.** Let `S` be a finite set of
+centres coloured by `c : M → Fin N`, whose distinct centres of one colour are at rescaled
+distance at least `R`, let `Q u y` be a real quantity of a section `u` at a point `y`, and let
+`δ j > 0`. For `x ∈ M` let `K x` be the image under `(D.chart k x).symm` of the closed ball of
+radius `r₁`. Suppose that, for every colour `j < N`, every `T ⊆ S` whose distinct centres are at
+rescaled distance at least `R`, and every `u = u₀ - Σ_{x ∈ U} D.quadraticPeakSection k x (w x)`
+with `U ⊆ S` and `‖w x‖ ≤ δ (c x)` on `U`, some coefficients `w'` of norm at most `δ j` on `T`
+make `Q (u - Σ_{x ∈ T} D.quadraticPeakSection k x (w' x))` at least `a j` on `K x` for every
+`x ∈ T`, and at least `Q u - e j` everywhere. If `b (j + 1) ≤ b j - e j` and
+`b (j + 1) ≤ a j` for `j < N`, then some coefficients `w` with `‖w x‖ ≤ δ (c x)` on `S` make
+`Q (u₀ - Σ_{x ∈ S} D.quadraticPeakSection k x (w x))` at least `b N` on `K x` for every
+`x ∈ S`. -/
+theorem exists_forall_le_sub_sum_quadraticPeakSection_of_coloring {k : ℕ}
+    (Q : (Π y, PowerBundle P k y) → M → ℝ) {S : Finset M} {N : ℕ} (c : M → Fin N)
+    {u₀ : Π y, PowerBundle P k y} {R r₁ : ℝ} {a b e δ : ℕ → ℝ} (hδ : ∀ j, 0 < δ j)
+    (hold : ∀ j < N, b (j + 1) ≤ b j - e j) (hnew : ∀ j < N, b (j + 1) ≤ a j)
+    (hsep : ∀ x ∈ S, ∀ x' ∈ S, x ≠ x' → c x = c x' → R ≤ rescaledDist I k x x')
+    (hcorr : ∀ j < N, ∀ T ⊆ S, (∀ x ∈ T, ∀ x' ∈ T, x ≠ x' → R ≤ rescaledDist I k x x') →
+      ∀ U ⊆ S, ∀ w : M → EuclideanSpace ℂ (ι ⊕ Sym2 ι), (∀ x ∈ U, ‖w x‖ ≤ δ (c x)) →
+      ∃ w' : M → EuclideanSpace ℂ (ι ⊕ Sym2 ι), (∀ x ∈ T, ‖w' x‖ ≤ δ j) ∧
+        (∀ x ∈ T, ∀ z ∈ closedBall (0 : StdSpace ι) r₁,
+          a j ≤ Q (u₀ - ∑ x ∈ U, D.quadraticPeakSection k x (w x) -
+            ∑ x' ∈ T, D.quadraticPeakSection k x' (w' x')) ((D.chart k x).symm z)) ∧
+        ∀ y : M, Q (u₀ - ∑ x ∈ U, D.quadraticPeakSection k x (w x)) y - e j ≤
+          Q (u₀ - ∑ x ∈ U, D.quadraticPeakSection k x (w x) -
+            ∑ x' ∈ T, D.quadraticPeakSection k x' (w' x')) y) :
+    ∃ w : M → EuclideanSpace ℂ (ι ⊕ Sym2 ι), (∀ x ∈ S, ‖w x‖ ≤ δ (c x)) ∧
+      ∀ x ∈ S, ∀ z ∈ closedBall (0 : StdSpace ι) r₁,
+        b N ≤ Q (u₀ - ∑ x ∈ S, D.quadraticPeakSection k x (w x)) ((D.chart k x).symm z) := by
+  classical
+  -- The coefficient `w` at a centre `x` stands for `δ (c x) • w`.
+  set f : M → EuclideanSpace ℂ (ι ⊕ Sym2 ι) → Π y, PowerBundle P k y :=
+    fun x w ↦ -D.quadraticPeakSection k x ((δ (c x) : ℂ) • w)
+  have hf (U : Finset M) (w : M → EuclideanSpace ℂ (ι ⊕ Sym2 ι)) :
+      u₀ + ∑ x ∈ U, f x (w x) =
+        u₀ - ∑ x ∈ U, D.quadraticPeakSection k x ((δ (c x) : ℂ) • w x) := by
+    rw [Finset.sum_neg_distrib, ← sub_eq_add_neg]
+  have hnorm {x : M} {w : EuclideanSpace ℂ (ι ⊕ Sym2 ι)} (hw : ‖w‖ ≤ 1) :
+      ‖(δ (c x) : ℂ) • w‖ ≤ δ (c x) := by
+    rw [norm_smul, Complex.norm_real, Real.norm_of_nonneg (hδ _).le]
+    exact mul_le_of_le_one_right (hδ _).le hw
+  obtain ⟨w, hw, hlow⟩ := exists_forall_le_sum_of_coloring f (fun v y ↦ Q (u₀ + v) y)
+    (fun x ↦ (D.chart k x).symm '' closedBall 0 r₁) c hold hnew
+    (fun j hj U hUS w hw ↦ by
+      set T := S.filter fun x ↦ (c x : ℕ) = j
+      obtain ⟨w', hw', hT, hall⟩ := hcorr j hj T (Finset.filter_subset _ _)
+        (fun x hx x' hx' hne ↦ hsep x (Finset.mem_filter.1 hx).1 x'
+          (Finset.mem_filter.1 hx').1 hne
+          (Fin.ext ((Finset.mem_filter.1 hx).2.trans (Finset.mem_filter.1 hx').2.symm)))
+        U hUS (fun x ↦ (δ (c x) : ℂ) • w x) fun x hx ↦ hnorm (hw x hx)
+      -- On the colour `j`, the coefficient `(δ j)⁻¹ • w' x` stands for `w' x`.
+      have hT' : ∑ x ∈ T, f x (((δ j : ℂ))⁻¹ • w' x) =
+          -∑ x ∈ T, D.quadraticPeakSection k x (w' x) := by
+        rw [← Finset.sum_neg_distrib]
+        refine Finset.sum_congr rfl fun x hx ↦ ?_
+        simp only [f, (Finset.mem_filter.1 hx).2, smul_smul,
+          mul_inv_cancel₀ (Complex.ofReal_ne_zero.2 (hδ j).ne'), one_smul]
+      have heq : u₀ + (∑ x ∈ U, f x (w x) + ∑ x ∈ T, f x (((δ j : ℂ))⁻¹ • w' x)) =
+          u₀ - ∑ x ∈ U, D.quadraticPeakSection k x ((δ (c x) : ℂ) • w x) -
+            ∑ x ∈ T, D.quadraticPeakSection k x (w' x) := by
+        rw [hT', ← add_assoc, hf, sub_eq_add_neg _ (∑ x ∈ T, _)]
+      refine ⟨fun x ↦ ((δ j : ℂ))⁻¹ • w' x, fun x hx ↦ ?_, fun x hx y hy ↦ ?_,
+        fun x _ y _ ↦ ?_⟩
+      · rw [norm_smul, norm_inv, Complex.norm_real, Real.norm_of_nonneg (hδ j).le,
+          inv_mul_le_iff₀ (hδ j), mul_one]
+        exact hw' x hx
+      · obtain ⟨z, hz, rfl⟩ := hy
+        rw [heq]
+        exact hT x hx z hz
+      · rw [heq, hf]
+        exact hall y)
+  refine ⟨fun x ↦ (δ (c x) : ℂ) • w x, fun x hx ↦ hnorm (hw x hx), fun x hx z hz ↦ ?_⟩
+  have := hlow x hx _ (Set.mem_image_of_mem _ hz)
+  rwa [hf] at this
 end RiemannianEDist
 
 end RescaledUnitaryCharts

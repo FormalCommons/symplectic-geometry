@@ -50,10 +50,10 @@ The proof of Lemma 14 adapts that of
 `SymplecticGeometry.RescaledUnitaryCharts.exists_isUniformlyTransverse`, starting from `s₀`
 instead of `0`: the colouring step `exists_eventually_forall_le_of_coloring`, now with cover
 radius `r₁`, the constants of `exists_coloring_iteration_constants` and the iteration
-`exists_forall_le_sum_of_coloring`. The colouring step also passes on the bound on the `1`-jet
-of the correction. The coefficients at the centres of colour `j` have norm at
-most `δ j`, so the `1`-jet of `s₁ - s₀` is at most `∑ j, C * δ j ≤ b 0 ≤ η₀ / 2`, and the bound
-along the path follows from
+`exists_forall_le_sub_sum_quadraticPeakSection_of_coloring`. The colouring step also passes on
+the bound on the `1`-jet of the correction. The coefficients at the centres of colour `j` have
+norm at most `δ j`, so the `1`-jet of `s₁ - s₀` is at most `∑ j, C * δ j ≤ b 0 ≤ η₀ / 2`, and
+the bound along the path follows from
 `SymplecticGeometry.RescaledUnitaryCharts.abs_transversalityQuantity_add_sub_le_jetNorm`.
 
 ## References
@@ -167,91 +167,6 @@ theorem exists_correction_del_of_separated [DecidableEq ι] [Nonempty ι] [T2Spa
   · have := hall y
     linarith
 
-/-- The iteration over the colours `c : M → Fin N` of a finite set `S` of centres, for one `k`,
-starting from a section `s₀`: colour `j` is corrected with coefficients of size `δ j`, by `hcorr`,
-which is the conclusion of `exists_correction_del_of_separated` for `δ j`, and the lower bound
-`b j` holds near the centres of the colours below `j`. The coefficients at a centre of colour `j`
-have norm at most `δ j`. It is `exists_forall_le_sum_of_coloring` for the corrections
-`-D.quadraticPeakSection k x (δ (c x) • w)` and the transversality quantity of `∂ (s₀ + ·)`. -/
-private theorem exists_forall_le_delTransversalityQuantity_of_coloring [DecidableEq ι]
-    [RiemannianBundle (fun x : M ↦ TangentSpace I x)] {k : ℕ}
-    {S : Finset M} {N : ℕ} (c : M → Fin N) {s₀ : Π y, PowerBundle P k y} {B C₁ C₂ c₂ R r₁ : ℝ}
-    {p : ℕ} {b δ : ℕ → ℝ} (hδ : ∀ j, 0 < δ j ∧ δ j ≤ 1) (hold : ∀ j, b (j + 1) ≤ b j - C₁ * δ j)
-    (hnew : ∀ j < N,
-      b (j + 1) ≤ δ j / Real.log (1 / δ j) ^ p / 4 - C₂ * δ j * Real.exp (-c₂ * R ^ 2))
-    (hsep : ∀ x ∈ S, ∀ x' ∈ S, x ≠ x' → c x = c x' → R ≤ rescaledDist I k x x')
-    (hs : ∀ U ⊆ S, ∀ w : M → EuclideanSpace ℂ (ι ⊕ Sym2 ι), (∀ x ∈ U, ‖w x‖ ≤ 1) → ∀ y,
-      (ContDiffAt ℝ 3 (D.reading k y (s₀ - ∑ x ∈ U, D.quadraticPeakSection k x (w x))) 0 ∧
-        ContDiffAt ℝ 2 (D.dbarReading k y (s₀ - ∑ x ∈ U, D.quadraticPeakSection k x (w x))) 0) ∧
-      D.jetNorm k 3 (s₀ - ∑ x ∈ U, D.quadraticPeakSection k x (w x)) y ≤ B ∧
-        D.dbarJetNorm k 2 (s₀ - ∑ x ∈ U, D.quadraticPeakSection k x (w x)) y ≤
-          B * (k : ℝ) ^ (-1 / 2 : ℝ))
-    (hcorr : ∀ j < N, ∀ T ⊆ S, (∀ x ∈ T, ∀ x' ∈ T, x ≠ x' → R ≤ rescaledDist I k x x') →
-      ∀ s : Π y, PowerBundle P k y,
-      (∀ y, ContDiffAt ℝ 3 (D.reading k y s) 0 ∧ ContDiffAt ℝ 2 (D.dbarReading k y s) 0) →
-      (∀ y, D.jetNorm k 3 s y ≤ B ∧ D.dbarJetNorm k 2 s y ≤ B * (k : ℝ) ^ (-1 / 2 : ℝ)) →
-      ∃ w : M → EuclideanSpace ℂ (ι ⊕ Sym2 ι), (∀ x ∈ T, ‖w x‖ ≤ δ j) ∧
-        (∀ x ∈ T, ∀ z ∈ closedBall (0 : StdSpace ι) r₁,
-          δ j / Real.log (1 / δ j) ^ p / 4 - C₂ * δ j * Real.exp (-c₂ * R ^ 2) ≤
-            D.delTransversalityQuantity k
-              (s - ∑ x' ∈ T, D.quadraticPeakSection k x' (w x')) ((D.chart k x).symm z)) ∧
-        ∀ y : M, D.delTransversalityQuantity k s y - C₁ * δ j ≤
-          D.delTransversalityQuantity k
-            (s - ∑ x' ∈ T, D.quadraticPeakSection k x' (w x')) y) :
-    ∃ w : M → EuclideanSpace ℂ (ι ⊕ Sym2 ι), (∀ x ∈ S, ‖w x‖ ≤ δ (c x)) ∧
-      ∀ x ∈ S, ∀ z ∈ closedBall (0 : StdSpace ι) r₁,
-        b N ≤ D.delTransversalityQuantity k (s₀ - ∑ x ∈ S, D.quadraticPeakSection k x (w x))
-          ((D.chart k x).symm z) := by
-  classical
-  -- The coefficient `w` at a centre `x` stands for `δ (c x) • w`.
-  set f : M → EuclideanSpace ℂ (ι ⊕ Sym2 ι) → Π y, PowerBundle P k y :=
-    fun x w ↦ -D.quadraticPeakSection k x ((δ (c x) : ℂ) • w)
-  have hf (U : Finset M) (w : M → EuclideanSpace ℂ (ι ⊕ Sym2 ι)) :
-      s₀ + ∑ x ∈ U, f x (w x) =
-        s₀ - ∑ x ∈ U, D.quadraticPeakSection k x ((δ (c x) : ℂ) • w x) := by
-    rw [Finset.sum_neg_distrib, ← sub_eq_add_neg]
-  have hnorm {x : M} {w : EuclideanSpace ℂ (ι ⊕ Sym2 ι)} (hw : ‖w‖ ≤ 1) :
-      ‖(δ (c x) : ℂ) • w‖ ≤ δ (c x) := by
-    rw [norm_smul, Complex.norm_real, Real.norm_of_nonneg (hδ _).1.le]
-    exact mul_le_of_le_one_right (hδ _).1.le hw
-  obtain ⟨w, hw, hlow⟩ := exists_forall_le_sum_of_coloring f
-    (fun v y ↦ D.delTransversalityQuantity k (s₀ + v) y)
-    (fun x ↦ (D.chart k x).symm '' closedBall 0 r₁) c (fun j _ ↦ hold j) hnew
-    (fun j hj U hUS w hw ↦ by
-      set T := S.filter fun x ↦ (c x : ℕ) = j
-      obtain ⟨w', hw', hT, hall⟩ := hcorr j hj T (Finset.filter_subset _ _)
-        (fun x hx x' hx' hne ↦ hsep x (Finset.mem_filter.1 hx).1 x'
-          (Finset.mem_filter.1 hx').1 hne
-          (Fin.ext ((Finset.mem_filter.1 hx).2.trans (Finset.mem_filter.1 hx').2.symm)))
-        _ (fun y ↦ (hs U hUS _ (fun x hx ↦ (hnorm (hw x hx)).trans (hδ _).2) y).1)
-        (fun y ↦ (hs U hUS _ (fun x hx ↦ (hnorm (hw x hx)).trans (hδ _).2) y).2)
-      -- On the colour `j`, the coefficient `(δ j)⁻¹ • w' x` stands for `w' x`.
-      have hT' : ∑ x ∈ T, f x (((δ j : ℂ))⁻¹ • w' x) =
-          -∑ x ∈ T, D.quadraticPeakSection k x (w' x) := by
-        rw [← Finset.sum_neg_distrib]
-        refine Finset.sum_congr rfl fun x hx ↦ ?_
-        simp only [f, (Finset.mem_filter.1 hx).2, smul_smul,
-          mul_inv_cancel₀ (Complex.ofReal_ne_zero.2 (hδ j).1.ne'), one_smul]
-      have heq : s₀ + (∑ x ∈ U, f x (w x) + ∑ x ∈ T, f x (((δ j : ℂ))⁻¹ • w' x)) =
-          (s₀ - ∑ x ∈ U, D.quadraticPeakSection k x ((δ (c x) : ℂ) • w x)) -
-            ∑ x ∈ T, D.quadraticPeakSection k x (w' x) := by
-        rw [hT', ← add_assoc, hf, sub_eq_add_neg _ (∑ x ∈ T, _)]
-      refine ⟨fun x ↦ ((δ j : ℂ))⁻¹ • w' x, fun x hx ↦ ?_, fun x hx y hy ↦ ?_,
-        fun x _ y _ ↦ ?_⟩
-      · rw [norm_smul, norm_inv, Complex.norm_real, Real.norm_of_nonneg (hδ j).1.le,
-          inv_mul_le_iff₀ (hδ j).1, mul_one]
-        exact hw' x hx
-      · obtain ⟨z, hz, rfl⟩ := hy
-        simp only
-        rw [heq]
-        exact hT x hx z hz
-      · simp only
-        rw [heq, hf]
-        exact hall y)
-  refine ⟨fun x ↦ (δ (c x) : ℂ) • w x, fun x hx ↦ hnorm (hw x hx), fun x hx z hz ↦ ?_⟩
-  have := hlow x hx _ (Set.mem_image_of_mem _ hz)
-  rwa [hf] at this
-
 end RescaledUnitaryCharts
 
 open RescaledUnitaryCharts in
@@ -302,22 +217,34 @@ theorem IsUniformlyTransverse.exists_isUniformlyTransverseDel [CompactSpace M] [
       filter_upwards [hB₀, hB₁, Hsum, hs₀sm,
         D.eventually_contDiffAt_reading_and_dbarReading_sum_quadraticPeakSection hρ₀]
         with k hB₀k hB₁k hsumk hs₀k hsmk S hcount N hN col hc hcorr
-      obtain ⟨w, hw, hlow⟩ := D.exists_forall_le_delTransversalityQuantity_of_coloring col
-        (s₀ := s₀ k) (fun j ↦ ⟨(hδ j).1, (hδ j).2.2⟩)
-        (fun j ↦ by linarith [hold' j C₁ (le_max_left _ _)])
+      -- The partial corrections keep the bounds of the local correction.
+      have hs (U : Finset M) (hUS : U ⊆ S) (w : M → EuclideanSpace ℂ (ι ⊕ Sym2 ι))
+          (hw : ∀ x ∈ U, ‖w x‖ ≤ 1) (y : M) :
+          (ContDiffAt ℝ 3
+              (D.reading k y (s₀ k - ∑ x ∈ U, D.quadraticPeakSection k x (w x))) 0 ∧
+            ContDiffAt ℝ 2
+              (D.dbarReading k y (s₀ k - ∑ x ∈ U, D.quadraticPeakSection k x (w x))) 0) ∧
+          D.jetNorm k 3 (s₀ k - ∑ x ∈ U, D.quadraticPeakSection k x (w x)) y ≤ B₀ + B₁ ∧
+            D.dbarJetNorm k 2 (s₀ k - ∑ x ∈ U, D.quadraticPeakSection k x (w x)) y ≤
+              (B₀ + B₁) * (k : ℝ) ^ (-1 / 2 : ℝ) := by
+        have hneg := D.contDiffAt_reading_and_dbarReading_neg (hsmk U w y)
+        have hadd := D.contDiffAt_reading_and_dbarReading_add (hs₀k y) hneg
+        have hU := hB₁k S hcount U hUS w hw y
+        rw [sub_eq_add_neg]
+        refine ⟨⟨hadd.1.of_le (by simp), hadd.2.of_le (by simp)⟩,
+          D.jetNorm_and_dbarJetNorm_add_le_add (hs₀k y) hneg
+            ⟨(hB₀k y).1, (D.dbarJetNorm_mono k _ y (by norm_num : 2 ≤ 3)).trans (hB₀k y).2⟩
+            ?_⟩
+        rw [jetNorm_neg, dbarJetNorm_neg]
+        exact ⟨hU.1, (D.dbarJetNorm_mono k _ y (by norm_num : 2 ≤ 3)).trans hU.2⟩
+      obtain ⟨w, hw, hlow⟩ := D.exists_forall_le_sub_sum_quadraticPeakSection_of_coloring
+        (D.delTransversalityQuantity k) col (u₀ := s₀ k) (e := fun j ↦ C₁ * δ j)
+        (a := fun j ↦ δ j / Real.log (1 / δ j) ^ p / 4 - C₂ * δ j * Real.exp (-c₂ * R ^ 2))
+        (fun j ↦ (hδ j).1) (fun j _ ↦ by linarith [hold' j C₁ (le_max_left _ _)])
         (fun j hj ↦ hnew j (Nat.lt_ceil.1 (hj.trans_le hN))) hc
-        (fun U hUS w hw y ↦ by
-          have hneg := D.contDiffAt_reading_and_dbarReading_neg (hsmk U w y)
-          have hadd := D.contDiffAt_reading_and_dbarReading_add (hs₀k y) hneg
-          have hU := hB₁k S hcount U hUS w hw y
-          rw [sub_eq_add_neg]
-          refine ⟨⟨hadd.1.of_le (by simp), hadd.2.of_le (by simp)⟩,
-            D.jetNorm_and_dbarJetNorm_add_le_add (hs₀k y) hneg
-              ⟨(hB₀k y).1, (D.dbarJetNorm_mono k _ y (by norm_num : 2 ≤ 3)).trans (hB₀k y).2⟩
-              ?_⟩
-          rw [jetNorm_neg, dbarJetNorm_neg]
-          exact ⟨hU.1, (D.dbarJetNorm_mono k _ y (by norm_num : 2 ≤ 3)).trans hU.2⟩)
-        hcorr
+        fun j hj T hT hsepT U hU w hw ↦
+          have hw1 : ∀ x ∈ U, ‖w x‖ ≤ 1 := fun x hx ↦ (hw x hx).trans (hδ _).2.2
+          hcorr j hj T hT hsepT _ (fun y ↦ (hs U hU w hw1 y).1) fun y ↦ (hs U hU w hw1 y).2
       refine ⟨w, ⟨fun x hx ↦ (hw x hx).trans (hδ _).2.2, fun y ↦ ?_⟩, hlow⟩
       -- Split the sum by colours; colour `j` has coefficients of norm at most `δ j`.
       rw [← Finset.sum_fiberwise_of_maps_to (g := fun x ↦ (col x : ℕ)) (t := Finset.range N)
