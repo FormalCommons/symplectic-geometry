@@ -21,6 +21,14 @@ import SymplecticGeometry.Topology.FiberBundle.Basic
 /-!
 # Sections of the alternating and bilinear bundles of a pull-back
 
+Along a map `f` that is only continuous, a map into the total space of a pull-back `f *ᵖ E` is
+`C^n` when its base projection and its lift to the total space of `E` are
+(`Bundle.Pullback.contMDiffAt_of_contMDiffAt_lift`, with the forms
+`Bundle.Pullback.contMDiffWithinAt_of_contMDiffWithinAt_lift` and
+`Bundle.Pullback.contMDiff_of_contMDiff_lift`). This is the reverse direction of Tau Ceti's
+`Bundle.Pullback.contMDiffAt_iff`, whose proof it follows; only the forward direction of that iff
+uses the smoothness of `f`.
+
 Let `V` be a vector bundle over `B` and `f : X → B` a `C^n` map. A family
 `A x : V (f x) [⋀^ι]→L[𝕜] G` of alternating maps with values in a fixed normed space `G` can be
 read in two ways: as a section of the bundle of alternating maps from `f *ᵖ V` to the trivial
@@ -121,6 +129,59 @@ public section
 
 open Bundle
 open scoped Manifold
+
+section ContMDiffOfLift
+
+variable {𝕜 F EM EM' EX H H' HX B B' X K : Type*} [NontriviallyNormedField 𝕜]
+  [NormedAddCommGroup F] [NormedSpace 𝕜 F]
+  [NormedAddCommGroup EM] [NormedSpace 𝕜 EM] [NormedAddCommGroup EM'] [NormedSpace 𝕜 EM']
+  [NormedAddCommGroup EX] [NormedSpace 𝕜 EX]
+  [TopologicalSpace H] [TopologicalSpace H'] [TopologicalSpace HX]
+  {I : ModelWithCorners 𝕜 EM H} {I' : ModelWithCorners 𝕜 EM' H'} {IX : ModelWithCorners 𝕜 EX HX}
+  [TopologicalSpace B] [ChartedSpace H B] [TopologicalSpace B'] [ChartedSpace H' B']
+  [TopologicalSpace X] [ChartedSpace HX X]
+  {E : B → Type*} [∀ x, Nonempty (E x)] [∀ x, TopologicalSpace (E x)]
+  [TopologicalSpace (TotalSpace F E)] [FiberBundle F E]
+  [FunLike K B' B] [ContinuousMapClass K B' B] {n : WithTop ℕ∞}
+
+namespace Bundle.Pullback
+
+/-- Along a continuous map `f`, a map `q` into the total space of the pull-back `f *ᵖ E` is `C^n`
+within a set at a point when its base projection and its lift to the total space of `E` are. No
+smoothness of `f` is needed, unlike for the converse in Tau Ceti's
+`Bundle.Pullback.contMDiffWithinAt_iff`. -/
+theorem contMDiffWithinAt_of_contMDiffWithinAt_lift (f : K)
+    {q : X → TotalSpace F ((f : B' → B) *ᵖ E)} {s : Set X} {x : X}
+    (hq : ContMDiffWithinAt IX I' n (fun y ↦ (q y).proj) s x)
+    (hl : ContMDiffWithinAt IX (I.prod 𝓘(𝕜, F)) n (fun y ↦ Pullback.lift f (q y)) s x) :
+    ContMDiffWithinAt IX (I'.prod 𝓘(𝕜, F)) n q s x := by
+  simp only [Bundle.contMDiffWithinAt_totalSpace_iff, trivializationAt,
+    FiberBundle.pullback_trivializationAt', Trivialization.pullback_apply,
+    Pullback.lift_proj] at hl ⊢
+  exact ⟨hq, hl.2⟩
+
+/-- Along a continuous map `f`, a map `q` into the total space of the pull-back `f *ᵖ E` is `C^n`
+at a point when its base projection and its lift to the total space of `E` are. No smoothness of
+`f` is needed, unlike for the converse in Tau Ceti's `Bundle.Pullback.contMDiffAt_iff`. -/
+theorem contMDiffAt_of_contMDiffAt_lift (f : K)
+    {q : X → TotalSpace F ((f : B' → B) *ᵖ E)} {x : X}
+    (hq : ContMDiffAt IX I' n (fun y ↦ (q y).proj) x)
+    (hl : ContMDiffAt IX (I.prod 𝓘(𝕜, F)) n (fun y ↦ Pullback.lift f (q y)) x) :
+    ContMDiffAt IX (I'.prod 𝓘(𝕜, F)) n q x :=
+  contMDiffWithinAt_of_contMDiffWithinAt_lift f hq hl
+
+/-- Along a continuous map `f`, a map `q` into the total space of the pull-back `f *ᵖ E` is `C^n`
+when its base projection and its lift to the total space of `E` are. No smoothness of `f` is
+needed, unlike for the converse in Tau Ceti's `Bundle.Pullback.contMDiff_iff`. -/
+theorem contMDiff_of_contMDiff_lift (f : K) {q : X → TotalSpace F ((f : B' → B) *ᵖ E)}
+    (hq : ContMDiff IX I' n (fun y ↦ (q y).proj))
+    (hl : ContMDiff IX (I.prod 𝓘(𝕜, F)) n (fun y ↦ Pullback.lift f (q y))) :
+    ContMDiff IX (I'.prod 𝓘(𝕜, F)) n q :=
+  fun x ↦ contMDiffAt_of_contMDiffAt_lift f (hq x) (hl x)
+
+end Bundle.Pullback
+
+end ContMDiffOfLift
 
 variable {𝕜 B X F G K ι EB HB EX HX : Type*} [NontriviallyNormedField 𝕜]
   [NormedAddCommGroup EB] [NormedSpace 𝕜 EB] [TopologicalSpace HB]
