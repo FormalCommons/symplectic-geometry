@@ -209,31 +209,29 @@ theorem IsCircleConnectionForm.isOrientedCompatible_smul_associatedForm_add
     obtain ⟨N, hN⟩ := key _ (((𝒜).trivAt _).mem_source.2 ((𝒜).mem_baseSet_trivAt _))
     exact TauCeti.SymplecticForm.nondegenerate_of_apply_symm_eq_prod_shear _ _ N _ hN
   have hM : Module.finrank ℝ (EB × EF) = 2 + 2 := by rw [Module.finrank_prod, hEB, hEF]
-  refine ⟨⟨((isClosed_associatedForm hσ.isSymplectic.isClosed hμ hσG _).smul c).add
-      ((SmoothForm.isClosed_of_finrank_le hEB.le β).mpullback _ _), hω⟩,
-    fun b b' hb' ↦ hfib b b' hb' ▸ hσ', fun b b' hb' ↦ ?_, fun b x hx ↦ ⟨hM, ?_⟩⟩
-  · convert hσ'.orientation_eq_of_isPositive hEF hcσ using 2
-    exact hfib b b' hb'
-  · obtain ⟨N, hN⟩ := key b hx
-    rw [TauCeti.Manifold.Orientation.isOrientationPreservingAt_iff]
-    refine ⟨(hd b).mfderiv hx, ContinuousLinearMap.ext fun u ↦ congrFun ((hd b).coe_mfderiv hx) u,
-      ?_⟩
-    -- The two area forms have the orientations `oB` and `oF`, being positive for them.
-    have h₁ : oB.orientationAt (((𝒜).trivAt b) x).1 =
-        ((hγ (((𝒜).trivAt b) x).2).symplecticFormAt (((𝒜).trivAt b) x).1).orientation hEB := by
-      rw [← (hγ _).orientation_eq_of_isPositive hEB (hβ _),
-        TauCeti.SmoothTwoForm.IsNondegenerate.orientationAt_orientation]
-    have h₂ : oF.orientationAt (((𝒜).trivAt b) x).2 =
-        (hσ'.symplecticFormAt (((𝒜).trivAt b) x).2).orientation hEF := by
-      rw [← hσ'.orientation_eq_of_isPositive hEF hcσ,
-        TauCeti.SmoothTwoForm.IsNondegenerate.orientationAt_orientation]
-    rw [TauCeti.SmoothTwoForm.IsNondegenerate.orientationAt_orientation,
-      TauCeti.Manifold.Orientation.orientationAt_prod, h₁, h₂]
-    refine TauCeti.SymplecticForm.map_orientation_of_apply_symm_eq_prod_shear
-      (V := TangentSpace (IB.prod IF) x) _ _ N _ (hω.symplecticFormAt x) ?_ hEB hEF hM
-    intro X Y
-    rw [TauCeti.SmoothTwoForm.IsNondegenerate.toBilinForm_symplecticFormAt]
-    exact hN X Y
+  refine .of_isPositive_mpullback ⟨((isClosed_associatedForm hσ.isSymplectic.isClosed hμ hσG
+      _).smul c).add ((SmoothForm.isClosed_of_finrank_le hEB.le β).mpullback _ _), hω⟩
+    (fun b b' hb' ↦ by rw [hfib b b' hb']; exact hcσ) fun b x hx ↦ ⟨hM, ?_⟩
+  obtain ⟨N, hN⟩ := key b hx
+  rw [TauCeti.Manifold.Orientation.isOrientationPreservingAt_iff]
+  refine ⟨(hd b).mfderiv hx, ContinuousLinearMap.ext fun u ↦ congrFun ((hd b).coe_mfderiv hx) u,
+    ?_⟩
+  -- The two area forms have the orientations `oB` and `oF`, being positive for them.
+  have h₁ : oB.orientationAt (((𝒜).trivAt b) x).1 =
+      ((hγ (((𝒜).trivAt b) x).2).symplecticFormAt (((𝒜).trivAt b) x).1).orientation hEB := by
+    rw [← (hγ _).orientation_eq_of_isPositive hEB (hβ _),
+      TauCeti.SmoothTwoForm.IsNondegenerate.orientationAt_orientation]
+  have h₂ : oF.orientationAt (((𝒜).trivAt b) x).2 =
+      (hσ'.symplecticFormAt (((𝒜).trivAt b) x).2).orientation hEF := by
+    rw [← hσ'.orientation_eq_of_isPositive hEF hcσ,
+      TauCeti.SmoothTwoForm.IsNondegenerate.orientationAt_orientation]
+  rw [TauCeti.SmoothTwoForm.IsNondegenerate.orientationAt_orientation,
+    TauCeti.Manifold.Orientation.orientationAt_prod, h₁, h₂]
+  refine TauCeti.SymplecticForm.map_orientation_of_apply_symm_eq_prod_shear
+    (V := TangentSpace (IB.prod IF) x) _ _ N _ (hω.symplecticFormAt x) ?_ hEB hEF hM
+  intro X Y
+  rw [TauCeti.SmoothTwoForm.IsNondegenerate.toBilinForm_symplecticFormAt]
+  exact hN X Y
 
 end SymplecticGeometry
 
