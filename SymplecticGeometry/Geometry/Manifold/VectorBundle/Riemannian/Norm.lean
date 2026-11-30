@@ -5,9 +5,11 @@ Authors: The FormalCommons contributors
 -/
 module
 
+public import Mathlib.Analysis.InnerProductSpace.Orthogonal
 public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 public import Mathlib.Geometry.Manifold.ContMDiffMap
 public import Mathlib.Geometry.Manifold.VectorBundle.Riemannian
+import Mathlib.Analysis.InnerProductSpace.Calculus
 import Mathlib.Geometry.Manifold.Algebra.LieGroup
 import SymplecticGeometry.Analysis.Normed.Module.InvNormSMul
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.Scalar
@@ -15,6 +17,7 @@ import TauCeti.Geometry.Manifold.ContMDiff.Log
 import TauCeti.Geometry.Manifold.ContMDiff.Sqrt
 import TauCeti.Geometry.Manifold.VectorBundle.Riemannian.Basic
 import TauCeti.Geometry.Manifold.VectorBundle.Scalar
+import TauCeti.Geometry.Manifold.VectorBundle.Trivialization
 
 /-!
 # Smoothness of the norm of a section of a Riemannian bundle
@@ -41,12 +44,18 @@ Near a point where a section `t` is `C^n` and does not vanish, `‖t‖⁻¹ •
 the points where `t` does not vanish form an open set `Bundle.nonzeroOpens ht`, and
 `y ↦ log ‖t y‖²` is a `C^n` function on it, `Bundle.logNormSq ht`, since the square norm is
 `C^n` (Tau Ceti's `TauCeti.contMDiff_norm_sq_bundle`).
+
+For a `C¹` metric, at a point `⟨b, y⟩` of the total space, the derivative of the squared fibre
+norm sends the image of a fibre vector `w` under the derivative of the inclusion of the fibre
+`E b` to `2 ⟪y, w⟫` (`Bundle.mfderiv_norm_sq_mfderiv_totalSpaceMk_apply`). So the fibre vectors
+that it sends into the kernel of that derivative form `(ℝ ∙ y)ᗮ`
+(`Bundle.comap_mfderiv_totalSpaceMk_ker_mfderiv_norm_sq`).
 -/
 
 public section
 
 open Bundle
-open scoped Manifold ContDiff
+open scoped Manifold ContDiff InnerProductSpace
 
 variable
   {EB : Type*} [NormedAddCommGroup EB] [NormedSpace ℝ EB]
@@ -166,6 +175,44 @@ theorem MDifferentiableAt.inv_norm_smul_bundle
     MDifferentiableAt IM (IB.prod 𝓘(ℝ, F))
       (fun m ↦ ((‖v m‖⁻¹ • v m : E (b m)) : TotalSpace F E)) x :=
   ((hv.norm_bundle hx).inv (norm_ne_zero_iff.2 hx)).smul_totalSpace hv
+
+/-- In a Riemannian bundle with a `C¹` metric, the derivative of the squared fibre norm at a
+point `⟨b, y⟩` of the total space, applied to the image of a fibre vector `w` under the
+derivative of the inclusion of the fibre over `b`, is `2 ⟪y, w⟫`. -/
+theorem Bundle.mfderiv_norm_sq_mfderiv_totalSpaceMk_apply (b : B) (y w : E b) :
+    mfderiv (IB.prod 𝓘(ℝ, F)) 𝓘(ℝ) (fun z : TotalSpace F E ↦ ‖z.snd‖ ^ 2) ⟨b, y⟩
+        (mfderiv 𝓘(ℝ, E b) (IB.prod 𝓘(ℝ, F)) (TotalSpace.mk b : E b → TotalSpace F E) y w) =
+      (2 * ⟪y, w⟫_ℝ : ℝ) := by
+  have hN : MDifferentiableAt (IB.prod 𝓘(ℝ, F)) 𝓘(ℝ) (fun z : TotalSpace F E ↦ ‖z.snd‖ ^ 2)
+      ⟨b, y⟩ :=
+    (TauCeti.contMDiff_norm_sq_bundle IB 1 F E).mdifferentiableAt one_ne_zero
+  have hι : MDifferentiableAt 𝓘(ℝ, E b) (IB.prod 𝓘(ℝ, F))
+      (TotalSpace.mk b : E b → TotalSpace F E) y :=
+    ((TauCeti.Manifold.contMDiff_totalSpaceMk (n := 1) b).mdifferentiable one_ne_zero) y
+  -- Along the fibre over `b`, the squared fibre norm is the squared norm of `E b`.
+  have hcomp : (fun z : TotalSpace F E ↦ ‖z.snd‖ ^ 2) ∘ (TotalSpace.mk b : E b → TotalSpace F E) =
+      fun v : E b ↦ ‖v‖ ^ 2 :=
+    rfl
+  have h := mfderiv_comp_apply y hN hι w
+  rw [hcomp, (hasStrictFDerivAt_norm_sq y).hasFDerivAt.hasMFDerivAt.mfderiv] at h
+  have hval : (2 • innerSL ℝ y : E b →L[ℝ] ℝ) w = 2 * ⟪y, w⟫_ℝ := by simp
+  exact h.symm.trans hval
+
+/-- In a Riemannian bundle with a `C¹` metric, the fibre vectors `w` over `b` whose image under
+the derivative of the inclusion of the fibre lies in the kernel of the derivative of the squared
+fibre norm at `⟨b, y⟩` are those of the orthogonal complement `(ℝ ∙ y)ᗮ`. -/
+theorem Bundle.comap_mfderiv_totalSpaceMk_ker_mfderiv_norm_sq (b : B) (y : E b) :
+    (mfderiv (IB.prod 𝓘(ℝ, F)) 𝓘(ℝ) (fun z : TotalSpace F E ↦ ‖z.snd‖ ^ 2) ⟨b, y⟩).ker.comap
+        (mfderiv 𝓘(ℝ, E b) (IB.prod 𝓘(ℝ, F))
+          (TotalSpace.mk b : E b → TotalSpace F E) y).toLinearMap =
+      ((ℝ ∙ y)ᗮ : Submodule ℝ (E b)) := by
+  -- The tangent space of `E b` at `y` is `E b`; the ascription pairs `w` with `y`.
+  refine Submodule.ext fun w : E b ↦ ?_
+  exact Submodule.mem_comap.trans <| LinearMap.mem_ker.trans <|
+    (Iff.of_eq (congrArg (fun r : ℝ ↦ r = 0)
+      (mfderiv_norm_sq_mfderiv_totalSpaceMk_apply b y w))).trans <|
+      (mul_eq_zero.trans (or_iff_right two_ne_zero)).trans
+        Submodule.mem_orthogonal_singleton_iff_inner_right.symm
 
 end MDifferentiable
 
