@@ -114,9 +114,10 @@ As a section of the endomorphism bundle of `ŝ^⊥`, it is a smooth complex stru
 structure is the one above. The two-form
 `SymplecticGeometry.flatUnitSOrthogonalForm = ω_{g,J}` of a smooth bundle metric `g` on `ŝ^⊥`
 (`SymplecticGeometry.Bundle.ContMDiffComplexStructure.compatibleForm`) is compatible with it, so
-it tames it and is nondegenerate, and the first Chern number of the symplectic bundle
-`(ŝ^⊥, ω_{g,J})` is that of `ŝ^⊥` with `w ↦ ŝ × w`
-(`SymplecticGeometry.symplecticChernNumber_flatUnitSOrthogonalForm`, by
+it tames it and is nondegenerate. For every smooth two-form `Ω` on `ŝ^⊥` that tames
+`w ↦ ŝ × w`, such as this one, the first Chern number of the symplectic bundle `(ŝ^⊥, Ω)` is that
+of `ŝ^⊥` with `w ↦ ŝ × w`
+(`SymplecticGeometry.symplecticChernNumber_eq_chernNumber_flatUnitSOrthogonal`, by
 `SymplecticGeometry.Bundle.symplecticChernNumber_eq_chernNumber`).
 
 ## The pull-back to a surface
@@ -692,7 +693,7 @@ noncomputable def flatUnitSOrthogonalContMDiffComplexStructure :
       (TauCeti.contMDiff_hom_bundle_iff _).2 contMDiff_flatUnitSOrthogonalCross⟩
   square_neg x := by
     ext w
-    simpa using flatCrossUnitS_flatCrossUnitS w.property
+    simpa [Subtype.ext_iff] using congr($(flatUnitSOrthogonalComplexStructure.comp_self x) w)
 
 /-- The smooth complex structure on `ŝ^⊥` is the cross product with `ŝ`. -/
 @[simp]
@@ -741,20 +742,21 @@ section ChernNumber
 /-- The model `ℝ²` of `ŝ^⊥` has twice the complex dimension of `ℂ`. -/
 local instance : Fact (finrank ℝ (Fin 2 → ℝ) = 2 * finrank ℂ ℂ) := ⟨by simp⟩
 
-/-- The first Chern number of the symplectic bundle `(ŝ^⊥, ω)`, for
-`ω = SymplecticGeometry.flatUnitSOrthogonalForm`, is that of `ŝ^⊥` with the complex structure
-`w ↦ ŝ × w`, for the orientation of the torus. -/
-theorem symplecticChernNumber_flatUnitSOrthogonalForm :
+/-- For every smooth two-form `Ω` on `ŝ^⊥` that tames the complex structure `w ↦ ŝ × w`, the first
+Chern number of the symplectic bundle `(ŝ^⊥, Ω)` is that of `ŝ^⊥` with `w ↦ ŝ × w`, for the
+orientation of the torus. For instance, `Ω` may be `SymplecticGeometry.flatUnitSOrthogonalForm`
+(`SymplecticGeometry.tames_flatUnitSOrthogonalForm`). -/
+theorem symplecticChernNumber_eq_chernNumber_flatUnitSOrthogonal
+    {Ω : Bundle.ContMDiffTwoForm (𝓡 2) ⊤ (Fin 2 → ℝ) fun x ↦ flatUnitSOrthogonal x}
+    (hΩ : Ω.Tames flatUnitSOrthogonalContMDiffComplexStructure) :
     Bundle.symplecticChernNumber
         (torus.o.toHomologicalOrientation (finrank_euclideanSpace_fin (n := 2)))
-        (finrank_euclideanSpace_fin (n := 2)) ℂ flatUnitSOrthogonalForm =
+        (finrank_euclideanSpace_fin (n := 2)) ℂ Ω =
       Bundle.chernNumber
         (torus.o.toHomologicalOrientation (finrank_euclideanSpace_fin (n := 2)))
         (finrank_euclideanSpace_fin (n := 2)) ℂ flatUnitSOrthogonalComplexStructure.Fiber := by
-  rw [Bundle.symplecticChernNumber_eq_chernNumber _ _ _ tames_flatUnitSOrthogonalForm,
+  rw [Bundle.symplecticChernNumber_eq_chernNumber _ _ _ hΩ,
     toContinuousComplexStructure_flatUnitSOrthogonalContMDiffComplexStructure]
-
-end ChernNumber
 
 /-- `SymplecticGeometry.Bundle.chernNumber_eq_sum_sign_of_transverse` applies to `ŝ^⊥` with the
 complex structure `w ↦ ŝ × w`: here, its first part, that a transverse section of `ŝ^⊥` has
@@ -766,17 +768,17 @@ example {σ : ∀ x, flatUnitSOrthogonal x}
       Function.Surjective (sectionLinearization (F := Fin 2 → ℝ)
         (E := fun x ↦ flatUnitSOrthogonal x) (𝓡 2) id σ z)) :
     {z | σ z = 0}.Finite :=
-  haveI : Fact (finrank ℝ (Fin 2 → ℝ) = 2 * finrank ℂ ℂ) := ⟨by simp⟩
   (SymplecticGeometry.Bundle.chernNumber_eq_sum_sign_of_transverse finrank_euclideanSpace_fin
     torus.o flatUnitSOrthogonalComplexStructure hσ htr).1
 
 /-- The first Chern number of `ŝ^⊥` with the complex structure `w ↦ ŝ × w`, for the orientation
 of the torus. -/
 noncomputable example : ℤ :=
-  haveI : Fact (finrank ℝ (Fin 2 → ℝ) = 2 * finrank ℂ ℂ) := ⟨by simp⟩
   SymplecticGeometry.Bundle.chernNumber
     (torus.o.toHomologicalOrientation (finrank_euclideanSpace_fin (n := 2)))
     (finrank_euclideanSpace_fin (n := 2)) ℂ flatUnitSOrthogonalComplexStructure.Fiber
+
+end ChernNumber
 
 /-! ### The pull-back of the flat sphere bundle to a surface -/
 
