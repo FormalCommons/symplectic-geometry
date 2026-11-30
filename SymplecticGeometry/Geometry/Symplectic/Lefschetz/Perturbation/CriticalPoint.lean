@@ -138,11 +138,12 @@ of the second component that makes `q` equal to the model near the centre. Final
 * `SymplecticGeometry.RescaledUnitaryCharts.quotientReading_sub_criticalPointCorrection_eqOn`:
   where `f⁰` does not vanish on the closed ball of radius `r / 2`, on which `χ = 1`, the reading
   of the pencil quotient of the corrected pair is `quotientModel k x s c` there.
-* `IsAsymptoticallyHolomorphic.exists_norm_iteratedFDeriv_quotientReading_sub_const_le`, in the
-  namespace `SymplecticGeometry.RescaledUnitaryCharts`: with the hypotheses of the error bounds,
-  there are `0 < R ≤ 1` and `C ≥ 0` such that for `k` large, on the ball of radius `R` about
-  such a centre, `E` is `C²`, `f⁰` does not vanish, and `‖Dⁱ (E - c) z‖ ≤ A * r ^ (2 - i)` for
-  `i ≤ 2`, `‖z‖ ≤ r ≤ R` and `A = C * (r + k ^ (-1/2) / r + ‖c‖ / r ^ 2)`
+* `exists_norm_iteratedFDeriv_quotientReading_sub_quotientModel_sub_const_le`, in the
+  namespace `SymplecticGeometry.RescaledUnitaryCharts.IsAsymptoticallyHolomorphic`: with the
+  hypotheses of the error bounds, there are `0 < R ≤ 1` and `C ≥ 0` such that for `k` large,
+  on the ball of radius `R` about such a centre, `E` is `C²`, `f⁰` does not vanish, and
+  `‖Dⁱ (E - c) z‖ ≤ A * r ^ (2 - i)` for `i ≤ 2`, `‖z‖ ≤ r ≤ R` and
+  `A = C * (r + k ^ (-1/2) / r + ‖c‖ / r ^ 2)`
   (`SymplecticGeometry.norm_iteratedFDeriv_sub_const_le_mul_pow`).
 * `IsAsymptoticallyHolomorphic.exists_jetNorm_criticalPointCorrection_le`, in the namespace
   `SymplecticGeometry.RescaledUnitaryCharts`: with the hypotheses of the error bounds, there are
@@ -892,6 +893,8 @@ theorem _root_.SymplecticGeometry.norm_iteratedFDeriv_sub_const_le_mul_pow {V F 
     simp only [Nat.sub_self, pow_zero, mul_one]
     nlinarith [mul_nonneg hC this, div_nonneg hκ hr.le]
 
+namespace IsAsymptoticallyHolomorphic
+
 /-- **The error of the quadratic model on the critical ball.** Let `M` be a Hausdorff
 boundaryless manifold with the metric `g(v, w) = σ(v, J w)` of a compatible pair, `α` a
 connection form, `ρ₀ > 0`, `s = (s⁰, s¹)` a pair of asymptotically holomorphic sequences and
@@ -902,7 +905,7 @@ ball of radius `R` the error `E = D.quotientReading k y (s k) - D.quotientModel 
 `0 < r` and `‖z‖ ≤ r`, and every `i ≤ 2`, the `i`-th derivative of `E - c` at `z` has norm at
 most `C * (r + k ^ (-1/2) / r + ‖c‖ / r ^ 2) * r ^ (2 - i)`. Applied to the swapped pair
 `fun k y ↦ (s k y).swap`, it gives the same where the second component dominates. -/
-theorem IsAsymptoticallyHolomorphic.exists_norm_iteratedFDeriv_quotientReading_sub_const_le
+theorem exists_norm_iteratedFDeriv_quotientReading_sub_quotientModel_sub_const_le
     [T2Space M] [I.Boundaryless] [RiemannianBundle (fun x : M ↦ TangentSpace I x)]
     (hg : ∀ (y : M) (v w : TangentSpace I y), inner ℝ v w = σ.eval₂ y v (J y w))
     (hJ : σ.Compatible J) (hα : IsCircleConnectionForm α) (hρ₀ : 0 < ρ₀) {η : ℝ} (hη : 0 < η)
@@ -962,7 +965,7 @@ manifold with the metric `g(v, w) = σ(v, J w)` of a compatible pair, `α` a con
 `2`-jet norm at most `C * (r + k ^ (-1/2) / r + ‖c‖ / r ^ 2)` at every point. Applied to the
 swapped pair `fun k y ↦ (s k y).swap`, it gives the same bound where the second component
 dominates. -/
-theorem IsAsymptoticallyHolomorphic.exists_jetNorm_criticalPointCorrection_le
+theorem exists_jetNorm_criticalPointCorrection_le
     [T2Space M] [I.Boundaryless] [RiemannianBundle (fun x : M ↦ TangentSpace I x)]
     (hg : ∀ (y : M) (v w : TangentSpace I y), inner ℝ v w = σ.eval₂ y v (J y w))
     (hJ : σ.Compatible J) (hα : IsCircleConnectionForm α) (hρ₀ : 0 < ρ₀) {η : ℝ} (hη : 0 < η)
@@ -975,8 +978,8 @@ theorem IsAsymptoticallyHolomorphic.exists_jetNorm_criticalPointCorrection_le
         D.jetNorm k 2 (D.criticalPointCorrection k y r c (s k)) x ≤
           C * (r + (k : ℝ) ^ (-1 / 2 : ℝ) / r + ‖c‖ / r ^ 2) := by
   obtain ⟨R, hR, hR1, C, hC, hE⟩ :=
-    IsAsymptoticallyHolomorphic.exists_norm_iteratedFDeriv_quotientReading_sub_const_le D hg hJ
-      hα hρ₀ hη hs₀ hs₁
+    exists_norm_iteratedFDeriv_quotientReading_sub_quotientModel_sub_const_le D hg hJ hα hρ₀
+      hη hs₀ hs₁
   obtain ⟨B₀, hB₀0, hB₀⟩ :=
     IsAsymptoticallyHolomorphic.exists_forall_jetNormAt_le D hg hJ hα hρ₀ hs₀ 1 2
   obtain ⟨C₂, -, hC₂⟩ := D.exists_jetNorm_sectionOfReading_chartCutoff_mul_le hg hJ hα hρ₀ 2
@@ -1021,8 +1024,6 @@ theorem IsAsymptoticallyHolomorphic.exists_jetNorm_criticalPointCorrection_le
   exact (hC₂k y (A := 4 * A * B₀) hr hr1.le (fun z hz ↦ ((hpt z hz).1.sub contDiffAt_const).mul
     (hpt z hz).2.1) hprod x).trans_eq (by simp only [A]; ring)
 
-namespace IsAsymptoticallyHolomorphic
-
 /-- **The corrected pencil quotient against the model on the critical ball.** Let `M` be a
 Hausdorff boundaryless manifold with the metric `g(v, w) = σ(v, J w)` of a compatible pair, `α` a
 connection form, `ρ₀ > 0`, `s = (s⁰, s¹)` a pair of asymptotically holomorphic sequences and
@@ -1050,8 +1051,8 @@ theorem exists_norm_fderiv_quotientReading_sub_criticalPointCorrection_sub_quoti
               D.quotientModel k y (s k) c) z‖ ≤
           C * ((k : ℝ) ^ (-1 / 2 : ℝ) + r ^ 2 + ‖c‖ / r) := by
   obtain ⟨R, hR, hR1, C, -, hE⟩ :=
-    IsAsymptoticallyHolomorphic.exists_norm_iteratedFDeriv_quotientReading_sub_const_le D hg hJ
-      hα hρ₀ hη hs₀ hs₁
+    exists_norm_iteratedFDeriv_quotientReading_sub_quotientModel_sub_const_le D hg hJ hα hρ₀
+      hη hs₀ hs₁
   obtain ⟨Cχ, hCχ0, hCχ⟩ := exists_norm_iteratedFDeriv_chartCutoff_le (V := StdSpace ι) 1
   refine ⟨R, hR, (1 + Cχ) * C, ?_⟩
   filter_upwards [hE, Filter.eventually_ge_atTop k₀, Real.eventually_lt_mul_sqrt 1 hρ₀]
