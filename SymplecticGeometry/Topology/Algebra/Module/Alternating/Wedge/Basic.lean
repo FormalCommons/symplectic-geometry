@@ -39,10 +39,11 @@ where `ψ` kills every vector handed to `φ`. It evaluates the wedge of a form p
 base of a product with any form, on a tuple of lifted base vectors followed by vertical vectors.
 
 Let `L : E →L[ℝ] W` with `W` of finite dimension at most `q`. The wedge of a `p`-form `δ` that
-vanishes on tuples from `ker L` with the pull-back along `L` of a `q`-form on `W` is zero. On a
-basis of `E` made of a basis of `ker L` and one of a complement `C`, which has at most `q`
-vectors, each term of the alternation either feeds the pulled-back form a vector of `ker L`, or
-feeds it `q` distinct vectors of the basis of `C`, and then `δ` only vectors of `ker L`.
+vanishes on tuples from `ker L` with a `q`-form `ψ` that vanishes as soon as one of its vectors
+lies in `ker L`, such as a pull-back along `L`, is zero. On a basis of `E` made of a basis of
+`ker L` and one of a complement `C`, which has at most `q` vectors, each term of the alternation
+either feeds `ψ` a vector of `ker L`, or feeds it `q` distinct vectors of the basis of `C`, and
+then `δ` only vectors of `ker L`.
 
 ## Main results
 
@@ -56,9 +57,9 @@ feeds it `q` distinct vectors of the basis of `C`, and then `δ` only vectors of
   kills, `(φ ∧ ψ)(a, u) = (-1) ^ l • (φ ∧ ι_u ψ)(a)`.
 * `ContinuousAlternatingMap.pairedWedge_apply_append_eq_sum_of_forall`: last vectors `b` that `φ`
   kills, as a shuffle sum over `a`.
-* `ContinuousAlternatingMap.pairedWedge_compContinuousLinearMap_eq_zero`: the wedge of a form
-  vanishing on `ker L` with a pulled-back form of degree at least the dimension of the target of
-  `L` is zero.
+* `ContinuousAlternatingMap.pairedWedge_eq_zero_of_finrank_le`: the wedge of a form vanishing on
+  `ker L` with a form of degree at least the dimension of the target of `L` that vanishes once one
+  of its vectors lies in `ker L` is zero.
 -/
 
 public section
@@ -222,25 +223,22 @@ theorem pairedWedge_apply_append_eq_sum_of_forall [ContinuousAdd F₁] [Continuo
       ih _ a (Fin.init b) fun z i j h ↦ hφ z i j.castSucc h]
     simp only [hψ, ← Fin.append_snoc, Fin.snoc_init_self]
 
-/-- **The wedge with a form pulled back from a space of dimension at most its degree.** Let
+/-- **The wedge with a form of degree at least the dimension of the target of `L`.** Let
 `L : E →L[ℝ] W` with `W` finite-dimensional of dimension at most `q`, `δ` a `p`-form vanishing on
-every tuple of vectors of the kernel of `L`, and `γ` a `q`-form on `W`. Then the paired wedge of
-`δ` with the pull-back `γ ∘ L` vanishes. -/
-theorem pairedWedge_compContinuousLinearMap_eq_zero {W : Type*} [AddCommGroup W] [Module ℝ W]
+every tuple of vectors of the kernel of `L`, and `ψ` a `q`-form vanishing on every tuple one of
+whose vectors lies in the kernel of `L`. Then the paired wedge of `δ` with `ψ` vanishes. -/
+theorem pairedWedge_eq_zero_of_finrank_le {W : Type*} [AddCommGroup W] [Module ℝ W]
     [TopologicalSpace W] [FiniteDimensional ℝ W] {p q : ℕ} (hq : Module.finrank ℝ W ≤ q)
     (μ : F₁ →L[ℝ] F₂ →L[ℝ] F₃) (hμ : Continuous (Function.uncurry fun x y ↦ μ x y))
     (L : E →L[ℝ] W) {δ : E [⋀^Fin p]→L[ℝ] F₁}
-    (hδ : ∀ v : Fin p → E, (∀ i, L (v i) = 0) → δ v = 0) (γ : W [⋀^Fin q]→L[ℝ] F₂) :
-    pairedWedge μ hμ δ (γ.compContinuousLinearMap L) = 0 := by
+    (hδ : ∀ v : Fin p → E, (∀ i, L (v i) = 0) → δ v = 0) {ψ : E [⋀^Fin q]→L[ℝ] F₂}
+    (hψ : ∀ (v : Fin q → E) (i : Fin q), L (v i) = 0 → ψ v = 0) :
+    pairedWedge μ hμ δ ψ = 0 := by
   set K := LinearMap.ker (L : E →ₗ[ℝ] W)
   obtain ⟨C, hC⟩ := K.exists_isCompl
   -- `L` is injective on the complement `C` of its kernel, so `C` has dimension at most `q`.
-  have hinj : Function.Injective ((L : E →ₗ[ℝ] W).domRestrict C) := by
-    rw [← LinearMap.ker_eq_bot, LinearMap.ker_eq_bot']
-    intro c hc
-    have hcK : (c : E) ∈ K ⊓ C := ⟨by simpa [K] using hc, c.property⟩
-    rw [hC.inf_eq_bot, Submodule.mem_bot] at hcK
-    exact Subtype.ext hcK
+  have hinj : Function.Injective ((L : E →ₗ[ℝ] W).domRestrict C) :=
+    LinearMap.injective_domRestrict_iff.2 hC.symm.disjoint
   have : FiniteDimensional ℝ C := Module.Finite.of_injective _ hinj
   have hC_le := LinearMap.finrank_le_finrank_of_injective hinj
   -- A basis of `E` made of a basis of `K` and a basis of `C`.
@@ -254,11 +252,11 @@ theorem pairedWedge_compContinuousLinearMap_eq_zero {W : Type*} [AddCommGroup W]
   rw [pairedWedge_apply]
   refine smul_eq_zero_of_right _ (Finset.sum_eq_zero fun σ _ ↦ ?_)
   by_cases h : ∃ j k, v (σ (Fin.natAdd p j)) = Sum.inl k
-  · -- `γ ∘ L` receives a vector of the kernel.
+  · -- `ψ` receives a vector of the kernel.
     obtain ⟨j, k, hk⟩ := h
-    rw [compContinuousLinearMap_apply, γ.map_coord_zero j (by simp [hk, hbl])]
+    rw [hψ _ j (by simp [hk, hbl])]
     simp
-  · -- Otherwise `γ ∘ L` receives `q` distinct vectors of the basis of `C`, so `δ` receives
+  · -- Otherwise `ψ` receives `q` distinct vectors of the basis of `C`, so `δ` receives
     -- only vectors of `K`.
     simp only [not_exists] at h
     have hr (i) (hi : ∀ k, v (σ i) ≠ Sum.inl k) : ∃ c, v (σ i) = Sum.inr c := by

@@ -68,11 +68,11 @@ pullbacks are reached through `TauCeti.SmoothForm.coe_mpullback`.
   wedge `φ ∧ ψ` of a two-form `φ` semibasic for `f` at `x` with any one-form `ψ` vanishes there
   on the same triples, the case `K = ker (mfderiv f x)` of
   `ContinuousAlternatingMap.pairedWedge_apply_eq_zero_of_mem_of_degree_two`.
-* `TauCeti.RoughForm.wedge_mpullback_apply_eq_of_forall_apply_eq`: when the model space of `B`
-  has dimension at most `q`, the wedge `η ∧ f^* γ` of a `p`-form with the pull-back of a
-  `q`-form on `B` depends at `x` only on the values of `η x` on tuples from the kernel of the
-  differential of `f` at `x`; the linear step is
-  `ContinuousAlternatingMap.pairedWedge_compContinuousLinearMap_eq_zero`.
+* `TauCeti.RoughForm.IsSemibasicAt.wedge_apply_eq_of_forall_apply_eq_of_finrank_le`: when the
+  model space of `B` has dimension at most `q`, the wedge `η ∧ ψ` of a `p`-form with a `q`-form
+  semibasic for `f` at `x`, such as a pull-back along `f`, depends at `x` only on the values of
+  `η x` on tuples from the kernel of the differential of `f` at `x`; the linear step is
+  `ContinuousAlternatingMap.pairedWedge_eq_zero_of_finrank_le`.
 * `TauCeti.RoughForm.isSemibasicAt_mextDeriv_ofFunction_comp`: the differential of `g ∘ f`, a
   function on `B` pulled back along `f`, is semibasic for `f`, a case of
   `TauCeti.RoughForm.isSemibasicAt_mpullback` (in `Pullback/Descent.lean`); and
@@ -408,25 +408,22 @@ theorem IsSemibasicAt.wedge_apply_eq_zero_of_degree_two {φ : RoughForm I M ℝ 
   exact ContinuousAlternatingMap.pairedWedge_apply_eq_zero_of_mem_of_degree_two _ _
     (K := (mfderiv I IB f x).ker) _ (fun z i hz ↦ hφ.apply_eq_zero z i hz) h₁ h₂ v
 
-/-- **The wedge with a pulled-back form of top degree sees only vertical values.** Let the
-model space `EB` of `B` have dimension at most `q`, and let `γ` be a `q`-form on `B`. If two
-`p`-forms `η₁` and `η₂` take the same values at `x` on all tuples of vectors of the kernel of the
-differential of `f` at `x`, then `η₁ ∧ f^* γ` and `η₂ ∧ f^* γ` agree at `x`. -/
-theorem wedge_mpullback_apply_eq_of_forall_apply_eq [FiniteDimensional ℝ EB] {p q : ℕ}
-    (hq : Module.finrank ℝ EB ≤ q) {η₁ η₂ : RoughForm I M ℝ p} {x : M}
+/-- **The wedge with a semibasic form of top degree sees only vertical values.** Let the model
+space `EB` of `B` have dimension at most `q`, and let `ψ` be a `q`-form semibasic for `f` at `x`.
+If two `p`-forms `η₁` and `η₂` take the same values at `x` on all tuples of vectors of the kernel
+of the differential of `f` at `x`, then `η₁ ∧ ψ` and `η₂ ∧ ψ` agree at `x`. -/
+theorem IsSemibasicAt.wedge_apply_eq_of_forall_apply_eq_of_finrank_le [FiniteDimensional ℝ EB]
+    {p q : ℕ} (hq : Module.finrank ℝ EB ≤ q) {η₁ η₂ : RoughForm I M ℝ p}
+    {ψ : RoughForm I M ℝ q} {x : M} (hψ : IsSemibasicAt IB f ψ x)
     (h : ∀ v : Fin p → TangentSpace I x, (∀ i, mfderiv I IB f x (v i) = 0) →
-      η₁ x v = η₂ x v)
-    (γ : RoughForm IB B ℝ q) :
-    η₁.wedge (mpullback I IB f γ) x = η₂.wedge (mpullback I IB f γ) x := by
-  have hγ : mpullback I IB f γ x = (γ (f x)).compContinuousLinearMap (mfderiv I IB f x) := by
-    ext v
-    simp [Function.comp_def]
+      η₁ x v = η₂ x v) :
+    η₁.wedge ψ x = η₂.wedge ψ x := by
   have : FiniteDimensional ℝ (TangentSpace IB (f x)) := inferInstanceAs (FiniteDimensional ℝ EB)
   rw [← sub_add_cancel η₁ η₂, wedge_add_left, Pi.add_apply, add_eq_right, wedge_def,
-    wedgeWith_apply', hγ]
-  exact ContinuousAlternatingMap.pairedWedge_compContinuousLinearMap_eq_zero
-    hq _ _ _
-    (fun v hv ↦ by rw [Pi.sub_apply, ContinuousAlternatingMap.sub_apply, h v hv, sub_self]) _
+    wedgeWith_apply']
+  exact ContinuousAlternatingMap.pairedWedge_eq_zero_of_finrank_le hq _ _ _
+    (fun v hv ↦ by rw [Pi.sub_apply, ContinuousAlternatingMap.sub_apply, h v hv, sub_self])
+    hψ.apply_eq_zero
 
 end Wedge
 
