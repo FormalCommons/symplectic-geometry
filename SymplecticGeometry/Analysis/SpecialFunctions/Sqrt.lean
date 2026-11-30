@@ -21,6 +21,9 @@ import TauCeti.Analysis.Real.Sqrt
 * `deriv_sqrt'`: the `deriv` of `y ↦ √(f y)` at `x` is `deriv f x / (2 √(f x))` for every
   `f : ℝ → ℝ` and every `x`, which is Mathlib's `deriv_sqrt` without its hypotheses
   `DifferentiableAt ℝ f x` and `f x ≠ 0`.
+* `continuousOn_Ici_of_sq_eq_comp_sq`: a function `f ≥ 0` on `[0, ∞)`, continuous on
+  `(0, ∞)`, with `f R ^ 2 = T (R ^ 2)` for small `R ≥ 0` and `T` continuous at `0`, is
+  continuous on `[0, ∞)`, since near `0` it is `√(T (R ^ 2))`.
 * `Real.hasDerivAt_sqrt_mul_sq_add`: the map `r ↦ √(a r² + c)` has derivative
   `a r / √(a r² + c)` at each `r` with `a r² + c ≠ 0`, and `Real.deriv_sqrt_mul_sq_add`: its
   `deriv` is `a r / √(a r² + c)` at every `r`. `Real.hasDerivAt_sqrt_sub` and
@@ -75,6 +78,27 @@ theorem deriv_sqrt' (f : ℝ → ℝ) (x : ℝ) :
   · exact deriv_sqrt hf h.ne'
   rw [deriv_zero_of_not_differentiableAt (mt (differentiableAt_sqrt_iff h).1 hf),
     deriv_zero_of_not_differentiableAt hf, zero_div]
+
+open Filter Topology Set in
+/-- A function `f` that is nonnegative on `[0, ∞)` and continuous on `(0, ∞)`, with
+`f R ^ 2 = T (R ^ 2)` for `0 ≤ R` and `R ^ 2 < σ`, where `0 < σ` and `T` is continuous at `0`,
+is continuous on `[0, ∞)`: near `0` it is `R ↦ √(T (R ^ 2))`. -/
+theorem continuousOn_Ici_of_sq_eq_comp_sq {f T : ℝ → ℝ} {σ : ℝ} (hσ : 0 < σ)
+    (hf : ContinuousOn f (Ioi 0)) (hT : ContinuousAt T 0)
+    (hfT : ∀ R, 0 ≤ R → R ^ 2 < σ → f R ^ 2 = T (R ^ 2)) (hf₀ : ∀ R, 0 ≤ R → 0 ≤ f R) :
+    ContinuousOn f (Ici 0) := by
+  intro R hR
+  rcases (mem_Ici.1 hR).eq_or_lt with rfl | hR
+  · have hT' : ContinuousAt (fun R ↦ √(T (R ^ 2))) 0 :=
+      (hT.comp_of_eq (continuous_pow 2).continuousAt (by simp)).sqrt
+    have hev : ∀ᶠ R in 𝓝[Ici 0] (0 : ℝ), f R = √(T (R ^ 2)) := by
+      have h2 : ∀ᶠ R in 𝓝 (0 : ℝ), R ^ 2 < σ :=
+        (continuous_pow 2).continuousAt.eventually (gt_mem_nhds (by simpa using hσ))
+      filter_upwards [self_mem_nhdsWithin, nhdsWithin_le_nhds h2] with R hR hR₂
+      rw [← hfT R hR hR₂, Real.sqrt_sq (hf₀ R hR)]
+    refine hT'.continuousWithinAt.congr_of_eventuallyEq hev ?_
+    rw [← hfT 0 le_rfl (by simpa using hσ), Real.sqrt_sq (hf₀ 0 le_rfl)]
+  · exact (hf.continuousAt (Ioi_mem_nhds hR)).continuousWithinAt
 
 namespace Real
 

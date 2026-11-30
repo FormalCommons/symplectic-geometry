@@ -23,6 +23,9 @@ Tau Ceti's `TauCeti.inner_complexToRealEuclidean` and `Matrix.re_star_dotProduct
   (`SymplecticGeometry.finrank_euclideanSpace_sum_self_eq_finrank_euclideanSpace_complex`);
 * `TauCeti.norm_complexToRealEuclidean`: so the norm of `complexToRealEuclidean ι u` is the
   Hermitian norm of `u`, read in `EuclideanSpace ℂ ι`;
+* `TauCeti.norm_complexToRealEuclidean_single`: in particular `Pi.single i a` goes to a vector
+  of norm `‖a‖`, and the vectors `complexToRealEuclideanIsometry ι (EuclideanSpace.single i 1)`
+  have norm one (`TauCeti.norm_complexToRealEuclideanIsometry_single_one`);
 * `TauCeti.complexToRealEuclideanCoord ι j`: the `j`-th complex coordinate of
   `(complexToRealEuclidean ι).symm x`, as a real continuous linear map, of operator norm at most
   `1` (`TauCeti.norm_complexToRealEuclideanCoord_le`), since each coordinate has norm at most
@@ -99,6 +102,18 @@ theorem norm_complexToRealEuclidean (u : ι → ℂ) :
     ‖complexToRealEuclidean ι u‖ = ‖(EuclideanSpace.equiv ι ℂ).symm u‖ := by
   rw [← (complexToRealEuclideanIsometry ι).norm_map ((EuclideanSpace.equiv ι ℂ).symm u),
     complexToRealEuclideanIsometry_apply]
+  simp
+
+/-- The real coordinates of the complex vector `Pi.single i a` have norm `‖a‖`. -/
+@[simp]
+theorem norm_complexToRealEuclidean_single [DecidableEq ι] (i : ι) (a : ℂ) :
+    ‖complexToRealEuclidean ι (Pi.single i a)‖ = ‖a‖ := by
+  rw [← PiLp.ofLp_single, ← complexToRealEuclideanIsometry_apply,
+    LinearIsometryEquiv.norm_map, PiLp.norm_single]
+
+/-- The vectors `complexToRealEuclideanIsometry ι (EuclideanSpace.single i 1)` have norm one. -/
+theorem norm_complexToRealEuclideanIsometry_single_one [DecidableEq ι] (i : ι) :
+    ‖complexToRealEuclideanIsometry ι (EuclideanSpace.single i (1 : ℂ))‖ = 1 := by
   simp
 
 /-- The `j`-th complex coordinate of `(complexToRealEuclidean ι).symm x` has norm at most `‖x‖`. -/
