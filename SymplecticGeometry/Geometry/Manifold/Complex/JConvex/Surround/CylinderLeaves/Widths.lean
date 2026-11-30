@@ -18,7 +18,7 @@ import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.CylinderLea
 /-!
 # The widths, radii and profiles of the cylinder leaves
 
-A step of `exists_shapeFoliation_cylinder` (`Surround/ModelHandle.lean`). Once the family of
+A step of `exists_shapeFoliation_cylinder` (`Surround/ModelHandle/Basic.lean`). Once the family of
 leaves, its smoothing and the constants `δ`, `r₀`, `u₀ = -64 δ²`, `u₃`, `u₃'`, `u₂` and `M₀` are
 chosen, the cylinder leaves near `u₀` and past `u₀ + η` need a few more constants
 and functions of one real variable. This file chooses them all at once, with the inequalities

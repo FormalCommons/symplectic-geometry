@@ -24,7 +24,9 @@ defines the complex line bundle `SymplecticGeometry.PowerBundle P k`, Tau Ceti's
 `TauCeti.AssociatedBundle Circle P (PowerModel k)`. Its point `[p, z]` satisfies
 `[p · g, z] = [p, g ^ k z]` (`SymplecticGeometry.PowerBundle.mk_op_smul`). A point `p` of a fibre
 of `P` gives the unitary frame `[p, 1]` of the fibre of `PowerBundle P k`, and the coordinate in
-that frame is the linear isometry `SymplecticGeometry.PowerBundle.frameEquiv p` onto `ℂ`.
+that frame is the linear isometry `SymplecticGeometry.PowerBundle.frameEquiv p` onto `ℂ`. The
+coordinates of a pair of vectors in that frame are the real linear isometry
+`SymplecticGeometry.PowerBundle.pairFrameEquiv p` onto `ℂ × ℂ`, both with the max norm.
 
 When `P` is the bundle of unitary frames of a Hermitian line bundle `L` (the principal
 `Circle`-bundle of `Geometry/Manifold/VectorBundle/Hermitian/CircleBundle.lean`), `PowerBundle P k`
@@ -337,6 +339,25 @@ the model fibre `PowerModel k`. -/
 theorem frameEquiv_symm_apply {b : B} (p : P b) (w : ℂ) :
     (frameEquiv (k := k) p).symm w = AssociatedBundle.mk Circle p (PowerModel.toComplex.symm w) :=
   (frameEquiv p).injective <| by simp
+
+/-- The coordinates of a pair of vectors of the fibre of `PowerBundle P k` at `b` in the unitary
+frame `[p, 1]`: the real linear isometry onto `ℂ × ℂ`, both with the norm of the larger
+component, that applies `SymplecticGeometry.PowerBundle.frameEquiv p` to each component. -/
+def pairFrameEquiv {b : B} (p : P b) :
+    PowerBundle P k b × PowerBundle P k b ≃ₗᵢ[ℝ] ℂ × ℂ where
+  toLinearEquiv := ((frameEquiv p).toLinearEquiv.restrictScalars ℝ).prodCongr
+    ((frameEquiv p).toLinearEquiv.restrictScalars ℝ)
+  norm_map' w := by simp [Prod.norm_def]
+
+@[simp]
+theorem pairFrameEquiv_apply {b : B} (p : P b) (w : PowerBundle P k b × PowerBundle P k b) :
+    pairFrameEquiv p w = (frameEquiv p w.1, frameEquiv p w.2) :=
+  (rfl)
+
+@[simp]
+theorem pairFrameEquiv_symm_apply {b : B} (p : P b) (w : ℂ × ℂ) :
+    (pairFrameEquiv (k := k) p).symm w = ((frameEquiv p).symm w.1, (frameEquiv p).symm w.2) :=
+  (rfl)
 
 /-- Every point `[p, x]` of a fibre of `PowerBundle P k` is a multiple of `[p₀, 1]`, for any point
 `p₀` of the same fibre of `P`: the factor is `g ^ k * x`, where `g` is the division of `p`

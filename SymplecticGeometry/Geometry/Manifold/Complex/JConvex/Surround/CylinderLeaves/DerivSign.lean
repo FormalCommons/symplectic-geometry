@@ -15,7 +15,7 @@ import TauCeti.Analysis.Calculus.ContDiff.Prod
 /-!
 # The signs of the partial derivatives of the cylinder leaves past `u₀ + η`
 
-A step of `exists_shapeFoliation_cylinder` (`Surround/ModelHandle.lean`), for the leaves
+A step of `exists_shapeFoliation_cylinder` (`Surround/ModelHandle/Basic.lean`), for the leaves
 `u₀ + η < u < u₂`. There the leaf is `ρ u R = smoothedMin w (max δ (ψ̂ u R)) (q u R)`, with
 `ψ̂ u = leafOverR ψ δ rₐ u₃' u` (`CylinderLeaves/OverR.lean`) and the curve
 `q = cylinderCurve w_Q c V Q P_u` (`CylinderLeaves/Curve.lean`) of the profile

@@ -17,8 +17,8 @@ import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.CylinderLea
 /-!
 # The family, its smoothing and their constants
 
-A step of `exists_shapeFoliation_cylinder` (`Surround/ModelHandle.lean`), which the book does not
-have. For `γ > 0` and every small `δ > 0` it chooses, in the order in which they depend on each
+A step of `exists_shapeFoliation_cylinder` (`Surround/ModelHandle/Basic.lean`), which the book does
+not have. For `γ > 0` and every small `δ > 0` it chooses, in the order in which they depend on each
 other, the family `χ` of `exists_convexShapeFamily_surround` (with the constant `N = 100` of its
 slope clause), the leaf `u₃` at which the smoothing starts, the leaf `u_B` of
 `exists_gluedLeafFamily_apply_eq_forall_lt`, the leaf `u₁` of `exists_forall_add_lt_apply`, the

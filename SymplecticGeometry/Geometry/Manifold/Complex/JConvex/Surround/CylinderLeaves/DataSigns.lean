@@ -23,7 +23,7 @@ import SymplecticGeometry.Order.Interval.Set.Piecewise
 /-!
 # The signs of the derivatives of the cylinder leaves past `u₀ + η`, from the data
 
-A step of `exists_shapeFoliation_cylinder` (`Surround/ModelHandle.lean`). Write `u₀ = -64 δ²`,
+A step of `exists_shapeFoliation_cylinder` (`Surround/ModelHandle/Basic.lean`). Write `u₀ = -64 δ²`,
 `rₐ = 5 δ / 4`, and let `χ`, `ψ`, `u₃'`, `u₄`, `u₂`, `η`, `w`, `w_Q`, `w_R`, `u_T`, `Q`, `P`,
 `S`, `R₀`, `c`, `V` and `a` be data with the clauses of `eventually_exists_cylinderLeafData`
 (`CylinderLeaves/Data.lean`). For the bend radius `R_p u`, which is `R₀ u` for

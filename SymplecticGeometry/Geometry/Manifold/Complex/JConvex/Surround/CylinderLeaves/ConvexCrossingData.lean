@@ -17,7 +17,7 @@ import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.CylinderLea
 /-!
 # The cylinder leaves `u ≥ u_T` are convex shapes over `R`, from the data
 
-A step of `exists_shapeFoliation_cylinder` (`Surround/ModelHandle.lean`). Write `u₀ = -64 δ²`,
+A step of `exists_shapeFoliation_cylinder` (`Surround/ModelHandle/Basic.lean`). Write `u₀ = -64 δ²`,
 `rₐ = 5 δ / 4`, and let the data satisfy the clauses of `eventually_exists_cylinderLeafData`
 (`CylinderLeaves/Data.lean`). With the bend radii `R_p u = smoothedMax w_R (R₀ u) (ψ u rₐ - a)`
 and `R_s u = smoothedMax w_R C_L (R_p u + a + 6 δ / 5)`, the profile

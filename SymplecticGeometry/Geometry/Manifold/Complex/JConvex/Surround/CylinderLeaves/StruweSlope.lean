@@ -12,8 +12,8 @@ import SymplecticGeometry.Analysis.SpecialFunctions.Log.Bounds
 /-!
 # The slope of the leaves near the cylinder up to `3 δ`
 
-A step of `exists_shapeFoliation_cylinder` (`Surround/ModelHandle.lean`). The leaves of a family
-`χ` as given by `exists_convexShapeFamily_surround` have at least the Struwe slope
+A step of `exists_shapeFoliation_cylinder` (`Surround/ModelHandle/Basic.lean`). The leaves of a
+family `χ` as given by `exists_convexShapeFamily_surround` have at least the Struwe slope
 `1 / √(log (r / δ))` on `(δ, 3 δ]`, which is at least `20 / 21` there
 (`Real.twenty_div_twenty_one_le_one_div_sqrt_log_div`). This bound survives, with small losses,
 the continuation of the top leaf past `u = 1` and the smoothing of

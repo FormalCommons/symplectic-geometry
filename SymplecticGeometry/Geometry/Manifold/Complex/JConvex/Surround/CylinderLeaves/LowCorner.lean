@@ -11,8 +11,8 @@ import TauCeti.Topology.Order.IntermediateValue
 /-!
 # The leaves with a low corner, and their slope over `R`
 
-A step of `exists_shapeFoliation_cylinder` (`Surround/ModelHandle.lean`). Let `χ` be a family as
-given by `exists_convexShapeFamily_surround` for a constant `N`, with its radius `r₀`, and
+A step of `exists_shapeFoliation_cylinder` (`Surround/ModelHandle/Basic.lean`). Let `χ` be a family
+as given by `exists_convexShapeFamily_surround` for a constant `N`, with its radius `r₀`, and
 `χ̃ = gluedLeafFamily χ`. The slope clause of that theorem gives `2 / 3 ≤ ∂χ/∂r` on `(δ, ∞)` for
 the leaves whose corner `χ ℓ δ` lies below `N * (r₀ + δ)`. This file finds the first leaf `u_B`
 past a leaf `u₃` at which `χ̃ · rₐ` reaches `N * (r₀ + δ)`, so that every leaf `u ∈ [u₃, u_B]`
