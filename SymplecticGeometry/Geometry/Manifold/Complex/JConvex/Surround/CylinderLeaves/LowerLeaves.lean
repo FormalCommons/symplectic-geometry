@@ -144,17 +144,18 @@ theorem cylinderCurve_cylinderProfile_eq_add (hR_p : R_p u = R_q) (hR_s : R_s u 
     cylinderCurve w_Q c V Q (fun u R ↦ P (R - R_p u) + S (R - R_s u)) u R = c u + Q R := by
   have hR_q₀ : 0 < R_q := by linarith
   have hQ' (x : ℝ) (hx : R_q + a ≤ x) :
-      deriv Q x ≤ deriv (fun R ↦ P (R - R_q) + S (R - R_s u)) x :=
+      deriv Q x ≤ deriv (cylinderProfile P S R_p R_s u) x :=
     deriv_le_deriv_cylinderProfile (C_L := 6 * R_q) hPd hSd hP' (fun y ↦ (hS' y).1) hS'' hQm
-      (by rw [hQ'₁ ⟨by linarith, le_rfl⟩]; norm_num) hQ'₂ (by linarith) hx
+      (by rw [hQ'₁ ⟨by linarith, le_rfl⟩]; norm_num) hQ'₂ (by linarith) (by rwa [hR_p])
   -- `a ^ 2 / (4 R_q) ≤ δ / 160`, as `a ≤ δ` and `40 δ ≤ R_q`.
   have haε : a ^ 2 / (4 * R_q) ≤ δ / 160 := by
     rw [div_le_div_iff₀ (by positivity) (by norm_num)]
     nlinarith [mul_le_mul haδ haδ ha hδ.le]
-  have hle := sub_le_cylinderProfile (R_s := R_s u) hPd hSd hQd hP₀ hS₀ hR_q₀ haε hQ₀
+  have hle := sub_le_cylinderProfile hPd hSd hQd hP₀ hS₀ hR_q₀ haε hQ₀
     (fun x hx ↦ hQq x (by linarith [hx.2])) hQ' R
+  simp only [cylinderProfile_def] at hle
   refine cylinderCurve_eq_add_left hw_Q c (by rw [hV]; linarith) ?_
-  rw [hR_p, hV]
+  rw [hV]
   linarith
 
 /-! ### The clauses of the leaves -/
