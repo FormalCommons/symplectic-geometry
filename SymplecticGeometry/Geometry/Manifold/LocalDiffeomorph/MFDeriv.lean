@@ -73,6 +73,9 @@ Tau Ceti's `PartialDiffeomorph.inner_fderiv_comp_symm`, with `B` in place of the
 * `OpenPartialHomeomorph.fderiv_comp_symm_apply_of_mem_maximalAtlas`: its corollary for a chart
   `e` of the `C^n` maximal atlas, `n ≠ 0`, and any `f` into a normed space: the derivative of
   `f ∘ e.symm` is the differential of `f` composed with that of `e.symm`.
+* `OpenPartialHomeomorph.mvfderiv_apply_mfderiv_symm_apply_of_mem_maximalAtlas`: for a chart `e`
+  of the `C^1` maximal atlas of a manifold modelled on `E` and `z` in its target,
+  `de_{e⁻¹ z} ∘ d(e⁻¹)_z` is the identity, with `de` read as a map into `E`.
 * `PartialDiffeomorph.mvfderiv_apply_eq_fderiv_comp_symm`: for a partial diffeomorphism `Φ` into a
   normed space and any `f` into a normed space, `df_x v` is the derivative of `f ∘ Φ.symm` at
   `Φ x` on `dΦ_x v`.
@@ -266,6 +269,16 @@ theorem _root_.OpenPartialHomeomorph.fderiv_comp_symm_apply_of_mem_maximalAtlas
       mvfderiv 𝓘(𝕜, E) f (e.symm z) (mfderiv 𝓘(𝕜, E) 𝓘(𝕜, E) e.symm z u) := by
   have h := (e.toPartialDiffeomorph he).fderiv_comp_symm_apply hn f (by simpa using hz) u
   rwa [e.coe_toPartialDiffeomorph_symm] at h
+
+/-- For a chart `e` of the `C^1` maximal atlas of a manifold modelled on `E` and a point `z` of its
+target, the differential of `e` at `e.symm z`, as a map into `E`, undoes the differential of
+`e.symm` at `z`. -/
+theorem _root_.OpenPartialHomeomorph.mvfderiv_apply_mfderiv_symm_apply_of_mem_maximalAtlas
+    {e : OpenPartialHomeomorph M' E} (he : e ∈ IsManifold.maximalAtlas 𝓘(𝕜, E) 1 M') {z : E}
+    (hz : z ∈ e.target) (u : E) :
+    mvfderiv 𝓘(𝕜, E) e (e.symm z) (mfderiv 𝓘(𝕜, E) 𝓘(𝕜, E) e.symm z u) = u := by
+  rw [mvfderiv_apply_eq_mfderiv_apply]
+  exact e.mfderiv_apply_mfderiv_symm_apply_of_mem_maximalAtlas he hz u
 
 end ChartComp
 
