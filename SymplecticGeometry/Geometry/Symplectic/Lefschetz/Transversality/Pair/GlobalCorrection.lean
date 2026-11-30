@@ -7,7 +7,6 @@ module
 
 public import SymplecticGeometry.Geometry.Symplectic.Lefschetz.Transversality.Pair.Basic
 public import SymplecticGeometry.Geometry.Symplectic.Lefschetz.Transversality.Pair.LocalCorrection
-import SymplecticGeometry.Analysis.InnerProductSpace.PiL2
 import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.ChartChange
 import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.GlobalTransversality
 
@@ -125,11 +124,6 @@ theorem exists_correction_pair_of_separated [FiniteDimensional ℝ E] [T2Space M
     D.eventually_contDiffAt_reading_and_dbarReading_affinePeakSection hρ₀,
     D.eventually_contDiffAt_reading_and_dbarReading_sum_affinePeakSection hρ₀]
     with k hloc hsum htail hk hk0 hdist hhyp hsm₁ hsm T R hR hT hsep s hs₁ hs₂ hsB₁ hsB₂
-  -- The coefficients of the two components.
-  set c₀ : EuclideanSpace ℂ (Fin 2 × Option ι) → EuclideanSpace ℂ (Option ι) :=
-    fun w ↦ WithLp.toLp 2 fun j ↦ w (0, j)
-  set c₁ : EuclideanSpace ℂ (Fin 2 × Option ι) → EuclideanSpace ℂ (Option ι) :=
-    fun w ↦ WithLp.toLp 2 fun j ↦ w (1, j)
   -- Smoothness of sections whose reading at the centre is `C²`, as maps into the total space.
   have hmd {u : Π y, PowerBundle P k y} {y : M} (hu : ContDiffAt ℝ 2 (D.reading k y u) 0) :
       MDifferentiableAt I (I.prod 𝓘(ℝ, PowerModel k))
@@ -157,11 +151,9 @@ theorem exists_correction_pair_of_separated [FiniteDimensional ℝ E] [T2Space M
       linarith [(abs_le.1 h).1])
     (fun y ↦ ⟨(hs₁ y).1, (hs₂ y).1⟩)
     (fun x w _ y _ ↦ ⟨by
-      rw [show (fun y ↦ ((s - D.affinePeakSectionPair k x w) y).1) = (fun y ↦ (s y).1) -
-        D.affinePeakSection k x (c₀ w) by funext y; simp [c₀], reading_sub]
+      rw [fst_sub_affinePeakSectionPair, reading_sub]
       exact (hs₁ y).1.sub ((hsm₁ x y _).1.of_le (by simp)), by
-      rw [show (fun y ↦ ((s - D.affinePeakSectionPair k x w) y).2) = (fun y ↦ (s y).2) -
-        D.affinePeakSection k x (c₁ w) by funext y; simp [c₁], reading_sub]
+      rw [snd_sub_affinePeakSectionPair, reading_sub]
       exact (hs₂ y).1.sub ((hsm₁ x y _).1.of_le (by simp))⟩)
     (fun U _ w _ y ↦ ⟨by rw [fst_sum_affinePeakSectionPair]; exact (hsm U _ y).1.of_le (by simp),
       by rw [snd_sum_affinePeakSectionPair]; exact (hsm U _ y).1.of_le (by simp)⟩)
@@ -174,17 +166,17 @@ theorem exists_correction_pair_of_separated [FiniteDimensional ℝ E] [T2Space M
         mem_ball_zero_iff.2 ((mem_closedBall_zero_iff.1 hz).trans_lt (by norm_num))
       rw [fst_sum_affinePeakSectionPair, snd_sum_affinePeakSectionPair]
       exact max_le
-        (htail T R hR hT hsep x hx _ (hdist x z hz1) δ (c₀ ∘ w) hδ.le fun x' _ ↦
-          (EuclideanSpace.norm_toLp_apply_mk_le (w x') 0).trans (hw x'))
-        (htail T R hR hT hsep x hx _ (hdist x z hz1) δ (c₁ ∘ w) hδ.le fun x' _ ↦
-          (EuclideanSpace.norm_toLp_apply_mk_le (w x') 1).trans (hw x')))
+        (htail T R hR hT hsep x hx _ (hdist x z hz1) δ (EuclideanSpace.row ℂ 0 ∘ w) hδ.le fun x' _ ↦
+          (EuclideanSpace.norm_row_apply_le ℂ 0 (w x')).trans (hw x'))
+        (htail T R hR hT hsep x hx _ (hdist x z hz1) δ (EuclideanSpace.row ℂ 1 ∘ w) hδ.le fun x' _ ↦
+          (EuclideanSpace.norm_row_apply_le ℂ 1 (w x')).trans (hw x')))
     (fun w hw y ↦ by
       rw [fst_sum_affinePeakSectionPair, snd_sum_affinePeakSectionPair]
       exact max_le
-        (hsum y T (hT y) δ (c₀ ∘ w) hδ.le fun x _ ↦
-          (EuclideanSpace.norm_toLp_apply_mk_le (w x) 0).trans (hw x)).1
-        (hsum y T (hT y) δ (c₁ ∘ w) hδ.le fun x _ ↦
-          (EuclideanSpace.norm_toLp_apply_mk_le (w x) 1).trans (hw x)).1)
+        (hsum y T (hT y) δ (EuclideanSpace.row ℂ 0 ∘ w) hδ.le fun x _ ↦
+          (EuclideanSpace.norm_row_apply_le ℂ 0 (w x)).trans (hw x)).1
+        (hsum y T (hT y) δ (EuclideanSpace.row ℂ 1 ∘ w) hδ.le fun x _ ↦
+          (EuclideanSpace.norm_row_apply_le ℂ 1 (w x)).trans (hw x)).1)
   exact ⟨w, fun x _ ↦ hw x, fun x hx z hz ↦ by
     simpa using hnear x hx _ (Set.mem_image_of_mem _ hz),
     fun y ↦ by simpa using hall y⟩
