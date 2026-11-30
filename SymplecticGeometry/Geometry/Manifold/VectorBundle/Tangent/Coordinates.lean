@@ -203,7 +203,7 @@ theorem continuousAt_inTangentCoordinates_of_continuous [CompleteSpace 𝕜] {G 
     (hϕ : Continuous fun q : X × G ↦ (⟨g q.1, ϕ q.1 q.2⟩ : TangentBundle I M)) (x₀ : X) :
     ContinuousAt (inTangentCoordinates 𝓘(𝕜, G) I f g ϕ x₀) x₀ := by
   have hg : Continuous g :=
-    (FiberBundle.continuous_proj E _).comp (hϕ.comp (Continuous.prodMk_left 0))
+    (FiberBundle.continuous_proj E _).comp (hϕ.curry_left (y := 0))
   let e := trivializationAt E (TangentSpace I) (g x₀)
   have hΩ : g ⁻¹' e.baseSet ∈ 𝓝 x₀ :=
     hg.continuousAt.preimage_mem_nhds

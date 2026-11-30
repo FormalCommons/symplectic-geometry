@@ -7,6 +7,8 @@ module
 
 public import TauCeti.Geometry.Manifold.VectorBundle.ComplementarySubbundle
 public import Mathlib.LinearAlgebra.BilinearForm.Orthogonal
+public import Mathlib.Analysis.InnerProductSpace.Orthogonal
+public import Mathlib.Geometry.Manifold.VectorBundle.Riemannian
 import SymplecticGeometry.LinearAlgebra.BilinearForm.Orthogonal
 import TauCeti.Geometry.Manifold.ContMDiff.ContinuousLinearEquiv
 import TauCeti.Geometry.Manifold.VectorBundle.Bilinear.Section
@@ -50,6 +52,9 @@ the family is orthonormal for a Hermitian metric and the Gram operator is the id
   `TauCeti.HasLocalContMDiffSubbundleFrames.contMDiff_totalSpace_orthogonal_projectionOnto`: the
   projections onto `V` along `V^β` and onto `V^β` along `V` are `C^n` maps from the total space of
   `E` to those of the subbundles.
+* `Bundle.hasLocalContMDiffSubbundleFrames_orthogonal_span_singleton`: in a real `C^n` Riemannian
+  bundle, the orthogonal complements `(ℝ ∙ s x)ᗮ` of a nowhere-zero `C^n` section `s` have `C^n`
+  local frames. This is the case where `β` is the metric and `V` is spanned by `s`.
 
 ## References
 
@@ -263,5 +268,49 @@ theorem contMDiff_totalSpace_orthogonal_projectionOnto [FiniteDimensional 𝕜 F
     fun x ↦ (hc x).symm
 
 end TauCeti.HasLocalContMDiffSubbundleFrames
+
+namespace Bundle
+
+variable
+  {EB : Type*} [NormedAddCommGroup EB] [NormedSpace ℝ EB]
+  {HB : Type*} [TopologicalSpace HB] {IB : ModelWithCorners ℝ EB HB} {n : ℕ∞ω}
+  {B : Type*} [TopologicalSpace B] [ChartedSpace HB B]
+  {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
+  {E : B → Type*} [TopologicalSpace (TotalSpace F E)] [∀ x, NormedAddCommGroup (E x)]
+  [∀ x, InnerProductSpace ℝ (E x)] [FiberBundle F E] [VectorBundle ℝ F E]
+  [ContMDiffVectorBundle n F E IB] [IsContMDiffRiemannianBundle IB n F E]
+
+/-- **Smooth frames of the orthogonal complement of a nowhere-zero section.** In a real `C^n`
+Riemannian bundle `E` of rank `k + 1`, the orthogonal complements `(ℝ ∙ s x)ᗮ` of a nowhere-zero
+`C^n` section `s` have `C^n` local frames of size `k`, so they form a `C^n` subbundle of `E`
+(`TauCeti.HasLocalContMDiffSubbundleFrames.contMDiffVectorBundle`). -/
+theorem hasLocalContMDiffSubbundleFrames_orthogonal_span_singleton [FiniteDimensional ℝ F]
+    {k : ℕ} {s : ∀ x, E x} (hs : ContMDiff IB (IB.prod 𝓘(ℝ, F)) n fun x ↦ TotalSpace.mk' F x (s x))
+    (hne : ∀ x, s x ≠ 0) (hk : finrank ℝ F = k + 1) :
+    TauCeti.HasLocalContMDiffSubbundleFrames IB n F (Fin k) fun x ↦ (ℝ ∙ s x)ᗮ := by
+  obtain ⟨g, hg, hgi⟩ := IsContMDiffRiemannianBundle.exists_contMDiff (IB := IB) (n := n)
+    (F := F) (E := E)
+  -- `s` is a global frame of the lines it spans.
+  have hV : TauCeti.HasLocalContMDiffSubbundleFrames IB n F (Fin 1) fun x ↦ ℝ ∙ s x :=
+    TauCeti.hasLocalContMDiffSubbundleFrames_iff.mpr fun x ↦
+    ⟨univ, isOpen_univ, mem_univ x, fun _ ↦ s,
+      ⟨fun _ ↦ hs.continuous.continuousOn, fun _ ↦ linearIndependent_unique_iff.mpr (hne _),
+        fun _ ↦ by rw [range_const]⟩, fun _ ↦ hs.contMDiffOn⟩
+  -- The orthogonal of `ℝ ∙ s x` for the metric, as a bilinear form, is `(ℝ ∙ s x)ᗮ`.
+  have hβ (x : B) :
+      LinearMap.BilinForm.orthogonal (g x).toLinearMap₁₂ (ℝ ∙ s x) = (ℝ ∙ s x)ᗮ := by
+    ext w
+    simp only [LinearMap.BilinForm.mem_orthogonal_iff,
+      ContinuousLinearMap.toLinearMap₁₂_apply_apply_apply, ← hgi, Submodule.mem_span_singleton,
+      forall_exists_index, forall_apply_eq_imp_iff, real_inner_smul_left, mul_eq_zero,
+      Submodule.mem_orthogonal_singleton_iff_inner_right]
+    exact ⟨fun h ↦ (h 1).resolve_left one_ne_zero, fun h _ ↦ Or.inr h⟩
+  have h := hV.orthogonal_of_isCompl hg fun x ↦ by
+    rw [hβ]
+    exact Submodule.isCompl_orthogonal _
+  simp only [hβ, hk, Nat.add_sub_cancel] at h
+  exact h
+
+end Bundle
 
 end

@@ -119,8 +119,9 @@ theorem isConvexShapeOverRAt_smoothedMin_cylinderCurve_of_pos_of_mem_Icc
       linarith
     exact isConvexShapeOverRAt_smoothedMin_cylinderCurve_of_le_add hw_Q hw_Qw hwδ hPm hP0 hdP
       hdPa hPa hddP hS hV hc hcδ (by linarith) (by linarith)
-      (eventually_cylinderProfile_le_of_lt_div hr₀ ha₀ ha hw_R ⟨hR_p₁, hR_p₂⟩ hP hP0 hdP hdPa hS
-        hQ hQ0 hRs hRx)
+      (by simpa only [cylinderProfile_def] using
+        eventually_cylinderProfile_le_of_lt_div hr₀ ha₀ ha hw_R ⟨hR_p₁, hR_p₂⟩ hP hP0 hdP hdPa hS
+            hQ hQ0 hRs hRx)
       hq.continuous.continuousAt (Eventually.of_forall hgδ) ⟨hR, hRa⟩
   · exact isConvexShapeOverRAt_smoothedMin_cylinderCurve_of_add_lt_of_mem_Icc hw_Q hr₀ ha₀ ha
       hw_R ⟨hR_p₁, hR_p₂⟩ hP hP0 hdP hdPa hS hSd hS0 hQ hQ0 hRs hV hc hw (by linarith)
@@ -162,8 +163,9 @@ theorem isConvexShapeOverRAt_smoothedMin_cylinderCurve_of_pos_of_add_add_div_le 
   rcases le_or_gt R (R_p u + a) with hRa | hRa
   · exact isConvexShapeOverRAt_smoothedMin_cylinderCurve_of_le_add hw_Q hw_Qw hwδ hPm hP0 hdP
       hdPa hPa hddP hS hV hc hcδ (by linarith) (by linarith)
-      (eventually_cylinderProfile_le_of_lt_add_add_div hr₀ ha₀ ha hR_p hP hP0 hdP hdPa hS hQ hQ0
-        hRs (by linarith))
+      (by simpa only [cylinderProfile_def] using
+        eventually_cylinderProfile_le_of_lt_add_add_div (R := R) hr₀ ha₀ ha hR_p hP hP0 hdP hdPa hS
+            hQ hQ0 hRs (by linarith))
       hq.continuous.continuousAt (Eventually.of_forall hgδ) ⟨hR, hRa⟩
   · exact isConvexShapeOverRAt_smoothedMin_cylinderCurve_of_add_lt hw_Q hr₀ ha₀ ha hR_p hP hP0
       hdP hdPa hS hSd hS0 hS' hQ hQ0 hRs hV hc hPa' hw (by linarith) hwδ hR₃

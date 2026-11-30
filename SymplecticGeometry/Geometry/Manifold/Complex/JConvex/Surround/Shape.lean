@@ -419,6 +419,13 @@ theorem contDiff_shape {n : WithTop ℕ∞} :
     exact (contDiff_sum_coordCLM_re_sq (-I)).add contDiff_norm_sq_snd
   exact h1.prodMk h2
 
+open Filter Set Topology in
+/-- Near `p`, the shape coordinates tend to `shape p` within the closed quadrant. -/
+theorem tendsto_shape_nhdsWithin (p : EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m)) :
+    Tendsto shape (𝓝 p) (𝓝[Ici 0 ×ˢ Ici 0] shape p) :=
+  tendsto_nhdsWithin_iff.2 ⟨(contDiff_shape (n := 0)).continuous.tendsto p,
+    .of_forall fun x ↦ ⟨shape_fst_nonneg x, shape_snd_nonneg x⟩⟩
+
 /-- The Levi form of `s = |x|²` on `ℂᵏ × ℂᵐ` is `⟪v₁, w₁⟫ / 2`. -/
 theorem leviForm_shape_fst_apply (p v w : EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m)) :
     leviForm (fun q ↦ (shape q).1) p v w = ⟪v.1, w.1⟫_ℂ / 2 := by

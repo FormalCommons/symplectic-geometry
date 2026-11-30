@@ -124,15 +124,9 @@ theorem isConvexShapeOverRAt_smoothedMin_sqrt_sq_sub_div_eight_cylinderCurve
     · exact absurd (abs_le.1 h).2 (by linarith)
   -- Below `C_L`, the slopes of `Q` and `P` give the criterion and the width hypotheses.
   have hRs : R < R_s u := by linarith
-  have hSR : cylinderProfile P S R_p R_s u R = P (R - R_p u) := by
-    rw [cylinderProfile_def]
-    exact cylinderProfile_eq_of_le hS0 hRs.le
-  have hd₁ : deriv (cylinderProfile P S R_p R_s u) R = deriv P (R - R_p u) := by
-    rw [cylinderProfile_def]
-    exact deriv_cylinderProfile_of_lt hS0 hRs
-  have hd₂ : iteratedDeriv 2 (cylinderProfile P S R_p R_s u) R = deriv (deriv P) (R - R_p u) := by
-    rw [cylinderProfile_def]
-    exact iteratedDeriv_two_cylinderProfile_of_lt hS0 hRs
+  have hSR := cylinderProfile_eq_of_le (P := P) (R_p := R_p) hS0 hRs.le
+  have hd₁ := deriv_cylinderProfile_of_lt (P := P) (R_p := R_p) hS0 hRs
+  have hd₂ := iteratedDeriv_two_cylinderProfile_of_lt (P := P) (R_p := R_p) hS0 hRs
   have hdP₀ : 0 ≤ deriv P (R - R_p u) := hPm.deriv_nonneg
   have hdP₁ : deriv P (R - R_p u) ≤ 7 / 4 :=
     (hdP (le_max_left _ a)).trans_eq (hdPa (mem_Ici.2 (le_max_right _ a)))
