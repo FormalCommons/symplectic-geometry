@@ -12,7 +12,6 @@ public import TauCeti.Geometry.Symplectic.Manifold.AlmostComplex.Pullback
 public import TauCeti.Analysis.Matrix.Polar.SpecialLinear
 public import TauCeti.Geometry.Diffeomorphism.Topology
 public import TauCeti.Geometry.Manifold.Instances.OnePoint.PSLAction
-public import TauCeti.Geometry.Manifold.Instances.OnePoint.Rotation
 public import SymplecticGeometry.Geometry.Diffeomorphism.Sphere.ComplexStructure
 public import SymplecticGeometry.Geometry.Manifold.Algebra.SMul
 import Mathlib.Analysis.Complex.Polynomial.Basic
@@ -22,6 +21,7 @@ import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.Pullback
 import TauCeti.Geometry.Manifold.Complex.Analytic
 import TauCeti.Geometry.Diffeomorphism.LieGroup
 import TauCeti.Geometry.Manifold.Instances.OnePoint.DistinctTriples
+import TauCeti.Geometry.Manifold.Instances.OnePoint.Rotation
 import TauCeti.Topology.Homotopy.Homotopic.Rel
 
 /-!
