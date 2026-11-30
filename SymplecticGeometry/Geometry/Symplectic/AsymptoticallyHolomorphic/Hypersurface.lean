@@ -188,27 +188,23 @@ theorem IsUniformlyTransverse.eventually_zeroSet
           (isTransverse_of_norm_dbar_lt (g := hc.riemannianBundle)
             (PowerBundle.finrank_eq_one P k) (powerConnection α k)
             (fun x _ ↦ (hsm x).mdifferentiableAt (by simp)) hdom)
-          (by rw [finrank_real_eq_two_mul_finrank_complex (V := PowerModel k),
-            PowerModel.finrank_eq_one, hn, hE']; ring)
+          (by rw [PowerModel.finrank_real_eq_two, hn, hE']; ring)
         hc.tames.isNondegenerate.IsSymplecticSubmanifoldEmbedding 𝓘(ℝ, E')
           (SmoothEmbedding.ofTransverseSection (E := E') (by simp) hsm
             (isTransverse_of_norm_dbar_lt (g := hc.riemannianBundle)
               (PowerBundle.finrank_eq_one P k) (powerConnection α k)
               (fun x _ ↦ (hsm x).mdifferentiableAt (by simp)) hdom)
-            (by rw [finrank_real_eq_two_mul_finrank_complex (V := PowerModel k),
-              PowerModel.finrank_eq_one, hn, hE']; ring))) ∧
+            (by rw [PowerModel.finrank_real_eq_two, hn, hE']; ring))) ∧
         (letI := transverseZeroSetChartedSpace (E := E') (by simp) hsm
           (isTransverse_of_norm_dbar_lt (g := hc.riemannianBundle)
             (PowerBundle.finrank_eq_one P k) (powerConnection α k)
             (fun x _ ↦ (hsm x).mdifferentiableAt (by simp)) hdom)
-          (by rw [finrank_real_eq_two_mul_finrank_complex (V := PowerModel k),
-            PowerModel.finrank_eq_one, hn, hE']; ring)
+          (by rw [PowerModel.finrank_real_eq_two, hn, hE']; ring)
         haveI := isManifold_transverseZeroSet (E := E') (by simp) hsm
           (isTransverse_of_norm_dbar_lt (g := hc.riemannianBundle)
             (PowerBundle.finrank_eq_one P k) (powerConnection α k)
             (fun x _ ↦ (hsm x).mdifferentiableAt (by simp)) hdom)
-          (by rw [finrank_real_eq_two_mul_finrank_complex (V := PowerModel k),
-            PowerModel.finrank_eq_one, hn, hE']; ring)
+          (by rw [PowerModel.finrank_real_eq_two, hn, hE']; ring)
         haveI : CompactSpace ↥{x : M | s k x = 0} :=
           VectorBundle.compactSpace_setOfPred_eq_zero ℝ (b := _root_.id) hsm.continuous
         ((TopCat.of M).singularCap ℤ (ρ_ _).inv (ρ_ _).hom 2 (2 * j + 1 + 1) (2 * j + 3 + 1)
@@ -219,8 +215,7 @@ theorem IsUniformlyTransverse.eventually_zeroSet
             (by rw [hn]; ring)) =
           (((isSymplecticSubmanifoldEmbedding_zeroSet_of_norm_dbar_lt hc
               (PowerBundle.finrank_eq_one P k) (powerConnection α k) hsm hdom
-              (by rw [finrank_real_eq_two_mul_finrank_complex (V := PowerModel k),
-                PowerModel.finrank_eq_one, hn, hE']; ring)
+              (by rw [PowerModel.finrank_real_eq_two, hn, hE']; ring)
               ).isNondegenerate_mpullback.volumeOrientation hE').toHomologicalOrientation
               (n := 2 * j + 1) (by omega)).mapFundamentalClass
             (by omega) ⟨Subtype.val, continuous_subtypeVal⟩) := by
@@ -231,8 +226,7 @@ theorem IsUniformlyTransverse.eventually_zeroSet
   have : IsContinuousRiemannianBundle E (fun x : M ↦ TangentSpace I x) :=
     IsContMDiffRiemannianBundle.toIsContinuousRiemannianBundle (IB := I) (n := ∞)
   have hE (k : ℤ) : finrank ℝ E' + finrank ℝ (PowerModel k) = finrank ℝ E := by
-    rw [finrank_real_eq_two_mul_finrank_complex (V := PowerModel k), PowerModel.finrank_eq_one, hn,
-      hE']
+    rw [PowerModel.finrank_real_eq_two, hn, hE']
     ring
   filter_upwards [RescaledUnitaryCharts.IsAsymptoticallyHolomorphic.eventually_contMDiff D hρ₀ hs,
     ht.eventually_norm_complexAntilinearPart_lt_norm_complexLinearPart D hc hα hρ₀ hη hs,
@@ -309,8 +303,7 @@ theorem eventually_exists_symplecticSubmanifoldEmbedding
     (PowerBundle.finrank_eq_one P k) (powerConnection α k)
     (fun x _ ↦ (hsm x).mdifferentiableAt (by simp)) hdom
   have hE : finrank ℝ E' + finrank ℝ (PowerModel k) = finrank ℝ E := by
-    rw [finrank_real_eq_two_mul_finrank_complex (V := PowerModel k), PowerModel.finrank_eq_one,
-      hn, hE']
+    rw [PowerModel.finrank_real_eq_two, hn, hE']
     ring
   let := transverseZeroSetChartedSpace (E := E') (by simp) hsm hT hE
   have := isManifold_transverseZeroSet (E := E') (by simp) hsm hT hE

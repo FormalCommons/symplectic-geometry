@@ -108,6 +108,7 @@ structures of the bundle by `example`s.
 * `SymplecticGeometry.PowerBundle.mk_eq_smul_mk`: `[p, x] = (g ^ k * x) • [p₀, 1]` for `p = p₀ · g`.
 * `SymplecticGeometry.PowerBundle.mk_one_ne_zero`: `[p, 1] ≠ 0`.
 * `SymplecticGeometry.PowerBundle.finrank_eq_one`: the fibres are complex lines.
+* `SymplecticGeometry.PowerModel.finrank_real_eq_two`: the model fibre has real dimension two.
 * `SymplecticGeometry.PowerBundle.contMDiffVectorBundle`: for a smooth principal bundle, a smooth
   vector bundle.
 * `SymplecticGeometry.powerAddEquiv_mk`: `[p, z * w] ↦ [p, z] ⊗ [p, w]`.
@@ -199,6 +200,11 @@ theorem finrank_eq_one : finrank ℂ (PowerModel k) = 1 :=
 /-- The model fibre has complex dimension one, as a `Fact` for instance arguments. -/
 instance instFactFinrankEqOne : Fact (finrank ℂ (PowerModel k) = 1) :=
   ⟨finrank_eq_one k⟩
+
+variable (k) in
+/-- The model fibre has real dimension two. -/
+theorem finrank_real_eq_two : finrank ℝ (PowerModel k) = 2 :=
+  (toComplexReal (k := k)).toLinearEquiv.finrank_eq.trans Complex.finrank_real_complex
 
 /-- The circle acts on the model fibre of weight `k` by multiplication by `g ^ k`, through the
 homomorphism `g ↦ (g : ℂ) ^ k` and the `ℂ`-module structure. -/
