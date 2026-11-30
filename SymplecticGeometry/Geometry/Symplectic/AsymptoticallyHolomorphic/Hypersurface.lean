@@ -19,7 +19,7 @@ import SymplecticGeometry.Topology.Homotopy.HomotopyGroup.ConnectedMap.PathConne
 import SymplecticGeometry.Geometry.Symplectic.Manifold.LiouvilleMeasure
 import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.LineBundle
 import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.GlobalTransversality
-import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.RescaledChart
+import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.RescaledChart.Unitary
 
 /-!
 # Symplectic hypersurfaces as zero sets of sections

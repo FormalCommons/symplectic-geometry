@@ -9,6 +9,7 @@ public import SymplecticGeometry.Geometry.Symplectic.Lefschetz.Transversality.Pa
 public import SymplecticGeometry.Geometry.Symplectic.Lefschetz.Transversality.Pair.LocalCorrection
 import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.ChartChange
 import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.GlobalTransversality
+import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.RescaledChart.Distance
 
 /-!
 # Correcting one colour of a separated set for pairs of sections
