@@ -14,6 +14,7 @@ public import TauCeti.Geometry.Symplectic.Manifold.Flat
 public import TauCeti.Geometry.Manifold.Flow.Complete
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Smooth
 import SymplecticGeometry.Geometry.Manifold.Morse.GradientLike
+import SymplecticGeometry.Geometry.Symplectic.Manifold.Flat
 import SymplecticGeometry.Analysis.SpecialFunctions.ExpDeriv
 import TauCeti.Geometry.Manifold.Morse.ScalarComposition
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Dolbeault.Potential
@@ -140,8 +141,8 @@ theorem apply_dCLiouvilleField_of_isInvertible (φ : C^∞⟮𝓘(ℝ, E), M; �
         (mextDerivₗ 𝓘(ℝ, E) 0 (SmoothForm.ofFunction φ)))).val x ![dCLiouvilleField φ x, w] =
       ((ofComplexManifold E M).covectorComplexStructure
         (mextDerivₗ 𝓘(ℝ, E) 0 (SmoothForm.ofFunction φ))).val x ![w] := by
-  rw [← SmoothBundleForm.eval₂_apply, ← SmoothTwoForm.flat_apply, dCLiouvilleField_def,
-    hx.self_apply_inverse, SmoothForm.degreeOneEquiv_apply_apply_vec]
+  rw [← SmoothBundleForm.eval₂_apply, dCLiouvilleField_def,
+    SmoothTwoForm.eval₂_flat_inverse_apply hx, SmoothForm.degreeOneEquiv_apply_apply_vec]
 
 /-- **The rate of change of `φ` along the Liouville field of `g ∘ φ`.** Let `ψ = g ∘ φ`, where the
 derivative of `g` at `φ x` is `g' (φ x)` and that of `g'` is `g'' (φ x)`, and let the smooth
