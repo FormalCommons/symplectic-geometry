@@ -95,9 +95,6 @@ theorem isConvexShapeOverRAt_smoothedMin_sqrt_sq_sub_div_eight_cylinderCurve
     (cylinderProfile P S R_p R_s) hV₀ hV
   simp only [hq]
   have hca : ContDiffAt ℝ 2 (fun R ↦ c u + Q R + k₁) R := by fun_prop
-  have hPu : ContDiff ℝ 2 (cylinderProfile P S R_p R_s u) := by
-    simp only [cylinderProfile_def]
-    fun_prop
   have hcb : ContDiffAt ℝ 2 (fun R ↦ c u + cylinderProfile P S R_p R_s u R + k₂) R := by
     fun_prop
   have hδ₀ : 0 < c u + k₁ := by linarith [hk₁.1]
