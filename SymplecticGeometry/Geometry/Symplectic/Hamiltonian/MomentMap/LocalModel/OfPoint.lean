@@ -251,7 +251,6 @@ def LocalModelData.ofPoint :
       rw [← hμ.apply_smul, mem_stabilizer_iff.1 k.property]
     𝔥 := ((InfinitesimalAction.fundamental I G I' M).isotropy x).toSubmodule
     range_groupLieAlgebraMap_subtype := d.range_groupLieAlgebraMap_stabilizer_subtype
-    injective_groupLieAlgebraMap_subtype := d.injective_groupLieAlgebraMap_subtype
     𝔪 := 𝔪.toSubmodule
     𝔮 := 𝔮.toSubmodule
     disjoint_𝔥_𝔪 := h𝔪

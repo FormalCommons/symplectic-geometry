@@ -11,6 +11,8 @@ public import TauCeti.Geometry.Symplectic.Cotangent.Bundle.Induced.Model
 public import TauCeti.Geometry.Symplectic.SymplecticTransport
 public import SymplecticGeometry.Geometry.Symplectic.Hamiltonian.MomentMap.LocalModel.Basic
 
+import TauCeti.Geometry.Lie.Subgroup.Kernel
+
 /-!
 # The data of the Marle–Guillemin–Sternberg local model
 
@@ -24,8 +26,7 @@ structure `TauCeti.Lie.EmbeddedLieSubgroupData.ofIsClosed` gives one.
 `SymplecticGeometry.LocalModelData K V A` bundles the rest of the data:
 
 * a covector `τ ∈ 𝔤*` fixed by the coadjoint action of `K`;
-* the Lie algebra `𝔥` of `K`, as the image in `𝔤` of the differential at `1` of the inclusion,
-  which is injective;
+* the Lie algebra `𝔥` of `K`, as the image in `𝔤` of the differential at `1` of the inclusion;
 * submodules `𝔪` and `𝔮` of `𝔤`, invariant under the adjoint action of `K`, with
   `𝔥 ⊕ 𝔪 = 𝔤_τ` and `𝔤_τ ⊕ 𝔮 = 𝔤`, where `𝔤_τ` is the coadjoint stabilizer
   `lieAnnihilator ℝ 𝔤 τ`, in the form of Tau Ceti's linear normal form;
@@ -42,7 +43,9 @@ the case of the linear data of `SymplecticGeometry.localModelCovector` and
 
 The same splitting gives the linear data that Tau Ceti's `TauCeti.CotangentBundle.localModelMap`
 takes: the projection `P : 𝔤 → 𝔪` along `𝔥 ⊕ 𝔮`, the projection `R` of `𝔤` onto `𝔥` along
-`𝔪 ⊕ 𝔮` read in the Lie algebra of `K` through the injective differential of the inclusion, and
+`𝔪 ⊕ 𝔮` read in the Lie algebra of `K` through the differential of the inclusion, which is
+injective (`Subgroup.injective_groupLieAlgebraMap_subtype`: the inclusion has trivial kernel, so
+Tau Ceti's `ContinuousMonoidHom.injective_mfderiv_of_discreteTopology_ker` applies), and
 `A ≃ 𝔪*` with `𝔪*` read as continuous linear forms. The covectors `ν`, read as continuous linear
 forms, are that map, `ν (η, v) = τ + η ∘ P + μ_V(v) ∘ R`, where Tau Ceti's quadratic moment map of
 the action of `K` on `(V, σ)` composed with `R` is `ι𝔥 ∘ μ_V`, by `mfderiv_rep_apply`; their
@@ -114,6 +117,19 @@ variable {E H : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensi
   {G : Type*} [TopologicalSpace G] [ChartedSpace H G] [Group G] [LieGroup I ∞ G]
   {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
 
+/-- The differential at `1` of the inclusion `K → G` of a subgroup that is a Lie group, for the
+topology of `G`, is injective. -/
+theorem _root_.Subgroup.injective_groupLieAlgebraMap_subtype (K : Subgroup G)
+    [FiniteDimensional ℝ F] [ChartedSpace F K] [LieGroup 𝓘(ℝ, F) ∞ K] :
+    Function.Injective (K.subtype.groupLieAlgebraMap 𝓘(ℝ, F) I) := by
+  let f : K →ₜ* G := ⟨K.subtype, continuous_subtypeVal⟩
+  have : DiscreteTopology f.ker := by
+    rw [(MonoidHom.ker_eq_bot_iff _).2 Subtype.val_injective]
+    infer_instance
+  intro x y h
+  rw [MonoidHom.groupLieAlgebraMap_apply, MonoidHom.groupLieAlgebraMap_apply] at h
+  exact ContinuousMonoidHom.injective_mfderiv_of_discreteTopology_ker (I := 𝓘(ℝ, F)) (I' := I) f 1 h
+
 /-- The data of the Marle–Guillemin–Sternberg local model `G ×_K (𝔪* × V)` for a compact closed
 subgroup `K` of `G` with a Lie group structure on which it acts smoothly on `G`: a covector `τ`
 fixed by `K`, the Lie algebra `𝔥` of `K` in `𝔤`, a `K`-invariant splitting
@@ -133,9 +149,6 @@ structure LocalModelData (K : Subgroup G) [IsClosed (K : Set G)] [CompactSpace K
   /-- `𝔥` is the image of the differential at `1` of the inclusion `K → G`. -/
   range_groupLieAlgebraMap_subtype :
     LinearMap.range (K.subtype.groupLieAlgebraMap 𝓘(ℝ, F) I).toLinearMap = 𝔥
-  /-- The differential at `1` of the inclusion `K → G` is injective. -/
-  injective_groupLieAlgebraMap_subtype :
-    Function.Injective (K.subtype.groupLieAlgebraMap 𝓘(ℝ, F) I)
   /-- The complement `𝔪` of `𝔥` in `𝔤_τ`. -/
   𝔪 : Submodule ℝ (GroupLieAlgebra I G)
   /-- The complement `𝔮` of `𝔤_τ` in `𝔤`. -/
@@ -458,7 +471,7 @@ theorem proj𝔪_groupLieAlgebraMap_subtype (κ : GroupLieAlgebra 𝓘(ℝ, F) K
 of `K` onto `𝔥`. -/
 def equiv𝔥 : GroupLieAlgebra 𝓘(ℝ, F) K ≃ₗ[ℝ] D.𝔥 :=
   (LinearEquiv.ofInjective (K.subtype.groupLieAlgebraMap 𝓘(ℝ, F) I).toLinearMap
-    D.injective_groupLieAlgebraMap_subtype).trans
+    (K.injective_groupLieAlgebraMap_subtype (I := I))).trans
     (LinearEquiv.ofEq _ _ D.range_groupLieAlgebraMap_subtype)
 
 @[simp]
@@ -488,7 +501,7 @@ theorem groupLieAlgebraMap_subtype_proj𝔨 (ξ : GroupLieAlgebra I G) :
 @[simp]
 theorem proj𝔨_groupLieAlgebraMap_subtype (κ : GroupLieAlgebra 𝓘(ℝ, F) K) :
     D.proj𝔨 (K.subtype.groupLieAlgebraMap 𝓘(ℝ, F) I κ) = κ := by
-  refine D.injective_groupLieAlgebraMap_subtype ?_
+  refine (K.injective_groupLieAlgebraMap_subtype (I := I)) ?_
   rw [groupLieAlgebraMap_subtype_proj𝔨, ← coe_equiv𝔥_apply D κ,
     Submodule.projectionOnto_apply_left]
 
@@ -532,6 +545,13 @@ theorem contMDiffSMul_repDistribMulAction :
     ContMDiffSMul 𝓘(ℝ, F) 𝓘(ℝ, V) ∞ K V :=
   letI := D.repDistribMulAction
   ⟨D.contMDiff_rep⟩
+
+/-- The action of `K` on `V` preserves `σ`. -/
+theorem σ_smul_smul (k : K) (u w : V) :
+    letI := D.repDistribMulAction
+    D.σ (k • u) (k • w) = D.σ u w := by
+  rw [D.repDistribMulAction_smul k u, D.repDistribMulAction_smul k w]
+  exact (D.isSymplectomorphism_rep k).apply u w
 
 /-- The moment map `μ_V` of the data, extended by zero to `𝔤*`, is the quadratic moment map
 `TauCeti.SymplecticForm.linearActionMomentMap` of the action of `K` on `(V, σ)` composed with
@@ -646,22 +666,6 @@ def LocalModelData.ofBot (τ : Module.Dual ℝ (GroupLieAlgebra I G)) (σ : Symp
     ext ξ
     rw [ContinuousLinearMap.coe_coe, MonoidHom.groupLieAlgebraMap_apply, h, mfderiv_const,
       zero_apply, LinearMap.zero_apply]
-  injective_groupLieAlgebraMap_subtype := by
-    -- The trivial subgroup is a point, which is modelled on `F` only if `F` is a point.
-    have : Subsingleton F := by
-      by_contra h
-      rw [not_subsingleton_iff_nontrivial] at h
-      have hT : (chartAt F (1 : (⊥ : Subgroup G))).target =
-          {chartAt F (1 : (⊥ : Subgroup G)) 1} := by
-        rw [← (chartAt F (1 : (⊥ : Subgroup G))).image_source_eq_target]
-        ext y
-        constructor
-        · rintro ⟨z, -, rfl⟩
-          rw [Subsingleton.elim z 1, Set.mem_singleton_iff]
-        · rintro rfl
-          exact ⟨1, mem_chart_source F 1, rfl⟩
-      exact not_isOpen_singleton _ (hT ▸ (chartAt F (1 : (⊥ : Subgroup G))).open_target)
-    exact fun _ _ _ ↦ Subsingleton.elim (α := F) _ _
   𝔪 := (lieAnnihilator ℝ (GroupLieAlgebra I G) τ).toSubmodule
   𝔮 := (Submodule.exists_isCompl (lieAnnihilator ℝ (GroupLieAlgebra I G) τ).toSubmodule).choose
   disjoint_𝔥_𝔪 := disjoint_bot_left
