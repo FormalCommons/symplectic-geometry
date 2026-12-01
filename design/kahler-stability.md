@@ -1105,7 +1105,6 @@ proof that needs it as a `Submodule` builds it there.
   `TauCeti.Lie.EmbeddedLieSubgroupData.ofIsClosed`,
   `Subgroup.ambientConnectedComponentOfOne`, `tangentRepresentation`,
   `TauCeti.SmoothTwoForm.IsMomentMap.orbitTangent_inf_orthogonal`,
-  `Projectivization.mapDiffeomorph`,
   `TauCeti.ComplexProjectiveSpace.unitaryMomentMap`,
   `unitaryMomentMap_smul`, `isMomentMap_unitaryMomentMap` and
   `unitaryAction`, checked at `0aaa80fd07b7`.
