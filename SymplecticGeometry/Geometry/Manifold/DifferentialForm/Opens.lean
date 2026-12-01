@@ -96,6 +96,10 @@ and the pull-back of restricted forms along a partial diffeomorphism of open sub
 * Two forms on `M` agree at a point of `U` if their restrictions to `U`, pulled back to `M'`
   along the inverse of a diffeomorphism `Φ` from `U` onto `M'`, agree at its image
   (`TauCeti.SmoothForm.apply_eq_of_mpullback_symm_mpullback_subtypeVal_apply_eq`).
+* If `G ∘ φ` agrees near `y` with a map `Φ` into `U` read in `M`, then a form on `U`, evaluated at
+  `G (φ y)` on vectors pushed forward by the differentials of `φ` and of `G`, is the pull-back of
+  the form along `Φ` (`TauCeti.apply_mfderiv_mfderiv_eq_mpullback_apply_of_eventuallyEq`), by the
+  chain rule and Tau Ceti's `TauCeti.Manifold.mfderiv_subtype_val_apply`.
 * For an injective local diffeomorphism `f`, pulling the restriction of a smooth form to the image
   of `f` back along Tau Ceti's `IsLocalDiffeomorph.diffeomorphOfInjective` is pulling the form
   back along `f` (`TauCeti.SmoothForm.mpullback_diffeomorphOfInjective_mpullback_subtypeVal`).
@@ -523,6 +527,37 @@ theorem SmoothForm.mpullback_diffeomorphOfInjective_mpullback_subtypeVal {f : M'
   exact SmoothForm.mpullback_congr _ _ (funext (hf.coe_diffeomorphOfInjective_apply hinj)) σ
 
 end Diffeomorph
+
+section CompEventuallyEq
+
+variable {EN HN N EL HL L : Type*} [NormedAddCommGroup EN] [NormedSpace ℝ EN] [TopologicalSpace HN]
+  {IN : ModelWithCorners ℝ EN HN} [TopologicalSpace N] [ChartedSpace HN N]
+  [NormedAddCommGroup EL] [NormedSpace ℝ EL] [TopologicalSpace HL]
+  {IL : ModelWithCorners ℝ EL HL} [TopologicalSpace L] [ChartedSpace HL L]
+
+omit [IsManifold I 1 M] in
+/-- Let `U` be an open subset of `M`, and let `φ : L → N`, `G : N → M` and `Φ : L → U` be
+differentiable at `y`, `φ y` and `y`, with `G ∘ φ` equal near `y` to `Φ` read in `M`. Then a
+form `β` on `U`, evaluated at `G (φ y)` on the images of vectors `w` at `y` under the
+differentials of `φ` and then `G`, is the pull-back of `β` along `Φ` at `y` on `w`. -/
+theorem apply_mfderiv_mfderiv_eq_mpullback_apply_of_eventuallyEq {U : Opens M} {G : N → M}
+    {φ : L → N} {Φ : L → U} {y : L} (h : G ∘ φ =ᶠ[𝓝 y] Subtype.val ∘ Φ)
+    (hG : MDifferentiableAt IN I G (φ y)) (hφ : MDifferentiableAt IL IN φ y)
+    (hΦ : MDifferentiableAt IL I Φ y) (β : RoughForm I U F k) (hGy : G (φ y) ∈ U)
+    (w : Fin k → TangentSpace IL y) :
+    β ⟨G (φ y), hGy⟩ (fun i ↦ mfderiv IN I G (φ y) (mfderiv IL IN φ y (w i))) =
+      mpullback IL I Φ β y w := by
+  have hpt : (⟨G (φ y), hGy⟩ : U) = Φ y := Subtype.ext h.eq_of_nhds
+  have hd (i : Fin k) : mfderiv IN I G (φ y) (mfderiv IL IN φ y (w i)) =
+      mfderiv IL I (Subtype.val ∘ Φ) y (w i) := by
+    rw [← mfderiv_comp_apply _ hG hφ, h.mfderiv_eq]
+    -- `tangentSpaceCast` sends each vector to itself; Mathlib states this by no lemma.
+    rfl
+  simp_rw [hd, mfderiv_comp_apply _ ((contMDiff_subtypeVal (n := 1)).mdifferentiableAt
+    one_ne_zero) hΦ, Manifold.mfderiv_subtype_val_apply]
+  rw [mpullback_apply, hpt]
+
+end CompEventuallyEq
 
 section ImageVal
 
