@@ -463,9 +463,8 @@ inserted by `Fin.insertNth` splits off the dot product), which
 
 ### `Geometry/Manifold/Projectivization/FubiniStudy/Kahler.lean`
 
-- `mpullback_unitary_fubiniStudyForm (U : Matrix.unitaryGroup (Fin (n + 1)) ℂ)`:
-  invariance under `Projectivization.mapDiffeomorph
-  (Matrix.UnitaryGroup.toLinearEquiv U) ∞`, from Tau Ceti's
+- `mpullback_unitary_smul_fubiniStudyForm (U : Matrix.unitaryGroup (Fin (n + 1)) ℂ)`:
+  invariance under the action `fun x ↦ U • x`, from Tau Ceti's
   `ComplexProjectiveSpace.mpullback_smul_fubiniStudyForm` (part 4, first
   sentence).
 - `compatible_fubiniStudyForm : (fubiniStudyForm n).Compatible J_P`, from
@@ -543,7 +542,7 @@ Manifolds*, 2nd ed., Chapters 15–16, as Tau Ceti's `UnitSphere.lean` cites.
   (hℓ : ℓ ≠ 0)`: a chart of the same kind with source
   `{x | ℓ x.rep ≠ 0}`, so that `mk ℂ v hv` is in it exactly when `ℓ v ≠ 0`,
   and target the unit ball, from the case of
-  coordinate hyperplanes and `mpullback_unitary_fubiniStudyForm` (part 5,
+  coordinate hyperplanes and `mpullback_unitary_smul_fubiniStudyForm` (part 5,
   last sentence).
 
 ### `Geometry/Manifold/Projectivization/BaseChange.lean`
