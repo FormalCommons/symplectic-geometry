@@ -11,6 +11,7 @@ public import Mathlib.MeasureTheory.Measure.Haar.NormedSpace
 import Mathlib.LinearAlgebra.Complex.FiniteDimensional
 import SymplecticGeometry.MeasureTheory.Measure.Haar.NormedSpace
 import TauCeti.MeasureTheory.Integral.Dilation
+import TauCeti.MeasureTheory.Integral.Prod.Basic
 
 /-!
 # Balls as families of circles
@@ -28,8 +29,9 @@ which is a Bochner average: with lower integrals nothing needs to be integrable.
 
 * `MeasureTheory.setLIntegral_ball_zero_one_eq_setLIntegral_setLAverage_circleMap`: on the unit
   ball, averaging a measurable function over the circles `θ ↦ circleMap 0 1 θ • v` does not
-  change its integral. Each rotation preserves `μ` and the unit ball, and Tonelli's theorem
-  exchanges the average over `θ` with the integral over `v`.
+  change its integral. Each rotation `v ↦ circleMap 0 1 θ • v` preserves `μ` restricted to the
+  unit ball, so this is the case of the normalized measure on `Ioc 0 (2 * π)` of Tau Ceti's
+  `MeasureTheory.lintegral_eq_lintegral_lintegral_of_measurePreserving`.
 * `MeasureTheory.setLIntegral_ball_eq_mul_setLIntegral_setLAverage_circleMap`: the identity
   for any ball, from the unit ball by the affine change of variables `v ↦ c + ρ • v`
   (Tau Ceti's `MeasureTheory.Measure.setLIntegral_comp_add_smul`).
@@ -51,21 +53,20 @@ theorem setLIntegral_ball_zero_one_eq_setLIntegral_setLAverage_circleMap {h : E 
     (hh : Measurable h) :
     ∫⁻ v in ball (0 : E) 1, h v ∂μ =
       ∫⁻ v in ball (0 : E) 1, (⨍⁻ θ in Ioc 0 (2 * π), h (circleMap 0 1 θ • v)) ∂μ := by
-  have hrot (θ : ℝ) :
-      ∫⁻ v in ball (0 : E) 1, h (circleMap 0 1 θ • v) ∂μ = ∫⁻ v in ball (0 : E) 1, h v ∂μ := by
+  have : NeZero (volume.restrict (Ioc 0 (2 * π))) := ⟨by simp [Real.pi_pos]⟩
+  have hrot (θ : ℝ) : MeasurePreserving (fun v : E ↦ circleMap 0 1 θ • v)
+      (μ.restrict (ball 0 1)) (μ.restrict (ball 0 1)) := by
     have hz : ‖circleMap 0 1 θ‖ = 1 := by simp
-    rw [← lintegral_indicator measurableSet_ball, ← lintegral_indicator measurableSet_ball,
-      ← Measure.lintegral_comp_smul_of_norm_eq_one μ hz ((ball (0 : E) 1).indicator h)]
-    congr with v
-    simp only [indicator, mem_ball_zero_iff, norm_smul, hz, one_mul]
-  have hmeas : Measurable fun p : E × ℝ => h (circleMap 0 1 p.2 • p.1) :=
-    hh.comp (by unfold circleMap; fun_prop)
-  have hI0 : volume (Ioc 0 (2 * π)) ≠ 0 := by simp [Real.pi_pos]
-  have hIt : volume (Ioc 0 (2 * π)) ≠ ∞ := by simp [ENNReal.mul_eq_top]
-  simp_rw [setLAverage_eq, ENNReal.div_eq_inv_mul]
-  rw [lintegral_const_mul _ hmeas.lintegral_prod_right',
-    lintegral_lintegral_swap hmeas.aemeasurable, lintegral_congr fun θ => hrot θ,
-    setLIntegral_const, mul_comm, mul_assoc, ENNReal.mul_inv_cancel hI0 hIt, mul_one]
+    have hpre : (circleMap 0 1 θ • · : E → E) ⁻¹' ball 0 1 = ball 0 1 := by
+      ext v
+      simp [norm_smul, hz]
+    have := (Measure.measurePreserving_smul_of_norm_eq_one μ hz).restrict_preimage
+      (measurableSet_ball (x := (0 : E)) (ε := 1))
+    rwa [hpre] at this
+  simp_rw [laverage_eq']
+  exact lintegral_eq_lintegral_lintegral_of_measurePreserving
+    (T := fun p : E × ℝ ↦ circleMap 0 1 p.2 • p.1) (by unfold circleMap; fun_prop)
+    (ae_of_all _ hrot) hh.aemeasurable
 
 /-- **Balls as families of circles.** For a measurable `g ≥ 0` and `ρ > 0`, the lower integral of
 `g` over `Metric.ball c ρ` against an additive Haar measure is `ρ ^ finrank ℝ E` times the lower

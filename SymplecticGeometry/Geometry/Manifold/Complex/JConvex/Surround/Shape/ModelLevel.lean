@@ -17,6 +17,7 @@ import SymplecticGeometry.Geometry.Manifold.Complex.LeviForm
 import Mathlib.Geometry.Manifold.LocalDiffeomorph
 import TauCeti.Analysis.InnerProductSpace.Euclidean.Complex
 import TauCeti.Geometry.Manifold.Morse.Examples.Saddle
+import TauCeti.Geometry.Manifold.Morse.LocalDiffeomorph
 
 /-!
 # The model handle function and the model level
@@ -45,11 +46,13 @@ level `1 - s + 2 t` built from it, around which the J-convex surrounding is mode
   (`SymplecticGeometry.criticalPoints_modelHandle`, from
   `TauCeti.criticalPoints_neg_norm_sq_add_norm_sq` through Tau Ceti's
   `IsLocalDiffeomorphAt.mem_criticalPoints_comp_iff`), it is nondegenerate
-  (`SymplecticGeometry.isNondegenerateCriticalPoint_modelHandle_zero`), so it is a Morse function
-  (`SymplecticGeometry.isMorse_modelHandle`), and its Morse index at `0` is `k`
-  (`SymplecticGeometry.manifoldMorseIndex_modelHandle`). The last three proofs follow that of Tau
+  (`SymplecticGeometry.isNondegenerateCriticalPoint_modelHandle_zero`), and its Morse index there
+  is `k` (`SymplecticGeometry.manifoldMorseIndex_modelHandle`); these two follow the proof of Tau
   Ceti's `TauCeti.isMorse_neg_norm_sq_add_norm_sq`, through the change of coordinates
-  `TauCeti.IsNondegenerateCriticalPoint.comp` and `TauCeti.morseIndex_comp`. Its differential
+  `TauCeti.IsNondegenerateCriticalPoint.comp` and `TauCeti.morseIndex_comp`. It is a Morse
+  function (`SymplecticGeometry.isMorse_modelHandle`), since Tau Ceti's
+  `TauCeti.IsMorse.comp_isLocalDiffeomorph` carries the Morse property of the quadratic model
+  back along the splitting. Its differential
   at `p = (x + i y, w)` is `v ↦ 2 b (∑ⱼ yⱼ Im v₁ⱼ + Re ⟪w, v₂⟫) - 2 a ∑ⱼ xⱼ Re v₁ⱼ`
   (`SymplecticGeometry.fderiv_modelHandle_apply`), of norm at most `(2 |a| + 4 |b|) ‖p‖`
   (`SymplecticGeometry.norm_fderiv_modelHandle_le`). This differential is linear in `p`:
@@ -389,17 +392,10 @@ theorem isNondegenerateCriticalPoint_modelHandle_zero {a b : ℝ} (ha : 0 < a) (
 `ℂᵏ × ℂᵐ`: its only critical point, `0`, is nondegenerate. -/
 theorem isMorse_modelHandle {a b : ℝ} (ha : 0 < a) (hb : 0 < b) :
     IsMorse 𝓘(ℝ, EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m)) (modelHandle k m a b) := by
-  have hq := isMorse_modelSpace_iff.1 (isMorse_neg_norm_sq_add_norm_sq
-    (E := EuclideanSpace ℝ (Fin k))
+  rw [modelHandle_eq_comp ha hb]
+  exact (isMorse_neg_norm_sq_add_norm_sq (E := EuclideanSpace ℝ (Fin k))
     (F := WithLp 2 (EuclideanSpace ℝ (Fin k) × EuclideanSpace ℂ (Fin m))))
-  refine isMorse_modelSpace_iff.2 ⟨?_, hasNondegenerateCriticalPointsOn_iff.2 fun p _ hp ↦ ?_⟩
-  · rw [modelHandle_eq_comp ha hb]
-    exact hq.1.comp (modelHandleSplitting ha hb).contDiff
-  · have hp0 : p = 0 := by
-      simpa [criticalPoints_modelHandle ha hb] using
-        (mem_criticalPoints_iff_fderiv_eq_zero (f := modelHandle k m a b)).2 hp
-    subst hp0
-    exact isNondegenerateCriticalPoint_modelHandle_zero ha hb
+    |>.comp_isLocalDiffeomorph (modelHandleSplitting ha hb).toDiffeomorph.isLocalDiffeomorph
 
 /-- For `0 < a` and `0 < b`, the critical point `0` of the model handle function `b t - a s` on
 `ℂᵏ × ℂᵐ` has Morse index `k`. -/
