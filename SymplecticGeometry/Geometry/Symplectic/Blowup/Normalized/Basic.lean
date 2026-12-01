@@ -282,6 +282,16 @@ theorem coe_blowupChart_symm :
     ⇑hN.blowupChart.symm = ψ₀ ∘ complexToRealEuclidean (Fin (n + 1)) := by
   simp [blowupChart_toOpenPartialHomeomorph]
 
+/-- On the open ball of radius `δ`, the blowup chart sends `ψ₀ z` to the point `z` read in
+`Fin (n + 1) → ℂ`. -/
+theorem blowupChart_apply_of_mem_ball {z : StdSpace (Fin (n + 1))} (hz : z ∈ ball 0 δ) :
+    hN.blowupChart (ψ₀ z) = (complexToRealEuclidean (Fin (n + 1))).symm z := by
+  have hw : (complexToRealEuclidean (Fin (n + 1))).symm z ∈ hN.blowupChart.target := by
+    simpa [blowupChart_target] using hz
+  have := hN.blowupChart.right_inv hw
+  rwa [coe_blowupChart_symm, Function.comp_apply,
+    ContinuousLinearEquiv.apply_symm_apply] at this
+
 /-- The blowup chart of a normalization is in the smooth maximal atlas of `M`. -/
 theorem blowupChart_mem_maximalAtlas :
     hN.blowupChart.toOpenPartialHomeomorph ∈
