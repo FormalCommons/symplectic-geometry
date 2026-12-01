@@ -850,8 +850,7 @@ theorem sphereConnectionFormAt_unitFrame_apply_mfderiv (hα : IsCircleConnection
   refine sphereConnectionFormAt_unitFrame_apply_mfderiv_of_contMDiffOn k hα
     (σ := PrincipalBundle.localSection Circle Q b)
     (trivializationAt Circle Q b).open_baseSet ?_ (mem_baseSet_trivializationAt Circle Q b) ξ
-  rw [← funext (PrincipalBundle.manifoldLocalSection_def Circle Q b)]
-  exact PrincipalBundle.contMDiffOn_manifoldLocalSection (IB := IB) (IG := 𝓡 1) (n := ∞) b
+  exact PrincipalBundle.contMDiffOn_homeomorph_mk_localSection ∞ IB (𝓡 1) b
 
 /-- **The connection form of the frame bundle pulls back to `k α` along the unit frame map.** For
 a connection form `α` on `Q` and `k : ℤ`, the pull-back of `sphereConnectionForm hα k` along

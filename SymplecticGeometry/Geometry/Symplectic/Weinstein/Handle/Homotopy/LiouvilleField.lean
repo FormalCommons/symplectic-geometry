@@ -396,9 +396,7 @@ theorem exists_isWeinsteinHomotopy_field_eq_nhdsSet_image_closedBall
     rw [SmoothBundleForm.eval₂_sub_left, hY'X' x (hVU hx), hdH x hx w]
   -- The metric of a compatible almost complex structure, for which `‖X_φ‖ = ‖dφ‖`.
   obtain ⟨J, hJ⟩ := hωn.exists_compatible
-  let : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨hJ.metric.toRiemannianMetric⟩
-  have : IsContMDiffRiemannianBundle 𝓘(ℝ, E) (⊤ : ℕ∞) E (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) :=
-    Bundle.instIsContMDiffRiemannianBundle hJ.metric
+  let := hJ.riemannianBundle
   have := IsContMDiffRiemannianBundle.toIsContinuousRiemannianBundle (IB := 𝓘(ℝ, E)) (n := (⊤ : ℕ∞))
     (F := E) (V := fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)
   -- Along `Δ`, small perturbations of convex combinations of `X` and `Y'` stay gradient-like.

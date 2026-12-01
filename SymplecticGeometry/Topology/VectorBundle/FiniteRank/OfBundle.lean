@@ -205,7 +205,8 @@ pulled-back bundle `f *ᵖ E`. -/
     change (ofBundleOfFinrankEq 𝕜 G E h).core.coordChange (f i) (f j) (f x) =
       (ofBundleOfFinrankEq 𝕜 G ((⇑f) *ᵖ E) h).core.coordChange i j x
     rw [coordChange_ofBundleOfFinrankEq, coordChange_ofBundleOfFinrankEq]
-    rw [VectorBundle.coordChangeL_trivializationAt_pullback]
+    simp only [trivializationAt, FiberBundle.pullback_trivializationAt',
+      Trivialization.coordChangeL_pullback]
 
 end Pullback
 

@@ -114,7 +114,7 @@ variable {E H M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [Topological
   {I : ModelWithCorners ℝ E H} [TopologicalSpace M] [ChartedSpace H M]
   [IsManifold I ∞ M]
   {P : M → Type*} [TopologicalSpace (TotalSpace Circle P)] [∀ x, TopologicalSpace (P x)]
-  [FiberBundle Circle P] [∀ x, MulAction Circleᵐᵒᵖ (P x)]
+  [FiberBundle Circle P] [∀ x, Nonempty (P x)] [∀ x, MulAction Circleᵐᵒᵖ (P x)]
   [PrincipalBundle Circle P] [ContMDiffFiberBundle ∞ Circle P I (𝓡 1)]
   [RiemannianBundle (fun x : M ↦ TangentSpace I x)]
 
@@ -136,17 +136,20 @@ variable {J : SmoothAlmostComplexStructure I M}
   {α : SmoothForm (I.prod (𝓡 1)) (ManifoldTotalSpace Circle P) ℝ 1} {k : ℤ} {κ κ' : ℝ}
   {s : Π y, PowerBundle P k y}
 
+omit [∀ x, Nonempty (P x)] in
 theorem isQuasiholomorphic_def :
     IsQuasiholomorphic J α k κ s ↔
       ∀ x, ‖J.zeroOnePart (powerConnection α k s x)‖ ≤
         κ * ‖J.oneZeroPart (powerConnection α k s x)‖ :=
   Iff.rfl
 
+omit [∀ x, Nonempty (P x)] in
 /-- A `κ`-quasiholomorphic section is `κ'`-quasiholomorphic for every `κ' ≥ κ`. -/
 theorem IsQuasiholomorphic.mono (hs : IsQuasiholomorphic J α k κ s) (hκ : κ ≤ κ') :
     IsQuasiholomorphic J α k κ' s := fun x ↦
   (hs x).trans (mul_le_mul_of_nonneg_right hκ (ContinuousLinearMap.opNorm_nonneg _))
 
+omit [∀ x, Nonempty (P x)] in
 /-- The zero section is `κ`-quasiholomorphic for every `κ`, since its covariant derivative
 vanishes. -/
 @[simp]
@@ -154,8 +157,6 @@ theorem isQuasiholomorphic_zero : IsQuasiholomorphic J α k κ (0 : Π y, PowerB
   intro x
   simp only [CovariantDerivative.zero, Pi.zero_apply, J.zeroOnePart_zero, J.oneZeroPart_zero,
     ContinuousLinearMap.opNorm_zero, mul_zero, le_refl]
-
-variable [∀ x, Nonempty (P x)]
 
 /-- Multiplying a section that is differentiable at every point by a complex constant keeps it
 `κ`-quasiholomorphic, since `D_k`, the `(1,0)`-part and the `(0,1)`-part commute with complex

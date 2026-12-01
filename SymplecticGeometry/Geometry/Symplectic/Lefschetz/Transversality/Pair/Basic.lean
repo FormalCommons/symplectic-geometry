@@ -441,7 +441,7 @@ variable {E H M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [Topological
   {I : ModelWithCorners ℝ E H} [TopologicalSpace M] [ChartedSpace H M]
   [IsManifold I ∞ M]
   {P : M → Type*} [TopologicalSpace (TotalSpace Circle P)] [∀ x, TopologicalSpace (P x)]
-  [FiberBundle Circle P] [∀ x, MulAction Circleᵐᵒᵖ (P x)]
+  [FiberBundle Circle P] [∀ x, Nonempty (P x)] [∀ x, MulAction Circleᵐᵒᵖ (P x)]
   [PrincipalBundle Circle P] [ContMDiffFiberBundle ∞ Circle P I (𝓡 1)]
   [RiemannianBundle (fun x : M ↦ TangentSpace I x)]
 
@@ -460,12 +460,14 @@ def IsUniformlyTransversePair (J : SmoothAlmostComplexStructure I M)
 variable {J : SmoothAlmostComplexStructure I M}
   {α : SmoothForm (I.prod (𝓡 1)) (ManifoldTotalSpace Circle P) ℝ 1}
 
+omit [∀ x, Nonempty (P x)] in
 theorem isUniformlyTransversePair_def {η : ℝ}
     {s : ∀ k : ℕ, Π y, PowerBundle P k y × PowerBundle P k y} :
     IsUniformlyTransversePair J α η s ↔
       ∀ᶠ k in Filter.atTop, ∀ x : M, η ≤ pairTransversalityQuantity J α k (s k) x :=
   Iff.rfl
 
+omit [∀ x, Nonempty (P x)] in
 /-- A sequence of pairs whose norm is at least `η` everywhere, for `k` large, is uniformly
 transverse with constant `η`. -/
 theorem IsUniformlyTransversePair.of_le_norm {η : ℝ}
@@ -473,6 +475,7 @@ theorem IsUniformlyTransversePair.of_le_norm {η : ℝ}
     (hs : ∀ᶠ k in Filter.atTop, ∀ x : M, η ≤ ‖s k x‖) : IsUniformlyTransversePair J α η s :=
   hs.mono fun k hk x ↦ (hk x).trans (norm_le_pairTransversalityQuantity k (s k) x)
 
+omit [∀ x, Nonempty (P x)] in
 /-- Uniform transversality of pairs depends only on the pairs for `k` large. -/
 theorem IsUniformlyTransversePair.congr {η : ℝ}
     {s t : ∀ k : ℕ, Π y, PowerBundle P k y × PowerBundle P k y}
@@ -481,12 +484,14 @@ theorem IsUniformlyTransversePair.congr {η : ℝ}
   rw [isUniformlyTransversePair_def] at hs ⊢
   exact (hs.and hst).mono fun k ⟨hk, he⟩ ↦ he ▸ hk
 
+omit [∀ x, Nonempty (P x)] in
 /-- Uniform transversality of pairs with a constant `η` gives it with every smaller constant. -/
 theorem IsUniformlyTransversePair.mono {η η' : ℝ}
     {s : ∀ k : ℕ, Π y, PowerBundle P k y × PowerBundle P k y}
     (hs : IsUniformlyTransversePair J α η s) (hη : η' ≤ η) : IsUniformlyTransversePair J α η' s :=
   Filter.Eventually.mono hs fun _ hk x ↦ hη.trans (hk x)
 
+omit [∀ x, Nonempty (P x)] in
 /-- Uniform transversality of a sequence of pairs is kept when the two components of each pair
 are exchanged. -/
 theorem IsUniformlyTransversePair.swap {η : ℝ}
@@ -495,8 +500,6 @@ theorem IsUniformlyTransversePair.swap {η : ℝ}
     IsUniformlyTransversePair J α η fun k y ↦ (s k y).swap :=
   Filter.Eventually.mono hs fun k hk x ↦
     (hk x).trans_eq (pairTransversalityQuantity_swap k (s k) x).symm
-
-variable [∀ y, Nonempty (P y)]
 
 /-- **Adding a small pair keeps uniform transversality.** Let the metric of `M` be
 `g(u, w) = σ(u, J w)`, `E` finite-dimensional, `α` a connection form and `D` rescaled unitary

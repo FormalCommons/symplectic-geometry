@@ -20,6 +20,7 @@ import SymplecticGeometry.Geometry.Manifold.VectorBundle.Riemannian.Sphere
 import TauCeti.Geometry.Diffeomorphism.Topology
 import TauCeti.Geometry.Manifold.RegularValue
 import TauCeti.Geometry.Manifold.VectorBundle.Trivialization
+import TauCeti.Topology.VectorBundle.OrthonormalTrivialization
 
 /-!
 # The unit vectors of a rank-three bundle as an `S²`-bundle
@@ -417,7 +418,7 @@ theorem isContMDiff_unitVectors
     refine hs.congr fun q hq ↦ ?_
     have hb : q.1 ∈ e.baseSet := by simpa using hq
     have h1 : ‖e.symm q.1 q.2‖ = 1 := by
-      rw [norm_symm_apply_of_forall_norm_eq he hb, norm_eq_of_mem_sphere q.2]
+      rw [e.norm_symm_apply (fun b hb v ↦ he ⟨b, v⟩ hb) hb, norm_eq_of_mem_sphere q.2]
     rw [Function.comp_apply, e.coe_unitVectors_symm_apply hnorm hb q.2 h1, e.mk_symm hb]
 
 end Bundle.Trivialization
