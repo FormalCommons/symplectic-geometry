@@ -445,7 +445,10 @@ theorem powerConnection_chart_symm_apply [∀ y, Nonempty (P y)] (hα : IsCircle
       (stdForm ι).radialPrimitive_apply z v] at h0
   have hsm (c w : ℂ) : c • L w = L (c * w) := by
     rw [hL, hL, ← map_smul, smul_eq_mul]
-  rw [powerConnection_apply_frame α k hα hU (D.contMDiffOn_frame hk x) ⟨z, hz, rfl⟩ hf hsf,
+  have hxU : ψ.symm z ∈ ψ.symm '' ball 0 (ρ₀ * √k) := ⟨z, hz, rfl⟩
+  rw [powerConnection_apply_frame α k hα
+      (((D.contMDiffOn_frame hk x).contMDiffAt (hU.mem_nhds hxU)).mdifferentiableAt (by simp)) hf
+      (Filter.eventually_of_mem (hU.mem_nhds hxU) hsf),
     mvfderiv_comp_apply_of_eq _ hgd hψ hψz, ψ.mfderiv_apply_mfderiv_symm_apply (by simp) hzt v,
     mvfderiv_eq_fderiv_apply g z (v : TangentSpace 𝓘(ℝ, StdSpace ι) z), hg.fderiv,
     Function.comp_apply, hψz, hgw, hsm,

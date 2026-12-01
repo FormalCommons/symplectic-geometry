@@ -27,10 +27,8 @@ compatible with the oriented atlas `TauCeti.ManifoldTotalSpace.mapFiberAtlas` of
 (`TauCeti.MapFiber.Atlas.IsOrientedCompatible`), for `oB` on the base and `oF` on the fibre
 (`SymplecticGeometry.IsCircleConnectionForm.isOrientedCompatible_smul_associatedForm_add`).
 
-Its pull-back to each fibre of the atlas is `c σ`: `Θ` restricts to `σ`
-(`SymplecticGeometry.restrictsTo_associatedForm`) and `π^* β` vanishes on fibres. Through the
-derivative `D` of a chart at a point `x` over `b'`, with fibre coordinate `u`, the form at `x` on
-`D⁻¹ (a₁, w₁)` and `D⁻¹ (a₂, w₂)` is
+Through the derivative `D` of a chart at a point `x` over `b'`, with fibre coordinate `u`, the form
+at `x` on `D⁻¹ (a₁, w₁)` and `D⁻¹ (a₂, w₂)` is
 
   `γ(a₁, a₂) + c σ_u (w₁ + N a₁, w₂ + N a₂)`,
 
@@ -158,18 +156,8 @@ theorem IsCircleConnectionForm.isOrientedCompatible_smul_associatedForm_add
       (c • associatedForm σ hμ hσG (isConnectionForm_mapCoeff_iff.2 hα) +
         SmoothForm.mpullback _ (ManifoldTotalSpace.isContMDiff_mapFiberAtlas
           (n := ∞) (IB := IB) (IF := IF)).contMDiff_proj β) := by
-  have hA := ManifoldTotalSpace.isContMDiff_mapFiberAtlas (n := ∞) (IB := IB) (IF := IF) (F := F)
-    (E := AssociatedBundle Circle P F)
   have hEB : Module.finrank ℝ EB = 2 := by simpa using oB.card_eq.symm
   have hcσ : oF.IsPositive (c • σ).val := hσ.smul hc
-  -- The fibre pull-backs are `c • σ`.
-  have hfib (b b' : B) (hb' : b' ∈ ((𝒜).trivAt b).baseSet) :
-      SmoothForm.mpullback _ (((𝒜).trivAt b).contMDiff_fiberInclusionMap
-          (hA.contMDiffOn_trivAt_symm b) hb')
-        (c • associatedForm σ hμ hσG (isConnectionForm_mapCoeff_iff.2 hα) +
-          SmoothForm.mpullback _ hA.contMDiff_proj β) = c • σ := by
-    simp [(restrictsTo_associatedForm hμ hσG
-      (isConnectionForm_mapCoeff_iff.2 hα)).mpullback_fiberInclusionMap_eq hA hb']
   have hβ' (v : F) := (hβ v).isSymplectic.isNondegenerate
   have hcσ' := hcσ.isSymplectic.isNondegenerate
   -- Through the derivative of a chart, the form is a product of area forms pulled back by a shear.
@@ -177,7 +165,6 @@ theorem IsCircleConnectionForm.isOrientedCompatible_smul_associatedForm_add
   refine .of_apply_mfderiv_symm_eq_prod_shear (((isClosed_associatedForm
       hσ.isSymplectic.isClosed hμ hσG _).smul c).add
       ((SmoothForm.isClosed_of_finrank_le hEB.le β).mpullback _ _))
-    (fun b b' hb' ↦ by rw [hfib b b' hb']; exact hcσ)
     fun b x hx ↦ ⟨_,
       (hβ' (((𝒜).trivAt b) x).2).orientation_symplecticFormAt_of_isPositive _ (hβ _) _, _,
       hcσ'.orientation_symplecticFormAt_of_isPositive _ hcσ _,
