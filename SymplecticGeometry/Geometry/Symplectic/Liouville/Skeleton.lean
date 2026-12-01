@@ -7,10 +7,7 @@ module
 
 public import SymplecticGeometry.Geometry.Symplectic.Liouville.Domain
 public import TauCeti.Geometry.Symplectic.Liouville.Flow.Out
-import SymplecticGeometry.Geometry.Manifold.Flow.Basic
-import SymplecticGeometry.Geometry.Manifold.MFDeriv.Prod
 import SymplecticGeometry.Geometry.Symplectic.Liouville.Truncation
-import TauCeti.Geometry.Manifold.RegularValue.Scalar.Sublevel.Topology
 
 /-!
 # The flow-out of the boundary in the completion of a strong filling
@@ -26,15 +23,14 @@ the boundary `∂W`, and `ψ` for the flow of `Ŷ`. Tau Ceti's results on the fl
 (`TauCeti.IsLiouvilleDomain.isOpenEmbedding_flowOf_comp`), a diffeomorphism of `(0, ∞) × ∂W`
 onto the complement of `W` (`TauCeti.IsLiouvilleCompletion.cylindricalEndPartialDiffeomorph`),
 and it pulls the primitive back to `e^u` times its restriction to the boundary
-(`TauCeti.mpullback_globalFlow_comp_eq_symplectization`). This file proves what those results
-ask of `ι`, and how the flow-out reads in the coordinates of the end:
-
-* `ι` is smooth, an immersion and injective, since the end map is an injective local
-  diffeomorphism on `(-ε, ∞) × ∂W`, `ε = collarWidth`;
-* its range is the frontier of the image of `W`: that image is the sublevel `{f ≤ 0}` of the
-  function `f = completionHeight`, at the regular value `0`, whose level is the slice `{0} × ∂W`;
-* for `u > -ε`, `ψ_u (ι x)` is the point `(u, x)` of the end, since the lines of the end are
-  integral curves of `Ŷ`.
+(`TauCeti.mpullback_globalFlow_comp_eq_symplectization`). Those results ask of `ι` that it be a
+smooth injective immersion, which holds for every slice `x ↦ (T, x)`, `T > -ε`, of the end
+(`SymplecticGeometry.IsStrongFilling.contMDiff_completionEnd_mk`,
+`SymplecticGeometry.IsStrongFilling.injective_mfderiv_completionEnd_mk`,
+`SymplecticGeometry.IsStrongFilling.injective_completionEnd_mk`), and that its range be the
+frontier of the image of `W` (`SymplecticGeometry.IsStrongFilling.range_completionEnd_zero`). On
+the end, for `u > -ε`, the flow-out sends `(u, x)` to the point `(u, x)` of the end
+(`SymplecticGeometry.IsStrongFilling.flowOf_completionField_completionEnd`).
 
 It also identifies the range of the flow-out of the boundary of any Tau Ceti completion, for all
 times: it is the set of points whose forward trajectory leaves `W`
@@ -44,17 +40,9 @@ skeleton, and shares its name with `Weinstein/Complement/Skeleton.lean` only in 
 
 ## Main results
 
-* `TauCeti.IsLiouvilleCompletion.range_flowOf_comp`: on a completion of `W`, the flow-out of an
-  injective parametrization of the boundary of `W` has as range the complement of the points
-  whose forward trajectory stays in `W`.
-* `SymplecticGeometry.IsStrongFilling.contMDiff_completionEnd_zero`,
-  `SymplecticGeometry.IsStrongFilling.injective_mfderiv_completionEnd_zero`,
-  `SymplecticGeometry.IsStrongFilling.injective_completionEnd_zero`: `ι` is a smooth injective
-  immersion.
-* `SymplecticGeometry.IsStrongFilling.range_completionEnd_zero`: its range is the frontier of the
-  image of `W`.
-* `SymplecticGeometry.IsStrongFilling.flowOf_completionField_completionEnd_zero`: for `u > -ε`,
-  the flow of `Ŷ` takes `ι x` to the point `(u, x)` of the end in time `u`.
+* `TauCeti.IsLiouvilleCompletion.range_flowOf_comp`: on a completion of `W`, the flow-out of a
+  parametrization of the boundary of `W` has as range the complement of the points whose forward
+  trajectory stays in `W`.
 * `SymplecticGeometry.IsStrongFilling.range_flowOf_completionField_completionEnd_zero`: the range
   of the flow-out of `ι` is the complement of the points whose forward trajectory stays in the
   image of `W`.
@@ -109,59 +97,10 @@ namespace SymplecticGeometry
 variable {n : ℕ} {W : Type*} [TopologicalSpace W] [ChartedSpace (EuclideanHalfSpace (n + 1)) W]
   [IsManifold (𝓡∂ (n + 1)) ∞ W] [T2Space W] [CompactSpace ((𝓡∂ (n + 1)).boundary W)]
 
-variable {σ : SmoothTwoForm (𝓡∂ (n + 1)) W} {U : Set W}
+variable {σ : SmoothTwoForm (𝓡∂ (n + 1)) W}
   {Y : (x : W) → TangentSpace (𝓡∂ (n + 1)) x}
 
 namespace IsStrongFilling
-
-variable (h : IsStrongFilling σ U Y)
-
-/-- The inclusion `x ↦ (0, x)` of the boundary of `W` into its completion is smooth. -/
-theorem contMDiff_completionEnd_zero :
-    ContMDiff (𝓡 n) (𝓡 (n + 1)) ∞ fun x : (𝓡∂ (n + 1)).boundary W ↦ h.completionEnd (0, x) :=
-  h.contMDiffOn_completionEnd.comp_contMDiff (contMDiff_const.prodMk contMDiff_id)
-    fun x ↦ ⟨(neg_lt_zero.2 h.collarWidth_pos : (0 : ℝ) ∈ Ioi (-h.collarWidth)), mem_univ x⟩
-
-/-- The inclusion `x ↦ (0, x)` of the boundary of `W` into its completion is an immersion: its
-differential is injective at every point. -/
-theorem injective_mfderiv_completionEnd_zero (x : (𝓡∂ (n + 1)).boundary W) :
-    Injective (mfderiv (𝓡 n) (𝓡 (n + 1))
-      (fun x : (𝓡∂ (n + 1)).boundary W ↦ h.completionEnd (0, x)) x) := by
-  have hε : (0 : ℝ) ∈ Ioi (-h.collarWidth) := neg_lt_zero.2 h.collarWidth_pos
-  have hd := h.isLocalDiffeomorphOn_completionEnd ⟨(0, x), hε, mem_univ x⟩
-  obtain ⟨e, he⟩ := hd.isInvertible_mfderiv (by simp)
-  have hm := hd.mdifferentiableAt (by simp)
-  intro v w hvw
-  rw [← hm.mfderiv_apply_zero_mk, ← hm.mfderiv_apply_zero_mk, ← he] at hvw
-  exact congrArg Prod.snd (e.injective hvw)
-
-/-- The inclusion `x ↦ (0, x)` of the boundary of `W` into its completion is injective. -/
-theorem injective_completionEnd_zero :
-    Injective fun x : (𝓡∂ (n + 1)).boundary W ↦ h.completionEnd (0, x) := fun x y hxy ↦ by
-  have hε : (0 : ℝ) ∈ Ioi (-h.collarWidth) := neg_lt_zero.2 h.collarWidth_pos
-  exact congrArg Prod.snd (h.injOn_completionEnd ⟨hε, mem_univ x⟩ ⟨hε, mem_univ y⟩ hxy)
-
-/-- The boundary of `W`, included in the completion as the slice `{0} × ∂W` of the end, is the
-frontier of the image of `W`. -/
-theorem range_completionEnd_zero :
-    range (fun x : (𝓡∂ (n + 1)).boundary W ↦ h.completionEnd (0, x)) =
-      frontier (range h.toCompletion) := by
-  rw [← h.setOf_completionHeight_nonpos, IsRegularValue.frontier_setOfPred_le
-    (isRegularValue_completionHeight le_rfl) h.contMDiff_completionHeight.continuous,
-    setOf_completionHeight_eq (by linarith [h.collarWidth_pos]), singleton_prod, image_image,
-    image_univ]
-
-/-- **The flow-out of the boundary along the end.** For `u > -ε`, `ε = collarWidth`, the flow
-of the Liouville field of the completion takes the boundary point `(0, x)` in time `u` to the
-point `(u, x)` of the end. -/
-theorem flowOf_completionField_completionEnd_zero {u : ℝ} (hu : -h.collarWidth < u)
-    (x : (𝓡∂ (n + 1)).boundary W) :
-    flowOf h.completionField u (h.completionEnd (0, x)) = h.completionEnd (u, x) := by
-  have hε := h.collarWidth_pos
-  simpa using ((h.isMIntegralCurveOn_completionEnd x).mono Ioo_subset_Ioi_self).flowOf_sub_eq
-    (a := -h.collarWidth) (b := |u| + 1) (t₀ := 0) (t := u)
-    (h.contMDiff_completionField.of_le (by simp)) ⟨by linarith, by positivity⟩
-    ⟨hu, by linarith [le_abs_self u]⟩
 
 /-- **The range of the flow-out of the boundary.** For a strong filling `(W, σ, Y)` with `Y`
 Liouville on all of `W` and `W` compact, the points `ψ_u (0, x)` of the completion, `u ∈ ℝ`,
