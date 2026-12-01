@@ -504,7 +504,7 @@ hypotheses of `surjective_mfderiv_tubePolarMap`, let `q` be the Hadamard quotien
 `u p = dg_p (ξ p.1, 0)` along `g p = Ψ (discBundlePolar Q k p)`, for the fundamental vector
 field `ξ` of `circleLieGenerator` on the frames. At every point `p` of `polarQuotientOpens`,
 the slice `r = 0` included, the map `(v, t) ↦ dg_p v + t • q p` from the tangent space of
-`S × ℝ` at `p` times `ℝ` onto the tangent space of `M` at `g p` is surjective. -/
+`S × ℝ` at `p` times `ℝ` to the tangent space of `M` at `g p` is surjective. -/
 theorem surjective_mfderiv_coprod_toSpanSingleton_hadamardQuotient [FiniteDimensional ℝ E]
     {αQ : SmoothForm (IB.prod (𝓡 1)) (ManifoldTotalSpace Circle Q) ℝ 1} (hk : k ≠ 0)
     (hαQ : IsCircleConnectionForm αQ) {τ : SmoothForm IB B ℝ 2}
