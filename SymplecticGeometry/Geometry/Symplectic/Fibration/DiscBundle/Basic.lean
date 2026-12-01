@@ -830,6 +830,25 @@ theorem spherePrimitive_apply (hα : IsCircleConnectionForm α)
   ring
 
 omit [FiniteDimensional ℝ EB] [IB.Boundaryless] in
+/-- **The model primitive on a slice.** The pull-back of `spherePrimitive k hα` along the slice
+`φ ↦ (φ, r)` of `S × ℝ` is `(r² / 2 - c) A_S`, for `c = (2 π k)⁻¹` and
+`A_S = sphereConnectionForm hα k`. -/
+theorem mpullback_prodMk_spherePrimitive (hα : IsCircleConnectionForm α) (r : ℝ) :
+    SmoothForm.mpullback
+        (fun φ : ManifoldTotalSpace Circle (Fiber ℂ (PowerModel k) (PowerBundle Q k) ℂ) ↦ (φ, r))
+        (contMDiff_id.prodMk contMDiff_const) (spherePrimitive k hα) =
+      (r ^ 2 / 2 - (2 * π * k)⁻¹) • sphereConnectionForm hα k := by
+  rw [spherePrimitive_def, SmoothForm.mpullback_funSMulₗ,
+    SmoothForm.mpullback_mpullback_of_comp_eq (g := Prod.fst) _ _ contMDiff_id contMDiff_id rfl,
+    SmoothForm.mpullback_id, LinearMap.id_apply, ← SmoothForm.funSMulₗ_const]
+  refine congrArg (fun g ↦ SmoothForm.funSMulₗ g _) (ContMDiffMap.ext fun φ ↦ ?_)
+  refine (ContMDiffMap.comp_apply _ _ φ).trans ?_
+  simp only [ContMDiffMap.coe_sub, ContMDiffMap.coe_smul, ContMDiffMap.coe_pow,
+    ContMDiffMap.const_apply, Pi.sub_apply, Pi.smul_apply, Pi.pow_apply, ContMDiffMap.snd_apply,
+    smul_eq_mul, ContMDiffMap.coeFn_mk]
+  ring
+
+omit [FiniteDimensional ℝ EB] [IB.Boundaryless] in
 /-- **The model primitive on the slice `r = 0`.** The pull-back of `spherePrimitive k hα` along
 the slice `φ ↦ (φ, 0)` of `S × ℝ` is `-(2 π k)⁻¹ A_S`, for `A_S = sphereConnectionForm hα k`. -/
 theorem mpullback_prodMk_zero_spherePrimitive (hα : IsCircleConnectionForm α) :
@@ -838,12 +857,7 @@ theorem mpullback_prodMk_zero_spherePrimitive (hα : IsCircleConnectionForm α) 
           (φ, (0 : ℝ)))
         (contMDiff_id.prodMk contMDiff_const) (spherePrimitive k hα) =
       -(2 * π * k : ℝ)⁻¹ • sphereConnectionForm hα k := by
-  rw [spherePrimitive_def, SmoothForm.mpullback_funSMulₗ,
-    SmoothForm.mpullback_mpullback_of_comp_eq (g := Prod.fst) _ _ contMDiff_id contMDiff_id rfl,
-    SmoothForm.mpullback_id, LinearMap.id_apply, ← SmoothForm.funSMulₗ_const]
-  refine congrArg (fun g ↦ SmoothForm.funSMulₗ g _) (ContMDiffMap.ext fun φ ↦ ?_)
-  refine (ContMDiffMap.comp_apply _ _ φ).trans ?_
-  simp
+  rw [mpullback_prodMk_spherePrimitive, zero_pow two_ne_zero, zero_div, zero_sub]
 
 /-- Under the curvature hypothesis `k F_α = -(2 π k) τ`, the pull-back of `A_S` to `S × ℝ` has
 exterior derivative `-(2 π k) p^* τ`, where `p` is the projection of `S × ℝ` to `B`. -/
