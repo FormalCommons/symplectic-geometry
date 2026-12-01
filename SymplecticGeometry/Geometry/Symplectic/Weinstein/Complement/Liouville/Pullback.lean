@@ -169,11 +169,11 @@ theorem exists_Ioo_isMIntegralCurveOn_radialMap (hk : 0 < k) (hα : IsCircleConn
     apply Subtype.ext
     rw [hΦ 0 y h0a.2 (hsub h0a).2, radialRadius_zero hk' hε.le, ← he, e.apply_symm_apply]
 
-omit [I.Boundaryless] [T2Space M] [T2Space W] [CompactSpace ((𝓡∂ (n + 1)).boundary W)] in
+omit [T2Space W] [CompactSpace ((𝓡∂ (n + 1)).boundary W)] in
 /-- **The radial map is smooth.** In the setting of `exists_Ioo_isMIntegralCurveOn_radialMap`,
-with `Z = ∂W` and `ι` the restriction to `∂W` of a smooth map `ι : W → nonzeroOpens hs`, the
-map `Φ` is smooth at each point `(t, x)` with `t < T` and `ρ t < r₁`, as the flow of
-`correctedLiouvilleField` out of the slice `t = 0`. -/
+with `M` Hausdorff and boundaryless, `Z = ∂W`, and `ι` the restriction to `∂W` of a smooth map
+`ι : W → nonzeroOpens hs`, the map `Φ` is smooth at each point `(t, x)` with `t < T` and
+`ρ t < r₁`, as the flow of `correctedLiouvilleField` out of the slice `t = 0`. -/
 theorem contMDiffAt_radialMap (hk : 0 < k) (hα : IsCircleConnectionForm α)
     {τ : SmoothForm IB B ℝ 2}
     (hcurv : (k : ℝ) • (hα.mpullback_pullbackLift f).curvature = -(2 * π * k) • τ)
