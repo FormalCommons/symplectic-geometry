@@ -469,10 +469,9 @@ dimension zero `v = 0`. -/
 theorem mul_norm_le_norm_fderiv_delReading_of_le_delTransversalityQuantity {η : ℝ} {k : ℕ}
     {s : Π y, PowerBundle P k y} {x : M} (h : η ≤ D.delTransversalityQuantity k s x)
     (hu : ‖D.delReading k x s 0‖ < η) (v : StdSpace ι) :
-    η * ‖v‖ ≤ ‖fderiv ℝ (D.delReading k x s) 0 v‖ := by
-  rcases isEmpty_or_nonempty ι with hι | hι
-  · simp [Subsingleton.elim v 0]
-  · exact (D.le_delTransversalityQuantity_iff k s x).1 h hu v
+    η * ‖v‖ ≤ ‖fderiv ℝ (D.delReading k x s) 0 v‖ :=
+  ContinuousLinearMap.mul_norm_le_of_le_maxNormInvRightInverseNorm
+    (finrank_euclideanSpace_sum_self_eq_finrank_euclideanSpace_complex ι) h hu v
 
 /-- **Real transversality bounds the transversality quantity of `∂ s`.** For `ι` nonempty, if
 the reading of `∂ s` in the chart centred at `x` is real transverse to `0` with

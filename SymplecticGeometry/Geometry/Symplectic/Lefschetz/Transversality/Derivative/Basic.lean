@@ -144,7 +144,9 @@ target: `ContinuousLinearMap.maxNormInvRightInverseNorm` of the two, as
 `SymplecticGeometry.RescaledUnitaryCharts.delTransversalityQuantity` is for sections with the
 whole derivative. Its lower bounds are characterized in the same way, by
 `ContinuousLinearMap.le_maxNormInvRightInverseNorm_iff`
-(`SymplecticGeometry.RescaledUnitaryCharts.le_quotientDelTransversalityQuantity_iff`).
+(`SymplecticGeometry.RescaledUnitaryCharts.le_quotientDelTransversalityQuantity_iff`); the
+forward direction needs no nonempty `ι`
+(`mul_norm_le_norm_complexLinearPart_of_le_quotientDelTransversalityQuantity`).
 `D.IsUniformlyTransverseQuotientDel ε η s` asks, for `k` large, that the quantity be at least
 `η` at every point where `ε ≤ ‖s k y‖`, for the pair where its first component carries at least
 half of the norm, and for the swapped pair where the second does. It is monotone in `ε` and `η`
@@ -673,6 +675,23 @@ theorem le_quotientDelTransversalityQuantity_iff [DecidableEq ι] [Nonempty ι] 
           (fderiv ℝ (D.quotientDelReading k x s) 0) v‖) :=
   ContinuousLinearMap.le_maxNormInvRightInverseNorm_iff
     (finrank_euclideanSpace_sum_self_eq_finrank_euclideanSpace_complex ι)
+
+/-- **A lower bound from the transversality quantity of `∂` of the pencil quotient.** If `η` is
+at most the transversality quantity at `x` and the reading `u = D.quotientDelReading k x s` has
+`‖u 0‖ < η`, then the complex-linear part `A` of `fderiv ℝ u 0` (for `J₀` and multiplication by
+`i`) satisfies `η * ‖v‖ ≤ ‖A v‖` for every `v`. This holds in every dimension. -/
+theorem mul_norm_le_norm_complexLinearPart_of_le_quotientDelTransversalityQuantity
+    [DecidableEq ι] {η : ℝ} {k : ℕ} {s : Π y, PowerBundle P k y × PowerBundle P k y} {x : M}
+    (h : η ≤ D.quotientDelTransversalityQuantity k s x)
+    (hu : ‖D.quotientDelReading k x s 0‖ < η) (v : StdSpace ι) :
+    η * ‖v‖ ≤
+      ‖complexLinearPartContinuousLinearMap
+        (stdComplexStructureCLM ι)
+        (Complex.smulIEquiv (EuclideanSpace ℂ ι) :
+          EuclideanSpace ℂ ι →L[ℝ] EuclideanSpace ℂ ι)
+        (fderiv ℝ (D.quotientDelReading k x s) 0) v‖ :=
+  ContinuousLinearMap.mul_norm_le_of_le_maxNormInvRightInverseNorm
+    (finrank_euclideanSpace_sum_self_eq_finrank_euclideanSpace_complex ι) h hu v
 
 /-- A sequence `s` of pairs, `s k` a pair of sections of `PowerBundle P k`, is **uniformly
 transverse in the sense of `∂` of the pencil quotient** with constants `ε` and `η` when, for `k`
