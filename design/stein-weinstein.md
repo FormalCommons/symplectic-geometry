@@ -6438,16 +6438,36 @@ containing `ι '' closedBall 0 1`:
         that is the weight of one side, and `ψ' / ψ` is unbounded where
         `ψ` tends to `0`. So, with `r = max h_𝓛 h_𝓢 / min h_𝓛 h_𝓢` at
         the crossing and `ρ ≤ 101 * W`, the clause holds only with `B`
-        at least of order `r * log r ^ 2`. Before the shift, for
+        at least of order `r * log r ^ 2`. Another smoothing of the
+        minimum would not remove the factor `r`. Let `ψ` be the weight
+        of the faster leaf as a function of `x = 𝓛 - 𝓢`, rising from
+        `0` to `1` on `Icc (-W) W` (outside it the smoothed minimum is
+        the minimum, which the ends and pieces 2 and 4 need). At fixed
+        `R`, with the speeds of the same order across the crossing and
+        `J ≥ W` (piece 3), the clause asks, up to terms of order
+        `h ^ 2 * J` and in units of the slower speed,
+        `|ψ'| * (r - 1) ^ 2 * J ≤ B * g ^ 2` with
+        `g = 1 + (r - 1) * ψ`. That bounds the derivative of `1 / g` in
+        `x` by `B / ((r - 1) * J)`, and `1 / g` falls from `1` to
+        `1 / r` over a length `2 * W`, so `B ≥ (r - 1) ^ 2 / (2 * r)`.
+        So the leaves must cross where their speeds are comparable.
+        Before the shift, for
         `t ≤ 5 / 8`, the crossings are those of piece 3 of the profile,
         where both leaves have slopes in `Icc (1 / 6) (2 / 3)` and radii
         of order `δ`, so `r` is an absolute constant. During the shift
-        they pass over the turn and the Struwe piece of `Σ` (piece 3
-        above). Write `t_c ∈ Icc (5 / 8) (3 / 4)` for the first `t` at
-        which they leave the Struwe piece of the profile's leaf for the
-        turn and the cylinder of `Σ`; they stay on these up to `t = 1`,
-        on the cylinder from `t = 3 / 4` on. On `Icc t_c 1`, as
-        `t_c ≥ 5 / 8`, `u * h_𝓢` is of order at most
+        they pass over the Struwe piece and the turn of `Σ` (piece 3
+        above), at radii of order `δ`. There `θ = 0` and `ϖ = 0`, and
+        the dilation gives `u * h_𝓢` the term
+        `(y * Σ' - Σ) / (2 * Σ)`, of order `Σ' / δ` where `Σ'` is large
+        against `δ`. So `r` is of order at most `1 / γ + 1 / Σ'` there.
+        That is a power of `1 / γ` while `Σ'` is at least a power of
+        `γ`, on the Struwe piece and the steep part of the turn. Write
+        `t_c ∈ Icc (5 / 8) (3 / 4)` for the first `t` at which the
+        crossings reach the flat end of the turn, where `Σ'` is at most
+        of order `δ * u * φ'`. From `t_c` on they stay on the flat end
+        and the cylinder up to `t = 1`, on the cylinder from `t = 3 / 4`
+        on. There the dilation term is of order at most `u * φ'`, so
+        `u * h_𝓢` is of order at most
         `u * φ' ≤ 2 + 16 * μ / Δ` (`ϖ = 0` before `t = 1`, and the
         shrinking does not move the cylinder), while the lead-in has a
         radius of order `δ` on `Icc t_c (7 / 8)`, where `φ ≤ 1 / 160`:
@@ -6461,9 +6481,9 @@ containing `ι '' closedBall 0 1`:
         past the points of slope one (#12632)*, such a `B` leaves a
         margin of order `1 / r` at best, not a power of `γ`. So the
         leaves of #12798 do not give #12794 a
-        `B` that is a power of `γ` on `Icc t_c 1` in `t`; the change
-        of the leaves that this asks for is proposed in an issue of its
-        own, and the statement below leaves the label out.
+        `B` that is a power of `γ` on `Icc t_c 1` in `t`; #12862 changes
+        the leaves for this, and the statement below leaves the label
+        out until it does.
     - *The statement.* In a new file `Surround/GradualJoin/Bounds.lean`,
       importing `Surround/GradualJoin/Basic.lean`,
       `exists_gradualJoinFamily_bounds`: an absolute `C ≥ 1` such that,
