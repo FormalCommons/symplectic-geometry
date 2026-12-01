@@ -6,10 +6,13 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Symplectic.Flux.Hamiltonian
+public import TauCeti.Geometry.Symplectic.Flux.CompactSupport.Hamiltonian
+import SymplecticGeometry.Geometry.Diffeomorphism.Diffeotopy.Velocity
 import SymplecticGeometry.Geometry.Manifold.ContMDiff.TimeExtension
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.TimeExtension
 import SymplecticGeometry.Geometry.Symplectic.Manifold.Family
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Smooth
+import TauCeti.Geometry.Symplectic.Flux.Hamiltonian.Velocity
 
 /-!
 # Compactly supported Hamiltonian diffeomorphisms
@@ -22,16 +25,20 @@ every `t`, outside one compact set `K ⊆ M`. Tau Ceti reads Hamiltonians along 
 `F (x, t) = 0` whenever `φ_t x ∉ K`
 (`TauCeti.Diffeotopy.IsCompactlySupportedHamiltonian`); read on `M` with
 `TauCeti.Diffeotopy.IsGeneratedBy`, it is the original condition
-(`TauCeti.Diffeotopy.isCompactlySupportedHamiltonian_iff_isGeneratedBy`). The final maps of
-these diffeotopies form the group `Ham_c(M, σ)`
-(`TauCeti.SmoothForm.compactlySupportedHamiltonianGroup`).
+(`TauCeti.Diffeotopy.isCompactlySupportedHamiltonian_iff_isGeneratedBy`).
+
+The group `Ham_c(M, σ)` is Tau Ceti's `TauCeti.SmoothForm.compactHamiltonianGroup`, whose
+diffeotopies are moreover asked to be the identity outside a compact set. For a nondegenerate `σ`
+on a finite-dimensional Hausdorff manifold this is automatic: the velocity of a compactly
+supported Hamiltonian diffeotopy vanishes off `K`, so `φ_t` fixes every point off `K`
+(`TauCeti.Diffeotopy.IsCompactlySupportedHamiltonian.exists_eqOn_id`). There `Ham_c(M, σ)` is the
+group of final maps of the diffeotopies of the predicate
+(`TauCeti.SmoothForm.mem_compactHamiltonianGroup_iff_isCompactlySupportedHamiltonian`).
 
 ## Main definitions
 
 * `TauCeti.Diffeotopy.IsCompactlySupportedHamiltonian σ Φ`: `Φ` is a Hamiltonian diffeotopy of
   `σ` with a Hamiltonian that vanishes off a compact set.
-* `TauCeti.SmoothForm.compactlySupportedHamiltonianGroup σ`: the group `Ham_c(M, σ)` of final
-  maps of such diffeotopies.
 
 ## Main results
 
@@ -46,12 +53,11 @@ these diffeotopies form the group `Ham_c(M, σ)`
   `TauCeti.Diffeotopy.IsCompactlySupportedHamiltonian.transDiffeomorph`: composites, inverses and
   conjugates by diffeomorphisms preserving `σ` of compactly supported Hamiltonian diffeotopies are
   compactly supported Hamiltonian diffeotopies.
-* `TauCeti.SmoothForm.compactlySupportedHamiltonianGroup_le_hamiltonianGroup`: `Ham_c(M, σ)` lies
-  in `Ham(M, σ)`.
-* `TauCeti.SmoothForm.normal_compactlySupportedHamiltonianGroup_subgroupOf_diffeomorphStabilizer`:
-  `Ham_c(M, σ)` is normal in the group of diffeomorphisms preserving `σ`.
-* `TauCeti.SmoothForm.compactlySupportedHamiltonianGroup_eq_hamiltonianGroup`: on a compact
-  manifold, `Ham_c(M, σ) = Ham(M, σ)`.
+* `TauCeti.SmoothForm.mem_compactHamiltonianGroup_iff_isCompactlySupportedHamiltonian`: for a
+  nondegenerate `σ` on a finite-dimensional Hausdorff manifold, `Ham_c(M, σ)` consists of the
+  final maps of compactly supported Hamiltonian diffeotopies.
+* `TauCeti.SmoothForm.compactHamiltonianGroup_eq_hamiltonianGroup`: on a compact manifold,
+  `Ham_c(M, σ) = Ham(M, σ)`.
 * `TauCeti.Diffeotopy.exists_isCompactlySupportedHamiltonian`: for a symplectic `σ`, every smooth
   function on `M × [0, 1]` that vanishes off a compact set `K ⊆ M` generates a compactly
   supported Hamiltonian diffeotopy, which fixes every point outside `K`.
@@ -74,10 +80,7 @@ on each connected component, gives another Hamiltonian of the same diffeotopy
 (`TauCeti.Diffeotopy.IsGeneratedBy.exists_sub_eq`), and a diffeotopy can be compactly supported
 without having a Hamiltonian that vanishes off a compact set.
 
-The subgroup and its API follow Tau Ceti's `TauCeti.SmoothForm.hamiltonianGroup`,
-`TauCeti.SmoothForm.mul_mul_inv_mem_hamiltonianGroup` and
-`TauCeti.SmoothForm.normal_hamiltonianGroup_subgroupOf_diffeomorphStabilizer`, and the rules for
-the predicate add compact sets to Tau Ceti's `TauCeti.Diffeotopy.IsHamiltonian.trans`,
+The rules for the predicate add compact sets to Tau Ceti's `TauCeti.Diffeotopy.IsHamiltonian.trans`,
 `TauCeti.Diffeotopy.IsHamiltonian.symm` and `TauCeti.Diffeotopy.IsHamiltonian.transDiffeomorph`.
 
 The diffeotopy of `TauCeti.Diffeotopy.exists_interior_velocity_eq` is Tau Ceti's
@@ -345,71 +348,85 @@ end Flow
 
 end Diffeotopy
 
+/-! ### Compactly supported Hamiltonian diffeotopies fix a compact complement -/
+
+namespace Diffeotopy
+
+variable {E H : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [TopologicalSpace H]
+  {J : ModelWithCorners ℝ E H} {M : Type*} [TopologicalSpace M] [ChartedSpace H M]
+  [IsManifold J ∞ M] {σ : SmoothForm J M ℝ 2} {Φ : Diffeotopy J ∞ M}
+
+/-- A diffeotopy preserving `σ` that is the identity outside a compact set `K`, with a Hamiltonian
+`F` such that `F (x, t) = 0` for `x` outside a compact set `L`, is a compactly supported
+Hamiltonian diffeotopy: its Hamiltonian vanishes whenever `φ_t x ∉ K ∪ L`. -/
+theorem isCompactlySupportedHamiltonian_of_eqOn_id {K L : Set M} {F : M × unitInterval → ℝ}
+    (hK : IsCompact K) (hΦK : ∀ t, EqOn (fun x ↦ Φ (t, x)) id Kᶜ)
+    (hΦ : ∀ t, Φ.timeSlice t ∈ SmoothForm.diffeomorphStabilizer σ) (hF : Φ.HasHamiltonian σ F)
+    (hL : IsCompact L) (hFL : ∀ x ∉ L, ∀ t, F (x, t) = 0) :
+    Φ.IsCompactlySupportedHamiltonian σ := by
+  refine ⟨hΦ, F, hF, K ∪ L, hK.union hL, fun p hp ↦ hFL p.1 (fun hpL ↦ hp ?_) p.2⟩
+  rw [mem_union, not_or] at hp
+  -- `φ_t` fixes `y = φ_t x ∉ K`, so `x = y` by injectivity of `φ_t`.
+  have hy : Φ.timeSlice p.2 p.1 = Φ.timeSlice p.2 (Φ.cylinderMap p) := by
+    rw [timeSlice_apply, timeSlice_apply, hΦK p.2 hp.1, id_eq, cylinderMap_apply]
+  exact absurd ((Φ.timeSlice p.2).injective hy ▸ hpL) hp.2
+
+/-- For a nondegenerate `σ` on a finite-dimensional Hausdorff manifold, a compactly supported
+Hamiltonian diffeotopy `φ_t` fixes, at every time, each point outside some compact set `K`, and
+has a Hamiltonian `F` with `F (x, t) = 0` for `x ∉ K`. -/
+theorem IsCompactlySupportedHamiltonian.exists_eqOn_id [FiniteDimensional ℝ E] [T2Space M]
+    (hσ : SmoothTwoForm.IsNondegenerate σ) (hΦ : Φ.IsCompactlySupportedHamiltonian σ) :
+    ∃ (F : M × unitInterval → ℝ) (K : Set M), Φ.HasHamiltonian σ F ∧ IsCompact K ∧
+      (∀ t, EqOn (fun x ↦ Φ (t, x)) id Kᶜ) ∧ ∀ x ∉ K, ∀ t, F (x, t) = 0 := by
+  obtain ⟨-, F, hF, K, hK, hFK⟩ := hΦ
+  -- The Hamiltonian `F_t ∘ φ_t⁻¹` of the velocity vanishes on the open set `Kᶜ`, so the velocity
+  -- vanishes there, and the constant curve at `x ∉ K` solves the equation of `φ_t`.
+  have hfix (t : unitInterval) (x : M) (hx : x ∉ K) : Φ (t, x) = x := by
+    refine Φ.apply_eq_of_mfderiv_eq_velocity (γ := fun _ ↦ x) mdifferentiable_const
+      (fun s ↦ ?_) t
+    have hH : ((fun y ↦ F (y, s)) ∘ (Φ.timeSlice s).symm) =ᶠ[nhds x] fun _ ↦ 0 := by
+      filter_upwards [hK.isClosed.isOpen_compl.mem_nhds hx] with y hy
+      refine hFK _ ?_
+      rwa [cylinderMap_apply, ← timeSlice_apply, Diffeomorph.apply_symm_apply]
+    rw [mfderiv_const, hσ.isHamiltonianVectorField_iff_eq.1
+      (hF.isHamiltonianVectorField_velocity s), hσ.hamiltonianVectorField_eq_zero_iff.2
+      (by rw [hH.mvfderiv_eq, mvfderiv_const]), zero_apply]
+  refine ⟨F, K, hF, hK, fun t x hx ↦ hfix t x hx, fun x hx t ↦ hFK _ ?_⟩
+  rwa [cylinderMap_apply, hfix t x hx]
+
+end Diffeotopy
+
+/-! ### The compactly supported Hamiltonian group -/
+
 namespace SmoothForm
 
 variable {E H : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [TopologicalSpace H]
   {J : ModelWithCorners ℝ E H} {M : Type*} [TopologicalSpace M] [ChartedSpace H M]
   [IsManifold J ∞ M] {σ : SmoothForm J M ℝ 2}
 
-variable (σ) in
-/-- The group `Ham_c(M, σ)` of **compactly supported Hamiltonian diffeomorphisms** of a two-form
-`σ`: the final diffeomorphisms `φ₁` of the compactly supported Hamiltonian diffeotopies `φ_t` of
-`σ` (`TauCeti.Diffeotopy.IsCompactlySupportedHamiltonian`). -/
-def compactlySupportedHamiltonianGroup : Subgroup (M ≃ₘ⟮J, J⟯ M) where
-  carrier := {φ | ∃ Φ : Diffeotopy J ∞ M, Φ.IsCompactlySupportedHamiltonian σ ∧ Φ.final = φ}
-  one_mem' := ⟨Diffeotopy.refl J ∞ M, Diffeotopy.isCompactlySupportedHamiltonian_refl,
-    Diffeotopy.final_refl⟩
-  mul_mem' := by
-    rintro _ _ ⟨Φ, hΦ, rfl⟩ ⟨Ψ, hΨ, rfl⟩
-    exact ⟨Ψ.trans Φ, hΨ.trans hΦ, by rw [Diffeotopy.final_trans, Diffeomorph.mul_def]⟩
-  inv_mem' := by
-    rintro _ ⟨Φ, hΦ, rfl⟩
-    exact ⟨Φ.symm, hΦ.symm, by rw [Diffeotopy.final_symm, Diffeomorph.inv_def]⟩
-
-/-- A diffeomorphism lies in `Ham_c(M, σ)` exactly when it is the final diffeomorphism of a
-compactly supported Hamiltonian diffeotopy. -/
-theorem mem_compactlySupportedHamiltonianGroup {φ : M ≃ₘ⟮J, J⟯ M} :
-    φ ∈ compactlySupportedHamiltonianGroup σ ↔
-      ∃ Φ : Diffeotopy J ∞ M, Φ.IsCompactlySupportedHamiltonian σ ∧ Φ.final = φ :=
-  Iff.rfl
-
-/-- The final diffeomorphism of a compactly supported Hamiltonian diffeotopy lies in
-`Ham_c(M, σ)`. -/
-theorem final_mem_compactlySupportedHamiltonianGroup {Φ : Diffeotopy J ∞ M}
-    (hΦ : Φ.IsCompactlySupportedHamiltonian σ) :
-    Φ.final ∈ compactlySupportedHamiltonianGroup σ :=
-  ⟨Φ, hΦ, rfl⟩
-
-/-- Compactly supported Hamiltonian diffeomorphisms are Hamiltonian: `Ham_c(M, σ) ≤ Ham(M, σ)`. -/
-theorem compactlySupportedHamiltonianGroup_le_hamiltonianGroup :
-    compactlySupportedHamiltonianGroup σ ≤ hamiltonianGroup σ := by
-  rintro _ ⟨Φ, hΦ, rfl⟩
-  exact final_mem_hamiltonianGroup hΦ.isHamiltonian
-
-/-- Conjugating a compactly supported Hamiltonian diffeomorphism by a diffeomorphism `f`
-preserving `σ` gives a compactly supported Hamiltonian diffeomorphism. -/
-theorem mul_mul_inv_mem_compactlySupportedHamiltonianGroup {f φ : M ≃ₘ⟮J, J⟯ M}
-    (hf : f ∈ diffeomorphStabilizer σ) (hφ : φ ∈ compactlySupportedHamiltonianGroup σ) :
-    f * φ * f⁻¹ ∈ compactlySupportedHamiltonianGroup σ := by
-  obtain ⟨Φ, hΦ, rfl⟩ := hφ
-  exact ⟨Φ.transDiffeomorph f, hΦ.transDiffeomorph hf,
-    Diffeotopy.final_transDiffeomorph_eq_mul_mul_inv Φ f⟩
-
-/-- `Ham_c(M, σ)` is a normal subgroup of the group of diffeomorphisms preserving `σ`. -/
-instance normal_compactlySupportedHamiltonianGroup_subgroupOf_diffeomorphStabilizer :
-    ((compactlySupportedHamiltonianGroup σ).subgroupOf (diffeomorphStabilizer σ)).Normal :=
-  (Subgroup.normal_subgroupOf_iff (compactlySupportedHamiltonianGroup_le_hamiltonianGroup.trans
-    hamiltonianGroup_le_diffeomorphStabilizer)).2
-    fun _ _ hφ hf ↦ mul_mul_inv_mem_compactlySupportedHamiltonianGroup hf hφ
+/-- For a nondegenerate `σ` on a finite-dimensional Hausdorff manifold, a diffeomorphism lies in
+Tau Ceti's compactly supported Hamiltonian group `Ham_c(M, σ)` exactly when it is the final
+diffeomorphism of a compactly supported Hamiltonian diffeotopy
+(`TauCeti.Diffeotopy.IsCompactlySupportedHamiltonian`). -/
+theorem mem_compactHamiltonianGroup_iff_isCompactlySupportedHamiltonian [FiniteDimensional ℝ E]
+    [T2Space M] (hσ : SmoothTwoForm.IsNondegenerate σ) {φ : M ≃ₘ⟮J, J⟯ M} :
+    φ ∈ compactHamiltonianGroup σ ↔
+      ∃ Φ : Diffeotopy J ∞ M, Φ.IsCompactlySupportedHamiltonian σ ∧ Φ.final = φ := by
+  refine ⟨fun hφ ↦ ?_, fun ⟨Φ, hΦ, hφ⟩ ↦ ?_⟩
+  · obtain ⟨Φ, ⟨K, hK, hΦK⟩, hΦ, ⟨F, L, hF, hL, hFL⟩, rfl⟩ := mem_compactHamiltonianGroup.1 hφ
+    exact ⟨Φ, Diffeotopy.isCompactlySupportedHamiltonian_of_eqOn_id hK hΦK hΦ hF hL hFL, rfl⟩
+  · obtain ⟨F, K, hF, hK, hΦK, hFK⟩ := hΦ.exists_eqOn_id hσ
+    exact hφ ▸ final_mem_compactHamiltonianGroup hK hΦK hΦ.1 hF hK hFK
 
 /-- On a compact manifold, every Hamiltonian diffeomorphism is compactly supported:
 `Ham_c(M, σ) = Ham(M, σ)`. -/
-theorem compactlySupportedHamiltonianGroup_eq_hamiltonianGroup [CompactSpace M] :
-    compactlySupportedHamiltonianGroup σ = hamiltonianGroup σ := by
-  refine le_antisymm compactlySupportedHamiltonianGroup_le_hamiltonianGroup fun φ hφ ↦ ?_
+theorem compactHamiltonianGroup_eq_hamiltonianGroup [CompactSpace M] :
+    compactHamiltonianGroup σ = hamiltonianGroup σ := by
+  refine le_antisymm compactHamiltonianGroup_le_hamiltonianGroup fun φ hφ ↦ ?_
   obtain ⟨Φ, hΦ, rfl⟩ := mem_hamiltonianGroup.1 hφ
-  exact final_mem_compactlySupportedHamiltonianGroup
-    (Diffeotopy.isCompactlySupportedHamiltonian_of_compactSpace hΦ)
+  obtain ⟨hΦσ, F, hF⟩ := Diffeotopy.isHamiltonian_iff.1 hΦ
+  exact final_mem_compactHamiltonianGroup isCompact_univ (fun _ _ hx ↦ (hx (mem_univ _)).elim)
+    hΦσ hF isCompact_univ fun _ hx ↦ (hx (mem_univ _)).elim
 
 end SmoothForm
 
@@ -471,11 +488,12 @@ theorem isHamiltonian_iff_and_normal_hamiltonianGroup (hσ : σ.IsSymplectic) :
       IsCompact K → (∀ p : M × unitInterval, p.1 ∉ K → G p = 0) →
       ∃ Φ : Diffeotopy J ∞ M, Φ.IsGeneratedBy σ G ∧ Φ.IsCompactlySupportedHamiltonian σ ∧
         ∀ t, ∀ x ∉ K, Φ (t, x) = x) ∧
-    SmoothForm.compactlySupportedHamiltonianGroup σ ≤ SmoothForm.hamiltonianGroup σ ∧
-    ((SmoothForm.compactlySupportedHamiltonianGroup σ).subgroupOf
+    (∀ φ : M ≃ₘ⟮J, J⟯ M, φ ∈ SmoothForm.compactHamiltonianGroup σ ↔
+      ∃ Φ : Diffeotopy J ∞ M, Φ.IsCompactlySupportedHamiltonian σ ∧ Φ.final = φ) ∧
+    SmoothForm.compactHamiltonianGroup σ ≤ SmoothForm.hamiltonianGroup σ ∧
+    ((SmoothForm.compactHamiltonianGroup σ).subgroupOf
       (SmoothForm.diffeomorphStabilizer σ)).Normal ∧
-    (CompactSpace M →
-      SmoothForm.compactlySupportedHamiltonianGroup σ = SmoothForm.hamiltonianGroup σ) :=
+    (CompactSpace M → SmoothForm.compactHamiltonianGroup σ = SmoothForm.hamiltonianGroup σ) :=
   ⟨fun _ hΦ ↦ ⟨Diffeotopy.isHamiltonian_iff_forall_interiorₗ_velocity_mem_exactForms hΦ,
       Diffeotopy.isHamiltonian_iff_exists_isGeneratedBy.trans (and_iff_right hΦ)⟩,
     fun _ _ _ hF hG ↦ hF.exists_sub_eq hG,
@@ -486,9 +504,11 @@ theorem isHamiltonian_iff_and_normal_hamiltonianGroup (hσ : σ.IsSymplectic) :
     inferInstance,
     fun _ ↦ Diffeotopy.isCompactlySupportedHamiltonian_iff_isGeneratedBy,
     fun _ _ hG hK hGK ↦ Diffeotopy.exists_isCompactlySupportedHamiltonian hσ hG hK hGK,
-    SmoothForm.compactlySupportedHamiltonianGroup_le_hamiltonianGroup,
+    fun _ ↦ SmoothForm.mem_compactHamiltonianGroup_iff_isCompactlySupportedHamiltonian
+      hσ.isNondegenerate,
+    SmoothForm.compactHamiltonianGroup_le_hamiltonianGroup,
     inferInstance,
-    fun _ ↦ SmoothForm.compactlySupportedHamiltonianGroup_eq_hamiltonianGroup⟩
+    fun _ ↦ SmoothForm.compactHamiltonianGroup_eq_hamiltonianGroup⟩
 
 end SmoothTwoForm.IsSymplectic
 
