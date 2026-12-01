@@ -7141,7 +7141,16 @@ containing `ι '' closedBall 0 1`:
         `L (v u) (X u)` and `X_S`: it involves `∂²(log L)/∂u²` and the
         bounds (D1)–(D3) of the profile at `(v u, X u)`, `c'`, and
         `X_S''`, and, during the shift, `s''`, against an `h ^ 2` of
-        order `1 / δ ^ 2` at the crossing there.
+        order `1 / δ ^ 2` at the crossing there. Away from the crossing
+        this does not hold yet. The lowering subtracts the same `β` from
+        all of the inner leaf, and while the crossing is on the
+        lead-in's exponential stretch,
+        `u ^ 2 * β''` is of order `c ^ 2 * L * p_y ^ 2`, about
+        `c ^ 2 / (4 * δ)`. Where `Σ` is the minimum far out on its
+        Struwe piece, at the radius `x * δ*`, `u * h_𝓢` is of order
+        `ℓ * √(log x) / (x * δ)`, so the clause there asks `B` of order
+        `x / log x`, up to `K / log K`, and the line, offset by `d * β`,
+        asks more. This is the open point of the placed crossing.
       - (E3) At the crossings, `iteratedDeriv_two_smoothedMin_weighted`
         in `u` adds `smoothedAbs'' * (∂𝓛/∂u - ∂𝓢/∂u) ^ 2 / 2` to the
         weighted average of the second derivatives of `𝓛` and `𝓢`.
@@ -7204,7 +7213,8 @@ containing `ι '' closedBall 0 1`:
       and with `S` at the ends, and the joint smoothness, `ContDiffOn`
       on `Ioo 0 (ℓ ^ 2) ×ˢ Ioi 0`, are lemmas of
       `Surround/GradualJoin/Basic.lean`.
-      (E1)–(E3) are not in it; #12794 states them. This item defines no predicate.
+      (E1)–(E3) are not in it; #12794 states them once (E2) holds away
+      from the crossing. This item defines no predicate.
     - *Sources.* `CieliebakEliashberg2012`, §4.7, Propositions 4.33 and
       4.34, with the margins of Proposition 4.30. The bounds on the
       join, piece by piece, and (E1)–(E3) are this design's.
