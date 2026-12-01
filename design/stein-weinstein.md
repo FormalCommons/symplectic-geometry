@@ -4904,12 +4904,14 @@ containing `ι '' closedBall 0 1`:
   - *What part 2 designs.* The statements of `N`, `M` and `S` in the
     form of `exists_sqrtBendFamily_margin`, each with its range of labels
     as above; the joins `N`–`M` and `M`–`S`, with `∂ρ/∂u < 0` and the
-    bound of item 5 of the previous point; how their level functions are
-    glued (one application of `exists_contDiff_shapeLevel_overR_overS`
-    per family, or one with a common `σ₀`); and on each family the
-    bound of item 5, an interval of `P` in place of the interval of
-    `t * Hₜ` of `exists_sqrtBendFamily_shapeLevel`; on `M` also the
-    criterion of the previous point where `P` is small. `ℓ`, `δ₀`, `r_b`,
+    bound of item 5 of *What the margin needs on these leaves (#12586)*;
+    how their level functions are glued (one application of
+    `exists_contDiff_shapeLevel_overR_overS` per family, or one with a
+    common `σ₀`); and on each family the bound of item 5 of *What the
+    margin needs on these leaves (#12586)*, an interval of `P` in place
+    of the interval of `t * Hₜ` of `exists_sqrtBendFamily_shapeLevel`; on
+    `M` also the criterion of *A margin of `Ψ` by itself where `P` is
+    small (#12592)* where `P` is small. `ℓ`, `δ₀`, `r_b`,
     `u_c`, `u_m` and `u₃` may stay parameters with explicit conditions;
     part 3 fixes them in terms of `γ`.
   - *Sources.* The book (`CieliebakEliashberg2012`, §4.7, Propositions
