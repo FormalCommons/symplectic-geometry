@@ -6582,7 +6582,9 @@ containing `ι '' closedBall 0 1`:
            most `(L + δ* * (exp (1 / 100) - κ₀)) / 2 ≤ L / 2 + δ* / 84`,
            as `exp (1 / 100) - κ₀ ≤ 1 / 42`. It covers it once
            `δ* ≤ 14 * x₁ * λ_c`, which leaves room over
-           `δ* ≥ x₁ * λ_c / κ₀`, so `θ` follows `φ` there too. The
+           `δ* ≥ x₁ * λ_c / κ₀`, so `θ` follows `φ` there too. For a
+           larger `c` the same count covers it once
+           `δ* ≤ 84 * (2 * c / 3 - 1 / 2) * x₁ * λ_c`. The
            schedules must keep `c ≥ 1` from `X = 7 / 10` down to
            `X = 3 / 5`; `c₂`, of order `u_m * ℓ / Δ ≥ 80 * ℓ`, allows it.
         3. After the shift, `c` may rise from `c₁` to the `c₂` of order
