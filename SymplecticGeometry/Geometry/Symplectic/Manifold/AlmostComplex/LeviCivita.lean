@@ -8,12 +8,11 @@ module
 public import Mathlib.Geometry.Manifold.VectorBundle.CovariantDerivative.LeviCivita
 public import TauCeti.Geometry.Manifold.DifferentialForm.Closed
 public import TauCeti.Geometry.Manifold.VectorBundle.CovariantDerivative.ComplexStructure
-public import TauCeti.Geometry.Manifold.VectorBundle.CovariantDerivative.Metric.Hom
 public import TauCeti.Geometry.Symplectic.Manifold.AlmostComplex.CompatibleMetric
 public import TauCeti.Geometry.Manifold.VectorBundle.CovariantDerivative.Trivial
 public import TauCeti.Geometry.Symplectic.Manifold.Flat
-import SymplecticGeometry.Geometry.Manifold.VectorBundle.CovariantDerivative.TwoForm
 import TauCeti.Geometry.Symplectic.Manifold.AlmostComplex.Basic
+import TauCeti.Geometry.Symplectic.Manifold.Kahler.Connection
 public import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.Metric
 import SymplecticGeometry.LinearAlgebra.ComplexStructure.Trilinear
 
@@ -22,7 +21,7 @@ import SymplecticGeometry.LinearAlgebra.ComplexStructure.Trilinear
 
 Let `σ` be a smooth two-form and `J` a smooth almost complex structure on a manifold `M`, and
 let `⟪·, ·⟫` be a Riemannian metric on `TM` with `⟪u, v⟫ = σ(u, J v)`. For a metric connection
-`∇` on `TM` this file proves the identities of [McDuffSalamon2017], Lemma 4.1.14, for the
+`∇` on `TM` this file collects the identities of [McDuffSalamon2017], Lemma 4.1.14, for the
 covariant derivative `∇J` of `J` (Tau Ceti's induced connection `cov.hom cov J.toEndomorphism`):
 
 * `⟪(∇_u J) v, w⟫ + ⟪v, (∇_u J) w⟫ = 0`;
@@ -41,12 +40,9 @@ In the namespace `TauCeti.SmoothAlmostComplexStructure`, for a metric with
 `⟪u, v⟫ = σ(u, J v)`:
 
 * `inner_hom_apply_apply_eq`: `⟪(∇_u J) (J v), w⟫ = ⟪(∇_u J) v, J w⟫`.
-* `inner_hom_apply_eq_neg`: `∇_u J` is skew-adjoint, for a metric connection.
 * `hom_hom_flat_apply_eq_inner`: `(∇_u σ)(v, w) = ⟪(∇_u J) v, w⟫`, for a metric connection.
-* `mextDeriv_apply_eq_inner`: `dσ` is the cyclic sum of `⟪(∇_u J) v, w⟫`, for a Levi-Civita
-  connection.
-* `hom_apply_eq_neg_comp`: `∇_{J v} J = -J ∘ ∇_v J` for a Levi-Civita connection and a closed
-  `σ`.
+* `hom_apply_eq_neg_comp`: `∇_{J v} J = -J ∘ ∇_v J` for a Levi-Civita connection of a smooth
+  metric and a closed `σ`.
 
 In the namespace `TauCeti.SmoothTwoForm`:
 
@@ -57,16 +53,19 @@ In the namespace `TauCeti.SmoothTwoForm`:
 
 The proofs follow the first, coordinate-free, proof of [McDuffSalamon2017], Lemma 4.1.14. The
 skew-adjointness of `∇_u J` is Tau Ceti's
-`CovariantDerivative.IsMetricCompatible.inner_hom_eq_neg` applied to `J`. The formula for `dσ`
-comes from `CovariantDerivative.mextDeriv_smoothTwoForm_of_torsion_eq_zero`, and the last
-identity from the linear algebra of `LinearMap.apply_left_eq_apply_right_of_cyclic`, applied to
-the trilinear form `(u, v, w) ↦ ⟪(∇_u J) v, w⟫`.
+`TauCeti.SmoothAlmostComplexStructure.inner_hom_apply_left_eq_neg_swap`, which needs only an
+orthogonal `J`, and the formula for `dσ` is Tau Ceti's
+`TauCeti.SmoothAlmostComplexStructure.mextDeriv_kahlerTwoForm_eq_cyclic` for the Kähler two-form
+`⟪J ·, ·⟫`, which is `σ` by `TauCeti.SmoothAlmostComplexStructure.kahlerTwoForm_eq_of_inner_eq`.
+The last identity comes from the linear algebra of
+`LinearMap.apply_left_eq_apply_right_of_cyclic`, applied to the trilinear form
+`(u, v, w) ↦ ⟪(∇_u J) v, w⟫`.
 
-The pointwise consequences of `⟪u, v⟫ = σ(u, J v)` that the proofs use, `⟪J u, w⟫ = σ(u, w)`
-and the skew-adjointness of `J`, are
-`TauCeti.SmoothAlmostComplexStructure.inner_apply_left_of_inner_eq` and
-`TauCeti.SmoothAlmostComplexStructure.inner_apply_left_eq_neg`, from
-`SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.Metric`.
+The pointwise consequences of `⟪u, v⟫ = σ(u, J v)` that the proofs use are Tau Ceti's:
+`⟪J u, w⟫ = σ(u, w)` is `TauCeti.SmoothAlmostComplexStructure.inner_apply_left_of_inner_eq`,
+the orthogonality of `J` is `TauCeti.SmoothAlmostComplexStructure.inner_apply_apply_of_inner_eq`,
+and the skew-adjointness of an orthogonal `J` is
+`TauCeti.SmoothAlmostComplexStructure.inner_apply_left_eq_neg_swap`.
 
 ## References
 
@@ -93,10 +92,8 @@ namespace SmoothAlmostComplexStructure
 
 variable [RiemannianBundle (fun x : M ↦ TangentSpace I x)]
   {σ : SmoothTwoForm I M} {J : SmoothAlmostComplexStructure I M}
-  [IsContMDiffRiemannianBundle I 1 E (fun x : M ↦ TangentSpace I x)]
   {cov : CovariantDerivative I E (TangentSpace I : M → Type _)}
 
-omit [IsContMDiffRiemannianBundle I 1 E (fun x : M ↦ TangentSpace I x)] in
 /-- If `⟪u, v⟫ = σ(u, J v)`, then `J` passes from one argument of `⟪(∇_u J) ·, ·⟫` to the other:
 `⟪(∇_u J) (J v), w⟫ = ⟪(∇_u J) v, J w⟫`. -/
 theorem inner_hom_apply_apply_eq (hJ : ∀ x u v, ⟪u, v⟫ = σ.eval₂ x u (J x v)) (x : M)
@@ -104,20 +101,15 @@ theorem inner_hom_apply_apply_eq (hJ : ∀ x u v, ⟪u, v⟫ = σ.eval₂ x u (J
     ⟪cov.hom cov J.toEndomorphism x u (J x v), w⟫ =
       ⟪cov.hom cov J.toEndomorphism x u v, J x w⟫ := by
   rw [CovariantDerivative.hom_apply_apply_anticomm (J.mdifferentiableAt_toEndomorphism x)
-    J.square_neg, inner_neg_left, inner_apply_left_eq_neg hJ, _root_.neg_neg]
-
-/-- If `⟪u, v⟫ = σ(u, J v)` and `∇` is a metric connection, then `∇_u J` is skew-adjoint:
-`⟪(∇_u J) v, w⟫ = -⟪v, (∇_u J) w⟫`. -/
-theorem inner_hom_apply_eq_neg (hJ : ∀ x u v, ⟪u, v⟫ = σ.eval₂ x u (J x v))
-    (hcov : cov.IsMetricCompatible (M := M) (V := TangentSpace I))
-    (x : M) (u v w : TangentSpace I x) :
-    ⟪cov.hom cov J.toEndomorphism x u v, w⟫ = -⟪v, cov.hom cov J.toEndomorphism x u w⟫ :=
-  hcov.inner_hom_eq_neg (J.mdifferentiableAt_toEndomorphism x)
-    (Filter.Eventually.of_forall fun y ↦ inner_apply_left_eq_neg hJ y) u v w
+    J.square_neg, inner_neg_left,
+    J.inner_apply_left_eq_neg_swap (inner_apply_apply_of_inner_eq hJ), _root_.neg_neg,
+    real_inner_comm]
 
 /-- If `⟪u, v⟫ = σ(u, J v)` and `∇` is a metric connection, then the covariant derivative of `σ`
 is `(∇_u σ)(v, w) = ⟪(∇_u J) v, w⟫`. -/
-theorem hom_hom_flat_apply_eq_inner (hJ : ∀ x u v, ⟪u, v⟫ = σ.eval₂ x u (J x v))
+theorem hom_hom_flat_apply_eq_inner
+    [IsContMDiffRiemannianBundle I 1 E (fun x : M ↦ TangentSpace I x)]
+    (hJ : ∀ x u v, ⟪u, v⟫ = σ.eval₂ x u (J x v))
     (hcov : cov.IsMetricCompatible (M := M) (V := TangentSpace I))
     (x : M) (u v w : TangentSpace I x) :
     cov.hom (cov.hom (CovariantDerivative.trivial ℝ)) σ.flat x u v w =
@@ -137,21 +129,10 @@ theorem hom_hom_flat_apply_eq_inner (hJ : ∀ x u v, ⟪u, v⟫ = σ.eval₂ x u
   rw [h₃, inner_sub_left]
   abel
 
-/-- If `⟪u, v⟫ = σ(u, J v)` and `∇` is a Levi-Civita connection, then the exterior derivative
-of `σ` is the cyclic sum `dσ(u, v, w) = ⟪(∇_u J) v, w⟫ + ⟪(∇_v J) w, u⟫ + ⟪(∇_w J) u, v⟫`. -/
-theorem mextDeriv_apply_eq_inner (hJ : ∀ x u v, ⟪u, v⟫ = σ.eval₂ x u (J x v))
-    (hcov : cov.IsLeviCivitaConnection) (x : M) (u v w : TangentSpace I x) :
-    mextDeriv σ.val x ![u, v, w] =
-      ⟪cov.hom cov J.toEndomorphism x u v, w⟫ + ⟪cov.hom cov J.toEndomorphism x v w, u⟫ +
-        ⟪cov.hom cov J.toEndomorphism x w u, v⟫ := by
-  rw [cov.mextDeriv_smoothTwoForm_of_torsion_eq_zero σ (congr_fun hcov.torsion x),
-    hom_hom_flat_apply_eq_inner hJ hcov.isMetricCompatible,
-    hom_hom_flat_apply_eq_inner hJ hcov.isMetricCompatible,
-    hom_hom_flat_apply_eq_inner hJ hcov.isMetricCompatible]
-
 /-- If `⟪u, v⟫ = σ(u, J v)`, `∇` is a Levi-Civita connection and `σ` is closed, then
 `v ↦ ∇_v J` is anti-linear for the complex structure `A ↦ J ∘ A`: `∇_{J v} J = -J ∘ ∇_v J`. -/
-theorem hom_apply_eq_neg_comp (hJ : ∀ x u v, ⟪u, v⟫ = σ.eval₂ x u (J x v))
+theorem hom_apply_eq_neg_comp [IsContMDiffRiemannianBundle I ∞ E (fun x : M ↦ TangentSpace I x)]
+    (hJ : ∀ x u v, ⟪u, v⟫ = σ.eval₂ x u (J x v))
     (hcov : cov.IsLeviCivitaConnection) (hσ : σ.IsClosed) (x : M) (v : TangentSpace I x) :
     cov.hom cov J.toEndomorphism x (J x v) =
       -(J.toEndomorphism x).comp (cov.hom cov J.toEndomorphism x v) := by
@@ -164,8 +145,11 @@ theorem hom_apply_eq_neg_comp (hJ : ∀ x u v, ⟪u, v⟫ = σ.eval₂ x u (J x 
       (J.toEndomorphism x : TangentSpace I x →ₗ[ℝ] TangentSpace I x) = -LinearMap.id :=
     LinearMap.ext fun a ↦ J.apply_apply x a
   have hcyc (u a b : TangentSpace I x) : ⟪D u a, b⟫ + ⟪D a b, u⟫ + ⟪D b u, a⟫ = 0 := by
-    rw [← mextDeriv_apply_eq_inner hJ hcov, σ.isClosed_iff_forall_mextDeriv_apply_eq_zero.1 hσ x]
-    simp
+    have h := J.mextDeriv_kahlerTwoForm_eq_cyclic (inner_apply_apply_of_inner_eq hJ)
+      (cov.isTorsionFree_iff_torsion_eq_zero.2 hcov.torsion) hcov.isMetricCompatible x u a b
+    rw [kahlerTwoForm_eq_of_inner_eq hJ, σ.isClosed_iff_forall_mextDeriv_apply_eq_zero.1 hσ x]
+      at h
+    simpa using h.symm
   have h := LinearMap.apply_left_eq_apply_right_of_cyclic (α := α) hj
     (fun u a b ↦ inner_hom_apply_apply_eq hJ x u a b) (fun u a b ↦ hcyc u a b) v
   ext w : 1
@@ -173,7 +157,8 @@ theorem hom_apply_eq_neg_comp (hJ : ∀ x u v, ⟪u, v⟫ = σ.eval₂ x u (J x 
   have hz := h w z
   simp only [α, LinearMap.mk₂_apply, innerₗ_apply_apply, ContinuousLinearMap.coe_coe] at hz
   rw [hz, _root_.neg_apply, ContinuousLinearMap.comp_apply, inner_neg_left,
-    inner_apply_left_eq_neg hJ, _root_.neg_neg]
+    J.inner_apply_left_eq_neg_swap (inner_apply_apply_of_inner_eq hJ), _root_.neg_neg,
+    real_inner_comm]
 
 end SmoothAlmostComplexStructure
 
@@ -217,16 +202,21 @@ theorem Compatible.leviCivita_hom_comp_add_and_inner_add_and_mextDeriv_and_apply
             (CovariantDerivative.leviCivitaConnection I M) J.toEndomorphism x v)) := by
   let := hJ.riemannianBundle
   have hg := hJ.inner_riemannianBundle
+  have hO := SmoothAlmostComplexStructure.inner_apply_apply_of_inner_eq hg
   have hL := CovariantDerivative.isLeviCivitaConnection_leviCivitaConnection I (M := M)
+  have hd := J.mextDeriv_kahlerTwoForm_eq_cyclic hO
+    ((CovariantDerivative.leviCivitaConnection I M).isTorsionFree_iff_torsion_eq_zero.2
+      hL.torsion) hL.isMetricCompatible
+  rw [SmoothAlmostComplexStructure.kahlerTwoForm_eq_of_inner_eq hg] at hd
   intro x u v w
-  refine ⟨ContinuousLinearMap.ext fun a ↦ ?_, ?_,
-    SmoothAlmostComplexStructure.mextDeriv_apply_eq_inner hg hL x u v w,
+  refine ⟨ContinuousLinearMap.ext fun a ↦ ?_, ?_, hd x u v w,
     fun hσ ↦ SmoothAlmostComplexStructure.hom_apply_eq_neg_comp hg hL hσ x v⟩
   · rw [_root_.add_apply, ContinuousLinearMap.comp_apply,
       ContinuousLinearMap.comp_apply, CovariantDerivative.hom_apply_apply_anticomm
         (J.mdifferentiableAt_toEndomorphism x) J.square_neg, neg_add_cancel,
       _root_.zero_apply]
-  rw [SmoothAlmostComplexStructure.inner_hom_apply_eq_neg hg hL.isMetricCompatible, neg_add_cancel]
+  rw [J.inner_hom_apply_left_eq_neg_swap hO hL.isMetricCompatible, real_inner_comm v,
+    neg_add_cancel]
 
 end SmoothTwoForm
 
