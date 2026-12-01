@@ -3107,21 +3107,14 @@ Shared with `atlas/symplectic-fibrations.md`, whose parts extend it.
 ### 42. Convexity (needs `design/convexity.md`)
 
 - **Files:** `Geometry/Symplectic/Manifold/FixedComponent.lean` (the fixed
-  components as symplectic submanifolds),
-  `Geometry/Symplectic/Hamiltonian/MomentMap/LocalConvexity.lean` (local
-  convexity of a torus moment map at every point, from the weight chart of
-  the stabilizer), and
-  `Geometry/Symplectic/Hamiltonian/MomentMap/Convexity.lean` (convexity of
-  the image and connectedness of every fibre, and with Tau Ceti's
-  `range_subset_convexHull_image_fixedPoints` the image as the convex hull
-  of the values on the fixed components).
-- **Builds on:** Tau Ceti (the local-to-global theorem of
-  `Analysis/Convex/LocalToGlobal.lean`, `MomentMap/ConvexHull.lean`,
-  `FixedPoints.lean`,
+  components as symplectic submanifolds) and
+  `Geometry/Symplectic/Hamiltonian/MomentMap/Convexity.lean` (the milestone,
+  from Tau Ceti's convexity of the image, connectedness of every fibre and
+  image as the convex hull of the values on the fixed components).
+- **Builds on:** Tau Ceti (the convexity results of
+  `MomentMap/Convexity.lean`, `FixedPoints.lean`,
   `TauCeti.finite_connectedComponents_fixedPoints_of_compactSpace`,
-  `IsNondegenerate.exists_isSymplecticSubmanifoldEmbedding_fixedPointsOfFinrank`,
-  the weight chart `IsMomentMap.exists_weightModelChart` and the local
-  convexity of the weight model in `WeightModel/Convexity.lean`).
+  `IsNondegenerate.exists_isSymplecticSubmanifoldEmbedding_fixedPointsOfFinrank`).
 - **Milestones:** *Convexity and connectedness of moment-map fibers*,
   including the fibres over critical values.
 - **The design file decides:** the route to connectedness of every fibre,
