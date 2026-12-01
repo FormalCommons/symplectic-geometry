@@ -2457,11 +2457,13 @@ containing `ι '' closedBall 0 1`:
     all points: `K'` at least the supremum of `K` on the level, which
     is at most that of `2 * (ε + Λ + Λ ^ 2 / ε) / (t * Hₜ)`. In the
     ratio above `K'` meets `Hₜ * (√s * |c| + √t) ^ 2` at each point of
-    the level. So the route of #12103 needs, besides `ε` from below and
-    `Λ` from above by powers of `γ`, that on each level the products
-    `t * Hₜ` and `Hₜ * (√s * |c| + √t) ^ 2` vary by at most a power of
-    `γ`: where the leaves pass at small `t`, as near the radius `r₀` of
-    step 3, they must be denser in proportion (`Hₜ` of order `1 / t`).
+    the level. So for the route of #12103 it suffices, besides `ε` from
+    below and `Λ` from above by powers of `γ`, that on each level the
+    products `t * Hₜ` and `Hₜ * (√s * |c| + √t) ^ 2` vary by at most a
+    power of `γ`; what it needs is said in *What the margin needs on
+    these leaves (#12586)*. Under that sufficient condition, where the
+    leaves pass at small `t`, as near the radius `r₀` of step 3, they
+    are denser in proportion (`Hₜ` of order `1 / t`).
     Where `Ψ` itself is strictly plurisubharmonic with a margin, as
     `e ∘ Ψst` near the core, the tangency lemma is not used: there
     `K = 0` and `μ` comes from `isStrictlyPlurisubharmonicAt_shape`
@@ -4636,18 +4638,116 @@ containing `ι '' closedBall 0 1`:
     leaves become levels of an explicit function `F t - s` in place of
     `γ` (there `h = 1 / (2 * r ^ 2 * F' (r ^ 2))`), as long as they are
     steep below it. So no design of `M` meets the density condition of
-    #12115 on the whole of these leaves. Part 2 first settles, with the
-    route of #12115, whether the margin needs the condition there; if it
-    does, the route changes, and part 2 proposes that change in an issue
-    before it designs `M`.
+    #12115 on the whole of these leaves. The next point settles whether
+    the margin needs the condition there.
+  - *What the margin needs on these leaves (#12586).* Labels are those
+    of the exits, `R_e ^ 2 = 2 * γ ^ 2 + u` (`a = 2`), so that `Ψ = -u`
+    on the leaf `u` and `Ψ = Ψst` near its exit. Write
+    `P = Hₜ * (√s * |c| + √t) ^ 2`, the second product of #12115; over
+    `R` it is `(1 + |ρ'|) ^ 2 / (2 * h)`. Take the dimension `m` of the
+    `w` factor nonzero, or `2 ≤ k`, so that complex tangencies exist.
+    1. *Only `P` is compared.* Where the tangency lemma is used, its
+       `K` is `8 * (m + D + D ^ 2 / m) / ‖ℓ‖ ^ 2` with `m = ε * Hₜ`, and
+       `two_mul_max_le_norm_fderiv_comp_shape` gives
+       `‖ℓ‖ ^ 2 ≥ Hₜ * P`, since `√s * |c| + √t` is at most twice the
+       larger of its terms. So `K ≤ 8 * (ε + Λ + Λ ^ 2 / ε) / P`. The
+       bound by `t * Hₜ` of
+       `IsShapeLevelMarginAt.div_four_mul_norm_sq_le_re_leviForm_add`
+       drops the term `√s * |Hₛ|` of `‖ℓ‖`; no statement changes, as
+       that lemma gives `K` explicitly. With `‖DΨ‖ ^ 2 ≤ 9 * Hₜ * P`
+       (`norm_fderiv_comp_shape_le`) and `K'` the largest `K` on the
+       level, the ratio of the third lemma of 14d8a at a point `p` of
+       the level is at least `(ε / 4) / (Λ + 72 * (ε + Λ + Λ ^ 2 / ε) *
+       P p / P₀ + 3 * (√s * |c| + √t))`, with `P₀` the least `P` on the
+       level at the points where the tangency lemma is used. Here `p`
+       is any point of the level in `H γ`, also one where `Ψ` is
+       strictly plurisubharmonic by itself and `K = 0`: `K'` enters
+       through `K' * ‖DΨ‖ ^ 2` at every point, and one `g` serves the
+       whole level. So the route needs `P` at every point of a level
+       to be within a power of `1 / γ` of `P₀`. It never compares
+       `t * Hₜ` itself, and the bound of the previous point, stated
+       with `t * Hₜ`, is no obstruction. The comparison of `P` is not a
+       loss of the route. At a complex tangency `v` at `p`, the Levi
+       form of `g ∘ Ψ` is `g₁` times that of `Ψ`, while
+       `‖D²(g ∘ Ψ) p‖ ≥ g₂ * ‖DΨ p‖ ^ 2 - g₁ * ‖D²Ψ p‖` and
+       `‖DΨ p‖ ^ 2 ≥ Hₜ * P p`. So every `g` with `K * g₁ ≤ g₂` at the
+       points of `P₀`, as the second lemma of 14d8a asks, is bound by
+       the same comparison.
+    2. *Where the tangency lemma is used.* Above the height `√t₁` the
+       leaves are levels of `G t - s`, and above `γ_e` levels of `Ψst`.
+       There `Ψ` is strictly plurisubharmonic by itself
+       (`isStrictlyPlurisubharmonicAt_shape`, made quantitative), and
+       `K = 0`. `e ∘ Ψst` lies inside the leaf `u₃`, which these leaves
+       do not reach. Below `√t₁` they are leaves of `M`, and the route
+       reads their margin through
+       `IsShapeLevelMarginAt.div_four_mul_norm_sq_le_re_leviForm_add`,
+       with the tangency lemma. It does so at every point except those
+       on a standard piece whose neighbouring leaves are standard too.
+       At `r = γ`, `Ψ = 2 * t - s`, so `Hₜ = 2`, `c = 1 / 2` and
+       `P = 2 * (R_e / 2 + γ) ^ 2 ≥ 9 / 50`.
+    3. *`P` is small at the points of slope one.* Each leaf has
+       `ρ' > 1` at every radius in `Icc r* γ` (the previous point), and
+       `ρ' = 0` where it meets the axis. Let `X u` be its `R` at
+       `r = r*`, and `Y u` the largest value of `R - ρ u R` over
+       `R ∈ Icc 0 (X u)`. The `R`-derivative of `R - ρ u R` is positive
+       at `0` and negative at `X u`. So `Y u` is attained at points with
+       `ρ' = 1`. These points have `r ≤ r*`, and they are not on a
+       standard piece, where `ρ' = R / (64 * r)` is far above `1`. There
+       `P = 2 / h`. By Danskin's theorem (a maximum over a family whose
+       maximizers are interior), the derivative of `Y` in `u` is
+       `h * r` at a maximizer, at most `2 * r* / P`. As
+       `X u - r* ≤ Y u ≤ X u`, the spread of `X`, at least
+       `2 / 5 - 2 * γ` over labels of length below `2 / 3`, gives
+       `P ≤ 7 * r*` at some point `Z` of slope one, for `γ ≤ 1 / 10`.
+       On the level of that leaf, `P ≥ 9 / 50` at `r = γ` (item 2). The
+       ratio is of order `exp (1 / (25 * γ ^ 2)) / γ`.
+    4. *So the route fails there.* A vector of `w`, or of `y`, along
+       which `s` and `t` have no first derivative, gives `D ≥ 2 * Hₜ`.
+       With `m + D ^ 2 / m ≥ 2 * D` and `‖ℓ‖ ^ 2 ≤ 9 * Hₜ * P`, the
+       tangency lemma's `K` at `Z` is at least `16 / (3 * P) ≥
+       16 / (21 * r*)`. At the point `p` of the exit,
+       `‖DΨ p‖ ^ 2 ≥ 2 * P p ≥ 9 / 25`, and the Levi form and second
+       derivative of `Ψst` are bounded. So by item 1, the margin of
+       `g ∘ Ψ` at `p` is at most an absolute constant times `r*`, for
+       every `g` with `K * g₁ ≤ g₂` at `Z`. This holds whatever the
+       design of `M`, as long as the tangency lemma is used at its
+       points of slope one; and `r*` is smaller than every power of
+       `γ`. So the density condition is not needed in the form of
+       `t * Hₜ`, but the comparison of `P` that is needed fails between
+       those points and `r = γ`. This is a gap of the route, not an
+       error of the plan. At each single point, a margin `c * γ ^ N`
+       only asks that the cross terms of the Levi form, between the
+       complex tangencies and the normal, be at most `γ ^ (-N / 2)`
+       times its part on the tangencies. Nothing above contradicts
+       that, so `ERRATA.md` gets no entry. The change of route is
+       proposed in an issue of its own, which blocks #12587 and #12588: a
+       margin of `Ψ` by itself at the points of the leaves of `M` where
+       `P` is far below its value at the exit.
+    5. *The bound each family gives.* It replaces the interval of
+       `t * Hₜ` that #12551 states up to `r = γ`. On each leaf: an
+       interval of `P`, with ends within a power of `γ`, at the points
+       where the tangency lemma is used; and over the rest of the leaf
+       in `H γ`, an upper bound on `P` by a power of `1 / γ` times its
+       lower end. An interval of `t * Hₜ` together with the bound
+       `|ρ'| ≤ 2 / γ`, as #12551 gives, implies it. For `S` (labels in
+       a short range, exits near `1`), item 3 gives nothing. Its exits
+       spread over less than `2 * γ`, while `X u` is only known to lie
+       within `γ` of `R_e`. For `N` (exits below `C * γ`), item 3 gives
+       a ratio of order `γ / r` at its points of slope one. That is a
+       power of `1 / γ` as long as its cylinders have radii at least a
+       power of `γ`, which #12568 must keep when it fixes `r_b`. So the
+       answer does not change what `N` and `S` must give: they keep the
+       form of #12551. It changes `M`, whose exits spread over a range
+       of length of order one.
   - *What part 2 designs.* The statements of `N`, `M` and `S` in the
     form of `exists_sqrtBendFamily_margin`, each with its range of labels
     as above; the joins `N`–`M` and `M`–`S`, with `∂ρ/∂u < 0` and the
-    density condition; how their level functions are glued (one
-    application of `exists_contDiff_shapeLevel_overR_overS` per family,
-    or one with a common `σ₀`); and the bounds of
-    `exists_sqrtBendFamily_shapeLevel` on each, up to `r = γ`, or up to
-    the height that the previous point settles. `ℓ`, `δ₀`, `r_b`,
+    bound of item 5 of the previous point; how their level functions are
+    glued (one application of `exists_contDiff_shapeLevel_overR_overS`
+    per family, or one with a common `σ₀`); and on each family the
+    bound of item 5, an interval of `P` in place of the interval of
+    `t * Hₜ` of `exists_sqrtBendFamily_shapeLevel`. The design of `M`
+    waits for the change of route of #12592. `ℓ`, `δ₀`, `r_b`,
     `u_c`, `u_m` and `u₃` may stay parameters with explicit conditions;
     part 3 fixes them in terms of `γ`.
   - *Sources.* The book (`CieliebakEliashberg2012`, §4.7, Propositions
