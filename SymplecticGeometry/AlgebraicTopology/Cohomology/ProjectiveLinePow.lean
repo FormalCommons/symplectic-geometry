@@ -7,7 +7,7 @@ module
 
 public import SymplecticGeometry.AlgebraicTopology.Cohomology.Sphere.Generator
 public import SymplecticGeometry.Topology.VectorBundle.Complex.ChernClass.Basic
-import SymplecticGeometry.Algebra.Category.ModuleCat.IntSMul
+import SymplecticGeometry.Algebra.Module.IntSMul
 import SymplecticGeometry.AlgebraicTopology.Cohomology.EvenIntegralCohomology
 import SymplecticGeometry.AlgebraicTopology.Cohomology.MapComp
 import SymplecticGeometry.Topology.ComplexProjectiveSpace.Sphere
@@ -176,7 +176,7 @@ theorem not_isOfFinAddOrder_prod_singularCohomologyMap (m : ℕ)
     have hx' := congrArg (· (1 + m)) hx
     rw [TopCat.evenIntegralCohomologyMap_apply, TopCat.evenIntegralCohomologyOf_mul_apply,
       TopCat.evenIntegralCohomologyMap_apply, hgk', map_zsmul,
-      map_zsmul, ModuleCat.linearMap_zsmul_apply] at hx'
+      map_zsmul, LinearMap.zsmul_apply] at hx'
     -- Step 2: so `n • x ↦ (n * k) • (pr₁^* θ ⌣ pr₂^* x')` under `Ψ^*`, and cancelling `k`
     -- shows that `n ↦ n • x` is injective.
     have h3 : Function.Injective fun n : ℤ ↦ n • x (1 + m) := by
