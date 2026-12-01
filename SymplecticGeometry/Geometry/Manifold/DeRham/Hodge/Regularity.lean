@@ -275,14 +275,16 @@ theorem L2Form.inner_ofSmooth_hodgeLaplacian_extendByZeroAlong_eq_integral
   rw [L2Form.inner_ofSmooth_eq_integral_localize ψ χ hχ b hΔχ u]
   simp only [localize_hodgeLaplacian_extendByZeroAlong o hkl ψ b hΔ ha hac hat haχ]
 
-omit [CompactSpace M] [T2Space M] in
+omit [FiniteDimensional ℝ E] [CompactSpace M] [T2Space M] in
 /-- The density of the Riemannian volume read in a chart `ψ`, with respect to `volume` and through
 a basis `b` of `E`, is smooth on `ψ.target`. -/
 private theorem contDiffOn_volumeDensity (ψ : PartialDiffeomorph I 𝓘(ℝ, E) M E ∞)
     (b : Module.Basis (Fin m) ℝ E) :
     ContDiffOn ℝ ∞ (fun y ↦ (b.addHaar.addHaarScalarFactor volume : ℝ) *
       riemannianJacobian (I := I) b ψ.symm y) ψ.target :=
-  contDiffOn_const.mul (ψ.contDiffOn_riemannianJacobian_symm b)
+  contDiffOn_const.mul
+    (TauCeti.contDiffOn_riemannianJacobian b ψ.symm.contMDiffOn (by simp) ψ.open_target
+    fun y hy ↦ (ψ.symm.isInvertible_mfderiv (by simp) hy).injective)
 
 omit [FiniteDimensional ℝ E] [IsManifold I ∞ M] [CompactSpace M] [T2Space M]
   [IsContMDiffRiemannianBundle I ∞ E fun x : M ↦ TangentSpace I x] in
@@ -292,7 +294,7 @@ private theorem volumeDensity_pos (ψ : PartialDiffeomorph I 𝓘(ℝ, E) M E �
     (b : Module.Basis (Fin m) ℝ E) {y : E} (hy : y ∈ ψ.target) :
     0 < (b.addHaar.addHaarScalarFactor volume : ℝ) * riemannianJacobian (I := I) b ψ.symm y :=
   mul_pos (NNReal.coe_pos.2 (Measure.addHaarScalarFactor_pos_of_isAddHaarMeasure _ _))
-    (ψ.riemannianJacobian_symm_pos (by simp) b hy)
+    (riemannianJacobian_pos b (ψ.symm.isInvertible_mfderiv (by simp) hy).injective)
 
 omit [FiniteDimensional ℝ E] [IsManifold I ∞ M] [CompactSpace M] [T2Space M]
   [IsContMDiffRiemannianBundle I ∞ E fun x : M ↦ TangentSpace I x] [MeasureSpace E] [BorelSpace E]
