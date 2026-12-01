@@ -7,7 +7,6 @@ module
 
 public import Mathlib.Topology.Connected.LocallyPathConnected
 
-import Mathlib.LinearAlgebra.Complex.FiniteDimensional
 import Mathlib.Topology.Homeomorph.Lemmas
 import SymplecticGeometry.AlgebraicTopology.FundamentalGroup.Homeomorph
 import SymplecticGeometry.AlgebraicTopology.FundamentalGroup.VanKampen
@@ -15,6 +14,7 @@ import SymplecticGeometry.Analysis.Convex.PathConnected
 import SymplecticGeometry.Topology.Connected.Clopen
 import TauCeti.AlgebraicTopology.FundamentalGroup.Basic
 import TauCeti.Analysis.Normed.Module.Connected
+import TauCeti.LinearAlgebra.Complex.Finrank
 import TauCeti.Topology.Homeomorph.SetCongr
 import SymplecticGeometry.AlgebraicTopology.FundamentalGroup.Prod.PuncturedDisc
 public import TauCeti.AlgebraicTopology.FundamentalGroup.Homeomorph.Basic
@@ -115,7 +115,7 @@ theorem isPathConnected_compl_image_inter_range [TopologicalSpace X] [PathConnec
     (hf : Injective f) (hc : Continuous f) (hR : 0 < R) :
     IsPathConnected ((f '' {p | (p.2 : ℂ) = c})ᶜ ∩ range f) := by
   have : PathConnectedSpace ↥(ball c R \ {c}) := isPathConnected_iff_pathConnectedSpace.1
-    (TauCeti.isPathConnected_ball_sdiff_singleton (by simp [Complex.rank_real_complex]) c hR)
+    (TauCeti.isPathConnected_ball_sdiff_singleton Complex.one_lt_rank_real_complex c hR)
   exact hf.range_comp_prodMap_inclusion_ball_diff_singleton ▸
     isPathConnected_range (hc.comp (map_continuous _))
 

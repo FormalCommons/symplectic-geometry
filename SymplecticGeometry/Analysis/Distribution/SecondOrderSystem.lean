@@ -18,6 +18,7 @@ import SymplecticGeometry.MeasureTheory.Function.LpSeminorm.LinearEquiv
 import TauCeti.Analysis.Calculus.BumpFunction.Cutoff
 import TauCeti.Analysis.Distribution.WaveFrontSet.Sobolev.Smoothness
 import TauCeti.MeasureTheory.Function.LocalRepresentative
+import TauCeti.MeasureTheory.Function.Lp.Norm
 
 /-!
 # Regularity for second-order systems with a scalar elliptic principal part
@@ -461,14 +462,10 @@ theorem isLocallySobolevAt_one_coordOfFun_of_abs_integral_le {U : TopologicalSpa
   have hL (ψ : 𝓓(Ω', ℝ)) :
       (eLpNorm (fun y ↦ ψ (e y) • bF l) 2 μ).toReal =
         m * (eLpNorm (ψ : _ → ℝ) 2 volume).toReal := by
-    have h₁ : eLpNorm (fun y ↦ ψ (e y) • bF l) 2 μ = eLpNorm (‖bF l‖ • (ψ ∘ e)) 2 μ :=
-      eLpNorm_congr_norm_ae
-        ((ψ.continuous.comp e.continuous).smul continuous_const).aestronglyMeasurable
-        (continuous_const.smul (ψ.continuous.comp e.continuous)).aestronglyMeasurable
-        (ae_of_all _ fun y ↦ by simp [norm_smul, mul_comm])
-    rw [h₁, eLpNorm_const_smul,
+    refine (congrArg ENNReal.toReal (eLpNorm_smul_const (ψ ∘ e) (bF l) 2 μ)).trans ?_
+    rw [mul_comm,
       eLpNorm_comp_continuousLinearEquiv_eq_addHaarScalarFactor_rpow_mul μ volume e,
-      ENNReal.toReal_mul, ENNReal.toReal_mul, toReal_eNorm, norm_norm, ← ENNReal.toReal_rpow,
+      ENNReal.toReal_mul, ENNReal.toReal_mul, toReal_eNorm, ← ENNReal.toReal_rpow,
       ENNReal.coe_toReal]
     norm_num [m, mul_assoc]
   have hde (ψ : 𝓓(Ω', ℝ)) (y v : E) :
