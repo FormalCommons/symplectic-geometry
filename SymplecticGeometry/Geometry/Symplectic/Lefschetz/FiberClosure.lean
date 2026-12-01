@@ -167,7 +167,7 @@ namespace RescaledUnitaryCharts
 `z ↦ (D.chart k x)⁻¹ (√(2π k) • z)` is a symplectic embedding of the closed ball of radius `δ`
 into `(M, σ)`: since the chart pulls `ω₀` back to `2π k σ`, its composite with the dilation by
 `(2π k)^(-1/2)` pulls `ω₀` back to `σ`. -/
-theorem isSymplecticBallEmbedding_chart_symm_smul [T2Space M]
+theorem isSymplecticBallEmbedding_chart_symm_smul
     (D : RescaledUnitaryCharts P σ J α (Fin n) k₀ ρ₀) {k : ℕ} (hk : k₀ ≤ k) (hk₁ : 1 ≤ k)
     (x : M) {δ : ℝ} (hδ : √(2 * Real.pi * k) * δ < ρ₀ * √k) :
     IsSymplecticBallEmbedding σ δ fun z ↦ (D.chart k x).symm (√(2 * Real.pi * k) • z) := by
