@@ -6296,30 +6296,103 @@ containing `ι '' closedBall 0 1`:
       `u / λ u = ℓ̂₀ ^ 2 * exp (a * F (x / a + κ))`
       increases from `ℓ̂₀ ^ 2`, so `ϖ = 0` on `Iic u_e`, `ϖ' ≥ 0`, and
       `λ u * sqrtBendLabel α γ ℓ (ϖ u) ^ 2 = u` at every label. The
-      shift `s u = s₁ * F' (8 * t - 5)` with
-      `s₁ = y_x - ℓ + 2 * δ * log (4 / γ)`. The lowering of the cylinder
-      `φ u = (μ - φ₁ - φ₂) * F' (8 * t - 7) + (1 / u_m) * ∫ z in u_m..u, F' (8 * t z - 4) * (1 - F' (x z / a + κ))`,
-      with `φ₁ = Δ * (4 - κ) / (8 * u_m)` and
-      `φ₂ = (1 / u_m) * ∫ z in u_e..u_s, (1 - F' (x z / a + κ)) ≤ (u_s - u_e) / u_m`;
-      on `Iic u_e` the integral is `Δ / 8 * F (8 * t - 4)`. The
-      shrinking of the scale `θ u = F' (8 * t - 6) * φ u`. The width
-      `w u = δ * exp (-ψ u) / 100` with
-      `ψ = φ - Δ / (8 * u_m) * (F (8 * t - 4) - F (8 * t - 6))`, so that
-      `ψ = 0` up to `t = 3 / 4`, `ψ' = F' (8 * t - 6) * φ' ≥ 0`, and
-      `ψ = φ - Δ / (4 * u_m)` from `t = 7 / 8` on. In order: `φ` starts
-      at `t = 1 / 2` with `φ' ≥ 1 / u_m` from `t = 5 / 8` to `t = 1`,
-      the shift runs on `Icc (5 / 8) (3 / 4)`, `θ` catches up with `φ`
-      on `Icc (3 / 4) (7 / 8)`, `φ = θ` grows by `μ - φ₁ - φ₂` on
-      `Icc (7 / 8) 1`, and on `Icc u_e u_s` the dilation stops while
-      `ϖ` starts, `φ` growing by `φ₂` at the rate
-      `(1 - F' (x / a + κ)) / u_m`. The width stays `δ / 100` up to
-      `t = 3 / 4` and from there follows `φ`. All are constant for
-      `t ≤ 1 / 2` and on `Ici u_s`, where `φ = θ = μ`;
-      `0 ≤ φ - θ ≤ Δ / (2 * u_m)`. Write `λ_c = δ₀ * exp (-φ)`, the
-      cylinder level, and `δ₀* = δ₀ * exp (-θ)`, the scale, with
-      `δ* = x₁ * δ₀* / κ₀`; from `t = 7 / 8` on,
-      `w = c₀ * x₁ * λ_c` with the constant
-      `c₀ = exp (Δ / (4 * u_m)) / (100 * κ₀) ≤ 1 / 98`.
+      other schedules are fixed by the labels
+      `u₁ = u_m + 5 * Δ / 8`, `u₂ = u₁ + Δ₁` and
+      `u₄ = u_m + 13 * Δ / 16`, with `u₄ + 3 * Δ / 16 = u_e`.
+      1. The shift `s u = s₁ * F' ((u - u₁) / Δ₁)` with
+         `s₁ = y_x - ℓ + 2 * δ * log (4 / γ)` and
+         `Δ₁ = 130 * s₁ * u_m`. As `s' ≤ 2 * s₁ / Δ₁` and
+         `u ≤ 81 * u_m / 80`, `u * s' ≤ 1 / 64`. It is over by
+         `u_m + 3 * Δ / 4`: `s₁ ≤ 3 * d * K * δ` and `δ ≤ 1.04 * δ₀`
+         give `Δ₁ ≤ 406 * d * K * δ₀ * u_m`, and the hypothesis
+         `10 ^ 10 * ℓ ^ 2 * (1 + d) ^ 2 * K ^ 2 * δ₀ ≤ γ ^ (2 * N)` of
+         *The hypotheses* gives `(1 + d) * K * δ₀ ≤ 10 ^ (-5) * γ ^ N`
+         (as `ℓ ≥ 1` and `δ₀ ≤ 1`), so with `γ ^ N * u_m ≤ Δ`,
+         `Δ₁ ≤ Δ / 200`. The label `u_t` of `t_c` is the least with
+         `s u_t = s₀`.
+      2. The crossing `X u = X_S (m (s u)) - η u` of
+         *The lowering that places the crossing*, with `η u_t = 0` and
+         `u * η' = (c₁ * F' ((u - u_t) / Δ₂) + (c₂ - c₁) * F' ((u - u₂) / Δ₃)) * (1 - F' ((u - u₄) / Δ₅))`,
+         where `c₁ = ℓ`, `Δ₂ = δ * u_m / (100 * (c₁ + 1))`,
+         `Δ₃ = Δ / 32` and `Δ₅ = u_m / (16 * c₂)`. So `η` vanishes up
+         to `u_t` with all its derivatives and is nondecreasing; and as
+         `u * s' ≤ 1 / 64`, `s` runs from `s₀` to `s₀ + δ / 200` over a
+         `log u`-length of at least `δ / 3`, over which `η` grows by at
+         least `ℓ * (δ / 3 - δ / 100) ≥ δ / 25`. The constant `c₂` is
+         the one with `X u₄ = 1 / 8`. It exists and is unique: from
+         `u₂` on, `m (s) = s₀ + δ / 100` is constant, so `X u₄` is
+         `X_S (s₀ + δ / 100)` minus a quantity that is continuous and
+         strictly increasing in `c₂` and unbounded; at `c₂ = c₁` the
+         crossing falls by at most `2 * ℓ / 80` from about `ℓ`, as the
+         labels up to `u₄` have a `log u`-length below `1 / 80`, so
+         `X u₄ > 1 / 8`. From `X ≤ y_x + δ / 4 ≤ 1.01 * ℓ` at `u₂` and
+         the `log u`-length of at least `Δ / (7 * u_m)` of
+         `Icc (u₂ + Δ₃) u₄`, `c₂ ≤ 8 * ℓ * u_m / Δ ≤ 8 * ℓ / γ ^ N`;
+         and `c₂ ≥ 39 * ℓ`, as `X` falls by at least `ℓ / 2` over a
+         `log u`-length of at most `Δ / u_m ≤ 1 / 80`, at the speed
+         `c ≤ c₂ + 7 * u * s'`. With
+         *The speed to choose*, the speed `c = -u * X'` is at least
+         `c₁ ≥ X / 2` on `Icc (u_t + Δ₂) u₄`, at least `1` there, as
+         `c₁ = ℓ ≥ 1` and `X ≤ 1.01 * ℓ`, and at least `c₂` from
+         `u₂ + Δ₃` to `u₄`. On the switch-off `Icc u₄ (u₄ + Δ₅)`,
+         `X` falls by at most `c₂ * Δ₅ / u_m = 1 / 16`, so `η` stops
+         before `X` reaches `1 / 16`.
+      3. The lowering of the cylinder `φ` is given by the law of
+         *The lowering that places the crossing* up to `u₄`, so `φ = 0`
+         up to `u_t`, and by *The end of the lowering* from `u₄` on. It
+         is not explicit in `u` alone before `u₄`, as it involves
+         `L (v u) (X u)`, but it is smooth, as `X`, `v` and `L` are.
+         From `u_e` on,
+         `φ = μ - φ₂ + (1 / u_m) * ∫ z in u_e..u, (1 - F' (x z / a + κ))`
+         with `φ₂ = (1 / u_m) * ∫ z in u_e..u_s, (1 - F' (x z / a + κ)) ≤ (u_s - u_e) / u_m`,
+         so that `φ = μ` on `Ici u_s`.
+         While the crossing is on the cylinder of `Σ` and `φ₃ = 0`,
+         `S (Y) = x₁ * δ₀`, so `φ = log (x₁ * δ₀ / L (v u) (X u))` and
+         `u * φ' = h_P + c * p_y ≥ 0`, at `(v u, X u)`.
+      4. The shrinking of the scale `θ` starts once the shift is over
+         and the crossing has reached the label `u₃`, the least with
+         `y_h - X u₃ + (2 - κ) * δ = √(2 * c_g * δ)`, that is
+         `g = √(2 * c_g * δ)` at the crossing, with `c_g` as in
+         *The order the lowering asks of the other schedules*. Then
+         `θ = 0` on `Iic u₃` and
+         `u * θ' = (2 - G₆) * F' ((u - u₃) / Δ₇) * u * φ'` up to `u₄`,
+         where `G₆ = F' ((u - u₆) / Δ₆)`, `u₆` is the least label with
+         `X u₆ = 7 / 10`, `Δ₆ = u_m / (20 * c₂)` and
+         `Δ₇ = u_m * √δ / (10 * c₂)`; from `u₄` on, `θ` is that of
+         *The end of the lowering*. So, past the windows, `δ*` is
+         proportional to `L (v u) (X u) ^ 2` down to `X = 7 / 10` and
+         to `L (v u) (X u)` after, and `θ` is nondecreasing. The windows
+         are short against the motion of the crossing: over `Δ₆`, `X`
+         falls by at most `1 / 20`, so `θ` follows `φ` before `X`
+         reaches `13 / 20`; over `Δ₇`, `g` grows by at most `√δ / 10`.
+         `u₂ < u₃`: up to `u₂` the crossing falls by at most
+         `440 * ℓ * d * K * δ` from the exponential stretch (step 1 of
+         *The order the lowering asks of the other schedules*), so
+         there `g ≤ 3 * δ + 440 * ℓ * d * K * δ < √(c_g * δ)` by the
+         hypothesis on `K ^ 2 * δ₀`. And `Y ≤ ℓ` from `u₃` on, as
+         `X ≤ y_h + 2 * δ < y_x + 2 * δ * log (4 / γ) = ℓ + s₁`. The
+         start `g = √(2 * c_g * δ)` lies in the range that the covering
+         asks: the covering with `θ = 0` holds up to
+         `g = √(8 * c_g * δ)`, and starting at a larger `L` would leave
+         `ρ_* = δ* / (x₁ * λ_c)` too small near `X = 3 / 5`. With
+         `L * g = c_g * δ ^ 2` and `x₁ * λ_c = L` on the cylinder,
+         `ρ_* = 2 / g` on the hyperbolic stretch past the window, and
+         `ρ_*` stays at its value at `X = 7 / 10` after, as `θ' = φ'`
+         there. As `θ' ≤ 2 * φ'` and the window `Δ₇` moves `g` by at
+         most `√δ / 9`, `ρ_* ∈ Icc (2 / g) (3 / g)` on the hyperbolic
+         stretch; at `X = 7 / 10`, `g ∈ Icc (1 / 5) (1 / 3 + γ)` by
+         `y_h ∈ Icc (9 / 10) (1 + γ)`, so `ρ_*` lies in about
+         `Icc 5 15` from there on. *The leaves move inwards* checks these
+         values against the covering bounds.
+      5. The width `w u = δ * exp (-φ u) / 100`. As
+         `δ = x₁ * δ₀ / κ₀`, `w = x₁ * λ_c / (100 * κ₀)` at every label,
+         a constant multiple of the cylinder level, and `w = δ / 100` up
+         to `u_t`.
+      `s`, `φ`, `θ` and `w` are constant for `u ≤ u₁` and on
+      `Ici u_s`, where `φ = θ = μ`. Write `λ_c = δ₀ * exp (-φ)`, the cylinder level, and
+      `δ₀* = δ₀ * exp (-θ)`, the scale, with `δ* = x₁ * δ₀* / κ₀`; so
+      `φ - θ = log (κ₀ * ρ_*)`, which is `0` from `u_e` on and
+      nonnegative where `ρ_* ≥ 1 / κ₀`.
     - *The formula.* In a new file `Surround/GradualJoin/Basic.lean`,
       importing `Surround/GradualFamily.lean`:
       `gradualJoinInner α γ ℓ λ_c δ₀* ϖ R = x₁ * λ_c * exp (-α * ϖ) + q ϖ * (bendLeaf δ* ℓ d R - x₁ * δ₀*)`,
@@ -6335,7 +6408,7 @@ containing `ι '' closedBall 0 1`:
       `β = x₁ * (δ₀* - λ_c) ∈ Icc 0 (x₁ * δ₀)`, in the range of offsets
       that the join of #12495 takes, and the margin of `bendLeaf`
       carries over by `IsShapeLevelMarginAt.shapeGraphOverR_mul_sub`
-      with `q = 1` and `b = β`; from `t = 7 / 8` on, `λ_c = δ₀*` and it
+      with `q = 1` and `b = β`; from `u_e` on, `λ_c = δ₀*` and it
       is `bendFamily δ₀* α γ ℓ d`, so that
       `Σ = bendSqrtFamily δ₀* α γ ℓ (ϖ u)`. The formula is smooth in
       `(u, R)` on `Ioo 0 (ℓ ^ 2) ×ˢ Ioi 0`, which contains the labels of
@@ -6353,7 +6426,8 @@ containing `ι '' closedBall 0 1`:
       `φ₂ ≤ 1 / 20`, which holds for `γ` small, as `ℓ̂₁ ^ 2 - u_e` is
       of order `γ ^ 4` and `u_m > u_c = (C * γ) ^ 2`; and
       `δ₀' ≤ u_c * δ₀ ^ 2 / 20`, which gives
-      `μ ≥ φ₁ + φ₂` and `δ₀' < δ₀`.
+      `μ - φ₂ ≥ φ_f + 1 / 50` (*The end of the lowering*) and
+      `δ₀' < δ₀`.
       The last is the bound of *The ends* of the profile, that the
       cylinders of `S` lie below those of the leaf `u_m` of `M`. `K` is
       the `exp (16 / D ^ 2)` of #12495; `K * δ₀` is below every power of
@@ -6444,9 +6518,8 @@ containing `ι '' closedBall 0 1`:
       `√(log σ) ≥ z / (2 * σ)`, so the dilation alone gives
       `u * h_𝓢 ≥ (y * Σ' - Σ) / (2 * Σ) ≥ 1 / (100 * δ)`, as
       `y ≥ ℓ ≥ 1` and `Σ ≤ 4 * δ / 3 + w`.
-    - *The lowering that places the crossing.* This replaces the
-      lowering `φ` of *The schedules* from `t_c` on; the rest of that
-      item is still to be rewritten around it. While `θ = 0` and
+    - *The lowering that places the crossing.* This gives the
+      lowering `φ` of *The schedules* up to `u₄`. While `θ = 0` and
       `ϖ = 0`, `Σ = S - β` with `S = bendLeaf δ ℓ d` and
       `β = x₁ * (δ₀ - λ_c)`, so choosing the lowering is the same as
       choosing where the single crossing sits.
@@ -6526,11 +6599,10 @@ containing `ι '' closedBall 0 1`:
         stays where the dilation carries `𝓢`, as before `t_c`. After
         it, `η ≥ δ / 25` by the time `s = s₀ + δ / 200`, as `u * s' ≤ 1 / 60`.
         To bring `X` from `y_x + δ / 4` to `1 / 8` before `t = 1`,
-        `c₁` must be at least of order `u_m * ℓ / Δ`, so `r` is a power
-        of `1 / γ` under the hypothesis `γ ^ N * u_m ≤ Δ` of
-        *The hypotheses*. The compression of the shift, the start of
-        `θ` (once `s = s₁` and `Y ≤ ℓ`) and the width
-        `w = δ * exp (-φ) / 100` are what *The schedules* must still fix;
+        the speed must rise after the shift to a `c₂` of order
+        `u_m * ℓ / Δ`, so `r` is a power of `1 / γ` under the
+        hypothesis `γ ^ N * u_m ≤ Δ` of *The hypotheses*. *The schedules*
+        fix `c₁ = ℓ`, `c₂`, the shift and the start of `θ`;
         *The end of the lowering* fixes `φ₃` and the rest of `φ` and `θ`.
       - *The order the lowering asks of the other schedules.* Below
         `y_h - δ` the lead-in is hyperbolic: its log-slope is `1 / g`
