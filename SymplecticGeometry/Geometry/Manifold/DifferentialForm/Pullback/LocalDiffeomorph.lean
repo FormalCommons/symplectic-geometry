@@ -27,6 +27,8 @@ import TauCeti.Geometry.Manifold.DifferentialForm.Naturality
 import TauCeti.Geometry.Manifold.DifferentialForm.Pullback.LocalDiffeomorph
 import TauCeti.Geometry.Manifold.IsManifold.Basic
 import TauCeti.Geometry.Manifold.MFDeriv.IsInvertible
+import TauCeti.Geometry.Manifold.LocalDiffeomorph.MFDeriv
+import SymplecticGeometry.LinearAlgebra.BilinearForm.Nondegenerate
 
 /-!
 # Pulling forms back along local diffeomorphisms
@@ -79,6 +81,16 @@ diffeomorphism at `x`, can also be cancelled from an identity of pull-backs: if 
 near `x` with a map `h` and `G` is differentiable at `f x`, then `G^* σ = ω` at `f x` exactly when
 `h^* σ = f^* ω` at `x` (`TauCeti.mpullback_apply_eq_iff_of_comp_eventuallyEq`), by Tau Ceti's
 `TauCeti.mpullback_comp_at` and `TauCeti.mpullback_apply_eq_mpullback_apply_iff`.
+
+Nondegeneracy on the kernel of a derivative transfers the same way. If `f` is a local
+diffeomorphism at `x`, `h` agrees with `g ∘ f` near `x`, and a two-form `τ` is the pull-back of
+`σ` at `x`, then `τ` is nondegenerate on the kernel of the derivative of `h` at `x` exactly when
+`σ` is so on the kernel of the derivative of `g` at `f x`
+(`TauCeti.SmoothTwoForm.nondegenerate_restrict_ker_mfderiv_iff_of_isLocalDiffeomorphAt`, and
+`TauCeti.SmoothTwoForm.nondegenerate_restrict_ker_mfderiv_mpullback_comp_iff` for the pulled-back
+form itself). By Tau Ceti's `IsLocalDiffeomorphAt.mfderiv_comp`, the kernel at `x` is the preimage
+under the invertible derivative of `f` of the kernel at `f x`, and the library's
+`LinearMap.BilinForm.nondegenerate_restrict_comap_iff` concludes.
 
 The group action also carries such an identity along an orbit: if a map `f` that commutes with
 `z ↦ g • z`, and is differentiable at `y`, pulls a form `ω` back to `η` at `y`, both forms being
@@ -325,6 +337,51 @@ theorem nondegenerate_bilinFormAt_smul_iff_of_isManifold_one [IsManifold I 1 M] 
     exact (Diffeomorph.constSmul I ∞ k).isInvertible_mfderiv (by simp)
   refine nondegenerate_bilinFormAt_iff_of_isInvertible_mfderiv hk ?_
   exact congrFun ((SmoothForm.mpullback_eq_iff _).1 hσ) y
+
+section Kernel
+
+open scoped ContDiff
+
+variable {E'' H'' N : Type*} [NormedAddCommGroup E''] [NormedSpace ℝ E''] [TopologicalSpace H'']
+  {I'' : ModelWithCorners ℝ E'' H''} [TopologicalSpace N] [ChartedSpace H'' N]
+  [IsManifold I ∞ M] [IsManifold I' ∞ M']
+
+/-- Let `f : M → M'` be a `C^n` local diffeomorphism at `x`, with `n ≠ 0`, let `h : M → N` agree
+with `g ∘ f` near `x`, and let the two-form `τ` at `x` be the pull-back of `σ` at `f x` by the
+derivative of `f`. Then `τ` is nondegenerate on the kernel of the derivative of `h` at `x` if and
+only if `σ` is nondegenerate on the kernel of the derivative of `g` at `f x`. -/
+theorem nondegenerate_restrict_ker_mfderiv_iff_of_isLocalDiffeomorphAt (hn : n ≠ 0)
+    (hf : IsLocalDiffeomorphAt I I' n f x) {τ : SmoothTwoForm I M} {σ : SmoothTwoForm I' M'}
+    (hτ : ∀ v w, τ.eval₂ x v w = σ.eval₂ (f x) (mfderiv I I' f x v) (mfderiv I I' f x w))
+    {g : M' → N} {h : M → N} (hh : h =ᶠ[𝓝 x] g ∘ f) :
+    ((τ.bilinFormAt x).restrict (mfderiv I I'' h x).ker).Nondegenerate ↔
+      ((σ.bilinFormAt (f x)).restrict (mfderiv I' I'' g (f x)).ker).Nondegenerate := by
+  have hker : (mfderiv I I'' h x).ker = (mfderiv I I'' (g ∘ f) x).ker := by
+    ext v
+    simp [hh.mfderiv_eq]
+  have he : (hf.mfderivToContinuousLinearEquiv hn).toLinearEquiv.toLinearMap =
+      (mfderiv I I' f x).toLinearMap :=
+    congrArg ContinuousLinearMap.toLinearMap (hf.mfderivToContinuousLinearEquiv_coe hn)
+  rw [hker, hf.mfderiv_comp hn, ContinuousLinearMap.toLinearMap_comp,
+    LinearMap.ker_comp, ← he, LinearMap.BilinForm.nondegenerate_restrict_comap_iff _ fun u v ↦ ?_]
+  rw [SmoothForm.bilinFormAt_apply, SmoothForm.bilinFormAt_apply, hτ,
+    ContinuousLinearEquiv.coe_toLinearEquiv,
+    ← ContinuousLinearEquiv.coe_coe (hf.mfderivToContinuousLinearEquiv _),
+    hf.mfderivToContinuousLinearEquiv_coe]
+
+/-- Let the smooth map `f : M → M'` be a `C^n` local diffeomorphism at `x`, with `n ≠ 0`. Then
+the pull-back of the two-form `σ` along `f` is nondegenerate on the kernel of the derivative of
+`g ∘ f` at `x` if and only if `σ` is nondegenerate on the kernel of the derivative of `g` at
+`f x`. -/
+theorem nondegenerate_restrict_ker_mfderiv_mpullback_comp_iff (hfc : ContMDiff I I' ∞ f)
+    (hn : n ≠ 0) (hf : IsLocalDiffeomorphAt I I' n f x) (σ : SmoothTwoForm I' M') (g : M' → N) :
+    (((SmoothForm.mpullback f hfc σ).bilinFormAt x).restrict
+        (mfderiv I I'' (g ∘ f) x).ker).Nondegenerate ↔
+      ((σ.bilinFormAt (f x)).restrict (mfderiv I' I'' g (f x)).ker).Nondegenerate :=
+  nondegenerate_restrict_ker_mfderiv_iff_of_isLocalDiffeomorphAt hn hf
+    (SmoothForm.eval₂_mpullback f hfc σ x) EventuallyEq.rfl
+
+end Kernel
 
 end SmoothTwoForm
 
