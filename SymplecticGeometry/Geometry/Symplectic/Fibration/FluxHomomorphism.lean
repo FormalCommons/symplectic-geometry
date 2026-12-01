@@ -330,7 +330,7 @@ theorem mk_loopTransgression_mk_eq_neg_holonomyFlux {τ : closedForms IM M 2}
     (h₀ : ∀ v, Φ (0, v) = (A.trivAt b₀).toOpenPartialHomeomorph.symm (γ 0, v)) :
     (hΦ.loopTransgression (deRhamCohomology.mk IM 2 τ) : deRhamCohomology IF F 1 ⧸ fluxGroup σ) =
       -hD.holonomyFlux σ (A.trivAt b₀) γ := by
-  have hvc := ((SmoothForm.isClosed_iff_mem_closedForms _).2 τ.property).isVerticallyClosed
+  have hvc := (SmoothForm.mem_closedForms_iff_isClosed.1 τ.property).isVerticallyClosed
     (IB := IB) (proj := proj)
   rw [hD.holonomyFlux_eq_neg_mk_transgressionForm hr hvc hfp hA hγ hγp hΦ hb₀ h₀, neg_neg,
     hΦ.loopTransgression_mk]
@@ -665,7 +665,7 @@ theorem loopTransgression_mk_mem_fluxGroup_iff_mem_ker (hA : A.IsContMDiff ∞ I
     (hγp : Periodic γ 1) {q : Path (γ 0) (γ 0)} (hq : ∀ t : unitInterval, q t = γ t)
     {Φ : ℝ × F → M} (hΦ : A.IsSymplecticTrivializationAlong IM σ.val γ Φ) :
     hΦ.loopTransgression
-        (deRhamCohomology.mk IM 2 ⟨τ, (SmoothForm.isClosed_iff_mem_closedForms τ).1 hτ⟩) ∈
+        (deRhamCohomology.mk IM 2 ⟨τ, SmoothForm.mem_closedForms_iff_isClosed.2 hτ⟩) ∈
       fluxGroup σ ↔
     HurewiczOne.H₁AddEquivHomology ℤ (TopCat.of B) (HurewiczOne.loopClass ℤ q) ∈
       (hD.holonomyFluxHom hA hG hσ hL hτ hr b₀).ker := by

@@ -40,10 +40,11 @@ forms of both sides (`SymplecticGeometry.christoffelForm_powerConnection`) agree
 `powerConnection (f^* α) k` itself, by Tau Ceti's `CovariantDerivative.alongMap_id`.
 
 For a section `u₀` of `PowerBundle P k` differentiable at `f b`, Tau Ceti's
-`CovariantDerivative.alongMap_pullback` then gives the naturality of the connection covector of
-`UnitFrame.lean`: the covector of the pulled-back section at `b` is that of `u₀` at `f b`
-composed with `mfderiv f b`, since the comparison preserves the products `⟪i x, y⟫` of the
-fibres (`TauCeti.AssociatedBundle.inner_smul_pullbackContinuousLinearEquiv`). Applied to the
+`CovariantDerivative.alongMap_pullback` then gives the naturality of the phase form
+`CovariantDerivative.phaseForm` for `powerConnection α k`: the phase form of the pulled-back
+section at `b` is that of `u₀` at `f b` composed with `mfderiv f b`, since the comparison
+preserves the products `⟪i x, y⟫` of the fibres
+(`TauCeti.AssociatedBundle.inner_smul_pullbackContinuousLinearEquiv`). Applied to the
 projection of the bundle of unitary frames of `PowerBundle (f *ᵖ P) k`, the case of a further
 map computes the connection form `PowerBundle.sphereConnectionForm` of `f^* α` through the
 connection of `P`.
@@ -58,10 +59,11 @@ connection of `P`.
 * `SymplecticGeometry.sphereConnectionForm_mpullback_pullbackLift_apply`: the connection form of
   the frame bundle of `PowerBundle (f *ᵖ P) k`, read through the comparison in
   `PowerBundle P k`.
-* `SymplecticGeometry.connectionCovector_mpullback_pullbackLift`: the connection covector of the
-  pull-back of a section `u₀` at `b` is that of `u₀` at `f b`, composed with `mfderiv f b`.
-* `SymplecticGeometry.connectionCovector_mpullback_pullbackLift_apply_mfderiv`: the connection
-  covector of a section of `PowerBundle (f *ᵖ P) k` on the image of `mfderiv h z`, through its
+* `SymplecticGeometry.phaseForm_powerConnection_mpullback_pullbackLift`: the phase form, for the
+  power connection and multiplication by `i`, of the pull-back of a section `u₀` at `b` is that
+  of `u₀` at `f b`, composed with `mfderiv f b`.
+* `SymplecticGeometry.phaseForm_powerConnection_mpullback_pullbackLift_apply_mfderiv`: the phase
+  form of a section of `PowerBundle (f *ᵖ P) k` on the image of `mfderiv h z`, through its
   derivative along `f ∘ h` read in `PowerBundle P k`.
 
 ## References
@@ -198,21 +200,24 @@ theorem pullbackContinuousLinearEquiv_powerConnection_mpullback_pullbackLift
   exact pullbackContinuousLinearEquiv_alongMap_powerConnection_mpullback_pullbackLift k f
     mdifferentiableAt_id v
 
-/-- **The connection covector under pull-back.** Let `f : B' → B` be smooth, `α` a real one-form
+/-- **The phase form under pull-back.** Let `f : B' → B` be smooth, `α` a real one-form
 on the total space of `P` and `f^* α` its pull-back to `f *ᵖ P`. For a section `u₀` of
-`PowerBundle P k` differentiable at `f b`, the connection covector at `b` of its pull-back
+`PowerBundle P k` differentiable at `f b`, the phase form at `b` of its pull-back
 `y ↦ (e y)⁻¹ (u₀ (f y))`, a section of `PowerBundle (f *ᵖ P) k`, for `powerConnection (f^* α) k`, is
-the connection covector of `u₀` at `f b` for `powerConnection α k`, composed with `mfderiv f b`.
-Here `e y` is `AssociatedBundle.pullbackContinuousLinearEquiv ℂ f y`. -/
-theorem connectionCovector_mpullback_pullbackLift
+the phase form of `u₀` at `f b` for `powerConnection α k`, composed with `mfderiv f b`.
+Both phase forms are taken for multiplication by `i` in the fibres. Here `e y` is
+`AssociatedBundle.pullbackContinuousLinearEquiv ℂ f y`. -/
+theorem phaseForm_powerConnection_mpullback_pullbackLift
     {u₀ : Π y, PowerBundle P k y} {b : B'}
     (hu₀ : MDifferentiableAt IB (IB.prod 𝓘(ℝ, PowerModel k))
       (fun y ↦ TotalSpace.mk' (PowerModel k) y (u₀ y)) (f b))
     (v : TangentSpace IB' b) :
-    connectionCovector (SmoothForm.mpullback _
-        (ManifoldTotalSpace.contMDiff_pullbackLift ∞ (𝓡 1) f f.contMDiff) α) k
+    (powerConnection (SmoothForm.mpullback _
+        (ManifoldTotalSpace.contMDiff_pullbackLift ∞ (𝓡 1) f f.contMDiff) α) k).phaseForm
+        (fun _ ↦ Complex.I • .id ℝ _)
         (fun y ↦ (AssociatedBundle.pullbackContinuousLinearEquiv ℂ f y).symm (u₀ (f y))) b v =
-      connectionCovector α k u₀ (f b) (mfderiv IB' IB f b v) := by
+      (powerConnection α k).phaseForm (fun _ ↦ Complex.I • .id ℝ _) u₀ (f b)
+        (mfderiv IB' IB f b v) := by
   have hf : MDifferentiableAt IB' IB f b := (f.contMDiff b).mdifferentiableAt (by simp)
   have hg := mdifferentiableAt_sectionCoord (𝕜 := ℝ) (F := PowerModel k) (f : B' → B)
     (fun y ↦ u₀ (f y)) (hu₀.comp b hf) (mem_baseSet_trivializationAt (PowerModel k) _ (f b))
@@ -222,7 +227,9 @@ theorem connectionCovector_mpullback_pullbackLift
       ((AssociatedBundle.pullbackContinuousLinearEquiv (G := Circle) (P := P)
         (F := PowerModel k) ℂ f b).symm (u₀ (f b))) = u₀ (f b) :=
     ContinuousLinearEquiv.apply_symm_apply _ _
-  rw [connectionCovector_apply, connectionCovector_apply,
+  rw [CovariantDerivative.phaseForm_apply, smul_apply,
+    ContinuousLinearMap.id_apply, CovariantDerivative.phaseForm_apply, smul_apply,
+    ContinuousLinearMap.id_apply,
     ← AssociatedBundle.inner_smul_pullbackContinuousLinearEquiv f b,
     pullbackContinuousLinearEquiv_powerConnection_mpullback_pullbackLift k f hg,
     he, CovariantDerivative.alongMap_pullback _ _ hf hu₀, ContinuousLinearMap.comp_apply]
@@ -230,14 +237,14 @@ theorem connectionCovector_mpullback_pullbackLift
   -- pull-back `f *ᵖ PowerBundle P k` on the left.
   rfl
 
-/-- **The connection covector of a pulled-back section, along a further map.** Let `f : B' → B`
+/-- **The phase form of a pulled-back section, along a further map.** Let `f : B' → B`
 be smooth, `α` a real one-form on the total space of `P` and `f^* α` its pull-back to `f *ᵖ P`.
 Let `h : R → B'` be differentiable at `z` and `W` a section of `PowerBundle (f *ᵖ P) k`
-differentiable at `h z`. On `mfderiv h z w`, the connection covector of `W` at `h z` for
-`powerConnection (f^* α) k` is `⟪i e (W (h z)), D_k (e ∘ W ∘ h) w⟫`, where
+differentiable at `h z`. On `mfderiv h z w`, the phase form of `W` at `h z` for
+`powerConnection (f^* α) k` and multiplication by `i` is `⟪i e (W (h z)), D_k (e ∘ W ∘ h) w⟫`, where
 `e y = AssociatedBundle.pullbackContinuousLinearEquiv ℂ f y` and `D_k` is the derivative along
 `f ∘ h` for `powerConnection α k`. -/
-theorem connectionCovector_mpullback_pullbackLift_apply_mfderiv
+theorem phaseForm_powerConnection_mpullback_pullbackLift_apply_mfderiv
     {ER HR R : Type*} [NormedAddCommGroup ER] [NormedSpace ℝ ER] [TopologicalSpace HR]
     {K : ModelWithCorners ℝ ER HR} [TopologicalSpace R] [ChartedSpace HR R]
     {h : R → B'} {W : Π y, PowerBundle ((f : B' → B) *ᵖ P) k y} {z : R}
@@ -245,9 +252,9 @@ theorem connectionCovector_mpullback_pullbackLift_apply_mfderiv
     (hW : MDifferentiableAt IB' (IB'.prod 𝓘(ℝ, PowerModel k))
       (fun y ↦ TotalSpace.mk' (PowerModel k) y (W y)) (h z))
     (w : TangentSpace K z) :
-    connectionCovector (SmoothForm.mpullback _
-        (ManifoldTotalSpace.contMDiff_pullbackLift ∞ (𝓡 1) f f.contMDiff) α) k W (h z)
-        (mfderiv K IB' h z w) =
+    (powerConnection (SmoothForm.mpullback _
+        (ManifoldTotalSpace.contMDiff_pullbackLift ∞ (𝓡 1) f f.contMDiff) α) k).phaseForm
+        (fun _ ↦ Complex.I • .id ℝ _) W (h z) (mfderiv K IB' h z w) =
       ⟪Complex.I • AssociatedBundle.pullbackContinuousLinearEquiv (P := P) (F := PowerModel k) ℂ
           f (h z) (W (h z)),
         (powerConnection α k).alongMap K ((f : B' → B) ∘ h)
@@ -260,7 +267,8 @@ theorem connectionCovector_mpullback_pullbackLift_apply_mfderiv
     (α := α) (u := fun p ↦ AssociatedBundle.pullbackContinuousLinearEquiv (G := Circle) (P := P)
       (F := PowerModel k) ℂ f (h p) (W (h p))) hh w
   simp only [ContinuousLinearEquiv.symm_apply_apply] at key
-  rw [connectionCovector_apply, ← ContinuousLinearMap.comp_apply, ← hcomp, ← key]
+  rw [CovariantDerivative.phaseForm_apply, smul_apply,
+    ContinuousLinearMap.id_apply, ← ContinuousLinearMap.comp_apply, ← hcomp, ← key]
   exact (AssociatedBundle.inner_smul_pullbackContinuousLinearEquiv f _ _ _ _).symm
 
 attribute [local instance] finrank_real_complex_fact' Bundle.contMDiffFiberBundle_circleFiber in

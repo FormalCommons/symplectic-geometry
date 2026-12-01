@@ -38,12 +38,14 @@ underlying real manifolds, using Tau Ceti's affine charts of `ℙ 𝕜 (Fin (n +
   (`contMDiff_mkNonzero_self`). Its derivative at `v`, over `𝕜` and over `ℝ` alike, is Tau
   Ceti's derivative `Projectivization.mfderivMk v` of the projection `w ↦ [w]`
   (`mfderiv_mkNonzero_self`, `mfderiv_mkNonzero`, with their `_apply` forms). Since `[c • w] = [w]`,
-  `mfderivMk (c • v) (c • w) = mfderivMk v w` for `v ≠ 0` and `c ≠ 0` (`mfderivMk_smul_smul`).
+  `mfderivMk (c • v) (c • w) = mfderivMk v w` for `v ≠ 0` and `c ≠ 0` (`mfderivMk_smul_smul`, by
+  Tau Ceti's `Projectivization.mfderiv_linearProjection_mfderivMk` for `c • id`).
   By Tau Ceti's `Projectivization.surjective_mfderivMk` and `Projectivization.ker_mfderivMk`,
   `mkNonzero` is regular at every point (`isRegularPoint_mkNonzero`), so a submersion
   (`isSubmersion_mkNonzero`), and the kernel of its real derivative at `v` is the line `𝕜 ∙ v`
-  (`ker_mfderiv_mkNonzero`). Its fibre over `[v]` is the punctured line of the nonzero multiples
-  of `v` (`preimage_mkNonzero_singleton_mk`). For `𝕜 = ℂ` and `n = 1` it is the pencil
+  (`ker_mfderiv_mkNonzero`); it kills `c • v` (`mfderiv_mkNonzero_smul_self`, by Tau Ceti's
+  `Projectivization.mfderivMk_self`). Its fibre over `[v]` is the punctured line of the nonzero
+  multiples of `v` (`preimage_mkNonzero_singleton_mk`). For `𝕜 = ℂ` and `n = 1` it is the pencil
   `[z₀ : z₁]` on `ℂ² ∖ 0`. A group acting on `V` by additive maps acts on
   `TauCeti.puncturedSpace V` by restriction, through
   `TopologicalSpace.Opens.mulActionOfForallSMulMem` (`TauCeti.puncturedSpace.instMulAction`,
@@ -217,36 +219,18 @@ theorem mfderiv_mkNonzero_self (v : TauCeti.puncturedSpace (Fin (n + 1) → 𝕜
 
 /-- The derivative of the projection `w ↦ [w]` is homogeneous of degree zero: for `v ≠ 0` and
 `c ≠ 0`, its derivative at `c • v` sends `c • w` to the image of `w` under its derivative at `v`.
-This is the chain rule for `[c • w] = [w]`. -/
+This is Tau Ceti's `Projectivization.mfderiv_linearProjection_mfderivMk` for the map induced by
+`c • id`, which is the identity of projective space. -/
 theorem mfderivMk_smul_smul {v : Fin (n + 1) → 𝕜} (hv : v ≠ 0) {c : 𝕜} (hc : c ≠ 0)
     (w : Fin (n + 1) → 𝕜) :
     mfderivMk (c • v) (c • w) = mfderivMk v w := by
-  set z : TauCeti.puncturedSpace (Fin (n + 1) → 𝕜) := ⟨v, TauCeti.mem_puncturedSpace.2 hv⟩
-  let L : (Fin (n + 1) → 𝕜) →L[𝕜] Fin (n + 1) → 𝕜 := c • ContinuousLinearMap.id 𝕜 _
-  -- `mkNonzero` sends `x` to `[L x] = [c • x]`, so the chain rule computes its derivative at `v`
-  -- through the derivative of the projection at `c • v`.
-  have h := mfderiv_eq_mfderivMk_comp (f := mkNonzero 𝕜 n) (x := z)
-    ((L.contMDiff.comp contMDiff_subtypeVal).mdifferentiableAt one_ne_zero)
-    (Filter.Eventually.of_forall fun x ↦ ⟨by
-      simpa [L, hc] using TauCeti.mem_puncturedSpace.1 x.property, by
-      rw [mkNonzero_apply, mk_eq_mk_iff']
-      exact ⟨c⁻¹, by simp [L, smul_smul, hc]⟩⟩)
-  have hd : mfderiv 𝓘(𝕜, Fin (n + 1) → 𝕜) 𝓘(𝕜, Fin (n + 1) → 𝕜)
-      (L ∘ Subtype.val : TauCeti.puncturedSpace (Fin (n + 1) → 𝕜) → _) z w = c • w :=
-    (mfderiv_modelSpace_comp_subtypeVal_apply (f := L) (x := z) w).trans (by
-      rw [L.fderiv]
-      -- The two sides are `c • w` for the scalar actions on the tangent space and on
-      -- `Fin (n + 1) → 𝕜`, which agree by definition but not syntactically.
-      exact rfl)
-  -- `rw [ContinuousLinearMap.comp_apply]` fails here, as the tangent spaces in `h` are not
-  -- syntactically the model spaces; the composite applied to `w` unfolds to the same term.
-  have h' : mfderivMk v w = mfderivMk (L v) (mfderiv 𝓘(𝕜, Fin (n + 1) → 𝕜)
-      𝓘(𝕜, Fin (n + 1) → 𝕜) (L ∘ Subtype.val : TauCeti.puncturedSpace (Fin (n + 1) → 𝕜) → _)
-        z w) := by
-    rw [← mfderiv_mkNonzero_self_apply z w]
-    exact DFunLike.congr_fun h w
-  rw [h', hd]
-  simp [L]
+  set G : (Fin (n + 1) → 𝕜) →ₗ[𝕜] Fin (n + 1) → 𝕜 := c • LinearMap.id
+  have hG : linearProjection G = id := funext fun x ↦ by
+    rw [← mk_rep x, linearProjection_mk G x.rep_ne_zero (by simpa [G, hc] using x.rep_ne_zero)]
+    exact (mk_eq_mk_iff' 𝕜 _ _ _ _).2 ⟨c, by simp [G]⟩
+  have h := mfderiv_linearProjection_mfderivMk G hv (by simpa [G, hc] using hv) w
+  rw [hG, mfderiv_id] at h
+  exact h.symm
 
 variable [NormedAlgebra ℝ 𝕜]
 
@@ -317,10 +301,9 @@ theorem ker_mfderiv_mkNonzero (v : TauCeti.puncturedSpace (Fin (n + 1) → 𝕜)
 theorem mfderiv_mkNonzero_smul_self (v : TauCeti.puncturedSpace (Fin (n + 1) → 𝕜)) (c : 𝕜) :
     mfderiv 𝓘(ℝ, Fin (n + 1) → 𝕜) 𝓘(ℝ, Fin n → 𝕜) (mkNonzero 𝕜 n) v
       (c • (v : Fin (n + 1) → 𝕜)) = 0 := by
-  have h : c • (v : Fin (n + 1) → 𝕜) ∈ (𝕜 ∙ (v : Fin (n + 1) → 𝕜)).restrictScalars ℝ :=
-    Submodule.mem_span_singleton.2 ⟨c, rfl⟩
-  rw [← ker_mfderiv_mkNonzero] at h
-  exact LinearMap.mem_ker.1 h
+  rw [mfderiv_mkNonzero_apply, map_smul, mfderivMk_self, smul_zero]
+  -- the `0` of the tangent space at `[v]` and that of the model space agree only by definition
+  rfl
 
 end MkNonzero
 

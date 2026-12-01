@@ -10,15 +10,10 @@ public import TauCeti.Geometry.Symplectic.Lagrangian.Presymplectic
 public import TauCeti.Geometry.Symplectic.Manifold.Descent
 import SymplecticGeometry.Geometry.Manifold.Distribution.FlatChart
 import SymplecticGeometry.LinearAlgebra.Symplectic.Subspace
-import TauCeti.Geometry.Manifold.DifferentialForm.Pullback.ConnectedFiber
 import TauCeti.Geometry.Manifold.LocalDiffeomorph.Constructions
-import TauCeti.Geometry.Manifold.LocalDiffeomorph.MFDeriv
-import TauCeti.Geometry.Manifold.MFDeriv.NormedSpace
 import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.OpenSubset
 import TauCeti.Geometry.Manifold.Submersion.Split
-import TauCeti.Geometry.Manifold.VectorBundle.Tangent.Basic
 import TauCeti.Geometry.Symplectic.Manifold.Darboux
-import TauCeti.Geometry.Symplectic.Manifold.Opens
 public import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Semibasic
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.Opens
 
@@ -35,13 +30,9 @@ foliation-compatible chart that gives the local symplectic quotients of a presym
 
 The first result is that `σ` descends: it is the pullback `p^* τ` of a unique symplectic form `τ`
 on `B` (`TauCeti.SmoothForm.IsCharacteristicSubmersion.existsUnique_isSymplectic_mpullback_eq`).
-Tau Ceti's `TauCeti.SmoothTwoForm.existsUnique_isSymplectic_mpullback_eq` gives this once `σ` is
-basic for `p` (`TauCeti.RoughForm.IsBasic`), that is, once `σ_x (u, v)` depends only on `p x`,
-`dp_x u` and `dp_x v`. That is `TauCeti.SmoothForm.IsCharacteristicSubmersion.isBasic`. At each
-point `σ_x` vanishes on the kernel of `dp_x`, that is, `σ` is semibasic for `p`
-(`TauCeti.SmoothForm.IsCharacteristicSubmersion.isSemibasic`), so Tau Ceti's
-`TauCeti.SmoothForm.IsClosed.isBasic`, for closed forms with vertical null directions along a
-submersion with preconnected fibres, applies.
+This is Tau Ceti's `TauCeti.SmoothTwoForm.existsUnique_isSymplectic_mpullback_eq_of_isPreconnected`
+applied to the hypotheses that `IsCharacteristicSubmersion` bundles; Tau Ceti proves it by showing
+that `σ` is basic for `p` (`TauCeti.SmoothForm.IsClosed.isBasic`).
 
 The second result is that characteristic submersions exist locally when the kernels of `σ` have
 constant dimension `k` and `dim M = k + 2r`
@@ -76,10 +67,9 @@ These statements are in the namespace `TauCeti.SmoothTwoForm.IsNondegenerate`:
 
 ## Main results
 
-* `TauCeti.SmoothForm.IsCharacteristicSubmersion.isBasic`: a closed form is basic for each of its
-  characteristic submersions.
-* `TauCeti.SmoothForm.IsCharacteristicSubmersion.existsUnique_isSymplectic_mpullback_eq`: it is
-  the pullback of a unique symplectic form on the base.
+* `TauCeti.SmoothForm.IsCharacteristicSubmersion.existsUnique_isSymplectic_mpullback_eq`: a closed
+  form is the pullback of a unique symplectic form on the base of each of its characteristic
+  submersions.
 * `TauCeti.SmoothForm.exists_isCharacteristicSubmersion`: characteristic charts onto a product of
   balls, around every point, for a closed form of constant rank.
 * The three statements together, involutivity, characteristic charts and local symplectic
@@ -144,21 +134,6 @@ theorem isSemibasic (hp : IsCharacteristicSubmersion IB σ p) :
     RoughForm.IsSemibasic IB p σ.val :=
   SmoothForm.isSemibasic_iff_ker_mfderiv_le.mpr fun x ↦ (hp.ker_mfderiv x).le
 
-/-- At a point `x`, the value of `σ_x` on two vectors depends only on their images under the
-derivative of a characteristic submersion `p` at `x`. -/
-theorem apply_eq_of_mfderiv_eq (hp : IsCharacteristicSubmersion IB σ p) {x : M}
-    {v w : Fin 2 → TangentSpace I x}
-    (h : ∀ i, mfderiv I IB p x (v i) = mfderiv I IB p x (w i)) :
-    σ.val x v = σ.val x w :=
-  (RoughForm.isSemibasic_def.mp hp.isSemibasic x).apply_eq_of_mfderiv_eq h
-
-/-- **A closed form is basic for its characteristic submersions.** If `p` is a characteristic
-submersion of a closed two-form `σ` on a manifold modelled without boundary, then
-`σ_x (u, v) = σ_y (u', v')` whenever `p x = p y`, `dp_x u = dp_y u'` and `dp_x v = dp_y v'`. -/
-theorem isBasic [I.Boundaryless] (hp : IsCharacteristicSubmersion IB σ p) (hσ : σ.IsClosed) :
-    RoughForm.IsBasic IB p σ.val :=
-  hσ.isBasic hp.isSubmersion hp.isPreconnected_preimage_singleton hp.isSemibasic.apply_eq_zero
-
 /-- **Descent along a characteristic submersion.** A closed two-form `σ` on a manifold modelled
 without boundary is the pullback `p^* τ` of a unique symplectic form `τ` on the base of each of
 its characteristic submersions `p`. -/
@@ -166,8 +141,8 @@ theorem existsUnique_isSymplectic_mpullback_eq [I.Boundaryless] [IsManifold IB �
     (hp : IsCharacteristicSubmersion IB σ p) (hσ : σ.IsClosed) :
     ∃! τ : SmoothTwoForm IB B, τ.IsSymplectic ∧
       SmoothForm.mpullback p hp.isSubmersion.contMDiff τ = σ :=
-  SmoothTwoForm.existsUnique_isSymplectic_mpullback_eq hp.isSubmersion hp.surjective hσ
-    (hp.isBasic hσ) fun x ↦ (hp.ker_mfderiv x).symm
+  SmoothTwoForm.existsUnique_isSymplectic_mpullback_eq_of_isPreconnected hp.isSubmersion
+    hp.surjective hp.isPreconnected_preimage_singleton hσ fun x ↦ (hp.ker_mfderiv x).symm
 
 end IsCharacteristicSubmersion
 
