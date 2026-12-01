@@ -6,10 +6,10 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Analysis.Complex.QuotientDel.BadParameters
+public import SymplecticGeometry.Analysis.Complex.Wirtinger.Basic
 public import SymplecticGeometry.Analysis.Normed.Operator.ComplexLinearPart
 import Mathlib.Analysis.Normed.Operator.Prod
 import SymplecticGeometry.Analysis.Complex.QuotientDel.ApproxHolomorphic
-import SymplecticGeometry.Analysis.Complex.Wirtinger.Basic
 import SymplecticGeometry.Analysis.Complex.Wirtinger.Coordinates
 import SymplecticGeometry.Analysis.Complex.Wirtinger.JetNorm
 
@@ -31,8 +31,8 @@ in Donaldson's construction of Lefschetz pencils uses [Donaldson1999],
 
 ## Main results
 
-* `SymplecticGeometry.exists_quotientDel_eq_apply_fderiv`: there is a continuous real-linear map
-  `Φ`, depending only on `σ`, with `quotientDel f h y = Φ (D(f / h)(y))` for all `f`, `h`, `y`.
+* `SymplecticGeometry.quotientDel_eq_wirtingerCoordsCLM_fderiv`: `quotientDel f h y` is the image
+  of `D(f / h)(y)` under the continuous real-linear map `TauCeti.wirtingerCoordsCLM σ`.
 * `SymplecticGeometry.exists_jetNormAt_quotientDel_le`: so the `r`-jet norm of
   `quotientDel f h` is at most a constant of `σ` times the `(r + 1)`-jet norm of `f / h`, where
   `f` and `h` are `C^(r+1)` and `h` does not vanish.
@@ -81,20 +81,15 @@ namespace SymplecticGeometry
 
 variable {σ : Type*} [Fintype σ] [DecidableEq σ]
 
-/-- **`quotientDel` as a linear image of the derivative of the quotient.** There is a continuous
-real-linear map `Φ`, depending only on `σ`, with `quotientDel f h y = Φ (D(f / h)(y))` for all
-`f`, `h` and `y`: it takes the complex-linear part of a real-linear form and evaluates it on the
-coordinate vectors. -/
-theorem exists_quotientDel_eq_apply_fderiv :
-    ∃ Φ : (EuclideanSpace ℂ σ →L[ℝ] ℂ) →L[ℝ] EuclideanSpace ℂ σ,
-      ∀ f h : EuclideanSpace ℂ σ → ℂ,
-        quotientDel f h = fun y ↦ Φ (fderiv ℝ (fun y ↦ f y / h y) y) := by
-  refine ⟨((EuclideanSpace.equiv σ ℂ).symm.toContinuousLinearMap.restrictScalars ℝ) ∘L
-      ContinuousLinearMap.pi (fun i ↦
-        ((ContinuousLinearMap.apply ℂ ℂ (EuclideanSpace.single i (1 : ℂ))).restrictScalars ℝ) ∘L
-          ContinuousLinearMap.complexLinearPartCLM), fun f h ↦ funext fun y ↦ ?_⟩
-  ext i
-  simp [quotientDel_apply, wirtingerDeriv_eq_complexLinearPart]
+/-- **`quotientDel` as a linear image of the derivative of the quotient.** `quotientDel f h` is
+the image of the real derivative of `f / h` under `wirtingerCoordsCLM σ`, the continuous
+real-linear map that evaluates the complex-linear part of a real-linear form on the coordinate
+vectors. -/
+theorem quotientDel_eq_wirtingerCoordsCLM_fderiv (f h : EuclideanSpace ℂ σ → ℂ) :
+    quotientDel f h = fun y ↦ wirtingerCoordsCLM σ (fderiv ℝ (fun y ↦ f y / h y) y) :=
+  funext fun y ↦ by
+    ext i
+    rw [quotientDel_apply, wirtingerCoordsCLM_fderiv_apply]
 
 variable {f h : EuclideanSpace ℂ σ → ℂ} {z : EuclideanSpace ℂ σ}
 
@@ -125,12 +120,12 @@ theorem exists_jetNormAt_quotientDel_le :
       ContDiffAt ℝ (r + 1) f z → ContDiffAt ℝ (r + 1) h z → h z ≠ 0 →
         jetNormAt ℝ r (quotientDel f h) z ≤
           C * jetNormAt ℝ (r + 1) (fun y ↦ f y / h y) z := by
-  obtain ⟨Φ, hΦ⟩ := exists_quotientDel_eq_apply_fderiv (σ := σ)
+  set Φ := wirtingerCoordsCLM σ
   refine ⟨‖Φ‖, Φ.opNorm_nonneg, fun {r f h z} hf hh hz ↦ ?_⟩
   have hq : ContDiffAt ℝ (r + 1) (fun y ↦ f y / h y) z := by
     simpa only [div_eq_mul_inv] using hf.mul (hh.fun_inv hz)
   have hj := jetNormAt_comp_left_le Φ (hq.fderiv_right (m := r) le_rfl)
-  rw [jetNormAt_succ, hΦ f h]
+  rw [jetNormAt_succ, quotientDel_eq_wirtingerCoordsCLM_fderiv f h]
   exact hj.trans (mul_le_mul_of_nonneg_left (le_add_of_nonneg_left (norm_nonneg _))
     Φ.opNorm_nonneg)
 
