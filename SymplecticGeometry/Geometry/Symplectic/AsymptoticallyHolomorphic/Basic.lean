@@ -42,7 +42,10 @@ large, the sections of an asymptotically holomorphic sequence are smooth
 
 At the centre `x` of the chart, the norm of `J.zeroOnePart (powerConnection α k s x) v` is that
 of the `∂̄` reading at `0` on the image `u` of `v` under the derivative of the chart
-(`SymplecticGeometry.RescaledUnitaryCharts.norm_zeroOnePart_powerConnection_apply`), and
+(`SymplecticGeometry.RescaledUnitaryCharts.norm_zeroOnePart_powerConnection_apply`), so that
+the `(0,1)`-part vanishes at `x` when the model `∂̄` of the reading vanishes at `0`
+(`RescaledUnitaryCharts.zeroOnePart_powerConnection_eq_zero_of_modelDbar_reading`, in the
+namespace `SymplecticGeometry`), and
 `‖u‖ ^ 2 = 2π k σ(v, J v)` there
 (`SymplecticGeometry.RescaledUnitaryCharts.eval₂_apply_self_eq_norm_sq`). On a compact manifold
 with a continuous Riemannian metric and `σ` compatible with `J`, `σ(v, J v)` is at most a constant
@@ -489,6 +492,18 @@ theorem norm_zeroOnePart_powerConnection_apply [∀ y, Nonempty (P y)]
     (mvfderiv I (D.chart k x) x v)
   rw [D.mfderiv_chart_symm_zero_apply_mvfderiv_apply hk x, D.chart_symm_zero hk x] at h
   rw [h, AssociatedBundle.norm_mk, LinearIsometryEquiv.norm_map]
+
+/-- **A vanishing `∂̄ s` at the centre of a chart.** For `k₀ ≤ k` with `k ≠ 0` and `ρ₀ > 0`, if
+the reading of `s` in the chart centred at `x` is differentiable at `0` and its model `∂̄`
+vanishes at `0`, then the `(0,1)`-part `J.zeroOnePart` of `D_k s` vanishes at `x`. -/
+theorem zeroOnePart_powerConnection_eq_zero_of_modelDbar_reading [∀ y, Nonempty (P y)]
+    (hα : IsCircleConnectionForm α) (hρ₀ : 0 < ρ₀) {k : ℕ} (hk : k₀ ≤ k) (hk0 : k ≠ 0) {x : M}
+    {s : Π y, PowerBundle P k y} (hs : DifferentiableAt ℝ (D.reading k x s) 0)
+    (h0 : modelDbar (D.reading k x s) 0 = 0) :
+    J.zeroOnePart (powerConnection α k s x) = 0 := by
+  ext v
+  rw [zero_apply, ← norm_eq_zero, D.norm_zeroOnePart_powerConnection_apply hα hρ₀ hk hk0 hs,
+    D.dbarReading_zero_eq_modelDbar hk, h0, zero_apply, norm_zero]
 
 /-- **`∂ s` at the centre of a chart, in the frame.** For `k₀ ≤ k` with `k ≠ 0` and `ρ₀ > 0`, if
 the reading of `s` in the chart centred at `x` is differentiable at `0`, then the coordinate in the

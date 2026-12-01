@@ -35,7 +35,7 @@ form of the completion along its end (`PowerBundle.mpullback_radialMap_eq_comple
 
 The proof: `ι_{X'} σ = λ'` by the definition of `X'` and `dλ' = σ` on `nonzeroOpens hs`
 (`mextDeriv_zeroSetPrimitive_sub_mextDerivₗ`), so `X'` is the Liouville field of `λ'`. The lines
-of `Φ` are integral curves of `X'` (`isMIntegralCurveOn_correctedLiouvilleField_radialRadius`) on
+of `Φ` are integral curves of `X'` (`isMIntegralCurveOn_correctedLiouvilleField_radialMap`) on
 an interval `(a, T)` around `0` and `t`, since `ρ` decreases, so the Liouville scaling
 `TauCeti.mpullback_apply_eq_symplectization_of_isMIntegralCurveOn` writes `Φ^* λ'` as `e^t`
 times the pull-back of `λ'` to the slice `t = 0`. That slice is `ι` on `∂W`, and `ι` pulls
@@ -136,7 +136,7 @@ variable {EB HB B : Type*} [NormedAddCommGroup EB] [NormedSpace ℝ EB] [Topolog
 
 omit [I.Boundaryless] [T2Space M] in
 /-- **The radial map near a time.** In the setting of
-`isMIntegralCurveOn_correctedLiouvilleField_radialRadius`, let `0 < ε < r₁` with `π k ε² < 1`,
+`isMIntegralCurveOn_correctedLiouvilleField_radialMap`, let `0 < ε < r₁` with `π k ε² < 1`,
 `ρ = radialRadius k ε`, `T = -log (1 - π k ε²)`, `e` a bijection from the frames `S` onto a type
 `Z`, and `ι : Z → nonzeroOpens hs` with `ι (e φ) = Ψ (discBundlePolar (φ, ε))`. Let
 `Φ = radialMap : ℝ × Z → nonzeroOpens hs`. Then each time `t < T` with `ρ t < r₁` lies, together
@@ -181,9 +181,8 @@ theorem exists_Ioo_isMIntegralCurveOn_radialMap (hk : 0 < k) (hα : IsCircleConn
   have hk' : (0 : ℝ) < k := Int.cast_pos.2 hk
   obtain ⟨a, hta, h0a, hsub⟩ := exists_Ioo_subset_radialRadius_lt hk' hε hkε hεr ht htr
   refine ⟨a, hta, h0a, fun y ↦ ?_, ?_⟩
-  · exact (isMIntegralCurveOn_correctedLiouvilleField_radialRadius f hk hα hcurv hτ hΨ hs h0 hσ
-      hh hband hprim hkε (e.symm y) (γ := fun t ↦ radialMap f hs h0 hband e hε hεr (t, y))
-      fun t ht htr ↦ coe_radialMap_apply f hk hkε ht htr y).mono hsub
+  · exact (isMIntegralCurveOn_correctedLiouvilleField_radialMap f hk hα hcurv hτ hΨ hs h0 hσ hh
+      hband hprim e hε hkε hεr y).mono hsub
   · funext y
     apply Subtype.ext
     rw [coe_radialMap_apply f hk hkε h0a.2 (hsub h0a).2, radialRadius_zero hk' hε.le, ← he,
@@ -237,7 +236,7 @@ theorem contMDiffAt_radialMap (hk : 0 < k) (hα : IsCircleConnectionForm α)
 
 omit [T2Space W] [CompactSpace ((𝓡∂ (n + 1)).boundary W)] in
 /-- **The radial map pulls the corrected primitive back to the symplectization form.** In the
-setting of `isMIntegralCurveOn_correctedLiouvilleField_radialRadius`, with `M` Hausdorff and
+setting of `isMIntegralCurveOn_correctedLiouvilleField_radialMap`, with `M` Hausdorff and
 boundaryless, `α` of curvature `-(2π) σ`, and `λ' = zeroSetPrimitive α k hα hs - dh` with
 Liouville field `X' = correctedLiouvilleField`, let `(W, σ_W, Y)` be a strong filling and
 `ι : W → nonzeroOpens hs` a smooth map that pulls the restriction of `σ` back to `σ_W` and sends
