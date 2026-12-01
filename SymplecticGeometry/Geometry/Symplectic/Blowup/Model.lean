@@ -148,9 +148,7 @@ closed, invariant under `i`, and `ω̃_l(v, i v) > 0` for every nonzero tangent 
 theorem isKahler_blowupForm {l : ℝ} (hl : l ≠ 0) :
     (blowupForm n l).IsKahler (ofComplexManifold (Fin (n + 1) → ℂ) (BlowupModel n)) := by
   have hb := isPseudoholomorphic_ofComplexManifold_blowdown (n := n)
-  have hp : IsPseudoholomorphic (ofComplexManifold (Fin (n + 1) → ℂ) (BlowupModel n))
-      (ofComplexManifold (Fin n → ℂ) (ℙ ℂ (Fin (n + 1) → ℂ))) pr :=
-    isPseudoholomorphic_ofComplexManifold_iff.2 ((contMDiff_pr ∞).mdifferentiable (by simp))
+  have hp := isPseudoholomorphic_ofComplexManifold_pr (n := n)
   have hω := compatible_ω₀E (n := n)
   have hFS := (isKahler_fubiniStudyForm (n := n)).compatible
   refine SmoothTwoForm.isKahler_ofComplexManifold_iff.2 ⟨isClosed_blowupForm l, ⟨?_, ?_⟩⟩
