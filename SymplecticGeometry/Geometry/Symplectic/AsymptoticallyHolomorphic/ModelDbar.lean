@@ -113,6 +113,11 @@ are these at the constant structure `J₀ = stdComplexStructure ι`.
   `J - J'` and the `(r + 1)`-jet norm of `f`
   (`SymplecticGeometry.exists_jetNormAt_modelDbarWith_sub_le`), and the same holds for the model
   `∂` (`SymplecticGeometry.exists_jetNormAt_modelDelWith_sub_le`).
+* `SymplecticGeometry.exists_jetNormAt_modelDbarWith_le`: comparing with the zero field, for
+  which the model `∂̄` is half the model connection
+  (`SymplecticGeometry.modelDbarWith_zero_left`), the `r`-jet norm of the model `∂̄` of `f` at `z`
+  is at most a constant times `1 + ‖z‖`, `max 1 (jetNormAt ℝ r J z)` and the `(r + 1)`-jet norm
+  of `f`.
 * `SymplecticGeometry.modelConnection_congr_of_eventuallyEq`,
   `SymplecticGeometry.flatDbarWith_congr_of_eventuallyEq`,
   `SymplecticGeometry.modelDbarWith_congr_of_eventuallyEq`: their values at `z` depend only on the
@@ -1125,6 +1130,58 @@ theorem exists_jetNormAt_modelDbarWith_sub_le (r : ℕ) :
           jetNormAt ℝ r (fun w ↦ J w - J' w) z := by
         gcongr
         exact hA f hf
+    _ = _ := by ring
+
+/-- For the zero field of endomorphisms, the model `∂̄` is half the model connection. -/
+theorem modelDbarWith_zero_left (f : StdSpace ι → ℂ) :
+    modelDbarWith (fun _ ↦ 0) f = (2⁻¹ : ℂ) • modelConnection f := by
+  ext z v
+  simp only [modelDbarWith_apply, zero_apply, map_zero, mul_zero, add_zero, Pi.smul_apply,
+    smul_apply, Complex.real_smul, smul_eq_mul, Complex.ofReal_inv, Complex.ofReal_ofNat]
+
+/-- **Jets of the model `∂̄`.** For every order `r` there is a constant `C ≥ 0` such that, for
+every field `J` of real-linear endomorphisms of `StdSpace ι`, every `f` and every point `z` where
+`f` is `C^(r + 1)` and `J` is `C^r`, the `r`-jet norm at `z` of the model `∂̄` of `f` for `J` is
+at most `C * (1 + ‖z‖)` times `max 1 (jetNormAt ℝ r J z)` and the `(r + 1)`-jet norm of `f`. -/
+theorem exists_jetNormAt_modelDbarWith_le (r : ℕ) :
+    ∃ C : ℝ, 0 ≤ C ∧ ∀ (J : StdSpace ι → StdSpace ι →L[ℝ] StdSpace ι) (f : StdSpace ι → ℂ)
+      {z : StdSpace ι}, ContDiffAt ℝ (r + 1 : ℕ) f z → ContDiffAt ℝ r J z →
+      jetNormAt ℝ r (modelDbarWith J f) z ≤
+        C * (1 + ‖z‖) * max 1 (jetNormAt ℝ r J z) * jetNormAt ℝ (r + 1) f z := by
+  obtain ⟨A, hA0, hA⟩ := exists_jetNormAt_modelConnection_le (ι := ι) r
+  obtain ⟨B, hB0, hB⟩ := exists_jetNormAt_modelDbarWith_sub_le (ι := ι) r
+  refine ⟨B + A, by positivity, fun J f z hf hJ ↦ ?_⟩
+  set J₀ : StdSpace ι → StdSpace ι →L[ℝ] StdSpace ι := fun _ ↦ 0
+  have hf' : ContDiffAt ℝ (r + 1) f z := by exact_mod_cast hf
+  have hJ₀ : ContDiffAt ℝ r J₀ z := contDiffAt_const
+  -- Compare with the zero field, for which the model `∂̄` is half the model connection.
+  have hsplit : modelDbarWith J f =
+      (fun w ↦ modelDbarWith J f w - modelDbarWith J₀ f w) + modelDbarWith J₀ f := by
+    funext w
+    simp
+  have hd := hB J J₀ f hf hJ hJ₀
+  have h0 : jetNormAt ℝ r (modelDbarWith J₀ f) z ≤ A * (1 + ‖z‖) * jetNormAt ℝ (r + 1) f z := by
+    rw [modelDbarWith_zero_left, jetNormAt_smul]
+    have := hA f hf
+    have : 0 ≤ jetNormAt ℝ r (modelConnection f) z := jetNormAt_nonneg _ _ _
+    have : ‖(2⁻¹ : ℂ)‖ ≤ 1 := by norm_num
+    nlinarith
+  have hJJ : jetNormAt ℝ r (fun w ↦ J w - J₀ w) z = jetNormAt ℝ r J z := by
+    simp only [J₀, sub_zero]
+  rw [hJJ] at hd
+  rw [hsplit]
+  refine (jetNormAt_add_le ((contDiffAt_modelDbarWith hJ hf').sub
+    (contDiffAt_modelDbarWith hJ₀ hf')) (contDiffAt_modelDbarWith hJ₀ hf')).trans ?_
+  have : 0 ≤ jetNormAt ℝ (r + 1) f z := jetNormAt_nonneg _ _ _
+  have : 0 ≤ 1 + ‖z‖ := by positivity
+  have hm1 : 1 ≤ max 1 (jetNormAt ℝ r J z) := le_max_left _ _
+  calc _ ≤ B * (1 + ‖z‖) * jetNormAt ℝ r J z * jetNormAt ℝ (r + 1) f z +
+        A * (1 + ‖z‖) * jetNormAt ℝ (r + 1) f z := add_le_add hd h0
+    _ ≤ B * (1 + ‖z‖) * max 1 (jetNormAt ℝ r J z) * jetNormAt ℝ (r + 1) f z +
+        A * (1 + ‖z‖) * max 1 (jetNormAt ℝ r J z) * jetNormAt ℝ (r + 1) f z := by
+      have : 0 ≤ A * (1 + ‖z‖) * jetNormAt ℝ (r + 1) f z := by positivity
+      refine add_le_add ?_ (by nlinarith)
+      gcongr; exact le_max_right _ _
     _ = _ := by ring
 
 /-! ### The model `∂` for a field of structures -/
