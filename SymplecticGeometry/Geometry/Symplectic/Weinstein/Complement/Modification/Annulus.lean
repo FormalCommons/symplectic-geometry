@@ -41,6 +41,9 @@ Since `‖∂ s'‖ ≥ η r / 16` on the annulus, `r` small and then `k` large 
 
 * `RescaledUnitaryCharts.exists_norm_dbarReading_le_mul_norm_delReading_change`: on the annulus
   `r / 2 ≤ ‖z‖ < r`, `‖∂̄ s (z)‖ ≤ κ ‖∂ s (z)‖` and `∂ s (z) ≠ 0`.
+* `RescaledUnitaryCharts.exists_jetNormAt_reading_sub_change_two_mul_le`: on the ball of radius
+  `r`, the reading of the difference of the changes of radius `r` and `2 r` is `C¹`, with
+  `1`-jet `O(k^(-1/2) + r ^ 2)`.
 
 ## References
 
@@ -94,17 +97,8 @@ theorem exists_jetNormAt_reading_sub_change_two_mul_le
     D.exists_norm_fderiv_quotientReading_sub_criticalPointCorrection_sub_quotientModel_le_uniform
       hg hJ hα hρ₀ one_pos (t := fun k a ↦ D.peakPair k a c (s₁ k))
       (D.isAsymptoticallyHolomorphic_peakPair_fst hg hJ hα hρ₀ c s₁) (hs.peakPair_snd D c)
-  obtain ⟨CP, NP, cP, hcP, hCP⟩ := exists_jetNormAt_peakFunction_le (E := StdSpace ι) 1
-  set BP := max CP 0 * 2 ^ NP
-  have hBP : ∀ (k : ℕ) (w : StdSpace ι), ‖w‖ ≤ 1 → jetNormAt ℝ 1 (peakFunction k) w ≤ BP := by
-    intro k w hw
-    refine (hCP k w).trans ?_
-    have h1 : (1 + ‖w‖) ^ NP ≤ 2 ^ NP := pow_le_pow_left₀ (by positivity) (by linarith) _
-    have h2 : Real.exp (-cP * ‖w‖ ^ 2) ≤ 1 := Real.exp_le_one_iff.2 (by nlinarith [sq_nonneg ‖w‖])
-    calc CP * (1 + ‖w‖) ^ NP * Real.exp (-cP * ‖w‖ ^ 2)
-        ≤ max CP 0 * (1 + ‖w‖) ^ NP * Real.exp (-cP * ‖w‖ ^ 2) := by gcongr; exact le_max_left _ _
-      _ ≤ max CP 0 * 2 ^ NP * 1 := by gcongr
-      _ = BP := mul_one _
+  obtain ⟨BP, hBP⟩ := exists_jetNormAt_peakFunction_le_const (E := StdSpace ι) 1
+  have hBP0 : 0 ≤ BP := (jetNormAt_nonneg _ _ _).trans (hBP 0 0)
   set C₃' := max C₃ 0
   refine ⟨2 * ‖c⁻¹‖ * BP * C₃', min R₃ (1 / 2), lt_min hR₃ (by norm_num), ?_⟩
   filter_upwards [hC₃, ((D.isAsymptoticallyHolomorphic_def s₁).1 hs).1,
@@ -173,12 +167,11 @@ theorem exists_jetNormAt_reading_sub_change_two_mul_le
         (by linarith) hkρ' c hs1 hzρ)
   -- The `1`-jet of `g` at `z`.
   rw [jetNormAt_congr_of_eventuallyEq 1 hg']
-  have hz1 : ‖z‖ ≤ 1 := by linarith
   have hPd : DifferentiableAt ℝ (peakFunction (E := StdSpace ι) k) z :=
     (contDiff_peakFunction (n := 1) k).differentiable one_ne_zero z
-  have hPz : ‖peakFunction k z‖ ≤ BP := (norm_le_jetNormAt 1 _ z).trans (hBP k z hz1)
+  have hPz : ‖peakFunction k z‖ ≤ BP := (norm_le_jetNormAt 1 _ z).trans (hBP k z)
   have hP'z : ‖fderiv ℝ (peakFunction k) z‖ ≤ BP :=
-    (norm_fderiv_le_jetNormAt le_rfl _ z).trans (hBP k z hz1)
+    (norm_fderiv_le_jetNormAt le_rfl _ z).trans (hBP k z)
   have hgd : HasFDerivAt g (c⁻¹ • (h z • fderiv ℝ (peakFunction k) z +
       peakFunction k z • fderiv ℝ h z)) z :=
     (((hhd z hzr).1.hasFDerivAt.mul hPd.hasFDerivAt).const_mul c⁻¹)
@@ -191,10 +184,7 @@ theorem exists_jetNormAt_reading_sub_change_two_mul_le
     refine (norm_add_le _ _).trans (add_le_add ?_ ?_) <;> rw [norm_smul]
     · gcongr
     · gcongr
-  have hjet : jetNormAt ℝ 1 g z = ‖g z‖ + ‖fderiv ℝ g z‖ := by
-    simp only [jetNormAt_def, Finset.sum_range_succ, Finset.range_zero, Finset.sum_empty,
-      zero_add, norm_iteratedFDeriv_zero, norm_iteratedFDeriv_one]
-  rw [hjet]
+  rw [jetNormAt_succ, jetNormAt_zero]
   have hfz := (hhd z hzr).2
   have hE : 0 ≤ C₃' * (κk + r ^ 2) := by positivity
   have hhz' : ‖h z‖ ≤ C₃' * (κk + r ^ 2) / 2 := by
@@ -205,7 +195,8 @@ theorem exists_jetNormAt_reading_sub_change_two_mul_le
       ≤ ‖c⁻¹‖ * (‖h z‖ * BP) + ‖c⁻¹‖ * (‖h z‖ * BP + BP * ‖fderiv ℝ h z‖) :=
         add_le_add hval hder
     _ = ‖c⁻¹‖ * BP * (2 * ‖h z‖ + ‖fderiv ℝ h z‖) := by ring
-    _ ≤ ‖c⁻¹‖ * BP * (2 * (C₃' * (κk + r ^ 2) / 2) + C₃' * (κk + r ^ 2)) := by gcongr
+    _ ≤ ‖c⁻¹‖ * BP * (2 * (C₃' * (κk + r ^ 2) / 2) + C₃' * (κk + r ^ 2)) :=
+        mul_le_mul_of_nonneg_left (by gcongr) (mul_nonneg (norm_nonneg _) hBP0)
     _ = 2 * ‖c⁻¹‖ * BP * C₃' * (κk + r ^ 2) := by ring
 
 /-- **The changed section on the annulus.** Let `M` be a Hausdorff boundaryless manifold with the
@@ -267,24 +258,22 @@ theorem exists_norm_dbarReading_le_mul_norm_delReading_change
       (fun y ↦ (hsk y).1.of_le (by simp)) (mem_ball_zero_iff.1 hzρ)
   have hjd : jetNormAt ℝ 1 (D.reading k a (s - s')) z ≤ max A 0 * (κk + r ^ 2) :=
     hdj.trans (by gcongr; exact le_max_left _ _)
+  have hL : ∀ C, C ≤ Cb + Cd →
+      C * (1 + ‖z‖) * jetNormAt ℝ (0 + 1) (D.reading k a (s - s')) z ≤ L * (κk + r ^ 2) := by
+    intro C hC
+    have : C * (1 + ‖z‖) ≤ 2 * (Cb + Cd) := by nlinarith
+    calc C * (1 + ‖z‖) * jetNormAt ℝ (0 + 1) (D.reading k a (s - s')) z
+        ≤ 2 * (Cb + Cd) * (max A 0 * (κk + r ^ 2)) :=
+          mul_le_mul this hjd (jetNormAt_nonneg _ _ _) (by positivity)
+      _ = L * (κk + r ^ 2) := by ring
   have hbd : ‖D.dbarReading k a (s - s') z‖ ≤ L * (κk + r ^ 2) := by
     have h := hCb hk a (s - s') hzρ (by exact_mod_cast hdc)
     rw [jetNormAt_zero] at h
-    refine h.trans ?_
-    have : Cb * (1 + ‖z‖) ≤ 2 * (Cb + Cd) := by nlinarith
-    calc Cb * (1 + ‖z‖) * jetNormAt ℝ (0 + 1) (D.reading k a (s - s')) z
-        ≤ 2 * (Cb + Cd) * (max A 0 * (κk + r ^ 2)) :=
-          mul_le_mul this hjd (jetNormAt_nonneg _ _ _) (by positivity)
-      _ = L * (κk + r ^ 2) := by ring
+    exact h.trans (hL Cb (by linarith))
   have hdd : ‖D.delReading k a (s - s') z‖ ≤ L * (κk + r ^ 2) := by
     have h := hCd hk a (s - s') hzρ (by exact_mod_cast hdc)
     rw [jetNormAt_zero] at h
-    refine h.trans ?_
-    have : Cd * (1 + ‖z‖) ≤ 2 * (Cb + Cd) := by nlinarith
-    calc Cd * (1 + ‖z‖) * jetNormAt ℝ (0 + 1) (D.reading k a (s - s')) z
-        ≤ 2 * (Cb + Cd) * (max A 0 * (κk + r ^ 2)) :=
-          mul_le_mul this hjd (jetNormAt_nonneg _ _ _) (by positivity)
-      _ = L * (κk + r ^ 2) := by ring
+    exact h.trans (hL Cd (by linarith))
   -- Split `s = s' + (s - s')`.
   have hsplit : s = s' + (s - s') := (add_sub_cancel s' s).symm
   have hs'd := hs'c.differentiableAt one_ne_zero

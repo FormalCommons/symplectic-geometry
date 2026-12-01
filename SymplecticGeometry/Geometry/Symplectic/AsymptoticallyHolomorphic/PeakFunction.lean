@@ -83,6 +83,8 @@ The model `∂̄` and `∂`, `SymplecticGeometry.modelDbar` and
   `SymplecticGeometry.exists_jetNormAt_peakFunction_mul_le`: the **uniform Gaussian jet bounds**,
   `jetNormAt ℝ r (peakFunction k) z ≤ C * (1 + ‖z‖) ^ N * exp (-c * ‖z‖ ^ 2)` with `C`, `N` and
   `c > 0` independent of `k` and `z`, and the same for `peakFunction_mul k j`, uniformly in `j`.
+* `SymplecticGeometry.exists_jetNormAt_peakFunction_le_const`: the jet norms of
+  `peakFunction k` are bounded uniformly in `k` and `z`.
 * `SymplecticGeometry.modelDbar_gaussian`: the Gaussian `exp (-‖z‖ ^ 2 / 4)` has model `∂̄`
   zero, and so does `ℓ` times it for `ℓ` complex linear for `J₀`, such as a complex coordinate
   (`SymplecticGeometry.modelDbar_mul_gaussian_eq_zero_of_isComplexLinear`);
@@ -445,6 +447,27 @@ theorem exists_jetNormAt_peakFunction_le [InnerProductSpace ℝ E] [FiniteDimens
         mul_le_mul (mul_le_mul_of_nonneg_left (hA s hs z) (by positivity)) (hB z)
           (jetNormAt_nonneg _ _ _) (by positivity)
     _ = _ := by ring_nf
+
+/-- The jet norms of the cut-off Gaussians are bounded: for every order `r` there is `B` with
+`jetNormAt ℝ r (peakFunction k) z ≤ B` for all `k` and `z`. -/
+theorem exists_jetNormAt_peakFunction_le_const [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
+    (r : ℕ) : ∃ B, ∀ (k : ℕ) (z : E), jetNormAt ℝ r (peakFunction k) z ≤ B := by
+  obtain ⟨C, N, c, hc, h⟩ := exists_jetNormAt_peakFunction_le (E := E) r
+  refine ⟨max C 0 * N.factorial * Real.exp (1 + 1 / (4 * c)), fun k z ↦ (h k z).trans ?_⟩
+  have h1 : (1 + ‖z‖) ^ N ≤ N.factorial * Real.exp (1 + ‖z‖) := by
+    have := Real.pow_div_factorial_le_exp (1 + ‖z‖) (by positivity) N
+    rwa [div_le_iff₀ (by positivity), mul_comm] at this
+  have h2 : 1 + ‖z‖ + -c * ‖z‖ ^ 2 ≤ 1 + 1 / (4 * c) := by
+    have hu : 4 * c * (1 / (4 * c)) = 1 := by field_simp
+    have hu0 : 0 ≤ 1 / (4 * c) := by positivity
+    nlinarith [mul_nonneg (sq_nonneg (2 * c * ‖z‖ - 1)) hu0]
+  calc C * (1 + ‖z‖) ^ N * Real.exp (-c * ‖z‖ ^ 2)
+      ≤ max C 0 * (N.factorial * Real.exp (1 + ‖z‖)) * Real.exp (-c * ‖z‖ ^ 2) := by
+        gcongr
+        exact le_max_left _ _
+    _ = max C 0 * N.factorial * Real.exp (1 + ‖z‖ + -c * ‖z‖ ^ 2) := by
+        rw [Real.exp_add (1 + ‖z‖)]; ring
+    _ ≤ _ := by gcongr
 
 /-! ### A complex coordinate times the cut-off Gaussian -/
 
