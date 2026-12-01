@@ -18,7 +18,9 @@ the empty open set serve as an empty space, for instance as an empty open subman
 an inline proof each time.
 
 In a T1 space a finite set is closed, so the complement of a finite set `B` is an open set,
-`B.complOpens` (`Finset.complOpens`), with `Finset.coe_complOpens` and `Finset.mem_complOpens`.
+`B.complOpens` (`Finset.complOpens`), with `Finset.coe_complOpens` and `Finset.mem_complOpens`;
+an equivalence `e` maps the complement of the image of `B` under `e⁻¹` onto that of `B`
+(`Finset.mem_complOpens_map_equiv_symm_iff`).
 It carries the manifold structure of an open subset, for instance as the domain of a map defined
 away from finitely many points.
 -/
@@ -54,6 +56,13 @@ theorem coe_complOpens (B : Finset X) : (B.complOpens : Set X) = (B : Set X)ᶜ 
 @[simp]
 theorem mem_complOpens {B : Finset X} {x : X} : x ∈ B.complOpens ↔ x ∉ B :=
   Iff.rfl
+
+/-- A point lies off the image of `B` under the inverse of an equivalence `e` exactly when its
+image under `e` lies off `B`. -/
+theorem mem_complOpens_map_equiv_symm_iff {Y : Type*} [TopologicalSpace Y] [T1Space Y]
+    (e : X ≃ Y) (B : Finset Y) (x : X) :
+    x ∈ (B.map e.symm.toEmbedding).complOpens ↔ e x ∈ B.complOpens := by
+  simp [Finset.mem_map_equiv]
 
 end Finset
 
