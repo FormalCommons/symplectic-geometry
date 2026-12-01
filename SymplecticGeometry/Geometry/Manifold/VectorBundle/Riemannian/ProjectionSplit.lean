@@ -38,8 +38,8 @@ The construction follows that of Tau Ceti's
 * `Bundle.ContMDiffRiemannianMetric.projectionSplit`: the metric `g_P`.
 * `Bundle.ContMDiffRiemannianMetric.projectionSplit_inner`: its inner product on a fibre.
 * `Bundle.ContMDiffRiemannianMetric.two_mul_projectionSplit_inner`: `2 g_P = g + R^* g`.
-* `Bundle.ContMDiffRiemannianMetric.projectionSplit_inner_apply_sub_apply`: where `P x` is
-  idempotent, its range is `g_P`-orthogonal to its kernel.
+* `Bundle.ContMDiffRiemannianMetric.projectionSplit_inner_apply_sub_apply_eq_zero`: where `P x`
+  is idempotent, its range is `g_P`-orthogonal to its kernel.
 * `Bundle.ContMDiffRiemannianMetric.projectionSplit_inner_reflection`: where `P x` is idempotent,
   `2 P x - 1` preserves `g_P`.
 
@@ -121,7 +121,7 @@ theorem two_mul_projectionSplit_inner (x : B) (v w : V x) :
 
 /-- **Range and kernel are orthogonal.** At a point where `P x` is idempotent, `P x v` is
 `g_P`-orthogonal to `w - P x w`, which lies in the kernel of `P x`. -/
-theorem projectionSplit_inner_apply_sub_apply {x : B} (hPx : IsIdempotentElem (P x))
+theorem projectionSplit_inner_apply_sub_apply_eq_zero {x : B} (hPx : IsIdempotentElem (P x))
     (v w : V x) : (g.projectionSplit P hP).inner x (P x v) (w - P x w) = 0 := by
   have h (u : V x) : P x (P x u) = P x u := by rw [← mul_apply_eq_comp, hPx.eq]
   simp [h]
@@ -131,13 +131,9 @@ theorem projectionSplit_inner_apply_sub_apply {x : B} (hPx : IsIdempotentElem (P
 theorem projectionSplit_inner_reflection {x : B} (hPx : IsIdempotentElem (P x)) (v w : V x) :
     (g.projectionSplit P hP).inner x ((2 : ℝ) • P x v - v) ((2 : ℝ) • P x w - w) =
       (g.projectionSplit P hP).inner x v w := by
-  have h (u : V x) : P x ((2 : ℝ) • P x u - u) = P x u := by
-    rw [map_sub, map_smul, ← mul_apply_eq_comp, hPx.eq, two_smul,
-      add_sub_cancel_right]
-  have h' (u : V x) : (2 : ℝ) • P x u - u - P x u = -(u - P x u) := by
-    rw [two_smul]; abel
-  rw [projectionSplit_inner, projectionSplit_inner, h, h, h', h']
-  simp only [map_neg, neg_apply, neg_neg]
+  have h (u : V x) : P x (P x u) = P x u := by rw [← mul_apply_eq_comp, hPx.eq]
+  simp only [projectionSplit_inner, map_sub, map_smul, h, sub_apply, smul_apply, smul_eq_mul]
+  ring
 
 end Bundle.ContMDiffRiemannianMetric
 
