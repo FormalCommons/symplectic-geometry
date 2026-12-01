@@ -14,7 +14,6 @@ import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Pullback.LocalDiffe
 import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.LocalPullback
 import TauCeti.Geometry.Manifold.LocalDiffeomorph.Constructions
 import TauCeti.Geometry.Manifold.LocalDiffeomorph.MFDeriv
-import TauCeti.Geometry.Manifold.LocalDiffeomorph.OpenSubset
 
 /-!
 # Pulling Lefschetz charts, fibrations and pencils back along a diffeomorphism
@@ -45,8 +44,8 @@ local diffeomorphism at `x`, and for maps that agree with `π ∘ φ` only near 
 pseudoholomorphic near `x`, a Lefschetz chart `ψ` of `π` at `φ x` gives one of `π ∘ φ` at `x`: a
 partial diffeomorphism that agrees with `φ` and is pseudoholomorphic on its source, which lies in
 any given neighbourhood of `x`
-(`IsLocalDiffeomorphAt.exists_partialDiffeomorph_isPseudoholomorphicAt`, from Tau Ceti's
-`IsLocalDiffeomorphAt.exists_partialDiffeomorph_eqOn`), followed by `ψ`
+(`IsLocalDiffeomorphAt.exists_partialDiffeomorph_isPseudoholomorphicAt`, in
+`SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.LocalPullback`), followed by `ψ`
 (`SymplecticGeometry.IsLefschetzChart.exists_trans_of_isLocalDiffeomorphAt`).
 
 For a pencil `π`, defined off a finite set `B` of `Y`, take a finite set `B'` of `X` whose
@@ -90,23 +89,6 @@ variable {E H X E' H' Y : Type*}
 section Fibration
 
 variable {π : Y → ℙ ℂ (Fin 2 → ℂ)}
-
-omit [FiniteDimensional ℝ E] [FiniteDimensional ℝ E'] in
-/-- **Pseudoholomorphic partial diffeomorphisms from a local diffeomorphism.** Let `φ : X → Y` be a
-local diffeomorphism at `x` that is pseudoholomorphic from `J₀` to `J` near `x`. Then every
-neighbourhood `U` of `x` contains the source of a partial diffeomorphism `Φ` that is defined at
-`x`, agrees with `φ` on its source, and is pseudoholomorphic from `J₀` to `J` at each point of its
-source. -/
-theorem _root_.IsLocalDiffeomorphAt.exists_partialDiffeomorph_isPseudoholomorphicAt {x : X}
-    {φ : X → Y} (hφ : IsLocalDiffeomorphAt I I' ∞ φ x) {J₀ : SmoothAlmostComplexStructure I X}
-    (hJ : ∀ᶠ y in 𝓝 x, IsPseudoholomorphicAt J₀ J φ y) {U : Set X} (hU : U ∈ 𝓝 x) :
-    ∃ Φ : PartialDiffeomorph I I' X Y ∞, x ∈ Φ.source ∧ Φ.source ⊆ U ∧ EqOn φ Φ Φ.source ∧
-      ∀ y ∈ Φ.source, IsPseudoholomorphicAt J₀ J Φ y := by
-  obtain ⟨W, hWsub, hWo, hxW⟩ := mem_nhds_iff.1 (inter_mem hU hJ)
-  obtain ⟨Φ, hxΦ, hΦW, hφΦ⟩ := hφ.exists_partialDiffeomorph_eqOn hWo hxW
-  refine ⟨Φ, hxΦ, fun y hy ↦ (hWsub (hΦW hy)).1, hφΦ, fun y hy ↦ ?_⟩
-  exact (hWsub (hΦW hy)).2.congr_of_eventuallyEq
-    (eventuallyEq_of_mem (Φ.open_source.mem_nhds hy) hφΦ).symm
 
 namespace IsLefschetzChart
 
