@@ -1,0 +1,303 @@
+/-
+Copyright (c) 2026 The FormalCommons contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: The FormalCommons contributors
+-/
+module
+
+public import SymplecticGeometry.Geometry.Symplectic.Weinstein.Complement.DiscBundle.Radial
+public import SymplecticGeometry.Geometry.Symplectic.Liouville.Skeleton
+
+/-!
+# The disc bundle embedding on the punctured disc bundle
+
+This file is for Giroux's Corollary 8. It builds the map that sends the punctured disc bundle of
+area `1/k` to the complement of the zero set of `s`, through the truncated completion of the
+region `W` outside a thin tube.
+
+Let `(W, σ_W, Y)` be a strong filling with `Y` Liouville on all of `W` and `W` compact, let `ψ`
+be the flow of the Liouville field of its completion, which is complete, and let `e` be a
+diffeomorphism from the frames `S` of the power bundle onto `∂W`, with `ι (e φ)` the point
+`Ψ (discBundlePolar (φ, ε))`. For `T = -log (1 - π k ε²)`, the map `flowOutMap` sends `(φ, u)` to
+the image under `completionMap` of the point `ψ_u (0, e φ)` of the completion. It is defined on all
+of `S × ℝ`, but only the times `u < T` matter.
+
+For `u < T` the point `ψ_u (0, e φ)` lies below the height `T`
+(`IsStrongFilling.completionHeight_flowOf_completionEnd_zero_lt`): up to time `0` it stays in `W`,
+and afterwards it is the point `(u, e φ)` of the end. So it lies in the charted interior of the
+truncation `{completionHeight ≤ T}`, and there `flowOutMap` is `truncationInteriorDiffeomorph`
+read in `M` (`flowOutMap_eq_truncationInteriorDiffeomorph`). From this:
+
+* `flowOutMap` is a smooth local diffeomorphism at each `(φ, u)` with `u < T`: it is the swap of
+  the factors, then `e`, then the flow-out `(u, x) ↦ ψ_u (0, x)`, a local diffeomorphism by Tau
+  Ceti's `TauCeti.IsLiouvilleDomain.isLocalDiffeomorph_flowOf_comp`
+  (`IsStrongFilling.isLocalDiffeomorph_flowOf_completionField_completionEnd_zero`), then
+  `completionMap`, a local diffeomorphism at the points of that interior
+  (`isLocalDiffeomorphAt_completionMap_of_mem_interior`);
+* it is injective on the pairs with `u < T`: the map on the interior of the truncation is
+  injective (`injective_truncationInteriorMap`), and so is the flow-out, by Tau Ceti's
+  `TauCeti.IsLiouvilleDomain.injective_flowOf_comp`
+  (`IsStrongFilling.injective_flowOf_completionField_completionEnd_zero`);
+* for `u ≥ 0` it is `Ψ (discBundlePolar (φ, ρ u))`, `ρ = radialRadius k ε`, since the flow moves
+  the points of the end along the end (`IsStrongFilling.flowOf_completionField_completionEnd`) and
+  `completionMap` is that formula there (`completionMap_completionEnd`). Through the radial time,
+  for `0 < r ≤ ε` it sends `(φ, radialTime k ε r)` to `Ψ (discBundlePolar (φ, r))`.
+
+## Main definitions
+
+* `SymplecticGeometry.PowerBundle.flowOutMap`: the map `(φ, u) ↦ completionMap (ψ_u (0, e φ))`.
+
+## Main results
+
+* `SymplecticGeometry.PowerBundle.flowOutMap_eq_truncationInteriorDiffeomorph`: below `T`, it is
+  `truncationInteriorDiffeomorph` at the point `ψ_u (0, e φ)` of the interior of the truncation.
+* `SymplecticGeometry.PowerBundle.isLocalDiffeomorphAt_flowOutMap`,
+  `SymplecticGeometry.PowerBundle.contMDiffOn_flowOutMap` and
+  `SymplecticGeometry.PowerBundle.injOn_flowOutMap`: below `T` it is a smooth local
+  diffeomorphism, and injective.
+* `SymplecticGeometry.PowerBundle.flowOutMap_of_nonneg`,
+  `SymplecticGeometry.PowerBundle.flowOutMap_eq_discBundleRadialPartialDiffeomorph` and
+  `SymplecticGeometry.PowerBundle.flowOutMap_radialTime`: for `u ≥ 0` it is `Ψ` after the radial
+  partial diffeomorphism.
+
+## References
+
+* [E. Giroux, *Remarks on Donaldson's symplectic submanifolds*][Giroux2017], Section A,
+  Corollary 8.
+-/
+
+public section
+
+noncomputable section
+
+open Bundle Set TauCeti TauCeti.OrthonormalFrameBundle Real
+open scoped Manifold ContDiff Topology
+
+namespace SymplecticGeometry
+
+attribute [local instance] finrank_real_complex_fact'
+
+namespace PowerBundle
+
+variable {EB HB B : Type*} [NormedAddCommGroup EB] [NormedSpace ℝ EB] [TopologicalSpace HB]
+  {IB : ModelWithCorners ℝ EB HB} [TopologicalSpace B] [ChartedSpace HB B] [IsManifold IB ∞ B]
+  [FiniteDimensional ℝ EB] [IB.Boundaryless] {k : ℤ}
+
+attribute [local instance] SymplecticGeometry.Bundle.contMDiffFiberBundle_circleFiber
+
+variable {E H M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
+  [TopologicalSpace H]
+  {I : ModelWithCorners ℝ E H} [TopologicalSpace M] [ChartedSpace H M] [IsManifold I ∞ M]
+  {P : M → Type*} [TopologicalSpace (TotalSpace Circle P)] [∀ x, TopologicalSpace (P x)]
+  [FiberBundle Circle P] [∀ x, MulAction Circleᵐᵒᵖ (P x)] [PrincipalBundle Circle P]
+  [ContMDiffFiberBundle ∞ Circle P I (𝓡 1)]
+  {s : Π x, PowerBundle P k x}
+  (f : C^∞⟮IB, B; I, M⟯)
+  {Ψ : PartialDiffeomorph (IB.prod 𝓘(ℝ, PowerModel k)) I
+      (discBundleOpens ((f : B → M) *ᵖ P) k) M ∞}
+
+variable {n : ℕ} {W : Type*} [TopologicalSpace W] [ChartedSpace (EuclideanHalfSpace (n + 1)) W]
+  [IsManifold (𝓡∂ (n + 1)) ∞ W] [T2Space W] [CompactSpace W]
+  {σW : SmoothTwoForm (𝓡∂ (n + 1)) W} {Y : (x : W) → TangentSpace (𝓡∂ (n + 1)) x}
+  (hW : IsStrongFilling σW univ Y) (ι : C(W, M))
+  (e :
+    ManifoldTotalSpace Circle (Fiber ℂ (PowerModel k) (PowerBundle ((f : B → M) *ᵖ P) k) ℂ)
+      ≃ₘ⟮IB.prod (𝓡 1), 𝓡 n⟯ (𝓡∂ (n + 1)).boundary W)
+  {ε : ℝ} (hk : 0 < k) (hε : 0 < ε) (hkε : π * k * ε ^ 2 < 1)
+  (hsrc :
+    ∀ φ, ∀ r ∈ Icc 0 ε, discBundlePolar ((f : B → M) *ᵖ P) k (φ, r) ∈ Ψ.source)
+  (he : ∀ φ, ι (e φ) = Ψ (discBundlePolar ((f : B → M) *ᵖ P) k (φ, ε)))
+
+/-- **The flow-out map of the punctured disc bundle.** For a strong filling `(W, σ_W, Y)`, a
+continuous map `ι : W → M`, and a diffeomorphism `e` from the frames `S` of the power bundle onto
+`∂W` with `ι (e φ) = Ψ (discBundlePolar (φ, ε))`, the map `S × ℝ → M` that sends `(φ, u)` to the
+image under `completionMap` of the point `ψ_u (0, e φ)` of the completion of `W`, where `ψ` is the
+flow of the Liouville field `completionField`. -/
+def flowOutMap
+    (p : ManifoldTotalSpace Circle (Fiber ℂ (PowerModel k) (PowerBundle ((f : B → M) *ᵖ P) k) ℂ)
+      × ℝ) : M :=
+  completionMap f hW ι e.toHomeomorph hk hε.le hkε hsrc he
+    (flowOf hW.completionField p.2 (hW.completionEnd (0, e p.1)))
+
+omit [FiniteDimensional ℝ EB] [IB.Boundaryless] [FiniteDimensional ℝ E] [IsManifold I ∞ M] in
+theorem flowOutMap_def
+    (p : ManifoldTotalSpace Circle (Fiber ℂ (PowerModel k) (PowerBundle ((f : B → M) *ᵖ P) k) ℂ)
+      × ℝ) :
+    flowOutMap f hW ι e hk hε hkε hsrc he p =
+      completionMap f hW ι e.toHomeomorph hk hε.le hkε hsrc he
+        (flowOf hW.completionField p.2 (hW.completionEnd (0, e p.1))) :=
+  (rfl)
+
+omit [FiniteDimensional ℝ EB] [IB.Boundaryless] [FiniteDimensional ℝ E] [IsManifold I ∞ M] in
+/-- **The flow-out map on the end.** For `u ≥ 0`, the map `flowOutMap` sends `(φ, u)` to
+`Ψ (discBundlePolar (φ, ρ u))`, with `ρ = radialRadius k ε`. -/
+theorem flowOutMap_of_nonneg
+    (φ : ManifoldTotalSpace Circle (Fiber ℂ (PowerModel k) (PowerBundle ((f : B → M) *ᵖ P) k) ℂ))
+    {u : ℝ} (hu : 0 ≤ u) :
+    flowOutMap f hW ι e hk hε hkε hsrc he (φ, u) =
+      Ψ (discBundlePolar ((f : B → M) *ᵖ P) k (φ, radialRadius k ε u)) := by
+  have hw := hW.collarWidth_pos
+  rw [flowOutMap_def, hW.flowOf_completionField_completionEnd (neg_lt_zero.2 hw) (by linarith),
+    zero_add, completionMap_completionEnd f hW ι e.toHomeomorph hk hε.le hkε hsrc he hu]
+  simp
+
+omit [FiniteDimensional ℝ EB] [IB.Boundaryless] [FiniteDimensional ℝ E] [IsManifold I ∞ M] in
+/-- For `u ≥ 0`, the map `flowOutMap` at `(φ, u)` is `Ψ` at the image of `(φ, u)` under the
+radial partial diffeomorphism `discBundleRadialPartialDiffeomorph`. -/
+theorem flowOutMap_eq_discBundleRadialPartialDiffeomorph
+    (φ : ManifoldTotalSpace Circle (Fiber ℂ (PowerModel k) (PowerBundle ((f : B → M) *ᵖ P) k) ℂ))
+    {u : ℝ} (hu : 0 ≤ u) :
+    flowOutMap f hW ι e hk hε hkε hsrc he (φ, u) =
+      Ψ (discBundleRadialPartialDiffeomorph IB ((f : B → M) *ᵖ P) hk hkε (φ, u)) := by
+  rw [flowOutMap_of_nonneg f hW ι e hk hε hkε hsrc he φ hu,
+    coe_discBundleRadialPartialDiffeomorph]
+
+omit [FiniteDimensional ℝ EB] [IB.Boundaryless] [FiniteDimensional ℝ E] [IsManifold I ∞ M] in
+/-- **The flow-out map in the radius.** For a radius `0 < r ≤ ε`, the map `flowOutMap` sends
+`(φ, radialTime k ε r)` to `Ψ (discBundlePolar (φ, r))`. -/
+theorem flowOutMap_radialTime
+    (φ : ManifoldTotalSpace Circle (Fiber ℂ (PowerModel k) (PowerBundle ((f : B → M) *ᵖ P) k) ℂ))
+    {r : ℝ} (hr : 0 < r) (hrε : r ≤ ε) :
+    flowOutMap f hW ι e hk hε hkε hsrc he (φ, radialTime k ε r) =
+      Ψ (discBundlePolar ((f : B → M) *ᵖ P) k (φ, r)) := by
+  have hk' : (0 : ℝ) < k := Int.cast_pos.2 hk
+  have hr' : π * k * r ^ 2 < 1 :=
+    (mul_le_mul_of_nonneg_left (pow_le_pow_left₀ hr.le hrε 2) (mul_pos pi_pos hk').le).trans_lt
+      hkε
+  rw [flowOutMap_of_nonneg f hW ι e hk hε hkε hsrc he φ (radialTime_nonneg hk' hkε hr.le hrε),
+    radialRadius_radialTime hk' hkε hr.le hr']
+
+omit [FiniteDimensional ℝ E] [IsManifold I ∞ M] in
+/-- **Below `T`, the flow-out map goes through the interior of the truncation.** Let
+`T = -log (1 - π k ε²)`. If a point `z` of the charted interior of the truncation
+`{completionHeight ≤ T}` is the point `ψ_u (0, e φ)` of the completion, then `flowOutMap` sends
+`(φ, u)` to the image of `z` under `truncationInteriorDiffeomorph`. Such a `z` exists for each
+`u < T` (`IsStrongFilling.completionHeight_flowOf_completionEnd_zero_lt`,
+`IsStrongFilling.mem_interior_setOf_completionHeight_le_iff`). -/
+theorem flowOutMap_eq_truncationInteriorDiffeomorph
+    (hs : ContMDiff I (I.prod 𝓘(ℝ, PowerModel k)) ∞
+      fun x ↦ TotalSpace.mk' (PowerModel k) x (s x))
+    (h0 : ∀ b, s (Ψ (discBundleZeroSection IB ((f : B → M) *ᵖ P) k b)) = 0)
+    (hι : ∀ p, ι p ∈ nonzeroOpens hs)
+    (hpq : ∀ φ, ∀ r ∈ Ioc 0 ε, (φ, r) ∈ polarQuotientOpens Ψ hs h0)
+    (hιW : ∀ p ∈ (𝓡∂ (n + 1)).interior W, IsLocalDiffeomorphAt (𝓡∂ (n + 1)) I ∞ ι p)
+    {r₁ : ℝ} (hεr : ε < r₁)
+    (hcollar : ∀ φ, ∀ t ∈ Ioc (-hW.collarWidth) 0, radialRadius k ε t < r₁ →
+        ι (hW.collarFlow (t, e φ)) =
+          Ψ (discBundlePolar ((f : B → M) *ᵖ P) k (φ, radialRadius k ε t)))
+    (hιinj : Function.Injective ι)
+    (hband :
+      ∀ p φ, ∀ r ∈ Ioo 0 ε, ι p ≠ Ψ (discBundlePolar ((f : B → M) *ᵖ P) k (φ, r)))
+    (hcover : ∀ y : nonzeroOpens hs, (y : M) ∈ range ι ∨
+        ∃ φ, ∃ r ∈ Ioo 0 ε, Ψ (discBundlePolar ((f : B → M) *ᵖ P) k (φ, r)) = y)
+    (φ : ManifoldTotalSpace Circle (Fiber ℂ (PowerModel k) (PowerBundle ((f : B → M) *ᵖ P) k) ℂ))
+    (u : ℝ) :
+    letI := hW.truncationChartedSpace (neg_log_one_sub_pi_mul_sq_pos (Int.cast_pos.2 hk) hε hkε).le
+    ∀ z : (𝓡∂ (n + 1)).interior {z | hW.completionHeight z ≤ -log (1 - π * k * ε ^ 2)},
+      ((z : {z | hW.completionHeight z ≤ -log (1 - π * k * ε ^ 2)}) : hW.Completion) =
+          flowOf hW.completionField u (hW.completionEnd (0, e φ)) →
+        flowOutMap f hW ι e hk hε hkε hsrc he (φ, u) =
+          truncationInteriorDiffeomorph f hW ι hk hkε hsrc e he hs h0 hι hpq hε hιW hεr hcollar
+            hιinj hband hcover z := by
+  intro z hz
+  have h := congrFun (val_comp_truncationInteriorDiffeomorph f hW ι hk hkε hsrc e he hs h0 hι hpq
+    hε hιW hεr hcollar hιinj hband hcover) z
+  rw [Function.comp_apply] at h
+  rw [h, hz, flowOutMap_def]
+
+omit [FiniteDimensional ℝ EB] [IB.Boundaryless] [FiniteDimensional ℝ E] [IsManifold I ∞ M] in
+/-- **The flow-out map is a local diffeomorphism below `T`.** Let `ι` be a smooth local
+diffeomorphism at each interior point of `W`, and suppose that for each frame `φ`, the map `ι`
+sends the point `Φ (t, e φ)` of the collar of `W` to `Ψ (discBundlePolar (φ, ρ t))`, with
+`ρ = radialRadius k ε`, at each time `t ∈ (-collarWidth, 0]` with `ρ t < r₁`, where `ε < r₁`.
+Then `flowOutMap`, from `S × ℝ` to `M`, is a smooth local diffeomorphism at each `(φ, u)` with
+`u < -log (1 - π k ε²)`. -/
+theorem isLocalDiffeomorphAt_flowOutMap
+    (hιW : ∀ p ∈ (𝓡∂ (n + 1)).interior W, IsLocalDiffeomorphAt (𝓡∂ (n + 1)) I ∞ ι p)
+    {r₁ : ℝ} (hεr : ε < r₁)
+    (hcollar : ∀ φ, ∀ t ∈ Ioc (-hW.collarWidth) 0, radialRadius k ε t < r₁ →
+        ι (hW.collarFlow (t, e φ)) =
+          Ψ (discBundlePolar ((f : B → M) *ᵖ P) k (φ, radialRadius k ε t)))
+    (φ : ManifoldTotalSpace Circle (Fiber ℂ (PowerModel k) (PowerBundle ((f : B → M) *ᵖ P) k) ℂ))
+    {u : ℝ} (hu : u < -log (1 - π * k * ε ^ 2)) :
+    IsLocalDiffeomorphAt ((IB.prod (𝓡 1)).prod 𝓘(ℝ)) I ∞
+      (flowOutMap f hW ι e hk hε hkε hsrc he) (φ, u) := by
+  have hT := neg_log_one_sub_pi_mul_sq_pos (Int.cast_pos.2 hk) hε hkε
+  let _ := hW.truncationChartedSpace hT.le
+  have hlt := hW.completionHeight_flowOf_completionEnd_zero_lt hT hu (e φ)
+  -- The point `ψ_u (0, e φ)`, in the charted interior of the truncation.
+  let z : (𝓡∂ (n + 1)).interior {z | hW.completionHeight z ≤ -log (1 - π * k * ε ^ 2)} :=
+    ⟨⟨_, hlt.le⟩, (IsStrongFilling.mem_interior_setOf_completionHeight_le_iff hT.le _).2 hlt⟩
+  have hq := isLocalDiffeomorphAt_completionMap_of_mem_interior f hW ι hk hε.le hkε hsrc e he hT.le
+    le_rfl hιW hεr hcollar z
+  have hswap := (Diffeomorph.prodComm (IB.prod (𝓡 1)) 𝓘(ℝ)
+    (ManifoldTotalSpace Circle (Fiber ℂ (PowerModel k) (PowerBundle ((f : B → M) *ᵖ P) k) ℂ))
+    ℝ ∞).isLocalDiffeomorph (φ, u)
+  have he' := ((Diffeomorph.refl 𝓘(ℝ) ℝ ∞).isLocalDiffeomorph u).prodMap (e.isLocalDiffeomorph φ)
+  have hG := hW.isLocalDiffeomorph_flowOf_completionField_completionEnd_zero (u, e φ)
+  exact hswap.comp (hg := he'.comp (hg := hG.comp (hg := hq)))
+
+omit [FiniteDimensional ℝ EB] [IB.Boundaryless] [FiniteDimensional ℝ E] [IsManifold I ∞ M] in
+/-- **The flow-out map is smooth below `T`.** In the setting of
+`isLocalDiffeomorphAt_flowOutMap`, the map `flowOutMap` is smooth on the pairs `(φ, u)` with
+`u < -log (1 - π k ε²)`. -/
+theorem contMDiffOn_flowOutMap
+    (hιW : ∀ p ∈ (𝓡∂ (n + 1)).interior W, IsLocalDiffeomorphAt (𝓡∂ (n + 1)) I ∞ ι p)
+    {r₁ : ℝ} (hεr : ε < r₁)
+    (hcollar : ∀ φ, ∀ t ∈ Ioc (-hW.collarWidth) 0, radialRadius k ε t < r₁ →
+        ι (hW.collarFlow (t, e φ)) =
+          Ψ (discBundlePolar ((f : B → M) *ᵖ P) k (φ, radialRadius k ε t))) :
+    ContMDiffOn ((IB.prod (𝓡 1)).prod 𝓘(ℝ)) I ∞ (flowOutMap f hW ι e hk hε hkε hsrc he)
+      {p | p.2 < -log (1 - π * k * ε ^ 2)} := fun p hp ↦
+  (isLocalDiffeomorphAt_flowOutMap f hW ι e hk hε hkε hsrc he hιW hεr hcollar p.1
+    hp).contMDiffAt.contMDiffWithinAt
+
+omit [FiniteDimensional ℝ E] [IsManifold I ∞ M] in
+/-- **The flow-out map is injective below `T`.** Suppose that `ι` is injective, takes its values
+in `nonzeroOpens hs`, and sends no point of `W` to a point `Ψ (discBundlePolar (φ, r))` with
+`0 < r < ε`, and that the points `(φ, r)` with `0 < r ≤ ε` lie in `polarQuotientOpens`. Then
+`flowOutMap` is injective on the pairs `(φ, u)` with `u < -log (1 - π k ε²)`. -/
+theorem injOn_flowOutMap
+    (hs : ContMDiff I (I.prod 𝓘(ℝ, PowerModel k)) ∞
+      fun x ↦ TotalSpace.mk' (PowerModel k) x (s x))
+    (h0 : ∀ b, s (Ψ (discBundleZeroSection IB ((f : B → M) *ᵖ P) k b)) = 0)
+    (hι : ∀ p, ι p ∈ nonzeroOpens hs)
+    (hpq : ∀ φ, ∀ r ∈ Ioc 0 ε, (φ, r) ∈ polarQuotientOpens Ψ hs h0)
+    (hιinj : Function.Injective ι)
+    (hband :
+      ∀ p φ, ∀ r ∈ Ioo 0 ε, ι p ≠ Ψ (discBundlePolar ((f : B → M) *ᵖ P) k (φ, r))) :
+    InjOn (flowOutMap f hW ι e hk hε hkε hsrc he) {p | p.2 < -log (1 - π * k * ε ^ 2)} := by
+  have hT := neg_log_one_sub_pi_mul_sq_pos (Int.cast_pos.2 hk) hε hkε
+  let _ := hW.truncationChartedSpace hT.le
+  -- The point `ψ_u (0, e φ)`, in the charted interior of the truncation.
+  let z (p : ManifoldTotalSpace Circle
+      (Fiber ℂ (PowerModel k) (PowerBundle ((f : B → M) *ᵖ P) k) ℂ) × ℝ)
+      (hp : p.2 < -log (1 - π * k * ε ^ 2)) :
+      (𝓡∂ (n + 1)).interior {z | hW.completionHeight z ≤ -log (1 - π * k * ε ^ 2)} :=
+    ⟨⟨_, (hW.completionHeight_flowOf_completionEnd_zero_lt hT hp (e p.1)).le⟩,
+      (IsStrongFilling.mem_interior_setOf_completionHeight_le_iff hT.le _).2
+        (hW.completionHeight_flowOf_completionEnd_zero_lt hT hp (e p.1))⟩
+  have hinj := injective_truncationInteriorMap f hW ι e.toHomeomorph hk hε.le hkε hsrc he hs h0
+    hι hpq hT.le le_rfl hιinj hband
+  intro p hp q hq hpq'
+  have hz : z p hp = z q hq := hinj <| Subtype.ext <| by
+    have hv := val_comp_truncationInteriorMap f hW ι e.toHomeomorph hk hε.le hkε hsrc he hs h0 hι
+      hpq hT.le le_rfl
+    rw [flowOutMap_def, flowOutMap_def] at hpq'
+    exact (congrFun hv (z p hp)).trans (hpq'.trans (congrFun hv (z q hq)).symm)
+  have hzz : flowOf hW.completionField p.2 (hW.completionEnd (0, e p.1)) =
+      flowOf hW.completionField q.2 (hW.completionEnd (0, e q.1)) :=
+    congrArg
+      (fun w : (𝓡∂ (n + 1)).interior {z | hW.completionHeight z ≤ -log (1 - π * k * ε ^ 2)} ↦
+      ((w : {z | hW.completionHeight z ≤ -log (1 - π * k * ε ^ 2)}) :
+      hW.Completion)) hz
+  have hG := hW.injective_flowOf_completionField_completionEnd_zero
+    (a₁ := (p.2, e p.1)) (a₂ := (q.2, e q.1)) hzz
+  simp only [Prod.mk.injEq, EmbeddingLike.apply_eq_iff_eq] at hG
+  exact Prod.ext hG.2 hG.1
+
+end PowerBundle
+
+end SymplecticGeometry
+
+end

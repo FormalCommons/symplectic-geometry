@@ -7,7 +7,7 @@ module
 
 public import SymplecticGeometry.Geometry.Symplectic.Liouville.Domain
 public import TauCeti.Geometry.Symplectic.Liouville.Flow.Out
-import SymplecticGeometry.Geometry.Symplectic.Liouville.Truncation
+public import SymplecticGeometry.Geometry.Symplectic.Liouville.Truncation
 
 /-!
 # The flow-out of the boundary in the completion of a strong filling
@@ -46,6 +46,11 @@ skeleton, and shares its name with `Weinstein/Complement/Skeleton.lean` only in 
 * `SymplecticGeometry.IsStrongFilling.range_flowOf_completionField_completionEnd_zero`: the range
   of the flow-out of `ι` is the complement of the points whose forward trajectory stays in the
   image of `W`.
+* `SymplecticGeometry.IsStrongFilling.injective_flowOf_completionField_completionEnd_zero` and
+  `SymplecticGeometry.IsStrongFilling.isLocalDiffeomorph_flowOf_completionField_completionEnd_zero`:
+  the flow-out of `ι` is injective and a local diffeomorphism.
+* `SymplecticGeometry.IsStrongFilling.completionHeight_flowOf_completionEnd_zero_lt`: before a
+  time `T > 0`, the flow-out of `ι` stays below the height `T`.
 
 ## References
 
@@ -113,6 +118,53 @@ theorem range_flowOf_completionField_completionEnd_zero [CompactSpace W]
       {z | ∀ t, 0 ≤ t → flowOf h.completionField t z ∈ range h.toCompletion}ᶜ :=
   h.isLiouvilleCompletion_completion.range_flowOf_comp h.interior_completionField_completionForm
     h.range_completionEnd_zero
+
+/-- **The flow-out of the boundary is injective.** For a strong filling `(W, σ, Y)` with `Y`
+Liouville on all of `W` and `W` compact, the map `(u, x) ↦ ψ_u (0, x)` from `ℝ × ∂W` to the
+completion, where `ψ` is the flow of its Liouville field, is injective. -/
+theorem injective_flowOf_completionField_completionEnd_zero [CompactSpace W]
+    (h : IsStrongFilling σ univ Y) :
+    Injective (fun p : ℝ × (𝓡∂ (n + 1)).boundary W ↦
+        flowOf h.completionField p.1 (h.completionEnd (0, p.2))) :=
+  h.isLiouvilleCompletion_completion.injective_flowOf_comp
+    h.interior_completionField_completionForm h.isCompleteVectorField_completionField
+    (h.injective_completionEnd_mk (neg_lt_zero.2 h.collarWidth_pos))
+    fun x ↦ h.range_completionEnd_zero ▸ mem_range_self x
+
+/-- **The flow-out of the boundary is a local diffeomorphism.** For a strong filling `(W, σ, Y)`
+with `Y` Liouville on all of `W` and `W` compact, the map `(u, x) ↦ ψ_u (0, x)` from `ℝ × ∂W` to
+the completion, where `ψ` is the flow of its Liouville field, is a smooth local
+diffeomorphism. -/
+theorem isLocalDiffeomorph_flowOf_completionField_completionEnd_zero [CompactSpace W]
+    (h : IsStrongFilling σ univ Y) :
+    IsLocalDiffeomorph (𝓘(ℝ).prod (𝓡 n)) (𝓡 (n + 1)) ∞
+      (fun p : ℝ × (𝓡∂ (n + 1)).boundary W ↦
+        flowOf h.completionField p.1 (h.completionEnd (0, p.2))) :=
+  h.isLiouvilleCompletion_completion.isLocalDiffeomorph_flowOf_comp
+    h.interior_completionField_completionForm h.isCompleteVectorField_completionField
+    (h.contMDiff_completionEnd_mk (neg_lt_zero.2 h.collarWidth_pos))
+    (h.injective_mfderiv_completionEnd_mk (neg_lt_zero.2 h.collarWidth_pos))
+    (fun x ↦ h.range_completionEnd_zero ▸ mem_range_self x) (by simp)
+
+/-- **The flow-out of the boundary stays below a positive height before that time.** For a
+strong filling `(W, σ, Y)` with `Y` Liouville on all of `W` and `W` compact, `ψ` the flow of the
+Liouville field of its completion, and `0 < T`, the point `ψ_u (0, x)` with `u < T` lies in the
+strict sublevel `{completionHeight < T}`. -/
+theorem completionHeight_flowOf_completionEnd_zero_lt [CompactSpace W]
+    (h : IsStrongFilling σ univ Y) {T u : ℝ} (hT : 0 < T) (hu : u < T)
+    (x : (𝓡∂ (n + 1)).boundary W) :
+    h.completionHeight (flowOf h.completionField u (h.completionEnd (0, x))) < T := by
+  rcases le_or_gt u 0 with hu0 | hu0
+  · -- Up to time `0` the flow stays in the image of `W`, where the height is nonpositive.
+    obtain ⟨p, hp⟩ := (h.isLiouvilleCompletion_completion.flowOf_mem_iff_of_mem_frontier
+      h.interior_completionField_completionForm
+      (h.range_completionEnd_zero ▸ mem_range_self x)).2 hu0
+    rw [← hp]
+    exact (completionHeight_toCompletion_nonpos p).trans_lt hT
+  · have hε := h.collarWidth_pos
+    rw [h.flowOf_completionField_completionEnd (neg_lt_zero.2 hε) (by linarith), zero_add,
+      completionHeight_completionEnd (by linarith)]
+    exact hu
 
 end IsStrongFilling
 

@@ -30,7 +30,8 @@ of `PowerBundle Q k`. In this time coordinate the model primitive
 
 * `SymplecticGeometry.exp_radialTime`, `SymplecticGeometry.radialTime_radialRadius`,
   `SymplecticGeometry.radialRadius_radialTime`: the radial time inverts the radius.
-* `SymplecticGeometry.radialTime_lt_neg_log`: the radial time of a positive radius is below `T`.
+* `SymplecticGeometry.radialTime_lt_neg_log`: the radial time of a positive radius is below `T`;
+  `SymplecticGeometry.radialTime_nonneg`: that of a radius `r ≤ ε` is nonnegative.
 * `SymplecticGeometry.contDiffOn_radialTime`: it is smooth where `π k r² < 1`.
 * `SymplecticGeometry.PowerBundle.spherePrimitive_apply_mfderiv_radialRadius`: along
   `(φ, u) ↦ (φ, ρ u)`, for `u < T`, the model primitive pulls back to `e^u` times its pull-back to
@@ -100,6 +101,15 @@ theorem radialTime_lt_neg_log (hk : 0 < k) (hε : π * k * ε ^ 2 < 1) (hr₀ : 
     log_neg_iff (by linarith)]
   have : 0 < π * k * r ^ 2 := by positivity
   linarith
+
+/-- The radial time of a radius `0 ≤ r ≤ ε` is nonnegative, for `k > 0` and `π k ε² < 1`. -/
+theorem radialTime_nonneg (hk : 0 < k) (hε : π * k * ε ^ 2 < 1) (hr₀ : 0 ≤ r) (hrε : r ≤ ε) :
+    0 ≤ radialTime k ε r := by
+  have hA : 0 < 1 - π * k * ε ^ 2 := by linarith
+  have : π * k * r ^ 2 ≤ π * k * ε ^ 2 :=
+    mul_le_mul_of_nonneg_left (pow_le_pow_left₀ hr₀ hrε 2) (mul_pos pi_pos hk).le
+  rw [radialTime_def]
+  exact log_nonneg ((one_le_div hA).2 (by linarith))
 
 /-- The radial time is smooth on the radii with `π k r² < 1`. -/
 theorem contDiffOn_radialTime (hε : π * k * ε ^ 2 < 1) :

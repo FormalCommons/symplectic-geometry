@@ -100,6 +100,7 @@ diffeomorphism from `∂W` onto the boundary of `{f ≤ T}`; when `∂W` is empt
   sublevel is the image of `W` together with a compact slab of the end, and for smaller `T` it is
   a closed subset of `{f ≤ 0}`.
 * `SymplecticGeometry.IsStrongFilling.interior_setOf_completionHeight_le`,
+  `SymplecticGeometry.IsStrongFilling.mem_interior_setOf_completionHeight_le_iff`,
   `SymplecticGeometry.IsStrongFilling.boundary_setOf_completionHeight_le`: the charted interior
   of the truncation is the part over `{f < T}`, and its boundary the part over the slice
   `{T} × ∂W` of the end.
@@ -443,6 +444,15 @@ theorem interior_setOf_completionHeight_le {T : ℝ} (hT : 0 ≤ T) :
   rw [interior_scalarRegularSublevel (isRegularValue_completionHeight hT)
     finrank_euclideanSpace_fin (by simp) h.contMDiff_completionHeight,
     ← setOf_completionHeight_lt hT, preimage_ofPred_eq]
+
+/-- For `T ≥ 0`, a point of the truncation `{f ≤ T}`, `f = completionHeight`, lies in its charted
+interior, for the atlas `truncationChartedSpace`, exactly when `f < T` there. -/
+theorem mem_interior_setOf_completionHeight_le_iff {T : ℝ} (hT : 0 ≤ T)
+    (z : {z | h.completionHeight z ≤ T}) :
+    letI := h.truncationChartedSpace hT
+    z ∈ (𝓡∂ (n + 1)).interior {z | h.completionHeight z ≤ T} ↔ h.completionHeight z < T := by
+  rw [interior_setOf_completionHeight_le hT, mem_preimage, ← setOf_completionHeight_lt hT,
+    mem_ofPred_eq]
 
 /-- For `T ≥ 0`, the boundary of the truncation `{f ≤ T}`, `f = completionHeight`, with the
 atlas `truncationChartedSpace`, consists of its points in the slice `{T} × ∂W` of the end. -/
