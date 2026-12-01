@@ -632,12 +632,9 @@ theorem curvatureOperator_powerConnection [CompleteSpace EB] [IB.Boundaryless]
   set e := trivializationAt (PowerModel k) (PowerBundle P k) x
   set f : B → PowerModel k := fun y ↦ (e ⟨y, s y⟩).2
   have hxU := mem_baseSet_trivializationAt Circle P x
-  have heU : e.baseSet = (trivializationAt Circle P x).baseSet :=
-    AssociatedBundle.baseSet_trivializationAt x
   have hsf (y : B) (hy : y ∈ (trivializationAt Circle P x).baseSet) :
-      s y = AssociatedBundle.mk Circle (τ y) (f y) := by
-    rw [← AssociatedBundle.trivializationAt_symm_eq_mk hy]
-    exact (e.symm_apply_apply_mk (heU ▸ hy) (s y)).symm
+      s y = AssociatedBundle.mk Circle (τ y) (f y) :=
+    (AssociatedBundle.mk_localSection_trivializationAt hy (s y)).symm
   have hτ : ContMDiffOn IB (IB.prod (𝓡 1)) ∞
       (fun y ↦ ManifoldTotalSpace.homeomorph Circle P ⟨y, τ y⟩)
       (trivializationAt Circle P x).baseSet := by
