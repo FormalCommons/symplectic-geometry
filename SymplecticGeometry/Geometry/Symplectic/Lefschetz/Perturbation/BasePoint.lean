@@ -403,7 +403,7 @@ theorem exists_norm_modelDel_mul_gaussian_sub_reading_le [T2Space M] [I.Boundary
 its components be differentiable at the centre of every chart for `k` large. Then for `k` large,
 at every zero `b` of `s₀ k`, the pair `ℓ⁰.prod ℓ¹` of the linear parts
 `ℓⁱ = modelDel (D.reading k b sⁱ) 0` satisfies `η * ‖v‖ ≤ ‖(ℓ⁰.prod ℓ¹) v‖` for every `v`. -/
-theorem eventually_mul_norm_le_norm_prod_modelDel_reading [∀ y, Nonempty (P y)]
+theorem eventually_mul_norm_le_norm_prod_modelDel_reading
     (D : RescaledUnitaryCharts P σ J α (Fin 2) k₀ ρ₀)
     [RiemannianBundle (fun x : M ↦ TangentSpace I x)]
     (hg : ∀ (y : M) (v w : TangentSpace I y), inner ℝ v w = σ.eval₂ y v (J y w))
@@ -435,7 +435,7 @@ theorem eventually_mul_norm_le_norm_prod_modelDel_reading [∀ y, Nonempty (P y)
 `ℓⁱ = modelDel (D.reading k b sⁱ) 0`, read in the complex coordinates `complexToRealEuclidean`, is
 an invertible complex matrix: some `g : GL (Fin 2) ℂ` has `g • w = ![ℓ⁰ w', ℓ¹ w']` for
 `w' = complexToRealEuclidean (Fin 2) w`. -/
-theorem eventually_exists_generalLinearGroup_smul_eq_modelDel_reading [∀ y, Nonempty (P y)]
+theorem eventually_exists_generalLinearGroup_smul_eq_modelDel_reading
     (D : RescaledUnitaryCharts P σ J α (Fin 2) k₀ ρ₀)
     [RiemannianBundle (fun x : M ↦ TangentSpace I x)]
     (hg : ∀ (y : M) (v w : TangentSpace I y), inner ℝ v w = σ.eval₂ y v (J y w))
@@ -498,7 +498,7 @@ theorem differentiableAt_reading_of_reading_eventuallyEq {k : ℕ} (hk : k₀ �
 `k₀ ≤ k` with `k ≠ 0`, `0 < r` and `r / 2 < ρ₀ * √k`. If the reading at `x` of a section `w`
 agrees near `0` with that of `u + D.basePointCorrection k x r u`, then the `(0,1)`-part
 `J.zeroOnePart` of `D_k w` at `x` vanishes. -/
-theorem zeroOnePart_powerConnection_eq_zero_of_reading_eventuallyEq [∀ y, Nonempty (P y)]
+theorem zeroOnePart_powerConnection_eq_zero_of_reading_eventuallyEq
     (hα : IsCircleConnectionForm α) (hρ₀ : 0 < ρ₀) {k : ℕ} (hk : k₀ ≤ k) (hk0 : k ≠ 0) {x : M}
     {r : ℝ} (hr : 0 < r) (hrk : r / 2 < ρ₀ * √k) {u w : Π y, PowerBundle P k y}
     (hw : D.reading k x w =ᶠ[𝓝 0] D.reading k x (u + D.basePointCorrection k x r u)) :
@@ -515,7 +515,7 @@ the coordinate in the frame `D.frame k x x` of the `(1,0)`-part `J.oneZeroPart` 
 evaluated on a tangent vector `v`, is the linear part `modelDel (D.reading k x u) 0` of `u`
 evaluated on the image of `v` under the derivative of the chart. -/
 theorem frameEquiv_oneZeroPart_powerConnection_apply_of_reading_eventuallyEq
-    [∀ y, Nonempty (P y)] (hα : IsCircleConnectionForm α) (hρ₀ : 0 < ρ₀) {k : ℕ} (hk : k₀ ≤ k)
+    (hα : IsCircleConnectionForm α) (hρ₀ : 0 < ρ₀) {k : ℕ} (hk : k₀ ≤ k)
     (hk0 : k ≠ 0) {x : M} {r : ℝ} (hr : 0 < r) (hrk : r / 2 < ρ₀ * √k)
     {u w : Π y, PowerBundle P k y}
     (hw : D.reading k x w =ᶠ[𝓝 0] D.reading k x (u + D.basePointCorrection k x r u))
@@ -552,7 +552,7 @@ pair `s₀` have asymptotically holomorphic components and be uniformly transver
 `η`. Then there is `c > 0` such that, for large `k`, at every zero `b` of `s₀ k` and for every
 `r ≤ c * η`, the only point of `ball 0 r` where both components of the pair corrected at `b`
 with radius `r` read as `0` in the chart at `b` is `0`; and the same holds for `s₀ k` itself. -/
-theorem eventually_eq_zero_iff_of_mem_ball [T2Space M] [I.Boundaryless] [∀ y, Nonempty (P y)]
+theorem eventually_eq_zero_iff_of_mem_ball [T2Space M] [I.Boundaryless]
     (D : RescaledUnitaryCharts P σ J α (Fin 2) k₀ ρ₀)
     [RiemannianBundle (fun x : M ↦ TangentSpace I x)]
     (hg : ∀ (y : M) (v w : TangentSpace I y), inner ℝ v w = σ.eval₂ y v (J y w))
@@ -634,7 +634,7 @@ theorem eventually_eq_zero_iff_of_mem_ball [T2Space M] [I.Boundaryless] [∀ y, 
 `SymplecticGeometry.RescaledUnitaryCharts.eventually_eq_zero_iff_of_mem_ball`, there is `c > 0`
 such that, for large `k`, at every zero `b` of `s₀ k`, the pair `s₀ k` does not vanish at
 `(D.chart k b).symm z` for any `z ≠ 0` in `ball 0 (c * η)`. -/
-theorem eventually_apply_chart_symm_ne_zero [T2Space M] [I.Boundaryless] [∀ y, Nonempty (P y)]
+theorem eventually_apply_chart_symm_ne_zero [T2Space M] [I.Boundaryless]
     (D : RescaledUnitaryCharts P σ J α (Fin 2) k₀ ρ₀)
     [RiemannianBundle (fun x : M ↦ TangentSpace I x)]
     (hg : ∀ (y : M) (v w : TangentSpace I y), inner ℝ v w = σ.eval₂ y v (J y w))
@@ -655,7 +655,7 @@ theorem eventually_apply_chart_symm_ne_zero [T2Space M] [I.Boundaryless] [∀ y,
 preconnected, a continuous metric and `η > 0`: there is `ρ₁ > 0` such that, for large `k`,
 distinct zeros of `s₀ k` are at rescaled distance `rescaledDist I k` at least `2 * ρ₁`. -/
 theorem exists_eventually_le_rescaledDist_of_eq_zero [T2Space M] [I.Boundaryless]
-    [PreconnectedSpace M] [∀ y, Nonempty (P y)]
+    [PreconnectedSpace M]
     (D : RescaledUnitaryCharts P σ J α (Fin 2) k₀ ρ₀)
     [RiemannianBundle (fun x : M ↦ TangentSpace I x)]
     [IsContinuousRiemannianBundle E (fun x : M ↦ TangentSpace I x)]
@@ -764,13 +764,13 @@ theorem exists_norm_add_basePointCorrection_le [T2Space M] [I.Boundaryless]
 
 /-- **The rescaled `∂̄` of the corrected section.** Under the hypotheses of
 `SymplecticGeometry.RescaledUnitaryCharts.exists_jetNorm_basePointCorrection_le`, with `M` compact
-and of finite dimension, a continuous metric and `P` with nonempty fibres, there is `C ≥ 0` such
+and of finite dimension and a continuous metric, there is `C ≥ 0` such
 that, for large `k`,
 at every zero `b` of `s k`, for `0 < r ≤ 1` and at every point `y`, the corrected section
 `s k + D.basePointCorrection k b r (s k)` has rescaled `∂̄` at most `C * (r + k ^ (-1/2))` at
 `y`. -/
 theorem exists_rpow_mul_norm_zeroOnePart_powerConnection_add_basePointCorrection_le [T2Space M]
-    [I.Boundaryless] [FiniteDimensional ℝ E] [CompactSpace M] [∀ y, Nonempty (P y)]
+    [I.Boundaryless] [FiniteDimensional ℝ E] [CompactSpace M]
     [RiemannianBundle (fun x : M ↦ TangentSpace I x)]
     [IsContinuousRiemannianBundle E (fun x : M ↦ TangentSpace I x)]
     (hg : ∀ (x : M) (u w : TangentSpace I x), inner ℝ u w = σ.eval₂ x u (J x w))
@@ -820,7 +820,7 @@ transverse with constant `η > 0`. Then there is `c > 0` such that, for large `k
 the pencil quotient of `s` if `‖s y‖ ≤ 2 * ‖(s y).1‖`, and for `f` that of the swapped pair
 `y ↦ (s y).swap` otherwise. -/
 theorem norm_dbarFunction_lt_norm_delFunction_of_mem_baseBall [T2Space M] [I.Boundaryless]
-    [FiniteDimensional ℝ E] [CompactSpace M] [∀ y, Nonempty (P y)]
+    [FiniteDimensional ℝ E] [CompactSpace M]
     (D : RescaledUnitaryCharts P σ J α (Fin 2) k₀ ρ₀)
     [RiemannianBundle (fun x : M ↦ TangentSpace I x)]
     [IsContinuousRiemannianBundle E (fun x : M ↦ TangentSpace I x)]
