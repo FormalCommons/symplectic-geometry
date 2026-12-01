@@ -177,9 +177,9 @@ theorem classRestrictsTo_of_map_eq [IsManifold IB ∞ B] [PreconnectedSpace B]
       (hc : deRhamCohomology.map ((A.trivAt c).fiberInclusionMap hx)
         ((A.trivAt c).contMDiff_fiberInclusionMap (hA.contMDiffOn_trivAt_symm c) hx) k a =
       deRhamCohomology.mk IF k ⟨σ, hσ.mem_closedForms⟩) : P x := fun c' hx' ↦ by
-    obtain ⟨φ, hφ, hφe⟩ := hasStructureGroup_iff.1 hH c' c x hx' hx
     exact Trivialization.map_fiberInclusionMap_eq_of_mem_diffeomorphStabilizer
-      (hA.contMDiffOn_trivAt_symm c') (hA.contMDiffOn_trivAt_symm c) hx' hx hσ hφ hφe hc
+      (hA.contMDiffOn_trivAt_symm c') (hA.contMDiffOn_trivAt_symm c) hx' hx hσ
+      (hH.coordChangeDiffeomorph_mem hA hx' hx) (Trivialization.coe_coordChangeDiffeomorph ..) hc
   -- Near `x`, the fibre inclusions of the chart `A.trivAt x` all give the same map.
   have hloc : IsLocallyConstant P := (IsLocallyConstant.iff_eventually_eq P).2 fun x ↦ by
     filter_upwards [(A.trivAt x).eventually_map_fiberInclusionMap_eq
