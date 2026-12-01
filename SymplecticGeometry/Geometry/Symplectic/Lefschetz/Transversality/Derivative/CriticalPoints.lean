@@ -61,6 +61,8 @@ every point where `∂̄` dominates: the counterparts for the pencil quotient of
   `κ * ‖∂f y‖`. Both rest on the Leibniz rule `powerConnection_snd_eq` for `s¹ = f • s⁰`, the
   lower bound `one_le_norm_delFunction_mul` on `∂f` and the upper bound
   `ContinuousLinearMap.norm_mul_norm_le_of_eq_smul_add_smulRight` on `∂̄f`.
+* `SymplecticGeometry.powerConnection_smul_fst_sub_smul_snd`: `D_k` is linear on the members
+  `b • s⁰ - a • s¹` of the pencil, at a point where both components are differentiable.
 * `SymplecticGeometry.powerConnection_smul_fst_sub_smul_snd_eq`: at a zero `y` of a member
   `u = b • s⁰ - a • s¹` of the pencil with `(s y).1 ≠ 0`, the Leibniz rule and `b = a * f y`
   give `D_k u = -a • (df_y ⊗ s⁰(y))` for the pencil quotient `f`.
@@ -567,6 +569,26 @@ theorem norm_dbarFunction_pencilQuotient_lt_norm_delFunction {k : ℕ}
     hgn (by linarith)
 
 omit [RiemannianBundle (fun x : M ↦ TangentSpace I x)] in
+/-- **The derivative of a member of the pencil.** If both components of a pair `s = (s⁰, s¹)` of
+sections of `PowerBundle P k` are differentiable at `y`, then
+`D_k (b • s⁰ - a • s¹) = b • D_k s⁰ - a • D_k s¹` at `y`. -/
+theorem powerConnection_smul_fst_sub_smul_snd {k : ℕ}
+    {s : Π y, PowerBundle P k y × PowerBundle P k y} {y : M} {a b : ℂ}
+    (hd₀ : MDifferentiableAt I (I.prod 𝓘(ℝ, PowerModel k))
+      (fun y' ↦ TotalSpace.mk' (PowerModel k) y' (s y').1) y)
+    (hd₁ : MDifferentiableAt I (I.prod 𝓘(ℝ, PowerModel k))
+      (fun y' ↦ TotalSpace.mk' (PowerModel k) y' (s y').2) y) :
+    powerConnection α k (fun y' ↦ b • (s y').1 - a • (s y').2) y =
+      b • powerConnection α k (fun y' ↦ (s y').1) y -
+        a • powerConnection α k (fun y' ↦ (s y').2) y := by
+  have h : (fun y' ↦ b • (s y').1 - a • (s y').2) =
+      b • (fun y' ↦ (s y').1) - a • fun y' ↦ (s y').2 :=
+    funext fun y' ↦ by rw [Pi.sub_apply, Pi.smul_apply, Pi.smul_apply]
+  rw [h, (powerConnection α k).isCovariantDerivativeOnUniv.sub (hd₀.const_smul_section b)
+    (hd₁.const_smul_section a), powerConnection_const_smul α k b hd₀,
+    powerConnection_const_smul α k a hd₁]
+
+omit [RiemannianBundle (fun x : M ↦ TangentSpace I x)] in
 /-- **The derivative of a member of the pencil at one of its zeros.** Let `s` be a pair of
 sections of `PowerBundle P k`, `y` a point with `(s y).1 ≠ 0` where both components are
 differentiable, and `f` the pencil quotient. If the section `u = b • s⁰ - a • s¹` vanishes at
@@ -580,15 +602,10 @@ theorem powerConnection_smul_fst_sub_smul_snd_eq {k : ℕ}
     (hne : (s y).1 ≠ 0) (hu : b • (s y).1 - a • (s y).2 = 0) :
     powerConnection α k (fun y' ↦ b • (s y').1 - a • (s y').2) y =
       (-a) • (mvfderiv I (pencilQuotient k s) y).smulRight (s y).1 := by
-  have hcov := (powerConnection α k).isCovariantDerivativeOnUniv
   have hb : b = a * pencilQuotient k s y := by
     rw [← pencilQuotient_smul_fst hne, smul_smul, sub_eq_zero] at hu
     exact smul_left_injective ℂ hne hu
-  -- Write `u` as a difference of multiples of the two components, the form `hcov.sub` takes.
-  change powerConnection α k (b • (fun y' ↦ (s y').1) - a • fun y' ↦ (s y').2) y = _
-  rw [hcov.sub (hd₀.const_smul_section b) (hd₁.const_smul_section a),
-    powerConnection_const_smul α k b hd₀, powerConnection_const_smul α k a hd₁,
-    powerConnection_snd_eq hd₀ hd₁ hne, hb]
+  rw [powerConnection_smul_fst_sub_smul_snd hd₀ hd₁, powerConnection_snd_eq hd₀ hd₁ hne, hb]
   module
 
 /-- **`∂̄` of the pencil quotient below `∂` makes a member of the pencil transverse.** Let `s` be

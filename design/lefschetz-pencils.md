@@ -1105,7 +1105,8 @@ radius of the corrections.
   inequality is the hypothesis `‖∂̄‖ < ‖∂‖` of part 64's `ZeroSet.lean` for
   that section, for the compatible `J`, since there
   $\partial(\beta s^0-\alpha s^1)=-\alpha s^0\,\partial f$ and the same for
-  $\bar\partial$ (over `[1:0]` use the swap); at `B` the model of 7c gives
+  $\bar\partial$ (where the second component dominates, so over `[0:1]` in
+  particular, use the swapped pair); at `B` the model of 7c gives
   it.
 - For the connectivity over `[0:1]` and `[1:0]`: `s⁰` and `s¹` are
   uniformly transverse with `η / 2` (from `η` and the `1`-jet bound with

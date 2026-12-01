@@ -934,6 +934,20 @@ theorem rpow_mul_norm_oneZeroPart_powerConnection_le_jetNorm
   rw [D.rpow_mul_norm_oneZeroPart_powerConnection_eq hg hα hρ₀ hk hk0 hs, jetNorm_def]
   exact norm_modelDel_le_jetNormAt le_rfl _
 
+/-- **The rescaled `∂̄ s` at the centre of a chart, for the metric of `(σ, J)`.** Let the metric
+of `M` be `g(u, w) = σ(u, J w)`. For `k₀ ≤ k` with `k ≠ 0` and `ρ₀ > 0`, if the reading of `s` in
+the chart centred at `x` is differentiable at `0`, then `(2π k)^(-1/2)` times the operator norm
+of the `(0,1)`-part `J.zeroOnePart` of `D_k s` at `x` is the operator norm of the `∂̄` reading of
+`s` at `0`. -/
+theorem rpow_mul_norm_zeroOnePart_powerConnection_eq
+    (hg : ∀ (y : M) (v w : TangentSpace I y), inner ℝ v w = σ.eval₂ y v (J y w))
+    (hα : IsCircleConnectionForm α) (hρ₀ : 0 < ρ₀) {k : ℕ} (hk : k₀ ≤ k) (hk0 : k ≠ 0) {x : M}
+    {s : Π y, PowerBundle P k y} (hs : DifferentiableAt ℝ (D.reading k x s) 0) :
+    (2 * Real.pi * k) ^ (-1 / 2 : ℝ) * ‖J.zeroOnePart (powerConnection α k s x)‖ =
+      ‖D.dbarReading k x s 0‖ :=
+  D.rpow_mul_opNorm_eq_of_norm_apply_eq hg hk hk0
+    (D.norm_zeroOnePart_powerConnection_apply hα hρ₀ hk hk0 hs)
+
 /-- **The `1`-jet norm bounds the rescaled `∂̄ s` at the centre of a chart.** Let the metric of
 `M` be `g(u, w) = σ(u, J w)`, `k₀ ≤ k` with `k ≠ 0` and `ρ₀ > 0`. If the reading of `s` in the
 chart centred at `x` is differentiable at `0`, then `(2π k)^(-1/2)` times the operator norm of
@@ -944,8 +958,7 @@ theorem rpow_mul_norm_zeroOnePart_powerConnection_le_jetNorm
     {s : Π y, PowerBundle P k y} (hs : DifferentiableAt ℝ (D.reading k x s) 0) :
     (2 * Real.pi * k) ^ (-1 / 2 : ℝ) * ‖J.zeroOnePart (powerConnection α k s x)‖ ≤
       D.jetNorm k 1 s x := by
-  rw [D.rpow_mul_opNorm_eq_of_norm_apply_eq hg hk hk0
-      (D.norm_zeroOnePart_powerConnection_apply hα hρ₀ hk hk0 hs),
+  rw [D.rpow_mul_norm_zeroOnePart_powerConnection_eq hg hα hρ₀ hk hk0 hs,
     D.dbarReading_zero_eq_modelDbar hk, jetNorm_def]
   exact norm_modelDbar_le_jetNormAt le_rfl _
 

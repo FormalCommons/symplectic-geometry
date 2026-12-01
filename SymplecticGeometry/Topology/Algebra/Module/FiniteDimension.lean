@@ -22,10 +22,15 @@ such as finite-dimensional spaces of the same dimension, satisfy `f ∘ g = id` 
 `g ∘ f = id`. This is `LinearMap.comp_eq_id_comm_of_finrank_eq` for the underlying linear maps,
 and extends Tau Ceti's `ContinuousLinearMap.comp_eq_one_comm`, the case `N = M`.
 
+In a finite-dimensional Hausdorff space, every pair of complementary subspaces is a pair of
+topological complements.
+
 ## Main results
 
 * `Submodule.exists_continuousLinearMap_injective_isCompl_range`: an injective continuous linear
   map `F →L[𝕜] E` whose range is a complement of `S`, when `dim F + dim S = dim E`.
+* `Submodule.IsCompl.isTopCompl_of_finiteDimensional`: in a finite-dimensional Hausdorff space,
+  complements are topological complements.
 * `ContinuousLinearMap.comp_eq_id_comm_of_finrank_eq`: between finite free modules of the same
   rank, a one-sided inverse of a continuous linear map is a two-sided inverse.
 -/
@@ -55,6 +60,12 @@ theorem exists_continuousLinearMap_injective_isCompl_range (S : Submodule 𝕜 E
   obtain ⟨L, hL, hr⟩ := C.exists_linearMap_injective_range_eq hd
   exact ⟨LinearMap.toContinuousLinearMap L, by simpa using hL, by
     rwa [LinearMap.coe_toContinuousLinearMap, hr]⟩
+
+/-- In a finite-dimensional Hausdorff space, complementary subspaces are topological complements:
+the projection onto `p` along `q`, being linear, is continuous. -/
+theorem IsCompl.isTopCompl_of_finiteDimensional [T2Space E] {p q : Submodule 𝕜 E}
+    (h : IsCompl p q) : IsTopCompl p q :=
+  ⟨h, LinearMap.continuous_of_finiteDimensional _⟩
 
 end Submodule
 
