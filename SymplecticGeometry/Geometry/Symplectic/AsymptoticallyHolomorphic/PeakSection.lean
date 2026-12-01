@@ -56,7 +56,9 @@ latter, and that peak sections at any sequence of centres are asymptotically hol
   `SymplecticGeometry.RescaledUnitaryCharts.reading_sub_eventuallyEq`, for any section `Q` whose
   reading near a point `z` is a function `g` times the cut-off Gaussian.
 * `SymplecticGeometry.RescaledUnitaryCharts.exists_le_norm_peakSection`: the lower bound near
-  the centre.
+  the centre; `SymplecticGeometry.RescaledUnitaryCharts.norm_peakSection_le_one`: the upper
+  bound `1` everywhere, and `SymplecticGeometry.RescaledUnitaryCharts.norm_peakSection_self`:
+  the norm `1` at the centre.
 * `SymplecticGeometry.RescaledUnitaryCharts.exists_jetNorm_peakSection_le`,
   `SymplecticGeometry.RescaledUnitaryCharts.exists_dbarJetNorm_peakSection_le` and their
   versions for `peakSection_mul`: the Gaussian decay of the jet norms and of the `∂̄` jet norms.
@@ -312,6 +314,19 @@ theorem eventually_contDiffAt_reading_and_dbarReading_sum_affinePeakSection [T2S
     (D.eventually_contDiffAt_reading_and_dbarReading_affinePeakSection hρ₀)
 
 /-! ### The estimates -/
+
+/-- For `k₀ ≤ k`, the peak section has norm at most `1` everywhere, since the cut-off Gaussian
+has modulus at most `1`. -/
+theorem norm_peakSection_le_one {k : ℕ} (hk : k₀ ≤ k) (x y : M) : ‖D.peakSection k x y‖ ≤ 1 :=
+  D.norm_sectionOfReading_le hk x (norm_peakFunction_le_one k) y
+
+/-- For `ρ₀ > 0` and `k₀ ≤ k` with `k ≠ 0`, the peak section at `x` has norm `1` at `x`, where
+the cut-off Gaussian is `1`. -/
+theorem norm_peakSection_self (hρ₀ : 0 < ρ₀) {k : ℕ} (hk : k₀ ≤ k) (hk0 : k ≠ 0) (x : M) :
+    ‖D.peakSection k x x‖ = 1 := by
+  have h0 : (0 : StdSpace ι) ∈ ball 0 (ρ₀ * √k) := mem_ball_self (mul_pos hρ₀
+    (Real.sqrt_pos.2 (Nat.cast_pos.2 (Nat.pos_of_ne_zero hk0))))
+  rw [← D.norm_reading_apply_zero hk, D.reading_peakSection hk x h0, peakFunction_zero, norm_one]
 
 section RiemannianEDist
 
