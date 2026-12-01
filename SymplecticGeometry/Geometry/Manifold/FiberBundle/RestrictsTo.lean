@@ -74,7 +74,9 @@ whose added wedge pulls back to zero on every fibre too.
 * `TauCeti.MapFiber.Atlas.RestrictsTo.apply_eq_mpullback_snd_trivAt`: on vertical vectors, a form
   that restricts to `σ` along a smooth atlas is the pull-back of `σ` by the fibre coordinate of
   any chart over the point; `apply_eq_mpullback_snd_trivAt_of_mpullback_fiberInclusionMap_eq`
-  needs this restriction only along the fibre inclusions of that chart.
+  needs this restriction only along the fibre inclusions of that chart. Conversely
+  `TauCeti.MapFiber.Atlas.restrictsTo_of_apply_eq_mpullback_snd_trivAt`: a form that every chart
+  reads on its source as the pull-back of `σ` by its fibre coordinate restricts to `σ`.
 * `TauCeti.MapFiber.Atlas.RestrictsTo.wedge_mpullback_apply_eq`: when the base has dimension at
   most `q`, wedging such a form with the pull-back of a `q`-form on the base gives the same as
   wedging that pull-back of `σ` with it, a case of
@@ -419,6 +421,18 @@ theorem RestrictsTo.apply_eq_mpullback_snd_trivAt (hA : A.IsContMDiff ∞ IB IF 
     {u : Fin k → TangentSpace IM x} (hu : ∀ i, u i ∈ (mfderiv IM IB proj x).ker) :
     τ.val x u = TauCeti.mpullback IM IF (fun y ↦ (A.trivAt b y).2) σ.val x u :=
   apply_eq_mpullback_snd_trivAt_of_mpullback_fiberInclusionMap_eq hA (restrictsTo_iff.1 hτ b) hx hu
+
+/-- **Forms that the charts read through their fibre coordinates restrict.** If every chart
+`A.trivAt b` of a smooth atlas reads `τ` at each point of its source as the pull-back of `σ`
+along its fibre coordinate `y ↦ (A.trivAt b y).2`, then `τ` restricts to `σ`. -/
+theorem restrictsTo_of_apply_eq_mpullback_snd_trivAt (hA : A.IsContMDiff ∞ IB IF IM)
+    (hτ : ∀ b, ∀ x ∈ (A.trivAt b).source,
+      τ.val x = TauCeti.mpullback IM IF (fun y ↦ (A.trivAt b y).2) σ.val x) :
+    A.RestrictsTo σ τ := fun b b' hb' ↦
+  (funext fun v ↦ TauCeti.mpullback_apply_congr
+    (hτ b _ ((A.trivAt b).fiberInclusionMap_mem_source hb' v))).trans
+    ((A.trivAt b).mpullback_fiberInclusionMap_mpullback_snd
+      (hA.mdifferentiable_trivAt (by simp) b) hb' σ.val)
 
 /-- **The wedge with a pulled-back form of top degree, through one chart.** Let the model space
 `EB` of the base have dimension at most `q`, and `γ` be a `q`-form on `B`. If `τ` pulls back to `σ`
