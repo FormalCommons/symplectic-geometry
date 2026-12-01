@@ -5575,6 +5575,185 @@ containing `ι '' closedBall 0 1`:
       `isShapeLevelMarginAt_shapeGraphOverR_smoothedMin`, and by the
       building issue of `exists_bendSqrtFamily_margin`.
 
+  *The family `M` of the chain (#12672).* The dilations of the profile
+  of the previous item, one per label, with the dilation factor and the
+  profile's label both fixed by `u`. Write `ℓ̂₀ = sqrtBendLabel α γ ℓ 0`,
+  `P = gradualProfile δ₀ α γ ℓ`, `λ u = u / ℓ̂₀ ^ 2` and
+  `v u = log (u / u_c)`, as in *The parameters* there.
+  - *The family.* In a new file `Surround/GradualFamily.lean`, importing
+    `Surround/GradualProfile.lean` and `Surround/MarginLeafFamily.lean`:
+    `gradualFamily δ₀ α γ ℓ u_c u R =
+    √(u / ℓ̂₀ ^ 2) * gradualProfile δ₀ α γ ℓ (Real.log (u / u_c)) (R / √(u / ℓ̂₀ ^ 2))`,
+    with `ℓ̂₀` written out and `gradualFamily_def`. Write `M` for it and
+    `y = R / √(λ u)`. Only the labels `u > 0` are used, where `λ` and
+    `v` are smooth with `λ' / λ = v' = 1 / u`.
+  - *The hypotheses.* Those of `exists_bendSqrtFamily_margin`, which
+    `exists_gradualProfile_bounds` takes, but for `u₂`: the profile uses
+    only the leaf `0` of `S`, so the proof applies it with
+    `u₂ = log (8 / 7) / (2 * α * γ ^ 2)`. On the labels:
+    `0 < u_c`, `u_c < u_m`, `u_m ≤ ℓ̂₀ ^ 2` and
+    `2 * δ₀ * log (u_m / u_c) ≤ 1`. The last is stated once, in `δ₀`:
+    `δ ≤ 1.04 * δ₀` (as in the item of #12551) turns it into the condition
+    `v₁ * δ ≤ 1` of the profile with `v₁ = log (u_m / u_c)`, and every
+    `v u` lies in `Icc 0 v₁`. So `λ u ∈ Ioc 0 1`, and
+    `ℓ̂₀ ∈ Icc (99 / 100) (1 + γ / 2)` (`ℓ̂ u ∈ Icc (99 * ℓ / 100) ℓ`,
+    as the item of `S` uses).
+    - *The ends.* `u_c` is the `u₂` of `N` (item 1 of the chain of
+      #12566), so `u_c ≤ 64 * A ≤ 4 * γ ^ 2`; once `A` is a power of
+      `γ`, as the item of `N` asks, `u_c = 64 * A` makes
+      `log (u_m / u_c)` at most a fixed multiple of `log (1 / γ)`. With
+      the `S` of the chain built from the same `α`, `γ` and `ℓ` (only
+      its `δ₀` is smaller, as *The ends* of the previous item says), its
+      least standard label is `ℓ̂₀ ^ 2`, as `sqrtBendLabel` does not
+      involve `δ₀`; so `u_m` may be taken up to the labels of `S`, and
+      the join `M`–`S` (#12588) covers what lies between.
+  - *The statement.* In the same file:
+
+    ```
+    theorem exists_gradualFamily_margin :
+        ∃ C ≥ 1, ∀ ⦃δ₀ α γ ℓ u_c u_m : ℝ⦄, 0 < δ₀ → 0 < α →
+          γ ∈ Ioc 0 (1 / 100) → ℓ ∈ Icc 1 (1 + γ / 2) →
+          δ₀ * Real.exp (26 / (25 * γ ^ 2)) ≤ γ ^ 4 * ℓ / 1000 →
+          0 < u_c → u_c < u_m → u_m ≤ sqrtBendLabel α γ ℓ 0 ^ 2 →
+          2 * δ₀ * Real.log (u_m / u_c) ≤ 1 →
+          IsMarginLeafFamily (gradualFamily δ₀ α γ ℓ u_c) u_c u_m γ (γ ^ 2 / 13)
+              (1 / (128 * (u_m + γ ^ 2))) (C / (δ₀ ^ 2 * u_c)) (2 / γ)
+              (C * (1 + Real.log (u_m / u_c)) / γ ^ 9) ∧
+          -- the cylinders near the axis, and their radii
+          (∀ u ∈ Icc u_c u_m, ∀ R ∈ Icc 0 (√u / 16),
+            gradualFamily δ₀ α γ ℓ u_c u R = √(u_c / u) * gradualFamily δ₀ α γ ℓ u_c u_c 0) ∧
+          gradualFamily δ₀ α γ ℓ u_c u_c 0 ∈ Icc (√u_c * δ₀ ^ 2 / 12) (2 * √u_c * δ₀ ^ 2) ∧
+          -- far out, the standard leaves, with the label `u` itself
+          ∀ u ∈ Icc u_c u_m, ∀ R, 0 ≤ R →
+            (γ ≤ gradualFamily δ₀ α γ ℓ u_c u R ∨ 1 + γ ≤ R) →
+            64 * gradualFamily δ₀ α γ ℓ u_c u R ^ 2 - R ^ 2 = -u
+    ```
+
+    No `a` enters, as for `N` and `S` (approving review of #12580):
+    the standard parts are levels of `64 * t - s`. `r₁ = γ`, as in the
+    item of #12587, so the statement covers every point of the leaves
+    of `M` in `H γ`, those above `√t₁` included (approving review of
+    #12591); above `√t₁` item 3 of *The route past the points of slope
+    one (#12632)* could also use `Ψ` by itself, but needs nothing more.
+    The relabelling of the approving review of #12530 is not needed:
+    the standard label of `M u` is `u` (*The parameters* of the
+    previous item). No clause uses `axisFamily` or
+    `exists_axisFamily_margin` (approving review of #12616).
+  - *Where each clause comes from.* Write `k = u * h`, with
+    `h = -∂(log M)/∂u` the speed. By *The motion in `v`* of the previous
+    item, `k = h_P + (y * p_y - 1) / 2`, with `h_P` and `p_y` taken at
+    `(v u, y)`. Off the standard part of `P`, `k ≥ (h_P + y * p_y) / 7`
+    and `h_P + y * p_y ≥ 1` (`h_P = 1` on `Iic (3 / 5)`, and (D2)), so
+    `k ≥ 1 / 7`, and `y * p_y ≤ 7 * k`. On the standard part of `P`,
+    `M u` is the standard leaf `√(R ^ 2 - u) / 8` (first point below),
+    where the lower bound on `k` fails far out (approving review of
+    #12740) and is not used: there `h = 1 / (128 * M ^ 2)`, which is at
+    least `1 / (128 * γ ^ 2)` wherever `M ≤ γ`, the only points where
+    the predicate asks for it.
+    - *Smoothness and signs.* `λ` and `v` are smooth on `Ioi 0` and
+      `P` on `ℝ × Ioi 0`, so `contDiffOn`; `0 < M` and
+      `∂M/∂R = ∂P/∂y ≥ 0` from those of `P`; `∂M/∂u = -h * M < 0`, as
+      `k > 0` off the standard part and `h > 0` on it.
+    - *Margin* `γ ^ 2 / 13`: that of `P` at `y > 0`, moved to `M` by
+      `IsShapeLevelMarginAt.shapeGraphOverR_rescale` with the factor
+      `√(λ u)`; it needs `P` of class `C²` at `y`, which it is.
+    - *Speeds*, where `M ≤ γ`. From below: `h ≥ 1 / (7 * u_m)` off the
+      standard part, `h ≥ 1 / (128 * γ ^ 2)` on it, so
+      `a₀ = 1 / (128 * (u_m + γ ^ 2))`. From above:
+      `h ≤ (h_P + y * p_y) / u_c` off the standard part, where
+      `y < 1 + γ` and `p_y` is at most `1 / (2 * δ) + 20 * v₁` on the
+      lead-in (piece 2 of the profile) and `(2 / γ) / (κ₀ * δ)` from
+      the crossing on (`S ≥ κ₀ * δ`), so `y * p_y` is at most a fixed
+      multiple of `1 / (γ * δ)` by `v₁ * δ ≤ 1`; and on the standard
+      part `h = 1 / (128 * M ^ 2)` with
+      `M = √(λ u) * S ≥ √u_c * κ₀ * δ₀ / ℓ̂₀`. Both are at most
+      `C / (δ₀ ^ 2 * u_c)`, as `δ₀ ^ 2 ≤ γ * δ`. The true order off the
+      standard part is `1 / (δ * u_c)` (approving review of #12740); the cruder `a₁` is
+      enough, as only `a₀` enters the interval of `t * Hₜ` that the
+      chain keeps, and neither enters `Λ` (item 3 of #12632).
+    - *Slopes.* `∂M/∂R = ∂P/∂y ≤ 2 / γ`, and
+      `M * ∂M/∂R = √(λ u) * P * ∂P/∂y ≤ √(λ u) * (2 / γ) ^ 2 * y =
+      (2 / γ) ^ 2 * R`: the slope clauses of the profile. They hold on
+      the whole leaf, so the predicate's restriction to `ρ ≤ r₁` costs
+      nothing here (approving review of #12616).
+    - *`ρ * |ρ''|`.* `M * ∂²M/∂R² = P * ∂²P/∂y²`, at most
+      `C / (γ ^ 8 * ℓ ^ 4) ≤ B` as `ℓ ≥ 1`. This clause has no speed in
+      it; it is bounded through the profile, whose `ρ * |ρ''|` does not
+      depend on `v` past `y = 7 / 10` and is bounded uniformly for
+      `v ≤ v₁` before (approving review of #12698).
+    - *The second derivatives in `u`*, off the standard part. With
+      `∂_u = (1 / u) * ∂_τ` in `τ = log u`, at fixed `R`:
+      `∂_τ v = 1`, `∂_τ y = -y / 2`, and
+      `∂²M/∂u² = (k ^ 2 + k - ∂_τ k) * M / u ^ 2`. Here
+      `∂_τ k = -(y / 2) * h_P' + (y * ∂²(log P)/∂v∂y -
+      (y * p_y + y ^ 2 * p_yy) / 2) / 2`, as `∂h_P/∂v = 0`. Each term is
+      at most a fixed multiple of `(B₁ + 1 + v₁) * k ^ 2`, with the `B₁`
+      of (D3): `y * |h_P'| ≤ 10 * y * p_y` and
+      `y * |∂²(log P)/∂v∂y| ≤ 10 * y * p_y` (the motion in `v`);
+      `y ^ 2 * |p_yy|` is at most `22` where `y * p_y ≤ 2`, at most
+      `(y * p_y) ^ 2 + y ^ 2 * (50 + 100 * C_F * v₁)` elsewhere on
+      pieces 1 and 2 (D1), with `y ≤ 2` there, and at most
+      `(B₁ + 1) * (y * p_y) ^ 2` on 3 and 4 (D3); and
+      `1 ≤ 49 * k ^ 2`, `y * p_y ≤ 7 * k`. So
+      `|∂²M/∂u²| ≤ B * h ^ 2 * M`. The factor `v₁` comes from the term
+      `100 * v * F'''` of `p_yy` on `Icc (3 / 5) (7 / 10)`, where
+      `y * p_y` stays of order one; it is the logarithm that
+      `B = C * (1 + log (u_m / u_c)) / γ ^ 9` carries. For the mixed
+      derivative, `∂²M/∂u∂R = -(∂_R h) * M - h * ∂M/∂R` with
+      `M * ∂_R k = (P / y) * (y * h_P' + (y * p_y + y ^ 2 * p_yy) / 2)`,
+      as `∂_R y = y / R`. The bracket is bounded as above by a multiple
+      of `(B₁ + 1 + v₁) * k ^ 2`. It vanishes on `Iic (1 / 8)`, and for
+      `y ≥ 1 / 8`, `(P / y) * k ≤ P / y + ∂P/∂y ≤ 8 * γ + 2 / γ`, as
+      `k ≤ h_P + y * p_y` and `P < γ` off the standard part. So
+      `|∂²M/∂u∂R| ≤ B * h`, with the `1 / γ` that `B` carries beyond
+      `B₁`. This is the condition of the approving review of #12698:
+      `|h ^ 2 - ∂h/∂u| = |k ^ 2 + k - ∂_τ k| / u ^ 2` lies within the
+      factor `B` of `h ^ 2`.
+    - *The second derivatives in `u`*, on the standard part. Where
+      `P` is standard, `M` is the standard leaf of label `u` on an open
+      set of `(u, R)`, as `P = S` past `y_x + δ / 4` for every `v` and
+      `S` is standard on an open set of `y`. There
+      `∂²M/∂u² = -h ^ 2 * M` and `∂²M/∂u∂R = h * ∂M/∂R`, so the bounds
+      hold with `max 1 (2 / γ) ≤ B` (*Why the scale of the speed at the
+      point*, item of #12587).
+    - *The cylinders.* `P v y = exp (-v) * r₀` for `y ≤ 1 / 8`
+      (piece 1 of the profile), and `R ≤ √u / 16` gives
+      `y ≤ 1 / 8` as `ℓ̂₀ ≤ 2`. So `M u R = u_c * r₀ / (ℓ̂₀ * √u)`, and
+      `M u_c 0 = √u_c * r₀ / ℓ̂₀`; `r₀ ∈ Icc (δ ^ 2 / 6) (δ ^ 2)`,
+      `δ₀ ≤ δ ≤ 1.04 * δ₀` and `ℓ̂₀ ∈ Icc (99 / 100) 2` give the interval.
+    - *The standard part.* `M u R ≥ γ` gives `P ≥ γ / √(λ u) ≥ γ`, and
+      `R ≥ 1 + γ` gives `y ≥ 1 + γ`. Either way `y` lies past piece 3,
+      which stays below `4 * δ / 3` and before `y = 1 + γ`, so `P = S`
+      there, the standard leaf of label `ℓ̂₀ ^ 2`, by the third conjunct of
+      `exists_bendSqrtFamily_margin`, and
+      `64 * M ^ 2 - R ^ 2 = λ u * (64 * P ^ 2 - y ^ 2) = -λ u * ℓ̂₀ ^ 2 = -u`.
+      This covers `{p | γ ^ 2 ≤ t p ∨ (1 + γ) ^ 2 ≤ s p}`, as the
+      hand-over of #12566 needs.
+    - *Near the axis* (step 3 of the route of `exists_modelSurround`).
+      The axis radius `M u 0 ≤ 2 * √u_c * δ₀ ^ 2 ≤ 3 * δ₀ ^ 2` of the
+      second and third conjuncts (`u_c < ℓ̂₀ ^ 2 ≤ 2`) lies below
+      `γ * exp (-(2 * γ ^ 2 + u) / (8 * γ ^ 2))` for every `u ≤ 2`, by
+      the hypothesis on `δ₀`, so the turns of
+      `M` meet the inequality of step 3 that the chain asks of every
+      leaf with exit `√(2 * γ ^ 2 + u)`.
+  - *What the chain takes from `M`*, for item 2 of *The route past the
+    points of slope one (#12632)*. On every leaf of `M`, up to
+    `r = γ`: `c = ρ * ρ' / R ≤ G ^ 2 = 4 / γ ^ 2`, and by item 3 there
+    `Λ ≤ 4 * (1 + G ^ 2) + 96 * G ^ 2 * B`, at most a fixed multiple of
+    `(1 + log (u_m / u_c)) / γ ^ 11`. So the margin
+    `ε / max Λ (6 * |c| + 3)` on the complex tangencies of the levels
+    is at least `γ ^ 13 / (C' * (1 + log (u_m / u_c)))` for an absolute
+    `C'`, at every point of `M` in `H γ`, the points of slope one
+    included. With `u_c = 64 * A` a power of `γ` (*The ends* above),
+    `1 + log (u_m / u_c) ≤ C'' / γ`, and the margin is a power of `γ`.
+    The level function of `M` and its building issues are those of
+    #12673.
+  - *Sources.* `CieliebakEliashberg2012`, §4.7, Propositions 4.33 and
+    4.34: the leaves of the model handle, whose margins Proposition 4.30
+    reads off their shapes. The dilation of one profile, the choice of
+    its label as `log (u / u_c)` and the bounds in the scale of the
+    speed at the point are this design's.
+
   *Whether `M` exists (#12624).* No. For `γ` small enough, given the
   powers involved, no family of leaves with the labels of the chain meets
   item 7 of *A margin of `Ψ` by itself where `P` is small (#12592)*: the
