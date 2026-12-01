@@ -3260,9 +3260,15 @@ containing `ι '' closedBall 0 1`:
     `P` constant in the label is a dilation alone (the speed
     `λ' / λ * (1 - e)` of *What the new families do instead*), while
     `P` that moves is the second motion near `e = 1`. Then:
-    - over `r`, `exists_contDiff_shapeLevel` gives `φₜ` at the point,
-      so `t * φₜ = r * χ' / (2 * ∂χ/∂ℓ) = e / (2 * (∂χ/∂ℓ) / χ)`, the
-      log-slope over twice the relative speed;
+    - over `r`, `sq_mul_fderiv_apply_zero_one_eq`, in the same file:
+      if `H (χ ℓ' r' ^ 2, r' ^ 2) = -ℓ'` for `(ℓ', r')` near `(ℓ, r)`,
+      `H` is differentiable at `q = (χ ℓ r ^ 2, r ^ 2)` and `uncurry χ`
+      at `(ℓ, r)`, then
+      `r ^ 2 * fderiv ℝ H q (0, 1) = r * χ' / (2 * ∂χ/∂ℓ)`, by the
+      chain rule in `ℓ` and in `r` (the first also forces
+      `∂χ/∂ℓ ≠ 0`). So `t * φₜ = e / (2 * (∂χ/∂ℓ) / χ)`, the log-slope
+      over twice the relative speed, for the `φ` of
+      `exists_contDiff_shapeLevel`, which states only the sign of `φₜ`;
     - over `R`, `sq_mul_fderiv_apply_zero_one_eq_of_overR`, in the same
       file: if `H (R ^ 2, ρ u' R ^ 2) = -u'` for `u'` near `u`, `H` is
       differentiable at `q = (R ^ 2, ρ u R ^ 2)` and `u' ↦ ρ u' R` at
@@ -3321,9 +3327,10 @@ containing `ι '' closedBall 0 1`:
       first, by the building issue of
       `isShapeLevelMarginAt_shapeGraph_iff` and by the first building
       issue of the join (`isShapeLevelMarginAt_shapeGraphOverR_iff`).
-    - `hasDerivAt_mul_apply_div`, `deriv_mul_apply_div_div_eq` and
+    - `hasDerivAt_mul_apply_div`, `deriv_mul_apply_div_div_eq`,
+      `sq_mul_fderiv_apply_zero_one_eq` and
       `sq_mul_fderiv_apply_zero_one_eq_of_overR`
-      (`ShapeFoliation/Density.lean`), about 120 lines, blocked by
+      (`ShapeFoliation/Density.lean`), about 150 lines, blocked by
       nothing open.
     - `fderiv_smoothedMax_apply_div_mem_uIcc`,
       `min_le_neg_deriv_smoothedMin_div` and
