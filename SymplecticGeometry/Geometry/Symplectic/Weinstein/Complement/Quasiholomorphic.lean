@@ -23,6 +23,7 @@ import SymplecticGeometry.Geometry.Symplectic.Manifold.Flat
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Opens
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.CovariantDerivative.Complex
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.CovariantDerivative.UnitSection
+import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.Metric
 
 /-!
 # Quasiholomorphic sections
@@ -77,8 +78,6 @@ in `AsymptoticallyHolomorphic/Power/UnitFrame.lean`).
 * `SymplecticGeometry.norm_zeroOnePart_powerConnection_exp_mul_I_smul_le`: hence, at a point
   where `‖∂̄ s(x)‖ ≤ κ ‖∂ s(x)‖` and `‖s x‖ ‖dθ_x‖ ≤ ε ‖∂ s(x)‖` with `ε < 1`, the inequality
   `‖∂̄ s'(x)‖ ≤ (κ + ε) / (1 - ε) ‖∂ s'(x)‖` holds for `s'`.
-* `SymplecticGeometry.phaseForm_powerConnection_exp_mul_I_smul`: the phase form of `s'` at `x`
-  is that of `s` plus `‖s x‖² dθ_x`; for the unit section `u`, `β` becomes `β + dθ`.
 * `SymplecticGeometry.isQuasiholomorphic_zero_iff_zeroOnePart_eq_zero`: a section is
   `0`-quasiholomorphic exactly when the `(0,1)`-part of its covariant derivative vanishes
   everywhere.
@@ -113,15 +112,18 @@ in `AsymptoticallyHolomorphic/Power/UnitFrame.lean`).
   vector `X` of the pointwise estimate, and `J x` preserves the norm since `σ` is alternating.
   The model `I` is general, so the inequality is stated at each point rather than as
   `SymplecticGeometry.IsGradientLike`, which needs the model `𝓘(ℝ, E)`.
-  That `J x` preserves the norm of this metric is
-  `TauCeti.SmoothAlmostComplexStructure.norm_apply_eq_of_inner_eq_mul_eval₂`.
+  It is the case `h = 0`, `ε = 0` of the next estimate.
 * `SymplecticGeometry.mul_le_mvfderiv_neg_log_norm_apply_of_eval₂_eq_zeroSetPrimitive_sub`: the
   same estimate for a vector `X` at `x` with `σ_x(X, ·) = λ_s - dh_x`, such as the value at `x`
   of the Liouville field of `λ_s - dh`, at a point where moreover
   `2π |k| ‖s x‖ ‖dh_x‖ ≤ ε ‖∂ s(x)‖` with `ε < 1`, with `κ' = (κ + ε) / (1 - ε)` in place of
   `κ`. For `θ = 2πk h`, the section `s' = exp (i θ) • s` has the norm of `s` and phase form
-  `β + dθ`, so `σ_x(X, ·) = λ_{s'}` at `x`, and `s'` satisfies the hypothesis with `κ'` by the
-  bound on a change of phase above; the estimate is the pointwise one for `s'`.
+  `β + dθ` (`CovariantDerivative.phaseForm_exp_mul_I_smul_of_norm_eq_one`), so
+  `σ_x(X, ·) = λ_{s'}` at `x`, and `s'` satisfies the hypothesis with `κ'` by the
+  bound on a change of phase above; the estimate is the pointwise one for `s'`. That `J x`
+  preserves the norm of the metric is
+  `TauCeti.SmoothAlmostComplexStructure.norm_apply_of_inner_eq_mul`
+  (`Manifold/AlmostComplex/Metric.lean`).
 * `SymplecticGeometry.IsQuasiholomorphic.norm_mvfderiv_sub_le_mul_norm_mvfderiv_add`,
   `SymplecticGeometry.IsQuasiholomorphic.one_sub_sq_mul_le_mvfderiv_neg_log_norm_apply` and
   `SymplecticGeometry.IsQuasiholomorphic.mul_le_mvfderiv_neg_log_norm_zeroSetLiouvilleField`:
@@ -223,27 +225,6 @@ theorem powerConnection_exp_mul_I_smul {θ : M → ℝ} {x : M} (hθ : MDifferen
         (powerConnection α k s x + Complex.I • (mvfderiv I θ x).smulRight (s x)) :=
   (powerConnection α k).isCovariantDerivativeOnUniv.exp_mul_I_smul
     (isComplexLinearOperator_powerConnection α k) hs hθ
-
-omit [RiemannianBundle (fun x : M ↦ TangentSpace I x)] in
-/-- **The phase form of a change of phase.** For a real function `θ` and a section `s` of
-`PowerBundle P k`, both differentiable at `x`, the phase form at `x` of
-`y ↦ exp (i θ y) • s y`, for `D_k` and multiplication by `i`, is that of `s` plus
-`‖s x‖ ^ 2 • dθ_x`. For a unit section, `β` becomes `β + dθ`. -/
-theorem phaseForm_powerConnection_exp_mul_I_smul {θ : M → ℝ} {x : M}
-    (hθ : MDifferentiableAt I 𝓘(ℝ) θ x)
-    (hs : MDifferentiableAt I (I.prod 𝓘(ℝ, PowerModel k))
-      (fun y ↦ TotalSpace.mk' (PowerModel k) y (s y)) x) :
-    (powerConnection α k).phaseForm (fun _ ↦ Complex.I • .id ℝ _)
-        (fun y ↦ Complex.exp (θ y * Complex.I) • s y) x =
-      (powerConnection α k).phaseForm (fun _ ↦ Complex.I • .id ℝ _) s x +
-        ‖s x‖ ^ 2 • mvfderiv I θ x := by
-  ext v
-  rw [CovariantDerivative.phaseForm_smul_id_apply, powerConnection_exp_mul_I_smul hθ hs,
-    smul_comm Complex.I, smul_apply, real_inner_complex_smul_complex_smul,
-    Complex.norm_exp_ofReal_mul_I, one_pow, one_mul, add_apply, inner_add_right, smul_apply,
-    ContinuousLinearMap.smulRight_apply, add_apply, smul_apply,
-    CovariantDerivative.phaseForm_smul_id_apply, smul_comm Complex.I, real_inner_smul_right,
-    real_inner_self_eq_norm_sq, norm_smul, Complex.norm_I, one_mul, smul_eq_mul, mul_comm]
 
 /-- **A change of phase moves the `(1,0)`-part by at most `‖s x‖ ‖dθ_x‖`.** For a real function
 `θ` and a section `s`, both differentiable at `x`, and `J x` preserving the norm of the metric at
@@ -568,61 +549,6 @@ end LiouvilleField
 
 variable [FiniteDimensional ℝ E] {σ : SmoothTwoForm I M}
 
-omit [FiniteDimensional ℝ E] in
-/-- If at `x` the Riemannian metric is `c σ(·, J ·)` for a two-form `σ` and a real number `c`,
-then `J x` preserves its norm, since `σ` is alternating and `J x ∘ J x = -1`. -/
-theorem _root_.TauCeti.SmoothAlmostComplexStructure.norm_apply_eq_of_inner_eq_mul_eval₂
-    {x : M} {c : ℝ}
-    (hg : ∀ u v : TangentSpace I x, ⟪u, v⟫_ℝ = c * σ.eval₂ x u (J x v)) (v : TangentSpace I x) :
-    ‖J x v‖ = ‖v‖ := by
-  have h : ⟪J x v, J x v⟫_ℝ = ⟪v, v⟫_ℝ := by
-    rw [hg, hg, J.apply_apply, SmoothBundleForm.eval₂_neg_right, ← SmoothBundleForm.eval₂_swap]
-  rw [norm_eq_sqrt_real_inner, norm_eq_sqrt_real_inner, h]
-
-/-- **The pseudogradient estimate of Giroux's Lemma 12 at a point.** Let `s` be a smooth section
-of `PowerBundle P k` with `k ≠ 0`, `σ` a nondegenerate two-form,
-`Z = zeroSetLiouvilleField α k hα hσ hs` the field with `ι_Z σ = λ_s` on the open set where `s`
-does not vanish, and `x` a point of that set at which the Riemannian metric is `2πk σ(·, J ·)`
-and the `(0,1)`-part of `D_k s x` has norm at most `κ` times the norm of its `(1,0)`-part.
-Then, for `φ = -log ‖s‖`,
-`(1 - κ²) / (2 (1 + κ²)) * (‖Z x‖² + ‖dφ_x‖²) ≤ dφ_x (Z x)`.
-The open set carries no Riemannian metric of its own, so `Z x` is read as a vector of `T_x M`,
-which is the tangent space of the open set at `x` by definition, and `‖Z x‖` is its norm for the
-Riemannian metric of `M`, the metric of `hg`.
-
-The metric `2πk σ(·, J ·)` makes `Z x` the vector of
-`one_sub_sq_mul_le_mvfderiv_neg_log_norm_apply_of_norm_zeroOnePart_le`, the metric dual of
-`-β_x ∘ J x`, and `J x` preserves its norm. -/
-theorem mul_le_mvfderiv_neg_log_norm_zeroSetLiouvilleField_of_norm_zeroOnePart_le
-    (hα : IsCircleConnectionForm α) (hσ : σ.IsNondegenerate) (hk : k ≠ 0)
-    (hs : ContMDiff I (I.prod 𝓘(ℝ, PowerModel k)) ∞
-      (fun y ↦ TotalSpace.mk' (PowerModel k) y (s y)))
-    {x : nonzeroOpens hs}
-    (hκ : ‖J.zeroOnePart (powerConnection α k s x)‖ ≤
-      κ * ‖J.oneZeroPart (powerConnection α k s x)‖)
-    (hg : ∀ u v : TangentSpace I (x : M), ⟪u, v⟫_ℝ = 2 * Real.pi * k * σ.eval₂ x u (J x v)) :
-    (1 - κ ^ 2) / (2 * (1 + κ ^ 2)) *
-        -- The `show` reads `Z x` in `T_x M`, whose Riemannian metric gives `‖Z x‖`.
-        (‖(show TangentSpace I (x : M) from zeroSetLiouvilleField α k hα hσ hs x)‖ ^ 2 +
-          ‖mvfderiv I (fun y ↦ -Real.log ‖s y‖) x‖ ^ 2) ≤
-      mvfderiv I (fun y ↦ -Real.log ‖s y‖) x (zeroSetLiouvilleField α k hα hσ hs x) := by
-  -- `Z x` is the metric dual of `-β_x ∘ J x`.
-  -- As in the statement, the `show` reads `Z x` in `T_x M`, which has an inner product.
-  have hX (v : TangentSpace I (x : M)) :
-      ⟪(show TangentSpace I (x : M) from zeroSetLiouvilleField α k hα hσ hs x), v⟫_ℝ =
-        -(powerConnection α k).phaseForm (fun _ ↦ Complex.I • .id ℝ _) (fun y ↦ ‖s y‖⁻¹ • s y) x
-          (J x v) := by
-    have hk' : (2 * Real.pi * k : ℝ) ≠ 0 := by
-      have := Real.pi_pos.ne'
-      have : (k : ℝ) ≠ 0 := Int.cast_ne_zero.2 hk
-      positivity
-    rw [hg, eval₂_zeroSetLiouvilleField, ← mul_assoc, mul_neg, mul_inv_cancel₀ hk', neg_one_mul]
-  have h := one_sub_sq_mul_le_mvfderiv_neg_log_norm_apply_of_norm_zeroOnePart_le hκ
-    (J.norm_apply_eq_of_inner_eq_mul_eval₂ hg) ((hs x).mdifferentiableAt (by simp))
-    (mem_nonzeroOpens.1 x.property) hX
-  rw [div_mul_eq_mul_div, div_le_iff₀ (by positivity)]
-  linarith
-
 /-- **The pseudogradient estimate of Giroux's Lemma 12 after a change of primitive.** Let `s` be
 a smooth section of `PowerBundle P k` with `k ≠ 0`, `σ` a two-form, `x` a point where `s` does
 not vanish, at which the Riemannian metric is `2πk σ(·, J ·)` and
@@ -634,8 +560,8 @@ at `x` of a field `Y` with `ι_Y σ = λ_s - dh`, then, for `φ = -log ‖s‖` 
 `(1 - κ'²) / (2 (1 + κ'²)) * (‖X‖² + ‖dφ_x‖²) ≤ dφ_x X`.
 
 For `θ = 2πk h`, the section `s' = exp (i θ) • s` has the same norm as `s`, its unit section has
-phase form `β_x + dθ_x` (`phaseForm_powerConnection_exp_mul_I_smul`), so that `X` is the metric
-dual of `-β'_x ∘ J x` for it, and it satisfies `‖∂̄ s'(x)‖ ≤ κ' ‖∂ s'(x)‖`
+phase form `β_x + dθ_x` (`CovariantDerivative.phaseForm_exp_mul_I_smul_of_norm_eq_one`), so that
+`X` is the metric dual of `-β'_x ∘ J x` for it, and it satisfies `‖∂̄ s'(x)‖ ≤ κ' ‖∂ s'(x)‖`
 (`norm_zeroOnePart_powerConnection_exp_mul_I_smul_le`); the estimate is that of
 `one_sub_sq_mul_le_mvfderiv_neg_log_norm_apply_of_norm_zeroOnePart_le` for `s'`. -/
 theorem mul_le_mvfderiv_neg_log_norm_apply_of_eval₂_eq_zeroSetPrimitive_sub
@@ -669,22 +595,13 @@ theorem mul_le_mvfderiv_neg_log_norm_apply_of_eval₂_eq_zeroSetPrimitive_sub
   set s' : Π y, PowerBundle P k y := fun y ↦ Complex.exp (θ y * Complex.I) • s y
   have hnorm (y : M) : ‖s' y‖ = ‖s y‖ := by
     simp only [s', norm_smul, Complex.norm_exp_ofReal_mul_I, one_mul]
-  -- `s' = cos θ • s + sin θ • (i • s)`, a combination of sections with real coefficients.
-  have hsplit : s' = fun y ↦ Real.cos (θ y) • s y + Real.sin (θ y) • (Complex.I • s y) := by
-    ext1 y
-    dsimp only [s']
-    rw [Complex.exp_mul_I, add_smul, mul_smul, ← Complex.ofReal_cos, ← Complex.ofReal_sin,
-      ← Complex.coe_algebraMap, algebraMap_smul, algebraMap_smul]
   have hd' : MDifferentiableAt I (I.prod 𝓘(ℝ, PowerModel k))
-      (fun y ↦ TotalSpace.mk' (PowerModel k) y (s' y)) x := by
-    rw [hsplit]
-    exact mdifferentiableAt_fun_add_section
-      ((Real.differentiable_cos.differentiableAt.comp_mdifferentiableAt hθ).fun_smul_section hd)
-      ((Real.differentiable_sin.differentiableAt.comp_mdifferentiableAt hθ).fun_smul_section
-        (hd.const_smul_section Complex.I))
+      (fun y ↦ TotalSpace.mk' (PowerModel k) y (s' y)) x :=
+    hd.complex_smul_section
+      (((Complex.ofRealCLM.differentiableAt.mul_const Complex.I).cexp).comp_mdifferentiableAt hθ)
   have hx' : s' x ≠ 0 := smul_ne_zero (Complex.exp_ne_zero _) hx
   -- `s'` is `κ'`-quasiholomorphic at `x`.
-  have hJ := J.norm_apply_eq_of_inner_eq_mul_eval₂ hg
+  have hJ := J.norm_apply_of_inner_eq_mul hg
   have hκ' := norm_zeroOnePart_powerConnection_exp_mul_I_smul_le (α := α) hJ hθ hd hκ (ε := ε)
     (by
       rw [hdθ, norm_smul, Real.norm_eq_abs, abs_mul, abs_mul, abs_two,
@@ -699,8 +616,9 @@ theorem mul_le_mvfderiv_neg_log_norm_apply_of_eval₂_eq_zeroSetPrimitive_sub
         fun y ↦ Complex.exp (θ y * Complex.I) • (‖s y‖⁻¹ • s y) := by
       ext1 y
       rw [hnorm, smul_comm]
-    rw [hu, phaseForm_powerConnection_exp_mul_I_smul hθ (hd.inv_norm_smul_bundle hx),
-      norm_smul, norm_inv, norm_norm, inv_mul_cancel₀ (norm_ne_zero_iff.2 hx), one_pow, one_smul]
+    rw [hu, CovariantDerivative.phaseForm_exp_mul_I_smul_of_norm_eq_one _
+      (isComplexLinearOperator_powerConnection α k) hθ (hd.inv_norm_smul_bundle hx)
+      (by rw [norm_smul, norm_inv, norm_norm, inv_mul_cancel₀ (norm_ne_zero_iff.2 hx)])]
   -- `X` is the metric dual of `-β'_x ∘ J x`.
   have hX' (v : TangentSpace I (x : M)) :
       ⟪X, v⟫_ℝ = -(powerConnection α k).phaseForm (fun _ ↦ Complex.I • .id ℝ _)
@@ -717,6 +635,39 @@ theorem mul_le_mvfderiv_neg_log_norm_apply_of_eval₂_eq_zeroSetPrimitive_sub
   rw [hφ] at h'
   rw [div_mul_eq_mul_div, div_le_iff₀ (by positivity)]
   linarith
+
+/-- **The pseudogradient estimate of Giroux's Lemma 12 at a point.** Let `s` be a smooth section
+of `PowerBundle P k` with `k ≠ 0`, `σ` a nondegenerate two-form,
+`Z = zeroSetLiouvilleField α k hα hσ hs` the field with `ι_Z σ = λ_s` on the open set where `s`
+does not vanish, and `x` a point of that set at which the Riemannian metric is `2πk σ(·, J ·)`
+and the `(0,1)`-part of `D_k s x` has norm at most `κ` times the norm of its `(1,0)`-part.
+Then, for `φ = -log ‖s‖`,
+`(1 - κ²) / (2 (1 + κ²)) * (‖Z x‖² + ‖dφ_x‖²) ≤ dφ_x (Z x)`.
+The open set carries no Riemannian metric of its own, so `Z x` is read as a vector of `T_x M`,
+which is the tangent space of the open set at `x` by definition, and `‖Z x‖` is its norm for the
+Riemannian metric of `M`, the metric of `hg`.
+
+This is the case `h = 0`, `ε = 0`, `X = Z x` of
+`mul_le_mvfderiv_neg_log_norm_apply_of_eval₂_eq_zeroSetPrimitive_sub`. -/
+theorem mul_le_mvfderiv_neg_log_norm_zeroSetLiouvilleField_of_norm_zeroOnePart_le
+    (hα : IsCircleConnectionForm α) (hσ : σ.IsNondegenerate) (hk : k ≠ 0)
+    (hs : ContMDiff I (I.prod 𝓘(ℝ, PowerModel k)) ∞
+      (fun y ↦ TotalSpace.mk' (PowerModel k) y (s y)))
+    {x : nonzeroOpens hs}
+    (hκ : ‖J.zeroOnePart (powerConnection α k s x)‖ ≤
+      κ * ‖J.oneZeroPart (powerConnection α k s x)‖)
+    (hg : ∀ u v : TangentSpace I (x : M), ⟪u, v⟫_ℝ = 2 * Real.pi * k * σ.eval₂ x u (J x v)) :
+    (1 - κ ^ 2) / (2 * (1 + κ ^ 2)) *
+        -- The `show` reads `Z x` in `T_x M`, whose Riemannian metric gives `‖Z x‖`.
+        (‖(show TangentSpace I (x : M) from zeroSetLiouvilleField α k hα hσ hs x)‖ ^ 2 +
+          ‖mvfderiv I (fun y ↦ -Real.log ‖s y‖) x‖ ^ 2) ≤
+      mvfderiv I (fun y ↦ -Real.log ‖s y‖) x (zeroSetLiouvilleField α k hα hσ hs x) := by
+  simpa using mul_le_mvfderiv_neg_log_norm_apply_of_eval₂_eq_zeroSetPrimitive_sub hα hk hs
+    (h := fun _ ↦ 0) mdifferentiableAt_const hκ (ε := 0)
+    (by simp [mvfderiv_const, ContinuousLinearMap.opNorm_zero]) zero_lt_one hg
+    (X := zeroSetLiouvilleField α k hα hσ hs x)
+    fun v ↦ by
+      rw [eval₂_zeroSetLiouvilleField, zeroSetPrimitive_apply α k hα hs x v, mvfderiv_const]; simp
 
 /-- **The pseudogradient estimate of Giroux's Lemma 12.** Let `s` be a smooth
 `κ`-quasiholomorphic section of `PowerBundle P k` with `k ≠ 0`, `σ` a nondegenerate two-form,

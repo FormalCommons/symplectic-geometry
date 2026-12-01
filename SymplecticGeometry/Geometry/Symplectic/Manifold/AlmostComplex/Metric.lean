@@ -66,6 +66,10 @@ For any `RiemannianBundle` metric on `TM` with `⟪u, v⟫ = σ(u, J v)`, the hy
 
 * `TauCeti.SmoothAlmostComplexStructure.apply_eq_mgradient_of_eval₂_eq`: if `σ(X, ·) = df_x`,
   then `J X` is the gradient of `f` at `x`.
+* `TauCeti.SmoothAlmostComplexStructure.inner_apply_apply_of_inner_eq_mul` and
+  `TauCeti.SmoothAlmostComplexStructure.norm_apply_of_inner_eq_mul`: if at a point `x` the metric
+  is `c σ(·, J ·)` for a real `c`, then `J x` preserves it and its norm; the pointwise form, with a
+  factor, of Tau Ceti's `TauCeti.SmoothAlmostComplexStructure.inner_apply_apply_of_inner_eq`.
 * `TauCeti.SmoothTwoForm.norm_hamiltonianVectorField_of_inner_eq`: `‖X_f(x)‖ = ‖df_x‖`.
 * `TauCeti.SmoothTwoForm.val_eq_alternatingFormEquiv_kahlerForm`: at each point, `σ` is the
   Kähler form of `J`.
@@ -281,6 +285,23 @@ theorem apply_eq_mgradient_of_eval₂_eq (hJ : ∀ x u v, ⟪u, v⟫ = σ.eval�
     J x X = Manifold.mgradient I f x :=
   Manifold.eq_mgradient_iff.2 fun v ↦ by
     rw [SmoothAlmostComplexStructure.inner_apply_left_of_inner_eq hJ, hX]
+
+omit [FiniteDimensional ℝ E] in
+/-- If at the point `x` the metric is `c σ(·, J ·)` for a real number `c`, then `J x` preserves
+it: `⟪J x u, J x v⟫ = ⟪u, v⟫`. -/
+theorem inner_apply_apply_of_inner_eq_mul {x : M} {c : ℝ}
+    (hJ : ∀ u v : TangentSpace I x, ⟪u, v⟫ = c * σ.eval₂ x u (J x v)) (u v : TangentSpace I x) :
+    ⟪J x u, J x v⟫ = ⟪u, v⟫ := by
+  rw [hJ, J.apply_apply, SmoothBundleForm.eval₂_neg_right, ← SmoothBundleForm.eval₂_swap, ← hJ,
+    real_inner_comm]
+
+omit [FiniteDimensional ℝ E] in
+/-- If at the point `x` the metric is `c σ(·, J ·)` for a real number `c`, then `J x` preserves
+its norm. -/
+theorem norm_apply_of_inner_eq_mul {x : M} {c : ℝ}
+    (hJ : ∀ u v : TangentSpace I x, ⟪u, v⟫ = c * σ.eval₂ x u (J x v)) (v : TangentSpace I x) :
+    ‖J x v‖ = ‖v‖ := by
+  rw [norm_eq_sqrt_real_inner, norm_eq_sqrt_real_inner, inner_apply_apply_of_inner_eq_mul hJ]
 
 end SmoothAlmostComplexStructure
 

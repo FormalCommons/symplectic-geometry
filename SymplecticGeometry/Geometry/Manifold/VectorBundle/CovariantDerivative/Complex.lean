@@ -30,6 +30,8 @@ same rule for a real Cauchy–Riemann operator, where the term `dg_x ⊗ σ x` i
 
 ## Main results
 
+* `MDifferentiableAt.complex_smul_section`: the product of a complex function and a section,
+  both differentiable at a point, is differentiable there.
 * `IsCovariantDerivativeOn.leibniz_complex`: the Leibniz rule of a complex linear covariant
   derivative for complex functions.
 * `IsCovariantDerivativeOn.exp_mul_I_smul`: for a real function `θ`, the covariant derivative of
@@ -57,6 +59,24 @@ variable {E H M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [Topological
   [∀ x, IsScalarTower ℝ ℂ (V x)] [∀ x, ContinuousSMul ℂ (V x)] [VectorBundle ℝ F V]
   [VectorBundle ℂ F V]
   {cov : (Π x : M, V x) → Π x : M, TangentSpace I x →L[ℝ] V x} {u : Set M}
+
+omit [∀ x, IsTopologicalAddGroup (V x)] [∀ x, ContinuousSMul ℝ (V x)]
+  [∀ x, ContinuousSMul ℂ (V x)] in
+/-- For a complex function `g` and a section `σ` of a complex vector bundle, both differentiable
+at `x`, the section `y ↦ g y • σ y` is differentiable at `x`. -/
+theorem _root_.MDifferentiableAt.complex_smul_section {σ : Π x : M, V x} {g : M → ℂ} {x : M}
+    (hσ : MDifferentiableAt I (I.prod 𝓘(ℝ, F)) (fun y ↦ TotalSpace.mk' F y (σ y)) x)
+    (hg : MDifferentiableAt I 𝓘(ℝ, ℂ) g x) :
+    MDifferentiableAt I (I.prod 𝓘(ℝ, F)) (fun y ↦ TotalSpace.mk' F y (g y • σ y)) x := by
+  -- `g • σ = re g • σ + im g • (i • σ)`, a combination with real coefficients.
+  have hsplit (y : M) : g y • σ y = (g y).re • σ y + (g y).im • (Complex.I • σ y) := by
+    conv_lhs => rw [← Complex.re_add_im (g y)]
+    rw [add_smul, mul_smul, ← Complex.coe_algebraMap, algebraMap_smul, algebraMap_smul]
+  simp_rw [hsplit]
+  exact mdifferentiableAt_fun_add_section
+    ((Complex.reCLM.differentiableAt.comp_mdifferentiableAt hg).fun_smul_section hσ)
+    ((Complex.imCLM.differentiableAt.comp_mdifferentiableAt hg).fun_smul_section
+      (hσ.const_smul_section Complex.I))
 
 /-- **Leibniz rule for complex functions.** For a real covariant derivative `cov` over `u` on a
 complex vector bundle that is complex linear, a complex function `g` and a section `σ`, both
