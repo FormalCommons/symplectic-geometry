@@ -499,10 +499,7 @@ theorem isSymplecticBallEmbedding_chart_symm_smul
       Units.val_mk0, add_zero, norm_smul, Real.norm_eq_abs, abs_of_pos hc]
     exact (mul_le_mul_of_nonneg_left (mem_closedBall_zero_iff.1 hz) hc.le).trans_lt hδ
   rw [← hsymm]
-  refine (isSymplecticBallEmbedding_def _ _ _).2 ⟨⟨χ.target, χ.open_target, hball,
-    χ.symm.contMDiffOn⟩,
-    χ.toPartialEquiv.symm.injOn.mono hball, fun z hz ↦ ?_⟩
-  exact SmoothTwoForm.mpullback_symm_apply_eq_constSmooth hχ (hball (ball_subset_closedBall hz))
+  exact χ.isSymplecticBallEmbedding_symm hχ hball
 
 /-- At a point `y` whose image `z` under the chart `D.chart k x` lies in the ball of radius
 `ρ₀ * √k`, the quadratic form `2π k σ(v, J v)` of a tangent vector `v` at `y` differs from
