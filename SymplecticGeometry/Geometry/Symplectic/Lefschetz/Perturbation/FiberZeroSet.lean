@@ -11,6 +11,7 @@ public import SymplecticGeometry.Geometry.Symplectic.Lefschetz.Perturbation.Penc
 public import SymplecticGeometry.Geometry.Symplectic.Lefschetz.Transversality.Derivative.CriticalPoints
 public import SymplecticGeometry.Analysis.Normed.Operator.ComplexLinearPart
 public import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.Metric
+import SymplecticGeometry.Analysis.Normed.Group.Prod
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.CauchyRiemann.OneZeroPart
 import TauCeti.Geometry.Manifold.LocalDiffeomorph.OpenSubset
 
@@ -25,15 +26,15 @@ set `B`, and consider its pencil map on the complement of `B`. This file shows:
 * `SymplecticGeometry.RescaledUnitaryCharts.contMDiff_smul_sub_smul_of_contDiffAt_reading`: if
   the readings of `s⁰` and `s¹` in rescaled unitary charts are `C^n` at the centre of each chart,
   then `β • s⁰ - α • s¹` is `C^n` as a map into the total space of the bundle;
-* `SymplecticGeometry.norm_zeroOnePart_powerConnection_smul_sub_smul_lt_of_isRegularValue`: over
-  a regular value `[α : β]`, at each zero of `β • s⁰ - α • s¹` the `(0,1)`-part of its covariant
-  derivative is smaller than its `(1,0)`-part, given the inequality `‖∂̄f‖ < ‖∂f‖` for the pencil
-  quotient (or that of the swapped pair) at the regular points off `B`, and holomorphic first
-  derivatives with injective `(1,0)`-part of the pair at the points of `B`
-  (`SymplecticGeometry.norm_zeroOnePart_powerConnection_smul_sub_smul_lt_of_injective`);
-* `RescaledUnitaryCharts.norm_complexAntilinearPart_smul_sub_smul_lt_of_isRegularValue`:
-  the same inequality in the form that the zero-set criterion takes, for the metric of a
-  compatible pair.
+* `norm_zeroOnePart_powerConnection_smul_sub_smul_lt_norm_oneZeroPart_of_isRegularValue`:
+  over a regular value `[α : β]`, at each zero of `β • s⁰ - α • s¹` the `(0,1)`-part of its
+  covariant derivative is smaller than its `(1,0)`-part, given the inequality `‖∂̄f‖ < ‖∂f‖` for
+  the pencil quotient (or that of the swapped pair) at the regular points off `B`, and
+  holomorphic first derivatives with injective `(1,0)`-part of the pair at the points of `B`
+  (`norm_zeroOnePart_powerConnection_smul_sub_smul_lt_norm_oneZeroPart_of_injective`);
+* `norm_complexAntilinearPart_smul_sub_smul_lt_norm_complexLinearPart_of_isRegularValue`, in
+  `RescaledUnitaryCharts`: the same inequality in the form that the zero-set criterion takes,
+  for the metric of a compatible pair.
 
 Together they put each fibre closure over a regular value of the pencils of
 `SymplecticGeometry.RescaledUnitaryCharts.exists_isLefschetzPencil_pencilMap` in the form of the
@@ -100,7 +101,7 @@ differentiable, the `(0,1)`-parts of their derivatives for `powerConnection α k
 `(1,0)`-part `pairOneZeroPart J α k s x` of the pair is injective. Then for `![a, b] ≠ 0` the
 `(0,1)`-part of the derivative of `b • s⁰ - a • s¹` at `x` has smaller norm than its
 `(1,0)`-part. -/
-theorem norm_zeroOnePart_powerConnection_smul_sub_smul_lt_of_injective {x : M}
+theorem norm_zeroOnePart_powerConnection_smul_sub_smul_lt_norm_oneZeroPart_of_injective {x : M}
     (hd₀ : MDifferentiableAt I (I.prod 𝓘(ℝ, PowerModel k))
       (fun y ↦ TotalSpace.mk' (PowerModel k) y (s y).1) x)
     (hd₁ : MDifferentiableAt I (I.prod 𝓘(ℝ, PowerModel k))
@@ -111,18 +112,9 @@ theorem norm_zeroOnePart_powerConnection_smul_sub_smul_lt_of_injective {x : M}
     (hab : ![a, b] ≠ 0) :
     ‖J.zeroOnePart (powerConnection α k (fun y ↦ b • (s y).1 - a • (s y).2) x)‖ <
       ‖J.oneZeroPart (powerConnection α k (fun y ↦ b • (s y).1 - a • (s y).2) x)‖ := by
-  have hcov := (powerConnection α k).isCovariantDerivativeOnUniv
-  have hD : powerConnection α k (fun y ↦ b • (s y).1 - a • (s y).2) x =
-      b • powerConnection α k (fun y ↦ (s y).1) x +
-        (-a) • powerConnection α k (fun y ↦ (s y).2) x := by
-    -- Write the section as a difference of multiples of the two components, the form
-    -- `hcov.sub` takes.
-    change powerConnection α k (b • (fun y ↦ (s y).1) - a • fun y ↦ (s y).2) x = _
-    rw [hcov.sub (hd₀.const_smul_section b) (hd₁.const_smul_section a),
-      powerConnection_const_smul α k b hd₀, powerConnection_const_smul α k a hd₁, neg_smul,
-      sub_eq_add_neg]
-  rw [hD, J.zeroOnePart_add, J.zeroOnePart_complex_smul, J.zeroOnePart_complex_smul, hz₀,
-    hz₁, J.oneZeroPart_add, J.oneZeroPart_complex_smul, J.oneZeroPart_complex_smul]
+  rw [powerConnection_smul_fst_sub_smul_snd hd₀ hd₁, sub_eq_add_neg, ← neg_smul,
+    J.zeroOnePart_add, J.zeroOnePart_complex_smul, J.zeroOnePart_complex_smul, hz₀, hz₁,
+    J.oneZeroPart_add, J.oneZeroPart_complex_smul, J.oneZeroPart_complex_smul]
   simp only [smul_zero, add_zero]
   refine ContinuousLinearMap.opNorm_zero.trans_lt
     (lt_of_le_of_ne (ContinuousLinearMap.opNorm_nonneg _) fun h0 ↦ ?_)
@@ -152,9 +144,9 @@ theorem norm_zeroOnePart_powerConnection_smul_sub_smul_lt_of_injective {x : M}
       rw [hu, smul_smul, inv_mul_cancel₀ ha, one_smul]
     rw [hpair, hpair, hC, hC, hvw]
 
-/-- **The fibre closures of a pencil are transverse zero sets.** Let `M` have real dimension
-greater than `2`, and let the pair `s = (s⁰, s¹)` of sections of `PowerBundle P k` be
-differentiable, with common zero set the finite set `B`, such that:
+/-- **The `(1,0)`-part dominates at the zeros of a member of the pencil over a regular
+value.** Let `M` have real dimension greater than `2`, and let the pair `s = (s⁰, s¹)` of
+sections of `PowerBundle P k` be differentiable, with common zero set the finite set `B`, such that:
 
 * at each regular point `y` of the pencil map where `s⁰(y) ≠ 0` and `‖s y‖ ≤ 2 ‖s⁰(y)‖`, the
   pencil quotient `f` has `‖∂̄f y‖ < ‖∂f y‖`;
@@ -168,8 +160,8 @@ regular value `[a : b]` of the pencil map on the complement of `B`, at every zer
 `b • s⁰ - a • s¹`, whose zero set is the fibre closure over `[a : b]`
 (`SymplecticGeometry.fiberClosure_pencilMap_mk_eq`), the `(0,1)`-part of the derivative of that
 section for `powerConnection α k` has smaller norm than its `(1,0)`-part. -/
-theorem norm_zeroOnePart_powerConnection_smul_sub_smul_lt_of_isRegularValue [T1Space M]
-    {B : Finset M}
+theorem norm_zeroOnePart_powerConnection_smul_sub_smul_lt_norm_oneZeroPart_of_isRegularValue
+    [T1Space M] {B : Finset M}
     (hB : (B : Set M) = {y | s y = 0})
     (hd : ∀ y, MDifferentiableAt I (I.prod 𝓘(ℝ, PowerModel k))
         (fun y ↦ TotalSpace.mk' (PowerModel k) y (s y).1) y ∧
@@ -192,8 +184,8 @@ theorem norm_zeroOnePart_powerConnection_smul_sub_smul_lt_of_isRegularValue [T1S
       ‖J.oneZeroPart (powerConnection α k (fun y ↦ b • (s y).1 - a • (s y).2) y)‖ := by
   by_cases hyB : y ∈ B
   · obtain ⟨hz₀, hz₁, hinj⟩ := hbase y hyB
-    exact norm_zeroOnePart_powerConnection_smul_sub_smul_lt_of_injective (hd y).1 (hd y).2 hz₀
-      hz₁ hinj hE hab
+    exact norm_zeroOnePart_powerConnection_smul_sub_smul_lt_norm_oneZeroPart_of_injective (hd y).1
+      (hd y).2 hz₀ hz₁ hinj hE hab
   have hs : s y ≠ 0 := fun h ↦ hyB (by rw [← Finset.mem_coe, hB]; exact h)
   -- `y` lies on the fibre over `[a : b]`, so it is a regular point of the pencil map.
   have hregy : IsRegularPoint I 𝓘(ℝ, Fin 1 → ℂ) (pencilMap k s) y := by
@@ -202,19 +194,12 @@ theorem norm_zeroOnePart_powerConnection_smul_sub_smul_lt_of_isRegularValue [T1S
     exact ((isLocalDiffeomorph_subtype_val (n := ∞) y').isRegularPoint_comp_iff
       (by simp)).1 h
   by_cases h2 : 2 * ‖(s y).1‖ < ‖s y‖
-  · have hne : (s y).2 ≠ 0 := by
-      intro h0
-      have h1 : ‖s y‖ = ‖(s y).1‖ := by
-        rw [Prod.norm_def, h0, norm_zero, max_eq_left (norm_nonneg _)]
-      have := norm_nonneg (s y).1
-      linarith
+  · have hne : (s y).2 ≠ 0 :=
+      Prod.snd_ne_zero_of_norm_fst_lt (by linarith [norm_nonneg (s y).1])
     exact norm_zeroOnePart_powerConnection_smul_sub_smul_lt_norm_oneZeroPart_of_swap (hd y).1
       (hd y).2 hne hab hy (hlt₂ y h2 hregy)
   · have hle : ‖s y‖ ≤ 2 * ‖(s y).1‖ := not_lt.1 h2
-    have hne : (s y).1 ≠ 0 := by
-      intro h0
-      rw [h0, norm_zero, mul_zero] at hle
-      exact hs (norm_le_zero_iff.1 hle)
+    have hne : (s y).1 ≠ 0 := Prod.fst_ne_zero_of_norm_le_mul_norm_fst hs hle
     exact norm_zeroOnePart_powerConnection_smul_sub_smul_lt_norm_oneZeroPart (hd y).1 (hd y).2
       hne hab hy (hlt₁ y hne hle hregy)
 
@@ -251,15 +236,15 @@ theorem contMDiff_smul_sub_smul_of_contDiffAt_reading (hρ₀ : 0 < ρ₀) {n : 
   exact ((hs x).1.const_smul b).sub ((hs x).2.const_smul a)
 
 /-- **The zero-set criterion's inequality for the fibres of a pencil.** In the setting of
-`SymplecticGeometry.norm_zeroOnePart_powerConnection_smul_sub_smul_lt_of_isRegularValue`, let
-the readings of both components of the pair at every point be smooth at the centre of the chart,
+`norm_zeroOnePart_powerConnection_smul_sub_smul_lt_norm_oneZeroPart_of_isRegularValue`,
+let the readings of both components of the pair at every point be smooth at the centre of the chart,
 and let the metric be `g(v, w) = σ(v, J w)` for a compatible pair `(σ, J)`. Then for every regular
 value `[a : b]` of the pencil map on the complement of `B`, at every zero of `b • s⁰ - a • s¹`,
 the complex-antilinear part of the derivative of that section for `powerConnection α k` has
 smaller operator norm than its complex-linear part, for the metric
 `TauCeti.SmoothTwoForm.Compatible.riemannianBundle` of `(σ, J)`. This is the hypothesis of the
 zero-set criterion `SymplecticGeometry.dualClass_zeroSet_eq_complexEulerClass_of_norm_dbar_lt`. -/
-theorem norm_complexAntilinearPart_smul_sub_smul_lt_of_isRegularValue
+theorem norm_complexAntilinearPart_smul_sub_smul_lt_norm_complexLinearPart_of_isRegularValue
     [T1Space M] [FiniteDimensional ℝ E] [∀ x, Nonempty (P x)]
     [RiemannianBundle (fun x : M ↦ TangentSpace I x)] (hρ₀ : 0 < ρ₀) {k : ℕ} (hk : k₀ ≤ k)
     (hk0 : k ≠ 0) (hc : σ.Compatible J)
@@ -294,8 +279,8 @@ theorem norm_complexAntilinearPart_smul_sub_smul_lt_of_isRegularValue
         (fun y ↦ TotalSpace.mk' (PowerModel k) y (s y).2) y := fun y ↦
     ⟨(D.contMDiffAt_of_contDiffAt_reading hρ₀ hk hk0 (hs y).1).mdifferentiableAt (by simp),
       (D.contMDiffAt_of_contDiffAt_reading hρ₀ hk hk0 (hs y).2).mdifferentiableAt (by simp)⟩
-  have hlt := norm_zeroOnePart_powerConnection_smul_sub_smul_lt_of_isRegularValue hB hd hlt₁ hlt₂
-    hbase hE hab hreg y hy
+  have hlt := norm_zeroOnePart_powerConnection_smul_sub_smul_lt_norm_oneZeroPart_of_isRegularValue
+    hB hd hlt₁ hlt₂ hbase hE hab hreg y hy
   -- The metric of the hypotheses is that of the compatible pair.
   obtain rfl := hc.eq_riemannianBundle hg
   let := hc.riemannianBundle
