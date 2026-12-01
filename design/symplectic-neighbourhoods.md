@@ -279,8 +279,7 @@ and two rows of its milestone table.
 The local quotients of a closed two-form of constant rank. Namespace
 `TauCeti.SmoothForm`, beside Tau Ceti's `characteristicFoliation`, since
 dot notation on `σ` finds it. For `σ : SmoothForm I M ℝ 2` with
-`[BoundarylessManifold I M]` (`[I.Boundaryless]` for the descent and the
-charts, as Tau Ceti's descent theorem and
+`[I.Boundaryless]` (as Tau Ceti's descent theorem and
 `ContMDiff.isSubmersionOfComplement_of_surjective_mfderiv` ask), and a manifold `B` over a model `IB`, which is an
 explicit argument, `IsCharacteristicSubmersion IB σ p`, since `p` does not
 determine it:
