@@ -372,7 +372,8 @@ theorem injective_mfderiv_completionEnd_mk {T : ℝ} (hT : -h.collarWidth < T)
 /-- For `T > -ε`, the slice `x ↦ (T, x)` of the end is injective. -/
 theorem injective_completionEnd_mk {T : ℝ} (hT : -h.collarWidth < T) :
     Injective fun x : (𝓡∂ (n + 1)).boundary W ↦ h.completionEnd (T, x) := fun x y hxy ↦
-  congrArg Prod.snd (h.injOn_completionEnd ⟨hT, mem_univ x⟩ ⟨hT, mem_univ y⟩ hxy)
+  congrArg Prod.snd
+    (h.injOn_completionEnd ⟨mem_Ioi.2 hT, mem_univ x⟩ ⟨mem_Ioi.2 hT, mem_univ y⟩ hxy)
 
 /-- The completion is the union of `W` and of the open end `(0, ∞) × ∂W`. -/
 theorem range_toCompletion_union :
