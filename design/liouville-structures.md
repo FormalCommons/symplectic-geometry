@@ -452,14 +452,13 @@ and a field `Y` with `hY : IsOutwardPointingField Y`:
 - `exists_eq_of_isOutwardPointing_of_subset`: the same with `range c` inside
   a given open `U ⊇ ∂W`.
 
-This is a smooth collar theorem for manifolds with an outward field; such a
-field exists on a σ-compact manifold (Tau Ceti's `exists_isOutwardPointingField`),
-so with it this gives smooth collars of compact boundaries, which Tau Ceti lacks.
-The same file states that corollary, for every Hausdorff `W` with compact
-boundary: `exists_range_subset` (a smooth collar with `range c` inside a given
+This is a smooth collar theorem for manifolds with an outward field. Tau
+Ceti's `nonempty_smoothCollar` collars the boundary of a σ-compact manifold.
+The same file states smooth collars of compact boundaries for every Hausdorff
+`W`: `exists_range_subset` (a smooth collar with `range c` inside a given
 open `U ⊇ ∂W`) and the instance `instNonempty : Nonempty (SmoothCollar n ∞ W)`.
-It collars a σ-compact open `V ⊇ ∂W` inside `U`, from
-`Topology/Compactness/SigmaCompact.lean`, which it imports, and carries the
+It collars, by `nonempty_smoothCollar`, a σ-compact open `V ⊇ ∂W` inside `U`,
+from `Topology/Compactness/SigmaCompact.lean`, which it imports, and carries the
 collar to `W` through `Boundary/Collar/Opens.lean`.
 
 Expected size: 400 lines.
@@ -707,7 +706,7 @@ Expected size: 300 lines.
 - Tau Ceti, manifolds with boundary: `boundaryChartedSpace`,
   `isManifold_boundary`, `isSmoothEmbedding_subtypeVal_boundary`,
   `IsOutwardPointing` with `isOutwardPointing_iff_tangentCoordChange`,
-  `IsOutwardPointingField`, `exists_isOutwardPointingField`,
+  `IsOutwardPointingField`,
   `exists_isProductCollarChart_of_mem_boundary`,
   `IsProductCollarChart.diffeomorphProd`, `SmoothCollar` with
   `diffeomorphOpensRange`, `EuclideanHalfSpace.normalIioOpens`,

@@ -58,13 +58,9 @@ derivative on $TM$. In the statements,
   `Geometry/Manifold/VectorBundle/CovariantDerivative/`):
   `CovariantDerivative.hom` with `hom_apply` and `hom_hom_apply`
   (`Hom.lean`), the trivial connection `CovariantDerivative.trivial` with
-  `trivial_apply` (`Trivial.lean`), torsion (`Torsion.lean`, on Mathlib's
-  `CovariantDerivative.torsion`), and
-  `CovariantDerivative.IsMetricCompatible.inner_hom_eq_neg`
-  (`Metric/Hom.lean`): a metric connection keeps a differentiable field of
-  skew-adjoint endomorphisms skew-adjoint after differentiation. That is
-  the second identity of the first milestone, once $J$ is known to be
-  skew-adjoint for $g_J$.
+  `trivial_apply` (`Trivial.lean`), and torsion (`Torsion.lean`, on
+  Mathlib's `CovariantDerivative.torsion`). The second identity of the
+  first milestone comes from Tau Ceti's `Kahler/Connection.lean` (below).
 - **Exterior derivative through a connection.** Tau Ceti's
   `ExteriorDerivative.lean` treats one-forms
   (`CovariantDerivative.mextDeriv_ofSubsingleton`, its torsion-free case
@@ -144,7 +140,7 @@ derivative on $TM$. In the statements,
      and `⟪·, ·⟫` is the inner product of that instance, which is $g_J$. The
      `IsContMDiffRiemannianBundle` instance is
      `Compatible.isContMDiffRiemannianBundle`. The proof is the first layer,
-     with `hJ` supplied by `Compatible.inner_riemannianBundle`.
+     with `hJ` supplied by `Compatible.inner_eq_eval₂`.
 
    No definition bundles the connection of $g_J$: the milestones are the
    only statements that name it, and a definition would be a wrapper around

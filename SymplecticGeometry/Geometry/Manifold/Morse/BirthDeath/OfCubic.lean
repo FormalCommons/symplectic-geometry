@@ -9,6 +9,7 @@ public import SymplecticGeometry.Geometry.Manifold.Morse.BirthDeath.Basic
 import SymplecticGeometry.Analysis.Calculus.Morse.BirthDeathNormalForm
 import SymplecticGeometry.Geometry.Manifold.Morse.BirthDeath.Derivatives
 import TauCeti.Geometry.Manifold.MFDeriv.ModelChart
+import TauCeti.Geometry.Manifold.ExtChartAt.Image
 
 /-!
 # Birth–death charts from a degenerate Hessian with a nonzero cubic term
@@ -85,8 +86,7 @@ theorem nonempty_birthDeathChart_of_ker_eq_span_singleton
   set F : E → ℝ := f ∘ (extChartAt 𝓘(ℝ, E) x).symm with hFdef
   set u : E := extChartAt 𝓘(ℝ, E) x x
   set U := (extChartAt 𝓘(ℝ, E) x).target ∩ (extChartAt 𝓘(ℝ, E) x).symm ⁻¹' s
-  have hU : IsOpen U := (continuousOn_extChartAt_symm x).isOpen_inter_preimage
-    (isOpen_extChartAt_target x) hsopen
+  have hU : IsOpen U := isOpen_extChartAt_target_inter_preimage hsopen x
   have huU : u ∈ U := ⟨mem_extChartAt_target x, by
     rw [mem_preimage, extChartAt_to_inv]
     exact hxs⟩
