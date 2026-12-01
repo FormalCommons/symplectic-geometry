@@ -103,19 +103,14 @@ theorem pullback (h : IsLefschetzFibration σ J π) (φ : X ≃ₘ⟮I, I'⟯ Y)
     obtain ⟨ψ, i, hψ⟩ := h.exists_model (φ p) hp
     exact ⟨_, i, hψ.pullback φ⟩
   · have hx' := (φ.isRegularPoint_comp_iff (by simp)).1 hx
-    have hφx := φ.mdifferentiable (by simp) x
-    rw [mfderiv_comp x ((h.contMDiff (φ x)).mdifferentiableAt (by simp)) hφx,
-      ContinuousLinearMap.toLinearMap_comp, LinearMap.ker_comp]
-    -- The derivative of `φ` at `x`, as a linear equivalence of tangent spaces.
-    let e := (φ.mfderivToContinuousLinearEquiv (by simp) x).toLinearEquiv
-    have he (v : TangentSpace I x) : e v = mfderiv I I' φ x v :=
-      φ.mfderivToContinuousLinearEquiv_apply (by simp) x v
-    rw [show (mfderiv I I' φ x : TangentSpace I x →ₗ[ℝ] TangentSpace I' (φ x)) = e.toLinearMap
-      from LinearMap.ext fun v ↦ (he v).symm,
-      LinearMap.BilinForm.nondegenerate_restrict_comap_iff e fun u v ↦ ?_]
+    rw [mfderiv_comp x ((h.contMDiff (φ x)).mdifferentiableAt (by simp))
+        (φ.mdifferentiable (by simp) x), ContinuousLinearMap.toLinearMap_comp, LinearMap.ker_comp,
+      ← φ.mfderivToContinuousLinearEquiv_toLinearMap (by simp) x,
+      LinearMap.BilinForm.nondegenerate_restrict_comap_iff _ fun u v ↦ ?_]
     · exact h.isNondegenerate_ker (φ x) hx'
-    · rw [SmoothForm.bilinFormAt_apply, SmoothForm.bilinFormAt_apply, SmoothForm.eval₂_mpullback,
-        he, he]
+    · rw [SmoothForm.bilinFormAt_apply, SmoothForm.bilinFormAt_apply, SmoothForm.eval₂_mpullback]
+      simp only [ContinuousLinearEquiv.coe_toLinearEquiv,
+        Diffeomorph.mfderivToContinuousLinearEquiv_apply]
 
 end IsLefschetzFibration
 
