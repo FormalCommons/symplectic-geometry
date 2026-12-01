@@ -13,6 +13,7 @@ public import TauCeti.Geometry.Symplectic.Manifold.Orientation
 public import SymplecticGeometry.Geometry.Symplectic.Fibration.Basic
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Smooth
 import SymplecticGeometry.Geometry.Manifold.FiberBundle.MapFiber
+import SymplecticGeometry.Geometry.Manifold.FiberBundle.TwoForm
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.Atlas
 import SymplecticGeometry.Geometry.Symplectic.Orientation
 import SymplecticGeometry.Geometry.Symplectic.Fibration.ClosedExtension
