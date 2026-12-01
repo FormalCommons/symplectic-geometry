@@ -103,6 +103,7 @@ variable {E H M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
   [RiemannianBundle (fun x : M ↦ TangentSpace I x)]
   {k : ℕ} {s : Π y, PowerBundle P k y × PowerBundle P k y} {a b : ℂ}
 
+omit [∀ x, Nonempty (P x)] in
 /-- **Members of the pencil at a holomorphic base point.** Let `M` have real dimension greater
 than `2`, and let `x` be a point where both components of the pair `s = (s⁰, s¹)` are
 differentiable, the `(0,1)`-parts of their derivatives for `powerConnection α k` vanish, and the
@@ -152,6 +153,7 @@ theorem norm_zeroOnePart_powerConnection_smul_sub_smul_lt_norm_oneZeroPart_of_in
       rw [hu, smul_smul, inv_mul_cancel₀ ha, one_smul]
     rw [hpair, hpair, hC, hC, hvw]
 
+omit [∀ x, Nonempty (P x)] in
 /-- **The `(1,0)`-part dominates at the zeros of a member of the pencil over a regular
 value.** Let `M` have real dimension greater than `2`, and let the pair `s = (s⁰, s¹)` of
 sections of `PowerBundle P k` be differentiable, with common zero set the finite set `B`, such that:

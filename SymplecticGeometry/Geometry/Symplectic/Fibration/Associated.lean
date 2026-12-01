@@ -957,7 +957,7 @@ theorem IsCircleConnectionForm.associatedForm_trivAt_symm_apply
     (hσG : ∀ g : Circle, SmoothForm.mpullback (fun v : F ↦ g • v)
       (ContMDiffSMul.contMDiff_const_smul (I := 𝓡 1) g) σ = σ)
     {α : SmoothForm (IB.prod (𝓡 1)) (ManifoldTotalSpace Circle P) ℝ 1}
-    (hα : IsCircleConnectionForm α) [∀ b, Nonempty (P b)] {b : B} {y : B × F}
+    (hα : IsCircleConnectionForm α) {b : B} {y : B × F}
     (hy : y.1 ∈ (trivializationAt Circle P b).baseSet)
     (v₁ v₂ : TangentSpace IB y.1 × TangentSpace IF y.2) :
     (associatedForm σ hμ hσG (isConnectionForm_mapCoeff_iff.2 hα)).val
@@ -979,6 +979,7 @@ theorem IsCircleConnectionForm.associatedForm_trivAt_symm_apply
                 ![mfderiv IB (IB.prod (𝓡 1)) (preferredSection Circle P b) y.1 v₂.1] •
               fundamentalVectorField (I := 𝓡 1) (G := Circle) IF circleLieGenerator y.2] +
         μ y.2 circleLieGenerator * hα.curvature.val y.1 ![v₁.1, v₂.1] := by
+  have := nonempty_fiber_of_nonempty Circle P
   have hs :=
     mdifferentiableAt_preferredSection_of_mem_baseSet (IB := IB) (IG := 𝓡 1) (n := ∞) (by simp) hy
   rw [SymplecticGeometry.associatedForm_trivAt_symm_apply hμ hσG _ hy, hα.weinsteinForm_apply hμ]
@@ -1022,7 +1023,7 @@ theorem IsCircleConnectionForm.associatedForm_apply_mfderiv_symm
     (hσG : ∀ g : Circle, SmoothForm.mpullback (fun v : F ↦ g • v)
       (ContMDiffSMul.contMDiff_const_smul (I := 𝓡 1) g) σ = σ)
     {α : SmoothForm (IB.prod (𝓡 1)) (ManifoldTotalSpace Circle P) ℝ 1}
-    (hα : IsCircleConnectionForm α) [∀ b, Nonempty (P b)] {b : B}
+    (hα : IsCircleConnectionForm α) {b : B}
     {x : ManifoldTotalSpace F (AssociatedBundle Circle P F)}
     (hx : x ∈ ((ManifoldTotalSpace.mapFiberAtlas F (AssociatedBundle Circle P F)).trivAt b).source)
     (v₁ v₂ : TangentSpace IB (((ManifoldTotalSpace.mapFiberAtlas F
