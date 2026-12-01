@@ -7,6 +7,7 @@ module
 
 public import SymplecticGeometry.Topology.VectorBundle.FiniteTrivializingCover
 public import TauCeti.Topology.VectorBundle.Determinant
+import TauCeti.Topology.FiberBundle.Pullback
 import TauCeti.Topology.VectorBundle.Trivialization
 import all TauCeti.Topology.VectorBundle.Determinant
 
@@ -213,15 +214,12 @@ theorem snd_trivializationAt_pullbackEquiv {a y : B'}
     (trivializationAt 𝕜 (DetBundle 𝕜 F ((f : B' → B) *ᵖ E)) a
         ⟨y, pullbackEquiv (f : B' → B) y v⟩).2 =
       (trivializationAt 𝕜 ((f : B' → B) *ᵖ (DetBundle 𝕜 F E)) a ⟨y, v⟩).2 := by
-  have ht : trivializationAt 𝕜 ((f : B' → B) *ᵖ (DetBundle 𝕜 F E)) a =
-      (trivializationAt 𝕜 (DetBundle 𝕜 F E) (f a)).pullback f :=
-    FiberBundle.pullback_trivializationAt' f a
-  rw [ht, Trivialization.pullback_baseSet, mem_preimage, trivializationAt_eq,
-    trivialization_baseSet] at hy
+  simp only [FiberBundle.pullback_trivializationAt', Trivialization.pullback_baseSet,
+    mem_preimage, trivializationAt_eq, trivialization_baseSet] at hy
   have hy' : y ∈ (trivializationAt F ((f : B' → B) *ᵖ E) a).baseSet := by
     simpa only [FiberBundle.pullback_trivializationAt', Trivialization.pullback_baseSet,
       mem_preimage] using hy
-  rw [ht, Trivialization.pullback_apply, trivializationAt_eq, trivializationAt_eq,
+  rw [Pullback.trivializationAt_snd, trivializationAt_eq, trivializationAt_eq,
     trivialization_apply_mk _ hy']
   -- `Pullback.lift f ⟨y, v⟩` is `⟨f y, v⟩` (`Pullback.lift_mk`), but `v` lies in the fibre of the
   -- type alias `f *ᵖ det E`, so rewriting by it does not typecheck; `exact` sees through the alias.

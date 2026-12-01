@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import Mathlib.Topology.FiberBundle.Constructions
+import TauCeti.Topology.FiberBundle.Pullback
 
 /-!
 # The preferred local section of a principal bundle
@@ -94,10 +95,11 @@ theorem localSection_pullback {B' K : Type*} [TopologicalSpace B'] [FunLike K B'
     (localSection G ((f : B' → B) *ᵖ P) b y : P (f y)) = localSection G P (f b) (f y) := by
   have h := congrArg Prod.snd
     (trivializationAt_localSection (G := G) (P := (f : B' → B) *ᵖ P) (b := b) hy)
-  -- The preferred trivialization of the pull-back is the pull-back of that of `P` at `f b`.
-  rw [show trivializationAt G ((f : B' → B) *ᵖ P) b = (trivializationAt G P (f b)).pullback f
-    from rfl, Trivialization.pullback_apply] at h
-  -- `Pullback.lift f` sends `⟨y, p⟩` to `⟨f y, p⟩` by definition.
+  -- The fibre coordinate in the pull-back's preferred chart is the one in `P`'s chart at `f b`,
+  -- taken at the lift of the point.
+  rw [Pullback.trivializationAt_snd] at h
+  -- `Pullback.lift f` sends `⟨y, p⟩` to `⟨f y, p⟩` by definition. `Pullback.lift_mk` does not
+  -- match here, since the fibre is written `(f *ᵖ P) y` rather than `P (f y)`.
   have h' : (trivializationAt G P (f b) ⟨f y, (localSection G ((f : B' → B) *ᵖ P) b y :
       P (f y))⟩).2 = 1 := h
   rw [localSection_def G P, ← h']
