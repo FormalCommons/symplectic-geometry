@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Manifold.Complex.Blowup.AlmostComplex
+import SymplecticGeometry.Geometry.Manifold.Complex.Blowup.Section
 import TauCeti.Geometry.Manifold.LocalDiffeomorph.Constructions
 
 /-!
@@ -22,8 +23,8 @@ formula for the blowup, which there follows by naturality.
 * `SymplecticGeometry.Blowup.subsingleton_exceptionalDivisor`: the exceptional divisor has at
   most one point.
 * `SymplecticGeometry.Blowup.bijective_blowdown`: the blowdown is bijective. Off the divisor it is
-  injective (`injOn_blowdown`), the divisor is the fibre over `p₀`, and `M ∖ {p₀}` is the image
-  of `inl`.
+  injective (`injOn_blowdown`), the divisor is the fibre over `p₀`, and the blowdown is onto
+  (`surjective_blowdown`).
 * `SymplecticGeometry.Blowup.isLocalDiffeomorph_blowdown_real`: the blowdown is a local
   diffeomorphism. Off the divisor this is `isLocalDiffeomorphAt_blowdown_real`. On the range of
   `inr`, `c ∘ π` agrees near each point with the model blowdown after `lift c`, a composition of
@@ -69,15 +70,12 @@ theorem subsingleton_exceptionalDivisor : (exceptionalDivisor c).Subsingleton :=
 
 /-- For `n = 0` the blowdown `Blowup c → M` is bijective. -/
 theorem bijective_blowdown : Bijective (blowdown c) := by
-  refine ⟨fun z w h => ?_, fun x => ?_⟩
-  · by_cases hz : z ∈ exceptionalDivisor c
-    · exact subsingleton_exceptionalDivisor c hz
-        ((blowdown_eq_center_iff c).1 (h ▸ (blowdown_eq_center_iff c).2 hz))
-    · exact injOn_blowdown c hz (fun hw => hz ((blowdown_eq_center_iff c).1
-        (h.trans ((blowdown_eq_center_iff c).2 hw)))) h
-  · by_cases hx : x = p₀
-    · exact ⟨ofDirection c (Classical.arbitrary _), hx ▸ blowdown_ofDirection c _⟩
-    · exact ⟨inl (gluingHomeomorph c) ⟨x, (mem_puncturedOpens c).2 hx⟩, blowdown_inl c _⟩
+  refine ⟨fun z w h => ?_, surjective_blowdown c⟩
+  by_cases hz : z ∈ exceptionalDivisor c
+  · exact subsingleton_exceptionalDivisor c hz
+      ((blowdown_eq_center_iff c).1 (h ▸ (blowdown_eq_center_iff c).2 hz))
+  · exact injOn_blowdown c hz (fun hw => hz ((blowdown_eq_center_iff c).1
+      (h.trans ((blowdown_eq_center_iff c).2 hw)))) h
 
 variable [IsManifold 𝓘(ℝ, Fin 1 → ℂ) ∞ M]
   [hc : Fact (c.toOpenPartialHomeomorph ∈ IsManifold.maximalAtlas 𝓘(ℝ, Fin 1 → ℂ) ∞ M)]
