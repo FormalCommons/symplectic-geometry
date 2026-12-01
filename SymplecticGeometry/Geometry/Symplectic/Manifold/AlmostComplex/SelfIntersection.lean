@@ -460,9 +460,7 @@ theorem normalOrientation_eq_orientation_normalComplexStructure {P : Type*}
     AlmostComplexStructure.orientation_eq_reindex, Orientation.shortExact_reindex_finCongr_right,
     shortExact_orientationAt_normalSpace hk f J hJ (hoN c), hoX,
     AlmostComplexStructure.orientation_eq_reindex _ (k := k + finrank ℝ P),
-    ← Orientation.reindex_trans]
-  -- Both sides reindex the orientation of `J` at `f c` along casts between the same index types.
-  exact congrArg (Orientation.reindex ℝ _ · _) (Equiv.ext fun _ ↦ rfl)
+    Orientation.reindex_finCongr_reindex_finCongr]
 
 end Orientation
 
