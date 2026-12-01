@@ -584,10 +584,7 @@ theorem surjective_mfderiv_coprod_toSpanSingleton_hadamardQuotient [FiniteDimens
     intro v
     obtain ⟨w, hw⟩ := surjective_mfderiv_tubePolarMap hk hαQ hcurv hτ hΨ hs h0 hr v
     refine ⟨(w, 0), ?_⟩
-    have hg : ⇑(tubePolarMap Ψ hs h0) = (fun p ↦ Ψ (discBundlePolar Q k p)) ∘ Subtype.val :=
-      funext tubePolarMap_apply
-    rw [← hw, ContinuousLinearMap.coprod_apply, map_zero, add_zero, hg,
-      TauCeti.Manifold.mfderiv_comp_subtype_val_apply]
+    rw [← hw, ContinuousLinearMap.coprod_apply, map_zero, add_zero, mfderiv_tubePolarMap_apply]
 
 end PowerBundle
 
