@@ -36,6 +36,8 @@ pencil quotients at `(D.chart k x).symm z`, for any almost complex structure.
   and `∂` of the two pencil quotients agree at `(D.chart k x).symm z`. Applied to the swapped
   pairs `fun y ↦ (s y).swap` and `fun y ↦ (s' y).swap`, they give the same for the quotients of
   the swapped pairs, where the second components do not vanish.
+* `SymplecticGeometry.RescaledUnitaryCharts.contDiffAt_reading_criticalPointCorrection`: the
+  readings of the correction at a critical point are `C^m` at the centre of every chart.
 * `SymplecticGeometry.RescaledUnitaryCharts.contDiffAt_reading_basePointCorrection_of_mem_ball`
   and
   `SymplecticGeometry.RescaledUnitaryCharts.contDiffAt_reading_criticalPointCorrection_of_mem_ball`:
@@ -169,6 +171,25 @@ end BallBoundary
 
 section Corrections
 
+/-- For `k₀ ≤ k` and `0 < r < ρ₀ * √k`, if the readings at `x` of both components of a pair `s`
+are `C^m` on the closed ball of radius `r`, and that of the first does not vanish there, then
+for every shift `c` the reading at every point `y` of the correction of `s` at the critical
+point `x` is `C^m` at the centre. -/
+theorem contDiffAt_reading_criticalPointCorrection [T2Space M] [DecidableEq ι] {m : ℕ∞}
+    {k : ℕ} (hk : k₀ ≤ k) (x : M) {r : ℝ} (hr : 0 < r) (hrk : r < ρ₀ * √k) (c : ℂ)
+    {s : Π y, PowerBundle P k y × PowerBundle P k y}
+    (h₀ : ∀ w ∈ closedBall (0 : StdSpace ι) r,
+      ContDiffAt ℝ m (D.reading k x fun y ↦ (s y).1) w)
+    (h₁ : ∀ w ∈ closedBall (0 : StdSpace ι) r,
+      ContDiffAt ℝ m (D.reading k x fun y ↦ (s y).2) w)
+    (hne : ∀ w ∈ closedBall (0 : StdSpace ι) r, D.reading k x (fun y ↦ (s y).1) w ≠ 0)
+    (y : M) :
+    ContDiffAt ℝ m (D.reading k y (D.criticalPointCorrection k x r c s)) 0 := by
+  rw [criticalPointCorrection_def]
+  refine D.contDiffAt_reading_sectionOfReading_chartCutoff_mul hk x hr hrk (fun w hw ↦ ?_) y
+  exact (((D.contDiffAt_quotientReading (h₀ w hw) (h₁ w hw) (hne w hw)).sub
+    (D.contDiff_quotientModel k x s 0).contDiffAt).sub contDiffAt_const).mul (h₀ w hw)
+
 variable [T2Space M] {m : ℕ∞} {k : ℕ} (hk : k₀ ≤ k) (x : M) {r : ℝ} (hr : 0 < r)
   (hrk : r < ρ₀ * √k) {z : StdSpace ι} (hz : ‖z‖ < ρ₀ * √k)
 
@@ -194,12 +215,9 @@ theorem contDiffAt_reading_criticalPointCorrection_of_mem_ball [DecidableEq ι] 
     (h₁ : ∀ w ∈ closedBall (0 : StdSpace ι) r,
       ContDiffAt ℝ m (D.reading k x fun y ↦ (s y).2) w)
     (hne : ∀ w ∈ closedBall (0 : StdSpace ι) r, D.reading k x (fun y ↦ (s y).1) w ≠ 0) :
-    ContDiffAt ℝ m (D.reading k x (D.criticalPointCorrection k x r c s)) z := by
-  refine D.contDiffAt_reading_of_chart_change hk x (mem_ball_zero_iff.2 hz) ?_
-  rw [criticalPointCorrection_def]
-  refine D.contDiffAt_reading_sectionOfReading_chartCutoff_mul hk x hr hrk (fun w hw ↦ ?_) _
-  exact (((D.contDiffAt_quotientReading (h₀ w hw) (h₁ w hw) (hne w hw)).sub
-    (D.contDiff_quotientModel k x s 0).contDiffAt).sub contDiffAt_const).mul (h₀ w hw)
+    ContDiffAt ℝ m (D.reading k x (D.criticalPointCorrection k x r c s)) z :=
+  D.contDiffAt_reading_of_chart_change hk x (mem_ball_zero_iff.2 hz)
+    (D.contDiffAt_reading_criticalPointCorrection hk x hr hrk c h₀ h₁ hne _)
 
 end Corrections
 
