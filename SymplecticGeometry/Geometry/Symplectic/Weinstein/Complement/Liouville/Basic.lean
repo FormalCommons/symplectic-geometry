@@ -571,7 +571,6 @@ theorem isMIntegralCurveOn_correctedLiouvilleField_radialMap (hk : 0 < k)
     hband (show |radialRadius k ε t| < r₁ by rw [abs_of_pos (hρ ht)]; exact ht.2)
   set G : ManifoldTotalSpace Circle (Fiber ℂ (PowerModel k) (PowerBundle ((f : B → M) *ᵖ P) k) ℂ) ×
       ℝ → M := fun p ↦ Ψ (discBundlePolar ((f : B → M) *ᵖ P) k p)
-  have hg : ⇑(tubePolarMap Ψ hs h0) = G ∘ Subtype.val := funext tubePolarMap_apply
   refine IsMIntegralCurveOn.map_of_mfderiv_eq (f := G) (fun t ht ↦ ?_) (fun t ht ↦ ?_)
     ((isMIntegralCurveOn_sphereLiouvilleField_radialRadius (IB := IB) hk hkε φ).mono
       fun t ht ↦ ht.1)
@@ -582,9 +581,9 @@ theorem isMIntegralCurveOn_correctedLiouvilleField_radialMap (hk : 0 < k)
     (p := ⟨_, hp ht⟩) (hρ ht).ne' (hprim ⟨_, hp ht⟩ (hρ ht) ht.2)
   simp only [tubePolarMap_apply] at hX
   have hmem : G (φ, radialRadius k ε t) ∈ nonzeroOpens hs := by
-    simpa [hg] using tubePolarMap_mem_nonzeroOpens hs h0 (p := ⟨_, hp ht⟩) (hρ ht).ne'
-  rw [VectorField.extendByZeroOfOpens_apply_of_mem (I := I) _ hmem, hX, hg]
-  exact (Manifold.mfderiv_comp_subtype_val_apply (f := G) (x := ⟨_, hp ht⟩) _).symm
+    simpa [G] using tubePolarMap_mem_nonzeroOpens hs h0 (p := ⟨_, hp ht⟩) (hρ ht).ne'
+  rw [VectorField.extendByZeroOfOpens_apply_of_mem (I := I) _ hmem, hX]
+  exact (mfderiv_tubePolarMap_apply ⟨_, hp ht⟩ _).symm
 
 /-- **The collar of the region outside a thin tube follows the radial integral curves.** In the
 setting of `isMIntegralCurveOn_correctedLiouvilleField_radialMap`, over a compact base, with

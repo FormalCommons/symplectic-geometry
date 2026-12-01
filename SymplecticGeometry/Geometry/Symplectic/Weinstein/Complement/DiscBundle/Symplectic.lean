@@ -10,8 +10,12 @@ public import SymplecticGeometry.Geometry.Symplectic.Weinstein.Complement.Liouvi
 import SymplecticGeometry.Geometry.Manifold.ContMDiff.Opens
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Pullback.Smooth
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.Prod
+import SymplecticGeometry.Geometry.Manifold.RegularValue.SublevelInterior
 import SymplecticGeometry.Geometry.Symplectic.Manifold.SymplecticMap
 import SymplecticGeometry.Geometry.Manifold.VectorField.Pullback
+import TauCeti.Geometry.Manifold.Flow.Covering
+import TauCeti.Geometry.Manifold.Flow.Diffeomorph
+import TauCeti.Geometry.Manifold.IntegralCurve.Interval
 import TauCeti.Geometry.Manifold.LocalDiffeomorph.MFDeriv
 import TauCeti.Geometry.Symplectic.Liouville.Collar.Basic
 import TauCeti.Geometry.Symplectic.Liouville.Flow.Basic
@@ -77,6 +81,23 @@ the open band `0 < r < ε`, the same holds for the diffeomorphism
 `discBundleEmbeddingDiffeomorph` of the disc bundle onto the range `V` of `Θ`, with the
 restriction of `σ` to `V` (`PowerBundle.isSymplecticMap_discBundleEmbeddingDiffeomorph`).
 
+Finally, the points of `nonzeroOpens hs` outside `V` are those from which an integral curve of
+`X'` starts that is defined for all times `t ≥ 0`
+(`PowerBundle.notMem_image_discBundleEmbedding_iff`). All is compared in the completion, through
+the inclusion `j` of the charted interior of the truncation, a local diffeomorphism
+(`TauCeti.isLocalDiffeomorph_coe_interior_scalarRegularSublevel`) that carries the restriction of
+the completion field to that field. A point `x` of `nonzeroOpens hs` is in `V` exactly when the
+point `z = j (Ψ'⁻¹ x)` is `ψ_u (0, e φ)` for some `u < T`
+(`PowerBundle.mem_range_discBundleEmbedding_iff`). If it is not,
+then `z` is not in the flow-out of the boundary of the completion at all, since the points
+`ψ_u (0, e φ)` with `u ≥ T` lie at height `u`; so the forward orbit of `z` stays in the image of
+`W` (`IsStrongFilling.range_flowOf_completionField_completionEnd_zero`), below the height `T`, and
+it lifts through `j` (Tau Ceti's `IsLocalDiffeomorph.isMIntegralCurveOn_of_comp`) and `Ψ'` to a
+forward curve of `X'`. Conversely, a forward curve of `X'` from `x`, carried to the completion, is
+the forward orbit of `z` by uniqueness (Tau Ceti's `IsMIntegralCurveOn.eqOn_of_isPreconnected`),
+and stays below `T`; if `z = ψ_u (0, e φ)` with `u < T`, then at the time `T - u` that orbit is at
+the height `T`.
+
 ## Main results
 
 * `SymplecticGeometry.PowerBundle.mfderiv_truncationInteriorDiffeomorph_completionField`: the
@@ -91,6 +112,9 @@ restriction of `σ` to `V` (`PowerBundle.isSymplecticMap_discBundleEmbeddingDiff
   embedding, as a map to `M`, is a symplectic map from the model form to `σ`.
 * `SymplecticGeometry.PowerBundle.isSymplecticMap_discBundleEmbeddingDiffeomorph`: so is the
   diffeomorphism of the disc bundle onto the range of the embedding, into the restriction of `σ`.
+* `SymplecticGeometry.PowerBundle.notMem_image_discBundleEmbedding_iff`: a point off the zero set
+  of `s` lies outside the range of the disc bundle embedding exactly when an integral curve of the
+  corrected Liouville field on `[0, ∞)` starts there.
 
 ## References
 
@@ -500,16 +524,14 @@ private theorem correctedPrimitive_apply_mfderiv_slice (hα : IsCircleConnection
   set G := fun p : ManifoldTotalSpace Circle
     (Fiber ℂ (PowerModel k) (PowerBundle ((f : B → M) *ᵖ P) k) ℂ) × ℝ ↦
       Ψ (discBundlePolar ((f : B → M) *ᵖ P) k p)
-  have hg : ⇑(tubePolarMap Ψ hs h0) = G ∘ Subtype.val := funext tubePolarMap_apply
   have hGd : MDifferentiableAt ((IB.prod (𝓡 1)).prod 𝓘(ℝ)) I G (φ, ε) :=
     (contMDiffAt_comp_discBundlePolar (mem_polarQuotientOpens.1 hφ).1
       (mem_polarQuotientOpens.1 hφ).2.1).mdifferentiableAt (by simp)
   set y := mfderiv (IB.prod (𝓡 1)) ((IB.prod (𝓡 1)).prod 𝓘(ℝ)) (fun φ ↦ (φ, ε)) φ x
   have hdy : mfderiv ((IB.prod (𝓡 1)).prod 𝓘(ℝ)) I (tubePolarMap Ψ hs h0) q y =
       mfderiv (IB.prod (𝓡 1)) I (fun φ ↦ Ψ (discBundlePolar ((f : B → M) *ᵖ P) k (φ, ε))) φ
-        x := by
-    rw [hg]
-    exact (Manifold.mfderiv_comp_subtype_val_apply (f := G) (x := q) y).trans
+        x :=
+    (mfderiv_tubePolarMap_apply q y).trans
       (mfderiv_comp_apply (x := φ) hGd (mdifferentiableAt_id.prodMk mdifferentiableAt_const)
         x).symm
   have h1 := hprim q hε hεr y
@@ -920,9 +942,195 @@ theorem isSymplecticMap_discBundleEmbeddingDiffeomorph [CompactSpace W]
   have hΘ : Subtype.val ∘ ⇑Θ = discBundleEmbedding f hW ι e hk hε hkε hsrc he :=
     funext (coe_discBundleEmbeddingDiffeomorph_apply f hW ι e hk hε hkε hsrc he hs h0 hι hpq _
       hεr hcollar hιinj hband)
-  rw [SmoothTwoForm.isSymplecticMap_subtypeVal_comp_iff Θ.contMDiff, hΘ]
+  rw [SmoothTwoForm.isSymplecticMap_mpullback_iff_comp contMDiff_subtypeVal Θ.contMDiff, hΘ]
   exact isSymplecticMap_discBundleEmbedding f hk hα hασ hcurv hτ hΨ hs h0 hσ hh hbandr hprim hW ι
     hε hkε hsrc e he hι hpq hdim hεr hcollar hιs hισ hιY
+
+
+/-- **The complement of the disc bundle embedding is the forward-complete set of the corrected
+field.** In the setting of `isSymplecticMap_discBundleEmbeddingDiffeomorph`, with every point off
+the zero set of `s` either in the range of `ι` or of the form `Ψ (discBundlePolar (φ, r))` with
+`0 < r < ε`, a point `x` of `nonzeroOpens hs` lies outside the open range `V` of the disc bundle
+embedding `Θ = discBundleEmbedding` exactly when some integral curve `γ` of the corrected
+Liouville field `X' = correctedLiouvilleField`, defined on `[0, ∞)`, starts at `x`. -/
+theorem notMem_image_discBundleEmbedding_iff [CompactSpace W]
+    (hk : 0 < k)
+    (hα : IsCircleConnectionForm α) (hασ : hα.curvature = -(2 * π) • σ)
+    {τ : SmoothForm IB B ℝ 2}
+    (hcurv : (k : ℝ) • (hα.mpullback_pullbackLift f).curvature = -(2 * π * k) • τ)
+    (hτ : SmoothTwoForm.IsNondegenerate τ)
+    (hΨ : SmoothTwoForm.IsSymplecticMapOn
+        (SmoothForm.mpullback (Subtype.val : discBundleOpens ((f : B → M) *ᵖ P) k → _)
+          contMDiff_subtypeVal
+          (modelForm k τ (isConnectionForm_mapCoeff_iff.2 (hα.mpullback_pullbackLift f)))) σ Ψ
+        Ψ.source)
+    (hs : ContMDiff I (I.prod 𝓘(ℝ, PowerModel k)) ∞
+      fun x ↦ TotalSpace.mk' (PowerModel k) x (s x))
+    (h0 : ∀ b, s (Ψ (discBundleZeroSection IB ((f : B → M) *ᵖ P) k b)) = 0)
+    (hσ : SmoothTwoForm.IsNondegenerate
+      (SmoothForm.mpullback (Subtype.val : nonzeroOpens hs → M) contMDiff_subtypeVal σ))
+    {h : M → ℝ} (hh : ContMDiffOn I 𝓘(ℝ) ∞ h (nonzeroOpens hs)) {r₁ : ℝ}
+    (hbandr : {p : ManifoldTotalSpace Circle
+            (Fiber ℂ (PowerModel k) (PowerBundle ((f : B → M) *ᵖ P) k) ℂ) × ℝ | |p.2| < r₁} ⊆
+          polarQuotientOpens Ψ hs h0)
+    (hprim : ∀ (p : polarQuotientOpens Ψ hs h0) (hp : 0 < p.val.2), p.val.2 < r₁ →
+          ∀ v : TangentSpace ((IB.prod (𝓡 1)).prod 𝓘(ℝ)) p,
+            (zeroSetPrimitive α k hα hs).val
+                ⟨tubePolarMap Ψ hs h0 p, tubePolarMap_mem_nonzeroOpens hs h0 hp.ne'⟩
+                ![mfderiv ((IB.prod (𝓡 1)).prod 𝓘(ℝ)) I (tubePolarMap Ψ hs h0) p v] -
+              (show ℝ from mfderiv I 𝓘(ℝ) h (tubePolarMap Ψ hs h0 p)
+                (mfderiv ((IB.prod (𝓡 1)).prod 𝓘(ℝ)) I (tubePolarMap Ψ hs h0) p v)) =
+            (spherePrimitive k (hα.mpullback_pullbackLift f)).val p ![v])
+    (hW : IsStrongFilling σW univ Y) (ι : C(W, M))
+    {ε : ℝ} (hε : 0 < ε) (hkε : π * k * ε ^ 2 < 1)
+    (hsrc :
+      ∀ φ, ∀ r ∈ Icc 0 ε, discBundlePolar ((f : B → M) *ᵖ P) k (φ, r) ∈ Ψ.source)
+    (e :
+      ManifoldTotalSpace Circle (Fiber ℂ (PowerModel k) (PowerBundle ((f : B → M) *ᵖ P) k) ℂ)
+        ≃ₘ⟮IB.prod (𝓡 1), 𝓡 n⟯ (𝓡∂ (n + 1)).boundary W)
+    (he : ∀ φ, ι (e φ) = Ψ (discBundlePolar ((f : B → M) *ᵖ P) k (φ, ε)))
+    (hι : ∀ p, ι p ∈ nonzeroOpens hs)
+    (hpq : ∀ φ, ∀ r ∈ Ioc 0 ε, (φ, r) ∈ polarQuotientOpens Ψ hs h0)
+    (hdim : Module.finrank ℝ E = n + 1) (hεr : ε < r₁)
+    (hcollar : ∀ φ, ∀ t ∈ Ioc (-hW.collarWidth) 0, radialRadius k ε t < r₁ →
+        ι (hW.collarFlow (t, e φ)) =
+          Ψ (discBundlePolar ((f : B → M) *ᵖ P) k (φ, radialRadius k ε t)))
+    (hιinj : Function.Injective ι)
+    (hband :
+      ∀ p φ, ∀ r ∈ Ioo 0 ε, ι p ≠ Ψ (discBundlePolar ((f : B → M) *ᵖ P) k (φ, r)))
+    (hcover : ∀ y : nonzeroOpens hs, (y : M) ∈ range ι ∨
+        ∃ φ, ∃ r ∈ Ioo 0 ε, Ψ (discBundlePolar ((f : B → M) *ᵖ P) k (φ, r)) = y)
+    (hιs : ContMDiff (𝓡∂ (n + 1)) I ∞ fun p ↦ (⟨ι p, hι p⟩ : nonzeroOpens hs))
+    (hισ : SmoothForm.mpullback _ hιs
+      (SmoothForm.mpullback (Subtype.val : nonzeroOpens hs → M) contMDiff_subtypeVal σ) = σW)
+    (hιY : ∀ p, mfderiv (𝓡∂ (n + 1)) I (fun p ↦ (⟨ι p, hι p⟩ : nonzeroOpens hs)) p (Y p) =
+      correctedLiouvilleField k α hα hs hσ hh ⟨ι p, hι p⟩)
+    (x : nonzeroOpens hs) :
+    (x : M) ∉ (isLocalDiffeomorph_discBundleEmbedding f hW ι e hk hε hkε hsrc he
+        (isLocalDiffeomorphAt_of_mpullback_nonzeroOpens hW hι hιs hισ hdim) hεr hcollar).image ↔
+      ∃ γ : ℝ → nonzeroOpens hs, γ 0 = x ∧
+        IsMIntegralCurveOn γ (correctedLiouvilleField k α hα hs hσ hh) (Ici 0) := by
+  have hT := neg_log_one_sub_pi_mul_sq_pos (Int.cast_pos.2 hk) hε hkε
+  let _ := hW.truncationChartedSpace hT.le
+  have _ := hW.isManifold_truncationChartedSpace hT.le
+  have hιW := isLocalDiffeomorphAt_of_mpullback_nonzeroOpens hW hι hιs hισ hdim
+  set q := truncationInteriorDiffeomorph f hW ι hk hkε hsrc e he hs h0 hι hpq hε hιW hεr hcollar
+    hιinj hband hcover
+  have hw := hW.collarWidth_pos
+  have hc := hW.isCompleteVectorField_completionField
+  have hv : ContMDiff (𝓡 (n + 1)) (𝓡 (n + 1)).tangent 1
+      (fun y ↦ (⟨y, hW.completionField y⟩ : TangentBundle (𝓡 (n + 1)) hW.Completion)) :=
+    hW.contMDiff_completionField.of_le (by simp)
+  -- The inclusion `j` of the charted interior of the truncation into the completion, a local
+  -- diffeomorphism relating the restriction `Z` of the completion field to that field.
+  set j : (𝓡∂ (n + 1)).interior {z | hW.completionHeight z ≤ -log (1 - π * k * ε ^ 2)} →
+      hW.Completion := fun w ↦ ((w : {z | hW.completionHeight z ≤ -log (1 - π * k * ε ^ 2)}) :
+        hW.Completion)
+  have hj : IsLocalDiffeomorph (𝓡 (n + 1)) (𝓡 (n + 1)) ∞ j :=
+    isLocalDiffeomorph_coe_interior_scalarRegularSublevel
+      (IsStrongFilling.isRegularValue_completionHeight (h := hW) hT.le)
+      finrank_euclideanSpace_fin (by simp) hW.contMDiff_completionHeight
+  have hjinj : Function.Injective j := fun _ _ h ↦ Subtype.ext (Subtype.ext h)
+  set Z := VectorField.mpullback (𝓡 (n + 1)) (𝓡∂ (n + 1))
+    (Subtype.val : (𝓡∂ (n + 1)).interior {z | hW.completionHeight z ≤ -log (1 - π * k * ε ^ 2)} →
+      {z | hW.completionHeight z ≤ -log (1 - π * k * ε ^ 2)})
+    (VectorField.mpullback (𝓡∂ (n + 1)) (𝓡 (n + 1))
+      (Subtype.val : {z | hW.completionHeight z ≤ -log (1 - π * k * ε ^ 2)} → hW.Completion)
+      hW.completionField)
+  have hZ (w) : mfderiv (𝓡 (n + 1)) (𝓡 (n + 1)) j w (Z w) = hW.completionField (j w) :=
+    mfderiv_coe_interior_scalarRegularSublevel_mpullback
+      (IsStrongFilling.isRegularValue_completionHeight (h := hW) hT.le)
+      finrank_euclideanSpace_fin (by simp) hW.contMDiff_completionHeight _ w
+  have hqZ (w) : mfderiv (𝓡 (n + 1)) I q w (Z w) = correctedLiouvilleField k α hα hs hσ hh (q w) :=
+    mfderiv_truncationInteriorDiffeomorph_completionField f hk hα hασ hcurv hτ hΨ hs h0 hσ hh
+      hbandr hprim hW ι hε hkε hsrc e he hι hpq hdim hεr hcollar hιinj hband hcover hιs hισ hιY w
+  -- The trajectory of a point of the completion is an integral curve of the completion field.
+  have hflow (z : hW.Completion) :
+      IsMIntegralCurveOn (fun t ↦ flowOf hW.completionField t z) hW.completionField univ :=
+    (isMIntegralCurveOn_flowOf hv z).mono fun t _ ↦ hc.mem_flowDomain t z
+  -- The points of the range of `Θ` off the zero set are the images of the flow-out below `T`.
+  have hrange : (x : M) ∈ range (discBundleEmbedding f hW ι e hk hε hkε hsrc he) ↔
+      ∃ φ u, ∃ hu : u < -log (1 - π * k * ε ^ 2),
+        q.symm x = flowOutInteriorPoint f hW e hk hε hkε φ hu := by
+    have hq (φ) {u} (hu : u < -log (1 - π * k * ε ^ 2)) :
+        q.symm x = flowOutInteriorPoint f hW e hk hε hkε φ hu ↔
+          flowOutMap f hW ι e hk hε hkε hsrc he (φ, u) = x := by
+      rw [flowOutMap_eq_truncationInteriorDiffeomorph f hW ι e hk hε hkε hsrc he hs h0 hι hpq hιW
+        hεr hcollar hιinj hband hcover φ hu]
+      exact ⟨fun h ↦ by rw [← h, q.apply_symm_apply],
+        fun h ↦ by rw [← Subtype.ext h, q.symm_apply_apply]⟩
+    simp only [hq, exists_prop]
+    exact mem_range_discBundleEmbedding_iff f hW ι e hk hε hkε hsrc he h0
+      (mem_nonzeroOpens.1 x.property)
+  have hV : (x : M) ∈ (isLocalDiffeomorph_discBundleEmbedding f hW ι e hk hε hkε hsrc he hιW hεr
+      hcollar).image ↔ (x : M) ∈ range (discBundleEmbedding f hW ι e hk hε hkε hsrc he) := by
+    rw [← SetLike.mem_coe, ← TopologicalSpace.Opens.carrier_eq_coe,
+      IsLocalDiffeomorph.image_coe]
+  -- The point `z` of the completion that corresponds to `x`, below the height `T`.
+  set z := j (q.symm x)
+  have hlt (w) : hW.completionHeight (j w) < -log (1 - π * k * ε ^ 2) :=
+    (IsStrongFilling.mem_interior_setOf_completionHeight_le_iff hT.le _).1 w.property
+  -- A point of the end at a height `u ≥ T` is not below `T`.
+  have hend (b : (𝓡∂ (n + 1)).boundary W) {u : ℝ} (hu : -log (1 - π * k * ε ^ 2) ≤ u) :
+      ¬ hW.completionHeight (flowOf hW.completionField u (hW.completionEnd (0, b))) <
+        -log (1 - π * k * ε ^ 2) := by
+    rw [hW.completionHeight_flowOf_completionField_completionEnd_zero (by linarith), not_lt]
+    exact hu
+  rw [hV, hrange]
+  constructor
+  · intro hx
+    -- The forward orbit of `z` stays in the image of `W`, by the description of the flow-out.
+    have hz : ∀ t, 0 ≤ t → flowOf hW.completionField t z ∈ range hW.toCompletion := by
+      by_contra hz
+      obtain ⟨⟨u, b⟩, hub⟩ : z ∈ range fun p : ℝ × (𝓡∂ (n + 1)).boundary W ↦
+          flowOf hW.completionField p.1 (hW.completionEnd (0, p.2)) := by
+        rw [hW.range_flowOf_completionField_completionEnd_zero]
+        exact hz
+      simp only at hub
+      rcases lt_or_ge u (-log (1 - π * k * ε ^ 2)) with hu | hu
+      · refine hx ⟨e.symm b, u, hu, hjinj ?_⟩
+        exact hub.symm.trans
+          (by simp only [j, coe_flowOutInteriorPoint, Diffeomorph.apply_symm_apply])
+      · exact hend b hu (hub ▸ hlt _)
+    have hlt' (t : ℝ) : hW.completionHeight (flowOf hW.completionField (max t 0) z) <
+        -log (1 - π * k * ε ^ 2) := by
+      obtain ⟨p, hp⟩ := hz (max t 0) (le_max_right _ _)
+      rw [← hp]
+      exact (IsStrongFilling.completionHeight_toCompletion_nonpos p).trans_lt hT
+    -- The forward orbit of `z`, frozen at negative times, as a curve in the interior.
+    set L : ℝ → (𝓡∂ (n + 1)).interior {z | hW.completionHeight z ≤ -log (1 - π * k * ε ^ 2)} :=
+      fun t ↦ ⟨⟨flowOf hW.completionField (max t 0) z, (hlt' t).le⟩,
+        (IsStrongFilling.mem_interior_setOf_completionHeight_le_iff hT.le _).2 (hlt' t)⟩
+    have hjL : j ∘ L = fun t ↦ flowOf hW.completionField (max t 0) z := rfl
+    have hLc : Continuous L :=
+      ((((hflow z).continuousOn.comp_continuous (continuous_id.max continuous_const)
+        fun _ ↦ mem_univ _).subtype_mk _).subtype_mk _)
+    have hL0 : L 0 = q.symm x := hjinj (by simp [j, L, z])
+    refine ⟨q ∘ L, by simp [hL0], ?_⟩
+    rw [q.isMIntegralCurveOn_comp_iff (by simp) hqZ]
+    refine hj.isMIntegralCurveOn_of_comp (by simp) (fun t _ ↦ hZ _) hLc.continuousOn ?_
+    rw [hjL]
+    exact ((hflow z).mono (subset_univ _)).congr fun t ht ↦ by
+      simp only [max_eq_left (mem_Ici.1 ht)]
+  · rintro ⟨γ, hγ0, hγ⟩ ⟨φ, u, hu, hxu⟩
+    -- The curve `j ∘ q⁻¹ ∘ γ` is the forward orbit of `z`, which stays below `T`.
+    have hδ : IsMIntegralCurveOn (q.symm ∘ γ) Z (Ici 0) := by
+      rw [← q.isMIntegralCurveOn_comp_iff (by simp) hqZ]
+      simpa [Function.comp_def] using hγ
+    have hc' := hδ.map_of_mfderiv_eq (fun t _ ↦ (hj _).mdifferentiableAt (by simp))
+      (fun t _ ↦ hZ _)
+    have heq := hc'.eqOn_of_isPreconnected ((hflow z).mono (subset_univ _)) isPreconnected_Ici
+      self_mem_Ici (fun _ _ ↦ hv _)
+      (by rw [Function.comp_apply, Function.comp_apply, hγ0, flowOf_zero])
+    have hzu : z = flowOf hW.completionField u (hW.completionEnd (0, e φ)) := by
+      simp only [z, hxu, j, coe_flowOutInteriorPoint]
+    have ht : (0 : ℝ) ≤ -log (1 - π * k * ε ^ 2) - u := by linarith
+    have hh' := hlt ((q.symm ∘ γ) (-log (1 - π * k * ε ^ 2) - u))
+    rw [show j ((q.symm ∘ γ) _) = (j ∘ q.symm ∘ γ) _ from rfl, heq ht] at hh'
+    beta_reduce at hh'
+    rw [hzu, hW.isLiouvilleCompletion_completion.flowOf_flowOf
+      hW.interior_completionField_completionForm, sub_add_cancel] at hh'
+    exact hend (e φ) le_rfl hh'
 
 end PowerBundle
 

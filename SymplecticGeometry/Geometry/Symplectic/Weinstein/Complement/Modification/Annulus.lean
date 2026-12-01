@@ -97,8 +97,7 @@ theorem exists_jetNormAt_reading_sub_change_two_mul_le
     D.exists_norm_fderiv_quotientReading_sub_criticalPointCorrection_sub_quotientModel_le_uniform
       hg hJ hα hρ₀ one_pos (t := fun k a ↦ D.peakPair k a c (s₁ k))
       (D.isAsymptoticallyHolomorphic_peakPair_fst hg hJ hα hρ₀ c s₁) (hs.peakPair_snd D c)
-  obtain ⟨BP, hBP⟩ := exists_jetNormAt_peakFunction_le_const (E := StdSpace ι) 1
-  have hBP0 : 0 ≤ BP := (jetNormAt_nonneg _ _ _).trans (hBP 0 0)
+  obtain ⟨BP, hBP0, hBP⟩ := exists_jetNormAt_peakFunction_le_const (E := StdSpace ι) 1
   set C₃' := max C₃ 0
   refine ⟨2 * ‖c⁻¹‖ * BP * C₃', min R₃ (1 / 2), lt_min hR₃ (by norm_num), ?_⟩
   filter_upwards [hC₃, ((D.isAsymptoticallyHolomorphic_def s₁).1 hs).1,

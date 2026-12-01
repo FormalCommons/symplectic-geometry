@@ -104,6 +104,9 @@ diffeomorphism from `∂W` onto the boundary of `{f ≤ T}`; when `∂W` is empt
   `SymplecticGeometry.IsStrongFilling.boundary_setOf_completionHeight_le`: the charted interior
   of the truncation is the part over `{f < T}`, and its boundary the part over the slice
   `{T} × ∂W` of the end.
+* `IsStrongFilling.completionHeight_flowOf_completionField_completionEnd_zero`: from time
+  `-collarWidth / 4` on, the trajectory of the Liouville field from a boundary point has height
+  equal to the time.
 * `IsStrongFilling.completionHeight_flowOf_completionField_completionEnd_zero_lt`: when `W` is
   compact and `Y` is Liouville on all of `W`, the trajectory of the Liouville field from a
   boundary point stays below the height `T > 0` before time `T`.
@@ -457,6 +460,16 @@ theorem mem_interior_setOf_completionHeight_le_iff {T : ℝ} (hT : 0 ≤ T)
   rw [interior_setOf_completionHeight_le hT, mem_preimage, ← setOf_completionHeight_lt hT,
     mem_ofPred_eq]
 
+variable (h) in
+/-- For `ψ` the flow of the Liouville field of the completion and `u ≥ -collarWidth / 4`, the
+point `ψ_u (0, x)` of the end has height `u`. -/
+theorem completionHeight_flowOf_completionField_completionEnd_zero {u : ℝ}
+    (hu : -h.collarWidth / 4 ≤ u) (x : (𝓡∂ (n + 1)).boundary W) :
+    h.completionHeight (flowOf h.completionField u (h.completionEnd (0, x))) = u := by
+  have hε := h.collarWidth_pos
+  rw [h.flowOf_completionField_completionEnd (neg_lt_zero.2 hε) (by linarith), zero_add,
+    completionHeight_completionEnd (by linarith)]
+
 /-- **The flow-out of the boundary stays below a positive height before that time.** For a
 strong filling `(W, σ, Y)` with `Y` Liouville on all of `W` and `W` compact, `ψ` the flow of the
 Liouville field of its completion, and `0 < T`, the point `ψ_u (0, x)` with `u < T` lies in the
@@ -472,9 +485,8 @@ theorem completionHeight_flowOf_completionField_completionEnd_zero_lt [CompactSp
       (h.range_completionEnd_zero ▸ mem_range_self x)).2 hu0
     rw [← hp]
     exact (completionHeight_toCompletion_nonpos p).trans_lt hT
-  · have hε := h.collarWidth_pos
-    rw [h.flowOf_completionField_completionEnd (neg_lt_zero.2 hε) (by linarith), zero_add,
-      completionHeight_completionEnd (by linarith)]
+  · rw [h.completionHeight_flowOf_completionField_completionEnd_zero
+      (by linarith [h.collarWidth_pos]) x]
     exact hu
 
 /-- For `T ≥ 0`, the boundary of the truncation `{f ≤ T}`, `f = completionHeight`, with the
