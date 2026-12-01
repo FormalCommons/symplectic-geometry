@@ -142,12 +142,21 @@ theorem contMDiffOn_totalSpaceMk_mfderiv_rightFundamentalVectorField :
       (fun p ↦ Ψ (discBundlePolar Q k p)) W :=
     Ψ.contMDiffOn.comp ((contMDiffOn_discBundlePolar IB Q k).mono inter_subset_left)
       fun _ hp ↦ hp.2
-  exact ContMDiffOn.mfderiv_apply_sectionAlong (b := id)
+  -- The product field `(ξ, 0)` on `S × ℝ` takes the value `(ξ p.1, 0)` at `p`.
+  have hξ : ∀ p : ManifoldTotalSpace Circle (Fiber ℂ (PowerModel k) (PowerBundle Q k) ℂ) × ℝ,
+      Manifold.prodVectorField
+        (rightFundamentalVectorField (IB.prod (𝓡 1)) circleLieGenerator)
+        (fun _ : ℝ ↦ (0 : TangentSpace 𝓘(ℝ) _)) p =
+        (rightFundamentalVectorField (IB.prod (𝓡 1)) circleLieGenerator p.1, 0) :=
+    fun p ↦ Prod.ext (Manifold.prodVectorField_fst _ _ p) (Manifold.prodVectorField_snd _ _ p)
+  have h := ContMDiffOn.mfderiv_apply_sectionAlong (b := id) (n := ∞) (m := ∞)
     (Manifold.contMDiff_prodVectorField
       (PrincipalBundle.contMDiff_rightFundamentalVectorField (n := ∞) (by simp)
         circleLieGenerator)
       (Bundle.contMDiff_zeroSection ℝ (TangentSpace 𝓘(ℝ)))).contMDiffOn
     (fun x hx ↦ (hg x hx).contMDiffAt (hW.mem_nhds hx)) (by simp)
+  simp only [hξ, id] at h
+  exact h
 
 /-- **The circle derivative of the tube's polar map is `r` times its Hadamard quotient.** At a
 point `p = (φ, r)` of `S × ℝ` whose image under the polar map lies in the source of `Ψ`, the
