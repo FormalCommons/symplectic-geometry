@@ -76,8 +76,8 @@ theorem isEquivariantMomentMap_form [T2Space G] [I.Boundaryless]
     (hsmul : ∀ (g : G) (q : G × (A × V)), g • q = (g * q.1, q.2)) :
     SmoothTwoForm.IsEquivariantMomentMap D.form
       fun q : G × (A × V) ↦ coadjointRepresentation ℝ I G q.1 (D.covector q.2) := by
-  rw [form_eq_inducedForm_of_contMDiff_apply]
-  exact isEquivariantMomentMap_inducedForm hsmul D.contMDiff_covector_apply _
+  simp_rw [form_def, ← toLinearMap_covectorCLM]
+  exact isEquivariantMomentMap_inducedForm hsmul D.contMDiff_covectorCLM _
 
 /-! ### The moment map on `G ×_K (A × V)` -/
 

@@ -471,11 +471,10 @@ private theorem mpullback_toCompletion_glue_of_mem_interior
     obtain ⟨hq0, rfl⟩ := (h.completionEnd_eq_toCompletion_iff hq.1).1 hpq
     have hq' : q ∈ Ioo (-h.collarWidth) 0 ×ˢ univ :=
       ⟨⟨hq.1, hq0.lt_of_ne (h.fst_ne_zero_of_collarFlow_mem_interior hp)⟩, trivial⟩
-    refine (mpullback_apply_eq_mpullback_apply_iff (h.surjective_mfderiv_collarFlow hq')).1 ?_
-    rw [← mpullback_comp_at (h.mdifferentiableAt_collarFlow hq')
-      ((h.contMDiff_toCompletion _).mdifferentiableAt (by simp)),
-      ← (h.completionEnd_eventuallyEq hq').mpullback_eq, h.mpullback_completionEnd_glue hq,
-      hc q hq']
+    rw [mpullback_apply_eq_iff_of_comp_eventuallyEq (h.mdifferentiableAt_collarFlow hq')
+      (h.surjective_mfderiv_collarFlow hq')
+      ((h.contMDiff_toCompletion _).mdifferentiableAt (by simp))
+      (h.completionEnd_eventuallyEq hq').symm, h.mpullback_completionEnd_glue hq, hc q hq']
   · exact RoughForm.mpullback_glue_apply_of_notMem h.injective_toCompletion hz
       ((h.isLocalDiffeomorphAt_toCompletion hp).isInvertible_mfderiv (by simp))
 
