@@ -32,7 +32,6 @@ from injectivity by `LinearMap.injective_iff_antilipschitz`, and makes the const
 
 public section
 
-
 variable {𝕜 E F X : Type*} [NontriviallyNormedField 𝕜] [CompleteSpace 𝕜]
   [NormedAddCommGroup E] [NormedSpace 𝕜 E] [FiniteDimensional 𝕜 E]
   [NormedAddCommGroup F] [NormedSpace 𝕜 F] [TopologicalSpace X]
