@@ -193,11 +193,8 @@ theorem exists_symplectomorphism_opens_mfderiv_eq [SecondCountableTopology M₀]
     rw [hΘ', mpullback_comp_at (χ'.mdifferentiableAt (by simp) hyχ)
         (ψ'.contMDiff.mdifferentiableAt (by simp)), ← hwy,
       mpullback_liftOpens_apply_coe χ.toPartialDiffeomorph (by simp) hV₀ hV₁ _ (by simp)]
-    have hc : ⇑χ.toPartialDiffeomorph = ⇑χ := by
-      simp only [Diffeomorph.toPartialDiffeomorph_toPartialEquiv, Equiv.toPartialEquiv_apply,
-        Diffeomorph.coe_toEquiv]
     simp only [SmoothForm.coe_mpullback] at h
-    rw [hc]
+    rw [Diffeomorph.coe_toPartialDiffeomorph]
     exact h
 
 end TauCeti.SmoothEmbedding
