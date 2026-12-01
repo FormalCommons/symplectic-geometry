@@ -8,7 +8,7 @@ module
 public import TauCeti.Geometry.Symplectic.Manifold.AlmostComplex.Polar
 public import SymplecticGeometry.Geometry.Symplectic.Neighborhood.TangentProjection
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.Riemannian.ProjectionSplit
-import SymplecticGeometry.LinearAlgebra.Symplectic.Basic
+import SymplecticGeometry.Analysis.InnerProductSpace.Symplectic.PolarComplexStructure.Basic
 import TauCeti.Geometry.Manifold.SmoothEmbedding.Extension
 import TauCeti.Geometry.Manifold.VectorBundle.Riemannian.Existence
 import TauCeti.Geometry.Manifold.VectorBundle.Riemannian.Basic
@@ -26,12 +26,8 @@ It is a converse of `TauCeti.SmoothTwoForm.Tames.isSymplecticSubmanifoldEmbeddin
 them symplectic.
 
 The structure is a polar normalization of `σ`, for a metric adapted to `f`. Its linear core is
-`TauCeti.SymplecticForm.polarComplexStructure_apply_mem_range`: if an idempotent `P` of an inner
-product space has a range that is both orthogonal and `ω`-orthogonal to its kernel, then the
-reflection `2 P - 1` preserves the inner product and `ω`, so it commutes with the polar
-normalization of `ω` (Tau Ceti's
-`TauCeti.SymplecticForm.isComplexLinearMap_polarComplexStructure_of_inner`), which therefore
-preserves the range of `P`, the fixed space of the reflection.
+`TauCeti.SymplecticForm.mapsTo_polarComplexStructure`: the polar normalization of `ω` for an
+inner product preserves a subspace whose orthogonal complement lies in its `ω`-complement.
 
 On the manifold, `P z` is the projection of `T_(f z) X` onto `W_z` along its symplectic
 complement (`TauCeti.SmoothEmbedding.symplecticTangentProjection`). It is a smooth section of the
@@ -44,9 +40,6 @@ neighbourhood is needed, and the result holds in every dimension and codimension
 
 ## Main results
 
-* `TauCeti.SymplecticForm.polarComplexStructure_apply_mem_range`: the polar normalization
-  preserves the range of an idempotent whose range and kernel are orthogonal for both the inner
-  product and the symplectic form.
 * `TauCeti.SmoothTwoForm.IsNondegenerate.HasSymplecticTangentImages.exists_compatible_mapsTo`:
   a compatible smooth almost complex structure that preserves the tangent images of a closed
   symplectic submanifold.
@@ -64,54 +57,6 @@ open Bundle
 open scoped Manifold RealInnerProductSpace
 
 namespace TauCeti
-
-namespace SymplecticForm
-
-variable {V : Type*} [NormedAddCommGroup V] [InnerProductSpace ℝ V] [FiniteDimensional ℝ V]
-
-/-- Let `P` be an idempotent of a finite-dimensional inner product space whose range is
-orthogonal to its kernel, both for the inner product and for a symplectic form `ω`. Then the
-polar normalization of `ω` maps the range of `P` into itself. -/
-theorem polarComplexStructure_apply_mem_range (ω : SymplecticForm V) {P : V →ₗ[ℝ] V}
-    (hP : IsIdempotentElem P) (hinner : ∀ u v, ⟪P u, v - P v⟫ = 0)
-    (hω : ∀ u v, ω (P u) (v - P v) = 0) {v : V} (hv : v ∈ LinearMap.range P) :
-    ω.polarComplexStructure v ∈ LinearMap.range P := by
-  have hPP (u : V) : P (P u) = P u := by rw [← mul_apply_eq_comp, hP.eq]
-  -- The reflection `R = 2 P - 1` in the range of `P` along its kernel.
-  let R : V →ₗ[ℝ] V := (2 : ℝ) • P - LinearMap.id
-  have hRapply (u : V) : R u = (2 : ℝ) • P u - u := by simp [R]
-  have hinner' (u v : V) : ⟪P u, v⟫ = ⟪P u, P v⟫ := by
-    have := hinner u v
-    rw [inner_sub_right, sub_eq_zero] at this
-    exact this
-  have hω' (u v : V) : ω (P u) v = ω (P u) (P v) := by
-    have := hω u v
-    rw [← toBilinForm_apply, map_sub, sub_eq_zero] at this
-    exact this
-  have hRinner (u w : V) : ⟪R u, R w⟫ = ⟪u, w⟫ := by
-    simp only [hRapply, inner_sub_left, inner_sub_right, inner_smul_left, inner_smul_right,
-      RCLike.conj_to_real]
-    rw [hinner' u w, real_inner_comm (P w) u, hinner' w u, real_inner_comm (P u) (P w)]
-    ring
-  have hRω (u w : V) : ω (R u) (R w) = ω u w := by
-    have h₁ := hω' u w
-    have h₂ : ω u (P w) = ω (P u) (P w) := by
-      rw [← ω.neg_eq (P w) u, hω' w u, ω.neg_eq]
-    simp only [← toBilinForm_apply] at h₁ h₂ ⊢
-    simp only [hRapply, map_sub, map_smul, LinearMap.sub_apply, LinearMap.smul_apply, smul_eq_mul,
-      h₁, h₂]
-    ring
-  have hJ := (isComplexLinearMap_iff_apply _ _ R).1
-    (ω.isComplexLinearMap_polarComplexStructure_of_inner hRinner hRω)
-  obtain ⟨u, rfl⟩ := hv
-  -- `R` fixes `P u`, hence also `J (P u)`, which therefore lies in the range of `P`.
-  have hfix : R (ω.polarComplexStructure (P u)) = ω.polarComplexStructure (P u) := by
-    rw [hJ, hRapply (P u), hPP, two_smul, add_sub_cancel_right]
-  refine ⟨ω.polarComplexStructure (P u), ?_⟩
-  rw [hRapply, sub_eq_iff_eq_add, ← two_smul ℝ] at hfix
-  exact smul_right_injective V two_ne_zero hfix
-
-end SymplecticForm
 
 namespace SmoothTwoForm.IsNondegenerate.HasSymplecticTangentImages
 
@@ -149,27 +94,18 @@ theorem exists_compatible_mapsTo {f : SmoothEmbedding I' I ∞ Z X}
   have hPz : P (f z) = f.symplecticTangentProjection h z := hP z (Set.mem_univ z)
   have hidem : IsIdempotentElem (P (f z)) :=
     hPz ▸ f.isIdempotentElem_symplecticTangentProjection h z
-  -- The tangent image is the range of `P (f z)`.
-  have hrange (w : TangentSpace I (f z)) :
-      w ∈ f.isImmersion.tangentRange z hn ↔ w ∈ LinearMap.range (P (f z)).toLinearMap := by
-    refine ⟨fun hw ↦ ⟨w, ?_⟩, ?_⟩
-    · simpa [hPz] using f.symplecticTangentProjection_apply_of_mem h z hn hw
-    · rintro ⟨u, rfl⟩
-      simpa [hPz] using f.symplecticTangentProjection_apply_mem h z hn u
-  rw [SetLike.mem_coe] at hv
-  rw [SmoothTwoForm.IsNondegenerate.polarComplexStructure_apply, SetLike.mem_coe, hrange]
-  refine (hσ.symplecticFormAt (f z)).polarComplexStructure_apply_mem_range
-    (P := (P (f z)).toLinearMap) (ContinuousLinearMap.IsIdempotentElem.toLinearMap hidem)
-    (fun u w ↦ ?_) (fun u w ↦ ?_) ((hrange v).1 hv)
-  · rw [ContinuousLinearMap.coe_coe, Bundle.ContMDiffRiemannianMetric.inner_eq g]
-    exact g₀.projectionSplit_inner_apply_sub_apply_eq_zero P P.contMDiff hidem u w
-  · -- `w - P w` lies in the symplectic complement of the tangent image, which contains `P u`.
-    have hw : w - P (f z) w ∈ (hσ.symplecticFormAt (f z)).orthogonal
-        (f.isImmersion.tangentRange z hn) := by
-      rw [← f.symplecticTangentProjection_apply_eq_zero_iff h z hn, ← hPz, map_sub,
-        ← mul_apply_eq_comp, hidem.eq, sub_self]
-    rw [ContinuousLinearMap.coe_coe]
-    exact SymplecticForm.mem_orthogonal_iff.1 hw _ ((hrange _).2 ⟨u, rfl⟩)
+  rw [SmoothTwoForm.IsNondegenerate.polarComplexStructure_apply]
+  refine (hσ.symplecticFormAt (f z)).mapsTo_polarComplexStructure (fun w hw ↦ ?_) hv
+  -- A vector `w` orthogonal to the tangent image for `g` is killed by `P (f z)`: `P w` lies in
+  -- the tangent image, and is `g`-orthogonal to `w - P w`, so `g (P w, P w) = g (P w, w) = 0`.
+  rw [← f.ker_symplecticTangentProjection h z hn, ← hPz, LinearMap.mem_ker]
+  have h₁ : ⟪P (f z) w, w⟫ = 0 :=
+    Submodule.inner_right_of_mem_orthogonal
+      (hPz ▸ f.symplecticTangentProjection_apply_mem h z hn w) hw
+  have h₂ := g₀.projectionSplit_inner_apply_sub_apply_eq_zero P P.contMDiff hidem w w
+  rw [← Bundle.ContMDiffRiemannianMetric.inner_eq g, inner_sub_right, h₁, zero_sub,
+    neg_eq_zero] at h₂
+  exact inner_self_eq_zero.1 h₂
 
 end SmoothTwoForm.IsNondegenerate.HasSymplecticTangentImages
 
