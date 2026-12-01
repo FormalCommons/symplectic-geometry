@@ -26,8 +26,10 @@ the centre.
 Donaldson's pencils come with such data
 (`SymplecticGeometry.eventually_exists_isLefschetzPencil_pencilMap`), and, on a four-manifold
 modelled on `Fin 2 → ℂ`, they are what blowing up a Lefschetz pencil at its base points needs
-(`Lefschetz/Pencil/NormalizedBaseData.lean`). The model of `M` is arbitrary here; only the
-existence of a symplectic ball embedding of `StdSpace (Fin 2)` ties it to dimension four.
+(`Lefschetz/Pencil/NormalizedBaseData.lean`). The predicate is meant for four-manifolds, as
+all its uses assume, but the model of `M` is arbitrary here: for a general model, a nonempty
+`B` only forces `M` to have dimension at least four, and in higher dimension the maps `ψ b` do
+not cover a neighbourhood of `b`.
 
 ## Main definitions
 
@@ -104,13 +106,8 @@ theorem isNormalizedBaseData_restrict_iff {f : M → ℙ ℂ (Fin 2 → ℂ)} :
           ∀ z ∈ ball (0 : StdSpace (Fin 2)) δ, ∀ hz : z ≠ 0, ψ b z ∉ B ∧
             f (ψ b z) = g b • Projectivization.mk ℂ ((complexToRealEuclidean (Fin 2)).symm z)
               ((LinearEquiv.map_ne_zero_iff _).2 hz) := by
-  refine isNormalizedBaseData_def.trans (and_congr_right' (and_congr_right' (and_congr_right'
-    (forall₂_congr fun b _ ↦ and_congr_right' (and_congr_right' (and_congr_right'
-      (forall₂_congr fun z _ ↦ forall_congr' fun hz ↦ ⟨?_, ?_⟩)))))))
-  · rintro ⟨y, hy, hf⟩
-    exact ⟨hy ▸ Finset.mem_complOpens.1 y.property, hy ▸ hf⟩
-  · rintro ⟨hB, hf⟩
-    exact ⟨⟨ψ b z, Finset.mem_complOpens.2 hB⟩, rfl, hf⟩
+  simp only [isNormalizedBaseData_def, Subtype.exists, Finset.mem_complOpens, exists_prop,
+    and_left_comm (a := _ ∉ B), exists_eq_left]
 
 namespace IsNormalizedBaseData
 
