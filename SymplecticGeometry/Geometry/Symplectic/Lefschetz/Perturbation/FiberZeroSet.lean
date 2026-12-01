@@ -80,12 +80,12 @@ theorem fiberClosure_pencilMap_mk_eq (hB : (B : Set M) = {y | s y = 0}) {α β :
     fiberClosure B (fun y : B.complOpens ↦ pencilMap k s y) (mk ℂ ![α, β] h) =
       {y | β • (s y).1 - α • (s y).2 = 0} := by
   ext y
-  rw [mem_fiberClosure_iff, Set.mem_ofPred_eq]
+  rw [mem_fiberClosure_comp_val_iff, Set.mem_ofPred_eq]
   by_cases hy : y ∈ B
   · have hs : s y = 0 := by simpa [hy] using (Set.ext_iff.1 hB y).1
     simp [hy, hs]
   · have hs : s y ≠ 0 := fun h' ↦ hy (by simpa [h'] using (Set.ext_iff.1 hB y).2)
-    simp only [hy, false_or, Finset.mem_complOpens, not_false_eq_true, exists_true_left]
+    rw [or_iff_right hy, and_iff_right hy]
     exact pencilMap_eq_mk_iff hs h
 
 end FiberClosure

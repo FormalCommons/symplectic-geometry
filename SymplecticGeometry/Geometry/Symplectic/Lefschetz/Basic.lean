@@ -132,6 +132,8 @@ map is invariant under the almost complex structure, so a taming two-form is non
   without critical points is a Lefschetz fibration for every two-form taming the almost complex
   structure.
 * `SymplecticGeometry.isClosed_fiberClosure`: fibre closures of a continuous map are closed.
+* `SymplecticGeometry.fiberClosure_comp_eq_preimage`: composing with a map induced by `f`
+  between complements of finite sets turns fibre closures into their preimages under `f`.
 * `SymplecticGeometry.isLefschetzFibration_snd` and `SymplecticGeometry.isLefschetzPencil_empty`:
   the product example.
 * `SymplecticGeometry.IsLefschetzFibration.manifoldMorseIndex_comp`: at a critical point `p` of a
@@ -653,6 +655,22 @@ theorem isClosed_fiberClosure [TopologicalSpace Y] [T1Space Y] (hπ : Continuous
       exact ⟨Finset.mem_complOpens.1 y.property, fun _ ↦ hy⟩
   rw [← isOpen_compl_iff, h]
   exact B.complOpens.isOpen.isOpenMap_subtypeVal _ (isOpen_compl_singleton.preimage hπ)
+
+/-- Let `f : X' → X` carry the complement of the finite set `B'` exactly into that of `B`, and let
+`g` be the map it induces between these complements. Then the fibre closures of `π ∘ g` are the
+preimages under `f` of those of `π`. -/
+theorem fiberClosure_comp_eq_preimage {X' : Type*} [TopologicalSpace X'] [T1Space X']
+    {B' : Finset X'} {f : X' → X} (hB : ∀ x, x ∈ B'.complOpens ↔ f x ∈ B.complOpens)
+    {g : B'.complOpens → B.complOpens} (hg : ∀ x, (g x : X) = f x) (π : B.complOpens → Y)
+    (t : Y) : fiberClosure B' (π ∘ g) t = f ⁻¹' fiberClosure B π t := by
+  ext x
+  have hB' : x ∈ B' ↔ f x ∈ B := by simpa using (hB x).not
+  rw [mem_preimage, mem_fiberClosure_iff, mem_fiberClosure_iff]
+  refine or_congr hB' ⟨fun ⟨hx, h⟩ ↦ ⟨(hB x).1 hx, ?_⟩, fun ⟨hx, h⟩ ↦ ⟨(hB x).2 hx, ?_⟩⟩
+  · rw [← h, Function.comp_apply]
+    exact congrArg π (Subtype.ext (hg ⟨x, hx⟩).symm)
+  · rw [← h, Function.comp_apply]
+    exact congrArg π (Subtype.ext (hg _))
 
 variable {E H : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [TopologicalSpace H]
   {I : ModelWithCorners ℝ E H} [ChartedSpace H X] [IsManifold I (⊤ : ℕ∞) X]
