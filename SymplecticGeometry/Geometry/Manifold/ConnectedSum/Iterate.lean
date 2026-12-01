@@ -174,9 +174,8 @@ theorem IsReversedProjectiveSum.of_diffeomorph {E' : Type*} [NormedAddCommGroup 
       IsReversedProjectiveSum oM' oX N → IsReversedProjectiveSum oM oX N
   | 0, _, _, _, _, _, ⟨φ, hφ⟩ =>
     ⟨ψ.trans φ, fun x ↦ by rw [Diffeomorph.coe_trans]; exact (hφ (ψ x)).comp (hψ x)⟩
-  | _ + 1, _, _, _, _, _, ⟨Y, _, _, _, _, _, _, oY, hY, φ, hφ⟩ =>
-    ⟨Y, inferInstance, inferInstance, inferInstance, inferInstance, inferInstance, inferInstance,
-      oY, hY.of_diffeomorph ψ hψ, φ, hφ⟩
+  | _ + 1, _, _, _, _, _, ⟨_, _, _, _, _, _, _, _, hY, φ, hφ⟩ =>
+    (hY.of_diffeomorph ψ hψ).succ φ hφ
 
 /-- **Changing the model of the starting manifold.** For a diffeomorphism of models `Φ`, if the
 identity of `M` onto its re-modelled copy `Remodel Φ M` preserves the orientations `oM` and `oM'`
