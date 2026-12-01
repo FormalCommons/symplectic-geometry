@@ -178,7 +178,7 @@ Further choices of this design:
   `σ.prod η.coadjointOrbitForm`, which is the page's
   $\omega\oplus\omega_{\mathcal O}$ with its plus sign, has the Tau Ceti
   moment map `fun p ↦ μ p.1 + ι p.2`
-  (`h.prod η.isEquivariantMomentMap_coadjointOrbitForm`). If
+  (`h.prod_coadjointOrbitForm η`). If
   $\mu^{\mathrm p}=-\mu$ is the page's moment map, this is
   $-(\mu^{\mathrm p}(x)-\iota(q))$, that is, minus the page's
   $\widetilde\mu$, as the sign convention asks. Its zero level is
@@ -351,7 +351,7 @@ The preimage of an embedded coadjoint orbit as a manifold, in
 `TauCeti.SmoothTwoForm.IsEquivariantMomentMap`. Fix `η : 𝔤*`, write
 `O := G ⧸ (Lie.coadjointRepresentation ℝ I G).stabilizer η`,
 `ι := (Lie.coadjointRepresentation ℝ I G).orbitMap η`,
-`hP := h.prod η.isEquivariantMomentMap_coadjointOrbitForm` (the product
+`hP := h.prod_coadjointOrbitForm η` (the product
 moment map `fun p ↦ μ p.1 + ι p.2` of `σ.prod η.coadjointOrbitForm`),
 `hemb : Topology.IsEmbedding fun q : O ↦ ⇑(ι q)`, and
 `hfree : ∀ x ∈ h.orbitLevel η, MulAction.stabilizer G x = ⊥`.
