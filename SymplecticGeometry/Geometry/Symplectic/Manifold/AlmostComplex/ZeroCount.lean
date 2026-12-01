@@ -16,9 +16,9 @@ public import TauCeti.Topology.VectorBundle.Orientation.Complex.EulerClass
 public import Mathlib.Topology.VectorBundle.Riemannian
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.Section.Linearization
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.Section.TransverseZeroCount
+import SymplecticGeometry.Geometry.Symplectic.Manifold.ComplexOrientation
 import SymplecticGeometry.LinearAlgebra.ComplexStructure.Dominant
 import SymplecticGeometry.Topology.Algebra.Module.ComplexSmulI
-import TauCeti.Geometry.Symplectic.Orientation
 
 /-!
 # Zeros of sections with dominant complex-linear part
@@ -47,8 +47,9 @@ Then:
 At a zero, `TauCeti.AlmostComplexStructure.exists_orientation_map_eq_of_comp_eq_id` (from
 `LinearAlgebra/ComplexStructure/Dominant.lean`) makes the linearization an isomorphism carrying
 the complex orientation of `J z` to that of multiplication by `i` on `L z`. The first is the
-symplectic orientation of `σ` at `z` (`TauCeti.AlmostComplexStructure.orientation_eq_of_tames`
-and `TauCeti.SmoothTwoForm.IsNondegenerate.orientationAt_volumeOrientation`), and the second is
+symplectic orientation of `σ` at `z`
+(`TauCeti.SmoothTwoForm.Tames.orientationAt_volumeOrientation`, from
+`Geometry/Symplectic/Manifold/ComplexOrientation.lean`), and the second is
 the complex orientation of the fibre (`TauCeti.AlmostComplexStructure.orientation_ofComplexModule`
 and `TauCeti.VectorBundleOrientation.complex_apply`). The count is then
 `TauCeti.VectorBundleOrientation.evalFundamentalClass_eulerClass_eq_sum_sign_of_boundaryless`
@@ -113,10 +114,9 @@ theorem Tames.exists_orientation_map_eq_complex (hJ : σ.Tames J) (hE : finrank 
     (J := J.almostComplexStructureAt z) (J' := AlmostComplexStructure.ofComplexModule (L z))
     (by rwa [hJz, hi]) (by rwa [hJz, hi]) hE hk'
   refine ⟨D, hD, ?_⟩
-  rw [hJ.isNondegenerate.orientationAt_volumeOrientation hE,
-    ← AlmostComplexStructure.orientation_eq_of_tames (hJ.isNondegenerate.tames_iff.1 hJ z) hE, ho,
-    AlmostComplexStructure.orientation_ofComplexModule, VectorBundleOrientation.reindex_apply,
-    VectorBundleOrientation.complex_apply, ← Orientation.reindex_trans]
+  rw [hJ.orientationAt_volumeOrientation hE, ho, AlmostComplexStructure.orientation_ofComplexModule,
+    VectorBundleOrientation.reindex_apply, VectorBundleOrientation.complex_apply,
+    ← Orientation.reindex_trans]
   exact congrArg (Orientation.reindex ℝ (L z) · _) (Equiv.ext fun _ ↦ by simp)
 
 variable [CompactSpace M]
