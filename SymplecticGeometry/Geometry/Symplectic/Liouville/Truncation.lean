@@ -92,6 +92,11 @@ diffeomorphism from `∂W` onto the boundary of `{f ≤ T}`; when `∂W` is empt
   `{f ≤ T}`, `{f < T}` and `{f = T}` in terms of `W`, its interior and the end, and
   `SymplecticGeometry.IsStrongFilling.setOf_completionHeight_nonpos`: `{f ≤ 0}` is the image of
   `W`.
+* `SymplecticGeometry.IsStrongFilling.isCompact_setOf_completionHeight_le`: when `W` is compact,
+  every sublevel `{f ≤ T}` is compact, and so is the subtype
+  (`SymplecticGeometry.IsStrongFilling.compactSpace_setOf_completionHeight_le`). For `T ≥ 0` the
+  sublevel is the image of `W` together with a compact slab of the end, and for smaller `T` it is
+  a closed subset of `{f ≤ 0}`.
 * `SymplecticGeometry.IsStrongFilling.interior_setOf_completionHeight_le`,
   `SymplecticGeometry.IsStrongFilling.boundary_setOf_completionHeight_le`: the charted interior
   of the truncation is the part over `{f < T}`, and its boundary the part over the slice
@@ -348,6 +353,24 @@ theorem setOf_completionHeight_le {T : ℝ} (hT : 0 ≤ T) :
     · exact (completionHeight_toCompletion_nonpos p).trans hT
     · rw [mem_ofPred_eq, completionHeight_completionEnd (by linarith [h.collarWidth_pos, hq.1])]
       exact hq.2
+
+/-- When `W` is compact, every sublevel `{f ≤ T}` of `f = completionHeight` is compact, for
+every real `T`, negative ones included. -/
+theorem isCompact_setOf_completionHeight_le [CompactSpace W] (T : ℝ) :
+    IsCompact {z | h.completionHeight z ≤ T} := by
+  have hK : IsCompact {z | h.completionHeight z ≤ max T 0} := by
+    rw [setOf_completionHeight_le (le_max_right T 0)]
+    exact (isCompact_range h.contMDiff_toCompletion.continuous).union
+      (h.isCompact_completionEnd_image_Icc (by linarith [h.collarWidth_pos]))
+  exact hK.of_isClosed_subset
+    (isClosed_le h.contMDiff_completionHeight.continuous continuous_const)
+    fun _ hz ↦ le_trans hz (le_max_left T 0)
+
+/-- When `W` is compact, every truncation `{f ≤ T}` of the completion, `f = completionHeight`,
+is a compact space. -/
+instance compactSpace_setOf_completionHeight_le [CompactSpace W] (T : ℝ) :
+    CompactSpace {z | h.completionHeight z ≤ T} :=
+  isCompact_iff_compactSpace.1 (isCompact_setOf_completionHeight_le T)
 
 /-- For `T ≥ 0`, the strict sublevel `{f < T}` of `f = completionHeight` is the image of the
 interior of `W` together with the slab `[0, T) × ∂W` of the end. -/
