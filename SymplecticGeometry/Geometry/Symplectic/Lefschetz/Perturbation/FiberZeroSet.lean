@@ -135,6 +135,7 @@ theorem norm_zeroOnePart_powerConnection_smul_sub_smul_lt_of_injective {x : M}
     have h2 : Module.finrank ℝ (PowerBundle P k x) = 2 :=
       finrank_real_eq_two_of_finrank_complex_eq_one (PowerBundle.finrank_eq_one P k x)
     have := LinearMap.finrank_le_finrank_of_injective (f := L.toLinearMap) (by exact hL)
+    -- `TangentSpace I x` is `E` by definition, with the same real module structure.
     change Module.finrank ℝ E ≤ _ at this
     omega
   have hpair : ∀ v, pairOneZeroPart J α k s x v = (A v, C v) := pairOneZeroPart_apply k s x
