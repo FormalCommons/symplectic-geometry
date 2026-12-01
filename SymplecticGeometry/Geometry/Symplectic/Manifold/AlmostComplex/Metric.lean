@@ -64,7 +64,6 @@ identifications `SymplecticGeometry.Bundle.ContMDiffTwoForm.tangentEquiv` of two
 For any `RiemannianBundle` metric on `TM` with `⟪u, v⟫ = σ(u, J v)`, the hypothesis of Tau Ceti's
 `TauCeti.SmoothTwoForm.compatible_of_inner_eq`:
 
-* `TauCeti.SmoothAlmostComplexStructure.inner_apply_left_eq_neg`: `J` is skew-adjoint.
 * `TauCeti.SmoothAlmostComplexStructure.apply_eq_mgradient_of_eval₂_eq`: if `σ(X, ·) = df_x`,
   then `J X` is the gradient of `f` at `x`.
 * `TauCeti.SmoothTwoForm.norm_hamiltonianVectorField_of_inner_eq`: `‖X_f(x)‖ = ‖df_x‖`.
@@ -285,13 +284,6 @@ variable [RiemannianBundle (fun x : M ↦ TangentSpace I x)] {σ : SmoothTwoForm
   {J : SmoothAlmostComplexStructure I M}
 
 namespace SmoothAlmostComplexStructure
-
-omit [FiniteDimensional ℝ E] in
-/-- If `⟪u, v⟫ = σ(u, J v)`, then `J` is skew-adjoint: `⟪J u, w⟫ = -⟪u, J w⟫`. -/
-theorem inner_apply_left_eq_neg (hJ : ∀ x u v, ⟪u, v⟫ = σ.eval₂ x u (J x v)) (x : M)
-    (u w : TangentSpace I x) : ⟪J x u, w⟫ = -⟪u, J x w⟫ := by
-  rw [inner_apply_left_of_inner_eq hJ, hJ, apply_apply, SmoothBundleForm.eval₂_neg_right,
-    _root_.neg_neg]
 
 /-- If `⟪u, v⟫ = σ(u, J v)` and the vector `X` at `x` satisfies `σ(X, ·) = df_x`, then `J X` is
 the gradient of `f` at `x`. No nondegeneracy of `σ` is needed. -/
