@@ -48,7 +48,9 @@ the hypotheses of that theorem.
   ball of radius `ε`, for an `ε > 0` (`BlowupChart.ballRadius c`) whose closed ball lies in the
   target of the chart. When `c` is holomorphic, the ball preserves the complex orientations at
   `0`: there `ρ` has derivative `ε • id`, and `c.symm` is a local biholomorphism. Being a local
-  diffeomorphism of a connected space, it then preserves them at every point.
+  diffeomorphism of a connected space, it then preserves them at every point. The same argument
+  works for a chart `c` of the smooth real maximal atlas of a real manifold `M` and an orientation
+  of `M` that `c` carries at `p₀` to the complex orientation of the Hermitian space.
 * The second summand is `EuclideanComplexProjectiveSpace n` with the opposite of its complex
   orientation, and `EuclideanComplexProjectiveSpace.connectedSumBall n` is `u ↦ [u : 1]`, the
   inverse of the affine chart at the last coordinate. Being holomorphic, it preserves the complex
@@ -94,7 +96,10 @@ connected sum are local diffeomorphisms
 diffeomorphism,
 `SymplecticGeometry.Blowup.connectedSumDiffeomorph c`. This last step follows the proof of Tau
 Ceti's `TauCeti.ConnectedSum.assocDiffeomorph`, which builds a diffeomorphism out of a connected
-sum in the same way with `IsLocalDiffeomorph.diffeomorphOfBijective`.
+sum in the same way with `IsLocalDiffeomorph.diffeomorphOfBijective`. None of these smooth
+statements uses the complex structure of `M`: they hold for a smooth real manifold `M` charted on
+`Fin (n + 1) → ℂ` and a chart `c` of its smooth real maximal atlas, and so for a holomorphic chart
+of a complex manifold through `Blowup.instFactMemMaximalAtlasReal`.
 
 ## Main definitions
 
@@ -133,7 +138,9 @@ sum in the same way with `IsLocalDiffeomorph.diffeomorphOfBijective`.
 
 * `SymplecticGeometry.BlowupChart.isOpenEmbedding_connectedSumBall`,
   `SymplecticGeometry.BlowupChart.isLocalDiffeomorph_connectedSumBall`,
-  `SymplecticGeometry.BlowupChart.isOrientationPreservingAt_connectedSumBall`;
+  `SymplecticGeometry.BlowupChart.isOrientationPreservingAt_connectedSumBall`, and
+  `BlowupChart.isOrientationPreservingAt_connectedSumBall_of_isOrientationPreservingAt`
+  for an orientation of a real manifold `M`;
 * `SymplecticGeometry.EuclideanComplexProjectiveSpace.isOpenEmbedding_connectedSumBall`,
   `SymplecticGeometry.EuclideanComplexProjectiveSpace.isLocalDiffeomorph_connectedSumBall`,
   `SymplecticGeometry.EuclideanComplexProjectiveSpace.isOrientationPreservingAt_connectedSumBall`,
@@ -207,6 +214,11 @@ theorem euclideanChart_symm_apply (v : EuclideanSpace ℂ (Fin (n + 1))) :
 theorem zero_mem_euclideanChart_target : 0 ∈ c.euclideanChart.target := by
   simpa [euclideanChart_def] using c.zero_mem_target
 
+/-- The centre `p₀` lies in the source of `c.euclideanChart`. -/
+theorem mem_euclideanChart_source : remodelHomeomorph _ M p₀ ∈ c.euclideanChart.source := by
+  rw [euclideanChart_def, remodelChart_source]
+  simpa using c.mem_source
+
 /-- When `c` is a holomorphic chart of `M`, `c.euclideanChart` is a holomorphic chart of `M`
 re-modelled on `EuclideanSpace ℂ (Fin (n + 1))`. -/
 theorem euclideanChart_mem_maximalAtlas [IsManifold 𝓘(ℂ, Fin (n + 1) → ℂ) ω M]
@@ -216,6 +228,14 @@ theorem euclideanChart_mem_maximalAtlas [IsManifold 𝓘(ℂ, Fin (n + 1) → �
   remodelChart_mem_maximalAtlas
     (IsManifold.maximalAtlas_eq_of_ne_zero (I := 𝓘(ℂ, Fin (n + 1) → ℂ)) (M := M) (m := ω) (n := ∞)
       (by simp) (by simp) ▸ hc)
+
+/-- When `c` is a chart of the smooth real maximal atlas of `M`, `c.euclideanChart` is a chart of
+the smooth real maximal atlas of `M` re-modelled on `EuclideanSpace ℂ (Fin (n + 1))`. -/
+theorem euclideanChart_mem_maximalAtlas_real [IsManifold 𝓘(ℝ, Fin (n + 1) → ℂ) ∞ M]
+    (hc : c.toOpenPartialHomeomorph ∈ IsManifold.maximalAtlas 𝓘(ℝ, Fin (n + 1) → ℂ) ∞ M) :
+    c.euclideanChart ∈ IsManifold.maximalAtlas 𝓘(ℝ, EuclideanSpace ℂ (Fin (n + 1))) ∞
+      (Remodel (EuclideanSpace.equiv (Fin (n + 1)) ℂ).toDiffeomorph.symm M) :=
+  remodelChart_mem_maximalAtlas_restrictScalars hc
 
 theorem exists_closedBall_subset_euclideanChart_target :
     ∃ ε : ℝ, 0 < ε ∧ closedBall 0 ε ⊆ c.euclideanChart.target :=
@@ -271,38 +291,75 @@ theorem isOpenEmbedding_connectedSumBall : Topology.IsOpenEmbedding c.connectedS
   isOpenEmbedding_symm_comp_univBall c.ballRadius_pos
     (ball_subset_closedBall.trans c.closedBall_ballRadius_subset)
 
-variable [IsManifold 𝓘(ℂ, Fin (n + 1) → ℂ) ω M]
-
-theorem isLocalDiffeomorph_connectedSumBall
-    (hc : c.toOpenPartialHomeomorph ∈ IsManifold.maximalAtlas 𝓘(ℂ, Fin (n + 1) → ℂ) ω M) :
+/-- For a chart `c` of the smooth real maximal atlas of `M`, the ball `c.connectedSumBall` is a
+smooth local diffeomorphism. -/
+theorem isLocalDiffeomorph_connectedSumBall [IsManifold 𝓘(ℝ, Fin (n + 1) → ℂ) ∞ M]
+    (hc : c.toOpenPartialHomeomorph ∈ IsManifold.maximalAtlas 𝓘(ℝ, Fin (n + 1) → ℂ) ∞ M) :
     IsLocalDiffeomorph 𝓘(ℝ, EuclideanSpace ℂ (Fin (n + 1))) 𝓘(ℝ, EuclideanSpace ℂ (Fin (n + 1)))
       ∞ c.connectedSumBall :=
-  isLocalDiffeomorph_symm_comp_univBall le_rfl
-    (IsManifold.maximalAtlas_subset_restrictScalars_of_ne_zero ∞ (by simp)
-      (c.euclideanChart_mem_maximalAtlas hc))
+  isLocalDiffeomorph_symm_comp_univBall le_rfl (c.euclideanChart_mem_maximalAtlas_real hc)
     c.ballRadius_pos (ball_subset_closedBall.trans c.closedBall_ballRadius_subset)
 
+/-- Let `c` be a chart of the smooth real maximal atlas of `M`, and `o` an orientation of `M`,
+re-modelled on `EuclideanSpace ℂ (Fin (n + 1))`, for which `c.euclideanChart` preserves
+orientation at `p₀`, from `o` to the complex orientation of `EuclideanSpace ℂ (Fin (n + 1))`.
+Then the ball `c.connectedSumBall` preserves orientation at every point, from that complex
+orientation to `o`. -/
+theorem isOrientationPreservingAt_connectedSumBall_of_isOrientationPreservingAt
+    [IsManifold 𝓘(ℝ, Fin (n + 1) → ℂ) ∞ M]
+    (hc : c.toOpenPartialHomeomorph ∈ IsManifold.maximalAtlas 𝓘(ℝ, Fin (n + 1) → ℂ) ∞ M)
+    {o : Manifold.Orientation 𝓘(ℝ, EuclideanSpace ℂ (Fin (n + 1)))
+      (Remodel (EuclideanSpace.equiv (Fin (n + 1)) ℂ).toDiffeomorph.symm M) (Fin (2 * n + 1 + 1))}
+    (ho : o.IsOrientationPreservingAt
+      (complexManifoldOrientationOfFinrank (EuclideanSpace ℂ (Fin (n + 1)))
+        (EuclideanSpace ℂ (Fin (n + 1))) (r := n) (by simp))
+      c.euclideanChart (remodelHomeomorph _ M p₀))
+    (v : EuclideanSpace ℂ (Fin (n + 1))) :
+    (complexManifoldOrientationOfFinrank (EuclideanSpace ℂ (Fin (n + 1)))
+        (EuclideanSpace ℂ (Fin (n + 1))) (r := n) (by simp)).IsOrientationPreservingAt
+      o c.connectedSumBall v := by
+  -- The ball is a local diffeomorphism of a connected space, so it is enough to check `0`, where
+  -- `univBall` has derivative `ε • id` and `c.euclideanChart.symm` preserves orientation.
+  refine ((c.isLocalDiffeomorph_connectedSumBall hc).isOrientationPreservingAt_iff
+    (by simp) _ _ 0 v).1 ?_
+  have h0 : c.euclideanChart.symm 0 = remodelHomeomorph _ M p₀ := by
+    rw [← c.connectedSumBall_zero, connectedSumBall_def, Function.comp_apply, univBall_apply_zero]
+  have hφ := (h0 ▸ ho).symm_of_mem_maximalAtlas
+    (IsManifold.maximalAtlas_subset_of_le (by simp) (c.euclideanChart_mem_maximalAtlas_real hc))
+    c.zero_mem_euclideanChart_target
+  rw [connectedSumBall_def]
+  exact (univBall_apply_zero (0 : EuclideanSpace ℂ (Fin (n + 1))) c.ballRadius ▸ hφ).comp
+    (isOrientationPreservingAt_univBall_zero c.ballRadius_pos _)
+
+open scoped TauCeti.ComplexManifold in
+/-- For a holomorphic chart `c`, the chart `c.euclideanChart` preserves orientation at `p₀`, from
+the complex orientation of `M`, re-modelled on `EuclideanSpace ℂ (Fin (n + 1))`, to the complex
+orientation of that space. -/
+theorem isOrientationPreservingAt_euclideanChart [IsManifold 𝓘(ℂ, Fin (n + 1) → ℂ) ω M]
+    (hc : c.toOpenPartialHomeomorph ∈ IsManifold.maximalAtlas 𝓘(ℂ, Fin (n + 1) → ℂ) ω M) :
+    (complexManifoldOrientationOfFinrank (EuclideanSpace ℂ (Fin (n + 1)))
+        (Remodel (EuclideanSpace.equiv (Fin (n + 1)) ℂ).toDiffeomorph.symm M) (r := n)
+          (by simp)).IsOrientationPreservingAt
+      (complexManifoldOrientationOfFinrank (EuclideanSpace ℂ (Fin (n + 1)))
+        (EuclideanSpace ℂ (Fin (n + 1))) (r := n) (by simp))
+      c.euclideanChart (remodelHomeomorph _ M p₀) :=
+  (c.euclideanChart.isLocalDiffeomorphAt_of_mem_maximalAtlas (c.euclideanChart_mem_maximalAtlas hc)
+    c.mem_euclideanChart_source).isOrientationPreservingAt_complexManifoldOrientationOfFinrank _ _ ∞
+
+open scoped TauCeti.ComplexManifold in
 /-- For a holomorphic chart `c`, the ball `c.connectedSumBall` preserves at every point the
 complex orientations of `EuclideanSpace ℂ (Fin (n + 1))` and of `M`, re-modelled on it. -/
-theorem isOrientationPreservingAt_connectedSumBall
+theorem isOrientationPreservingAt_connectedSumBall [IsManifold 𝓘(ℂ, Fin (n + 1) → ℂ) ω M]
     (hc : c.toOpenPartialHomeomorph ∈ IsManifold.maximalAtlas 𝓘(ℂ, Fin (n + 1) → ℂ) ω M)
     (v : EuclideanSpace ℂ (Fin (n + 1))) :
     (complexManifoldOrientationOfFinrank (EuclideanSpace ℂ (Fin (n + 1)))
         (EuclideanSpace ℂ (Fin (n + 1))) (r := n) (by simp)).IsOrientationPreservingAt
       (complexManifoldOrientationOfFinrank (EuclideanSpace ℂ (Fin (n + 1)))
         (Remodel (EuclideanSpace.equiv (Fin (n + 1)) ℂ).toDiffeomorph.symm M) (r := n) (by simp))
-      c.connectedSumBall v := by
-  -- The ball is a local diffeomorphism of the connected space `EuclideanSpace ℂ (Fin (n + 1))`,
-  -- so it is enough to check the point `0`, where `univBall` has derivative `ε • id`.
-  have hd := c.isLocalDiffeomorph_connectedSumBall hc
-  refine (hd.isOrientationPreservingAt_iff (by simp) _ _ 0 v).1 ?_
-  have hφ := (c.euclideanChart.isLocalDiffeomorphAt_symm_of_mem_maximalAtlas
-    (c.euclideanChart_mem_maximalAtlas hc)
-    c.zero_mem_euclideanChart_target).isOrientationPreservingAt_complexManifoldOrientation ∞
-  rw [complexManifoldOrientationOfFinrank_def, complexManifoldOrientationOfFinrank_def,
-    connectedSumBall_def]
-  exact ((univBall_apply_zero (0 : EuclideanSpace ℂ (Fin (n + 1))) c.ballRadius ▸
-    hφ.reindex _).comp (isOrientationPreservingAt_univBall_zero c.ballRadius_pos _))
+      c.connectedSumBall v :=
+  c.isOrientationPreservingAt_connectedSumBall_of_isOrientationPreservingAt
+    (IsManifold.maximalAtlas_subset_restrictScalars_of_ne_zero ∞ (by simp) hc)
+    (c.isOrientationPreservingAt_euclideanChart hc) v
 
 end BlowupChart
 
@@ -1092,12 +1149,10 @@ theorem isLocalDiffeomorph_connectedSumInrModel :
       (hg := (projectiveBlowupModelDiffeomorph n).isLocalDiffeomorph _)).comp
       (hg := BlowupModel.isLocalDiffeomorph_radialRescale c.ballRadius_pos _)
 
-variable [IsManifold 𝓘(ℂ, Fin (n + 1) → ℂ) ω M]
-  [Fact (c.toOpenPartialHomeomorph ∈ IsManifold.maximalAtlas 𝓘(ℂ, Fin (n + 1) → ℂ) ω M)]
-
 /-- For a holomorphic chart `c`, the punctured `M` is mapped into the blowup by a local
 biholomorphism. -/
-theorem isLocalDiffeomorph_connectedSumInl_complex :
+theorem isLocalDiffeomorph_connectedSumInl_complex [IsManifold 𝓘(ℂ, Fin (n + 1) → ℂ) ω M]
+    [Fact (c.toOpenPartialHomeomorph ∈ IsManifold.maximalAtlas 𝓘(ℂ, Fin (n + 1) → ℂ) ω M)] :
     IsLocalDiffeomorph 𝓘(ℂ, EuclideanSpace ℂ (Fin (n + 1))) 𝓘(ℂ, EuclideanSpace ℂ (Fin (n + 1)))
       ∞ (connectedSumInl c) := by
   rw [connectedSumInl_eq_comp, ← coe_remodelDiffeomorph (n := ∞)]
@@ -1105,16 +1160,22 @@ theorem isLocalDiffeomorph_connectedSumInl_complex :
     (hg := (isLocalDiffeomorph_inl c _).of_le le_top)).comp
     (hg := (remodelDiffeomorph _ _).isLocalDiffeomorph _)
 
-/-- For a holomorphic chart `c`, the punctured `M` is mapped into the blowup by a smooth local
-diffeomorphism of the underlying real manifolds. -/
+variable [IsManifold 𝓘(ℝ, Fin (n + 1) → ℂ) ∞ M]
+  [Fact (c.toOpenPartialHomeomorph ∈ IsManifold.maximalAtlas 𝓘(ℝ, Fin (n + 1) → ℂ) ∞ M)]
+
+/-- For a chart `c` of the smooth real maximal atlas of `M`, the punctured `M` is mapped into the
+blowup by a smooth local diffeomorphism of the underlying real manifolds. -/
 theorem isLocalDiffeomorph_connectedSumInl :
     IsLocalDiffeomorph 𝓘(ℝ, EuclideanSpace ℂ (Fin (n + 1))) 𝓘(ℝ, EuclideanSpace ℂ (Fin (n + 1)))
-      ∞ (connectedSumInl c) :=
-  fun x ↦ (isLocalDiffeomorph_connectedSumInl_complex c x).restrictScalars ℝ
+      ∞ (connectedSumInl c) := by
+  rw [connectedSumInl_eq_comp, ← coe_remodelDiffeomorph (n := ∞)]
+  exact fun x ↦ (((isLocalDiffeomorph_connectedSumInlOpens c x).restrictScalars ℝ).comp
+    (hg := isLocalDiffeomorph_inl_real c _)).comp
+    (hg := ((remodelDiffeomorph _ _).isLocalDiffeomorph _).restrictScalars ℝ)
 
 omit [T2Space M] in
-/-- For a holomorphic chart `c`, the punctured projective space is mapped into the blowup by a
-smooth local diffeomorphism of the underlying real manifolds. -/
+/-- For a chart `c` of the smooth real maximal atlas of `M`, the punctured projective space is
+mapped into the blowup by a smooth local diffeomorphism of the underlying real manifolds. -/
 theorem isLocalDiffeomorph_connectedSumInr :
     IsLocalDiffeomorph 𝓘(ℝ, EuclideanSpace ℂ (Fin (n + 1))) 𝓘(ℝ, EuclideanSpace ℂ (Fin (n + 1)))
       ∞ (connectedSumInr c) := by
@@ -1250,11 +1311,11 @@ private theorem bijective_lift_connectedSumInl_connectedSumInr :
 
 open scoped TauCeti.ComplexManifold
 
-variable [IsManifold 𝓘(ℂ, Fin (n + 1) → ℂ) ω M]
-  [Fact (c.toOpenPartialHomeomorph ∈ IsManifold.maximalAtlas 𝓘(ℂ, Fin (n + 1) → ℂ) ω M)]
+variable [IsManifold 𝓘(ℝ, Fin (n + 1) → ℂ) ∞ M]
+  [Fact (c.toOpenPartialHomeomorph ∈ IsManifold.maximalAtlas 𝓘(ℝ, Fin (n + 1) → ℂ) ∞ M)]
 
-/-- For a holomorphic chart `c`, the map glued from the two pieces is a smooth local
-diffeomorphism from the connected sum, with the charts of Tau Ceti's
+/-- For a chart `c` of the smooth real maximal atlas of `M`, the map glued from the two pieces
+is a smooth local diffeomorphism from the connected sum, with the charts of Tau Ceti's
 `TauCeti.ConnectedSum.chartedSpace`. -/
 private theorem isLocalDiffeomorph_lift_connectedSumInl_connectedSumInr :
     letI := TauCeti.ConnectedSum.chartedSpace (H := EuclideanSpace ℂ (Fin (n + 1)))
@@ -1276,7 +1337,8 @@ private theorem isLocalDiffeomorph_lift_connectedSumInl_connectedSumInr :
       funext (ConnectedSum.lift_inr _ _ _)]
     exact isLocalDiffeomorph_connectedSumInr c
 
-/-- **The blowup as a connected sum.** For a holomorphic chart `c` of `M` centred at `p₀`, the
+/-- **The blowup as a connected sum.** For a chart `c` of the smooth real maximal atlas of `M`,
+centred at `p₀`, the
 connected sum of `M` and the complex projective space of dimension `n + 1` along the balls
 `c.connectedSumBall` and `EuclideanComplexProjectiveSpace.connectedSumBall n`, with the charts of
 `TauCeti.ConnectedSum.chartedSpace`, is diffeomorphic to the blowup `Blowup c`, both as smooth real
