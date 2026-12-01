@@ -36,8 +36,9 @@ separated for the rescaled distance, and every point where `∂̄ (s k)` dominat
   (`SymplecticGeometry.RescaledUnitaryCharts.exists_rpow_mul_norm_zeroOnePart_powerConnection_le`).
 * `IsUniformlyTransverseDel.eventually_mul_norm_le_norm_fderiv_delReading`:
   if moreover `s` is uniformly transverse in the sense of `∂` with constant `η > 0`, then for
-  `k` large, at every such point, `η * ‖v‖ ≤ ‖fderiv ℝ u 0 v‖` for all `v`. In dimension zero
-  this holds since `v = 0`.
+  `k` large, at every such point, `η * ‖v‖ ≤ ‖fderiv ℝ u 0 v‖` for all `v`, by
+  `RescaledUnitaryCharts.mul_norm_le_norm_fderiv_delReading_of_le_delTransversalityQuantity`,
+  which holds in every dimension.
 * `IsAsymptoticallyHolomorphic.exists_norm_fderiv_delReading_sub_le`:
   there is `c > 0` such that, for `k` large, every centre `y` and every `z` in the closed unit
   ball, `u` is differentiable at `z` and `‖fderiv ℝ u z - fderiv ℝ u 0‖ ≤ c * ‖z‖`. The second
@@ -139,16 +140,11 @@ theorem IsUniformlyTransverseDel.eventually_mul_norm_le_norm_fderiv_delReading
       κ * ‖J.oneZeroPart (powerConnection α k (s k) y)‖ ≤
           ‖J.zeroOnePart (powerConnection α k (s k) y)‖ →
         ∀ v, η * ‖v‖ ≤ ‖fderiv ℝ (D.delReading k y (s k)) 0 v‖ := by
-  cases isEmpty_or_nonempty ι with
-  | inl _ =>
-    refine Filter.Eventually.of_forall fun k y _ v ↦ ?_
-    simp [Subsingleton.elim v 0]
-  | inr _ =>
-    obtain ⟨C, hC⟩ := IsAsymptoticallyHolomorphic.exists_norm_delReading_zero_le D hg hJ hα hρ₀ hs
-    filter_upwards [hC, (D.isUniformlyTransverseDel_def).1 ht,
-      Real.eventually_mul_rpow_neg_half_lt (κ⁻¹ * C) hη] with k hCk htk hsmall y hy
-    exact (D.le_delTransversalityQuantity_iff k (s k) y).1 (htk y)
-      ((hCk y hκ hy).trans_lt hsmall)
+  obtain ⟨C, hC⟩ := IsAsymptoticallyHolomorphic.exists_norm_delReading_zero_le D hg hJ hα hρ₀ hs
+  filter_upwards [hC, (D.isUniformlyTransverseDel_def).1 ht,
+    Real.eventually_mul_rpow_neg_half_lt (κ⁻¹ * C) hη] with k hCk htk hsmall y hy
+  exact D.mul_norm_le_norm_fderiv_delReading_of_le_delTransversalityQuantity (htk y)
+    ((hCk y hκ hy).trans_lt hsmall)
 
 end Compact
 
