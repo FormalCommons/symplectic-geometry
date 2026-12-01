@@ -12,6 +12,7 @@ import SymplecticGeometry.Geometry.Symplectic.Weinstein.Complement.Transversalit
 import SymplecticGeometry.Geometry.Symplectic.Lefschetz.Perturbation.CriticalPoint.Uniform
 import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.PeakFunction
 import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.PeakQuotient
+import SymplecticGeometry.Analysis.Calculus.MeanValue
 import SymplecticGeometry.Analysis.SpecialFunctions.Pow.Asymptotics
 
 /-!
@@ -42,16 +43,19 @@ on the closed ball of radius `r / 2`, for `r₀` small. The reading of `∂ s` v
 since there it is `∂` of `c⁻¹ f₀ G` for the quadratic model `f₀`, whose derivative vanishes at
 `0`. On the open ball `delReading_mul_gaussian` splits it as `Φ + E`, with
 `Φ w = G w • gaussianDel (1 / 2) (q ∘ e) (e.symm w)` and the `1`-jet of `E` of order `k^(-1/2)`;
-the `2`-jet of `Φ` is bounded uniformly, by `exists_jetNormAt_gaussianDel_le` and the bound
-`exists_jetNormAt_quotientModel_peakPair_le_uniform` on the jets of `f₀`. The mean value
-inequality for `fderiv ℝ Φ`, then for the reading of `∂ s`
-(`Convex.norm_image_sub_le_of_norm_fderiv_le'`), compares the reading with its derivative at the
-centre, and the bound on the sphere of radius `r / 2` follows by continuity.
+the `2`-jet of `Φ` is bounded uniformly, by `exists_jetNormAt_gaussian_smul_gaussianDel_le` and
+the bound `exists_jetNormAt_quotientModel_peakPair_le_uniform` on the jets of `f₀`. So the
+derivative of the reading of `∂ s` stays close to its value at the centre
+(`Convex.norm_fderiv_sub_le_of_norm_iteratedFDeriv_two_le` for `Φ`), which bounds the reading
+below on the open ball (`Convex.sub_mul_norm_sub_le_norm_image_sub_of_norm_fderiv_sub_le`), and
+the bound on the sphere of radius `r / 2` follows by continuity.
 
 ## Main results
 
 * `SymplecticGeometry.RescaledUnitaryCharts.exists_sub_mul_norm_le_norm_fderiv_delReading_change`:
   the lower bound `(η - C k^(-1/2)) ‖v‖ ≤ ‖D(∂ s)(0) v‖` for the changed section.
+* `RescaledUnitaryCharts.delReading_sub_smul_criticalPointCorrection_peakPair_zero`:
+  the reading of `∂ s` vanishes at the centre.
 * `SymplecticGeometry.RescaledUnitaryCharts.exists_sub_mul_norm_le_norm_delReading_change`:
   the lower bound `(η / 4 - C k^(-1/2)) ‖z‖ ≤ ‖∂ s (z)‖` for `‖z‖ ≤ r / 2`.
 
@@ -205,16 +209,37 @@ theorem exists_sub_mul_norm_le_norm_fderiv_delReading_change
     exact hΔ.trans (add_le_add h₁ h₂)
   have h := ContinuousLinearMap.sub_mul_norm_le_norm_add_apply hlow hΔ' v
   rwa [add_sub_cancel] at h
+
+omit [T2Space M] [I.Boundaryless] [RiemannianBundle fun x : M ↦ TangentSpace I x] in
+/-- **`∂` of the changed section vanishes at the centre.** For `k₀ ≤ k` with `k ≠ 0`,
+`0 < r ≤ 2` with `r / 2 < ρ₀ * √k`, and `c ≠ 0`, the reading at `a` of `∂` of
+`s - c⁻¹ • D.criticalPointCorrection k a r 0 (D.peakPair k a c s)` vanishes at `0`. -/
+theorem delReading_sub_smul_criticalPointCorrection_peakPair_zero {k : ℕ} (hk : k₀ ≤ k)
+    (hk0 : k ≠ 0) (a : M) {r : ℝ} (hr : 0 < r) (hr2 : r ≤ 2) (hrk : r / 2 < ρ₀ * √k) {c : ℂ}
+    (hc : c ≠ 0) (s : Π y, PowerBundle P k y) :
+    D.delReading k a (s - c⁻¹ • D.criticalPointCorrection k a r 0 (D.peakPair k a c s)) 0 = 0 := by
+  set f₀ := D.quotientModel k a (D.peakPair k a c s) 0
+  rw [← norm_eq_zero, D.norm_delReading_zero_eq_norm_modelDel hk,
+    modelDel_congr_of_eventuallyEq (D.reading_sub_smul_criticalPointCorrection_peakPair_eventuallyEq
+      hk hk0 a hr2 hrk hc s (z := 0) (by simpa using half_pos hr)), modelDel_smul,
+    modelDel_mul_gaussian ((D.contDiff_quotientModel (n := 1) k a _ 0).differentiable
+      one_ne_zero 0)]
+  have hd : flatDel f₀ 0 = 0 := by
+    ext v
+    simp [f₀]
+  have hG : gaussianConnectionForm (0 : StdSpace ι) = 0 := by
+    ext v
+    simp [gaussianConnectionForm_apply]
+  rw [hd, hG, norm_eq_zero]
+  ext v
+  simp
+
 /-- **`∂` of the changed section on the inner ball.** In the setting of
 `exists_sub_mul_norm_le_norm_fderiv_delReading_change`, there are `C` and `r₀ > 0` such that, for
 `k` large, at every centre `a` where the `(1,0)`-part of `D_k s₁ k` vanishes, for every
 `0 < r ≤ r₀` and every `z` with `‖z‖ ≤ r / 2`, the reading at `a` of `∂` of the changed section
 `s = s₁ k - c⁻¹ • D.criticalPointCorrection k a r 0 (D.peakPair k a c (s₁ k))` satisfies
-`(η / 4 - C * k ^ (-1/2)) * ‖z‖ ≤ ‖∂ s (z)‖`.
-
-The reading of `∂ s` vanishes at `0`, and by Taylor's formula it is its derivative at `0` up to
-an error of order `‖z‖ ^ 2 + k ^ (-1/2) ‖z‖`; for `r₀` small, the first term is at most
-`3 η / 4` times `‖z‖`. -/
+`(η / 4 - C * k ^ (-1/2)) * ‖z‖ ≤ ‖∂ s (z)‖`. -/
 theorem exists_sub_mul_norm_le_norm_delReading_change
     (hg : ∀ (y : M) (v w : TangentSpace I y), inner ℝ v w = σ.eval₂ y v (J y w))
     (hJ : σ.Compatible J) (hα : IsCircleConnectionForm α) (hρ₀ : 0 < ρ₀) {η : ℝ} (hη : 0 < η)
@@ -230,13 +255,10 @@ theorem exists_sub_mul_norm_le_norm_delReading_change
     D.exists_sub_mul_norm_le_norm_fderiv_delReading_change hg hJ hα hρ₀ hη hs htd hc hcs
   obtain ⟨C₁, hC₁0, hC₁⟩ := D.delReading_mul_gaussian hρ₀
   obtain ⟨B, hB⟩ := D.exists_jetNormAt_quotientModel_peakPair_le_uniform hg hJ hα hρ₀ hs hcs
-  obtain ⟨Kg, hKg⟩ := exists_jetNormAt_gaussianDel_le (σ := ι) (1 / 2 : ℝ) 1 2
-  obtain ⟨BG, hBG0, hBG⟩ := exists_jetNormAt_le_of_isCompact (𝕜 := ℝ)
-    (contDiff_ofReal_gaussian (E := StdSpace ι) (n := 2)) (isCompact_closedBall 0 1)
+  obtain ⟨KΦ, hKΦ⟩ := exists_jetNormAt_gaussian_smul_gaussianDel_le (ι := ι) 1 2
   set e := complexToRealEuclideanIsometry ι
   set Bq := ‖c⁻¹‖ * max B 0
-  set K := 4 * BG * (max Kg 0 * Bq)
-  have hK : 0 ≤ K := by positivity
+  set K := max KΦ 0 * Bq
   set C := C₀ + 2 * (C₁ * Bq)
   refine ⟨C, min r₁ (min 1 (3 * η / (2 * (K + 1)))), lt_min hr₁ (lt_min one_pos (by positivity)),
     ?_⟩
@@ -253,11 +275,7 @@ theorem exists_sub_mul_norm_le_norm_delReading_change
   set f₀ := D.quotientModel k a t 0
   set F := D.delReading k a s
   set U := ball (0 : StdSpace ι) (r / 2)
-  -- The reading of `s` near each point of `U`, and the reading divided by the Gaussian.
-  have hre : ∀ w ∈ U, D.reading k a s =ᶠ[𝓝 w]
-      c⁻¹ • fun y ↦ f₀ y * (Real.exp (-‖y‖ ^ 2 / 4) : ℂ) := fun w hw ↦
-    D.reading_sub_smul_criticalPointCorrection_peakPair_eventuallyEq hk hk0 a (by linarith)
-      (by linarith) hc (s₁ k) (mem_ball_zero_iff.1 hw)
+  -- The reading of `s` divided by the Gaussian, and its jets on `U`.
   set q : StdSpace ι → ℂ := fun y ↦ D.reading k a s y * Real.exp (‖y‖ ^ 2 / 4)
   have hqG : ∀ y, D.reading k a s y = q y * Real.exp (-‖y‖ ^ 2 / 4) := fun y ↦ by
     simp only [q]
@@ -268,8 +286,6 @@ theorem exists_sub_mul_norm_le_norm_delReading_change
   have hU1 : ∀ w ∈ U, ‖w‖ ≤ 1 := fun w hw ↦ by
     have := mem_ball_zero_iff.1 hw
     linarith
-  have hUρ : ∀ w ∈ U, w ∈ (D.chart k a).target := fun w hw ↦
-    D.ball_subset_target hk a (mem_ball_zero_iff.2 (by linarith [hU1 w hw]))
   have hqc : ∀ w ∈ U, ∀ n : ℕ, ContDiffAt ℝ n q w := fun w hw n ↦
     ((D.contDiff_quotientModel k a t 0).contDiffAt.const_smul c⁻¹).congr_of_eventuallyEq
       (hqe w hw)
@@ -277,119 +293,80 @@ theorem exists_sub_mul_norm_le_norm_delReading_change
     rw [jetNormAt_congr_of_eventuallyEq n (hqe w hw), jetNormAt_smul]
     exact mul_le_mul_of_nonneg_left ((hBk a ha w (hU1 w hw) n).trans (le_max_left _ _))
       (norm_nonneg _)
-  -- The Gaussian `∂` of `q`, and the error `E = F - Φ`.
-  set g := gaussianDel (1 / 2) (q ∘ e)
-  set Φ : StdSpace ι → EuclideanSpace ℂ ι := fun w ↦ (Real.exp (-‖w‖ ^ 2 / 4) : ℂ) • g (e.symm w)
-  have hqec : ∀ w ∈ U, ∀ n : ℕ, ContDiffAt ℝ n (q ∘ e) (e.symm w) := fun w hw n ↦ by
-    refine ContDiffAt.comp _ ?_ e.toContinuousLinearEquiv.contDiff.contDiffAt
-    simpa using hqc w hw n
-  have hgc : ∀ w ∈ U, ContDiffAt ℝ 2 (g ∘ e.symm) w := fun w hw ↦
-    (contDiffAt_gaussianDel (1 / 2) (by exact_mod_cast hqec w hw 3)).comp w
-      e.symm.toContinuousLinearEquiv.contDiff.contDiffAt
-  have hΦc : ∀ w ∈ U, ContDiffAt ℝ 2 Φ w := fun w hw ↦
-    contDiff_ofReal_gaussian.contDiffAt.smul (hgc w hw)
-  have hΦJ : ∀ w ∈ U, jetNormAt ℝ 2 Φ w ≤ K := fun w hw ↦ by
-    have h₁ := jetNormAt_fun_smul_le (contDiff_ofReal_gaussian (n := 2)).contDiffAt (hgc w hw)
-    have h₂ : jetNormAt ℝ 2 (g ∘ e.symm) w ≤ max Kg 0 * Bq := by
-      rw [jetNormAt_comp_linearIsometryEquiv]
-      refine (hKg (by simpa using hU1 w hw) (by exact_mod_cast hqec w hw 3)).trans ?_
-      rw [show 2 + 1 = 3 from rfl, ← jetNormAt_comp_linearIsometryEquiv,
-        show (q ∘ e) ∘ e.symm = q by ext; simp]
-      exact mul_le_mul (le_max_left _ _) (hJq w hw 3) (jetNormAt_nonneg _ _ _) (le_max_right _ _)
-    have h₃ := hBG w (mem_closedBall_zero_iff.2 (hU1 w hw))
-    calc _ ≤ 2 ^ 2 * jetNormAt ℝ 2 (fun y : StdSpace ι ↦ (Real.exp (-‖y‖ ^ 2 / 4) : ℂ)) w *
-          jetNormAt ℝ 2 (g ∘ e.symm) w := h₁
-      _ ≤ 2 ^ 2 * BG * (max Kg 0 * Bq) := by
-          gcongr
-          · exact jetNormAt_nonneg _ _ _
-      _ = K := by simp only [K]; norm_num
-  -- The reading of `∂ s` is differentiable on `U`, and the error has a small derivative there.
+  -- The Gaussian `∂` of `q`, with a bounded `2`-jet on `U`.
+  set Φ : StdSpace ι → EuclideanSpace ℂ ι := fun w ↦
+    (Real.exp (-‖w‖ ^ 2 / 4) : ℂ) • gaussianDel (1 / 2) (q ∘ e) (e.symm w)
+  have hΦc : ∀ w ∈ U, ContDiffAt ℝ 2 Φ w := fun w hw ↦ by
+    have hqe3 : ContDiffAt ℝ (2 + 1) (q ∘ e) (e.symm w) := by
+      refine ContDiffAt.comp _ ?_ e.toContinuousLinearEquiv.contDiff.contDiffAt
+      rw [LinearIsometryEquiv.apply_symm_apply]
+      exact_mod_cast hqc w hw 3
+    exact contDiff_ofReal_gaussian.contDiffAt.smul <|
+      (contDiffAt_gaussianDel (1 / 2) hqe3).comp w
+        e.symm.toContinuousLinearEquiv.contDiff.contDiffAt
+  have hΦJ : ∀ w ∈ U, jetNormAt ℝ 2 Φ w ≤ K := fun w hw ↦
+    (hKΦ (hU1 w hw) (by exact_mod_cast hqc w hw 3)).trans
+      (mul_le_mul (le_max_left _ _) (hJq w hw 3) (jetNormAt_nonneg _ _ _) (le_max_right _ _))
+  -- The reading of `s` is `C²` on the closed ball of radius `r / 2`.
+  have hsc : ∀ w : StdSpace ι, ‖w‖ ≤ r / 2 → w ∈ (D.chart k a).target ∧
+      ContDiffAt ℝ 2 (D.reading k a s) w := fun w hw ↦ by
+    have hwρ : ‖w‖ < ρ₀ * √k := by linarith
+    exact ⟨D.ball_subset_target hk a (mem_ball_zero_iff.2 hwρ),
+      D.contDiffAt_reading_sub_smul_criticalPointCorrection_peakPair (m := 2) hk hk0 a hr hr1
+        (by linarith) c (fun y ↦ (hsk y).1.of_le (by simp)) hwρ⟩
+  -- The reading of `∂ s` is differentiable on `U`, and the error `F - Φ` has a small derivative.
   have hFd : ∀ w ∈ U, DifferentiableAt ℝ F w := fun w hw ↦ by
-    have hr2 : ContDiffAt ℝ (1 + 1) (D.reading k a s) w := by
-      refine ContDiffAt.congr_of_eventuallyEq ?_ (hre w hw)
-      exact ((D.contDiff_quotientModel k a t 0).contDiffAt.mul
-        contDiff_ofReal_gaussian.contDiffAt).const_smul c⁻¹
-    exact (D.contDiffAt_delReading (hUρ w hw) hr2).differentiableAt one_ne_zero
-  have hΦd : ∀ w ∈ U, DifferentiableAt ℝ Φ w := fun w hw ↦
-    (hΦc w hw).differentiableAt (by norm_num)
+    obtain ⟨hwt, hwc⟩ := hsc w (mem_ball_zero_iff.1 hw).le
+    exact (D.contDiffAt_delReading (n := 1) hwt hwc).differentiableAt one_ne_zero
   have hE : ∀ w ∈ U, ‖fderiv ℝ F w - fderiv ℝ Φ w‖ ≤ C₁ * Bq * κ := fun w hw ↦ by
     have h : jetNormAt ℝ 1 (F - Φ) w ≤ C₁ * κ * jetNormAt ℝ 2 q w :=
       hC₁k a s q (fun y _ ↦ hqG y) w (mem_ball_zero_iff.2 (by linarith [hU1 w hw]))
       (by exact_mod_cast hqc w hw 2)
     have h' := (norm_fderiv_le_jetNormAt le_rfl _ w).trans h
-    rw [fderiv_sub (hFd w hw) (hΦd w hw)] at h'
+    rw [fderiv_sub (hFd w hw) ((hΦc w hw).differentiableAt (by norm_num))] at h'
     refine h'.trans ?_
     calc C₁ * κ * jetNormAt ℝ 2 q w ≤ C₁ * κ * Bq := by gcongr; exact hJq w hw 2
       _ = C₁ * Bq * κ := by ring
-  -- The derivative of `Φ` moves by at most `K ‖w‖` on `U`.
+  -- The derivative of `F` moves by at most `3 η / 4 + 2 C₁ Bq κ` on `U`.
   have h0U : (0 : StdSpace ι) ∈ U := mem_ball_self (by positivity)
-  have hΦ' : ∀ w ∈ U, ‖fderiv ℝ Φ w - fderiv ℝ Φ 0‖ ≤ K * ‖w‖ := fun w hw ↦ by
-    have h := (convex_ball (0 : StdSpace ι) (r / 2)).norm_image_sub_le_of_norm_fderiv_le
-      (f := fderiv ℝ Φ) (C := K)
-      (fun u hu ↦ ((hΦc u hu).fderiv_right (m := 1) (by norm_num)).differentiableAt one_ne_zero)
-      (fun u hu ↦ (norm_fderiv_fderiv_le_jetNormAt le_rfl Φ u).trans (hΦJ u hu)) h0U hw
-    simpa using h
-  -- Taylor's formula at the centre.
-  set L := fderiv ℝ F 0
-  have hL : ∀ w ∈ U, ‖fderiv ℝ F w - L‖ ≤ 3 * η / 4 + 2 * (C₁ * Bq) * κ := fun w hw ↦ by
-    have hw : ‖w‖ ≤ r / 2 := (mem_ball_zero_iff.1 hw).le
+  have hL : ∀ w ∈ U, ‖fderiv ℝ F w - fderiv ℝ F 0‖ ≤ 3 * η / 4 + 2 * (C₁ * Bq) * κ :=
+      fun w hw ↦ by
+    have hΦ' : ‖fderiv ℝ Φ w - fderiv ℝ Φ 0‖ ≤ K * ‖w‖ := by
+      simpa using Convex.norm_fderiv_sub_le_of_norm_iteratedFDeriv_two_le
+        (convex_ball (0 : StdSpace ι) (r / 2))
+        hΦc (fun u hu ↦ (norm_iteratedFDeriv_le_jetNormAt le_rfl Φ u).trans (hΦJ u hu)) h0U hw
     have hKw : K * ‖w‖ ≤ 3 * η / 4 := by
-      have h1 : K * ‖w‖ ≤ K * (3 * η / (4 * (K + 1))) := by
-        gcongr
-        calc ‖w‖ ≤ r / 2 := hw
-          _ ≤ 3 * η / (2 * (K + 1)) / 2 := by gcongr
-          _ = 3 * η / (4 * (K + 1)) := by field_simp; ring
-      have h2 : K * (3 * η / (4 * (K + 1))) ≤ 3 * η / 4 := by
-        have h3 : 3 * η / 4 - K * (3 * η / (4 * (K + 1))) = 3 * η / (4 * (K + 1)) := by
-          field_simp
-          ring
-        have h4 : 0 ≤ 3 * η / (4 * (K + 1)) := by positivity
+      have h₁ : (K + 1) * r ≤ 3 * η / 2 := by
+        have := (le_div_iff₀' (by positivity : (0 : ℝ) < 2 * (K + 1))).1 hrη
         linarith
-      linarith
-    have h : fderiv ℝ F w - L = (fderiv ℝ Φ w - fderiv ℝ Φ 0) +
-        ((fderiv ℝ F w - fderiv ℝ Φ w) - (fderiv ℝ F 0 - fderiv ℝ Φ 0)) := by
-      simp only [L]
-      abel
+      have h₂ := mul_le_mul_of_nonneg_left (mem_ball_zero_iff.1 hw).le (by positivity : 0 ≤ K + 1)
+      nlinarith [norm_nonneg w]
+    have h : fderiv ℝ F w - fderiv ℝ F 0 = (fderiv ℝ Φ w - fderiv ℝ Φ 0) +
+        ((fderiv ℝ F w - fderiv ℝ Φ w) - (fderiv ℝ F 0 - fderiv ℝ Φ 0)) := by abel
     rw [h]
     refine (norm_add_le _ _).trans ?_
-    have h₁ := hΦ' w (mem_ball_zero_iff.2 (by linarith [mem_ball_zero_iff.1 ‹w ∈ U›]))
-    have h₂ := (norm_sub_le _ _).trans (add_le_add (hE w ‹w ∈ U›) (hE 0 h0U))
+    have h₂ := (norm_sub_le _ _).trans (add_le_add (hE w hw) (hE 0 h0U))
     linarith
-  have hF0 : F 0 = 0 := by
-    rw [← norm_eq_zero, D.norm_delReading_zero_eq_norm_modelDel hk,
-      modelDel_congr_of_eventuallyEq (hre 0 h0U), modelDel_smul,
-      modelDel_mul_gaussian ((D.contDiff_quotientModel (n := 1) k a t 0).differentiable
-        one_ne_zero 0)]
-    have hd : flatDel f₀ 0 = 0 := by
-      ext v
-      simp [f₀]
-    have hG : gaussianConnectionForm (0 : StdSpace ι) = 0 := by
-      ext v
-      simp [gaussianConnectionForm_apply]
-    rw [hd, hG, norm_eq_zero]
-    ext v
-    simp
   -- The bound on the open ball.
   have hopen : ∀ w ∈ U, (η / 4 - C * κ) * ‖w‖ ≤ ‖F w‖ := fun w hw ↦ by
-    have h := (convex_ball (0 : StdSpace ι) (r / 2)).norm_image_sub_le_of_norm_fderiv_le'
-      hFd hL h0U hw
-    simp only [hF0, sub_zero] at h
-    have h₀ := hC₀k a ha r hr hrr₁ w
-    have h₁ := norm_sub_norm_le (L w) (F w)
-    rw [norm_sub_rev] at h₁
+    have h := Convex.sub_mul_norm_sub_le_norm_image_sub_of_norm_fderiv_sub_le
+      (convex_ball (0 : StdSpace ι) (r / 2)) hFd (hC₀k a ha r hr hrr₁) hL h0U hw
+    have hF0 : F 0 = 0 :=
+      D.delReading_sub_smul_criticalPointCorrection_peakPair_zero hk hk0 a hr (by linarith)
+        (by linarith) hc (s₁ k)
+    rw [hF0, sub_zero, sub_zero] at h
     have : (η / 4 - C * κ) * ‖w‖ =
-        (η - C₀ * κ) * ‖w‖ - (3 * η / 4 + 2 * (C₁ * Bq) * κ) * ‖w‖ := by
+        (η - C₀ * κ - (3 * η / 4 + 2 * (C₁ * Bq) * κ)) * ‖w‖ := by
       simp only [C]
       ring
-    linarith
+    rw [this]
+    exact h
   -- On the sphere of radius `r / 2`, by continuity.
   rcases hz.lt_or_eq with hz' | -
   · exact hopen z (mem_ball_zero_iff.2 hz')
-  have hzρ : ‖z‖ < ρ₀ * √k := by linarith
+  obtain ⟨hzt, hzc⟩ := hsc z hz
   have hcont : ContinuousAt F z :=
-    (D.contDiffAt_delReading (n := 0) (D.ball_subset_target hk a (mem_ball_zero_iff.2 hzρ))
-      (D.contDiffAt_reading_sub_smul_criticalPointCorrection_peakPair (m := 1) hk hk0 a hr hr1
-        (by linarith) c (fun y ↦ (hsk y).1.of_le (by simp)) hzρ)).continuousAt
+    (D.contDiffAt_delReading (n := 0) hzt (hzc.of_le (by norm_num))).continuousAt
   have hmem : z ∈ closure U := by
     rw [closure_ball 0 (by positivity : r / 2 ≠ 0)]
     exact mem_closedBall_zero_iff.2 hz
