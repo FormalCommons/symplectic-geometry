@@ -6388,8 +6388,9 @@ containing `ι '' closedBall 0 1`:
       up to `t = 3 / 4`, for every `φ ≥ 0`. Write `z = (y - H) / δ`, so
       that `Σ y = x₁ * λ_c + δ * (A z - κ₀)` for `z ≤ 1`, and
       `σ₉ = struweOverR (1 / 9) ≤ exp (1 / 324)`. On `Iic (1 / 9)`,
-      `0 ≤ A' ≤ 1 / 18`: `A` is `smoothedMin` of constant width of `Q`
-      and `σ`, so `A'` is a weighted average of `Q' ≤ 1 / 18` and
+      `0 ≤ A' ≤ 1 / 18`: `A = Q` near `Iic 0`, and on `Ioc 0 (1 / 9)`
+      `A` is the `smoothedMin` of constant width of `σ` and `Q`, so
+      `A'` is a weighted average of `Q' ≤ 1 / 18` and
       `σ' = √(log σ) ≤ √(log σ₉)`. On `Ici (1 / 9)`, `A = σ`, and
       `A' ≥ 1 / 19` by `1 / 9 = struweShape 1 1 0 σ₉ ≤ 2 * σ₉ * √(log σ₉)`.
       Let `s₀ = y_x - H - δ / 3 + 2 * δ * log σ₉`, the shift at which the
