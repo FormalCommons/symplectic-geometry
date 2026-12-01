@@ -102,7 +102,8 @@ theorem isLocalDiffeomorph_coe_interior_scalarRegularSublevel :
 atlas modelled on `EuclideanHalfSpace (n + 1)`, the inclusion of the sublevel into `M` is a `C^m`
 local diffeomorphism. -/
 theorem isLocalDiffeomorphAt_coe_coe_scalarRegularSublevel {U : TopologicalSpace.Opens M}
-    {f : U → ℝ} (hreg : IsRegularValue I 𝓘(ℝ) f a) (hfm : ContMDiff I 𝓘(ℝ) m f) :
+    {f : U → ℝ} (hreg : IsRegularValue I 𝓘(ℝ) f a) (hn : finrank ℝ E = n + 1) (hm : 1 ≤ m)
+    (hfm : ContMDiff I 𝓘(ℝ) m f) :
     letI := scalarRegularSublevelChartedSpace (hfm.of_le hm) hreg hn
     ∀ x ∈ (𝓡∂ (n + 1)).interior {x | f x ≤ a},
       IsLocalDiffeomorphAt (𝓡∂ (n + 1)) I m (fun x : {x | f x ≤ a} ↦ ((x : U) : M)) x := by
