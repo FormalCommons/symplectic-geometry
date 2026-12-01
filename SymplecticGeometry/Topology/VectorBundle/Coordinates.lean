@@ -32,9 +32,10 @@ the coordinate expression of `ϕ` takes the coordinate of each vector `v` to the
 `ϕ v` (`ContinuousLinearMap.inCoordinates_apply_trivializationAt`). For a field of linear maps
 `Φ y : E₁ (b₁ y) →L[𝕜] E₂ (b₂ y)` along maps `b₁`, `b₂` continuous at `x`, this holds near `x`
 in the trivializations at `b₁ x` and `b₂ x`
-(`ContinuousLinearMap.eventuallyEq_inCoordinates_apply_trivializationAt`). A field of linear maps
-`L x : E₁ x →L[𝕜] E₂ (g x)` that is continuous as a map of total spaces over a set `K` is, read in
-the trivializations at `x₀ ∈ K` and at `g x₀`, continuous within `K` at `x₀` as soon as `g` is
+(`ContinuousLinearMap.eventuallyEq_inCoordinates_apply_trivializationAt`). Let
+`L x : E₁ x →L[𝕜] E₂ (g x)` be a field of linear maps that is continuous as a map of total spaces
+over a set `K`. Then `g` is continuous on `K` (`ContinuousOn.continuousOn_of_totalSpace_mk'`),
+and `L`, read in the trivializations at `x₀ ∈ K` and at `g x₀`, is continuous within `K` at `x₀`
 (`ContinuousOn.continuousWithinAt_inCoordinates`). Its proof follows that of Tau Ceti's
 `TauCeti.continuousOn_continuousLinearMapAt_comp_symmL`, which asks for continuity on the whole
 total space.
@@ -121,17 +122,30 @@ theorem ContinuousLinearMap.eventuallyEq_inCoordinates_apply_trivializationAt
     hb₂.eventually_mem_baseSet_trivializationAt F₂ E₂] with y hy₁ hy₂
   exact inCoordinates_apply_trivializationAt hy₁ hy₂ (Φ y) (t y)
 
+omit [NormedSpace 𝕜 F₂] [VectorBundle 𝕜 F₂ E₂] in
+/-- Let `L x : E₁ x →L[𝕜] E₂ (g x)` be a field of linear maps over a map `g` of the bases, such
+that `v ↦ L v.proj v.snd` is continuous, as a map of total spaces, over a set `K`. Then `g` is
+continuous on `K`: it is the projection of `L` along the zero section of `E₁`. -/
+theorem ContinuousOn.continuousOn_of_totalSpace_mk' {K : Set B} {g : B → B'}
+    {L : ∀ x, E₁ x →L[𝕜] E₂ (g x)}
+    (hL : ContinuousOn (fun v : TotalSpace F₁ E₁ ↦ TotalSpace.mk' F₂ (g v.proj) (L v.proj v.snd))
+      (TotalSpace.proj ⁻¹' K)) :
+    ContinuousOn g K :=
+  (FiberBundle.continuous_proj F₂ E₂).comp_continuousOn
+    (hL.comp (Trivialization.continuous_zeroSection 𝕜).continuousOn fun _ hx ↦ hx)
+
 /-- Let `L x : E₁ x →L[𝕜] E₂ (g x)` be a field of continuous linear maps over a map `g` of the
 bases, such that `v ↦ L v.proj v.snd` is continuous, as a map of total spaces, over a set `K`.
-If `g` is continuous within `K` at `x₀ ∈ K`, then `L` read in the trivializations at `x₀` and at
-`g x₀` is continuous within `K` at `x₀`, as a map to `F₁ →L[𝕜] F₂`. -/
+Then `L` read in the trivializations at `x₀ ∈ K` and at `g x₀` is continuous within `K` at `x₀`,
+as a map to `F₁ →L[𝕜] F₂`. -/
 theorem ContinuousOn.continuousWithinAt_inCoordinates [CompleteSpace 𝕜] [FiniteDimensional 𝕜 F₁]
     {K : Set B} {x₀ : B} {g : B → B'} {L : ∀ x, E₁ x →L[𝕜] E₂ (g x)}
     (hL : ContinuousOn (fun v : TotalSpace F₁ E₁ ↦ TotalSpace.mk' F₂ (g v.proj) (L v.proj v.snd))
       (TotalSpace.proj ⁻¹' K))
-    (hx₀ : x₀ ∈ K) (hg : ContinuousWithinAt g K x₀) :
+    (hx₀ : x₀ ∈ K) :
     ContinuousWithinAt
       (fun x ↦ ContinuousLinearMap.inCoordinates F₁ E₁ F₂ E₂ x₀ x (g x₀) (g x) (L x)) K x₀ := by
+  have hg : ContinuousWithinAt g K x₀ := hL.continuousOn_of_totalSpace_mk' x₀ hx₀
   set e₁ := trivializationAt F₁ E₁ x₀
   set e₂ := trivializationAt F₂ E₂ (g x₀)
   have he₁ : x₀ ∈ e₁.baseSet := FiberBundle.mem_baseSet_trivializationAt' x₀

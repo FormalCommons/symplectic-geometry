@@ -144,21 +144,11 @@ theorem exists_eventually_norm_symm_le_mul_norm (e : Trivialization F (π F E)) 
       linarith
     exact hcont.eventually (gt_mem_nhds h₀)
   filter_upwards [hsphere, e.open_baseSet.mem_nhds hx₀] with x hx hxe v
-  rcases eq_or_ne v 0 with rfl | hv
-  · rw [← e.symmL_apply (R := 𝕜) hxe]
-    simp
-  -- Writing `v = ‖v‖ • u` with `‖u‖ = 1`, linearity of `e.symm x` reduces the bound to `u`.
-  have hv' : ‖v‖ ≠ 0 := norm_ne_zero_iff.2 hv
-  set u : F := ((‖v‖⁻¹ : ℝ) : 𝕜) • v
-  have hu : u ∈ Metric.sphere (0 : F) 1 := by simp [u, norm_smul, hv']
-  have hnorm : ‖e.symm x u‖ = ‖v‖⁻¹ * ‖e.symm x v‖ := by
-    rw [← e.symmL_apply (R := 𝕜) hxe, ← e.symmL_apply (R := 𝕜) hxe, map_smul, norm_smul]
-    simp
-  have h := hx u hu
-  rw [hnorm] at h
-  calc ‖e.symm x v‖ = ‖v‖ * (‖v‖⁻¹ * ‖e.symm x v‖) := by field_simp
-    _ ≤ ‖v‖ * (C' + 1) := by gcongr
-    _ = (C' + 1) * ‖v‖ := mul_comm _ _
+  -- The bound on the unit sphere bounds the operator norm of `e.symmL 𝕜 x`.
+  rw [← e.symmL_apply (R := 𝕜) hxe]
+  exact (e.symmL 𝕜 x).le_of_opNorm_le (ContinuousLinearMap.opNorm_le_of_unit_norm
+    (by positivity) fun u hu ↦ by
+      rw [e.symmL_apply hxe]; exact (hx u (mem_sphere_zero_iff_norm.2 hu)).le) v
 
 end Bundle.Trivialization
 
@@ -184,12 +174,7 @@ theorem IsCompact.exists_norm_le_mul_norm_comp_bundle {K : Set X} (hK : IsCompac
       (TotalSpace.proj ⁻¹' K))
     (hsurj : ∀ x ∈ K, Function.Surjective (L x)) :
     ∃ C > 0, ∀ x ∈ K, ∀ ℓ : StrongDual ℝ (E₂ (g x)), ‖ℓ‖ ≤ C * ‖ℓ.comp (L x)‖ := by
-  -- `g` is continuous on `K`: it is the projection of `L` along the zero section.
-  have hg : ContinuousOn g K := by
-    have h := hL.comp
-      (Trivialization.continuous_zeroSection (R := ℝ) (F := F₁) (E := E₁)).continuousOn
-      fun x hx ↦ hx
-    exact (FiberBundle.continuous_proj F₂ E₂).comp_continuousOn h
+  have hg : ContinuousOn g K := hL.continuousOn_of_totalSpace_mk'
   -- The bound near each point of `K`, read in local trivializations.
   have hloc (x₀ : X) (hx₀ : x₀ ∈ K) : ∃ C, ∀ᶠ x in 𝓝[K] x₀,
       ∀ ℓ : StrongDual ℝ (E₂ (g x)), ‖ℓ‖ ≤ C * ‖ℓ.comp (L x)‖ := by
@@ -207,8 +192,7 @@ theorem IsCompact.exists_norm_le_mul_norm_comp_bundle {K : Set X} (hK : IsCompac
         ContinuousLinearEquiv.coe_coe]
       exact (EquivLike.surjective _).comp ((hsurj x₀ hx₀).comp (EquivLike.surjective _))
     obtain ⟨C, hC⟩ :=
-      (hL.continuousWithinAt_inCoordinates hx₀ (hg x₀ hx₀)).exists_eventually_norm_le_mul_norm_comp
-        hMs
+      (hL.continuousWithinAt_inCoordinates hx₀).exists_eventually_norm_le_mul_norm_comp hMs
     obtain ⟨C₁, hC₁⟩ := e₁.exists_eventually_norm_symm_le_mul_norm ℝ he₁
     obtain ⟨C₂, hC₂⟩ := e₂.exists_eventually_norm_le_mul_norm_symm ℝ he₂
     refine ⟨max C₂ 0 * max C 0 * max C₁ 0, ?_⟩
