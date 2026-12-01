@@ -7455,12 +7455,15 @@ the only local input, as the review of #3345 asks.
   pulls the primitive `-h.completionPrimitive` back to `e^u` times its
   restriction to the boundary
   (`mpullback_globalFlow_comp_eq_symplectization`). 23a adds no map of
-  its own, only: that `ι` is smooth, immersive and injective, with range
-  the frontier of `range h.toCompletion`; that
-  `flowOf h.completionField u (ι x) = h.completionEnd (u, x)` for
-  `u > -h.collarWidth`; and that the range of the flow-out is the
-  complement of the points whose forward orbit stays in
-  `range h.toCompletion`. It mentions no zero set. 200 lines.
+  its own, only that the range of the flow-out is the complement of the
+  points whose forward orbit stays in `range h.toCompletion`. What it
+  uses of `ι` is proved with the end: that `ι` is smooth, immersive and
+  injective (`Liouville/Completion.lean`, for every slice
+  `x ↦ h.completionEnd (T, x)`, `T > -h.collarWidth`), with range the
+  frontier of `range h.toCompletion` (`Liouville/Truncation.lean`); and
+  that `flowOf h.completionField t (h.completionEnd (s, x)) =
+  h.completionEnd (s + t, x)` (`Liouville/Domain.lean`). It mentions no
+  zero set. 200 lines.
 - 23b, `Geometry/Symplectic/Weinstein/Complement/DiscBundle/Radial.lean`:
   the inverse `radialTime k ε` of `radialRadius k ε`, its smoothness and
   the two compositions, and the map `(φ, u) ↦ discBundlePolar (φ,
