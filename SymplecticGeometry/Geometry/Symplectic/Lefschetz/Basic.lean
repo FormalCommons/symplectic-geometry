@@ -706,6 +706,16 @@ theorem of_notMem (h0 : b ∈ φ.source) (h1 : φ b = 0)
     IsPencilChart J B (fun x : B.complOpens ↦ π x) b φ :=
   ⟨h0, h1, h2, fun x hx hx0 ↦ h3 x hx (Finset.mem_complOpens.1 x.property) hx0⟩
 
+/-- A pencil chart at `b` of the restriction of `π : X → ℂℙ¹` to the complement of any finite set
+`B`, from the condition `π x = [φ x]` stated at every point of the source of `φ` where `φ` does
+not vanish. -/
+theorem of_apply_eq_mk (h0 : b ∈ φ.source) (h1 : φ b = 0)
+    (h2 : ∀ y ∈ φ.source, IsPseudoholomorphicAt J
+      (SmoothAlmostComplexStructure.ofComplexManifold (Fin 2 → ℂ) (Fin 2 → ℂ)) φ y)
+    (h3 : ∀ x ∈ φ.source, ∀ hx : φ x ≠ 0, π x = Projectivization.mk ℂ (φ x) hx) :
+    IsPencilChart J B (fun x : B.complOpens ↦ π x) b φ :=
+  of_notMem h0 h1 h2 fun x hx _ hx0 ↦ h3 x hx hx0
+
 /-- In a pencil chart `φ` of the restriction of `π : X → ℂℙ¹` to the complement of `B`,
 `π x = [φ x]` at each point `x` of the source of `φ` that is not in `B` and where `φ` does not
 vanish. -/
