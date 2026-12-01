@@ -20,7 +20,6 @@ import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Pullback.Smooth
 import SymplecticGeometry.Geometry.Manifold.SmoothEmbedding.Diffeomorph
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.TotalSpace.MFDeriv
 import SymplecticGeometry.Topology.VectorBundle.Basic
-import SymplecticGeometry.Topology.VectorBundle.OrthonormalFrame
 import SymplecticGeometry.Topology.VectorBundle.ZeroSection
 import TauCeti.Geometry.Manifold.SmoothEmbedding.LocalDiffeomorph
 import TauCeti.Geometry.Manifold.LocalDiffeomorph.OpenSubset
@@ -567,15 +566,10 @@ theorem exists_discBundlePolar_norm_eq (y : discBundleOpens Q k) :
       (PowerBundle Q k)).symm y).snd‖) = y := by
   set v := (ManifoldTotalSpace.homeomorph (PowerModel k) (PowerBundle Q k)).symm y
   have hy : π * k * ‖v.snd‖ ^ 2 < 1 := mem_discBundleOpens.1 y.property
-  have : Fact (Module.finrank ℂ ℂ = Module.finrank ℂ (PowerModel k)) :=
-    ⟨by rw [Module.finrank_self, (Fact.out : Module.finrank ℂ (PowerModel k) = 1)]⟩
-  obtain ⟨φ₀⟩ := (inferInstance : Nonempty (Fiber ℂ (PowerModel k) (PowerBundle Q k) ℂ v.proj))
-  classical
   refine ⟨ManifoldTotalSpace.homeomorph _ _
-    ⟨v.proj, if v.snd = 0 then φ₀ else Bundle.normalizedFrame v.snd⟩, Subtype.ext ?_⟩
-  have key : ‖v.snd‖ • (if v.snd = 0 then φ₀ else Bundle.normalizedFrame v.snd).frame 1 =
-      v.snd := by
-    split_ifs with h
+    ⟨v.proj, Bundle.normalizedFrame (F := PowerModel k) v.snd⟩, Subtype.ext ?_⟩
+  have key : ‖v.snd‖ • (Bundle.normalizedFrame (F := PowerModel k) v.snd).frame 1 = v.snd := by
+    obtain h | h := eq_or_ne v.snd 0
     · simp [h]
     · rw [Bundle.frame_normalizedFrame_one h, RCLike.real_smul_eq_coe_smul (K := ℂ), smul_smul,
         RCLike.ofReal_eq_complex_ofReal, mul_inv_cancel₀ (by simpa using h), one_smul]
