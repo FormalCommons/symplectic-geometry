@@ -71,12 +71,14 @@ theorem phaseForm_smul_of_eventuallyEq_one_or_neg_one {u : Π x : M, V x} {c : M
   obtain ⟨a, ha, hca⟩ : ∃ a : ℝ, (a = 1 ∨ a = -1) ∧ ∀ᶠ y in 𝓝 x, c y = a := by
     rcases hc with hc | hc
     exacts [⟨1, .inl rfl, hc⟩, ⟨-1, .inr rfl, hc⟩]
-  have hd := (hasMFDerivAt_const (I := I) (I' := 𝓘(ℝ)) a x).congr_of_eventuallyEq_abuse hca
+  have hca' : c =ᶠ[𝓝 x] fun _ ↦ a := hca
+  have hmd : MDiffAt c x :=
+    (mdifferentiableAt_const (I := I) (I' := 𝓘(ℝ))).congr_of_eventuallyEq hca'
   have hcu : (fun y ↦ c y • u y) = c • u := funext fun y ↦ (Pi.smul_apply' y c u).symm
-  have hd0 : d% c x = 0 := by rw [mvfderiv, hd.mfderiv]; exact ContinuousLinearMap.comp_zero _
+  have hd0 : d% c x = 0 := by rw [hca'.mvfderiv_eq, mvfderiv_const]
   ext v
   rw [phaseForm_apply, phaseForm_apply, hcu,
-    cov.isCovariantDerivativeOn.leibniz_apply hu hd.mdifferentiableAt v (Set.mem_univ x),
+    cov.isCovariantDerivativeOn.leibniz_apply hu hmd v (Set.mem_univ x),
     hca.self_of_nhds]
   rcases ha with rfl | rfl <;> simp [hd0]
 
