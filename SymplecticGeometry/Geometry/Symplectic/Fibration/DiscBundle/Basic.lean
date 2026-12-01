@@ -568,12 +568,7 @@ theorem exists_discBundlePolar_norm_eq (y : discBundleOpens Q k) :
   have hy : π * k * ‖v.snd‖ ^ 2 < 1 := mem_discBundleOpens.1 y.property
   refine ⟨ManifoldTotalSpace.homeomorph _ _
     ⟨v.proj, Bundle.normalizedFrame (F := PowerModel k) v.snd⟩, Subtype.ext ?_⟩
-  have key : ‖v.snd‖ • (Bundle.normalizedFrame (F := PowerModel k) v.snd).frame 1 = v.snd := by
-    obtain h | h := eq_or_ne v.snd 0
-    · simp [h]
-    · rw [Bundle.frame_normalizedFrame_one h, RCLike.real_smul_eq_coe_smul (K := ℂ), smul_smul,
-        RCLike.ofReal_eq_complex_ofReal, mul_inv_cancel₀ (by simpa using h), one_smul]
-  rw [val_discBundlePolar hy, Bundle.sphereScale_homeomorph, key]
+  rw [val_discBundlePolar hy, Bundle.sphereScale_homeomorph_normalizedFrame]
   exact (ManifoldTotalSpace.homeomorph _ _).apply_symm_apply y.val
 
 omit [FiniteDimensional ℝ EB] [IB.Boundaryless] in
