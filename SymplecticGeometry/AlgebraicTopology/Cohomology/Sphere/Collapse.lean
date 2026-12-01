@@ -13,6 +13,7 @@ public import TauCeti.AlgebraicTopology.Singular.LocalHomology.Orientation.Smoot
 public import SymplecticGeometry.AlgebraicTopology.Cohomology.Sphere.Generator
 public import SymplecticGeometry.Topology.VectorBundle.Complex.ChernClass.Basic
 public import SymplecticGeometry.Topology.ComplexProjectiveSpace.Sphere
+import SymplecticGeometry.Algebra.Module.IntSMul
 import TauCeti.Data.Set.Image
 import SymplecticGeometry.Topology.Compactification.OnePoint.Sphere
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Degree
@@ -652,7 +653,7 @@ theorem exists_singularCohomologyMap_projectiveLinePowCollapse_eq_smul_prod_cher
       ← TopCat.integralCup_naturality, ← TopCat.singularCohomologyMap_comp_apply,
       ← TopCat.singularCohomologyMap_comp_apply, hΨ₀, hΨ₁,
       TopCat.singularCohomologyMap_comp_apply, hθ, TopCat.singularCohomologyMap_comp_apply, hθ',
-      map_zsmul, TopCat.integralCup_zsmul_left, map_zsmul, map_zsmul,
+      map_zsmul, map_zsmul, LinearMap.zsmul_apply, map_zsmul, map_zsmul,
       Fin.prod_univ_succ (n := m + 1),
       ← hprod, TopCat.evenIntegralCohomologyOf_mul_apply_of_add_eq _ (i := 1) (j := m + 1)
         (k := m + 1 + 1) (by omega),

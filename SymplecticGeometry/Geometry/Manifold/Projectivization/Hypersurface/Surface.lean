@@ -9,6 +9,7 @@ public import Mathlib.LinearAlgebra.QuadraticForm.Signature
 public import SymplecticGeometry.AlgebraicTopology.Cohomology.Cap.PoincareDuality
 public import TauCeti.AlgebraicTopology.Cohomology.Cap.Kronecker
 
+import SymplecticGeometry.Algebra.Module.IntSMul
 import SymplecticGeometry.AlgebraicTopology.Cohomology.Empty
 import SymplecticGeometry.Geometry.Manifold.Projectivization.Hypersurface.BettiNumber
 public import SymplecticGeometry.Geometry.Manifold.Projectivization.Hypersurface.EulerCharacteristic
@@ -133,8 +134,8 @@ theorem evalFundamentalClass_integralCup_chernClass_one_surface :
         (chernClass (Fin 2 → ℂ)
           (TangentSpace 𝓘(ℂ, Fin 2 → ℂ) : X → Type) 1)) =
       (4 - d : ℤ) ^ 2 * d := by
-  rw [chernClass_one_tangentSpace_surface, TopCat.integralCup_zsmul_left, map_zsmul,
-    map_zsmul, map_zsmul]
+  rw [chernClass_one_tangentSpace_surface]
+  simp only [map_zsmul, LinearMap.zsmul_apply]
   have h := (TopCat.of X).evenIntegralCohomologyOf_pow_succ_apply X.hyperplaneClass 1
   rw [pow_one, DirectSum.of_eq_same] at h
   rw [← h, evalFundamentalClass_hyperplaneClass_pow (n := 1), smul_eq_mul, smul_eq_mul]

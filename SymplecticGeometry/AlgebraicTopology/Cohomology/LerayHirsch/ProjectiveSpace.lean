@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Topology.VectorBundle.Complex.ChernClass.ProjectiveSpace
+import SymplecticGeometry.Algebra.Module.IntSMul
 import SymplecticGeometry.AlgebraicTopology.Cohomology.IntegralCohomologyULift
 import SymplecticGeometry.AlgebraicTopology.Cohomology.LerayHirsch.Bundle
 import SymplecticGeometry.AlgebraicTopology.Cohomology.MapComp
@@ -116,7 +117,8 @@ theorem exists_eq_add_zsmul_hyperplaneClass (hV : finrank ℂ V = n + 1) (X : To
       rw [hm', map_zsmul (TopCat.singularCohomologyMap (fst X _) 0).hom,
         map_zsmul (TopCat.singularCohomologyMap (snd X _) 2).hom,
         TopCat.singularCohomologyMap_integralCohomologyOne, map_zero, zero_add, mul_zsmul,
-        TopCat.integralCup_zsmul_left, TopCat.integralCup_integralCohomologyOne]
+        map_zsmul ((X ⊗ TopCat.of (ℙ ℂ V)).integralCup 0 2 2 rfl),
+        LinearMap.zsmul_apply, TopCat.integralCup_integralCohomologyOne]
 
 /-- **A vanishing criterion in degree two of the integral cohomology of `X × ℙ ℂ V`.** For
 `finrank ℂ V = n + 1`, `X` path-connected and points `x₀ : X`, `y₀ : ℙ ℂ V`, a class

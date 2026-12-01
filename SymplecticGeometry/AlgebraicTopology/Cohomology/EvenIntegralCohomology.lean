@@ -11,7 +11,6 @@ public import TauCeti.Algebra.DirectSum.Ring
 public import Mathlib.Algebra.Polynomial.AlgebraMap
 import all TauCeti.AlgebraicTopology.Cohomology.IntegralCup
 import SymplecticGeometry.AlgebraicTopology.Cohomology.MapComp
-import SymplecticGeometry.AlgebraicTopology.Cohomology.Cup.ZSMul
 
 /-!
 # The ring of even-degree integral cohomology classes
@@ -44,9 +43,8 @@ the direct sum `⨁ k, H^{2k}(X; ℤ)` is a commutative ring. This file builds i
   pull-backs), `evenIntegralCohomologyMap_apply` (its degree-`k` component),
   `evenIntegralCohomologyMap_id` and `evenIntegralCohomologyMap_comp`.
 
-Two lemmas on Tau Ceti's `TopCat.integralCup` come first: `TopCat.integralCup_heq`, which says
-that the product does not depend on the proof that the degrees add up, and
-`TopCat.integralCup_zsmul_left`, which pulls an integer out of the left factor.
+A lemma on Tau Ceti's `TopCat.integralCup` comes first: `TopCat.integralCup_heq`, which says
+that the product does not depend on the proof that the degrees add up.
 
 The ring map preserves the unit by `TopCat.singularCohomologyMap_integralCohomologyOne`, the
 pull-back of the unit class, which Tau Ceti does not state; its proof reads the definition of
@@ -81,19 +79,6 @@ theorem integralCup_heq {p q n n' : ℕ} (h : p + q = n) (h' : p + q = n')
     X.integralCup p q n h a b ≍ X.integralCup p q n' h' a b := by
   subst h h'
   rfl
-
-section
-
-attribute [local instance] MonoidalPreadditive.monoidalLinearInt
-
-/-- The integral cup product is `ℤ`-linear in its left factor: `(m • a) ⌣ b = m • (a ⌣ b)`. -/
-theorem integralCup_zsmul_left {p q n : ℕ} (h : p + q = n) (m : ℤ)
-    (a : X.integralCohomology p) (b : X.integralCohomology q) :
-    X.integralCup p q n h (m • a) b = m • X.integralCup p q n h a b := by
-  rw [integralCup_def]
-  exact singularCup_zsmul_left ..
-
-end
 
 namespace EvenIntegralCohomology
 
