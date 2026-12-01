@@ -11,7 +11,6 @@ import SymplecticGeometry.Analysis.Normed.Group.Prod
 import SymplecticGeometry.Analysis.SpecialFunctions.Pow.Asymptotics
 import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.ZeroDistance
 import SymplecticGeometry.Geometry.Symplectic.Lefschetz.Perturbation.DisjointBalls
-import SymplecticGeometry.Geometry.Symplectic.Lefschetz.Transversality.Derivative.CriticalPoints
 
 /-!
 # Jet bounds on the summed change of a pair
@@ -71,7 +70,8 @@ variable {E H M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [Topological
 
 /-- The bound of `exists_jetNorm_add_sum_sub_le` for the first component: each summand is a
 base-point correction of the first component at a zero, `0`, or minus the critical-point
-correction of the swapped pair. -/
+correction of the swapped pair at a point of `pencilCriticalSet J k (s₀ k)` where the second
+component carries at least half of the norm. -/
 private theorem exists_jetNorm_sum_fst_le [T2Space M] [I.Boundaryless] [FiniteDimensional ℝ E]
     [CompactSpace M] [∀ y, Nonempty (P y)]
     [RiemannianBundle (fun x : M ↦ TangentSpace I x)]
@@ -89,8 +89,7 @@ private theorem exists_jetNorm_sum_fst_le [T2Space M] [I.Boundaryless] [FiniteDi
         (∀ i ∈ S,
           (s₀ k (x i) = 0 ∧ u i = D.basePointCorrection k (x i) r (fun y ↦ (s₀ k y).1)) ∨
           u i = 0 ∨
-          ((s₀ k (x i)).2 ≠ 0 ∧ ‖s₀ k (x i)‖ ≤ 2 * ‖(s₀ k (x i)).2‖ ∧
-            J.delFunction (pencilQuotient k fun y ↦ (s₀ k y).swap) (x i) = 0 ∧
+          (x i ∈ pencilCriticalSet J k (s₀ k) ∧ ‖s₀ k (x i)‖ ≤ 2 * ‖(s₀ k (x i)).2‖ ∧
             u i = -D.criticalPointCorrection k (x i) r (c i) (fun y ↦ (s₀ k y).swap))) →
         (∀ y, D.jetNorm k 1 (∑ i ∈ S, u i) y ≤ lam) ∧
         (∀ y, η / 4 ≤ ‖s₀ k y‖ → D.jetNorm k 2 (∑ i ∈ S, u i) y ≤ lam) := by
@@ -116,8 +115,7 @@ private theorem exists_jetNorm_sum_fst_le [T2Space M] [I.Boundaryless] [FiniteDi
     rw [le_div_iff₀ (by positivity : (0 : ℝ) < 8 * K)] at hrη
     linarith
   filter_upwards [hC₁, hC₂, hA,
-    IsUniformlyTransversePair.eventually_le_norm_of_delFunction_pencilQuotient_swap_eq_zero D hJ
-      hα hρ₀ hη hs₀ hs₁ ht,
+    ht.eventually_le_norm_of_mem_pencilCriticalSet D hJ hα hρ₀ hη hs₀ hs₁,
     Filter.eventually_ge_atTop k₀, Real.eventually_lt_mul_sqrt 1 hρ₀,
     Real.eventually_mul_rpow_neg_half_lt K (by positivity : 0 < lam * r / 3)]
     with k hC₁k hC₂k hAk hηk hk hρk hκk
@@ -149,7 +147,7 @@ private theorem exists_jetNorm_sum_fst_le [T2Space M] [I.Boundaryless] [FiniteDi
   -- The bounds on each summand.
   have hu : ∀ i ∈ S, ∀ y ∉ (D.chart k (x i)).symm '' ball 0 r, u i y = 0 := by
     intro i hi y hy
-    rcases hform i hi with ⟨-, h⟩ | h | ⟨-, -, -, h⟩
+    rcases hform i hi with ⟨-, h⟩ | h | ⟨-, -, h⟩
     · rw [h]
       exact D.basePointCorrection_apply_eq_zero hr _ hy
     · simp [h]
@@ -158,14 +156,17 @@ private theorem exists_jetNorm_sum_fst_le [T2Space M] [I.Boundaryless] [FiniteDi
   have hj : ∀ i ∈ S, ∀ y, D.jetNorm k 1 (u i) y ≤ lam ∧
       (η / 4 ≤ ‖s₀ k y‖ → D.jetNorm k 2 (u i) y ≤ lam) := by
     intro i hi y
-    rcases hform i hi with ⟨hb, h⟩ | h | ⟨h₀, h₁, h₂, h⟩ <;>
+    rcases hform i hi with ⟨hb, h⟩ | h | ⟨hx, h₁, h⟩ <;>
       simp only [h, jetNorm_neg, jetNorm_zero_fun]
     · exact ⟨(hC₁k (x i) (by simp [hb]) r hr hr1 y).trans hbase,
         fun hy ↦ (D.jetNorm_eq_zero_of_notMem_image_closedBall hk 2 hrk
           (fun y hy ↦ D.basePointCorrection_apply_eq_zero hr _ hy)
           (hfar i hb y hy)).trans_le hlam.le⟩
     · exact ⟨hlam.le, fun _ ↦ hlam.le⟩
-    · have ha := hηk _ h₀ h₁ h₂
+    · have h₂ :=
+        delFunction_pencilQuotient_swap_eq_zero_of_mem_pencilCriticalSet_of_norm_le_two_mul_norm_snd
+          hx h₁
+      have ha := hηk _ hx
       rw [← Prod.norm_swap] at h₁ ha
       have hn : ∀ n ≤ 2, D.jetNorm k n
           (D.criticalPointCorrection k (x i) r (c i) fun y ↦ (s₀ k y).swap) y ≤ lam :=
@@ -238,19 +239,13 @@ theorem exists_jetNorm_add_sum_sub_le [T2Space M] [I.Boundaryless] [FiniteDimens
     rcases isPairCorrection_iff.1 (hform i hi) with ⟨hb, h⟩ | ⟨-, -, h⟩ | ⟨hx, hx₂, h⟩
     · exact .inl ⟨hb, by rw [h]⟩
     · exact .inr (.inl (by funext y; simp [h]))
-    · have h₂ := Prod.norm_le_two_mul_norm_snd_of_two_mul_norm_fst_le hx₂.le
-      have h₀ : (s₀ k (x i)).2 ≠ 0 :=
-        Prod.snd_ne_zero_of_norm_fst_lt (by linarith [norm_nonneg (s₀ k (x i)).1])
-      exact .inr (.inr ⟨h₀, h₂, delFunction_pencilQuotient_eq_zero_of_mem_pencilCriticalSet
-        (by rwa [pencilCriticalSet_swap]) h₀, by funext y; simp [h]⟩)
+    · exact .inr (.inr ⟨hx, Prod.norm_le_two_mul_norm_snd_of_two_mul_norm_fst_le hx₂.le,
+        by funext y; simp [h]⟩)
   obtain ⟨hb₂, hb₂'⟩ := h₂ S x c (fun i y ↦ (t i y).2) hdisj hc₂' fun i hi ↦ by
     rcases isPairCorrection_iff.1 (hform i hi) with ⟨hb, h⟩ | ⟨hx, hx₁, h⟩ | ⟨-, -, h⟩
     · exact .inl ⟨by simp [hb], by funext y; simp [h]⟩
-    · have h₀ : (s₀ k (x i)).1 ≠ 0 :=
-        Prod.fst_ne_zero_of_norm_le_mul_norm_fst (ne_zero_of_mem_pencilCriticalSet hx) hx₁
-      exact .inr (.inr ⟨h₀, by simpa [Prod.norm_swap] using hx₁,
-        by simpa using delFunction_pencilQuotient_eq_zero_of_mem_pencilCriticalSet hx h₀,
-        by funext y; simp [h]⟩)
+    · exact .inr (.inr ⟨by rwa [pencilCriticalSet_swap],
+        by simpa only [Prod.norm_swap, Prod.snd_swap] using hx₁, by funext y; simp [h]⟩)
     · exact .inr (.inl (by funext y; simp [h]))
   rw [he₁, he₂]
   exact ⟨fun y ↦ ⟨hb₁ y, hb₂ y⟩,

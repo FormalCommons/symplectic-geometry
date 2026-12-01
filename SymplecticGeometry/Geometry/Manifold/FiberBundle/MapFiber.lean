@@ -18,7 +18,7 @@ import SymplecticGeometry.Geometry.Manifold.MFDeriv.Atlas
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.Basic
 import TauCeti.Geometry.Manifold.MFDeriv.Prod
 import TauCeti.Geometry.Manifold.MFDeriv.Constancy
-import TauCeti.Geometry.Manifold.VectorBundle.Trivialization
+import TauCeti.Geometry.Manifold.ExtChartAt.Image
 
 /-!
 # Smooth atlases of a map, read pointwise
@@ -803,8 +803,8 @@ theorem patchPartialEquiv_eqOnSource (b₀ : B) :
 /-- For a trivialization `e` over a boundaryless base, the patch of `e` over the extended chart of
 `B` at `b₀` is open. -/
 theorem isOpen_patchSet [IB.Boundaryless] (b₀ : B) : IsOpen (e.patchSet IB b₀) := by
-  simpa only [patchSet_def, (isOpen_extChartAt_target b₀).interior_eq] using
-    e.isOpen_interior_extChartAt_target_inter_symm_preimage_baseSet (IB := IB) b₀
+  rw [patchSet_def]
+  exact isOpen_extChartAt_target_inter_preimage e.open_baseSet b₀
 
 /-! ### Pull-back along a diffeomorphism over a diffeomorphism of the base -/
 

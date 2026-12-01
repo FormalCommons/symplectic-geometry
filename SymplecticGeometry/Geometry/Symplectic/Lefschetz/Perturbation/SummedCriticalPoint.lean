@@ -176,8 +176,8 @@ theorem exists_isLefschetzChart_add_sum_of_mem_pencilCriticalSet
       · exact absurd h0 hsx
       · exact hti
       · exact absurd hx₁ (not_le.2 hx₂)
-    have hdel := delFunction_pencilQuotient_eq_zero_of_mem_pencilCriticalSet hx
-      (Prod.fst_ne_zero_of_norm_le_mul_norm_fst hsx hx₁)
+    have hdel :=
+      delFunction_pencilQuotient_eq_zero_of_mem_pencilCriticalSet_of_norm_le_two_mul_norm_fst hx hx₁
     obtain ⟨A, hA⟩ := hA₁ (x i) hηx' hx₁ (hL₁ (x i) hηx hx₁
       (J.mul_norm_delFunction_le_norm_dbarFunction_of_delFunction_eq_zero hdel 1))
     obtain ⟨h₁, h₂⟩ := D.isLefschetzChart_add_sum_criticalPointCorrection (s₀ k) hk hr hrk htv hd
@@ -191,14 +191,12 @@ theorem exists_isLefschetzChart_add_sum_of_mem_pencilCriticalSet
       · exact absurd h0 hsx
       · exact absurd hx₁ (not_le.2 hx₂)
       · exact hti
+    have hx₂'' := Prod.norm_le_two_mul_norm_snd_of_two_mul_norm_fst_le hx₂.le
     have hx₂' : ‖(s₀ k (x i)).swap‖ ≤ 2 * ‖((s₀ k (x i)).swap).1‖ := by
-      simpa only [Prod.norm_swap, Prod.fst_swap] using
-        Prod.norm_le_two_mul_norm_snd_of_two_mul_norm_fst_le hx₂.le
-    have hsx' : (s₀ k (x i)).swap ≠ 0 :=
-      norm_pos_iff.1 (by rw [Prod.norm_swap]; exact hη.trans_le hηx)
-    have hdel := delFunction_pencilQuotient_eq_zero_of_mem_pencilCriticalSet
-      (J := J) (s := fun y ↦ (s₀ k y).swap) (by rwa [pencilCriticalSet_swap])
-      (Prod.fst_ne_zero_of_norm_le_mul_norm_fst hsx' hx₂')
+      simpa only [Prod.norm_swap, Prod.fst_swap] using hx₂''
+    have hdel :=
+      delFunction_pencilQuotient_swap_eq_zero_of_mem_pencilCriticalSet_of_norm_le_two_mul_norm_snd
+        hx hx₂''
     have hηs : η ≤ ‖(s₀ k (x i)).swap‖ := by rwa [Prod.norm_swap]
     obtain ⟨A, hA⟩ := hA₂ (x i) (by rw [Prod.norm_swap]; exact hηx') hx₂'
       (hL₂ (x i) hηs hx₂'
