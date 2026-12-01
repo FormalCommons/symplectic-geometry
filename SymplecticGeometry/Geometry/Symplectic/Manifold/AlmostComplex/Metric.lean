@@ -45,10 +45,10 @@ identifications `SymplecticGeometry.Bundle.ContMDiffTwoForm.tangentEquiv` of two
 * `TauCeti.SmoothTwoForm.Compatible.metric_eq_tangentEquiv_symm_metric`: Tau Ceti's metric of a
   compatible pair is the metric of this library's bundle construction.
 * `TauCeti.SmoothTwoForm.Compatible.metric_inner_apply_apply`: `g_J` is invariant under `J`.
-* `TauCeti.SmoothTwoForm.Compatible.inner_riemannianBundle`: with `g_J` installed on the tangent
-  spaces as `TauCeti.SmoothTwoForm.Compatible.riemannianBundle`, `⟪u, w⟫ = σ(u, J w)`.
-* `TauCeti.SmoothTwoForm.Compatible.symplecticFormAt_almostComplexStructureAt`: the same identity
-  for the pointwise symplectic form and almost complex structure, `ω_x(u, J_x w) = ⟪u, w⟫`.
+* `TauCeti.SmoothTwoForm.Compatible.symplecticFormAt_almostComplexStructureAt`: with `g_J`
+  installed on the tangent spaces as `TauCeti.SmoothTwoForm.Compatible.riemannianBundle`, the
+  pointwise symplectic form and almost complex structure satisfy `ω_x(u, J_x w) = ⟪u, w⟫`; Tau
+  Ceti's `TauCeti.SmoothTwoForm.Compatible.inner_eq_eval₂` gives `⟪u, w⟫ = σ(u, J w)`.
 * `TauCeti.SmoothTwoForm.Compatible.isContMDiffRiemannianBundle`: with it installed, the tangent
   bundle is a smooth Riemannian bundle.
 * `TauCeti.SmoothTwoForm.Compatible.exists_eval₂_apply_le_mul_norm_sq`: on a compact set,
@@ -131,13 +131,6 @@ theorem Compatible.riemannianBundle_def (hc : σ.Compatible J) :
     hc.riemannianBundle = ⟨hc.metric.toRiemannianMetric⟩ :=
   (rfl)
 
-/-- With the metric of a compatible pair `(σ, J)` installed on the tangent spaces, the inner
-product is `⟪u, w⟫ = σ(u, J w)`. -/
-theorem Compatible.inner_riemannianBundle (hc : σ.Compatible J) :
-    letI := hc.riemannianBundle
-    ∀ x (u w : TangentSpace I x), ⟪u, w⟫ = σ.eval₂ x u (J x w) :=
-  hc.inner_eq_eval₂
-
 /-- With the metric of a compatible pair `(σ, J)` installed on the tangent spaces, the symplectic
 form `ω_x` of `σ` at `x` and the almost complex structure `J_x` of `J` at `x` satisfy
 `ω_x(v, J_x w) = ⟪v, w⟫`. -/
@@ -145,7 +138,7 @@ theorem Compatible.symplecticFormAt_almostComplexStructureAt (hc : σ.Compatible
     (v w : TangentSpace I x) :
     letI := hc.riemannianBundle
     hc.isNondegenerate.symplecticFormAt x v (J.almostComplexStructureAt x w) = ⟪v, w⟫ := by
-  simp [hc.inner_riemannianBundle x v w]
+  simp [hc.inner_eq_eval₂ x v w]
 
 /-- A Riemannian metric on the tangent spaces whose inner product is `⟪u, w⟫ = σ(u, J w)` is the
 metric `TauCeti.SmoothTwoForm.Compatible.riemannianBundle` of the compatible pair `(σ, J)`. -/

@@ -144,7 +144,7 @@ derivative on $TM$. In the statements,
      and `⟪·, ·⟫` is the inner product of that instance, which is $g_J$. The
      `IsContMDiffRiemannianBundle` instance is
      `Compatible.isContMDiffRiemannianBundle`. The proof is the first layer,
-     with `hJ` supplied by `Compatible.inner_riemannianBundle`.
+     with `hJ` supplied by `Compatible.inner_eq_eval₂`.
 
    No definition bundles the connection of $g_J$: the milestones are the
    only statements that name it, and a definition would be a wrapper around

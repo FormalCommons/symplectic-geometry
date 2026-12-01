@@ -307,7 +307,7 @@ instance : IsContinuousRiemannianBundle ω.compatibleModel
 Kähler form: `⟪a, b⟫ = Ω(a, j b)`. -/
 theorem inner_compatibleSpace_eq_eval₂ (J : 𝒥) (a b : TangentSpace 𝓘(ℝ, ω.compatibleModel) J) :
     ⟪a, b⟫ = ω.compatibleSpaceForm.eval₂ J a (ω.compatibleSpaceComplexStructure J b) :=
-  compatible_compatibleSpaceForm.inner_riemannianBundle J a b
+  compatible_compatibleSpaceForm.inner_eq_eval₂ J a b
 
 /-- **The metric.** At `J`, the inner product of tangent vectors with ambient readings `â` and
 `b̂` is `⟪a, b⟫ = ½ tr(â b̂)`. -/

@@ -656,7 +656,7 @@ theorem not_isSemistable_projectivization_mk [I.Boundaryless] [IC.Boundaryless] 
   rw [isSemistable_iff_bddBelow_kempfNessFunction (isComplexifiedAction_projectivization h)
     (isSymplectic_fubiniStudyForm n).isClosed (isSymplectic_fubiniStudyForm n).isNondegenerate
     (fun g ↦ ?_) (isEquivariantMomentMap_neg_projectivizationMoment φ hφ hsmul)
-    compatible_fubiniStudyForm.inner_riemannianBundle hBs hBp hBG]
+    compatible_fubiniStudyForm.inner_eq_eval₂ hBs hBp hBG]
   · rintro ⟨c, hc⟩
     -- Some `g • v` has `‖g • v‖² < exp (4 c + log ‖v‖²)`, so `Φ (g⁻¹) < c`.
     have hU : IsOpen {w : Fin (n + 1) → ℂ |
@@ -721,7 +721,7 @@ theorem exists_mem_nonzeroPeriods_tendsto_smul_zero [I.Boundaryless] [IC.Boundar
   obtain ⟨l, hl, hpos⟩ := exists_momentWeight_pos_of_not_isSemistable
     (isComplexifiedAction_projectivization h)
     (isEquivariantMomentMap_neg_projectivizationMoment φ hφd hsmulG)
-    compatible_fubiniStudyForm.inner_riemannianBundle hBs hBp hBG
+    compatible_fubiniStudyForm.inner_eq_eval₂ hBs hBp hBG
     (not_isSemistable_projectivization_mk h φ hφd hsmulG hv h0)
   exact ⟨l, hl, (tendsto_smul_zero_of_momentWeight_pos C ρ φ hφ hρ hsmul l hv hpos).2⟩
 

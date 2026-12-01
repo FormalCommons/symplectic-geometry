@@ -534,7 +534,7 @@ theorem kempfNess (h : IsComplexifiedAction C J) (hK : σ.IsKahler J)
     Function.Bijective (zeroLevelToPolystable C h hμ).orbitRelQuotientMap := by
   -- Install the metric `σ(·, J ·)` of the compatible pair.
   let := hK.compatible.riemannianBundle
-  have hgm := hK.compatible.inner_riemannianBundle
+  have hgm := hK.compatible.inner_eq_eval₂
   have hσc := hK.isClosed
   have hσ := hK.isNondegenerate
   refine ⟨fun p ↦ ⟨existsUnique_kempfNessFunction C μ p h hμ hgm,
