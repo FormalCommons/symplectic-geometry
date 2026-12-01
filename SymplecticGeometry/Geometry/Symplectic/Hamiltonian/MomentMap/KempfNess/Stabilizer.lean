@@ -54,7 +54,8 @@ Lie subgroup (`TauCeti.Lie.EmbeddedLieSubgroupData.groupLieAlgebraMap_subtype_me
   diffeomorphism from the product of the Lie algebra of `H₀` and `H₀` onto `Gc₀`, and
   `SymplecticGeometry.IsComplexifiedAction.coe_stabilizerPolar_apply`, its value.
 * `SymplecticGeometry.IsComplexifiedAction.isotropy_eq_map_lieMap_sup_of_moment_eq_zero` and
-  `SymplecticGeometry.IsComplexifiedAction.range_groupLieAlgebraMap_subtype_stabilizer_eq_sup`:
+  `range_groupLieAlgebraMap_subtype_ambientConnectedComponentOfOne_stabilizer_eq_sup`, in the
+  namespace `SymplecticGeometry.IsComplexifiedAction`:
   the isotropy algebra of `x` in `Gc`, which is the image of the Lie algebra of `Gc₀`, is
   `C.lieMap 𝔥 ⊔ C.cplx (C.lieMap 𝔥)`.
 * `SymplecticGeometry.IsComplexifiedAction.stabilizerCplx`: the complex structure of the Lie
@@ -368,12 +369,14 @@ theorem IsComplexifiedAction.cplx_mem_isotropy_of_moment_eq_zero (h : IsComplexi
 variable [T2Space M] [BoundarylessManifold I' M] [IsTopologicalGroup Gc] [FiniteDimensional ℝ EC]
   {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F] [FiniteDimensional ℝ F]
 
+namespace IsComplexifiedAction
+
 /-- **The tangent space at `1` of the identity component of `Gc_x`.** In the setting of
 `IsComplexifiedAction.mem_stabilizer_iff_of_moment_eq_zero`, for any embedded Lie subgroup
 structure on the identity component `Gc₀` of the stabilizer of `x` in `Gc`, the differential at
 `1` of the inclusion `Gc₀ → Gc` has range `C.lieMap 𝔥 ⊔ C.cplx (C.lieMap 𝔥)`, where `𝔥` is the
 isotropy algebra of `x` for the action of `G`. -/
-theorem IsComplexifiedAction.range_groupLieAlgebraMap_subtype_stabilizer_eq_sup
+theorem range_groupLieAlgebraMap_subtype_ambientConnectedComponentOfOne_stabilizer_eq_sup
     (h : IsComplexifiedAction C J) (hμ : σ.IsEquivariantMomentMap fun x ↦ -μ x)
     (hg : ∀ x (u w : TangentSpace I' x), ⟪u, w⟫ = σ.eval₂ x u (J x w)) {x : M} (hx : μ x = 0)
     (d : EmbeddedLieSubgroupData IC (MulAction.stabilizer Gc x).ambientConnectedComponentOfOne F) :
@@ -385,8 +388,10 @@ theorem IsComplexifiedAction.range_groupLieAlgebraMap_subtype_stabilizer_eq_sup
           C.lieMap.toLinearMap ⊔
         (((InfinitesimalAction.fundamental I G I' M).isotropy x).toSubmodule.map
           C.lieMap.toLinearMap).map C.cplx.toLinearMap :=
-  (d.range_groupLieAlgebraMap_subtype_stabilizer (I' := I')).trans
+  (d.range_groupLieAlgebraMap_subtype_ambientConnectedComponentOfOne_stabilizer (I' := I')).trans
     (h.isotropy_eq_map_lieMap_sup_of_moment_eq_zero hμ hg hx)
+
+end IsComplexifiedAction
 
 /-- **The complex structure of the Lie algebra of the identity component of `Gc_x`.** In the
 setting of `IsComplexifiedAction.mem_stabilizer_iff_of_moment_eq_zero`, let `Gc₀` be the identity
@@ -491,7 +496,7 @@ theorem IsComplexifiedAction.isMaximalTotallyReal_range_restrict (h : IsComplexi
               ContMDiffMonoidMorphism.coe_groupLieAlgebraLieHom, LinearMap.coe_comp,
               ContinuousLinearMap.coe_coe, Function.comp_apply])
     rw [← LinearMap.range_comp, hsq, LinearMap.range_comp,
-      dH.range_groupLieAlgebraMap_subtype_stabilizer (I' := I')]
+      dH.range_groupLieAlgebraMap_subtype_ambientConnectedComponentOfOne_stabilizer (I' := I')]
   have hJ : ι ∘ₗ (h.stabilizerCplx hμ hg hx d).toLinearMap = C.cplx.toLinearMap ∘ₗ ι :=
     LinearMap.ext (h.groupLieAlgebraMap_subtype_stabilizerCplx hμ hg hx d)
   have hRJ : (R.map (h.stabilizerCplx hμ hg hx d).toLinearMap).map ι =
@@ -505,7 +510,8 @@ theorem IsComplexifiedAction.isMaximalTotallyReal_range_restrict (h : IsComplexi
   · rw [Submodule.map_inf _ hι, hR, hRJ, Submodule.map_bot]
     exact (C.isMaximalTotallyReal_range_lieMap.disjoint.mono hle (Submodule.map_mono hle)).eq_bot
   · rw [Submodule.map_sup, hR, hRJ, Submodule.map_top,
-      h.range_groupLieAlgebraMap_subtype_stabilizer_eq_sup hμ hg hx d]
+      h.range_groupLieAlgebraMap_subtype_ambientConnectedComponentOfOne_stabilizer_eq_sup
+        hμ hg hx d]
 
 end StabilizerCplx
 
