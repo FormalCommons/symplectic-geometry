@@ -24,7 +24,7 @@ holomorphic; for peak sections, the last conjunct of
 Each estimate weakens as its radius shrinks and its constant grows, so the uniform form follows
 from the form for one sequence, applied to `k ↦ t k (x k)` at the centre `x k`, by
 `Filter.exists_pos_eventually_forall_of_forall_seq` or
-`Filter.exists_eventually_forall_of_forall_seq'`.
+`Filter.exists_eventually_forall_of_forall_seq`.
 
 ## Main results
 
@@ -121,7 +121,7 @@ theorem exists_norm_flatDbarWith_quotientModel_le_uniform
       ‖t k a a‖ ≤ 2 * ‖(t k a a).1‖ → ∀ (c : ℂ) (z : StdSpace ι), ‖z‖ ≤ 1 →
         ‖flatDbarWith (J.chartPushforward (D.chart k a).toOpenPartialHomeomorph)
           (D.quotientModel k a (t k a) c) z‖ ≤ C * (k : ℝ) ^ (-1 / 2 : ℝ) * ‖z‖ := by
-  refine Filter.exists_eventually_forall_of_forall_seq' ?_ fun x ↦ ?_
+  refine Filter.exists_eventually_forall_of_forall_seq ?_ fun x ↦ ?_
   · intro C C' hC k a h h₁ h₂ c z hz
     exact (h h₁ h₂ c z hz).trans (by gcongr)
   · obtain ⟨C, h⟩ := IsAsymptoticallyHolomorphic.exists_norm_flatDbarWith_quotientModel_le D hg hJ
