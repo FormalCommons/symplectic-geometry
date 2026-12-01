@@ -216,7 +216,6 @@ theorem contMDiffAt_phaseForm_powerConnection (hα : IsCircleConnectionForm α)
         (E := fun y : B ↦ TangentSpace IB y [⋀^Fin 1]→L[ℝ] Trivial B ℝ y) y
         (ContinuousAlternatingMap.ofSubsingleton ℝ (TangentSpace IB y) ℝ (0 : Fin 1)
           ((powerConnection α k).phaseForm (fun _ ↦ Complex.I • .id ℝ _) u y))) x := by
-  have := nonempty_fiber_of_nonempty Circle P
   -- Near `x`, write `u = [τ, f]` in the preferred local section `τ` of `P` at `x`.
   set τ : ∀ y, P y := localSection Circle P x
   set e := trivializationAt (PowerModel k) (PowerBundle P k) x
