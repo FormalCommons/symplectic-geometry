@@ -706,7 +706,7 @@ Expected size: 300 lines.
 - Tau Ceti, manifolds with boundary: `boundaryChartedSpace`,
   `isManifold_boundary`, `isSmoothEmbedding_subtypeVal_boundary`,
   `IsOutwardPointing` with `isOutwardPointing_iff_tangentCoordChange`,
-  `IsOutwardPointingField`, `exists_isOutwardPointingField`,
+  `IsOutwardPointingField`,
   `exists_isProductCollarChart_of_mem_boundary`,
   `IsProductCollarChart.diffeomorphProd`, `SmoothCollar` with
   `diffeomorphOpensRange`, `EuclideanHalfSpace.normalIioOpens`,

@@ -17,7 +17,6 @@ import SymplecticGeometry.Geometry.Manifold.Boundary.Collar.Opens
 import SymplecticGeometry.Topology.Compactness.SigmaCompact
 import SymplecticGeometry.Topology.Sets.Strip
 import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.Basic
-import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.OpenSubset
 
 /-!
 # The collar of a compact boundary along an outward field
@@ -228,8 +227,6 @@ theorem exists_range_subset [CompactSpace ↥((𝓡∂ (n + 1)).boundary W)]
     (isCompact_iff_compactSpace.2 ‹_›).exists_isOpen_isSigmaCompact_subset hU hbU
   lift V to TopologicalSpace.Opens W using hVo
   have : SigmaCompactSpace V := isSigmaCompact_iff_sigmaCompactSpace.1 hVσ
-  have : CompactSpace ↥((𝓡∂ (n + 1)).boundary V) :=
-    (diffeomorphBoundaryOpens (k := ∞) V hbV).toHomeomorph.symm.compactSpace
   obtain ⟨c⟩ := nonempty_smoothCollar (n := n) (M := V)
   refine ⟨c.ofOpens hbV, ?_⟩
   rw [range_ofOpens]
