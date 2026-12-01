@@ -40,9 +40,6 @@ universe.
   `normalSpaceEquivOfComp` is continuous.
   This holds as soon as `v` is `C¹` at the points `f' x`
   (`TauCeti.SmoothEmbedding.continuous_normalSpaceEquivOfComp_of_contMDiffAt`).
-* `TauCeti.SmoothEmbedding.contMDiff_normalSpaceEquivOfComp`: for finite-dimensional models and
-  `v` of class `C^(r + 1)`, that total-space map is `C^r` for the vector bundle structures of the
-  normal bundles, by Tau Ceti's `normalBundleDiffeomorphOfComp`.
 * `TauCeti.SmoothEmbedding.fiberThomPairMap_comp_thomPairMapOfComp`: on the fibre over `x`, the
   map of Thom pairs is the fibre-pair isomorphism of the derivative.
 -/
@@ -98,38 +95,6 @@ theorem continuous_normalSpaceEquivOfComp (f' : SmoothEmbedding I J' n Z X')
   f'.continuous_normalSpaceEquivOfComp_of_contMDiffAt f hn hm (fun _ ↦ hv₁.contMDiffAt) hv h
 
 end Continuous
-
-/-- For `v` and the two embeddings of class `C^(r + 1)`, the total-space map
-`w ↦ (w.proj, dv w)` of `normalSpaceEquivOfComp`, from the normal bundle of `f'` to that of `f`,
-is `C^r` for their vector bundle structures with model fibres `P` and `P'`. It is the underlying map
-of Tau Ceti's `normalBundleDiffeomorphOfComp`. -/
-theorem contMDiff_normalSpaceEquivOfComp [FiniteDimensional ℝ E] [FiniteDimensional ℝ V]
-    [FiniteDimensional ℝ V'] {P P' : Type*} [NormedAddCommGroup P] [NormedSpace ℝ P]
-    [FiniteDimensional ℝ P] [NormedAddCommGroup P'] [NormedSpace ℝ P'] [FiniteDimensional ℝ P']
-    {r : ℕ∞ω} [IsManifold I (r + 1) Z] [IsManifold J' (r + 1) X'] [IsManifold J (r + 1) X]
-    (f' : SmoothEmbedding I J' n Z X') (f : SmoothEmbedding I J m Z X) (hn : n ≠ 0) (hm : m ≠ 0)
-    (hrn : r + 1 ≤ n) (hrm : r + 1 ≤ m)
-    (hdim' : Module.finrank ℝ P = Module.finrank ℝ V' - Module.finrank ℝ E)
-    (hdim : Module.finrank ℝ P' = Module.finrank ℝ V - Module.finrank ℝ E)
-    (hv₁ : ContMDiff J' J (r + 1) v) (hv : ∀ x, (mfderiv J' J v (f' x)).IsInvertible)
-    (h : v ∘ f' = f) :
-    haveI : IsManifold I 1 Z := .of_le (n := r + 1) le_add_self
-    haveI : IsManifold J' 1 X' := .of_le (n := r + 1) le_add_self
-    haveI : IsManifold J 1 X := .of_le (n := r + 1) le_add_self
-    letI := f'.normalSpaceFiberBundle hn hdim'
-    letI := f.normalSpaceFiberBundle hm hdim
-    ContMDiff (I.prod 𝓘(ℝ, P)) (I.prod 𝓘(ℝ, P')) r
-      fun w : TotalSpace P (fun x ↦ f'.isImmersion.NormalSpace x hn) ↦
-        TotalSpace.mk' P' (E := fun x ↦ f.isImmersion.NormalSpace x hm) w.proj
-          (f'.normalSpaceEquivOfComp f hn hm h w.proj (hv w.proj) w.snd) := by
-  have : IsManifold I 1 Z := .of_le (n := r + 1) le_add_self
-  have : IsManifold J' 1 X' := .of_le (n := r + 1) le_add_self
-  have : IsManifold J 1 X := .of_le (n := r + 1) le_add_self
-  let := f'.normalSpaceFiberBundle hn hdim'
-  let := f.normalSpaceFiberBundle hm hdim
-  refine (f'.normalBundleDiffeomorphOfComp f hn hm hv h hrn hrm hdim' hdim hv₁).contMDiff.congr
-    fun w ↦ ?_
-  rw [normalBundleDiffeomorphOfComp_apply, normalSpaceEquivOfComp_apply]
 
 end NormalSpaceEquivOfComp
 
