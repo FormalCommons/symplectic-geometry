@@ -1155,13 +1155,14 @@ radius of the corrections.
   (over every regular value in `Pencil.lean`).
 - `two_mul_genus_sub_two`: for a regular value with connected fibre
   closure $\Sigma$, embedded by `i`,
-  $2g-2=mk^2+k\langle K\smile a,[M]\rangle$: *Adjunction*'s
+  $2g-2=mk^2-k\langle K\smile a,[M]\rangle$, with the sign that
+  `ERRATA.md` records: *Adjunction*'s
   `TauCeti.SmoothEmbedding.adjunction_formula`, for a compatible structure
   that preserves $T\Sigma$ (the library's
   `TauCeti.SmoothTwoForm.IsNondegenerate.HasSymplecticTangentImages.exists_compatible_mapsTo`),
   with the normal orientations matched by *Adjunction*'s
   `shortExact_orientationAt_normalSpace`, and with $\Sigma\cdot\Sigma=\langle d_\Sigma\smile
-  d_\Sigma,[M]\rangle=k^2m$ and $\langle c_1,i_*[\Sigma]\rangle=k\langle
+  d_\Sigma,[M]\rangle=k^2m$ and $\langle c_1,i_*[\Sigma]\rangle=-k\langle
   c_1\smile a,[M]\rangle$ from *Poincaré duals of submanifolds*
   (`DualClass/Basic.lean`: $d_\Sigma$ restricts to the Euler class of the normal
   bundle; `Orientation/DualClass.lean`), and the invariance of $c_1$ along
@@ -1177,7 +1178,7 @@ radius of the corrections.
   blowdown map $\beta$, the Lefschetz fibration $\tilde\pi$ with
   $\tilde\pi=\pi\circ\beta$ off the exceptional divisors, and
   `IsReversedProjectiveSum oM oM̃ (k ^ 2 * m)`.
-- `card_criticalPoints`: $\ell=3mk^2+2k\langle K\smile a,[M]\rangle+\chi(M)$,
+- `card_criticalPoints`: $\ell=3mk^2-2k\langle K\smile a,[M]\rangle+\chi(M)$,
   from `IsLefschetzFibration.eulerChar_eq`, `IsReversedProjectiveSum.eulerChar_eq`
   and `two_mul_genus_sub_two`; the fibres of $\tilde\pi$ are the fibre
   closures, since `pr` meets each exceptional divisor once, so all of them
@@ -1188,12 +1189,12 @@ radius of the corrections.
   `B : Finset M` with `B.card = m * k ^ 2` and `π` with `IsLefschetzPencil ω J' B π`,
   such that every fibre closure over a regular value is a closed connected
   symplectic surface representing $\mathrm{PD}(k[\omega])$ in real
-  homology, of genus `g` with `2 * g - 2 = m * k ^ 2 + k * ⟨K ⌣ a, [M]⟩`;
+  homology, of genus `g` with `2 * g - 2 = m * k ^ 2 - k * ⟨K ⌣ a, [M]⟩`;
   and a symplectic four-manifold `M̃ : Type`, with
   `IsReversedProjectiveSum oM oM̃ (m * k ^ 2)`, a tame structure and a
   Lefschetz fibration on it agreeing with `π` under the blowdown off the
   exceptional divisors, whose number of critical points is
-  `3 * m * k ^ 2 + 2 * k * ⟨K ⌣ a, [M]⟩ + eulerChar M`. Its docstring ends
+  `3 * m * k ^ 2 - 2 * k * ⟨K ⌣ a, [M]⟩ + eulerChar M`. Its docstring ends
   with the line Milestone: *Donaldson's Lefschetz pencil theorem in dimension
   four*.
 
