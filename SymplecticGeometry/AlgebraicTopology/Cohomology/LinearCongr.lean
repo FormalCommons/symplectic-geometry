@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import TauCeti.AlgebraicTopology.Cohomology.Basic
+import TauCeti.LinearAlgebra.LinearEquiv.Basic
 
 /-!
 # Change of linear structure in singular cohomology
@@ -155,16 +156,14 @@ theorem singularCohomologyLinearCongr_symm {L₁ L₂ : Linear k C} (e : L₁ = 
     (R M : C) (n : ℕ) :
     (singularCohomologyLinearCongr e X R M n).symm =
       singularCohomologyLinearCongr e.symm X R M n := by
-  subst e
-  rfl
+  simp only [singularCohomologyLinearCongr_def, LinearEquiv.cast_symm]
 
 @[simp]
 theorem singularCohomologyLinearCongr_trans {L₁ L₂ L₃ : Linear k C} (e : L₁ = L₂)
     (e' : L₂ = L₃) (X : TopCat.{w}) (R M : C) (n : ℕ) :
     (singularCohomologyLinearCongr e X R M n).trans (singularCohomologyLinearCongr e' X R M n) =
       singularCohomologyLinearCongr (e.trans e') X R M n := by
-  subst e e'
-  rfl
+  simp only [singularCohomologyLinearCongr_def, LinearEquiv.cast_trans]
 
 @[simp]
 theorem singularCohomologyLinearCongr_apply_apply {L₁ L₂ L₃ : Linear k C} (e : L₁ = L₂)
@@ -172,8 +171,7 @@ theorem singularCohomologyLinearCongr_apply_apply {L₁ L₂ L₃ : Linear k C} 
     (a : @TopCat.singularCohomology C _ _ _ R k _ L₁ M X n) :
     singularCohomologyLinearCongr e' X R M n (singularCohomologyLinearCongr e X R M n a) =
       singularCohomologyLinearCongr (e.trans e') X R M n a := by
-  subst e e'
-  rfl
+  simp only [singularCohomologyLinearCongr_def, LinearEquiv.cast_cast]
 
 /-- `TopCat.singularCohomologyLinearCongr e` acts on a class as `eqToHom` along the equality of
 the two cohomology modules that `e` gives, the form in which Tau Ceti changes the linear structure
