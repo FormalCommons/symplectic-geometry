@@ -9,8 +9,6 @@ public import SymplecticGeometry.LinearAlgebra.Symplectic.Standard.Basic
 public import TauCeti.Geometry.Symplectic.Lagrangian.Presymplectic
 public import TauCeti.Geometry.Symplectic.Manifold.Descent
 import SymplecticGeometry.Geometry.Manifold.Distribution.FlatChart
-import SymplecticGeometry.Geometry.Manifold.IsManifold.Basic
-import SymplecticGeometry.Geometry.Manifold.IsManifold.InteriorBoundary
 import SymplecticGeometry.LinearAlgebra.Symplectic.Subspace
 import TauCeti.Geometry.Manifold.DifferentialForm.Pullback.ConnectedFiber
 import TauCeti.Geometry.Manifold.LocalDiffeomorph.Constructions
@@ -102,8 +100,8 @@ example.
 
 * [D. McDuff and D. Salamon, *Introduction to Symplectic Topology*][McDuffSalamon2017], §3.4
   (Exercise 3.4.9, characteristic foliations of coisotropic submanifolds)
-* J. M. Lee, *Introduction to Smooth Manifolds*, 2nd ed., Springer GTM 218 (2013), Theorem 14.35
-  (Cartan's formula) and Theorem 19.12 (the Frobenius theorem)
+* J. M. Lee, *Introduction to Smooth Manifolds*, 2nd ed., Springer GTM 218 (2013), Theorem 19.12
+  (the Frobenius theorem)
 -/
 
 public section

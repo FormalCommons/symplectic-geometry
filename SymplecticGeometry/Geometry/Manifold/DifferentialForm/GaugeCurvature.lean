@@ -12,7 +12,7 @@ import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Smooth
 import TauCeti.Geometry.Manifold.MFDeriv.NormedSpace
 
 /-!
-# Naturality of the curvature of a one-form
+# Curvature of scalar one-forms and the structure equation
 
 Tau Ceti's `TauCeti.gaugeCurvature β A = d A + ½ [A ∧ A]` is the curvature of a `𝔨`-valued
 one-form `A`, for a bracket on `𝔨` given as a continuous bilinear map
