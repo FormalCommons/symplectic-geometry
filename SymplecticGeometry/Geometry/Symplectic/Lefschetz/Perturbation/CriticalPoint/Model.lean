@@ -85,6 +85,8 @@ the model near a critical point is in
   `ContinuousLinearMap.contDiff_apply_self`. The third derivative is taken through norms, as in
   the proof of Tau Ceti's private `iteratedFDeriv_three_halfSq`
   (`TauCeti/Analysis/PDE/Regularity/Hessian/Schauder/FlatBoundary/Corrector.lean`).
+* `SymplecticGeometry.RescaledUnitaryCharts.jetNormAt_quotientModel_le`: every jet norm of the
+  model at `z` is at most `‖q 0 + c‖ + ‖F‖ * (‖z‖ ^ 2 / 2 + ‖z‖ + 1)`.
 * `IsAsymptoticallyHolomorphic.exists_norm_fderiv_quotientReading_sub_quotientModel_le`, in the
   namespace `SymplecticGeometry.RescaledUnitaryCharts`: with the metric `g(v, w) = σ(v, J w)` and
   the hypotheses above, at a centre `y` where `∂` of the pencil quotient also vanishes, the
@@ -455,6 +457,32 @@ theorem iteratedFDeriv_three_quotientModel (k : ℕ) (x : M)
     iteratedFDeriv ℝ 3 (D.quotientModel k x s c) z = 0 :=
   congrFun (iteratedFDeriv_eq_zero_of_fderiv_fderiv_eq_const
     (D.fderiv_fderiv_quotientModel k x s c) (by norm_num)) z
+
+/-- **The jets of the quadratic model.** Every jet norm of the quadratic model at `z` is at most
+`‖q 0 + c‖ + ‖F‖ * (‖z‖ ^ 2 / 2 + ‖z‖ + 1)`, for `q = D.quotientReading k x s` and
+`F = D.quotientHessianForm k x s` the symmetrised complex Hessian. -/
+theorem jetNormAt_quotientModel_le (k : ℕ) (x : M)
+    (s : Π y, PowerBundle P k y × PowerBundle P k y) (c : ℂ) (r : ℕ) (z : StdSpace ι) :
+    jetNormAt ℝ r (D.quotientModel k x s c) z ≤ ‖D.quotientReading k x s 0 + c‖ +
+      ‖D.quotientHessianForm k x s‖ * (‖z‖ ^ 2 / 2 + ‖z‖ + 1) := by
+  set F := D.quotientHessianForm k x s
+  have hF : 0 ≤ ‖F‖ := norm_nonneg F
+  have hv : ‖D.quotientModel k x s c z‖ ≤ ‖D.quotientReading k x s 0 + c‖ + ‖F‖ * ‖z‖ ^ 2 / 2 := by
+    rw [quotientModel_eq_quotientHessianForm]
+    refine (norm_add_le _ _).trans (add_le_add_right ?_ _)
+    rw [norm_mul, norm_inv, Complex.norm_ofNat]
+    have := F.le_opNorm₂ z z
+    linarith
+  have hz := norm_nonneg z
+  cases r with
+  | zero =>
+    rw [jetNormAt_zero]
+    nlinarith
+  | succ r =>
+    rw [jetNormAt_succ, fderiv_quotientModel]
+    have h₁ := jetNormAt_continuousLinearMap_le F r z
+    have h₂ := F.le_opNorm z
+    nlinarith
 
 /-! ### `∂` and `∂̄` of the quadratic model -/
 

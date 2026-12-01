@@ -79,7 +79,9 @@ the point directly.
   the reading of the changed section is `C^m` on the chart ball, for `r ≤ 1`, if the section has
   `C^m` readings.
 * `SymplecticGeometry.RescaledUnitaryCharts.exists_norm_quotientModel_peakPair_le_uniform`: the
-  quadratic model of the pair is bounded on a small ball, uniformly in `k` and in the centre.
+  quadratic model of the pair is bounded on a small ball, uniformly in `k` and in the centre;
+  `SymplecticGeometry.RescaledUnitaryCharts.exists_jetNormAt_quotientModel_peakPair_le_uniform`
+  bounds its `3`-jet on the unit ball in the same way.
 
 ## References
 
@@ -446,6 +448,100 @@ theorem exists_norm_quotientModel_peakPair_le_uniform [I.Boundaryless]
       D.quotientModel k a (D.peakPair k a c (s₁ k)) 0 w)
   rw [sub_sub_cancel] at this
   linarith
+
+/-- **The jets of the quadratic model of the pair are bounded uniformly.** Under the hypotheses
+of `SymplecticGeometry.RescaledUnitaryCharts.exists_norm_quotientModel_peakPair_le_uniform`,
+there is `B` such that, for `k` large, at every point `a` where the `(1,0)`-part of `D_k s₁`
+vanishes, the `3`-jet norm of the quadratic model `D.quotientModel k a (D.peakPair k a c (s₁ k)) 0`
+is at most `B` at every `w` with `‖w‖ ≤ 1`. -/
+theorem exists_jetNormAt_quotientModel_peakPair_le_uniform [I.Boundaryless]
+    [RiemannianBundle (fun x : M ↦ TangentSpace I x)]
+    (hg : ∀ (y : M) (v w : TangentSpace I y), inner ℝ v w = σ.eval₂ y v (J y w))
+    (hJ : σ.Compatible J) (hα : IsCircleConnectionForm α) (hρ₀ : 0 < ρ₀)
+    {s₁ : ∀ k : ℕ, Π y, PowerBundle P k y} (hs₁ : D.IsAsymptoticallyHolomorphic s₁) {c : ℂ}
+    (hcs : ∀ᶠ k in Filter.atTop, ∀ y, ‖c • s₁ k y‖ ≤ 2) :
+    ∃ B, ∀ᶠ k : ℕ in Filter.atTop, ∀ a : M,
+      J.oneZeroPart (powerConnection α k (s₁ k) a) = 0 → ∀ w : StdSpace ι, ‖w‖ ≤ 1 →
+        jetNormAt ℝ 3 (D.quotientModel k a (D.peakPair k a c (s₁ k)) 0) w ≤ B := by
+  obtain ⟨R, hR, CE, hE⟩ := D.exists_norm_quotientReading_sub_quotientModel_le_uniform hg hJ hα
+    hρ₀ one_pos (t := fun k a ↦ D.peakPair k a c (s₁ k))
+    (D.isAsymptoticallyHolomorphic_peakPair_fst hg hJ hα hρ₀ c s₁) (hs₁.peakPair_snd D c)
+  have hs' := (D.isAsymptoticallyHolomorphic_def s₁).1 hs₁
+  obtain ⟨B, hB⟩ := hs'.2 2
+  set K := jetNormAt ℝ 2 (fun y : StdSpace ι ↦ (Real.exp (‖y‖ ^ 2 / 4) : ℂ)) 0
+  set A := ‖c‖ * (4 * B * K) + 2 * |CE|
+  refine ⟨3 + 5 / 2 * A, ?_⟩
+  filter_upwards [hE, hB, hs'.1, hcs, D.eventually_half_le_norm_peakPair_self hρ₀ c hcs,
+    Filter.eventually_ge_atTop k₀, Filter.eventually_ne_atTop 0,
+    Real.eventually_lt_mul_sqrt 1 hρ₀] with k hEk hBk hsk hcsk hnk hk hk0 hkρ a ha w hw
+  have hk1 : (k : ℝ) ^ (-1 / 2 : ℝ) ≤ 1 := Real.rpow_le_one_of_one_le_of_nonpos
+    (by exact_mod_cast Nat.one_le_iff_ne_zero.2 hk0) (by norm_num)
+  set t := D.peakPair k a c (s₁ k)
+  set f := D.quotientModel k a t 0
+  set qR := D.quotientReading k a t
+  have hsd : DifferentiableAt ℝ (D.reading k a (s₁ k)) 0 :=
+    (hsk a).1.differentiableAt (by simp)
+  -- The error of the quadratic model and its first two derivatives at the centre.
+  obtain ⟨e0, e1, e2⟩ := hEk a (hnk a).1 (hnk a).2
+    (D.delFunction_pencilQuotient_peakPair_eq_zero hg hα hρ₀ hk hk0 a c hsd ha) 0
+    (mem_ball_self hR)
+  set Er := qR - f
+  have hJE : jetNormAt ℝ 2 Er 0 ≤ 2 * (CE * (k : ℝ) ^ (-1 / 2 : ℝ)) := by
+    have h : jetNormAt ℝ 2 Er 0 = ‖Er 0‖ + ‖fderiv ℝ Er 0‖ + ‖iteratedFDeriv ℝ 2 Er 0‖ := by
+      simp [jetNormAt_def, Finset.sum_range_succ, norm_iteratedFDeriv_one]
+    rw [norm_zero] at e0 e1 e2
+    have h0 : CE * ((k : ℝ) ^ (-1 / 2 : ℝ) * 0 + 0 ^ 3) = 0 := by ring
+    have h1 : CE * ((k : ℝ) ^ (-1 / 2 : ℝ) + 0 ^ 2) = CE * (k : ℝ) ^ (-1 / 2 : ℝ) := by ring
+    have h2 : CE * ((k : ℝ) ^ (-1 / 2 : ℝ) + 0) = CE * (k : ℝ) ^ (-1 / 2 : ℝ) := by ring
+    rw [h0] at e0
+    rw [h1] at e1
+    rw [h2] at e2
+    linarith
+  -- Near the centre, the pencil quotient is `c` times the reading of `s₁ k` divided by the
+  -- Gaussian, so its `2`-jet there is bounded by asymptotic holomorphy.
+  have h0 : (0 : StdSpace ι) ∈ ball 0 (ρ₀ * √k) := mem_ball_self (one_pos.trans hkρ)
+  set q₁ : StdSpace ι → ℂ := fun y ↦ D.reading k a (s₁ k) y * Real.exp (‖y‖ ^ 2 / 4)
+  have hq : qR =ᶠ[𝓝 0] c • q₁ :=
+    (((D.quotientReading_peakPair_eqOn hk a c (s₁ k)).eventuallyEq_of_mem
+      (isOpen_ball.mem_nhds h0)).trans (div_peakFunction_eventuallyEq k
+        (fun y ↦ c * D.reading k a (s₁ k) y) (by rw [norm_zero]; positivity))).trans
+      (Filter.EventuallyEq.of_eq (funext fun y ↦ by simp [q₁, mul_assoc]))
+  have hq₁c : ContDiffAt ℝ 2 q₁ 0 :=
+    ((hsk a).1.of_le (by simp)).mul contDiff_ofReal_exp_norm_sq_div_four.contDiffAt
+  have hqRc : ContDiffAt ℝ 2 qR 0 := (hq₁c.const_smul c).congr_of_eventuallyEq hq
+  have hb : jetNormAt ℝ 2 (D.reading k a (s₁ k)) 0 ≤ B := by
+    have h := (hBk a).1
+    rwa [jetNorm_def] at h
+  have hJq : jetNormAt ℝ 2 qR 0 ≤ ‖c‖ * (4 * B * K) := by
+    have h : jetNormAt ℝ 2 q₁ 0 ≤ 2 ^ 2 * jetNormAt ℝ 2 (D.reading k a (s₁ k)) 0 * K :=
+      jetNormAt_fun_mul_le ((hsk a).1.of_le (by simp))
+        (contDiff_ofReal_exp_norm_sq_div_four (E := StdSpace ι) (n := 2)).contDiffAt
+    have hK : 0 ≤ K := jetNormAt_nonneg _ _ _
+    rw [jetNormAt_congr_of_eventuallyEq 2 hq, jetNormAt_smul]
+    gcongr
+    calc jetNormAt ℝ 2 q₁ 0 ≤ 2 ^ 2 * jetNormAt ℝ 2 (D.reading k a (s₁ k)) 0 * K := h
+      _ ≤ 2 ^ 2 * B * K := by gcongr
+      _ = 4 * B * K := by norm_num
+  -- So the `2`-jet of the model at the centre, and with it the Hessian form, are bounded.
+  have hJf : jetNormAt ℝ 2 f 0 ≤ A := by
+    have hfe : f = qR - Er := (sub_sub_cancel qR f).symm
+    have h := jetNormAt_sub_le hqRc (hqRc.sub (D.contDiff_quotientModel k a t 0).contDiffAt)
+      (f := qR) (g := Er)
+    rw [← hfe] at h
+    have : CE * (k : ℝ) ^ (-1 / 2 : ℝ) ≤ |CE| :=
+      (mul_le_mul_of_nonneg_right (le_abs_self CE) (by positivity)).trans
+        (mul_le_of_le_one_right (abs_nonneg CE) hk1)
+    linarith
+  have hF : ‖D.quotientHessianForm k a t‖ ≤ A := by
+    rw [← D.fderiv_fderiv_quotientModel k a t 0 0]
+    exact (norm_fderiv_fderiv_le_jetNormAt le_rfl f 0).trans hJf
+  have hq0 : ‖qR 0 + 0‖ ≤ 3 := by
+    rw [add_zero]
+    exact D.norm_quotientReading_peakPair_le hk hk0 a c h0 (by simp) (hcsk _)
+  have hw' : ‖w‖ ^ 2 / 2 + ‖w‖ + 1 ≤ 5 / 2 := by nlinarith [norm_nonneg w]
+  have hFn := norm_nonneg (D.quotientHessianForm k a t)
+  have := D.jetNormAt_quotientModel_le k a t 0 3 w
+  nlinarith
 
 end RescaledUnitaryCharts
 
