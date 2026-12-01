@@ -219,10 +219,8 @@ theorem snd_trivializationAt_pullbackEquiv {a y : B'}
   rw [ht, Trivialization.pullback_baseSet, mem_preimage, trivializationAt_eq,
     trivialization_baseSet] at hy
   have hy' : y ∈ (trivializationAt F ((f : B' → B) *ᵖ E) a).baseSet := by
-    rw [show trivializationAt F ((f : B' → B) *ᵖ E) a =
-      (trivializationAt F E (f a)).pullback f from FiberBundle.pullback_trivializationAt' f a,
-      Trivialization.pullback_baseSet]
-    exact hy
+    simpa only [FiberBundle.pullback_trivializationAt', Trivialization.pullback_baseSet,
+      mem_preimage] using hy
   rw [ht, Trivialization.pullback_apply, trivializationAt_eq, trivializationAt_eq,
     trivialization_apply_mk _ hy']
   -- `Pullback.lift f ⟨y, v⟩` is `⟨f y, v⟩` (`Pullback.lift_mk`), but `v` lies in the fibre of the

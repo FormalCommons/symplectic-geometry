@@ -20,6 +20,7 @@ import SymplecticGeometry.Analysis.Normed.Lp.PiLp
 import TauCeti.Analysis.Calculus.ContDiff.Differentiable
 import TauCeti.Analysis.Calculus.FDeriv.Comp
 import TauCeti.Analysis.Calculus.IteratedFDeriv.Basic
+import TauCeti.Analysis.Complex.Wirtinger.Inverse
 
 /-!
 # Basic facts of Wirtinger calculus
@@ -49,7 +50,8 @@ Facts about the Wirtinger derivatives `∂` and `\bar∂` that Tau Ceti's
   `h` does not vanish; the first from `TauCeti.wirtingerDeriv_comp`, the second from it and Tau
   Ceti's product rule `TauCeti.wirtingerDeriv_smul_apply`.
 * `TauCeti.conjWirtingerDeriv_inv_apply`, `TauCeti.conjWirtingerDeriv_div_apply`: the same rules
-  for `\bar∂`, from `TauCeti.conjWirtingerDeriv_comp` and `TauCeti.conjWirtingerDeriv_smul_apply`.
+  for `\bar∂`; the first is the scalar case of Tau Ceti's `TauCeti.conjWirtingerDeriv_ringInverse`,
+  the second follows from it and `TauCeti.conjWirtingerDeriv_smul_apply`.
 * `TauCeti.norm_conjWirtingerDeriv_inv_le`: so `‖\bar∂(h⁻¹)(x)‖ ≤ ‖(h x)⁻¹‖² ‖\bar∂h(x)‖`.
 * `TauCeti.proj_comp_conjWirtingerDeriv`, `TauCeti.proj_comp_wirtingerDeriv`: for a map `F` into
   `EuclideanSpace ℂ ι`, coordinate `i` of `\bar∂F` (of `∂F`) is `\bar∂` (`∂`) of the coordinate
@@ -208,10 +210,9 @@ where the complex-valued `h` is real differentiable and does not vanish. -/
 theorem conjWirtingerDeriv_inv_apply {h : V → ℂ} {x : V} (hh : DifferentiableAt ℝ h x)
     (hx : h x ≠ 0) (v : V) :
     conjWirtingerDeriv (fun y ↦ (h y)⁻¹) x v = -conjWirtingerDeriv h x v / h x ^ 2 := by
-  rw [← Function.comp_def (Inv.inv : ℂ → ℂ), conjWirtingerDeriv_comp (differentiableAt_inv hx) hh,
-    fderiv_inv]
-  simp only [ContinuousLinearMap.comp_apply, ContinuousLinearMap.toSpanSingleton_apply,
-    smul_eq_mul]
+  have hr := conjWirtingerDeriv_ringInverse hh (isUnit_iff_ne_zero.2 hx) (v := v)
+  rw [Ring.inverse_eq_inv', Function.comp_def] at hr
+  rw [hr]
   ring
 
 /-- For a complex-valued `h` that is real differentiable at `x` with `h x ≠ 0`, the conjugate

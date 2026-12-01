@@ -455,9 +455,7 @@ theorem MapFiber.Atlas.IsContMDiff.integralTopForm_wedge_mpullback_of_restrictsT
   have : CompactSpace M := A.isProperMap_proj.compactSpace
   -- A smooth partition of unity on `B` subordinate to the base sets of the charts, of which
   -- only finitely many functions are not zero, as `B` is compact.
-  obtain ⟨ρ, hρ⟩ := SmoothPartitionOfUnity.exists_isSubordinate IB isClosed_univ
-    (fun x ↦ (A.trivAt x).baseSet) (fun x ↦ (A.trivAt x).open_baseSet)
-    A.iUnion_baseSet_trivAt.ge
+  obtain ⟨ρ, hρ⟩ := A.exists_isSubordinate_baseSet_trivAt IB
   obtain ⟨s, hs, -⟩ := ρ.toPartitionOfUnity.exists_finset_eq_sum_smul
     (show B → EB [⋀^Fin 2]→L[ℝ] ℝ from β.val)
     (isCompact_univ.of_isClosed_subset (isClosed_tsupport _) (subset_univ _)) (subset_univ _)

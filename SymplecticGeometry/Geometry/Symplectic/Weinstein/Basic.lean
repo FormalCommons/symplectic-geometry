@@ -20,6 +20,7 @@ import SymplecticGeometry.Geometry.Symplectic.Liouville.VectorField
 import Mathlib.Geometry.Manifold.Riemannian.Basic
 import SymplecticGeometry.Geometry.Manifold.Boundary.Interior
 import SymplecticGeometry.Geometry.Manifold.Flow.Complete
+import SymplecticGeometry.Geometry.Manifold.RegularValue.SublevelInterior
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.LieDeriv
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Pullback.LocalDiffeomorph
 import SymplecticGeometry.Geometry.Manifold.VectorField.Pullback
@@ -130,10 +131,9 @@ the gradient-like field increases `f` along it
 (`IsGradientLike.mvfderiv_apply_pos_of_isRegularValue`);
 this gives the boundary condition and, through
 `SymplecticGeometry.isStrongFilling_scalarRegularSublevel`, the Liouville domain. On the interior,
-the inclusion into `M` is the inclusion into `W` after that of the interior, whose differential is
-the identity (`ModelWithCorners.mfderiv_subtypeVal_interior`). So its differentials are invertible
-(`TauCeti.isInvertible_mfderiv_subtypeVal_scalarRegularSublevel`), it is a local diffeomorphism by
-the inverse function theorem `TauCeti.isLocalDiffeomorph_of_mfderiv_eq`, and the restricted
+the inclusion into `M` is a local diffeomorphism
+(`TauCeti.isLocalDiffeomorph_coe_interior_scalarRegularSublevel`), whose differential is that of
+the inclusion of `W` (`ModelWithCorners.mfderiv_comp_subtypeVal_interior`), and the restricted
 function and field stay generalized Morse and gradient-like by
 `SymplecticGeometry.IsGeneralizedMorse.comp_isLocalDiffeomorph` and `IsGradientLike.mpullback`.
 
@@ -519,26 +519,21 @@ theorem isWeinsteinDomain_scalarRegularSublevel {n : ℕ} (hn : finrank ℝ E = 
   have hbd := boundary_scalarRegularSublevel hc hn (by simp) hf
   -- The inclusion `Φ` of the interior of the sublevel into `M`; its differential is that of `ι`.
   set Φ : (𝓡∂ (n + 1)).interior {x | f x ≤ c} → M := fun x ↦ ((x : {x | f x ≤ c}) : M)
-  have hΦ : ContMDiff 𝓘(ℝ, EuclideanSpace ℝ (Fin (n + 1))) 𝓘(ℝ, E) (⊤ : ℕ∞) Φ :=
-    hι.comp (𝓡∂ (n + 1)).contMDiff_subtypeVal_interior
+  have hΦ : IsLocalDiffeomorph 𝓘(ℝ, EuclideanSpace ℝ (Fin (n + 1))) 𝓘(ℝ, E) (⊤ : ℕ∞) Φ :=
+    isLocalDiffeomorph_coe_interior_scalarRegularSublevel hc hn (by simp) hf
   have hdΦ (x) : mfderiv 𝓘(ℝ, EuclideanSpace ℝ (Fin (n + 1))) 𝓘(ℝ, E) Φ x =
       mfderiv (𝓡∂ (n + 1)) 𝓘(ℝ, E) Subtype.val (x : {x | f x ≤ c}) := by
     exact ModelWithCorners.mfderiv_comp_subtypeVal_interior x ((hι _).mdifferentiableAt (by simp))
-  have hΦinv (x) :
-      (mfderiv 𝓘(ℝ, EuclideanSpace ℝ (Fin (n + 1))) 𝓘(ℝ, E) Φ x).IsInvertible := by
-    rw [hdΦ]
-    exact hinv _
   refine ⟨isStrongFilling_scalarRegularSublevel hn hW.isSymplectic hW.contMDiff_field
       hW.isLiouvilleVectorField hf hc hpos, hf.comp hι, fun x hx ↦ by rwa [hbd] at hx,
-    fun x hx ↦ ?_, fun x hx ↦ ?_, hW.isGeneralizedMorse.comp_isLocalDiffeomorph
-      (isLocalDiffeomorph_of_mfderiv_eq hΦ (by simp) hΦinv), ?_⟩
+    fun x hx ↦ ?_, fun x hx ↦ ?_, hW.isGeneralizedMorse.comp_isLocalDiffeomorph hΦ, ?_⟩
   · rwa [interior_scalarRegularSublevel hc hn (by simp) hf] at hx
   · rw [hbd] at hx
     rw [← Function.comp_def f Subtype.val, VectorField.mvfderiv_comp_apply_mpullback
       ((hf x).mdifferentiableAt (by simp)) (hinv x)]
     exact hpos x hx
   · refine (congrArg (IsGradientLike _) (funext fun x ↦ ?_)).mpr
-      (hW.isGradientLike.mpullback hΦ hΦinv)
+      (hW.isGradientLike.mpullback hΦ.contMDiff fun x ↦ (hΦ x).isInvertible_mfderiv (by simp))
     rw [VectorField.mpullback_apply, VectorField.mpullback_apply, hdΦ]
     -- The two sides are typed in `TangentSpace 𝓘(ℝ, ℝⁿ⁺¹) x` and `TangentSpace (𝓡∂ (n + 1)) x`,
     -- which are both `ℝⁿ⁺¹`.

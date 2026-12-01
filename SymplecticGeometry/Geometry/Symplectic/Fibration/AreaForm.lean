@@ -158,9 +158,7 @@ theorem exists_restricts_isPositive_area [T2Space B] [SigmaCompactSpace B] [T2Sp
           (hA.contMDiffOn_trivAt_symm b) hb') τ).val ∧
       hA.fiberInclusionIntegral o hb' τ = 1 := by
   obtain ⟨σ₀, hσ₀, hint⟩ := exists_smoothForm_isPositive_integralTopForm_eq_one o
-  obtain ⟨ρ, hρ⟩ := SmoothPartitionOfUnity.exists_isSubordinate IB isClosed_univ
-    (fun i ↦ (A.trivAt i).baseSet) (fun i ↦ (A.trivAt i).open_baseSet)
-    A.iUnion_baseSet_trivAt.ge
+  obtain ⟨ρ, hρ⟩ := A.exists_isSubordinate_baseSet_trivAt IB
   refine ⟨⟨_, (isSmoothForm_glueForm hA hρ fun _ ↦ σ₀).mem_smoothBundleForms⟩,
     fun b b' hb' ↦ ?_⟩
   -- On the fibre over `b'`, the glued form combines the pull-backs of `σ₀` along the coordinate
@@ -169,9 +167,8 @@ theorem exists_restricts_isPositive_area [T2Space B] [SigmaCompactSpace B] [T2Sp
       φ ∈ Diffeomorph.orientationPreservingSubgroup (n := ∞) (by simp) o ∧
         ⇑φ = (A.trivAt b).coordChange (A.trivAt i) b' := fun i ↦ by
     by_cases hi : i ∈ ρ.finsupport b'
-    · obtain ⟨φ, hφ, hφe⟩ :=
-        hasStructureGroup_iff.1 hH b i b' hb' (hρ.mem_of_mem_finsupport hi)
-      exact ⟨φ, fun _ ↦ ⟨hφ, hφe⟩⟩
+    · exact ⟨_, fun _ ↦ ⟨hH.coordChangeDiffeomorph_mem hA hb' (hρ.mem_of_mem_finsupport hi),
+        Trivialization.coe_coordChangeDiffeomorph ..⟩⟩
     · exact ⟨Diffeomorph.refl IF F ∞, fun h ↦ absurd h hi⟩
   choose φ hφ using hφ
   rw [hA.fiberInclusionIntegral_def, SmoothForm.coe_mpullback,

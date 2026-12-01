@@ -229,14 +229,14 @@ the homeomorphism from the complexification of `V` to
 (zv,\bar zv)$, complex-linear on each fibre, with its value on pure
 tensors (`complexificationHomeomorph_tmul`).
 
-### `Geometry/Manifold/VectorBundle/Tangent/Sphere.lean`
+### The tangent bundle of the sphere plus a trivial line
 
-- `sphereTangentProdHomeomorph`: the homeomorphism from the total space of
-  `TangentSpace (𝓡 m) ×ᵇ Bundle.Trivial _ ℝ` over `sphere (0 : E) 1` to
-  that of `Bundle.Trivial (sphere (0 : E) 1) E`, $(v,t)\mapsto
-  d\iota(v)+t\,x$, real-linear on each fibre, from Tau Ceti's
-  `TauCeti.sphereTangentEquiv` and the continuity of the tangent map of
-  the inclusion.
+Tau Ceti's `TauCeti/Geometry/Manifold/Riemannian/Sphere/TangentBundle.lean`
+has it: `TauCeti.sphereTangentProdTrivialDiffeomorph`, the diffeomorphism
+from the total space of `TangentSpace (𝓡 n) ×ᵇ Bundle.Trivial _ ℝ` over
+`sphere (0 : E) 1` to that of `Bundle.Trivial (sphere (0 : E) 1) E`,
+$(v,t)\mapsto d\iota(v)+t\,x$, which is
+`TauCeti.sphereTangentProdRealEquiv x` on the fibre over `x`.
 
 ### `Topology/VectorBundle/Complex/KTheory/Basic.lean`
 
@@ -405,7 +405,7 @@ spheres*. Sizes are estimates in lines.
 | 1 | Newton classes of complex bundles | `ChernClass/Newton.lean` | — | 300 |
 | 2 | Complexification: sums, trivial bundles, $c(E_{\mathbb C})=1$ for stably trivial $E$ | `Complexification/Basic.lean` | — | 350 |
 | 3 | Complexification of a bundle with a complex structure | `Complexification/ComplexStructure.lean` | — | 250 |
-| 4 | Tangent bundle of the sphere plus a trivial line | `Tangent/Sphere.lean` | — | 200 |
+| 4 | Tangent bundle of the sphere plus a trivial line | (Tau Ceti's `Sphere/TangentBundle.lean`) | — | 200 |
 | 5 | $\langle c_m(T_J),[S^{2m}]\rangle=2$, and no structure on $S^{4k}$ | `AlmostComplex/Sphere.lean` | 2, 3, 4 | 300 |
 | 6 | Newton classes as a homomorphism on the split Grothendieck group of bundle cores | `KTheory/Basic.lean` | 1 | 250 |
 | 7 | The clutching construction over $X\times\mathbb CP^1$ | `FiniteRank/Clutching.lean` | — | 500 |
