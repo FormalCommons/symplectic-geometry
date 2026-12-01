@@ -5,9 +5,9 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import SymplecticGeometry.Geometry.Symplectic.Weinstein.Complement.Liouville.Pullback
-public import SymplecticGeometry.Geometry.Symplectic.Weinstein.Complement.Liouville.Filling
-public import SymplecticGeometry.Geometry.Symplectic.Liouville.Truncation
+public import SymplecticGeometry.Geometry.Symplectic.Weinstein.Complement.Liouville.Correction
+public import SymplecticGeometry.Geometry.Symplectic.Liouville.Filling
+import SymplecticGeometry.Geometry.Symplectic.Weinstein.Complement.Liouville.Pullback
 import SymplecticGeometry.Geometry.Manifold.VectorField.Pullback
 
 /-!
@@ -38,8 +38,8 @@ inclusion of `W_ε` in `M`, `Ψ'` is `truncationInteriorDiffeomorph`, and `e` is
 
 ## Main results
 
-* `SymplecticGeometry.PowerBundle.exists_isStrongFilling_truncatedCompletion`: the compact strong
-  filling `W` with the maps `q`, `e` and `Ψ'`.
+* `SymplecticGeometry.PowerBundle.exists_isStrongFilling_interior_diffeomorph_nonzeroOpens`: the
+  compact strong filling `W` with the maps `q`, `e` and `Ψ'`.
 
 ## References
 
@@ -104,7 +104,8 @@ map `q : W → M`, a diffeomorphism `e` of the boundary of `W` onto the circle b
 * `Ψ'` pulls `λ'` back to the restriction of `ι_Y σ_W` to the interior;
 * on the boundary, `q x = Ψ (discBundlePolar (e x, 0))`, the image of the zero section over
   the base point of `e x`. -/
-theorem exists_isStrongFilling_truncatedCompletion {n : ℕ} (hn : Module.finrank ℝ E = n + 1)
+theorem exists_isStrongFilling_interior_diffeomorph_nonzeroOpens {n : ℕ}
+    (hn : Module.finrank ℝ E = n + 1)
     (hk : 0 < k) (hα : IsCircleConnectionForm α) (hασ : hα.curvature = -(2 * π) • σ)
     {τ : SmoothForm IB B ℝ 2}
     (hcurv : (k : ℝ) • (hα.mpullback_pullbackLift f).curvature = -(2 * π * k) • τ)
