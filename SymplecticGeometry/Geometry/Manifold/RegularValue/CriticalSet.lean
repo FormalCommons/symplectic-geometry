@@ -133,14 +133,9 @@ theorem _root_.IsLocalDiffeomorph.criticalSet_comp {n : WithTop ℕ∞}
 the critical points of `f` that lie in `U`. -/
 theorem image_val_criticalSet_comp_val (U : TopologicalSpace.Opens M) (f : M → N) :
     Subtype.val '' criticalSet I I' (fun x : U ↦ f x) = criticalSet I I' f ∩ U := by
-  have h := (isLocalDiffeomorph_subtype_val (I := I) (U := U) (n := 1)).criticalSet_comp
-    one_ne_zero (I' := I') f
-  rw [Function.comp_def] at h
-  rw [h]
-  ext x
-  refine ⟨?_, fun ⟨hx, hxU⟩ ↦ ⟨⟨x, hxU⟩, hx, rfl⟩⟩
-  rintro ⟨y, hy, rfl⟩
-  exact ⟨hy, y.property⟩
+  rw [← Set.inter_comm, ← Subtype.image_preimage_coe]
+  exact congrArg _ ((isLocalDiffeomorph_subtype_val (I := I) (U := U) (n := 1)).criticalSet_comp
+    one_ne_zero (I' := I') f)
 
 /-- Postcomposing a map with a `C^n` diffeomorphism (`n ≠ 0`) preserves regular points. -/
 theorem _root_.Diffeomorph.comp_isRegularPoint_iff {n : WithTop ℕ∞}

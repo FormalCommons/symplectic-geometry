@@ -156,30 +156,28 @@ theorem bijOn_blowdown_criticalSet_pencilMap [T2Space M]
     Subtype.ext (blowdown_ofPunctured c z)
   refine ⟨ofPunctured c z, ⟨(mem_criticalSet_pencilMap_iff hzD hB).2 (hzz ▸ hz), ?_⟩,
     blowdown_ofPunctured c z⟩
-  exact Finset.mem_complOpens.2 fun h ↦
-    Finset.mem_complOpens.1 hzB (ofPunctured_mem_blowdownPreimage_iff.1 h).1
+  exact Finset.mem_complOpens.2 ((blowdown_mem_complOpens_iff hzD).1 hB)
 
 /-- **The pencil map of the blowup is injective on its critical points.** If `π` is
-`x ↦ g • [c x]` on the source of `c` off the centre `p₀`, with `p₀ ∈ B`, and `π` is injective on
-its critical points, then the pencil map of the blowup is injective on its critical points off
+`x ↦ g • [c x]` on the source of `c` off the centre, and `π` is injective on its critical
+points, then the pencil map of the blowup is injective on its critical points that are not in
 `blowdownPreimage c B`. -/
-theorem injOn_pencilMap_criticalSet [T2Space M]
+theorem injOn_pencilMap_criticalSet
     (hπ : ∀ x : B.complOpens, (x : M) ∈ c.source → ∀ hx : c x ≠ 0,
       π x = g • Projectivization.mk ℂ (c x) hx)
-    (hp₀ : p₀ ∈ B) (hinj : InjOn π (criticalSet 𝓘(ℝ, Fin 2 → ℂ) 𝓘(ℝ, Fin 1 → ℂ) π)) :
+    (hinj : InjOn π (criticalSet 𝓘(ℝ, Fin 2 → ℂ) 𝓘(ℝ, Fin 1 → ℂ) π)) :
     InjOn (pencilMap c π g)
-      (Subtype.val '' criticalSet 𝓘(ℝ, Fin 2 → ℂ) 𝓘(ℝ, Fin 1 → ℂ)
-        (fun y : (blowdownPreimage c B).complOpens ↦ pencilMap c π g y)) := by
-  have h := bijOn_blowdown_criticalSet_pencilMap hπ hp₀
-  rw [image_val_criticalSet_comp_val] at h ⊢
+      (criticalSet 𝓘(ℝ, Fin 2 → ℂ) 𝓘(ℝ, Fin 1 → ℂ) (pencilMap c π g) \
+        (blowdownPreimage c B : Set (Blowup c))) := by
   intro x hx y hy hxy
-  obtain ⟨⟨x', hxB⟩, hx', hxx⟩ := h.mapsTo hx
-  obtain ⟨⟨y', hyB⟩, hy', hyy⟩ := h.mapsTo hy
-  subst hxx hyy
   have hD {x} := notMem_exceptionalDivisor_of_mem_criticalSet_pencilMap (g := g) (x := x) hπ
-  refine h.injOn hx hy (congrArg Subtype.val (hinj hx' hy' ?_))
-  rwa [← pencilMap_of_notMem (π := π) (g := g) (hD hx.1),
-    ← pencilMap_of_notMem (π := π) (g := g) (hD hy.1)]
+  have hxB := (blowdown_mem_complOpens_iff (hD hx.1)).2 hx.2
+  have hyB := (blowdown_mem_complOpens_iff (hD hy.1)).2 hy.2
+  refine injOn_blowdown c (hD hx.1) (hD hy.1) (congrArg Subtype.val
+    (hinj ((mem_criticalSet_pencilMap_iff (hD hx.1) hxB).1 hx.1)
+      ((mem_criticalSet_pencilMap_iff (hD hy.1) hyB).1 hy.1) ?_))
+  rwa [← pencilMap_of_notMem (π := π) (g := g) (hD hx.1) hxB,
+    ← pencilMap_of_notMem (π := π) (g := g) (hD hy.1) hyB]
 
 end Blowup
 
