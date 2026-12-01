@@ -182,7 +182,9 @@ Each entry has this form:
   fibre closures; and the item *Fibres in real homology* of
   `design/lefschetz-pencils.md`, which reads that class as the equation
   $(k\,[\omega]_{\mathbb R})\frown[M]=i_*[\bar F]$ in $H_2(M;\mathbb R)$,
-  where $[\omega]_{\mathbb R}$ is `TauCeti.deRhamHom` of $[\omega]$.
+  where $[\omega]_{\mathbb R}$ is `TauCeti.deRhamHom` of $[\omega]$; and
+  the milestone `exists_isLefschetzPencil` in the section on
+  `Lefschetz/Pencil.lean` of that file.
 - **Error:** not a mathematical error but a sign convention. The page gives
   the class of each regular fibre closure as $\mathrm{PD}(k[\omega])$; under
   the library's conventions, with the fundamental classes of
@@ -205,8 +207,10 @@ Each entry has this form:
   statement for the opposite pairing of de Rham classes with surfaces. The
   sign is the one `exists_symplecticHypersurface` already has for
   Donaldson's hypersurfaces. The base-point count
-  $k^2\langle a\smile a,[M]\rangle$ does not change.
-- **Issue:** #12512.
+  $k^2\langle a\smile a,[M]\rangle$ does not change. The design's milestone
+  `exists_isLefschetzPencil` takes this sign: its regular fibre closures
+  satisfy $(-k\,a)\frown[M]=i_*[\bar F]$.
+- **Issue:** #12512, #12647.
 
 ### Sign of the exceptional class in the class of the blowup form
 
