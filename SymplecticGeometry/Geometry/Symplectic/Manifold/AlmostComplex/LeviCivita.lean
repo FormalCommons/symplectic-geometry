@@ -92,10 +92,8 @@ namespace SmoothAlmostComplexStructure
 
 variable [RiemannianBundle (fun x : M ↦ TangentSpace I x)]
   {σ : SmoothTwoForm I M} {J : SmoothAlmostComplexStructure I M}
-  [IsContMDiffRiemannianBundle I 1 E (fun x : M ↦ TangentSpace I x)]
   {cov : CovariantDerivative I E (TangentSpace I : M → Type _)}
 
-omit [IsContMDiffRiemannianBundle I 1 E (fun x : M ↦ TangentSpace I x)] in
 /-- If `⟪u, v⟫ = σ(u, J v)`, then `J` passes from one argument of `⟪(∇_u J) ·, ·⟫` to the other:
 `⟪(∇_u J) (J v), w⟫ = ⟪(∇_u J) v, J w⟫`. -/
 theorem inner_hom_apply_apply_eq (hJ : ∀ x u v, ⟪u, v⟫ = σ.eval₂ x u (J x v)) (x : M)
@@ -109,7 +107,9 @@ theorem inner_hom_apply_apply_eq (hJ : ∀ x u v, ⟪u, v⟫ = σ.eval₂ x u (J
 
 /-- If `⟪u, v⟫ = σ(u, J v)` and `∇` is a metric connection, then the covariant derivative of `σ`
 is `(∇_u σ)(v, w) = ⟪(∇_u J) v, w⟫`. -/
-theorem hom_hom_flat_apply_eq_inner (hJ : ∀ x u v, ⟪u, v⟫ = σ.eval₂ x u (J x v))
+theorem hom_hom_flat_apply_eq_inner
+    [IsContMDiffRiemannianBundle I 1 E (fun x : M ↦ TangentSpace I x)]
+    (hJ : ∀ x u v, ⟪u, v⟫ = σ.eval₂ x u (J x v))
     (hcov : cov.IsMetricCompatible (M := M) (V := TangentSpace I))
     (x : M) (u v w : TangentSpace I x) :
     cov.hom (cov.hom (CovariantDerivative.trivial ℝ)) σ.flat x u v w =

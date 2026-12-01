@@ -2636,10 +2636,11 @@ complete target and a function on the whole half-space.
   behind the fourth identity) and
   `Geometry/Symplectic/Manifold/Kahler.lean` (named like Tau Ceti's file:
   the identity expressing $\langle N_J(X,Y),Z\rangle$ through $d\omega$ and
-  $\nabla J$, and $\nabla J=0$ if and only if $d\omega=0$ and $N_J=0$, that
-  is, for a compatible pair, if and only if it is `IsKahler`).
-- **Builds on:** *Almost complex manifolds* (only `Metric.lean`); *Nijenhuis
-  tensor* (the connection formula of `Nijenhuis.lean`);
+  $\nabla J$, and the second milestone, whose equivalence
+  $\nabla J=0\iff d\omega=0,\ N_J=0$ is Tau Ceti's
+  `hom_eq_zero_iff_isClosed_and_nijenhuis_eq_zero`).
+- **Builds on:** *Almost complex manifolds* (only `Metric.lean`); Tau Ceti's
+  `nijenhuis_eq_hom_of_isTorsionFree`;
   Mathlib's Levi-Civita connection.
 - **Milestones:** *Levi-Civita derivative of a compatible almost complex
   structure* and *Parallel almost complex structures and the Kähler
