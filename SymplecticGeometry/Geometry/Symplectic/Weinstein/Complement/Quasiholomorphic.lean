@@ -121,7 +121,8 @@ in `AsymptoticallyHolomorphic/Power/UnitFrame.lean`).
 ## References
 
 * [E. Giroux, *Remarks on Donaldson's symplectic submanifolds*][Giroux2017], Section B,
-  Definition 11 and the proof of Lemma 12
+  Definition 11, the proof of Lemma 12, and the proof of Proposition 13 (the critical points of
+  `-log ‖s‖`)
 -/
 
 public section
