@@ -12,8 +12,8 @@ public import TauCeti.Geometry.Manifold.Projectivization.Map
 public import TauCeti.Geometry.Manifold.Projectivization.MFDeriv
 public import TauCeti.Geometry.Manifold.Submersion.Split
 public import TauCeti.Geometry.Sphere.LinearIsometry
+public import TauCeti.Topology.ComplexProjectiveSpace.Projectivization
 public import SymplecticGeometry.Analysis.Complex.Euclidean.Space
-public import SymplecticGeometry.Geometry.Manifold.Instances.ComplexProjectiveSpace.Projectivization
 public import SymplecticGeometry.Geometry.Manifold.Instances.PuncturedSpace
 public import SymplecticGeometry.LinearAlgebra.Symplectic.Standard.Basic
 public import SymplecticGeometry.Topology.Algebra.GroupAction.InvariantCore
@@ -81,9 +81,9 @@ underlying real manifolds, using Tau Ceti's affine charts of `ℙ 𝕜 (Fin (n +
 * Identifying the unit sphere of `StdSpace (Fin (n + 1))` with that of
   `EuclideanSpace ℂ (Fin (n + 1))` by the inverse of the isometry
   `TauCeti.complexToRealEuclideanIsometry`, the Hopf map is Tau Ceti's Hopf projection
-  `TauCeti.ComplexProjectiveSpace.mk n` followed by the diffeomorphism
-  `TauCeti.ComplexProjectiveSpace.realDiffeomorphProjectivization n`
-  (`sphereHopf_eq_realDiffeomorphProjectivization_mk`).
+  `TauCeti.ComplexProjectiveSpace.mk n` followed by Tau Ceti's homeomorphism
+  `TauCeti.ComplexProjectiveSpace.homeomorphProjectivization n`
+  (`sphereHopf_eq_homeomorphProjectivization_mk`).
 
 Mathlib's charts on the sphere need its dimension in the form
 `finrank ℝ (StdSpace (Fin (n + 1))) = 2 * n + 1 + 1`, which the scoped instance
@@ -563,14 +563,14 @@ theorem sphereHopf_eq_sphereHopf_iff (x y : sphere (0 : StdSpace (Fin (n + 1))) 
 /-- The Hopf map is Tau Ceti's Hopf projection `TauCeti.ComplexProjectiveSpace.mk n`, after the
 identification of the unit sphere of `StdSpace (Fin (n + 1))` with that of
 `EuclideanSpace ℂ (Fin (n + 1))` by the inverse of the isometry `complexToRealEuclideanIsometry`,
-followed by the diffeomorphism `TauCeti.ComplexProjectiveSpace.realDiffeomorphProjectivization n`
+followed by the homeomorphism `TauCeti.ComplexProjectiveSpace.homeomorphProjectivization n`
 onto `ℙ ℂ (Fin (n + 1) → ℂ)`. -/
-theorem sphereHopf_eq_realDiffeomorphProjectivization_mk
+theorem sphereHopf_eq_homeomorphProjectivization_mk
     (x : sphere (0 : StdSpace (Fin (n + 1))) 1) :
-    sphereHopf n x = ComplexProjectiveSpace.realDiffeomorphProjectivization n
+    sphereHopf n x = ComplexProjectiveSpace.homeomorphProjectivization n
       (ComplexProjectiveSpace.mk n
         ((complexToRealEuclideanIsometry (Fin (n + 1))).symm.unitSphereEquiv x)) := by
-  rw [ComplexProjectiveSpace.realDiffeomorphProjectivization_mk, sphereHopf_apply]
+  rw [ComplexProjectiveSpace.homeomorphProjectivization_mk, sphereHopf_apply]
   simp only [LinearIsometryEquiv.coe_unitSphereEquiv_apply,
     complexToRealEuclideanIsometry_symm_apply, WithLp.ofLp_toLp]
 end SymplecticGeometry
