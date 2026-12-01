@@ -13,6 +13,7 @@ import SymplecticGeometry.Geometry.Symplectic.Manifold.Flat
 import TauCeti.Geometry.Manifold.RegularValue.NormSq
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Dolbeault.Potential
 import SymplecticGeometry.Geometry.Manifold.Complex.LeviForm
+import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.MFDeriv
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 import TauCeti.Topology.Compactness.Compact
 
@@ -51,6 +52,14 @@ since `g = a * f` near `x` with `a x = c`, by
 `ContMDiffAt.exists_contMDiffAt_eventuallyEq_mul_of_mvfderiv_eq_smul`. For `c > 0`, the Levi form
 of `f` is positive on the complex tangencies of `{f = 0}` at `x` iff that of `g` is positive on
 those of `{g = 0}` (`SymplecticGeometry.isManifoldLeviPosLevelAt_iff_of_mvfderiv_eq_smul`).
+
+For `f` real `C²` at `x`, this positivity may be checked in any chart `e` at `x` of the
+holomorphic `C²` maximal atlas, on the coordinate expression `f ∘ e.symm` at `e x`
+(`SymplecticGeometry.isManifoldLeviPosLevelAt_iff_of_mem_maximalAtlas`). The proof adapts that
+of Tau Ceti's `TauCeti.isManifoldStrictlyPlurisubharmonicAt_iff_of_mem_maximalAtlas`: the complex
+derivative `D` of `e` at `x` carries the Levi form of `f` to that of `f ∘ e.symm`, and, being
+also the real derivative of `e`, it carries the conditions `df(v) = df(i v) = 0` to those for
+`f ∘ e.symm` on `D v`, since `D (i v) = i D v`.
 
 If `f` is `C²` at each point of a compact set `K`, and at each of them the Levi form of `f` is
 positive on the nonzero vectors `v` with `df(v) = df(i v) = 0`, then a convex enough
@@ -157,6 +166,46 @@ theorem isManifoldLeviPosLevelAt_iff_isLeviPosLevelAt {V : Type*} [NormedAddComm
   refine forall_congr' fun v ↦ imp_congr_right fun _ ↦ ?_
   rw [mvfderiv_eq_fderiv_apply f x v, mvfderiv_eq_fderiv_apply f x (Complex.I • v),
     manifoldLeviForm_eq_leviForm]
+
+/-- **Positivity on the complex tangencies of a level in an arbitrary holomorphic chart.** For
+`f` real `C²` at `x` and a chart `e` at `x` of the holomorphic `C²` maximal atlas, the Levi form
+of `f` at `x` is positive on the complex tangencies of the level of `f` through `x` iff that of
+the coordinate expression `f ∘ e.symm` at `e x` is positive on those of its level through `e x`.
+-/
+theorem isManifoldLeviPosLevelAt_iff_of_mem_maximalAtlas [IsManifold 𝓘(ℂ, E) 2 M]
+    {e : OpenPartialHomeomorph M E} {f : M → ℝ} {x : M}
+    (he : e ∈ IsManifold.maximalAtlas 𝓘(ℂ, E) 2 M) (hx : x ∈ e.source)
+    (hf : ContMDiffAt 𝓘(ℝ, E) 𝓘(ℝ) 2 f x) :
+    IsManifoldLeviPosLevelAt E f x ↔ IsLeviPosLevelAt (f ∘ e.symm) (e x) := by
+  have he1 := IsManifold.maximalAtlas_subset_of_le (show (1 : WithTop ℕ∞) ≤ 2 by norm_num) he
+  -- The invertible chart derivative, typed on the model space `E`.
+  obtain ⟨D, hD⟩ : ∃ D : E ≃L[ℂ] E, (D : E →L[ℂ] E) = mfderiv 𝓘(ℂ, E) 𝓘(ℂ, E) e x :=
+    isInvertible_mfderiv_chart he1 hx
+  have hL (v : E) : leviForm (f ∘ e.symm) (e x) (D v) (D v) = manifoldLeviForm E f x v v := by
+    rw [← leviForm_comp_symm_apply_of_mem_maximalAtlas he hx hf, ← hD]
+    -- The two sides differ only in reading `D` as a map between tangent spaces of `M`.
+    rfl
+  -- The real differential of `e` at `x` is its complex one, `D`.
+  have hDe (v : E) : mvfderiv 𝓘(ℝ, E) e x v = D v :=
+    (mvfderiv_apply_eq_mfderiv_apply _ _ v).trans <|
+      (MDifferentiableAt.mfderiv_modelWithCornersSelf_restrictScalars_apply ℝ
+        (mdifferentiableAt_of_mem_maximalAtlas he1 hx) v).trans <| by
+        rw [← hD]
+        -- As for `hL`: `v` is typed on `E` and not on the tangent space at `x`.
+        rfl
+  -- The chain rule through `e`, as a real chart.
+  have hdf (v : E) : mvfderiv 𝓘(ℝ, E) f x v = fderiv ℝ (f ∘ e.symm) (e x) (D v) := by
+    have h := ((e.toPartialDiffeomorph (IsManifold.maximalAtlas_subset_restrictScalars ℝ he1)
+      ).mvfderiv_apply_eq_fderiv_comp_symm one_ne_zero (by simpa using hx) f v)
+    rwa [e.coe_toPartialDiffeomorph_symm, e.coe_toPartialDiffeomorph, hDe] at h
+  have hDI (v : E) : D (Complex.I • v) = Complex.I • D v := D.map_smul _ v
+  rw [isManifoldLeviPosLevelAt_iff, isLeviPosLevelAt_iff]
+  refine ⟨fun h u hu h1 h2 ↦ ?_, fun h v hv h1 h2 ↦ ?_⟩
+  · obtain ⟨v, rfl⟩ := D.surjective u
+    rw [hL]
+    exact h v (by simpa using hu) (by rwa [hdf]) (by rwa [hdf, hDI])
+  · rw [← hL]
+    exact h (D v) (by simpa using hv) (by rwa [← hdf]) (by rwa [← hDI, ← hdf])
 
 /-- **The Levi form of a multiple of `f` on the complex tangencies of `{f = 0}`.** Let `f` vanish
 at `x`, and let `g` agree with `a * f` near `x`, for `f` and `a` of class `C²` at `x`. On vectors
