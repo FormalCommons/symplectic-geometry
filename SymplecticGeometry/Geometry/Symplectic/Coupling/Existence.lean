@@ -166,11 +166,9 @@ theorem couplingOneForm_apply (x : ManifoldTotalSpace Circle P × Set.Icc a b)
       ManifoldTotalSpace Circle P × Set.Icc a b → ManifoldTotalSpace Circle P) = Prod.fst :=
     funext fun _ ↦ Prod.snd_swap
   rw [coe_couplingOneForm, ContinuousAlternatingMap.add_apply, hswap, hcomp]
-  simp only [SmoothForm.coe_mpullback, mfderiv_fst, ContinuousAlternatingMap.smul_apply,
+  simp only [SmoothForm.coe_mpullback, ContinuousAlternatingMap.smul_apply, Prod.fst_swap,
     TauCeti.mpullback_apply, smul_eq_mul, mul_assoc]
-  -- the tangent space of the product is the product of the tangent spaces, on which
-  -- `ContinuousLinearMap.fst` is the first projection by definition
-  rfl
+  simp only [TauCeti.mfderiv_fst_apply]
 
 /-- **The slices of `A`.** The pull-back of `A = couplingOneForm α β hβ` along `p ↦ (p, t)` is
 `(2π)⁻¹ (t - a) α + π^* β_t`. -/
