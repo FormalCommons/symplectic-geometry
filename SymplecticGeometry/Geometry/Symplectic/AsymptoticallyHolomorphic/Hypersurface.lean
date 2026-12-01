@@ -357,23 +357,24 @@ theorem eventually_exists_symplecticSubmanifoldEmbedding
     exists_rescaledUnitaryCharts (ι := Fin (n + 2)) (by simpa using hn) hc hα hασ
   obtain ⟨s, hs, η, hη, ht⟩ := D.exists_isUniformlyTransverse hc.inner_eq_eval₂ hc hα hρ₀
   filter_upwards [IsUniformlyTransverse.eventually_zeroSet hc.inner_eq_eval₂ hc hα hασ D
-    hρ₀ hη hs ht hn hE'] with k ⟨hsm, hdom, _, hpc, hconn, hsymp, hclass⟩
-  have hT := isTransverse_of_norm_dbar_lt (g := hc.riemannianBundle)
-    (PowerBundle.finrank_eq_one P k) (powerConnection α k)
-    (fun x _ ↦ (hsm x).mdifferentiableAt (by simp)) hdom
+    hρ₀ hη hs ht hn hE'] with k ⟨hsm, hdom, _, hpc, hconn, _, _⟩
   have hE : finrank ℝ E' + finrank ℝ (PowerModel k) = finrank ℝ E := by
     rw [PowerModel.finrank_real_eq_two, hn, hE']
     ring
-  let := transverseZeroSetChartedSpace (E := E') (by simp) hsm hT hE
-  have := isManifold_transverseZeroSet (E := E') (by simp) hsm hT hE
-  have : CompactSpace {x : M | s k x = 0} :=
-    VectorBundle.compactSpace_setOfPred_eq_zero ℝ (b := _root_.id) hsm.continuous
-  have hi : hσ.IsSymplecticSubmanifoldEmbedding 𝓘(ℝ, E') (Subtype.val : {x | s k x = 0} → M) := by
-    simpa using hsymp
-  -- The orientation of the zero set in `hclass` is that of the pull-back of `σ` along the
-  -- embedding `SmoothEmbedding.ofTransverseSection`, whose underlying map is `Subtype.val`.
-  exact ⟨{x | s k x = 0}, inferInstance, inferInstance, inferInstance, inferInstance,
-    inferInstance, inferInstance, Subtype.val, hi, hconn, by convert hclass using 4; simp⟩
+  obtain ⟨Z, _, _, _, _, _, i, hi, hrange, hclass⟩ :=
+    exists_symplecticSubmanifoldEmbedding_zeroSet_of_norm_dbar_lt hc
+      (PowerModel.finrank_eq_one k) (powerConnection α k) hsm hdom hE hE'
+  -- `i` identifies `Z` with the zero set, which carries the connectivity statements.
+  let e : Z ≃ₜ {x | s k x = 0} :=
+    hi.isSmoothEmbedding.isEmbedding.toHomeomorph.trans (Homeomorph.setCongr hrange)
+  have : ConnectedSpace Z := e.symm.surjective.connectedSpace e.symm.continuous
+  refine ⟨Z, inferInstance, inferInstance, inferInstance, inferInstance, inferInstance,
+    inferInstance, i, hi, ?_, hclass⟩
+  have hie : (⟨i, hi.isSmoothEmbedding.contMDiff.continuous⟩ : C(Z, M)) =
+      (ContinuousMap.subtypeVal {x : M | s k x = 0}).comp e :=
+    ContinuousMap.ext fun _ ↦ by simp [e]
+  rw [hie]
+  exact (e.toHomotopyEquiv.isWeakHomotopyEquivalence.isNConnected_comp_iff').2 hconn
 
 section LineBundle
 
