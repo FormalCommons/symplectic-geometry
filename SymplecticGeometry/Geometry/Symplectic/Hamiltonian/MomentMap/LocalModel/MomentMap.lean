@@ -29,9 +29,8 @@ structure (`TauCeti.CotangentBundle.balancedProductInducedMomentMap_smul`).
 
 ## Main results
 
-* `SymplecticGeometry.isEquivariantMomentMap_localModelForm`,
-  `SymplecticGeometry.LocalModelData.isEquivariantMomentMap_form`: the cases of the local model's
-  form, from linear data and from `SymplecticGeometry.LocalModelData`.
+* `SymplecticGeometry.LocalModelData.isEquivariantMomentMap_form`: the case of the local model's
+  form.
 * `SymplecticGeometry.LocalModelData.balancedProductInducedMomentMap_mk_zero`: the values of the
   moment map of the local model on `G ×_K (A × V)` along the zero section.
 
@@ -59,31 +58,6 @@ variable {E H : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensi
 
 /-! ### The local model -/
 
-section LinearData
-
-variable {𝔥 : Type*} [AddCommGroup 𝔥] [Module ℝ 𝔥]
-  {V : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V] [FiniteDimensional ℝ V]
-  (σ : SymplecticForm V) (ρ : 𝔥 →ₗ[ℝ] skewAdjointLieSubalgebra σ.toBilinForm)
-  {A : Type*} [NormedAddCommGroup A] [NormedSpace ℝ A] [FiniteDimensional ℝ A]
-  (τ : Module.Dual ℝ (GroupLieAlgebra I G)) (ι𝔪 : A →ₗ[ℝ] Module.Dual ℝ (GroupLieAlgebra I G))
-  (ι𝔥 : Module.Dual ℝ 𝔥 →ₗ[ℝ] Module.Dual ℝ (GroupLieAlgebra I G))
-
-/-- **The moment map of the local model's form on `G × (A × V)`.** For an action of `G` by left
-multiplication of the first factor, `g • (h, p) = (g * h, p)`, the map `(g, p) ↦ Ad*_g (ν p)`, with
-`ν = localModelCovector σ ρ τ ι𝔪 ι𝔥`, is a coadjoint-equivariant moment map of the two-form
-`localModelForm σ ρ τ ι𝔪 ι𝔥`. -/
-theorem isEquivariantMomentMap_localModelForm [T2Space G] [I.Boundaryless]
-    [MulAction G (G × (A × V))]
-    [ContMDiffSMul I (I.prod 𝓘(ℝ, A × V)) ∞ G (G × (A × V))]
-    (hsmul : ∀ (g : G) (q : G × (A × V)), g • q = (g * q.1, q.2)) :
-    SmoothTwoForm.IsEquivariantMomentMap (localModelForm σ ρ τ ι𝔪 ι𝔥)
-      fun q : G × (A × V) ↦
-        coadjointRepresentation ℝ I G q.1 (localModelCovector σ ρ τ ι𝔪 ι𝔥 q.2) := by
-  rw [localModelForm_def]
-  exact isEquivariantMomentMap_inducedForm hsmul (contMDiff_localModelCovector_apply σ ρ τ ι𝔪 ι𝔥) _
-
-end LinearData
-
 namespace LocalModelData
 
 variable {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
@@ -102,8 +76,8 @@ theorem isEquivariantMomentMap_form [T2Space G] [I.Boundaryless]
     (hsmul : ∀ (g : G) (q : G × (A × V)), g • q = (g * q.1, q.2)) :
     SmoothTwoForm.IsEquivariantMomentMap D.form
       fun q : G × (A × V) ↦ coadjointRepresentation ℝ I G q.1 (D.covector q.2) := by
-  simp only [form_def, covector_def]
-  exact isEquivariantMomentMap_localModelForm _ _ _ _ _ hsmul
+  rw [form_eq_inducedForm_of_contMDiff_apply]
+  exact isEquivariantMomentMap_inducedForm hsmul D.contMDiff_covector_apply _
 
 /-! ### The moment map on `G ×_K (A × V)` -/
 

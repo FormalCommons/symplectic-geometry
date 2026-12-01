@@ -36,10 +36,11 @@ definition, so this lets a frame along it be given as one along `φ ∘ f`.
 ## Proof
 
 The frame gives at each point `w` of the ball the complex-linear equivalence `c ↦ c • σ w` from
-`ℂ` onto the fibre of `L` at `ψ w` (`VectorBundle.toSpanSingletonEquiv`), so an isomorphism of
-the trivial bundle `ball × ℂ` with the pull-back of `L` along `ψ` that carries the orientation of
-`ℂ` to the complex orientation of `L` (`TauCeti.VectorBundleOrientation.map_toSpanSingletonEquiv`)
-and the section `g` to `s`. The two sections have the same local index
+`ℂ` onto the fibre of `L` at `ψ w` (the inverse of `TauCeti.VectorBundle.lineCoord`), so an
+isomorphism of the trivial bundle `ball × ℂ` with the pull-back of `L` along `ψ` that carries
+the orientation of `ℂ` to the complex orientation of `L`
+(`TauCeti.VectorBundleOrientation.map_lineCoord_symm`) and the section `g` to `s`. The two
+sections have the same local index
 (`TauCeti.VectorBundleOrientation.sectionIndex_comap_eq_of_fiberwise`), with the ball charted on
 the model of `M` through `ChartedSpace.ofFinrankEq`, and in the trivial bundle the local index of
 `g` is its local index as a map
@@ -101,10 +102,10 @@ theorem sectionIndex_eq_localIndex_of_eq_smul (hn : finrank ℝ E = 2) (hG : fin
       (Complex.finrank_real_complex.trans hn.symm)
   -- The frame `σ`, as an isomorphism of the trivial bundle `ball × ℂ` with `ψ^* L`.
   let Φ : ∀ w : ball, Bundle.Trivial ball ℂ w ≃L[ℝ] L (ψ w) := fun w ↦
-    (VectorBundle.toSpanSingletonEquiv G hG (σ w) (hσ0 w)).restrictScalars' ℝ
+    (TauCeti.VectorBundle.lineCoord hG (hσ0 w)).symm.restrictScalars' ℝ
   have hΦ : ∀ w c, Φ w c = c • σ w := fun w c ↦
     (congrFun (ContinuousLinearEquiv.coe_restrictScalars' ℝ _) c).trans
-      (VectorBundle.toSpanSingletonEquiv_apply G hG _ _ c)
+      (TauCeti.VectorBundle.lineCoord_symm_apply hG _ c)
   have hΦc : Continuous fun v : TotalSpace ℂ (Bundle.Trivial ball ℂ) ↦
       TotalSpace.mk' G (ψ v.proj) (Φ v.proj v.snd) := by
     simp only [hΦ]
@@ -115,7 +116,7 @@ theorem sectionIndex_eq_localIndex_of_eq_smul (hn : finrank ℝ E = 2) (hG : fin
         (VectorBundleOrientation.complex G L) (ψ w) := by
     intro w
     rw [VectorBundleOrientation.trivial_apply]
-    exact VectorBundleOrientation.map_toSpanSingletonEquiv hG (σ w) (hσ0 w)
+    exact VectorBundleOrientation.map_lineCoord_symm hG (hσ0 w)
   have hs₁ : Continuous fun w ↦ TotalSpace.mk' ℂ (E := Bundle.Trivial ball ℂ) w (g w) :=
     Bundle.Trivial.continuous_section_iff.2 g.continuous
   have h1 := VectorBundleOrientation.sectionIndex_comap_eq_of_fiberwise

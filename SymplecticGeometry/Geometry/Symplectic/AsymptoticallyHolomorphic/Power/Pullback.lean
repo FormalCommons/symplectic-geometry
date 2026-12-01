@@ -34,7 +34,7 @@ at `f (h z)`. Near `z`, a section of `PowerBundle P k` along `f ∘ h` and the c
 section of `PowerBundle (f *ᵖ P) k` along `h` have the same coordinates
 (`TauCeti.AssociatedBundle.sectionCoord_pullbackContinuousLinearEquiv_symm`), and near `h z` the
 preferred local section of `f *ᵖ P` at `h z` is `τ ∘ f`
-(`TauCeti.PrincipalBundle.manifoldLocalSection_pullback`). This section pulls `f^* α` back to
+(`TauCeti.PrincipalBundle.preferredSection_pullback`). This section pulls `f^* α` back to
 `f^* (τ^* α)` (`TauCeti.ManifoldTotalSpace.mpullback_mpullback_pullbackLift`), so the Christoffel
 forms of both sides (`SymplecticGeometry.christoffelForm_powerConnection`) agree, with
 `mfderiv (f ∘ h) z = mfderiv f (h z) ∘ mfderiv h z`. The case `h = id` gives the derivative of
@@ -131,15 +131,13 @@ theorem pullbackContinuousLinearEquiv_alongMap_powerConnection_mpullback_pullbac
       AssociatedBundle.trivializationAt_symm_eq_mk hy₀, localSection_pullback f hy₀,
       AssociatedBundle.pullbackContinuousLinearEquiv_apply (F := PowerModel k),
       AssociatedBundle.pullbackEquiv_mk (F := PowerModel k)]
-  -- The section `τ`, in the charted total space, is the preferred local section of `P` at
-  -- `f (h z)`; near `h z`, the preferred local section of `f *ᵖ P` at `h z` is `τ ∘ f`.
-  have hτ : (fun x ↦ ManifoldTotalSpace.homeomorph Circle P ⟨x, τ x⟩) =
-      manifoldLocalSection Circle P (f (h z)) :=
-    funext fun x ↦ (PrincipalBundle.manifoldLocalSection_def Circle P (f (h z)) x).symm
-  have hτf := manifoldLocalSection_pullback (G := Circle) (P := P) f (h z)
+  -- Near `f (h z)`, the section `τ`, in the charted total space, is the preferred section of `P`
+  -- at `f (h z)`; near `h z`, the preferred section of `f *ᵖ P` at `h z` is `τ ∘ f`.
+  have hτ := preferredSection_eventuallyEq (mem_baseSet_trivializationAt Circle P (f (h z)))
+  have hτf := preferredSection_pullback (G := Circle) (P := P) f (h z)
   set g := sectionCoord ℝ (F := PowerModel k) ((f : B' → B) ∘ h) u (f (h z))
   set c : ℂ := Complex.I * k * (TauCeti.mpullback IB (IB.prod (𝓡 1))
-    (manifoldLocalSection Circle P (f (h z))) α.val (f (h z))
+    (preferredSection Circle P (f (h z))) α.val (f (h z))
       ![mfderiv IB' IB f (h z) (mfderiv K IB' h z w)] : ℝ)
   -- Both sides, read in the preferred trivializations.
   have hR : (powerConnection α k).alongMap K ((f : B' → B) ∘ h) u z w =
@@ -157,9 +155,10 @@ theorem pullbackContinuousLinearEquiv_alongMap_powerConnection_mpullback_pullbac
     rw [CovariantDerivative.alongMap_apply, hc.mvfderiv_eq, christoffelForm_powerConnection,
       powerConnectionForm_apply, hτf.mpullback_eq, SmoothForm.coe_mpullback,
       ManifoldTotalSpace.mpullback_mpullback_pullbackLift f ((f.contMDiff (h z)).of_le (by simp))
-        (hτ ▸ (PrincipalBundle.contMDiffAt_manifoldLocalSection (IB := IB) (IG := 𝓡 1) (n := 1)
-          (f (h z)))),
-      mpullback_apply_one, hτ]
+        ((contMDiffOn_homeomorph_mk_localSection 1 IB (𝓡 1) (f (h z))).contMDiffAt
+          ((trivializationAt Circle P (f (h z))).open_baseSet.mem_nhds
+            (mem_baseSet_trivializationAt Circle P (f (h z))))),
+      mpullback_apply_one, ← hτ.mpullback_eq]
   rw [hL, hR, map_add, map_smul, hsymm, ContinuousLinearEquiv.apply_symm_apply
     (AssociatedBundle.pullbackContinuousLinearEquiv (G := Circle) (P := P) (F := PowerModel k) ℂ f
       (h z)) (u z)]
