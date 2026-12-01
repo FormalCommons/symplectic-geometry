@@ -11,6 +11,7 @@ public import TauCeti.Geometry.Manifold.SmoothEmbedding.NormalSpace.Representati
 public import SymplecticGeometry.Geometry.Manifold.VectorBundle.Symplectic.Pullback
 public import TauCeti.Geometry.Symplectic.Manifold.Volume
 public import TauCeti.Geometry.Manifold.VectorBundle.Tangent.Dual
+import SymplecticGeometry.Topology.Algebra.Module.FiniteDimension
 import SymplecticGeometry.Geometry.Symplectic.Manifold.Volume
 import TauCeti.LinearAlgebra.BilinearForm.Orthogonal
 import SymplecticGeometry.Geometry.Manifold.SmoothEmbedding.NormalSpace.Splitting
@@ -20,7 +21,6 @@ import TauCeti.Geometry.Manifold.VectorBundle.Prod
 import TauCeti.Geometry.Manifold.VectorBundle.Scalar
 import TauCeti.Geometry.Manifold.VectorBundle.SectionAlongMap.Regularity
 import TauCeti.Geometry.Symplectic.Lagrangian.Basic
-import TauCeti.Geometry.Manifold.VectorBundle.Tangent.Subbundle
 
 /-!
 # The symplectic splitting of the tangent bundle along a `J`-invariant submanifold
@@ -88,11 +88,9 @@ lives only on `f *ᵖ TX`, so they are not used. Both are instances of Tau Ceti'
 
 The complement `W^ω` comes from Tau Ceti's
 `TauCeti.SymplecticForm.Tames.isSymplectic_of_mem_invtSubmodule`. The projection onto `W` along
-`W^ω` is smooth by
-`TauCeti.HasLocalContMDiffSubbundleFrames.contMDiff_totalSpace_projection_orthogonal`
-(`SymplecticGeometry/Geometry/Manifold/VectorBundle/Orthogonal.lean`), applied to the frames of
-`W` (Tau Ceti's `Manifold.IsImmersion.hasLocalContMDiffSubbundleFrames_range_mfderiv`) and the
-flat maps of `ω`, as in `SymplecticGeometry/Geometry/Symplectic/Neighborhood/Frames.lean` for an
+`W^ω` is smooth by `Manifold.IsImmersion.contMDiff_totalSpace_projection_range_mfderiv`
+(`SymplecticGeometry/Geometry/Manifold/VectorBundle/Orthogonal.lean`), applied to the flat maps
+of `ω`, as in `SymplecticGeometry/Geometry/Symplectic/Neighborhood/Frames.lean` for an
 ambient form. The representatives in `W^ω` are then smooth on the normal bundle by Tau Ceti's
 `TauCeti.SmoothEmbedding.contMDiff_normalBundle_iff`. The inverse of the splitting,
 `(u, a) ↦ df u + r a`, is smooth on total spaces, and so is the splitting by Tau
@@ -190,7 +188,7 @@ theorem isTopCompl_tangentRange_orthogonal
         (f.isImmersion.tangentRange x hn))
     (hω : ω.Tames (J.pullbackComplexStructure f f.contMDiff)) (x : M) :
     (f.isImmersion.tangentRange x hn).IsTopCompl (f.orthogonalTangentRange ω x hn) :=
-  ⟨isCompl_tangentRange_orthogonal hJ hω x, LinearMap.continuous_of_finiteDimensional _⟩
+  Submodule.IsCompl.isTopCompl_of_finiteDimensional (isCompl_tangentRange_orthogonal hJ hω x)
 
 omit [FiniteDimensional ℝ E] in
 /-- If the tangent images of `f` are `J`-invariant and `ω` is invariant under the pull-back of
@@ -292,22 +290,10 @@ theorem contMDiff_projection_orthogonalTangentRange
       (fun p : TotalSpace E ((f : M → X) *ᵖ (TangentSpace I)) ↦
         TotalSpace.mk' E (E := (f : M → X) *ᵖ (TangentSpace I)) p.proj
           ((f.isImmersion.tangentRange p.proj hn).projection _
-            (isCompl_tangentRange_orthogonal hJ hω p.proj) p.snd)) := by
-  have hc (x : M) : IsCompl (f.isImmersion.tangentRange x hn)
-      (LinearMap.BilinForm.orthogonal (ω.flat x).toLinearMap₁₂ (f.isImmersion.tangentRange x hn)) :=
-    (ContMDiffTwoForm.orthogonal_flat ω x _).symm ▸ isCompl_tangentRange_orthogonal hJ hω x
-  have h := (f.isImmersion.hasLocalContMDiffSubbundleFrames_range_mfderiv
-    (by simp) (by simp)).contMDiff_totalSpace_projection_orthogonal ω.contMDiff_flat hc
-  refine h.congr fun p ↦ congrArg (TotalSpace.mk p.proj) ?_
-  -- The two projections differ only in the name of the complement.
-  have key {q q' : Submodule ℝ (TangentSpace I (f p.proj))} (hq : q = q')
-      (h₁ : IsCompl (f.isImmersion.tangentRange p.proj hn) q)
-          (h₂ : IsCompl (f.isImmersion.tangentRange p.proj hn) q') :
-      (f.isImmersion.tangentRange p.proj hn).projection q h₁ =
-          (f.isImmersion.tangentRange p.proj hn).projection q' h₂ := by
-    subst hq
-    rfl
-  exact LinearMap.congr_fun (key (ContMDiffTwoForm.orthogonal_flat ω p.proj _).symm _ _) p.snd
+            (isCompl_tangentRange_orthogonal hJ hω p.proj) p.snd)) :=
+  f.isImmersion.contMDiff_totalSpace_projection_range_mfderiv (by simp)
+    ω.contMDiff_flat (fun x ↦ ContMDiffTwoForm.orthogonal_flat ω x _)
+    (isCompl_tangentRange_orthogonal hJ hω)
 
 /-! ### Representatives of normal classes in the orthogonal -/
 
