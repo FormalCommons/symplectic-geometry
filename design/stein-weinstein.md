@@ -4300,8 +4300,7 @@ containing `ι '' closedBall 0 1`:
       `A = axisBendFamily δ₀ α γ ℓ (D / 2)`; the lemmas are stated for
       `sqrtJoinFamily A` with `0 < ℓ ≤ 1 + γ / 2`, for every `A` smooth
       on `ℝ × Ioi 0` that is a line `R = ℓ' u + d' u * r` on the
-      interval of the join (that of #12494, or the one offset by
-      `d * β` of the join `M`–`S`), with `∂A/∂u < 0` asked only for the
+      interval of the join (that of #12494), with `∂A/∂u < 0` asked only for the
       sign of `∂ρ/∂u`, so that
       `S` of *The ends of the chain, and the statement the families
       share (#12587)* takes them with `bendFamily`; `0 < α` is asked only
@@ -6396,6 +6395,212 @@ containing `ι '' closedBall 0 1`:
         no predicate; #12887 states its family with `IsMarginLeafFamily`
         from these.
 
+  - *The Struwe piece of moving scale and slope (#12909).* One explicit
+    family of profiles over `y > 0`, in the variable `y` of
+    `Q τ y = G τ (ℓ̂₀ * y) / ℓ̂₀`, with three parameters: the scale `δ'`
+    of a Struwe piece, the slope parameter `γ'` of #12886, with `d'`,
+    `D'`, `η'`, `ℓ₁` as there and `K' = exp (4 / d' ^ 2)`, and the height
+    `ℓ'` of the line. Each profile is the Struwe piece of `bendLeaf`, at
+    the scale `δ'` and slope `d'`, up to the line `y = ℓ' + d' * r`, and
+    `lineSqrtJoin γ' ℓ'` from the line on. Write `I = struweShape 1 1 0`,
+    so `I x = ∫ u in 1..x, 1 / √(log u)`.
+    - *Why this shape.* `bendLeaf δ ℓ d` already joins a Struwe piece of
+      scale `δ` to the line `R = ℓ + d * σ`, with margin `d ^ 2 / 50`,
+      under `82 * K * δ ≤ ℓ * d ^ 3`, and is the line from the radius
+      `2 * K * δ` on. Under that hypothesis `2 * K' * δ' ≤ d' ^ 3 / 40`,
+      so it is the line before the radius `d' ^ 3 / 30` up to which
+      `lineSqrtJoin` is the line (#12886), and the two can be glued on
+      their common line with nothing new to check there. The Struwe
+      piece moves by translation in `ℓ'` and by dilation about `(ℓ', 0)`
+      in `δ'` (`bendLeaf` is homogeneous), and in `γ'` only through `K'`
+      and `d'`, so every derivative in the parameters is explicit on it.
+      The turn of `bendLeaf` below slope `1 / 3` is not used: part 2
+      (#12910) puts its raised lead-in there, as #12719 does.
+    - *The formula.* In a new file `Surround/StruweLineJoin.lean`,
+      importing `Surround/BendLeaf.lean` and `Surround/LineSqrtJoin.lean`:
+      `struweLineJoin δ' γ' ℓ' y = bendLeaf δ' ℓ' d' y + (lineSqrtJoin γ' ℓ' y - (y - ℓ') / d')`,
+      with `d'` and `K'` written out in `γ'`, and `struweLineJoin_def`.
+      As `lineSqrtJoin γ' ℓ'` is the line on `Iic (ℓ₁ * (1 + η' / 2))`
+      and `bendLeaf δ' ℓ' d'` is the line on `Ici (ℓ' + 2 * d' * K' * δ')`,
+      the profile is `bendLeaf δ' ℓ' d'` on the first set and
+      `lineSqrtJoin γ' ℓ'` on the second; they overlap, as
+      `2 * d' * K' * δ' ≤ d' ^ 4 / 40 < 49 * η' * ℓ₁ / 100`.
+    - *The ranges.* `γ' ∈ Ioc 0 (1 / 100)` and `ℓ'` in the range of
+      #12886, so `ℓ' ≥ 1`; `0 < δ'` and `82 * K' * δ' ≤ ℓ' * d' ^ 3`, the
+      hypothesis of `bendLeaf` with `d' ≤ d₁ ≤ 1 / 50 < 1 / 2`. No lower
+      bound on `δ'` is needed. Its upper end grows with `γ'`, as `K'`
+      falls. At the top, `γ' = 1 / 100`, `d₁ ∈ Icc (1 / 51) (1 / 50)` and
+      `K' = exp (4 / d₁ ^ 2) ∈ Icc (exp (10 ^ 4)) (exp 10404)`: this
+      `K'` is enough, as it is the `K` that `bendLeaf` asks at the slope
+      `d₁ ≤ 1 / 2`, so its margin and its join, and the gluing above, hold
+      under the hypothesis on `δ'`, and it is an absolute constant. It leaves `δ'` up to
+      `ℓ' * d₁ ^ 3 / (82 * K')`, between
+      `exp (-10404) / (82 * 51 ^ 3)` and `exp (-10 ^ 4) / (82 * 50 ^ 3)`:
+      tiny, but absolute, so independent of `δ₀`. The Struwe piece then
+      lies within `2 * d₁ * K' * δ' ≤ d₁ ^ 4 / 40` of the line in `y`,
+      and its radii up to the join within `Icc δ' (2 * K' * δ')`.
+    - *The Struwe piece and the point of slope `1 / 3`.* Write
+      `Ψ γ' = d' * K' - I K'` (`struweLineOffset`), so that the `H` of
+      `bendLeaf` is `ℓ' + δ' * Ψ γ'`. On the
+      radii `Icc (exp (1 / 9) * δ' - δ' / 12) (K' * δ' / 2)` the profile
+      is the inverse of
+      `Y r = ℓ' + δ' * (Ψ γ' + I (r / δ'))`, the Struwe piece, with
+      `∂ρ/∂y = √(log (ρ / δ'))` and `ρ * ∂²ρ/∂y² = 1 / 2`. Its point of
+      slope `1 / 3` is at the radius `exp (1 / 9) * δ'` and
+      `y_x δ' γ' ℓ' = ℓ' + δ' * (Ψ γ' + I (exp (1 / 9)))`, with
+      `I (exp (1 / 9)) = ∫ t in 0..1 / 9, exp t / √t ∈ Icc (2 / 3) (3 / 4)`.
+      So `∂y_x/∂ℓ' = 1`, `∂y_x/∂δ' = Ψ γ' + I (exp (1 / 9))`,
+      `∂y_x/∂γ' = δ' * Ψ'`, `∂²y_x/∂ℓ'∂· = 0`, `∂²y_x/∂δ'² = 0`,
+      `∂²y_x/∂δ'∂γ' = Ψ'` and `∂²y_x/∂γ'² = δ' * Ψ''`, with, from
+      `√(log K') = 2 / d'` and `dK'/dd' = -8 * K' / d' ^ 3`,
+      `Ψ' = (dd'/dγ') * K' * (1 - 4 / d' ^ 2) < 0` and
+      `Ψ'' = (d²d'/dγ'²) * K' * (1 - 4 / d' ^ 2) + 32 * (dd'/dγ') ^ 2 * K' / d' ^ 5`.
+      Bounds: `d' * K' / 4 ≤ Ψ ≤ d' * (K' + 1) / 2`, the upper one as
+      `1 / √(log u) ≥ d' / 2` on `Icc 1 K'`, the lower one by splitting
+      `I K'` at `√K'` and applying `integral_one_div_sqrt_log_div_le` with
+      the slope `√2 * d'` below it (`√K' = exp (4 / (√2 * d') ^ 2)`), which
+      gives `I K' ≤ d' * K' / √2 + √2 * d' * √K'`;
+      `|Ψ'| ≤ 9 * K' / d' ^ 2` and `|Ψ''| ≤ C * K' / d' ^ 5`. Under the
+      hypothesis on `δ'`, `δ' * |Ψ'| ≤ ℓ' * d' / 9` and
+      `δ' * |Ψ''| ≤ C * ℓ' / d' ^ 2`. At the bottom end below, `y_x` is
+      the `y_x` of the item of #12719 divided by `ℓ̂₀`.
+    - *Smoothness.* `struweLineJoin` is smooth in `(δ', γ', ℓ', y)` on the
+      open set where `δ' > 0`, `γ' ∈ Ioo 0 (1 / 100)`, `ℓ'` lies in the
+      interior of its range and `y > 0`: `lineSqrtJoin` is smooth there
+      (#12886), and `bendLeaf δ ℓ d R` is smooth in `(δ, ℓ, d, R)` on
+      `Ioi 0 × ℝ × Ioo 0 (1 / 2) × ℝ`, as `H` is linear in `δ` and `ℓ`
+      and smooth in `K > 1` (`contDiffOn_struweShape`), `K` is smooth in
+      `d > 0`, and the width `K * δ / 10` is smooth and positive.
+    - *The bottom end.* At `(δ', γ', ℓ') = (δ / ℓ̂₀, γ, ℓ / ℓ̂₀)`, with `δ`
+      of #12719 (in the variable `y` the scale `δ` becomes `δ / ℓ̂₀`),
+      `struweLineJoin (δ / ℓ̂₀) γ (ℓ / ℓ̂₀) y = bendSqrtFamily δ₀ α γ ℓ 0 (ℓ̂₀ * y) / ℓ̂₀`
+      for every `y > 0` (`struweLineJoin_eq_bendSqrtFamily`): `d' = D / 2 = d`
+      and `K' = K` there; `bendLeaf (δ / ℓ̂₀) (ℓ / ℓ̂₀) d y = bendLeaf δ ℓ d (ℓ̂₀ * y) / ℓ̂₀`
+      by homogeneity, and the leaf `0` is `bendLeaf δ ℓ d` up to the join
+      of #12495; from the line on, the bottom end of #12886. The point is
+      in the ranges, as `82 * K * δ ≤ ℓ * d ^ 3` divided by `ℓ̂₀` is the
+      hypothesis on `δ'`. So on the crossing of #12719, from
+      `(y_x - δ / 4) / ℓ̂₀` on, it is the `S` with which `P 0` takes its
+      smoothed minimum, rescaled, and from `(y_x + δ / 4) / ℓ̂₀` on it is
+      `P 0` rescaled, and so the top leaf of the bottom (#12824). Any
+      other parameter moves the profile.
+    - *The bounds on each leaf*, for the parameters in their ranges, at
+      every `y ≥ y_s = y_x - δ' / 4`, with `C` an absolute constant; each
+      is a power of `γ'` (and so of `γ` once part 2 keeps `γ' ≥ γ`) or an
+      absolute constant, and none involves `δ₀`. At `y_s` the radius is
+      at least `δ' * (exp (1 / 9) - 1 / 12) ≥ 1.03 * δ'`, as the slope is
+      at most `1 / 3` on `Icc y_s y_x`, and `y_s > H + δ' / 8`, so `y_s`
+      is on the Struwe piece, with slope at least `1 / 6`.
+      - *Margin* `γ' ^ 2 / 13`: `d' ^ 2 / 50` of `bendLeaf` up to its line,
+        which is at least `γ' ^ 2 / 13` as `d' ≥ 63 * γ' / 32`, and the
+        margin of #12886 from the line on.
+      - *Slopes.* `1 / 8 ≤ ∂ρ/∂y ≤ 2 / γ'`: on the Struwe piece
+        `√(log (ρ / δ')) ∈ Icc (1 / 6) (3 / d')`, on its join with the line
+        between that and `1 / d'` (`deriv_smoothedMin_weighted`), and
+        `3 / d' ≤ 2 / γ'`; from the line on, those of #12886. And
+        `ρ * ∂ρ/∂y ≤ (2 / γ') ^ 2 * y`: up to the line `ρ ≤ 2 * K' * δ'`,
+        so `ρ * ∂ρ/∂y ≤ 6 * K' * δ' / d' ≤ d' ^ 2 ≤ y`; beyond, #12886.
+        So `G = 2 / γ'`.
+      - *Second derivative* `ρ * |∂²ρ/∂y²| ≤ C / γ' ^ 2`: `1 / 2` on the
+        Struwe piece; on its join, where `ρ ∈ Icc (2 * K' * δ' / 5) (2 * K' * δ')`
+        (`min_sub_le_smoothedMin`, `smoothedMin_le_min`) and the Struwe
+        radius is at least `K' * δ' / 2`, the bound of
+        `iteratedDeriv_two_smoothedMin_weighted` with the width
+        `K' * δ' / 10` and slopes at most `3 / d'`, at most `C / d' ^ 2`;
+        `0` on the line; #12886 beyond. As `∂ρ/∂y ≥ 1 / 8`, the (D3) form
+        `|ρ * ∂²ρ/∂y²| ≤ (64 * C / γ' ^ 2) * (∂ρ/∂y) ^ 2` holds on the whole
+        profile from `y_s` on.
+      - *Log-slope* `y * ∂(log ρ)/∂y ≥ 12` off the standard part, from
+        `y ≥ y_s > ℓ' ≥ 1`, `∂ρ/∂y ≥ 1 / 8` and `ρ ≤ γ'` (#12886 beyond the
+        line); `> 1` on the standard part.
+    - *The motion in the parameters.* On the Struwe piece a parameter `p`
+      moves the profile as it moves `Y` at a fixed radius:
+      `∂ρ/∂p = -(∂ρ/∂y) * ∂Y/∂p`. Up to the line, by translation and
+      homogeneity of `bendLeaf`, `∂ρ/∂ℓ' = -∂ρ/∂y` and
+      `δ' * ∂ρ/∂δ' = ρ - (y - ℓ') * ∂ρ/∂y`.
+      - *In `ℓ'`.* `∂ρ/∂ℓ' = -∂ρ/∂y` up to the line, and #12886 beyond:
+        `0 ≤ -∂ρ/∂ℓ' ≤ ∂ρ/∂y` everywhere, so
+        `0 ≤ -∂(log ρ)/∂ℓ' ≤ y * ∂(log ρ)/∂y`.
+      - *In `δ'`.* `∂Y/∂δ' = Ψ - φ (r / δ')` with
+        `φ x = x / √(log x) - I x`, which decreases
+        (`φ' x = -1 / (2 * log x ^ (3 / 2))`), is at most `6` from `y_s` on
+        and at least `-I K'`; so `∂Y/∂δ' ∈ Icc (d' * K' / 5) (2 * d' * K')`
+        and `-∂(log ρ)/∂δ' ∈ Icc (d' * K' / 5) (2 * d' * K')` times
+        `∂(log ρ)/∂y` on the Struwe piece. On its join `∂ρ/∂δ' ≤ 0`: the
+        Struwe argument decreases in `δ'`, the line does not move, and the
+        width `K' * δ' / 10` grows, which lowers the smoothed minimum; in
+        size `|∂ρ/∂δ'| ≤ 19 * K' * ∂ρ/∂y`, from the homogeneity formula.
+        From the line on `∂ρ/∂δ' = 0`. So a larger `δ'` moves the Struwe
+        piece inwards (the radius falls at a fixed `y`, and the piece shifts
+        to larger `y`) and leaves the rest in place. Relative to the
+        log-slope, `-δ' * ∂(log ρ)/∂δ' ≤ (d' ^ 4 / 40) * y * ∂(log ρ)/∂y`
+        on the Struwe piece and `≤ (d' ^ 3 / 4) * y * ∂(log ρ)/∂y` on its
+        join.
+      - *In `γ'`.* On the Struwe piece `∂Y/∂γ' = δ' * Ψ' < 0`: a larger
+        `γ'` lowers `K'` and moves the Struwe piece towards the line, so
+        `0 < ∂(log ρ)/∂γ' ≤ (ℓ' * d' / 9) * ∂(log ρ)/∂y ≤ (d' / 9) * y * ∂(log ρ)/∂y`.
+        On its join the line argument decreases, the Struwe argument
+        increases and the width `K' * δ' / 10` falls. There `∂ρ/∂γ'`
+        changes sign: it is positive near the Struwe end and negative near
+        the line end, where the weight of the Struwe argument and the width
+        term tend to `0` and `∂ρ/∂γ'` tends to the derivative of the line;
+        on the whole join only `|∂ρ/∂γ'| ≤ C * ∂ρ/∂y` holds. From the line
+        on, `∂ρ/∂γ' ≤ 0` (#12886).
+        This is the one term of the opposite sign: the `ℓ'` and `δ'` terms
+        lower `ρ` everywhere they act, the `γ'` term raises it on the
+        Struwe piece, changes sign on its join and lowers it from the line
+        on. On the
+        Struwe piece the `γ'` term is at most `(ℓ' * d' / 9) * γ'_τ` times
+        `∂ρ/∂y`, against `ℓ'_τ + (d' * K' / 5) * δ'_τ`, for speeds
+        `γ'_τ`, `ℓ'_τ`, `δ'_τ` of a schedule. Along a schedule that keeps
+        `K' * δ' / d' ^ 3` fixed both the `γ'` and the `δ'` terms are of
+        the order `K' * δ' / d' ^ 2` times `γ'_τ`, so part 2 reads the sign
+        from the exact `∂Y/∂τ`, not from these bounds.
+      - *Second derivatives* on the Struwe piece, exactly, from
+        `ρ = δ' * I⁻¹ ((y - ℓ') / δ' - Ψ γ')` and `ρ * ∂²ρ/∂y² = 1 / 2`:
+        `ρ * ∂²ρ/∂ℓ'² = 1 / 2`, `ρ * ∂²ρ/∂ℓ'∂y = -1 / 2`,
+        `δ' ^ 2 * ρ * ∂²ρ/∂δ'² = (y - ℓ') ^ 2 / 2`,
+        `δ' * ρ * ∂²ρ/∂δ'∂y = -(y - ℓ') / 2`,
+        `δ' * ρ * ∂²ρ/∂δ'∂ℓ' = (y - ℓ') / 2`,
+        `ρ * ∂²ρ/∂γ'∂y = -δ' * Ψ' / 2`, `ρ * ∂²ρ/∂γ'∂ℓ' = δ' * Ψ' / 2`,
+        `δ' * ρ * ∂²ρ/∂δ'∂γ' = δ' * Ψ' * ((y - ℓ') / 2 - ρ * ∂ρ/∂y)` and
+        `ρ * ∂²ρ/∂γ'² = (δ' * Ψ') ^ 2 / 2 - δ' * Ψ'' * ρ * ∂ρ/∂y`, with
+        `y - ℓ' ∈ Icc (d' * K' * δ' / 4) (2 * d' * K' * δ')` there and the
+        bounds on `Ψ'`, `Ψ''` above. On the join, with the scales
+        `σ_y = σ_ℓ' = σ_γ' = 1` and `σ_δ' = K'`,
+        `ρ * |∂²ρ/∂p∂q| ≤ C * σ_p * σ_q / γ' ^ 2`, by the bound `C / w` on
+        the second derivatives of the smoothed minimum in its width and
+        arguments (#12886), the first derivatives above and
+        `ρ ≤ 20 * w`. From the line on, those of #12886. These are the
+        quantities, relative to the radius and to `∂ρ/∂y`, from which
+        part 2 reads the speed of its family and its second derivatives
+        (approving review of #12698).
+    - *Sources.* `CieliebakEliashberg2012`, §4.7, Lemma 4.31 for the
+      Struwe piece, Propositions 4.33 and 4.34, and Proposition 4.30 for
+      margins read off a shape. The parameters and the bounds in them are
+      this design's.
+    - *Building issues*, in order, after those of #12494 and #12886, each
+      with its blockers:
+      - `bendLeaf` in its parameters (`Surround/BendLeaf.lean`): its
+        translation in `ℓ` and homogeneity in `(δ, ℓ, R)`, smoothness in
+        `(δ, ℓ, d, R)`, the line on `Ici (ℓ + 2 * d * K * δ)`, the Struwe
+        piece as the inverse of `Y` with `ρ * ρ'' = 1 / 2`, and the bounds on
+        `Ψ`, `Ψ'`, `Ψ''` and `φ`, about 300 lines, blocked by the `bendLeaf`
+        building issue of #12494.
+      - `struweLineJoin` and `struweLineJoin_def`, its two descriptions,
+        `y_x` with its derivatives, smoothness and
+        `struweLineJoin_eq_bendSqrtFamily` (`Surround/StruweLineJoin.lean`),
+        about 300 lines, blocked by the first and by the `lineSqrtJoin`
+        building issue of #12886.
+      - The bounds on each leaf as `exists_struweLineJoin_bounds` (same
+        file), about 300 lines, blocked by the second and by the bounds
+        building issue of #12886.
+      - The motion in `(δ', γ', ℓ')`, its signs and second derivatives,
+        as `exists_struweLineJoin_motion` (same file), about 400 lines,
+        blocked by the third, by the `C / w` building issue of #12886 and
+        by its motion in `(ℓ', γ')`. This item defines no predicate;
+        part 2 states its family with `IsMarginLeafFamily` from these.
+
   *The join `M`–`S` (#12797).* The leaves of the chain between the
   leaf `u_m` of `M` and the first leaf of its `S`. Write
   `ℓ̂₀ = sqrtBendLabel α γ ℓ 0`, as in the item of `M`.
@@ -6460,8 +6665,8 @@ containing `ι '' closedBall 0 1`:
     - *Why this shape.* Three facts fix it. First, the parts of the leaf
       `0` of `bendSqrtFamily δ₀` from its line on (the line
       `y = ℓ + d * σ`, the join of #12495 and `ℓ̂₀ * Θ (y / ℓ̂₀)`) do not
-      involve `δ₀`, so that part is the same in `M`, in the join (up to the
-      offset `d * β` of the line below) and in
+      involve `δ₀`, so that part is the same in `M`, in the join (the
+      lowering fades out before the line, *The formula*) and in
       `S`, and only the dilation by `√(λ u)` moves it, which keeps its
       standard part a standard leaf of label `u`. Second, shrinking the
       scale `δ` of the Struwe piece moves it to smaller `R`, against the
@@ -6491,48 +6696,164 @@ containing `ι '' closedBall 0 1`:
       `u / λ u = ℓ̂₀ ^ 2 * exp (a * F (x / a + κ))`
       increases from `ℓ̂₀ ^ 2`, so `ϖ = 0` on `Iic u_e`, `ϖ' ≥ 0`, and
       `λ u * sqrtBendLabel α γ ℓ (ϖ u) ^ 2 = u` at every label. The
-      shift `s u = s₁ * F' (8 * t - 5)` with
-      `s₁ = y_x - ℓ + 2 * δ * log (4 / γ)`. The lowering of the cylinder
-      `φ u = (μ - φ₁ - φ₂) * F' (8 * t - 7) + (1 / u_m) * ∫ z in u_m..u, F' (8 * t z - 4) * (1 - F' (x z / a + κ))`,
-      with `φ₁ = Δ * (4 - κ) / (8 * u_m)` and
-      `φ₂ = (1 / u_m) * ∫ z in u_e..u_s, (1 - F' (x z / a + κ)) ≤ (u_s - u_e) / u_m`;
-      on `Iic u_e` the integral is `Δ / 8 * F (8 * t - 4)`. The
-      shrinking of the scale `θ u = F' (8 * t - 6) * φ u`. The width
-      `w u = δ * exp (-ψ u) / 100` with
-      `ψ = φ - Δ / (8 * u_m) * (F (8 * t - 4) - F (8 * t - 6))`, so that
-      `ψ = 0` up to `t = 3 / 4`, `ψ' = F' (8 * t - 6) * φ' ≥ 0`, and
-      `ψ = φ - Δ / (4 * u_m)` from `t = 7 / 8` on. In order: `φ` starts
-      at `t = 1 / 2` with `φ' ≥ 1 / u_m` from `t = 5 / 8` to `t = 1`,
-      the shift runs on `Icc (5 / 8) (3 / 4)`, `θ` catches up with `φ`
-      on `Icc (3 / 4) (7 / 8)`, `φ = θ` grows by `μ - φ₁ - φ₂` on
-      `Icc (7 / 8) 1`, and on `Icc u_e u_s` the dilation stops while
-      `ϖ` starts, `φ` growing by `φ₂` at the rate
-      `(1 - F' (x / a + κ)) / u_m`. The width stays `δ / 100` up to
-      `t = 3 / 4` and from there follows `φ`. All are constant for
-      `t ≤ 1 / 2` and on `Ici u_s`, where `φ = θ = μ`;
-      `0 ≤ φ - θ ≤ Δ / (2 * u_m)`. Write `λ_c = δ₀ * exp (-φ)`, the
-      cylinder level, and `δ₀* = δ₀ * exp (-θ)`, the scale, with
-      `δ* = x₁ * δ₀* / κ₀`; from `t = 7 / 8` on,
-      `w = c₀ * x₁ * λ_c` with the constant
-      `c₀ = exp (Δ / (4 * u_m)) / (100 * κ₀) ≤ 1 / 98`.
+      other schedules are fixed by the labels
+      `u₁ = u_m + 5 * Δ / 8`, `u₂ = u₁ + Δ₁` and
+      `u₄ = u_m + 13 * Δ / 16`, with `u₄ + 3 * Δ / 16 = u_e`.
+      1. The shift `s u = s₁ * F' ((u - u₁) / Δ₁)` with
+         `s₁ = y_x - ℓ + 2 * δ * log (4 / γ)` and
+         `Δ₁ = 250 * s₁ * u_m`. As `s' ≤ 2 * s₁ / Δ₁` and
+         `u ≤ 81 * u_m / 80`, `u * s' ≤ 1 / 120`, as (E1) asks. It is over by
+         `u_m + 3 * Δ / 4`: `s₁ ≤ 3 * d * K * δ` and `δ ≤ 1.04 * δ₀`
+         give `Δ₁ ≤ 780 * d * K * δ₀ * u_m`, and the hypothesis
+         `10 ^ 10 * ℓ ^ 2 * (1 + d) ^ 2 * K ^ 2 * δ₀ ≤ γ ^ (2 * N)` of
+         *The hypotheses* gives `(1 + d) * K * δ₀ ≤ 10 ^ (-5) * γ ^ N`
+         (as `ℓ ≥ 1` and `δ₀ ≤ 1`), so with `γ ^ N * u_m ≤ Δ`,
+         `Δ₁ ≤ Δ / 100`. The label `u_t` of `t_c` is the least with
+         `s u_t = s₀`. The shift acts on the upper part of the lead-in
+         only: the lead-in of the join is `L (v u) (y + s u * χ y)` with
+         `χ y = F' ((y - y_h + 2 * C_χ * s₁) / (C_χ * s₁))` and
+         `C_χ = 4000 * ℓ`, so `χ = 1` on `Ici (y_h - C_χ * s₁)`, `χ = 0`
+         on `Iic (y_h - 2 * C_χ * s₁)`, `0 ≤ s * χ' ≤ 2 / C_χ`, and
+         `|s * χ''| ≤ C_F / (C_χ ^ 2 * s₁)` with `C_F` the bound on
+         `|F'''|`. A rigid shift would not do: it is fast, with
+         `u ^ 2 * |s''|` of order `1 / s₁`, and on the lower stretch of the
+         lead-in, where `p_y` and `u * h_𝓛` are of order one, the term
+         `L' * s''` of `∂²𝓛/∂u²` would ask the `B` of (E1) to be of order
+         `1 / s₁`, which is not a power of `1 / γ`. Where `χ ≠ 0`,
+         `g ≤ 2 * C_χ * s₁ + 2 * δ ≤ (2 * C_χ + 1) * s₁`, so `p_y ≥ 1 / g`
+         is large enough (E1). As `y_h - 2 * C_χ * s₁ ≥ 17 / 20` and
+         `y_h - C_χ * s₁ ≤ ℓ` (`y_h = y_x - 4 * δ` and `y_x - ℓ ≤ s₁`),
+         `χ = 1` on `Ici ℓ` and `χ = 0` below `17 / 20`. During the
+         shift the crossing falls by at most `280 * ℓ * s₁` from
+         `y_h` (a `log u`-length of at most `253 * s₁` at a speed of at
+         most `ℓ + 1 / 9`), so it lies where `χ = 1`. Wherever `χ = 1`
+         the lead-in term is `L (v u) (y + s u)`, as the items below
+         write it: on `Ici ℓ`, at every crossing up to `u₂`, and in
+         *One crossing from `s₀` on*. From `u₂` on, `s = s₁` and the
+         lead-in is the fixed `L (v u) (y + s₁ * χ y)`, whose log-slope
+         is that of `L` at `y + s₁ * χ y` times `1 + s₁ * χ' ∈ Icc 1 (1 + 2 / C_χ)`;
+         the crossing reads it at `X = Y + s₁ * χ Y` (in the law of
+         *The lowering that places the crossing*, `S (Y) = x₁ * δ₀` once
+         `Y < ℓ`, so the law does not change), and
+         *The speeds at the crossing* and its bounds hold for it with
+         `p_y` replaced by that log-slope.
+      2. The crossing `X u = X_S (m (s u)) - η u` of
+         *The lowering that places the crossing*, with `η u_t = 0` and
+         `u * η' = (c₁ * F' ((u - u_t) / Δ₂) + (c₂ - c₁) * F' ((u - u₂) / Δ₃)) * (1 - F' ((u - u₄) / Δ₅))`,
+         where `c₁ = ℓ`, `Δ₂ = δ * u_m / (100 * (c₁ + 1))`,
+         `Δ₃ = Δ / 32` and `Δ₅ = u_m / (16 * c₂)`. So `η` vanishes up
+         to `u_t` with all its derivatives and is nondecreasing; and as
+         `u * s' ≤ 1 / 120`, `s` runs from `s₀` to `s₀ + δ / 200` over a
+         `log u`-length of at least `δ / 3`, over which `η` grows by at
+         least `ℓ * (δ / 3 - δ / 100) ≥ δ / 25`. The constant `c₂` is
+         the one with `X u₄ = 1 / 8`. It exists and is unique: from
+         `u₂` on, `m (s) = s₀ + δ / 100` is constant, so `X u₄` is
+         `X_S (s₀ + δ / 100)` minus a quantity that is continuous and
+         strictly increasing in `c₂` and unbounded; at `c₂ = c₁` the
+         crossing falls by at most `2 * ℓ / 80` from about `ℓ`, as the
+         labels up to `u₄` have a `log u`-length below `1 / 80`, so
+         `X u₄ > 1 / 8`. From `X ≤ y_x + δ / 4 ≤ 1.01 * ℓ` at `u₂` and
+         the `log u`-length of at least `Δ / (7 * u_m)` of
+         `Icc (u₂ + Δ₃) u₄`, `c₂ ≤ 8 * ℓ * u_m / Δ ≤ 8 * ℓ / γ ^ N`;
+         and `c₂ ≥ 39 * ℓ`, as `X` falls by at least `ℓ / 2` over a
+         `log u`-length of at most `Δ / u_m ≤ 1 / 80`, at the speed
+         `c ≤ c₂ + 7 * u * s'`. With
+         *The speed to choose*, the speed `c = -u * X'` is at least
+         `c₁ ≥ X / 2` on `Icc (u_t + Δ₂) u₄`, at least `1` there, as
+         `c₁ = ℓ ≥ 1` and `X ≤ 1.01 * ℓ`, and at least `c₂` from
+         `u₂ + Δ₃` to `u₄`. On the switch-off `Icc u₄ (u₄ + Δ₅)`,
+         `X` falls by at most `c₂ * Δ₅ / u_m = 1 / 16`, so `η` stops
+         before `X` reaches `1 / 16`.
+      3. The lowering of the cylinder `φ` is given by the law of
+         *The lowering that places the crossing* up to `u₄`, so `φ = 0`
+         up to `u_t`, and by *The end of the lowering* from `u₄` on. It
+         is not explicit in `u` alone before `u₄`, as it involves
+         `L (v u) (X u)`, but it is smooth, as `X`, `v` and `L` are.
+         From `u_e` on,
+         `φ = μ - φ₂ + (1 / u_m) * ∫ z in u_e..u, (1 - F' (x z / a + κ))`
+         with `φ₂ = (1 / u_m) * ∫ z in u_e..u_s, (1 - F' (x z / a + κ)) ≤ (u_s - u_e) / u_m`,
+         so that `φ = μ` on `Ici u_s`.
+         While the crossing is on the cylinder of `Σ` and `φ₃ = 0`,
+         `S (Y) = x₁ * δ₀`, so `φ = log (x₁ * δ₀ / L (v u) (X u))` and
+         `u * φ' = h_P + c * p_y ≥ 0`, at `(v u, X u)`.
+      4. The shrinking of the scale `θ` starts once the shift is over
+         and the crossing has reached the label `u₃`, the least with
+         `y_h - X u₃ + (2 - κ) * δ = √(2 * c_g * δ)`, that is
+         `g = √(2 * c_g * δ)` at the crossing, with `c_g` as in
+         *The order the lowering asks of the other schedules*. Then
+         `θ = 0` on `Iic u₃` and
+         `u * θ' = (2 - G₆) * F' ((u - u₃) / Δ₇) * u * φ'` up to `u₄`,
+         where `G₆ = F' ((u - u₆) / Δ₆)`, `u₆` is the least label with
+         `X u₆ = 4 / 5`, `Δ₆ = u_m / (20 * c₂)` and
+         `Δ₇ = u_m * √δ / (10 * c₂)`; from `u₄` on, `θ` is that of
+         *The end of the lowering*. So, past the windows, `δ*` is
+         proportional to `L (v u) (X u) ^ 2` down to `X = 4 / 5` and
+         to `L (v u) (X u)` after, and `θ` is nondecreasing. The windows
+         are short against the motion of the crossing: over `Δ₆`, `X`
+         falls by at most `1 / 20`, so `θ` follows `φ` before `X`
+         reaches `3 / 4`, where the lead-in is still hyperbolic and the
+         label term, which enters below `7 / 10`, is absent; over `Δ₇`,
+         `g` grows by at most `√δ / 9`.
+         `u₂ < u₃`: up to `u₂` the crossing falls by at most
+         `850 * ℓ * d * K * δ` from the exponential stretch (step 1 of
+         *The order the lowering asks of the other schedules*), so
+         there `g ≤ 3 * δ + 850 * ℓ * d * K * δ < √(c_g * δ)` by the
+         hypothesis on `K ^ 2 * δ₀`. And `Y ≤ ℓ` from `u₃` on, as
+         `X ≤ y_h + 2 * δ < y_x + 2 * δ * log (4 / γ) = ℓ + s₁`. The
+         start `g = √(2 * c_g * δ)` lies in the range that the covering
+         asks: the covering with `θ = 0` holds up to
+         `g = √(8 * c_g * δ)`, and a start at a larger `L` would leave
+         `ρ_* = δ* / (x₁ * λ_c)` too small near the axis. With
+         `L * g = c_g * δ ^ 2` and `x₁ * λ_c = L` on the cylinder,
+         `ρ_*` would be `2 / g` on the hyperbolic stretch if `θ`
+         started at once; as `θ' ≤ 2 * φ'` and the window `Δ₇` moves
+         `g` by at most `√δ / 9`, `ρ_* ∈ Icc (2 / g) (3 / g)` there,
+         down to `u₆`. At `X = 4 / 5`,
+         `g ∈ Icc (1 / 10) (1 / 5 + γ + 2 * δ)` by
+         `y_h ∈ Icc (9 / 10) (1 + γ)`. Over the window `Δ₆`, `ρ_*`
+         does not increase (`θ' ≥ φ'`) and keeps at least `2 / 3` of
+         its value, as `φ` grows by `log` of the ratio of the values of
+         `g`, which is at most `3 / 2`. So from `X = 3 / 4` on, `ρ_*`
+         is a constant in about `Icc 5 30`, as `θ' = φ'` there.
+         *The leaves move inwards* checks these values against the
+         covering bounds.
+      5. The width `w u = δ * exp (-φ u) / 100`. As
+         `δ = x₁ * δ₀ / κ₀`, `w = x₁ * λ_c / (100 * κ₀)` at every label,
+         a constant multiple of the cylinder level, and `w = δ / 100` up
+         to `u_t`.
+      `s`, `φ`, `θ` and `w` are constant for `u ≤ u₁` and on
+      `Ici u_s`, where `φ = θ = μ`. Write `λ_c = δ₀ * exp (-φ)`, the cylinder level, and
+      `δ₀* = δ₀ * exp (-θ)`, the scale, with `δ* = x₁ * δ₀* / κ₀`; so
+      `φ - θ = log (κ₀ * ρ_*)`, which is `0` from `u_e` on and
+      nonnegative where `ρ_* ≥ 1 / κ₀`.
     - *The formula.* In a new file `Surround/GradualJoin/Basic.lean`,
       importing `Surround/GradualFamily.lean`:
-      `gradualJoinInner α γ ℓ λ_c δ₀* ϖ R = x₁ * λ_c * exp (-α * ϖ) + q ϖ * (bendLeaf δ* ℓ d R - x₁ * δ₀*)`,
-      the inner family, with `D` written out in `γ`; the leaf
+      `gradualJoinInner α γ ℓ λ_c δ₀* ϖ R = x₁ * (δ₀* - (δ₀* - λ_c) * χ_f ((R - H δ*) / δ*)) * exp (-α * ϖ) + q ϖ * (bendLeaf δ* ℓ d R - x₁ * δ₀*)`,
+      the inner family, with `D` written out in `γ`,
+      `H δ = ℓ + d * K * δ - δ * struweShape 1 1 0 K` the foot of the
+      turn of `bendLeaf δ ℓ d`, and the fade
+      `χ_f z = 1 - Real.smoothTransition ((z - z_f) / Z_f)`, with
+      `z_f = 1 / 9 + 1 / 5` and an absolute constant `Z_f` fixed in
+      *`Σ` on its own*; the leaf
       `Σ = sqrtJoinFamily (gradualJoinInner α γ ℓ λ_c δ₀*) α γ ℓ (ϖ u)`,
       the inner leaf joined to the line and the standard leaf as #12495 joins those of `S`; and
-      `gradualJoinFamily δ₀ δ₀' α γ ℓ u_c u_m w₁ u R = √(λ u) * smoothedMin (w u) (L (v u) (y + s u)) (Σ y)`
+      `gradualJoinFamily δ₀ δ₀' α γ ℓ u_c u_m w₁ u R = √(λ u) * smoothedMin (w u) (L (v u) (y + s u * χ y)) (Σ y)`
       with `y = R / √(λ u)`, every schedule written out, and the `_def`
       lemmas. Write `J` for it. `gradualJoinInner α γ ℓ λ_c δ₀* ϖ` is
-      `bendFamily δ₀* α γ ℓ d ϖ - x₁ * (δ₀* - λ_c) * exp (-α * ϖ)`: at
-      `ϖ = 0` it is `bendFamily δ₀* 1 0 ℓ d (φ - θ)`, so up to `u_e` its
-      line is `y = ℓ + d * β + d * σ` with
-      `β = x₁ * (δ₀* - λ_c) ∈ Icc 0 (x₁ * δ₀)`, in the range of offsets
-      that the join of #12495 takes, and the margin of `bendLeaf`
-      carries over by `IsShapeLevelMarginAt.shapeGraphOverR_mul_sub`
-      with `q = 1` and `b = β`; from `t = 7 / 8` on, `λ_c = δ₀*` and it
+      `bendFamily δ₀* α γ ℓ d ϖ - x₁ * (δ₀* - λ_c) * exp (-α * ϖ) * χ_f ((R - H δ*) / δ*)`:
+      up to `u_e`, where `ϖ = 0`, it is `bendLeaf δ* ℓ d - β * χ_f z`
+      with `z = (R - H δ*) / δ*` and the depth
+      `β = x₁ * (δ₀* - λ_c) ∈ Icc 0 (x₁ * δ₀*)`. So the cylinder, the
+      turn and the Struwe piece up to `z_f` are lowered by the same
+      `β`, the lowering fades out over `Icc z_f (z_f + Z_f)` on the
+      Struwe piece, and beyond, the line included, the inner leaf is
+      `bendLeaf δ* ℓ d`: its line `y = ℓ + d * σ` does not move with
+      the lowering. From `u_e` on, `λ_c = δ₀*` and it
       is `bendFamily δ₀* α γ ℓ d`, so that
-      `Σ = bendSqrtFamily δ₀* α γ ℓ (ϖ u)`. The formula is smooth in
+      `Σ = bendSqrtFamily δ₀* α γ ℓ (ϖ u)`. The fade is what keeps the
+      second derivative in `u` of a fast lowering away from the far
+      part of the Struwe piece ((E2) of *The bounds on the leaves of
+      the join*). The formula is smooth in
       `(u, R)` on `Ioo 0 (ℓ ^ 2) ×ˢ Ioi 0`, which contains the labels of
       the join and those of `S` up to `1`:
       `bendLeaf δ ℓ d R` is smooth in `(δ, R)` on `Ioi 0 × ℝ`, as
@@ -6548,12 +6869,33 @@ containing `ι '' closedBall 0 1`:
       `φ₂ ≤ 1 / 20`, which holds for `γ` small, as `ℓ̂₁ ^ 2 - u_e` is
       of order `γ ^ 4` and `u_m > u_c = (C * γ) ^ 2`; and
       `δ₀' ≤ u_c * δ₀ ^ 2 / 20`, which gives
-      `μ ≥ φ₁ + φ₂` and `δ₀' < δ₀`.
+      `μ - φ₂ ≥ φ_f + 1 / 50` (*The end of the lowering*) and
+      `δ₀' < δ₀`; and `struweOverR (z_f + Z_f + 1) ^ 2 ≤ K`, so that the fade of
+      *The formula* lies on the Struwe piece and keeps its margin
+      (*`Σ` on its own*), which holds for `γ` small as
+      `K = exp (16 / D ^ 2)`.
       The last is the bound of *The ends* of the profile, that the
       cylinders of `S` lie below those of the leaf `u_m` of `M`. `K` is
       the `exp (16 / D ^ 2)` of #12495; `K * δ₀` is below every power of
       `γ` as `γ` tends to `0`, by the hypothesis on `δ₀`, so the fourth
       bound leaves room.
+      *The lowering that places the crossing* adds two, with a natural
+      number `N`: `γ ^ N * u_m ≤ Δ`, so that the speed `c₂` with which
+      the crossing runs down the lead-in after the shift, of order
+      `u_m * ℓ / Δ`, is at most an absolute constant times
+      `ℓ / γ ^ N`, and with it the ratio `r ≤ 1 + 112 * (c₂ + 1 / 60)`;
+      and `10 ^ 10 * ℓ ^ 2 * (1 + d) ^ 2 * K ^ 2 * δ₀ ≤ γ ^ (2 * N)`. The
+      second covers both uses of item *The order the lowering asks of
+      the other schedules*: in its step 1, that the shift ends while
+      the crossing is within `√δ` of the exponential stretch, needs
+      `ℓ ^ 2 * d ^ 2 * K ^ 2 * δ` below about `10 ^ (-6)` (the
+      crossing falls by at most `850 * ℓ * d * K * δ` while `u * η' ≤ ℓ`);
+      in its step 2, the bound `u * θ' * K * δ* ≤ 1 / 110` at
+      `g ≥ √(8 * c_g * δ)`, with `c ≤ c₂`, needs `c₂ ^ 2 * K ^ 2 * δ`
+      below about `2 * 10 ^ (-5)`. The constant `10 ^ 10` leaves a
+      factor of about `200` in `c / ℓ` and in `c₂ * γ ^ N / ℓ` for the
+      schedules to use. As the design bounds `δ₀` only from above, the
+      chain meets it by its choice of `δ₀`, once `N` is fixed.
     - *The end at `u_m`.* For `t ≤ 1 / 2` the schedules are `w = δ / 100`,
       `s = 0`, `φ = θ = 0`, `ϖ = 0` and `λ u = u / ℓ̂₀ ^ 2`, so
       `gradualJoinInner` is `bendLeaf δ ℓ d`,
@@ -6561,7 +6903,7 @@ containing `ι '' closedBall 0 1`:
       `gradualProfile δ₀ α γ ℓ (v u)`, and `J u = gradualFamily δ₀ α γ ℓ u_c u`
       on `Iic (u_m + Δ / 2)`. The join and `M` are one formula on an
       overlap of labels around `u_m`, past the end leaf on both sides.
-    - *The end at `ℓ̂₁ ^ 2`.* From `t = 1` on, `L (v u) (y + s₁) > Σ y + w`
+    - *The end at `ℓ̂₁ ^ 2`.* From `u₄ + Δ / 16` on, `L (v u) (y + s₁) > Σ y + w`
       for every `y ≥ 0` (below), so the smoothed minimum is `Σ`
       (`smoothedMin_eq_min`) and `J = √λ * Σ (R / √λ)`. On `Ici u_s`,
       `λ = 1`, `φ = θ = μ`, so `λ_c = δ₀* = δ₀'`, and `ϖ u = ϖ₀ u`, so
@@ -6574,13 +6916,266 @@ containing `ι '' closedBall 0 1`:
       `y ≥ ℓ`, so at least `4 * δ / γ + (2 / γ) * (y - ℓ)`. And
       `Σ y ≤ x₁ * λ_c + (2 / γ) * (y - ℓ)` there: `Σ` is the cylinder
       `x₁ * λ_c * exp (-α * ϖ)` up to `H - 2 * δ* / 9 > ℓ` and has slope
-      at most `2 / γ`, as `S` has. So `L ≥ Σ + w` on `Ici ℓ`, whatever
+      at most `2 / γ`, as `S` has: the fade adds at most `1 / 100` to the
+      slope, where that of `S` is at most `√(log σ_f)` (*`Σ` on its own*). So `L ≥ Σ + w` on `Ici ℓ`, whatever
       `λ_c`, `δ₀*` and `ϖ`. On `Icc 0 ℓ`, `Σ ≤ x₁ * λ_c`, and `L` is
-      increasing, at least `L (v u) 0 = exp (-v u) * r₀ ≥ u_c * δ ^ 2 / 12`
-      for `u ≤ 1`; from `t = 1` on, `λ_c ≤ δ₀' * exp φ₂` and
-      `w ≤ x₁ * λ_c / 98`, so this exceeds `Σ + w` there too.
+      increasing, at least `L (v u) 0 = exp (-v u) * r₀ = (u_c / u) * r₀`;
+      from `u₄ + Δ / 16` on, `φ - φ_f ≥ 1 / 50` (*The end of the
+      lowering*), so `x₁ * λ_c ≤ exp (-1 / 50) * L (v u) 0`, and with
+      `w = x₁ * λ_c / (100 * κ₀)` this exceeds `Σ + w` there too.
+    - *One crossing from `s₀` on*, while `θ = 0` and `ϖ = 0`, that is
+      up to `u₃` (*The schedules*, 4), for every `φ ≥ 0`. Write `z = (y - H) / δ`, so
+      that `Σ y = x₁ * λ_c + δ * (A z - κ₀)` for `z ≤ 1`, and
+      `σ₉ = struweOverR (1 / 9) ≤ exp (1 / 324)`. On `Iic (1 / 9)`,
+      `0 ≤ A' ≤ 1 / 18`: `A = Q` near `Iic 0`, and on `Ioc 0 (1 / 9)`
+      `A` is the `smoothedMin` of constant width of `σ` and `Q`, so
+      `A'` is a weighted average of `Q' ≤ 1 / 18` and
+      `σ' = √(log σ) ≤ √(log σ₉)`. On `Ici (1 / 9)`, `A = σ`, and
+      `A' ≥ 1 / 19` by `1 / 9 = struweShape 1 1 0 σ₉ ≤ 2 * σ₉ * √(log σ₉)`.
+      Let `s₀ = y_x - H - δ / 3 + 2 * δ * log σ₉`, the shift at which the
+      exponential stretch of the lead-in meets `S` at `z = 1 / 9`:
+      `L (v u) (H + δ / 9 + s₀) = δ * σ₉`. As
+      `y_x = H + δ * struweShape 1 1 0 (exp (1 / 9)) ≥ H + 2 * δ / 3` and
+      `H > ℓ`, `0 < s₀ < y_x - ℓ < s₁`. For `s ∈ Icc s₀ s₁`:
+      1. On `Iic (H + δ / 9)`, `L (v u) (· + s) - Σ` is monotone. Below
+         `H - 2 * δ / 9`, `Σ` is the cylinder and `L` is nondecreasing.
+         On `Icc (H - 2 * δ / 9) (H + δ / 9)`, `y + s ≥ y_h`, so `L` has
+         log-slope `1 / (2 * δ)` and is at least
+         `δ * σ₉ * exp (-1 / 6) ≥ 4 * δ / 5`. So its slope is at least
+         `2 / 5`, against `Σ' ≤ 1 / 18`.
+      2. On `Ici (H + δ / 9)`, `L (v u) (· + s) ≥ S`, so
+         `L (v u) (· + s) - Σ ≥ β * χ_f z ≥ 0`, which is `β` up to
+         `z_f`. On the Struwe piece of `S`, where
+         `y + s ≥ y_h`, at a point with `L = S = x * δ` the difference
+         has slope `x / 2 - √(log x) > 0`, as `x ^ 2 / 4 > log x`; so
+         `L ≥ S` passes from `H + δ / 9`, where it holds as `s ≥ s₀`,
+         to the whole piece. Where `L ≥ S = x * δ` there, the slope of
+         `L - S` is at least `x / 2 - √(log x) ≥ 1 / 9` (its least
+         value on `Ici 1`, near `x = 1.53`), so `L - S ≥ δ / 45`
+         from `z_f` on, more than `w ≤ δ / 100`. Beyond the piece,
+         `L y ≥ S y + δ / 100` (piece 3
+         of the profile) and `L (y + s) ≥ L y`.
+      So `|L (v u) (· + s) - Σ| < w` holds on one interval at most,
+      within `z ≤ z_f`, with `L - Σ` increasing across it, whatever
+      the lowering: up to `z_f` the lowering subtracts the same `β`
+      from `Σ` and cannot make two crossings out of one, and beyond
+      `z_f` the fade only raises `Σ` back towards `S`, still more
+      than `w` below `L`. The crossing lies on the turn or the
+      cylinder of `Σ` once `β ≥ w`, and on the cylinder once
+      `x₁ * λ_c + w ≤ 4 * δ / 5`. Before `s₀`, for `s ∈ Ico 0 s₀` and
+      `β ≤ δ / 160`, the crossings lie at
+      `z ≥ 1 / 9 - 3 * (β + w) / δ ≥ 1 / 17`: by 1 at the shift `s₀`,
+      `S - L (v u) (· + s₀)` vanishes at `z = 1 / 9` and grows at a
+      rate at least `1 / 3` to its left. There `A'` is at least
+      `1 / 35`, a weighted average of `1 / 18` and
+      `√(log σ) ≥ z / (2 * σ)`, so the dilation alone gives
+      `u * h_𝓢 ≥ (y * Σ' - Σ) / (2 * Σ) ≥ 1 / (100 * δ)`, as
+      `y ≥ ℓ ≥ 1` and `Σ ≤ 4 * δ / 3 + w`.
+    - *The lowering that places the crossing.* This gives the
+      lowering `φ` of *The schedules* up to `u₄`. While `θ = 0` and
+      `ϖ = 0`, `Σ = S - β * χ_f z` with `S = bendLeaf δ ℓ d` and
+      `β = x₁ * (δ₀ - λ_c)`, which is `S - β` up to `z_f`, where the
+      crossing lies (*One crossing from `s₀` on*), so choosing the lowering is the same as
+      choosing where the single crossing sits.
+      - *The crossing of `S` with the shifted lead-in.* For
+        `s ∈ Icc 0 (s₀ + δ / 100)`, `L (v u) (· + s)` and `S` cross once,
+        at a point `Y_S s ≥ H - δ / 9`, with `L' > S'` there: for
+        `s ≥ s₀` by *One crossing from `s₀` on* at `β = 0`, as
+        `|Y_S'| ≤ 6 / 5` on the turn moves the crossing by at most
+        `3 * δ / 250` past `z = 1 / 9`; for `s < s₀`,
+        `L (v u) (· + s) ≤ L (v u) (· + s₀) < S` on `Iio (H + δ / 9)`
+        by its step 1, and its step 2 holds as it stands on
+        `Ici (H + δ / 9)`. The crossing lies on the exponential
+        stretch, so `Y_S` does not depend on `v`: it is the inverse of
+        `y ↦ y_x - y + 2 * δ * log (S y / (exp (1 / 9) * δ))`, which is
+        decreasing on the turn and the Struwe piece, where
+        `S' / S < 1 / (2 * δ)` (`A' ≤ 1 / 18` and `x ^ 2 / 4 > log x`),
+        and smooth by `ContDiffAt.invFunOn_of_injOn`, as `ϖ₀` is, with
+        `Y_S' = -L' / (L' - S')`. Write `X_S = Y_S + id`, the crossing
+        read on the lead-in; `X_S' = -S' / (L' - S') ≤ 0`.
+      - *The law.* With a smooth nondecreasing `m` equal to `id` on
+        `Iic (s₀ + δ / 200)` and to `s₀ + δ / 100` on
+        `Ici (s₀ + δ / 100)`, and an explicit `η ≥ 0` that vanishes up
+        to `t_c` with all its derivatives, put
+        `X u = X_S (m (s u)) - η u`, `Y u = X u - s u` and
+        `x₁ * λ_c u = (x₁ * δ₀ - S (Y u) + L (v u) (X u)) * exp (-φ₃ u)`,
+        with an explicit `φ₃ ≥ 0` that is `0` until `X ≤ 1 / 8`. So
+        `φ = 0` up to `t_c`, which keeps *The end at `u_m`* and the
+        crossings before `t_c` as they are. `β ≥ 0` needs
+        `L (v u) (X) ≤ S (Y)`: it holds while `m (s) = s`, as `L - S`
+        increases across the crossing; for `s` up to `s₀ + δ / 100` it
+        needs `η ≥ X_S (m s) - X_S s`, at most `δ / 1200` (`|X_S'| ≤ 1 / 6`
+        on the turn); and beyond, `L (v u) (X) ≤ κ₀ * δ ≤ S`, which
+        holds once `η ≥ δ / 25`. While `φ₃ = 0`,
+        `Σ (Y) = L (v u) (X)` as long as `θ = 0` or `Y ≤ ℓ` (there `S`
+        and `Σ` are both cylinders, whatever `θ`), and `Y` is the only
+        crossing, by *One crossing from `s₀` on* up to `s = s₁` and by
+        *The lead-in above `Σ` from `ℓ` on* after. Where `X ≤ 1 / 8`,
+        `L (v u) (X)` is the value `L (v u) 0` of the lead-in near the
+        axis, and `φ₃` lowers the cylinder below it; once
+        `(1 - exp (-φ₃)) * L (v u) 0 ≥ w`, `J = √λ * Σ` on `Icc 0 ℓ`.
+      - *The speeds at the crossing.* Write `c = -u * X'`, the speed of
+        the crossing along the lead-in, and take `p_y`, `h_P` and
+        `L' = L * p_y` at `(v u, X)`, `Σ'` at `Y`, with `φ₃ = 0`.
+        Differentiating `Σ (Y) = L (v u) (X)` in `u` gives
+        `u * ∂(x₁ * λ_c)/∂u = -L * h_P - c * L' + Σ' * (c + u * s')`, and
+        then, at `y = Y` and up to `u_e`, with the derivatives of
+        *The leaves move inwards*,
+        `u * h_𝓛 = h_P - 1 / 2 + (Y / 2 - u * s') * p_y` and
+        `u * h_𝓢 = h_P - 1 / 2 + c * p_y - (c + u * s' - Y / 2) * Σ' / L`,
+        so that
+        `u * h_𝓢 - u * h_𝓛 = (c + u * s' - Y / 2) * (L' - Σ') / L`.
+        The identity holds for any lowering, with `c` the speed of the
+        crossing it produces. Before `t_c`, where `c` is small, it gives
+        back the dilation term `Y * Σ' / (2 * L)` that carries `𝓢` there.
+      - *Comparable speeds.* `0 ≤ (L' - Σ') / L ≤ p_y`, and
+        `u * h_𝓛 ≥ (h_P + X * p_y) / 14` by (E1). So `c ≥ X / 2` gives
+        `h_𝓛 ≤ h_𝓢 ≤ (1 + 14 * (c + u * s') / X) * h_𝓛`, that is
+        `r ≤ 1 + 112 * (c + 1 / 60)` where `p_y ≠ 0`, as `X ≥ 1 / 8`
+        there; where `p_y = 0` the crossing is on the cylinder, `Σ' = 0`
+        and `r = 1`. And `h_𝓢 > 0`: `h_P - 1 / 2 ≥ -5 * X * p_y / 14`,
+        as `k_M ≥ (h_P + X * p_y) / 7` and `h_P ≥ 0`; on the turn, where
+        `L ≥ 4 * δ / 5` (step 1 of *One crossing from `s₀` on*) and so
+        `Σ' / L ≤ 5 * p_y / 36`, this gives
+        `u * h_𝓢 ≥ (31 * c / 36 - 5 * X / 14 - u * s' / 7) * p_y > 0` for
+        `c ≥ X / 2`, as `X ≥ 1` there; on the cylinder
+        `u * h_𝓢 = h_P - 1 / 2 + c * p_y`, positive for the same `c`, and
+        `1 / 2` near the axis, where `h_P = 1`.
+      - *The speed to choose.* `c = u * η' - u * s' * X_S' (m s) * m' s`,
+        and the second term is at most `7 * u * s'`: `0 ≤ m' ≤ 1`, and
+        on the Struwe piece `-X_S' = √(log x) / (x / 2 - √(log x))` at
+        `S = x * δ`, which is at most `7`. With
+        `u * η' = c₁ * F' ((u - u_t) / Δ₂)`, `u_t` the label of `t_c` and
+        `c₁ ≥ ℓ` an absolute constant times a power of `1 / γ`, `c` is
+        that too, and `c ≥ X / 2` once `F' = 1`. On the switch-on
+        `Icc u_t (u_t + Δ₂)` with `Δ₂ = δ * u_m / (100 * (c₁ + 1))` the
+        crossing moves by at most `δ / 50` along the lead-in, and so
+        stays where the dilation carries `𝓢`, as before `t_c`. After
+        it, `η ≥ δ / 25` by the time `s = s₀ + δ / 200`, as `u * s' ≤ 1 / 60`.
+        To bring `X` from `y_x + δ / 4` to `1 / 8` before `t = 1`,
+        the speed must rise after the shift to a `c₂` of order
+        `u_m * ℓ / Δ`, so `r` is a power of `1 / γ` under the
+        hypothesis `γ ^ N * u_m ≤ Δ` of *The hypotheses*. *The schedules*
+        fix `c₁ = ℓ`, `c₂`, the shift and the start of `θ`;
+        *The end of the lowering* fixes `φ₃` and the rest of `φ` and `θ`.
+      - *The order the lowering asks of the other schedules.* Below
+        `y_h - δ` the lead-in is hyperbolic: its log-slope is `1 / g`
+        with `g = y_h - y + (2 - κ) * δ`, so `L * g = c_g * δ ^ 2` with
+        `c_g = (3 - κ) * exp (-17 / 9 - I₁) ∈ Icc (1 / 6) (1 / 3)`, where
+        `I₁ ∈ Icc (1 / 3) (1 / 2)` is the integral of `1 / g` over
+        `Icc (y_h - δ) y_h`, and
+        `L' = L ^ 2 / (c_g * δ ^ 2)`. With the crossing on the cylinder
+        and `φ₃ = 0`, the lowering moves the cylinder in by
+        `u * ∂(x₁ * λ_c)/∂u = -L * h_P - c * L'`, while the dilation moves
+        the lower turn of `Σ`, below the radius
+        `x₁ * λ_c + δ* * (exp (1 / 100) - κ₀)`, out by at most half that
+        radius. As `h_P - 1 / 2 ≥ -5 * X * p_y / 14`, the lowering
+        covers it where `(c - 5 * X / 14) * L' ≥ δ* / 80`. With `θ = 0`
+        and `c - 5 * X / 14 ≥ X / 7`, on the hyperbolic stretch, where
+        `X ≥ 7 / 10`, this holds while `L ^ 2 ≥ c_g * δ ^ 3 / 8`, that is
+        while `g ≤ √(8 * c_g * δ)`, a distance of order `√δ` below the
+        exponential stretch.
+        So:
+        1. The shift must end, and `Y ≤ ℓ` hold, before `g` reaches
+           `√(8 * c_g * δ)` at `X`, so that `θ` may start (`Σ ≤ S` fails
+           once `θ > 0`, and only *The lead-in above `Σ` from `ℓ` on*
+           keeps the crossing single then). With `u * s' ≤ 1 / 60` the
+           shift from `s₀` to `s₁` takes a `log u`-length of at least
+           `60 * (s₁ - s₀)`, and on it `c ≥ X / 2 ≥ 1 / 3`, so `X` falls by at
+           least `20 * (s₁ - s₀)`, of order `d * K * δ`. So the shift
+           runs at a speed of the order of the largest, over labels of
+           length `Δ₁ = 250 * s₁ * u_m` (which gives `u * s' ≤ 1 / 120`,
+           and a fall of `X` of at most `850 * ℓ * d * K * δ`), with
+           `c₁` an absolute constant times `ℓ`, and the join needs
+           `ℓ ^ 2 * d ^ 2 * K ^ 2 * δ₀` below an absolute constant of
+           order `10 ^ (-6)`, which the hypothesis on `K ^ 2 * δ₀` of
+           *The hypotheses* gives.
+        2. From there on `θ` keeps `δ* ≤ 80 * (c - 5 * X / 14) * L'`.
+           Taking `δ*` proportional to `L ^ 2 / δ ^ 2`, its log-rate is
+           `u * θ' = 2 * c * p_y ≤ 2 * c / g`, and the bound
+           `u * θ' * K * δ* ≤ 1 / 110` of the shrinking holds, as
+           `g ≥ √(8 * c_g * δ)` there, by the same hypothesis on
+           `K ^ 2 * δ₀`, as `c ≤ c₂`. On the hyperbolic stretch
+           `L ≥ 3 * c_g * δ ^ 2`, so `θ` stays below `φ`, as
+           `δ* ≥ x₁ * λ_c / κ₀` asks. Below `3 / 5`, `h_P = 1`, and the
+           lowering covers the push once `δ* ≤ 40 * x₁ * λ_c`, so there
+           `θ` follows `φ` up to a constant. On `Icc (3 / 5) (7 / 10)`,
+           where the label term enters `p_y`, `h_P = 1 - F' (10 * X - 6)`
+           may fall to `0`, but `p_y ≥ ω = 1 / g ≥ 2 / 3`, as
+           `g ≤ y_h - 3 / 5 + 2 * δ ≤ 3 / 2` there. So with `c ≥ 1` on
+           that stretch, `h_P - 1 / 2 + c * p_y ≥ 1 / 6`, and the lowering
+           moves the cylinder in at the log-rate
+           `L * (h_P + c * p_y) ≥ L / 2 + L / 6`, against a push of at
+           most `(L + δ* * (exp (1 / 100) - κ₀)) / 2 ≤ L / 2 + δ* / 84`,
+           as `exp (1 / 100) - κ₀ ≤ 1 / 42`. It covers it once
+           `δ* ≤ 14 * x₁ * λ_c`, which leaves room over
+           `δ* ≥ x₁ * λ_c / κ₀`, so `θ` follows `φ` there too. For a
+           larger `c` the same count covers it once
+           `δ* ≤ 84 * (2 * c / 3 - 1 / 2) * x₁ * λ_c`. The
+           schedules must keep `c ≥ 1` from `X = 7 / 10` down to
+           `X = 3 / 5`; `c₂ ≥ 39 * ℓ` (*The schedules*, 2) allows it.
+        3. After the shift, `c` may rise from `c₁` to the `c₂` of order
+           `u_m * ℓ / Δ` that brings `X` to `1 / 8`; then the lowering
+           ends as *The end of the lowering* below says.
+      - *The end of the lowering.* Let `u₄` be the first label with
+        `X ≤ 1 / 8`, and let `η` stop before `X` reaches `1 / 16`.
+        For `X ≤ 1 / 8` the lead-in is its cylinder,
+        `L (v u) (X) = exp (-v u) * r₀ = (u_c / u) * r₀`, and `Y < ℓ`, so
+        `S (Y) = x₁ * δ₀` and the law reads
+        `x₁ * λ_c = (u_c / u) * r₀ * exp (-φ₃)`, that is
+        `φ = φ_f + φ₃` with `φ_f u = log (x₁ * δ₀ * u / (u_c * r₀))` and
+        `u * φ_f' = 1`: explicit in `u`. As `δ = x₁ * δ₀ / κ₀`, the
+        width is `w = x₁ * λ_c / (100 * κ₀)`, so the cylinder of `Σ`
+        lies `w` below that of the lead-in as soon as
+        `φ - φ_f ≥ log (1 + 1 / (100 * κ₀))`, which `1 / 50` exceeds.
+        From then on `J = √λ * Σ` on `Icc 0 ℓ` (and beyond `ℓ` by
+        *The lead-in above `Σ` from `ℓ` on*), and the lowering is
+        free of the crossing. It has room: `r₀ ≥ δ ^ 2 / 6` and
+        `δ₀' ≤ u_c * δ₀ ^ 2 / 20` give
+        `μ - φ_f u ≥ log (20 * x₁ / (6 * κ₀ ^ 2 * u)) ≥ 6 / 5` for
+        `u ≤ 1`, so `μ - φ₂ ≥ φ_f + 1 / 50` with room, as
+        `φ₂ ≤ 1 / 20`. In three windows of length `Δ / 16`, which
+        need `u₄ ≤ u_m + 13 * Δ / 16`:
+        1. `φ₃ = F' ((u - u₄) * 16 / Δ) / 50`. Where the two are within
+           `w`, the lead-in is at most `1.02` times its cylinder, so
+           `y + s ≤ 3 / 5`, `h_P = 1` and `p_y ≤ 5` there; so
+           `u * h_𝓛 = 1 / 2 + (y / 2 - u * s') * p_y ∈ Icc (1 / 2) 2`,
+           and the cylinder of `Σ` has `u * h_𝓢 = 1 / 2 + u * φ₃'`, with
+           `u * φ₃' ≤ 2 * 16 * u / (50 * Δ) ≤ 2 * u_m / (3 * Δ)`. So the
+           ratio of the two speeds is at most
+           `4 + 4 * u_m / (3 * Δ)`, a power of `1 / γ` by
+           `γ ^ N * u_m ≤ Δ`.
+        2. `φ = (1 - G₂) * (φ_f + 1 / 50) + G₂ * φ_T` with
+           `G₂ = F' ((u - u₄) * 16 / Δ - 1)` and the target
+           `φ_T u = μ - (1 / u_m) * ∫ z in u..u_s, (1 - F' (x z / a + κ))`,
+           which is `μ - φ₂` at `u_e`, `μ` on `Ici u_s`, and has
+           `u * φ_T' = u / u_m ≥ 1` on `Iic u_e`. The target must keep
+           rising: a lowering that stops before `u_e`, while the dilation
+           still runs, would move the cylinder of `Σ`, and so `J`,
+           outwards. On `Icc (u₄ + Δ / 16) u_e`,
+           `φ_T - φ_f - 1 / 50 ≥ 6 / 5 - 1 / 20 - Δ / u_m - 1 / 50 > 0`. So
+           `φ` keeps `φ - φ_f ≥ 1 / 50`, `u * φ' ≥ 1` (both `φ_f` and
+           `φ_T` have `u * φ' ≥ 1`, and `G₂' ≥ 0`), and
+           `u * φ' ≤ 2 + 33 * μ * u_m / Δ`.
+        3. `θ` catches up: `θ = φ - k * (1 - G₃)` from `u₄` on, with
+           `k = φ u₄ - θ u₄ ∈ Icc 0 (log (40 * κ₀))` (step 2 above) and
+           `G₃ = F' ((u - u₄) * 16 / Δ - 2)`. So `0 ≤ φ - θ ≤ k`, which
+           keeps the covering `δ* ≤ 40 * x₁ * λ_c` near the axis, and
+           `u * θ' ≤ 2 + 33 * μ * u_m / Δ + 33 * k * u_m / Δ`; as
+           `K * δ* ≤ K * δ` and `10 ^ 4 * K * δ₀ * (1 + μ) ≤ Δ`, the
+           shrinking bound `u * θ' * K * δ* ≤ 1 / 110` holds, as
+           `μ ≥ 1`.
+        From `u₄ + 3 * Δ / 16 = u_e` on, `φ = θ = φ_T`, which is
+        `μ - φ₂` at `u_e`, and on `Icc u_e u_s` both grow by `φ₂` at
+        the rate `(1 - F' (x / a + κ)) / u_m` of *The schedules*, which
+        covers the dilation there; `φ - φ_f ≥ 6 / 5 - 1 / 20` keeps
+        `J = √λ * Σ` up to the label `1`. The bound
+        `u₄ = u_m + 13 * Δ / 16` of *The schedules* asks the crossing
+        to run from about `ℓ` to `1 / 8` after the shift, which is over
+        by `u_m + 5 * Δ / 8 + Δ / 100`: so `c₂ ≤ 8 * ℓ * u_m / Δ`
+        (*The schedules*, 2), within the room of *The hypotheses*.
     - *The leaves move inwards.* `J = smoothedMin W 𝓛 𝓢` with
-      `W = √λ * w`, `𝓛 = √λ * L (v u) (y + s)` and `𝓢 = √λ * Σ y`, by
+      `W = √λ * w`, `𝓛 = √λ * L (v u) (y + s * χ y)` and `𝓢 = √λ * Σ y`, by
       `smoothedMax_eq_mul_smoothedMax_one`. By
       `hasDerivAt_smoothedMin_weighted`, `∂J/∂u` is a weighted average
       of `∂𝓛/∂u` and `∂𝓢/∂u`, with the weight of each zero where it
@@ -6591,17 +7186,26 @@ containing `ι '' closedBall 0 1`:
       So it is enough that `𝓛` and `𝓢` move inwards wherever they are
       within `W` of the minimum, and that the width term does not move
       `J` outwards where it is not zero.
-      - `𝓛` moves inwards everywhere. With `y' = y + s` and `p_y` the
-        log-slope of `L` at `y'`, `u * (-∂(log 𝓛)/∂u)` is
-        `k_M - (s / 2 + u * s') * p_y` up to `u_e`, where
+      - `𝓛` moves inwards everywhere. With `y' = y + s * χ y` and `p_y`
+        the log-slope of `L` at `y'`, `u * (-∂(log 𝓛)/∂u)` is
+        `k_M - (s * χ / 2 + u * s' * χ - s * χ' * y / 2) * p_y` up to
+        `u_e`, up to a term of order `s ^ 2 * χ'`, and `s * χ' ≥ 0` only
+        helps; here
         `k_M = h_P + (y' * p_y - 1) / 2`
         is the `k` of *Where each clause comes from* in the item of `M`.
         There `k_M ≥ y' * p_y / 7`, and `p_y = 0` for `y' ≤ 1 / 8`. So
         `s / 2 + u * s' < 1 / 56` is enough, and it holds:
-        `s' ≤ 16 * s₁ / Δ ≤ 1 / 120` and `s ≤ s₁ ≤ 3 * d * K * δ`, as
+        `u * s' ≤ 1 / 120` (*The schedules*, 1) and
+        `s ≤ s₁ ≤ 3 * d * K * δ`, as
         `y_x ≤ ℓ + 2 * d * K * δ`. Past `u_e`, where `J = √λ * Σ`, `𝓛`
         is not used.
-      - `𝓢` moves inwards everywhere from `t = 5 / 8` on. Write
+      - `𝓢` moves inwards wherever it is within `W` of the minimum
+        from `u₂` on, when the shift is over. Then the two leaves are
+        within `W` of each other only on `Ico 0 ℓ`, where `Σ` is its
+        cylinder (*The lead-in above `Σ` from `ℓ` on*), and the
+        crossing is on the lead-in's lower stretch, with
+        `x₁ * λ_c = L (v u) (X)` up to `u₄` and `c ≥ 1` (*The
+        schedules*, 2 and 3). Write
         `ρ = Σ y`. Its `u`-derivative over `√λ` is the sum of the
         dilation `(λ' / λ) * (ρ - y * ρ') / 2`, with
         `λ' / λ = (1 - F' (x / a + κ)) / u`, the lowering
@@ -6617,9 +7221,33 @@ containing `ι '' closedBall 0 1`:
         where `ρ' < ρ / y`, that is on the cylinder and on the turn
         below the radius `x₁ * λ_c + δ* * (exp (1 / 100) - κ₀)` (beyond,
         the Struwe slope `√(log (r / δ*))` exceeds `r / y`, as
-        `y ≥ 9 / 10`). There `ρ ≤ 21 * x₁ * λ_c / 20`, as
-        `φ - θ ≤ 1 / 160`, so `φ' ≥ 1 / u_m > 21 / (40 * u)` makes the
-        sum negative. The shrinking moves `ρ` outwards by at most
+        `y ≥ 9 / 10`). There the dilation moves `ρ` out by at most
+        `(x₁ * λ_c + δ* / 42) / (2 * u)`, as `exp (1 / 100) - κ₀ ≤ 1 / 42`,
+        and the lowering moves it in by `x₁ * λ_c * φ'`. With
+        `ρ_* = δ* / (x₁ * λ_c)`, the sum is negative where
+        `ρ_* < 84 * (u * φ' - 1 / 2)`, with a margin of
+        `x₁ * λ_c * (u * φ' - 1 / 2 - ρ_* / 84) / u` for the shrinking.
+        Up to `u₄`, `u * φ' = h_P + c * p_y`, and with the values of
+        `ρ_*` of *The schedules*, 4, this holds on each stretch of the
+        lead-in that the crossing passes:
+        1. Before `u₃`, `θ = 0`, so `ρ_* = δ / L`, and
+           `h_P - 1 / 2 + c * p_y ≥ (c - 5 * X / 14) * p_y ≥ X / (7 * g)`
+           (`c ≥ X / 2`, `p_y ≥ 1 / g`). Where `g ≤ 3 * δ`,
+           `L ≥ L (y_h - δ) ≥ δ / 18`, so `ρ_* ≤ 18` against at least
+           `X / (21 * δ)`. On the hyperbolic stretch
+           `ρ_* = g / (c_g * δ)`, so it holds while
+           `g ^ 2 < 12 * c_g * δ * X`, and
+           `g ≤ √(2 * c_g * δ) + √δ / 9 ≤ 1.7 * √(c_g * δ)` there.
+        2. On the hyperbolic stretch from `u₃` on,
+           `ρ_* ≤ 3 / g < 12 * X / g`, as `X ≥ 7 / 10`.
+        3. On `Icc (3 / 5) (7 / 10)`, `ρ_* ≤ 30` and
+           `h_P - 1 / 2 + c * p_y ≥ 2 * c / 3 - 1 / 2 ≥ 25`, as
+           `p_y ≥ 2 / 3` and `c ≥ c₂ ≥ 39` (step 2 of *The order the
+           lowering asks of the other schedules*).
+        4. Below `3 / 5`, `h_P = 1` and `ρ_* ≤ 30 < 42`.
+        From `u₄` on, `u * φ' ≥ 1` and `ρ_* ≤ 40` (*The end of the
+        lowering*), so `ρ_* < 42` suffices. The shrinking moves `ρ`
+        outwards by at most
         `δ* * θ' * ((z + G 1) * ρ' + 3 * K / 20)`, with
         `z = (y - H) / δ* ≤ 2 * d * K` before the line and
         `G 1 ≤ d * K`; the last term is that of the width `K * δ* / 10`
@@ -6628,38 +7256,93 @@ containing `ι '' closedBall 0 1`:
         Where `ρ ≤ y * ρ' / 2` the dilation lowers `ρ` by at least
         `ρ' / (5 * u)`, and by at least `1 / (2 * u)` on the join with the
         line, where `ρ' ≥ 2`. Where `y * ρ' / 2 < ρ ≤ y * ρ'` the slope
-        is a small multiple of `δ*`, so again `ρ ≤ 21 * x₁ * λ_c / 20`,
-        and the lowering `x₁ * λ_c * φ'` covers the shrinking. Both need
-        only `θ' * K * δ₀` small, and
-        `θ' ≤ 1 / u_m + 32 * μ / Δ ≤ 1 / (110 * K * δ₀)`. The factor
+        is a small multiple of `δ*`, so again `ρ - x₁ * λ_c` is at most
+        a small multiple of `δ*`, and the margin of the lowering above
+        covers the shrinking. Both need only
+        `u * θ' * K * δ* ≤ 1 / 110`, and it holds. Up to `u₄`,
+        `u * θ' ≤ 2 * (h_P + c * p_y)`, `c ≤ c₂ + 1 / 9`, and
+        `δ* = ρ_* * L`. Before `u₃ + Δ₇`, `δ* ≤ δ` and `p_y ≤ 1 / g`
+        with `g ≥ √(c_g * δ)` wherever `θ' ≠ 0`, which gives at most
+        `5 * c₂ * K * √δ`. On the hyperbolic stretch after,
+        `δ* ≤ 3 * c_g * δ ^ 2 / g ^ 2` and `g ≥ √(2 * c_g * δ)`, which
+        gives at most `6 * c₂ * K * √δ`. Below `7 / 10`,
+        `δ* ≤ 30 * L ≤ 90 * δ ^ 2` and
+        `p_y ≤ 5 + 20 * v` with `v * δ ≤ 1` (the label term), which
+        gives at most `4000 * c₂ * K * δ`. And `c₂ * K * √δ ≤ 10 ^ (-4)`
+        by `c₂ ≤ 8 * ℓ / γ ^ N` and the hypothesis on `K ^ 2 * δ₀`. From
+        `u₄` on it is step 3 of *The end of the lowering*. The factor
         `q ϖ ∈ Icc (√(7 / 8)) 1` of the inner family past `u_e` changes
-        these constants by at most `√(8 / 7)`. The line moves by
-        `d * β'` up to `u_e`, with
-        `|β'| ≤ x₁ * δ₀* * θ'`, far less than the dilation's `ℓ / (2 * u * d)`
-        there, and past `u_e` as the line of `bendFamily δ₀*` does; the
+        these constants by at most `√(8 / 7)`. Up to `u_e` the
+        line is that of `bendLeaf δ* ℓ d`, past the fade, and does not
+        depend on `δ*`, so only the dilation moves it; past `u_e` it
+        moves as the line of `bendFamily δ₀*` does. On the fade the
+        shrinking also moves `χ_f z`, as
+        `z = (y - ℓ) / δ* - d * K + struweShape 1 1 0 K` grows with `θ`:
+        this pushes `Σ` outwards by at most
+        `β * |χ_f'| * θ' * (y - ℓ) / δ* ≤ θ' * (y - ℓ) / 100`
+        (`β ≤ κ₀ * δ*` and `Z_f ≥ 100 * k₁`, *`Σ` on its own*), where
+        `y - ℓ ≤ 2 * d * K * δ*`, so by the shrinking bound at most
+        `d / (5500 * u)`, far less than the dilation's inward push
+        there, where `Σ' ≥ S' ≥ 1 / 19`, `y ≥ ℓ` and `Σ ≤ 2 * σ_f * δ*`; the
         join of #12495 and the standard part move by the
         dilation and by the motion of `S` alone, inwards as `e > 1` there
         (the item of #12495).
-      - For `t ≤ 5 / 8`, `𝓢` is not within `W` of the minimum where it
-        might move outwards. There `s = 0` and `θ = 0`, so `J` is the
-        smoothed minimum of the profile's own two leaves, `Σ` lowered by
-        `β ≤ x₁ * δ₀ * Δ / (8 * u_m) ≤ δ / 640`, with `β = 0` up to
-        `t = 1 / 2`, and `w = δ / 100`. The points where `𝓢`
-        could move outwards have `Σ ≤ exp (1 / 100) * δ`, so they lie
-        before the crossing of piece 3 of the profile, where `S` has
-        radius about `exp (1 / 9) * δ`; there `log L - log S` has
-        increased at the rate of at least `0.07 / δ` over a length at
-        least `3 * δ / 10`, so `L ≤ exp (-1 / 50) * S`, and `L` stays
-        below `Σ - W`. The two leaves cross only on piece 3, where both
-        move inwards: `M` there has `k ≥ y * p_y / 7 ≥ 9 / (560 * δ)`.
-      - The width term. Up to `t = 3 / 4`, `w = δ / 100` and
-        `W' = w * (√λ)' > 0`, which lowers `J`. From `t = 3 / 4` on the
-        two leaves are within `W` of each other only on the cylinder of
-        `Σ` (piece 3 below), where `𝓢 = √λ * x₁ * λ_c` and
-        `W = c * 𝓢` with `c = w / (x₁ * λ_c) = exp (φ - ψ) / (100 * κ₀)`,
-        which is at most `1 / 98` and nondecreasing in `u`, as
-        `(φ - ψ)' = (F' (8 * t - 4) - F' (8 * t - 6)) / u_m ≥ 0`.
-        There `J = Φ c 𝓛 𝓢` with
+      - Up to `u_t`, `𝓢` is not within `W` of the minimum where it
+        might move outwards. There `φ = θ = 0`, so `Σ = S`,
+        `w = δ / 100` and `s ∈ Ico 0 s₀`. The points where `𝓢` could
+        move outwards are those where `ρ' < ρ / y`, on the cylinder and
+        the lower turn, where `A' < 2 * δ`. By *One crossing from `s₀`
+        on*, the two leaves are within `w` only at `z ≥ 1 / 17`, and
+        `L (v u) (· + s) - S` increases across that interval; to its
+        left `L` is the minimum by more than `w`, and to its right, and
+        on it, `A' ≥ 1 / 35`, so the dilation alone moves `𝓢` inwards
+        (*One crossing from `s₀` on*), and beyond the turn it does as
+        for `S`.
+      - On `Icc u_t u₂`, `θ = 0` and `Σ = S - β * χ_f z`, so
+        `∂Σ/∂u = x₁ * λ_c' * χ_f z`, which is `x₁ * λ_c'` up to
+        `z_f`, where the leaves can be within `W` (*One crossing from
+        `s₀` on*); beyond, `Σ` is the minimum, `Σ' ≥ S'` as `χ_f' ≤ 0`, and `Σ ≤ S`,
+        so the dilation moves `𝓢` in there at least as it moves `S`,
+        by more than the step below asks on the turn, while the lowering,
+        times `χ_f ≤ 1`, moves it in by at least `χ_f` times what it
+        does up to `z_f`, or out by at most that. Up to `z_f`, by
+        *The speeds at the crossing*
+        `u * x₁ * λ_c' = -L * h_P - c * (L' - Σ' (Y)) + Σ' (Y) * u * s'`,
+        with `L' ≥ Σ' (Y)` and `Σ' (Y) ≤ 1 / 16` near the turn (`A' ≤ 1 / 18`
+        on `Iic (1 / 9)`, and the crossing lies at `z ≤ 1 / 9 + 3 / 250`).
+        On the switch-on `Icc u_t (u_t + Δ₂)`, the crossing stays at
+        `z ≥ 1 / 17` up to `O (w / δ)` (it moves by at most `δ / 50`),
+        so the points within `W` of the minimum are those of the step
+        above, where the dilation moves `ρ` in by at least
+        `(9 / 350 - 2 * δ) / (2 * u)`, against at most
+        `u * s' / (16 * u) ≤ 1 / (1024 * u)` from the lowering. After
+        it, `c ≥ ℓ`. While the crossing is on the turn, `L ≥ 4 * δ / 5`
+        and `L' ≥ 2 / 5` there (step 1 of *One crossing from `s₀` on*),
+        so the lowering moves `Σ` in by at least
+        `(ℓ / 3 - 1 / 1024) / u`, far more than the push of the
+        dilation on the lower turn, at most `(x₁ * λ_c + δ / 42) / (2 * u)`.
+        Once it is on the cylinder, `Σ' (Y) = 0` and the lowering moves
+        `Σ` in by `(L * h_P + c * L') / u` with `L = x₁ * λ_c`: on the
+        exponential stretch and on `Icc (y_h - δ) y_h`, `L ≥ δ / 18`
+        and `L' ≥ L / (3 * δ)`, so this exceeds the push; on the
+        hyperbolic stretch, which the crossing enters by at most
+        `850 * ℓ * d * K * δ` before `u₂`, it is item 1 of the previous
+        step.
+      - The width term. Up to `u_t`, `w = δ / 100` and
+        `W' = w * (√λ)' > 0`, which lowers `J`. From `u_t` on,
+        `W = c_w * √λ * x₁ * λ_c` with the constant
+        `c_w = 1 / (100 * κ₀) ≤ 1 / 98` (*The schedules*, 5).
+        On `Icc u_t u₂`, `W' / W = 1 / (2 * u) - φ'`, so the width term
+        moves `J` outwards by at most
+        `3 * c_w * √λ * x₁ * λ_c * φ' / 2 ≤ 0.016 * √λ * (L * h_P + c * L') / u`.
+        Both leaves move inwards faster than that wherever the weight is
+        not zero: `𝓢` by the lowering less the push above, and `𝓛` by
+        at least `√λ * (L * h_P + X * L') / (14 * u)` (`u * h_𝓛 ≥ (h_P + X * p_y) / 14`,
+        up to `O (w / δ)` across the strip), as `c ≤ ℓ + 1 / 9 ≤ 4 * X`
+        there. From `u₂` on, the two leaves are within `W` of each
+        other only on the cylinder of `Σ` (*The lead-in above `Σ` from
+        `ℓ` on*), where `𝓢 = √λ * x₁ * λ_c` and so `W = c_w * 𝓢`.
+        There `J = Φ c_w 𝓛 𝓢` with
         `Φ c a b = smoothedMin (c * b) a b`. The smoothed minimum is
         jointly concave in its width and its two arguments, on positive
         widths (`smoothedAbs_eq_mul_smoothedAbs_one` makes
@@ -6668,8 +7351,7 @@ containing `ι '' closedBall 0 1`:
         homogeneous, and `Φ c 0 b = 0` for `c ≤ 1` (`smoothedMin_eq_min`).
         So `Φ c` is nondecreasing in `a`, and `b * ∂Φ/∂b = Φ - a * ∂Φ/∂a ≥ 0`
         by concavity against the point `(0, b)`: `J` moves inwards
-        wherever `𝓛` and `𝓢` both do, and the term `c' * ∂Φ/∂c`
-        is at most `0`, as `Φ` is nonincreasing in `c`.
+        wherever `𝓛` and `𝓢` both do, as `c_w` is constant.
       So `∂J/∂u < 0` at every `(u, R)` with `u ∈ Icc u_m 1`
       and `R ≥ 0`, the standard parts included, where `J` is the
       standard leaf of label `u`. In particular every leaf of the join,
@@ -6680,32 +7362,57 @@ containing `ι '' closedBall 0 1`:
          `J = √λ * smoothedMin w (exp (-v) * r₀) (x₁ * λ_c * exp (-α * ϖ))`,
          constant in `R`, which is what the level lemma's `T` needs. It
          covers `R ≤ √u / 9`.
-      2. The shifted lead-in, where `L (y + s) ≤ Σ y - w`: pieces 1 and
-         2 of the profile at `y + s`. The margin of `L` at `y + s` is
+      2. The shifted lead-in, where `L (y + s * χ y) ≤ Σ y - w`: pieces 1
+         and 2 of the profile at `y + s * χ y`. The margin of `L` there is
          read at `y` with the factor `(y + s) / y ≤ 1 + 9 * s₁` on the
          terms `ρ' / R` and `ρ * ρ' ^ 3 / R` of
          `isShapeLevelMarginAt_shapeGraphOverR_iff`, since
-         `IsShapeLevelMarginAt.shapeGraphOverR_comp_sub` covers shifts
-         to larger `R` only.
-      3. The crossings, where `|L (y + s) - Σ y| < w`, all before `u_e`.
-         They lie in `Iic (y_x + δ / 4)`: up to `t = 3 / 4`, where
-         `θ = 0` and `Σ` is `S` lowered by `β ≥ 0`, as
-         `L (y + s) ≥ L y ≥ S y + δ / 100 ≥ Σ y + w` beyond (piece 3 of
-         the profile); from `t = 3 / 4` on, where `Σ ≤ S` fails once
-         `θ > 0`, by *The lead-in above `Σ` from `ℓ` on*, as `s = s₁`
-         there. So the lead-in has radius at most
-         `4 * δ / 3 + w` and slope at most `7 / 10` there, and `Σ` has
-         slope at most `2 / γ`. Up to `t = 3 / 4`, `w = δ / 100`, as in
-         the profile, and both radii are at least `9 * δ / 10 ≥ 2 * w`:
-         the crossings lie on piece 3 of the profile and, during the
-         shift, over the turn and the Struwe piece of `Σ`, at radii at
-         least `x₁ * λ_c`. From `t = 3 / 4` on they lie in `Icc 0 ℓ`, on
-         the cylinder of `Σ`, at the radius `x₁ * λ_c ≤ x₁ * δ₀`, with
-         `w = c * x₁ * λ_c`, `c ∈ Icc (1 / 101) (1 / 98)`, so both radii
-         are at least `2 * w` there too; and there `Σ' = 0` and
-         `|L'| ≤ 7 / 10`, so the term `(L' - Σ') ^ 2 / w` of
-         `iteratedDeriv_two_smoothedMin_weighted` times the radius is at
-         most `50`, whatever `λ_c`.
+         `IsShapeLevelMarginAt.shapeGraphOverR_comp_sub` covers rigid
+         shifts to larger `R` only. The factor `χ` multiplies the
+         slope by `1 + s * χ' ≤ 1 + 2 / C_χ` and adds `s * χ'' * L'` to
+         the second derivative; where `χ'' ≠ 0`, `g ≥ C_χ * s₁ / 2` at
+         `y + s * χ y`, so `L ≤ 2 * δ ^ 2 / (3 * C_χ * s₁)` and
+         `p_y ≤ 2 / (C_χ * s₁)`, and `ρ * |s * χ'' * L'| ≤ C_F / C_χ ^ 5`,
+         as `s₁ ≥ δ`.
+      3. The crossings, where `|L (y + s) - Σ y| < w`, all before
+         `u₄ + Δ / 16`, after which `J = √λ * Σ` on `Icc 0 ℓ`
+         (*The end of the lowering*). They lie in `Iic (y_x + δ / 4)`:
+         up to `u₂`, where `θ = 0` and `Σ` is `S` lowered by `β ≥ 0`,
+         as `L (y + s) ≥ L y ≥ S y + δ / 100 ≥ Σ y + w` beyond (piece 3
+         of the profile); from `u₂` on, where `Σ ≤ S` fails once
+         `θ > 0`, in `Ico 0 ℓ` by *The lead-in above `Σ` from `ℓ` on*,
+         as `s = s₁` there. So the lead-in has radius at most
+         `4 * δ / 3 + w` there, and `Σ` has slope at most `2 / γ`.
+         Where the lead-in has radius at most `x₁ * δ₀ + δ / 30`, its
+         slope `L' = L * p_y` is at most `(κ₀ + 1 / 30) / 2 ≤ 13 / 25`:
+         on the exponential stretch `p_y = 1 / (2 * δ)`, below it
+         `p_y = 1 / g ≤ 1 / (2 * δ)`, and on `Icc (3 / 5) (7 / 10)`
+         `L ≤ 3 * δ ^ 2` and `p_y ≤ 5 + 20 * v` with `v * δ ≤ 1`.
+         Elsewhere it is at most `7 / 10`, as in the profile.
+         - Up to `u_t`, `w = δ / 100`, as in the profile, and both
+           radii are at least `9 * δ / 10 ≥ 2 * w`: the crossings lie on
+           piece 3 of the profile and, during the shift, at `z ≥ 1 / 17`
+           on the turn and the Struwe piece of `Σ`, which is `S`
+           (*One crossing from `s₀` on*). With slopes at most `7 / 10` and
+           radius at most `4 * δ / 3 + w`, the term below times the
+           radius is at most `70`.
+         - On `Icc u_t u₂`, `w = x₁ * λ_c / (100 * κ₀)` and both radii
+           are at least `x₁ * λ_c`, so at least `2 * w`. While the
+           crossing is on the turn, `L ≥ 4 * δ / 5` there and the turn
+           has radius at most `x₁ * λ_c + δ / 30` at `z ≤ 1 / 9 + 3 / 250`,
+           so `x₁ * λ_c ≥ 3 * δ / 4`; the radius is then at most
+           `x₁ * δ₀ + δ / 30` and `|L' - Σ'| ≤ 13 / 25`, and the term
+           `(L' - Σ') ^ 2 / w` of `iteratedDeriv_two_smoothedMin_weighted`
+           times the radius is at most
+           `(13 / 25) ^ 2 * 100 * κ₀ * (1 + δ / (30 * x₁ * λ_c)) ≤ 30`.
+         - From `u₂` on, the crossing is on the cylinder of `Σ`, at
+           the radius `x₁ * λ_c ≤ x₁ * δ₀`, with `w = c_w * x₁ * λ_c`
+           (*The schedules*, 5), so both radii are at least `2 * w`;
+           there `Σ' = 0` and `|L'| ≤ 13 / 25`, so the same term times
+           the radius is at most `(13 / 25) ^ 2 * (1 + c_w) / c_w ≤ 30`,
+           whatever `λ_c`.
+         So that term is at most `70` at every label, and at most `30`
+         from `u_t` on.
          `isShapeLevelMarginAt_shapeGraphOverR_smoothedMin`
          applies with `G = 2 / γ`.
       4. `Σ` itself, where `Σ y ≤ L (y + s) - w`: the cylinder
@@ -6715,8 +7422,8 @@ containing `ι '' closedBall 0 1`:
          line, the join of #12495 and the standard leaf
          `ℓ̂ (ϖ) * Θ (y / ℓ̂ (ϖ))`, on whose standard part `J` is the
          standard leaf of label `u`. This holds on `Ici (y_x + δ / 4)`
-         for every `t`, on `Ici ℓ` from `t = 3 / 4` on, and on all
-         `y ≥ 0` from `t = 1` on.
+         for every `t`, on `Ici ℓ` from `u₂` on, and on all
+         `y ≥ 0` from `u₄ + Δ / 16` on.
          Where `J ≥ γ` or `R ≥ 1 + γ`, `J` is on this piece and
          standard, as for `M`.
     - *Sources.* `CieliebakEliashberg2012`, §4.7, Propositions 4.33 and
@@ -6739,22 +7446,68 @@ containing `ι '' closedBall 0 1`:
       every label, with absolute constants and the `C` of
       `exists_bendSqrtFamily_margin`, whatever the values of the
       schedules.
-    - *`Σ` on its own.* From `t = 7 / 8` on, `Σ` is
+    - *`Σ` on its own.* From `u_e` on, `Σ` is
       `bendSqrtFamily δ₀* α γ ℓ (ϖ u)` (*The formula*). Here
       `δ₀* ∈ Icc δ₀' δ₀` meets the hypotheses of
       `exists_bendSqrtFamily_margin` as `δ₀` does, and
       `ϖ u ∈ Icc 0 w₁`, which the hypotheses put in its range `Icc 0 u₂`
       (`2 * α * γ ^ 2 * w₁ ≤ log (8 / 7)`, as the factor `q ϖ` above
       already asks), so `Σ` has the margin, slope and second-derivative
-      clauses of that lemma. Before `t = 7 / 8`, `ϖ = 0`, and the inner
-      leaf is `bendLeaf δ* ℓ d - β`, with the constant
-      `β ∈ Icc 0 (x₁ * δ₀)`. It has the derivatives of `bendLeaf δ* ℓ d`,
-      its margin by `IsShapeLevelMarginAt.shapeGraphOverR_mul_sub` with
-      `q = 1` and `b = β`, and `(ρ - β) * |ρ''| ≤ ρ * |ρ''|`; the line
-      offset by `d * β`, the join of #12495 and the standard leaf keep
-      the bounds of #12495. These uses at `ϖ = 0` with `q = 1` need
-      statements of their own, for every scale `δ* ≤ x₁ * δ₀ / κ₀`, as
-      the lemmas of `bendFamily` assume `γ > 0`.
+      clauses of that lemma. Before `u_e`, `ϖ = 0`, and at each label the inner
+      leaf is `bendLeaf δ* ℓ d - b` with `b y = β * χ_f z`,
+      `z = (y - H δ*) / δ*` and `β ∈ Icc 0 (κ₀ * δ*)`. Up to `z_f` and
+      from `z_f + Z_f` on, `b` is the constant `β` or `0`: there the
+      leaf has the derivatives of `bendLeaf δ* ℓ d`, its margin by
+      `IsShapeLevelMarginAt.shapeGraphOverR_mul_sub` with `q = 1`, and
+      `(ρ - b) * |ρ''| ≤ ρ * |ρ''|`; past the fade the line, the join of
+      #12495 and the standard leaf are those of `bendLeaf δ* ℓ d` and
+      keep the bounds of #12495. On the fade, write `k₁` and `k₂` for
+      the suprema of `|deriv smoothTransition|` and
+      `|iteratedDeriv 2 smoothTransition|` (finite, as
+      `smoothTransition` is smooth and constant off `Icc 0 1`) and
+      `σ_f = struweOverR (z_f + Z_f)`. There `bendLeaf δ* ℓ d` is its
+      Struwe piece `δ* * σ` with `1 ≤ σ ≤ σ_f`, slope
+      `√(log σ) ≤ G_f = √(log σ_f)`, and, by
+      `isShapeLevelMarginAt_struweShape_of_le_of_mem_Ioc` with
+      `2 * σ_f * δ*` in place of `2 * K * δ`, the margin
+      `ε_f = 1 / (8 * (1 + log (2 * σ_f)))`; and
+      `0 ≤ -b' ≤ κ₀ * k₁ / Z_f`, `|b''| ≤ κ₀ * k₂ / (Z_f ^ 2 * δ*)`.
+      So the slope rises by at most `κ₀ * k₁ / Z_f` and
+      `ρ * |ρ''|` by at most `κ₀ * k₂ * σ_f / Z_f ^ 2`, and the margin
+      is at least `ε_f / 2` by a new lemma of
+      `ConvexShape/MarginShape.lean`, next to
+      `IsShapeLevelMarginAt.shapeGraphOverR_mul_sub` and from the same
+      iff:
+      - `IsShapeLevelMarginAt.shapeGraphOverR_sub`: for `ρ`, `b` `C²`
+        at `R`, `0 < R`, `0 ≤ b R < ρ R`, `0 ≤ ρ' ≤ G`, `e = -b' ≥ 0`
+        and `|b''|` at `R`, with `3 * (2 * G + 1) * e ≤ 1`,
+        `9 * (G + 1) ^ 2 * e * ρ R ≤ 2 * ε * R`,
+        `3 * |b''| * ρ R ≤ 2 * ε` and
+        `2 * ε * (1 + (G + 1) ^ 2) ≤ 1`, the margin `2 * ε` of
+        `shapeGraphOverR ρ` at `(R ^ 2, ρ R ^ 2)` gives the margin `ε`
+        of `shapeGraphOverR (ρ - b)` at `(R ^ 2, (ρ R - b R) ^ 2)`.
+        Proof: `1 / (ρ - b) ≥ 1 / ρ` and the coefficients of `1 / ρ`
+        are nonnegative; the old inequalities with `2 * ε` leave
+        `2 * ε / ρ` (times `1 + ρ' ^ 2` in the last two) to spare, and
+        the first condition bounds the change of `2 * ε * ρ' ^ 2 / ρ` by
+        a third of it, the second that of `ρ' / R` and `ρ' ^ 3 / R`, the
+        third `b''`.
+
+      `Z_f` is the absolute constant, at least `100 * (1 + k₁ + k₂)`,
+      large enough that the conditions hold with `G = G_f`,
+      `2 * ε = ε_f` and `e = κ₀ * k₁ / Z_f`: `σ_f` grows like
+      `Z_f * √(log Z_f)` (`σ' = √(log σ)`) and `ε_f` decays like
+      `1 / log Z_f`, so the first and third hold for `Z_f` large, the
+      last for every `Z_f`, and the second as `R ≥ ℓ ≥ 1` and
+      `ρ ≤ σ_f * δ* ≤ K * δ*`, below every absolute constant by the
+      hypotheses. `ε_f / 2 ≥ d ^ 2 / 50` by `σ_f ^ 2 ≤ K` and
+      `log K = 4 / d ^ 2 ≥ 7` (*The hypotheses*, as `σ_f ≥ 34` once
+      `Z_f ≥ 400`), which give `8 * (1 + log (2 * σ_f)) ≤ 14 + 16 / d ^ 2`
+      and `d ^ 2 ≤ 4 / 7`, so the leaf keeps the
+      margin of `bendLeaf` everywhere. These uses at `ϖ = 0` with
+      `q = 1` need statements of their own, for every scale
+      `δ* ≤ x₁ * δ₀ / κ₀`, as the lemmas of `bendFamily` assume
+      `γ > 0`.
     - *Margin* `ε = γ ^ 2 / 13`. On 1, `1 / 2`, as `ρ' = ρ'' = 0`. On 2,
       at least `1 / 40`: the `1 / 30` of piece 2 of the profile at
       `y + s`, read at `y` through `isShapeLevelMarginAt_shapeGraphOverR_iff`
@@ -6785,12 +7538,11 @@ containing `ι '' closedBall 0 1`:
       `iteratedDeriv_two_smoothedMin_weighted` gives
       `|ρ''| ≤ |L''| + |Σ''| + c_A * (L' - Σ') ^ 2 / w`, with `c_A` the
       constant of `exists_forall_iteratedDeriv_two_smoothedAbs_le`,
-      which the bound "at most `50`" of piece 3 leaves out (only
+      which the bound "at most `70`" of piece 3 leaves out (only
       boundedness matters). As `ρ ≤ min (L (y + s)) (Σ y)`, the first two
       terms are bounded by the leaves' own `L * |L''|` and `Σ * |Σ''|`.
-      For the third, up to `t = 3 / 4`, `ρ ≤ 4 * δ / 3` and `w = δ / 100`,
-      so `ρ * (L' - Σ') ^ 2 / w ≤ 600 / γ ^ 2`; from `t = 3 / 4` on,
-      `Σ' = 0`, `|L'| ≤ 7 / 10` and `ρ / w ≤ 101`, so it is at most `50`.
+      For the third, `ρ * (L' - Σ') ^ 2 / w` is at most `70` at every
+      label, and at most `30` from `u_t` on (piece 3).
       On 4, that of `Σ`.
     - *Where the bounds are asked.* `IsMarginLeafFamily` asks the slope
       and second-derivative clauses only where `J ≤ γ`, that is
@@ -6801,9 +7553,9 @@ containing `ι '' closedBall 0 1`:
       past pieces 1–3, which stay below the radius `4 * δ / 3 + w` and
       before `y_x + δ / 4 < 1 + γ`, so `ρ = Σ y`, on the standard part of
       `Σ` by the third conjunct of `exists_bendSqrtFamily_margin` (or its
-      counterpart at `ϖ = 0` before `t = 7 / 8`). That part is the
+      counterpart at `ϖ = 0` before `u_e`). That part is the
       standard leaf of label `sqrtBendLabel α γ ℓ (ϖ u) ^ 2`, which the
-      offset `d * β` does not change, so
+      lowering, faded out before the line, does not change, so
       `64 * J ^ 2 - R ^ 2 = λ u * (64 * ρ ^ 2 - y ^ 2) = -u` by
       *The schedules*. This covers `{p | γ ^ 2 ≤ t p ∨ (1 + γ) ^ 2 ≤ s p}`,
       as the hand-over of #12566 needs.
@@ -6824,12 +7576,20 @@ containing `ι '' closedBall 0 1`:
         `k_M` and `p_y` those of the item of `M` at `(v u, y + s)`. As
         `u * s' ≤ 1 / 120` and `s ≤ s₁` is far below `1 / 1000`,
         `s / 2 + u * s' ≤ 1 / 112`, and `p_y ≤ 8 * (y + s) * p_y` as
-        `p_y = 0` before `1 / 8`; so `u * h_𝓛 ∈ Icc (k_M / 2) k_M`. The
-        statement gives (D1)–(D3) and the motion in `v` of the profile at
-        `y + s`, which lose the factor `((y + s) / y) ^ 2 ≤ (1 + 9 * s₁) ^ 2`
-        at `y`, and the bounds `u * s' ≤ 1 / 120` and
-        `u ^ 2 * |s''| ≤ 64 * C_F * s₁ / Δ ^ 2`, with `C_F` the bound on
-        `|F'''|`, which `B` carries. The second derivatives of the
+        `p_y = 0` before `1 / 8`; so
+        `u * h_𝓛 ∈ Icc (k_M / 2) ((1 + 7 / C_χ) * k_M)`, with `y + s * χ y`
+        for `y + s` and the term in `s * χ'` of *The leaves move
+        inwards*. The statement gives (D1)–(D3) and the motion in `v` of
+        the profile at `y + s * χ y`, which lose the factor
+        `((y + s) / y) ^ 2 * (1 + 2 / C_χ) ^ 2` at `y`, and the bounds
+        `u * s' ≤ 1 / 120` and
+        `u ^ 2 * |s''| ≤ 2 * (81 / 80) ^ 2 * s₁ * u_m ^ 2 / Δ₁ ^ 2 ≤ 1 / (30000 * s₁)`
+        (*The schedules*, 1). The last is not a power of `1 / γ`, but it
+        enters `∂²𝓛/∂u²` only through `L' * s'' * χ`, and where `χ ≠ 0`,
+        `p_y ≥ 1 / ((2 * C_χ + 1) * s₁)` and `y' ≥ 17 / 20`, so with
+        `u * h_𝓛 ≥ y' * p_y / 14` it costs `B` at most
+        `196 * u ^ 2 * |s''| / (y' ^ 2 * p_y) ≤ 80 * ℓ`. The terms in
+        `s * χ''` and `s' * χ'` cost less, by `C_χ ≥ 1`. The second derivatives of the
         dilation are those of `iteratedDeriv_two_mul_apply_div` and
         `hasDerivAt_deriv_mul_apply_div` (first building issue of
         #12673), whose dilation factor is here `√(λ u)` (not the `μ` of
@@ -6838,21 +7598,51 @@ containing `ι '' closedBall 0 1`:
         move inwards*: the dilation `(λ' / λ) * (y * ρ' - ρ) / (2 * ρ)`,
         the lowering, the shrinking and the motion of `S`. The statement
         gives the schedules with their first two derivatives: those of
-        `F' (8 * t - c)` carry the factors `1 / Δ` and `1 / Δ ^ 2`,
+        the windows of *The schedules* carry the factors `u_m / Δᵢ` and
+        `(u_m / Δᵢ) ^ 2` of their lengths `Δᵢ`,
         those of `F' (x / a + κ)` on `Icc u_e u_s` the factors
         `1 / (a * u)` and `1 / (a * u) ^ 2`, and `φ` and `θ` the factor
         `1 + μ`; and the derivatives of `ρ` in `λ_c`, `θ` and `ϖ`, with
         `|Σ * ∂²Σ/∂y²| ≤ B₁ * (∂Σ/∂y) ^ 2` past the turn, as (D3) of the
-        profile. So `B` carries powers of `1 / Δ`, `1 / a`, `1 + μ` and
+        profile. So `B` carries powers of `u_m / Δ`, `1 / a`, `1 + μ` and
         `1 / u_m` besides those of `1 / γ`, which #12794 bounds with
         explicit conditions. On `Icc u_e u_s` the lower bound on `h_𝓢`
         takes the bounds of the join of #12495 and of `S` together, as
-        the dilation stops while `ϖ` starts. On the cylinder of `Σ`, from
-        `t = 5 / 8` on,
-        `u * h_𝓢 ≥ u * φ' - 1 / 2 ≥ u / u_m - 1 / 2 ≥ 1 / 2`, as
-        `φ' ≥ 1 / u_m` there and the motion of `S` only adds; where `𝓢`
-        is the minimum before `t = 5 / 8`,
-        `J` is `𝓛` (*The leaves move inwards*).
+        the dilation stops while `ϖ` starts. On the cylinder of `Σ`,
+        `u * h_𝓢 = u * φ' - 1 / 2` up to `u_e`, the same at every `y`.
+        Where that cylinder is the minimum, the crossing lies on it, so
+        up to `u₄` this is `u * h_𝓢` at the crossing, at least
+        `u * h_𝓛 ≥ (h_P + X * p_y) / 14 ≥ 1 / 35` (*Comparable speeds*;
+        `h_P = 1` below `3 / 5` and `p_y ≥ 2 / 3` above); from `u₄` on,
+        `u * φ' ≥ 1` (*The end of the lowering*), so it is at least
+        `1 / 2`, and the motion of `S` only adds. Up to `u_t`, and while
+        the crossing is on the turn, the cylinder of `Σ` lies left of
+        the crossing, where `J` is `𝓛` (*The leaves move inwards*).
+        Before `u₄`, `φ''` goes through
+        `L (v u) (X u)` and `X_S`: it involves `∂²(log L)/∂u²` and the
+        bounds (D1)–(D3) of the profile at `(v u, X u)`, `c'`, and
+        `X_S''`, and, during the shift, `s''`, against an `h ^ 2` of
+        order `1 / δ ^ 2` at the crossing there. Away from the crossing,
+        `β''` enters `Σ` only through `β * χ_f z`, so only up to
+        `z_f + Z_f`, where `Σ ≤ 2 * σ_f * δ*` (*The formula*); the line
+        and all of `Σ` past the fade do not see it. While the crossing
+        is on the lead-in's exponential stretch, `u ^ 2 * |β''|` is of
+        order `c ^ 2 * L * p_y ^ 2 ≤ c ^ 2 / (3 * δ)` and `u * β'` of
+        order `c * L * p_y`, with `L` at the crossing at least
+        `δ / 18` (*The leaves move inwards*). Up to `z_f`, where the
+        lowering is all of `β` and `Σ ≤ 2 * δ`, the lowering carries
+        at least half of `u * h_𝓢 * Σ` (*The leaves move inwards*), so
+        the clause asks `B` of order `4 * Σ / L ≤ 144`. On the fade, where
+        `Σ` is the minimum (*One crossing from `s₀` on*),
+        `Σ' ≥ S' ≥ 1 / 19` and `y ≥ ℓ`, so the dilation alone gives
+        `u * h_𝓢 * Σ ≥ (y * Σ' - Σ) / 2 ≥ ℓ / 40`, and the clause asks
+        `B` of order `σ_f * (c / ℓ) ^ 2`, at most an absolute constant
+        times `1 / γ ^ (2 * N)` as `c ≤ c₂ + 1 / 9` and
+        `c₂ ≤ 8 * ℓ / γ ^ N`. Once the crossing is on the hyperbolic
+        stretch, `L * p_y ^ 2 = c_g * δ ^ 2 / g ^ 3` is small and the
+        same bounds hold with room. Without the fade, a lowering of the
+        whole inner leaf would ask `B` of order `x / log x` at the
+        radius `x * δ*` far out on the Struwe piece, up to `K / log K`.
       - (E3) At the crossings, `iteratedDeriv_two_smoothedMin_weighted`
         in `u` adds `smoothedAbs'' * (∂𝓛/∂u - ∂𝓢/∂u) ^ 2 / 2` to the
         weighted average of the second derivatives of `𝓛` and `𝓢`.
@@ -6860,32 +7650,43 @@ containing `ι '' closedBall 0 1`:
         that is the weight of one side, and `ψ' / ψ` is unbounded where
         `ψ` tends to `0`. So, with `r = max h_𝓛 h_𝓢 / min h_𝓛 h_𝓢` at
         the crossing and `ρ ≤ 101 * W`, the clause holds only with `B`
-        at least of order `r * log r ^ 2`. Before the shift, for
-        `t ≤ 5 / 8`, the crossings are those of piece 3 of the profile,
-        where both leaves have slopes in `Icc (1 / 6) (2 / 3)` and radii
-        of order `δ`, so `r` is an absolute constant. During the shift
-        they pass over the turn and the Struwe piece of `Σ` (piece 3
-        above). Write `t_c ∈ Icc (5 / 8) (3 / 4)` for the first `t` at
-        which they leave the Struwe piece of the profile's leaf for the
-        turn and the cylinder of `Σ`; they stay on these up to `t = 1`,
-        on the cylinder from `t = 3 / 4` on. On `Icc t_c 1`, as
-        `t_c ≥ 5 / 8`, `u * h_𝓢` is of order at most
-        `u * φ' ≤ 2 + 16 * μ / Δ` (`ϖ = 0` before `t = 1`, and the
-        shrinking does not move the cylinder), while the lead-in has a
-        radius of order `δ` on `Icc t_c (7 / 8)`, where `φ ≤ 1 / 160`:
-        at least `x₁ * λ_c` and at most `4 * δ / 3 + w`. So `p_y` is of
-        order `1 / δ` there (pieces 2 and 3 of the profile) and so is
-        `u * h_𝓛 ≥ (y + s) * p_y / 14`. Then `r` is at least of order
-        `1 / (δ₀ * (1 + μ / Δ))`, which `10 ^ 4 * K * δ₀ * (1 + μ) ≤ Δ`
-        keeps at least of order `min (1 / δ₀) K`, with
-        `K = exp (16 / D ^ 2)` and `D` of order `γ`: both grow faster
-        than every power of `1 / γ`. Through `Λ` in item 3 of *The route
-        past the points of slope one (#12632)*, such a `B` leaves a
-        margin of order `1 / r` at best, not a power of `γ`. So the
-        leaves of #12798 do not give #12794 a
-        `B` that is a power of `γ` on `Icc t_c 1` in `t`; the change
-        of the leaves that this asks for is proposed in an issue of its
-        own, and the statement below leaves the label out.
+        at least of order `r * log r ^ 2`. Another smoothing of the
+        minimum would not remove the factor `r`. Let `ψ` be the weight
+        of the faster leaf as a function of `x = 𝓛 - 𝓢`, rising from
+        `0` to `1` on `Icc (-W) W` (outside it the smoothed minimum is
+        the minimum, which the ends and pieces 2 and 4 need). At fixed
+        `R`, with the speeds of the same order across the crossing and
+        `J ≥ W` (piece 3), the clause asks, up to terms of order
+        `h ^ 2 * J` and in units of the slower speed,
+        `|ψ'| * (r - 1) ^ 2 * J ≤ B * g ^ 2` with
+        `g = 1 + (r - 1) * ψ`. That bounds the derivative of `1 / g` in
+        `x` by `B / ((r - 1) * J)`, and `1 / g` falls from `1` to
+        `1 / r` over a length `2 * W`, so `B ≥ (r - 1) ^ 2 / (2 * r)`.
+        So the leaves must cross where their speeds are comparable, and
+        with the schedules above they do: the clause holds at every
+        crossing with `r` at most a constant times `ℓ / γ ^ N`.
+        - Up to `u_t`, the label `t_c` of the least `s u = s₀`, the
+          crossings are those of piece 3 of the profile, where both
+          leaves have slopes in `Icc (1 / 6) (2 / 3)` and radii of order
+          `δ`, and, during the shift, lie at `z ≥ 1 / 17` on the turn
+          and the Struwe piece of `Σ`, where the dilation alone gives
+          `u * h_𝓢 ≥ 1 / (100 * δ)` (*One crossing from `s₀` on*) while
+          `u * h_𝓛` is at most of order `1 / δ`. So `r` is an absolute
+          constant there. On the switch-on `Icc u_t (u_t + Δ₂)` the
+          crossing moves by at most `δ / 50` and this still holds.
+        - From `u_t + Δ₂` to `u₄`, `c ≥ X / 2` (*The schedules*, 2), so
+          *Comparable speeds* gives `h_𝓛 ≤ h_𝓢` and
+          `r ≤ 1 + 112 * (c + 1 / 60)` where `p_y ≠ 0`, and `r = 1` on
+          the lead-in's cylinder. As `c ≤ c₂ + 1 / 9` and
+          `c₂ ≤ 8 * ℓ / γ ^ N`, `r ≤ 1000 * ℓ / γ ^ N`.
+        - From `u₄` on the crossing is on the lead-in's cylinder,
+          `X ≤ 1 / 8`, and at most `Δ / 16` later it has left
+          (*The end of the lowering*): while `φ₃ = 0` both speeds are
+          `1 / (2 * u)`, and on the window of `φ₃`,
+          `r ≤ 4 + 4 * u_m / (3 * Δ) ≤ 4 + 4 / (3 * γ ^ N)`.
+        So (E3) holds with `B` of order `r` up to the logarithmic
+        factor, a power of `1 / γ` times `ℓ` under the hypotheses of
+        *The hypotheses*.
     - *The statement.* In a new file `Surround/GradualJoin/Bounds.lean`,
       importing `Surround/GradualJoin/Basic.lean`,
       `exists_gradualJoinFamily_bounds`: an absolute `C ≥ 1` such that,
@@ -6904,8 +7705,7 @@ containing `ι '' closedBall 0 1`:
       and with `S` at the ends, and the joint smoothness, `ContDiffOn`
       on `Ioo 0 (ℓ ^ 2) ×ˢ Ioi 0`, are lemmas of
       `Surround/GradualJoin/Basic.lean`.
-      (E1)–(E3) are not in it; #12794 states them once the leaves meet
-      (E3). This item defines no predicate.
+      (E1)–(E3) are not in it; #12794 states them. This item defines no predicate.
     - *Sources.* `CieliebakEliashberg2012`, §4.7, Propositions 4.33 and
       4.34, with the margins of Proposition 4.30. The bounds on the
       join, piece by piece, and (E1)–(E3) are this design's.
@@ -6937,8 +7737,9 @@ containing `ι '' closedBall 0 1`:
         As `w₁` names a width in #12495, the Lean argument may take
         another name.
       - `gradualJoinInner`, written as the difference of `bendFamily`
-        and `x₁ * (δ₀* - λ_c) * exp (-α * ϖ)`, so that its smoothness, line,
-        margin and sign come from `bendFamily`, with its own statements at
+        and `x₁ * (δ₀* - λ_c) * exp (-α * ϖ) * χ_f ((R - H δ*) / δ*)`, so
+        that its smoothness, line, margin off the fade and sign come from
+        `bendFamily`, with its own statements at
         `ϖ = 0`, `q = 1`; `gradualJoinFamily` and its `_def` lemmas; its
         smoothness on `Ioo 0 (ℓ ^ 2) ×ˢ Ioi 0`; and the ends, the agreement
         with `gradualFamily` on `Ioc 0 (u_m + Δ / 2)` and with
@@ -6948,7 +7749,9 @@ containing `ι '' closedBall 0 1`:
         #12551.
       - The pieces 1–4 of each leaf, *The lead-in above `Σ` from `ℓ` on*,
         where the crossings lie and their radii, and *`Σ` on its own*
-        (`Surround/GradualJoin/Bounds.lean`), about 350 lines, blocked by
+        (`Surround/GradualJoin/Bounds.lean`), with
+        `IsShapeLevelMarginAt.shapeGraphOverR_sub` for the fade
+        (`ConvexShape/MarginShape.lean`), about 400 lines, blocked by
         the third, by the building issue of `exists_gradualProfile_bounds`
         and by the building issues of `exists_bendSqrtFamily_margin` and
         of `IsShapeLevelMarginAt.shapeGraphOverR_mul_sub`.

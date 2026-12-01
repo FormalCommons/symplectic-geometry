@@ -563,36 +563,45 @@ instance [SigmaCompactSpace M] : SigmaCompactSpace (Blowup c) := by
 
 /-! ### Compactness -/
 
-/-- The blowup of a compact space is compact. It is covered by the images of two compact sets:
-the points of `M` outside the preimage `U` under `c` of a small open ball around `0`, and the
-points of the model lying over the closed ball of the same radius, a neighbourhood of the
-model's exceptional divisor. -/
-instance [CompactSpace M] : CompactSpace (Blowup c) := by
+/-- For `0 < ε`, the centre `p₀` has an open neighbourhood `U` in `M` whose points off `p₀` are
+glued to points of the model over the closed ball of radius `ε`: for `x` in `U`, the point
+`inl x` of the blowup is `inr y` for some `y` in `closedNbhd n ε`. Take for `U` the points of the
+source of `c` that `c` maps into the open ball of radius `ε`. -/
+theorem exists_isOpen_center_mem_inl_eq_inr_closedNbhd {ε : ℝ} (hε : 0 < ε) :
+    ∃ U : Set M, IsOpen U ∧ p₀ ∈ U ∧ ∀ x : puncturedOpens c, (x : M) ∈ U →
+      ∃ y : modelOpens c, (y : BlowupModel n) ∈ closedNbhd n ε ∧
+        inr (gluingHomeomorph c) y = inl (gluingHomeomorph c) x := by
   set e := TauCeti.complexToRealEuclidean (Fin (n + 1))
+  refine ⟨c.source ∩ c ⁻¹' {z | ‖e z‖ < ε},
+    c.isOpen_inter_preimage (isOpen_lt (by fun_prop) continuous_const),
+    ⟨c.mem_source, by simpa [c.map_center] using hε⟩, fun x hx ↦ ?_⟩
+  -- A point `x` of `U` off `p₀` is glued to the point of the model over `c x`.
+  have hxs : x ∈ puncturedSourceOpens c := (mem_puncturedSourceOpens c).2 hx.1
+  refine ⟨gluingHomeomorph c ⟨x, hxs⟩, ?_, GluedAlong.inr_apply _ ⟨x, hxs⟩⟩
+  rw [mem_closedNbhd_iff, blowdown_gluingHomeomorph]
+  exact hx.2.le
+
+/-- The blowup of a compact space is compact. It is covered by the images of two compact sets:
+the points of `M` outside a small open neighbourhood `U` of `p₀`, and the points of the model
+lying over a closed ball around `0`, a neighbourhood of the model's exceptional divisor, to
+which the points of `U` off `p₀` are glued. -/
+instance [CompactSpace M] : CompactSpace (Blowup c) := by
   obtain ⟨ε, hε, hεU⟩ : ∃ ε, 0 < ε ∧ closedNbhd n ε ⊆ modelOpens c :=
     exists_closedNbhd_subset <| (modelOpens c).isOpen.mem_nhdsSet.2 fun y hy ↦ by
       rw [SetLike.mem_coe, mem_modelOpens, BlowupModel.mem_exceptionalDivisor_iff.1 hy]
       exact c.zero_mem_target
-  set U : Set M := c.source ∩ c ⁻¹' {z | ‖e z‖ < ε}
-  have hp₀ : p₀ ∈ U := ⟨c.mem_source, by simpa [c.map_center] using hε⟩
-  have hUc : IsCompact Uᶜ :=
-    (c.isOpen_inter_preimage (isOpen_lt (by fun_prop) continuous_const)).isClosed_compl.isCompact
+  obtain ⟨U, hUo, hp₀, hU⟩ := exists_isOpen_center_mem_inl_eq_inr_closedNbhd c hε
   have hA : IsCompact (Subtype.val ⁻¹' Uᶜ : Set (puncturedOpens c)) :=
-    IsInducing.subtypeVal.isCompact_preimage' hUc fun x hx ↦ by
+    IsInducing.subtypeVal.isCompact_preimage' hUo.isClosed_compl.isCompact fun x hx ↦ by
       rw [Subtype.range_coe]; exact (mem_puncturedOpens c).2 fun h ↦ hx (h ▸ hp₀)
   have hB : IsCompact (Subtype.val ⁻¹' closedNbhd n ε : Set (modelOpens c)) :=
     IsInducing.subtypeVal.isCompact_preimage' (isCompact_closedNbhd ε) (by rwa [Subtype.range_coe])
-  refine GluedAlong.compactSpace_of_isCompact _ hA hB (fun x hx ↦ ?_) fun y hy ↦ ?_
-  · -- A point `x` of `U` is glued to a point of the model over `c x`.
-    have hxU : (x : M) ∈ U := not_not.1 hx
-    have hxs : x ∈ puncturedSourceOpens c := (mem_puncturedSourceOpens c).2 hxU.1
-    refine ⟨gluingHomeomorph c ⟨x, hxs⟩, ?_, GluedAlong.inr_apply _ ⟨x, hxs⟩⟩
-    rw [mem_preimage, mem_closedNbhd_iff, blowdown_gluingHomeomorph]
-    exact le_of_lt hxU.2
-  · -- A point of the model outside the overlap lies over `0`.
-    rw [mem_compl_iff, SetLike.mem_coe, mem_modelOffDivisorOpens, not_not] at hy
-    rw [mem_preimage, mem_closedNbhd_iff, hy, map_zero, norm_zero]
-    exact hε.le
+  refine GluedAlong.compactSpace_of_isCompact _ hA hB (fun x hx ↦ hU x (not_not.1 hx))
+    fun y hy ↦ ?_
+  -- A point of the model outside the overlap lies over `0`.
+  rw [mem_compl_iff, SetLike.mem_coe, mem_modelOffDivisorOpens, not_not] at hy
+  rw [mem_preimage, mem_closedNbhd_iff, hy, map_zero, norm_zero]
+  exact hε.le
 
 /-! ### The manifold structures -/
 

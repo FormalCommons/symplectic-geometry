@@ -9,6 +9,7 @@ public import SymplecticGeometry.Geometry.Manifold.Complex.Blowup.Basic
 public import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.Glue
 public import TauCeti.Geometry.Symplectic.Manifold.AlmostComplex.Descent
 public import TauCeti.Geometry.Symplectic.Manifold.JHolomorphic
+import SymplecticGeometry.Geometry.Symplectic.Manifold.JHolomorphic
 public import TauCeti.Geometry.Manifold.Complex.AlmostComplexStructure
 public import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.LocalPullback
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.Basic
@@ -185,8 +186,7 @@ private theorem offDivisorStructure_apply_eq
   have hc' := c.toOpenPartialHomeomorph.isLocalDiffeomorphAt_of_mem_maximalAtlas hc.out hsrc
   have hπ := isLocalDiffeomorphAt_blowdown_real c ((mem_offDivisorOpens c).1 h₀)
   have hl := isLocalDiffeomorphAt_lift c (hr h₁)
-  have hJ' := (hJ.isPseudoholomorphicWithinAt hsrc).isPseudoholomorphicAt_of_mem_nhds
-    (c.open_source.mem_nhds hsrc)
+  have hJ' := hJ.isPseudoholomorphicAt (c.open_source.mem_nhds hsrc)
   have hbd := (isPseudoholomorphic_ofComplexManifold_blowdown (n := n)).isPseudoholomorphicAt
     (lift c z)
   set A := mfderiv 𝓘(ℝ, Fin (n + 1) → ℂ) 𝓘(ℝ, Fin (n + 1) → ℂ) c (blowdown c z)
@@ -311,8 +311,7 @@ private theorem isPseudoholomorphicAt_blowdown_of_mem_range_inr {z : Blowup c}
     IsPseudoholomorphicAt (almostComplexStructure c J hJ) J (blowdown c) z := by
   have hsrc := blowdown_mem_source c hz
   have hc' := c.toOpenPartialHomeomorph.isLocalDiffeomorphAt_of_mem_maximalAtlas hc.out hsrc
-  have hJ' := (hJ.isPseudoholomorphicWithinAt hsrc).isPseudoholomorphicAt_of_mem_nhds
-    (c.open_source.mem_nhds hsrc)
+  have hJ' := hJ.isPseudoholomorphicAt (c.open_source.mem_nhds hsrc)
   have hbd := (isPseudoholomorphic_ofComplexManifold_blowdown (n := n)).isPseudoholomorphicAt
     (lift c z)
   exact IsPseudoholomorphicAt.of_comp
