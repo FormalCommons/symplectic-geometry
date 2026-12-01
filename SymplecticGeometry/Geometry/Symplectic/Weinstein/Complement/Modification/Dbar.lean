@@ -7,6 +7,7 @@ module
 
 public import SymplecticGeometry.Geometry.Symplectic.Weinstein.Complement.Modification.Local
 public import SymplecticGeometry.Geometry.Symplectic.Lefschetz.Perturbation.CriticalPoint.Uniform
+import SymplecticGeometry.Analysis.Normed.Module.RCLike.Real
 import SymplecticGeometry.Analysis.SpecialFunctions.Pow.Asymptotics
 
 /-!
@@ -140,9 +141,7 @@ theorem exists_norm_dbarReading_sub_smul_criticalPointCorrection_peakPair_le
     calc _ ≤ ‖c⁻¹‖ * (max Bf 0 * (‖w‖ / 4 * (Bm * κ)) + 1 * (max Cd 0 * κ * ‖w‖)) :=
           mul_le_mul_of_nonneg_left (add_le_add h1 h2) (norm_nonneg _)
       _ = C * κ * ‖w‖ := by simp only [C]; ring
-  -- On the sphere of radius `r / 2`, by continuity.
-  rcases hz.lt_or_eq with hz' | -
-  · exact hopen z hz'
+  -- The bound extends from the open ball to the closed ball by continuity.
   have hzρ : ‖z‖ < ρ₀ * √k := by linarith
   have hcont : ContinuousAt (D.dbarReading k a
       (s₁ k - c⁻¹ • D.criticalPointCorrection k a r 0 (D.peakPair k a c (s₁ k)))) z := by
@@ -150,11 +149,8 @@ theorem exists_norm_dbarReading_sub_smul_criticalPointCorrection_peakPair_le
       (D.ball_subset_target hk a (mem_ball_zero_iff.2 hzρ))
       (D.contDiffAt_reading_sub_smul_criticalPointCorrection_peakPair (m := 1) hk hk0 a hr hr1
         (by linarith) c (fun y ↦ (hs₁k y).1.of_le (by simp)) hzρ)).continuousAt
-  have hmem : z ∈ closure (ball (0 : StdSpace ι) (r / 2)) := by
-    rw [closure_ball 0 (by positivity : r / 2 ≠ 0)]
-    exact mem_closedBall_zero_iff.2 hz
-  exact ContinuousWithinAt.closure_le hmem hcont.norm.continuousWithinAt
-    (continuous_const.mul continuous_norm).continuousWithinAt
+  exact ContinuousWithinAt.closedBall_le (by positivity) (mem_closedBall_zero_iff.2 hz)
+    hcont.norm.continuousWithinAt (continuous_const.mul continuous_norm).continuousWithinAt
     fun w hw ↦ hopen w (mem_ball_zero_iff.1 hw)
 
 end RescaledUnitaryCharts
