@@ -27,6 +27,7 @@ import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.Chart
 import SymplecticGeometry.LinearAlgebra.Complex.DominantLinearPart.Basic
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.ZeroSet.CWModel
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.ZeroSet.MorseBott
+import TauCeti.Analysis.Calculus.ContDiff.Differentiable
 import TauCeti.Analysis.SpecialFunctions.Pow.Real
 import TauCeti.Geometry.Manifold.LocalDiffeomorph.MFDeriv
 
@@ -152,6 +153,30 @@ relative CW model over the zero set and the connectivity of its inclusion for on
 `SymplecticGeometry.RescaledUnitaryCharts.isNConnected_zeroSet_inclusion`. The theorems about
 uniformly transverse asymptotically holomorphic sequences are then corollaries, with
 `δ = C * k ^ (-1/2)` for the constant `C` of the `1`-jet bounds.
+
+## Small changes of uniformly transverse sequences
+
+The results for one section also apply to sections that are not asymptotically holomorphic but
+differ little from an asymptotically holomorphic sequence `s₀` that is uniformly transverse with
+constant `η > 0`, for the metric `g(u, w) = σ(u, J w)`. There is `lam₀ > 0` such that, for `k`
+large, a section `s` of `PowerBundle P k` with smooth readings, whose change `s - s₀ k` has
+`1`-jet norm at most `lam₀` everywhere and `2`-jet norm at most `lam₀` wherever `η / 4 ≤ N y`,
+for some `N ≥ ‖s₀ k‖`, satisfies the hypotheses of the results for one section with `η / 2`:
+the transversality quantity moves by at most `lam₀`
+(`SymplecticGeometry.RescaledUnitaryCharts.abs_transversalityQuantity_add_sub_le_jetNorm`); the
+rescaled `(0,1)`-part of `s` is the norm of its `∂̄` reading at the centre
+(`SymplecticGeometry.RescaledUnitaryCharts.rpow_mul_norm_zeroOnePart_powerConnection_eq`), which
+is `O(k ^ (-1/2))` for `s₀ k` and at most the `1`-jet norm for the change; where
+`η / 2 ≤ ‖s x‖` we have `η / 4 ≤ ‖s₀ k x‖`, so there the `1`-jet norm of `∂̄` of the change is at
+most a constant times `lam₀`
+(`SymplecticGeometry.RescaledUnitaryCharts.exists_dbarJetNorm_le_jetNorm`), and the error term of
+the chart estimate is below `1 / 4` once `lam₀` and `k ^ (-1/2)` are small enough. This gives the
+relative CW model and the connectivity of the zero set of `s`
+(`IsUniformlyTransverse.exists_relCWComplex_homotopyEquiv_zeroSet_of_jetNorm_sub_le`
+and `IsUniformlyTransverse.exists_isNConnected_zeroSet_inclusion_of_jetNorm_sub_le`, in the
+namespace `SymplecticGeometry`).
+The hypotheses are in the form in which the existence of Lefschetz pencils gives the components
+of its changed pair, with `N` the norm of the pair `s₀ k`.
 
 ## References
 
@@ -709,6 +734,187 @@ theorem IsUniformlyTransverse.isNConnected_zeroSet_inclusion [I.Boundaryless]
     (fun x _ ↦ hCk x) herr hZ
 
 end Sequence
+
+/-! ### Small changes of uniformly transverse sequences -/
+
+section Change
+
+omit [FiniteDimensional ℝ E] [CompactSpace M]
+  [IsContinuousRiemannianBundle E (fun x : M ↦ TangentSpace I x)] in
+/-- For an asymptotically holomorphic sequence `s₀` that is uniformly transverse with constant
+`η > 0`, for the metric `g(u, w) = σ(u, J w)`, there is `lam₀ > 0` such that, for `k` large,
+every section `s` of `PowerBundle P k` whose readings are smooth at the centres of the charts and
+whose change `s - s₀ k` has `1`-jet norm at most `lam₀` everywhere and `2`-jet norm at most `lam₀`
+where `η / 4 ≤ N y`, for a function `N` with `‖s₀ k y‖ ≤ N y`, satisfies the hypotheses of the
+results for one section, with `η / 2` in place of `η`. -/
+private theorem IsUniformlyTransverse.exists_eventually_oneSection_of_jetNorm_sub_le
+    [I.Boundaryless] (D : RescaledUnitaryCharts P σ J α ι k₀ ρ₀)
+    (hg : ∀ (y : M) (v w : TangentSpace I y), inner ℝ v w = σ.eval₂ y v (J y w))
+    (hα : IsCircleConnectionForm α) (hρ₀ : 0 < ρ₀) {η : ℝ} (hη : 0 < η)
+    {s₀ : ∀ k : ℕ, Π y, PowerBundle P k y} (hs₀ : D.IsAsymptoticallyHolomorphic s₀)
+    (ht : IsUniformlyTransverse J α η s₀) :
+    ∃ lam₀ > 0, ∀ᶠ k : ℕ in Filter.atTop, k₀ ≤ k ∧ k ≠ 0 ∧
+      ∀ (s : Π y, PowerBundle P k y) (N : M → ℝ), (∀ y, ‖s₀ k y‖ ≤ N y) →
+      (∀ y, ContDiffAt ℝ ∞ (D.reading k y s) 0) →
+      (∀ y, D.jetNorm k 1 (fun y ↦ s y - s₀ k y) y ≤ lam₀) →
+      (∀ y, η / 4 ≤ N y → D.jetNorm k 2 (fun y ↦ s y - s₀ k y) y ≤ lam₀) →
+      ContMDiff I (I.prod 𝓘(ℝ, PowerModel k)) ∞
+        (fun y ↦ TotalSpace.mk' (PowerModel k) y (s y)) ∧
+      (∀ x, η / 2 ≤ transversalityQuantity J α k s x) ∧
+      (∀ x, (2 * Real.pi * k) ^ (-1 / 2 : ℝ) * ‖J.zeroOnePart (powerConnection α k s x)‖ <
+        η / 2) ∧
+      (∀ x, ContDiffAt ℝ 2 (D.reading k x s) 0 ∧ DifferentiableAt ℝ (D.dbarReading k x s) 0) ∧
+      ∃ C δ : ℝ, (∀ x, η / 2 ≤ ‖s x‖ → D.jetNorm k 1 s x ≤ C ∧ D.dbarJetNorm k 1 s x ≤ δ) ∧
+        δ / (η / 2) + D.bound 1 * (k : ℝ) ^ (-1 / 2 : ℝ) * C / (η / 2) +
+          δ * C / (η / 2) ^ 2 < 1 / 4 := by
+  obtain ⟨hreg, hjets⟩ := (D.isAsymptoticallyHolomorphic_def s₀).1 hs₀
+  obtain ⟨C, hC⟩ := hjets 1
+  obtain ⟨c, hc0, hc⟩ := D.exists_dbarJetNorm_le_jetNorm hρ₀ 1
+  set C₀ := max C 0
+  set C₁ := C₀ + 1
+  set A := 1 / (η / 2) + C₁ / (η / 2) ^ 2 with hA
+  have : 0 ≤ C₀ := le_max_right _ _
+  have hApos : 0 < A := by positivity
+  set lam₀ := min (η / 4) (min 1 (1 / (8 * (c + 1) * A)))
+  have hl₁ : lam₀ ≤ η / 4 := min_le_left _ _
+  have hl₂ : lam₀ ≤ 1 := (min_le_right _ _).trans (min_le_left _ _)
+  have hl₃ : lam₀ ≤ 1 / (8 * (c + 1) * A) := (min_le_right _ _).trans (min_le_right _ _)
+  have hcl : c * lam₀ * A < 1 / 8 := by
+    calc c * lam₀ * A ≤ c * (1 / (8 * (c + 1) * A)) * A := by gcongr
+      _ = c / (8 * (c + 1)) := by field_simp
+      _ < 1 / 8 := by rw [div_lt_div_iff₀ (by positivity) (by norm_num)]; linarith
+  refine ⟨lam₀, by positivity, ?_⟩
+  filter_upwards [Filter.eventually_ge_atTop k₀, Filter.eventually_ne_atTop 0, hreg, hC,
+    isUniformlyTransverse_def.1 ht,
+    Real.eventually_mul_rpow_neg_half_lt C₀ (by positivity : (0 : ℝ) < η / 4),
+    Real.eventually_mul_rpow_neg_half_lt (C₀ * A + D.bound 1 * C₁ / (η / 2))
+      (by norm_num : (0 : ℝ) < 1 / 8)] with k hk hk0 hreg₀ hCk htk hδk herrk
+  refine ⟨hk, hk0, fun s N hN hsr hjet₁ hjet₂ ↦ ?_⟩
+  rw [← Pi.sub_def] at hjet₁ hjet₂
+  set τ : ℝ := (k : ℝ) ^ (-1 / 2 : ℝ)
+  have : 0 ≤ τ := Real.rpow_nonneg (Nat.cast_nonneg k) _
+  set t := s - s₀ k
+  have hst : s₀ k + t = s := add_sub_cancel (s₀ k) s
+  have hr₀ (y : M) : ContDiffAt ℝ ∞ (D.reading k y (s₀ k)) 0 := (hreg₀ y).1
+  have hrt (y : M) : ContDiffAt ℝ ∞ (D.reading k y t) 0 := by
+    rw [D.reading_sub]
+    exact (hsr y).sub (hr₀ y)
+  have hd₀ (y : M) := (hr₀ y).differentiableAt (by simp)
+  have hdt (y : M) := (hrt y).differentiableAt (by simp)
+  have hdbar₀ (y : M) : D.dbarJetNorm k 1 (s₀ k) y ≤ C₀ * τ :=
+    (hCk y).2.trans (by gcongr; exact le_max_left _ _)
+  refine ⟨fun x ↦ D.contMDiffAt_of_contDiffAt_reading hρ₀ hk hk0 (hsr x), fun x ↦ ?_,
+    fun x ↦ ?_, fun x ↦ ⟨(hsr x).of_le (by simp), ?_⟩,
+    C₁, C₀ * τ + c * lam₀, fun x hx ↦ ?_, ?_⟩
+  · -- Transversality: the change moves the transversality quantity by at most `lam₀`.
+    have h := D.abs_transversalityQuantity_add_sub_le_jetNorm hg hα hρ₀ hk hk0 (hd₀ x) (hdt x)
+    rw [hst] at h
+    linarith [(abs_le.1 h).1, htk x, hjet₁ x]
+  · -- The rescaled `(0,1)`-part: `O(k ^ (-1/2))` for `s₀ k`, at most `lam₀` for the change.
+    rw [D.rpow_mul_norm_zeroOnePart_powerConnection_eq hg hα hρ₀ hk hk0
+      ((hsr x).differentiableAt (by simp)), ← hst, D.dbarReading_add (hd₀ x) (hdt x)]
+    have h₁ : ‖D.dbarReading k x (s₀ k) 0‖ ≤ C₀ * τ := by
+      rw [← D.dbarJetNorm_zero k]
+      exact (D.dbarJetNorm_mono k _ x (Nat.zero_le 1)).trans (hdbar₀ x)
+    have h₂ : ‖D.dbarReading k x t 0‖ ≤ lam₀ := by
+      rw [← D.rpow_mul_norm_zeroOnePart_powerConnection_eq hg hα hρ₀ hk hk0 (hdt x)]
+      exact (D.rpow_mul_norm_zeroOnePart_powerConnection_le_jetNorm hg hα hρ₀ hk hk0
+        (hdt x)).trans (hjet₁ x)
+    linarith [norm_add_le (D.dbarReading k x (s₀ k) 0) (D.dbarReading k x t 0)]
+  · exact (D.contDiffAt_dbarReading (n := 1) (D.zero_mem_chart_target hk x)
+      ((hsr x).of_le (by simp))).differentiableAt (by simp)
+  · -- Where `η / 2 ≤ ‖s x‖`, the norm of `s₀ k` is at least `η / 4`, so the `2`-jet bound
+    -- holds there.
+    have hNx : η / 4 ≤ N x := by
+      have h₁ : ‖t x‖ ≤ lam₀ := (D.norm_le_jetNorm hk 1 t x).trans (hjet₁ x)
+      have h₂ : ‖s x‖ ≤ ‖s₀ k x‖ + ‖t x‖ := by
+        rw [← hst, Pi.add_apply]
+        exact norm_add_le _ _
+      linarith [hN x]
+    rw [← hst]
+    refine ⟨(D.jetNorm_add_le (contDiffAt_infty.1 (hr₀ x) 1)
+      (contDiffAt_infty.1 (hrt x) 1)).trans ?_, (D.dbarJetNorm_add_le
+        ((hr₀ x).eventually_differentiableAt (by simp))
+        ((hrt x).eventually_differentiableAt (by simp)) (contDiffAt_infty.1 (hreg₀ x).2 1)
+        ?_).trans ?_⟩
+    · linarith [(hCk x).1, le_max_left C 0, hjet₁ x]
+    · exact_mod_cast D.contDiffAt_dbarReading (n := 1) (D.zero_mem_chart_target hk x)
+        ((hrt x).of_le (by simp))
+    · have h₂ : D.jetNorm k (1 + 1) t x ≤ lam₀ := hjet₂ x hNx
+      have := hc hk hk0 x t (contDiffAt_infty.1 (hrt x) _)
+      have : c * D.jetNorm k (1 + 1) t x ≤ c * lam₀ := by gcongr
+      linarith [hdbar₀ x]
+  · -- The error term of the chart estimate.
+    have hkey : (C₀ * τ + c * lam₀) / (η / 2) + D.bound 1 * τ * C₁ / (η / 2) +
+        (C₀ * τ + c * lam₀) * C₁ / (η / 2) ^ 2 =
+          (C₀ * A + D.bound 1 * C₁ / (η / 2)) * τ + c * lam₀ * A := by
+      rw [hA]
+      ring
+    rw [hkey]
+    linarith
+
+omit [IsContinuousRiemannianBundle E (fun x : M ↦ TangentSpace I x)] in
+/-- **Lefschetz connectivity for small changes of uniformly transverse sequences: a relative CW
+model of `M` over the zero set.** On a compact Hausdorff boundaryless manifold with the metric
+`g(u, w) = σ(u, J w)`, let `α` be a connection form, `D` rescaled unitary charts of radius
+`ρ₀ > 0`, and `s₀` an asymptotically holomorphic sequence for `D` that is uniformly transverse with
+constant `η > 0`. Then there is `lam₀ > 0` such that, for `k` large, the following holds for every
+section `s` of `PowerBundle P k` whose readings in the charts are smooth at their centres, and
+every function `N` with `‖s₀ k y‖ ≤ N y`: if the change `s - s₀ k` has `1`-jet norm at most
+`lam₀` everywhere and `2`-jet norm at most `lam₀` wherever `η / 4 ≤ N y`, then `M` is homotopy
+equivalent to a Hausdorff relative CW complex `X`, in the universe of `M`, over the image of a
+closed embedding `j` of the zero set `Z = {x | s x = 0}`, with no cell of dimension less than
+`dim M / 2`, by a homotopy equivalence `h` with `h (j z) = z`. The same holds for every smaller
+bound in place of `lam₀`. -/
+theorem IsUniformlyTransverse.exists_relCWComplex_homotopyEquiv_zeroSet_of_jetNorm_sub_le
+    [I.Boundaryless] [T2Space M] (D : RescaledUnitaryCharts P σ J α ι k₀ ρ₀)
+    (hg : ∀ (y : M) (v w : TangentSpace I y), inner ℝ v w = σ.eval₂ y v (J y w))
+    (hα : IsCircleConnectionForm α) (hρ₀ : 0 < ρ₀) {η : ℝ} (hη : 0 < η)
+    {s₀ : ∀ k : ℕ, Π y, PowerBundle P k y} (hs₀ : D.IsAsymptoticallyHolomorphic s₀)
+    (ht : IsUniformlyTransverse J α η s₀) :
+    ∃ lam₀ > 0, ∀ᶠ k : ℕ in Filter.atTop,
+      ∀ (s : Π y, PowerBundle P k y) (N : M → ℝ), (∀ y, ‖s₀ k y‖ ≤ N y) →
+      (∀ y, ContDiffAt ℝ ∞ (D.reading k y s) 0) →
+      (∀ y, D.jetNorm k 1 (fun y ↦ s y - s₀ k y) y ≤ lam₀) →
+      (∀ y, η / 4 ≤ N y → D.jetNorm k 2 (fun y ↦ s y - s₀ k y) y ≤ lam₀) →
+      ∃ (X : Type u) (_ : TopologicalSpace X) (_ : T2Space X) (j : C({x : M | s x = 0}, X))
+        (_ : RelCWComplex (Set.univ : Set X) (Set.range j)) (h : X ≃ₕ M),
+        IsClosedEmbedding j ∧ (∀ z, h (j z) = z) ∧
+        ∀ m < Module.finrank ℝ E / 2, IsEmpty (RelCWComplex.cell (Set.univ : Set X) m) := by
+  obtain ⟨lam₀, hlam₀, h⟩ := ht.exists_eventually_oneSection_of_jetNorm_sub_le D hg hα hρ₀ hη hs₀
+  refine ⟨lam₀, hlam₀, h.mono fun k ⟨hk, hk0, hks⟩ s N hN hsr h₁ h₂ ↦ ?_⟩
+  obtain ⟨hsm, htq, hd, hreg, C, δ, hjet, herr⟩ := hks s N hN hsr h₁ h₂
+  exact D.exists_relCWComplex_homotopyEquiv_zeroSet hρ₀ hk hk0 hsm htq hd (fun x _ ↦ hreg x) hjet
+    herr
+
+omit [IsContinuousRiemannianBundle E (fun x : M ↦ TangentSpace I x)] in
+/-- **Lefschetz connectivity for small changes of uniformly transverse sequences: the inclusion
+of the zero set is `(n - 1)`-connected.** In the setting of
+`IsUniformlyTransverse.exists_relCWComplex_homotopyEquiv_zeroSet_of_jetNorm_sub_le`,
+there is `lam₀ > 0` such that, for `k` large, for every section `s` of `PowerBundle P k` whose
+readings are smooth at the centres of the charts and every `N` with `‖s₀ k y‖ ≤ N y`, if the
+change `s - s₀ k` has `1`-jet norm at most `lam₀` everywhere and `2`-jet norm at most `lam₀`
+wherever `η / 4 ≤ N y`, and the zero set `Z = {x | s x = 0}` is nonempty, then the inclusion of
+`Z` into `M` is `(dim M / 2 - 1)`-connected. The same holds for every smaller bound in place of
+`lam₀`. -/
+theorem IsUniformlyTransverse.exists_isNConnected_zeroSet_inclusion_of_jetNorm_sub_le
+    [I.Boundaryless] [T2Space M] (D : RescaledUnitaryCharts P σ J α ι k₀ ρ₀)
+    (hg : ∀ (y : M) (v w : TangentSpace I y), inner ℝ v w = σ.eval₂ y v (J y w))
+    (hα : IsCircleConnectionForm α) (hρ₀ : 0 < ρ₀) {η : ℝ} (hη : 0 < η)
+    {s₀ : ∀ k : ℕ, Π y, PowerBundle P k y} (hs₀ : D.IsAsymptoticallyHolomorphic s₀)
+    (ht : IsUniformlyTransverse J α η s₀) :
+    ∃ lam₀ > 0, ∀ᶠ k : ℕ in Filter.atTop,
+      ∀ (s : Π y, PowerBundle P k y) (N : M → ℝ), (∀ y, ‖s₀ k y‖ ≤ N y) →
+      (∀ y, ContDiffAt ℝ ∞ (D.reading k y s) 0) →
+      (∀ y, D.jetNorm k 1 (fun y ↦ s y - s₀ k y) y ≤ lam₀) →
+      (∀ y, η / 4 ≤ N y → D.jetNorm k 2 (fun y ↦ s y - s₀ k y) y ≤ lam₀) → (∃ x, s x = 0) →
+      (ContinuousMap.subtypeVal {x : M | s x = 0}).IsNConnected (Module.finrank ℝ E / 2 - 1) := by
+  obtain ⟨lam₀, hlam₀, h⟩ := ht.exists_eventually_oneSection_of_jetNorm_sub_le D hg hα hρ₀ hη hs₀
+  refine ⟨lam₀, hlam₀, h.mono fun k ⟨hk, hk0, hks⟩ s N hN hsr h₁ h₂ hZ ↦ ?_⟩
+  obtain ⟨hsm, htq, hd, hreg, C, δ, hjet, herr⟩ := hks s N hN hsr h₁ h₂
+  exact D.isNConnected_zeroSet_inclusion hρ₀ hk hk0 hsm htq hd (fun x _ ↦ hreg x) hjet herr hZ
+
+end Change
 
 end SymplecticGeometry
 
