@@ -27,10 +27,10 @@ section `{[g, 0] | g ∈ G}`.
   derivative is `(a, b) ↦ ι𝔪 a`, read through `A ≃ 𝔪*` and the projection `𝔤 → 𝔪` along
   `𝔥 ⊕ 𝔮`, the form on `A × V` is `σ` on the second factor, that projection maps `𝔤_τ` onto `𝔪`
   with kernel meeting `𝔤_τ` in `𝔥`, and `K` fixes `0`.
-* The set where `ω` is nondegenerate is open
-  (`TauCeti.SmoothTwoForm.isOpen_setOf_nondegenerate_bilinFormAt`) and `G`-invariant
-  (`TauCeti.CotangentBundle.nondegenerate_bilinFormAt_balancedProductInducedForm_smul_iff`), and
-  `ω` restricts to a symplectic form on it
+* Nondegeneracy at `[1, 0]` gives a `G`-invariant open set containing the zero section on which
+  `ω` is nondegenerate
+  (`TauCeti.CotangentBundle.exists_isOpen_nondegenerate_bilinFormAt_balancedProductInducedForm`),
+  and `ω` restricts to a symplectic form on it
   (`TauCeti.SmoothForm.IsClosed.isSymplectic_mpullback_subtypeVal`).
 
 The last step follows the proof of Tau Ceti's
@@ -134,15 +134,12 @@ theorem exists_opens_isSymplectic_mpullback_balancedProductInducedForm :
   let := BalancedProduct.rightTranslationChartedSpace K (A × V) I 𝓘(ℝ, A × V) F
   have := BalancedProduct.isManifold_rightTranslation (K := K) (Z := A × V) (I := I)
     (IZ := 𝓘(ℝ, A × V)) (F := F)
-  -- `U` is the set of points at which the descended form is nondegenerate.
-  exact ⟨⟨_, SmoothTwoForm.isOpen_setOf_nondegenerate_bilinFormAt
-      (balancedProductInducedForm I G _ D.contMDiff_covectorCLM D.covectorCLM_smul
-        D.mpullback_smul_mpullback_snd_constSmooth
-        D.isMomentMap_mpullback_snd_constSmooth)⟩,
-    D.nondegenerate_bilinFormAt_balancedProductInducedForm_mk_zero,
-    fun k y hy ↦ (nondegenerate_bilinFormAt_balancedProductInducedForm_smul_iff k y).2 hy,
+  obtain ⟨U, hUo, hUG, hU0, hUnd⟩ :=
+    exists_isOpen_nondegenerate_bilinFormAt_balancedProductInducedForm
+      (D.nondegenerate_bilinFormAt_balancedProductInducedForm_mk_zero 1)
+  exact ⟨⟨U, hUo⟩, hU0, hUG,
     (isClosed_balancedProductInducedForm ((SymplecticForm.isClosed_constSmooth D.σ).mpullback _ _)
-      ).isSymplectic_mpullback_subtypeVal fun _ hy ↦ hy⟩
+      ).isSymplectic_mpullback_subtypeVal hUnd⟩
 
 end LocalModelData
 
