@@ -37,8 +37,9 @@ bundle.
 
 For a point `b` of the base, write `σ_b = TauCeti.PrincipalBundle.localSection Circle P b` for the
 preferred local section of `P` at `b`: `σ_b y` is the point of `P y` with fibre coordinate `1` in
-the preferred trivialization of `P` at `b`. Forms are pulled back along it read in the charted
-total space, as `TauCeti.PrincipalBundle.manifoldLocalSection Circle P b`. By
+the preferred trivialization of `P` at `b`. Forms are pulled back along Tau Ceti's
+`TauCeti.PrincipalBundle.preferredSection Circle P b`, which is `σ_b` read in the charted total
+space over the base set of that trivialization. By
 `TauCeti.AssociatedBundle.trivializationAt_mk_localSection` the preferred trivialization of
 `PowerBundle P k` at `b` reads `[σ_b y, z]` as `z`. Over its base set,
 `SymplecticGeometry.powerConnectionAt α k b` is Tau Ceti's flat derivative of that frame
@@ -88,8 +89,8 @@ point, `d A` is the curvature `F_α` of `α`
 (`SymplecticGeometry.IsCircleConnectionForm.curvature_apply_eq_mextDeriv_mpullback`), so the
 curvature of `D_k` is multiplication by `i k F_α`.
 
-The statements take `[∀ b, Nonempty (P b)]`, since `localSection`, through Mathlib's
-`Bundle.Trivialization.symm`, asks for it; a caller supplies it with
+The statements from the local formula on take `[∀ b, Nonempty (P b)]`, since `localSection`,
+through Mathlib's `Bundle.Trivialization.symm`, asks for it; a caller supplies it with
 `TauCeti.nonempty_fiber_of_nonempty Circle P`, as `Circle` is nonempty.
 
 ## Main definitions
@@ -151,7 +152,7 @@ namespace SymplecticGeometry
 variable {EB HB B : Type*} [NormedAddCommGroup EB] [NormedSpace ℝ EB] [TopologicalSpace HB]
   {IB : ModelWithCorners ℝ EB HB} [TopologicalSpace B] [ChartedSpace HB B] [IsManifold IB ∞ B]
   {P : B → Type*} [TopologicalSpace (TotalSpace Circle P)] [∀ b, TopologicalSpace (P b)]
-  [FiberBundle Circle P] [∀ b, Nonempty (P b)] [∀ b, MulAction Circleᵐᵒᵖ (P b)]
+  [FiberBundle Circle P] [∀ b, MulAction Circleᵐᵒᵖ (P b)]
   [PrincipalBundle Circle P] [ContMDiffFiberBundle ∞ Circle P IB (𝓡 1)]
 
 variable (α : SmoothForm (IB.prod (𝓡 1)) (ManifoldTotalSpace Circle P) ℝ 1) (k : ℤ)
@@ -164,14 +165,14 @@ def powerConnectionForm (b x : B) :
   ContinuousLinearMap.smulRightL ℝ ℝ ℂ (TangentSpace IB x) (PowerBundle P k x)
     ((Complex.I * k) • Complex.ofRealCLM.comp
       ((ContinuousAlternatingMap.ofSubsingleton ℝ (TangentSpace IB x) ℝ (0 : Fin 1)).symm
-        (TauCeti.mpullback IB (IB.prod (𝓡 1)) (manifoldLocalSection Circle P b) α.val x)))
+        (TauCeti.mpullback IB (IB.prod (𝓡 1)) (preferredSection Circle P b) α.val x)))
 
 /-- `powerConnectionForm α k b x w` sends `v` to `(i k (σ_b^* α)_x v) • w`. -/
 @[simp]
 theorem powerConnectionForm_apply (b x : B) (w : PowerBundle P k x) (v : TangentSpace IB x) :
     powerConnectionForm α k b x w v =
       (Complex.I * k * (TauCeti.mpullback IB (IB.prod (𝓡 1))
-        (manifoldLocalSection Circle P b) α.val x ![v] : ℝ)) • w := by
+        (preferredSection Circle P b) α.val x ![v] : ℝ)) • w := by
   simp [powerConnectionForm]
 
 /-- The connection `d + i k σ_b^* α` of `PowerBundle P k` over the base set of the preferred
@@ -228,6 +229,8 @@ theorem powerConnection_neg (s : Π x, PowerBundle P k x) (x : B) :
     frameCovariantDerivative_apply, powerConnectionForm_apply, Pi.neg_apply, map_neg,
     mvfderiv_neg, neg_smul, Finset.sum_neg_distrib, neg_add]
 
+variable [∀ b, Nonempty (P b)]
+
 /-- **The connection in the preferred frame.** If a section `s` of `PowerBundle P k` reads
 `[σ_x, f]` near `x`, where `σ_x` is the preferred local section of `P` at `x`, and `f` is
 differentiable at `x`, then `D_k s` at `x` is `[σ_x x, df_x + i k (σ_x^* α)_x f(x)]`. -/
@@ -239,7 +242,7 @@ theorem powerConnection_apply_trivializationAt {s : Π x, PowerBundle P k x}
       AssociatedBundle.mk Circle (localSection Circle P x x)
         (mvfderiv IB f x v +
           (Complex.I * k * (TauCeti.mpullback IB (IB.prod (𝓡 1))
-            (manifoldLocalSection Circle P x) α.val x ![v] : ℝ)) • f x) := by
+            (preferredSection Circle P x) α.val x ![v] : ℝ)) • f x) := by
   have hx := mem_baseSet_trivializationAt Circle P x
   have hxe : x ∈ (trivializationAt (PowerModel k) (PowerBundle P k) x).baseSet := by
     rwa [AssociatedBundle.baseSet_trivializationAt]
@@ -271,7 +274,7 @@ theorem powerConnection_apply_of_mdifferentiableAt {s : Π x, PowerBundle P k x}
         (mvfderiv IB (fun y ↦ (trivializationAt (PowerModel k) (PowerBundle P k) x
             ⟨y, s y⟩).2) x v +
           (Complex.I * k * (TauCeti.mpullback IB (IB.prod (𝓡 1))
-            (manifoldLocalSection Circle P x) α.val x ![v] : ℝ)) •
+            (preferredSection Circle P x) α.val x ![v] : ℝ)) •
             (trivializationAt (PowerModel k) (PowerBundle P k) x ⟨x, s x⟩).2) :=
   powerConnection_apply_trivializationAt α k ((mdifferentiableAt_section _ _).1 hs)
     (AssociatedBundle.eventually_eq_mk_localSection_trivializationAt s x) v
@@ -357,15 +360,14 @@ theorem powerConnection_eq_covariantDerivative (hα : IsCircleConnectionForm α)
       Filter.eventually_of_mem ((trivializationAt Circle P x).open_baseSet.mem_nhds hx)
         fun y hy ↦ AssociatedBundle.trivializationAt_symm_eq_mk hy _
     have hτ : MDifferentiableAt IB (IB.prod (𝓡 1))
-        (fun y ↦ ManifoldTotalSpace.homeomorph Circle P ⟨y, localSection Circle P x y⟩) x := by
-      rw [← funext (PrincipalBundle.manifoldLocalSection_def Circle P x)]
-      exact PrincipalBundle.mdifferentiableAt_manifoldLocalSection (IB := IB) (IG := 𝓡 1)
-        (n := ∞) (by simp) hx
+        (fun y ↦ ManifoldTotalSpace.homeomorph Circle P ⟨y, localSection Circle P x y⟩) x :=
+      ((contMDiffOn_homeomorph_mk_localSection ∞ IB (𝓡 1) x).contMDiffAt
+        ((trivializationAt Circle P x).open_baseSet.mem_nhds hx)).mdifferentiableAt (by simp)
     have hD : powerConnection α k c x = AssociatedBundle.covariantDerivative A c x := by
       ext v
       rw [powerConnection_apply_trivializationAt α k mdifferentiableAt_const hc v,
         covariantDerivative_mapCoeff_apply_of_eventuallyEq_mk α k hα hτ mdifferentiableAt_const
-          hc v, funext (PrincipalBundle.manifoldLocalSection_def Circle P x)]
+          hc v, (preferredSection_eventuallyEq hx).mpullback_eq]
     rw [powerConnection_apply, powerConnectionAt_def, AssociatedBundle.covariantDerivative_apply,
       hcx] at hD
     exact add_left_cancel hD
@@ -451,7 +453,7 @@ theorem isMetricCompatible_powerConnection : (powerConnection α k).IsMetricComp
     AssociatedBundle.trivializationAt_mk_localSection hx,
     AssociatedBundle.inner_mk, AssociatedBundle.inner_mk]
   -- The connection form `i k (σ_x^* α)` is skew-Hermitian, so its terms cancel.
-  generalize TauCeti.mpullback IB (IB.prod (𝓡 1)) (manifoldLocalSection Circle P x) α.val x
+  generalize TauCeti.mpullback IB (IB.prod (𝓡 1)) (preferredSection Circle P x) α.val x
     ![X x] = a
   rw [inner_add_left, inner_add_right, add_add_add_comm, left_eq_add]
   simp only [PowerModel.real_inner_eq_re_inner, inner_smul_left, inner_smul_right,
@@ -566,8 +568,7 @@ theorem curvatureOperator_powerConnection [CompleteSpace EB] [IB.Boundaryless]
   have hτ : ContMDiffOn IB (IB.prod (𝓡 1)) ∞
       (fun y ↦ ManifoldTotalSpace.homeomorph Circle P ⟨y, τ y⟩)
       (trivializationAt Circle P x).baseSet := by
-    rw [← funext (PrincipalBundle.manifoldLocalSection_def Circle P x)]
-    exact PrincipalBundle.contMDiffOn_manifoldLocalSection (IB := IB) (IG := 𝓡 1) (n := ∞) x
+    exact contMDiffOn_homeomorph_mk_localSection ∞ IB (𝓡 1) x
   have hU := (trivializationAt Circle P x).open_baseSet
   rw [curvatureOperator_powerConnection_of_frame α k hα hU hτ hxU
       ((contMDiffAt_section_iff x).1 hs) hsf hX hY,

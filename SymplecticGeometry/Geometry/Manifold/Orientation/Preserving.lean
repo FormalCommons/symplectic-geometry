@@ -11,6 +11,7 @@ import Mathlib.Geometry.Manifold.MFDeriv.NormedSpace
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.Basic
 import TauCeti.Topology.Algebra.Module.Determinant
 import TauCeti.Geometry.Manifold.Orientation.Pullback
+import TauCeti.Topology.VectorBundle.Trivialization
 
 /-!
 # Orientation-preserving maps between a manifold and its model space
@@ -209,16 +210,9 @@ theorem isOrientationPreservingAt_iff_map_eq_of_mem (o : Manifold.Orientation I 
           ((trivializationAt E (TangentSpace I) a).mapOrientation ι hx (o.orientationAt x)) =
         (trivializationAt E' (TangentSpace J) b).mapOrientation ι hp (o'.orientationAt (g x)) := by
   rw [isOrientationPreservingAt_iff_of_coe_eq o o' _ x D hDc]
-  have he : ((trivializationAt E (TangentSpace I) a).continuousLinearEquivAt ℝ x hx
-      ).toLinearEquiv = (trivializationAt E (TangentSpace I) a).linearEquivAt ℝ x hx := by
-    ext v
-    simp [Bundle.Trivialization.continuousLinearEquivAt_apply]
-  have he' : ((trivializationAt E' (TangentSpace J) b).continuousLinearEquivAt ℝ (g x) hp
-      ).toLinearEquiv = (trivializationAt E' (TangentSpace J) b).linearEquivAt ℝ (g x) hp := by
-    ext v
-    simp [Bundle.Trivialization.continuousLinearEquivAt_apply]
   simp only [ContinuousLinearEquiv.trans_toLinearEquiv, _root_.Orientation.map_trans,
-    Bundle.Trivialization.mapOrientation_apply, ContinuousLinearEquiv.toLinearEquiv_symm, he, he',
+    Bundle.Trivialization.mapOrientation_apply, ContinuousLinearEquiv.toLinearEquiv_symm,
+    Bundle.Trivialization.continuousLinearEquivAt_toLinearEquiv,
     ← _root_.Orientation.map_symm, Equiv.symm_apply_apply]
   exact (_root_.Orientation.map ι _).injective.eq_iff.symm
 

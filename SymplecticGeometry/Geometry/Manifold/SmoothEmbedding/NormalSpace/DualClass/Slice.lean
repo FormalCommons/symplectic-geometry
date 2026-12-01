@@ -717,9 +717,8 @@ theorem singularCohomologyMap_normalSlice_relDualClass (f : SmoothEmbedding I J 
     o.singularCohomologyMap_fiberThomPairMap_canonicalThomClass rfl e hx]
   have h : ν.map _ (m.trans (e.continuousLinearEquivAt ℝ x hx)).toLinearEquiv =
       e.mapOrientation _ hx (o x) := by
-    rw [Trivialization.mapOrientation_apply, ← hm, ← Orientation.map_trans]
-    -- `(e.continuousLinearEquivAt ℝ x hx).toLinearEquiv` is `e.linearEquivAt ℝ x hx`.
-    congr 1
+    rw [Trivialization.mapOrientation_apply, ← hm, ← Orientation.map_trans,
+      ContinuousLinearEquiv.trans_toLinearEquiv, e.continuousLinearEquivAt_toLinearEquiv ℝ]
   rw [← Orientation.singularCohomologyMap_modelThomGenerator _ ν hQ rfl, h,
     ContinuousLinearEquiv.complZeroPairIso_trans, Iso.trans_hom,
     TopPair.singularCohomologyMap_comp_apply]
