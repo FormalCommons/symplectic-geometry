@@ -186,14 +186,13 @@ variable {E H M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimen
   [TopologicalSpace H] {I : ModelWithCorners ℝ E H} [TopologicalSpace M] [CompactSpace M]
   [ChartedSpace H M] [IsManifold I ∞ M] {ι : Type*} [Fintype ι]
   {P : M → Type*} [TopologicalSpace (TotalSpace Circle P)] [∀ x, TopologicalSpace (P x)]
-  [FiberBundle Circle P] [∀ x, Nonempty (P x)] [∀ x, MulAction Circleᵐᵒᵖ (P x)]
+  [FiberBundle Circle P] [∀ x, MulAction Circleᵐᵒᵖ (P x)]
   [PrincipalBundle Circle P] [ContMDiffFiberBundle ∞ Circle P I (𝓡 1)]
   {σ : SmoothTwoForm I M} {J : SmoothAlmostComplexStructure I M}
   {α : SmoothForm (I.prod (𝓡 1)) (ManifoldTotalSpace Circle P) ℝ 1} {k₀ : ℕ} {ρ₀ : ℝ}
   (D : RescaledUnitaryCharts P σ J α ι k₀ ρ₀) [RiemannianBundle (fun x : M ↦ TangentSpace I x)]
   [IsContinuousRiemannianBundle E (fun x : M ↦ TangentSpace I x)]
 
-omit [∀ x, Nonempty (P x)] in
 /-- **The pair is not small on the critical set.** For a uniformly transverse pair `s` with
 constant `η > 0` of asymptotically holomorphic sequences, for `k` large, every point `a` of
 `pencilCriticalSet J k (s k)` has `η ≤ ‖s k a‖`. -/
@@ -224,7 +223,7 @@ variable {E H M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimen
   [TopologicalSpace H] {I : ModelWithCorners ℝ E H} [I.Boundaryless] [TopologicalSpace M]
   [CompactSpace M] [T2Space M] [ChartedSpace H M] [IsManifold I ∞ M] {ι : Type*} [Fintype ι]
   [DecidableEq ι] {P : M → Type*} [TopologicalSpace (TotalSpace Circle P)]
-  [∀ x, TopologicalSpace (P x)] [FiberBundle Circle P] [∀ x, Nonempty (P x)]
+  [∀ x, TopologicalSpace (P x)] [FiberBundle Circle P]
   [∀ x, MulAction Circleᵐᵒᵖ (P x)] [PrincipalBundle Circle P]
   [ContMDiffFiberBundle ∞ Circle P I (𝓡 1)]
   {σ : SmoothTwoForm I M} {J : SmoothAlmostComplexStructure I M}
@@ -241,7 +240,6 @@ variable (hg : ∀ (y : M) (v w : TangentSpace I y), inner ℝ v w = σ.eval₂ 
 
 include hg hJ hα hρ₀ hη hη' hs₀ hs₁ ht₁ ht
 
-omit [∀ x, Nonempty (P x)] in
 /-- **A zero of `∂` of the pencil quotient is far from the rest of the critical set.** Let `M`
 be closed, Hausdorff and preconnected, with the metric `g(v, w) = σ(v, J w)` of a compatible
 pair, `α` a connection form and `ρ₀ > 0`. Let the pair `s` of asymptotically holomorphic
@@ -274,7 +272,6 @@ theorem IsUniformlyTransverseQuotientDel.exists_eventually_le_rescaledDist_of_me
       (hk a b ha₀ ha₁ ha
         (delFunction_pencilQuotient_eq_zero_of_mem_pencilCriticalSet hb hb₀) hab)
 
-omit [∀ x, Nonempty (P x)] in
 /-- **The critical set of the pencil quotient is finite, separated and away from the zeros.**
 Let `M` be closed, Hausdorff and preconnected, with the metric `g(v, w) = σ(v, J w)` of a
 compatible pair, `α` a connection form and `ρ₀ > 0`. Let the pair `s` of asymptotically

@@ -96,14 +96,13 @@ variable {E H M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
   [TopologicalSpace H] {I : ModelWithCorners ℝ E H} [TopologicalSpace M] [ChartedSpace H M]
   [IsManifold I ∞ M]
   {P : M → Type*} [TopologicalSpace (TotalSpace Circle P)] [∀ x, TopologicalSpace (P x)]
-  [FiberBundle Circle P] [∀ x, Nonempty (P x)] [∀ x, MulAction Circleᵐᵒᵖ (P x)]
+  [FiberBundle Circle P] [∀ x, MulAction Circleᵐᵒᵖ (P x)]
   [PrincipalBundle Circle P] [ContMDiffFiberBundle ∞ Circle P I (𝓡 1)]
   {J : SmoothAlmostComplexStructure I M}
   {α : SmoothForm (I.prod (𝓡 1)) (ManifoldTotalSpace Circle P) ℝ 1}
   [RiemannianBundle (fun x : M ↦ TangentSpace I x)]
   {k : ℕ} {s : Π y, PowerBundle P k y × PowerBundle P k y} {a b : ℂ}
 
-omit [∀ x, Nonempty (P x)] in
 /-- **Members of the pencil at a holomorphic base point.** Let `M` have real dimension greater
 than `2`, and let `x` be a point where both components of the pair `s = (s⁰, s¹)` are
 differentiable, the `(0,1)`-parts of their derivatives for `powerConnection α k` vanish, and the
@@ -153,7 +152,6 @@ theorem norm_zeroOnePart_powerConnection_smul_sub_smul_lt_norm_oneZeroPart_of_in
       rw [hu, smul_smul, inv_mul_cancel₀ ha, one_smul]
     rw [hpair, hpair, hC, hC, hvw]
 
-omit [∀ x, Nonempty (P x)] in
 /-- **The `(1,0)`-part dominates at the zeros of a member of the pencil over a regular
 value.** Let `M` have real dimension greater than `2`, and let the pair `s = (s⁰, s¹)` of
 sections of `PowerBundle P k` be differentiable, with common zero set the finite set `B`, such that:
@@ -255,7 +253,7 @@ smaller operator norm than its complex-linear part, for the metric
 `TauCeti.SmoothTwoForm.Compatible.riemannianBundle` of `(σ, J)`. This is the hypothesis of the
 zero-set criterion `SymplecticGeometry.dualClass_zeroSet_eq_complexEulerClass_of_norm_dbar_lt`. -/
 theorem norm_complexAntilinearPart_smul_sub_smul_lt_norm_complexLinearPart_of_isRegularValue
-    [T1Space M] [FiniteDimensional ℝ E] [∀ x, Nonempty (P x)]
+    [T1Space M] [FiniteDimensional ℝ E]
     [RiemannianBundle (fun x : M ↦ TangentSpace I x)] (hρ₀ : 0 < ρ₀) {k : ℕ} (hk : k₀ ≤ k)
     (hk0 : k ≠ 0) (hc : σ.Compatible J)
     (hg : ∀ (y : M) (v w : TangentSpace I y), inner ℝ v w = σ.eval₂ y v (J y w))
@@ -313,7 +311,7 @@ variable {E M : Type} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensio
   [IsManifold I ∞ M] [CompactSpace M] [T2Space M] {ι : Type*} [Fintype ι]
   {P : M → Type} [TopologicalSpace (TotalSpace Circle P)] [∀ x, TopologicalSpace (P x)]
   [FiberBundle Circle P] [∀ x, MulAction Circleᵐᵒᵖ (P x)] [PrincipalBundle Circle P]
-  [ContMDiffFiberBundle ∞ Circle P I (𝓡 1)] [∀ x, Nonempty (P x)]
+  [ContMDiffFiberBundle ∞ Circle P I (𝓡 1)]
   [RiemannianBundle (fun x : M ↦ TangentSpace I x)]
   {σ : SmoothTwoForm I M} {J : SmoothAlmostComplexStructure I M}
   {α : SmoothForm (I.prod (𝓡 1)) (ManifoldTotalSpace Circle P) ℝ 1} {k₀ : ℕ} {ρ₀ : ℝ}

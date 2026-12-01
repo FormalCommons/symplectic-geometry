@@ -81,7 +81,7 @@ that, for large `k`, at every zero `b` of `s₀ k`, for `0 < r ≤ c` and `z ≠
 `b` with radius `r` satisfies `‖∂̄f y‖ < ‖∂f y‖`, for `f` the pencil quotient of `s` if
 `‖s y‖ ≤ 2 * ‖(s y).1‖`, and for `f` that of the swapped pair `y ↦ (s y).swap` otherwise. -/
 theorem norm_dbarFunction_lt_norm_delFunction_of_mem_closedBaseBall [T2Space M] [I.Boundaryless]
-    [FiniteDimensional ℝ E] [CompactSpace M] [PreconnectedSpace M] [∀ y, Nonempty (P y)]
+    [FiniteDimensional ℝ E] [CompactSpace M] [PreconnectedSpace M]
     (D : RescaledUnitaryCharts P σ J α (Fin 2) k₀ ρ₀)
     [RiemannianBundle (fun x : M ↦ TangentSpace I x)]
     [IsContinuousRiemannianBundle E (fun x : M ↦ TangentSpace I x)]
