@@ -80,9 +80,10 @@ theorem IsThomClass.singularCohomologyValueMap {R : C} {k : Type*} [Ring k] [Lin
     IsThomClass F E
       ((thomPair F E).singularCohomologyValueMap R k e.hom (finrank ℝ F) u) := by
   refine isThomClass_iff.2 ⟨(isThomClass_iff.1 hu).1, fun b ↦ ?_⟩
-  rw [← TopPair.singularCohomologyValueMap_naturality_apply,
-    ← TopPair.singularCohomologyValueIso_hom]
-  exact (Iso.toLinearEquiv _).span_singleton_apply_eq_top_iff.2 ((isThomClass_iff.1 hu).2 b)
+  have := (LinearEquiv.span_singleton_apply_eq_top_iff
+    (TopPair.singularCohomologyValueIso _ R k e _).toLinearEquiv).2 ((isThomClass_iff.1 hu).2 b)
+  rwa [Iso.toLinearEquiv_apply, TopPair.singularCohomologyValueIso_hom,
+    elementwise_of% TopPair.singularCohomologyMap_comp_homologyMap_linearYonedaObjMap] at this
 
 /-- **A change of the linear structure of the coefficients carries Thom classes to Thom
 classes.** -/
