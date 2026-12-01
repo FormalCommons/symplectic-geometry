@@ -8,7 +8,7 @@ module
 public import TauCeti.Geometry.Manifold.ModelTransport.Diffeomorph
 public import SymplecticGeometry.Topology.Sets.Opens.Basic
 public import TauCeti.Geometry.Manifold.LocalDiffeomorph.OpenSubset
-import SymplecticGeometry.Geometry.Manifold.Diffeomorph.RestrictScalars
+public import SymplecticGeometry.Geometry.Manifold.Diffeomorph.RestrictScalars
 
 /-!
 # A manifold re-modelled along a diffeomorphism of model spaces
@@ -43,6 +43,8 @@ manifold over `ℝⁿ`, or an open subset of `ℂ`, can so be modelled on a Eucl
   `SymplecticGeometry.remodelChart_mem_maximalAtlas_restrictScalars`: when `Φ` is a diffeomorphism
   of normed spaces over `𝕜`, the same for manifolds over a subfield `𝕜'` of `𝕜`, such as a real
   manifold charted on a complex vector space.
+* `SymplecticGeometry.remodelDiffeomorphRestrictScalars 𝕜' Ψ M`: in that setting, the identity of
+  `M` as a `C^n` diffeomorphism over `𝕜'` onto `Remodel Ψ M`.
 
 ## References
 
@@ -262,6 +264,38 @@ theorem comp_subtype_remodelDiffeomorph [T1Space M] (B : Finset (Remodel Φ M)) 
   funext fun x ↦ congrArg π (Subtype.ext
     (((remodelDiffeomorph Φ M).subtype_apply_coe _ x).trans
       (remodelDiffeomorph_apply Φ M x.val)))
+
+section RestrictScalarsDiffeomorph
+
+variable (𝕜' : Type*) [NontriviallyNormedField 𝕜'] [NormedAlgebra 𝕜' 𝕜]
+  {F : Type*} [NormedAddCommGroup F] [NormedSpace 𝕜 F] [NormedSpace 𝕜' F] [IsScalarTower 𝕜' 𝕜 F]
+  {F' : Type*} [NormedAddCommGroup F'] [NormedSpace 𝕜 F'] [NormedSpace 𝕜' F']
+  [IsScalarTower 𝕜' 𝕜 F'] (Ψ : F ≃ₘ^n⟮𝓘(𝕜, F), 𝓘(𝕜, F')⟯ F')
+  (X : Type*) [TopologicalSpace X] [ChartedSpace F X]
+
+/-- The identity of `X`, as a `C^n` diffeomorphism over a subfield `𝕜'` of `𝕜` from `X` to
+`Remodel Ψ X`, for a diffeomorphism `Ψ` of normed spaces over `𝕜`: for instance, for a real
+manifold charted on a complex vector space. -/
+def remodelDiffeomorphRestrictScalars : X ≃ₘ^n⟮𝓘(𝕜', F), 𝓘(𝕜', F')⟯ Remodel Ψ X :=
+  (remodelDiffeomorph Ψ X).restrictScalars' 𝕜'
+
+theorem remodelDiffeomorphRestrictScalars_def :
+    remodelDiffeomorphRestrictScalars 𝕜' Ψ X = (remodelDiffeomorph Ψ X).restrictScalars' 𝕜' :=
+  (rfl)
+
+@[simp]
+theorem coe_remodelDiffeomorphRestrictScalars :
+    ⇑(remodelDiffeomorphRestrictScalars 𝕜' Ψ X) = remodelHomeomorph Ψ X := by
+  rw [remodelDiffeomorphRestrictScalars_def, Diffeomorph.coe_restrictScalars',
+    coe_remodelDiffeomorph]
+
+@[simp]
+theorem coe_remodelDiffeomorphRestrictScalars_symm :
+    ⇑(remodelDiffeomorphRestrictScalars 𝕜' Ψ X).symm = (remodelHomeomorph Ψ X).symm := by
+  rw [remodelDiffeomorphRestrictScalars_def, Diffeomorph.restrictScalars'_symm,
+    Diffeomorph.coe_restrictScalars', coe_remodelDiffeomorph_symm]
+
+end RestrictScalarsDiffeomorph
 
 end SymplecticGeometry
 

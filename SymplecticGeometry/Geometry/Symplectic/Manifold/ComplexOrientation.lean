@@ -38,7 +38,8 @@ All of them are in the namespace `TauCeti.SmoothTwoForm`.
 * `Tames.volumeOrientation_eq_orientation`: the symplectic orientation of a form taming a smooth
   almost complex structure `J` is the complex orientation of `J`.
   `Tames.orientationAt_volumeOrientation` and `Tames.orientationAt_reindex_volumeOrientation`
-  say this at one point, the second for the orientation reindexed along `finCongr`.
+  say this at one point, the second for the orientation reindexed along `finCongr`;
+  `Tames.reindex_volumeOrientation_eq_orientation` is the second on the whole manifold.
 * `IsNondegenerate.complexEulerClass_eq_eulerClass`: on a surface, the
   Euler class `TauCeti.complexEulerClass` of the complex line bundle `(TM, J)` is the Euler class
   of the tangent bundle oriented by the symplectic orientation of `σ`. It follows from
@@ -141,6 +142,16 @@ theorem Tames.orientationAt_reindex_volumeOrientation (hJ : σ.Tames J)
   subst h
   rw [Manifold.Orientation.orientationAt_reindex, hJ.orientationAt_volumeOrientation hn,
     finCongr_refl, Orientation.reindex_refl, Equiv.refl_apply]
+
+/-- If a smooth two-form `σ` on a manifold of dimension `2 n` tames a smooth almost complex
+structure `J`, and `2 n = k`, then the symplectic orientation of `σ`, reindexed to `Fin k`, is the
+complex orientation of `J` indexed by `Fin k`. -/
+theorem Tames.reindex_volumeOrientation_eq_orientation (hJ : σ.Tames J)
+    (hn : finrank ℝ E = 2 * n) {k : ℕ} (h : 2 * n = k) :
+    (hJ.isNondegenerate.volumeOrientation hn).reindex (finCongr h) = J.orientation (hn.trans h) :=
+  Manifold.Orientation.ext fun x ↦ by
+    rw [hJ.orientationAt_reindex_volumeOrientation hn h,
+      SmoothAlmostComplexStructure.orientationAt_orientation]
 
 end Tames
 
