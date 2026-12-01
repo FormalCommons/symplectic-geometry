@@ -233,21 +233,21 @@ theorem exists_jetNorm_add_sum_sub_le [T2Space M] [I.Boundaryless] [FiniteDimens
       ∑ i ∈ S, fun y ↦ (t i y).2 := by
     funext y
     simp [Finset.sum_apply, Prod.snd_sum]
-  have hpos : ∀ a ∈ pencilCriticalSet J k (s₀ k), 0 < ‖s₀ k a‖ := fun _ ha ↦
-    norm_pos_iff.2 (ne_zero_of_mem_pencilCriticalSet ha)
   -- The first component is bounded through `s₀`, the second through the swapped pair.
   obtain ⟨hb₁, hb₁'⟩ := h₁ S x c (fun i y ↦ (t i y).1) hdisj hc₁' fun i hi ↦ by
     rcases isPairCorrection_iff.1 (hform i hi) with ⟨hb, h⟩ | ⟨-, -, h⟩ | ⟨hx, hx₂, h⟩
     · exact .inl ⟨hb, by rw [h]⟩
     · exact .inr (.inl (by funext y; simp [h]))
     · have h₂ := Prod.norm_le_two_mul_norm_snd_of_two_mul_norm_fst_le hx₂.le
-      have h₀ : (s₀ k (x i)).2 ≠ 0 := norm_pos_iff.1 (by linarith [hpos _ hx])
+      have h₀ : (s₀ k (x i)).2 ≠ 0 :=
+        Prod.snd_ne_zero_of_norm_fst_lt (by linarith [norm_nonneg (s₀ k (x i)).1])
       exact .inr (.inr ⟨h₀, h₂, delFunction_pencilQuotient_eq_zero_of_mem_pencilCriticalSet
         (by rwa [pencilCriticalSet_swap]) h₀, by funext y; simp [h]⟩)
   obtain ⟨hb₂, hb₂'⟩ := h₂ S x c (fun i y ↦ (t i y).2) hdisj hc₂' fun i hi ↦ by
     rcases isPairCorrection_iff.1 (hform i hi) with ⟨hb, h⟩ | ⟨hx, hx₁, h⟩ | ⟨-, -, h⟩
     · exact .inl ⟨by simp [hb], by funext y; simp [h]⟩
-    · have h₀ : (s₀ k (x i)).1 ≠ 0 := norm_pos_iff.1 (by linarith [hpos _ hx])
+    · have h₀ : (s₀ k (x i)).1 ≠ 0 :=
+        Prod.fst_ne_zero_of_norm_le_mul_norm_fst (ne_zero_of_mem_pencilCriticalSet hx) hx₁
       exact .inr (.inr ⟨h₀, by simpa [Prod.norm_swap] using hx₁,
         by simpa using delFunction_pencilQuotient_eq_zero_of_mem_pencilCriticalSet hx h₀,
         by funext y; simp [h]⟩)

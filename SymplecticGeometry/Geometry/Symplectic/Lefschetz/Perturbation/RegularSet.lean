@@ -154,10 +154,7 @@ theorem norm_dbarFunction_lt_norm_delFunction_add_sum
   have hz0 : z ≠ 0 := by
     rintro rfl
     rw [D.chart_symm_zero hk] at hy hyC
-    rcases isPairCorrection_iff.1 (hS i hi) with ⟨h0, -⟩ | ⟨hx, -⟩ | ⟨hx, -⟩
-    · exact hy h0
-    · exact hyC hx
-    · exact hyC hx
+    exact (hS i hi).eq_zero_or_mem_pencilCriticalSet.elim hy hyC
   have hc₁ : ‖c i‖ ≤ c₁ * r ^ 2 := (hc i hi).trans (by gcongr; exact min_le_left _ _)
   have hc₂ : ‖c i‖ ≤ c₂ * r ^ 2 := (hc i hi).trans (by gcongr; exact min_le_right _ _)
   rcases isPairCorrection_iff.1 (hS i hi) with
