@@ -93,8 +93,10 @@ divisor is the image of the holomorphic (resp. smooth) embedding `Blowup.divisor
   `SymplecticGeometry.Blowup.isLocalDiffeomorph_inr`
   and their real forms: the canonical maps are local biholomorphisms, resp. diffeomorphisms.
 * `SymplecticGeometry.Blowup.contMDiff_blowdown`,
-  `SymplecticGeometry.Blowup.blowdown_eq_center_iff`:
-  the blowdown is holomorphic, and the preimage of `p₀` is the exceptional divisor.
+  `SymplecticGeometry.Blowup.blowdown_eq_center_iff`,
+  `SymplecticGeometry.Blowup.image_blowdown_exceptionalDivisor`:
+  the blowdown is holomorphic, the preimage of `p₀` is the exceptional divisor, and the divisor
+  maps onto `p₀`.
 * `SymplecticGeometry.Blowup.isLocalDiffeomorphAt_blowdown`: off the divisor, the blowdown is a
   local biholomorphism.
 * `SymplecticGeometry.Blowup.contMDiffOn_lift`: the map to the model is holomorphic on the image
@@ -181,6 +183,10 @@ def puncturedOpens (_c : BlowupChart (n := n) M p₀) : Opens M :=
 
 @[simp]
 theorem mem_puncturedOpens {x : M} : x ∈ puncturedOpens c ↔ x ≠ p₀ := Iff.rfl
+
+@[simp]
+theorem coe_puncturedOpens : (puncturedOpens c : Set M) = {p₀}ᶜ :=
+  Set.ext fun _ ↦ mem_puncturedOpens c
 
 /-- An injective map that fixes `p₀` sends `M \ {p₀}` into itself. -/
 theorem apply_mem_puncturedOpens {Φ : M → M} (hΦ : Function.Injective Φ) (hp₀ : Φ p₀ = p₀)
@@ -859,6 +865,17 @@ theorem blowdown_eq_center_iff {z : Blowup c} : blowdown c z = p₀ ↔ z ∈ ex
   · rw [blowdown_inr, inr_mem_exceptionalDivisor_iff]
     refine ⟨fun h ↦ of_not_not fun h0 ↦ c.symm_apply_ne y.property h0 h, fun h ↦ ?_⟩
     rw [h, c.symm_zero]
+
+/-- The preimage of the centre under the blowdown is the exceptional divisor. -/
+@[simp]
+theorem preimage_blowdown_center : blowdown c ⁻¹' {p₀} = exceptionalDivisor c :=
+  Set.ext fun _ ↦ blowdown_eq_center_iff c
+
+/-- The blowdown sends the exceptional divisor onto the centre. -/
+@[simp]
+theorem image_blowdown_exceptionalDivisor : blowdown c '' exceptionalDivisor c = {p₀} := by
+  rw [exceptionalDivisor_def, ← range_comp]
+  simp [Function.comp_def]
 
 /-- A point of the blowup off the exceptional divisor is the image under `inl` of its
 blowdown. -/
