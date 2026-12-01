@@ -32,7 +32,12 @@ the coordinate expression of `ϕ` takes the coordinate of each vector `v` to the
 `ϕ v` (`ContinuousLinearMap.inCoordinates_apply_trivializationAt`). For a field of linear maps
 `Φ y : E₁ (b₁ y) →L[𝕜] E₂ (b₂ y)` along maps `b₁`, `b₂` continuous at `x`, this holds near `x`
 in the trivializations at `b₁ x` and `b₂ x`
-(`ContinuousLinearMap.eventuallyEq_inCoordinates_apply_trivializationAt`).
+(`ContinuousLinearMap.eventuallyEq_inCoordinates_apply_trivializationAt`). A field of linear maps
+`L x : E₁ x →L[𝕜] E₂ (g x)` that is continuous as a map of total spaces over a set `K` is, read in
+the trivializations at `x₀ ∈ K` and at `g x₀`, continuous within `K` at `x₀` as soon as `g` is
+(`ContinuousOn.continuousWithinAt_inCoordinates`). Its proof follows that of Tau Ceti's
+`TauCeti.continuousOn_continuousLinearMapAt_comp_symmL`, which asks for continuity on the whole
+total space.
 -/
 
 public section
@@ -115,6 +120,43 @@ theorem ContinuousLinearMap.eventuallyEq_inCoordinates_apply_trivializationAt
   filter_upwards [hb₁.eventually_mem_baseSet_trivializationAt F₁ E₁,
     hb₂.eventually_mem_baseSet_trivializationAt F₂ E₂] with y hy₁ hy₂
   exact inCoordinates_apply_trivializationAt hy₁ hy₂ (Φ y) (t y)
+
+/-- Let `L x : E₁ x →L[𝕜] E₂ (g x)` be a field of continuous linear maps over a map `g` of the
+bases, such that `v ↦ L v.proj v.snd` is continuous, as a map of total spaces, over a set `K`.
+If `g` is continuous within `K` at `x₀ ∈ K`, then `L` read in the trivializations at `x₀` and at
+`g x₀` is continuous within `K` at `x₀`, as a map to `F₁ →L[𝕜] F₂`. -/
+theorem ContinuousOn.continuousWithinAt_inCoordinates [CompleteSpace 𝕜] [FiniteDimensional 𝕜 F₁]
+    {K : Set B} {x₀ : B} {g : B → B'} {L : ∀ x, E₁ x →L[𝕜] E₂ (g x)}
+    (hL : ContinuousOn (fun v : TotalSpace F₁ E₁ ↦ TotalSpace.mk' F₂ (g v.proj) (L v.proj v.snd))
+      (TotalSpace.proj ⁻¹' K))
+    (hx₀ : x₀ ∈ K) (hg : ContinuousWithinAt g K x₀) :
+    ContinuousWithinAt
+      (fun x ↦ ContinuousLinearMap.inCoordinates F₁ E₁ F₂ E₂ x₀ x (g x₀) (g x) (L x)) K x₀ := by
+  set e₁ := trivializationAt F₁ E₁ x₀
+  set e₂ := trivializationAt F₂ E₂ (g x₀)
+  have he₁ : x₀ ∈ e₁.baseSet := FiberBundle.mem_baseSet_trivializationAt' x₀
+  have he₂ : g x₀ ∈ e₂.baseSet := FiberBundle.mem_baseSet_trivializationAt' (g x₀)
+  set t := e₁.baseSet ∩ g ⁻¹' e₂.baseSet
+  have ht : t ∈ 𝓝[K] x₀ := Filter.inter_mem (mem_nhdsWithin_of_mem_nhds
+    (e₁.open_baseSet.mem_nhds he₁)) (hg (e₂.open_baseSet.mem_nhds he₂))
+  rw [← continuousWithinAt_inter' ht]
+  refine continuousWithinAt_clm_apply.2 fun u ↦ ?_
+  -- Applied to `u`, the field is the coordinate of `L x` applied to the vector of coordinate `u`.
+  have hsec : ContinuousOn (fun x ↦ TotalSpace.mk' F₁ x (e₁.symm x u)) e₁.baseSet :=
+    e₁.continuousOn_symm.comp (continuous_id.prodMk continuous_const).continuousOn
+      fun x hx ↦ ⟨hx, Set.mem_univ _⟩
+  have hLsec : ContinuousWithinAt
+      (fun x ↦ TotalSpace.mk' F₂ (g x) (L x (e₁.symm x u))) (K ∩ t) x₀ :=
+    (hL.comp (hsec.mono fun x (hx : x ∈ K ∩ t) ↦ hx.2.1) fun x (hx : x ∈ K ∩ t) ↦ hx.1) x₀
+      ⟨hx₀, he₁, he₂⟩
+  have he : ContinuousWithinAt (fun x ↦ (e₂ ⟨g x, L x (e₁.symm x u)⟩).2) (K ∩ t) x₀ :=
+    continuous_snd.continuousAt.comp_continuousWithinAt
+      ((e₂.continuousOn.continuousWithinAt (e₂.mem_source.2 he₂)).comp hLsec
+        fun x hx ↦ e₂.mem_source.2 hx.2.2)
+  refine he.congr (fun x hx ↦ ?_) ?_
+  · rw [← ContinuousLinearMap.inCoordinates_apply_trivializationAt hx.2.1 hx.2.2,
+      e₁.apply_mk_symm hx.2.1]
+  · rw [← ContinuousLinearMap.inCoordinates_apply_trivializationAt he₁ he₂, e₁.apply_mk_symm he₁]
 
 end OfForallApply
 

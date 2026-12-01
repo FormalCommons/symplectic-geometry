@@ -10,6 +10,7 @@ public import Mathlib.Topology.VectorBundle.Riemannian
 public import TauCeti.Topology.VectorBundle.Riemannian.Hermitian
 import Mathlib.Analysis.Normed.Module.RCLike.Basic
 import SymplecticGeometry.Analysis.Normed.Module.FiniteDimension
+import SymplecticGeometry.Topology.VectorBundle.Coordinates
 
 /-!
 # Uniform bounds for injective and for surjective fibre maps
@@ -44,8 +45,9 @@ a compact subset of the total space (Tau Ceti's `IsCompact.norm_le_bundle`), on 
 of `‖L x v‖` is continuous and hence bounded, and the bound on unit vectors gives the bound on all
 vectors by `antilipschitz_of_bound_of_norm_one`. No trivialization appears in that proof.
 
-The surjective case is local. Near a point `x₀ ∈ K`, reading `L` in trivializations of `E₁` at
-`x₀` and of `E₂` at `g x₀` gives a family of maps between the model fibres, continuous at `x₀`
+The surjective case is local. Near a point `x₀ ∈ K`, `L` read in the trivializations of `E₁` at
+`x₀` and of `E₂` at `g x₀` (`ContinuousLinearMap.inCoordinates`) is a family of maps between the
+model fibres, continuous within `K` at `x₀` (`ContinuousOn.continuousWithinAt_inCoordinates`)
 and onto there, to which `ContinuousWithinAt.exists_eventually_norm_le_mul_norm_comp` applies.
 The fibre norms are comparable to the model norm near `x₀`, and compactness of `K` makes the
 constant uniform, as in Tau Ceti's `IsCompact.exists_forall_norm_le_mul_norm_apply`.
@@ -111,20 +113,22 @@ open scoped Topology
 
 namespace Bundle.Trivialization
 
-variable {B : Type*} [TopologicalSpace B] {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
-  [FiniteDimensional ℝ F] {E : B → Type*} [TopologicalSpace (TotalSpace F E)]
-  [∀ b, NormedAddCommGroup (E b)] [∀ b, NormedSpace ℝ (E b)] [FiberBundle F E]
-  [TauCeti.ContinuousFiberNorm F E]
+variable {B : Type*} [TopologicalSpace B] {F : Type*} [NormedAddCommGroup F]
+  {E : B → Type*} [TopologicalSpace (TotalSpace F E)] [∀ b, NormedAddCommGroup (E b)]
+  {𝕜 : Type*} [RCLike 𝕜] [NormedSpace 𝕜 F] [∀ b, NormedSpace 𝕜 (E b)] [FiberBundle F E]
+  [TauCeti.ContinuousFiberNorm F E] [FiniteDimensional 𝕜 F]
 
+variable (𝕜) in
 /-- **Local upper bound of the fibre norms.** For a linear trivialization `e` of a vector bundle
 with finite-dimensional model fibre `F` and continuous fibre norm, near each point `x₀` of the base
 set the fibre norm is bounded by a fixed multiple of the norm of `F`: `‖e.symm x v‖ ≤ C * ‖v‖`
 for all `v : F` and all `x` near `x₀`. -/
-theorem exists_eventually_norm_symm_le_mul_norm (e : Trivialization F (π F E)) [e.IsLinear ℝ]
+theorem exists_eventually_norm_symm_le_mul_norm (e : Trivialization F (π F E)) [e.IsLinear 𝕜]
     {x₀ : B} (hx₀ : x₀ ∈ e.baseSet) :
     ∃ C : ℝ, ∀ᶠ x in 𝓝 x₀, ∀ v : F, ‖e.symm x v‖ ≤ C * ‖v‖ := by
+  have := FiniteDimensional.proper_rclike 𝕜 F
   -- At `x₀` itself, the comparison on the compact set `{x₀}` gives `‖e.symm x₀ v‖ ≤ C' ‖v‖`.
-  obtain ⟨C', _, hC'⟩ := e.exists_norm_symm_le_and_norm_le_of_isCompact ℝ isCompact_singleton
+  obtain ⟨C', _, hC'⟩ := e.exists_norm_symm_le_and_norm_le_of_isCompact 𝕜 isCompact_singleton
     (singleton_subset_iff.2 hx₀)
   refine ⟨C' + 1, ?_⟩
   have hφ : ContinuousOn (fun z : B × F ↦ ‖e.symm z.1 z.2‖) (e.baseSet ×ˢ univ) :=
@@ -140,15 +144,19 @@ theorem exists_eventually_norm_symm_le_mul_norm (e : Trivialization F (π F E)) 
       linarith
     exact hcont.eventually (gt_mem_nhds h₀)
   filter_upwards [hsphere, e.open_baseSet.mem_nhds hx₀] with x hx hxe v
-  rw [← e.symmL_apply (R := ℝ) hxe]
   rcases eq_or_ne v 0 with rfl | hv
-  · simp
-  -- Writing `v = ‖v‖ • u` with `‖u‖ = 1`, linearity of `e.symmL ℝ x` reduces the bound to `u`.
+  · rw [← e.symmL_apply (R := 𝕜) hxe]
+    simp
+  -- Writing `v = ‖v‖ • u` with `‖u‖ = 1`, linearity of `e.symm x` reduces the bound to `u`.
   have hv' : ‖v‖ ≠ 0 := norm_ne_zero_iff.2 hv
-  have hu : ‖v‖⁻¹ • v ∈ Metric.sphere (0 : F) 1 := by simp [norm_smul, hv']
-  have h := hx _ hu
-  rw [← e.symmL_apply (R := ℝ) hxe, map_smul, norm_smul, norm_inv, norm_norm] at h
-  calc ‖e.symmL ℝ x v‖ = ‖v‖ * (‖v‖⁻¹ * ‖e.symmL ℝ x v‖) := by field_simp
+  set u : F := ((‖v‖⁻¹ : ℝ) : 𝕜) • v
+  have hu : u ∈ Metric.sphere (0 : F) 1 := by simp [u, norm_smul, hv']
+  have hnorm : ‖e.symm x u‖ = ‖v‖⁻¹ * ‖e.symm x v‖ := by
+    rw [← e.symmL_apply (R := 𝕜) hxe, ← e.symmL_apply (R := 𝕜) hxe, map_smul, norm_smul]
+    simp
+  have h := hx u hu
+  rw [hnorm] at h
+  calc ‖e.symm x v‖ = ‖v‖ * (‖v‖⁻¹ * ‖e.symm x v‖) := by field_simp
     _ ≤ ‖v‖ * (C' + 1) := by gcongr
     _ = (C' + 1) * ‖v‖ := mul_comm _ _
 
@@ -189,63 +197,53 @@ theorem IsCompact.exists_norm_le_mul_norm_comp_bundle {K : Set X} (hK : IsCompac
     set e₂ := trivializationAt F₂ E₂ (g x₀)
     have he₁ : x₀ ∈ e₁.baseSet := FiberBundle.mem_baseSet_trivializationAt' x₀
     have he₂ : g x₀ ∈ e₂.baseSet := FiberBundle.mem_baseSet_trivializationAt' (g x₀)
-    set t := e₁.baseSet ∩ g ⁻¹' e₂.baseSet
-    have ht : t ∈ 𝓝[K] x₀ := inter_mem (mem_nhdsWithin_of_mem_nhds
+    have ht : e₁.baseSet ∩ g ⁻¹' e₂.baseSet ∈ 𝓝[K] x₀ := inter_mem (mem_nhdsWithin_of_mem_nhds
       (e₁.open_baseSet.mem_nhds he₁)) (hg x₀ hx₀ (e₂.open_baseSet.mem_nhds he₂))
     -- `L` read in the trivializations, as a family of maps `F₁ →L[ℝ] F₂`.
     set M : X → F₁ →L[ℝ] F₂ := fun x ↦
-      (e₂.continuousLinearMapAt ℝ (g x)).comp ((L x).comp (e₁.symmL ℝ x)) with hM
-    have hMc : ContinuousWithinAt M K x₀ := by
-      rw [← continuousWithinAt_inter' ht]
-      refine continuousWithinAt_clm_apply.2 fun u ↦ ?_
-      have hsec : ContinuousOn (fun x ↦ TotalSpace.mk' F₁ x (e₁.symm x u)) e₁.baseSet :=
-        e₁.continuousOn_symm.comp (continuous_id.prodMk continuous_const).continuousOn
-          fun x hx ↦ ⟨hx, mem_univ _⟩
-      have hLsec : ContinuousWithinAt
-          (fun x ↦ TotalSpace.mk' F₂ (g x) (L x (e₁.symm x u))) (K ∩ t) x₀ :=
-        (hL.comp (hsec.mono fun x (hx : x ∈ K ∩ t) ↦ hx.2.1) fun x (hx : x ∈ K ∩ t) ↦ hx.1) x₀
-          ⟨hx₀, he₁, he₂⟩
-      have he : ContinuousWithinAt (fun x ↦ (e₂ ⟨g x, L x (e₁.symm x u)⟩).2) (K ∩ t) x₀ :=
-        continuous_snd.continuousAt.comp_continuousWithinAt
-          ((e₂.continuousOn.continuousWithinAt (e₂.mem_source.2 he₂)).comp hLsec
-            fun x hx ↦ e₂.mem_source.2 hx.2.2)
-      refine he.congr (fun x hx ↦ ?_) ?_
-      · simp only [hM, ContinuousLinearMap.comp_apply, e₁.symmL_apply hx.2.1]
-        exact e₂.continuousLinearMapAt_apply_of_mem ℝ hx.2.2 _
-      · simp only [hM, ContinuousLinearMap.comp_apply, e₁.symmL_apply he₁]
-        exact e₂.continuousLinearMapAt_apply_of_mem ℝ he₂ _
-    have hMs : Function.Surjective (M x₀) := fun y ↦ by
-      obtain ⟨v, hv⟩ := hsurj x₀ hx₀ (e₂.symmL ℝ (g x₀) y)
-      exact ⟨e₁.continuousLinearMapAt ℝ x₀ v, by
-        simp only [hM, ContinuousLinearMap.comp_apply]
-        rw [e₁.symmL_continuousLinearMapAt he₁, hv, e₂.continuousLinearMapAt_symmL he₂]⟩
-    obtain ⟨C, hC⟩ := hMc.exists_eventually_norm_le_mul_norm_comp hMs
-    obtain ⟨C₁, hC₁⟩ := e₁.exists_eventually_norm_symm_le_mul_norm he₁
+      ContinuousLinearMap.inCoordinates F₁ E₁ F₂ E₂ x₀ x (g x₀) (g x) (L x) with hM
+    have hMs : Function.Surjective (M x₀) := by
+      simp only [hM, ContinuousLinearMap.inCoordinates_eq he₁ he₂, ContinuousLinearMap.coe_comp,
+        ContinuousLinearEquiv.coe_coe]
+      exact (EquivLike.surjective _).comp ((hsurj x₀ hx₀).comp (EquivLike.surjective _))
+    obtain ⟨C, hC⟩ :=
+      (hL.continuousWithinAt_inCoordinates hx₀ (hg x₀ hx₀)).exists_eventually_norm_le_mul_norm_comp
+        hMs
+    obtain ⟨C₁, hC₁⟩ := e₁.exists_eventually_norm_symm_le_mul_norm ℝ he₁
     obtain ⟨C₂, hC₂⟩ := e₂.exists_eventually_norm_le_mul_norm_symm ℝ he₂
     refine ⟨max C₂ 0 * max C 0 * max C₁ 0, ?_⟩
     filter_upwards [hC, ht, mem_nhdsWithin_of_mem_nhds hC₁,
       (hg x₀ hx₀).tendsto.eventually hC₂] with x hCx hxt hC₁x hC₂x ℓ
+    -- The fibre equivalences of the two trivializations at `x` and at `g x`.
+    set φ₁ := e₁.continuousLinearEquivAt ℝ x hxt.1
+    set φ₂ := e₂.continuousLinearEquivAt ℝ (g x) hxt.2
+    have hφ₁ (u : F₁) : φ₁.symm u = e₁.symm x u := by
+      simp [φ₁, e₁.symm_apply hxt.1]
+    have hφ₂ (u : F₂) : φ₂.symm u = e₂.symm (g x) u := by
+      simp [φ₂, e₂.symm_apply hxt.2]
     -- Pull `ℓ` back to `F₂` along the trivialization.
-    set ℓ' := ℓ.comp (e₂.symmL ℝ (g x))
+    set ℓ' := ℓ.comp (φ₂.symm : F₂ →L[ℝ] E₂ (g x))
     have h₂ : ‖ℓ‖ ≤ max C₂ 0 * ‖ℓ'‖ := by
       refine ℓ.opNorm_le_bound (by positivity) fun w ↦ ?_
-      have hw := hC₂x (e₂.continuousLinearMapAt ℝ (g x) w)
-      rw [← e₂.symmL_apply (R := ℝ) hxt.2, e₂.symmL_continuousLinearMapAt hxt.2] at hw
-      calc ‖ℓ w‖ = ‖ℓ' (e₂.continuousLinearMapAt ℝ (g x) w)‖ := by
-            simp only [ℓ', ContinuousLinearMap.comp_apply, e₂.symmL_continuousLinearMapAt hxt.2]
-        _ ≤ ‖ℓ'‖ * ‖e₂.continuousLinearMapAt ℝ (g x) w‖ := ℓ'.le_opNorm _
+      have hw := hC₂x (φ₂ w)
+      rw [← hφ₂, φ₂.symm_apply_apply] at hw
+      calc ‖ℓ w‖ = ‖ℓ' (φ₂ w)‖ := by simp [ℓ']
+        _ ≤ ‖ℓ'‖ * ‖φ₂ w‖ := ℓ'.le_opNorm _
         _ ≤ ‖ℓ'‖ * (max C₂ 0 * ‖w‖) := by
             gcongr; exact hw.trans (by gcongr; exact le_max_left _ _)
         _ = max C₂ 0 * ‖ℓ'‖ * ‖w‖ := by ring
-    have hcomp : ℓ'.comp (M x) = (ℓ.comp (L x)).comp (e₁.symmL ℝ x) := by
+    have hcomp : ℓ'.comp (M x) = (ℓ.comp (L x)).comp (φ₁.symm : F₁ →L[ℝ] E₁ x) := by
       ext u
-      simp only [ℓ', hM, ContinuousLinearMap.comp_apply, e₂.symmL_continuousLinearMapAt hxt.2]
-    have h₁ : ‖(ℓ.comp (L x)).comp (e₁.symmL ℝ x)‖ ≤ max C₁ 0 * ‖ℓ.comp (L x)‖ := by
+      simp only [ℓ', hM, ContinuousLinearMap.inCoordinates_eq hxt.1 hxt.2,
+        ContinuousLinearMap.comp_apply, ContinuousLinearEquiv.coe_coe]
+      -- `inCoordinates_eq` gives `φ₁` and `φ₂` written without the names `e₁` and `e₂`.
+      exact congrArg ℓ (φ₂.symm_apply_apply _)
+    have h₁ : ‖(ℓ.comp (L x)).comp (φ₁.symm : F₁ →L[ℝ] E₁ x)‖ ≤ max C₁ 0 * ‖ℓ.comp (L x)‖ := by
       refine ContinuousLinearMap.opNorm_le_bound _ (by positivity) fun u ↦ ?_
-      calc ‖(ℓ.comp (L x)) (e₁.symmL ℝ x u)‖ ≤ ‖ℓ.comp (L x)‖ * ‖e₁.symmL ℝ x u‖ :=
+      calc ‖(ℓ.comp (L x)) (φ₁.symm u)‖ ≤ ‖ℓ.comp (L x)‖ * ‖φ₁.symm u‖ :=
             (ℓ.comp (L x)).le_opNorm _
         _ ≤ ‖ℓ.comp (L x)‖ * (max C₁ 0 * ‖u‖) := by
-            rw [e₁.symmL_apply hxt.1]
+            rw [hφ₁]
             gcongr; exact (hC₁x u).trans (by gcongr; exact le_max_left _ _)
         _ = max C₁ 0 * ‖ℓ.comp (L x)‖ * ‖u‖ := by ring
     have hℓ' : ‖ℓ'‖ ≤ max C 0 * ‖ℓ'.comp (M x)‖ :=
