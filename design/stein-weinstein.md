@@ -6362,22 +6362,29 @@ containing `ι '' closedBall 0 1`:
       The moving slope parameter and the bounds in it are this design's.
     - *Building issues*, in order, after those of #12495, each with its
       blockers:
+      - The bound `C / w` on the second derivatives of the smoothed
+        maximum and of the smoothed minimum in the width and the two
+        arguments, stated once for `smoothedAbs` through
+        `smoothedAbs_eq_mul_smoothedAbs_one` and
+        `exists_forall_iteratedDeriv_two_smoothedAbs_le` and derived for
+        the two from it, generally enough for the join `M`–`S` to use it
+        too, beside the lemmas of the smoothed minimum in its width (the
+        first building issue of the join `M`–`S`) in
+        `Analysis/SpecialFunctions/SmoothedMax/`, about 100 lines,
+        blocked by that issue.
       - `lineSqrtLeaf` in its slope parameter: smoothness of
         `lineSqrtLeaf` and `lineSqrtLeafOverR` in `(γ, r)` and `(γ, R)`
         on `Ioo 0 (1 / 100)`, `0 ≤ ∂ψ/∂γ ≤ C * r`, `|ψ_γγ| ≤ C * r / γ ^ 2`,
         `|ψ_γr| ≤ C`, and the bounds they give on the derivatives of `Θ`
         in `γ` (`Surround/LineSqrtLeaf.lean`), about 300 lines, blocked by
-        the third building issue of #12495 (`lineSqrtLeafOverR`).
-      - The bound `C / w` on the second derivatives of the smoothed
-        minimum in its width and its two arguments, beside the lemmas of
-        the smoothed minimum in its width (the first building issue of
-        the join `M`–`S`) in `Analysis/SpecialFunctions/SmoothedMax/`,
-        about 100 lines, blocked by that issue.
+        the first, by the first building issue of the join `M`–`S` (the
+        derivative of the smoothed maximum in its width) and by the third
+        building issue of #12495 (`lineSqrtLeafOverR`).
       - `lineSqrtJoin` and `lineSqrtJoin_def`, its three descriptions, the
         line on `Ioc ℓ' (ℓ' + d' ^ 4 / 30)` with its margin, the standard
         part, smoothness in `(γ', ℓ', y)`, and the bottom end
         (`Surround/LineSqrtJoin.lean`), about 300 lines, blocked by the
-        first, by the `sqrtJoinFamily` building issue of #12495 and by
+        second, by the `sqrtJoinFamily` building issue of #12495 and by
         the `bendSqrtFamily` building issue of #12587.
       - The bounds on each leaf (margin, slopes, second derivative,
         log-slope) as `exists_lineSqrtJoin_bounds`, and the motion in
