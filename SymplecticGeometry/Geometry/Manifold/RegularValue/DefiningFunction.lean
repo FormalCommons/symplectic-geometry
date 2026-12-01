@@ -12,6 +12,7 @@ import Mathlib.Geometry.Manifold.ContMDiff.NormedSpace
 import SymplecticGeometry.Analysis.Calculus.DefiningFunction
 import TauCeti.Geometry.Manifold.MFDeriv.Chart.Basic
 import TauCeti.Geometry.Manifold.MFDeriv.NormedSpace
+import TauCeti.Geometry.Manifold.ExtChartAt.Image
 
 /-!
 # Defining functions of a hypersurface near a regular point
@@ -108,7 +109,7 @@ theorem exists_contMDiffAt_eventuallyEq_mul_of_eq_zero (hs : IsOpen s) (hx : x �
   -- The part of the chart's target that the inverse chart maps into `s`.
   set t := (extChartAt I x).target ∩ (extChartAt I x).symm ⁻¹' s
   have ht : IsOpen t :=
-    (continuousOn_extChartAt_symm x).isOpen_inter_preimage (isOpen_extChartAt_target x) hs
+    isOpen_extChartAt_target_inter_preimage hs x
   have hxt : extChartAt I x x ∈ t :=
     ⟨mem_extChartAt_target x, by rwa [mem_preimage, extChartAt_to_inv]⟩
   have hc {h : M → ℝ} (hh : ContMDiffOn I 𝓘(ℝ) m h s) :
