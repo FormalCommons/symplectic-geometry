@@ -5,9 +5,11 @@ Authors: The FormalCommons contributors
 -/
 module
 
+public import SymplecticGeometry.Geometry.Manifold.Complex.Orientation
 public import TauCeti.Geometry.Symplectic.Manifold.AlmostComplex.ComplexTangentBundle
 public import TauCeti.Geometry.Symplectic.Manifold.Orientation
 public import TauCeti.Topology.VectorBundle.Complex.Orientation
+import SymplecticGeometry.LinearAlgebra.ComplexStructure.Orientation
 import TauCeti.Geometry.Symplectic.Manifold.AlmostComplex.ContMDiff
 
 /-!
@@ -25,6 +27,9 @@ orientation `J.orientation`, and so orients `M`
 * `TauCeti.SmoothAlmostComplexStructure.orientation_eq_tangentOrientation`: for a smooth almost
   complex structure, Tau Ceti's `TauCeti.SmoothAlmostComplexStructure.orientation` is this
   orientation of the underlying continuous structure.
+* `TauCeti.SmoothAlmostComplexStructure.orientation_ofComplexManifold_eq`: on a complex manifold
+  of complex dimension `r + 1`, the complex orientation of its almost complex structure is the
+  canonical orientation `SymplecticGeometry.complexManifoldOrientationOfFinrank`.
 
 ## Proof
 
@@ -33,6 +38,8 @@ Tau Ceti's `TauCeti.SmoothAlmostComplexStructure.orientation` is defined by the 
 `TauCeti.SmoothAlmostComplexStructure.orientation_eq_tangentOrientation` compares the two
 orientations at each point, adapting the proof of Tau Ceti's
 `TauCeti.SmoothAlmostComplexStructure.orientationAt_orientation`.
+`TauCeti.SmoothAlmostComplexStructure.orientation_ofComplexManifold_eq` reindexes Tau Ceti's
+`TauCeti.SmoothAlmostComplexStructure.orientation_ofComplexManifold`.
 -/
 
 public section
@@ -89,6 +96,31 @@ theorem orientation_eq_tangentOrientation (J : SmoothAlmostComplexStructure I M)
     Bundle.ContinuousComplexStructure.orientation_apply,
     ContMDiffAlmostComplexStructure.toContinuousComplexStructure_almostComplexStructureAt,
     toContMDiff_almostComplexStructureAt]
+
+section ComplexManifold
+
+open scoped ComplexManifold
+
+variable {E M : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E] [FiniteDimensional ℂ E]
+  [TopologicalSpace M] [ChartedSpace E M] [IsManifold 𝓘(ℂ, E) ∞ M]
+
+/-- On a complex manifold of complex dimension `r + 1`, the complex orientation of its almost
+complex structure, indexed by `Fin (2 * r + 1 + 1)`, is the canonical orientation
+`SymplecticGeometry.complexManifoldOrientationOfFinrank`. -/
+theorem orientation_ofComplexManifold_eq {r : ℕ} (hE : finrank ℂ E = r + 1)
+    (hk : finrank ℝ E = 2 * r + 1 + 1) :
+    (ofComplexManifold E M).orientation hk =
+      SymplecticGeometry.complexManifoldOrientationOfFinrank E M hE := by
+  refine Manifold.Orientation.ext fun x ↦ ?_
+  have h₀ := congrArg (·.orientationAt x) (orientation_ofComplexManifold (E := E) (M := M))
+  simp only [orientationAt_orientation,
+    orientationAt_complexManifoldOrientation_eq_complexOrientation] at h₀
+  rw [orientationAt_orientation,
+    SymplecticGeometry.orientationAt_complexManifoldOrientationOfFinrank]
+  exact (AlmostComplexStructure.orientation_eq_reindex_orientation _ hk
+    (finrank_real_of_complex E) (by rw [hE]; ring)).trans (congrArg _ h₀)
+
+end ComplexManifold
 
 end TauCeti.SmoothAlmostComplexStructure
 

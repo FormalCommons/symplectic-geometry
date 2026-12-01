@@ -28,6 +28,8 @@ orientation meets direct sums and short exact sequences of complex-linear maps.
 
 * `TauCeti.AlmostComplexStructure.orientation_eq_complexOrientation`: the complex orientation of
   `J` is the canonical orientation of the complex vector space `(V, J)`.
+* `TauCeti.AlmostComplexStructure.orientation_eq_reindex_orientation`: the complex orientations
+  of `J` for two equal dimensions differ by reindexing.
 * `TauCeti.AlmostComplexStructure.orientation_prod`: the orientation of the direct sum `J₁ × J₂`
   is the product of the orientations of `J₁` and `J₂`.
 * `TauCeti.AlmostComplexStructure.orientation_eq_of_apply_one_eq`: in real dimension two, a
@@ -84,6 +86,14 @@ reindexed. -/
 theorem orientation_eq_reindex (J : AlmostComplexStructure V) {k : ℕ} (hk : finrank ℝ V = k) :
     J.orientation hk = Orientation.reindex ℝ V (finCongr hk) (J.orientation rfl) := by
   subst hk
+  rw [finCongr_refl, Orientation.reindex_refl, Equiv.refl_apply]
+
+/-- Tau Ceti's complex orientations of `J` for two dimensions `k'` and `k`, with `k' = k`, differ
+by the reindexing along `finCongr`. -/
+theorem orientation_eq_reindex_orientation (J : AlmostComplexStructure V) {k k' : ℕ}
+    (hk : finrank ℝ V = k) (hk' : finrank ℝ V = k') (h : k' = k) :
+    J.orientation hk = Orientation.reindex ℝ V (finCongr h) (J.orientation hk') := by
+  subst h
   rw [finCongr_refl, Orientation.reindex_refl, Equiv.refl_apply]
 
 /-- If the complex structure induced by `J` is a given complex module structure on `V`, the

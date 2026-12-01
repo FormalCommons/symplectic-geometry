@@ -143,7 +143,8 @@ the blowdown.
   the lift is pseudoholomorphic, from the complex structure of the model to `J̃`, at each point of
   `openNbhd n r` over which `ψ` is pseudoholomorphic from `J₀` to `J`.
 * `SymplecticGeometry.IsNormalizedBallEmbedding.compatible_normalizedBlowupForm`: if `ψ` is
-  pseudoholomorphic from `J₀` to `J` on `B(l + ε)`, the form `ω̃_{ψ,l,ε}` is compatible with `J̃`.
+  pseudoholomorphic from `J₀` to `J` on `B(l + ε)`, the form `ω̃_{ψ,l,ε}` is compatible with `J̃`,
+  and so nondegenerate (`isNondegenerate_normalizedBlowupForm`).
 
 ## Implementation notes
 
@@ -1293,6 +1294,14 @@ theorem compatible_normalizedBlowupForm {h : ℝ → ℝ} (hh : IsBlowupProfile 
     · rw [heval]
       exact hN.compatible.tames.eval₂_mpullback_pos hv _
         ((map_ne_zero_iff _ (hπ.isInvertible_mfderiv (by simp)).injective).2 hv0)
+
+/-- If `ψ` is pseudoholomorphic from `J₀` to `J` at every point of the closed ball `B(l + ε)`,
+then for a profile `h` of the blowup the form `ω̃_{ψ,l,ε}` is nondegenerate. -/
+theorem isNondegenerate_normalizedBlowupForm {h : ℝ → ℝ} (hh : IsBlowupProfile l ε h)
+    (hJψ : ∀ z ∈ closedBall (0 : StdSpace (Fin (n + 1))) (l + ε),
+      IsPseudoholomorphicAt (stdComplexStructure (Fin (n + 1))).constSmooth J ψ z) :
+    (hψ.normalizedBlowupForm h).IsNondegenerate :=
+  (hψ.compatible_normalizedBlowupForm hh hJψ).isNondegenerate
 
 end IsNormalizedBallEmbedding
 
