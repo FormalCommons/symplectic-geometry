@@ -2638,7 +2638,8 @@ complete target and a function on the whole half-space.
   the identity expressing $\langle N_J(X,Y),Z\rangle$ through $d\omega$ and
   $\nabla J$, and the second milestone, whose equivalence
   $\nabla J=0\iff d\omega=0,\ N_J=0$ is Tau Ceti's
-  `hom_eq_zero_iff_isClosed_and_nijenhuis_eq_zero`).
+  `hom_eq_zero_iff_isClosed_and_nijenhuis_eq_zero`). `TwoForm.lean` is
+  standalone: no file of the part imports it.
 - **Builds on:** *Almost complex manifolds* (only `Metric.lean`); Tau Ceti's
   `nijenhuis_eq_hom_of_isTorsionFree`;
   Mathlib's Levi-Civita connection.
@@ -4036,7 +4037,7 @@ behind.
 | 1 | *Moser isotopy* | *Smooth families* (only `Stability.lean`; the other files can start at once); `Isotopy.lean` derives its theorem from `Moser/Family.lean` of *Isotopy extension* |
 | 1 | *Isothermal coordinates* | *Nijenhuis tensor* (only `Integrable.lean`) |
 | 1 | *Complex submanifolds* | *Nijenhuis tensor* |
-| 1 | *Almost Kähler geometry* | *Almost complex manifolds* (only `Metric.lean`), *Nijenhuis tensor* (only `Nijenhuis.lean`); `TwoForm.lean` can start at once |
+| 1 | *Almost Kähler geometry* | *Almost complex manifolds* (only `Metric.lean`); `TwoForm.lean` imports only Mathlib and Tau Ceti, and no file of the part imports it |
 | 1 | *Space of compatible complex structures* | *Nijenhuis tensor* (only `Integrable.lean`), *Almost complex manifolds* (only `Metric.lean`); the merged *Siegel upper half space* and *Compatible complex structures* |
 | 1 | *Energy of pseudoholomorphic curves* | *Almost complex manifolds* (only `Metric.lean`) |
 | 1 | *Hodge theory* | *Nijenhuis tensor* (only `Integrable.lean`), *Almost complex manifolds* (only `Metric.lean`), each for one issue of its design file; the Hodge theorem for the Laplacian can start at once |
