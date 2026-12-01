@@ -2279,9 +2279,9 @@ complete target and a function on the whole half-space.
   $(TQ)^\omega$ and isotropic leaves; from Tau Ceti's
   `TauCeti.SmoothForm.characteristicFoliation`,
   `TauCeti.IsInvolutiveDistribution.exists_flatChart`,
-  `TauCeti.RoughForm.descendedForm` and
-  `TauCeti.SmoothTwoForm.isSymplectic_descendedForm_iff`, and the closed-form lemmas of
-  `Analysis/Calculus/DifferentialForm/LieDeriv.lean`), and in
+  `TauCeti.RoughForm.descendedForm`,
+  `TauCeti.SmoothTwoForm.isSymplectic_descendedForm_iff` and
+  `TauCeti.SmoothForm.IsClosed.isBasic`), and in
   `Geometry/Symplectic/Neighborhood/`: `Extension.lean` (along the
   submanifold, a smooth family of linear symplectomorphisms built from
   compatible complex structures by the formula of

@@ -253,7 +253,7 @@ and two rows of its milestone table.
   longer builds on *Cotangent bundles*. No open issue has a blocker that
   this changes: #476 is blocked only by its design issue.
 - `Analysis/Calculus/DifferentialForm/LieDeriv.lean` is added, in
-  `SymplecticGeometry`, for the flat lemmas that `CharacteristicFoliation.lean` uses:
+  `SymplecticGeometry`, for flat lemmas on closed forms:
   they use nothing of symplectic geometry. *Contact geometry* later adds to
   it, in `TauCeti`, the linearity of the flat Lie derivative in the field.
 - `AdaptedDarboux.lean` uses Tau Ceti's pointwise relative Darboux theorem
@@ -294,24 +294,9 @@ On an open `U`, it is applied to `U` and the restriction
 `SmoothForm.mpullback (Subtype.val : U → M) contMDiff_subtypeVal σ`.
 
 - `IsCharacteristicSubmersion.isBasic (hp) (hσ : σ.IsClosed) :
-  RoughForm.IsBasic IB p σ.val`. Route: for `x` in the fibre over `b`,
-  write $\tau_x$ for the form on $T_bB$ with $\tau_x(dp\,u,dp\,v)=\sigma_x(u,v)$.
-  It is well defined because `ker_mfderiv` holds and `σ` vanishes on its
-  kernel (`IsCharacteristicSubmersion.apply_eq_of_mfderiv_eq`).
-  $x\mapsto\tau_x$ is locally constant on the fibre. Near `x`, the chart
-  of the submersion `p` at `x` (Mathlib's `IsSubmersionAt.domChart`), in
-  which `p` is a linear projection, carries `σ` to a closed form
-  (Tau Ceti's `SmoothForm.contDiffOn_mpullback`,
-  `SmoothForm.IsClosed.extDeriv_mpullback_eq_zero`) whose
-  kernel contains the constant subspace `W` of vertical vectors. By
-  Cartan's formula for a constant vector field
-  (`fderiv_apply_eq_zero_of_extDeriv_eq_zero` and
-  `apply_add_eq_of_extDeriv_eq_zero`, in
-  `Analysis/Calculus/DifferentialForm/LieDeriv.lean`),
-  its coefficients do not change along `W`. On a ball in the chart, the
-  part of the fibre through `x` is a slice parallel to `W`, so $\tau$ is
-  constant there. A locally constant map on a preconnected fibre is
-  constant.
+  RoughForm.IsBasic IB p σ.val`, for `I.Boundaryless`: Tau Ceti's
+  `SmoothForm.IsClosed.isBasic`, as `σ` vanishes on vertical vectors
+  (`IsCharacteristicSubmersion.isSemibasic`).
 - `IsCharacteristicSubmersion.existsUnique_isSymplectic_mpullback_eq (hp)
   (hσ : σ.IsClosed) : ∃! τ : SmoothTwoForm IB B, τ.IsSymplectic ∧
   SmoothForm.mpullback p hp.isSubmersion.contMDiff τ = σ`, from Tau Ceti's
