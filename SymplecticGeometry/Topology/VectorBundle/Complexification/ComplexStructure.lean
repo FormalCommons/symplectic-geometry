@@ -129,10 +129,10 @@ theorem continuous_complexificationEquiv :
     simp only [Function.comp_apply, id_eq, totalSpaceHomeomorph_symm_apply,
       ← fiberEquiv_complexificationEquiv_fst, ContinuousLinearEquiv.symm_apply_apply]
   · refine ((ConjugateBundle.toConjHomeomorph G J.Fiber).continuous.comp
-      ((J.totalSpaceHomeomorph G).symm.continuous.comp (hre.add_totalSpace ℝ
-        ((continuous_const (y := (-1 : ℝ))).smul_totalSpace hJim)))).congr fun p ↦ ?_
+      ((J.totalSpaceHomeomorph G).symm.continuous.comp (hre.sub_totalSpace ℝ hJim))).congr
+        fun p ↦ ?_
     simp only [Function.comp_apply, id_eq, totalSpaceHomeomorph_symm_apply,
-      ConjugateBundle.toConjHomeomorph_apply, neg_one_smul, ← sub_eq_add_neg,
+      ConjugateBundle.toConjHomeomorph_apply,
       ← fiberEquiv_ofConj_complexificationEquiv_snd, ContinuousLinearEquiv.symm_apply_apply,
       toConj_ofConj]
 
