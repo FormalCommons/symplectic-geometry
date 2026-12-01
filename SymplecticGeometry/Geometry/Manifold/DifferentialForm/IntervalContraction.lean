@@ -137,9 +137,7 @@ theorem mfderiv_prodIccContraction (x : (M × Icc a b) × unitInterval) (w : Tan
   · refine (hc.mfderiv_fst_apply _).symm.trans ?_
     have h := mfderiv_comp_fst (I := I.prod (𝓡∂ 1)) (J := 𝓡∂ 1) (I'' := I)
       (Prod.fst : M × Icc a b → M) x
-    rw [mfderiv_fst] at h
-    -- the first component of the contraction is `Prod.fst ∘ Prod.fst`, by definition
-    exact DFunLike.congr_fun h _
+    exact (DFunLike.congr_fun h _).trans (TauCeti.mfderiv_fst_apply _ _)
   · refine (hc.mfderiv_snd_apply _).symm.trans ?_
     refine mfderiv_apply_eq_smul_one_Icc hc.snd ?_
     -- the second component, as a real function, is `a + u (t - a)`

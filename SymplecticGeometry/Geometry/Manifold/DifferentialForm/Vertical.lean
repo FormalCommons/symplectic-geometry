@@ -8,6 +8,7 @@ module
 public import TauCeti.Geometry.Manifold.DifferentialForm.Vertical
 public import SymplecticGeometry.Geometry.Manifold.DifferentialForm.SmoothFamily.Slice
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Pullback.Family
+import TauCeti.Geometry.Manifold.MFDeriv.Prod
 
 /-!
 # Vertical forms of families of forms
@@ -73,9 +74,7 @@ along the projection `N × M → M`, at `p`. -/
 theorem verticalForm_apply_eq_mpullback_snd (β : N → RoughForm I M F k) (p : N × M) :
     verticalForm J β p = mpullback (J.prod I) I Prod.snd (β p.1) p := by
   ext v
-  rw [verticalForm_apply, mpullback_apply, mfderiv_snd]
-  -- `ContinuousLinearMap.snd` is the second projection.
-  rfl
+  simp only [verticalForm_apply, mpullback_apply, TauCeti.mfderiv_snd_apply]
 
 omit [IsManifold I 1 M] [IsManifold J 1 N] in
 /-- Pulling back the vertical form `TauCeti.verticalForm J β` of a family `β` along a map `f`

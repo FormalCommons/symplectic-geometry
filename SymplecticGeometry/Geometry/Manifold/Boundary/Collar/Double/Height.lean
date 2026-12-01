@@ -10,6 +10,7 @@ public import TauCeti.Geometry.Manifold.RegularValue
 public import SymplecticGeometry.Geometry.Manifold.Boundary.Collar.Double.Basic
 import SymplecticGeometry.Geometry.Manifold.Boundary.Collar.Double.Topology
 import TauCeti.Geometry.Manifold.LocalDiffeomorph.Composition
+import TauCeti.Geometry.Manifold.MFDeriv.Prod
 
 /-!
 # The height function of the double
@@ -411,10 +412,10 @@ theorem isRegularValue_height_zero : IsRegularValue (𝓡 (n + 1)) 𝓘(ℝ) (he
       (Icc_mem_nhds (by norm_num : -(1 / 4 : ℝ) < 0) (by norm_num : (0 : ℝ) < 1 / 4))] with p hp
     exact height_bandMap_of_abs_le c (abs_le.2 hp) p.2
   have h := hd.mfderiv_comp (I' := 𝓘(ℝ)) (by simp) (height c)
-  rw [hfst.mfderiv_eq, mfderiv_fst] at h
+  rw [hfst.mfderiv_eq] at h
   refine Surjective.of_comp (g := mfderiv (𝓘(ℝ).prod (𝓡 n)) (𝓡 (n + 1)) (bandMap c) (0, x)) ?_
   rw [← ContinuousLinearMap.coe_comp, ← h]
-  exact fun v ↦ ⟨(v, 0), rfl⟩
+  exact fun v ↦ ⟨(v, 0), TauCeti.mfderiv_fst_apply _ _⟩
 
 omit [IsManifold (𝓡∂ (n + 1)) ∞ W] in
 /-- The homeomorphism of `W` with `{height ≤ 0}` maps the interior of `W` onto `{height < 0}`. -/

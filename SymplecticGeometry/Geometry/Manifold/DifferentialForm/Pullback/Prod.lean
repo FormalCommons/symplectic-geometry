@@ -9,6 +9,7 @@ public import TauCeti.Geometry.Manifold.DifferentialForm.Pullback.Basic
 public import TauCeti.Geometry.Manifold.DifferentialForm.Wedge.Basic
 public import TauCeti.Geometry.Manifold.VectorBundle.Tangent.Basic
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Support
+import TauCeti.Geometry.Manifold.MFDeriv.Prod
 import TauCeti.Topology.Algebra.Module.Alternating.Wedge.Append
 
 /-!
@@ -56,10 +57,7 @@ theorem mpullback_fst_apply (φ : RoughForm I M F k) (p : M × M')
     (v : Fin k → TangentSpace (I.prod I') p) :
     mpullback (I.prod I') I Prod.fst φ p v =
       φ p.1 (fun i ↦ (Manifold.tangentSpaceProdEquiv p (v i)).1) := by
-  rw [mpullback_apply, mfderiv_fst]
-  simp only [Manifold.tangentSpaceProdEquiv_apply]
-  -- `ContinuousLinearMap.fst` is the projection of the product.
-  rfl
+  simp only [mpullback_apply, TauCeti.mfderiv_fst_apply, Manifold.tangentSpaceProdEquiv_apply]
 
 /-- The pullback of a rough form along the second projection of a product, evaluated on tangent
 vectors, is the form evaluated on their second components. -/
@@ -67,10 +65,7 @@ theorem mpullback_snd_apply (φ : RoughForm I' M' F k) (p : M × M')
     (v : Fin k → TangentSpace (I.prod I') p) :
     mpullback (I.prod I') I' Prod.snd φ p v =
       φ p.2 (fun i ↦ (Manifold.tangentSpaceProdEquiv p (v i)).2) := by
-  rw [mpullback_apply, mfderiv_snd]
-  simp only [Manifold.tangentSpaceProdEquiv_apply]
-  -- `ContinuousLinearMap.snd` is the projection of the product.
-  rfl
+  simp only [mpullback_apply, TauCeti.mfderiv_snd_apply, Manifold.tangentSpaceProdEquiv_apply]
 
 /-- **The wedge of pullbacks from the two factors on a block frame.** On a tangent frame of
 `M × M'` whose first `k` vectors `(u i, 0)` are tangent to the first factor and whose last `l`
