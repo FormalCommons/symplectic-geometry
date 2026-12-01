@@ -23,6 +23,12 @@ glues one operator that is a covariant derivative on each set of a cover.
 
 * `CovariantDerivative.ofIsCovariantDerivativeOnOfMem`: the covariant derivative
   `σ x ↦ cov x σ x`, for local covariant derivatives `cov b` on sets `U b ∋ b`.
+
+## Main results
+
+* `CovariantDerivative.contMDiffCovariantDerivative_ofIsCovariantDerivativeOnOfMem`: the glued
+  covariant derivative is of class `C^n` when each `cov b` is of class `C^n` on an open set
+  `U b`, on which it agrees with the glued one on sections differentiable at the point.
 -/
 
 public section
@@ -30,6 +36,7 @@ public section
 noncomputable section
 
 open Bundle
+open scoped Manifold ContDiff
 
 namespace CovariantDerivative
 
@@ -64,6 +71,27 @@ theorem ofIsCovariantDerivativeOnOfMem_apply
     (σ : Π x : M, V x) (x : M) :
     ofIsCovariantDerivativeOnOfMem hcov hU σ x = cov x σ x :=
   (rfl)
+
+/-- `ofIsCovariantDerivativeOnOfMem hcov hU` is of class `C^n` if each local covariant derivative
+`cov b` is of class `C^n` on its set `U b`, the sets `U b` are open, and on `U b` the operator
+`cov b` takes the value of the glued covariant derivative, that of `cov x` at `x`, on sections
+differentiable at the point. -/
+theorem contMDiffCovariantDerivative_ofIsCovariantDerivativeOnOfMem [IsManifold I 1 M]
+    [VectorBundle 𝕜 F V] {n : ℕ∞ω}
+    {cov : M → (Π x : M, V x) → (Π x : M, TangentSpace I x →L[𝕜] V x)} {U : M → Set M}
+    (hcov : ∀ b, IsCovariantDerivativeOn F (cov b) (U b)) (hU : ∀ b, b ∈ U b)
+    (hUo : ∀ b, IsOpen (U b)) (hsmooth : ∀ b, ContMDiffCovariantDerivativeOn F n (cov b) (U b))
+    (hagree : ∀ ⦃b x : M⦄, x ∈ U b → ∀ ⦃σ : Π x : M, V x⦄, MDiffAt (T% σ) x →
+      cov x σ x = cov b σ x) :
+    (ofIsCovariantDerivativeOnOfMem hcov hU).ContMDiffCovariantDerivative n where
+  contMDiff.contMDiff {σ} hσ x _ := by
+    -- Near `x`, the glued covariant derivative is `cov x`, which is `C^n` on `U x`.
+    have h := ((hsmooth x).contMDiff (hσ.mono (Set.subset_univ _)) x (hU x)).contMDiffAt
+      ((hUo x).mem_nhds (hU x))
+    refine (h.congr_of_eventuallyEq ?_).contMDiffWithinAt
+    filter_upwards [(hUo x).mem_nhds (hU x)] with y hy
+    rw [ofIsCovariantDerivativeOnOfMem_apply, hagree hy
+      (((hσ y (Set.mem_univ y)).contMDiffAt Filter.univ_mem).mdifferentiableAt (by simp))]
 
 end CovariantDerivative
 
