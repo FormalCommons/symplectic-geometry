@@ -140,6 +140,7 @@ theorem contMDiff_inv_norm_smul_and_norm_eq_one {s : Π y, PowerBundle P k y}
 
 variable [∀ b, Nonempty (P b)]
 
+omit [∀ b, Nonempty (P b)] in
 /-- The phase form for `D_k` and multiplication by `i` vanishes at a zero of the section. -/
 theorem phaseForm_powerConnection_of_eq_zero {u : Π y, PowerBundle P k y} {y : B} (hy : u y = 0) :
     (powerConnection α k).phaseForm (fun _ ↦ Complex.I • .id ℝ _) u y = 0 := by
@@ -155,6 +156,7 @@ theorem phaseForm_powerConnection_neg (u : Π y, PowerBundle P k y) (y : B) :
   ext v
   simp
 
+omit [∀ b, Nonempty (P b)] in
 /-- The phase form at `y`, for `D_k` and multiplication by `i`, of a section differentiable at
 `y` depends only on the germ of the section at `y`. -/
 theorem phaseForm_powerConnection_congr_of_eventuallyEq {u u' : Π y, PowerBundle P k y} {y : B}
@@ -221,6 +223,7 @@ theorem powerConnection_eq_I_mul_ofSubsingleton_smul {u : Π y, PowerBundle P k 
   rw [powerConnection_eq_I_mul_phaseForm_smul α k hu hnorm v,
     ContinuousAlternatingMap.ofSubsingleton_apply_apply, Matrix.cons_val_zero]
 
+omit [∀ b, Nonempty (P b)] in
 /-- Let `σ` be a smooth section of `P` over an open set `U`, and `s = [σ, f]` on `U`, with `f`
 differentiable at `x ∈ U` and `‖f x‖ = 1`. For a connection form `α`, the phase form
 `v ↦ ⟪i s x, D_k s x v⟫` of `s` at `x` is `⟪i f x, df_x v⟫ + k (σ^* α)_x v`. -/

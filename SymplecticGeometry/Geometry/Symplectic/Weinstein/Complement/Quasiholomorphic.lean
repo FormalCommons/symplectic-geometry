@@ -114,7 +114,7 @@ variable {E H M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [Topological
   {I : ModelWithCorners ℝ E H} [TopologicalSpace M] [ChartedSpace H M]
   [IsManifold I ∞ M]
   {P : M → Type*} [TopologicalSpace (TotalSpace Circle P)] [∀ x, TopologicalSpace (P x)]
-  [FiberBundle Circle P] [∀ x, Nonempty (P x)] [∀ x, MulAction Circleᵐᵒᵖ (P x)]
+  [FiberBundle Circle P] [∀ x, MulAction Circleᵐᵒᵖ (P x)]
   [PrincipalBundle Circle P] [ContMDiffFiberBundle ∞ Circle P I (𝓡 1)]
   [RiemannianBundle (fun x : M ↦ TangentSpace I x)]
 
@@ -155,6 +155,8 @@ theorem isQuasiholomorphic_zero : IsQuasiholomorphic J α k κ (0 : Π y, PowerB
   simp only [CovariantDerivative.zero, Pi.zero_apply, J.zeroOnePart_zero, J.oneZeroPart_zero,
     ContinuousLinearMap.opNorm_zero, mul_zero, le_refl]
 
+variable [∀ x, Nonempty (P x)]
+
 /-- Multiplying a section that is differentiable at every point by a complex constant keeps it
 `κ`-quasiholomorphic, since `D_k`, the `(1,0)`-part and the `(0,1)`-part commute with complex
 constants. -/
@@ -177,6 +179,7 @@ theorem isQuasiholomorphic_const_smul_iff
   simpa only [inv_smul_smul₀ hc] using
     h.const_smul (fun x ↦ (hd x).const_smul_section c) c⁻¹
 
+omit [∀ x, Nonempty (P x)] in
 /-- A section is `0`-quasiholomorphic exactly when the `(0,1)`-part of its covariant derivative
 vanishes at every point. -/
 theorem isQuasiholomorphic_zero_iff_zeroOnePart_eq_zero :

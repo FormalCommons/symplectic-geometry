@@ -103,7 +103,7 @@ variable {E H M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [Topological
   {I : ModelWithCorners ℝ E H} [TopologicalSpace M] [ChartedSpace H M]
   [IsManifold I ∞ M]
   {P : M → Type*} [TopologicalSpace (TotalSpace Circle P)] [∀ x, TopologicalSpace (P x)]
-  [FiberBundle Circle P] [∀ x, Nonempty (P x)] [∀ x, MulAction Circleᵐᵒᵖ (P x)]
+  [FiberBundle Circle P] [∀ x, MulAction Circleᵐᵒᵖ (P x)]
   [PrincipalBundle Circle P] [ContMDiffFiberBundle ∞ Circle P I (𝓡 1)]
 
 /-- The **`(1,0)`-part of the covariant derivative of a pair** `s = (s⁰, s¹)` of sections of
@@ -441,7 +441,7 @@ variable {E H M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [Topological
   {I : ModelWithCorners ℝ E H} [TopologicalSpace M] [ChartedSpace H M]
   [IsManifold I ∞ M]
   {P : M → Type*} [TopologicalSpace (TotalSpace Circle P)] [∀ x, TopologicalSpace (P x)]
-  [FiberBundle Circle P] [∀ x, Nonempty (P x)] [∀ x, MulAction Circleᵐᵒᵖ (P x)]
+  [FiberBundle Circle P] [∀ x, MulAction Circleᵐᵒᵖ (P x)]
   [PrincipalBundle Circle P] [ContMDiffFiberBundle ∞ Circle P I (𝓡 1)]
   [RiemannianBundle (fun x : M ↦ TangentSpace I x)]
 
@@ -495,6 +495,8 @@ theorem IsUniformlyTransversePair.swap {η : ℝ}
     IsUniformlyTransversePair J α η fun k y ↦ (s k y).swap :=
   Filter.Eventually.mono hs fun k hk x ↦
     (hk x).trans_eq (pairTransversalityQuantity_swap k (s k) x).symm
+
+variable [∀ y, Nonempty (P y)]
 
 /-- **Adding a small pair keeps uniform transversality.** Let the metric of `M` be
 `g(u, w) = σ(u, J w)`, `E` finite-dimensional, `α` a connection form and `D` rescaled unitary

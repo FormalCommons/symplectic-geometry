@@ -199,6 +199,7 @@ def sphereConnectionFormAt
         (fun φ ↦ ((ManifoldTotalSpace.homeomorph _ _).symm φ).proj)
         (fun φ ↦ ((ManifoldTotalSpace.homeomorph _ _).symm φ).snd.frame 1) φ))
 
+omit [∀ b, Nonempty (Q b)] in
 /-- The value of `sphereConnectionFormAt` at a frame `φ` on a tangent vector `v`:
 `⟪i φ 1, D_k V v⟫`, for the covariant derivative of `V = (φ ↦ φ 1)` along the projection. -/
 theorem sphereConnectionFormAt_apply
@@ -211,6 +212,7 @@ theorem sphereConnectionFormAt_apply
           (fun φ ↦ ((ManifoldTotalSpace.homeomorph _ _).symm φ).snd.frame 1) φ v⟫_ℝ := by
   simp [sphereConnectionFormAt]
 
+omit [∀ b, Nonempty (Q b)] in
 /-- Let `τ` be a section of the frame bundle `S` over `B`, differentiable at `y`, and
 `u = (x ↦ (τ x) 1)` the unit section of `PowerBundle Q k` that it gives. On the image of `v`
 under the differential of `τ`, `sphereConnectionFormAt` is the phase form
@@ -253,6 +255,7 @@ theorem sphereConnectionFormAt_apply_mfderiv
     ⟪Complex.I • (g y).snd.frame 1,
       (powerConnection α k).alongMap IB (fun x ↦ (g x).proj) (fun x ↦ (g x).snd.frame 1) y v⟫_ℝ) hg
 
+omit [∀ b, Nonempty (Q b)] in
 /-- **The connection form of the frame bundle on the fundamental vector field.** At every frame
 `φ`, `sphereConnectionFormAt α k` takes the value `1` on the fundamental vector field of the
 generator `circleLieGenerator` of the Lie algebra of `Circle`, for every real one-form `α` on the
