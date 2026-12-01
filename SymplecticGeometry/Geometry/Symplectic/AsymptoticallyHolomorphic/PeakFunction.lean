@@ -317,6 +317,13 @@ theorem norm_ofReal_exp_neg_norm_sq_div_four_le_one (z : E) :
   rw [Complex.norm_real, Real.norm_of_nonneg (Real.exp_pos _).le]
   exact exp_neg_norm_sq_div_four_le_one z
 
+/-- The inverse Gaussian `exp (‖z‖ ^ 2 / 4)` times the Gaussian `exp (-‖z‖ ^ 2 / 4)`, both cast
+to `ℂ`, is `1`. -/
+theorem ofReal_exp_norm_sq_div_four_mul_ofReal_exp_neg_norm_sq_div_four (z : E) :
+    (Real.exp (‖z‖ ^ 2 / 4) : ℂ) * Real.exp (-‖z‖ ^ 2 / 4) = 1 := by
+  rw [← Complex.ofReal_mul, ← Real.exp_add, show ‖z‖ ^ 2 / 4 + -‖z‖ ^ 2 / 4 = 0 by ring,
+    Real.exp_zero, Complex.ofReal_one]
+
 /-- The inverse Gaussian `exp (‖z‖ ^ 2 / 4)`, as a complex function, is smooth: Tau Ceti's
 `TauCeti.contDiff_exp_mul_norm_sq` for `α = 1 / 4`. -/
 theorem contDiff_ofReal_exp_norm_sq_div_four [InnerProductSpace ℝ E] {n : WithTop ℕ∞} :
