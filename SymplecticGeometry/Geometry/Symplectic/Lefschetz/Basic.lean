@@ -113,7 +113,7 @@ map is invariant under the almost complex structure, so a taming two-form is non
   map `π : X → ℂℙ¹` to an open subset, or to the complement of a finite set `B`, to be a
   Lefschetz fibration, or a Lefschetz pencil with base locus `B`, from conditions on `π` at the
   points of `X`. The critical set of the restriction is the trace of that of `π`
-  (`IsLocalDiffeomorph.criticalSet_comp`, for Tau Ceti's `isLocalDiffeomorph_subtype_val`),
+  (`SymplecticGeometry.criticalSet_comp_val`),
   the kernels of the derivatives agree
   (`TauCeti.Manifold.ker_mfderiv_comp_subtype_val`), and so do the bilinear forms of `ω` and of
   its pullback (Tau Ceti's `TauCeti.SmoothTwoForm.bilinFormAt_mpullback_subtype_val`).
@@ -583,9 +583,7 @@ theorem restrictOpen_of_isLefschetzChart (U : Opens X) {A : Set X} (hω : ω.Tam
       ((ω.bilinFormAt x).restrict (mfderiv I 𝓘(ℝ, Fin 1 → ℂ) π x).ker).Nondegenerate) :
     IsLefschetzFibration (SmoothForm.mpullback Subtype.val contMDiff_subtypeVal ω)
       (J.restrictOpen U) (fun x : U ↦ π x) := by
-  have hcrit := (isLocalDiffeomorph_subtype_val (I := I) (U := U) (n := 1)).criticalSet_comp
-    (I' := 𝓘(ℝ, Fin 1 → ℂ)) one_ne_zero π
-  rw [Function.comp_def] at hcrit
+  have hcrit := criticalSet_comp_val (I := I) (I' := 𝓘(ℝ, Fin 1 → ℂ)) U π
   -- The critical points of the restriction lie in `A`, and the points of `A ∩ U` are critical.
   have hA (x : U) (hx : x ∈ criticalSet I 𝓘(ℝ, Fin 1 → ℂ) (fun x : U ↦ π x)) : (x : X) ∈ A := by
     rw [hcrit] at hx
