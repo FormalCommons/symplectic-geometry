@@ -7,7 +7,7 @@ module
 
 public import TauCeti.Geometry.Manifold.Flow.TimeDependent
 import TauCeti.Geometry.Manifold.Flow.TimeDependent.Related
-import TauCeti.Geometry.Manifold.Flow.Parametric
+import TauCeti.Geometry.Manifold.Flow.TimeDependent.Parametric
 import TauCeti.Geometry.Manifold.ContMDiffMap.Extension
 import TauCeti.Geometry.Manifold.PartitionOfUnity.Compact
 public import TauCeti.Geometry.Manifold.MFDeriv.Curve
@@ -31,12 +31,10 @@ jointly `C^n` family in `(t, x)`.
 
 For a family `X a` of time-dependent fields indexed by the points of a boundaryless manifold `N`,
 jointly `C^n` in `(a, t, x)` and with complete suspensions, the flows are `C^n` in the parameter
-`a` as well. The flow of `X a` from `s` to `t` is read off the flow of its suspension for time
-`t - s`, and the suspensions form a jointly `C^n` family of autonomous fields on `ℝ × M`, whose
-flows Tau Ceti's `TauCeti.contMDiffAt_flowOf_param` shows to be smooth in the parameter.
-The proof of `TauCeti.contMDiff_timeDependentFlowOf_param_of_complete` adapts that of Tau Ceti's
-`TauCeti.contMDiffOn_timeDependentFlowOf` (`TauCeti/Geometry/Manifold/Flow/TimeDependent.lean`),
-with `TauCeti.contMDiffAt_flowOf_param` in place of `TauCeti.contMDiffOn_flowOf`.
+`a` as well. Tau Ceti's `TauCeti.contMDiffAt_timeDependentFlowOf_param` gives this at every
+point where the flow is defined, and Tau Ceti's `TauCeti.contMDiff_timeDependentFlowOf_param`
+everywhere on a compact `M`; `TauCeti.contMDiff_timeDependentFlowOf_param_of_complete` replaces
+compactness by the completeness of the suspensions.
 
 Tau Ceti proves that solutions of the time-dependent equation are unique on open intervals
 (`TauCeti.timeDependentFlowOf_eq_of_hasMFDerivAt`).
@@ -162,28 +160,13 @@ theorem contMDiff_timeDependentFlowOf_param_of_complete [FiniteDimensional ℝ E
     (hc : ∀ a, IsCompleteVectorField (timeDependentSuspensionField (X a))) :
     ContMDiff ((J.prod (𝓘(ℝ, ℝ).prod 𝓘(ℝ, ℝ))).prod I) I n
       (fun p : (N × ℝ × ℝ) × M ↦ timeDependentFlowOf (X p.1.1) p.1.2.1 p.1.2.2 p.2) := by
-  -- The suspensions `(t, x) ↦ (1, X a t x)` form a jointly `C^n` family over `N`.
-  have hv : ContMDiff (J.prod (𝓘(ℝ, ℝ).prod I)) (𝓘(ℝ, ℝ).prod I).tangent n
-      (fun z : N × ℝ × M ↦ (⟨z.2, timeDependentSuspensionField (X z.1) z.2⟩ :
-        TangentBundle (𝓘(ℝ, ℝ).prod I) (ℝ × M))) := by
-    simp only [timeDependentSuspensionField_apply]
-    exact (contMDiff_equivTangentBundleProd_symm (I := 𝓘(ℝ, ℝ)) (M := ℝ) (I' := I)
-      (M' := M)).comp (((contMDiff_tangentBundle_mk_const (1 : ℝ)).comp contMDiff_snd.fst).prodMk
-        (hX.comp ((contMDiff_fst.prodMk contMDiff_snd.fst).prodMk contMDiff_snd.snd)))
-  have hmap : ContMDiff ((J.prod (𝓘(ℝ, ℝ).prod 𝓘(ℝ, ℝ))).prod I)
-      (J.prod (𝓘(ℝ, ℝ).prod (𝓘(ℝ, ℝ).prod I))) n
-      (fun p : (N × ℝ × ℝ) × M ↦ (p.1.1, p.1.2.2 - p.1.2.1, (p.1.2.1, p.2))) :=
-    contMDiff_fst.fst.prodMk ((contMDiff_fst.snd.snd.sub contMDiff_fst.snd.fst).prodMk
-      (contMDiff_fst.snd.fst.prodMk contMDiff_snd))
+  -- By completeness the flow of `X a` is defined at all times, so Tau Ceti's pointwise
+  -- statement applies everywhere, after regrouping the parameter, the times and the point.
   intro p
-  -- The flow from `s` to `t` is read off the flow of the suspension for time `t - s`.
-  refine (contMDiffAt_snd.comp _ ((contMDiffAt_flowOf_param
-    (v := fun a ↦ timeDependentSuspensionField (X a)) hn hv
-    ((hc p.1.1).mem_flowDomain (p.1.2.2 - p.1.2.1) (p.1.2.1, p.2))).comp p
-      (hmap p))).congr_of_eventuallyEq (Filter.Eventually.of_forall fun q ↦ ?_)
-  simp only [Function.comp_apply]
-  rw [flowOf_timeDependentSuspensionField
-    (mem_timeDependentFlowDomain.2 ((hc q.1.1).mem_flowDomain _ _))]
+  exact (contMDiffAt_timeDependentFlowOf_param hn
+    (hX.comp ((contMDiff_fst.prodMk contMDiff_snd.fst).prodMk contMDiff_snd.snd))
+    (mem_timeDependentFlowDomain.2 ((hc p.1.1).mem_flowDomain _ _))).comp p
+    (contMDiff_fst.fst.prodMk (contMDiff_fst.snd.prodMk contMDiff_snd)).contMDiffAt
 
 /-- **The flow diffeomorphisms of a family are jointly smooth.** For a family `X a` of
 time-dependent vector fields as in `TauCeti.contMDiff_timeDependentFlowOf_param_of_complete`,

@@ -2142,9 +2142,9 @@ complete target and a function on the whole half-space.
   `TauCeti.Bundle.zeroSectionTangentEquiv`), `Lift.lean` (named like Tau
   Ceti's file: for a vector field $Y$, lifting its local flow to $T^*L$ gives
   the flow of $X_H$ for $H(q,p)=p(Y_q)$ where defined, and a complete flow
-  when $Y$ is complete); `Geometry/Manifold/Flow/Basic.lean` (named like Tau
-  Ceti's file: the differentials of the time-$t$ and time-$(-t)$ maps of a
-  maximal flow are inverse, which `Lift.lean` uses);
+  when $Y$ is complete; the differentials of the time-$t$ and time-$(-t)$ maps
+  of a maximal flow are inverse by Tau Ceti's
+  `TauCeti.mfderiv_flowOf_neg_mfderiv_flowOf_apply`, which `Lift.lean` uses);
   `Geometry/Symplectic/Hamiltonian/Manifold.lean` (named like Tau Ceti's
   file: Hamiltonian vector fields of $C^{n+1}$ functions are $C^n$, which
   `Lift.lean` uses); and
