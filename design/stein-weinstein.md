@@ -6888,7 +6888,7 @@ conventions of *Integral classes and line bundles* in `DESIGN.md`.
   transversality of Lemma 14 and the local estimates of Lemmas 15–16.
   *Giroux's Lemmas 14 and 15* below gives the statements and the steps;
   Lemma 16 is #10133.
-- `Modification/` and `Weinstein.lean` (issue 26, split into 26a–26f
+- `Modification/` and `Weinstein.lean` (issue 26, split into 26a–26g
   below): Proposition 13, quasiholomorphic sections obtained by changing
   the section near the zeros of $\nabla's$, with $-\log|s_k|$ Morse on
   the complement; by Lemma 12, the Liouville field of its primitive
@@ -7713,7 +7713,7 @@ No error against Giroux's paper was found in designing these steps.
 
 #### Giroux's Proposition 13
 
-Issue 26 (#3550), split into 26a–26f. In Giroux's paper [Giroux2017,
+Issue 26 (#3550), split into 26a–26g. In Giroux's paper [Giroux2017,
 Section B], Proposition 13 is a statement about sections, not about
 functions: from asymptotically holomorphic, uniformly transverse sections
 it builds, for large `k`, `κ`-quasiholomorphic sections (Definition 11,
@@ -7791,59 +7791,96 @@ at least $2\rho_1$, and $\Gamma_k$ inside the union of the balls
 $B_k(a,\rho)$ for any `ρ > 0` and `k` large.
 
 **The change near a point of $\Delta_k$.** Giroux's construction, in the
-chart of `D` centred at `a`. Let `q` be the reading of $s_1$ divided by
-the cut-off Gaussian `peakFunction k` (as in
-`exists_forall_jetNormAt_reading_div_peakFunction_comp_le`), and
-$f_0(z)=q(0)+\tfrac12\sum_{i,j}\partial_i\partial_j q(0)\,z_iz_j,$
-its holomorphic Taylor polynomial of order two, with Wirtinger
-derivatives (`wirtingerDeriv`); it has no linear term, since
-$\partial q(0)$ is `D.delReading` at `0` up to the factor of the
-Gaussian (`norm_delReading_zero`, `delReading_mul_gaussian`), which
-vanishes at a zero of $\nabla's_1$. For a radius $0<r\le1$ fixed below
-and a smooth cut-off $\chi_r$ equal to `1` on the ball of radius $r/2$,
-`0` outside the ball of radius `r`, with $\|d\chi_r\|\le C/r$, the
-changed section is
-$s=s_1+\texttt{D.sectionOfReading k a}\big(G\,\chi_r\,(f_0-q)\big),$
-$G$ the cut-off Gaussian, so that its reading is $G\,f_0$ on the ball of
-radius $r/2$ and that of $s_1$ outside the ball of radius `r`. The
+chart of `D` centred at `a`, written with the critical-point correction of
+the Lefschetz part (`Lefschetz/Perturbation/`), which does the same change
+for the pencil quotient of a pair. Let $C_0\ge1$ bound $\|s_1\|$ for `k`
+large (the `0`-jet bound of `hs₁`) and $c_0=1/C_0$. At `a` take the pair
+`t k a = fun y ↦ (D.peakSection k a y, c₀ • s₁ k y)`. Its pencil quotient
+read at `a`, `q = D.quotientReading k a (t k a)`, is $c_0$ times the reading
+of $s_1$ divided by the cut-off Gaussian on the chart ball
+(`reading_peakSection`). The peak section has norm at most `1` and at
+least $e^{-1/4}$ at `a` (`exists_le_norm_peakSection`), and
+$\|c_0s_1\|\le1$, so for the norm of the product, the larger of the two,
+the hypotheses `1 / 2 ≤ ‖t k a a‖ ≤ 2 * ‖(t k a a).1‖` of the Lefschetz
+lemmas hold with `η = 1`. At a zero of $\nabla's_1$, `∂` of the pencil
+quotient vanishes at `a`: the reading of `∂` of the peak section is `0`
+at the centre, so `D.quotientDelReading k a (t k a) 0` is $c_0$ times
+`D.delReading k a (s₁ k) 0`, and both readings are those of the
+derivatives at `a` (`norm_quotientDelReading_zero`, `norm_delReading_zero`).
+The quadratic model is `f₀ = D.quotientModel k a (t k a) 0`, with the
+complex Hessian `quotientHessian`; it has no linear term. For a radius
+$0<r\le1$ fixed below, the changed section near `a` is
+$s=s_1-c_0^{-1}\,\texttt{D.criticalPointCorrection k a r 0 (t k a)}$,
+with the cut-off `chartCutoff r`. Its pencil quotient is `f₀` on the
+closed ball of radius $r/2$
+(`quotientReading_sub_criticalPointCorrection_eqOn`), so its reading there
+is $c_0^{-1}G f_0$, $G$ the Gaussian, and it is $s_1$ off the image of the
+ball of radius `r` (`criticalPointCorrection_apply_eq_zero`). The
 estimates, for `k` large, all constants uniform in `k` and `a`:
 
-1. *Inner ball.* $G f_0$ is the reading of a section that is holomorphic
-   for the flat model, so by the change of the pushed-forward structure
-   (`norm_chartPushforward_sub_le`, as in `delReading_mul_gaussian`),
-   $\|\bar\partial s(z)\|\le Ck^{-1/2}\|z\|$, since its derivative for
-   the model vanishes at `0`. The real derivative of `gaussianDel` of
-   $f_0$ at `0` is that of `D.delReading k a s₁` up to the conjugate
-   derivatives of `q`, which are $O(k^{-1/2})$, so it is bounded below
-   by $\eta/2$ (by `ht` at `a` and
-   `exists_le_delTransversalityQuantity_of_isRealTransverseOn`), and
+1. *Inner ball.* `∂̄` of `f₀` for the structure pushed forward by the
+   chart is at most $Ck^{-1/2}\|z\|$
+   (`IsAsymptoticallyHolomorphic.exists_norm_flatDbarWith_quotientModel_le`),
+   and the Gaussian adds no `∂̄` for the flat model, so
+   $\|\bar\partial s(z)\|\le Ck^{-1/2}\|z\|$. The lower bound on `∂s` is
+   not that of the Lefschetz part
+   (`IsUniformlyTransverseQuotientDel.eventually_mul_norm_le_norm_flatDelWith_quotientModel`):
+   that bounds the complex Hessian `Q` below, while here the derivative of
+   `∂s` at `a` is the real map $v\mapsto Qv-c\,f_0(0)\,\bar v$ read through
+   `gaussianDel` (`delReading_mul_gaussian`), and only that map is bounded
+   below. It is within $Ck^{-1/2}$ of the same map for $s_1$, since the
+   second derivative of `q - f₀` at `0` is at most $Ck^{-1/2}$
+   (`IsAsymptoticallyHolomorphic.exists_norm_quotientReading_sub_quotientModel_le`
+   at `z = 0`), and for $s_1$ the map is bounded below by $\eta/2$ (`htd`
+   at `a` and `exists_le_delTransversalityQuantity_of_isRealTransverseOn`). So
    $\|\partial s(z)\|\ge(\eta/4-Ck^{-1/2})\|z\|$ on the ball of radius
    $r/2$ for `r` small.
-2. *Annulus.* For $r/2\le\|z\|\le r$, Taylor's formula with the bounds of
-   asymptotic holomorphy gives $|f_0-q|\le C(r^3+k^{-1/2})$ and
-   $\|d(f_0-q)\|\le C(r^2+k^{-1/2})$, so the change moves both parts of
-   the derivative by at most $C(r^2+k^{-1/2}/r)$, while
-   $\|\partial s_1(z)\|\ge c\,r$ there by step 1 for $s_1$. For `r`
-   small and then `k` large the ratio is at most `κ`, and
-   $\partial s\ne0$ on the annulus.
+2. *Annulus.* For $r/2\le\|z\|<r$, the reading of $s-s_1$ is
+   $c_0^{-1}$ times the reading of the peak section times the difference
+   of the two pencil quotients, and both quotients are within
+   $C(k^{-1/2}+r^2)$ of `f₀` in derivative and $C(k^{-1/2}r+r^3)$ in value
+   (`exists_norm_fderiv_quotientReading_sub_criticalPointCorrection_sub_quotientModel_le`
+   with `c = 0`, and
+   `IsAsymptoticallyHolomorphic.exists_norm_quotientReading_sub_quotientModel_le`).
+   So the change moves both parts of the derivative by at most
+   $C(k^{-1/2}+r^2)$, while $\|\partial s_1(z)\|\ge c\,r$ there by step 1
+   for $s_1$. For `r` small and then `k` large the ratio is at most `κ`,
+   and $\partial s\ne0$ on the annulus. The `2`-jet of the change is
+   bounded by `exists_jetNorm_criticalPointCorrection_le`.
 3. *Nondegeneracy.* On the ball of radius $r/2$, $\varphi$ read in the
    chart is $-\log|f_0(z)|+\|z\|^2/4$ up to a constant, from the norm of
    the frame and the Gaussian $e^{-\|z\|^2/4}$ of `peakFunction`. Its
-   Hessian at `0` is nondegenerate exactly when the real derivative of
-   `gaussianDel` of $f_0$ at `0`, the map
-   $v\mapsto Qv-c\,f_0(0)\,\bar v$ with `Q` the complex Hessian, is
-   injective, since the Hessian pairs `v` with the real part of a
-   complex-linear functional built from that map. This is a lemma of
-   linear algebra on `EuclideanSpace ℂ ι`; step 1 gives the injectivity.
+   Hessian at `0` is nondegenerate exactly when the map
+   $v\mapsto Qv-c\,f_0(0)\,\bar v$ of step 1 is injective, since the
+   Hessian pairs `v` with the real part of a complex-linear functional
+   built from that map. This is a lemma of linear algebra on
+   `EuclideanSpace ℂ ι`; step 1 gives the injectivity.
 
-Outside the balls $B_k(a,\rho)$ with `ρ` small for the radius `r`
-(the comparison of `RescaledChart/Distance.lean`,
-`exists_norm_lt_symm_eq_of_rescaledEDist_lt`) nothing changes, and the
-points there lie outside $\Gamma_k$, so the inequality holds strictly.
-The balls are disjoint by Lemma 15, so the changes at the finitely many
-points of $\Delta_k$ are independent. So `s` is `κ`-quasiholomorphic,
+Outside the images of the balls of radius `r` nothing changes; with `ρ`
+small for `r` (`exists_norm_lt_symm_eq_of_rescaledEDist_lt`) those images
+contain the balls $B_k(a,\rho)$, so the points outside them lie outside
+$\Gamma_k$ and the inequality holds strictly there. The images of the
+closed balls of radius `r` about the points of $\Delta_k$ are pairwise
+disjoint for `k` large once $5r/2<2\rho_1$
+(`eventually_disjoint_image_chart_symm_closedBall`), and $\Delta_k$ is
+finite (`finite_of_le_rescaledDist`, or Lemma 15). The corrections at its
+points are summed: `DisjointBalls.lean` gives that near each ball the sum
+is the one correction there (`eventually_add_sum_apply_eq_of_mem`),
+away from all of them it is `0` (`eventually_add_sum_apply_eq_self`), and
+that the jet bounds pass to the sum
+(`jetNorm_sum_le_of_pairwiseDisjoint`). So `s` is `κ`-quasiholomorphic,
 equals $s_1$ near `Z`, the zeros of $\partial s$ are exactly the points
 of $\Delta_k$, and they are nondegenerate critical points of $\varphi$.
+
+The Lefschetz lemmas above are stated for one sequence of pairs whose
+components are asymptotically holomorphic, at every centre where `∂` of the
+pencil quotient vanishes. Here the first component, the peak section at
+`a`, changes with the centre, and their constants are only known to be
+uniform for one sequence. So step 26g generalises them, in place, to a
+pair `t k a` that depends on the centre, with the jet and `∂̄` bounds of
+its components uniform in the centre, as `exists_peakSection_estimates`
+gives for peak sections; the present statements are the case of a pair
+that does not depend on it.
 
 **Proposition 13, in Lean.** In `Complement/Modification/Basic.lean`, a
 sketch (the building issue fixes the arguments of the smoothness proofs
@@ -7981,17 +8018,31 @@ first alternative, and `Y` is gradient-like for it.
   point where $2\pi k\|s\|\|dh\|\le\varepsilon\|\partial s\|$; and the
   critical points of $-\log\|s\|$ at points with $\kappa<1$ as the zeros
   of $\partial s$. 400 lines.
-- 26d, `Complement/Modification/Local.lean`: the polynomial $f_0$, the
-  changed section at one point `a`, and steps 1–3 above, uniformly in `a`
-  and for `k` large. 450 lines.
-- 26e, `Complement/Modification/Basic.lean`: the change at all points of
-  $\Delta_k$ at once and Proposition 13,
-  `IsUniformlyTransverseDel.exists_isQuasiholomorphic`. 400 lines.
+- 26g, `Lefschetz/Perturbation/CriticalPoint/Model.lean`,
+  `Lefschetz/Perturbation/CriticalPoint/Correction.lean` and the lemmas of
+  `Lefschetz/Transversality/Derivative/CriticalPoints.lean` they rest on
+  (`IsAsymptoticallyHolomorphic.exists_eventually_jetNormAt_quotientDelReading_le`):
+  the statements used in 26d
+  (`IsAsymptoticallyHolomorphic.exists_norm_quotientReading_sub_quotientModel_le`,
+  `IsAsymptoticallyHolomorphic.exists_norm_flatDbarWith_quotientModel_le`,
+  `exists_norm_fderiv_quotientReading_sub_criticalPointCorrection_sub_quotientModel_le`,
+  `exists_jetNorm_criticalPointCorrection_le` and the lemmas they use)
+  for a pair that depends on the centre, with bounds uniform in it. A
+  refactor of the Lefschetz part: it changes the statements in place,
+  updates their uses in `Lefschetz/Perturbation/` and the lines of
+  `design/lefschetz-pencils.md` that state them. 300 lines.
+- 26d, `Complement/Modification/Local.lean`: the pair `t k a` with the
+  vanishing of `∂` of its pencil quotient at a zero of $\nabla's_1$, the
+  changed section at one point `a` from `criticalPointCorrection`, and
+  steps 1–3 above, uniformly in `a` and for `k` large. 350 lines.
+- 26e, `Complement/Modification/Basic.lean`: the sum of the changes over
+  $\Delta_k$ by `DisjointBalls.lean` and Proposition 13,
+  `IsUniformlyTransverseDel.exists_isQuasiholomorphic`. 300 lines.
 - 26f, `Complement/Weinstein.lean`: the function `f` of the passage and
   `exists_isWeinsteinDomain_compl_zeroSet`. 400 lines.
 
-26a, 26c and 26d build on merged files only; 26b builds on 26a, 26e on
-26c and 26d, and 26f on 26b, 26c and 26e. Issue 26 is 26f.
+26a, 26c and 26g build on merged files only; 26b builds on 26a, 26d on
+26g, 26e on 26c and 26d, and 26f on 26b, 26c and 26e. Issue 26 is 26f.
 
 **An error.** Giroux concludes from Lemma 12 that, for a transverse
 quasiholomorphic section with Morse $\varphi$, the Liouville
@@ -8012,6 +8063,10 @@ records it.
 - *Asymptotically holomorphic sections*: the line bundle, the peak
   sections, the transversality estimates and the hypersurface theorem,
   only in `Complement/`.
+- *Lefschetz pencils* (merged files only, for 26d and 26g):
+  `criticalPointCorrection`, `quotientModel`, `quotientHessian`,
+  `chartCutoff` and their bounds in `Lefschetz/Perturbation/CriticalPoint/`,
+  and `Lefschetz/Perturbation/DisjointBalls.lean`.
 - *Smooth families*: smooth families of forms, fields and functions, in
   `Homotopy.lean`; *Moser isotopy*, in `Complement/Stein.lean`;
   *Hamiltonian flows*, in `Complement/Skeleton.lean`.
@@ -8165,8 +8220,9 @@ In this order; each is blocked by the ones listed. All are parts of
 | 26a | Lemma 7 with a small correction | `Complement/Liouville/SmallCorrection.lean` | 22 | 400 |
 | 26b | Proposition 5 with the small correction and the height | `Complement/Liouville/ZeroSet.lean`, `Complement/Liouville/TruncatedCompletion.lean` | 26a | 300 |
 | 26c | Pointwise Lemma 12, changes of phase and critical points | `Complement/Quasiholomorphic.lean` | 24 | 400 |
-| 26d | The change of a section near a zero of $\nabla's$ | `Complement/Modification/Local.lean` | 25 | 450 |
-| 26e | Giroux's Proposition 13 | `Complement/Modification/Basic.lean` | 26c, 26d | 400 |
+| 26g | The critical-point correction for a pair that depends on the centre | `Lefschetz/Perturbation/CriticalPoint/Model.lean`, `Lefschetz/Perturbation/CriticalPoint/Correction.lean`, `Lefschetz/Transversality/Derivative/CriticalPoints.lean` | — | 300 |
+| 26d | The change of a section near a zero of $\nabla's$ | `Complement/Modification/Local.lean` | 25, 26g | 350 |
+| 26e | Giroux's Proposition 13 | `Complement/Modification/Basic.lean` | 26c, 26d | 300 |
 | 26f | The Weinstein domain of the complement | `Complement/Weinstein.lean` | 26b, 26c, 26e | 400 |
 | 26 | The Weinstein domain of the complement | `Complement/Modification/`, `Complement/Weinstein.lean` | 26f | — |
 | 27 | The Stein structure of the complement | `Complement/Stein.lean` | 21, 26 | 450 |
