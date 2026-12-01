@@ -29,6 +29,10 @@ quotient.
   `χ = SymplecticGeometry.chartCutoff r`, `E = q - quotientModel k x s 0` and `f⁰` the
   reading of `s⁰`. It vanishes off the image of the ball of radius `r`
   (`SymplecticGeometry.RescaledUnitaryCharts.criticalPointCorrection_apply_eq_zero`).
+* `SymplecticGeometry.RescaledUnitaryCharts.contDiffAt_reading_criticalPointCorrection`: where
+  the readings of both components of `s` are `C^m` on the closed ball of radius `r` and that of
+  `s⁰` does not vanish there, the reading of the correction in the chart at any point is `C^m` at
+  the centre.
 * `SymplecticGeometry.RescaledUnitaryCharts.quotientReading_sub_criticalPointCorrection_apply`:
   at a point `z` of the chart where `f⁰` does not vanish, subtracting the correction from
   `s¹` makes the reading of the pencil quotient `quotientModel k x s c z + (1 - χ z) * (E z - c)`,
@@ -115,6 +119,25 @@ theorem criticalPointCorrection_def (k : ℕ) (x : M) (r : ℝ) (c : ℂ)
       (((D.quotientReading k x s - D.quotientModel k x s 0) z - c) *
         D.reading k x (fun y ↦ (s y).1) z) :=
   (rfl)
+
+/-- For `k₀ ≤ k` and `0 < r < ρ₀ * √k`, if the readings at `x` of both components of a pair `s`
+are `C^m` on the closed ball of radius `r`, and that of the first does not vanish there, then
+for every shift `c` the reading at every point `y` of the correction of `s` at the critical
+point `x` is `C^m` at the centre. -/
+theorem contDiffAt_reading_criticalPointCorrection [T2Space M] {m : ℕ∞} {k : ℕ} (hk : k₀ ≤ k)
+    (x : M) {r : ℝ} (hr : 0 < r) (hrk : r < ρ₀ * √k) (c : ℂ)
+    {s : Π y, PowerBundle P k y × PowerBundle P k y}
+    (h₀ : ∀ w ∈ Metric.closedBall (0 : StdSpace ι) r,
+      ContDiffAt ℝ m (D.reading k x fun y ↦ (s y).1) w)
+    (h₁ : ∀ w ∈ Metric.closedBall (0 : StdSpace ι) r,
+      ContDiffAt ℝ m (D.reading k x fun y ↦ (s y).2) w)
+    (hne : ∀ w ∈ Metric.closedBall (0 : StdSpace ι) r, D.reading k x (fun y ↦ (s y).1) w ≠ 0)
+    (y : M) :
+    ContDiffAt ℝ m (D.reading k y (D.criticalPointCorrection k x r c s)) 0 := by
+  rw [criticalPointCorrection_def]
+  refine D.contDiffAt_reading_sectionOfReading_chartCutoff_mul hk x hr hrk (fun w hw ↦ ?_) y
+  exact (((D.contDiffAt_quotientReading (h₀ w hw) (h₁ w hw) (hne w hw)).sub
+    (D.contDiff_quotientModel k x s 0).contDiffAt).sub contDiffAt_const).mul (h₀ w hw)
 
 /-- For `k₀ ≤ k` and `‖z‖ < ρ₀ * √k`, the reading at `x` of the correction at `x` is
 `χ z * ((E z - c) * f⁰ z)`, for `χ = chartCutoff r`, `E` the error of the quadratic model and
