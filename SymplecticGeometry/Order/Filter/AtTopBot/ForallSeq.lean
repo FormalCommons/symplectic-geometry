@@ -5,9 +5,8 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import Mathlib.Basic.Real.Basic
+public import Mathlib.Algebra.Order.Archimedean.Basic
 public import Mathlib.Order.Filter.AtTopBot.Defs
-import Mathlib.Algebra.Order.Archimedean.Real.Basic
 import Mathlib.Data.Nat.Cast.Order.Field
 import Mathlib.Order.Filter.AtTopBot.Basic
 
@@ -23,7 +22,7 @@ are infinitely many `k` with a parameter at which `P n k` fails; Mathlib's
 the parameters picked there form a sequence along which no level works.
 
 The two corollaries are the forms in which estimates usually come: a constant `C` that may only
-grow (`Filter.exists_eventually_forall_of_forall_seq_real`), and a radius `R > 0` that may only
+grow (`Filter.exists_eventually_forall_of_forall_seq'`), and a radius `R > 0` that may only
 shrink together with a constant `C` that may only grow
 (`Filter.exists_pos_eventually_forall_of_forall_seq`). They turn estimates proved for one
 sequence of objects, at every point, into estimates for a family of objects depending on the
@@ -50,7 +49,6 @@ theorem exists_eventually_forall_of_forall_seq {P : ℕ → ℕ → α → Prop}
     simpa [Filter.not_eventually] using hne n
   obtain ⟨φ, hφ, hφP⟩ := extraction_forall_of_frequently hfr
   choose a ha using hφP
-  have : Nonempty ℕ := ⟨0⟩
   obtain ⟨m, hm⟩ := h fun k ↦ a (Function.invFun φ k)
   obtain ⟨n, hn, hmn⟩ := ((hφ.tendsto_atTop.eventually hm).and (eventually_ge_atTop m)).exists
   refine ha n (hP hmn _ _ ?_)
@@ -59,12 +57,13 @@ theorem exists_eventually_forall_of_forall_seq {P : ℕ → ℕ → α → Prop}
 /-- If `P C k a` weakens as the constant `C` grows, and along every sequence `x` of parameters
 some `C` has `P C k (x k)` for all large `k`, then some `C` has `P C k a` for all large `k`,
 uniformly in `a`. -/
-theorem exists_eventually_forall_of_forall_seq_real {P : ℝ → ℕ → α → Prop}
+theorem exists_eventually_forall_of_forall_seq' {R : Type*} [Semiring R] [PartialOrder R]
+    [IsOrderedRing R] [Archimedean R] {P : R → ℕ → α → Prop}
     (hP : ∀ ⦃C C'⦄, C ≤ C' → ∀ k a, P C k a → P C' k a)
     (h : ∀ x : ℕ → α, ∃ C, ∀ᶠ k in atTop, P C k (x k)) :
     ∃ C, ∀ᶠ k in atTop, ∀ a, P C k a := by
   obtain ⟨n, hn⟩ := exists_eventually_forall_of_forall_seq (P := fun n ↦ P n)
-    (fun m n hmn k a ↦ hP (Nat.cast_le.2 hmn) k a) fun x ↦ by
+    (fun m n hmn k a ↦ hP (Nat.mono_cast hmn) k a) fun x ↦ by
       obtain ⟨C, hC⟩ := h x
       obtain ⟨n, hn⟩ := exists_nat_ge C
       exact ⟨n, hC.mono fun k ↦ hP hn k (x k)⟩
@@ -73,11 +72,12 @@ theorem exists_eventually_forall_of_forall_seq_real {P : ℝ → ℕ → α → 
 /-- If `P R C k a` weakens as the radius `R > 0` shrinks and as the constant `C` grows, and along
 every sequence `x` of parameters some `R > 0` and `C` have `P R C k (x k)` for all large `k`,
 then some `R > 0` and `C` have `P R C k a` for all large `k`, uniformly in `a`. -/
-theorem exists_pos_eventually_forall_of_forall_seq {P : ℝ → ℝ → ℕ → α → Prop}
+theorem exists_pos_eventually_forall_of_forall_seq {K : Type*} [Field K] [LinearOrder K]
+    [IsStrictOrderedRing K] [Archimedean K] {P : K → K → ℕ → α → Prop}
     (hP : ∀ ⦃R R' C C'⦄, 0 < R' → R' ≤ R → C ≤ C' → ∀ k a, P R C k a → P R' C' k a)
     (h : ∀ x : ℕ → α, ∃ R > 0, ∃ C, ∀ᶠ k in atTop, P R C k (x k)) :
     ∃ R > 0, ∃ C, ∀ᶠ k in atTop, ∀ a, P R C k a := by
-  have hpos (n : ℕ) : (0 : ℝ) < 1 / (n + 1) := Nat.one_div_pos_of_nat
+  have hpos (n : ℕ) : (0 : K) < 1 / (n + 1) := Nat.one_div_pos_of_nat
   obtain ⟨n, hn⟩ := exists_eventually_forall_of_forall_seq (P := fun n ↦ P (1 / (n + 1)) n)
     (fun m n hmn k a ↦ hP (hpos n) (Nat.one_div_le_one_div hmn) (Nat.cast_le.2 hmn) k a)
     fun x ↦ by
