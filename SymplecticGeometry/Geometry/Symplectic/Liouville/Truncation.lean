@@ -10,6 +10,7 @@ public import SymplecticGeometry.Geometry.Symplectic.Liouville.Sublevel
 public import TauCeti.Analysis.SpecialFunctions.SmoothTransition
 import SymplecticGeometry.Geometry.Manifold.RegularValue.SublevelBoundary
 import TauCeti.Geometry.Manifold.LocalDiffeomorph.Injective
+import SymplecticGeometry.Geometry.Manifold.VectorField.Pullback
 
 /-!
 # Truncations of the completion of a strong filling
@@ -82,7 +83,9 @@ diffeomorphism from `∂W` onto the boundary of `{f ≤ T}`; when `∂W` is empt
   regular value of it, and its derivative along `Ŷ` is `1` on the level `T`
   (`SymplecticGeometry.IsStrongFilling.mvfderiv_completionHeight_of_eq`).
 * `SymplecticGeometry.IsStrongFilling.isStrongFilling_setOf_completionHeight_le`: for `T ≥ 0`,
-  the sublevel `{f ≤ T}` is a strong filling.
+  the sublevel `{f ≤ T}` is a strong filling, whose primitive `ι_{Y'} σ'` is the pull-back of
+  `-completionPrimitive` along the inclusion
+  (`SymplecticGeometry.IsStrongFilling.interior_mpullback_completionField_completionForm`).
 * `SymplecticGeometry.IsStrongFilling.setOf_completionHeight_le`,
   `SymplecticGeometry.IsStrongFilling.setOf_completionHeight_lt`,
   `SymplecticGeometry.IsStrongFilling.setOf_completionHeight_eq`: for `T ≥ 0`, the sets
@@ -484,6 +487,36 @@ theorem isStrongFilling_setOf_completionHeight_le (h : IsStrongFilling σ univ Y
     h.contMDiff_completionHeight (isRegularValue_completionHeight hT) fun _ hz ↦ by
       rw [mvfderiv_completionHeight_of_eq hT hz]
       exact one_pos
+
+/-- **The primitive of a truncation.** For `T ≥ 0`, on the truncation `{completionHeight ≤ T}` with
+the atlas `truncationChartedSpace`, the primitive `ι_{Y'} σ'` of the strong filling of
+`isStrongFilling_setOf_completionHeight_le`, where `σ'` and `Y'` are the pull-backs of
+`completionForm` and `completionField` along the inclusion, is the pull-back of
+`-completionPrimitive` along the inclusion. -/
+theorem interior_mpullback_completionField_completionForm {T : ℝ} (hT : 0 ≤ T) :
+    letI := h.truncationChartedSpace hT
+    haveI := h.isManifold_truncationChartedSpace hT
+    RoughForm.interior
+        (VectorField.mpullback (𝓡∂ (n + 1)) (𝓡 (n + 1)) Subtype.val h.completionField)
+        (SmoothForm.mpullback Subtype.val
+          (contMDiff_subtypeVal_scalarRegularSublevel (isRegularValue_completionHeight hT)
+            finrank_euclideanSpace_fin (by simp) h.contMDiff_completionHeight)
+          h.completionForm).val =
+      (SmoothForm.mpullback Subtype.val
+          (contMDiff_subtypeVal_scalarRegularSublevel (isRegularValue_completionHeight hT)
+            finrank_euclideanSpace_fin (by simp) h.contMDiff_completionHeight)
+          (-h.completionPrimitive)).val := by
+  let _ := h.truncationChartedSpace hT
+  have _ := h.isManifold_truncationChartedSpace hT
+  have hY (y : {z | h.completionHeight z ≤ T}) :
+      mfderiv (𝓡∂ (n + 1)) (𝓡 (n + 1)) Subtype.val y
+        (VectorField.mpullback (𝓡∂ (n + 1)) (𝓡 (n + 1)) Subtype.val h.completionField y) =
+      h.completionField y :=
+    VectorField.mfderiv_apply_mpullback (isInvertible_mfderiv_subtypeVal_scalarRegularSublevel
+      (h.contMDiff_completionHeight.of_le (by simp)) (isRegularValue_completionHeight hT)
+      finrank_euclideanSpace_fin y) _
+  rw [SmoothForm.coe_mpullback, SmoothForm.coe_mpullback, ← mpullback_interior _ _ _ _ hY,
+    h.interior_completionField_completionForm]
 
 end IsStrongFilling
 
