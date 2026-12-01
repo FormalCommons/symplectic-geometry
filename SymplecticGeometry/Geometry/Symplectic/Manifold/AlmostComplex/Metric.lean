@@ -36,6 +36,8 @@ identifications `SymplecticGeometry.Bundle.ContMDiffTwoForm.tangentEquiv` of two
 
 * `TauCeti.SmoothTwoForm.Compatible.riemannianBundle`: the metric `g_J` of a compatible pair as a
   `RiemannianBundle` structure on the tangent spaces, for statements to install with `letI`.
+  Once it is installed, Mathlib's instance `Bundle.instIsContMDiffRiemannianBundle` for
+  `hc.metric` makes the tangent bundle a smooth Riemannian bundle.
 * `TauCeti.SmoothAlmostComplexStructure.compatibleFormEquiv`: for a fixed `J`, the bijection
   `g ↦ g(J ·, ·)` from the Riemannian metrics compatible with `J` to the two-forms compatible
   with `J`, which are nondegenerate (`TauCeti.SmoothTwoForm.Compatible.isNondegenerate`).
@@ -117,7 +119,8 @@ theorem Compatible.metric_inner_apply_apply (hc : σ.Compatible J) (x : M)
     (ContMDiffTwoForm.compatible_tangentEquiv_symm_iff.2 hc).metric_inner_apply_apply x u v
 
 /-- The metric `g_J(u, v) = σ(u, J v)` of a compatible pair `(σ, J)`, as a `RiemannianBundle`
-structure on the tangent spaces of `M`. Statements install it with `letI`. -/
+structure on the tangent spaces of `M`. Statements install it with `letI`; Mathlib's instance
+`Bundle.instIsContMDiffRiemannianBundle` for `hc.metric` then makes it smooth. -/
 @[expose, instance_reducible]
 def Compatible.riemannianBundle (hc : σ.Compatible J) :
     RiemannianBundle (fun x : M ↦ TangentSpace I x) :=

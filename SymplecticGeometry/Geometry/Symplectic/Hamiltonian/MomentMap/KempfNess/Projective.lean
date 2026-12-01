@@ -647,9 +647,6 @@ theorem not_isSemistable_projectivization_mk [I.Boundaryless] [IC.Boundaryless] 
   have := h.contMDiffSMul
   have : T2Space G := I.t2Space_of_lieGroup ∞
   let := (compatible_fubiniStudyForm (n := n)).riemannianBundle
-  have : IsContMDiffRiemannianBundle 𝓘(ℝ, Fin n → ℂ) 1 (Fin n → ℂ)
-      (fun x : ℙ ℂ (Fin (n + 1) → ℂ) ↦ TangentSpace 𝓘(ℝ, Fin n → ℂ) x) :=
-    IsContMDiffRiemannianBundle.of_le (n := ∞) (by simp)
   obtain ⟨B, hBs, hBp, hBG⟩ :=
     Lie.exists_isSymm_posDef_isInvariantForm_adjointRepresentation (I := I) (G := G)
   rw [isSemistable_iff_bddBelow_kempfNessFunction (isComplexifiedAction_projectivization h)
@@ -711,9 +708,6 @@ theorem exists_mem_nonzeroPeriods_tendsto_smul_zero [I.Boundaryless] [IC.Boundar
   have hsmulG (g : G) (w : Fin (n + 1) → ℂ) : g • w = φ g • w := by
     rw [← h.toHom_smul, hsmul, ← hφ, Subgroup.smul_def, Units.smul_def, Matrix.smul_eq_mulVec]
   let := (compatible_fubiniStudyForm (n := n)).riemannianBundle
-  have : IsContMDiffRiemannianBundle 𝓘(ℝ, Fin n → ℂ) 1 (Fin n → ℂ)
-      (fun x : ℙ ℂ (Fin (n + 1) → ℂ) ↦ TangentSpace 𝓘(ℝ, Fin n → ℂ) x) :=
-    IsContMDiffRiemannianBundle.of_le (n := ∞) (by simp)
   obtain ⟨B, hBs, hBp, hBG⟩ :=
     Lie.exists_isSymm_posDef_isInvariantForm_adjointRepresentation (I := I) (G := G)
   obtain ⟨l, hl, hpos⟩ := exists_momentWeight_pos_of_not_isSemistable
