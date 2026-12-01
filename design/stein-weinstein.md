@@ -6410,8 +6410,8 @@ containing `ι '' closedBall 0 1`:
         `|F'''|`, which `B` carries. The second derivatives of the
         dilation are those of `iteratedDeriv_two_mul_apply_div` and
         `hasDerivAt_deriv_mul_apply_div` (first building issue of
-        #12673), with `μ u = √(λ u)`, which is not linear in `u` past
-        `u_e`.
+        #12673), whose dilation factor is here `√(λ u)` (not the `μ` of
+        this item), no longer `√u` up to a constant past `u_e`.
       - (E2) On 4, `h_𝓢` is the sum of the four motions of *The leaves
         move inwards*: the dilation `(λ' / λ) * (y * ρ' - ρ) / (2 * ρ)`,
         the lowering, the shrinking and the motion of `S`. The statement
