@@ -5967,7 +5967,7 @@ containing `ι '' closedBall 0 1`:
       the turn is `δ * A ((R - H) / δ)` and its join to the line has the
       width `K * δ / 10`; and the schedules, `√λ` and `v` are smooth.
     - *The hypotheses*, besides those of `exists_gradualFamily_margin`
-      with `u_m < ℓ̂₀ ^ 2`: `2 * δ₀ * log (ℓ̂₀ ^ 2 / u_c) ≤ 1`, so that
+      and *The bounds on `u_m`* above: `2 * δ₀ * log (ℓ̂₀ ^ 2 / u_c) ≤ 1`, so that
       the label `v` of the profile stays in its range up to `ℓ̂₀ ^ 2`;
       `Δ ≤ u_m / 80`; `10 ^ 4 * K * δ₀ * (1 + μ) ≤ Δ`; and
       `δ₀' ≤ u_c * δ₀ ^ 2 / 20`, which gives `μ ≥ φ₁` and `δ₀' < δ₀`.
