@@ -209,8 +209,7 @@ theorem contMDiffOn_hadamardQuotient_discBundlePolar_of_subset_source
   have h := contMDiffOn_hadamardQuotient_discBundlePolar Ψ.open_source
     (Ψ.contMDiffOn.of_le (by exact_mod_cast le_top)) hs h0
   refine h.mono fun p ⟨hp, hr⟩ ↦ ⟨hp, hΨ ?_⟩
-  rw [mem_ofPred_eq, val_discBundlePolar hp, Homeomorph.symm_apply_apply,
-    Bundle.norm_sphereScale]
+  rw [mem_ofPred_eq, norm_snd_discBundlePolar, ite_eq_left hp]
   exact hr
 
 /-- **The Hadamard quotient along the tube is nonzero near `r = 0`.** Let `Ψ` be a partial
