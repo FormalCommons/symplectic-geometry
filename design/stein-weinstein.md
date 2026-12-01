@@ -7024,6 +7024,152 @@ containing `ι '' closedBall 0 1`:
         `isShapeLevelMarginAt_of_graph` and
         `isShapeLevelMarginAt_shapeGraphOverR_iff`.
 
+  - *The end leaf of the flattening (#12975).* One leaf over `y > 0`,
+    in the variable `y` of `Q τ y = G τ (ℓ̂₀ * y) / ℓ̂₀`, written over
+    `s = y ^ 2` as `t = g_f s`, that the flattening family of #12976
+    reaches from the leaves of #12910 and past which #12974 needs no
+    further motion. Write `F`, `κ` as in the item of `N`, `γ_e`, `τ_e`,
+    `τ_f` and `γ'` as in the sub-item of #12910, and
+    `T_θ = rampLeafSq (θ + 1 / 128) 1`, so that
+    `rampFamily (θ + 1 / 128) 1 y = √(T_θ (y ^ 2))` is the leaf `θ` of
+    the upper stretch (#12800).
+    - *The variable.* The bounds below are stated in `y`. Under
+      `Q y = G (ℓ̂₀ * y) / ℓ̂₀` with `ℓ̂₀` fixed, `∂Q/∂y` at `y` is
+      `∂G/∂Y` at `Y = ℓ̂₀ * y`, `Q * ∂²Q/∂y²` at `y` is `G * ∂²G/∂Y²`
+      at `Y`, `Q * ∂Q/∂y ≤ G₀ ^ 2 * y` is `G * ∂G/∂Y ≤ G₀ ^ 2 * Y`, and
+      the log-slope `λ y = y * ∂(log Q)/∂y` is `Y * q_Y` at `Y`, with
+      `q = log (G τ)`. So the bounds of #12910, written in `Y`, and those
+      of #12909 and #12886, written in the variable of `Q` from the
+      crossing on, are used here as they stand, and `∂(log Q)/∂τ` at
+      fixed `y` is `∂(log G)/∂τ` at fixed `Y`.
+    - *The leaf.* `θ_f = 4 * γ_e ^ 2` and `g_f = T_{θ_f}`, that is,
+      `g_f s = rampLeafSq (4 * γ_e ^ 2 + 1 / 128) 1 s`. As `γ_e ≤ 1 / 200`,
+      `θ_f ≤ 10 ^ (-4) < 1 / 128`. The end leaf is a leaf of the upper
+      stretch, so it needs no definition and no file of its own: a new
+      name for it would only restate `rampLeafSq` at one height. Its
+      pieces are those of *The shape of the leaf `θ`* of the upper
+      stretch, by `rampFamily_eq_of_le_div_two` and
+      `rampFamily_eq_sqrt_of_le`: with `a_f = θ_f + 1 / 128` and
+      `p_f = 64 * a_f * (1 - κ) + 1 / 2`, the cylinder `t = θ_f` for
+      `s ≤ p_f`, the ramp on `Icc p_f s₀` with `s₀ = p_f + 64 * a_f`,
+      and the standard line `t = (s - 1) / 64` for `s ≥ s₀`. From
+      `1 / 4 ≤ 1 - κ ≤ 1` and `1 / 128 < a_f ≤ 1 / 64`:
+      `p_f ∈ Icc (5 / 8) (3 / 2)` and `s₀ ∈ Icc (9 / 8) (5 / 2)`.
+    - *The sufficient form of the cut*, with `ε_c = 3 / 8` for the `ε` of
+      `isShapeLevelMarginAt_cylinderCut`, at every
+      `s ≥ 0` and not only on the ramp. `g_f' = F' / 64 ∈ Icc 0 (1 / 64)`,
+      and `g_f'' = F'' / (4096 * a_f) ∈ Icc 0 (1 / (2048 * a_f))` is
+      nonzero only for `s < s₀ ≤ 128 * a_f + 1 / 2 < 192 * a_f`, so
+      `2 * s * max g_f'' 0 ≤ 3 / 16` and
+      `g_f' + 2 * s * max g_f'' 0 ≤ 13 / 64 ≤ 1 - 2 * ε_c = 1 / 4`.
+      `g_f ≥ θ_f > 0`. On the ramp `s * g_f' ^ 2 ≤ s₀ / 4096 ≤ 5 / 8192`,
+      so `4 * s * g_f' ^ 2 ≤ ε_c * W` for every `W ≥ 1 / 128`. The same
+      holds for every `T_θ` with `0 < θ ≤ 1 / 128`, with the same
+      constants. Over `y`, with `φ = ρ ^ 2`, the left side is
+      `max (φ'' / 2) (φ' / (2 * y))`, so this is the form of the
+      constraint of #12964 in one expression.
+    - *The bounds of a leaf*, for every `T_θ` with
+      `θ ∈ Icc (γ_e ^ 2) (1 / 128)`, `g_f` among them, at every `y > 0`,
+      in the form that `IsMarginLeafFamily` takes. Write `ρ = √(T_θ (y ^ 2))`.
+      - *Margin* `1 / 3`, by `isShapeLevelMarginAt_rampLeafSq` (`u = 1`,
+        `128 * a > 1`), the axis included.
+      - *Slopes* `0 ≤ ρ' ≤ 1 / 2` and `ρ * ρ' ≤ y / 64`, so `G = 1`; and
+        `ρ * |ρ''| ≤ 13 / 64`, so `B = 13 / 64`: *The bounds on each
+        leaf* of the upper stretch, with nothing proved again.
+      - *Log-slope.* `λ = s * T_θ' / T_θ`, as `2 * ρ * ρ' = 2 * y * T_θ'`.
+        It is `0` on the cylinder; on the ramp it lies in
+        `Icc 0 (5 / (128 * θ))`, as `T_θ ≥ θ`, `T_θ' ≤ 1 / 64` and
+        `s ≤ 5 / 2`, so at most `5 / (128 * γ_e ^ 2)`; on the standard
+        part it is `s / (s - 1) ∈ Ioc 1 9`, as there
+        `s - 1 = 64 * T_θ ≥ 64 * a * (1 - κ) ≥ 1 / 8`. Each bound is
+        absolute once `γ_e` is, and a power of `1 / γ`, as `γ ≤ γ_e / 2`;
+        none depends on `δ₀`, `μ` or `ℓ`.
+    - *The leaves of #12910 lie below.* For `τ ∈ Ioo τ_e τ_f`,
+      `γ' ∈ Ioo γ_e (4 * γ_e / 3)`, and from the crossing on `Q τ` is
+      `struweLineJoin δ' γ' ℓ'`, which is `√(y ^ 2 - 1) / 8` for
+      `y ≥ y_* = √(1 + 16 * γ' ^ 2)` (*The formula* of #12886). As
+      `0 ≤ ∂Q/∂y`, `Q τ y ≤ Q τ y_* = γ' / 2 < 2 * γ_e / 3` for
+      `y ≤ y_*`. Every `T_θ` lies above both pieces: `T_θ ≥ θ` and
+      `T_θ s ≥ (s - 1) / 64`, from the identity of `rampLeafSq` with
+      `cylinderCut` in the sub-item of #12964. So for
+      `θ ≥ γ_e ^ 2`, with `D θ τ y = log (√(T_θ (y ^ 2)) / Q τ y)`:
+      `D ≥ 0` everywhere, `D ≥ log (3 / 2)` for `y ≤ y_*`, and `D = 0`
+      wherever both leaves are standard. A point of a leaf of #12910
+      off its standard part with `λ ≤ 6 / 5` has `Y < ŷ_x + δ̂ / 4`, as
+      `Y * q_Y ≥ 12` from the crossing on off the standard part, so
+      `y < y_*`.
+    - *Why part 2 can reach it.* In the terms of *The speed in `τ`* of
+      #12910, with `τ u = log (u_c / u) / ε` and `ε = γ ^ 2 / 20` the
+      label rate there, a family through the leaves of #12910 has speed
+      `k = (λ - 1) / 2 + (1 / ε) * ∂(log Q)/∂τ` at each point. The end
+      leaf asks for no inward motion anywhere: it lies above every leaf
+      of #12910 on `Ioo τ_e τ_f`, and strictly above, by a factor
+      `3 / 2` in radius, wherever such a leaf is not standard, in
+      particular wherever `λ ≤ 6 / 5` off the standard part. So, as far as the speed goes, the
+      log-linear motion `log Q_σ = log Q τ + χ σ * D θ_f τ` with `χ`
+      rising from `0` to `1` has `∂(log Q_σ)/∂σ = χ' σ * D ≥ 0`
+      everywhere and `≥ χ' σ * log (3 / 2)` at those points; with
+      `χ' ≥ ε / log (3 / 2)` this gives `k ≥ 1 / 2` there, and
+      `k ≥ (λ - 1) / 2 > 0` on the standard part, where `λ > 1`. The
+      labels then run over a factor `3 / 2`, a fixed amount.
+      This is a check of signs only: the log-linear motion does not
+      keep a margin over the steep parts, and the margin of the leaves
+      between is what #12976 designs. What the end leaf leaves to it is
+      room: all the steep parts of the leaves of #12910 lie at radii
+      below `2 * γ_e / 3`, under the cylinder `√θ_f = 2 * γ_e`, so
+      #12976 may raise the leaf there and need not lower it anywhere; an
+      inward term that its motion uses is then its own choice, and has
+      to be a small multiple of `λ`, as in #12910.
+    - *The hand-over.* A leaf that stops moving has speed
+      `k = (λ - 1) / 2 < 0` on its cylinder, so #12976 cannot end on
+      `g_f` at rest. It ends on the upper stretch instead: on an
+      interval of parameters around the one where it reaches `g_f`, its
+      leaves are `rampFamily (θ τ + 1 / 128) 1`, with `θ` running through
+      `θ_f` inside `Icc (γ_e ^ 2) (1 / 128)`, where the bounds above
+      hold. With `u = u_c * exp (-ε * τ)`, the condition `A' ≤ 0` of
+      *What the dilation (#12796) can use where `m` vanishes* in the
+      upper stretch, `u * θ' ≤ -(θ + 1 / 128)` in the label, reads
+      `∂θ/∂τ ≥ ε * (θ + 1 / 128)`, and it gives the speed there,
+      standard part included.
+    - *What #12974 can use.* The leaf `g_f` is `rampLeafSq (θ_f + 1 / 128) 1`
+      exactly, so its cuts are not needed: the leaves of the upper
+      stretch for `θ ≥ θ_f` already continue it, with margin `1 / 3`,
+      `G = 1` and `B = 13 / 64`, so #12974 can take `θ₁ = θ_f` or any
+      `θ₁` in the range of `θ` of the hand-over. *What depends on `θ₁`*
+      then reads `Q ≥ √θ₁ ≥ γ_e`. Should #12974 still cut `g_f`, its
+      data are: the cylinder radius `√θ_f = 2 * γ_e ∈ Ioc 0 (1 / 100)`;
+      `s₀ = p_f + 64 * a_f ∈ Icc (9 / 8) (5 / 2)`, with `0 ≤ g_f'` and
+      `g_f` standard on `Ici s₀`; the height
+      `(s₀ - 1) / 64 = θ_f + a_f * (1 - κ)`, past which
+      `cylinderCut_comp_eq_rampLeafSq` applies to the cut at height `θ`
+      and width `θ + 1 / 128` once
+      `(s₀ - 1) / 64 ≤ (1 - κ) * θ - κ / 128`; and `ε_c = 3 / 8` with any
+      `W ≥ 1 / 128` for `isShapeLevelMarginAt_cylinderCut` at every
+      `s ≥ 0`.
+    - *Sources.* `CieliebakEliashberg2012`, §4.7, Propositions 4.33 and
+      4.34, with Proposition 4.30 for margins read off a shape. The
+      choice of the end leaf and the comparison with the leaves of
+      #12910 are this design's.
+    - *Building issues*, in order, each with its blockers:
+      - The sufficient form and the log-slope of the ramp leaves: for
+        `θ ∈ Ioc 0 (1 / 128)`, at every `s ≥ 0`,
+        `deriv T_θ s + 2 * s * max (deriv^[2] T_θ s) 0 ≤ 13 / 64`,
+        `s * deriv T_θ s ^ 2 ≤ 5 / 8192`, the ranges of `p` and `s₀`, and
+        the three bounds of the log-slope (`Surround/RampFamily.lean`),
+        about 150 lines, blocked by the bounds building issue of the
+        upper stretch (#12800).
+      - The comparison of *The leaves of #12910 lie below*: for
+        `τ ∈ Ioo τ_e τ_f`, `θ ≥ γ_e ^ 2` and `y > 0`,
+        `Q τ y ≤ rampFamily (θ + 1 / 128) 1 y`, and
+        `3 / 2 * Q τ y ≤ rampFamily (θ + 1 / 128) 1 y` for
+        `y ≤ √(1 + 16 * γ' ^ 2)`, in a new file
+        `Surround/RampAboveGrowth.lean` importing
+        `Surround/GrowthProfile.lean` and `Surround/RampFamily.lean`,
+        about 200 lines, blocked by the `growthProfile` and bounds
+        building issues of #12910 (the pieces, the end leaf and
+        `0 ≤ ∂G/∂Y`), by the `lineSqrtJoin` building issue of #12886
+        and by the first `cylinderCut` building issue of #12964.
+
   *The join `M`–`S` (#12797).* The leaves of the chain between the
   leaf `u_m` of `M` and the first leaf of its `S`. Write
   `ℓ̂₀ = sqrtBendLabel α γ ℓ 0`, as in the item of `M`.
