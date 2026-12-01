@@ -305,20 +305,21 @@ omit [IsManifold IB ∞ B] [ContMDiffFiberBundle ∞ Circle P IB (𝓡 1)] [IsMa
 of `PowerBundle P k` for every frame `φ`, with `c > 0`. Then the unit vector of `ŝ (j ψ)`, taken
 in `PowerBundle (g *ᵖ P) k` and carried back by `e_g`, is the point `e_f (π ψ) (ψ 1)` of the
 same total space. -/
-private theorem totalSpaceMk_inv_norm_smul_eq_frame :
-    haveI := nonempty_fiber_of_nonempty Circle P
-    ∀ {j : ManifoldTotalSpace Circle
+private theorem totalSpaceMk_inv_norm_smul_eq_frame
+    {j : haveI := nonempty_fiber_of_nonempty Circle P; ManifoldTotalSpace Circle
       (OrthonormalFrameBundle.Fiber ℂ (PowerModel k) (PowerBundle ((f : B' → B) *ᵖ P) k) ℂ) → X}
-    {c : ManifoldTotalSpace Circle
+    {c : haveI := nonempty_fiber_of_nonempty Circle P; ManifoldTotalSpace Circle
       (OrthonormalFrameBundle.Fiber ℂ (PowerModel k) (PowerBundle ((f : B' → B) *ᵖ P) k) ℂ) → ℝ}
-    (_ : ∀ φ, 0 < c φ)
-    (_ : ∀ φ, TotalSpace.mk' (PowerModel k) (g (j φ)) (ŝ (j φ)) =
+    (hc : ∀ φ, 0 < c φ)
+    (hj : haveI := nonempty_fiber_of_nonempty Circle P
+      ∀ φ, TotalSpace.mk' (PowerModel k) (g (j φ)) (ŝ (j φ)) =
       TotalSpace.mk' (PowerModel k) (f ((ManifoldTotalSpace.homeomorph _ _).symm φ).proj)
         (AssociatedBundle.pullbackContinuousLinearEquiv (G := Circle) (P := P)
           (F := PowerModel k) ℂ f ((ManifoldTotalSpace.homeomorph _ _).symm φ).proj
           (c φ • ((ManifoldTotalSpace.homeomorph _ _).symm φ).snd.frame 1)))
-    (ψ : ManifoldTotalSpace Circle
-      (OrthonormalFrameBundle.Fiber ℂ (PowerModel k) (PowerBundle ((f : B' → B) *ᵖ P) k) ℂ)),
+    (ψ : haveI := nonempty_fiber_of_nonempty Circle P; ManifoldTotalSpace Circle
+      (OrthonormalFrameBundle.Fiber ℂ (PowerModel k) (PowerBundle ((f : B' → B) *ᵖ P) k) ℂ)) :
+    haveI := nonempty_fiber_of_nonempty Circle P
     TotalSpace.mk' (PowerModel k) (g (j ψ))
       (AssociatedBundle.pullbackContinuousLinearEquiv (G := Circle) (P := P)
         (F := PowerModel k) ℂ g (j ψ) (‖(AssociatedBundle.pullbackContinuousLinearEquiv
@@ -330,7 +331,6 @@ private theorem totalSpaceMk_inv_norm_smul_eq_frame :
           (F := PowerModel k) ℂ f ((ManifoldTotalSpace.homeomorph _ _).symm ψ).proj
           (((ManifoldTotalSpace.homeomorph _ _).symm ψ).snd.frame 1)) := by
   have := nonempty_fiber_of_nonempty Circle P
-  intro j c hc hj ψ
   rw [← AssociatedBundle.pullbackContinuousLinearEquiv_symm_inv_norm_smul]
   refine (congrArg (TotalSpace.mk' (PowerModel k) (g (j ψ)))
     ((AssociatedBundle.pullbackContinuousLinearEquiv (G := Circle) (P := P) (F := PowerModel k) ℂ
@@ -354,23 +354,23 @@ of `PowerBundle (f *ᵖ P) k` over `y = π φ`, and let `c ≠ 0` be real. If
 moved into `PowerBundle (g *ᵖ P) k`, does not vanish at `j φ`, since `‖ŝ (j φ)‖ = |c|`. -/
 theorem mem_nonzeroOpens_of_totalSpaceMk_eq_smul_frame
     (hŝ : ContMDiff IX (IB.prod 𝓘(ℝ, PowerModel k)) ∞
-      (fun p ↦ TotalSpace.mk' (PowerModel k) (g p) (ŝ p))) :
-    haveI := nonempty_fiber_of_nonempty Circle P
-    ∀ {j : ManifoldTotalSpace Circle
+      (fun p ↦ TotalSpace.mk' (PowerModel k) (g p) (ŝ p)))
+    {j : haveI := nonempty_fiber_of_nonempty Circle P; ManifoldTotalSpace Circle
       (OrthonormalFrameBundle.Fiber ℂ (PowerModel k) (PowerBundle ((f : B' → B) *ᵖ P) k) ℂ) → X}
-    {φ : ManifoldTotalSpace Circle
+    {φ : haveI := nonempty_fiber_of_nonempty Circle P; ManifoldTotalSpace Circle
       (OrthonormalFrameBundle.Fiber ℂ (PowerModel k) (PowerBundle ((f : B' → B) *ᵖ P) k) ℂ)}
-    {c : ℝ} (_ : c ≠ 0)
-    (_ : TotalSpace.mk' (PowerModel k) (g (j φ)) (ŝ (j φ)) =
+    {c : ℝ} (hc : c ≠ 0)
+    (hj : haveI := nonempty_fiber_of_nonempty Circle P
+      TotalSpace.mk' (PowerModel k) (g (j φ)) (ŝ (j φ)) =
       TotalSpace.mk' (PowerModel k) (f ((ManifoldTotalSpace.homeomorph _ _).symm φ).proj)
         (AssociatedBundle.pullbackContinuousLinearEquiv (G := Circle) (P := P)
           (F := PowerModel k) ℂ f ((ManifoldTotalSpace.homeomorph _ _).symm φ).proj
-          (c • ((ManifoldTotalSpace.homeomorph _ _).symm φ).snd.frame 1))),
+          (c • ((ManifoldTotalSpace.homeomorph _ _).symm φ).snd.frame 1))) :
+    haveI := nonempty_fiber_of_nonempty Circle P
     j φ ∈ nonzeroOpens
       (AssociatedBundle.contMDiff_totalSpaceMk_pullbackContinuousLinearEquiv_symm_apply
         g ℂ g.contMDiff hŝ) := by
   have := nonempty_fiber_of_nonempty Circle P
-  intro j φ c hc hj
   rw [mem_nonzeroOpens, ← norm_ne_zero_iff,
     AssociatedBundle.norm_pullbackContinuousLinearEquiv_symm,
     congrArg (fun z : TotalSpace (PowerModel k) (PowerBundle P k) ↦ ‖z.snd‖) hj,
@@ -396,22 +396,23 @@ with `c φ = √(c' (π φ))` for the function `c'` of the tube
 extended form is `-(2πk)⁻¹` times the connection form of the frame bundle. -/
 theorem zeroSetPrimitive_apply_mfderiv_eq_sphereConnectionForm (hα : IsCircleConnectionForm α)
     (hŝ : ContMDiff IX (IB.prod 𝓘(ℝ, PowerModel k)) ∞
-      (fun p ↦ TotalSpace.mk' (PowerModel k) (g p) (ŝ p))) :
-    haveI := nonempty_fiber_of_nonempty Circle P
-    ∀ {j : ManifoldTotalSpace Circle
+      (fun p ↦ TotalSpace.mk' (PowerModel k) (g p) (ŝ p)))
+    {j : haveI := nonempty_fiber_of_nonempty Circle P; ManifoldTotalSpace Circle
       (OrthonormalFrameBundle.Fiber ℂ (PowerModel k) (PowerBundle ((f : B' → B) *ᵖ P) k) ℂ) → X}
-    {c : ManifoldTotalSpace Circle
+    {c : haveI := nonempty_fiber_of_nonempty Circle P; ManifoldTotalSpace Circle
       (OrthonormalFrameBundle.Fiber ℂ (PowerModel k) (PowerBundle ((f : B' → B) *ᵖ P) k) ℂ) → ℝ}
     (hc : ∀ φ, 0 < c φ)
-    (hj : ∀ φ, TotalSpace.mk' (PowerModel k) (g (j φ)) (ŝ (j φ)) =
+    (hj : haveI := nonempty_fiber_of_nonempty Circle P
+      ∀ φ, TotalSpace.mk' (PowerModel k) (g (j φ)) (ŝ (j φ)) =
       TotalSpace.mk' (PowerModel k) (f ((ManifoldTotalSpace.homeomorph _ _).symm φ).proj)
         (AssociatedBundle.pullbackContinuousLinearEquiv (G := Circle) (P := P)
           (F := PowerModel k) ℂ f ((ManifoldTotalSpace.homeomorph _ _).symm φ).proj
           (c φ • ((ManifoldTotalSpace.homeomorph _ _).symm φ).snd.frame 1)))
-    {φ : ManifoldTotalSpace Circle
+    {φ : haveI := nonempty_fiber_of_nonempty Circle P; ManifoldTotalSpace Circle
       (OrthonormalFrameBundle.Fiber ℂ (PowerModel k) (PowerBundle ((f : B' → B) *ᵖ P) k) ℂ)}
-    (_ : MDifferentiableAt (IB'.prod (𝓡 1)) IX j φ)
-    (w : TangentSpace (IB'.prod (𝓡 1)) φ),
+    (hjφ : MDifferentiableAt (IB'.prod (𝓡 1)) IX j φ)
+    (w : TangentSpace (IB'.prod (𝓡 1)) φ) :
+    haveI := nonempty_fiber_of_nonempty Circle P
     (zeroSetPrimitive _ k (hα.mpullback_pullbackLift g)
         (AssociatedBundle.contMDiff_totalSpaceMk_pullbackContinuousLinearEquiv_symm_apply
           g ℂ g.contMDiff hŝ)).val
@@ -420,7 +421,6 @@ theorem zeroSetPrimitive_apply_mfderiv_eq_sphereConnectionForm (hα : IsCircleCo
       -(2 * Real.pi * k)⁻¹ *
         (PowerBundle.sphereConnectionForm (hα.mpullback_pullbackLift f) k).val φ ![w] := by
   have := nonempty_fiber_of_nonempty Circle P
-  intro j c hc hj φ hjφ w
   have hp := mem_nonzeroOpens_of_totalSpaceMk_eq_smul_frame g f hŝ (hc φ).ne' (hj φ)
   have hŝp := mem_nonzeroOpens.1 hp
   have hû := (((AssociatedBundle.contMDiff_totalSpaceMk_pullbackContinuousLinearEquiv_symm_apply
