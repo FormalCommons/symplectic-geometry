@@ -18,7 +18,7 @@ import SymplecticGeometry.Geometry.Symplectic.Manifold.TwoForm
 Let `D : SymplecticGeometry.LocalModelData K V A` be the data of the Marle–Guillemin–Sternberg
 local model `G ×_K (A × V)`, with `A ≃ 𝔪*`. The two-form `D.form` on `G × (A × V)` is Tau Ceti's
 induced form `-d⟨ν, θ⟩ + pr_V^* σ` of the covectors `ν = D.covector`
-(`SymplecticGeometry.LocalModelData.form_eq_inducedForm`), and Tau Ceti's
+(`SymplecticGeometry.LocalModelData.form_def`), and Tau Ceti's
 `TauCeti.CotangentBundle.balancedProductInducedForm` descends it to the balanced product, given
 three hypotheses: `ν` is `K`-equivariant
 (`SymplecticGeometry.LocalModelData.covectorCLM_smul`), `pr_V^* σ` is
@@ -29,7 +29,7 @@ that are specific to the local model. Its pullback along `(g, p) ↦ [g, p]` fro
 is `D.form`: this is the case of the local model of
 `TauCeti.CotangentBundle.mpullback_mk_balancedProductInducedForm`, in
 `SymplecticGeometry/Geometry/Symplectic/Cotangent/Bundle/Induced/BalancedProduct.lean`, read
-through `SymplecticGeometry.LocalModelData.form_eq_inducedForm`.
+through `SymplecticGeometry.LocalModelData.form_def`.
 
 The moment map property is the moment identity of the slice: for `ξ` in the Lie algebra of `K`,
 with image `ξ' ∈ 𝔥`, the fundamental vector field at `(η, v)` is `(a, ρ ξ' v)`, and
@@ -113,8 +113,7 @@ theorem isMomentMap_mpullback_snd_constSmooth :
   have hb : X.2 = (D.ρ ⟨ξ', hξ'⟩ : Module.End ℝ V) v := by
     rw [hX, fundamentalVectorField_apply, mfderiv_fiberDistribMulAction_smul_apply]
   rw [← Prod.mk.eta (p := X), SymplecticForm.eval₂_mpullback_snd_constSmooth, hb]
-  simp only [covector_def]
-  rw [fderiv_localModelCovector_apply, LinearMap.add_apply,
+  rw [fderiv_covector_apply, LinearMap.add_apply,
     D.ι𝔪_apply_of_mem_sup a₂ (Submodule.mem_sup_left hξ'), zero_add]
   exact ((D.ι𝔥_apply_coe _ ⟨ξ', hξ'⟩).trans
     (SymplecticForm.linearMomentMapCompPolar_apply _ _ _ _ _)).symm
@@ -171,7 +170,7 @@ theorem mpullback_mk_balancedProductInducedForm :
   have := BalancedProduct.isManifold_rightTranslation (K := K) (Z := A × V) (I := I)
     (IZ := 𝓘(ℝ, A × V)) (F := F)
   intro hπ
-  rw [TauCeti.CotangentBundle.mpullback_mk_balancedProductInducedForm hπ, form_eq_inducedForm]
+  rw [TauCeti.CotangentBundle.mpullback_mk_balancedProductInducedForm hπ, form_def]
 
 /-- **The descended form of the local model on images of tangent vectors.** On the images under
 the differential of the projection `π : G × (A × V) → G ×_K (A × V)`, Tau Ceti's
@@ -200,7 +199,7 @@ theorem eval₂_balancedProductInducedForm_mfderiv_mk (x : G × (A × V))
   have := BalancedProduct.isManifold_rightTranslation (K := K) (Z := A × V) (I := I)
     (IZ := 𝓘(ℝ, A × V)) (F := F)
   exact (TauCeti.CotangentBundle.eval₂_balancedProductInducedForm_mfderiv_mk x u w).trans
-    (by rw [form_eq_inducedForm])
+    (by rw [form_def])
 
 end Descended
 
