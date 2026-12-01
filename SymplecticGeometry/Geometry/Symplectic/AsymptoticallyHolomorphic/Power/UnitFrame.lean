@@ -15,6 +15,7 @@ import SymplecticGeometry.Geometry.Manifold.VectorBundle.CovariantDerivative.Sca
 import SymplecticGeometry.Topology.FiberBundle.Associated.Basic
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.Riemannian.Norm
 import TauCeti.Geometry.Manifold.VectorBundle.CovariantDerivative.Metric.Basic
+import TauCeti.Geometry.Manifold.VectorBundle.Complexification
 
 /-!
 # Unit sections of the powers of a principal circle bundle
@@ -46,8 +47,11 @@ section at a point, the second term is smooth near it, and the first is of class
 is of class `C^(n+1)`. Only the values of `u` near the point enter, so the form is of class
 `C^n` at every point where `u` is of class `C^(n+1)` and near which `u` has norm one
 (`SymplecticGeometry.contMDiffAt_phaseForm_powerConnection`), as on the complement of
-the zeros of a section; for a smooth unit section on the whole base it is a smooth form
-(`SymplecticGeometry.isSmoothForm_phaseForm_powerConnection`).
+the zeros of a section. For a smooth section on the whole base, of any norm, the form is
+smooth (`SymplecticGeometry.isSmoothForm_phaseForm_powerConnection`): `D_k` is a smooth connection
+(`SymplecticGeometry.contMDiffCovariantDerivative_powerConnection`) and multiplication by `i` a
+smooth field of endomorphisms (`TauCeti.contMDiff_smulIEquiv_bundle`), so Tau Ceti's
+`CovariantDerivative.exists_smoothForm_eq_phaseForm` applies.
 
 The curvature of `D_k` then gives `dβ = k F_α`, for `F_α` the curvature of `α`, at each point
 near which `D_k u = (i β) • u`. There `D_k u = β ⊗ J u` for the multiplication `J` by `i`,
@@ -83,7 +87,7 @@ every point, gives `D_k s x v = (dρ_x v + i ρ(x) β_x v) • u x`
   and a section `u` of class `C^(n+1)` at `x` and of norm one near `x`, `⟪i u, D_k u⟫` is of
   class `C^n` at `x`.
 * `SymplecticGeometry.isSmoothForm_phaseForm_powerConnection`: for a connection form `α`
-  and a smooth section `u` of norm one, `⟪i u, D_k u⟫` is a smooth one-form.
+  and a smooth section `u`, `⟪i u, D_k u⟫` is a smooth one-form.
 * `SymplecticGeometry.exists_powerConnection_eq_smul_of_norm_eq_one`: for a connection form `α`
   and a smooth section `u` of norm one, there is a smooth real one-form `β` with
   `D_k u = (i β) • u`.
@@ -312,29 +316,43 @@ theorem contMDiffAt_phaseForm_powerConnection (hα : IsCircleConnectionForm α)
     phaseForm_powerConnection_apply_eq_frame α k hα hU hτ hy (hfy.mdifferentiableAt one_ne_zero)
       hsf hfn, hAdef]
 
-/-- For a connection form `α` and a smooth section `u` of `PowerBundle P k` of norm one, the
-real one-form `v ↦ ⟪i u y, D_k u y v⟫` on the base is smooth. -/
-theorem isSmoothForm_phaseForm_powerConnection (hα : IsCircleConnectionForm α)
-    {u : Π y, PowerBundle P k y}
+/-- For a connection form `α` and a smooth section `u` of `PowerBundle P k`, the real one-form
+`v ↦ ⟪i u y, D_k u y v⟫` on the base is smooth. -/
+theorem isSmoothForm_phaseForm_powerConnection [FiniteDimensional ℝ EB]
+    (hα : IsCircleConnectionForm α) {u : Π y, PowerBundle P k y}
     (hu : ContMDiff IB (IB.prod 𝓘(ℝ, PowerModel k)) ∞
-      (fun y ↦ TotalSpace.mk' (PowerModel k) y (u y)))
-    (hnorm : ∀ y, ‖u y‖ = 1) :
+      (fun y ↦ TotalSpace.mk' (PowerModel k) y (u y))) :
     IsSmoothForm IB ∞ (fun y ↦ ContinuousAlternatingMap.ofSubsingleton ℝ (TangentSpace IB y) ℝ
-      (0 : Fin 1) ((powerConnection α k).phaseForm (fun _ ↦ Complex.I • .id ℝ _) u y)) :=
-  (isSmoothForm_def _ _).2 fun x ↦
-    contMDiffAt_phaseForm_powerConnection α k hα le_rfl (hu x) (.of_forall hnorm)
+      (0 : Fin 1) ((powerConnection α k).phaseForm (fun _ ↦ Complex.I • .id ℝ _) u y)) := by
+  have := contMDiffCovariantDerivative_powerConnection α k hα
+  -- Multiplication by `i` is a smooth field of endomorphisms.
+  have hJ : ContMDiff IB (IB.prod 𝓘(ℝ, PowerModel k →L[ℝ] PowerModel k)) ∞
+      (fun y ↦ TotalSpace.mk' (PowerModel k →L[ℝ] PowerModel k)
+        (E := fun z ↦ PowerBundle P k z →L[ℝ] PowerBundle P k z) y
+        (Complex.I • .id ℝ (PowerBundle P k y))) := by
+    convert contMDiff_smulIEquiv_bundle (IB := IB) (n := ∞) (G := PowerModel k)
+      (W := PowerBundle P k) using 3 with y
+    ext
+    simp
+  obtain ⟨θ, hθ⟩ := (powerConnection α k).exists_smoothForm_eq_phaseForm _ u hJ hu
+  have hθ' : (fun y ↦ ContinuousAlternatingMap.ofSubsingleton ℝ (TangentSpace IB y) ℝ (0 : Fin 1)
+      ((powerConnection α k).phaseForm (fun _ ↦ Complex.I • .id ℝ _) u y)) = θ.val :=
+    funext fun y ↦ ContinuousAlternatingMap.ext_fin_one fun v ↦ by
+      rw [ContinuousAlternatingMap.ofSubsingleton_apply_apply, Matrix.cons_val_zero, hθ]
+  exact hθ' ▸ θ.isSmoothForm
 
 /-- **The connection one-form of a unit section.** Let `α` be a connection form and `u` a smooth
 section of `PowerBundle P k` of norm one. Then there is a smooth real one-form `β` on the base
 with `D_k u = (i β) • u`, that is `powerConnection α k u y v = (i β_y(v)) • u y`. -/
-theorem exists_powerConnection_eq_smul_of_norm_eq_one (hα : IsCircleConnectionForm α)
+theorem exists_powerConnection_eq_smul_of_norm_eq_one [FiniteDimensional ℝ EB]
+    (hα : IsCircleConnectionForm α)
     {u : Π y, PowerBundle P k y}
     (hu : ContMDiff IB (IB.prod 𝓘(ℝ, PowerModel k)) ∞
       (fun y ↦ TotalSpace.mk' (PowerModel k) y (u y)))
     (hnorm : ∀ y, ‖u y‖ = 1) :
     ∃ β : SmoothForm IB B ℝ 1, ∀ y (v : TangentSpace IB y),
       powerConnection α k u y v = (Complex.I * (β.val y ![v] : ℝ)) • u y := by
-  refine ⟨⟨_, (isSmoothForm_phaseForm_powerConnection α k hα hu hnorm
+  refine ⟨⟨_, (isSmoothForm_phaseForm_powerConnection α k hα hu
     ).mem_smoothBundleForms⟩, fun y v ↦ ?_⟩
   exact powerConnection_eq_I_mul_ofSubsingleton_smul α k ((hu y).mdifferentiableAt (by simp))
     (.of_forall hnorm) v
@@ -478,7 +496,7 @@ theorem mextDeriv_phaseForm_powerConnection_apply [CompleteSpace EB] [IB.Boundar
 
 /-- If `PowerBundle P k` has a smooth section with no zero, then `k F_α` is exact, for a
 connection form `α` with curvature `F_α`. -/
-theorem smul_curvature_mem_exactForms_of_ne_zero [CompleteSpace EB] [IB.Boundaryless]
+theorem smul_curvature_mem_exactForms_of_ne_zero [FiniteDimensional ℝ EB] [IB.Boundaryless]
     (hα : IsCircleConnectionForm α) {s : Π y, PowerBundle P k y}
     (hs : ContMDiff IB (IB.prod 𝓘(ℝ, PowerModel k)) ∞
       (fun y ↦ TotalSpace.mk' (PowerModel k) y (s y)))

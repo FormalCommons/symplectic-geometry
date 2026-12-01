@@ -24,6 +24,7 @@ import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.Power.Mo
 import TauCeti.Geometry.Manifold.MFDeriv.Inner
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.NormedSpace
 import TauCeti.Geometry.Manifold.DifferentialForm.VectorField
+import TauCeti.Geometry.Manifold.VectorBundle.Bilinear.SmulRight
 
 /-!
 # The connection on the powers of a principal circle bundle
@@ -67,6 +68,18 @@ formula along `σ_x`, so the terms of order zero agree and `D_k` is Tau Ceti's c
 derivative (`SymplecticGeometry.powerConnection_eq_covariantDerivative`). This compares the
 definitions, so the file imports all of Tau Ceti's file, for the private lemma
 `TauCeti.AssociatedBundle.covariantDerivative_apply` that unfolds Tau Ceti's definition.
+
+For a connection form `α`, `D_k` is smooth
+(`SymplecticGeometry.contMDiffCovariantDerivative_powerConnection`). The value of `D_k` at `x`
+is that of the operator of the frame at `x`, so smoothness needs the formula in every local
+section: by it, on the base set of the preferred trivialization at `b`, `D_k` is the operator
+`powerConnectionAt α k b` of the frame at `b`
+(`SymplecticGeometry.powerConnection_eq_powerConnectionAt`).
+That operator is smooth there: Tau Ceti's flat derivative of a frame is
+(`TauCeti.Manifold.contMDiffCovariantDerivativeOn_frameCovariantDerivative`), and the term of
+order zero sends `s` to `v ↦ k (σ_b^* α)(v) • i s`, a product of a smooth form and a smooth
+section on that set (`ContMDiffWithinAt.clm_bundle_smulRight`), as in the proof of Tau Ceti's
+`CovariantDerivative.contMDiffCovariantDerivative_addOneForm_smulRightOneForm`.
 
 Near a point `x`, every section of `PowerBundle P k` reads `[σ_x, f]`, with `f` its coordinate in
 the preferred trivialization at `x`
@@ -116,6 +129,8 @@ The statements take `[∀ b, Nonempty (P b)]`, since `localSection`, through Mat
   differentiable at `x`, to `[σ x, df_x + i k (σ^* α)_x f(x)]` at `x`.
 * `SymplecticGeometry.powerConnection_eq_covariantDerivative`: for a connection form `α`, `D_k` is
   Tau Ceti's covariant derivative induced by `α ξ₀`.
+* `SymplecticGeometry.contMDiffCovariantDerivative_powerConnection`: for a connection form `α`,
+  `D_k` sends smooth sections to smooth one-forms.
 * `SymplecticGeometry.powerConnection_apply_frame`: for a connection form `α` and a local section
   `σ` of `P` differentiable at `x`, the derivative at `x` of a section reading `[σ, f]` near `x`,
   with `f` differentiable at `x`, is `[σ x, df_x + i k (σ^* α)_x f(x)]`.
@@ -228,6 +243,37 @@ theorem powerConnection_neg (s : Π x, PowerBundle P k x) (x : B) :
     frameCovariantDerivative_apply, powerConnectionForm_apply, Pi.neg_apply, map_neg,
     mvfderiv_neg, neg_smul, Finset.sum_neg_distrib, neg_add]
 
+/-- **The connection of the frame at `b`.** Let `x` lie in the base set of the preferred
+trivialization of `P` at `b`. If a section `s` of `PowerBundle P k` reads `[σ_b, f]` near `x`,
+where `σ_b` is the preferred local section of `P` at `b`, and `f` is differentiable at `x`, then
+`powerConnectionAt α k b s` at `x` is `[σ_b x, df_x + i k (σ_b^* α)_x f(x)]`. -/
+theorem powerConnectionAt_apply_of_eventuallyEq_mk {b x : B}
+    (hx : x ∈ (trivializationAt Circle P b).baseSet) {s : Π x, PowerBundle P k x}
+    {f : B → PowerModel k} (hf : MDifferentiableAt IB 𝓘(ℝ, PowerModel k) f x)
+    (hs : ∀ᶠ y in 𝓝 x, s y = AssociatedBundle.mk Circle (localSection Circle P b y) (f y))
+    (v : TangentSpace IB x) :
+    powerConnectionAt α k b s x v =
+      AssociatedBundle.mk Circle (localSection Circle P b x)
+        (mvfderiv IB f x v +
+          (Complex.I * k * (TauCeti.mpullback IB (IB.prod (𝓡 1))
+            (manifoldLocalSection Circle P b) α.val x ![v] : ℝ)) • f x) := by
+  have hxe : x ∈ (trivializationAt (PowerModel k) (PowerBundle P k) b).baseSet := by
+    rwa [AssociatedBundle.baseSet_trivializationAt]
+  -- `mvfderiv` is `mfderiv` read in the model space `PowerModel k`.
+  have hframe : frameCovariantDerivative IB (Module.finBasis ℝ (PowerModel k))
+      (trivializationAt (PowerModel k) (PowerBundle P k) b) s x =
+      ((trivializationAt (PowerModel k) (PowerBundle P k) b).symmL ℝ x).comp
+        (mvfderiv IB f x) := by
+    refine frameCovariantDerivative_eq_symmL_comp _ hf.hasMFDerivAt (fun i ↦ ?_) hxe
+    filter_upwards [hs, (trivializationAt Circle P b).open_baseSet.mem_nhds hx] with y hy hyU
+    rw [Trivialization.localFrameCoeff_eq_coeff _
+      (hxe := by rwa [AssociatedBundle.baseSet_trivializationAt])]
+    simp only [hy, AssociatedBundle.trivializationAt_mk_localSection hyU, Module.Basis.coord_apply]
+  rw [powerConnectionAt_def, add_apply, hframe,
+    ContinuousLinearMap.comp_apply, Trivialization.symmL_apply _ hxe,
+    AssociatedBundle.trivializationAt_symm_eq_mk hx, powerConnectionForm_apply, hs.self_of_nhds,
+    ← AssociatedBundle.mk_smul_scalar, AssociatedBundle.mk_add]
+
 /-- **The connection in the preferred frame.** If a section `s` of `PowerBundle P k` reads
 `[σ_x, f]` near `x`, where `σ_x` is the preferred local section of `P` at `x`, and `f` is
 differentiable at `x`, then `D_k s` at `x` is `[σ_x x, df_x + i k (σ_x^* α)_x f(x)]`. -/
@@ -240,23 +286,9 @@ theorem powerConnection_apply_trivializationAt {s : Π x, PowerBundle P k x}
         (mvfderiv IB f x v +
           (Complex.I * k * (TauCeti.mpullback IB (IB.prod (𝓡 1))
             (manifoldLocalSection Circle P x) α.val x ![v] : ℝ)) • f x) := by
-  have hx := mem_baseSet_trivializationAt Circle P x
-  have hxe : x ∈ (trivializationAt (PowerModel k) (PowerBundle P k) x).baseSet := by
-    rwa [AssociatedBundle.baseSet_trivializationAt]
-  -- `mvfderiv` is `mfderiv` read in the model space `PowerModel k`.
-  have hframe : frameCovariantDerivative IB (Module.finBasis ℝ (PowerModel k))
-      (trivializationAt (PowerModel k) (PowerBundle P k) x) s x =
-      ((trivializationAt (PowerModel k) (PowerBundle P k) x).symmL ℝ x).comp
-        (mvfderiv IB f x) := by
-    refine frameCovariantDerivative_eq_symmL_comp _ hf.hasMFDerivAt (fun i ↦ ?_) hxe
-    filter_upwards [hs, (trivializationAt Circle P x).open_baseSet.mem_nhds hx] with y hy hyU
-    rw [Trivialization.localFrameCoeff_eq_coeff _
-      (hxe := by rwa [AssociatedBundle.baseSet_trivializationAt])]
-    simp only [hy, AssociatedBundle.trivializationAt_mk_localSection hyU, Module.Basis.coord_apply]
-  rw [powerConnection_apply, powerConnectionAt_def, add_apply, hframe,
-    ContinuousLinearMap.comp_apply, Trivialization.symmL_apply _ hxe,
-    AssociatedBundle.trivializationAt_symm_eq_mk hx, powerConnectionForm_apply, hs.self_of_nhds,
-    ← AssociatedBundle.mk_smul_scalar, AssociatedBundle.mk_add]
+  rw [powerConnection_apply]
+  exact powerConnectionAt_apply_of_eventuallyEq_mk α k (mem_baseSet_trivializationAt Circle P x)
+    hf hs v
 
 /-- **The connection on a differentiable section.** If a section `s` of `PowerBundle P k` is
 differentiable at `x`, and `f` is its coordinate in the preferred trivialization at `x`, then
@@ -390,6 +422,95 @@ theorem powerConnection_apply_frame (hα : IsCircleConnectionForm α) {σ : ∀ 
             f x) := by
   rw [powerConnection_eq_covariantDerivative α k hα,
     covariantDerivative_mapCoeff_apply_of_eventuallyEq_mk α k hα hσ hf hs v]
+
+/-! ### Smoothness -/
+
+/-- For a connection form `α`, `D_k` agrees at each point `x` of the base set of the preferred
+trivialization of `P` at `b` with the connection `powerConnectionAt α k b` of the frame at `b`, on
+sections differentiable at `x`. -/
+theorem powerConnection_eq_powerConnectionAt (hα : IsCircleConnectionForm α) {b x : B}
+    (hx : x ∈ (trivializationAt Circle P b).baseSet) {s : Π x, PowerBundle P k x}
+    (hs : MDifferentiableAt IB (IB.prod 𝓘(ℝ, PowerModel k))
+      (fun y ↦ TotalSpace.mk' (PowerModel k) y (s y)) x) :
+    powerConnection α k s x = powerConnectionAt α k b s x := by
+  set e := trivializationAt (PowerModel k) (PowerBundle P k) b
+  set f : B → PowerModel k := fun y ↦ (e ⟨y, s y⟩).2
+  have hxe : x ∈ e.baseSet := by rwa [AssociatedBundle.baseSet_trivializationAt]
+  have hf : MDifferentiableAt IB 𝓘(ℝ, PowerModel k) f x :=
+    (e.mdifferentiableAt_section_iff IB s hxe).1 hs
+  have hsf : ∀ᶠ y in 𝓝 x, s y = AssociatedBundle.mk Circle (localSection Circle P b y) (f y) := by
+    filter_upwards [(trivializationAt Circle P b).open_baseSet.mem_nhds hx] with y hy
+    rw [← AssociatedBundle.trivializationAt_symm_eq_mk hy]
+    exact (e.symm_apply_apply_mk (by rwa [AssociatedBundle.baseSet_trivializationAt]) (s y)).symm
+  have hσ : MDifferentiableAt IB (IB.prod (𝓡 1))
+      (fun y ↦ ManifoldTotalSpace.homeomorph Circle P ⟨y, localSection Circle P b y⟩) x := by
+    rw [← funext (PrincipalBundle.manifoldLocalSection_def Circle P b)]
+    exact PrincipalBundle.mdifferentiableAt_manifoldLocalSection (IB := IB) (IG := 𝓡 1)
+      (n := ∞) (by simp) hx
+  ext v
+  rw [powerConnection_apply_frame α k hα hσ hf hsf v,
+    powerConnectionAt_apply_of_eventuallyEq_mk α k hx hf hsf v,
+    funext (PrincipalBundle.manifoldLocalSection_def Circle P b)]
+
+/-- The connection `powerConnectionAt α k b` of the frame at `b` is smooth over the base set of
+the preferred trivialization of `P` at `b`: it sends sections that are smooth there to one-forms
+that are smooth there. -/
+theorem contMDiffCovariantDerivativeOn_powerConnectionAt [FiniteDimensional ℝ EB] (b : B) :
+    ContMDiffCovariantDerivativeOn (PowerModel k) ∞ (powerConnectionAt α k b)
+      (trivializationAt Circle P b).baseSet where
+  contMDiff {s} hs := by
+    have hU := (trivializationAt Circle P b).open_baseSet
+    -- The flat derivative of the frame at `b` is smooth there.
+    have hframe := (contMDiffCovariantDerivativeOn_frameCovariantDerivative (I := IB)
+      (Module.finBasis ℝ (PowerModel k)) (e := trivializationAt (PowerModel k) (PowerBundle P k) b)
+      (m := ∞) (k := ∞) (n := ∞) le_rfl le_rfl).contMDiff
+      (by rwa [AssociatedBundle.baseSet_trivializationAt])
+    rw [AssociatedBundle.baseSet_trivializationAt] at hframe
+    -- The term of order zero is `v ↦ (k (σ_b^* α) v) • i s`, smooth there too.
+    have hθ : ContMDiffOn IB (IB.prod 𝓘(ℝ, EB →L[ℝ] ℝ)) ∞ (fun x ↦ TotalSpace.mk' (EB →L[ℝ] ℝ)
+        (E := fun y : B ↦ TangentSpace IB y →L[ℝ] ℝ) x
+        ((k : ℝ) • (ContinuousAlternatingMap.ofSubsingleton ℝ (TangentSpace IB x) ℝ
+          (0 : Fin 1)).symm (TauCeti.mpullback IB (IB.prod (𝓡 1))
+            (manifoldLocalSection Circle P b) α.val x)))
+        (trivializationAt Circle P b).baseSet := by
+      intro x hx
+      refine (ContMDiffAt.const_smul_section ?_).contMDiffWithinAt
+      refine contMDiffAt_ofSubsingleton_iff.1 ?_
+      simpa using ContMDiffAt.mpullback_form (α.contMDiff _)
+        ((PrincipalBundle.contMDiffOn_manifoldLocalSection ∞ IB (𝓡 1) b).contMDiffAt
+          (hU.mem_nhds hx)) (by simp)
+    have hIs : ContMDiffOn IB (IB.prod 𝓘(ℝ, PowerModel k)) ∞
+        (fun x ↦ TotalSpace.mk' (PowerModel k) x (Complex.I • s x))
+        (trivializationAt Circle P b).baseSet :=
+      contMDiffOn_const.smul_totalSpace (hs.of_le le_self_add)
+    refine (hframe.add_section fun x hx ↦
+      ContMDiffWithinAt.clm_bundle_smulRight (hθ x hx) (hIs x hx)).congr
+      fun x _ ↦ ?_
+    simp only [powerConnectionAt_def]
+    congr 2
+    ext v
+    rw [powerConnectionForm_apply, ContinuousLinearMap.smulRight_apply,
+      show Complex.I * k * _ = (((k : ℝ) * TauCeti.mpullback IB (IB.prod (𝓡 1))
+        (manifoldLocalSection Circle P b) α.val x ![v] : ℝ) : ℂ) * Complex.I by push_cast; ring,
+      mul_smul, Complex.coe_smul]
+    congr 1
+    simp
+
+/-- **`D_k` is smooth.** For a connection form `α`, the connection `D_k` on `PowerBundle P k`
+sends smooth sections to smooth one-forms. -/
+theorem contMDiffCovariantDerivative_powerConnection [FiniteDimensional ℝ EB]
+    (hα : IsCircleConnectionForm α) :
+    (powerConnection α k).ContMDiffCovariantDerivative ∞ where
+  contMDiff.contMDiff {s} hs x _ := by
+    have hU := (trivializationAt Circle P x).open_baseSet
+    have hx := mem_baseSet_trivializationAt Circle P x
+    -- Near `x`, `D_k` is the connection of the frame at `x`, which is smooth there.
+    have h := ((contMDiffCovariantDerivativeOn_powerConnectionAt α k x).contMDiff
+      (hs.mono (Set.subset_univ _)) x hx).contMDiffAt (hU.mem_nhds hx)
+    refine (h.congr_of_eventuallyEq ?_).contMDiffWithinAt
+    filter_upwards [hU.mem_nhds hx] with y hy
+    rw [powerConnection_eq_powerConnectionAt α k hα hy
+      (((hs y (Set.mem_univ y)).contMDiffAt Filter.univ_mem).mdifferentiableAt (by simp))]
 
 /-! ### Complex linearity and metric compatibility -/
 
