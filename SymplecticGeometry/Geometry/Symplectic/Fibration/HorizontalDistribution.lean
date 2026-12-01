@@ -880,9 +880,7 @@ theorem exists_restrictsTo_isVerticallyClosed [IsManifold IB ∞ B] [FiniteDimen
     [T2Space B] [SigmaCompactSpace B] (hA : A.IsContMDiff ∞ IB IF IM)
     (hH : A.HasStructureGroup (SmoothForm.diffeomorphStabilizer σ)) (hσ : σ.IsClosed) :
     ∃ τ : SmoothTwoForm IM M, A.RestrictsTo σ τ ∧ IsVerticallyClosed IB proj τ := by
-  obtain ⟨ρ, hρ⟩ := SmoothPartitionOfUnity.exists_isSubordinate IB isClosed_univ
-    (fun i ↦ (A.trivAt i).baseSet) (fun i ↦ (A.trivAt i).open_baseSet)
-    A.iUnion_baseSet_trivAt.ge
+  obtain ⟨ρ, hρ⟩ := A.exists_isSubordinate_baseSet_trivAt IB
   let τ : SmoothTwoForm IM M :=
     ⟨MapFiber.Atlas.glueForm A ρ fun _ ↦ σ.val,
       (MapFiber.Atlas.isSmoothForm_glueForm hA hρ fun _ ↦ σ).mem_smoothBundleForms⟩
