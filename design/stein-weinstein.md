@@ -4300,8 +4300,7 @@ containing `ι '' closedBall 0 1`:
       `A = axisBendFamily δ₀ α γ ℓ (D / 2)`; the lemmas are stated for
       `sqrtJoinFamily A` with `0 < ℓ ≤ 1 + γ / 2`, for every `A` smooth
       on `ℝ × Ioi 0` that is a line `R = ℓ' u + d' u * r` on the
-      interval of the join (that of #12494, or the one offset by
-      `d * β` of the join `M`–`S`), with `∂A/∂u < 0` asked only for the
+      interval of the join (that of #12494), with `∂A/∂u < 0` asked only for the
       sign of `∂ρ/∂u`, so that
       `S` of *The ends of the chain, and the statement the families
       share (#12587)* takes them with `bendFamily`; `0 < α` is asked only
@@ -6460,8 +6459,8 @@ containing `ι '' closedBall 0 1`:
     - *Why this shape.* Three facts fix it. First, the parts of the leaf
       `0` of `bendSqrtFamily δ₀` from its line on (the line
       `y = ℓ + d * σ`, the join of #12495 and `ℓ̂₀ * Θ (y / ℓ̂₀)`) do not
-      involve `δ₀`, so that part is the same in `M`, in the join (up to the
-      offset `d * β` of the line below) and in
+      involve `δ₀`, so that part is the same in `M`, in the join (the
+      lowering fades out before the line, *The formula*) and in
       `S`, and only the dilation by `√(λ u)` moves it, which keeps its
       standard part a standard leaf of label `u`. Second, shrinking the
       scale `δ` of the Struwe piece moves it to smaller `R`, against the
@@ -6623,22 +6622,32 @@ containing `ι '' closedBall 0 1`:
       nonnegative where `ρ_* ≥ 1 / κ₀`.
     - *The formula.* In a new file `Surround/GradualJoin/Basic.lean`,
       importing `Surround/GradualFamily.lean`:
-      `gradualJoinInner α γ ℓ λ_c δ₀* ϖ R = x₁ * λ_c * exp (-α * ϖ) + q ϖ * (bendLeaf δ* ℓ d R - x₁ * δ₀*)`,
-      the inner family, with `D` written out in `γ`; the leaf
+      `gradualJoinInner α γ ℓ λ_c δ₀* ϖ R = x₁ * (δ₀* - (δ₀* - λ_c) * χ_f ((R - H δ*) / δ*)) * exp (-α * ϖ) + q ϖ * (bendLeaf δ* ℓ d R - x₁ * δ₀*)`,
+      the inner family, with `D` written out in `γ`,
+      `H δ = ℓ + d * K * δ - δ * struweShape 1 1 0 K` the foot of the
+      turn of `bendLeaf δ ℓ d`, and the fade
+      `χ_f z = 1 - Real.smoothTransition ((z - z_f) / Z_f)`, with
+      `z_f = 1 / 9 + 1 / 5` and an absolute constant `Z_f` fixed in
+      *`Σ` on its own*; the leaf
       `Σ = sqrtJoinFamily (gradualJoinInner α γ ℓ λ_c δ₀*) α γ ℓ (ϖ u)`,
       the inner leaf joined to the line and the standard leaf as #12495 joins those of `S`; and
       `gradualJoinFamily δ₀ δ₀' α γ ℓ u_c u_m w₁ u R = √(λ u) * smoothedMin (w u) (L (v u) (y + s u * χ y)) (Σ y)`
       with `y = R / √(λ u)`, every schedule written out, and the `_def`
       lemmas. Write `J` for it. `gradualJoinInner α γ ℓ λ_c δ₀* ϖ` is
-      `bendFamily δ₀* α γ ℓ d ϖ - x₁ * (δ₀* - λ_c) * exp (-α * ϖ)`: at
-      `ϖ = 0` it is `bendFamily δ₀* 1 0 ℓ d (φ - θ)`, so up to `u_e` its
-      line is `y = ℓ + d * β + d * σ` with
-      `β = x₁ * (δ₀* - λ_c) ∈ Icc 0 (x₁ * δ₀)`, in the range of offsets
-      that the join of #12495 takes, and the margin of `bendLeaf`
-      carries over by `IsShapeLevelMarginAt.shapeGraphOverR_mul_sub`
-      with `q = 1` and `b = β`; from `u_e` on, `λ_c = δ₀*` and it
+      `bendFamily δ₀* α γ ℓ d ϖ - x₁ * (δ₀* - λ_c) * exp (-α * ϖ) * χ_f ((R - H δ*) / δ*)`:
+      up to `u_e`, where `ϖ = 0`, it is `bendLeaf δ* ℓ d - β * χ_f z`
+      with `z = (R - H δ*) / δ*` and the depth
+      `β = x₁ * (δ₀* - λ_c) ∈ Icc 0 (x₁ * δ₀*)`. So the cylinder, the
+      turn and the Struwe piece up to `z_f` are lowered by the same
+      `β`, the lowering fades out over `Icc z_f (z_f + Z_f)` on the
+      Struwe piece, and beyond, the line included, the inner leaf is
+      `bendLeaf δ* ℓ d`: its line `y = ℓ + d * σ` does not move with
+      the lowering. From `u_e` on, `λ_c = δ₀*` and it
       is `bendFamily δ₀* α γ ℓ d`, so that
-      `Σ = bendSqrtFamily δ₀* α γ ℓ (ϖ u)`. The formula is smooth in
+      `Σ = bendSqrtFamily δ₀* α γ ℓ (ϖ u)`. The fade is what keeps the
+      second derivative in `u` of a fast lowering away from the far
+      part of the Struwe piece ((E2) of *The bounds on the leaves of
+      the join*). The formula is smooth in
       `(u, R)` on `Ioo 0 (ℓ ^ 2) ×ˢ Ioi 0`, which contains the labels of
       the join and those of `S` up to `1`:
       `bendLeaf δ ℓ d R` is smooth in `(δ, R)` on `Ioi 0 × ℝ`, as
@@ -6655,7 +6664,10 @@ containing `ι '' closedBall 0 1`:
       of order `γ ^ 4` and `u_m > u_c = (C * γ) ^ 2`; and
       `δ₀' ≤ u_c * δ₀ ^ 2 / 20`, which gives
       `μ - φ₂ ≥ φ_f + 1 / 50` (*The end of the lowering*) and
-      `δ₀' < δ₀`.
+      `δ₀' < δ₀`; and `struweOverR (z_f + Z_f + 1) ^ 2 ≤ K`, so that the fade of
+      *The formula* lies on the Struwe piece and keeps its margin
+      (*`Σ` on its own*), which holds for `γ` small as
+      `K = exp (16 / D ^ 2)`.
       The last is the bound of *The ends* of the profile, that the
       cylinders of `S` lie below those of the leaf `u_m` of `M`. `K` is
       the `exp (16 / D ^ 2)` of #12495; `K * δ₀` is below every power of
@@ -6725,18 +6737,23 @@ containing `ι '' closedBall 0 1`:
          `δ * σ₉ * exp (-1 / 6) ≥ 4 * δ / 5`. So its slope is at least
          `2 / 5`, against `Σ' ≤ 1 / 18`.
       2. On `Ici (H + δ / 9)`, `L (v u) (· + s) ≥ S`, so
-         `L (v u) (· + s) - Σ ≥ β`. On the Struwe piece of `S`, where
+         `L (v u) (· + s) - Σ ≥ β * χ_f z ≥ 0`, which is `β` up to
+         `z_f`. On the Struwe piece of `S`, where
          `y + s ≥ y_h`, at a point with `L = S = x * δ` the difference
          has slope `x / 2 - √(log x) > 0`, as `x ^ 2 / 4 > log x`; so
          `L ≥ S` passes from `H + δ / 9`, where it holds as `s ≥ s₀`,
-         to the whole piece; where `L - S < w` on it, the slope of
-         `L - S` is that one up to `O (w / δ)`, so positive. Beyond
-         it, `L y ≥ S y + δ / 100` (piece 3
+         to the whole piece. Where `L ≥ S = x * δ` there, the slope of
+         `L - S` is at least `x / 2 - √(log x) ≥ 1 / 9` (its least
+         value on `Ici 1`, near `x = 1.53`), so `L - S ≥ δ / 45`
+         from `z_f` on, more than `w ≤ δ / 100`. Beyond the piece,
+         `L y ≥ S y + δ / 100` (piece 3
          of the profile) and `L (y + s) ≥ L y`.
       So `|L (v u) (· + s) - Σ| < w` holds on one interval at most,
-      with `L - Σ` increasing across it, whatever the lowering: the
-      lowering subtracts the same `β` from all of `Σ` and cannot make
-      two crossings out of one. The crossing lies on the turn or the
+      within `z ≤ z_f`, with `L - Σ` increasing across it, whatever
+      the lowering: up to `z_f` the lowering subtracts the same `β`
+      from `Σ` and cannot make two crossings out of one, and beyond
+      `z_f` the fade only raises `Σ` back towards `S`, still more
+      than `w` below `L`. The crossing lies on the turn or the
       cylinder of `Σ` once `β ≥ w`, and on the cylinder once
       `x₁ * λ_c + w ≤ 4 * δ / 5`. Before `s₀`, for `s ∈ Ico 0 s₀` and
       `β ≤ δ / 160`, the crossings lie at
@@ -6749,8 +6766,9 @@ containing `ι '' closedBall 0 1`:
       `y ≥ ℓ ≥ 1` and `Σ ≤ 4 * δ / 3 + w`.
     - *The lowering that places the crossing.* This gives the
       lowering `φ` of *The schedules* up to `u₄`. While `θ = 0` and
-      `ϖ = 0`, `Σ = S - β` with `S = bendLeaf δ ℓ d` and
-      `β = x₁ * (δ₀ - λ_c)`, so choosing the lowering is the same as
+      `ϖ = 0`, `Σ = S - β * χ_f z` with `S = bendLeaf δ ℓ d` and
+      `β = x₁ * (δ₀ - λ_c)`, which is `S - β` up to `z_f`, where the
+      crossing lies (*One crossing from `s₀` on*), so choosing the lowering is the same as
       choosing where the single crossing sits.
       - *The crossing of `S` with the shifted lead-in.* For
         `s ∈ Icc 0 (s₀ + δ / 100)`, `L (v u) (· + s)` and `S` cross once,
@@ -7047,10 +7065,18 @@ containing `ι '' closedBall 0 1`:
         by `c₂ ≤ 8 * ℓ / γ ^ N` and the hypothesis on `K ^ 2 * δ₀`. From
         `u₄` on it is step 3 of *The end of the lowering*. The factor
         `q ϖ ∈ Icc (√(7 / 8)) 1` of the inner family past `u_e` changes
-        these constants by at most `√(8 / 7)`. The line moves by
-        `d * β'` up to `u_e`, with
-        `|β'| ≤ x₁ * δ₀* * θ'`, far less than the dilation's `ℓ / (2 * u * d)`
-        there, and past `u_e` as the line of `bendFamily δ₀*` does; the
+        these constants by at most `√(8 / 7)`. Up to `u_e` the
+        line is that of `bendLeaf δ* ℓ d`, past the fade, and does not
+        depend on `δ*`, so only the dilation moves it; past `u_e` it
+        moves as the line of `bendFamily δ₀*` does. On the fade the
+        shrinking also moves `χ_f z`, as
+        `z = (y - ℓ) / δ* - d * K + struweShape 1 1 0 K` grows with `θ`:
+        this pushes `Σ` outwards by at most
+        `β * |χ_f'| * θ' * (y - ℓ) / δ* ≤ θ' * (y - ℓ) / 100`
+        (`β ≤ κ₀ * δ*` and `Z_f ≥ 100 * k₁`, *`Σ` on its own*), where
+        `y - ℓ ≤ 2 * d * K * δ*`, so by the shrinking bound at most
+        `d / (5500 * u)`, far less than the dilation's inward push
+        there, where `Σ' ≥ S' ≥ 1 / 19`, `y ≥ ℓ` and `Σ ≤ 2 * σ_f * δ*`; the
         join of #12495 and the standard part move by the
         dilation and by the motion of `S` alone, inwards as `e > 1` there
         (the item of #12495).
@@ -7065,8 +7091,15 @@ containing `ι '' closedBall 0 1`:
         on it, `A' ≥ 1 / 35`, so the dilation alone moves `𝓢` inwards
         (*One crossing from `s₀` on*), and beyond the turn it does as
         for `S`.
-      - On `Icc u_t u₂`, `θ = 0` and `Σ = S - β`, so `∂Σ/∂u = x₁ * λ_c'`
-        at every `y`, and by *The speeds at the crossing*
+      - On `Icc u_t u₂`, `θ = 0` and `Σ = S - β * χ_f z`, so
+        `∂Σ/∂u = x₁ * λ_c' * χ_f z`, which is `x₁ * λ_c'` up to
+        `z_f`, where the leaves can be within `W` (*One crossing from
+        `s₀` on*); beyond, `Σ` is the minimum, `Σ' ≥ S'` as `χ_f' ≤ 0`, and `Σ ≤ S`,
+        so the dilation moves `𝓢` in there at least as it moves `S`,
+        by more than the step below asks on the turn, while the lowering,
+        times `χ_f ≤ 1`, moves it in by at least `χ_f` times what it
+        does up to `z_f`, or out by at most that. Up to `z_f`, by
+        *The speeds at the crossing*
         `u * x₁ * λ_c' = -L * h_P - c * (L' - Σ' (Y)) + Σ' (Y) * u * s'`,
         with `L' ≥ Σ' (Y)` and `Σ' (Y) ≤ 1 / 16` near the turn (`A' ≤ 1 / 18`
         on `Iic (1 / 9)`, and the crossing lies at `z ≤ 1 / 9 + 3 / 250`).
@@ -7213,15 +7246,61 @@ containing `ι '' closedBall 0 1`:
       `ϖ u ∈ Icc 0 w₁`, which the hypotheses put in its range `Icc 0 u₂`
       (`2 * α * γ ^ 2 * w₁ ≤ log (8 / 7)`, as the factor `q ϖ` above
       already asks), so `Σ` has the margin, slope and second-derivative
-      clauses of that lemma. Before `u_e`, `ϖ = 0`, and the inner
-      leaf is `bendLeaf δ* ℓ d - β`, with the constant
-      `β ∈ Icc 0 (x₁ * δ₀)`. It has the derivatives of `bendLeaf δ* ℓ d`,
-      its margin by `IsShapeLevelMarginAt.shapeGraphOverR_mul_sub` with
-      `q = 1` and `b = β`, and `(ρ - β) * |ρ''| ≤ ρ * |ρ''|`; the line
-      offset by `d * β`, the join of #12495 and the standard leaf keep
-      the bounds of #12495. These uses at `ϖ = 0` with `q = 1` need
-      statements of their own, for every scale `δ* ≤ x₁ * δ₀ / κ₀`, as
-      the lemmas of `bendFamily` assume `γ > 0`.
+      clauses of that lemma. Before `u_e`, `ϖ = 0`, and at each label the inner
+      leaf is `bendLeaf δ* ℓ d - b` with `b y = β * χ_f z`,
+      `z = (y - H δ*) / δ*` and `β ∈ Icc 0 (κ₀ * δ*)`. Up to `z_f` and
+      from `z_f + Z_f` on, `b` is the constant `β` or `0`: there the
+      leaf has the derivatives of `bendLeaf δ* ℓ d`, its margin by
+      `IsShapeLevelMarginAt.shapeGraphOverR_mul_sub` with `q = 1`, and
+      `(ρ - b) * |ρ''| ≤ ρ * |ρ''|`; past the fade the line, the join of
+      #12495 and the standard leaf are those of `bendLeaf δ* ℓ d` and
+      keep the bounds of #12495. On the fade, write `k₁` and `k₂` for
+      the suprema of `|deriv smoothTransition|` and
+      `|iteratedDeriv 2 smoothTransition|` (finite, as
+      `smoothTransition` is smooth and constant off `Icc 0 1`) and
+      `σ_f = struweOverR (z_f + Z_f)`. There `bendLeaf δ* ℓ d` is its
+      Struwe piece `δ* * σ` with `1 ≤ σ ≤ σ_f`, slope
+      `√(log σ) ≤ G_f = √(log σ_f)`, and, by
+      `isShapeLevelMarginAt_struweShape_of_le_of_mem_Ioc` with
+      `2 * σ_f * δ*` in place of `2 * K * δ`, the margin
+      `ε_f = 1 / (8 * (1 + log (2 * σ_f)))`; and
+      `0 ≤ -b' ≤ κ₀ * k₁ / Z_f`, `|b''| ≤ κ₀ * k₂ / (Z_f ^ 2 * δ*)`.
+      So the slope rises by at most `κ₀ * k₁ / Z_f` and
+      `ρ * |ρ''|` by at most `κ₀ * k₂ * σ_f / Z_f ^ 2`, and the margin
+      is at least `ε_f / 2` by a new lemma of
+      `ConvexShape/MarginShape.lean`, next to
+      `IsShapeLevelMarginAt.shapeGraphOverR_mul_sub` and from the same
+      iff:
+      - `IsShapeLevelMarginAt.shapeGraphOverR_sub`: for `ρ`, `b` `C²`
+        at `R`, `0 < R`, `0 ≤ b R < ρ R`, `0 ≤ ρ' ≤ G`, `e = -b' ≥ 0`
+        and `|b''|` at `R`, with `3 * (2 * G + 1) * e ≤ 1`,
+        `9 * (G + 1) ^ 2 * e * ρ R ≤ 2 * ε * R`,
+        `3 * |b''| * ρ R ≤ 2 * ε` and
+        `2 * ε * (1 + (G + 1) ^ 2) ≤ 1`, the margin `2 * ε` of
+        `shapeGraphOverR ρ` at `(R ^ 2, ρ R ^ 2)` gives the margin `ε`
+        of `shapeGraphOverR (ρ - b)` at `(R ^ 2, (ρ R - b R) ^ 2)`.
+        Proof: `1 / (ρ - b) ≥ 1 / ρ` and the coefficients of `1 / ρ`
+        are nonnegative; the old inequalities with `2 * ε` leave
+        `2 * ε / ρ` (times `1 + ρ' ^ 2` in the last two) to spare, and
+        the first condition bounds the change of `2 * ε * ρ' ^ 2 / ρ` by
+        a third of it, the second that of `ρ' / R` and `ρ' ^ 3 / R`, the
+        third `b''`.
+
+      `Z_f` is the absolute constant, at least `100 * (1 + k₁ + k₂)`,
+      large enough that the conditions hold with `G = G_f`,
+      `2 * ε = ε_f` and `e = κ₀ * k₁ / Z_f`: `σ_f` grows like
+      `Z_f * √(log Z_f)` (`σ' = √(log σ)`) and `ε_f` decays like
+      `1 / log Z_f`, so the first and third hold for `Z_f` large, the
+      last for every `Z_f`, and the second as `R ≥ ℓ ≥ 1` and
+      `ρ ≤ σ_f * δ* ≤ K * δ*`, below every absolute constant by the
+      hypotheses. `ε_f / 2 ≥ d ^ 2 / 50` by `σ_f ^ 2 ≤ K` and
+      `log K = 4 / d ^ 2 ≥ 7` (*The hypotheses*, as `σ_f ≥ 34` once
+      `Z_f ≥ 400`), which give `8 * (1 + log (2 * σ_f)) ≤ 14 + 16 / d ^ 2`
+      and `d ^ 2 ≤ 4 / 7`, so the leaf keeps the
+      margin of `bendLeaf` everywhere. These uses at `ϖ = 0` with
+      `q = 1` need statements of their own, for every scale
+      `δ* ≤ x₁ * δ₀ / κ₀`, as the lemmas of `bendFamily` assume
+      `γ > 0`.
     - *Margin* `ε = γ ^ 2 / 13`. On 1, `1 / 2`, as `ρ' = ρ'' = 0`. On 2,
       at least `1 / 40`: the `1 / 30` of piece 2 of the profile at
       `y + s`, read at `y` through `isShapeLevelMarginAt_shapeGraphOverR_iff`
@@ -7269,7 +7348,7 @@ containing `ι '' closedBall 0 1`:
       `Σ` by the third conjunct of `exists_bendSqrtFamily_margin` (or its
       counterpart at `ϖ = 0` before `u_e`). That part is the
       standard leaf of label `sqrtBendLabel α γ ℓ (ϖ u) ^ 2`, which the
-      offset `d * β` does not change, so
+      lowering, faded out before the line, does not change, so
       `64 * J ^ 2 - R ^ 2 = λ u * (64 * ρ ^ 2 - y ^ 2) = -u` by
       *The schedules*. This covers `{p | γ ^ 2 ≤ t p ∨ (1 + γ) ^ 2 ≤ s p}`,
       as the hand-over of #12566 needs.
@@ -7336,16 +7415,27 @@ containing `ι '' closedBall 0 1`:
         `L (v u) (X u)` and `X_S`: it involves `∂²(log L)/∂u²` and the
         bounds (D1)–(D3) of the profile at `(v u, X u)`, `c'`, and
         `X_S''`, and, during the shift, `s''`, against an `h ^ 2` of
-        order `1 / δ ^ 2` at the crossing there. Away from the crossing
-        this does not hold yet. The lowering subtracts the same `β` from
-        all of the inner leaf, and while the crossing is on the
-        lead-in's exponential stretch,
-        `u ^ 2 * β''` is of order `c ^ 2 * L * p_y ^ 2`, about
-        `c ^ 2 / (4 * δ)`. Where `Σ` is the minimum far out on its
-        Struwe piece, at the radius `x * δ*`, `u * h_𝓢` is of order
-        `ℓ * √(log x) / (x * δ)`, so the clause there asks `B` of order
-        `x / log x`, up to `K / log K`, and the line, offset by `d * β`,
-        asks more. This is the open point of the placed crossing.
+        order `1 / δ ^ 2` at the crossing there. Away from the crossing,
+        `β''` enters `Σ` only through `β * χ_f z`, so only up to
+        `z_f + Z_f`, where `Σ ≤ 2 * σ_f * δ*` (*The formula*); the line
+        and all of `Σ` past the fade do not see it. While the crossing
+        is on the lead-in's exponential stretch, `u ^ 2 * |β''|` is of
+        order `c ^ 2 * L * p_y ^ 2 ≤ c ^ 2 / (3 * δ)` and `u * β'` of
+        order `c * L * p_y`, with `L` at the crossing at least
+        `δ / 18` (*The leaves move inwards*). Up to `z_f`, where the
+        lowering is all of `β` and `Σ ≤ 2 * δ`, the lowering carries
+        at least half of `u * h_𝓢 * Σ` (*The leaves move inwards*), so
+        the clause asks `B` of order `4 * Σ / L ≤ 144`. On the fade, where
+        `Σ` is the minimum (*One crossing from `s₀` on*),
+        `Σ' ≥ S' ≥ 1 / 19` and `y ≥ ℓ`, so the dilation alone gives
+        `u * h_𝓢 * Σ ≥ (y * Σ' - Σ) / 2 ≥ ℓ / 40`, and the clause asks
+        `B` of order `σ_f * (c / ℓ) ^ 2`, at most an absolute constant
+        times `1 / γ ^ (2 * N)` as `c ≤ c₂ + 1 / 9` and
+        `c₂ ≤ 8 * ℓ / γ ^ N`. Once the crossing is on the hyperbolic
+        stretch, `L * p_y ^ 2 = c_g * δ ^ 2 / g ^ 3` is small and the
+        same bounds hold with room. Without the fade, a lowering of the
+        whole inner leaf would ask `B` of order `x / log x` at the
+        radius `x * δ*` far out on the Struwe piece, up to `K / log K`.
       - (E3) At the crossings, `iteratedDeriv_two_smoothedMin_weighted`
         in `u` adds `smoothedAbs'' * (∂𝓛/∂u - ∂𝓢/∂u) ^ 2 / 2` to the
         weighted average of the second derivatives of `𝓛` and `𝓢`.
@@ -7408,8 +7498,7 @@ containing `ι '' closedBall 0 1`:
       and with `S` at the ends, and the joint smoothness, `ContDiffOn`
       on `Ioo 0 (ℓ ^ 2) ×ˢ Ioi 0`, are lemmas of
       `Surround/GradualJoin/Basic.lean`.
-      (E1)–(E3) are not in it; #12794 states them once (E2) holds away
-      from the crossing. This item defines no predicate.
+      (E1)–(E3) are not in it; #12794 states them. This item defines no predicate.
     - *Sources.* `CieliebakEliashberg2012`, §4.7, Propositions 4.33 and
       4.34, with the margins of Proposition 4.30. The bounds on the
       join, piece by piece, and (E1)–(E3) are this design's.
@@ -7441,8 +7530,9 @@ containing `ι '' closedBall 0 1`:
         As `w₁` names a width in #12495, the Lean argument may take
         another name.
       - `gradualJoinInner`, written as the difference of `bendFamily`
-        and `x₁ * (δ₀* - λ_c) * exp (-α * ϖ)`, so that its smoothness, line,
-        margin and sign come from `bendFamily`, with its own statements at
+        and `x₁ * (δ₀* - λ_c) * exp (-α * ϖ) * χ_f ((R - H δ*) / δ*)`, so
+        that its smoothness, line, margin off the fade and sign come from
+        `bendFamily`, with its own statements at
         `ϖ = 0`, `q = 1`; `gradualJoinFamily` and its `_def` lemmas; its
         smoothness on `Ioo 0 (ℓ ^ 2) ×ˢ Ioi 0`; and the ends, the agreement
         with `gradualFamily` on `Ioc 0 (u_m + Δ / 2)` and with
@@ -7452,7 +7542,9 @@ containing `ι '' closedBall 0 1`:
         #12551.
       - The pieces 1–4 of each leaf, *The lead-in above `Σ` from `ℓ` on*,
         where the crossings lie and their radii, and *`Σ` on its own*
-        (`Surround/GradualJoin/Bounds.lean`), about 350 lines, blocked by
+        (`Surround/GradualJoin/Bounds.lean`), with
+        `IsShapeLevelMarginAt.shapeGraphOverR_sub` for the fade
+        (`ConvexShape/MarginShape.lean`), about 400 lines, blocked by
         the third, by the building issue of `exists_gradualProfile_bounds`
         and by the building issues of `exists_bendSqrtFamily_margin` and
         of `IsShapeLevelMarginAt.shapeGraphOverR_mul_sub`.
