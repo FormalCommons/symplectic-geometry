@@ -15,7 +15,6 @@ import SymplecticGeometry.LinearAlgebra.Complex.Finrank
 import SymplecticGeometry.Geometry.Manifold.Projectivization.BaseChange
 import SymplecticGeometry.Geometry.Manifold.Instances.AddCircle
 import SymplecticGeometry.Geometry.Symplectic.Lagrangian.Submersion
-import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 import TauCeti.Algebra.AddCircle
 import TauCeti.Geometry.Manifold.Immersion.Differential
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Pullback.Smooth
