@@ -74,9 +74,7 @@ Tau Ceti already has:
 - integration: `TauCeti.integralTopForm`,
   `integralTopForm_mpullback_of_isOrientationPreservingAt`, the canonical
   orientation `TauCeti.complexManifoldOrientation` of a complex manifold
-  with `Manifold.Orientation.reindex`, and the area of the round sphere,
-  `Orientation.integralTopForm_sphereOrientation_sphereVolumeForm`
-  ($4\pi$, `Geometry/Manifold/DifferentialForm/Integration/UnitSphere.lean`);
+  with `Manifold.Orientation.reindex`;
 - Lagrangian embeddings `TauCeti.SmoothTwoForm.IsNondegenerate.IsLagrangianEmbedding`
   with `IsIsotropicMap.isLagrangianEmbedding_of_finrank`, and the torus
   `ι → AddCircle p` with its charts (`Geometry/Manifold/Instances/AddCircle.lean`,
@@ -363,7 +361,7 @@ In namespace `Orientation`: `sphereOrientation_eq_ofTopForm`, Tau Ceti's
 outward-normal orientation `o.sphereOrientation` is the orientation
 `Manifold.Orientation.ofTopForm` of `o.sphereVolumeForm`, for any `E` and
 `n`. Tau Ceti does not expose the definition of `sphereOrientation`.
-`Normalization.lean` imports it.
+`Geometry/Symplectic/Manifold/Volume.lean` imports it.
 
 ### `Geometry/Manifold/Projectivization/Hopf.lean`
 

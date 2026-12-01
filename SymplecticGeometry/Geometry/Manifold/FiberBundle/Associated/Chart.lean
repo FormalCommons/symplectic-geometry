@@ -34,7 +34,7 @@ local section of `P` at `b`. Near a point of its target the inverse is therefore
   inclusion is `w ↦ [p, g⁻¹ • w]`, `g` being the coordinate of `p`, read through the quotient map.
 * `TauCeti.AssociatedBundle.trivAt_mapFiberAtlas_symm_apply`: the inverse of the chart at `b`
   sends `(b', u)` to `[s b', u]`, `s` being the preferred local section of `P` at `b`
-  (`TauCeti.PrincipalBundle.manifoldLocalSection`).
+  (`TauCeti.PrincipalBundle.preferredSection`).
 * `TauCeti.AssociatedBundle.trivAt_mapFiberAtlas_symm_eventuallyEq` and
   `TauCeti.AssociatedBundle.mfderiv_trivAt_mapFiberAtlas_symm_apply`: near `(b', u)` that inverse
   is `chartedMk ∘ Prod.map s id`, so its derivative sends `(a, w)` to the derivative of
@@ -111,16 +111,16 @@ theorem fiberInclusionMap_trivAt_mapFiberAtlas_apply {b b' : B}
 /-- The inverse of the chart at `b` of the atlas `TauCeti.ManifoldTotalSpace.mapFiberAtlas` of the
 associated bundle sends `(b', u)`, for `b'` in its base set, to `[s b', u]`, the image under the
 quotient map `TauCeti.AssociatedBundle.chartedMk` of `(s b', u)`, where
-`s = TauCeti.PrincipalBundle.manifoldLocalSection G P b` is the preferred local section of `P` at
+`s = TauCeti.PrincipalBundle.preferredSection G P b` is the preferred local section of `P` at
 `b`. -/
 theorem trivAt_mapFiberAtlas_symm_apply [∀ b, Nonempty (P b)] {b b' : B}
     (hb' : b' ∈ (trivializationAt G P b).baseSet) (u : F) :
     ((ManifoldTotalSpace.mapFiberAtlas F (AssociatedBundle G P F)).trivAt
         b).toOpenPartialHomeomorph.symm (b', u) =
-      chartedMk G F P (PrincipalBundle.manifoldLocalSection G P b b', u) := by
+      chartedMk G F P (PrincipalBundle.preferredSection G P b b', u) := by
   have : Nonempty F := ⟨u⟩
-  rw [ManifoldTotalSpace.trivAt_mapFiberAtlas_symm_apply, PrincipalBundle.manifoldLocalSection_def,
-    chartedMk_homeomorph]
+  rw [ManifoldTotalSpace.trivAt_mapFiberAtlas_symm_apply,
+    PrincipalBundle.preferredSection_eqOn G P b hb', chartedMk_homeomorph]
   -- Reduce the projections of the point `⟨b', localSection G P b b'⟩`.
   dsimp only
   rw [← trivializationAt_symm_eq_mk hb', Trivialization.mk_symm]
@@ -128,13 +128,13 @@ theorem trivAt_mapFiberAtlas_symm_apply [∀ b, Nonempty (P b)] {b b' : B}
 
 /-- Near a point `y` whose base point lies in the base set of the trivialization of `P` at `b`,
 the inverse of the chart at `b` of the atlas `TauCeti.ManifoldTotalSpace.mapFiberAtlas` of the
-associated bundle is `(b', u) ↦ [s b', u]`, where `s = TauCeti.PrincipalBundle.manifoldLocalSection
+associated bundle is `(b', u) ↦ [s b', u]`, where `s = TauCeti.PrincipalBundle.preferredSection
 G P b` is the preferred local section of `P` at `b`. -/
 theorem trivAt_mapFiberAtlas_symm_eventuallyEq [∀ b, Nonempty (P b)] {b : B} {y : B × F}
     (hy : y.1 ∈ (trivializationAt G P b).baseSet) :
     ((ManifoldTotalSpace.mapFiberAtlas F (AssociatedBundle G P F)).trivAt
         b).toOpenPartialHomeomorph.symm =ᶠ[𝓝 y]
-      chartedMk G F P ∘ Prod.map (PrincipalBundle.manifoldLocalSection G P b) id := by
+      chartedMk G F P ∘ Prod.map (PrincipalBundle.preferredSection G P b) id := by
   filter_upwards [((ManifoldTotalSpace.mapFiberAtlas F (AssociatedBundle G P F)).trivAt
     b).open_target.mem_nhds (mem_target_trivAt_mapFiberAtlas_iff.2 hy)] with ⟨z₁, z₂⟩ hz
   exact trivAt_mapFiberAtlas_symm_apply (mem_target_trivAt_mapFiberAtlas_iff.1 hz) z₂
@@ -145,7 +145,7 @@ variable [ContMDiffSMul IG IF n G F] [ContMDiffFiberBundle n G P IB IG]
 `TauCeti.ManifoldTotalSpace.mapFiberAtlas` of the associated bundle, at a point `y = (b', u)`
 with `b'` in the base set of the trivialization of `P` at `b`, sends `(a, w)` to the derivative
 of the quotient map `TauCeti.AssociatedBundle.chartedMk` at `(s b', u)` applied to `(ds a, w)`,
-where `s = TauCeti.PrincipalBundle.manifoldLocalSection G P b` is the preferred local section of
+where `s = TauCeti.PrincipalBundle.preferredSection G P b` is the preferred local section of
 `P` at `b`. -/
 theorem mfderiv_trivAt_mapFiberAtlas_symm_apply [∀ b, Nonempty (P b)] (hn : n ≠ 0) {b : B}
     {y : B × F} (hy : y.1 ∈ (trivializationAt G P b).baseSet)
@@ -155,11 +155,12 @@ theorem mfderiv_trivAt_mapFiberAtlas_symm_apply [∀ b, Nonempty (P b)] (hn : n 
           b).toOpenPartialHomeomorph.symm y
         ((Manifold.tangentSpaceProdEquiv (I := IB) (J := IF) y).symm v) =
       mfderiv ((IB.prod IG).prod IF) (IB.prod IF) (chartedMk G F P)
-          (PrincipalBundle.manifoldLocalSection G P b y.1, y.2)
+          (PrincipalBundle.preferredSection G P b y.1, y.2)
         ((Manifold.tangentSpaceProdEquiv (I := IB.prod IG) (J := IF)
-            (PrincipalBundle.manifoldLocalSection G P b y.1, y.2)).symm
-          (mfderiv IB (IB.prod IG) (PrincipalBundle.manifoldLocalSection G P b) y.1 v.1, v.2)) := by
-  have hs := PrincipalBundle.mdifferentiableAt_manifoldLocalSection (IB := IB) (IG := IG) hn hy
+            (PrincipalBundle.preferredSection G P b y.1, y.2)).symm
+          (mfderiv IB (IB.prod IG) (PrincipalBundle.preferredSection G P b) y.1 v.1, v.2)) := by
+  have hs :=
+    PrincipalBundle.mdifferentiableAt_preferredSection_of_mem_baseSet (IB := IB) (IG := IG) hn hy
   rw [(trivAt_mapFiberAtlas_symm_eventuallyEq hy).mfderiv_eq, ContinuousLinearMap.comp_apply,
     mfderiv_comp_apply (x := y) ((contMDiff_chartedMk n IB IG IF _).mdifferentiableAt hn)
       (hs.prodMap mdifferentiableAt_id),

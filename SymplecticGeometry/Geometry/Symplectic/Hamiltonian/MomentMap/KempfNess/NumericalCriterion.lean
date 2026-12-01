@@ -274,8 +274,6 @@ theorem hilbertMumford (h : IsComplexifiedAction C J) (hK : σ.IsKahler J)
       (IsStable C μ p ↔ ∀ ξ ∈ nonzeroPeriods I G, momentWeight C μ p ξ < 0) := by
   -- Install the metric `σ(·, J ·)` of the Kähler pair.
   let := hK.compatible.riemannianBundle
-  have : IsContMDiffRiemannianBundle 𝓘(ℝ, E') 1 E' (fun x : M ↦ TangentSpace 𝓘(ℝ, E') x) :=
-    IsContMDiffRiemannianBundle.of_le (n := ∞) (by simp)
   have hg := hK.compatible.inner_eq_eval₂
   exact ⟨fun ξ _ ↦ ⟨tendsto_momentWeight h hμ.toIsMomentMap hg p ξ,
       tendsto_limitPoint h hμ.toIsMomentMap hg p ξ⟩,
