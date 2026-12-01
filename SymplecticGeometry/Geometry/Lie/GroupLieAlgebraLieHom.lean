@@ -8,6 +8,7 @@ module
 public import Mathlib.Geometry.Manifold.Instances.UnitsOfNormedAlgebra
 public import TauCeti.Geometry.Lie.Adjoint.Basic
 public import TauCeti.Geometry.Lie.Functor
+import TauCeti.Geometry.Lie.AutomaticSmoothness
 import TauCeti.Geometry.Lie.Subgroup.Kernel
 import TauCeti.Geometry.Manifold.Instances.UnitsOfNormedAlgebra
 
@@ -18,9 +19,10 @@ Tau Ceti states the Lie functor on smooth homomorphisms in two forms: `lieMap φ
 left-invariant derivations, and `ContMDiffMonoidMorphism.groupLieAlgebraLieHom φ`, on the tangent
 spaces at `1`. Its exponential law is stated for `lieMap`, and its injectivity result for `mfderiv`
 at every point. This file restates both for `groupLieAlgebraLieHom`, the second for an injective
-`ContMDiffMonoidMorphism`, and states there the naturality of the adjoint action. For a smooth
-homomorphism `ρ` into the units `Rˣ` of a complete normed real algebra, it also identifies
-`ρ.groupLieAlgebraLieHom`, read in `R`, with the derivative at `1` of `g ↦ (ρ g : R)`.
+`ContMDiffMonoidMorphism` and for the inclusion of a subgroup, and states there the naturality
+of the adjoint action. For a smooth homomorphism `ρ` into the units `Rˣ` of a complete normed
+real algebra, it also identifies `ρ.groupLieAlgebraLieHom`, read in `R`, with the derivative at
+`1` of `g ↦ (ρ g : R)`.
 
 ## Main results
 
@@ -28,6 +30,8 @@ homomorphism `ρ` into the units `Rˣ` of a complete normed real algebra, it als
   `φ (exp ξ) = exp (φ.groupLieAlgebraLieHom ξ)`.
 * `ContMDiffMonoidMorphism.groupLieAlgebraLieHom_injective`: the Lie algebra map of an injective
   smooth homomorphism is injective.
+* `Subgroup.injective_groupLieAlgebraMap_subtype`: its case for the inclusion of a subgroup that
+  is a Lie group in the topology of `G`.
 * `ContMDiffMonoidMorphism.groupLieAlgebraLieHom_tangentAd`: `φ.groupLieAlgebraLieHom` intertwines
   `Ad g` and `Ad (φ g)`.
 * `ContMDiffMonoidMorphism.mfderiv_inv_mul_mfderiv`: `φ.groupLieAlgebraLieHom` carries the
@@ -37,12 +41,14 @@ homomorphism `ρ` into the units `Rˣ` of a complete normed real algebra, it als
 
 The exponential law is the tangent-space form of Tau Ceti's `map_lieExp` (Tau Ceti proves it
 privately, as `monoidHom_mulInvariantExp`); here it is derived from `map_lieExp`. Injectivity is
-the case `g = 1` of Tau Ceti's `ContinuousMonoidHom.injective_mfderiv_of_discreteTopology_ker`. The
-naturality of `Ad` restates Tau Ceti's `MonoidHom.groupLieAlgebraMap_adjointContinuousLinearMap`
-for `groupLieAlgebraLieHom` and `TauCeti.Lie.tangentAd`. The identity `mfderiv_inv_mul_mfderiv`
-is derived from Tau Ceti's `ContMDiffMonoidMorphism.mfderiv_mulInvariantVectorField`, by writing
-`v` as the value at `x` of a left-invariant vector field. The identity `mfderiv_val_apply_one` is
-the chain rule through Tau Ceti's `Units.hasMFDerivAt_val`, the steps that Tau Ceti's private
+the case `g = 1` of Tau Ceti's `ContinuousMonoidHom.injective_mfderiv_of_discreteTopology_ker`; for
+a subgroup it is applied to the inclusion, made smooth by Tau Ceti's
+`ContinuousMonoidHom.toContMDiffMonoidMorphism`. The naturality of `Ad` restates Tau Ceti's
+`MonoidHom.groupLieAlgebraMap_adjointContinuousLinearMap` for `groupLieAlgebraLieHom` and
+`TauCeti.Lie.tangentAd`. The identity `mfderiv_inv_mul_mfderiv` is derived from Tau Ceti's
+`ContMDiffMonoidMorphism.mfderiv_mulInvariantVectorField`, by writing `v` as the value at `x`
+of a left-invariant vector field. The identity `mfderiv_val_apply_one` is the chain rule
+through Tau Ceti's `Units.hasMFDerivAt_val`, the steps that Tau Ceti's private
 `groupLieAlgebraMap_toUnitsSmoothHom` takes for the special orthogonal group.
 -/
 
@@ -157,3 +163,20 @@ theorem groupLieAlgebraLieHom_injective (φ : ContMDiffMonoidMorphism I I' ∞ G
   exact ContinuousMonoidHom.injective_mfderiv_of_discreteTopology_ker (I := I) (I' := I') f 1 h
 
 end ContMDiffMonoidMorphism
+
+/-- The differential at `1` of the inclusion `K → G` of a subgroup that is a Lie group, for the
+topology of `G`, is injective. -/
+theorem Subgroup.injective_groupLieAlgebraMap_subtype {F : Type*} [NormedAddCommGroup F]
+    [NormedSpace ℝ F] [FiniteDimensional ℝ F] (K : Subgroup G) [ChartedSpace F K]
+    [LieGroup 𝓘(ℝ, F) ∞ K] :
+    Injective (K.subtype.groupLieAlgebraMap 𝓘(ℝ, F) I) := by
+  let φ := ContinuousMonoidHom.toContMDiffMonoidMorphism 𝓘(ℝ, F) I
+    (⟨K.subtype, continuous_subtypeVal⟩ : K →ₜ* G)
+  have hφ : φ.toMonoidHom = K.subtype := MonoidHom.ext fun x ↦ by
+    rw [ContMDiffMonoidMorphism.coe_toMonoidHom,
+      ContinuousMonoidHom.coe_toContMDiffMonoidMorphism]
+    rfl
+  have h := φ.groupLieAlgebraLieHom_injective (by
+    rw [ContinuousMonoidHom.coe_toContMDiffMonoidMorphism]
+    exact Subtype.val_injective)
+  rwa [ContMDiffMonoidMorphism.coe_groupLieAlgebraLieHom, hφ] at h
