@@ -118,10 +118,8 @@ theorem isQuotientMap_blowdown : IsQuotientMap (blowdown c) := by
 over any other point `x` the single point `ofPunctured c x`. -/
 theorem isConnected_preimage_blowdown (x : M) : IsConnected (blowdown c ⁻¹' {x}) := by
   by_cases hx : x = p₀
-  · have h : blowdown c ⁻¹' {x} = exceptionalDivisor c := by
-      ext z
-      rw [mem_preimage, mem_singleton_iff, hx, blowdown_eq_center_iff]
-    exact h ▸ isConnected_exceptionalDivisor c
+  · rw [hx, preimage_blowdown_center]
+    exact isConnected_exceptionalDivisor c
   · have h : blowdown c ⁻¹' {x} = {ofPunctured c x} := by
       ext z
       refine ⟨fun hz ↦ ?_, fun hz ↦ by rw [mem_singleton_iff.1 hz]; exact blowdown_ofPunctured c x⟩
