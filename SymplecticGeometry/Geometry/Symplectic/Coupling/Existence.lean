@@ -15,6 +15,7 @@ import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Pullback.Smooth
 import SymplecticGeometry.Geometry.Manifold.FiberBundle.Principal.BasicForm
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.NormedSpace
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.Prod
+import TauCeti.Geometry.Manifold.MFDeriv.Prod
 import SymplecticGeometry.Geometry.Manifold.DeRham.GoodCover.Compact
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Vertical
 import SymplecticGeometry.Topology.Algebra.Module.Alternating.Basic
@@ -165,11 +166,9 @@ theorem couplingOneForm_apply (x : ManifoldTotalSpace Circle P × Set.Icc a b)
       ManifoldTotalSpace Circle P × Set.Icc a b → ManifoldTotalSpace Circle P) = Prod.fst :=
     funext fun _ ↦ Prod.snd_swap
   rw [coe_couplingOneForm, ContinuousAlternatingMap.add_apply, hswap, hcomp]
-  simp only [SmoothForm.coe_mpullback, mfderiv_fst, ContinuousAlternatingMap.smul_apply,
+  simp only [SmoothForm.coe_mpullback, ContinuousAlternatingMap.smul_apply, Prod.fst_swap,
     TauCeti.mpullback_apply, smul_eq_mul, mul_assoc]
-  -- the tangent space of the product is the product of the tangent spaces, on which
-  -- `ContinuousLinearMap.fst` is the first projection by definition
-  rfl
+  simp only [TauCeti.mfderiv_fst_apply]
 
 /-- **The slices of `A`.** The pull-back of `A = couplingOneForm α β hβ` along `p ↦ (p, t)` is
 `(2π)⁻¹ (t - a) α + π^* β_t`. -/
@@ -325,15 +324,13 @@ theorem interior_couplingForm (hα : IsCircleConnectionForm α) (σ : SmoothTwoF
     rw [SmoothForm.mpullback_mpullback, SmoothForm.coe_mpullback]
     refine (RoughForm.isBasic_mpullback _).apply_eq_zero_of_mfderiv_eq_zero (j := 0) ?_
     rw [mfderiv_comp x (ManifoldTotalSpace.mdifferentiable_projContMDiffMap x.1)
-      mdifferentiableAt_fst, ContinuousLinearMap.comp_apply, mfderiv_fst,
+      mdifferentiableAt_fst, ContinuousLinearMap.comp_apply, TauCeti.mfderiv_fst_apply,
       Matrix.cons_val_zero]
     have h : mfderiv (IB.prod (𝓡 1)) IB (ManifoldTotalSpace.projContMDiffMap ∞ Circle P IB (𝓡 1))
         x.1 (couplingField IB P a b x).1 = 0 := by
       -- Tau Ceti's lemma is stated with the projection written out
       rw [couplingField_fst, ManifoldTotalSpace.coe_projContMDiffMap,
         PrincipalBundle.mfderiv_proj_rightFundamentalVectorField]
-    -- `ContinuousLinearMap.fst` takes the first component by definition; `coe_fst'` does not
-    -- fire, since the vector is typed as a tangent vector of the product
     exact h
   have hX : couplingField IB P a b = _ := funext couplingField_def
   have hC : mextDeriv (couplingOneForm α β hβ).val x ![couplingField IB P a b x, v] =

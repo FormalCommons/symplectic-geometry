@@ -471,7 +471,7 @@ with a homological orientation `o`, and integers `k i`, the clutching line bundl
 number `∑ i, k i`. -/
 theorem chernNumber_clutchingLineBundle (hn : finrank ℝ EM = 2) :
     chernNumber o hn ℂ (clutchingLineBundle φ k hdisj).Fiber = ∑ i, k i := by
-  have : Fact (finrank ℝ ℂ = 2 * finrank ℂ ℂ) := ⟨by simp⟩
+  have := Complex.fact_finrank_real_eq_two_mul_finrank ℂ
   -- The form of the metric is compatible with multiplication by `i`. The number does not depend
   -- on the order of smoothness, so take the metric of order `0`, for which the coordinates of
   -- the discs need only be continuous on their ranges.

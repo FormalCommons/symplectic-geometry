@@ -97,8 +97,6 @@ theorem exists_contMDiff_injective_normalBundle (f : SmoothEmbedding I J ∞ M N
   obtain ⟨gN⟩ := nonempty_contMDiffRiemannianMetric (IB := J) (n := ⊤) (F := V)
     (E := fun y : N ↦ TangentSpace J y)
   let : RiemannianBundle (fun y : N ↦ TangentSpace J y) := ⟨gN.toRiemannianMetric⟩
-  let : IsContMDiffRiemannianBundle J ∞ V (fun y : N ↦ TangentSpace J y) :=
-    Bundle.instIsContMDiffRiemannianBundle gN
   obtain ⟨Ψ, r, hΨ, hr, hsrc, -⟩ := f.exists_partialDiffeomorph_normalExp_norm_lt_subset (P := P)
     hdim isOpen_univ (subset_univ _)
   -- A radial compression of `ν` onto that disc bundle.

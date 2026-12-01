@@ -158,8 +158,6 @@ theorem evalFundamentalClass_eulerClass_eq_sum_finrank_singularHomology (k : Typ
   obtain ⟨g⟩ := nonempty_contMDiffRiemannianMetric (IB := I) (n := 1) (F := E)
     (E := fun x : M ↦ TangentSpace I x)
   let : RiemannianBundle (fun x : M ↦ TangentSpace I x) := ⟨g.toRiemannianMetric⟩
-  let : IsContMDiffRiemannianBundle I 1 E (fun x : M ↦ TangentSpace I x) :=
-    Bundle.instIsContMDiffRiemannianBundle g
   have hf2 : ContMDiff I 𝓘(ℝ) 2 f := hf.contMDiff.of_le (by norm_num)
   have hXd := Manifold.mdifferentiable_mgradient hf2
   have hX : Continuous fun x ↦ TotalSpace.mk' E x (Manifold.mgradient I f x) := hXd.continuous

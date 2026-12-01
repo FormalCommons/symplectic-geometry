@@ -575,8 +575,7 @@ theorem kempfNessFunction_projectivization_mk {C : LieComplexification I G IC Gc
     kempfNessFunction C (projectivizationMoment I φ) (mk ℂ v hv) g =
       1 / 4 * (Real.log (‖WithLp.toLp 2 (g⁻¹ • v)‖ ^ 2) - Real.log (‖WithLp.toLp 2 v‖ ^ 2)) := by
   have := h.contMDiffSMul
-  let : Bundle.RiemannianBundle fun x : ℙ ℂ (Fin (n + 1) → ℂ) ↦ TangentSpace 𝓘(ℝ, Fin n → ℂ) x :=
-    ⟨compatible_fubiniStudyForm.metric.toRiemannianMetric⟩
+  let := (compatible_fubiniStudyForm (n := n)).riemannianBundle
   let T : (Fin (n + 1) → ℂ) →L[ℝ] EuclideanSpace ℂ (Fin (n + 1)) :=
     ((PiLp.continuousLinearEquiv 2 ℝ fun _ : Fin (n + 1) ↦ ℂ).symm :
       (Fin (n + 1) → ℂ) →L[ℝ] EuclideanSpace ℂ (Fin (n + 1)))

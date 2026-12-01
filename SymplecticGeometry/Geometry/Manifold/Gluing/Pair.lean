@@ -953,14 +953,15 @@ theorem mpullback_inr_glue {σ₁ : RoughForm I M₁ F k} {σ₂ : RoughForm I M
         (mpullback I I (inr φ.toHomeomorph)
           (RoughForm.glue I (inl φ.toHomeomorph) univ (inr φ.toHomeomorph) σ₁ σ₂)) (φ u),
       ← mpullback_subtype_val_apply σ₂ (φ u)]
-    refine (mpullback_apply_eq_mpullback_apply_iff (f := φ) (x := u)
-      (φ.isInvertible_mfderiv (x := u) (by simp)).surjective).1 ?_
-    rw [congrFun hσ u, ← mpullback_comp hd₁ ((isLocalDiffeomorph_inr φ).mdifferentiable
-      (by simp)), ← mpullback_comp hφd (((isLocalDiffeomorph_inr φ).mdifferentiable
-      (by simp)).comp hd₁)]
+    have hinr : MDifferentiable I I (inr φ.toHomeomorph) :=
+      (isLocalDiffeomorph_inr φ).mdifferentiable (by simp)
     have hcomp : (inr φ.toHomeomorph ∘ Subtype.val) ∘ φ = inl φ.toHomeomorph ∘ Subtype.val := by
       funext v; exact inr_diffeomorph_apply φ v
-    rw [hcomp, mpullback_comp hd₂ ((isLocalDiffeomorph_inl φ).mdifferentiable (by simp)),
+    rw [← mpullback_comp hd₁ hinr]
+    refine (mpullback_apply_eq_iff_of_comp_eventuallyEq (hφd u)
+      (φ.isInvertible_mfderiv (x := u) (by simp)).surjective (hinr.comp hd₁ (φ u))
+      (Filter.EventuallyEq.of_eq hcomp)).2 ?_
+    rw [congrFun hσ u, mpullback_comp hd₂ ((isLocalDiffeomorph_inl φ).mdifferentiable (by simp)),
       mpullback_inl_glue]
   · exact RoughForm.mpullback_glue_apply_of_notMem (inr_injective φ.toHomeomorph)
       (fun ⟨x, _, hx⟩ ↦ hz ⟨x, hx⟩)

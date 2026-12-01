@@ -119,13 +119,10 @@ theorem eventually_exists_basePoint_model_add_sum
   -- Each `t j` vanishes off the image of the open ball of radius `r`.
   have htv : ∀ j ∈ S, ∀ y ∉ (D.chart k (x j)).symm '' ball 0 r, t j y = 0 :=
     fun j hj _ hy ↦ (hS j hj).apply_eq_zero hr hy
-  -- A zero of `s₀ k` is not in the critical set, so `t i` is the base-point correction.
+  -- At a zero of `s₀ k`, `t i` is the base-point correction.
   have hti : t i = fun y ↦ (D.basePointCorrection k (x i) r (fun y ↦ (s₀ k y).1) y,
-      D.basePointCorrection k (x i) r (fun y ↦ (s₀ k y).2) y) := by
-    have hnc : x i ∉ pencilCriticalSet J k (s₀ k) := fun hx ↦
-      ne_zero_of_mem_pencilCriticalSet hx h0
-    rcases isPairCorrection_iff.1 (hS i hi) with ⟨-, h⟩ | ⟨hx, -⟩ | ⟨hx, -⟩
-    exacts [h, (hnc hx).elim, (hnc hx).elim]
+      D.basePointCorrection k (x i) r (fun y ↦ (s₀ k y).2) y) :=
+    (hS i hi).eq_basePoint h0
   obtain ⟨g, hg⟩ := hgl (x i) h0
   refine ⟨g, fun z hz hz0 ↦
     D.pencilMap_add_sum_basePointCorrection_chart_symm (s₀ k) hk hrk htv hd hi hti g hg hz hz0,

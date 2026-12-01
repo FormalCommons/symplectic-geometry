@@ -27,6 +27,7 @@ import SymplecticGeometry.Geometry.Manifold.Instances.Projectivization
 import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.OpenSubset
 import SymplecticGeometry.LinearAlgebra.Projectivization.Basic
 import TauCeti.Topology.Order.Sublevel
+import TauCeti.Geometry.Manifold.MFDeriv.Prod
 
 /-!
 # The model blowup of `ℂⁿ⁺¹` at the origin
@@ -883,12 +884,10 @@ theorem mfderiv_pr_eq_zero_and_mfderiv_blowdown_eq_zero_iff {p : BlowupModel n}
       (((contMDiff_blowupModel_val (n := n) ∞).mdifferentiable (by simp)) p).restrictScalars ℝ
   -- The two differentials are the components of the differential of the inclusion.
   refine hinj ((Prod.ext ?_ ?_).trans (map_zero _).symm)
-  · rw [show (pr : BlowupModel n → _) = Prod.fst ∘ Subtype.val from funext pr_def,
-      mfderiv_comp p mdifferentiableAt_fst hd, mfderiv_fst] at h₁
-    exact h₁
-  · rw [show (blowdown : BlowupModel n → _) = Prod.snd ∘ Subtype.val from funext blowdown_def,
-      mfderiv_comp p mdifferentiableAt_snd hd, mfderiv_snd] at h₂
-    exact h₂
+  · rwa [show (pr : BlowupModel n → _) = fun q ↦ q.val.1 from funext pr_def,
+      hd.mfderiv_fst_apply] at h₁
+  · rwa [show (blowdown : BlowupModel n → _) = fun q ↦ q.val.2 from funext blowdown_def,
+      hd.mfderiv_snd_apply] at h₂
 
 /-- The zero section `ℓ ↦ (ℓ, 0)` of the blowup is `C^r` for every `r`; for `r = ω` it is
 holomorphic. -/
