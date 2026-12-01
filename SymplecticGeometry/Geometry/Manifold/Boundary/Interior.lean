@@ -96,8 +96,7 @@ theorem _root_.ContMDiff.codRestrict_interior {n : ℕ∞ω} {f : N → M}
   have he : extChartAt 𝓘(𝕜, E) (Set.codRestrict f (I.interior M) h x) ∘
       Set.codRestrict f (I.interior M) h = extChartAt I (f x) ∘ f := by
     ext y
-    simp only [Function.comp_apply, extChartAt_coe, modelWithCornersSelf_coe, id_eq,
-      chartAt_interior_apply, Set.val_codRestrict_apply]
+    simp only [Function.comp_apply, extChartAt_interior_apply, Set.val_codRestrict_apply]
   rw [he]
   exact (contMDiffAt_iff_target.1 (hf x)).2
 

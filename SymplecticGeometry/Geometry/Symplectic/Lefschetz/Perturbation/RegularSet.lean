@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Symplectic.Lefschetz.Perturbation.PairCorrection
+import SymplecticGeometry.Analysis.Normed.Group.Prod
 import SymplecticGeometry.Analysis.SpecialFunctions.Pow.Asymptotics
 import SymplecticGeometry.Geometry.Symplectic.Lefschetz.Perturbation.BaseBallBoundary
 import SymplecticGeometry.Geometry.Symplectic.Lefschetz.Perturbation.ClosedCriticalBall
@@ -163,17 +164,16 @@ theorem norm_dbarFunction_lt_norm_delFunction_add_sum
     exact hbasek (x i) h0 r hr hrB z hz hz0 (s₀ k + t i)
       (by funext y; rw [hti, Pi.add_apply, Prod.add_def])
   · -- A critical ball where the first component carries half of the norm.
-    -- The first component is nonzero: it carries half of the norm `η ≤ ‖s₀ k (x i)‖`.
-    have hdel := delFunction_pencilQuotient_eq_zero_of_mem_pencilCriticalSet hx
-      (norm_pos_iff.1 (by linarith [(hfink.2.2 _ hx).1]))
-    exact hcrit₁k (x i) ((hfink.2.2 _ hx).1) hx₁ hdel (c i) hc₁ z hz hz0 (s₀ k + t i)
+    exact hcrit₁k (x i) ((hfink.2.2 _ hx).1) hx₁
+      (delFunction_pencilQuotient_eq_zero_of_mem_pencilCriticalSet_of_norm_le_two_mul_norm_fst hx
+        hx₁) (c i) hc₁
+      z hz hz0 (s₀ k + t i)
       (by funext y; rw [hti, Pi.add_apply, Prod.add_def, add_zero, ← sub_eq_add_neg])
   · -- A critical ball where the second component carries more than half of the norm.
-    have hdel : J.delFunction (pencilQuotient k fun y ↦ (s₀ k y).swap) (x i) = 0 := by
-      rcases mem_pencilCriticalSet_iff.1 hx with ⟨-, h, -⟩ | ⟨-, -, h⟩
-      · exact absurd h (not_le.2 hx₂)
-      · exact h
-    exact hcrit₂k (x i) ((hfink.2.2 _ hx).1) hx₂ hdel (c i) hc₂ z hz hz0 (s₀ k + t i)
+    exact hcrit₂k (x i) ((hfink.2.2 _ hx).1) hx₂
+      (delFunction_pencilQuotient_swap_eq_zero_of_mem_pencilCriticalSet_of_norm_le_two_mul_norm_snd
+        hx (Prod.norm_le_two_mul_norm_snd_of_two_mul_norm_fst_le hx₂.le)) (c i) hc₂
+      z hz hz0 (s₀ k + t i)
       (by funext y; rw [hti, Pi.add_apply, Prod.add_def, add_zero, ← sub_eq_add_neg])
 
 end IsUniformlyTransverseQuotientDel

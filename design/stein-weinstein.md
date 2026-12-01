@@ -3495,6 +3495,207 @@ containing `ι '' closedBall 0 1`:
       300 lines, blocked by the first and by the building issue of
       `hasDerivAt_mul_apply_div`.
 
+  *The cylinders near the axis (#12412).* The part of each leaf of
+  #12345 from the axis to the Struwe stretch of #12411: a cylinder below
+  the leaf's own `δ = λ u`, a turn up over `R`, and the over-`R` join of
+  #12158 to the Struwe piece just above `δ`. The labels `λ u`, `c̃ u` and
+  `α` are those of #12411, with `c₀ = 7` and a range of labels on which
+  `c̃ u ≤ 8`, that is `2 * α * γ ^ 2 * (u₂ - u₀) ≤ log (8 / 7)`; every
+  constant below is absolute. The book (`CieliebakEliashberg2012`,
+  §4.7) puts the cylinder `r = δ` and the Struwe solutions of Lemma 4.31
+  together with a corner, under the margins of Proposition 4.30; the
+  turn, its labelling and its bounds are this design's.
+  - *One leaf of width one, moved by the label.* Write
+    `y = R / λ u` and `v = y - c̃ u`. Since `struweShape 1 1 c = c +
+    struweShape 1 1 0` (`struweShape_add`), the Struwe piece of the leaf
+    `u` over `R` is `r = λ u * σ (v)` for `v > 0`, where
+    `σ = struweOverR`, the inverse of `P 0 = struweShape 1 1 0` on
+    `Ioi 1` (`Function.invFunOn` on `Ioi 1`, as in `leafOverR`). The
+    whole leaf is
+    `ρ u R = λ u * axisLeaf (R / λ u - c̃ u)`, with
+    `axisLeaf v = smoothedMin w (σ̂ v) (Q v)`, `w = 1 / 2000`, the
+    clamped curve `σ̂ v = σ v` for `0 < v` and `σ̂ v = 1` for `v ≤ 0`
+    (the `max δ (leafOverR …)` of `assembledCylinderLeaf` at `δ = 1`, as
+    `1 < σ v`), and the turn `Q` below. So the leaf of width one depends on
+    `c̃ u` only through the shift `v`, and the label moves it by the
+    dilation `λ u` and the shift `c̃ u`, the two motions of #12411. The
+    lemmas of `leafOverR` are not used for `σ`: they ask for
+    `IsConvexShapeAt` on all of `Ioi δ`, which `struweShape 1 1 0` does
+    not have, as it vanishes at `1`. `σ` gets its own API instead, from
+    `strictMonoOn_struweShape` and the local inverse as `leafOverR` uses
+    it, with `ContDiffAt.deriv_to_local_left_inverse` and
+    `ContDiffAt.iteratedDeriv_two_to_local_left_inverse`
+    (`Analysis/Calculus/Deriv/Inverse.lean`): `σ` is smooth on `Ioi 0`
+    with `1 < σ v`, `deriv σ v = √(log (σ v))` (`deriv_struweShape`) and
+    `iteratedDeriv 2 σ v = 1 / (2 * σ v)` (`iteratedDeriv_two_struweShape`),
+    and `2 * √(log x) ≤ P 0 x ≤ 2 * x * √(log x)` for `1 ≤ x`, by
+    comparing derivatives, so `σ v ≤ exp (v ^ 2 / 4)`.
+  - *The turn.* The profiles of `CylinderLeaves/` (`exists_bendProfile`
+    of slope `7 / 4`, `exists_cylinderLeafProfile` of slope `1 / 2`)
+    cannot serve here: the turn meets the Struwe piece at `y ≈ c̃ u ≥ 7`
+    and `r ≈ λ u`, so a slope `ρ'` over `R` gives the log-slope
+    `e = y * ρ' / ρ` of about `7 * ρ'`, and where `e > 1` the dilation
+    moves the leaf against its cylinder (*What the new families do
+    instead*). The turn is built from the same ramp,
+    `Real.exists_contDiff_eqOn_zero_Iic_deriv_deriv_le`, with a smaller
+    slope: take `f₁` for `(a, b, s) = (-2 / 9, 0, 1 / 18)` and `f₂` for
+    `(-1 / 100, 0, 1 / 18)`, and
+    `Q v = 999 / 1000 + f₁ v - f₁ 0 - f₂ (v - 11 / 50)`. Then `Q` is
+    smooth, `Q v = 999 / 1000 + v / 18` on `Icc 0 (21 / 100)`, `Q` is a
+    constant `κ₀ ∈ Icc (999 / 1000 - 1 / 81) (999 / 1000)` on
+    `Iic (-2 / 9)` and a constant in `Icc 1.0106 1.0113` on
+    `Ici (11 / 50)`, `0 ≤ Q' ≤ 1 / 18`, `Q'' ≤ 1 / 2` everywhere, and
+    `Q'' ≤ 0` on `Ici 0` (the slope of `f₁` is constant there, and that
+    of `f₂` is monotone). So `Q ≤ 1 - 2 * w` on `Iic 0` and
+    `Q ∈ Icc 0.986 1.012` everywhere.
+  - *The corner.* On `Iic 0`, `σ̂ - Q ≥ 2 * w`, so `axisLeaf = Q` on a
+    neighbourhood of `Iic 0` (`smoothedMin_eq_right`): the kink of `σ̂`
+    at `v = 0` is never seen, and `axisLeaf` is smooth on all of `ℝ`
+    (`ContDiff.smoothedMin` where `σ̂ = σ`). In terms of the leaf `u`:
+    up to the height `R = λ u * c̃ u` of the corner of its Struwe piece,
+    the leaf stays at `r ≤ (1 - 2 * w) * λ u`
+    (`smoothedMin_le_right`), so it contains no segment of its own
+    cylinder `r = δ` below its Struwe piece, and the corner point
+    `(R, r) = (c̃ u * δ, δ)` of that piece is not on it. The point lies on
+    another leaf, on that leaf's cylinder or turn, where it is smooth.
+    The leaves are disjoint because `∂ρ/∂u < 0` everywhere (below), as
+    *The corner* of the route says; their distinct `δ` do not give it.
+  - *The hand-over to the Struwe piece.* At `v = 1 / 9`,
+    `σ ≤ exp (1 / 324) < 1.0031` and `Q = 999 / 1000 + 1 / 162 > 1.0051`,
+    so `Q - σ ≥ 4 * w`; `Q - σ` is strictly concave on `Ioi 0` (`σ`
+    strictly convex, `Q'' ≤ 0`), so `Q - σ ≥ w` on an interval around
+    `1 / 9`, and there `axisLeaf = σ`: the leaf is the dilated Struwe
+    piece `struweShape (λ u) 1 (λ u * c̃ u)` of #12411, read over `R`, at
+    radii `r = λ u * x` around `x = σ (1 / 9) ≤ 1.0031`. Wherever the join is not
+    one piece, `|σ̂ - Q| ≤ w`, hence `0 < v` and
+    `σ v ≤ Q v + w ≤ 1.0118`: the join happens at radii above `δ` and
+    below `δ * exp (1 / 81)`, inside the interval `Ioo δ (δ * x_e)` that
+    #12411 leaves to it, since `x_e > exp (1 / (c + 1) ^ 2)` and `c ≤ 8`.
+    The rest of the leaf, from `v = 1 / 9` on, is the Struwe stretch of
+    #12411 over `r`; the two descriptions agree on the overlap, and
+    gluing them is for #12413.
+  - *Margins.* Over `R`, by `isShapeLevelMarginAt_shapeGraphOverR_iff`
+    in width one: `Q` has the margin `1 / 5` at every `y > 0` for
+    `7 ≤ c`, as `Q * Q' / y ≤ 1 / 100`, `Q' ^ 3 / y ≤ 1 / 10 ^ 4` and
+    `Q'' ≤ 1 / 2` leave `0.09` in the second and third inequalities (on
+    `Iic (-2 / 9)` and `Ici (11 / 50)` it is a cylinder, margin `1 / 2`).
+    `σ` shifted by `c` has the margin `1 / 10` wherever
+    `σ v ≤ exp (9 / c ^ 2)`: this is
+    `isShapeLevelMarginAt_struweShape_of_le_exp` of #12411, moved from
+    `shapeGraph` to `shapeGraphOverR` by
+    `isShapeLevelMarginAt_iff_of_curve`. The join then has the margin
+    `1 / 10` at every point, by
+    `isShapeLevelMarginAt_shapeGraphOverR_smoothedMin_of_imp`: its
+    hypotheses are needed only where `|σ̂ - Q| ≤ w`, where `σ ≤ 1.0118`,
+    both slopes are at most `1 / 9`, so `2 * ε * (1 + ρᵢ' ^ 2) ≤ 1`,
+    `w ≤ ρᵢ`, and the width condition `w * (1 / 9 + 1 / 18) ≤ 2 * y`
+    holds. This is the width of *The width, in place of compactness*
+    with `β = 2 * w` and `G = 1 / 9`. At `v = 0`, where `σ̂` is not
+    `C²`, `axisLeaf = Q` near the point (`σ̂ - Q ≥ 2 * w` there and both
+    are continuous), and `Filter.EventuallyEq.shapeGraphOverR` gives the
+    margin of `Q`. By
+    `IsShapeLevelMarginAt.shapeGraphOverR_rescale` with `ℓ = λ u`, every
+    leaf `ρ u` has the margin `1 / 10` at every `R > 0`.
+  - *The speed and the density condition.* By `hasDerivAt_mul_apply_div`
+    with `P u y = axisLeaf (y - c̃ u)`, and `c̃' = 2 * α * γ ^ 2 * c̃`,
+    `λ' = -α * λ`, the relative speed of the leaf at `R` is
+    `-∂(log ρ)/∂u = α * (1 - (y - 2 * γ ^ 2 * c̃ u) * F' / F)`, with
+    `F = axisLeaf` and `F'` at `v`. Here `F' ≥ 0`
+    (`deriv_smoothedMin_nonneg`), so the speed is at most `α`, and equal
+    to `α` on the cylinders. For the lower bound, `F' ≤ 0.108`
+    everywhere: where `F` is one piece its slope is `Q' ≤ 1 / 18` or
+    `√(log σ)` with `σ ≤ Q ≤ 1.0113`, and in between
+    `deriv_smoothedMin_le_max` with `σ ≤ 1.0118`; `F ≥ 0.986` by
+    `min_sub_le_smoothedMin`; and `F' ≠ 0` only for
+    `v ∈ Ioo (-2 / 9) (11 / 50)`, so `y ≤ 8.22`. Hence
+    `y * F' / F < 0.91` and `-∂(log ρ)/∂u ∈ Icc (α / 12) α`, with the
+    strict sign `∂ρ/∂u < 0` at every point. By
+    `sq_mul_fderiv_apply_zero_one_eq_of_overR`,
+    `t * Hₜ ∈ Icc (1 / (2 * α)) (6 / α)` on the whole stretch, a ratio of
+    `12` on each level, and `|ρ'| = F' ≤ 1 / 9`, so the second product
+    `t * Hₜ * (1 + |ρ'|) ^ 2` varies by a factor at most `15`. The join
+    lemmas `min_le_neg_deriv_smoothedMin_div` and
+    `neg_deriv_smoothedMin_div_le_four_mul_max` apply at fixed `y` to the
+    shift alone (width `w` is fixed in `c̃`), but not to the whole speed:
+    the dilation term is `y` times the slope, and their factor `4` with
+    `y` about `8` would lose the sign. So the bound above is computed
+    directly from the slopes. The density condition of #12115 thus
+    holds on this stretch with absolute constants, once `α` is within a
+    power of `γ` of `1 / (128 * γ ^ 2)`.
+  - *The level lemma near the axis.* `exists_contDiff_shapeLevel_overR_overS`
+    is applied to `ρ` on `Icc u₀ u₂`, which needs leaves over all of
+    `Ioi 0`. `ρ` is defined there and has what it asks: `uncurry ρ` is
+    smooth on all of `ℝ × ℝ` (`axisLeaf` is smooth and `λ > 0`);
+    `IsConvexShapeOverRAt (ρ u) R` from the margin `1 / 10` by
+    `IsShapeLevelMarginAt.isConvexShapeOverRAt`; `∂ρ/∂u < 0` from the
+    speed; `0 ≤ ∂ρ/∂R = F'`. Beyond `v = 11 / 50` the leaf of the chart
+    is the cylinder `Q = const`, which is not the leaf of the family, so
+    the level function of this chart is used only on the open set
+    swept by the leaves at `v < 1 / 9`; it agrees with that of the
+    Struwe stretch on the leaves they share, both being `-u`. Near the
+    axis, for `R < λ u * (c̃ u - 2 / 9)` the leaf is the cylinder
+    `r = κ₀ * λ u`, so with
+    `σ₀ = (λ u₂ * (c̃ u₂ - 2 / 9)) ^ 2` (`λ * (c̃ - 2 / 9)` decreases in
+    `u`, as `c̃ * (1 - 2 * γ ^ 2) > 2 / 9` for `γ ≤ 1 / 2`, so
+    `γ₁ ≤ 1 / 2`), `T u s = (κ₀ * λ u) ^ 2` for all `s`: `T` is smooth on
+    `Icc u₀ u₂ ×ˢ Ioo (-σ₀) σ₀`, past the axis. Its four clauses are
+    `pos_and_deriv_sq_of_deriv_neg` (`CylinderLeaves/NearAxis.lean`)
+    for the radius `κ₀ * λ u`: `0 < T`, `0 ≤ T' = 0`,
+    `∂T/∂u = -2 * α * (κ₀ * λ u) ^ 2 < 0`, and the strict condition
+    `T' + 2 * s * max T'' 0 = 0 < 1`. With `ε = 1 / 2` this is
+    `T' + 2 * s * max T'' 0 ≤ 1 - 2 * ε`, so
+    `isShapeLevelMarginAt_of_graph` gives the margin `1 / 2` there, as
+    `isShapeLevelMarginAt_snd` does for `Prod.snd`. The other lemmas of `NearAxis.lean`
+    join a cylinder to the standard leaf `√(s - u) / 8`, which this
+    stretch does not meet.
+  - *The core region (#12117).* Near `{p | t p = 0}`, `Ψ` is `e ∘ Ψst`,
+    strictly plurisubharmonic by itself, and there the tangency lemma
+    is not used. Where the leaves of this family pass, `Ψ = H ∘ shape`
+    with `H` their level function, so the region where `Ψ = e ∘ Ψst`
+    meets them nowhere: it lies inside the innermost leaf `u₂`, the
+    cylinder `r = κ₀ * λ u₂` over `R < λ u₂ * (c̃ u₂ - 2 / 9)`. The
+    turn of each leaf `u ∈ Icc u₀ u₂` is the part `v ≥ -2 / 9` of that
+    leaf, at `r ≥ κ₀ * λ u`, so it lies outside the core region. On the
+    turns `H` is not a function of `Ψst` (on the cylinders it is
+    `log t / (2 * α)` up to a constant, which does not depend on `s`),
+    so `K > 0` there and the tangency lemma is used, at the turn radius
+    `r₀ = λ u`. This is the case that *Why not route (a)* assumes, and
+    the density condition above is proved for it.
+  - *Building issues*, in order, in a new file
+    `Surround/AxisStretch.lean`, importing `SpecialShape.lean`,
+    `Analysis/Calculus/Deriv/Inverse.lean` and, from the later issues
+    on, `ConvexShape/MarginShape.lean`, `ConvexShape/JoinMargin.lean`,
+    `Surround/StruweStretch.lean` and `ShapeFoliation/Density.lean`:
+    - `struweOverR` and its API: smooth on `Ioi 0`, `1 < struweOverR v`,
+      `struweShape 1 1 0 (struweOverR v) = v`, the limit `1` at `0` from
+      the right (so `σ̂` is continuous), its first and second
+      derivatives, and the bounds
+      `2 * √(log x) ≤ struweShape 1 1 0 x ≤ 2 * x * √(log x)` for
+      `1 ≤ x` and `struweOverR v ≤ exp (v ^ 2 / 4)`, about 250 lines,
+      blocked by nothing open.
+    - `exists_axisTurnProfile` (the profile `Q` with the properties
+      above) and its margin `1 / 5` over `R` for `7 ≤ c`, about 200
+      lines, blocked by the building issue of
+      `isShapeLevelMarginAt_shapeGraphOverR_iff`.
+    - The margin `1 / 10` of `shapeGraphOverR fun y ↦ struweOverR (y - c)`
+      at `((c + v) ^ 2, struweOverR v ^ 2)` for `7 ≤ c`, `0 < v` and
+      `struweOverR v ≤ exp (9 / c ^ 2)`, about 100 lines, blocked by the
+      first, by the second building issue of #12411
+      (`isShapeLevelMarginAt_struweShape_of_le_exp`) and by the building
+      issue of `isShapeLevelMarginAt_iff_of_curve`.
+    - `axisLeaf`: its smoothness, its values (`Q` near `Iic 0`,
+      `struweOverR` near `1 / 9`), the bounds on `F` and `F'` above, and
+      the margin `1 / 10` at every `y > 0` for `c ∈ Icc 7 8`, about 350
+      lines, blocked by the second, the third, and the building issue of
+      `isShapeLevelMarginAt_shapeGraphOverR_smoothedMin_of_imp`.
+    - The family `ρ u R = λ u * axisLeaf (R / λ u - c̃ u)`: the relative
+      speed in `Icc (α / 12) α`, `t * Hₜ` in
+      `Icc (1 / (2 * α)) (6 / α)`, the margin of every leaf, and the
+      hypotheses of `exists_contDiff_shapeLevel_overR_overS` with the `T`
+      and `σ₀` above, about 350 lines, blocked by the fourth and by the
+      building issues of `hasDerivAt_mul_apply_div` and of
+      `IsShapeLevelMarginAt.isConvexShapeOverRAt`.
+
 - **The model handle on the manifold (issues 14d9–14d15).** Issue 14d
   places the model of `Surround/ModelHandle/` along the disc through
   one map `Φ` from a neighbourhood of the core of `V` into `M`, and reads

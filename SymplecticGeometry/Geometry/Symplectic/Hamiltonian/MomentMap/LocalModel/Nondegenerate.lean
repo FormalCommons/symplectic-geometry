@@ -98,8 +98,8 @@ theorem nondegenerate_bilinFormAt_balancedProductInducedForm_mk_zero (g : G) :
     rw [mvfderiv_eq_fderiv_apply]
     refine (fderiv_clm_apply_const_apply hc ζ u).symm.trans ?_
     obtain ⟨a, b⟩ := u
-    simp only [covectorCLM_apply, covector_def]
-    refine (fderiv_localModelCovector_apply D.σ D.ρ D.τ D.ι𝔪 D.ι𝔥 ζ 0 a 0 b).trans ?_
+    simp only [covectorCLM_apply]
+    refine (D.fderiv_covector_apply ζ 0 a 0 b).trans ?_
     rw [map_zero, LinearMap.zero_apply, map_zero, add_zero, ι𝔪_apply]
     -- `LinearEquiv.prodCongr_apply` does not rewrite here, since `e` is read on the tangent space,
     -- whose module structure is that of `A × V` only up to unfolding.

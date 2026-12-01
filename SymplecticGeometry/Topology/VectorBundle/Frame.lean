@@ -39,8 +39,8 @@ read in `e`, continuous on the preimage of the base set
 (`Bundle.Trivialization.continuousOn_continuousLinearMapAt_comp`). It is the case of Tau Ceti's
 `TauCeti.continuousOn_continuousLinearMapAt_comp_symmL` whose source is the trivial bundle with
 fibre `G`. Composing the inverse of a frame with such a family gives a continuous family of
-maps `G → F` (`SymplecticGeometry.Bundle.continuous_frame_symm_comp`); the proof follows that
-of Tau Ceti's `TauCeti.continuous_trans_symm_of_continuous_frame_aux`.
+maps `G → F` (`SymplecticGeometry.Bundle.continuous_frame_symm_comp`), since by Tau Ceti's
+`TauCeti.continuous_symm_apply_of_continuous_frame` it is continuous at each vector of `G`.
 
 ## References
 
@@ -219,17 +219,8 @@ theorem continuous_frame_symm_comp {G : Type*} [NormedAddCommGroup G] [NormedSpa
     (hφ : Continuous fun q : B × F ↦ TotalSpace.mk' F (f q.1) (φ q.1 q.2))
     {L : ∀ y, G →L[R] E (f y)}
     (hL : Continuous fun q : B × G ↦ TotalSpace.mk' F (f q.1) (L q.1 q.2)) :
-    Continuous fun y ↦ ((φ y).symm : E (f y) →L[R] F).comp (L y) := by
-  refine continuous_iff_continuousAt.2 fun y₀ ↦ ?_
-  let e := trivializationAt F E (f y₀)
-  have hU : f ⁻¹' e.baseSet ∈ nhds y₀ :=
-    (TauCeti.continuous_of_continuous_frame hφ).continuousAt.preimage_mem_nhds
-      (e.open_baseSet.mem_nhds (FiberBundle.mem_baseSet_trivializationAt' (f y₀)))
-  refine ((Bundle.Trivialization.continuousOn_frameTransition_symm hφ e).clm_comp
-    (e.continuousOn_continuousLinearMapAt_comp hL)).continuousAt hU |>.congr_of_eventuallyEq ?_
-  filter_upwards [hU] with y (hy : f y ∈ e.baseSet)
-  ext v
-  simp [Bundle.Trivialization.frameTransition_of_mem hy, e.coe_linearMapAt_of_mem hy,
-    e.symm_apply_apply_mk hy]
+    Continuous fun y ↦ ((φ y).symm : E (f y) →L[R] F).comp (L y) :=
+  continuous_clm_apply.2 fun v ↦
+    TauCeti.continuous_symm_apply_of_continuous_frame hφ (hL.comp (Continuous.prodMk_left v))
 
 end SymplecticGeometry.Bundle

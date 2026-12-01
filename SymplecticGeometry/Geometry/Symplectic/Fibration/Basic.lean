@@ -52,7 +52,8 @@ to the product orientation `oB × oF`.
 * `Bundle.Trivialization.bilinFormAt_mpullback_fiberInclusionMap_apply`: at a point `x` of the
   source of a differentiable trivialization `e`, the pull-back of a two-form `τ` to the fibre
   over `(e x).1`, at `(e x).2`, is `τ_x` on the vectors `D⁻¹ (0, w)`, where `D` is the
-  derivative of `e` at `x`.
+  derivative of `e` at `x`; `Bundle.Trivialization.bilinFormAt_mpullback_fiberInclusionMap_apply'`
+  is the same identity at a point `v` of the model fibre and the point `e⁻¹ (b, v)` of `M`.
 * `TauCeti.MapFiber.Atlas.RestrictsTo.isVerticallyNondegenerate`: along a smooth atlas, a form
   that restricts to a nondegenerate form is vertically nondegenerate.
 * `TauCeti.SmoothTwoForm.IsVerticallyNondegenerate.isNondegenerate_mpullback_fiberInclusionMap`:
@@ -148,6 +149,28 @@ theorem nondegenerate_restrict_ker_mfderiv_iff_separatingLeft [IsManifold IF ∞
   ext u w
   simp [i]
 
+/-- **Fibre pull-backs through the derivative of a trivialization, at a fibre point.** Let `e` be
+a trivialization of `proj` that is differentiable with differentiable inverse, `b` a point of its
+base set, `v` a point of the model fibre and `D` the derivative of `e` at the point
+`e.fiberInclusionMap hb v`. The pull-back of a two-form `τ` on `M` along the fibre inclusion of
+`e` over `b`, evaluated at `v` on `w` and `w'`, is `τ (D⁻¹ (0, w), D⁻¹ (0, w'))` at
+`e.fiberInclusionMap hb v`. -/
+theorem bilinFormAt_mpullback_fiberInclusionMap_apply' [IsManifold IF ∞ F] [IsManifold IM ∞ M]
+    {e : Trivialization F proj} (he : e.toOpenPartialHomeomorph.MDifferentiable IM (IB.prod IF))
+    {b : B} (hb : b ∈ e.baseSet) (hι : ContMDiff IF IM ∞ (e.fiberInclusionMap hb))
+    (τ : TauCeti.SmoothTwoForm IM M) (v : F) (w w' : TangentSpace IF v) :
+    (TauCeti.SmoothForm.mpullback (e.fiberInclusionMap hb) hι τ).bilinFormAt v w w' =
+      τ.bilinFormAt (e.fiberInclusionMap hb v)
+        ((he.mfderiv (e.fiberInclusionMap_mem_source hb v)).symm (0, w))
+        ((he.mfderiv (e.fiberInclusionMap_mem_source hb v)).symm (0, w')) := by
+  have hs : MDifferentiableAt (IB.prod IF) IM e.toOpenPartialHomeomorph.symm (b, v) :=
+    he.mdifferentiableAt_symm (e.mem_target.2 hb)
+  have hey : e.toOpenPartialHomeomorph (e.fiberInclusionMap hb v) = (b, v) :=
+    e.apply_fiberInclusionMap hb v
+  rw [TauCeti.SmoothForm.bilinFormAt_mpullback, LinearMap.BilinForm.comp_apply,
+    ContinuousLinearMap.coe_coe, e.mfderiv_fiberInclusionMap_apply hb v hs,
+    e.mfderiv_fiberInclusionMap_apply hb v hs, he.coe_mfderiv_symm, hey]
+
 /-- **Fibre pull-backs through the derivative of a trivialization.** Let `e` be a trivialization
 of `proj` that is differentiable with differentiable inverse, `x` a point of its source and `D`
 the derivative of `e` at `x`. The pull-back of a two-form `τ` on `M` along the fibre inclusion of
@@ -159,18 +182,17 @@ theorem bilinFormAt_mpullback_fiberInclusionMap_apply [IsManifold IF ∞ F] [IsM
     (w w' : TangentSpace IF (e x).2) :
     (TauCeti.SmoothForm.mpullback (e.fiberInclusionMap hb) hι τ).bilinFormAt (e x).2 w w' =
       τ.bilinFormAt x ((he.mfderiv hx).symm (0, w)) ((he.mfderiv hx).symm (0, w')) := by
-  have hs : MDifferentiableAt (IB.prod IF) IM e.toOpenPartialHomeomorph.symm ((e x).1, (e x).2) :=
-    he.mdifferentiableAt_symm (e.map_source hx)
-  have hxx : e.toOpenPartialHomeomorph.symm (e x) = x := by
-    rw [← coe_coe]
+  rw [e.bilinFormAt_mpullback_fiberInclusionMap_apply' he hb hι τ]
+  -- The fibre point `e.fiberInclusionMap hb (e x).2` is `x`, but the derivatives of `e` at the two
+  -- points have different types, so the equation is used after generalizing the proof that it
+  -- lies in the source.
+  have hxx : e.fiberInclusionMap hb (e x).2 = x := by
+    rw [fiberInclusionMap_apply, Prod.mk.eta, ← coe_coe]
     exact e.toOpenPartialHomeomorph.left_inv hx
-  rw [TauCeti.SmoothForm.bilinFormAt_mpullback, LinearMap.BilinForm.comp_apply,
-    ContinuousLinearMap.coe_coe, e.mfderiv_fiberInclusionMap_apply hb _ hs,
-    e.mfderiv_fiberInclusionMap_apply hb _ hs, he.coe_mfderiv_symm, e.fiberInclusionMap_apply,
-    Prod.mk.eta, hxx]
-  -- The two sides differ only in how the vectors `(0, w)` are typed: as tangent vectors at
-  -- `((e x).1, (e x).2)` on the left and at `e x` on the right.
-  congr 1
+  generalize e.fiberInclusionMap_mem_source hb (e x).2 = hy
+  revert hy
+  rw [hxx]
+  exact fun _ ↦ rfl
 
 end Bundle.Trivialization
 

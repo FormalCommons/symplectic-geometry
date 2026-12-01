@@ -13,7 +13,6 @@ public import SymplecticGeometry.Geometry.Manifold.Boundary.Collar.Local
 public import TauCeti.Geometry.Manifold.Boundary.Interior
 import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.Basic
 import SymplecticGeometry.Geometry.Manifold.Boundary.Collar.Interior
-import SymplecticGeometry.Geometry.Manifold.Boundary.Interior
 import SymplecticGeometry.Geometry.Manifold.Boundary.Charts
 import TauCeti.Geometry.Manifold.LocalDiffeomorph.OpenSubset
 
@@ -610,7 +609,7 @@ private def interiorEnd (p : (𝓡∂ (n + 1)).interior W) : c.WithEnd := WithEn
 
 private theorem isLocalDiffeomorph_interiorEnd :
     IsLocalDiffeomorph (𝓡 (n + 1)) (𝓡 (n + 1)) ∞ (interiorEnd c) := fun p ↦
-  ((𝓡∂ (n + 1)).isLocalDiffeomorph_subtypeVal_interior' p).comp
+  ((𝓡∂ (n + 1)).isLocalDiffeomorph_subtypeVal_interior p).comp
     (hg := WithEnd.isLocalDiffeomorphAt_inclusion c p.property)
 
 /-- The coordinates `(s, x)` of a point of the band, as a point of `ℝ × ∂W`. -/

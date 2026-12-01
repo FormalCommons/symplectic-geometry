@@ -102,8 +102,7 @@ theorem eval₂_form_one_zero_of_tangentSpaceProdEquiv_eq
     (hu₂ : tangentSpaceProdEquiv ((1 : G), ((0 : A), (0 : V))) u₂ = (ξ₂, (a₂, b₂))) :
     D.form.eval₂ ((1 : G), ((0 : A), (0 : V))) u₁ u₂ =
       D.τ ⁅ξ₁, ξ₂⁆ - D.ι𝔪 a₁ ξ₂ + D.ι𝔪 a₂ ξ₁ + D.σ b₁ b₂ := by
-  rw [form_def, eval₂_localModelForm_one_of_tangentSpaceProdEquiv_eq _ _ _ _ _ hu₁ hu₂,
-    ← covector_def, covector_apply]
+  rw [D.eval₂_form_one_of_tangentSpaceProdEquiv_eq hu₁ hu₂, covector_apply]
   simp [momentMap_def]
 
 /-- The form of the local model at `(1, 0, 0)` does not see the `𝔥` component of its first

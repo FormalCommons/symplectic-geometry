@@ -145,14 +145,6 @@ private theorem isOrientationPreservingAt_add_smul_mpullback [FiniteDimensional 
     hA.mdifferentiable_trivAt (n := ∞) (by simp) b
   have hpy : proj ((A.trivAt b).fiberInclusionMap hb' v) = b' :=
     (A.trivAt b).proj_fiberInclusionMap hb' v
-  -- The inverse of the derivative of the chart sends `(0, w)` to the derivative of the fibre
-  -- inclusion applied to `w`.
-  have hsymm (w : TangentSpace IF v) : (hd.mfderiv hx).symm (0, w) =
-      mfderiv IF IM ((A.trivAt b).fiberInclusionMap hb') v w := by
-    have hey : (A.trivAt b).toOpenPartialHomeomorph ((A.trivAt b).fiberInclusionMap hb' v) =
-        (b', v) := (A.trivAt b).apply_fiberInclusionMap hb' v
-    rw [(A.trivAt b).mfderiv_fiberInclusionMap_apply hb' v
-      (hd.mdifferentiableAt_symm ((A.trivAt b).mem_target.2 hb')), hd.coe_mfderiv_symm hx, hey]
   rw [TauCeti.Manifold.Orientation.isOrientationPreservingAt_iff]
   refine ⟨hd.mfderiv hx, ContinuousLinearMap.ext fun u ↦ congrFun (hd.coe_mfderiv hx) u, ?_⟩
   rw [TauCeti.SmoothTwoForm.IsNondegenerate.orientationAt_orientation,
@@ -166,12 +158,8 @@ private theorem isOrientationPreservingAt_add_smul_mpullback [FiniteDimensional 
     (τ := τ.bilinFormAt ((A.trivAt b).fiberInclusionMap hb' v))
     _ _ (hd.mfderiv hx).toLinearEquiv (fun u ↦ ?_) (fun w w' ↦ ?_) (fun c hc ↦ ?_) hK _ ?_ hm _ hM
   · exact ((A.trivAt b).mfderiv_proj_apply hx (hd.mdifferentiableAt hx) u).symm
-  · refine (congrArg₂ (fun a c ↦ τ.bilinFormAt _ a c) (hsymm w) (hsymm w')).trans ?_
-    beta_reduce
-    rw [TauCeti.SmoothTwoForm.IsNondegenerate.toBilinForm_symplecticFormAt,
-      SmoothForm.bilinFormAt_apply]
-    exact ((SmoothForm.bilinFormAt_apply _ v w w').trans
-      (SmoothForm.eval₂_mpullback _ _ τ v w w')).symm
+  · rw [TauCeti.SmoothTwoForm.IsNondegenerate.toBilinForm_symplecticFormAt]
+    exact ((A.trivAt b).bilinFormAt_mpullback_fiberInclusionMap_apply' hd hb' _ τ v w w').symm
   · rw [TauCeti.SmoothTwoForm.IsNondegenerate.toBilinForm_symplecticFormAt]
     have h := hK₀ c hc ((A.trivAt b).fiberInclusionMap hb' v)
     rw [hpy] at h
