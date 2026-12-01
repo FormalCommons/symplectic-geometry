@@ -211,8 +211,9 @@ part of `∇ s_k` is smaller than its complex-linear part at each zero, for the 
 connected, with a `(j + 1)`-connected inclusion into `M`, where `j + 1 = dim M / 2 - 1`.
 
 The smoothness and the domination are the hypotheses of
-`exists_symplecticSubmanifoldEmbedding_zeroSet_of_norm_dbar_lt`, which makes `Z_k` a closed
-symplectic submanifold Poincaré dual to the Euler class of `PowerBundle P k`. -/
+`exists_symplecticSubmanifoldEmbedding_zeroSet_of_norm_dbar_lt`, which, for a model `E'` of
+dimension `2 (j + 1)`, makes `Z_k` the image of a closed symplectic submanifold Poincaré
+dual to the Euler class of `PowerBundle P k`. -/
 theorem IsUniformlyTransverse.eventually_zeroSet
     (hg : ∀ (y : M) (v w : TangentSpace I y), inner ℝ v w = σ.eval₂ y v (J y w))
     (hc : σ.Compatible J) (hα : IsCircleConnectionForm α)
