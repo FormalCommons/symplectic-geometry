@@ -540,13 +540,12 @@ The bridge is one issue.
 - Part 3, `exists_isOrientedCompatible_of_abs_lt` for
   `0 < surfaceGenus S` (Decision 9), on the pull-back of `flatSphereBundle`,
   transported to `ruledSurface S` along the isomorphism of `Flat/Transverse.lean`.
-  That isomorphism can be taken to preserve the fibre orientations: if it does not, compose it with complex
-  conjugation on the fibres of the flat model, which commutes with the
-  half-turns. The classes are compared through $\int_F a$ and
-  $\int a\wedge a$, which the isomorphism preserves. They determine
-  $\mu_\pm$: $\mu_+-\mu_-=\int_F a>0$ and
-  $\mu_++\mu_-=\int a\wedge a/\int_F a$. So no section of the flat model
-  has to be integrated over.
+  Its fibre maps all preserve or all reverse the fibre orientation, and the
+  sign of $\tau$ in $\kappa\,\pi^*\omega_S+\tau\,\Theta_\rho$ is chosen to
+  match. The push-forward $\Theta'$ of $\Theta_\rho$ has $\Theta'\wedge\Theta'=0$,
+  so its coefficients satisfy $a_+^2=a_-^2$, and part 1 for one compatible
+  form gives $a_-=-a_+\neq0$; this fixes $\kappa$ and $\tau$. So nothing on
+  the flat model has to be integrated over.
 - The milestone, `ruledCoefficients_abs_lt_and_exists_isOrientedCompatible`:
   the three parts together. Its docstring ends with "Milestone: *Symplectic classes on the
   nontrivial 2-sphere bundle over a surface*."
@@ -634,7 +633,7 @@ milestones are proved in issues 7 and 13.
   Theorem 6.2.5, Exercises 6.2.6, 6.2.8 and 6.2.9.
 * [S. Smale, *Diffeomorphisms of the 2-sphere*][Smale1959].
 * [R. Bott, L. W. Tu, *Differential Forms in Algebraic
-  Topology*][BottTu1982], §14 (Leray–Hirsch).
+  Topology*][BottTu1982], §5, Theorem 5.11 (Leray–Hirsch).
 * A. Hatcher, *Algebraic Topology*, Cambridge University Press, 2002,
   Theorem 4D.1 (Leray–Hirsch).
 * J. Milnor, *Morse Theory*, Annals of Mathematics Studies 51, Princeton

@@ -12,7 +12,7 @@ import SymplecticGeometry.Geometry.Manifold.ContMDiff.Dual
 import TauCeti.Geometry.Manifold.Algebra.SMul
 import TauCeti.Geometry.Manifold.ContMDiff.FiniteDimension
 import SymplecticGeometry.Geometry.Lie.Adjoint.Splitting
-import SymplecticGeometry.Geometry.Lie.FundamentalVectorField
+import TauCeti.Geometry.Lie.FundamentalVectorField.Linear
 
 /-!
 # The action of `K` on the splitting and on the fibre `𝔪* × V` of the local model
@@ -41,8 +41,8 @@ The invariance of the sums is that of a sup of subrepresentations (Mathlib's lat
 `Subrepresentation`). The equivariance of the extensions by zero is the case of the splitting of
 `TauCeti.Lie.dualMap_projectionOnto_dual`, which follows the route described in the module
 docstring of Tau Ceti's `TauCeti/Geometry/Lie/Adjoint/Splitting.lean`. The equivariance of `ρ`
-is that of the orbit derivatives of the linear representation `rep` of `K` on `V`, the
-library's `TauCeti.mfderiv_linearEquiv_apply_adjointContinuousLinearMap`, read through
+is Tau Ceti's `TauCeti.smul_fundamentalLinearMap`, the `Ad`-equivariance of the infinitesimal
+action of a linear action, for the action of `K` on `V` through `rep`, read through
 `D.mfderiv_rep_apply` and the naturality `MonoidHom.groupLieAlgebraMap_adjointContinuousLinearMap`
 of the adjoint action for the inclusion `K → G`. That of `μ_V` follows from it, since each
 `rep k` preserves `σ`.
@@ -300,8 +300,17 @@ theorem ρ_adjoint𝔥_apply (k : K) (ξ : D.𝔥) (v : V) :
       simp only [coe_adjoint𝔥_apply, adjointRepresentation_apply,
         MonoidHom.groupLieAlgebraMap_adjointContinuousLinearMap, Subgroup.coe_subtype]
   rw [hAd, ← mfderiv_rep_apply, ← mfderiv_rep_apply]
-  exact mfderiv_linearEquiv_apply_adjointContinuousLinearMap D.rep
-    (D.contMDiff_rep.of_le (by simp)) k ζ v
+  -- Tau Ceti's equivariance of the infinitesimal action, for the action of `K` on `V` by `rep`.
+  let : DistribMulAction K V := DistribMulAction.compHom V D.rep
+  have : SMulCommClass K ℝ V := ⟨fun k c v ↦ (D.rep k).map_smul c v⟩
+  have : ContMDiffSMul 𝓘(ℝ, F) 𝓘(ℝ, V) 1 K V := ⟨D.contMDiff_rep.of_le (by simp)⟩
+  have h := smul_fundamentalLinearMap (I := 𝓘(ℝ, F)) (V := V) k ζ (D.rep k⁻¹ v)
+  simp only [fundamentalLinearMap_apply, mvfderiv_apply_eq_mfderiv_apply,
+    MulAction.compHom_smul_def, LinearEquiv.smul_def] at h
+  have hv : D.rep k (D.rep k⁻¹ v) = v := by simp
+  rw [hv] at h
+  rw [← h]
+  exact (MulAction.compHom_smul_def _ _ _).trans (LinearEquiv.smul_def _ _)
 
 /-- The infinitesimal map `ρ : 𝔥 → sp(V, σ)` is equivariant: `ρ (Ad_k ξ)` is the conjugate
 `rep k ∘ ρ ξ ∘ rep k⁻¹` of `ρ ξ`. -/
