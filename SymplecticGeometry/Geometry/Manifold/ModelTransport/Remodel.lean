@@ -194,23 +194,14 @@ variable {Ψ M} in
 theorem remodelChart_mem_maximalAtlas_restrictScalars {c : OpenPartialHomeomorph M F}
     (hc : c ∈ IsManifold.maximalAtlas 𝓘(𝕜', F) n M) :
     remodelChart Ψ c ∈ IsManifold.maximalAtlas 𝓘(𝕜', F') n (Remodel Ψ M) := by
-  -- As in `remodelChart_mem_maximalAtlas`, on `M` itself with the charts of `Remodel Ψ M`.
-  rw [remodelChart_def]
-  let := Ψ.toHomeomorph.chartedSpaceComp M
-  suffices c.trans Ψ.toHomeomorph.toOpenPartialHomeomorph ∈
-      (contDiffGroupoid n 𝓘(𝕜', F')).maximalAtlas M from this
-  rw [IsManifold.maximalAtlas, mem_maximalAtlas_iff] at hc
-  rw [mem_maximalAtlas_iff, Ψ.toHomeomorph.atlas_chartedSpaceComp M,
-    ← Diffeomorph.restrictScalars'_toHomeomorph 𝕜' Ψ]
-  rintro _ ⟨d, hd, rfl⟩
-  obtain ⟨h₁, h₂⟩ := hc d hd
-  constructor
-  · rw [OpenPartialHomeomorph.trans_symm_eq_symm_trans_symm, OpenPartialHomeomorph.trans_assoc,
-      ← OpenPartialHomeomorph.trans_assoc c.symm]
-    exact (Ψ.restrictScalars' 𝕜').symm_trans_trans_mem_contDiffGroupoid h₁
-  · rw [OpenPartialHomeomorph.trans_symm_eq_symm_trans_symm, OpenPartialHomeomorph.trans_assoc,
-      ← OpenPartialHomeomorph.trans_assoc d.symm]
-    exact (Ψ.restrictScalars' 𝕜').symm_trans_trans_mem_contDiffGroupoid h₂
+  -- Both sides are about `M` itself, with the charts of `M` followed by `Ψ`, which restricting
+  -- the scalars of `Ψ` does not change.
+  have h : c.trans (Ψ.restrictScalars' 𝕜').toHomeomorph.toOpenPartialHomeomorph ∈
+      @StructureGroupoid.maximalAtlas F' M _ _
+        ((Ψ.restrictScalars' 𝕜').toHomeomorph.chartedSpaceComp M) (contDiffGroupoid n 𝓘(𝕜', F')) :=
+    remodelChart_mem_maximalAtlas (Φ := Ψ.restrictScalars' 𝕜') hc
+  rw [Diffeomorph.restrictScalars'_toHomeomorph] at h
+  exact h
 
 end RestrictScalars
 
