@@ -45,7 +45,7 @@ is the map whose transversality to zero Giroux's Lemmas 14 and 15 study.
   of the section is `C^(n + 1)`.
 * `SymplecticGeometry.RescaledUnitaryCharts.exists_jetNormAt_delReading_le`: there is a constant
   `C`, independent of `k ≥ k₀`, of the centre and of the section, such that on the ball of radius
-  `ρ₀ * √k` the `r`-jet norm of `D.delReading k x s` at `z` is at most `C * (1 + ‖z‖) ^ 2` times
+  `ρ₀ * √k` the `r`-jet norm of `D.delReading k x s` at `z` is at most `C * (1 + ‖z‖)` times
   the `(r + 1)`-jet norm of the reading of `s` at `z`. The proof writes the reading as the
   connection reading minus the `∂̄` reading, and bounds the two terms by
   `SymplecticGeometry.exists_jetNormAt_modelConnection_le` and
@@ -232,20 +232,19 @@ theorem contDiffAt_delReading [I.Boundaryless] {n : ℕ∞} {k : ℕ} {x : M}
 /-- **Jets of the reading of `∂ s`.** On a boundaryless manifold, for every order `r` there is a
 constant `C ≥ 0`, independent of `k ≥ k₀`, of the centre `x` and of the section `s`, such that at
 every point `z` of the ball of radius `ρ₀ * √k` where the reading of `s` is `C^(r + 1)`, the
-`r`-jet norm at `z` of the reading of `∂ s` is at most `C * (1 + ‖z‖) ^ 2` times the
+`r`-jet norm at `z` of the reading of `∂ s` is at most `C * (1 + ‖z‖)` times the
 `(r + 1)`-jet norm at `z` of the reading of `s`. -/
 theorem exists_jetNormAt_delReading_le [I.Boundaryless] (r : ℕ) :
     ∃ C : ℝ, 0 ≤ C ∧ ∀ {k : ℕ}, k₀ ≤ k → ∀ (x : M) (s : Π y, PowerBundle P k y)
       {z : StdSpace ι}, z ∈ ball 0 (ρ₀ * √k) → ContDiffAt ℝ (r + 1 : ℕ) (D.reading k x s) z →
       jetNormAt ℝ r (D.delReading k x s) z ≤
-        C * (1 + ‖z‖) ^ 2 * jetNormAt ℝ (r + 1) (D.reading k x s) z := by
+        C * (1 + ‖z‖) * jetNormAt ℝ (r + 1) (D.reading k x s) z := by
   obtain ⟨A, hA0, hA⟩ := exists_jetNormAt_modelConnection_le (ι := ι) r
   obtain ⟨B, hB0, hB⟩ := D.exists_jetNormAt_dbarReading_le_jetNormAt r
   set T := stdFrameCoords ι ℂ
   refine ⟨‖T‖ * (A + B), by positivity, fun {k} hk x s z hz hs ↦ ?_⟩
   set f := D.reading k x s
   set J1 := jetNormAt ℝ (r + 1) f z
-  have hJ1 : 0 ≤ J1 := jetNormAt_nonneg _ _ _
   have hs' : ContDiffAt ℝ ((r : ℕ∞) + 1) f z := by exact_mod_cast hs
   have heq : D.delReading k x s = T ∘ (D.connectionReading k x s - D.dbarReading k x s) := by
     funext w
@@ -254,7 +253,6 @@ theorem exists_jetNormAt_delReading_le [I.Boundaryless] (r : ℕ) :
   have hc : ContDiffAt ℝ r (D.connectionReading k x s) z := D.contDiffAt_connectionReading hs'
   have hd : ContDiffAt ℝ r (D.dbarReading k x s) z :=
     D.contDiffAt_dbarReading (D.ball_subset_target hk x hz) hs'
-  have h1 : 1 + ‖z‖ ≤ (1 + ‖z‖) ^ 2 := by nlinarith [norm_nonneg z]
   have hjcd : jetNormAt ℝ r (D.connectionReading k x s - D.dbarReading k x s) z ≤
       A * (1 + ‖z‖) * J1 + B * (1 + ‖z‖) * J1 := by
     refine (jetNormAt_sub_le hc hd).trans ?_
@@ -266,8 +264,7 @@ theorem exists_jetNormAt_delReading_le [I.Boundaryless] (r : ℕ) :
       ≤ ‖T‖ * ((A + B) * (1 + ‖z‖) * J1) :=
         (jetNormAt_comp_left_le T (hc.sub hd)).trans
           (mul_le_mul_of_nonneg_left (hjcd.trans_eq (by ring)) (norm_nonneg T))
-    _ ≤ ‖T‖ * ((A + B) * (1 + ‖z‖) ^ 2 * J1) := by gcongr
-    _ = ‖T‖ * (A + B) * (1 + ‖z‖) ^ 2 * J1 := by ring
+    _ = ‖T‖ * (A + B) * (1 + ‖z‖) * J1 := by ring
 
 /-! ### Zeros and the value at the centre -/
 
@@ -535,7 +532,7 @@ theorem exists_abs_delTransversalityQuantity_add_sub_le_jetNorm [I.Boundaryless]
     (D.contDiffAt_delReading (n := 1) h0 ht).differentiableAt one_ne_zero
   have hJ : jetNormAt ℝ 1 (D.delReading k x t) 0 ≤ C * D.jetNorm k 2 t x := by
     have h := hC hk x t hz (by exact_mod_cast ht)
-    rwa [norm_zero, add_zero, one_pow, mul_one, ← jetNorm_def] at h
+    rwa [norm_zero, add_zero, mul_one, ← jetNorm_def] at h
   rw [delTransversalityQuantity_def, delTransversalityQuantity_def, hadd.eq_of_nhds,
     hadd.fderiv_eq, Pi.add_apply, fderiv_add hus hut]
   exact (ContinuousLinearMap.abs_maxNormInvRightInverseNorm_add_sub_le _ _ _ _).trans
