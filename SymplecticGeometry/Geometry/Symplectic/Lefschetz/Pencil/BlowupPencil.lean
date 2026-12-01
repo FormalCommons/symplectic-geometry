@@ -102,22 +102,21 @@ theorem blowup (hP : IsLefschetzPencil σ J B π)
   -- The exceptional divisor lies in the part of the blowup that comes from the model.
   have hD {x : Blowup hN.blowupChart}
       (hr : x ∉ range (inr (Blowup.gluingHomeomorph hN.blowupChart))) :
-      x ∉ Blowup.exceptionalDivisor hN.blowupChart := fun hx ↦ hr (by
-    obtain ⟨y, -, rfl⟩ := (Blowup.mem_exceptionalDivisor_iff _).1 hx
-    exact mem_range_self y)
+      x ∉ Blowup.exceptionalDivisor hN.blowupChart :=
+    fun hx ↦ hr <| by rw [Blowup.range_inr]; exact Or.inl hx
   refine IsLefschetzPencil.of_isLefschetzChart
     (A := criticalSet 𝓘(ℝ, Fin 2 → ℂ) 𝓘(ℝ, Fin 1 → ℂ) (Blowup.pencilMap hN.blowupChart π g)) hω
     (fun x hx ↦ Blowup.contMDiffAt_pencilMap hP.isLefschetzFibration.contMDiff hπ hx)
     (fun a ha haB ↦ ?_) (Blowup.injOn_pencilMap_criticalSet hπ
       hP.isLefschetzFibration.injOn_criticalPoints)
-    (fun x _ hx ↦ not_not.1 (mt mem_criticalSet_iff.2 hx)) (fun x hxB hx ↦ ?_)
+    (fun x _ hx ↦ notMem_criticalSet_iff.1 hx) (fun x hxB hx ↦ ?_)
     (fun b hb ↦ hP.exists_chart_blowup hN.blowupChart_isHolomorphic g hb)
   · have haD := Blowup.notMem_exceptionalDivisor_of_mem_criticalSet_pencilMap hπ ha
     obtain ⟨φ, i, hφ, -⟩ := Blowup.exists_isLefschetzChart_pencilMap J
       hN.blowupChart_isHolomorphic hP.isLefschetzFibration haD
       ((Blowup.blowdown_mem_complOpens_iff haD).2 haB) ha
     exact ⟨φ, i, hφ⟩
-  · have hreg := not_not.1 (mt mem_criticalSet_iff.2 hx)
+  · have hreg := notMem_criticalSet_iff.1 hx
     by_cases hr : x ∈ range (inr (Blowup.gluingHomeomorph hN.blowupChart))
     · exact hω.nondegenerate_restrict_ker_mfderiv
         (Blowup.isPseudoholomorphicAt_pencilMap J hN.blowupChart_isHolomorphic hπ hr)
