@@ -68,6 +68,7 @@ variable (hg : ∀ (y : M) (v w : TangentSpace I y), inner ℝ v w = σ.eval₂ 
 
 include hg hJ hα hρ₀ hη hη' hs₀ hs₁ ht₁ ht
 
+omit [∀ x, Nonempty (P x)] in
 /-- **`∂` of the pencil quotient dominates away from the critical set.** Let `M` be closed and
 Hausdorff, with the metric `g(v, w) = σ(v, J w)` of a compatible pair, `α` a connection form and
 `ρ₀ > 0`. Let the pair `s` of asymptotically holomorphic sequences be uniformly transverse with
@@ -107,6 +108,7 @@ theorem IsUniformlyTransverseQuotientDel.eventually_norm_dbarFunction_lt_norm_de
     rw [← pencilCriticalSet_swap]
     exact mem_pencilCriticalSet_iff.2 (Or.inl ⟨ha₀, ha₁, ha⟩)
 
+omit [∀ x, Nonempty (P x)] in
 /-- **`∂` of the pencil quotient of the swapped pair dominates away from the critical set.**
 Under the hypotheses of
 `IsUniformlyTransverseQuotientDel.eventually_norm_dbarFunction_lt_norm_delFunction`, for every

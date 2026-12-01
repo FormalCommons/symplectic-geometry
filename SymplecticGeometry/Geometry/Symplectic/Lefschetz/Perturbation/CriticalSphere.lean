@@ -80,6 +80,7 @@ variable (hg : ∀ (y : M) (v w : TangentSpace I y), inner ℝ v w = σ.eval₂ 
 
 include hg hJ hα hρ₀ hη hη' hs₀ hs₁ ht₁ ht
 
+omit [∀ x, Nonempty (P x)] in
 /-- **`∂̄ < ∂` on the boundary sphere of the critical ball after the correction.** Let `M` be
 closed, Hausdorff and preconnected, with the metric `g(v, w) = σ(v, J w)` of a compatible pair,
 `α` a connection form and `ρ₀ > 0`. Let the pair `s = (s⁰, s¹)` of asymptotically holomorphic
@@ -176,6 +177,7 @@ theorem norm_dbarFunction_lt_norm_delFunction_of_mem_criticalSphere :
   rw [hu0 _ (D.chart_symm_notMem_image_ball_of_le_norm hk y hrz hzk), sub_zero] at h2
   simpa only [Prod.swap_prod_mk] using hbd.2 h2
 
+omit [∀ x, Nonempty (P x)] in
 /-- **`∂̄ < ∂` on the boundary sphere of the critical ball after the correction, where the second
 component dominates.** With the hypotheses of
 `RescaledUnitaryCharts.norm_dbarFunction_lt_norm_delFunction_of_mem_criticalSphere`, there is
