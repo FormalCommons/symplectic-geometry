@@ -49,6 +49,10 @@ to the product orientation `oB × oF`.
 * `Bundle.Trivialization.nondegenerate_restrict_ker_mfderiv_iff_separatingLeft`: at a point of a
   fibre of a differentiable trivialization, a two-form is nondegenerate on the kernel of the
   derivative of `proj` exactly when its pull-back to the fibre is nondegenerate there.
+* `Bundle.Trivialization.bilinFormAt_mpullback_fiberInclusionMap_apply`: at a point `x` of the
+  source of a differentiable trivialization `e`, the pull-back of a two-form `τ` to the fibre
+  over `(e x).1`, at `(e x).2`, is `τ_x` on the vectors `D⁻¹ (0, w)`, where `D` is the
+  derivative of `e` at `x`.
 * `TauCeti.MapFiber.Atlas.RestrictsTo.isVerticallyNondegenerate`: along a smooth atlas, a form
   that restricts to a nondegenerate form is vertically nondegenerate.
 * `TauCeti.SmoothTwoForm.IsVerticallyNondegenerate.isNondegenerate_mpullback_fiberInclusionMap`:
@@ -67,10 +71,10 @@ to the product orientation `oB × oF`.
   surface, a compatible form pulls back on each fibre to a form positive for its orientation,
   and conversely `TauCeti.MapFiber.Atlas.IsOrientedCompatible.of_isPositive_mpullback`.
 * `TauCeti.MapFiber.Atlas.IsOrientedCompatible.of_apply_mfderiv_symm_eq_prod_shear`: over a
-  surface base and fibre, a closed form whose fibre pull-backs are positive is compatible when
-  every chart reads it, through the inverse of its derivative, as the product of two linear
-  symplectic forms on the tangent spaces, with the orientations of `oB` and `oF` there, followed
-  by a shear `(a, w) ↦ (a, w + N a)`.
+  surface base and fibre, a closed form is compatible when every chart reads it, through the
+  inverse of its derivative, as the product of two linear symplectic forms on the tangent
+  spaces, with the orientations of `oB` and `oF` there, followed by a shear
+  `(a, w) ↦ (a, w + N a)`.
 * `TauCeti.MapFiber.Atlas.IsOrientedCompatible.mpullback_diffeomorph_symm`: along a
   diffeomorphism `Φ` over the base whose fibre diffeomorphisms
   (`Bundle.Trivialization.fiberDiffeomorph`), read over each point through the chart of the
@@ -143,6 +147,30 @@ theorem nondegenerate_restrict_ker_mfderiv_iff_separatingLeft [IsManifold IF ∞
   convert Iff.rfl
   ext u w
   simp [i]
+
+/-- **Fibre pull-backs through the derivative of a trivialization.** Let `e` be a trivialization
+of `proj` that is differentiable with differentiable inverse, `x` a point of its source and `D`
+the derivative of `e` at `x`. The pull-back of a two-form `τ` on `M` along the fibre inclusion of
+`e` over `(e x).1`, evaluated at `(e x).2` on `w` and `w'`, is `τ_x (D⁻¹ (0, w), D⁻¹ (0, w'))`. -/
+theorem bilinFormAt_mpullback_fiberInclusionMap_apply [IsManifold IF ∞ F] [IsManifold IM ∞ M]
+    {e : Trivialization F proj} (he : e.toOpenPartialHomeomorph.MDifferentiable IM (IB.prod IF))
+    {x : M} (hx : x ∈ e.source) (hb : (e x).1 ∈ e.baseSet)
+    (hι : ContMDiff IF IM ∞ (e.fiberInclusionMap hb)) (τ : TauCeti.SmoothTwoForm IM M)
+    (w w' : TangentSpace IF (e x).2) :
+    (TauCeti.SmoothForm.mpullback (e.fiberInclusionMap hb) hι τ).bilinFormAt (e x).2 w w' =
+      τ.bilinFormAt x ((he.mfderiv hx).symm (0, w)) ((he.mfderiv hx).symm (0, w')) := by
+  have hs : MDifferentiableAt (IB.prod IF) IM e.toOpenPartialHomeomorph.symm ((e x).1, (e x).2) :=
+    he.mdifferentiableAt_symm (e.map_source hx)
+  have hxx : e.toOpenPartialHomeomorph.symm (e x) = x := by
+    rw [← coe_coe]
+    exact e.toOpenPartialHomeomorph.left_inv hx
+  rw [TauCeti.SmoothForm.bilinFormAt_mpullback, LinearMap.BilinForm.comp_apply,
+    ContinuousLinearMap.coe_coe, e.mfderiv_fiberInclusionMap_apply hb _ hs,
+    e.mfderiv_fiberInclusionMap_apply hb _ hs, he.coe_mfderiv_symm, e.fiberInclusionMap_apply,
+    Prod.mk.eta, hxx]
+  -- The two sides differ only in how the vectors `(0, w)` are typed: as tangent vectors at
+  -- `((e x).1, (e x).2)` on the left and at `e x` on the right.
+  congr 1
 
 end Bundle.Trivialization
 
@@ -361,20 +389,74 @@ theorem of_isPositive_mpullback {oF : TauCeti.Manifold.Orientation IF F (Fin 2)}
     (hpos b b' hb').isSymplectic.isNondegenerate.orientation_eq_of_isPositive _ (hpos b b' hb')
   exists_isOrientationPreservingAt := horient
 
+omit [IsManifold IB ∞ B] [FiniteDimensional ℝ EB] [FiniteDimensional ℝ EM] in
+/-- The fibre step of `IsOrientedCompatible.of_apply_mfderiv_symm_eq_prod_shear`: if at each
+point `x` of the source of a chart `e = A.trivAt b`, with derivative `D` there, the form `τ` on
+`D⁻¹ (0, w)` and `D⁻¹ (0, w')` is `σ (w, w')` for a symplectic form `σ` on the tangent space of
+`F` at `(e x).2` with the orientation of `oF` there, then the pull-back of `τ` to each fibre,
+read through a chart, is positive for `oF`. -/
+private theorem isPositive_mpullback_of_apply_mfderiv_symm_eq
+    {oF : TauCeti.Manifold.Orientation IF F (Fin 2)}
+    (hchart : ∀ b x (hx : x ∈ (A.trivAt b).source),
+      ∃ σ : TauCeti.SymplecticForm (TangentSpace IF ((A.trivAt b) x).2),
+        σ.orientation (oF.card_eq.symm.trans (Fintype.card_fin 2)) =
+          oF.orientationAt ((A.trivAt b) x).2 ∧
+        ∀ w w' : TangentSpace IF ((A.trivAt b) x).2,
+          τ.bilinFormAt x
+              (((hA.mdifferentiable_trivAt (by simp) b).mfderiv hx).toLinearEquiv.symm (0, w))
+              (((hA.mdifferentiable_trivAt (by simp) b).mfderiv hx).toLinearEquiv.symm (0, w')) =
+            σ w w')
+    (b b' : B) (hb' : b' ∈ (A.trivAt b).baseSet) :
+    oF.IsPositive (SmoothForm.mpullback ((A.trivAt b).fiberInclusionMap hb')
+      ((A.trivAt b).contMDiff_fiberInclusionMap (hA.contMDiffOn_trivAt_symm b) hb') τ).val := by
+  have hF : Module.finrank ℝ EF = 2 := oF.card_eq.symm.trans (Fintype.card_fin 2)
+  -- At the fibre point of `x`, the pull-back to the fibre over `(e x).1` is the form `σ`.
+  have hfibAt {x : M} (hx : x ∈ (A.trivAt b).source) (hxb : ((A.trivAt b) x).1 = b') :
+      ∃ σ : TauCeti.SymplecticForm (TangentSpace IF ((A.trivAt b) x).2),
+        σ.orientation hF = oF.orientationAt ((A.trivAt b) x).2 ∧
+        (SmoothForm.mpullback ((A.trivAt b).fiberInclusionMap hb')
+          ((A.trivAt b).contMDiff_fiberInclusionMap (hA.contMDiffOn_trivAt_symm b) hb')
+          τ).bilinFormAt ((A.trivAt b) x).2 = σ.toBilinForm := by
+    subst hxb
+    obtain ⟨σ, hσ, hN⟩ := hchart b x hx
+    exact ⟨σ, hσ, LinearMap.ext₂ fun w w' ↦
+      ((A.trivAt b).bilinFormAt_mpullback_fiberInclusionMap_apply
+        (hA.mdifferentiable_trivAt (by simp) b) hx _ _ τ w w').trans (hN w w')⟩
+  -- Every point `u` of the fibre is the fibre point of `x = e⁻¹ (b', u)`.
+  have hfib (u : F) :
+      ∃ σ : TauCeti.SymplecticForm (TangentSpace IF u),
+        σ.orientation hF = oF.orientationAt u ∧
+        (SmoothForm.mpullback ((A.trivAt b).fiberInclusionMap hb')
+          ((A.trivAt b).contMDiff_fiberInclusionMap (hA.contMDiffOn_trivAt_symm b) hb')
+          τ).bilinFormAt u = σ.toBilinForm := by
+    have hu : (b', u) ∈ (A.trivAt b).target := (A.trivAt b).mem_target.2 hb'
+    have he := (A.trivAt b).apply_symm_apply hu
+    have h := hfibAt ((A.trivAt b).map_target hu) (by rw [he])
+    rwa [he] at h
+  -- Hence the fibre pull-back is nondegenerate with symplectic orientation `oF`.
+  have hn : SmoothTwoForm.IsNondegenerate (SmoothForm.mpullback
+      ((A.trivAt b).fiberInclusionMap hb')
+      ((A.trivAt b).contMDiff_fiberInclusionMap (hA.contMDiffOn_trivAt_symm b) hb') τ) :=
+    SmoothTwoForm.isNondegenerate_def.2 fun u ↦ by
+      obtain ⟨σ, -, hσ⟩ := hfib u
+      exact hσ ▸ σ.nondegenerate
+  refine (hn.orientation_eq_iff_isPositive hF).1 (TauCeti.Manifold.Orientation.ext fun u ↦ ?_)
+  obtain ⟨σ, hσo, hσ⟩ := hfib u
+  rw [TauCeti.SmoothTwoForm.IsNondegenerate.orientationAt_orientation, ← hσo,
+    TauCeti.SymplecticForm.toBilinForm_injective
+      ((TauCeti.SmoothTwoForm.IsNondegenerate.toBilinForm_symplecticFormAt hn u).trans hσ)]
+
 /-- **Compatibility from charts that read the form as a sheared product.** Let the base and the
-model fibre be surfaces oriented by `oB` and `oF`, and let `τ` be a closed two-form on `M` whose
-pull-back to each fibre, read through a chart, is positive for `oF`. Suppose that at each point
-`x` of the source of a chart `e = A.trivAt b`, with derivative `D` there, there are a symplectic
-form `β` on the tangent space of `B` at `(e x).1` whose symplectic orientation is that of `oB`
-there, a symplectic form `σ` on the tangent space of `F` at `(e x).2` whose symplectic
-orientation is that of `oF` there, and a linear map `N` from the first tangent space to the
-second, such that `τ_x (D⁻¹ X, D⁻¹ Y) = β (X.1, Y.1) + σ (X.2 + N X.1, Y.2 + N Y.1)` for all `X`
-and `Y`. Then `τ` is compatible with the oriented atlas `A`. -/
+model fibre be surfaces oriented by `oB` and `oF`, and let `τ` be a closed two-form on `M`.
+Suppose that at each point `x` of the source of a chart `e = A.trivAt b`, with derivative `D`
+there, there are a symplectic form `β` on the tangent space of `B` at `(e x).1` whose symplectic
+orientation is that of `oB` there, a symplectic form `σ` on the tangent space of `F` at
+`(e x).2` whose symplectic orientation is that of `oF` there, and a linear map `N` from the first
+tangent space to the second, such that
+`τ_x (D⁻¹ X, D⁻¹ Y) = β (X.1, Y.1) + σ (X.2 + N X.1, Y.2 + N Y.1)` for all `X` and `Y`. Then `τ`
+is compatible with the oriented atlas `A`. -/
 theorem of_apply_mfderiv_symm_eq_prod_shear {oB : TauCeti.Manifold.Orientation IB B (Fin 2)}
     {oF : TauCeti.Manifold.Orientation IF F (Fin 2)} (hτ : τ.IsClosed)
-    (hpos : ∀ b b' (hb' : b' ∈ (A.trivAt b).baseSet),
-      oF.IsPositive (SmoothForm.mpullback ((A.trivAt b).fiberInclusionMap hb')
-        ((A.trivAt b).contMDiff_fiberInclusionMap (hA.contMDiffOn_trivAt_symm b) hb') τ).val)
     (hchart : ∀ b x (hx : x ∈ (A.trivAt b).source),
       ∃ β : TauCeti.SymplecticForm (TangentSpace IB ((A.trivAt b) x).1),
         β.orientation (oB.card_eq.symm.trans (Fintype.card_fin 2)) =
@@ -396,6 +478,10 @@ theorem of_apply_mfderiv_symm_eq_prod_shear {oB : TauCeti.Manifold.Orientation I
     obtain ⟨β, -, σ, -, N, hN⟩ :=
       hchart _ x ((A.trivAt _).mem_source.2 (A.mem_baseSet_trivAt _))
     exact TauCeti.SymplecticForm.nondegenerate_of_apply_symm_eq_prod_shear β σ N _ hN
+  -- On the vectors `D⁻¹ (0, w)` the chart identity has no base and no shear term.
+  have hpos := isPositive_mpullback_of_apply_mfderiv_symm_eq (hA := hA) fun b x hx ↦ by
+    obtain ⟨β, -, σ, hσ, N, hN⟩ := hchart b x hx
+    exact ⟨σ, hσ, fun w w' ↦ (hN (0, w) (0, w')).trans (by simp)⟩
   refine .of_isPositive_mpullback ⟨hτ, hω⟩ hpos fun b x hx ↦ ?_
   have hM : Module.finrank ℝ EM = 2 + 2 := by
     rw [hA.finrank_eq_add (by simp) x, ← oB.card_eq, ← oF.card_eq, Fintype.card_fin]
