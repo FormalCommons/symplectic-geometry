@@ -6427,6 +6427,93 @@ containing `ι '' closedBall 0 1`:
       `√(log σ) ≥ z / (2 * σ)`, so the dilation alone gives
       `u * h_𝓢 ≥ (y * Σ' - Σ) / (2 * Σ) ≥ 1 / (100 * δ)`, as
       `y ≥ ℓ ≥ 1` and `Σ ≤ 4 * δ / 3 + w`.
+    - *The lowering that places the crossing.* This replaces the
+      lowering `φ` of *The schedules* from `t_c` on; the rest of that
+      item is still to be rewritten around it. While `θ = 0` and
+      `ϖ = 0`, `Σ = S - β` with `S = bendLeaf δ ℓ d` and
+      `β = x₁ * (δ₀ - λ_c)`, so choosing the lowering is the same as
+      choosing where the single crossing sits.
+      - *The crossing of `S` with the shifted lead-in.* For
+        `s ∈ Icc 0 (s₀ + δ / 100)`, `L (v u) (· + s)` and `S` cross once,
+        at a point `Y_S s ≥ H - δ / 9`, with `L' > S'` there: for
+        `s ≥ s₀` by *One crossing from `s₀` on* at `β = 0`, as
+        `|Y_S'| ≤ 6 / 5` on the turn moves the crossing by at most
+        `3 * δ / 250` past `z = 1 / 9`; for `s < s₀`,
+        `L (v u) (· + s) ≤ L (v u) (· + s₀) < S` on `Iio (H + δ / 9)`
+        by its step 1, and its step 2 holds as it stands on
+        `Ici (H + δ / 9)`. The crossing lies on the exponential
+        stretch, so `Y_S` does not depend on `v`: it is the inverse of
+        `y ↦ y_x - y + 2 * δ * log (S y / (exp (1 / 9) * δ))`, which is
+        decreasing on the turn and the Struwe piece, where
+        `S' / S < 1 / (2 * δ)` (`A' ≤ 1 / 18` and `x ^ 2 / 4 > log x`),
+        and smooth by `ContDiffAt.invFunOn_of_injOn`, as `ϖ₀` is, with
+        `Y_S' = -L' / (L' - S')`. Write `X_S = Y_S + id`, the crossing
+        read on the lead-in; `X_S' = -S' / (L' - S') ≤ 0`.
+      - *The law.* With a smooth nondecreasing `m` equal to `id` on
+        `Iic (s₀ + δ / 200)` and to `s₀ + δ / 100` on
+        `Ici (s₀ + δ / 100)`, and an explicit `η ≥ 0` that vanishes up
+        to `t_c` with all its derivatives, put
+        `X u = X_S (m (s u)) - η u`, `Y u = X u - s u` and
+        `x₁ * λ_c u = (x₁ * δ₀ - S (Y u) + L (v u) (X u)) * exp (-φ₃ u)`,
+        with an explicit `φ₃ ≥ 0` that is `0` until `X ≤ 1 / 8`. So
+        `φ = 0` up to `t_c`, which keeps *The end at `u_m`* and the
+        crossings before `t_c` as they are. `β ≥ 0` needs
+        `L (v u) (X) ≤ S (Y)`: it holds while `m (s) = s`, as `L - S`
+        increases across the crossing; for `s` up to `s₀ + δ / 100` it
+        needs `η ≥ X_S (m s) - X_S s`, at most `δ / 1200` (`|X_S'| ≤ 1 / 6`
+        on the turn); and beyond, `L (v u) (X) ≤ κ₀ * δ ≤ S`, which
+        holds once `η ≥ δ / 25`. While `φ₃ = 0`,
+        `Σ (Y) = L (v u) (X)` as long as `θ = 0` or `Y ≤ ℓ` (there `S`
+        and `Σ` are both cylinders, whatever `θ`), and `Y` is the only
+        crossing, by *One crossing from `s₀` on* up to `s = s₁` and by
+        *The lead-in above `Σ` from `ℓ` on* after. Where `X ≤ 1 / 8`,
+        `L (v u) (X)` is the value `L (v u) 0` of the lead-in near the
+        axis, and `φ₃` lowers the cylinder below it; once
+        `(1 - exp (-φ₃)) * L (v u) 0 ≥ w`, `J = √λ * Σ` on `Icc 0 ℓ`.
+      - *The speeds at the crossing.* Write `c = -u * X'`, the speed of
+        the crossing along the lead-in, and take `p_y`, `h_P` and
+        `L' = L * p_y` at `(v u, X)`, `Σ'` at `Y`, with `φ₃ = 0`.
+        Differentiating `Σ (Y) = L (v u) (X)` in `u` gives
+        `u * ∂(x₁ * λ_c)/∂u = -L * h_P - c * L' + Σ' * (c + u * s')`, and
+        then, at `y = Y` and up to `u_e`, with the derivatives of
+        *The leaves move inwards*,
+        `u * h_𝓛 = h_P - 1 / 2 + (Y / 2 - u * s') * p_y` and
+        `u * h_𝓢 = h_P - 1 / 2 + c * p_y - (c + u * s' - Y / 2) * Σ' / L`,
+        so that
+        `u * h_𝓢 - u * h_𝓛 = (c + u * s' - Y / 2) * (L' - Σ') / L`.
+        The identity holds for any lowering, with `c` the speed of the
+        crossing it produces. Before `t_c`, where `c` is small, it gives
+        back the dilation term `Y * Σ' / (2 * L)` that carries `𝓢` there.
+      - *Comparable speeds.* `0 ≤ (L' - Σ') / L ≤ p_y`, and
+        `u * h_𝓛 ≥ (h_P + X * p_y) / 14` by (E1). So `c ≥ X / 2` gives
+        `h_𝓛 ≤ h_𝓢 ≤ (1 + 14 * (c + u * s') / X) * h_𝓛`, that is
+        `r ≤ 1 + 112 * (c + 1 / 60)` where `p_y ≠ 0`, as `X ≥ 1 / 8`
+        there; where `p_y = 0` the crossing is on the cylinder, `Σ' = 0`
+        and `r = 1`. And `h_𝓢 > 0`: `h_P - 1 / 2 ≥ -5 * X * p_y / 14`,
+        as `k_M ≥ (h_P + X * p_y) / 7` and `h_P ≥ 0`; on the turn, where
+        `L ≥ 4 * δ / 5` (step 1 of *One crossing from `s₀` on*) and so
+        `Σ' / L ≤ 5 * p_y / 36`, this gives
+        `u * h_𝓢 ≥ (31 * c / 36 - 5 * X / 14 - u * s' / 7) * p_y > 0` for
+        `c ≥ X / 2`, as `X ≥ 1` there; on the cylinder
+        `u * h_𝓢 = h_P - 1 / 2 + c * p_y`, positive for the same `c`, and
+        `1 / 2` near the axis, where `h_P = 1`.
+      - *The speed to choose.* `c = u * η' - u * s' * X_S' (m s) * m' s`,
+        and the second term is at most `7 * u * s'`: `0 ≤ m' ≤ 1`, and
+        on the Struwe piece `-X_S' = √(log x) / (x / 2 - √(log x))` at
+        `S = x * δ`, which is at most `7`. With
+        `u * η' = c₁ * F' ((u - u_c) / Δ₂)`, `u_c` the label of `t_c` and
+        `c₁ ≥ ℓ` an absolute constant times a power of `1 / γ`, `c` is
+        that too, and `c ≥ X / 2` once `F' = 1`. On the switch-on
+        `Icc u_c (u_c + Δ₂)` with `Δ₂ = δ * u_m / (100 * (c₁ + 1))` the
+        crossing moves by at most `δ / 50` along the lead-in, and so
+        stays where the dilation carries `𝓢`, as before `t_c`. After
+        it, `η ≥ δ / 25` by the time `s = s₀ + δ / 200`, as `u * s' ≤ 1 / 60`.
+        To bring `X` from `y_x + δ / 4` to `1 / 8` before `t = 1`,
+        `c₁` must be at least of order `u_m * ℓ / Δ`, so `r` is a power
+        of `1 / γ` under a hypothesis `Δ ≥ γ ^ N * u_m`. That hypothesis,
+        the compression of the shift, the start of `θ` (once `s = s₁`
+        and `Y ≤ ℓ`), `φ₃` and the width `w = δ * exp (-φ) / 100` are
+        what *The schedules* must still fix.
     - *The leaves move inwards.* `J = smoothedMin W 𝓛 𝓢` with
       `W = √λ * w`, `𝓛 = √λ * L (v u) (y + s)` and `𝓢 = √λ * Σ y`, by
       `smoothedMax_eq_mul_smoothedMax_one`. By
@@ -6759,7 +6846,9 @@ containing `ι '' closedBall 0 1`:
         out until it does. As the crossing stays single from `t_c` on
         whatever `φ` does up to `t = 3 / 4`, the lowering may speed up
         from `t_c` on without a second crossing, as fast as the lead-in
-        moves at the crossing.
+        moves at the crossing. *The lowering that places the crossing* is such a
+        lowering: with it, `r ≤ 1 + 112 * (c + 1 / 60)` once it is
+        switched on, and `r` stays an absolute constant while it is.
     - *The statement.* In a new file `Surround/GradualJoin/Bounds.lean`,
       importing `Surround/GradualJoin/Basic.lean`,
       `exists_gradualJoinFamily_bounds`: an absolute `C ≥ 1` such that,
