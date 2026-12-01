@@ -7,7 +7,9 @@ module
 
 public import SymplecticGeometry.Geometry.Symplectic.Lefschetz.Perturbation.CriticalPoint.Correction
 public import SymplecticGeometry.Geometry.Symplectic.Lefschetz.Transversality.Pair.Basic
+import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.ChartChange
 import SymplecticGeometry.Geometry.Symplectic.Lefschetz.Perturbation.CriticalBall
+import SymplecticGeometry.Geometry.Symplectic.Lefschetz.Perturbation.CriticalSet
 import SymplecticGeometry.Geometry.Symplectic.Lefschetz.Perturbation.CriticalSphere
 import SymplecticGeometry.Analysis.Normed.Group.Prod
 
@@ -36,6 +38,14 @@ the quotient of `s'` where the first component of `s'` dominates and for that of
 * `RescaledUnitaryCharts.norm_dbarFunction_lt_norm_delFunction_of_mem_closedCriticalBall_swap`:
   the same at a centre where the second component dominates, for the correction of the swapped
   pair.
+* `RescaledUnitaryCharts.`
+  `norm_dbarFunction_lt_norm_delFunction_of_mem_closedCriticalBall_of_two_mul_norm_fst_lt`:
+  the same correction, read for the pair in its own order, so that the two regions are those of
+  the first statement. Where both components carry at least half of the norm, the uncorrected
+  second component does not vanish on the ball
+  (`RescaledUnitaryCharts.IsAsymptoticallyHolomorphic.exists_eventually_half_le_norm_reading`),
+  and `norm_dbarFunction_pencilQuotient_swap_lt_norm_delFunction_pencilQuotient_swap_iff`
+  passes from one quotient to the other.
 
 ## References
 
@@ -156,6 +166,61 @@ theorem norm_dbarFunction_lt_norm_delFunction_of_mem_closedCriticalBall_swap :
   simpa only [Prod.norm_swap, Prod.fst_swap, Prod.snd_swap] using
     D.norm_dbarFunction_lt_norm_delFunction_of_mem_closedCriticalBall hg hJ hα hρ₀ hη hη' hs₁ hs₀
       ht₁.swap (D.isUniformlyTransverseQuotientDel_swap.2 ht) (s := fun k y ↦ (s k y).swap)
+
+/-- **`∂̄ < ∂` on the closed critical ball after correcting the first component.** With the
+hypotheses of
+`RescaledUnitaryCharts.norm_dbarFunction_lt_norm_delFunction_of_mem_closedCriticalBall`, there
+are `R > 0` and `c₀ > 0` such that, for every `0 < r ≤ R` and then for `k` large, at every point
+`y` with `η ≤ ‖s k y‖` and `2 * ‖(s k y).1‖ < ‖s k y‖` where `∂` of the pencil quotient of the
+swapped pair vanishes, for every `c : ℂ` with `‖c‖ ≤ c₀ * r ^ 2` and every `z ≠ 0` with
+`‖z‖ ≤ r`, at `w = (D.chart k y).symm z`, the pair
+`s' = (s⁰ - D.criticalPointCorrection k y r c (fun x ↦ (s k x).swap), s¹)` satisfies, for the
+structure `J`:
+* if `‖s' w‖ ≤ 2 * ‖(s' w).1‖`, the pencil quotient `f` of `s'` has `‖∂̄f w‖ < ‖∂f w‖`;
+* if `2 * ‖(s' w).1‖ < ‖s' w‖`, the pencil quotient `f` of `fun x ↦ (s' x).swap` has
+  `‖∂̄f w‖ < ‖∂f w‖`. -/
+theorem norm_dbarFunction_lt_norm_delFunction_of_mem_closedCriticalBall_of_two_mul_norm_fst_lt :
+    ∃ R > 0, ∃ c₀ > 0, ∀ r : ℝ, 0 < r → r ≤ R → ∀ᶠ k : ℕ in Filter.atTop, ∀ y : M,
+      η ≤ ‖s k y‖ → 2 * ‖(s k y).1‖ < ‖s k y‖ →
+      J.delFunction (pencilQuotient k fun x ↦ (s k x).swap) y = 0 →
+      ∀ c : ℂ, ‖c‖ ≤ c₀ * r ^ 2 → ∀ z ∈ closedBall (0 : StdSpace ι) r, z ≠ 0 →
+      ∀ s' : Π x, PowerBundle P k x × PowerBundle P k x,
+        s' = (fun x ↦
+          ((s k x).1 - D.criticalPointCorrection k y r c (fun x ↦ (s k x).swap) x, (s k x).2)) →
+        (‖s' ((D.chart k y).symm z)‖ ≤ 2 * ‖(s' ((D.chart k y).symm z)).1‖ →
+          ‖J.dbarFunction (pencilQuotient k s') ((D.chart k y).symm z)‖ <
+            ‖J.delFunction (pencilQuotient k s') ((D.chart k y).symm z)‖) ∧
+        (2 * ‖(s' ((D.chart k y).symm z)).1‖ < ‖s' ((D.chart k y).symm z)‖ →
+          ‖J.dbarFunction (pencilQuotient k fun x ↦ (s' x).swap) ((D.chart k y).symm z)‖ <
+            ‖J.delFunction (pencilQuotient k fun x ↦ (s' x).swap) ((D.chart k y).symm z)‖) := by
+  obtain ⟨R₁, hR₁, c₀, hc₀, hcrit⟩ :=
+    D.norm_dbarFunction_lt_norm_delFunction_of_mem_closedCriticalBall_swap hg hJ hα hρ₀ hη hη'
+      hs₀ hs₁ ht₁ ht
+  obtain ⟨R₂, hR₂, hhalf⟩ :=
+    IsAsymptoticallyHolomorphic.exists_eventually_half_le_norm_reading D hg hJ hα hρ₀ hη hs₁
+  refine ⟨min R₁ (R₂ / 2), by positivity, c₀, hc₀, fun r hr hrR ↦ ?_⟩
+  obtain ⟨hr₁, hr₂⟩ : r ≤ R₁ ∧ r ≤ R₂ / 2 := by simpa only [le_min_iff] using hrR
+  filter_upwards [hcrit r hr hr₁, hhalf] with k hcritk hhalfk y hy hy₂ hdel c hc z hz hz0 s' hs'
+  have hn₂ := Prod.norm_eq_norm_snd_of_two_mul_norm_fst_le hy₂.le
+  have hpair : (fun x ↦ (s' x).swap) = fun x ↦ ((s k x).2,
+      (s k x).1 - D.criticalPointCorrection k y r c (fun x ↦ (s k x).swap) x) := by
+    funext x
+    rw [hs', Prod.swap_prod_mk]
+  obtain ⟨hA, hB⟩ := hcritk y hy (Prod.norm_le_two_mul_norm_snd_of_two_mul_norm_fst_le hy₂.le)
+    hdel c hc z hz hz0 _ hpair
+  simp only [Prod.norm_swap, Prod.fst_swap, Prod.swap_swap] at hA hB
+  -- The second component is not corrected, and does not vanish on the ball.
+  have h₂ne : (s' ((D.chart k y).symm z)).2 ≠ 0 := by
+    have hR := hhalfk y (hn₂ ▸ hy) z (mem_ball_zero_iff.2 (by
+      linarith [mem_closedBall_zero_iff.1 hz]))
+    have hR0 : D.reading k y (fun x ↦ (s k x).2) z ≠ 0 := norm_ne_zero_iff.1 (by linarith)
+    rw [Ne, reading_eq_zero_iff] at hR0
+    rwa [hs']
+  refine ⟨fun h ↦ ?_, fun h ↦ hA (Prod.norm_le_two_mul_norm_snd_of_two_mul_norm_fst_le h.le)⟩
+  rcases lt_or_ge (2 * ‖(s' ((D.chart k y).symm z)).2‖) ‖s' ((D.chart k y).symm z)‖ with h' | h'
+  · exact hB h'
+  · exact (norm_dbarFunction_pencilQuotient_swap_lt_norm_delFunction_pencilQuotient_swap_iff
+      (Prod.fst_ne_zero_of_norm_le_two_mul_norm_fst h h₂ne) h₂ne).1 (hA h')
 
 end RescaledUnitaryCharts
 
