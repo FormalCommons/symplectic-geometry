@@ -6,10 +6,10 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Manifold.Complex.Blowup.AlmostComplex
+public import SymplecticGeometry.Geometry.Manifold.Complex.Blowup.Section
 public import SymplecticGeometry.Geometry.Symplectic.Blowup.Normalized.Basic
 public import SymplecticGeometry.Topology.Sets.Opens.Basic
 public import TauCeti.Geometry.Manifold.RegularValue
-import SymplecticGeometry.Geometry.Manifold.Complex.Blowup.Section
 import SymplecticGeometry.Geometry.Manifold.Complex.Integrable
 import SymplecticGeometry.Geometry.Manifold.RegularValue.CriticalSet
 import TauCeti.Geometry.Manifold.Projectivization.Map
@@ -40,6 +40,8 @@ The base locus of the extension is the preimage of `B \ {p₀}` under the blowdo
 
 ## Main results
 
+* `SymplecticGeometry.Blowup.ofPunctured_mem_blowdownPreimage_iff`: the lift `ofPunctured c x`
+  of a point lies in `blowdownPreimage c B` exactly when the point is in `B` and is not `p₀`.
 * `SymplecticGeometry.Blowup.bijOn_blowdown_blowdownPreimage`,
   `SymplecticGeometry.Blowup.card_blowdownPreimage_add_one`: the blowdown maps
   `blowdownPreimage c B` bijectively onto `B.erase p₀`, so it has one point less than `B` when
@@ -102,6 +104,12 @@ theorem mem_blowdownPreimage {B : Finset M} {x : Blowup c} :
   classical
   exact Finset.mem_preimage.trans (Finset.mem_erase.trans and_comm)
 
+/-- The lift `ofPunctured c x` of `x` lies on the base locus `blowdownPreimage c B` of the blowup
+exactly when `x ∈ B` and `x` is not the centre. -/
+theorem ofPunctured_mem_blowdownPreimage_iff {B : Finset M} {x : M} :
+    ofPunctured c x ∈ blowdownPreimage c B ↔ x ∈ B ∧ x ≠ p₀ := by
+  simp [mem_blowdownPreimage]
+
 /-- The points of `blowdownPreimage c B` are off the exceptional divisor. -/
 theorem notMem_exceptionalDivisor_of_mem_blowdownPreimage {B : Finset M} {x : Blowup c}
     (hx : x ∈ blowdownPreimage c B) : x ∉ exceptionalDivisor c := by
@@ -121,8 +129,8 @@ theorem bijOn_blowdown_blowdownPreimage [DecidableEq M] (B : Finset M) :
   · obtain ⟨h₁, h₂⟩ := mem_blowdownPreimage.1 hx
     exact Finset.mem_erase.2 ⟨h₂, h₁⟩
   · obtain ⟨h₁, h₂⟩ := Finset.mem_erase.1 hy
-    refine ⟨ofPunctured c y, ?_, blowdown_ofPunctured c y⟩
-    exact mem_blowdownPreimage.2 (by rw [blowdown_ofPunctured]; exact ⟨h₂, h₁⟩)
+    exact ⟨ofPunctured c y, ofPunctured_mem_blowdownPreimage_iff.2 ⟨h₂, h₁⟩,
+      blowdown_ofPunctured c y⟩
 
 /-- The set `blowdownPreimage c B` has as many points as `B \ {p₀}`. -/
 theorem card_blowdownPreimage [DecidableEq M] (B : Finset M) :
