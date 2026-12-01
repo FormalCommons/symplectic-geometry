@@ -6876,11 +6876,12 @@ conventions of *Integral classes and line bundles* in `DESIGN.md`.
   map `F → M` that sends `∂F` onto `Z` as the projection of the unit
   circle bundle of the normal bundle of `Z`. *Giroux's Section A* below
   gives the statements, the construction and the steps.
-- `DiscBundle.lean` (issue 23): Corollary 8, from Proposition 5: `M` is
-  the union of the Liouville domain of Proposition 5 and a neighbourhood
-  of `Z` symplectomorphic to the disc bundle of area $1/k$ in the normal
-  bundle of `Z`, with the form of the connection, glued along their
-  common boundary.
+- `DiscBundle/` (issue 23, split into 23a–23e below): Corollary 8, from
+  Proposition 5: a symplectic diffeomorphism of the disc bundle of area
+  $1/k$ in the normal bundle of `Z`, with the form of the connection, onto
+  the complement in `M` of the skeleton of the Liouville field of
+  Proposition 5, extending the tube near `Z`. *Giroux's Corollary 8* below
+  gives the statement and the steps.
 - `Quasiholomorphic.lean` (issue 24): quasiholomorphic sections
   (Definition 11) and Lemma 12, on the sections and estimates of
   *Asymptotically holomorphic sections*.
@@ -7140,6 +7141,154 @@ sign of *Liouville structures*.
 
 22a, 22b and 22g build on merged files only (22a on those of part 64); 22c builds on 22a and 22b,
 22d on 22c, 22e on 22d, 22f on 22e, and 22h on 22f and 22g.
+
+#### Giroux's Corollary 8
+
+Issue 23, Corollary 8 [Giroux2017, Section A], split into 23a–23e. The
+setting is that of *Giroux's Section A* above, and the statement is the
+one that Corollary 4 (issue 29) uses: away from the skeleton of the
+corrected Liouville field, `M` is the whole disc bundle of area $1/k$.
+
+**The reading.** The model form `modelForm k (ι^* σ) _` is symplectic on
+all of `discBundleOpens (ι *ᵖ P) k`, the disc bundle of area $1/k$
+(`isSymplectic_mpullback_subtypeVal_modelForm`), but no compact part of
+`M ∖ Z` bounds it: in the area coordinate $t=\pi r^2$ the field
+$X_0=(t-1/k)\,\partial_t$ of $\lambda_0$ takes the levels near $t=1/k$ to
+the negative end of a symplectization, so the far side of the disc bundle
+is reached from the tube only by the backward flow of $X'$, for all
+negative times. The design therefore states Corollary 8 as a symplectic
+diffeomorphism `Θ` of the whole disc bundle of area $1/k$ onto an open set
+`V` of `M`, which extends the tube near the zero section and sends the zero
+section to `ι`, and whose complement `M ∖ V` is the skeleton: the points
+of `M ∖ Z` whose forward orbit under $X'$ exists for all positive times.
+For every $0<\delta<1/k$ the decomposition into two pieces follows at once:
+`M` is the union of `M ∖ Θ(D_δ)`, a compact subset of `M ∖ Z` that
+contains the skeleton, and of `Θ` of the closed disc bundle of area
+$\delta$, meeting along `Θ` of its circle bundle; the backward flow of
+$X'$ carries the first piece into every neighbourhood of the skeleton.
+This is reading (b) of #12635, proved through the truncated completion of
+reading (c). Reading (a), with each `M ∖ Θ(D_δ)` a strong filling of its
+own, is not stated: Proposition 5 already gives the Liouville domain, and
+the building issues need only `Θ`.
+
+The skeleton gets no definition, as the stable sets of issue 15 get none:
+the statement writes the set with Mathlib's `IsMIntegralCurveOn`. On the
+Weinstein domain of issue 26 it is the union of the stable sets of the
+critical points, which issue 29 shows from the gradient-like property.
+
+**Corollary 8, in Lean.** A sketch in the sense of *Proposition 5, in
+Lean*; the hypotheses are those of `exists_isStrongFilling_compl_zeroSet`,
+with `ι`, `S` and `π` as there:
+
+```lean
+theorem exists_discBundleOpens_diffeomorph_compl_zeroSet … :
+    ∃ (h : M → ℝ) (hh : ContMDiffOn I 𝓘(ℝ) ∞ h (nonzeroOpens hs)),
+      -- the conclusion of `exists_isStrongFilling_compl_zeroSet` for this `h`
+      (∃ W … q e Ψ, IsStrongFilling σW univ Y ∧ …) ∧
+      ∃ (V : TopologicalSpace.Opens M)
+        (Θ : discBundleOpens (ι *ᵖ P) k ≃ₘ⟮𝓘(ℝ, E').prod 𝓘(ℝ, PowerModel k), I⟯ V),
+        (∀ z, (Θ (discBundleZeroSection 𝓘(ℝ, E') (ι *ᵖ P) k z) : M) = ι z) ∧
+        SmoothTwoForm.IsSymplecticMap
+          (SmoothForm.mpullback Subtype.val contMDiff_subtypeVal (modelForm k (ι^* σ) _))
+          (SmoothForm.mpullback Subtype.val contMDiff_subtypeVal σ) Θ ∧
+        (∀ φ r, 0 < r → π * k * r ^ 2 < 1 →
+          λ' pulled back along Θ ∘ discBundlePolar (ι *ᵖ P) k at (φ, r) =
+            spherePrimitive k _ at (φ, r)) ∧
+        ∀ x : nonzeroOpens hs, (x : M) ∉ V ↔
+          ∃ γ : ℝ → nonzeroOpens hs, γ 0 = x ∧
+            IsMIntegralCurveOn γ (correctedLiouvilleField k α hα hs hσ' hh) (Ici 0)
+```
+
+Here `λ' = zeroSetPrimitive α k hα hs - dh`, as in Proposition 5, and
+`hσ'` is the nondegeneracy of `σ` on `nonzeroOpens hs`. The conclusion
+repeats that of Proposition 5 for the same `h`, so that issues 26 and 29,
+which need the Liouville field of Proposition 5 and the skeleton of
+Corollary 8 to be the same field, take `h` from this theorem; the building
+issue may instead give Proposition 5's conclusion a name of its own if
+the statement gets long. `Θ` pulls `λ'` back to the model primitive on
+the punctured disc bundle, so it carries $X_0$ to $X'$ there, and the
+range of `ι` lies in `V`. In dimension zero the statement is vacuous, as
+Proposition 5 is; `k = 0` is excluded for the same reason.
+
+**The construction of `Θ`.** As in the proof of
+`exists_isStrongFilling_interior_diffeomorph_nonzeroOpens`, fix the
+function `F` and the radius `ε` of `Filling.lean`, the strong filling
+$W_\varepsilon$ outside the open tube of radius $\varepsilon$, and
+`T = -log (1 - π k ε²)`. Its completion field is complete
+(`isCompleteVectorField_completionField`), so its flow `φ_u` is defined
+for all `u`. Write $u(r)=\log\bigl((1-\pi k r^2)/(1-\pi k\varepsilon^2)\bigr)$,
+the inverse of `radialRadius k ε` on `(0, 1/√(πk))`, which takes
+the values `(-∞, T)`. Then `Θ` is `Ψ` on the part `r < ε` of the disc
+bundle, and sends `discBundlePolar (φ, r)` with `r > 0` to the image under
+`truncationInteriorDiffeomorph` of `φ_{u(r)} (completionEnd (0, e₀ φ))`,
+`e₀` being `tubeSliceDiffeomorph`. The two agree for `0 < r < ε` by
+`completionMap_completionEnd`. `Θ` is injective because the map
+`(u, x) ↦ φ_u (completionEnd (0, x))` is (23a), and its range is `M`
+minus the image of the skeleton of the completion, which is the set of
+the statement because `truncationInteriorDiffeomorph` carries the
+completion field to $X'$ (it pulls both the form and the primitive back,
+and both forms are nondegenerate). `Θ` is symplectic on `r < ε` by the
+tube, and on `r > 0` because both sides pull back to the symplectization
+form of the slice `r = ε`: on `M` by 23a and the pull-back of `λ'` to
+the completion primitive, on the model by 23b. No new neighbourhood
+theorem is needed: the tube of 22c, built on the symplectic neighbourhood
+theorem and on the model form of 22b (Weinstein's `associatedForm`), is
+the only local input, as the review of #3345 asks.
+
+**Steps.**
+
+- 23a, `Geometry/Symplectic/Liouville/Skeleton.lean`: for a strong
+  filling `h` with `U = univ` and compact `W`, the map
+  `h.completionFlowEnd : ℝ × ∂W → h.Completion`,
+  `(u, x) ↦ flowOf h.completionField u (h.completionEnd (0, x))`, by
+  Tau Ceti's `flowOf` and `isCompleteVectorField_completionField`:
+  `completionFlowEnd_eq_completionEnd` for `u > -h.collarWidth`,
+  `injective_completionFlowEnd`, `isLocalDiffeomorph_completionFlowEnd`
+  (from the collar and the flow diffeomorphisms), the range as the
+  complement of the points whose forward orbit stays in
+  `range h.toCompletion`, and the pull-back of `completionPrimitive`,
+  `e^u` times the boundary form, by
+  `mpullback_apply_eq_symplectization_of_isMIntegralCurveOn`
+  (`Liouville/Scaling.lean`). It mentions no zero set. 350 lines.
+- 23b, `Geometry/Symplectic/Weinstein/Complement/DiscBundle/Radial.lean`:
+  the inverse `radialTime k ε` of `radialRadius k ε`, its smoothness and
+  the two compositions, and the map `(φ, u) ↦ discBundlePolar (φ,
+  radialRadius k ε u)`, a diffeomorphism of `S × Iio T` onto the
+  punctured disc bundle of area $1/k$ (from
+  `discBundlePolarPartialDiffeomorph`), along which `spherePrimitive`
+  pulls back to `e^u` times its value on the slice `r = ε`, since
+  $r^2/2-c=-c\,(1-\pi k\varepsilon^2)\,e^{u}$ at `r = radialRadius k ε u`.
+  It builds on `Complement/Liouville/Basic.lean` and
+  `Fibration/DiscBundle/`. 300 lines.
+- 23c, `Geometry/Symplectic/Weinstein/Complement/DiscBundle/Embedding.lean`:
+  in the abstract setting of `TruncatedCompletion.lean` (a tube `Ψ` over a
+  compact `B`, and `h`, `r₁` as Lemma 7 gives them), the map `Θ` above,
+  glued from its two descriptions; smooth, injective, a local
+  diffeomorphism, and a diffeomorphism onto the open set `V` that is its
+  range, which contains `Ψ` of the zero section. 450 lines.
+- 23d, `Geometry/Symplectic/Weinstein/Complement/DiscBundle/Symplectic.lean`:
+  `truncationInteriorDiffeomorph` carries the completion field to $X'$;
+  `Θ` pulls `σ` back to the model form and `λ'` to `spherePrimitive` on
+  the punctured part; the complement of `V` in `nonzeroOpens hs` is the
+  set of points with a forward integral curve of $X'$ on `Ici 0`; and the
+  abstract theorem that joins these to the conclusion of
+  `exists_isStrongFilling_interior_diffeomorph_nonzeroOpens` for one and
+  the same $W_\varepsilon$. 400 lines.
+- 23e, `Geometry/Symplectic/Weinstein/Complement/DiscBundle/Basic.lean`:
+  Corollary 8, `exists_discBundleOpens_diffeomorph_compl_zeroSet` above,
+  from 23d with the data of Section A, as `ZeroSet.lean` derives
+  Proposition 5 from `TruncatedCompletion.lean`. 250 lines.
+
+23a and 23b build on merged files only; 23c builds on 23a and 23b, 23d on
+23c, and 23e on 23d.
+
+**Compared with Giroux's statement.** Corollary 8 cuts `M` into a
+Liouville domain and a disc-bundle neighbourhood of `Z` that share their
+boundary; here the Liouville domain is that of Proposition 5, whose
+boundary `q` collapses onto `Z`, and the gluing is recorded by `Θ` and
+the skeleton, the form that Corollary 4 uses. 23e checks the statement
+against [Giroux2017, Section A, Corollary 8] and records any difference
+in `ERRATA.md`.
 
 #### The local step of Giroux's Lemma 14
 
@@ -7851,7 +8000,12 @@ In this order; each is blocked by the ones listed. All are parts of
 | 22g | Truncations of the completion of a strong filling | `Liouville/Truncation.lean` | — | 350 |
 | 22h | Giroux's Proposition 5 | `Complement/Liouville/ZeroSet.lean` | 22f, 22g | 450 |
 | 22 | Giroux's Lemma 7 and Proposition 5 | `Complement/Liouville/` | 22h | — |
-| 23 | Giroux's Corollary 8: the disc bundle decomposition | `Complement/DiscBundle.lean` | 22 | 450 |
+| 23a | The symplectization of a completion and its skeleton | `Liouville/Skeleton.lean` | — | 350 |
+| 23b | The radial time of the model disc bundle | `Complement/DiscBundle/Radial.lean` | — | 300 |
+| 23c | The disc bundle of area $1/k$ in the complement of the skeleton | `Complement/DiscBundle/Embedding.lean` | 23a, 23b | 450 |
+| 23d | The disc bundle embedding is symplectic | `Complement/DiscBundle/Symplectic.lean` | 23c | 400 |
+| 23e | Giroux's Corollary 8 | `Complement/DiscBundle/Basic.lean` | 23d | 250 |
+| 23 | Giroux's Corollary 8: the disc bundle decomposition | `Complement/DiscBundle/` | 23e | — |
 | 24 | Quasiholomorphic sections | `Complement/Quasiholomorphic.lean` | AHS | 450 |
 | 25a | Rational images lie on hypersurfaces | `RingTheory/MvPolynomial/ImageHypersurface.lean` | — | 200 |
 | 25b | Design: tubes around real algebraic hypersurfaces | this file | — | — |
