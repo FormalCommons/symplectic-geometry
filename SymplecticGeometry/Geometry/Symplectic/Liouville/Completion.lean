@@ -362,8 +362,8 @@ theorem injective_mfderiv_completionEnd_mk {T : ℝ} (hT : -h.collarWidth < T)
     (x : (𝓡∂ (n + 1)).boundary W) :
     Injective (mfderiv (𝓡 n) (𝓡 (n + 1))
       (fun x : (𝓡∂ (n + 1)).boundary W ↦ h.completionEnd (T, x)) x) :=
-  (IsLocalDiffeomorphAt.isDiffImmersionAt_apply_mk_right
-    (h.isLocalDiffeomorphOn_completionEnd ⟨(T, x), hT, mem_univ x⟩) (by simp)).mfderiv_injective
+  ((h.isLocalDiffeomorphOn_completionEnd ⟨(T, x), hT, mem_univ x⟩).isDiffImmersionAt
+    (by simp)).comp_prodMk_right.mfderiv_injective
 
 /-- For `T > -ε`, the slice `x ↦ (T, x)` of the end is injective. -/
 theorem injective_completionEnd_mk {T : ℝ} (hT : -h.collarWidth < T) :

@@ -57,9 +57,10 @@ derivatives applied to the two velocities
 Both slice inclusions are immersions in the sense of differentials, Mathlib's
 `IsDiffImmersionAt`, since their differentials are `ContinuousLinearMap.inr` and
 `ContinuousLinearMap.inl` (`isDiffImmersionAt_prodMk_right`, `isDiffImmersionAt_prodMk_left`).
-Composed with Mathlib's `IsLocalDiffeomorphAt.isDiffImmersionAt`, this makes each slice of a local
-diffeomorphism on `M × M'` an immersion (`IsLocalDiffeomorphAt.isDiffImmersionAt_apply_mk_right`,
-`IsLocalDiffeomorphAt.isDiffImmersionAt_apply_mk_left`), so that its differential is injective.
+Composing with them, each slice of an immersion on `M × M'` is an immersion
+(`IsDiffImmersionAt.comp_prodMk_right`, `IsDiffImmersionAt.comp_prodMk_left`). With Mathlib's
+`IsLocalDiffeomorphAt.isDiffImmersionAt`, this applies to each slice of a local diffeomorphism, so
+that its differential is injective (`IsDiffImmersionAt.mfderiv_injective`).
 
 A tangent vector of `M × M'` is in the kernel of the differential of the first projection exactly
 when its first component is zero (`mem_ker_mfderiv_fst_iff`).
@@ -237,25 +238,23 @@ theorem isDiffImmersionAt_prodMk_left :
   rw [isDiffImmersionAt_iff, mfderiv_prod_left]
   exact .inl
 
-namespace IsLocalDiffeomorphAt
+namespace IsDiffImmersionAt
 
-variable {n : WithTop ℕ∞} {Ψ : M × M' → M''}
+variable {Ψ : M × M' → M''}
 
-/-- If `Ψ : M × M' → M''` is a local `Cⁿ` diffeomorphism at `(x, y)`, with `n ≠ 0`, then its
-slice `u ↦ Ψ (x, u)` is an immersion at `y`, in the sense of differentials. -/
-theorem isDiffImmersionAt_apply_mk_right
-    (hΨ : IsLocalDiffeomorphAt (I.prod I') I'' n Ψ (x, y)) (hn : n ≠ 0) :
+/-- If `Ψ : M × M' → M''` is an immersion at `(x, y)`, in the sense of differentials, then so is
+its slice `u ↦ Ψ (x, u)` at `y`. -/
+theorem comp_prodMk_right (hΨ : IsDiffImmersionAt (I.prod I') I'' Ψ (x, y)) :
     IsDiffImmersionAt I' I'' (fun u ↦ Ψ (x, u)) y :=
-  (hΨ.isDiffImmersionAt hn).comp (f := fun u ↦ (x, u)) isDiffImmersionAt_prodMk_right
+  hΨ.comp (f := fun u ↦ (x, u)) isDiffImmersionAt_prodMk_right
 
-/-- If `Ψ : M × M' → M''` is a local `Cⁿ` diffeomorphism at `(x, y)`, with `n ≠ 0`, then its
-slice `z ↦ Ψ (z, y)` is an immersion at `x`, in the sense of differentials. -/
-theorem isDiffImmersionAt_apply_mk_left
-    (hΨ : IsLocalDiffeomorphAt (I.prod I') I'' n Ψ (x, y)) (hn : n ≠ 0) :
+/-- If `Ψ : M × M' → M''` is an immersion at `(x, y)`, in the sense of differentials, then so is
+its slice `z ↦ Ψ (z, y)` at `x`. -/
+theorem comp_prodMk_left (hΨ : IsDiffImmersionAt (I.prod I') I'' Ψ (x, y)) :
     IsDiffImmersionAt I I'' (fun z ↦ Ψ (z, y)) x :=
-  (hΨ.isDiffImmersionAt hn).comp (f := fun z ↦ (z, y)) isDiffImmersionAt_prodMk_left
+  hΨ.comp (f := fun z ↦ (z, y)) isDiffImmersionAt_prodMk_left
 
-end IsLocalDiffeomorphAt
+end IsDiffImmersionAt
 
 /-- A tangent vector of `M × M'` at `p` lies in the kernel of the differential of the first
 projection exactly when its first component vanishes. -/
