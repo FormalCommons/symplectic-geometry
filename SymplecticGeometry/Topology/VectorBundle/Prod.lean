@@ -5,8 +5,8 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import TauCeti.Topology.FiberBundle.Prod
 public import TauCeti.Topology.VectorBundle.Riemannian.Hermitian
+import TauCeti.Topology.FiberBundle.Prod
 
 /-!
 # Continuous fibre norms on a fibrewise product
@@ -38,11 +38,13 @@ variable {B : Type*} {F₁ F₂ : Type*} [NormedAddCommGroup F₁] [NormedAddCom
 /-- The fibrewise product of two bundles with continuous fibre norms, whose fibres carry the sup
 norm, has a continuous fibre norm. -/
 instance ContinuousFiberNorm.prod [ContinuousFiberNorm F₁ E₁] [ContinuousFiberNorm F₂ E₂] :
-    ContinuousFiberNorm (F₁ × F₂) (E₁ ×ᵇ E₂) :=
-  ⟨((ContinuousFiberNorm.continuous_norm (F := F₁) (E := E₁)).comp
-      (FiberBundle.Prod.continuous_totalSpaceFst (F₂ := F₂) (E₂ := E₂))).max
-    ((ContinuousFiberNorm.continuous_norm (F := F₂) (E := E₂)).comp
-      (FiberBundle.Prod.continuous_totalSpaceSnd (F₁ := F₁) (E₁ := E₁)))⟩
+    ContinuousFiberNorm (F₁ × F₂) (E₁ ×ᵇ E₂) where
+  continuous_norm := by
+    simp only [Prod.norm_def]
+    exact ((ContinuousFiberNorm.continuous_norm (F := F₁) (E := E₁)).comp
+        (FiberBundle.Prod.continuous_totalSpaceFst (F₂ := F₂) (E₂ := E₂))).sup
+      ((ContinuousFiberNorm.continuous_norm (F := F₂) (E := E₂)).comp
+        (FiberBundle.Prod.continuous_totalSpaceSnd (F₁ := F₁) (E₁ := E₁)))
 
 end TauCeti
 
