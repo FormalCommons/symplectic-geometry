@@ -88,9 +88,9 @@ That `d α` vanishes on vertical vectors is the case `G = Circle` of
 `TauCeti.gaugeCurvature_mapCoeff_toSpanSingleton`.
 
 The two local lemmas over a trivialization are short rewrites with
-`Bundle.Trivialization.mpullback_op_smul_mpullback_snd` and
-`Bundle.Trivialization.mfderiv_snd_rightFundamentalVectorField`, which do not involve the angular
-form.
+`Bundle.Trivialization.mpullback_op_smul_mpullback_snd` and Tau Ceti's
+`TauCeti.PrincipalBundle.mfderiv_rightFundamentalVectorField_of_apply_op_smul`, which do not
+involve the angular form.
 
 ## References
 
@@ -405,7 +405,8 @@ theorem mpullback_trivialization_snd_apply_rightFundamentalVectorField
   have hv : mfderiv (IB.prod (𝓡 1)) (𝓡 1) θ x
       (rightFundamentalVectorField (IB.prod (𝓡 1)) circleLieGenerator x) =
       mfderiv (𝓡 1) (𝓡 1) (fun g ↦ θ x * g) 1 circleLieGenerator :=
-    (e.mfderiv_snd_rightFundamentalVectorField hx (hθ _ hx) _).trans
+    (TauCeti.PrincipalBundle.mfderiv_rightFundamentalVectorField_of_apply_op_smul (hθ _ hx)
+      (e.manifoldSnd_op_smul hx) _).trans
       (GroupLieAlgebra.mulInvariantVectorField_apply _ _)
   rw [mpullback_apply_one, hv]
   exact hL.trans circleAngularForm_one_circleLieGenerator

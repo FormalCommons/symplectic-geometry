@@ -124,9 +124,8 @@ variable {B G : Type*}
 action. -/
 theorem proj_comp_op_smul {n : ℕ∞ω} (g : G) :
     ManifoldTotalSpace.projContMDiffMap n G P IB IG ∘ (fun x ↦ op g • x) =
-      ManifoldTotalSpace.projContMDiffMap n G P IB IG := by
-  funext x
-  simp [ManifoldTotalSpace.homeomorph_symm_smul]
+      ManifoldTotalSpace.projContMDiffMap n G P IB IG :=
+  funext (ManifoldTotalSpace.proj_smul (op g))
 
 section Basic
 
