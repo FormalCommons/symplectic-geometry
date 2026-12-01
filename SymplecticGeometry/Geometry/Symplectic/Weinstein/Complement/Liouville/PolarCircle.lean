@@ -364,9 +364,8 @@ theorem contMDiffOn_totalSpaceMk_mfderiv_rightFundamentalVectorField :
         (mfderiv ((IB.prod (𝓡 1)).prod 𝓘(ℝ)) I (fun p ↦ Ψ (discBundlePolar Q k p)) p
           (rightFundamentalVectorField (IB.prod (𝓡 1)) circleLieGenerator p.1, 0)))
       ({p | π * k * p.2 ^ 2 < 1} ∩ discBundlePolar Q k ⁻¹' Ψ.source) :=
-  fun p hp ↦ (contMDiffAt_totalSpaceMk_mfderiv_rightFundamentalVectorField
-    ((Ψ.contMDiffOn.contMDiffAt (Ψ.open_source.mem_nhds hp.2)).comp p
-      (contMDiffAt_discBundlePolar IB hp.1))).contMDiffWithinAt
+  fun _ hp ↦ (contMDiffAt_totalSpaceMk_mfderiv_rightFundamentalVectorField
+    (contMDiffAt_comp_discBundlePolar hp.1 hp.2)).contMDiffWithinAt
 
 /-- **The circle derivative of the tube's polar map is `r` times its Hadamard quotient.** At a
 point `p = (φ, r)` of `S × ℝ` whose image under the polar map lies in the source of `Ψ`, the

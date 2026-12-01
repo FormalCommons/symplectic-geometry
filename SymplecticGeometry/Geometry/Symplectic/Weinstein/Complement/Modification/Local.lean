@@ -52,6 +52,10 @@ the point directly.
   of `s` divided by the Gaussian;
   `SymplecticGeometry.RescaledUnitaryCharts.quotientReading_peakPair_eventuallyEq` is its form
   near the centre, with the inverse Gaussian `exp (‖·‖ ^ 2 / 4)`.
+* `SymplecticGeometry.RescaledUnitaryCharts.reading_eq_inv_mul_quotientReading_peakPair_mul`:
+  on the unit ball, the reading of `s` is `c⁻¹` times the pencil quotient of the pair times the
+  Gaussian; `SymplecticGeometry.RescaledUnitaryCharts.peakPair_sub_inv_smul` writes the pair for
+  `s - c⁻¹ • u` as the pair for `s` with `u` taken off its second component.
 * `SymplecticGeometry.RescaledUnitaryCharts.reading_fst_peakPair_ne_zero`,
   `SymplecticGeometry.RescaledUnitaryCharts.norm_quotientReading_peakPair_le`: on the unit ball
   the reading of the peak section has no zero, and the pencil quotient of the pair has norm at
@@ -137,6 +141,16 @@ theorem snd_peakPair (k : ℕ) (a : M) (c : ℂ) (s : Π y, PowerBundle P k y) :
   funext y
   rw [peakPair_apply, Pi.smul_apply]
 
+/-- Changing `s` by `c⁻¹ • u` changes the second component of the pair at `a` by `u`: for
+`c ≠ 0`, the pair for `s - c⁻¹ • u` is `fun y ↦ ((D.peakPair k a c s y).1,
+(D.peakPair k a c s y).2 - u y)`. -/
+theorem peakPair_sub_inv_smul (k : ℕ) (a : M) {c : ℂ} (hc : c ≠ 0)
+    (s u : Π y, PowerBundle P k y) :
+    D.peakPair k a c (s - c⁻¹ • u) =
+      fun y ↦ ((D.peakPair k a c s y).1, (D.peakPair k a c s y).2 - u y) := by
+  funext y
+  simp [smul_sub, smul_inv_smul₀ hc]
+
 /-- **The pencil quotient of the pair at a centre.** For `k₀ ≤ k`, on the ball of radius
 `ρ₀ * √k`, the reading at `a` of the pencil quotient of the pair at `a` is `c` times the reading
 of `s` divided by the Gaussian `peakFunction k`. -/
@@ -172,6 +186,19 @@ theorem reading_fst_peakPair_ne_zero {k : ℕ} (hk : k₀ ≤ k) (hk0 : k ≠ 0)
   rw [fst_peakPair, D.reading_peakSection hk a hw]
   exact norm_pos_iff.1 ((Real.exp_pos _).trans_le
     (exp_neg_one_div_four_le_norm_peakFunction (Nat.one_le_iff_ne_zero.2 hk0) hw1))
+
+/-- **The reading of a section through the pencil quotient of the pair.** For `k₀ ≤ k` with
+`k ≠ 0` and `c ≠ 0`, at a point `w` with `‖w‖ ≤ 1` of the chart ball of radius `ρ₀ * √k`, the
+reading at `a` of `s` is `c⁻¹` times the reading of the pencil quotient of the pair at `a` times
+the Gaussian `peakFunction k`. -/
+theorem reading_eq_inv_mul_quotientReading_peakPair_mul {k : ℕ} (hk : k₀ ≤ k) (hk0 : k ≠ 0)
+    (a : M) {c : ℂ} (hc : c ≠ 0) (s : Π y, PowerBundle P k y) {w : StdSpace ι}
+    (hw : w ∈ ball 0 (ρ₀ * √k)) (hw1 : ‖w‖ ≤ 1) :
+    D.reading k a s w = c⁻¹ * D.quotientReading k a (D.peakPair k a c s) w * peakFunction k w := by
+  have hP := D.reading_fst_peakPair_ne_zero hk hk0 a c s hw hw1
+  rw [fst_peakPair, D.reading_peakSection hk a hw] at hP
+  rw [D.quotientReading_peakPair_eqOn hk a c s hw]
+  field_simp
 
 /-- **The pencil quotient of the pair is bounded on the unit ball.** For `k₀ ≤ k` with `k ≠ 0`,
 at a point `w` with `‖w‖ ≤ 1` of the chart ball of radius `ρ₀ * √k` such that `c • s` has norm
@@ -348,12 +375,7 @@ theorem quotientReading_peakPair_sub_smul_eqOn {k : ℕ} (hk : k₀ ≤ k) (hk0 
       (D.quotientReading k a
         (D.peakPair k a c (s - c⁻¹ • D.criticalPointCorrection k a r w (D.peakPair k a c s))))
       (D.quotientModel k a (D.peakPair k a c s) w) (closedBall 0 (r / 2)) := by
-  set t := D.peakPair k a c s
-  have ht : D.peakPair k a c (s - c⁻¹ • D.criticalPointCorrection k a r w t) =
-      fun y ↦ ((t y).1, (t y).2 - D.criticalPointCorrection k a r w t y) := by
-    funext y
-    simp [t, smul_sub, smul_inv_smul₀ hc]
-  rw [ht]
+  rw [D.peakPair_sub_inv_smul k a hc]
   refine D.quotientReading_sub_criticalPointCorrection_eqOn hk a hrk w fun z hz ↦ ?_
   have hz1 : ‖z‖ ≤ 1 := by
     rw [mem_closedBall_zero_iff] at hz

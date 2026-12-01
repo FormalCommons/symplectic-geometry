@@ -133,8 +133,8 @@ at `t = 0`, inside the interior of the truncation as `T > 0`; a point of the ban
   `mul_sq_radialRadius`, `mul_sq_radialRadius_lt_one`, `radialRadius_pos`,
   `radialRadius_neg_log`, `neg_log_one_sub_pi_mul_sq_pos`, `strictAntiOn_radialRadius`,
   `exists_Ioo_subset_radialRadius_lt`,
-  `contDiffOn_radialRadius` and
-  `hasDerivAt_radialRadius`.
+  `contDiffOn_radialRadius`,
+  `hasDerivAt_radialRadius` and `mdifferentiableAt_radialRadius`.
 * `SymplecticGeometry.isLocalDiffeomorphAt_radialRadius`: below `T`, the radius is a local
   diffeomorphism.
 * `SymplecticGeometry.PowerBundle.isLocalDiffeomorphAt_discBundlePolar_radialRadius`: the radial
@@ -314,6 +314,12 @@ theorem hasDerivAt_radialRadius (hk : 0 < k) (hε : π * k * ε ^ 2 < 1)
   rw [h2]
   field_simp
   ring
+
+/-- Before `T = -log (1 - π k ε²)`, the radius is differentiable. -/
+theorem mdifferentiableAt_radialRadius (hk : 0 < k) (hε : π * k * ε ^ 2 < 1)
+    (ht : t < -log (1 - π * k * ε ^ 2)) :
+    MDifferentiableAt 𝓘(ℝ) 𝓘(ℝ) (radialRadius k ε) t :=
+  (hasDerivAt_radialRadius hk hε ht).differentiableAt.mdifferentiableAt
 
 /-- Before `T = -log (1 - π k ε²)`, the radius is a smooth local diffeomorphism of `ℝ`: it is
 smooth there, and its derivative `(π ρ² - 1/k) / (2 π ρ)` does not vanish since `π k ρ² < 1`. -/
@@ -569,8 +575,8 @@ theorem isMIntegralCurveOn_correctedLiouvilleField_radialMap (hk : 0 < k)
   refine IsMIntegralCurveOn.map_of_mfderiv_eq (f := G) (fun t ht ↦ ?_) (fun t ht ↦ ?_)
     ((isMIntegralCurveOn_sphereLiouvilleField_radialRadius (IB := IB) hk hkε φ).mono
       fun t ht ↦ ht.1)
-  · exact (contMDiffAt_subtype_iff (f := G) (x := ⟨_, hp ht⟩)).1
-      (hg ▸ (tubePolarMap Ψ hs h0).contMDiff ⟨_, hp ht⟩) |>.mdifferentiableAt (by simp)
+  · obtain ⟨hpk, hpΨ, -⟩ := mem_polarQuotientOpens.1 (hp ht)
+    exact (contMDiffAt_comp_discBundlePolar hpk hpΨ).mdifferentiableAt (by simp)
   -- There `X' = dg (X₀ p)`.
   have hX := correctedLiouvilleField_tubePolarMap f hk.ne' hα hcurv hτ hΨ hs h0 hσ hh
     (p := ⟨_, hp ht⟩) (hρ ht).ne' (hprim ⟨_, hp ht⟩ (hρ ht) ht.2)

@@ -478,8 +478,8 @@ private theorem correctedPrimitive_apply_mfderiv_slice (hα : IsCircleConnection
       Ψ (discBundlePolar ((f : B → M) *ᵖ P) k p)
   have hg : ⇑(tubePolarMap Ψ hs h0) = G ∘ Subtype.val := funext tubePolarMap_apply
   have hGd : MDifferentiableAt ((IB.prod (𝓡 1)).prod 𝓘(ℝ)) I G (φ, ε) :=
-    (contMDiffAt_subtype_iff (f := G) (x := q)).1
-      (hg ▸ (tubePolarMap Ψ hs h0).contMDiff q) |>.mdifferentiableAt (by simp)
+    (contMDiffAt_comp_discBundlePolar (mem_polarQuotientOpens.1 hφ).1
+      (mem_polarQuotientOpens.1 hφ).2.1).mdifferentiableAt (by simp)
   set y := mfderiv (IB.prod (𝓡 1)) ((IB.prod (𝓡 1)).prod 𝓘(ℝ)) (fun φ ↦ (φ, ε)) φ x
   have hdy : mfderiv ((IB.prod (𝓡 1)).prod 𝓘(ℝ)) I (tubePolarMap Ψ hs h0) q y =
       mfderiv (IB.prod (𝓡 1)) I (fun φ ↦ Ψ (discBundlePolar ((f : B → M) *ᵖ P) k (φ, ε))) φ
@@ -568,13 +568,8 @@ theorem correctedPrimitive_apply_mfderiv_discBundleEmbedding_discBundlePolar [Co
     (Fiber ℂ (PowerModel k) (PowerBundle ((f : B → M) *ᵖ P) k) ℂ) → _) (radialTime k ε)
   set rm := Prod.map (id : ManifoldTotalSpace Circle
     (Fiber ℂ (PowerModel k) (PowerBundle ((f : B → M) *ᵖ P) k) ℂ) → _) (radialRadius k ε)
-  have htd : MDifferentiableAt 𝓘(ℝ) 𝓘(ℝ) (radialTime k ε) r :=
-    (((contDiffOn_radialTime hkε).contDiffAt
-      ((isOpen_lt (by fun_prop) continuous_const).mem_nhds hkr)).differentiableAt
-        (by simp)).mdifferentiableAt
-  have hrd : MDifferentiableAt 𝓘(ℝ) 𝓘(ℝ) (radialRadius k ε) u :=
-    (((contDiffOn_radialRadius hk' hkε).contDiffAt (isOpen_Iio.mem_nhds hu)).differentiableAt
-      (by simp)).mdifferentiableAt
+  have htd := mdifferentiableAt_radialTime hkε hkr
+  have hrd := mdifferentiableAt_radialRadius hk' hkε hu
   have htm : MDifferentiableAt ((IB.prod (𝓡 1)).prod 𝓘(ℝ)) ((IB.prod (𝓡 1)).prod 𝓘(ℝ)) tm (φ, r) :=
     mdifferentiableAt_id.prodMap htd
   have hrm : MDifferentiableAt ((IB.prod (𝓡 1)).prod 𝓘(ℝ)) ((IB.prod (𝓡 1)).prod 𝓘(ℝ)) rm (φ, u) :=
