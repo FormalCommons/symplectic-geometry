@@ -103,9 +103,7 @@ theorem eventually_norm_dbarFunction_lt_norm_delFunction_of_notMem_image_closedB
     calc √2 * rescaledDist I k a y ≤ √2 * (r / √2) := by gcongr; exact (not_le.1 hlt).le
       _ = r := mul_div_cancel₀ r h2.ne'
   refine ⟨fun h ↦ hk₁ y hfar ?_, fun h ↦ hk₂ y hfar ?_⟩
-  · intro h₀
-    rw [h₀, norm_zero, mul_zero] at h
-    exact hy (norm_le_zero_iff.1 h)
+  · exact Prod.fst_ne_zero_of_norm_le_mul_norm_fst hy h
   · exact Prod.snd_ne_zero_of_norm_fst_lt (by linarith [norm_nonneg (s k y).1])
 
 end IsUniformlyTransverseQuotientDel
