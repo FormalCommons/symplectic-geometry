@@ -54,6 +54,8 @@ Every point of the end `(s, x)`, `s > 0`, flows back into `W` in time `-s`.
 
 * `SymplecticGeometry.IsStrongFilling.isMIntegralCurveOn_completionEnd`: the lines of the end are
   integral curves of `Ŷ`.
+* `SymplecticGeometry.IsStrongFilling.flowOf_completionField_completionEnd`: on the end, the flow
+  of `Ŷ` in time `t` takes `(s, x)` to `(s + t, x)`.
 * `SymplecticGeometry.IsStrongFilling.isCompleteVectorField_completionField`: for compact `W`, the
   Liouville field of the completion is complete.
 * `SymplecticGeometry.IsStrongFilling.exists_flowOf_completionField_mem_range`: every point of the
@@ -114,6 +116,19 @@ theorem isMIntegralCurveOn_completionEnd (x : (𝓡∂ (n + 1)).boundary W) :
   rw [Manifold.prodVectorField_constVectorField_zero_apply] at key
   exact (hd.mfderiv_apply_mk_zero 1).symm.trans (key.trans (one_smul ℝ _).symm)
 
+/-- **Translation along the end.** For `s > -ε` and `s + t > -ε`, `ε = collarWidth`, the flow
+of the Liouville field of the completion takes the point `(s, x)` of the end in time `t` to the
+point `(s + t, x)`. -/
+theorem flowOf_completionField_completionEnd {s t : ℝ} (hs : -h.collarWidth < s)
+    (hst : -h.collarWidth < s + t) (x : (𝓡∂ (n + 1)).boundary W) :
+    flowOf h.completionField t (h.completionEnd (s, x)) = h.completionEnd (s + t, x) := by
+  have key := ((h.isMIntegralCurveOn_completionEnd x).mono Ioo_subset_Ioi_self).flowOf_sub_eq
+    (a := -h.collarWidth) (b := |s| + |s + t| + 1) (t₀ := s) (t := s + t)
+    (h.contMDiff_completionField.of_le (by simp))
+    ⟨hs, by linarith [le_abs_self s, abs_nonneg (s + t)]⟩
+    ⟨hst, by linarith [le_abs_self (s + t), abs_nonneg s]⟩
+  rwa [add_sub_cancel_left] at key
+
 /-- Along the lines `t ↦ Φ (t, x)` of the collar map, which are integral curves of `Y` on
 `(-ε, 0]`, a function `g` on `W` differentiable at `Φ (s, x)` has derivative `dg(Y)` at `s`. -/
 theorem hasDerivAt_comp_collarFlow {g : W → ℝ} {s : ℝ} (hs : s ∈ Ioo (-h.collarWidth) 0)
@@ -131,13 +146,10 @@ theorem exists_flowOf_completionField_mem_range (z : h.Completion) :
   have hz := h.range_toCompletion_union.symm ▸ mem_univ z
   rcases hz with hz | ⟨⟨s, x⟩, ⟨hs, -⟩, rfl⟩
   · exact ⟨0, by rwa [flowOf_zero]⟩
-  · have hs0 : 0 < s := hs
-    refine ⟨0 - s, x, ?_⟩
-    have hs' : (s : ℝ) ∈ Ioi (-h.collarWidth) := (neg_lt_zero.2 h.collarWidth_pos).trans hs
-    rw [((h.isMIntegralCurveOn_completionEnd x).mono Ioo_subset_Ioi_self).flowOf_sub_eq
-      (a := -h.collarWidth) (b := s + 1)
-      ((h.contMDiff_completionField).of_le (by simp)) ⟨hs', by linarith⟩
-      ⟨neg_lt_zero.2 h.collarWidth_pos, by linarith⟩, completionEnd_zero]
+  · have hε := neg_lt_zero.2 h.collarWidth_pos
+    refine ⟨-s, x, ?_⟩
+    rw [h.flowOf_completionField_completionEnd (hε.trans hs) (by rwa [add_neg_cancel]) x,
+      add_neg_cancel, completionEnd_zero]
 
 /-- **The Liouville field of the completion is complete**, for a strong filling with compact
 `W`. -/
