@@ -199,7 +199,7 @@ theorem exists_local_correction_quotientDel [I.Boundaryless] [DecidableEq ι] [N
     simp only [h₀, Function.comp_apply]
     rw [hpeak _ (by linarith), norm_div, Complex.norm_real, Real.norm_of_nonneg (Real.exp_pos _).le]
     refine hAε.trans ((hf₁ _ hz'').trans (le_div_self (norm_nonneg _) (Real.exp_pos _) ?_))
-    exact Real.exp_le_one_iff.2 (by nlinarith [norm_nonneg (e z')])
+    exact exp_neg_norm_sq_div_four_le_one (e z')
   have hR11 : R ≤ 11 / 10 := by linarith
   obtain ⟨w, hw, hT⟩ := hloc δ hδ hδδ₁ g₀ h₀
     (fun z' hz' ↦ by

@@ -357,9 +357,7 @@ theorem differentiableAt_and_norm_connectionReading_sub_affinePeakSection_le {k 
   have hb := norm_modelConnection_mul_gaussian_le hqw.differentiableAt
   rw [← modelConnection_congr_of_eventuallyEq
     (D.reading_sub_affinePeakSection_eventuallyEq hk x s w hzρ hz6), ← connectionReading_def] at hb
-  have hG1 : Real.exp (-‖z‖ ^ 2 / 4) ≤ 1 := Real.exp_le_one_iff.2 (by
-    have := sq_nonneg ‖z‖
-    linarith)
+  have hG1 := exp_neg_norm_sq_div_four_le_one z
   have hzq : ‖z‖ * ‖qw z‖ / 2 ≤ ‖qw z‖ := by nlinarith [norm_nonneg z, norm_nonneg (qw z)]
   have hsum : 0 ≤ ‖fderiv ℝ qw z‖ + ‖z‖ * ‖qw z‖ / 2 := by positivity
   nlinarith [Real.exp_pos (-‖z‖ ^ 2 / 4)]

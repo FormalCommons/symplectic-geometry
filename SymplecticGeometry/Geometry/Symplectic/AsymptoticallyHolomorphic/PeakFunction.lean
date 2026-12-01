@@ -64,7 +64,10 @@ The model `∂̄` and `∂`, `SymplecticGeometry.modelDbar` and
   the Gaussian `exp (-‖z‖ ^ 2 / 4)` and its inverse `exp (‖z‖ ^ 2 / 4)` are smooth,
   so the complex Gaussian is differentiable (`SymplecticGeometry.differentiableAt_ofReal_gaussian`);
   `SymplecticGeometry.three_div_four_le_exp_neg_norm_sq_div_four`: the Gaussian is at least
-  `3 / 4` on the closed unit ball; `SymplecticGeometry.fderiv_ofReal_gaussian_apply`: its
+  `3 / 4` on the closed unit ball, and at most `1` everywhere
+  (`SymplecticGeometry.exp_neg_norm_sq_div_four_le_one`,
+  `SymplecticGeometry.norm_ofReal_exp_neg_norm_sq_div_four_le_one`);
+  `SymplecticGeometry.fderiv_ofReal_gaussian_apply`: its
   derivative at `z` in the direction `v` is `-⟪z, v⟫ / 2` times its value, so it vanishes at the
   origin (`SymplecticGeometry.fderiv_ofReal_gaussian_zero`), and multiplying a map by the Gaussian
   does not change its derivative there (`SymplecticGeometry.fderiv_ofReal_gaussian_smul_zero`).
@@ -304,6 +307,16 @@ theorem three_div_four_le_exp_neg_norm_sq_div_four {z : E} (hz : ‖z‖ ≤ 1) 
   have := norm_nonneg z
   nlinarith
 
+/-- The Gaussian `exp (-‖z‖ ^ 2 / 4)` is at most `1`. -/
+theorem exp_neg_norm_sq_div_four_le_one (z : E) : Real.exp (-‖z‖ ^ 2 / 4) ≤ 1 :=
+  Real.exp_le_one_iff.2 (by nlinarith [sq_nonneg ‖z‖])
+
+/-- The Gaussian `exp (-‖z‖ ^ 2 / 4)`, cast to `ℂ`, has norm at most `1`. -/
+theorem norm_ofReal_exp_neg_norm_sq_div_four_le_one (z : E) :
+    ‖(Real.exp (-‖z‖ ^ 2 / 4) : ℂ)‖ ≤ 1 := by
+  rw [Complex.norm_real, Real.norm_of_nonneg (Real.exp_pos _).le]
+  exact exp_neg_norm_sq_div_four_le_one z
+
 /-- The inverse Gaussian `exp (‖z‖ ^ 2 / 4)`, as a complex function, is smooth: Tau Ceti's
 `TauCeti.contDiff_exp_mul_norm_sq` for `α = 1 / 4`. -/
 theorem contDiff_ofReal_exp_norm_sq_div_four [InnerProductSpace ℝ E] {n : WithTop ℕ∞} :
@@ -369,10 +382,8 @@ values in `[0, 1]`. -/
 theorem norm_peakFunction_le_one (k : ℕ) (z : E) : ‖peakFunction k z‖ ≤ 1 := by
   rw [peakFunction_def, Complex.norm_real, Real.norm_eq_abs,
     abs_of_nonneg (mul_nonneg (peakCutoff_nonneg _) (Real.exp_pos _).le)]
-  refine (mul_le_mul (peakCutoff_le_one _) (Real.exp_le_one_iff.2 ?_) (Real.exp_pos _).le
-    zero_le_one).trans_eq (one_mul 1)
-  have := sq_nonneg ‖z‖
-  linarith
+  exact (mul_le_mul (peakCutoff_le_one _) (exp_neg_norm_sq_div_four_le_one z)
+    (Real.exp_pos _).le zero_le_one).trans_eq (one_mul 1)
 
 /-- The cut-off Gaussian is `1` at the origin. -/
 @[simp]
@@ -637,9 +648,7 @@ theorem norm_modelDbarWith_gaussian_le (J : StdSpace ι → StdSpace ι →L[ℝ
     modelDbar_gaussian, Pi.zero_apply, zero_add, modelConnection_gaussian]
   refine (ContinuousLinearMap.opNorm_comp_le _ _).trans
     (mul_le_mul_of_nonneg_right ?_ (norm_nonneg _))
-  have hG : Real.exp (-‖z‖ ^ 2 / 4) ≤ 1 := Real.exp_le_one_iff.2 (by
-    have := sq_nonneg ‖z‖
-    linarith)
+  have hG := exp_neg_norm_sq_div_four_le_one z
   have hω := norm_gaussianConnectionForm_le z
   have : 0 ≤ ‖gaussianConnectionForm z‖ := norm_nonneg _
   rw [norm_smul, norm_smul, norm_mul, Complex.norm_I, mul_one,

@@ -744,10 +744,7 @@ theorem exists_norm_add_basePointCorrection_le [T2Space M] [I.Boundaryless]
   have hℓ : ‖ℓ‖ ≤ max A 0 :=
     (norm_modelDel_le_jetNormAt le_rfl R).trans ((D.jetNorm_def k 1 (s k) b).symm.le.trans
       ((hAk b).1.trans (le_max_left _ _)))
-  have hγ : ‖γ‖ ≤ 1 := by
-    rw [Complex.norm_real, Real.norm_of_nonneg (Real.exp_pos _).le, Real.exp_le_one_iff]
-    have := sq_nonneg ‖z‖
-    linarith
+  have hγ : ‖γ‖ ≤ 1 := norm_ofReal_exp_neg_norm_sq_div_four_le_one z
   have he := (D.norm_reading_add_basePointCorrection_sub_le hk b r (s k)
     (hzr.trans (hr1.trans_lt hρk))).trans (h₀k b hb z hz1)
   have hC : C₀ * (δ + ‖z‖) ≤ 2 * C₀ := by nlinarith
