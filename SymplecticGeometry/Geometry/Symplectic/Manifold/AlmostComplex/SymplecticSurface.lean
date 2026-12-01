@@ -160,9 +160,6 @@ theorem IsSymplecticSubmanifoldEmbedding.two_mul_surfaceGenus_sub_two (hE : finr
   have h22 : 2 * 2 = 2 + finrank ℝ ℂ := by rw [Complex.finrank_real_complex]
   have hX : ((hσ.volumeOrientation (n := 2) hE).reindex (finCongr h22)).reindex
       (finCongr (by rw [Complex.finrank_real_complex])) = hσ.volumeOrientation (n := 2) hE := by
-    rw [← Manifold.Orientation.reindex_trans]
-    convert Manifold.Orientation.reindex_refl _
-    ext
     simp
   have hself := g.selfIntersectionNumber_eq_evalFundamentalClass_singularCup_of_singularCap_eq hE
     J₀ hJg (oX := (hσ.volumeOrientation (n := 2) hE).reindex (finCongr h22))
