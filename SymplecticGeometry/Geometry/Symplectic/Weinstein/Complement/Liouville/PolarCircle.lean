@@ -7,6 +7,8 @@ module
 
 public import SymplecticGeometry.Geometry.Symplectic.Weinstein.Complement.Liouville.Correction
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.Prod
+import TauCeti.Geometry.Manifold.ContMDiff.MFDeriv
+import TauCeti.Geometry.Manifold.VectorField.Prod
 
 /-!
 # The derivative of the tube's polar map along the circle of the frame
@@ -25,10 +27,6 @@ On the slice `r = 0` the polar map is the zero section composed with the project
 then writes `u = r • q` with a smooth section `q` along `g`: the circle direction at radius `r`
 has length of order `r` in `M`. The smoothness of `q` is then restricted to the open set
 `PowerBundle.polarQuotientOpens Ψ hs h0`, along the map `PowerBundle.tubePolarMap Ψ hs h0`.
-
-The proof of smoothness of `u` follows that of Tau Ceti's
-`ContMDiffOn.contMDiffOn_totalSpaceMk_mfderiv_snd_apply`, with the tangent vector along the first
-factor of the product in place of the second.
 
 ## Main results
 
@@ -144,28 +142,12 @@ theorem contMDiffOn_totalSpaceMk_mfderiv_rightFundamentalVectorField :
       (fun p ↦ Ψ (discBundlePolar Q k p)) W :=
     Ψ.contMDiffOn.comp ((contMDiffOn_discBundlePolar IB Q k).mono inter_subset_left)
       fun _ hp ↦ hp.2
-  -- The tangent vector `(ξ p.1, 0)` to the product, which has no component along `ℝ`.
-  have hlift : ContMDiff ((IB.prod (𝓡 1)).prod 𝓘(ℝ)) ((IB.prod (𝓡 1)).prod 𝓘(ℝ)).tangent ∞
-      (fun p : ManifoldTotalSpace Circle (Fiber ℂ (PowerModel k) (PowerBundle Q k) ℂ) × ℝ ↦
-        (equivTangentBundleProd (IB.prod (𝓡 1)) _ 𝓘(ℝ) ℝ).symm
-          (⟨p.1, rightFundamentalVectorField (IB.prod (𝓡 1)) circleLieGenerator p.1⟩,
-            ⟨p.2, 0⟩)) :=
-    contMDiff_equivTangentBundleProd_symm.comp
-      (((PrincipalBundle.contMDiff_rightFundamentalVectorField (n := ∞) (by simp)
-        circleLieGenerator).comp contMDiff_fst).prodMk
-        (contMDiff_tangentBundle_mk_zero contMDiff_snd))
-  refine ((hg.contMDiffOn_tangentMapWithin (by simp) hW.uniqueMDiffOn).comp hlift.contMDiffOn
-    fun p hp ↦ hp).congr fun p hp ↦ ?_
-  -- `(equivTangentBundleProd _ _ _ _).symm` pairs the base points and the tangent vectors, so the
-  -- lifted vector is `(ξ p.1, 0)` at `p`; its `@[simps]` projections cannot rewrite the base
-  -- point alone, since the tangent vector's type depends on it.
-  have hpt : (equivTangentBundleProd (IB.prod (𝓡 1)) _ 𝓘(ℝ) ℝ).symm
-      (⟨p.1, rightFundamentalVectorField (IB.prod (𝓡 1)) circleLieGenerator p.1⟩, ⟨p.2, 0⟩) =
-        ⟨p, (rightFundamentalVectorField (IB.prod (𝓡 1)) circleLieGenerator p.1, 0)⟩ :=
-    rfl
-  have hpW : p ∈ W := hp
-  rw [Function.comp_apply, hpt]
-  simp only [tangentMapWithin, mfderivWithin_of_isOpen hW hpW]
+  exact ContMDiffOn.mfderiv_apply_sectionAlong (b := id)
+    (Manifold.contMDiff_prodVectorField
+      (PrincipalBundle.contMDiff_rightFundamentalVectorField (n := ∞) (by simp)
+        circleLieGenerator)
+      (Bundle.contMDiff_zeroSection ℝ (TangentSpace 𝓘(ℝ)))).contMDiffOn
+    (fun x hx ↦ (hg x hx).contMDiffAt (hW.mem_nhds hx)) (by simp)
 
 /-- **The circle derivative of the tube's polar map is `r` times its Hadamard quotient.** At a
 point `p = (φ, r)` of `S × ℝ` whose image under the polar map lies in the source of `Ψ`, the
