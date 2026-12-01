@@ -174,8 +174,8 @@ theorem mul_mvfderiv_dCLiouvilleField_comp {g g' g'' : ℝ → ℝ} {φ ψ a b :
   simp only [SmoothBundleForm.add_apply, ContinuousAlternatingMap.add_apply,
     SmoothForm.coe_funSMulₗ, ContinuousAlternatingMap.smul_apply, smul_eq_mul,
     SmoothForm.extDerivWedgeₗ_apply, hcast, RoughForm.wedge_apply_one_one,
-    mextDeriv_ofFunction_apply, covectorComplexStructure_apply_vec, mextDerivₗ_zero_apply,
-    SmoothForm.ofFunction_apply_zero, SmoothAlmostComplexStructure.apply_apply, map_neg,
+    mextDeriv_ofFunction_apply, covectorComplexStructure_apply_vec,
+    SmoothForm.mextDerivₗ_ofFunction_apply, SmoothAlmostComplexStructure.apply_apply, map_neg,
     ← mvfderiv_apply_eq_mfderiv_apply] at key
   linear_combination -key
 
@@ -246,7 +246,7 @@ theorem dCLiouvilleField_eq_mgradient (hφ : ∀ x, IsManifoldStrictlyPlurisubha
   rw [hK.compatible.inner_eq_eval₂, SmoothBundleForm.eval₂_apply,
     apply_dCLiouvilleField_of_isInvertible φ (hK.isSymplectic.isNondegenerate.isInvertible_flat x),
     covectorComplexStructure_apply_vec, SmoothAlmostComplexStructure.apply_apply,
-    mextDerivₗ_zero_apply, SmoothForm.ofFunction_apply_zero, map_neg, _root_.neg_neg]
+    SmoothForm.mextDerivₗ_ofFunction_apply, map_neg, _root_.neg_neg]
 
 /-- **The Liouville field of a strictly plurisubharmonic function is gradient-like** for the
 function. -/
