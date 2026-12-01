@@ -18,6 +18,7 @@ import SymplecticGeometry.Topology.VectorBundle.Riemannian
 import TauCeti.Geometry.Manifold.Morse.ScalarComposition
 import TauCeti.Geometry.Manifold.Morse.Bott.Lemma
 import TauCeti.Topology.Order.Sublevel
+import TauCeti.Topology.VectorBundle.Trivialization
 
 /-!
 # The zero set of a transverse section is a Morse–Bott minimum of `‖s‖²`
@@ -111,13 +112,12 @@ theorem ker_criticalHessian_norm_sq_le_ker_sectionLinearization (hm2 : 2 ≤ m) 
     (F := F') (V := E')
   set e := trivializationAt F' E' z
   have hzb : z ∈ e.baseSet := mem_baseSet_trivializationAt F' E' z
-  set φ : X → F' := fun y ↦ (e ⟨y, s y⟩).2 with hφ_def
+  set φ : X → F' := fun y ↦ (e ⟨y, s y⟩).2
   have hφm : ContMDiffAt J 𝓘(ℝ, F') m φ z :=
     ((e.contMDiffAt_iff (n := m) (IM := J) (IB := J)
       (f := fun x ↦ TotalSpace.mk' F' x (s x)) (x₀ := z) (e.mem_source.2 hzb)).1 hsm).2
   have hφ2 : ContMDiffAt J 𝓘(ℝ, F') 2 φ z := hφm.of_le hm2
-  have hφz : φ z = 0 := by
-    simp only [hφ_def, hz, ← e.continuousLinearMapAt_apply_of_mem (R := ℝ) hzb, map_zero]
+  have hφz : φ z = 0 := (e.snd_apply_eq_zero_iff ℝ (v := ⟨z, s z⟩) hzb).2 hz
   -- An injective linear map `A` into a Euclidean space with `‖A (φ y)‖ ≤ ‖s y‖` near `z`.
   obtain ⟨A, hAinj, hAev⟩ := exists_injective_norm_trivializationAt_le F' E' z
   have hbound : ∀ᶠ y in 𝓝 z, ‖A (φ y)‖ ≤ ‖s y‖ := hAev.mono fun y hy ↦ hy (s y)
