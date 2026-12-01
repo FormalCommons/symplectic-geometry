@@ -155,8 +155,7 @@ theorem contMDiffWithinAt_of_contMDiffWithinAt_lift (f : K)
     (hq : ContMDiffWithinAt IX I' n (fun y ↦ (q y).proj) s x)
     (hl : ContMDiffWithinAt IX (I.prod 𝓘(𝕜, F)) n (fun y ↦ Pullback.lift f (q y)) s x) :
     ContMDiffWithinAt IX (I'.prod 𝓘(𝕜, F)) n q s x := by
-  simp only [Bundle.contMDiffWithinAt_totalSpace_iff, trivializationAt,
-    FiberBundle.pullback_trivializationAt', Trivialization.pullback_apply,
+  simp only [Bundle.contMDiffWithinAt_totalSpace_iff, Pullback.trivializationAt_snd,
     Pullback.lift_proj] at hl ⊢
   exact ⟨hq, hl.2⟩
 

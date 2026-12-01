@@ -22,6 +22,7 @@ import TauCeti.Geometry.Manifold.VectorBundle.Pullback
 import TauCeti.LinearAlgebra.Dimension.Submodule
 import TauCeti.Topology.Algebra.Module.FiniteDimension
 import TauCeti.Geometry.Manifold.MFDeriv.Basic
+import TauCeti.Topology.FiberBundle.Pullback
 public import SymplecticGeometry.Geometry.Manifold.VectorBundle.RestrictScalars
 
 /-!
@@ -318,8 +319,7 @@ theorem trivializationAt_linearSection_snd (ℓ : (Fin (n + 2) → ℂ) →ₗ[�
       ⟨y, X.linearSection ℓ y⟩).2 =
       ℓ (Fin.insertNth (α := fun _ ↦ ℂ) ((twistCore (𝕜 := ℂ) 1).indexAt (z : ℙ ℂ _)) 1
         (affineChart ((twistCore (𝕜 := ℂ) 1).indexAt (z : ℙ ℂ _)) (y : ℙ ℂ _))) := by
-  rw [linearSection_apply, trivializationAt, FiberBundle.pullback_trivializationAt',
-    Trivialization.pullback_apply, Pullback.lift_mk, coe_embedding]
+  rw [linearSection_apply, Pullback.trivializationAt_snd, Pullback.lift_mk, coe_embedding]
   funext k
   refine (twistSumCore_trivializationAt_apply_snd (fun _ ↦ 1) _ _
     (Projectivization.linearSection ℓ _) k).trans ?_
