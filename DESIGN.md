@@ -2528,7 +2528,8 @@ complete target and a function on the whole half-space.
   `TauCeti.SmoothAlmostComplexStructure`: $N_J(v,Jv)=0$; naturality,
   `nijenhuis_pullback`, for Tau Ceti's `pullback` along a diffeomorphism,
   from `mfderiv_nijenhuis_of_eventually_related`; and the formula of
-  $N_J$ through any torsion-free covariant derivative on $TM$, with the
+  $N_J$ through any torsion-free covariant derivative on $TM$ (from Tau Ceti's
+  `nijenhuis_eq_hom_of_isTorsionFree`), with the
   milestone as one theorem) and
   `Geometry/Manifold/Complex/Integrable.lean`
   (`TauCeti.SmoothAlmostComplexStructure.IsIntegrable J`: every point lies
