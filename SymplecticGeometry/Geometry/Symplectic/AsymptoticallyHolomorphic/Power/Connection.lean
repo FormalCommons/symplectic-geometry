@@ -28,6 +28,7 @@ import TauCeti.Geometry.Manifold.VectorBundle.Bilinear.SmulRight
 import TauCeti.Geometry.Manifold.VectorBundle.Bilinear.Section
 import TauCeti.Geometry.Manifold.VectorBundle.Complexification
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.CovariantDerivative.Regularity
+import SymplecticGeometry.Geometry.Manifold.IsManifold.Basic
 
 /-!
 # The connection on the powers of a principal circle bundle
@@ -501,8 +502,6 @@ theorem contMDiffOn_powerConnectionForm (b : B) :
     congr 1
     simp
     ring
-  let _ : ∀ x : B, IsNormableSpace ℝ (TangentSpace IB x) :=
-    fun x ↦ instIsNormableSpaceTangentSpace IB x
   simp only [hA]
   exact fun x hx ↦ ContMDiffWithinAt.clm_bundle_flip (V₁ := fun y : B ↦ TangentSpace IB y)
     (V₂ := PowerBundle P k) (V₃ := PowerBundle P k)
