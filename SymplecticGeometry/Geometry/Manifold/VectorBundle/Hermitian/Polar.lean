@@ -117,12 +117,7 @@ theorem sphereScale_homeomorph_normalizedFrame [NormedAddCommGroup F] [NormedSpa
     [∀ x, IsScalarTower ℝ ℂ (V x)] (v : TotalSpace F V) :
     sphereScale (ManifoldTotalSpace.homeomorph _ _ ⟨v.proj, normalizedFrame (F := F) v.snd⟩,
       ‖v.snd‖) = v := by
-  rw [sphereScale_homeomorph]
-  refine TotalSpace.ext rfl (heq_of_eq ?_)
-  obtain h | h := eq_or_ne v.snd 0
-  · simp [h]
-  · rw [frame_normalizedFrame_one h, RCLike.real_smul_eq_coe_smul (K := ℂ), smul_smul,
-      RCLike.ofReal_eq_complex_ofReal, mul_inv_cancel₀ (by simpa using h), one_smul]
+  simp
 
 section Smooth
 
