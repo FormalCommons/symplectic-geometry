@@ -7940,9 +7940,11 @@ containing `ι '' closedBall 0 1`:
       open range of labels, so neither the leaf `u_m` nor the leaf
       `ℓ̂₁ ^ 2` is covered by it. Both are covered by an overlap of
       labels with the neighbouring family, on which the two families
-      have the same leaves, and so the same `H`, as `H = -u` on each
-      leaf and the leaves of an overlap fill the region between its end
-      leaves (`deriv_label_neg`).
+      have the same leaves. Both level functions are `-u` on the leaf
+      `u`, so they agree at the points of the leaves of the overlap.
+      Off the leaves the lemma says nothing: near the axis, at `s < 0`,
+      each application's `H` comes from a strip chosen in its own proof,
+      and two applications need not agree there.
       - At `u_m`: `J u = gradualFamily δ₀ α γ ℓ u_c u` on
         `Ioc 0 (u_m + Δ / 2)` (*The end at `u_m`*), and
         `gradualFamily` does not involve `u_m`. So the chain applies
@@ -7970,7 +7972,9 @@ containing `ι '' closedBall 0 1`:
       So the gluing (#12627) switches from `M` to the join at a label
       in `Ioo u_m (u_m + Δ / 2)` and from the join to `S` at a label in
       `Ioo u_s (ℓ̂₁ ^ 2)`, where both level functions are smooth and
-      equal, and needs no cut-off there.
+      agree on the leaves. Their agreement off the leaves, at the points
+      with `s < 0` near the axis of a switch leaf, is not given here:
+      making the switch smooth there is left to the gluing (#12627).
   - *What the chain takes from the join.*
     - *The second product.* The second interval of the level lemma is
       item 5 of *What the margin needs on these leaves (#12586)* for the
