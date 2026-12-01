@@ -6,7 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Symplectic.Weinstein.Complement.Modification.Local
-public import SymplecticGeometry.Analysis.Complex.HolomorphicQuadratic
+import SymplecticGeometry.Analysis.Complex.HolomorphicQuadratic
 
 /-!
 # The change near a zero of `∇′s`: the critical point at the centre
