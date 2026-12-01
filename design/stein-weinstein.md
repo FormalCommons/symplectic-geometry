@@ -4611,10 +4611,10 @@ containing `ι '' closedBall 0 1`:
        across the join* in *The join `M`–`S` (#12797)*): the leaves whose
        turns move from `R` near `C * γ` out to `R` near `1`, which no
        family so far does.
-    3. `S`, for `u ∈ Icc (sqrtBendLabel α γ ℓ 0 ^ 2) u₃`: the family of
-       the leaf `1` above, `bendSqrtFamily δ₀' α γ ℓ` from its parameter
-       `0` on, read through `w ↦ sqrtBendLabel α γ ℓ w ^ 2`; the join
-       `M`–`S` takes the labels `Icc u_m (sqrtBendLabel α γ ℓ 0 ^ 2)`
+    3. `S`, for `u ∈ Icc (sqrtBendLabel α γ ℓ w₁ ^ 2) u₃`: the family of
+       the leaf `1` above, `bendSqrtFamily δ₀' α γ ℓ` from a parameter
+       `w₁ > 0` on, read through `w ↦ sqrtBendLabel α γ ℓ w ^ 2`; the join
+       `M`–`S` takes the labels `Icc u_m (sqrtBendLabel α γ ℓ w₁ ^ 2)`
        between them.
     And the joins `N`–`M` and `M`–`S`: on an overlap of labels both
     descriptions are one formula, or a family of leaves runs between
@@ -5615,7 +5615,7 @@ containing `ι '' closedBall 0 1`:
       least standard label is `ℓ̂₀ ^ 2`, as `sqrtBendLabel` does not
       involve `δ₀`. So `M` may be taken up to that label, and the chain
       takes `u_m` below it, with the join `M`–`S` on
-      `Icc u_m (ℓ̂₀ ^ 2)` (*The labels across the join* in the next
+      `Icc u_m (sqrtBendLabel α γ ℓ w₁ ^ 2)` (*The labels across the join* in the next
       item).
   - *The statement.* In the same file:
 
@@ -5983,21 +5983,25 @@ containing `ι '' closedBall 0 1`:
     The standard label of its leaf `w` is `sqrtBendLabel α γ ℓ w ^ 2`,
     which does not involve `δ₀'` and increases with `w` from `ℓ̂₀ ^ 2`
     at `w = 0`.
-    - *The choice.* The chain uses `S` from its parameter `0` on. The
-      join has the labels `u ∈ Icc u_m (ℓ̂₀ ^ 2)`, and `S` the labels
-      from `ℓ̂₀ ^ 2` to `u₃`. Starting `S` at a parameter `w₁ > 0` gains
-      nothing: it only moves the end of the join up, inside the range of
-      labels of `S`, which is short (of order `γ ^ 4`) and has to contain
-      both `1` and `u₃`.
+    - *The choice.* The chain uses `S` from a parameter `w₁ > 0` on,
+      with `ℓ̂₁ = sqrtBendLabel α γ ℓ w₁ < 1`. The join has the labels
+      `u ∈ Icc u_m (ℓ̂₁ ^ 2)`, and `S` the labels from `ℓ̂₁ ^ 2` to `u₃`.
+      Starting at `w₁ > 0` is what lets the chain be smooth where the
+      join meets `S`: on the labels from `ℓ̂₀ ^ 2` to `ℓ̂₁ ^ 2` the join
+      passes from its dilation to the motion of `S` and ends on an
+      interval of labels where it is `S` (*The leaves of the join*
+      below). `S` has no leaves `w < 0` to overlap with instead, since
+      `IsShapeLevelMarginAt.shapeGraphOverR_mul_sub` asks `q ≤ 1`. With
+      `ℓ̂₁ < 1` the labels of `S` still contain `1` and `u₃`.
     - *How the labels meet.* Every leaf of the chain has one label, its
       standard label `u`: its standard part is the level `-u` of
       `64 * t - s`, as for `N` and `M`. For `M` and the join the label
       is the parameter of the family (for `M` by *The parameters* of
       the profile). For `S` the parameter is `w` and not the label: the
-      leaf of label `u ∈ Icc (ℓ̂₀ ^ 2) u₃` of the chain is the leaf `w`
+      leaf of label `u ∈ Icc (ℓ̂₁ ^ 2) u₃` of the chain is the leaf `w`
       of `S` with `sqrtBendLabel α γ ℓ w ^ 2 = u`, the label change of
       #12551. At its ends the join meets the leaf `u_m` of `M` and the
-      leaf `w = 0` of `S`.
+      leaf `w = w₁` of `S`.
     - *The bounds on `u_m`.* The chain takes `0 < u_c < u_m < ℓ̂₀ ^ 2`
       and `2 * δ₀ * log (u_m / u_c) ≤ 1`, its conditions on `u_m`,
       stated here once. The upper bound is strict:
@@ -6014,6 +6018,283 @@ containing `ι '' closedBall 0 1`:
       `exists_gradualFamily_margin` keeps the weak hypothesis
       `u_m ≤ ℓ̂₀ ^ 2`: `M` and its bounds hold up to `ℓ̂₀ ^ 2`, as
       `λ ≤ 1`, and the chain applies it with `u_m < ℓ̂₀ ^ 2`.
+  - *The leaves of the join (#12798).* Each leaf is the smoothed minimum
+    of two leaves, dilated as the leaves of `M` are: the gradual lead-in
+    of the profile, shifted to smaller `y`, and a leaf of the kind of `S`
+    whose cylinder is lowered and whose turn and Struwe piece shrink from
+    the scale of `δ₀` to that of `δ₀'`. On its last labels the dilation
+    hands over to the motion of `S` itself, so that the join ends on an
+    interval of labels where it is `S`. Write
+    `ℓ̂₁ = sqrtBendLabel α γ ℓ w₁` (*The choice* above), `a = log (ℓ̂₁ / ℓ̂₀)`,
+    `u_e = ℓ̂₀ ^ 2 * exp (-a * κ)`, `u_s = ℓ̂₀ ^ 2 * exp (a * (1 - κ))`,
+    so that `u_e ≤ ℓ̂₀ ^ 2 < u_s < ℓ̂₁ ^ 2`, `Δ = u_e - u_m`,
+    `t u = (u - u_m) / Δ` and `v u = log (u / u_c)` as for `M`; `δ`,
+    `y_h`, `y_x`, `L = gradualLead δ y_h y_x` and the ramp `F` (with its
+    constant `κ`) as in the item of the profile, all from `δ₀`; `x₁`,
+    `κ₀` and `d = D / 2` as in #12494; `q w = exp (-α * γ ^ 2 * w)` as
+    there; and `μ = log (δ₀ / δ₀')`.
+    - *Why this shape.* Three facts fix it. First, the parts of the leaf
+      `0` of `bendSqrtFamily δ₀` from its line on (the line
+      `y = ℓ + d * σ`, the join of #12495 and `ℓ̂₀ * Θ (y / ℓ̂₀)`) do not
+      involve `δ₀`, so that part is the same in `M`, in the join (up to the
+      offset `d * β` of the line below) and in
+      `S`, and only the dilation by `√(λ u)` moves it, which keeps its
+      standard part a standard leaf of label `u`. Second, shrinking the
+      scale `δ` of the Struwe piece moves it to smaller `R`, against the
+      motion of the chain: with `R - ℓ = δ * G (σ / δ)` on it, where
+      `G x = d * K + ∫ z in K..x, 1 / √(log z)`, one has
+      `G x - x * G' x = d * K / 2 + ∫ z in K..x, 1 / (2 * log z ^ (3 / 2))`,
+      at least `d * K / 2`, by parts and `√(log K) = 2 / d`. So the
+      scale shrinks slowly against the dilation, which moves the steep
+      parts to larger `R` at a speed of order one. Third, the lead-in
+      has slope at most `2 / 3` only below the radius `4 * δ / 3`, so it
+      may meet the other leaf only there. A leaf of `S` at the scale of
+      `δ₀'` turns near `y = ℓ`, where the lead-in is far below it, so
+      the lead-in is first shifted to the left of `ℓ`, while the other
+      leaf still has the scale of `δ₀` and its cylinder is only lowered;
+      the scale shrinks after that, when the lead-in lies above the
+      other leaf on all of `Ici ℓ`.
+    - *The schedules*, smooth in `u`. The dilation factor `λ u`, with
+      `log λ = x - a * F (x / a + κ)` for `x = log (u / ℓ̂₀ ^ 2)`: it is
+      `u / ℓ̂₀ ^ 2` on `Iic u_e`, as for `M`, and `1` on `Ici u_s`, and
+      `d (log λ) / d (log u) = 1 - F' (x / a + κ) ∈ Icc 0 1`. The
+      parameter of `S`, `ϖ u = ϖ₀ (u / λ u)`, where `ϖ₀` is the inverse
+      of `w ↦ sqrtBendLabel α γ ℓ w ^ 2` on `Ioi (-u₂)`, where
+      `sqrtBendLabel` is positive (`Function.invFunOn`, smooth by
+      `ContDiffAt.to_localInverse` as the derivative is positive; no new
+      inverse is defined): `u / λ u = ℓ̂₀ ^ 2 * exp (a * F (x / a + κ))`
+      increases from `ℓ̂₀ ^ 2`, so `ϖ = 0` on `Iic u_e`, `ϖ' ≥ 0`, and
+      `λ u * sqrtBendLabel α γ ℓ (ϖ u) ^ 2 = u` at every label. The
+      shift `s u = s₁ * F' (8 * t - 5)` with
+      `s₁ = y_x - ℓ + 2 * δ * log (4 / γ)`. The lowering of the cylinder
+      `φ u = (μ - φ₁ - φ₂) * F' (8 * t - 7) + (1 / u_m) * ∫ z in u_m..u, F' (8 * t z - 4) * (1 - F' (x z / a + κ))`,
+      with `φ₁ = Δ * (4 - κ) / (8 * u_m)` and
+      `φ₂ = (1 / u_m) * ∫ z in u_e..u_s, (1 - F' (x z / a + κ)) ≤ (u_s - u_e) / u_m`;
+      on `Iic u_e` the integral is `Δ / 8 * F (8 * t - 4)`. The
+      shrinking of the scale `θ u = F' (8 * t - 6) * φ u`. The width
+      `w u = δ * exp (-ψ u) / 100` with
+      `ψ = φ - Δ / (8 * u_m) * (F (8 * t - 4) - F (8 * t - 6))`, so that
+      `ψ = 0` up to `t = 3 / 4`, `ψ' = F' (8 * t - 6) * φ' ≥ 0`, and
+      `ψ = φ - Δ / (4 * u_m)` from `t = 7 / 8` on. In order: `φ` starts
+      at `t = 1 / 2` with `φ' ≥ 1 / u_m` from `t = 5 / 8` to `t = 1`,
+      the shift runs on `Icc (5 / 8) (3 / 4)`, `θ` catches up with `φ`
+      on `Icc (3 / 4) (7 / 8)`, `φ = θ` grows by `μ - φ₁ - φ₂` on
+      `Icc (7 / 8) 1`, and on `Icc u_e u_s` the dilation stops while
+      `ϖ` starts, `φ` growing by `φ₂` at the rate
+      `(1 - F' (x / a + κ)) / u_m`. The width stays `δ / 100` up to
+      `t = 3 / 4` and from there follows `φ`. All are constant for
+      `t ≤ 1 / 2` and on `Ici u_s`, where `φ = θ = μ`;
+      `0 ≤ φ - θ ≤ Δ / (2 * u_m)`. Write `λ_c = δ₀ * exp (-φ)`, the
+      cylinder level, and `δ₀* = δ₀ * exp (-θ)`, the scale, with
+      `δ* = x₁ * δ₀* / κ₀`; from `t = 7 / 8` on,
+      `w = c₀ * x₁ * λ_c` with the constant
+      `c₀ = exp (Δ / (4 * u_m)) / (100 * κ₀) ≤ 1 / 98`.
+    - *The formula.* In a new file `Surround/GradualJoin.lean`,
+      importing `Surround/GradualProfile.lean` and
+      `Surround/SqrtBendFamily.lean`:
+      `gradualJoinInner α γ ℓ λ_c δ₀* ϖ R = x₁ * λ_c * exp (-α * ϖ) + q ϖ * (bendLeaf δ* ℓ d R - x₁ * δ₀*)`,
+      the inner family, with `D` written out in `γ`; the leaf
+      `Σ = sqrtJoinFamily (gradualJoinInner α γ ℓ λ_c δ₀*) α γ ℓ (ϖ u)`,
+      the inner leaf joined to the line and the standard leaf as #12495 joins those of `S`; and
+      `gradualJoinFamily δ₀ δ₀' α γ ℓ u_c u_m w₁ u R = √(λ u) * smoothedMin (w u) (L (v u) (y + s u)) (Σ y)`
+      with `y = R / √(λ u)`, every schedule written out, and the `_def`
+      lemmas. Write `J` for it. `gradualJoinInner α γ ℓ λ_c δ₀* ϖ` is
+      `bendFamily δ₀* α γ ℓ d ϖ - x₁ * (δ₀* - λ_c) * exp (-α * ϖ)`: at
+      `ϖ = 0` it is `bendFamily δ₀* 1 0 ℓ d (φ - θ)`, so up to `u_e` its
+      line is `y = ℓ + d * β + d * σ` with
+      `β = x₁ * (δ₀* - λ_c) ∈ Icc 0 (x₁ * δ₀)`, in the range of offsets
+      that the join of #12495 takes, and the margin of `bendLeaf`
+      carries over by `IsShapeLevelMarginAt.shapeGraphOverR_mul_sub`
+      with `q = 1` and `b = β`; from `t = 7 / 8` on, `λ_c = δ₀*` and it
+      is `bendFamily δ₀* α γ ℓ d`, so that
+      `Σ = bendSqrtFamily δ₀* α γ ℓ (ϖ u)`. The formula is smooth in
+      `(u, R)` on `Ioo 0 (ℓ ^ 2) ×ˢ Ioi 0`, which contains the labels of
+      the join and those of `S` up to `1`:
+      `bendLeaf δ ℓ d R` is smooth in `(δ, R)` on `Ioi 0 × ℝ`, as
+      `H = ℓ + d * K * δ - δ * struweShape 1 1 0 K` is linear in `δ`,
+      the turn is `δ * A ((R - H) / δ)` and its join to the line has the
+      width `K * δ / 10`; and the schedules, `√λ` and `v` are smooth,
+      `ϖ` because `u / λ u < ℓ ^ 2` there.
+    - *The hypotheses*, besides those of `exists_gradualFamily_margin`
+      and *The bounds on `u_m`* above: `2 * δ₀ * log (1 / u_c) ≤ 1`, so
+      that the label `v` of the profile stays in its range up to the
+      label `1`; `0 < w₁` and `ℓ̂₁ < 1`; `Δ ≤ u_m / 80`;
+      `10 ^ 4 * K * δ₀ * (1 + μ) ≤ Δ`; `u_s - u_e ≤ u_m / 20`, so that
+      `φ₂ ≤ 1 / 20`, which holds for `γ` small, as `ℓ̂₁ ^ 2 - u_e` is
+      of order `γ ^ 4` and `u_m > u_c = (C * γ) ^ 2`; and
+      `δ₀' ≤ u_c * δ₀ ^ 2 / 20`, which gives
+      `μ ≥ φ₁ + φ₂` and `δ₀' < δ₀`.
+      The last is the bound of *The ends* of the profile, that the
+      cylinders of `S` lie below those of the leaf `u_m` of `M`. `K` is
+      the `exp (16 / D ^ 2)` of #12495; `K * δ₀` is below every power of
+      `γ` as `γ` tends to `0`, by the hypothesis on `δ₀`, so the fourth
+      bound leaves room.
+    - *The end at `u_m`.* For `t ≤ 1 / 2` the schedules are `w = δ / 100`,
+      `s = 0`, `φ = θ = 0`, `ϖ = 0` and `λ u = u / ℓ̂₀ ^ 2`, so
+      `gradualJoinInner` is `bendLeaf δ ℓ d`,
+      `Σ` is `bendSqrtFamily δ₀ α γ ℓ 0`, the smoothed minimum is
+      `gradualProfile δ₀ α γ ℓ (v u)`, and `J u = gradualFamily δ₀ α γ ℓ u_c u`
+      on `Iic (u_m + Δ / 2)`. The join and `M` are one formula on an
+      overlap of labels around `u_m`, past the end leaf on both sides.
+    - *The end at `ℓ̂₁ ^ 2`.* From `t = 1` on, `L (v u) (y + s₁) > Σ y + w`
+      for every `y ≥ 0` (below), so the smoothed minimum is `Σ`
+      (`smoothedMin_eq_min`) and `J = √λ * Σ (R / √λ)`. On `Ici u_s`,
+      `λ = 1`, `φ = θ = μ`, so `λ_c = δ₀* = δ₀'`, and `ϖ u = ϖ₀ u`, so
+      `J u = bendSqrtFamily δ₀' α γ ℓ (ϖ₀ u)`: the join is `S` read
+      through its labels on `Icc u_s 1`, an interval of labels around
+      its end leaf, the leaf `w₁` of `S`, on both sides.
+    - *The lead-in above `Σ` from `ℓ` on*, once `s = s₁`. For
+      `y + s₁ ≥ y_h`, `L (v u) (y + s₁) = exp (1 / 9) * δ * exp ((y + s₁ - y_x) / (2 * δ))`,
+      which is at least `(4 * δ / γ) * exp ((y - ℓ) / (2 * δ))` for
+      `y ≥ ℓ`, so at least `4 * δ / γ + (2 / γ) * (y - ℓ)`. And
+      `Σ y ≤ x₁ * λ_c + (2 / γ) * (y - ℓ)` there: `Σ` is the cylinder
+      `x₁ * λ_c * exp (-α * ϖ)` up to `H - 2 * δ* / 9 > ℓ` and has slope
+      at most `2 / γ`, as `S` has. So `L ≥ Σ + w` on `Ici ℓ`, whatever
+      `λ_c`, `δ₀*` and `ϖ`. On `Icc 0 ℓ`, `Σ ≤ x₁ * λ_c`, and `L` is
+      increasing, at least `L (v u) 0 = exp (-v u) * r₀ ≥ u_c * δ ^ 2 / 12`
+      for `u ≤ 1`; from `t = 1` on, `λ_c ≤ δ₀' * exp φ₂` and
+      `w ≤ x₁ * λ_c / 98`, so this exceeds `Σ + w` there too.
+    - *The leaves move inwards.* `J = smoothedMin W 𝓛 𝓢` with
+      `W = √λ * w`, `𝓛 = √λ * L (v u) (y + s)` and `𝓢 = √λ * Σ y`, by
+      `smoothedMax_eq_mul_smoothedMax_one`. By
+      `hasDerivAt_smoothedMin_weighted`, `∂J/∂u` is a weighted average
+      of `∂𝓛/∂u` and `∂𝓢/∂u`, with the weight of each zero where it
+      exceeds the other by `W`, plus `W'` times the derivative in the
+      width, which lies in `Icc (-3 / 2) 0` and vanishes where the two
+      differ by `W` or more (by `monotoneOn_smoothedMax_width`, and
+      `smoothedMin_add_add_right` with the homogeneity in the width).
+      So it is enough that `𝓛` and `𝓢` move inwards wherever they are
+      within `W` of the minimum, and that the width term does not move
+      `J` outwards where it is not zero.
+      - `𝓛` moves inwards everywhere. With `y' = y + s` and `p_y` the
+        log-slope of `L` at `y'`, `u * (-∂(log 𝓛)/∂u)` is
+        `k_M - (s / 2 + u * s') * p_y` up to `u_e`, where
+        `k_M = h_P + (y' * p_y - 1) / 2`
+        is the `k` of *Where each clause comes from* in the item of `M`.
+        There `k_M ≥ y' * p_y / 7`, and `p_y = 0` for `y' ≤ 1 / 8`. So
+        `s / 2 + u * s' < 1 / 56` is enough, and it holds:
+        `s' ≤ 16 * s₁ / Δ ≤ 1 / 120` and `s ≤ s₁ ≤ 3 * d * K * δ`, as
+        `y_x ≤ ℓ + 2 * d * K * δ`. Past `u_e`, where `J = √λ * Σ`, `𝓛`
+        is not used.
+      - `𝓢` moves inwards everywhere from `t = 5 / 8` on. Write
+        `ρ = Σ y`. Its `u`-derivative over `√λ` is the sum of the
+        dilation `(λ' / λ) * (ρ - y * ρ') / 2`, with
+        `λ' / λ = (1 - F' (x / a + κ)) / u`, the lowering
+        `-x₁ * λ_c * exp (-α * ϖ) * φ'`, the shrinking, `-θ'` times the
+        derivative of `ρ` in `θ` at fixed `λ_c` and `ϖ`, and the motion
+        of `S`, `ϖ'` times the derivative of `ρ` in `ϖ`, which is
+        negative (the sign of `∂ρ/∂u` of `sqrtJoinFamily`, as for `S`)
+        and only helps. Up to `u_e`, `ϖ = 0` and `λ' / λ = 1 / u`; on
+        `Icc u_e u_s` the dilation, `φ'` and `θ'` all carry the factor
+        `1 - F' (x / a + κ)`, so the comparisons below hold there as up
+        to `u_e`, and on `Ici u_s` `J` moves as `S` does. The dilation
+        is positive only
+        where `ρ' < ρ / y`, that is on the cylinder and on the turn
+        below the radius `x₁ * λ_c + δ* * (exp (1 / 100) - κ₀)` (beyond,
+        the Struwe slope `√(log (r / δ*))` exceeds `r / y`, as
+        `y ≥ 9 / 10`). There `ρ ≤ 21 * x₁ * λ_c / 20`, as
+        `φ - θ ≤ 1 / 160`, so `φ' ≥ 1 / u_m > 21 / (40 * u)` makes the
+        sum negative. The shrinking moves `ρ` outwards by at most
+        `δ* * θ' * ((z + G 1) * ρ' + 3 * K / 20)`, with
+        `z = (y - H) / δ* ≤ 2 * d * K` before the line and
+        `G 1 ≤ d * K`; the last term is that of the width `K * δ* / 10`
+        of the join with the line, and is there only on that join, and
+        the part `-δ* * θ' * (A - κ₀)` of the derivative lowers `ρ`.
+        Where `ρ ≤ y * ρ' / 2` the dilation lowers `ρ` by at least
+        `ρ' / (5 * u)`, and by at least `1 / (2 * u)` on the join with the
+        line, where `ρ' ≥ 2`. Where `y * ρ' / 2 < ρ ≤ y * ρ'` the slope
+        is a small multiple of `δ*`, so again `ρ ≤ 21 * x₁ * λ_c / 20`,
+        and the lowering `x₁ * λ_c * φ'` covers the shrinking. Both need
+        only `θ' * K * δ₀` small, and
+        `θ' ≤ 1 / u_m + 32 * μ / Δ ≤ 1 / (110 * K * δ₀)`. The factor
+        `q ϖ ∈ Icc (√(7 / 8)) 1` of the inner family past `u_e` changes
+        these constants by at most `√(8 / 7)`. The line moves by
+        `d * β'` up to `u_e`, with
+        `|β'| ≤ x₁ * δ₀* * θ'`, far less than the dilation's `ℓ / (2 * u * d)`
+        there, and past `u_e` as the line of `bendFamily δ₀*` does; the
+        join of #12495 and the standard part move by the
+        dilation and by the motion of `S` alone, inwards as `e > 1` there
+        (the item of #12495).
+      - For `t ≤ 5 / 8`, `𝓢` is not within `W` of the minimum where it
+        might move outwards. There `s = 0` and `θ = 0`, so `J` is the
+        smoothed minimum of the profile's own two leaves, `Σ` lowered by
+        `β ≤ x₁ * δ₀ * Δ / (8 * u_m) ≤ δ / 640`, with `β = 0` up to
+        `t = 1 / 2`, and `w = δ / 100`. The points where `𝓢`
+        could move outwards have `Σ ≤ exp (1 / 100) * δ`, so they lie
+        before the crossing of piece 3 of the profile, where `S` has
+        radius about `exp (1 / 9) * δ`; there `log L - log S` has
+        increased at the rate of at least `0.07 / δ` over a length at
+        least `3 * δ / 10`, so `L ≤ (1 - 1 / 50) * S`, and `L` stays
+        below `Σ - W`. The two leaves cross only on piece 3, where both
+        move inwards: `M` there has `k ≥ y * p_y / 7 ≥ 9 / (560 * δ)`.
+      - The width term. Up to `t = 3 / 4`, `w = δ / 100` and
+        `W' = w * (√λ)' > 0`, which lowers `J`. From `t = 3 / 4` on the
+        two leaves are within `W` of each other only on the cylinder of
+        `Σ` (piece 3 below), where `𝓢 = √λ * x₁ * λ_c` and
+        `W = c * 𝓢` with `c = w / (x₁ * λ_c) = exp (φ - ψ) / (100 * κ₀)`,
+        which is at most `1 / 98` and nondecreasing in `u`, as
+        `(φ - ψ)' = (F' (8 * t - 4) - F' (8 * t - 6)) / u_m ≥ 0`.
+        There `J = Φ c 𝓛 𝓢` with
+        `Φ c a b = smoothedMin (c * b) a b`. The smoothed minimum is
+        jointly concave in its width and its two arguments, on positive
+        widths (`smoothedAbs_eq_mul_smoothedAbs_one` makes
+        `smoothedAbs` the perspective of the convex `smoothedAbs 1`,
+        `convexOn_smoothedAbs`), so `Φ c` is concave and positively
+        homogeneous, and `Φ c 0 b = 0` for `c ≤ 1` (`smoothedMin_eq_min`).
+        So `Φ c` is nondecreasing in `a`, and `b * ∂Φ/∂b = Φ - a * ∂Φ/∂a ≥ 0`
+        by concavity against the point `(0, b)`: `J` moves inwards
+        wherever `𝓛` and `𝓢` both do, and the term `c' * ∂Φ/∂c`
+        is at most `0`, as `Φ` is nonincreasing in `c`.
+      So `∂J/∂u < 0` at every `(u, R)` with `u ∈ Icc u_m 1`
+      and `R ≥ 0`, the standard parts included, where `J` is the
+      standard leaf of label `u`. In particular every leaf of the join,
+      and every leaf of `S`, lies strictly below the leaf `u_m` of `M`
+      at every `R ≥ 0`, not only on the cylinders.
+    - *The pieces of each leaf*, over `y = R / √λ`, for #12799:
+      1. The cylinder near the axis: for `y ≤ 1 / 8 - s₁`,
+         `J = √λ * smoothedMin w (exp (-v) * r₀) (x₁ * λ_c * exp (-α * ϖ))`,
+         constant in `R`, which is what the level lemma's `T` needs. It
+         covers `R ≤ √u / 9`.
+      2. The shifted lead-in, where `L (y + s) ≤ Σ y - w`: pieces 1 and
+         2 of the profile at `y + s`. The margin of `L` at `y + s` is
+         read at `y` with the factor `(y + s) / y ≤ 1 + 9 * s₁` on the
+         terms `ρ' / R` and `ρ * ρ' ^ 3 / R` of
+         `isShapeLevelMarginAt_shapeGraphOverR_iff`, since
+         `IsShapeLevelMarginAt.shapeGraphOverR_comp_sub` covers shifts
+         to larger `R` only.
+      3. The crossings, where `|L (y + s) - Σ y| < w`, all before `u_e`.
+         They lie in `Iic (y_x + δ / 4)`, since `L (y + s) ≥ L y ≥ S y + δ / 100`
+         beyond (piece 3 of the profile, and `Σ ≤ S` by
+         `monotone_smoothedMin_left`). So the lead-in has radius at most
+         `4 * δ / 3 + w` and slope at most `7 / 10` there, and `Σ` has
+         slope at most `2 / γ`. Up to `t = 3 / 4`, `w = δ / 100`, as in
+         the profile, and both radii are at least `9 * δ / 10 ≥ 2 * w`:
+         the crossings lie on piece 3 of the profile and, during the
+         shift, over the turn and the Struwe piece of `Σ`, at radii at
+         least `x₁ * λ_c`. From `t = 3 / 4` on they lie in `Icc 0 ℓ`, on
+         the cylinder of `Σ`, at the radius `x₁ * λ_c ≤ x₁ * δ₀`, with
+         `w = c * x₁ * λ_c`, `c ∈ Icc (1 / 101) (1 / 98)`, so both radii
+         are at least `2 * w` there too; and there `Σ' = 0` and
+         `|L'| ≤ 7 / 10`, so the term `(L' - Σ') ^ 2 / w` of
+         `iteratedDeriv_two_smoothedMin_weighted` times the radius is at
+         most `50`, whatever `λ_c`.
+         `isShapeLevelMarginAt_shapeGraphOverR_smoothedMin`
+         applies with `G = 2 / γ`.
+      4. `Σ` itself, where `Σ y ≤ L (y + s) - w`: the cylinder
+         `x₁ * λ_c * exp (-α * ϖ)` up to `H - 2 * δ* / 9`, the turn and
+         the Struwe piece of `bendLeaf δ* ℓ d`, lowered by `β` up to
+         `u_e` and moved as `bendFamily δ₀*` moves them past it, the
+         line, the join of #12495 and the standard leaf
+         `ℓ̂ (ϖ) * Θ (y / ℓ̂ (ϖ))`, on whose standard part `J` is the
+         standard leaf of label `u`. This holds on `Ici (y_x + δ / 4)`
+         for every `t`, on `Ici ℓ` from `t = 3 / 4` on, and on all
+         `y ≥ 0` from `t = 1` on.
+         Where `J ≥ γ` or `R ≥ 1 + γ`, `J` is on this piece and
+         standard, as for `M`.
+    - *Sources.* `CieliebakEliashberg2012`, §4.7, Propositions 4.33 and
+      4.34: the leaves of the model handle, built from the shapes of
+      Lemma 4.31 under the margins of Proposition 4.30. The join, its
+      schedules and the argument for the motion are this design's.
 
   *Whether `M` exists (#12624).* No. For `γ` small enough, given the
   powers involved, no family of leaves with the labels of the chain meets

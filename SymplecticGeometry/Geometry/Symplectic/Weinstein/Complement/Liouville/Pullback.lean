@@ -304,13 +304,11 @@ theorem mpullback_radialMap_correctedPrimitive (hk : 0 < k) (hα : IsCircleConne
       (-fillingContactForm σW ⟨Y, hW.isOutwardPointingField.contMDiff⟩).symplectization.val
         (t, x) := by
   set σN := SmoothForm.mpullback (Subtype.val : nonzeroOpens hs → M) contMDiff_subtypeVal σ
-  set X' := correctedLiouvilleField k α hα hs hσ hh with hX'
+  set X' := correctedLiouvilleField k α hα hs hσ hh
   set β := zeroSetPrimitive α k hα hs - mextDerivₗ I 0 (SmoothForm.ofFunction
     ⟨h ∘ Subtype.val, hh.comp_contMDiff contMDiff_subtypeVal fun x ↦ x.property⟩)
   -- `X'` is the Liouville field of `λ'`: `ι_{X'} dλ' = ι_{X'} σ = λ'`.
-  have hβ : RoughForm.interior X' σN.val = β.val := by
-    rw [hX', correctedLiouvilleField_def]
-    exact hσ.interior_interiorEquiv_symm _
+  have hβ : RoughForm.interior X' σN.val = β.val := interior_correctedLiouvilleField hα hs hσ hh
   have hZα : (mextDeriv β.val).interior X' = β.val := by
     rw [mextDeriv_zeroSetPrimitive_sub_mextDerivₗ α hα hασ hk.ne' hs]
     exact hβ
@@ -737,8 +735,7 @@ private theorem correctedPrimitive_completionMap_toCompletion (hα : IsCircleCon
   -- `ι` pulls `λ' = ι_{X'} σ` back to `ι_Y σ_W`, which is `-λ̂` read on `W`.
   have h1 := DFunLike.congr_fun (congrFun (mpullback_interior ι' Y _
     (SmoothForm.mpullback (Subtype.val : nonzeroOpens hs → M) contMDiff_subtypeVal σ).val hιY) p) w
-  rw [correctedLiouvilleField_def, hσ.interior_interiorEquiv_symm,
-    (SmoothForm.mpullback_eq_iff hιs).1 hισ] at h1
+  rw [interior_correctedLiouvilleField hα hs hσ hh, (SmoothForm.mpullback_eq_iff hιs).1 hισ] at h1
   have h2 : -hW.completionPrimitive.val (hW.toCompletion p)
       (fun i ↦ mfderiv (𝓡∂ (n + 1)) (𝓡 (n + 1)) hW.toCompletion p (w i)) =
         RoughForm.interior Y σW.val p w := by

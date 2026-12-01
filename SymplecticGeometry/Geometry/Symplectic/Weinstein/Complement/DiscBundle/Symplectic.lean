@@ -186,19 +186,13 @@ theorem mfderiv_truncationInteriorDiffeomorph_completionField (hk : 0 < k)
       mpullback (𝓡 (n + 1)) (𝓡∂ (n + 1)) Subtype.val (RoughForm.interior Y' σT.val) := by
     rw [SmoothForm.coe_mpullback]
     exact (mpullback_interior _ _ _ _ fun z ↦ (hval z).mfderiv_apply_mpullback (by simp) Y').symm
-  -- The corrected Liouville field contracts with `σ` to `λ'`.
-  have hZ₂ : RoughForm.interior (correctedLiouvilleField k α hα hs hσ hh)
-      (SmoothForm.mpullback (Subtype.val : nonzeroOpens hs → M) contMDiff_subtypeVal σ).val =
-      (zeroSetPrimitive α k hα hs - mextDerivₗ I 0 (SmoothForm.ofFunction
-        ⟨h ∘ Subtype.val, hh.comp_contMDiff contMDiff_subtypeVal fun x ↦ x.property⟩)).val := by
-    rw [correctedLiouvilleField_def, hσ.interior_interiorEquiv_symm]
   have hq := (SmoothTwoForm.isSymplecticMap_iff_mpullback_eq q.contMDiff).1
     (isSymplecticMap_truncationInteriorDiffeomorph f hk hα hασ hcurv hτ hΨ hs h0 hσ hh hbandr
       hprim hW ι hε hkε hsrc e he hι hpq hdim hεr hcollar hιinj hband hcover hιs hισ hιY)
   exact q.isLocalDiffeomorph.mfderiv_apply_eq_of_interior_eq hσ hq
     (mpullback_truncationInteriorDiffeomorph_correctedPrimitive f hk hα hασ hcurv hτ hΨ hs h0 hσ
       hh hbandr hprim hW ι hε hkε hsrc e he hι hpq hdim hεr hcollar hιinj hband hcover hιs hισ hιY)
-    hZ hZ₂
+    hZ (interior_correctedLiouvilleField hα hs hσ hh)
 
 /-- Along the flow-out `(φ, u) ↦ ψ_u (0, e φ)` of the boundary of the completion, where `ψ` is
 the flow of the completion field, the map `flowOutMap` pulls the corrected primitive `λ'` back to
