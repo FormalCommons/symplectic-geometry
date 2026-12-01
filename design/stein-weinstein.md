@@ -3623,21 +3623,26 @@ containing `ι '' closedBall 0 1`:
     holds on this stretch with absolute constants, once `α` is within a
     power of `γ` of `1 / (128 * γ ^ 2)`.
   - *The level lemma near the axis.* `exists_contDiff_shapeLevel_overR_overS`
-    is applied to `ρ` on `Icc u₀ u₂`, which needs leaves over all of
-    `Ioi 0`. `ρ` is defined there and has what it asks: `uncurry ρ` is
+    needs leaves over all of `Ioi 0`. This item gives the clauses that
+    `ρ`, and with it `axisFamily` on `v ≤ 1 / 8`, contributes to the one
+    application of that lemma in *What #12346 takes*. `ρ` is defined
+    over all of `Ioi 0` and has them: `uncurry ρ` is
     smooth on all of `ℝ × ℝ` (`axisLeaf` is smooth and `λ > 0`);
     `IsConvexShapeOverRAt (ρ u) R` from the margin `1 / 10` by
     `IsShapeLevelMarginAt.isConvexShapeOverRAt`; `∂ρ/∂u < 0` from the
     speed; `0 ≤ ∂ρ/∂R = F'`. Beyond `v = 11 / 50` the leaf of the chart
     is the cylinder `Q = const`, which is not the leaf of the family, so
-    the level function of this chart is used only on the open set
-    swept by the leaves at `v < 1 / 9`; it agrees with that of the
-    Struwe stretch on the leaves they share, both being `-u`. Near the
+    the lemma is not applied to this `ρ` itself: *The family near the
+    axis (#12413)* replaces `axisLeaf` by the Struwe piece from
+    `v = 1 / 8` on, and the lemma is applied once, to the whole family
+    (*What #12346 takes*, there). Near the
     axis, for `R < λ u * (c̃ u - 2 / 9)` the leaf is the cylinder
-    `r = κ₀ * λ u`, so with
-    `σ₀ = (λ u₂ * (c̃ u₂ - 2 / 9)) ^ 2` (`λ * (c̃ - 2 / 9)` decreases in
-    `u`, as `c̃ * (1 - 2 * γ ^ 2) > 2 / 9` for `γ ≤ 1 / 2`, so
-    `γ₁ ≤ 1 / 2`), `T u s = (κ₀ * λ u) ^ 2` for all `s`: `T` is smooth on
+    `r = κ₀ * λ u`. The application takes
+    `σ₀ = (δ₀ * exp (-α * u₂) * (61 / 9)) ^ 2 = (λ u₂ * (61 / 9)) ^ 2`,
+    at most `(λ u * (c̃ u - 2 / 9)) ^ 2` for every `u ≤ u₂`, since
+    `61 / 9 ≤ c̃ - 2 / 9` on the labels of that family (`c̃ ∈ Icc 7 8`)
+    and `λ` decreases in `u`. So
+    `T u s = (κ₀ * λ u) ^ 2` for all `s`: `T` is smooth on
     `Icc u₀ u₂ ×ˢ Ioo (-σ₀) σ₀`, past the axis. Its four clauses are
     `pos_and_deriv_sq_of_deriv_neg` (`CylinderLeaves/NearAxis.lean`)
     for the radius `κ₀ * λ u`: `0 < T`, `0 ≤ T' = 0`,
@@ -3690,11 +3695,198 @@ containing `ι '' closedBall 0 1`:
       `isShapeLevelMarginAt_shapeGraphOverR_smoothedMin_of_imp`.
     - The family `ρ u R = λ u * axisLeaf (R / λ u - c̃ u)`: the relative
       speed in `Icc (α / 12) α`, `t * Hₜ` in
-      `Icc (1 / (2 * α)) (6 / α)`, the margin of every leaf, and the
-      hypotheses of `exists_contDiff_shapeLevel_overR_overS` with the `T`
-      and `σ₀` above, about 350 lines, blocked by the fourth and by the
+      `Icc (1 / (2 * α)) (6 / α)` and the margin of every leaf, about
+      350 lines, blocked by the fourth and by the
       building issues of `hasDerivAt_mul_apply_div` and of
       `IsShapeLevelMarginAt.isConvexShapeOverRAt`.
+
+  *The family near the axis (#12413).* The leaves of #12411 and #12412
+  put together into one family, read over `R` on the whole of its
+  range. With `u₀ = 0` (a shift of the labels changes no speed), a first
+  radius `δ₀ > 0`, `λ u = δ₀ * exp (-α * u)`,
+  `c̃ u = 7 * exp (2 * α * γ ^ 2 * u)` and labels in `Icc 0 u₂` with
+  `2 * α * γ ^ 2 * u₂ ≤ log (8 / 7)`, so that `c̃ u ∈ Icc 7 8`. For the
+  speed `α` of order `1 / (128 * γ ^ 2)` this allows `u₂` up to
+  `64 * log (8 / 7)`, about `8.5`, a range of labels of length more than
+  one, so one family serves and none are chained. The book
+  (`CieliebakEliashberg2012`, §4.7) joins the cylinder and Struwe's
+  solutions of Lemma 4.31 under the margins of Proposition 4.30, as in
+  the proofs of its Propositions 4.33 and 4.34; the family, its labels
+  and its bounds are this design's.
+  - *One profile for the whole leaf.* `axisStruweLeaf v` is `axisLeaf v`
+    for `v ≤ 1 / 8` and `struweOverR v` for `1 / 8 < v`. The two agree
+    on `Icc (1 / 9) (3 / 20)`: at `v = 3 / 20`,
+    `σ ≤ exp (9 / 1600) < 1.00565` and `Q = 999 / 1000 + 1 / 120 > 1.00733`,
+    so `Q - σ ≥ 3 * w`, and with `Q - σ ≥ 4 * w` at `1 / 9` and its
+    concavity on `Ioi 0`, `Q - σ ≥ w` on all of `Icc (1 / 9) (3 / 20)`,
+    where `axisLeaf = σ` (#12412, *The hand-over to the Struwe piece*).
+    So `axisStruweLeaf` is smooth on all of `ℝ`, and the two
+    descriptions of #12411 and #12412 are one formula: no second join and
+    no gluing of two level functions on the overlap `v < 1 / 9`.
+  - *The end of each leaf.* `struweStretchEnd γ c` is the end `X` of the
+    Struwe stretch of #12411, the unique zero of
+    `(1 - γ ^ 2 / 2) * P c x - x * deriv (P c) x` in
+    `Ioc 1 (exp (9 / c ^ 2))`, as a definition with its characterizing
+    lemmas (the review of #12411 asks for a named point). The leaf `u` is
+    `r = axisFamily δ₀ α γ u R` for `R ∈ Ico 0 (axisFamilyEnd δ₀ α γ u)`,
+    with
+    `axisFamily δ₀ α γ u R = λ u * axisStruweLeaf (R / λ u - c̃ u)` and
+    `axisFamilyEnd δ₀ α γ u = λ u * struweShape 1 1 (c̃ u) (struweStretchEnd γ (c̃ u))`,
+    the height `R` at which the leaf reaches `r = λ u * X`. For
+    `R ≥ λ u * (c̃ u + 1 / 9)` the leaf is the Struwe piece
+    `R = struweShape (λ u) 1 (λ u * c̃ u) r` of #12411 read over `R`, at
+    `x = r / λ u ∈ Ioo 1 X`; `struweOverR` is smooth with positive slope
+    on `Ioi 0`, so the over-`r` and over-`R` forms of the stretch are
+    the same curve.
+  - *The statement.* In a new file `Surround/AxisFamily.lean`, beside
+    `exists_shapeFoliation_cylinder` and not a strengthening of it:
+
+    ```
+    theorem exists_axisFamily_margin :
+        ∃ C > 0, ∀ ⦃δ₀ α γ u₂ : ℝ⦄, 0 < δ₀ → 0 < α → γ ∈ Ioc 0 (1 / 3) → 0 < u₂ →
+          2 * α * γ ^ 2 * u₂ ≤ Real.log (8 / 7) →
+          ContDiff ℝ ∞ (Function.uncurry (axisFamily δ₀ α γ)) ∧
+          -- near the axis, every leaf is a cylinder
+          (∀ u ∈ Icc 0 u₂, ∀ R ∈ Icc 0 (δ₀ * Real.exp (-α * u) * (61 / 9)),
+            axisFamily δ₀ α γ u R = axisFamily δ₀ α γ u 0) ∧
+          ∀ u ∈ Icc 0 u₂, ∀ R, 0 ≤ R → R < axisFamilyEnd δ₀ α γ u →
+            let ρ := axisFamily δ₀ α γ
+            -- the relative speed, of one strict sign
+            -deriv (fun u' ↦ ρ u' R) u / ρ u R ∈ Icc (α * γ ^ 2 / 2) (2 * α) ∧
+            -- the slope, and the slope `c = ρ * ρ' / R` of the level
+            deriv (ρ u) R ∈ Icc 0 (3 / 7) ∧ ρ u R * deriv (ρ u) R ≤ R ∧
+            -- the second derivatives, scale-free
+            |deriv (fun u' ↦ deriv (fun u'' ↦ ρ u'' R) u') u| ≤ C * α ^ 2 * ρ u R ∧
+            |deriv (fun u' ↦ deriv (ρ u') R) u| ≤ C * α ∧
+            ρ u R * |iteratedDeriv 2 (ρ u) R| ≤ C ∧
+            -- the margin
+            (0 < R → IsShapeLevelMarginAt (1 / 10) (shapeGraphOverR (ρ u)) (R ^ 2, ρ u R ^ 2))
+    ```
+
+    Its constants are absolute: `C` is the one constant not written
+    out, as it bounds `|axisStruweLeaf''|` on the compact
+    `Icc (-2 / 9) (struweShape 1 1 0 (exp (9 / 49)))`, outside which the
+    profile is constant or has `F'' = 1 / (2 * σ) ≤ 1 / 2`. The
+    hypothesis `γ ≤ 1 / 3` (so `γ₁ ≤ 1 / 3`) puts `α / 12`, the lower
+    speed of the turn, above `α * γ ^ 2 / 2`. The cylinder of every
+    leaf reaches `R = λ u * 61 / 9`, as `61 / 9 ≤ c̃ u - 2 / 9`. The
+    conjuncts stay unbundled, as in
+    `exists_shapeFoliation_cylinder`.
+  - *Where each clause comes from.* On `v ≤ 1 / 8` the leaf is the `ρ`
+    of #12412, and its clauses are those of #12412's fifth building
+    issue: the speed in `Icc (α / 12) α`, the slope `F' ≤ 0.109`, the
+    margin `1 / 10`, and `ρ * ρ' / R = F * F' / y ≤ 1` since `F' ≠ 0`
+    only at `y ≥ 7 - 2 / 9`. On the Struwe stretch, with `x = r / λ u`
+    and `P = P (c̃ u)`, the relative speed of #12412's formula,
+    `α * (1 - (y - 2 * γ ^ 2 * c̃ u) * F' / F)` with `F = σ v`,
+    `F' / F = 1 / (x * deriv P x)` and `y = P x`, is `D / (x * deriv P x)`
+    with the `D` of #12411. #12411's bounds give it in
+    `Icc (α * γ ^ 2 / 2) ((1 + 2 * γ ^ 2) * α)`: on `Ioc 1 x_e`, either
+    `x * P' ≥ 2 * P` and `D ≥ α * x * P' / 2`, or `x * P' < 4 * c` and
+    `D ≥ 2 * α * γ ^ 2 * c`; on `Icc x_e X`, `D ≥ α * γ ^ 2 * c` and
+    `x * P' ≤ c + 1`. The slope is `√(log x) ≤ 3 / c ≤ 3 / 7`, and
+    `ρ * ρ' / R = x * √(log x) / P x < 1`. The margin is that of
+    #12412's third building issue, as `X < exp (9 / c ^ 2)`. The second
+    derivatives: with `a = -∂(log ρ)/∂u`,
+    `∂²ρ/∂u² = ρ * (a ^ 2 + α ^ 2 * ((F' / F)' * (y - 2 * γ ^ 2 * c̃) ^ 2 +
+    (F' / F) * (y - 4 * γ ^ 4 * c̃)))`,
+    `∂²ρ/∂u∂R = α * F'' * (y - 2 * γ ^ 2 * c̃)` and
+    `ρ * ∂²ρ/∂R² = F * F''`, all at `v`, with `y ≤ 10`, `F ≥ 0.98` and
+    `a ≤ 2 * α`.
+  - *The 2-jet of the level function.* In `ShapeFoliation/Density.lean`,
+    beside `sq_mul_fderiv_apply_zero_one_eq_of_overR`, for `H` `C²` at
+    `q = (R ^ 2, ρ u R ^ 2)` with `H (R' ^ 2, ρ u' R' ^ 2) = -u'` near
+    `(u, R)`, `uncurry ρ` `C²` at `(u, R)`, `0 < R` and `0 < ρ u R`:
+    `fderiv_fderiv_apply_eq_of_overR` writes the second derivatives of
+    `H` at `q` through the 2-jet of `ρ`, from the second derivative of
+    `H ∘ G = -fst` for `G (u, R) = (R ^ 2, ρ u R ^ 2)` (Tau Ceti's
+    `TauCeti.fderiv_fderiv_comp_apply`). With `a = -ρ_u / ρ` and `Hₜ`
+    the `fderiv ℝ H q (0, 1)`, solved in the basis `G_u`, `G_R`:
+    `t * Hₜₜ / Hₜ = -(1 + ρ * ρ_uu / ρ_u ^ 2) / 2`,
+    `√(s * t) * Hₛₜ / Hₜ = -ρ_R * (t * Hₜₜ / Hₜ) - ρ_R / 2 + ρ_uR / (2 * a)`
+    and
+    `s * Hₛₛ / Hₜ = -(2 * ρ_R * (√(s * t) * Hₛₜ / Hₜ) + ρ_R ^ 2 * (t * Hₜₜ / Hₜ) -
+    ρ * ρ_R / (2 * R) + (ρ_R ^ 2 + ρ * ρ_RR) / 2)`. Then
+    `add_mul_abs_fderiv_fderiv_le_of_overR`: if `1 ≤ B`, `0 < a`,
+    `|ρ_R| ≤ 1`, `|ρ * ρ_R| ≤ R`, `|ρ_uu| ≤ B * a ^ 2 * ρ`,
+    `|ρ_uR| ≤ B * a` and `|ρ * ρ_RR| ≤ B`, then
+    `s * |Hₛₛ| + 2 * √(s * t) * |Hₛₜ| + t * |Hₜₜ| ≤ 12 * B * Hₜ` (the
+    three ratios are at most `B`, `2 * B` and `7 * B`), so
+    `Λ ≤ 8 + 96 * B` with `|c| ≤ 1`. On the axis, `s = 0`, only the
+    `(u, u)` identity is used, which holds at `R = 0`, and `c = 0` on
+    the cylinder, so `Λ = 12` there.
+  - *The density condition on the whole family.* For `H` with
+    `H (R ^ 2, ρ u R ^ 2) = -u` on the family, by
+    `sq_mul_fderiv_apply_zero_one_eq_of_overR`, `t * Hₜ = 1 / (2 * a)`.
+    The cylinders and the turn give `t * Hₜ ∈ Icc (1 / (2 * α)) (6 / α)`,
+    a ratio of `12`: this is the factor the over-`R` join costs, as
+    #12412 bounds the speed of the join from the slopes, not by the
+    factor `4` of `neg_deriv_smoothedMin_div_le_four_mul_max`. The
+    Struwe stretch gives `Icc (1 / (4 * α)) (1 / (α * γ ^ 2))`. The
+    hand-over between them costs nothing, as the profile is one
+    function there. So on each level, as far as this family goes,
+    `t * Hₜ ∈ Icc (1 / (4 * α)) (1 / (α * γ ^ 2))`, a ratio `4 / γ ^ 2`
+    (`6 ≤ 1 / γ ^ 2` for `γ ≤ 1 / 3`). With `|ρ'| ≤ 3 / 7`, the second
+    product `Hₜ * (√s * |c| + √t) ^ 2 = t * Hₜ * (1 + |ρ'|) ^ 2`
+    (`sqrt_mul_abs_div_add_sqrt_eq_mul_one_add_abs_deriv`) lies in
+    `Icc (1 / (4 * α)) (100 / (49 * α * γ ^ 2))`. The margin is `1 / 10`
+    at every point with `R > 0`, and `1 / 2` on the axis
+    (`isShapeLevelMarginAt_of_graph`, #12412). `Λ`: `a ≥ α * γ ^ 2 / 2`
+    turns the bounds of the statement into those of
+    `add_mul_abs_fderiv_fderiv_le_of_overR` with `B = 4 * C / γ ^ 4`
+    (`C ≥ 1`), so `Λ ≤ 8 + 384 * C / γ ^ 4`, a power of `1 / γ` with an
+    absolute constant. The margin and `t * Hₜ` depend on the leaf and on
+    the family only (`isShapeLevelMarginAt_iff_of_curve`), so these hold
+    for every level function of a family that contains this one.
+  - *What #12346 takes.* #12346 continues each leaf `u ∈ Icc 0 u₂` past
+    the Struwe stretch, by its join over `r` at `x ∈ Icc x_e X`
+    (#12411, *The hand-over*, whose data it reuses: the slope, the label
+    derivative, the relative speed of order `α * γ ^ 2`, `t * Hₜ` and
+    the margin `1 / 10` there), up to the standard leaves. Its leaves have
+    positive slope over `r`, so each continued leaf is again a graph
+    `r = ρ u R` over all `R > 0`, equal to `axisFamily δ₀ α γ u R` for
+    `R ≤ λ u * struweShape 1 1 (c̃ u) (x_e (c̃ u))`, below the join. It
+    states for its part the clauses of `exists_axisFamily_margin`, with
+    its own bounds, and with `0 < ∂ρ/∂R` read off `0 < χ'`, and
+    `∂ρ/∂u < 0` off `0 < ∂χ/∂u`. Then `exists_contDiff_shapeLevel_overR_overS`
+    applies once to the whole family on `Icc 0 u₂ ×ˢ Ioi 0`, a product,
+    with `T u s = axisFamily δ₀ α γ u 0 ^ 2` and
+    `σ₀ = (δ₀ * exp (-α * u₂) * (61 / 9)) ^ 2`, whose clauses are those of
+    #12412's *The level lemma near the axis*. So the assembly needs no
+    local boxes and no gluing: the domain that the review of #12411
+    found not to be a product is that of the stretch over `r`, which
+    this design reads over `R`. The bounds of the previous item then
+    hold for that level function at the points of this family.
+  - *Building issues*, in order, after those of #12411 and #12412, in
+    the new file `Surround/AxisFamily.lean`, importing
+    `Surround/AxisStretch.lean`, `Surround/StruweStretch.lean` and
+    `ShapeFoliation/Density.lean`:
+    - `struweStretchEnd` and its characterizing lemmas: the zero of
+      #12411's `g`, in `Ioo x_e (exp (9 / c ^ 2))`, and the stretch of
+      #12411 as `Ioc 1 (struweStretchEnd γ c)`, about 100 lines,
+      blocked by the first building issue of #12411.
+    - `axisStruweLeaf`: `axisLeaf = struweOverR` on
+      `Icc (1 / 9) (3 / 20)`, its smoothness on `ℝ`, its values, its
+      slope in `Icc 0 (3 / 7)` up to `struweShape 1 1 0 (exp (9 / 49))`,
+      the bound on its second derivative on the compact above, and its
+      margin `1 / 10` at every `y > 0` with
+      `v < struweShape 1 1 0 (struweStretchEnd γ c)` for `c ∈ Icc 7 8`,
+      about 300 lines, blocked by the first and by the third and fourth
+      building issues of #12412.
+    - `axisFamily` and `axisFamilyEnd`: smoothness, the cylinders, the
+      margin of each leaf (`IsShapeLevelMarginAt.shapeGraphOverR_rescale`),
+      the slope bounds and the relative speed in
+      `Icc (α * γ ^ 2 / 2) (2 * α)`, from the fifth building issue of
+      #12412 on `v ≤ 1 / 8` and from the third of #12411 on the stretch,
+      about 350 lines, blocked by the second and by those two.
+    - `fderiv_fderiv_apply_eq_of_overR` and
+      `add_mul_abs_fderiv_fderiv_le_of_overR`
+      (`ShapeFoliation/Density.lean`), about 200 lines, blocked by the
+      building issue of `sq_mul_fderiv_apply_zero_one_eq_of_overR`.
+      #12346 and the assembly use them with the level function of the
+      whole family.
+    - The second derivatives of `axisFamily` and
+      `exists_axisFamily_margin`, about 250 lines, blocked by the third.
 
 - **The model handle on the manifold (issues 14d9–14d15).** Issue 14d
   places the model of `Surround/ModelHandle/` along the disc through

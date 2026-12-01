@@ -15,6 +15,7 @@ import SymplecticGeometry.AlgebraicTopology.Cohomology.LerayHirsch.ProjectiveSpa
 import SymplecticGeometry.AlgebraicTopology.Cohomology.MapComp
 import SymplecticGeometry.Analysis.Normed.Module.TensorProduct.ProjectiveSeminorm
 import TauCeti.Topology.VectorBundle.Orientation.Complex.FirstChernClass.Tensor
+import SymplecticGeometry.Topology.VectorBundle.TensorProduct.FirstChernClass
 import SymplecticGeometry.Topology.VectorBundle.Complex.FirstChernClass
 import SymplecticGeometry.Topology.VectorBundle.ProjectiveBundle.ClassifyingMap
 import SymplecticGeometry.Geometry.Manifold.Projectivization.Tautological
@@ -57,15 +58,14 @@ products gets the same structure from the same instances.
 Both sides are classes in `H²(ℙ ℂ V × ℙ ℂ W; ULift ℤ)`. By the vanishing criterion
 `Projectivization.eq_zero_of_singularCohomologyMap_prodMk_eq_zero` (Leray–Hirsch for the product,
 with `W` finite-dimensional and `ℙ ℂ V` path-connected), it suffices that they agree on the two axes
-`ℙ ℂ V × {y₀}` and `{x₀} × ℙ ℂ W`. Along the inclusion `g` of the first, `T ⊠ T'` pulls back to
-`g^*(pr₁^* T) ⊗ g^*(pr₂^* T')` (`TauCeti.firstChernClass_tensorProduct_pullback`), whose first
-factor is `T` and whose second has the constant section `w₀`, a nonzero vector of `y₀`. That
-factor then does not change the class
-(`TauCeti.firstChernClass_tensorProduct_eq_of_forall_ne_zero`), so `e(T ⊠ T')` pulls back to
-`e(T)`, first Chern classes of lines being Euler classes
+`ℙ ℂ V × {y₀}` and `{x₀} × ℙ ℂ W`. Since `T'` is a line with a nonzero vector over `y₀`,
+`c₁(T ⊠ T')` pulls back along the first axis to `c₁(T)`
+(`TauCeti.firstChernClass_eq_singularCohomologyMap_externalTensor`, of
+`SymplecticGeometry/Topology/VectorBundle/TensorProduct/FirstChernClass.lean`), so `e(T ⊠ T')`
+pulls back to `e(T)`, first Chern classes of lines being Euler classes
 (`SymplecticGeometry.Bundle.firstChernClass_eq_complexEulerClass`); the class `pr₂^* e(T')` pulls
 back through a point, so to zero. The second axis is the same, with
-`TauCeti.firstChernClass_tensorProduct_eq_of_forall_ne_zero_left`.
+`TauCeti.firstChernClass_eq_singularCohomologyMap_externalTensor_left`.
 
 For line bundles `L` and `L'` with finite trivializing covers over a normal base `B`, the
 classifying maps `g : B → ℙ ℂ (Fin N → ℂ)` and `g' : B → ℙ ℂ (Fin M → ℂ)` of
@@ -117,35 +117,13 @@ private theorem complexEulerClass_tensorProduct_tautological_left (y₀ : ℙ �
         (complexEulerClass (r := 0) (ProjectiveTensor ℂ ℂ ℂ)
           (ExternalTensor ℂ (Tautological ℂ V) (Tautological ℂ W))
           (by simp)) := by
-  -- `c ↦ c • y₀.rep`, from `ℂ` to the line `y₀`.
-  let e : ℂ ≃ₗ[ℂ] Tautological ℂ W y₀ := toTautological y₀.rep_ne_zero (submodule_eq y₀)
-  let g : C(ℙ ℂ V, ℙ ℂ V × ℙ ℂ W) := .prodMk (.id _) (.const _ y₀)
-  set A₁ := (ContinuousMap.fst : C(ℙ ℂ V × ℙ ℂ W, ℙ ℂ V)) *ᵖ (Tautological ℂ V)
-  set A₂ := (ContinuousMap.snd : C(ℙ ℂ V × ℙ ℂ W, ℙ ℂ W)) *ᵖ (Tautological ℂ W)
-  -- Instance search does not find the tensor product structure on these nested pull-backs.
-  let := Bundle.TensorProduct.topologicalSpaceTotalSpace ℂ ℂ ((g : _ → _) *ᵖ A₁) ℂ
-    ((g : _ → _) *ᵖ A₂)
-  let := Bundle.TensorProduct.fiberBundle ℂ ℂ ((g : _ → _) *ᵖ A₁) ℂ ((g : _ → _) *ᵖ A₂)
-  let := Bundle.TensorProduct.vectorBundle ℂ ℂ ((g : _ → _) *ᵖ A₁) ℂ ((g : _ → _) *ᵖ A₂)
-  -- The pull-back of the second factor has the nowhere-zero constant section `e 1`.
-  have hs : Continuous fun x ↦ TotalSpace.mk' ℂ (E := (g : _ → _) *ᵖ A₂) x (e 1) :=
-    Pullback.continuous_iff.2 ⟨continuous_id, Pullback.continuous_iff.2
-      ⟨g.continuous, continuous_const (y := (⟨y₀, e 1⟩ : TotalSpace ℂ (Tautological ℂ W)))⟩⟩
-  -- The tautological line is the pull-back of the first factor along `g`, fibre by fibre.
-  have hT : Continuous fun v : TotalSpace ℂ (Tautological ℂ V) ↦
-      TotalSpace.mk' ℂ (E := (g : _ → _) *ᵖ A₁) v.proj v.snd :=
-    (inducing_pullbackTotalSpaceEmbedding _ _ _).continuous_iff.2 <|
-      (continuous_proj_tautological ℂ V).prodMk <|
-        (inducing_pullbackTotalSpaceEmbedding _ _ _).continuous_iff.2 <|
-          (g.continuous.comp (continuous_proj_tautological ℂ V)).prodMk continuous_id
-  have h := firstChernClass_tensorProduct_pullback (F₁ := ℂ) (F₂ := ℂ) (E₁ := A₁) (E₂ := A₂) g
-  rw [firstChernClass_tensorProduct_eq_of_forall_ne_zero (finrank_self ℂ) hs
-      (fun _ ↦ e.map_ne_zero_iff.2 one_ne_zero),
-    ← firstChernClass_eq_of_fiberwise (E := (g : _ → _) *ᵖ A₁) (E' := Tautological ℂ V)
-      (φ := fun _ ↦ .refl ℂ _) hT,
-    SymplecticGeometry.Bundle.firstChernClass_eq_complexEulerClass _ (finrank_self ℂ),
+  -- `y₀.rep`, a nonzero vector of the line `y₀`.
+  have h := firstChernClass_eq_singularCohomologyMap_externalTensor (F₁ := ℂ)
+    (E₁ := Tautological ℂ V)
+    (finrank_self ℂ) ((toTautological y₀.rep_ne_zero (submodule_eq y₀)).map_ne_zero_iff.2
+      one_ne_zero)
+  rwa [SymplecticGeometry.Bundle.firstChernClass_eq_complexEulerClass _ (finrank_self ℂ),
     SymplecticGeometry.Bundle.firstChernClass_eq_complexEulerClass _ (by simp)] at h
-  exact h
 
 /-- On `{x₀} × ℙ ℂ W`, the Euler class of the external tensor product of the tautological lines
 pulls back to that of the tautological line of `ℙ ℂ W`. -/
@@ -155,35 +133,12 @@ private theorem complexEulerClass_tensorProduct_tautological_right (x₀ : ℙ �
         (complexEulerClass (r := 0) (ProjectiveTensor ℂ ℂ ℂ)
           (ExternalTensor ℂ (Tautological ℂ V) (Tautological ℂ W))
           (by simp)) := by
-  -- `c ↦ c • x₀.rep`, from `ℂ` to the line `x₀`.
-  let e : ℂ ≃ₗ[ℂ] Tautological ℂ V x₀ := toTautological x₀.rep_ne_zero (submodule_eq x₀)
-  let g : C(ℙ ℂ W, ℙ ℂ V × ℙ ℂ W) := .prodMk (.const _ x₀) (.id _)
-  set A₁ := (ContinuousMap.fst : C(ℙ ℂ V × ℙ ℂ W, ℙ ℂ V)) *ᵖ (Tautological ℂ V)
-  set A₂ := (ContinuousMap.snd : C(ℙ ℂ V × ℙ ℂ W, ℙ ℂ W)) *ᵖ (Tautological ℂ W)
-  -- As in `complexEulerClass_tensorProduct_tautological_left`.
-  let := Bundle.TensorProduct.topologicalSpaceTotalSpace ℂ ℂ ((g : _ → _) *ᵖ A₁) ℂ
-    ((g : _ → _) *ᵖ A₂)
-  let := Bundle.TensorProduct.fiberBundle ℂ ℂ ((g : _ → _) *ᵖ A₁) ℂ ((g : _ → _) *ᵖ A₂)
-  let := Bundle.TensorProduct.vectorBundle ℂ ℂ ((g : _ → _) *ᵖ A₁) ℂ ((g : _ → _) *ᵖ A₂)
-  -- The pull-back of the first factor has the nowhere-zero constant section `e 1`.
-  have hs : Continuous fun y ↦ TotalSpace.mk' ℂ (E := (g : _ → _) *ᵖ A₁) y (e 1) :=
-    Pullback.continuous_iff.2 ⟨continuous_id, Pullback.continuous_iff.2
-      ⟨g.continuous, continuous_const (y := (⟨x₀, e 1⟩ : TotalSpace ℂ (Tautological ℂ V)))⟩⟩
-  -- The tautological line is the pull-back of the second factor along `g`, fibre by fibre.
-  have hT : Continuous fun v : TotalSpace ℂ (Tautological ℂ W) ↦
-      TotalSpace.mk' ℂ (E := (g : _ → _) *ᵖ A₂) v.proj v.snd :=
-    (inducing_pullbackTotalSpaceEmbedding _ _ _).continuous_iff.2 <|
-      (continuous_proj_tautological ℂ W).prodMk <|
-        (inducing_pullbackTotalSpaceEmbedding _ _ _).continuous_iff.2 <|
-          (g.continuous.comp (continuous_proj_tautological ℂ W)).prodMk continuous_id
-  have h := firstChernClass_tensorProduct_pullback (F₁ := ℂ) (F₂ := ℂ) (E₁ := A₁) (E₂ := A₂) g
-  rw [firstChernClass_tensorProduct_eq_of_forall_ne_zero_left (finrank_self ℂ) hs
-      (fun _ ↦ e.map_ne_zero_iff.2 one_ne_zero),
-    ← firstChernClass_eq_of_fiberwise (E := (g : _ → _) *ᵖ A₂) (E' := Tautological ℂ W)
-      (φ := fun _ ↦ .refl ℂ _) hT,
-    SymplecticGeometry.Bundle.firstChernClass_eq_complexEulerClass _ (finrank_self ℂ),
+  -- `x₀.rep`, a nonzero vector of the line `x₀`.
+  have h := firstChernClass_eq_singularCohomologyMap_externalTensor_left
+    (F₂ := ℂ) (E₂ := Tautological ℂ W) (finrank_self ℂ)
+    ((toTautological x₀.rep_ne_zero (submodule_eq x₀)).map_ne_zero_iff.2 one_ne_zero)
+  rwa [SymplecticGeometry.Bundle.firstChernClass_eq_complexEulerClass _ (finrank_self ℂ),
     SymplecticGeometry.Bundle.firstChernClass_eq_complexEulerClass _ (by simp)] at h
-  exact h
 
 /-- **The Euler class of the external tensor product of two tautological lines.** Let `T` and
 `T'` be the tautological lines of the complex projective spaces `ℙ ℂ V` and `ℙ ℂ W`, with `W`
@@ -287,12 +242,10 @@ theorem complexEulerClass_tensorProduct (hG : finrank ℂ G = 1)
   -- `φ` and `φ'`, continuous into the two factors of the external tensor product over `γ`.
   have hφγ : Continuous fun v : TotalSpace G L ↦
       TotalSpace.mk' ℂ (E := A₁) (γ v.proj) (φ v.proj v.snd) :=
-    (inducing_pullbackTotalSpaceEmbedding _ _ _).continuous_iff.2 <|
-      (γ.continuous.comp (FiberBundle.continuous_proj G L)).prodMk hφ
+    Pullback.continuous_iff.2 ⟨γ.continuous.comp (FiberBundle.continuous_proj G L), hφ⟩
   have hφγ' : Continuous fun v : TotalSpace G' L' ↦
       TotalSpace.mk' ℂ (E := A₂) (γ v.proj) (φ' v.proj v.snd) :=
-    (inducing_pullbackTotalSpaceEmbedding _ _ _).continuous_iff.2 <|
-      (γ.continuous.comp (FiberBundle.continuous_proj G' L')).prodMk hφ'
+    Pullback.continuous_iff.2 ⟨γ.continuous.comp (FiberBundle.continuous_proj G' L'), hφ'⟩
   -- Naturality of `c₁` of a tensor product, read as Euler classes of lines.
   have h := firstChernClass_tensorProduct_eq_singularCohomologyMap_of_fiberwise
     (E₁ := A₁) (E₂ := A₂) (g := γ) (φ₁ := φ) (φ₂ := φ') hφγ hφγ'

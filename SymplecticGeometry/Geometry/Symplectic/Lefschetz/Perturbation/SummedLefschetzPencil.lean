@@ -140,11 +140,10 @@ theorem isLefschetzPencil_pencilMap_add_sum [PreconnectedSpace M]
       (κ := κ) hr]
     with k hregk hsmoothk hcritk hbasek S x c t hS hc hzero hcover hd hinj J' hJ' hJ'x B hB
   set p := pencilMap k (s₀ k + ∑ i ∈ S, t i)
-  have hS' := fun i hi ↦ isPairCorrection_iff.1 (hS i hi)
   have hmemB {y : M} : y ∈ B ↔ s₀ k y = 0 := by
     rw [← Finset.mem_coe, hB, mem_ofPred_eq]
   -- At a critical centre, the chart and the value of the pencil map.
-  have hcrit' := fun i hi hx ↦ hcritk S x c t hS' hd i hi hx J' (hJ'x i hi)
+  have hcrit' := fun i hi hx ↦ hcritk S x c t hS hd i hi hx J' (hJ'x i hi)
   have hval : ∀ i ∈ S, x i ∈ pencilCriticalSet J k (s₀ k) →
       p (x i) = if ‖s₀ k (x i)‖ ≤ 2 * ‖(s₀ k (x i)).1‖ then
           ProjectiveLine.affineParam 0 (D.quotientReading k (x i) (s₀ k) 0 + c i)
