@@ -12,6 +12,7 @@ public import TauCeti.Geometry.Symplectic.Manifold.AlmostComplex.Eigenbundle.Inv
 public import TauCeti.Geometry.Symplectic.Manifold.Surface
 import TauCeti.Geometry.Symplectic.Manifold.AlmostComplex.Basic
 import TauCeti.Geometry.Manifold.VectorField.Related
+import TauCeti.Geometry.Symplectic.Manifold.Nijenhuis.CovariantDerivative
 
 /-!
 # The Nijenhuis tensor: naturality and the formula through a connection
@@ -30,11 +31,11 @@ of a smooth almost complex structure `J`, which with Mathlib's bracket `mlieBrac
   the pullback `h^* J` is the pullback of the Nijenhuis tensor of `J`. This is the case of the
   previous point where `f = h`, `h^* J` and `J` are intertwined by `dh`, and the fields on `M`
   are the pullbacks of fields on `N`;
-* for a covariant derivative `∇` on `TM` whose torsion vanishes at `x`,
-  `N_J(v, w) = (∇_{Jv} J) w - (∇_{Jw} J) v + (∇_v J) (J w) - (∇_w J) (J v)` at `x`, where
-  `∇J` is the induced connection `CovariantDerivative.hom` applied to `J`. The brackets are
-  replaced by `[X, Y] = ∇_X Y - ∇_Y X`, and the anticommutation of `∇_v J` with `J`
-  (Tau Ceti's `CovariantDerivative.hom_apply_apply_anticomm`) brings the result to this form;
+* for a torsion-free covariant derivative `∇` on `TM`,
+  `N_J(v, w) = (∇_{Jv} J) w - (∇_{Jw} J) v + (∇_v J) (J w) - (∇_w J) (J v)`, where
+  `∇J` is the induced connection `CovariantDerivative.hom` applied to `J`. This is Tau Ceti's
+  `nijenhuis_eq_hom_of_isTorsionFree`, whose last two terms the anticommutation of `∇_v J` with
+  `J` (Tau Ceti's `CovariantDerivative.hom_apply_apply_anticomm`) brings to this form;
 * the theorem `nijenhuis_tensor` that collects these with the properties of `N_J` that Tau Ceti and
   `IsIntegrable.nijenhuis_eq_zero` prove.
 
@@ -47,8 +48,6 @@ of a smooth almost complex structure `J`, which with Mathlib's bracket `mlieBrac
   diffeomorphism, on tangent vectors.
 * `TauCeti.SmoothAlmostComplexStructure.nijenhuis_mpullback`: the same on vector fields,
   `N_{h^* J}(h^* X, h^* Y) = h^* N_J(X, Y)`.
-* `TauCeti.SmoothAlmostComplexStructure.nijenhuis_eq_hom_toEndomorphism`: the formula of `N_J`
-  through a torsion-free covariant derivative.
 * `TauCeti.SmoothAlmostComplexStructure.nijenhuis_tensor`: the properties of the Nijenhuis
   tensor, as one theorem.
 
@@ -153,47 +152,6 @@ theorem nijenhuis_mpullback (h : M ≃ₘ⟮I, I'⟯ N) (J : SmoothAlmostComplex
 
 end Pullback
 
-section Connection
-
-variable (cov : CovariantDerivative I E (TangentSpace I : M → Type _))
-
-/-- **The Nijenhuis tensor through a torsion-free connection.** If the torsion of a covariant
-derivative `∇` on `TM` vanishes at `x`, then with `∇J` the induced covariant derivative of `J`,
-`N_J(v, w) = (∇_{Jv} J) w - (∇_{Jw} J) v + (∇_v J) (J w) - (∇_w J) (J v)`. -/
-theorem nijenhuis_eq_hom_toEndomorphism {x : M} (hcov : cov.torsion x = 0)
-    (v w : TangentSpace I x) :
-    J.nijenhuis x v w =
-      cov.hom cov J.toEndomorphism x (J x v) w - cov.hom cov J.toEndomorphism x (J x w) v +
-        cov.hom cov J.toEndomorphism x v (J x w) - cov.hom cov J.toEndomorphism x w (J x v) := by
-  -- Without torsion at `x`, the bracket is `[A, B] = ∇_A B - ∇_B A` there.
-  have hbr {A B : Π y : M, TangentSpace I y} (hA : MDiffAt (T% A) x) (hB : MDiffAt (T% B) x) :
-      mlieBracket I A B x = cov B x (A x) - cov A x (B x) := by
-    have h := cov.torsion_apply hA hB
-    rw [hcov, zero_apply, zero_apply] at h
-    exact (sub_eq_zero.1 h.symm).symm
-  -- The Leibniz rule `∇_u (J B) = (∇_u J) B + J (∇_u B)`.
-  have hJ {B : Π y : M, TangentSpace I y} (hB : MDiffAt (T% B) x) (u : TangentSpace I x) :
-      cov (fun y ↦ J y (B y)) x u = cov.hom cov J.toEndomorphism x u (B x) + J x (cov B x u) :=
-    cov.covariantDerivative_clm_apply cov (J.mdifferentiableAt_toEndomorphism x) hB u
-  set X := extend E v
-  set Y := extend E w
-  have hX : MDiffAt (T% X) x := mdifferentiableAt_extend ..
-  have hY : MDiffAt (T% Y) x := mdifferentiableAt_extend ..
-  have hJX := J.mdifferentiableAt_apply hX
-  have hJY := J.mdifferentiableAt_apply hY
-  have hXx : X x = v := extend_apply_self ..
-  have hYx : Y x = w := extend_apply_self ..
-  conv_lhs => rw [← hXx, ← hYx]
-  rw [J.nijenhuis_apply hX hY, hbr hJX hJY, hbr hX hY, hbr hJX hY, hbr hX hJY, hJ hX, hJ hY,
-    hJ hX, hJ hY, hXx, hYx]
-  have h₁ := cov.hom_apply_apply_anticomm (J.mdifferentiableAt_toEndomorphism x) J.square_neg w v
-  have h₂ := cov.hom_apply_apply_anticomm (J.mdifferentiableAt_toEndomorphism x) J.square_neg v w
-  beta_reduce at h₁ h₂
-  simp only [map_add, map_sub, apply_apply, h₁, h₂]
-  abel
-
-end Connection
-
 /-- **The Nijenhuis tensor.** Let `J` be a smooth almost complex structure on `M`. Brackets are
 Mathlib's `mlieBracket`, and `N_J(X, Y) = [JX, JY] - [X, Y] - J[JX, Y] - J[X, JY]`.
 
@@ -243,7 +201,11 @@ theorem nijenhuis_tensor :
       J.nijenhuis_apply_right v w⟩, J.nijenhuis_eq_zero_of_finrank_eq_two,
     fun φ X Y x ↦ nijenhuis_mpullback φ J X Y x, fun J₀ ↦ J₀.nijenhuis_constSmooth,
     IsIntegrable.nijenhuis_eq_zero,
-    fun cov hcov x ↦ J.nijenhuis_eq_hom_toEndomorphism cov (congrFun hcov x),
+    fun cov hcov x v w ↦ by
+      rw [J.nijenhuis_eq_hom_of_isTorsionFree (cov.isTorsionFree_iff_torsion_eq_zero.2 hcov),
+        cov.hom_apply_apply_anticomm (J.mdifferentiableAt_toEndomorphism x) J.square_neg v w,
+        cov.hom_apply_apply_anticomm (J.mdifferentiableAt_toEndomorphism x) J.square_neg w v]
+      abel,
     J.isInvolutiveComplexDistribution_eigenspace_I_iff⟩
 
 end SmoothAlmostComplexStructure

@@ -106,6 +106,12 @@ theorem mem_pencilCriticalSet_iff {s : Π y, PowerBundle P k y × PowerBundle P 
           J.delFunction (pencilQuotient k fun y ↦ (s y).swap) a = 0) := by
   rw [pencilCriticalSet_def, Set.mem_union, Set.mem_ofPred_eq, Set.mem_ofPred_eq]
 
+/-- The pair does not vanish on its critical set. -/
+theorem ne_zero_of_mem_pencilCriticalSet {s : Π y, PowerBundle P k y × PowerBundle P k y} {a : M}
+    (ha : a ∈ pencilCriticalSet J k s) : s a ≠ 0 := by
+  rcases mem_pencilCriticalSet_iff.1 ha with ⟨h, -, -⟩ | ⟨h, -, -⟩ <;>
+    exact fun h' ↦ h (by simp [h'])
+
 /-- The swapped pair has the same critical set. -/
 @[simp]
 theorem pencilCriticalSet_swap (s : Π y, PowerBundle P k y × PowerBundle P k y) :

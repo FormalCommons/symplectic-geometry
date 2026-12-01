@@ -5,8 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import SymplecticGeometry.Geometry.Symplectic.Lefschetz.Perturbation.BasePoint
-public import SymplecticGeometry.Geometry.Symplectic.Lefschetz.Perturbation.CriticalPoint.Correction
+public import SymplecticGeometry.Geometry.Symplectic.Lefschetz.Perturbation.PairCorrection
 public import SymplecticGeometry.Geometry.Symplectic.Lefschetz.Transversality.Pair.Basic
 import SymplecticGeometry.Analysis.Normed.Group.Prod
 import SymplecticGeometry.Analysis.SpecialFunctions.Pow.Asymptotics
@@ -185,12 +184,10 @@ form and `ρ₀ > 0`, and let `s₀` be a pair of asymptotically holomorphic seq
 uniformly transverse with constant `η > 0`. For every `lam > 0` there are `R > 0` and `c₀ > 0`
 such that, for `0 < r ≤ R` and `k` large, the following holds for every finite family of centres
 `x i`, `i ∈ S`, whose closed chart balls of radius `r` are pairwise disjoint, every family of
-shifts `c i` with `‖c i‖ ≤ c₀ * r ^ 2`, and every family of pairs `t i` each of which is
-* the pair of base-point corrections of the two components of `s₀ k` at a zero `x i` of `s₀ k`,
-* or `(0, -D.criticalPointCorrection k (x i) r (c i) (s₀ k))`, at a point `x i` with
-  `(s₀ k (x i)).1 ≠ 0` and `‖s₀ k (x i)‖ ≤ 2 * ‖(s₀ k (x i)).1‖` where `∂` of the pencil
-  quotient of `s₀ k` vanishes,
-* or the same with the components exchanged, for the swapped pair.
+shifts `c i` with `‖c i‖ ≤ c₀ * r ^ 2`, and every family of pairs `t i` each of which is a
+correction of `s₀ k` at `x i` with radius `r` and shift `c i` in the sense of
+`IsPairCorrection`: the pair of base-point corrections at a zero of `s₀ k`, or minus the
+critical-point correction of one component at a point of `pencilCriticalSet J k (s₀ k)`.
 
 Each component of the change `(s₀ k + ∑ i ∈ S, t i) - s₀ k` has `1`-jet norm at most `lam` at
 every point, and `2`-jet norm at most `lam` at every point `y` with `η / 4 ≤ ‖s₀ k y‖`. -/
@@ -209,17 +206,7 @@ theorem exists_jetNorm_add_sum_sub_le [T2Space M] [I.Boundaryless] [FiniteDimens
         (t : κ → Π y, PowerBundle P k y × PowerBundle P k y),
         (S : Set κ).PairwiseDisjoint (fun i ↦ (D.chart k (x i)).symm '' closedBall 0 r) →
         (∀ i ∈ S, ‖c i‖ ≤ c₀ * r ^ 2) →
-        (∀ i ∈ S,
-          (s₀ k (x i) = 0 ∧
-            t i = fun y ↦ (D.basePointCorrection k (x i) r (fun y ↦ (s₀ k y).1) y,
-              D.basePointCorrection k (x i) r (fun y ↦ (s₀ k y).2) y)) ∨
-          ((s₀ k (x i)).1 ≠ 0 ∧ ‖s₀ k (x i)‖ ≤ 2 * ‖(s₀ k (x i)).1‖ ∧
-            J.delFunction (pencilQuotient k (s₀ k)) (x i) = 0 ∧
-            t i = fun y ↦ (0, -D.criticalPointCorrection k (x i) r (c i) (s₀ k) y)) ∨
-          ((s₀ k (x i)).2 ≠ 0 ∧ ‖s₀ k (x i)‖ ≤ 2 * ‖(s₀ k (x i)).2‖ ∧
-            J.delFunction (pencilQuotient k fun y ↦ (s₀ k y).swap) (x i) = 0 ∧
-            t i = fun y ↦
-              (-D.criticalPointCorrection k (x i) r (c i) (fun y ↦ (s₀ k y).swap) y, 0))) →
+        (∀ i ∈ S, D.IsPairCorrection k (s₀ k) r (x i) (c i) (t i)) →
         (∀ y, D.jetNorm k 1 (fun y ↦ ((s₀ k + ∑ i ∈ S, t i) y).1 - (s₀ k y).1) y ≤ lam ∧
           D.jetNorm k 1 (fun y ↦ ((s₀ k + ∑ i ∈ S, t i) y).2 - (s₀ k y).2) y ≤ lam) ∧
         (∀ y, η / 4 ≤ ‖s₀ k y‖ →
@@ -248,14 +235,21 @@ theorem exists_jetNorm_add_sum_sub_le [T2Space M] [I.Boundaryless] [FiniteDimens
     simp [Finset.sum_apply, Prod.snd_sum]
   -- The first component is bounded through `s₀`, the second through the swapped pair.
   obtain ⟨hb₁, hb₁'⟩ := h₁ S x c (fun i y ↦ (t i y).1) hdisj hc₁' fun i hi ↦ by
-    rcases hform i hi with ⟨hb, h⟩ | ⟨-, -, -, h⟩ | ⟨h₀, h₁, h₂, h⟩
+    rcases isPairCorrection_iff.1 (hform i hi) with ⟨hb, h⟩ | ⟨-, -, h⟩ | ⟨hx, hx₂, h⟩
     · exact .inl ⟨hb, by rw [h]⟩
     · exact .inr (.inl (by funext y; simp [h]))
-    · exact .inr (.inr ⟨h₀, h₁, h₂, by funext y; simp [h]⟩)
+    · have h₂ := Prod.norm_le_two_mul_norm_snd_of_two_mul_norm_fst_le hx₂.le
+      have h₀ : (s₀ k (x i)).2 ≠ 0 :=
+        Prod.snd_ne_zero_of_norm_fst_lt (by linarith [norm_nonneg (s₀ k (x i)).1])
+      exact .inr (.inr ⟨h₀, h₂, delFunction_pencilQuotient_eq_zero_of_mem_pencilCriticalSet
+        (by rwa [pencilCriticalSet_swap]) h₀, by funext y; simp [h]⟩)
   obtain ⟨hb₂, hb₂'⟩ := h₂ S x c (fun i y ↦ (t i y).2) hdisj hc₂' fun i hi ↦ by
-    rcases hform i hi with ⟨hb, h⟩ | ⟨h₀, h₁, h₂, h⟩ | ⟨-, -, -, h⟩
+    rcases isPairCorrection_iff.1 (hform i hi) with ⟨hb, h⟩ | ⟨hx, hx₁, h⟩ | ⟨-, -, h⟩
     · exact .inl ⟨by simp [hb], by funext y; simp [h]⟩
-    · exact .inr (.inr ⟨h₀, by simpa [Prod.norm_swap] using h₁, by simpa using h₂,
+    · have h₀ : (s₀ k (x i)).1 ≠ 0 :=
+        Prod.fst_ne_zero_of_norm_le_mul_norm_fst (ne_zero_of_mem_pencilCriticalSet hx) hx₁
+      exact .inr (.inr ⟨h₀, by simpa [Prod.norm_swap] using hx₁,
+        by simpa using delFunction_pencilQuotient_eq_zero_of_mem_pencilCriticalSet hx h₀,
         by funext y; simp [h]⟩)
     · exact .inr (.inl (by funext y; simp [h]))
   rw [he₁, he₂]

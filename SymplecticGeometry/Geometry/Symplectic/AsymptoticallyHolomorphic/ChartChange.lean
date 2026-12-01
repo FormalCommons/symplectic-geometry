@@ -7,6 +7,7 @@ module
 
 public import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.FrameChange
 public import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.RescaledDist
+import SymplecticGeometry.Analysis.Normed.Group.Prod
 import SymplecticGeometry.Analysis.SpecialFunctions.Pow.Asymptotics
 import TauCeti.Analysis.Calculus.ContDiff.Differentiable
 import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.RescaledChart.Distance
@@ -117,13 +118,17 @@ sequence the bounds at the centres become bounds on balls of fixed radius.
   for an asymptotically holomorphic sequence `s` and `η > 0` there is `R > 0` such that for
   large `k`, at every centre `y` with `η ≤ ‖s k y‖`, the reading of `s k` has norm at least
   `η / 2` on the ball of radius `R`, by the previous bound.
+* `IsAsymptoticallyHolomorphic.exists_eventually_reading_fst_ne_zero` and its `_snd_` form: for
+  a pair `s` and `η > 0` there is `R > 0` such that for large `k`, at every centre `y` with
+  `η ≤ ‖s k y‖` where the first (second) component has at least half of the norm, the reading of
+  that component does not vanish on the ball of radius `R`, by the previous bound for `η / 2`.
 * `IsAsymptoticallyHolomorphic.exists_eventually_jetNormAt_reading_le_and_half_le_norm`:
   for a pair `s` of asymptotically holomorphic sequences, `η > 0` and an order `r` there are
   `R > 0` and `B ≥ 0` such that for large `k`, at every centre `y` with `η ≤ ‖(s k y).1‖` and
   on the ball of radius `R`, the readings of both components are smooth with `r`-jet norms at
   most `B`, and that of the first has norm at least `η / 2`. It puts together
-  `IsAsymptoticallyHolomorphic.exists_forall_jetNormAt_le` for each component and the previous
-  bound.
+  `IsAsymptoticallyHolomorphic.exists_forall_jetNormAt_le` for each component and
+  `exists_eventually_half_le_norm_reading`.
 
 ## References
 
@@ -801,6 +806,46 @@ theorem IsAsymptoticallyHolomorphic.exists_eventually_half_le_norm_reading [T2Sp
       _ = η / 2 := by field_simp
   rw [D.norm_reading]
   linarith [neg_abs_le (‖s k ((D.chart k y).symm z)‖ - ‖s k y‖)]
+
+/-- **The reading of the larger component of a pair does not vanish on a ball of fixed radius.**
+Let `M` be a Hausdorff boundaryless manifold with the metric `g(v, w) = σ(v, J w)` of a
+compatible pair, `α` a connection form and `ρ₀ > 0`. For a pair `s` whose first component is
+asymptotically holomorphic and `η > 0` there is `R > 0` such that, for `k` large, at every centre
+`y` with `η ≤ ‖s k y‖ ≤ 2 * ‖(s k y).1‖` and every `z` in the open ball of radius `R`, the
+reading of the first component in the chart centred at `y` does not vanish at `z`. -/
+theorem IsAsymptoticallyHolomorphic.exists_eventually_reading_fst_ne_zero [T2Space M]
+    [I.Boundaryless] [RiemannianBundle (fun x : M ↦ TangentSpace I x)]
+    (hg : ∀ (y : M) (v w : TangentSpace I y), inner ℝ v w = σ.eval₂ y v (J y w))
+    (hJ : σ.Compatible J) (hα : IsCircleConnectionForm α) (hρ₀ : 0 < ρ₀) {η : ℝ} (hη : 0 < η)
+    {s : ∀ k : ℕ, Π y, PowerBundle P k y × PowerBundle P k y}
+    (hs : D.IsAsymptoticallyHolomorphic fun k y ↦ (s k y).1) :
+    ∃ R > 0, ∀ᶠ k : ℕ in Filter.atTop, ∀ y : M, η ≤ ‖s k y‖ → ‖s k y‖ ≤ 2 * ‖(s k y).1‖ →
+      ∀ z ∈ ball (0 : StdSpace ι) R, D.reading k y (fun x ↦ (s k x).1) z ≠ 0 := by
+  obtain ⟨R, hR, hlow⟩ := hs.exists_eventually_half_le_norm_reading D hg hJ hα hρ₀ (half_pos hη)
+  refine ⟨R, hR, ?_⟩
+  filter_upwards [hlow] with k hl y hy hy₁ z hz
+  exact norm_pos_iff.1 ((by positivity : (0 : ℝ) < η / 2 / 2).trans_le
+    (hl y (by linarith) z hz))
+
+/-- The form of `IsAsymptoticallyHolomorphic.exists_eventually_reading_fst_ne_zero` for the second
+component: for a pair `s` whose second component is asymptotically holomorphic and `η > 0` there
+is `R > 0` such that, for `k` large, at every centre `y` with `η ≤ ‖s k y‖ ≤ 2 * ‖(s k y).2‖`, the
+reading of the second component in the chart centred at `y` does not vanish on the open ball of
+radius `R`. -/
+theorem IsAsymptoticallyHolomorphic.exists_eventually_reading_snd_ne_zero [T2Space M]
+    [I.Boundaryless] [RiemannianBundle (fun x : M ↦ TangentSpace I x)]
+    (hg : ∀ (y : M) (v w : TangentSpace I y), inner ℝ v w = σ.eval₂ y v (J y w))
+    (hJ : σ.Compatible J) (hα : IsCircleConnectionForm α) (hρ₀ : 0 < ρ₀) {η : ℝ} (hη : 0 < η)
+    {s : ∀ k : ℕ, Π y, PowerBundle P k y × PowerBundle P k y}
+    (hs : D.IsAsymptoticallyHolomorphic fun k y ↦ (s k y).2) :
+    ∃ R > 0, ∀ᶠ k : ℕ in Filter.atTop, ∀ y : M, η ≤ ‖s k y‖ → ‖s k y‖ ≤ 2 * ‖(s k y).2‖ →
+      ∀ z ∈ ball (0 : StdSpace ι) R, D.reading k y (fun x ↦ (s k x).2) z ≠ 0 := by
+  obtain ⟨R, hR, h⟩ := IsAsymptoticallyHolomorphic.exists_eventually_reading_fst_ne_zero D hg hJ
+    hα hρ₀ hη (s := fun k y ↦ (s k y).swap) hs
+  refine ⟨R, hR, ?_⟩
+  filter_upwards [h] with k hk y hy hy₂
+  simpa only [Prod.fst_swap] using hk y (by rwa [Prod.norm_swap])
+    (by rwa [Prod.norm_swap, Prod.fst_swap])
 
 /-- **Uniform jet bounds for a pair near a centre where the first component is not small.** Let
 `M` be a Hausdorff boundaryless manifold with the metric `g(v, w) = σ(v, J w)` of a compatible

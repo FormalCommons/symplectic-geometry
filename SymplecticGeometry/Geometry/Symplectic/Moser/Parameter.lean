@@ -125,12 +125,13 @@ theorem exists_diffeomorph_prod_mpullback_eq_of_mextDeriv_eq_sub
     exact hnd q.1 x _ ⟨Real.smoothTransition.nonneg _, Real.smoothTransition.le_one _⟩
   -- The Moser fields `Y p s`, jointly smooth in `(p, s, x)`, with no cutoff.
   set Y : P → ℝ → (x : N) → TangentSpace I x := fun p s ↦ moserField Ω B (fun _ ↦ 1) (p, s)
-  have hY : ContMDiff ((IP.prod 𝓘(ℝ, ℝ)).prod I) I.tangent ∞
-      (fun q : (P × ℝ) × N ↦ (⟨q.2, Y q.1.1 q.1.2 q.2⟩ : TangentBundle I N)) :=
-    contMDiff_moserField Ω B contMDiff_const fun q _ ↦ hinv q.1 q.2
+  have hY : ContMDiff (IP.prod (𝓘(ℝ, ℝ).prod I)) I.tangent ∞
+      (fun q : P × ℝ × N ↦ (⟨q.2.2, Y q.1 q.2.1 q.2.2⟩ : TangentBundle I N)) :=
+    (contMDiff_moserField Ω B contMDiff_const fun q _ ↦ hinv q.1 q.2).comp
+      ((contMDiff_fst.prodMk contMDiff_snd.fst).prodMk contMDiff_snd.snd)
   have hYp (p : P) : ContMDiff (𝓘(ℝ, ℝ).prod I) I.tangent ∞
       (fun q : ℝ × N ↦ (⟨q.2, Y p q.1 q.2⟩ : TangentBundle I N)) :=
-    hY.comp ((contMDiff_const.prodMk contMDiff_fst).prodMk contMDiff_snd)
+    hY.comp (contMDiff_const.prodMk contMDiff_id)
   have hcY (p : P) : IsCompleteVectorField (timeDependentSuspensionField (Y p)) :=
     isCompleteVectorField_timeDependentSuspensionField_of_compactSpace
       ((hYp p).of_le (m := 1) (by simp))

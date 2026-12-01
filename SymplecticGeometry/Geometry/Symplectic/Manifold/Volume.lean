@@ -59,6 +59,9 @@ fibre bundle atlas whose coordinate changes are symplectic is oriented for it.
   orientation is the symplectic orientation of `σ` exactly when `σ` is positive for it; then
   `TauCeti.SmoothTwoForm.IsNondegenerate.orientation_symplecticFormAt_of_isPositive` gives this
   on each tangent space.
+* `TauCeti.SmoothTwoForm.isPositive_of_forall_exists_symplecticForm`: conversely, on a surface,
+  a two-form whose bilinear form at each point is a linear symplectic form with the orientation
+  of `o` there is positive for `o`.
 * `TauCeti.SmoothTwoForm.orientation_eq_of_continuous`,
   `TauCeti.SmoothTwoForm.volumeOrientation_eq_of_continuous`: along a continuous family of
   nondegenerate two-forms over a preconnected space, the symplectic orientation is constant.
@@ -177,6 +180,23 @@ theorem IsNondegenerate.orientation_symplecticFormAt_of_isPositive (h : σ.IsNon
     (hE : finrank ℝ E = 2) {o : Manifold.Orientation I M (Fin 2)} (ho : o.IsPositive σ.val)
     (x : M) : (h.symplecticFormAt x).orientation hE = o.orientationAt x := by
   rw [← h.orientation_eq_of_isPositive hE ho, orientationAt_orientation]
+
+/-- On a manifold modelled on a plane, let `o` be an orientation, and suppose that at each point
+`x` the bilinear form of a smooth two-form `σ` on the tangent space is a linear symplectic form
+whose symplectic orientation is the orientation `o` gives that tangent space. Then `σ` is
+positive for `o`. -/
+theorem isPositive_of_forall_exists_symplecticForm (hE : finrank ℝ E = 2)
+    {o : Manifold.Orientation I M (Fin 2)}
+    (hσ : ∀ x, ∃ s : SymplecticForm (TangentSpace I x),
+      s.orientation hE = o.orientationAt x ∧ σ.bilinFormAt x = s.toBilinForm) :
+    o.IsPositive σ.val := by
+  have hn : σ.IsNondegenerate := isNondegenerate_iff_forall_ker_bilinFormAt_eq_bot.2 fun x ↦ by
+    obtain ⟨s, -, hs⟩ := hσ x
+    exact (hs ▸ s.nondegenerate).ker_eq_bot
+  refine (hn.orientation_eq_iff_isPositive hE).1 (Manifold.Orientation.ext fun x ↦ ?_)
+  obtain ⟨s, hso, hs⟩ := hσ x
+  rw [IsNondegenerate.orientationAt_orientation, ← hso,
+    SymplecticForm.toBilinForm_injective ((hn.toBilinForm_symplecticFormAt x).trans hs)]
 
 section Family
 

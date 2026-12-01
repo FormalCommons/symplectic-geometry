@@ -32,7 +32,8 @@ pull-back is a smooth vector bundle (Mathlib's `ContMDiffVectorBundle.pullback`)
 Riemannian bundle (`Bundle.Pullback.instIsContMDiffRiemannianBundle`, `Riemannian/Pullback.lean`),
 so its unit vectors are a smooth manifold, and its charts are the pull-backs of those of the flat
 bundle. These preserve the norms, and over `x` their coordinate changes are those of the flat
-bundle over `f x` (`Bundle.Trivialization.coordChangeL_pullback`), of determinant one.
+bundle over `f x` (`Bundle.Trivialization.coordChangeL_pullback`), of determinant one
+(`SymplecticGeometry.flatSphereBundle.pullback.det_coordChangeL_trivializationAt`).
 So the atlas `unitVectorsAtlas` of the pull-back is smooth
 (`SymplecticGeometry.flatSphereBundle.pullback.isContMDiff_unitVectorsAtlas`) with structure group
 `diffPlus` (`SymplecticGeometry.flatSphereBundle.pullback.hasStructureGroup_unitVectorsAtlas`),
@@ -139,15 +140,19 @@ theorem isContMDiff_unitVectorsAtlas :
   SymplecticGeometry.Bundle.isContMDiff_unitVectorsAtlas (I := 𝓡 2)
     ((f : S → torus) *ᵖ flatVectorBundleCore.Fiber) fun x q _ ↦ norm_trivializationAt_snd f x q
 
-/-- The coordinate changes of the atlas `SymplecticGeometry.Bundle.unitVectorsAtlas` of the
-pull-back of the flat sphere bundle are orientation-preserving diffeomorphisms of `OnePoint ℂ`:
-over `x` they are those of the flat sphere bundle over `f x`, the half-turns `kleinFourRep k` read
-on the Riemann sphere. -/
-theorem hasStructureGroup_unitVectorsAtlas :
-    (unitVectorsAtlas ((f : S → torus) *ᵖ flatVectorBundleCore.Fiber)).HasStructureGroup
-      diffPlus := by
-  refine SymplecticGeometry.Bundle.hasStructureGroup_unitVectorsAtlas _
-    (fun x q _ ↦ norm_trivializationAt_snd f x q) fun b b' x hx hx' ↦ ?_
+/-- The linear coordinate changes of the charts `trivializationAt ℝ³ _ b` of the pull-back of the
+flat rank-three bundle have determinant one: over `x` they are those of the flat bundle over
+`f x` (`Bundle.Trivialization.coordChangeL_pullback`). -/
+theorem det_coordChangeL_trivializationAt {b b' x : S}
+    (hx : x ∈ (trivializationAt (EuclideanSpace ℝ (Fin 3))
+      ((f : S → torus) *ᵖ flatVectorBundleCore.Fiber) b).baseSet)
+    (hx' : x ∈ (trivializationAt (EuclideanSpace ℝ (Fin 3))
+      ((f : S → torus) *ᵖ flatVectorBundleCore.Fiber) b').baseSet) :
+    LinearMap.det ((trivializationAt (EuclideanSpace ℝ (Fin 3))
+      ((f : S → torus) *ᵖ flatVectorBundleCore.Fiber) b).coordChangeL ℝ
+        (trivializationAt (EuclideanSpace ℝ (Fin 3))
+          ((f : S → torus) *ᵖ flatVectorBundleCore.Fiber) b') x :
+        EuclideanSpace ℝ (Fin 3) →ₗ[ℝ] EuclideanSpace ℝ (Fin 3)) = 1 := by
   -- The charts of the pull-back are the pull-backs of the charts of the flat bundle
   -- (`FiberBundle.pullback`), whose base sets are preimages under `f`.
   simp only [FiberBundle.pullback_trivializationAt', Trivialization.pullback_baseSet,
@@ -156,6 +161,16 @@ theorem hasStructureGroup_unitVectorsAtlas :
     Trivialization.coordChangeL_pullback]
   exact det_coordChangeL_trivializationAt_flatVectorBundleCore hx hx'
 
+/-- The coordinate changes of the atlas `SymplecticGeometry.Bundle.unitVectorsAtlas` of the
+pull-back of the flat sphere bundle are orientation-preserving diffeomorphisms of `OnePoint ℂ`:
+over `x` they are those of the flat sphere bundle over `f x`, the half-turns `kleinFourRep k` read
+on the Riemann sphere. -/
+theorem hasStructureGroup_unitVectorsAtlas :
+    (unitVectorsAtlas ((f : S → torus) *ᵖ flatVectorBundleCore.Fiber)).HasStructureGroup
+      diffPlus :=
+  SymplecticGeometry.Bundle.hasStructureGroup_unitVectorsAtlas _
+    (fun x q _ ↦ norm_trivializationAt_snd f x q) fun _ _ _ ↦ det_coordChangeL_trivializationAt f
+
 /-- The coordinate changes of the atlas `unitVectorsAtlas` of the pull-back of the flat sphere
 bundle preserve the Fubini–Study form `OnePoint.fubiniStudyForm`: over `x` they are those of the
 flat sphere bundle over `f x`, half-turns of the Riemann sphere. -/
@@ -163,12 +178,7 @@ theorem hasStructureGroup_fubiniStudyForm_unitVectorsAtlas :
     (unitVectorsAtlas ((f : S → torus) *ᵖ flatVectorBundleCore.Fiber)).HasStructureGroup
       (SmoothForm.diffeomorphStabilizer OnePoint.fubiniStudyForm) :=
   SymplecticGeometry.Bundle.hasStructureGroup_fubiniStudyForm_unitVectorsAtlas _
-    (fun x q _ ↦ norm_trivializationAt_snd f x q) fun b b' x hx hx' ↦ by
-      simp only [FiberBundle.pullback_trivializationAt', Trivialization.pullback_baseSet,
-        Set.mem_preimage] at hx hx'
-      simp only [trivializationAt, FiberBundle.pullback_trivializationAt',
-        Trivialization.coordChangeL_pullback]
-      exact det_coordChangeL_trivializationAt_flatVectorBundleCore hx hx'
+    (fun x q _ ↦ norm_trivializationAt_snd f x q) fun _ _ _ ↦ det_coordChangeL_trivializationAt f
 
 /-- The coordinate changes of the atlas `unitVectorsAtlas` of the pull-back of the flat sphere
 bundle are locally constant in the base point: over `y` they are those of the flat sphere bundle

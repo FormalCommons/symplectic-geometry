@@ -50,8 +50,9 @@ fixing `x`, be read on the isotropy algebra of `G` itself.
   exponential of `K` to that of `G`, through the differential at `1` of the inclusion.
 * `TauCeti.Lie.EmbeddedLieSubgroupData.range_groupLieAlgebraMap_subtype_eq_isotropy`: for a
   subgroup with the same Lie algebra as `G_x`, that range is `𝔤_x`.
-* `TauCeti.Lie.EmbeddedLieSubgroupData.range_groupLieAlgebraMap_subtype_stabilizer`: for the
-  identity component of `G_x`, that range is `𝔤_x`. For `G_x` itself, this is Tau Ceti's
+* `range_groupLieAlgebraMap_subtype_ambientConnectedComponentOfOne_stabilizer`, in the namespace
+  `TauCeti.Lie.EmbeddedLieSubgroupData`: for the identity component of `G_x`, that range is
+  `𝔤_x`. For `G_x` itself, this is Tau Ceti's
   `TauCeti.Lie.range_groupLieAlgebraMap_subtype_stabilizer`.
 * `TauCeti.Lie.EmbeddedLieSubgroupData.ambientConnectedComponentOfOneStabilizer`: the Lie group
   structure of the identity component of `G_x` as a closed subgroup, for a smooth action.
@@ -237,7 +238,7 @@ theorem range_groupLieAlgebraMap_subtype_eq_isotropy {x : M} (d : EmbeddedLieSub
 /-- **The tangent space at `1` of the identity component of a stabilizer is the isotropy
 algebra.** For any embedded Lie subgroup structure on the identity component `K` of `G_x`, the
 differential at `1` of the inclusion `K → G` has range `𝔤_x = {ξ | ξ_M(x) = 0}`. -/
-theorem range_groupLieAlgebraMap_subtype_stabilizer {x : M}
+theorem range_groupLieAlgebraMap_subtype_ambientConnectedComponentOfOne_stabilizer {x : M}
     (d : EmbeddedLieSubgroupData I
       (MulAction.stabilizer G x).ambientConnectedComponentOfOne F) :
     let _ := d.chartedSpace
@@ -280,7 +281,8 @@ def groupLieAlgebraEquivIsotropy {x : M}
       ((InfinitesimalAction.fundamental I G I' M).isotropy x).toSubmodule :=
   let _ := d.chartedSpace
   (LinearEquiv.ofInjective _ d.injective_groupLieAlgebraMap_subtype).trans
-    (LinearEquiv.ofEq _ _ (d.range_groupLieAlgebraMap_subtype_stabilizer (I' := I')))
+    (LinearEquiv.ofEq _ _
+      (d.range_groupLieAlgebraMap_subtype_ambientConnectedComponentOfOne_stabilizer (I' := I')))
 
 theorem groupLieAlgebraEquivIsotropy_def {x : M}
     (d : EmbeddedLieSubgroupData I
@@ -288,7 +290,9 @@ theorem groupLieAlgebraEquivIsotropy_def {x : M}
     let _ := d.chartedSpace
     d.groupLieAlgebraEquivIsotropy (I' := I') =
       (LinearEquiv.ofInjective _ d.injective_groupLieAlgebraMap_subtype).trans
-        (LinearEquiv.ofEq _ _ (d.range_groupLieAlgebraMap_subtype_stabilizer (I' := I'))) :=
+        (LinearEquiv.ofEq _ _
+          (d.range_groupLieAlgebraMap_subtype_ambientConnectedComponentOfOne_stabilizer
+            (I' := I'))) :=
   (rfl)
 
 /-- `TauCeti.Lie.EmbeddedLieSubgroupData.groupLieAlgebraEquivIsotropy` is the differential at `1`

@@ -353,12 +353,13 @@ theorem exists_diffeotopy_fix_eventually_mpullback_eq_of_mextDeriv_eq_sub
       ((𝓘(ℝ, ℝ).prod 𝓘(ℝ, ℝ)).prod I) hO hKO
   -- The Moser fields `Y τ s`, jointly smooth in `(τ, s, x)` and supported in a compact set.
   set Y : ℝ → ℝ → (x : N) → TangentSpace I x := fun τ s ↦ moserField Ω B ρ (τ, s)
-  have hY : ContMDiff ((𝓘(ℝ, ℝ).prod 𝓘(ℝ, ℝ)).prod I) I.tangent ∞
-      (fun p : (ℝ × ℝ) × N ↦ (⟨p.2, Y p.1.1 p.1.2 p.2⟩ : TangentBundle I N)) :=
-    contMDiff_moserField Ω B hρ fun p hp ↦ hρO hp
+  have hY : ContMDiff (𝓘(ℝ, ℝ).prod (𝓘(ℝ, ℝ).prod I)) I.tangent ∞
+      (fun p : ℝ × ℝ × N ↦ (⟨p.2.2, Y p.1 p.2.1 p.2.2⟩ : TangentBundle I N)) :=
+    (contMDiff_moserField Ω B hρ fun p hp ↦ hρO hp).comp
+      ((contMDiff_fst.prodMk contMDiff_snd.fst).prodMk contMDiff_snd.snd)
   have hYτ (τ : ℝ) : ContMDiff (𝓘(ℝ, ℝ).prod I) I.tangent ∞
       (fun p : ℝ × N ↦ (⟨p.2, Y τ p.1 p.2⟩ : TangentBundle I N)) :=
-    hY.comp ((contMDiff_const.prodMk contMDiff_fst).prodMk contMDiff_snd)
+    hY.comp (contMDiff_const.prodMk contMDiff_id)
   have hY0 {τ : ℝ} {x : N} (h : (β' τ).val x = 0) (s : ℝ) : Y τ s x = 0 :=
     moserField_eq_zero_of_apply_eq_zero (by rw [hB]; exact h)
   obtain ⟨C, hC, hXC⟩ := exists_isCompact_moserField_eq_zero (σ := Ω) (β := B) hρc
@@ -393,9 +394,9 @@ theorem exists_diffeotopy_fix_eventually_mpullback_eq_of_mextDeriv_eq_sub
   -- The trajectories starting near `K` stay in `S` up to time `1`, for every `τ ∈ [0, 1]`.
   have hφ :
       Continuous fun p : (ℝ × ℝ) × N ↦ (p.1, timeDependentFlowOf (Y p.1.1) 0 p.1.2 p.2) :=
-    continuous_fst.prodMk (hflow.comp ((contMDiff_fst.fst.prodMk
-      ((contMDiff_const (c := (0 : ℝ))).prodMk contMDiff_fst.snd)).prodMk
-        contMDiff_snd)).continuous
+    continuous_fst.prodMk (hflow.comp (contMDiff_fst.fst.prodMk
+      (((contMDiff_const (c := (0 : ℝ))).prodMk contMDiff_fst.snd).prodMk
+        contMDiff_snd))).continuous
   have hT : IsOpen {p : (ℝ × ℝ) × N | (p.1, timeDependentFlowOf (Y p.1.1) 0 p.1.2 p.2) ∈ S} :=
     isOpen_setOfPred_eventually_nhds.preimage hφ
   obtain ⟨u, W, -, hW, hu, hKW, huW⟩ :=
