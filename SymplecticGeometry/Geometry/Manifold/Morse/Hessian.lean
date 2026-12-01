@@ -17,6 +17,8 @@ import SymplecticGeometry.Analysis.Normed.Group.LocalExtr
 import SymplecticGeometry.Geometry.Manifold.Immersion.Basic
 import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.Basic
 import TauCeti.Geometry.Manifold.LocalDiffeomorph.MFDeriv
+import TauCeti.Geometry.Manifold.LocalDiffeomorph.OpenSubset
+import TauCeti.Geometry.Manifold.Morse.LocalDiffeomorph
 import TauCeti.Geometry.Manifold.Morse.Submersion
 
 /-!
@@ -91,6 +93,15 @@ diffeomorphisms of `TauCeti.criticalHessian_apply_eq_of_mem_maximalAtlas`; it fo
 second-order chain rule `TauCeti.criticalHessian_comp_apply` applied to `Φ.symm`, and
 `PartialDiffeomorph.contMDiffAt_of_contDiffAt_comp_symm` gives the `C²` hypothesis on `f` that
 the chain rule needs.
+
+In the same setting, `x` is a nondegenerate critical point of `f` exactly when `Φ x` is one of
+`f ∘ Φ.symm` (`PartialDiffeomorph.isManifoldNondegenerateCriticalPoint_iff`): near `x`, `f` is
+`(f ∘ Φ.symm) ∘ Φ`, and Tau Ceti's
+`IsLocalDiffeomorphAt.isManifoldNondegenerateCriticalPoint_comp_iff` applies to `Φ`. The same
+lemma, for the inclusion of an open subset `U`, shows that a point of `U` is a nondegenerate
+critical point of the restriction of `f` to `U` exactly when it is one of `f`
+(`TauCeti.isManifoldNondegenerateCriticalPoint_comp_subtypeVal_iff`), as Tau Ceti's
+`TauCeti.mem_criticalPoints_comp_subtypeVal` does for critical points.
 
 ## References
 
@@ -480,6 +491,38 @@ theorem criticalHessian_apply_eq_fderiv_fderiv (Φ : PartialDiffeomorph I 𝓘(�
     criticalHessian_modelSpace] at h
   exact h.symm
 
+/-- **Nondegeneracy read in a partial diffeomorphism onto a normed space.** Let `Φ` be a `C^n`
+partial diffeomorphism from a boundaryless manifold `M` onto an open subset of a normed space `G`,
+with `2 ≤ n`, and `x` a point of its source. Then `x` is a nondegenerate critical point of `f`
+exactly when `Φ x` is a nondegenerate critical point of `f ∘ Φ.symm`. -/
+theorem isManifoldNondegenerateCriticalPoint_iff (Φ : PartialDiffeomorph I 𝓘(ℝ, G) M G n)
+    (hn : 2 ≤ n) (hx : x ∈ Φ.source) :
+    IsManifoldNondegenerateCriticalPoint I f x ↔
+      IsNondegenerateCriticalPoint (f ∘ Φ.symm) (Φ x) := by
+  have heq : (f ∘ Φ.symm) ∘ Φ =ᶠ[𝓝 x] f := by
+    filter_upwards [Φ.open_source.mem_nhds hx] with y hy
+    simp only [Function.comp_apply, Φ.left_inv hy]
+  rw [← heq.isManifoldNondegenerateCriticalPoint_iff,
+    (Φ.isLocalDiffeomorphAt I 𝓘(ℝ, G) n hx).isManifoldNondegenerateCriticalPoint_comp_iff hn,
+    isManifoldNondegenerateCriticalPoint_modelSpace_iff]
+
 end PartialDiffeomorph
+
+namespace TauCeti
+
+variable {E H M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [TopologicalSpace H]
+  {I : ModelWithCorners ℝ E H} [I.Boundaryless] [TopologicalSpace M] [ChartedSpace H M]
+  {f : M → ℝ}
+
+/-- A point of an open subset `U` of a boundaryless manifold is a nondegenerate critical point of
+the restriction of `f` to `U` exactly when it is a nondegenerate critical point of `f`. -/
+theorem isManifoldNondegenerateCriticalPoint_comp_subtypeVal_iff
+    {U : TopologicalSpace.Opens M} {x : U} :
+    IsManifoldNondegenerateCriticalPoint I (f ∘ Subtype.val : U → ℝ) x ↔
+      IsManifoldNondegenerateCriticalPoint I f x :=
+  (isLocalDiffeomorph_subtype_val (I := I) (n := 2) x).isManifoldNondegenerateCriticalPoint_comp_iff
+    le_rfl
+
+end TauCeti
 
 end
