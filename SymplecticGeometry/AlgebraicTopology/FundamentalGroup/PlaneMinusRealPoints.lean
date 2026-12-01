@@ -16,12 +16,12 @@ public import TauCeti.Topology.Homotopy.Path
 import Mathlib.Analysis.Complex.Convex
 import Mathlib.Analysis.Convex.Contractible
 import Mathlib.Analysis.Normed.Module.Connected
-import Mathlib.LinearAlgebra.Complex.FiniteDimensional
 import Mathlib.Topology.MetricSpace.HausdorffDistance
 import SymplecticGeometry.AlgebraicTopology.FundamentalGroup.Basic
 import TauCeti.AlgebraicTopology.FundamentalGroup.Basic
 import TauCeti.Analysis.SpecialFunctions.Complex.CircleMap
 import TauCeti.CategoryTheory.Groupoid.SingleObj
+import TauCeti.LinearAlgebra.Complex.Finrank
 import TauCeti.AlgebraicTopology.FundamentalGroup.Homeomorph.Basic
 import TauCeti.AlgebraicTopology.FundamentalGroup.HomotopyEquiv
 import TauCeti.AlgebraicTopology.FundamentalGroup.PuncturedStarConvex
@@ -427,7 +427,7 @@ private theorem exists_member_mem_nhds [Nonempty ι] (z : spine c δ) :
 private theorem isPathConnected_member (hδ : 0 < δ) (hc : Pairwise fun i j ↦ δ ≤ |c i - c j|)
     (k : ι) : IsPathConnected (member c δ k) := by
   have := (starConvex_fan (c := c) hδ k).pathConnectedSpace_diff_singleton
-    (by simp [Complex.rank_real_complex]) (by positivity) (sphere_subset_fan hδ k)
+    Complex.one_lt_rank_real_complex (by positivity) (sphere_subset_fan hδ k)
   exact (isPathConnected_iff_pathConnectedSpace.2 this).preimage_coe
     (fan_diff_subset_spine hδ hc k)
 
@@ -902,9 +902,8 @@ variable [Countable ι]
 private theorem pathConnectedSpace_compl_range :
     PathConnectedSpace ↥(range fun i ↦ (c i : ℂ))ᶜ :=
   isPathConnected_iff_pathConnectedSpace.1
-    ((countable_range fun i ↦ (c i : ℂ)).isPathConnected_compl_of_one_lt_rank (by
-      rw [Complex.rank_real_complex]
-      exact Nat.one_lt_ofNat))
+    ((countable_range fun i ↦ (c i : ℂ)).isPathConnected_compl_of_one_lt_rank
+      Complex.one_lt_rank_real_complex)
 
 attribute [local instance] pathConnectedSpace_compl_range
 
