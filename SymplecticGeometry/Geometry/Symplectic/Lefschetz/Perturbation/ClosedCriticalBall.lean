@@ -217,7 +217,8 @@ theorem norm_dbarFunction_lt_norm_delFunction_of_mem_closedCriticalBall_of_two_m
   rcases lt_or_ge (2 * ‖(s' ((D.chart k y).symm z)).2‖) ‖s' ((D.chart k y).symm z)‖ with h' | h'
   · exact hB h'
   · exact (norm_dbarFunction_pencilQuotient_swap_lt_norm_delFunction_pencilQuotient_swap_iff
-      (Prod.fst_ne_zero_of_norm_le_two_mul_norm_fst h h₂ne) h₂ne).1 (hA h')
+      (Prod.fst_ne_zero_of_norm_le_mul_norm_fst (ne_of_apply_ne Prod.snd h₂ne) h) h₂ne).1
+        (hA h')
 
 end RescaledUnitaryCharts
 
