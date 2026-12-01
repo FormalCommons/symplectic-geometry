@@ -13,6 +13,7 @@ public import TauCeti.Geometry.Symplectic.Manifold.SymplecticMap
 public import TauCeti.Geometry.Symplectic.Manifold.TwoForm
 import SymplecticGeometry.Analysis.Calculus.DifferentialForm.Poincare
 import SymplecticGeometry.Geometry.Manifold.SmoothEmbedding.Neighborhood
+import SymplecticGeometry.Geometry.Symplectic.Manifold.Darboux
 import SymplecticGeometry.Geometry.Symplectic.Manifold.TwoForm
 import TauCeti.Geometry.Manifold.ContMDiff.Subtype
 import TauCeti.Geometry.Manifold.DifferentialForm.Pullback.ModelSpace
@@ -88,6 +89,9 @@ constant family), which contains a larger closed ball
   (`.isOpen_image_ball`). This combines Tau Ceti's inverse function theorem
   `TauCeti.isLocalDiffeomorphAt_of_injective_mfderiv` with Tau Ceti's
   `IsLocalDiffeomorphOn.partialDiffeomorphOfInjOn`.
+* `PartialDiffeomorph.isSymplecticBallEmbedding_symm`: the inverse of a Darboux chart onto
+  `StdSpace (Fin n)` is a symplectic embedding of each closed ball inside its target, by
+  `TauCeti.SmoothTwoForm.mpullback_symm_apply_eq_constSmooth`.
 * `SymplecticGeometry.isSymplecticBallEmbedding_id`,
   `SymplecticGeometry.isSymplecticBallFamily_const`,
   `SymplecticGeometry.IsSymplecticBallFamily.of_path`: the identity, constant families, and paths
@@ -355,6 +359,16 @@ theorem isSymplecticBallEmbedding_id (r : ℝ) :
     IsSymplecticBallEmbedding (stdForm (Fin n)).constSmooth r id :=
   ⟨⟨univ, isOpen_univ, subset_univ _, contMDiffOn_id⟩, injOn_id _,
     fun z _ ↦ by rw [mpullback_id]⟩
+
+/-- The inverse of a Darboux chart `χ` onto `StdSpace (Fin n)`, one that pulls `ω₀` back to `σ` on
+its source, is a symplectic embedding of every closed ball `B(r)` contained in its target. -/
+theorem _root_.PartialDiffeomorph.isSymplecticBallEmbedding_symm {r : ℝ}
+    {χ : PartialDiffeomorph I 𝓘(ℝ, StdSpace (Fin n)) M (StdSpace (Fin n)) ∞}
+    (hχ : ∀ y ∈ χ.source, ∀ v w : TangentSpace I y,
+      σ.eval₂ y v w = stdForm (Fin n) (mvfderiv I χ y v) (mvfderiv I χ y w))
+    (hr : closedBall 0 r ⊆ χ.target) : IsSymplecticBallEmbedding σ r χ.symm :=
+  ⟨⟨χ.target, χ.open_target, hr, χ.symm.contMDiffOn⟩, χ.symm.injOn.mono hr, fun _ hz ↦
+    SmoothTwoForm.mpullback_symm_apply_eq_constSmooth hχ (hr (ball_subset_closedBall hz))⟩
 
 /-- The constant family at a symplectic embedding of `B(r)`. -/
 theorem isSymplecticBallFamily_const {r : ℝ} {j : StdSpace (Fin n) → M}

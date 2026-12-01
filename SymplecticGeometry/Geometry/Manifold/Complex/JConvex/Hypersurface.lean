@@ -8,6 +8,7 @@ module
 public import SymplecticGeometry.Analysis.Complex.LeviForm.ComplexTangent
 public import SymplecticGeometry.Geometry.Manifold.Complex.Plurisubharmonic
 public import TauCeti.Geometry.Symplectic.Liouville.ContactType
+import SymplecticGeometry.Analysis.RCLike.Extend
 import SymplecticGeometry.Geometry.Manifold.RegularValue.DefiningFunction
 import SymplecticGeometry.Geometry.Symplectic.Manifold.Flat
 import TauCeti.Geometry.Manifold.RegularValue.NormSq
@@ -218,17 +219,9 @@ theorem manifoldLeviForm_apply_of_eventuallyEq_mul {f g a : M → ℝ} {x : M}
     (hv : mvfderiv 𝓘(ℝ, E) f x v = 0) (hIv : mvfderiv 𝓘(ℝ, E) f x (Complex.I • v) = 0)
     (hw : mvfderiv 𝓘(ℝ, E) f x w = 0) (hIw : mvfderiv 𝓘(ℝ, E) f x (Complex.I • w) = 0) :
     manifoldLeviForm E g x v w = a x * manifoldLeviForm E f x v w := by
-  have hdel {u : E} (hu : mvfderiv 𝓘(ℝ, E) f x u = 0)
-      (hIu : mvfderiv 𝓘(ℝ, E) f x (Complex.I • u) = 0) :
-      (StrongDual.extendRCLike (F := E) (mvfderiv 𝓘(ℝ, E) f x) : StrongDual ℂ E) u = 0 := by
-    -- `erw`: Tau Ceti's `manifoldLeviForm_mul_apply` applies `StrongDual.extendRCLike` to
-    -- `mvfderiv`, a covector on `TangentSpace 𝓘(ℝ, E) x` rather than on `E`, and the lemma
-    -- writes `RCLike.I` for `Complex.I`; both match only up to unfolding, and `rw` and `simp`
-    -- fail on that term.
-    erw [StrongDual.extendRCLike_apply, hu, hIu]
-    simp
   rw [manifoldLeviForm_congr_of_eventuallyEq hg, manifoldLeviForm_mul_apply ha hf v w, hfx,
-    hdel hv hIv, hdel hw hIw]
+    (StrongDual.extendRCLike_apply_eq_zero_iff _ v).2 ⟨hv, hIv⟩,
+    (StrongDual.extendRCLike_apply_eq_zero_iff _ w).2 ⟨hw, hIw⟩]
   simp
 
 /-- **The Levi form of a level does not depend on the defining function.** Let `f` and `g` be
