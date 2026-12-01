@@ -4304,7 +4304,9 @@ containing `ι '' closedBall 0 1`:
       `d * β` of the join `M`–`S`), with `∂A/∂u < 0` asked only for the
       sign of `∂ρ/∂u`, so that
       `S` of *The ends of the chain, and the statement the families
-      share (#12587)* takes them with `bendFamily`: the three descriptions and their agreement, the crossing and the gaps of the
+      share (#12587)* takes them with `bendFamily`; `0 < α` is asked only
+      for that sign too, as *The outer part of a moving line (#12886)*
+      takes them at `α = 0`: the three descriptions and their agreement, the crossing and the gaps of the
       two lines, smoothness on `ℝ × Ioi 0`, the agreement with
       `A` and with the standard leaves, the sign of `∂ρ/∂u`,
       about 300 lines, blocked by the third and by the `axisBendFamily`
@@ -6200,6 +6202,192 @@ containing `ι '' closedBall 0 1`:
         300 lines, blocked by the first two. This item defines no
         predicate; #12796 states the join with `IsMarginLeafFamily`
         from these two statements.
+
+  - *The outer part of a moving line (#12886).* One explicit family of
+    profiles over `y > 0`, for the leaves of #12887 from their line on:
+    the line `y = ℓ' + d' * r`, joined as in #12495 to a second line
+    `y = 1 + 2 * d' * r` and on through `lineSqrtLeaf` to the standard
+    leaf `√(y ^ 2 - 1) / 8` of label `1`, in the variable `y` of
+    `Q τ y = G τ (ℓ̂₀ * y) / ℓ̂₀` of the bottom.
+    - *Why this shape.* The join of #12495 needs the slope `D` of the
+      second line to exceed that of the first by a fixed factor, and the
+      margin `b ^ 2 / 65` of `Q` in `lineSqrtLeaf γ` is of the order of
+      the square of its slope at the start. With `D` fixed at the scale
+      of `γ`, a line of slope `d' > D` would need a join that is concave
+      over `r`, to which the margin lemmas for smoothed maxima over `r`
+      do not apply. So the slope parameter of
+      `lineSqrtLeaf` moves with `d'`: for `γ' ∈ Ioc 0 (1 / 100)` write
+      `b' = 63 * γ' / 16`, `D' = b' + 65 * b' ^ 3 / 16`,
+      `η' = D' * b' ^ 3 / 200` and `ℓ₁ = 1 / (1 - η')`, the `b`, `D`, `η`
+      of #12495 at `γ'`, and take `d' = D' / 2`. Then every join of the
+      profile is convex, as in #12495, and every margin is of the order
+      `γ' ^ 2`. As `D' / b' ∈ Icc 1 (1 + 1 / 150)`, `d'` is a polynomial
+      in `γ'` with `dd'/dγ' ∈ Icc (63 / 32) (21 / 10)`, so the family is
+      stated in `γ'`, and #12887 may compose with the inverse, as the
+      bottom does with `τ`. The slope runs from `d' = D / 2` at `γ' = γ`
+      to `d₁ = D(1 / 100) / 2 ∈ Icc (1 / 51) (1 / 50)`, an absolute
+      constant.
+    - *The formula.* In a new file `Surround/LineSqrtJoin.lean`,
+      importing `Surround/SqrtBendFamily.lean`:
+      `lineSqrtJoin γ' ℓ' y = sqrtJoinFamily (fun ℓ'' R ↦ (R - ℓ'') / d') 0 γ' ℓ₁ ℓ' y`,
+      with `d'` and `ℓ₁` written out in `γ'`, and `lineSqrtJoin_def`. The
+      label of the inner family is the height of its line. At `α = 0`,
+      `q = 1` and `sqrtBendLabel 0 γ' ℓ₁ ℓ' = ℓ₁ * (1 - η') = 1`, so the
+      outer part is `Θ_{γ'} = lineSqrtLeafOverR γ'` itself: the family is
+      the line for `y ≤ ℓ₁ * (1 + η' / 2)`,
+      `smoothedMin w₀ ((y - ℓ') / d') (Θ_{γ'} y)` with
+      `w₀ = η' * ℓ₁ / (10 * D')` on
+      `Icc (ℓ₁ * (1 + 3 * η' / 8)) (ℓ₁ * (1 + 3 * η'))`, and `Θ_{γ'} y`
+      from `ℓ₁ * (1 + 2 * η')` on, which is `√(y ^ 2 - 1) / 8` for
+      `y ≥ √(1 + 16 * γ' ^ 2)`. The lemmas of the `sqrtJoinFamily`
+      building issue of #12495 apply, with `γ'` for `γ` and `ℓ₁` for `ℓ`
+      (`ℓ₁ ≤ 1 + γ' / 2`), as the inner family is a line `R = ℓ'' + d' * r`
+      for every `ℓ''`: they ask `0 < α` only for the sign of `∂ρ/∂u`,
+      which this item does not use, and the margins of the fifth on the
+      join and on `B` do not involve `α`. This is the form that the
+      approving review of #12823 asks for.
+    - *The ranges.* `γ' ∈ Ioc 0 (1 / 100)` and
+      `ℓ' ∈ Icc (ℓ₁ * (1 - η' / 20)) (ℓ₁ * (1 + η' / 100))`. Then
+      `ℓ' - 1 ∈ Icc (19 * η' * ℓ₁ / 20) (101 * η' * ℓ₁ / 100)`, inside the
+      range `Icc (η' * ℓ₁ * √(7 / 8)) (101 * η' * ℓ₁ / 100)` of
+      `ℓ u - ℓ̂ u` in #12495, and `d' = D' / 2`, so the crossing, the
+      gaps and the width `w₀` of #12495 hold as they are: the two lines
+      cross at `y = 2 * ℓ' - 1`, with `y - ℓ₁` in
+      `Icc (9 * η' * ℓ₁ / 10) (51 * η' * ℓ₁ / 50)`. The profile is the line
+      on `Ioc ℓ' (ℓ' + d' ^ 4 / 30)`, that is for radii `r ≤ d' ^ 3 / 30`,
+      as `ℓ₁ * (1 + η' / 2) - ℓ' ≥ 49 * η' * ℓ₁ / 100` and
+      `b' ^ 3 ≥ 7 * d' ^ 3`; there `isShapeLevelMarginAt_linear` with
+      `θ = 1 / 30` and `ℓ' ≥ 1` gives the margin `2 * d' ^ 2 / 5`, so
+      #12887 joins its Struwe piece to the line at a radius at most
+      `d' ^ 3 / 30`. Up to the end of the join the radius of the line is
+      at most `ℓ' * d' ^ 3 / 4`, where the margin is `d' ^ 2 / 3`.
+    - *Smoothness.* `lineSqrtJoin` is smooth in `(γ', ℓ', y)` on the open
+      set where `γ' ∈ Ioo 0 (1 / 100)`, `ℓ'` lies in the interior of its
+      range and `y > 0`. Each of the three descriptions holds on a set
+      open in `(γ', ℓ', y)`, as the ends of their intervals are continuous
+      in `γ'`. The line is smooth. `lineSqrtLeaf γ r` is smooth in
+      `(γ, r)` on `Ioo 0 (1 / 100) ×ˢ univ`, for the same reason, with the
+      widths `w₁`, `w₂` smooth and positive in `γ`
+      (`smoothedMax_eq_mul_smoothedMax_one`). So
+      `lineSqrtLeafOverR γ R` is smooth in `(γ, R)` by
+      `ContDiffAt.uncurry_to_local_left_inverse`, as `ψ' ≥ D > 0` and
+      `ψ` is injective, and its partial derivative in `γ` is
+      `-∂ψ/∂γ / ψ'` at `Θ R` (`ContDiffAt.deriv_left_to_local_left_inverse`).
+      The width `w₀ = ℓ₁ * b' ^ 3 / 2000` is smooth and positive.
+    - *The bottom end.* At `γ' = γ` and `ℓ' = ℓ / ℓ̂₀ = 1 / (1 - η)`, the
+      point `ℓ₁` of the range, an interior point,
+      `lineSqrtJoin γ (ℓ / ℓ̂₀) y = bendSqrtFamily δ₀ α γ ℓ 0 (ℓ̂₀ * y) / ℓ̂₀`
+      for every `y ≥ (ℓ + 3 * d * K * δ) / ℓ̂₀`, with `d = D / 2`, `K` and
+      `δ` of #12494. There the leaf `0` of `bendSqrtFamily` is
+      `sqrtJoinFamily` of the line `R = ℓ + d * σ` of `bendLeaf δ ℓ d`
+      (`σ ≥ 2 * K * δ`, and `q 0 = 1`), and the three descriptions agree
+      after the rescaling by `1 / ℓ̂₀`: the interval of the join, its
+      width and `ℓ̂₀ * Θ (R / ℓ̂₀)` are homogeneous in `ℓ`
+      (`smoothedMax_eq_mul_smoothedMax_one`), and `ℓ / ℓ̂₀ = ℓ₁`. As
+      `y_x + δ / 4 ≤ ℓ + 3 * d * K * δ`, this is the part of `P 0` from its line on,
+      and so that of the top leaf of the bottom. It holds at that one
+      point of the parameters only: any other `(γ', ℓ')` moves the line.
+      So #12887 keeps `(γ', ℓ')` at `(γ, ℓ / ℓ̂₀)` on an interval of
+      parameters around `τ₁` and starts to move them past it; its leaves
+      then agree with the bottom there from `y_h - ξ₀ * δ` on. If
+      `γ = 1 / 100` the slope cannot grow, so #12887 asks `γ < 1 / 100`,
+      as the chain does for `γ` small.
+    - *The bounds on each leaf*, for `γ'` and `ℓ'` in their ranges, at
+      every `y > ℓ'`, where `ρ = lineSqrtJoin γ' ℓ' y > 0`. `C` is an
+      absolute constant, the same in each bound. Each bound is a power of
+      `γ'`, and so of `γ` once #12887 keeps `γ' ≥ γ`; none involves `δ₀`.
+      - *Margin* `γ' ^ 2 / 13`, as in #12495: `2 * d' ^ 2 / 5` on the
+        line, `d' ^ 2 / 3` up to the end of the join, `b' ^ 2 / 65` on
+        `Θ_{γ'}`, the cap `D' ^ 2 / 9`, and `D' ^ 2 / 200 ≥ γ' ^ 2 / 13`.
+        `63 / 128` on the standard part.
+      - *Slopes.* `1 / 8 ≤ ∂ρ/∂y ≤ 2 / D' ≤ 1 / γ'`: `1 / d'` on the line,
+        `Θ' ∈ Icc (1 / 8) (1 / D')`, and on the join a weighted average
+        of the two (`deriv_smoothedMin_weighted`). And
+        `ρ * ∂ρ/∂y ≤ y / γ' ^ 2`: on the line `(y - ℓ') / d' ^ 2`, and
+        `Θ ≤ (y - 1) / D'`, as `ψ ≥ 1 + D' * r` (`ψ` convex, the line
+        near `0`), with `ρ ≤ min` on the join. So `G = 1 / γ'`.
+      - *Second derivative* `ρ * |∂²ρ/∂y²| ≤ C / γ' ^ 2`: `0` on the line;
+        on `Θ_{γ'}` below the standard part `Θ ≤ γ' / 2` and
+        `|Θ''| = ψ'' / ψ' ^ 3 ≤ C / D' ^ 3`, `ψ''` being bounded by an
+        absolute constant (`c`, `a` and the terms `(χ₁' - χ₂') ^ 2 / w`
+        of #12495); on the standard part
+        `ρ * ρ'' = 1 / 64 - ρ' ^ 2`; on the join the term
+        `(2 / D') ^ 2 / w₀` times `ρ ≤ 6 * η' * ℓ₁ / D'`
+        (`abs_iteratedDeriv_two_smoothedMax_sub_le`). As `∂ρ/∂y ≥ 1 / 8`,
+        also `ρ * |∂²ρ/∂y²| ≤ (64 * C / γ' ^ 2) * (∂ρ/∂y) ^ 2`, the form of
+        (D3) of #12719, on the whole profile.
+      - *Log-slope.* Where `ρ ≤ γ'`, so on all of the profile off the
+        standard part, `y * ∂(log ρ)/∂y ≥ 1 / (8 * γ') ≥ 12`, from
+        `y > ℓ' ≥ 1` and `∂ρ/∂y ≥ 1 / 8`. On the standard part it is
+        `y ^ 2 / (y ^ 2 - 1) > 1`.
+    - *The motion in the parameters.* Both parameters move the leaf
+      inwards, so the two terms of the speed of #12887 never cancel when
+      it lets `ℓ'` and `γ'` both grow.
+      - *In `ℓ'`.* Only the line depends on `ℓ'`. So `∂ρ/∂ℓ'` is `-W / d'`,
+        `W ∈ Icc 0 1` the weight of the line in
+        `hasDerivAt_smoothedMin_weighted`, and
+        `0 ≤ -∂ρ/∂ℓ' ≤ ∂ρ/∂y`, with equality on the line and `0` from
+        `ℓ₁ * (1 + 2 * η')` on, as `∂ρ/∂y = W / d' + (1 - W) * Θ'`.
+        The second derivatives `∂²ρ/∂ℓ'²` and `∂²ρ/∂ℓ'∂y` vanish off the
+        interval of the join, and there `ρ * |∂²ρ/∂ℓ'²|` and
+        `ρ * |∂²ρ/∂ℓ'∂y|` are at most `C / γ' ^ 2`, by the bound `C / w₀`
+        on the second derivatives of the smoothed minimum and
+        `ρ ≤ 60 * w₀` on the join.
+      - *In `γ'`.* `0 ≤ -∂ρ/∂γ' ≤ C * ρ / γ'`, and `∂ρ/∂γ' = 0` on the
+        standard part. On the line `∂ρ/∂γ' = -ρ * D'_γ' / D'`, with
+        `D'_γ' / D' ≤ 51 / (50 * γ')`. On `Θ_{γ'}`,
+        `∂Θ/∂γ' = -∂ψ/∂γ / ψ'`, with `0 ≤ ∂ψ/∂γ ≤ C * r`: `D'_γ' * r` on
+        `L`, `(63 / 16) * r` on `Q`, `0` on `S`, and on the joins the
+        weighted average of these plus the derivative in the width, which
+        is nonnegative (`monotoneOn_smoothedMax_width`) and at most a
+        constant times the `γ`-derivative of the width, which is positive
+        and at most `2 * r` on the join it serves. On the join of the line and
+        `Θ_{γ'}`, both arguments decrease in `γ'`, the width `w₀` grows,
+        and the smoothed minimum decreases in its width, with
+        `w₀ ≤ ρ`.
+      - *Second derivatives.* `|∂²ρ/∂γ'²| ≤ C * ρ / γ' ^ 3`,
+        `|∂²ρ/∂γ'∂y| ≤ C * (∂ρ/∂y) / γ' ^ 3` and
+        `|∂²ρ/∂ℓ'∂γ'| ≤ C * (∂ρ/∂y) / γ' ^ 2`. On `Θ_{γ'}` these come from
+        `Θ_γγ = -(ψ_γγ + 2 * ψ_γr * Θ_γ + ψ_rr * Θ_γ ^ 2) / ψ_r` and the
+        derivative in `R` of `-ψ_γ / ψ_r`, with `|ψ_γγ| ≤ C * r / γ' ^ 2`
+        and `|ψ_γr| ≤ C`; on the line from `D'` alone; on the joins from
+        the bound `C / w` on the second derivatives of the smoothed
+        minimum in its width and arguments, the first derivatives above
+        and `ρ ≤ 60 * w₀`. These are the quantities, relative to the
+        radius and to `∂ρ/∂y`, from which #12887 reads the speed of its
+        family and its second derivatives (approving review of #12698).
+    - *Sources.* `CieliebakEliashberg2012`, §4.7, Lemma 4.19 and Remark
+      4.20 for the pieces from a line to the standard leaf, Propositions
+      4.33 and 4.34, and Proposition 4.30 for margins read off a shape.
+      The moving slope parameter and the bounds in it are this design's.
+    - *Building issues*, in order, after those of #12495, each with its
+      blockers:
+      - `lineSqrtLeaf` in its slope parameter: smoothness of
+        `lineSqrtLeaf` and `lineSqrtLeafOverR` in `(γ, r)` and `(γ, R)`
+        on `Ioo 0 (1 / 100)`, `0 ≤ ∂ψ/∂γ ≤ C * r`, `|ψ_γγ| ≤ C * r / γ ^ 2`,
+        `|ψ_γr| ≤ C`, and the bounds they give on the derivatives of `Θ`
+        in `γ` (`Surround/LineSqrtLeaf.lean`), about 300 lines, blocked by
+        the third building issue of #12495 (`lineSqrtLeafOverR`).
+      - The bound `C / w` on the second derivatives of the smoothed
+        minimum in its width and its two arguments, beside the lemmas of
+        the smoothed minimum in its width (the first building issue of
+        the join `M`–`S`) in `Analysis/SpecialFunctions/SmoothedMax/`,
+        about 100 lines, blocked by that issue.
+      - `lineSqrtJoin` and `lineSqrtJoin_def`, its three descriptions, the
+        line on `Ioc ℓ' (ℓ' + d' ^ 4 / 30)` with its margin, the standard
+        part, smoothness in `(γ', ℓ', y)`, and the bottom end
+        (`Surround/LineSqrtJoin.lean`), about 300 lines, blocked by the
+        first, by the `sqrtJoinFamily` building issue of #12495 and by
+        the `bendSqrtFamily` building issue of #12587.
+      - The bounds on each leaf (margin, slopes, second derivative,
+        log-slope) as `exists_lineSqrtJoin_bounds`, and the motion in
+        `(ℓ', γ')` with its signs and second derivatives as
+        `exists_lineSqrtJoin_motion` (same file), about 400 lines,
+        blocked by the first three and by the margin building issue of
+        `sqrtBendFamily` (the fifth of #12495). If it runs past 400 lines
+        the motion goes to an issue of its own after it. This item defines
+        no predicate; #12887 states its family with `IsMarginLeafFamily`
+        from these.
 
   *The join `M`–`S` (#12797).* The leaves of the chain between the
   leaf `u_m` of `M` and the first leaf of its `S`. Write
