@@ -16,7 +16,6 @@ public import TauCeti.Geometry.Manifold.Submersion.Split
 public import TauCeti.Topology.VectorBundle.Associated.Basic
 public import SymplecticGeometry.Geometry.Manifold.FiberBundle.Basic
 import SymplecticGeometry.Geometry.Lie.FundamentalVectorField
-import SymplecticGeometry.Topology.FiberBundle.Basic
 import TauCeti.Geometry.Manifold.ContMDiffMap.Basic
 
 /-!
@@ -111,7 +110,7 @@ second component `g ↦ g⁻¹ • v` has derivative `ξ ↦ -X_ξ(v)` at `1`, b
 The declarations from `pullbackProjSection` to `mfderiv_pullbackProjDiffeomorph_fundamental` take
 `[∀ b, Nonempty (P b)]`. Their statements need it, not only their proofs: Mathlib's and Tau
 Ceti's fibre bundle structure on the pull-back `Q` asks for it, and so does `pullbackEquiv`. A
-caller supplies it with `have := FiberBundle.nonempty_fiber G P`, since `G` is nonempty. The
+caller supplies it with `have := TauCeti.nonempty_fiber_of_nonempty G P`, since `G` is nonempty. The
 statements after them do not mention `Q`. Of these, `isSubmersion_chartedMk` and
 `mfderiv_chartedMk_eq_zero_iff` derive the hypothesis in their proofs in this way; the
 descent theorems reach `Q` only through those two results and need no such step.
@@ -549,7 +548,7 @@ finite-dimensional manifold `F`, all without boundary, the map `(x, v) ↦ [x, v
 onto `P ×_G F` is a `C^n` submersion. -/
 theorem isSubmersion_chartedMk (hn : 1 ≤ n) :
     Manifold.IsSubmersion ((IB.prod IG).prod IF) (IB.prod IF) n (chartedMk G F P) := by
-  have := FiberBundle.nonempty_fiber G P
+  have := TauCeti.nonempty_fiber_of_nonempty G P
   have hn₀ : n ≠ 0 := (zero_lt_one.trans_le hn).ne'
   have : ContMDiffFiberBundle n F (AssociatedBundle G P F) IB IF := contMDiffFiberBundle IG
   -- The quotient map is the projection of `Q` composed with the diffeomorphism `Φ`.
@@ -572,7 +571,7 @@ theorem mfderiv_chartedMk_eq_zero_iff (hn : 1 ≤ n) (x : ManifoldTotalSpace G P
     mfderiv ((IB.prod IG).prod IF) (IB.prod IF) (chartedMk G F P) x w = 0 ↔
       ∃ ξ : GroupLieAlgebra IG G,
         (rightFundamentalVectorField (IB.prod IG) ξ x.1, -fundamentalVectorField IF ξ x.2) = w := by
-  have := FiberBundle.nonempty_fiber G P
+  have := TauCeti.nonempty_fiber_of_nonempty G P
   have hn₀ : n ≠ 0 := (zero_lt_one.trans_le hn).ne'
   have : ContMDiffFiberBundle n F (AssociatedBundle G P F) IB IF := contMDiffFiberBundle IG
   set Φ := pullbackProjDiffeomorph n IB IG IF (G := G) (F := F) (P := P)

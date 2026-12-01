@@ -498,7 +498,10 @@ theorem fibreFraming_apply (x : SmoothProjectiveHypersurface.fermat 1 3)
       ((√(fibreEmbedding.symplecticNormalForm hasSymplecticTangentImages_fibreEmbedding x
         ENat.coe_top_ne_zero (fibreNormalEquiv x 1)
           (fibreNormalEquiv x Complex.I)))⁻¹ •
-        zeroSliceNormalEquiv 𝓘(ℝ, Fin 1 → ℂ) (SmoothProjectiveHypersurface.fermat 1 3) x v) := by
+        (zeroSlice 𝓘(ℝ, Fin 1 → ℂ)
+          (SmoothProjectiveHypersurface.fermat 1 3)).normalSpaceEquivOfLevel x
+          ENat.coe_top_ne_zero (eventually_snd_zeroSlice x) (isRegularPoint_snd _)
+          Module.finrank_prod.symm v) := by
   rw [fibreFraming_def, SymplecticFraming.ofPos_apply]
 
 end SymplecticGeometry.rationalEllipticSurface

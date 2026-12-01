@@ -18,6 +18,7 @@ import SymplecticGeometry.Topology.VectorBundle.Section
 import SymplecticGeometry.Topology.VectorBundle.Complex.RestrictScalars
 import SymplecticGeometry.Topology.VectorBundle.Orientation.SectionIndex.FiberwiseEquiv
 import SymplecticGeometry.LinearAlgebra.Complex.Finrank
+import TauCeti.Topology.FiberBundle.Trivial
 
 /-!
 # The argument principle on a split closed surface
@@ -157,8 +158,7 @@ theorem exists_section_eq_finite_setOfPred_eq_zero {V : Type*} [NormedAddCommGro
       ((Pullback.continuous_proj F L i₁).prodMk hτ)
   have hh : Continuous fun x : g ⁻¹' Iic 0 ↦
       TotalSpace.mk' V (E := Bundle.Trivial (g ⁻¹' Iic 0) V) x (h x) :=
-    (Bundle.Trivial.isInducing_toProd _ V).continuous_iff.2
-      (continuous_id.prodMk (h.continuous.comp continuous_subtypeVal))
+    Bundle.Trivial.continuous_section_iff.2 (h.continuous.comp continuous_subtypeVal)
   have hτs : Continuous fun x : g ⁻¹' Iic 0 ↦
       TotalSpace.mk' F (E := (⇑i₁) *ᵖ L) x ((τ x).symm (h x)) :=
     (TauCeti.continuous_bundle_symm (F₁ := F) (E₁ := (⇑i₁) *ᵖ L) (F₂ := V)

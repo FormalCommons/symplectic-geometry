@@ -493,7 +493,8 @@ theorem graphTorusSymplecticFraming_apply {σ : SmoothTwoForm I M} (hσ : σ.IsN
       (graphTorus hh).isImmersion.normalClass x (by simp)
         ((Manifold.tangentSpaceProdEquiv (graphTorus hh x)).symm
           (e (x i) ((√(σ.eval₂ (h (x i)) (e (x i) 1) (e (x i) Complex.I)))⁻¹ •
-            zeroSliceNormalEquiv _ _ x v), 0)) := by
+            (zeroSlice _ _).normalSpaceEquivOfLevel x ENat.coe_top_ne_zero
+              (eventually_snd_zeroSlice x) (isRegularPoint_snd _) finrank_prod.symm v), 0)) := by
   rw [graphTorusSymplecticFraming, SymplecticFraming.ofPos_apply,
     ContinuousLinearEquiv.trans_apply, ContinuousLinearEquiv.trans_apply,
     ContinuousLinearEquiv.trans_apply, graphTorusHorizontalNormalEquiv_apply,

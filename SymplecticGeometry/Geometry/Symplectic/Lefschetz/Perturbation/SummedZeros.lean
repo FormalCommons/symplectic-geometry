@@ -5,9 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import SymplecticGeometry.Geometry.Symplectic.Lefschetz.Perturbation.BasePoint
-public import SymplecticGeometry.Geometry.Symplectic.Lefschetz.Perturbation.CriticalSet
-public import SymplecticGeometry.Geometry.Symplectic.Lefschetz.Perturbation.CriticalPoint.Correction
+public import SymplecticGeometry.Geometry.Symplectic.Lefschetz.Perturbation.PairCorrection
 import SymplecticGeometry.Analysis.Normed.Group.Prod
 import SymplecticGeometry.Analysis.SpecialFunctions.Pow.Asymptotics
 import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.ChartChange
@@ -131,17 +129,12 @@ with the metric `g(v, w) = σ(v, J w)` of a compatible pair, `α` a connection f
 rescaled unitary charts with `ι = Fin 2` and `ρ₀ > 0`. Let the pair `s₀` have asymptotically
 holomorphic components and be uniformly transverse with constant `η > 0`. There is `R > 0` such
 that for every `0 < r ≤ R`, for `k` large, the following holds. Let `S` be a finite set of
-indices with centres `x i`, shifts `c i` and pairs `t i`, such that each `i ∈ S` is
-
-* a zero of `s₀ k`, with `t i` the base-point corrections of both components at `x i`, or
-* a point of `pencilCriticalSet J k (s₀ k)` with `‖s₀ k (x i)‖ ≤ 2 * ‖(s₀ k (x i)).1‖`, with
-  `t i` subtracting from the second component its critical-point correction with shift `c i`, or
-* a point of that set with `2 * ‖(s₀ k (x i)).1‖ < ‖s₀ k (x i)‖`, with `t i` subtracting from the
-  first component the critical-point correction of the swapped pair with shift `c i`,
-
-all with radius `r`, and such that the images under `(D.chart k (x i)).symm` of the closed balls
-of radius `r` are pairwise disjoint. Then the summed pair `s₀ k + ∑ i ∈ S, t i` vanishes exactly
-where `s₀ k` does. -/
+indices with centres `x i`, shifts `c i` and pairs `t i`, such that each `t i` is a correction
+of `s₀ k` at `x i` with radius `r` and shift `c i` in the sense of `IsPairCorrection` (the
+base-point corrections at a zero of `s₀ k`, or minus the critical-point correction of one
+component at a point of `pencilCriticalSet J k (s₀ k)`), and such that the images under
+`(D.chart k (x i)).symm` of the closed balls of radius `r` are pairwise disjoint. Then the summed
+pair `s₀ k + ∑ i ∈ S, t i` vanishes exactly where `s₀ k` does. -/
 theorem setOf_add_sum_apply_eq_zero
     (hg : ∀ (y : M) (v w : TangentSpace I y), inner ℝ v w = σ.eval₂ y v (J y w))
     (hJ : σ.Compatible J) (hα : IsCircleConnectionForm α) (hρ₀ : 0 < ρ₀) {η : ℝ}
@@ -152,15 +145,7 @@ theorem setOf_add_sum_apply_eq_zero
     ∃ R > 0, ∀ r : ℝ, 0 < r → r ≤ R → ∀ᶠ k : ℕ in Filter.atTop,
       ∀ (S : Finset κ) (x : κ → M) (c : κ → ℂ)
         (t : κ → Π y, PowerBundle P k y × PowerBundle P k y),
-      (∀ i ∈ S,
-        (s₀ k (x i) = 0 ∧ t i = fun y ↦
-          (D.basePointCorrection k (x i) r (fun y ↦ (s₀ k y).1) y,
-            D.basePointCorrection k (x i) r (fun y ↦ (s₀ k y).2) y)) ∨
-        (x i ∈ pencilCriticalSet J k (s₀ k) ∧ ‖s₀ k (x i)‖ ≤ 2 * ‖(s₀ k (x i)).1‖ ∧
-          t i = fun y ↦ (0, -D.criticalPointCorrection k (x i) r (c i) (s₀ k) y)) ∨
-        (x i ∈ pencilCriticalSet J k (s₀ k) ∧ 2 * ‖(s₀ k (x i)).1‖ < ‖s₀ k (x i)‖ ∧
-          t i = fun y ↦
-            (-D.criticalPointCorrection k (x i) r (c i) (fun y ↦ (s₀ k y).swap) y, 0))) →
+      (∀ i ∈ S, D.IsPairCorrection k (s₀ k) r (x i) (c i) (t i)) →
       (S : Set κ).PairwiseDisjoint (fun i ↦ (D.chart k (x i)).symm '' closedBall 0 r) →
       {y | (s₀ k + ∑ i ∈ S, t i) y = 0} = {y | s₀ k y = 0} := by
   obtain ⟨cB, hcB, hzero⟩ := D.eventually_eq_zero_iff_of_mem_ball hg hJ hα hρ₀ hs hs₁ hs₂
@@ -172,13 +157,8 @@ theorem setOf_add_sum_apply_eq_zero
   obtain ⟨hrB, hr₁, hr₂⟩ : r ≤ cB * η ∧ r ≤ R₁ ∧ r ≤ R₂ := by
     simpa only [le_min_iff] using hrR
   filter_upwards [hzero, hne₁, hne₂] with k hzk hn₁ hn₂ S x c t hS hd
-  -- Each `t i` vanishes off the image of the open ball of radius `r`.
-  have htv : ∀ i ∈ S, ∀ y ∉ (D.chart k (x i)).symm '' ball 0 r, t i y = 0 := by
-    intro i hi y hy
-    rcases hS i hi with ⟨-, hti⟩ | ⟨-, -, hti⟩ | ⟨-, -, hti⟩ <;> rw [hti]
-    · simp only [D.basePointCorrection_apply_eq_zero hr _ hy, Prod.mk_zero_zero]
-    · simp only [D.criticalPointCorrection_apply_eq_zero hr _ _ hy, neg_zero, Prod.mk_zero_zero]
-    · simp only [D.criticalPointCorrection_apply_eq_zero hr _ _ hy, neg_zero, Prod.mk_zero_zero]
+  have htv : ∀ i ∈ S, ∀ y ∉ (D.chart k (x i)).symm '' ball 0 r, t i y = 0 :=
+    fun i hi _ hy ↦ (hS i hi).apply_eq_zero hr hy
   ext y
   simp only [Set.mem_ofPred_eq, Pi.add_apply]
   by_cases hball : ∃ i ∈ S, y ∈ (D.chart k (x i)).symm '' ball 0 r
@@ -188,7 +168,8 @@ theorem setOf_add_sum_apply_eq_zero
       add_zero]
   obtain ⟨i, hi, z, hz, rfl⟩ := hball
   rw [D.sum_apply_eq_of_mem htv hd hi (Set.image_mono ball_subset_closedBall ⟨z, hz, rfl⟩)]
-  rcases hS i hi with ⟨h0, hti⟩ | ⟨hx, hx₁, hti⟩ | ⟨hx, hx₂, hti⟩
+  rcases isPairCorrection_iff.1 (hS i hi) with
+    ⟨h0, hti⟩ | ⟨hx, hx₁, hti⟩ | ⟨hx, hx₂, hti⟩
   · -- A base ball: both pairs vanish there only at the centre.
     obtain ⟨h₁, h₂⟩ := hzk (x i) h0 r hrB z hz
     simp only [reading_eq_zero_iff, Pi.add_apply] at h₁ h₂
@@ -209,9 +190,10 @@ theorem setOf_add_sum_apply_eq_zero
 /-- **The summed pair is smooth.** With the hypotheses of
 `SymplecticGeometry.IsUniformlyTransversePair.setOf_add_sum_apply_eq_zero`, there is `R > 0` such
 that for every `0 < r ≤ R`, for `k` large, for every finite set `S` of indices with centres
-`x i`, shifts `c i` and pairs `t i` of the three kinds listed there, the readings of both
-components of the summed pair `s₀ k + ∑ i ∈ S, t i` in the chart at every point `y` are smooth
-at the centre. The balls need not be disjoint. -/
+`x i`, shifts `c i` and pairs `t i` that are corrections of `s₀ k` at `x i` with radius `r` and
+shift `c i` in the sense of `IsPairCorrection`, the readings of both components of the summed
+pair `s₀ k + ∑ i ∈ S, t i` in the chart at every point `y` are smooth at the centre. The balls
+need not be disjoint. -/
 theorem contDiffAt_reading_add_sum
     (hg : ∀ (y : M) (v w : TangentSpace I y), inner ℝ v w = σ.eval₂ y v (J y w))
     (hJ : σ.Compatible J) (hα : IsCircleConnectionForm α) (hρ₀ : 0 < ρ₀) {η : ℝ}
@@ -222,15 +204,7 @@ theorem contDiffAt_reading_add_sum
     ∃ R > 0, ∀ r : ℝ, 0 < r → r ≤ R → ∀ᶠ k : ℕ in Filter.atTop,
       ∀ (S : Finset κ) (x : κ → M) (c : κ → ℂ)
         (t : κ → Π y, PowerBundle P k y × PowerBundle P k y),
-      (∀ i ∈ S,
-        (s₀ k (x i) = 0 ∧ t i = fun y ↦
-          (D.basePointCorrection k (x i) r (fun y ↦ (s₀ k y).1) y,
-            D.basePointCorrection k (x i) r (fun y ↦ (s₀ k y).2) y)) ∨
-        (x i ∈ pencilCriticalSet J k (s₀ k) ∧ ‖s₀ k (x i)‖ ≤ 2 * ‖(s₀ k (x i)).1‖ ∧
-          t i = fun y ↦ (0, -D.criticalPointCorrection k (x i) r (c i) (s₀ k) y)) ∨
-        (x i ∈ pencilCriticalSet J k (s₀ k) ∧ 2 * ‖(s₀ k (x i)).1‖ < ‖s₀ k (x i)‖ ∧
-          t i = fun y ↦
-            (-D.criticalPointCorrection k (x i) r (c i) (fun y ↦ (s₀ k y).swap) y, 0))) →
+      (∀ i ∈ S, D.IsPairCorrection k (s₀ k) r (x i) (c i) (t i)) →
       ∀ y : M, ContDiffAt ℝ ∞ (D.reading k y fun y ↦ ((s₀ k + ∑ i ∈ S, t i) y).1) 0 ∧
         ContDiffAt ℝ ∞ (D.reading k y fun y ↦ ((s₀ k + ∑ i ∈ S, t i) y).2) 0 := by
   obtain ⟨R₁, hR₁, hne₁⟩ :=
@@ -273,7 +247,8 @@ theorem contDiffAt_reading_add_sum
     have h0 : ContDiffAt ℝ ∞ (D.reading k y fun _ ↦ (0 : PowerBundle P k _)) 0 := by
       rw [← Pi.zero_def, reading_zero]
       exact contDiffAt_const
-    rcases hS i hi with ⟨-, hti⟩ | ⟨hx, hx₁, hti⟩ | ⟨hx, hx₂, hti⟩ <;> simp only [hti]
+    rcases isPairCorrection_iff.1 (hS i hi) with ⟨-, hti⟩ | ⟨hx, hx₁, hti⟩ | ⟨hx, hx₂, hti⟩ <;>
+      simp only [hti]
     · exact ⟨D.contDiffAt_reading_basePointCorrection hk (x i) hr hrk (hsm₁ (x i)) y,
         D.contDiffAt_reading_basePointCorrection hk (x i) hr hrk (hsm₂ (x i)) y⟩
     · exact ⟨h0, hcrit (x i) (c i) (s₀ k) (hsm₁ (x i)) (hsm₂ (x i))
