@@ -89,6 +89,8 @@ the proof of Lemma 12 of [Giroux2017].
 * `TauCeti.SmoothAlmostComplexStructure.norm_oneZeroPart_smulRight`,
   `TauCeti.SmoothAlmostComplexStructure.norm_zeroOnePart_smulRight`: the operator norms of the
   two parts of a rank-one form `η ⊗ w`.
+* `TauCeti.SmoothAlmostComplexStructure.eq_zero_iff_oneZeroPart_eq_zero_of_norm_zeroOnePart_le`:
+  if `‖η^{0,1}‖ ≤ κ ‖η^{1,0}‖`, then `η = 0` exactly when `η^{1,0} = 0`.
 
 ## References
 
@@ -407,6 +409,16 @@ theorem norm_zeroOnePart_smulRight (hj : ∀ v : TangentSpace I x, ‖j x v‖ =
   rw [zeroOnePart_smulRight_apply, oneZeroPart_smulRight_apply, norm_smul, norm_smul,
     ← Complex.norm_conj (2⁻¹ * (η v + Complex.I * η (j x v)))]
   simp [sub_eq_add_neg]
+
+/-- If the `(0,1)`-part of a one-form `η` has operator norm at most `κ` times that of its
+`(1,0)`-part, then `η` vanishes exactly when its `(1,0)`-part does. -/
+theorem eq_zero_iff_oneZeroPart_eq_zero_of_norm_zeroOnePart_le {κ : ℝ}
+    {η : TangentSpace I x →L[ℝ] W x} (hκ : ‖j.zeroOnePart η‖ ≤ κ * ‖j.oneZeroPart η‖) :
+    η = 0 ↔ j.oneZeroPart η = 0 := by
+  refine ⟨fun h ↦ by rw [h, j.oneZeroPart_zero], fun h ↦ ?_⟩
+  rw [h, ContinuousLinearMap.opNorm_zero, mul_zero] at hκ
+  replace hκ := ContinuousLinearMap.opNorm_zero_iff _ |>.1 (le_antisymm hκ (norm_nonneg _))
+  rw [← j.oneZeroPart_add_zeroOnePart η, h, hκ, add_zero]
 
 /-- For a metric on `T_x M` for which `j x` preserves norms, the `(1,0)`-part of a one-form has
 operator norm at most that of the one-form. -/
