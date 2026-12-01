@@ -74,7 +74,7 @@ variable {E H M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimen
   [IsContinuousRiemannianBundle E (fun x : M ↦ TangentSpace I x)]
   (D : RescaledUnitaryCharts P σ J α (Fin 2) k₀ ρ₀)
 
-/-- **Existence of Lefschetz pencils.** Let `M` be closed, connected, Hausdorff and
+/-- **Existence of Lefschetz pencils.** Let `M` be closed, preconnected, Hausdorff and
 boundaryless, modelled on a finite-dimensional space, with the metric `g(v, w) = σ(v, J w)` of a
 compatible pair, `α` a connection form, and `D` rescaled unitary charts with `ι = Fin 2` and
 `ρ₀ > 0`. There are a sequence `s₀` of pairs of sections of `PowerBundle P k` with
@@ -85,7 +85,7 @@ with:
 
 * `B` the set of zeros of `s₀ k`, and also that of `s`;
 * `J'` compatible with `σ`;
-* the readings of both components of `s` smooth at every centre;
+* the readings of both components of `s`, in the chart at every point, smooth at its centre;
 * the change `s - s₀ k` of `1`-jet norm at most `lam` in each component everywhere, and of
   `2`-jet norm at most `lam` where `η / 4 ≤ ‖s₀ k y‖`;
 * the pencil map of `s`, restricted to the complement of `B`, a Lefschetz pencil for `σ` and
@@ -175,8 +175,7 @@ theorem exists_isLefschetzPencil_pencilMap [PreconnectedSpace M]
     Filter.eventually_ge_atTop k₀]
     with k hpencilk hregk hjetk hzerok hsmoothk ⟨T, hT, hdisj⟩ hcritk hρk hk
   have hmemT {a : M} : a ∈ T ↔ s₀ k a = 0 ∨ a ∈ pencilCriticalSet J k (s₀ k) := by
-    rw [← Finset.mem_coe, hT]
-    rfl
+    rw [← Finset.mem_coe, hT, mem_union, mem_ofPred_eq]
   -- The shifts of the critical values.
   let j : M → Fin 2 := fun a ↦ if ‖s₀ k a‖ ≤ 2 * ‖(s₀ k a).1‖ then 0 else 1
   let q : M → ℂ := fun a ↦ if ‖s₀ k a‖ ≤ 2 * ‖(s₀ k a).1‖ then
@@ -252,7 +251,7 @@ theorem exists_isLefschetzPencil_pencilMap [PreconnectedSpace M]
   refine ⟨s, J', B, hB, hB.trans hzs.symm, hJ', hsmoothk T (fun a ↦ a) c t ht,
     (hjetk T (fun a ↦ a) c t hdisj hc₃' ht).1, (hjetk T (fun a ↦ a) c t hdisj hc₃' ht).2, hL,
     fun y hy1 hy2 hy ↦ ?_, fun y hy2 hy ↦ ?_, fun b hb ↦ ?_⟩
-  · have hy0 : s y ≠ 0 := fun h ↦ hy1 (by rw [h]; rfl)
+  · have hy0 : s y ≠ 0 := fun h ↦ hy1 (by simp [h])
     exact (hregk T (fun a ↦ a) c t ht hc₂' hcov hdisj y (hne y hy0) (hnotcrit y hy)).1 hy2
   · have hy0 : s y ≠ 0 := fun h ↦ by simp [h] at hy2
     exact (hregk T (fun a ↦ a) c t ht hc₂' hcov hdisj y (hne y hy0) (hnotcrit y hy)).2 hy2
