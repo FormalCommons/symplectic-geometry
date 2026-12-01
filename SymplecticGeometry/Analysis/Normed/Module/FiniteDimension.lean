@@ -26,6 +26,8 @@ Dually, a surjective map between Banach spaces bounds the norm of a linear form 
   `‖v‖ ≤ C * ‖L x v‖` for every `x ∈ K` and every `v : E`.
 * `IsCompact.exists_antilipschitzWith_of_continuousOn`: there is `C > 0` such that every `L x`,
   `x ∈ K`, is `AntilipschitzWith C`.
+* `Filter.Tendsto.eventually_norm_le_mul_norm_apply`: if `L` tends to `T` along a filter `l`, a
+  bound `‖v‖ ≤ C * ‖T v‖` gives `‖v‖ ≤ 2 * C * ‖L x v‖` eventually along `l`.
 * `ContinuousWithinAt.exists_eventually_norm_le_mul_norm_comp`: the dual statement for onto maps
   between Banach spaces, near a point. If `L` is continuous at `x₀` and `L x₀` is onto, then
   `‖ℓ‖ ≤ C * ‖ℓ.comp (L x)‖` for every linear form `ℓ` and every `x` near `x₀`.
@@ -37,8 +39,11 @@ The step from bounds at each point of `K` to one uniform bound is Tau Ceti's
 from injectivity by `LinearMap.injective_iff_antilipschitz`, and makes the constant positive.
 
 The dual bound at `x₀` comes from the open mapping theorem
-(`ContinuousLinearMap.exists_preimage_norm_le`); it passes to nearby `x` by the perturbation step
-of `IsCompact.exists_forall_norm_le_mul_norm_apply`, adapted from `L x` to `ℓ.comp (L x)`.
+(`ContinuousLinearMap.exists_preimage_norm_le`). It passes to nearby `x` by
+`Filter.Tendsto.eventually_norm_le_mul_norm_apply`, applied to the family `ℓ ↦ ℓ.comp (L x)` of
+maps on the dual. That lemma states on its own the perturbation step that Tau Ceti's
+`IsCompact.exists_forall_norm_le_mul_norm_apply` proves inside its proof, and its proof follows
+that step.
 -/
 
 public section
@@ -76,6 +81,35 @@ theorem exists_antilipschitzWith_of_continuousOn (hK : IsCompact K)
 
 end IsCompact
 
+omit [CompleteSpace 𝕜] [FiniteDimensional 𝕜 E] [TopologicalSpace X] in
+/-- **A lower bound survives small perturbations.** If `L : X → E →L[𝕜] F` tends to `T` along a
+filter `l` in operator norm and `‖v‖ ≤ C * ‖T v‖` for every `v`, then, eventually along `l`,
+`‖v‖ ≤ 2 * C * ‖L x v‖` for every `v`. -/
+theorem Filter.Tendsto.eventually_norm_le_mul_norm_apply {l : Filter X} {T : E →L[𝕜] F}
+    {C : ℝ} (hL : Filter.Tendsto L l (𝓝 T)) (hC : ∀ v, ‖v‖ ≤ C * ‖T v‖) :
+    ∀ᶠ x in l, ∀ v, ‖v‖ ≤ 2 * C * ‖L x v‖ := by
+  rcases le_or_gt C 0 with hC0 | hC0
+  · -- Then `E` is trivial: every `v` has `‖v‖ ≤ 0`.
+    refine Filter.Eventually.of_forall fun x v ↦ ?_
+    have hv : v = 0 := norm_le_zero_iff.1 <| (hC v).trans <|
+      mul_nonpos_of_nonpos_of_nonneg hC0 (norm_nonneg _)
+    simp [hv]
+  -- Eventually `L x - T` is small compared with `1 / C`, which costs a factor `2`.
+  have hlim : Filter.Tendsto (fun x ↦ ‖L x - T‖) l (𝓝 0) := by
+    simpa using tendsto_iff_norm_sub_tendsto_zero.1 hL
+  filter_upwards [hlim.eventually (gt_mem_nhds (inv_pos.2 (by positivity : (0 : ℝ) < 2 * C)))]
+    with x hx v
+  have h₁ : ‖T v‖ ≤ ‖L x v‖ + ‖L x - T‖ * ‖v‖ :=
+    calc ‖T v‖ = ‖L x v - (L x - T) v‖ := by simp
+      _ ≤ ‖L x v‖ + ‖(L x - T) v‖ := norm_sub_le _ _
+      _ ≤ ‖L x v‖ + ‖L x - T‖ * ‖v‖ := by gcongr; exact (L x - T).le_opNorm v
+  have h₂ : C * ‖L x - T‖ ≤ 1 / 2 := by
+    have h := mul_le_mul_of_nonneg_left hx.le (by positivity : (0 : ℝ) ≤ 2 * C)
+    rw [mul_inv_cancel₀ (by positivity)] at h
+    linarith
+  nlinarith [hC v, mul_le_mul_of_nonneg_left h₁ hC0.le, norm_nonneg v,
+    mul_le_mul_of_nonneg_left h₂ (norm_nonneg v)]
+
 omit [CompleteSpace 𝕜] [FiniteDimensional 𝕜 E] in
 /-- **Surjective maps near a point have uniformly bounded duals.** Let `L : X → E →L[𝕜] F` be a
 family of continuous linear maps between Banach spaces, continuous within `s` at `x₀` in operator
@@ -94,22 +128,12 @@ theorem ContinuousWithinAt.exists_eventually_norm_le_mul_norm_comp [CompleteSpac
       _ ≤ ‖ℓ.comp (L x₀)‖ * ‖v‖ := (ℓ.comp (L x₀)).le_opNorm v
       _ ≤ ‖ℓ.comp (L x₀)‖ * (C * ‖L x₀ v‖) := by gcongr
       _ = C * ‖ℓ.comp (L x₀)‖ * ‖L x₀ v‖ := by ring
-  -- Near `x₀`, `L x - L x₀` is small compared with `1 / C`, which costs a factor `2`.
-  have hlim : Filter.Tendsto (fun x ↦ ‖L x - L x₀‖) (𝓝[s] x₀) (𝓝 0) := by
-    simpa using tendsto_iff_norm_sub_tendsto_zero.1 hL.tendsto
-  refine ⟨2 * C, (hlim.eventually (gt_mem_nhds (inv_pos.2 (by positivity : (0 : ℝ) < 2 * C)))).mono
-    fun x hx ℓ ↦ ?_⟩
-  have h₁ : ‖ℓ.comp (L x₀)‖ ≤ ‖ℓ.comp (L x)‖ + ‖ℓ‖ * ‖L x - L x₀‖ :=
-    calc ‖ℓ.comp (L x₀)‖ = ‖ℓ.comp (L x) - ℓ.comp (L x - L x₀)‖ := by
-          rw [ContinuousLinearMap.comp_sub, sub_sub_cancel]
-      _ ≤ ‖ℓ.comp (L x)‖ + ‖ℓ.comp (L x - L x₀)‖ := norm_sub_le _ _
-      _ ≤ ‖ℓ.comp (L x)‖ + ‖ℓ‖ * ‖L x - L x₀‖ := by
-          gcongr; exact ℓ.opNorm_comp_le _
-  have h₂ : C * ‖L x - L x₀‖ ≤ 1 / 2 := by
-    have h := mul_le_mul_of_nonneg_left hx.le (by positivity : (0 : ℝ) ≤ 2 * C)
-    rw [mul_inv_cancel₀ (by positivity)] at h
-    linarith
-  nlinarith [h₀ ℓ, mul_le_mul_of_nonneg_left h₁ hC0.le, norm_nonneg ℓ,
-    mul_le_mul_of_nonneg_left h₂ (norm_nonneg ℓ)]
+  -- The maps `ℓ ↦ ℓ.comp (L x)` on the dual depend continuously on `x`.
+  have hM : ContinuousWithinAt (fun x ↦ (ContinuousLinearMap.compL 𝕜 E F 𝕜).flip (L x)) s x₀ :=
+    (ContinuousLinearMap.compL 𝕜 E F 𝕜).flip.continuous.continuousAt.comp_continuousWithinAt hL
+  refine ⟨2 * C, ?_⟩
+  simpa only [ContinuousLinearMap.flip_apply, ContinuousLinearMap.compL_apply] using
+    hM.tendsto.eventually_norm_le_mul_norm_apply (C := C) (by
+      simpa only [ContinuousLinearMap.flip_apply, ContinuousLinearMap.compL_apply] using h₀)
 
 end
