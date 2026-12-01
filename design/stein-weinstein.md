@@ -6384,6 +6384,48 @@ containing `ι '' closedBall 0 1`:
       increasing, at least `L (v u) 0 = exp (-v u) * r₀ ≥ u_c * δ ^ 2 / 12`
       for `u ≤ 1`; from `t = 1` on, `λ_c ≤ δ₀' * exp φ₂` and
       `w ≤ x₁ * λ_c / 98`, so this exceeds `Σ + w` there too.
+    - *One crossing from `s₀` on*, while `θ = 0` and `ϖ = 0`, that is
+      up to `t = 3 / 4`, for every `φ ≥ 0`. Write `z = (y - H) / δ`, so
+      that `Σ y = x₁ * λ_c + δ * (A z - κ₀)` for `z ≤ 1`, and
+      `σ₉ = struweOverR (1 / 9) ≤ exp (1 / 324)`. On `Iic (1 / 9)`,
+      `0 ≤ A' ≤ 1 / 18`: `A` is `smoothedMin` of constant width of `Q`
+      and `σ`, so `A'` is a weighted average of `Q' ≤ 1 / 18` and
+      `σ' = √(log σ) ≤ √(log σ₉)`. On `Ici (1 / 9)`, `A = σ`, and
+      `A' ≥ 1 / 19` by `1 / 9 = struweShape 1 1 0 σ₉ ≤ 2 * σ₉ * √(log σ₉)`.
+      Let `s₀ = y_x - H - δ / 3 + 2 * δ * log σ₉`, the shift at which the
+      exponential stretch of the lead-in meets `S` at `z = 1 / 9`:
+      `L (v u) (H + δ / 9 + s₀) = δ * σ₉`. As
+      `y_x = H + δ * struweShape 1 1 0 (exp (1 / 9)) ≥ H + 2 * δ / 3` and
+      `H > ℓ`, `0 < s₀ < y_x - ℓ < s₁`. For `s ∈ Icc s₀ s₁`:
+      1. On `Iic (H + δ / 9)`, `L (v u) (· + s) - Σ` is monotone. Below
+         `H - 2 * δ / 9`, `Σ` is the cylinder and `L` is nondecreasing.
+         On `Icc (H - 2 * δ / 9) (H + δ / 9)`, `y + s ≥ y_h`, so `L` has
+         log-slope `1 / (2 * δ)` and is at least
+         `δ * σ₉ * exp (-1 / 6) ≥ 4 * δ / 5`. So its slope is at least
+         `2 / 5`, against `Σ' ≤ 1 / 18`.
+      2. On `Ici (H + δ / 9)`, `L (v u) (· + s) ≥ S`, so
+         `L (v u) (· + s) - Σ ≥ β`. On the Struwe piece of `S`, where
+         `y + s ≥ y_h`, at a point with `L = S = x * δ` the difference
+         has slope `x / 2 - √(log x) > 0`, as `x ^ 2 / 4 > log x`; so
+         `L ≥ S` passes from `H + δ / 9`, where it holds as `s ≥ s₀`,
+         to the whole piece; where `L - S < w` on it, the slope of
+         `L - S` is that one up to `O (w / δ)`, so positive. Beyond
+         it, `L y ≥ S y + δ / 100` (piece 3
+         of the profile) and `L (y + s) ≥ L y`.
+      So `|L (v u) (· + s) - Σ| < w` holds on one interval at most,
+      with `L - Σ` increasing across it, whatever the lowering: the
+      lowering subtracts the same `β` from all of `Σ` and cannot make
+      two crossings out of one. The crossing lies on the turn or the
+      cylinder of `Σ` once `β ≥ w`, and on the cylinder once
+      `x₁ * λ_c + w ≤ 4 * δ / 5`. Before `s₀`, for `s ∈ Ico 0 s₀` and
+      `β ≤ δ / 160`, the crossings lie at
+      `z ≥ 1 / 9 - 3 * (β + w) / δ ≥ 1 / 17`: by 1 at the shift `s₀`,
+      `S - L (v u) (· + s₀)` vanishes at `z = 1 / 9` and grows at a
+      rate at least `1 / 3` to its left. There `A'` is at least
+      `1 / 35`, a weighted average of `1 / 18` and
+      `√(log σ) ≥ z / (2 * σ)`, so the dilation alone gives
+      `u * h_𝓢 ≥ (y * Σ' - Σ) / (2 * Σ) ≥ 1 / (100 * δ)`, as
+      `y ≥ ℓ ≥ 1` and `Σ ≤ 4 * δ / 3 + w`.
     - *The leaves move inwards.* `J = smoothedMin W 𝓛 𝓢` with
       `W = √λ * w`, `𝓛 = √λ * L (v u) (y + s)` and `𝓢 = √λ * Σ y`, by
       `smoothedMax_eq_mul_smoothedMax_one`. By
@@ -6683,17 +6725,20 @@ containing `ι '' closedBall 0 1`:
         where both leaves have slopes in `Icc (1 / 6) (2 / 3)` and radii
         of order `δ`, so `r` is an absolute constant. During the shift
         they pass over the Struwe piece and the turn of `Σ` (piece 3
-        above), at radii of order `δ`. There `θ = 0` and `ϖ = 0`, and
-        the dilation gives `u * h_𝓢` the term
-        `(y * Σ' - Σ) / (2 * Σ)`, of order `Σ' / δ` where `Σ'` is large
-        against `δ`. So `r` is of order at most `1 / γ + 1 / Σ'` there.
-        That is a power of `1 / γ` while `Σ'` is at least a power of
-        `γ`, on the Struwe piece and the steep part of the turn. Write
-        `t_c ∈ Icc (5 / 8) (3 / 4)` for the first `t` at which the
-        crossings reach the flat end of the turn, where `Σ'` is at most
-        of order `δ * u * φ'`. From `t_c` on they stay on the flat end
-        and the cylinder up to `t = 1`, on the cylinder from `t = 3 / 4`
-        on. There the dilation term is of order at most `u * φ'`, so
+        above), at radii of order `δ`, where `θ = 0` and `ϖ = 0`. Write
+        `t_c ∈ Icc (5 / 8) (3 / 4)` for the least `t` with `s u = s₀`,
+        the shift of *One crossing from `s₀` on*; it is explicit, as
+        `F'` is monotone. Before `t_c` the crossings lie at
+        `z ≥ 1 / 17`, where the dilation alone gives
+        `u * h_𝓢 ≥ 1 / (100 * δ)` (that item), while `u * h_𝓛` is at
+        most of order `1 / δ`; so `r` is an absolute constant there.
+        From `t_c` on there is a single crossing, whatever the
+        lowering; it passes the part `z ∈ Icc (-2 / 9) (1 / 9)` of the
+        turn, where `Σ'` falls from `1 / 18` to `0`, and reaches the
+        cylinder of `Σ` by `t = 3 / 4` at the latest, where it stays up
+        to `t = 1`. Near the cylinder, where `Σ'` is at most of
+        order `δ * u * φ'`, the dilation term is of order at most
+        `u * φ'`, so
         `u * h_𝓢` is of order at most
         `u * φ' ≤ 2 + 16 * μ / Δ` (`ϖ = 0` before `t = 1`, and the
         shrinking does not move the cylinder), while the lead-in has a
@@ -6710,7 +6755,10 @@ containing `ι '' closedBall 0 1`:
         leaves of #12798 do not give #12794 a
         `B` that is a power of `γ` on `Icc t_c 1` in `t`; #12862 changes
         the leaves for this, and the statement below leaves the label
-        out until it does.
+        out until it does. As the crossing stays single from `t_c` on
+        whatever `φ` does up to `t = 3 / 4`, the lowering may speed up
+        from `t_c` on without a second crossing, as fast as the lead-in
+        moves at the crossing.
     - *The statement.* In a new file `Surround/GradualJoin/Bounds.lean`,
       importing `Surround/GradualJoin/Basic.lean`,
       `exists_gradualJoinFamily_bounds`: an absolute `C ≥ 1` such that,
