@@ -17,7 +17,8 @@ import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.LineBund
 import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.RescaledChart.Unitary
 import SymplecticGeometry.Topology.VectorBundle.OrthonormalFrame
 public import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.SymplecticSurface
-import SymplecticGeometry.AlgebraicTopology.Cohomology.Cap.IntegralKronecker
+import SymplecticGeometry.AlgebraicTopology.Cohomology.FundamentalClass
+import SymplecticGeometry.AlgebraicTopology.Cohomology.Cup.ZSMul
 import SymplecticGeometry.Algebra.Category.ModuleCat.ULiftTensor
 import TauCeti.AlgebraicTopology.Cohomology.GradedCommutativity
 
@@ -60,9 +61,9 @@ under `Lefschetz/Perturbation/` prove about their fibre closures.
   `IsSymplecticSubmanifoldEmbedding.two_mul_surfaceGenus_sub_two` (in the namespace
   `TauCeti.SmoothTwoForm.IsNondegenerate`) for the class `-k a`, with
   `⟨c₁, i_*[Z]⟩ = ⟨(-k a) ⌣ c₁, [M]⟩`
-  (`TopCat.singularKronecker_singularCup_integralCoeffComul`) and the graded commutativity of the
-  cup product (`TopCat.singularCup_gradedComm`). Because of the sign of the class, the last term
-  has the sign opposite to the usual one; `ERRATA.md` records this.
+  (`TauCeti.HomologicalOrientation.evalFundamentalClass_singularCup_of_singularCap_eq`) and the
+  graded commutativity of the cup product (`TopCat.singularCup_gradedComm`). Because of the sign
+  of the class, the last term has the sign opposite to the usual one; `ERRATA.md` records this.
 
 The class `-k a` is the Euler class of the `k`-th power of the prequantum bundle
 (`SymplecticGeometry.PowerBundle.zsmul_complexEulerClass_eq_of_metric`), and the sign is needed.
@@ -348,26 +349,14 @@ theorem two_mul_genus_sub_two (hE : finrank ℝ E = 4) (hE' : finrank ℝ E' = 2
           2 2 4 rfl (-firstChernClass G (J.toContMDiff ⊤).toContinuousComplexStructure.Fiber)
           a)).down := by
   have := ChartedSpace.secondCountable_of_sigmaCompact E M
-  have hc : ∀ c, ((hi.isNondegenerate_mpullback.volumeOrientation (n := 1) hE'
-      ).toHomologicalOrientation (n := 1) hE').evalFundamentalClass hE' (ModuleCat.of ℤ (ULift ℤ))
-        ⟨i, hi.isSmoothEmbedding.contMDiff.continuous⟩ c =
-      ((hσ.volumeOrientation (n := 2) hE).toHomologicalOrientation (n := 3) hE
-        ).evalFundamentalClass hE (ModuleCat.of ℤ (ULift ℤ)) (ContinuousMap.id M)
-        ((TopCat.of M).singularCup ℤ integralCoeffComul (ModuleCat.uliftTensorSelfIso ℤ).hom
-          2 2 4 rfl (-(k • a)) c) := fun c ↦ by
-    rw [HomologicalOrientation.evalFundamentalClass_apply,
-      HomologicalOrientation.evalFundamentalClass_apply,
-      HomologicalOrientation.mapFundamentalClass_id, ← hk]
-    exact (TopCat.singularKronecker_singularCup_integralCoeffComul _ _ _ _ _).symm
-  rw [hi.two_mul_surfaceGenus_sub_two hE hE' hk hJ G, hc]
+  rw [hi.two_mul_surfaceGenus_sub_two hE hE' hk hJ G,
+    HomologicalOrientation.evalFundamentalClass_singularCup_of_singularCap_eq _ hE _ hE' _ rfl hk]
   set ev := ((hσ.volumeOrientation (n := 2) hE).toHomologicalOrientation (n := 3) hE
     ).evalFundamentalClass hE (ModuleCat.of ℤ (ULift ℤ)) (ContinuousMap.id M)
   set cup := (TopCat.of M).singularCup ℤ integralCoeffComul (ModuleCat.uliftTensorSelfIso ℤ).hom
     2 2 4 rfl
   have hl : ∀ c, ev (cup (-(k • a)) c) = -(k • ev (cup a c)) := fun c ↦ by
-    -- `ev (cup x c)` is additive in `x`; the bilinear lemmas `LinearMap.map_smul₂` and
-    -- `LinearMap.flip` would need an instance `SMulCommClass ℤ ℤ` that is not found here
-    simpa using map_zsmul (AddMonoidHom.mk' (fun x ↦ ev (cup x c)) (by simp)) (-k) a
+    rw [TopCat.singularCup_neg_left, TopCat.singularCup_zsmul_left, map_neg, map_zsmul]
   have hr : ev (cup a (-(k • a))) = -(k • ev (cup a a)) := by
     rw [map_neg, map_zsmul, map_neg, map_zsmul]
   have hK : cup (-firstChernClass G (J.toContMDiff ⊤).toContinuousComplexStructure.Fiber) a =

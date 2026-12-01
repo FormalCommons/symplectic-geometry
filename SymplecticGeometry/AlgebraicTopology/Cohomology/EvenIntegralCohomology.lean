@@ -11,6 +11,7 @@ public import TauCeti.Algebra.DirectSum.Ring
 public import Mathlib.Algebra.Polynomial.AlgebraMap
 import all TauCeti.AlgebraicTopology.Cohomology.IntegralCup
 import SymplecticGeometry.AlgebraicTopology.Cohomology.MapComp
+import SymplecticGeometry.AlgebraicTopology.Cohomology.Cup.ZSMul
 
 /-!
 # The ring of even-degree integral cohomology classes
@@ -81,14 +82,18 @@ theorem integralCup_heq {p q n n' : ℕ} (h : p + q = n) (h' : p + q = n')
   subst h h'
   rfl
 
+section
+
+attribute [local instance] MonoidalPreadditive.monoidalLinearInt
+
 /-- The integral cup product is `ℤ`-linear in its left factor: `(m • a) ⌣ b = m • (a ⌣ b)`. -/
 theorem integralCup_zsmul_left {p q n : ℕ} (h : p + q = n) (m : ℤ)
     (a : X.integralCohomology p) (b : X.integralCohomology q) :
     X.integralCup p q n h (m • a) b = m • X.integralCup p q n h a b := by
-  -- `a ↦ a ⌣ b` as an additive map: the `ℤ`-action on the space of linear maps that `integralCup`
-  -- lands in is not syntactically `LinearMap.module`, so `LinearMap.smul_apply` does not apply.
-  exact map_zsmul (AddMonoidHom.mk' (fun a ↦ X.integralCup p q n h a b) fun a a' ↦ by
-    rw [map_add, LinearMap.add_apply]) m a
+  rw [integralCup_def]
+  exact singularCup_zsmul_left ..
+
+end
 
 namespace EvenIntegralCohomology
 

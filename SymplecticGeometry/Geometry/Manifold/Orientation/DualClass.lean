@@ -9,7 +9,7 @@ public import SymplecticGeometry.Geometry.Manifold.SmoothEmbedding.NormalSpace.D
 public import TauCeti.Algebra.Category.ModuleCat.Monoidal.Unit
 public import TauCeti.AlgebraicTopology.Cohomology.FundamentalClass
 public import TauCeti.AlgebraicTopology.Cohomology.IntegralCup
-import SymplecticGeometry.AlgebraicTopology.Cohomology.Cap.IntegralKronecker
+import SymplecticGeometry.AlgebraicTopology.Cohomology.FundamentalClass
 import SymplecticGeometry.Geometry.Manifold.SmoothEmbedding.NormalSpace.ThomClass
 import SymplecticGeometry.Geometry.Manifold.SmoothEmbedding.NormalSpace.DualClass.Cap
 
@@ -74,7 +74,7 @@ of positive dimension, and both of dimension zero.
 * `TauCeti.SmoothEmbedding.evalFundamentalClass_singularCup_dualClass`: for `Z` of positive
   dimension and any class `b ∈ H^{dim Z}(X; ULift ℤ)`, `⟨d_Z ⌣ b, [X]⟩ = ⟨b, f_* [Z]⟩` for the
   integral cup product, from the cap identity and
-  `TopCat.singularKronecker_singularCup_integralCoeffComul`.
+  `TauCeti.HomologicalOrientation.evalFundamentalClass_singularCup_of_singularCap_eq`.
 
 ## References
 
@@ -204,13 +204,10 @@ theorem evalFundamentalClass_singularCup_dualClass [ChartedSpace E Z]
   have : CompactSpace Z := (⟨f.isEmbedding, hf⟩ : Topology.IsClosedEmbedding f).compactSpace
   let := f.normalSpaceFiberBundle hn hdim
   let := f.normalSpaceVectorBundle hn hdim
-  rw [HomologicalOrientation.evalFundamentalClass_apply,
-    HomologicalOrientation.mapFundamentalClass_id]
-  -- the fundamental class lies in `SSet.homology`, which the lemma reads as singular homology
-  refine (TopCat.singularKronecker_singularCup_integralCoeffComul _ h _ _ _).trans ?_
+  refine (HomologicalOrientation.evalFundamentalClass_singularCup_of_singularCap_eq _ hV _ hE _ h
+    ?_ b).symm
   rw [singularCap_dualClass_reindex_finCongr f hn hdim hf _ hr h (hr ▸ h),
-    dualClass_cap_fundamentalClass f hn hdim hf hE hV oX oZ,
-    ← HomologicalOrientation.evalFundamentalClass_apply]
+    dualClass_cap_fundamentalClass f hn hdim hf hE hV oX oZ]
 
 /-- **The dual class of a set of points capped with the fundamental class.** Let `f : Z → X` be a
 smooth embedding with closed range of a manifold `Z` of dimension zero into a compact manifold `X`
