@@ -238,7 +238,7 @@ section Pullback
 
 variable {P : M → Type*} [TopologicalSpace (TotalSpace Circle P)] [∀ x, TopologicalSpace (P x)]
   [FiberBundle Circle P] [∀ x, MulAction Circleᵐᵒᵖ (P x)] [PrincipalBundle Circle P]
-  [ContMDiffFiberBundle ∞ Circle P I (𝓡 1)] [∀ x, Nonempty (P x)]
+  [ContMDiffFiberBundle ∞ Circle P I (𝓡 1)]
   {β : SmoothForm (I.prod (𝓡 1)) (ManifoldTotalSpace Circle P) ℝ 1}
 
 /-- **The symplectic tube around a symplectic submanifold with a prequantum normal bundle.** Let
@@ -271,6 +271,7 @@ theorem exists_partialDiffeomorph_discBundle_pullback [Nonempty B] [CompactSpace
     (hLpos : ∀ b (ℓ : PowerBundle P k (f b)), ℓ ≠ 0 →
       0 < f.symplecticNormalForm hf b ENat.coe_top_ne_zero ((L b).symm ℓ)
         ((L b).symm (Complex.I • ℓ))) :
+    haveI := nonempty_fiber_of_nonempty Circle P
     ∃ c : B → ℝ, ContMDiff IB 𝓘(ℝ) ∞ c ∧ (∀ b, 0 < c b) ∧
       ∃ Φ : PartialDiffeomorph (IB.prod 𝓘(ℝ, PowerModel k)) I
           (discBundleOpens ((f.toContMDiffMap : B → M) *ᵖ P) k) M ∞,
@@ -297,6 +298,7 @@ theorem exists_partialDiffeomorph_discBundle_pullback [Nonempty B] [CompactSpace
             (modelForm k (SmoothForm.mpullback f f.contMDiff σ)
               (isConnectionForm_mapCoeff_iff.2 (hβ.mpullback_pullbackLift f.toContMDiffMap))))
           σ Φ Φ.source := by
+  have := nonempty_fiber_of_nonempty Circle P
   let fc := f.toContMDiffMap
   -- The comparison of `PowerBundle Q k` with the pull-back of `PowerBundle P k`.
   let e (b : B) := AssociatedBundle.pullbackContinuousLinearEquiv (G := Circle) (P := P)
@@ -341,7 +343,7 @@ section ZeroSet
 
 variable {P : M → Type*} [TopologicalSpace (TotalSpace Circle P)] [∀ x, TopologicalSpace (P x)]
   [FiberBundle Circle P] [∀ x, MulAction Circleᵐᵒᵖ (P x)] [PrincipalBundle Circle P]
-  [ContMDiffFiberBundle ∞ Circle P I (𝓡 1)] [∀ x, Nonempty (P x)]
+  [ContMDiffFiberBundle ∞ Circle P I (𝓡 1)]
   {β : SmoothForm (I.prod (𝓡 1)) (ManifoldTotalSpace Circle P) ℝ 1}
   {J : SmoothAlmostComplexStructure I M} {s : Π x, PowerBundle P k x}
   {E' : Type*} [NormedAddCommGroup E'] [NormedSpace ℝ E'] [FiniteDimensional ℝ E']
@@ -379,6 +381,7 @@ theorem exists_partialDiffeomorph_discBundle_zeroSet [CompactSpace M] (hk : k �
           (D s x)‖)
     (hE : finrank ℝ E' + finrank ℝ (PowerModel k) = finrank ℝ E)
     [Nonempty M] :
+    haveI := nonempty_fiber_of_nonempty Circle P
     letI := transverseZeroSetChartedSpace (by simp) hs
       (isTransverse_of_norm_dbar_lt (g := hc.riemannianBundle) (PowerBundle.finrank_eq_one P k) D
         (fun x _ ↦ (hs x).mdifferentiableAt (by simp)) hdom) hE

@@ -69,7 +69,7 @@ variable {EB HB B : Type*} [NormedAddCommGroup EB] [NormedSpace ℝ EB] [FiniteD
   [ChartedSpace HB B] [IsManifold IB ∞ B]
   {P : B → Type*} [TopologicalSpace (TotalSpace Circle P)] [∀ b, TopologicalSpace (P b)]
   [FiberBundle Circle P] [∀ b, MulAction Circleᵐᵒᵖ (P b)] [PrincipalBundle Circle P]
-  [ContMDiffFiberBundle ∞ Circle P IB (𝓡 1)] [∀ b, Nonempty (P b)]
+  [ContMDiffFiberBundle ∞ Circle P IB (𝓡 1)]
   {EF HF F : Type*} [NormedAddCommGroup EF] [NormedSpace ℝ EF] [FiniteDimensional ℝ EF]
   [TopologicalSpace HF] {IF : ModelWithCorners ℝ EF HF} [IF.Boundaryless] [TopologicalSpace F]
   [ChartedSpace HF F] [IsManifold IF ∞ F] [MulAction Circle F] [ContinuousSMul Circle F]
@@ -81,7 +81,6 @@ variable {EB HB B : Type*} [NormedAddCommGroup EB] [NormedSpace ℝ EB] [FiniteD
 /-- The atlas of `P ×_{S¹} F` given by the trivializations of the bundle. -/
 local notation "𝒜" => ManifoldTotalSpace.mapFiberAtlas F (AssociatedBundle Circle P F)
 
-omit [∀ b, Nonempty (P b)] in
 /-- Let `e` be the chart at `b` of the atlas of `P ×_{S¹} F`, `x` a point of its source with
 `e x = (b', u)`, and `D` the derivative of `e` at `x`. The form `c Θ + π^* β` on `D⁻¹ X` and
 `D⁻¹ Y` is `γ(X.1, Y.1) + c σ_u (X.2 + N X.1, Y.2 + N Y.1)`, for `γ = β + c μ(u)(ξ₀) F_α` and
@@ -135,7 +134,6 @@ private theorem smul_associatedForm_add_apply_mfderiv_symm
   rw [hΘ]
   ring
 
-omit [∀ b, Nonempty (P b)] in
 /-- **Weinstein's form on a circle bundle over a surface is compatible with the oriented atlas.**
 Let `P` be a principal `Circle`-bundle over a surface `B` oriented by `oB`, `α` a circle
 connection form on `P` with curvature `F_α = hα.curvature`, and `F` a surface oriented by `oF`,

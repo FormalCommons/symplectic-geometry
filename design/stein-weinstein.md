@@ -7580,7 +7580,7 @@ stated for any pointwise quantity `Q`, here
 ```lean
 theorem IsUniformlyTransverse.exists_isUniformlyTransverseDel
     [CompactSpace M] [T2Space M] [I.Boundaryless] [PreconnectedSpace M]
-    [IsContinuousRiemannianBundle E (fun x : M ↦ TangentSpace I x)] [∀ y, Nonempty (P y)]
+    [IsContinuousRiemannianBundle E (fun x : M ↦ TangentSpace I x)]
     [DecidableEq ι] [Nonempty ι] (hg) (hJ) (hα) (hρ₀ : 0 < ρ₀) {η₀ : ℝ} (hη₀ : 0 < η₀)
     {s₀ : ∀ k : ℕ, Π y, PowerBundle P k y} (hs₀ : D.IsAsymptoticallyHolomorphic s₀)
     (ht₀ : IsUniformlyTransverse J α η₀ s₀) :
@@ -7626,7 +7626,7 @@ asymptotically holomorphic `s` with `D.IsUniformlyTransverseDel η s`,
 ```lean
 theorem IsUniformlyTransverseDel.exists_rescaledDist_lt_of_le_norm_zeroOnePart
     [CompactSpace M] [T2Space M] [I.Boundaryless] [PreconnectedSpace M]
-    [IsContinuousRiemannianBundle E (fun x : M ↦ TangentSpace I x)] [∀ y, Nonempty (P y)]
+    [IsContinuousRiemannianBundle E (fun x : M ↦ TangentSpace I x)]
     (hg) (hJ) (hα) (hρ₀ : 0 < ρ₀) {η κ : ℝ} (hη : 0 < η) (hκ : 0 < κ)
     {s : ∀ k : ℕ, Π y, PowerBundle P k y} (hs : D.IsAsymptoticallyHolomorphic s)
     (ht : D.IsUniformlyTransverseDel η s) :

@@ -104,14 +104,13 @@ variable {EB HB B : Type*} [NormedAddCommGroup EB] [NormedSpace ℝ EB] [Topolog
   {IB : ModelWithCorners ℝ EB HB} [TopologicalSpace B] [ChartedSpace HB B] [IsManifold IB ∞ B]
   {P : B → Type*} [TopologicalSpace (TotalSpace Circle P)] [∀ b, TopologicalSpace (P b)]
   [FiberBundle Circle P] [∀ b, MulAction Circleᵐᵒᵖ (P b)]
-  [PrincipalBundle Circle P] [ContMDiffFiberBundle ∞ Circle P IB (𝓡 1)] [∀ b, Nonempty (P b)]
+  [PrincipalBundle Circle P] [ContMDiffFiberBundle ∞ Circle P IB (𝓡 1)]
 
 attribute [local instance] finrank_real_complex_fact'
 
 variable {α : SmoothForm (IB.prod (𝓡 1)) (ManifoldTotalSpace Circle P) ℝ 1} {k : ℤ}
   {s : Π y, PowerBundle P k y}
 
-omit [∀ b, Nonempty (P b)] in
 /-- At a point where the smooth section `s` does not vanish, the one-form
 `-(2πk)⁻¹ β` on `B`, for the phase form
 `β = (powerConnection α k).phaseForm (fun _ ↦ Complex.I • .id ℝ _) u` of the unit section
@@ -154,7 +153,6 @@ def zeroSetPrimitive (hα : IsCircleConnectionForm α)
         (contMDiff_subtypeVal (n := ∞)).contMDiffAt (by simp)).mem_smoothBundleForms⟩
 
 variable (α k) in
-omit [∀ b, Nonempty (P b)] in
 /-- `zeroSetPrimitive` is the restriction to the open set where `s` does not vanish of the rough
 form `-(2πk)⁻¹ β` on `B`, for the phase form
 `β = (powerConnection α k).phaseForm (fun _ ↦ Complex.I • .id ℝ _) u` of the unit section
@@ -171,7 +169,6 @@ theorem coe_zeroSetPrimitive (hα : IsCircleConnectionForm α)
   (rfl)
 
 variable (α k) in
-omit [∀ b, Nonempty (P b)] in
 /-- The value of `zeroSetPrimitive` on a tangent vector `v` at `x`:
 `λ_s(v) = -(2πk)⁻¹ β_x v` for the phase form
 `β_x = (powerConnection α k).phaseForm (fun _ ↦ Complex.I • .id ℝ _) u x`, so
@@ -207,9 +204,11 @@ theorem mem_nonzeroOpens_of_apply_eq_smul
     (hŝ : ContMDiff IX (IB.prod 𝓘(ℝ, PowerModel k)) ∞
       (fun p ↦ TotalSpace.mk' (PowerModel k) (g p) (ŝ p)))
     {p : X} {c : ℝ} (hsc : s (g p) = c • ŝ p) (hx : g p ∈ nonzeroOpens hs) :
+    haveI := nonempty_fiber_of_nonempty Circle P
     p ∈ nonzeroOpens
       (AssociatedBundle.contMDiff_totalSpaceMk_pullbackContinuousLinearEquiv_symm_apply
         g ℂ g.contMDiff hŝ) := by
+  have := nonempty_fiber_of_nonempty Circle P
   rw [mem_nonzeroOpens, ← norm_ne_zero_iff,
     AssociatedBundle.norm_pullbackContinuousLinearEquiv_symm, norm_ne_zero_iff]
   exact fun h ↦ mem_nonzeroOpens.1 hx (by rw [hsc, h, smul_zero])
@@ -230,11 +229,13 @@ theorem zeroSetPrimitive_apply_mfderiv (hα : IsCircleConnectionForm α)
       (fun p ↦ TotalSpace.mk' (PowerModel k) (g p) (ŝ p)))
     {r : X → ℝ} (hsr : ∀ p, s (g p) = r p • ŝ p) {p : X} (hx : g p ∈ nonzeroOpens hs)
     (v : TangentSpace IX p) :
+    haveI := nonempty_fiber_of_nonempty Circle P
     (zeroSetPrimitive α k hα hs).val ⟨g p, hx⟩ ![mfderiv IX IB g p v] =
       (zeroSetPrimitive _ k (hα.mpullback_pullbackLift g)
         (AssociatedBundle.contMDiff_totalSpaceMk_pullbackContinuousLinearEquiv_symm_apply
           g ℂ g.contMDiff hŝ)).val ⟨p, mem_nonzeroOpens_of_apply_eq_smul g hs hŝ (hsr p) hx⟩
         ![v] := by
+  have := nonempty_fiber_of_nonempty Circle P
   have hp := mem_nonzeroOpens_of_apply_eq_smul g hs hŝ (hsr p) hx
   -- The comparison of the fibre at `q` of `PowerBundle (g *ᵖ P) k` with that of
   -- `PowerBundle P k` at `g q`.
@@ -305,18 +306,20 @@ of `PowerBundle P k` for every frame `φ`, with `c > 0`. Then the unit vector of
 in `PowerBundle (g *ᵖ P) k` and carried back by `e_g`, is the point `e_f (π ψ) (ψ 1)` of the
 same total space. -/
 private theorem totalSpaceMk_inv_norm_smul_eq_frame
-    {j : ManifoldTotalSpace Circle
+    {j : haveI := nonempty_fiber_of_nonempty Circle P; ManifoldTotalSpace Circle
       (OrthonormalFrameBundle.Fiber ℂ (PowerModel k) (PowerBundle ((f : B' → B) *ᵖ P) k) ℂ) → X}
-    {c : ManifoldTotalSpace Circle
+    {c : haveI := nonempty_fiber_of_nonempty Circle P; ManifoldTotalSpace Circle
       (OrthonormalFrameBundle.Fiber ℂ (PowerModel k) (PowerBundle ((f : B' → B) *ᵖ P) k) ℂ) → ℝ}
     (hc : ∀ φ, 0 < c φ)
-    (hj : ∀ φ, TotalSpace.mk' (PowerModel k) (g (j φ)) (ŝ (j φ)) =
+    (hj : haveI := nonempty_fiber_of_nonempty Circle P
+      ∀ φ, TotalSpace.mk' (PowerModel k) (g (j φ)) (ŝ (j φ)) =
       TotalSpace.mk' (PowerModel k) (f ((ManifoldTotalSpace.homeomorph _ _).symm φ).proj)
         (AssociatedBundle.pullbackContinuousLinearEquiv (G := Circle) (P := P)
           (F := PowerModel k) ℂ f ((ManifoldTotalSpace.homeomorph _ _).symm φ).proj
           (c φ • ((ManifoldTotalSpace.homeomorph _ _).symm φ).snd.frame 1)))
-    (ψ : ManifoldTotalSpace Circle
+    (ψ : haveI := nonempty_fiber_of_nonempty Circle P; ManifoldTotalSpace Circle
       (OrthonormalFrameBundle.Fiber ℂ (PowerModel k) (PowerBundle ((f : B' → B) *ᵖ P) k) ℂ)) :
+    haveI := nonempty_fiber_of_nonempty Circle P
     TotalSpace.mk' (PowerModel k) (g (j ψ))
       (AssociatedBundle.pullbackContinuousLinearEquiv (G := Circle) (P := P)
         (F := PowerModel k) ℂ g (j ψ) (‖(AssociatedBundle.pullbackContinuousLinearEquiv
@@ -327,6 +330,7 @@ private theorem totalSpaceMk_inv_norm_smul_eq_frame
         (AssociatedBundle.pullbackContinuousLinearEquiv (G := Circle) (P := P)
           (F := PowerModel k) ℂ f ((ManifoldTotalSpace.homeomorph _ _).symm ψ).proj
           (((ManifoldTotalSpace.homeomorph _ _).symm ψ).snd.frame 1)) := by
+  have := nonempty_fiber_of_nonempty Circle P
   rw [← AssociatedBundle.pullbackContinuousLinearEquiv_symm_inv_norm_smul]
   refine (congrArg (TotalSpace.mk' (PowerModel k) (g (j ψ)))
     ((AssociatedBundle.pullbackContinuousLinearEquiv (G := Circle) (P := P) (F := PowerModel k) ℂ
@@ -351,19 +355,22 @@ moved into `PowerBundle (g *ᵖ P) k`, does not vanish at `j φ`, since `‖ŝ (
 theorem mem_nonzeroOpens_of_totalSpaceMk_eq_smul_frame
     (hŝ : ContMDiff IX (IB.prod 𝓘(ℝ, PowerModel k)) ∞
       (fun p ↦ TotalSpace.mk' (PowerModel k) (g p) (ŝ p)))
-    {j : ManifoldTotalSpace Circle
+    {j : haveI := nonempty_fiber_of_nonempty Circle P; ManifoldTotalSpace Circle
       (OrthonormalFrameBundle.Fiber ℂ (PowerModel k) (PowerBundle ((f : B' → B) *ᵖ P) k) ℂ) → X}
-    {φ : ManifoldTotalSpace Circle
+    {φ : haveI := nonempty_fiber_of_nonempty Circle P; ManifoldTotalSpace Circle
       (OrthonormalFrameBundle.Fiber ℂ (PowerModel k) (PowerBundle ((f : B' → B) *ᵖ P) k) ℂ)}
     {c : ℝ} (hc : c ≠ 0)
-    (hj : TotalSpace.mk' (PowerModel k) (g (j φ)) (ŝ (j φ)) =
+    (hj : haveI := nonempty_fiber_of_nonempty Circle P
+      TotalSpace.mk' (PowerModel k) (g (j φ)) (ŝ (j φ)) =
       TotalSpace.mk' (PowerModel k) (f ((ManifoldTotalSpace.homeomorph _ _).symm φ).proj)
         (AssociatedBundle.pullbackContinuousLinearEquiv (G := Circle) (P := P)
           (F := PowerModel k) ℂ f ((ManifoldTotalSpace.homeomorph _ _).symm φ).proj
           (c • ((ManifoldTotalSpace.homeomorph _ _).symm φ).snd.frame 1))) :
+    haveI := nonempty_fiber_of_nonempty Circle P
     j φ ∈ nonzeroOpens
       (AssociatedBundle.contMDiff_totalSpaceMk_pullbackContinuousLinearEquiv_symm_apply
         g ℂ g.contMDiff hŝ) := by
+  have := nonempty_fiber_of_nonempty Circle P
   rw [mem_nonzeroOpens, ← norm_ne_zero_iff,
     AssociatedBundle.norm_pullbackContinuousLinearEquiv_symm,
     congrArg (fun z : TotalSpace (PowerModel k) (PowerBundle P k) ↦ ‖z.snd‖) hj,
@@ -390,20 +397,22 @@ extended form is `-(2πk)⁻¹` times the connection form of the frame bundle. -
 theorem zeroSetPrimitive_apply_mfderiv_eq_sphereConnectionForm (hα : IsCircleConnectionForm α)
     (hŝ : ContMDiff IX (IB.prod 𝓘(ℝ, PowerModel k)) ∞
       (fun p ↦ TotalSpace.mk' (PowerModel k) (g p) (ŝ p)))
-    {j : ManifoldTotalSpace Circle
+    {j : haveI := nonempty_fiber_of_nonempty Circle P; ManifoldTotalSpace Circle
       (OrthonormalFrameBundle.Fiber ℂ (PowerModel k) (PowerBundle ((f : B' → B) *ᵖ P) k) ℂ) → X}
-    {c : ManifoldTotalSpace Circle
+    {c : haveI := nonempty_fiber_of_nonempty Circle P; ManifoldTotalSpace Circle
       (OrthonormalFrameBundle.Fiber ℂ (PowerModel k) (PowerBundle ((f : B' → B) *ᵖ P) k) ℂ) → ℝ}
     (hc : ∀ φ, 0 < c φ)
-    (hj : ∀ φ, TotalSpace.mk' (PowerModel k) (g (j φ)) (ŝ (j φ)) =
+    (hj : haveI := nonempty_fiber_of_nonempty Circle P
+      ∀ φ, TotalSpace.mk' (PowerModel k) (g (j φ)) (ŝ (j φ)) =
       TotalSpace.mk' (PowerModel k) (f ((ManifoldTotalSpace.homeomorph _ _).symm φ).proj)
         (AssociatedBundle.pullbackContinuousLinearEquiv (G := Circle) (P := P)
           (F := PowerModel k) ℂ f ((ManifoldTotalSpace.homeomorph _ _).symm φ).proj
           (c φ • ((ManifoldTotalSpace.homeomorph _ _).symm φ).snd.frame 1)))
-    {φ : ManifoldTotalSpace Circle
+    {φ : haveI := nonempty_fiber_of_nonempty Circle P; ManifoldTotalSpace Circle
       (OrthonormalFrameBundle.Fiber ℂ (PowerModel k) (PowerBundle ((f : B' → B) *ᵖ P) k) ℂ)}
     (hjφ : MDifferentiableAt (IB'.prod (𝓡 1)) IX j φ)
     (w : TangentSpace (IB'.prod (𝓡 1)) φ) :
+    haveI := nonempty_fiber_of_nonempty Circle P
     (zeroSetPrimitive _ k (hα.mpullback_pullbackLift g)
         (AssociatedBundle.contMDiff_totalSpaceMk_pullbackContinuousLinearEquiv_symm_apply
           g ℂ g.contMDiff hŝ)).val
@@ -411,6 +420,7 @@ theorem zeroSetPrimitive_apply_mfderiv_eq_sphereConnectionForm (hα : IsCircleCo
           ![mfderiv (IB'.prod (𝓡 1)) IX j φ w] =
       -(2 * Real.pi * k)⁻¹ *
         (PowerBundle.sphereConnectionForm (hα.mpullback_pullbackLift f) k).val φ ![w] := by
+  have := nonempty_fiber_of_nonempty Circle P
   have hp := mem_nonzeroOpens_of_totalSpaceMk_eq_smul_frame g f hŝ (hc φ).ne' (hj φ)
   have hŝp := mem_nonzeroOpens.1 hp
   have hû := (((AssociatedBundle.contMDiff_totalSpaceMk_pullbackContinuousLinearEquiv_symm_apply
@@ -428,7 +438,6 @@ end Pullback
 variable [CompleteSpace EB] [IB.Boundaryless]
 
 variable (α) in
-omit [∀ b, Nonempty (P b)] in
 /-- **The primitive away from the zeros of a section is a primitive.** Let `α` be a connection
 form with curvature `-(2π) σ`, `k ≠ 0` and `s` a smooth section of `PowerBundle P k`. Then
 `dλ_s = σ` on the open set where `s` does not vanish, for the restriction of `σ` to it. -/
@@ -453,7 +462,6 @@ theorem mextDeriv_zeroSetPrimitive (hα : IsCircleConnectionForm α) {σ : Smoot
   rw [Submodule.coe_smul, Pi.smul_apply, smul_smul, smul_smul, hc, one_smul]
 
 variable (α) in
-omit [∀ b, Nonempty (P b)] in
 /-- **The primitive corrected by an exact form is still a primitive.** If the curvature of `α` is
 `-(2π) σ` and `k ≠ 0`, then for every function `φ` on the open set where `s` does not vanish,
 `d(λ_s - dφ)` is the restriction of `σ` to that set. -/
