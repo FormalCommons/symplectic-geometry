@@ -32,7 +32,7 @@ with the class `b` and its pull-back along the chain coefficients `ℤ ⟶ ULift
 `TauCeti.integralCoeffIso`. Its hypothesis says that a cochain `ψ` with values in `ULift ℤ` is
 linear for the multiplication of `ULift ℤ`. Through `TauCeti.integralCoeffIso` on the left factor,
 that multiplication is the left unitor of `ULift ℤ`, since `1` is a left unit of it
-(`ModuleCat.leftUnitor_inv_whiskerRight_uliftTensorSelfIso_hom`), and the action of the tensor
+(`MonObj.one_mul` for `ModuleCat.instMonObjULift`), and the action of the tensor
 unit on chains is the left unitor (`SSet.chainComplexPairing_leftUnitor_hom_f`), as in
 the proof of Tau Ceti's `TopCat.singularCap_comp_singularKronecker`.
 
@@ -80,16 +80,16 @@ theorem singularKronecker_singularCup_integralCoeffComul (X : TopCat.{0}) {p q n
         ((X.singularCap ℤ (ρ_ _).inv (ρ_ _).hom p q n h a).hom x) := by
   let U := ModuleCat.of ℤ (ULift.{0} ℤ)
   let ν := (ModuleCat.uliftTensorSelfIso ℤ).hom
-  have hρ : (U ◁ integralCoeffIso.inv) ≫ ν = (ρ_ U).hom :=
-    ((Iso.inv_comp_eq _).1 (by
-      rw [integralCoeffIso_inv_eq_ofHom, ← Category.assoc]
-      exact ModuleCat.rightUnitor_inv_whiskerLeft_uliftTensorSelfIso_hom ℤ)).trans
-      (Category.comp_id _)
-  have hlam : (integralCoeffIso.inv ▷ U) ≫ ν = (λ_ U).hom :=
-    ((Iso.inv_comp_eq _).1 (by
-      rw [integralCoeffIso_inv_eq_ofHom, ← Category.assoc]
-      exact ModuleCat.leftUnitor_inv_whiskerRight_uliftTensorSelfIso_hom ℤ)).trans
-      (Category.comp_id _)
+  have hρ : (U ◁ integralCoeffIso.inv) ≫ ν = (ρ_ U).hom := by
+    rw [integralCoeffIso_inv_eq_ofHom]
+    -- `ν` and the image of `integralCoeffIso.inv` are `μ` and `η` of `U` by
+    -- `ModuleCat.mul_ulift` and `ModuleCat.one_ulift`, which `rw` does not apply
+    -- through the `let`s
+    exact MonObj.mul_one U
+  have hlam : (integralCoeffIso.inv ▷ U) ≫ ν = (λ_ U).hom := by
+    rw [integralCoeffIso_inv_eq_ofHom]
+    -- as in `hρ`
+    exact MonObj.one_mul U
   have hν : ν = (integralCoeffIso.hom ▷ U) ≫ (λ_ U).hom := by
     rw [← hlam, ← comp_whiskerRight_assoc, Iso.hom_inv_id, id_whiskerRight, Category.id_comp]
   have hcomul : (ρ_ U).inv ≫ (𝟙 U ⊗ₘ integralCoeffIso.inv) = integralCoeffComul := by
@@ -150,7 +150,7 @@ theorem singularKronecker_singularCup_self_eq_zero_of_odd (X : TopCat.{0}) {p n 
   have h2 := congrArg (fun c ↦ (X.singularKronecker (R := ModuleCat.of ℤ (ULift.{0} ℤ))
       (M := ModuleCat.of ℤ (ULift.{0} ℤ)) ℤ n c).hom x)
     (X.two_smul_singularCup_self_eq_zero_of_odd ℤ integralCoeffComul_comm
-      (ModuleCat.braiding_hom_uliftTensorSelfIso_hom ℤ) hp h c)
+      (IsCommMonObj.mul_comm (ModuleCat.of ℤ (ULift.{0} ℤ))) hp h c)
   simp only [map_smul, map_zero, ModuleCat.hom_smul, LinearMap.smul_apply,
     ModuleCat.hom_zero, LinearMap.zero_apply] at h2
   exact (smul_eq_zero.1 h2).resolve_left two_ne_zero
@@ -174,7 +174,8 @@ theorem singularKronecker_singularCup_self_eq_of_singularCap_eq (X : TopCat.{0})
         (X.singularCup ℤ integralCoeffComul (ModuleCat.uliftTensorSelfIso ℤ).hom p p n h b b)).hom
         x := by
   have hcomm := X.singularCup_gradedComm ℤ integralCoeffComul_comm
-    (ModuleCat.braiding_hom_uliftTensorSelfIso_hom ℤ) h a b
+    (μ := (ModuleCat.uliftTensorSelfIso ℤ).hom) (μ' := (ModuleCat.uliftTensorSelfIso ℤ).hom)
+    (IsCommMonObj.mul_comm _) h a b
   -- `⟨a ⌣ a, x⟩ = (-1)^(p p) • ⟨b ⌣ b, x⟩`, moving the cap product from `a` to `b` twice
   have key : (X.singularKronecker ℤ n
         (X.singularCup ℤ integralCoeffComul (ModuleCat.uliftTensorSelfIso ℤ).hom p p n h a a)).hom

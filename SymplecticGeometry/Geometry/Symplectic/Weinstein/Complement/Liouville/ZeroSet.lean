@@ -9,7 +9,6 @@ public import SymplecticGeometry.Geometry.Symplectic.Weinstein.Complement.Liouvi
 public import SymplecticGeometry.Geometry.Symplectic.Liouville.Filling
 public import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.ZeroSet
 import SymplecticGeometry.Geometry.Symplectic.Weinstein.Complement.Liouville.Tube
-import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.Hypersurface
 import SymplecticGeometry.Geometry.Symplectic.Weinstein.Complement.Liouville.TruncatedCompletion
 import SymplecticGeometry.Topology.VectorBundle.ZeroSet
 import TauCeti.Geometry.Symplectic.Manifold.Opens
@@ -152,11 +151,6 @@ theorem exists_isStrongFilling_compl_zeroSet {n : ℕ} (hn : finrank ℝ E = n +
         q x = ι ((ManifoldTotalSpace.homeomorph _ _).symm (e x)).proj := by
   have := nonempty_fiber_of_nonempty Circle P
   intro ι
-  have : Nonempty ↥{x : M | s x = 0} := by
-    obtain ⟨x⟩ := ‹Nonempty M›
-    obtain ⟨m, hm⟩ := J.even_finrank x
-    exact (zeroSet_nonempty (n := m) (by omega) (by omega) hσ.isNondegenerate hα hασ hk.ne'
-      hs).to_subtype
   have hT := isTransverse_of_norm_dbar_lt (g := hc.riemannianBundle)
     (PowerBundle.finrank_eq_one P k) D (fun x _ ↦ (hs x).mdifferentiableAt (by simp)) hdom
   let := transverseZeroSetChartedSpace (by simp) hs hT hE
@@ -188,15 +182,11 @@ theorem exists_isStrongFilling_compl_zeroSet {n : ℕ} (hn : finrank ℝ E = n +
     rw [Homeomorph.symm_apply_apply]
     exact totalSpaceMk_hadamardQuotient_discBundlePolar_zero_of_norm_dbar_lt hk.ne' hα hσ hc hασ
       D hs hdom hE hc0 (by exact hΦ) z φ
-  -- The slice `r = 0` lies in `polarQuotientOpens`.
-  have hX (φ) : (φ, 0) ∈ polarQuotientOpens Φ hs h0 :=
-    mk_zero_mem_polarQuotientOpens_of_totalSpaceMk_eq_smul_frame _ (hΦ _).1
-      (Real.sqrt_pos.2 (hc0 _)).ne' (hŝ φ)
   have hcurv := hα.smul_curvature_mpullback_pullbackLift ι.toContMDiffMap hασ k
   -- Giroux's Lemma 7: the corrected primitive near `Z`.
   obtain ⟨h, r₁, hr₁, -, hh, hbandr, hprim⟩ :=
     exists_zeroSetPrimitive_sub_mfderiv_eq_spherePrimitive ι.toContMDiffMap hk.ne' hα hασ hcurv
-      (by exact hΦσ) hs h0 hX (fun φ ↦ Real.sqrt_pos.2 (hc0 _)) hŝ
+      (by exact hΦσ) hs h0 (fun z ↦ (hΦ z).1) (fun φ ↦ Real.sqrt_pos.2 (hc0 _)) hŝ
   have hτ := (hι.isSymplectic_mpullback hσ ι.contMDiff
     (ι.isImmersion.mfderiv_injective (by simp))).isNondegenerate
   have hzero (x : M) (hx : s x = 0) :

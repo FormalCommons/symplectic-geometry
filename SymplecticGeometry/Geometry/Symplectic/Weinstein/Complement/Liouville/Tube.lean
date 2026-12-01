@@ -17,6 +17,7 @@ import TauCeti.Geometry.Symplectic.Manifold.NeighborhoodGerm
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Pullback.Smooth
 import SymplecticGeometry.Geometry.Manifold.SmoothEmbedding.NormalSpace.Finrank
 import SymplecticGeometry.Topology.VectorBundle.ZeroSet
+import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.Hypersurface
 
 /-!
 # The symplectic tube around a codimension-two symplectic submanifold
@@ -356,9 +357,10 @@ than its complex-linear part, for the metric of `(σ, J)`. Let `Z` be its zero s
 `E'` with `dim E' + 2 = dim E`, a symplectic submanifold with inclusion `ι`
 (`isSymplecticSubmanifoldEmbedding_zeroSet_of_norm_dbar_lt`), and `L` the isomorphism
 `normalSpaceEquivOfTransverseSection` of its normal spaces with the fibres of `PowerBundle P k`.
-If `M` is compact and `Z` nonempty, then for `Q = ι *ᵖ P` with the pulled-back connection form
-there are a smooth positive function `c` on `Z` and a partial diffeomorphism `Φ` from the disc
-bundle of area `1/k` in `PowerBundle Q k` to `M`, symplectic from the model form
+If `M` is compact and nonempty, so that `Z` is not empty (`zeroSet_nonempty`), then for
+`Q = ι *ᵖ P` with the pulled-back connection form there are a smooth positive function `c` on
+`Z` and a partial diffeomorphism `Φ` from the disc bundle of area `1/k` in `PowerBundle Q k` to
+`M`, symplectic from the model form
 `π^* (ι^* σ) + ω_A` to `σ` on its source, whose source is the set of its points `v` with
 `‖v‖ < r₀` for some `r₀ > 0`, with `Φ (0_z) = ι z`, and whose differential at `0_z` sends the
 symplectic representative of the normal vector corresponding to `(√(c z))⁻¹ • ℓ` (through the
@@ -378,7 +380,7 @@ theorem exists_partialDiffeomorph_discBundle_zeroSet [CompactSpace M] (hk : k �
           (Complex.smulIEquiv (PowerBundle P k x) : PowerBundle P k x →L[ℝ] PowerBundle P k x)
           (D s x)‖)
     (hE : finrank ℝ E' + finrank ℝ (PowerModel k) = finrank ℝ E)
-    [Nonempty ↥{x : M | s x = 0}] :
+    [Nonempty M] :
     haveI := nonempty_fiber_of_nonempty Circle P
     letI := transverseZeroSetChartedSpace (by simp) hs
       (isTransverse_of_norm_dbar_lt (g := hc.riemannianBundle) (PowerBundle.finrank_eq_one P k) D
@@ -432,6 +434,12 @@ theorem exists_partialDiffeomorph_discBundle_zeroSet [CompactSpace M] (hk : k �
               (isConnectionForm_mapCoeff_iff.2 (hβ.mpullback_pullbackLift ι.toContMDiffMap))))
           σ Φ Φ.source := by
   intro ι hι L
+  have : Nonempty ↥{x : M | s x = 0} := by
+    obtain ⟨x⟩ := ‹Nonempty M›
+    obtain ⟨m, hm⟩ := J.even_finrank x
+    have := PowerModel.finrank_real_eq_two k
+    exact (zeroSet_nonempty (n := m) (by omega) (by omega) hσ.isNondegenerate hβ hcurv hk
+      hs).to_subtype
   have hm : (∞ : ℕ∞ω) ≠ 0 := by simp
   have hT := isTransverse_of_norm_dbar_lt (g := hc.riemannianBundle)
     (PowerBundle.finrank_eq_one P k) D (fun x _ ↦ (hs x).mdifferentiableAt (by simp)) hdom
