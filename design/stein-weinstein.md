@@ -9868,18 +9868,19 @@ estimates, for `k` large, all constants uniform in `k` and `a`:
    at `a` and `exists_le_delTransversalityQuantity_of_isRealTransverseOn`). So
    $\|\partial s(z)\|\ge(\eta/4-Ck^{-1/2})\|z\|$ on the ball of radius
    $r/2$ for `r` small.
-2. *Annulus.* For $r/2\le\|z\|<r$, the reading of $s-s_1$ is
-   $c_0^{-1}$ times the reading of the peak section times the difference
-   of the two pencil quotients, and both quotients are within
-   $C(k^{-1/2}+r^2)$ of `f₀` in derivative and $C(k^{-1/2}r+r^3)$ in value
+2. *Annulus.* For $r/2\le\|z\|<r$, compare $s$ with the change $s'$ of
+   radius $2r$: step 1 holds for $s'$ on the ball of radius $r$, so
+   $\|\bar\partial s'(z)\|\le Ck^{-1/2}\|z\|$ and
+   $\|\partial s'(z)\|\ge(\eta/4-Ck^{-1/2})\|z\|$ there. On that ball the
+   reading of $s-s'$ is $c_0^{-1}$ times the reading of the peak section
+   times $q-f_0$, for $q$ the pencil quotient of the pair for $s$; the
+   derivative of $q-f_0$ is at most $C(k^{-1/2}+r^2)$
    (`exists_norm_fderiv_quotientReading_sub_criticalPointCorrection_sub_quotientModel_le`
-   with `c = 0`, and
-   `IsAsymptoticallyHolomorphic.exists_norm_quotientReading_sub_quotientModel_le`).
-   So the change moves both parts of the derivative by at most
-   $C(k^{-1/2}+r^2)$, while $\|\partial s_1(z)\|\ge c\,r$ there by step 1
-   for $s_1$. For `r` small and then `k` large the ratio is at most `κ`,
-   and $\partial s\ne0$ on the annulus. The `2`-jet of the change is
-   bounded by `exists_jetNorm_criticalPointCorrection_le`.
+   with `c = 0`), and $q-f_0$ vanishes at `0`, so the `1`-jet of the
+   reading of $s-s'$, and with it $\partial$ and $\bar\partial$ of
+   $s-s'$, are $O(k^{-1/2}+r^2)$ on the annulus. For `r` small and then
+   `k` large the ratio is at most `κ`, and $\partial s\ne0$ on the
+   annulus.
 3. *Nondegeneracy.* On the ball of radius $r/2$, $\varphi$ read in the
    chart is $-\log|f_0(z)|+\|z\|^2/4$ up to a constant, from the norm of
    the frame and the Gaussian $e^{-\|z\|^2/4}$ of `peakFunction`. Its
