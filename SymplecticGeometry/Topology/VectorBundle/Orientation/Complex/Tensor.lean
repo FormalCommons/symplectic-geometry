@@ -66,12 +66,10 @@ with `w ↦ v₀ ⊗ w`.
 For line bundles `L` and `L'` with finite trivializing covers over a normal base `B`, the
 classifying maps `g : B → ℙ ℂ (Fin N → ℂ)` and `g' : B → ℙ ℂ (Fin M → ℂ)` of
 `SymplecticGeometry.Bundle.exists_fiberwise_tautological_fin` come with fibrewise isomorphisms
-`L b ≃ T (g b)` and `L' b ≃ T' (g' b)`. Their tensor product (Tau Ceti's
-`TauCeti.bundleTensorCongrHomeomorph`), followed by the map of
-`TauCeti.continuous_tensorProduct_pullback` from the tensor product of pull-backs along
-`(g, g')` to `T ⊠ T'`, is a fibrewise isomorphism from `L ⊗ L'` to `T ⊠ T'` over `(g, g')`,
-continuous on total spaces. Naturality then gives `e(L ⊗ L') = (g, g')^* e(T ⊠ T')`, which is
-`g^* e(T) + g'^* e(T') = e(L) + e(L')`.
+`L b ≃ T (g b)` and `L' b ≃ T' (g' b)`. Their fibrewise tensor product is a fibrewise
+isomorphism from `L ⊗ L'` to `T ⊠ T'` over `(g, g')`, continuous on total spaces by Tau Ceti's
+`TauCeti.continuous_tensorProduct_map`. Naturality then gives
+`e(L ⊗ L') = (g, g')^* e(T ⊠ T')`, which is `g^* e(T) + g'^* e(T') = e(L) + e(L')`.
 
 For `𝒪(1)`: the Euler class of Tau Ceti's `twistCore 0` is zero
 (`Projectivization.complexEulerClass_twistCore_zero`). Through
@@ -284,32 +282,32 @@ theorem complexEulerClass_tensorProduct (hG : finrank ℂ G = 1)
   let ψ' : ∀ b, L' b ≃L[ℂ]
       ((γ : B → P) *ᵖ ((ContinuousMap.snd : C(P, ℙ ℂ (Fin M → ℂ))) *ᵖ
         (Tautological ℂ (Fin M → ℂ)))) b := φ'
-  have hψ : Continuous fun v : TotalSpace G L ↦ TotalSpace.mk' ℂ v.proj (ψ v.proj v.snd) := by
-    refine (inducing_pullbackTotalSpaceEmbedding _ _ _).continuous_iff.2 <|
-      (FiberBundle.continuous_proj G L).prodMk <|
-        (inducing_pullbackTotalSpaceEmbedding _ _ _).continuous_iff.2 <|
-          (γ.continuous.comp (FiberBundle.continuous_proj G L)).prodMk hφ
-  have hψ' : Continuous fun v : TotalSpace G' L' ↦ TotalSpace.mk' ℂ v.proj (ψ' v.proj v.snd) := by
-    refine (inducing_pullbackTotalSpaceEmbedding _ _ _).continuous_iff.2 <|
-      (FiberBundle.continuous_proj G' L').prodMk <|
-        (inducing_pullbackTotalSpaceEmbedding _ _ _).continuous_iff.2 <|
-          (γ.continuous.comp (FiberBundle.continuous_proj G' L')).prodMk hφ'
   set A₁ := (ContinuousMap.fst : C(P, ℙ ℂ (Fin N → ℂ))) *ᵖ (Tautological ℂ (Fin N → ℂ))
   set A₂ := (ContinuousMap.snd : C(P, ℙ ℂ (Fin M → ℂ))) *ᵖ (Tautological ℂ (Fin M → ℂ))
-  -- Instance search does not find the tensor product structure on these nested pull-backs, as
-  -- for the instances of `TensorProduct/External.lean`, so it is given here.
-  let := Bundle.TensorProduct.topologicalSpaceTotalSpace ℂ ℂ ((γ : B → P) *ᵖ A₁) ℂ
-    ((γ : B → P) *ᵖ A₂)
-  let := Bundle.TensorProduct.fiberBundle ℂ ℂ ((γ : B → P) *ᵖ A₁) ℂ ((γ : B → P) *ᵖ A₂)
-  let := Bundle.TensorProduct.vectorBundle ℂ ℂ ((γ : B → P) *ᵖ A₁) ℂ ((γ : B → P) *ᵖ A₂)
+  -- `φ` and `φ'`, continuous into the two factors of the external tensor product over `γ`.
+  have hφγ : Continuous fun v : TotalSpace G L ↦
+      TotalSpace.mk' ℂ (E := A₁) (γ v.proj) (φ v.proj v.snd) :=
+    (inducing_pullbackTotalSpaceEmbedding _ _ _).continuous_iff.2 <|
+      (γ.continuous.comp (FiberBundle.continuous_proj G L)).prodMk hφ
+  have hφγ' : Continuous fun v : TotalSpace G' L' ↦
+      TotalSpace.mk' ℂ (E := A₂) (γ v.proj) (φ' v.proj v.snd) :=
+    (inducing_pullbackTotalSpaceEmbedding _ _ _).continuous_iff.2 <|
+      (γ.continuous.comp (FiberBundle.continuous_proj G' L')).prodMk hφ'
   have hΦ : Continuous fun v : TotalSpace (ProjectiveTensor ℂ G G') (fun b ↦ L b ⊗[ℂ] L' b) ↦
       TotalSpace.mk' (ProjectiveTensor ℂ ℂ ℂ)
         (E := ExternalTensor ℂ (Tautological ℂ (Fin N → ℂ)) (Tautological ℂ (Fin M → ℂ)))
         (γ v.proj)
         (bundleTensorCongr ψ ψ' v.proj v.snd) := by
-    refine ((continuous_tensorProduct_pullback (F₁ := ℂ) (F₂ := ℂ) (E₁ := A₁) (E₂ := A₂) γ).comp
-      (bundleTensorCongrHomeomorph ψ ψ' hψ hψ').continuous).congr fun v ↦ ?_
-    rw [Function.comp_apply, bundleTensorCongrHomeomorph_apply]
+    refine (continuous_tensorProduct_map (F₁ := ℂ) (F₂ := ℂ) (E₁ := A₁) (E₂ := A₂) (g := γ)
+        (φ₁ := fun b ↦ (φ b).toContinuousLinearMap) (φ₂ := fun b ↦ (φ' b).toContinuousLinearMap)
+        hφγ hφγ').congr fun v ↦ ?_
+    -- On each fibre both maps are `φ ⊗ φ'`.
+    congr 1
+    induction v.snd using TensorProduct.inductionOn with
+    | tmul a c => exact (bundleTensorCongr_tmul ψ ψ' _ a c).symm
+    | add x y hx hy =>
+      rw [map_add, hx, hy]
+      exact (map_add (bundleTensorCongr ψ ψ' v.proj) x y).symm
   rw [complexEulerClass_eq_singularCohomologyMap_of_fiberwise (g := γ)
       (F := ProjectiveTensor ℂ ℂ ℂ)
       (E := ExternalTensor ℂ (Tautological ℂ (Fin N → ℂ)) (Tautological ℂ (Fin M → ℂ)))
