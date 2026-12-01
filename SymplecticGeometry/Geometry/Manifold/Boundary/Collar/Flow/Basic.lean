@@ -7,10 +7,12 @@ module
 
 public import SymplecticGeometry.Geometry.Manifold.Boundary.Collar.Local
 public import TauCeti.Geometry.Manifold.Boundary.Collar.Smooth
-public import TauCeti.Geometry.Manifold.Boundary.OutwardExistence
+public import TauCeti.Geometry.Manifold.Boundary.Orientation
 import TauCeti.Geometry.Manifold.IntegralCurve.Basic
 import TauCeti.Geometry.Manifold.Boundary.BoundaryFlow.Basic
 import TauCeti.Geometry.Manifold.Boundary.BoundaryFlow.LocalDiffeomorph
+import TauCeti.Geometry.Manifold.Boundary.Collar.Existence
+import TauCeti.Geometry.Manifold.Boundary.Collar.Scale
 import SymplecticGeometry.Geometry.Manifold.Boundary.Collar.Opens
 import SymplecticGeometry.Topology.Compactness.SigmaCompact
 import SymplecticGeometry.Topology.Sets.Strip
@@ -37,18 +39,18 @@ diffeomorphism at each point `(x, 0)` of `∂W × [0, ∞)`. It is the inclusion
 so it is injective on an open neighbourhood of `∂W × {0}`
 (`Set.InjOn.exists_isOpen_superset_isLocalDiffeomorphOn`), which by the tube lemma contains a
 product `∂W × [0, ε)`. Rescaling `[0, 1)` to `[0, ε)`, by Tau Ceti's
-`TauCeti.EuclideanHalfSpace.smulDiffeomorph`, gives the collar. This last part uses no
+`TauCeti.EuclideanHalfSpace.prodScaleDiffeomorph`, gives the collar. This last part uses no
 flow, and is stated on its own as `TauCeti.SmoothCollar.exists_eq_of_isLocalDiffeomorphAt`; it
 adapts the proof of Tau Ceti's `TauCeti.exists_pos_injOn_flowOf_comp`, the uniform width of the
 Liouville collar of a compact hypersurface, from the time interval `(-ε, ε)` of a boundaryless
 manifold to the half-open interval of a boundary.
 
-On a σ-compact manifold, outward fields exist (Tau Ceti's
-`TauCeti.exists_isOutwardPointingField`, by a partition of unity). A compact boundary has a
-σ-compact open neighbourhood `V`, since `W` is locally compact
-(`IsCompact.exists_isOpen_isSigmaCompact_subset`), and a collar of `∂V` is a collar of `∂W`
-(`TauCeti.SmoothCollar.ofOpens`). So every compact boundary of a Hausdorff manifold has a smooth
-collar, inside any given open neighbourhood of the boundary, without σ-compactness of `W`.
+On a σ-compact manifold, the boundary has a smooth collar by Tau Ceti's
+`TauCeti.nonempty_smoothCollar`. A compact boundary has a σ-compact open neighbourhood `V`,
+since `W` is locally compact (`IsCompact.exists_isOpen_isSigmaCompact_subset`), and a collar
+of `∂V`, which that theorem gives, is a collar of `∂W` (`TauCeti.SmoothCollar.ofOpens`).
+So every compact boundary of a Hausdorff manifold has a smooth collar, inside any given open
+neighbourhood of the boundary, without σ-compactness of `W`.
 
 ## Main results
 
@@ -129,22 +131,21 @@ theorem exists_eq_of_isLocalDiffeomorphAt [CompactSpace ↥((𝓡∂ (n + 1)).bo
     huv ⟨hu (mem_univ _),
       hε'v (mem_normalIio.2 ((mem_normalIio.1 hq.2).trans_le (min_le_left _ _)))⟩
   -- Rescaling `[0, 1)` to `[0, ε)` gives the collar.
-  let σ := EuclideanHalfSpace.smulDiffeomorph 1 k hε
-  have hσ : ∀ t, (σ t).val = ε • t.val := EuclideanHalfSpace.coe_smulDiffeomorph_apply hε
+  let e := prodScaleDiffeomorph (I := 𝓡 n) (k := k)
+    (fun _ : (𝓡∂ (n + 1)).boundary W ↦ ε) contMDiff_const fun _ ↦ hε
   let ψ : (𝓡∂ (n + 1)).boundary W × normalIioOpens 1 →
       (𝓡∂ (n + 1)).boundary W × EuclideanHalfSpace 1 :=
-    Prod.map id (σ ∘ Subtype.val)
+    e ∘ Prod.map id Subtype.val
   have hψ : ∀ p, ψ p ∈ univ ×ˢ normalIio ε := fun p ↦ ⟨mem_univ _, by
-    simpa [ψ, hσ, mem_normalIio] using
-      mul_lt_of_lt_one_right hε (mem_normalIioOpens.1 p.2.property)⟩
-  have hψloc : IsLocalDiffeomorph ((𝓡 n).prod (𝓡∂ 1)) ((𝓡 n).prod (𝓡∂ 1)) k ψ :=
-    SymplecticGeometry.isLocalDiffeomorph_id.prodMap
-      (σ.isLocalDiffeomorph.isLocalDiffeomorphOn _).comp_subtypeVal
-  have hψinj : Injective ψ := injective_id.prodMap (σ.injective.comp Subtype.val_injective)
+    rw [mem_normalIio]
+    exact (prodScaleDiffeomorph_normalCoord _ _ _ _).trans_lt
+      (mul_lt_of_lt_one_right hε (mem_normalIioOpens.1 p.2.property))⟩
+  have hψloc : IsLocalDiffeomorph ((𝓡 n).prod (𝓡∂ 1)) ((𝓡 n).prod (𝓡∂ 1)) k ψ := fun p ↦
+    (SymplecticGeometry.isLocalDiffeomorph_id.prodMap isLocalDiffeomorph_subtype_val p).comp
+      (hg := e.isLocalDiffeomorph _)
+  have hψinj : Injective ψ := e.injective.comp (injective_id.prodMap Subtype.val_injective)
   have hFψ : ∀ p, F (ψ p) = F (p.1, normalRay (ε * (p.2 : EuclideanHalfSpace 1).val 0)) :=
-    fun ⟨x, t⟩ ↦ by
-      simp only [ψ, Prod.map_apply, id_eq, comp_apply]
-      rw [← normalRay_normalCoord (σ t), hσ, PiLp.smul_apply, smul_eq_mul]
+    fun p ↦ congrArg F (prodScaleDiffeomorph_apply _ _ _ _)
   let c : SmoothCollar n k W :=
     { toFun := F ∘ ψ
       isLocalDiffeomorph' := fun p ↦ (hψloc p).comp (hg := hlocO ⟨ψ p, (hsubV (hψ p)).1⟩)
@@ -198,8 +199,8 @@ theorem exists_eq_of_isOutwardPointing_of_subset [CompactSpace ↥((𝓡∂ (n +
   · have hsub : Ioc (-ε) 0 ⊆ -Ico 0 ε := fun s hs ↦
       ⟨by simpa using hs.2, by simpa using neg_lt.1 hs.1⟩
     simpa only [neg_neg] using (hcurve x).comp_neg.mono hsub
-  · rw [hc q, normalRay_coe_apply,
-      max_eq_left (mul_nonneg hε.le (q.2 : EuclideanHalfSpace 1).property), neg_mul]
+  · rw [hc q, normalRay_coe_apply_of_nonneg
+      (mul_nonneg hε.le (q.2 : EuclideanHalfSpace 1).property), neg_mul]
     simp only [neg_neg]
 
 /-- **A collar along an outward field.** Let `W` be a smooth Hausdorff manifold modelled on
@@ -229,8 +230,7 @@ theorem exists_range_subset [CompactSpace ↥((𝓡∂ (n + 1)).boundary W)]
   have : SigmaCompactSpace V := isSigmaCompact_iff_sigmaCompactSpace.1 hVσ
   have : CompactSpace ↥((𝓡∂ (n + 1)).boundary V) :=
     (diffeomorphBoundaryOpens (k := ∞) V hbV).toHomeomorph.symm.compactSpace
-  obtain ⟨Y, hY⟩ := exists_isOutwardPointingField (n := n) (M := V)
-  obtain ⟨-, -, c, -, -, -, -⟩ := exists_eq_of_isOutwardPointing hY
+  obtain ⟨c⟩ := nonempty_smoothCollar (n := n) (M := V)
   refine ⟨c.ofOpens hbV, ?_⟩
   rw [range_ofOpens]
   exact (image_subset_range _ _).trans (Subtype.range_val.trans_subset hVU)
