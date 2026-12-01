@@ -67,14 +67,13 @@ so the hypotheses on `ι` are stated with `HasSymplecticTangentImages`.
 ## Main definitions
 
 * `SymplecticGeometry.zeroSlice J Q`: the smooth embedding `q ↦ (q, 0)` of `Q` into `Q × ℂ`.
-* `SymplecticGeometry.zeroSliceNormalEquiv J Q q`: the identification of the normal space of the
-  zero slice at `q` with `ℂ`, by the `ℂ`-component of tangent vectors of `Q × ℂ`;
-  `SymplecticGeometry.zeroSliceNormalBundleDiffeomorph J Q`, the resulting diffeomorphism of the
-  normal bundle of the zero slice onto `Q × ℂ`. It is Tau Ceti's
-  `TauCeti.SmoothEmbedding.normalBundleDiffeomorphOfLevel` for the second projection, which is
-  constant on the zero slice. On each fibre it is `zeroSliceNormalEquiv`, which is Tau Ceti's
-  `TauCeti.SmoothEmbedding.normalSpaceEquivOfLevel` for that projection
-  (`zeroSliceNormalEquiv_eq_normalSpaceEquivOfLevel`).
+* `SymplecticGeometry.zeroSliceNormalBundleDiffeomorph J Q`: the diffeomorphism of the normal
+  bundle of the zero slice onto `Q × ℂ`. It is Tau Ceti's
+  `TauCeti.SmoothEmbedding.normalBundleDiffeomorphOfLevel` for the second projection, which
+  vanishes on the zero slice (`SymplecticGeometry.eventually_snd_zeroSlice`). On each fibre it is
+  Tau Ceti's `TauCeti.SmoothEmbedding.normalSpaceEquivOfLevel` for that projection, which sends
+  the normal class of a tangent vector of `Q × ℂ` to its `ℂ`-component
+  (`SymplecticGeometry.normalSpaceEquivOfLevel_zeroSlice_normalClass`).
 * `SymplecticGeometry.SymplecticFraming hι hP`: symplectic framings of the normal bundle of `ι`;
   `SymplecticGeometry.SymplecticFraming.refl`, the identity framing of the zero slice itself;
   `SymplecticGeometry.SymplecticFraming.transLocalDiffeomorph`, the framing of `ι' = k ∘ ι` for
@@ -100,7 +99,7 @@ so the hypotheses on `ι` are stated with `HasSymplecticTangentImages`.
   with an explicit factor in place of a ratio on a local frame.
   `SymplecticGeometry.SymplecticFraming.compDiffeomorphOfBoundaryless`, the framing of the
   reparametrised embedding `ι ∘ χ` for a diffeomorphism `χ : Q' ≃ Q`: `Φ (χ q')`, read through
-  `zeroSliceNormalEquiv` on the zero slices and through
+  `TauCeti.SmoothEmbedding.normalSpaceEquivOfLevel` for `Prod.snd` on the zero slices and through
   `TauCeti.SmoothEmbedding.normalSpaceEquivCompDiffeomorphOfBoundaryless` on the normal spaces of
   `ι` and `ι ∘ χ`.
   `SymplecticGeometry.SymplecticFraming.smul` is the framing of `ι` for `c • σ`, `c > 0`, obtained
@@ -114,7 +113,7 @@ so the hypotheses on `ι` are stated with `HasSymplecticTangentImages`.
 ## Main results
 
 * `SymplecticGeometry.symplecticNormalForm_zeroSlice`: the normal symplectic form of the zero
-  slice for `τ ⊕ ω₀` is `ω₀`, read through `zeroSliceNormalEquiv`.
+  slice for `τ ⊕ ω₀` is `ω₀`, read through the differential of `Prod.snd`.
 * `SymplecticGeometry.SymplecticFraming.exists_symplectomorphism_opens`: a framing gives a
   symplectomorphism between neighbourhoods of the zero slice and of `ι`.
 * `SymplecticGeometry.ProductNeighborhood.isClosed_image_closedBall`: for compact `Q` and
@@ -164,6 +163,12 @@ theorem zeroSlice_apply (q : Q) : zeroSlice J Q q = (q, 0) := by
 
 theorem coe_zeroSlice : ⇑(zeroSlice J Q) = fun q ↦ (q, 0) :=
   funext zeroSlice_apply
+
+/-- The second projection `Prod.snd` vanishes on the zero slice. With it, Tau Ceti's
+`TauCeti.SmoothEmbedding.normalSpaceEquivOfLevel` identifies each normal space of the zero slice
+with `ℂ`. -/
+theorem eventually_snd_zeroSlice (q : Q) : ∀ᶠ y in nhds q, (zeroSlice J Q y).2 = 0 :=
+  .of_forall fun _ ↦ by simp
 
 /-- The zero slice pulls the product form `τ ⊕ ω₀` back to `τ`. -/
 theorem mpullback_zeroSlice_prod (τ : SmoothTwoForm J Q) :
@@ -231,56 +236,34 @@ theorem finrank_normalSpace_zeroSlice (q : Q) :
   ((zeroSlice J Q).isImmersion.finrank_normalSpace q _).trans
       Complex.finrank_real_eq_finrank_prod_complex_sub.symm
 
-variable (J Q) in
-/-- The identification of the normal space of the zero slice at `q` with `ℂ`, sending the normal
-class of a tangent vector of `Q × ℂ` at `(q, 0)` to its `ℂ`-component. -/
-def zeroSliceNormalEquiv (q : Q) :
-    (zeroSlice J Q).isImmersion.NormalSpace q ENat.coe_top_ne_zero ≃L[ℝ] ℂ :=
-  (zeroSlice J Q).isImmersion.normalSpaceEquivOfKer q _ (ContinuousLinearMap.snd ℝ EQ ℂ)
-    (snd_eq_zero_iff_mem_tangentRange_zeroSlice q) (finrank_normalSpace_zeroSlice q)
-
-theorem zeroSliceNormalEquiv_def (q : Q) :
-    zeroSliceNormalEquiv J Q q =
-      (zeroSlice J Q).isImmersion.normalSpaceEquivOfKer q _ (ContinuousLinearMap.snd ℝ EQ ℂ)
-        (snd_eq_zero_iff_mem_tangentRange_zeroSlice q) (finrank_normalSpace_zeroSlice q) :=
-  (rfl)
-
-/-- `zeroSliceNormalEquiv` sends the normal class of a tangent vector of `Q × ℂ` at `(q, 0)` to
-its `ℂ`-component. -/
-@[simp]
-theorem zeroSliceNormalEquiv_normalClass (q : Q)
+/-- The identification of the normal space of the zero slice with `ℂ` by the differential of
+`Prod.snd` sends the normal class of a tangent vector of `Q × ℂ` at `(q, 0)` to its
+`ℂ`-component. -/
+theorem normalSpaceEquivOfLevel_zeroSlice_normalClass (q : Q) {c : ℂ}
+    (hc : ∀ᶠ y in nhds q, (zeroSlice J Q y).2 = c)
     (v : TangentSpace (J.prod 𝓘(ℝ, ℂ)) (zeroSlice J Q q)) :
-    zeroSliceNormalEquiv J Q q
-        ((zeroSlice J Q).isImmersion.normalClass q ENat.coe_top_ne_zero v) =
-            v.2 :=
-  (zeroSlice J Q).isImmersion.normalSpaceEquivOfKer_normalClass q _ _ _ _ v
-
-/-- The inverse of `zeroSliceNormalEquiv` sends `z` to the normal class of the vertical vector
-`(0, z)`. -/
-theorem zeroSliceNormalEquiv_symm_apply (q : Q) (z : ℂ) :
-    (zeroSliceNormalEquiv J Q q).symm z =
-      (zeroSlice J Q).isImmersion.normalClass q ENat.coe_top_ne_zero
-          ((0, z) : EQ × ℂ) :=
-  (zeroSlice J Q).isImmersion.normalSpaceEquivOfKer_symm_apply q _ _ _ _ ((0, z) : EQ × ℂ)
-
-/-- `zeroSliceNormalEquiv` is Tau Ceti's identification of the normal space with `ℂ` by the
-differential of `Prod.snd`, which is constant on the zero slice. -/
-theorem zeroSliceNormalEquiv_eq_normalSpaceEquivOfLevel (q : Q) {c : ℂ}
-    (hc : ∀ᶠ y in nhds q, (zeroSlice J Q y).2 = c) :
-    zeroSliceNormalEquiv J Q q =
-      (zeroSlice J Q).normalSpaceEquivOfLevel q ENat.coe_top_ne_zero hc (isRegularPoint_snd _)
-        (by simp [finrank_prod]) := by
-  ext ν
-  obtain ⟨v, rfl⟩ := (zeroSlice J Q).isImmersion.normalClass_surjective q _ ν
-  rw [zeroSliceNormalEquiv_normalClass, SmoothEmbedding.normalSpaceEquivOfLevel_normalClass,
-    mfderiv_snd]
+    (zeroSlice J Q).normalSpaceEquivOfLevel q ENat.coe_top_ne_zero hc (isRegularPoint_snd _)
+        finrank_prod.symm ((zeroSlice J Q).isImmersion.normalClass q ENat.coe_top_ne_zero v) =
+      v.2 := by
+  rw [SmoothEmbedding.normalSpaceEquivOfLevel_normalClass, mfderiv_snd]
   -- The tangent spaces of `Q` and `ℂ` at `q` and `0` are `EQ` and `ℂ`.
   rfl
 
+/-- The inverse of the identification of the normal space of the zero slice with `ℂ` by the
+differential of `Prod.snd` sends `z` to the normal class of the vertical vector `(0, z)`. -/
+theorem normalSpaceEquivOfLevel_zeroSlice_symm_apply (q : Q) {c : ℂ}
+    (hc : ∀ᶠ y in nhds q, (zeroSlice J Q y).2 = c) (z : ℂ) :
+    ((zeroSlice J Q).normalSpaceEquivOfLevel q ENat.coe_top_ne_zero hc (isRegularPoint_snd _)
+        finrank_prod.symm).symm z =
+      (zeroSlice J Q).isImmersion.normalClass q ENat.coe_top_ne_zero ((0, z) : EQ × ℂ) :=
+  (ContinuousLinearEquiv.symm_apply_eq _).2
+    (normalSpaceEquivOfLevel_zeroSlice_normalClass q hc ((0, z) : EQ × ℂ)).symm
+
 variable (J Q) in
 /-- The normal bundle of the zero slice, with the bundle structure that `SymplecticFraming` uses,
-is diffeomorphic to `Q × ℂ` over the identity of `Q`, by `zeroSliceNormalEquiv` on each fibre.
-It is Tau Ceti's `TauCeti.SmoothEmbedding.normalBundleDiffeomorphOfLevel` for `Prod.snd`. -/
+is diffeomorphic to `Q × ℂ` over the identity of `Q`, by
+`TauCeti.SmoothEmbedding.normalSpaceEquivOfLevel` for `Prod.snd` on each fibre. It is Tau Ceti's
+`TauCeti.SmoothEmbedding.normalBundleDiffeomorphOfLevel` for `Prod.snd`. -/
 def zeroSliceNormalBundleDiffeomorph :
     letI := (zeroSlice J Q).normalSpaceFiberBundle ENat.coe_top_ne_zero
       (Complex.finrank_real_eq_finrank_prod_complex_sub (F := EQ))
@@ -289,7 +272,7 @@ def zeroSliceNormalBundleDiffeomorph :
       ≃ₘ⟮J.prod 𝓘(ℝ, ℂ), J.prod 𝓘(ℝ, ℂ)⟯ Q × ℂ :=
   (zeroSlice J Q).normalBundleDiffeomorphOfLevel (m := ∞) le_rfl (g := Prod.snd)
     (fun _ ↦ contMDiffAt_snd) (fun _ ↦ .of_forall fun _ ↦ by simp)
-    (fun _ ↦ isRegularPoint_snd _) (by simp [finrank_prod])
+    (fun _ ↦ isRegularPoint_snd _) finrank_prod.symm
 
 /-- The diffeomorphism sends a normal vector at `q` to `q` and its `ℂ`-component. -/
 @[simp]
@@ -299,12 +282,17 @@ theorem zeroSliceNormalBundleDiffeomorph_apply
           ENat.coe_top_ne_zero)) :
     letI := (zeroSlice J Q).normalSpaceFiberBundle ENat.coe_top_ne_zero
       (Complex.finrank_real_eq_finrank_prod_complex_sub (F := EQ))
-    zeroSliceNormalBundleDiffeomorph J Q p = (p.proj, zeroSliceNormalEquiv J Q p.proj p.snd) := by
+    zeroSliceNormalBundleDiffeomorph J Q p =
+      (p.proj, (zeroSlice J Q).normalSpaceEquivOfLevel p.proj ENat.coe_top_ne_zero
+        (eventually_snd_zeroSlice p.proj) (isRegularPoint_snd _) finrank_prod.symm p.snd) := by
   let := (zeroSlice J Q).normalSpaceFiberBundle ENat.coe_top_ne_zero
     (Complex.finrank_real_eq_finrank_prod_complex_sub (F := EQ))
+  -- Tau Ceti's lemma takes the level of `Prod.snd` at `(p.proj, 0)` instead of `0`.
   have h : zeroSliceNormalBundleDiffeomorph J Q p = _ :=
     SmoothEmbedding.normalBundleDiffeomorphOfLevel_apply ..
-  rw [h, ← zeroSliceNormalEquiv_eq_normalSpaceEquivOfLevel]
+  obtain ⟨v, hv⟩ := (zeroSlice J Q).isImmersion.normalClass_surjective p.proj _ p.snd
+  rw [h, ← hv, normalSpaceEquivOfLevel_zeroSlice_normalClass,
+    normalSpaceEquivOfLevel_zeroSlice_normalClass]
 
 /-- The inverse diffeomorphism sends `(q, z)` to the normal vector at `q` with `ℂ`-component
 `z`. -/
@@ -313,34 +301,37 @@ theorem zeroSliceNormalBundleDiffeomorph_symm_apply (x : Q × ℂ) :
     letI := (zeroSlice J Q).normalSpaceFiberBundle ENat.coe_top_ne_zero
       (Complex.finrank_real_eq_finrank_prod_complex_sub (F := EQ))
     (zeroSliceNormalBundleDiffeomorph J Q).symm x =
-      ⟨x.1, (zeroSliceNormalEquiv J Q x.1).symm x.2⟩ := by
+      ⟨x.1, ((zeroSlice J Q).normalSpaceEquivOfLevel x.1 ENat.coe_top_ne_zero
+        (eventually_snd_zeroSlice x.1) (isRegularPoint_snd _) finrank_prod.symm).symm x.2⟩ := by
   let := (zeroSlice J Q).normalSpaceFiberBundle ENat.coe_top_ne_zero
     (Complex.finrank_real_eq_finrank_prod_complex_sub (F := EQ))
-  have h : (zeroSliceNormalBundleDiffeomorph J Q).symm x = _ :=
-    SmoothEmbedding.normalBundleDiffeomorphOfLevel_symm_apply ..
-  rw [h, ← zeroSliceNormalEquiv_eq_normalSpaceEquivOfLevel]
+  apply (zeroSliceNormalBundleDiffeomorph J Q).injective
+  rw [Diffeomorph.coe_toEquiv, Diffeomorph.apply_symm_apply,
+    zeroSliceNormalBundleDiffeomorph_apply, ContinuousLinearEquiv.apply_symm_apply]
 
 /-- The identification of the normal bundle of the zero slice with `Q × ℂ` is smooth. -/
-theorem contMDiff_zeroSliceNormalEquiv :
+theorem contMDiff_normalSpaceEquivOfLevel_zeroSlice :
     letI := (zeroSlice J Q).normalSpaceFiberBundle ENat.coe_top_ne_zero
       (Complex.finrank_real_eq_finrank_prod_complex_sub (F := EQ))
     ContMDiff (J.prod 𝓘(ℝ, ℂ)) (J.prod 𝓘(ℝ, ℂ)) ∞
       (fun p : TotalSpace ℂ
           (fun q ↦ (zeroSlice J Q).isImmersion.NormalSpace q
               ENat.coe_top_ne_zero) ↦
-        (p.proj, zeroSliceNormalEquiv J Q p.proj p.snd)) := by
+        (p.proj, (zeroSlice J Q).normalSpaceEquivOfLevel p.proj ENat.coe_top_ne_zero
+          (eventually_snd_zeroSlice p.proj) (isRegularPoint_snd _) finrank_prod.symm p.snd)) := by
   let := (zeroSlice J Q).normalSpaceFiberBundle ENat.coe_top_ne_zero
     (Complex.finrank_real_eq_finrank_prod_complex_sub (F := EQ))
   exact (zeroSliceNormalBundleDiffeomorph J Q).contMDiff.congr
     fun p ↦ (zeroSliceNormalBundleDiffeomorph_apply p).symm
 
 /-- The inverse identification of `Q × ℂ` with the normal bundle of the zero slice is smooth. -/
-theorem contMDiff_zeroSliceNormalEquiv_symm :
+theorem contMDiff_normalSpaceEquivOfLevel_zeroSlice_symm :
     letI := (zeroSlice J Q).normalSpaceFiberBundle ENat.coe_top_ne_zero
       (Complex.finrank_real_eq_finrank_prod_complex_sub (F := EQ))
     ContMDiff (J.prod 𝓘(ℝ, ℂ)) (J.prod 𝓘(ℝ, ℂ)) ∞
-      (fun x : Q × ℂ ↦ (⟨x.1, (zeroSliceNormalEquiv J Q x.1).symm x.2⟩ : TotalSpace ℂ
-          (fun q ↦ (zeroSlice J Q).isImmersion.NormalSpace q
+      (fun x : Q × ℂ ↦ (⟨x.1, ((zeroSlice J Q).normalSpaceEquivOfLevel x.1 ENat.coe_top_ne_zero
+          (eventually_snd_zeroSlice x.1) (isRegularPoint_snd _) finrank_prod.symm).symm x.2⟩ :
+        TotalSpace ℂ (fun q ↦ (zeroSlice J Q).isImmersion.NormalSpace q
               ENat.coe_top_ne_zero))) := by
   let := (zeroSlice J Q).normalSpaceFiberBundle ENat.coe_top_ne_zero
     (Complex.finrank_real_eq_finrank_prod_complex_sub (F := EQ))
@@ -363,17 +354,24 @@ theorem mem_orthogonal_tangentRange_zeroSlice {τ : SmoothTwoForm J Q}
     (SmoothBundleForm.eval₂_zero_left _ _ _)).trans (add_zero 0)
 
 /-- The normal symplectic form of the zero slice of `(Q × ℂ, τ ⊕ ω₀)` is `ω₀`, read through the
-identification `zeroSliceNormalEquiv` of the normal spaces with `ℂ`. -/
+identification of the normal spaces with `ℂ` by the differential of `Prod.snd`
+(`TauCeti.SmoothEmbedding.normalSpaceEquivOfLevel`). -/
 theorem symplecticNormalForm_zeroSlice {τ : SmoothTwoForm J Q}
     {hτ : (τ.prod stdComplexSymplecticForm.constSmooth).IsNondegenerate}
     (h : hτ.HasSymplecticTangentImages J (zeroSlice J Q)) (q : Q)
     (v w : (zeroSlice J Q).isImmersion.NormalSpace q ENat.coe_top_ne_zero) :
     (zeroSlice J Q).symplecticNormalForm h q ENat.coe_top_ne_zero v w =
-      stdComplexSymplecticForm (zeroSliceNormalEquiv J Q q v) (zeroSliceNormalEquiv J Q q w) := by
-  obtain ⟨z, rfl⟩ := (zeroSliceNormalEquiv J Q q).symm.surjective v
-  obtain ⟨z', rfl⟩ := (zeroSliceNormalEquiv J Q q).symm.surjective w
+      stdComplexSymplecticForm
+        ((zeroSlice J Q).normalSpaceEquivOfLevel q ENat.coe_top_ne_zero
+          (eventually_snd_zeroSlice q) (isRegularPoint_snd _) finrank_prod.symm v)
+        ((zeroSlice J Q).normalSpaceEquivOfLevel q ENat.coe_top_ne_zero
+          (eventually_snd_zeroSlice q) (isRegularPoint_snd _) finrank_prod.symm w) := by
+  obtain ⟨z, rfl⟩ := ((zeroSlice J Q).normalSpaceEquivOfLevel q ENat.coe_top_ne_zero
+    (eventually_snd_zeroSlice q) (isRegularPoint_snd _) finrank_prod.symm).symm.surjective v
+  obtain ⟨z', rfl⟩ := ((zeroSlice J Q).normalSpaceEquivOfLevel q ENat.coe_top_ne_zero
+    (eventually_snd_zeroSlice q) (isRegularPoint_snd _) finrank_prod.symm).symm.surjective w
   rw [ContinuousLinearEquiv.apply_symm_apply, ContinuousLinearEquiv.apply_symm_apply,
-    zeroSliceNormalEquiv_symm_apply, zeroSliceNormalEquiv_symm_apply]
+    normalSpaceEquivOfLevel_zeroSlice_symm_apply, normalSpaceEquivOfLevel_zeroSlice_symm_apply]
   refine ((zeroSlice J Q).symplecticNormalForm_normalClass_normalClass h q _ ((0, z) : EQ × ℂ)
     (mem_orthogonal_tangentRange_zeroSlice hτ q (v := ((0, z') : EQ × ℂ)) rfl)).trans ?_
   -- The components of the vertical vectors `(0, z)` and `(0, z')` are `0` and `z`, `z'`.
@@ -621,9 +619,9 @@ variable (e) in
 `e q : ℂ ≃ N_q ι` be linear isomorphisms such that `(q, z) ↦ e q z` is a smooth map of `Q × ℂ` to
 the normal bundle of `ι`, and such that `λ q = ω_ι (e q 1) (e q i)` is positive, where `ω_ι` is
 the normal symplectic form of `ι`. The framing at `q` identifies the normal space of the zero
-slice with `ℂ` (`zeroSliceNormalEquiv`), multiplies by `λ q ^ (-1/2) = (√(λ q))⁻¹`, and then
-applies `e q`. It carries `ω₀` to `ω_ι`: since `ω₀ 1 i = 1` and alternating forms on `ℂ` are
-proportional, `ω_ι (e q u) (e q v) = λ q * ω₀ u v`. -/
+slice with `ℂ` (`TauCeti.SmoothEmbedding.normalSpaceEquivOfLevel` for `Prod.snd`), multiplies by
+`λ q ^ (-1/2) = (√(λ q))⁻¹`, and then applies `e q`. It carries `ω₀` to `ω_ι`: since
+`ω₀ 1 i = 1` and alternating forms on `ℂ` are proportional, `ω_ι (e q u) (e q v) = λ q * ω₀ u v`. -/
 def ofPos
     (he : letI := ι.normalSpaceFiberBundle ENat.coe_top_ne_zero hP
       ContMDiff (J.prod 𝓘(ℝ, ℂ)) (J.prod 𝓘(ℝ, ℂ)) ∞
@@ -633,7 +631,8 @@ def ofPos
     (hpos : ∀ q, 0 < ι.symplecticNormalForm hι q ENat.coe_top_ne_zero
       (e q 1) (e q Complex.I)) :
     SymplecticFraming hι hP where
-  toFun q := (zeroSliceNormalEquiv J Q q).trans
+  toFun q := ((zeroSlice J Q).normalSpaceEquivOfLevel q ENat.coe_top_ne_zero
+      (eventually_snd_zeroSlice q) (isRegularPoint_snd _) finrank_prod.symm).trans
     ((ContinuousLinearEquiv.smulLeft (Units.mk0 (√(ι.symplecticNormalForm hι q _ (e q 1)
       (e q Complex.I)))⁻¹ (inv_ne_zero (Real.sqrt_pos.2 (hpos q)).ne'))).trans (e q))
   contMDiff_toFun := by
@@ -651,7 +650,7 @@ def ofPos
       (hl.sqrt fun q ↦ (hpos q).ne').inv₀ fun q ↦ (Real.sqrt_pos.2 (hpos q)).ne'
     -- The framing is the identification with `Q × ℂ`, a rescaling of `Q × ℂ`, and `e`.
     refine (he.comp ((contMDiff_fst.prodMk ((ha.comp contMDiff_fst).smul contMDiff_snd)).comp
-      contMDiff_zeroSliceNormalEquiv)).congr fun p ↦ ?_
+      contMDiff_normalSpaceEquivOfLevel_zeroSlice)).congr fun p ↦ ?_
     simp only [Function.comp_apply, Pi.smul_apply', ContinuousLinearEquiv.trans_apply,
       ContinuousLinearEquiv.smulLeft_apply_apply, Units.smul_mk0]
   symplecticNormalForm_toFun q v w := by
@@ -681,7 +680,8 @@ theorem ofPos_apply
     (v : (zeroSlice J Q).isImmersion.NormalSpace q ENat.coe_top_ne_zero) :
     ofPos e he hpos q v = e q ((√(ι.symplecticNormalForm hι q
       ENat.coe_top_ne_zero (e q 1) (e q Complex.I)))⁻¹ •
-        zeroSliceNormalEquiv J Q q v) := by
+        (zeroSlice J Q).normalSpaceEquivOfLevel q ENat.coe_top_ne_zero
+          (eventually_snd_zeroSlice q) (isRegularPoint_snd _) finrank_prod.symm v) := by
   simp only [ofPos, ContinuousLinearEquiv.trans_apply, ContinuousLinearEquiv.smulLeft_apply_apply,
     Units.smul_mk0]
 
@@ -699,7 +699,8 @@ variable [I.Boundaryless] {EQ' HQ' : Type*} [NormedAddCommGroup EQ'] [NormedSpac
 diffeomorphism `χ : Q' ≃ Q`, the framing of the reparametrised embedding `ι ∘ χ`
 (`TauCeti.SmoothEmbedding.compDiffeomorphOfBoundaryless`) for the same form `σ`. At `q'` it
 identifies the normal space of the zero slice of `Q' × ℂ` with `ℂ` and then with the normal space
-of the zero slice of `Q × ℂ` at `χ q'` (`zeroSliceNormalEquiv`), applies `Φ (χ q')`, and
+of the zero slice of `Q × ℂ` at `χ q'` (`TauCeti.SmoothEmbedding.normalSpaceEquivOfLevel` for
+`Prod.snd`), applies `Φ (χ q')`, and
 identifies the normal space of `ι` at `χ q'` with that of `ι ∘ χ` at `q'`
 (`TauCeti.SmoothEmbedding.normalSpaceEquivCompDiffeomorphOfBoundaryless`). The hypothesis `hι'`
 follows from `hι` by
@@ -709,7 +710,10 @@ def compDiffeomorphOfBoundaryless (Φ : SymplecticFraming hι hP) (χ : Q' ≃�
     (hι' : hσ.HasSymplecticTangentImages J' (ι.compDiffeomorphOfBoundaryless χ (by simp)))
     (hP' : finrank ℝ ℂ = finrank ℝ E - finrank ℝ EQ') :
     SymplecticFraming hι' hP' where
-  toFun q := (zeroSliceNormalEquiv J' Q' q).trans ((zeroSliceNormalEquiv J Q (χ q)).symm.trans
+  toFun q := ((zeroSlice J' Q').normalSpaceEquivOfLevel q ENat.coe_top_ne_zero
+    (eventually_snd_zeroSlice q) (isRegularPoint_snd _) finrank_prod.symm).trans
+    (((zeroSlice J Q).normalSpaceEquivOfLevel (χ q) ENat.coe_top_ne_zero
+      (eventually_snd_zeroSlice (χ q)) (isRegularPoint_snd _) finrank_prod.symm).symm.trans
     ((Φ (χ q)).trans (ι.normalSpaceEquivCompDiffeomorphOfBoundaryless χ _ q).symm))
   contMDiff_toFun := by
     let := (zeroSlice J' Q').normalSpaceFiberBundle ENat.coe_top_ne_zero
@@ -721,14 +725,14 @@ def compDiffeomorphOfBoundaryless (Φ : SymplecticFraming hι hP) (χ : Q' ≃�
     -- identifications of the normal bundles of the zero slices with `Q' × ℂ` and `Q × ℂ`.
     refine (ι.contMDiff_normalSpaceEquivCompDiffeomorphOfBoundaryless_symm_iff χ _ (by simp) hP
       hP' le_rfl (u := TotalSpace.proj)).2 ?_
-    exact Φ.contMDiff_toFun.comp (contMDiff_zeroSliceNormalEquiv_symm.comp
+    exact Φ.contMDiff_toFun.comp (contMDiff_normalSpaceEquivOfLevel_zeroSlice_symm.comp
       (((χ.contMDiff.comp contMDiff_fst).prodMk contMDiff_snd).comp
-        contMDiff_zeroSliceNormalEquiv))
+        contMDiff_normalSpaceEquivOfLevel_zeroSlice))
   symplecticNormalForm_toFun q v w := by
     refine (ι.symplecticNormalForm_normalSpaceEquivCompDiffeomorphOfBoundaryless χ _ hι hι' q _
       _).symm.trans ?_
     simp only [ContinuousLinearEquiv.trans_apply, ContinuousLinearEquiv.apply_symm_apply]
-    -- On both zero slices the normal form is `ω₀`, read through `zeroSliceNormalEquiv`.
+    -- On both zero slices the normal form is `ω₀`, read through the differential of `Prod.snd`.
     refine ((Φ.symplecticNormalForm_toFun (χ q) _ _).trans ?_).trans
       (symplecticNormalForm_zeroSlice _ q v w).symm
     rw [symplecticNormalForm_zeroSlice, ContinuousLinearEquiv.apply_symm_apply,
@@ -743,7 +747,10 @@ theorem compDiffeomorphOfBoundaryless_apply (Φ : SymplecticFraming hι hP) (χ 
     (v : (zeroSlice J' Q').isImmersion.NormalSpace q ENat.coe_top_ne_zero) :
     Φ.compDiffeomorphOfBoundaryless χ hι' hP' q v =
       (ι.normalSpaceEquivCompDiffeomorphOfBoundaryless χ (by simp) q).symm
-        (Φ (χ q) ((zeroSliceNormalEquiv J Q (χ q)).symm (zeroSliceNormalEquiv J' Q' q v))) :=
+        (Φ (χ q) (((zeroSlice J Q).normalSpaceEquivOfLevel (χ q) ENat.coe_top_ne_zero
+          (eventually_snd_zeroSlice (χ q)) (isRegularPoint_snd _) finrank_prod.symm).symm
+          ((zeroSlice J' Q').normalSpaceEquivOfLevel q ENat.coe_top_ne_zero
+            (eventually_snd_zeroSlice q) (isRegularPoint_snd _) finrank_prod.symm v))) :=
   (rfl)
 
 end CompDiffeomorph
@@ -766,10 +773,10 @@ def smul (Φ : SymplecticFraming hι hP) {c : ℝ} (hc : 0 < c) :
       (Complex.finrank_real_eq_finrank_prod_complex_sub (F := EQ))
     let := ι.normalSpaceFiberBundle ENat.coe_top_ne_zero hP
     -- Rescale the `ℂ`-component of the normal bundle of the zero slice read in `Q × ℂ`.
-    refine (Φ.contMDiff_toFun.comp (contMDiff_zeroSliceNormalEquiv_symm.comp
+    refine (Φ.contMDiff_toFun.comp (contMDiff_normalSpaceEquivOfLevel_zeroSlice_symm.comp
       ((contMDiff_fst.prodMk ((contMDiff_const : ContMDiff (J.prod 𝓘(ℝ, ℂ)) 𝓘(ℝ) ∞
         fun _ : Q × ℂ ↦ (√c)⁻¹).smul contMDiff_snd)).comp
-        contMDiff_zeroSliceNormalEquiv))).congr fun p ↦ ?_
+        contMDiff_normalSpaceEquivOfLevel_zeroSlice))).congr fun p ↦ ?_
     simp only [Function.comp_apply, ContinuousLinearEquiv.trans_apply,
       ContinuousLinearEquiv.smulLeft_apply_apply, Units.smul_mk0, Pi.smul_apply', map_smul,
       ContinuousLinearEquiv.symm_apply_apply]
