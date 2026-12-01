@@ -24,6 +24,9 @@ import SymplecticGeometry.Geometry.Manifold.VectorBundle.ChernNumber.ChernWeil
 import SymplecticGeometry.Geometry.Symplectic.Manifold.LiouvilleMeasure
 import TauCeti.Geometry.Manifold.DifferentialForm.Integration.RiemannSphere
 import SymplecticGeometry.Topology.VectorBundle.OrthonormalFrame
+import SymplecticGeometry.Geometry.Manifold.Degree.Torus
+import SymplecticGeometry.Geometry.Manifold.FiberBundle.SphereBundle.Flat.Transverse
+import SymplecticGeometry.Geometry.Manifold.FiberBundle.SphereBundle.Flat.Form
 
 /-!
 # The coefficients of a degree-two class on the ruled surface, and the normalized Weinstein form
@@ -98,6 +101,25 @@ Over a point of the fibre of height `h ∈ [0, 1]` the base part of `τ` is
 compatibility; the Fubini–Study form is positive for the complex orientation
 (`OnePoint.isPositive_fubiniStudyForm`).
 
+For a base of positive genus every pair `|μ₋| < μ₊` occurs, by McDuff–Salamon's flat model. A
+smooth map `f : S → T²` of degree `±1`
+(`SymplecticGeometry.ClosedConnectedOrientedSurface.exists_contMDiff_torus_natAbs_degree_eq_one`)
+pulls back the flat sphere bundle over the torus to a bundle diffeomorphic over `S` to
+`ruledSurface S` (`SymplecticGeometry.exists_diffeomorph_flatSphereBundle_ruledSurface`), by some
+`Φ`. On the pull-back the forms `κ π^* ω_S + t Θ`, for its fibre form `Θ`, are compatible for
+`κ > 0` and either sign of `t`, for the complex orientation of the fibre or its opposite
+(`flatSphereBundle.pullback.isOrientedCompatible_smul_mpullback_add_smul_fiberForm` and its
+variant `_of_neg`). The fibre maps of `Φ` all preserve or all reverse the complex orientation
+(`flatSphereBundle.pullback.forall_isOrientationPreservingAt_or_forall_isOrientationReversingAt`),
+so for a fixed sign `s` the push-forwards `κ π^* ω_S + s t Θ'`, with `Θ' = (Φ⁻¹)^* Θ`, are
+compatible with `ruledSurfaceAtlas S` for all `κ, t > 0`
+(`TauCeti.MapFiber.Atlas.IsOrientedCompatible.mpullback_diffeomorph_symm`). Their coefficients
+are `(κ + s t a₁, κ + s t a₂)`, for the coefficients `(a₁, a₂)` of `[Θ']`. No integral over the
+flat model is needed to find `(a₁, a₂)`: since `Θ ∧ Θ = 0`, also `Θ' ∧ Θ' = 0`, so
+`a₂² - a₁² = 0`, and the bound `|μ₋| < μ₊` for one compatible form gives `s a₁ < s a₂`. Hence
+`a₁ = -a₂` and `s a₂ > 0`, and `κ = (μ₊ + μ₋) / 2`, `t = (μ₊ - μ₋) / (2 s a₂)` give the pair
+`(μ₋, μ₊)`.
+
 ## Main results
 
 * `SymplecticGeometry.ruledCoefficients_mk`: on the class of a closed two-form `φ`, the two
@@ -135,11 +157,18 @@ compatibility; the Fubini–Study form is positive for the complex orientation
   class of a compatible symplectic form satisfy `|μ₋| < μ₊`.
 * `SymplecticGeometry.exists_isOrientedCompatible_of_lt_of_pos`: conversely, every pair
   `0 < μ₋ < μ₊` is the pair of coefficients of a compatible symplectic form.
+* `SymplecticGeometry.exists_isOrientedCompatible_of_abs_lt`: for a base of positive genus, every
+  pair `|μ₋| < μ₊` is the pair of coefficients of a compatible symplectic form.
+* `SymplecticGeometry.ruledCoefficients_abs_lt_and_exists_isOrientedCompatible`: the three
+  statements together, for a class of degree two.
+* `SymplecticGeometry.exists_isOrientedCompatible_iff_ruledCoefficients_abs_lt`: for a base of
+  positive genus, a class of degree two is the class of a compatible symplectic form exactly when
+  `|μ₋| < μ₊`.
 
 ## References
 
 * [D. McDuff, D. Salamon, *Introduction to Symplectic Topology*, 3rd ed.][McDuffSalamon2017],
-  §6.2, Theorem 6.2.5 and Exercise 6.2.6, and §6.3 for Weinstein's construction.
+  §6.2, Theorem 6.2.5 and Exercises 6.2.6 and 6.2.9, and §6.3 for Weinstein's construction.
 -/
 
 public section
@@ -588,6 +617,159 @@ theorem exists_isOrientedCompatible_of_lt_of_pos {μm μp : ℝ} (hm : 0 < μm) 
   rw [Subtype.coe_eta, map_add, _root_.map_smul, map_add, _root_.map_smul,
     ruledCoefficients_ruledForm, ruledCoefficients_mk_mpullback_proj]
   simp [integralTopForm_smul, hη1]
+
+/-! ### Compatible symplectic forms for a base of positive genus -/
+
+open flatSphereBundle in
+/-- **Compatible symplectic forms with given coefficients, for a base of positive genus.** If
+`0 < TauCeti.surfaceGenus S`, then for real numbers with `|μm| < μp` some symplectic form `τ` on
+the ruled surface is compatible with the oriented atlas `ruledSurfaceAtlas S`, for the orientation
+`S.o` of the base and the complex orientation of the Riemann sphere, and the coefficients of its
+class are `ruledCoefficients S [τ] = (μm, μp)`. -/
+theorem exists_isOrientedCompatible_of_abs_lt (hg : 0 < surfaceGenus S) {μm μp : ℝ}
+    (h : |μm| < μp) :
+    ∃ (τ : SmoothTwoForm ((𝓡 2).prod 𝓘(ℝ, ℂ)) (ruledSurface S))
+      (hτ : (ruledSurfaceAtlas S).IsOrientedCompatible (isContMDiff_ruledSurfaceAtlas S) S.o
+        (complexCurveOrientation ℂ (OnePoint ℂ)) τ),
+      ruledCoefficients S (deRhamCohomology.mk _ 2
+        ⟨τ, hτ.isSymplectic.isClosed.mem_closedForms⟩) = (μm, μp) := by
+  obtain ⟨f₀, hf₀, hdeg⟩ :=
+    ClosedConnectedOrientedSurface.exists_contMDiff_torus_natAbs_degree_eq_one S hg
+  let f : C^∞⟮𝓡 2, S; 𝓡 2, ClosedConnectedOrientedSurface.torus⟯ := ⟨f₀, hf₀⟩
+  obtain ⟨Φ, hΦ⟩ := exists_diffeomorph_flatSphereBundle_ruledSurface f hdeg
+  obtain ⟨η, hη, hη1⟩ := exists_smoothForm_isPositive_integralTopForm_eq_one S.o
+  have hηc : η.IsClosed := SmoothForm.isClosed_of_finrank_le (by simp) _
+  have hproj := (flatSphereBundle.pullback.isContMDiff_unitVectorsAtlas f).contMDiff_proj
+  -- The push-forward `Θ'` of the fibre form `Θ` of the flat model, and `π^* η` on `ruledSurface S`.
+  let Θ' : closedForms ((𝓡 2).prod 𝓘(ℝ, ℂ)) (ruledSurface S) 2 :=
+    closedForms.mpullback Φ.symm Φ.symm.contMDiff 2
+      ⟨flatSphereBundle.pullback.fiberForm f,
+        (flatSphereBundle.pullback.isClosed_fiberForm f).mem_closedForms⟩
+  let πη : closedForms ((𝓡 2).prod 𝓘(ℝ, ℂ)) (ruledSurface S) 2 :=
+    closedForms.mpullback (ruledSurface.proj S) (isContMDiff_ruledSurfaceAtlas S).contMDiff_proj 2
+      ⟨η, hηc.mem_closedForms⟩
+  -- The push-forward of `κ π^* η + t Θ` is `κ π^* η + t Θ'`.
+  have hπ : SmoothForm.mpullback Φ.symm Φ.symm.contMDiff
+      (SmoothForm.mpullback _ hproj η) = πη.val := by
+    rw [closedForms.coe_mpullback, SmoothForm.mpullback_mpullback]
+    exact SmoothForm.mpullback_congr _ _
+      (funext fun y ↦ by simpa using (hΦ (Φ.symm y)).symm) η
+  have hpush (κ t : ℝ) : SmoothForm.mpullback Φ.symm Φ.symm.contMDiff
+      (κ • SmoothForm.mpullback _ hproj η + t • flatSphereBundle.pullback.fiberForm f) =
+        (κ • πη + t • Θ').val := by
+    rw [map_add, _root_.map_smul, _root_.map_smul, hπ]
+    simp only [Θ', Submodule.coe_add, Submodule.coe_smul, closedForms.coe_mpullback]
+  -- The fibre maps of `Φ` all preserve or all reverse the orientation; accordingly the pushed
+  -- forms `κ π^* η + s t Θ'` are compatible for `κ, t > 0`, for a sign `s`.
+  obtain ⟨s, hs⟩ : ∃ s : ℝ, ∀ κ t : ℝ, 0 < κ → 0 < t →
+      (ruledSurfaceAtlas S).IsOrientedCompatible (isContMDiff_ruledSurfaceAtlas S) S.o
+        (complexCurveOrientation ℂ (OnePoint ℂ)) (κ • πη + (s * t) • Θ').val := by
+    rcases pullback.forall_isOrientationPreservingAt_or_forall_isOrientationReversingAt
+      f Φ hΦ with hfib | hfib
+    · refine ⟨1, fun κ t hκ ht ↦ ?_⟩
+      rw [one_mul, ← hpush]
+      exact (flatSphereBundle.pullback.isOrientedCompatible_smul_mpullback_add_smul_fiberForm f hη
+        hκ ht).mpullback_diffeomorph_symm Φ hΦ hfib
+    · refine ⟨-1, fun κ t hκ ht ↦ ?_⟩
+      rw [← hpush]
+      exact (flatSphereBundle.pullback.isOrientedCompatible_smul_mpullback_add_smul_fiberForm_of_neg
+        f hη hκ (by linarith)).mpullback_diffeomorph_symm Φ hΦ fun b' c hc' v ↦
+          (Manifold.Orientation.isOrientationPreservingAt_neg_left _ _ _ _).2 (hfib b' c hc' v)
+  -- `Θ' ∧ Θ' = 0`, so its coefficients `(a₁, a₂)` satisfy `a₂ ^ 2 - a₁ ^ 2 = 0`.
+  have h1 := hs 1 1 one_pos one_pos
+  obtain ⟨p⟩ : Nonempty (ruledSurface S) := by
+    obtain ⟨b⟩ : Nonempty S := inferInstance
+    exact ⟨poleSection S OnePoint.infty OnePoint.circle_smul_infty b⟩
+  have hM := h1.finrank_eq p
+  have hsq := integralTopForm_wedge_self_eq_sq_sub_sq Θ' _
+    fun _ _ hp ↦ h1.isOrientationPreservingAt hM hp
+  have hΘΘ : SmoothForm.wedge Θ'.val Θ'.val = 0 := by
+    rw [closedForms.coe_mpullback, ← SmoothForm.mpullback_wedge]
+    refine (congrArg _ (Subtype.ext ?_)).trans (map_zero _)
+    rw [SmoothForm.coe_wedge]
+    exact flatSphereBundle.pullback.wedge_fiberForm_self f
+  rw [hΘΘ, ZeroMemClass.coe_zero, integralTopForm_zero] at hsq
+  -- The coefficients of `κ π^* η + t Θ'` are `(κ + t a₁, κ + t a₂)`.
+  set a := ruledCoefficients S (deRhamCohomology.mk _ 2 Θ') with ha_def
+  have hcoef (κ t : ℝ) : ruledCoefficients S (deRhamCohomology.mk _ 2 (κ • πη + t • Θ')) =
+      (κ + t * a.1, κ + t * a.2) := by
+    simp only [map_add, _root_.map_smul, ruledCoefficients_mk_mpullback_proj, πη, ← ha_def]
+    ext <;> simp only [Prod.fst_add, Prod.snd_add, Prod.smul_fst, Prod.smul_snd, smul_eq_mul,
+      hη1, mul_one]
+  -- Part 1 for `π^* η + s Θ'` gives `s a₁ < s a₂`, so `a₁ = -a₂` and `0 < s a₂`.
+  have hlt := ruledCoefficients_abs_lt_of_isOrientedCompatible h1
+  rw [Subtype.coe_eta, hcoef] at hlt
+  clear_value a
+  obtain ⟨a₁, a₂⟩ := a
+  simp only [mul_one] at hlt hsq hcoef
+  have hlt' := (le_abs_self _).trans_lt hlt
+  have ha : a₁ = -a₂ := by
+    have : (a₂ - a₁) * (a₂ + a₁) = 0 := by linear_combination -hsq
+    rcases mul_eq_zero.1 this with h0 | h0
+    · rw [show a₁ = a₂ by linarith only [h0]] at hlt'
+      exact absurd hlt' (lt_irrefl _)
+    · linarith only [h0]
+  rw [ha] at hlt'
+  have hb : 0 < s * a₂ := by linarith only [hlt']
+  -- Choose `κ = (μp + μm) / 2` and `s t = (μp - μm) / (2 a₂)`.
+  have hκ : 0 < (μp + μm) / 2 := by linarith only [h, neg_abs_le μm]
+  have ht : 0 < (μp - μm) / (2 * (s * a₂)) :=
+    div_pos (by linarith only [h, le_abs_self μm]) (by linarith only [hb])
+  refine ⟨_, hs _ _ hκ ht, ?_⟩
+  rw [Subtype.coe_eta, hcoef, ha]
+  have hs0 : s ≠ 0 := left_ne_zero_of_mul hb.ne'
+  have ha0 : a₂ ≠ 0 := right_ne_zero_of_mul hb.ne'
+  ext <;> field_simp <;> ring
+
+/-- **Symplectic classes on the ruled surface.** Let `a` be a de Rham class of degree two on the
+nontrivial `S²`-bundle `ruledSurface S` over a closed connected oriented surface `S`, with
+coefficients `(μ₋, μ₊) = ruledCoefficients S a`. Call `a` *represented* if it is the class of a
+symplectic form compatible with the oriented atlas `ruledSurfaceAtlas S`, for the orientation
+`S.o` of the base and the complex orientation of the Riemann sphere. Then:
+
+1. if `a` is represented, then `|μ₋| < μ₊`;
+2. if `0 < μ₋ < μ₊`, then `a` is represented;
+3. if `S` has positive genus and `|μ₋| < μ₊`, then `a` is represented.
+
+Milestone: *Symplectic classes on the nontrivial 2-sphere bundle over a surface*. -/
+theorem ruledCoefficients_abs_lt_and_exists_isOrientedCompatible
+    (a : deRhamCohomology ((𝓡 2).prod 𝓘(ℝ, ℂ)) (ruledSurface S) 2) :
+    ((∃ (τ : SmoothTwoForm ((𝓡 2).prod 𝓘(ℝ, ℂ)) (ruledSurface S))
+        (hτ : (ruledSurfaceAtlas S).IsOrientedCompatible (isContMDiff_ruledSurfaceAtlas S) S.o
+          (complexCurveOrientation ℂ (OnePoint ℂ)) τ),
+        deRhamCohomology.mk _ 2 ⟨τ, hτ.isSymplectic.isClosed.mem_closedForms⟩ = a) →
+      |(ruledCoefficients S a).1| < (ruledCoefficients S a).2) ∧
+    (0 < (ruledCoefficients S a).1 → (ruledCoefficients S a).1 < (ruledCoefficients S a).2 →
+      ∃ (τ : SmoothTwoForm ((𝓡 2).prod 𝓘(ℝ, ℂ)) (ruledSurface S))
+        (hτ : (ruledSurfaceAtlas S).IsOrientedCompatible (isContMDiff_ruledSurfaceAtlas S) S.o
+          (complexCurveOrientation ℂ (OnePoint ℂ)) τ),
+        deRhamCohomology.mk _ 2 ⟨τ, hτ.isSymplectic.isClosed.mem_closedForms⟩ = a) ∧
+    (0 < surfaceGenus S → |(ruledCoefficients S a).1| < (ruledCoefficients S a).2 →
+      ∃ (τ : SmoothTwoForm ((𝓡 2).prod 𝓘(ℝ, ℂ)) (ruledSurface S))
+        (hτ : (ruledSurfaceAtlas S).IsOrientedCompatible (isContMDiff_ruledSurfaceAtlas S) S.o
+          (complexCurveOrientation ℂ (OnePoint ℂ)) τ),
+        deRhamCohomology.mk _ 2 ⟨τ, hτ.isSymplectic.isClosed.mem_closedForms⟩ = a) := by
+  refine ⟨fun ⟨τ, hτ, hτa⟩ ↦ hτa ▸ ruledCoefficients_abs_lt_of_isOrientedCompatible hτ,
+    fun hm h ↦ ?_, fun hg h ↦ ?_⟩
+  · obtain ⟨τ, hτ, hτa⟩ := exists_isOrientedCompatible_of_lt_of_pos hm h
+    exact ⟨τ, hτ, ruledCoefficients_injective hτa⟩
+  · obtain ⟨τ, hτ, hτa⟩ := exists_isOrientedCompatible_of_abs_lt hg h
+    exact ⟨τ, hτ, ruledCoefficients_injective hτa⟩
+
+/-- **Symplectic classes on the ruled surface, for `S` of positive genus.** If
+`0 < TauCeti.surfaceGenus S`, a de Rham class `a` of degree two on `ruledSurface S` is the class of
+a symplectic form compatible with the oriented atlas `ruledSurfaceAtlas S`, for the orientation
+`S.o` of the base and the complex orientation of the Riemann sphere, exactly when its coefficients
+`(μ₋, μ₊) = ruledCoefficients S a` satisfy `|μ₋| < μ₊`. -/
+theorem exists_isOrientedCompatible_iff_ruledCoefficients_abs_lt (hg : 0 < surfaceGenus S)
+    (a : deRhamCohomology ((𝓡 2).prod 𝓘(ℝ, ℂ)) (ruledSurface S) 2) :
+    (∃ (τ : SmoothTwoForm ((𝓡 2).prod 𝓘(ℝ, ℂ)) (ruledSurface S))
+        (hτ : (ruledSurfaceAtlas S).IsOrientedCompatible (isContMDiff_ruledSurfaceAtlas S) S.o
+          (complexCurveOrientation ℂ (OnePoint ℂ)) τ),
+        deRhamCohomology.mk _ 2 ⟨τ, hτ.isSymplectic.isClosed.mem_closedForms⟩ = a) ↔
+      |(ruledCoefficients S a).1| < (ruledCoefficients S a).2 :=
+  ⟨(ruledCoefficients_abs_lt_and_exists_isOrientedCompatible a).1,
+    (ruledCoefficients_abs_lt_and_exists_isOrientedCompatible a).2.2 hg⟩
 
 end RuledForm
 
