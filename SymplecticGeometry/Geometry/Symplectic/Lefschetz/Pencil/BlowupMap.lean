@@ -9,6 +9,7 @@ public import SymplecticGeometry.Geometry.Manifold.Complex.Blowup.AlmostComplex
 public import SymplecticGeometry.Geometry.Symplectic.Blowup.Normalized.Basic
 public import SymplecticGeometry.Topology.Sets.Opens.Basic
 public import TauCeti.Geometry.Manifold.RegularValue
+import SymplecticGeometry.Geometry.Manifold.Complex.Blowup.Section
 import SymplecticGeometry.Geometry.Manifold.Complex.Integrable
 import SymplecticGeometry.Geometry.Manifold.RegularValue.CriticalSet
 import TauCeti.Geometry.Manifold.Projectivization.Map
@@ -120,8 +121,8 @@ theorem bijOn_blowdown_blowdownPreimage [DecidableEq M] (B : Finset M) :
   · obtain ⟨h₁, h₂⟩ := mem_blowdownPreimage.1 hx
     exact Finset.mem_erase.2 ⟨h₂, h₁⟩
   · obtain ⟨h₁, h₂⟩ := Finset.mem_erase.1 hy
-    refine ⟨inl (gluingHomeomorph c) ⟨y, (mem_puncturedOpens c).2 h₁⟩, ?_, by rw [blowdown_inl]⟩
-    exact mem_blowdownPreimage.2 (by rw [blowdown_inl]; exact ⟨h₂, h₁⟩)
+    refine ⟨ofPunctured c y, ?_, blowdown_ofPunctured c y⟩
+    exact mem_blowdownPreimage.2 (by rw [blowdown_ofPunctured]; exact ⟨h₂, h₁⟩)
 
 /-- The set `blowdownPreimage c B` has as many points as `B \ {p₀}`. -/
 theorem card_blowdownPreimage [DecidableEq M] (B : Finset M) :
