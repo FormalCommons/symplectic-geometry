@@ -433,18 +433,7 @@ private theorem isPositive_mpullback_of_apply_mfderiv_symm_eq
     have he := (A.trivAt b).apply_symm_apply hu
     have h := hfibAt ((A.trivAt b).map_target hu) (by rw [he])
     rwa [he] at h
-  -- Hence the fibre pull-back is nondegenerate with symplectic orientation `oF`.
-  have hn : SmoothTwoForm.IsNondegenerate (SmoothForm.mpullback
-      ((A.trivAt b).fiberInclusionMap hb')
-      ((A.trivAt b).contMDiff_fiberInclusionMap (hA.contMDiffOn_trivAt_symm b) hb') τ) :=
-    SmoothTwoForm.isNondegenerate_def.2 fun u ↦ by
-      obtain ⟨σ, -, hσ⟩ := hfib u
-      exact hσ ▸ σ.nondegenerate
-  refine (hn.orientation_eq_iff_isPositive hF).1 (TauCeti.Manifold.Orientation.ext fun u ↦ ?_)
-  obtain ⟨σ, hσo, hσ⟩ := hfib u
-  rw [TauCeti.SmoothTwoForm.IsNondegenerate.orientationAt_orientation, ← hσo,
-    TauCeti.SymplecticForm.toBilinForm_injective
-      ((TauCeti.SmoothTwoForm.IsNondegenerate.toBilinForm_symplecticFormAt hn u).trans hσ)]
+  exact SmoothTwoForm.isPositive_of_forall_exists_symplecticForm hF hfib
 
 /-- **Compatibility from charts that read the form as a sheared product.** Let the base and the
 model fibre be surfaces oriented by `oB` and `oF`, and let `τ` be a closed two-form on `M`.
