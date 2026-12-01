@@ -42,7 +42,7 @@ boundary degree of `c / |c|`
 (`TauCeti.VectorBundleOrientation.evalFundamentalClass_complexEulerClass_eq_boundaryDegree`). The
 frame is `τ x = (c ↦ c • σ x)⁻¹`, continuous by `Continuous.smul_totalSpace_trivial`, which
 carries the orientation of `L` to that of `ℂ` since it is complex-linear
-(`TauCeti.VectorBundleOrientation.map_toSpanSingletonEquiv`).
+(`TauCeti.VectorBundleOrientation.map_lineCoord_symm`).
 
 For the trivial line bundle, whose Euler class vanishes (`TauCeti.complexEulerClass_trivial`), with
 the section `1` over `Σ₁`, this says that a circle map on `C` that extends continuously over `Σ₂`
@@ -301,10 +301,10 @@ theorem evalFundamentalClass_complexEulerClass_eq_boundaryDegree (hG : finrank �
     Pullback.continuous_iff.2 ⟨continuous_id, hσ⟩
   -- The frame `c ↦ c • σ x` of `L` over `{g ≤ 0}`, and its inverse `τ`.
   let Φ : ∀ x : g ⁻¹' Iic 0, ℂ ≃L[ℝ] L x := fun x ↦
-    (VectorBundle.toSpanSingletonEquiv G hG1 (σ x) (hσ0 x)).restrictScalars' ℝ
+    (TauCeti.VectorBundle.lineCoord hG1 (hσ0 x)).symm.restrictScalars' ℝ
   have hΦ : ∀ x c, Φ x c = c • σ x := fun x c ↦
     (congrFun (ContinuousLinearEquiv.coe_restrictScalars' ℝ _) c).trans
-      (VectorBundle.toSpanSingletonEquiv_apply G hG1 _ _ c)
+      (TauCeti.VectorBundle.lineCoord_symm_apply hG1 _ c)
   have hΦc : Continuous fun v : TotalSpace ℂ (Bundle.Trivial (g ⁻¹' Iic 0) ℂ) ↦
       TotalSpace.mk' G (E := (⇑i₁) *ᵖ L) v.proj (Φ v.proj v.snd) := by
     simp only [hΦ]
@@ -316,7 +316,7 @@ theorem evalFundamentalClass_complexEulerClass_eq_boundaryDegree (hG : finrank �
   have ho : ∀ x, Orientation.map (Fin 2) (Φ x).toLinearEquiv Complex.orientation =
       VectorBundleOrientation.reindex (finCongr (by rw [hG]))
         (VectorBundleOrientation.complex G L) x := fun x ↦
-    map_toSpanSingletonEquiv hG1 (σ x) (hσ0 x)
+    map_lineCoord_symm hG1 (hσ0 x)
   rw [complexEulerClass_def]
   refine evalFundamentalClass_eulerClass_eq_boundaryDegree _
     (SymplecticGeometry.finrank_real_eq_two_of_finrank_complex_eq_one hG1) oM hn hg h0
