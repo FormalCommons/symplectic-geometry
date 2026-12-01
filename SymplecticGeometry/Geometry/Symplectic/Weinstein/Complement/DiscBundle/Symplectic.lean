@@ -8,6 +8,7 @@ module
 public import SymplecticGeometry.Geometry.Symplectic.Weinstein.Complement.DiscBundle.Embedding
 public import SymplecticGeometry.Geometry.Symplectic.Weinstein.Complement.Liouville.Pullback
 import SymplecticGeometry.Geometry.Manifold.ContMDiff.Opens
+import SymplecticGeometry.Geometry.Symplectic.Weinstein.Complement.Liouville.TruncatedCompletion
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Pullback.Smooth
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.Prod
 import SymplecticGeometry.Geometry.Manifold.RegularValue.SublevelInterior
@@ -98,6 +99,12 @@ the forward orbit of `z` by uniqueness (Tau Ceti's `IsMIntegralCurveOn.eqOn_of_i
 and stays below `T`; if `z = ψ_u (0, e φ)` with `u < T`, then at the time `T - u` that orbit is at
 the height `T`.
 
+Under the hypotheses of `exists_isStrongFilling_interior_diffeomorph_nonzeroOpens`, the
+region outside a thin tube that `exists_isStrongFilling_tubeExterior` gives satisfies all the
+hypotheses above, so the truncated completion of that theorem comes with the diffeomorphism
+`discBundleEmbeddingDiffeomorph` onto its range `V`, for the same function `h`
+(`PowerBundle.exists_isStrongFilling_and_discBundleOpens_diffeomorph_nonzeroOpens`).
+
 ## Main results
 
 * `SymplecticGeometry.PowerBundle.mfderiv_truncationInteriorDiffeomorph_completionField`: the
@@ -115,6 +122,9 @@ the height `T`.
 * `SymplecticGeometry.PowerBundle.notMem_image_discBundleEmbedding_iff`: a point off the zero set
   of `s` lies outside the range of the disc bundle embedding exactly when an integral curve of the
   corrected Liouville field on `[0, ∞)` starts there.
+* `PowerBundle.exists_isStrongFilling_and_discBundleOpens_diffeomorph_nonzeroOpens`:
+  the conclusion of `exists_isStrongFilling_interior_diffeomorph_nonzeroOpens` together with the
+  diffeomorphism `Θ` of the disc bundle onto `V`, with the properties above, for the same `h`.
 
 ## References
 
@@ -1131,6 +1141,139 @@ theorem notMem_image_discBundleEmbedding_iff [CompactSpace W]
     rw [hzu, hW.isLiouvilleCompletion_completion.flowOf_flowOf
       hW.interior_completionField_completionForm, sub_add_cancel] at hh'
     exact hend (e φ) le_rfl hh'
+
+end PowerBundle
+
+/-! The theorem below quantifies over fillings in the universe of `M`, and needs `B` and `M`
+compact, so it gets variables of its own. -/
+
+namespace PowerBundle
+
+universe u
+
+variable {EB HB B : Type*} [NormedAddCommGroup EB] [NormedSpace ℝ EB] [TopologicalSpace HB]
+  {IB : ModelWithCorners ℝ EB HB} [TopologicalSpace B] [ChartedSpace HB B] [IsManifold IB ∞ B]
+  [FiniteDimensional ℝ EB] [IB.Boundaryless] [CompactSpace B] {k : ℤ}
+  {E H : Type*} {M : Type u} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
+  [TopologicalSpace H]
+  {I : ModelWithCorners ℝ E H} [TopologicalSpace M] [ChartedSpace H M] [IsManifold I ∞ M]
+  [I.Boundaryless] [T2Space M] [CompactSpace M]
+  {P : M → Type*} [TopologicalSpace (TotalSpace Circle P)] [∀ x, TopologicalSpace (P x)]
+  [FiberBundle Circle P] [∀ x, MulAction Circleᵐᵒᵖ (P x)] [PrincipalBundle Circle P]
+  [ContMDiffFiberBundle ∞ Circle P I (𝓡 1)]
+  {α : SmoothForm (I.prod (𝓡 1)) (ManifoldTotalSpace Circle P) ℝ 1}
+  {s : Π x, PowerBundle P k x} {σ : SmoothTwoForm I M}
+  (f : C^∞⟮IB, B; I, M⟯)
+  {Ψ : PartialDiffeomorph (IB.prod 𝓘(ℝ, PowerModel k)) I
+      (discBundleOpens ((f : B → M) *ᵖ P) k) M ∞}
+
+/-- **The truncated completion and the disc bundle embedding.** Under the hypotheses of
+`exists_isStrongFilling_interior_diffeomorph_nonzeroOpens`, its conclusion holds, and there are
+an open set `V` of `M` and a diffeomorphism `Θ` from the disc bundle of area `1/k` onto `V` such
+that
+* `Θ` sends each point of the zero section to its image under `Ψ`;
+* `Θ` is a symplectic map from the restriction of the model form `modelForm k τ _` to the disc
+  bundle to the restriction of `σ` to `V`;
+* at `(φ, r)` with `0 < r` and `π k r² < 1`, the point `Θ (discBundlePolar (φ, r))` lies off the
+  zero set of `s`, and `Θ ∘ discBundlePolar` pulls the corrected primitive
+  `λ' = zeroSetPrimitive α k hα hs - dh` back to the model primitive `spherePrimitive` there;
+* a point `x` off the zero set of `s` lies outside `V` exactly when some integral curve of the
+  corrected Liouville field `correctedLiouvilleField`, defined on `[0, ∞)`, starts at `x`. -/
+theorem exists_isStrongFilling_and_discBundleOpens_diffeomorph_nonzeroOpens {n : ℕ}
+    (hn : Module.finrank ℝ E = n + 1)
+    (hk : 0 < k) (hα : IsCircleConnectionForm α) (hασ : hα.curvature = -(2 * π) • σ)
+    {τ : SmoothForm IB B ℝ 2}
+    (hcurv : (k : ℝ) • (hα.mpullback_pullbackLift f).curvature = -(2 * π * k) • τ)
+    (hτ : SmoothTwoForm.IsNondegenerate τ)
+    (hΨ : SmoothTwoForm.IsSymplecticMapOn
+        (SmoothForm.mpullback (Subtype.val : discBundleOpens ((f : B → M) *ᵖ P) k → _)
+          contMDiff_subtypeVal
+          (modelForm k τ (isConnectionForm_mapCoeff_iff.2 (hα.mpullback_pullbackLift f)))) σ Ψ
+        Ψ.source)
+    (hs : ContMDiff I (I.prod 𝓘(ℝ, PowerModel k)) ∞
+      fun x ↦ TotalSpace.mk' (PowerModel k) x (s x))
+    (h0 : ∀ b, s (Ψ (discBundleZeroSection IB ((f : B → M) *ᵖ P) k b)) = 0)
+    (hzero : ∀ x, s x = 0 → ∃ b, Ψ (discBundleZeroSection IB ((f : B → M) *ᵖ P) k b) = x)
+    (hσ : SmoothTwoForm.IsNondegenerate
+      (SmoothForm.mpullback (Subtype.val : nonzeroOpens hs → M) contMDiff_subtypeVal σ))
+    {h : M → ℝ} (hh : ContMDiffOn I 𝓘(ℝ) ∞ h (nonzeroOpens hs)) {r₁ : ℝ} (hr₁ : 0 < r₁)
+    (hbandr : {p : ManifoldTotalSpace Circle
+            (Fiber ℂ (PowerModel k) (PowerBundle ((f : B → M) *ᵖ P) k) ℂ) × ℝ | |p.2| < r₁} ⊆
+          polarQuotientOpens Ψ hs h0)
+    (hprim : ∀ (p : polarQuotientOpens Ψ hs h0) (hp : 0 < p.val.2), p.val.2 < r₁ →
+          ∀ v : TangentSpace ((IB.prod (𝓡 1)).prod 𝓘(ℝ)) p,
+            (zeroSetPrimitive α k hα hs).val
+                ⟨tubePolarMap Ψ hs h0 p, tubePolarMap_mem_nonzeroOpens hs h0 hp.ne'⟩
+                ![mfderiv ((IB.prod (𝓡 1)).prod 𝓘(ℝ)) I (tubePolarMap Ψ hs h0) p v] -
+              (show ℝ from mfderiv I 𝓘(ℝ) h (tubePolarMap Ψ hs h0 p)
+                (mfderiv ((IB.prod (𝓡 1)).prod 𝓘(ℝ)) I (tubePolarMap Ψ hs h0) p v)) =
+            (spherePrimitive k (hα.mpullback_pullbackLift f)).val p ![v]) :
+    (∃ (W : Type u) (_ : TopologicalSpace W) (_ : ChartedSpace (EuclideanHalfSpace (n + 1)) W)
+      (_ : IsManifold (𝓡∂ (n + 1)) ∞ W) (_ : CompactSpace W)
+      (σW : SmoothTwoForm (𝓡∂ (n + 1)) W) (Y : Π x, TangentSpace (𝓡∂ (n + 1)) x) (q : C(W, M))
+      (e : (𝓡∂ (n + 1)).boundary W ≃ₘ⟮𝓡 n, IB.prod (𝓡 1)⟯
+        ManifoldTotalSpace Circle (Fiber ℂ (PowerModel k) (PowerBundle ((f : B → M) *ᵖ P) k) ℂ))
+      (Ψ' : (𝓡∂ (n + 1)).interior W ≃ₘ⟮𝓡 (n + 1), I⟯ nonzeroOpens hs),
+      IsStrongFilling σW univ Y ∧
+      (∀ x : (𝓡∂ (n + 1)).interior W, q x = Ψ' x) ∧
+      SmoothTwoForm.IsSymplecticMap
+        (SmoothForm.mpullback Subtype.val
+          ((𝓡∂ (n + 1)).isLocalDiffeomorph_subtypeVal_interior (n := ∞)).contMDiff σW)
+        (SmoothForm.mpullback (Subtype.val : nonzeroOpens hs → M) contMDiff_subtypeVal σ) Ψ' ∧
+      mpullback (𝓡 (n + 1)) I Ψ'
+          (zeroSetPrimitive α k hα hs - mextDerivₗ I 0 (SmoothForm.ofFunction
+            ⟨h ∘ Subtype.val, hh.comp_contMDiff contMDiff_subtypeVal fun x ↦ x.property⟩)).val =
+        mpullback (𝓡 (n + 1)) (𝓡∂ (n + 1)) Subtype.val (RoughForm.interior Y σW.val) ∧
+      ∀ x : (𝓡∂ (n + 1)).boundary W, q x = Ψ (discBundlePolar ((f : B → M) *ᵖ P) k (e x, 0))) ∧
+    ∃ (V : TopologicalSpace.Opens M)
+      (Θ : discBundleOpens ((f : B → M) *ᵖ P) k ≃ₘ⟮IB.prod 𝓘(ℝ, PowerModel k), I⟯ V),
+      (∀ b, (Θ (discBundleZeroSection IB ((f : B → M) *ᵖ P) k b) : M) =
+        Ψ (discBundleZeroSection IB ((f : B → M) *ᵖ P) k b)) ∧
+      SmoothTwoForm.IsSymplecticMap
+        (SmoothForm.mpullback (Subtype.val : discBundleOpens ((f : B → M) *ᵖ P) k → _)
+          contMDiff_subtypeVal
+          (modelForm k τ (isConnectionForm_mapCoeff_iff.2 (hα.mpullback_pullbackLift f))))
+        (SmoothForm.mpullback Subtype.val contMDiff_subtypeVal σ) Θ ∧
+      (∀ φ r, 0 < r → π * k * r ^ 2 < 1 →
+        ∃ hx : (Θ (discBundlePolar ((f : B → M) *ᵖ P) k (φ, r)) : M) ∈ nonzeroOpens hs,
+          ∀ v : TangentSpace ((IB.prod (𝓡 1)).prod 𝓘(ℝ)) (φ, r),
+            (zeroSetPrimitive α k hα hs - mextDerivₗ I 0 (SmoothForm.ofFunction
+                ⟨h ∘ Subtype.val, hh.comp_contMDiff contMDiff_subtypeVal fun x ↦ x.property⟩)).val
+                ⟨_, hx⟩
+                ![mfderiv ((IB.prod (𝓡 1)).prod 𝓘(ℝ)) I
+                  (fun p ↦ (Θ (discBundlePolar ((f : B → M) *ᵖ P) k p) : M)) (φ, r) v] =
+              (spherePrimitive k (hα.mpullback_pullbackLift f)).val (φ, r) ![v]) ∧
+      ∀ x : nonzeroOpens hs, (x : M) ∉ V ↔
+        ∃ γ : ℝ → nonzeroOpens hs, γ 0 = x ∧
+          IsMIntegralCurveOn γ (correctedLiouvilleField k α hα hs hσ hh) (Ici 0) := by
+  refine ⟨exists_isStrongFilling_interior_diffeomorph_nonzeroOpens f hn hk hα hασ hcurv hτ hΨ hs
+    h0 hzero hσ hh hr₁ hbandr hprim, ?_⟩
+  obtain ⟨W, _, _, _, _, _, _, σW, Y, hW, ι, ε, hε, hkε, hsrc, e, he, hι, hpq, hεr, hcollar,
+    hιinj, hband, hcover, hιs, hισ, hιY⟩ := exists_isStrongFilling_tubeExterior f hn hk hα hασ
+    hcurv hτ hΨ hs h0 hzero hσ hh hr₁ hbandr hprim
+  have hιW := isLocalDiffeomorphAt_of_mpullback_nonzeroOpens hW hι hιs hισ hn
+  set Θ := discBundleEmbeddingDiffeomorph f hW ι e hk hε hkε hsrc he hs h0 hι hpq hιW hεr hcollar
+    hιinj hband
+  have hΘ (y) : (Θ y : M) = discBundleEmbedding f hW ι e hk hε hkε hsrc he y :=
+    coe_discBundleEmbeddingDiffeomorph_apply f hW ι e hk hε hkε hsrc he hs h0 hι hpq hιW hεr
+      hcollar hιinj hband y
+  refine ⟨_, Θ, fun b ↦ ?_,
+    isSymplecticMap_discBundleEmbeddingDiffeomorph f hk hα hασ hcurv hτ hΨ hs h0 hσ hh hbandr
+      hprim hW ι hε hkε hsrc e he hι hpq hn hεr hcollar hιs hισ hιY hιinj hband,
+    fun φ r hr hkr ↦ ?_,
+    notMem_image_discBundleEmbedding_iff f hk hα hασ hcurv hτ hΨ hs h0 hσ hh hbandr hprim hW ι hε
+      hkε hsrc e he hι hpq hn hεr hcollar hιinj hband hcover hιs hισ hιY⟩
+  · rw [hΘ, discBundleEmbedding_discBundleZeroSection]
+  · have hx := discBundleEmbedding_discBundlePolar_mem_nonzeroOpens f hW ι e hk hε hkε hsrc he hs
+      h0 hι hpq φ hr hkr
+    refine ⟨hΘ _ ▸ hx, fun v ↦ ?_⟩
+    have hpt : (⟨_, hΘ _ ▸ hx⟩ : nonzeroOpens hs) = ⟨_, hx⟩ := Subtype.ext (hΘ _)
+    rw [hpt, show (fun p ↦ (Θ (discBundlePolar ((f : B → M) *ᵖ P) k p) : M)) =
+      fun p ↦ discBundleEmbedding f hW ι e hk hε hkε hsrc he
+        (discBundlePolar ((f : B → M) *ᵖ P) k p) from funext fun p ↦ hΘ _]
+    exact correctedPrimitive_apply_mfderiv_discBundleEmbedding_discBundlePolar f hk hα hασ hcurv
+      hτ hΨ hs h0 hσ hh hbandr hprim hW ι hε hkε hsrc e he hι hpq hn hεr hcollar hιs hισ hιY φ hr
+      hkr v
 
 end PowerBundle
 
