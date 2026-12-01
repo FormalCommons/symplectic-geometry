@@ -68,9 +68,10 @@ variable {M : Type} [TopologicalSpace M] [ChartedSpace (Fin 2 → ℂ) M]
 
 /-- **Charts of the blowup pencil at its base points.** Let `π` be a Lefschetz pencil on the
 Hausdorff manifold `M` with base locus `B`, and let `c` be a blowup chart at `p₀` that is
-pseudoholomorphic from `J` to the standard structure of `ℂ²`. At each point `b` of `Blowup.blowdownPreimage c B`, the restriction
-of the pencil map `Blowup.pencilMap c π g` to the complement of `Blowup.blowdownPreimage c B` has
-a pencil chart at `b`, for the almost complex blowup of `J`. -/
+pseudoholomorphic from `J` to the standard structure of `ℂ²`. At each point `b` of
+`Blowup.blowdownPreimage c B`, the restriction of the pencil map `Blowup.pencilMap c π g` to the
+complement of `Blowup.blowdownPreimage c B` has a pencil chart at `b`, for the almost complex
+blowup of `J`. -/
 theorem exists_chart_blowup (h : IsLefschetzPencil σ J B π)
     (hJ : IsPseudoholomorphicOn J (ofComplexManifold (Fin 2 → ℂ) (Fin 2 → ℂ)) c c.source)
     (g : GL (Fin 2) ℂ) {b : Blowup c} (hb : b ∈ Blowup.blowdownPreimage c B) :
