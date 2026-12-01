@@ -46,6 +46,9 @@ skeleton, and shares its name with `Weinstein/Complement/Skeleton.lean` only in 
 * `SymplecticGeometry.IsStrongFilling.range_flowOf_completionField_completionEnd_zero`: the range
   of the flow-out of `ι` is the complement of the points whose forward trajectory stays in the
   image of `W`.
+* `SymplecticGeometry.IsStrongFilling.injective_flowOf_completionField_completionEnd_zero` and
+  `SymplecticGeometry.IsStrongFilling.isLocalDiffeomorph_flowOf_completionField_completionEnd_zero`:
+  the flow-out of `ι` is injective and a local diffeomorphism.
 
 ## References
 
@@ -113,6 +116,33 @@ theorem range_flowOf_completionField_completionEnd_zero [CompactSpace W]
       {z | ∀ t, 0 ≤ t → flowOf h.completionField t z ∈ range h.toCompletion}ᶜ :=
   h.isLiouvilleCompletion_completion.range_flowOf_comp h.interior_completionField_completionForm
     h.range_completionEnd_zero
+
+/-- **The flow-out of the boundary is injective.** For a strong filling `(W, σ, Y)` with `Y`
+Liouville on all of `W` and `W` compact, the map `(u, x) ↦ ψ_u (0, x)` from `ℝ × ∂W` to the
+completion, where `ψ` is the flow of its Liouville field, is injective. -/
+theorem injective_flowOf_completionField_completionEnd_zero [CompactSpace W]
+    (h : IsStrongFilling σ univ Y) :
+    Injective (fun p : ℝ × (𝓡∂ (n + 1)).boundary W ↦
+        flowOf h.completionField p.1 (h.completionEnd (0, p.2))) :=
+  h.isLiouvilleCompletion_completion.injective_flowOf_comp
+    h.interior_completionField_completionForm h.isCompleteVectorField_completionField
+    (h.injective_completionEnd_mk (neg_lt_zero.2 h.collarWidth_pos))
+    fun x ↦ h.range_completionEnd_zero ▸ mem_range_self x
+
+/-- **The flow-out of the boundary is a local diffeomorphism.** For a strong filling `(W, σ, Y)`
+with `Y` Liouville on all of `W` and `W` compact, the map `(u, x) ↦ ψ_u (0, x)` from `ℝ × ∂W` to
+the completion, where `ψ` is the flow of its Liouville field, is a smooth local
+diffeomorphism. -/
+theorem isLocalDiffeomorph_flowOf_completionField_completionEnd_zero [CompactSpace W]
+    (h : IsStrongFilling σ univ Y) :
+    IsLocalDiffeomorph (𝓘(ℝ).prod (𝓡 n)) (𝓡 (n + 1)) ∞
+      (fun p : ℝ × (𝓡∂ (n + 1)).boundary W ↦
+        flowOf h.completionField p.1 (h.completionEnd (0, p.2))) :=
+  h.isLiouvilleCompletion_completion.isLocalDiffeomorph_flowOf_comp
+    h.interior_completionField_completionForm h.isCompleteVectorField_completionField
+    (h.contMDiff_completionEnd_mk (neg_lt_zero.2 h.collarWidth_pos))
+    (h.injective_mfderiv_completionEnd_mk (neg_lt_zero.2 h.collarWidth_pos))
+    (fun x ↦ h.range_completionEnd_zero ▸ mem_range_self x) (by simp)
 
 end IsStrongFilling
 
