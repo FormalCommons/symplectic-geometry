@@ -69,6 +69,13 @@ variable {B : Type*} [TopologicalSpace B]
   (G : Type*) [NormedAddCommGroup G] [NormedSpace ℂ G] [FiniteDimensional ℂ G]
   [Fact (finrank ℝ F = 2 * finrank ℂ G)]
 
+/-- The complex orientation of `V` for a given dimension `k` is that for `finrank ℝ F`,
+reindexed along `Fin (finrank ℝ F) ≃ Fin k`. -/
+theorem orientation_eq_reindex {k : ℕ} (hk : finrank ℝ F = k) :
+    J.orientation hk = VectorBundleOrientation.reindex (finCongr hk) (J.orientation rfl) := by
+  subst hk
+  rw [finCongr_refl, VectorBundleOrientation.reindex_refl, Equiv.refl_apply]
+
 /-- **The canonical orientation of `J.Fiber` is the complex orientation of `J`.** For a
 continuous complex structure `J` on `V`, with `finrank ℝ F = k`, the identification
 `J.fiberEquiv b : J.Fiber b ≃ V b` carries the canonical orientation of the complex vector space

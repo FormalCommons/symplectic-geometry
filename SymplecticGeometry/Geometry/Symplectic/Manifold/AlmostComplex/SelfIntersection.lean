@@ -10,17 +10,22 @@ public import SymplecticGeometry.Geometry.Manifold.Complex.HomologicalOrientatio
 public import SymplecticGeometry.Geometry.Manifold.ModelTransport.Remodel
 public import SymplecticGeometry.Geometry.Manifold.Orientation.Diffeomorph
 public import SymplecticGeometry.Geometry.Manifold.SmoothEmbedding.Diffeomorph
+public import SymplecticGeometry.Geometry.Manifold.SmoothEmbedding.NormalSpace.DualClass.Basic
 public import SymplecticGeometry.Geometry.Manifold.SmoothEmbedding.NormalSpace.CompDiffeomorphOfBoundaryless
 public import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.NormalOrientation
 public import SymplecticGeometry.Topology.VectorBundle.Complex.FirstChernClass
+public import TauCeti.Algebra.Category.ModuleCat.Monoidal.Unit
+public import TauCeti.AlgebraicTopology.Cohomology.IntegralCup
 public import TauCeti.AlgebraicTopology.Singular.LocalHomology.Orientation.Smooth
 public import TauCeti.Geometry.Symplectic.Manifold.JHolomorphic
 public import TauCeti.Geometry.Manifold.Immersion.NormalSpace.Basic
 import SymplecticGeometry.AlgebraicTopology.Cohomology.FundamentalClass
 import SymplecticGeometry.AlgebraicTopology.Cohomology.MapComp
+import SymplecticGeometry.Geometry.Manifold.Orientation.DualClass
 import SymplecticGeometry.Geometry.Manifold.Orientation.FundamentalClass
 import SymplecticGeometry.Geometry.Manifold.SmoothEmbedding.NormalSpace.ThomPairMap
 import SymplecticGeometry.Topology.VectorBundle.Complex.Structure
+import SymplecticGeometry.Topology.VectorBundle.Orientation.Complex.Structure
 
 /-!
 # The self-intersection number of a `J`-invariant surface
@@ -73,6 +78,15 @@ orientation of `M`.
 * `TauCeti.SmoothEmbedding.selfIntersectionNumber_remodel_complexCurveOrientation`: for a complex
   curve with its complex orientation, this is
   `SymplecticGeometry.complexManifoldEvalFundamentalClass` of that Euler class.
+* `TauCeti.SmoothEmbedding.selfIntersectionNumber_eq_evalFundamentalClass_singularCup_dualClass`:
+  for a compact four-manifold `X` oriented by `J` along `f(M)`, and `M` oriented by the structure
+  that `J` induces on it, the number is `⟨d ⌣ d, [X]⟩` for the dual class `d ∈ H²(X)` of `f` and
+  the normal orientation that these orientations induce. The proof rewrites `⟨d ⌣ d, [X]⟩` as
+  `⟨d, f_* [M]⟩` (`TauCeti.SmoothEmbedding.evalFundamentalClass_singularCup_dualClass`), uses
+  that `d` restricts along `f` to the Euler class of the normal bundle
+  (`TauCeti.SmoothEmbedding.dualClass_restrict_eq_eulerClass`), and identifies the normal
+  orientation with the complex one
+  (`TauCeti.SmoothEmbedding.normalOrientation_eq_orientation_normalComplexStructure`).
 
 ## References
 
@@ -80,6 +94,11 @@ orientation of `M`.
   Example 4.4.5 and §7.1.
 * J. W. Milnor, J. D. Stasheff, *Characteristic Classes*, Annals of Mathematics Studies 76,
   Princeton (1974), §9 (naturality of the Euler class) and §14.
+* [R. Bott, L. W. Tu, *Differential Forms in Algebraic Topology*][BottTu1982], §6 (the
+  Poincaré dual of a closed oriented submanifold restricts to the Euler class of its normal
+  bundle).
+* A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
+  Section 3.3 (cap products and Poincaré duality).
 -/
 
 public section
@@ -370,6 +389,86 @@ theorem selfIntersectionNumber_remodel_complexCurveOrientation
 end Complex
 
 end Remodel
+
+section DualClass
+
+open CategoryTheory MonoidalCategory
+
+attribute [local instance] Complex.fact_finrank_real_eq_two_mul_finrank
+  MonoidalPreadditive.monoidalLinearInt
+
+variable {E : Type} {H : Type*} {X : Type} [NormedAddCommGroup E] [NormedSpace ℝ E]
+  [FiniteDimensional ℝ E] [TopologicalSpace H] {I : ModelWithCorners ℝ E H} [I.Boundaryless]
+  [TopologicalSpace X] [ChartedSpace H X] [IsManifold I ∞ X] [T2Space X]
+  [SecondCountableTopology X] [CompactSpace X] [ChartedSpace E X]
+  {M : Type} [TopologicalSpace M] [ChartedSpace (EuclideanSpace ℝ (Fin 2)) M]
+  [IsManifold (𝓡 2) ∞ M] [T2Space M] [CompactSpace M] {hn : (∞ : ℕ∞ω) ≠ 0}
+
+/-- **The self-intersection number is the square of the dual class.** Let `X` be a compact
+four-manifold with an almost complex structure `J`, and `f` an embedding of a compact surface `M`
+whose tangent planes `J` preserves. Orient `X` along `f(M)` by `J` (`hoX`) and `M` by the
+structure `J.restrict f hJ` that `J` induces on it (`hoM`), and let
+`d = dualClass f hn hdim hf (normalOrientation f hn hdim oX oM) ∈ H²(X; ℤ)` be the dual class of
+`f` for the normal orientation that `oX` and `oM` induce, reindexed to degree `2`. Then the
+self-intersection number of `f` is the evaluation `⟨d ⌣ d, [X]⟩` of the integral cup square of
+`d` on the fundamental class of `X` for `oX`. There is no sign. -/
+theorem selfIntersectionNumber_eq_evalFundamentalClass_singularCup_dualClass
+    (f : SmoothEmbedding (𝓡 2) I ∞ M X) (hE : finrank ℝ E = 4)
+    (J : SmoothAlmostComplexStructure I X)
+    (hJ : ∀ x, Set.MapsTo (J (f x)) (f.isImmersion.tangentRange x hn)
+        (f.isImmersion.tangentRange x hn))
+    {oX : Manifold.Orientation I X (Fin (2 + finrank ℝ ℂ))}
+    {oM : Manifold.Orientation (𝓡 2) M (Fin 2)}
+    (hoX : ∀ c, oX.orientationAt (f c) = (J.almostComplexStructureAt (f c)).orientation
+      (by simpa using oX.finrank_tangentSpace_eq (f c)))
+    (hoM : ∀ c, oM.orientationAt c = Orientation.reindex ℝ _
+      (finCongr (n := finrank ℝ (TangentSpace (𝓡 2) c)) finrank_euclideanSpace_fin)
+      (((J.restrict f hJ).almostComplexStructureAt c).orientation rfl)) :
+    letI := f.normalSpaceFiberBundle hn
+      (Complex.finrank_real_eq_finrank_sub_of_finrank_eq_four_of_finrank_eq_two hE
+        finrank_euclideanSpace_fin)
+    letI := f.normalSpaceVectorBundle hn
+      (Complex.finrank_real_eq_finrank_sub_of_finrank_eq_four_of_finrank_eq_two hE
+        finrank_euclideanSpace_fin)
+    f.selfIntersectionNumber hE J hJ oM =
+      (((oX.reindex (finCongr (by rw [Complex.finrank_real_complex]))).toHomologicalOrientation
+          hE).evalFundamentalClass hE (ModuleCat.of ℤ (ULift ℤ)) (ContinuousMap.id X)
+        ((TopCat.of X).singularCup ℤ TauCeti.integralCoeffComul
+          (ModuleCat.uliftTensorSelfIso ℤ).hom 2 2 4 rfl
+          (f.dualClass hn
+            (Complex.finrank_real_eq_finrank_sub_of_finrank_eq_four_of_finrank_eq_two hE
+              finrank_euclideanSpace_fin)
+            (isCompact_range f.isEmbedding.continuous).isClosed
+            (VectorBundleOrientation.reindex (finCongr Complex.finrank_real_complex)
+              (normalOrientation f hn
+                (Complex.finrank_real_eq_finrank_sub_of_finrank_eq_four_of_finrank_eq_two hE
+                  finrank_euclideanSpace_fin) oX oM))
+            Complex.finrank_real_complex)
+          (f.dualClass hn
+            (Complex.finrank_real_eq_finrank_sub_of_finrank_eq_four_of_finrank_eq_two hE
+              finrank_euclideanSpace_fin)
+            (isCompact_range f.isEmbedding.continuous).isClosed
+            (VectorBundleOrientation.reindex (finCongr Complex.finrank_real_complex)
+              (normalOrientation f hn
+                (Complex.finrank_real_eq_finrank_sub_of_finrank_eq_four_of_finrank_eq_two hE
+                  finrank_euclideanSpace_fin) oX oM))
+            Complex.finrank_real_complex))).down := by
+  have hdim := Complex.finrank_real_eq_finrank_sub_of_finrank_eq_four_of_finrank_eq_two hE
+    (finrank_euclideanSpace_fin (𝕜 := ℝ) (n := 2))
+  have hf := (isCompact_range f.isEmbedding.continuous).isClosed
+  let := f.normalSpaceFiberBundle hn hdim
+  let := f.normalSpaceVectorBundle hn hdim
+  have hν := normalOrientation_eq_orientation_normalComplexStructure finrank_euclideanSpace_fin
+    hdim f J hJ hoX hoM
+  rw [evalFundamentalClass_singularCup_dualClass f hn hdim hf finrank_euclideanSpace_fin hE oX oM
+      Complex.finrank_real_complex rfl,
+    ← HomologicalOrientation.evalFundamentalClass_id_singularCohomologyMap,
+    dualClass_restrict_eq_eulerClass (m := 1), selfIntersectionNumber_def,
+    Bundle.ContinuousComplexStructure.complexEulerClass_eq_eulerClass _ _
+      Complex.finrank_real_complex,
+    hν, ← Bundle.ContinuousComplexStructure.orientation_eq_reindex]
+
+end DualClass
 
 end TauCeti.SmoothEmbedding
 
