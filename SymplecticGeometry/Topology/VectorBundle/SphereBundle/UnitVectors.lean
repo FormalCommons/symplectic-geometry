@@ -21,7 +21,8 @@ vectors `SymplecticGeometry.Bundle.UnitVectors F V`, the subtype
 trivialization `e` of `V`, followed by normalization, gives Tau Ceti's trivialization
 `e.sphereBundle hnorm` of the set `TauCeti.sphereBundle F V`, with fibre the unit sphere of `F`.
 `Bundle.Trivialization.unitVectors` reads it on `UnitVectors F V`, along the homeomorphism
-`SymplecticGeometry.Bundle.UnitVectors.homeomorphSphereBundle`. The subtype and the set are not
+`SymplecticGeometry.Bundle.UnitVectors.homeomorphSphereBundle`, by Tau Ceti's
+`Bundle.Trivialization.compHomeomorphOfEq`. The subtype and the set are not
 definitionally equal in other modules, since Tau Ceti does not expose
 `TauCeti.gaugeSphereBundle`.
 
@@ -245,17 +246,12 @@ given by a linear trivialization `e` of `V`, with fibre the unit sphere of `F`: 
 `Bundle.Trivialization.sphereBundle`, which reads a unit vector in `e` and normalizes it. -/
 noncomputable def unitVectors :
     Trivialization (sphere (0 : F) 1) (UnitVectors.proj (F := F) (V := V)) :=
-  let t := (e.sphereBundle hnorm).compHomeomorph UnitVectors.homeomorphSphereBundle
-  { toOpenPartialHomeomorph := t.toOpenPartialHomeomorph
-    baseSet := t.baseSet
-    open_baseSet := t.open_baseSet
-    source_eq := by rw [t.source_eq]; ext p; simp [t]
-    target_eq := t.target_eq
-    proj_toFun p hp := by rw [t.proj_toFun p hp]; simp }
+  (e.sphereBundle hnorm).compHomeomorphOfEq UnitVectors.homeomorphSphereBundle fun p ↦ by
+    rw [sphereBundleProj_apply, UnitVectors.coe_homeomorphSphereBundle, UnitVectors.proj_val]
 
 @[simp]
 theorem unitVectors_baseSet : (e.unitVectors hnorm).baseSet = e.baseSet :=
-  e.sphereBundle_baseSet hnorm
+  (compHomeomorphOfEq_baseSet _ _ _).trans (e.sphereBundle_baseSet hnorm)
 
 @[simp]
 theorem unitVectors_source :
@@ -270,14 +266,14 @@ theorem unitVectors_target : (e.unitVectors hnorm).target = e.baseSet ×ˢ univ 
 /-- The trivialization `e.unitVectors hnorm` is Tau Ceti's `e.sphereBundle hnorm`. -/
 theorem unitVectors_apply (p : UnitVectors F V) :
     e.unitVectors hnorm p = e.sphereBundle hnorm (UnitVectors.homeomorphSphereBundle p) :=
-  (rfl)
+  compHomeomorphOfEq_apply _ _ _ p
 
 /-- The inverse of `e.unitVectors hnorm` is that of Tau Ceti's `e.sphereBundle hnorm`. -/
 theorem unitVectors_symm_apply (q : B × sphere (0 : F) 1) :
     (e.unitVectors hnorm).toOpenPartialHomeomorph.symm q =
       UnitVectors.homeomorphSphereBundle.symm
         ((e.sphereBundle hnorm).toOpenPartialHomeomorph.symm q) :=
-  (rfl)
+  compHomeomorphOfEq_toOpenPartialHomeomorph_symm_apply _ _ _ q
 
 /-- Over its base set, the trivialization `e.unitVectors hnorm` reads a unit vector `p` in `e`
 and normalizes it. -/

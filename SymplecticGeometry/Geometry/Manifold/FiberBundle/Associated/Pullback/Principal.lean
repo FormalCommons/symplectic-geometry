@@ -16,7 +16,6 @@ public import TauCeti.Geometry.Manifold.Submersion.Split
 public import TauCeti.Topology.VectorBundle.Associated.Basic
 public import SymplecticGeometry.Geometry.Manifold.FiberBundle.Basic
 import SymplecticGeometry.Geometry.Lie.FundamentalVectorField
-import SymplecticGeometry.Topology.FiberBundle.Basic
 import TauCeti.Geometry.Manifold.ContMDiffMap.Basic
 
 /-!
