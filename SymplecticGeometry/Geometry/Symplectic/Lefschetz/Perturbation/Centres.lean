@@ -54,7 +54,7 @@ variable {E H M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimen
   [TopologicalSpace H] {I : ModelWithCorners ℝ E H} [I.Boundaryless] [TopologicalSpace M]
   [CompactSpace M] [T2Space M] [PreconnectedSpace M] [ChartedSpace H M] [IsManifold I ∞ M]
   {P : M → Type*} [TopologicalSpace (TotalSpace Circle P)]
-  [∀ x, TopologicalSpace (P x)] [FiberBundle Circle P] [∀ x, Nonempty (P x)]
+  [∀ x, TopologicalSpace (P x)] [FiberBundle Circle P]
   [∀ x, MulAction Circleᵐᵒᵖ (P x)] [PrincipalBundle Circle P]
   [ContMDiffFiberBundle ∞ Circle P I (𝓡 1)]
   {σ : SmoothTwoForm I M} {J : SmoothAlmostComplexStructure I M}

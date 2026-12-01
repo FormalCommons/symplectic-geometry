@@ -210,7 +210,7 @@ variable {E H M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimen
   [TopologicalSpace H] {I : ModelWithCorners ℝ E H} [I.Boundaryless] [TopologicalSpace M]
   [CompactSpace M] [T2Space M] [ChartedSpace H M] [IsManifold I ∞ M] {ι : Type*} [Fintype ι]
   [DecidableEq ι] {P : M → Type*} [TopologicalSpace (TotalSpace Circle P)]
-  [∀ x, TopologicalSpace (P x)] [FiberBundle Circle P] [∀ x, Nonempty (P x)]
+  [∀ x, TopologicalSpace (P x)] [FiberBundle Circle P]
   [∀ x, MulAction Circleᵐᵒᵖ (P x)] [PrincipalBundle Circle P]
   [ContMDiffFiberBundle ∞ Circle P I (𝓡 1)]
   {σ : SmoothTwoForm I M} {J : SmoothAlmostComplexStructure I M}
@@ -218,7 +218,6 @@ variable {E H M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimen
   (D : RescaledUnitaryCharts P σ J α ι k₀ ρ₀) [RiemannianBundle (fun x : M ↦ TangentSpace I x)]
   [IsContinuousRiemannianBundle E (fun x : M ↦ TangentSpace I x)]
 
-omit [∀ x, Nonempty (P x)] in
 /-- **`∂` dominates `∂̄` on the boundary of a correction ball, far from the critical set.** Let
 `M` be closed and Hausdorff, with the metric `g(v, w) = σ(v, J w)` of a compatible pair, `α` a
 connection form and `ρ₀ > 0`. Let the pair `s` of asymptotically holomorphic sequences be
