@@ -9,6 +9,7 @@ public import TauCeti.Geometry.Manifold.Morse.CriticalPoints
 public import TauCeti.Geometry.Manifold.RegularValue
 import SymplecticGeometry.Geometry.Manifold.Diffeomorph.RestrictScalars
 import TauCeti.Geometry.Manifold.MFDeriv.RestrictScalars
+import TauCeti.Geometry.Manifold.LocalDiffeomorph.OpenSubset
 import TauCeti.Geometry.Manifold.Morse.ScalarComposition
 import TauCeti.Geometry.Manifold.RegularValue.Open
 
@@ -33,6 +34,8 @@ Tau Ceti's own `criticalPoints` is the corresponding notion for real-valued func
   (`TauCeti.IsRegularPoint.congr_of_eventuallyEq`).
 * `IsLocalDiffeomorph.criticalSet_comp`: precomposing a map with a local diffeomorphism pulls
   its critical set back, by Tau Ceti's `IsLocalDiffeomorphAt.isRegularPoint_comp_iff`.
+* `SymplecticGeometry.image_val_criticalSet_comp_val`: the critical points of the restriction of
+  a map to an open subset are those of the map that lie in the subset.
 * `SymplecticGeometry.isClosed_criticalSet`: the critical set of a `C¹` map into a
   finite-dimensional manifold is closed, by Tau Ceti's `TauCeti.isOpen_setOf_isRegularPoint`.
 * `Diffeomorph.comp_isRegularPoint_iff`, `Diffeomorph.comp_isRegularValue_iff` and
@@ -125,6 +128,19 @@ theorem _root_.IsLocalDiffeomorph.criticalSet_comp {n : WithTop ℕ∞}
     criticalSet I'' I' (f ∘ φ) = φ ⁻¹' criticalSet I I' f := by
   ext x
   simp [mem_criticalSet_iff, (hφ x).isRegularPoint_comp_iff hn]
+
+/-- The critical points of the restriction of `f` to an open subset `U` are, as points of `M`,
+the critical points of `f` that lie in `U`. -/
+theorem image_val_criticalSet_comp_val (U : TopologicalSpace.Opens M) (f : M → N) :
+    Subtype.val '' criticalSet I I' (fun x : U ↦ f x) = criticalSet I I' f ∩ U := by
+  have h := (isLocalDiffeomorph_subtype_val (I := I) (U := U) (n := 1)).criticalSet_comp
+    one_ne_zero (I' := I') f
+  rw [Function.comp_def] at h
+  rw [h]
+  ext x
+  refine ⟨?_, fun ⟨hx, hxU⟩ ↦ ⟨⟨x, hxU⟩, hx, rfl⟩⟩
+  rintro ⟨y, hy, rfl⟩
+  exact ⟨hy, y.property⟩
 
 /-- Postcomposing a map with a `C^n` diffeomorphism (`n ≠ 0`) preserves regular points. -/
 theorem _root_.Diffeomorph.comp_isRegularPoint_iff {n : WithTop ℕ∞}
