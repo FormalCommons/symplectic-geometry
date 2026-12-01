@@ -4354,11 +4354,12 @@ containing `ι '' closedBall 0 1`:
     of the speed, `0 ≤ ρ'` and the margin `γ ^ 2 / 13` at every point,
     and, where `ρ ≤ γ`, the interval of the speed, the bounds `2 / γ` on
     `ρ'` and `4 / γ ^ 2 * R` on `ρ * ρ'`, and the second derivatives
-    `|ρ_uu| ≤ B * a₀ ^ 2 * ρ`, `|ρ_uR| ≤ B * a₀` and `ρ * |ρ''| ≤ B`,
-    with `a₀ = α * γ ^ 4 * ℓ ^ 2 / 70` and `B = C / (γ ^ 8 * ℓ ^ 4)`: the
+    `|ρ_uu| ≤ B * h ^ 2 * ρ`, `|ρ_uR| ≤ B * h` and `ρ * |ρ''| ≤ B`,
+    with `h` the speed at the point, at least
+    `a₀ = α * γ ^ 4 * ℓ ^ 2 / 70`, and `B = C / (γ ^ 8 * ℓ ^ 4)`: the
     bounds `C' * α ^ 2 * ρ`, `C' * α / γ` and `C' / γ ^ 2` of the
-    computation below give these for `C = 4900 * C'`. `C` is the one
-    constant not written out: it is a universal multiple
+    computation below give these for `C = 4900 * C'`, as `h ≥ a₀`.
+    `C` is the one constant not written out: it is a universal multiple
     of the `C` of `exists_axisFamily_margin` and of the constant of
     `exists_forall_iteratedDeriv_two_smoothedAbs_le`, through which
     `abs_iteratedDeriv_two_smoothedMax_sub_le` bounds the second
@@ -4915,7 +4916,7 @@ containing `ι '' closedBall 0 1`:
     ```
     /-- The leaves `r = ρ u R`, `u ∈ Icc u₁ u₂`, over `R ≥ 0`, with the margin `ε`,
     and, up to the radius `r₁`, relative speeds in `Icc a₀ a₁`, slopes at most `G`
-    and second derivatives bounded by `B` in the scale of `a₀`. -/
+    and second derivatives bounded by `B` in the scale of the speed at the point. -/
     structure IsMarginLeafFamily (ρ : ℝ → ℝ → ℝ) (u₁ u₂ r₁ ε a₀ a₁ G B : ℝ) : Prop where
       contDiffOn : ContDiffOn ℝ ∞ (Function.uncurry ρ) (Icc u₁ u₂ ×ˢ Ioi 0)
       pos : ∀ u ∈ Icc u₁ u₂, ∀ R, 0 ≤ R → 0 < ρ u R
@@ -4929,24 +4930,63 @@ containing `ι '' closedBall 0 1`:
       mul_deriv_le : ∀ u ∈ Icc u₁ u₂, ∀ R, 0 ≤ R → ρ u R ≤ r₁ →
         ρ u R * deriv (ρ u) R ≤ G ^ 2 * R
       abs_deriv_deriv_label_le : ∀ u ∈ Icc u₁ u₂, ∀ R, 0 ≤ R → ρ u R ≤ r₁ →
-        |deriv (fun u' ↦ deriv (fun u'' ↦ ρ u'' R) u') u| ≤ B * a₀ ^ 2 * ρ u R
+        |deriv (fun u' ↦ deriv (fun u'' ↦ ρ u'' R) u') u| ≤
+          B * (-deriv (fun u' ↦ ρ u' R) u / ρ u R) ^ 2 * ρ u R
       abs_deriv_label_deriv_le : ∀ u ∈ Icc u₁ u₂, ∀ R, 0 ≤ R → ρ u R ≤ r₁ →
-        |deriv (fun u' ↦ deriv (ρ u') R) u| ≤ B * a₀
+        |deriv (fun u' ↦ deriv (ρ u') R) u| ≤ B * (-deriv (fun u' ↦ ρ u' R) u / ρ u R)
       mul_abs_iteratedDeriv_two_le : ∀ u ∈ Icc u₁ u₂, ∀ R, 0 ≤ R → ρ u R ≤ r₁ →
         ρ u R * |iteratedDeriv 2 (ρ u) R| ≤ B
     ```
 
     The second derivatives are bounded in the form that
     `add_mul_abs_fderiv_fderiv_le_of_overR` takes, with its `a` the
-    speed, at least `a₀`. Its API: `IsMarginLeafFamily.mono`, which
-    shrinks `Icc u₁ u₂` and `r₁`, lowers `ε`, raises `a₁` and `G`, and
-    passes from `a₀`, `B` to `a₀' ≤ a₀`, `B'` under `B ≤ B'`,
-    `B * a₀ ≤ B' * a₀'` and `B * a₀ ^ 2 ≤ B' * a₀' ^ 2`, since the
-    bounds in the scale of `a₀` get stronger as `a₀` drops (for
-    example `B' = B * (a₀ / a₀') ^ 2`), so that the joins of
-    #12588 can restrict a family to part of its labels; and the level
-    lemma. `r₁` is `γ` for the families of this item, the part of the
-    leaves in `H γ`, and `√t₁` where the chain hands its leaves to `G`.
+    speed `h = -(∂ρ/∂u) / ρ` at `(u, R)` itself:
+    `|∂²ρ/∂u²| ≤ B * h ^ 2 * ρ` and `|∂²ρ/∂u∂R| ≤ B * h`.
+    - *Why the scale of the speed at the point.* With
+      `∂ρ/∂u = -h * ρ`, `∂²ρ/∂u² = (h ^ 2 - ∂h/∂u) * ρ`. On a standard
+      leaf `ρ = √(R ^ 2 - u) / 8`: `h = 1 / (128 * ρ ^ 2)`,
+      `∂²ρ/∂u² = -h ^ 2 * ρ` and `∂²ρ/∂u∂R = h * ρ'`. So leaves that
+      are standard, or have second derivatives of that order at their
+      speed, meet the two bounds in `u` with `B` of order `max 1 G`,
+      whatever the spread of their speeds. In the scale of the least
+      speed `a₀` the same leaves need `B ≥ (h / a₀) ^ 2` wherever
+      `∂h/∂u` does not cancel `h ^ 2`. By *The density condition on
+      `M`*, the leaves of `M` with exits in `Icc (3 / 5) 1` reach, at
+      the radius `r*`, speeds of at least a fixed multiple of
+      `1 / r* = exp (1 / (25 * γ ^ 2)) / γ`, while near their exits, at
+      `r = γ` on the levels of `Ψst`, their speed is `1 / (4 * γ ^ 2)`.
+      So `a₀ ≤ 1 / (4 * γ ^ 2)`, and `B` in the scale of `a₀` would
+      exceed a fixed multiple of `γ ^ 2 * exp (2 / (25 * γ ^ 2))`, more
+      than every power of `1 / γ`, and item 3 of *The route past the
+      points of slope one (#12632)* would fail for `M`. The level lemma
+      uses the bound at each point with `a` the speed there, so the
+      scale at the point loses nothing. And the new clauses follow
+      from the old ones, as `h ≥ a₀` wherever they are asked: `N` and
+      `S` below meet them with the constants they had.
+    - *API.* `IsMarginLeafFamily.mono` shrinks `Icc u₁ u₂` and `r₁`,
+      lowers `ε` and `a₀`, and raises `a₁`, `G` and `B`, with each new
+      bound an explicit argument, so that a family restricted to part
+      of its labels, as a join of the chain may be, keeps the
+      predicate:
+
+      ```
+      theorem IsMarginLeafFamily.mono {ρ : ℝ → ℝ → ℝ} {u₁ u₂ r₁ ε a₀ a₁ G B : ℝ}
+          (hF : IsMarginLeafFamily ρ u₁ u₂ r₁ ε a₀ a₁ G B)
+          (u₁' u₂' r₁' ε' a₀' a₁' G' B' : ℝ)
+          (hu₁ : u₁ ≤ u₁') (hu₂ : u₂' ≤ u₂) (hr₁ : r₁' ≤ r₁) (hε : ε' ≤ ε)
+          (ha₀ : a₀' ≤ a₀) (ha₁ : a₁ ≤ a₁') (hG : G ≤ G') (hB : B ≤ B') :
+          IsMarginLeafFamily ρ u₁' u₂' r₁' ε' a₀' a₁' G' B'
+      ```
+
+      Each bound that `B` enters is `B` times a factor that is
+      nonnegative (`h > 0` by `pos` and `deriv_label_neg`), so no
+      scaling of `a₀` and `B` remains, and `mono` asks neither `1 ≤ G`
+      nor `1 ≤ B`; only the level lemma does, as `hG : 1 ≤ G` and
+      `hB : 1 ≤ B`. The eight reals stay positional: each statement of
+      a family names them once, and the conjuncts of the level lemma
+      are written in them. The level lemma below completes the API.
+      `r₁` is `γ` for the families of this item, the part of the leaves
+      in `H γ`, and `√t₁` where the chain hands its leaves to `G`.
   - *The level lemma.* In the same file, the use of the predicate, which
     replaces `exists_sqrtBendFamily_shapeLevel`:
 
@@ -4995,9 +5035,10 @@ containing `ι '' closedBall 0 1`:
       (`sqrt_mul_abs_div_add_sqrt_eq_mul_one_add_abs_deriv`) and
       `0 ≤ ρ' ≤ G` give the second;
     - the second derivatives of `H`: `fderiv_fderiv_apply_eq_of_overR`
-      and `add_mul_abs_fderiv_fderiv_le_of_overR`, with the bounds of
-      `hF` and `a ≥ a₀`; on the axis only the `(u, u)` identity is used,
-      as in the item of #12413.
+      and `add_mul_abs_fderiv_fderiv_le_of_overR`, with `a = h` the
+      speed at `(u, R)`, positive by `hF.pos` and `hF.deriv_label_neg`,
+      and the bounds of `hF` at that point; on the axis only the
+      `(u, u)` identity is used, as in the item of #12413.
     The second interval is the second product `P` of *What the margin
     needs on these leaves (#12586)*, so the lemma gives the bound of its
     item 5 on every leaf at once: on the part of the leaf where
@@ -5181,9 +5222,11 @@ containing `ι '' closedBall 0 1`:
       `ρ ^ 2 = T u (R ^ 2)`: `ρ * ρ'' = T' + 2 * s * T'' - ρ' ^ 2`, in
       `Icc (-1 / 9) (1 / 3)`;
       `ρ_uu = T_uu / (2 * ρ) - T_u ^ 2 / (4 * ρ ^ 3)`, at most
-      `24 * γ ^ 4 / A ^ 2` times `a₀ ^ 2 * ρ` as `ρ ^ 2 ≥ A / 2`; and
+      `24 * γ ^ 4 / A ^ 2` times `a₀ ^ 2 * ρ` as `ρ ^ 2 ≥ A / 2`, so
+      times `h ^ 2 * ρ` as `h ≥ a₀`; and
       `ρ_uR = R * T_us / ρ - T_u * ρ' / (2 * ρ ^ 2)`, at most `1 / (100 * A)`,
-      which is at most `B * a₀ = γ ^ 2 / (4 * A ^ 2)` as `A ≤ γ ^ 2 / 16`.
+      which is at most `B * a₀ = γ ^ 2 / (4 * A ^ 2)` as `A ≤ γ ^ 2 / 16`,
+      so at most `B * h`.
       The margin: `isShapeLevelMarginAt_iff_of_graph` with
       `T' ≤ 1 / 64` and `2 * s * T'' ≤ 5 / 32` gives `1 / 3`, as
       `2 / 3 * (t + s * T' ^ 2) ≤ t * (1 - T' - 2 * s * T'') + 2 * s * T' ^ 2`,
@@ -5234,7 +5277,9 @@ containing `ι '' closedBall 0 1`:
       `IsShapeLevelMarginAt.isConvexShapeOverRAt`. It takes the place
       of the building issue of `exists_sqrtBendFamily_shapeLevel`, and
       the building issue of `exists_sqrtBendFamily_margin` (#12551) is
-      blocked by it.
+      blocked by it. It builds the predicate with the second
+      derivatives in the scale of the speed at the point, as above, and
+      the issues of `N` and `S` below prove them in that form.
     - `rampLeafSq`, `rampFamily`, their API and
       `isMarginLeafFamily_rampFamily` (`Surround/RampFamily.lean`,
       importing `Surround/MarginLeafFamily.lean` and the file of
@@ -5391,16 +5436,17 @@ containing `ι '' closedBall 0 1`:
      last conjunct of `IsMarginLeafFamily.exists_shapeLevel` gives
      `Λ ≤ 4 * (1 + G ^ 2) + 96 * G ^ 2 * B`. So `N`, `M`, `S` and the
      joins need only their margin `ε` from below and `G`, `B` from above
-     by powers of `γ`; the speeds `a₀`, `a₁` enter only through `B`.
+     by powers of `γ`; the speeds `a₀`, `a₁` do not enter `Λ`.
      `S` and `N` have this already. The second derivatives of
-     `IsMarginLeafFamily` are bounded in the scale of the least speed
-     `a₀`. *The density condition on `M`* shows that the speeds of `M`
-     at one radius spread over more than any power of `γ`, so `M` may
-     need them in the scale of the speed at the point instead,
-     `|∂²ρ/∂u²| ≤ B * h ^ 2 * ρ` and `|∂²ρ/∂u∂R| ≤ B * h`, which
+     `IsMarginLeafFamily` are bounded in the scale of the speed at the
+     point, `|∂²ρ/∂u²| ≤ B * h ^ 2 * ρ` and `|∂²ρ/∂u∂R| ≤ B * h`, which
      `add_mul_abs_fderiv_fderiv_le_of_overR` takes with its `a` the
-     speed there. The design of `M` (#12625) decides whether
-     `IsMarginLeafFamily` changes to that form. Where `Ψ` is strictly
+     speed there (*The ends of the chain, and the statement the
+     families share (#12587)*). So the spread of the speeds of `M` at
+     one radius, beyond every power of `γ` by *The density condition on
+     `M`*, does not enter `B`: `M` keeps `B` a power of `1 / γ` if its
+     second derivatives are within a power of `1 / γ` of those of a
+     standard leaf of the same speed. Where `Ψ` is strictly
      plurisubharmonic by itself, as above `√t₁` (item 2 of #12586), its
      margin there restricts to the tangencies.
   4. *The move to `M` (14d15).*
