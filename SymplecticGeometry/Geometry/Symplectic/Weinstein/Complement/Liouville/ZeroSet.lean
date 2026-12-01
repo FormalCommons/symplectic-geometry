@@ -9,6 +9,8 @@ public import SymplecticGeometry.Geometry.Symplectic.Weinstein.Complement.Liouvi
 public import SymplecticGeometry.Geometry.Symplectic.Liouville.Filling
 public import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.ZeroSet
 import SymplecticGeometry.Geometry.Symplectic.Weinstein.Complement.Liouville.Tube
+import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.Hypersurface
+import SymplecticGeometry.Geometry.Manifold.VectorBundle.ZeroSet.NonzeroOpens
 import SymplecticGeometry.Geometry.Symplectic.Weinstein.Complement.Liouville.TruncatedCompletion
 import SymplecticGeometry.Topology.VectorBundle.ZeroSet
 import TauCeti.Geometry.Symplectic.Manifold.Opens
@@ -22,9 +24,9 @@ connection form `α` of curvature `-(2π) σ`, let `s` be a smooth section of `P
 `0 < k`, whose derivative at each zero has a smaller complex-antilinear than complex-linear part.
 Its zero set `Z` is then a closed symplectic submanifold of codimension two, with inclusion
 `ι = SmoothEmbedding.ofTransverseSection …`, and the complement `nonzeroOpens hs = (range ι)ᶜ`
-is the interior of a compact strong filling `W` whose boundary is the unit circle bundle `S` of
-`PowerBundle (ι *ᵖ P) k`, and which maps continuously to `M`, collapsing each circle of `∂W` to
-its base point on `Z`.
+is the interior of a compact strong filling `W` whose boundary is the bundle `S` of unitary
+frames of `PowerBundle (ι *ᵖ P) k`, a principal `Circle`-bundle over `Z`, and which maps
+continuously to `M`, collapsing each circle of `∂W` to its base point on `Z`.
 
 The proof feeds the data of Section A into the abstract statement
 `SymplecticGeometry.PowerBundle.exists_isStrongFilling_interior_diffeomorph_nonzeroOpens`: the
@@ -36,8 +38,6 @@ and the corrected primitive of Giroux's Lemma 7
 
 ## Main results
 
-* `SymplecticGeometry.PowerBundle.coe_nonzeroOpens_eq_compl_range_ofTransverseSection`: the open
-  set where `s` does not vanish is the complement of the image of `ι`.
 * `SymplecticGeometry.PowerBundle.exists_isStrongFilling_compl_zeroSet`: Giroux's
   Proposition 5.
 
@@ -71,36 +71,20 @@ variable {E H : Type*} {M : Type u} [NormedAddCommGroup E] [NormedSpace ℝ E]
   {σ : SmoothTwoForm I M} {J : SmoothAlmostComplexStructure I M} {s : Π x, PowerBundle P k x}
   {E' : Type*} [NormedAddCommGroup E'] [NormedSpace ℝ E'] [FiniteDimensional ℝ E']
 
-omit [T2Space M] [SecondCountableTopology M] [CompactSpace M] [∀ x, Nonempty (P x)] in
-/-- The open set where a transverse section of `PowerBundle P k` does not vanish is the
-complement of the image of the inclusion of its zero set. -/
-theorem coe_nonzeroOpens_eq_compl_range_ofTransverseSection
-    (hs : ContMDiff I (I.prod 𝓘(ℝ, PowerModel k)) ∞ fun x ↦ TotalSpace.mk' (PowerModel k) x (s x))
-    (hT : ∀ x, s x = 0 →
-      Function.Surjective (sectionLinearization (F := PowerModel k) I _root_.id s x))
-    (hE : finrank ℝ E' + finrank ℝ (PowerModel k) = finrank ℝ E) :
-    letI := transverseZeroSetChartedSpace (by simp) hs hT hE
-    (nonzeroOpens hs : Set M) =
-      (range (SmoothEmbedding.ofTransverseSection (by simp) hs hT hE))ᶜ := by
-  let := transverseZeroSetChartedSpace (by simp) hs hT hE
-  rw [SmoothEmbedding.range_ofTransverseSection]
-  ext x
-  simp
-
-/-- **Giroux's Proposition 5.** Let `M` be a closed manifold of dimension `n + 1` with a
+/-- **Giroux's Proposition 5.** Let `M` be a nonempty closed manifold of dimension `n + 1` with a
 symplectic form `σ` and a compatible almost complex structure `J`, let `α` be a circle
 connection form on `P → M` of curvature `-(2π) σ`, let `0 < k`, and let `s` be a smooth section
 of `PowerBundle P k` whose derivative for a covariant derivative `D` has, at each zero, a
 complex-antilinear part smaller than its complex-linear part, for the metric of `(σ, J)`. Let `Z`
-be its zero set, assumed nonempty, modelled on `E'` with `dim E' + 2 = dim E`, with inclusion
-`ι`, and `S` the unit circle bundle of `PowerBundle (ι *ᵖ P) k`, with projection
-`π v = ((ManifoldTotalSpace.homeomorph _ _).symm v).proj` to `Z`. Then there are a compact
-manifold `W` with boundary, modelled on the half-space of dimension `n + 1`, a form `σ_W` and a
-field `Y` making `W` a strong filling with `U = univ`, a continuous map `q : W → M`, a
+be its zero set, modelled on `E'` with `dim E' + 2 = dim E`, with inclusion `ι`, and `S` the
+bundle of unitary frames of `PowerBundle (ι *ᵖ P) k`, a principal `Circle`-bundle over `Z`, with
+projection `π v = ((ManifoldTotalSpace.homeomorph _ _).symm v).proj` to `Z`. Then there are a
+compact manifold `W` with boundary, modelled on the half-space of dimension `n + 1`, a form
+`σ_W` and a field `Y` making `W` a strong filling with `U = univ`, a continuous map `q : W → M`, a
 diffeomorphism `e` of `∂W` onto `S`, a diffeomorphism `Ψ` of the charted interior of `W` onto
 the complement `nonzeroOpens hs` of `Z`
-(`coe_nonzeroOpens_eq_compl_range_ofTransverseSection`), and a function `h : M → ℝ`, smooth on
-that complement, such that
+(`Bundle.coe_nonzeroOpens_eq_compl_range_ofTransverseSection`), and a function `h : M → ℝ`,
+smooth on that complement, such that
 * `q` is `Ψ` on the interior;
 * `Ψ` pulls the restriction of `σ` back to that of `σ_W`;
 * `Ψ` pulls the corrected primitive `λ' = zeroSetPrimitive α k hα hs - dh` of `σ` back to the
@@ -113,15 +97,15 @@ connection one-form of the unit section `s / ‖s‖`, and makes it the interior
 Liouville domain. Here the Liouville domain is the strong filling `W` with `U = univ`, its
 Liouville form on the interior is `λ'`, and the compactification is made explicit by `q` and
 `e`: `∂W` is identified with `S`, and `S` with the unit circle bundle of the normal bundle of `Z`
-through `circleBundleDiffeomorph` onto the unit vectors of `PowerBundle (ι *ᵖ P) k`, the
-identification of `PowerBundle (ι *ᵖ P) k` with `ι *ᵖ PowerBundle P k` (Tau Ceti's
-`TauCeti.AssociatedBundle.pullbackDiffeomorph`), and the inverse of
-`normalSpaceEquivOfTransverseSection`, for the fibre metric carried along it; `q` then collapses
-each circle onto its base point. The normalization is Giroux's: `Z` is dual to the Euler class
-of `PowerBundle P k` (`dualClass_zeroSet_eq_complexEulerClass_of_norm_dbar_lt`), whose real
-image is `k [σ]` by Chern–Weil, since `α` has curvature `-(2π) σ`. The hypothesis that `Z` is
-nonempty holds whenever `M` is: otherwise `λ_s` would be a primitive of `σ` on all of the closed
-manifold `M`. It is not derived here. -/
+through `circleBundleDiffeomorph`, which takes a unitary frame to its unit vector in
+`PowerBundle (ι *ᵖ P) k`, the identification of `PowerBundle (ι *ᵖ P) k` with
+`ι *ᵖ PowerBundle P k` (Tau Ceti's `TauCeti.AssociatedBundle.pullbackDiffeomorph`), and the
+inverse of `normalSpaceEquivOfTransverseSection`, for the fibre metric carried along it; `q`
+then collapses each circle onto its base point. The normalization is Giroux's: `Z` is dual to
+the Euler class of `PowerBundle P k` (`dualClass_zeroSet_eq_complexEulerClass_of_norm_dbar_lt`),
+whose real image is `k [σ]` by Chern–Weil, since `α` has curvature `-(2π) σ`. The zero set `Z`
+is not empty, since otherwise `λ_s` would be a primitive of `σ` on all of the closed manifold
+`M` (`zeroSet_nonempty`). -/
 theorem exists_isStrongFilling_compl_zeroSet {n : ℕ} (hn : finrank ℝ E = n + 1) (hk : 0 < k)
     (hα : IsCircleConnectionForm α) (hσ : σ.IsSymplectic) (hc : σ.Compatible J)
     (hασ : hα.curvature = -(2 * π) • σ)
@@ -136,7 +120,7 @@ theorem exists_isStrongFilling_compl_zeroSet {n : ℕ} (hn : finrank ℝ E = n +
           (Complex.smulIEquiv (PowerBundle P k x) : PowerBundle P k x →L[ℝ] PowerBundle P k x)
           (D s x)‖)
     (hE : finrank ℝ E' + finrank ℝ (PowerModel k) = finrank ℝ E)
-    [Nonempty ↥{x : M | s x = 0}] :
+    [Nonempty M] :
     letI := transverseZeroSetChartedSpace (by simp) hs
       (isTransverse_of_norm_dbar_lt (g := hc.riemannianBundle) (PowerBundle.finrank_eq_one P k) D
         (fun x _ ↦ (hs x).mdifferentiableAt (by simp)) hdom) hE
@@ -167,6 +151,11 @@ theorem exists_isStrongFilling_compl_zeroSet {n : ℕ} (hn : finrank ℝ E = n +
       ∀ x : (𝓡∂ (n + 1)).boundary W,
         q x = ι ((ManifoldTotalSpace.homeomorph _ _).symm (e x)).proj := by
   intro ι
+  have : Nonempty ↥{x : M | s x = 0} := by
+    obtain ⟨x⟩ := ‹Nonempty M›
+    obtain ⟨m, hm⟩ := J.even_finrank x
+    exact (zeroSet_nonempty (n := m) (by omega) (by omega) hσ.isNondegenerate hα hασ hk.ne'
+      hs).to_subtype
   have hT := isTransverse_of_norm_dbar_lt (g := hc.riemannianBundle)
     (PowerBundle.finrank_eq_one P k) D (fun x _ ↦ (hs x).mdifferentiableAt (by simp)) hdom
   let := transverseZeroSetChartedSpace (by simp) hs hT hE
@@ -199,17 +188,9 @@ theorem exists_isStrongFilling_compl_zeroSet {n : ℕ} (hn : finrank ℝ E = n +
     exact totalSpaceMk_hadamardQuotient_discBundlePolar_zero_of_norm_dbar_lt hk.ne' hα hσ hc hασ
       D hs hdom hE hc0 (by exact hΦ) z φ
   -- The slice `r = 0` lies in `polarQuotientOpens`.
-  have hX (φ) : (φ, 0) ∈ polarQuotientOpens Φ hs h0 := by
-    refine mk_zero_mem_polarQuotientOpens_iff.2 ⟨(hΦ _).1, fun h ↦ ?_⟩
-    have key := hŝ φ
-    rw [h] at key
-    generalize Φ (discBundlePolar _ k (φ, 0)) = x at key
-    obtain ⟨rfl, hv⟩ := TotalSpace.mk.inj key
-    exact smul_ne_zero (Real.sqrt_pos.2 (hc0 _)).ne'
-      (((ManifoldTotalSpace.homeomorph _ _).symm φ).snd.frame.map_ne_zero_iff.2 one_ne_zero)
-      ((AssociatedBundle.pullbackContinuousLinearEquiv (G := Circle) (P := P)
-        (F := PowerModel k) ℂ ι.toContMDiffMap _).injective
-          ((eq_of_heq hv).symm.trans (map_zero _).symm))
+  have hX (φ) : (φ, 0) ∈ polarQuotientOpens Φ hs h0 :=
+    mk_zero_mem_polarQuotientOpens_of_totalSpaceMk_eq_smul_frame _ (hΦ _).1
+      (Real.sqrt_pos.2 (hc0 _)).ne' (hŝ φ)
   have hcurv := hα.smul_curvature_mpullback_pullbackLift ι.toContMDiffMap hασ k
   -- Giroux's Lemma 7: the corrected primitive near `Z`.
   obtain ⟨h, r₁, hr₁, -, hh, hbandr, hprim⟩ :=
