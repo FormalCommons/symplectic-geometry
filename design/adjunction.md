@@ -48,7 +48,7 @@ pinned versions, as for `DESIGN.md`. Tau Ceti paths are relative to
   its lemmas need no almost complex structure on `M`. Only the pointwise
   `shortExact_orientationAt_normalSpace` takes its hypothesis through the
   restriction `J.restrict f hJ` of *Complex submanifolds*, so
-  `SelfIntersection.lean` imports its merged
+  `NormalOrientation.lean` imports its merged
   `Geometry/Symplectic/Manifold/AlmostComplex/Submanifold.lean`. That lemma
   holds for an embedding `f : SmoothEmbedding I' I ∞ N X` of any dimension
   `k` (`hk : finrank ℝ E' = k`); the surface is the case `k = 2`, where its
@@ -58,7 +58,7 @@ pinned versions, as for `DESIGN.md`. Tau Ceti paths are relative to
   orient the normal bundle, so that $T\Sigma\oplus\nu$ and $TX|_\Sigma$
   agree. The normal bundle is oriented directly by its complex structure,
   Tau Ceti's `TauCeti.VectorBundleOrientation.complex`, as `DESIGN.md`
-  decided. `shortExact_orientationAt_normalSpace` (in `SelfIntersection.lean`)
+  decided. `shortExact_orientationAt_normalSpace` (in `NormalOrientation.lean`)
   shows that this is the orientation the page means: with $X$ and $\Sigma$
   oriented by $J$, the orientations of $\Sigma$ and $\nu$ induce that of
   $X$ through the short exact sequence of the normal bundle.
@@ -195,7 +195,7 @@ is updated to match. The list is in the order of the paths.
 | `Geometry/Manifold/SmoothEmbedding/NormalSpace/Representative.lean` | the representative of a normal class in a complement, as a projection | 2 |
 | `Geometry/Symplectic/Manifold/AlmostComplex/AdjunctionFormula.lean` | the milestone | 4 |
 | `Geometry/Symplectic/Manifold/AlmostComplex/NormalSplitting.lean` | the forms on the tangent and normal bundles and the symplectic splitting of the pulled-back tangent bundle | 2 |
-| `Geometry/Symplectic/Manifold/AlmostComplex/SelfIntersection.lean` | the self-intersection number, its Chern number, the orientation lemma | 3 |
+| `Geometry/Symplectic/Manifold/AlmostComplex/SelfIntersection.lean` | the self-intersection number, its Chern number | 3 |
 | `LinearAlgebra/ComplexStructure/Orientation.lean` | the orientation induced by an almost complex structure, and short exact sequences of complex-linear maps | 3 |
 
 ### `Geometry/Manifold/SmoothEmbedding/NormalSpace/ComplexStructure.lean`
@@ -308,7 +308,9 @@ Namespace `TauCeti.SmoothEmbedding`, for a surface `M` in `X` with
   `Bundle.chernNumber oₕ ℂ ν_J`, by `firstChernClass_eq_complexEulerClass`.
 - `selfIntersectionNumber_neg_orientation`: reversing `o` negates the number, from
   `chernNumber_neg_orientation`.
-- `shortExact_orientationAt_normalSpace`: for an embedding `f` of a manifold
+- `shortExact_orientationAt_normalSpace`, in
+  `Geometry/Symplectic/Manifold/AlmostComplex/NormalOrientation.lean`: for an
+  embedding `f` of a manifold
   `N` of any real dimension `k` whose tangent spaces `J` preserves, if
   `o.orientationAt c` is the
   orientation of `(J.restrict f hJ).almostComplexStructureAt c`, reindexed, Tau

@@ -256,7 +256,7 @@ private theorem fderiv_modelDel_mul_gaussian_sub_zero {f : StdSpace ι → ℂ}
     fderiv ℝ (fun z ↦ modelDel f 0 z * (Real.exp (-‖z‖ ^ 2 / 4) : ℂ) - f z) 0 =
       -modelDbar f 0 := by
   have hG : DifferentiableAt ℝ (fun y : StdSpace ι ↦ (Real.exp (-‖y‖ ^ 2 / 4) : ℂ)) 0 :=
-    (contDiff_ofReal_gaussian (n := 1)).differentiable one_ne_zero 0
+    differentiableAt_ofReal_gaussian 0
   rw [fderiv_fun_sub ((modelDel f 0).differentiableAt.fun_mul hG) hf,
     ← modelConnection_zero_eq_fderiv, modelConnection_mul (modelDel f 0).differentiableAt hG,
     ContinuousLinearMap.fderiv, ← modelConnection_zero_eq_fderiv f, ← modelDel_add_modelDbar f]
@@ -491,7 +491,7 @@ theorem differentiableAt_reading_of_reading_eventuallyEq {k : ℕ} (hk : k₀ �
     (hw : D.reading k x w =ᶠ[𝓝 0] D.reading k x (u + D.basePointCorrection k x r u)) :
     DifferentiableAt ℝ (D.reading k x w) 0 :=
   ((modelDel (D.reading k x u) 0).differentiableAt.mul
-    ((contDiff_ofReal_gaussian (n := 1)).differentiable one_ne_zero 0)).congr_of_eventuallyEq
+    (differentiableAt_ofReal_gaussian 0)).congr_of_eventuallyEq
     (hw.trans (D.reading_add_basePointCorrection_eventuallyEq hk x hr hrk u))
 
 /-- **The `(0,1)`-part of the corrected section vanishes at the base point.** Let `ρ₀ > 0`,
