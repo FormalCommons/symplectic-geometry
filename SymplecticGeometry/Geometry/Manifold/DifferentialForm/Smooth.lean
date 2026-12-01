@@ -58,7 +58,10 @@ Finally, the smooth `F`-valued `0`-forms are the smooth `F`-valued functions:
 Tau Ceti's `0`-form `TauCeti.SmoothForm.ofFunction f`, and whose inverse reads a `0`-form `α` as
 the function `x ↦ α x 0`, which is smooth by `TauCeti.SmoothForm.contMDiff_apply_zero`. Its
 construction follows that of Tau Ceti's `TauCeti.kerDelBarZeroEquiv`, which identifies the
-`∂̄`-closed smooth `0`-forms with the holomorphic functions.
+`∂̄`-closed smooth `0`-forms with the holomorphic functions. The value of `d f` on a tangent
+vector, `TauCeti.SmoothForm.mextDerivₗ_ofFunction_apply`, is the smooth-form version of Tau Ceti's
+`TauCeti.mextDeriv_ofFunction_apply` for rough forms, in the `mvfderiv` form of Tau Ceti's
+`TauCeti.mextDerivₗ_zero_apply`.
 
 ## Main results
 
@@ -87,6 +90,8 @@ construction follows that of Tau Ceti's `TauCeti.kerDelBarZeroEquiv`, which iden
   `TauCeti.SmoothForm.ofFunction_neg`, `TauCeti.SmoothForm.ofFunction_sub`,
   `TauCeti.SmoothForm.ofFunction_smul`: the `0`-form of the zero function, of a sum, a negative,
   a difference and a real multiple of smooth functions.
+* `TauCeti.SmoothForm.mextDerivₗ_ofFunction_apply`: `d f` of a smooth function `f` takes on `v`
+  at `x` the value `d_x f(v)`.
 -/
 
 public section
@@ -391,6 +396,14 @@ theorem coe_ofFunctionEquiv_symm (α : SmoothForm I M F 0) :
 theorem ofFunctionEquiv_symm_apply (α : SmoothForm I M F 0) (x : M) :
     ofFunctionEquiv.symm α x = α.val x 0 :=
   (rfl)
+
+omit [IsManifold I 1 M] in
+/-- The exterior derivative `d f` of a smooth function `f`, read as a `0`-form, takes on a tangent
+vector `v` at `x` the value `d_x f(v)` of the derivative of `f` at `x`. -/
+theorem mextDerivₗ_ofFunction_apply [IsManifold I 2 M] (f : C^∞⟮I, M; 𝓘(ℝ, F), F⟯) (x : M)
+    (v : TangentSpace I x) :
+    (mextDerivₗ I 0 (ofFunction f)).val x ![v] = mvfderiv I f x v := by
+  rw [mextDerivₗ_zero_apply, ofFunction_apply_zero]
 
 end ZeroForm
 

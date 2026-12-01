@@ -263,7 +263,7 @@ theorem SmoothAlmostComplexStructure.covectorComplexStructure_ofComplexManifold_
         (mextDerivₗ 𝓘(ℝ, V) 0 (SmoothForm.ofFunction f))).val x ![v] =
       -mvfderiv 𝓘(ℝ, V) f x (Complex.I • (show V from v)) := by
   refine (covectorComplexStructure_apply_vec _ _ x v).trans ?_
-  rw [mextDerivₗ_zero_apply, SmoothForm.ofFunction_apply_zero]
+  rw [SmoothForm.mextDerivₗ_ofFunction_apply]
   exact congrArg (fun w ↦ -mvfderiv 𝓘(ℝ, V) f x w) (ofComplexManifold_apply (E := V) x v)
 
 /-- On a complex manifold, for a real function `f`,
