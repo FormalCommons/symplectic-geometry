@@ -24,7 +24,8 @@ this file proves
 diagonal `TauCeti.integralCoeffComul` and the multiplication `ModuleCat.uliftTensorSelfIso ℤ` of
 `ULift ℤ`, the one that `TopCat.uliftIntegralCohomologyIso_singularCup` carries to the integral
 cup product `TopCat.integralCup`; the cap product is taken along the right unitors, as for the
-dual class of an embedding in `dualClass_cap_fundamentalClass`.
+dual class of an embedding in `dualClass_cap_fundamentalClass`
+(`Geometry/Manifold/Orientation/DualClass.lean`).
 
 The proof is Tau Ceti's `TopCat.singularCap_comp_singularKronecker_of_homologyMap_eq`, applied
 with the class `b` and its pull-back along the chain coefficients `ℤ ⟶ ULift ℤ` of
