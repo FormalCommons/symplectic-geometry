@@ -8,6 +8,7 @@ module
 public import Mathlib.Analysis.Calculus.ContDiff.Defs
 public import Mathlib.Analysis.Calculus.Deriv.Basic
 import Mathlib.Analysis.Calculus.BumpFunction.InnerProduct
+import TauCeti.Analysis.Calculus.BumpFunction.Basic
 import Mathlib.Analysis.Calculus.Deriv.Support
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.ArctanDeriv
 
@@ -49,7 +50,7 @@ namespace SymplecticGeometry
 theorem exists_contDiff_deriv_zero_eq_one_abs_le {w η : ℝ} (hw : 0 < w) (hη : 0 < η) :
     ∃ h : ℝ → ℝ, ContDiff ℝ ∞ h ∧ h 0 = 0 ∧ deriv h 0 = 1 ∧ (∀ s, w ≤ |s| → h s = 0) ∧
       (∀ s, |h s| ≤ η) ∧ ∀ s, deriv h s ∈ Icc (-η) (1 + η) := by
-  let f : ContDiffBump (0 : ℝ) := ⟨w / 4, w / 2, by positivity, by linarith⟩
+  let f : ContDiffBump (0 : ℝ) := TauCeti.ballBump 0 hw
   obtain ⟨K, hK⟩ : ∃ K, ∀ s, ‖deriv f s‖ ≤ K :=
     ((f.contDiff (n := 1)).continuous_deriv le_rfl).bounded_above_of_compact_support
       f.hasCompactSupport.deriv
@@ -79,10 +80,10 @@ theorem exists_contDiff_deriv_zero_eq_one_abs_le {w η : ℝ} (hw : 0 < w) (hη 
     fun s ↦ ?_⟩
   · exact (contDiff_const.mul (contDiff_arctan.comp (contDiff_id.div_const ε))).mul f.contDiff
   · rw [(hd 0).deriv,
-      f.one_of_mem_closedBall (by rw [Metric.mem_closedBall, dist_self]; positivity)]
+      f.one_of_mem_closedBall (by rw [Metric.mem_closedBall, dist_self]; exact f.rIn_pos.le)]
     simp
   · dsimp only
-    rw [f.zero_of_le_dist (by simpa [Real.dist_eq] using (by linarith : w / 2 ≤ |s|)), mul_zero]
+    rw [f.zero_of_le_dist (by simpa [Real.dist_eq, f] using (by linarith : w / 2 ≤ |s|)), mul_zero]
   · rw [abs_mul, abs_mul, abs_of_pos hε, abs_of_nonneg f.nonneg]
     calc ε * |arctan (s / ε)| * f s ≤ ε * 2 * 1 := by
           gcongr
