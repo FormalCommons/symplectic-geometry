@@ -23,7 +23,7 @@ import SymplecticGeometry.Geometry.Manifold.VectorField.Chart
 import SymplecticGeometry.Geometry.Symplectic.Liouville.Chart
 import SymplecticGeometry.Geometry.Symplectic.Manifold.Darboux
 import SymplecticGeometry.Geometry.Symplectic.Weinstein.Handle.Homotopy.LinearPath
-import SymplecticGeometry.Geometry.Manifold.Morse.LocalDiffeomorph
+import TauCeti.Geometry.Manifold.Morse.LocalDiffeomorph
 import TauCeti.Geometry.Manifold.Morse.Submersion
 import SymplecticGeometry.Geometry.Symplectic.Weinstein.Handle.Homotopy.Function
 import SymplecticGeometry.Geometry.Symplectic.Weinstein.Handle.Homotopy.LiouvilleField
@@ -229,7 +229,7 @@ the nondegenerate critical point `0` of
 `modelHandle k m a b`, of index `k`
 (`SymplecticGeometry.isNondegenerateCriticalPoint_modelHandle_zero`,
 `SymplecticGeometry.manifoldMorseIndex_modelHandle`), pulls back to one at `p` of the same index
-(`IsLocalDiffeomorphAt.isManifoldNondegenerateCriticalPoint_comp`,
+(`IsLocalDiffeomorphAt.isManifoldNondegenerateCriticalPoint_comp_iff`,
 `TauCeti.IsRegularPoint.manifoldMorseIndex_comp`).
 
 ## The normal form at a nondegenerate critical point
@@ -1217,7 +1217,7 @@ theorem exists_isWeinsteinHomotopy_eq_modelHandle_nhds [T2Space M]
       show g = fun z ↦ modelHandle k m a b z + f p from funext fun z ↦ add_comm _ _]
     exact (isNondegenerateCriticalPoint_add_const_iff _).2
       (isNondegenerateCriticalPoint_modelHandle_zero ha hb)
-  have hpf' := hψ.isManifoldNondegenerateCriticalPoint_comp (by simp) hg
+  have hpf' := (hψ.isManifoldNondegenerateCriticalPoint_comp_iff (by simp)).2 hg
   have hk' : manifoldMorseIndex 𝓘(ℝ, E) (g ∘ ψ) p = manifoldMorseIndex 𝓘(ℝ, E) f p := by
     rw [(hψ.isRegularPoint (by simp)).manifoldMorseIndex_comp
         (hg.contMDiffAt) (hψ.contMDiffAt.of_le (by simp)) hg.mem_criticalPoints, hψp,
