@@ -222,13 +222,13 @@ variable [FiniteDimensional ℝ EQ]
 `ℂ`-component vanishes. -/
 theorem snd_eq_zero_iff_mem_tangentRange_zeroSlice (q : Q)
     (v : TangentSpace (J.prod 𝓘(ℝ, ℂ)) (zeroSlice J Q q)) :
-    ContinuousLinearMap.snd ℝ EQ ℂ v = 0 ↔
+    v.2 = 0 ↔
       v ∈ (zeroSlice J Q).isImmersion.tangentRange q ENat.coe_top_ne_zero := by
-  rw [(zeroSlice J Q).tangentRange_eq_ker_mfderiv q _ (g := Prod.snd) (c := 0)
-    (.of_forall fun _ ↦ by simp) (isRegularPoint_snd _) (by simp [finrank_prod]),
-    LinearMap.mem_ker, mfderiv_snd]
-  -- The tangent spaces of `Q` and `ℂ` at `q` and `0` are `EQ` and `ℂ`.
-  rfl
+  rw [(zeroSlice J Q).tangentRange_eq_ker_mfderiv q _ (g := Prod.snd)
+    (eventually_snd_zeroSlice q) (isRegularPoint_snd _) finrank_prod.symm, LinearMap.mem_ker,
+    ContinuousLinearMap.coe_coe, mfderiv_snd_apply]
+  -- The right side's `0` is that of the tangent space of `ℂ` at `0`, which is `ℂ` by definition.
+  exact Iff.rfl
 
 /-- The identification of the normal space of the zero slice with `ℂ` by the differential of
 `Prod.snd` sends the normal class of a tangent vector of `Q × ℂ` at `(q, 0)` to its
