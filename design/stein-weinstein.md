@@ -5223,7 +5223,8 @@ containing `ι '' closedBall 0 1`:
       `rampFamily A u R = √(R ^ 2 - u) / 8`; `rampFamily_eq_of_le_div_two`:
       `R ^ 2 ≤ u / 2` gives `rampFamily A u R = √(A - u / 128)`; and
       `isShapeLevelMarginAt_rampLeafSq`, the margin `1 / 3` of the graph
-      of `T u` at every `s ≥ 0`, the axis included.
+      of `T u` at every `s ≥ 0`, the axis included, for every
+      `u < 128 * A`.
     - *Where each clause comes from.* Smoothness: `T` is smooth on
       `ℝ × ℝ` and positive where `s ≥ 0`. The relative speed is
       `h = -∂T/∂u / (2 * T) ∈ Icc (1 / (256 * T)) (1 / (128 * T))`, so
@@ -5857,6 +5858,119 @@ containing `ι '' closedBall 0 1`:
       (D2) and (D3), which hold on all of piece 4. If it runs past 400
       lines, its second derivatives in `u` become an issue of their own
       before it.
+
+  *The upper stretch of the profile of the join `N`–`M` (#12800).* The
+  leaves `Q θ = rampFamily (θ + 1 / 128) 1`, `θ ≥ θ₁`, over `y ≥ 0`,
+  with `θ₁ > 0` the parameter where the lower stretch (#12801) takes
+  over. Write `a = θ + 1 / 128`, `T = rampLeafSq a 1`, so `Q θ y = √(T (y ^ 2))`,
+  and `F`, `κ` as in the item of `N`; `x = (s - p) / (64 * a)` with
+  `p = 64 * a * (1 - κ) + 1 / 2`, and `k = 1 - κ`.
+  - *Why these leaves.* For `0 < u`,
+    `rampLeafSq (u * a) u (u * s) = u * rampLeafSq a 1 s`, as both
+    sides have the same `x`. So `√u * Q θ (R / √u) = rampFamily (u * a) u R`:
+    the leaf `u` of `N` dilated by `1 / √u` is `Q θ` with
+    `θ = A / u - 1 / 128`, which `u ≤ 64 * A` puts in `Ici (1 / 128)`.
+    The dilations of these leaves are therefore ramp leaves whose
+    height moves with the label, `J u = rampFamily (A u) u` with
+    `A u = u * (θ u + 1 / 128)`, and those of `N` are the case of a
+    constant `A u = A`. At the top end the join meets `N` exactly, and
+    smoothly past its end, by taking `A u = A` near `u₂`; no overlap of
+    labels is needed there.
+  - *The shape of the leaf `θ`*, which the lower stretch meets near
+    `θ₁`: the cylinder `Q = √θ` for `y ^ 2 ≤ p`; the ramp, of width
+    `64 * a` in `s`, on `Icc p (p + 64 * a)`, where `t` rises from `θ`
+    to `θ + a * k`; the standard leaf `Q = √(y ^ 2 - 1) / 8` of label
+    `1` for `y ^ 2 ≥ p + 64 * a`. Here `1 / 2 ≤ p` and
+    `p + 64 * a ≤ 128 * θ + 3 / 2`, so for `θ ≤ 1 / 128` the whole turn
+    lies in `Icc (1 / 2) (5 / 2)` in `s`, at a distance of order one
+    from the axis, and only its height `θ` moves with `θ`.
+  - *The bounds on each leaf*, for every `θ > 0`, with absolute
+    constants. They are cases of bounds on `rampLeafSq A u` for every
+    `0 < A` and `u < 128 * A` (`Q θ` is `A = a`, `u = 1`), which `J`
+    also takes. There `T ≥ A - u / 128 > 0`, `T' = F' / 64`, and
+    `T'' = F'' / (4096 * A)` is nonzero only for
+    `s < 64 * A * (2 - κ) + u / 2 < 192 * A`, so `2 * s * T'' ≤ 3 / 16`.
+    - *Margin* `1 / 3`, at every `s ≥ 0`, the axis included: the
+      argument of the item of `N` with `T' ≤ 1 / 64` and
+      `2 * s * T'' ≤ 3 / 16`, as `1 - 1 / 64 - 3 / 16 ≥ 2 / 3`. This is
+      `isShapeLevelMarginAt_rampLeafSq` of the item of `N`, stated
+      there for `u < 128 * A`; no second copy is proved for `Q`.
+    - *Slopes* `0 ≤ ρ' ≤ 1 / 2`, so `G = 1`. With `ρ' = R * T' / ρ`,
+      `ρ' ^ 2 = s * F' ^ 2 / (4096 * T)`. The ramp `F` has
+      `F' ^ 2 ≤ 4 * F`, as `F'` is `2`-Lipschitz and vanishes at `0`.
+      So `T ≥ A * F' ^ 2 / 4`, and on the ramp
+      `ρ' ^ 2 ≤ s / (1024 * A) ≤ 1 / 8 + u / (2048 * A) < 3 / 16`. On
+      the standard part `F' = 1`, `s - u = 64 * T ≥ 16 * A`, and
+      `ρ' ^ 2 = (1 + u / (s - u)) / 64 < 9 / 64`. And
+      `ρ * ρ' = R * T' ≤ R / 64 ≤ G ^ 2 * R`. The cruder bound from
+      `ρ ^ 2 ≥ θ` alone, of order `1 / √θ`, is not needed: the slopes
+      do not grow as `θ` falls.
+    - *Second derivative* `ρ * |ρ''| ≤ 13 / 64`, from
+      `ρ * ρ'' = T' + 2 * s * T'' - ρ' ^ 2` with `0 ≤ T'`, `0 ≤ T''`.
+    - *What depends on `θ₁`.* Only `Q θ ≥ √θ ≥ √θ₁`, so
+      `J u ≥ √(u * θ₁)`, which enters the upper bound on the speed of `J`.
+      That upper bound, and with it the ratio of the ends of the interval
+      of `t * Hₜ` (item 5 of *What the margin needs on these leaves
+      (#12586)*), is a power of `1 / γ` once `θ₁` and the labels are
+      powers of `γ`; margin, `G` and `B` do not involve `θ₁`.
+  - *The motion in `θ`.* As `x = (s - 1 / 2) / (64 * a) - k`,
+    `∂x/∂a = -(x + k) / a`, and the derivatives in the height are, for
+    every `rampLeafSq A u` with `0 < A`:
+    - `∂T/∂A = m x` with `m x = 1 + F x - F' x * (x + k)`. It is `1`
+      on the cylinder and `0` on the standard part, and
+      `m' x = -F'' x * (x + k) ≤ 0`, so `m x ∈ Icc 0 1`. As
+      `m x = ∫ z in x..1, F'' z * (z + k)`, `m x = 0` exactly where
+      `F' x = 1`: the leaf stops moving in `θ` exactly where its
+      slope `T'` has reached the standard `1 / 64`.
+    - `∂²T/∂A² = F'' x * (x + k) ^ 2 / A ∈ Icc 0 (8 / A)`,
+      `∂²T/∂A∂s = -F'' x * (x + k) / (64 * A) ∈ Icc (-1 / (16 * A)) 0`
+      and `∂²T/∂A∂u = F'' x * (x + k) / (128 * A) ∈ Icc 0 (1 / (32 * A))`,
+      as `x + k ≤ 2` where `F'' ≠ 0`. With `∂T/∂u`, `∂²T/∂u²` and
+      `∂²T/∂u∂s` as in the item of `N`, every second derivative of
+      `rampLeafSq` in `(A, u, s)` is `F'' x` times a polynomial in `x`
+      of bounded size, over `A`.
+    For `Q`, `∂T/∂θ = m x`, `∂²T/∂θ² ≤ 8 / a ≤ 1024` and
+    `|∂²T/∂θ∂s| ≤ 8`, and `∂Q/∂θ = m x / (2 * Q)`.
+  - *What the dilation (#12796) can use where `m` vanishes.* At fixed
+    `s = R ^ 2`, `∂(J ^ 2)/∂u = A' * m x - (1 + F' x) / 128` (the
+    second term is the `∂T/∂u` of `N`). If `A' ≤ 0`, that is,
+    `u * θ' ≤ -(θ + 1 / 128)`, then `c_J = -∂(J ^ 2)/∂u` lies in
+    `Icc (1 / 128) (1 / 64 + |A'|)` on the whole leaf, the standard part
+    included, whatever the zeros of `m`. So the speed is
+    `h = c_J / (2 * J ^ 2) ≥ 1 / (256 * J ^ 2)`, as for `N`, and it is
+    at most `(1 / 64 + |A'|) / (2 * u * θ₁)`. The second derivatives
+    come out in the scale of the speed at the point: at fixed `s`,
+    `|∂²(J ^ 2)/∂u²| ≤ |A''| + (8 * A' ^ 2 + |A'| / 16 + 1 / 8192) / A`
+    and `|∂²(J ^ 2)/∂u∂s| ≤ (|A'| / 16 + 1 / 4096) / A`, while
+    `1 ≤ 128 ^ 2 * c_J ^ 2`. With
+    `∂²J/∂u² = ∂²(J ^ 2)/∂u² / (2 * J) - h ^ 2 * J`, this gives
+    `|∂²J/∂u²| ≤ B * h ^ 2 * J` with `B` a fixed multiple of
+    `(1 + A * |A''| + A' ^ 2 + |A'|) * (1 + J ^ 2 / A)`, and, as
+    `∂²J/∂u∂R = -(∂_R c_J) / (2 * J) + h * ∂J/∂R`, `|∂²J/∂u∂R| ≤ B * h`
+    with `B` also at least a fixed multiple of
+    `(1 + |A'|) * (1 + R * J / A)`. Where `J ≤ γ` these are powers of
+    `1 / γ` once `A u` and `u` are and `A'` and `A * A''` are bounded.
+    #12796 chooses `A u`, nonincreasing from the `A` of `N` to
+    `u * (θ₁ + 1 / 128)`.
+  - *Sources.* `CieliebakEliashberg2012`, §4.7, Propositions 4.33 and
+    4.34, the leaves of the model handle, with Proposition 4.30 for
+    margins read off a shape. The ramp leaves with a moving height, and
+    their bounds, are this design's.
+  - *Building issues*, in order, after the `rampLeafSq` building issue
+    of #12587, each with its blockers:
+    - The dilation identities `rampLeafSq_mul_mul` and
+      `rampFamily_mul_sqrt_mul` (for `0 < u`, the two formulas of *Why
+      these leaves*), the smoothness of `rampLeafSq` in `(A, u, s)` on
+      `Ioi 0 ×ˢ univ ×ˢ univ`, and the derivatives in the height of
+      *The motion in `θ`* with their bounds and their values on the
+      cylinder and the standard part (`Surround/RampFamily.lean`), about
+      300 lines, blocked by the `rampLeafSq` building issue of #12587.
+    - The bounds on each leaf for `u < 128 * A`: `T ≥ A - u / 128`,
+      `0 ≤ ρ' ≤ 1 / 2`, `ρ * ρ' ≤ R / 64` and `ρ * |ρ''| ≤ 13 / 64`,
+      with `F' ^ 2 ≤ 4 * F` for the ramp beside its other bounds (same
+      file), about 250 lines, blocked by the `rampLeafSq` building issue
+      of #12587, which proves `isShapeLevelMarginAt_rampLeafSq` for
+      `u < 128 * A`.
 
   *The join `M`–`S` (#12797).* The leaves of the chain between the
   leaf `u_m` of `M` and the first leaf of its `S`. Write

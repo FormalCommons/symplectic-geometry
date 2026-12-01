@@ -8,6 +8,10 @@ module
 public import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.PeakSection
 public import SymplecticGeometry.Geometry.Symplectic.Lefschetz.Perturbation.CriticalPoint.Correction
 import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.PeakQuotient
+import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.ChartChange
+import SymplecticGeometry.Geometry.Symplectic.Lefschetz.Perturbation.BallBoundary
+import SymplecticGeometry.Geometry.Symplectic.Lefschetz.Perturbation.CriticalPoint.Uniform
+import SymplecticGeometry.Analysis.SpecialFunctions.Pow.Asymptotics
 
 /-!
 # The change of a section near a zero of `∇′s`: the setup
@@ -48,6 +52,10 @@ the point directly.
   of `s` divided by the Gaussian;
   `SymplecticGeometry.RescaledUnitaryCharts.reading_mul_exp_eventuallyEq_quotientReading_peakPair`
   is its form near the centre, with the Gaussian `exp (-‖·‖ ^ 2 / 4)`.
+* `SymplecticGeometry.RescaledUnitaryCharts.reading_fst_peakPair_ne_zero`,
+  `SymplecticGeometry.RescaledUnitaryCharts.norm_quotientReading_peakPair_le`: on the unit ball
+  the reading of the peak section has no zero, and the pencil quotient of the pair has norm at
+  most `3` where `‖c • s‖ ≤ 2`.
 * `SymplecticGeometry.RescaledUnitaryCharts.half_le_norm_peakPair_self`,
   `SymplecticGeometry.RescaledUnitaryCharts.eventually_half_le_norm_peakPair_self`: the norm
   hypotheses of the Lefschetz estimates at the centre, with `η = 1`.
@@ -64,6 +72,14 @@ the point directly.
   the change is confined to the image of the chart ball of radius `r`.
 * `SymplecticGeometry.RescaledUnitaryCharts.quotientReading_peakPair_sub_smul_eqOn`: on the
   closed ball of radius `r / 2`, the changed section has the quadratic model as pencil quotient.
+* `RescaledUnitaryCharts.reading_sub_smul_criticalPointCorrection_peakPair_eventuallyEq`:
+  near a point of the open ball of radius `r / 2`, the reading of the changed section is
+  `c⁻¹` times the quadratic model times the Gaussian.
+* `RescaledUnitaryCharts.contDiffAt_reading_sub_smul_criticalPointCorrection_peakPair`:
+  the reading of the changed section is `C^m` on the chart ball, for `r ≤ 1`, if the section has
+  `C^m` readings.
+* `SymplecticGeometry.RescaledUnitaryCharts.exists_norm_quotientModel_peakPair_le_uniform`: the
+  quadratic model of the pair is bounded on a small ball, uniformly in `k` and in the centre.
 
 ## References
 
@@ -143,6 +159,33 @@ theorem reading_mul_exp_eventuallyEq_quotientReading_peakPair (hρ₀ : 0 < ρ�
   beta_reduce
   rw [hdiv]
   field_simp
+
+/-- **The peak section has no zero on the unit ball.** For `k₀ ≤ k` with `k ≠ 0`, the reading at
+`a` of the first component of the pair at `a`, the peak section at `a`, does not vanish at any
+`w` with `‖w‖ ≤ 1` in the chart ball of radius `ρ₀ * √k`. -/
+theorem reading_fst_peakPair_ne_zero {k : ℕ} (hk : k₀ ≤ k) (hk0 : k ≠ 0) (a : M) (c : ℂ)
+    (s : Π y, PowerBundle P k y) {w : StdSpace ι} (hw : w ∈ ball 0 (ρ₀ * √k)) (hw1 : ‖w‖ ≤ 1) :
+    D.reading k a (fun y ↦ (D.peakPair k a c s y).1) w ≠ 0 := by
+  rw [fst_peakPair, D.reading_peakSection hk a hw]
+  exact norm_pos_iff.1 ((Real.exp_pos _).trans_le
+    (exp_neg_one_div_four_le_norm_peakFunction (Nat.one_le_iff_ne_zero.2 hk0) hw1))
+
+/-- **The pencil quotient of the pair is bounded on the unit ball.** For `k₀ ≤ k` with `k ≠ 0`,
+at a point `w` with `‖w‖ ≤ 1` of the chart ball of radius `ρ₀ * √k` such that `c • s` has norm
+at most `2` at `(D.chart k a).symm w`, the reading at `a` of the pencil quotient of the pair at
+`a` has norm at most `3`. -/
+theorem norm_quotientReading_peakPair_le {k : ℕ} (hk : k₀ ≤ k) (hk0 : k ≠ 0) (a : M) (c : ℂ)
+    {s : Π y, PowerBundle P k y} {w : StdSpace ι} (hw : w ∈ ball 0 (ρ₀ * √k)) (hw1 : ‖w‖ ≤ 1)
+    (hs : ‖c • s ((D.chart k a).symm w)‖ ≤ 2) :
+    ‖D.quotientReading k a (D.peakPair k a c s) w‖ ≤ 3 := by
+  rw [D.quotientReading_peakPair_eqOn hk a c s hw, norm_div, norm_mul, norm_reading,
+    ← norm_smul]
+  have hp := exp_neg_one_div_four_le_norm_peakFunction (Nat.one_le_iff_ne_zero.2 hk0) hw1
+  have he4 : 3 / 4 ≤ Real.exp (-1 / 4) := by
+    have := Real.add_one_le_exp (-1 / 4)
+    linarith
+  rw [div_le_iff₀ (by linarith)]
+  linarith
 
 /-- **The norm hypotheses at the centre.** For `ρ₀ > 0` and `k₀ ≤ k` with `k ≠ 0`, if
 `‖c • s a‖ ≤ 2`, the pair at `a` satisfies `1 / 2 ≤ ‖D.peakPair k a c s a‖ ≤
@@ -295,9 +338,114 @@ theorem quotientReading_peakPair_sub_smul_eqOn {k : ℕ} (hk : k₀ ≤ k) (hk0 
   have hz1 : ‖z‖ ≤ 1 := by
     rw [mem_closedBall_zero_iff] at hz
     linarith
-  rw [fst_peakPair, D.reading_peakSection hk a (closedBall_subset_ball hrk hz)]
-  exact norm_pos_iff.1 ((Real.exp_pos _).trans_le
-    (exp_neg_one_div_four_le_norm_peakFunction (Nat.one_le_iff_ne_zero.2 hk0) hz1))
+  exact D.reading_fst_peakPair_ne_zero hk hk0 a c s (closedBall_subset_ball hrk hz) hz1
+
+/-- **The reading of the changed section on the inner ball.** For `k₀ ≤ k` with `k ≠ 0`,
+`r ≤ 2` with `r / 2 < ρ₀ * √k`, and `c ≠ 0`, near every point `z` with `‖z‖ < r / 2` the reading
+at `a` of `s - c⁻¹ • D.criticalPointCorrection k a r 0 (D.peakPair k a c s)` is `c⁻¹` times the
+quadratic model `D.quotientModel k a (D.peakPair k a c s) 0` times the Gaussian
+`exp (-‖·‖ ^ 2 / 4)`. -/
+theorem reading_sub_smul_criticalPointCorrection_peakPair_eventuallyEq {k : ℕ} (hk : k₀ ≤ k)
+    (hk0 : k ≠ 0) (a : M) {r : ℝ} (hr : r ≤ 2) (hrk : r / 2 < ρ₀ * √k) {c : ℂ} (hc : c ≠ 0)
+    (s : Π y, PowerBundle P k y) {z : StdSpace ι} (hz : ‖z‖ < r / 2) :
+    D.reading k a (s - c⁻¹ • D.criticalPointCorrection k a r 0 (D.peakPair k a c s)) =ᶠ[𝓝 z]
+      c⁻¹ • fun y ↦
+        D.quotientModel k a (D.peakPair k a c s) 0 y * (Real.exp (-‖y‖ ^ 2 / 4) : ℂ) := by
+  filter_upwards [isOpen_ball.mem_nhds (mem_ball_zero_iff.2 hz)] with y hy
+  rw [mem_ball_zero_iff] at hy
+  set s' := s - c⁻¹ • D.criticalPointCorrection k a r 0 (D.peakPair k a c s)
+  have h₁ := D.quotientReading_peakPair_eqOn hk a c s'
+    (mem_ball_zero_iff.2 (hy.trans hrk))
+  have h₂ := D.quotientReading_peakPair_sub_smul_eqOn hk hk0 a hr hrk hc 0 s
+    (mem_closedBall_zero_iff.2 hy.le)
+  have hk1 : (1 : ℝ) ≤ (k : ℝ) ^ (1 / 6 : ℝ) :=
+    Real.one_le_rpow (Nat.one_le_cast.2 (Nat.one_le_iff_ne_zero.2 hk0)) (by norm_num)
+  have hG := peakFunction_eqOn_ball k (mem_ball_zero_iff.2 (by linarith : ‖y‖ < _))
+  rw [h₁] at h₂
+  simp only at h₂
+  rw [hG] at h₂
+  rw [Pi.smul_apply, smul_eq_mul, ← h₂]
+  field_simp
+
+variable [T2Space M]
+
+/-- The changed section has a `C^m` reading at `a` on the ball of radius `ρ₀ * √k`, for `k₀ ≤ k`
+with `k ≠ 0`, `0 < r ≤ 1` and `r < ρ₀ * √k`, if `s` has a `C^m` reading at `0` in the chart
+centred at every point. -/
+theorem contDiffAt_reading_sub_smul_criticalPointCorrection_peakPair {m : ℕ∞} {k : ℕ}
+    (hk : k₀ ≤ k) (hk0 : k ≠ 0) (a : M) {r : ℝ} (hr : 0 < r) (hr1 : r ≤ 1)
+    (hrk : r < ρ₀ * √k) (c : ℂ) {s : Π y, PowerBundle P k y}
+    (hs : ∀ y, ContDiffAt ℝ m (D.reading k y s) 0) {z : StdSpace ι}
+    (hz : ‖z‖ < ρ₀ * √k) :
+    ContDiffAt ℝ m
+      (D.reading k a (s - c⁻¹ • D.criticalPointCorrection k a r 0 (D.peakPair k a c s))) z := by
+  have hsz : ∀ w ∈ ball (0 : StdSpace ι) (ρ₀ * √k), ContDiffAt ℝ m (D.reading k a s) w :=
+    fun w hw ↦ D.contDiffAt_reading_of_forall_contDiffAt_zero hk a hw hs
+  have hwρ : ∀ w ∈ closedBall (0 : StdSpace ι) r, w ∈ ball (0 : StdSpace ι) (ρ₀ * √k) :=
+    fun w hw ↦ closedBall_subset_ball hrk hw
+  have h₀ : ∀ w ∈ closedBall (0 : StdSpace ι) r,
+      ContDiffAt ℝ m (D.reading k a fun y ↦ (D.peakPair k a c s y).1) w := fun w hw ↦ by
+    rw [fst_peakPair]
+    exact ((contDiff_peakFunction k).contDiffAt.of_le (by exact_mod_cast le_top))
+      |>.congr_of_eventuallyEq
+      ((D.reading_peakSection hk a).eventuallyEq_of_mem (isOpen_ball.mem_nhds (hwρ w hw)))
+  have h₁ : ∀ w ∈ closedBall (0 : StdSpace ι) r,
+      ContDiffAt ℝ m (D.reading k a fun y ↦ (D.peakPair k a c s y).2) w := fun w hw ↦ by
+    rw [snd_peakPair, reading_smul]
+    exact (hsz w (hwρ w hw)).const_smul c
+  have hne : ∀ w ∈ closedBall (0 : StdSpace ι) r,
+      D.reading k a (fun y ↦ (D.peakPair k a c s y).1) w ≠ 0 := fun w hw ↦
+    D.reading_fst_peakPair_ne_zero hk hk0 a c s (hwρ w hw)
+      ((mem_closedBall_zero_iff.1 hw).trans hr1)
+  rw [reading_sub, reading_smul]
+  exact (hsz z (mem_ball_zero_iff.2 hz)).sub
+    ((D.contDiffAt_reading_criticalPointCorrection_of_mem_ball hk a hr hrk hz 0 h₀ h₁
+      hne).const_smul c⁻¹)
+
+/-- **The quadratic model of the pair is bounded uniformly.** Let the metric of `M` be
+`g(v, w) = σ(v, J w)` for a compatible pair, `α` a connection form and `ρ₀ > 0`. Let `s₁` be
+asymptotically holomorphic, and `c` such that `‖c • s₁ k y‖ ≤ 2` everywhere for `k` large. There
+are `0 < R ≤ 1` and `B` such that, for `k` large, at every point `a` where the `(1,0)`-part of
+`D_k s₁` vanishes, the quadratic model `D.quotientModel k a (D.peakPair k a c (s₁ k)) 0` has norm
+at most `B` on the open ball of radius `R`. -/
+theorem exists_norm_quotientModel_peakPair_le_uniform [I.Boundaryless]
+    [RiemannianBundle (fun x : M ↦ TangentSpace I x)]
+    (hg : ∀ (y : M) (v w : TangentSpace I y), inner ℝ v w = σ.eval₂ y v (J y w))
+    (hJ : σ.Compatible J) (hα : IsCircleConnectionForm α) (hρ₀ : 0 < ρ₀)
+    {s₁ : ∀ k : ℕ, Π y, PowerBundle P k y} (hs₁ : D.IsAsymptoticallyHolomorphic s₁) {c : ℂ}
+    (hcs : ∀ᶠ k in Filter.atTop, ∀ y, ‖c • s₁ k y‖ ≤ 2) :
+    ∃ R > 0, R ≤ 1 ∧ ∃ B, ∀ᶠ k : ℕ in Filter.atTop, ∀ a : M,
+      J.oneZeroPart (powerConnection α k (s₁ k) a) = 0 → ∀ w ∈ ball (0 : StdSpace ι) R,
+        ‖D.quotientModel k a (D.peakPair k a c (s₁ k)) 0 w‖ ≤ B := by
+  obtain ⟨R, hR, Ce, hCe⟩ := D.exists_norm_quotientReading_sub_quotientModel_le_uniform hg hJ hα
+    hρ₀ one_pos (t := fun k a ↦ D.peakPair k a c (s₁ k))
+    (D.isAsymptoticallyHolomorphic_peakPair_fst hg hJ hα hρ₀ c s₁) (hs₁.peakPair_snd D c)
+  refine ⟨min R 1, lt_min hR one_pos, min_le_right _ _, 3 + 2 * max Ce 0, ?_⟩
+  filter_upwards [hCe, hcs, ((D.isAsymptoticallyHolomorphic_def s₁).1 hs₁).1,
+    D.eventually_half_le_norm_peakPair_self hρ₀ c hcs, Filter.eventually_ge_atTop k₀,
+    Filter.eventually_ne_atTop 0, Real.eventually_lt_mul_sqrt 1 hρ₀]
+    with k hCek hcsk hs₁k hnk hk hk0 hkρ a ha w hw
+  rw [mem_ball_zero_iff, lt_min_iff] at hw
+  have hw1 : ‖w‖ ≤ 1 := hw.2.le
+  set κ := (k : ℝ) ^ (-1 / 2 : ℝ)
+  have hκ : 0 ≤ κ := Real.rpow_nonneg (Nat.cast_nonneg k) _
+  have hκ1 : κ ≤ 1 := Real.rpow_le_one_of_one_le_of_nonpos
+    (Nat.one_le_cast.2 (Nat.one_le_iff_ne_zero.2 hk0)) (by norm_num)
+  have hdel := D.delFunction_pencilQuotient_peakPair_eq_zero hg hα hρ₀ hk hk0 a c
+    ((hs₁k a).1.differentiableAt (by simp)) ha
+  have he := (hCek a (hnk a).1 (hnk a).2 hdel w (mem_ball_zero_iff.2 hw.1)).1
+  rw [Pi.sub_apply] at he
+  have hq := D.norm_quotientReading_peakPair_le hk hk0 a c
+    (mem_ball_zero_iff.2 (hw.2.trans hkρ)) hw1 (hcsk _)
+  have hCe' : Ce * (κ * ‖w‖ + ‖w‖ ^ 3) ≤ max Ce 0 * 2 := by
+    have hw3 : ‖w‖ ^ 3 ≤ 1 := pow_le_one₀ (norm_nonneg w) hw1
+    refine (mul_le_mul_of_nonneg_right (le_max_left Ce 0) (by positivity)).trans ?_
+    exact mul_le_mul_of_nonneg_left (by nlinarith [norm_nonneg w]) (le_max_right _ _)
+  have := norm_sub_le (D.quotientReading k a (D.peakPair k a c (s₁ k)) w)
+    (D.quotientReading k a (D.peakPair k a c (s₁ k)) w -
+      D.quotientModel k a (D.peakPair k a c (s₁ k)) 0 w)
+  rw [sub_sub_cancel] at this
+  linarith
 
 end RescaledUnitaryCharts
 
