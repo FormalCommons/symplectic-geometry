@@ -8,9 +8,9 @@ name: tauceti-release
 # toolchain or dependencies have changed on the way, and if so opens an issue
 # for the agents, unless a move is open, or a move to that commit was closed
 # (closing one skips the commit), or the last move was opened less than three
-# days ago. A move costs the fleet hours and many follow-up issues, so the
-# timer opens one every three days at most; a run started by hand (Run
-# workflow) is not held to that.
+# days ago, by UTC dates. A move costs the fleet hours and many follow-up
+# issues, so the timer opens one every three days at most; a run started by
+# hand (Run workflow) is not held to that.
 # Tau Ceti's version tags, one for each Lean release, are on audited
 # commits, so the library does not wait for them. fc-worker counts this
 # workflow's issues as the project's own: its config lists github-actions[bot]
@@ -95,8 +95,9 @@ jobs:
           # in UTC dates from when the last one was opened, whether it is
           # merged or was closed without a move. The dates are compared and
           # not the hours, since GitHub starts a scheduled run hours late and
-          # not at the same time each day. A run started by hand skips this.
-          if [ "$GITHUB_EVENT_NAME" = schedule ]; then
+          # not at the same time each day. Only a run started by hand skips
+          # this, so a trigger added later is held to it as the timer is.
+          if [ "$GITHUB_EVENT_NAME" != workflow_dispatch ]; then
             last=$(gh issue list --author "github-actions[bot]" --state all --limit 1000 --json author,title,createdAt \
               --jq '[.[] | select(.author.login == "app/github-actions" and (.title | startswith("Move Tau Ceti to "))) | .createdAt] | max // empty')
             if [ -n "$last" ]; then
@@ -134,7 +135,7 @@ jobs:
           5. The files taken from Tau Ceti have Tau Ceti's header, not the library's: a copy at Tau Ceti's path, or a sibling \`FromTauCeti.lean\` (\`AGENTS.md\`, *Files*). Delete each of them all of whose declarations Tau Ceti has at this commit, whether or not it breaks the build, and import Tau Ceti's file where the library imported the copy. Where Tau Ceti has only some of a copy's declarations, remove those from the copy, import Tau Ceti's file in it, and say so in its module docstring; its header and the rest of it stay, names included. Leave the other copies as they are.
           6. The library defers to Tau Ceti and repeats nothing of it (\`AGENTS.md\`, *Use what exists*), and steps 4 and 5 remove only what shares a name or is a copy. So once the pull request is open, create the issues that remove the rest: one for each top-level directory of \`TauCeti/\` in which this move adds or changes files (\`git -C .lake/packages/TauCeti diff --stat $pinned $audited -- TauCeti/\`), titled "Use Tau Ceti \`$short\`: \`<directory>\`" and labelled \`proposed\`. Mark each as blocked by this issue, so that it waits for the merge. Each says which files of Tau Ceti it covers and how to list them, and asks this: for every declaration that those files gained or changed in the move, search the whole library for the same definition, statement or notion under any name, \`private\` lemmas and steps proved inside longer proofs included. Remove the library's, and move every use to Tau Ceti's. Keep only what says more than Tau Ceti's, restated on top of it, and name it in the description.
 
-          Move to this commit even if Tau Ceti's audit moves on meanwhile: this workflow opens the next move once this issue is closed. Closing this issue without a move skips this commit.
+          Move to this commit even if Tau Ceti's audit moves on meanwhile: this workflow opens the next move after this issue is closed, and three days after this one was opened at the earliest. Closing this issue without a move skips this commit.
 
           The audit says nothing of whether Tau Ceti builds. If the Tau Ceti modules that the library imports do not build at this commit, open no pull request: comment here what fails, label this issue \`needs-human\`, and stop. A maintainer then closes it.
 
