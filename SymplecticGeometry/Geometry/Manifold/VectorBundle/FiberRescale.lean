@@ -7,6 +7,7 @@ module
 
 public import Mathlib.Geometry.Manifold.VectorBundle.Basic
 public import SymplecticGeometry.Analysis.Calculus.FiberRescale
+import TauCeti.Topology.VectorBundle.Trivialization
 
 /-!
 # Rescaling a map into a vector bundle that vanishes on a slice, read in a trivialization
@@ -82,11 +83,7 @@ theorem contDiffAt_fiberRescale_snd_comp [CompleteSpace F] {n : ℕ∞}
     (hκ.continuousOn.isOpen_inter_preimage hO (hs.continuousOn.isOpen_inter_preimage hW
       e.open_source)) (e.contDiffOn_snd_comp hκ hs) (fun y hy ↦ ?_)
     ⟨hqO, hqW, e.mem_source.2 hqe⟩
-  have h := hs0 y hy.1 hy.2.1
-  calc (e (s (κ (y, 0)))).2 = (e ⟨(s (κ (y, 0))).proj, (s (κ (y, 0))).snd⟩).2 := rfl
-    _ = 0 := by
-      rw [h]
-      exact (e.linear ℝ (e.mem_source.1 hy.2.2)).map_zero
+  exact (e.snd_apply_eq_zero_iff ℝ (e.mem_source.1 hy.2.2)).2 (hs0 y hy.1 hy.2.1)
 
 end Bundle.Trivialization
 

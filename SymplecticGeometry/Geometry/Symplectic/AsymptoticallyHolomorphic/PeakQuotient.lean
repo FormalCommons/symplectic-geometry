@@ -120,17 +120,13 @@ theorem flatDbar_mul_exp_eq_smul_modelDbar {f : StdSpace ι → ℂ} {w : StdSpa
       (Real.exp (‖w‖ ^ 2 / 4) : ℂ) • modelDbar f w := by
   set E : StdSpace ι → ℂ := fun y ↦ Real.exp (‖y‖ ^ 2 / 4)
   set G : StdSpace ι → ℂ := fun y ↦ Real.exp (-‖y‖ ^ 2 / 4)
-  have hEG (y : StdSpace ι) : E y * G y = 1 := by
-    simp only [E, G, ← Complex.ofReal_mul, ← Real.exp_add]
-    ring_nf
-    simp
   have hq : DifferentiableAt ℝ (fun y ↦ f y * E y) w :=
     hf.mul ((contDiff_ofReal_exp_norm_sq_div_four (n := 1)).differentiable one_ne_zero w)
   have hG : DifferentiableAt ℝ G w :=
     differentiableAt_ofReal_gaussian w
   have hf' : f = fun y ↦ (f y * E y) * G y := by
     funext y
-    rw [mul_assoc, hEG, mul_one]
+    rw [mul_assoc, ofReal_exp_norm_sq_div_four_mul_ofReal_exp_neg_norm_sq_div_four, mul_one]
   -- The Gaussian has model `∂̄` zero, so the Leibniz rule leaves `G • flatDbar q`.
   have hmodel : modelDbar f w = G w • flatDbar (fun y ↦ f y * E y) w := by
     conv_lhs => rw [hf']
@@ -138,7 +134,8 @@ theorem flatDbar_mul_exp_eq_smul_modelDbar {f : StdSpace ι → ℂ} {w : StdSpa
     rw [modelDbar_mul hq hG, h0]
     ext v
     simp
-  rw [hmodel, smul_smul, show E w * G w = 1 from hEG w, one_smul]
+  rw [hmodel, smul_smul, ofReal_exp_norm_sq_div_four_mul_ofReal_exp_neg_norm_sq_div_four,
+    one_smul]
 
 /-- **The flat `∂̄` of the quotient by the Gaussian, for a field of structures.** For a field `J`
 of real-linear endomorphisms of `StdSpace ι` and `f` differentiable at `w`, the flat `∂̄` of
