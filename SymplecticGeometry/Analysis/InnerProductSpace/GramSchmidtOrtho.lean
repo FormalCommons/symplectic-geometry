@@ -7,6 +7,7 @@ module
 
 public import Mathlib.Analysis.InnerProductSpace.GramSchmidtOrtho
 public import TauCeti.Data.Fin.Sum
+import TauCeti.Analysis.InnerProductSpace.GramSchmidt.Unitriangular
 import TauCeti.Analysis.InnerProductSpace.SkewSymmetric.Basic
 
 /-!
@@ -26,9 +27,6 @@ For a complex structure `J` that is orthogonal for the inner product, applied to
 real Gram–Schmidt process is then a complex one. This is the step of the construction of
 Darboux frames in McDuff–Salamon, §2.6, that orthonormalizes a complex basis.
 
-Over any `RCLike` field, `InnerProductSpace.gramSchmidt_sub_mem_span` says that each output differs
-from its input by a vector in the span of the earlier outputs.
-
 ## References
 
 * [D. McDuff and D. Salamon, *Introduction to Symplectic Topology*][McDuffSalamon2017], §2.6
@@ -43,21 +41,6 @@ namespace InnerProductSpace
 
 variable {ι : Type*} [LinearOrder ι] [LocallyFiniteOrderBot ι]
 
-section RCLike
-
-variable (𝕜 : Type*) {E : Type*} [RCLike 𝕜] [NormedAddCommGroup E] [InnerProductSpace 𝕜 E]
-
-/-- The difference between a Gram–Schmidt output and its input lies in the span of the earlier
-outputs. -/
-theorem gramSchmidt_sub_mem_span (f : ι → E) (n : ι) :
-    gramSchmidt 𝕜 f n - f n ∈ span 𝕜 (gramSchmidt 𝕜 f '' Iio n) := by
-  rw [gramSchmidt_def 𝕜 f n, sub_sub_cancel_left]
-  refine neg_mem (sum_mem fun k hk ↦ ?_)
-  rw [starProjection_singleton]
-  exact smul_mem _ _ (subset_span (mem_image_of_mem _ (Finset.mem_Iio.1 hk)))
-
-end RCLike
-
 variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
 
 /-- Let `J` be skew-adjoint, `⟪J u, v⟫ = -⟪u, J v⟫`. If `j` covers `i`, `f j = J (f i)`, and `J`
@@ -69,47 +52,31 @@ theorem gramSchmidt_eq_apply_gramSchmidt {J : E →ₗ[ℝ] E} (hJ : ∀ u v, �
     gramSchmidt ℝ f j = J (gramSchmidt ℝ f i) := by
   set g := gramSchmidt ℝ f
   have hIio : Iio j = Iic i := ext fun k ↦ ⟨hij.le_of_lt, fun hk ↦ hk.trans_lt hij.lt⟩
-  have hspan : span ℝ (g '' Iio i) ≤ span ℝ (g '' Iio j) :=
-    span_mono (image_mono (Iio_subset_Iio hij.lt.le))
-  -- `J` maps the span of the outputs before `i` into itself.
-  have hS' : ∀ v ∈ span ℝ (g '' Iio i), J v ∈ span ℝ (g '' Iio i) := by
-    simpa only [g, span_gramSchmidt_Iio] using hS
-  -- The output at `i` is orthogonal to `J` applied to the earlier outputs.
-  have hperp : ∀ v ∈ span ℝ (g '' Iio i), ⟪g i, J v⟫ = 0 := by
-    intro v hv
-    refine span_induction (fun _ ⟨k, hk, hkv⟩ ↦ ?_) (by simp) (fun _ _ _ _ h₁ h₂ ↦ ?_)
-      (fun c _ _ h ↦ ?_) (hS' v hv)
-    · rw [← hkv]
-      exact gramSchmidt_orthogonal ℝ f (ne_of_gt hk)
-    · rw [inner_add_right, h₁, h₂, add_zero]
-    · rw [inner_smul_right, h, mul_zero]
-  -- The difference of the two sides lies in the span of the outputs before `j` and is orthogonal
-  -- to each of them, so it vanishes.
-  set d := g j - J (g i)
-  have hd : d ∈ span ℝ (g '' Iio j) := by
-    have h₁ := gramSchmidt_sub_mem_span ℝ f j
-    have h₂ := hspan (hS' _ (gramSchmidt_sub_mem_span ℝ f i))
+  -- `J (g i)` is orthogonal to the inputs before `j`: to the earlier outputs because their
+  -- images under `J` stay in the span before `i`, and to `g i` itself because `J` is skew.
+  have hJg : J (g i) ∈ (span ℝ (f '' Iio j))ᗮ := by
+    have h : (ℝ ∙ J (g i)) ⟂ span ℝ (g '' Iio j) := by
+      rw [isOrtho_span]
+      rintro _ rfl _ ⟨k, hk, rfl⟩
+      rw [hIio] at hk
+      rcases hk.lt_or_eq with hk | rfl
+      · rw [hJ, neg_eq_zero]
+        refine (mem_orthogonal' _ _).1 (gramSchmidt_mem_orthogonal_span_Iio f i) _ (hS _ ?_)
+        rw [← span_gramSchmidt_Iio]
+        exact subset_span (mem_image_of_mem _ hk)
+      · exact TauCeti.inner_apply_self_eq_zero_of_skew hJ (g k)
+    rw [← span_gramSchmidt_Iio]
+    exact isOrtho_iff_le.mp h (mem_span_singleton_self _)
+  -- The difference of the two sides lies in the span of the inputs before `j` and is orthogonal
+  -- to it, so it vanishes.
+  have hd : g j - J (g i) ∈ span ℝ (f '' Iio j) := by
+    have h₁ := sub_gramSchmidt_mem_span_Iio (𝕜 := ℝ) f j
+    have h₂ := span_mono (image_mono (Iio_subset_Iio hij.lt.le))
+      (hS _ (sub_gramSchmidt_mem_span_Iio (𝕜 := ℝ) f i))
     rw [map_sub, ← hf] at h₂
-    simpa [d] using sub_mem h₁ h₂
-  have hdk : ∀ k ∈ Iio j, ⟪g k, d⟫ = 0 := by
-    intro k hk
-    rw [hIio] at hk
-    rw [inner_sub_right, gramSchmidt_orthogonal ℝ f (ne_of_lt (hk.trans_lt hij.lt)), zero_sub,
-      neg_eq_zero]
-    rcases hk.lt_or_eq with hk | rfl
-    · rw [← neg_eq_zero, ← hJ, real_inner_comm]
-      exact hperp _ (subset_span (mem_image_of_mem _ hk))
-    · exact TauCeti.inner_self_apply_eq_zero_of_skew hJ (g k)
-  have hdd : ∀ v ∈ span ℝ (g '' Iio j), ⟪v, d⟫ = 0 := by
-    intro v hv
-    induction hv using span_induction with
-    | mem x hx =>
-      obtain ⟨k, hk, rfl⟩ := hx
-      exact hdk k hk
-    | zero => simp
-    | add x y _ _ h₁ h₂ => rw [inner_add_left, h₁, h₂, add_zero]
-    | smul c x _ h => rw [inner_smul_left, h, mul_zero]
-  exact sub_eq_zero.1 (inner_self_eq_zero.1 (hdd d hd))
+    simpa using sub_mem h₂ h₁
+  exact sub_eq_zero.1 (inner_self_eq_zero.1 ((mem_orthogonal _ _).1
+    (sub_mem (gramSchmidt_mem_orthogonal_span_Iio f j) hJg) _ hd))
 
 /-- The normalized form of `gramSchmidt_eq_apply_gramSchmidt`: if moreover `J` preserves norms,
 then `gramSchmidtNormed ℝ f j = J (gramSchmidtNormed ℝ f i)`. -/
