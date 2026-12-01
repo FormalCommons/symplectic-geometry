@@ -309,8 +309,8 @@ Namespace `TauCeti.SmoothEmbedding`, for a surface `M` in `X` with
 - `selfIntersectionNumber_neg_orientation`: reversing `o` negates the number, from
   `chernNumber_neg_orientation`.
 - `shortExact_orientationAt_normalSpace`, in
-  `Geometry/Symplectic/Manifold/AlmostComplex/NormalOrientation.lean`, which
-  `SelfIntersection.lean` imports: for an embedding `f` of a manifold
+  `Geometry/Symplectic/Manifold/AlmostComplex/NormalOrientation.lean`: for an
+  embedding `f` of a manifold
   `N` of any real dimension `k` whose tangent spaces `J` preserves, if
   `o.orientationAt c` is the
   orientation of `(J.restrict f hJ).almostComplexStructureAt c`, reindexed, Tau
