@@ -2268,11 +2268,14 @@ containing `ι '' closedBall 0 1`:
   `exists_modelSurround_margin`: there are `c > 0`, `N : ℕ` and
   `γ₁ ∈ Ioc 0 1`, depending on `a`, `k`, `m` only, such that for every
   `γ ∈ Ioo 0 γ₁` the `Ψ` and `g` of `exists_modelSurround` can be chosen
-  with
-  `c * γ ^ N * max ‖fderiv ℝ (fderiv ℝ (g ∘ Ψ)) p‖ ‖fderiv ℝ (g ∘ Ψ) p‖ * ‖v‖ ^ 2 ≤
-  (leviForm (g ∘ Ψ) p v v).re` for all `v` and all `p` with
-  `t p ≤ γ ^ 2` and `s p ≤ (1 + γ) ^ 2`. Issue 14d20 calls this `N`
-  `N₀`. Its steps are the quantitative
+  with `IsLeviPosLevelAt Ψ p` and
+  `c * γ ^ N * max ‖fderiv ℝ (fderiv ℝ Ψ) p‖ ‖fderiv ℝ Ψ p‖ * ‖v‖ ^ 2 ≤
+  (leviForm Ψ p v v).re` for all `p` with `t p ≤ γ ^ 2` and
+  `s p ≤ (1 + γ) ^ 2`, and all `v` with `fderiv ℝ Ψ p v = 0` and
+  `fderiv ℝ Ψ p (Complex.I • v) = 0`. This is a margin of `Ψ` on the
+  complex tangencies of its levels, measured by the derivatives of `Ψ`
+  itself; `g` does not enter it (*The route past the points of slope
+  one (#12632)* below says why). Issue 14d20 calls this `N` `N₀`. Its steps are the quantitative
   versions of the above: Proposition 4.30 (the margin conditions
   (4.15)–(4.20) on a shape), Lemma 4.31 (Struwe's solutions),
   Lemma 4.32 (a), (b), (e) (the shapes `S`, `Q`, `L`), Propositions 4.33
@@ -2299,9 +2302,9 @@ containing `ι '' closedBall 0 1`:
     `C * γ ^ (N' - 1) * max ‖D²u p‖ ‖Du p‖ * ‖v‖ ^ 2`, where `N'` is the
     order of `Φ` and `C` depends on `Φ` only (the proof of
     `isManifoldStrictlyPlurisubharmonicAt_comp_modelChart_symm`). For
-    each `γ` compactness gives some margin `m γ > 0` of `g ∘ Ψ` on
-    `H γ`, but the error lies below `m γ` for small `γ` only if `m γ`
-    is at least `c * γ ^ N` with `N + 1 < N'`. A chart holomorphic to
+    each `γ` compactness gives some margin `m γ > 0` of `Ψ` on the
+    tangencies in `H γ`, but the error lies below `m γ` for small `γ`
+    only if `m γ` is at least `c * γ ^ N` with `N + 1 < N'`. A chart holomorphic to
     infinite order along the core does not help: the constant `C` of
     each order depends on the order, so no choice of `N'` absorbs a
     margin that decays faster than every power.
@@ -2351,7 +2354,10 @@ containing `ι '' closedBall 0 1`:
   `exists_modelSurround` with `μ`, `K` and `K'` as above at each point
   of `H γ`, and bounds on `‖DΨ‖` and `‖D²Ψ‖` there, all polynomial in
   `γ` (`μ` from below, the others from above); the design of that route
-  is #12103.
+  is #12103. *The route past the points of slope one (#12632)* drops
+  `g`, `K` and `K'` from 14d8: it needs only the margin `ε * Hₜ` on the
+  tangencies and the bounds on `‖DΨ‖` and `‖D²Ψ‖`. 14d8a stays as it
+  is.
 
   *The margin of a level function `H ∘ shape` (#12115).* Both routes
   of #12103 read the input of 14d8a off the leaves of `Ψ = H ∘ shape`,
@@ -4803,7 +4809,7 @@ containing `ι '' closedBall 0 1`:
        `ξ₂ ≥ e * (ε' + ρ * ρ'' / 2) / (e * 2 + ξ₀)` at best (at
        `ξ₁ = -e`), positive once `0 < ε'`. In words: near its points
        of slope one, the gap in `t` between neighbouring leaves at
-       fixed `s` must grow towards the axis. The standard levels have
+       fixed `s` must grow as `t` decreases. The standard levels have
        `ξ₂ = 0`, and a spacing with `Hₜ` proportional to `1 / t` has
        `ξ₂ = -1`. The condition `ρ * ρ'' ≤ 1 / 2` is a margin form of
        the convexity of the leaf at `Z`: by
@@ -4871,20 +4877,15 @@ containing `ι '' closedBall 0 1`:
        nothing open. The book's Proposition 4.30 reads the margin of a
        level off the 2-jet in the coordinates of the shape on its
        complex tangencies; this lemma does the same on all vectors.
-  - *What part 2 designs.* The statements of `N`, `M` and `S` in the
-    form of `exists_sqrtBendFamily_margin`, each with its range of labels
-    as above; the joins `N`–`M` and `M`–`S`, with `∂ρ/∂u < 0` and the
-    bound of item 5 of *What the margin needs on these leaves (#12586)*;
-    how their level functions are glued (one application of
-    `exists_contDiff_shapeLevel_overR_overS` per family, or one with a
-    common `σ₀`); and on each family the bound of item 5 of *What the
-    margin needs on these leaves (#12586)*, an interval of `P`, as a
-    corollary of the interval of `t * Hₜ` that
-    `IsMarginLeafFamily.exists_shapeLevel` gives. By *Whether `M`
-    exists (#12624)*, no family `M` meets the criterion of *A margin of
-    `Ψ` by itself where `P` is small (#12592)*, so the statement of `M`,
-    the joins and the gluing wait for the route that #12632 chooses.
-    `ℓ`, `δ₀`, `r_b`,
+  - *What part 2 designs.* On the route of *The route past the points
+    of slope one (#12632)*: the statements of `N`, `M` and `S` as
+    `IsMarginLeafFamily`, each with its range of labels as above and
+    its margin, slopes and second derivatives bounded by powers of `γ`;
+    the joins `N`–`M` and `M`–`S`, with `∂ρ/∂u < 0` and the same kind
+    of bounds; and how their level functions are glued (one application
+    of `exists_contDiff_shapeLevel_overR_overS` per family, or one with
+    a common `σ₀`). No family needs an interval of `P`, nor the
+    criterion of #12592. `ℓ`, `δ₀`, `r_b`,
     `u_c`, `u_m` and `u₃` may stay parameters with explicit conditions;
     part 3 fixes them in terms of `γ`.
   - *Sources.* The book (`CieliebakEliashberg2012`, §4.7, Propositions
@@ -5257,18 +5258,18 @@ containing `ι '' closedBall 0 1`:
   to the bottom of `M` at fixed `s`. It uses nothing about the spacing
   of the leaves there, so no spacing meets item 6, and `M` has no leaves
   to give. Below, `j` is the power with `ζ ≤ γ⁻¹ ^ j` at the points of
-  the criterion (item 4), and `f = t * Hₜ` at fixed `s`.
+  the criterion (item 4), and `Θ = t * Hₜ` at fixed `s`.
   - *Signs.* `c = -Hₛ / Hₜ ≥ 0`, as `Hₛ ≤ 0` and `0 < Hₜ`
     (`IsMarginLeafFamily.exists_shapeLevel`; over `R`, `c = ρ * ρ' / R`
-    with `deriv_nonneg`). With `0 ≤ ε'` this gives `e ≤ 1 / 2`, so the
+    with `hF.deriv_nonneg`). With `0 ≤ ε'` this gives `e ≤ 1 / 2`, so the
     hypothesis `0 ≤ e + ξ₂` of `mul_norm_sq_le_re_leviForm_comp_shape`
     gives `1 + ξ₂ ≥ 1 / 2`. And `√s * c = √t * ζ`, so
-    `P = f * (1 + ζ) ^ 2`.
-  - *Growth in `t`.* `d (log f) / d (log t) = 1 + ξ₂` at fixed `s`.
+    `P = Θ * (1 + ζ) ^ 2`.
+  - *Growth in `t`.* `d (log Θ) / d (log t) = 1 + ξ₂` at fixed `s`.
     So on a segment `{s = s₀}`, `t ∈ Icc t' t₀`, all of whose points
-    are points of the criterion, `f t ≤ f t₀ * (t / t₀) ^ (1 / 2)`, and
+    are points of the criterion, `Θ t ≤ Θ t₀ * (t / t₀) ^ (1 / 2)`, and
     the labels of the leaves crossing it span
-    `∫ Hₜ dt = ∫ f d(log t) ≤ 2 * f t₀`. This is item 6 with
+    `∫ Hₜ dt = ∫ Θ d(log t) ≤ 2 * Θ t₀`. This is item 6 with
     `ν = -1 / 2`. Every point of the criterion, whatever its `ξ₂`, has
     `1 + ξ₂ ≥ 1 / 2`, so letting points with `ξ₂ < ν` alternate with
     the others gives nothing.
@@ -5281,7 +5282,7 @@ containing `ι '' closedBall 0 1`:
     real, nonzero and orthogonal, `p.2 = 0`, and `v = I • y`. Then
     `(leviForm Ψ p v v).re = Hₜ * (1 - c + 2 * ξ₂) * ‖v‖ ^ 2 / 2`, so
     `1 + ξ₂ ≥ 1 / 2`. In the first case the span bound becomes
-    `f t₀ / ε'`, and the argument below still goes through when
+    `Θ t₀ / ε'`, and the argument below still goes through when
     `ε' ≥ γ ^ N₁`, since `r*` is below every power of `γ`.
   - *The point `Z`.* Run item 3 of *What the margin needs on these
     leaves (#12586)* over the leaves of `M` with exits in
@@ -5295,31 +5296,34 @@ containing `ι '' closedBall 0 1`:
     So the leaves of `M` with labels in `Ioc u_Z u_m` include those
     with exits in `Icc (4 / 5) (1 - 2 * γ)`, and
     `u_m - u_Z ≥ (1 - 2 * γ) ^ 2 - 16 / 25 ≥ 3 / 10`. Each of them
-    crosses `{s = s_Z}` below `Z`, in `H γ` and below `√t₁`. Let `I`
+    crosses `{s = s_Z}` below `Z`, in `H γ` and below `√t₁`. Let `L_Z`
     be the segment of `{s = s_Z}` from the crossing of `u_m` up to
     `Z`. `H` runs from `-u_m` to `-u_Z` along it, so
-    `∫_I Hₜ dt = u_m - u_Z`.
-  - *No way out of the criterion along `I`.* Suppose a point of `I`
+    `∫_{L_Z} Hₜ dt = u_m - u_Z`.
+  - *No way out of the criterion along `L_Z`.* Suppose a point of `L_Z`
     has `P ≥ γ ^ N₀ * P_e`, with `P_e ≥ 9 / 50` the value of `P` at the
-    exit of its leaf. Let `t_b` be the largest `t` of such a point; it
+    exit of its leaf. Let `t_w` be the largest `t` of such a point; it
     lies below `Z`, since `P_Z ≤ 4 * r* < γ ^ N₀ * 9 / 50`. Every point
-    of `I` above `t_b` is a point of the criterion. So `f` increases
-    from `t_b` to `Z`, and `f t_b ≤ f t_Z = P_Z / 4 ≤ r*`. At `t_b`,
-    `(1 + ζ) ^ 2 = P / f ≥ 9 * γ ^ N₀ / (50 * r*)`. But
-    `ζ ≤ γ⁻¹ ^ j` above `t_b`, so also at `t_b`, since `ζ = c * √(s / t)`
+    of `L_Z` above `t_w` is a point of the criterion. So `Θ` increases
+    from `t_w` to `Z`, and `Θ t_w ≤ Θ t_Z = P_Z / 4 ≤ r*`. At `t_w`,
+    `(1 + ζ) ^ 2 = P / Θ ≥ 9 * γ ^ N₀ / (50 * r*)`. But
+    `ζ ≤ γ⁻¹ ^ j` above `t_w`, so also at `t_w`, since `ζ = c * √(s / t)`
     is continuous where `0 < t`. As `r* = γ * exp (-1 / (25 * γ ^ 2))`,
     the inequality
     `(1 + γ⁻¹ ^ j) ^ 2 ≥ 9 * γ ^ (N₀ - 1) * exp (1 / (25 * γ ^ 2)) / 50`
     fails for `γ` small, given `N₀` and `j`. For such `γ` every point
-    of `I` is a point of the criterion. The growth bound then gives
-    `u_m - u_Z ≤ 2 * f t_Z ≤ P_Z / 2 ≤ 2 * r* < 3 / 10`, a
+    of `L_Z` is a point of the criterion. The growth bound then gives
+    `u_m - u_Z ≤ 2 * Θ t_Z ≤ P_Z / 2 ≤ 2 * r* < 3 / 10`, a
     contradiction.
-  - *The threshold.* Any threshold of `P` that is at least a power of
-    `γ` times `P_e` gives the same contradiction. A threshold below
-    `4 * r*` leaves `Z` to the tangency lemma, which fails there by
-    item 4 of *What the margin needs on these leaves (#12586)*. So no
-    split of the points of `M` between the tangency lemma and a margin
-    of `Ψ` by itself serves.
+  - *The threshold.* Where the line between the two lemmas is drawn
+    does not matter. By item 1 of *What the margin needs on these
+    leaves (#12586)*, every point of a level where the tangency lemma
+    is used has `P` within a power of `γ` of `P_e`. So, whatever the
+    split, the largest `t` of such a point on `L_Z` plays the role of
+    `t_w` above, and gives the same contradiction; if `L_Z` has no such
+    point, the growth bound applies to all of it. So no split of the
+    points of `M` between the tangency lemma and a margin of `Ψ` by
+    itself serves.
   - *What this uses.* The labels of the chain, the step 3 bound on the
     turns through item 3 of #12586, `c ≥ 0`, the hypothesis
     `0 ≤ e + ξ₂` of the criterion (or, as above, any margin of `Ψ` by
@@ -5329,21 +5333,123 @@ containing `ι '' closedBall 0 1`:
   - *The route.* So the route of item 7 of #12592 does not give
     `exists_modelSurround_margin`. That route uses one function
     `g ∘ Ψ` with `Ψ = H ∘ shape` whose levels are the leaves of the
-    chain. At the points of `I` near `Z`, neither the tangency lemma
+    chain. At the points of `L_Z` near `Z`, neither the tangency lemma
     nor a margin of `Ψ` by itself is available. This is an obstruction
     to that route, not an error of the plan: it says nothing about
     functions that are not of the shape, or whose levels are not those
-    of the chain. So `ERRATA.md` gets no entry. A separate design issue
-    chooses between the two ways out that item 7 names: a function that
-    is not of `Ψ` alone near the segments below the points `Z`, or a
-    correction of `exists_modelSurround_margin` recorded in
-    `ERRATA.md`. Until it does, the statement of `M`, the joins and
-    the gluing (the issues that build on this item) wait for it.
+    of the chain. So `ERRATA.md` gets no entry. When `k = 1` and
+    `m = 0` the levels have no nonzero complex tangencies at their
+    regular points, so the claim that neither lemma is available is
+    made for `m ≠ 0` or `2 ≤ k` only. #12632 chooses the way out, *The
+    route past the points of slope one (#12632)* below, whose margin is
+    empty at those points, so that case needs nothing of its own.
   - *Sources.* `CieliebakEliashberg2012`: Proposition 4.30 for the
     margin of a level read off its shape; Propositions 4.33 and 4.34
     for the leaves of the model handle, whose turns step 3 bounds; and
     Proposition 3.38 for the passage to `g ∘ Ψ`. The argument above is
     this design's.
+
+  *The route past the points of slope one (#12632).* Neither of the two
+  ways out of item 7 of #12592. The obstruction of *Whether `M` exists
+  (#12624)* comes from asking a margin of one function `g ∘ Ψ` against
+  its own derivatives: one `g` serves a whole level, so `g₂ / g₁` is set
+  by the points of the level where `P` is smallest, and `g₂ * ‖DΨ‖ ^ 2`
+  then swamps the Levi form where `P` is largest. Nothing downstream
+  needs that margin. Issue 14d20 needs a convex `h` with `h ∘ f` strictly
+  plurisubharmonic on `{f ≤ 0}`, and nothing is chosen after `h`. So the
+  margin moves onto the complex tangencies of the levels of `Ψ`, where
+  `g` does not enter, and `h` is chosen last, on `M`, by compactness. The
+  book does the same: its Corollary 4.3 asserts `J`-convex levels, and
+  Step 5 of its proof of Theorem 8.5 reparametrizes only after the
+  pieces are joined.
+  1. *The statement.* `exists_modelSurround_margin` as stated under
+     `Surround/ModelMargin.lean` above: at every `p` of `H γ`,
+     `IsLeviPosLevelAt Ψ p` and the margin `c * γ ^ N` against
+     `max ‖D²Ψ p‖ ‖DΨ p‖` on the complex tangencies of `Ψ` at `p`. At a
+     critical point of `Ψ` every `v` is a complex tangency, so there it
+     is a margin of `Ψ` by itself; for `Ψ = e ∘ Ψst` near `0` it holds
+     with an absolute constant. When `k = 1` and `m = 0`, the margin
+     says nothing at the regular points.
+  2. *Why the points `Z` are no obstruction.* At `p` with `q = shape p`
+     and `IsShapeLevelMarginAt ε H q`,
+     `IsShapeLevelMarginAt.mul_norm_sq_le_re_leviForm` gives
+     `ε * Hₜ * ‖v‖ ^ 2` on the complex tangencies, and
+     `norm_fderiv_comp_shape_le` and `norm_fderiv_fderiv_comp_shape_le`
+     give `‖DΨ p‖ ≤ 3 * Hₜ * (√s * |c| + √t)` and `‖D²Ψ p‖ ≤ Λ * Hₜ`,
+     with the `Λ` of #12115. `Hₜ` cancels: on `H γ`, where `√s ≤ 2` and
+     `√t ≤ 1`, the ratio is at least `ε / max Λ (6 * |c| + 3)`, read at
+     `p` alone. `P` does not appear, nor any other point of the level,
+     so the comparison of item 1 of #12586 and the criterion of #12592
+     are not needed, and neither are the density condition, `K` or `K'`.
+     At a point `Z` of slope one the tangency margin of the leaf is
+     there as at every other point. With `ε > 0` the same bound gives
+     `IsLeviPosLevelAt Ψ p`.
+  3. *What the families give.* On a family with
+     `IsMarginLeafFamily ρ u₁ u₂ γ ε a₀ a₁ G B`, up to `r = γ`, which is
+     all of `H γ`: `c = ρ * ρ' / R ≤ G ^ 2` (`hF.mul_deriv_le`), and the
+     last conjunct of `IsMarginLeafFamily.exists_shapeLevel` gives
+     `Λ ≤ 4 * (1 + G ^ 2) + 96 * G ^ 2 * B`. So `N`, `M`, `S` and the
+     joins need only their margin `ε` from below and `G`, `B` from above
+     by powers of `γ`; the speeds `a₀`, `a₁` enter only through `B`.
+     `S` and `N` have this already. The second derivatives of
+     `IsMarginLeafFamily` are bounded in the scale of the least speed
+     `a₀`. *The density condition on `M`* shows that the speeds of `M`
+     at one radius spread over more than any power of `γ`, so `M` may
+     need them in the scale of the speed at the point instead,
+     `|∂²ρ/∂u²| ≤ B * h ^ 2 * ρ` and `|∂²ρ/∂u∂R| ≤ B * h`, which
+     `add_mul_abs_fderiv_fderiv_le_of_overR` takes with its `a` the
+     speed there. The design of `M` (#12625) decides whether
+     `IsMarginLeafFamily` changes to that form. Where `Ψ` is strictly
+     plurisubharmonic by itself, as above `√t₁` (item 2 of #12586), its
+     margin there restricts to the tangencies.
+  4. *The move to `M` (14d15).*
+     `isManifoldLeviPosLevelAt_comp_modelChart_symm`, beside
+     `isManifoldStrictlyPlurisubharmonicAt_comp_modelChart_symm` in
+     `Surround/ChartLeviForm.lean`, as stated there: the error of the
+     chart is first order in `∂̄e`, and it moves a complex tangency for
+     `J` off one for `i` by at most `2 * K * ‖∂̄e p‖ * ‖v‖`. Both are
+     at most a constant times `γ ^ (N₀ + 1)` times the maximum. The
+     comparison never meets `g`, so the ratio of `P` across a level does
+     not enter.
+  5. *The reparametrization (14d20).* Step 8 of the choices of
+     `exists_modelSurround_implant`: on the compact set of the points of
+     `{f ≤ 0}` in `Φ '' H γ`, the levels of `f` are `J`-convex, and
+     `exists_isManifoldStrictlyPlurisubharmonicAt_comp_of_isCompact`
+     gives the `C` of a convex `h`. This is the qualitative step of the
+     book's Proposition 3.38, done once on `M`; it asks no bound of `C`
+     in `γ`, which is why the large `g₂ / g₁` of item 4 of #12586 is
+     harmless here.
+  6. *Why not (a) or (b).* (a) would keep the margin of one function
+     against its own second derivative on all of `H γ`, which nothing
+     needs. (b) asks for evidence that `exists_modelSurround_margin`
+     fails as first stated; *Whether `M` exists (#12624)* only shows that
+     the chain's levels do not give it. And the statement is this
+     design's: `atlas/constructing-symplectic-manifolds.md` states no
+     such margin. So changing it is a change of the design, and
+     `ERRATA.md` gets no entry.
+  7. *What becomes unused.* The interval of `P` (item 5 of #12586), the
+     criterion of #12592 with its items 3–7, and
+     `mul_norm_sq_le_re_leviForm_comp_shape` (its item 8): no step of
+     this route uses them, and that lemma need not be built. 14d8a, the
+     interval of `t * Hₜ` in `IsMarginLeafFamily.exists_shapeLevel` and
+     `isManifoldStrictlyPlurisubharmonicAt_comp_modelChart_symm` stay,
+     used as before (14d19 uses the last for `modelLevel k m`).
+  8. *Building issues*, beside those of the chain:
+     - `isManifoldLeviPosLevelAt_comp_modelChart_symm`
+       (`Surround/ChartLeviForm.lean`), about 250 lines, blocked by
+       nothing open.
+     - The building issue of `exists_modelSurround_margin` (14d8) proves
+       the statement of item 1, by items 2 and 3, from the families of
+       the chain, their joins and the gluing.
+     - The building issue of `exists_modelSurround_implant` (14d20) is
+       blocked also by the first, and takes `h` by item 5.
+  - *Sources.* `CieliebakEliashberg2012`: Proposition 4.30 for the
+    margin of a level read off its shape; Propositions 4.33 and 4.34
+    for the leaves of the model handle; Corollary 4.3 and Step 5 of the
+    proof of Theorem 8.5 for `J`-convex levels made strictly
+    plurisubharmonic only after the pieces are joined; and Proposition
+    3.38 for that last step. The choice of the margin on the tangencies,
+    against the derivatives of `Ψ`, is this design's.
 
 - **The model handle on the manifold (issues 14d9–14d15).** Issue 14d
   places the model of `Surround/ModelHandle/` along the disc through
@@ -5550,10 +5656,36 @@ containing `ι '' closedBall 0 1`:
     at most `C * γ ^ (N - 1)` times the maximum, below the margin for
     small `γ`. Read in `M`'s charts with
     `isManifoldStrictlyPlurisubharmonicAt_iff_of_mem_maximalAtlas`.
-    With `u` an affine image of the `g ∘ Ψ` of
-    `exists_modelSurround_margin`, this is the step of issue 14d20 that
-    carries the model to `M`; the statement takes the
+    Issue 14d19 applies it to `modelLevel k m`. The statement takes the
     margin as a hypothesis, so it does not depend on issue 14d8.
+  - `isManifoldLeviPosLevelAt_comp_modelChart_symm` (in the same file):
+    the same with the margin on the complex tangencies only, the form
+    that `exists_modelSurround_margin` gives. Same `Φ`, `c`, `N₀`,
+    `N₀ + 2 ≤ N`, and conclusion on the handle; for `u` that is `C²`
+    with, at each point `p` of the handle, `IsLeviPosLevelAt u p` and
+    `c * γ ^ N₀ * max ‖fderiv ℝ (fderiv ℝ u) p‖ ‖fderiv ℝ u p‖ * ‖v‖ ^ 2 ≤
+    (leviForm u p v v).re` for every `v` with `fderiv ℝ u p v = 0` and
+    `fderiv ℝ u p (Complex.I • v) = 0`, the conclusion is
+    `IsManifoldLeviPosLevelAt E (u ∘ Φ.symm) (Φ p)`. Proof: the
+    covering and the constants of the previous lemma, then, at `Φ p`
+    read through `e` = `Φ` followed by a chart of `M`, a nonzero complex
+    tangency `ξ = De_p v` of `u ∘ e.symm`. With `ℓ = fderiv ℝ u p`, it
+    has `ℓ v = 0` and `ℓ w = 0` for `w = De⁻¹ (Complex.I • De_p v)`, so
+    `|ℓ (Complex.I • v)| ≤ ‖ℓ‖ * ‖w - Complex.I • v‖`, and that defect
+    is at most `K * ‖∂̄e p‖ * ‖v‖`, the bound that the proof of
+    `le_re_leviForm_comp_symm` uses. If `ℓ ≠ 0`, the splitting of the
+    tangency lemma (`λ = StrongDual.extendRCLike ℓ`, `λ n = 1`,
+    `‖n‖ ≤ 2 / ‖ℓ‖`) gives the complex tangency `v₀ = v - λ v • n` of
+    `u` with `‖v - v₀‖ ≤ 2 * K * ‖∂̄e p‖ * ‖v‖`; if `ℓ = 0`, `v₀ = v`.
+    The real part of the Levi form moves by at most
+    `‖D²u p‖ * (‖v₀‖ * ‖v - v₀‖ + ‖v - v₀‖ ^ 2 / 2)` from `v₀` to `v`,
+    and 14d14 bounds the change of chart. Both losses are at most a
+    constant times `γ ^ (N₀ + 1) * max ‖D²u p‖ ‖Du p‖ * ‖v‖ ^ 2`, below
+    the margin on `v₀`, which is at least `c * γ ^ N₀ / 4` times that
+    maximum and `‖v‖ ^ 2` once `‖v - v₀‖ ≤ ‖v‖ / 2`. The maximum is
+    positive, since `IsLeviPosLevelAt u p` and the nonzero `v₀` make
+    `D²u p ≠ 0`. About 250 lines, blocked by nothing open. Issue
+    14d20 applies it to `1 + Ψ`.
 
 - **Interpolation and the normal form near the sphere (issues
   14d16–14d19).** Before the model of `Surround/ModelHandle/` is
@@ -5738,7 +5870,10 @@ containing `ι '' closedBall 0 1`:
   handle ends, because `Ψ = Ψst` there. Away from the sphere both are
   positive where the handle ends, so a convex combination joins them
   without meeting `{f ≤ 0}`. A single convex `G` then makes `G ∘ f`
-  strictly plurisubharmonic on `{f ≤ 0}`. On the handle this is 14d15.
+  strictly plurisubharmonic on `{f ≤ 0}`. On the handle the levels of
+  `f` are `J`-convex by `isManifoldLeviPosLevelAt_comp_modelChart_symm`
+  (14d15), and `G` is chosen last, by compactness, as in *The route past
+  the points of slope one (#12632)*; it is not the `G` above.
   Elsewhere it holds because `θ` is strictly plurisubharmonic and `G` is
   convex and increasing (Tau Ceti's
   `IsManifoldStrictlyPlurisubharmonicAt.scalar_comp`). Outside `U`,
@@ -5767,7 +5902,7 @@ containing `ι '' closedBall 0 1`:
       `f =ᶠ[𝓝 x] (1 + Ψ) ∘ Φ.symm`;
     - `h 0 = 0`, `∀ y, 0 < deriv h y`, `∀ y, 0 ≤ iteratedDeriv 2 h y`,
       and `h ∘ f` strictly plurisubharmonic at every point of
-      `{x | f x ≤ 0}` (the proof takes `h = G`);
+      `{x | f x ≤ 0}` (the proof takes the `h` of step 8 below);
     - `0` is a regular value of `f`;
     - `ι '' closedBall 0 1 ⊆ {x | f x < 0}`.
     `exists_surround` is then `ψ = h ∘ f`, and 14e reads `ψ` near `ι 0`
@@ -5778,7 +5913,7 @@ containing `ι '' closedBall 0 1`:
        They depend on `k` and `m` only. Then `N = N₀ + 2`.
     2. `σ`, the frame, `Φ`, `V₀`, `W₀` and `θ` by `exists_normalForm`
        for `O = univ`, `U` and `N`. None of these depends on `γ`.
-    3. `γ₀` by `isManifoldStrictlyPlurisubharmonicAt_comp_modelChart_symm`
+    3. `γ₀` by `isManifoldLeviPosLevelAt_comp_modelChart_symm`
        for `Φ`, `c` and `N₀`.
     4. `ε ∈ Ioo 0 (min γ₀ γ₁)` with
        `Φ '' {p | t p ≤ ε ^ 2 ∧ (1 - ε) ^ 2 ≤ s p ∧ s p ≤ (1 + ε) ^ 2} ⊆ V₀`.
@@ -5791,11 +5926,11 @@ containing `ι '' closedBall 0 1`:
        second, `φ ∘ ι ∘ σ` has a positive minimum on `closedBall 0 (1 - ε)`
        (`pos`), and each point of `H γ'` lies within `γ'` of a core point,
        so uniform continuity on a compact handle gives it. Then `γ ∈ Ioo 0 γ'`.
-    6. `Ψ` and `g` by `exists_modelSurround_margin` for `γ`. `u = G ∘ (1 + Ψ)`
-       has the margin `c * γ ^ N₀`, since dividing by `deriv g (-1) > 0`
-       and adding a constant scale both sides of it alike. So by step 3,
-       `u ∘ Φ.symm` is strictly plurisubharmonic at the points of
-       `Φ '' H γ`.
+    6. `Ψ` and `g` by `exists_modelSurround_margin` for `γ`. `1 + Ψ` has
+       the same derivatives as `Ψ`, so it has the margin `c * γ ^ N₀` on
+       the complex tangencies of its levels. So by step 3, the levels of
+       `(1 + Ψ) ∘ Φ.symm` are `J`-convex at the points of `Φ '' H γ`
+       (`IsManifoldLeviPosLevelAt`).
     7. A smooth `β : V → ℝ` with values in `[0, 1]`, equal to `1` on `H γ`
        and with compact support inside `H γ'`: Mathlib's
        `exists_contDiff_support_eq_eq_one_iff` for the closed set `H γ`
@@ -5804,6 +5939,21 @@ containing `ι '' closedBall 0 1`:
        whose closure `H γ''` lies in `H γ'`. Then
        `f = θ + (β ∘ Φ.symm) * ((1 + Ψ) ∘ Φ.symm - θ)` on `Φ.target`, and
        `f = θ` elsewhere.
+    8. `h` by compactness. `K = {x ∈ Φ '' H γ | f x ≤ 0}` is compact, as
+       `H γ` is and `f` and `Φ` are continuous. At each of its points
+       `f` agrees near `x` with `θ`, strictly plurisubharmonic there by
+       14d19, so `IsManifoldLeviPosLevelAt` holds by
+       `IsManifoldStrictlyPlurisubharmonicAt.isManifoldLeviPosLevelAt`,
+       or with `(1 + Ψ) ∘ Φ.symm`, for which step 6 gives it
+       (`IsManifoldLeviPosLevelAt.congr_of_eventuallyEq` in both cases).
+       `exists_isManifoldStrictlyPlurisubharmonicAt_comp_of_isCompact`
+       gives `C ≥ 0`; take `h y = (Real.exp (b * y) - 1) / b` with
+       `b = C + 1`, so that `h 0 = 0`, `0 < deriv h`,
+       `0 ≤ iteratedDeriv 2 h` and `C * deriv h ≤ iteratedDeriv 2 h`.
+       Then `h ∘ f` is strictly plurisubharmonic on `K`, and at the
+       other points of `{f ≤ 0}`, where `f` agrees with `θ`, by Tau
+       Ceti's `IsManifoldStrictlyPlurisubharmonicAt.scalar_comp`. `h`
+       depends on `γ` and on `Φ`, and nothing is chosen after it.
 
     The checks:
     - On `H γ' \ H γ` we have `Ψ = Ψst`.
@@ -5813,8 +5963,8 @@ containing `ι '' closedBall 0 1`:
       `modelLevel k m ≥ 1 - (1 - ε) ^ 2 > 0`. `θ` is `φ` or lies between
       the two, so `f` is a convex combination of positive numbers.
     - So `{f ≤ 0}` meets only the parts where `f` is `θ` or the level
-      function of the model. Strict plurisubharmonicity then follows from
-      14d19 and step 6, and the regular value from the regular value `-1`
+      function of the model. Strict plurisubharmonicity of `h ∘ f` then follows from
+      step 8, and the regular value from the regular value `-1`
       of `Ψ`, from 14d19 (no critical point in `W₀`) and from that of `φ`.
     - The disc lies in `Φ '' (modelDisc k m '' closedBall 0 1)`, where
       `Ψ < -1`.
