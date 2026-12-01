@@ -61,6 +61,8 @@ All in the namespace `SymplecticGeometry.PowerBundle`:
   is that of the zero section on the projection of `w`, and
   `mfderiv_discBundlePolar_mk_zero_eq_zero_iff`: it vanishes exactly on the multiples of
   `ξ φ`.
+* `normalClass_mfderiv_discBundlePolar_mk_zero`: on the slice, the derivative of the polar map
+  on `(w, 0)` has normal class zero to the zero section.
 * `contMDiffAt_totalSpaceMk_mfderiv_rightFundamentalVectorField`: for a map `g'` from `S × ℝ`
   smooth at `p`, `p ↦ (g' p, dg'_p (ξ p.1, 0))` is smooth at `p`; in particular
   `contMDiffAt_totalSpaceMk_mfderiv_discBundlePolar_rightFundamentalVectorField`:
@@ -169,6 +171,20 @@ theorem mfderiv_discBundlePolar_mk_zero_eq_zero_iff
     PrincipalBundle.mfderiv_proj_rightFundamentalVectorField]
   exact (congrArg _ (smul_zero c)).trans (map_zero _)
 
+/-- **The normal class of the polar map along the frames on the slice.** For a unitary frame `φ`
+of the fibre of `PowerBundle Q k` over `x` and `w` tangent to the frames at `φ`, the vector
+`d(discBundlePolar Q k)_{(φ, 0)} (w, 0)` has normal class zero to the zero section. -/
+theorem normalClass_mfderiv_discBundlePolar_mk_zero (x : B)
+    (φ : Fiber ℂ (PowerModel k) (PowerBundle Q k) ℂ x)
+    (w : TangentSpace (IB.prod (𝓡 1)) (ManifoldTotalSpace.homeomorph Circle _ ⟨x, φ⟩)) :
+    (discBundleZeroSection IB Q k).isImmersion.normalClass x ENat.coe_top_ne_zero
+        (mfderiv ((IB.prod (𝓡 1)).prod 𝓘(ℝ)) (IB.prod 𝓘(ℝ, PowerModel k)) (discBundlePolar Q k)
+          (ManifoldTotalSpace.homeomorph _ _ ⟨x, φ⟩, 0) (w, 0)) = 0 := by
+  rw [mfderiv_discBundlePolar_mk_zero, ManifoldTotalSpace.coe_projContMDiffMap]
+  beta_reduce
+  rw [Homeomorph.symm_apply_apply]
+  exact (discBundleZeroSection IB Q k).isImmersion.normalClass_mfderiv x _ _
+
 variable {E H M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [TopologicalSpace H]
   {I : ModelWithCorners ℝ E H} [TopologicalSpace M] [ChartedSpace H M]
   {Ψ : PartialDiffeomorph (IB.prod 𝓘(ℝ, PowerModel k)) I (discBundleOpens Q k) M ∞}
@@ -276,11 +292,8 @@ theorem mfderiv_discBundlePolar_add_smul_hadamardQuotient_eq_zero_iff
     set e := discBundleZeroSectionNormalEquiv IB Q k x
     set N := (discBundleZeroSection IB Q k).isImmersion.normalClass x ENat.coe_top_ne_zero
     have hw : N (mfderiv ((IB.prod (𝓡 1)).prod 𝓘(ℝ)) (IB.prod 𝓘(ℝ, PowerModel k))
-        (discBundlePolar Q k) (ManifoldTotalSpace.homeomorph _ _ ⟨x, φ'⟩, 0) (w, 0)) = 0 := by
-      rw [mfderiv_discBundlePolar_mk_zero, ManifoldTotalSpace.coe_projContMDiffMap]
-      beta_reduce
-      rw [Homeomorph.symm_apply_apply]
-      exact (discBundleZeroSection IB Q k).isImmersion.normalClass_mfderiv x _ _
+        (discBundlePolar Q k) (ManifoldTotalSpace.homeomorph _ _ ⟨x, φ'⟩, 0) (w, 0)) = 0 :=
+      normalClass_mfderiv_discBundlePolar_mk_zero x φ' w
     -- read in the tangent space at the point of the zero section over `x`
     set v₀ : TangentSpace (IB.prod 𝓘(ℝ, PowerModel k)) (discBundleZeroSection IB Q k x) :=
       mfderiv ((IB.prod (𝓡 1)).prod 𝓘(ℝ)) (IB.prod 𝓘(ℝ, PowerModel k))
@@ -306,11 +319,8 @@ theorem mfderiv_discBundlePolar_add_smul_hadamardQuotient_eq_zero_iff
       rw [show (a : ℂ) + t * Complex.I = (a : ℂ) • (1 : ℂ) + (t : ℂ) • Complex.I by simp,
         map_add, _root_.map_smul, _root_.map_smul, Complex.coe_smul, Complex.coe_smul]
       exact hN
-    rw [LinearIsometryEquiv.map_eq_zero_iff, Complex.ext_iff] at hc
-    simp only [Complex.add_re, Complex.ofReal_re, Complex.mul_re, Complex.I_re, mul_zero,
-      Complex.ofReal_im, Complex.I_im, mul_one, sub_self, add_zero, Complex.zero_re,
-      Complex.add_im, Complex.mul_im, zero_add, Complex.zero_im] at hc
-    obtain ⟨rfl, rfl⟩ := hc
+    rw [LinearIsometryEquiv.map_eq_zero_iff] at hc
+    obtain ⟨rfl, rfl⟩ : a = 0 ∧ t = 0 := by simpa [Complex.ext_iff] using hc
     rw [zero_smul, add_zero, zero_smul, add_zero] at h
     exact ⟨rfl, rfl, mfderiv_discBundlePolar_mk_zero_eq_zero_iff.1 h⟩
   · rintro ⟨rfl, rfl, hc⟩
@@ -426,10 +436,8 @@ theorem mfderiv_comp_discBundlePolar_add_smul_hadamardQuotient_eq_zero_iff
     (contMDiffAt_discBundlePolar IB (by simp)).mdifferentiableAt (by simp)
   have hΨ := Ψ.isLocalDiffeomorphAt _ _ _ hφ
   have hinj : Function.Injective
-      (mfderiv (IB.prod 𝓘(ℝ, PowerModel k)) I Ψ (discBundlePolar Q k (φ, 0))) := by
-    obtain ⟨L, hL⟩ := hΨ.isInvertible_mfderiv (by simp)
-    rw [← hL]
-    exact L.injective
+      (mfderiv (IB.prod 𝓘(ℝ, PowerModel k)) I Ψ (discBundlePolar Q k (φ, 0))) :=
+    (hΨ.isInvertible_mfderiv (by simp)).injective
   have hcomp : mfderiv ((IB.prod (𝓡 1)).prod 𝓘(ℝ)) I (fun p ↦ Ψ (discBundlePolar Q k p))
       (φ, 0) (w, a) = mfderiv (IB.prod 𝓘(ℝ, PowerModel k)) I Ψ (discBundlePolar Q k (φ, 0))
         (mfderiv ((IB.prod (𝓡 1)).prod 𝓘(ℝ)) (IB.prod 𝓘(ℝ, PowerModel k))
@@ -443,7 +451,6 @@ theorem mfderiv_comp_discBundlePolar_add_smul_hadamardQuotient_eq_zero_iff
   set Y := mfderiv ((IB.prod (𝓡 1)).prod 𝓘(ℝ)) I (fun p ↦ Ψ (discBundlePolar Q k p)) (φ, 0) (w, a)
   rw [hcomp, ← _root_.map_smul, ← map_add]
   exact hinj.eq_iff' (map_zero _)
-
 
 variable [CompleteSpace E]
 
