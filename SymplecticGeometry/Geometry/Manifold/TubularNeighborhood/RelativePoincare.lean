@@ -101,11 +101,12 @@ vanishes on `t`, and the previous theorem extends it to a primitive of `θ` near
 
 **Functions with prescribed differential near a slice.** For a compact `Q`, an open set
 `W ⊆ Q × ℝ` containing the slice `Q × {0}`, and a closed `1`-form `θ` on `W` that pulls back to
-zero along the slice, `θ` is the differential of a function on a whole band `|t| < r`
-(`TauCeti.SmoothEmbedding.exists_pos_mfderiv_eq_of_mpullback_eq_zero`). The prescribed pullback
-theorem with `β = 0` gives a primitive near the slice, a `0`-form, that is a function; it is
-extended by zero to `Q × ℝ`, and the tube lemma `IsCompact.exists_prod_ball_subset` over the
-compact `Q` puts a band inside the open set where it is a primitive.
+zero along the slice, `θ` is the differential of a function on a whole band `|t| < r` that
+vanishes on the slice (`TauCeti.SmoothEmbedding.exists_pos_mfderiv_eq_of_mpullback_eq_zero`).
+The prescribed pullback theorem with `β = 0` gives a primitive near the slice, a `0`-form, that
+is a function vanishing on the slice; it is extended by zero to `Q × ℝ`, and the tube lemma
+`IsCompact.exists_prod_ball_subset` over the compact `Q` puts a band inside the open set where
+it is a primitive.
 
 ## Main results
 
@@ -121,7 +122,7 @@ compact `Q` puts a band inside the open set where it is a primitive.
   primitive of a closed `1`-form near `f(B)`, for `B` star-shaped, that vanishes on `f(t)`.
 * `TauCeti.SmoothEmbedding.exists_pos_mfderiv_eq_of_mpullback_eq_zero`: a function whose
   differential is a given closed `1`-form, with zero pullback to the slice, on a band around the
-  slice `Q × {0}` of `Q × ℝ`, for `Q` compact.
+  slice `Q × {0}` of `Q × ℝ`, for `Q` compact, and that vanishes on the slice.
 
 ## References
 
@@ -526,7 +527,7 @@ open TopologicalSpace in
 `Q × ℝ`, `f : Q → W` a smooth embedding with `f x = (x, 0)`, and `θ` a closed smooth `1`-form on
 `W` whose pullback along `f` is zero. Then there are `r > 0`, with the band `|t| < r` inside
 `W`, and a function `g : Q × ℝ → F`, smooth on that band, whose differential at each point of
-the band is `θ`. -/
+the band is `θ`, and which vanishes on the slice `t = 0`. -/
 theorem exists_pos_mfderiv_eq_of_mpullback_eq_zero [CompactSpace Q] [T2Space Q]
     {W : Opens (Q × ℝ)}
     (f : SmoothEmbedding J (J.prod 𝓘(ℝ)) ∞ Q W) (hf : ∀ x, (f x : Q × ℝ) = (x, 0))
@@ -534,14 +535,15 @@ theorem exists_pos_mfderiv_eq_of_mpullback_eq_zero [CompactSpace Q] [T2Space Q]
     (hfθ : SmoothForm.mpullback f f.contMDiff θ = 0) :
     ∃ r : ℝ, 0 < r ∧ {p : Q × ℝ | |p.2| < r} ⊆ W ∧ ∃ g : Q × ℝ → F,
       ContMDiffOn (J.prod 𝓘(ℝ)) 𝓘(ℝ, F) ∞ g {p | |p.2| < r} ∧
-      ∀ p : W, |(p : Q × ℝ).2| < r → ∀ v : TangentSpace (J.prod 𝓘(ℝ)) p,
-        mfderiv (J.prod 𝓘(ℝ)) 𝓘(ℝ, F) g p v = θ.val p ![v] := by
+      (∀ p : W, |(p : Q × ℝ).2| < r → ∀ v : TangentSpace (J.prod 𝓘(ℝ)) p,
+        mfderiv (J.prod 𝓘(ℝ)) 𝓘(ℝ, F) g p v = θ.val p ![v]) ∧
+      ∀ x, g (x, 0) = 0 := by
   classical
   have := J.secondCountableTopology_of_sigmaCompact Q
-  -- A primitive `γ` of `θ` on an open neighbourhood `U` of the image of `f`.
-  obtain ⟨U, hU, hfU, γ, hγs, hdγ, -⟩ :=
+  -- A primitive `γ` of `θ` on an open neighbourhood `U` of the image of `f`, zero along `f`.
+  obtain ⟨U, hU, hfU, γ, hγs, hdγ, hγf⟩ :=
     f.exists_mextDeriv_eq_and_mpullback_eq hθ (β := 0) (by rw [map_zero, hfθ])
-  rw [RoughForm.eq_ofFunction γ] at hγs hdγ
+  rw [RoughForm.eq_ofFunction γ] at hγs hdγ hγf
   -- The function `g` extends `x ↦ γ x 0` from `W` by zero.
   let g : Q × ℝ → F := fun p ↦ if h : p ∈ W then γ ⟨p, h⟩ 0 else 0
   have hg : g ∘ Subtype.val = fun x : W ↦ γ x 0 := funext fun x ↦ by simp [g, x.property]
@@ -554,7 +556,7 @@ theorem exists_pos_mfderiv_eq_of_mpullback_eq_zero [CompactSpace Q] [T2Space Q]
     isCompact_univ.exists_prod_ball_subset (W.isOpen.isOpenMap_subtypeVal U hU) hsub
   have hband (p : Q × ℝ) (hp : |p.2| < r) : ∃ x ∈ U, (x : Q × ℝ) = p :=
     hrU ⟨mem_univ _, by rwa [Metric.mem_ball, Real.dist_eq, sub_zero]⟩
-  refine ⟨r, hr, fun p hp ↦ ?_, g, fun p hp ↦ ?_, fun p hp w ↦ ?_⟩
+  refine ⟨r, hr, fun p hp ↦ ?_, g, fun p hp ↦ ?_, fun p hp w ↦ ?_, fun x ↦ ?_⟩
   · obtain ⟨x, -, rfl⟩ := hband p hp
     exact x.property
   · obtain ⟨x, hx, rfl⟩ := hband p hp
@@ -564,6 +566,11 @@ theorem exists_pos_mfderiv_eq_of_mpullback_eq_zero [CompactSpace Q] [T2Space Q]
   · obtain ⟨x, hx, hxp⟩ := hband p hp
     obtain rfl : x = p := Subtype.ext hxp
     rw [← Manifold.mfderiv_comp_subtype_val_apply, hg, ← mextDeriv_ofFunction_apply, hdγ x hx]
+  · -- The point `(x, 0)` of `W` is `f x`, where `γ` vanishes.
+    have h := congrArg (fun φ ↦ φ x 0) hγf
+    simp only [mpullback_apply, RoughForm.ofFunction_apply] at h
+    simp only [g, ← hf x, (f x).property, ↓reduceDIte]
+    exact h.trans (by simp)
 
 end SmoothEmbedding
 

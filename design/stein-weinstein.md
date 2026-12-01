@@ -8361,8 +8361,8 @@ first alternative, and `Y` is gradient-like for it.
   with `tsupport h ⊆ U` and `‖s x‖ * ‖dh_x‖ ≤ ε` at every point where
   `s x ≠ 0`.
   Proof: the primitive `g₀` of
-  `exists_pos_mfderiv_eq_polarPrimitiveDifference`, made zero on the
-  slice `r = 0` by subtracting its value there (locally constant, since
+  `exists_pos_mfderiv_eq_polarPrimitiveDifference`, which vanishes on the
+  slice `r = 0` (the relative Poincaré lemma gives it so, since
   the pull-back to the slice vanishes), is $O(r)$, and so is its
   derivative along the circle of the frame, which is
   `polarPrimitiveDifference` on that vector and vanishes on the slice.
