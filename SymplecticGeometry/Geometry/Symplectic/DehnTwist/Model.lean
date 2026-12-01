@@ -855,9 +855,8 @@ theorem mpullback_modelTwist_liouvilleForm {R : ℝ → ℝ} {r₀ : ℝ} (hR : 
   have hdK : (mextDerivₗ ((𝓡 n).prod 𝓘(ℝ, EuclideanSpace ℝ (Fin n) →L[ℝ] ℝ)) 0
       (SmoothForm.ofFunction ⟨twistPrimitive R, contMDiff_twistPrimitive hR⟩)).val z ![v] =
       mvfderiv ((𝓡 n).prod 𝓘(ℝ, EuclideanSpace ℝ (Fin n) →L[ℝ] ℝ)) (twistPrimitive R) z
-        v := by
-    rw [mextDerivₗ_zero_apply]
-    exact congrArg (fun g ↦ mvfderiv _ g z v) (SmoothForm.ofFunction_apply_zero _)
+        v :=
+    SmoothForm.mextDerivₗ_ofFunction_apply _ z v
   -- The constraints on the coordinates and their differentials.
   have hqq : ⟪(cotangentCoord z).1, (cotangentCoord z).1⟫_ℝ = 1 := by
     rw [real_inner_self_eq_norm_sq, cotangentCoord_fst, norm_eq_of_mem_sphere, one_pow]
