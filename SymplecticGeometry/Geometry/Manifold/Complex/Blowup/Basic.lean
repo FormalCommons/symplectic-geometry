@@ -199,6 +199,18 @@ def modelOpens : Opens (BlowupModel n) :=
 @[simp]
 theorem mem_modelOpens {y : BlowupModel n} : y ∈ modelOpens c ↔ y.blowdown ∈ c.target := Iff.rfl
 
+/-- The exceptional divisor of the model lies in the second piece, since `c` sends the centre
+to `0`. -/
+theorem exceptionalDivisor_subset_modelOpens :
+    BlowupModel.exceptionalDivisor n ⊆ modelOpens c := fun y hy ↦ by
+  rw [SetLike.mem_coe, mem_modelOpens, BlowupModel.mem_exceptionalDivisor_iff.1 hy]
+  exact c.zero_mem_target
+
+/-- The point `(ℓ, 0)` of the model's zero section lies in the second piece. -/
+theorem zeroSection_mem_modelOpens (ℓ : ℙ ℂ (Fin (n + 1) → ℂ)) : zeroSection ℓ ∈ modelOpens c :=
+  exceptionalDivisor_subset_modelOpens c
+    (BlowupModel.mem_exceptionalDivisor_iff.2 (blowdown_zeroSection ℓ))
+
 /-- The overlap in the first piece: the punctured source of `c`. -/
 def puncturedSourceOpens : Opens (puncturedOpens c) :=
   (⟨c.source, c.open_source⟩ : Opens M).comap (ContinuousMap.subtypeVal (puncturedOpens c))
@@ -343,7 +355,7 @@ theorem inr_eq_inl_iff {y : modelOpens c} {x : puncturedOpens c} :
 
 /-- The point of the model's zero section over the line `ℓ`, as a point of the second piece. -/
 private def zeroSectionPiece (ℓ : ℙ ℂ (Fin (n + 1) → ℂ)) : modelOpens c :=
-  ⟨zeroSection ℓ, by simpa using c.zero_mem_target⟩
+  ⟨zeroSection ℓ, zeroSection_mem_modelOpens c ℓ⟩
 
 /-- The point of the exceptional divisor of the blowup over the line `ℓ` of `ℂⁿ⁺¹`: the image of
 the point `(ℓ, 0)` of the model. -/
@@ -352,7 +364,7 @@ def ofDirection (ℓ : ℙ ℂ (Fin (n + 1) → ℂ)) : Blowup c :=
 
 /-- `ofDirection c ℓ` is the image of the point `(ℓ, 0)` of the model. -/
 theorem ofDirection_def (ℓ : ℙ ℂ (Fin (n + 1) → ℂ)) :
-    ofDirection c ℓ = inr (gluingHomeomorph c) ⟨zeroSection ℓ, by simpa using c.zero_mem_target⟩ :=
+    ofDirection c ℓ = inr (gluingHomeomorph c) ⟨zeroSection ℓ, zeroSection_mem_modelOpens c ℓ⟩ :=
   (rfl)
 
 theorem ofDirection_injective : Injective (ofDirection c) := fun _ _ h ↦
@@ -587,9 +599,8 @@ lying over a closed ball around `0`, a neighbourhood of the model's exceptional 
 which the points of `U` off `p₀` are glued. -/
 instance [CompactSpace M] : CompactSpace (Blowup c) := by
   obtain ⟨ε, hε, hεU⟩ : ∃ ε, 0 < ε ∧ closedNbhd n ε ⊆ modelOpens c :=
-    exists_closedNbhd_subset <| (modelOpens c).isOpen.mem_nhdsSet.2 fun y hy ↦ by
-      rw [SetLike.mem_coe, mem_modelOpens, BlowupModel.mem_exceptionalDivisor_iff.1 hy]
-      exact c.zero_mem_target
+    exists_closedNbhd_subset <|
+      (modelOpens c).isOpen.mem_nhdsSet.2 (exceptionalDivisor_subset_modelOpens c)
   obtain ⟨U, hUo, hp₀, hU⟩ := exists_isOpen_center_mem_inl_eq_inr_closedNbhd c hε
   have hA : IsCompact (Subtype.val ⁻¹' Uᶜ : Set (puncturedOpens c)) :=
     IsInducing.subtypeVal.isCompact_preimage' hUo.isClosed_compl.isCompact fun x hx ↦ by
@@ -978,7 +989,9 @@ def divisorEmbedding [IsManifold 𝓘(ℂ, Fin (n + 1) → ℂ) ω M]
     TauCeti.SmoothEmbedding 𝓘(ℂ, Fin n → ℂ) 𝓘(ℂ, Fin (n + 1) → ℂ) ω (ℙ ℂ (Fin (n + 1) → ℂ))
       (Blowup c) :=
   ((zeroSectionEmbedding n).codRestrict (modelOpens c) fun ℓ ↦ by
-      simpa using c.zero_mem_target).transLocalDiffeomorph (inr (gluingHomeomorph c)) (s := univ)
+      rw [coe_zeroSectionEmbedding]
+      exact zeroSection_mem_modelOpens c ℓ).transLocalDiffeomorph (inr (gluingHomeomorph c))
+    (s := univ)
     (fun y _ ↦ isLocalDiffeomorph_iff.1 (isLocalDiffeomorph_inr c) y)
     (by
       rw [domRestrict_def]
@@ -1010,7 +1023,9 @@ def divisorRealEmbedding [IsManifold 𝓘(ℝ, Fin (n + 1) → ℂ) ∞ M]
     TauCeti.SmoothEmbedding 𝓘(ℝ, Fin n → ℂ) 𝓘(ℝ, Fin (n + 1) → ℂ) ∞ (ℙ ℂ (Fin (n + 1) → ℂ))
       (Blowup c) :=
   ((zeroSectionRealEmbedding n).codRestrict (modelOpens c) fun ℓ ↦ by
-      simpa using c.zero_mem_target).transLocalDiffeomorph (inr (gluingHomeomorph c)) (s := univ)
+      rw [coe_zeroSectionRealEmbedding]
+      exact zeroSection_mem_modelOpens c ℓ).transLocalDiffeomorph (inr (gluingHomeomorph c))
+    (s := univ)
     (fun y _ ↦ isLocalDiffeomorph_iff.1 (isLocalDiffeomorph_inr_real c) y)
     (by
       rw [domRestrict_def]
