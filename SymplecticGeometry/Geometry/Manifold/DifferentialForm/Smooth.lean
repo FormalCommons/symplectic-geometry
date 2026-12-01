@@ -61,7 +61,7 @@ construction follows that of Tau Ceti's `TauCeti.kerDelBarZeroEquiv`, which iden
 `∂̄`-closed smooth `0`-forms with the holomorphic functions. The value of `d f` on a tangent
 vector, `TauCeti.SmoothForm.mextDerivₗ_ofFunction_apply`, is the smooth-form version of Tau Ceti's
 `TauCeti.mextDeriv_ofFunction_apply` for rough forms, in the `mvfderiv` form of Tau Ceti's
-`TauCeti.SmoothForm.mextDerivₗ_zero_apply`.
+`TauCeti.mextDerivₗ_zero_apply`.
 
 ## Main results
 
