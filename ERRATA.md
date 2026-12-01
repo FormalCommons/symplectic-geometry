@@ -136,6 +136,39 @@ Each entry has this form:
 
 ## atlas/constructing-symplectic-manifolds.md
 
+### Sign of the class of the regular fibres of a Lefschetz pencil
+
+- **Where:** `atlas/constructing-symplectic-manifolds.md`, *Donaldson's
+  Lefschetz pencil theorem in dimension four*, the class of the regular
+  fibre closures; and the item *Fibres in real homology* of
+  `design/lefschetz-pencils.md`, which reads that class as the equation
+  $(k\,[\omega]_{\mathbb R})\frown[M]=i_*[\bar F]$ in $H_2(M;\mathbb R)$,
+  where $[\omega]_{\mathbb R}$ is `TauCeti.deRhamHom` of $[\omega]$.
+- **Error:** not a mathematical error but a sign convention. The page gives
+  the class of each regular fibre closure as $\mathrm{PD}(k[\omega])$; under
+  the library's conventions, with the fundamental classes of
+  `toHomologicalOrientation` for the symplectic orientations, that
+  equation is false. The fibre closure $\bar F$ is the zero set of a
+  section of the $k$-th power of the prequantum bundle of an integral lift
+  $a$, whose Euler class is $-k\,a$, so $i_*[\bar F]=(-k\,a)\frown[M]$. The
+  pairing of $[\omega]_{\mathbb R}$ with $i_*[\bar F]$ is the pairing of
+  $i^*[\omega]_{\mathbb R}$ with $[\bar F]$, which on a closed oriented
+  surface is minus the integral of $\omega$ over it
+  (`TauCeti.Manifold.Orientation.integralTopForm_eq_closedFormHomologyPeriod`,
+  in `Geometry/Manifold/DeRham/FundamentalClass.lean`). Since $\bar F$ is
+  symplectic, that integral is positive, so $i_*[\bar F]$ is not zero in
+  real homology. If both equations held, $i_*[\bar F]$ would equal its own
+  negative there, which is impossible.
+- **Fix:** `eventually_exists_isLefschetzPencil_of_integral` (in
+  `Geometry/Symplectic/Lefschetz/FiberClosure.lean`) states the class of
+  the regular fibre closures as $(-k\,a)\frown[M]=i_*[\bar F]$, whose real
+  image is $(-k\,[\omega]_{\mathbb R})\frown[M]=i_*[\bar F]$: the page's
+  statement for the opposite pairing of de Rham classes with surfaces. The
+  sign is the one `exists_symplecticHypersurface` already has for
+  Donaldson's hypersurfaces. The base-point count
+  $k^2\langle a\smile a,[M]\rangle$ does not change.
+- **Issue:** #12512.
+
 ### Sign of the exceptional class in the class of the blowup form
 
 - **Where:** `atlas/constructing-symplectic-manifolds.md`, *Symplectic
