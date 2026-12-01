@@ -1001,12 +1001,10 @@ theorem zeroSetPrimitive_sub_mextDerivₗ_apply (hα : IsCircleConnectionForm α
         ⟨h ∘ Subtype.val, hh.comp_contMDiff contMDiff_subtypeVal fun x ↦ x.property⟩)).val x
         ![u] =
       (zeroSetPrimitive α k hα hs).val x ![u] - (show ℝ from mfderiv I 𝓘(ℝ) h x u) := by
-  rw [AddSubgroupClass.coe_sub, Pi.sub_apply, ContinuousAlternatingMap.sub_apply,
-    mextDerivₗ_zero_apply]
-  simp only [mvfderiv_apply_eq_mfderiv_apply]
+  rw [AddSubgroupClass.coe_sub, Pi.sub_apply, ContinuousAlternatingMap.sub_apply]
   congr 1
-  exact (congrArg (fun g ↦ mfderiv I 𝓘(ℝ) g x u) (SmoothForm.ofFunction_apply_zero _)).trans
-    (Manifold.mfderiv_comp_subtype_val_apply u)
+  exact ((SmoothForm.mextDerivₗ_ofFunction_apply _ x u).trans
+    (mvfderiv_apply_eq_mfderiv_apply ..)).trans (Manifold.mfderiv_comp_subtype_val_apply u)
 
 /-- The Liouville field of the corrected primitive contracts with the restriction of `σ` to
 `λ' = zeroSetPrimitive α k hα hs - dh`: at a point `x` where `s` does not vanish, it pairs with a
