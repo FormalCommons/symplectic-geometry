@@ -5972,6 +5972,231 @@ containing `ι '' closedBall 0 1`:
       of #12587, which proves `isShapeLevelMarginAt_rampLeafSq` for
       `u < 128 * A`.
 
+  *The lower stretch of the profile of the join `N`–`M` (#12801).* The
+  leaves of the profile `Q` between the leaf `u_c` of `M`, dilated by
+  `1 / √u_c`, and the leaves `rampFamily (θ + 1 / 128) 1` of the upper
+  stretch near `θ₁`. Its bottom (#12824) raises the cylinder of that
+  leaf and leaves everything from just before its crossing on as it
+  is; its upper part (#12825) starts from the top leaf of the bottom,
+  flattens the Struwe piece and reaches `θ₁`.
+  - *The bottom (#12824).* Write `P v = gradualProfile δ₀ α γ ℓ v`,
+    `ℓ̂₀ = sqrtBendLabel α γ ℓ 0`, and `δ`, `y_h`, `y_x`, `g`, `ω`,
+    `L`, `h_P`, `r₀`, `F`, `κ` and `C_F` as in the item of the profile
+    (#12719). The leaves are written in the variable `y` of `P`; the
+    profile of the join takes them as `Q τ y = G τ (ℓ̂₀ * y) / ℓ̂₀`, as
+    the leaf `u_c` of `M` dilated by `1 / √u_c` is `P 0 (ℓ̂₀ * y) / ℓ̂₀`.
+    The rescaling by the fixed `ℓ̂₀ ∈ Icc (99 / 100) (1 + γ / 2)` keeps
+    the margin (`IsShapeLevelMarginAt.shapeGraphOverR_rescale`) and
+    changes the bounds below by absolute factors.
+    - *Why this shape.* A dilated leaf that does not move has speed
+      `(y * p_y - 1) / (2 * u)`, so the bottom has to move wherever
+      `y * p_y` is near `1` or below, and relatively there, as `M`
+      does. Two simpler candidates fail. A cut by a cylinder,
+      `c * exp (F (log (P 0 / c) + κ))`, turns from slope `0` to the
+      slope of the lead-in over an interval of `y` on which
+      `∂(log P)/∂y` may be of order `1 / δ`, so `∂²(log Q)/∂y²` is of
+      order `δ ^ (-2)` where `y * ∂(log Q)/∂y` is small, and the
+      second derivatives of the join leave every power of `1 / γ`
+      times the square of its speed. The label `v < 0` of `P` alone
+      raises the cylinder only by a factor of about `exp (1 / 10)` before the
+      leaf stops increasing on `Icc (3 / 5) (7 / 10)` (the item of
+      #12719). The gradual lead-in itself shows what is possible.
+      Where `y * ω` is large the dilation asks `|g'| ≤ B'` for
+      `g = 1 / ω`, with `B'` a power of `1 / γ`, and a leaf that meets
+      the lead-in at `y` near `y_h` with `|g'| ≤ B'` to the left of it
+      rises there by about `(1 / B') * log (1 / δ)` in `log`. So
+      the bottom lets the slope of `g` grow from `1` to a label `β`,
+      left of a point a little before `y_h`, and leaves `g` as it is
+      to the right of that point.
+    - *The data.* A parameter `β₁ ≥ 2` with
+      `2 * β₁ + 1 ≤ log (1 / δ₀)` and `2 * 10 ^ 4 * β₁ ^ 3 * δ₀ ≤ 1`;
+      the hypothesis on `δ₀` of `exists_bendSqrtFamily_margin` lets
+      every `β₁ ≤ 1 / (2 * γ ^ 2)` meet both. Write `ξ₀ = √(2 * β₁)`,
+      `Λ = log (1 / δ)` and `ε = 1 / (100 * β₁)`. Then `Λ ≥ 2 * β₁`,
+      and `(ξ₀ + 2) * δ ≤ 1 / 100`.
+    - *The formula.* In a new file `Surround/RaisedProfile.lean`,
+      importing `Surround/GradualProfile.lean`:
+      - `raisedLogSlope δ y_h ξ₀ β y = F' (8 * y - 1) / g_β y` with
+        `g_β y = 2 * δ + δ * F ((y_h - y) / δ) + (β - 1) * δ * F ((y_h - y) / δ - ξ₀)`.
+        At `β = 1` it is `gradualLogSlope δ y_h`. Write `ω_β` for it and
+        `ξ = (y_h - y) / δ`; `g_β = δ * (2 + Φ_β ξ)` with
+        `Φ_β ξ = F ξ + (β - 1) * F (ξ - ξ₀)`, so `g_β` has slope
+        `-Φ_β' ξ ∈ Icc (-β) 0` and equals `g` on `Ici (y_h - ξ₀ * δ)`.
+      - `raisedLead δ y_h y_x ξ₀ β v y = exp (1 / 9) * δ *
+        exp (-(∫ z in y..y_x, ω_β z) - v * (1 - F' (10 * y - 6)))`,
+        equal to `gradualLead δ y_h y_x v` at `β = 1`. Write `L_{β,v}`.
+      - The schedules `β τ = Λ / (Λ - F τ)` and `v τ = -ε * (τ - F τ)`,
+        smooth where `F τ < Λ`: `β = 1` and `v = -ε * τ` on `Iic 0`,
+        `v = -ε * κ` on `Ici 1`, `β' = F' τ * β ^ 2 / Λ ≥ 0` and
+        `-v' = ε * (1 - F' τ) ∈ Icc 0 ε`. The parameter `τ` ranges up
+        to `τ₂ = κ + Λ * (1 - 1 / (2 * β₁))`, where `β = 2 * β₁`.
+      - `raisedProfile δ₀ α γ ℓ β₁ τ y =
+        smoothedMin (δ / 100) (L_{β τ, v τ} y) (P 0 y)`, with every
+        schedule written out, and `raisedProfile_def`. Write `G τ`.
+      It is smooth in `(τ, y)` on `Iio (κ + Λ) ×ˢ Ioi 0`, for the reasons
+      that make `gradualProfile` smooth, `g_β ≥ 2 * δ` being smooth in
+      `(β, y)`. The cylinder `t = θ` of `Q τ`, with
+      `√θ = G τ 0 / ℓ̂₀`, is a smooth function of `τ` with positive
+      derivative (*The motion in `τ`* below), so the item uses `τ` as
+      the parameter, and #12796 may compose with its inverse.
+    - *The bottom end.* For `τ ≤ 0`, `β τ = 1`, so
+      `G τ = P (-ε * τ)`, a leaf of the profile of `M`; for
+      `τ ∈ Icc (-v₁ / ε) 0`, with `v₁ = log (u_m / u_c)`, it is
+      covered by `exists_gradualProfile_bounds`. The dilation
+      `√u * Q τ (R / √u)` is `gradualFamily δ₀ α γ ℓ u_c u R` exactly
+      when `τ = log (u_c / u) / ε` (*The parameters* of the item of
+      #12719: both are `√(u / ℓ̂₀ ^ 2) * P (log (u / u_c)) (R / √(u / ℓ̂₀ ^ 2))`).
+      So #12796 can take `τ u = log (u_c / u) / ε` on labels around
+      `u_c`: the join and `M` are then one formula on an interval of
+      labels past `u_c` on the side of `M`, which are interior labels
+      of `M`, and the join's own labels run past `u_c` too. This meets
+      both points of the reviews: regularity from
+      `IsMarginLeafFamily.exists_shapeLevel` at interior labels only
+      (approving review of #12802), and `t * Hₜ = u` only on
+      `Ioo u_c u_m` (approving review of #12779). The axis value is
+      `G 0 0 = r₀`, which `gradualFamily_self_zero` reads.
+    - *The pieces of each leaf*, for `τ ∈ Icc 0 τ₂`, so
+      `β ∈ Icc 1 (2 * β₁)` and `v ∈ Icc (-ε) 0`:
+      1. The cylinder `G τ = L_{β,v}` on `Icc 0 (1 / 8)`, of radius
+         `r τ = exp (1 / 9) * δ * exp (-(∫ z in 0..y_x, ω_β z) - v)`.
+      2. The raised lead-in on `Icc (1 / 8) (y_h - ξ₀ * δ)`, where
+         `G τ = L_{β,v}` and the leaf moves.
+      3. From `y_h - ξ₀ * δ` on, `G τ = P 0`: `L_{β,v}` there does not
+         depend on `β` (`Φ_β = F` for `ξ ≤ ξ₀`) nor on `v`
+         (`y ≥ 7 / 10`), and `P 0 = L_{1,0}` up to `y_x - δ / 4`.
+         So the end of the lead-in, the crossing, the Struwe piece,
+         the line, the join of #12495 and the standard leaf are those
+         of `P 0`, with their bounds from the item of #12719.
+      `G τ = L_{β,v}` on `Iic (y_x - δ / 4)`: `L_{β,v}` increases in `y`,
+      so on `Iic y_h` it is at most `exp ε * exp (-17 / 9) * δ < 6 * δ / 7`,
+      more than `δ / 100` below `κ₀ * δ ≤ S`, and from `y_h` on it is
+      `L`, so piece 3 of the item of #12719 applies as it is.
+    - *The cylinder radii.* `r` increases, `r 0 = r₀`, and
+      `r τ ≤ exp ε * exp (-17 / 9) * δ ≤ δ / 6`. Below, for
+      `β ≥ 1`: on `Icc (y_h - (ξ₀ + 1) * δ) y_h`,
+      `∫ ω_β ≤ ∫ ξ in 0..ξ₀ + 1, 1 / (2 + F ξ) ≤ 1 / 2 + log (1 + ξ₀ / 2)`;
+      on `Icc (1 / 4) (y_h - (ξ₀ + 1) * δ)`, `g_β ≥ β * d + δ` with
+      `d = y_h - y - (ξ₀ + 1) * δ`, so `∫ ω_β ≤ (1 / β) * log ((1 + β) / δ)`;
+      on `Icc (1 / 8) (1 / 4)`, `g_β ≥ 13 / 20` gives `1 / 5`; and
+      over `Icc y_h y_x`, `2`. As `(1 + β) ^ (1 / β) ≤ 2` and
+      `v ≤ 0`, `r τ ≥ δ ^ (1 + 1 / β τ) / (28 * (1 + √β₁))`.
+    - *The top leaf*, from which #12825 starts: `G τ₁` with
+      `τ₁ = κ + Λ * (1 - 1 / β₁)`, where `β = β₁` and `v = -ε * κ`.
+      Its cylinder radius lies in
+      `Icc (δ ^ (1 + 1 / β₁) / (28 * (1 + √β₁))) (δ / 6)`, and from
+      `y_h - ξ₀ * δ` on it is `P 0`. The family runs on to `τ₂ > τ₁`
+      with the same bounds, so #12825 has an interval of parameters
+      past the top leaf on both sides to overlap with. With
+      `β₁ = 1 / (2 * γ ^ 2)` and `δ₀` the largest value the
+      hypothesis allows, the top cylinder is a power of `γ` times `δ`.
+    - *The bounds on each leaf*, for `τ ∈ Icc 0 τ₂`, at every `y > 0`.
+      Write `q = log (G τ)`, `q_y`, `q_yy` for its `y`-derivatives.
+      - *Slopes.* On 1 and 2, `L_{β,v} / g_β` increases on
+        `Icc (1 / 4) y_h`, as `d/dy (log (L / g_β)) = (1 - g_β') / g_β > 0`,
+        so `∂G/∂y ≤ L (y_h) / (2 * δ) ≤ 1 / 12`; the label term
+        `10 * v * F'' (10 * y - 6)` is `≤ 0` and at most `ω_β / 5` in size, as
+        `ω_β ≥ 1 / (43 * β₁ / 50)` on `Icc (3 / 5) (7 / 10)`
+        (`g_β ≤ β * (y_h - y) + 2 * δ`), so `q_y ∈ Icc (4 * ω_β / 5) ω_β`.
+        On 3, those of `P 0`. So `0 ≤ ∂G/∂y ≤ 2 / γ`, and
+        `G * ∂G/∂y ≤ δ ≤ (2 / γ) ^ 2 * y` where `∂G/∂y ≠ 0` on 1 and 2.
+      - *Margin* `γ ^ 2 / 13`. On 1, `1 / 2`. On 2, `1 / 30` by
+        `isShapeLevelMarginAt_shapeGraphOverR_iff`, with
+        `ρ' ≤ 1 / 12`, `ρ * ρ' ^ 3 / R ≤ δ` and `|ρ * ρ''|` at most
+        `1 / 32` plus an absolute constant times `δ ^ 2 * (1 + C_F)`.
+        For `y ≥ 1 / 4`, without the label term,
+        `ρ * ρ'' = (L / g_β) ^ 2 * (1 + Φ_β' ξ) ≤ 1 / 144 + (L / δ) ^ 2 * Φ_β' ξ / (2 + Φ_β ξ) ^ 2 ≤ 1 / 32`,
+        as `Φ_β' ≤ (2 + Φ_β) ^ 2`: for `ξ < ξ₀`, `Φ_β' ≤ 1`, and for
+        `ξ ≥ ξ₀`, `Φ_β' ≤ β ≤ ξ₀ ^ 2` while `Φ_β ≥ ξ₀ - κ`. The label
+        term lowers `q_y` and adds `100 * v * F'''` to `q_yy`, which
+        `L ≤ δ / 6` turns into at most `δ ^ 2 * C_F / β₁`. On
+        `Icc (1 / 8) (1 / 4)`, `|ω_β'| ≤ 30` and `ω_β ≤ 2` give
+        `ρ * ρ'' ≤ 34 * L ^ 2 ≤ δ ^ 2`. On 3, those of `P 0`.
+      - *Second derivative* `G * |∂²G/∂y²| ≤ C / (γ ^ 8 * ℓ ^ 4)`, with
+        the `C` of `exists_gradualProfile_bounds`: at most `1 / 32` on
+        2 off the strip, an absolute constant on the strip and on 1,
+        and that of `P 0` on 3.
+      - *For the dilation*, in the form of (D1)–(D3) of #12719. (R1)
+        `0 ≤ q_y`, and `|q_yy| ≤ 4 * β₁ * q_y ^ 2 + 30 + C_F / β₁`, the last
+        two terms only on `Iic (7 / 10)`: on `Icc (1 / 4) y_h`,
+        `ω_β' = Φ_β' ξ / g_β ^ 2 ∈ Icc 0 (2 * β₁ * ω_β ^ 2)`, and on
+        `Icc (1 / 8) (1 / 4)`, `|ω_β'| ≤ 30` (`g_β ≥ 13 / 20`,
+        `Φ_β' / g_β ^ 2 ≤ 3`). (R2) On 2, `y * q_y ≤ 2` only where
+        `y ≤ y_h - 1 / (13 * β)`, as `y * q_y ≤ 2` gives
+        `g_β ≥ y / 3` there. (R3) `|G * ∂²G/∂y²| ≤ (1 + 2 * β₁) * (∂G/∂y) ^ 2`
+        on `Icc (1 / 4) y_h` off the strip, and (D3) of #12719 on 3.
+    - *The motion in `τ`.* Write
+      `m_β y = ∂(log L_{β,v} y)/∂β = ∫ z in y..y_x, F' (8 * z - 1) * δ * F ((y_h - z) / δ - ξ₀) / g_β z ^ 2`.
+      Then `∂(log G)/∂τ = β' * m_β + ε * (1 - F' τ) * h_P` on 1 and 2,
+      and `0` on 3. With `δ * F (ξ - ξ₀) ≤ g_β / β`:
+      - `m_β ≥ 0`, it vanishes on `Ici (y_h - ξ₀ * δ)`, and
+        `∂m_β/∂β ∈ Icc (-(2 / β) * m_β) 0`. From above
+        `m_β ≤ (1 / β) * ∫ ω_β ≤ 7 / (10 * β) + log ((1 + β) / δ) / β ^ 2`,
+        so `β ^ 2 * m_β / Λ ≤ 3`. From below, on
+        `Iic (y_h - 1 / (13 * β))`, the part of the integral where
+        `y_h - z ∈ Icc (2 * (ξ₀ + 1) * δ) (1 / (13 * β))`, where the
+        integrand is at least `1 / (8 * β ^ 2 * (y_h - z))`, gives
+        `m_β ≥ Λ / (16 * β ^ 2)`, by `2 * 10 ^ 4 * β₁ ^ 3 * δ₀ ≤ 1`.
+        So `β' * m_β ∈ Icc (F' τ / 16) (3 * F' τ)` there.
+      - *The speed in `τ`.* `∂(log G)/∂τ ∈ Icc 0 4` everywhere, and at
+        each `(τ, y)` either `∂(log G)/∂τ ≥ 1 / (100 * β₁)` or
+        `y * q_y ≥ 6 / 5`. On `Iic (3 / 5)`, `h_P = 1` and the sum is at
+        least `min (1 / 16) ε`. On `Icc (3 / 5) (y_h - 1 / (13 * β))`, if
+        `F' τ ≥ 1 / 10` it is at least `1 / 160`; otherwise `τ < 1`,
+        `F τ ≤ τ * F' τ < 1 / 10` (`F` convex), `β ≤ 26 / 25` as
+        `Λ ≥ 4`, and
+        `y * q_y ≥ 3 / (5 * (26 / 25 * 41 / 100 + 2 * δ)) - 14 * ε ≥ 6 / 5`,
+        as `y_h - y ≤ 41 / 100` and the label term is at most `20 * ε`.
+        Elsewhere on 2, `y * q_y > 2` by (R2); on 3, `y * q_y ≥ 7 / 5` by
+        (D2) of #12719.
+      - *Second derivatives.* `|∂²(log G)/∂τ²| ≤ 19`, from
+        `β'' = F'' * β ^ 2 / Λ + 2 * F' ^ 2 * β ^ 3 / Λ ^ 2`,
+        `β ≤ Λ` and the bounds on `m_β` and `∂m_β/∂β`; and
+        `|∂²(log G)/∂τ∂y| ≤ 2 * q_y`, from
+        `|∂ω_β/∂β| ≤ ω_β / β`, `β ≤ Λ`, `q_y ≥ 4 * ω_β / 5` and
+        `ε * |h_P'| ≤ 20 * ε ≤ q_y / 4` on the strip. On 3 both vanish.
+      - *What #12796 can use.* With `τ u = log (u_c / u) / ε` on all of
+        the bottom, the labels `u ∈ Icc (u_c * exp (-ε * τ₂)) u_c`, and
+        `ε * τ₂ ≤ (κ + Λ) / (100 * β₁)` is bounded once `β₁` is of the
+        order of `Λ`; otherwise #12796 may let `τ` run faster away from
+        `u_c`, where `F' τ = 1`. The speed of `J u R = √u * Q (τ u) (R / √u)` is
+        `k / u` with
+        `k = (y * q_y - 1) / 2 + (1 / ε) * ∂(log G)/∂τ`, at least `1 / 2`
+        where `y * q_y ≤ 6 / 5` and at least `y * q_y / 12` elsewhere, and
+        at most `y * q_y / 2 + 400 * β₁`. The second derivatives in `u`
+        are products of `y * q_y`, `y ^ 2 * q_yy`, `(1 / ε) * y * ∂²(log G)/∂τ∂y`
+        and `(1 / ε) ^ 2 * ∂²(log G)/∂τ²`, which (R1), (R3) and the
+        bounds above put within a power of `β₁` of `k ^ 2`, in the
+        way of *Where each clause comes from* in the item of `M`.
+    - *Step 3 of the route of `exists_modelSurround`.* The axis radius
+      of the dilated leaf is `√u * r τ / ℓ̂₀ ≤ δ₀ / 3` for `u ≤ 2`,
+      and `δ₀ < γ * exp (-8 - u / (8 * γ ^ 2))` for `u ≤ 2` by the
+      hypothesis on `δ₀`, so the argument of *Near the axis* in the
+      item of `M` applies with `δ₀ / 3` in place of `3 * δ₀ ^ 2`.
+    - *Sources.* `CieliebakEliashberg2012`, §4.7, Propositions 4.33 and
+      4.34, with Lemma 4.31 for the Struwe piece and Proposition 4.30
+      for margins read off a shape. The raised lead-in and its
+      schedules are this design's.
+    - *Building issues*, in order, after those of the profile (#12719):
+      - `raisedLogSlope`, `raisedLead`, `raisedProfile` with their
+        `_def` lemmas, the schedules, smoothness, the values at
+        `β = 1` and for `τ ≤ 0` (`G τ = P (-ε * τ)`), the pieces 1–3
+        and the cylinder radii (`Surround/RaisedProfile.lean`), about
+        300 lines, blocked by the first building issue of the profile.
+      - The bounds on each leaf: slopes, margin, second derivative and
+        (R1)–(R3), as `exists_raisedProfile_bounds` in the form of
+        `exists_gradualProfile_bounds`, under the hypotheses of the
+        latter and those on `β₁` of *The data* (same file), about 400
+        lines, blocked by the first, by the building issue of
+        `exists_gradualProfile_bounds` and by those of
+        `isShapeLevelMarginAt_shapeGraphOverR_iff` and
+        `isShapeLevelMarginAt_shapeGraphOverR_smoothedMin`.
+      - The motion in `τ`, as `exists_raisedProfile_motion`: the bounds
+        on `m_β`, the speed in `τ` and its alternative with
+        `y * q_y ≥ 6 / 5`, and the second derivatives (same file), about
+        300 lines, blocked by the first two. This item defines no
+        predicate; #12796 states the join with `IsMarginLeafFamily`
+        from these two statements.
+
   *The join `M`–`S` (#12797).* The leaves of the chain between the
   leaf `u_m` of `M` and the first leaf of its `S`. Write
   `ℓ̂₀ = sqrtBendLabel α γ ℓ 0`, as in the item of `M`.
