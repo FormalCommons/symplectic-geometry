@@ -40,7 +40,8 @@ set `B`, and consider its pencil map on the complement of `B`. This file shows:
   `RescaledUnitaryCharts`: on a closed manifold of dimension `2 (j + 2)`, the fibre closure over
   a regular value is the image of a symplectic submanifold embedding of a compact manifold `Z`
   whose fundamental class is pushed forward to the cap product of the Euler class of
-  `PowerBundle P k` with `[M]`, by the zero-set criterion of `AsymptoticallyHolomorphic/ZeroSet`.
+  `PowerBundle P k` with `[M]`, by
+  `SymplecticGeometry.exists_symplecticSubmanifoldEmbedding_zeroSet_of_norm_dbar_lt`.
   Its statement follows `SymplecticGeometry.eventually_exists_symplecticSubmanifoldEmbedding`.
 
 The first four put each fibre closure over a regular value of the pencils of
@@ -364,7 +365,6 @@ theorem RescaledUnitaryCharts.exists_symplecticSubmanifoldEmbedding_fiberClosure
         ((hi.isNondegenerate_mpullback.volumeOrientation hE').toHomologicalOrientation
           (n := 2 * j + 1) (by omega)).mapFundamentalClass
           (by omega) ⟨i, hi.isSmoothEmbedding.contMDiff.continuous⟩ := by
-  have := ChartedSpace.secondCountable_of_sigmaCompact E M
   have hsm := D.contMDiff_smul_sub_smul_of_contDiffAt_reading hρ₀ hk hk0 hs a b
   have hdom :=
     D.norm_complexAntilinearPart_smul_sub_smul_lt_norm_complexLinearPart_of_isRegularValue
@@ -372,25 +372,10 @@ theorem RescaledUnitaryCharts.exists_symplecticSubmanifoldEmbedding_fiberClosure
   have hE : Module.finrank ℝ E' + Module.finrank ℝ (PowerModel k) = Module.finrank ℝ E := by
     rw [PowerModel.finrank_real_eq_two, hn, hE']
     ring
-  have hT := isTransverse_of_norm_dbar_lt (g := hc.riemannianBundle)
-    (PowerBundle.finrank_eq_one P k) (powerConnection α k)
-    (fun x _ ↦ (hsm x).mdifferentiableAt (by simp)) hdom
-  let := transverseZeroSetChartedSpace (E := E') (by simp) hsm hT hE
-  have := isManifold_transverseZeroSet (E := E') (by simp) hsm hT hE
-  have : CompactSpace {y : M | b • (s y).1 - a • (s y).2 = 0} :=
-    VectorBundle.compactSpace_setOfPred_eq_zero ℝ (b := _root_.id) hsm.continuous
-  have hsymp := isSymplecticSubmanifoldEmbedding_zeroSet_of_norm_dbar_lt hc
-    (PowerBundle.finrank_eq_one P k) (powerConnection α k) hsm hdom hE
-  have hclass := singularCap_complexEulerClass_fundamentalClass_of_norm_dbar_lt hc
-    (PowerModel.finrank_eq_one k) (powerConnection α k) hsm hdom hE hE'
-  have hi : hc.tames.isNondegenerate.IsSymplecticSubmanifoldEmbedding 𝓘(ℝ, E')
-      (Subtype.val : {y : M | b • (s y).1 - a • (s y).2 = 0} → M) := by
-    simpa using hsymp
-  -- The orientation of the zero set in `hclass` is that of the pull-back of `σ` along the
-  -- embedding `SmoothEmbedding.ofTransverseSection`, whose underlying map is `Subtype.val`.
-  refine ⟨{y : M | b • (s y).1 - a • (s y).2 = 0}, inferInstance, inferInstance, inferInstance,
-    inferInstance, inferInstance, Subtype.val, hi, ?_, by convert hclass using 4; simp⟩
-  rw [Subtype.range_coe, fiberClosure_pencilMap_mk_eq hB hab]
+  obtain ⟨Z, _, _, _, _, _, i, hi, hrange, hclass⟩ :=
+    exists_symplecticSubmanifoldEmbedding_zeroSet_of_norm_dbar_lt hc
+      (PowerModel.finrank_eq_one k) (powerConnection α k) hsm hdom hE hE'
+  exact ⟨Z, _, _, _, _, _, i, hi, hrange.trans (fiberClosure_pencilMap_mk_eq hB hab).symm, hclass⟩
 
 end Embedding
 
