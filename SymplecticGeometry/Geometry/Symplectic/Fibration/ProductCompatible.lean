@@ -8,12 +8,6 @@ module
 public import SymplecticGeometry.Geometry.Symplectic.Fibration.Basic
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Smooth
 import SymplecticGeometry.Geometry.Manifold.FiberBundle.MapFiber
-import SymplecticGeometry.Geometry.Manifold.MFDeriv.Atlas
-import SymplecticGeometry.Geometry.Symplectic.Manifold.Surface
-import SymplecticGeometry.Geometry.Symplectic.Manifold.TwoForm
-import SymplecticGeometry.Geometry.Symplectic.Manifold.Volume
-import SymplecticGeometry.Geometry.Symplectic.Orientation
-import SymplecticGeometry.LinearAlgebra.Symplectic.Prod
 import TauCeti.Geometry.Manifold.DifferentialForm.Closed
 
 /-!
@@ -28,13 +22,9 @@ compatible with the oriented atlas
 
 Through the derivative `D` of a chart at a point `x` with `e x = (b', u)`, the form at `x` on
 `D⁻¹ (a₁, w₁)` and `D⁻¹ (a₂, w₂)` is `β_{b'}(a₁, a₂) + σ_u(w₁, w₂)`: the pull-back of the product
-of the area forms `β_{b'}` and `σ_u`. It is so nondegenerate, and `D` carries its symplectic
-orientation to the product of those of `β_{b'}` and `σ_u`, which are `oB` and `oF`. These are the
-shear lemmas `TauCeti.SymplecticForm.nondegenerate_of_apply_symm_eq_prod_shear` and
-`TauCeti.SymplecticForm.map_orientation_of_apply_symm_eq_prod_shear` with the shear `0`. The
-proof follows that of
-`SymplecticGeometry.IsCircleConnectionForm.isOrientedCompatible_smul_associatedForm_add`
-(`Fibration/WeinsteinCompatible.lean`), where the shear is not `0`.
+of the area forms `β_{b'}` and `σ_u`, sheared by `0`, so the criterion
+`TauCeti.MapFiber.Atlas.IsOrientedCompatible.of_apply_mfderiv_symm_eq_prod_shear`
+(`Fibration/Basic.lean`) applies.
 
 ## Main results
 
@@ -121,10 +111,6 @@ theorem IsOrientedCompatible.of_apply_eq_mpullback_snd_trivAt (hA : A.IsContMDif
     {β : SmoothTwoForm IB B} (hβ : oB.IsPositive β.val) :
     A.IsOrientedCompatible hA oB oF (τ + SmoothForm.mpullback proj hA.contMDiff_proj β) := by
   have hEB : Module.finrank ℝ EB = 2 := by simpa using oB.card_eq.symm
-  have hEF : Module.finrank ℝ EF = 2 := by simpa using oF.card_eq.symm
-  have hσ' : σ.IsNondegenerate := hσ.isSymplectic.isNondegenerate
-  have hβ' : β.IsNondegenerate := hβ.isSymplectic.isNondegenerate
-  have hd (b : B) := hA.mdifferentiable_trivAt (by simp) b
   -- The form restricts to `σ` on the fibres, since `proj^* β` vanishes there.
   have hR : A.RestrictsTo σ (τ + SmoothForm.mpullback proj hA.contMDiff_proj β) :=
     (restrictsTo_add_iff (restrictsTo_of_apply_eq_mpullback_snd_trivAt hA hτ) _).2
@@ -133,50 +119,12 @@ theorem IsOrientedCompatible.of_apply_eq_mpullback_snd_trivAt (hA : A.IsContMDif
         exact (A.trivAt b).mpullback_fiberInclusionMap_mpullback_eq_zero hb' two_ne_zero
           β.val
   -- Through the derivative of a chart, the form is the product of the area forms of `β` and `σ`.
-  have key (b : B) {x : M} (hx : x ∈ (A.trivAt b).source)
-      (X Y : TangentSpace IB ((A.trivAt b) x).1 × TangentSpace IF ((A.trivAt b) x).2) :
-      (τ + SmoothForm.mpullback proj hA.contMDiff_proj β).bilinFormAt x
-          (((hd b).mfderiv hx).toLinearEquiv.symm X) (((hd b).mfderiv hx).toLinearEquiv.symm Y) =
-        hβ'.symplecticFormAt ((A.trivAt b) x).1 X.1 Y.1 +
-          hσ'.symplecticFormAt ((A.trivAt b) x).2 (X.2 + (0 : _ →ₗ[ℝ] _) X.1)
-            (Y.2 + (0 : _ →ₗ[ℝ] _) Y.1) := by
-    rw [TauCeti.SmoothTwoForm.IsNondegenerate.symplecticFormAt_apply,
-      TauCeti.SmoothTwoForm.IsNondegenerate.symplecticFormAt_apply,
-      ← SmoothForm.bilinFormAt_apply, ← SmoothForm.bilinFormAt_apply, LinearMap.zero_apply,
-      LinearMap.zero_apply, add_zero, add_zero]
-    exact add_mpullback_apply_mfderiv_symm hA β hx (hτ b x hx) X Y
-  have hω : SmoothTwoForm.IsNondegenerate
-      (τ + SmoothForm.mpullback proj hA.contMDiff_proj β) := by
-    refine SmoothTwoForm.isNondegenerate_def.2 fun x ↦ ?_
-    exact TauCeti.SymplecticForm.nondegenerate_of_apply_symm_eq_prod_shear _ _ 0 _
-      (key _ ((A.trivAt _).mem_source.2 (A.mem_baseSet_trivAt _)))
-  have hP : Module.finrank ℝ (EB × EF) = 2 + 2 := by rw [Module.finrank_prod, hEB, hEF]
-  have hM (b : B) {x : M} (hx : x ∈ (A.trivAt b).source) : Module.finrank ℝ EM = 2 + 2 := by
-    -- The tangent space of `M` at `x` is `EM` by definition.
-    exact ((hd b).mfderiv hx).toLinearEquiv.finrank_eq.trans hP
-  refine .of_isPositive_mpullback
-    ⟨hτc.add ((SmoothForm.isClosed_of_finrank_le hEB.le β).mpullback _ _), hω⟩
+  refine .of_apply_mfderiv_symm_eq_prod_shear
+    (hτc.add ((SmoothForm.isClosed_of_finrank_le hEB.le β).mpullback _ _))
     (fun b _ hb' ↦ by rw [hR.mpullback_fiberInclusionMap_eq hA hb']; exact hσ)
-    fun b x hx ↦ ⟨hM b hx, ?_⟩
-  rw [TauCeti.Manifold.Orientation.isOrientationPreservingAt_iff]
-  refine ⟨(hd b).mfderiv hx, ContinuousLinearMap.ext fun u ↦ congrFun ((hd b).coe_mfderiv hx) u,
-    ?_⟩
-  -- The two area forms have the orientations `oB` and `oF`, being positive for them.
-  have h₁ : oB.orientationAt ((A.trivAt b) x).1 =
-      (hβ'.symplecticFormAt ((A.trivAt b) x).1).orientation hEB := by
-    rw [← hβ'.orientation_eq_of_isPositive hEB hβ,
-      TauCeti.SmoothTwoForm.IsNondegenerate.orientationAt_orientation]
-  have h₂ : oF.orientationAt ((A.trivAt b) x).2 =
-      (hσ'.symplecticFormAt ((A.trivAt b) x).2).orientation hEF := by
-    rw [← hσ'.orientation_eq_of_isPositive hEF hσ,
-      TauCeti.SmoothTwoForm.IsNondegenerate.orientationAt_orientation]
-  rw [TauCeti.SmoothTwoForm.IsNondegenerate.orientationAt_orientation,
-    TauCeti.Manifold.Orientation.orientationAt_prod, h₁, h₂]
-  refine TauCeti.SymplecticForm.map_orientation_of_apply_symm_eq_prod_shear
-    (V := TangentSpace IM x) _ _ 0 _ (hω.symplecticFormAt x) ?_ hEB hEF (hM b hx)
-  intro X Y
-  rw [TauCeti.SmoothTwoForm.IsNondegenerate.toBilinForm_symplecticFormAt]
-  exact key b hx X Y
+    fun b x hx ↦ ⟨β, hβ, σ, hσ, 0, fun X Y ↦ ?_⟩
+  rw [LinearMap.zero_apply, LinearMap.zero_apply, add_zero, add_zero]
+  exact add_mpullback_apply_mfderiv_symm hA β hx (hτ b x hx) X Y
 
 end TauCeti.MapFiber.Atlas
 
