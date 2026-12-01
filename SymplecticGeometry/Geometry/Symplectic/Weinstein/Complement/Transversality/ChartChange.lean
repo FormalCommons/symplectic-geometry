@@ -32,6 +32,8 @@ coordinates of `TauCeti.complexToRealEuclideanIsometry ι`
 * `SymplecticGeometry.RescaledUnitaryCharts.delReading_sub_smul_gaussianDel_apply`: where the
   reading of `s` is `q * G` near `w`, the coordinates at `w` of the difference below are those
   of the model `∂` of `q * G` for `J_{k,x}` minus that for `J₀`.
+* `SymplecticGeometry.RescaledUnitaryCharts.delReading_sub_smul_gaussianDel_eventuallyEq`: the
+  same near a point where `q` is `C¹`, as an eventual equality of functions.
 * `SymplecticGeometry.RescaledUnitaryCharts.delReading_mul_gaussian`: there is a constant `C`
   such that, for all large `k`, every centre `x`, every section `s` and every `q` with
   `D.reading k x s = q * G` on the ball of radius `2`, at each point `z` of that ball where `q` is
@@ -168,6 +170,28 @@ theorem delReading_sub_smul_gaussianDel_apply {k : ℕ} {x : M} {s : Π y, Power
   rw [PiLp.sub_apply, PiLp.smul_apply, smul_eq_mul, delReading_def, Function.comp_apply,
     stdFrameCoords_apply_apply, modelDelWith_congr_of_eventuallyEq hsq, ← h, sub_apply]
 
+/-- **`∂ s` minus the Gaussian `∂` of `q`, near a point.** If the reading of `s` in the chart
+centred at `x` agrees near `z` with `q * G`, for the Gaussian `G y = exp (-‖y‖ ^ 2 / 4)`, and `q`
+is `C¹` at `z`, then near `z`, `D.delReading k x s - G • gaussianDel (1 / 2) (q ∘ e) ∘ e.symm`,
+for `e = complexToRealEuclideanIsometry ι`, is `stdFrameCoords ι ℂ` applied to the model `∂` of
+`q * G` for the pushed-forward structure `J_{k,x}` minus its model `∂` `modelDel` for the
+standard structure. -/
+theorem delReading_sub_smul_gaussianDel_eventuallyEq {k : ℕ} {x : M}
+    {s : Π y, PowerBundle P k y} {q : StdSpace ι → ℂ} {z : StdSpace ι}
+    (hsq : D.reading k x s =ᶠ[𝓝 z] fun y ↦ q y * Real.exp (-‖y‖ ^ 2 / 4))
+    (hq : ContDiffAt ℝ 1 q z) :
+    (fun w ↦ D.delReading k x s w - (Real.exp (-‖w‖ ^ 2 / 4) : ℂ) •
+        gaussianDel (1 / 2) (q ∘ complexToRealEuclideanIsometry ι)
+          ((complexToRealEuclideanIsometry ι).symm w)) =ᶠ[𝓝 z]
+      stdFrameCoords ι ℂ ∘ fun w ↦
+        modelDelWith (J.chartPushforward (D.chart k x).toOpenPartialHomeomorph)
+          (fun y ↦ q y * Real.exp (-‖y‖ ^ 2 / 4)) w -
+        modelDel (fun y ↦ q y * Real.exp (-‖y‖ ^ 2 / 4)) w := by
+  filter_upwards [hsq.eventually_nhds, hq.eventually (by simp)] with w hw hqw
+  ext i
+  rw [D.delReading_sub_smul_gaussianDel_apply hw (hqw.differentiableAt one_ne_zero) i,
+    Function.comp_apply, stdFrameCoords_apply_apply]
+
 /-- **The reading of `∂ s` for a reading `q * G`.** On a boundaryless manifold, for rescaled
 unitary charts of radius `ρ₀ > 0`, there is a constant `C ≥ 0` such that, for all large `k`,
 every centre `x`, every section `s` of `PowerBundle P k` and every `q : StdSpace ι → ℂ` with
@@ -205,12 +229,8 @@ theorem delReading_mul_gaussian [I.Boundaryless] (hρ₀ : 0 < ρ₀) :
   have heq : (fun w ↦ D.delReading k x s w - (Real.exp (-‖w‖ ^ 2 / 4) : ℂ) •
       gaussianDel (1 / 2) (q ∘ e) (e.symm w)) =ᶠ[𝓝 z]
       T ∘ fun w ↦ modelDelWith Jx g w - modelDelWith J₀ g w := by
-    filter_upwards [isOpen_ball.mem_nhds hz, hq.eventually (by simp)] with w hw hqw
-    ext i
-    rw [D.delReading_sub_smul_gaussianDel_apply
-      (Filter.eventually_of_mem (isOpen_ball.mem_nhds hw) hsq)
-      (hqw.differentiableAt (by norm_num)) i, modelDel_def, Function.comp_apply,
-      stdFrameCoords_apply_apply]
+    simpa only [modelDel_def] using D.delReading_sub_smul_gaussianDel_eventuallyEq
+      (Filter.eventually_of_mem (isOpen_ball.mem_nhds hz) hsq) (hq.of_le (by norm_num))
   have hJx : ContDiffAt ℝ 1 Jx z :=
     (J.contDiffAt_chartPushforward (D.chart k x) hzt).of_le
       (by exact_mod_cast le_top)
@@ -319,11 +339,9 @@ theorem fderiv_delReading_zero_eq_of_fderiv_eq_zero [I.Boundaryless] {k : ℕ} (
     simp
   have hE : HasFDerivAt (fun w ↦ modelDelWith Jx g w - modelDel g w)
       (0 : StdSpace ι →L[ℝ] StdSpace ι →L[ℝ] ℂ) 0 := by
-    have hJx : DifferentiableAt ℝ Jx 0 :=
-      (J.contDiffAt_chartPushforward (D.chart k x) (D.zero_mem_chart_target hk x)).differentiableAt
-        (by simp)
     simp only [modelDel_def]
-    exact hasFDerivAt_modelDelWith_sub_modelDelWith_zero hJx (differentiableAt_const _)
+    exact hasFDerivAt_modelDelWith_sub_modelDelWith_zero
+      (D.differentiableAt_chartPushforward_zero hk x) (differentiableAt_const _)
       (D.chartPushforward_zero_eq hk x)
       ((contDiffAt_modelConnection (n := 1) (hq.mul hG)).differentiableAt one_ne_zero) hconn
   -- So the reading of `∂ s` and `G • gaussianDel (1 / 2) (q ∘ e) ∘ e.symm` have the same
@@ -331,11 +349,8 @@ theorem fderiv_delReading_zero_eq_of_fderiv_eq_zero [I.Boundaryless] {k : ℕ} (
   set Φ : StdSpace ι → EuclideanSpace ℂ ι := fun w ↦
     (Real.exp (-‖w‖ ^ 2 / 4) : ℂ) • gaussianDel (1 / 2) (q ∘ e) (e.symm w)
   have hFΦ : (fun w ↦ D.delReading k x s w - Φ w) =ᶠ[𝓝 0]
-      fun w ↦ stdFrameCoords ι ℂ (modelDelWith Jx g w - modelDel g w) := by
-    filter_upwards [hsq.eventually_nhds, hq.eventually (by simp)] with w hw hqw
-    ext i
-    rw [D.delReading_sub_smul_gaussianDel_apply hw (hqw.differentiableAt (by norm_num)) i,
-      stdFrameCoords_apply_apply]
+      stdFrameCoords ι ℂ ∘ fun w ↦ modelDelWith Jx g w - modelDel g w :=
+    D.delReading_sub_smul_gaussianDel_eventuallyEq hsq (hq.of_le (by norm_num))
   have hgd : DifferentiableAt ℝ (gaussianDel (1 / 2) (q ∘ e)) (e.symm 0) := by
     rw [map_zero]
     exact (contDiffAt_gaussianDel (1 / 2) (n := 1)
