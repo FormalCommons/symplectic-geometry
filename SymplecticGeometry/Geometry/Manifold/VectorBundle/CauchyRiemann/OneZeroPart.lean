@@ -12,6 +12,7 @@ public import SymplecticGeometry.Analysis.Normed.Operator.ComplexLinearPart
 public import Mathlib.Topology.VectorBundle.Riemannian
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.CauchyRiemann.Basic
 import SymplecticGeometry.Geometry.Symplectic.Complex.InnerProductSpace
+import TauCeti.Analysis.Normed.Module.RCLike.Basic
 
 /-!
 # The `(1,0)`-part of a one-form
@@ -36,6 +37,10 @@ For a covariant derivative `D` on `V` and a section `s`, the one-form `η = D s 
 Both parts of a one-form with values in a product `V x × W x` are taken componentwise
 (`TauCeti.SmoothAlmostComplexStructure.oneZeroPart_prod`,
 `TauCeti.SmoothAlmostComplexStructure.zeroOnePart_prod`).
+
+For a metric on `T_x M` for which `j x` preserves norms, each part of a one-form has operator norm
+at most that of the one-form (`TauCeti.SmoothAlmostComplexStructure.norm_oneZeroPart_le`,
+`TauCeti.SmoothAlmostComplexStructure.norm_zeroOnePart_le`).
 
 Both parts are also written as Tau Ceti's `TauCeti.complexLinearPart` and
 `TauCeti.complexAntilinearPart` for the pointwise structures `j.almostComplexStructureAt x` and
@@ -403,6 +408,26 @@ theorem norm_zeroOnePart_smulRight (hj : ∀ v : TangentSpace I x, ‖j x v‖ =
   rw [zeroOnePart_smulRight_apply, oneZeroPart_smulRight_apply, norm_smul, norm_smul,
     ← Complex.norm_conj (2⁻¹ * (η v + Complex.I * η (j x v)))]
   simp [sub_eq_add_neg]
+
+/-- For a metric on `T_x M` for which `j x` preserves norms, the `(1,0)`-part of a one-form has
+operator norm at most that of the one-form. -/
+theorem norm_oneZeroPart_le (hj : ∀ v : TangentSpace I x, ‖j x v‖ = ‖v‖)
+    (η : TangentSpace I x →L[ℝ] W x) : ‖j.oneZeroPart η‖ ≤ ‖η‖ :=
+  ContinuousLinearMap.opNorm_le_bound _ (norm_nonneg η) fun v ↦ by
+    rw [oneZeroPart_apply, sub_eq_add_neg]
+    refine TauCeti.norm_two_inv_smul_add_le (η.le_opNorm v) ?_
+    rw [norm_neg, norm_smul, Complex.norm_I, one_mul, ← hj v]
+    exact η.le_opNorm _
+
+/-- For a metric on `T_x M` for which `j x` preserves norms, the `(0,1)`-part of a one-form has
+operator norm at most that of the one-form. -/
+theorem norm_zeroOnePart_le (hj : ∀ v : TangentSpace I x, ‖j x v‖ = ‖v‖)
+    (η : TangentSpace I x →L[ℝ] W x) : ‖j.zeroOnePart η‖ ≤ ‖η‖ :=
+  ContinuousLinearMap.opNorm_le_bound _ (norm_nonneg η) fun v ↦ by
+    rw [zeroOnePart_apply]
+    refine TauCeti.norm_two_inv_smul_add_le (η.le_opNorm v) ?_
+    rw [norm_smul, Complex.norm_I, one_mul, ← hj v]
+    exact η.le_opNorm _
 
 end Normed
 
