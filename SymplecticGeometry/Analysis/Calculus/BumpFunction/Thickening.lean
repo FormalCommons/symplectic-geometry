@@ -105,7 +105,7 @@ theorem exists_contDiff_cutoff_cthickening (K : Set E) {δ : ℝ} (hδ : 0 < δ)
     have hx1 : infDist x K < 3 / 2 * δ := by linarith
     refine (ρ.normed_convolution_eq_right (μ := μ) fun y hy ↦ ?_).trans (h1 x hx1)
     have := infDist_le_infDist_add_dist (x := y) (y := x) (s := K)
-    have : dist y x < δ / 2 := hy
+    have : dist y x < δ / 2 := by simpa [ρ] using hy
     rw [h1 y (by linarith), h1 x hx1]
   · -- The support of `g` lies in `cthickening (5 δ / 2) K`, and mollifying adds `δ / 2`.
     have hsupp : tsupport g ⊆ cthickening (5 / 2 * δ) K := by
@@ -122,7 +122,7 @@ theorem exists_contDiff_cutoff_cthickening (K : Set E) {δ : ℝ} (hδ : 0 < δ)
     rintro _ ⟨a, ha, y, hy, rfl⟩
     refine cthickening_cthickening_subset (by positivity) (by positivity) K
       (mem_cthickening_of_dist_le _ y _ _ (hsupp hy) ?_)
-    simpa [dist_eq_norm] using ha
+    simpa [dist_eq_norm, ρ] using ha
   · exact (norm_fderiv_le_of_lipschitz ℝ (hg.normed_convolution ρ (μ := μ)) (x₀ := x)).trans_eq
       (by rw [one_div]; exact NNReal.coe_mk _ _)
 

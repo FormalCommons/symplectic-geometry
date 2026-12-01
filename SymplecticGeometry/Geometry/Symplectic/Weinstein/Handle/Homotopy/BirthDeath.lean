@@ -165,7 +165,7 @@ theorem BirthDeathChart.exists_isGradientLike_add_smul_hamiltonianVectorField_ad
     (g := fun x ↦ μ (e x))
     (μ.contDiff.contDiffOn.congr fun z hz ↦ by
       simp [e.right_inv (hρt (ball_subset_closedBall hz))])
-    β.contDiff (by rw [β.tsupport_eq])
+    β.contDiff (by rw [β.tsupport_eq]; simp [β])
   have hKρ : e.symm '' closedBall 0 (ρ / 2) ⊆ K := image_mono (closedBall_subset_closedBall
     (by linarith))
   have hhK' : ∀ x ∉ K, h x = 0 := fun x hx ↦
@@ -231,7 +231,7 @@ theorem BirthDeathChart.exists_isGradientLike_add_smul_hamiltonianVectorField_ad
     filter_upwards [isOpen_ball.mem_nhds hw] with z hz
     have hzρ : z ∈ closedBall (0 : E) (ρ / 4) := ball_subset_closedBall (ball_subset_ball hr'ρ hz)
     have hzt : z ∈ e.target := hρt (closedBall_subset_closedBall (by linarith) hzρ)
-    have hβ1 : β z = 1 := β.one_of_mem_closedBall hzρ
+    have hβ1 : β z = 1 := β.one_of_mem_closedBall (by simpa [β] using hzρ)
     simp only [Function.comp_apply]
     rw [hhe z hzt, hβ1, e.right_inv hzt, one_smul, ← φ.eqOn_comp_symm_normalForm hzt]
     rfl

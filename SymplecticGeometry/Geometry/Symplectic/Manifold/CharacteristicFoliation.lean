@@ -266,7 +266,8 @@ private theorem eventually_fibreForm_eq (hp : IsCharacteristicSubmersion IB σ p
       simpa only [κ, h.domChart.extend_target'] using
         contMDiffOn_extend_symm h.domChart_mem_maximalAtlas
     -- The vectors that `p` reads as vertical are null directions of `α` on the ball.
-    let K : Submodule ℝ E := LinearMap.ker (LinearMap.fst ℝ _ _ ∘ₗ h.equiv.toLinearEquiv.toLinearMap)
+    let K : Submodule ℝ E :=
+      LinearMap.ker (LinearMap.fst ℝ _ _ ∘ₗ h.equiv.toLinearEquiv.toLinearMap)
     refine (convex_ball _ _).eq_of_extDeriv_eq_zero_of_sub_mem Metric.isOpen_ball
       (fun z hz ↦ (((σ.contDiffOn_mpullback hU hκ).contDiffAt
         (hU.mem_nhds (hball hz))).differentiableAt (by simp)).differentiableWithinAt)
