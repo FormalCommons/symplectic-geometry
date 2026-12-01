@@ -3391,11 +3391,19 @@ containing `ι '' closedBall 0 1`:
     the Struwe piece of `struweSwitchLeaf` at `ℓ = 7 * δ`, this is
     `log (r / δ) ∈ Ioo (64 / 5329) (256 / 4225)`.
   - *The second motion on all of `{E ≤ 1}`.* Let the stretch be the
-    `x ∈ Ioi 1` with
+    `x ∈ Ioc 1 (exp (9 / c ^ 2))` with
     `P c x - x * deriv (P c) x ≤ γ ^ 2 / 2 * P c x`, that is
-    `E c x ≥ 1 - γ ^ 2 / 2`; by the monotonicity above it is an interval
-    `Ioc 1 X`, and `X < exp (9 / c ^ 2)`, where
-    `2 * x * deriv (P c) x ≤ P c x`. On `Ioc 1 x_e` the dilation term
+    `E c x ≥ 1 - γ ^ 2 / 2`. The bound on `x` matters: as `x → ∞`,
+    `1 - E c x` behaves like `1 / (2 * log x)`, so the inequality holds
+    again far out, where `D` is negative. Put
+    `g x = (1 - γ ^ 2 / 2) * P c x - x * deriv (P c) x`; with
+    `s = √(log x)`, its derivative is
+    `(1 - γ ^ 2 * s ^ 2) / (2 * s ^ 3)`, positive while `s < 1 / γ`,
+    hence on all of `Ioc 1 (exp (9 / c ^ 2))`, where `s ≤ 3 / c < 1`.
+    `g x_e = -γ ^ 2 / 2 * P c x_e < 0`, and `g` is positive at
+    `exp (9 / c ^ 2)`, where `2 * x * deriv (P c) x ≤ P c x`. So the
+    stretch is `Ioc 1 X`, with `X` the unique zero of `g` in
+    `Ioo x_e (exp (9 / c ^ 2))`. On `Ioc 1 x_e` the dilation term
     of `D` is nonnegative, so `D ≥ 2 * α * γ ^ 2 * c`; on `Icc x_e X` it
     is at most `α * γ ^ 2 * (c + 1) / 2`, so
     `α * γ ^ 2 * c ≤ D ≤ 2 * α * γ ^ 2 * c`. The label derivative
@@ -3460,8 +3468,14 @@ containing `ι '' closedBall 0 1`:
       `7 ≤ c`), `two_mul_mul_deriv_struweShape_one_le` (at
       `exp (9 / c ^ 2)`) and `existsUnique_struweShape_one_eq_mul_deriv`
       (the crossing `x_e`, unique in `Ioi 1`, in
-      `Ioo (exp (1 / (c + 1) ^ 2)) (exp (4 / c ^ 2))`), about 250 lines,
-      blocked by nothing open.
+      `Ioo (exp (1 / (c + 1) ^ 2)) (exp (4 / c ^ 2))`),
+      `strictMonoOn_one_sub_mul_struweShape_one_sub_mul_deriv` (`g`
+      strictly increasing on `Ioc 1 (exp (9 / c ^ 2))` for
+      `γ ∈ Ioo 0 1` and `7 ≤ c`) and
+      `existsUnique_one_sub_mul_struweShape_one_eq_mul_deriv` (the end
+      `X` of the stretch, the unique zero of `g` in
+      `Ioc 1 (exp (9 / c ^ 2))`, in `Ioo x_e (exp (9 / c ^ 2))`), about
+      300 lines, blocked by nothing open.
     - `isShapeLevelMarginAt_struweShape_of_le_exp`: for `0 < δ`,
       `7 * δ ≤ c` and `r ∈ Ioc δ (δ * exp (9 * δ ^ 2 / c ^ 2))`, the
       margin `1 / 10` of `shapeGraph (struweShape δ 1 c)` at
@@ -3473,7 +3487,8 @@ containing `ι '' closedBall 0 1`:
       `λ u * (c̃' + λ' / λ u * (P - x * P'))` in `u` of
       `struweShape (λ u) 1 (λ u * c̃ u) r`, at `x = r / λ u`), and
       `pos_and_mem_Icc_struweShape_label_speed` (for `0 < α`,
-      `γ ∈ Ioo 0 1`, `7 ≤ c` and `x` in the stretch: `D` positive and
+      `γ ∈ Ioo 0 1`, `7 ≤ c` and `x ∈ Ioc 1 (exp (9 / c ^ 2))` with
+      `P c x - x * deriv (P c) x ≤ γ ^ 2 / 2 * P c x`: `D` positive and
       between the bounds above, and
       `x * deriv (P c) x / (2 * D) ∈ Icc (1 / (8 * α)) (1 / (α * γ ^ 2))`,
       with the sharper bounds of the hand-over on `Icc x_e X`), about
