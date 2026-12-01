@@ -4824,9 +4824,11 @@ containing `ι '' closedBall 0 1`:
        power of `γ`. Then `K' ≤ 8 * (ε + Λ + Λ ^ 2 / ε) / (γ ^ N₀ * P_e)`,
        a power of `1 / γ`, at the points of the criterion
        `9 * K' * P ≤ 72 * (ε + Λ + Λ ^ 2 / ε)`, and at the other points
-       the bound of item 5 of the previous point applies. So the ratio
-       of the third lemma of 14d8a is a power of `γ` at every point of
-       the level, and item 4 of the previous point no longer applies.
+       the bound of item 5 of the previous point applies. So, for a
+       family meeting item 7, the ratio of the third lemma of 14d8a
+       would be a power of `γ` at every point of the level, and item 4
+       of the previous point would no longer apply. *Whether `M` exists
+       (#12624)* shows that no such family exists.
     5. *The turns.* At the axis `ζ = 0` and `P = t * Hₜ = 1 / (2 * h)`
        with `h = -d(log r₀)/du`, `r₀` the radius of the turn. Step 3
        asks `log (γ / r₀) > (2 * γ ^ 2 + u) / (8 * γ ^ 2)`, whose
@@ -4878,9 +4880,11 @@ containing `ι '' closedBall 0 1`:
     common `σ₀`); and on each family the bound of item 5 of *What the
     margin needs on these leaves (#12586)*, an interval of `P`, as a
     corollary of the interval of `t * Hₜ` that
-    `IsMarginLeafFamily.exists_shapeLevel` gives; on
-    `M` also the criterion of *A margin of `Ψ` by itself where `P` is
-    small (#12592)* where `P` is small. `ℓ`, `δ₀`, `r_b`,
+    `IsMarginLeafFamily.exists_shapeLevel` gives. By *Whether `M`
+    exists (#12624)*, no family `M` meets the criterion of *A margin of
+    `Ψ` by itself where `P` is small (#12592)*, so the statement of `M`,
+    the joins and the gluing wait for the route that #12632 chooses.
+    `ℓ`, `δ₀`, `r_b`,
     `u_c`, `u_m` and `u₃` may stay parameters with explicit conditions;
     part 3 fixes them in terms of `γ`.
   - *Sources.* The book (`CieliebakEliashberg2012`, §4.7, Propositions
