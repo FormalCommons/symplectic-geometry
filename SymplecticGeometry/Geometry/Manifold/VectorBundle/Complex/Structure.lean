@@ -9,7 +9,7 @@ public import SymplecticGeometry.Geometry.Manifold.VectorBundle.ComplexStructure
 public import SymplecticGeometry.Topology.VectorBundle.Complex.RestrictScalars
 public import SymplecticGeometry.Topology.VectorBundle.Complex.Structure
 import Mathlib.Geometry.Manifold.VectorBundle.Hom
-import all TauCeti.Topology.VectorBundle.Complex.Structure
+import TauCeti.Topology.VectorBundle.Complex.Structure
 import TauCeti.Geometry.Manifold.ContMDiff.ContinuousLinearEquiv
 import TauCeti.Geometry.Manifold.VectorBundle.Hom.Basic
 import TauCeti.Topology.Algebra.Module.ContinuousLinearMap.Invertible
@@ -33,7 +33,11 @@ Write `K` for `J.toContinuousComplexStructure`. Over the base set of the trivial
 since `J` is a `Cⁿ` section of the endomorphism bundle; hence so do the complex-linear parts
 `K.complexLinearPart b₀ b` and, where these are invertible, their inverses. The coordinate
 changes of the complex trivializations of `K.Fiber` are built from these and from the coordinate
-changes of `V`, which gives the smoothness of the bundle. These proofs are the `Cⁿ` versions of
+changes of `V` (Tau Ceti's
+`TauCeti.Bundle.ContinuousComplexStructure.coordChangeL_trivializationAt_apply`, for the
+trivializations of the atlas, which by Tau Ceti's
+`TauCeti.Bundle.ContinuousComplexStructure.exists_eq_trivializationAt` are the preferred ones),
+which gives the smoothness of the bundle. These proofs are the `Cⁿ` versions of
 Tau Ceti's proofs of `TauCeti.Bundle.ContinuousComplexStructure.continuousOn_coord`,
 `continuousOn_complexLinearPart`, `continuousOn_inverse_complexLinearPart` and
 `continuousOn_realCoordChange` in `TauCeti/Topology/VectorBundle/Complex/Structure.lean`; the
@@ -42,10 +46,6 @@ smoothness of the identification of total spaces then follows from Tau Ceti's
 `TauCeti.contMDiff_hom_bundle_iff` and `TauCeti.contMDiff_bundle_symm`, and that of the
 identification along a pull-back from Tau Ceti's `Bundle.Pullback.contMDiff_iff`, as in the proof
 of `SymplecticGeometry.Bundle.ContMDiffComplexStructure.continuous_pullbackFiberEquiv`.
-
-The file imports all of Tau Ceti's `TauCeti.Topology.VectorBundle.Complex.Structure`: the atlas of
-the complex trivializations, in the body of `vectorPrebundle`, is not exposed, and the coordinate
-changes are Tau Ceti's private `realCoordChange`, which is used here rather than restated.
 
 ## Main results
 
@@ -131,7 +131,8 @@ theorem contMDiffOn_inverse_complexLinearPart [CompleteSpace F] (b₀ : M) :
   simp_rw [ContinuousLinearMap.ringInverse_eq_inverse]
   exact ((J.contMDiffOn_complexLinearPart b₀).mono
     (J.toContinuousComplexStructure.unitSet_subset b₀)).clm_inverse
-      fun b hb ↦ ContinuousLinearMap.isInvertible_iff_isUnit.2 hb.2
+      fun b hb ↦ ContinuousLinearMap.isInvertible_iff_isUnit.2
+        (J.toContinuousComplexStructure.mem_unitSet_iff.1 hb).2
 
 /-! ### The complex bundle -/
 
@@ -140,12 +141,17 @@ variable [FiniteDimensional ℝ F]
 variable (G : Type*) [NormedAddCommGroup G] [NormedSpace ℂ G] [FiniteDimensional ℂ G]
   [Fact (finrank ℝ F = 2 * finrank ℂ G)]
 
-/-- The coordinate changes of the complex trivializations of
-`J.toContinuousComplexStructure.Fiber`, as real linear maps, are `Cⁿ` on the overlaps of their
-base sets. -/
-private theorem contMDiffOn_realCoordChange (b₀ b₁ : M) :
+/-- The formula of Tau Ceti's
+`TauCeti.Bundle.ContinuousComplexStructure.coordChangeL_trivializationAt_apply` for the coordinate
+changes of the complex trivializations of `J.toContinuousComplexStructure.Fiber`, as real linear
+maps, is `Cⁿ` on the overlaps of their base sets. -/
+private theorem contMDiffOn_coordChangeL_formula (b₀ b₁ : M) :
     ContMDiffOn I 𝓘(ℝ, G →L[ℝ] G) n
-      (J.toContinuousComplexStructure.realCoordChange G b₀ b₁)
+      (fun b ↦ ((J.toContinuousComplexStructure.modelEquiv G b₁).symm : F →L[ℝ] G).comp
+        ((Ring.inverse (J.toContinuousComplexStructure.complexLinearPart b₁ b)).comp
+          (((trivializationAt F V b₀).coordChangeL ℝ (trivializationAt F V b₁) b : F →L[ℝ] F).comp
+            ((J.toContinuousComplexStructure.complexLinearPart b₀ b).comp
+              (J.toContinuousComplexStructure.modelEquiv G b₀ : G →L[ℝ] F)))))
       (J.toContinuousComplexStructure.unitSet b₀ ∩
         J.toContinuousComplexStructure.unitSet b₁) := by
   have := FiniteDimensional.completeSpace ℝ F
@@ -165,18 +171,21 @@ real vector bundle, is a `Cⁿ` vector bundle. -/
 instance contMDiffVectorBundle :
     ContMDiffVectorBundle n G J.toContinuousComplexStructure.Fiber I where
   contMDiffOn_coordChangeL := by
-    rintro _ _ ⟨_, ⟨b₀, rfl⟩, rfl⟩ ⟨_, ⟨b₁, rfl⟩, rfl⟩
-    -- Stated with `trivializationOfMemPretrivializationAtlas`, the goal does not find the
-    -- `Trivialization.IsLinear ℝ` instance. Those trivializations are by definition
-    -- `trivializationAt` at `b₀` and `b₁`, with base sets `unitSet b₀` and `unitSet b₁`.
-    change ContMDiffOn I 𝓘(ℝ, G →L[ℝ] G) n
-      (fun b ↦ ((trivializationAt G J.toContinuousComplexStructure.Fiber b₀).coordChangeL ℝ
-        (trivializationAt G J.toContinuousComplexStructure.Fiber b₁) b : G →L[ℝ] G))
-      (J.toContinuousComplexStructure.unitSet b₀ ∩ J.toContinuousComplexStructure.unitSet b₁)
-    refine (J.contMDiffOn_realCoordChange G b₀ b₁).congr fun b hb ↦ ?_
+    set K := J.toContinuousComplexStructure
+    intro e e' he he'
+    obtain ⟨b₀, rfl⟩ := K.exists_eq_trivializationAt G e (he := he)
+    obtain ⟨b₁, rfl⟩ := K.exists_eq_trivializationAt G e' (he := he')
+    rw [K.baseSet_trivializationAt, K.baseSet_trivializationAt]
+    refine (J.contMDiffOn_coordChangeL_formula G b₀ b₁).congr fun b hb ↦ ?_
+    have hb' : b ∈ (trivializationAt G K.Fiber b₀).baseSet ∩
+        (trivializationAt G K.Fiber b₁).baseSet := by
+      rwa [K.baseSet_trivializationAt, K.baseSet_trivializationAt]
     ext z
-    rw [ContinuousLinearEquiv.coe_coe, Trivialization.coordChangeL_apply _ _ hb]
-    exact (J.toContinuousComplexStructure.realCoordChange_apply G hb z).symm
+    -- The real and the complex coordinate changes are both `z ↦ e' (e.symm b z)`.
+    rw [ContinuousLinearEquiv.coe_coe, Trivialization.coordChangeL_apply _ _ hb',
+      ← Trivialization.coordChangeL_apply (R := ℂ) _ _ hb',
+      K.coordChangeL_trivializationAt_apply G hb]
+    simp [K]
 
 /-- The identity of the fibres, from `J.toContinuousComplexStructure.Fiber` to `V`, is a `Cⁿ`
 section of the bundle of real linear maps between them. -/
