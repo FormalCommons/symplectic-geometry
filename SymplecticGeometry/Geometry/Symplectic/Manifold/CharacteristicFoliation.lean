@@ -8,8 +8,8 @@ module
 public import SymplecticGeometry.LinearAlgebra.Symplectic.Standard.Basic
 public import TauCeti.Geometry.Symplectic.Lagrangian.Presymplectic
 public import TauCeti.Geometry.Symplectic.Manifold.Descent
-import SymplecticGeometry.Analysis.Calculus.DifferentialForm.LieDeriv
 import SymplecticGeometry.Geometry.Manifold.Distribution.FlatChart
+import TauCeti.Analysis.Calculus.DifferentialForm.NullDirection
 import SymplecticGeometry.Geometry.Manifold.IsManifold.Basic
 import SymplecticGeometry.Geometry.Manifold.IsManifold.InteriorBoundary
 import SymplecticGeometry.LinearAlgebra.Symplectic.Subspace
@@ -52,10 +52,10 @@ of its arguments under `dp_x`
 `σ` in the chart of the submersion `p` at `x` (Mathlib's `IsSubmersionAt.domChart`), in which `p`
 is a linear projection `π`. In this chart `σ` becomes a closed form `α` on an open subset of the
 model space whose kernel contains the constant subspace `ker π`. For `w ∈ ker π`, Cartan's formula
-`L_w α = ι_w dα + d (ι_w α)` shows that `α` is constant along `w`
-(`apply_add_eq_of_extDeriv_eq_zero`), so `α` is constant on the part of the fibre of `π` in a
-ball. Hence the form that `σ` induces on `T_{p x} B` is locally constant along the fibre
-through `x`, and so constant on the preconnected fibre.
+`L_w α = ι_w dα + d (ι_w α)` shows that `α` is constant along `ker π` on a ball
+(Tau Ceti's `Convex.eq_of_extDeriv_eq_zero_of_sub_mem`), so `α` is constant on the part of the
+fibre of `π` in that ball. Hence the form that `σ` induces on `T_{p x} B` is locally constant
+along the fibre through `x`, and so constant on the preconnected fibre.
 
 The second result is that characteristic submersions exist locally when the kernels of `σ` have
 constant dimension `k` and `dim M = k + 2r`
@@ -265,14 +265,16 @@ private theorem eventually_fibreForm_eq (hp : IsCharacteristicSubmersion IB σ p
     have hκ : ContMDiffOn 𝓘(ℝ, E) I ∞ κ.symm κ.target := by
       simpa only [κ, h.domChart.extend_target'] using
         contMDiffOn_extend_symm h.domChart_mem_maximalAtlas
-    have := apply_add_eq_of_extDeriv_eq_zero hU
-      (fun z hz ↦ ((σ.contDiffOn_mpullback hU hκ).contDiffAt (hU.mem_nhds hz)).differentiableAt
-        (by simp))
-      (fun z hz ↦ hσ.extDeriv_mpullback_eq_zero ((hκ.contMDiffAt (hU.mem_nhds hz)).of_le
-        (by simp)))
-      (fun z' hz' ↦ hker z' hz' _ hfst) fun t ht ↦
-        hball ((convex_ball _ _).add_smul_sub_mem (Metric.mem_ball_self hr) hyb ht)
-    rwa [add_sub_cancel] at this
+    -- The vectors that `p` reads as vertical are null directions of `α` on the ball.
+    let K : Submodule ℝ E := LinearMap.ker (LinearMap.fst ℝ _ _ ∘ₗ h.equiv.toLinearEquiv.toLinearMap)
+    refine (convex_ball _ _).eq_of_extDeriv_eq_zero_of_sub_mem Metric.isOpen_ball
+      (fun z hz ↦ (((σ.contDiffOn_mpullback hU hκ).contDiffAt
+        (hU.mem_nhds (hball hz))).differentiableAt (by simp)).differentiableWithinAt)
+      (fun z hz ↦ hσ.extDeriv_mpullback_eq_zero ((hκ.contMDiffAt (hU.mem_nhds (hball hz))).of_le
+        (by simp))) (K := K) (fun z hz w hw v ↦ ?_) (Metric.mem_ball_self hr) hyb
+      (LinearMap.mem_ker.2 (by simpa using hfst))
+    simpa [Matrix.vecCons] using
+      congr($(hker z (hball hz) w (by simpa [K] using LinearMap.mem_ker.1 hw)) v)
   calc hp.fibreForm y = hp.fibreForm (κ.symm (κ y)) := by rw [hyx]
     _ = hp.fibreForm (κ.symm (κ x)) := by
       rw [hstar _ (hball hyb) (by rw [hyx, hpy]), hstar _ (κ.map_source hx) (by rw [hxx]), hαeq]

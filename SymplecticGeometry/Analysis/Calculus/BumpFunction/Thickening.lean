@@ -11,6 +11,7 @@ public import Mathlib.Topology.MetricSpace.Thickening
 import SymplecticGeometry.Algebra.Order.BigOperators.Group.Finset
 import SymplecticGeometry.Analysis.Calculus.FDeriv.FirstOrderVanishing
 import SymplecticGeometry.Topology.MetricSpace.Thickening
+import TauCeti.Analysis.Calculus.BumpFunction.Basic
 import TauCeti.Analysis.Calculus.BumpFunction.Convolution
 import TauCeti.Analysis.Calculus.FDeriv.Const
 import TauCeti.Topology.MetricSpace.Thickening
@@ -90,7 +91,7 @@ theorem exists_contDiff_cutoff_cthickening (K : Set E) {δ : ℝ} (hδ : 0 < δ)
   have hg : LipschitzWith L g := (hlin.const_min 1).const_max 0
   have hg01 (x : E) : g x ∈ Icc 0 1 := ⟨le_max_left _ _, max_le zero_le_one (min_le_left _ _)⟩
   have hgi : LocallyIntegrable g μ := hg.continuous.locallyIntegrable
-  let ρ : ContDiffBump (0 : E) := ⟨δ / 4, δ / 2, by positivity, by linarith⟩
+  let ρ : ContDiffBump (0 : E) := TauCeti.ballBump 0 hδ
   let β := ρ.normed μ ⋆[ContinuousLinearMap.lsmul ℝ ℝ, μ] g
   refine ⟨β, ρ.contDiff_normed_convolution hgi, ρ.normed_convolution_mem_Icc hgi hg01,
     fun x hx ↦ ?_, ?_, fun x ↦ ?_⟩

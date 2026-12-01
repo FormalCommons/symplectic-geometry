@@ -305,9 +305,7 @@ On an open `U`, it is applied to `U` and the restriction
   `SmoothForm.IsClosed.extDeriv_mpullback_eq_zero`) whose
   kernel contains the constant subspace `W` of vertical vectors. By
   Cartan's formula for a constant vector field
-  (`fderiv_apply_eq_zero_of_extDeriv_eq_zero` and
-  `apply_add_eq_of_extDeriv_eq_zero`, in
-  `Analysis/Calculus/DifferentialForm/LieDeriv.lean`),
+  (Tau Ceti's `Convex.eq_of_extDeriv_eq_zero_of_sub_mem`),
   its coefficients do not change along `W`. On a ball in the chart, the
   part of the fibre through `x` is a slice parallel to `W`, so $\tau$ is
   constant there. A locally constant map on a preconnected fibre is
