@@ -301,10 +301,9 @@ theorem ker_mfderiv_mkNonzero (v : TauCeti.puncturedSpace (Fin (n + 1) → 𝕜)
 theorem mfderiv_mkNonzero_smul_self (v : TauCeti.puncturedSpace (Fin (n + 1) → 𝕜)) (c : 𝕜) :
     mfderiv 𝓘(ℝ, Fin (n + 1) → 𝕜) 𝓘(ℝ, Fin n → 𝕜) (mkNonzero 𝕜 n) v
       (c • (v : Fin (n + 1) → 𝕜)) = 0 := by
-  have h : c • (v : Fin (n + 1) → 𝕜) ∈ (𝕜 ∙ (v : Fin (n + 1) → 𝕜)).restrictScalars ℝ :=
-    Submodule.mem_span_singleton.2 ⟨c, rfl⟩
-  rw [← ker_mfderiv_mkNonzero] at h
-  exact LinearMap.mem_ker.1 h
+  rw [mfderiv_mkNonzero_apply, map_smul, mfderivMk_self, smul_zero]
+  -- the `0` of the tangent space at `[v]` and that of the model space agree only by definition
+  rfl
 
 end MkNonzero
 
