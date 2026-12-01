@@ -186,6 +186,18 @@ theorem reading_sectionOfReading {k : ℕ} (hk : k₀ ≤ k) (x : M) (f : StdSpa
   rw [reading_def, D.sectionOfReading_chart_symm hk x f hz,
     fibreEquiv_mk, LinearIsometryEquiv.apply_symm_apply]
 
+/-- For `k₀ ≤ k`, if `f` has modulus at most `b` everywhere, the section extended by zero from `f`
+has norm at most `b` everywhere: the frame is unitary. -/
+theorem norm_sectionOfReading_le {k : ℕ} (hk : k₀ ≤ k) (x : M) {f : StdSpace ι → ℂ} {b : ℝ}
+    (hf : ∀ z, ‖f z‖ ≤ b) (y : M) : ‖D.sectionOfReading k x f y‖ ≤ b := by
+  by_cases hy : y ∈ (D.chart k x).source ∧ D.chart k x y ∈ ball (0 : StdSpace ι) (ρ₀ * √k)
+  · have h := D.norm_reading k x (D.sectionOfReading k x f) (D.chart k x y)
+    rw [PartialDiffeomorph.symm_toPartialEquiv, (D.chart k x).left_inv hy.1,
+      D.reading_sectionOfReading hk x f hy.2] at h
+    exact h ▸ hf _
+  · rw [D.sectionOfReading_apply_of_notMem f hy, norm_zero]
+    exact (norm_nonneg _).trans (hf 0)
+
 @[simp]
 theorem sectionOfReading_zero (k : ℕ) (x : M) :
     D.sectionOfReading k x (0 : StdSpace ι → ℂ) = 0 := by
