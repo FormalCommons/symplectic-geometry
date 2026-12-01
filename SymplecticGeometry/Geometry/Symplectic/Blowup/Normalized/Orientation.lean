@@ -75,7 +75,7 @@ The first result is in the namespace `TauCeti.SmoothAlmostComplexStructure`, the
 * [D. McDuff and D. Salamon, *Introduction to Symplectic Topology*][McDuffSalamon2017], §7.1
   (the symplectic blowup and its form).
 * R. E. Gompf, A. I. Stipsicz, *4-Manifolds and Kirby Calculus*, Graduate Studies in Mathematics
-  20, AMS (1999), §2.2 (the blowup as a connected sum with the reversed projective plane).
+  20, AMS (1999), §2.2 (blowing up a point of a four-manifold adds a copy of ℙ²‾).
 -/
 
 public section
