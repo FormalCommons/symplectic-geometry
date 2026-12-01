@@ -31,10 +31,11 @@ jointly `C^n` family in `(t, x)`.
 
 For a family `X a` of time-dependent fields indexed by the points of a boundaryless manifold `N`,
 jointly `C^n` in `(a, t, x)` and with complete suspensions, the flows are `C^n` in the parameter
-`a` as well. Tau Ceti's `TauCeti.contMDiffAt_timeDependentFlowOf_param` gives this at every
-point where the flow is defined, and Tau Ceti's `TauCeti.contMDiff_timeDependentFlowOf_param`
-everywhere on a compact `M`; `TauCeti.contMDiff_timeDependentFlowOf_param_of_complete` replaces
-compactness by the completeness of the suspensions.
+`a` as well, and here `M` need only be modelled on a complete normed space. Tau Ceti's
+`TauCeti.contMDiffAt_timeDependentFlowOf_param` gives this at every point where the flow is
+defined, and Tau Ceti's `TauCeti.contMDiff_timeDependentFlowOf_param` everywhere on a compact `M`;
+`TauCeti.contMDiff_timeDependentFlowOf_param_of_complete` replaces compactness by the
+completeness of the suspensions.
 
 Tau Ceti proves that solutions of the time-dependent equation are unique on open intervals
 (`TauCeti.timeDependentFlowOf_eq_of_hasMFDerivAt`).
@@ -148,11 +149,11 @@ variable {EN HN N : Type*} [NormedAddCommGroup EN] [NormedSpace ℝ EN] [Complet
   [T2Space N] [BoundarylessManifold J N]
 
 /-- **The time-dependent flow of a family is smooth in the parameter.** Let `X a` be a family of
-time-dependent vector fields on a finite-dimensional boundaryless manifold `M`, indexed by the
-points `a` of a Hausdorff boundaryless manifold `N` modelled on a complete normed space, and
-jointly `C^n` in `(a, t, x)`, `1 ≤ n`, such that the suspension of every `X a` is complete. Then
-`(a, s, t, x) ↦ timeDependentFlowOf (X a) s t x` is `C^n`. -/
-theorem contMDiff_timeDependentFlowOf_param_of_complete [FiniteDimensional ℝ E] [T2Space M]
+time-dependent vector fields on a Hausdorff boundaryless manifold `M` modelled on a complete
+normed space, indexed by the points `a` of a Hausdorff boundaryless manifold `N` modelled on a
+complete normed space, and jointly `C^n` in `(a, t, x)`, `1 ≤ n`, such that the suspension of
+every `X a` is complete. Then `(a, s, t, x) ↦ timeDependentFlowOf (X a) s t x` is `C^n`. -/
+theorem contMDiff_timeDependentFlowOf_param_of_complete [CompleteSpace E] [T2Space M]
     [BoundarylessManifold I M] [IsManifold I 1 M] [IsManifold J 1 N] {n : ℕ∞} (hn : 1 ≤ n)
     [IsManifold I n M] [IsManifold J n N] {X : N → ℝ → (x : M) → TangentSpace I x}
     (hX : ContMDiff ((J.prod 𝓘(ℝ, ℝ)).prod I) I.tangent n
