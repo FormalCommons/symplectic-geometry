@@ -30,8 +30,9 @@ manifold over `ℝⁿ`, or an open subset of `ℂ`, can so be modelled on a Eucl
   `Remodel Φ M`.
 * `SymplecticGeometry.remodelDiffeomorph Φ M`: the identity of `M`, as a `C^n` diffeomorphism
   from the model `I` to the model `I'`, sending each point to itself
-  (`SymplecticGeometry.remodelDiffeomorph_apply`); a finite set has the same complement in `M`
-  and in the copy (`SymplecticGeometry.mem_complOpens_remodel_iff`), and a map on the complement
+  (`SymplecticGeometry.remodelDiffeomorph_apply`); it maps the complement of a finite set in `M`
+  onto that of the same set in the copy
+  (`SymplecticGeometry.mem_complOpens_iff_remodelDiffeomorph_mem`), and a map on the complement
   in the copy, composed with the restriction of `remodelDiffeomorph Φ M` (Tau Ceti's
   `Diffeomorph.subtype`), is the same map read on the complement in `M`
   (`SymplecticGeometry.comp_subtype_remodelDiffeomorph`).
@@ -113,11 +114,6 @@ theorem remodelHomeomorph_apply (x : M) : remodelHomeomorph Φ M x = (x : Remode
 /-- The inverse homeomorphism sends a point `x` of the copy to `x`, as a point of `M`. -/
 theorem remodelHomeomorph_symm_apply (x : Remodel Φ M) :
     (remodelHomeomorph Φ M).symm x = (x : M) := (rfl)
-
-/-- A point lies off a finite set of `Remodel Φ M` exactly when it lies off the same set of `M`. -/
-theorem mem_complOpens_remodel_iff [T1Space M] (B : Finset (Remodel Φ M)) (x : M) :
-    x ∈ (B : Finset M).complOpens ↔ (x : Remodel Φ M) ∈ B.complOpens :=
-  (Finset.mem_complOpens (X := M)).trans (Finset.mem_complOpens (X := Remodel Φ M)).symm
 
 variable {M} in
 /-- A chart `c` of `M`, carried to `Remodel Φ M`: `c` followed by `Φ`. -/
@@ -249,16 +245,22 @@ theorem coe_remodelDiffeomorph_symm :
 theorem remodelDiffeomorph_apply (x : M) : remodelDiffeomorph Φ M x = (x : Remodel Φ M) := by
   rw [coe_remodelDiffeomorph, remodelHomeomorph_apply]
 
+/-- A point `x` of `M` lies off a finite set `B` of `Remodel Φ M`, seen as a set of `M`, exactly
+when `remodelDiffeomorph Φ M x` lies off `B`. -/
+theorem mem_complOpens_iff_remodelDiffeomorph_mem [T1Space M] (B : Finset (Remodel Φ M))
+    (x : M) : x ∈ (B : Finset M).complOpens ↔ remodelDiffeomorph Φ M x ∈ B.complOpens := by
+  rw [remodelDiffeomorph_apply]
+  exact (Finset.mem_complOpens (X := M)).trans (Finset.mem_complOpens (X := Remodel Φ M)).symm
+
 /-- A map `π` on the complement of a finite set `B` in `Remodel Φ M`, composed with the restriction
 of `remodelDiffeomorph Φ M` to the complement of `B` in `M`, is the same map read on that
 complement. -/
 theorem comp_subtype_remodelDiffeomorph [T1Space M] (B : Finset (Remodel Φ M)) {Z : Type*}
-    (π : B.complOpens → Z)
-    (hB : ∀ x, x ∈ (B : Finset M).complOpens ↔ remodelDiffeomorph Φ M x ∈ B.complOpens) :
-    π ∘ (remodelDiffeomorph Φ M).subtype hB =
+    (π : B.complOpens → Z) :
+    π ∘ (remodelDiffeomorph Φ M).subtype (mem_complOpens_iff_remodelDiffeomorph_mem Φ M B) =
       fun x : (B : Finset M).complOpens ↦ π ⟨x, x.property⟩ :=
   funext fun x ↦ congrArg π (Subtype.ext
-    (((remodelDiffeomorph Φ M).subtype_apply_coe hB x).trans
+    (((remodelDiffeomorph Φ M).subtype_apply_coe _ x).trans
       (remodelDiffeomorph_apply Φ M x.val)))
 
 end SymplecticGeometry

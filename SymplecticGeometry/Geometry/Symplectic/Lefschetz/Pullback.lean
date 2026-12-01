@@ -260,9 +260,7 @@ theorem isLefschetzPencil_remodel_iff {σ : SmoothTwoForm I' (Remodel Φ X)}
         (J.pullback (remodelDiffeomorph Φ X)) (B : Finset X)
         (fun x : (B : Finset X).complOpens ↦ π ⟨x, x.property⟩) ↔
       IsLefschetzPencil σ J B π := by
-  rw [← comp_subtype_remodelDiffeomorph Φ X B π fun x : X ↦
-    (mem_complOpens_remodel_iff Φ X B x).trans
-      (iff_of_eq (congrArg (· ∈ B.complOpens) (remodelDiffeomorph_apply Φ X x).symm))]
+  rw [← comp_subtype_remodelDiffeomorph Φ X B π]
   exact isLefschetzPencil_pullback_iff _ _
 
 omit [FiniteDimensional ℝ E] [IsManifold I ∞ X] [FiniteDimensional ℝ E'] in
@@ -272,9 +270,7 @@ theorem fiberClosure_remodel {Z : Type*} (π : B.complOpens → Z) (t : Z) :
     fiberClosure (B : Finset X)
         (fun x : (B : Finset X).complOpens ↦ π ⟨x, x.property⟩) t =
       fiberClosure B π t := by
-  rw [← comp_subtype_remodelDiffeomorph Φ X B π fun x : X ↦
-    (mem_complOpens_remodel_iff Φ X B x).trans
-      (iff_of_eq (congrArg (· ∈ B.complOpens) (remodelDiffeomorph_apply Φ X x).symm))]
+  rw [← comp_subtype_remodelDiffeomorph Φ X B π]
   exact (fiberClosure_comp_subtype π (remodelDiffeomorph Φ X) _ t).trans (by
     rw [coe_remodelDiffeomorph, coe_remodelHomeomorph]
     exact Set.preimage_id)
