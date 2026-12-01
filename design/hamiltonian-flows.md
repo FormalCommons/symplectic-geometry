@@ -206,9 +206,10 @@ These settle the questions that `DESIGN.md` leaves to this file.
    by `c (ConnectedComponents.mk x) t` for a function `c` smooth in `t`.
    Since $\phi_t$ maps each component to itself, the statement is the same
    for the page's $H_t$ and for Tau Ceti's $F$; both versions are given.
-6. **$\mathrm{Ham}_c$** is a subgroup of `M ≃ₘ⟮J, J⟯ M` beside Tau Ceti's
-   `hamiltonianGroup`, with the same shape:
-   `TauCeti.SmoothForm.compactlySupportedHamiltonianGroup σ`, the final maps
+6. **$\mathrm{Ham}_c$** is Tau Ceti's
+   `TauCeti.SmoothForm.compactHamiltonianGroup σ`, whose diffeotopies are
+   also the identity off a compact set. For a nondegenerate `σ` on a
+   finite-dimensional Hausdorff `M` it is the set of the final maps
    of the diffeotopies `Φ` with `Φ.IsCompactlySupportedHamiltonian σ`, a new
    predicate in `TauCeti.Diffeotopy`. The predicate asks, as the page does,
    for a Hamiltonian whose page form $H_t$ vanishes off one compact set $K$
@@ -282,7 +283,7 @@ Tau Ceti unchanged.
 | `Geometry/Symplectic/Hamiltonian/SymplecticIsotopy.lean` | symplectic fields and their local flows, the book's bracket, the isotopy criterion, the milestone *Symplectic vector fields and isotopy generators* |
 | `Geometry/Manifold/DeRham/FamilyPrimitive.lean` | smooth primitives of a smooth family of one-forms: the parametric Poincaré lemma in degree one on a smoothly contractible manifold, and the smooth primitives of a family of exact forms on any manifold, from Tau Ceti's theorem on all of $M$ |
 | `Geometry/Symplectic/Flux/Hamiltonian.lean` | the page's $H_t$ beside `HasHamiltonian`, the three rules in the page's form, uniqueness, Hamiltonians from exactness |
-| `Geometry/Symplectic/Flux/CompactSupport.lean` | `IsCompactlySupportedHamiltonian`, `compactlySupportedHamiltonianGroup`, the flow of a compactly supported Hamiltonian, the milestone *Hamiltonian isotopies and their composition* |
+| `Geometry/Symplectic/Flux/CompactSupport.lean` | `IsCompactlySupportedHamiltonian`, the flow of a compactly supported Hamiltonian, the milestone *Hamiltonian isotopies and their composition* |
 
 Imports between the files: `Velocity.lean` imports `Instances/Icc.lean`,
 `MFDeriv/Prod.lean` and `Diffeotopy/Basic.lean`;
@@ -480,14 +481,9 @@ In `TauCeti.Diffeotopy`, for any two-form `σ` unless said:
   inverse motion, and `f '' K`, all compact as continuous images; and
   `isCompactlySupportedHamiltonian_of_compactSpace` (on a compact `M`, every
   Hamiltonian diffeotopy, with `K = univ`).
-- `TauCeti.SmoothForm.compactlySupportedHamiltonianGroup σ :
-  Subgroup (M ≃ₘ⟮J, J⟯ M)`, defined like `hamiltonianGroup`, with
-  `mem_compactlySupportedHamiltonianGroup`,
-  `final_mem_compactlySupportedHamiltonianGroup`,
-  `compactlySupportedHamiltonianGroup_le_hamiltonianGroup`,
-  `mul_mul_inv_mem_compactlySupportedHamiltonianGroup`, the instance
-  `normal_compactlySupportedHamiltonianGroup_subgroupOf_diffeomorphStabilizer`,
-  and `compactlySupportedHamiltonianGroup_eq_hamiltonianGroup [CompactSpace M]`.
+- `Ham_c(M, σ)` is Tau Ceti's `TauCeti.SmoothForm.compactHamiltonianGroup σ`
+  (Decision 6), with `compactHamiltonianGroup_eq_hamiltonianGroup
+  [CompactSpace M]`.
 - `TauCeti.Diffeotopy.exists_interior_velocity_eq`, under the same instances
   and `hσ`, added by *Isotopy extension*: for a smooth one-form `Ω` on
   `unitInterval × M` whose slices `Ω_t` are closed and vanish off a compact
@@ -555,10 +551,11 @@ compositions is as in Decision 1.
   `((hamiltonianGroup σ).subgroupOf (diffeomorphStabilizer σ)).Normal`;
   `isCompactlySupportedHamiltonian_iff_isGeneratedBy` and
   `exists_isCompactlySupportedHamiltonian`;
-  `compactlySupportedHamiltonianGroup_le_hamiltonianGroup`,
-  `((compactlySupportedHamiltonianGroup σ).subgroupOf
+  `φ ∈ compactHamiltonianGroup σ ↔ ∃ Φ, Φ.IsCompactlySupportedHamiltonian σ ∧
+  Φ.final = φ`, `compactHamiltonianGroup_le_hamiltonianGroup`,
+  `((compactHamiltonianGroup σ).subgroupOf
   (diffeomorphStabilizer σ)).Normal`; and, for `[CompactSpace M]`,
-  `compactlySupportedHamiltonianGroup σ = hamiltonianGroup σ`. Milestone:
+  `compactHamiltonianGroup σ = hamiltonianGroup σ`. Milestone:
   *Hamiltonian isotopies and their composition*.
 
 The milestones hold in the page's form and generality: no compactness except
