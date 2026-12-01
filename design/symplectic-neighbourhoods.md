@@ -252,10 +252,11 @@ and two rows of its milestone table.
   needs only that the zero section is Lagrangian. The part therefore no
   longer builds on *Cotangent bundles*. No open issue has a blocker that
   this changes: #476 is blocked only by its design issue.
-- `Analysis/Calculus/DifferentialForm/LieDeriv.lean` is added, in
-  `SymplecticGeometry`, for the flat lemmas that `CharacteristicFoliation.lean` uses:
-  they use nothing of symplectic geometry. *Contact geometry* later adds to
-  it, in `TauCeti`, the linearity of the flat Lie derivative in the field.
+- This part adds nothing to `Analysis/Calculus/DifferentialForm/LieDeriv.lean`:
+  the closed-form step of `CharacteristicFoliation.lean` uses Tau Ceti's
+  `Convex.eq_of_extDeriv_eq_zero_of_sub_mem`. That file holds only the
+  linearity of the flat Lie derivative in the field, which *Contact geometry*
+  adds in `TauCeti`.
 - `AdaptedDarboux.lean` uses Tau Ceti's pointwise relative Darboux theorem
   instead of the neighbourhood theorems, so it can start at once. Its general
   steps are in five files of their own, listed in building issue 10.

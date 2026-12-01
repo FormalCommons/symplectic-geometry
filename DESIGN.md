@@ -2279,7 +2279,7 @@ complete target and a function on the whole half-space.
   $(TQ)^\omega$ and isotropic leaves; from Tau Ceti's
   `TauCeti.SmoothForm.characteristicFoliation`,
   `TauCeti.IsInvolutiveDistribution.exists_flatChart`,
-  `TauCeti.RoughForm.descendedForm` and
+  `TauCeti.RoughForm.descendedForm`,
   `TauCeti.SmoothTwoForm.isSymplectic_descendedForm_iff` and
   `Convex.eq_of_extDeriv_eq_zero_of_sub_mem`), and in
   `Geometry/Symplectic/Neighborhood/`: `Extension.lean` (along the
@@ -2326,8 +2326,7 @@ complete target and a function on the whole half-space.
   `Topology/Algebra/Module/BilinearForm.lean`, merged), Tau Ceti (tubular
   neighbourhoods, the normal bundles of Lagrangian and symplectic embeddings,
   compatible almost complex structures, relative Darboux, `TauCeti.exists_partialDiffeomorph_fix_immersion_compContinuousLinearMap_fderiv_eq`).
-  `CharacteristicFoliation.lean` uses only Tau Ceti and `LieDeriv.lean` and can
-  start at once.
+  `CharacteristicFoliation.lean` uses only Tau Ceti and can start at once.
 - **Unmerged work of #3 it may wait for.** The linear extensions in the
   proofs choose complements: Lagrangian complements of a Lagrangian or
   isotropic tangent bundle, and a symplectic trivialization of the normal
