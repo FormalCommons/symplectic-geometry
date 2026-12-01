@@ -10,6 +10,7 @@ public import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.P
 public import SymplecticGeometry.Geometry.Manifold.FiberBundle.Principal.LocalSection
 public import TauCeti.Geometry.Manifold.VectorBundle.CovariantDerivative.LocalFrame
 public import TauCeti.Geometry.Manifold.VectorBundle.Associated.CovariantDerivative
+import all TauCeti.Geometry.Manifold.VectorBundle.Associated.CovariantDerivative
 public import TauCeti.Geometry.Manifold.FiberBundle.Basic
 public import TauCeti.Geometry.Manifold.DifferentialForm.Pullback.Basic
 public import TauCeti.Geometry.Manifold.DifferentialForm.Smooth
@@ -57,12 +58,15 @@ connection form `A`, here `A = α ξ₀` with `ξ₀ = circleLieGenerator`
 (`SymplecticGeometry.isConnectionForm_mapCoeff_iff`), which is `d + (σ^* A)_F` along every local
 section `σ` (`TauCeti.AssociatedBundle.covariantDerivative_apply_of_eventuallyEq_mk`). The
 infinitesimal action of `r ξ₀` on the model fibre of weight `k` is multiplication by `i k r`
-(`SymplecticGeometry.PowerModel.fundamentalLinearMap_smul_circleLieGenerator`), so along the
-preferred section `σ_x` Tau Ceti's formula is the local formula above, and `D_k` agrees at `x`
-with Tau Ceti's covariant derivative on every section `[σ, f]` with `σ` and `f` differentiable at
-`x`, read in the preferred frame through the coordinate of `σ`
-(`SymplecticGeometry.powerConnection_apply_eq_covariantDerivative`). Tau Ceti's formula along
-`σ` is then the formula for `D_k` in the section `σ`.
+(`SymplecticGeometry.PowerModel.fundamentalLinearMap_smul_circleLieGenerator`), so on the power
+bundles Tau Ceti's formula along `σ` reads `[σ x, df + i k (σ^* α) f]`
+(`SymplecticGeometry.covariantDerivative_mapCoeff_apply_of_eventuallyEq_mk`). Both `D_k` and Tau
+Ceti's covariant derivative are, at `x`, the flat derivative of the preferred frame at `x` plus a
+term of order zero, and on a section with constant coordinate in that frame both are given by the
+formula along `σ_x`, so the terms of order zero agree and `D_k` is Tau Ceti's covariant
+derivative (`SymplecticGeometry.powerConnection_eq_covariantDerivative`). This compares the
+definitions, so the file imports all of Tau Ceti's file, for the private lemma
+`TauCeti.AssociatedBundle.covariantDerivative_apply` that unfolds Tau Ceti's definition.
 
 Near a point `x`, every section of `PowerBundle P k` reads `[σ_x, f]`, with `f` its coordinate in
 the preferred trivialization at `x`
@@ -107,9 +111,11 @@ The statements take `[∀ b, Nonempty (P b)]`, since `localSection`, through Mat
 * `SymplecticGeometry.powerConnection_neg`: `D_k (-s) = -D_k s`, for every section `s`.
 * `SymplecticGeometry.christoffelForm_powerConnection`: the Christoffel form of `D_k` in the
   preferred trivialization at `x` is `powerConnectionForm α k x x`.
-* `SymplecticGeometry.powerConnection_apply_eq_covariantDerivative`: for a connection form `α`,
-  `D_k` agrees at `x` with Tau Ceti's covariant derivative induced by `α ξ₀` on sections reading
-  `[σ, f]` near `x`, with `σ` and `f` differentiable at `x`.
+* `SymplecticGeometry.covariantDerivative_mapCoeff_apply_of_eventuallyEq_mk`: Tau Ceti's covariant
+  derivative induced by `α ξ₀` sends a section reading `[σ, f]` near `x`, with `σ` and `f`
+  differentiable at `x`, to `[σ x, df_x + i k (σ^* α)_x f(x)]` at `x`.
+* `SymplecticGeometry.powerConnection_eq_covariantDerivative`: for a connection form `α`, `D_k` is
+  Tau Ceti's covariant derivative induced by `α ξ₀`.
 * `SymplecticGeometry.powerConnection_apply_frame`: for a connection form `α` and a local section
   `σ` of `P` differentiable at `x`, the derivative at `x` of a section reading `[σ, f]` near `x`,
   with `f` differentiable at `x`, is `[σ x, df_x + i k (σ^* α)_x f(x)]`.
@@ -200,8 +206,9 @@ theorem isCovariantDerivativeOn_powerConnectionAt (b : B) :
 `x`, the operator `d + i k σ_x^* α` read in the preferred frame at `x`, where `σ_x` is the
 preferred local section of `P` at `x` (`SymplecticGeometry.powerConnection_apply_trivializationAt`).
 It is a covariant derivative for every `α`. When `α` is a connection form, it is the connection
-`D_k`, which has this form in every local section of `P`
-(`SymplecticGeometry.powerConnection_apply_frame`). -/
+`D_k`, Tau Ceti's covariant derivative induced by `α`
+(`SymplecticGeometry.powerConnection_eq_covariantDerivative`), which has this form in every local
+section of `P` (`SymplecticGeometry.powerConnection_apply_frame`). -/
 def powerConnection : CovariantDerivative IB (PowerModel k) (PowerBundle P k) :=
   .ofIsCovariantDerivativeOnOfMem (isCovariantDerivativeOn_powerConnectionAt α k)
     (mem_baseSet_trivializationAt Circle P)
@@ -297,46 +304,74 @@ theorem christoffelForm_powerConnection (x : B) (w : PowerBundle P k x)
   -- The zero of the tangent space of the model fibre is that of the model fibre.
   rfl
 
-/-- **`D_k` is the connection induced by `α ξ₀`.** Let `α` be a connection form, and let `A` be
-the connection form `α ξ₀` with values in the Lie algebra of `Circle`, where
+omit [∀ b, Nonempty (P b)] in
+/-- **Tau Ceti's induced connection on the power bundles.** Let `α` be a connection form, and
+`A = α ξ₀` the connection form with values in the Lie algebra of `Circle`, where
 `ξ₀ = circleLieGenerator` (`SymplecticGeometry.isConnectionForm_mapCoeff_iff`). If a section `s`
 of `PowerBundle P k` reads `[σ, f]` near `x`, where `σ` is a local section of `P` and `f` a
-function, both differentiable at `x`, then `D_k s` at `x` is the value at `x` of Tau Ceti's
-covariant derivative `TauCeti.AssociatedBundle.covariantDerivative A` induced by `A`. -/
-theorem powerConnection_apply_eq_covariantDerivative (hα : IsCircleConnectionForm α)
+function, both differentiable at `x`, then the covariant derivative
+`TauCeti.AssociatedBundle.covariantDerivative A` sends `s` at `x` to
+`v ↦ [σ x, df_x v + i k (σ^* α)_x v f(x)]`. -/
+theorem covariantDerivative_mapCoeff_apply_of_eventuallyEq_mk (hα : IsCircleConnectionForm α)
     {σ : ∀ b, P b} {s : Π x, PowerBundle P k x} {f : B → PowerModel k} {x : B}
     (hσ : MDifferentiableAt IB (IB.prod (𝓡 1))
       (fun y ↦ ManifoldTotalSpace.homeomorph Circle P ⟨y, σ y⟩) x)
     (hf : MDifferentiableAt IB 𝓘(ℝ, PowerModel k) f x)
-    (hs : ∀ᶠ y in 𝓝 x, s y = AssociatedBundle.mk Circle (σ y) (f y)) :
-    powerConnection α k s x = AssociatedBundle.covariantDerivative
-      (SmoothForm.mapCoeff (ContinuousLinearMap.toSpanSingleton ℝ
-        (M₁ := EuclideanSpace ℝ (Fin 1)) circleLieGenerator) α) s x := by
-  have hx := mem_baseSet_trivializationAt Circle P x
-  -- In the preferred frame `τ` at `x`, `s` reads `[τ, g • f]`, with `g` the coordinate of `σ`.
-  set τ : ∀ y, P y := localSection Circle P x
-  set f' : B → PowerModel k := fun y ↦ (trivializationAt Circle P x ⟨y, σ y⟩).2 • f y
-  have hf' : MDifferentiableAt IB 𝓘(ℝ, PowerModel k) f' x :=
-    ((ContMDiffSMul.contMDiff_smul (I := 𝓡 1) (I' := 𝓘(ℝ, PowerModel k)) (n := 1)
-      (G := Circle) (M := PowerModel k)).mdifferentiableAt one_ne_zero).comp x
-      ((ManifoldTotalSpace.mdifferentiableAt_trivializationAt_snd hσ).prodMk hf)
-  have hs' : ∀ᶠ y in 𝓝 x, s y = AssociatedBundle.mk Circle (τ y) (f' y) := by
-    filter_upwards [hs, (trivializationAt Circle P x).open_baseSet.mem_nhds hx] with y hy hyU
-    rw [hy, ← AssociatedBundle.mk_localSection_trivializationAt hyU
-      (AssociatedBundle.mk Circle (σ y) (f y)), AssociatedBundle.trivializationAt_mk_snd hyU]
-  have hτ : MDifferentiableAt IB (IB.prod (𝓡 1))
-      (fun y ↦ ManifoldTotalSpace.homeomorph Circle P ⟨y, τ y⟩) x := by
-    rw [← funext (PrincipalBundle.manifoldLocalSection_def Circle P x)]
-    exact (PrincipalBundle.contMDiffAt_manifoldLocalSection (IB := IB) (IG := 𝓡 1) (n := ∞)
-      x).mdifferentiableAt (by simp)
-  ext v
-  rw [powerConnection_apply_trivializationAt α k hf' hs' v,
-    AssociatedBundle.covariantDerivative_apply_of_eventuallyEq_mk
-      (isConnectionForm_mapCoeff_iff.2 hα) hτ hf' hs' v,
+    (hs : ∀ᶠ y in 𝓝 x, s y = AssociatedBundle.mk Circle (σ y) (f y)) (v : TangentSpace IB x) :
+    AssociatedBundle.covariantDerivative
+        (SmoothForm.mapCoeff (ContinuousLinearMap.toSpanSingleton ℝ
+          (M₁ := EuclideanSpace ℝ (Fin 1)) circleLieGenerator) α) s x v =
+      AssociatedBundle.mk Circle (σ x)
+        (mvfderiv IB f x v +
+          (Complex.I * k * (TauCeti.mpullback IB (IB.prod (𝓡 1))
+            (fun y ↦ ManifoldTotalSpace.homeomorph Circle P ⟨y, σ y⟩) α.val x ![v] : ℝ)) •
+            f x) := by
+  rw [AssociatedBundle.covariantDerivative_apply_of_eventuallyEq_mk
+      (isConnectionForm_mapCoeff_iff.2 hα) hσ hf hs v,
     SmoothForm.coe_mapCoeff, TauCeti.mpullback_mapCoeff, RoughForm.mapCoeff_apply,
     toSpanSingleton_circleLieGenerator_apply,
-    PowerModel.fundamentalLinearMap_smul_circleLieGenerator,
-    funext (PrincipalBundle.manifoldLocalSection_def Circle P x)]
+    PowerModel.fundamentalLinearMap_smul_circleLieGenerator]
+
+/-- **`D_k` is the connection induced by `α ξ₀`.** For a connection form `α`, the connection
+`D_k` on `PowerBundle P k` is Tau Ceti's covariant derivative
+`TauCeti.AssociatedBundle.covariantDerivative A` induced on the associated bundle by the
+connection form `A = α ξ₀` with values in the Lie algebra of `Circle`, where
+`ξ₀ = circleLieGenerator` (`SymplecticGeometry.isConnectionForm_mapCoeff_iff`). -/
+theorem powerConnection_eq_covariantDerivative (hα : IsCircleConnectionForm α) :
+    powerConnection α k = AssociatedBundle.covariantDerivative
+      (SmoothForm.mapCoeff (ContinuousLinearMap.toSpanSingleton ℝ
+        (M₁ := EuclideanSpace ℝ (Fin 1)) circleLieGenerator) α) := by
+  set A := SmoothForm.mapCoeff (ContinuousLinearMap.toSpanSingleton ℝ
+    (M₁ := EuclideanSpace ℝ (Fin 1)) circleLieGenerator) α
+  -- Both are the flat derivative of the preferred frame at `x` plus a term of order zero; the
+  -- terms agree, as both derivatives agree on a section with constant coordinate.
+  have hterm (x : B) (w : PowerBundle P k x) :
+      powerConnectionForm α k x x w = AssociatedBundle.connectionTerm A x w := by
+    set e := trivializationAt (PowerModel k) (PowerBundle P k) x
+    have hx := mem_baseSet_trivializationAt Circle P x
+    have hxe : x ∈ e.baseSet := by rwa [AssociatedBundle.baseSet_trivializationAt]
+    set c : Π y, PowerBundle P k y := fun y ↦ e.symm y (e ⟨x, w⟩).2
+    have hcx : c x = w := e.symm_apply_apply_mk hxe w
+    have hc : ∀ᶠ y in 𝓝 x, c y = AssociatedBundle.mk Circle (localSection Circle P x y)
+        ((fun _ ↦ (e ⟨x, w⟩).2) y) :=
+      Filter.eventually_of_mem ((trivializationAt Circle P x).open_baseSet.mem_nhds hx)
+        fun y hy ↦ AssociatedBundle.trivializationAt_symm_eq_mk hy _
+    have hτ : MDifferentiableAt IB (IB.prod (𝓡 1))
+        (fun y ↦ ManifoldTotalSpace.homeomorph Circle P ⟨y, localSection Circle P x y⟩) x := by
+      rw [← funext (PrincipalBundle.manifoldLocalSection_def Circle P x)]
+      exact PrincipalBundle.mdifferentiableAt_manifoldLocalSection (IB := IB) (IG := 𝓡 1)
+        (n := ∞) (by simp) hx
+    have hD : powerConnection α k c x = AssociatedBundle.covariantDerivative A c x := by
+      ext v
+      rw [powerConnection_apply_trivializationAt α k mdifferentiableAt_const hc v,
+        covariantDerivative_mapCoeff_apply_of_eventuallyEq_mk α k hα hτ mdifferentiableAt_const
+          hc v, funext (PrincipalBundle.manifoldLocalSection_def Circle P x)]
+    rw [powerConnection_apply, powerConnectionAt_def, AssociatedBundle.covariantDerivative_apply,
+      hcx] at hD
+    exact add_left_cancel hD
+  ext s x : 3
+  rw [powerConnection_apply, powerConnectionAt_def, AssociatedBundle.covariantDerivative_apply,
+    hterm]
 
 /-- **The connection in a local section.** Let `α` be a connection form and `σ` a local section of
 `P` differentiable at `x`. If a section `s` of `PowerBundle P k` reads `[σ, f]` near `x`, and `f`
@@ -353,12 +388,8 @@ theorem powerConnection_apply_frame (hα : IsCircleConnectionForm α) {σ : ∀ 
           (Complex.I * k * (TauCeti.mpullback IB (IB.prod (𝓡 1))
             (fun y ↦ ManifoldTotalSpace.homeomorph Circle P ⟨y, σ y⟩) α.val x ![v] : ℝ)) •
             f x) := by
-  rw [powerConnection_apply_eq_covariantDerivative α k hα hσ hf hs,
-    AssociatedBundle.covariantDerivative_apply_of_eventuallyEq_mk
-      (isConnectionForm_mapCoeff_iff.2 hα) hσ hf hs v,
-    SmoothForm.coe_mapCoeff, TauCeti.mpullback_mapCoeff, RoughForm.mapCoeff_apply,
-    toSpanSingleton_circleLieGenerator_apply,
-    PowerModel.fundamentalLinearMap_smul_circleLieGenerator]
+  rw [powerConnection_eq_covariantDerivative α k hα,
+    covariantDerivative_mapCoeff_apply_of_eventuallyEq_mk α k hα hσ hf hs v]
 
 /-! ### Complex linearity and metric compatibility -/
 
