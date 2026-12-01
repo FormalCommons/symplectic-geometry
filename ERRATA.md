@@ -140,8 +140,10 @@ Each entry has this form:
 
 - **Where:** `atlas/constructing-symplectic-manifolds.md`, *Donaldson's
   Lefschetz pencil theorem in dimension four*, the genus of the regular
-  fibre closures; and `two_mul_genus_sub_two` in the section on
-  `Lefschetz/FiberClosure.lean` of `design/lefschetz-pencils.md`.
+  fibre closures and the number of singular fibres; and, in
+  `design/lefschetz-pencils.md`, `two_mul_genus_sub_two` in the section on
+  `Lefschetz/FiberClosure.lean`, and `card_criticalPoints` and
+  `exists_isLefschetzPencil` in the section on `Lefschetz/Pencil.lean`.
 - **Error:** a sign convention that follows from the one in the entry
   below. The page gives $2g-2=mk^2+k\langle K\smile a,[M]\rangle$ for an
   integral lift $a$ of $[\omega]$ and $K=-c_1(TM,J)$. In the library, the
@@ -163,8 +165,15 @@ Each entry has this form:
   a closed connected symplectic surface with
   $(-k\,a)\frown[M]=i_*[\Sigma]$: the page's formula for the opposite
   pairing of de Rham classes with surfaces, under which the lift is $-a$.
-  The singular-fibre count of the milestone changes in the same way.
-- **Issue:** #12513.
+  The design's milestone `exists_isLefschetzPencil` takes this sign: its
+  fibre closures have $2g-2=mk^2-k\langle K\smile a,[M]\rangle$, and its
+  Lefschetz fibration on the blowup $\widetilde M$ has
+  $\ell=3mk^2-2k\langle K\smile a,[M]\rangle+\chi(M)$ critical points
+  (`card_criticalPoints`), since $\chi(\widetilde M)=\chi(M)+mk^2$ equals
+  $2(2-2g)+\ell$. On $\mathbb CP^2$ this gives no singular fibre for the
+  pencil of lines and three for the pencil of conics, as it should; with
+  the library's lift, the page's signs give $12$ and $27$.
+- **Issue:** #12513, #12643.
 
 ### Sign of the class of the regular fibres of a Lefschetz pencil
 
@@ -173,7 +182,9 @@ Each entry has this form:
   fibre closures; and the item *Fibres in real homology* of
   `design/lefschetz-pencils.md`, which reads that class as the equation
   $(k\,[\omega]_{\mathbb R})\frown[M]=i_*[\bar F]$ in $H_2(M;\mathbb R)$,
-  where $[\omega]_{\mathbb R}$ is `TauCeti.deRhamHom` of $[\omega]$.
+  where $[\omega]_{\mathbb R}$ is `TauCeti.deRhamHom` of $[\omega]$; and
+  the milestone `exists_isLefschetzPencil` in the section on
+  `Lefschetz/Pencil.lean` of that file.
 - **Error:** not a mathematical error but a sign convention. The page gives
   the class of each regular fibre closure as $\mathrm{PD}(k[\omega])$; under
   the library's conventions, with the fundamental classes of
@@ -196,8 +207,10 @@ Each entry has this form:
   statement for the opposite pairing of de Rham classes with surfaces. The
   sign is the one `exists_symplecticHypersurface` already has for
   Donaldson's hypersurfaces. The base-point count
-  $k^2\langle a\smile a,[M]\rangle$ does not change.
-- **Issue:** #12512.
+  $k^2\langle a\smile a,[M]\rangle$ does not change. The design's milestone
+  `exists_isLefschetzPencil` takes this sign: its regular fibre closures
+  satisfy $(-k\,a)\frown[M]=i_*[\bar F]$.
+- **Issue:** #12512, #12647.
 
 ### Sign of the exceptional class in the class of the blowup form
 
