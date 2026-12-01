@@ -143,11 +143,12 @@ both forms are antisymmetric. Only taming is used: the `σ`-orthogonal need not 
   `TauCeti.SmoothTwoForm.IsKahler.restrict`: vanishing of the Nijenhuis tensor and the Kähler
   condition pass to complex submanifolds.
 * `TauCeti.SmoothTwoForm.Tames.complex_submanifold`: these statements together.
-* `TauCeti.SmoothTwoForm.Tames.orientationAt_volumeOrientation_restrict`,
-  `TauCeti.SmoothTwoForm.Tames.orientation_eq_orientationAt_volumeOrientation_restrict`: the
-  symplectic orientation of the pull-back of a taming form is the complex orientation of the
-  restricted structure; on a surface, the bases `(u, v)` with `df v = J (df u)` are positive for
-  it.
+* `TauCeti.SmoothTwoForm.Tames.orientationAt_volumeOrientation_restrict`: the symplectic
+  orientation of the pull-back of a taming form is the complex orientation of the restricted
+  structure.
+* `Tames.orientation_eq_orientationAt_volumeOrientation_restrict_of_mfderiv_apply_one_eq`, in
+  `TauCeti.SmoothTwoForm`: on a surface, the bases `(u, v)` with `df v = J (df u)` are positive
+  for that orientation.
 * `TauCeti.SmoothAlmostComplexStructure.IsIntegrable.restrict`: integrability passes to the
   restriction on a boundaryless submanifold.
 * `TauCeti.SmoothTwoForm.Tames.restrictOpen`, `TauCeti.SmoothTwoForm.Compatible.restrictOpen`:
@@ -466,8 +467,9 @@ omit [FiniteDimensional ℝ E] in
 /-- **The symplectic orientation of a complex curve.** If `σ` tames `J` and `f` embeds a surface
 `N` so that `J` preserves its tangent images, then every basis `(u, v)` of `T_c N` with
 `df v = J (df u)` is positive for the symplectic orientation of the pull-back of `σ`. -/
-theorem Tames.orientation_eq_orientationAt_volumeOrientation_restrict (hσ : σ.Tames J)
-    (hE' : Module.finrank ℝ E' = 2) {c : N} (b : Module.Basis (Fin 2) ℝ (TangentSpace I' c))
+theorem Tames.orientation_eq_orientationAt_volumeOrientation_restrict_of_mfderiv_apply_one_eq
+    (hσ : σ.Tames J) (hE' : Module.finrank ℝ E' = 2) {c : N}
+    (b : Module.Basis (Fin 2) ℝ (TangentSpace I' c))
     (hb : mfderiv I' I f c (b 1) = J (f c) (mfderiv I' I f c (b 0))) :
     b.orientation =
       ((hσ.restrict hJ).isNondegenerate.volumeOrientation (n := 1) hE').orientationAt c := by
