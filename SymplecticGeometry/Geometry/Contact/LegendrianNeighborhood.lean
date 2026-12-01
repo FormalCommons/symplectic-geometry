@@ -70,7 +70,8 @@ deduced from it:
 
 * the involution `σ (q, p, z) = (q, -p, -z)` of `T^* L × ℝ` is Tau Ceti's frame change
   `TauCeti.CotangentBundle.connectionFrameChange` by the constant function `-1`. It fixes the
-  points `(0_q, 0)` and pulls `dz - λ_can` back to `λ_can - dz`, by
+  points `(0_q, 0)` (`TauCeti.CotangentBundle.connectionFrameChange_zeroSection`) and pulls
+  `dz - λ_can` back to `λ_can - dz`, by
   `TauCeti.CotangentBundle.mpullback_connectionFrameChange_connectionOneJetForm` for the zero
   connection (`TauCeti.CotangentBundle.connectionOneJetForm_zero`);
 * so `φ` pulls `α` back to `σ^* (λ_can - dz)`, and
@@ -397,9 +398,8 @@ theorem exists_diffeomorph_opens_mpullback_eq_neg_contactization [I.Boundaryless
   refine ⟨U, V, Ψ, fun q ↦ ?_, by rw [hΨα, map_neg]⟩
   obtain ⟨h, hq⟩ := hΨ _ (hφs q)
   have hq0 : σ (zeroSection (E' →L[ℝ] ℝ) (fun q : L ↦ TangentSpace J q →L[ℝ] ℝ) q, (0 : ℝ)) =
-      (zeroSection (E' →L[ℝ] ℝ) (fun q : L ↦ TangentSpace J q →L[ℝ] ℝ) q, (0 : ℝ)) := by
-    simp only [σ, CotangentBundle.connectionFrameChange_apply, mul_zero, zeroSection_def,
-      smul_zero]
+      (zeroSection (E' →L[ℝ] ℝ) (fun q : L ↦ TangentSpace J q →L[ℝ] ℝ) q, (0 : ℝ)) :=
+    CotangentBundle.connectionFrameChange_zeroSection _ _ q
   exact ⟨hq0 ▸ h, (congrArg (fun y ↦ (Ψ y : M)) (Subtype.ext hq0.symm)).trans
     (hq.trans ((hφ0 q).trans (congrFun hg q)))⟩
 
