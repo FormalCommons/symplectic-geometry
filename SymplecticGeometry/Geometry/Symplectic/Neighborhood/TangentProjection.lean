@@ -9,7 +9,6 @@ public import Mathlib.Geometry.Manifold.VectorBundle.Hom
 public import Mathlib.Topology.Algebra.Module.Complement
 public import TauCeti.Geometry.Symplectic.Lagrangian.Embedding.Symplectic.Normal
 public import TauCeti.Geometry.Symplectic.Lagrangian.SymplecticTangent
-import SymplecticGeometry.Geometry.Manifold.SmoothEmbedding.NormalSpace.Representative
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.Orthogonal
 import SymplecticGeometry.Geometry.Symplectic.Manifold.Flat
 import TauCeti.Geometry.Manifold.VectorBundle.Hom.Basic
@@ -168,9 +167,19 @@ theorem ker_symplecticTangentProjection (z : Z) (hn : n ≠ 0) :
   exact Submodule.ker_projectionL _
 
 /-- The projection is idempotent. -/
+@[simp]
 theorem isIdempotentElem_symplecticTangentProjection (z : Z) :
     IsIdempotentElem (f.symplecticTangentProjection h z) :=
   Submodule.isIdempotentElem_projectionL _
+
+/-- Projecting twice is projecting once. -/
+@[simp]
+theorem symplecticTangentProjection_symplecticTangentProjection (z : Z)
+    (v : TangentSpace I (f z)) :
+    f.symplecticTangentProjection h z (f.symplecticTangentProjection h z v) =
+      f.symplecticTangentProjection h z v := by
+  rw [symplecticTangentProjection_def]
+  exact Submodule.projectionL_apply_left _ _
 
 /-- The projection of `v` is `v` minus the symplectic representative of the normal class
 of `v`. -/
