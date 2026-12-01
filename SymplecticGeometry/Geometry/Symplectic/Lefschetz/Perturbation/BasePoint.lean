@@ -892,7 +892,6 @@ theorem norm_dbarFunction_lt_norm_delFunction_of_mem_baseBall [T2Space M] [I.Bou
     exact norm_dbarFunction_pencilQuotient_lt_norm_delFunction h₁ne hy hms₁ hms₂ hgi hgn
       hdb₁' hdb₂'
   · -- Off the region of the first component, the second one dominates.
-    have h₂eq := Prod.norm_eq_norm_snd_of_two_mul_norm_fst_le hy.le
     have h₂ne : (s y).2 ≠ 0 := Prod.snd_ne_zero_of_norm_fst_lt (by linarith [norm_nonneg (s y).1])
     obtain ⟨g, hgi, hgn⟩ :=
       (le_pairTransversalityQuantity_iff hk0 (half_pos hη) (fun y ↦ (s y).swap) y).1
