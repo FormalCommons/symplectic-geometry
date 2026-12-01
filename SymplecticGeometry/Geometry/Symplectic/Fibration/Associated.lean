@@ -239,12 +239,10 @@ theorem momentPairing_apply (μ : F → Module.Dual ℝ (GroupLieAlgebra IG G))
   rw [momentPairing_def, SmoothForm.wedgeWith_flip, SmoothForm.wedgeWith_apply_zero_right]
   simp only [Nat.zero_mul, pow_zero, one_smul, ContinuousLinearMap.flip_apply,
     ContinuousLinearMap.id_apply, Fin.cast_refl, Function.comp_id, SmoothForm.mpullback_apply_one,
-    mfderiv_fst]
+    TauCeti.mfderiv_fst_apply]
   -- In a single call `mpullback_apply` would fire first and leave `mpullback_apply_one` unused.
   simp only [SmoothForm.mpullback_apply, SmoothForm.coe_ofFunction, RoughForm.ofFunction_apply,
     momentMapCLM_apply]
-  -- The tangent space of the product is the product of the tangent spaces by definition.
-  rfl
 
 /-- The exterior derivative of the pairing, `d ⟨μ, A⟩ = ⟨dμ ∧ A⟩ + ⟨μ, dA⟩`, on two tangent
 vectors `w₁ = (a₁, b₁)` and `w₂ = (a₂, b₂)` at `(x, v)`:
