@@ -1178,7 +1178,7 @@ radius of the corrections.
   blowdown map $\beta$, the Lefschetz fibration $\tilde\pi$ with
   $\tilde\pi=\pi\circ\beta$ off the exceptional divisors, and
   `IsReversedProjectiveSum oM oM̃ (k ^ 2 * m)`.
-- `card_criticalPoints`: $\ell=3mk^2+2k\langle K\smile a,[M]\rangle+\chi(M)$,
+- `card_criticalPoints`: $\ell=3mk^2-2k\langle K\smile a,[M]\rangle+\chi(M)$,
   from `IsLefschetzFibration.eulerChar_eq`, `IsReversedProjectiveSum.eulerChar_eq`
   and `two_mul_genus_sub_two`; the fibres of $\tilde\pi$ are the fibre
   closures, since `pr` meets each exceptional divisor once, so all of them
@@ -1189,12 +1189,12 @@ radius of the corrections.
   `B : Finset M` with `B.card = m * k ^ 2` and `π` with `IsLefschetzPencil ω J' B π`,
   such that every fibre closure over a regular value is a closed connected
   symplectic surface representing $\mathrm{PD}(k[\omega])$ in real
-  homology, of genus `g` with `2 * g - 2 = m * k ^ 2 + k * ⟨K ⌣ a, [M]⟩`;
+  homology, of genus `g` with `2 * g - 2 = m * k ^ 2 - k * ⟨K ⌣ a, [M]⟩`;
   and a symplectic four-manifold `M̃ : Type`, with
   `IsReversedProjectiveSum oM oM̃ (m * k ^ 2)`, a tame structure and a
   Lefschetz fibration on it agreeing with `π` under the blowdown off the
   exceptional divisors, whose number of critical points is
-  `3 * m * k ^ 2 + 2 * k * ⟨K ⌣ a, [M]⟩ + eulerChar M`. Its docstring ends
+  `3 * m * k ^ 2 - 2 * k * ⟨K ⌣ a, [M]⟩ + eulerChar M`. Its docstring ends
   with the line Milestone: *Donaldson's Lefschetz pencil theorem in dimension
   four*.
 
