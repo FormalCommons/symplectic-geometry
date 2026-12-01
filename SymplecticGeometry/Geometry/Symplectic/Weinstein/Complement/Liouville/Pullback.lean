@@ -10,6 +10,7 @@ public import SymplecticGeometry.Geometry.Symplectic.Liouville.Completion
 import SymplecticGeometry.Geometry.Symplectic.Liouville.Scaling
 import SymplecticGeometry.Geometry.Manifold.Flow.Basic
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Pullback.Smooth
+import SymplecticGeometry.Geometry.Manifold.RegularValue.SublevelInterior
 
 /-!
 # The corrected primitive along the radial map
@@ -40,12 +41,39 @@ times the pull-back of `λ'` to the slice `t = 0`. That slice is `ι` on `∂W`,
 `λ' = ι_{X'} σ` back to `ι_Y σ_W` (Tau Ceti's `mpullback_interior`), whose restriction to `∂W` is
 `-α`. Taking exterior derivatives near `(t, x)` gives the statement for `σ`.
 
+With this, the diffeomorphism `Ψ' = truncationInteriorDiffeomorph` from the charted interior of
+the truncation `W' = {completionHeight ≤ T}` onto `nonzeroOpens hs` is symplectic, for the
+restriction to that interior of the form of `W'` and the restriction of `σ` to `nonzeroOpens hs`
+(`PowerBundle.isSymplecticMap_truncationInteriorDiffeomorph`). Read in `M`, `Ψ'` is
+`completionMap` after the inclusion `j` of that interior in the completion, a local
+diffeomorphism (`TauCeti.isLocalDiffeomorph_coe_interior_scalarRegularSublevel`), so by the
+chain rule it is enough that `completionMap` pulls `σ` back to `completionForm` at the points
+`j z`. These are of two kinds (`IsStrongFilling.interior_setOf_completionHeight_le`). Over an
+interior point `p` of `W`, the inclusion `toCompletion` of `W` is a local diffeomorphism at `p`
+(`IsStrongFilling.isLocalDiffeomorphAt_toCompletion`), along which `completionMap` pulls back to
+`ι`, so the identity there is the hypothesis on `ι` and
+`IsStrongFilling.mpullback_toCompletion_completionForm_apply`
+(`PowerBundle.mpullback_completionMap_toCompletion_apply`). At a point `(t, x)` of the end with
+`0 ≤ t < T`, the end map `completionEnd` is a local diffeomorphism
+(`IsStrongFilling.isLocalDiffeomorphOn_completionEnd`), along which `completionMap` is the radial
+map near `(t, x)`, so the identity there is `PowerBundle.mpullback_radialMap_eq_completionForm`
+(`PowerBundle.mpullback_completionMap_completionEnd_apply`). In both cases a pointwise identity
+of pulled-back forms along a map with invertible differential gives the identity of the forms
+(Tau Ceti's `mpullback_apply_eq_mpullback_apply_iff`).
+
 ## Main results
 
 * `SymplecticGeometry.PowerBundle.mpullback_radialMap_correctedPrimitive`: the radial map pulls
   the corrected primitive back to `-(e^t α)`.
 * `SymplecticGeometry.PowerBundle.mpullback_radialMap_eq_completionForm`: the radial map pulls
   `σ` back to the form of the completion on its end.
+* `SymplecticGeometry.PowerBundle.mpullback_completionMap_toCompletion_apply` and
+  `SymplecticGeometry.PowerBundle.mpullback_completionMap_completionEnd_apply`: the map
+  `completionMap` pulls `σ` back to the form of the completion over the interior of `W` and on
+  the end below `T`.
+* `SymplecticGeometry.PowerBundle.isSymplecticMap_truncationInteriorDiffeomorph`: the
+  diffeomorphism of the interior of the truncation onto the complement of the zero set is
+  symplectic.
 
 ## References
 
@@ -301,6 +329,284 @@ theorem mpullback_radialMap_eq_completionForm (hk : 0 < k) (hα : IsCircleConnec
     mpullback_mextDeriv_at (hΦt.of_le (by simp)) ((SmoothForm.contMDiff _ _).of_le (by simp)),
     mextDeriv_congr_of_eventuallyEq hev,
     hW.mpullback_completionEnd_completionForm (t, x) ⟨htc, trivial⟩, mextDerivₗ_apply]
+
+/-! ### The interior diffeomorphism of the truncation is symplectic -/
+
+section TruncationInterior
+
+omit [FiniteDimensional ℝ EB] [IB.Boundaryless] [FiniteDimensional ℝ E] [I.Boundaryless]
+  [T2Space M] in
+/-- **The completion map pulls `σ` back to the form of the completion over `W`.** In the setting
+of `completionMap`, let `ι` take its values in `nonzeroOpens hs`, and suppose that `ι`, read as a
+smooth map to `nonzeroOpens hs`, pulls the restriction of `σ` back to `σ_W`. Then at the image of
+each interior point `p` of `W` in the completion, `completionMap` pulls `σ` back to the form
+`completionForm` of the completion. -/
+theorem mpullback_completionMap_toCompletion_apply (hW : IsStrongFilling σW U Y) (ι : C(W, M))
+    (e : ManifoldTotalSpace Circle (Fiber ℂ (PowerModel k) (PowerBundle ((f : B → M) *ᵖ P) k) ℂ) ≃ₜ
+      (𝓡∂ (n + 1)).boundary W)
+    {ε : ℝ} (hk : 0 < k) (hε : 0 ≤ ε) (hkε : π * k * ε ^ 2 < 1)
+    (hsrc : ∀ φ, ∀ r ∈ Icc 0 ε, discBundlePolar ((f : B → M) *ᵖ P) k (φ, r) ∈ Ψ.source)
+    (he : ∀ φ, ι (e φ) = Ψ (discBundlePolar ((f : B → M) *ᵖ P) k (φ, ε)))
+    (hs : ContMDiff I (I.prod 𝓘(ℝ, PowerModel k)) ∞
+      fun x ↦ TotalSpace.mk' (PowerModel k) x (s x))
+    (hι : ∀ p, ι p ∈ nonzeroOpens hs)
+    (hιs : ContMDiff (𝓡∂ (n + 1)) I ∞ fun p ↦ (⟨ι p, hι p⟩ : nonzeroOpens hs))
+    (hισ : SmoothForm.mpullback _ hιs
+      (SmoothForm.mpullback (Subtype.val : nonzeroOpens hs → M) contMDiff_subtypeVal σ) = σW)
+    {p : W} (hp : p ∈ (𝓡∂ (n + 1)).interior W) :
+    mpullback (𝓡 (n + 1)) I (completionMap f hW ι e hk hε hkε hsrc he) σ.val (hW.toCompletion p) =
+      hW.completionForm.val (hW.toCompletion p) := by
+  have hTo := hW.isLocalDiffeomorphAt_toCompletion hp
+  -- On `W`, the completion map is `ι`, the inclusion of `nonzeroOpens hs` after `hιs`.
+  have hGι : completionMap f hW ι e hk hε hkε hsrc he ∘ hW.toCompletion =
+      Subtype.val ∘ fun p ↦ (⟨ι p, hι p⟩ : nonzeroOpens hs) :=
+    funext fun p ↦ completionMap_toCompletion f hW ι e hk hε hkε hsrc he p
+  have hGd : MDifferentiableAt (𝓡 (n + 1)) I (completionMap f hW ι e hk hε hkε hsrc he)
+      (hW.toCompletion p) := by
+    refine (hTo.mdifferentiableAt_comp_iff (by simp)).1 ?_
+    rw [hGι]
+    exact (contMDiff_subtypeVal.comp hιs).mdifferentiableAt (by simp)
+  refine (mpullback_apply_eq_mpullback_apply_iff (hTo.isInvertible_mfderiv (by simp)).surjective).1
+    ?_
+  rw [← mpullback_comp_at (hTo.mdifferentiableAt (by simp)) hGd, hGι,
+    mpullback_comp_at (hιs.mdifferentiableAt (by simp))
+      ((contMDiff_subtypeVal (n := 1)).mdifferentiableAt one_ne_zero),
+    ← SmoothForm.coe_mpullback _ contMDiff_subtypeVal, ← SmoothForm.coe_mpullback _ hιs, hισ,
+    hW.mpullback_toCompletion_completionForm_apply]
+
+
+/-- **The completion map pulls `σ` back to the form of the completion on the end.** In the
+setting of `mpullback_radialMap_eq_completionForm` and of
+`isLocalDiffeomorphAt_completionMap_completionEnd`, let `ι : C(W, M)` take its values in
+`nonzeroOpens hs`, and suppose that `ι`, read as a smooth map to `nonzeroOpens hs`, pulls the
+restriction of `σ` back to `σ_W` and sends `Y` to `X' = correctedLiouvilleField`. Then at the
+point `(t, x)` of the end with `0 ≤ t < -log (1 - π k ε²)`, `completionMap` pulls `σ` back to
+the form `completionForm` of the completion. -/
+theorem mpullback_completionMap_completionEnd_apply (hk : 0 < k) (hα : IsCircleConnectionForm α)
+    (hασ : hα.curvature = -(2 * π) • σ)
+    {τ : SmoothForm IB B ℝ 2}
+    (hcurv : (k : ℝ) • (hα.mpullback_pullbackLift f).curvature = -(2 * π * k) • τ)
+    (hτ : SmoothTwoForm.IsNondegenerate τ)
+    (hΨ : SmoothTwoForm.IsSymplecticMapOn
+      (SmoothForm.mpullback (Subtype.val : discBundleOpens ((f : B → M) *ᵖ P) k → _)
+        contMDiff_subtypeVal
+        (modelForm k τ (isConnectionForm_mapCoeff_iff.2 (hα.mpullback_pullbackLift f)))) σ Ψ
+      Ψ.source)
+    (hs : ContMDiff I (I.prod 𝓘(ℝ, PowerModel k)) ∞
+      fun x ↦ TotalSpace.mk' (PowerModel k) x (s x))
+    (h0 : ∀ b, s (Ψ (discBundleZeroSection IB ((f : B → M) *ᵖ P) k b)) = 0)
+    (hσ : SmoothTwoForm.IsNondegenerate
+      (SmoothForm.mpullback (Subtype.val : nonzeroOpens hs → M) contMDiff_subtypeVal σ))
+    {h : M → ℝ} (hh : ContMDiffOn I 𝓘(ℝ) ∞ h (nonzeroOpens hs)) {r₁ : ℝ}
+    (hbandr : {p : ManifoldTotalSpace Circle
+          (Fiber ℂ (PowerModel k) (PowerBundle ((f : B → M) *ᵖ P) k) ℂ) × ℝ | |p.2| < r₁} ⊆
+        polarQuotientOpens Ψ hs h0)
+    (hprim : ∀ (p : polarQuotientOpens Ψ hs h0) (hp : 0 < p.val.2), p.val.2 < r₁ →
+        ∀ v : TangentSpace ((IB.prod (𝓡 1)).prod 𝓘(ℝ)) p,
+          (zeroSetPrimitive α k hα hs).val
+              ⟨tubePolarMap Ψ hs h0 p, tubePolarMap_mem_nonzeroOpens hs h0 hp.ne'⟩
+              ![mfderiv ((IB.prod (𝓡 1)).prod 𝓘(ℝ)) I (tubePolarMap Ψ hs h0) p v] -
+            (show ℝ from mfderiv I 𝓘(ℝ) h (tubePolarMap Ψ hs h0 p)
+              (mfderiv ((IB.prod (𝓡 1)).prod 𝓘(ℝ)) I (tubePolarMap Ψ hs h0) p v)) =
+          (spherePrimitive k (hα.mpullback_pullbackLift f)).val p ![v])
+    (hW : IsStrongFilling σW U Y) (ι : C(W, M))
+    {ε : ℝ} (hε : 0 ≤ ε) (hkε : π * k * ε ^ 2 < 1)
+    (hsrc : ∀ φ, ∀ r ∈ Icc 0 ε, discBundlePolar ((f : B → M) *ᵖ P) k (φ, r) ∈ Ψ.source)
+    (e : ManifoldTotalSpace Circle (Fiber ℂ (PowerModel k) (PowerBundle ((f : B → M) *ᵖ P) k) ℂ)
+      ≃ₘ⟮IB.prod (𝓡 1), 𝓡 n⟯ (𝓡∂ (n + 1)).boundary W)
+    (he : ∀ φ, ι (e φ) = Ψ (discBundlePolar ((f : B → M) *ᵖ P) k (φ, ε)))
+    (hι : ∀ p, ι p ∈ nonzeroOpens hs)
+    (hιs : ContMDiff (𝓡∂ (n + 1)) I ∞ fun p ↦ (⟨ι p, hι p⟩ : nonzeroOpens hs))
+    (hισ : SmoothForm.mpullback _ hιs
+      (SmoothForm.mpullback (Subtype.val : nonzeroOpens hs → M) contMDiff_subtypeVal σ) = σW)
+    (hιY : ∀ p, mfderiv (𝓡∂ (n + 1)) I (fun p ↦ (⟨ι p, hι p⟩ : nonzeroOpens hs)) p (Y p) =
+      correctedLiouvilleField k α hα hs hσ hh ⟨ι p, hι p⟩)
+    (hεr : ε < r₁)
+    (hcollar : ∀ φ, ∀ t ∈ Ioc (-hW.collarWidth) 0, radialRadius k ε t < r₁ →
+      ι (hW.collarFlow (t, e φ)) =
+        Ψ (discBundlePolar ((f : B → M) *ᵖ P) k (φ, radialRadius k ε t)))
+    {t : ℝ} (ht : 0 ≤ t) (htT : t < -log (1 - π * k * ε ^ 2)) (x : (𝓡∂ (n + 1)).boundary W) :
+    mpullback (𝓡 (n + 1)) I (completionMap f hW ι e.toHomeomorph hk hε hkε hsrc he) σ.val
+        (hW.completionEnd (t, x)) =
+      hW.completionForm.val (hW.completionEnd (t, x)) := by
+  have hk' : (0 : ℝ) < k := Int.cast_pos.2 hk
+  have hε' : 0 < ε := hε.lt_of_ne <| by
+    rintro rfl
+    simp only [ne_eq, OfNat.ofNat_ne_zero, not_false_eq_true, zero_pow, mul_zero, sub_zero,
+      log_one, neg_zero] at htT
+    linarith
+  have htc : -hW.collarWidth < t := (neg_neg_of_pos hW.collarWidth_pos).trans_le ht
+  have hρ : radialRadius k ε t < r₁ := (radialRadius_le hk' hε hkε.le ht).trans_lt hεr
+  -- The radial map, read in `nonzeroOpens hs` at the times below `T` with `ρ < r₁`.
+  have hmem (t : ℝ) (x : (𝓡∂ (n + 1)).boundary W) (ht : t < -log (1 - π * k * ε ^ 2))
+      (htr : radialRadius k ε t < r₁) :
+      Ψ (discBundlePolar ((f : B → M) *ᵖ P) k (e.symm x, radialRadius k ε t)) ∈
+        nonzeroOpens hs := by
+    have hρt := radialRadius_pos hk' hkε ht
+    have hq := hbandr (show (e.symm x, radialRadius k ε t) ∈ {p : ManifoldTotalSpace Circle
+        (Fiber ℂ (PowerModel k) (PowerBundle ((f : B → M) *ᵖ P) k) ℂ) × ℝ | |p.2| < r₁} by
+      simpa [abs_of_pos hρt] using htr)
+    simpa using tubePolarMap_mem_nonzeroOpens hs h0 (p := ⟨_, hq⟩) hρt.ne'
+  classical
+  let Φ : ℝ × (𝓡∂ (n + 1)).boundary W → nonzeroOpens hs := fun q ↦
+    if hq : Ψ (discBundlePolar ((f : B → M) *ᵖ P) k (e.symm q.2, radialRadius k ε q.1)) ∈
+        nonzeroOpens hs then ⟨_, hq⟩ else ⟨ι q.2, hι q.2⟩
+  have hΦ (t : ℝ) (x : (𝓡∂ (n + 1)).boundary W) (ht : t < -log (1 - π * k * ε ^ 2))
+      (htr : radialRadius k ε t < r₁) :
+      (Φ (t, x) : M) = Ψ (discBundlePolar ((f : B → M) *ᵖ P) k (e.symm x, radialRadius k ε t)) := by
+    simp only [Φ]
+    split_ifs with hq
+    · rfl
+    · exact absurd (hmem t x ht htr) hq
+  have h4a := mpullback_radialMap_eq_completionForm f hk hα hασ hcurv hτ hΨ hs h0 hσ hh hbandr
+    hprim hW hιs hισ hιY e.toEquiv hε' hkε hεr he hΦ htT hρ htc x
+  -- `Φ` is smooth at `(t, x)`, as the flow of `X'` out of the slice `t = 0`.
+  obtain ⟨a, hta, h0a, hΦZ, hslice⟩ := exists_Ioo_isMIntegralCurveOn_radialMap f hk hα hcurv hτ
+    hΨ hs h0 hσ hh hbandr hprim (ι := (fun p ↦ (⟨ι p, hι p⟩ : nonzeroOpens hs)) ∘ Subtype.val)
+    e.toEquiv hε' hkε hεr he hΦ htT hρ
+  have hΦt : ContMDiffAt (𝓘(ℝ).prod (𝓡 n)) I ∞ Φ (t, x) :=
+    contMDiffAt_of_isMIntegralCurveOn le_top (correctedLiouvilleField k α hα hs hσ hh).contMDiff
+      hΦZ h0a (hslice ▸ hιs.comp (isSmoothEmbedding_subtypeVal_boundary W).contMDiff) hta x
+  -- Near `(t, x)`, the completion map on the end is the radial map.
+  have heq : completionMap f hW ι e.toHomeomorph hk hε hkε hsrc he ∘ hW.completionEnd
+      =ᶠ[𝓝 (t, x)] Subtype.val ∘ Φ := by
+    filter_upwards [(isOpen_Ioi.preimage continuous_fst).mem_nhds
+        (show (t, x) ∈ Prod.fst ⁻¹' Ioi (-hW.collarWidth) from htc),
+      ((isOpen_Iio.preimage (continuous_radialRadius k ε)).preimage continuous_fst).mem_nhds
+        (show (t, x) ∈ Prod.fst ⁻¹' (radialRadius k ε ⁻¹' Iio r₁) from hρ),
+      (isOpen_Iio.preimage continuous_fst).mem_nhds
+        (show (t, x) ∈ Prod.fst ⁻¹' Iio (-log (1 - π * k * ε ^ 2)) from htT)] with q hq1 hq2 hq3
+    rw [Function.comp_apply, Function.comp_apply, hΦ q.1 q.2 hq3 hq2,
+      completionMap_completionEnd_of_collarFlow f hW ι e.toHomeomorph hk hε hkε hsrc he hcollar
+        hq1 hq2, Diffeomorph.coe_toHomeomorph_symm]
+  have hEnd := hW.isLocalDiffeomorphOn_completionEnd ⟨(t, x), htc, trivial⟩
+  have hGd := (isLocalDiffeomorphAt_completionMap_completionEnd f hW ι hk hε hkε hsrc e he hεr
+    hcollar ht htT x).mdifferentiableAt (by simp)
+  refine (mpullback_apply_eq_mpullback_apply_iff (hEnd.isInvertible_mfderiv (by simp)).surjective).1
+    ?_
+  rw [← mpullback_comp_at (hEnd.mdifferentiableAt (by simp)) hGd, heq.mpullback_eq,
+    mpullback_comp_at (hΦt.mdifferentiableAt (by simp))
+      ((contMDiff_subtypeVal (n := 1)).mdifferentiableAt one_ne_zero),
+    ← SmoothForm.coe_mpullback _ contMDiff_subtypeVal]
+  exact h4a
+
+
+/-- **The interior diffeomorphism of the truncation is symplectic.** In the setting of
+`truncationInteriorDiffeomorph` and of `mpullback_radialMap_eq_completionForm`, suppose that `ι`,
+read as a smooth map to `nonzeroOpens hs`, pulls the restriction of `σ` back to `σ_W` and sends
+`Y` to `X' = correctedLiouvilleField`. Then the diffeomorphism `truncationInteriorDiffeomorph`,
+from the charted interior of the truncation `W' = {completionHeight ≤ T}`,
+`T = -log (1 - π k ε²)`, onto `nonzeroOpens hs`, pulls the restriction of `σ` to `nonzeroOpens hs`
+back to the restriction to that interior of the form of `W'`, the pull-back of `completionForm`
+along the inclusion of `W'` in the completion. -/
+theorem isSymplecticMap_truncationInteriorDiffeomorph (hk : 0 < k)
+    (hα : IsCircleConnectionForm α) (hασ : hα.curvature = -(2 * π) • σ)
+    {τ : SmoothForm IB B ℝ 2}
+    (hcurv : (k : ℝ) • (hα.mpullback_pullbackLift f).curvature = -(2 * π * k) • τ)
+    (hτ : SmoothTwoForm.IsNondegenerate τ)
+    (hΨ : SmoothTwoForm.IsSymplecticMapOn
+      (SmoothForm.mpullback (Subtype.val : discBundleOpens ((f : B → M) *ᵖ P) k → _)
+        contMDiff_subtypeVal
+        (modelForm k τ (isConnectionForm_mapCoeff_iff.2 (hα.mpullback_pullbackLift f)))) σ Ψ
+      Ψ.source)
+    (hs : ContMDiff I (I.prod 𝓘(ℝ, PowerModel k)) ∞
+      fun x ↦ TotalSpace.mk' (PowerModel k) x (s x))
+    (h0 : ∀ b, s (Ψ (discBundleZeroSection IB ((f : B → M) *ᵖ P) k b)) = 0)
+    (hσ : SmoothTwoForm.IsNondegenerate
+      (SmoothForm.mpullback (Subtype.val : nonzeroOpens hs → M) contMDiff_subtypeVal σ))
+    {h : M → ℝ} (hh : ContMDiffOn I 𝓘(ℝ) ∞ h (nonzeroOpens hs)) {r₁ : ℝ}
+    (hbandr : {p : ManifoldTotalSpace Circle
+          (Fiber ℂ (PowerModel k) (PowerBundle ((f : B → M) *ᵖ P) k) ℂ) × ℝ | |p.2| < r₁} ⊆
+        polarQuotientOpens Ψ hs h0)
+    (hprim : ∀ (p : polarQuotientOpens Ψ hs h0) (hp : 0 < p.val.2), p.val.2 < r₁ →
+        ∀ v : TangentSpace ((IB.prod (𝓡 1)).prod 𝓘(ℝ)) p,
+          (zeroSetPrimitive α k hα hs).val
+              ⟨tubePolarMap Ψ hs h0 p, tubePolarMap_mem_nonzeroOpens hs h0 hp.ne'⟩
+              ![mfderiv ((IB.prod (𝓡 1)).prod 𝓘(ℝ)) I (tubePolarMap Ψ hs h0) p v] -
+            (show ℝ from mfderiv I 𝓘(ℝ) h (tubePolarMap Ψ hs h0 p)
+              (mfderiv ((IB.prod (𝓡 1)).prod 𝓘(ℝ)) I (tubePolarMap Ψ hs h0) p v)) =
+          (spherePrimitive k (hα.mpullback_pullbackLift f)).val p ![v])
+    (hW : IsStrongFilling σW U Y) (ι : C(W, M))
+    {ε : ℝ} (hε : 0 ≤ ε) (hkε : π * k * ε ^ 2 < 1)
+    (hsrc : ∀ φ, ∀ r ∈ Icc 0 ε, discBundlePolar ((f : B → M) *ᵖ P) k (φ, r) ∈ Ψ.source)
+    (e : ManifoldTotalSpace Circle (Fiber ℂ (PowerModel k) (PowerBundle ((f : B → M) *ᵖ P) k) ℂ)
+      ≃ₘ⟮IB.prod (𝓡 1), 𝓡 n⟯ (𝓡∂ (n + 1)).boundary W)
+    (he : ∀ φ, ι (e φ) = Ψ (discBundlePolar ((f : B → M) *ᵖ P) k (φ, ε)))
+    (hι : ∀ p, ι p ∈ nonzeroOpens hs)
+    (hpq : ∀ φ, ∀ r ∈ Ioc 0 ε, (φ, r) ∈ polarQuotientOpens Ψ hs h0)
+    (hT : 0 < -log (1 - π * k * ε ^ 2))
+    (hιW : ∀ p ∈ (𝓡∂ (n + 1)).interior W, IsLocalDiffeomorphAt (𝓡∂ (n + 1)) I ∞ ι p)
+    (hεr : ε < r₁)
+    (hcollar : ∀ φ, ∀ t ∈ Ioc (-hW.collarWidth) 0, radialRadius k ε t < r₁ →
+      ι (hW.collarFlow (t, e φ)) =
+        Ψ (discBundlePolar ((f : B → M) *ᵖ P) k (φ, radialRadius k ε t)))
+    (hιinj : Function.Injective ι)
+    (hband : ∀ p φ, ∀ r ∈ Ioo 0 ε, ι p ≠ Ψ (discBundlePolar ((f : B → M) *ᵖ P) k (φ, r)))
+    (hcover : ∀ y : nonzeroOpens hs, (y : M) ∈ range ι ∨
+      ∃ φ, ∃ r ∈ Ioo 0 ε, Ψ (discBundlePolar ((f : B → M) *ᵖ P) k (φ, r)) = y)
+    (hιs : ContMDiff (𝓡∂ (n + 1)) I ∞ fun p ↦ (⟨ι p, hι p⟩ : nonzeroOpens hs))
+    (hισ : SmoothForm.mpullback _ hιs
+      (SmoothForm.mpullback (Subtype.val : nonzeroOpens hs → M) contMDiff_subtypeVal σ) = σW)
+    (hιY : ∀ p, mfderiv (𝓡∂ (n + 1)) I (fun p ↦ (⟨ι p, hι p⟩ : nonzeroOpens hs)) p (Y p) =
+      correctedLiouvilleField k α hα hs hσ hh ⟨ι p, hι p⟩) :
+    letI := hW.truncationChartedSpace hT.le
+    haveI := hW.isManifold_truncationChartedSpace hT.le
+    SmoothTwoForm.IsSymplecticMap
+      (SmoothForm.mpullback Subtype.val
+        ((𝓡∂ (n + 1)).isLocalDiffeomorph_subtypeVal_interior (n := ∞)).contMDiff
+        (SmoothForm.mpullback Subtype.val
+          (contMDiff_subtypeVal_scalarRegularSublevel
+            (IsStrongFilling.isRegularValue_completionHeight (h := hW) hT.le)
+            finrank_euclideanSpace_fin (by simp) hW.contMDiff_completionHeight)
+          hW.completionForm))
+      (SmoothForm.mpullback (Subtype.val : nonzeroOpens hs → M) contMDiff_subtypeVal σ)
+      (truncationInteriorDiffeomorph f hW ι hk hε hkε hsrc e he hs h0 hι hpq hT hιW hεr hcollar
+        hιinj hband hcover) := by
+  let _ := hW.truncationChartedSpace hT.le
+  have _ := hW.isManifold_truncationChartedSpace hT.le
+  set q := truncationInteriorDiffeomorph f hW ι hk hε hkε hsrc e he hs h0 hι hpq hT hιW hεr
+    hcollar hιinj hband hcover
+  set G := completionMap f hW ι e.toHomeomorph hk hε hkε hsrc he
+  -- The inclusion `j` of the charted interior of the truncation into the completion.
+  have hj := isLocalDiffeomorph_coe_interior_scalarRegularSublevel
+    (IsStrongFilling.isRegularValue_completionHeight (h := hW) hT.le) finrank_euclideanSpace_fin
+    (by simp) hW.contMDiff_completionHeight
+  rw [SmoothTwoForm.isSymplecticMap_iff_mpullback_eq q.contMDiff, SmoothForm.mpullback_eq_iff]
+  funext z
+  -- Read in `M`, the map `q` is `G ∘ j`, and `G` is a local diffeomorphism at `j z`.
+  have hqG : Subtype.val ∘ ⇑q =
+      G ∘ fun z : (𝓡∂ (n + 1)).interior {z | hW.completionHeight z ≤ -log (1 - π * k * ε ^ 2)} ↦
+        ((z : {z | hW.completionHeight z ≤ -log (1 - π * k * ε ^ 2)}) : hW.Completion) := by
+    rw [coe_truncationInteriorDiffeomorph]
+    exact val_comp_truncationInteriorMap f hW ι e.toHomeomorph hk hε hkε hsrc he hs h0 hι hpq hT.le
+      le_rfl
+  have hGz := (isLocalDiffeomorphAt_truncationInteriorMap_iff f hW ι e.toHomeomorph hk hε hkε
+    hsrc he hs h0 hι hpq hT.le le_rfl z).1
+    (coe_truncationInteriorDiffeomorph f hW ι hk hε hkε hsrc e he hs h0 hι hpq hT hιW hεr hcollar
+      hιinj hband hcover ▸ q.isLocalDiffeomorph z)
+  rw [SmoothForm.coe_mpullback, SmoothForm.coe_mpullback, SmoothForm.coe_mpullback,
+    ← mpullback_comp_at (q.contMDiff.mdifferentiableAt (by simp))
+      ((contMDiff_subtypeVal (n := 1)).mdifferentiableAt one_ne_zero),
+    ← mpullback_comp_at
+      (((𝓡∂ (n + 1)).isLocalDiffeomorph_subtypeVal_interior (n := ∞)).contMDiff.mdifferentiableAt
+        (by simp))
+      ((contMDiff_subtypeVal_scalarRegularSublevel
+        (IsStrongFilling.isRegularValue_completionHeight (h := hW) hT.le)
+        finrank_euclideanSpace_fin (by simp) hW.contMDiff_completionHeight).mdifferentiableAt
+          (by simp)),
+    hqG, mpullback_comp_at ((hj z).mdifferentiableAt (by simp)) (hGz.mdifferentiableAt (by simp))]
+  refine mpullback_apply_congr ?_
+  -- The completion map pulls `σ` back to `completionForm` at `j z`, by the two kinds of points.
+  rcases (IsStrongFilling.interior_setOf_completionHeight_le (h := hW) hT.le).subset z.property with
+    ⟨p, hp, hpz⟩ | ⟨⟨t, x⟩, ⟨ht, -⟩, htz⟩
+  · rw [← hpz]
+    exact mpullback_completionMap_toCompletion_apply f hW ι e.toHomeomorph hk hε hkε hsrc he hs hι
+      hιs hισ hp
+  · rw [← htz]
+    exact mpullback_completionMap_completionEnd_apply f hk hα hασ hcurv hτ hΨ hs h0 hσ hh hbandr
+      hprim hW ι hε hkε hsrc e he hι hιs hισ hιY hεr hcollar ht.1 ht.2 x
+
+end TruncationInterior
 
 end PowerBundle
 
