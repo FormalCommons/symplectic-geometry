@@ -4796,7 +4796,7 @@ containing `ι '' closedBall 0 1`:
        from the spacing of the leaves of `M` itself, not from `g`.
     3. *At a point of slope one*, `ζ = 1` and `ξ₀ = c / 2 - (1 + ρ * ρ'') / 2`,
        with `0 ≤ ρ''` at the points `Z` of item 3 of the previous point
-       (maxima of `R - ρ u R`). If `ε' ≤ 1 / 40`, `c ≤ 1 / 20` and
+       (maxima of `R - ρ u R`). If `ε' ≤ 1 / 40`, `0 ≤ c ≤ 1 / 20` and
        `ρ * ρ'' ≤ 1 / 2`, then `e ∈ Icc (9 / 20) (1 / 2)` and
        `e * 2 + ξ₀ ≥ 3 / 20`, so `ξ₂ ≥ 5 + 14 * ξ₁ ^ 2` meets the
        criterion. Some positive `ξ₂` is needed: the criterion asks
@@ -4847,7 +4847,8 @@ containing `ι '' closedBall 0 1`:
        `P ≥ γ ^ N₀ * P_e`, or meets the criterion with `ξ₂ < ν`, even
        negative, which it allows only where `ξ₀`, `ζ` and `ξ₁` leave
        room (down to `ξ₂ = -e * ζ ^ 2 / (1 + ζ ^ 2)` when `ξ₀ = 0` and
-       `ξ₁ = -e * ζ`). Arranging this is part of the design of `M`.
+       `ξ₁ = -e * ζ`). *Whether `M` exists (#12624)* shows that no
+       design of `M` arranges this.
     7. *What the parts must give.* `N` and `S` (#12587) keep the form
        of #12551, as item 5 of the previous point says: their leaves
        need no criterion. `M` (#12588) gives, on each leaf, item 5 of
@@ -4857,10 +4858,10 @@ containing `ι '' closedBall 0 1`:
        item 5; for its points of slope one, the sufficient form of item
        3 (`c ≤ 1 / 20`, `ρ * ρ'' ≤ 1 / 2`, `ξ₂ ≥ 5 + 14 * ξ₁ ^ 2`) is
        one way. Its joins with `N` and `S` should carry no points of
-       the criterion, since neither end has any. No family of this kind has been
-       written down yet, and nothing above rules one out. If #12588
-       finds that none exists, it records the evidence and proposes
-       another route: a function that is not of `Ψ` alone near the
+       the criterion, since neither end has any. *Whether `M` exists
+       (#12624)* shows that no family of this kind exists, gives the
+       evidence, and leaves the choice of another route to an issue of
+       its own: a function that is not of `Ψ` alone near the
        points `Z`, or a correction of `exists_modelSurround_margin`
        recorded in `ERRATA.md`.
     8. *Building issue.* `mul_norm_sq_le_re_leviForm_comp_shape`
@@ -5243,6 +5244,102 @@ containing `ι '' closedBall 0 1`:
       `exists_sqrtBendFamily_margin` (#12551), whose bounds on the join
       and on `B` it reuses, and by the `bendFamily` building issue of
       #12494.
+
+  *Whether `M` exists (#12624).* No. For `γ` small enough, given the
+  powers involved, no family of leaves with the labels of the chain meets
+  item 7 of *A margin of `Ψ` by itself where `P` is small (#12592)*: the
+  bounds of its item 4 at every point with `P < γ ^ N₀ * P_e` cannot
+  hold together. The failure sits on the segment from a point `Z` down
+  to the bottom of `M` at fixed `s`. It uses nothing about the spacing
+  of the leaves there, so no spacing meets item 6, and `M` has no leaves
+  to give. Below, `j` is the power with `ζ ≤ γ⁻¹ ^ j` at the points of
+  the criterion (item 4), and `f = t * Hₜ` at fixed `s`.
+  - *Signs.* `c = -Hₛ / Hₜ ≥ 0`, as `Hₛ ≤ 0` and `0 < Hₜ`
+    (`IsMarginLeafFamily.exists_shapeLevel`; over `R`, `c = ρ * ρ' / R`
+    with `deriv_nonneg`). With `0 ≤ ε'` this gives `e ≤ 1 / 2`, so the
+    hypothesis `0 ≤ e + ξ₂` of `mul_norm_sq_le_re_leviForm_comp_shape`
+    gives `1 + ξ₂ ≥ 1 / 2`. And `√s * c = √t * ζ`, so
+    `P = f * (1 + ζ) ^ 2`.
+  - *Growth in `t`.* `d (log f) / d (log t) = 1 + ξ₂` at fixed `s`.
+    So on a segment `{s = s₀}`, `t ∈ Icc t' t₀`, all of whose points
+    are points of the criterion, `f t ≤ f t₀ * (t / t₀) ^ (1 / 2)`, and
+    the labels of the leaves crossing it span
+    `∫ Hₜ dt = ∫ f d(log t) ≤ 2 * f t₀`. This is item 6 with
+    `ν = -1 / 2`. Every point of the criterion, whatever its `ξ₂`, has
+    `1 + ξ₂ ≥ 1 / 2`, so letting points with `ξ₂ < ν` alternate with
+    the others gives nothing.
+  - *Not only this criterion.* A margin `ε' * Hₜ * ‖v‖ ^ 2` of `Ψ` by
+    itself, `0 < ε'`, forces a bound of the same kind. If `m ≠ 0`, take
+    `p` with `p.1` real and `v = (0, p.2)`. On the line
+    `λ ↦ (p.1, λ • p.2)`, `Ψ` is `H (s, ‖λ‖ ^ 2 * t)`, so
+    `(leviForm Ψ p v v).re = Hₜ * (1 + ξ₂) * ‖v‖ ^ 2` and
+    `1 + ξ₂ ≥ ε'`. If `2 ≤ k`, take `p.1 = x + I • y` with `x`, `y`
+    real, nonzero and orthogonal, `p.2 = 0`, and `v = I • y`. Then
+    `(leviForm Ψ p v v).re = Hₜ * (1 - c + 2 * ξ₂) * ‖v‖ ^ 2 / 2`, so
+    `1 + ξ₂ ≥ 1 / 2`. In the first case the span bound becomes
+    `f t₀ / ε'`, and the argument below still goes through when
+    `ε' ≥ γ ^ N₁`, since `r*` is below every power of `γ`.
+  - *The point `Z`.* Run item 3 of *What the margin needs on these
+    leaves (#12586)* over the leaves of `M` with exits in
+    `Icc (3 / 5) (4 / 5)` only. Their labels fill an interval of length
+    `7 / 25`, and their crossings at `r*` spread over at least
+    `1 / 5 - 2 * γ`. If `P > 4 * r*` at every maximizer, the upper
+    derivative of `Y` is below `1 / 2`, and `Y` spreads over at most
+    `7 / 50 < 1 / 5 - 2 * γ - r*`. So for `γ ≤ 1 / 100` there is a
+    point `Z` of slope one with `P_Z ≤ 4 * r*`, on a leaf `u_Z` with
+    exit at most `4 / 5`. The exits of `M` reach `1 - 2 * γ` (item 3).
+    So the leaves of `M` with labels in `Ioc u_Z u_m` include those
+    with exits in `Icc (4 / 5) (1 - 2 * γ)`, and
+    `u_m - u_Z ≥ (1 - 2 * γ) ^ 2 - 16 / 25 ≥ 3 / 10`. Each of them
+    crosses `{s = s_Z}` below `Z`, in `H γ` and below `√t₁`. Let `I`
+    be the segment of `{s = s_Z}` from the crossing of `u_m` up to
+    `Z`. `H` runs from `-u_m` to `-u_Z` along it, so
+    `∫_I Hₜ dt = u_m - u_Z`.
+  - *No way out of the criterion along `I`.* Suppose a point of `I`
+    has `P ≥ γ ^ N₀ * P_e`, with `P_e ≥ 9 / 50` the value of `P` at the
+    exit of its leaf. Let `t_b` be the largest `t` of such a point; it
+    lies below `Z`, since `P_Z ≤ 4 * r* < γ ^ N₀ * 9 / 50`. Every point
+    of `I` above `t_b` is a point of the criterion. So `f` increases
+    from `t_b` to `Z`, and `f t_b ≤ f t_Z = P_Z / 4 ≤ r*`. At `t_b`,
+    `(1 + ζ) ^ 2 = P / f ≥ 9 * γ ^ N₀ / (50 * r*)`. But
+    `ζ ≤ γ⁻¹ ^ j` above `t_b`, so also at `t_b`, since `ζ = c * √(s / t)`
+    is continuous where `0 < t`. As `r* = γ * exp (-1 / (25 * γ ^ 2))`,
+    the inequality
+    `(1 + γ⁻¹ ^ j) ^ 2 ≥ 9 * γ ^ (N₀ - 1) * exp (1 / (25 * γ ^ 2)) / 50`
+    fails for `γ` small, given `N₀` and `j`. For such `γ` every point
+    of `I` is a point of the criterion. The growth bound then gives
+    `u_m - u_Z ≤ 2 * f t_Z ≤ P_Z / 2 ≤ 2 * r* < 3 / 10`, a
+    contradiction.
+  - *The threshold.* Any threshold of `P` that is at least a power of
+    `γ` times `P_e` gives the same contradiction. A threshold below
+    `4 * r*` leaves `Z` to the tangency lemma, which fails there by
+    item 4 of *What the margin needs on these leaves (#12586)*. So no
+    split of the points of `M` between the tangency lemma and a margin
+    of `Ψ` by itself serves.
+  - *What this uses.* The labels of the chain, the step 3 bound on the
+    turns through item 3 of #12586, `c ≥ 0`, the hypothesis
+    `0 ≤ e + ξ₂` of the criterion (or, as above, any margin of `Ψ` by
+    itself when `m ≠ 0` or `2 ≤ k`), and the bound on `ζ` of item 4.
+    Nothing about the leaves between `Z` and the axis, `ξ₀`, `ξ₁`, or
+    the spread of the turns.
+  - *The route.* So the route of item 7 of #12592 does not give
+    `exists_modelSurround_margin`. That route uses one function
+    `g ∘ Ψ` with `Ψ = H ∘ shape` whose levels are the leaves of the
+    chain. At the points of `I` near `Z`, neither the tangency lemma
+    nor a margin of `Ψ` by itself is available. This is an obstruction
+    to that route, not an error of the plan: it says nothing about
+    functions that are not of the shape, or whose levels are not those
+    of the chain. So `ERRATA.md` gets no entry. A separate design issue
+    chooses between the two ways out that item 7 names: a function that
+    is not of `Ψ` alone near the segments below the points `Z`, or a
+    correction of `exists_modelSurround_margin` recorded in
+    `ERRATA.md`. Until it does, the statement of `M`, the joins and
+    the gluing (the issues that build on this item) wait for it.
+  - *Sources.* `CieliebakEliashberg2012`: Proposition 4.30 for the
+    margin of a level read off its shape; Propositions 4.33 and 4.34
+    for the leaves of the model handle, whose turns step 3 bounds; and
+    Proposition 3.38 for the passage to `g ∘ Ψ`. The argument above is
+    this design's.
 
 - **The model handle on the manifold (issues 14d9–14d15).** Issue 14d
   places the model of `Surround/ModelHandle/` along the disc through
