@@ -26,7 +26,9 @@ Such a pullback is also the pullback along `Ψ`, in the sense of
 `TauCeti.SmoothAlmostComplexStructure.pullback`, of the restriction of the structure of `Y` to `V`
 (`TauCeti.SmoothAlmostComplexStructure.localPullback_subtypeVal_comp_eq_pullback`); this extends
 Tau Ceti's `TauCeti.SmoothAlmostComplexStructure.localPullback_eq_pullback`, the case `V = Y`
-without the inclusion.
+without the inclusion. In the same way, restricting a structure pulled back along a diffeomorphism
+to an open set is pulling back the restriction along the restricted diffeomorphism
+(`TauCeti.SmoothAlmostComplexStructure.restrictOpen_pullback`).
 -/
 
 public section
@@ -67,5 +69,17 @@ theorem localPullback_subtypeVal_comp_eq_pullback [FiniteDimensional ℝ E']
     localPullback Ψ.isLocalDiffeomorph_subtypeVal_comp K = pullback Ψ (K.restrictOpen V) :=
   ((eq_localPullback_iff_isPseudoholomorphic _ _ _).2
     ((isPseudoholomorphic_subtype_val K V).comp (isPseudoholomorphic_pullback Ψ _))).symm
+
+/-- Let a diffeomorphism `φ : X → Y` map the open set `U` onto the open set `V`. Restricting the
+pullback of `K` along `φ` to `U` is pulling back the restriction of `K` to `V` along the
+restriction `φ.subtype h : U → V` of `φ`. -/
+theorem restrictOpen_pullback [FiniteDimensional ℝ E'] (φ : X ≃ₘ⟮I, I'⟯ Y)
+    (h : ∀ x, x ∈ U ↔ φ x ∈ V) (K : SmoothAlmostComplexStructure I' Y) :
+    (pullback φ K).restrictOpen U = pullback (φ.subtype h) (K.restrictOpen V) := by
+  rw [← localPullback_subtypeVal_comp_eq_pullback, eq_localPullback_iff_isPseudoholomorphic]
+  have hcomp : (fun u : U ↦ (φ.subtype h u : Y)) = φ ∘ Subtype.val :=
+    funext (φ.subtype_apply_coe h)
+  rw [hcomp]
+  exact (isPseudoholomorphic_pullback φ K).comp (isPseudoholomorphic_subtype_val _ U)
 
 end TauCeti.SmoothAlmostComplexStructure

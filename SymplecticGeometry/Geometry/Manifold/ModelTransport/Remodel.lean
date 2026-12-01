@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import TauCeti.Geometry.Manifold.ModelTransport.Diffeomorph
+public import SymplecticGeometry.Topology.Sets.Opens.Basic
 import SymplecticGeometry.Geometry.Manifold.Diffeomorph.RestrictScalars
 
 /-!
@@ -27,7 +28,9 @@ manifold over `ℝⁿ`, or an open subset of `ℂ`, can so be modelled on a Eucl
 * `SymplecticGeometry.remodelHomeomorph Φ M`: the identity of `M`, as a homeomorphism onto
   `Remodel Φ M`.
 * `SymplecticGeometry.remodelDiffeomorph Φ M`: the identity of `M`, as a `C^n` diffeomorphism
-  from the model `I` to the model `I'`.
+  from the model `I` to the model `I'`, sending each point to itself
+  (`SymplecticGeometry.remodelDiffeomorph_apply`); a finite set has the same complement in `M`
+  and in the copy (`SymplecticGeometry.mem_complOpens_remodel_iff`).
 * `SymplecticGeometry.remodelChart Φ c`: a chart `c` of `M` followed by `Φ`, as a chart of
   `Remodel Φ M`, in its maximal atlas when `c` is in that of `M`
   (`SymplecticGeometry.remodelChart_mem_maximalAtlas`).
@@ -64,6 +67,8 @@ of `M` followed by `Φ`. -/
 def Remodel (_Φ : H ≃ₘ^n⟮I, I'⟯ H') (M : Type*) : Type _ := M
 
 instance : TopologicalSpace (Remodel Φ M) := inferInstanceAs (TopologicalSpace M)
+
+instance [T1Space M] : T1Space (Remodel Φ M) := inferInstanceAs (T1Space M)
 
 instance [T2Space M] : T2Space (Remodel Φ M) := inferInstanceAs (T2Space M)
 
@@ -104,6 +109,11 @@ theorem remodelHomeomorph_apply (x : M) : remodelHomeomorph Φ M x = (x : Remode
 /-- The inverse homeomorphism sends a point `x` of the copy to `x`, as a point of `M`. -/
 theorem remodelHomeomorph_symm_apply (x : Remodel Φ M) :
     (remodelHomeomorph Φ M).symm x = (x : M) := (rfl)
+
+/-- A point lies off a finite set of `Remodel Φ M` exactly when it lies off the same set of `M`. -/
+theorem mem_complOpens_remodel_iff [T1Space M] (B : Finset (Remodel Φ M)) (x : M) :
+    x ∈ (B : Finset M).complOpens ↔ (x : Remodel Φ M) ∈ B.complOpens :=
+  (Finset.mem_complOpens (X := M)).trans (Finset.mem_complOpens (X := Remodel Φ M)).symm
 
 variable {M} in
 /-- A chart `c` of `M`, carried to `Remodel Φ M`: `c` followed by `Φ`. -/
@@ -230,6 +240,10 @@ theorem coe_remodelDiffeomorph_symm :
   -- `exact`, not `rw`: Tau Ceti states the lemma on `M`, whose type synonym is `Remodel Φ M`,
   -- and the double inverse of a diffeomorphism is the diffeomorphism itself by definition.
   exact Φ.coe_chartedSpaceCompDiffeomorph M
+
+/-- `remodelDiffeomorph Φ M` sends a point `x` of `M` to `x`, as a point of the copy. -/
+theorem remodelDiffeomorph_apply (x : M) : remodelDiffeomorph Φ M x = (x : Remodel Φ M) := by
+  rw [coe_remodelDiffeomorph, remodelHomeomorph_apply]
 
 end SymplecticGeometry
 
