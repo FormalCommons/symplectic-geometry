@@ -16,6 +16,7 @@ public import TauCeti.Topology.VectorBundle.Orientation.SectionIndex
 public import TauCeti.AlgebraicTopology.Singular.LocalHomology.LocalIndex
 public import TauCeti.Topology.VectorBundle.Orientation.Complex.Basic
 public import SymplecticGeometry.LinearAlgebra.Complex.Finrank
+import TauCeti.Topology.FiberBundle.Trivial
 
 /-!
 # Local indices of sections of a complex line bundle read in a frame over a coordinate disc
@@ -116,7 +117,7 @@ theorem sectionIndex_eq_localIndex_of_eq_smul (hn : finrank ℝ E = 2) (hG : fin
     rw [VectorBundleOrientation.trivial_apply]
     exact VectorBundleOrientation.map_toSpanSingletonEquiv hG (σ w) (hσ0 w)
   have hs₁ : Continuous fun w ↦ TotalSpace.mk' ℂ (E := Bundle.Trivial ball ℂ) w (g w) :=
-    (Bundle.Trivial.isInducing_toProd ball ℂ).continuous_iff.2 (continuous_id.prodMk g.continuous)
+    Bundle.Trivial.continuous_section_iff.2 g.continuous
   have h1 := VectorBundleOrientation.sectionIndex_comap_eq_of_fiberwise
     (VectorBundleOrientation.reindex (finCongr (by rw [hG])) (VectorBundleOrientation.complex G L))
     (finrank_real_eq_two_of_finrank_complex_eq_one hG) o
