@@ -73,8 +73,9 @@ variable {EB HB B : Type*} [NormedAddCommGroup EB] [NormedSpace ℝ EB] [Topolog
   {α : SmoothForm (I.prod (𝓡 1)) (ManifoldTotalSpace Circle P) ℝ 1}
   {s : Π x, PowerBundle P k x} {σ : SmoothTwoForm I M}
   (f : C^∞⟮IB, B; I, M⟯)
-  {Ψ : PartialDiffeomorph (IB.prod 𝓘(ℝ, PowerModel k)) I
-    (discBundleOpens ((f : B → M) *ᵖ P) k) M ∞}
+  {Ψ : haveI := nonempty_fiber_of_nonempty Circle P
+    PartialDiffeomorph (IB.prod 𝓘(ℝ, PowerModel k)) I
+      (discBundleOpens ((f : B → M) *ᵖ P) k) M ∞}
 
 /-- There is a radius `0 < ε < r` with `π k ε² < 1`. -/
 private theorem exists_pos_lt_and_pi_mul_sq_lt_one {r : ℝ} (hr : 0 < r) :
@@ -108,31 +109,36 @@ theorem exists_isStrongFilling_interior_diffeomorph_nonzeroOpens {n : ℕ}
     (hn : Module.finrank ℝ E = n + 1)
     (hk : 0 < k) (hα : IsCircleConnectionForm α) (hασ : hα.curvature = -(2 * π) • σ)
     {τ : SmoothForm IB B ℝ 2}
-    (hcurv : (k : ℝ) • (hα.mpullback_pullbackLift f).curvature = -(2 * π * k) • τ)
+    (hcurv : haveI := nonempty_fiber_of_nonempty Circle P
+      (k : ℝ) • (hα.mpullback_pullbackLift f).curvature = -(2 * π * k) • τ)
     (hτ : SmoothTwoForm.IsNondegenerate τ)
-    (hΨ : SmoothTwoForm.IsSymplecticMapOn
-      (SmoothForm.mpullback (Subtype.val : discBundleOpens ((f : B → M) *ᵖ P) k → _)
-        contMDiff_subtypeVal
-        (modelForm k τ (isConnectionForm_mapCoeff_iff.2 (hα.mpullback_pullbackLift f)))) σ Ψ
-      Ψ.source)
+    (hΨ : haveI := nonempty_fiber_of_nonempty Circle P; SmoothTwoForm.IsSymplecticMapOn
+        (SmoothForm.mpullback (Subtype.val : discBundleOpens ((f : B → M) *ᵖ P) k → _)
+          contMDiff_subtypeVal
+          (modelForm k τ (isConnectionForm_mapCoeff_iff.2 (hα.mpullback_pullbackLift f)))) σ Ψ
+        Ψ.source)
     (hs : ContMDiff I (I.prod 𝓘(ℝ, PowerModel k)) ∞
       fun x ↦ TotalSpace.mk' (PowerModel k) x (s x))
-    (h0 : ∀ b, s (Ψ (discBundleZeroSection IB ((f : B → M) *ᵖ P) k b)) = 0)
-    (hzero : ∀ x, s x = 0 → ∃ b, Ψ (discBundleZeroSection IB ((f : B → M) *ᵖ P) k b) = x)
+    (h0 : haveI := nonempty_fiber_of_nonempty Circle P
+      ∀ b, s (Ψ (discBundleZeroSection IB ((f : B → M) *ᵖ P) k b)) = 0)
+    (hzero : haveI := nonempty_fiber_of_nonempty Circle P
+      ∀ x, s x = 0 → ∃ b, Ψ (discBundleZeroSection IB ((f : B → M) *ᵖ P) k b) = x)
     (hσ : SmoothTwoForm.IsNondegenerate
       (SmoothForm.mpullback (Subtype.val : nonzeroOpens hs → M) contMDiff_subtypeVal σ))
     {h : M → ℝ} (hh : ContMDiffOn I 𝓘(ℝ) ∞ h (nonzeroOpens hs)) {r₁ : ℝ} (hr₁ : 0 < r₁)
-    (hbandr : {p : ManifoldTotalSpace Circle
-          (Fiber ℂ (PowerModel k) (PowerBundle ((f : B → M) *ᵖ P) k) ℂ) × ℝ | |p.2| < r₁} ⊆
-        polarQuotientOpens Ψ hs h0)
-    (hprim : ∀ (p : polarQuotientOpens Ψ hs h0) (hp : 0 < p.val.2), p.val.2 < r₁ →
-        ∀ v : TangentSpace ((IB.prod (𝓡 1)).prod 𝓘(ℝ)) p,
-          (zeroSetPrimitive α k hα hs).val
-              ⟨tubePolarMap Ψ hs h0 p, tubePolarMap_mem_nonzeroOpens hs h0 hp.ne'⟩
-              ![mfderiv ((IB.prod (𝓡 1)).prod 𝓘(ℝ)) I (tubePolarMap Ψ hs h0) p v] -
-            (show ℝ from mfderiv I 𝓘(ℝ) h (tubePolarMap Ψ hs h0 p)
-              (mfderiv ((IB.prod (𝓡 1)).prod 𝓘(ℝ)) I (tubePolarMap Ψ hs h0) p v)) =
-          (spherePrimitive k (hα.mpullback_pullbackLift f)).val p ![v]) :
+    (hbandr : haveI := nonempty_fiber_of_nonempty Circle P; {p : ManifoldTotalSpace Circle
+            (Fiber ℂ (PowerModel k) (PowerBundle ((f : B → M) *ᵖ P) k) ℂ) × ℝ | |p.2| < r₁} ⊆
+          polarQuotientOpens Ψ hs h0)
+    (hprim : haveI := nonempty_fiber_of_nonempty Circle P
+      ∀ (p : polarQuotientOpens Ψ hs h0) (hp : 0 < p.val.2), p.val.2 < r₁ →
+          ∀ v : TangentSpace ((IB.prod (𝓡 1)).prod 𝓘(ℝ)) p,
+            (zeroSetPrimitive α k hα hs).val
+                ⟨tubePolarMap Ψ hs h0 p, tubePolarMap_mem_nonzeroOpens hs h0 hp.ne'⟩
+                ![mfderiv ((IB.prod (𝓡 1)).prod 𝓘(ℝ)) I (tubePolarMap Ψ hs h0) p v] -
+              (show ℝ from mfderiv I 𝓘(ℝ) h (tubePolarMap Ψ hs h0 p)
+                (mfderiv ((IB.prod (𝓡 1)).prod 𝓘(ℝ)) I (tubePolarMap Ψ hs h0) p v)) =
+            (spherePrimitive k (hα.mpullback_pullbackLift f)).val p ![v]) :
+    haveI := nonempty_fiber_of_nonempty Circle P
     ∃ (W : Type u) (_ : TopologicalSpace W) (_ : ChartedSpace (EuclideanHalfSpace (n + 1)) W)
       (_ : IsManifold (𝓡∂ (n + 1)) ∞ W) (_ : CompactSpace W)
       (σW : SmoothTwoForm (𝓡∂ (n + 1)) W) (Y : Π x, TangentSpace (𝓡∂ (n + 1)) x) (q : C(W, M))
@@ -150,6 +156,7 @@ theorem exists_isStrongFilling_interior_diffeomorph_nonzeroOpens {n : ℕ}
             ⟨h ∘ Subtype.val, hh.comp_contMDiff contMDiff_subtypeVal fun x ↦ x.property⟩)).val =
         mpullback (𝓡 (n + 1)) (𝓡∂ (n + 1)) Subtype.val (RoughForm.interior Y σW.val) ∧
       ∀ x : (𝓡∂ (n + 1)).boundary W, q x = Ψ (discBundlePolar ((f : B → M) *ᵖ P) k (e x, 0)) := by
+  have := nonempty_fiber_of_nonempty Circle P
   have hk' : (0 : ℝ) < k := Int.cast_pos.2 hk
   obtain ⟨F, hF, -, -, hFε⟩ := exists_isRegularValue_mvfderiv_correctedLiouvilleField_pos f hk hα
     hcurv hτ hΨ hs h0 hσ hh hr₁ hbandr hprim

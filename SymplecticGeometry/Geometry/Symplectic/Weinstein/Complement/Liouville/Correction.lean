@@ -680,10 +680,8 @@ theorem mpullback_polarZeroSlice_polarPrimitiveDifference (hα : IsCircleConnect
       fun x ↦ TotalSpace.mk' (PowerModel k) x (s x))
     (h0 : haveI := nonempty_fiber_of_nonempty Circle P
       ∀ b, s (Ψ (discBundleZeroSection IB ((f : B → M) *ᵖ P) k b)) = 0)
-    (hX : haveI := nonempty_fiber_of_nonempty Circle P
-      ∀ φ, (φ, 0) ∈ polarQuotientOpens Ψ hs h0)
-    {c : haveI := nonempty_fiber_of_nonempty Circle P
-      ManifoldTotalSpace Circle
+    (hX : haveI := nonempty_fiber_of_nonempty Circle P; ∀ φ, (φ, 0) ∈ polarQuotientOpens Ψ hs h0)
+    {c : haveI := nonempty_fiber_of_nonempty Circle P; ManifoldTotalSpace Circle
         (Fiber ℂ (PowerModel k) (PowerBundle ((f : B → M) *ᵖ P) k) ℂ) → ℝ}
     (hc : ∀ φ, 0 < c φ)
     (hŝ : haveI := nonempty_fiber_of_nonempty Circle P
@@ -730,8 +728,7 @@ theorem exists_pos_mfderiv_eq_polarPrimitiveDifference [CompactSpace B] [T2Space
     {τ : SmoothForm IB B ℝ 2}
     (hcurv : haveI := nonempty_fiber_of_nonempty Circle P
       (k : ℝ) • (hα.mpullback_pullbackLift f).curvature = -(2 * π * k) • τ)
-    (hΨ : haveI := nonempty_fiber_of_nonempty Circle P
-      SmoothTwoForm.IsSymplecticMapOn
+    (hΨ : haveI := nonempty_fiber_of_nonempty Circle P; SmoothTwoForm.IsSymplecticMapOn
         (SmoothForm.mpullback (Subtype.val : discBundleOpens ((f : B → M) *ᵖ P) k → _)
           contMDiff_subtypeVal
           (modelForm k τ (isConnectionForm_mapCoeff_iff.2 (hα.mpullback_pullbackLift f)))) σ Ψ
@@ -740,10 +737,8 @@ theorem exists_pos_mfderiv_eq_polarPrimitiveDifference [CompactSpace B] [T2Space
       fun x ↦ TotalSpace.mk' (PowerModel k) x (s x))
     (h0 : haveI := nonempty_fiber_of_nonempty Circle P
       ∀ b, s (Ψ (discBundleZeroSection IB ((f : B → M) *ᵖ P) k b)) = 0)
-    (hX : haveI := nonempty_fiber_of_nonempty Circle P
-      ∀ φ, (φ, 0) ∈ polarQuotientOpens Ψ hs h0)
-    {c : haveI := nonempty_fiber_of_nonempty Circle P
-      ManifoldTotalSpace Circle
+    (hX : haveI := nonempty_fiber_of_nonempty Circle P; ∀ φ, (φ, 0) ∈ polarQuotientOpens Ψ hs h0)
+    {c : haveI := nonempty_fiber_of_nonempty Circle P; ManifoldTotalSpace Circle
         (Fiber ℂ (PowerModel k) (PowerBundle ((f : B → M) *ᵖ P) k) ℂ) → ℝ}
     (hc : ∀ φ, 0 < c φ)
     (hŝ : haveI := nonempty_fiber_of_nonempty Circle P
@@ -806,8 +801,7 @@ theorem exists_zeroSetPrimitive_sub_mfderiv_eq_spherePrimitive [CompactSpace B] 
     {τ : SmoothForm IB B ℝ 2}
     (hcurv : haveI := nonempty_fiber_of_nonempty Circle P
       (k : ℝ) • (hα.mpullback_pullbackLift f).curvature = -(2 * π * k) • τ)
-    (hΨ : haveI := nonempty_fiber_of_nonempty Circle P
-      SmoothTwoForm.IsSymplecticMapOn
+    (hΨ : haveI := nonempty_fiber_of_nonempty Circle P; SmoothTwoForm.IsSymplecticMapOn
         (SmoothForm.mpullback (Subtype.val : discBundleOpens ((f : B → M) *ᵖ P) k → _)
           contMDiff_subtypeVal
           (modelForm k τ (isConnectionForm_mapCoeff_iff.2 (hα.mpullback_pullbackLift f)))) σ Ψ
@@ -816,10 +810,8 @@ theorem exists_zeroSetPrimitive_sub_mfderiv_eq_spherePrimitive [CompactSpace B] 
       fun x ↦ TotalSpace.mk' (PowerModel k) x (s x))
     (h0 : haveI := nonempty_fiber_of_nonempty Circle P
       ∀ b, s (Ψ (discBundleZeroSection IB ((f : B → M) *ᵖ P) k b)) = 0)
-    (hX : haveI := nonempty_fiber_of_nonempty Circle P
-      ∀ φ, (φ, 0) ∈ polarQuotientOpens Ψ hs h0)
-    {c : haveI := nonempty_fiber_of_nonempty Circle P
-      ManifoldTotalSpace Circle
+    (hX : haveI := nonempty_fiber_of_nonempty Circle P; ∀ φ, (φ, 0) ∈ polarQuotientOpens Ψ hs h0)
+    {c : haveI := nonempty_fiber_of_nonempty Circle P; ManifoldTotalSpace Circle
         (Fiber ℂ (PowerModel k) (PowerBundle ((f : B → M) *ᵖ P) k) ℂ) → ℝ}
     (hc : ∀ φ, 0 < c φ)
     (hŝ : haveI := nonempty_fiber_of_nonempty Circle P
@@ -984,8 +976,7 @@ theorem correctedLiouvilleField_tubePolarMap (hk : k ≠ 0)
     (hcurv : haveI := nonempty_fiber_of_nonempty Circle P
       (k : ℝ) • (hα.mpullback_pullbackLift f).curvature = -(2 * π * k) • τ)
     (hτ : SmoothTwoForm.IsNondegenerate τ)
-    (hΨ : haveI := nonempty_fiber_of_nonempty Circle P
-      SmoothTwoForm.IsSymplecticMapOn
+    (hΨ : haveI := nonempty_fiber_of_nonempty Circle P; SmoothTwoForm.IsSymplecticMapOn
         (SmoothForm.mpullback (Subtype.val : discBundleOpens ((f : B → M) *ᵖ P) k → _)
           contMDiff_subtypeVal
           (modelForm k τ (isConnectionForm_mapCoeff_iff.2 (hα.mpullback_pullbackLift f)))) σ Ψ
@@ -1042,8 +1033,7 @@ theorem mfderiv_correctedLiouvilleField_tubePolarMap (hk : k ≠ 0)
     (hcurv : haveI := nonempty_fiber_of_nonempty Circle P
       (k : ℝ) • (hα.mpullback_pullbackLift f).curvature = -(2 * π * k) • τ)
     (hτ : SmoothTwoForm.IsNondegenerate τ)
-    (hΨ : haveI := nonempty_fiber_of_nonempty Circle P
-      SmoothTwoForm.IsSymplecticMapOn
+    (hΨ : haveI := nonempty_fiber_of_nonempty Circle P; SmoothTwoForm.IsSymplecticMapOn
         (SmoothForm.mpullback (Subtype.val : discBundleOpens ((f : B → M) *ᵖ P) k → _)
           contMDiff_subtypeVal
           (modelForm k τ (isConnectionForm_mapCoeff_iff.2 (hα.mpullback_pullbackLift f)))) σ Ψ
