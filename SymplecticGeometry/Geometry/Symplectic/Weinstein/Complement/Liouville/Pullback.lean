@@ -169,11 +169,10 @@ theorem exists_Ioo_isMIntegralCurveOn_radialMap (hk : 0 < k) (hα : IsCircleConn
     apply Subtype.ext
     rw [hΦ 0 y h0a.2 (hsub h0a).2, radialRadius_zero hk' hε.le, ← he, e.apply_symm_apply]
 
-omit [T2Space W] [CompactSpace ((𝓡∂ (n + 1)).boundary W)] in
 /-- **The radial map is smooth.** In the setting of `exists_Ioo_isMIntegralCurveOn_radialMap`,
-with `M` Hausdorff and boundaryless, `Z = ∂W`, and `ι` the restriction to `∂W` of a smooth map
-`ι : W → nonzeroOpens hs`, the map `Φ` is smooth at each point `(t, x)` with `t < T` and
-`ρ t < r₁`, as the flow of `correctedLiouvilleField` out of the slice `t = 0`. -/
+with `M` Hausdorff and boundaryless, `Z` a charted space and `ι : Z → nonzeroOpens hs` smooth, the
+map `Φ` is smooth at each point `(t, x)` with `t < T` and `ρ t < r₁`, as the flow of
+`correctedLiouvilleField` out of the slice `t = 0`. -/
 theorem contMDiffAt_radialMap (hk : 0 < k) (hα : IsCircleConnectionForm α)
     {τ : SmoothForm IB B ℝ 2}
     (hcurv : (k : ℝ) • (hα.mpullback_pullbackLift f).curvature = -(2 * π * k) • τ)
@@ -200,22 +199,24 @@ theorem contMDiffAt_radialMap (hk : 0 < k) (hα : IsCircleConnectionForm α)
             (show ℝ from mfderiv I 𝓘(ℝ) h (tubePolarMap Ψ hs h0 p)
               (mfderiv ((IB.prod (𝓡 1)).prod 𝓘(ℝ)) I (tubePolarMap Ψ hs h0) p v)) =
           (spherePrimitive k (hα.mpullback_pullbackLift f)).val p ![v])
-    {ι : W → nonzeroOpens hs} (hι : ContMDiff (𝓡∂ (n + 1)) I ∞ ι)
+    {E' H' Z : Type*} [NormedAddCommGroup E'] [NormedSpace ℝ E'] [TopologicalSpace H']
+    {J : ModelWithCorners ℝ E' H'} [TopologicalSpace Z] [ChartedSpace H' Z]
+    {ι : Z → nonzeroOpens hs} (hι : ContMDiff J I ∞ ι)
     (e : ManifoldTotalSpace Circle (Fiber ℂ (PowerModel k) (PowerBundle ((f : B → M) *ᵖ P) k) ℂ) ≃
-      (𝓡∂ (n + 1)).boundary W)
+      Z)
     {ε : ℝ} (hε : 0 < ε) (hkε : π * k * ε ^ 2 < 1) (hεr : ε < r₁)
     (he : ∀ φ, (ι (e φ) : M) = Ψ (discBundlePolar ((f : B → M) *ᵖ P) k (φ, ε)))
-    {Φ : ℝ × (𝓡∂ (n + 1)).boundary W → nonzeroOpens hs}
+    {Φ : ℝ × Z → nonzeroOpens hs}
     (hΦ : ∀ t x, t < -log (1 - π * k * ε ^ 2) → radialRadius k ε t < r₁ →
       (Φ (t, x) : M) = Ψ (discBundlePolar ((f : B → M) *ᵖ P) k (e.symm x, radialRadius k ε t)))
     {t : ℝ} (ht : t < -log (1 - π * k * ε ^ 2)) (htr : radialRadius k ε t < r₁)
-    (x : (𝓡∂ (n + 1)).boundary W) :
-    ContMDiffAt (𝓘(ℝ).prod (𝓡 n)) I ∞ Φ (t, x) := by
+    (x : Z) :
+    ContMDiffAt (𝓘(ℝ).prod J) I ∞ Φ (t, x) := by
   obtain ⟨a, hta, h0a, hΦZ, hslice⟩ := exists_Ioo_isMIntegralCurveOn_radialMap f hk hα hcurv hτ
-    hΨ hs h0 hσ hh hband hprim (ι := ι ∘ Subtype.val) e hε hkε hεr he hΦ ht htr
+    hΨ hs h0 hσ hh hband hprim e hε hkε hεr he hΦ ht htr
   exact contMDiffAt_of_isMIntegralCurveOn le_top
     (correctedLiouvilleField k α hα hs hσ hh).contMDiff
-    hΦZ h0a (hslice ▸ hι.comp (isSmoothEmbedding_subtypeVal_boundary W).contMDiff) hta x
+    hΦZ h0a (hslice ▸ hι) hta x
 
 omit [T2Space W] [CompactSpace ((𝓡∂ (n + 1)).boundary W)] in
 /-- **The radial map pulls the corrected primitive back to the symplectization form.** In the
@@ -366,8 +367,8 @@ theorem mpullback_radialMap_eq_completionForm (hk : 0 < k) (hα : IsCircleConnec
     eventually_of_mem (hopen.mem_nhds ⟨ht, htr⟩) fun q hq ↦
       mpullback_radialMap_correctedPrimitive f hk hα hασ hcurv hτ hΨ hs h0 hσ hh hband hprim hW
         hι hισ hιY e hε hkε hεr he hΦ hq.1 hq.2 q.2
-  have hΦt := contMDiffAt_radialMap f hk hα hcurv hτ hΨ hs h0 hσ hh hband hprim hι e hε hkε hεr he
-    hΦ ht htr x
+  have hΦt := contMDiffAt_radialMap f hk hα hcurv hτ hΨ hs h0 hσ hh hband hprim
+    (hι.comp (isSmoothEmbedding_subtypeVal_boundary W).contMDiff) e hε hkε hεr he hΦ ht htr x
   -- Taking exterior derivatives, with `dλ' = σ`.
   rw [← mextDeriv_zeroSetPrimitive_sub_mextDerivₗ α hα hασ hk.ne' hs,
     mpullback_mextDeriv_at (hΦt.of_le (by simp)) ((SmoothForm.contMDiff _ _).of_le (by simp)),
@@ -494,8 +495,9 @@ theorem mpullback_completionMap_completionEnd_apply (hk : 0 < k) (hα : IsCircle
     · exact absurd (hmem t x ht htr) hq
   have h4a := mpullback_radialMap_eq_completionForm f hk hα hασ hcurv hτ hΨ hs h0 hσ hh hbandr
     hprim hW hιs hισ hιY e.toEquiv hε' hkε hεr he hΦ htT hρ htc x
-  have hΦt := contMDiffAt_radialMap f hk hα hcurv hτ hΨ hs h0 hσ hh hbandr hprim hιs e.toEquiv hε'
-    hkε hεr he hΦ htT hρ x
+  have hΦt := contMDiffAt_radialMap f hk hα hcurv hτ hΨ hs h0 hσ hh hbandr hprim
+    (hιs.comp (isSmoothEmbedding_subtypeVal_boundary W).contMDiff) e.toEquiv hε' hkε hεr he hΦ
+    htT hρ x
   -- Near `(t, x)`, the completion map on the end is the radial map, which is `Φ` below `T`.
   have heq : completionMap f hW ι e.toHomeomorph hk hε hkε hsrc he ∘ hW.completionEnd
       =ᶠ[𝓝 (t, x)] Subtype.val ∘ Φ := by
