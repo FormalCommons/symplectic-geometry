@@ -19,6 +19,7 @@ import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 import TauCeti.Algebra.AddCircle
 import TauCeti.Geometry.Manifold.Immersion.Differential
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Pullback.Smooth
+import TauCeti.Analysis.SpecialFunctions.Complex.Exp.RealParameter
 
 /-!
 # Lagrangian submanifolds of `ℂPⁿ`
@@ -196,7 +197,7 @@ theorem mfderiv_cliffordTorusLift_comp_coe_apply (t : Fin n → ℝ)
     refine hasFDerivAt_pi.2 fun j ↦ ?_
     have h₁ : HasDerivAt (fun x : ℝ ↦ Complex.exp ((x : ℂ) * Complex.I))
         (Complex.exp ((ℓ j t : ℂ) * Complex.I) * Complex.I) (ℓ j t) := by
-      simpa using ((hasDerivAt_id (ℓ j t)).ofReal_comp.mul_const Complex.I).cexp
+      simpa [mul_comm] using Complex.hasDerivAt_exp_mul_ofReal Complex.I (ℓ j t)
     refine (h₁.hasFDerivAt.comp t (ℓ j).hasFDerivAt).congr_fderiv ?_
     ext v
     simp [mul_comm]
