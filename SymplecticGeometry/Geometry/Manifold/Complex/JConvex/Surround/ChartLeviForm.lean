@@ -10,6 +10,7 @@ public import TauCeti.Geometry.Manifold.Complex.LeviForm
 public import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.Chart
 public import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Hypersurface
 
+import SymplecticGeometry.Analysis.Complex.LeviForm.Basic
 import SymplecticGeometry.Analysis.Complex.LeviForm.CompSymm
 import SymplecticGeometry.Analysis.Normed.Module.RCLike.Extend
 import SymplecticGeometry.Analysis.RCLike.Extend
@@ -179,49 +180,45 @@ private theorem exists_uniform_bounds_modelChart {N : ℕ} [IsManifold 𝓘(ℝ,
     hB'.2.2.trans (hle hx), hCe.1.trans (by gcongr; exact hle hx),
     hCe.2.trans (by gcongr; exact hle hx)⟩
 
-/-- A point `p` in the source of `Φ` followed by the chart of `M` at `y` lies in the source of `Φ`,
-and `Φ p` lies in the source of that chart. -/
-private theorem mem_source_of_mem_trans_chartAt_source
-    (Φ : PartialDiffeomorph 𝓘(ℝ, EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m))
-      𝓘(ℝ, E) (EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m)) M ∞)
-    {y : M} {p : EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m)}
-    (hp : p ∈ (Φ.toOpenPartialHomeomorph.trans (chartAt E y)).source) :
-    p ∈ Φ.source ∧ Φ p ∈ (chartAt E y).source := by
-  simpa only [OpenPartialHomeomorph.trans_source, Φ.toOpenPartialHomeomorph_source,
-    PartialDiffeomorph.toFun'_toOpenPartialHomeomorph, mem_inter_iff, mem_preimage] using hp
-
-/-- The reading of `u ∘ Φ⁻¹` in the chart of `M` at `y`, near a point `Φ p` in that chart's
-source: `u ∘ Φ⁻¹` is `C²` at `Φ p`, and in the chart it is `u ∘ e⁻¹` at `e p`, for `e` the map `Φ`
-followed by the chart. -/
+/-- The reading of `Φ` in the chart of `M` at `y`, at a point `p` of the source of `e`, the map
+`Φ` followed by that chart: `p` lies in the source of `Φ` and `Φ p` in that of the chart, and for
+every `C²` function `u` on the model space, `u ∘ Φ⁻¹` is `C²` at `Φ p` and reads as `u ∘ e⁻¹` at
+`e p` in the chart. -/
 private theorem modelChart_reading [IsManifold 𝓘(ℝ, E) ∞ M]
     (Φ : PartialDiffeomorph 𝓘(ℝ, EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m))
       𝓘(ℝ, E) (EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m)) M ∞)
     {y : M} {p : EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m)}
-    (hp : p ∈ (Φ.toOpenPartialHomeomorph.trans (chartAt E y)).source)
-    {u : EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m) → ℝ} (hu : ContDiff ℝ 2 u) :
-    Φ p ∈ (chartAt E y).source ∧ ContMDiffAt 𝓘(ℝ, E) 𝓘(ℝ) 2 (u ∘ Φ.symm) (Φ p) ∧
-      (u ∘ Φ.symm) ∘ (chartAt E y).symm = u ∘ (Φ.toOpenPartialHomeomorph.trans (chartAt E y)).symm ∧
-      chartAt E y (Φ p) = Φ.toOpenPartialHomeomorph.trans (chartAt E y) p := by
-  have hmem := mem_source_of_mem_trans_chartAt_source Φ hp
+    (hp : p ∈ (Φ.toOpenPartialHomeomorph.trans (chartAt E y)).source) :
+    p ∈ Φ.source ∧ Φ p ∈ (chartAt E y).source ∧
+      ∀ u : EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m) → ℝ, ContDiff ℝ 2 u →
+        ContMDiffAt 𝓘(ℝ, E) 𝓘(ℝ) 2 (u ∘ Φ.symm) (Φ p) ∧
+        (u ∘ Φ.symm) ∘ (chartAt E y).symm =
+          u ∘ (Φ.toOpenPartialHomeomorph.trans (chartAt E y)).symm ∧
+        chartAt E y (Φ p) = Φ.toOpenPartialHomeomorph.trans (chartAt E y) p := by
+  have hmem : p ∈ Φ.source ∧ Φ p ∈ (chartAt E y).source := by
+    simpa only [OpenPartialHomeomorph.trans_source, Φ.toOpenPartialHomeomorph_source,
+      PartialDiffeomorph.toFun'_toOpenPartialHomeomorph, mem_inter_iff, mem_preimage] using hp
   have hΦp : Φ p ∈ Φ.target := Φ.map_source hmem.1
-  refine ⟨hmem.2, hu.contMDiff.contMDiffAt.comp _
-    ((Φ.symm.contMDiffOn.contMDiffAt (Φ.open_target.mem_nhds hΦp)).of_le (by simp)), ?_, ?_⟩
+  refine ⟨hmem.1, hmem.2, fun u hu ↦ ⟨hu.contMDiff.contMDiffAt.comp _
+    ((Φ.symm.contMDiffOn.contMDiffAt (Φ.open_target.mem_nhds hΦp)).of_le (by simp)), ?_, ?_⟩⟩
   · rw [OpenPartialHomeomorph.coe_trans_symm, Φ.coe_toOpenPartialHomeomorph_symm,
       Function.comp_assoc]
   · rw [OpenPartialHomeomorph.trans_apply, PartialDiffeomorph.toFun'_toOpenPartialHomeomorph]
 
-/-- The bounds on `∂̄e` at a point `p` with `t p ≤ γ ²`, for `0 < γ ≤ 1`, in terms of `γ`: if
-`a ≤ C √(t p) ^ N` and `b ≤ C √(t p) ^ (N - 1)` with `N₀ + 2 ≤ N`, then `a ≤ C γ ^ (N₀ + 1)` and
-`a d₂ + (a + b) d₁ ≤ 3 C γ ^ (N₀ + 1) max d₂ d₁` for `d₁, d₂ ≥ 0`. -/
-private theorem le_pow_of_le_sqrt_pow {C γ t a b d₂ d₁ : ℝ} {N N₀ : ℕ} (hC : 0 ≤ C) (hγ : 0 < γ)
-    (hγ1 : γ ≤ 1) (ht : t ≤ γ ^ 2) (hN : N₀ + 2 ≤ N) (ha : a ≤ C * √t ^ N)
-    (hb : b ≤ C * √t ^ (N - 1)) (hd₂ : 0 ≤ d₂) (hd₁ : 0 ≤ d₁) :
+/-- The bounds on `∂̄e` at a point `p` of a handle of width `γ ∈ (0, 1]`, in terms of `γ`: if
+`t p ≤ γ ^ 2`, `a ≤ C √(t p) ^ N` and `b ≤ C √(t p) ^ (N - 1)` with `N₀ + 2 ≤ N`, then
+`a ≤ C γ ^ (N₀ + 1)` and `a d₂ + (a + b) d₁ ≤ 3 C γ ^ (N₀ + 1) max d₂ d₁` for `d₁, d₂ ≥ 0`. Here
+`t p = (shape p).2`. -/
+private theorem le_pow_of_shape_le {p : EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m)}
+    {C γ a b d₂ d₁ : ℝ} {N N₀ : ℕ} (hC : 0 ≤ C) (hγ : 0 < γ) (hγ1 : γ ≤ 1)
+    (ht : (shape p).2 ≤ γ ^ 2) (hN : N₀ + 2 ≤ N) (ha : a ≤ C * √(shape p).2 ^ N)
+    (hb : b ≤ C * √(shape p).2 ^ (N - 1)) (hd₂ : 0 ≤ d₂) (hd₁ : 0 ≤ d₁) :
     a ≤ C * γ ^ (N₀ + 1) ∧ a * d₂ + (a + b) * d₁ ≤ 3 * C * γ ^ (N₀ + 1) * max d₂ d₁ := by
-  have hsq : √t ≤ γ := by
+  have hsq : √(shape p).2 ≤ γ := by
     rw [← Real.sqrt_sq hγ.le]
     exact Real.sqrt_le_sqrt ht
-  have hpow (n : ℕ) (hn : N₀ + 1 ≤ n) : C * √t ^ n ≤ C * γ ^ (N₀ + 1) :=
-    calc C * √t ^ n ≤ C * γ ^ n := by gcongr
+  have hpow (n : ℕ) (hn : N₀ + 1 ≤ n) : C * √(shape p).2 ^ n ≤ C * γ ^ (N₀ + 1) :=
+    calc C * √(shape p).2 ^ n ≤ C * γ ^ n := by gcongr
       _ ≤ C * γ ^ (N₀ + 1) := mul_le_mul_of_nonneg_left (pow_le_pow_of_le_one hγ.le hγ1 hn) hC
   replace ha := ha.trans (hpow N (by omega))
   replace hb := hb.trans (hpow (N - 1) (by omega))
@@ -268,11 +265,12 @@ theorem isManifoldStrictlyPlurisubharmonicAt_comp_modelChart_symm [IsManifold �
       (setOfPred_shape_le_subset_setOfPred_shape_le hγ.1.le hγγ₁ ⟨ht, hs⟩).2
   refine ⟨fun p hp ↦ ?_, fun u hu hmargin p ht hs ↦ ?_⟩
   · obtain ⟨y, hpS, -⟩ := hcov' p hp.1 hp.2
-    exact (mem_source_of_mem_trans_chartAt_source Φ hpS).1
+    exact (modelChart_reading Φ hpS).1
   obtain ⟨y, hpS, hcd, hcds, hK₁, hK₂, hK₃, ha, hb⟩ := hcov' p ht hs
   set e := Φ.toOpenPartialHomeomorph.trans (chartAt E y)
   -- `u ∘ Φ⁻¹` is `C²` at `Φ p`, and its Levi form is read in the chart at `y`.
-  obtain ⟨hy, hu', hsymm, hep⟩ := modelChart_reading Φ hpS hu
+  obtain ⟨-, hy, hread⟩ := modelChart_reading Φ hpS
+  obtain ⟨hu', hsymm, hep⟩ := hread u hu
   rw [isManifoldStrictlyPlurisubharmonicAt_iff_of_mem_maximalAtlas
     (IsManifold.chart_mem_maximalAtlas y) hy hu', hsymm, hep, isStrictlyPlurisubharmonicAt_iff]
   intro w hw
@@ -292,7 +290,7 @@ theorem isManifoldStrictlyPlurisubharmonicAt_comp_modelChart_symm [IsManifold �
   have hL := isStrictlyPlurisubharmonicAt_iff.1 hpsh v hv
   have hmv := hm v
   have hd₁ : 0 ≤ d₁ := norm_nonneg (fderiv ℝ u p)
-  obtain ⟨-, hX⟩ := le_pow_of_le_sqrt_pow hCc hγ.1 hγ1 ht hN ha hb
+  obtain ⟨-, hX⟩ := le_pow_of_shape_le hCc hγ.1 hγ1 ht hN ha hb
     (norm_nonneg (fderiv ℝ (fderiv ℝ u) p)) hd₁
   have hγc : 3 * C₀' * Cc * γ ≤ c / 2 := by
     have : γ ≤ c / (2 * (3 * C₀' * Cc + 1)) := hγ.2.le.trans (min_le_right _ _)
@@ -366,11 +364,12 @@ theorem isManifoldLeviPosLevelAt_comp_modelChart_symm [IsManifold 𝓘(ℂ, E) 2
       (setOfPred_shape_le_subset_setOfPred_shape_le hγ.1.le hγγ₁ ⟨ht, hs⟩).2
   refine ⟨fun p hp ↦ ?_, fun u hu hmargin p ht hs ↦ ?_⟩
   · obtain ⟨y, hpS, -⟩ := hcov' p hp.1 hp.2
-    exact (mem_source_of_mem_trans_chartAt_source Φ hpS).1
+    exact (modelChart_reading Φ hpS).1
   obtain ⟨y, hpS, hcd, hcds, hK₁, hK₂, hK₃, ha, hb⟩ := hcov' p ht hs
   set e := Φ.toOpenPartialHomeomorph.trans (chartAt E y)
   -- `u ∘ Φ⁻¹` is `C²` at `Φ p`, and its levels are read in the chart at `y`.
-  obtain ⟨hy, hu', hsymm, hep⟩ := modelChart_reading Φ hpS hu
+  obtain ⟨-, hy, hread⟩ := modelChart_reading Φ hpS
+  obtain ⟨hu', hsymm, hep⟩ := hread u hu
   rw [isManifoldLeviPosLevelAt_iff_of_mem_maximalAtlas
     (IsManifold.chart_mem_maximalAtlas y) hy hu', hsymm, hep, isLeviPosLevelAt_iff]
   intro ξ hξ h₁ h₂
@@ -415,7 +414,7 @@ theorem isManifoldLeviPosLevelAt_comp_modelChart_symm [IsManifold 𝓘(ℂ, E) 2
   set D := max d₂ ‖ℓ‖
   have hd₂ : 0 ≤ d₂ := norm_nonneg (fderiv ℝ (fderiv ℝ u) p)
   have hD : 0 ≤ D := hd₂.trans (le_max_left _ _)
-  obtain ⟨ha', hloss⟩ := le_pow_of_le_sqrt_pow hCc hγ0 hγ1 ht hN ha hb hd₂ (norm_nonneg ℓ)
+  obtain ⟨ha', hloss⟩ := le_pow_of_shape_le hCc hγ0 hγ1 ht hN ha hb hd₂ (norm_nonneg ℓ)
   -- `‖v - v₀‖ ≤ 4 K' Cc γ ^ (N₀ + 1) ‖v‖ ≤ ‖v‖ / 2`.
   set δ := ‖v - v₀‖
   have hn : 0 < n := norm_pos_iff.2 hv
@@ -450,23 +449,14 @@ theorem isManifoldLeviPosLevelAt_comp_modelChart_symm [IsManifold 𝓘(ℂ, E) 2
     calc c * G / 4 = c * γ ^ N₀ * D * (n ^ 2 / 4) := by rw [hGdef]; ring
       _ ≤ c * γ ^ N₀ * D * ‖v₀‖ ^ 2 := mul_le_mul_of_nonneg_left h (by positivity)
   -- The move from `v₀` to `v`.
-  have hq (x z : EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m)) :
-      |fderiv ℝ (fderiv ℝ u) p x x - fderiv ℝ (fderiv ℝ u) p z z| ≤ d₂ * (‖x‖ + ‖z‖) * ‖x - z‖ := by
-    rw [← Real.norm_eq_abs]
-    exact ContinuousLinearMap.norm_apply_apply_sub_apply_apply_le _ x z
-  have h₁ := hq v v₀
-  have h₂ := hq (Complex.I • v) (Complex.I • v₀)
-  rw [← smul_sub, norm_smul, norm_smul, norm_smul, Complex.norm_I, one_mul, one_mul,
-    one_mul] at h₂
   have h₃ : d₂ * (n + ‖v₀‖) * δ ≤ 10 * K' * Cc * γ * G :=
     calc d₂ * (n + ‖v₀‖) * δ ≤ D * (5 / 2 * n) * (4 * K' * Cc * γ ^ (N₀ + 1) * n) :=
           mul_le_mul (mul_le_mul (le_max_left _ _) (by linarith only [hv₀n', hδn]) (by positivity)
-            hD) hδ
-            (norm_nonneg _) (by positivity)
+            hD) hδ (norm_nonneg _) (by positivity)
       _ = 10 * K' * Cc * γ * G := by rw [hGdef, hγN]; ring
   have hmove : (leviForm u p v₀ v₀).re - 5 * K' * Cc * γ * G ≤ (leviForm u p v v).re := by
-    rw [re_leviForm_apply, re_leviForm_apply]
-    linarith only [(abs_le.1 h₁).1, (abs_le.1 h₂).1, h₃]
+    have := (abs_le.1 (abs_re_leviForm_apply_self_sub_apply_self_le u p v v₀)).1
+    linarith only [this, h₃]
   -- The change of chart.
   have hcomp := hC₀ e p hpS hcd hcds hK₁ hK₂ hK₃ u hu.contDiffAt v
   rw [hvξ] at hcomp

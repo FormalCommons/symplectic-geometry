@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import TauCeti.Analysis.Complex.LeviForm.Basic
+import TauCeti.Analysis.Normed.Operator.Bilinear
 
 /-!
 # The difference rule and constants for the Levi form of functions
@@ -16,7 +17,9 @@ rule for a difference, `L(f - g) = L f - L g` at a point where `f` and `g` are o
 (`TauCeti.leviForm_sub`), the analogue for functions of Tau Ceti's
 `LinearMap.BilinForm.leviForm_sub` for bilinear forms, and the invariance of the Levi form under
 adding a constant on either side, `L(c + f) = L(f + c) = L f`, which needs no smoothness
-(`TauCeti.leviForm_const_add`, `TauCeti.leviForm_add_const`).
+(`TauCeti.leviForm_const_add`, `TauCeti.leviForm_add_const`). It also bounds how much the real
+part of the Levi diagonal moves with the vector, by the second derivative
+(`TauCeti.abs_re_leviForm_apply_self_sub_apply_self_le`).
 -/
 
 public section
@@ -46,6 +49,21 @@ theorem leviForm_add_const (f : V → ℝ) (c : ℝ) (x : V) :
     leviForm (fun y ↦ f y + c) x = leviForm f x := by
   have h : fderiv ℝ (fun y ↦ f y + c) = fderiv ℝ f := funext fun _ ↦ fderiv_add_const c
   rw [leviForm_def, leviForm_def, h]
+
+/-- **The Levi diagonal is Lipschitz in the vector on bounded sets.** Moving the vector from `w`
+to `v` changes the real part of the Levi diagonal of `f` at `x` by at most
+`‖D²f(x)‖ (‖v‖ + ‖w‖) ‖v - w‖ / 2`. -/
+theorem abs_re_leviForm_apply_self_sub_apply_self_le (f : V → ℝ) (x v w : V) :
+    |(leviForm f x v v).re - (leviForm f x w w).re| ≤
+      ‖fderiv ℝ (fderiv ℝ f) x‖ * (‖v‖ + ‖w‖) * ‖v - w‖ / 2 := by
+  have h₁ := (fderiv ℝ (fderiv ℝ f) x).norm_apply_apply_sub_apply_apply_le v w
+  have h₂ := (fderiv ℝ (fderiv ℝ f) x).norm_apply_apply_sub_apply_apply_le
+    (Complex.I • v) (Complex.I • w)
+  rw [← smul_sub, norm_smul, norm_smul, norm_smul, Complex.norm_I, one_mul, one_mul,
+    one_mul] at h₂
+  rw [Real.norm_eq_abs] at h₁ h₂
+  rw [re_leviForm_apply, re_leviForm_apply, abs_le]
+  constructor <;> linarith [abs_le.1 h₁, abs_le.1 h₂]
 
 end TauCeti
 
