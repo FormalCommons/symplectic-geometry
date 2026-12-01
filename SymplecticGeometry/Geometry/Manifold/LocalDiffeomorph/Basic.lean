@@ -13,6 +13,7 @@ public import TauCeti.Geometry.Manifold.LocalDiffeomorph.Constructions
 public import TauCeti.Geometry.Manifold.LocalDiffeomorph.Diffeomorph
 public import TauCeti.Geometry.Manifold.LocalDiffeomorph.MFDeriv
 import SymplecticGeometry.Topology.OpenPartialHomeomorph.Compact
+import TauCeti.Geometry.Manifold.Diffeomorph.Basic
 import TauCeti.Geometry.Manifold.LocalDiffeomorph.Composition
 
 /-!
@@ -79,6 +80,9 @@ target of `Λ`, not only at `x`.
 * `PartialDiffeomorph.isCompact_image_of_subset_source`: a partial diffeomorphism sends compact
   subsets of its source to compact sets; it is
   `OpenPartialHomeomorph.isCompact_image_of_subset_source` applied to `Φ.toOpenPartialHomeomorph`.
+* `Diffeomorph.toPartialDiffeomorph_trans_source`, `Diffeomorph.coe_toPartialDiffeomorph_trans`:
+  a diffeomorphism `φ` read as a partial diffeomorphism, followed by a partial diffeomorphism
+  `Ψ`, has source `φ ⁻¹' Ψ.source` and is the map `Ψ ∘ φ`.
 -/
 
 public section
@@ -298,5 +302,30 @@ theorem PartialDiffeomorph.contDiffOn_comp_symm {G : Type*} [NormedAddCommGroup 
 theorem PartialDiffeomorph.isCompact_image_of_subset_source (Φ : PartialDiffeomorph I J M N n)
     {K : Set M} (hK : IsCompact K) (hKs : K ⊆ Φ.source) : IsCompact (Φ '' K) := by
   simpa using Φ.toOpenPartialHomeomorph.isCompact_image_of_subset_source hK (by simpa using hKs)
+
+section DiffeomorphTrans
+
+variable {F : Type*} [NormedAddCommGroup F] [NormedSpace 𝕜 F] {G : Type*} [TopologicalSpace G]
+  {K : ModelWithCorners 𝕜 F G} {P : Type*} [TopologicalSpace P] [ChartedSpace G P]
+
+/-- A diffeomorphism `φ`, read as a partial diffeomorphism and followed by a partial
+diffeomorphism `Ψ`, has as source the preimage under `φ` of the source of `Ψ`.
+Not a simp lemma: simp proves it, by Tau Ceti's `Diffeomorph.toPartialDiffeomorph_toPartialEquiv`.
+-/
+theorem Diffeomorph.toPartialDiffeomorph_trans_source (φ : M ≃ₘ^n⟮I, J⟯ N)
+    (Ψ : PartialDiffeomorph J K N P n) :
+    (φ.toPartialDiffeomorph.trans Ψ).source = φ ⁻¹' Ψ.source := by
+  simp
+
+/-- A diffeomorphism `φ`, read as a partial diffeomorphism and followed by a partial
+diffeomorphism `Ψ`, is the composite `Ψ ∘ φ` as a map.
+Not a simp lemma: simp proves it, by Tau Ceti's `Diffeomorph.toPartialDiffeomorph_toPartialEquiv`.
+-/
+theorem Diffeomorph.coe_toPartialDiffeomorph_trans (φ : M ≃ₘ^n⟮I, J⟯ N)
+    (Ψ : PartialDiffeomorph J K N P n) :
+    ⇑(φ.toPartialDiffeomorph.trans Ψ) = Ψ ∘ φ := by
+  rw [PartialDiffeomorph.coe_trans, Diffeomorph.coe_toPartialDiffeomorph]
+
+end DiffeomorphTrans
 
 end
