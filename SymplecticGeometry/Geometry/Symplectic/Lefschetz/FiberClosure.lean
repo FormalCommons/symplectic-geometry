@@ -10,7 +10,6 @@ import SymplecticGeometry.Geometry.Symplectic.Lefschetz.Perturbation.FiberConnec
 import SymplecticGeometry.Geometry.Symplectic.Lefschetz.Perturbation.Existence
 import SymplecticGeometry.Geometry.Symplectic.Lefschetz.Transversality.Pair.ZeroSet
 public import SymplecticGeometry.AlgebraicTopology.Cohomology.RealImage
-public import SymplecticGeometry.Geometry.Manifold.DeRham.Basic
 public import TauCeti.Geometry.Manifold.SmoothSingular.SingularCohomology
 public import SymplecticGeometry.Geometry.Manifold.VectorBundle.Hermitian.RealChernClass
 import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.Power.Basic
@@ -21,9 +20,10 @@ import SymplecticGeometry.Topology.VectorBundle.OrthonormalFrame
 /-!
 # The fibre closures of Donaldson's pencils
 
-Let `M` be a closed connected four-manifold with a symplectic form `σ`. This file puts together
-the pencils of `SymplecticGeometry.RescaledUnitaryCharts.exists_isLefschetzPencil_pencilMap` and
-what the files under `Lefschetz/Perturbation/` prove about their fibre closures.
+Let `M` be a closed connected four-manifold with a nondegenerate two-form `σ`. This file
+puts together the pencils of
+`SymplecticGeometry.RescaledUnitaryCharts.exists_isLefschetzPencil_pencilMap` and what the files
+under `Lefschetz/Perturbation/` prove about their fibre closures.
 
 * `SymplecticGeometry.fiberClosure_eq_zeroSet`: for a principal `Circle`-bundle `P → M` with a
   connection form of curvature `-2π σ`, for all large `k` there are a pair `s = (s⁰, s¹)` of
@@ -39,10 +39,14 @@ what the files under `Lefschetz/Perturbation/` prove about their fibre closures.
     (`RescaledUnitaryCharts.exists_symplecticSubmanifoldEmbedding_fiberClosure_of_isRegularValue`);
   - the fibre closures over `[0 : 1]` and `[1 : 0]` are path connected
     (`RescaledUnitaryCharts.exists_isPathConnected_fiberClosure_pencilMap`).
+* `SymplecticGeometry.eventually_exists_isLefschetzPencil_of_isConnectionCurvature`: the same,
+  stated without the sections, for the circle bundle of unit vectors of a Hermitian line bundle
+  `V` with a unitary connection of curvature `-2π σ`: the base locus has `k² ⟨e(V) ⌣ e(V), [M]⟩`
+  points, and the fibre closures over regular values represent `(k e(V)) ⌢ [M]`.
 * `SymplecticGeometry.eventually_exists_isLefschetzPencil_of_integral`: the same for the
   prequantum line bundle of an integral lift `a` of `[σ]`
-  (`SymplecticGeometry.exists_prequantumLineBundle`), stated without the bundle: the base locus
-  has `k² ⟨a ⌣ a, [M]⟩` points, and the fibre closures over regular values represent
+  (`SymplecticGeometry.exists_prequantumLineBundle`): the base locus has `k² ⟨a ⌣ a, [M]⟩`
+  points, and the fibre closures over regular values represent
   `(-k a) ⌢ [M]`.
 
 The class `-k a` is the Euler class of the `k`-th power of the prequantum bundle
