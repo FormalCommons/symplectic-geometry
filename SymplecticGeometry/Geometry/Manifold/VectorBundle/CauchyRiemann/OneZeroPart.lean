@@ -12,7 +12,6 @@ public import SymplecticGeometry.Analysis.Normed.Operator.ComplexLinearPart
 public import Mathlib.Topology.VectorBundle.Riemannian
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.CauchyRiemann.Basic
 import SymplecticGeometry.Geometry.Symplectic.Complex.InnerProductSpace
-import TauCeti.Analysis.Normed.Module.RCLike.Basic
 
 /-!
 # The `(1,0)`-part of a one-form
@@ -412,22 +411,18 @@ theorem norm_zeroOnePart_smulRight (hj : ∀ v : TangentSpace I x, ‖j x v‖ =
 /-- For a metric on `T_x M` for which `j x` preserves norms, the `(1,0)`-part of a one-form has
 operator norm at most that of the one-form. -/
 theorem norm_oneZeroPart_le (hj : ∀ v : TangentSpace I x, ‖j x v‖ = ‖v‖)
-    (η : TangentSpace I x →L[ℝ] W x) : ‖j.oneZeroPart η‖ ≤ ‖η‖ :=
-  ContinuousLinearMap.opNorm_le_bound _ (norm_nonneg η) fun v ↦ by
-    rw [oneZeroPart_apply, sub_eq_add_neg]
-    refine TauCeti.norm_two_inv_smul_add_le (η.le_opNorm v) ?_
-    rw [norm_neg, norm_smul, Complex.norm_I, one_mul, ← hj v]
-    exact η.le_opNorm _
+    (η : TangentSpace I x →L[ℝ] W x) : ‖j.oneZeroPart η‖ ≤ ‖η‖ := by
+  rw [oneZeroPart_eq_complexLinearPartContinuousLinearMap]
+  exact norm_complexLinearPartContinuousLinearMap_le (fun v ↦ (hj v).le)
+    (fun w ↦ by simp [norm_smul]) η
 
 /-- For a metric on `T_x M` for which `j x` preserves norms, the `(0,1)`-part of a one-form has
 operator norm at most that of the one-form. -/
 theorem norm_zeroOnePart_le (hj : ∀ v : TangentSpace I x, ‖j x v‖ = ‖v‖)
-    (η : TangentSpace I x →L[ℝ] W x) : ‖j.zeroOnePart η‖ ≤ ‖η‖ :=
-  ContinuousLinearMap.opNorm_le_bound _ (norm_nonneg η) fun v ↦ by
-    rw [zeroOnePart_apply]
-    refine TauCeti.norm_two_inv_smul_add_le (η.le_opNorm v) ?_
-    rw [norm_smul, Complex.norm_I, one_mul, ← hj v]
-    exact η.le_opNorm _
+    (η : TangentSpace I x →L[ℝ] W x) : ‖j.zeroOnePart η‖ ≤ ‖η‖ := by
+  rw [zeroOnePart_eq_complexAntilinearPartContinuousLinearMap]
+  exact norm_complexAntilinearPartContinuousLinearMap_le (fun v ↦ (hj v).le)
+    (fun w ↦ by simp [norm_smul]) η
 
 end Normed
 

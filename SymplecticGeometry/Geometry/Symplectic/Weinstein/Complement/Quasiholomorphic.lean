@@ -22,8 +22,6 @@ import TauCeti.Geometry.Manifold.LocalDiffeomorph.OpenSubset
 import SymplecticGeometry.Geometry.Symplectic.Manifold.Flat
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Opens
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.CovariantDerivative.Complex
-import TauCeti.Geometry.Manifold.MFDeriv.NormedSpace
-import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 
 /-!
 # Quasiholomorphic sections
@@ -68,7 +66,7 @@ in `AsymptoticallyHolomorphic/Power/UnitFrame.lean`).
   a nonzero complex constant does not change the condition.
 * `SymplecticGeometry.powerConnection_exp_mul_I_smul`: for a real function `θ`, the covariant
   derivative of the section `s' = exp (i θ) • s` at `x` is `exp (i θ x) • (D_k s x + i dθ_x ⊗ s x)`,
-  by the Leibniz rule `IsCovariantDerivativeOn.leibniz_complex` of the complex linear `D_k`.
+  by `IsCovariantDerivativeOn.exp_mul_I_smul` for the complex linear `D_k`.
 * `SymplecticGeometry.abs_norm_oneZeroPart_powerConnection_exp_mul_I_smul_sub_le` and
   `SymplecticGeometry.abs_norm_zeroOnePart_powerConnection_exp_mul_I_smul_sub_le`: if `J x`
   preserves the norm of the metric, `‖∂ s'(x)‖` and `‖∂̄ s'(x)‖` differ from `‖∂ s(x)‖` and
@@ -203,32 +201,16 @@ theorem isQuasiholomorphic_const_smul_iff
 omit [RiemannianBundle (fun x : M ↦ TangentSpace I x)] in
 /-- **The covariant derivative of a change of phase.** For a real function `θ` and a section `s`
 of `PowerBundle P k`, both differentiable at `x`, the section `y ↦ exp (i θ y) • s y` has
-covariant derivative `exp (i θ x) • (D_k s x + i • dθ_x ⊗ s x)` at `x`. This is the Leibniz rule
-`IsCovariantDerivativeOn.leibniz_complex` of the complex linear connection `D_k`, with
-`d (exp (i θ))_x = i exp (i θ x) dθ_x`. -/
+covariant derivative `exp (i θ x) • (D_k s x + i • dθ_x ⊗ s x)` at `x`. This is
+`IsCovariantDerivativeOn.exp_mul_I_smul` for the complex linear connection `D_k`. -/
 theorem powerConnection_exp_mul_I_smul {θ : M → ℝ} {x : M} (hθ : MDifferentiableAt I 𝓘(ℝ) θ x)
     (hs : MDifferentiableAt I (I.prod 𝓘(ℝ, PowerModel k))
       (fun y ↦ TotalSpace.mk' (PowerModel k) y (s y)) x) :
     powerConnection α k (fun y ↦ Complex.exp (θ y * Complex.I) • s y) x =
       Complex.exp (θ x * Complex.I) •
-        (powerConnection α k s x + Complex.I • (mvfderiv I θ x).smulRight (s x)) := by
-  have hφ (t : ℝ) : HasDerivAt (fun t : ℝ ↦ Complex.exp (t * Complex.I))
-      (Complex.exp (t * Complex.I) * Complex.I) t := by
-    simpa using ((Complex.ofRealCLM.hasDerivAt (x := t)).mul_const Complex.I).cexp
-  have hg : MDifferentiableAt I 𝓘(ℝ, ℂ) (fun y ↦ Complex.exp (θ y * Complex.I)) x :=
-    (hφ (θ x)).differentiableAt.comp_mdifferentiableAt hθ
-  have hdg (v : TangentSpace I x) : mvfderiv I (fun y ↦ Complex.exp (θ y * Complex.I)) x v =
-      mvfderiv I θ x v • (Complex.exp (θ x * Complex.I) * Complex.I) := by
-    rw [← Function.comp_def (fun t : ℝ ↦ Complex.exp (t * Complex.I)) θ,
-      mvfderiv_comp_apply_of_differentiableAt (hφ (θ x)).differentiableAt hθ,
-      (hφ (θ x)).hasFDerivAt.fderiv, ContinuousLinearMap.toSpanSingleton_apply]
-  have h := (powerConnection α k).isCovariantDerivativeOnUniv.leibniz_complex
-    (isComplexLinearOperator_powerConnection α k) hs hg
-  rw [Pi.smul_def'] at h
-  ext v
-  rw [h, add_apply, smul_apply, ContinuousLinearMap.smulRight_apply, hdg, smul_apply, add_apply,
-    smul_apply, ContinuousLinearMap.smulRight_apply, smul_add, smul_assoc, mul_smul,
-    smul_comm (mvfderiv I θ x v), smul_comm (mvfderiv I θ x v)]
+        (powerConnection α k s x + Complex.I • (mvfderiv I θ x).smulRight (s x)) :=
+  (powerConnection α k).isCovariantDerivativeOnUniv.exp_mul_I_smul
+    (isComplexLinearOperator_powerConnection α k) hs hθ
 
 /-- **A change of phase moves the `(1,0)`-part by at most `‖s x‖ ‖dθ_x‖`.** For a real function
 `θ` and a section `s`, both differentiable at `x`, and `J x` preserving the norm of the metric at
