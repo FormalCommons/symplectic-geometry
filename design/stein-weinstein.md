@@ -6309,7 +6309,34 @@ containing `ι '' closedBall 0 1`:
          *The hypotheses* gives `(1 + d) * K * δ₀ ≤ 10 ^ (-5) * γ ^ N`
          (as `ℓ ≥ 1` and `δ₀ ≤ 1`), so with `γ ^ N * u_m ≤ Δ`,
          `Δ₁ ≤ Δ / 100`. The label `u_t` of `t_c` is the least with
-         `s u_t = s₀`.
+         `s u_t = s₀`. The shift acts on the upper part of the lead-in
+         only: the lead-in of the join is `L (v u) (y + s u * χ y)` with
+         `χ y = F' ((y - y_h + 2 * C_χ * s₁) / (C_χ * s₁))` and
+         `C_χ = 4000 * ℓ`, so `χ = 1` on `Ici (y_h - C_χ * s₁)`, `χ = 0`
+         on `Iic (y_h - 2 * C_χ * s₁)`, `0 ≤ s * χ' ≤ 2 / C_χ`, and
+         `|s * χ''| ≤ C_F / (C_χ ^ 2 * s₁)` with `C_F` the bound on
+         `|F'''|`. A rigid shift would not do: it is fast, with
+         `u ^ 2 * |s''|` of order `1 / s₁`, and on the lower stretch of the
+         lead-in, where `p_y` and `u * h_𝓛` are of order one, the term
+         `L' * s''` of `∂²𝓛/∂u²` would ask the `B` of (E1) to be of order
+         `1 / s₁`, which is not a power of `1 / γ`. Where `χ ≠ 0`,
+         `g ≤ 2 * C_χ * s₁ + 2 * δ ≤ (2 * C_χ + 1) * s₁`, so `p_y ≥ 1 / g`
+         is large enough (E1). As `y_h - 2 * C_χ * s₁ ≥ 17 / 20` and
+         `y_h - C_χ * s₁ ≤ ℓ` (`y_h = y_x - 4 * δ` and `y_x - ℓ ≤ s₁`),
+         `χ = 1` on `Ici ℓ` and `χ = 0` below `17 / 20`. During the
+         shift the crossing falls by at most `280 * ℓ * s₁` from
+         `y_h` (a `log u`-length of at most `253 * s₁` at a speed of at
+         most `ℓ + 1 / 9`), so it lies where `χ = 1`. Wherever `χ = 1`
+         the lead-in term is `L (v u) (y + s u)`, as the items below
+         write it: on `Ici ℓ`, at every crossing up to `u₂`, and in
+         *One crossing from `s₀` on*. From `u₂` on, `s = s₁` and the
+         lead-in is the fixed `L (v u) (y + s₁ * χ y)`, whose log-slope
+         is that of `L` at `y + s₁ * χ y` times `1 + s₁ * χ' ∈ Icc 1 (1 + 2 / C_χ)`;
+         the crossing reads it at `X = Y + s₁ * χ Y` (in the law of
+         *The lowering that places the crossing*, `S (Y) = x₁ * δ₀` once
+         `Y < ℓ`, so the law does not change), and
+         *The speeds at the crossing* and its bounds hold for it with
+         `p_y` replaced by that log-slope.
       2. The crossing `X u = X_S (m (s u)) - η u` of
          *The lowering that places the crossing*, with `η u_t = 0` and
          `u * η' = (c₁ * F' ((u - u_t) / Δ₂) + (c₂ - c₁) * F' ((u - u₂) / Δ₃)) * (1 - F' ((u - u₄) / Δ₅))`,
@@ -6405,7 +6432,7 @@ containing `ι '' closedBall 0 1`:
       the inner family, with `D` written out in `γ`; the leaf
       `Σ = sqrtJoinFamily (gradualJoinInner α γ ℓ λ_c δ₀*) α γ ℓ (ϖ u)`,
       the inner leaf joined to the line and the standard leaf as #12495 joins those of `S`; and
-      `gradualJoinFamily δ₀ δ₀' α γ ℓ u_c u_m w₁ u R = √(λ u) * smoothedMin (w u) (L (v u) (y + s u)) (Σ y)`
+      `gradualJoinFamily δ₀ δ₀' α γ ℓ u_c u_m w₁ u R = √(λ u) * smoothedMin (w u) (L (v u) (y + s u * χ y)) (Σ y)`
       with `y = R / √(λ u)`, every schedule written out, and the `_def`
       lemmas. Write `J` for it. `gradualJoinInner α γ ℓ λ_c δ₀* ϖ` is
       `bendFamily δ₀* α γ ℓ d ϖ - x₁ * (δ₀* - λ_c) * exp (-α * ϖ)`: at
@@ -6666,7 +6693,7 @@ containing `ι '' closedBall 0 1`:
            larger `c` the same count covers it once
            `δ* ≤ 84 * (2 * c / 3 - 1 / 2) * x₁ * λ_c`. The
            schedules must keep `c ≥ 1` from `X = 7 / 10` down to
-           `X = 3 / 5`; `c₂`, of order `u_m * ℓ / Δ ≥ 80 * ℓ`, allows it.
+           `X = 3 / 5`; `c₂ ≥ 39 * ℓ` (*The schedules*, 2) allows it.
         3. After the shift, `c` may rise from `c₁` to the `c₂` of order
            `u_m * ℓ / Δ` that brings `X` to `1 / 8`; then the lowering
            ends as *The end of the lowering* below says.
@@ -6728,7 +6755,7 @@ containing `ι '' closedBall 0 1`:
         by `u_m + 5 * Δ / 8 + Δ / 100`: so `c₂ ≤ 8 * ℓ * u_m / Δ`
         (*The schedules*, 2), within the room of *The hypotheses*.
     - *The leaves move inwards.* `J = smoothedMin W 𝓛 𝓢` with
-      `W = √λ * w`, `𝓛 = √λ * L (v u) (y + s)` and `𝓢 = √λ * Σ y`, by
+      `W = √λ * w`, `𝓛 = √λ * L (v u) (y + s * χ y)` and `𝓢 = √λ * Σ y`, by
       `smoothedMax_eq_mul_smoothedMax_one`. By
       `hasDerivAt_smoothedMin_weighted`, `∂J/∂u` is a weighted average
       of `∂𝓛/∂u` and `∂𝓢/∂u`, with the weight of each zero where it
@@ -6739,9 +6766,11 @@ containing `ι '' closedBall 0 1`:
       So it is enough that `𝓛` and `𝓢` move inwards wherever they are
       within `W` of the minimum, and that the width term does not move
       `J` outwards where it is not zero.
-      - `𝓛` moves inwards everywhere. With `y' = y + s` and `p_y` the
-        log-slope of `L` at `y'`, `u * (-∂(log 𝓛)/∂u)` is
-        `k_M - (s / 2 + u * s') * p_y` up to `u_e`, where
+      - `𝓛` moves inwards everywhere. With `y' = y + s * χ y` and `p_y`
+        the log-slope of `L` at `y'`, `u * (-∂(log 𝓛)/∂u)` is
+        `k_M - (s * χ / 2 + u * s' * χ - s * χ' * y / 2) * p_y` up to
+        `u_e`, up to a term of order `s ^ 2 * χ'`, and `s * χ' ≥ 0` only
+        helps; here
         `k_M = h_P + (y' * p_y - 1) / 2`
         is the `k` of *Where each clause comes from* in the item of `M`.
         There `k_M ≥ y' * p_y / 7`, and `p_y = 0` for `y' ≤ 1 / 8`. So
@@ -6898,13 +6927,18 @@ containing `ι '' closedBall 0 1`:
          `J = √λ * smoothedMin w (exp (-v) * r₀) (x₁ * λ_c * exp (-α * ϖ))`,
          constant in `R`, which is what the level lemma's `T` needs. It
          covers `R ≤ √u / 9`.
-      2. The shifted lead-in, where `L (y + s) ≤ Σ y - w`: pieces 1 and
-         2 of the profile at `y + s`. The margin of `L` at `y + s` is
+      2. The shifted lead-in, where `L (y + s * χ y) ≤ Σ y - w`: pieces 1
+         and 2 of the profile at `y + s * χ y`. The margin of `L` there is
          read at `y` with the factor `(y + s) / y ≤ 1 + 9 * s₁` on the
          terms `ρ' / R` and `ρ * ρ' ^ 3 / R` of
          `isShapeLevelMarginAt_shapeGraphOverR_iff`, since
-         `IsShapeLevelMarginAt.shapeGraphOverR_comp_sub` covers shifts
-         to larger `R` only.
+         `IsShapeLevelMarginAt.shapeGraphOverR_comp_sub` covers rigid
+         shifts to larger `R` only. The factor `χ` multiplies the
+         slope by `1 + s * χ' ≤ 1 + 2 / C_χ` and adds `s * χ'' * L'` to
+         the second derivative; where `χ'' ≠ 0`, `g ≥ C_χ * s₁ / 2` at
+         `y + s * χ y`, so `L ≤ 2 * δ ^ 2 / (3 * C_χ * s₁)` and
+         `p_y ≤ 2 / (C_χ * s₁)`, and `ρ * |s * χ'' * L'| ≤ C_F / C_χ ^ 5`,
+         as `s₁ ≥ δ`.
       3. The crossings, where `|L (y + s) - Σ y| < w`, all before
          `u₄ + Δ / 16`, after which `J = √λ * Σ` on `Icc 0 ℓ`
          (*The end of the lowering*). They lie in `Iic (y_x + δ / 4)`:
@@ -7061,16 +7095,20 @@ containing `ι '' closedBall 0 1`:
         `k_M` and `p_y` those of the item of `M` at `(v u, y + s)`. As
         `u * s' ≤ 1 / 120` and `s ≤ s₁` is far below `1 / 1000`,
         `s / 2 + u * s' ≤ 1 / 112`, and `p_y ≤ 8 * (y + s) * p_y` as
-        `p_y = 0` before `1 / 8`; so `u * h_𝓛 ∈ Icc (k_M / 2) k_M`. The
-        statement gives (D1)–(D3) and the motion in `v` of the profile at
-        `y + s`, which lose the factor `((y + s) / y) ^ 2 ≤ (1 + 9 * s₁) ^ 2`
-        at `y`, and the bounds `u * s' ≤ 1 / 120` and
+        `p_y = 0` before `1 / 8`; so
+        `u * h_𝓛 ∈ Icc (k_M / 2) ((1 + 7 / C_χ) * k_M)`, with `y + s * χ y`
+        for `y + s` and the term in `s * χ'` of *The leaves move
+        inwards*. The statement gives (D1)–(D3) and the motion in `v` of
+        the profile at `y + s * χ y`, which lose the factor
+        `((y + s) / y) ^ 2 * (1 + 2 / C_χ) ^ 2` at `y`, and the bounds
+        `u * s' ≤ 1 / 120` and
         `u ^ 2 * |s''| ≤ 2 * (81 / 80) ^ 2 * s₁ * u_m ^ 2 / Δ₁ ^ 2 ≤ 1 / (30000 * s₁)`
-        (*The schedules*, 1), which `B` carries. This one is not a
-        power of `1 / γ`: where `p_y` and `u * h_𝓛` are of order one,
-        below `7 / 10`, the term `L' * s''` asks `B` of order `1 / s₁`,
-        and `s₁ ≥ 2 * δ * log (4 / γ)`. It is the open point of the
-        shift of *The schedules*. The second derivatives of the
+        (*The schedules*, 1). The last is not a power of `1 / γ`, but it
+        enters `∂²𝓛/∂u²` only through `L' * s'' * χ`, and where `χ ≠ 0`,
+        `p_y ≥ 1 / ((2 * C_χ + 1) * s₁)` and `y' ≥ 17 / 20`, so with
+        `u * h_𝓛 ≥ y' * p_y / 14` it costs `B` at most
+        `196 * u ^ 2 * |s''| / (y' ^ 2 * p_y) ≤ 80 * ℓ`. The terms in
+        `s * χ''` and `s' * χ'` cost less, by `C_χ ≥ 1`. The second derivatives of the
         dilation are those of `iteratedDeriv_two_mul_apply_div` and
         `hasDerivAt_deriv_mul_apply_div` (first building issue of
         #12673), whose dilation factor is here `√(λ u)` (not the `μ` of
@@ -7147,8 +7185,7 @@ containing `ι '' closedBall 0 1`:
           `r ≤ 4 + 4 * u_m / (3 * Δ) ≤ 4 + 4 / (3 * γ ^ N)`.
         So (E3) holds with `B` of order `r` up to the logarithmic
         factor, a power of `1 / γ` times `ℓ` under the hypotheses of
-        *The hypotheses*. What #12794 still needs from the schedules is
-        the bound of (E1) on `s''`, which the fast shift leaves open.
+        *The hypotheses*.
     - *The statement.* In a new file `Surround/GradualJoin/Bounds.lean`,
       importing `Surround/GradualJoin/Basic.lean`,
       `exists_gradualJoinFamily_bounds`: an absolute `C ≥ 1` such that,
@@ -7167,8 +7204,7 @@ containing `ι '' closedBall 0 1`:
       and with `S` at the ends, and the joint smoothness, `ContDiffOn`
       on `Ioo 0 (ℓ ^ 2) ×ˢ Ioi 0`, are lemmas of
       `Surround/GradualJoin/Basic.lean`.
-      (E1)–(E3) are not in it; #12794 states them, once the shift's
-      `s''` of (E1) is settled. This item defines no predicate.
+      (E1)–(E3) are not in it; #12794 states them. This item defines no predicate.
     - *Sources.* `CieliebakEliashberg2012`, §4.7, Propositions 4.33 and
       4.34, with the margins of Proposition 4.30. The bounds on the
       join, piece by piece, and (E1)–(E3) are this design's.
