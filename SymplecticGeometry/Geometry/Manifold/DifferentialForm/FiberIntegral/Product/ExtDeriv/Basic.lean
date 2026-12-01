@@ -91,7 +91,7 @@ theorem isClosed_prodFiberIntegral {m : ℕ} (o : Manifold.Orientation J F (Fin 
     {α : SmoothForm (I.prod J) (B × F) ℝ (r + m)} (hα : α.IsClosed) :
     (prodFiberIntegral o α).IsClosed := by
   have h := (mem_closedForms_iff_mextDerivₗ_eq_zero _ _).1 hα.mem_closedForms
-  rw [SmoothForm.isClosed_iff_mem_closedForms, mem_closedForms_iff_mextDerivₗ_eq_zero,
+  rw [← SmoothForm.mem_closedForms_iff_isClosed, mem_closedForms_iff_mextDerivₗ_eq_zero,
     ← prodFiberIntegral_mextDeriv, h, map_zero, map_zero]
 
 end SymplecticGeometry
