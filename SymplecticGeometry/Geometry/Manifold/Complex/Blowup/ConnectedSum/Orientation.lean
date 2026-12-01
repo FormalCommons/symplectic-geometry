@@ -59,13 +59,22 @@ of the summands of the connected sum `M # \overline{ℂP}^{n+1}`.
 With `TauCeti.ConnectedSum.isOrientationPreservingAt_of_comp_inl_of_comp_inr`, from this
 library's `ConnectedSum/OrientationPreserving.lean`, the two pieces show that
 `Blowup.connectedSumDiffeomorph c` carries `TauCeti.ConnectedSum.orientation` of these summands to
-the complex orientation of the blowup. Composed with the inverse of the orientation-preserving
-diffeomorphism of
-`TauCeti.OrientedConnectedSum.exists_diffeomorph_connectedSum_isOrientationPreservingAt`, also
-from that file, going from the oriented connected sum onto the connected sum along these balls, it
-identifies the blowup with
-Tau Ceti's oriented connected sum `TauCeti.OrientedConnectedSum` of `M` and the reversed
-projective space, preserving orientation.
+the complex orientation of the blowup.
+
+The identification with Tau Ceti's oriented connected sum `TauCeti.OrientedConnectedSum` of `M`
+and the reversed projective space holds for a smooth real manifold `M`, with an orientation `o`
+that the chart `c` carries at `p₀` to the complex orientation of `EuclideanSpace ℂ (Fin (n + 1))`,
+and any orientation `oB` of the blowup that the blowdown carries to `o` off the exceptional
+divisor. Then the ball of `M` preserves orientation, and the oriented connected sum maps onto the
+connected sum along the two balls preserving orientation, by
+`TauCeti.OrientedConnectedSum.exists_diffeomorph_connectedSum_isOrientationPreservingAt`, from
+`ConnectedSum/OrientationPreserving.lean`. The diffeomorphism `Blowup.connectedSumDiffeomorph c`
+carries `TauCeti.ConnectedSum.orientation` to `oB`: it is a local diffeomorphism out of a connected
+space (`TauCeti.ConnectedSum.connectedSpace`), so it either preserves or reverses orientation at
+every point, and on the punctured `M` it is `Blowup.connectedSumInl c`, whose composite with the
+blowdown is the inclusion. For a complex manifold `M` and a holomorphic chart `c`, the chart and
+the blowdown off the exceptional divisor are local biholomorphisms, so the complex orientations
+satisfy these hypotheses, which gives the complex statement.
 
 ## Main results
 
@@ -85,9 +94,21 @@ projective space, preserving orientation.
 * `SymplecticGeometry.Blowup.isOrientationPreservingAt_connectedSumDiffeomorph`: the
   diffeomorphism `Blowup.connectedSumDiffeomorph c` preserves orientation, from
   `TauCeti.ConnectedSum.orientation` to the complex orientation of the blowup;
-* `SymplecticGeometry.Blowup.nonempty_orientationPreserving_diffeomorph_connectedSum`: the
-  blowup is diffeomorphic to the oriented connected sum of `M` and the reversed projective space
-  by a diffeomorphism that preserves orientation at every point.
+* `Blowup.isOrientationPreservingAt_connectedSumInl_of_isOrientationPreservingAt`:
+  for orientations `o` of `M` and `oB` of the blowup such that the blowdown carries `oB` to `o`
+  off the exceptional divisor, the punctured `M` maps into the blowup preserving orientation from
+  `o` to `oB`;
+* `Blowup.isOrientationPreservingAt_connectedSumDiffeomorph_of_isOrientationPreservingAt`:
+  for such `o` and `oB`, with `c.euclideanChart` carrying `o` to the complex orientation at `p₀`
+  and `M` connected, `Blowup.connectedSumDiffeomorph c` preserves orientation from
+  `TauCeti.ConnectedSum.orientation` to `oB`;
+* `Blowup.nonempty_orientationPreserving_diffeomorph_connectedSum_of_isOrientationPreservingAt`:
+  for a smooth real manifold `M`, oriented by `o`, and an orientation of the blowup which the
+  blowdown carries to `o` off the exceptional divisor, the blowup is diffeomorphic to the oriented
+  connected sum of `M` and the reversed projective space by a diffeomorphism that preserves
+  orientation at every point;
+* `SymplecticGeometry.Blowup.nonempty_orientationPreserving_diffeomorph_connectedSum`: the same
+  for a complex manifold `M`, a holomorphic chart and the complex orientations.
 
 ## References
 
@@ -338,6 +359,164 @@ theorem isOrientationPreservingAt_radialRescale (hε : 0 < ε) (p : BlowupModel 
 
 end BlowupModel
 
+/-! ## The blowup of a real smooth manifold as an oriented connected sum -/
+
+namespace Blowup
+
+open ConnectedSum (puncture mem_puncture)
+
+variable {n : ℕ} {M : Type} [TopologicalSpace M] [ChartedSpace (Fin (n + 1) → ℂ) M] {p₀ : M}
+  (c : BlowupChart (n := n) M p₀) [IsManifold 𝓘(ℝ, Fin (n + 1) → ℂ) ∞ M]
+  [Fact (c.toOpenPartialHomeomorph ∈ IsManifold.maximalAtlas 𝓘(ℝ, Fin (n + 1) → ℂ) ∞ M)]
+  [T2Space M]
+
+variable {c} in
+/-- Let `o` be an orientation of `M` and `oB` one of the blowup, both re-modelled on
+`EuclideanSpace ℂ (Fin (n + 1))`, such that the blowdown preserves orientation, from `oB` to `o`,
+at every point off the exceptional divisor. Then the map `connectedSumInl c` of the punctured `M`
+into the blowup preserves orientation at every point, from the restriction of `o` to `oB`. -/
+theorem isOrientationPreservingAt_connectedSumInl_of_isOrientationPreservingAt
+    {o : Manifold.Orientation 𝓘(ℝ, EuclideanSpace ℂ (Fin (n + 1)))
+      (Remodel (EuclideanSpace.equiv (Fin (n + 1)) ℂ).toDiffeomorph.symm M) (Fin (2 * n + 1 + 1))}
+    {oB : Manifold.Orientation 𝓘(ℝ, EuclideanSpace ℂ (Fin (n + 1)))
+      (Remodel (EuclideanSpace.equiv (Fin (n + 1)) ℂ).toDiffeomorph.symm (Blowup c))
+      (Fin (2 * n + 1 + 1))}
+    (hoB : ∀ q ∉ exceptionalDivisor c, oB.IsOrientationPreservingAt o
+      (remodelHomeomorph _ M ∘ blowdown c ∘ (remodelHomeomorph _ (Blowup c)).symm)
+      (remodelHomeomorph _ (Blowup c) q))
+    (x : puncture c.connectedSumBall) :
+    IsOrientationPreservingAt (o.restrict (puncture c.connectedSumBall)) oB
+      (connectedSumInl c) x := by
+  -- The composite of the blowdown and `connectedSumInl c` is the inclusion of the punctured `M`.
+  have hq := hoB (GluedAlong.inl (gluingHomeomorph c) (connectedSumInlOpens c x))
+    (by rw [← mem_compl_iff, ← range_inl]; exact mem_range_self _)
+  rw [show remodelHomeomorph _ _ (GluedAlong.inl (gluingHomeomorph c) (connectedSumInlOpens c x))
+    = connectedSumInl c x from (congrFun (connectedSumInl_eq_comp c) x).symm] at hq
+  refine hq.of_comp ?_ ((isLocalDiffeomorph_connectedSumInl c x).mdifferentiableAt (by simp))
+  have hval : (remodelHomeomorph _ M ∘ blowdown c ∘ (remodelHomeomorph _ (Blowup c)).symm) ∘
+      connectedSumInl c = Subtype.val := funext fun y ↦ by
+    simp [connectedSumInl_apply]
+  rw [hval]
+  exact isOrientationPreservingAt_restrict o _ x
+
+/-- Let `M` be connected, `o` an orientation of `M` for which `c.euclideanChart` preserves
+orientation at `p₀`, from `o` to the complex orientation of `EuclideanSpace ℂ (Fin (n + 1))`, and
+`oB` an orientation of the blowup for which the blowdown preserves orientation, from `oB` to `o`,
+at every point off the exceptional divisor, all re-modelled on `EuclideanSpace ℂ (Fin (n + 1))`.
+Then the diffeomorphism `Blowup.connectedSumDiffeomorph c` preserves orientation at every point,
+from the orientation `TauCeti.ConnectedSum.orientation` of the connected sum of `(M, o)` and the
+projective space, with the opposite of its complex orientation, to `oB`. -/
+theorem isOrientationPreservingAt_connectedSumDiffeomorph_of_isOrientationPreservingAt
+    [ConnectedSpace M]
+    (o : Manifold.Orientation 𝓘(ℝ, EuclideanSpace ℂ (Fin (n + 1)))
+      (Remodel (EuclideanSpace.equiv (Fin (n + 1)) ℂ).toDiffeomorph.symm M) (Fin (2 * n + 1 + 1)))
+    (ho : o.IsOrientationPreservingAt
+      (complexManifoldOrientationOfFinrank (EuclideanSpace ℂ (Fin (n + 1)))
+        (EuclideanSpace ℂ (Fin (n + 1))) (r := n) (by simp))
+      c.euclideanChart (remodelHomeomorph _ M p₀))
+    {oB : Manifold.Orientation 𝓘(ℝ, EuclideanSpace ℂ (Fin (n + 1)))
+      (Remodel (EuclideanSpace.equiv (Fin (n + 1)) ℂ).toDiffeomorph.symm (Blowup c))
+      (Fin (2 * n + 1 + 1))}
+    (hoB : ∀ q ∉ exceptionalDivisor c, oB.IsOrientationPreservingAt o
+      (remodelHomeomorph _ M ∘ blowdown c ∘ (remodelHomeomorph _ (Blowup c)).symm)
+      (remodelHomeomorph _ (Blowup c) q)) :
+    letI := TauCeti.ConnectedSum.chartedSpace (H := EuclideanSpace ℂ (Fin (n + 1)))
+      c.isOpenEmbedding_connectedSumBall
+      (EuclideanComplexProjectiveSpace.isOpenEmbedding_connectedSumBall n)
+    haveI := TauCeti.ConnectedSum.isManifold (n := 1) c.isOpenEmbedding_connectedSumBall
+      (EuclideanComplexProjectiveSpace.isOpenEmbedding_connectedSumBall n)
+      (IsLocalDiffeomorph.of_le (c.isLocalDiffeomorph_connectedSumBall Fact.out)
+        ENat.LEInfty.out)
+      (IsLocalDiffeomorph.of_le
+        (EuclideanComplexProjectiveSpace.isLocalDiffeomorph_connectedSumBall n) ENat.LEInfty.out)
+    ∀ p, IsOrientationPreservingAt
+      (TauCeti.ConnectedSum.orientation c.isOpenEmbedding_connectedSumBall
+        (EuclideanComplexProjectiveSpace.isOpenEmbedding_connectedSumBall n)
+        (IsLocalDiffeomorph.of_le (c.isLocalDiffeomorph_connectedSumBall Fact.out)
+          ENat.LEInfty.out)
+        (IsLocalDiffeomorph.of_le
+          (EuclideanComplexProjectiveSpace.isLocalDiffeomorph_connectedSumBall n)
+          ENat.LEInfty.out)
+        o (-EuclideanComplexProjectiveSpace.orientation n)
+        (complexManifoldOrientationOfFinrank (EuclideanSpace ℂ (Fin (n + 1)))
+          (EuclideanSpace ℂ (Fin (n + 1))) (r := n) (by simp))
+        (fun v _ ↦
+          c.isOrientationPreservingAt_connectedSumBall_of_isOrientationPreservingAt Fact.out ho v)
+        (fun u _ ↦ EuclideanComplexProjectiveSpace.isOrientationReversingAt_connectedSumBall n u))
+      oB (connectedSumDiffeomorph c) p := by
+  have h₁ := c.isOpenEmbedding_connectedSumBall
+  have h₂ := EuclideanComplexProjectiveSpace.isOpenEmbedding_connectedSumBall n
+  let := TauCeti.ConnectedSum.chartedSpace (H := EuclideanSpace ℂ (Fin (n + 1))) h₁ h₂
+  have := TauCeti.ConnectedSum.isManifold h₁ h₂ (c.isLocalDiffeomorph_connectedSumBall Fact.out)
+    (EuclideanComplexProjectiveSpace.isLocalDiffeomorph_connectedSumBall n)
+  have hrank : 1 < Module.rank ℝ (EuclideanSpace ℂ (Fin (n + 1))) := by
+    rw [← Module.finrank_eq_rank, finrank_real_of_complex, finrank_euclideanSpace_fin]
+    norm_cast
+    omega
+  have := TauCeti.ConnectedSum.connectedSpace hrank h₁ h₂
+  set Φ := connectedSumDiffeomorph c
+  obtain ⟨v, hv⟩ := exists_ne (0 : EuclideanSpace ℂ (Fin (n + 1)))
+  let x : puncture c.connectedSumBall := ⟨c.connectedSumBall v, mem_puncture.2 (h₁.injective.ne hv)⟩
+  -- `Φ` cannot reverse orientation at `inl x`, where it is `connectedSumInl c`. It preserves it
+  -- there, and so everywhere, the connected sum being connected.
+  intro p
+  refine (Φ.isLocalDiffeomorph.isOrientationPreservingAt_iff (by simp) _ _
+    (ConnectedSum.inl _ _ x) p).1 ?_
+  refine ((Φ.isLocalDiffeomorph _).isOrientationPreservingAt_or_isOrientationReversingAt
+    (by simp) _ _).resolve_right fun hrev ↦
+      not_isOrientationPreservingAt_and_isOrientationReversingAt _ _ _ x ⟨?_, hrev.comp_preserving
+        (ConnectedSum.isOrientationPreservingAt_inl h₁ h₂ _ _ _ _
+          (isOrientationPreservingAt_restrict o _ x))⟩
+  rw [show ⇑Φ ∘ ConnectedSum.inl _ _ = connectedSumInl c from
+    funext (connectedSumDiffeomorph_inl c)]
+  exact isOrientationPreservingAt_connectedSumInl_of_isOrientationPreservingAt hoB x
+
+/-- **The blowup of an oriented real manifold as an oriented connected sum.** Let `M` be a
+connected Hausdorff smooth real manifold charted on `Fin (n + 1) → ℂ`, and `c` a chart of its
+smooth maximal atlas centred at `p₀`. Re-model `M`, the blowup `Blowup c` and the projective space
+on `EuclideanSpace ℂ (Fin (n + 1))`. Let `o` be an orientation of `M` for which `c.euclideanChart`
+preserves orientation at `p₀`, from `o` to the complex orientation of
+`EuclideanSpace ℂ (Fin (n + 1))`, and `oB` an orientation of the blowup for which the blowdown
+preserves orientation, from `oB` to `o`, at every point off the exceptional divisor. Then there
+is a diffeomorphism from the blowup onto Tau Ceti's oriented connected sum of `(M, o)` and the
+projective space with the opposite of its complex orientation which preserves orientation at
+every point, from `oB` to `TauCeti.OrientedConnectedSum.orientation`. -/
+theorem nonempty_orientationPreserving_diffeomorph_connectedSum_of_isOrientationPreservingAt
+    [ConnectedSpace M]
+    (o : Manifold.Orientation 𝓘(ℝ, EuclideanSpace ℂ (Fin (n + 1)))
+      (Remodel (EuclideanSpace.equiv (Fin (n + 1)) ℂ).toDiffeomorph.symm M) (Fin (2 * n + 1 + 1)))
+    (ho : o.IsOrientationPreservingAt
+      (complexManifoldOrientationOfFinrank (EuclideanSpace ℂ (Fin (n + 1)))
+        (EuclideanSpace ℂ (Fin (n + 1))) (r := n) (by simp))
+      c.euclideanChart (remodelHomeomorph _ M p₀))
+    (oB : Manifold.Orientation 𝓘(ℝ, EuclideanSpace ℂ (Fin (n + 1)))
+      (Remodel (EuclideanSpace.equiv (Fin (n + 1)) ℂ).toDiffeomorph.symm (Blowup c))
+      (Fin (2 * n + 1 + 1)))
+    (hoB : ∀ q ∉ exceptionalDivisor c, oB.IsOrientationPreservingAt o
+      (remodelHomeomorph _ M ∘ blowdown c ∘ (remodelHomeomorph _ (Blowup c)).symm)
+      (remodelHomeomorph _ (Blowup c) q)) :
+    Nonempty {Φ : Remodel (EuclideanSpace.equiv (Fin (n + 1)) ℂ).toDiffeomorph.symm (Blowup c)
+        ≃ₘ^∞⟮𝓘(ℝ, EuclideanSpace ℂ (Fin (n + 1))), 𝓘(ℝ, EuclideanSpace ℂ (Fin (n + 1)))⟯
+        OrientedConnectedSum o (-EuclideanComplexProjectiveSpace.orientation n) //
+      ∀ p, IsOrientationPreservingAt oB (OrientedConnectedSum.orientation _ _) Φ p} := by
+  have h₁ := c.isOpenEmbedding_connectedSumBall
+  have h₂ := EuclideanComplexProjectiveSpace.isOpenEmbedding_connectedSumBall n
+  have d₁ := c.isLocalDiffeomorph_connectedSumBall Fact.out
+  have d₂ := EuclideanComplexProjectiveSpace.isLocalDiffeomorph_connectedSumBall n
+  let := TauCeti.ConnectedSum.chartedSpace (H := EuclideanSpace ℂ (Fin (n + 1))) h₁ h₂
+  have := TauCeti.ConnectedSum.isManifold h₁ h₂ d₁ d₂
+  obtain ⟨Ψ, hΨ⟩ := OrientedConnectedSum.exists_diffeomorph_connectedSum_isOrientationPreservingAt
+    _ _ h₁ h₂ d₁ d₂ _
+    (c.isOrientationPreservingAt_connectedSumBall_of_isOrientationPreservingAt Fact.out ho)
+    (EuclideanComplexProjectiveSpace.isOrientationReversingAt_connectedSumBall n)
+  refine ⟨⟨(connectedSumDiffeomorph c).symm.trans Ψ.symm, fun p ↦ ?_⟩⟩
+  rw [Diffeomorph.coe_trans]
+  exact ((hΨ _).diffeomorph_symm (by simp)).comp
+    ((isOrientationPreservingAt_connectedSumDiffeomorph_of_isOrientationPreservingAt c o ho hoB
+      _).diffeomorph_symm (by simp))
+
+end Blowup
+
 /-! ## The orientations of the two pieces of the connected sum -/
 
 namespace Blowup
@@ -478,24 +657,19 @@ theorem nonempty_orientationPreserving_diffeomorph_connectedSum [ConnectedSpace 
           (Remodel (EuclideanSpace.equiv (Fin (n + 1)) ℂ).toDiffeomorph.symm (Blowup c)) (r := n)
             (by simp))
         (OrientedConnectedSum.orientation _ _) Φ p} := by
-  let := TauCeti.ConnectedSum.chartedSpace (H := EuclideanSpace ℂ (Fin (n + 1)))
-    c.isOpenEmbedding_connectedSumBall
-    (EuclideanComplexProjectiveSpace.isOpenEmbedding_connectedSumBall n)
-  have := TauCeti.ConnectedSum.isManifold c.isOpenEmbedding_connectedSumBall
-    (EuclideanComplexProjectiveSpace.isOpenEmbedding_connectedSumBall n)
-    (c.isLocalDiffeomorph_connectedSumBall Fact.out)
-    (EuclideanComplexProjectiveSpace.isLocalDiffeomorph_connectedSumBall n)
-  obtain ⟨Ψ, hΨ⟩ := OrientedConnectedSum.exists_diffeomorph_connectedSum_isOrientationPreservingAt
-    _ _ c.isOpenEmbedding_connectedSumBall
-    (EuclideanComplexProjectiveSpace.isOpenEmbedding_connectedSumBall n)
-    (c.isLocalDiffeomorph_connectedSumBall Fact.out)
-    (EuclideanComplexProjectiveSpace.isLocalDiffeomorph_connectedSumBall n) _
-    (c.isOrientationPreservingAt_connectedSumBall Fact.out)
-    (EuclideanComplexProjectiveSpace.isOrientationReversingAt_connectedSumBall n)
-  refine ⟨⟨(connectedSumDiffeomorph c).symm.trans Ψ.symm, fun p ↦ ?_⟩⟩
-  rw [Diffeomorph.coe_trans]
-  exact ((hΨ _).diffeomorph_symm (by simp)).comp
-    ((isOrientationPreservingAt_connectedSumDiffeomorph c _).diffeomorph_symm (by simp))
+  -- The holomorphic chart `c.euclideanChart` and the blowdown off the exceptional divisor are
+  -- local biholomorphisms, so they preserve the complex orientations.
+  refine nonempty_orientationPreserving_diffeomorph_connectedSum_of_isOrientationPreservingAt c _
+    (c.isOrientationPreservingAt_euclideanChart Fact.out) _ fun q hq ↦ ?_
+  have hb : IsLocalDiffeomorphAt 𝓘(ℂ, Fin (n + 1) → ℂ) 𝓘(ℂ, Fin (n + 1) → ℂ) ∞ (blowdown c)
+      ((remodelDiffeomorph (EuclideanSpace.equiv (Fin (n + 1)) ℂ).toDiffeomorph.symm
+        (Blowup c) (n := ∞)).symm (remodelHomeomorph _ _ q)) := by
+    rw [coe_remodelDiffeomorph_symm, Homeomorph.symm_apply_apply]
+    exact (isLocalDiffeomorphAt_blowdown c hq).of_le le_top
+  rw [← coe_remodelDiffeomorph (n := ∞) _ M, ← coe_remodelDiffeomorph_symm (n := ∞)]
+  exact (((remodelDiffeomorph _ _).symm.isLocalDiffeomorph _).comp
+    (hg := hb.comp (hg := (remodelDiffeomorph _ _).isLocalDiffeomorph _))
+    ).isOrientationPreservingAt_complexManifoldOrientationOfFinrank _ _ ∞
 
 end Blowup
 
