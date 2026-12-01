@@ -19,7 +19,7 @@ Tau Ceti's `ModuleCat.uliftTensorSelfIso R` identifies `ULift R ⊗ ULift R` wit
 `a ↦ ULift.up a`, and shows that it is commutative (`ModuleCat.instIsCommMonObjULift`). Mathlib's
 API of monoid objects (`MonObj.mul_assoc`, `MonObj.one_mul`, `MonObj.mul_one`,
 `IsCommMonObj.mul_comm` and their `reassoc` forms) then applies to `(uliftTensorSelfIso R).hom`,
-which is `μ` by definition (`ModuleCat.mul_uliftTensorSelfIso`).
+which is `μ` by definition (`ModuleCat.mul_ulift`).
 
 Mathlib's `ModuleCat.MonModuleEquivalenceAlgebra.inverseObj` gives `ModuleCat.of R A` a monoid
 structure for every `R`-algebra `A`, but its multiplication is `LinearMap.mul'`, which agrees with
@@ -76,11 +76,9 @@ instance instMonObjULift : MonObj (of R (ULift.{u} R)) where
     exact congrArg ULift.up (_root_.mul_assoc _ _ _)
 
 /-- The multiplication of the monoid object `ULift R` is `(uliftTensorSelfIso R).hom`. -/
-@[simp]
-theorem mul_uliftTensorSelfIso : μ[of R (ULift.{u} R)] = (uliftTensorSelfIso R).hom := (rfl)
+theorem mul_ulift : μ[of R (ULift.{u} R)] = (uliftTensorSelfIso R).hom := (rfl)
 
 /-- The unit of the monoid object `ULift R` is `R ⟶ ULift R`, `a ↦ ULift.up a`. -/
-@[simp]
 theorem one_ulift :
     η[of R (ULift.{u} R)] = ofHom (ULift.moduleEquiv.symm : R ≃ₗ[R] ULift.{u} R).toLinearMap :=
   (rfl)
@@ -89,7 +87,7 @@ theorem one_ulift :
 instance instIsCommMonObjULift : IsCommMonObj (of R (ULift.{u} R)) where
   mul_comm := by
     refine MonoidalCategory.tensor_ext fun a b ↦ ?_
-    rw [mul_uliftTensorSelfIso, hom_comp, LinearMap.comp_apply,
+    rw [mul_ulift, hom_comp, LinearMap.comp_apply,
       ModuleCat.MonoidalCategory.braiding_hom_apply, uliftTensorSelfIso_hom_tmul,
       uliftTensorSelfIso_hom_tmul, _root_.mul_comm]
 
