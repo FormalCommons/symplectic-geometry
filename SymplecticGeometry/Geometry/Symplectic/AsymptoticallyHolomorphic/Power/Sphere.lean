@@ -182,7 +182,7 @@ variable {B : Type*} [TopologicalSpace B] {Q : B → Type*}
   [∀ b, MulAction Circleᵐᵒᵖ (Q b)] [PrincipalBundle Circle Q]
   {EB HB : Type*} [NormedAddCommGroup EB] [NormedSpace ℝ EB] [TopologicalSpace HB]
   {IB : ModelWithCorners ℝ EB HB} [ChartedSpace HB B] [IsManifold IB ∞ B]
-  [ContMDiffFiberBundle ∞ Circle Q IB (𝓡 1)] [∀ b, Nonempty (Q b)]
+  [ContMDiffFiberBundle ∞ Circle Q IB (𝓡 1)]
   (α : SmoothForm (IB.prod (𝓡 1)) (ManifoldTotalSpace Circle Q) ℝ 1) (k : ℤ)
 
 /-- The real one-form on the bundle `S` of unitary frames of `PowerBundle Q k` that sends a
@@ -200,7 +200,6 @@ def sphereConnectionFormAt
         (fun φ ↦ ((ManifoldTotalSpace.homeomorph _ _).symm φ).proj)
         (fun φ ↦ ((ManifoldTotalSpace.homeomorph _ _).symm φ).snd.frame 1) φ))
 
-omit [∀ b, Nonempty (Q b)] in
 /-- The value of `sphereConnectionFormAt` at a frame `φ` on a tangent vector `v`:
 `⟪i φ 1, D_k V v⟫`, for the covariant derivative of `V = (φ ↦ φ 1)` along the projection. -/
 theorem sphereConnectionFormAt_apply
@@ -213,7 +212,6 @@ theorem sphereConnectionFormAt_apply
           (fun φ ↦ ((ManifoldTotalSpace.homeomorph _ _).symm φ).snd.frame 1) φ v⟫_ℝ := by
   simp [sphereConnectionFormAt]
 
-omit [∀ b, Nonempty (Q b)] in
 /-- Let `τ` be a section of the frame bundle `S` over `B`, differentiable at `y`, and
 `u = (x ↦ (τ x) 1)` the unit section of `PowerBundle Q k` that it gives. On the image of `v`
 under the differential of `τ`, `sphereConnectionFormAt` is the phase form
@@ -255,7 +253,6 @@ theorem sphereConnectionFormAt_apply_mfderiv
     ⟪Complex.I • (g y).snd.frame 1,
       (powerConnection α k).alongMap IB (fun x ↦ (g x).proj) (fun x ↦ (g x).snd.frame 1) y v⟫_ℝ) hg
 
-omit [∀ b, Nonempty (Q b)] in
 /-- **The connection form of the frame bundle on the fundamental vector field.** At every frame
 `φ`, `sphereConnectionFormAt α k` takes the value `1` on the fundamental vector field of the
 generator `circleLieGenerator` of the Lie algebra of `Circle`, for every real one-form `α` on the
@@ -620,19 +617,16 @@ variable {b : B}
 def unitFrameAt (p : Q b) : Fiber ℂ (PowerModel k) (PowerBundle Q k) ℂ b :=
   .ofFrame (frameEquiv p).symm
 
-omit [∀ b, Nonempty (Q b)] in
 theorem unitFrameAt_def (p : Q b) :
     unitFrameAt k p = .ofFrame (frameEquiv p).symm :=
   (rfl)
 
-omit [∀ b, Nonempty (Q b)] in
 /-- The frame `unitFrameAt k p` sends `z` to the class `[p, z]`. -/
 @[simp]
 theorem frame_unitFrameAt (p : Q b) (z : ℂ) :
     (unitFrameAt k p).frame z = AssociatedBundle.mk Circle p (PowerModel.toComplex.symm z) := by
   rw [unitFrameAt_def, Fiber.frame_ofFrame, frameEquiv_symm_apply]
 
-omit [∀ b, Nonempty (Q b)] in
 /-- The frame `unitFrameAt k p` is the library's `Bundle.normalizedFrame` of its unit vector
 `[p, 1]`. -/
 theorem unitFrameAt_eq_normalizedFrame (p : Q b) :
@@ -640,7 +634,6 @@ theorem unitFrameAt_eq_normalizedFrame (p : Q b) :
       (AssociatedBundle.mk Circle p (PowerModel.toComplex.symm 1) : PowerBundle Q k b) := by
   rw [← frame_unitFrameAt, Bundle.normalizedFrame_frame_one]
 
-omit [∀ b, Nonempty (Q b)] in
 /-- **`unitFrameAt` is equivariant with weight `k`**: the frame given by `p · g` is the frame
 given by `p`, acted on by `g ^ k`. -/
 theorem unitFrameAt_op_smul (p : Q b) (g : Circle) :
@@ -648,7 +641,6 @@ theorem unitFrameAt_op_smul (p : Q b) (g : Circle) :
   rw [unitFrameAt_eq_normalizedFrame, mk_op_smul, ← Circle.coe_zpow,
     Bundle.normalizedFrame_circle_smul _ (mk_one_ne_zero p), unitFrameAt_eq_normalizedFrame]
 
-omit [∀ b, Nonempty (Q b)] in
 /-- The real inner product of `c • [p₀, 1]` and `[p, 1]`, the unit vectors of the frames given by
 two points `p₀`, `p` of one fibre of `Q`, is `Re (c̄ g ^ k)` for the division `g` of `p` by `p₀`,
 so that `p = p₀ · g`. -/
@@ -669,13 +661,11 @@ def unitFrame : ManifoldTotalSpace Circle Q →
   Bundle.normalizedFrameMap (G := Circle) (Q := Q) id fun _ p ↦
     (AssociatedBundle.mk Circle p (PowerModel.toComplex.symm 1) : PowerBundle Q k _)
 
-omit [∀ b, Nonempty (Q b)] in
 theorem unitFrame_def :
     unitFrame (Q := Q) k = Bundle.normalizedFrameMap (G := Circle) (Q := Q) id fun _ p ↦
       (AssociatedBundle.mk Circle p (PowerModel.toComplex.symm 1) : PowerBundle Q k _) :=
   (rfl)
 
-omit [∀ b, Nonempty (Q b)] in
 /-- The unit frame map at a point `p` of the total space of `Q` is the frame `unitFrameAt k p`
 over the base point of `p`. -/
 @[simp]
@@ -684,7 +674,6 @@ theorem unitFrame_homeomorph (p : TotalSpace Circle Q) :
       ManifoldTotalSpace.homeomorph _ _ ⟨p.proj, unitFrameAt k p.snd⟩ := by
   rw [unitFrame_def, Bundle.normalizedFrameMap_homeomorph, unitFrameAt_eq_normalizedFrame, id_eq]
 
-omit [∀ b, Nonempty (Q b)] in
 /-- Read in the total space of the frame bundle, the unit frame map sends `q` to the frame
 `unitFrameAt k q` over the base point of `q`. -/
 @[simp]
@@ -695,7 +684,7 @@ theorem homeomorph_symm_unitFrame (q : ManifoldTotalSpace Circle Q) :
   rw [unitFrame_def, Bundle.homeomorph_symm_normalizedFrameMap, unitFrameAt_eq_normalizedFrame,
     id_eq]
 
-omit [IsManifold IB ∞ B] [ContMDiffFiberBundle ∞ Circle Q IB (𝓡 1)] [∀ b, Nonempty (Q b)] in
+omit [IsManifold IB ∞ B] [ContMDiffFiberBundle ∞ Circle Q IB (𝓡 1)] in
 /-- **The unit frame map lies over the base**: it commutes with the projections to `B`. -/
 theorem projContMDiffMap_comp_unitFrame (n : ℕ∞ω) :
     ManifoldTotalSpace.projContMDiffMap n Circle
@@ -703,7 +692,6 @@ theorem projContMDiffMap_comp_unitFrame (n : ℕ∞ω) :
       ManifoldTotalSpace.projContMDiffMap n Circle Q IB (𝓡 1) :=
   funext fun q ↦ by simp
 
-omit [∀ b, Nonempty (Q b)] in
 /-- **The unit frame map is equivariant with weight `k`**: `unitFrame k (q · g)` is
 `unitFrame k q · g ^ k` for `g : Circle`. -/
 theorem unitFrame_op_smul (g : Circle) (q : ManifoldTotalSpace Circle Q) :
@@ -713,7 +701,6 @@ theorem unitFrame_op_smul (g : Circle) (q : ManifoldTotalSpace Circle Q) :
     (· ^ k) (fun _ ↦ mk_one_ne_zero)
     (fun g _ p ↦ by rw [Circle.coe_zpow]; exact mk_op_smul p g _) g q
 
-omit [∀ b, Nonempty (Q b)] in
 /-- The scaling map `Bundle.sphereScale` sends the unit frame of `q` and `r : ℝ` to the class
 `[q, r]` over the base point of `q`. -/
 theorem sphereScale_unitFrame (q : ManifoldTotalSpace Circle Q) (r : ℝ) :
@@ -726,7 +713,6 @@ theorem sphereScale_unitFrame (q : ManifoldTotalSpace Circle Q) (r : ℝ) :
     ← frame_unitFrameAt, ← mul_one (r : ℂ), ← smul_eq_mul, LinearIsometryEquiv.map_smul,
     ← Complex.coe_algebraMap, algebraMap_smul]
 
-omit [∀ b, Nonempty (Q b)] in
 /-- Read in the charted total space of `PowerBundle Q k`, the scaling map at the unit frame of
 `q` and `r : ℝ` is the quotient map `AssociatedBundle.chartedMk` at `(q, r)`. -/
 theorem homeomorph_sphereScale_unitFrame (q : ManifoldTotalSpace Circle Q) (r : ℝ) :
@@ -734,7 +720,6 @@ theorem homeomorph_sphereScale_unitFrame (q : ManifoldTotalSpace Circle Q) (r : 
       AssociatedBundle.chartedMk Circle _ Q (q, PowerModel.toComplex.symm r) := by
   rw [sphereScale_unitFrame, AssociatedBundle.chartedMk_apply]
 
-omit [∀ b, Nonempty (Q b)] in
 /-- **The unit frame map is smooth**, as a map from the total space of `Q` to the bundle of
 unitary frames of `PowerBundle Q k`. -/
 theorem contMDiff_unitFrame :
@@ -746,7 +731,6 @@ theorem contMDiff_unitFrame :
       (PowerModel.toComplex.symm 1))).congr fun q ↦
         (AssociatedBundle.homeomorph_symm_chartedMk (q, _)).symm
 
-omit [∀ b, Nonempty (Q b)] in
 /-- Along the unit frame map, the real inner product of `c • [σ, 1]` with the unit vector of the
 frame, for a section `σ` of `Q` continuous on an open set `U`, is `Re (c̄ θ ^ k)`, where `θ` is the
 fibre coordinate of the trivialization of `Q` over `U` that `σ` determines. -/
@@ -845,6 +829,7 @@ theorem sphereConnectionFormAt_unitFrame_apply_mfderiv (hα : IsCircleConnection
     sphereConnectionFormAt α k (unitFrame k q)
         ![mfderiv (IB.prod (𝓡 1)) (IB.prod (𝓡 1)) (unitFrame k) q ξ] =
       k * α.val q ![ξ] := by
+  have := nonempty_fiber_of_nonempty Circle Q
   -- The preferred local section of `Q` at the base point `b` of `q`.
   set b := ((ManifoldTotalSpace.homeomorph Circle Q).symm q).proj
   refine sphereConnectionFormAt_unitFrame_apply_mfderiv_of_contMDiffOn k hα
@@ -863,7 +848,6 @@ theorem mpullback_unitFrame_sphereConnectionForm (hα : IsCircleConnectionForm �
       sphereConnectionFormAt_unitFrame_apply_mfderiv k hα, Submodule.coe_smul, Pi.smul_apply,
       ContinuousAlternatingMap.smul_apply, smul_eq_mul])
 
-omit [∀ b, Nonempty (Q b)] in
 /-- **The unit frame map scales the fundamental vector fields by `k`**: its differential sends
 the fundamental vector field of `ξ` at `q` to `k` times the fundamental vector field of `ξ` at
 `unitFrame k q`. -/
@@ -886,14 +870,13 @@ frame `φ` of any point `p` over `b` and some `g : Circle`; since `k ≠ 0`, `g 
 theorem surjective_unitFrame (hk : k ≠ 0) : Function.Surjective (unitFrame (Q := Q) k) := by
   intro φ
   obtain ⟨⟨b, ψ⟩, rfl⟩ := (ManifoldTotalSpace.homeomorph _ _).surjective φ
-  obtain ⟨p⟩ := ‹∀ b, Nonempty (Q b)› b
+  obtain ⟨p⟩ := nonempty_fiber_of_nonempty Circle Q b
   obtain ⟨g, rfl⟩ := MulAction.exists_smul_eq Circleᵐᵒᵖ (unitFrameAt k p) ψ
   obtain ⟨t, ht⟩ := Circle.exp_surjective g.unop
   refine ⟨ManifoldTotalSpace.homeomorph Circle Q ⟨b, op (Circle.exp (t / k)) • p⟩, ?_⟩
   rw [unitFrame_homeomorph, unitFrameAt_op_smul, ← Circle.exp_intCast_mul,
     mul_div_cancel₀ t (Int.cast_ne_zero.2 hk), ht, op_unop]
 
-omit [∀ b, Nonempty (Q b)] in
 /-- **The unit frame map is a submersion for `k ≠ 0`**: its differential is surjective at every
 point. It lies over the identity of `B`, so its image maps onto the tangent space of `B`, and it
 contains the vertical vectors, since it sends the fundamental vector field of `circleLieGenerator`

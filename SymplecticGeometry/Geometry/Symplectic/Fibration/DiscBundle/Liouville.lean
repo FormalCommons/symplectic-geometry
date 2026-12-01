@@ -114,6 +114,7 @@ theorem sphereLiouvilleField_snd
     (sphereLiouvilleField IB k p).2 = (p.2 ^ 2 / 2 - (2 * π * k)⁻¹) / p.2 :=
   (rfl)
 
+omit [∀ b, Nonempty (Q b)] in
 /-- **The Liouville field of the model primitive, pointwise.** Under the hypotheses of
 `mextDerivₗ_spherePrimitive`, at a point `(φ, r)` of `S × ℝ` with `r ≠ 0`, the two-form `d λ₀`
 pairs the field `X₀ = sphereLiouvilleField IB k` with a tangent vector `w` to `λ₀(w)`. -/
@@ -138,6 +139,7 @@ theorem eval₂_mextDerivₗ_spherePrimitive_sphereLiouvilleField (hk : k ≠ 0)
   field_simp
   ring
 
+omit [∀ b, Nonempty (Q b)] in
 /-- **The Liouville field of the model primitive.** For `k ≠ 0`, a circle connection form `α` on
 `Q` and a two-form `τ` on `B` with `k F_α = -(2 π k) τ`, the field
 `X₀ = ((r² / 2 - c) / r) ∂_r` of `sphereLiouvilleField IB k`, for `c = (2 π k)⁻¹`, satisfies
@@ -181,6 +183,7 @@ theorem mfderiv_pi_mul_sq_snd_sphereLiouvilleField
   field_simp
   ring
 
+omit [∀ b, Nonempty (Q b)] in
 /-- Under the hypotheses of `mextDerivₗ_spherePrimitive`, `d λ₀` is degenerate on the zero
 section `r = 0`, where it pairs `∂_r` with every tangent vector to `0`: so `r ≠ 0` at every point
 `(φ, r)` of `S × ℝ` at which `d λ₀` is nondegenerate. -/
@@ -200,6 +203,7 @@ theorem ne_zero_of_nondegenerate_bilinFormAt_mextDerivₗ_spherePrimitive (hk : 
   -- The first component of `(0, 1)` is the zero of the tangent space of `S` only by definition.
   exact ContinuousLinearMap.map_zero _
 
+omit [∀ b, Nonempty (Q b)] in
 /-- Under the hypotheses of `mextDerivₗ_spherePrimitive`, if `τ` is nondegenerate, then `d λ₀`
 restricts to a nondegenerate form on every open set `U` of `S × ℝ` on which `r ≠ 0` and
 `π k r² ≠ 1`, such as the set where `r > 0` and `π k r² < 1`. -/
@@ -215,6 +219,7 @@ theorem isNondegenerate_mpullback_subtypeVal_mextDerivₗ_spherePrimitive (hk : 
     nondegenerate_bilinFormAt_mextDerivₗ_spherePrimitive hk hα hcurv (hU p hp).1 (hU p hp).2
       (hτ.nondegenerate_bilinFormAt _)
 
+omit [∀ b, Nonempty (Q b)] in
 /-- **The Liouville field of the model primitive through the contraction equivalence.** Under the
 hypotheses of `mextDerivₗ_spherePrimitive`, let `U` be an open set of `S × ℝ` on which `d λ₀`
 restricts to a nondegenerate form, such as the set where `r > 0` and

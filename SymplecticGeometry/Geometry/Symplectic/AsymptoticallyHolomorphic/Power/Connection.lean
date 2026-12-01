@@ -108,14 +108,12 @@ point, `d A` is the curvature `F_α` of `α`
 (`SymplecticGeometry.IsCircleConnectionForm.curvature_apply_eq_mextDeriv_mpullback`), so the
 curvature of `D_k` is multiplication by `i k F_α`.
 
-Tau Ceti's construction does not need `[∀ b, Nonempty (P b)]`, so `powerConnection`,
-`powerConnection_def` and `powerConnection_neg` do not take it, and neither does
-`powerConnection_apply`, whose proof gets it from `TauCeti.nonempty_fiber_of_nonempty Circle P`,
-as `Circle` is nonempty. `christoffelForm_powerConnection`, `powerConnection_apply_frame`,
-`contMDiffOn_powerConnectionForm` and `curvatureOperator_powerConnection_of_frame` do not take it
-either. The other statements take it, since they use `localSection`, which asks
-for it through Mathlib's `Bundle.Trivialization.symm`; a caller can supply it with
-`TauCeti.nonempty_fiber_of_nonempty Circle P`.
+No statement here takes `[∀ b, Nonempty (P b)]` as a hypothesis: the fibres of a principal
+`Circle`-bundle are nonempty, as `Circle` is (`TauCeti.nonempty_fiber_of_nonempty Circle P`), and
+the proofs that need the instance, for instance to use `localSection`, get it from there. The
+statements that mention `localSection` give it the instance with
+`haveI := TauCeti.nonempty_fiber_of_nonempty Circle P`; a caller that has its own instance can still
+use them, since any two proofs of `Nonempty (P b)` are equal.
 
 ## Main definitions
 
@@ -252,8 +250,6 @@ theorem powerConnection_neg (s : Π x, PowerBundle P k x) (x : B) :
     frameCovariantDerivative_apply, powerConnectionForm_apply, Pi.neg_apply, map_neg,
     mvfderiv_neg, neg_smul, Finset.sum_neg_distrib, neg_add]
 
-variable [∀ b, Nonempty (P b)]
-
 /-- **The connection of the frame at `b`.** Let `x` lie in the base set of the preferred
 trivialization of `P` at `b`. If a section `s` of `PowerBundle P k` reads `[σ_b, f]` near `x`,
 where `σ_b` is the preferred local section of `P` at `b`, and `f` is differentiable at `x`, then
@@ -262,15 +258,18 @@ the flat derivative of the preferred frame of `PowerBundle P k` at `b`, plus
 theorem frameCovariantDerivative_add_powerConnectionForm_apply_of_eventuallyEq_mk {b x : B}
     (hx : x ∈ (trivializationAt Circle P b).baseSet) {s : Π x, PowerBundle P k x}
     {f : B → PowerModel k} (hf : MDifferentiableAt IB 𝓘(ℝ, PowerModel k) f x)
-    (hs : ∀ᶠ y in 𝓝 x, s y = AssociatedBundle.mk Circle (localSection Circle P b y) (f y))
+    (hs : haveI := nonempty_fiber_of_nonempty Circle P
+      ∀ᶠ y in 𝓝 x, s y = AssociatedBundle.mk Circle (localSection Circle P b y) (f y))
     (v : TangentSpace IB x) :
     (frameCovariantDerivative IB (Module.finBasis ℝ (PowerModel k))
         (trivializationAt (PowerModel k) (PowerBundle P k) b) s x +
       powerConnectionForm α k b x (s x)) v =
+      haveI := nonempty_fiber_of_nonempty Circle P
       AssociatedBundle.mk Circle (localSection Circle P b x)
         (mvfderiv IB f x v +
           (Complex.I * k * (TauCeti.mpullback IB (IB.prod (𝓡 1))
             (preferredSection Circle P b) α.val x ![v] : ℝ)) • f x) := by
+  have := nonempty_fiber_of_nonempty Circle P
   have hxe : x ∈ (trivializationAt (PowerModel k) (PowerBundle P k) b).baseSet := by
     rwa [AssociatedBundle.baseSet_trivializationAt]
   -- `mvfderiv` is `mfderiv` read in the model space `PowerModel k`.
@@ -293,9 +292,11 @@ theorem frameCovariantDerivative_add_powerConnectionForm_apply_of_eventuallyEq_m
 differentiable at `x`, then `D_k s` at `x` is `[σ_x x, df_x + i k (σ_x^* α)_x f(x)]`. -/
 theorem powerConnection_apply_trivializationAt {s : Π x, PowerBundle P k x}
     {f : B → PowerModel k} {x : B} (hf : MDifferentiableAt IB 𝓘(ℝ, PowerModel k) f x)
-    (hs : ∀ᶠ y in 𝓝 x, s y = AssociatedBundle.mk Circle (localSection Circle P x y) (f y))
+    (hs : haveI := nonempty_fiber_of_nonempty Circle P
+      ∀ᶠ y in 𝓝 x, s y = AssociatedBundle.mk Circle (localSection Circle P x y) (f y))
     (v : TangentSpace IB x) :
     powerConnection α k s x v =
+      haveI := nonempty_fiber_of_nonempty Circle P
       AssociatedBundle.mk Circle (localSection Circle P x x)
         (mvfderiv IB f x v +
           (Complex.I * k * (TauCeti.mpullback IB (IB.prod (𝓡 1))
@@ -313,16 +314,17 @@ theorem powerConnection_apply_of_mdifferentiableAt {s : Π x, PowerBundle P k x}
       (fun y ↦ TotalSpace.mk' (PowerModel k) y (s y)) x)
     (v : TangentSpace IB x) :
     powerConnection α k s x v =
+      haveI := nonempty_fiber_of_nonempty Circle P
       AssociatedBundle.mk Circle (localSection Circle P x x)
         (mvfderiv IB (fun y ↦ (trivializationAt (PowerModel k) (PowerBundle P k) x
             ⟨y, s y⟩).2) x v +
           (Complex.I * k * (TauCeti.mpullback IB (IB.prod (𝓡 1))
             (preferredSection Circle P x) α.val x ![v] : ℝ)) •
-            (trivializationAt (PowerModel k) (PowerBundle P k) x ⟨x, s x⟩).2) :=
-  powerConnection_apply_trivializationAt α k ((mdifferentiableAt_section _ _).1 hs)
+            (trivializationAt (PowerModel k) (PowerBundle P k) x ⟨x, s x⟩).2) := by
+  have := nonempty_fiber_of_nonempty Circle P
+  exact powerConnection_apply_trivializationAt α k ((mdifferentiableAt_section _ _).1 hs)
     (AssociatedBundle.eventually_eq_mk_localSection_trivializationAt s x) v
 
-omit [∀ b, Nonempty (P b)] in
 /-- **The Christoffel form of `D_k`.** In the preferred trivialization of `PowerBundle P k` at
 `x`, with the real basis `Module.finBasis ℝ (PowerModel k)` of the model fibre, the Christoffel
 form of `D_k` at `x` is `powerConnectionForm α k x x`, that is
@@ -341,7 +343,6 @@ theorem christoffelForm_powerConnection (x : B) (w : PowerBundle P k x)
   rw [hw, ← covariantDerivative_symm_eq_christoffelForm _ _ hxe, powerConnection_apply,
     frameCovariantDerivative_symm_const, zero_add]
 
-omit [∀ b, Nonempty (P b)] in
 /-- **The connection in a local section.** Let `α` be a connection form and `σ` a local section of
 `P` differentiable at `x`. If a section `s` of `PowerBundle P k` reads `[σ, f]` near `x`, and `f`
 is differentiable at `x`, then `D_k s` at `x` is `[σ x, df_x + i k (σ^* α)_x f(x)]`. This is Tau
@@ -378,6 +379,7 @@ theorem powerConnection_eq_frameCovariantDerivative_add (hα : IsCircleConnectio
       frameCovariantDerivative IB (Module.finBasis ℝ (PowerModel k))
           (trivializationAt (PowerModel k) (PowerBundle P k) b) s x +
         powerConnectionForm α k b x (s x) := by
+  have := nonempty_fiber_of_nonempty Circle P
   set e := trivializationAt (PowerModel k) (PowerBundle P k) b
   set f : B → PowerModel k := fun y ↦ (e ⟨y, s y⟩).2
   have hxe : x ∈ e.baseSet := by rwa [AssociatedBundle.baseSet_trivializationAt]
@@ -395,7 +397,6 @@ theorem powerConnection_eq_frameCovariantDerivative_add (hα : IsCircleConnectio
     frameCovariantDerivative_add_powerConnectionForm_apply_of_eventuallyEq_mk α k hx hf hsf v,
     (PrincipalBundle.preferredSection_eventuallyEq hx).mpullback_eq]
 
-omit [∀ b, Nonempty (P b)] in
 /-- The one-form `powerConnectionForm α k b` is smooth over the base set of the preferred
 trivialization of `P` at `b`, as a section of the bundle of linear maps from `PowerBundle P k`
 to its one-forms. -/
@@ -473,6 +474,7 @@ theorem powerConnection_const_smul (c : ℂ) {s : Π x, PowerBundle P k x} {x : 
     (hs : MDifferentiableAt IB (IB.prod 𝓘(ℝ, PowerModel k))
       (fun y ↦ TotalSpace.mk' (PowerModel k) y (s y)) x) :
     powerConnection α k (c • s) x = c • powerConnection α k s x := by
+  have := nonempty_fiber_of_nonempty Circle P
   set f : B → PowerModel k := fun y ↦ (trivializationAt (PowerModel k) (PowerBundle P k) x
     ⟨y, s y⟩).2
   have hf : MDifferentiableAt IB 𝓘(ℝ, PowerModel k) f x := (mdifferentiableAt_section _ _).1 hs
@@ -501,6 +503,7 @@ theorem isComplexLinearOperator_powerConnection :
 derivative of `⟪s, t⟫` is `⟪D_k s, t⟫ + ⟪s, D_k t⟫`, for the real inner product of the fibres,
 the real part of their Hermitian one. -/
 theorem isMetricCompatible_powerConnection : (powerConnection α k).IsMetricCompatible := by
+  have := nonempty_fiber_of_nonempty Circle P
   rw [CovariantDerivative.isMetricCompatible_iff]
   intro x X s t _ hs ht
   set f : B → PowerModel k := fun y ↦ (trivializationAt (PowerModel k) (PowerBundle P k) x
@@ -534,7 +537,6 @@ theorem isMetricCompatible_powerConnection : (powerConnection α k).IsMetricComp
 
 /-! ### The curvature of `D_k` -/
 
-omit [∀ b, Nonempty (P b)] in
 /-- **The curvature in a local section.** Let `α` be a connection form and `σ` a section of `P`
 that is smooth on an open set `U`, with `A = σ^* α`. If a section `s` of `PowerBundle P k` reads
 `[σ, f]` on `U`, with `f` of class `C²` at `x ∈ U`, then at `x` the curvature of `D_k` on vector
@@ -627,6 +629,7 @@ theorem curvatureOperator_powerConnection [CompleteSpace EB] [IB.Boundaryless]
       (fun y ↦ TotalSpace.mk' (PowerModel k) y (s y)) x) :
     (powerConnection α k).curvatureOperator X Y s x =
       (Complex.I * k * (hα.curvature.val x ![X x, Y x] : ℂ)) • s x := by
+  have := nonempty_fiber_of_nonempty Circle P
   -- Read `s` in the preferred frame `τ` at `x`, over the base set of its trivialization.
   set τ : ∀ y, P y := localSection Circle P x
   set e := trivializationAt (PowerModel k) (PowerBundle P k) x

@@ -158,6 +158,7 @@ theorem isQuasiholomorphic_zero : IsQuasiholomorphic J α k κ (0 : Π y, PowerB
   simp only [CovariantDerivative.zero, Pi.zero_apply, J.zeroOnePart_zero, J.oneZeroPart_zero,
     ContinuousLinearMap.opNorm_zero, mul_zero, le_refl]
 
+omit [∀ x, Nonempty (P x)] in
 /-- Multiplying a section that is differentiable at every point by a complex constant keeps it
 `κ`-quasiholomorphic, since `D_k`, the `(1,0)`-part and the `(0,1)`-part commute with complex
 constants. -/
@@ -170,6 +171,7 @@ theorem IsQuasiholomorphic.const_smul (hs : IsQuasiholomorphic J α k κ s)
     J.oneZeroPart_complex_smul, norm_smul, norm_smul, mul_left_comm]
   exact mul_le_mul_of_nonneg_left (hs x) (norm_nonneg c)
 
+omit [∀ x, Nonempty (P x)] in
 /-- For a section that is differentiable at every point and a nonzero complex constant `c`, the
 section `c • s` is `κ`-quasiholomorphic exactly when `s` is. -/
 theorem isQuasiholomorphic_const_smul_iff
@@ -190,6 +192,7 @@ theorem isQuasiholomorphic_zero_iff_zeroOnePart_eq_zero :
   rw [← ContinuousLinearMap.opNorm_zero_iff]
   exact ⟨fun h ↦ le_antisymm h (ContinuousLinearMap.opNorm_nonneg _), le_of_eq⟩
 
+omit [∀ x, Nonempty (P x)] in
 /-- **The inequality of Giroux's Lemma 12 at a point where `s ≠ 0`.** Let `s` be a
 `κ`-quasiholomorphic section of `PowerBundle P k`, differentiable at `x` with `s x ≠ 0`, and
 suppose that `J x` preserves the norm of the Riemannian metric at `x`. Write `ρ = ‖s‖`,
@@ -232,6 +235,7 @@ theorem IsQuasiholomorphic.norm_mvfderiv_sub_le_mul_norm_mvfderiv_add
   rw [hD, J.norm_zeroOnePart_smulRight hJ, J.norm_oneZeroPart_smulRight hJ, ha, hb, hu] at h
   linarith
 
+omit [∀ x, Nonempty (P x)] in
 /-- **The pointwise estimate of Giroux's Lemma 12.** Let `s` be a `κ`-quasiholomorphic section
 of `PowerBundle P k`, differentiable at `x` with `s x ≠ 0`, and suppose that `J x` preserves the
 norm of the Riemannian metric at `x`. Let `φ = -log ‖s‖`, let `u = ‖s‖⁻¹ • s` be the unit section
@@ -306,6 +310,7 @@ noncomputable def zeroSetLiouvilleField (hα : IsCircleConnectionForm α) (hσ :
       (zeroSetPrimitive α k hα hs)
 
 variable (α k) in
+omit [∀ x, Nonempty (P x)] in
 /-- The field `zeroSetLiouvilleField` unfolds as the inverse of the contraction equivalence
 `TauCeti.SmoothTwoForm.IsNondegenerate.interiorEquiv` of the restriction of `σ`, applied to
 `λ_s`. -/
@@ -319,6 +324,7 @@ theorem zeroSetLiouvilleField_def (hα : IsCircleConnectionForm α) (hσ : σ.Is
   (rfl)
 
 variable (α k) in
+omit [∀ x, Nonempty (P x)] in
 /-- A smooth vector field `Y` on the open set where `s` does not vanish is the field
 `zeroSetLiouvilleField` if and only if it contracts with the restriction of `σ` to the
 primitive `λ_s`: `ι_Y σ = λ_s`. -/
@@ -334,6 +340,7 @@ theorem eq_zeroSetLiouvilleField_iff (hα : IsCircleConnectionForm α) (hσ : σ
     SmoothTwoForm.coe_interiorₗ]
 
 variable (α k) in
+omit [∀ x, Nonempty (P x)] in
 /-- The field `zeroSetLiouvilleField` contracts with the restriction of `σ` to the primitive
 `λ_s`: `ι_Z σ = λ_s`. -/
 theorem interior_zeroSetLiouvilleField (hα : IsCircleConnectionForm α) (hσ : σ.IsNondegenerate)
@@ -345,6 +352,7 @@ theorem interior_zeroSetLiouvilleField (hα : IsCircleConnectionForm α) (hσ : 
   SmoothTwoForm.IsNondegenerate.interior_interiorEquiv_symm _ _
 
 variable (α k) in
+omit [∀ x, Nonempty (P x)] in
 /-- At a point `x` of the open set where `s` does not vanish, `σ_x(Z x, v) = λ_s(v)` for the
 field `Z = zeroSetLiouvilleField α k hα hσ hs`, so
 `σ_x(Z x, v) = -(2πk)⁻¹ β_x v` for the phase form
@@ -366,6 +374,7 @@ theorem eval₂_zeroSetLiouvilleField (hα : IsCircleConnectionForm α) (hσ : �
 variable [I.Boundaryless]
 
 variable (α) in
+omit [∀ x, Nonempty (P x)] in
 /-- **The Liouville field of `λ_s` is Liouville.** Let `α` be a connection form with curvature
 `-(2π) σ` for a nondegenerate two-form `σ`, `k ≠ 0`, and `s` a smooth section of
 `PowerBundle P k`. On the open set where `s` does not vanish, the field
@@ -388,6 +397,7 @@ end LiouvilleField
 
 variable [FiniteDimensional ℝ E] {σ : SmoothTwoForm I M}
 
+omit [∀ x, Nonempty (P x)] in
 /-- **The pseudogradient estimate of Giroux's Lemma 12.** Let `s` be a smooth
 `κ`-quasiholomorphic section of `PowerBundle P k` with `k ≠ 0`, `σ` a nondegenerate two-form,
 `Z = zeroSetLiouvilleField α k hα hσ hs` the field with `ι_Z σ = λ_s` on the open set where `s`

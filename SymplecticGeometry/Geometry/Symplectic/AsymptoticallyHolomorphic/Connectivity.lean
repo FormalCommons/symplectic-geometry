@@ -213,7 +213,7 @@ variable {E H : Type*} {M : Type u} [NormedAddCommGroup E] [NormedSpace ℝ E]
 section OneSection
 
 omit [FiniteDimensional ℝ E] [CompactSpace M]
-  [IsContinuousRiemannianBundle E (fun x : M ↦ TangentSpace I x)] in
+  [IsContinuousRiemannianBundle E (fun x : M ↦ TangentSpace I x)] [∀ x, Nonempty (P x)] in
 /-- **Norm at least `η` at the critical points of `log ‖s‖²`.** Let `s` be a section of
 `PowerBundle P k`, differentiable and nonzero at a critical point `x` of
 `y ↦ log (‖s y‖ ^ 2)`. If `η` is at most the transversality quantity of `s` at `x`, while
@@ -381,7 +381,7 @@ theorem RescaledUnitaryCharts.isComplexNegativeAt_log_norm_sq [I.Boundaryless]
   linarith
 
 omit
-  [IsContinuousRiemannianBundle E (fun x : M ↦ TangentSpace I x)] in
+  [IsContinuousRiemannianBundle E (fun x : M ↦ TangentSpace I x)] [∀ x, Nonempty (P x)] in
 /-- **Lefschetz connectivity for one section with small `∂̄`: a relative CW model of `M` over the
 zero set.** On a compact Hausdorff boundaryless manifold, let `D` be rescaled unitary charts of
 radius `ρ₀ > 0`, `k₀ ≤ k` with `k ≠ 0`, and `s` a smooth section of `PowerBundle P k`. Let
@@ -420,7 +420,7 @@ theorem RescaledUnitaryCharts.exists_relCWComplex_homotopyEquiv_zeroSet [I.Bound
     (hjet x hle).1 (hjet x hle).2 herr hle hcrit
 
 omit
-  [IsContinuousRiemannianBundle E (fun x : M ↦ TangentSpace I x)] in
+  [IsContinuousRiemannianBundle E (fun x : M ↦ TangentSpace I x)] [∀ x, Nonempty (P x)] in
 /-- **Lefschetz connectivity for one section with small `∂̄`: the inclusion of the zero set is
 `(n - 1)`-connected.** Under the hypotheses of
 `SymplecticGeometry.RescaledUnitaryCharts.exists_relCWComplex_homotopyEquiv_zeroSet`, if the zero
