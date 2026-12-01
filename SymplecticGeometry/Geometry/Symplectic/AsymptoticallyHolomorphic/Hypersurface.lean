@@ -460,7 +460,7 @@ theorem exists_symplecticHypersurface {n : ℕ} (hn : finrank ℝ E = 2 * (n + 2
           (n := 2 * n + 1) (by omega)).mapFundamentalClass
           (by omega) ⟨i, hi.isSmoothEmbedding.contMDiff.continuous⟩ := by
   refine exists_prequantumLineBundle_elim σ hσ.isClosed.mem_closedForms a ha
-    fun F _ _ _ _ _ V _ _ _ _ _ _ _ _ _ _ _ g hI hcurv ↦ ?_
+    fun F ↦ fun V ↦ fun g hI hcurv ↦ ?_
   filter_upwards [eventually_exists_symplecticSubmanifoldEmbedding_of_isConnectionCurvature hn hE'
     hσ.isNondegenerate g hI hcurv] with k hk
   rwa [zsmul_neg, neg_neg]

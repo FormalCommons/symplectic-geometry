@@ -112,7 +112,11 @@ Euler class of every smooth complex line bundle `V` with a smooth metric `g`, in
 multiplication by `i`, such that `-2π σ` is the curvature of a unitary connection on `(V, g)`.
 
 The prequantum line bundle of `SymplecticGeometry.exists_prequantumLineBundle` is such a bundle,
-with Euler class `-a`. -/
+with Euler class `-a`.
+
+Apply it as `refine exists_prequantumLineBundle_elim σ hσ a ha fun F ↦ fun V ↦ fun g hI h ↦ ?_`:
+with the nested lambdas Lean introduces the instance binders of the hypothesis itself, so a
+proof does not depend on how many there are. -/
 @[elab_as_elim]
 theorem exists_prequantumLineBundle_elim (σ : SmoothForm I M ℝ 2) (hσ : σ ∈ closedForms I M 2)
     (a : (TopCat.of M).singularCohomology (ModuleCat.of ℤ (ULift.{0} ℤ)) ℤ

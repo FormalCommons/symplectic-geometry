@@ -289,7 +289,7 @@ theorem eventually_exists_isLefschetzPencil_of_integral (hE : finrank ℝ E = 4)
       IsPathConnected (fiberClosure B p
         (Projectivization.mk ℂ ![1, 0] fun h ↦ one_ne_zero (congrFun h 0))) := by
   refine exists_prequantumLineBundle_elim σ hσ.isClosed.mem_closedForms a ha
-    fun F _ _ _ _ _ V _ _ _ _ _ _ _ _ _ _ _ g hI hcurv ↦ ?_
+    fun F ↦ fun V ↦ fun g hI hcurv ↦ ?_
   filter_upwards [eventually_exists_isLefschetzPencil_of_isConnectionCurvature hE hE'
     hσ.isNondegenerate g hI hcurv] with k hk
   simpa only [map_neg, LinearMap.neg_apply, neg_neg, zsmul_neg] using hk
