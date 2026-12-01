@@ -44,14 +44,13 @@ The file then gathers what a single asymptotically holomorphic, uniformly transv
 least four (`SymplecticGeometry.IsUniformlyTransverse.eventually_zeroSet`). For `k` large, `s k`
 is smooth (`RescaledUnitaryCharts.IsAsymptoticallyHolomorphic.eventually_contMDiff`) and its
 derivative is dominated by its complex-linear part at the zeros
-(`IsUniformlyTransverse.eventually_norm_complexAntilinearPart_lt_norm_complexLinearPart`), so the
-zero set criterion `dualClass_zeroSet_eq_complexEulerClass_of_norm_dbar_lt` makes `Z_k` a
-symplectic submanifold Poincaré dual to the Euler class of `PowerBundle P k`. The set `Z_k` is
-nonempty by `zeroSet_nonempty`, its inclusion is `(dim M / 2 - 1)`-connected
+(`IsUniformlyTransverse.eventually_norm_complexAntilinearPart_lt_norm_complexLinearPart`), for
+the metric of the compatible pair (`TauCeti.SmoothTwoForm.Compatible.eq_riemannianBundle`). These
+are the hypotheses of `exists_symplecticSubmanifoldEmbedding_zeroSet_of_norm_dbar_lt`, which makes
+`Z_k` a symplectic submanifold Poincaré dual to the Euler class of `PowerBundle P k`. The set
+`Z_k` is nonempty by `zeroSet_nonempty`, its inclusion is `(dim M / 2 - 1)`-connected
 (`IsUniformlyTransverse.isNConnected_zeroSet_inclusion`), and hence `Z_k` is path connected
-(`ContinuousMap.IsNConnected.pathConnectedSpace_iff`). The metric of the hypotheses is that of
-the compatible pair (`TauCeti.SmoothTwoForm.Compatible.eq_riemannianBundle`), which the
-criterion uses.
+(`ContinuousMap.IsNConnected.pathConnectedSpace_iff`).
 
 The same argument applies to sections close to `s k` rather than to `s k` itself
 (`SymplecticGeometry.IsUniformlyTransverse.exists_isPathConnected_zeroSet_of_jetNorm_sub_le`).
@@ -81,10 +80,9 @@ it to integration in higher dimensions.
 
 * `SymplecticGeometry.zeroSet_nonempty`: every smooth section of `PowerBundle P k`, `k ≠ 0`,
   vanishes somewhere.
-* `SymplecticGeometry.IsUniformlyTransverse.eventually_zeroSet`: for `k` large, the zero set of
-  `s k` is a nonempty, path connected symplectic submanifold with `(dim M / 2 - 1)`-connected
-  inclusion, whose fundamental class is the cap product of the Euler class of `PowerBundle P k`
-  with `[M]`.
+* `SymplecticGeometry.IsUniformlyTransverse.eventually_zeroSet`: for `k` large, `s k` is smooth
+  with derivative dominated by its complex-linear part at its zeros, and its zero set is
+  nonempty and path connected, with `(dim M / 2 - 1)`-connected inclusion.
 * `SymplecticGeometry.IsUniformlyTransverse.exists_isPathConnected_zeroSet_of_jetNorm_sub_le`:
   for `k` large, every section with smooth readings that is close enough to `s k` in the jet
   norms has a nonempty, path connected zero set.
@@ -117,9 +115,8 @@ variable {E H M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimen
   [ChartedSpace H M] [IsManifold I ∞ M]
   {P : M → Type*} [TopologicalSpace (TotalSpace Circle P)] [∀ x, TopologicalSpace (P x)]
   [FiberBundle Circle P] [∀ x, MulAction Circleᵐᵒᵖ (P x)] [PrincipalBundle Circle P]
-  [ContMDiffFiberBundle ∞ Circle P I (𝓡 1)] [∀ x, Nonempty (P x)]
+  [ContMDiffFiberBundle ∞ Circle P I (𝓡 1)]
 
-omit [∀ x, Nonempty (P x)] in
 /-- **Sections of the powers of a prequantum bundle have zeros.** Let `M` be a nonempty compact
 Hausdorff boundaryless manifold modelled on a space of dimension `2 * n` with `n ≠ 0`, `σ` a
 fiberwise nondegenerate two-form on `M`, and `α` a connection form on a principal `Circle`-bundle
@@ -192,20 +189,15 @@ end SmallChange
 
 section Assembly
 
-open CategoryTheory MonoidalCategory
-
-attribute [local instance] MonoidalPreadditive.monoidalLinearInt
-
 variable {E M : Type} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
   {I : ModelWithCorners ℝ E E} [I.Boundaryless] [TopologicalSpace M] [ChartedSpace E M]
   [IsManifold I ∞ M] [CompactSpace M] [T2Space M] [ConnectedSpace M] {ι : Type*} [Fintype ι]
   {P : M → Type} [TopologicalSpace (TotalSpace Circle P)] [∀ x, TopologicalSpace (P x)]
   [FiberBundle Circle P] [∀ x, MulAction Circleᵐᵒᵖ (P x)] [PrincipalBundle Circle P]
-  [ContMDiffFiberBundle ∞ Circle P I (𝓡 1)] [∀ x, Nonempty (P x)]
+  [ContMDiffFiberBundle ∞ Circle P I (𝓡 1)]
   [g : RiemannianBundle (fun x : M ↦ TangentSpace I x)]
   {σ : SmoothTwoForm I M} {J : SmoothAlmostComplexStructure I M}
   {α : SmoothForm (I.prod (𝓡 1)) (ManifoldTotalSpace Circle P) ℝ 1} {k₀ : ℕ} {ρ₀ : ℝ}
-  {E' : Type} [NormedAddCommGroup E'] [NormedSpace ℝ E'] [FiniteDimensional ℝ E']
 
 /-- **Zero sets of uniformly transverse sequences.** Let `M` be a closed connected manifold of
 dimension `2 (j + 2)` with a two-form `σ` compatible with `J`, carrying the metric
@@ -214,23 +206,20 @@ curvature `-2π σ`, and let `D` be rescaled unitary charts of radius `ρ₀ > 0
 asymptotically holomorphic sequence for `D` that is uniformly transverse with constant `η > 0`.
 Then for all large `k` the section `s k` of `PowerBundle P k` is smooth, the complex-antilinear
 part of `∇ s_k` is smaller than its complex-linear part at each zero, for the connection
-`powerConnection α k` and the metric `σ(·, J ·)`, and its zero set `Z_k`, with the charts of
-`transverseZeroSetChartedSpace` modelled on `E'` of dimension `2 (j + 1)`:
+`powerConnection α k` and the metric `σ(·, J ·)`, and its zero set `Z_k` is nonempty and path
+connected, with a `(j + 1)`-connected inclusion into `M`, where `j + 1 = dim M / 2 - 1`.
 
-1. is nonempty and path connected;
-2. has a `(j + 1)`-connected inclusion into `M`, where `j + 1 = dim M / 2 - 1`;
-3. is a symplectic submanifold of `(M, σ)`;
-4. represents the Poincaré dual of the Euler class of `PowerBundle P k`: for the fundamental
-   classes of the symplectic orientations of `M` and of `Z_k`, the push-forward of `[Z_k]` is
-   the cap product of `TauCeti.complexEulerClass (PowerModel k) (PowerBundle P k)` with `[M]`. -/
+The smoothness and the domination are the hypotheses of
+`exists_symplecticSubmanifoldEmbedding_zeroSet_of_norm_dbar_lt`, which, for a model `E'` of
+dimension `2 (j + 1)`, makes `Z_k` the image of a closed symplectic submanifold Poincaré
+dual to the Euler class of `PowerBundle P k`. -/
 theorem IsUniformlyTransverse.eventually_zeroSet
     (hg : ∀ (y : M) (v w : TangentSpace I y), inner ℝ v w = σ.eval₂ y v (J y w))
     (hc : σ.Compatible J) (hα : IsCircleConnectionForm α)
     (hασ : hα.curvature = -(2 * Real.pi) • σ)
     (D : RescaledUnitaryCharts P σ J α ι k₀ ρ₀) (hρ₀ : 0 < ρ₀) {η : ℝ} (hη : 0 < η)
     {s : ∀ k : ℕ, Π y, PowerBundle P k y} (hs : D.IsAsymptoticallyHolomorphic s)
-    (ht : IsUniformlyTransverse J α η s) {j : ℕ} (hn : finrank ℝ E = 2 * (j + 2))
-    (hE' : finrank ℝ E' = 2 * (j + 1)) :
+    (ht : IsUniformlyTransverse J α η s) {j : ℕ} (hn : finrank ℝ E = 2 * (j + 2)) :
     ∀ᶠ k : ℕ in Filter.atTop,
       ∃ (hsm : ContMDiff I (I.prod 𝓘(ℝ, PowerModel k)) ∞
           (fun y ↦ TotalSpace.mk' (PowerModel k) y (s k y)))
@@ -243,51 +232,13 @@ theorem IsUniformlyTransverse.eventually_zeroSet
               (Complex.smulIEquiv (PowerBundle P k x) :
                 PowerBundle P k x →L[ℝ] PowerBundle P k x) (powerConnection α k (s k) x)‖),
         {x | s k x = 0}.Nonempty ∧ PathConnectedSpace {x | s k x = 0} ∧
-        (ContinuousMap.subtypeVal {x : M | s k x = 0}).IsNConnected (j + 1) ∧
-        (letI := transverseZeroSetChartedSpace (E := E') (by simp) hsm
-          (isTransverse_of_norm_dbar_lt (g := hc.riemannianBundle)
-            (PowerBundle.finrank_eq_one P k) (powerConnection α k)
-            (fun x _ ↦ (hsm x).mdifferentiableAt (by simp)) hdom)
-          (by rw [PowerModel.finrank_real_eq_two, hn, hE']; ring)
-        hc.tames.isNondegenerate.IsSymplecticSubmanifoldEmbedding 𝓘(ℝ, E')
-          (SmoothEmbedding.ofTransverseSection (E := E') (by simp) hsm
-            (isTransverse_of_norm_dbar_lt (g := hc.riemannianBundle)
-              (PowerBundle.finrank_eq_one P k) (powerConnection α k)
-              (fun x _ ↦ (hsm x).mdifferentiableAt (by simp)) hdom)
-            (by rw [PowerModel.finrank_real_eq_two, hn, hE']; ring))) ∧
-        (letI := transverseZeroSetChartedSpace (E := E') (by simp) hsm
-          (isTransverse_of_norm_dbar_lt (g := hc.riemannianBundle)
-            (PowerBundle.finrank_eq_one P k) (powerConnection α k)
-            (fun x _ ↦ (hsm x).mdifferentiableAt (by simp)) hdom)
-          (by rw [PowerModel.finrank_real_eq_two, hn, hE']; ring)
-        haveI := isManifold_transverseZeroSet (E := E') (by simp) hsm
-          (isTransverse_of_norm_dbar_lt (g := hc.riemannianBundle)
-            (PowerBundle.finrank_eq_one P k) (powerConnection α k)
-            (fun x _ ↦ (hsm x).mdifferentiableAt (by simp)) hdom)
-          (by rw [PowerModel.finrank_real_eq_two, hn, hE']; ring)
-        haveI : CompactSpace ↥{x : M | s k x = 0} :=
-          VectorBundle.compactSpace_setOfPred_eq_zero ℝ (b := _root_.id) hsm.continuous
-        ((TopCat.of M).singularCap ℤ (ρ_ _).inv (ρ_ _).hom 2 (2 * j + 1 + 1) (2 * j + 3 + 1)
-            (by omega) (complexEulerClass (PowerModel k) (PowerBundle P k) (r := 0)
-              (PowerModel.finrank_eq_one k))).hom
-          (((hc.tames.isNondegenerate.volumeOrientation (n := j + 2) (by rw [hn])
-              ).toHomologicalOrientation (n := 2 * j + 3) (by rw [hn]; ring)).fundamentalClass
-            (by rw [hn]; ring)) =
-          (((isSymplecticSubmanifoldEmbedding_zeroSet_of_norm_dbar_lt hc
-              (PowerBundle.finrank_eq_one P k) (powerConnection α k) hsm hdom
-              (by rw [PowerModel.finrank_real_eq_two, hn, hE']; ring)
-              ).isNondegenerate_mpullback.volumeOrientation hE').toHomologicalOrientation
-              (n := 2 * j + 1) (by omega)).mapFundamentalClass
-            (by omega) ⟨Subtype.val, continuous_subtypeVal⟩) := by
+        (ContinuousMap.subtypeVal {x : M | s k x = 0}).IsNConnected (j + 1) := by
   classical
   have := ChartedSpace.secondCountable_of_sigmaCompact E M
   obtain rfl := hc.eq_riemannianBundle hg
   let := hc.riemannianBundle
   have : IsContinuousRiemannianBundle E (fun x : M ↦ TangentSpace I x) :=
     IsContMDiffRiemannianBundle.toIsContinuousRiemannianBundle (IB := I) (n := ∞)
-  have hE (k : ℤ) : finrank ℝ E' + finrank ℝ (PowerModel k) = finrank ℝ E := by
-    rw [PowerModel.finrank_real_eq_two, hn, hE']
-    ring
   filter_upwards [RescaledUnitaryCharts.IsAsymptoticallyHolomorphic.eventually_contMDiff D hρ₀ hs,
     ht.eventually_norm_complexAntilinearPart_lt_norm_complexLinearPart D hc hα hρ₀ hη hs,
     ht.isNConnected_zeroSet_inclusion D hc hα hρ₀ hη hs, Filter.eventually_ne_atTop 0]
@@ -298,13 +249,7 @@ theorem IsUniformlyTransverse.eventually_zeroSet
   rw [hn, show 2 * (j + 2) / 2 - 1 = j + 1 by omega] at hconn
   have := ChartedSpace.locallyPathConnectedSpace E M
   have : PathConnectedSpace M := pathConnectedSpace_iff_connectedSpace.2 ‹_›
-  exact ⟨hsm, hdom, hne, (hconn.pathConnectedSpace_iff (by omega)).2 this, hconn,
-    isSymplecticSubmanifoldEmbedding_zeroSet_of_norm_dbar_lt hc
-      (PowerBundle.finrank_eq_one P k) (powerConnection α k) hsm hdom
-      (hE k),
-    singularCap_complexEulerClass_fundamentalClass_of_norm_dbar_lt hc
-      (PowerModel.finrank_eq_one k) (powerConnection α k) hsm hdom
-      (hE k) hE'⟩
+  exact ⟨hsm, hdom, hne, (hconn.pathConnectedSpace_iff (by omega)).2 this, hconn⟩
 
 end Assembly
 
@@ -333,7 +278,7 @@ complex structure and rescaled unitary charts. -/
 theorem eventually_exists_symplecticSubmanifoldEmbedding
     {P : M → Type} [TopologicalSpace (TotalSpace Circle P)] [∀ x, TopologicalSpace (P x)]
     [FiberBundle Circle P] [∀ x, MulAction Circleᵐᵒᵖ (P x)] [PrincipalBundle Circle P]
-    [ContMDiffFiberBundle ∞ Circle P I (𝓡 1)] [∀ x, Nonempty (P x)]
+    [ContMDiffFiberBundle ∞ Circle P I (𝓡 1)]
     {n : ℕ} (hn : finrank ℝ E = 2 * (n + 2)) (hE' : finrank ℝ E' = 2 * (n + 1))
     {σ : SmoothTwoForm I M} (hσ : σ.IsNondegenerate)
     {α : SmoothForm (I.prod (𝓡 1)) (ManifoldTotalSpace Circle P) ℝ 1}
@@ -358,7 +303,7 @@ theorem eventually_exists_symplecticSubmanifoldEmbedding
     exists_rescaledUnitaryCharts (ι := Fin (n + 2)) (by simpa using hn) hc hα hασ
   obtain ⟨s, hs, η, hη, ht⟩ := D.exists_isUniformlyTransverse hc.inner_eq_eval₂ hc hα hρ₀
   filter_upwards [IsUniformlyTransverse.eventually_zeroSet hc.inner_eq_eval₂ hc hα hασ D
-    hρ₀ hη hs ht hn hE'] with k ⟨hsm, hdom, _, hpc, hconn, _, _⟩
+    hρ₀ hη hs ht hn] with k ⟨hsm, hdom, _, _, hconn⟩
   have hE : finrank ℝ E' + finrank ℝ (PowerModel k) = finrank ℝ E := by
     rw [PowerModel.finrank_real_eq_two, hn, hE']
     ring

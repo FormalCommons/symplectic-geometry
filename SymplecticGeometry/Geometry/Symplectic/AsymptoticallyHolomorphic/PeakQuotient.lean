@@ -562,7 +562,7 @@ differentiable at `z`, the connection read in the chart has operator norm at mos
 `max ‖s y‖ ((2π k)^(-1/2) ‖∂ s(y)‖)` with `∂ s(y)` the `(1,0)`-part `J.oneZeroPart` of `D_k s`
 at `y`, is at least `ε / 4`. -/
 theorem eventually_div_four_le_transversalityQuantity_of_mul_gaussian
-    [RiemannianBundle (fun x : M ↦ TangentSpace I x)] [∀ y, Nonempty (P y)]
+    [RiemannianBundle (fun x : M ↦ TangentSpace I x)]
     (hg : ∀ (y : M) (v w : TangentSpace I y), inner ℝ v w = σ.eval₂ y v (J y w))
     (hα : IsCircleConnectionForm α) (hρ₀ : 0 < ρ₀) (ε B : ℝ) :
     ∀ᶠ k : ℕ in Filter.atTop, ∀ (x : M) (s : Π y, PowerBundle P k y) (q : StdSpace ι → ℂ)

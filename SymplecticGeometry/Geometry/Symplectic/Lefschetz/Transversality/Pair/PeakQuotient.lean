@@ -110,6 +110,7 @@ variable {E H M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [Topological
   {α : SmoothForm (I.prod (𝓡 1)) (ManifoldTotalSpace Circle P) ℝ 1} {k₀ : ℕ} {ρ₀ : ℝ}
   (D : RescaledUnitaryCharts P σ J α ι k₀ ρ₀)
 
+omit [∀ y, Nonempty (P y)] in
 /-- **A lower bound on the quotient of a pair by the Gaussian gives its transversality
 quantity.** Let the metric of `M` be `g(u, w) = σ(u, J w)`, and `ρ₀ > 0`. For every `ε` and `B`,
 for all large `k`, every centre `x`, every pair `s` of sections of `PowerBundle P k`, every

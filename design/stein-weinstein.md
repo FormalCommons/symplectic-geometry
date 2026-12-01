@@ -2439,12 +2439,15 @@ containing `ι '' closedBall 0 1`:
     `IsShapeLevelMarginAt.div_four_mul_norm_sq_le_re_leviForm_add`: if
     moreover `0 < ε` and `0 < t`, then with `μ = ε * Hₜ / 4` and the
     `K` of the first lemma for `m = ε * Hₜ`, `0 < μ`, the hypothesis of
-    14d8a holds at `p`, and
-    `K ≤ 2 * (ε + Λ + Λ ^ 2 / ε) / (t * Hₜ)`, where
+    14d8a holds at `p`,
+    `K ≤ 2 * (ε + Λ + Λ ^ 2 / ε) / (t * Hₜ)` and
+    `K ≤ 8 * (ε + Λ + Λ ^ 2 / ε) / (Hₜ * (√s * |c| + √t) ^ 2)`, where
     `Λ = 4 * (1 + |c|) + 8 * (s * |Hₛₛ| + 2 * √(s * t) * |Hₛₜ| +
     t * |Hₜₜ|) / Hₜ` bounds `‖D²Ψ‖ / Hₜ` by the previous bounds, and
-    `‖DΨ‖ ≥ 2 √t Hₜ`. The statement keeps `‖DΨ‖ ≤ 3 * Hₜ * (√s * |c| +
-    √t)` and `‖D²Ψ‖ ≤ Λ * Hₜ` as conjuncts, so that 14d8a can be
+    `‖DΨ‖ ≥ 2 √t Hₜ` and `‖DΨ‖ ^ 2 ≥ Hₜ ^ 2 * (√s * |c| + √t) ^ 2` (by
+    `two_mul_max_le_norm_fderiv_comp_shape`) give the two bounds. The
+    statement keeps `‖DΨ‖ ≤ 3 * Hₜ * (√s * |c| + √t)` and
+    `‖D²Ψ‖ ≤ Λ * Hₜ` as conjuncts, so that 14d8a can be
     applied with them. `Λ` is dimensionless, as is `ε`. The ratio of
     the third lemma of 14d8a is then, for `g` with
     `K * g₁ ≤ g₂ = K' * g₁` at `Ψ p`, at least
@@ -2455,7 +2458,10 @@ containing `ι '' closedBall 0 1`:
   - *How the density of the leaves follows their curvature.* `g` is a
     function of `Ψ`, so on a level `Ψ = c₁` one ratio `K'` must serve
     all points: `K'` at least the supremum of `K` on the level, which
-    is at most that of `2 * (ε + Λ + Λ ^ 2 / ε) / (t * Hₜ)`. In the
+    is at most that of `2 * (ε + Λ + Λ ^ 2 / ε) / (t * Hₜ)`, and that
+    of `8 * (ε + Λ + Λ ^ 2 / ε) / (Hₜ * (√s * |c| + √t) ^ 2)`, the two
+    bounds of
+    `IsShapeLevelMarginAt.div_four_mul_norm_sq_le_re_leviForm_add`. In the
     ratio above `K'` meets `Hₜ * (√s * |c| + √t) ^ 2` at each point of
     the level. So for the route of #12103 it suffices, besides `ε` from
     below and `Λ` from above by powers of `γ`, that on each level the
@@ -2893,7 +2899,11 @@ containing `ι '' closedBall 0 1`:
     lemma is used. The density condition in the form above, and a bound
     on `|ρ'|` over `R`, or on `1 / χ'` over `r`, by a power of `1 / γ`
     wherever the tangency lemma is used, which gives the second product
-    of the condition. For the
+    of the condition. Since one `g` serves a whole level, the second
+    product must also be bounded at every point of the level in `H γ`,
+    where the tangency lemma is used or not, by a power of `1 / γ`
+    times its least value at the points where it is (item 1 of *What
+    the margin needs on these leaves (#12586)*). For the
     assembly (#12117): a family smooth in `(u, R)` with label
     derivative of one strict sign, as `exists_contDiff_shapeLevel`
     asks, so that `Ψ` and then `g ∘ Ψ` are smooth on all of `V`. A
@@ -4473,7 +4483,11 @@ containing `ι '' closedBall 0 1`:
     with an absolute constant, and the margin is `γ ^ 2 / 13`. The
     clauses hold only up to `r = γ`, the part of the leaves in `H γ`,
     where the tangency lemma is used; past it the leaves are standard
-    and the assembly uses `Ψst`.
+    and the assembly uses `Ψst`. In the chain of *The region of the
+    families, and a chain (#12566)* the families give the leaves only
+    below the height `√t₁`, so there the clauses are used up to
+    `r = √t₁`; above it the leaves are levels of `G t - s`, where
+    `K = 0`.
   - *What the assembly takes from one family.* Smoothness in `(u, R)` on
     `Icc 0 u₂ ×ˢ Ioi 0` with `∂ρ/∂u < 0`, so that `H` is smooth, in
     particular `C²`, at the points of the leaves of `Ioo 0 u₂`; the
@@ -4647,19 +4661,24 @@ containing `ι '' closedBall 0 1`:
     `R` it is `(1 + |ρ'|) ^ 2 / (2 * h)`. Take the dimension `m` of the
     `w` factor nonzero, or `2 ≤ k`, so that complex tangencies exist.
     1. *Only `P` is compared.* Where the tangency lemma is used, its
-       `K` is `8 * (m + D + D ^ 2 / m) / ‖ℓ‖ ^ 2` with `m = ε * Hₜ`, and
+       `K` is `8 * (m₀ + D + D ^ 2 / m₀) / ‖DΨ‖ ^ 2` with `m₀ = ε * Hₜ`
+       its margin on the tangencies, and
        `two_mul_max_le_norm_fderiv_comp_shape` gives
-       `‖ℓ‖ ^ 2 ≥ Hₜ * P`, since `√s * |c| + √t` is at most twice the
+       `‖DΨ‖ ^ 2 ≥ Hₜ * P`, since `√s * |c| + √t` is at most twice the
        larger of its terms. So `K ≤ 8 * (ε + Λ + Λ ^ 2 / ε) / P`. The
        bound by `t * Hₜ` of
        `IsShapeLevelMarginAt.div_four_mul_norm_sq_le_re_leviForm_add`
-       drops the term `√s * |Hₛ|` of `‖ℓ‖`; no statement changes, as
-       that lemma gives `K` explicitly. With `‖DΨ‖ ^ 2 ≤ 9 * Hₜ * P`
+       drops the term `√s * |Hₛ|` of `‖DΨ‖`, so that lemma also states
+       this bound by `P`. With `‖DΨ‖ ^ 2 ≤ 9 * Hₜ * P`
        (`norm_fderiv_comp_shape_le`) and `K'` the largest `K` on the
        level, the ratio of the third lemma of 14d8a at a point `p` of
        the level is at least `(ε / 4) / (Λ + 72 * (ε + Λ + Λ ^ 2 / ε) *
        P p / P₀ + 3 * (√s * |c| + √t))`, with `P₀` the least `P` on the
-       level at the points where the tangency lemma is used. Here `p`
+       level at the points where the tangency lemma is used. The
+       numerator `ε / 4` is for `μ = ε * Hₜ / 4`, the value of the
+       tangency lemma. Where `Ψ` is strictly plurisubharmonic by itself,
+       `μ = ε' * Hₜ` with the `ε'` of the criterion of the next point,
+       and the numerator is `ε'`. Here `p`
        is any point of the level in `H γ`, also one where `Ψ` is
        strictly plurisubharmonic by itself and `K = 0`: `K'` enters
        through `K' * ‖DΨ‖ ^ 2` at every point, and one `g` serves the
@@ -4672,7 +4691,11 @@ containing `ι '' closedBall 0 1`:
        `‖D²(g ∘ Ψ) p‖ ≥ g₂ * ‖DΨ p‖ ^ 2 - g₁ * ‖D²Ψ p‖` and
        `‖DΨ p‖ ^ 2 ≥ Hₜ * P p`. So every `g` with `K * g₁ ≤ g₂` at the
        points of `P₀`, as the second lemma of 14d8a asks, is bound by
-       the same comparison.
+       the same comparison. When `k = 1` and `m = 0` there are no
+       complex tangencies and the lower bound of item 4 is not
+       available; the criterion of the next point holds there as it
+       does in the other dimensions, and the route uses it in the same
+       places, so this case needs nothing of its own.
     2. *Where the tangency lemma is used.* Above the height `√t₁` the
        leaves are levels of `G t - s`, and above `γ_e` levels of `Ψst`.
        There `Ψ` is strictly plurisubharmonic by itself
@@ -4687,23 +4710,33 @@ containing `ι '' closedBall 0 1`:
        `P = 2 * (R_e / 2 + γ) ^ 2 ≥ 9 / 50`.
     3. *`P` is small at the points of slope one.* Each leaf has
        `ρ' > 1` at every radius in `Icc r* γ` (the previous point), and
-       `ρ' = 0` where it meets the axis. Let `X u` be its `R` at
+       `ρ' = 0` where it meets the axis. Take only the leaves of `M`
+       among them: those of `S` have exits spread over less than
+       `2 * γ`, so the exits of the leaves of `M` in `Icc (3 / 5) 1`
+       spread over more than `2 / 5 - 2 * γ`, and their crossings at
+       `r*` over at least `2 / 5 - 4 * γ`. Let `X u` be its `R` at
        `r = r*`, and `Y u` the largest value of `R - ρ u R` over
        `R ∈ Icc 0 (X u)`. The `R`-derivative of `R - ρ u R` is positive
-       at `0` and negative at `X u`. So `Y u` is attained at points with
-       `ρ' = 1`. These points have `r ≤ r*`, and they are not on a
+       at `0` and negative at `X u`. So `Y u` is attained at interior
+       points, where that derivative vanishes
+       (`IsLocalMax.hasDerivAt_eq_zero`), that is `ρ' = 1`. These
+       points have `r ≤ r*`, and they are not on a
        standard piece, where `ρ' = R / (64 * r)` is far above `1`. There
-       `P = 2 / h`. By Danskin's theorem (a maximum over a family whose
-       maximizers are interior), the derivative of `Y` in `u` is
-       `h * r` at a maximizer, at most `2 * r* / P`. As
-       `X u - r* ≤ Y u ≤ X u`, the spread of `X`, at least
-       `2 / 5 - 2 * γ` over labels of length below `2 / 3`, gives
-       `P ≤ 7 * r*` at some point `Z` of slope one, for `γ ≤ 1 / 10`.
+       `P = 2 / h`. As `Y` is a supremum, `Y u₂ - Y u₁` is at most
+       `ρ u₁ R₂ - ρ u₂ R₂` for a maximizer `R₂` of `u₂`, so the upper
+       derivative of `Y` in `u` is at most `h * r` at a maximizer,
+       which is at most `2 * r* / P`; no general theorem on the
+       derivative of a supremum is needed. As
+       `X u - r* ≤ Y u ≤ X u`, the spread of `X` over these labels, of
+       length below `2 / 3`, gives `P ≤ 7 * r*` at some point `Z` of
+       slope one, for `γ ≤ 1 / 30` (which `γ₁ = 1 / 100` meets). `Z`
+       has `r ≤ r*`, so it lies below `√t₁`, on a leaf of `M`, as long
+       as `r* < √t₁`, which whoever fixes `t₁` keeps.
        On the level of that leaf, `P ≥ 9 / 50` at `r = γ` (item 2). The
        ratio is of order `exp (1 / (25 * γ ^ 2)) / γ`.
     4. *So the route fails there.* A vector of `w`, or of `y`, along
        which `s` and `t` have no first derivative, gives `D ≥ 2 * Hₜ`.
-       With `m + D ^ 2 / m ≥ 2 * D` and `‖ℓ‖ ^ 2 ≤ 9 * Hₜ * P`, the
+       With `m₀ + D ^ 2 / m₀ ≥ 2 * D` and `‖DΨ‖ ^ 2 ≤ 9 * Hₜ * P`, the
        tangency lemma's `K` at `Z` is at least `16 / (3 * P) ≥
        16 / (21 * r*)`. At the point `p` of the exit,
        `‖DΨ p‖ ^ 2 ≥ 2 * P p ≥ 9 / 25`, and the Levi form and second
@@ -4715,14 +4748,13 @@ containing `ι '' closedBall 0 1`:
        `γ`. So the density condition is not needed in the form of
        `t * Hₜ`, but the comparison of `P` that is needed fails between
        those points and `r = γ`. This is a gap of the route, not an
-       error of the plan. At each single point, a margin `c * γ ^ N`
-       only asks that the cross terms of the Levi form, between the
+       error of the plan. At each single point, a margin of order
+       `γ ^ N` only asks that the cross terms of the Levi form, between the
        complex tangencies and the normal, be at most `γ ^ (-N / 2)`
        times its part on the tangencies. Nothing above contradicts
-       that, so `ERRATA.md` gets no entry. The change of route is
-       proposed in an issue of its own, which blocks #12587 and #12588: a
-       margin of `Ψ` by itself at the points of the leaves of `M` where
-       `P` is far below its value at the exit.
+       that, so `ERRATA.md` gets no entry. The change of route is the
+       next point (#12592): a margin of `Ψ` by itself at the points of
+       the leaves of `M` where `P` is far below its value at the exit.
     5. *The bound each family gives.* It replaces the interval of
        `t * Hₜ` that #12551 states up to `r = γ`. On each leaf: an
        interval of `P`, with ends within a power of `γ`, at the points
@@ -4739,21 +4771,157 @@ containing `ι '' closedBall 0 1`:
        answer does not change what `N` and `S` must give: they keep the
        form of #12551. It changes `M`, whose exits spread over a range
        of length of order one.
+  - *A margin of `Ψ` by itself where `P` is small (#12592).* The change
+    of route of item 4 of the previous point: at the points of the
+    leaves of `M` where `P` is far below its value at the exit, `Ψ`
+    gets a margin of its own and the tangency lemma is not used, so
+    those points put no bound on `K'`.
+    1. *The criterion.* At `q = shape p` with `0 < s`, `0 < t` and
+       `0 < Hₜ`, with `c` and `κ` as in #12115, write
+       `ζ = c * √(s / t)`, `ξ₀ = s * κ`,
+       `ξ₁ = √(s * t) * (Hₛₜ + c * Hₜₜ) / Hₜ`, `ξ₂ = t * Hₜₜ / Hₜ`; they
+       do not change under the dilations `(s, t) ↦ (λ * s, λ * t)`. In a
+       new file `Surround/Shape/LeviMargin.lean`, importing
+       `Surround/Shape/Basic.lean`:
+       `mul_norm_sq_le_re_leviForm_comp_shape`: let `H` be `C²` at
+       `shape p`, with `0 < s`, `0 < t`, `0 < Hₜ`, `0 ≤ ε'`, and
+       `e = min ((1 - c) / 2) 1 - ε'`. If `0 ≤ e`,
+       `0 ≤ e * (1 + ζ ^ 2) + ξ₀`, `0 ≤ e + ξ₂` and
+       `(ξ₁ + e * ζ) ^ 2 + e ^ 2 ≤ (e * (1 + ζ ^ 2) + ξ₀) * (e + ξ₂)`,
+       then `ε' * Hₜ * ‖v‖ ^ 2 ≤ (leviForm (H ∘ shape) p v v).re` for
+       every `v`. It reads all vectors, not only complex tangencies,
+       and asks no separation `f s + g t`. Proof: in
+       `re_leviForm_comp_shape_apply_self`, with `σ`, `τ` as there,
+       put `β = τ - c * σ`, `σ̂ = σ / √s`, `β̂ = β / √t`. The terms of
+       first order are at least `Hₜ * (e + ε') * (‖v.1‖ ^ 2 + ‖v.2‖ ^ 2)`,
+       which is at least `Hₜ * (e + ε') * ‖v‖ ^ 2`, and the terms of second
+       order are `Hₜ` times `ξ₀ * ‖σ̂‖ ^ 2 + 2 * ξ₁ * Re (σ̂ * conj β̂) +
+       ξ₂ * ‖β̂‖ ^ 2`. With `θ = ⟪x, y⟫ / √(s * t) ∈ Icc (-1) 1`, `σ̂`
+       is the inner product of `v` with the unit vector `(x, 0) / √s`,
+       and `β̂ + (ζ + I * θ) * σ̂` (for one of the two signs of `θ`,
+       fixed by the conventions of `τ`) is its inner product with a
+       vector orthogonal to that one, of norm `√(1 - θ ^ 2)`. So
+       Bessel's inequality gives
+       `‖v.1‖ ^ 2 + ‖v.2‖ ^ 2 ≥ ‖β̂ + (ζ + I * θ) * σ̂‖ ^ 2 + (1 - θ ^ 2) * ‖σ̂‖ ^ 2`.
+       Its right side times `e`, added to the terms of second order
+       divided by `Hₜ`, is the Hermitian form of the matrix with diagonal
+       `e * (1 + ζ ^ 2) + ξ₀`, `e + ξ₂` and corner `ξ₁ + e * (ζ + I * θ)`,
+       positive semidefinite by the hypotheses, as `θ ^ 2 ≤ 1`.
+       `s * Hₛₛ / Hₜ = ξ₀ - 2 * ζ * ξ₁ + ζ ^ 2 * ξ₂`,
+       `√(s * t) * Hₛₜ / Hₜ = ξ₁ - ζ * ξ₂` and `t * Hₜₜ / Hₜ = ξ₂`, so the
+       `Λ` of #12115 is `4 * (1 + |c|) + 8 * (|ξ₀ - 2 * ζ * ξ₁ + ζ ^ 2 * ξ₂| +
+       2 * |ξ₁ - ζ * ξ₂| + |ξ₂|)`. With `μ = ε' * Hₜ` and
+       `K = 0`, the ratio of the third lemma of 14d8a at `p` is at least
+       `ε' / (Λ + 9 * K' * P + 3 * (√s * |c| + √t))`, whatever `K'` the
+       other points of the level ask of `g`.
+    2. *Over `R`.* On a leaf `r = ρ R`, `ζ = ρ'`, `c = ρ * ρ' / R`,
+       `ξ₀ = c / 2 - (ρ' ^ 2 + ρ * ρ'') / 2` (from `κ = -T''` of the
+       leaf forms), `t * Hₜ = P / (1 + |ρ'|) ^ 2`,
+       `ξ₂ = t * ∂(log Hₜ)/∂t` at fixed `s`, and
+       `ξ₁ = (ρ / 2) * d(log Hₜ)/dR` along the leaf. So `ζ`, `c` and
+       `ξ₀` depend on the leaf, `ξ₁` on how the spacing of the leaves
+       changes along it, and `ξ₂` on how it changes across them. For
+       `φ` with `0 < φ'`, `φ ∘ H` has the same `ζ`, `c`, `ξ₀`, `ξ₁`, and
+       `ξ₂` grows by `(φ'' / φ') * t * Hₜ`. Where `P` is small this
+       moves `ξ₂` by order one only if `φ'' / φ'` is of order
+       `1 / P`, which is the large `g₂ / g₁` of item 4 again, since one
+       reparametrization serves the whole level. So `ξ₂` has to come
+       from the spacing of the leaves of `M` itself, not from `g`.
+    3. *At a point of slope one*, `ζ = 1` and `ξ₀ = c / 2 - (1 + ρ * ρ'') / 2`,
+       with `0 ≤ ρ''` at the points `Z` of item 3 of the previous point
+       (maxima of `R - ρ u R`). If `ε' ≤ 1 / 40`, `c ≤ 1 / 20` and
+       `ρ * ρ'' ≤ 1 / 2`, then `e ∈ Icc (9 / 20) (1 / 2)` and
+       `e * 2 + ξ₀ ≥ 3 / 20`, so `ξ₂ ≥ 5 + 14 * ξ₁ ^ 2` meets the
+       criterion. Some positive `ξ₂` is needed: the criterion asks
+       `ξ₂ ≥ e * (ε' + ρ * ρ'' / 2) / (e * 2 + ξ₀)` at best (at
+       `ξ₁ = -e`), positive once `0 < ε'`. In words: near its points
+       of slope one, the gap in `t` between neighbouring leaves at
+       fixed `s` must grow towards the axis. The standard levels have
+       `ξ₂ = 0`, and a spacing with `Hₜ` proportional to `1 / t` has
+       `ξ₂ = -1`. The condition `ρ * ρ'' ≤ 1 / 2` is a margin form of
+       the convexity of the leaf at `Z`: by
+       `isConvexShapeAt_of_iteratedDeriv_two_nonpos` over `r`
+       (`χ' = 1`, `χ'' = -ρ''`) the leaf is a convex shape at `Z` as
+       soon as `ρ * ρ'' < 1 - 2 * c`. So it strengthens, with room,
+       what step 3 of the route of `exists_modelSurround` asks of the
+       leaf at `Z`; and as the leaf turns from slope `0` on the axis
+       to slope `1` at `R` of order `1`, the mean of `ρ * ρ''` over
+       that stretch is of order `r*`.
+    4. *Where it is used.* Let `P_e ≥ 9 / 50` be the value of `P` at
+       the exit of a leaf of `M`, and `N₀` a fixed power. At the points
+       of the leaf in `H γ` below `√t₁` with `P < γ ^ N₀ * P_e`, the
+       route uses the criterion, with `ε' ≥ γ ^ N₁` and `ζ`, `|c|`,
+       `|ξ₀|`, `|ξ₁|`, `|ξ₂|` at most a power of `1 / γ`; elsewhere, the
+       tangency lemma as before. These points include every point `Z`
+       of item 3 of the previous point, as `7 * r*` is below every
+       power of `γ`. Then `K' ≤ 8 * (ε + Λ + Λ ^ 2 / ε) / (γ ^ N₀ * P_e)`,
+       a power of `1 / γ`, at the points of the criterion
+       `9 * K' * P ≤ 72 * (ε + Λ + Λ ^ 2 / ε)`, and at the other points
+       the bound of item 5 of the previous point applies. So the ratio
+       of the third lemma of 14d8a is a power of `γ` at every point of
+       the level, and item 4 of the previous point no longer applies.
+    5. *The turns.* At the axis `ζ = 0` and `P = t * Hₜ = 1 / (2 * h)`
+       with `h = -d(log r₀)/du`, `r₀` the radius of the turn. Step 3
+       asks `log (γ / r₀) > (2 * γ ^ 2 + u) / (8 * γ ^ 2)`, whose
+       derivative in `u` is `1 / (8 * γ ^ 2)`; so if `M` spreads the
+       log-radii of its turns at a rate between `1 / (8 * γ ^ 2)` and a
+       fixed multiple of it, `P` at a turn is at least a constant times
+       `γ ^ 2`, and the turns are not among the points of the
+       criterion.
+    6. *A constraint across the leaves.* On a segment `{s = s₀}` where
+       `ξ₂ ≥ ν > 0` for `t ∈ Icc t' t₀`,
+       `Hₜ ≤ Hₜ(t₀) * (t / t₀) ^ ν`, so the labels of the leaves
+       crossing it span at most `t₀ * Hₜ(t₀) / (1 + ν)`, which is
+       `P / (4 * (1 + ν))` if the top is a point `Z`, at most `2 * r*`.
+       The leaves of larger label all cross `{s = s_Z}` below `Z` (each
+       is a graph over `s` and exits further out), and their labels
+       span a range of order one. So `ξ₂ ≥ ν` cannot hold on all of
+       that segment below `Z`: lower down, each point has
+       `P ≥ γ ^ N₀ * P_e`, or meets the criterion with `ξ₂ < ν`, even
+       negative, which it allows only where `ξ₀`, `ζ` and `ξ₁` leave
+       room (down to `ξ₂ = -e * ζ ^ 2 / (1 + ζ ^ 2)` when `ξ₀ = 0` and
+       `ξ₁ = -e * ζ`). Arranging this is part of the design of `M`.
+    7. *What the parts must give.* `N` and `S` (#12587) keep the form
+       of #12551, as item 5 of the previous point says: their leaves
+       need no criterion. `M` (#12588) gives, on each leaf, item 5 of
+       the previous point at the points of the tangency lemma, and the
+       criterion with the bounds of item 4 at the points with
+       `P < γ ^ N₀ * P_e`, together with the spread of the turns of
+       item 5; for its points of slope one, the sufficient form of item
+       3 (`c ≤ 1 / 20`, `ρ * ρ'' ≤ 1 / 2`, `ξ₂ ≥ 5 + 14 * ξ₁ ^ 2`) is
+       one way. Its joins with `N` and `S` should carry no points of
+       the criterion, since neither end has any. No family of this kind has been
+       written down yet, and nothing above rules one out. If #12588
+       finds that none exists, it records the evidence and proposes
+       another route: a function that is not of `Ψ` alone near the
+       points `Z`, or a correction of `exists_modelSurround_margin`
+       recorded in `ERRATA.md`.
+    8. *Building issue.* `mul_norm_sq_le_re_leviForm_comp_shape`
+       (`Surround/Shape/LeviMargin.lean`), about 150 lines, blocked by
+       nothing open. The book's Proposition 4.30 reads the margin of a
+       level off the 2-jet in the coordinates of the shape on its
+       complex tangencies; this lemma does the same on all vectors.
   - *What part 2 designs.* The statements of `N`, `M` and `S` in the
     form of `exists_sqrtBendFamily_margin`, each with its range of labels
     as above; the joins `N`–`M` and `M`–`S`, with `∂ρ/∂u < 0` and the
-    bound of item 5 of the previous point; how their level functions are
-    glued (one application of `exists_contDiff_shapeLevel_overR_overS`
-    per family, or one with a common `σ₀`); and on each family the
-    bound of item 5, an interval of `P` in place of the interval of
-    `t * Hₜ` of `exists_sqrtBendFamily_shapeLevel`. The design of `M`
-    waits for the change of route of #12592. `ℓ`, `δ₀`, `r_b`,
+    bound of item 5 of *What the margin needs on these leaves (#12586)*;
+    how their level functions are glued (one application of
+    `exists_contDiff_shapeLevel_overR_overS` per family, or one with a
+    common `σ₀`); and on each family the bound of item 5 of *What the
+    margin needs on these leaves (#12586)*, an interval of `P` in place
+    of the interval of `t * Hₜ` of `exists_sqrtBendFamily_shapeLevel`; on
+    `M` also the criterion of *A margin of `Ψ` by itself where `P` is
+    small (#12592)* where `P` is small. `ℓ`, `δ₀`, `r_b`,
     `u_c`, `u_m` and `u₃` may stay parameters with explicit conditions;
     part 3 fixes them in terms of `γ`.
   - *Sources.* The book (`CieliebakEliashberg2012`, §4.7, Propositions
     4.33 and 4.34) builds the leaves of the model handle from the shapes
-    of Proposition 4.30 and Lemmas 4.31 and 4.32; the labels, the
-    region, the chain and the bound on `Λ` are this design's.
+    of Proposition 4.30 and Lemmas 4.31 and 4.32, and Proposition 3.38
+    passes from a margin on the complex tangencies of the levels to
+    one of `g ∘ Ψ`. The labels, the region, the chain, the bound on
+    `Λ`, the comparison of `P`, the envelope argument for the points
+    of slope one and the criterion for `Ψ` by itself are this
+    design's.
 
 - **The model handle on the manifold (issues 14d9–14d15).** Issue 14d
   places the model of `Surround/ModelHandle/` along the disc through
@@ -6352,8 +6520,10 @@ metric of `(σ, J)` and `D = powerConnection α k`. Then
 symplectic submanifold of codimension two dual to the Euler class of
 `PowerBundle P k`, by that theorem and
 `dualClass_zeroSet_eq_complexEulerClass_of_norm_dbar_lt`. This is the
-form that issue 28 gets from part 64
-(`IsUniformlyTransverse.eventually_zeroSet`), and the section is what
+form that issue 28 gets from part 64, by
+`exists_symplecticSubmanifoldEmbedding_zeroSet_of_norm_dbar_lt` applied
+to the `hsm` and `hdom` of `IsUniformlyTransverse.eventually_zeroSet`,
+and the section is what
 issue 26 needs for $-\log|s|^2$; an abstract codimension-two
 submanifold dual to `k[σ]` would give neither. In dimension zero no such
 `Z` has the model `E'` with `finrank ℝ E' + 2 = finrank ℝ E`, so the
@@ -7021,7 +7191,9 @@ sections with coefficients of norm at most `1`, as in
 Issue 26 (#3550) takes `s₁`, its two constants and Lemma 15 for it.
 Issue 29 (#3553) takes the homotopy: the zero sets of
 `s₀ + t • (s₁ - s₀)` form a smooth family of symplectic submanifolds
-(`IsUniformlyTransverse.eventually_zeroSet` for each `t`, with the bound
+(`exists_symplecticSubmanifoldEmbedding_zeroSet_of_norm_dbar_lt` applied
+to the `hsm` and `hdom` of `IsUniformlyTransverse.eventually_zeroSet`
+for each `t`, with the bound
 uniform in `t`), so Remark 3 follows by *Hamiltonian flows*; that
 isotopy is built there, not here.
 

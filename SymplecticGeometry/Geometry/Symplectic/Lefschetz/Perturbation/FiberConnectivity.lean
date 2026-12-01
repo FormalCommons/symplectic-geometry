@@ -50,6 +50,7 @@ variable {E H M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimen
 
 namespace RescaledUnitaryCharts
 
+omit [∀ x, Nonempty (P x)] in
 /-- **Path connected fibre closures over `[0 : 1]` and `[1 : 0]`.** Let `M` be closed and
 connected, of real dimension `2 (n + 2)`, with a nondegenerate two-form `σ`, the metric
 `g(v, w) = σ(v, J w)` and a circle connection `α` of curvature `-2π σ`, and let `s₀` be a
