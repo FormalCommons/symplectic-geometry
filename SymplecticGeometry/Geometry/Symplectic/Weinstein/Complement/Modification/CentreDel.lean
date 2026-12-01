@@ -26,7 +26,7 @@ that the change keeps the derivative at the centre of the reading of `∂` bound
 Write the readings of `s` and of `s₁ k` near the centre as `q * G` and `q₁ * G`, for the Gaussian
 `G = exp (-‖·‖ ^ 2 / 4)`. Then `q` is `c⁻¹` times the quadratic model of the pencil quotient
 (`reading_sub_smul_criticalPointCorrection_peakPair_eventuallyEq`) and `q₁` is `c⁻¹` times the
-pencil quotient itself (`reading_mul_exp_eventuallyEq_quotientReading_peakPair`). Their
+pencil quotient itself (`quotientReading_peakPair_eventuallyEq`). Their
 difference vanishes at the centre, and its derivatives of order one and two there are
 `O(k^(-1/2))` (`exists_norm_quotientReading_sub_quotientModel_le_uniform` at `z = 0`). The
 `2`-jet of `q₁` at the centre is bounded by asymptotic holomorphy, so
@@ -130,8 +130,8 @@ theorem exists_sub_mul_norm_le_norm_fderiv_delReading_change
   set q₁ : StdSpace ι → ℂ := fun y ↦ D.reading k a (s₁ k) y * Real.exp (‖y‖ ^ 2 / 4)
   set q : StdSpace ι → ℂ := fun y ↦ D.reading k a s y * Real.exp (‖y‖ ^ 2 / 4)
   have hr1 : r / 2 < ρ₀ * √k := by linarith
-  have hq₁e : q₁ =ᶠ[𝓝 0] _ :=
-    D.reading_mul_exp_eventuallyEq_quotientReading_peakPair hρ₀ hk hk0 a hc (s₁ k)
+  have hq₁e : D.quotientReading k a t =ᶠ[𝓝 0] _ :=
+    D.quotientReading_peakPair_eventuallyEq hρ₀ hk hk0 a c (s₁ k)
   have hqe : q =ᶠ[𝓝 0] fun y ↦ c⁻¹ * D.quotientModel k a t 0 y := by
     filter_upwards [D.reading_sub_smul_criticalPointCorrection_peakPair_eventuallyEq hk hk0 a hr2
       hr1 hc (s₁ k) (z := 0) (by simpa using half_pos hr)] with y h
@@ -146,7 +146,8 @@ theorem exists_sub_mul_norm_le_norm_fderiv_delReading_change
       hqe
   have hdq : q - q₁ =ᶠ[𝓝 0] (-c⁻¹) • Er := by
     filter_upwards [hqe, hq₁e] with y h h'
-    simp only [Pi.sub_apply, Pi.smul_apply, h, h', Er, smul_eq_mul]
+    simp only [Pi.sub_apply, Pi.smul_apply, h, h', Er, q₁, smul_eq_mul]
+    field_simp
     ring
   -- Bounds on the `2`-jets at the centre.
   have hJd : jetNormAt ℝ 2 (q - q₁) 0 ≤ C' * (k : ℝ) ^ (-1 / 2 : ℝ) := by
