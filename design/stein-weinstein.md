@@ -3590,7 +3590,10 @@ containing `ι '' closedBall 0 1`:
     both slopes are at most `1 / 9`, so `2 * ε * (1 + ρᵢ' ^ 2) ≤ 1`,
     `w ≤ ρᵢ`, and the width condition `w * (1 / 9 + 1 / 18) ≤ 2 * y`
     holds. This is the width of *The width, in place of compactness*
-    with `β = 2 * w` and `G = 1 / 9`. By
+    with `β = 2 * w` and `G = 1 / 9`. At `v = 0`, where `σ̂` is not
+    `C²`, `axisLeaf = Q` near the point (`σ̂ - Q ≥ 2 * w` there and both
+    are continuous), and `Filter.EventuallyEq.shapeGraphOverR` gives the
+    margin of `Q`. By
     `IsShapeLevelMarginAt.shapeGraphOverR_rescale` with `ℓ = λ u`, every
     leaf `ρ u` has the margin `1 / 10` at every `R > 0`.
   - *The speed and the density condition.* By `hasDerivAt_mul_apply_div`
@@ -3664,7 +3667,8 @@ containing `ι '' closedBall 0 1`:
     on, `ConvexShape/MarginShape.lean`, `ConvexShape/JoinMargin.lean`,
     `Surround/StruweStretch.lean` and `ShapeFoliation/Density.lean`:
     - `struweOverR` and its API: smooth on `Ioi 0`, `1 < struweOverR v`,
-      `struweShape 1 1 0 (struweOverR v) = v`, its first and second
+      `struweShape 1 1 0 (struweOverR v) = v`, the limit `1` at `0` from
+      the right (so `σ̂` is continuous), its first and second
       derivatives, and the bounds
       `2 * √(log x) ≤ struweShape 1 1 0 x ≤ 2 * x * √(log x)` for
       `1 ≤ x` and `struweOverR v ≤ exp (v ^ 2 / 4)`, about 250 lines,
