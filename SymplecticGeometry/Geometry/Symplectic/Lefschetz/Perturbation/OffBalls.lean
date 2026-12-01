@@ -60,6 +60,7 @@ variable {E H M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimen
 
 namespace IsUniformlyTransverseQuotientDel
 
+omit [∀ x, Nonempty (P x)] in
 /-- **`∂` of the pencil quotient dominates outside the balls around the critical points.** Let
 `M` be closed, Hausdorff and preconnected, with the metric `g(v, w) = σ(v, J w)` of a compatible
 pair, `α` a connection form and `ρ₀ > 0`. Let the pair `s` of asymptotically holomorphic
