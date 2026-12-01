@@ -1155,7 +1155,8 @@ radius of the corrections.
   (over every regular value in `Pencil.lean`).
 - `two_mul_genus_sub_two`: for a regular value with connected fibre
   closure $\Sigma$, embedded by `i`,
-  $2g-2=mk^2+k\langle K\smile a,[M]\rangle$: *Adjunction*'s
+  $2g-2=mk^2-k\langle K\smile a,[M]\rangle$, with the sign that
+  `ERRATA.md` records: *Adjunction*'s
   `TauCeti.SmoothEmbedding.adjunction_formula`, for a compatible structure
   that preserves $T\Sigma$ (the library's
   `TauCeti.SmoothTwoForm.IsNondegenerate.HasSymplecticTangentImages.exists_compatible_mapsTo`),

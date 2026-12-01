@@ -16,6 +16,10 @@ import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.Power.Ba
 import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.LineBundle
 import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.RescaledChart.Unitary
 import SymplecticGeometry.Topology.VectorBundle.OrthonormalFrame
+public import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.SymplecticSurface
+import SymplecticGeometry.AlgebraicTopology.Cohomology.Cap.IntegralKronecker
+import SymplecticGeometry.Algebra.Category.ModuleCat.ULiftTensor
+import TauCeti.AlgebraicTopology.Cohomology.GradedCommutativity
 
 /-!
 # The fibre closures of Donaldson's pencils
@@ -49,6 +53,16 @@ under `Lefschetz/Perturbation/` prove about their fibre closures.
   (`SymplecticGeometry.exists_prequantumLineBundle`): the base locus has `k² ⟨a ⌣ a, [M]⟩`
   points, and the fibre closures over regular values represent
   `(-k a) ⌢ [M]`.
+* `SymplecticGeometry.two_mul_genus_sub_two`: a closed connected symplectic surface `Z` in `M`
+  with `i_*[Z] = (-k a) ⌢ [M]`, such as a connected fibre closure over a regular value, has genus
+  `g` with `2 g - 2 = k² ⟨a ⌣ a, [M]⟩ - k ⟨K ⌣ a, [M]⟩`, where `K = -c₁(TM, J)` for any `J`
+  tamed by `σ`. It is the adjunction formula
+  `IsSymplecticSubmanifoldEmbedding.two_mul_surfaceGenus_sub_two` (in the namespace
+  `TauCeti.SmoothTwoForm.IsNondegenerate`) for the class `-k a`, with
+  `⟨c₁, i_*[Z]⟩ = ⟨(-k a) ⌣ c₁, [M]⟩`
+  (`TopCat.singularKronecker_singularCup_integralCoeffComul`) and the graded commutativity of the
+  cup product (`TopCat.singularCup_gradedComm`). Because of the sign of the class, the last term
+  has the sign opposite to the usual one; `ERRATA.md` records this.
 
 The class `-k a` is the Euler class of the `k`-th power of the prequantum bundle
 (`SymplecticGeometry.PowerBundle.zsmul_complexEulerClass_eq_of_metric`), and the sign is needed.
@@ -293,6 +307,77 @@ theorem eventually_exists_isLefschetzPencil_of_integral (hE : finrank ℝ E = 4)
   filter_upwards [eventually_exists_isLefschetzPencil_of_isConnectionCurvature hE hE'
     hσ.isNondegenerate g hI hcurv] with k hk
   simpa only [map_neg, LinearMap.neg_apply, neg_neg, zsmul_neg] using hk
+
+omit [ConnectedSpace M] in
+/-- **The genus of a fibre closure.** Let `M` be a closed connected four-manifold, modelled on
+`E`, with a nondegenerate two-form `σ`, let `a ∈ H²(M; ℤ)` (with `ULift ℤ` values) and `k ∈ ℤ`,
+and let `i : Z → M` be a symplectic submanifold embedding of a closed connected surface `Z` with
+`(-k a) ⌢ [M] = i_*[Z]`, both fundamental classes taken for the symplectic orientations. Let
+`J` be a smooth almost complex structure tamed by `σ`, `G` a complex model of its tangent bundle,
+and `K = -c₁(TM, J)`. Then the genus `g` of `Z` satisfies
+`2 g - 2 = k ^ 2 * ⟨a ⌣ a, [M]⟩ - k * ⟨K ⌣ a, [M]⟩`.
+
+This applies to the fibre closures over regular values of the pencils of
+`SymplecticGeometry.eventually_exists_isLefschetzPencil_of_integral`, where `a` is an integral
+lift of `[σ]` and the fibre closures represent `(-k a) ⌢ [M]`. With that class, the last term
+has the sign opposite to that of the usual `2 g - 2 = k² m + k ⟨K ⌣ a, [M]⟩`; `ERRATA.md`
+records this. -/
+theorem two_mul_genus_sub_two (hE : finrank ℝ E = 4) (hE' : finrank ℝ E' = 2)
+    {σ : SmoothTwoForm I M} (hσ : σ.IsNondegenerate)
+    {Z : Type} [TopologicalSpace Z] [ChartedSpace E' Z] [IsManifold 𝓘(ℝ, E') ∞ Z]
+    [CompactSpace Z] [T2Space Z] [ConnectedSpace Z] {i : Z → M}
+    (hi : hσ.IsSymplecticSubmanifoldEmbedding 𝓘(ℝ, E') i)
+    (a : (TopCat.of M).singularCohomology (ModuleCat.of ℤ (ULift.{0} ℤ)) ℤ
+      (ModuleCat.of ℤ (ULift.{0} ℤ)) 2) (k : ℤ)
+    (hk : ((TopCat.of M).singularCap ℤ (ρ_ _).inv (ρ_ _).hom 2 2 4 rfl (-(k • a))).hom
+        (((hσ.volumeOrientation (n := 2) hE).toHomologicalOrientation (n := 3) hE).fundamentalClass
+          hE) =
+      ((hi.isNondegenerate_mpullback.volumeOrientation (n := 1) hE').toHomologicalOrientation
+        (n := 1) hE').mapFundamentalClass hE' ⟨i, hi.isSmoothEmbedding.contMDiff.continuous⟩)
+    {J : SmoothAlmostComplexStructure I M} (hJ : σ.Tames J)
+    (G : Type*) [NormedAddCommGroup G] [NormedSpace ℂ G] [FiniteDimensional ℂ G]
+    [Fact (finrank ℝ E = 2 * finrank ℂ G)] :
+    2 * (surfaceGenus Z : ℤ) - 2 =
+      k ^ 2 * (((hσ.volumeOrientation (n := 2) hE).toHomologicalOrientation (n := 3) hE
+        ).evalFundamentalClass hE (ModuleCat.of ℤ (ULift ℤ)) (ContinuousMap.id M)
+        ((TopCat.of M).singularCup ℤ integralCoeffComul (ModuleCat.uliftTensorSelfIso ℤ).hom
+          2 2 4 rfl a a)).down -
+      k * (((hσ.volumeOrientation (n := 2) hE).toHomologicalOrientation (n := 3) hE
+        ).evalFundamentalClass hE (ModuleCat.of ℤ (ULift ℤ)) (ContinuousMap.id M)
+        ((TopCat.of M).singularCup ℤ integralCoeffComul (ModuleCat.uliftTensorSelfIso ℤ).hom
+          2 2 4 rfl (-firstChernClass G (J.toContMDiff ⊤).toContinuousComplexStructure.Fiber)
+          a)).down := by
+  have := ChartedSpace.secondCountable_of_sigmaCompact E M
+  have hc : ∀ c, ((hi.isNondegenerate_mpullback.volumeOrientation (n := 1) hE'
+      ).toHomologicalOrientation (n := 1) hE').evalFundamentalClass hE' (ModuleCat.of ℤ (ULift ℤ))
+        ⟨i, hi.isSmoothEmbedding.contMDiff.continuous⟩ c =
+      ((hσ.volumeOrientation (n := 2) hE).toHomologicalOrientation (n := 3) hE
+        ).evalFundamentalClass hE (ModuleCat.of ℤ (ULift ℤ)) (ContinuousMap.id M)
+        ((TopCat.of M).singularCup ℤ integralCoeffComul (ModuleCat.uliftTensorSelfIso ℤ).hom
+          2 2 4 rfl (-(k • a)) c) := fun c ↦ by
+    rw [HomologicalOrientation.evalFundamentalClass_apply,
+      HomologicalOrientation.evalFundamentalClass_apply,
+      HomologicalOrientation.mapFundamentalClass_id, ← hk]
+    exact (TopCat.singularKronecker_singularCup_integralCoeffComul _ _ _ _ _).symm
+  rw [hi.two_mul_surfaceGenus_sub_two hE hE' hk hJ G, hc]
+  set ev := ((hσ.volumeOrientation (n := 2) hE).toHomologicalOrientation (n := 3) hE
+    ).evalFundamentalClass hE (ModuleCat.of ℤ (ULift ℤ)) (ContinuousMap.id M)
+  set cup := (TopCat.of M).singularCup ℤ integralCoeffComul (ModuleCat.uliftTensorSelfIso ℤ).hom
+    2 2 4 rfl
+  have hl : ∀ c, ev (cup (-(k • a)) c) = -(k • ev (cup a c)) := fun c ↦ by
+    -- `ev (cup x c)` is additive in `x`; the bilinear lemmas `LinearMap.map_smul₂` and
+    -- `LinearMap.flip` would need an instance `SMulCommClass ℤ ℤ` that is not found here
+    simpa using map_zsmul (AddMonoidHom.mk' (fun x ↦ ev (cup x c)) (by simp)) (-k) a
+  have hr : ev (cup a (-(k • a))) = -(k • ev (cup a a)) := by
+    rw [map_neg, map_zsmul, map_neg, map_zsmul]
+  have hK : cup (-firstChernClass G (J.toContMDiff ⊤).toContinuousComplexStructure.Fiber) a =
+      cup a (-firstChernClass G (J.toContMDiff ⊤).toContinuousComplexStructure.Fiber) := by
+    simpa using (TopCat.of M).singularCup_gradedComm ℤ integralCoeffComul_comm
+      (μ := (ModuleCat.uliftTensorSelfIso ℤ).hom) (μ' := (ModuleCat.uliftTensorSelfIso ℤ).hom)
+      (IsCommMonObj.mul_comm _) rfl a _
+  rw [hK, hl, hl, hr, map_neg (cup a), map_neg ev]
+  simp only [ULift.neg_down, ULift.smul_down, smul_eq_mul]
+  ring
 
 end SymplecticGeometry
 
