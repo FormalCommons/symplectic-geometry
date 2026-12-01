@@ -286,12 +286,29 @@ private theorem correctedPrimitive_apply_mfderiv_slice (hα : IsCircleConnection
 
 /-! ### The setting of the disc bundle embedding
 
-The results from here on are about `discBundleEmbedding` for a compact `W` whose field `Y` is
-Liouville on all of `W`. They all take the same hypotheses: the connection form `α` with
-curvature `-2π σ`, the symplectic tube `Ψ` with the section `s` vanishing on its zero section,
-the function `h` and the tube primitive `hprim`, the data `ι`, `ε` and `e` of the gluing, and
-`hιs`, `hισ` and `hιY` for `ι` as a map into `nonzeroOpens hs`. They are section variables that
-every statement of this section includes. -/
+The results from here on are about `flowOutMap` and `discBundleEmbedding` for a compact `W`
+whose field `Y` is Liouville on all of `W`. They share the following hypotheses, which are
+section variables that every statement of this section includes:
+* `hk`: `0 < k`;
+* `hα`, `hασ`: `α` is a connection form on `P` with curvature `-2π σ`;
+* `hcurv`, `hτ`: `τ` is a nondegenerate form on `B`, and `k` times the curvature of the
+  pulled-back connection is `-2π k τ`;
+* `hΨ`: the tube `Ψ` is symplectic on its source, from the model form to `σ`;
+* `hs`, `h0`: the section `s` is smooth and vanishes on the image under `Ψ` of the zero
+  section;
+* `hσ`: `σ` is nondegenerate on `nonzeroOpens hs`;
+* `hh`: the function `h` is smooth on `nonzeroOpens hs`;
+* `hbandr`, `hprim`: the pairs `(φ, u)` with `|u| < r₁` lie in `polarQuotientOpens`, and at
+  those with `0 < u < r₁` the map `tubePolarMap` pulls `λ' = zeroSetPrimitive α k hα hs - dh`
+  back to `spherePrimitive`;
+* `hW`: `(W, σ_W, Y)` is a strong filling with `Y` Liouville on all of `W`;
+* `hε`, `hkε`, `hsrc`, `he`, `hι`, `hpq`: the gluing data `ι`, `ε` and `e`, with
+  `ι (e φ) = Ψ (discBundlePolar (φ, ε))` and `ι` landing in `nonzeroOpens hs`;
+* `hdim`: `E` has dimension `n + 1`;
+* `hεr`, `hcollar`: `ε < r₁`, and `ι` sends the collar point `Φ (t, e φ)` to
+  `Ψ (discBundlePolar (φ, radialRadius k ε t))` where that radius is `< r₁`;
+* `hιs`, `hισ`, `hιY`: `ι`, as a map into `nonzeroOpens hs`, is smooth, pulls `σ` back to
+  `σ_W`, and sends `Y` to `correctedLiouvilleField`. -/
 
 section DiscBundleEmbedding
 
@@ -436,9 +453,8 @@ private theorem correctedPrimitive_apply_mfderiv_flowOutMap_eq_exp_mul
     -- `Fl` is the flow-out written out in `h2`.
     rfl
 
-/-- **The corrected primitive along the flow-out map.** In the setting of
-`mpullback_truncationInteriorDiffeomorph_correctedPrimitive`, with `Y` Liouville on all of `W`
-and `W` compact, let `T = -log (1 - π k ε²)`. At a pair `p = (φ, u)` with `u < T`, the map
+/-- **The corrected primitive along the flow-out map.** Under the hypotheses of
+this section, let `T = -log (1 - π k ε²)`. At a pair `p = (φ, u)` with `u < T`, the map
 `flowOutMap` pulls the corrected primitive `λ' = zeroSetPrimitive α k hα hs - dh` back to `e^u`
 times its pull-back along the slice `φ ↦ Ψ (discBundlePolar (φ, ε))`, evaluated on the
 `S`-component of the tangent vector. This is the counterpart in `M` of
@@ -491,10 +507,10 @@ theorem correctedPrimitive_apply_mfderiv_flowOutMap
     hbandr hprim hW ι hε hkε hsrc e he hι hpq hdim hεr hcollar hιs hισ hιY p.1 hp v, hd, hpt, h0',
     exp_zero, one_mul, hj]
 
-/-- **The disc bundle embedding pulls the corrected primitive back to the model primitive.** In
-the setting of `correctedPrimitive_apply_mfderiv_flowOutMap`, at a pair `(φ, r)` with `0 < r` and
-`π k r² < 1`, the map `Θ ∘ discBundlePolar`, with `Θ = discBundleEmbedding`, pulls the corrected
-primitive `λ' = zeroSetPrimitive α k hα hs - dh` back to the model primitive `spherePrimitive`. -/
+/-- **The disc bundle embedding pulls the corrected primitive back to the model primitive.** Under
+the hypotheses of this section, at a pair `(φ, r)` with `0 < r` and `π k r² < 1`, the map
+`Θ ∘ discBundlePolar`, with `Θ = discBundleEmbedding`, pulls the corrected primitive
+`λ' = zeroSetPrimitive α k hα hs - dh` back to the model primitive `spherePrimitive`. -/
 theorem correctedPrimitive_apply_mfderiv_discBundleEmbedding_discBundlePolar
     (φ : ManifoldTotalSpace Circle (Fiber ℂ (PowerModel k) (PowerBundle ((f : B → M) *ᵖ P) k) ℂ))
     {r : ℝ} (hr : 0 < r) (hkr : π * k * r ^ 2 < 1)
@@ -623,10 +639,10 @@ private theorem mpullback_discBundleEmbedding_discBundlePolar_apply
       ((contMDiff_subtypeVal (n := 1)).mdifferentiableAt one_ne_zero),
     hg'.mpullback_eq]
 
-/-- **The disc bundle embedding is symplectic into `M`.** In the setting of
-`correctedPrimitive_apply_mfderiv_discBundleEmbedding_discBundlePolar`, the disc bundle embedding
-`Θ = discBundleEmbedding`, as a map from the disc bundle of area `1/k` to `M`, is a symplectic
-map from the restriction of the model form `modelForm k τ _` to the disc bundle to `σ`. -/
+/-- **The disc bundle embedding is symplectic into `M`.** Under the hypotheses
+of this section, the disc bundle embedding `Θ = discBundleEmbedding`, as a map from the disc
+bundle of area `1/k` to `M`, is a symplectic map from the restriction of the model form
+`modelForm k τ _` to the disc bundle to `σ`. -/
 theorem isSymplecticMap_discBundleEmbedding :
     SmoothTwoForm.IsSymplecticMap
       (SmoothForm.mpullback (Subtype.val : discBundleOpens ((f : B → M) *ᵖ P) k → _)
@@ -683,9 +699,9 @@ theorem isSymplecticMap_discBundleEmbedding :
     rw [← mpullback_sphereScale_modelForm_eq_mextDerivₗ_spherePrimitive hk.ne'
       (hα.mpullback_pullbackLift f) hcurv, SmoothForm.coe_mpullback]
 
-/-- **The disc bundle embedding is symplectic.** In the setting of
-`correctedPrimitive_apply_mfderiv_discBundleEmbedding_discBundlePolar`, with `ι` injective and
-missing the image under `Ψ` of the open band `0 < r < ε`, the diffeomorphism
+/-- **The disc bundle embedding is symplectic.** Under the hypotheses of
+this section, with `ι` injective and missing the image under `Ψ` of the open band `0 < r < ε`,
+the diffeomorphism
 `Θ = discBundleEmbeddingDiffeomorph` from the disc bundle of area `1/k` onto its range `V` is a
 symplectic map from the restriction of the model form `modelForm k τ _` to the disc bundle to
 the restriction of `σ` to `V`. -/
