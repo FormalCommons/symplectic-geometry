@@ -7716,7 +7716,9 @@ containing `ι '' closedBall 0 1`:
       above.
       - The smoothed minimum in its width: its derivative in the width,
         beside `monotoneOn_smoothedMax_width`, with `contDiffAt_smoothedMax`
-        for a varying width; the homogeneity
+        for a varying width, stated for `smoothedMax` and carried to
+        `smoothedMin` through `smoothedMin_def` (the `lineSqrtLeaf`
+        issue of #12886 uses it for the smoothed maximum); the homogeneity
         `smoothedMin (c * δ) (c * a) (c * b) = c * smoothedMin δ a b` for
         `0 < c`; and its joint concavity in the width and both arguments
         on positive widths, from `smoothedAbs_eq_mul_smoothedAbs_one` and
@@ -7766,10 +7768,277 @@ containing `ι '' closedBall 0 1`:
         In the hand-over on `Icc u_e u_s`, the shrinking of `δ₀*` also
         moves the line offset `x₁ * δ₀* * (exp (-α * ϖ) - q ϖ)` and the
         join of #12495; these terms carry the factor `1 - F'` and have
-        size of order `δ₀*`, and the issue states that bound.
+        size of order `δ₀*`, and the issue states that bound. Its steps
+        on each piece are stated with the margin they find, a lower
+        bound on `-∂J/∂u`, and not only its sign, for the speeds of
+        #12794.
   - *Sources.* `CieliebakEliashberg2012`, §4.7, Propositions 4.33 and
     4.34: the leaves of the model handle. The join `M`–`S`, its labels,
     leaves and bounds are this design's.
+
+  *The join `M`–`S` as a family of the chain (#12794).* The leaves of
+  *The join `M`–`S` (#12797)* stated with `IsMarginLeafFamily`, as
+  `exists_gradualFamily_margin` states `M`, and their level function.
+  Write `J = gradualJoinFamily δ₀ δ₀' α γ ℓ u_c u_m w₁`,
+  `ℓ̂₀ = sqrtBendLabel α γ ℓ 0`, `ℓ̂₁ = sqrtBendLabel α γ ℓ w₁`, and `a`,
+  `u_e`, `u_s`, `Δ = u_e - u_m`, `μ = log (δ₀ / δ₀')`, the schedules
+  `λ`, `w`, `φ`, `ϖ`, the speeds `h_𝓛`, `h_𝓢`, `h = -∂(log J)/∂u` and
+  (E1)–(E3) as in that item.
+  - *The statement.* In a new file `Surround/GradualJoin/Margin.lean`,
+    importing `Surround/GradualJoin/Bounds.lean`,
+    `Surround/GradualJoin/Motion.lean` and `Surround/GradualJoin/Label.lean`:
+
+    ```
+    theorem exists_gradualJoinFamily_margin :
+        ∃ C ≥ 1, ∀ ⦃N : ℕ⦄ ⦃δ₀ δ₀' α γ ℓ u_c u_m w₁ : ℝ⦄,
+          -- the hypotheses of `exists_gradualJoinFamily_bounds`, written out
+          ... →
+          IsMarginLeafFamily (gradualJoinFamily δ₀ δ₀' α γ ℓ u_c u_m w₁) u_m
+              (sqrtBendLabel α γ ℓ w₁ ^ 2) γ (γ ^ 2 / 13) (γ ^ 2 / C)
+              (C * ℓ * (1 + μ) * Real.exp (α * w₁) / (γ ^ (N + 6) * δ₀' * u_m)) (2 / γ)
+              (C * ℓ ^ 2 * (1 + μ) ^ 2 * (1 + Real.log (1 / u_c)) /
+                (γ ^ (2 * N + 9) * a ^ 2 * Δ ^ 2)) ∧
+          -- the cylinders near the axis, with their radius
+          (∀ u ∈ Icc u_m (sqrtBendLabel α γ ℓ w₁ ^ 2), ∀ R ∈ Icc 0 (√u / 9),
+            gradualJoinFamily δ₀ δ₀' α γ ℓ u_c u_m w₁ u R =
+              √(λ u) * smoothedMin (w u) (u_c * r₀ / u)
+                (x₁ * δ₀ * Real.exp (-φ u) * Real.exp (-α * ϖ u))) ∧
+          (∀ u ∈ Icc u_m (sqrtBendLabel α γ ℓ w₁ ^ 2),
+            gradualJoinFamily δ₀ δ₀' α γ ℓ u_c u_m w₁ u 0 ≤ 2 * δ₀ ^ 2) ∧
+          -- far out, the standard leaves, with the label `u` itself
+          ∀ u ∈ Icc u_m (sqrtBendLabel α γ ℓ w₁ ^ 2), ∀ R, 0 ≤ R →
+            (γ ≤ gradualJoinFamily δ₀ δ₀' α γ ℓ u_c u_m w₁ u R ∨ 1 + γ ≤ R) →
+            64 * gradualJoinFamily δ₀ δ₀' α γ ℓ u_c u_m w₁ u R ^ 2 - R ^ 2 = -u
+    ```
+
+    with `a`, `Δ`, `μ`, `r₀` and the schedules written out as in
+    `gradualJoinFamily_def`; the last three conjuncts are those of
+    `exists_gradualJoinFamily_bounds`, the cylinder there with its value.
+    The `a` of `exists_modelSurround_margin` does not enter (the `a`
+    here is `log (ℓ̂₁ / ℓ̂₀)`), and no clause uses `axisFamily`, as for
+    `M`. `r₁ = γ`, so the statement covers every
+    point of the join in `H γ`. The constants are bounded by powers of
+    `γ` under conditions on the choices of the chain (*What the chain
+    takes from the join* below).
+  - *Where each clause comes from.*
+    - `contDiffOn`: the smoothness of `gradualJoinFamily` on
+      `Ioo 0 (ℓ ^ 2) ×ˢ Ioi 0` (`Surround/GradualJoin/Basic.lean`),
+      which contains `Icc u_m (ℓ̂₁ ^ 2) ×ˢ Ioi 0` as `0 < u_m` and
+      `ℓ̂₁ < 1 ≤ ℓ`. So the leaves are smooth past both end labels, and
+      the derivatives in `u` at the ends are those of a smooth family
+      (approving review of #12616). At `R = 0`: piece 1 of *The pieces
+      of each leaf* holds at every label of the formula, past the ends
+      too, so near each label `u ↦ J u 0` agrees with `u ↦ J u R` for
+      a small `R > 0`, and is smooth.
+    - `pos`, `deriv_nonneg`, `margin`, `deriv_le`, `mul_deriv_le` and
+      `mul_abs_iteratedDeriv_two_le`: `exists_gradualJoinFamily_bounds`,
+      with `C / (γ ^ 8 * ℓ ^ 4) ≤ B`. They hold on the whole leaf, so the
+      restriction to `J ≤ γ` costs nothing (approving review of #12616).
+    - `deriv_label_neg`: *The leaves move inwards*, for
+      `u ∈ Icc u_m 1` and every `R ≥ 0`.
+    - `speed_mem`, from below. Every margin that *The leaves move
+      inwards* finds is a lower bound on `u * h`, and where `J ≤ γ` each
+      is at least `γ ^ 2 / C`: on the lead-in `u * h_𝓛 ≥ k_M / 2 ≥ 1 / 14`
+      (E1); on the cylinder of `Σ` at least `1 / 35` up to `u₄` and
+      `1 / 2` after (E2); past the lower turn the dilation alone, up to
+      `u_e`, gives an absolute constant, as `y * ρ' ≥ 2 * ρ` there; on
+      the standard part `h = 1 / (128 * J ^ 2) ≥ 1 / (128 * γ ^ 2)`; and
+      on `Icc u_e u_s` the factor `1 - F'` of the dilation, the lowering
+      and the shrinking is made up by the motion of `S`, at least
+      `F'` times `γ ^ 2 / (150 * η)` in `u * h`: the least speed
+      `α * γ ^ 4 * ℓ ^ 2 / 70` of `S` in `w` at `J ≤ γ`, divided by
+      `d (sqrtBendLabel α γ ℓ w ^ 2) / dw ≤ 2 * ℓ ^ 2 * η * α * γ ^ 2`
+      and multiplied by `u / λ u ≥ ℓ̂₀ ^ 2`. At the crossings `h` is at
+      least half the smaller of `h_𝓛` and `h_𝓢`: up to `u_t` the width
+      term only lowers `J`; on `Icc u_t u₂` it takes at most `0.016` of
+      the inward motion; from `u₂` on, `J = Φ c_w 𝓛 𝓢` with `Φ c_w`
+      concave and positively homogeneous with nonnegative partial
+      derivatives, so `-∂J/∂u ≥ min h_𝓛 h_𝓢 * J` by Euler's identity.
+      As `u ≤ 1`, `h ≥ u * h ≥ γ ^ 2 / C`.
+    - `speed_mem`, from above. Where `J ≤ γ`, `u * h` is at most a fixed
+      multiple of: `(h_P + y * p_y) ≤ C / (γ * δ₀)` on the lead-in, as
+      for `M`; `u * φ' = h_P + c * p_y ≤ 1 + 25 * (c₂ + 1) / δ` on the
+      cylinder of `Σ` up to `u₄` (`p_y ≤ 5 + 20 * v` with `v * δ ≤ 1`
+      below `7 / 10`, and `p_y ≤ 1 / (2 * δ)` above), with
+      `c₂ ≤ 8 * ℓ / γ ^ N`, and `2 + 33 * μ * u_m / Δ` after; the
+      dilation on the turn, the fade and the Struwe piece, at most
+      `y * ρ' / ρ`, a fixed multiple of `exp (α * w₁) / (γ * δ₀')` as
+      `ρ ≥ x₁ * λ_c * exp (-α * ϖ)`, `ϖ ≤ w₁` and `λ_c ≥ δ₀'`
+      (`φ ≤ μ`), and the lowering there, at most `u * φ'`; the shrinking, by `u * θ' * K * δ* ≤ 1 / 110`; the
+      motion of `S`, at most `1 / (η * γ ^ 2)` up to a constant, with
+      `1 / η ≤ C / γ ^ 4` as `η = D * b ^ 3 / 200`; and
+      `u / (128 * J ^ 2) ≤ C / (γ ^ 2 * u_m)` on the standard part, where
+      `J ≥ √λ * γ * ℓ̂ / 2` and `λ ≥ u_m / ℓ̂₀ ^ 2`. The crossings add
+      the width term, `|W' / W| * W`, with `W` at most `J` (piece 3).
+      Dividing by `u ≥ u_m` gives `a₁`. Only `a₀` enters the interval of `t * Hₜ`
+      that the chain keeps, and neither speed enters `Λ`, so the crude
+      `a₁` is enough, as for `M`.
+    - `abs_deriv_deriv_label_le` and `abs_deriv_label_deriv_le`: off the
+      crossings, on the open sets where `J` is `𝓛` or `𝓢`
+      (`smoothedMin_eq_min`), by (E1) and (E2); at the crossings by
+      (E3), which adds the curvature of `smoothedAbs W` in `u`. Each
+      factor of `B` comes from one source: `ℓ ^ 2`, `γ ^ (2 * N)` and
+      `1 + log (1 / u_c)` from (E1) and (E3) (the `80 * ℓ` of the shift,
+      `r * log r ^ 2 ≤ 4 * r ^ 2` with `r ≤ 1000 * ℓ / γ ^ N`, the fade
+      of (E2) with `c ≤ c₂ + 1 / 9`, and the label `v` of the profile
+      up to `log (1 / u_c)`), `γ ^ 9` from the bound of
+      `M` that (E1) carries, `(1 + μ) ^ 2` from `φ` and `θ`, `a ^ 2`
+      from `F' (x / a + κ)` on `Icc u_e u_s` against `h ≥ γ ^ 2 / C`,
+      and `Δ ^ 2` from the windows of *The schedules*, whose lengths are
+      at least `Δ / 32`, or `u_m / (20 * c₂)` (a factor of order
+      `ℓ / γ ^ N`), or are matched by the speed at the crossing they
+      move (`Δ₂`, `Δ₇`, whose factors `1 / δ` and `1 / √δ` meet an
+      `h ^ 2` of the same order), together with the `1 / u_m` of
+      `φ_T`, as `Δ ≤ u_m / 80`. Every factor is at least `1`, so
+      their product bounds each contribution. Where `J` is standard, on the open set where
+      `Σ` is standard and `J = √λ * Σ`, `J` is the standard leaf of
+      label `u`, so `∂²J/∂u² = -h ^ 2 * J`, `∂²J/∂u∂R = h * ∂J/∂R`,
+      and `max 1 (2 / γ) ≤ B` is enough (*Why the scale of the speed at
+      the point*). Bounds of the kind of (D2) and (D3) do not hold far
+      out on a standard leaf, so they are used only on the boundary of
+      that set, where `Σ` leaves its join of #12495 (approving review
+      of #12861). The window of the label `t_c` at which the shift
+      reaches `s₀` is a hypothesis of the lemma of (E3), or an
+      existential of the lemma of the schedules
+      (`∃ u_t ∈ Icc (u_m + 5 * Δ / 8) (u_m + 3 * Δ / 4), s u_t = s₀`),
+      not a fixed constant (approving review of #12861).
+    - The cylinders, the axis radius and the standard leaves: the
+      conjuncts of `exists_gradualJoinFamily_bounds`. They cover
+      `{p | γ ^ 2 ≤ t p ∨ (1 + γ) ^ 2 ≤ s p}`, as the hand-over of
+      #12566 needs, and `J u 0 ≤ 2 * δ₀ ^ 2` gives the inequality of
+      step 3 of the route of `exists_modelSurround` for every `u ≤ 2`,
+      as *Near the axis* in the item of `M` does.
+  - *The level function.* One application of
+    `IsMarginLeafFamily.exists_shapeLevel` to the first conjunct, with
+    `u₁ = u_m`, `u₂ = ℓ̂₁ ^ 2`, `r₁ = γ` and the constants there. Take
+    `T u s = J u 0 ^ 2`, constant in `s`, and `σ = u_m / 81`.
+    - *`hρT`*: `R ^ 2 < σ` gives `R < √u_m / 9 ≤ √u / 9`, so the
+      cylinder conjunct gives `J u R = J u 0`.
+    - *`hT`*: on `Icc u_m (ℓ̂₁ ^ 2) ×ˢ Ioo (-σ) σ`, `T u s` equals
+      `J u (√u_m / 10) ^ 2`, smooth there by `contDiffOn`
+      (`ContDiffOn.congr`).
+    - *`hTc`* and *`hT₀`*: `0 < T` by `pos`; the derivatives in `s`
+      vanish, so the third condition reads `0 < 1` and `hT₀` reads
+      `0 ≤ 1 - 2 * γ ^ 2 / 13`; and
+      `∂T/∂u = 2 * J u 0 * ∂J/∂u (u, 0) < 0` by `deriv_label_neg`.
+    - *The other hypotheses*: `0 < γ ^ 2 / 13 ≤ 1 / 2`, `0 < γ ^ 2 / C`,
+      `1 ≤ 2 / γ`, and `1 ≤ B`, as `C ≥ 1`, `γ ≤ 1 / 100`, `a ≤ 1`,
+      `Δ ≤ 1` and `u_c < 1`.
+
+    It gives `H` with `H (R ^ 2, J u R ^ 2) = -u` on every leaf, and at
+    the points of the leaves `u ∈ Ioo u_m (ℓ̂₁ ^ 2)`: smoothness,
+    `0 < Hₜ`, `Hₛ ≤ 0`, `IsLeviPosShapeLevelAt`, the margin
+    `γ ^ 2 / 13`, and where `J ≤ γ`,
+    `t * Hₜ ∈ Icc (1 / (2 * a₁)) (C / (2 * γ ^ 2))` and the bound
+    `48 * B / γ ^ 2 * Hₜ` on the second derivatives. On the cylinders,
+    `H = -u` at `t = J u 0 ^ 2` for `s < u_m / 81`; on the standard
+    parts, `H = 64 * t - s`. One application serves the join, so the
+    level function has no building issue of its own: the building issue
+    of `exists_modelSurround_margin` (14d8) applies the lemma where it
+    glues the level functions of the chain (#12627).
+    - *The end leaves.* The lemma gives smoothness of `H` only on the
+      open range of labels, so neither the leaf `u_m` nor the leaf
+      `ℓ̂₁ ^ 2` is covered by it. Both are covered by an overlap of
+      labels with the neighbouring family, on which the two families
+      have the same leaves. Both level functions are `-u` on the leaf
+      `u`, so they agree at the points of the leaves of the overlap.
+      Off the leaves the lemma says nothing: near the axis, at `s < 0`,
+      each application's `H` comes from a strip chosen in its own proof,
+      and two applications need not agree there.
+      - At `u_m`: `J u = gradualFamily δ₀ α γ ℓ u_c u` on
+        `Ioc 0 (u_m + Δ / 2)` (*The end at `u_m`*), and
+        `gradualFamily` does not involve `u_m`. So the chain applies
+        `exists_gradualFamily_margin`, and the level lemma, with
+        `u_m + Δ / 2` in place of `u_m`: `u_m + Δ / 2 < u_e ≤ ℓ̂₀ ^ 2`,
+        and `2 * δ₀ * log ((u_m + Δ / 2) / u_c) ≤ 1` by the hypothesis
+        `2 * δ₀ * log (1 / u_c) ≤ 1` of the join, as `u_m + Δ / 2 < 1`.
+        The constants of `M` change only through `u_m`, by at most a
+        factor `2` in `a₀` and `log (1 / u_c)` in `B`. The `H` of `M`
+        is then smooth on the leaves of `Ioo u_c (u_m + Δ / 2)`, which
+        contains `u_m`, and agrees with that of the join on the leaves
+        of `Ioo u_m (u_m + Δ / 2)`. This is the second argument that the
+        approving review of #12779 asks for: `t * Hₜ = u` on the
+        cylinders of the leaf `u_m` follows from the lemma of `M` on the
+        larger range.
+      - At `ℓ̂₁ ^ 2`: on `Icc u_s 1`, `J u` is the leaf `ϖ₀ u` of
+        `bendSqrtFamily δ₀' α γ ℓ` (*The end at `ℓ̂₁ ^ 2`*), the `S` of
+        the chain. `exists_bendSqrtFamily_margin` states `S` on
+        `Icc 0 u₂` with `w₁ < u₂`, so its level lemma covers the leaf
+        `w₁`, which lies inside `Ioo 0 u₂` as `w₁ > 0` (*The choice*).
+        Its `H_S = -w` on the leaf `w`, so `-(sqrtBendLabel α γ ℓ (-H_S)) ^ 2`
+        is `-u` on the leaf of label `u`, the label change of #12551,
+        and agrees with the `H` of the join on the leaves of
+        `Ioo u_s (ℓ̂₁ ^ 2)`, as `ϖ₀ u_s > 0`.
+      So the gluing (#12627) switches from `M` to the join at a label
+      in `Ioo u_m (u_m + Δ / 2)` and from the join to `S` at a label in
+      `Ioo u_s (ℓ̂₁ ^ 2)`, where both level functions are smooth and
+      agree on the leaves. Their agreement off the leaves, at the points
+      with `s < 0` near the axis of a switch leaf, is not given here:
+      making the switch smooth there is left to the gluing (#12627).
+  - *What the chain takes from the join.*
+    - *The second product.* The second interval of the level lemma is
+      item 5 of *What the margin needs on these leaves (#12586)* for the
+      join: where `J ≤ γ`, `P` lies in an interval whose ends have the
+      ratio `(1 + 2 / γ) ^ 2 * a₁ / a₀`, a corollary of the interval of
+      `t * Hₜ` and `0 ≤ ∂J/∂R ≤ 2 / γ`. No step of the route of #12632
+      uses it (its item 7), and the join has no points of the criterion
+      of *A margin of `Ψ` by itself where `P` is small (#12592)*, as
+      neither `M` nor `S` has: the route reads the margin at each point
+      alone.
+    - *Items 2 and 3 of the route (#12632).* On every leaf of the join
+      up to `r = γ`: `c = ρ * ρ' / R ≤ G ^ 2 = 4 / γ ^ 2`, and
+      `Λ ≤ 4 * (1 + G ^ 2) + 96 * G ^ 2 * B`, at most a fixed multiple
+      of `B / γ ^ 2`. So the margin `ε / max Λ (6 * |c| + 3)` on the
+      complex tangencies of the levels is at least `γ ^ 4 / (C' * B)`
+      for an absolute `C'`, at every point of the join in `H γ`.
+    - *The conditions that make it a power of `γ`.* `B` is a power of
+      `1 / γ` once each factor is: `1 + log (1 / u_c) ≤ C'' / γ` with
+      `u_c` a power of `γ` (*The ends* in the item of `M`);
+      `1 / Δ ≤ 1 / (γ ^ N * u_m) < 1 / (γ ^ N * u_c)`; `1 / a`, as
+      `a ≥ (ℓ̂₁ - ℓ̂₀) / ℓ̂₁ ≥ η * (1 - exp (-α * γ ^ 2 * w₁)) / 2`, once
+      `α * w₁` is bounded below by a power of `γ`; `1 + μ`, once
+      `log (1 / δ₀)` is at most a power of `1 / γ`, with
+      `δ₀' = u_c * δ₀ ^ 2 / 20`; and `ℓ ≤ 2`. These are conditions on
+      the choices of `ℓ`, `δ₀`, `α` and `w₁` that #12568 makes; the
+      hypothesis on `δ₀` asks only an upper bound, so it allows them.
+  - *Sources.* `CieliebakEliashberg2012`, §4.7, Propositions 4.33 and
+    4.34: the leaves of the model handle, whose margins Proposition 4.30
+    reads off their shapes. The join's statement as a family of the
+    chain, its bounds in the scale of the speed at the point and the
+    overlaps at its end leaves are this design's.
+  - *Building issues*, in order, after those of *The join `M`–`S`
+    (#12797)*, each with its blockers; each repeats the credit of
+    *Sources* above.
+    - The speeds of the join where `J ≤ γ`: `u * h ≥ γ ^ 2 / C`, from
+      the margins of *The leaves move inwards* on each piece, and the
+      upper bound `a₁`, by *Where each clause comes from* above
+      (`Surround/GradualJoin/Motion.lean`), about 300 lines, blocked by
+      the building issue of `∂J/∂u < 0` of *The join `M`–`S` (#12797)*
+      and by the building issue of `exists_bendSqrtFamily_margin`
+      (#12587).
+    - (E1) and (E2): the second derivatives of `J` in `u` and in `u`
+      and `R` off the crossings, on the open sets where `J` is `𝓛` or
+      `𝓢`, and on the standard part, in a new file
+      `Surround/GradualJoin/Label.lean`, about 400 lines, blocked by the
+      first, by the building issues of the schedules and of
+      `gradualJoinFamily` of *The join `M`–`S` (#12797)*, by the first
+      building issue of #12673 (the second derivatives of a dilated
+      family) and by the building issue of `exists_gradualProfile_bounds`
+      ((D1)–(D3) and the motion in `v`). If it runs past 400 lines, (E2)
+      becomes an issue of its own after it.
+    - (E3): the same bounds at the crossings, by
+      `iteratedDeriv_two_smoothedMin_weighted` in `u` and the width term,
+      with the ratio `r` of the speeds at each crossing and the window of
+      `t_c` as a hypothesis or an existential (same file), about 350
+      lines, blocked by the second, by the first building issue of the
+      join `M`–`S` (the smoothed minimum in its width) and by the
+      building issue of the bound `C / w` on the second derivatives of
+      the smoothed minimum in the width and the two arguments (#12886).
+    - `exists_gradualJoinFamily_margin`
+      (`Surround/GradualJoin/Margin.lean`), by *Where each clause comes
+      from* above, about 200 lines, blocked by the first three, by the
+      building issue of `exists_gradualJoinFamily_bounds` and by the
+      building issue of `IsMarginLeafFamily` (#12587).
 
   *Whether `M` exists (#12624).* No. For `γ` small enough, given the
   powers involved, no family of leaves with the labels of the chain meets
