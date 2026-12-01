@@ -10,6 +10,8 @@ import SymplecticGeometry.Geometry.Manifold.MFDeriv.Prod
 import TauCeti.Geometry.Manifold.ContMDiff.MFDeriv
 import SymplecticGeometry.Geometry.Manifold.VectorField.Prod
 import SymplecticGeometry.Geometry.Symplectic.Weinstein.Complement.Liouville.PolarNormal
+import SymplecticGeometry.Topology.VectorBundle.Section
+import TauCeti.Topology.VectorBundle.Section
 
 /-!
 # The derivative of the tube's polar map along the circle of the frame
@@ -85,6 +87,12 @@ All in the namespace `SymplecticGeometry.PowerBundle`:
 * `contMDiffOn_hadamardQuotient_mfderiv_rightFundamentalVectorField`: `p ↦ (g p, q p)` is smooth
   on `W`, and `contMDiff_hadamardQuotient_mfderiv_tubePolarMap`: the same on
   `polarQuotientOpens`, along `tubePolarMap`.
+* `continuousOn_totalSpaceMk_mfderiv_coprod_toSpanSingleton_hadamardQuotient`: over `W`, the map
+  `(p, (v, t)) ↦ (g p, dg_p v + t • q p)` is continuous from the total space of the tangent
+  bundle of `S × ℝ` times the trivial line bundle to the tangent bundle of `M`: the tangent map of
+  `g` is continuous (`ContMDiffAt.continuousAt_tangentMap`), `p ↦ (g p, q p)` is smooth, and
+  fibrewise sums and scalar multiples of such maps are continuous
+  (`ContinuousAt.add_totalSpace`, `ContinuousAt.smul_totalSpace`).
 * `surjective_mfderiv_coprod_toSpanSingleton_hadamardQuotient`: for a symplectic `Ψ` and a
   nondegenerate `τ`, the map `(v, t) ↦ dg_p v + t • q p` is onto at every point `p` of
   `polarQuotientOpens`: where `r ≠ 0` the differential `dg_p` is already onto
@@ -544,6 +552,51 @@ theorem contMDiff_hadamardQuotient_mfderiv_tubePolarMap
   contMDiffOn_hadamardQuotient_mfderiv_rightFundamentalVectorField.comp_contMDiff
     contMDiff_subtypeVal fun p ↦
       ⟨(mem_polarQuotientOpens.1 p.property).1, (mem_polarQuotientOpens.1 p.property).2.1⟩
+
+/-- **The tube's polar map with the circle quotient is continuous on total spaces.** On the open
+set of the `p` of `S × ℝ` with `π k r² < 1` whose image under the polar map lies in the source of
+`Ψ`, let `q` be the Hadamard quotient of `u p = dg_p (ξ p.1, 0)` along
+`g p = Ψ (discBundlePolar Q k p)`, for the fundamental vector field `ξ` of `circleLieGenerator`
+on the frames. Then the family of maps `(v, t) ↦ dg_p v + t • q p`, from the tangent space of
+`S × ℝ` at `p` times `ℝ` to the tangent space of `M` at `g p`, is continuous as a map from the
+total space of the product of the tangent bundle of `S × ℝ` with the trivial line bundle to the
+tangent bundle of `M`, over that open set. -/
+theorem continuousOn_totalSpaceMk_mfderiv_coprod_toSpanSingleton_hadamardQuotient :
+    ContinuousOn
+      (fun v : TotalSpace (((EB × EuclideanSpace ℝ (Fin 1)) × ℝ) × ℝ)
+          ((fun p ↦ TangentSpace ((IB.prod (𝓡 1)).prod 𝓘(ℝ)) p) ×ᵇ
+            Trivial (ManifoldTotalSpace Circle (Fiber ℂ (PowerModel k) (PowerBundle Q k) ℂ) × ℝ)
+              ℝ) ↦
+        TotalSpace.mk' E (Ψ (discBundlePolar Q k v.proj))
+          ((mfderiv ((IB.prod (𝓡 1)).prod 𝓘(ℝ)) I (fun p ↦ Ψ (discBundlePolar Q k p))
+              v.proj).coprod
+            (ContinuousLinearMap.toSpanSingleton ℝ
+              (hadamardQuotient (IB.prod (𝓡 1)) E (V := TangentSpace I)
+                (fun p ↦ Ψ (discBundlePolar Q k p))
+                (fun p ↦ mfderiv ((IB.prod (𝓡 1)).prod 𝓘(ℝ)) I
+                  (fun p ↦ Ψ (discBundlePolar Q k p)) p
+                  (rightFundamentalVectorField (IB.prod (𝓡 1)) circleLieGenerator p.1, 0))
+                v.proj)) v.snd))
+      (TotalSpace.proj ⁻¹' ({p | π * k * p.2 ^ 2 < 1} ∩ discBundlePolar Q k ⁻¹' Ψ.source)) := by
+  have hW := isOpen_inter_preimage_discBundlePolar IB Ψ.open_source (Q := Q) (k := k)
+  -- the two components of a vector of the product bundle, as maps of total spaces
+  have hdiag := (FiberBundle.Prod.isInducing_diag ((EB × EuclideanSpace ℝ (Fin 1)) × ℝ)
+    (fun p : ManifoldTotalSpace Circle (Fiber ℂ (PowerModel k) (PowerBundle Q k) ℂ) × ℝ ↦
+      TangentSpace ((IB.prod (𝓡 1)).prod 𝓘(ℝ)) p) ℝ
+    (Trivial (ManifoldTotalSpace Circle (Fiber ℂ (PowerModel k) (PowerBundle Q k) ℂ) × ℝ)
+      ℝ)).continuous
+  refine fun v hv ↦ ContinuousAt.continuousWithinAt ?_
+  simp only [ContinuousLinearMap.coprod_apply, ContinuousLinearMap.toSpanSingleton_apply]
+  refine ContinuousAt.add_totalSpace ℝ ?_ ?_
+  · -- the tangent map of `g`, composed with the first component; `tangentMap` is by
+    -- definition the map `⟨p, w⟩ ↦ ⟨g p, dg_p w⟩`
+    exact ((contMDiffAt_comp_discBundlePolar hv.1 hv.2).continuousAt_tangentMap
+      (x₀ := ⟨v.proj, v.snd.1⟩) (by simp)).comp_of_eq hdiag.fst.continuousAt rfl
+  · -- the second component times the Hadamard quotient, composed with the projection
+    have hq := (contMDiffOn_hadamardQuotient_mfderiv_rightFundamentalVectorField
+      (Ψ := Ψ)).continuousOn.continuousAt (hW.mem_nhds hv)
+    have ht := (Trivial.homeomorphProd _ ℝ).continuous.snd.comp hdiag.snd
+    exact ht.continuousAt.smul_totalSpace (hq.comp (FiberBundle.continuous_proj _ _).continuousAt)
 
 omit [CompleteSpace E] in
 /-- **The derivative of the tube's polar map with the circle quotient is onto.** Under the
