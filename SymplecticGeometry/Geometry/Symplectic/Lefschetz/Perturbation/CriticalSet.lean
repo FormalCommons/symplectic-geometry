@@ -33,6 +33,10 @@ and uniformly far from the zeros of `s`.
   `∂ (f⁻¹) = -(f ^ 2)⁻¹ • ∂f` (`TauCeti.SmoothAlmostComplexStructure.delFunction_fun_inv`).
 * `SymplecticGeometry.delFunction_pencilQuotient_eq_zero_of_mem_pencilCriticalSet`: at a point
   of the critical set where `s⁰ ≠ 0`, `∂f = 0`, by the first result.
+* `SymplecticGeometry.delFunction_pencilQuotient_eq_zero_of_mem_pencilCriticalSet_of_norm_le`
+  and `SymplecticGeometry.delFunction_pencilQuotient_swap_eq_zero_of_mem_pencilCriticalSet_of_lt`:
+  at a point `a` of the critical set, `∂f a = 0` if `‖s a‖ ≤ 2 * ‖s⁰ a‖`, and `∂f' a = 0` if
+  `2 * ‖s⁰ a‖ < ‖s a‖`.
 * `norm_dbarFunction_pencilQuotient_swap_lt_norm_delFunction_pencilQuotient_swap_iff`, in the
   namespace `SymplecticGeometry`: in the same place, `‖∂̄f'‖ < ‖∂f'‖` exactly where
   `‖∂̄f‖ < ‖∂f‖`, by
@@ -139,6 +143,25 @@ theorem delFunction_pencilQuotient_eq_zero_of_mem_pencilCriticalSet
   rcases mem_pencilCriticalSet_iff.1 ha with ⟨-, -, h⟩ | ⟨h₁, -, h⟩
   · exact h
   · exact (delFunction_pencilQuotient_swap_eq_zero_iff h₀ h₁).1 h
+
+/-- At a point of the critical set where the first component carries at least half of the norm
+of the pair, `∂` of the pencil quotient vanishes: that component is nonzero, since the pair is. -/
+theorem delFunction_pencilQuotient_eq_zero_of_mem_pencilCriticalSet_of_norm_le
+    {s : Π y, PowerBundle P k y × PowerBundle P k y} {a : M} (ha : a ∈ pencilCriticalSet J k s)
+    (h : ‖s a‖ ≤ 2 * ‖(s a).1‖) : J.delFunction (pencilQuotient k s) a = 0 :=
+  delFunction_pencilQuotient_eq_zero_of_mem_pencilCriticalSet ha
+    (Prod.fst_ne_zero_of_norm_le_mul_norm_fst (ne_zero_of_mem_pencilCriticalSet ha) h)
+
+/-- At a point of the critical set where the first component carries less than half of the norm
+of the pair, `∂` of the pencil quotient of the swapped pair vanishes: the point lies in the
+second set of the union. -/
+theorem delFunction_pencilQuotient_swap_eq_zero_of_mem_pencilCriticalSet_of_lt
+    {s : Π y, PowerBundle P k y × PowerBundle P k y} {a : M} (ha : a ∈ pencilCriticalSet J k s)
+    (h : 2 * ‖(s a).1‖ < ‖s a‖) :
+    J.delFunction (pencilQuotient k fun y ↦ (s y).swap) a = 0 := by
+  rcases mem_pencilCriticalSet_iff.1 ha with ⟨-, h', -⟩ | ⟨-, -, h'⟩
+  · exact absurd h' (not_le.2 h)
+  · exact h'
 
 /-- Where both components of the pair are nonzero, `∂̄` of the pencil quotient of the swapped pair
 has smaller norm than its `∂` exactly where the same holds for the pencil quotient: the first
