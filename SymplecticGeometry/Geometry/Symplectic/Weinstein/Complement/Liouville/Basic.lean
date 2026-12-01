@@ -131,7 +131,8 @@ at `t = 0`, inside the interior of the truncation as `T > 0`; a point of the ban
 
 * `SymplecticGeometry.radialRadius`: the radius `ρ`, with `radialRadius_zero`,
   `mul_sq_radialRadius`, `mul_sq_radialRadius_lt_one`, `radialRadius_pos`,
-  `radialRadius_neg_log`, `strictAntiOn_radialRadius`, `contDiffOn_radialRadius` and
+  `radialRadius_neg_log`, `strictAntiOn_radialRadius`, `exists_Ioo_subset_radialRadius_lt`,
+  `contDiffOn_radialRadius` and
   `hasDerivAt_radialRadius`.
 * `SymplecticGeometry.isLocalDiffeomorphAt_radialRadius`: below `T`, the radius is a local
   diffeomorphism.
@@ -318,6 +319,27 @@ theorem isLocalDiffeomorphAt_radialRadius (hk : 0 < k) (hε : π * k * ε ^ 2 < 
     linarith
   exact (hasDerivAt_radialRadius hk hε ht).isLocalDiffeomorphAt (contDiffOn_radialRadius hk hε)
     isOpen_Iio ht (by simp) hne
+
+/-- For `0 < k`, `0 < ε < r₁` and `π k ε² < 1`, each time `t < T = -log (1 - π k ε²)` with
+`ρ t < r₁`, `ρ = radialRadius k ε`, lies with `0` in an interval `(a, T)` on which `ρ < r₁`. -/
+theorem exists_Ioo_subset_radialRadius_lt {r₁ : ℝ} (hk : 0 < k) (hε : 0 < ε)
+    (hkε : π * k * ε ^ 2 < 1) (hεr : ε < r₁) (ht : t < -log (1 - π * k * ε ^ 2))
+    (htr : radialRadius k ε t < r₁) :
+    ∃ a, t ∈ Ioo a (-log (1 - π * k * ε ^ 2)) ∧ (0 : ℝ) ∈ Ioo a (-log (1 - π * k * ε ^ 2)) ∧
+      Ioo a (-log (1 - π * k * ε ^ 2)) ⊆
+        {s | s < -log (1 - π * k * ε ^ 2) ∧ radialRadius k ε s < r₁} := by
+  have hkε0 := mul_pos (mul_pos pi_pos hk) (pow_pos hε 2)
+  have hT : 0 < -log (1 - π * k * ε ^ 2) := neg_pos.2 (log_neg (by linarith) (by linarith))
+  have hm : radialRadius k ε (min t 0) < r₁ := by
+    rcases min_choice t 0 with h | h <;> rw [h]
+    · exact htr
+    · rwa [radialRadius_zero hk hε.le]
+  obtain ⟨a, ha, har⟩ := ((continuous_radialRadius k ε).continuousAt.eventually
+    (gt_mem_nhds hm)).exists_lt
+  have haT : a < -log (1 - π * k * ε ^ 2) := ha.trans_le ((min_le_right _ _).trans hT.le)
+  refine ⟨a, ⟨ha.trans_le (min_le_left _ _), ht⟩, ⟨ha.trans_le (min_le_right _ _), hT⟩,
+    fun s hs ↦ ⟨hs.2, ?_⟩⟩
+  exact ((strictAntiOn_radialRadius hk hkε) haT hs.2 hs.1).trans har
 
 end Radius
 
