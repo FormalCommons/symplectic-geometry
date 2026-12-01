@@ -170,7 +170,7 @@ theorem integral_cexp_neg_mul_eq_finsum_fixedPoints (hσ : σ.IsSymplectic)
     exact h'
   refine hL.differentiableOn.eqOn_of_frequently_ofReal_eq hR.differentiableOn
     isOpen_compl_singleton (isConnected_compl_singleton_of_one_lt_rank (E := ℂ)
-      (by rw [Complex.rank_real_complex]; norm_num) 0).isPreconnected (t₀ := 1) (by simp)
+      Complex.one_lt_rank_real_complex 0).isPreconnected (t₀ := 1) (by simp)
     (Eventually.frequently ?_) hħ
   filter_upwards [nhdsWithin_le_nhds (eventually_gt_nhds one_pos)] with t ht
     using hpos t ht

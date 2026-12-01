@@ -7,6 +7,7 @@ module
 
 public import Mathlib.Topology.Algebra.Module.FiniteDimension
 public import Mathlib.Topology.VectorBundle.Basic
+import TauCeti.Topology.Algebra.Module.FiniteDimension
 
 /-!
 # Fibres of line bundles
@@ -14,10 +15,10 @@ public import Mathlib.Topology.VectorBundle.Basic
 Let `E → B` be a vector bundle over a complete nontrivially normed field `𝕜` whose model fibre `F`
 has dimension one. A nonzero vector `v` of a fibre `E x` spans it, and the map `c ↦ c • v` is a
 continuous linear equivalence `𝕜 ≃L[𝕜] E x` (`VectorBundle.toSpanSingletonEquiv`). Read in the
-trivialization at `x`, it is `c ↦ c • w` for a nonzero vector `w` of `F`, which is a linear
-bijection since `F` has dimension one, and so a homeomorphism, its domain `𝕜` being
-finite-dimensional. A nowhere-zero section of a line bundle over a set thus identifies the
-bundle there with the trivial line bundle.
+trivialization at `x`, it is `c ↦ c • w` for a nonzero vector `w` of `F`: a nonzero continuous
+linear map between the lines `𝕜` and `F`, and so a continuous linear equivalence by Tau Ceti's
+`ContinuousLinearMap.continuousLinearEquivOfRankOne`. A nowhere-zero section of a line bundle
+over a set thus identifies the bundle there with the trivial line bundle.
 
 ## Main definitions and results
 
@@ -51,16 +52,17 @@ variable (F) in
 continuous linear equivalence from the scalars onto the fibre. -/
 def toSpanSingletonEquiv (hF : finrank 𝕜 F = 1) {x : B} (v : E x) (hv : v ≠ 0) : 𝕜 ≃L[𝕜] E x :=
   let e := continuousLinearEquivAt 𝕜 F E x
-  (LinearEquiv.ofBijective (LinearMap.toSpanSingleton 𝕜 F (e v))
-    ⟨smul_left_injective 𝕜 ((map_ne_zero_iff _ e.injective).2 hv),
-      (finrank_eq_one_iff_of_ne_zero' _ ((map_ne_zero_iff _ e.injective).2 hv)).1 hF⟩
-    ).toContinuousLinearEquiv.trans e.symm
+  ((ContinuousLinearMap.toSpanSingleton 𝕜 (e v)).continuousLinearEquivOfRankOne
+    (finrank_self 𝕜) hF fun h ↦ hv (e.injective (by
+      rw [map_zero, ← ContinuousLinearMap.toSpanSingleton_inj (R₁ := 𝕜), h,
+        ContinuousLinearMap.toSpanSingleton_zero]))).trans e.symm
 
 variable (F) in
 @[simp]
 theorem toSpanSingletonEquiv_apply (hF : finrank 𝕜 F = 1) {x : B} (v : E x) (hv : v ≠ 0)
     (c : 𝕜) : toSpanSingletonEquiv F hF v hv c = c • v := by
-  simp [toSpanSingletonEquiv, Trivialization.symm_apply_apply_mk _
+  simp [toSpanSingletonEquiv, ContinuousLinearMap.continuousLinearEquivOfRankOne_apply,
+    Trivialization.symm_apply_apply_mk _
     (FiberBundle.mem_baseSet_trivializationAt' x)]
 
 end VectorBundle
