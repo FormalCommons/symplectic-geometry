@@ -7,6 +7,7 @@ module
 
 public import SymplecticGeometry.Geometry.Symplectic.Weinstein.Complement.DiscBundle.Embedding
 public import SymplecticGeometry.Geometry.Symplectic.Weinstein.Complement.Liouville.Pullback
+import SymplecticGeometry.Geometry.Manifold.MFDeriv.Prod
 import SymplecticGeometry.Geometry.Manifold.VectorField.Pullback
 import TauCeti.Geometry.Symplectic.Liouville.Collar.Basic
 import TauCeti.Geometry.Symplectic.Liouville.Flow.Basic
@@ -282,8 +283,8 @@ private theorem correctedPrimitive_apply_mfderiv_flowOutMap_eq_exp_mul [CompactS
   have hG : G (Fl (u, φ)) ∈ nonzeroOpens hs := by
     rwa [flowOutMap_def] at hmem
   -- The differential of `flowOutMap` by the chain rule.
-  set sw := fun p : ManifoldTotalSpace Circle
-    (Fiber ℂ (PowerModel k) (PowerBundle ((f : B → M) *ᵖ P) k) ℂ) × ℝ ↦ (p.2, p.1)
+  set sw := (Prod.swap : ManifoldTotalSpace Circle
+    (Fiber ℂ (PowerModel k) (PowerBundle ((f : B → M) *ᵖ P) k) ℂ) × ℝ → _)
   have hsw : MDifferentiableAt ((IB.prod (𝓡 1)).prod 𝓘(ℝ)) (𝓘(ℝ).prod (IB.prod (𝓡 1))) sw
       (φ, u) :=
     mdifferentiableAt_snd.prodMk mdifferentiableAt_fst
@@ -298,9 +299,8 @@ private theorem correctedPrimitive_apply_mfderiv_flowOutMap_eq_exp_mul [CompactS
     -- `(Fl ∘ sw) (φ, u)` is `Fl (u, φ)`.
     rfl
   have hw : (Manifold.tangentSpaceProdEquiv (u, φ) w).2 = v.1 := by
-    simp only [w, sw, mdifferentiableAt_snd.mfderiv_prod mdifferentiableAt_fst, mfderiv_fst,
-      mfderiv_snd]
-    rw [Manifold.tangentSpaceProdEquiv_apply]
+    simp only [w, sw]
+    rw [mfderiv_swap, Manifold.tangentSpaceProdEquiv_apply]
     -- The tangent spaces of the products are those of the factors, as type synonyms.
     rfl
   have hpt : (⟨_, hmem⟩ : nonzeroOpens hs) = ⟨_, hG⟩ :=
@@ -422,9 +422,10 @@ theorem correctedPrimitive_apply_mfderiv_flowOutMap [CompactSpace W]
           hT).mdifferentiableAt (by simp)) (mdifferentiableAt_id.prodMk mdifferentiableAt_const)
         v.1)
   have hj : (mfderiv (IB.prod (𝓡 1)) ((IB.prod (𝓡 1)).prod 𝓘(ℝ)) j p.1 v.1).1 = v.1 := by
-    rw [mfderiv_prod_left]
-    -- The first component of `inl`, through the type synonym `TangentSpace`.
-    rfl
+    have h := Manifold.tangentSpaceProdEquiv_mfderiv_prodMk_left (I := IB.prod (𝓡 1))
+      (I' := 𝓘(ℝ)) (x := p.1) (y := (0 : ℝ)) v.1
+    rw [Manifold.tangentSpaceProdEquiv_apply] at h
+    exact (congrArg Prod.fst h :)
   have hpt : (⟨_, he p.1 ▸ hι (e p.1)⟩ : nonzeroOpens hs) =
       ⟨_, flowOutMap_mem_nonzeroOpens f hW ι e hk hε hkε hsrc he hs h0 hι hpq p.1 hT⟩ :=
     Subtype.ext (congrFun hslice p.1)
