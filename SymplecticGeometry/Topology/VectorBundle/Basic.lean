@@ -20,8 +20,6 @@ Mathlib's `Mathlib/Topology/VectorBundle/Basic.lean` and Tau Ceti's
 
 * `Bundle.Trivialization.symm_smul_snd`: for a linear trivialization `e` and a point `y` over its
   base set, `e.symm y.proj (c • (e y).2) = c • y.snd`.
-* `Bundle.Trivialization.snd_apply_mk_zero`: a linear trivialization sends the zero of a fibre
-  over its base set to fibre coordinate `0`.
 * `Bundle.Trivialization.isLinear_restrOpen`: the restriction of a linear trivialization to an
   open set (Mathlib's `Bundle.Trivialization.restrOpen`) is linear.
 * `Bundle.zeroSection_def`: Mathlib's zero section `Bundle.zeroSection F E` sends `x` to
@@ -53,13 +51,6 @@ variable {R B F : Type*} {E : B → Type*} [Semiring R] [TopologicalSpace F] [To
 theorem symm_smul_snd (e : Trivialization F (π F E)) [e.IsLinear R] {y : TotalSpace F E}
     (hy : y.proj ∈ e.baseSet) (c : R) : e.symm y.proj (c • (e y).2) = c • y.snd := by
   rw [e.symm_apply_smul hy, e.symm_proj_apply y hy]
-
-variable (R) in
-/-- A linear trivialization sends the zero of a fibre over its base set to fibre coordinate
-`0`. -/
-theorem snd_apply_mk_zero (e : Trivialization F (π F E)) [e.IsLinear R] {b : B}
-    (hb : b ∈ e.baseSet) : (e ⟨b, 0⟩).2 = 0 := by
-  simpa only [e.coe_linearMapAt_of_mem hb] using map_zero (e.linearMapAt R b)
 
 /-- The restriction of an `R`-linear trivialization to an open set is `R`-linear. -/
 instance isLinear_restrOpen (e : Trivialization F (π F E)) [e.IsLinear R] (s : Set B)

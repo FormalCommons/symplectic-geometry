@@ -18,7 +18,6 @@ import TauCeti.Topology.VectorBundle.Trivialization
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.Pullback
 import SymplecticGeometry.Topology.DiscreteSubset
 import SymplecticGeometry.Topology.FiberBundle.Basic
-import SymplecticGeometry.Topology.VectorBundle.Basic
 import SymplecticGeometry.Topology.VectorBundle.Coordinates
 import SymplecticGeometry.Topology.VectorBundle.ZeroSet
 
@@ -88,8 +87,7 @@ The same holds for a field `Φ y : E₁ (b₁ y) →L[𝕜] E₂ (b₂ y)` betwe
 (`TauCeti.mdifferentiableAt_trivializationAt_clm_apply_of_continuousAt_inCoordinates`,
 `TauCeti.sectionLinearization_clm_apply_of_continuousAt_inCoordinates`), such as the
 differential of a map between manifolds along a section of the tangent bundle; the forms along
-one map follow from these. At the zero, the fibre coordinate of `t` is `0`
-(`Bundle.Trivialization.snd_apply_mk_zero`).
+one map follow from these.
 
 ## Main results
 
@@ -453,8 +451,8 @@ theorem mdifferentiableAt_trivializationAt_clm_apply_of_continuousAt_inCoordinat
       (fun y ↦ (trivializationAt F₂ E₂ (b₂ x) ⟨b₂ y, Φ y (t y)⟩).2) x := by
   refine mdifferentiableAt_of_eventuallyEq_clm_apply
     (ContinuousLinearMap.eventuallyEq_inCoordinates_apply_trivializationAt hb₁ hb₂ Φ t) hΦ ht ?_
-  rw [hx]
-  exact (trivializationAt F₁ E₁ (b₁ x)).snd_apply_mk_zero 𝕜 (mem_baseSet_trivializationAt _ _ _)
+  exact ((trivializationAt F₁ E₁ (b₁ x)).snd_apply_eq_zero_iff 𝕜
+    (mem_baseSet_trivializationAt _ _ _)).2 hx
 
 /-- **The linearization of a section composed with a field of linear maps along two maps, at a
 zero.** Let `b₁ : M → B` and `b₂ : M → B'` be continuous at `x`, let
@@ -475,9 +473,8 @@ theorem sectionLinearization_clm_apply_of_continuousAt_inCoordinates
       (Φ x).comp (sectionLinearization (F := F₁) IM b₁ t x) := by
   have h₁ := mem_baseSet_trivializationAt F₁ E₁ (b₁ x)
   have h₂ := mem_baseSet_trivializationAt F₂ E₂ (b₂ x)
-  have ht0 : (trivializationAt F₁ E₁ (b₁ x) ⟨b₁ x, t x⟩).2 = 0 := by
-    rw [hx]
-    exact (trivializationAt F₁ E₁ (b₁ x)).snd_apply_mk_zero 𝕜 h₁
+  have ht0 : (trivializationAt F₁ E₁ (b₁ x) ⟨b₁ x, t x⟩).2 = 0 :=
+    ((trivializationAt F₁ E₁ (b₁ x)).snd_apply_eq_zero_iff 𝕜 h₁).2 hx
   rw [sectionLinearization_def, sectionLinearization_def,
     mvfderiv_eq_comp_of_eventuallyEq_clm_apply
       (ContinuousLinearMap.eventuallyEq_inCoordinates_apply_trivializationAt hb₁ hb₂ Φ t)
