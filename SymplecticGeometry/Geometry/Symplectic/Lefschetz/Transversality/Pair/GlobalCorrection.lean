@@ -89,7 +89,7 @@ coefficients `w x ∈ ℂ^(2 (n + 1))` of norm at most `δ` on `T` such that, fo
 * at least the same quantity for `s` minus `C₁ * δ`, at every point `y`. -/
 theorem exists_correction_pair_of_separated [FiniteDimensional ℝ E] [T2Space M] [I.Boundaryless]
     [PreconnectedSpace M] [RiemannianBundle (fun x : M ↦ TangentSpace I x)]
-    [IsContinuousRiemannianBundle E (fun x : M ↦ TangentSpace I x)] [∀ y, Nonempty (P y)]
+    [IsContinuousRiemannianBundle E (fun x : M ↦ TangentSpace I x)]
     (hg : ∀ (y : M) (v w : TangentSpace I y), inner ℝ v w = σ.eval₂ y v (J y w))
     (hJ : σ.Compatible J) (hα : IsCircleConnectionForm α) (hρ₀ : 0 < ρ₀) (B C₀ : ℝ) (m : ℕ) :
     ∃ p : ℕ, 0 < p ∧ ∃ δ₀ > 0, ∃ C₁ C₂ c₂ : ℝ, 0 < c₂ ∧ ∀ δ, 0 < δ → δ < δ₀ →
