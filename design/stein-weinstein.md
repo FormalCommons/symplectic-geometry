@@ -6438,14 +6438,20 @@ containing `ι '' closedBall 0 1`:
         that is the weight of one side, and `ψ' / ψ` is unbounded where
         `ψ` tends to `0`. So, with `r = max h_𝓛 h_𝓢 / min h_𝓛 h_𝓢` at
         the crossing and `ρ ≤ 101 * W`, the clause holds only with `B`
-        at least of order `r * log r ^ 2`. Up to `t = 3 / 4` the crossings
-        are those of piece 3 of the profile, where both leaves have
-        slopes in `Icc (1 / 6) (2 / 3)` and radii of order `δ`, so
-        `r` is an absolute constant. From `t = 3 / 4` to `t = 1` they lie
-        on the cylinder of `Σ`, where `u * h_𝓢 ≤ u * φ' ≤ 2 + 16 * μ / Δ`
-        (`ϖ = 0` before `t = 1`, and the shrinking does not move the
-        cylinder), while the lead-in has the radius `x₁ * λ_c`, of order
-        `δ` on `Icc (3 / 4) (7 / 8)` where `φ ≤ 1 / 160`, so `p_y` is of
+        at least of order `r * log r ^ 2`. Before the shift, for
+        `t ≤ 5 / 8`, the crossings are those of piece 3 of the profile,
+        where both leaves have slopes in `Icc (1 / 6) (2 / 3)` and radii
+        of order `δ`, so `r` is an absolute constant. During the shift
+        they pass over the turn and the Struwe piece of `Σ` (piece 3
+        above). Write `t_c ∈ Icc (5 / 8) (3 / 4)` for the first `t` at
+        which they leave the Struwe piece of the profile's leaf for the
+        turn and the cylinder of `Σ`; they stay on these up to `t = 1`,
+        on the cylinder from `t = 3 / 4` on. On `Icc t_c 1`, as
+        `t_c ≥ 5 / 8`, `u * h_𝓢` is of order at most
+        `u * φ' ≤ 2 + 16 * μ / Δ` (`ϖ = 0` before `t = 1`, and the
+        shrinking does not move the cylinder), while the lead-in has a
+        radius of order `δ` on `Icc t_c (7 / 8)`, where `φ ≤ 1 / 160`:
+        at least `x₁ * λ_c` and at most `4 * δ / 3 + w`. So `p_y` is of
         order `1 / δ` there (pieces 2 and 3 of the profile) and so is
         `u * h_𝓛 ≥ (y + s) * p_y / 14`. Then `r` is at least of order
         `1 / (δ₀ * (1 + μ / Δ))`, which `10 ^ 4 * K * δ₀ * (1 + μ) ≤ Δ`
@@ -6455,7 +6461,7 @@ containing `ι '' closedBall 0 1`:
         past the points of slope one (#12632)*, such a `B` leaves a
         margin of order `1 / r` at best, not a power of `γ`. So the
         leaves of #12798 do not give #12794 a
-        `B` that is a power of `γ` on `Icc (3 / 4) 1` in `t`; the change
+        `B` that is a power of `γ` on `Icc t_c 1` in `t`; the change
         of the leaves that this asks for is proposed in an issue of its
         own, and the statement below leaves the label out.
     - *The statement.* In a new file `Surround/GradualJoin/Bounds.lean`,
