@@ -105,8 +105,6 @@ theorem mem_exactForms_of_forall_integralTopForm_wedge_eq_zero
   obtain ⟨g⟩ := nonempty_contMDiffRiemannianMetric (IB := I) (n := ⊤) (F := E)
     (E := fun x : M ↦ TangentSpace I x)
   let : RiemannianBundle (fun x : M ↦ TangentSpace I x) := ⟨g.toRiemannianMetric⟩
-  let : IsContMDiffRiemannianBundle I ∞ E (fun x : M ↦ TangentSpace I x) :=
-    Bundle.instIsContMDiffRiemannianBundle g
   have hl1 : l + 1 = 1 + l := Nat.add_comm l 1
   obtain ⟨η, hη, hβη⟩ := exists_mem_harmonicForms_sub_mem_exactForms o hl1 hβ
   -- The harmonic one-form `γ = ⋆η`, whose Hodge star is `(-1) ^ l • η`.
