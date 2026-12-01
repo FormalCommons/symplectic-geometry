@@ -2493,17 +2493,20 @@ containing `ι '' closedBall 0 1`:
     `S ≤ s * a` alone, with no `0 < t`. Over `R`, a leaf `r = ρ R` has
     `T s = ρ (√s) ^ 2`, so `T' = ρ * ρ' / R` and
     `T'' = (ρ' ^ 2 + ρ * ρ'') / (2 * R ^ 2) - ρ * ρ' / (2 * R ^ 3)` at
-    `R = √s`: `isShapeLevelMarginAt_iff_of_shapeGraphOverR` is the iff above with
-    these values. Over `r`, a leaf `R = χ r` with `χ' r > 0` is
+    `R = √s`. Over `r`, a leaf `R = χ r` with `χ' r > 0` is
     `s = X t'` with `X t' = χ (√t') ^ 2`, so `T` is the local inverse
     of `X`, `T' = r / (χ * χ')` and `T'' = -X'' / X' ^ 3` with
     `X' = χ * χ' / r` and
     `X'' = (χ' ^ 2 + χ * χ'') / (2 * r ^ 2) - χ * χ' / (2 * r ^ 3)`,
-    by `ContDiffAt.iteratedDeriv_two_to_local_left_inverse`:
-    `isShapeLevelMarginAt_iff_of_shapeGraph` is the iff with these values.
+    by `ContDiffAt.iteratedDeriv_two_to_local_left_inverse`.
     In particular `T' ≤ 1 - 2 * ε` is
     `χ' / r - 1 / χ ≥ 2 * ε * χ' / r`, the book's (4.3) with a margin
-    relative to its larger term. Which of the three forms each leaf of
+    relative to its larger term. The iff with these values substituted
+    gets no statement of its own, over `R` or over `r`: it is a step of
+    the proofs of `isShapeLevelMarginAt_shapeGraphOverR_iff` and
+    `isShapeLevelMarginAt_shapeGraph_iff` below, which state the same
+    condition multiplied out, so that each kind of leaf has one iff.
+    Which of the three forms (over `s`, over `R`, over `r`) each leaf of
     the route uses is for #12116.
   - *Building issues*, in order, each blocked by the earlier ones it
     names; the reduction 14d8a (#12110) does not block them.
@@ -2520,11 +2523,9 @@ containing `ι '' closedBall 0 1`:
       `IsShapeLevelMarginAt.div_four_mul_norm_sq_le_re_leviForm_add`
       (`Surround/ConvexShape/Margin.lean`), about 350 lines, blocked by
       the first two.
-    - The leaf forms `isShapeLevelMarginAt_iff_of_graph`,
-      `isShapeLevelMarginAt_of_graph`,
-      `isShapeLevelMarginAt_iff_of_shapeGraphOverR` and
-      `isShapeLevelMarginAt_iff_of_shapeGraph` (same file), about 350
-      lines, blocked by the third.
+    - The leaf forms `isShapeLevelMarginAt_iff_of_graph` and
+      `isShapeLevelMarginAt_of_graph` (same file), blocked by the
+      third.
   - *The margin of Struwe's solutions (#12137; the book's Lemma 4.31,
     the quantitative form of Lemma 4.15).* The leaves of the families of
     14d5 are Struwe shapes near the radius `δ` (the leaves `ℓ ≥ C * δ`
@@ -2542,7 +2543,7 @@ containing `ι '' closedBall 0 1`:
       `2 * ε * (χ' ^ 3 + χ') / r ≤ χ'' + χ' ^ 3 / r - 1 / χ r`:
       the two inequalities of `isConvexShapeAt_iff` (the book's (4.3)
       and (4.4)) with margins relative to `χ' / r` and to
-      `(χ' ^ 3 + χ') / r`. It is `isShapeLevelMarginAt_iff_of_shapeGraph`
+      `(χ' ^ 3 + χ') / r`. It is `isShapeLevelMarginAt_iff_of_graph`
       with `T' = r / (χ r * χ')` and the value of `T''` above: then
       `t + s * T' ^ 2 = r ^ 2 * (1 + 1 / χ' ^ 2)`, the first right side
       of the iff is `r ^ 3 / χ' ^ 3` times the right side of (4.4), the
@@ -2635,7 +2636,7 @@ containing `ι '' closedBall 0 1`:
       that no step uses, so it gets no statement of its own.
     - *Building issues*, in order:
       - `isShapeLevelMarginAt_shapeGraph_iff`
-        (`Surround/ConvexShape/Margin.lean`), about 100 lines, blocked
+        (`Surround/ConvexShape/Margin.lean`), blocked
         by the leaf forms (the fourth building issue of the previous
         list).
       - `isShapeLevelMarginAt_struweShape_of_le` and
@@ -2661,30 +2662,16 @@ containing `ι '' closedBall 0 1`:
     (`Hₜ = a`, `c = 1 / a`), so `63 / 128` for the level `64 * t - s`
     of `Ψst`. Through `isShapeLevelMarginAt_comp_iff` the same holds
     for `g` of these levels.
-  - *Leaves over `r`, in the book's terms.*
-    `isShapeLevelMarginAt_shapeGraph_sq_sq_iff`: for `χ` `C²` at `r`,
-    `0 < r`, `0 < χ r` and `0 < deriv χ r`,
-    `IsShapeLevelMarginAt ε (shapeGraph χ) (χ r ^ 2, r ^ 2)` holds if
-    and only if, with `χ'`, `χ''` the derivatives at `r`,
-    `2 * ε * χ' / r ≤ χ' / r - 1 / χ r` and
-    `2 * ε * χ' * (1 + χ' ^ 2) / r ≤ χ'' + χ' ^ 3 / r - 1 / χ r`: the
-    two inequalities of `isConvexShapeAt_iff` with a margin. It is
-    `isShapeLevelMarginAt_iff_of_shapeGraph` with `s = χ r ^ 2`,
-    `t = r ^ 2`, `T' = r / (χ * χ')` and `T''` as there, multiplied out:
-    `T' ≤ 1 - 2 * ε` becomes the first inequality here after
-    multiplication by `χ' / r`; of the two bounds on
-    `2 * ε * (t + s * T' ^ 2)`, multiplied by `χ' ^ 3 / r ^ 3`, the one
-    with `s * T' ^ 2 * (1 - T')` becomes the second inequality here,
-    and the one with `2 * s * T' ^ 2` becomes
-    `0 ≤ χ'' + (1 - 2 * ε) * χ' * (1 + χ' ^ 2) / r`, which the second
-    one here implies since `0 < χ' / r + 1 / χ r`; and `ε ≤ 1` follows
-    from the first one here, which gives `ε < 1 / 2`.
+  - *Leaves over `r`.* The three leaves below are graphs `R = χ r` with
+    `0 < χ r` and `0 < χ'`, so their margins come from
+    `isShapeLevelMarginAt_shapeGraph_iff` (`ConvexShape/Margin.lean`),
+    and this file states no iff of its own.
   - `isShapeLevelMarginAt_sqrt` (`S`): for `0 < a`, `0 < r` and any
     `ℓ`, `IsShapeLevelMarginAt ((a - 1) / (2 * a))
     (shapeGraph fun r ↦ √(ℓ ^ 2 + a * r ^ 2)) (ℓ ^ 2 + a * r ^ 2, r ^ 2)`.
     With `χ' = a * r / χ` and `χ'' = a * ℓ ^ 2 / χ ^ 3`
     (`Real.deriv_sqrt_mul_sq_add`, `Real.iteratedDeriv_two_sqrt_mul_sq_add`)
-    both inequalities above are equalities at this `ε`: the first reads
+    both inequalities of that iff are equalities at this `ε`: the first reads
     `2 * ε * a ≤ a - 1` after multiplication by `χ`, the second
     `2 * ε * a * P ≤ (a - 1) * P` after multiplication by `χ ^ 3`, with
     `P = ℓ ^ 2 + a * (a + 1) * r ^ 2`. The margin is that of the
@@ -2735,10 +2722,9 @@ containing `ι '' closedBall 0 1`:
   - `isShapeLevelMarginAt_snd` and `isShapeLevelMarginAt_mul_snd_sub_fst`,
     about 80 lines, blocked by the building issue of
     `IsShapeLevelMarginAt` above.
-  - `isShapeLevelMarginAt_shapeGraph_sq_sq_iff`,
-    `isShapeLevelMarginAt_sqrt`, `isShapeLevelMarginAt_quadratic` and
-    `isShapeLevelMarginAt_linear`, about 300 lines, blocked by the first
-    and by the building issue of the leaf forms above.
+  - `isShapeLevelMarginAt_sqrt`, `isShapeLevelMarginAt_quadratic` and
+    `isShapeLevelMarginAt_linear`, blocked by the first and by the
+    building issue of `isShapeLevelMarginAt_shapeGraph_iff` above.
 
   *The route of the families (#12157).* The leaves with margins above
   are put together into families in the label along route (b): new
@@ -2994,7 +2980,7 @@ containing `ι '' closedBall 0 1`:
     `2 * ε * (1 + ρ' ^ 2) / ρ R ≤ 1 / ρ R - ρ' ^ 3 / R - ρ''` and
     `2 * ε * (1 + ρ' ^ 2) / ρ R ≤ (1 + ρ' ^ 2) / ρ R - ρ''`: the three
     inequalities of `isConvexShapeOverRAt_iff` with margins. It is
-    `isShapeLevelMarginAt_iff_of_shapeGraphOverR` multiplied out: with
+    `isShapeLevelMarginAt_iff_of_graph` multiplied out: with
     `s = R ^ 2`, `t = ρ ^ 2`, `T' = ρ * ρ' / R` and `T''` as there,
     `t + s * T' ^ 2 = ρ ^ 2 * (1 + ρ' ^ 2)`,
     `1 - T' - 2 * s * T'' = 1 - ρ' ^ 2 - ρ * ρ''`, so the two right

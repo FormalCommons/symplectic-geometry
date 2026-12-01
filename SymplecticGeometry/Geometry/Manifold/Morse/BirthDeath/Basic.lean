@@ -11,7 +11,7 @@ public import TauCeti.Geometry.Manifold.Morse.CriticalPoints
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 public import SymplecticGeometry.Geometry.Manifold.Morse.Bott.Chart.LocalDiffeomorph
 public import Mathlib.Geometry.Manifold.LocalDiffeomorph
-import SymplecticGeometry.Geometry.Manifold.Morse.LocalDiffeomorph
+import TauCeti.Geometry.Manifold.Morse.LocalDiffeomorph
 import SymplecticGeometry.Logic.Equiv.PartialEquiv
 import SymplecticGeometry.Analysis.Calculus.FDeriv.Pi
 import SymplecticGeometry.Analysis.Calculus.Hadamard
@@ -104,7 +104,7 @@ the quadratic part (`TauCeti.MorseBottChart.pullback`), whose chart is `A⁻¹ �
 a linear equivalence `A : E' ≃L[ℝ] E` of the models. The quadratic part of `f ∘ Φ` agrees with
 that of `f` after `Φ` only on the source, so the Morse–Bott chart is moved to it by
 `TauCeti.MorseBottChart.congr`. Nondegenerate critical points pull back by
-`IsLocalDiffeomorphAt.isManifoldNondegenerateCriticalPoint_comp`.
+`IsLocalDiffeomorphAt.isManifoldNondegenerateCriticalPoint_comp_iff`.
 
 The birth–death chart of `BirthDeathChart.nonempty_of_comp_eventuallyEq` is the pull-back
 of the chart of `g` along the chosen local inverse `Ψ` of `Φ`, a chart for `g ∘ Ψ` at `Φ y`, moved
@@ -113,7 +113,7 @@ to `f` by `BirthDeathChart.congr` after restricting it to where `g ∘ Ψ = f`. 
 go from `g` to `F ∘ Φ` by their germ invariance (`Filter.EventuallyEq.mem_criticalPoints_iff`,
 `TauCeti.IsManifoldNondegenerateCriticalPoint.congr_of_eventuallyEq`), and then to `F` by
 `IsLocalDiffeomorphAt.mem_criticalPoints_comp_iff` and
-`IsLocalDiffeomorphAt.isManifoldNondegenerateCriticalPoint_of_comp`.
+`IsLocalDiffeomorphAt.isManifoldNondegenerateCriticalPoint_comp_iff`.
 
 The finiteness of the critical points of a generalized Morse function in a compact set, or in a
 sublevel set of a proper one bounded below, uses only that its critical points are isolated:
@@ -917,7 +917,7 @@ theorem comp_isLocalDiffeomorph {E' : Type*} [NormedAddCommGroup E'] [NormedSpac
   refine ⟨hf.contMDiff.comp hΦ.contMDiff, fun y hy ↦ ?_⟩
   rw [(hΦ y).mem_criticalPoints_comp_iff (by simp)] at hy
   rcases hf.2 (Φ y) hy with hnd | hbd
-  · exact .inl ((hΦ y).isManifoldNondegenerateCriticalPoint_comp (by simp) hnd)
+  · exact .inl (((hΦ y).isManifoldNondegenerateCriticalPoint_comp_iff (by simp)).2 hnd)
   · exact .inr ⟨hbd.some.pullback (hΦ y) ((hΦ y).mfderivToContinuousLinearEquiv (by simp))⟩
 
 /-- Pulling a generalized Morse function back along a diffeomorphism `σ : M' ≃ M` gives a
@@ -945,7 +945,7 @@ theorem isGeneralizedMorse_of_forall_exists_comp_eventuallyEq [IsManifold 𝓘(�
   obtain ⟨y, rfl, hΦ, hFg⟩ := h x hx
   rw [← hΦ.mem_criticalPoints_comp_iff (by simp), hFg.mem_criticalPoints_iff] at hx
   rcases hg.2 y hx with hnd | hbd
-  · exact .inl (hΦ.isManifoldNondegenerateCriticalPoint_of_comp (by simp)
+  · exact .inl ((hΦ.isManifoldNondegenerateCriticalPoint_comp_iff (by simp)).1
       (hnd.congr_of_eventuallyEq hFg.symm))
   · exact .inr (hbd.some.nonempty_of_comp_eventuallyEq hΦ hFg)
 
