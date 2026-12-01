@@ -9,11 +9,11 @@ public import Mathlib.Geometry.Manifold.VectorBundle.Hom
 public import Mathlib.Topology.Algebra.Module.Complement
 public import TauCeti.Geometry.Symplectic.Lagrangian.Embedding.Symplectic.Normal
 public import TauCeti.Geometry.Symplectic.Lagrangian.SymplecticTangent
+import SymplecticGeometry.Topology.Algebra.Module.FiniteDimension
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.Orthogonal
 import SymplecticGeometry.Geometry.Symplectic.Manifold.Flat
 import TauCeti.Geometry.Manifold.VectorBundle.Hom.Basic
 import TauCeti.Geometry.Manifold.VectorBundle.Pullback
-import TauCeti.Geometry.Manifold.VectorBundle.Tangent.Subbundle
 
 /-!
 # The projection onto the tangent images of a symplectic submanifold
@@ -48,12 +48,9 @@ extends `P` to a smooth section of `End(TX)` over all of `X`.
 
 ## Implementation notes
 
-The smoothness comes from
-`TauCeti.HasLocalContMDiffSubbundleFrames.contMDiff_totalSpace_projection_orthogonal`
-(`SymplecticGeometry/Geometry/Manifold/VectorBundle/Orthogonal.lean`), applied to the frames of
-the tangent images (Tau Ceti's
-`Manifold.IsImmersion.hasLocalContMDiffSubbundleFrames_range_mfderiv`) and to the flat maps of
-`σ` along `f`, as for
+The smoothness comes from `Manifold.IsImmersion.contMDiff_totalSpace_projection_range_mfderiv`
+(`SymplecticGeometry/Geometry/Manifold/VectorBundle/Orthogonal.lean`), applied to the flat maps
+of `σ` along `f`, as for
 `TauCeti.SmoothEmbedding.contMDiff_projection_orthogonalTangentRange`
 (`SymplecticGeometry/Geometry/Symplectic/Manifold/AlmostComplex/NormalSplitting.lean`), where the
 form lives on `f *ᵖ TX` and the complements come from an almost complex structure. Tau Ceti's
@@ -89,7 +86,7 @@ theorem HasSymplecticTangentImages.isTopCompl (h : hσ.HasSymplecticTangentImage
     (LinearMap.range (mfderiv J I f x).toLinearMap).IsTopCompl
       ((hσ.symplecticFormAt (f x)).orthogonal (LinearMap.range (mfderiv J I f x).toLinearMap)) :=
   have : FiniteDimensional ℝ (TangentSpace I (f x)) := inferInstanceAs (FiniteDimensional ℝ E)
-  ⟨h.isCompl x, LinearMap.continuous_of_finiteDimensional _⟩
+  Submodule.IsCompl.isTopCompl_of_finiteDimensional (h.isCompl x)
 
 end SmoothTwoForm.IsNondegenerate
 
@@ -207,17 +204,12 @@ theorem contMDiff_totalSpace_symplecticTangentProjection :
       (fun p : TotalSpace E ((f : Z → X) *ᵖ (TangentSpace I)) ↦
         TotalSpace.mk' E (E := (f : Z → X) *ᵖ (TangentSpace I)) p.proj
           (f.symplecticTangentProjection h p.proj p.snd)) := by
-  have hc (z : Z) : IsCompl (LinearMap.range (mfderiv I' I f z).toLinearMap)
-      (LinearMap.BilinForm.orthogonal (σ.flat (f z)).toLinearMap₁₂
-        (LinearMap.range (mfderiv I' I f z).toLinearMap)) :=
-    (hσ.orthogonal_flat (f z) _).symm ▸ h.isCompl z
-  refine ((f.isImmersion.hasLocalContMDiffSubbundleFrames_range_mfderiv (by simp)
-    (by simp)).contMDiff_totalSpace_projection_orthogonal
-      (SmoothTwoForm.contMDiff_flat_pullback σ f f.contMDiff) hc).congr fun p ↦ ?_
+  refine (f.isImmersion.contMDiff_totalSpace_projection_range_mfderiv (by simp)
+    (SmoothTwoForm.contMDiff_flat_pullback σ f f.contMDiff) (fun z ↦ hσ.orthogonal_flat (f z) _)
+    h.isCompl).congr fun p ↦ ?_
   refine congrArg (TotalSpace.mk p.proj) ?_
   rw [symplecticTangentProjection_def, Submodule.coe_projectionL]
-  congr 2
-  exact (hσ.orthogonal_flat (f p.proj) _).symm
+  congr 1
 
 /-- **The projection onto the tangent images is smooth along `f`.** The projections of
 `T_(f z) X` onto the tangent images of `f` along their symplectic complements form a smooth

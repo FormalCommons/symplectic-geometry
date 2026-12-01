@@ -183,6 +183,7 @@ theorem powerConnection_eq_I_mul_ofSubsingleton_smul {u : Π y, PowerBundle P k 
   rw [powerConnection_eq_I_mul_phaseForm_smul α k hu hnorm v,
     ContinuousAlternatingMap.ofSubsingleton_apply_apply, Matrix.cons_val_zero]
 
+omit [∀ b, Nonempty (P b)] in
 /-- Let `σ` be a smooth section of `P` over an open set `U`, and `s = [σ, f]` on `U`, with `f`
 differentiable at `x ∈ U` and `‖f x‖ = 1`. For a connection form `α`, the phase form
 `v ↦ ⟪i s x, D_k s x v⟫` of `s` at `x` is `⟪i f x, df_x v⟫ + k (σ^* α)_x v`. -/

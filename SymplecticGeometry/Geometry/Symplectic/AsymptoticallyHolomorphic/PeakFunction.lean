@@ -61,7 +61,8 @@ The model `∂̄` and `∂`, `SymplecticGeometry.modelDbar` and
   `SymplecticGeometry.eventually_tsupport_peakFunction_mul_subset_ball`).
 * `SymplecticGeometry.contDiff_gaussian`, `SymplecticGeometry.contDiff_ofReal_gaussian`,
   `SymplecticGeometry.contDiff_ofReal_exp_norm_sq_div_four`:
-  the Gaussian `exp (-‖z‖ ^ 2 / 4)` and its inverse `exp (‖z‖ ^ 2 / 4)` are smooth;
+  the Gaussian `exp (-‖z‖ ^ 2 / 4)` and its inverse `exp (‖z‖ ^ 2 / 4)` are smooth,
+  so the complex Gaussian is differentiable (`SymplecticGeometry.differentiableAt_ofReal_gaussian`);
   `SymplecticGeometry.three_div_four_le_exp_neg_norm_sq_div_four`: the Gaussian is at least
   `3 / 4` on the closed unit ball; `SymplecticGeometry.fderiv_ofReal_gaussian_apply`: its
   derivative at `z` in the direction `v` is `-⟪z, v⟫ / 2` times its value.
@@ -76,9 +77,8 @@ The model `∂̄` and `∂`, `SymplecticGeometry.modelDbar` and
   `SymplecticGeometry.exists_jetNormAt_peakFunction_mul_le`: the **uniform Gaussian jet bounds**,
   `jetNormAt ℝ r (peakFunction k) z ≤ C * (1 + ‖z‖) ^ N * exp (-c * ‖z‖ ^ 2)` with `C`, `N` and
   `c > 0` independent of `k` and `z`, and the same for `peakFunction_mul k j`, uniformly in `j`.
-* `SymplecticGeometry.modelDbar_gaussian`, `SymplecticGeometry.modelDbar_coord_mul_gaussian`: the
-  Gaussian `exp (-‖z‖ ^ 2 / 4)` and `z_j` times it have model `∂̄` zero, and so does `ℓ` times
-  it for `ℓ` complex linear for `J₀`
+* `SymplecticGeometry.modelDbar_gaussian`: the Gaussian `exp (-‖z‖ ^ 2 / 4)` has model `∂̄`
+  zero, and so does `ℓ` times it for `ℓ` complex linear for `J₀`, such as a complex coordinate
   (`SymplecticGeometry.modelDbar_mul_gaussian_eq_zero_of_isComplexLinear`);
   `SymplecticGeometry.modelDel_gaussian`: its model `∂` at `z` is its value times
   `gaussianConnectionForm z`.
@@ -252,6 +252,11 @@ theorem contDiff_gaussian [InnerProductSpace ℝ E] {n : WithTop ℕ∞} :
 theorem contDiff_ofReal_gaussian [InnerProductSpace ℝ E] {n : WithTop ℕ∞} :
     ContDiff ℝ n fun z : E ↦ (Real.exp (-‖z‖ ^ 2 / 4) : ℂ) :=
   Complex.ofRealCLM.contDiff.comp (contDiff_gaussian (E := E))
+
+/-- The Gaussian `exp (-‖z‖ ^ 2 / 4)`, as a complex function, is differentiable at every point. -/
+theorem differentiableAt_ofReal_gaussian [InnerProductSpace ℝ E] (z : E) :
+    DifferentiableAt ℝ (fun y : E ↦ (Real.exp (-‖y‖ ^ 2 / 4) : ℂ)) z :=
+  contDiff_ofReal_gaussian.differentiable one_ne_zero z
 
 /-- The derivative of the Gaussian `exp (-‖z‖ ^ 2 / 4)`, as a complex function: at `z`, in the
 direction `v`, it is `-⟪z, v⟫ / 2` times the value at `z`. -/
@@ -566,18 +571,6 @@ theorem modelDel_gaussian (z : StdSpace ι) :
   rw [modelDel_def, modelDelWith_def, modelConnection_gaussian, map_smul,
     complexLinearPartContinuousLinearMap_gaussianConnectionForm, ← Complex.coe_smul]
 
-/-- **`z_j` times the Gaussian is model-holomorphic**: the model `∂̄` of
-`z ↦ z_j * exp (-‖z‖ ^ 2 / 4)` vanishes. -/
-theorem modelDbar_coord_mul_gaussian (j : ι) :
-    modelDbar (fun z : StdSpace ι ↦
-      (complexToRealEuclidean ι).symm z j * (Real.exp (-‖z‖ ^ 2 / 4) : ℂ)) = 0 := by
-  ext z : 1
-  have hG : ContDiff ℝ 1 fun y : StdSpace ι ↦ (Real.exp (-‖y‖ ^ 2 / 4) : ℂ) :=
-    contDiff_ofReal_gaussian
-  rw [modelDbar_coord_mul (hG.differentiable one_ne_zero z) j, modelDbar_gaussian]
-  ext v
-  simp
-
 /-- **A complex-linear map times the Gaussian is model-holomorphic.** For `ℓ` complex linear for
 `J₀` and multiplication by `i`, the model `∂̄` of `z ↦ ℓ z * exp (-‖z‖ ^ 2 / 4)` vanishes at
 every point. -/
@@ -587,7 +580,7 @@ theorem modelDbar_mul_gaussian_eq_zero_of_isComplexLinear {ℓ : StdSpace ι →
     (z : StdSpace ι) :
     modelDbar (fun y ↦ ℓ y * (Real.exp (-‖y‖ ^ 2 / 4) : ℂ)) z = 0 := by
   have hG : DifferentiableAt ℝ (fun y : StdSpace ι ↦ (Real.exp (-‖y‖ ^ 2 / 4) : ℂ)) z :=
-    (contDiff_ofReal_gaussian (n := 1)).differentiable one_ne_zero z
+    differentiableAt_ofReal_gaussian z
   rw [modelDbar_mul ℓ.differentiableAt hG, modelDbar_gaussian,
     flatDbar_eq_zero_of_isComplexLinear hℓ]
   ext v
@@ -693,14 +686,12 @@ private theorem modelDbar_peakFunction_eq (k : ℕ) :
   have hχ : ContDiff ℝ 1 fun y : StdSpace ι ↦
       ((peakCutoff (‖y‖ / (k : ℝ) ^ (1 / 6 : ℝ)) : ℝ) : ℂ) :=
     Complex.ofRealCLM.contDiff.comp (contDiff_peakCutoff_norm_div (by positivity))
-  have hG : ContDiff ℝ 1 fun y : StdSpace ι ↦ (Real.exp (-‖y‖ ^ 2 / 4) : ℂ) :=
-    contDiff_ofReal_gaussian
   have hP : peakFunction (E := StdSpace ι) k = fun y ↦
       ((peakCutoff (‖y‖ / (k : ℝ) ^ (1 / 6 : ℝ)) : ℝ) : ℂ) * (Real.exp (-‖y‖ ^ 2 / 4) : ℂ) := by
     ext y
     rw [peakFunction_def, Complex.ofReal_mul]
   ext z : 1
-  rw [hP, modelDbar_mul (hχ.differentiable one_ne_zero z) (hG.differentiable one_ne_zero z),
+  rw [hP, modelDbar_mul (hχ.differentiable one_ne_zero z) (differentiableAt_ofReal_gaussian z),
     modelDbar_gaussian, cutoffDbar]
   ext v
   simp [Complex.real_smul]

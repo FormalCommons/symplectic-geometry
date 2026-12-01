@@ -127,7 +127,7 @@ theorem flatDbar_mul_exp_eq_smul_modelDbar {f : StdSpace ι → ℂ} {w : StdSpa
   have hq : DifferentiableAt ℝ (fun y ↦ f y * E y) w :=
     hf.mul ((contDiff_ofReal_exp_norm_sq_div_four (n := 1)).differentiable one_ne_zero w)
   have hG : DifferentiableAt ℝ G w :=
-    (contDiff_ofReal_gaussian (n := 1)).differentiable one_ne_zero w
+    differentiableAt_ofReal_gaussian w
   have hf' : f = fun y ↦ (f y * E y) * G y := by
     funext y
     rw [mul_assoc, hEG, mul_one]
@@ -162,7 +162,7 @@ theorem modelDel_mul_gaussian {q : StdSpace ι → ℂ} {z : StdSpace ι}
     modelDel (fun y ↦ q y * Real.exp (-‖y‖ ^ 2 / 4)) z =
       Real.exp (-‖z‖ ^ 2 / 4) • (flatDel q z + q z • gaussianConnectionForm z) := by
   have hG : DifferentiableAt ℝ (fun y : StdSpace ι ↦ (Real.exp (-‖y‖ ^ 2 / 4) : ℂ)) z :=
-    (contDiff_ofReal_gaussian (n := 1)).differentiable one_ne_zero z
+    differentiableAt_ofReal_gaussian z
   rw [modelDel_mul hq hG, modelDel_gaussian]
   ext v
   simp only [add_apply, smul_apply, smul_eq_mul, Complex.real_smul]
@@ -202,7 +202,7 @@ theorem norm_modelConnection_mul_gaussian_le {q : StdSpace ι → ℂ} {z : StdS
     ‖modelConnection (fun y ↦ q y * Real.exp (-‖y‖ ^ 2 / 4)) z‖ ≤
       Real.exp (-‖z‖ ^ 2 / 4) * (‖fderiv ℝ q z‖ + ‖z‖ * ‖q z‖ / 2) := by
   have hGd : DifferentiableAt ℝ (fun y : StdSpace ι ↦ (Real.exp (-‖y‖ ^ 2 / 4) : ℂ)) z :=
-    (contDiff_ofReal_gaussian (n := 1)).differentiable one_ne_zero z
+    differentiableAt_ofReal_gaussian z
   rw [modelConnection_mul hq hGd, modelConnection_gaussian]
   refine (norm_add_le _ _).trans ?_
   rw [norm_smul, norm_smul, norm_smul, Complex.norm_real,
@@ -578,7 +578,7 @@ theorem eventually_div_four_le_transversalityQuantity_of_mul_gaussian
     k ⟨hk, hkz⟩ x s q z hz hfeq hq hB hmax
   obtain ⟨hzb, ht1, ht2⟩ := hkz z hz _ (norm_nonneg _) hB
   have hGd : DifferentiableAt ℝ (fun y : StdSpace ι ↦ (Real.exp (-‖y‖ ^ 2 / 4) : ℂ)) z :=
-    (contDiff_ofReal_gaussian (n := 1)).differentiable one_ne_zero z
+    differentiableAt_ofReal_gaussian z
   have hs : DifferentiableAt ℝ (D.reading k x s) z := (hq.mul hGd).congr_of_eventuallyEq hfeq
   set G := Real.exp (-‖z‖ ^ 2 / 4)
   set a := ‖q z‖
