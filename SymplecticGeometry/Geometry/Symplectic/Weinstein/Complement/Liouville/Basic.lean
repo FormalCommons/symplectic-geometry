@@ -196,6 +196,11 @@ section Radius
 
 variable {k ε t : ℝ}
 
+/-- For `k ≥ 0` and `π k ε² < 1`, every radius `0 ≤ r ≤ ε` satisfies `π k r² < 1`. -/
+theorem pi_mul_mul_sq_lt_one_of_le {r : ℝ} (hk : 0 ≤ k) (hkε : π * k * ε ^ 2 < 1) (hr₀ : 0 ≤ r)
+    (hrε : r ≤ ε) : π * k * r ^ 2 < 1 :=
+  (mul_le_mul_of_nonneg_left (pow_le_pow_left₀ hr₀ hrε 2) (mul_nonneg pi_pos.le hk)).trans_lt hkε
+
 /-- The **radius of the radial integral curves**: for `k > 0` and `ε > 0` with `π k ε² < 1`,
 the function `ρ t = √((1 - (1 - π k ε²) eᵗ) / (π k))`, so that `π k ρ(t)² = 1 - (1 - π k ε²) eᵗ`
 for `t ≤ -log (1 - π k ε²)`, with `ρ 0 = ε`. It solves `ρ' = (π ρ² - 1/k) / (2 π ρ)` where it is
@@ -792,9 +797,7 @@ private theorem continuousOn_radialEndMap :
         have := hρ hp.1
         -- The membership in `{q | π k q.2 ² < 1}` unfolds to this inequality.
         change π * k * radialRadius k ε p.1 ^ 2 < 1
-        calc π * k * radialRadius k ε p.1 ^ 2 ≤ π * k * ε ^ 2 :=
-              mul_le_mul_of_nonneg_left (pow_le_pow_left₀ this.1 this.2 2) (mul_pos pi_pos hk').le
-          _ < 1 := hkε
+        exact pi_mul_mul_sq_lt_one_of_le hk'.le hkε this.1 this.2
   exact Ψ.contMDiffOn.continuousOn.comp hP fun p hp ↦ hsrc _ _ (hρ hp.1)
 
 omit [FiniteDimensional ℝ EB] [IB.Boundaryless] [FiniteDimensional ℝ E] [IsManifold I ∞ M] in

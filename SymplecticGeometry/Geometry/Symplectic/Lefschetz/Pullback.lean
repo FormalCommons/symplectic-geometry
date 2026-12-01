@@ -8,10 +8,10 @@ module
 public import SymplecticGeometry.Geometry.Symplectic.Lefschetz.Basic
 public import TauCeti.Geometry.Symplectic.Manifold.AlmostComplex.Pullback
 public import SymplecticGeometry.Geometry.Manifold.ModelTransport.Remodel
+import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.Basic
 import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.Pullback
 import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.LocalPullback
 import SymplecticGeometry.LinearAlgebra.BilinearForm.Nondegenerate
-import TauCeti.Geometry.Manifold.Diffeomorph.Basic
 import TauCeti.Geometry.Manifold.LocalDiffeomorph.Constructions
 
 /-!
@@ -84,23 +84,19 @@ pulled-back structure `J.pullback φ`, with the same affine chart. -/
 theorem pullback {x : X} {ψ : PartialDiffeomorph I' 𝓘(ℝ, Fin 2 → ℂ) Y (Fin 2 → ℂ) ∞} {i : Fin 2}
     (φ : X ≃ₘ⟮I, I'⟯ Y) (h : IsLefschetzChart J π (φ x) ψ i) :
     IsLefschetzChart (J.pullback φ) (π ∘ φ) x (φ.toPartialDiffeomorph.trans ψ) i := by
-  have hsrc : (φ.toPartialDiffeomorph.trans ψ).source = φ ⁻¹' ψ.source := by
-    simp
-  have hcoe : ⇑(φ.toPartialDiffeomorph.trans ψ) = ψ ∘ φ := by
-    rw [PartialDiffeomorph.coe_trans, Diffeomorph.coe_toPartialDiffeomorph]
   refine ⟨?_, ?_, fun y hy ↦ ?_, fun y hy ↦ ?_, fun y hy ↦ ?_⟩
-  · rw [hsrc]
+  · rw [φ.toPartialDiffeomorph_trans_source]
     exact h.mem_source
-  · rw [hcoe, Function.comp_apply]
+  · rw [φ.coe_toPartialDiffeomorph_trans, Function.comp_apply]
     exact h.apply_eq_zero
-  · rw [hsrc] at hy
+  · rw [φ.toPartialDiffeomorph_trans_source] at hy
     exact h.source_subset hy
-  · rw [hsrc] at hy
-    rw [hcoe]
+  · rw [φ.toPartialDiffeomorph_trans_source] at hy
+    rw [φ.coe_toPartialDiffeomorph_trans]
     exact (h.isPseudoholomorphicAt _ hy).comp
       (isPseudoholomorphic_iff.1 (SmoothAlmostComplexStructure.isPseudoholomorphic_pullback φ J) y)
-  · rw [hsrc] at hy
-    rw [hcoe]
+  · rw [φ.toPartialDiffeomorph_trans_source] at hy
+    rw [φ.coe_toPartialDiffeomorph_trans]
     exact h.affineChart_apply _ hy
 
 end IsLefschetzChart
@@ -174,21 +170,17 @@ theorem pullback (h : IsLefschetzPencil σ J B π) (φ : X ≃ₘ⟮I, I'⟯ Y)
     have hφb : φ b ∈ B := by
       simpa using (hB b).not.1 (by simpa using hb)
     obtain ⟨ψ, h0, h1, h2, h3⟩ := h.exists_chart (φ b) hφb
-    have hsrc : (φ.toPartialDiffeomorph.trans ψ).source = φ ⁻¹' ψ.source := by
-      simp
-    have hcoe : ⇑(φ.toPartialDiffeomorph.trans ψ) = ψ ∘ φ := by
-      rw [PartialDiffeomorph.coe_trans, Diffeomorph.coe_toPartialDiffeomorph]
     refine ⟨φ.toPartialDiffeomorph.trans ψ, ?_, ?_, fun y hy ↦ ?_, fun x hx hx0 ↦ ?_⟩
-    · rw [hsrc]
+    · rw [φ.toPartialDiffeomorph_trans_source]
       exact h0
-    · rw [hcoe, Function.comp_apply]
+    · rw [φ.coe_toPartialDiffeomorph_trans, Function.comp_apply]
       exact h1
-    · rw [hsrc] at hy
-      rw [hcoe]
+    · rw [φ.toPartialDiffeomorph_trans_source] at hy
+      rw [φ.coe_toPartialDiffeomorph_trans]
       exact (h2 _ hy).comp (isPseudoholomorphic_iff.1
         (SmoothAlmostComplexStructure.isPseudoholomorphic_pullback φ J) y)
-    · rw [hsrc, Set.mem_preimage] at hx
-      simp only [hcoe, Function.comp_apply] at hx0 ⊢
+    · rw [φ.toPartialDiffeomorph_trans_source, Set.mem_preimage] at hx
+      simp only [φ.coe_toPartialDiffeomorph_trans, Function.comp_apply] at hx0 ⊢
       simp only [← φ.subtype_apply_coe hB] at hx hx0 ⊢
       exact h3 (φ.subtype hB x) hx hx0
 
