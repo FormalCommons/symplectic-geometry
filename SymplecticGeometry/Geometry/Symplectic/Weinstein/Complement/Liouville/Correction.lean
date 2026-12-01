@@ -298,6 +298,18 @@ theorem tubePolarMap_apply
     tubePolarMap Ψ hs h0 p = Ψ (discBundlePolar Q k p) :=
   rfl
 
+/-- The differential of `tubePolarMap` at `p` is that of `p ↦ Ψ (discBundlePolar Q k p)` at the
+underlying point of `p`. -/
+theorem mfderiv_tubePolarMap_apply
+    {hs : ContMDiff I (I.prod 𝓘(ℝ, F)) ∞ fun x ↦ TotalSpace.mk' F x (s x)}
+    {h0 : ∀ b, s (Ψ (discBundleZeroSection IB Q k b)) = 0} (p : polarQuotientOpens Ψ hs h0)
+    (v : TangentSpace ((IB.prod (𝓡 1)).prod 𝓘(ℝ)) p) :
+    mfderiv ((IB.prod (𝓡 1)).prod 𝓘(ℝ)) I (tubePolarMap Ψ hs h0) p v =
+      mfderiv ((IB.prod (𝓡 1)).prod 𝓘(ℝ)) I (fun p ↦ Ψ (discBundlePolar Q k p)) p.val v := by
+  rw [show ⇑(tubePolarMap Ψ hs h0) = (fun p ↦ Ψ (discBundlePolar Q k p)) ∘ Subtype.val from
+    funext tubePolarMap_apply]
+  exact Manifold.mfderiv_comp_subtype_val_apply v
+
 omit [FiniteDimensional ℝ EB] [IB.Boundaryless] in
 /-- The map `p ↦ Ψ (discBundlePolar Q k p)` is smooth at each point `p = (φ, r)` of `S × ℝ` with
 `π k r² < 1` whose image under the polar map lies in the source of `Ψ`. -/

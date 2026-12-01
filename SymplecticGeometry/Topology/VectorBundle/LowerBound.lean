@@ -9,7 +9,7 @@ public import Mathlib.LinearAlgebra.FiniteDimensional.Defs
 public import Mathlib.Topology.VectorBundle.Riemannian
 public import TauCeti.Topology.VectorBundle.Riemannian.Hermitian
 import Mathlib.Analysis.Normed.Module.RCLike.Basic
-import SymplecticGeometry.Analysis.Normed.Module.FiniteDimension
+import SymplecticGeometry.Analysis.Normed.Operator.LowerBound
 import SymplecticGeometry.Topology.VectorBundle.Coordinates
 
 /-!
