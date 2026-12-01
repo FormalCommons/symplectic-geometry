@@ -286,8 +286,8 @@ theorem completionEnd_eq_toCompletion {s : ℝ} (hs : s ∈ Ioc (-h.collarWidth)
     (EuclideanHalfSpace.normalIioRay ⟨-s / h.collarWidth, hr⟩)
   have hval : ((EuclideanHalfSpace.normalIioRay ⟨-s / h.collarWidth, hr⟩ :
       EuclideanHalfSpace.normalIioOpens 1) : EuclideanHalfSpace 1).val 0 = -s / h.collarWidth := by
-    rw [EuclideanHalfSpace.normalIioRay_coe_apply,
-      max_eq_left (div_nonneg (neg_nonneg.2 hs.2) hε.le)]
+    exact EuclideanHalfSpace.normalIioRay_coe_apply_of_nonneg hr
+      (div_nonneg (neg_nonneg.2 hs.2) hε.le)
   rw [hval, show -(-s / h.collarWidth) = s / h.collarWidth by ring,
     SmoothCollar.apply_normalIioRay_eq hε h.collar_apply hs] at h1
   rw [completionEnd_def, h1, toCompletion_def]

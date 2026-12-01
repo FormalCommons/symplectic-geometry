@@ -390,7 +390,7 @@ def gluingCoord (i : ι) (z : ball) : ↥((𝓡∂ 2).boundary S) × normalIioOp
 
 private theorem depth_gluingCoord {i : ι} {z : ball} (hz : 1 < ‖(z : ℂ)‖) :
     ((gluingCoord γ i z).2 : EuclideanHalfSpace 1).val 0 = ‖(z : ℂ)‖ - 1 := by
-  rw [coe_gluingCoord_snd, normalRay_coe_apply, max_eq_left (by linarith)]
+  rw [coe_gluingCoord_snd, normalRay_coe_apply_of_nonneg (by linarith)]
 
 /-- A point `z` of the ball with `1 < ‖z‖` is `(1 + t) · toCircle θ` for its collar coordinates:
 the depth `t = ‖z‖ - 1` of `gluingCoord γ i z` and the angle `θ = arg z / 2π`. -/
