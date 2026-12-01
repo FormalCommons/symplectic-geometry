@@ -84,7 +84,8 @@ where `r = ‖z‖` and `α` is the coordinate of `A` along `circleLieGenerator`
   neighbourhoods of the zero section.
 * `SymplecticGeometry.PowerBundle.contMDiffOn_discBundlePolar`,
   `SymplecticGeometry.PowerBundle.contMDiffAt_discBundlePolar`: the polar map is smooth on
-  `{π k r² < 1}`; `discBundlePolar_zero`: it sends `(φ, 0)` to the zero section, and
+  `{π k r² < 1}`, hence differentiable there (`mdifferentiableAt_discBundlePolar`);
+  `discBundlePolar_zero`: it sends `(φ, 0)` to the zero section, and
   `proj_discBundlePolar`: it lies over the base point of `φ`.
 * `SymplecticGeometry.PowerBundle.norm_snd_discBundlePolar`: the vector of `discBundlePolar (φ, r)`
   has norm `|r|` where `π k r² < 1`; `exists_discBundlePolar_norm_eq`: every point `v` of the disc
@@ -613,6 +614,16 @@ theorem contMDiffAt_discBundlePolar
       (discBundlePolar Q k) p :=
   (contMDiffOn_discBundlePolar IB Q k).contMDiffAt
     ((isOpen_lt (continuous_const.mul (continuous_snd.pow 2)) continuous_const).mem_nhds hp)
+
+omit [FiniteDimensional ℝ EB] [IB.Boundaryless] in
+variable (IB) in
+/-- The polar map is differentiable at every point `(φ, r)` with `π k r² < 1`. -/
+theorem mdifferentiableAt_discBundlePolar
+    {p : ManifoldTotalSpace Circle (Fiber ℂ (PowerModel k) (PowerBundle Q k) ℂ) × ℝ}
+    (hp : π * k * p.2 ^ 2 < 1) :
+    MDifferentiableAt ((IB.prod (𝓡 1)).prod 𝓘(ℝ)) (IB.prod 𝓘(ℝ, PowerModel k))
+      (discBundlePolar Q k) p :=
+  (contMDiffAt_discBundlePolar IB hp).mdifferentiableAt (by simp)
 
 omit [FiniteDimensional ℝ EB] [IB.Boundaryless] in
 variable (IB Q k) in
