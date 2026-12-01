@@ -88,7 +88,9 @@ Over a compact normal base, the two identifications compute the Euler classes
 `TauCeti.complexEulerClass_eq_of_fiberwise` and the library's
 `TauCeti.complexEulerClass_tensorProduct` (with finite trivializing covers from compactness), the
 class of `PowerBundle P k` is additive in `k`, so it is `k` times the class of `PowerBundle P 1`;
-through `powerOneEquiv`, for the unitary frames of a Hermitian line bundle `V`, that is `k` times
+through `powerOneEquiv`, for the unitary frames of a Hermitian line bundle `V`, the class of
+`PowerBundle P 1` is that of `V` over every base
+(`SymplecticGeometry.PowerBundle.complexEulerClass_one`), so the class of weight `k` is `k` times
 the class of `V` (`SymplecticGeometry.PowerBundle.complexEulerClass_power`).
 When the Hermitian structure of `V` comes from a smooth metric `g` invariant under `i`, rather
 than from instances, the same holds with `e(V)` taken for `V`'s own vector bundle structure
@@ -128,6 +130,8 @@ structures of the bundle by `example`s.
   `SymplecticGeometry.PowerBundle.complexEulerClass_eq_zsmul`: over a compact normal base,
   `e(PowerBundle P (k + l)) = e(PowerBundle P k) + e(PowerBundle P l)`, and
   `e(PowerBundle P k) = k • e(PowerBundle P 1)`.
+* `SymplecticGeometry.PowerBundle.complexEulerClass_one`: for the unitary frames of a Hermitian
+  line bundle `V`, the Euler class of the bundle of weight one is `e(V)`.
 * `SymplecticGeometry.PowerBundle.complexEulerClass_power`: for the unitary frames of a Hermitian
   line bundle `V` over a compact normal base, the Euler class of the bundle of weight `k` is
   `k • e(V)`.
@@ -598,6 +602,17 @@ variable {B F : Type} [TopologicalSpace B] [NormalSpace B] [CompactSpace B]
   [TopologicalSpace (TotalSpace F V)] [FiberBundle F V] [VectorBundle ℂ F V]
   [ContinuousFiberNorm F V]
 
+omit [NormalSpace B] [CompactSpace B] in
+/-- **The Euler class of the bundle of weight one**: for the principal `Circle`-bundle of unitary
+frames of a Hermitian line bundle `V`, the Euler class of the bundle of weight one is that of `V`.
+-/
+theorem complexEulerClass_one :
+    complexEulerClass (r := 0) (PowerModel 1) (PowerBundle (Fiber ℂ F V ℂ) 1)
+        (PowerModel.finrank_eq_one _) =
+      complexEulerClass (r := 0) F V Fact.out :=
+  complexEulerClass_eq_of_fiberwise _ _
+    (φ := fun b ↦ (powerOneEquiv F V b).toContinuousLinearEquiv) continuous_powerOneEquiv
+
 /-- **The Euler class of a power of a Hermitian line bundle**: over a compact normal base, for
 the principal `Circle`-bundle of unitary frames of a Hermitian line bundle `V`, the Euler class of
 the bundle of weight `k` is `k` times that of `V`. -/
@@ -605,8 +620,7 @@ theorem complexEulerClass_power (k : ℤ) :
     complexEulerClass (r := 0) (PowerModel k) (PowerBundle (Fiber ℂ F V ℂ) k)
         (PowerModel.finrank_eq_one _) =
       k • complexEulerClass (r := 0) F V Fact.out := by
-  rw [complexEulerClass_eq_zsmul, complexEulerClass_eq_of_fiberwise _ _
-    (φ := fun b ↦ (powerOneEquiv F V b).toContinuousLinearEquiv) continuous_powerOneEquiv]
+  rw [complexEulerClass_eq_zsmul, complexEulerClass_one]
 
 end PowerOneEulerClass
 
