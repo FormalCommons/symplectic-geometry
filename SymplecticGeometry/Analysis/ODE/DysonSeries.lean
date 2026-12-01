@@ -25,8 +25,10 @@ This file adds two facts about Tau Ceti's Dyson series `TauCeti.dysonSeries p t`
   holds for the iterated integrals and for the left series. For the algebra of operators this
   says that the propagator of `e A e⁻¹` is `e Γ e⁻¹`, for a linear isomorphism `e`.
 * **Smooth parameter dependence.** If a family of paths `p x t` is `Cⁿ` jointly in a parameter
-  `x` from an open subset of a normed space and the time `t`, then so is its Dyson series. This
-  extends Tau Ceti's `TauCeti.continuous_parametric_dysonSeriesLeft` from continuity to `Cⁿ`.
+  `x` from an open subset of a normed space and the time `t`, then so is its Dyson series. Tau
+  Ceti's `TauCeti.contDiff_parametric_dysonSeriesLeft` gives this for the left series when `x`
+  ranges over a whole Banach space; this file adds parameters in an open set `U` of a normed space
+  that need not be complete, and the right series `dysonSeries`.
 
 The proof of the second fact rescales time: `dysonSeries p t` is the value at time `1` of the
 Dyson series of the path `s ↦ t • p (t * s)` on `[0, 1]`. On the Banach space of continuous paths
