@@ -114,17 +114,17 @@ Since the charted interior of the truncation is made of these two kinds of point
 (`IsStrongFilling.interior_setOf_completionHeight_le`), the two pointwise results together make
 `q` a local diffeomorphism on all of it, when `ι` is one at each interior point of `W`.
 
-For `0 < ε`, so that `T = -log (1 - π k ε²) > 0`, the map `q` on that interior is also a bijection
-onto `nonzeroOpens hs`, under two hypotheses that the region `W_ε` satisfies: no point of `W` goes
-to a point `Ψ (discBundlePolar (φ, r))` with `0 < r < ε`, and every point of the complement is
-either in the image of `ι` or such a point. For injectivity, two points of the end below `T` with
-the same image agree, since `ρ` is injective there and polar coordinates followed by `Ψ` are
+For `T = -log (1 - π k ε²) > 0`, the map `q` on that interior is also a bijection onto
+`nonzeroOpens hs`, under two hypotheses that the region `W_ε` satisfies: no point of `W` goes to a
+point `Ψ (discBundlePolar (φ, r))` with `0 < r < ε`, and every point of the complement is either
+in the image of `ι` or such a point. For injectivity, two points of the end below `T` with the
+same image agree, since `ρ` is injective there and polar coordinates followed by `Ψ` are
 injective on the band (`injOn_discBundlePolar_radialRadius`); a point of the end at a time `t > 0`
-is sent to the band, so off the image of `ι`, while the end at `t = 0` is `∂W`. For surjectivity, a
-point of the image of `ι` comes from the interior of `W` or from its boundary, which is the end at
-`t = 0`, inside the interior of the truncation as `T > 0`; a point of the band at a radius `r ∈ (0,
-ε)` is reached at a time `t ∈ [0, T)` with `ρ t = r`, by intermediate values between `ρ 0 = ε` and
-`ρ T = 0`. A bijective local diffeomorphism is a diffeomorphism
+is sent to the band, so off the image of `ι`, while the end at `t = 0` is `∂W`. For surjectivity,
+a point of the image of `ι` comes from the interior of `W` or from its boundary, which is the end
+at `t = 0`, inside the interior of the truncation as `T > 0`; a point of the band at a radius
+`r ∈ (0, ε)` is reached at a time `t ∈ [0, T)` with `ρ t = r`, by intermediate values between
+`ρ 0 = ε` and `ρ T = 0`. A bijective local diffeomorphism is a diffeomorphism
 (`IsLocalDiffeomorph.diffeomorphOfBijective`), which gives `truncationInteriorDiffeomorph`.
 
 ## Main results

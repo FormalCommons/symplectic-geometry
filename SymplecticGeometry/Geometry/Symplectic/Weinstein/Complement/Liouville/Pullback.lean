@@ -562,7 +562,7 @@ theorem isSymplecticMap_truncationInteriorDiffeomorph (hk : 0 < k)
       (SmoothForm.mpullback (Subtype.val : nonzeroOpens hs → M) contMDiff_subtypeVal σ)
       (truncationInteriorDiffeomorph f hW ι hk hkε hsrc e he hs h0 hι hpq hε hιW hεr hcollar
         hιinj hband hcover) := by
-  have hT := (neg_log_one_sub_pi_mul_sq_pos (Int.cast_pos.2 hk) hε hkε)
+  have hT := neg_log_one_sub_pi_mul_sq_pos (Int.cast_pos.2 hk) hε hkε
   let _ := hW.truncationChartedSpace hT.le
   have _ := hW.isManifold_truncationChartedSpace hT.le
   set q := truncationInteriorDiffeomorph f hW ι hk hkε hsrc e he hs h0 hι hpq hε hιW hεr
