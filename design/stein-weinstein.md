@@ -4552,8 +4552,10 @@ containing `ι '' closedBall 0 1`:
     place of `axisBendFamily`: cylinders from the axis with their common
     turn at `H > ℓ`, and `ℓ` just above `1`, so that the label `1` lies
     inside the range of its labels. For `S` the hypothesis
-    `ℓ ∈ Ioc 0 1` of #12551 becomes `ℓ ∈ Ioc 0 2`, and the bounds that
-    use it, such as `D ≥ 63 * γ / 16`, are redone. Its leaf `1` gives the
+    `ℓ ∈ Ioc 0 1` of #12551 becomes `ℓ ∈ Icc 1 (1 + γ / 2)`, and the two
+    bounds that use `ℓ ≤ 1`, the region where the leaves are standard
+    and `ρ ≤ 6 * η * ℓ / D < γ`, are redone, as *The range of `ℓ`* in
+    the item of `S` below says. Its leaf `1` gives the
     clauses at `-1`: the cylinder, `Ψ < -1` below it by `0 < Hₜ`, and
     `-1` a regular value by `fderiv_comp_shape_ne_zero`, as in step 5.
     Its relative speed on the cylinders is `α`, and the level lemma
@@ -4873,8 +4875,9 @@ containing `ι '' closedBall 0 1`:
     how their level functions are glued (one application of
     `exists_contDiff_shapeLevel_overR_overS` per family, or one with a
     common `σ₀`); and on each family the bound of item 5 of *What the
-    margin needs on these leaves (#12586)*, an interval of `P` in place
-    of the interval of `t * Hₜ` of `IsMarginLeafFamily.exists_shapeLevel`; on
+    margin needs on these leaves (#12586)*, an interval of `P`, as a
+    corollary of the interval of `t * Hₜ` that
+    `IsMarginLeafFamily.exists_shapeLevel` gives; on
     `M` also the criterion of *A margin of `Ψ` by itself where `P` is
     small (#12592)* where `P` is small. `ℓ`, `δ₀`, `r_b`,
     `u_c`, `u_m` and `u₃` may stay parameters with explicit conditions;
@@ -4929,8 +4932,11 @@ containing `ι '' closedBall 0 1`:
     The second derivatives are bounded in the form that
     `add_mul_abs_fderiv_fderiv_le_of_overR` takes, with its `a` the
     speed, at least `a₀`. Its API: `IsMarginLeafFamily.mono`, which
-    shrinks `Icc u₁ u₂` and `r₁`, lowers `ε` and `a₀` and raises `a₁`,
-    `G` and `B` (with `G`, `B` at least `1`), so that the joins of
+    shrinks `Icc u₁ u₂` and `r₁`, lowers `ε`, raises `a₁` and `G`, and
+    passes from `a₀`, `B` to `a₀' ≤ a₀`, `B'` under `B ≤ B'`,
+    `B * a₀ ≤ B' * a₀'` and `B * a₀ ^ 2 ≤ B' * a₀' ^ 2`, since the
+    bounds in the scale of `a₀` get stronger as `a₀` drops (for
+    example `B' = B * (a₀ / a₀') ^ 2`), so that the joins of
     #12588 can restrict a family to part of its labels; and the level
     lemma. `r₁` is `γ` for the families of this item, the part of the
     leaves in `H γ`, and `√t₁` where the chain hands its leaves to `G`.
