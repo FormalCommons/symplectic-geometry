@@ -191,7 +191,6 @@ theorem exists_Ioo_isMIntegralCurveOn_radialMap (hk : 0 < k) (hα : IsCircleConn
       (∀ y, IsMIntegralCurveOn (fun t ↦ radialMap f hs h0 hband e hε hεr (t, y))
         (correctedLiouvilleField k α hα hs hσ hh) (Ioo a (-log (1 - π * k * ε ^ 2)))) ∧
       (fun y ↦ radialMap f hs h0 hband e hε hεr (0, y)) = ι := by
-  have := nonempty_fiber_of_nonempty Circle P
   have hk' : (0 : ℝ) < k := Int.cast_pos.2 hk
   obtain ⟨a, hta, h0a, hsub⟩ := exists_Ioo_subset_radialRadius_lt hk' hε hkε hεr ht htr
   refine ⟨a, hta, h0a, fun y ↦ ?_, ?_⟩
@@ -247,7 +246,6 @@ theorem contMDiffAt_radialMap (hk : 0 < k) (hα : IsCircleConnectionForm α)
     {t : ℝ} (ht : t < -log (1 - π * k * ε ^ 2)) (htr : radialRadius k ε t < r₁)
     (x : Z) :
     ContMDiffAt (𝓘(ℝ).prod J) I ∞ (radialMap f hs h0 hband e hε hεr) (t, x) := by
-  have := nonempty_fiber_of_nonempty Circle P
   obtain ⟨a, hta, h0a, hΦZ, hslice⟩ := exists_Ioo_isMIntegralCurveOn_radialMap f hk hα hcurv hτ
     hΨ hs h0 hσ hh hband hprim e hε hkε hεr he ht htr
   exact contMDiffAt_of_isMIntegralCurveOn le_top
@@ -314,7 +312,6 @@ theorem mpullback_radialMap_correctedPrimitive (hk : 0 < k) (hα : IsCircleConne
         (t, x) =
       (-fillingContactForm σW ⟨Y, hW.isOutwardPointingField.contMDiff⟩).symplectization.val
         (t, x) := by
-  have := nonempty_fiber_of_nonempty Circle P
   set σN := SmoothForm.mpullback (Subtype.val : nonzeroOpens hs → M) contMDiff_subtypeVal σ
   set X' := correctedLiouvilleField k α hα hs hσ hh with hX'
   set β := zeroSetPrimitive α k hα hs - mextDerivₗ I 0 (SmoothForm.ofFunction
@@ -397,7 +394,6 @@ theorem mpullback_radialMap_eq_completionForm (hk : 0 < k) (hα : IsCircleConnec
         (SmoothForm.mpullback (Subtype.val : nonzeroOpens hs → M) contMDiff_subtypeVal σ).val
         (t, x) =
       mpullback (𝓘(ℝ).prod (𝓡 n)) (𝓡 (n + 1)) hW.completionEnd hW.completionForm.val (t, x) := by
-  have := nonempty_fiber_of_nonempty Circle P
   -- Near `(t, x)`, the map `Φ` pulls `λ'` back to the symplectization form of `-α`.
   have hopen : IsOpen {q : ℝ × (𝓡∂ (n + 1)).boundary W |
       q.1 < -log (1 - π * k * ε ^ 2) ∧ radialRadius k ε q.1 < r₁} :=
@@ -441,7 +437,6 @@ theorem mpullback_completionMap_toCompletion_apply (hW : IsStrongFilling σW U Y
     {p : W} (hp : p ∈ (𝓡∂ (n + 1)).interior W) :
     mpullback (𝓡 (n + 1)) I (completionMap f hW ι e hk hε hkε hsrc he) σ.val (hW.toCompletion p) =
       hW.completionForm.val (hW.toCompletion p) := by
-  have := nonempty_fiber_of_nonempty Circle P
   have hTo := hW.isLocalDiffeomorphAt_toCompletion hp
   -- On `W`, the completion map is `ι`.
   have hGι : completionMap f hW ι e hk hε hkε hsrc he ∘ hW.toCompletion = ι :=
@@ -489,7 +484,6 @@ theorem completionMap_comp_completionEnd_eventuallyEq_radialMap (hk : 0 < k)
     (hρ : radialRadius k ε t < r₁) (x : (𝓡∂ (n + 1)).boundary W) :
     completionMap f hW ι e.toHomeomorph hk hε.le hkε hsrc he ∘ hW.completionEnd
       =ᶠ[𝓝 (t, x)] Subtype.val ∘ radialMap f hs h0 hbandr e.toEquiv hε hεr := by
-  have := nonempty_fiber_of_nonempty Circle P
   filter_upwards [completionMap_comp_completionEnd_eventuallyEq f hW ι e.toHomeomorph hk hε.le hkε
       hsrc he hcollar htc hρ x,
     ((isOpen_Iio.preimage (continuous_radialRadius k ε)).preimage continuous_fst).mem_nhds
@@ -560,7 +554,6 @@ theorem mpullback_completionMap_completionEnd_apply (hk : 0 < k) (hα : IsCircle
     mpullback (𝓡 (n + 1)) I (completionMap f hW ι e.toHomeomorph hk hε.le hkε hsrc he) σ.val
         (hW.completionEnd (t, x)) =
       hW.completionForm.val (hW.completionEnd (t, x)) := by
-  have := nonempty_fiber_of_nonempty Circle P
   have hk' : (0 : ℝ) < k := Int.cast_pos.2 hk
   have htc : -hW.collarWidth < t := (neg_neg_of_pos hW.collarWidth_pos).trans_le ht
   have hρ : radialRadius k ε t < r₁ := (radialRadius_le hk' hε.le hkε.le ht).trans_lt hεr
@@ -686,7 +679,6 @@ theorem isSymplecticMap_truncationInteriorDiffeomorph (hk : 0 < k)
       (truncationInteriorDiffeomorph f hW ι hk hkε hsrc e he hs h0 hι hpq hε
         (isLocalDiffeomorphAt_of_mpullback_nonzeroOpens hW hι hιs hισ hdim) hεr hcollar hιinj
         hband hcover) := by
-  have := nonempty_fiber_of_nonempty Circle P
   have hιW := isLocalDiffeomorphAt_of_mpullback_nonzeroOpens hW hι hιs hισ hdim
   have hT := neg_log_one_sub_pi_mul_sq_pos (Int.cast_pos.2 hk) hε hkε
   let _ := hW.truncationChartedSpace hT.le
@@ -763,7 +755,6 @@ private theorem correctedPrimitive_completionMap_toCompletion (hα : IsCircleCon
         ⟨h ∘ Subtype.val, hh.comp_contMDiff contMDiff_subtypeVal fun x ↦ x.property⟩)).val
         ⟨_, hG⟩ (fun i ↦ mfderiv (𝓡 (n + 1)) I (completionMap f hW ι e hk hε hkε hsrc he) c (v i)) =
       -hW.completionPrimitive.val c v := by
-  have := nonempty_fiber_of_nonempty Circle P
   subst hc
   set ι' : W → nonzeroOpens hs := fun p ↦ ⟨ι p, hι p⟩
   have hTo := hW.isLocalDiffeomorphAt_toCompletion hp
@@ -850,7 +841,6 @@ private theorem correctedPrimitive_completionMap_completionEnd (hk : 0 < k)
         ⟨_, hG⟩ (fun i ↦ mfderiv (𝓡 (n + 1)) I
           (completionMap f hW ι e.toHomeomorph hk hε.le hkε hsrc he) c (v i)) =
       -hW.completionPrimitive.val c v := by
-  have := nonempty_fiber_of_nonempty Circle P
   subst hc
   have heq := completionMap_comp_completionEnd_eventuallyEq_radialMap f hk hs h0 hbandr hW ι hε
     hkε hsrc e he hεr hcollar htc htT hρ x
@@ -955,7 +945,6 @@ theorem mpullback_truncationInteriorDiffeomorph_correctedPrimitive (hk : 0 < k)
                 (neg_log_one_sub_pi_mul_sq_pos (Int.cast_pos.2 hk) hε hkε).le)
               finrank_euclideanSpace_fin (by simp) hW.contMDiff_completionHeight)
             hW.completionForm).val) := by
-  have := nonempty_fiber_of_nonempty Circle P
   have hιW := isLocalDiffeomorphAt_of_mpullback_nonzeroOpens hW hι hιs hισ hdim
   have hT := neg_log_one_sub_pi_mul_sq_pos (Int.cast_pos.2 hk) hε hkε
   let _ := hW.truncationChartedSpace hT.le

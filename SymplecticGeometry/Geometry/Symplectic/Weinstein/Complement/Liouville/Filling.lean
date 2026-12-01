@@ -314,7 +314,6 @@ theorem isStrongFilling_correctedLiouvilleField_scalarRegularSublevel [I.Boundar
         (SmoothForm.mpullback (Subtype.val : nonzeroOpens hs → M) contMDiff_subtypeVal σ))
       univ (VectorField.mpullback (𝓡∂ (n + 1)) I Subtype.val
         (correctedLiouvilleField k α hα hs hσ hh)) :=
-  haveI := nonempty_fiber_of_nonempty Circle P
   isStrongFilling_scalarRegularSublevel hn
     ⟨(hα.isClosed_of_curvature_eq_smul (neg_ne_zero.2 two_pi_pos.ne') hασ).mpullback _ _, hσ⟩
     (correctedLiouvilleField k α hα hs hσ hh).contMDiff
@@ -418,7 +417,6 @@ theorem coe_sublevel_ne_discBundlePolar :
     haveI := nonempty_fiber_of_nonempty Circle P
     ∀ (p : {x | F x ≤ c}) φ, ∀ r ∈ Ioo 0 ε,
       ((p : nonzeroOpens hs) : M) ≠ Ψ (discBundlePolar ((f : B → M) *ᵖ P) k (φ, r)) :=
-  haveI := nonempty_fiber_of_nonempty Circle P
   fun p φ r hr hp ↦ (hsub p).1 p.property ⟨φ, r, hr.1, hr.2, hp.symm⟩
 
 omit [IsManifold IB ∞ B] [FiniteDimensional ℝ EB] [IB.Boundaryless] [FiniteDimensional ℝ E]
@@ -432,7 +430,6 @@ theorem mem_range_coe_sublevel_or_exists_discBundlePolar_eq (y : nonzeroOpens hs
     haveI := nonempty_fiber_of_nonempty Circle P
     (y : M) ∈ range (fun p : {x | F x ≤ c} ↦ ((p : nonzeroOpens hs) : M)) ∨
       ∃ φ, ∃ r ∈ Ioo 0 ε, Ψ (discBundlePolar ((f : B → M) *ᵖ P) k (φ, r)) = y := by
-  have := nonempty_fiber_of_nonempty Circle P
   by_cases hy : F y ≤ c
   · exact .inl ⟨⟨y, hy⟩, rfl⟩
   · obtain ⟨φ, r, hr, hrε, hφ⟩ := not_not.1 ((hsub y).not.1 hy)

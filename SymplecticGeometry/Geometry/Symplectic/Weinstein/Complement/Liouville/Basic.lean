@@ -485,7 +485,6 @@ theorem coe_radialMap_apply_of_pos
     haveI := nonempty_fiber_of_nonempty Circle P
     (radialMap f hs h0 hband e hε hεr (t, x) : M) =
       Ψ (discBundlePolar ((f : B → M) *ᵖ P) k (e.symm x, radialRadius k ε t)) := by
-  have := nonempty_fiber_of_nonempty Circle P
   have hq : 0 < radialRadius k ε t ∧ radialRadius k ε t < r₁ := ⟨hρ, htr⟩
   simp only [radialMap_def, hq, and_self, ↓reduceDIte, tubePolarMap_apply]
 
@@ -510,7 +509,6 @@ theorem coe_radialMap_apply (hk : 0 < k)
     haveI := nonempty_fiber_of_nonempty Circle P
     (radialMap f hs h0 hband e hε hεr (t, x) : M) =
       Ψ (discBundlePolar ((f : B → M) *ᵖ P) k (e.symm x, radialRadius k ε t)) :=
-  haveI := nonempty_fiber_of_nonempty Circle P
   coe_radialMap_apply_of_pos f (radialRadius_pos (Int.cast_pos.2 hk) hkε ht) htr x
 
 /-- **The radial integral curves of the corrected Liouville field.** In the setting of

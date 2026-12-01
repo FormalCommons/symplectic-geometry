@@ -431,7 +431,6 @@ theorem exists_partialDiffeomorph_discBundle_zeroSet [CompactSpace M] (hk : k �
             (modelForm k (SmoothForm.mpullback ι ι.contMDiff σ)
               (isConnectionForm_mapCoeff_iff.2 (hβ.mpullback_pullbackLift ι.toContMDiffMap))))
           σ Φ Φ.source := by
-  have := nonempty_fiber_of_nonempty Circle P
   intro ι hι L
   have hm : (∞ : ℕ∞ω) ≠ 0 := by simp
   have hT := isTransverse_of_norm_dbar_lt (g := hc.riemannianBundle)

@@ -483,7 +483,6 @@ def toNonzeroOpensHadamardQuotient
       (AssociatedBundle.contMDiff_totalSpaceMk_pullbackContinuousLinearEquiv_symm_apply
         (tubePolarMap Ψ hs h0) ℂ (tubePolarMap Ψ hs h0).contMDiff
         (contMDiff_hadamardQuotient_tubePolarMap hs h0)) :=
-  haveI := nonempty_fiber_of_nonempty Circle P
   ⟨p, mem_nonzeroOpens_hadamardQuotient_tubePolarMap hs h0 p⟩
 
 omit [IsManifold I ∞ M] in
@@ -494,7 +493,6 @@ theorem coe_toNonzeroOpensHadamardQuotient
     (h0 : ∀ b, s (Ψ (discBundleZeroSection IB Q k b)) = 0) (p : polarQuotientOpens Ψ hs h0) :
     haveI := nonempty_fiber_of_nonempty Circle P
     (toNonzeroOpensHadamardQuotient hs h0 p : polarQuotientOpens Ψ hs h0) = p :=
-  haveI := nonempty_fiber_of_nonempty Circle P
   (rfl)
 
 omit [IsManifold I ∞ M] in
@@ -506,7 +504,6 @@ theorem contMDiff_toNonzeroOpensHadamardQuotient
     haveI := nonempty_fiber_of_nonempty Circle P
     ContMDiff ((IB.prod (𝓡 1)).prod 𝓘(ℝ)) ((IB.prod (𝓡 1)).prod 𝓘(ℝ)) ∞
       (toNonzeroOpensHadamardQuotient hs h0) :=
-  haveI := nonempty_fiber_of_nonempty Circle P
   (TauCeti.ContMDiff.subtypeVal_comp_iff _ _).1 contMDiff_id
 
 omit [IsManifold I ∞ M] in
@@ -520,7 +517,6 @@ theorem mfderiv_toNonzeroOpensHadamardQuotient_apply
     haveI := nonempty_fiber_of_nonempty Circle P
     mfderiv ((IB.prod (𝓡 1)).prod 𝓘(ℝ)) ((IB.prod (𝓡 1)).prod 𝓘(ℝ))
       (toNonzeroOpensHadamardQuotient hs h0) p v = v := by
-  have := nonempty_fiber_of_nonempty Circle P
   rw [← Manifold.mfderiv_subtype_val_comp_apply]
   exact congrFun (congrArg DFunLike.coe (mfderiv_id (I := (IB.prod (𝓡 1)).prod 𝓘(ℝ)))) v
 
@@ -583,7 +579,6 @@ theorem polarPrimitiveDifference_apply (hα : IsCircleConnectionForm α)
             (contMDiff_hadamardQuotient_tubePolarMap hs h0))).val
           ⟨p, mem_nonzeroOpens_hadamardQuotient_tubePolarMap hs h0 p⟩ ![v] -
         (spherePrimitive k hαQ).val p ![v] := by
-  have := nonempty_fiber_of_nonempty Circle P
   rw [polarPrimitiveDifference_def, SmoothBundleForm.sub_apply, ContinuousAlternatingMap.sub_apply,
     SmoothForm.mpullback_apply_one, SmoothForm.coe_mpullback_subtype_val_apply,
     mfderiv_toNonzeroOpensHadamardQuotient_apply]
@@ -606,7 +601,6 @@ theorem polarPrimitiveDifference_apply_of_ne_zero (hα : IsCircleConnectionForm 
           tubePolarMap_mem_nonzeroOpens hs h0 hp⟩
           ![mfderiv ((IB.prod (𝓡 1)).prod 𝓘(ℝ)) I (tubePolarMap Ψ hs h0) p v] -
         (spherePrimitive k hαQ).val p ![v] := by
-  have := nonempty_fiber_of_nonempty Circle P
   rw [polarPrimitiveDifference_apply,
     zeroSetPrimitive_apply_mfderiv α k (tubePolarMap Ψ hs h0) hα hs
       (contMDiff_hadamardQuotient_tubePolarMap hs h0) (apply_tubePolarMap_eq_smul hs h0)
@@ -933,7 +927,6 @@ def correctedLiouvilleField (hα : IsCircleConnectionForm α)
       (SmoothForm.mpullback (Subtype.val : nonzeroOpens hs → M) contMDiff_subtypeVal σ))
     {h : M → ℝ} (hh : ContMDiffOn I 𝓘(ℝ) ∞ h (nonzeroOpens hs)) :
     Cₛ^∞⟮I; E, TangentSpace I (M := nonzeroOpens hs)⟯ :=
-  haveI := nonempty_fiber_of_nonempty Circle P
   hσ.interiorEquiv.symm (zeroSetPrimitive α k hα hs -
     mextDerivₗ I 0 (SmoothForm.ofFunction
       ⟨h ∘ Subtype.val, hh.comp_contMDiff contMDiff_subtypeVal fun x ↦ x.property⟩))
@@ -950,7 +943,6 @@ theorem correctedLiouvilleField_def (hα : IsCircleConnectionForm α)
     correctedLiouvilleField k α hα hs hσ hh = hσ.interiorEquiv.symm (zeroSetPrimitive α k hα hs -
       mextDerivₗ I 0 (SmoothForm.ofFunction
         ⟨h ∘ Subtype.val, hh.comp_contMDiff contMDiff_subtypeVal fun x ↦ x.property⟩)) :=
-  haveI := nonempty_fiber_of_nonempty Circle P
   (rfl)
 
 /-- The Liouville field of the corrected primitive contracts with the restriction of `σ` to
@@ -965,7 +957,6 @@ theorem eval₂_correctedLiouvilleField (hα : IsCircleConnectionForm α)
     (u : TangentSpace I x) :
     SmoothBundleForm.eval₂ σ (x : M) (correctedLiouvilleField k α hα hs hσ hh x) u =
       (zeroSetPrimitive α k hα hs).val x ![u] - (show ℝ from mfderiv I 𝓘(ℝ) h x u) := by
-  have := nonempty_fiber_of_nonempty Circle P
   rw [correctedLiouvilleField_def]
   refine (SmoothForm.eval₂_mpullback_subtypeVal σ x _ u).symm.trans ?_
   rw [hσ.eval₂_interiorEquiv_symm, AddSubgroupClass.coe_sub, Pi.sub_apply,
@@ -988,7 +979,6 @@ theorem isLiouvilleVectorField_correctedLiouvilleField [I.Boundaryless] (hk : k 
     IsLiouvilleVectorField
       (SmoothForm.mpullback (Subtype.val : nonzeroOpens hs → M) contMDiff_subtypeVal σ).val
       (correctedLiouvilleField k α hα hs hσ hh) := by
-  have := nonempty_fiber_of_nonempty Circle P
   rw [isLiouvilleVectorField_iff, correctedLiouvilleField_def,
     SmoothTwoForm.IsSymplectic.mlieDerivForm_interiorEquiv_symm
       ⟨(hα.isClosed_of_curvature_eq_smul (neg_ne_zero.2 two_pi_pos.ne') hασ).mpullback _ _,
