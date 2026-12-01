@@ -139,10 +139,10 @@ at `t = 0`, inside the interior of the truncation as `T > 0`; a point of the ban
   diffeomorphism.
 * `SymplecticGeometry.PowerBundle.isLocalDiffeomorphAt_discBundlePolar_radialRadius`: the radial
   map `(t, x) ↦ Ψ (discBundlePolar (e⁻¹ x, ρ t))` is a local diffeomorphism below `T`.
-* `SymplecticGeometry.PowerBundle.isMIntegralCurveOn_correctedLiouvilleField_radialRadius`: the
-  radial curves `t ↦ g (φ, ρ t)` are integral curves of `X'`.
 * `SymplecticGeometry.PowerBundle.radialMap`: the radial map `(t, x) ↦ g (e⁻¹ x, ρ t)` into
-  `nonzeroOpens hs`, with `coe_radialMap_apply`.
+  `nonzeroOpens hs`, with `coe_radialMap_apply` and `coe_radialMap_apply_of_pos`.
+* `SymplecticGeometry.PowerBundle.isMIntegralCurveOn_correctedLiouvilleField_radialMap`: the
+  lines `t ↦ radialMap (t, x)` are integral curves of `X'`.
 * `SymplecticGeometry.PowerBundle.coe_collarFlow_tubeSliceDiffeomorph`: the collar of the strong
   filling `W_ε` runs along these curves.
 * `SymplecticGeometry.PowerBundle.completionMap`: the map on the whole completion, with
@@ -405,77 +405,6 @@ variable {E H M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimen
   {Ψ : PartialDiffeomorph (IB.prod 𝓘(ℝ, PowerModel k)) I
     (discBundleOpens ((f : B → M) *ᵖ P) k) M ∞}
 
-/-- **The radial integral curves of the corrected Liouville field.** In the setting of
-`exists_isRegularValue_mvfderiv_correctedLiouvilleField_pos`, with `0 < k`, the band `|r| < r₁`
-inside `polarQuotientOpens`, and the pull-back of `λ' = zeroSetPrimitive α k hα hs - dh` along
-`g = tubePolarMap` equal to the model primitive for `0 < r < r₁`, let `X'` be the Liouville
-field `correctedLiouvilleField` of `λ'`. For `ε` with `π k ε² < 1` and a frame `φ`, let `ρ` be
-`radialRadius k ε` and `T = -log (1 - π k ε²)`. Then a curve `γ` in `nonzeroOpens hs` that is
-`Ψ (discBundlePolar (φ, ρ t))` at each time `t < T` with `ρ t < r₁` is an integral curve of `X'`
-on the set of these times. -/
-theorem isMIntegralCurveOn_correctedLiouvilleField_radialRadius (hk : 0 < k)
-    (hα : IsCircleConnectionForm α)
-    {τ : SmoothForm IB B ℝ 2}
-    (hcurv : (k : ℝ) • (hα.mpullback_pullbackLift f).curvature = -(2 * π * k) • τ)
-    (hτ : SmoothTwoForm.IsNondegenerate τ)
-    (hΨ : SmoothTwoForm.IsSymplecticMapOn
-      (SmoothForm.mpullback (Subtype.val : discBundleOpens ((f : B → M) *ᵖ P) k → _)
-        contMDiff_subtypeVal
-        (modelForm k τ (isConnectionForm_mapCoeff_iff.2 (hα.mpullback_pullbackLift f)))) σ Ψ
-      Ψ.source)
-    (hs : ContMDiff I (I.prod 𝓘(ℝ, PowerModel k)) ∞
-      fun x ↦ TotalSpace.mk' (PowerModel k) x (s x))
-    (h0 : ∀ b, s (Ψ (discBundleZeroSection IB ((f : B → M) *ᵖ P) k b)) = 0)
-    (hσ : SmoothTwoForm.IsNondegenerate
-      (SmoothForm.mpullback (Subtype.val : nonzeroOpens hs → M) contMDiff_subtypeVal σ))
-    {h : M → ℝ} (hh : ContMDiffOn I 𝓘(ℝ) ∞ h (nonzeroOpens hs)) {r₁ : ℝ}
-    (hband : {p : ManifoldTotalSpace Circle
-          (Fiber ℂ (PowerModel k) (PowerBundle ((f : B → M) *ᵖ P) k) ℂ) × ℝ | |p.2| < r₁} ⊆
-        polarQuotientOpens Ψ hs h0)
-    (hprim : ∀ (p : polarQuotientOpens Ψ hs h0) (hp : 0 < p.val.2), p.val.2 < r₁ →
-        ∀ v : TangentSpace ((IB.prod (𝓡 1)).prod 𝓘(ℝ)) p,
-          (zeroSetPrimitive α k hα hs).val
-              ⟨tubePolarMap Ψ hs h0 p, tubePolarMap_mem_nonzeroOpens hs h0 hp.ne'⟩
-              ![mfderiv ((IB.prod (𝓡 1)).prod 𝓘(ℝ)) I (tubePolarMap Ψ hs h0) p v] -
-            (show ℝ from mfderiv I 𝓘(ℝ) h (tubePolarMap Ψ hs h0 p)
-              (mfderiv ((IB.prod (𝓡 1)).prod 𝓘(ℝ)) I (tubePolarMap Ψ hs h0) p v)) =
-          (spherePrimitive k (hα.mpullback_pullbackLift f)).val p ![v])
-    {ε : ℝ} (hε : π * k * ε ^ 2 < 1)
-    (φ : ManifoldTotalSpace Circle (Fiber ℂ (PowerModel k) (PowerBundle ((f : B → M) *ᵖ P) k) ℂ))
-    {γ : ℝ → nonzeroOpens hs}
-    (hγ : ∀ t, t < -log (1 - π * k * ε ^ 2) → radialRadius k ε t < r₁ →
-      (γ t : M) = Ψ (discBundlePolar ((f : B → M) *ᵖ P) k (φ, radialRadius k ε t))) :
-    IsMIntegralCurveOn γ (correctedLiouvilleField k α hα hs hσ hh)
-      {t | t < -log (1 - π * k * ε ^ 2) ∧ radialRadius k ε t < r₁} := by
-  have hk' : (0 : ℝ) < k := Int.cast_pos.2 hk
-  rw [← VectorField.mpullback_subtypeVal_extendByZeroOfOpens
-      (correctedLiouvilleField k α hα hs hσ hh),
-    VectorField.isMIntegralCurveOn_mpullback_subtypeVal_iff]
-  refine IsMIntegralCurveOn.congr ?_ fun t ht ↦ hγ t ht.1 ht.2
-  -- The points `p = (φ, ρ t)` lie in the band.
-  have hρ {t : ℝ} (ht : t ∈ {t | t < -log (1 - π * k * ε ^ 2) ∧ radialRadius k ε t < r₁}) :
-      0 < radialRadius k ε t :=
-    radialRadius_pos hk' hε ht.1
-  have hp {t : ℝ} (ht : t ∈ {t | t < -log (1 - π * k * ε ^ 2) ∧ radialRadius k ε t < r₁}) :
-      (φ, radialRadius k ε t) ∈ polarQuotientOpens Ψ hs h0 :=
-    hband (show |radialRadius k ε t| < r₁ by rw [abs_of_pos (hρ ht)]; exact ht.2)
-  set G : ManifoldTotalSpace Circle (Fiber ℂ (PowerModel k) (PowerBundle ((f : B → M) *ᵖ P) k) ℂ) ×
-      ℝ → M := fun p ↦ Ψ (discBundlePolar ((f : B → M) *ᵖ P) k p)
-  have hg : ⇑(tubePolarMap Ψ hs h0) = G ∘ Subtype.val := funext tubePolarMap_apply
-  refine IsMIntegralCurveOn.map_of_mfderiv_eq (f := G) (fun t ht ↦ ?_) (fun t ht ↦ ?_)
-    ((isMIntegralCurveOn_sphereLiouvilleField_radialRadius (IB := IB) hk hε φ).mono
-      fun t ht ↦ ht.1)
-  · exact (contMDiffAt_subtype_iff (f := G) (x := ⟨_, hp ht⟩)).1
-      (hg ▸ (tubePolarMap Ψ hs h0).contMDiff ⟨_, hp ht⟩) |>.mdifferentiableAt (by simp)
-  -- There `X' = dg (X₀ p)`.
-  have hX := correctedLiouvilleField_tubePolarMap f hk.ne' hα hcurv hτ hΨ hs h0 hσ hh
-    (p := ⟨_, hp ht⟩) (hρ ht).ne' (hprim ⟨_, hp ht⟩ (hρ ht) ht.2)
-  simp only [tubePolarMap_apply] at hX
-  have hmem : G (φ, radialRadius k ε t) ∈ nonzeroOpens hs := by
-    simpa [hg] using tubePolarMap_mem_nonzeroOpens hs h0 (p := ⟨_, hp ht⟩) (hρ ht).ne'
-  rw [VectorField.extendByZeroOfOpens_apply_of_mem (I := I) _ hmem, hX, hg]
-  exact (Manifold.mfderiv_comp_subtype_val_apply (f := G) (x := ⟨_, hp ht⟩) _).symm
-
 omit [FiniteDimensional ℝ E] [IsManifold I ∞ M] in
 /-- **The radial map.** For a band `|r| < r₁` inside `polarQuotientOpens`, a radius
 `0 < ε < r₁` and a bijection `e` from the frames `S` onto a type `Z`, the map
@@ -526,6 +455,26 @@ theorem radialMap_def
   (rfl)
 
 omit [FiniteDimensional ℝ E] [IsManifold I ∞ M] in
+/-- At the times `t` with `0 < ρ t < r₁`, `ρ = radialRadius k ε`, the radial map sends `(t, x)`
+to `Ψ (discBundlePolar (e⁻¹ x, ρ t))`. -/
+theorem coe_radialMap_apply_of_pos
+    {hs : ContMDiff I (I.prod 𝓘(ℝ, PowerModel k)) ∞
+      fun x ↦ TotalSpace.mk' (PowerModel k) x (s x)}
+    {h0 : ∀ b, s (Ψ (discBundleZeroSection IB ((f : B → M) *ᵖ P) k b)) = 0} {r₁ : ℝ}
+    {hband : {p : ManifoldTotalSpace Circle
+          (Fiber ℂ (PowerModel k) (PowerBundle ((f : B → M) *ᵖ P) k) ℂ) × ℝ | |p.2| < r₁} ⊆
+        polarQuotientOpens Ψ hs h0}
+    {Z : Type*}
+    {e : ManifoldTotalSpace Circle (Fiber ℂ (PowerModel k) (PowerBundle ((f : B → M) *ᵖ P) k) ℂ) ≃
+      Z}
+    {ε : ℝ} {hε : 0 < ε} {hεr : ε < r₁} {t : ℝ} (hρ : 0 < radialRadius k ε t)
+    (htr : radialRadius k ε t < r₁) (x : Z) :
+    (radialMap f hs h0 hband e hε hεr (t, x) : M) =
+      Ψ (discBundlePolar ((f : B → M) *ᵖ P) k (e.symm x, radialRadius k ε t)) := by
+  have hq : 0 < radialRadius k ε t ∧ radialRadius k ε t < r₁ := ⟨hρ, htr⟩
+  simp only [radialMap_def, hq, and_self, ↓reduceDIte, tubePolarMap_apply]
+
+omit [FiniteDimensional ℝ E] [IsManifold I ∞ M] in
 /-- At the times `t < T = -log (1 - π k ε²)` with `ρ t < r₁`, `ρ = radialRadius k ε`, the radial
 map sends `(t, x)` to `Ψ (discBundlePolar (e⁻¹ x, ρ t))`. -/
 theorem coe_radialMap_apply (hk : 0 < k)
@@ -541,13 +490,84 @@ theorem coe_radialMap_apply (hk : 0 < k)
     {ε : ℝ} {hε : 0 < ε} {hεr : ε < r₁} (hkε : π * k * ε ^ 2 < 1) {t : ℝ}
     (ht : t < -log (1 - π * k * ε ^ 2)) (htr : radialRadius k ε t < r₁) (x : Z) :
     (radialMap f hs h0 hband e hε hεr (t, x) : M) =
-      Ψ (discBundlePolar ((f : B → M) *ᵖ P) k (e.symm x, radialRadius k ε t)) := by
-  have hq : 0 < radialRadius k ε t ∧ radialRadius k ε t < r₁ :=
-    ⟨radialRadius_pos (Int.cast_pos.2 hk) hkε ht, htr⟩
-  simp only [radialMap_def, hq, and_self, ↓reduceDIte, tubePolarMap_apply]
+      Ψ (discBundlePolar ((f : B → M) *ᵖ P) k (e.symm x, radialRadius k ε t)) :=
+  coe_radialMap_apply_of_pos f (radialRadius_pos (Int.cast_pos.2 hk) hkε ht) htr x
+
+/-- **The radial integral curves of the corrected Liouville field.** In the setting of
+`exists_isRegularValue_mvfderiv_correctedLiouvilleField_pos`, with `0 < k`, the band `|r| < r₁`
+inside `polarQuotientOpens`, and the pull-back of `λ' = zeroSetPrimitive α k hα hs - dh` along
+`g = tubePolarMap` equal to the model primitive for `0 < r < r₁`, let `X'` be the Liouville
+field `correctedLiouvilleField` of `λ'`. For `0 < ε < r₁` with `π k ε² < 1`, let `ρ` be
+`radialRadius k ε` and `T = -log (1 - π k ε²)`. Then for a bijection `e` from the frames onto a
+type `Z` and a point `x` of `Z`, the line `t ↦ radialMap (t, x)` is an integral curve of `X'` on
+the set of times `t < T` with `ρ t < r₁`. -/
+theorem isMIntegralCurveOn_correctedLiouvilleField_radialMap (hk : 0 < k)
+    (hα : IsCircleConnectionForm α)
+    {τ : SmoothForm IB B ℝ 2}
+    (hcurv : (k : ℝ) • (hα.mpullback_pullbackLift f).curvature = -(2 * π * k) • τ)
+    (hτ : SmoothTwoForm.IsNondegenerate τ)
+    (hΨ : SmoothTwoForm.IsSymplecticMapOn
+      (SmoothForm.mpullback (Subtype.val : discBundleOpens ((f : B → M) *ᵖ P) k → _)
+        contMDiff_subtypeVal
+        (modelForm k τ (isConnectionForm_mapCoeff_iff.2 (hα.mpullback_pullbackLift f)))) σ Ψ
+      Ψ.source)
+    (hs : ContMDiff I (I.prod 𝓘(ℝ, PowerModel k)) ∞
+      fun x ↦ TotalSpace.mk' (PowerModel k) x (s x))
+    (h0 : ∀ b, s (Ψ (discBundleZeroSection IB ((f : B → M) *ᵖ P) k b)) = 0)
+    (hσ : SmoothTwoForm.IsNondegenerate
+      (SmoothForm.mpullback (Subtype.val : nonzeroOpens hs → M) contMDiff_subtypeVal σ))
+    {h : M → ℝ} (hh : ContMDiffOn I 𝓘(ℝ) ∞ h (nonzeroOpens hs)) {r₁ : ℝ}
+    (hband : {p : ManifoldTotalSpace Circle
+          (Fiber ℂ (PowerModel k) (PowerBundle ((f : B → M) *ᵖ P) k) ℂ) × ℝ | |p.2| < r₁} ⊆
+        polarQuotientOpens Ψ hs h0)
+    (hprim : ∀ (p : polarQuotientOpens Ψ hs h0) (hp : 0 < p.val.2), p.val.2 < r₁ →
+        ∀ v : TangentSpace ((IB.prod (𝓡 1)).prod 𝓘(ℝ)) p,
+          (zeroSetPrimitive α k hα hs).val
+              ⟨tubePolarMap Ψ hs h0 p, tubePolarMap_mem_nonzeroOpens hs h0 hp.ne'⟩
+              ![mfderiv ((IB.prod (𝓡 1)).prod 𝓘(ℝ)) I (tubePolarMap Ψ hs h0) p v] -
+            (show ℝ from mfderiv I 𝓘(ℝ) h (tubePolarMap Ψ hs h0 p)
+              (mfderiv ((IB.prod (𝓡 1)).prod 𝓘(ℝ)) I (tubePolarMap Ψ hs h0) p v)) =
+          (spherePrimitive k (hα.mpullback_pullbackLift f)).val p ![v])
+    {Z : Type*}
+    (e : ManifoldTotalSpace Circle (Fiber ℂ (PowerModel k) (PowerBundle ((f : B → M) *ᵖ P) k) ℂ) ≃
+      Z)
+    {ε : ℝ} (hε : 0 < ε) (hkε : π * k * ε ^ 2 < 1) (hεr : ε < r₁) (x : Z) :
+    IsMIntegralCurveOn (fun t ↦ radialMap f hs h0 hband e hε hεr (t, x))
+      (correctedLiouvilleField k α hα hs hσ hh)
+      {t | t < -log (1 - π * k * ε ^ 2) ∧ radialRadius k ε t < r₁} := by
+  have hk' : (0 : ℝ) < k := Int.cast_pos.2 hk
+  set φ := e.symm x
+  -- The radii `ρ t` are positive.
+  have hρ {t : ℝ} (ht : t ∈ {t | t < -log (1 - π * k * ε ^ 2) ∧ radialRadius k ε t < r₁}) :
+      0 < radialRadius k ε t :=
+    radialRadius_pos hk' hkε ht.1
+  rw [← VectorField.mpullback_subtypeVal_extendByZeroOfOpens
+      (correctedLiouvilleField k α hα hs hσ hh),
+    VectorField.isMIntegralCurveOn_mpullback_subtypeVal_iff]
+  refine IsMIntegralCurveOn.congr ?_ fun t ht ↦ coe_radialMap_apply_of_pos f (hρ ht) ht.2 x
+  -- The points `p = (φ, ρ t)` lie in the band.
+  have hp {t : ℝ} (ht : t ∈ {t | t < -log (1 - π * k * ε ^ 2) ∧ radialRadius k ε t < r₁}) :
+      (φ, radialRadius k ε t) ∈ polarQuotientOpens Ψ hs h0 :=
+    hband (show |radialRadius k ε t| < r₁ by rw [abs_of_pos (hρ ht)]; exact ht.2)
+  set G : ManifoldTotalSpace Circle (Fiber ℂ (PowerModel k) (PowerBundle ((f : B → M) *ᵖ P) k) ℂ) ×
+      ℝ → M := fun p ↦ Ψ (discBundlePolar ((f : B → M) *ᵖ P) k p)
+  have hg : ⇑(tubePolarMap Ψ hs h0) = G ∘ Subtype.val := funext tubePolarMap_apply
+  refine IsMIntegralCurveOn.map_of_mfderiv_eq (f := G) (fun t ht ↦ ?_) (fun t ht ↦ ?_)
+    ((isMIntegralCurveOn_sphereLiouvilleField_radialRadius (IB := IB) hk hkε φ).mono
+      fun t ht ↦ ht.1)
+  · exact (contMDiffAt_subtype_iff (f := G) (x := ⟨_, hp ht⟩)).1
+      (hg ▸ (tubePolarMap Ψ hs h0).contMDiff ⟨_, hp ht⟩) |>.mdifferentiableAt (by simp)
+  -- There `X' = dg (X₀ p)`.
+  have hX := correctedLiouvilleField_tubePolarMap f hk.ne' hα hcurv hτ hΨ hs h0 hσ hh
+    (p := ⟨_, hp ht⟩) (hρ ht).ne' (hprim ⟨_, hp ht⟩ (hρ ht) ht.2)
+  simp only [tubePolarMap_apply] at hX
+  have hmem : G (φ, radialRadius k ε t) ∈ nonzeroOpens hs := by
+    simpa [hg] using tubePolarMap_mem_nonzeroOpens hs h0 (p := ⟨_, hp ht⟩) (hρ ht).ne'
+  rw [VectorField.extendByZeroOfOpens_apply_of_mem (I := I) _ hmem, hX, hg]
+  exact (Manifold.mfderiv_comp_subtype_val_apply (f := G) (x := ⟨_, hp ht⟩) _).symm
 
 /-- **The collar of the region outside a thin tube follows the radial integral curves.** In the
-setting of `isMIntegralCurveOn_correctedLiouvilleField_radialRadius`, over a compact base, with
+setting of `isMIntegralCurveOn_correctedLiouvilleField_radialMap`, over a compact base, with
 `M` Hausdorff and boundaryless of dimension `n + 1` and `α` of curvature `-(2π) σ`, let `F` be
 a smooth function on `nonzeroOpens hs` with regular value `c` and `dF(X') > 0` along the level
 `{F = c}`, and `W` the
@@ -627,8 +647,10 @@ theorem coe_collarFlow_tubeSliceDiffeomorph [CompactSpace B] [I.Boundaryless] [T
   have hγ (t : ℝ) (htT : t < -log (1 - π * k * ε ^ 2)) (htr : radialRadius k ε t < r₁) :
       (γ t : M) = Ψ (discBundlePolar ((f : B → M) *ᵖ P) k (φ, radialRadius k ε t)) :=
     coe_radialMap_apply f hk hkε htT htr φ
-  have hγc := isMIntegralCurveOn_correctedLiouvilleField_radialRadius f hk hα hcurv hτ hΨ hs h0
-    hσ hh hband hprim hkε φ (γ := γ) hγ
+  have hγc : IsMIntegralCurveOn γ X'
+      {t | t < -log (1 - π * k * ε ^ 2) ∧ radialRadius k ε t < r₁} :=
+    isMIntegralCurveOn_correctedLiouvilleField_radialMap f hk hα hcurv hτ hΨ hs h0 hσ hh hband
+      hprim (Equiv.refl _) hε hkε hεr₁ φ
   -- The times of `(-collarWidth, 0]` where `ρ < r₁` form an interval, since `ρ` decreases.
   set J := {t ∈ Ioc (-hW.collarWidth) 0 | radialRadius k ε t < r₁}
   have hJT {t : ℝ} (ht : t ∈ J) : t < -log (1 - π * k * ε ^ 2) := ht.1.2.trans_lt hT
