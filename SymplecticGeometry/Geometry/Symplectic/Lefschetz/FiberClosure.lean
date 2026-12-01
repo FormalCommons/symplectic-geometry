@@ -19,7 +19,7 @@ public import SymplecticGeometry.Geometry.Symplectic.IsotopyExtension.Ball.Basic
 import SymplecticGeometry.Topology.VectorBundle.OrthonormalFrame
 public import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.SymplecticSurface
 import SymplecticGeometry.AlgebraicTopology.Cohomology.FundamentalClass
-import SymplecticGeometry.AlgebraicTopology.Cohomology.Cup.ZSMul
+import SymplecticGeometry.Algebra.Category.ModuleCat.IntSMul
 import SymplecticGeometry.Algebra.Category.ModuleCat.ULiftTensor
 import TauCeti.AlgebraicTopology.Cohomology.GradedCommutativity
 
@@ -538,7 +538,7 @@ theorem two_mul_genus_sub_two (hE : finrank ℝ E = 4) (hE' : finrank ℝ E' = 2
   set cup := (TopCat.of M).singularCup ℤ integralCoeffComul (ModuleCat.uliftTensorSelfIso ℤ).hom
     2 2 4 rfl
   have hl : ∀ c, ev (cup (-(k • a)) c) = -(k • ev (cup a c)) := fun c ↦ by
-    rw [map_neg, LinearMap.neg_apply, TopCat.singularCup_zsmul_left, map_neg, map_zsmul]
+    rw [LinearMap.map_neg₂, map_zsmul, ModuleCat.linearMap_zsmul_apply, map_neg, map_zsmul]
   have hr : ev (cup a (-(k • a))) = -(k • ev (cup a a)) := by
     rw [map_neg, map_zsmul, map_neg, map_zsmul]
   have hK : cup (-firstChernClass G (J.toContMDiff ⊤).toContinuousComplexStructure.Fiber) a =

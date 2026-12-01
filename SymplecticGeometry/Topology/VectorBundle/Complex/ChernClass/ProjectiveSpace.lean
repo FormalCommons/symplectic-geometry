@@ -10,6 +10,7 @@ public import SymplecticGeometry.AlgebraicTopology.Cohomology.IntegralCohomology
 public import SymplecticGeometry.Topology.VectorBundle.ProjectiveBundle.Tautological
 public import SymplecticGeometry.Topology.Algebra.Projectivization
 public import TauCeti.Topology.VectorBundle.Orientation.Complex.FiberwiseEquiv
+import SymplecticGeometry.Algebra.Category.ModuleCat.IntSMul
 import SymplecticGeometry.AlgebraicTopology.Cohomology.ComplSingleton
 import SymplecticGeometry.Topology.VectorBundle.Thom.CupEulerClass
 import SymplecticGeometry.Topology.ComplexProjectiveSpace.Cohomology
@@ -162,7 +163,7 @@ theorem bijective_zsmul_hyperplaneClass_pow (hV : finrank ℂ V = n + 1) {k : �
     simp only [TopCat.evenIntegralCohomologyOf_pow_succ_apply]
     convert hcup.comp (ih (by omega)) using 1
     funext m
-    exact (TopCat.integralCup_zsmul_left _ _ m _ _).symm
+    simp only [Function.comp_apply, map_zsmul, ModuleCat.linearMap_zsmul_apply]
 
 /-- **The integral cohomology of `ℙ ℂ V` in degree two**, for `finrank ℂ V = n + 1` with
 `n ≥ 1`, is free on the hyperplane class: `m ↦ m • h` is a bijection from `ℤ` onto
