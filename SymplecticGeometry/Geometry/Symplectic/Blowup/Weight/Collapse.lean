@@ -11,6 +11,7 @@ public import SymplecticGeometry.Geometry.Symplectic.Blowup.Weight.Volume
 import SymplecticGeometry.Geometry.Manifold.Projectivization.Hopf
 import SymplecticGeometry.Analysis.Complex.Euclidean.Space
 import SymplecticGeometry.Analysis.Real.Sqrt
+import TauCeti.Analysis.Normed.MulAction
 
 /-!
 # The Hopf collapse onto the blowup of weight `λ`
@@ -241,8 +242,7 @@ theorem surjective_collapseMap : Function.Surjective (collapseMap hψ hl hε) :=
   rw [mem_modelOverlap_iff, not_not, exceptionalDivisor_eq_range] at hy
   obtain ⟨ℓ, hℓ⟩ := hy
   obtain ⟨s, rfl⟩ := surjective_sphereHopf n ℓ
-  have hw : ‖l • (s : StdSpace (Fin (n + 1)))‖ = l := by
-    rw [norm_smul, norm_eq_of_mem_sphere s, Real.norm_eq_abs, abs_of_pos hl, mul_one]
+  have hw : ‖l • (s : StdSpace (Fin (n + 1)))‖ = l := norm_smul_of_mem_sphere hl.le s
   refine ⟨⟨ψ (l • (s : StdSpace (Fin (n + 1)))), hψ.apply_notMem_image_ball hle hw⟩, ?_⟩
   rw [collapseMap_of_norm_eq hψ hl hε hw, divisor_apply]
   congr 1

@@ -15,7 +15,7 @@ public import TauCeti.Geometry.Symplectic.Cotangent.Bundle.Lift
 public import TauCeti.Geometry.Symplectic.Hamiltonian.Manifold
 public import TauCeti.Topology.FiberBundle.Separation
 public import TauCeti.Geometry.Manifold.VectorBundle.ZeroSection
-import SymplecticGeometry.Geometry.Manifold.Flow.Basic
+import TauCeti.Geometry.Manifold.Flow.Basic
 import SymplecticGeometry.Geometry.Symplectic.Cotangent.Bundle.Liouville
 import SymplecticGeometry.Geometry.Symplectic.Cotangent.Bundle.ZeroSection
 import SymplecticGeometry.Geometry.Symplectic.Hamiltonian.Manifold
@@ -260,7 +260,7 @@ include hY
 theorem liftFlow_snd_apply_mfderiv {t : ℝ} {z : CotangentBundle I L}
     (ht : (t, z.proj) ∈ flowDomain Y) (v : TangentSpace I z.proj) :
     (liftFlow Y t z).snd (mfderiv I I (flowOf Y t) z.proj v) = z.snd v :=
-  congrArg z.snd (mfderiv_flowOf_neg_apply_mfderiv_flowOf hY ht v)
+  congrArg z.snd (mfderiv_flowOf_neg_mfderiv_flowOf_apply hY ht v)
 
 /-- **The flow law for the lifted flow**: lifting for time `t` and then for time `s` is lifting
 for time `t + s`, wherever the flow of `Y` is defined. -/
@@ -339,12 +339,8 @@ theorem flowOf_eq_liftFlow_of_isHamiltonianVectorField {t : ℝ} {z : CotangentB
     filter_upwards [(isOpen_setOf_mem_flowDomain hX1 continuous_const continuous_id).mem_nhds ht]
       with z' hz'
     exact hπ.apply_flowOf hY1 hXY hz'
-  have hΦ : MDifferentiableAt (I.prod 𝓘(ℝ, E →L[ℝ] ℝ)) (I.prod 𝓘(ℝ, E →L[ℝ] ℝ)) (flowOf X t) z :=
-    (contMDiffAt_flowOf_comp le_rfl hX1 contMDiffAt_const contMDiffAt_id ht).mdifferentiableAt
-      one_ne_zero
-  have hφ : MDifferentiableAt I I (flowOf Y t) z.proj :=
-    (contMDiffAt_flowOf_comp le_rfl hY1 contMDiffAt_const contMDiffAt_id htY).mdifferentiableAt
-      one_ne_zero
+  have hΦ := mdifferentiableAt_flowOf_apply hX1 ht
+  have hφ := mdifferentiableAt_flowOf_apply hY1 htY
   -- The flow of `X` preserves the Liouville form, since `L_X λ = 0`.
   have hL : mlieDerivForm X (liouvilleForm I L).val =
       fun y ↦ (fun _ ↦ (0 : ℝ)) y • (liouvilleForm I L).val y := by
@@ -364,7 +360,8 @@ theorem flowOf_eq_liftFlow_of_isHamiltonianVectorField {t : ℝ} {z : CotangentB
     rwa [← mfderiv_comp_apply z (hπ _) hΦ, hev.mfderiv_apply_eq,
       mfderiv_comp_apply z hφ (hπ z)] at h
   refine CotangentBundle.ext (hev.self_of_nhds) fun w ↦ ?_
-  exact (congrArg (flowOf X t z).snd (mfderiv_flowOf_apply_mfderiv_flowOf_neg hY1 htY w)).symm.trans
+  exact (congrArg (flowOf X t z).snd
+    (mfderiv_flowOf_mfderiv_flowOf_neg_apply hY1 htY w)).symm.trans
     (hkey _)
 
 /-- **Cotangent lifts of flows are Hamiltonian.** For a smooth vector field `Y` on `L` and a

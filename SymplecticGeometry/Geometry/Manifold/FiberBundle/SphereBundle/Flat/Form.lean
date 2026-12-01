@@ -20,7 +20,7 @@ sphere bundle `SymplecticGeometry.flatSphereBundle` over the torus are locally c
 base point (`SymplecticGeometry.flatSphereBundle.coordChangeLocallyConstant_unitVectorsAtlas`), and
 they preserve the Fubini–Study form `σ₀ = OnePoint.fubiniStudyForm`
 (`SymplecticGeometry.flatSphereBundle.hasStructureGroup_fubiniStudyForm_unitVectorsAtlas`), both
-in `SphereBundle/Flat.lean`. So `σ₀` descends to the flat sphere bundle: the form
+in `SphereBundle/Flat/Basic.lean`. So `σ₀` descends to the flat sphere bundle: the form
 `SymplecticGeometry.flatSphereBundle.fiberForm`, written `Θ`, is
 `TauCeti.MapFiber.Atlas.descendForm` (`FiberBundle/RestrictsTo.lean`) of this atlas. Every chart
 reads `Θ` on its source as the pull-back of `σ₀` along its fibre coordinate
