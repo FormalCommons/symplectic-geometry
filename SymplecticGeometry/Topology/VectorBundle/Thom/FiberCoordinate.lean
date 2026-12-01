@@ -340,7 +340,9 @@ theorem singularCohomologyMap_ofSubsetMap_eq_complZeroPairIso_inv_of_hasFDerivAt
   set G : Q → F := fun w ↦ (e (g w)).2
   have hGc : ContinuousOn G S :=
     (e.continuousOn.comp hgS fun w hw ↦ e.mem_source.2 (hU (hgU hw))).snd
-  have hG0 : G 0 = 0 := by simp [G, hg0, e.zeroSection ℝ hb]
+  have hG0 : G 0 = 0 := by
+    simp only [G, hg0]
+    exact (e.snd_apply_eq_zero_iff ℝ (v := zeroSection F E b) hb).2 (zeroSection_snd F E b)
   have hGx : ∀ w ∈ S, G w = 0 → w = 0 := fun w hw h ↦ by_contra fun hw0 ↦
     (e.snd_apply_ne_zero_iff ℝ (hU (hgU hw))).2 (hgS0 w hw hw0) h
   -- The coordinate of `ψ` is `w ↦ (e (S.domRestrict g w)).2`, which is `S.domRestrict G` by the
