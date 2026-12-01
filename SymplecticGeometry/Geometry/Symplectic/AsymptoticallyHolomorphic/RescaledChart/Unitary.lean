@@ -7,6 +7,7 @@ module
 
 public import SymplecticGeometry.Geometry.Manifold.FiberBundle.Principal.CircleConnection
 public import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.ModelConnection
+public import SymplecticGeometry.Geometry.Symplectic.IsotopyExtension.Ball.Basic
 public import TauCeti.Geometry.Symplectic.Manifold.AlmostComplex.Chart
 import Mathlib.Algebra.Order.Star.Real
 import SymplecticGeometry.Analysis.Normed.Module.Ball.Pointwise
@@ -18,7 +19,9 @@ import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.MFDeriv
 import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.RescaledChart.Basic
 import SymplecticGeometry.Geometry.Symplectic.Liouville.RadialPrimitive
 import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.Chart
+import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.TransAffine
 import SymplecticGeometry.Geometry.Symplectic.Manifold.Darboux
+import SymplecticGeometry.Topology.Algebra.Module.Equiv.Basic
 import TauCeti.Analysis.SpecialFunctions.Pow.Real
 
 /-!
@@ -92,6 +95,9 @@ derivative of the chart: since `ω₀(u, J₀ u) = ‖u‖ ^ 2`, the two differ 
   `SymplecticGeometry.RescaledUnitaryCharts.norm_fderiv_chartPushforward_le` bounds the derivative
   of `J_z` by `bound 1 / √k`, so at the centre by `bound 1 * k ^ (-1/2)`
   (`SymplecticGeometry.RescaledUnitaryCharts.norm_fderiv_chartPushforward_zero_le`).
+* `SymplecticGeometry.RescaledUnitaryCharts.isSymplecticBallEmbedding_chart_symm_smul`: the
+  inverse of the chart centred at `x`, precomposed with the dilation by `√(2π k)`, is a symplectic
+  embedding of the closed ball of radius `δ` into `(M, σ)` when `√(2π k) δ < ρ₀ √k`.
 
 ## References
 
@@ -458,6 +464,45 @@ theorem isClosed_chart_symm_image_closedBall [T2Space M] {k : ℕ} (hk : k₀ �
     IsClosed ((D.chart k x).symm '' closedBall (0 : StdSpace ι) r) :=
   (D.isCompact_chart_symm_image hk x (isCompact_closedBall 0 r)
     (closedBall_subset_ball hr)).isClosed
+
+/-- **Rescaled unitary charts are Darboux up to scale.** For rescaled unitary charts `D`, a power
+`k ≥ max k₀ 1` and a radius `δ` with `√(2π k) δ < ρ₀ √k`, the map
+`z ↦ (D.chart k x)⁻¹ (√(2π k) • z)` is a symplectic embedding of the closed ball of radius `δ`
+into `(M, σ)`: since the chart pulls `ω₀` back to `2π k σ`, its composite with the dilation by
+`(2π k)^(-1/2)` pulls `ω₀` back to `σ`. -/
+theorem isSymplecticBallEmbedding_chart_symm_smul
+    {n : ℕ} (D : RescaledUnitaryCharts P σ J α (Fin n) k₀ ρ₀) {k : ℕ} (hk : k₀ ≤ k) (hk₁ : 1 ≤ k)
+    (x : M) {δ : ℝ} (hδ : √(2 * Real.pi * k) * δ < ρ₀ * √k) :
+    IsSymplecticBallEmbedding σ δ fun z ↦ (D.chart k x).symm (√(2 * Real.pi * k) • z) := by
+  set c := √(2 * Real.pi * k)
+  have hc : 0 < c := Real.sqrt_pos.2 (by positivity)
+  have hc2 : c ^ 2 = 2 * Real.pi * k := Real.sq_sqrt (by positivity)
+  -- The chart followed by the dilation by `c⁻¹`, which pulls `ω₀` back to `σ`.
+  set χ := (D.chart k x).transAffine 0 (ContinuousLinearEquiv.smulLeft (Units.mk0 c hc.ne')⁻¹)
+  have hsymm : ⇑χ.symm = fun z ↦ (D.chart k x).symm (c • z) := funext fun z ↦ by
+    rw [PartialDiffeomorph.transAffine_symm_apply, ContinuousLinearEquiv.smulLeft_symm_apply,
+      inv_inv, add_zero, Units.smul_def, Units.val_mk0]
+  have hχ : ∀ y ∈ χ.source, ∀ v w : TangentSpace I y,
+      σ.eval₂ y v w = stdForm (Fin n) (mvfderiv I χ y v) (mvfderiv I χ y w) := by
+    intro y hy v w
+    rw [PartialDiffeomorph.transAffine_source] at hy
+    rw [PartialDiffeomorph.mvfderiv_transAffine]
+    simp only [ContinuousLinearMap.comp_apply, ContinuousLinearEquiv.coe_coe,
+      ContinuousLinearEquiv.smulLeft_apply_apply, Units.smul_def, map_smul, LinearMap.smul_apply,
+      smul_eq_mul, ← D.eval₂_eq hk x y hy v w]
+    rw [Units.val_inv_eq_inv_val, Units.val_mk0, ← hc2]
+    field_simp
+  have hball : closedBall (0 : StdSpace (Fin n)) δ ⊆ χ.target := fun z hz ↦ by
+    rw [PartialDiffeomorph.mem_transAffine_target_iff]
+    refine D.ball_subset_target hk x (mem_ball_zero_iff.2 ?_)
+    simp only [ContinuousLinearEquiv.smulLeft_symm_apply, inv_inv, Units.smul_def,
+      Units.val_mk0, add_zero, norm_smul, Real.norm_eq_abs, abs_of_pos hc]
+    exact (mul_le_mul_of_nonneg_left (mem_closedBall_zero_iff.1 hz) hc.le).trans_lt hδ
+  rw [← hsymm]
+  refine (isSymplecticBallEmbedding_def _ _ _).2 ⟨⟨χ.target, χ.open_target, hball,
+    χ.symm.contMDiffOn⟩,
+    χ.toPartialEquiv.symm.injOn.mono hball, fun z hz ↦ ?_⟩
+  exact SmoothTwoForm.mpullback_symm_apply_eq_constSmooth hχ (hball (ball_subset_closedBall hz))
 
 /-- At a point `y` whose image `z` under the chart `D.chart k x` lies in the ball of radius
 `ρ₀ * √k`, the quadratic form `2π k σ(v, J v)` of a tangent vector `v` at `y` differs from

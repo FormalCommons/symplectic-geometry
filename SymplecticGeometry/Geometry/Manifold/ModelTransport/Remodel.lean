@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import TauCeti.Geometry.Manifold.ModelTransport.Diffeomorph
+import SymplecticGeometry.Geometry.Manifold.Diffeomorph.RestrictScalars
 
 /-!
 # A manifold re-modelled along a diffeomorphism of model spaces
@@ -30,6 +31,10 @@ manifold over `ℝⁿ`, or an open subset of `ℂ`, can so be modelled on a Eucl
 * `SymplecticGeometry.remodelChart Φ c`: a chart `c` of `M` followed by `Φ`, as a chart of
   `Remodel Φ M`, in its maximal atlas when `c` is in that of `M`
   (`SymplecticGeometry.remodelChart_mem_maximalAtlas`).
+* `SymplecticGeometry.instIsManifoldRestrictScalars` and
+  `SymplecticGeometry.remodelChart_mem_maximalAtlas_restrictScalars`: when `Φ` is a diffeomorphism
+  of normed spaces over `𝕜`, the same for manifolds over a subfield `𝕜'` of `𝕜`, such as a real
+  manifold charted on a complex vector space.
 
 ## References
 
@@ -165,6 +170,40 @@ theorem remodelChart_mem_maximalAtlas {c : OpenPartialHomeomorph M H}
   · rw [OpenPartialHomeomorph.trans_symm_eq_symm_trans_symm, OpenPartialHomeomorph.trans_assoc,
       ← OpenPartialHomeomorph.trans_assoc d.symm]
     exact Φ.symm_trans_trans_mem_contDiffGroupoid h₂
+
+section RestrictScalars
+
+variable {𝕜' : Type*} [NontriviallyNormedField 𝕜'] [NormedAlgebra 𝕜' 𝕜]
+  {F : Type*} [NormedAddCommGroup F] [NormedSpace 𝕜 F] [NormedSpace 𝕜' F] [IsScalarTower 𝕜' 𝕜 F]
+  {F' : Type*} [NormedAddCommGroup F'] [NormedSpace 𝕜 F'] [NormedSpace 𝕜' F']
+  [IsScalarTower 𝕜' 𝕜 F'] (Ψ : F ≃ₘ^n⟮𝓘(𝕜, F), 𝓘(𝕜, F')⟯ F') [ChartedSpace F M]
+
+/-- Re-modelling along a `C^n` diffeomorphism `Ψ` of normed spaces over `𝕜` turns a `C^n`
+manifold over a subfield `𝕜'` of `𝕜`, such as a real manifold charted on a complex vector space,
+into a `C^n` manifold over `𝕜'`, since `Ψ` is also a `C^n` diffeomorphism over `𝕜'`. -/
+instance instIsManifoldRestrictScalars [IsManifold 𝓘(𝕜', F) n M] :
+    IsManifold 𝓘(𝕜', F') n (Remodel Ψ M) := by
+  have h := (Ψ.restrictScalars' 𝕜').isManifold_chartedSpaceComp M
+  rw [Diffeomorph.restrictScalars'_toHomeomorph] at h
+  exact h
+
+variable {Ψ M} in
+/-- A chart `c` of the maximal `C^n` atlas of `M` over a subfield `𝕜'` of `𝕜`, carried to
+`Remodel Ψ M` along a diffeomorphism `Ψ` over `𝕜`, is a chart of the maximal `C^n` atlas of
+`Remodel Ψ M` over `𝕜'`. -/
+theorem remodelChart_mem_maximalAtlas_restrictScalars {c : OpenPartialHomeomorph M F}
+    (hc : c ∈ IsManifold.maximalAtlas 𝓘(𝕜', F) n M) :
+    remodelChart Ψ c ∈ IsManifold.maximalAtlas 𝓘(𝕜', F') n (Remodel Ψ M) := by
+  -- Both sides are about `M` itself, with the charts of `M` followed by `Ψ`, which restricting
+  -- the scalars of `Ψ` does not change.
+  have h : c.trans (Ψ.restrictScalars' 𝕜').toHomeomorph.toOpenPartialHomeomorph ∈
+      @StructureGroupoid.maximalAtlas F' M _ _
+        ((Ψ.restrictScalars' 𝕜').toHomeomorph.chartedSpaceComp M) (contDiffGroupoid n 𝓘(𝕜', F')) :=
+    remodelChart_mem_maximalAtlas (Φ := Ψ.restrictScalars' 𝕜') hc
+  rw [Diffeomorph.restrictScalars'_toHomeomorph] at h
+  exact h
+
+end RestrictScalars
 
 /-- The identity of `M`, as a `C^n` diffeomorphism from `M`, modelled on `I`, to `Remodel Φ M`,
 modelled on `I'`. -/

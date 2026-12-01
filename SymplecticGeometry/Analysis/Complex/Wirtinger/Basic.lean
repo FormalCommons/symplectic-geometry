@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import Mathlib.Analysis.InnerProductSpace.PiL2
+public import Mathlib.Topology.OpenPartialHomeomorph.Basic
 public import SymplecticGeometry.Analysis.Normed.Operator.ComplexLinearPart
 public import TauCeti.Analysis.Complex.Wirtinger.Basic
 
@@ -19,6 +20,7 @@ import SymplecticGeometry.Analysis.InnerProductSpace.PiL2
 import SymplecticGeometry.Analysis.Normed.Lp.PiLp
 import TauCeti.Analysis.Calculus.ContDiff.Differentiable
 import TauCeti.Analysis.Calculus.FDeriv.Comp
+import TauCeti.Analysis.Calculus.FDeriv.Equiv
 import TauCeti.Analysis.Calculus.IteratedFDeriv.Basic
 import TauCeti.Analysis.Complex.Wirtinger.Inverse
 
@@ -126,6 +128,14 @@ Facts about the Wirtinger derivatives `∂` and `\bar∂` that Tau Ceti's
   `TauCeti.norm_fderiv_complexAntilinearPartL_fderiv_le_add_norm_iteratedFDeriv_sub`: `\bar∂e₂`
   and its derivative are bounded by those of `e₁` plus the first and second derivatives of
   `e₁ - e₂`, since `e₂ = e₁ - (e₁ - e₂)`.
+* `TauCeti.two_smul_I_smul_conjWirtingerDeriv_apply`: `2 I \bar∂g(x) v = I Dg(x) v - Dg(x)(I v)`
+  for every `g`, the counterpart, rotated by `I`, of Tau Ceti's
+  `TauCeti.fderiv_apply_one_add_I_smul_fderiv_apply_I`.
+* `OpenPartialHomeomorph.fderiv_symm_I_smul_fderiv_apply_sub_I_smul` and
+  `OpenPartialHomeomorph.norm_fderiv_symm_I_smul_fderiv_apply_sub_I_smul_le`: for `e` real
+  differentiable at `p ∈ e.source`, with `e.symm` real differentiable at `e p`, the defect
+  `De⁻¹(I • De_p v) - I • v` of complex linearity is `De⁻¹(2 I \bar∂e(p) v)`, so its norm is at
+  most `2 ‖De⁻¹‖ ‖\bar∂e(p)‖ ‖v‖`.
 -/
 
 public section
@@ -716,6 +726,49 @@ theorem norm_fderiv_complexAntilinearPartL_fderiv_le_add_norm_iteratedFDeriv_sub
   exact (norm_sub_le (E := V →L[ℝ] V →L[ℝ] W) _ _).trans (add_le_add le_rfl hb)
 
 end Sub
+
+section Chart
+
+open Complex
+
+/-- Twice `I` times the conjugate Wirtinger derivative measures how far `Dg(x)` is from
+commuting with `I`: `2 I \bar∂g(x) v = I Dg(x) v - Dg(x)(I v)`, for every `g`. -/
+theorem two_smul_I_smul_conjWirtingerDeriv_apply (g : V → W) (x v : V) :
+    (2 : ℂ) • I • conjWirtingerDeriv g x v = I • fderiv ℝ g x v - fderiv ℝ g x (I • v) := by
+  simp only [conjWirtingerDeriv_apply, smul_add, smul_smul]
+  match_scalars
+  · ring
+  · linear_combination I_mul_I
+
+/-- The defect of complex linearity of an open partial homeomorphism `e` between complex normed
+spaces: if `e` is real differentiable at `p ∈ e.source` and `e.symm` at `e p`, then
+`De⁻¹(I • De_p v) - I • v = De⁻¹(2 I \bar∂e(p) v)`. -/
+theorem _root_.OpenPartialHomeomorph.fderiv_symm_I_smul_fderiv_apply_sub_I_smul
+    (e : OpenPartialHomeomorph V W) {p : V} (hp : p ∈ e.source) (hd : DifferentiableAt ℝ e p)
+    (hds : DifferentiableAt ℝ e.symm (e p)) (v : V) :
+    fderiv ℝ e.symm (e p) (I • fderiv ℝ e p v) - I • v =
+      fderiv ℝ e.symm (e p) ((2 : ℂ) • I • conjWirtingerDeriv e p v) := by
+  rw [two_smul_I_smul_conjWirtingerDeriv_apply, map_sub,
+    e.fderiv_symm_apply_fderiv_apply_of_mem_source hp hd hds]
+
+/-- The defect of complex linearity of an open partial homeomorphism `e` between complex normed
+spaces is bounded by its conjugate Wirtinger derivative: if `e` is real differentiable at
+`p ∈ e.source` and `e.symm` at `e p`, then
+`‖De⁻¹(I • De_p v) - I • v‖ ≤ 2 ‖De⁻¹‖ ‖\bar∂e(p)‖ ‖v‖`. -/
+theorem _root_.OpenPartialHomeomorph.norm_fderiv_symm_I_smul_fderiv_apply_sub_I_smul_le
+    (e : OpenPartialHomeomorph V W) {p : V} (hp : p ∈ e.source) (hd : DifferentiableAt ℝ e p)
+    (hds : DifferentiableAt ℝ e.symm (e p)) (v : V) :
+    ‖fderiv ℝ e.symm (e p) (I • fderiv ℝ e p v) - I • v‖ ≤
+      2 * ‖fderiv ℝ e.symm (e p)‖ * ‖conjWirtingerDeriv e p‖ * ‖v‖ := by
+  rw [e.fderiv_symm_I_smul_fderiv_apply_sub_I_smul hp hd hds]
+  calc _ ≤ ‖fderiv ℝ e.symm (e p)‖ * ‖(2 : ℂ) • I • conjWirtingerDeriv e p v‖ :=
+        ContinuousLinearMap.le_opNorm _ _
+    _ = ‖fderiv ℝ e.symm (e p)‖ * (2 * ‖conjWirtingerDeriv e p v‖) := by simp [norm_smul]
+    _ ≤ ‖fderiv ℝ e.symm (e p)‖ * (2 * (‖conjWirtingerDeriv e p‖ * ‖v‖)) := by
+        gcongr; exact ContinuousLinearMap.le_opNorm _ v
+    _ = _ := by ring
+
+end Chart
 
 end TauCeti
 
