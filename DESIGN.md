@@ -2281,7 +2281,7 @@ complete target and a function on the whole half-space.
   `TauCeti.IsInvolutiveDistribution.exists_flatChart`,
   `TauCeti.RoughForm.descendedForm`,
   `TauCeti.SmoothTwoForm.isSymplectic_descendedForm_iff` and
-  `Convex.eq_of_extDeriv_eq_zero_of_sub_mem`), and in
+  `TauCeti.SmoothTwoForm.existsUnique_isSymplectic_mpullback_eq_of_isPreconnected`), and in
   `Geometry/Symplectic/Neighborhood/`: `Extension.lean` (along the
   submanifold, a smooth family of linear symplectomorphisms built from
   compatible complex structures by the formula of
