@@ -575,7 +575,8 @@ theorem isMIntegralCurveOn_correctedLiouvilleField_radialMap (hk : 0 < k)
   refine IsMIntegralCurveOn.map_of_mfderiv_eq (f := G) (fun t ht ↦ ?_) (fun t ht ↦ ?_)
     ((isMIntegralCurveOn_sphereLiouvilleField_radialRadius (IB := IB) hk hkε φ).mono
       fun t ht ↦ ht.1)
-  · exact (contMDiffAt_comp_discBundlePolar ⟨_, hp ht⟩).mdifferentiableAt (by simp)
+  · obtain ⟨hpk, hpΨ, -⟩ := mem_polarQuotientOpens.1 (hp ht)
+    exact (contMDiffAt_comp_discBundlePolar hpk hpΨ).mdifferentiableAt (by simp)
   -- There `X' = dg (X₀ p)`.
   have hX := correctedLiouvilleField_tubePolarMap f hk.ne' hα hcurv hτ hΨ hs h0 hσ hh
     (p := ⟨_, hp ht⟩) (hρ ht).ne' (hprim ⟨_, hp ht⟩ (hρ ht) ht.2)

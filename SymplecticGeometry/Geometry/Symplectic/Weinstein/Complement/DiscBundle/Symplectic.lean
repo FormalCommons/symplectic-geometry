@@ -478,7 +478,8 @@ private theorem correctedPrimitive_apply_mfderiv_slice (hα : IsCircleConnection
       Ψ (discBundlePolar ((f : B → M) *ᵖ P) k p)
   have hg : ⇑(tubePolarMap Ψ hs h0) = G ∘ Subtype.val := funext tubePolarMap_apply
   have hGd : MDifferentiableAt ((IB.prod (𝓡 1)).prod 𝓘(ℝ)) I G (φ, ε) :=
-    (contMDiffAt_comp_discBundlePolar q).mdifferentiableAt (by simp)
+    (contMDiffAt_comp_discBundlePolar (mem_polarQuotientOpens.1 hφ).1
+      (mem_polarQuotientOpens.1 hφ).2.1).mdifferentiableAt (by simp)
   set y := mfderiv (IB.prod (𝓡 1)) ((IB.prod (𝓡 1)).prod 𝓘(ℝ)) (fun φ ↦ (φ, ε)) φ x
   have hdy : mfderiv ((IB.prod (𝓡 1)).prod 𝓘(ℝ)) I (tubePolarMap Ψ hs h0) q y =
       mfderiv (IB.prod (𝓡 1)) I (fun φ ↦ Ψ (discBundlePolar ((f : B → M) *ᵖ P) k (φ, ε))) φ
