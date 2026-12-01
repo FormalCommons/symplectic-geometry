@@ -52,9 +52,10 @@ Ceti's smoothness of superposition operators (`ContinuousMap.contDiffAt_mkD_comp
   series, which at each time in `[0, 1]` is an entire function of the path on `[0, 1]`.
 * `SymplecticGeometry.contDiffOn_parametric_dysonSeries`,
   `SymplecticGeometry.contDiffOn_parametric_dysonSeriesLeft`,
-  `SymplecticGeometry.contDiff_parametric_dysonSeries`,
-  `SymplecticGeometry.contDiff_parametric_dysonSeriesLeft`: `Cⁿ` dependence on a parameter and
-  the time.
+  `SymplecticGeometry.contDiff_parametric_dysonSeries`: `Cⁿ` dependence on a parameter and the
+  time. For the left series and a parameter in a whole Banach space, Tau Ceti has
+  `TauCeti.contDiff_parametric_dysonSeriesLeft`; the version on an open set here, with
+  `U = univ`, also covers parameters in a normed space that is not complete.
 
 ## References
 
@@ -384,15 +385,6 @@ theorem contDiff_parametric_dysonSeries {n : ℕ∞} {p : E → ℝ → B}
     ContDiff ℝ n fun q : E × ℝ => dysonSeries (p q.1) q.2 := by
   rw [← contDiffOn_univ, ← univ_prod_univ] at hp ⊢
   exact contDiffOn_parametric_dysonSeries isOpen_univ hp
-
-/-- **Smooth dependence on parameters.** If a family of paths `p x t` in a real Banach algebra is
-`Cⁿ` jointly in a parameter `x` from a normed space and the time `t`, then so is its left Dyson
-series `dysonSeriesLeft (p x) t`. -/
-theorem contDiff_parametric_dysonSeriesLeft {n : ℕ∞} {p : E → ℝ → B}
-    (hp : ContDiff ℝ n (Function.uncurry p)) :
-    ContDiff ℝ n fun q : E × ℝ => dysonSeriesLeft (p q.1) q.2 := by
-  rw [← contDiffOn_univ, ← univ_prod_univ] at hp ⊢
-  exact contDiffOn_parametric_dysonSeriesLeft isOpen_univ hp
 
 end Parametric
 
