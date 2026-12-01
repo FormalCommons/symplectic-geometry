@@ -24,8 +24,8 @@ Tau Ceti's own `criticalPoints` is the corresponding notion for real-valued func
 
 ## Main results
 
-* `SymplecticGeometry.mem_criticalSet_iff` and `SymplecticGeometry.compl_criticalSet`: the
-  critical set is the complement of the regular points.
+* `SymplecticGeometry.mem_criticalSet_iff`, `SymplecticGeometry.notMem_criticalSet_iff` and
+  `SymplecticGeometry.compl_criticalSet`: the critical set is the complement of the regular points.
 * `TauCeti.IsRegularValue.notMem_criticalSet` and
   `TauCeti.IsRegularValue.apply_ne_of_mem_criticalSet`: no point of the critical set lies over a
   regular value, one direction of Tau Ceti's `TauCeti.isRegularValue_iff_notMem_image`.
@@ -88,6 +88,11 @@ variable {I I'}
 theorem mem_criticalSet_iff {f : M → N} {x : M} :
     x ∈ criticalSet I I' f ↔ ¬ IsRegularPoint I I' f x := by
   rw [criticalSet_def, Set.mem_ofPred_eq]
+
+/-- A point lies outside the critical set of `f` exactly when it is a regular point of `f`. -/
+theorem notMem_criticalSet_iff {f : M → N} {x : M} :
+    x ∉ criticalSet I I' f ↔ IsRegularPoint I I' f x := by
+  rw [mem_criticalSet_iff, not_not]
 
 /-- The complement of the critical set is the set of regular points. -/
 theorem compl_criticalSet (f : M → N) :
