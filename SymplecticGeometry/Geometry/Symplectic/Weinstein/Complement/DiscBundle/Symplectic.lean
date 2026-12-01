@@ -1039,20 +1039,10 @@ theorem notMem_image_discBundleEmbedding_iff [CompactSpace W]
     (VectorField.mpullback (𝓡∂ (n + 1)) (𝓡 (n + 1))
       (Subtype.val : {z | hW.completionHeight z ≤ -log (1 - π * k * ε ^ 2)} → hW.Completion)
       hW.completionField)
-  have hval := (𝓡∂ (n + 1)).isLocalDiffeomorph_subtypeVal_interior
-    (M := {z | hW.completionHeight z ≤ -log (1 - π * k * ε ^ 2)}) (n := ∞)
-  have hZ (w) : mfderiv (𝓡 (n + 1)) (𝓡 (n + 1)) j w (Z w) = hW.completionField (j w) := by
-    have hinv := isInvertible_mfderiv_subtypeVal_scalarRegularSublevel
-      (hW.contMDiff_completionHeight.of_le (by simp))
+  have hZ (w) : mfderiv (𝓡 (n + 1)) (𝓡 (n + 1)) j w (Z w) = hW.completionField (j w) :=
+    mfderiv_coe_interior_scalarRegularSublevel_mpullback
       (IsStrongFilling.isRegularValue_completionHeight (h := hW) hT.le)
-      finrank_euclideanSpace_fin (w : {z | hW.completionHeight z ≤ -log (1 - π * k * ε ^ 2)})
-    rw [show j = Subtype.val ∘ Subtype.val from rfl, mfderiv_comp_apply w
-      ((contMDiff_subtypeVal_scalarRegularSublevel
-        (IsStrongFilling.isRegularValue_completionHeight (h := hW) hT.le)
-        finrank_euclideanSpace_fin (by simp) hW.contMDiff_completionHeight).mdifferentiableAt
-        (by simp)) ((hval w).mdifferentiableAt (by simp)),
-      (hval w).mfderiv_apply_mpullback (by simp), VectorField.mfderiv_apply_mpullback hinv,
-      Function.comp_apply]
+      finrank_euclideanSpace_fin (by simp) hW.contMDiff_completionHeight _ w
   have hqZ (w) : mfderiv (𝓡 (n + 1)) I q w (Z w) = correctedLiouvilleField k α hα hs hσ hh (q w) :=
     mfderiv_truncationInteriorDiffeomorph_completionField f hk hα hασ hcurv hτ hΨ hs h0 hσ hh
       hbandr hprim hW ι hε hkε hsrc e he hι hpq hdim hεr hcollar hιinj hband hcover hιs hισ hιY w
@@ -1086,8 +1076,7 @@ theorem notMem_image_discBundleEmbedding_iff [CompactSpace W]
   have hend (b : (𝓡∂ (n + 1)).boundary W) {u : ℝ} (hu : -log (1 - π * k * ε ^ 2) ≤ u) :
       ¬ hW.completionHeight (flowOf hW.completionField u (hW.completionEnd (0, b))) <
         -log (1 - π * k * ε ^ 2) := by
-    rw [hW.flowOf_completionField_completionEnd (neg_lt_zero.2 hw) (by linarith), zero_add,
-      hW.completionHeight_completionEnd (by simp only; linarith), not_lt]
+    rw [hW.completionHeight_flowOf_completionField_completionEnd_zero (by linarith), not_lt]
     exact hu
   rw [hV, hrange]
   constructor
