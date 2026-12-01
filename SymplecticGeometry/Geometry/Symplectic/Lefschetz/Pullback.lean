@@ -13,6 +13,7 @@ import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.LocalPullba
 import SymplecticGeometry.LinearAlgebra.BilinearForm.Nondegenerate
 import TauCeti.Geometry.Manifold.Diffeomorph.Basic
 import TauCeti.Geometry.Manifold.LocalDiffeomorph.Constructions
+import TauCeti.Geometry.Manifold.LocalDiffeomorph.MFDeriv
 
 /-!
 # Pulling Lefschetz charts, fibrations and pencils back along a diffeomorphism
@@ -33,6 +34,18 @@ carries the bilinear form of the pulled-back form to that of `σ`
 (Tau Ceti's `TauCeti.SmoothForm.mpullback_symm_mpullback` and the library's
 `TauCeti.SmoothAlmostComplexStructure.pullback_symm_pullback`) gives the converse
 (`SymplecticGeometry.isLefschetzFibration_pullback_iff`).
+
+The same holds pointwise along a smooth map `φ` that is only a local diffeomorphism at `x`, and
+for maps that agree with `π ∘ φ` only near `x`. If `φ` is pseudoholomorphic near `x`, a
+Lefschetz chart `ψ` of `π` at `φ x` gives one of `π ∘ φ` at `x`: a partial diffeomorphism that
+agrees with `φ` (a restriction of the inverse of Mathlib's
+`IsLocalDiffeomorphAt.localInverse`), followed by `ψ`, with source in any given neighbourhood of
+`x` (`SymplecticGeometry.IsLefschetzChart.exists_trans_of_isLocalDiffeomorphAt`). A form that
+agrees at `x` with the pull-back of `σ` is nondegenerate on the kernel of the derivative of
+`π ∘ φ` at `x` exactly when `σ` is so at `φ x`
+(`SymplecticGeometry.nondegenerate_restrict_ker_mfderiv_iff_of_isLocalDiffeomorphAt`,
+and `SymplecticGeometry.nondegenerate_restrict_ker_mfderiv_mpullback_comp_iff` for the
+pulled-back form itself, which gives the kernel step of the global case).
 
 For a pencil `π`, defined off a finite set `B` of `Y`, take a finite set `B'` of `X` whose
 complement `φ` maps onto that of `B`, such as the image of `B` under `φ⁻¹`. Off the base loci,
@@ -58,8 +71,8 @@ the same fibre closures serve on both sides (`SymplecticGeometry.isLefschetzFibr
 
 public section
 
-open TauCeti
-open scoped Manifold ContDiff LinearAlgebra.Projectivization
+open TauCeti Filter Set
+open scoped Manifold ContDiff LinearAlgebra.Projectivization Topology
 
 namespace SymplecticGeometry
 
@@ -103,7 +116,98 @@ theorem pullback {x : X} {ψ : PartialDiffeomorph I' 𝓘(ℝ, Fin 2 → ℂ) Y 
     rw [hcoe]
     exact h.affineChart_apply _ hy
 
+omit [FiniteDimensional ℝ E] [FiniteDimensional ℝ E'] in
+/-- **Lefschetz charts along a local diffeomorphism.** Let `φ : X → Y` be a local diffeomorphism
+at `x` that is pseudoholomorphic from `J₀` to `J` near `x`, and let `f` agree with `π ∘ φ` near
+`x`. If `ψ` is a Lefschetz chart of `π` at `φ x` for `J`, then for every neighbourhood `U` of `x`
+there is a partial diffeomorphism `Φ`, agreeing with `φ` on its source and with source in `U`,
+such that `Φ` followed by `ψ` is a Lefschetz chart of `f` at `x` for `J₀`, with the same affine
+chart. -/
+theorem exists_trans_of_isLocalDiffeomorphAt {x : X} {φ : X → Y}
+    {ψ : PartialDiffeomorph I' 𝓘(ℝ, Fin 2 → ℂ) Y (Fin 2 → ℂ) ∞} {i : Fin 2}
+    (h : IsLefschetzChart J π (φ x) ψ i) (hφ : IsLocalDiffeomorphAt I I' ∞ φ x)
+    {J₀ : SmoothAlmostComplexStructure I X} (hJ : ∀ᶠ y in 𝓝 x, IsPseudoholomorphicAt J₀ J φ y)
+    {f : X → ℙ ℂ (Fin 2 → ℂ)} (hf : f =ᶠ[𝓝 x] π ∘ φ) {U : Set X} (hU : U ∈ 𝓝 x) :
+    ∃ Φ : PartialDiffeomorph I I' X Y ∞, Φ.source ⊆ U ∧ EqOn φ Φ Φ.source ∧
+      IsLefschetzChart J₀ f x (Φ.trans ψ) i := by
+  set Φ := hφ.localInverse.symm
+  have hxΦ : x ∈ Φ.source := by simpa [Φ] using hφ.localInverse_mem_target
+  have hφΦ : EqOn φ Φ Φ.source := by simpa [Φ] using hφ.eqOn_localInverse_symm
+  obtain ⟨W, hWsub, hWo, hxW⟩ := mem_nhds_iff.1 (inter_mem (inter_mem hU hJ) hf)
+  set Φ' := Φ.restrOpen W hWo
+  have hsrc : Φ'.source = Φ.source ∩ W := Φ.restrOpen_source hWo
+  have hφΦ' : EqOn φ Φ' Φ'.source := by
+    rw [hsrc, Φ.coe_restrOpen hWo]
+    exact hφΦ.mono inter_subset_left
+  have hW : ∀ y ∈ Φ'.source, (y ∈ U ∧ IsPseudoholomorphicAt J₀ J φ y) ∧ f y = π (φ y) :=
+    fun y hy ↦ hWsub (hsrc ▸ hy).2
+  have hx : x ∈ Φ'.source := hsrc ▸ ⟨hxΦ, hxW⟩
+  have hφx : φ x = Φ' x := hφΦ' hx
+  refine ⟨Φ', fun y hy ↦ (hW y hy).1.1, hφΦ', ?_, ?_, fun y hy ↦ ?_, fun y hy ↦ ?_,
+    fun y hy ↦ ?_⟩
+  · rw [PartialDiffeomorph.trans_source]
+    exact ⟨hx, show Φ' x ∈ ψ.source from hφx ▸ h.mem_source⟩
+  · rw [PartialDiffeomorph.coe_trans, Function.comp_apply, ← hφx]
+    exact h.apply_eq_zero
+  · rw [PartialDiffeomorph.trans_source] at hy
+    rw [Set.mem_preimage, (hW y hy.1).2, hφΦ' hy.1]
+    exact h.source_subset hy.2
+  · rw [PartialDiffeomorph.trans_source] at hy
+    rw [PartialDiffeomorph.coe_trans]
+    exact (h.isPseudoholomorphicAt _ hy.2).comp ((hW y hy.1).1.2.congr_of_eventuallyEq
+      (eventuallyEq_of_mem (Φ'.open_source.mem_nhds hy.1) hφΦ').symm)
+  · rw [PartialDiffeomorph.trans_source] at hy
+    rw [(hW y hy.1).2, (hW x hx).2, PartialDiffeomorph.coe_trans, Function.comp_apply,
+      hφΦ' hy.1]
+    exact h.affineChart_apply _ hy.2
+
 end IsLefschetzChart
+
+section Kernel
+
+variable {F G Z : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F] [TopologicalSpace G]
+  {I'' : ModelWithCorners ℝ F G} [TopologicalSpace Z] [ChartedSpace G Z]
+
+omit [FiniteDimensional ℝ E] [FiniteDimensional ℝ E']
+
+/-- **The kernel condition along a local diffeomorphism.** Let `φ : X → Y` be a local
+diffeomorphism at `x`, let `f : X → Z` agree with `g ∘ φ` near `x`, and let the two-form `τ` at
+`x` be the pull-back of `σ` at `φ x` by the derivative of `φ`. Then `τ` is nondegenerate on the
+kernel of the derivative of `f` at `x` if and only if `σ` is nondegenerate on the kernel of the
+derivative of `g` at `φ x`. -/
+theorem nondegenerate_restrict_ker_mfderiv_iff_of_isLocalDiffeomorphAt {x : X} {φ : X → Y}
+    (hφ : IsLocalDiffeomorphAt I I' ∞ φ x) {τ : SmoothTwoForm I X} {σ : SmoothTwoForm I' Y}
+    (hτ : ∀ v w, τ.eval₂ x v w = σ.eval₂ (φ x) (mfderiv I I' φ x v) (mfderiv I I' φ x w))
+    {g : Y → Z} {f : X → Z} (hf : f =ᶠ[𝓝 x] g ∘ φ) :
+    ((τ.bilinFormAt x).restrict (mfderiv I I'' f x).ker).Nondegenerate ↔
+      ((σ.bilinFormAt (φ x)).restrict (mfderiv I' I'' g (φ x)).ker).Nondegenerate := by
+  have hker : (mfderiv I I'' f x).ker = (mfderiv I I'' (g ∘ φ) x).ker := by
+    ext v
+    simp [hf.mfderiv_eq]
+  have he : (hφ.mfderivToContinuousLinearEquiv (by simp)).toLinearEquiv.toLinearMap =
+      (mfderiv I I' φ x).toLinearMap :=
+    congrArg ContinuousLinearMap.toLinearMap (hφ.mfderivToContinuousLinearEquiv_coe (by simp))
+  rw [hker, hφ.mfderiv_comp (by simp), ContinuousLinearMap.toLinearMap_comp,
+    LinearMap.ker_comp, ← he, LinearMap.BilinForm.nondegenerate_restrict_comap_iff _ fun u v ↦ ?_]
+  rw [SmoothForm.bilinFormAt_apply, SmoothForm.bilinFormAt_apply, hτ,
+    ContinuousLinearEquiv.coe_toLinearEquiv,
+    ← ContinuousLinearEquiv.coe_coe (hφ.mfderivToContinuousLinearEquiv _),
+    hφ.mfderivToContinuousLinearEquiv_coe]
+
+/-- **The kernel condition for a pulled-back form.** If the smooth map `φ : X → Y` is a local
+diffeomorphism at `x`, then the pull-back of `σ` along `φ` is nondegenerate on the kernel of the
+derivative of `g ∘ φ` at `x` if and only if `σ` is nondegenerate on the kernel of the derivative
+of `g` at `φ x`. -/
+theorem nondegenerate_restrict_ker_mfderiv_mpullback_comp_iff {x : X} {φ : X → Y}
+    (hφc : ContMDiff I I' ∞ φ) (hφ : IsLocalDiffeomorphAt I I' ∞ φ x) (σ : SmoothTwoForm I' Y)
+    (g : Y → Z) :
+    (((SmoothForm.mpullback φ hφc σ).bilinFormAt x).restrict
+        (mfderiv I I'' (g ∘ φ) x).ker).Nondegenerate ↔
+      ((σ.bilinFormAt (φ x)).restrict (mfderiv I' I'' g (φ x)).ker).Nondegenerate :=
+  nondegenerate_restrict_ker_mfderiv_iff_of_isLocalDiffeomorphAt hφ
+    (SmoothForm.eval₂_mpullback φ hφc σ x) EventuallyEq.rfl
+
+end Kernel
 
 namespace IsLefschetzFibration
 
@@ -124,15 +228,9 @@ theorem pullback (h : IsLefschetzFibration σ J π) (φ : X ≃ₘ⟮I, I'⟯ Y)
     intro p hp
     obtain ⟨ψ, i, hψ⟩ := h.exists_model (φ p) hp
     exact ⟨_, i, hψ.pullback φ⟩
-  · have hx' := (φ.isRegularPoint_comp_iff (by simp)).1 hx
-    rw [mfderiv_comp x ((h.contMDiff (φ x)).mdifferentiableAt (by simp))
-        (φ.mdifferentiable (by simp) x), ContinuousLinearMap.toLinearMap_comp, LinearMap.ker_comp,
-      ← φ.mfderivToContinuousLinearEquiv_toLinearMap (by simp) x,
-      LinearMap.BilinForm.nondegenerate_restrict_comap_iff _ fun u v ↦ ?_]
-    · exact h.isNondegenerate_ker (φ x) hx'
-    · rw [SmoothForm.bilinFormAt_apply, SmoothForm.bilinFormAt_apply, SmoothForm.eval₂_mpullback]
-      simp only [ContinuousLinearEquiv.coe_toLinearEquiv,
-        Diffeomorph.mfderivToContinuousLinearEquiv_apply]
+  · exact (nondegenerate_restrict_ker_mfderiv_mpullback_comp_iff φ.contMDiff
+      (φ.isLocalDiffeomorph x) σ π).2
+      (h.isNondegenerate_ker (φ x) ((φ.isRegularPoint_comp_iff (by simp)).1 hx))
 
 end IsLefschetzFibration
 
