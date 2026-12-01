@@ -203,8 +203,6 @@ theorem exists_morseChart_flow_mapsTo_sublevel_union_cells (hf : ContMDiff 𝓘(
   obtain ⟨g, φ, hφ, hdisj⟩ := hK.exists_contMDiffRiemannianMetric_isNormalizedEuclidean hf
     fun x hx hdx ↦ hnd x hx.2 hx.1 hdx
   let : RiemannianBundle (fun y : M ↦ TangentSpace 𝓘(ℝ, E) y) := ⟨g.toRiemannianMetric⟩
-  have : IsContMDiffRiemannianBundle 𝓘(ℝ, E) ∞ E (fun y : M ↦ TangentSpace 𝓘(ℝ, E) y) :=
-    ⟨⟨g.inner, g.contMDiff, g.inner_eq⟩⟩
   have : IsManifold 𝓘(ℝ, E) (∞ + 1) M := IsManifold.of_le (n := ∞) (by simp)
   set X : (y : M) → TangentSpace 𝓘(ℝ, E) y := fun y ↦ (2⁻¹ : ℝ) • -mgradient 𝓘(ℝ, E) f y
   have hXs : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ, E).tangent ∞ (fun y ↦ (⟨y, X y⟩ : TangentBundle 𝓘(ℝ, E) M)) :=
