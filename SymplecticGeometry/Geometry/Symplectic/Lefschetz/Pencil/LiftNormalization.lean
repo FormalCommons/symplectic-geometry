@@ -135,8 +135,7 @@ theorem isNormalizedAt_ofPunctured_comp (hψ : IsNormalizedBallEmbedding hN ψ r
     have hz' := ball_subset_closedBall hz
     have hD : F z ∉ Blowup.exceptionalDivisor c := by
       simpa [F] using hne z hz'
-    have hJ' := ((hN'.isPseudoholomorphicOn.isPseudoholomorphicWithinAt hz)
-      ).isPseudoholomorphicAt_of_mem_nhds (isOpen_ball.mem_nhds hz)
+    have hJ' := hN'.isPseudoholomorphicAt hz
     exact IsPseudoholomorphicAt.of_comp (hbF ▸ hJ')
       (Blowup.isPseudoholomorphicAt_blowdown c J _ (F z))
       ((Blowup.isLocalDiffeomorphAt_blowdown_real c hD).isInvertible_mfderiv (by simp)).injective
