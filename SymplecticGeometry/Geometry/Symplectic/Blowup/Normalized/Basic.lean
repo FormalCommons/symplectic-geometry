@@ -817,6 +817,19 @@ theorem ballLiftPartialDiffeomorph_image_closedNbhd_subset_target {a : ℝ} (ha 
   image_subset_iff.2 fun _ hy ↦ hψ.ballLiftPartialDiffeomorph.map_source
     (hψ.closedNbhd_subset_source ha hy)
 
+/-- If `ψ` maps the closed ball `B(a)`, for `a < r`, into the source `ψ₀ '' B(δ)` of the blowup
+chart, then the lift `ψ̃` maps `closedNbhd n a` into the range of `inr`, the part of the blowup
+that comes from the model. -/
+theorem ballLiftPartialDiffeomorph_image_closedNbhd_subset_range_inr {a : ℝ} (ha : a < r)
+    (hsub : ψ '' closedBall 0 a ⊆ ψ₀ '' ball 0 δ) :
+    hψ.ballLiftPartialDiffeomorph '' closedNbhd n a ⊆
+      range (inr (gluingHomeomorph hN.blowupChart)) := by
+  rintro _ ⟨y, hy, rfl⟩
+  rw [Blowup.mem_range_inr_iff_blowdown_mem_source,
+    hψ.ballLiftPartialDiffeomorph_apply ⟨y, closedNbhd_subset_openNbhd ha hy⟩,
+    hψ.blowdown_ballLift, hN.blowupChart_source]
+  exact hsub ⟨_, mem_closedBall_zero_iff.2 (mem_closedNbhd_iff.1 hy), rfl⟩
+
 /-- **Transfer of a pull-back between lifts that agree.** Let `ψ'` be a second normalized ball
 embedding for the same normalization, of radius `r'`, whose lift agrees with that of `ψ` on
 `openNbhd n b`, for `c < b ≤ r` and `b ≤ r'`. Let `θ` be a two-form on the model that is `π^* ω₀`
