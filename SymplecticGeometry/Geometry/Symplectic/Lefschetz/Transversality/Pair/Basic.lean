@@ -103,7 +103,7 @@ variable {E H M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [Topological
   {I : ModelWithCorners ℝ E H} [TopologicalSpace M] [ChartedSpace H M]
   [IsManifold I ∞ M]
   {P : M → Type*} [TopologicalSpace (TotalSpace Circle P)] [∀ x, TopologicalSpace (P x)]
-  [FiberBundle Circle P] [∀ x, Nonempty (P x)] [∀ x, MulAction Circleᵐᵒᵖ (P x)]
+  [FiberBundle Circle P] [∀ x, MulAction Circleᵐᵒᵖ (P x)]
   [PrincipalBundle Circle P] [ContMDiffFiberBundle ∞ Circle P I (𝓡 1)]
 
 /-- The **`(1,0)`-part of the covariant derivative of a pair** `s = (s⁰, s¹)` of sections of
@@ -119,14 +119,12 @@ noncomputable def pairOneZeroPart (J : SmoothAlmostComplexStructure I M)
 variable {J : SmoothAlmostComplexStructure I M}
   {α : SmoothForm (I.prod (𝓡 1)) (ManifoldTotalSpace Circle P) ℝ 1}
 
-omit [∀ x, Nonempty (P x)] in
 theorem pairOneZeroPart_def (k : ℕ) (s : Π y, PowerBundle P k y × PowerBundle P k y) (x : M) :
     pairOneZeroPart J α k s x =
       (J.oneZeroPart (powerConnection α k (fun y ↦ (s y).1) x)).prod
         (J.oneZeroPart (powerConnection α k (fun y ↦ (s y).2) x)) :=
   (rfl)
 
-omit [∀ x, Nonempty (P x)] in
 @[simp]
 theorem pairOneZeroPart_apply (k : ℕ) (s : Π y, PowerBundle P k y × PowerBundle P k y) (x : M)
     (v : TangentSpace I x) :
@@ -137,7 +135,6 @@ theorem pairOneZeroPart_apply (k : ℕ) (s : Π y, PowerBundle P k y × PowerBun
 
 variable [RiemannianBundle (fun x : M ↦ TangentSpace I x)]
 
-omit [∀ x, Nonempty (P x)] in
 /-- The operator norm of the `(1,0)`-part of a pair is the larger of those of its components. -/
 theorem norm_pairOneZeroPart (k : ℕ) (s : Π y, PowerBundle P k y × PowerBundle P k y) (x : M) :
     ‖pairOneZeroPart J α k s x‖ =
@@ -145,7 +142,7 @@ theorem norm_pairOneZeroPart (k : ℕ) (s : Π y, PowerBundle P k y × PowerBund
         ‖J.oneZeroPart (powerConnection α k (fun y ↦ (s y).2) x)‖ := by
   rw [pairOneZeroPart_def, ContinuousLinearMap.opNorm_prod, Prod.norm_mk]
 
-omit [RiemannianBundle (fun x : M ↦ TangentSpace I x)] [∀ x, Nonempty (P x)] in
+omit [RiemannianBundle (fun x : M ↦ TangentSpace I x)] in
 /-- The `(1,0)`-part of a pair is additive on pairs whose components are differentiable at `x`,
 as maps into the total space. -/
 theorem pairOneZeroPart_add {k : ℕ} {s t : Π y, PowerBundle P k y × PowerBundle P k y} {x : M}
@@ -170,7 +167,7 @@ theorem pairOneZeroPart_add {k : ℕ} {s t : Π y, PowerBundle P k y × PowerBun
     J.oneZeroPart_add]
   ext v <;> simp
 
-omit [RiemannianBundle (fun x : M ↦ TangentSpace I x)] [∀ x, Nonempty (P x)] in
+omit [RiemannianBundle (fun x : M ↦ TangentSpace I x)] in
 /-- The `(1,0)`-part of the swapped pair `y ↦ (s y).swap` is that of `s` followed by the swap of
 the two factors, `LinearIsometryEquiv.prodComm`. -/
 theorem pairOneZeroPart_swap (k : ℕ) (s : Π y, PowerBundle P k y × PowerBundle P k y) (x : M) :
@@ -192,7 +189,6 @@ noncomputable def pairTransversalityQuantity (J : SmoothAlmostComplexStructure I
   ContinuousLinearMap.maxNormInvRightInverseNorm (s x)
     ((2 * Real.pi * k) ^ (-1 / 2 : ℝ) • pairOneZeroPart J α k s x)
 
-omit [∀ x, Nonempty (P x)] in
 theorem pairTransversalityQuantity_def (k : ℕ) (s : Π y, PowerBundle P k y × PowerBundle P k y)
     (x : M) :
     pairTransversalityQuantity J α k s x =
@@ -200,7 +196,6 @@ theorem pairTransversalityQuantity_def (k : ℕ) (s : Π y, PowerBundle P k y ×
         ((2 * Real.pi * k) ^ (-1 / 2 : ℝ) • pairOneZeroPart J α k s x) :=
   (rfl)
 
-omit [∀ x, Nonempty (P x)] in
 /-- The transversality quantity of a pair at `x` is the larger of `‖s x‖` and `(2π k)^(-1/2)`
 times the reciprocal of the least norm of a right inverse of
 `SymplecticGeometry.pairOneZeroPart J α k s x`. -/
@@ -212,20 +207,17 @@ theorem pairTransversalityQuantity_eq_max (k : ℕ)
   rw [pairTransversalityQuantity_def, ContinuousLinearMap.maxNormInvRightInverseNorm_def,
     ContinuousLinearMap.inv_rightInverseNorm_smul, Real.norm_of_nonneg (by positivity)]
 
-omit [∀ x, Nonempty (P x)] in
 /-- The norm of a pair at `x` is at most its transversality quantity there. -/
 theorem norm_le_pairTransversalityQuantity (k : ℕ)
     (s : Π y, PowerBundle P k y × PowerBundle P k y) (x : M) :
     ‖s x‖ ≤ pairTransversalityQuantity J α k s x :=
   ContinuousLinearMap.norm_le_maxNormInvRightInverseNorm _ _
 
-omit [∀ x, Nonempty (P x)] in
 theorem pairTransversalityQuantity_nonneg (k : ℕ)
     (s : Π y, PowerBundle P k y × PowerBundle P k y) (x : M) :
     0 ≤ pairTransversalityQuantity J α k s x :=
   ContinuousLinearMap.maxNormInvRightInverseNorm_nonneg _ _
 
-omit [∀ x, Nonempty (P x)] in
 /-- The transversality quantity of a pair does not change when its two components are
 exchanged. -/
 theorem pairTransversalityQuantity_swap (k : ℕ)
@@ -237,7 +229,6 @@ theorem pairTransversalityQuantity_swap (k : ℕ)
     ← LinearIsometryEquiv.prodComm_apply ℝ,
     LinearIsometryEquiv.norm_map]
 
-omit [∀ x, Nonempty (P x)] in
 /-- **The transversality quantity of a pair and right inverses.** Let `E` be finite-dimensional,
 `k ≠ 0` and `η > 0`. Then `η` is at most the transversality quantity of the pair `s` at `x`
 exactly when, if `‖s x‖ < η`, the `(1,0)`-part `SymplecticGeometry.pairOneZeroPart J α k s x`

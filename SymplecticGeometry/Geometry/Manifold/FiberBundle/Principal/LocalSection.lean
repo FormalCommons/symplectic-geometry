@@ -27,7 +27,9 @@ the preferred trivialization at `b` and under pull-back.
   `TauCeti.ManifoldTotalSpace.homeomorph G P`.
 * `TauCeti.PrincipalBundle.contMDiffOn_preferredSection`: for a `C^n` fibre bundle, it is `C^n`
   on the base set of the preferred trivialization at `b`, by Tau Ceti's
-  `TauCeti.ManifoldTotalSpace.contMDiffOn_trivialization_symm`.
+  `TauCeti.ManifoldTotalSpace.contMDiffOn_trivialization_symm`, and so is
+  `y ↦ ⟨y, localSection G P b y⟩` in the charted total space
+  (`TauCeti.PrincipalBundle.contMDiffOn_homeomorph_mk_localSection`).
 * `TauCeti.PrincipalBundle.mdifferentiableAt_preferredSection_of_mem_baseSet`: it is then
   differentiable at each point of that base set.
 * `TauCeti.PrincipalBundle.preferredSection_pullback`: near `b`, the preferred section at `b` of a
@@ -66,13 +68,16 @@ theorem preferredSection_eqOn [∀ b, Nonempty (P b)] (b : B) :
   rw [← (ManifoldTotalSpace.homeomorph G P).symm_apply_eq, homeomorph_symm_preferredSection hy,
     mk_localSection hy]
 
-/-- Near `b`, the preferred section at `b` is `y ↦ ⟨y, localSection G P b y⟩`, read in the charted
-total space through `TauCeti.ManifoldTotalSpace.homeomorph`. -/
-theorem preferredSection_eventuallyEq [∀ b, Nonempty (P b)] (b : B) :
-    preferredSection G P b =ᶠ[𝓝 b]
+variable {G P} in
+/-- Near each point `y` of the base set of the preferred trivialization at `b`, the preferred
+section at `b` is `y ↦ ⟨y, localSection G P b y⟩`, read in the charted total space through
+`TauCeti.ManifoldTotalSpace.homeomorph`. At `y = b`, use `mem_baseSet_trivializationAt`. -/
+theorem preferredSection_eventuallyEq [∀ b, Nonempty (P b)] {b y : B}
+    (hy : y ∈ (trivializationAt G P b).baseSet) :
+    preferredSection G P b =ᶠ[𝓝 y]
       fun y ↦ ManifoldTotalSpace.homeomorph G P ⟨y, localSection G P b y⟩ :=
   (preferredSection_eqOn G P b).eventuallyEq_of_mem
-    ((trivializationAt G P b).open_baseSet.mem_nhds (mem_baseSet_trivializationAt G P b))
+    ((trivializationAt G P b).open_baseSet.mem_nhds hy)
 
 variable {G P} in
 /-- Near `b`, the preferred section at `b` of the pull-back `f *ᵖ P` along a continuous map `f`
@@ -83,7 +88,8 @@ theorem preferredSection_pullback [∀ b, Nonempty (P b)] {B' : Type*} [Topologi
     preferredSection G ((f : B' → B) *ᵖ P) b =ᶠ[𝓝 b] fun y ↦
       ManifoldTotalSpace.homeomorph G ((f : B' → B) *ᵖ P)
         ⟨y, (localSection G P (f b) (f y) : ((f : B' → B) *ᵖ P) y)⟩ := by
-  filter_upwards [preferredSection_eventuallyEq G ((f : B' → B) *ᵖ P) b,
+  filter_upwards [preferredSection_eventuallyEq
+      (mem_baseSet_trivializationAt G ((f : B' → B) *ᵖ P) b),
     (map_continuous f).continuousAt.preimage_mem_nhds
       ((trivializationAt G P (f b)).open_baseSet.mem_nhds
         (mem_baseSet_trivializationAt G P (f b)))] with y hy hfy
@@ -100,6 +106,16 @@ theorem contMDiffOn_preferredSection [ContMDiffFiberBundle n G P IB IG] (b : B) 
     fun y hy ↦ (trivializationAt G P b).mem_target.2 hy).congr fun y hy ↦ ?_
   rw [Function.comp_apply, id, ← homeomorph_symm_preferredSection hy,
     Homeomorph.apply_symm_apply]
+
+/-- For a `C^n` fibre bundle `P`, the map `y ↦ ⟨y, localSection G P b y⟩`, read in the charted
+total space through `TauCeti.ManifoldTotalSpace.homeomorph`, is `C^n` on the base set of the
+preferred trivialization at `b`. -/
+theorem contMDiffOn_homeomorph_mk_localSection [ContMDiffFiberBundle n G P IB IG]
+    [∀ b, Nonempty (P b)] (b : B) :
+    ContMDiffOn IB (IB.prod IG) n
+      (fun y ↦ ManifoldTotalSpace.homeomorph G P ⟨y, localSection G P b y⟩)
+      (trivializationAt G P b).baseSet :=
+  (contMDiffOn_preferredSection n IB IG b).congr fun _ hy ↦ (preferredSection_eqOn G P b hy).symm
 
 variable {n IB IG} in
 /-- The preferred section of a `C^n` fibre bundle `P` at `b`, `n ≠ 0`, is differentiable at each

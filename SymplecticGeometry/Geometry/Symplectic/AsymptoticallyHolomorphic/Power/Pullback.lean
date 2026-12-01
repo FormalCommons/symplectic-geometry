@@ -132,7 +132,7 @@ theorem pullbackContinuousLinearEquiv_alongMap_powerConnection_mpullback_pullbac
       AssociatedBundle.pullbackEquiv_mk (F := PowerModel k)]
   -- Near `f (h z)`, the section `τ`, in the charted total space, is the preferred section of `P`
   -- at `f (h z)`; near `h z`, the preferred section of `f *ᵖ P` at `h z` is `τ ∘ f`.
-  have hτ := preferredSection_eventuallyEq Circle P (f (h z))
+  have hτ := preferredSection_eventuallyEq (mem_baseSet_trivializationAt Circle P (f (h z)))
   have hτf := preferredSection_pullback (G := Circle) (P := P) f (h z)
   set g := sectionCoord ℝ (F := PowerModel k) ((f : B' → B) ∘ h) u (f (h z))
   set c : ℂ := Complex.I * k * (TauCeti.mpullback IB (IB.prod (𝓡 1))
@@ -154,8 +154,9 @@ theorem pullbackContinuousLinearEquiv_alongMap_powerConnection_mpullback_pullbac
     rw [CovariantDerivative.alongMap_apply, hc.mvfderiv_eq, christoffelForm_powerConnection,
       powerConnectionForm_apply, hτf.mpullback_eq, SmoothForm.coe_mpullback,
       ManifoldTotalSpace.mpullback_mpullback_pullbackLift f ((f.contMDiff (h z)).of_le (by simp))
-        ((contMDiffAt_preferredSection (IB := IB) (IG := 𝓡 1) (n := 1)
-          (f (h z))).congr_of_eventuallyEq hτ.symm),
+        ((contMDiffOn_homeomorph_mk_localSection 1 IB (𝓡 1) (f (h z))).contMDiffAt
+          ((trivializationAt Circle P (f (h z))).open_baseSet.mem_nhds
+            (mem_baseSet_trivializationAt Circle P (f (h z))))),
       mpullback_apply_one, ← hτ.mpullback_eq]
   rw [hL, hR, map_add, map_smul, hsymm, ContinuousLinearEquiv.apply_symm_apply
     (AssociatedBundle.pullbackContinuousLinearEquiv (G := Circle) (P := P) (F := PowerModel k) ℂ f

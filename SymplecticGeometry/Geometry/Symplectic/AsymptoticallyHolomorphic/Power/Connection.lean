@@ -316,8 +316,9 @@ theorem powerConnection_apply_frame (hα : IsCircleConnectionForm α) {σ : ∀ 
   set c : B → ℂ := fun y ↦ ((g y ^ (-k) : Circle) : ℂ) with hcdef
   have hτ' : ContMDiffAt IB (IB.prod (𝓡 1)) ∞
       (fun y ↦ ManifoldTotalSpace.homeomorph Circle P ⟨y, τ y⟩) x := by
-    exact (contMDiffAt_preferredSection (IB := IB) (IG := 𝓡 1) (n := ∞) x).congr_of_eventuallyEq
-      (preferredSection_eventuallyEq Circle P x).symm
+    exact (contMDiffOn_homeomorph_mk_localSection ∞ IB (𝓡 1) x).contMDiffAt
+      ((trivializationAt Circle P x).open_baseSet.mem_nhds
+        (mem_baseSet_trivializationAt Circle P x))
   have hτ : MDifferentiableAt IB (IB.prod (𝓡 1))
       (fun y ↦ ManifoldTotalSpace.homeomorph Circle P ⟨y, τ y⟩) x :=
     hτ'.mdifferentiableAt (by simp)
@@ -351,7 +352,8 @@ theorem powerConnection_apply_frame (hα : IsCircleConnectionForm α) {σ : ∀ 
   have hd := congrArg (· v) (mvfderiv_smul_algebra hc hf)
   simp only [add_apply, smul_apply, ContinuousLinearMap.smulRight_apply, hdc] at hd
   rw [powerConnection_apply_trivializationAt α k hcf hs' v, hd, hmk,
-    (preferredSection_eventuallyEq Circle P x).mpullback_eq, hA, Pi.smul_apply']
+    (preferredSection_eventuallyEq (mem_baseSet_trivializationAt Circle P x)).mpullback_eq, hA,
+    Pi.smul_apply']
   congr 1
   simp only [smul_add, smul_smul, hgc, one_smul]
   match_scalars
@@ -532,8 +534,7 @@ theorem curvatureOperator_powerConnection [CompleteSpace EB] [IB.Boundaryless]
   have hτ : ContMDiffOn IB (IB.prod (𝓡 1)) ∞
       (fun y ↦ ManifoldTotalSpace.homeomorph Circle P ⟨y, τ y⟩)
       (trivializationAt Circle P x).baseSet := by
-    exact (contMDiffOn_preferredSection ∞ IB (𝓡 1) x).congr fun y hy ↦
-      (preferredSection_eqOn Circle P x hy).symm
+    exact contMDiffOn_homeomorph_mk_localSection ∞ IB (𝓡 1) x
   have hU := (trivializationAt Circle P x).open_baseSet
   rw [curvatureOperator_powerConnection_of_frame α k hα hU hτ hxU
       ((contMDiffAt_section_iff x).1 hs) hsf hX hY,

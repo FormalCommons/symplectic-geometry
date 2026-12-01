@@ -161,7 +161,7 @@ variable {E H M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [Topological
   {I : ModelWithCorners ℝ E H} [TopologicalSpace M] [ChartedSpace H M]
   [IsManifold I ∞ M]
   {P : M → Type*} [TopologicalSpace (TotalSpace Circle P)] [∀ x, TopologicalSpace (P x)]
-  [FiberBundle Circle P] [∀ x, Nonempty (P x)] [∀ x, MulAction Circleᵐᵒᵖ (P x)]
+  [FiberBundle Circle P] [∀ x, MulAction Circleᵐᵒᵖ (P x)]
   [PrincipalBundle Circle P] [ContMDiffFiberBundle ∞ Circle P I (𝓡 1)]
   [RiemannianBundle (fun x : M ↦ TangentSpace I x)]
 
@@ -177,20 +177,17 @@ noncomputable def transversalityQuantity (J : SmoothAlmostComplexStructure I M)
 variable {J : SmoothAlmostComplexStructure I M}
   {α : SmoothForm (I.prod (𝓡 1)) (ManifoldTotalSpace Circle P) ℝ 1}
 
-omit [∀ x, Nonempty (P x)] in
 theorem transversalityQuantity_def (k : ℕ) (s : Π y, PowerBundle P k y) (x : M) :
     transversalityQuantity J α k s x =
       max ‖s x‖ ((2 * Real.pi * k) ^ (-1 / 2 : ℝ) * ‖J.oneZeroPart (powerConnection α k s x)‖) :=
   (rfl)
 
-omit [∀ x, Nonempty (P x)] in
 /-- The norm of a section at `x` is at most its transversality quantity there. -/
 theorem norm_le_transversalityQuantity (k : ℕ) (s : Π y, PowerBundle P k y) (x : M) :
     ‖s x‖ ≤ transversalityQuantity J α k s x := by
   rw [transversalityQuantity_def]
   exact le_max_left _ _
 
-omit [∀ x, Nonempty (P x)] in
 /-- `(2π k)^(-1/2)` times the norm of the `(1,0)`-part of `D_k s` at `x` is at most the
 transversality quantity there. -/
 theorem rpow_mul_norm_oneZeroPart_le_transversalityQuantity (k : ℕ) (s : Π y, PowerBundle P k y)
@@ -200,12 +197,10 @@ theorem rpow_mul_norm_oneZeroPart_le_transversalityQuantity (k : ℕ) (s : Π y,
   rw [transversalityQuantity_def]
   exact le_max_right _ _
 
-omit [∀ x, Nonempty (P x)] in
 theorem transversalityQuantity_nonneg (k : ℕ) (s : Π y, PowerBundle P k y) (x : M) :
     0 ≤ transversalityQuantity J α k s x :=
   (norm_nonneg _).trans (norm_le_transversalityQuantity k s x)
 
-omit [∀ x, Nonempty (P x)] in
 /-- A real number `a` is at most the transversality quantity of `s` at `x` exactly when it is
 at most `‖s x‖` or at most `(2π k)^(-1/2)` times the norm of the `(1,0)`-part of `D_k s` at
 `x`. -/
@@ -216,7 +211,6 @@ theorem le_transversalityQuantity_iff {a : ℝ} (k : ℕ) (s : Π y, PowerBundle
   rw [transversalityQuantity_def]
   exact le_max_iff
 
-omit [∀ x, Nonempty (P x)] in
 /-- At a zero of `s`, the transversality quantity is `(2π k)^(-1/2)` times the norm of the
 `(1,0)`-part of `D_k s` there. -/
 theorem transversalityQuantity_of_eq_zero {k : ℕ} {s : Π y, PowerBundle P k y} {x : M}
