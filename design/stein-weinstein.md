@@ -6514,6 +6514,53 @@ containing `ι '' closedBall 0 1`:
         the compression of the shift, the start of `θ` (once `s = s₁`
         and `Y ≤ ℓ`), `φ₃` and the width `w = δ * exp (-φ) / 100` are
         what *The schedules* must still fix.
+      - *The order the lowering asks of the other schedules.* Below
+        `y_h - δ` the lead-in is hyperbolic: its log-slope is `1 / g`
+        with `g = y_h - y + (2 - κ) * δ`, so `L * g = c_g * δ ^ 2` with
+        `c_g = (3 - κ) * exp (-17 / 9 - I₁) ∈ Icc (1 / 6) (1 / 3)`, where
+        `I₁ ∈ Icc (1 / 3) (1 / 2)` is the integral of `1 / g` over
+        `Icc (y_h - δ) y_h`, and
+        `L' = L ^ 2 / (c_g * δ ^ 2)`. With the crossing on the cylinder
+        and `φ₃ = 0`, the lowering moves the cylinder in by
+        `u * ∂(x₁ * λ_c)/∂u = -L * h_P - c * L'`, while the dilation moves
+        the lower turn of `Σ`, below the radius
+        `x₁ * λ_c + δ* * (exp (1 / 100) - κ₀)`, out by at most half that
+        radius. As `h_P - 1 / 2 ≥ -5 * X * p_y / 14`, the lowering
+        covers it where `(c - 5 * X / 14) * L' ≥ δ* / 80`. With `θ = 0`
+        and `c - 5 * X / 14 ≥ X / 7`, on the hyperbolic stretch, where
+        `X ≥ 7 / 10`, this holds while `L ^ 2 ≥ c_g * δ ^ 3 / 8`, that is
+        while `g ≤ √(8 * c_g * δ)`, a distance of order `√δ` below the
+        exponential stretch.
+        So:
+        1. The shift must end, and `Y ≤ ℓ` hold, before `g` reaches
+           `√(8 * c_g * δ)` at `X`, so that `θ` may start (`Σ ≤ S` fails
+           once `θ > 0`, and only *The lead-in above `Σ` from `ℓ` on*
+           keeps the crossing single then). With `u * s' ≤ 1 / 60` the
+           shift from `s₀` to `s₁` takes a `log u`-length of at least
+           `60 * (s₁ - s₀)`, and on it `c ≥ X / 2 ≥ 1 / 3`, so `X` falls by at
+           least `20 * (s₁ - s₀)`, of order `d * K * δ`. So the shift
+           runs at nearly the largest speed, over labels of length
+           `Δ₁ = 130 * s₁ * u_m` (which gives `u * s' ≤ 1 / 64`), with
+           `c₁` an absolute constant times `ℓ`, and the join needs a
+           hypothesis of the form `ℓ ^ 2 * d ^ 2 * K ^ 2 * δ₀ ≤ c_K`, with an
+           absolute `c_K` of order `10 ^ (-5)`. The design bounds `δ₀`
+           only from above, so the chain can choose `δ₀` to meet it.
+        2. From there on `θ` keeps `δ* ≤ 80 * (c - 5 * X / 14) * L'`.
+           Taking `δ*` proportional to `L ^ 2 / δ ^ 2`, its log-rate is
+           `u * θ' = 2 * c * p_y ≤ 2 * c / g`, and the bound
+           `u * θ' * K * δ* ≤ 1 / 110` of the shrinking holds, as
+           `g ≥ √(8 * c_g * δ)` there, under the same kind of
+           hypothesis on `K ^ 2 * δ₀`. On the hyperbolic stretch
+           `L ≥ 3 * c_g * δ ^ 2`, so `θ` stays below `φ`, as
+           `δ* ≥ x₁ * λ_c / κ₀` asks. Below `3 / 5`, `h_P = 1`, and the
+           lowering covers the push once `δ* ≤ 40 * x₁ * λ_c`, so there
+           `θ` follows `φ` up to a constant; on `Icc (3 / 5) (7 / 10)`,
+           where the label term enters `p_y`, this is still to check.
+        3. After the shift, `c` may rise from `c₁` to the `c₂` of order
+           `u_m * ℓ / Δ` that brings `X` to `1 / 8` before `t = 1`; then
+           `φ₃` and the slow lowering to `δ₀'`, with `u * φ₃'` of order
+           one, at which the speeds are both of order one (near the axis
+           `h_P = 1`).
     - *The leaves move inwards.* `J = smoothedMin W 𝓛 𝓢` with
       `W = √λ * w`, `𝓛 = √λ * L (v u) (y + s)` and `𝓢 = √λ * Σ y`, by
       `smoothedMax_eq_mul_smoothedMax_one`. By
