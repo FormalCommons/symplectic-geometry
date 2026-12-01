@@ -10,6 +10,7 @@ public import TauCeti.Geometry.Manifold.GroupAction.Orbit
 public import TauCeti.Geometry.Manifold.LocalDiffeomorph.Basic
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.Basic
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.Prod
+import TauCeti.Geometry.Manifold.MFDeriv.Prod
 
 /-!
 # Local sections of the orbit projection of a free proper action
@@ -96,7 +97,7 @@ theorem injective_mfderiv_smul_section (hU : IsOpen U) (hs : ContMDiffOn IB IM �
       simp only [Function.comp_apply, Ψ, orbitRel.Quotient.quotient_smul_eq, hsec _ hp.2]
   have h2 : v.2 = 0 := by
     have := mfderiv_comp_apply _ ((hπ (Ψ (k, q))).mdifferentiableAt (by simp)) hΨ v
-    rw [hsnd.mfderiv_apply_eq, hv, map_zero, mfderiv_snd] at this
+    rw [hsnd.mfderiv_apply_eq, hv, map_zero, TauCeti.mfderiv_snd_apply] at this
     exact this
   -- Along `K`, `Ψ` is the orbit map of `s q`, whose differential is injective.
   set w : TangentSpace IK k := v.1

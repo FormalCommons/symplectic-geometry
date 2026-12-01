@@ -11,6 +11,7 @@ import SymplecticGeometry.Geometry.Manifold.FiberBundle.MapFiber
 import SymplecticGeometry.Geometry.Symplectic.Manifold.Surface
 import SymplecticGeometry.Geometry.Symplectic.Manifold.Volume
 import TauCeti.Geometry.Manifold.DifferentialForm.Closed
+import TauCeti.Geometry.Manifold.MFDeriv.Prod
 
 /-!
 # Forms that every chart reads as a product of area forms
@@ -82,13 +83,8 @@ private theorem add_mpullback_apply_mfderiv_symm (hA : A.IsContMDiff ∞ IB IF I
   -- The derivative of the fibre coordinate after `D⁻¹` is the second projection.
   have hsnd (Z : TangentSpace IB ((A.trivAt b) x).1 × TangentSpace IF ((A.trivAt b) x).2) :
       mfderiv IM IF (fun y ↦ ((A.trivAt b) y).2) x ((hd.mfderiv hx).symm Z) = Z.2 := by
-    rw [show (fun y ↦ ((A.trivAt b) y).2) = Prod.snd ∘ (A.trivAt b) from rfl,
-      mfderiv_comp (f := (A.trivAt b : M → B × F)) x mdifferentiableAt_snd
-        (hd.mdifferentiableAt hx), mfderiv_snd]
-    -- `ContinuousLinearMap.snd` acts on the tangent spaces of `B` and `F`, which make up the
-    -- tangent space of `B × F` only by definition, so `ContinuousLinearMap.comp_apply` does not
-    -- match.
-    exact congrArg Prod.snd (hD Z)
+    rw [MDifferentiableAt.mfderiv_snd_apply (f := (A.trivAt b : M → B × F))
+      (hd.mdifferentiableAt hx), hD]
   have hpx : proj x = ((A.trivAt b) x).1 := ((A.trivAt b).coe_fst hx).symm
   rw [SmoothForm.bilinFormAt_add, SmoothForm.bilinFormAt_mpullback, LinearMap.add_apply,
     LinearMap.add_apply, LinearMap.BilinForm.comp_apply, ContinuousLinearMap.coe_coe, hπ, hπ, hpx,

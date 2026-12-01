@@ -10,6 +10,7 @@ public import TauCeti.Geometry.Manifold.PullbackGroupoid
 public import TauCeti.Geometry.Symplectic.Coadjoint.Orbit
 public import TauCeti.Geometry.Symplectic.Hamiltonian.Reduction.OrbitFiberProduct.Shifting
 public import SymplecticGeometry.Geometry.Symplectic.Hamiltonian.Reduction.ZeroLevel.Basic
+import TauCeti.Geometry.Manifold.MFDeriv.Prod
 import TauCeti.Topology.Homeomorph.IsEmbedding
 import SymplecticGeometry.Geometry.Manifold.SmoothEmbedding.Pullback
 import SymplecticGeometry.Geometry.Symplectic.Hamiltonian.MomentMap.Prod
@@ -431,7 +432,7 @@ theorem isSmoothEmbedding_fst_comp_coe_zeroLevelProd :
   refine ⟨contMDiff_fst.comp hj.contMDiff |>.isImmersion_of_injective_mfderiv (by simp)
     fun z ↦ ?_, Topology.IsEmbedding.subtypeVal.comp (h.orbitLevelGraph hemb).symm.isEmbedding⟩
   rw [mfderiv_comp z mdifferentiableAt_fst (hj.contMDiff.mdifferentiableAt (by simp)),
-    mfderiv_fst, injective_iff_map_eq_zero]
+    injective_iff_map_eq_zero]
   intro v hv
   refine hj.isImmersion.mfderiv_injective (by simp) z (Eq.trans ?_ (map_zero _).symm)
   set u := mfderiv 𝓘(ℝ, Fin m → ℝ) (I'.prod 𝓘(ℝ, Subgroup.QuotientModelSpace I
@@ -445,9 +446,7 @@ theorem isSmoothEmbedding_fst_comp_coe_zeroLevelProd :
     (h.stabilizer_zeroLevel_prod_eq_bot η hfree) (n := m) (by rwa [Module.finrank_prod]),
     LinearMap.mem_ker, IsMomentMap.differential_prod_apply h.toIsMomentMap
       η.isEquivariantMomentMap_coadjointOrbitForm.toIsMomentMap] at hu
-  -- `hv` says `(fst ∘L di) v = 0`, which is `u.1 = 0` by definition of composition; `rw` with
-  -- `ContinuousLinearMap.comp_apply` fails, since the tangent spaces are only defeq to the models.
-  have h1 : u.1 = 0 := hv
+  have h1 : u.1 = 0 := (TauCeti.mfderiv_fst_apply _ _).symm.trans hv
   have h0 : h.differential z.val.1 u.1 = 0 := by
     rw [show u.1 = (0 : TangentSpace I' z.val.1) from h1, map_zero]
   rw [h0, zero_add] at hu
