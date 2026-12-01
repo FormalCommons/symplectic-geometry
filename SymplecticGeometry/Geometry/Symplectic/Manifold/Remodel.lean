@@ -48,7 +48,7 @@ open scoped Manifold ContDiff
 
 namespace SymplecticGeometry
 
-variable {n : ℕ} {X : Type} [TopologicalSpace X] [ChartedSpace (Fin (n + 1) → ℂ) X]
+variable {n : ℕ} {X : Type*} [TopologicalSpace X] [ChartedSpace (Fin (n + 1) → ℂ) X]
   [IsManifold 𝓘(ℝ, Fin (n + 1) → ℂ) ∞ X] {τ : SmoothTwoForm 𝓘(ℝ, Fin (n + 1) → ℂ) X}
 
 /-- The symplectic orientation of a nondegenerate two-form `τ` on a real manifold `X` charted on

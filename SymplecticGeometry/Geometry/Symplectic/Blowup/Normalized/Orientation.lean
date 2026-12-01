@@ -7,7 +7,6 @@ module
 
 public import SymplecticGeometry.Geometry.Manifold.Complex.Blowup.ConnectedSum.Orientation
 public import SymplecticGeometry.Geometry.Manifold.ConnectedSum.Iterate
-public import SymplecticGeometry.Geometry.Manifold.Orientation.Diffeomorph
 public import SymplecticGeometry.Geometry.Symplectic.Blowup.Normalized.Basic
 public import SymplecticGeometry.Geometry.Symplectic.Manifold.Remodel
 public import SymplecticGeometry.LinearAlgebra.Complex.Finrank
