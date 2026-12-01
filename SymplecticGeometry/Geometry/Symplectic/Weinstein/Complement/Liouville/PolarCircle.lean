@@ -82,6 +82,12 @@ All in the namespace `SymplecticGeometry.PowerBundle`:
 * `contMDiffOn_hadamardQuotient_mfderiv_rightFundamentalVectorField`: `p ↦ (g p, q p)` is smooth
   on `W`, and `contMDiff_hadamardQuotient_mfderiv_tubePolarMap`: the same on
   `polarQuotientOpens`, along `tubePolarMap`.
+* `surjective_mfderiv_coprod_toSpanSingleton_hadamardQuotient`: for a symplectic `Ψ` and a
+  nondegenerate `τ`, the map `(v, t) ↦ dg_p v + t • q p` is onto at every point `p` of
+  `polarQuotientOpens`. Where `r ≠ 0` the differential `dg_p` is already onto
+  (`surjective_mfderiv_tubePolarMap`); on the slice the kernel is the line of `((ξ φ, 0), 0)`
+  and the source has one dimension more than `M`
+  (`finrank_prod_eq_finrank_of_mem_source`), so rank–nullity concludes.
 
 ## References
 
@@ -491,6 +497,77 @@ theorem contMDiff_hadamardQuotient_mfderiv_tubePolarMap
   contMDiffOn_hadamardQuotient_mfderiv_rightFundamentalVectorField.comp_contMDiff
     contMDiff_subtypeVal fun p ↦
       ⟨(mem_polarQuotientOpens.1 p.property).1, (mem_polarQuotientOpens.1 p.property).2.1⟩
+
+omit [CompleteSpace E] in
+/-- **The derivative of the tube's polar map with the circle quotient is onto.** Under the
+hypotheses of `surjective_mfderiv_tubePolarMap`, let `q` be the Hadamard quotient of
+`u p = dg_p (ξ p.1, 0)` along `g p = Ψ (discBundlePolar Q k p)`, for the fundamental vector
+field `ξ` of `circleLieGenerator` on the frames. At every point `p` of `polarQuotientOpens`,
+the slice `r = 0` included, the map `(v, t) ↦ dg_p v + t • q p` from the tangent space of
+`S × ℝ` at `p` times `ℝ` onto the tangent space of `M` at `g p` is surjective. -/
+theorem surjective_mfderiv_coprod_toSpanSingleton_hadamardQuotient [FiniteDimensional ℝ E]
+    {αQ : SmoothForm (IB.prod (𝓡 1)) (ManifoldTotalSpace Circle Q) ℝ 1} (hk : k ≠ 0)
+    (hαQ : IsCircleConnectionForm αQ) {τ : SmoothForm IB B ℝ 2}
+    (hcurv : (k : ℝ) • hαQ.curvature = -(2 * π * k) • τ) (hτ : SmoothTwoForm.IsNondegenerate τ)
+    {σ : SmoothTwoForm I M}
+    (hΨ : SmoothTwoForm.IsSymplecticMapOn
+      (SmoothForm.mpullback (Subtype.val : discBundleOpens Q k → _) contMDiff_subtypeVal
+        (modelForm k τ (isConnectionForm_mapCoeff_iff.2 hαQ))) σ Ψ Ψ.source)
+    {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F] [CompleteSpace F]
+    {V : M → Type*} [∀ x, AddCommGroup (V x)] [∀ x, Module ℝ (V x)]
+    [∀ x, TopologicalSpace (V x)] [TopologicalSpace (TotalSpace F V)] [FiberBundle F V]
+    [VectorBundle ℝ F V] [ContMDiffVectorBundle ∞ F V I] {s : Π x, V x}
+    (hs : ContMDiff I (I.prod 𝓘(ℝ, F)) ∞ fun x ↦ TotalSpace.mk' F x (s x))
+    (h0 : ∀ b, s (Ψ (discBundleZeroSection IB Q k b)) = 0) (p : polarQuotientOpens Ψ hs h0) :
+    Function.Surjective
+      ((mfderiv ((IB.prod (𝓡 1)).prod 𝓘(ℝ)) I (fun p ↦ Ψ (discBundlePolar Q k p)) p).coprod
+        (ContinuousLinearMap.toSpanSingleton ℝ
+          (hadamardQuotient (IB.prod (𝓡 1)) E (V := TangentSpace I)
+            (fun p ↦ Ψ (discBundlePolar Q k p))
+            (fun p ↦ mfderiv ((IB.prod (𝓡 1)).prod 𝓘(ℝ)) I (fun p ↦ Ψ (discBundlePolar Q k p)) p
+              (rightFundamentalVectorField (IB.prod (𝓡 1)) circleLieGenerator p.1, 0))
+            p))) := by
+  have hsrc := (mem_polarQuotientOpens.1 p.property).2.1
+  by_cases hr : p.val.2 = 0
+  · -- On the slice, the kernel is at most a line and the source has one dimension more.
+    obtain ⟨⟨φ, r⟩, hp⟩ := p
+    obtain rfl : r = 0 := hr
+    let L := ((mfderiv ((IB.prod (𝓡 1)).prod 𝓘(ℝ)) I (fun p ↦ Ψ (discBundlePolar Q k p))
+      (φ, 0)).coprod (ContinuousLinearMap.toSpanSingleton ℝ
+        (hadamardQuotient (IB.prod (𝓡 1)) E (V := TangentSpace I)
+          (fun p ↦ Ψ (discBundlePolar Q k p))
+          (fun p ↦ mfderiv ((IB.prod (𝓡 1)).prod 𝓘(ℝ)) I (fun p ↦ Ψ (discBundlePolar Q k p)) p
+            (rightFundamentalVectorField (IB.prod (𝓡 1)) circleLieGenerator p.1, 0))
+          (φ, 0)))).toLinearMap
+    -- the circle direction `((ξ φ, 0), 0)`, which spans the kernel
+    let x₀ : TangentSpace ((IB.prod (𝓡 1)).prod 𝓘(ℝ)) (φ, (0 : ℝ)) × ℝ :=
+      (((rightFundamentalVectorField (IB.prod (𝓡 1)) circleLieGenerator φ, (0 : ℝ)) :
+        TangentSpace ((IB.prod (𝓡 1)).prod 𝓘(ℝ)) (φ, (0 : ℝ))), 0)
+    have hx₀ : x₀ ∈ LinearMap.ker L :=
+      (mfderiv_comp_discBundlePolar_add_smul_hadamardQuotient_eq_zero_iff hsrc).2
+        ⟨rfl, rfl, 1, (one_smul ℝ _).symm⟩
+    have hker : Module.finrank ℝ (LinearMap.ker L) ≤ 1 := by
+      refine finrank_le_one ⟨x₀, hx₀⟩ fun ⟨⟨⟨w, a⟩, t⟩, hx⟩ ↦ ?_
+      obtain ⟨rfl, rfl, c, rfl⟩ :=
+        (mfderiv_comp_discBundlePolar_add_smul_hadamardQuotient_eq_zero_iff hsrc).1 hx
+      exact ⟨c, Subtype.ext (Prod.ext (Prod.ext rfl (smul_zero c)) (smul_zero c))⟩
+    have hrank := LinearMap.finrank_range_add_finrank_ker L
+    rw [Module.finrank_prod, TauCeti.finrank_tangentSpace,
+      finrank_prod_eq_finrank_of_mem_source hsrc, Module.finrank_self] at hrank
+    have hle := Submodule.finrank_le (LinearMap.range L)
+    rw [TauCeti.finrank_tangentSpace] at hle
+    have hL' : Module.finrank ℝ (LinearMap.range L) = Module.finrank ℝ E :=
+      le_antisymm hle (by omega)
+    exact LinearMap.range_eq_top.1
+      (Submodule.eq_top_of_finrank_eq (hL'.trans (TauCeti.finrank_tangentSpace _).symm))
+  · -- Off the slice, the derivative of the polar map is already onto.
+    intro v
+    obtain ⟨w, hw⟩ := surjective_mfderiv_tubePolarMap hk hαQ hcurv hτ hΨ hs h0 hr v
+    refine ⟨(w, 0), ?_⟩
+    have hg : ⇑(tubePolarMap Ψ hs h0) = (fun p ↦ Ψ (discBundlePolar Q k p)) ∘ Subtype.val :=
+      funext tubePolarMap_apply
+    rw [← hw, ContinuousLinearMap.coprod_apply, map_zero, add_zero, hg,
+      TauCeti.Manifold.mfderiv_comp_subtype_val_apply]
 
 end PowerBundle
 
