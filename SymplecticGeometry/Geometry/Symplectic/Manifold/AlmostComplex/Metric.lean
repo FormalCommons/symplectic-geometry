@@ -120,7 +120,7 @@ theorem Compatible.metric_inner_apply_apply (hc : σ.Compatible J) (x : M)
 
 /-- The metric `g_J(u, v) = σ(u, J v)` of a compatible pair `(σ, J)`, as a `RiemannianBundle`
 structure on the tangent spaces of `M`. Statements install it with `letI`. -/
-@[instance_reducible]
+@[expose, instance_reducible]
 def Compatible.riemannianBundle (hc : σ.Compatible J) :
     RiemannianBundle (fun x : M ↦ TangentSpace I x) :=
   ⟨hc.metric.toRiemannianMetric⟩
