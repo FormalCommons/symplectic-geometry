@@ -295,7 +295,7 @@ noncomputable instance : Bundle.RiemannianBundle
 /-- The metric of the manifold of compatible complex structures is smooth. -/
 instance : IsContMDiffRiemannianBundle 𝓘(ℝ, ω.compatibleModel) ((⊤ : ℕ∞) : WithTop ℕ∞)
     ω.compatibleModel (fun J : 𝒥 ↦ TangentSpace 𝓘(ℝ, ω.compatibleModel) J) :=
-  compatible_compatibleSpaceForm.isContMDiffRiemannianBundle
+  inferInstance
 
 /-- The metric of the manifold of compatible complex structures is continuous. -/
 instance : IsContinuousRiemannianBundle ω.compatibleModel

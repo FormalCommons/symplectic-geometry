@@ -649,7 +649,6 @@ theorem not_isSemistable_projectivization_mk [I.Boundaryless] [IC.Boundaryless] 
   let := (compatible_fubiniStudyForm (n := n)).riemannianBundle
   have : IsContMDiffRiemannianBundle 𝓘(ℝ, Fin n → ℂ) 1 (Fin n → ℂ)
       (fun x : ℙ ℂ (Fin (n + 1) → ℂ) ↦ TangentSpace 𝓘(ℝ, Fin n → ℂ) x) :=
-    have := (compatible_fubiniStudyForm (n := n)).isContMDiffRiemannianBundle
     IsContMDiffRiemannianBundle.of_le (n := ∞) (by simp)
   obtain ⟨B, hBs, hBp, hBG⟩ :=
     Lie.exists_isSymm_posDef_isInvariantForm_adjointRepresentation (I := I) (G := G)
@@ -714,7 +713,6 @@ theorem exists_mem_nonzeroPeriods_tendsto_smul_zero [I.Boundaryless] [IC.Boundar
   let := (compatible_fubiniStudyForm (n := n)).riemannianBundle
   have : IsContMDiffRiemannianBundle 𝓘(ℝ, Fin n → ℂ) 1 (Fin n → ℂ)
       (fun x : ℙ ℂ (Fin (n + 1) → ℂ) ↦ TangentSpace 𝓘(ℝ, Fin n → ℂ) x) :=
-    have := (compatible_fubiniStudyForm (n := n)).isContMDiffRiemannianBundle
     IsContMDiffRiemannianBundle.of_le (n := ∞) (by simp)
   obtain ⟨B, hBs, hBp, hBG⟩ :=
     Lie.exists_isSymm_posDef_isInvariantForm_adjointRepresentation (I := I) (G := G)
