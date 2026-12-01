@@ -81,15 +81,16 @@ in `AsymptoticallyHolomorphic/Power/UnitFrame.lean`).
 * `SymplecticGeometry.isQuasiholomorphic_zero_iff_zeroOnePart_eq_zero`: a section is
   `0`-quasiholomorphic exactly when the `(0,1)`-part of its covariant derivative vanishes
   everywhere.
-* `SymplecticGeometry.IsQuasiholomorphic.norm_mvfderiv_sub_le_mul_norm_mvfderiv_add`: at a point
-  `x` as above of a `κ`-quasiholomorphic section, if `J x` preserves the norm of the metric,
+* `SymplecticGeometry.norm_mvfderiv_sub_le_mul_norm_mvfderiv_add_of_norm_zeroOnePart_le`: at a
+  point `x` as above where `‖∂̄ s(x)‖ ≤ κ ‖∂ s(x)‖`, if `J x` preserves the norm of the metric,
   `‖dρ_x - ρ(x) β_x ∘ J x‖ ≤ κ ‖dρ_x + ρ(x) β_x ∘ J x‖`. By the local form, `D_k s x` is the
   rank-one form `(dρ_x + i ρ(x) β_x) ⊗ u x`, and the norms of its two parts are half the norms of
   these two covectors (`TauCeti.SmoothAlmostComplexStructure.norm_oneZeroPart_smulRight`,
   `TauCeti.SmoothAlmostComplexStructure.norm_zeroOnePart_smulRight`).
-* `SymplecticGeometry.IsQuasiholomorphic.one_sub_sq_mul_le_mvfderiv_neg_log_norm_apply`: the
-  pointwise estimate of the proof of Giroux's Lemma 12. With `φ = -log ‖s‖` and `X` a vector with
-  `⟪X, v⟫ = -β_x (J x v)` for every `v`, the dual through the metric of `-β_x ∘ J x`,
+* `SymplecticGeometry.one_sub_sq_mul_le_mvfderiv_neg_log_norm_apply_of_norm_zeroOnePart_le`: the
+  pointwise estimate of the proof of Giroux's Lemma 12, at such a point. With `φ = -log ‖s‖` and
+  `X` a vector with `⟪X, v⟫ = -β_x (J x v)` for every `v`, the dual through the metric of
+  `-β_x ∘ J x`,
   `(1 - κ²) (‖X‖² + ‖dφ_x‖²) ≤ 2 (1 + κ²) dφ_x X`. Since `dφ_x = -ρ(x)⁻¹ dρ_x` (by
   `mvfderiv_log_comp`), dividing the previous inequality by `ρ(x)` gives
   `‖dφ_x + β_x ∘ J x‖ ≤ κ ‖dφ_x - β_x ∘ J x‖`, and
@@ -104,13 +105,18 @@ in `AsymptoticallyHolomorphic/Power/UnitFrame.lean`).
   part. If the curvature of `α` is `-(2π) σ` and `k ≠ 0`, then `Z` is a Liouville vector field
   of the restriction of `σ`, by `TauCeti.isLiouvilleVectorField_mextDeriv_of_interior_eq` and
   `dλ_s = σ` (`SymplecticGeometry.mextDeriv_zeroSetPrimitive`).
-* `SymplecticGeometry.IsQuasiholomorphic.mul_le_mvfderiv_neg_log_norm_zeroSetLiouvilleField`:
-  Giroux's Lemma 12, second part, at each point `x` where `s x ≠ 0` and the metric is
-  `2πk σ(·, J ·)`: `(1 - κ²) / (2 (1 + κ²)) (‖Z x‖² + ‖dφ_x‖²) ≤ dφ_x (Z x)` for
+* `SymplecticGeometry.mul_le_mvfderiv_neg_log_norm_zeroSetLiouvilleField_of_norm_zeroOnePart_le`:
+  Giroux's Lemma 12, second part, at each point `x` where `s x ≠ 0`, `‖∂̄ s(x)‖ ≤ κ ‖∂ s(x)‖` and
+  the metric is `2πk σ(·, J ·)`: `(1 - κ²) / (2 (1 + κ²)) (‖Z x‖² + ‖dφ_x‖²) ≤ dφ_x (Z x)` for
   `φ = -log ‖s‖`. For this metric `g(Z x, v) = 2πk λ_s(J x v) = -β_x (J x v)`, so `Z x` is the
   vector `X` of the pointwise estimate, and `J x` preserves the norm since `σ` is alternating.
   The model `I` is general, so the inequality is stated at each point rather than as
   `SymplecticGeometry.IsGradientLike`, which needs the model `𝓘(ℝ, E)`.
+* `SymplecticGeometry.IsQuasiholomorphic.norm_mvfderiv_sub_le_mul_norm_mvfderiv_add`,
+  `SymplecticGeometry.IsQuasiholomorphic.one_sub_sq_mul_le_mvfderiv_neg_log_norm_apply` and
+  `SymplecticGeometry.IsQuasiholomorphic.mul_le_mvfderiv_neg_log_norm_zeroSetLiouvilleField`:
+  the three estimates above for a `κ`-quasiholomorphic section, whose hypothesis holds at every
+  point.
 
 ## References
 
@@ -310,16 +316,19 @@ theorem isQuasiholomorphic_zero_iff_zeroOnePart_eq_zero :
   rw [← ContinuousLinearMap.opNorm_zero_iff]
   exact ⟨fun h ↦ le_antisymm h (ContinuousLinearMap.opNorm_nonneg _), le_of_eq⟩
 
-/-- **The inequality of Giroux's Lemma 12 at a point where `s ≠ 0`.** Let `s` be a
-`κ`-quasiholomorphic section of `PowerBundle P k`, differentiable at `x` with `s x ≠ 0`, and
-suppose that `J x` preserves the norm of the Riemannian metric at `x`. Write `ρ = ‖s‖`,
+/-- **The inequality of Giroux's Lemma 12 at a point where `s ≠ 0`.** Let `s` be a section of
+`PowerBundle P k`, differentiable at `x` with `s x ≠ 0`, such that at `x` the `(0,1)`-part of
+`D_k s x` has norm at most `κ` times the norm of its `(1,0)`-part, and suppose that `J x`
+preserves the norm of the Riemannian metric at `x`. Write `ρ = ‖s‖`,
 `u = ‖s‖⁻¹ • s`, and `β_x = (powerConnection α k).phaseForm (fun _ ↦ Complex.I • .id ℝ _) u x`, so
 that `β_x v = ⟪i u x, D_k u x v⟫` as in `SymplecticGeometry.powerConnection_eq_smul_inv_norm_smul`.
 Then the real covectors
 `a = dρ_x + ρ(x) β_x ∘ J x` and `b = dρ_x - ρ(x) β_x ∘ J x` at `x` satisfy `‖b‖ ≤ κ ‖a‖`: up to
 the same factor `1 / 2`, they are the norms of the `(1,0)`- and `(0,1)`-parts of `D_k s x`. -/
-theorem IsQuasiholomorphic.norm_mvfderiv_sub_le_mul_norm_mvfderiv_add
-    (hs : IsQuasiholomorphic J α k κ s) {x : M} (hJ : ∀ v : TangentSpace I x, ‖J x v‖ = ‖v‖)
+theorem norm_mvfderiv_sub_le_mul_norm_mvfderiv_add_of_norm_zeroOnePart_le {x : M}
+    (hκ : ‖J.zeroOnePart (powerConnection α k s x)‖ ≤
+      κ * ‖J.oneZeroPart (powerConnection α k s x)‖)
+    (hJ : ∀ v : TangentSpace I x, ‖J x v‖ = ‖v‖)
     (hd : MDifferentiableAt I (I.prod 𝓘(ℝ, PowerModel k))
       (fun y ↦ TotalSpace.mk' (PowerModel k) y (s y)) x)
     (hx : s x ≠ 0) :
@@ -348,12 +357,29 @@ theorem IsQuasiholomorphic.norm_mvfderiv_sub_le_mul_norm_mvfderiv_add
       dρ - ‖s x‖ • (β ∘L J.toEndomorphism x) := by
     ext v; simp [η]
   have hu : ‖‖s x‖⁻¹ • s x‖ = 1 := norm_smul_inv_norm hx
-  have h := hs x
-  rw [hD, J.norm_zeroOnePart_smulRight hJ, J.norm_oneZeroPart_smulRight hJ, ha, hb, hu] at h
+  rw [hD, J.norm_zeroOnePart_smulRight hJ, J.norm_oneZeroPart_smulRight hJ, ha, hb, hu] at hκ
   linarith
 
-/-- **The pointwise estimate of Giroux's Lemma 12.** Let `s` be a `κ`-quasiholomorphic section
-of `PowerBundle P k`, differentiable at `x` with `s x ≠ 0`, and suppose that `J x` preserves the
+/-- The inequality of `norm_mvfderiv_sub_le_mul_norm_mvfderiv_add_of_norm_zeroOnePart_le` for a
+`κ`-quasiholomorphic section `s`, differentiable at `x` with `s x ≠ 0`, at a point `x` where
+`J x` preserves the norm of the Riemannian metric:
+`‖dρ_x - ρ(x) β_x ∘ J x‖ ≤ κ ‖dρ_x + ρ(x) β_x ∘ J x‖`. -/
+theorem IsQuasiholomorphic.norm_mvfderiv_sub_le_mul_norm_mvfderiv_add
+    (hs : IsQuasiholomorphic J α k κ s) {x : M} (hJ : ∀ v : TangentSpace I x, ‖J x v‖ = ‖v‖)
+    (hd : MDifferentiableAt I (I.prod 𝓘(ℝ, PowerModel k))
+      (fun y ↦ TotalSpace.mk' (PowerModel k) y (s y)) x)
+    (hx : s x ≠ 0) :
+    ‖mvfderiv I (fun y ↦ ‖s y‖) x -
+        ‖s x‖ • ((powerConnection α k).phaseForm (fun _ ↦ Complex.I • .id ℝ _)
+          (fun y ↦ ‖s y‖⁻¹ • s y) x ∘L J.toEndomorphism x)‖ ≤
+      κ * ‖mvfderiv I (fun y ↦ ‖s y‖) x +
+        ‖s x‖ • ((powerConnection α k).phaseForm (fun _ ↦ Complex.I • .id ℝ _)
+          (fun y ↦ ‖s y‖⁻¹ • s y) x ∘L J.toEndomorphism x)‖ :=
+  norm_mvfderiv_sub_le_mul_norm_mvfderiv_add_of_norm_zeroOnePart_le (hs x) hJ hd hx
+
+/-- **The pointwise estimate of Giroux's Lemma 12.** Let `s` be a section of `PowerBundle P k`,
+differentiable at `x` with `s x ≠ 0`, such that at `x` the `(0,1)`-part of `D_k s x` has norm at
+most `κ` times the norm of its `(1,0)`-part, and suppose that `J x` preserves the
 norm of the Riemannian metric at `x`. Let `φ = -log ‖s‖`, let `u = ‖s‖⁻¹ • s` be the unit section
 and `β_x = (powerConnection α k).phaseForm (fun _ ↦ Complex.I • .id ℝ _) u x`, so that
 `β_x v = ⟪i u x, D_k u x v⟫`, and let
@@ -363,8 +389,11 @@ the vector dual, through the Riemannian metric, to the covector `-β_x ∘ J x`.
 
 For `0 ≤ κ < 1`, as Giroux takes it, this says that `dφ_x X` is at least
 `(1 - κ²) / (2 (1 + κ²))` times `‖X‖² + ‖dφ_x‖²`. -/
-theorem IsQuasiholomorphic.one_sub_sq_mul_le_mvfderiv_neg_log_norm_apply [CompleteSpace E]
-    (hs : IsQuasiholomorphic J α k κ s) {x : M} (hJ : ∀ v : TangentSpace I x, ‖J x v‖ = ‖v‖)
+theorem one_sub_sq_mul_le_mvfderiv_neg_log_norm_apply_of_norm_zeroOnePart_le
+    [CompleteSpace E] {x : M}
+    (hκ : ‖J.zeroOnePart (powerConnection α k s x)‖ ≤
+      κ * ‖J.oneZeroPart (powerConnection α k s x)‖)
+    (hJ : ∀ v : TangentSpace I x, ‖J x v‖ = ‖v‖)
     (hd : MDifferentiableAt I (I.prod 𝓘(ℝ, PowerModel k))
       (fun y ↦ TotalSpace.mk' (PowerModel k) y (s y)) x)
     (hx : s x ≠ 0) {X : TangentSpace I x}
@@ -381,7 +410,7 @@ theorem IsQuasiholomorphic.one_sub_sq_mul_le_mvfderiv_neg_log_norm_apply [Comple
   obtain rfl : X = -e.symm B := ext_inner_right ℝ fun v ↦ by
     rw [hX, inner_neg_left, InnerProductSpace.toDual_symm_apply]
     simp [B]
-  have h := hs.norm_mvfderiv_sub_le_mul_norm_mvfderiv_add hJ hd hx
+  have h := norm_mvfderiv_sub_le_mul_norm_mvfderiv_add_of_norm_zeroOnePart_le hκ hJ hd hx
   have hρ : 0 < ‖s x‖ := norm_pos_iff.2 hx
   -- `dφ_x = -ρ(x)⁻¹ dρ_x`.
   rw [show (fun y ↦ -Real.log ‖s y‖) = -fun y ↦ Real.log ‖s y‖ from rfl, mvfderiv_neg,
@@ -403,6 +432,22 @@ theorem IsQuasiholomorphic.one_sub_sq_mul_le_mvfderiv_neg_log_norm_apply [Comple
   have := one_sub_sq_mul_le_real_inner_neg_of_norm_add_le_mul_norm_sub key
   rw [add_comm, InnerProductSpace.toDual_symm_apply] at this
   simpa only [norm_neg, LinearIsometryEquiv.norm_map, map_neg, inner_neg_right] using this
+
+/-- The estimate of `one_sub_sq_mul_le_mvfderiv_neg_log_norm_apply_of_norm_zeroOnePart_le` for a
+`κ`-quasiholomorphic section `s`, differentiable at `x` with `s x ≠ 0`, at a point `x` where
+`J x` preserves the norm of the Riemannian metric: for `φ = -log ‖s‖` and `X` the metric dual of
+`-β_x ∘ J x`, `(1 - κ²) (‖X‖² + ‖dφ_x‖²) ≤ 2 (1 + κ²) dφ_x X`. -/
+theorem IsQuasiholomorphic.one_sub_sq_mul_le_mvfderiv_neg_log_norm_apply [CompleteSpace E]
+    (hs : IsQuasiholomorphic J α k κ s) {x : M} (hJ : ∀ v : TangentSpace I x, ‖J x v‖ = ‖v‖)
+    (hd : MDifferentiableAt I (I.prod 𝓘(ℝ, PowerModel k))
+      (fun y ↦ TotalSpace.mk' (PowerModel k) y (s y)) x)
+    (hx : s x ≠ 0) {X : TangentSpace I x}
+    (hX : ∀ v, ⟪X, v⟫_ℝ =
+      -(powerConnection α k).phaseForm (fun _ ↦ Complex.I • .id ℝ _) (fun y ↦ ‖s y‖⁻¹ • s y) x
+        (J x v)) :
+    (1 - κ ^ 2) * (‖X‖ ^ 2 + ‖mvfderiv I (fun y ↦ -Real.log ‖s y‖) x‖ ^ 2) ≤
+      2 * (1 + κ ^ 2) * mvfderiv I (fun y ↦ -Real.log ‖s y‖) x X :=
+  one_sub_sq_mul_le_mvfderiv_neg_log_norm_apply_of_norm_zeroOnePart_le (hs x) hJ hd hx hX
 
 /-! ### The Liouville field of `λ_s` -/
 
@@ -508,10 +553,11 @@ end LiouvilleField
 
 variable [FiniteDimensional ℝ E] {σ : SmoothTwoForm I M}
 
-/-- **The pseudogradient estimate of Giroux's Lemma 12.** Let `s` be a smooth
-`κ`-quasiholomorphic section of `PowerBundle P k` with `k ≠ 0`, `σ` a nondegenerate two-form,
+/-- **The pseudogradient estimate of Giroux's Lemma 12 at a point.** Let `s` be a smooth section
+of `PowerBundle P k` with `k ≠ 0`, `σ` a nondegenerate two-form,
 `Z = zeroSetLiouvilleField α k hα hσ hs` the field with `ι_Z σ = λ_s` on the open set where `s`
-does not vanish, and `x` a point of that set at which the Riemannian metric is `2πk σ(·, J ·)`.
+does not vanish, and `x` a point of that set at which the Riemannian metric is `2πk σ(·, J ·)`
+and the `(0,1)`-part of `D_k s x` has norm at most `κ` times the norm of its `(1,0)`-part.
 Then, for `φ = -log ‖s‖`,
 `(1 - κ²) / (2 (1 + κ²)) * (‖Z x‖² + ‖dφ_x‖²) ≤ dφ_x (Z x)`.
 The open set carries no Riemannian metric of its own, so `Z x` is read as a vector of `T_x M`,
@@ -519,16 +565,15 @@ which is the tangent space of the open set at `x` by definition, and `‖Z x‖`
 Riemannian metric of `M`, the metric of `hg`.
 
 The metric `2πk σ(·, J ·)` makes `Z x` the vector of
-`IsQuasiholomorphic.one_sub_sq_mul_le_mvfderiv_neg_log_norm_apply`, the metric dual of
-`-β_x ∘ J x`, and `J x` preserves its norm. The model `I` is arbitrary, so this is the inequality
-of `SymplecticGeometry.IsGradientLike` at one point, for this metric and the constant
-`(1 - κ²) / (2 (1 + κ²))`, which is positive for `0 ≤ κ < 1`, as Giroux takes it. -/
-theorem IsQuasiholomorphic.mul_le_mvfderiv_neg_log_norm_zeroSetLiouvilleField
-    (hq : IsQuasiholomorphic J α k κ s) (hα : IsCircleConnectionForm α) (hσ : σ.IsNondegenerate)
-    (hk : k ≠ 0)
+`one_sub_sq_mul_le_mvfderiv_neg_log_norm_apply_of_norm_zeroOnePart_le`, the metric dual of
+`-β_x ∘ J x`, and `J x` preserves its norm. -/
+theorem mul_le_mvfderiv_neg_log_norm_zeroSetLiouvilleField_of_norm_zeroOnePart_le
+    (hα : IsCircleConnectionForm α) (hσ : σ.IsNondegenerate) (hk : k ≠ 0)
     (hs : ContMDiff I (I.prod 𝓘(ℝ, PowerModel k)) ∞
       (fun y ↦ TotalSpace.mk' (PowerModel k) y (s y)))
     {x : nonzeroOpens hs}
+    (hκ : ‖J.zeroOnePart (powerConnection α k s x)‖ ≤
+      κ * ‖J.oneZeroPart (powerConnection α k s x)‖)
     (hg : ∀ u v : TangentSpace I (x : M), ⟪u, v⟫_ℝ = 2 * Real.pi * k * σ.eval₂ x u (J x v)) :
     (1 - κ ^ 2) / (2 * (1 + κ ^ 2)) *
         -- The `show` reads `Z x` in `T_x M`, whose Riemannian metric gives `‖Z x‖`.
@@ -552,10 +597,37 @@ theorem IsQuasiholomorphic.mul_le_mvfderiv_neg_log_norm_zeroSetLiouvilleField
       have : (k : ℝ) ≠ 0 := Int.cast_ne_zero.2 hk
       positivity
     rw [hg, eval₂_zeroSetLiouvilleField, ← mul_assoc, mul_neg, mul_inv_cancel₀ hk', neg_one_mul]
-  have h := hq.one_sub_sq_mul_le_mvfderiv_neg_log_norm_apply hJ
+  have h := one_sub_sq_mul_le_mvfderiv_neg_log_norm_apply_of_norm_zeroOnePart_le hκ hJ
     ((hs x).mdifferentiableAt (by simp)) (mem_nonzeroOpens.1 x.property) hX
   rw [div_mul_eq_mul_div, div_le_iff₀ (by positivity)]
   linarith
+
+/-- **The pseudogradient estimate of Giroux's Lemma 12.** Let `s` be a smooth
+`κ`-quasiholomorphic section of `PowerBundle P k` with `k ≠ 0`, `σ` a nondegenerate two-form,
+`Z = zeroSetLiouvilleField α k hα hσ hs` the field with `ι_Z σ = λ_s` on the open set where `s`
+does not vanish, and `x` a point of that set at which the Riemannian metric is `2πk σ(·, J ·)`.
+Then, for `φ = -log ‖s‖`,
+`(1 - κ²) / (2 (1 + κ²)) * (‖Z x‖² + ‖dφ_x‖²) ≤ dφ_x (Z x)`, where `‖Z x‖` is the norm of
+`Z x` in `T_x M`, as in
+`mul_le_mvfderiv_neg_log_norm_zeroSetLiouvilleField_of_norm_zeroOnePart_le`, which needs the
+hypothesis on `s` at `x` only.
+
+The model `I` is arbitrary, so this is the inequality of `SymplecticGeometry.IsGradientLike` at
+one point, for this metric and the constant `(1 - κ²) / (2 (1 + κ²))`, which is positive for
+`0 ≤ κ < 1`, as Giroux takes it. -/
+theorem IsQuasiholomorphic.mul_le_mvfderiv_neg_log_norm_zeroSetLiouvilleField
+    (hq : IsQuasiholomorphic J α k κ s) (hα : IsCircleConnectionForm α) (hσ : σ.IsNondegenerate)
+    (hk : k ≠ 0)
+    (hs : ContMDiff I (I.prod 𝓘(ℝ, PowerModel k)) ∞
+      (fun y ↦ TotalSpace.mk' (PowerModel k) y (s y)))
+    {x : nonzeroOpens hs}
+    (hg : ∀ u v : TangentSpace I (x : M), ⟪u, v⟫_ℝ = 2 * Real.pi * k * σ.eval₂ x u (J x v)) :
+    (1 - κ ^ 2) / (2 * (1 + κ ^ 2)) *
+        -- The `show` reads `Z x` in `T_x M`, whose Riemannian metric gives `‖Z x‖`.
+        (‖(show TangentSpace I (x : M) from zeroSetLiouvilleField α k hα hσ hs x)‖ ^ 2 +
+          ‖mvfderiv I (fun y ↦ -Real.log ‖s y‖) x‖ ^ 2) ≤
+      mvfderiv I (fun y ↦ -Real.log ‖s y‖) x (zeroSetLiouvilleField α k hα hσ hs x) :=
+  mul_le_mvfderiv_neg_log_norm_zeroSetLiouvilleField_of_norm_zeroOnePart_le hα hσ hk hs (hq x) hg
 
 end SymplecticGeometry
 

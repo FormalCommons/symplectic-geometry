@@ -2263,7 +2263,7 @@ containing `ι '' closedBall 0 1`:
          blocked by the first.
 
 - `Surround/ModelMargin.lean` (issue 14d8): the margin of §4.7 that the
-  move onto a manifold (issue 14d15) needs. With the normalized modulus
+  move onto a manifold (issue 14d15a) needs. With the normalized modulus
   of the book's (3.10), the statement is
   `exists_modelSurround_margin`: there are `c > 0`, `N : ℕ` and
   `γ₁ ∈ Ioc 0 1`, depending on `a`, `k`, `m` only, such that for every
@@ -2289,7 +2289,7 @@ containing `ι '' closedBall 0 1`:
   known.
 
   *Why a fixed power of `γ`.* No property simpler than this margin serves
-  issues 14d15 and 14d20; the one weakening allowed is that the margin
+  issues 14d15a and 14d20; the one weakening allowed is that the margin
   need only hold for small `γ`, which the `γ₁` above records.
   - In 14d20 the chart `Φ` is chosen (its step 2) before `γ`, and must
     not depend on it: `Φ ∘ modelDisc k m = ι`, with differential along
@@ -2309,7 +2309,7 @@ containing `ι '' closedBall 0 1`:
     infinite order along the core does not help: the constant `C` of
     each order depends on the order, so no choice of `N'` absorbs a
     margin that decays faster than every power.
-  - The margin need not hold for `γ` near `1`: 14d15 gives its
+  - The margin need not hold for `γ` near `1`: 14d15a gives its
     conclusion only for `γ < γ₀`, and 14d20 takes `γ` below both `γ₀`
     and `γ₁`. Asking it on all of `Ioo 0 1` would make the building
     issue prove a bound on handles that no step uses.
@@ -2317,10 +2317,12 @@ containing `ι '' closedBall 0 1`:
   `max ‖D²u‖ ‖Du‖`, the quantity that the error of 14d14 is
   proportional to.
 
-  *The reduction to bounds on `Ψ` and `g`.* The proof of
-  `exists_modelSurround_margin` produces `Ψ` and `g` and then reads the
-  margin off bounds on them, by the book's Proposition 3.38 in the
-  following form for a complex normed space `V`. It goes in a new file
+  *The reduction to bounds on `Ψ` and `g`.* On the routes of #12103,
+  the proof of `exists_modelSurround_margin` produced `Ψ` and `g` and
+  then read the margin off bounds on them, by the book's Proposition
+  3.38 in the following form for a complex normed space `V`. *The route
+  past the points of slope one (#12632)* no longer does so (see the end
+  of this paragraph). The reduction goes in a new file
   `Analysis/Complex/LeviForm/ScalarComp.lean`, in the namespace
   `TauCeti` (the Levi form is Tau Ceti's), and is issue 14d8a. Let
   `Ψ : V → ℝ` be `C²` at `p`, `g : ℝ → ℝ` be `C²` at `Ψ p`, and write
@@ -2460,8 +2462,10 @@ containing `ι '' closedBall 0 1`:
     `K * g₁ ≤ g₂ = K' * g₁` at `Ψ p`, at least
     `(ε / 4) / (Λ + 9 * K' * Hₜ * (√s * |c| + √t) ^ 2 + 3 * (√s * |c| + √t))`.
     With `0 < g₁`, the second lemma of 14d8a gives
-    `IsStrictlyPlurisubharmonicAt (g ∘ Ψ) p`, as 14d15 needs (`0 < μ`
-    holds wherever the predicate holds with `ε > 0`).
+    `IsStrictlyPlurisubharmonicAt (g ∘ Ψ) p` (`0 < μ` holds wherever
+    the predicate holds with `ε > 0`). The route of #12632 uses neither
+    this nor `K`: 14d8 takes the margin on the tangencies of the first
+    lemma, and `‖DΨ‖`, `‖D²Ψ‖` from the conjuncts (its item 2).
   - *How the density of the leaves follows their curvature.* `g` is a
     function of `Ψ`, so on a level `Ψ = c₁` one ratio `K'` must serve
     all points: `K'` at least the supremum of `K` on the level, which
@@ -2897,8 +2901,10 @@ containing `ι '' closedBall 0 1`:
     `exists_forall_isConvexShapeAt_leafContinuation`, the widths of
     `exists_cylinderLeafData`, the bound on `∂F/∂r` in the proof of
     `exists_convexShapeFamily_struweShape_sqrt`, and the `C` of
-    `exists_isStrictlyPlurisubharmonicAt_comp_of_isCompact`, which
-    14d8a replaces in the assembly (#12117).
+    `exists_isStrictlyPlurisubharmonicAt_comp_of_isCompact`, which the
+    assembly (#12117) does not need: 14d8 has no `g`, and 14d20 takes
+    its `h` by compactness (item 5 of *The route past the points of
+    slope one (#12632)*).
   - *What #12158 and #12159 must give.* Constants that depend on `a`,
     `k`, `m` only, and bounds only for `γ ∈ Ioo 0 γ₁`. For each leaf
     in `H γ`, `IsShapeLevelMarginAt ε` with `ε ≥ c * γ ^ N` and the
@@ -2913,9 +2919,10 @@ containing `ι '' closedBall 0 1`:
     the margin needs on these leaves (#12586)*). For the
     assembly (#12117): a family smooth in `(u, R)` with label
     derivative of one strict sign, as `exists_contDiff_shapeLevel`
-    asks, so that `Ψ` and then `g ∘ Ψ` are smooth on all of `V`. A
+    asks, so that `Ψ` is smooth on all of `V`. A
     positive `ε` at every point where the tangency lemma is used, so
-    that `0 < μ` on `H γ`. And leaves that are the standard levels on
+    that `IsLeviPosLevelAt Ψ` holds on `H γ` (item 2 of *The route past
+    the points of slope one (#12632)*). And leaves that are the standard levels on
     `{p | γ ^ 2 ≤ t p ∨ (1 + γ) ^ 2 ≤ s p}`, as step 1 of the route of
     `exists_modelSurround` uses them.
 
@@ -3221,8 +3228,10 @@ containing `ι '' closedBall 0 1`:
     No qualitative Levi positivity is added beside
     `IsConvexShapeAt.isLeviPosLevelAt`: the level lemmas give
     `IsLeviPosShapeLevelAt` of `φ` themselves, and the assembly
-    (#12117) reads strict plurisubharmonicity of `g ∘ Ψ` off 14d8a, not
-    off the levels, so such a lemma would have no use.
+    (#12117) reads `IsLeviPosLevelAt Ψ` off `IsShapeLevelMarginAt` with
+    `ε > 0` (item 2 of *The route past the points of slope one
+    (#12632)*), not off the convex shapes, so such a lemma would have
+    no use.
   - *The variants of the level lemma.* Each family goes through the
     lemma of its kind of leaf, with the label `ℓ` of that lemma
     (`φ = -ℓ` on the leaf `ℓ`):
@@ -4354,11 +4363,12 @@ containing `ι '' closedBall 0 1`:
     of the speed, `0 ≤ ρ'` and the margin `γ ^ 2 / 13` at every point,
     and, where `ρ ≤ γ`, the interval of the speed, the bounds `2 / γ` on
     `ρ'` and `4 / γ ^ 2 * R` on `ρ * ρ'`, and the second derivatives
-    `|ρ_uu| ≤ B * a₀ ^ 2 * ρ`, `|ρ_uR| ≤ B * a₀` and `ρ * |ρ''| ≤ B`,
-    with `a₀ = α * γ ^ 4 * ℓ ^ 2 / 70` and `B = C / (γ ^ 8 * ℓ ^ 4)`: the
+    `|ρ_uu| ≤ B * h ^ 2 * ρ`, `|ρ_uR| ≤ B * h` and `ρ * |ρ''| ≤ B`,
+    with `h` the speed at the point, at least
+    `a₀ = α * γ ^ 4 * ℓ ^ 2 / 70`, and `B = C / (γ ^ 8 * ℓ ^ 4)`: the
     bounds `C' * α ^ 2 * ρ`, `C' * α / γ` and `C' / γ ^ 2` of the
-    computation below give these for `C = 4900 * C'`. `C` is the one
-    constant not written out: it is a universal multiple
+    computation below give these for `C = 4900 * C'`, as `h ≥ a₀`.
+    `C` is the one constant not written out: it is a universal multiple
     of the `C` of `exists_axisFamily_margin` and of the constant of
     `exists_forall_iteratedDeriv_two_smoothedAbs_le`, through which
     `abs_iteratedDeriv_two_smoothedMax_sub_le` bounds the second
@@ -4868,16 +4878,17 @@ containing `ι '' closedBall 0 1`:
        3 (`c ≤ 1 / 20`, `ρ * ρ'' ≤ 1 / 2`, `ξ₂ ≥ 5 + 14 * ξ₁ ^ 2`) is
        one way. Its joins with `N` and `S` should carry no points of
        the criterion, since neither end has any. *Whether `M` exists
-       (#12624)* shows that no family of this kind exists, gives the
-       evidence, and leaves the choice of another route to an issue of
-       its own: a function that is not of `Ψ` alone near the
-       points `Z`, or a correction of `exists_modelSurround_margin`
-       recorded in `ERRATA.md`.
-    8. *Building issue.* `mul_norm_sq_le_re_leviForm_comp_shape`
-       (`Surround/Shape/LeviMargin.lean`), about 150 lines, blocked by
-       nothing open. The book's Proposition 4.30 reads the margin of a
-       level off the 2-jet in the coordinates of the shape on its
-       complex tangencies; this lemma does the same on all vectors.
+       (#12624)* shows that no family of this kind exists. #12632 took
+       another route, *The route past the points of slope one
+       (#12632)*, under which `M` needs neither the criterion nor the
+       interval of `P` (its item 7); this item stays only as a record.
+    8. *Building issue: not needed.*
+       `mul_norm_sq_le_re_leviForm_comp_shape`
+       (`Surround/Shape/LeviMargin.lean`) is used by no step of the
+       route of #12632 (its item 7), so it gets no building issue. The
+       book's Proposition 4.30 reads the margin of a level off the 2-jet
+       in the coordinates of the shape on its complex tangencies; this
+       lemma would do the same on all vectors.
   - *What part 2 designs.* On the route of *The route past the points
     of slope one (#12632)*: the statements of `N`, `M` and `S` as
     `IsMarginLeafFamily`, each with its range of labels as above and
@@ -4915,7 +4926,7 @@ containing `ι '' closedBall 0 1`:
     ```
     /-- The leaves `r = ρ u R`, `u ∈ Icc u₁ u₂`, over `R ≥ 0`, with the margin `ε`,
     and, up to the radius `r₁`, relative speeds in `Icc a₀ a₁`, slopes at most `G`
-    and second derivatives bounded by `B` in the scale of `a₀`. -/
+    and second derivatives bounded by `B` in the scale of the speed at the point. -/
     structure IsMarginLeafFamily (ρ : ℝ → ℝ → ℝ) (u₁ u₂ r₁ ε a₀ a₁ G B : ℝ) : Prop where
       contDiffOn : ContDiffOn ℝ ∞ (Function.uncurry ρ) (Icc u₁ u₂ ×ˢ Ioi 0)
       pos : ∀ u ∈ Icc u₁ u₂, ∀ R, 0 ≤ R → 0 < ρ u R
@@ -4929,24 +4940,63 @@ containing `ι '' closedBall 0 1`:
       mul_deriv_le : ∀ u ∈ Icc u₁ u₂, ∀ R, 0 ≤ R → ρ u R ≤ r₁ →
         ρ u R * deriv (ρ u) R ≤ G ^ 2 * R
       abs_deriv_deriv_label_le : ∀ u ∈ Icc u₁ u₂, ∀ R, 0 ≤ R → ρ u R ≤ r₁ →
-        |deriv (fun u' ↦ deriv (fun u'' ↦ ρ u'' R) u') u| ≤ B * a₀ ^ 2 * ρ u R
+        |deriv (fun u' ↦ deriv (fun u'' ↦ ρ u'' R) u') u| ≤
+          B * (-deriv (fun u' ↦ ρ u' R) u / ρ u R) ^ 2 * ρ u R
       abs_deriv_label_deriv_le : ∀ u ∈ Icc u₁ u₂, ∀ R, 0 ≤ R → ρ u R ≤ r₁ →
-        |deriv (fun u' ↦ deriv (ρ u') R) u| ≤ B * a₀
+        |deriv (fun u' ↦ deriv (ρ u') R) u| ≤ B * (-deriv (fun u' ↦ ρ u' R) u / ρ u R)
       mul_abs_iteratedDeriv_two_le : ∀ u ∈ Icc u₁ u₂, ∀ R, 0 ≤ R → ρ u R ≤ r₁ →
         ρ u R * |iteratedDeriv 2 (ρ u) R| ≤ B
     ```
 
     The second derivatives are bounded in the form that
     `add_mul_abs_fderiv_fderiv_le_of_overR` takes, with its `a` the
-    speed, at least `a₀`. Its API: `IsMarginLeafFamily.mono`, which
-    shrinks `Icc u₁ u₂` and `r₁`, lowers `ε`, raises `a₁` and `G`, and
-    passes from `a₀`, `B` to `a₀' ≤ a₀`, `B'` under `B ≤ B'`,
-    `B * a₀ ≤ B' * a₀'` and `B * a₀ ^ 2 ≤ B' * a₀' ^ 2`, since the
-    bounds in the scale of `a₀` get stronger as `a₀` drops (for
-    example `B' = B * (a₀ / a₀') ^ 2`), so that the joins of
-    #12588 can restrict a family to part of its labels; and the level
-    lemma. `r₁` is `γ` for the families of this item, the part of the
-    leaves in `H γ`, and `√t₁` where the chain hands its leaves to `G`.
+    speed `h = -(∂ρ/∂u) / ρ` at `(u, R)` itself:
+    `|∂²ρ/∂u²| ≤ B * h ^ 2 * ρ` and `|∂²ρ/∂u∂R| ≤ B * h`.
+    - *Why the scale of the speed at the point.* With
+      `∂ρ/∂u = -h * ρ`, `∂²ρ/∂u² = (h ^ 2 - ∂h/∂u) * ρ`. On a standard
+      leaf `ρ = √(R ^ 2 - u) / 8`: `h = 1 / (128 * ρ ^ 2)`,
+      `∂²ρ/∂u² = -h ^ 2 * ρ` and `∂²ρ/∂u∂R = h * ρ'`. So leaves that
+      are standard, or have second derivatives of that order at their
+      speed, meet the two bounds in `u` with `B` of order `max 1 G`,
+      whatever the spread of their speeds. In the scale of the least
+      speed `a₀` the same leaves need `B ≥ (h / a₀) ^ 2` wherever
+      `∂h/∂u` does not cancel `h ^ 2`. By *The density condition on
+      `M`*, the leaves of `M` with exits in `Icc (3 / 5) 1` reach, at
+      the radius `r*`, speeds of at least a fixed multiple of
+      `1 / r* = exp (1 / (25 * γ ^ 2)) / γ`, while near their exits, at
+      `r = γ` on the levels of `Ψst`, their speed is `1 / (4 * γ ^ 2)`.
+      So `a₀ ≤ 1 / (4 * γ ^ 2)`, and `B` in the scale of `a₀` would
+      exceed a fixed multiple of `γ ^ 2 * exp (2 / (25 * γ ^ 2))`, more
+      than every power of `1 / γ`, and item 3 of *The route past the
+      points of slope one (#12632)* would fail for `M`. The level lemma
+      uses the bound at each point with `a` the speed there, so the
+      scale at the point loses nothing. And the new clauses follow
+      from the old ones, as `h ≥ a₀` wherever they are asked: `N` and
+      `S` below meet them with the constants they had.
+    - *API.* `IsMarginLeafFamily.mono` shrinks `Icc u₁ u₂` and `r₁`,
+      lowers `ε` and `a₀`, and raises `a₁`, `G` and `B`, with each new
+      bound an explicit argument, so that a family restricted to part
+      of its labels, as a join of the chain may be, keeps the
+      predicate:
+
+      ```
+      theorem IsMarginLeafFamily.mono {ρ : ℝ → ℝ → ℝ} {u₁ u₂ r₁ ε a₀ a₁ G B : ℝ}
+          (hF : IsMarginLeafFamily ρ u₁ u₂ r₁ ε a₀ a₁ G B)
+          (u₁' u₂' r₁' ε' a₀' a₁' G' B' : ℝ)
+          (hu₁ : u₁ ≤ u₁') (hu₂ : u₂' ≤ u₂) (hr₁ : r₁' ≤ r₁) (hε : ε' ≤ ε)
+          (ha₀ : a₀' ≤ a₀) (ha₁ : a₁ ≤ a₁') (hG : G ≤ G') (hB : B ≤ B') :
+          IsMarginLeafFamily ρ u₁' u₂' r₁' ε' a₀' a₁' G' B'
+      ```
+
+      Each bound that `B` enters is `B` times a factor that is
+      nonnegative (`h > 0` by `pos` and `deriv_label_neg`), so no
+      scaling of `a₀` and `B` remains, and `mono` asks neither `1 ≤ G`
+      nor `1 ≤ B`; only the level lemma does, as `hG : 1 ≤ G` and
+      `hB : 1 ≤ B`. The eight reals stay positional: each statement of
+      a family names them once, and the conjuncts of the level lemma
+      are written in them. The level lemma below completes the API.
+      `r₁` is `γ` for the families of this item, the part of the leaves
+      in `H γ`, and `√t₁` where the chain hands its leaves to `G`.
   - *The level lemma.* In the same file, the use of the predicate, which
     replaces `exists_sqrtBendFamily_shapeLevel`:
 
@@ -4995,9 +5045,10 @@ containing `ι '' closedBall 0 1`:
       (`sqrt_mul_abs_div_add_sqrt_eq_mul_one_add_abs_deriv`) and
       `0 ≤ ρ' ≤ G` give the second;
     - the second derivatives of `H`: `fderiv_fderiv_apply_eq_of_overR`
-      and `add_mul_abs_fderiv_fderiv_le_of_overR`, with the bounds of
-      `hF` and `a ≥ a₀`; on the axis only the `(u, u)` identity is used,
-      as in the item of #12413.
+      and `add_mul_abs_fderiv_fderiv_le_of_overR`, with `a = h` the
+      speed at `(u, R)`, positive by `hF.pos` and `hF.deriv_label_neg`,
+      and the bounds of `hF` at that point; on the axis only the
+      `(u, u)` identity is used, as in the item of #12413.
     The second interval is the second product `P` of *What the margin
     needs on these leaves (#12586)*, so the lemma gives the bound of its
     item 5 on every leaf at once: on the part of the leaf where
@@ -5181,9 +5232,11 @@ containing `ι '' closedBall 0 1`:
       `ρ ^ 2 = T u (R ^ 2)`: `ρ * ρ'' = T' + 2 * s * T'' - ρ' ^ 2`, in
       `Icc (-1 / 9) (1 / 3)`;
       `ρ_uu = T_uu / (2 * ρ) - T_u ^ 2 / (4 * ρ ^ 3)`, at most
-      `24 * γ ^ 4 / A ^ 2` times `a₀ ^ 2 * ρ` as `ρ ^ 2 ≥ A / 2`; and
+      `24 * γ ^ 4 / A ^ 2` times `a₀ ^ 2 * ρ` as `ρ ^ 2 ≥ A / 2`, so
+      times `h ^ 2 * ρ` as `h ≥ a₀`; and
       `ρ_uR = R * T_us / ρ - T_u * ρ' / (2 * ρ ^ 2)`, at most `1 / (100 * A)`,
-      which is at most `B * a₀ = γ ^ 2 / (4 * A ^ 2)` as `A ≤ γ ^ 2 / 16`.
+      which is at most `B * a₀ = γ ^ 2 / (4 * A ^ 2)` as `A ≤ γ ^ 2 / 16`,
+      so at most `B * h`.
       The margin: `isShapeLevelMarginAt_iff_of_graph` with
       `T' ≤ 1 / 64` and `2 * s * T'' ≤ 5 / 32` gives `1 / 3`, as
       `2 / 3 * (t + s * T' ^ 2) ≤ t * (1 - T' - 2 * s * T'') + 2 * s * T' ^ 2`,
@@ -5234,7 +5287,9 @@ containing `ι '' closedBall 0 1`:
       `IsShapeLevelMarginAt.isConvexShapeOverRAt`. It takes the place
       of the building issue of `exists_sqrtBendFamily_shapeLevel`, and
       the building issue of `exists_sqrtBendFamily_margin` (#12551) is
-      blocked by it.
+      blocked by it. It builds the predicate with the second
+      derivatives in the scale of the speed at the point, as above, and
+      the issues of `N` and `S` below prove them in that form.
     - `rampLeafSq`, `rampFamily`, their API and
       `isMarginLeafFamily_rampFamily` (`Surround/RampFamily.lean`,
       importing `Surround/MarginLeafFamily.lean` and the file of
@@ -5391,19 +5446,20 @@ containing `ι '' closedBall 0 1`:
      last conjunct of `IsMarginLeafFamily.exists_shapeLevel` gives
      `Λ ≤ 4 * (1 + G ^ 2) + 96 * G ^ 2 * B`. So `N`, `M`, `S` and the
      joins need only their margin `ε` from below and `G`, `B` from above
-     by powers of `γ`; the speeds `a₀`, `a₁` enter only through `B`.
+     by powers of `γ`; the speeds `a₀`, `a₁` do not enter `Λ`.
      `S` and `N` have this already. The second derivatives of
-     `IsMarginLeafFamily` are bounded in the scale of the least speed
-     `a₀`. *The density condition on `M`* shows that the speeds of `M`
-     at one radius spread over more than any power of `γ`, so `M` may
-     need them in the scale of the speed at the point instead,
-     `|∂²ρ/∂u²| ≤ B * h ^ 2 * ρ` and `|∂²ρ/∂u∂R| ≤ B * h`, which
+     `IsMarginLeafFamily` are bounded in the scale of the speed at the
+     point, `|∂²ρ/∂u²| ≤ B * h ^ 2 * ρ` and `|∂²ρ/∂u∂R| ≤ B * h`, which
      `add_mul_abs_fderiv_fderiv_le_of_overR` takes with its `a` the
-     speed there. The design of `M` (#12625) decides whether
-     `IsMarginLeafFamily` changes to that form. Where `Ψ` is strictly
+     speed there (*The ends of the chain, and the statement the
+     families share (#12587)*). So the spread of the speeds of `M` at
+     one radius, beyond every power of `γ` by *The density condition on
+     `M`*, does not enter `B`: `M` keeps `B` a power of `1 / γ` if its
+     second derivatives are within a power of `1 / γ` of those of a
+     standard leaf of the same speed. Where `Ψ` is strictly
      plurisubharmonic by itself, as above `√t₁` (item 2 of #12586), its
      margin there restricts to the tangencies.
-  4. *The move to `M` (14d15).*
+  4. *The move to `M` (14d15a).*
      `isManifoldLeviPosLevelAt_comp_modelChart_symm`, beside
      `isManifoldStrictlyPlurisubharmonicAt_comp_modelChart_symm` in
      `Surround/ChartLeviForm.lean`, as stated there: the error of the
@@ -5437,8 +5493,8 @@ containing `ι '' closedBall 0 1`:
      used as before (14d19 uses the last for `modelLevel k m`).
   8. *Building issues*, beside those of the chain:
      - `isManifoldLeviPosLevelAt_comp_modelChart_symm`
-       (`Surround/ChartLeviForm.lean`), about 250 lines, blocked by
-       nothing open.
+       (`Surround/ChartLeviForm.lean`, row 14d15a), about 250 lines,
+       blocked by #12675, #12676 and #12677.
      - The building issue of `exists_modelSurround_margin` (14d8) proves
        the statement of item 1, by items 2 and 3, from the families of
        the chain, their joins and the gluing.
@@ -5455,7 +5511,7 @@ containing `ι '' closedBall 0 1`:
 - **The model handle on the manifold (issues 14d9–14d15).** Issue 14d
   places the model of `Surround/ModelHandle/` along the disc through
   one map `Φ` from a neighbourhood of the core of `V` into `M`, and reads
-  `g ∘ Ψ ∘ Φ⁻¹` there. Here `V`, `s`, `t` and `modelDisc k m` are those of
+  `h ∘ (1 + Ψ) ∘ Φ.symm` there. Here `V`, `s`, `t` and `modelDisc k m` are those of
   `Surround/Shape/Basic.lean`, `ι : EuclideanSpace ℝ (Fin k) → M` is a disc as
   above (issue 14d composes with a linear isometry onto `F`, which
   `IsJOrthogonallyAttached.comp_linearIsometry` allows), and
@@ -5622,7 +5678,7 @@ containing `ι '' closedBall 0 1`:
     set) makes it a diffeomorphism near the core, and `Φ = Φ₀ ∘ G`.
     `√(t p)` bounds `‖im p‖`, the distance to the real points.
 
-- `Surround/ChartLeviForm.lean` (issue 14d15) and
+- `Surround/ChartLeviForm.lean` (issues 14d15, 14d15a) and
   `Analysis/Complex/LeviForm/CompSymm.lean` (issue 14d14): the
   comparison.
   - `TauCeti.le_re_leviForm_comp_symm` (14d14): for complex normed
@@ -5685,8 +5741,8 @@ containing `ι '' closedBall 0 1`:
     the margin on `v₀`, which is at least `c * γ ^ N₀ / 4` times that
     maximum and `‖v‖ ^ 2` once `‖v - v₀‖ ≤ ‖v‖ / 2`. The maximum is
     positive, since `IsLeviPosLevelAt u p` and the nonzero `v₀` make
-    `D²u p ≠ 0`. About 250 lines, blocked by nothing open. Issue
-    14d20 applies it to `1 + Ψ`.
+    `D²u p ≠ 0`. About 250 lines, blocked by #12675, #12676 and
+    #12677. Issue 14d20 applies it to `1 + Ψ`.
 
 - **Interpolation and the normal form near the sphere (issues
   14d16–14d19).** Before the model of `Surround/ModelHandle/` is
@@ -5854,8 +5910,8 @@ containing `ι '' closedBall 0 1`:
   only `g ∘ Ψ` is strictly plurisubharmonic, and `θ` there is
   `modelLevel k m ∘ Φ.symm = (1 + Ψst) ∘ Φ.symm`. Let
   `G y = (g (y - 1) - g (-1)) / deriv g (-1)`, so that `G 0 = 0`,
-  `deriv G 0 = 1` and `G ∘ (1 + Ψ)` is an affine image of `g ∘ Ψ`, with the
-  same margin. Joining `G ∘ θ` to `θ` by a cutoff fails: the Levi-form
+  `deriv G 0 = 1` and `G ∘ (1 + Ψ)` is an affine image of `g ∘ Ψ`.
+  Joining `G ∘ θ` to `θ` by a cutoff fails: the Levi-form
   error is of the order of the largest `G''`, where `θ < 0`. That `G''` is
   large: `g` comes from the lemma of `Hypersurface.lean`, with
   `C * deriv g ≤ iteratedDeriv 2 g` on the values of `Ψ` where `Ψ ≠ Ψst`.
@@ -5873,7 +5929,7 @@ containing `ι '' closedBall 0 1`:
   without meeting `{f ≤ 0}`. A single convex `h` then makes `h ∘ f`
   strictly plurisubharmonic on `{f ≤ 0}`. On the handle the levels of
   `f` are `J`-convex by `isManifoldLeviPosLevelAt_comp_modelChart_symm`
-  (14d15), and `h` is chosen last, by compactness, as in *The route past
+  (14d15a), and `h` is chosen last, by compactness, as in *The route past
   the points of slope one (#12632)*; it is not the `G` above.
   Elsewhere it holds because `θ` is strictly plurisubharmonic and `h` is
   convex and increasing (Tau Ceti's
@@ -6000,7 +6056,7 @@ containing `ι '' closedBall 0 1`:
 
   *Decision.* `exists_surround` asks neither `ψ ≤ φ`, nor `ψ ≤ h ∘ φ`,
   nor `W ⊆ {ψ ≤ 0}`. The construction gives neither of the first two: on the
-  handle `ψ` is `G ∘ (1 + Ψ) ∘ Φ.symm`, and where `θ ≠ φ` near the sphere
+  handle `ψ` is `h ∘ (1 + Ψ) ∘ Φ.symm`, and where `θ ≠ φ` near the sphere
   it differs from `h ∘ φ` at second order with either sign.
   Cieliebak–Eliashberg's Theorem 8.5 (a) does not give such a bound
   either: it fixes the function only near `∂₋W` and away from the disc.
@@ -6025,7 +6081,7 @@ containing `ι '' closedBall 0 1`:
   14d9–14d13; Steps 2–4 of that proof (Corollary 8.1 and
   Proposition 3.26) are issues 14d16–14d19; and its Step 5, the model of
   Theorem 4.2 and Corollary 4.4 carried over by (8.1), is issues
-  14d1–14d8, 14d14, 14d15 and 14d20. What is left to 14d is a short
+  14d1–14d8, 14d14, 14d15, 14d15a and 14d20. What is left to 14d is a short
   assembly. Its hypotheses are those of *The statements*: `φ` smooth,
   `∀ x, φ x ≤ 0 → IsManifoldStrictlyPlurisubharmonicAt E φ x`,
   `IsRegularValue 𝓘(ℝ, E) 𝓘(ℝ) φ 0`, `[FiniteDimensional ℂ E]`, and `ι`,
@@ -8457,7 +8513,7 @@ In this order; each is blocked by the ones listed. All are parts of
 | 14d6 | Foliations by shapes and their level functions | `JConvex/Surround/ShapeFoliation/`, `JConvex/Hypersurface.lean` | 14d2 | 400 |
 | 14d7 | The model handle: Theorem 4.2 (i)–(iii), Corollaries 4.3 and 4.4 | `JConvex/Surround/ModelHandle/` | 14d5, 14d6 | 400 |
 | 14d8a | Margins of a composite `g ∘ Ψ` from bounds on `Ψ` and `g` | `Analysis/Complex/LeviForm/ScalarComp.lean` | 13 | 150 |
-| 14d8 | The margin of the model handle (§4.7) | `JConvex/Surround/ModelMargin.lean` | 14d7, 14d8a | 400 |
+| 14d8 | The margin of the model handle (§4.7) | `JConvex/Surround/ModelMargin.lean` | 14d7 | 400 |
 | 14d9 | Complex frames along a totally real disc | `JConvex/Surround/ComplexFrame.lean` | 14c | 300 |
 | 14d10 | The first-order chart along a disc | `JConvex/Surround/Chart.lean` | 14d9 | 250 |
 | 14d11 | Almost holomorphic Taylor extensions | `JConvex/Surround/AlmostHolomorphic.lean` | 13 | 350 |
@@ -8465,11 +8521,12 @@ In this order; each is blocked by the ones listed. All are parts of
 | 14d13 | The chart of order $N$ along a disc (Proposition 5.55) | `JConvex/Surround/Chart.lean` | 14d10, 14d12 | 400 |
 | 14d14 | The Levi form through a chart that is not holomorphic | `Analysis/Complex/LeviForm/CompSymm.lean` | 13 | 300 |
 | 14d15 | Margins carried to the manifold by the chart | `JConvex/Surround/ChartLeviForm.lean` | 14d13, 14d14 | 300 |
+| 14d15a | $J$-convex levels carried to the manifold by the chart | `JConvex/Surround/ChartLeviForm.lean` | 14d15 | 250 |
 | 14d16 | Logarithmic cutoffs and the Levi form of an interpolation | `Geometry/Manifold/Riemannian/Surface/LogCutoff/SecondDeriv.lean`, `Analysis/Complex/LeviForm/Interpolation.lean` | 13 | 250 |
 | 14d17 | Interpolation along a totally real submanifold (Proposition 3.26) | `JConvex/Interpolation.lean` | 14a, 14d16 | 400 |
 | 14d18 | Radial reparametrization and frames adapted to the attaching sphere | `JConvex/Surround/NormalForm.lean` | 14b, 14d9 | 300 |
 | 14d19 | The normal form of $\varphi$ near the attaching sphere | `JConvex/Surround/NormalForm.lean` | 14d13, 14d15, 14d17, 14d18 | 300 |
-| 14d20 | The model handle joined to the normal form near the attaching sphere | `JConvex/Surround/Implant.lean` | 14d8, 14d19 | 400 |
+| 14d20 | The model handle joined to the normal form near the attaching sphere | `JConvex/Surround/Implant.lean` | 14d8, 14d15a, 14d19 | 400 |
 | 14d | The $J$-convex surrounding of an attached disc | `JConvex/Surround/Basic.lean` | 14d20 | 150 |
 | 14e | The surrounding with one new critical point | `JConvex/Surround/Basic.lean` | 14d | 400 |
 | 15 | Weinstein cobordisms and elementary cobordisms | `Handle/Cobordism.lean` | 7 | 450 |

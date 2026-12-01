@@ -122,25 +122,17 @@ theorem le_re_leviForm_comp_symm (K : ℝ) :
   set d := ‖fderiv ℝ (conjWirtingerDeriv e) p‖
   set w := D (I • A v)
   set n := ‖v‖
-  -- The defect `w - I • v` of `De⁻¹ ∘ I ∘ De` from `I` on `v`.
-  have hδ : w - I • v = D ((2 : ℂ) • I • B v) := by
-    have h : (2 : ℂ) • I • B v = I • A v - A (I • v) := by
-      simp only [B, A, conjWirtingerDeriv_apply, smul_add, smul_smul]
-      match_scalars
-      · ring
-      · linear_combination I_mul_I
-    rw [h, map_sub, e.fderiv_symm_apply_fderiv_apply_of_mem_source hp hd hds]
   have hIn : ‖I • v‖ = n := by simp [n, norm_smul]
   have hw : ‖w‖ ≤ K * K * n := by
     calc ‖w‖ ≤ K * ‖I • A v‖ := D.le_of_opNorm_le hK₂ _
       _ = K * ‖A v‖ := by simp [norm_smul]
       _ ≤ K * (K * n) := mul_le_mul_of_nonneg_left (A.le_of_opNorm_le hK₁ v) hK
       _ = K * K * n := by ring
+  -- The defect `w - I • v` of `De⁻¹ ∘ I ∘ De` from `I` on `v`.
   have hδn : ‖w - I • v‖ ≤ K * (2 * (‖B‖ * n)) := by
-    rw [hδ]
-    calc ‖D ((2 : ℂ) • I • B v)‖ ≤ K * ‖(2 : ℂ) • I • B v‖ := D.le_of_opNorm_le hK₂ _
-      _ = K * (2 * ‖B v‖) := by simp [norm_smul]
-      _ ≤ K * (2 * (‖B‖ * n)) := by gcongr; exact B.le_opNorm v
+    refine (e.norm_fderiv_symm_I_smul_fderiv_apply_sub_I_smul_le hp hd hds v).trans ?_
+    have := mul_le_mul_of_nonneg_right hK₂ (by positivity : 0 ≤ 2 * (‖B‖ * n))
+    linarith
   have hH : 0 ≤ ‖U₂‖ := U₂.opNorm_nonneg
   have hn : 0 ≤ n := norm_nonneg _
   have hKn : 0 ≤ K * K * n + n := add_nonneg (mul_nonneg (mul_nonneg hK hK) hn) hn
