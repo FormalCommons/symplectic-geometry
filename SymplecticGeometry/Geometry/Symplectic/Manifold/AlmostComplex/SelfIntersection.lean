@@ -9,22 +9,17 @@ public import Mathlib.Geometry.Manifold.Instances.Real
 public import SymplecticGeometry.Geometry.Manifold.Complex.HomologicalOrientation
 public import SymplecticGeometry.Geometry.Manifold.ModelTransport.Remodel
 public import SymplecticGeometry.Geometry.Manifold.Orientation.Diffeomorph
-public import SymplecticGeometry.Geometry.Manifold.Orientation.NormalOrientation
 public import SymplecticGeometry.Geometry.Manifold.SmoothEmbedding.Diffeomorph
 public import SymplecticGeometry.Geometry.Manifold.SmoothEmbedding.NormalSpace.CompDiffeomorphOfBoundaryless
-public import SymplecticGeometry.Geometry.Manifold.SmoothEmbedding.NormalSpace.ComplexStructure
-public import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.Submanifold
+public import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.NormalOrientation
 public import SymplecticGeometry.Topology.VectorBundle.Complex.FirstChernClass
 public import TauCeti.AlgebraicTopology.Singular.LocalHomology.Orientation.Smooth
-public import TauCeti.LinearAlgebra.Orientation.ShortExact
 public import TauCeti.Geometry.Symplectic.Manifold.JHolomorphic
 public import TauCeti.Geometry.Manifold.Immersion.NormalSpace.Basic
-public import TauCeti.Topology.VectorBundle.Complex.Orientation
 import SymplecticGeometry.AlgebraicTopology.Cohomology.FundamentalClass
 import SymplecticGeometry.AlgebraicTopology.Cohomology.MapComp
 import SymplecticGeometry.Geometry.Manifold.Orientation.FundamentalClass
 import SymplecticGeometry.Geometry.Manifold.SmoothEmbedding.NormalSpace.ThomPairMap
-import SymplecticGeometry.LinearAlgebra.ComplexStructure.Orientation
 import SymplecticGeometry.Topology.VectorBundle.Complex.Structure
 
 /-!
@@ -42,8 +37,8 @@ When `o` is the orientation of `M` given by `J`, this is the **self-intersection
 Then the orientations of `M` and of `ν` together give that of `X`: the short exact sequence
 `0 → T_c M → T_{f c} X → ν_c → 0` induces, from `o` and the complex orientation of `ν_c`, the
 complex orientation of `T_{f c} X` (`TauCeti.SmoothEmbedding.shortExact_orientationAt_normalSpace`,
-which holds for an embedding of any dimension).
-Its linear algebra is `TauCeti.AlmostComplexStructure.shortExact_orientation`. For the opposite
+in `SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.NormalOrientation`, which
+holds for an embedding of any dimension). For the opposite
 orientation of `M` the number is `-(M · M)`, since `M · M` itself does not depend on the
 orientation of `M`.
 
@@ -78,14 +73,6 @@ orientation of `M`.
 * `TauCeti.SmoothEmbedding.selfIntersectionNumber_remodel_complexCurveOrientation`: for a complex
   curve with its complex orientation, this is
   `SymplecticGeometry.complexManifoldEvalFundamentalClass` of that Euler class.
-* `TauCeti.SmoothEmbedding.shortExact_orientationAt_normalSpace`: for an embedding of any
-  dimension whose tangent spaces `J` preserves, oriented by the structure that `J` induces on it,
-  the orientations of the source and of the normal spaces induce that of `J`.
-* `TauCeti.SmoothEmbedding.normalOrientation_eq_orientation_normalComplexStructure`: for such an
-  embedding, with the source and the target oriented by `J`, the orientation of the normal bundle
-  that they induce (`TauCeti.SmoothEmbedding.normalOrientation`) is the complex orientation of the
-  structure that `J` induces on it. It combines the previous result with Tau Ceti's
-  `Orientation.shortExact_eq_ofExact` and `TauCeti.SmoothEmbedding.normalOrientation_eq_iff`.
 
 ## References
 
@@ -383,86 +370,6 @@ theorem selfIntersectionNumber_remodel_complexCurveOrientation
 end Complex
 
 end Remodel
-
-section Orientation
-
-variable {E' H' N : Type*} [NormedAddCommGroup E'] [NormedSpace ℝ E'] [FiniteDimensional ℝ E']
-  [TopologicalSpace H'] {I' : ModelWithCorners ℝ E' H'} [TopologicalSpace N] [ChartedSpace H' N]
-  [IsManifold I' ∞ N]
-
-/-- **The orientations of `N` and of the normal spaces induce that of `J`.**
-Let `f` embed a manifold `N` of real dimension `k` so that `J` preserves its tangent spaces, and
-let `o` orient `N` at `c` by the almost complex structure `J.restrict f hJ` that `J` induces on
-`N`. Then the orientation that the short exact sequence `0 → T_c N → T_{f c} X → ν_c → 0`, of the
-differential and the normal class map, induces from `o` at `c` and the orientation of the structure
-that `J` induces on `ν_c`, with `T_c N` first, is the orientation of `J` at `f c`.
-
-For a surface, `k = 2`, a hypothesis that the frames `(u, J' u)` of `T_c N` are positive for `o`,
-where `J' = J.restrict f hJ`, gives `ho` through
-`TauCeti.AlmostComplexStructure.orientation_eq_of_apply_one_eq`. -/
-theorem shortExact_orientationAt_normalSpace {k : ℕ} (hk : finrank ℝ E' = k)
-    (f : SmoothEmbedding I' I ∞ N X) (J : SmoothAlmostComplexStructure I X)
-    (hJ : ∀ x, Set.MapsTo (J (f x)) (f.isImmersion.tangentRange x hn)
-        (f.isImmersion.tangentRange x hn))
-    {o : Manifold.Orientation I' N (Fin k)} {c : N}
-    (ho : o.orientationAt c = Orientation.reindex ℝ _
-      (finCongr (n := finrank ℝ (TangentSpace I' c)) hk)
-      (((J.restrict f hJ).almostComplexStructureAt c).orientation rfl)) :
-    Orientation.shortExact (f.isSmoothEmbedding_toFun.isImmersion.mfderiv_injective hn c)
-        (f.isImmersion.exact_mfderiv_normalClass c hn) (f.isImmersion.normalClass_surjective c hn)
-            (o.orientationAt c)
-        ((f.normalAlmostComplexStructureAt J hJ c).orientation rfl) hk rfl =
-      Orientation.reindex ℝ _ (finCongr (by
-        have h : finrank ℝ (TangentSpace I' c) = k := hk
-        have := f.isImmersion.finrank_normalSpace_add_finrank c hn
-        omega))
-        ((J.almostComplexStructureAt (f c)).orientation rfl) := by
-  rw [ho]
-  refine (Orientation.shortExact_reindex_finCongr_left _ _ _ _ _ _ _ _).trans ?_
-  rw [AlmostComplexStructure.shortExact_orientation _ _ _
-      (SmoothAlmostComplexStructure.isComplexLinearMap_mfderiv hJ c)
-      (f.isComplexLinearMap_normalClass J hJ c)]
-  -- Both sides reindex the orientation of `J` at `f c` along casts between the same index types.
-  exact (Orientation.reindex_trans _ _ _).symm.trans
-    (congrArg (Orientation.reindex ℝ _ · _) (Equiv.ext fun _ ↦ rfl))
-
-/-- **The normal orientation induced by `J` is the complex orientation.** Let `f` embed a
-manifold `N` of real dimension `k` so that `J` preserves its tangent spaces, with normal bundle of
-model fibre `P`. If `oX` orients `X` by `J` along `f`, and `oN` orients `N` by the structure
-`J.restrict f hJ` that `J` induces on it, then the orientation of the normal bundle induced by
-`oX` and `oN` (`normalOrientation`) is the complex orientation of the structure that `J` induces
-on the normal bundle (`normalComplexStructure`). -/
-theorem normalOrientation_eq_orientation_normalComplexStructure {P : Type*}
-    [NormedAddCommGroup P] [NormedSpace ℝ P] [FiniteDimensional ℝ P] {k : ℕ}
-    (hk : finrank ℝ E' = k) (hdim : finrank ℝ P = finrank ℝ E - finrank ℝ E')
-    (f : SmoothEmbedding I' I ∞ N X) (J : SmoothAlmostComplexStructure I X)
-    (hJ : ∀ x, Set.MapsTo (J (f x)) (f.isImmersion.tangentRange x hn)
-        (f.isImmersion.tangentRange x hn))
-    {oX : Manifold.Orientation I X (Fin (k + finrank ℝ P))}
-    {oN : Manifold.Orientation I' N (Fin k)}
-    (hoX : ∀ c, oX.orientationAt (f c) = (J.almostComplexStructureAt (f c)).orientation
-      (by simpa using oX.finrank_tangentSpace_eq (f c)))
-    (hoN : ∀ c, oN.orientationAt c = Orientation.reindex ℝ _
-      (finCongr (n := finrank ℝ (TangentSpace I' c)) hk)
-      (((J.restrict f hJ).almostComplexStructureAt c).orientation rfl)) :
-    letI := f.normalSpaceFiberBundle hn hdim
-    letI := f.normalSpaceVectorBundle hn hdim
-    normalOrientation f hn hdim oX oN =
-      (f.normalComplexStructure hn J hdim hJ).orientation rfl := by
-  let := f.normalSpaceFiberBundle hn hdim
-  let := f.normalSpaceVectorBundle hn hdim
-  ext c
-  have hm : finrank ℝ (TangentSpace I' c) = k := hk
-  have hr := f.finrank_normalSpace_eq hn hdim c
-  rw [normalOrientation_eq_iff f hn hdim oX oN c _ hm hr, ← Orientation.shortExact_eq_ofExact,
-    Bundle.ContinuousComplexStructure.orientation_apply,
-    almostComplexStructureAt_normalComplexStructure,
-    AlmostComplexStructure.orientation_eq_reindex, Orientation.shortExact_reindex_finCongr_right,
-    shortExact_orientationAt_normalSpace hk f J hJ (hoN c), hoX,
-    AlmostComplexStructure.orientation_eq_reindex _ (k := k + finrank ℝ P),
-    Orientation.reindex_finCongr_reindex_finCongr]
-
-end Orientation
 
 end TauCeti.SmoothEmbedding
 
