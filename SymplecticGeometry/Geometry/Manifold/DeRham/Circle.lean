@@ -431,10 +431,7 @@ theorem leftMaurerCartanForm_circle_apply (z : Circle) (v : TangentSpace (𝓡 1
   rw [mpullback_apply_one, ← GroupLieAlgebra.mulInvariantVectorField_apply, mul_one] at hL
   rw [leftMaurerCartanForm_apply_mulInvariantVectorField, hL,
     ContinuousAlternatingMap.vecCons_smul, circleAngularForm_one_circleLieGenerator, smul_eq_mul,
-    mul_one]
-  -- The goal reads the Lie algebra as the fibre of the trivial tangent bundle, so `rw` cannot
-  -- match `toSpanSingleton_circleLieGenerator_apply` there; `exact` sees through that synonym.
-  exact (toSpanSingleton_circleLieGenerator_apply _).symm
+    mul_one, toSpanSingleton_circleLieGenerator_apply]
 
 /-- The left Maurer–Cartan form of `Circle` is the angular form `dθ` with coefficients mapped
 into the Lie algebra by `r ↦ r ξ₀`, with `ξ₀ = circleLieGenerator`. -/
