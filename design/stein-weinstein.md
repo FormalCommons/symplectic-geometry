@@ -7201,14 +7201,17 @@ theorem exists_discBundleOpens_diffeomorph_compl_zeroSet … :
 
 Here `λ' = zeroSetPrimitive α k hα hs - dh`, as in Proposition 5, and
 `hσ'` is the nondegeneracy of `σ` on `nonzeroOpens hs`. The conclusion
-repeats that of Proposition 5 for the same `h`, so that issues 26 and 29,
-which need the Liouville field of Proposition 5 and the skeleton of
-Corollary 8 to be the same field, take `h` from this theorem; the building
-issue may instead give Proposition 5's conclusion a name of its own if
-the statement gets long. `Θ` pulls `λ'` back to the model primitive on
-the punctured disc bundle, so it carries $X_0$ to $X'$ there, and the
-range of `ι` lies in `V`. In dimension zero the statement is vacuous, as
-Proposition 5 is; `k = 0` is excluded for the same reason.
+repeats that of Proposition 5 for the same `h`, so that the Liouville
+field of the filling and the field whose skeleton bounds `V` agree; the
+building issue may instead give Proposition 5's conclusion a name of its
+own if the statement gets long. Issue 26 takes its field from
+Proposition 5 and not from this theorem; issue 29 reconciles the field
+of Corollary 8 with that of issue 26, and if issue 26 changes the `h` of
+Proposition 5, Corollary 8 may have to be stated for that `h` too.
+`Θ` pulls `λ'` back to the model primitive on the punctured disc
+bundle, so it carries $X_0$ to $X'$ there, and the range of `ι` lies in
+`V`. In dimension zero the statement is vacuous, as Proposition 5
+is; `k = 0` is excluded for the same reason.
 
 **The construction of `Θ`.** As in the proof of
 `exists_isStrongFilling_interior_diffeomorph_nonzeroOpens`, fix the
@@ -7238,18 +7241,27 @@ the only local input, as the review of #3345 asks.
 **Steps.**
 
 - 23a, `Geometry/Symplectic/Liouville/Skeleton.lean`: for a strong
-  filling `h` with `U = univ` and compact `W`, the map
-  `h.completionFlowEnd : ℝ × ∂W → h.Completion`,
-  `(u, x) ↦ flowOf h.completionField u (h.completionEnd (0, x))`, by
-  Tau Ceti's `flowOf` and `isCompleteVectorField_completionField`:
-  `completionFlowEnd_eq_completionEnd` for `u > -h.collarWidth`,
-  `injective_completionFlowEnd`, `isLocalDiffeomorph_completionFlowEnd`
-  (from the collar and the flow diffeomorphisms), the range as the
+  filling `h` with `U = univ` and compact `W`, the flow-out of the
+  boundary of the completion, read through Tau Ceti's API for
+  `IsLiouvilleCompletion`, which `h.isLiouvilleCompletion_completion`
+  provides, with `interior_completionField_completionForm` as `hZ` and
+  `isCompleteVectorField_completionField` as `hc`. With
+  `ι x = h.completionEnd (0, x)`, the map
+  `fun p ↦ flowOf h.completionField p.1 (ι p.2)` is Tau Ceti's, which
+  is injective (`IsLiouvilleDomain.injective_flowOf_comp`), a local
+  diffeomorphism and an open embedding
+  (`isLocalDiffeomorph_flowOf_comp`, `isOpenEmbedding_flowOf_comp`),
+  a diffeomorphism of `Ioi 0 ×ˢ univ` onto the end
+  (`IsLiouvilleCompletion.cylindricalEndPartialDiffeomorph`), and
+  pulls the primitive `-h.completionPrimitive` back to `e^u` times its
+  restriction to the boundary
+  (`mpullback_globalFlow_comp_eq_symplectization`). 23a adds no map of
+  its own, only: that `ι` is smooth, immersive and injective, with range
+  the frontier of `range h.toCompletion`; that
+  `flowOf h.completionField u (ι x) = h.completionEnd (u, x)` for
+  `u > -h.collarWidth`; and that the range of the flow-out is the
   complement of the points whose forward orbit stays in
-  `range h.toCompletion`, and the pull-back of `completionPrimitive`,
-  `e^u` times the boundary form, by
-  `mpullback_apply_eq_symplectization_of_isMIntegralCurveOn`
-  (`Liouville/Scaling.lean`). It mentions no zero set. 350 lines.
+  `range h.toCompletion`. It mentions no zero set. 200 lines.
 - 23b, `Geometry/Symplectic/Weinstein/Complement/DiscBundle/Radial.lean`:
   the inverse `radialTime k ε` of `radialRadius k ε`, its smoothness and
   the two compositions, and the map `(φ, u) ↦ discBundlePolar (φ,
@@ -8000,7 +8012,7 @@ In this order; each is blocked by the ones listed. All are parts of
 | 22g | Truncations of the completion of a strong filling | `Liouville/Truncation.lean` | — | 350 |
 | 22h | Giroux's Proposition 5 | `Complement/Liouville/ZeroSet.lean` | 22f, 22g | 450 |
 | 22 | Giroux's Lemma 7 and Proposition 5 | `Complement/Liouville/` | 22h | — |
-| 23a | The symplectization of a completion and its skeleton | `Liouville/Skeleton.lean` | — | 350 |
+| 23a | The symplectization of a completion and its skeleton | `Liouville/Skeleton.lean` | — | 200 |
 | 23b | The radial time of the model disc bundle | `Complement/DiscBundle/Radial.lean` | — | 300 |
 | 23c | The disc bundle of area $1/k$ in the complement of the skeleton | `Complement/DiscBundle/Embedding.lean` | 23a, 23b | 450 |
 | 23d | The disc bundle embedding is symplectic | `Complement/DiscBundle/Symplectic.lean` | 23c | 400 |
