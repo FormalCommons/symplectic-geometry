@@ -2263,7 +2263,7 @@ containing `ι '' closedBall 0 1`:
          blocked by the first.
 
 - `Surround/ModelMargin.lean` (issue 14d8): the margin of §4.7 that the
-  move onto a manifold (issue 14d15) needs. With the normalized modulus
+  move onto a manifold (issue 14d15a) needs. With the normalized modulus
   of the book's (3.10), the statement is
   `exists_modelSurround_margin`: there are `c > 0`, `N : ℕ` and
   `γ₁ ∈ Ioc 0 1`, depending on `a`, `k`, `m` only, such that for every
@@ -2289,7 +2289,7 @@ containing `ι '' closedBall 0 1`:
   known.
 
   *Why a fixed power of `γ`.* No property simpler than this margin serves
-  issues 14d15 and 14d20; the one weakening allowed is that the margin
+  issues 14d15a and 14d20; the one weakening allowed is that the margin
   need only hold for small `γ`, which the `γ₁` above records.
   - In 14d20 the chart `Φ` is chosen (its step 2) before `γ`, and must
     not depend on it: `Φ ∘ modelDisc k m = ι`, with differential along
@@ -2309,7 +2309,7 @@ containing `ι '' closedBall 0 1`:
     infinite order along the core does not help: the constant `C` of
     each order depends on the order, so no choice of `N'` absorbs a
     margin that decays faster than every power.
-  - The margin need not hold for `γ` near `1`: 14d15 gives its
+  - The margin need not hold for `γ` near `1`: 14d15a gives its
     conclusion only for `γ < γ₀`, and 14d20 takes `γ` below both `γ₀`
     and `γ₁`. Asking it on all of `Ioo 0 1` would make the building
     issue prove a bound on handles that no step uses.
@@ -2919,9 +2919,10 @@ containing `ι '' closedBall 0 1`:
     the margin needs on these leaves (#12586)*). For the
     assembly (#12117): a family smooth in `(u, R)` with label
     derivative of one strict sign, as `exists_contDiff_shapeLevel`
-    asks, so that `Ψ` and then `g ∘ Ψ` are smooth on all of `V`. A
+    asks, so that `Ψ` is smooth on all of `V`. A
     positive `ε` at every point where the tangency lemma is used, so
-    that `0 < μ` on `H γ`. And leaves that are the standard levels on
+    that `IsLeviPosLevelAt Ψ` holds on `H γ` (item 2 of *The route past
+    the points of slope one (#12632)*). And leaves that are the standard levels on
     `{p | γ ^ 2 ≤ t p ∨ (1 + γ) ^ 2 ≤ s p}`, as step 1 of the route of
     `exists_modelSurround` uses them.
 
@@ -5412,7 +5413,7 @@ containing `ι '' closedBall 0 1`:
      `IsMarginLeafFamily` changes to that form. Where `Ψ` is strictly
      plurisubharmonic by itself, as above `√t₁` (item 2 of #12586), its
      margin there restricts to the tangencies.
-  4. *The move to `M` (14d15).*
+  4. *The move to `M` (14d15a).*
      `isManifoldLeviPosLevelAt_comp_modelChart_symm`, beside
      `isManifoldStrictlyPlurisubharmonicAt_comp_modelChart_symm` in
      `Surround/ChartLeviForm.lean`, as stated there: the error of the
@@ -5447,7 +5448,7 @@ containing `ι '' closedBall 0 1`:
   8. *Building issues*, beside those of the chain:
      - `isManifoldLeviPosLevelAt_comp_modelChart_symm`
        (`Surround/ChartLeviForm.lean`, row 14d15a), about 250 lines,
-       blocked by nothing open.
+       blocked by #12675, #12676 and #12677.
      - The building issue of `exists_modelSurround_margin` (14d8) proves
        the statement of item 1, by items 2 and 3, from the families of
        the chain, their joins and the gluing.
@@ -5464,7 +5465,7 @@ containing `ι '' closedBall 0 1`:
 - **The model handle on the manifold (issues 14d9–14d15).** Issue 14d
   places the model of `Surround/ModelHandle/` along the disc through
   one map `Φ` from a neighbourhood of the core of `V` into `M`, and reads
-  `g ∘ Ψ ∘ Φ⁻¹` there. Here `V`, `s`, `t` and `modelDisc k m` are those of
+  `h ∘ (1 + Ψ) ∘ Φ.symm` there. Here `V`, `s`, `t` and `modelDisc k m` are those of
   `Surround/Shape/Basic.lean`, `ι : EuclideanSpace ℝ (Fin k) → M` is a disc as
   above (issue 14d composes with a linear isometry onto `F`, which
   `IsJOrthogonallyAttached.comp_linearIsometry` allows), and
@@ -5631,7 +5632,7 @@ containing `ι '' closedBall 0 1`:
     set) makes it a diffeomorphism near the core, and `Φ = Φ₀ ∘ G`.
     `√(t p)` bounds `‖im p‖`, the distance to the real points.
 
-- `Surround/ChartLeviForm.lean` (issue 14d15) and
+- `Surround/ChartLeviForm.lean` (issues 14d15, 14d15a) and
   `Analysis/Complex/LeviForm/CompSymm.lean` (issue 14d14): the
   comparison.
   - `TauCeti.le_re_leviForm_comp_symm` (14d14): for complex normed
@@ -5694,8 +5695,8 @@ containing `ι '' closedBall 0 1`:
     the margin on `v₀`, which is at least `c * γ ^ N₀ / 4` times that
     maximum and `‖v‖ ^ 2` once `‖v - v₀‖ ≤ ‖v‖ / 2`. The maximum is
     positive, since `IsLeviPosLevelAt u p` and the nonzero `v₀` make
-    `D²u p ≠ 0`. About 250 lines, blocked by nothing open. Issue
-    14d20 applies it to `1 + Ψ`.
+    `D²u p ≠ 0`. About 250 lines, blocked by #12675, #12676 and
+    #12677. Issue 14d20 applies it to `1 + Ψ`.
 
 - **Interpolation and the normal form near the sphere (issues
   14d16–14d19).** Before the model of `Surround/ModelHandle/` is
@@ -6034,7 +6035,7 @@ containing `ι '' closedBall 0 1`:
   14d9–14d13; Steps 2–4 of that proof (Corollary 8.1 and
   Proposition 3.26) are issues 14d16–14d19; and its Step 5, the model of
   Theorem 4.2 and Corollary 4.4 carried over by (8.1), is issues
-  14d1–14d8, 14d14, 14d15 and 14d20. What is left to 14d is a short
+  14d1–14d8, 14d14, 14d15, 14d15a and 14d20. What is left to 14d is a short
   assembly. Its hypotheses are those of *The statements*: `φ` smooth,
   `∀ x, φ x ≤ 0 → IsManifoldStrictlyPlurisubharmonicAt E φ x`,
   `IsRegularValue 𝓘(ℝ, E) 𝓘(ℝ) φ 0`, `[FiniteDimensional ℂ E]`, and `ι`,
