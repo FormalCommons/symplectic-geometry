@@ -21,8 +21,8 @@ whose coordinates all have norm at most `B` has norm at most `card ι * B`; for 
 Ceti's `PiLp.dist_le_sqrt_card_mul_dist_ofLp` improves this to `√(card ι) * B`. Over proper
 coordinate spaces the vectors with all coordinates of norm at most `B` form a compact set, and for
 `p ≥ 1` each coordinate map is `1`-Lipschitz. When the coordinates lie in normed star groups,
-applying `star` to every coordinate preserves the norm, for every `p`; the proof compares the two
-norms both ways with Tau Ceti's `PiLp.norm_mono`, as Tau Ceti's `PiLp.norm_norm` does.
+applying `star` to every coordinate preserves the norm, for every `p`, by Tau Ceti's
+`PiLp.norm_eq_of_forall_norm_eq`.
 
 ## Main results
 
@@ -133,7 +133,7 @@ normed star group: `‖toLp p (star f)‖ = ‖toLp p f‖`. -/
 theorem norm_toLp_star {β : ι → Type*} [∀ i, SeminormedAddCommGroup (β i)]
     [∀ i, StarAddMonoid (β i)] [∀ i, NormedStarGroup (β i)] (f : ∀ i, β i) :
     ‖WithLp.toLp p (star f)‖ = ‖WithLp.toLp p f‖ :=
-  le_antisymm (norm_mono fun i ↦ by simp) (norm_mono fun i ↦ by simp)
+  norm_eq_of_forall_norm_eq fun i ↦ by simp
 
 /-- The vector whose coordinates are the conjugates `starRingEnd R (f i)` of those of `f` has the
 `Lᵖ` norm of `f`. This is `PiLp.norm_toLp_star` with the conjugation written coordinatewise. -/

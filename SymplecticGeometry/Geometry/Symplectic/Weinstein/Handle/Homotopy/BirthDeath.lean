@@ -18,6 +18,7 @@ import SymplecticGeometry.Geometry.Symplectic.Hamiltonian.Manifold
 import SymplecticGeometry.Geometry.Manifold.Flow.Complete
 import SymplecticGeometry.Topology.Compactness.Paracompact
 import Mathlib.Analysis.Calculus.BumpFunction.FiniteDimension
+import TauCeti.Analysis.Calculus.BumpFunction.Basic
 
 /-!
 # Removing the birth–death points of a Weinstein structure
@@ -157,14 +158,14 @@ theorem BirthDeathChart.exists_isGradientLike_add_smul_hamiltonianVectorField_ad
       (mem_interior_iff_mem_nhds.2 (hmem hρ le_rfl))
   -- The function `h`, equal to `μ ∘ e` on the ball of radius `ρ / 4` and supported in the image
   -- of the closed ball of radius `ρ / 2`.
-  let β : ContDiffBump (0 : E) := ⟨ρ / 4, ρ / 2, by positivity, by linarith⟩
+  let β : ContDiffBump (0 : E) := TauCeti.ballBump 0 hρ
   obtain ⟨h, hhs, hhK, hhe⟩ := e.exists_contMDiff_tsupport_subset_apply_symm_eq_smul he
     (s := ball 0 ρ) isOpen_ball (ball_subset_closedBall.trans hρt)
     (isCompact_closedBall 0 (ρ / 2)) (closedBall_subset_ball (by linarith))
     (g := fun x ↦ μ (e x))
     (μ.contDiff.contDiffOn.congr fun z hz ↦ by
       simp [e.right_inv (hρt (ball_subset_closedBall hz))])
-    β.contDiff (by rw [β.tsupport_eq])
+    β.contDiff (by rw [β.tsupport_eq]; simp [β])
   have hKρ : e.symm '' closedBall 0 (ρ / 2) ⊆ K := image_mono (closedBall_subset_closedBall
     (by linarith))
   have hhK' : ∀ x ∉ K, h x = 0 := fun x hx ↦
@@ -230,7 +231,7 @@ theorem BirthDeathChart.exists_isGradientLike_add_smul_hamiltonianVectorField_ad
     filter_upwards [isOpen_ball.mem_nhds hw] with z hz
     have hzρ : z ∈ closedBall (0 : E) (ρ / 4) := ball_subset_closedBall (ball_subset_ball hr'ρ hz)
     have hzt : z ∈ e.target := hρt (closedBall_subset_closedBall (by linarith) hzρ)
-    have hβ1 : β z = 1 := β.one_of_mem_closedBall hzρ
+    have hβ1 : β z = 1 := β.one_of_mem_closedBall (by simpa [β] using hzρ)
     simp only [Function.comp_apply]
     rw [hhe z hzt, hβ1, e.right_inv hzt, one_smul, ← φ.eqOn_comp_symm_normalForm hzt]
     rfl

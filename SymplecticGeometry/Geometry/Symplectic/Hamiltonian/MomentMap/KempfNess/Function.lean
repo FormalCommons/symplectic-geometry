@@ -856,7 +856,7 @@ theorem bijective_zeroLevelOrbit_polystableOrbit [FiniteDimensional ℝ E']
       exact ⟨g, congrArg Subtype.val hgz⟩
     obtain ⟨u, hu⟩ := exists_smul_eq_of_moment_eq_zero h hμ hg (MulAction.mem_orbit_self _) hz
       (hzero.1 z'.property) (hzero.1 z.property)
-    exact Quotient.sound ((hμ.orbitRel_levelSubMulAction_iff).2 ⟨u, hu⟩)
+    exact (hμ.quotientMk_eq_quotientMk_iff_levelSubMulAction z z').2 ⟨u, hu⟩
   · intro a
     induction a using Quotient.inductionOn with | h z => ?_
     obtain ⟨g, hg0⟩ := isPolystable_iff_exists_smul.1 (mem_polystableLocus.1 z.property)

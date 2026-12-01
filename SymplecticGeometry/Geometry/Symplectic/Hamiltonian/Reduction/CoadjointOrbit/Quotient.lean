@@ -194,9 +194,9 @@ form, for the atlas `zeroLevelProdChartedSpace` of that level, with properness f
 def zeroLevelProdQuotientChartedSpace :
     ChartedSpace (ProperSMul.QuotientModelSpace E (Fin m → ℝ))
       (MulAction.orbitRel.Quotient G
-        (h.prod η.isEquivariantMomentMap_coadjointOrbitForm).zeroLevel) :=
+        (h.prod_coadjointOrbitForm η).zeroLevel) :=
   haveI := h.properSMul_zeroLevel_prod hemb
-  (h.prod η.isEquivariantMomentMap_coadjointOrbitForm).zeroLevelQuotientChartedSpace
+  (h.prod_coadjointOrbitForm η).zeroLevelQuotientChartedSpace
     (hσ.prod η.isSymplectic_coadjointOrbitForm.isNondegenerate)
     (h.stabilizer_zeroLevel_prod_eq_bot η hfree) (n := m) (by rwa [Module.finrank_prod])
 
@@ -205,7 +205,7 @@ form. -/
 theorem zeroLevelProdQuotientChartedSpace_def :
     h.zeroLevelProdQuotientChartedSpace hemb hσ hfree hm =
       haveI := h.properSMul_zeroLevel_prod hemb
-      (h.prod η.isEquivariantMomentMap_coadjointOrbitForm).zeroLevelQuotientChartedSpace
+      (h.prod_coadjointOrbitForm η).zeroLevelQuotientChartedSpace
         (hσ.prod η.isSymplectic_coadjointOrbitForm.isNondegenerate)
         (h.stabilizer_zeroLevel_prod_eq_bot η hfree) (n := m) (by rwa [Module.finrank_prod]) :=
   (rfl)
@@ -216,9 +216,9 @@ theorem isManifold_zeroLevelProdQuotient :
     letI := h.zeroLevelProdQuotientChartedSpace hemb hσ hfree hm
     IsManifold 𝓘(ℝ, ProperSMul.QuotientModelSpace E (Fin m → ℝ)) ∞
       (MulAction.orbitRel.Quotient G
-        (h.prod η.isEquivariantMomentMap_coadjointOrbitForm).zeroLevel) :=
+        (h.prod_coadjointOrbitForm η).zeroLevel) :=
   haveI := h.properSMul_zeroLevel_prod hemb
-  (h.prod η.isEquivariantMomentMap_coadjointOrbitForm).isManifold_zeroLevelQuotient
+  (h.prod_coadjointOrbitForm η).isManifold_zeroLevelQuotient
     (hσ.prod η.isSymplectic_coadjointOrbitForm.isNondegenerate)
     (h.stabilizer_zeroLevel_prod_eq_bot η hfree) (n := m) (by rwa [Module.finrank_prod])
 
@@ -230,9 +230,9 @@ theorem isSubmersion_quotientMk_zeroLevelProd :
     letI := h.zeroLevelProdQuotientChartedSpace hemb hσ hfree hm
     Manifold.IsSubmersion 𝓘(ℝ, Fin m → ℝ) 𝓘(ℝ, ProperSMul.QuotientModelSpace E (Fin m → ℝ)) ∞
       (Quotient.mk (MulAction.orbitRel G
-        (h.prod η.isEquivariantMomentMap_coadjointOrbitForm).zeroLevel)) :=
+        (h.prod_coadjointOrbitForm η).zeroLevel)) :=
   haveI := h.properSMul_zeroLevel_prod hemb
-  (h.prod η.isEquivariantMomentMap_coadjointOrbitForm).isSubmersion_quotientMk_zeroLevel
+  (h.prod_coadjointOrbitForm η).isSubmersion_quotientMk_zeroLevel
     (hσ.prod η.isSymplectic_coadjointOrbitForm.isNondegenerate)
     (h.stabilizer_zeroLevel_prod_eq_bot η hfree) (n := m) (by rwa [Module.finrank_prod])
 
@@ -246,7 +246,7 @@ def orbitLevelQuotientDiffeomorph :
     MulAction.orbitRel.Quotient G (h.orbitLevel η) ≃ₘ⟮𝓘(ℝ, ProperSMul.QuotientModelSpace E
         (Fin m → ℝ)), 𝓘(ℝ, ProperSMul.QuotientModelSpace E (Fin m → ℝ))⟯
       MulAction.orbitRel.Quotient G
-        (h.prod η.isEquivariantMomentMap_coadjointOrbitForm).zeroLevel :=
+        (h.prod_coadjointOrbitForm η).zeroLevel :=
   letI := h.orbitLevelChartedSpace hemb hσ hfree hm
   letI := h.zeroLevelProdChartedSpace hσ hfree hm
   haveI := (h.quotient_hypotheses hemb hσ hfree hm).1
@@ -255,14 +255,14 @@ def orbitLevelQuotientDiffeomorph :
   haveI := h.properSMul_zeroLevel_prod hemb
   haveI := h.isManifold_zeroLevelProd hσ hfree hm
   haveI : ContMDiffSMul I 𝓘(ℝ, Fin m → ℝ) ∞ G
-      (h.prod η.isEquivariantMomentMap_coadjointOrbitForm).zeroLevel :=
-    (h.prod η.isEquivariantMomentMap_coadjointOrbitForm).contMDiffSMul_zeroLevel
+      (h.prod_coadjointOrbitForm η).zeroLevel :=
+    (h.prod_coadjointOrbitForm η).contMDiffSMul_zeroLevel
     (hσ.prod η.isSymplectic_coadjointOrbitForm.isNondegenerate)
     (h.stabilizer_zeroLevel_prod_eq_bot η hfree) (n := m) (by rwa [Module.finrank_prod])
   haveI := SubMulAction.isCancelSMul_of_forall_stabilizer_eq_bot
-    (h.prod η.isEquivariantMomentMap_coadjointOrbitForm).zeroLevel fun x hx ↦
+    (h.prod_coadjointOrbitForm η).zeroLevel fun x hx ↦
       h.stabilizer_zeroLevel_prod_eq_bot η hfree x
-        ((h.prod η.isEquivariantMomentMap_coadjointOrbitForm).mem_zeroLevel.1 hx)
+        ((h.prod_coadjointOrbitForm η).mem_zeroLevel.1 hx)
   ProperSMul.orbitRelQuotientDiffeomorph I I le_rfl (MulEquiv.refl G)
     (h.orbitLevelGraphDiffeomorph hemb hσ hfree hm) fun g x ↦ by
       rw [coe_orbitLevelGraphDiffeomorph, orbitLevelGraph_smul, MulEquiv.refl_apply]
@@ -274,7 +274,7 @@ theorem orbitLevelQuotientDiffeomorph_mk (x : h.orbitLevel η) :
     h.orbitLevelQuotientDiffeomorph hemb hσ hfree hm
         (Quotient.mk (MulAction.orbitRel G (h.orbitLevel η)) x) =
       Quotient.mk (MulAction.orbitRel G
-        (h.prod η.isEquivariantMomentMap_coadjointOrbitForm).zeroLevel)
+        (h.prod_coadjointOrbitForm η).zeroLevel)
         (h.orbitLevelGraph hemb x) := by
   simp only [orbitLevelQuotientDiffeomorph, ProperSMul.orbitRelQuotientDiffeomorph_mk,
     coe_orbitLevelGraphDiffeomorph]
@@ -297,7 +297,7 @@ theorem mpullback_orbitLevelQuotientDiffeomorph :
         (MulAction.orbitRel.Quotient G (h.orbitLevel η)))
       (ωP : SmoothTwoForm 𝓘(ℝ, ProperSMul.QuotientModelSpace E (Fin m → ℝ))
         (MulAction.orbitRel.Quotient G
-          (h.prod η.isEquivariantMomentMap_coadjointOrbitForm).zeroLevel)),
+          (h.prod_coadjointOrbitForm η).zeroLevel)),
       SmoothForm.mpullback _
           (h.isSubmersion_quotientMk_orbitLevel hemb hσ hfree hm).contMDiff ωred =
           SmoothForm.mpullback Subtype.val
@@ -366,7 +366,7 @@ theorem existsUnique_isSymplectic_mpullback_quotientMk_orbitLevel_eq_mpullback_a
   have := h.properSMul_zeroLevel_prod hemb
   -- The reduced form of the product's zero level, pulled back along the diffeomorphism.
   obtain ⟨ωP, ⟨hωs, hω⟩, -⟩ :=
-    (h.prod η.isEquivariantMomentMap_coadjointOrbitForm)
+    (h.prod_coadjointOrbitForm η)
       |>.existsUnique_isSymplectic_mpullback_quotientMk_zeroLevel_eq_mpullback
       (hσ.prod η.isSymplectic_coadjointOrbitForm)
       (fun g ↦ mpullback_smul_prod (IG := I) g (hG g) (η.mpullback_smul_coadjointOrbitForm g
@@ -395,7 +395,7 @@ theorem finrank_quotientModelSpace_orbitLevel (x : h.orbitLevel η) :
         ((Lie.coadjointRepresentation ℝ I G).stabilizer η)) := by
   have := h.properSMul_zeroLevel_prod hemb
   rw [← Module.finrank_prod]
-  exact (h.prod η.isEquivariantMomentMap_coadjointOrbitForm).finrank_quotientModelSpace_zeroLevel
+  exact (h.prod_coadjointOrbitForm η).finrank_quotientModelSpace_zeroLevel
     (hσ.prod η.isSymplectic_coadjointOrbitForm.isNondegenerate)
     (h.stabilizer_zeroLevel_prod_eq_bot η hfree) (n := m) (by rwa [Module.finrank_prod])
     (h.orbitLevelGraph hemb x)
@@ -487,7 +487,7 @@ theorem symplecticReduction_coadjointOrbit {σ : SmoothTwoForm I' M}
         (MulAction.orbitRel.Quotient G (h.orbitLevel η)))
       (ωP : SmoothTwoForm 𝓘(ℝ, ProperSMul.QuotientModelSpace E (Fin m → ℝ))
         (MulAction.orbitRel.Quotient G
-          (h.prod η.isEquivariantMomentMap_coadjointOrbitForm).zeroLevel)),
+          (h.prod_coadjointOrbitForm η).zeroLevel)),
       SmoothForm.mpullback _
           (h.isSubmersion_quotientMk_orbitLevel hemb hσ.isNondegenerate hfree' hm).contMDiff ωred =
           SmoothForm.mpullback Subtype.val

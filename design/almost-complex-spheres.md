@@ -77,9 +77,10 @@ bundle, of rank $2k$.
    T_J\oplus\overline{T_J}$, complex-linearly, by
    $z\otimes v\mapsto(zv,\bar zv)$, where $\overline{T_J}$ is Tau Ceti's
    `TauCeti.ConjugateBundle` (`Topology/VectorBundle/Conjugate.lean`).
-4. Since $H^{j}(S^{4k};\mathbb Z)=0$ for $0<j<4k$ (Tau Ceti's
-   `TopCat.isZero_singularCohomology_topCatSphere_of_ne`, through the
-   homeomorphism of `Geometry/Manifold/Instances/TopCatSphere.lean`),
+4. Since $H^{j}(S^{4k};\mathbb Z)=0$ for $0<j<4k$
+   (`TopCat.isZero_integralCohomology_sphere_of_ne`, stated for the unit
+   sphere of a real normed space, in
+   `AlgebraicTopology/Cohomology/Sphere/Basic.lean`),
    the Whitney formula in degree $4k$ (`chernClass_prod`) leaves
    $c_{2k}(T_{\mathbb C})=c_{2k}(T_J)+c_{2k}(\overline{T_J})$. Both are top
    classes, so Euler classes (`chernClass_finrank_eq_complexEulerClass`),
