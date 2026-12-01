@@ -37,6 +37,10 @@ Both parts of a one-form with values in a product `V x × W x` are taken compone
 (`TauCeti.SmoothAlmostComplexStructure.oneZeroPart_prod`,
 `TauCeti.SmoothAlmostComplexStructure.zeroOnePart_prod`).
 
+For a metric on `T_x M` for which `j x` preserves norms, each part of a one-form has operator norm
+at most that of the one-form (`TauCeti.SmoothAlmostComplexStructure.norm_oneZeroPart_le`,
+`TauCeti.SmoothAlmostComplexStructure.norm_zeroOnePart_le`).
+
 Both parts are also written as Tau Ceti's `TauCeti.complexLinearPart` and
 `TauCeti.complexAntilinearPart` for the pointwise structures `j.almostComplexStructureAt x` and
 `TauCeti.AlmostComplexStructure.ofComplexModule (V x)`, turned into continuous maps by
@@ -415,6 +419,22 @@ theorem eq_zero_iff_oneZeroPart_eq_zero_of_norm_zeroOnePart_le {κ : ℝ}
   rw [h, ContinuousLinearMap.opNorm_zero, mul_zero] at hκ
   replace hκ := ContinuousLinearMap.opNorm_zero_iff _ |>.1 (le_antisymm hκ (norm_nonneg _))
   rw [← j.oneZeroPart_add_zeroOnePart η, h, hκ, add_zero]
+
+/-- For a metric on `T_x M` for which `j x` preserves norms, the `(1,0)`-part of a one-form has
+operator norm at most that of the one-form. -/
+theorem norm_oneZeroPart_le (hj : ∀ v : TangentSpace I x, ‖j x v‖ = ‖v‖)
+    (η : TangentSpace I x →L[ℝ] W x) : ‖j.oneZeroPart η‖ ≤ ‖η‖ := by
+  rw [oneZeroPart_eq_complexLinearPartContinuousLinearMap]
+  exact norm_complexLinearPartContinuousLinearMap_le (fun v ↦ (hj v).le)
+    (fun w ↦ by simp [norm_smul]) η
+
+/-- For a metric on `T_x M` for which `j x` preserves norms, the `(0,1)`-part of a one-form has
+operator norm at most that of the one-form. -/
+theorem norm_zeroOnePart_le (hj : ∀ v : TangentSpace I x, ‖j x v‖ = ‖v‖)
+    (η : TangentSpace I x →L[ℝ] W x) : ‖j.zeroOnePart η‖ ≤ ‖η‖ := by
+  rw [zeroOnePart_eq_complexAntilinearPartContinuousLinearMap]
+  exact norm_complexAntilinearPartContinuousLinearMap_le (fun v ↦ (hj v).le)
+    (fun w ↦ by simp [norm_smul]) η
 
 end Normed
 
