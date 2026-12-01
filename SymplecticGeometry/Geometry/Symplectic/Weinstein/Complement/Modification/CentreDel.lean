@@ -146,18 +146,14 @@ theorem exists_sub_mul_norm_le_norm_fderiv_delReading_change
   have hr1 : r / 2 < ρ₀ * √k := by linarith
   have hq₁e : q₁ =ᶠ[𝓝 0] _ :=
     D.reading_mul_exp_eventuallyEq_quotientReading_peakPair hρ₀ hk hk0 a hc (s₁ k)
-  have hqe : q =ᶠ[𝓝 0] fun y ↦ c⁻¹ * D.quotientModel k a t 0 y := by
-    filter_upwards [D.reading_sub_smul_criticalPointCorrection_peakPair_eventuallyEq hk hk0 a hr2
-      hr1 hc (s₁ k) (z := 0) (by simpa using half_pos hr)] with y h
-    simp only [q, s, t, h, Pi.smul_apply, smul_eq_mul]
-    rw [mul_assoc, mul_assoc, mul_comm (Real.exp (-‖y‖ ^ 2 / 4) : ℂ),
-      ofReal_exp_norm_sq_div_four_mul_ofReal_exp_neg_norm_sq_div_four, mul_one]
+  have hqe : q =ᶠ[𝓝 0] c⁻¹ • D.quotientModel k a t 0 :=
+    D.reading_sub_smul_criticalPointCorrection_peakPair_mul_exp_eventuallyEq hk hk0 a hr2 hr1 hc
+      (s₁ k) (z := 0) (by simpa using half_pos hr)
   have hq₁c : ContDiffAt ℝ 2 q₁ 0 :=
     ((hsk a).1.of_le (by simp)).mul
       contDiff_ofReal_exp_norm_sq_div_four.contDiffAt
   have hqc : ContDiffAt ℝ 2 q 0 :=
-    (contDiffAt_const.mul (D.contDiff_quotientModel k a t 0).contDiffAt).congr_of_eventuallyEq
-      hqe
+    ((D.contDiff_quotientModel k a t 0).contDiffAt.const_smul c⁻¹).congr_of_eventuallyEq hqe
   have hdq : q - q₁ =ᶠ[𝓝 0] (-c⁻¹) • Er := by
     filter_upwards [hqe, hq₁e] with y h h'
     simp only [Pi.sub_apply, Pi.smul_apply, h, h', Er, smul_eq_mul]
@@ -266,11 +262,9 @@ theorem exists_sub_mul_norm_le_norm_delReading_change
   have hqG : ∀ y, D.reading k a s y = q y * Real.exp (-‖y‖ ^ 2 / 4) := fun y ↦ by
     simp only [q]
     rw [mul_assoc, ofReal_exp_norm_sq_div_four_mul_ofReal_exp_neg_norm_sq_div_four, mul_one]
-  have hqe : ∀ w ∈ U, q =ᶠ[𝓝 w] c⁻¹ • f₀ := fun w hw ↦ by
-    filter_upwards [hre w hw] with y h
-    simp only [q, h, Pi.smul_apply, smul_eq_mul]
-    rw [mul_assoc, mul_assoc, mul_comm (Real.exp (-‖y‖ ^ 2 / 4) : ℂ),
-      ofReal_exp_norm_sq_div_four_mul_ofReal_exp_neg_norm_sq_div_four, mul_one]
+  have hqe : ∀ w ∈ U, q =ᶠ[𝓝 w] c⁻¹ • f₀ := fun w hw ↦
+    D.reading_sub_smul_criticalPointCorrection_peakPair_mul_exp_eventuallyEq hk hk0 a
+      (by linarith) (by linarith) hc (s₁ k) (mem_ball_zero_iff.1 hw)
   have hU1 : ∀ w ∈ U, ‖w‖ ≤ 1 := fun w hw ↦ by
     have := mem_ball_zero_iff.1 hw
     linarith
