@@ -15,6 +15,7 @@ import SymplecticGeometry.LinearAlgebra.BilinearForm.Orthogonal
 import SymplecticGeometry.LinearAlgebra.ComplexStructure.Action
 import SymplecticGeometry.LinearAlgebra.ComplexStructure.Hom
 import SymplecticGeometry.LinearAlgebra.Symplectic.Subspace
+import TauCeti.LinearAlgebra.Dual.Lemmas
 
 /-!
 # Characterizations of compatible complex structures
@@ -241,12 +242,12 @@ theorem Tames.invariant_of_forall_isLagrangian_map (hJ : ω.Tames J)
   · simp
   -- `ω(J v, J ·)` vanishes on the kernel of `ω(v, ·)`, so it is `c • ω(v, ·)`; its value at
   -- `J v`, with `ω(v, J v) > 0`, gives `c = 1`.
-  have hker : ⨅ _ : Unit, LinearMap.ker (ω.toBilinForm v) ≤
+  have hker : LinearMap.ker (ω.toBilinForm v) ≤
       LinearMap.ker ((ω.toBilinForm (J v)).comp J.toLinearMap) := fun u hu ↦ by
     simpa using apply_apply_eq_zero_of_forall_isLagrangian_map (f := J.toLinearMap) h
       (by simpa using hu)
-  obtain ⟨c, hc⟩ := Submodule.mem_span_singleton.1
-    (by simpa using mem_span_of_iInf_ker_le_ker hker)
+  obtain ⟨c, hc⟩ :=
+    Submodule.mem_span_singleton.1 (Module.Dual.mem_span_singleton_of_ker_le_ker hker)
   have hc' (u : V) : c * ω v u = ω (J v) (J u) := by
     simpa using LinearMap.congr_fun hc u
   have hc1 : c = 1 := by
