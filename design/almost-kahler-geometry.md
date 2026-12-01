@@ -126,10 +126,11 @@ derivative on $TM$. In the statements,
 
 1. **How $g_J$ is installed.** In two layers.
    - The identities are proved for a `RiemannianBundle` instance on
-     $TM$, taken as a variable together with
-     `[IsContMDiffRiemannianBundle I 1 E (fun x : M ↦ TangentSpace I x)]`
-     (which Mathlib's `IsLeviCivitaConnection` needs; `∞` where a lemma uses Tau
-     Ceti's `Kahler/Connection.lean`, which asks for a smooth metric), the hypothesis
+     $TM$, taken as a variable. Each lemma states the regularity of the
+     metric that it uses: none for `inner_hom_apply_apply_eq`,
+     `[IsContMDiffRiemannianBundle I 1 E (fun x : M ↦ TangentSpace I x)]` for
+     `hom_hom_flat_apply_eq_inner`, and `∞` for `hom_apply_eq_neg_comp`, which
+     uses Tau Ceti's `Kahler/Connection.lean`. They take the hypothesis
      `hJ : ∀ x u v, ⟪u, v⟫ = σ.eval₂ x u (J x v)` of Tau Ceti's
      `AlmostComplex/Metric.lean`, and any `cov` with
      `cov.IsLeviCivitaConnection` (or only `cov.IsMetricCompatible`, or only
@@ -251,7 +252,6 @@ whose steps the proof follows for scalar forms.
 ### `Geometry/Symplectic/Manifold/AlmostComplex/LeviCivita.lean`
 
 Variables: `[RiemannianBundle (fun x : M ↦ TangentSpace I x)]`,
-`[IsContMDiffRiemannianBundle I 1 E (fun x : M ↦ TangentSpace I x)]`,
 `{σ} {J} {cov}`, `hJ : ∀ x u v, ⟪u, v⟫ = σ.eval₂ x u (J x v)`, and
 `D := cov.hom cov J.toEndomorphism x`. In the namespace
 `TauCeti.SmoothAlmostComplexStructure`:
@@ -264,7 +264,8 @@ Variables: `[RiemannianBundle (fun x : M ↦ TangentSpace I x)]`,
 - The second identity, $\langle D u v, w\rangle = -\langle D u w, v\rangle$,
   is Tau Ceti's `inner_hom_apply_left_eq_neg_swap` (`Kahler/Connection.lean`),
   for an orthogonal $J$ and a metric connection.
-- `hom_hom_flat_apply_eq_inner (hJ) (hcov : cov.IsMetricCompatible) x u v w :
+- `hom_hom_flat_apply_eq_inner [IsContMDiffRiemannianBundle I 1 E _] (hJ)
+  (hcov : cov.IsMetricCompatible) x u v w :
   cov.hom (cov.hom (CovariantDerivative.trivial ℝ)) σ.flat x u v w = ⟪D u v, w⟫`:
   $(\nabla_u\sigma)(v,w)=\langle(\nabla_uJ)v,w\rangle$, from
   `inner_apply_left_of_inner_eq`, `hom_hom_apply`, `hom_apply` and metric
