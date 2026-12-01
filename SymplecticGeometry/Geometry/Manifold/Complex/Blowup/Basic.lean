@@ -858,6 +858,7 @@ theorem contMDiff_blowdown_real [IsManifold 𝓘(ℝ, Fin (n + 1) → ℂ) ∞ M
     (((BlowupModel.contMDiff_blowdown ω).restrictScalars' ℝ).of_le le_top)
 
 /-- The blowdown sends a point to the centre exactly when it is on the exceptional divisor. -/
+@[simp]
 theorem blowdown_eq_center_iff {z : Blowup c} : blowdown c z = p₀ ↔ z ∈ exceptionalDivisor c := by
   rcases GluedAlong.exists_inl_or_exists_inr _ z with ⟨x, rfl⟩ | ⟨y, rfl⟩
   · rw [blowdown_inl, iff_false_intro (inl_notMem_exceptionalDivisor c x), iff_false]
