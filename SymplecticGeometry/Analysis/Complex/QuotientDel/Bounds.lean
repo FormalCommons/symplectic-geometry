@@ -125,9 +125,8 @@ theorem exists_jetNormAt_quotientDel_le :
   have hq : ContDiffAt ℝ (r + 1) (fun y ↦ f y / h y) z := by
     simpa only [div_eq_mul_inv] using hf.mul (hh.fun_inv hz)
   have hj := jetNormAt_comp_left_le Φ (hq.fderiv_right (m := r) le_rfl)
-  rw [jetNormAt_succ, quotientDel_eq_wirtingerCoordsCLM_fderiv f h]
-  exact hj.trans (mul_le_mul_of_nonneg_left (le_add_of_nonneg_left (norm_nonneg _))
-    Φ.opNorm_nonneg)
+  rw [quotientDel_eq_wirtingerCoordsCLM_fderiv f h]
+  exact hj.trans (mul_le_mul_of_nonneg_left (jetNormAt_fderiv_le r _ z) Φ.opNorm_nonneg)
 
 /-- **The value of `quotientDelJet` is bounded by the `2`-jet of the quotient.** There is
 `C ≥ 0`, depending only on `σ`, such that where `f` and `h` are `C²` and `h z ≠ 0`, the value of

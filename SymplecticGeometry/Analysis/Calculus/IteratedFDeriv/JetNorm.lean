@@ -53,7 +53,8 @@ norms `‖iteratedFDeriv 𝕜 j f z‖` of the derivatives of `f` at `z`.
 * `SymplecticGeometry.jetNormAt_smul`: the jet norm of `c • f` is `‖c‖` times that of `f`, for every
   `f`.
 * `SymplecticGeometry.jetNormAt_succ`: the `(r + 1)`-jet norm of `f` is `‖f z‖` plus the `r`-jet
-  norm of `fderiv 𝕜 f`, from Mathlib's `norm_iteratedFDeriv_fderiv`.
+  norm of `fderiv 𝕜 f`, from Mathlib's `norm_iteratedFDeriv_fderiv`, so that the `r`-jet norm of
+  `fderiv 𝕜 f` is at most the `(r + 1)`-jet norm of `f` (`SymplecticGeometry.jetNormAt_fderiv_le`).
 * `SymplecticGeometry.jetNormAt_const`: the jet norm of a constant function.
 * `SymplecticGeometry.jetNormAt_le_of_norm_iteratedFDeriv_succ_le`: a bound of the `r`-jet norm
   from a common bound of the derivatives of orders `1` to `r`, and its form
@@ -264,6 +265,11 @@ theorem jetNormAt_succ (r : ℕ) (f : E → F) (z : E) :
     jetNormAt 𝕜 (r + 1) f z = ‖f z‖ + jetNormAt 𝕜 r (fderiv 𝕜 f) z := by
   simp only [jetNormAt_def, Finset.sum_range_succ' _ (r + 1), norm_iteratedFDeriv_zero,
     norm_iteratedFDeriv_fderiv, add_comm ‖f z‖]
+
+/-- The `r`-jet norm of `fderiv 𝕜 f` at `z` is at most the `(r + 1)`-jet norm of `f` at `z`. -/
+theorem jetNormAt_fderiv_le (r : ℕ) (f : E → F) (z : E) :
+    jetNormAt 𝕜 r (fderiv 𝕜 f) z ≤ jetNormAt 𝕜 (r + 1) f z :=
+  (le_add_of_nonneg_left (norm_nonneg (f z))).trans_eq (jetNormAt_succ r f z).symm
 
 /-- A constant function has jet norm the norm of its value. -/
 @[simp]
