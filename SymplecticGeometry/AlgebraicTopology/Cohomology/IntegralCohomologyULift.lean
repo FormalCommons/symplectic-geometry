@@ -54,8 +54,6 @@ are read off Tau Ceti's definition, which is why the file imports all of
   multiplication of `ULift ℤ` to that of `ℤ`.
 * `TauCeti.integralCoeffComul_eq_uliftTensorSelfIso_inv`: the diagonal of `ULift ℤ` is the
   inverse of its multiplication.
-* `TauCeti.uliftTensorSelfIso_hom_eq_whiskerRight_comp_leftUnitor_hom`: through
-  `TauCeti.integralCoeffIso` on the left factor, that multiplication is the left unitor.
 * `TauCeti.integralCoeffIso_inv_eq_uliftIntIso_inv`: Tau Ceti's isomorphisms
   `TauCeti.integralCoeffIso` and `TauCeti.uliftIntIso` have the same inverse.
 * `TauCeti.integralCoeffIso_inv_eq_ofHom`: the inverse of `TauCeti.integralCoeffIso` is the
@@ -114,19 +112,6 @@ theorem integralCoeffComul_eq_uliftTensorSelfIso_inv :
   rw [integralCoeffComul_apply, ModuleCat.uliftTensorSelfIso_inv_apply,
     ← TensorProduct.tmul_smul]
   congr 1
-  ext
-  simp
-
-/-- Through `TauCeti.integralCoeffIso : ULift ℤ ≅ ℤ` on the left factor, the multiplication
-`a ⊗ b ↦ ⟨a.down * b.down⟩` of `ULift ℤ` is the left unitor of `ULift ℤ`. -/
-theorem uliftTensorSelfIso_hom_eq_whiskerRight_comp_leftUnitor_hom :
-    (ModuleCat.uliftTensorSelfIso ℤ).hom =
-      (integralCoeffIso.hom ▷ ModuleCat.of ℤ (ULift.{0} ℤ)) ≫
-        (λ_ (ModuleCat.of ℤ (ULift.{0} ℤ))).hom := by
-  refine ModuleCat.MonoidalCategory.tensor_ext fun a b ↦ ?_
-  rw [ModuleCat.hom_comp, LinearMap.comp_apply, ModuleCat.MonoidalCategory.whiskerRight_apply,
-    ModuleCat.uliftTensorSelfIso_hom_tmul, integralCoeffIso_hom_apply,
-    ModuleCat.MonoidalCategory.leftUnitor_hom_apply]
   ext
   simp
 

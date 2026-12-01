@@ -31,9 +31,9 @@ The proof is Tau Ceti's `TopCat.singularCap_comp_singularKronecker_of_homologyMa
 with the class `b` and its pull-back along the chain coefficients `ℤ ⟶ ULift ℤ` of
 `TauCeti.integralCoeffIso`. Its hypothesis says that a cochain `ψ` with values in `ULift ℤ` is
 linear for the multiplication of `ULift ℤ`. Through `TauCeti.integralCoeffIso` on the left factor,
-that multiplication is the left unitor of `ULift ℤ`
-(`TauCeti.uliftTensorSelfIso_hom_eq_whiskerRight_comp_leftUnitor_hom`), and the action of the
-tensor unit on chains is the left unitor (`SSet.chainComplexPairing_leftUnitor_hom_f`), as in
+that multiplication is the left unitor of `ULift ℤ`, since `1` is a left unit of it
+(`ModuleCat.leftUnitor_inv_whiskerRight_uliftTensorSelfIso_hom`), and the action of the tensor
+unit on chains is the left unitor (`SSet.chainComplexPairing_leftUnitor_hom_f`), as in
 the proof of Tau Ceti's `TopCat.singularCap_comp_singularKronecker`.
 
 ## References
@@ -77,6 +77,13 @@ theorem singularKronecker_singularCup_integralCoeffComul (X : TopCat.{0}) {p q n
       rw [integralCoeffIso_inv_eq_ofHom, ← Category.assoc]
       exact ModuleCat.rightUnitor_inv_whiskerLeft_uliftTensorSelfIso_hom ℤ)).trans
       (Category.comp_id _)
+  have hlam : (integralCoeffIso.inv ▷ U) ≫ ν = (λ_ U).hom :=
+    ((Iso.inv_comp_eq _).1 (by
+      rw [integralCoeffIso_inv_eq_ofHom, ← Category.assoc]
+      exact ModuleCat.leftUnitor_inv_whiskerRight_uliftTensorSelfIso_hom ℤ)).trans
+      (Category.comp_id _)
+  have hν : ν = (integralCoeffIso.hom ▷ U) ≫ (λ_ U).hom := by
+    rw [← hlam, ← comp_whiskerRight_assoc, Iso.hom_inv_id, id_whiskerRight, Category.id_comp]
   have hcomul : (ρ_ U).inv ≫ (𝟙 U ⊗ₘ integralCoeffIso.inv) = integralCoeffComul := by
     rw [integralCoeffComul_eq_uliftTensorSelfIso_inv, ← cancel_mono ν, id_tensorHom,
       Category.assoc, hρ, Iso.inv_hom_id, Iso.inv_hom_id]
@@ -86,7 +93,7 @@ theorem singularKronecker_singularCup_integralCoeffComul (X : TopCat.{0}) {p q n
           ψ)) ≫ ν := by
     rw [← hρ,
       ← SSet.whiskerLeft_chainComplexFunctor_map_app_comp_chainComplexPairing, comp_f,
-      show ν = _ from uliftTensorSelfIso_hom_eq_whiskerRight_comp_leftUnitor_hom,
+      hν,
       ← SSet.whiskerRight_comp_chainComplexPairing, comp_f,
       SSet.chainComplexPairing_leftUnitor_hom_f]
     simp only [Functor.mapHomologicalComplex_map_f, MonoidalCategory.curriedTensor_obj_map,
