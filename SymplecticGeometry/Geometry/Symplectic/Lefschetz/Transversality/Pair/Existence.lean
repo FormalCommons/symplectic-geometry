@@ -82,7 +82,7 @@ starting from the pair `(s, s)`: colour `j` is corrected with coefficients of si
 `exists_forall_le_sub_sum_of_coloring`, starting from `(s, s)`, for the corrections of both
 components by `D.affinePeakSectionPair k x`, the pair transversality quantity and the relation
 of rescaled distance at least `R`. -/
-private theorem exists_forall_le_pairTransversalityQuantity_of_coloring [∀ y, Nonempty (P y)]
+private theorem exists_forall_le_pairTransversalityQuantity_of_coloring
     {k : ℕ}
     {S : Finset M} {N : ℕ} (c : M → Fin N) (s : Π y, PowerBundle P k y)
     {lam B₀ B C₁ C₂ c₂ R : ℝ} {p : ℕ} {b δ : ℕ → ℝ} (hlam1 : lam ≤ 1) (hδ0 : ∀ j, 0 < δ j)
@@ -183,7 +183,7 @@ such that `s` is uniformly transverse with constant `η` as a pair, and each of 
 sequences is uniformly transverse with constant `η`. -/
 theorem exists_isUniformlyTransversePair [FiniteDimensional ℝ E] [CompactSpace M] [T2Space M]
     [I.Boundaryless] [PreconnectedSpace M]
-    [IsContinuousRiemannianBundle E (fun x : M ↦ TangentSpace I x)] [∀ y, Nonempty (P y)]
+    [IsContinuousRiemannianBundle E (fun x : M ↦ TangentSpace I x)]
     (hg : ∀ (y : M) (v w : TangentSpace I y), inner ℝ v w = σ.eval₂ y v (J y w))
     (hJ : σ.Compatible J) (hα : IsCircleConnectionForm α) (hρ₀ : 0 < ρ₀) :
     ∃ s : ∀ k : ℕ, Π y, PowerBundle P k y × PowerBundle P k y,

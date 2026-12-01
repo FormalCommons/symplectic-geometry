@@ -413,12 +413,11 @@ variable {E H M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
   [TopologicalSpace H] {I : ModelWithCorners ℝ E H} [TopologicalSpace M] [ChartedSpace H M]
   [IsManifold I ∞ M] {ι : Type*} [Fintype ι]
   {P : M → Type*} [TopologicalSpace (TotalSpace Circle P)] [∀ x, TopologicalSpace (P x)]
-  [FiberBundle Circle P] [∀ x, Nonempty (P x)] [∀ x, MulAction Circleᵐᵒᵖ (P x)]
+  [FiberBundle Circle P] [∀ x, MulAction Circleᵐᵒᵖ (P x)]
   [PrincipalBundle Circle P] [ContMDiffFiberBundle ∞ Circle P I (𝓡 1)]
   {σ : SmoothTwoForm I M} {J : SmoothAlmostComplexStructure I M}
   {α : SmoothForm (I.prod (𝓡 1)) (ManifoldTotalSpace Circle P) ℝ 1} {k₀ : ℕ} {ρ₀ : ℝ}
 
-omit [∀ x, Nonempty (P x)] in
 /-- **The Leibniz rule for the pencil quotient.** Where the first component of the pair `s` does
 not vanish and both components are differentiable at `y`, the pencil quotient `f`
 satisfies `D_k s¹ = f(y) • D_k s⁰ + df_y ⊗ s⁰(y)` at `y`: near `y`, `s¹ = f • s⁰`. -/
@@ -449,7 +448,6 @@ theorem powerConnection_snd_eq {k : ℕ} {s : Π y, PowerBundle P k y × PowerBu
 
 variable [RiemannianBundle (fun x : M ↦ TangentSpace I x)]
 
-omit [∀ x, Nonempty (P x)] in
 /-- **A right inverse of the `(1,0)`-parts bounds `∂` of the pencil quotient below.** If `g` is a
 right inverse of the `(1,0)`-parts of the derivatives of the pair `s` at `y`, and
 `∂s¹ = f(y) • ∂s⁰ + ∂f ⊗ s⁰(y)` there for the pencil quotient `f`, with `s⁰(y) ≠ 0`, then
@@ -476,7 +474,6 @@ theorem one_le_norm_delFunction_mul {k : ℕ}
     _ ≤ ‖J.delFunction (pencilQuotient k s) y‖ * (‖g‖ * ‖(s y).1‖) :=
         (J.delFunction _ y).le_opNorm_of_le (by rw [← hnw]; exact g.le_opNorm w)
 
-omit [∀ x, Nonempty (P x)] in
 /-- **`∂` of the pencil quotient dominates `∂̄` at a point, up to a factor.** Let `s` be a pair
 of sections of `PowerBundle P k` and `y` a point with `(s y).1 ≠ 0` and
 `‖s y‖ ≤ 2 * ‖(s y).1‖`, where both components are differentiable, and `f` the pencil
@@ -546,7 +543,6 @@ theorem norm_dbarFunction_pencilQuotient_lt_mul_norm_delFunction {k : ℕ}
       _ = (c * ‖s₀ y‖) * (κ * ‖J.delFunction f y‖) := by field_simp
   exact lt_of_mul_lt_mul_left hkey (by positivity)
 
-omit [∀ x, Nonempty (P x)] in
 /-- **`∂` of the pencil quotient dominates `∂̄` at a point.** Let `s` be a pair of sections of
 `PowerBundle P k` and `y` a point with `(s y).1 ≠ 0` and `‖s y‖ ≤ 2 * ‖(s y).1‖`, where both
 components are differentiable, and `f` the pencil quotient. Write `c = (2π k)^(-1/2)`. If the
@@ -571,7 +567,7 @@ theorem norm_dbarFunction_pencilQuotient_lt_norm_delFunction {k : ℕ}
   simpa using norm_dbarFunction_pencilQuotient_lt_mul_norm_delFunction (κ := 1) hne hy hd₀ hd₁ hg
     hgn (by linarith)
 
-omit [RiemannianBundle (fun x : M ↦ TangentSpace I x)] [∀ x, Nonempty (P x)] in
+omit [RiemannianBundle (fun x : M ↦ TangentSpace I x)] in
 /-- **The derivative of a member of the pencil.** If both components of a pair `s = (s⁰, s¹)` of
 sections of `PowerBundle P k` are differentiable at `y`, then
 `D_k (b • s⁰ - a • s¹) = b • D_k s⁰ - a • D_k s¹` at `y`. -/
@@ -591,7 +587,7 @@ theorem powerConnection_smul_fst_sub_smul_snd {k : ℕ}
     (hd₁.const_smul_section a), powerConnection_const_smul α k b hd₀,
     powerConnection_const_smul α k a hd₁]
 
-omit [RiemannianBundle (fun x : M ↦ TangentSpace I x)] [∀ x, Nonempty (P x)] in
+omit [RiemannianBundle (fun x : M ↦ TangentSpace I x)] in
 /-- **The derivative of a member of the pencil at one of its zeros.** Let `s` be a pair of
 sections of `PowerBundle P k`, `y` a point with `(s y).1 ≠ 0` where both components are
 differentiable, and `f` the pencil quotient. If the section `u = b • s⁰ - a • s¹` vanishes at
@@ -611,7 +607,6 @@ theorem powerConnection_smul_fst_sub_smul_snd_eq {k : ℕ}
   rw [powerConnection_smul_fst_sub_smul_snd hd₀ hd₁, powerConnection_snd_eq hd₀ hd₁ hne, hb]
   module
 
-omit [∀ x, Nonempty (P x)] in
 /-- **`∂̄` of the pencil quotient below `∂` makes a member of the pencil transverse.** Let `s` be
 a pair of sections of `PowerBundle P k`, `y` a point with `(s y).1 ≠ 0` where both components
 are differentiable, and `f` the pencil quotient, with `‖∂̄f y‖ < ‖∂f y‖`. If `![a, b] ≠ 0` and
@@ -643,7 +638,6 @@ theorem norm_zeroOnePart_powerConnection_smul_sub_smul_lt_norm_oneZeroPart {k : 
   have : 0 < ‖(-a) • (s y).1‖ := norm_pos_iff.2 (smul_ne_zero (neg_ne_zero.2 ha) hne)
   gcongr
 
-omit [∀ x, Nonempty (P x)] in
 /-- **`∂̄` below `∂` for the swapped pencil quotient makes a member of the pencil transverse.**
 Let `s` be a pair of sections of `PowerBundle P k`, `y` a point with `(s y).2 ≠ 0` where both
 components are differentiable, and `f` the pencil quotient of the swapped pair, with
@@ -678,7 +672,6 @@ theorem norm_zeroOnePart_powerConnection_smul_sub_smul_lt_norm_oneZeroPart_of_sw
 variable [FiniteDimensional ℝ E] [CompactSpace M]
   [IsContinuousRiemannianBundle E (fun x : M ↦ TangentSpace I x)]
 
-omit [∀ x, Nonempty (P x)] in
 /-- **`∂` of the pencil quotient dominates where the pair is small.** Let `M` be compact, with a
 continuous Riemannian metric, `σ` compatible with `J`, `α` a connection form, and `D` rescaled
 unitary charts of radius `ρ₀ > 0`. Let `s = (s⁰, s¹)` be a pair of asymptotically holomorphic
@@ -711,7 +704,6 @@ theorem IsUniformlyTransversePair.eventually_norm_zeroOnePart_lt_norm_oneZeroPar
   have := hk₁ y
   linarith
 
-omit [∀ x, Nonempty (P x)] in
 /-- **Where `∂̄` of the pencil quotient is not dominated, the pair is not small.** Under the
 hypotheses of `IsUniformlyTransversePair.eventually_norm_zeroOnePart_lt_norm_oneZeroPart`, for
 `k` large, every point `y` with `(s k y).1 ≠ 0`, `‖s k y‖ ≤ 2 * ‖(s k y).1‖` and
@@ -733,7 +725,6 @@ theorem IsUniformlyTransversePair.eventually_le_norm_of_mul_norm_oneZeroPart_le
   by_contra h
   exact (hk y (not_le.1 h) hne hy₁).not_ge hd
 
-omit [∀ x, Nonempty (P x)] in
 /-- **At a critical point of the pencil quotient, the pair is not small.** Under the hypotheses
 of `IsUniformlyTransversePair.eventually_norm_zeroOnePart_lt_norm_oneZeroPart`, for `k` large,
 every point `y` with `(s k y).1 ≠ 0`, `‖s k y‖ ≤ 2 * ‖(s k y).1‖` and `∂f y = 0`, for the
@@ -751,7 +742,6 @@ theorem IsUniformlyTransversePair.eventually_le_norm_of_delFunction_eq_zero
     hα hρ₀ hη one_pos hs₀ hs₁ ht] with k hk y hne hy₁ hy
   exact hk y hne hy₁ (J.mul_norm_delFunction_le_norm_dbarFunction_of_delFunction_eq_zero hy 1)
 
-omit [∀ x, Nonempty (P x)] in
 /-- **At a critical point of the swapped pencil quotient, the pair is not small.** The form of
 `IsUniformlyTransversePair.eventually_le_norm_of_delFunction_eq_zero` for the pair with its
 components exchanged: for `k` large, every point `y` with `(s k y).2 ≠ 0`,
@@ -1066,7 +1056,7 @@ variable {E H M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimen
   [TopologicalSpace H] {I : ModelWithCorners ℝ E H} [I.Boundaryless] [TopologicalSpace M]
   [CompactSpace M] [T2Space M] [ChartedSpace H M] [IsManifold I ∞ M] {ι : Type*} [Fintype ι]
   [DecidableEq ι] {P : M → Type*} [TopologicalSpace (TotalSpace Circle P)]
-  [∀ x, TopologicalSpace (P x)] [FiberBundle Circle P] [∀ x, Nonempty (P x)]
+  [∀ x, TopologicalSpace (P x)] [FiberBundle Circle P]
   [∀ x, MulAction Circleᵐᵒᵖ (P x)] [PrincipalBundle Circle P]
   [ContMDiffFiberBundle ∞ Circle P I (𝓡 1)]
   {σ : SmoothTwoForm I M} {J : SmoothAlmostComplexStructure I M}
@@ -1081,7 +1071,7 @@ variable (hg : ∀ (y : M) (v w : TangentSpace I y), inner ℝ v w = σ.eval₂ 
   (hs₁ : D.IsAsymptoticallyHolomorphic (fun k y ↦ (s k y).2))
   (ht₁ : IsUniformlyTransversePair J α η s) (ht : D.IsUniformlyTransverseQuotientDel η η' s)
 
-omit [FiniteDimensional ℝ E] [CompactSpace M] [DecidableEq ι] [∀ x, Nonempty (P x)]
+omit [FiniteDimensional ℝ E] [CompactSpace M] [DecidableEq ι]
   [IsContinuousRiemannianBundle E (fun x : M ↦ TangentSpace I x)] in
 include hg hJ hα hρ₀ hη hs₀ hs₁ in
 /-- **The first component keeps a fixed share of the norm near a point where it dominates.**
@@ -1117,7 +1107,6 @@ theorem IsAsymptoticallyHolomorphic.exists_eventually_norm_le_two_mul_norm_fst_c
 
 include hg hJ hα hρ₀ hη hη' hs₀ hs₁ ht₁ ht
 
-omit [∀ x, Nonempty (P x)] in
 /-- **The zeros of `∂` of the pencil quotient are uniformly separated.** Let `M` be closed,
 Hausdorff and preconnected, with the metric `g(v, w) = σ(v, J w)` of a compatible pair, `α` a
 connection form and `ρ₀ > 0`. Let the pair `s` of asymptotically holomorphic sequences be
@@ -1157,7 +1146,6 @@ theorem IsUniformlyTransverseQuotientDel.exists_eventually_le_rescaledDist_of_de
     filter_upwards [hsep] with k hk a b hna ha₁ ha hb hab
       using hk a ⟨hna, ha₁, ha⟩ b hb hab⟩
 
-omit [∀ x, Nonempty (P x)] in
 /-- **The zeros of `∂` of the pencil quotient are finite in number.** Under the hypotheses
 of `IsUniformlyTransverseQuotientDel.exists_eventually_le_rescaledDist_of_delFunction_eq_zero`,
 for `k` large, the set of points `a` with `(s k a).1 ≠ 0`, `‖s k a‖ ≤ 2 * ‖(s k a).1‖` and
@@ -1173,7 +1161,6 @@ theorem IsUniformlyTransverseQuotientDel.eventually_finite_setOf_delFunction_eq_
   exact D.finite_of_le_rescaledDist hg hρ₀ (by positivity) fun a ha b hb hab ↦
     hk a b ha.1 ha.2.1 ha.2.2 hb.2.2 hab
 
-omit [∀ x, Nonempty (P x)] in
 /-- **A zero of `∂` of the pencil quotient near every point where `∂̄` dominates.** Under
 the hypotheses of
 `IsUniformlyTransverseQuotientDel.exists_eventually_le_rescaledDist_of_delFunction_eq_zero`,
@@ -1230,7 +1217,6 @@ theorem IsUniformlyTransverseQuotientDel.eventually_exists_rescaledDist_lt_of_le
   obtain ⟨a, ⟨ha₀, ha₁, ha⟩, hay⟩ := hk y ⟨hne, hy₁, hd⟩
   exact ⟨a, ha₀, ha₁, ha, hay⟩
 
-omit [∀ x, Nonempty (P x)] in
 /-- **The critical points of the pencil quotient where the first component dominates.** Let `M`
 be closed, Hausdorff and preconnected, with the metric `g(v, w) = σ(v, J w)` of a compatible
 pair, `α` a connection form and `ρ₀ > 0`. Let the pair `s` of asymptotically holomorphic
