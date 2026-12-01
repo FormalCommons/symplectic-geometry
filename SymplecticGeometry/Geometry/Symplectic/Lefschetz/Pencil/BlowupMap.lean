@@ -82,13 +82,14 @@ variable {M : Type} [TopologicalSpace M] [ChartedSpace (Fin 2 → ℂ) M] {p₀ 
 
 /-! ### The base locus on the blowup -/
 
+open Classical in
 /-- The preimage under the blowdown of `B \ {p₀}`: the points of the blowup off the exceptional
 divisor whose blowdown is in `B`. It is finite, since the blowdown is injective off the
 divisor. -/
 def blowdownPreimage (B : Finset M) : Finset (Blowup c) :=
-  (Set.Finite.of_finite_image (s := (exceptionalDivisor c)ᶜ ∩ blowdown c ⁻¹' (B : Set M))
-    (B.finite_toSet.subset (image_subset_iff.2 fun _ hx ↦ hx.2))
-    ((injOn_blowdown c).mono inter_subset_left)).toFinset
+  (B.erase p₀).preimage (blowdown c) ((injOn_blowdown c).mono fun _ hx ↦ by
+    rw [mem_compl_iff, ← blowdown_eq_center_iff]
+    exact (Finset.mem_erase.1 hx).1)
 
 variable {c}
 
@@ -97,8 +98,8 @@ centre. -/
 @[simp]
 theorem mem_blowdownPreimage {B : Finset M} {x : Blowup c} :
     x ∈ blowdownPreimage c B ↔ blowdown c x ∈ B ∧ blowdown c x ≠ p₀ := by
-  rw [blowdownPreimage, Set.Finite.mem_toFinset, mem_inter_iff, mem_compl_iff, mem_preimage,
-    Finset.mem_coe, ← blowdown_eq_center_iff, and_comm]
+  classical
+  exact Finset.mem_preimage.trans (Finset.mem_erase.trans and_comm)
 
 /-- The points of `blowdownPreimage c B` are off the exceptional divisor. -/
 theorem notMem_exceptionalDivisor_of_mem_blowdownPreimage {B : Finset M} {x : Blowup c}
@@ -150,18 +151,29 @@ def pencilMap (π : B.complOpens → ℙ ℂ (Fin 2 → ℂ)) (g : GL (Fin 2) �
     π ⟨blowdown c x, Finset.mem_complOpens.2 h.2⟩
   else g • (lift c x).pr
 
+variable (c) in
+open Classical in
+/-- The pencil map of the blowup is `π ∘ blowdown` where the point is off the exceptional divisor
+and its blowdown is not in `B`, and `g • pr ∘ lift c` elsewhere. -/
+theorem pencilMap_def (π : B.complOpens → ℙ ℂ (Fin 2 → ℂ)) (g : GL (Fin 2) ℂ) (x : Blowup c) :
+    pencilMap c π g x =
+      if h : x ∉ exceptionalDivisor c ∧ blowdown c x ∉ B then
+        π ⟨blowdown c x, Finset.mem_complOpens.2 h.2⟩
+      else g • (lift c x).pr :=
+  (rfl)
+
 variable {π : B.complOpens → ℙ ℂ (Fin 2 → ℂ)} {g : GL (Fin 2) ℂ}
 
 /-- Off the exceptional divisor, the pencil map of the blowup is `π ∘ blowdown`. -/
 theorem pencilMap_of_notMem {x : Blowup c} (hx : x ∉ exceptionalDivisor c)
     (hB : blowdown c x ∈ B.complOpens) :
     pencilMap c π g x = π ⟨blowdown c x, hB⟩ := by
-  simp [pencilMap, hx, Finset.mem_complOpens.1 hB]
+  simp [pencilMap_def, hx, Finset.mem_complOpens.1 hB]
 
 /-- On the exceptional divisor, the pencil map of the blowup is `g • pr ∘ lift c`. -/
 theorem pencilMap_of_mem_exceptionalDivisor {x : Blowup c} (hx : x ∈ exceptionalDivisor c) :
     pencilMap c π g x = g • (lift c x).pr := by
-  simp [pencilMap, hx]
+  simp [pencilMap_def, hx]
 
 /-- The pencil map of the blowup sends the point of the exceptional divisor over the line `ℓ` to
 `g • ℓ`. -/
@@ -184,11 +196,11 @@ theorem pencilMap_of_mem_range_inr
       simpa only [inr_mem_exceptionalDivisor_iff] using h.1
     have hcy : c (blowdown c (inr (gluingHomeomorph c) y)) = (y : BlowupModel 1).blowdown := by
       rw [blowdown_inr, c.right_inv ((mem_modelOpens c).1 y.property)]
-    rw [pencilMap, dite_eq_left h, hπ _ (blowdown_mem_source c ⟨y, rfl⟩) (hcy ▸ hy), lift_inr,
+    rw [pencilMap_def, dite_eq_left h, hπ _ (blowdown_mem_source c ⟨y, rfl⟩) (hcy ▸ hy), lift_inr,
       ← BlowupModel.mk_blowdown hy]
     congr 1
     exact mk_eq_mk_iff' ℂ _ _ _ _ |>.2 ⟨1, by rw [one_smul]; exact hcy.symm⟩
-  · rw [pencilMap, dite_eq_right h]
+  · rw [pencilMap_def, dite_eq_right h]
 
 /-- On the part of the blowup that comes from the model, the pencil map of the blowup is
 `g • pr ∘ lift c` near each point. -/
@@ -226,23 +238,17 @@ theorem contMDiffAt_pencilMap
     exact mem_range_self y)
   have hB : blowdown c x ∉ B := fun h ↦ hx (mem_blowdownPreimage.2
     ⟨h, by rwa [Ne, blowdown_eq_center_iff]⟩)
-  -- The extension of `π` to `M`, by `π` itself on `B`'s complement.
-  classical
-  let π' : M → ℙ ℂ (Fin 2 → ℂ) := fun y ↦
-    if h : y ∈ B.complOpens then π ⟨y, h⟩ else g • (lift c x).pr
-  have hπ' : ContMDiffAt 𝓘(ℝ, Fin 2 → ℂ) 𝓘(ℝ, Fin 1 → ℂ) ∞ π' (blowdown c x) := by
-    rw [← contMDiffAt_subtype_iff (U := B.complOpens)
-      (x := ⟨blowdown c x, Finset.mem_complOpens.2 hB⟩)]
-    exact (hπs _).congr_of_eventuallyEq
-      (.of_forall fun y ↦ by simp [π', Finset.mem_complOpens.1 y.property])
+  -- An extension of `π` to `M`, smooth at the blowdown of `x`.
+  have hπ' := (hπs ⟨blowdown c x, Finset.mem_complOpens.2 hB⟩).extend_subtypeVal
+    (fun _ ↦ g • (lift c x).pr)
   refine (hπ'.comp x (contMDiff_blowdown_real c).contMDiffAt).congr_of_eventuallyEq ?_
   have hopen : IsOpen ((exceptionalDivisor c)ᶜ ∩ blowdown c ⁻¹' (B : Set M)ᶜ) :=
     (isClosed_exceptionalDivisor c).isOpen_compl.inter
       (B.finite_toSet.isClosed.isOpen_compl.preimage (blowdown c).continuous)
   filter_upwards [hopen.mem_nhds ⟨hD, hB⟩] with y hy
   have hy2 : blowdown c y ∈ B.complOpens := Finset.mem_complOpens.2 hy.2
-  rw [pencilMap_of_notMem hy.1 hy2]
-  simp [π', Finset.mem_complOpens.1 hy2]
+  rw [pencilMap_of_notMem hy.1 hy2, comp_apply]
+  exact (Subtype.val_injective.extend_apply π _ ⟨_, hy2⟩).symm
 
 /-- **The pencil map of the blowup is smooth** on the complement of its base locus
 `blowdownPreimage c B`, if `π` is smooth and is `x ↦ g • [c x]` on the source of `c` off `p₀`. -/
@@ -311,11 +317,7 @@ theorem pencil_eq_smul_mk_blowupChart (hN : IsNormalizedAt σ J b δ ψ₀)
   obtain ⟨x, hxB⟩ := x
   rw [blowupChart_source] at hx
   obtain ⟨z, hz, rfl⟩ := hx
-  have hcz : hN.blowupChart (ψ₀ z) = (complexToRealEuclidean (Fin 2)).symm z := by
-    have hw : (complexToRealEuclidean (Fin 2)).symm z ∈ hN.blowupChart.target := by
-      simpa [blowupChart_target] using hz
-    have := hN.blowupChart.right_inv hw
-    rwa [coe_blowupChart_symm, comp_apply, ContinuousLinearEquiv.apply_symm_apply] at this
+  have hcz := hN.blowupChart_apply_of_mem_ball hz
   have h0 : z ≠ 0 := by
     rintro rfl
     exact hx0 (by simpa using hcz)
