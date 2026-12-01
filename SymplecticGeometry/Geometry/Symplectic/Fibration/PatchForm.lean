@@ -7,6 +7,7 @@ module
 
 public import SymplecticGeometry.Geometry.Symplectic.Fibration.Curvature
 import Mathlib.Analysis.Calculus.BumpFunction.FiniteDimension
+import TauCeti.Analysis.Calculus.BumpFunction.Basic
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Opens
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Pullback.Smooth
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.Prod
@@ -120,10 +121,10 @@ theorem MapFiber.Atlas.IsContMDiff.exists_isVerticallyClosed_eq_mpullback_patchM
   have hbW : φ b ∈ W := e.extChartAt_mem_patchSet hb
   -- A bump function `χ` on `EB`, equal to `1` near `φ b` and supported in `W`.
   obtain ⟨ε, hε, hεW⟩ := Metric.isOpen_iff.1 hWo _ hbW
-  let χ : ContDiffBump (φ b) := ⟨ε / 4, ε / 2, by positivity, by linarith⟩
+  let χ : ContDiffBump (φ b) := TauCeti.ballBump (φ b) hε
   have hχW : tsupport χ ⊆ W := by
-    rw [χ.tsupport_eq]
-    exact (Metric.closedBall_subset_ball (by simp [χ]; linarith)).trans hεW
+    rw [χ.tsupport_eq, TauCeti.ballBump_rOut]
+    exact (Metric.closedBall_subset_ball (half_lt_self hε)).trans hεW
   have hχ : ContMDiff 𝓘(ℝ, EB) 𝓘(ℝ) ∞ χ := χ.contDiff.contMDiff
   have hg : ContMDiff (𝓘(ℝ, EB).prod IF) 𝓘(ℝ) ∞ fun z : EB × F ↦ χ z.1 :=
     hχ.comp contMDiff_fst
@@ -154,7 +155,7 @@ theorem MapFiber.Atlas.IsContMDiff.exists_isVerticallyClosed_eq_mpullback_patchM
   -- Over `U`, `χ = 1`, so `τ'` is `ψ^* τ`.
   have hU {z : EB × F} (hz : z.1 ∈ Metric.ball (φ b) (ε / 4)) : τ'.val z = μ z :=
     SmoothForm.blend_apply_of_eq_one hg hgW hμW νs
-      (χ.one_of_mem_closedBall (Metric.ball_subset_closedBall hz))
+      (χ.one_of_mem_closedBall (by simpa [χ] using Metric.ball_subset_closedBall hz))
   refine ⟨Metric.ball (φ b) (ε / 4), Metric.isOpen_ball, Metric.mem_ball_self (by positivity),
     τ', fun x ↦ ?_, ?_, fun z hz ↦ hU hz.1, fun c hc hcU y ↦ ?_⟩
   · -- The fibre components.
