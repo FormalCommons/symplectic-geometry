@@ -166,7 +166,8 @@ theorem hasStructureGroup_fubiniStudyForm_unitVectorsAtlas :
     (fun x q _ ↦ norm_trivializationAt_snd f x q) fun b b' x hx hx' ↦ by
       simp only [FiberBundle.pullback_trivializationAt', Trivialization.pullback_baseSet,
         Set.mem_preimage] at hx hx'
-      rw [VectorBundle.coordChangeL_trivializationAt_pullback]
+      simp only [trivializationAt, FiberBundle.pullback_trivializationAt',
+        Trivialization.coordChangeL_pullback]
       exact det_coordChangeL_trivializationAt_flatVectorBundleCore hx hx'
 
 /-- The coordinate changes of the atlas `unitVectorsAtlas` of the pull-back of the flat sphere
@@ -177,7 +178,8 @@ theorem coordChangeLocallyConstant_unitVectorsAtlas :
   SymplecticGeometry.Bundle.coordChangeLocallyConstant_unitVectorsAtlas _ fun b b' x hx hx' ↦ by
     simp only [FiberBundle.pullback_trivializationAt', Trivialization.pullback_baseSet,
       Set.mem_preimage] at hx hx'
-    simp only [VectorBundle.coordChangeL_trivializationAt_pullback]
+    simp only [trivializationAt, FiberBundle.pullback_trivializationAt',
+      Trivialization.coordChangeL_pullback]
     exact (f.contMDiff.continuous.tendsto x).eventually
       (eventuallyEq_coordChangeL_trivializationAt_flatVectorBundleCore hx hx')
 
