@@ -32,7 +32,7 @@ pull-back is a smooth vector bundle (Mathlib's `ContMDiffVectorBundle.pullback`)
 Riemannian bundle (`Bundle.Pullback.instIsContMDiffRiemannianBundle`, `Riemannian/Pullback.lean`),
 so its unit vectors are a smooth manifold, and its charts are the pull-backs of those of the flat
 bundle. These preserve the norms, and over `x` their coordinate changes are those of the flat
-bundle over `f x` (`VectorBundle.coordChangeL_trivializationAt_pullback`), of determinant one.
+bundle over `f x` (`Bundle.Trivialization.coordChangeL_pullback`), of determinant one.
 So the atlas `unitVectorsAtlas` of the pull-back is smooth
 (`SymplecticGeometry.flatSphereBundle.pullback.isContMDiff_unitVectorsAtlas`) with structure group
 `diffPlus` (`SymplecticGeometry.flatSphereBundle.pullback.hasStructureGroup_unitVectorsAtlas`),
@@ -153,7 +153,8 @@ theorem hasStructureGroup_unitVectorsAtlas :
   -- (`FiberBundle.pullback`), whose base sets are preimages under `f`.
   simp only [FiberBundle.pullback_trivializationAt', Trivialization.pullback_baseSet,
     Set.mem_preimage] at hx hx'
-  rw [VectorBundle.coordChangeL_trivializationAt_pullback]
+  simp only [trivializationAt, FiberBundle.pullback_trivializationAt',
+    Trivialization.coordChangeL_pullback]
   exact det_coordChangeL_trivializationAt_flatVectorBundleCore hx hx'
 
 /-- The coordinate changes of the atlas `unitVectorsAtlas` of the pull-back of the flat sphere
