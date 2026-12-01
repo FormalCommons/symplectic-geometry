@@ -78,11 +78,10 @@ section Chart
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E]
   {M : Type*} [TopologicalSpace M] [ChartedSpace E M]
 
-/-- The uniform constants of the proof of
-`isManifoldStrictlyPlurisubharmonicAt_comp_modelChart_symm`: on a handle of some width
-`γ₁ ∈ (0, 1)`, every point lies in the source of `Φ` followed by some chart of `M`, that composite
-and its inverse are `C²` there, their first derivatives and the second derivative of the
-composite are bounded by one `K`, and the bounds on `∂̄` hold with one constant `C ≥ 0`. -/
+/-- The uniform constants of the proof of `exists_bounds_modelChart_handle`: on a handle of some
+width `γ₁ ∈ (0, 1)`, every point lies in the source of `Φ` followed by some chart of `M`, that
+composite and its inverse are `C²` there, their first derivatives and the second derivative of
+the composite are bounded by one `K`, and the bounds on `∂̄` hold with one constant `C ≥ 0`. -/
 private theorem exists_uniform_bounds_modelChart {N : ℕ} [IsManifold 𝓘(ℝ, E) ∞ M]
     (Φ : PartialDiffeomorph 𝓘(ℝ, EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m))
       𝓘(ℝ, E) (EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m)) M ∞)
@@ -224,6 +223,70 @@ private theorem le_pow_of_shape_le {p : EuclideanSpace ℂ (Fin k) × EuclideanS
   nlinarith [mul_le_mul ha (le_max_left d₂ d₁) hd₂ hg,
     mul_le_mul (add_le_add ha hb) (le_max_right d₂ d₁) hd₁ (add_nonneg hg hg)]
 
+/-- The opening shared by the proofs of
+`isManifoldStrictlyPlurisubharmonicAt_comp_modelChart_symm` and
+`isManifoldLeviPosLevelAt_comp_modelChart_symm`. For `N₀ + 2 ≤ N` there are a width
+`γ₁ ∈ (0, 1)` and constants `K` and `A ≥ 0` such that, for `0 < γ ≤ γ₁`, every point `p` of the
+handle of width `γ` lies in the source of `Φ`, and there are a point `y` of `M` and a map `e`
+(in the proof, `Φ` followed by the chart at `y`) with `p` in the source of `e`, `Φ p` in that of
+the chart; `e` differentiable at `p` and `e⁻¹` at `e p`, with `‖De⁻¹‖ ≤ K` and
+`‖∂̄e p‖ ≤ A γ ^ (N₀ + 1)`; and, for every `C²` function `u` on the model space, `u ∘ Φ⁻¹` is
+`C²` at `Φ p` and reads as `u ∘ e⁻¹` at `e p` in the chart, and the change of chart loses at
+most `A γ ^ (N₀ + 1) max ‖D²u p‖ ‖Du p‖ ‖v‖²` on the Levi diagonal. Here `(s, t) = shape p`. -/
+private theorem exists_bounds_modelChart_handle [IsManifold 𝓘(ℝ, E) ∞ M] {N N₀ : ℕ}
+    (Φ : PartialDiffeomorph 𝓘(ℝ, EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m))
+      𝓘(ℝ, E) (EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m)) M ∞)
+    (hΦ : IsHolomorphicToOrderAlongCore N Φ) (hN : N₀ + 2 ≤ N) :
+    ∃ γ₁ ∈ Ioo (0 : ℝ) 1, ∃ K A : ℝ, 0 ≤ A ∧ ∀ γ, 0 < γ → γ ≤ γ₁ → ∀ p,
+      (shape p).2 ≤ γ ^ 2 → (shape p).1 ≤ (1 + γ) ^ 2 → p ∈ Φ.source ∧
+      ∃ (y : M) (e : OpenPartialHomeomorph
+        (EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m)) E),
+        p ∈ e.source ∧ Φ p ∈ (chartAt E y).source ∧ DifferentiableAt ℝ e p ∧
+        DifferentiableAt ℝ e.symm (e p) ∧ ‖fderiv ℝ e.symm (e p)‖ ≤ K ∧
+        ‖conjWirtingerDeriv e p‖ ≤ A * γ ^ (N₀ + 1) ∧
+        ∀ u : EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m) → ℝ, ContDiff ℝ 2 u →
+          ContMDiffAt 𝓘(ℝ, E) 𝓘(ℝ) 2 (u ∘ Φ.symm) (Φ p) ∧
+          (u ∘ Φ.symm) ∘ (chartAt E y).symm = u ∘ e.symm ∧ chartAt E y (Φ p) = e p ∧
+          ∀ v, (leviForm u p v v).re -
+              A * γ ^ (N₀ + 1) * max ‖fderiv ℝ (fderiv ℝ u) p‖ ‖fderiv ℝ u p‖ * ‖v‖ ^ 2 ≤
+            (leviForm (u ∘ e.symm) (e p) (fderiv ℝ e p v) (fderiv ℝ e p v)).re := by
+  obtain ⟨γ₁, hγ₁, K, Cc, hCc, hcov⟩ := exists_uniform_bounds_modelChart Φ hΦ
+  obtain ⟨C₀, hC₀⟩ := le_re_leviForm_comp_symm
+    (V := EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m)) (W := E) K
+  set C₀' := max C₀ 0
+  have hC₀' : 0 ≤ C₀' := le_max_right _ _
+  refine ⟨γ₁, hγ₁, K, (3 * C₀' + 1) * Cc, by positivity, fun γ hγ hγγ₁ p ht hs ↦ ?_⟩
+  have hp := setOfPred_shape_le_subset_setOfPred_shape_le hγ.le hγγ₁ ⟨ht, hs⟩
+  obtain ⟨y, hpS, hcd, hcds, hK₁, hK₂, hK₃, ha, hb⟩ := hcov p hp.1 hp.2
+  set e := Φ.toOpenPartialHomeomorph.trans (chartAt E y)
+  obtain ⟨hpΦ, hy, hread⟩ := modelChart_reading Φ hpS
+  have hγ1 : γ ≤ 1 := hγγ₁.trans hγ₁.2.le
+  have hg : 0 ≤ Cc * γ ^ (N₀ + 1) := mul_nonneg hCc (pow_nonneg hγ.le _)
+  have hle : Cc * γ ^ (N₀ + 1) ≤ (3 * C₀' + 1) * Cc * γ ^ (N₀ + 1) := by nlinarith
+  refine ⟨hpΦ, y, e, hpS, hy, hcd.differentiableAt (by norm_num),
+    hcds.differentiableAt (by norm_num), hK₂,
+    ((le_pow_of_shape_le hCc hγ hγ1 ht hN ha hb le_rfl le_rfl).1.trans hle),
+    fun u hu ↦ ⟨(hread u hu).1, (hread u hu).2.1, (hread u hu).2.2, fun v ↦ ?_⟩⟩
+  -- The loss from the change of chart, by `le_re_leviForm_comp_symm`.
+  have hcomp := hC₀ e p hpS hcd hcds hK₁ hK₂ hK₃ u hu.contDiffAt v
+  set a := ‖conjWirtingerDeriv e p‖
+  set b := ‖fderiv ℝ (conjWirtingerDeriv e) p‖
+  set d₂ := ‖fderiv ℝ (fderiv ℝ u) p‖
+  set d₁ := ‖fderiv ℝ u p‖
+  have hd₂ : 0 ≤ d₂ := norm_nonneg (fderiv ℝ (fderiv ℝ u) p)
+  have hd₁ : 0 ≤ d₁ := norm_nonneg (fderiv ℝ u p)
+  obtain ⟨-, hX⟩ := le_pow_of_shape_le hCc hγ hγ1 ht hN ha hb hd₂ hd₁
+  have hD : 0 ≤ max d₂ d₁ := hd₁.trans (le_max_right _ _)
+  have hbound : C₀ * (a * d₂ + (a + b) * d₁) ≤
+      (3 * C₀' + 1) * Cc * γ ^ (N₀ + 1) * max d₂ d₁ :=
+    calc C₀ * (a * d₂ + (a + b) * d₁) ≤ C₀' * (a * d₂ + (a + b) * d₁) :=
+          mul_le_mul_of_nonneg_right (le_max_left _ _) (by positivity)
+      _ ≤ C₀' * (3 * Cc * γ ^ (N₀ + 1) * max d₂ d₁) := mul_le_mul_of_nonneg_left hX hC₀'
+      _ ≤ (3 * C₀' + 1) * Cc * γ ^ (N₀ + 1) * max d₂ d₁ := by
+          nlinarith [mul_nonneg hg hD]
+  have := mul_le_mul_of_nonneg_right hbound (sq_nonneg ‖v‖)
+  linarith
+
 /-- **Margins carried to the manifold by the chart along a disc.** Let `Φ` be a smooth partial
 diffeomorphism from the model space `ℂᵏ × ℂᵐ` to the complex manifold `M` that is holomorphic to
 order `N` along the core (`IsHolomorphicToOrderAlongCore`), as
@@ -248,63 +311,39 @@ theorem isManifoldStrictlyPlurisubharmonicAt_comp_modelChart_symm [IsManifold �
             (leviForm u p v v).re) →
         ∀ p, (shape p).2 ≤ γ ^ 2 → (shape p).1 ≤ (1 + γ) ^ 2 →
           IsManifoldStrictlyPlurisubharmonicAt E (u ∘ Φ.symm) (Φ p) := by
-  obtain ⟨γ₁, hγ₁, K, Cc, hCc, hcov⟩ := exists_uniform_bounds_modelChart Φ hΦ
-  obtain ⟨C₀, hC₀⟩ := le_re_leviForm_comp_symm
-    (V := EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m)) (W := E) K
-  set C₀' := max C₀ 0
-  have hden : 0 < 2 * (3 * C₀' * Cc + 1) := by positivity
-  refine ⟨min γ₁ (c / (2 * (3 * C₀' * Cc + 1))), ⟨lt_min hγ₁.1 (div_pos hc hden),
+  obtain ⟨γ₁, hγ₁, K, A, hA, hcov⟩ := exists_bounds_modelChart_handle Φ hΦ hN
+  have hden : 0 < 2 * A + 1 := by positivity
+  refine ⟨min γ₁ (c / (2 * A + 1)), ⟨lt_min hγ₁.1 (div_pos hc hden),
     (min_le_left _ _).trans hγ₁.2.le⟩, fun γ hγ ↦ ?_⟩
   have hγγ₁ : γ ≤ γ₁ := hγ.2.le.trans (min_le_left _ _)
-  have hγ1 : γ ≤ 1 := hγγ₁.trans hγ₁.2.le
-  have hcov' (p) (ht : (shape p).2 ≤ γ ^ 2) (hs : (shape p).1 ≤ (1 + γ) ^ 2) :=
-    hcov p (setOfPred_shape_le_subset_setOfPred_shape_le hγ.1.le hγγ₁ ⟨ht, hs⟩).1
-      (setOfPred_shape_le_subset_setOfPred_shape_le hγ.1.le hγγ₁ ⟨ht, hs⟩).2
-  refine ⟨fun p hp ↦ ?_, fun u hu hmargin p ht hs ↦ ?_⟩
-  · obtain ⟨y, hpS, -⟩ := hcov' p hp.1 hp.2
-    exact (modelChart_reading Φ hpS).1
-  obtain ⟨y, hpS, hcd, hcds, hK₁, hK₂, hK₃, ha, hb⟩ := hcov' p ht hs
-  set e := Φ.toOpenPartialHomeomorph.trans (chartAt E y)
+  refine ⟨fun p hp ↦ (hcov γ hγ.1 hγγ₁ p hp.1 hp.2).1, fun u hu hmargin p ht hs ↦ ?_⟩
+  obtain ⟨-, y, e, hpS, hy, hd, hds, -, -, hread⟩ := hcov γ hγ.1 hγγ₁ p ht hs
   -- `u ∘ Φ⁻¹` is `C²` at `Φ p`, and its Levi form is read in the chart at `y`.
-  obtain ⟨-, hy, hread⟩ := modelChart_reading Φ hpS
-  obtain ⟨hu', hsymm, hep⟩ := hread u hu
+  obtain ⟨hu', hsymm, hep, hcomp⟩ := hread u hu
   rw [isManifoldStrictlyPlurisubharmonicAt_iff_of_mem_maximalAtlas
     (IsManifold.chart_mem_maximalAtlas y) hy hu', hsymm, hep, isStrictlyPlurisubharmonicAt_iff]
   intro w hw
   -- Write `w = De_p v` with `v ≠ 0`.
   set v := fderiv ℝ e.symm (e p) w
-  have hvw : fderiv ℝ e p v = w := e.fderiv_apply_fderiv_symm_apply_of_mem_source hpS
-    (hcd.differentiableAt (by norm_num)) (hcds.differentiableAt (by norm_num)) w
+  have hvw : fderiv ℝ e p v = w := e.fderiv_apply_fderiv_symm_apply_of_mem_source hpS hd hds w
   have hv : v ≠ 0 := fun h ↦ hw (by rw [← hvw, h, map_zero])
   obtain ⟨hpsh, hm⟩ := hmargin p ht hs
-  have hcomp := hC₀ e p hpS hcd hcds hK₁ hK₂ hK₃ u hu.contDiffAt v
-  rw [hvw] at hcomp
-  set a := ‖conjWirtingerDeriv e p‖
-  set b := ‖fderiv ℝ (conjWirtingerDeriv e) p‖
-  set d₂ := ‖fderiv ℝ (fderiv ℝ u) p‖
-  set d₁ := ‖fderiv ℝ u p‖
-  set D := max d₂ d₁
+  have hcv := hcomp v
+  rw [hvw] at hcv
   have hL := isStrictlyPlurisubharmonicAt_iff.1 hpsh v hv
   have hmv := hm v
-  have hd₁ : 0 ≤ d₁ := norm_nonneg (fderiv ℝ u p)
-  obtain ⟨-, hX⟩ := le_pow_of_shape_le hCc hγ.1 hγ1 ht hN ha hb
-    (norm_nonneg (fderiv ℝ (fderiv ℝ u) p)) hd₁
-  have hγc : 3 * C₀' * Cc * γ ≤ c / 2 := by
-    have : γ ≤ c / (2 * (3 * C₀' * Cc + 1)) := hγ.2.le.trans (min_le_right _ _)
+  -- The loss from the change of chart is at most half the margin, since `A γ ≤ c / 2`.
+  set D := max ‖fderiv ℝ (fderiv ℝ u) p‖ ‖fderiv ℝ u p‖
+  have hD : 0 ≤ D := (norm_nonneg _).trans (le_max_right _ _)
+  have hγA : A * γ ≤ c / 2 := by
+    have : γ ≤ c / (2 * A + 1) := hγ.2.le.trans (min_le_right _ _)
     rw [le_div_iff₀ hden] at this
-    nlinarith [hγ.1, mul_nonneg (le_max_right C₀ 0) hCc]
-  have hX0 : 0 ≤ a * d₂ + (a + b) * d₁ := by positivity
-  have hbound : C₀ * (a * d₂ + (a + b) * d₁) ≤ (c / 2) * γ ^ N₀ * D :=
-    calc C₀ * (a * d₂ + (a + b) * d₁) ≤ C₀' * (a * d₂ + (a + b) * d₁) :=
-          mul_le_mul_of_nonneg_right (le_max_left _ _) hX0
-      _ ≤ C₀' * (3 * Cc * γ ^ (N₀ + 1) * D) := mul_le_mul_of_nonneg_left hX (le_max_right _ _)
-      _ = (3 * C₀' * Cc * γ) * (γ ^ N₀ * D) := by ring
-      _ ≤ (c / 2) * (γ ^ N₀ * D) :=
-          mul_le_mul_of_nonneg_right hγc (mul_nonneg (pow_nonneg hγ.1.le _)
-            (hd₁.trans (le_max_right d₂ d₁)))
-      _ = (c / 2) * γ ^ N₀ * D := by ring
-  have := mul_le_mul_of_nonneg_right hbound (sq_nonneg ‖v‖)
-  linarith
+    nlinarith [hγ.1]
+  have hγN : γ ^ (N₀ + 1) = γ * γ ^ N₀ := by ring
+  rw [hγN] at hcv
+  have h := mul_le_mul_of_nonneg_right hγA
+    (mul_nonneg (mul_nonneg (pow_nonneg hγ.1.le N₀) hD) (sq_nonneg ‖v‖))
+  linarith only [hcv, hL, hmv, h]
 
 /-- The step at one point of the proof of `isManifoldLeviPosLevelAt_comp_modelChart_symm`. Let
 `e` be differentiable at `p ∈ e.source`, with `e.symm` differentiable at `e p` and
@@ -398,73 +437,57 @@ theorem isManifoldLeviPosLevelAt_comp_modelChart_symm [IsManifold 𝓘(ℂ, E) 2
               (leviForm u p v v).re) →
         ∀ p, (shape p).2 ≤ γ ^ 2 → (shape p).1 ≤ (1 + γ) ^ 2 →
           IsManifoldLeviPosLevelAt E (u ∘ Φ.symm) (Φ p) := by
-  obtain ⟨γ₁, hγ₁, K, Cc, hCc, hcov⟩ := exists_uniform_bounds_modelChart Φ hΦ
-  obtain ⟨C₀, hC₀⟩ := le_re_leviForm_comp_symm
-    (V := EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m)) (W := E) K
-  set C₀' := max C₀ 0
+  obtain ⟨γ₁, hγ₁, K, A, hA, hcov⟩ := exists_bounds_modelChart_handle Φ hΦ hN
   set K' := max K 0
-  -- `X γ` bounds the two losses, relative to `γ ^ N₀ max ‖D²u p‖ ‖Du p‖ ‖v‖²`.
-  set X := 5 * K' * Cc + 3 * C₀' * Cc with hXdef
   have hK' : 0 ≤ K' := le_max_right _ _
-  have hden₁ : 0 < 8 * K' * Cc + 1 := by positivity
+  -- `X γ` bounds the two losses, relative to `γ ^ N₀ max ‖D²u p‖ ‖Du p‖ ‖v‖²`.
+  set X := 5 * K' * A + A with hXdef
+  have hden₁ : 0 < 8 * K' * A + 1 := by positivity
   have hden₂ : 0 < 8 * X + 1 := by positivity
-  refine ⟨min γ₁ (min (1 / (8 * K' * Cc + 1)) (c / (8 * X + 1))),
+  refine ⟨min γ₁ (min (1 / (8 * K' * A + 1)) (c / (8 * X + 1))),
     ⟨lt_min hγ₁.1 (lt_min (by positivity) (div_pos hc hden₂)), (min_le_left _ _).trans hγ₁.2.le⟩,
     fun γ hγ ↦ ?_⟩
   have hγγ₁ : γ ≤ γ₁ := hγ.2.le.trans (min_le_left _ _)
   have hγ1 : γ ≤ 1 := hγγ₁.trans hγ₁.2.le
   have hγ0 : 0 < γ := hγ.1
-  have hγK : 8 * K' * Cc * γ ≤ 1 := by
-    have : γ ≤ 1 / (8 * K' * Cc + 1) := hγ.2.le.trans ((min_le_right _ _).trans (min_le_left _ _))
+  have hγK : 8 * K' * A * γ ≤ 1 := by
+    have : γ ≤ 1 / (8 * K' * A + 1) := hγ.2.le.trans ((min_le_right _ _).trans (min_le_left _ _))
     rw [le_div_iff₀ hden₁] at this
     linarith only [this, hγ0]
   have hγX : X * γ ≤ c / 8 := by
     have : γ ≤ c / (8 * X + 1) := hγ.2.le.trans ((min_le_right _ _).trans (min_le_right _ _))
     rw [le_div_iff₀ hden₂] at this
     linarith only [this, hγ0]
-  have hcov' (p) (ht : (shape p).2 ≤ γ ^ 2) (hs : (shape p).1 ≤ (1 + γ) ^ 2) :=
-    hcov p (setOfPred_shape_le_subset_setOfPred_shape_le hγ.1.le hγγ₁ ⟨ht, hs⟩).1
-      (setOfPred_shape_le_subset_setOfPred_shape_le hγ.1.le hγγ₁ ⟨ht, hs⟩).2
-  refine ⟨fun p hp ↦ ?_, fun u hu hmargin p ht hs ↦ ?_⟩
-  · obtain ⟨y, hpS, -⟩ := hcov' p hp.1 hp.2
-    exact (modelChart_reading Φ hpS).1
-  obtain ⟨y, hpS, hcd, hcds, hK₁, hK₂, hK₃, ha, hb⟩ := hcov' p ht hs
-  set e := Φ.toOpenPartialHomeomorph.trans (chartAt E y)
+  refine ⟨fun p hp ↦ (hcov γ hγ0 hγγ₁ p hp.1 hp.2).1, fun u hu hmargin p ht hs ↦ ?_⟩
+  obtain ⟨-, y, e, hpS, hy, hd, hds, hK, ha, hread⟩ := hcov γ hγ0 hγγ₁ p ht hs
   -- `u ∘ Φ⁻¹` is `C²` at `Φ p`, and its levels are read in the chart at `y`.
-  obtain ⟨-, hy, hread⟩ := modelChart_reading Φ hpS
-  obtain ⟨hu', hsymm, hep⟩ := hread u hu
+  obtain ⟨hu', hsymm, hep, hcomp⟩ := hread u hu
   rw [isManifoldLeviPosLevelAt_iff_of_mem_maximalAtlas
     (IsManifold.chart_mem_maximalAtlas y) hy hu', hsymm, hep]
   obtain ⟨hlev, hm⟩ := hmargin p ht hs
   set a := ‖conjWirtingerDeriv e p‖
-  set b := ‖fderiv ℝ (conjWirtingerDeriv e) p‖
   set d₂ := ‖fderiv ℝ (fderiv ℝ u) p‖
-  set d₁ := ‖fderiv ℝ u p‖
-  set D := max d₂ d₁
+  set D := max d₂ ‖fderiv ℝ u p‖
   have hd₂ : 0 ≤ d₂ := norm_nonneg (fderiv ℝ (fderiv ℝ u) p)
-  have hd₁ : 0 ≤ d₁ := norm_nonneg (fderiv ℝ u p)
-  obtain ⟨ha', hX⟩ := le_pow_of_shape_le hCc hγ0 hγ1 ht hN ha hb hd₂ hd₁
+  have hD : 0 ≤ D := hd₂.trans (le_max_left _ _)
   have hγN : γ ^ (N₀ + 1) = γ * γ ^ N₀ := by ring
-  have hKa : K * a ≤ K' * (Cc * γ ^ (N₀ + 1)) :=
-    mul_le_mul (le_max_left K 0) ha' (norm_nonneg _) hK'
-  rw [hγN] at hKa hX
-  refine isLeviPosLevelAt_comp_symm_of_le hpS (hcd.differentiableAt (by norm_num))
-    (hcds.differentiableAt (by norm_num)) hK₂ (hu.differentiable (by norm_num) p)
-    (hC₀ e p hpS hcd hcds hK₁ hK₂ hK₃ u hu.contDiffAt) hlev hm (by positivity) ?_ ?_
-  · -- `8 K a ≤ 8 K' Cc γ γ ^ N₀ ≤ 1`.
-    have : 8 * K' * Cc * γ * γ ^ N₀ ≤ 8 * K' * Cc * γ * 1 :=
+  have hKa : K * a ≤ K' * (A * (γ * γ ^ N₀)) := by
+    rw [← hγN]
+    exact mul_le_mul (le_max_left K 0) ha (norm_nonneg _) hK'
+  rw [hγN] at hcomp
+  refine isLeviPosLevelAt_comp_symm_of_le hpS hd hds hK (hu.differentiable (by norm_num) p)
+    hcomp hlev hm (mul_nonneg (mul_nonneg hc.le (pow_nonneg hγ0.le _)) hD) ?_ ?_
+  · -- `8 K a ≤ 8 K' A γ γ ^ N₀ ≤ 1`.
+    have : 8 * K' * A * γ * γ ^ N₀ ≤ 8 * K' * A * γ * 1 :=
       mul_le_mul_of_nonneg_left (pow_le_one₀ hγ0.le hγ1) (by positivity)
     linarith only [hKa, this, hγK]
   · -- Both losses are at most `X γ γ ^ N₀ D ≤ c γ ^ N₀ D / 8`.
-    have h₁ : K * a * d₂ ≤ K' * (Cc * (γ * γ ^ N₀)) * D :=
-      mul_le_mul hKa (le_max_left d₂ d₁) hd₂ (by positivity)
-    have h₂ : C₀ * (a * d₂ + (a + b) * d₁) ≤ C₀' * (3 * Cc * (γ * γ ^ N₀) * D) :=
-      (mul_le_mul_of_nonneg_right (le_max_left _ _) (by positivity)).trans
-        (mul_le_mul_of_nonneg_left hX (le_max_right _ _))
+    have h₁ : K * a * d₂ ≤ K' * (A * (γ * γ ^ N₀)) * D :=
+      mul_le_mul hKa (le_max_left _ _) hd₂ (by positivity)
     have h₃ : X * γ * (γ ^ N₀ * D) ≤ c / 8 * (γ ^ N₀ * D) :=
       mul_le_mul_of_nonneg_right hγX (by positivity)
     rw [hXdef] at h₃
-    linarith only [h₁, h₂, h₃]
+    linarith only [h₁, h₃]
 
 end Chart
 
