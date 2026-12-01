@@ -15,10 +15,14 @@ public import TauCeti.Geometry.Symplectic.Manifold.AlmostComplex.Restriction
 public import TauCeti.Geometry.Symplectic.Lagrangian.Basic
 public import TauCeti.Geometry.Symplectic.Lagrangian.Embedding.Symplectic.Normal
 public import TauCeti.Geometry.Symplectic.Manifold.AlmostComplex.NormalBundle
+public import TauCeti.Geometry.Symplectic.Manifold.Volume
 import SymplecticGeometry.Geometry.Manifold.Immersion.TangentEndomorphism
 import SymplecticGeometry.Geometry.Symplectic.Manifold.Nijenhuis
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Opens
 import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.Pseudoholomorphic
+import SymplecticGeometry.Geometry.Symplectic.Manifold.ComplexOrientation
+import SymplecticGeometry.LinearAlgebra.ComplexStructure.Orientation
+import TauCeti.Geometry.Symplectic.Manifold.Orientation
 import SymplecticGeometry.LinearAlgebra.ComplexStructure.Hom
 import TauCeti.Geometry.Manifold.LocalDiffeomorph.MFDeriv
 import SymplecticGeometry.Geometry.Manifold.VectorField.Immersion
@@ -76,6 +80,13 @@ it has at `x`; this gives integrability by `isIntegrable_of_forall_exists_isLoca
 The hypothesis on the boundary is needed, since integrability asks for charts onto open subsets
 of the model space.
 
+Since the pull-back of a taming form `σ` tames the restriction, its symplectic orientation is the
+complex orientation of the restriction
+(`TauCeti.SmoothTwoForm.Tames.volumeOrientation_eq_orientation`,
+in `Symplectic/Manifold/ComplexOrientation.lean`). On a surface, a basis `(u, v)` of `T_c N` with
+`df v = J (df u)` has `v = J|_N u`, as `df_c` is injective, so it is positive by Tau Ceti's
+`TauCeti.SmoothAlmostComplexStructure.orientation_eq_orientationAt_of_apply_one_eq`.
+
 Nothing here assumes `N` nonempty or of positive dimension.
 
 Two related cases end the file. An open subset `U` needs no embedding: Tau Ceti restricts `J` to
@@ -132,6 +143,11 @@ both forms are antisymmetric. Only taming is used: the `σ`-orthogonal need not 
   `TauCeti.SmoothTwoForm.IsKahler.restrict`: vanishing of the Nijenhuis tensor and the Kähler
   condition pass to complex submanifolds.
 * `TauCeti.SmoothTwoForm.Tames.complex_submanifold`: these statements together.
+* `TauCeti.SmoothTwoForm.Tames.orientationAt_volumeOrientation_restrict`,
+  `TauCeti.SmoothTwoForm.Tames.orientation_eq_orientationAt_volumeOrientation_restrict`: the
+  symplectic orientation of the pull-back of a taming form is the complex orientation of the
+  restricted structure; on a surface, the bases `(u, v)` with `df v = J (df u)` are positive for
+  it.
 * `TauCeti.SmoothAlmostComplexStructure.IsIntegrable.restrict`: integrability passes to the
   restriction on a boundaryless submanifold.
 * `TauCeti.SmoothTwoForm.Tames.restrictOpen`, `TauCeti.SmoothTwoForm.Compatible.restrictOpen`:
@@ -430,6 +446,35 @@ theorem Tames.complex_submanifold (hσ : σ.Tames J) :
   ⟨(hσ.restrict hJ).isNondegenerate, hσ.restrict hJ, fun h ↦ h.restrict hJ,
     fun h ↦ ⟨hσ.isSymplecticSubmanifoldEmbedding hJ, hσ.isSymplectic_mpullback hJ
       ⟨h, hσ.isNondegenerate⟩⟩, fun h ↦ h.restrict hJ⟩
+
+/-! ### The orientation of a complex submanifold -/
+
+omit [FiniteDimensional ℝ E] in
+/-- If `σ` tames `J`, then on a complex submanifold of dimension `2 n`, at every point `c`, the
+symplectic orientation of the pull-back of `σ` is the complex orientation of the restricted
+structure at `c`, reindexed from `Fin (finrank ℝ (T_c N))` to `Fin (2 n)`. -/
+theorem Tames.orientationAt_volumeOrientation_restrict (hσ : σ.Tames J) {n : ℕ}
+    (hE' : Module.finrank ℝ E' = 2 * n) (c : N) :
+    ((hσ.restrict hJ).isNondegenerate.volumeOrientation hE').orientationAt c =
+      Orientation.reindex ℝ _ (finCongr (n := Module.finrank ℝ (TangentSpace I' c)) hE')
+        (((J.restrict f hJ).almostComplexStructureAt c).orientation rfl) := by
+  rw [(hσ.restrict hJ).orientationAt_volumeOrientation]
+  -- The tangent space of `N` at `c` is `E'`, with its instances.
+  exact AlmostComplexStructure.orientation_eq_reindex _ hE'
+
+omit [FiniteDimensional ℝ E] in
+/-- **The symplectic orientation of a complex curve.** If `σ` tames `J` and `f` embeds a surface
+`N` so that `J` preserves its tangent images, then every basis `(u, v)` of `T_c N` with
+`df v = J (df u)` is positive for the symplectic orientation of the pull-back of `σ`. -/
+theorem Tames.orientation_eq_orientationAt_volumeOrientation_restrict (hσ : σ.Tames J)
+    (hE' : Module.finrank ℝ E' = 2) {c : N} (b : Module.Basis (Fin 2) ℝ (TangentSpace I' c))
+    (hb : mfderiv I' I f c (b 1) = J (f c) (mfderiv I' I f c (b 0))) :
+    b.orientation =
+      ((hσ.restrict hJ).isNondegenerate.volumeOrientation (n := 1) hE').orientationAt c := by
+  rw [(hσ.restrict hJ).volumeOrientation_eq_orientation]
+  exact (J.restrict f hJ).orientation_eq_orientationAt_of_apply_one_eq hE'
+    (f.isImmersion.mfderiv_injective (by simp) c
+      ((SmoothAlmostComplexStructure.mfderiv_restrict_apply hJ c (b 0)).trans hb.symm)).symm
 
 end SmoothTwoForm
 
