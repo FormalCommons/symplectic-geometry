@@ -8,6 +8,8 @@ module
 public import SymplecticGeometry.Geometry.Symplectic.Fibration.Basic
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Smooth
 import SymplecticGeometry.Geometry.Manifold.FiberBundle.MapFiber
+import SymplecticGeometry.Geometry.Symplectic.Manifold.Surface
+import SymplecticGeometry.Geometry.Symplectic.Manifold.Volume
 import TauCeti.Geometry.Manifold.DifferentialForm.Closed
 
 /-!
@@ -119,11 +121,17 @@ theorem IsOrientedCompatible.of_apply_eq_mpullback_snd_trivAt (hA : A.IsContMDif
         exact (A.trivAt b).mpullback_fiberInclusionMap_mpullback_eq_zero hb' two_ne_zero
           β.val
   -- Through the derivative of a chart, the form is the product of the area forms of `β` and `σ`.
+  have hβ' := hβ.isSymplectic.isNondegenerate
+  have hσ' := hσ.isSymplectic.isNondegenerate
   refine .of_apply_mfderiv_symm_eq_prod_shear
     (hτc.add ((SmoothForm.isClosed_of_finrank_le hEB.le β).mpullback _ _))
     (fun b _ hb' ↦ by rw [hR.mpullback_fiberInclusionMap_eq hA hb']; exact hσ)
-    fun b x hx ↦ ⟨β, hβ, σ, hσ, 0, fun X Y ↦ ?_⟩
-  rw [LinearMap.zero_apply, LinearMap.zero_apply, add_zero, add_zero]
+    fun b x hx ↦ ⟨_, hβ'.orientation_symplecticFormAt_of_isPositive _ hβ _, _,
+      hσ'.orientation_symplecticFormAt_of_isPositive _ hσ _, 0, fun X Y ↦ ?_⟩
+  rw [LinearMap.zero_apply, LinearMap.zero_apply, add_zero, add_zero,
+    TauCeti.SmoothTwoForm.IsNondegenerate.symplecticFormAt_apply,
+    TauCeti.SmoothTwoForm.IsNondegenerate.symplecticFormAt_apply,
+    ← SmoothForm.bilinFormAt_apply, ← SmoothForm.bilinFormAt_apply]
   exact add_mpullback_apply_mfderiv_symm hA β hx (hτ b x hx) X Y
 
 end TauCeti.MapFiber.Atlas

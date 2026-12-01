@@ -11,6 +11,7 @@ public import SymplecticGeometry.Geometry.Manifold.Orientation.PositiveForm
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Smooth
 import SymplecticGeometry.Geometry.Manifold.FiberBundle.MapFiber
 import SymplecticGeometry.Geometry.Symplectic.Manifold.Surface
+import SymplecticGeometry.Geometry.Symplectic.Manifold.Volume
 import TauCeti.Geometry.Manifold.DifferentialForm.Closed
 
 /-!
@@ -36,7 +37,9 @@ derivative `D` of a chart at a point `x` over `b'`, with fibre coordinate `u`, t
 where `γ = β + c μ(u)(ξ₀) F_α` at `b'` and `N a = α(ds a) X_{ξ₀}(u)` for the local section `s` of
 the chart (`SymplecticGeometry.IsCircleConnectionForm.associatedForm_apply_mfderiv_symm`). This is
 the pull-back of the product of the area forms `γ` and `c σ_u` along a shear, and `γ` and `c σ`
-are positive for `oB` and `oF`, so the criterion
+are positive for `oB` and `oF`, so their linear forms have the orientations of `oB` and `oF`
+(`TauCeti.SmoothTwoForm.IsNondegenerate.orientation_symplecticFormAt_of_isPositive`) and the
+criterion
 `TauCeti.MapFiber.Atlas.IsOrientedCompatible.of_apply_mfderiv_symm_eq_prod_shear`
 (`Fibration/Basic.lean`) gives compatibility. Closedness needs no
 hypothesis: two-forms on the surface `B` are closed, and so is `σ`, hence `Θ`.
@@ -167,13 +170,17 @@ theorem IsCircleConnectionForm.isOrientedCompatible_smul_associatedForm_add
           SmoothForm.mpullback _ hA.contMDiff_proj β) = c • σ := by
     simp [(restrictsTo_associatedForm hμ hσG
       (isConnectionForm_mapCoeff_iff.2 hα)).mpullback_fiberInclusionMap_eq hA hb']
+  have hβ' (v : F) := (hβ v).isSymplectic.isNondegenerate
+  have hcσ' := hcσ.isSymplectic.isNondegenerate
   -- Through the derivative of a chart, the form is a product of area forms pulled back by a shear.
   -- At a point `x` of a chart with `e x = (b', u)`, the shear is `a ↦ α(ds a) X_{ξ₀}(u)`.
   refine .of_apply_mfderiv_symm_eq_prod_shear (((isClosed_associatedForm
       hσ.isSymplectic.isClosed hμ hσG _).smul c).add
       ((SmoothForm.isClosed_of_finrank_le hEB.le β).mpullback _ _))
     (fun b b' hb' ↦ by rw [hfib b b' hb']; exact hcσ)
-    fun b x hx ↦ ⟨_, hβ (((𝒜).trivAt b) x).2, c • σ, hcσ,
+    fun b x hx ↦ ⟨_,
+      (hβ' (((𝒜).trivAt b) x).2).orientation_symplecticFormAt_of_isPositive _ (hβ _) _, _,
+      hcσ'.orientation_symplecticFormAt_of_isPositive _ hcσ _,
       ((ContinuousLinearMap.toSpanSingleton ℝ
         (fundamentalVectorField (I := 𝓡 1) (G := Circle) IF circleLieGenerator
           (((𝒜).trivAt b) x).2)).comp
@@ -181,6 +188,9 @@ theorem IsCircleConnectionForm.isOrientedCompatible_smul_associatedForm_add
         (α.val (manifoldLocalSection Circle P b (((𝒜).trivAt b) x).1))).comp
         (mfderiv IB (IB.prod (𝓡 1)) (manifoldLocalSection Circle P b)
           (((𝒜).trivAt b) x).1))).toLinearMap, fun X Y ↦ ?_⟩
+  rw [TauCeti.SmoothTwoForm.IsNondegenerate.symplecticFormAt_apply,
+    TauCeti.SmoothTwoForm.IsNondegenerate.symplecticFormAt_apply,
+    ← SmoothForm.bilinFormAt_apply, ← SmoothForm.bilinFormAt_apply]
   refine (smul_associatedForm_add_apply_mfderiv_symm hμ hσG hα c β hx X Y).trans ?_
   congr 3 <;> simp [Matrix.vec_single_eq_const]
 

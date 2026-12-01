@@ -68,8 +68,9 @@ to the product orientation `oB × oF`.
   and conversely `TauCeti.MapFiber.Atlas.IsOrientedCompatible.of_isPositive_mpullback`.
 * `TauCeti.MapFiber.Atlas.IsOrientedCompatible.of_apply_mfderiv_symm_eq_prod_shear`: over a
   surface base and fibre, a closed form whose fibre pull-backs are positive is compatible when
-  every chart reads it, through the inverse of its derivative, as the product of two positive
-  area forms followed by a shear `(a, w) ↦ (a, w + N a)`.
+  every chart reads it, through the inverse of its derivative, as the product of two linear
+  symplectic forms on the tangent spaces, with the orientations of `oB` and `oF` there, followed
+  by a shear `(a, w) ↦ (a, w + N a)`.
 * `TauCeti.MapFiber.Atlas.IsOrientedCompatible.mpullback_diffeomorph_symm`: along a
   diffeomorphism `Φ` over the base whose fibre diffeomorphisms
   (`Bundle.Trivialization.fiberDiffeomorph`), read over each point through the chart of the
@@ -101,7 +102,7 @@ carries `oF` to `oF'`
 ## References
 
 * [D. McDuff, D. Salamon, *Introduction to Symplectic Topology*, 3rd ed.][McDuffSalamon2017],
-  §6.1 and Definition 6.2.1.
+  §6.1, Definition 6.2.1 and Theorem 6.3.3.
 -/
 
 public section
@@ -363,72 +364,50 @@ theorem of_isPositive_mpullback {oF : TauCeti.Manifold.Orientation IF F (Fin 2)}
 /-- **Compatibility from charts that read the form as a sheared product.** Let the base and the
 model fibre be surfaces oriented by `oB` and `oF`, and let `τ` be a closed two-form on `M` whose
 pull-back to each fibre, read through a chart, is positive for `oF`. Suppose that at each point
-`x` of the source of a chart `e = A.trivAt b`, with derivative `D` there, there are two-forms `β`
-on `B` positive for `oB` and `σ` on `F` positive for `oF`, and a linear map `N` from the tangent
-space of `B` at `(e x).1` to that of `F` at `(e x).2`, such that
-`τ_x (D⁻¹ X, D⁻¹ Y) = β (X.1, Y.1) + σ (X.2 + N X.1, Y.2 + N Y.1)` for all `X` and `Y`. Then `τ`
-is compatible with the oriented atlas `A`. -/
+`x` of the source of a chart `e = A.trivAt b`, with derivative `D` there, there are a symplectic
+form `β` on the tangent space of `B` at `(e x).1` whose symplectic orientation is that of `oB`
+there, a symplectic form `σ` on the tangent space of `F` at `(e x).2` whose symplectic
+orientation is that of `oF` there, and a linear map `N` from the first tangent space to the
+second, such that `τ_x (D⁻¹ X, D⁻¹ Y) = β (X.1, Y.1) + σ (X.2 + N X.1, Y.2 + N Y.1)` for all `X`
+and `Y`. Then `τ` is compatible with the oriented atlas `A`. -/
 theorem of_apply_mfderiv_symm_eq_prod_shear {oB : TauCeti.Manifold.Orientation IB B (Fin 2)}
     {oF : TauCeti.Manifold.Orientation IF F (Fin 2)} (hτ : τ.IsClosed)
     (hpos : ∀ b b' (hb' : b' ∈ (A.trivAt b).baseSet),
       oF.IsPositive (SmoothForm.mpullback ((A.trivAt b).fiberInclusionMap hb')
         ((A.trivAt b).contMDiff_fiberInclusionMap (hA.contMDiffOn_trivAt_symm b) hb') τ).val)
-    (hchart : ∀ b x (hx : x ∈ (A.trivAt b).source), ∃ β : SmoothTwoForm IB B,
-      oB.IsPositive β.val ∧ ∃ σ : SmoothTwoForm IF F, oF.IsPositive σ.val ∧
-        ∃ N : TangentSpace IB ((A.trivAt b) x).1 →ₗ[ℝ] TangentSpace IF ((A.trivAt b) x).2,
-          ∀ X Y : TangentSpace IB ((A.trivAt b) x).1 × TangentSpace IF ((A.trivAt b) x).2,
-            τ.bilinFormAt x
-                (((hA.mdifferentiable_trivAt (by simp) b).mfderiv hx).toLinearEquiv.symm X)
-                (((hA.mdifferentiable_trivAt (by simp) b).mfderiv hx).toLinearEquiv.symm Y) =
-              β.bilinFormAt ((A.trivAt b) x).1 X.1 Y.1 +
-                σ.bilinFormAt ((A.trivAt b) x).2 (X.2 + N X.1) (Y.2 + N Y.1)) :
+    (hchart : ∀ b x (hx : x ∈ (A.trivAt b).source),
+      ∃ β : TauCeti.SymplecticForm (TangentSpace IB ((A.trivAt b) x).1),
+        β.orientation (oB.card_eq.symm.trans (Fintype.card_fin 2)) =
+          oB.orientationAt ((A.trivAt b) x).1 ∧
+      ∃ σ : TauCeti.SymplecticForm (TangentSpace IF ((A.trivAt b) x).2),
+        σ.orientation (oF.card_eq.symm.trans (Fintype.card_fin 2)) =
+          oF.orientationAt ((A.trivAt b) x).2 ∧
+      ∃ N : TangentSpace IB ((A.trivAt b) x).1 →ₗ[ℝ] TangentSpace IF ((A.trivAt b) x).2,
+        ∀ X Y : TangentSpace IB ((A.trivAt b) x).1 × TangentSpace IF ((A.trivAt b) x).2,
+          τ.bilinFormAt x
+              (((hA.mdifferentiable_trivAt (by simp) b).mfderiv hx).toLinearEquiv.symm X)
+              (((hA.mdifferentiable_trivAt (by simp) b).mfderiv hx).toLinearEquiv.symm Y) =
+            β X.1 Y.1 + σ (X.2 + N X.1) (Y.2 + N Y.1)) :
     A.IsOrientedCompatible hA oB oF τ := by
-  have hEB : Module.finrank ℝ EB = 2 := by simpa using oB.card_eq.symm
-  have hEF : Module.finrank ℝ EF = 2 := by simpa using oF.card_eq.symm
   have hd (b : B) : (A.trivAt b).toOpenPartialHomeomorph.MDifferentiable IM (IB.prod IF) :=
     hA.mdifferentiable_trivAt (by simp) b
-  -- Through `D`, the form is the pull-back of the product of the area forms by a shear.
-  have key (b : B) {x : M} (hx : x ∈ (A.trivAt b).source) :
-      ∃ β : SmoothTwoForm IB B, oB.IsPositive β.val ∧ ∃ σ : SmoothTwoForm IF F,
-        oF.IsPositive σ.val ∧ ∃ hβ : β.IsNondegenerate, ∃ hσ : σ.IsNondegenerate,
-        ∃ N : TangentSpace IB ((A.trivAt b) x).1 →ₗ[ℝ] TangentSpace IF ((A.trivAt b) x).2,
-          ∀ X Y : TangentSpace IB ((A.trivAt b) x).1 × TangentSpace IF ((A.trivAt b) x).2,
-            τ.bilinFormAt x (((hd b).mfderiv hx).toLinearEquiv.symm X)
-                (((hd b).mfderiv hx).toLinearEquiv.symm Y) =
-              hβ.symplecticFormAt ((A.trivAt b) x).1 X.1 Y.1 +
-                hσ.symplecticFormAt ((A.trivAt b) x).2
-                  (X.2 + N X.1) (Y.2 + N Y.1) := by
-    obtain ⟨β, hβ, σ, hσ, N, hN⟩ := hchart b x hx
-    refine ⟨β, hβ, σ, hσ, hβ.isSymplectic.isNondegenerate, hσ.isSymplectic.isNondegenerate, N,
-      fun X Y ↦ ?_⟩
-    rw [TauCeti.SmoothTwoForm.IsNondegenerate.symplecticFormAt_apply,
-      TauCeti.SmoothTwoForm.IsNondegenerate.symplecticFormAt_apply,
-      ← SmoothForm.bilinFormAt_apply, ← SmoothForm.bilinFormAt_apply]
-    exact hN X Y
   have hω : τ.IsNondegenerate := by
     refine SmoothTwoForm.isNondegenerate_def.2 fun x ↦ ?_
-    obtain ⟨_, _, _, _, _, _, N, hN⟩ := key _ ((A.trivAt _).mem_source.2 (A.mem_baseSet_trivAt _))
-    exact TauCeti.SymplecticForm.nondegenerate_of_apply_symm_eq_prod_shear _ _ N _ hN
+    obtain ⟨β, -, σ, -, N, hN⟩ :=
+      hchart _ x ((A.trivAt _).mem_source.2 (A.mem_baseSet_trivAt _))
+    exact TauCeti.SymplecticForm.nondegenerate_of_apply_symm_eq_prod_shear β σ N _ hN
   refine .of_isPositive_mpullback ⟨hτ, hω⟩ hpos fun b x hx ↦ ?_
-  have hM : Module.finrank ℝ EM = 2 + 2 := by rw [hA.finrank_eq_add (by simp) x, hEB, hEF]
+  have hM : Module.finrank ℝ EM = 2 + 2 := by
+    rw [hA.finrank_eq_add (by simp) x, ← oB.card_eq, ← oF.card_eq, Fintype.card_fin]
   refine ⟨hM, ?_⟩
-  obtain ⟨β, hβ, σ, hσ, hβ', hσ', N, hN⟩ := key b hx
+  obtain ⟨β, hβ, σ, hσ, N, hN⟩ := hchart b x hx
   rw [TauCeti.Manifold.Orientation.isOrientationPreservingAt_iff]
   refine ⟨(hd b).mfderiv hx, ContinuousLinearMap.ext fun u ↦ congrFun ((hd b).coe_mfderiv hx) u,
     ?_⟩
-  -- The two area forms have the orientations `oB` and `oF`, being positive for them.
-  have h₁ : oB.orientationAt ((A.trivAt b) x).1 =
-      (hβ'.symplecticFormAt ((A.trivAt b) x).1).orientation hEB := by
-    rw [← hβ'.orientation_eq_of_isPositive hEB hβ,
-      TauCeti.SmoothTwoForm.IsNondegenerate.orientationAt_orientation]
-  have h₂ : oF.orientationAt ((A.trivAt b) x).2 =
-      (hσ'.symplecticFormAt ((A.trivAt b) x).2).orientation hEF := by
-    rw [← hσ'.orientation_eq_of_isPositive hEF hσ,
-      TauCeti.SmoothTwoForm.IsNondegenerate.orientationAt_orientation]
   rw [TauCeti.SmoothTwoForm.IsNondegenerate.orientationAt_orientation,
-    TauCeti.Manifold.Orientation.orientationAt_prod, h₁, h₂]
+    TauCeti.Manifold.Orientation.orientationAt_prod, ← hβ, ← hσ]
   refine TauCeti.SymplecticForm.map_orientation_of_apply_symm_eq_prod_shear
-    (V := TangentSpace IM x) _ _ N _ (hω.symplecticFormAt x) (fun X Y ↦ ?_) hEB hEF hM
+    (V := TangentSpace IM x) _ _ N _ (hω.symplecticFormAt x) (fun X Y ↦ ?_) _ _ hM
   rw [TauCeti.SmoothTwoForm.IsNondegenerate.toBilinForm_symplecticFormAt]
   exact hN X Y
 
