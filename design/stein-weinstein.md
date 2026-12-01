@@ -6518,10 +6518,10 @@ containing `ι '' closedBall 0 1`:
         and the second term is at most `7 * u * s'`: `0 ≤ m' ≤ 1`, and
         on the Struwe piece `-X_S' = √(log x) / (x / 2 - √(log x))` at
         `S = x * δ`, which is at most `7`. With
-        `u * η' = c₁ * F' ((u - u_c) / Δ₂)`, `u_c` the label of `t_c` and
+        `u * η' = c₁ * F' ((u - u_t) / Δ₂)`, `u_t` the label of `t_c` and
         `c₁ ≥ ℓ` an absolute constant times a power of `1 / γ`, `c` is
         that too, and `c ≥ X / 2` once `F' = 1`. On the switch-on
-        `Icc u_c (u_c + Δ₂)` with `Δ₂ = δ * u_m / (100 * (c₁ + 1))` the
+        `Icc u_t (u_t + Δ₂)` with `Δ₂ = δ * u_m / (100 * (c₁ + 1))` the
         crossing moves by at most `δ / 50` along the lead-in, and so
         stays where the dilation carries `𝓢`, as before `t_c`. After
         it, `η ≥ δ / 25` by the time `s = s₀ + δ / 200`, as `u * s' ≤ 1 / 60`.
