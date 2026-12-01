@@ -257,13 +257,10 @@ theorem pencilMap_eventuallyEq_comp_blowdown {G : M → ℙ ℂ (Fin 2 → ℂ)}
     (hG : ∀ y : B.complOpens, G y = π y) {x : Blowup c} (hx : x ∉ exceptionalDivisor c)
     (hB : blowdown c x ∉ B) :
     pencilMap c π g =ᶠ[𝓝 x] G ∘ blowdown c := by
-  have hopen : IsOpen ((exceptionalDivisor c)ᶜ ∩ blowdown c ⁻¹' (B : Set M)ᶜ) :=
-    (isClosed_exceptionalDivisor c).isOpen_compl.inter
-      (B.finite_toSet.isClosed.isOpen_compl.preimage (blowdown c).continuous)
-  filter_upwards [hopen.mem_nhds ⟨hx, hB⟩] with y hy
-  have hy2 : blowdown c y ∈ B.complOpens := Finset.mem_complOpens.2 hy.2
-  rw [pencilMap_of_notMem hy.1 hy2, comp_apply]
-  exact (hG ⟨_, hy2⟩).symm
+  filter_upwards [isOpen_compl_exceptionalDivisor_inter_preimage.mem_nhds
+    ⟨hx, Finset.mem_complOpens.2 hB⟩] with y hy
+  rw [pencilMap_of_notMem hy.1 hy.2, comp_apply]
+  exact (hG ⟨_, hy.2⟩).symm
 
 /-- Off the exceptional divisor, the pencil map of the blowup agrees near `x` with `π ∘ f`, for
 any map `f` to `B.complOpens` that agrees near `x` with the blowdown. -/
@@ -300,8 +297,7 @@ theorem contMDiffAt_pencilMap
   have hD : x ∉ exceptionalDivisor c := fun h ↦ hr (by
     obtain ⟨y, -, rfl⟩ := (mem_exceptionalDivisor_iff c).1 h
     exact mem_range_self y)
-  have hB : blowdown c x ∉ B := fun h ↦ hx (mem_blowdownPreimage.2
-    ⟨h, by rwa [Ne, blowdown_eq_center_iff]⟩)
+  have hB := Finset.mem_complOpens.1 ((blowdown_mem_complOpens_iff hD).2 hx)
   -- An extension of `π` to `M`, smooth at the blowdown of `x`.
   have hπ' := (hπs ⟨blowdown c x, Finset.mem_complOpens.2 hB⟩).extend_subtypeVal
     (fun _ ↦ g • (lift c x).pr)

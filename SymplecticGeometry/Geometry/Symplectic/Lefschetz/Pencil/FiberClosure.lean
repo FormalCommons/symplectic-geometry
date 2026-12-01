@@ -99,9 +99,8 @@ theorem mapsTo_blowdown_fiberClosure_pencilMap (hp₀ : p₀ ∈ B) :
   · exact .inl (mem_blowdownPreimage.1 h).1
   by_cases hD : x ∈ exceptionalDivisor c
   · exact .inl (((blowdown_eq_center_iff c).2 hD).symm ▸ hp₀)
-  by_cases hB : blowdown c x ∈ B
-  · exact absurd (mem_blowdownPreimage.2 ⟨hB, by rwa [Ne, blowdown_eq_center_iff]⟩) h
-  · exact .inr ⟨Finset.mem_complOpens.2 hB, by rwa [← pencilMap_of_notMem (π := π) (g := g) hD]⟩
+  exact .inr ⟨(blowdown_mem_complOpens_iff hD).2 h,
+    by rwa [← pencilMap_of_notMem (π := π) (g := g) hD]⟩
 
 /-- **The blowdown maps fibre closures onto fibre closures.** Every point of the fibre closure of
 `π` over `t` is the blowdown of a point of the fibre closure of the pencil map of the blowup over
@@ -118,7 +117,7 @@ theorem surjOn_blowdown_fiberClosure_pencilMap :
   refine ⟨x, mem_fiberClosure_comp_val_iff.2 ?_, rfl⟩
   rcases mem_fiberClosure_iff.1 hy with h | ⟨hB, ht⟩
   · exact .inl (mem_blowdownPreimage.2 ⟨h, hy₀⟩)
-  · refine .inr ⟨fun h ↦ Finset.mem_complOpens.1 hB (mem_blowdownPreimage.1 h).1, ?_⟩
+  · refine .inr ⟨(blowdown_mem_complOpens_iff hxD).1 hB, ?_⟩
     rwa [pencilMap_of_notMem hxD hB]
 
 /-- **The blowdown is injective on fibre closures.** The blowdown is injective on each fibre
