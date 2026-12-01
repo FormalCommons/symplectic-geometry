@@ -14,14 +14,12 @@ import Mathlib.Analysis.SpecialFunctions.Sqrt
 import TauCeti.Analysis.Matrix.OrthogonalRows
 import TauCeti.Geometry.Manifold.LocalDiffeomorph.Constructions
 import TauCeti.Geometry.Manifold.LocalDiffeomorph.MFDeriv
-import SymplecticGeometry.Geometry.Manifold.Diffeomorph.RestrictScalars
 import SymplecticGeometry.Analysis.Complex.Euclidean.Space
 import SymplecticGeometry.LinearAlgebra.Matrix.DotProduct
 import SymplecticGeometry.Geometry.Manifold.ContMDiff.RestrictScalars
 import SymplecticGeometry.Analysis.InnerProductSpace.PiL2
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Pullback.Smooth
 import SymplecticGeometry.LinearAlgebra.Projectivization.Basic
-import SymplecticGeometry.LinearAlgebra.Projectivization.Action
 
 /-!
 # Darboux charts of the Fubini–Study form
@@ -385,14 +383,12 @@ theorem exists_darbouxChart_compl_hyperplane (ℓ : Module.Dual ℂ (Fin (n + 1)
     simp only [mulVec, dotProduct, W, hQ0, hℓa, Finset.mul_sum]
     exact Finset.sum_congr rfl fun i _ ↦ by ring
   -- The action `D` of `W` sends the complement of the hyperplane `ℓ = 0` to the affine open of `0`.
-  set D := (mapDiffeomorph (UnitaryGroup.toLinearEquiv W) ∞).restrictScalars' ℝ
-  have hDW : ⇑D = fun x ↦ W • x := by
-    funext x
-    rw [Diffeomorph.coe_restrictScalars', coe_mapDiffeomorph,
-      UnitaryGroup.map_toLinearEquiv_projectivization]
+  set D : ℙ ℂ (Fin (n + 1) → ℂ) ≃ₘ^∞⟮𝓘(ℝ, Fin n → ℂ), 𝓘(ℝ, Fin n → ℂ)⟯ ℙ ℂ (Fin (n + 1) → ℂ) :=
+    Diffeomorph.constSmul 𝓘(ℝ, Fin n → ℂ) ∞ W
+  have hDW : ⇑D = fun x ↦ W • x := Diffeomorph.coe_constSmul W
   have hDmk (v : Fin (n + 1) → ℂ) (hv : v ≠ 0) : D (mk ℂ v hv) ∈ affineOpen 0 ↔ ℓ v ≠ 0 := by
-    rw [Diffeomorph.coe_restrictScalars', coe_mapDiffeomorph, map_mk, mk_mem_affineOpen_iff]
-    simp [UnitaryGroup.toLinearEquiv, hW, c, ha]
+    rw [Diffeomorph.constSmul_apply, smul_mk, mk_mem_affineOpen_iff]
+    simp [Submonoid.smul_def, Matrix.smul_eq_mulVec, hW, c, ha]
   refine ⟨D.toPartialDiffeomorph.trans (fubiniStudyDarbouxChart n 0), ?_,
     by simp [fubiniStudyDarbouxChart_target],
     fun v hv ↦ by simpa [fubiniStudyDarbouxChart_source] using hDmk v hv,
