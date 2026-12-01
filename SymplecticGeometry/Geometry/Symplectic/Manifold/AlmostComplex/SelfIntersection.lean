@@ -7,10 +7,10 @@ module
 
 public import Mathlib.Geometry.Manifold.Instances.Real
 public import SymplecticGeometry.Geometry.Manifold.Complex.HomologicalOrientation
-public import SymplecticGeometry.Geometry.Manifold.Orientation.DualClass
 public import SymplecticGeometry.Geometry.Manifold.ModelTransport.Remodel
 public import SymplecticGeometry.Geometry.Manifold.Orientation.Diffeomorph
 public import SymplecticGeometry.Geometry.Manifold.SmoothEmbedding.Diffeomorph
+public import SymplecticGeometry.Geometry.Manifold.SmoothEmbedding.NormalSpace.DualClass.Basic
 public import SymplecticGeometry.Geometry.Manifold.SmoothEmbedding.NormalSpace.CompDiffeomorphOfBoundaryless
 public import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.NormalOrientation
 public import SymplecticGeometry.Topology.VectorBundle.Complex.FirstChernClass
@@ -19,9 +19,9 @@ public import TauCeti.AlgebraicTopology.Cohomology.IntegralCup
 public import TauCeti.AlgebraicTopology.Singular.LocalHomology.Orientation.Smooth
 public import TauCeti.Geometry.Symplectic.Manifold.JHolomorphic
 public import TauCeti.Geometry.Manifold.Immersion.NormalSpace.Basic
-import SymplecticGeometry.AlgebraicTopology.Cohomology.Cap.IntegralKronecker
 import SymplecticGeometry.AlgebraicTopology.Cohomology.FundamentalClass
 import SymplecticGeometry.AlgebraicTopology.Cohomology.MapComp
+import SymplecticGeometry.Geometry.Manifold.Orientation.DualClass
 import SymplecticGeometry.Geometry.Manifold.Orientation.FundamentalClass
 import SymplecticGeometry.Geometry.Manifold.SmoothEmbedding.NormalSpace.ThomPairMap
 import SymplecticGeometry.Topology.VectorBundle.Complex.Structure
@@ -81,10 +81,9 @@ orientation of `M`.
 * `TauCeti.SmoothEmbedding.selfIntersectionNumber_eq_evalFundamentalClass_singularCup_dualClass`:
   for a compact four-manifold `X` oriented by `J` along `f(M)`, and `M` oriented by the structure
   that `J` induces on it, the number is `⟨d ⌣ d, [X]⟩` for the dual class `d ∈ H²(X)` of `f` and
-  the normal orientation that these orientations induce. The proof pairs the cup square with
-  `[X]` as `⟨d, [X] ⌢ d⟩` (`TopCat.singularKronecker_singularCup_integralCoeffComul`), uses
-  `d ⌢ [X] = f_* [M]` (`TauCeti.SmoothEmbedding.dualClass_cap_fundamentalClass`) and that `d`
-  restricts along `f` to the Euler class of the normal bundle
+  the normal orientation that these orientations induce. The proof rewrites `⟨d ⌣ d, [X]⟩` as
+  `⟨d, f_* [M]⟩` (`TauCeti.SmoothEmbedding.evalFundamentalClass_singularCup_dualClass`), uses
+  that `d` restricts along `f` to the Euler class of the normal bundle
   (`TauCeti.SmoothEmbedding.dualClass_restrict_eq_eulerClass`), and identifies the normal
   orientation with the complex one
   (`TauCeti.SmoothEmbedding.normalOrientation_eq_orientation_normalComplexStructure`).
@@ -461,16 +460,8 @@ theorem selfIntersectionNumber_eq_evalFundamentalClass_singularCup_dualClass
   let := f.normalSpaceVectorBundle hn hdim
   have hν := normalOrientation_eq_orientation_normalComplexStructure finrank_euclideanSpace_fin
     hdim f J hJ hoX hoM
-  rw [HomologicalOrientation.evalFundamentalClass_apply,
-    HomologicalOrientation.mapFundamentalClass_id]
-  -- the Kronecker pairing is taken in degree `3 + 1`, the dimension of the fundamental class
-  refine Eq.trans ?_ (congrArg ULift.down
-    (TopCat.singularKronecker_singularCup_integralCoeffComul (TopCat.of X) (p := 2) (q := 2)
-      (n := 4) rfl _ _ _)).symm
-  rw [singularCap_dualClass_reindex_finCongr f hn hdim hf (q := 2) (n := 4) _ _ _
-      (by rw [Complex.finrank_real_complex]),
-    dualClass_cap_fundamentalClass f hn hdim hf finrank_euclideanSpace_fin hE oX oM,
-    ← HomologicalOrientation.evalFundamentalClass_apply,
+  rw [evalFundamentalClass_singularCup_dualClass f hn hdim hf finrank_euclideanSpace_fin hE oX oM
+      Complex.finrank_real_complex rfl,
     ← HomologicalOrientation.evalFundamentalClass_id_singularCohomologyMap,
     dualClass_restrict_eq_eulerClass (m := 1), selfIntersectionNumber_def,
     Bundle.ContinuousComplexStructure.complexEulerClass_eq_eulerClass _ _
