@@ -7,6 +7,7 @@ module
 
 public import SymplecticGeometry.Geometry.Symplectic.Fibration.DiscBundle.Basic
 import Mathlib.MeasureTheory.Integral.CircleIntegral
+import SymplecticGeometry.Analysis.Normed.Group.NormSq
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.Prod
 import SymplecticGeometry.Geometry.Manifold.GroupAction.Circle
 import TauCeti.Geometry.Manifold.ContMDiff.MFDeriv
@@ -87,11 +88,6 @@ attribute [local instance] finrank_real_complex_fact'
   SymplecticGeometry.Bundle.contMDiffFiberBundle_circleFiber
 
 namespace SymplecticGeometry
-
-/-- The set of the points `z` of a normed group with `c ‖z‖² < 1` is open. -/
-theorem isOpen_setOf_mul_norm_sq_lt {E : Type*} [SeminormedAddCommGroup E] (c : ℝ) :
-    IsOpen {z : E | c * ‖z‖ ^ 2 < 1} :=
-  isOpen_lt (continuous_const.mul (continuous_norm.pow 2)) continuous_const
 
 namespace PowerBundle
 
