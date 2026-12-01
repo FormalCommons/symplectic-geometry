@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Symplectic.Lefschetz.Perturbation.RegularPoint
+import SymplecticGeometry.Analysis.Normed.Group.Prod
 import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.RescaledChart.Distance
 
 /-!
@@ -105,11 +106,7 @@ theorem eventually_norm_dbarFunction_lt_norm_delFunction_of_notMem_image_closedB
   · intro h₀
     rw [h₀, norm_zero, mul_zero] at h
     exact hy (norm_le_zero_iff.1 h)
-  · intro h₁
-    have : ‖s k y‖ ≤ ‖(s k y).1‖ := by
-      rw [Prod.norm_def, h₁, norm_zero]
-      exact max_le le_rfl (norm_nonneg _)
-    linarith [norm_nonneg (s k y).1]
+  · exact Prod.snd_ne_zero_of_norm_fst_lt (by linarith [norm_nonneg (s k y).1])
 
 end IsUniformlyTransverseQuotientDel
 
