@@ -7,8 +7,10 @@ module
 
 public import SymplecticGeometry.Geometry.Manifold.Orientation.ComplexStructure
 public import SymplecticGeometry.Geometry.Manifold.VectorBundle.Symplectic.ComplexStructure.Basic
+public import TauCeti.Geometry.Symplectic.Manifold.Orientation
 public import TauCeti.Geometry.Symplectic.Manifold.Volume
 public import TauCeti.Topology.VectorBundle.Orientation.Complex.EulerClass
+import SymplecticGeometry.Geometry.Symplectic.Manifold.Volume
 import SymplecticGeometry.Topology.VectorBundle.Orientation.Complex.Structure
 
 /-!
@@ -20,14 +22,23 @@ tangent vector `v`. Then every tangent space carries two orientations: the sympl
 of `σ` (`TauCeti.SmoothTwoForm.IsNondegenerate.volumeOrientation`), and the complex orientation
 of `J` (`TauCeti.Bundle.ContinuousComplexStructure.orientation`). They agree.
 
+The same holds for a smooth almost complex structure `J` in the sense of
+`TauCeti.SmoothAlmostComplexStructure`, tamed by `σ` in the sense of `TauCeti.SmoothTwoForm.Tames`:
+the symplectic orientation of `σ` is then the complex orientation
+`TauCeti.SmoothAlmostComplexStructure.orientation` of `J`.
+
 ## Main results
 
-All three are in the namespace `TauCeti.SmoothTwoForm`.
+All of them are in the namespace `TauCeti.SmoothTwoForm`.
 
 * `IsNondegenerate.orientation_eq_toVectorBundleOrientation_volumeOrientation`: the complex
   orientation of `J` on the tangent bundle is the symplectic orientation of `σ`.
 * `IsNondegenerate.tangentOrientation_eq_volumeOrientation`: the same statement for the
   orientations of `M`, through `TauCeti.Bundle.ContinuousComplexStructure.tangentOrientation`.
+* `Tames.volumeOrientation_eq_orientation`: the symplectic orientation of a form taming a smooth
+  almost complex structure `J` is the complex orientation of `J`.
+  `Tames.orientationAt_volumeOrientation` and `Tames.orientationAt_reindex_volumeOrientation`
+  say this at one point, the second for the orientation reindexed along `finCongr`.
 * `IsNondegenerate.complexEulerClass_eq_eulerClass`: on a surface, the
   Euler class `TauCeti.complexEulerClass` of the complex line bundle `(TM, J)` is the Euler class
   of the tangent bundle oriented by the symplectic orientation of `σ`. It follows from
@@ -41,6 +52,10 @@ space `(T_x M, σ_x)` (`TauCeti.SmoothTwoForm.IsNondegenerate.orientationAt_volu
 and the complex orientation of `J` is that of the almost complex structure `J_x`
 (`TauCeti.Bundle.ContinuousComplexStructure.orientation_apply`). Since `σ_x` tames `J_x`, these
 agree by Tau Ceti's linear statement `TauCeti.AlmostComplexStructure.orientation_eq_of_tames`.
+For a smooth almost complex structure this is Tau Ceti's
+`TauCeti.SmoothTwoForm.Tames.orientation_eq`, stated for Tau Ceti's other symplectic orientation
+`IsNondegenerate.orientation`, which is
+`volumeOrientation` by `TauCeti.SmoothTwoForm.IsNondegenerate.volumeOrientation_eq_orientation`.
 
 ## References
 
@@ -93,6 +108,41 @@ theorem IsNondegenerate.tangentOrientation_eq_volumeOrientation (h : σ.IsNondeg
     Manifold.Orientation.toVectorBundleOrientation_apply]
 
 end Orientation
+
+section Tames
+
+variable {E H M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
+  [TopologicalSpace H] {I : ModelWithCorners ℝ E H} [TopologicalSpace M] [ChartedSpace H M]
+  [IsManifold I ∞ M] {σ : SmoothTwoForm I M} {J : SmoothAlmostComplexStructure I M} {n : ℕ}
+
+/-- **A taming form orients a manifold as the almost complex structure does.** If a smooth
+two-form `σ` on a manifold of dimension `2 n` tames a smooth almost complex structure `J`, then
+the symplectic orientation of `σ` is the complex orientation of `J`. -/
+theorem Tames.volumeOrientation_eq_orientation (hJ : σ.Tames J) (hn : finrank ℝ E = 2 * n) :
+    hJ.isNondegenerate.volumeOrientation hn = J.orientation hn :=
+  (hJ.isNondegenerate.volumeOrientation_eq_orientation hn).trans (hJ.orientation_eq hn)
+
+/-- If a smooth two-form `σ` on a manifold of dimension `2 n` tames a smooth almost complex
+structure `J`, then at every point `x` the symplectic orientation of `σ` is the complex
+orientation of the almost complex structure `J x` of the tangent space. -/
+theorem Tames.orientationAt_volumeOrientation (hJ : σ.Tames J) (hn : finrank ℝ E = 2 * n)
+    (x : M) :
+    (hJ.isNondegenerate.volumeOrientation hn).orientationAt x =
+      (J.almostComplexStructureAt x).orientation hn := by
+  rw [hJ.volumeOrientation_eq_orientation, SmoothAlmostComplexStructure.orientationAt_orientation]
+
+/-- If a smooth two-form `σ` on a manifold of dimension `2 n` tames a smooth almost complex
+structure `J`, and `2 n = k`, then at every point `x` the symplectic orientation of `σ`, reindexed
+to `Fin k`, is the complex orientation of `J x` indexed by `Fin k`. -/
+theorem Tames.orientationAt_reindex_volumeOrientation (hJ : σ.Tames J)
+    (hn : finrank ℝ E = 2 * n) {k : ℕ} (h : 2 * n = k) (x : M) :
+    ((hJ.isNondegenerate.volumeOrientation hn).reindex (finCongr h)).orientationAt x =
+      (J.almostComplexStructureAt x).orientation (hn.trans h) := by
+  subst h
+  rw [Manifold.Orientation.orientationAt_reindex, hJ.orientationAt_volumeOrientation hn,
+    finCongr_refl, Orientation.reindex_refl, Equiv.refl_apply]
+
+end Tames
 
 section EulerClass
 
