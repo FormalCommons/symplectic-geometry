@@ -43,6 +43,9 @@ the point directly.
 
 ## Main results
 
+* `SymplecticGeometry.RescaledUnitaryCharts.quotientReading_peakPair_eqOn`: on the chart ball
+  of radius `ρ₀ * √k`, the reading of the pencil quotient of the pair is `c` times the reading
+  of `s` divided by the Gaussian.
 * `SymplecticGeometry.RescaledUnitaryCharts.half_le_norm_peakPair_self`,
   `SymplecticGeometry.RescaledUnitaryCharts.eventually_half_le_norm_peakPair_self`: the norm
   hypotheses of the Lefschetz estimates at the centre, with `η = 1`.
@@ -110,6 +113,17 @@ theorem snd_peakPair (k : ℕ) (a : M) (c : ℂ) (s : Π y, PowerBundle P k y) :
   funext y
   rw [peakPair_apply, Pi.smul_apply]
 
+/-- **The pencil quotient of the pair at a centre.** For `k₀ ≤ k`, on the ball of radius
+`ρ₀ * √k`, the reading at `a` of the pencil quotient of the pair at `a` is `c` times the reading
+of `s` divided by the Gaussian `peakFunction k`. -/
+theorem quotientReading_peakPair_eqOn {k : ℕ} (hk : k₀ ≤ k) (a : M) (c : ℂ)
+    (s : Π y, PowerBundle P k y) :
+    Set.EqOn (D.quotientReading k a (D.peakPair k a c s))
+      (fun y ↦ c * D.reading k a s y / peakFunction k y) (ball 0 (ρ₀ * √k)) := by
+  intro y hy
+  rw [quotientReading_def, fst_peakPair, snd_peakPair, reading_smul, Pi.smul_apply,
+    smul_eq_mul, D.reading_peakSection hk a hy]
+
 /-- **The norm hypotheses at the centre.** For `ρ₀ > 0` and `k₀ ≤ k` with `k ≠ 0`, if
 `‖c • s a‖ ≤ 2`, the pair at `a` satisfies `1 / 2 ≤ ‖D.peakPair k a c s a‖ ≤
 2 * ‖(D.peakPair k a c s a).1‖`: its first component has norm `1` at `a`. -/
@@ -170,10 +184,8 @@ theorem flatDel_quotientReading_peakPair_zero (hρ₀ : 0 < ρ₀) {k : ℕ} (hk
   -- Near `0`, the reading of the peak section is the cut-off Gaussian, which is the Gaussian
   -- there, so the quotient is `c * f * exp (‖y‖ ^ 2 / 4)` for `f` the reading of `s`.
   have hq₁ : D.quotientReading k a (D.peakPair k a c s) =ᶠ[𝓝 0]
-      fun y ↦ c * D.reading k a s y / peakFunction k y := by
-    filter_upwards [isOpen_ball.mem_nhds h0] with y hy
-    rw [quotientReading_def, fst_peakPair, snd_peakPair, reading_smul, Pi.smul_apply,
-      smul_eq_mul, D.reading_peakSection hk a hy]
+      fun y ↦ c * D.reading k a s y / peakFunction k y :=
+    (D.quotientReading_peakPair_eqOn hk a c s).eventuallyEq_of_mem (isOpen_ball.mem_nhds h0)
   have hq := hq₁.trans (div_peakFunction_eventuallyEq k (fun y ↦ c * D.reading k a s y)
     (by rw [norm_zero]; positivity))
   have hqd : DifferentiableAt ℝ (D.quotientReading k a (D.peakPair k a c s)) 0 :=
