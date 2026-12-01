@@ -6710,7 +6710,8 @@ containing `ι '' closedBall 0 1`:
       `y ≥ ℓ`, so at least `4 * δ / γ + (2 / γ) * (y - ℓ)`. And
       `Σ y ≤ x₁ * λ_c + (2 / γ) * (y - ℓ)` there: `Σ` is the cylinder
       `x₁ * λ_c * exp (-α * ϖ)` up to `H - 2 * δ* / 9 > ℓ` and has slope
-      at most `2 / γ`, as `S` has. So `L ≥ Σ + w` on `Ici ℓ`, whatever
+      at most `2 / γ`, as `S` has: the fade adds at most `1 / 100` to the
+      slope, where that of `S` is at most `√(log σ_f)` (*`Σ` on its own*). So `L ≥ Σ + w` on `Ici ℓ`, whatever
       `λ_c`, `δ₀*` and `ϖ`. On `Icc 0 ℓ`, `Σ ≤ x₁ * λ_c`, and `L` is
       increasing, at least `L (v u) 0 = exp (-v u) * r₀ = (u_c / u) * r₀`;
       from `u₄ + Δ / 16` on, `φ - φ_f ≥ 1 / 50` (*The end of the
