@@ -268,7 +268,7 @@ theorem forall_loopTransgression_mem_fluxGroup_iff_torsion_le_ker
         AddCommGroup.torsion _ →
       ∀ {Φ : ℝ × F → M} (hΦ : A.IsSymplecticTrivializationAlong IM σ.val γ Φ),
         hΦ.loopTransgression
-            (deRhamCohomology.mk IM 2 ⟨τ, (SmoothForm.isClosed_iff_mem_closedForms τ).1 hτ⟩) ∈
+            (deRhamCohomology.mk IM 2 ⟨τ, SmoothForm.mem_closedForms_iff_isClosed.2 hτ⟩) ∈
           fluxGroup σ) ↔
       AddCommGroup.torsion _ ≤ (hD.holonomyFluxHom hA hG hσ hL hτ hr b₀).ker := by
   refine ⟨fun ht x hx ↦ ?_, fun hker _ hγ hγp _ hq htor _ hΦ ↦
@@ -305,7 +305,7 @@ theorem loopTransgression_mem_fluxGroup_of_lift (hA : A.IsContMDiff ∞ IB IF IM
       AddCommGroup.torsion _)
     {Φ : ℝ × F → M} (hΦ : A.IsSymplecticTrivializationAlong IM σ.val γ Φ) :
     hΦ.loopTransgression
-        (deRhamCohomology.mk IM 2 ⟨τ, (SmoothForm.isClosed_iff_mem_closedForms τ).1 hτ⟩) ∈
+        (deRhamCohomology.mk IM 2 ⟨τ, SmoothForm.mem_closedForms_iff_isClosed.2 hτ⟩) ∈
       fluxGroup σ := by
   have := HasUniqueDiv.of_isTorsionFree ℝ (deRhamCohomology IF F 1)
   exact (forall_loopTransgression_mem_fluxGroup_iff_torsion_le_ker hA hG hσ hL hτ hr b₀).2
@@ -334,14 +334,14 @@ theorem exists_closed_of_torsion_loopTransgression [CompactSpace B]
       ∀ {Φ : ℝ × F → M} (hΦ : A.IsSymplecticTrivializationAlong IM σ.val γ Φ),
         hΦ.loopTransgression a ∈ fluxGroup σ) :
     ∃ (τ : SmoothTwoForm IM M) (hτ : τ.IsClosed) (hr : A.RestrictsTo σ.val τ),
-      deRhamCohomology.mk IM 2 ⟨τ, (SmoothForm.isClosed_iff_mem_closedForms τ).1 hτ⟩ = a ∧
+      deRhamCohomology.mk IM 2 ⟨τ, SmoothForm.mem_closedForms_iff_isClosed.2 hτ⟩ = a ∧
       ∃ g : ((singularChains ℤ).obj (TopCat.of B)).homology 1 →+ deRhamCohomology IF F 1,
         ∀ hD : IsEhresmannConnection IM IB ∞ proj
             (SmoothTwoForm.horizontalDistribution IB proj τ),
           (QuotientAddGroup.mk' (fluxGroup σ)).comp g =
             hD.holonomyFluxHom hA hG hσ hL hτ hr b₀ := by
   obtain ⟨τ, hτ, hr, rfl⟩ := A.exists_isClosed_restricts_of_classRestrictsTo hA hG
-    ((SmoothForm.isClosed_iff_mem_closedForms _).2 σ.prop) ha
+    (SmoothForm.mem_closedForms_iff_isClosed.1 σ.prop) ha
   refine ⟨τ, hτ, hr, rfl, ?_⟩
   have hD := hr.isEhresmannConnection hA hσ.isNondegenerate
   have hker : AddCommGroup.torsion _ ≤ (hD.holonomyFluxHom hA hG hσ hL hτ hr b₀).ker :=

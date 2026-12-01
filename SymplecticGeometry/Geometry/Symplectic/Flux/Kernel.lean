@@ -137,7 +137,7 @@ theorem homologyPeriod_flux_truncate
           (SmoothForm.timeSlice_truncate_mem_diffeomorphStabilizer hΦ T))) c =
       ∫ t in (0 : ℝ)..T, homologyPeriodHom (SmoothTwoForm.interiorₗ σ.val
         (Φ.smoothVelocity (projIcc 0 1 zero_le_one t)) : RoughForm J M ℝ 1) c := by
-  have hσ := (SmoothForm.isClosed_iff_mem_closedForms σ.val).2 σ.property
+  have hσ := SmoothForm.mem_closedForms_iff_isClosed.1 σ.property
   have hΨ := SmoothForm.timeSlice_truncate_mem_diffeomorphStabilizer hΦ T
   -- The periods of the contractions of `Φ`, as a function of real time.
   set g : ℝ → ℝ := fun s ↦ homologyPeriodHom (SmoothTwoForm.interiorₗ σ.val
@@ -182,7 +182,7 @@ theorem continuous_homologyPeriodHom_interiorₗ_smoothVelocity
   (SymplecticGeometry.IsSmoothFamily.contMDiff_homologyPeriodHom
     (SymplecticGeometry.isSmoothFamily_interiorₗ σ.val Φ.contMDiff_smoothVelocity)
     (Φ.interiorₗ_smoothVelocity_mem_closedForms
-      ((SmoothForm.isClosed_iff_mem_closedForms σ.val).2 σ.property) hΦ) c).continuous.comp
+      (SmoothForm.mem_closedForms_iff_isClosed.1 σ.property) hΦ) c).continuous.comp
     continuous_projIcc
 
 /-- **The Hamiltonian criterion by truncations.** If every map of the diffeotopy `φ_t` preserves
@@ -193,7 +193,7 @@ theorem isHamiltonian_of_forall_flux_truncate_eq_zero
     (h : ∀ T, (Φ.truncate T).flux σ (SmoothForm.final_mem_diffeomorphStabilizer
       (SmoothForm.timeSlice_truncate_mem_diffeomorphStabilizer hΦ T)) = 0) :
     Φ.IsHamiltonian σ.val := by
-  have hσ := (SmoothForm.isClosed_iff_mem_closedForms σ.val).2 σ.property
+  have hσ := SmoothForm.mem_closedForms_iff_isClosed.1 σ.property
   have hX := Φ.interiorₗ_smoothVelocity_mem_closedForms hσ hΦ
   refine (isHamiltonian_iff_forall_interiorₗ_velocity_mem_exactForms hΦ).2 fun t ↦ ?_
   rw [mem_exactForms_one_iff_homologyPeriodHom_eq_zero (hX t)]
@@ -225,7 +225,7 @@ theorem exists_contDiff_flux_truncate_eq_sum_smul_periodDualBasis
       ∀ T : unitInterval, (Φ.truncate T).flux σ (SmoothForm.final_mem_diffeomorphStabilizer
           (SmoothForm.timeSlice_truncate_mem_diffeomorphStabilizer hΦ T)) =
         ∑ i, A i T • deRhamCohomology.periodDualBasis J M i := by
-  have hσ := (SmoothForm.isClosed_iff_mem_closedForms σ.val).2 σ.property
+  have hσ := SmoothForm.mem_closedForms_iff_isClosed.1 σ.property
   have hX := Φ.interiorₗ_smoothVelocity_mem_closedForms hσ hΦ
   -- The `i`-th class coordinate of the contraction `ι_{X_t} σ`, as a function of real time.
   set g : Fin (finrank ℝ (deRhamCohomology J M 1)) → ℝ → ℝ := fun i s ↦
@@ -275,7 +275,7 @@ theorem flux_truncate_orderedGlobalFlowDiffeotopy {k : ℕ}
     ((orderedGlobalFlowDiffeotopy le_top (fun i ↦ Y i) (fun i ↦ (Y i).contMDiff) hc A hA
       hA₀).truncate T).flux σ hΦ =
       ∑ i, A i T • SmoothTwoForm.interiorClass σ.val ⟨Y i, hY i⟩ := by
-  have hσ := (SmoothForm.isClosed_iff_mem_closedForms σ.val).2 σ.property
+  have hσ := SmoothForm.mem_closedForms_iff_isClosed.1 σ.property
   rw [flux_congr (truncate_orderedGlobalFlowDiffeotopy le_top _ _ hc A hA hA₀ T) hΦ
       (SmoothForm.final_mem_diffeomorphStabilizer
         (timeSlice_orderedGlobalFlowDiffeotopy_mem_diffeomorphStabilizer hσ hY hc _ _ _)),
@@ -297,7 +297,7 @@ theorem exists_isHamiltonian_homotopic_of_flux_eq_zero (hσ : SmoothTwoForm.IsNo
     (hΦ : ∀ t, Φ.timeSlice t ∈ SmoothForm.diffeomorphStabilizer σ.val)
     (h : Φ.flux σ (SmoothForm.final_mem_diffeomorphStabilizer hΦ) = 0) :
     ∃ Ψ : Diffeotopy J ∞ M, Ψ.IsHamiltonian σ.val ∧ Φ.Homotopic Ψ := by
-  have hσc := (SmoothForm.isClosed_iff_mem_closedForms σ.val).2 σ.property
+  have hσc := SmoothForm.mem_closedForms_iff_isClosed.1 σ.property
   -- Reparametrize `Φ` so that its velocity vanishes near both ends.
   set Φ' := Φ.reparam (collaredFirstHalf le_rfl)
   have hΦ' := SmoothForm.timeSlice_reparam_mem_diffeomorphStabilizer hΦ (collaredFirstHalf le_rfl)

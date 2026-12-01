@@ -291,7 +291,7 @@ theorem cwType_symplecticFormsInClass (hcover : ∀ x, ∃ i, x ∈ U i)
   have hex := TauCeti.SmoothForm.mpullback_sub_mpullback_timeSlice_mem_exactForms h t hcl
   rw [TauCeti.SmoothForm.mpullback_eq_self_of_eq_id _ ContMDiffMap.coe_id] at hex
   simp only [mem_symplecticFormsInClass, LinearEquiv.apply_symm_apply]
-  refine ⟨⟨(TauCeti.SmoothForm.isClosed_iff_mem_closedForms _).2
+  refine ⟨⟨TauCeti.SmoothForm.mem_closedForms_iff_isClosed.1
     (TauCeti.SmoothForm.mpullback_mem_closedForms _ _ hcl), ?_⟩, ?_⟩
   · rw [← LinearEquiv.apply_symm_apply ContMDiffTwoForm.tangentEquiv
       (TauCeti.SmoothForm.mpullback _ _ _), ContMDiffTwoForm.isNondegenerate_tangentEquiv_iff]
