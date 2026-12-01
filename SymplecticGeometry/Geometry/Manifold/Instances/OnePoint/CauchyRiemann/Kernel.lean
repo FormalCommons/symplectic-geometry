@@ -31,6 +31,7 @@ import TauCeti.Analysis.Normed.Operator.Splitting.Family
 public import TauCeti.Geometry.Manifold.VectorBundle.Complexification
 public import TauCeti.Geometry.Manifold.VectorBundle.Sobolev.Complex
 public import TauCeti.Geometry.Symplectic.Complex.Module.Basic
+import TauCeti.LinearAlgebra.Complex.LinearPart
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.Sobolev.Complex
 public import TauCeti.Geometry.Manifold.VectorBundle.Section.Topology
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.FiniteBundleAtlas.FrameTopology
@@ -157,8 +158,10 @@ For the family, fix `J₀`. A projection of `W^{1,2}` onto the finite-dimensiona
 `D_{J₀}`, read in `ℂ × ℂ` through `twistOneKernelEval J₀` and averaged with its conjugate by
 multiplication by `i` (Tau Ceti's `TauCeti.SobolevSection.complexStructureL`), gives a real
 linear map `P` that is complex linear for Tau Ceti's `TauCeti.SobolevSection.almostComplexStructure`
-(`SymplecticGeometry.exists_twistOneKernelProjection`). Multiplication by `i` on the Sobolev
-section of a smooth section is the Sobolev section of `i` times it
+(`SymplecticGeometry.exists_twistOneKernelProjection`): this average is Tau Ceti's
+`TauCeti.complexLinearPart`, which is complex linear by
+`TauCeti.isComplexLinear_complexLinearPart`. Multiplication by `i` on the Sobolev section of a
+smooth section is the Sobolev section of `i` times it
 (`TauCeti.SobolevSection.complexStructureL_ofContMDiffSection`), so on `twistOneKernel J` the
 complex linearity of `P` reads `P (i • s) = i • P s`. As
 `D_{J₀}` is onto at every order and its kernel is the same at every order, the pair of `D_{J₀}` on
@@ -692,7 +695,7 @@ theorem exists_twistOneKernelProjection {J₀ : SmoothAlmostComplexStructure �
     simp [P₂, Q, this]
   refine ⟨(2⁻¹ : ℝ) • (P₂ - (Complex.I • ContinuousLinearMap.id ℝ (ℂ × ℂ)).comp
     (P₂.comp (SobolevSection.complexStructureL (twistCoreAtlas 1) volume 2 1))),
-    fun s ↦ ?_, (isComplexLinearMap_iff_apply _ _ _).2 fun w ↦ ?_⟩
+    fun s ↦ ?_, ?_⟩
   · have h₁ := complexStructureL_twistOneKernelSobolev 0 s
     simp only [FunLike.coe_smul, FunLike.coe_sub, Pi.smul_apply,
       Pi.sub_apply, ContinuousLinearMap.comp_apply,
@@ -700,12 +703,13 @@ theorem exists_twistOneKernelProjection {J₀ : SmoothAlmostComplexStructure �
     match_scalars
     simp [Complex.ext_iff]
     norm_num
-  · have h₂ := SobolevSection.complexStructureL_complexStructureL w
-    simp only [ContinuousLinearMap.coe_coe, SobolevSection.almostComplexStructure_apply,
-      AlmostComplexStructure.ofComplexModule_apply, FunLike.coe_smul, FunLike.coe_sub,
-      Pi.smul_apply, Pi.sub_apply, ContinuousLinearMap.comp_apply,
-      ContinuousLinearMap.id_apply, h₂, map_neg]
-    match_scalars <;> simp [Complex.ext_iff]
+  · -- `P` is Tau Ceti's complex linear part of `P₂`.
+    rw [isComplexLinearMap_iff_isComplexLinear]
+    convert isComplexLinear_complexLinearPart
+      (SobolevSection.almostComplexStructure (twistCoreAtlas 1) volume 2 1).square_neg
+      (AlmostComplexStructure.ofComplexModule (ℂ × ℂ)).square_neg
+      (P₂ : SobolevSection (twistCoreAtlas 1) volume 2 1 →ₗ[ℝ] ℂ × ℂ) using 1
+    ext w <;> simp
 
 /-- **The stabilized operator is invertible at `J₀`.** Let a two-form `σ` tame both `J₀` and the
 standard structure `i`, and let `P` from `W^{1,2}(𝒪(1))` to `ℂ × ℂ` be evaluation at `0` and `∞`
