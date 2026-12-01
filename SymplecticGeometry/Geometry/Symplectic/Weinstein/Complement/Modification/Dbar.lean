@@ -47,7 +47,7 @@ All in the namespace `SymplecticGeometry.RescaledUnitaryCharts`:
   near a point of the open ball of radius `r / 2`, the reading of the changed section is
   `c⁻¹` times the quadratic model times the Gaussian.
 * `contDiffAt_reading_sub_smul_criticalPointCorrection_peakPair`: the reading of the changed
-  section is `C¹` on the chart ball, for `r ≤ 1`.
+  section is `C^m` on the chart ball, for `r ≤ 1`, if the section has `C^m` readings.
 * `exists_norm_dbarReading_sub_smul_criticalPointCorrection_peakPair_le`:
   the bound on `∂̄` of the changed section on the closed ball of radius `r / 2`, uniformly in the
   centre.
@@ -106,27 +106,28 @@ theorem reading_sub_smul_criticalPointCorrection_peakPair_eventuallyEq {k : ℕ}
 
 variable [T2Space M]
 
-/-- The changed section has a `C¹` reading at `a` on the ball of radius `ρ₀ * √k`, for `k₀ ≤ k`
-with `k ≠ 0`, `0 < r ≤ 1` and `r < ρ₀ * √k`, if `s` has a smooth reading at `0` in the chart
+/-- The changed section has a `C^m` reading at `a` on the ball of radius `ρ₀ * √k`, for `k₀ ≤ k`
+with `k ≠ 0`, `0 < r ≤ 1` and `r < ρ₀ * √k`, if `s` has a `C^m` reading at `0` in the chart
 centred at every point. -/
-theorem contDiffAt_reading_sub_smul_criticalPointCorrection_peakPair {k : ℕ}
+theorem contDiffAt_reading_sub_smul_criticalPointCorrection_peakPair {m : ℕ∞} {k : ℕ}
     (hk : k₀ ≤ k) (hk0 : k ≠ 0) (a : M) {r : ℝ} (hr : 0 < r) (hr1 : r ≤ 1)
     (hrk : r < ρ₀ * √k) (c : ℂ) {s : Π y, PowerBundle P k y}
-    (hs : ∀ y, ContDiffAt ℝ ∞ (D.reading k y s) 0) {z : StdSpace ι}
+    (hs : ∀ y, ContDiffAt ℝ m (D.reading k y s) 0) {z : StdSpace ι}
     (hz : ‖z‖ < ρ₀ * √k) :
-    ContDiffAt ℝ 1
+    ContDiffAt ℝ m
       (D.reading k a (s - c⁻¹ • D.criticalPointCorrection k a r 0 (D.peakPair k a c s))) z := by
-  have hsz : ∀ w ∈ ball (0 : StdSpace ι) (ρ₀ * √k), ContDiffAt ℝ 1 (D.reading k a s) w :=
-    fun w hw ↦ (D.contDiffAt_reading_of_forall_contDiffAt_zero hk a hw hs).of_le (by simp)
+  have hsz : ∀ w ∈ ball (0 : StdSpace ι) (ρ₀ * √k), ContDiffAt ℝ m (D.reading k a s) w :=
+    fun w hw ↦ D.contDiffAt_reading_of_forall_contDiffAt_zero hk a hw hs
   have hwρ : ∀ w ∈ closedBall (0 : StdSpace ι) r, w ∈ ball (0 : StdSpace ι) (ρ₀ * √k) :=
     fun w hw ↦ closedBall_subset_ball hrk hw
   have h₀ : ∀ w ∈ closedBall (0 : StdSpace ι) r,
-      ContDiffAt ℝ 1 (D.reading k a fun y ↦ (D.peakPair k a c s y).1) w := fun w hw ↦ by
+      ContDiffAt ℝ m (D.reading k a fun y ↦ (D.peakPair k a c s y).1) w := fun w hw ↦ by
     rw [fst_peakPair]
-    exact (contDiff_peakFunction k).contDiffAt.congr_of_eventuallyEq
+    exact ((contDiff_peakFunction k).contDiffAt.of_le (by exact_mod_cast le_top))
+      |>.congr_of_eventuallyEq
       ((D.reading_peakSection hk a).eventuallyEq_of_mem (isOpen_ball.mem_nhds (hwρ w hw)))
   have h₁ : ∀ w ∈ closedBall (0 : StdSpace ι) r,
-      ContDiffAt ℝ 1 (D.reading k a fun y ↦ (D.peakPair k a c s y).2) w := fun w hw ↦ by
+      ContDiffAt ℝ m (D.reading k a fun y ↦ (D.peakPair k a c s y).2) w := fun w hw ↦ by
     rw [snd_peakPair, reading_smul]
     exact (hsz w (hwρ w hw)).const_smul c
   have hne : ∀ w ∈ closedBall (0 : StdSpace ι) r,
@@ -250,14 +251,10 @@ theorem exists_norm_dbarReading_sub_smul_criticalPointCorrection_peakPair_le
   have hzρ : ‖z‖ < ρ₀ * √k := by linarith
   have hcont : ContinuousAt (D.dbarReading k a
       (s₁ k - c⁻¹ • D.criticalPointCorrection k a r 0 (D.peakPair k a c (s₁ k)))) z := by
-    rw [show D.dbarReading k a
-        (s₁ k - c⁻¹ • D.criticalPointCorrection k a r 0 (D.peakPair k a c (s₁ k))) = _ from
-      funext (D.dbarReading_def k a _)]
-    exact (contDiffAt_modelDbarWith (n := 0)
-      ((J.contDiffAt_chartPushforward (D.chart k a)
-        (D.ball_subset_target hk a (mem_ball_zero_iff.2 hzρ))).of_le (by simp))
-      (D.contDiffAt_reading_sub_smul_criticalPointCorrection_peakPair hk hk0 a hr hr1
-        (by linarith) c (fun y ↦ (hs₁k y).1) hzρ)).continuousAt
+    exact (D.contDiffAt_dbarReading (n := 0)
+      (D.ball_subset_target hk a (mem_ball_zero_iff.2 hzρ))
+      (D.contDiffAt_reading_sub_smul_criticalPointCorrection_peakPair (m := 1) hk hk0 a hr hr1
+        (by linarith) c (fun y ↦ (hs₁k y).1.of_le (by simp)) hzρ)).continuousAt
   have hmem : z ∈ closure (ball (0 : StdSpace ι) (r / 2)) := by
     rw [closure_ball 0 (by positivity : r / 2 ≠ 0)]
     exact mem_closedBall_zero_iff.2 hz
