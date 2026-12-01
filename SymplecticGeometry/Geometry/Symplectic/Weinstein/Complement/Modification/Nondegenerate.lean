@@ -10,8 +10,6 @@ public import SymplecticGeometry.Geometry.Symplectic.Weinstein.Complement.Transv
 public import SymplecticGeometry.Analysis.Complex.GaussianDel.Basic
 import SymplecticGeometry.Analysis.Complex.HolomorphicQuadratic
 import SymplecticGeometry.Geometry.Symplectic.Weinstein.Complement.Transversality.ChartChange
-import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.ModelDbar
-import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.PeakFunction
 
 /-!
 # The change near a zero of `∇′s`: the critical point at the centre
@@ -28,11 +26,10 @@ Near the centre of the chart, the reading of `s'` is `c⁻¹ f₀` times the Gau
 with the coefficient `1 / 4` decides when the centre is a nondegenerate critical point.
 
 The same data compute the derivative at the centre of the reading of `∂ s'`. The reading of `s'`
-is critical at `0`, since `f₀` has no linear term and the Gaussian is flat there, so its model
-connection vanishes at `0`; then the pushed-forward structure, which is `J₀` at `0`, gives the
-same derivative there as `J₀` (`SymplecticGeometry.hasFDerivAt_modelDelWith_sub_modelDelWith_zero`),
-and that derivative is the one of the Gaussian `∂` `gaussianDel (1 / 2)` of `c⁻¹ f₀`. In complex
-coordinates it sends `v` to `c⁻¹` times the vector with coordinates
+is `c⁻¹ f₀` times the Gaussian near `0`, and `f₀` has no linear term, so the derivative there is
+that of the Gaussian `∂` `gaussianDel (1 / 2)` of `c⁻¹ f₀`
+(`SymplecticGeometry.RescaledUnitaryCharts.fderiv_delReading_zero_eq_of_fderiv_eq_zero`).
+In complex coordinates it sends `v` to `c⁻¹` times the vector with coordinates
 `(q.flip + q) v e_i - (1 / 2) w v̄_i`, which vanishes for each `v` that the kernel condition above
 allows. So an injective derivative leaves only `v = 0`, and the centre is nondegenerate.
 
@@ -194,81 +191,18 @@ theorem fderiv_delReading_sub_smul_criticalPointCorrection_peakPair_zero {k : �
           0).comp
         ((complexToRealEuclideanIsometry ι).symm.toContinuousLinearEquiv :
           StdSpace ι →L[ℝ] EuclideanSpace ℂ ι) := by
-  set e := complexToRealEuclideanIsometry ι
-  set s' := s - c⁻¹ • D.criticalPointCorrection k a r 0 (D.peakPair k a c s)
   set f₀ := D.quotientModel k a (D.peakPair k a c s) 0
-  set Jx := J.chartPushforward (D.chart k a).toOpenPartialHomeomorph
-  -- The reading of `s'` is `q` times the Gaussian, and `q` is `c⁻¹ f₀` near `0`.
-  set q : StdSpace ι → ℂ := fun y ↦ D.reading k a s' y * Real.exp (‖y‖ ^ 2 / 4)
-  set g : StdSpace ι → ℂ := fun y ↦ q y * Real.exp (-‖y‖ ^ 2 / 4)
-  have hqG : D.reading k a s' = g := funext fun y ↦ by
-    simp only [g, q]
-    rw [mul_assoc, ofReal_exp_norm_sq_div_four_mul_ofReal_exp_neg_norm_sq_div_four, mul_one]
-  have hqe : q =ᶠ[𝓝 0] c⁻¹ • f₀ :=
-    D.reading_sub_smul_criticalPointCorrection_peakPair_mul_exp_eventuallyEq hk hk0 a hr hrk hc s
-      (z := 0) (by simpa using half_pos hr0)
-  have hf₀ : ContDiff ℝ 2 (c⁻¹ • f₀) := (D.contDiff_quotientModel k a _ 0).const_smul c⁻¹
-  have hqd : ∀ᶠ y in 𝓝 0, DifferentiableAt ℝ q y := hqe.eventually_nhds.mono fun y hy ↦
-    ((hf₀.differentiable two_ne_zero) y).congr_of_eventuallyEq hy
-  have hq2 : ContDiffAt ℝ 2 q 0 := hf₀.contDiffAt.congr_of_eventuallyEq hqe
-  have hge : g =ᶠ[𝓝 0] fun y ↦ (c⁻¹ • f₀) y * (Real.exp (-‖y‖ ^ 2 / 4) : ℂ) :=
-    hqe.mono fun y hy ↦ by simp only [g, hy]
-  have hg2 : ContDiffAt ℝ 2 g 0 :=
-    (hf₀.mul contDiff_ofReal_gaussian).contDiffAt.congr_of_eventuallyEq hge
-  -- The model connection of the reading vanishes at the centre, so the change of structure from
-  -- `J₀` to the pushed-forward structure does not change the derivative there.
-  have hconn : modelConnection g 0 = 0 := by
-    rw [modelConnection_zero_eq_fderiv, hge.fderiv_eq,
-      fderiv_fun_mul (hf₀.differentiable two_ne_zero 0)
-        (contDiff_ofReal_gaussian.differentiable two_ne_zero 0),
-      fderiv_ofReal_gaussian_zero, fderiv_const_smul_field]
-    ext v
-    simp [f₀]
-  have hE : HasFDerivAt (fun w ↦ modelDelWith Jx g w - modelDel g w)
-      (0 : StdSpace ι →L[ℝ] StdSpace ι →L[ℝ] ℂ) 0 := by
-    have hJx : DifferentiableAt ℝ Jx 0 :=
-      (J.contDiffAt_chartPushforward (D.chart k a) (D.zero_mem_chart_target hk a)).differentiableAt
-        (by simp)
-    simp only [modelDel_def]
-    exact hasFDerivAt_modelDelWith_sub_modelDelWith_zero hJx (differentiableAt_const _)
-      (D.chartPushforward_zero_eq hk a)
-      ((contDiffAt_modelConnection (n := 1) hg2).differentiableAt one_ne_zero) hconn
-  -- So the reading of `∂ s'` and the Gaussian `∂` of `q` have the same derivative at `0`.
-  set Φ : StdSpace ι → EuclideanSpace ℂ ι := fun w ↦
-    (Real.exp (-‖w‖ ^ 2 / 4) : ℂ) • gaussianDel (1 / 2) (q ∘ e) (e.symm w)
-  have hFΦ : (fun w ↦ D.delReading k a s' w - Φ w) =ᶠ[𝓝 0]
-      fun w ↦ stdFrameCoords ι ℂ (modelDelWith Jx g w - modelDel g w) := by
-    filter_upwards [hqd] with w hw
-    ext i
-    rw [D.delReading_sub_smul_gaussianDel_apply (Filter.Eventually.of_forall
-      (fun y ↦ congrFun hqG y)) hw i, stdFrameCoords_apply_apply]
-  have hqe2 : q ∘ e =ᶠ[𝓝 0] (c⁻¹ • f₀) ∘ e := by
-    refine hqe.comp_tendsto ?_
-    simpa using e.continuous.tendsto (0 : EuclideanSpace ℂ ι)
-  have hgd : DifferentiableAt ℝ (gaussianDel (1 / 2) (q ∘ e)) (e.symm 0) := by
-    rw [map_zero]
-    exact (contDiffAt_gaussianDel (1 / 2) (n := 1)
-      ((show ContDiffAt ℝ 2 q (e 0) by rwa [map_zero]).comp 0 e.contDiff.contDiffAt))
-      |>.differentiableAt one_ne_zero
-  have hΨ : DifferentiableAt ℝ (gaussianDel (1 / 2) (q ∘ e) ∘ e.symm) 0 :=
-    hgd.comp 0 e.symm.differentiable.differentiableAt
-  have hΦ : DifferentiableAt ℝ Φ 0 := (differentiableAt_ofReal_gaussian 0).smul hΨ
-  have hF : HasFDerivAt (D.delReading k a s') (fderiv ℝ Φ 0) 0 := by
-    have h := (((stdFrameCoords ι ℂ).hasFDerivAt.comp 0 hE).congr_of_eventuallyEq hFΦ).add
-      hΦ.hasFDerivAt
-    rw [ContinuousLinearMap.comp_zero, zero_add] at h
-    exact h.congr_of_eventuallyEq (Filter.Eventually.of_forall fun w ↦
-      (sub_add_cancel (D.delReading k a s' w) (Φ w)).symm)
-  have hΦd : fderiv ℝ Φ 0 = fderiv ℝ (gaussianDel (1 / 2) (q ∘ e) ∘ e.symm) 0 :=
-    fderiv_ofReal_gaussian_smul_zero hΨ
-  have hcr : fderiv ℝ (gaussianDel (1 / 2) (q ∘ e) ∘ e.symm) 0 =
-      (fderiv ℝ (gaussianDel (1 / 2) (q ∘ e)) 0).comp
-        (e.symm.toContinuousLinearEquiv : StdSpace ι →L[ℝ] EuclideanSpace ℂ ι) := by
-    have h := e.symm.toContinuousLinearEquiv.comp_right_fderiv (𝕜 := ℝ)
-      (f := gaussianDel (1 / 2) (q ∘ e)) (x := (0 : StdSpace ι))
-    rwa [map_zero, LinearIsometryEquiv.coe_toContinuousLinearEquiv] at h
-  rw [hF.fderiv, hΦd, hcr, (hqe2.gaussianDel (1 / 2)).fderiv_eq]
-  rfl
+  -- Near `0` the reading of the changed section is `c⁻¹ f₀` times the Gaussian, and `f₀` is
+  -- critical at `0`.
+  have hsq : D.reading k a (s - c⁻¹ • D.criticalPointCorrection k a r 0 (D.peakPair k a c s))
+      =ᶠ[𝓝 0] fun y ↦ (c⁻¹ • f₀) y * Real.exp (-‖y‖ ^ 2 / 4) := by
+    filter_upwards [D.reading_sub_smul_criticalPointCorrection_peakPair_eventuallyEq hk hk0 a hr
+      hrk hc s (z := 0) (by simpa using half_pos hr0)] with y hy
+    rw [hy, Pi.smul_apply, Pi.smul_apply, smul_eq_mul, smul_eq_mul, mul_assoc]
+  have hq0 : fderiv ℝ (c⁻¹ • f₀) 0 = 0 := by
+    rw [fderiv_const_smul_field, Pi.smul_apply, fderiv_quotientModel_zero, smul_zero]
+  rw [D.fderiv_delReading_zero_eq_of_fderiv_eq_zero hk hsq
+    ((D.contDiff_quotientModel k a _ 0).const_smul c⁻¹).contDiffAt hq0, Pi.smul_comp]
 
 /-- **Injectivity of the derivative of `∂` gives the kernel condition.** On a boundaryless
 manifold, under the hypotheses of
@@ -325,7 +259,11 @@ theorem eq_zero_of_injective_fderiv_delReading_sub_smul_criticalPointCorrection_
     have := hv (EuclideanSpace.single i 1)
     simp only [EuclideanSpace.inner_single_right, add_apply,
       ContinuousLinearMap.flip_apply, one_mul] at this
-    simp [h]
+    simp only [ContinuousLinearMap.flip_add, ContinuousLinearMap.flip_flip, add_apply, smul_add,
+      ContinuousLinearMap.restrictScalars_add, ContinuousLinearMap.restrictScalars_smul,
+      smul_apply, ContinuousLinearMap.coe_restrictScalars', smul_eq_mul,
+      ContinuousLinearMap.flip_apply, one_div, Complex.ofReal_inv, Complex.ofReal_ofNat, map_zero,
+      add_zero, PiLp.zero_apply, zero_mul, h]
     linear_combination c⁻¹ * this
   exact (complexToRealEuclideanIsometry ι).injective (hinj (by rw [hzero, map_zero, map_zero]))
 

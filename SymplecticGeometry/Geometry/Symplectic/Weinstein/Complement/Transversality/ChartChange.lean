@@ -43,6 +43,10 @@ coordinates of `TauCeti.complexToRealEuclideanIsometry ι`
   `SymplecticGeometry.RescaledUnitaryCharts.exists_jetNormAt_chartPushforward_sub_le`.
 * `SymplecticGeometry.RescaledUnitaryCharts.exists_norm_fderiv_delReading_zero_sub_le`: the same
   at the centre, for the derivatives; the Gaussian factor drops out there.
+* `RescaledUnitaryCharts.fderiv_delReading_zero_eq_of_fderiv_eq_zero`: where moreover `q` is
+  critical at `0`, the two derivatives at the centre are equal. The model connection of `q * G`
+  then vanishes at `0`, so the change of structure does not change the derivative there
+  (`SymplecticGeometry.hasFDerivAt_modelDelWith_sub_modelDelWith_zero`).
 * `RescaledUnitaryCharts.exists_norm_fderiv_delReading_sub_fderiv_delReading_zero_le`: for two
   sections with readings `q * G` and `q' * G`, the derivatives at the centre of their readings of
   `∂` differ by `O(k ^ (-1/2))` times the `2`-jets of `q` and `q'`, plus a multiple of the
@@ -285,6 +289,75 @@ theorem exists_norm_fderiv_delReading_zero_sub_le [I.Boundaryless] (hρ₀ : 0 <
     rwa [map_zero, LinearIsometryEquiv.coe_toContinuousLinearEquiv] at h
   rw [← hcr, ← hfd, ← fderiv_sub hF hΦ]
   exact (norm_fderiv_le_jetNormAt le_rfl _ _).trans (hk x s q hsq 0 h0 hq)
+
+/-- **The derivative of the reading of `∂ s` at a flat centre.** On a boundaryless manifold, for
+`k₀ ≤ k`, a centre `x`, a section `s` and `q : StdSpace ι → ℂ` with
+`D.reading k x s y = q y * exp (-‖y‖ ^ 2 / 4)` near `0`, `q` of class `C²` at `0` and
+`dq_0 = 0`: the real derivative at `0` of the reading of `∂ s` equals the derivative at `0` of
+`gaussianDel (1 / 2) (q ∘ e)` composed with `e.symm`, for `e = complexToRealEuclideanIsometry ι`.
+This is the exact form of `exists_norm_fderiv_delReading_zero_sub_le` when the reading is
+critical at the centre. -/
+theorem fderiv_delReading_zero_eq_of_fderiv_eq_zero [I.Boundaryless] {k : ℕ} (hk : k₀ ≤ k)
+    {x : M} {s : Π y, PowerBundle P k y} {q : StdSpace ι → ℂ}
+    (hsq : D.reading k x s =ᶠ[𝓝 0] fun y ↦ q y * Real.exp (-‖y‖ ^ 2 / 4))
+    (hq : ContDiffAt ℝ 2 q 0) (hq0 : fderiv ℝ q 0 = 0) :
+    fderiv ℝ (D.delReading k x s) 0 =
+      (fderiv ℝ (gaussianDel (1 / 2) (q ∘ complexToRealEuclideanIsometry ι)) 0).comp
+        ((complexToRealEuclideanIsometry ι).symm.toContinuousLinearEquiv :
+          StdSpace ι →L[ℝ] EuclideanSpace ℂ ι) := by
+  set e := complexToRealEuclideanIsometry ι
+  set Jx := J.chartPushforward (D.chart k x).toOpenPartialHomeomorph
+  set g : StdSpace ι → ℂ := fun y ↦ q y * Real.exp (-‖y‖ ^ 2 / 4)
+  have hG : ContDiffAt ℝ 2 (fun y : StdSpace ι ↦ (Real.exp (-‖y‖ ^ 2 / 4) : ℂ)) 0 :=
+    contDiff_ofReal_gaussian.contDiffAt
+  -- The model connection of `g = q * G` vanishes at `0`, since `q` and `G` are flat there, so
+  -- the change of structure from `J₀` to `J_{k,x}` does not change the derivative there.
+  have hconn : modelConnection g 0 = 0 := by
+    rw [modelConnection_zero_eq_fderiv, fderiv_fun_mul (hq.differentiableAt two_ne_zero)
+      (hG.differentiableAt two_ne_zero), fderiv_ofReal_gaussian_zero, hq0]
+    ext v
+    simp
+  have hE : HasFDerivAt (fun w ↦ modelDelWith Jx g w - modelDel g w)
+      (0 : StdSpace ι →L[ℝ] StdSpace ι →L[ℝ] ℂ) 0 := by
+    have hJx : DifferentiableAt ℝ Jx 0 :=
+      (J.contDiffAt_chartPushforward (D.chart k x) (D.zero_mem_chart_target hk x)).differentiableAt
+        (by simp)
+    simp only [modelDel_def]
+    exact hasFDerivAt_modelDelWith_sub_modelDelWith_zero hJx (differentiableAt_const _)
+      (D.chartPushforward_zero_eq hk x)
+      ((contDiffAt_modelConnection (n := 1) (hq.mul hG)).differentiableAt one_ne_zero) hconn
+  -- So the reading of `∂ s` and `G • gaussianDel (1 / 2) (q ∘ e) ∘ e.symm` have the same
+  -- derivative at `0`, and the Gaussian factor drops out there.
+  set Φ : StdSpace ι → EuclideanSpace ℂ ι := fun w ↦
+    (Real.exp (-‖w‖ ^ 2 / 4) : ℂ) • gaussianDel (1 / 2) (q ∘ e) (e.symm w)
+  have hFΦ : (fun w ↦ D.delReading k x s w - Φ w) =ᶠ[𝓝 0]
+      fun w ↦ stdFrameCoords ι ℂ (modelDelWith Jx g w - modelDel g w) := by
+    filter_upwards [hsq.eventually_nhds, hq.eventually (by simp)] with w hw hqw
+    ext i
+    rw [D.delReading_sub_smul_gaussianDel_apply hw (hqw.differentiableAt (by norm_num)) i,
+      stdFrameCoords_apply_apply]
+  have hgd : DifferentiableAt ℝ (gaussianDel (1 / 2) (q ∘ e)) (e.symm 0) := by
+    rw [map_zero]
+    exact (contDiffAt_gaussianDel (1 / 2) (n := 1)
+      ((show ContDiffAt ℝ 2 q (e 0) by rwa [map_zero]).comp 0 e.contDiff.contDiffAt))
+      |>.differentiableAt one_ne_zero
+  have hΨ : DifferentiableAt ℝ (gaussianDel (1 / 2) (q ∘ e) ∘ e.symm) 0 :=
+    hgd.comp 0 e.symm.differentiable.differentiableAt
+  have hF : HasFDerivAt (D.delReading k x s) (fderiv ℝ Φ 0) 0 := by
+    have h := (((stdFrameCoords ι ℂ).hasFDerivAt.comp 0 hE).congr_of_eventuallyEq hFΦ).add
+      ((differentiableAt_ofReal_gaussian 0).smul hΨ).hasFDerivAt
+    rw [ContinuousLinearMap.comp_zero, zero_add] at h
+    exact h.congr_of_eventuallyEq (Filter.Eventually.of_forall fun w ↦
+      (sub_add_cancel (D.delReading k x s w) (Φ w)).symm)
+  have hcr : fderiv ℝ (gaussianDel (1 / 2) (q ∘ e) ∘ e.symm) 0 =
+      (fderiv ℝ (gaussianDel (1 / 2) (q ∘ e)) 0).comp
+        (e.symm.toContinuousLinearEquiv : StdSpace ι →L[ℝ] EuclideanSpace ℂ ι) := by
+    have h := e.symm.toContinuousLinearEquiv.comp_right_fderiv (𝕜 := ℝ)
+      (f := gaussianDel (1 / 2) (q ∘ e)) (x := (0 : StdSpace ι))
+    rwa [map_zero, LinearIsometryEquiv.coe_toContinuousLinearEquiv] at h
+  have hΦd : fderiv ℝ Φ 0 = fderiv ℝ (gaussianDel (1 / 2) (q ∘ e) ∘ e.symm) 0 :=
+    fderiv_ofReal_gaussian_smul_zero hΨ
+  rw [hF.fderiv, hΦd, hcr]
 
 /-- **Comparing the derivatives of two readings of `∂` at the centre.** On a boundaryless
 manifold, for rescaled unitary charts of radius `ρ₀ > 0`, there is `C ≥ 0` such that, for all
