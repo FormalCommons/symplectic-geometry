@@ -155,6 +155,7 @@ The real statement follows by the library's `TauCeti.IsRegularPoint.restrictScal
 * [D. McDuff, D. Salamon, *Introduction to Symplectic Topology*][McDuffSalamon2017], §7.1.
 * [P. Griffiths, J. Harris, *Principles of Algebraic Geometry*][GriffithsHarris1978],
   Chapter 1, §4.
+* R. Gompf, A. Stipsicz, *4-Manifolds and Kirby Calculus*, AMS (1999), §8.2.
 -/
 
 public section
