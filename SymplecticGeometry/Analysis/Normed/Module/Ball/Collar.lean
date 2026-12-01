@@ -7,6 +7,7 @@ module
 
 public import Mathlib.Analysis.Normed.Module.Basic
 public import TauCeti.Geometry.Manifold.Boundary.Collar.Global
+import TauCeti.Analysis.Normed.MulAction
 
 /-!
 # The unit sphere is collared in the closed unit ball
@@ -97,9 +98,8 @@ the closed unit ball minus its centre; for `c > 0` it is the annulus `1 ≤ ‖w
 def homeomorphUnitSphereProdIco (hc : -1 ≤ c) (hc₀ : c ≠ 0) :
     sphere (0 : E) 1 × Ico (0 : ℝ) 1 ≃ₜ {w : E | (‖w‖ - 1) / c ∈ Ico (0 : ℝ) 1} where
   toFun p := ⟨(1 + c * p.2) • (p.1 : E), by
-    rw [mem_ofPred_eq, norm_smul, norm_eq_of_mem_sphere p.1, mul_one,
-      Real.norm_of_nonneg (one_add_mul_pos hc p.2.property).le, add_sub_cancel_left,
-      mul_div_cancel_left₀ _ hc₀]
+    rw [mem_ofPred_eq, TauCeti.norm_smul_of_mem_sphere (one_add_mul_pos hc p.2.property).le,
+      add_sub_cancel_left, mul_div_cancel_left₀ _ hc₀]
     exact p.2.property⟩
   invFun w := (⟨‖(w : E)‖⁻¹ • (w : E), by
       rw [mem_sphere_zero_iff_norm, norm_smul, norm_inv, norm_norm,
@@ -107,8 +107,8 @@ def homeomorphUnitSphereProdIco (hc : -1 ≤ c) (hc₀ : c ≠ 0) :
     ⟨(‖(w : E)‖ - 1) / c, w.property⟩)
   left_inv p := by
     have ht := one_add_mul_pos hc p.2.property
-    have hn : ‖(1 + c * p.2) • (p.1 : E)‖ = 1 + c * p.2 := by
-      rw [norm_smul, norm_eq_of_mem_sphere p.1, mul_one, Real.norm_of_nonneg ht.le]
+    have hn : ‖(1 + c * p.2) • (p.1 : E)‖ = 1 + c * p.2 :=
+      TauCeti.norm_smul_of_mem_sphere ht.le p.1
     ext
     · simp only [hn, smul_smul, inv_mul_cancel₀ ht.ne', one_smul]
     · simp only [hn, add_sub_cancel_left, mul_div_cancel_left₀ _ hc₀]

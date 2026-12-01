@@ -25,7 +25,7 @@ the closed-subgroup structure `TauCeti.Lie.EmbeddedLieSubgroupData.ofIsClosed`. 
 
 The covector is `τ = μ x`, fixed by `H` by equivariance, and `𝔥` is the isotropy algebra `𝔤_x`,
 the image of the differential at `1` of the inclusion `H → G`
-(`TauCeti.Lie.EmbeddedLieSubgroupData.range_groupLieAlgebraMap_stabilizer_subtype`). The
+(`TauCeti.Lie.range_groupLieAlgebraMap_subtype_stabilizer`). The
 complements `𝔪` of `𝔤_x` in `𝔤_{μ x}` and `𝔮` of `𝔤_{μ x}` in `𝔤` are taken as arguments, so that
 they can be those to which Tau Ceti applies its equivariant linear normal form
 (`exists_equivariant_isSymplectomorphism_cotangent_prod_kirillov_prod_symplecticSlice`, in
@@ -187,7 +187,8 @@ theorem _root_.TauCeti.SmoothTwoForm.IsNondegenerate.mfderiv_symplecticSliceRepr
           (fun k : stabilizer G x ↦ eV.symm (hσ.symplecticSliceRepresentation hσG k (eV v))) 1 ζ =
         eV.symm ((hσ.symplecticSliceIsotropyAction hσG
           ⟨(stabilizer G x).subtype.groupLieAlgebraMap 𝓘(ℝ, F) I ζ,
-            d.groupLieAlgebraMap_subtype_mem_isotropy (I' := I') ζ⟩ :
+            (TauCeti.Lie.range_groupLieAlgebraMap_subtype_stabilizer (I' := I') d).le
+              (LinearMap.mem_range_self _ ζ)⟩ :
             Module.End ℝ (hσ.SymplecticSlice (InfinitesimalAction.fundamental I G I' M) x))
           (eV v)) := by
   intro _ ζ v
@@ -250,7 +251,7 @@ def LocalModelData.ofPoint :
     coadjointRepresentation_τ k := by
       rw [← hμ.apply_smul, mem_stabilizer_iff.1 k.property]
     𝔥 := ((InfinitesimalAction.fundamental I G I' M).isotropy x).toSubmodule
-    range_groupLieAlgebraMap_subtype := d.range_groupLieAlgebraMap_stabilizer_subtype
+    range_groupLieAlgebraMap_subtype := range_groupLieAlgebraMap_subtype_stabilizer d
     𝔪 := 𝔪.toSubmodule
     𝔮 := 𝔮.toSubmodule
     disjoint_𝔥_𝔪 := h𝔪

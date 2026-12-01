@@ -883,10 +883,7 @@ theorem norm_dbarFunction_lt_norm_delFunction_of_mem_baseBall [T2Space M] [I.Bou
     (hdb₂k b hb₂ r hr0 hr1 y).trans_lt
       ((hlt B₂ hKB₂).trans_le (by linarith))
   refine ⟨fun hy ↦ ?_, fun hy ↦ ?_⟩
-  · have h₁ne : (s y).1 ≠ 0 := by
-      intro h
-      rw [h, norm_zero, mul_zero] at hy
-      exact hne (norm_le_zero_iff.1 hy)
+  · have h₁ne : (s y).1 ≠ 0 := Prod.fst_ne_zero_of_norm_le_mul_norm_fst hne hy
     obtain ⟨g, hgi, hgn⟩ :=
       (le_pairTransversalityQuantity_iff hk0 (half_pos hη) s y).1 hQ hnorm
     exact norm_dbarFunction_pencilQuotient_lt_norm_delFunction h₁ne hy hms₁ hms₂ hgi hgn

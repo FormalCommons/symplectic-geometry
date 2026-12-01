@@ -16,6 +16,7 @@ import SymplecticGeometry.Geometry.Symplectic.Hamiltonian.Manifold
 import TauCeti.Geometry.Manifold.Instances.OnePoint.Rotation
 import TauCeti.Geometry.Manifold.Instances.OnePoint.Tangent.Basic
 import TauCeti.MeasureTheory.Integral.PolarCoord
+import TauCeti.Analysis.SpecialFunctions.Complex.Exp.RealParameter
 
 /-!
 # The moment map of the rotations of the Riemann sphere
@@ -140,10 +141,8 @@ theorem fundamentalVectorField_circlePeriodOneGenerator (x : OnePoint ℂ) :
       ring
     have hf : HasDerivAt (fun t : ℝ ↦ Complex.exp ((t : ℂ) * (-(2 * π) * Complex.I)) * z)
         (-(2 * π) * Complex.I * z : ℂ) 0 := by
-      have he : HasDerivAt (fun w : ℂ ↦ Complex.exp (w * (-(2 * π) * Complex.I)))
-          (-(2 * π) * Complex.I) ((0 : ℝ) : ℂ) := by
-        simpa using ((hasDerivAt_id ((0 : ℝ) : ℂ)).mul_const (-(2 * π) * Complex.I)).cexp
-      exact he.comp_ofReal.mul_const z
+      simpa [mul_comm] using
+        (Complex.hasDerivAt_exp_mul_ofReal (-(2 * π) * Complex.I) 0).mul_const z
     have h2 := (hasMFDerivAt_coe _).comp (0 : ℝ) hf.hasFDerivAt.hasMFDerivAt
     rw [horbit] at hγ
     -- Read both derivatives as maps `ℝ →L[ℝ] ℂ`, the model of the tangent spaces.
