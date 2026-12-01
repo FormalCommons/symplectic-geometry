@@ -11,6 +11,7 @@ public import SymplecticGeometry.Geometry.Symplectic.Lefschetz.Perturbation.Penc
 public import SymplecticGeometry.Geometry.Symplectic.Lefschetz.Transversality.Derivative.CriticalPoints
 public import SymplecticGeometry.Analysis.Normed.Operator.ComplexLinearPart
 public import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.Metric
+public import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.ZeroSet
 import SymplecticGeometry.Analysis.Normed.Group.Prod
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.CauchyRiemann.OneZeroPart
 import TauCeti.Geometry.Manifold.LocalDiffeomorph.OpenSubset
@@ -34,9 +35,15 @@ set `B`, and consider its pencil map on the complement of `B`. This file shows:
   (`norm_zeroOnePart_powerConnection_smul_sub_smul_lt_norm_oneZeroPart_of_injective`);
 * `norm_complexAntilinearPart_smul_sub_smul_lt_norm_complexLinearPart_of_isRegularValue`, in
   `RescaledUnitaryCharts`: the same inequality in the form that the zero-set criterion takes,
-  for the metric of a compatible pair.
+  for the metric of a compatible pair;
+* `exists_symplecticSubmanifoldEmbedding_fiberClosure_of_isRegularValue`, in
+  `RescaledUnitaryCharts`: on a closed manifold of dimension `2 (j + 2)`, the fibre closure over
+  a regular value is the image of a symplectic submanifold embedding of a compact manifold `Z`
+  whose fundamental class is pushed forward to the cap product of the Euler class of
+  `PowerBundle P k` with `[M]`, by the zero-set criterion of `AsymptoticallyHolomorphic/ZeroSet`.
+  Its statement follows `SymplecticGeometry.eventually_exists_symplecticSubmanifoldEmbedding`.
 
-Together they put each fibre closure over a regular value of the pencils of
+The first four put each fibre closure over a regular value of the pencils of
 `SymplecticGeometry.RescaledUnitaryCharts.exists_isLefschetzPencil_pencilMap` in the form of the
 zero set of a smooth section that satisfies the hypotheses of the zero-set criterion
 `SymplecticGeometry.dualClass_zeroSet_eq_complexEulerClass_of_norm_dbar_lt`. Off `B` the
@@ -288,6 +295,104 @@ theorem norm_complexAntilinearPart_smul_sub_smul_lt_norm_complexLinearPart_of_is
     J.oneZeroPart_eq_complexLinearPartContinuousLinearMap] at hlt
 
 end RescaledUnitaryCharts
+
+section Embedding
+
+open CategoryTheory MonoidalCategory
+
+attribute [local instance] MonoidalPreadditive.monoidalLinearInt
+
+/-! Tau Ceti's fundamental class of a closed manifold asks for charts modelled on `E` itself and
+for types in `Type`, so this section takes `I : ModelWithCorners ℝ E E` and `[ChartedSpace E M]`. -/
+
+variable {E M : Type} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
+  {I : ModelWithCorners ℝ E E} [I.Boundaryless] [TopologicalSpace M] [ChartedSpace E M]
+  [IsManifold I ∞ M] [CompactSpace M] [T2Space M] {ι : Type*} [Fintype ι]
+  {P : M → Type} [TopologicalSpace (TotalSpace Circle P)] [∀ x, TopologicalSpace (P x)]
+  [FiberBundle Circle P] [∀ x, MulAction Circleᵐᵒᵖ (P x)] [PrincipalBundle Circle P]
+  [ContMDiffFiberBundle ∞ Circle P I (𝓡 1)] [∀ x, Nonempty (P x)]
+  [RiemannianBundle (fun x : M ↦ TangentSpace I x)]
+  {σ : SmoothTwoForm I M} {J : SmoothAlmostComplexStructure I M}
+  {α : SmoothForm (I.prod (𝓡 1)) (ManifoldTotalSpace Circle P) ℝ 1} {k₀ : ℕ} {ρ₀ : ℝ}
+  {E' : Type} [NormedAddCommGroup E'] [NormedSpace ℝ E'] [FiniteDimensional ℝ E']
+
+/-- **Fibre closures over regular values are symplectic and dual to the Euler class.** Let `M` be
+a closed manifold of dimension `2 (j + 2)`, with a two-form `σ` compatible with `J` and the metric
+`g(v, w) = σ(v, J w)`, and let the pair `s = (s⁰, s¹)` of sections of `PowerBundle P k` satisfy
+the hypotheses of
+`norm_complexAntilinearPart_smul_sub_smul_lt_norm_complexLinearPart_of_isRegularValue`. Then for
+every regular value `[a : b]` of the pencil map on the complement of `B` there are a compact
+Hausdorff manifold `Z` modelled on `E'` of dimension `2 (j + 1)` and a symplectic submanifold
+embedding `i : Z → M` whose image is the fibre closure over `[a : b]`, such that, for the
+fundamental classes of the symplectic orientations of `M` and of `Z`, `i` pushes `[Z]` forward to
+the cap product of the Euler class of `PowerBundle P k` with `[M]`.
+
+`Z` is the zero set of `b • s⁰ - a • s¹` (`SymplecticGeometry.fiberClosure_pencilMap_mk_eq`),
+with the charts of `transverseZeroSetChartedSpace`. -/
+theorem RescaledUnitaryCharts.exists_symplecticSubmanifoldEmbedding_fiberClosure_of_isRegularValue
+    (D : RescaledUnitaryCharts P σ J α ι k₀ ρ₀) (hρ₀ : 0 < ρ₀) {k : ℕ} (hk : k₀ ≤ k)
+    (hk0 : k ≠ 0) (hc : σ.Compatible J)
+    (hg : ∀ (y : M) (v w : TangentSpace I y), inner ℝ v w = σ.eval₂ y v (J y w))
+    {s : Π y, PowerBundle P k y × PowerBundle P k y} {B : Finset M}
+    (hB : (B : Set M) = {y | s y = 0})
+    (hs : ∀ y, ContDiffAt ℝ ∞ (D.reading k y fun y ↦ (s y).1) 0 ∧
+      ContDiffAt ℝ ∞ (D.reading k y fun y ↦ (s y).2) 0)
+    (hlt₁ : ∀ y, (s y).1 ≠ 0 → ‖s y‖ ≤ 2 * ‖(s y).1‖ →
+      IsRegularPoint I 𝓘(ℝ, Fin 1 → ℂ) (pencilMap k s) y →
+      ‖J.dbarFunction (pencilQuotient k s) y‖ < ‖J.delFunction (pencilQuotient k s) y‖)
+    (hlt₂ : ∀ y, 2 * ‖(s y).1‖ < ‖s y‖ →
+      IsRegularPoint I 𝓘(ℝ, Fin 1 → ℂ) (pencilMap k s) y →
+      ‖J.dbarFunction (pencilQuotient k fun y ↦ (s y).swap) y‖ <
+        ‖J.delFunction (pencilQuotient k fun y ↦ (s y).swap) y‖)
+    (hbase : ∀ x ∈ B, J.zeroOnePart (powerConnection α k (fun y ↦ (s y).1) x) = 0 ∧
+      J.zeroOnePart (powerConnection α k (fun y ↦ (s y).2) x) = 0 ∧
+      Function.Injective (pairOneZeroPart J α k s x))
+    {j : ℕ} (hn : Module.finrank ℝ E = 2 * (j + 2)) (hE' : Module.finrank ℝ E' = 2 * (j + 1))
+    {a b : ℂ} (hab : ![a, b] ≠ 0)
+    (hreg : IsRegularValue I 𝓘(ℝ, Fin 1 → ℂ) (fun y : B.complOpens ↦ pencilMap k s y)
+      (Projectivization.mk ℂ ![a, b] hab)) :
+    ∃ (Z : Type) (_ : TopologicalSpace Z) (_ : ChartedSpace E' Z)
+      (_ : IsManifold 𝓘(ℝ, E') ∞ Z) (_ : CompactSpace Z) (_ : T2Space Z) (i : Z → M)
+      (hi : hc.tames.isNondegenerate.IsSymplecticSubmanifoldEmbedding 𝓘(ℝ, E') i),
+      Set.range i = fiberClosure B (fun y : B.complOpens ↦ pencilMap k s y)
+        (Projectivization.mk ℂ ![a, b] hab) ∧
+      ((TopCat.of M).singularCap ℤ (ρ_ _).inv (ρ_ _).hom 2 (2 * j + 1 + 1) (2 * j + 3 + 1)
+          (by omega) (complexEulerClass (PowerModel k) (PowerBundle P k) (r := 0)
+            (PowerModel.finrank_eq_one k))).hom
+        (((hc.tames.isNondegenerate.volumeOrientation (n := j + 2) hn).toHomologicalOrientation
+          (n := 2 * j + 3) (by rw [hn]; ring)).fundamentalClass (by rw [hn]; ring)) =
+        ((hi.isNondegenerate_mpullback.volumeOrientation hE').toHomologicalOrientation
+          (n := 2 * j + 1) (by omega)).mapFundamentalClass
+          (by omega) ⟨i, hi.isSmoothEmbedding.contMDiff.continuous⟩ := by
+  have := ChartedSpace.secondCountable_of_sigmaCompact E M
+  have hsm := D.contMDiff_smul_sub_smul_of_contDiffAt_reading hρ₀ hk hk0 hs a b
+  have hdom :=
+    D.norm_complexAntilinearPart_smul_sub_smul_lt_norm_complexLinearPart_of_isRegularValue
+      hρ₀ hk hk0 hc hg hB hs hlt₁ hlt₂ hbase (by omega) hab hreg
+  have hE : Module.finrank ℝ E' + Module.finrank ℝ (PowerModel k) = Module.finrank ℝ E := by
+    rw [PowerModel.finrank_real_eq_two, hn, hE']
+    ring
+  have hT := isTransverse_of_norm_dbar_lt (g := hc.riemannianBundle)
+    (PowerBundle.finrank_eq_one P k) (powerConnection α k)
+    (fun x _ ↦ (hsm x).mdifferentiableAt (by simp)) hdom
+  let := transverseZeroSetChartedSpace (E := E') (by simp) hsm hT hE
+  have := isManifold_transverseZeroSet (E := E') (by simp) hsm hT hE
+  have : CompactSpace {y : M | b • (s y).1 - a • (s y).2 = 0} :=
+    VectorBundle.compactSpace_setOfPred_eq_zero ℝ (b := _root_.id) hsm.continuous
+  have hsymp := isSymplecticSubmanifoldEmbedding_zeroSet_of_norm_dbar_lt hc
+    (PowerBundle.finrank_eq_one P k) (powerConnection α k) hsm hdom hE
+  have hclass := singularCap_complexEulerClass_fundamentalClass_of_norm_dbar_lt hc
+    (PowerModel.finrank_eq_one k) (powerConnection α k) hsm hdom hE hE'
+  have hi : hc.tames.isNondegenerate.IsSymplecticSubmanifoldEmbedding 𝓘(ℝ, E')
+      (Subtype.val : {y : M | b • (s y).1 - a • (s y).2 = 0} → M) := by
+    simpa using hsymp
+  -- The orientation of the zero set in `hclass` is that of the pull-back of `σ` along the
+  -- embedding `SmoothEmbedding.ofTransverseSection`, whose underlying map is `Subtype.val`.
+  refine ⟨{y : M | b • (s y).1 - a • (s y).2 = 0}, inferInstance, inferInstance, inferInstance,
+    inferInstance, inferInstance, Subtype.val, hi, ?_, by convert hclass using 4; simp⟩
+  rw [Subtype.range_coe, fiberClosure_pencilMap_mk_eq hB hab]
+
+end Embedding
 
 end SymplecticGeometry
 
