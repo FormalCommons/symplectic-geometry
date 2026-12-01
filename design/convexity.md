@@ -194,67 +194,27 @@ manifold modelled on a finite-dimensional `E'`, preserving a nondegenerate
 
 It cites [McDuffSalamon2017], Lemma 5.5.7.
 
-### `Geometry/Symplectic/Hamiltonian/MomentMap/LocalConvexity.lean`
+### Local convexity
 
-Local convexity of a torus moment map, in Tau Ceti's sign and namespace. With
-`G` a torus acting smoothly on a boundaryless Hausdorff manifold `M` modelled
-by `I'` on a finite-dimensional space, `σ.IsSymplectic`, `hG` as above, and
-`h : σ.IsMomentMap (InfinitesimalAction.fundamental I G I' M) μ`:
-
-```lean
-theorem TauCeti.SmoothTwoForm.IsMomentMap.exists_isConvexChart_comp
-    (h : σ.IsMomentMap (InfinitesimalAction.fundamental I G I' M) μ) (hσ : σ.IsSymplectic)
-    (hG : ∀ g : G, SmoothForm.mpullback (fun x : M ↦ g • x)
-      (ContMDiffSMul.contMDiff_const_smul (I := I) g) σ = σ)
-    (e : Module.Dual ℝ (GroupLieAlgebra I G) ≃ₗ[ℝ] V) (x : M) :
-    ∃ U, x ∈ U ∧ TauCeti.IsConvexChart (e ∘ μ) U
-```
-
-with `V` a finite-dimensional real normed space.
-
-The proof is the one under *Decisions*. Its steps, each a lemma of the file
-unless Mathlib or Tau Ceti has it:
-
-1. the identity component `K` of `MulAction.stabilizer G x` as a torus acting
-   on `M` with fixed point `x`, and the restricted moment map
-   (`IsMomentMap.comp_monoidHom` along the inclusion);
-2. the vanishing of $\omega(\zeta_M,\eta_M)$ near $x$ for $\eta$ in the Lie
-   algebra of `K`, hence the `K`-invariance of the $\mathfrak q^*$-part near
-   $x$;
-3. in the chart of `exists_weightModelChart` for `K`: the orbit directions lie
-   in the weight-zero coordinates, and the derivative of the
-   $\mathfrak q^*$-part at `0` is onto from them and zero on the others;
-4. the change of the weight-zero coordinates by the implicit function theorem
-   (`HasStrictFDerivAt.implicitToOpenPartialHomeomorph`), and the product form of
-   $\mu$;
-5. a convexity chart of the slice model, from Tau Ceti's
-   `exists_isConvexChart_of_eqOn_add_weightMomentMap`.
-
-If step 4 grows, the product form can go first, as a separate lemma about
-a map $(u,w,z_+)\mapsto(\Phi(z_+),u)$ with no moment map in it. The file cites
-[BjorndahlKarshon2010], Proposition 29, and [Atiyah1982], §2, and credits Tau
-Ceti's `exists_weightModelChart` and
-`exists_isConvexChart_of_eqOn_add_weightMomentMap` by name.
+Tau Ceti's `TauCeti.SmoothTwoForm.IsMomentMap.exists_isConvexChart`
+(`Geometry/Symplectic/Hamiltonian/MomentMap/Convexity.lean`) gives a
+convexity chart of a moment map of a compact commutative Lie group around
+every point, read in the continuous dual of the Lie algebra. The library has
+no file of its own for it.
 
 ### `Geometry/Symplectic/Hamiltonian/MomentMap/Convexity.lean`
 
 The global results and the milestone. With `G` a torus acting smoothly on a
 compact connected boundaryless manifold, `σ.IsSymplectic` and `hG`:
 
-- `TauCeti.SmoothTwoForm.IsMomentMap.convex_range_of_preconnectedSpace`: the image of $\mu$ is
-  convex. From `IsMomentMap.exists_isConvexChart_comp` and Tau Ceti's
-  `IsProperMap.convex_range_of_isConvexChart` for `e ∘ μ` with `e` the
-  equivalence of a basis (`Continuous.isProperMap` on a compact space), and
-  `Convex.linear_image` for `e.symm`;
-- `TauCeti.SmoothTwoForm.IsMomentMap.isConnected_preimage_singleton`: every
-  nonempty fibre is connected, from Tau Ceti's
-  `IsProperMap.isPreconnected_preimage_singleton_of_isConvexChart` in the same
-  way;
-- `TauCeti.SmoothTwoForm.IsMomentMap.range_eq_convexHull_image_fixedPoints_of_preconnectedSpace`:
-  `range μ = convexHull ℝ (μ '' MulAction.fixedPoints G M)`, from `convex_range_of_preconnectedSpace`,
-  Tau Ceti's `range_subset_convexHull_image_fixedPoints` and
-  `image_subset_range`;
-- the milestone, in the page's sign, with the model `𝓘(ℝ, E')`:
+- the convexity of the image, the connectedness of the fibres and the image
+  as the convex hull of the image of the fixed set are Tau Ceti's
+  `TauCeti.SmoothTwoForm.IsMomentMap.convex_range`,
+  `isPreconnected_preimage_singleton` and
+  `range_eq_convexHull_image_fixedPoints`, for a connected `M`; the
+  milestone takes `M` preconnected and treats the empty manifold apart;
+- the milestone, in the page's sign, with the model `𝓘(ℝ, E')` and, as Tau
+  Ceti's results need, a boundaryless model `[I.Boundaryless]` of `G`:
 
 ```lean
 theorem atiyah_guillemin_sternberg
@@ -302,10 +262,5 @@ In order; each waits only for those it names.
 
 1. **`Geometry/Symplectic/Manifold/FixedComponent.lean`**: the fixed
    components as symplectic submanifolds. Waits for nothing.
-2. **`Geometry/Symplectic/Hamiltonian/MomentMap/LocalConvexity.lean`**: local
-   convexity of a torus moment map. Waits for nothing.
-3. **`Geometry/Symplectic/Hamiltonian/MomentMap/Convexity.lean`**: convexity,
-   connected fibres, the image as a convex hull, and the milestone. Waits for
-   issues 1 and 2.
-
-Issues 1 and 2 can start at once.
+2. **`Geometry/Symplectic/Hamiltonian/MomentMap/Convexity.lean`**: the
+   milestone. Waits for issue 1.
