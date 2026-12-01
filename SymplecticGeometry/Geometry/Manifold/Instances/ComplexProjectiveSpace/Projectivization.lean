@@ -6,31 +6,31 @@ Authors: The FormalCommons contributors
 module
 
 public import TauCeti.Geometry.Manifold.Instances.ComplexProjectiveSpace.Projectivization
-public import Mathlib.Geometry.Manifold.Diffeomorph
 public import SymplecticGeometry.Topology.ComplexProjectiveSpace.Homeomorph
-public import TauCeti.Geometry.Manifold.Instances.ComplexProjectiveSpace.Basic
-public import TauCeti.Geometry.Manifold.Instances.Projectivization
-import SymplecticGeometry.Geometry.Manifold.ContMDiff.RestrictScalars
+import TauCeti.Geometry.Manifold.Diffeomorph.RestrictScalars
 
 /-!
-# The sphere-quotient model of `CPⁿ` and `ℙ ℂ (Fin (n + 1) → ℂ)` as manifolds
+# The sphere-quotient model of `CPⁿ` and `ℙ ℂ (Fin (n + 1) → ℂ)` as real manifolds
 
-Tau Ceti's homeomorphism `TauCeti.ComplexProjectiveSpace.homeomorphProjectivization n` from the
-circle quotient of the unit sphere to the space of complex lines in `ℂⁿ⁺¹` is a diffeomorphism
-(Tau Ceti's `TauCeti.ComplexProjectiveSpace.diffeomorphProjectivization`, for the complex
-models). This file gives it as an analytic diffeomorphism of the underlying real manifolds:
-the homeomorphism and its inverse are analytic for the complex models, by Tau Ceti's
-`TauCeti.ComplexProjectiveSpace.contMDiff_homeomorphProjectivization` and
-`TauCeti.ComplexProjectiveSpace.contMDiff_homeomorphProjectivization_symm`, so also for the real
-ones, by restriction of scalars. The diffeomorphism is equivariant for the unitary group
-`U(n + 1)`, as the homeomorphism is
+Tau Ceti's homeomorphism `TauCeti.ComplexProjectiveSpace.homeomorphProjectivization n`, from the
+circle quotient of the unit sphere to the space of complex lines in `ℂⁿ⁺¹`, is a biholomorphism
+`TauCeti.ComplexProjectiveSpace.diffeomorphProjectivization n r` for the complex models
+`𝓘(ℂ, Fin n → ℂ)`. Its restriction of scalars `Diffeomorph.restrictScalars ℝ` is a
+diffeomorphism for the models `𝓘(ℂ, Fin n → ℂ).restrictScalars ℝ`. These equal
+`𝓘(ℝ, Fin n → ℂ)` (`modelWithCornersSelf_restrictScalars`), but not by unfolding in other
+modules, since Tau Ceti does not expose the body of `ModelWithCorners.restrictScalars`. The
+library's real manifolds, their forms and their tangent maps use `𝓘(ℝ, Fin n → ℂ)`, so this file
+bundles Tau Ceti's biholomorphism as an analytic diffeomorphism for those models, from Tau Ceti's
+`Diffeomorph.contMDiff_modelWithCornersSelf_restrictScalars`. The diffeomorphism is equivariant for
+the unitary group `U(n + 1)`, as the homeomorphism is
 (`TauCeti.ComplexProjectiveSpace.homeomorphProjectivization_smul`).
 
 ## Main declarations
 
 * `TauCeti.ComplexProjectiveSpace.realDiffeomorphProjectivization n`: the analytic diffeomorphism
   `ComplexProjectiveSpace n ≃ₘ^ω⟮𝓘(ℝ, Fin n → ℂ), 𝓘(ℝ, Fin n → ℂ)⟯ ℙ ℂ (Fin (n + 1) → ℂ)` of the
-  underlying real manifolds, whose map is `homeomorphProjectivization n`.
+  underlying real manifolds, with the equivalence of `diffeomorphProjectivization n ω`, whose map
+  is `homeomorphProjectivization n`.
 * `TauCeti.ComplexProjectiveSpace.realDiffeomorphProjectivization_smul` and
   `TauCeti.ComplexProjectiveSpace.realDiffeomorphProjectivization_symm_smul`: the diffeomorphism and
   its inverse commute with the actions of `Matrix.unitaryGroup (Fin (n + 1)) ℂ`.
@@ -51,33 +51,37 @@ variable (n : ℕ)
 
 /-- The sphere-quotient model `CPⁿ` and the projectivization `ℙ ℂ (Fin (n + 1) → ℂ)` are
 analytically diffeomorphic as real manifolds, by the map sending the class of a unit vector to the
-line it spans. -/
+line it spans: Tau Ceti's biholomorphism `diffeomorphProjectivization n ω`, for the real models
+`𝓘(ℝ, Fin n → ℂ)`. -/
 noncomputable def realDiffeomorphProjectivization :
     ComplexProjectiveSpace n ≃ₘ^ω⟮𝓘(ℝ, Fin n → ℂ), 𝓘(ℝ, Fin n → ℂ)⟯ ℙ ℂ (Fin (n + 1) → ℂ) where
-  toEquiv := (homeomorphProjectivization n).toEquiv
-  contMDiff_toFun := (contMDiff_homeomorphProjectivization (n := n) ω).restrictScalars' ℝ
-  contMDiff_invFun := (contMDiff_homeomorphProjectivization_symm (n := n) ω).restrictScalars' ℝ
+  toEquiv := (diffeomorphProjectivization n ω).toEquiv
+  contMDiff_toFun :=
+    Diffeomorph.contMDiff_modelWithCornersSelf_restrictScalars ℝ (diffeomorphProjectivization n ω)
+  contMDiff_invFun :=
+    Diffeomorph.contMDiff_modelWithCornersSelf_restrictScalars ℝ
+      (diffeomorphProjectivization n ω).symm
 
 /-- The map of the diffeomorphism `CPⁿ ≃ ℙ ℂ (Fin (n + 1) → ℂ)` is the homeomorphism
 `homeomorphProjectivization n`. -/
 @[simp]
 theorem coe_realDiffeomorphProjectivization :
     ⇑(realDiffeomorphProjectivization n) = homeomorphProjectivization n :=
-  (rfl)
+  coe_diffeomorphProjectivization ω
 
 /-- The inverse of the diffeomorphism `CPⁿ ≃ ℙ ℂ (Fin (n + 1) → ℂ)` is the inverse of the
 homeomorphism `homeomorphProjectivization n`. -/
 @[simp]
 theorem coe_realDiffeomorphProjectivization_symm :
     ⇑(realDiffeomorphProjectivization n).symm = (homeomorphProjectivization n).symm :=
-  (rfl)
+  coe_diffeomorphProjectivization_symm ω
 
 /-- The homeomorphism underlying the diffeomorphism `CPⁿ ≃ ℙ ℂ (Fin (n + 1) → ℂ)` is
 `homeomorphProjectivization n`. -/
 @[simp]
 theorem realDiffeomorphProjectivization_toHomeomorph :
     (realDiffeomorphProjectivization n).toHomeomorph = homeomorphProjectivization n :=
-  (rfl)
+  toHomeomorph_diffeomorphProjectivization ω
 
 /-- The diffeomorphism `CPⁿ ≃ ℙ ℂ (Fin (n + 1) → ℂ)` sends the class of a unit vector to the line
 it spans. -/
