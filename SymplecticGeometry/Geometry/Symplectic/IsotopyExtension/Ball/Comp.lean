@@ -26,6 +26,9 @@ normalization of a family of ball embeddings does in the proof of McDuff–Salam
 
 * `SymplecticGeometry.IsSymplecticBallEmbedding.comp`: `f ∘ j` is a symplectic ball embedding
   for a smooth injective `f` with `f^* τ = σ`.
+* `SymplecticGeometry.isSymplecticBallEmbedding_diffeomorph_comp_iff`: for a diffeomorphism
+  `φ : M → N`, `φ ∘ j` is a symplectic ball embedding for `τ` exactly when `j` is one for
+  `φ^* τ`; one direction is `comp`, the other is `comp` along `φ⁻¹`.
 * `SymplecticGeometry.IsSymplecticBallEmbedding.diffeotopy_comp`: `z ↦ Φ (s, j z)` is a
   symplectic ball embedding when the slice `Φ_s` preserves `σ`.
 * `SymplecticGeometry.IsSymplecticBallEmbedding.comp_of_mapsTo`: `j ∘ χ` is a symplectic
@@ -73,6 +76,21 @@ theorem IsSymplecticBallEmbedding.comp (hj : IsSymplecticBallEmbedding σ r j)
       (by simp)
   rw [mpullback_comp_at hjz (hf.mdifferentiableAt (by simp)), hfτ]
   exact hj.mpullback_eq hz
+
+/-- For a diffeomorphism `φ : M → N` and a two-form `τ` on `N`, the map `φ ∘ j` is a symplectic
+embedding of `B(r)` into `(N, τ)` exactly when `j` is a symplectic embedding of `B(r)` into
+`(M, φ^* τ)`. For the push-forward `(φ⁻¹)^* σ` of a form `σ` on `M`, Tau Ceti's
+`SmoothForm.mpullback_mpullback_symm` turns the right side into
+`IsSymplecticBallEmbedding σ r j`. -/
+theorem isSymplecticBallEmbedding_diffeomorph_comp_iff (φ : M ≃ₘ⟮I, I'⟯ N)
+    {τ : SmoothTwoForm I' N} :
+    IsSymplecticBallEmbedding τ r (φ ∘ j) ↔
+      IsSymplecticBallEmbedding (SmoothForm.mpullback φ φ.contMDiff τ) r j := by
+  refine ⟨fun h ↦ ?_, fun h ↦ h.comp φ.contMDiff φ.injective (SmoothForm.coe_mpullback ..).symm⟩
+  have h' := h.comp φ.symm.contMDiff φ.symm.injective
+    (τ := SmoothForm.mpullback φ φ.contMDiff τ)
+    (by rw [← SmoothForm.coe_mpullback _ φ.symm.contMDiff, SmoothForm.mpullback_symm_mpullback])
+  simpa only [comp_def, Diffeomorph.symm_apply_apply] using h'
 
 /-- If `j` is a symplectic embedding of `B(r)` into `(M, σ)` and the slice `Φ_s` of a diffeotopy
 `Φ` of `M` preserves `σ`, then `z ↦ Φ (s, j z)` is a symplectic embedding of `B(r)`. Every slice

@@ -29,6 +29,12 @@ the same along a diffeomorphism, which is a surjective local diffeomorphism. Tau
 do the same for an almost complex structure that descends along a surjective local
 diffeomorphism.
 
+Since `φ` is pseudoholomorphic from `φ^* J` to `J` (Tau Ceti's
+`SmoothAlmostComplexStructure.isPseudoholomorphic_pullback`), and `φ⁻¹` from `J` to `φ^* J`, Tau
+Ceti's chain rule `IsPseudoholomorphicAt.comp` shows that a map `u` into `M` is pseudoholomorphic
+at a point for `φ^* J` exactly when `φ ∘ u` is for `J`
+(`Diffeomorph.isPseudoholomorphicAt_diffeomorph_comp_iff`).
+
 In the group `TauCeti.Diff I M ∞` of smooth self-diffeomorphisms, where `φ * ψ = ψ.trans φ`,
 Tau Ceti's `pullback_refl` and `pullback_trans` become `pullback_one` and `pullback_mul`: pulling
 back is a right action. The group form of `pullback_symm_eq_iff` is `pullback_inv_eq_iff`.
@@ -130,5 +136,38 @@ theorem compatible_mpullback_iff (φ : M ≃ₘ⟮I, I'⟯ N) :
   ⟨fun h ↦ by simpa using h.pullback φ.symm, fun h ↦ h.pullback φ⟩
 
 end TauCeti.SmoothTwoForm
+
+namespace Diffeomorph
+
+open TauCeti
+
+variable {E H M E' H' N E'' H'' X : Type*}
+  [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
+  [TopologicalSpace H] {I : ModelWithCorners ℝ E H}
+  [TopologicalSpace M] [ChartedSpace H M] [IsManifold I ∞ M]
+  [NormedAddCommGroup E'] [NormedSpace ℝ E'] [FiniteDimensional ℝ E']
+  [TopologicalSpace H'] {I' : ModelWithCorners ℝ E' H'}
+  [TopologicalSpace N] [ChartedSpace H' N] [IsManifold I' ∞ N]
+  [NormedAddCommGroup E''] [NormedSpace ℝ E''] [TopologicalSpace H'']
+  {I'' : ModelWithCorners ℝ E'' H''} [TopologicalSpace X] [ChartedSpace H'' X]
+  [IsManifold I'' ∞ X]
+
+/-- For a diffeomorphism `φ : M → N` and an almost complex structure `J` on `N`, a map
+`u : X → M` composed with `φ` is pseudoholomorphic at `x` from `j` to `J` exactly when `u` is
+pseudoholomorphic at `x` from `j` to `φ^* J`. For the push-forward `(φ⁻¹)^* K` of a structure `K`
+on `M`, `pullback_pullback_symm` turns the right side into pseudoholomorphy from `j` to `K`. -/
+theorem isPseudoholomorphicAt_diffeomorph_comp_iff (φ : M ≃ₘ⟮I, I'⟯ N)
+    {j : SmoothAlmostComplexStructure I'' X} {J : SmoothAlmostComplexStructure I' N} {u : X → M}
+    {x : X} :
+    IsPseudoholomorphicAt j J (φ ∘ u) x ↔ IsPseudoholomorphicAt j (J.pullback φ) u x := by
+  refine ⟨fun h ↦ ?_, fun h ↦
+    (isPseudoholomorphic_iff.1
+      (SmoothAlmostComplexStructure.isPseudoholomorphic_pullback φ J) (u x)).comp h⟩
+  have hφ := SmoothAlmostComplexStructure.isPseudoholomorphic_pullback φ.symm (J.pullback φ)
+  rw [SmoothAlmostComplexStructure.pullback_symm_pullback] at hφ
+  simpa only [Function.comp_def, symm_apply_apply] using
+    (isPseudoholomorphic_iff.1 hφ _).comp (u := φ ∘ u) h
+
+end Diffeomorph
 
 end
