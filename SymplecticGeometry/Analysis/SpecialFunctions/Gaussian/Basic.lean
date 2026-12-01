@@ -17,6 +17,8 @@ public import Mathlib.Analysis.SpecialFunctions.Exp
   Donaldson's peak sections.
 * `Real.one_add_pow_mul_exp_neg_mul_sq_le_of_le`: for `t ≥ 0`, the weight
   `(1 + t) ^ N * exp (-c * t ^ 2)` grows with `N` and decreases as `c` grows.
+* `Real.one_add_pow_mul_exp_neg_mul_sq_le_factorial_mul_exp`: for `c > 0`, the weight
+  `(1 + t) ^ N * exp (-c * t ^ 2)` is at most `N! * exp (1 + 1 / (4 * c))` for every real `t`.
 * `Real.exists_forall_le_one_add_pow_mul_exp_neg_mul_sq`: finitely many eventual Gaussian bounds
   in a nonnegative `d`, each with its own nonnegative weight, hold with one set of constants.
 * `Real.exists_le_one_add_pow_mul_exp_neg_mul_sq_and_le`: the case of two bounds, the first
@@ -61,6 +63,28 @@ theorem one_add_pow_mul_exp_neg_mul_sq_le_of_le {t c c' : ℝ} {N N' : ℕ} (ht 
     (1 + t) ^ N * exp (-c * t ^ 2) ≤ (1 + t) ^ N' * exp (-c' * t ^ 2) := by
   gcongr
   linarith
+
+/-- The weight `(1 + t) ^ N * exp (-c * t ^ 2)` is bounded uniformly in the real `t`: for
+`c > 0`, `(1 + t) ^ N * exp (-c * t ^ 2) ≤ N! * exp (1 + 1 / (4 * c))`. -/
+theorem one_add_pow_mul_exp_neg_mul_sq_le_factorial_mul_exp (t : ℝ) {c : ℝ} (hc : 0 < c)
+    (N : ℕ) : (1 + t) ^ N * exp (-c * t ^ 2) ≤ N.factorial * exp (1 + 1 / (4 * c)) := by
+  have hpow : (1 + t) ^ N ≤ N.factorial * exp (1 + |t|) := by
+    have h := pow_div_factorial_le_exp (1 + |t|) (by positivity) N
+    rw [div_le_iff₀ (by positivity), mul_comm] at h
+    refine le_trans ?_ h
+    calc (1 + t) ^ N ≤ |1 + t| ^ N := (le_abs_self _).trans (abs_pow _ _).le
+      _ ≤ (1 + |t|) ^ N := by
+        gcongr
+        simpa using abs_add_le 1 t
+  have hexp : 1 + |t| + -c * t ^ 2 ≤ 1 + 1 / (4 * c) := by
+    have hu : 4 * c * (1 / (4 * c)) = 1 := by field_simp
+    have hu0 : 0 ≤ 1 / (4 * c) := by positivity
+    rw [← sq_abs t]
+    nlinarith [mul_nonneg (sq_nonneg (2 * c * |t| - 1)) hu0]
+  calc (1 + t) ^ N * exp (-c * t ^ 2) ≤ N.factorial * exp (1 + |t|) * exp (-c * t ^ 2) := by
+        gcongr
+    _ = N.factorial * exp (1 + |t| + -c * t ^ 2) := by rw [exp_add (1 + |t|)]; ring
+    _ ≤ _ := by gcongr
 
 /-- Finitely many eventual Gaussian bounds in `d ≥ 0`, each with its own weight `w j k ≥ 0`, hold
 with one set of constants: if for each `j` of a finite type there are `C_j`, `N_j` and `c_j > 0`

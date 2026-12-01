@@ -15,6 +15,7 @@ import SymplecticGeometry.LinearAlgebra.Complex.DominantLinearPart.AlmostComplex
 import SymplecticGeometry.Analysis.Calculus.FDeriv.Radial
 import SymplecticGeometry.Analysis.Calculus.IteratedFDeriv.Gaussian
 public import SymplecticGeometry.Analysis.Complex.Euclidean.Space
+import SymplecticGeometry.Analysis.SpecialFunctions.Gaussian.Basic
 import SymplecticGeometry.Analysis.SpecialFunctions.Pow.Asymptotics
 import TauCeti.Analysis.Calculus.IteratedFDeriv.CompContinuousLinearEquiv
 import TauCeti.Analysis.InnerProductSpace.SquaredDistance
@@ -448,26 +449,17 @@ theorem exists_jetNormAt_peakFunction_le [InnerProductSpace ℝ E] [FiniteDimens
           (jetNormAt_nonneg _ _ _) (by positivity)
     _ = _ := by ring_nf
 
-/-- The jet norms of the cut-off Gaussians are bounded: for every order `r` there is `B` with
+/-- The jet norms of the cut-off Gaussians are bounded: for every order `r` there is `B ≥ 0` with
 `jetNormAt ℝ r (peakFunction k) z ≤ B` for all `k` and `z`. -/
 theorem exists_jetNormAt_peakFunction_le_const [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
-    (r : ℕ) : ∃ B, ∀ (k : ℕ) (z : E), jetNormAt ℝ r (peakFunction k) z ≤ B := by
+    (r : ℕ) : ∃ B, 0 ≤ B ∧ ∀ (k : ℕ) (z : E), jetNormAt ℝ r (peakFunction k) z ≤ B := by
   obtain ⟨C, N, c, hc, h⟩ := exists_jetNormAt_peakFunction_le (E := E) r
-  refine ⟨max C 0 * N.factorial * Real.exp (1 + 1 / (4 * c)), fun k z ↦ (h k z).trans ?_⟩
-  have h1 : (1 + ‖z‖) ^ N ≤ N.factorial * Real.exp (1 + ‖z‖) := by
-    have := Real.pow_div_factorial_le_exp (1 + ‖z‖) (by positivity) N
-    rwa [div_le_iff₀ (by positivity), mul_comm] at this
-  have h2 : 1 + ‖z‖ + -c * ‖z‖ ^ 2 ≤ 1 + 1 / (4 * c) := by
-    have hu : 4 * c * (1 / (4 * c)) = 1 := by field_simp
-    have hu0 : 0 ≤ 1 / (4 * c) := by positivity
-    nlinarith [mul_nonneg (sq_nonneg (2 * c * ‖z‖ - 1)) hu0]
-  calc C * (1 + ‖z‖) ^ N * Real.exp (-c * ‖z‖ ^ 2)
-      ≤ max C 0 * (N.factorial * Real.exp (1 + ‖z‖)) * Real.exp (-c * ‖z‖ ^ 2) := by
-        gcongr
-        exact le_max_left _ _
-    _ = max C 0 * N.factorial * Real.exp (1 + ‖z‖ + -c * ‖z‖ ^ 2) := by
-        rw [Real.exp_add (1 + ‖z‖)]; ring
-    _ ≤ _ := by gcongr
+  refine ⟨max C 0 * (N.factorial * Real.exp (1 + 1 / (4 * c))), by positivity,
+    fun k z ↦ (h k z).trans ?_⟩
+  rw [mul_assoc]
+  exact mul_le_mul (le_max_left _ _)
+    (Real.one_add_pow_mul_exp_neg_mul_sq_le_factorial_mul_exp _ hc N) (by positivity)
+    (le_max_right _ _)
 
 /-! ### A complex coordinate times the cut-off Gaussian -/
 
