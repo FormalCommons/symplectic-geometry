@@ -38,7 +38,9 @@ images; the proof follows Tau Ceti's `PartialDiffeomorph.exists_compatible_mfder
 for several maps at once and with a background structure. Finally, a chart into `StdSpace ι`
 that pushes `J` forward to the standard structure `J₀` at the image of a point, read in `ι → ℂ`
 through `complexToRealEuclidean` and followed by a continuous complex-linear map into a complex
-normed space, is pseudoholomorphic at that point for multiplication by `i` on the target.
+normed space, is pseudoholomorphic at that point for multiplication by `i` on the target; and the
+inverse of such a chart, precomposed with a real dilation, is pseudoholomorphic from the constant
+structure `J₀` to `J`.
 
 ## Main declarations
 
@@ -89,6 +91,9 @@ normed space, is pseudoholomorphic at that point for multiplication by `i` on th
   complex-linear map `L` into a complex normed space, is pseudoholomorphic at `y`; the case
   `f = L ∘ (complexToRealEuclidean ι).symm` of
   `TauCeti.SmoothAlmostComplexStructure.isPseudoholomorphicAt_comp_of_fderiv`.
+* `PartialDiffeomorph.isPseudoholomorphicAt_symm_comp_smul`: if a chart into `StdSpace ι` pushes
+  `J` forward to `J₀` at `c • z`, then `z ↦ χ⁻¹ (c • z)` is pseudoholomorphic at `z` from the
+  constant structure `J₀` to `J`.
 
 ## References
 
@@ -439,6 +444,37 @@ theorem isPseudoholomorphicAt_comp_complexToRealEuclidean_symm_comp {F : Type*}
   rw [← Function.comp_assoc, h]
   refine J.isPseudoholomorphicAt_comp_of_fderiv ψ hy L'.differentiableAt fun w ↦ ?_
   simp [L'.fderiv, hJ, L']
+
+/-- Let `χ` be a smooth chart from `M` into `StdSpace ι`, `c` a real number, and `z` a point
+with `c • z` in the target of `χ`, at which `χ` pushes `J` forward to the standard structure
+`J₀`. Then `z ↦ χ⁻¹ (c • z)` is pseudoholomorphic at `z` from the constant structure `J₀` to
+`J`. -/
+theorem _root_.PartialDiffeomorph.isPseudoholomorphicAt_symm_comp_smul
+    (χ : PartialDiffeomorph I 𝓘(ℝ, StdSpace ι) M (StdSpace ι) ∞)
+    {J : SmoothAlmostComplexStructure I M} (c : ℝ) {z : StdSpace ι}
+    (hz : c • z ∈ χ.target)
+    (hJ : J.chartPushforward χ.toOpenPartialHomeomorph (c • z) = stdComplexStructureCLM ι) :
+    IsPseudoholomorphicAt (stdComplexStructure ι).constSmooth J
+      (fun z ↦ χ.symm (c • z)) z := by
+  have h₁ : IsPseudoholomorphicAt (stdComplexStructure ι).constSmooth J χ.symm (c • z) := by
+    refine isPseudoholomorphicAt_of_hasMFDerivAt
+      ((χ.symm.mdifferentiableAt (by simp) hz).hasMFDerivAt) fun w ↦ ?_
+    have h := J.mfderiv_symm_apply_chartPushforward_apply χ hz w
+    rw [hJ] at h
+    refine (congrArg _ ?_).trans h
+    exact (AlmostComplexStructure.constSmooth_apply _ (c • z) w).trans
+      (stdComplexStructureCLM_apply (ι := ι) w).symm
+  have h₂ : IsPseudoholomorphicAt (stdComplexStructure ι).constSmooth
+      (stdComplexStructure ι).constSmooth (fun z : StdSpace ι ↦ c • z) z := by
+    refine isPseudoholomorphicAt_of_hasMFDerivAt
+      (hasMFDerivAt_iff_hasFDerivAt.2 ((hasFDerivAt_id z).const_smul c)) fun w ↦ ?_
+    have e (x v : StdSpace ι) :
+        (stdComplexStructure ι).constSmooth x v = stdComplexStructure ι v :=
+      AlmostComplexStructure.constSmooth_apply _ x v
+    refine (congrArg (⇑(c • ContinuousLinearMap.id ℝ (StdSpace ι))) (e z w)).trans
+      (Eq.trans ?_ (e (c • z) _).symm)
+    exact (map_smul (stdComplexStructure ι).toLinearMap c w).symm
+  exact h₁.comp h₂
 
 end SymplecticGeometry
 
