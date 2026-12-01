@@ -249,7 +249,8 @@ theorem singularHomologyCrossRel_singularHomology₀Section_one_uliftTensorSelfI
       TopPair.singularHomologyMap f (ModuleCat.of ℤ (ULift.{0} ℤ)) p := by
     rw [← TopPair.singularHomologyMap_coefficient_naturality, ← Category.assoc, ← homologyMap_comp,
       ← NatTrans.comp_app, ← NatTrans.comp_app, ← Functor.map_comp, ← Functor.map_comp,
-      ModuleCat.rightUnitor_inv_whiskerLeft_uliftTensorSelfIso_hom,
+      Category.assoc, ← ModuleCat.one_ulift, ← ModuleCat.mul_ulift, MonObj.mul_one,
+      Iso.inv_hom_id,
       CategoryTheory.Functor.map_id, NatTrans.id_app, homologyMap_id, Category.id_comp]
   rw [hpt']
   exact ConcreteCategory.congr_hom key a
