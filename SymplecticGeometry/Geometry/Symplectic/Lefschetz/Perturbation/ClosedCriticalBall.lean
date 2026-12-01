@@ -43,7 +43,7 @@ the quotient of `s'` where the first component of `s'` dominates and for that of
   the same correction, read for the pair in its own order, so that the two regions are those of
   the first statement. Where both components carry at least half of the norm, the uncorrected
   second component does not vanish on the ball
-  (`RescaledUnitaryCharts.IsAsymptoticallyHolomorphic.exists_eventually_half_le_norm_reading`),
+  (`RescaledUnitaryCharts.IsAsymptoticallyHolomorphic.exists_eventually_reading_snd_ne_zero`),
   and `norm_dbarFunction_pencilQuotient_swap_lt_norm_delFunction_pencilQuotient_swap_iff`
   passes from one quotient to the other.
 
@@ -193,24 +193,22 @@ theorem norm_dbarFunction_lt_norm_delFunction_of_mem_closedCriticalBall_of_two_m
   obtain ⟨R₁, hR₁, c₀, hc₀, hcrit⟩ :=
     D.norm_dbarFunction_lt_norm_delFunction_of_mem_closedCriticalBall_swap hg hJ hα hρ₀ hη hη'
       hs₀ hs₁ ht₁ ht
-  obtain ⟨R₂, hR₂, hhalf⟩ :=
-    IsAsymptoticallyHolomorphic.exists_eventually_half_le_norm_reading D hg hJ hα hρ₀ hη hs₁
+  obtain ⟨R₂, hR₂, hne⟩ :=
+    IsAsymptoticallyHolomorphic.exists_eventually_reading_snd_ne_zero D hg hJ hα hρ₀ hη hs₁
   refine ⟨min R₁ (R₂ / 2), by positivity, c₀, hc₀, fun r hr hrR ↦ ?_⟩
   obtain ⟨hr₁, hr₂⟩ : r ≤ R₁ ∧ r ≤ R₂ / 2 := by simpa only [le_min_iff] using hrR
-  filter_upwards [hcrit r hr hr₁, hhalf] with k hcritk hhalfk y hy hy₂ hdel c hc z hz hz0 s' hs'
-  have hn₂ := Prod.norm_eq_norm_snd_of_two_mul_norm_fst_le hy₂.le
+  filter_upwards [hcrit r hr hr₁, hne] with k hcritk hnek y hy hy₂ hdel c hc z hz hz0 s' hs'
+  have hy₂' := Prod.norm_le_two_mul_norm_snd_of_two_mul_norm_fst_le hy₂.le
   have hpair : (fun x ↦ (s' x).swap) = fun x ↦ ((s k x).2,
       (s k x).1 - D.criticalPointCorrection k y r c (fun x ↦ (s k x).swap) x) := by
     funext x
     rw [hs', Prod.swap_prod_mk]
-  obtain ⟨hA, hB⟩ := hcritk y hy (Prod.norm_le_two_mul_norm_snd_of_two_mul_norm_fst_le hy₂.le)
-    hdel c hc z hz hz0 _ hpair
+  obtain ⟨hA, hB⟩ := hcritk y hy hy₂' hdel c hc z hz hz0 _ hpair
   simp only [Prod.norm_swap, Prod.fst_swap, Prod.swap_swap] at hA hB
   -- The second component is not corrected, and does not vanish on the ball.
   have h₂ne : (s' ((D.chart k y).symm z)).2 ≠ 0 := by
-    have hR := hhalfk y (hn₂ ▸ hy) z (mem_ball_zero_iff.2 (by
+    have hR0 := hnek y hy hy₂' z (mem_ball_zero_iff.2 (by
       linarith [mem_closedBall_zero_iff.1 hz]))
-    have hR0 : D.reading k y (fun x ↦ (s k x).2) z ≠ 0 := norm_ne_zero_iff.1 (by linarith)
     rw [Ne, reading_eq_zero_iff] at hR0
     rwa [hs']
   refine ⟨fun h ↦ ?_, fun h ↦ hA (Prod.norm_le_two_mul_norm_snd_of_two_mul_norm_fst_le h.le)⟩
