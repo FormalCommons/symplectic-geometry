@@ -157,20 +157,20 @@ the form on $\mathbb CP^n$ is carried over from Tau Ceti's.
    $\varphi^*\sigma=\rho_{\mathrm{FS}}$; uniqueness holds because pull-back
    along a surjective submersion is injective
    (`mpullback_injective_of_surjective`).
-4. Invariance, compatibility, the normalization, the Darboux charts and the
+4. Compatibility, the normalization, the Darboux charts and the
    Lagrangian examples are all checked upstairs, on $\rho_{\mathrm{FS}}$ or
    $\sigma$, and read downstairs through the pull-backs of `fubiniStudyForm`.
 
-### Unitary invariance, in a form that also gives lines
+### Unitary invariance
 
-Invariance is proved once for every matrix with orthonormal columns:
-`A : Matrix (Fin (n + 1)) (Fin (m + 1)) ℂ` with `Aᴴ * A = 1` induces
-$\mathbb CP^m\to\mathbb CP^n$, and its pull-back of the Fubini–Study form of
-$\mathbb CP^n$ is that of $\mathbb CP^m$, since $A$ preserves
-$\lvert z\rvert^2$, $\operatorname{Re}\langle z,v\rangle$ and $\omega_0$. For
-`m = n` this is the action of $\mathrm U(n+1)$; for the inclusion of the
-first two coordinates it says that the form restricts to the coordinate line
-as the form of $\mathbb CP^1$.
+Invariance under $\mathrm U(n+1)$ is read off Tau Ceti's form. The
+inverse of Tau Ceti's biholomorphism, as in `fubiniStudyForm_def`,
+carries the action of $U$ by `Projectivization.mapDiffeomorph` to Tau
+Ceti's action `U • ·` on its model
+(`ComplexProjectiveSpace.homeomorphProjectivization_symm_smul`), and Tau
+Ceti's `ComplexProjectiveSpace.mpullback_smul_fubiniStudyForm` says that
+this action preserves its form. The area of a line does not use this
+invariance (see below).
 
 ### The normalization and the area of a line
 
@@ -453,39 +453,20 @@ $\omega_0=$ `stdComplexPiSymplecticForm (Fin (n + 1))`:
   `existsUnique_mpullback_mkNonzero_eq` and
   `existsUnique_mpullback_sphereHopf_eq` (part 2).
 
-### `Data/Matrix/Mul.lean`
-
-A general matrix fact that `Kahler.lean` uses, in namespace `Matrix`:
-`mulVec_injective_of_mul_eq_one` (a matrix with a left inverse acts
-injectively on vectors). The file mirrors Mathlib's `Data/Matrix/Mul.lean`,
-which has `Matrix.mulVec_injective_of_isUnit`.
-
 ### `LinearAlgebra/Matrix/DotProduct.lean`
 
 General dot-product facts, in namespace `Matrix` unless noted:
-`star_mulVec_dotProduct_mulVec` (a matrix with `Aᴴ * A = 1` preserves
-`star z ⬝ᵥ v`), which `Kahler.lean` uses, and
 `insertNth_dotProduct_insertNth` with `Fin.star_insertNth` (an entry
 inserted by `Fin.insertNth` splits off the dot product), which
 `Darboux.lean` uses.
 
-### `LinearAlgebra/Matrix/ToLin.lean`
-
-A general matrix fact that `Kahler.lean` uses, in namespace `Matrix`:
-`toLin'_injective_of_mul_eq_one` (a matrix with a left inverse gives an
-injective `Matrix.toLin'`), from `Data/Matrix/Mul.lean`. It sits beside
-Mathlib's `LinearAlgebra/Matrix/ToLin.lean`, where `Matrix.toLin'` lives.
-
 ### `Geometry/Manifold/Projectivization/FubiniStudy/Kahler.lean`
 
-- `mpullback_map_fubiniStudyForm (A : Matrix (Fin (n + 1)) (Fin (m + 1)) ℂ)
-  (hA : Aᴴ * A = 1)`: the pull-back of `fubiniStudyForm n` along
-  `Projectivization.map (Matrix.toLin' A) _` is `fubiniStudyForm m`
-  (the injectivity of `Matrix.toLin' A` from `hA` is
-  `Matrix.toLin'_injective_of_mul_eq_one`).
 - `mpullback_unitary_fubiniStudyForm (U : Matrix.unitaryGroup (Fin (n + 1)) ℂ)`:
   invariance under `Projectivization.mapDiffeomorph
-  (Matrix.UnitaryGroup.toLinearEquiv U) ∞` (part 4, first sentence).
+  (Matrix.UnitaryGroup.toLinearEquiv U) ∞`, from Tau Ceti's
+  `ComplexProjectiveSpace.mpullback_smul_fubiniStudyForm` (part 4, first
+  sentence).
 - `compatible_fubiniStudyForm : (fubiniStudyForm n).Compatible J_P`, from
   Tau Ceti's `ComplexProjectiveSpace.compatible_fubiniStudyForm`, pulled back
   along the holomorphic

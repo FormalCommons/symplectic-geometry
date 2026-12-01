@@ -7,39 +7,36 @@ module
 
 public import Mathlib.LinearAlgebra.UnitaryGroup
 public import SymplecticGeometry.Geometry.Manifold.Projectivization.FubiniStudy.Basic
-public import SymplecticGeometry.LinearAlgebra.Matrix.ToLin
 public import SymplecticGeometry.Geometry.Manifold.Instances.Projectivization
 public import TauCeti.Geometry.Manifold.Projectivization.Map
 public import TauCeti.Geometry.Symplectic.Manifold.Kahler
 public import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.Submanifold
-import SymplecticGeometry.LinearAlgebra.Matrix.DotProduct
 import Mathlib.Analysis.InnerProductSpace.Calculus
 import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 import SymplecticGeometry.Analysis.Complex.Euclidean.Space
-import SymplecticGeometry.Analysis.InnerProductSpace.PiL2
-import SymplecticGeometry.Geometry.Manifold.Instances.PuncturedSpace
 import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.Pseudoholomorphic
 import SymplecticGeometry.Geometry.Symplectic.Manifold.Rescale
+import SymplecticGeometry.Topology.ComplexProjectiveSpace.Homeomorph
 import TauCeti.Geometry.Manifold.Instances.ComplexProjectiveSpace.Symplectic
+import TauCeti.Geometry.Manifold.Instances.ComplexProjectiveSpace.Unitary
 
 /-!
 # The Fubini–Study form is Kähler
 
 This file proves the symmetries and the Kähler property of the Fubini–Study form
 `SymplecticGeometry.fubiniStudyForm n` of `ℂPⁿ = ℙ ℂ (Fin (n + 1) → ℂ)`, and gives its Kähler
-potentials in the affine charts. Most statements are proved on `ℂⁿ⁺¹ ∖ 0`, on the form
+potentials in the affine charts. The symmetries and the Kähler property are read off Tau Ceti's
+form through `fubiniStudyForm_def`. The potentials are proved on `ℂⁿ⁺¹ ∖ 0`, on the form
 `ρ = fubiniStudyLift n` to which the Fubini–Study form pulls back along the projection
-`Projectivization.mkNonzero ℂ n`, a surjective submersion. Write `J` for the complex structure
+`Projectivization.mkNonzero ℂ n`. Write `J` for the complex structure
 `TauCeti.SmoothAlmostComplexStructure.ofComplexManifold` of a complex manifold.
 
-* `SymplecticGeometry.mpullback_map_fubiniStudyForm`: a matrix `A` with orthonormal columns,
-  `Aᴴ * A = 1`, induces a map `ℂPᵐ → ℂPⁿ`, and the pull-back of the Fubini–Study form of `ℂPⁿ`
-  along it is the Fubini–Study form of `ℂPᵐ`. Multiplication by `A` preserves the Hermitian
-  product `star z ⬝ᵥ v` (`Matrix.star_mulVec_dotProduct_mulVec`), whose real and imaginary parts
-  give `|z|²`, `⟨z, v⟩` and `ω₀(z, v)` (`TauCeti.stdComplexPiSymplecticForm_apply_eq_im`), so it
-  preserves `ρ`; pull-back along `mkNonzero` is injective.
-* `SymplecticGeometry.mpullback_unitary_fubiniStudyForm`: the case of the unitary group, acting by
-  Tau Ceti's `Projectivization.mapDiffeomorph`.
+* `SymplecticGeometry.mpullback_unitary_fubiniStudyForm`: the Fubini–Study form is invariant
+  under the unitary group, acting by Tau Ceti's `Projectivization.mapDiffeomorph`. Tau Ceti's
+  biholomorphism `TauCeti.ComplexProjectiveSpace.diffeomorphProjectivization n ω` carries this
+  action to Tau Ceti's action `A • [x] = [A x]` on its model
+  (`TauCeti.ComplexProjectiveSpace.homeomorphProjectivization_symm_smul`), which preserves
+  Tau Ceti's form (`TauCeti.ComplexProjectiveSpace.mpullback_smul_fubiniStudyForm`).
 * `SymplecticGeometry.compatible_fubiniStudyForm`: the Fubini–Study form is compatible with `J`.
   It is `π` times the pull-back of Tau Ceti's form, which is compatible with the complex
   structure of `TauCeti.ComplexProjectiveSpace n`
@@ -85,42 +82,9 @@ open scoped Manifold ContDiff LinearAlgebra.Projectivization ComplexOrder
 
 namespace SymplecticGeometry
 
-variable {m n : ℕ}
+variable {n : ℕ}
 
-/-! ### Invariance under matrices with orthonormal columns -/
-
-section Unitary
-
-variable (A : Matrix (Fin (n + 1)) (Fin (m + 1)) ℂ) (hA : Aᴴ * A = 1)
-
-/-- The Fubini–Study form is invariant under matrices with orthonormal columns: for
-`A : Matrix (Fin (n + 1)) (Fin (m + 1)) ℂ` with `Aᴴ * A = 1`, the pull-back of the Fubini–Study
-form of `ℂPⁿ` along the induced map `ℂPᵐ → ℂPⁿ`, `[z] ↦ [A z]`, is the Fubini–Study form of
-`ℂPᵐ`. -/
-theorem mpullback_map_fubiniStudyForm :
-    SmoothForm.mpullback
-        (map (toLin' A) (toLin'_injective_of_mul_eq_one hA))
-      (contMDiff_map_restrictScalars _ _ ∞) (fubiniStudyForm n) = fubiniStudyForm m := by
-  -- Multiplication by `A`, read on the punctured spaces, lifts the map of projective spaces.
-  set L : (Fin (m + 1) → ℂ) →L[ℝ] (Fin (n + 1) → ℂ) :=
-    ((toLin' A).restrictScalars ℝ).toContinuousLinearMap
-  have hL : Injective L := toLin'_injective_of_mul_eq_one hA
-  have hL_apply (z : Fin (m + 1) → ℂ) : L z = A *ᵥ z := by simp [L]
-  have hcomp := mkNonzero_comp_puncturedSpace_map (toLin' A) L hL (by simp [L])
-  refine SmoothForm.mpullback_injective_of_surjective (contMDiff_mkNonzero ℂ m ∞)
-    (surjective_mkNonzero ℂ m) ((isSubmersion_mkNonzero ℂ m).surjective_mfderiv (by simp)) ?_
-  rw [SmoothForm.mpullback_mpullback_of_comp_eq _ _ (puncturedSpace.contMDiff_map L hL ∞)
-      (contMDiff_mkNonzero ℂ n ∞) hcomp.symm,
-    mpullback_mkNonzero_fubiniStudyForm, mpullback_mkNonzero_fubiniStudyForm]
-  refine SmoothBundleForm.ext_eval₂ fun z v w ↦ ?_
-  rw [SmoothForm.eval₂_mpullback, puncturedSpace.mfderiv_map_apply,
-    puncturedSpace.mfderiv_map_apply, fubiniStudyLift_apply z,
-    fubiniStudyLift_apply (puncturedSpace.map L hL z) (L v) (L w)]
-  -- Read `v` and `w` as vectors of `Fin (m + 1) → ℂ`, so that the lemmas on vectors apply.
-  revert v w
-  intro (v : Fin (m + 1) → ℂ) (w : Fin (m + 1) → ℂ)
-  simp only [stdComplexPiSymplecticForm_apply_eq_im, puncturedSpace.coe_map, hL_apply,
-    ← re_star_dotProduct_self, star_mulVec_dotProduct_mulVec hA]
+/-! ### Invariance under the unitary group -/
 
 /-- The Fubini–Study form is invariant under the unitary group `U(n + 1)`, acting on `ℂPⁿ` by the
 diffeomorphisms `Projectivization.mapDiffeomorph`, read on the underlying real manifold. -/
@@ -128,19 +92,21 @@ theorem mpullback_unitary_fubiniStudyForm (U : unitaryGroup (Fin (n + 1)) ℂ) :
     SmoothForm.mpullback (mapDiffeomorph (UnitaryGroup.toLinearEquiv U) ∞)
       (by rw [coe_mapDiffeomorph]; exact contMDiff_map_restrictScalars _ _ ∞)
       (fubiniStudyForm n) = fubiniStudyForm n := by
-  have hU : (U : Matrix (Fin (n + 1)) (Fin (n + 1)) ℂ)ᴴ * U = 1 := by
-    rw [← star_eq_conjTranspose]
-    exact UnitaryGroup.star_mul_self U
-  have h : ⇑(mapDiffeomorph (UnitaryGroup.toLinearEquiv U) ∞) =
-      map (toLin' (U : Matrix (Fin (n + 1)) (Fin (n + 1)) ℂ))
-        (toLin'_injective_of_mul_eq_one hU) := by
+  set D := (ComplexProjectiveSpace.diffeomorphProjectivization n ω).symm.restrictScalars' ℝ
+  -- Tau Ceti's identification `D` of `ℙ ℂ (Fin (n + 1) → ℂ)` with `ℂPⁿ` carries the map of `U`
+  -- to Tau Ceti's action `x ↦ U • x`, which preserves Tau Ceti's form.
+  have hcomp : D ∘ mapDiffeomorph (UnitaryGroup.toLinearEquiv U) ∞ = (U • ·) ∘ D := by
     funext x
     induction x using ind with
-    | h v hv => simp [map_mk, UnitaryGroup.toLinearEquiv]
-  simp only [h]
-  exact mpullback_map_fubiniStudyForm _ hU
-
-end Unitary
+    | h v hv =>
+      simp only [Function.comp_apply, D, Diffeomorph.coe_restrictScalars',
+        ComplexProjectiveSpace.coe_diffeomorphProjectivization_symm,
+        ← ComplexProjectiveSpace.homeomorphProjectivization_symm_smul, coe_mapDiffeomorph]
+      simp [map_mk, smul_mk, UnitaryGroup.toLinearEquiv, Submonoid.smul_def, smul_eq_mulVec]
+  rw [fubiniStudyForm_def, SmoothForm.mpullback_smul,
+    SmoothForm.mpullback_mpullback_of_comp_eq _ _
+      ((Diffeomorph.contMDiff _).of_le le_top) (contMDiff_const_smul U) hcomp,
+    ComplexProjectiveSpace.mpullback_smul_fubiniStudyForm]
 
 /-! ### Compatibility and the Kähler property -/
 
