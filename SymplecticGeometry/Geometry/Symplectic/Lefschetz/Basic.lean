@@ -34,7 +34,7 @@ import TauCeti.Geometry.Manifold.Connected
 import TauCeti.Geometry.Manifold.LocalDiffeomorph.Basic
 import TauCeti.Geometry.Manifold.LocalDiffeomorph.Composition
 import TauCeti.Geometry.Manifold.LocalDiffeomorph.Constructions
-import SymplecticGeometry.Geometry.Manifold.Morse.LocalDiffeomorph
+import TauCeti.Geometry.Manifold.Morse.LocalDiffeomorph
 import TauCeti.Geometry.Manifold.Morse.Submersion
 import SymplecticGeometry.LinearAlgebra.Projectivization.Basic
 
@@ -138,7 +138,7 @@ map is invariant under the almost complex structure, so a taming two-form is non
   Lefschetz fibration `π`, and for `μ : ℂℙ¹ → ℝ` with nonzero derivative at `π p`, the point `p`
   is a nondegenerate critical point of `μ ∘ π` of Morse index `2`. It is read in a Lefschetz chart
   from `SymplecticGeometry.LefschetzModel.manifoldMorseIndex_comp_quadric`, and moved to `X` by
-  `IsLocalDiffeomorphAt.isManifoldNondegenerateCriticalPoint_comp` and Tau Ceti's
+  Tau Ceti's `IsLocalDiffeomorphAt.isManifoldNondegenerateCriticalPoint_comp_iff` and
   `TauCeti.IsRegularPoint.manifoldMorseIndex_comp`.
 
 In `exists_isLefschetzChart_comp`, the biholomorphism read between an affine coordinate and an
@@ -535,8 +535,8 @@ theorem manifoldMorseIndex_comp [I.Boundaryless]
     (hloc.mfderivToContinuousLinearEquiv (by simp)).toLinearEquiv.symm.finiteDimensional
   have hnd₀ : IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, Fin 2 → ℂ) (ν ∘ LefschetzModel.quadric)
       (φ p) := hφ.apply_eq_zero ▸ hnd
-  refine ⟨(hloc.isManifoldNondegenerateCriticalPoint_comp (by simp) hnd₀).congr_of_eventuallyEq
-    heq.symm, ?_⟩
+  refine ⟨((hloc.isManifoldNondegenerateCriticalPoint_comp_iff (by simp)).2
+    hnd₀).congr_of_eventuallyEq heq.symm, ?_⟩
   rw [manifoldMorseIndex_congr_of_eventuallyEq heq,
     (hloc.isRegularPoint (by simp)).manifoldMorseIndex_comp hnd₀.contMDiffAt
       (hloc.contMDiffAt.of_le (by simp)) hnd₀.mem_criticalPoints, hφ.apply_eq_zero, hidx]

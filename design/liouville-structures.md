@@ -640,8 +640,8 @@ Expected size: 300 lines.
   `IsLocalDiffeomorph.subtypeVal_comp_iff`,
   `isLocalDiffeomorph_inclusion`), merged, in `Boundary/Collar/End.lean`
   and `StableHamiltonian.lean`.
-- *Cotangent bundles*: `Geometry/Manifold/Flow/Basic.lean`, merged, which this
-  part extends by integral curves as trajectories of the flow (`IsMIntegralCurveOn.sub_mem_flowDomain`,
+- `Geometry/Manifold/Flow/Basic.lean`, where this part has its lemmas on
+  integral curves as trajectories of the flow (`IsMIntegralCurveOn.sub_mem_flowDomain`,
   `IsMIntegralCurveOn.flowOf_sub_eq`, `TauCeti.eventuallyEq_flowOf_sub_of_isMIntegralCurveOn`,
   `TauCeti.contMDiffAt_of_isMIntegralCurveOn`), in `Liouville/Scaling.lean`.
 - *Symplectic neighbourhoods*:

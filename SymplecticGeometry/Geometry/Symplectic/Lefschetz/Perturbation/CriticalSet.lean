@@ -31,16 +31,21 @@ and uniformly far from the zeros of `s`.
 * `SymplecticGeometry.delFunction_pencilQuotient_swap_eq_zero_iff`: where both components are
   nonzero, `∂f' = 0` exactly where `∂f = 0`, since `f' = f⁻¹` (`pencilQuotient_swap`) and
   `∂ (f⁻¹) = -(f ^ 2)⁻¹ • ∂f` (`TauCeti.SmoothAlmostComplexStructure.delFunction_fun_inv`).
+* `SymplecticGeometry.delFunction_pencilQuotient_eq_zero_of_mem_pencilCriticalSet`: at a point
+  of the critical set where `s⁰ ≠ 0`, `∂f = 0`, by the first result.
 * `norm_dbarFunction_pencilQuotient_swap_lt_norm_delFunction_pencilQuotient_swap_iff`, in the
   namespace `SymplecticGeometry`: in the same place, `‖∂̄f'‖ < ‖∂f'‖` exactly where
   `‖∂̄f‖ < ‖∂f‖`, by
   `TauCeti.SmoothAlmostComplexStructure.norm_dbarFunction_fun_inv_lt_norm_delFunction_fun_inv_iff`.
+* `SymplecticGeometry.IsUniformlyTransversePair.eventually_le_norm_of_mem_pencilCriticalSet`:
+  for a uniformly transverse pair with constant `η`, for `k` large, the pair has norm at least
+  `η` on its critical set.
 * `IsUniformlyTransverseQuotientDel.exists_eventually_le_rescaledDist_of_mem_pencilCriticalSet`,
   in the namespace `SymplecticGeometry.RescaledUnitaryCharts`:
   for a uniformly transverse pair, a zero `a` of `∂f` where the first component carries half of
   the norm is, for `k` large, at a fixed rescaled distance from every other point of the
   critical set. A point `b` of the critical set where the first component does not vanish is a
-  zero of `∂f` by the first result, so
+  zero of `∂f` by `delFunction_pencilQuotient_eq_zero_of_mem_pencilCriticalSet`, so
   `IsUniformlyTransverseQuotientDel.exists_eventually_le_rescaledDist_of_delFunction_eq_zero`,
   which separates the zeros of `∂f` from each other, applies. A point `b` where it vanishes is
   far from `a`, where the first component has norm at least `η / 2`, by
@@ -120,6 +125,15 @@ theorem delFunction_pencilQuotient_swap_eq_zero_iff
     funext pencilQuotient_swap]
   exact J.delFunction_fun_inv_eq_zero_iff (pencilQuotient_ne_zero h₀ h₁)
 
+/-- At a point of the critical set where the first component of the pair is nonzero, `∂` of the
+pencil quotient vanishes. -/
+theorem delFunction_pencilQuotient_eq_zero_of_mem_pencilCriticalSet
+    {s : Π y, PowerBundle P k y × PowerBundle P k y} {a : M} (ha : a ∈ pencilCriticalSet J k s)
+    (h₀ : (s a).1 ≠ 0) : J.delFunction (pencilQuotient k s) a = 0 := by
+  rcases mem_pencilCriticalSet_iff.1 ha with ⟨-, -, h⟩ | ⟨h₁, -, h⟩
+  · exact h
+  · exact (delFunction_pencilQuotient_swap_eq_zero_iff h₀ h₁).1 h
+
 /-- Where both components of the pair are nonzero, `∂̄` of the pencil quotient of the swapped pair
 has smaller norm than its `∂` exactly where the same holds for the pencil quotient: the first
 quotient is the inverse of the second, which does not vanish there. -/
@@ -134,6 +148,43 @@ theorem norm_dbarFunction_pencilQuotient_swap_lt_norm_delFunction_pencilQuotient
   exact J.norm_dbarFunction_fun_inv_lt_norm_delFunction_fun_inv_iff (pencilQuotient_ne_zero h₀ h₁)
 
 end CriticalSet
+
+section NormOnCriticalSet
+
+open RescaledUnitaryCharts
+
+variable {E H M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
+  [TopologicalSpace H] {I : ModelWithCorners ℝ E H} [TopologicalSpace M] [CompactSpace M]
+  [ChartedSpace H M] [IsManifold I ∞ M] {ι : Type*} [Fintype ι]
+  {P : M → Type*} [TopologicalSpace (TotalSpace Circle P)] [∀ x, TopologicalSpace (P x)]
+  [FiberBundle Circle P] [∀ x, Nonempty (P x)] [∀ x, MulAction Circleᵐᵒᵖ (P x)]
+  [PrincipalBundle Circle P] [ContMDiffFiberBundle ∞ Circle P I (𝓡 1)]
+  {σ : SmoothTwoForm I M} {J : SmoothAlmostComplexStructure I M}
+  {α : SmoothForm (I.prod (𝓡 1)) (ManifoldTotalSpace Circle P) ℝ 1} {k₀ : ℕ} {ρ₀ : ℝ}
+  (D : RescaledUnitaryCharts P σ J α ι k₀ ρ₀) [RiemannianBundle (fun x : M ↦ TangentSpace I x)]
+  [IsContinuousRiemannianBundle E (fun x : M ↦ TangentSpace I x)]
+
+/-- **The pair is not small on the critical set.** For a uniformly transverse pair `s` with
+constant `η > 0` of asymptotically holomorphic sequences, for `k` large, every point `a` of
+`pencilCriticalSet J k (s k)` has `η ≤ ‖s k a‖`. -/
+theorem IsUniformlyTransversePair.eventually_le_norm_of_mem_pencilCriticalSet
+    (hJ : σ.Compatible J) (hα : IsCircleConnectionForm α) (hρ₀ : 0 < ρ₀) {η : ℝ} (hη : 0 < η)
+    {s : ∀ k : ℕ, Π y, PowerBundle P k y × PowerBundle P k y}
+    (hs₀ : D.IsAsymptoticallyHolomorphic (fun k y ↦ (s k y).1))
+    (hs₁ : D.IsAsymptoticallyHolomorphic (fun k y ↦ (s k y).2))
+    (ht : IsUniformlyTransversePair J α η s) :
+    ∀ᶠ k : ℕ in Filter.atTop, ∀ a ∈ pencilCriticalSet J k (s k), η ≤ ‖s k a‖ := by
+  filter_upwards [
+    IsUniformlyTransversePair.eventually_le_norm_of_delFunction_eq_zero D hJ hα hρ₀ hη
+      hs₀ hs₁ ht,
+    IsUniformlyTransversePair.eventually_le_norm_of_delFunction_pencilQuotient_swap_eq_zero D hJ
+      hα hρ₀ hη hs₀ hs₁ ht]
+    with k hη₁ hη₂ a ha
+  rcases mem_pencilCriticalSet_iff.1 ha with ⟨ha₀, ha₁, ha⟩ | ⟨ha₀, ha₁, ha⟩
+  · exact hη₁ a ha₀ ha₁ ha
+  · exact hη₂ a ha₀ ha₁ ha
+
+end NormOnCriticalSet
 
 /-! ### Separation of the critical set -/
 
@@ -188,12 +239,9 @@ theorem IsUniformlyTransverseQuotientDel.exists_eventually_le_rescaledDist_of_me
     calc 2 * min ρ (c / 2) ≤ c := by linarith [min_le_right ρ (c / 2)]
       _ ≤ rescaledDist I k a b := hck a b (by linarith) hb₀
   · -- Otherwise `b` is a zero of `∂f`, and the separation of those zeros applies.
-    have hb' : J.delFunction (pencilQuotient k (s k)) b = 0 := by
-      rcases mem_pencilCriticalSet_iff.1 hb with ⟨-, -, hb⟩ | ⟨hb₁, -, hb⟩
-      · exact hb
-      · exact (delFunction_pencilQuotient_swap_eq_zero_iff hb₀ hb₁).1 hb
     exact (mul_le_mul_of_nonneg_left (min_le_left _ _) zero_le_two).trans
-      (hk a b ha₀ ha₁ ha hb' hab)
+      (hk a b ha₀ ha₁ ha
+        (delFunction_pencilQuotient_eq_zero_of_mem_pencilCriticalSet hb hb₀) hab)
 
 /-- **The critical set of the pencil quotient is finite, separated and away from the zeros.**
 Let `M` be closed, Hausdorff and preconnected, with the metric `g(v, w) = σ(v, J w)` of a
@@ -224,16 +272,8 @@ theorem IsUniformlyTransverseQuotientDel.exists_eventually_finite_pencilCritical
     D.exists_eventually_le_rescaledDist_of_le_norm_prod hg hJ hα hρ₀ hs₀ hs₁ hη
   refine ⟨min ρ₁ ρ₂, lt_min hρ₁ hρ₂, c, hc, ?_⟩
   filter_upwards [h₁, h₂, hcB,
-    IsUniformlyTransversePair.eventually_le_norm_of_delFunction_eq_zero D hJ hα hρ₀ hη
-      hs₀ hs₁ ht₁,
-    IsUniformlyTransversePair.eventually_le_norm_of_delFunction_pencilQuotient_swap_eq_zero D hJ
-      hα hρ₀ hη hs₀ hs₁ ht₁]
-    with k hk₁ hk₂ hcBk hη₁ hη₂
-  have hη_mem : ∀ a ∈ pencilCriticalSet J k (s k), η ≤ ‖s k a‖ := by
-    intro a ha
-    rcases mem_pencilCriticalSet_iff.1 ha with ⟨ha₀, ha₁, ha⟩ | ⟨ha₀, ha₁, ha⟩
-    · exact hη₁ a ha₀ ha₁ ha
-    · exact hη₂ a ha₀ ha₁ ha
+    ht₁.eventually_le_norm_of_mem_pencilCriticalSet D hJ hα hρ₀ hη hs₀ hs₁]
+    with k hk₁ hk₂ hcBk hη_mem
   have hpair : (pencilCriticalSet J k (s k)).Pairwise
       (fun a b ↦ 2 * min ρ₁ ρ₂ ≤ rescaledDist I k a b) := by
     intro a ha b hb hab

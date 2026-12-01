@@ -551,7 +551,7 @@ theorem transgressionHom_mem_fluxGroup_iff (hA : A.IsContMDiff ∞ IB IF IM)
     (hU : (U : Set B) ⊆ Φ.baseSet) (b₀ : U)
     (w : ((singularChains ℤ).obj (TopCat.of U)).homology 1) :
     Φ.transgressionHom hΦ hU
-        (deRhamCohomology.mk IM 2 ⟨τ, (SmoothForm.isClosed_iff_mem_closedForms τ).1 hτ⟩) b₀ w ∈
+        (deRhamCohomology.mk IM 2 ⟨τ, SmoothForm.mem_closedForms_iff_isClosed.2 hτ⟩) b₀ w ∈
       fluxGroup σ ↔
     hD.holonomyFluxHom hA hG hσ hL hτ hr b₁
       (ContinuousMap.singularHomologyMap ℤ 1 ⟨Subtype.val, continuous_subtypeVal⟩ w) = 0 := by
@@ -619,7 +619,7 @@ theorem forall_loopTransgression_mem_fluxGroup_iff_transgressionHom_skeleton
       ∀ {Ψ : ℝ × F → M} (hΨ : A.IsSymplecticTrivializationAlong IM σ.val γ Ψ),
         hΨ.loopTransgression a ∈ fluxGroup σ) ↔ Φ.MapsTorsionToFluxGroup hΦ hU a b₀ hK := by
   obtain ⟨τ, hτ, hr, rfl⟩ := A.exists_isClosed_restricts_of_classRestrictsTo hA hG
-    ((SmoothForm.isClosed_iff_mem_closedForms _).2 σ.prop) ha
+    (SmoothForm.mem_closedForms_iff_isClosed.1 σ.prop) ha
   have hD := hr.isEhresmannConnection hA hσ.isNondegenerate
   -- Both sides say that the flux homomorphism of the connection of `τ` vanishes on torsion: the
   -- left side by `forall_loopTransgression_mem_fluxGroup_iff_torsion_le_ker`, the right side

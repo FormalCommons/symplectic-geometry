@@ -30,7 +30,10 @@ coefficients. This file changes each of the three, as Tau Ceti's
 * `TopPair.singularCohomologyLinearCongr e P R M n` for `e : L₁ = L₂`, the linear equivalence
   `LinearEquiv.cast` along `e`.
 
-Each commutes with the maps induced by maps of pairs (the `_naturality` lemmas), and with the map
+Each commutes with the maps induced by maps of pairs (the `_naturality` lemmas; for the change of
+values this is Tau Ceti's `TopPair.singularCohomologyMap_comp_homologyMap_linearYonedaObjMap`,
+stated for the composite `homologyMap` that `TopPair.singularCohomologyValueMap` abbreviates),
+and with the map
 `TopPair.singularCohomologyπ` from relative to absolute cohomology, followed on the absolute side
 by the change for spaces (the `_singularCohomologyπ` lemmas). An isomorphism of chain
 coefficients or of values gives an isomorphism of cohomology
@@ -184,17 +187,6 @@ theorem singularCohomologyValueMap_comp (P : TopPair.{w}) (R : C) (k : Type*) [R
     P.singularCohomologyValueMap R k (g ≫ g') n =
       P.singularCohomologyValueMap R k g n ≫ P.singularCohomologyValueMap R k g' n := by
   simp [singularCohomologyValueMap, homologyMap_comp]
-
-/-- The change of cochain values commutes with the maps induced by maps of pairs. -/
-@[reassoc, elementwise]
-theorem singularCohomologyValueMap_naturality {P P' : TopPair.{w}} (f : P ⟶ P') (R : C)
-    (k : Type*) [Ring k] [Linear k C] (g : M ⟶ M') (n : ℕ) :
-    TopPair.singularCohomologyMap f n ≫ P.singularCohomologyValueMap R k g n =
-      P'.singularCohomologyValueMap R k g n ≫ TopPair.singularCohomologyMap f n := by
-  rw [singularCohomologyValueMap, singularCohomologyValueMap, TopPair.singularCohomologyMap,
-    ← homologyMap_comp, ← homologyMap_comp]
-  congr 1
-  exact (ChainComplex.linearYonedaObjMap_comp_linearYonedaFunctor_map k _ g).symm
 
 /-- The change of cochain values commutes with the map from relative to absolute cohomology. -/
 @[reassoc]
@@ -351,7 +343,7 @@ theorem uliftIntegralCohomologyEquiv_naturality {P P' : TopPair.{0}} (f : P ⟶ 
   rw [uliftIntegralCohomologyEquiv_apply, uliftIntegralCohomologyEquiv_apply,
     ← singularCohomologyLinearCongr_naturality,
     ← singularCohomologyChainCoefficientMap_naturality_apply,
-    ← singularCohomologyValueMap_naturality_apply]
+    ← elementwise_of% singularCohomologyMap_comp_homologyMap_linearYonedaObjMap f uliftIntIso.hom n]
 
 /-- `TopPair.uliftIntegralCohomologyEquiv` commutes with the map from relative to absolute
 cohomology, followed on the absolute side by `TopCat.uliftIntegralCohomologyIso` and Tau Ceti's

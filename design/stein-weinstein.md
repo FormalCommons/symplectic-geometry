@@ -2493,17 +2493,20 @@ containing `ι '' closedBall 0 1`:
     `S ≤ s * a` alone, with no `0 < t`. Over `R`, a leaf `r = ρ R` has
     `T s = ρ (√s) ^ 2`, so `T' = ρ * ρ' / R` and
     `T'' = (ρ' ^ 2 + ρ * ρ'') / (2 * R ^ 2) - ρ * ρ' / (2 * R ^ 3)` at
-    `R = √s`: `isShapeLevelMarginAt_iff_of_shapeGraphOverR` is the iff above with
-    these values. Over `r`, a leaf `R = χ r` with `χ' r > 0` is
+    `R = √s`. Over `r`, a leaf `R = χ r` with `χ' r > 0` is
     `s = X t'` with `X t' = χ (√t') ^ 2`, so `T` is the local inverse
     of `X`, `T' = r / (χ * χ')` and `T'' = -X'' / X' ^ 3` with
     `X' = χ * χ' / r` and
     `X'' = (χ' ^ 2 + χ * χ'') / (2 * r ^ 2) - χ * χ' / (2 * r ^ 3)`,
-    by `ContDiffAt.iteratedDeriv_two_to_local_left_inverse`:
-    `isShapeLevelMarginAt_iff_of_shapeGraph` is the iff with these values.
+    by `ContDiffAt.iteratedDeriv_two_to_local_left_inverse`.
     In particular `T' ≤ 1 - 2 * ε` is
     `χ' / r - 1 / χ ≥ 2 * ε * χ' / r`, the book's (4.3) with a margin
-    relative to its larger term. Which of the three forms each leaf of
+    relative to its larger term. The iff with these values substituted
+    gets no statement of its own, over `R` or over `r`: it is a step of
+    the proofs of `isShapeLevelMarginAt_shapeGraphOverR_iff` and
+    `isShapeLevelMarginAt_shapeGraph_iff` below, which state the same
+    condition multiplied out, so that each kind of leaf has one iff.
+    Which of the three forms (over `s`, over `R`, over `r`) each leaf of
     the route uses is for #12116.
   - *Building issues*, in order, each blocked by the earlier ones it
     names; the reduction 14d8a (#12110) does not block them.
@@ -2520,11 +2523,9 @@ containing `ι '' closedBall 0 1`:
       `IsShapeLevelMarginAt.div_four_mul_norm_sq_le_re_leviForm_add`
       (`Surround/ConvexShape/Margin.lean`), about 350 lines, blocked by
       the first two.
-    - The leaf forms `isShapeLevelMarginAt_iff_of_graph`,
-      `isShapeLevelMarginAt_of_graph`,
-      `isShapeLevelMarginAt_iff_of_shapeGraphOverR` and
-      `isShapeLevelMarginAt_iff_of_shapeGraph` (same file), about 350
-      lines, blocked by the third.
+    - The leaf forms `isShapeLevelMarginAt_iff_of_graph` and
+      `isShapeLevelMarginAt_of_graph` (same file), blocked by the
+      third.
   - *The margin of Struwe's solutions (#12137; the book's Lemma 4.31,
     the quantitative form of Lemma 4.15).* The leaves of the families of
     14d5 are Struwe shapes near the radius `δ` (the leaves `ℓ ≥ C * δ`
@@ -2542,7 +2543,7 @@ containing `ι '' closedBall 0 1`:
       `2 * ε * (χ' ^ 3 + χ') / r ≤ χ'' + χ' ^ 3 / r - 1 / χ r`:
       the two inequalities of `isConvexShapeAt_iff` (the book's (4.3)
       and (4.4)) with margins relative to `χ' / r` and to
-      `(χ' ^ 3 + χ') / r`. It is `isShapeLevelMarginAt_iff_of_shapeGraph`
+      `(χ' ^ 3 + χ') / r`. It is `isShapeLevelMarginAt_iff_of_graph`
       with `T' = r / (χ r * χ')` and the value of `T''` above: then
       `t + s * T' ^ 2 = r ^ 2 * (1 + 1 / χ' ^ 2)`, the first right side
       of the iff is `r ^ 3 / χ' ^ 3` times the right side of (4.4), the
@@ -2635,7 +2636,7 @@ containing `ι '' closedBall 0 1`:
       that no step uses, so it gets no statement of its own.
     - *Building issues*, in order:
       - `isShapeLevelMarginAt_shapeGraph_iff`
-        (`Surround/ConvexShape/Margin.lean`), about 100 lines, blocked
+        (`Surround/ConvexShape/Margin.lean`), blocked
         by the leaf forms (the fourth building issue of the previous
         list).
       - `isShapeLevelMarginAt_struweShape_of_le` and
@@ -2661,30 +2662,16 @@ containing `ι '' closedBall 0 1`:
     (`Hₜ = a`, `c = 1 / a`), so `63 / 128` for the level `64 * t - s`
     of `Ψst`. Through `isShapeLevelMarginAt_comp_iff` the same holds
     for `g` of these levels.
-  - *Leaves over `r`, in the book's terms.*
-    `isShapeLevelMarginAt_shapeGraph_sq_sq_iff`: for `χ` `C²` at `r`,
-    `0 < r`, `0 < χ r` and `0 < deriv χ r`,
-    `IsShapeLevelMarginAt ε (shapeGraph χ) (χ r ^ 2, r ^ 2)` holds if
-    and only if, with `χ'`, `χ''` the derivatives at `r`,
-    `2 * ε * χ' / r ≤ χ' / r - 1 / χ r` and
-    `2 * ε * χ' * (1 + χ' ^ 2) / r ≤ χ'' + χ' ^ 3 / r - 1 / χ r`: the
-    two inequalities of `isConvexShapeAt_iff` with a margin. It is
-    `isShapeLevelMarginAt_iff_of_shapeGraph` with `s = χ r ^ 2`,
-    `t = r ^ 2`, `T' = r / (χ * χ')` and `T''` as there, multiplied out:
-    `T' ≤ 1 - 2 * ε` becomes the first inequality here after
-    multiplication by `χ' / r`; of the two bounds on
-    `2 * ε * (t + s * T' ^ 2)`, multiplied by `χ' ^ 3 / r ^ 3`, the one
-    with `s * T' ^ 2 * (1 - T')` becomes the second inequality here,
-    and the one with `2 * s * T' ^ 2` becomes
-    `0 ≤ χ'' + (1 - 2 * ε) * χ' * (1 + χ' ^ 2) / r`, which the second
-    one here implies since `0 < χ' / r + 1 / χ r`; and `ε ≤ 1` follows
-    from the first one here, which gives `ε < 1 / 2`.
+  - *Leaves over `r`.* The three leaves below are graphs `R = χ r` with
+    `0 < χ r` and `0 < χ'`, so their margins come from
+    `isShapeLevelMarginAt_shapeGraph_iff` (`ConvexShape/Margin.lean`),
+    and this file states no iff of its own.
   - `isShapeLevelMarginAt_sqrt` (`S`): for `0 < a`, `0 < r` and any
     `ℓ`, `IsShapeLevelMarginAt ((a - 1) / (2 * a))
     (shapeGraph fun r ↦ √(ℓ ^ 2 + a * r ^ 2)) (ℓ ^ 2 + a * r ^ 2, r ^ 2)`.
     With `χ' = a * r / χ` and `χ'' = a * ℓ ^ 2 / χ ^ 3`
     (`Real.deriv_sqrt_mul_sq_add`, `Real.iteratedDeriv_two_sqrt_mul_sq_add`)
-    both inequalities above are equalities at this `ε`: the first reads
+    both inequalities of that iff are equalities at this `ε`: the first reads
     `2 * ε * a ≤ a - 1` after multiplication by `χ`, the second
     `2 * ε * a * P ≤ (a - 1) * P` after multiplication by `χ ^ 3`, with
     `P = ℓ ^ 2 + a * (a + 1) * r ^ 2`. The margin is that of the
@@ -2727,16 +2714,17 @@ containing `ι '' closedBall 0 1`:
   `isConvexShapeAt_quadratic` and `isConvexShapeAt_linear` stay as they
   are, and are not made corollaries: they take no smoothness hypothesis,
   which the leaf forms need, their proofs are a few lines of
-  `isConvexShapeAt_iff`, and `IsShapeLevelMarginAt` does not give
-  `IsConvexShapeAt` without a lemma that nothing else needs.
+  `isConvexShapeAt_iff`, and their uses are on the qualitative route.
+  `IsShapeLevelMarginAt.isConvexShapeAt` (*The tools for families of
+  leaves with margins*, below) gives `IsConvexShapeAt` from a positive
+  margin, but not from the margin `0` of `S` at `a = 1`.
   *Building issues*, in order:
   - `isShapeLevelMarginAt_snd` and `isShapeLevelMarginAt_mul_snd_sub_fst`,
     about 80 lines, blocked by the building issue of
     `IsShapeLevelMarginAt` above.
-  - `isShapeLevelMarginAt_shapeGraph_sq_sq_iff`,
-    `isShapeLevelMarginAt_sqrt`, `isShapeLevelMarginAt_quadratic` and
-    `isShapeLevelMarginAt_linear`, about 300 lines, blocked by the first
-    and by the building issue of the leaf forms above.
+  - `isShapeLevelMarginAt_sqrt`, `isShapeLevelMarginAt_quadratic` and
+    `isShapeLevelMarginAt_linear`, blocked by the first and by the
+    building issue of `isShapeLevelMarginAt_shapeGraph_iff` above.
 
   *The route of the families (#12157).* The leaves with margins above
   are put together into families in the label along route (b): new
@@ -2992,7 +2980,7 @@ containing `ι '' closedBall 0 1`:
     `2 * ε * (1 + ρ' ^ 2) / ρ R ≤ 1 / ρ R - ρ' ^ 3 / R - ρ''` and
     `2 * ε * (1 + ρ' ^ 2) / ρ R ≤ (1 + ρ' ^ 2) / ρ R - ρ''`: the three
     inequalities of `isConvexShapeOverRAt_iff` with margins. It is
-    `isShapeLevelMarginAt_iff_of_shapeGraphOverR` multiplied out: with
+    `isShapeLevelMarginAt_iff_of_graph` multiplied out: with
     `s = R ^ 2`, `t = ρ ^ 2`, `T' = ρ * ρ' / R` and `T''` as there,
     `t + s * T' ^ 2 = ρ ^ 2 * (1 + ρ' ^ 2)`,
     `1 - T' - 2 * s * T'' = 1 - ρ' ^ 2 - ρ * ρ''`, so the two right
@@ -3045,14 +3033,18 @@ containing `ι '' closedBall 0 1`:
     `ε₁, ε₂ ≥ 0` there, let `O` contain their crossings in `[r₁, r₂]`,
     `β > 0` be at most `|χ₁ - χ₂|` on `[r₁, r₂] \ O`, and `G > 0` bound
     both slopes on `O`.
-    Then every `δ ∈ Ioc 0 (min β (r₁ / G))` works: the join equals
+    Then every `δ` with `0 < δ < β` and `δ ≤ r₁ / G` works. The bound
+    `δ < β` is strict: with `δ = β`, at a point of `[r₁, r₂] \ O` where
+    `|χ₁ - χ₂| = β` the `_of_imp` lemma asks for the width condition,
+    and `G` bounds no slope there; letting `G` bound both slopes on all
+    of `[r₁, r₂]` would allow `δ = β` as well. The join equals
     `max (χ₁ r) (χ₂ r)` on `[r₁, r₂] \ O` (`smoothedMax_eq_max`), the
     width condition holds wherever `|χ₁ r - χ₂ r| ≤ δ`, so the `_of_imp`
     lemma gives the margin `min ε₁ ε₂` at every point of `[r₁, r₂]`
     (with `IsShapeLevelMarginAt.mono`), the join is as smooth as the
     pieces (`ContDiff.smoothedMax`), and convex where both are
     (`iteratedDeriv_two_smoothedMax_nonneg`). Over `R` the same holds on
-    `[R₁, R₂]` with `δ ≤ min β (min m (R₁ / G))`, `m` a lower bound of
+    `[R₁, R₂]` with `0 < δ < β` and `δ ≤ min m (R₁ / G)`, `m` a lower bound of
     `ρ₁` and `ρ₂` and `G` of `|ρᵢ'|` there, and the margin
     `min (min ε₁ ε₂) (1 / (2 * (1 + G ^ 2)))`. So `δ` is at least a
     power of `γ` once `β`, `m`, `r₁` (or `R₁`) are and `G` is at most a
@@ -3079,9 +3071,10 @@ containing `ι '' closedBall 0 1`:
     where `|ρ₁ - ρ₂| ≤ δ ≤ ρᵢ`
     (there `ρ ≤ ρᵢ ≤ 4 * ρ`, by `min_sub_le_smoothedMin`), and the join
     is one piece elsewhere. A join therefore keeps the density condition
-    of its pieces up to a factor `4`. These are statements about
-    families, which only #12159 defines; it states them with its
-    families.
+    of its pieces up to a factor `4`. Both are stated, for two
+    functions of the label and the radius rather than for the families
+    of #12159, in *The tools for families of leaves with margins*
+    below.
   - *The second density product as a property of a leaf.* In
     `ConvexShape/Margin.lean`, next to `IsShapeLevelMarginAt`, for `H`
     differentiable at `q` with `0 < Hₜ` and `c = -Hₛ / Hₜ`:
@@ -3123,6 +3116,227 @@ containing `ι '' closedBall 0 1`:
       `isShapeLevelMarginAt_shapeGraphOverR_smoothedMin` and
       `isShapeLevelMarginAt_shapeGraphOverR_smoothedMin_of_imp` (same
       file), about 300 lines, blocked by the first two.
+
+  *The tools for families of leaves with margins (#12344).* The
+  families of #12345 and #12346 are built from the leaves with margins
+  above, dilated, shifted and joined, and turned into level functions
+  by the lemmas of `ShapeFoliation/Level.lean`. What they share is
+  stated once here, before any family is chosen: the dilations, the
+  passage from a margin to the hypotheses and to the level function of
+  those lemmas, the speed of a dilated family, and the density of a
+  join. All constants are explicit. The book (`CieliebakEliashberg2012`,
+  §4.7) uses these facts inside the proofs of Propositions 4.33 and
+  4.34 and states none of them; the margins are those of its
+  Proposition 4.30, and the joins those of its Lemma 4.13 (d).
+  - *Dilations.* In `ConvexShape/Margin.lean`, as API of the predicate:
+    `isShapeLevelMarginAt_comp_const_smul_iff`: for `0 < λ`, any `H`
+    and `q`, `IsShapeLevelMarginAt ε (fun q' ↦ H (λ • q')) q` holds if
+    and only if `IsShapeLevelMarginAt ε H (λ • q)`. No smoothness is
+    needed: `λ • ·` is a continuous linear equivalence, so the first
+    and second derivatives of `H ∘ (λ • ·)` at `q` are those of `H` at
+    `λ • q` composed with it (`ContinuousLinearEquiv.comp_right_fderiv`,
+    then `ContinuousLinearEquiv.comp_fderiv` for the composition on the
+    right in the space of linear maps). Then `Hₜ` is multiplied by `λ`,
+    `c` is unchanged and `κ` is
+    multiplied by `λ`; the constraints at `λ • q` are those at `q`
+    after `S ↦ λ * S`, and `κ * S` is unchanged.
+    In a new file `Surround/ConvexShape/MarginShape.lean`, which
+    imports `ConvexShape/Margin.lean` (planned at about 950 lines),
+    the two forms for leaves, the margin forms of
+    `IsConvexShapeAt.rescale`:
+    `IsShapeLevelMarginAt.shapeGraph_rescale`: for `0 < ℓ`, `χ` `C²` at
+    `r`, `0 < r` and `0 < χ r`, the margin `ε` of `shapeGraph χ` at
+    `(χ r ^ 2, r ^ 2)` gives the margin `ε` of
+    `shapeGraph fun r' ↦ ℓ * χ (r' / ℓ)` at
+    `((ℓ * χ r) ^ 2, (ℓ * r) ^ 2)`; and
+    `IsShapeLevelMarginAt.shapeGraphOverR_rescale`: for `0 < ℓ`, `ρ`
+    `C²` at `R`, `0 < R` and `0 < ρ R`, the same for
+    `shapeGraphOverR ρ` at `(R ^ 2, ρ R ^ 2)` and
+    `shapeGraphOverR fun R' ↦ ℓ * ρ (R' / ℓ)` at
+    `((ℓ * R) ^ 2, (ℓ * ρ R) ^ 2)`. Proof: for `0 < ℓ`,
+    `shapeGraph (fun r' ↦ ℓ * χ (r' / ℓ)) q' =
+    ℓ * shapeGraph χ ((ℓ ^ 2)⁻¹ • q')` for every `q'`, since
+    `√(x / ℓ ^ 2) = √x / ℓ` for all `x`; then the previous iff with
+    `λ = (ℓ ^ 2)⁻¹`, and `isShapeLevelMarginAt_comp_iff` for
+    `g = (ℓ * ·)`, which needs `shapeGraph χ` `C²` at the point
+    (`contDiffAt_shapeGraph`). Over `R` the same with
+    `shapeGraphOverR`. The Struwe shapes need no lemma of their own:
+    `struweShape_eq_mul_struweShape_one` writes `struweShape δ K c` as
+    the rescaling by `δ` of `struweShape 1 K (c / δ)`, so
+    `shapeGraph_rescale` moves a margin at `r / δ` of the latter to a
+    margin at `r` of the former.
+  - *The margin of a level function.* `exists_contDiff_shapeLevel` and
+    its variants produce a level function `φ` whose leaves are the
+    given ones, while the margins above are those of `shapeGraph χ` or
+    `shapeGraphOverR ρ`. The predicate depends on the leaf only, which
+    `isShapeLevelMarginAt_iff_of_curve`, in `ConvexShape/Margin.lean`,
+    states for every kind of leaf at once: let `γ : ℝ → ℝ × ℝ` be `C²`
+    at `x` with `deriv γ x ≠ 0`, `q = γ x`, `H` and `H'` `C²` at `q`
+    with `0 < Hₜ` and `0 < H'ₜ`, and `H ∘ γ` and `H' ∘ γ` constant near
+    `x`. Then `IsShapeLevelMarginAt ε H q ↔ IsShapeLevelMarginAt ε H' q`
+    for every `ε`. Proof: differentiating `H ∘ γ` once gives
+    `Hₛ * γ₁' + Hₜ * γ₂' = 0`, so `γ₁' ≠ 0` (else `γ' = 0`) and
+    `c = γ₂' / γ₁'`; differentiating twice (Tau Ceti's
+    `TauCeti.fderiv_fderiv_comp_apply`), with `γ' = γ₁' • (1, c)`,
+    gives `κ = (c * γ₁'' - γ₂'') / γ₁' ^ 2`. Both are the same for `H'`,
+    and the predicate depends on `q`, the sign of `Hₜ`, `c` and `κ`
+    only. The curves are `r' ↦ (χ r' ^ 2, r' ^ 2)` over `r`,
+    `R' ↦ (R' ^ 2, ρ R' ^ 2)` over `R` and `s' ↦ (s', T s')` over `s`,
+    each with nonzero derivative where `0 < r`, `0 < R`, or always.
+    `isShapeLevelMarginAt_comp_iff` is the case `γ` a leaf of `H` and
+    `H' = g ∘ H`, but stays as it is.
+  - *The convexity input of the level lemmas.* The level lemmas ask for
+    strict `IsConvexShapeAt` (over `r`) or `IsConvexShapeOverRAt` (over
+    `R`) on every leaf, and the pieces of #12345 and #12346 carry
+    `IsShapeLevelMarginAt`. Proving both for every piece would repeat
+    each computation, so a positive margin gives the qualitative
+    property, in `ConvexShape/MarginShape.lean`:
+    `IsShapeLevelMarginAt.isConvexShapeAt`: for `χ` `C²` at `r`,
+    `0 < r`, `0 < χ r` and `0 < ε`, the margin `ε` of `shapeGraph χ` at
+    `(χ r ^ 2, r ^ 2)` gives `IsConvexShapeAt χ r`. Proof: the `pos`
+    field is `0 < χ' / (2 * r)` (`fderiv_shapeGraph_apply`), so
+    `0 < χ'`, and `isShapeLevelMarginAt_shapeGraph_iff` gives (4.3)
+    and (4.4) with the positive margins `2 * ε * χ' / r` and
+    `2 * ε * (χ' ^ 3 + χ') / r`, hence strictly (`isConvexShapeAt_iff`).
+    `IsShapeLevelMarginAt.isConvexShapeOverRAt`: for `ρ` `C²` at `R`,
+    `0 < R`, `0 < ρ R` and `0 < ε`, the margin `ε` of
+    `shapeGraphOverR ρ` at `(R ^ 2, ρ R ^ 2)` gives
+    `IsConvexShapeOverRAt ρ R`, by `isShapeLevelMarginAt_shapeGraphOverR_iff`,
+    whose margins `2 * ε / ρ R` and `2 * ε * (1 + ρ' ^ 2) / ρ R` are
+    positive, and `isConvexShapeOverRAt_iff`. `0 < ε` is needed: the
+    leaf `S` with `a = 1` has the margin `0` and meets (4.3) with
+    equality. Near the axis, where the leaves are graphs `t = T u s`,
+    the pieces prove the hypothesis of `isShapeLevelMarginAt_of_graph`,
+    `T' + 2 * s * max T'' 0 ≤ 1 - 2 * ε`, which with `0 < ε` is the
+    strict condition of `exists_contDiff_shapeLevel_overS` and
+    `exists_contDiff_shapeLevel_overR_overS`; no lemma is needed there.
+    No qualitative Levi positivity is added beside
+    `IsConvexShapeAt.isLeviPosLevelAt`: the level lemmas give
+    `IsLeviPosShapeLevelAt` of `φ` themselves, and the assembly
+    (#12117) reads strict plurisubharmonicity of `g ∘ Ψ` off 14d8a, not
+    off the levels, so such a lemma would have no use.
+  - *The variants of the level lemma.* Each family goes through the
+    lemma of its kind of leaf, with the label `ℓ` of that lemma
+    (`φ = -ℓ` on the leaf `ℓ`):
+    - over `r`, leaves `R = χ ℓ r` (the joins of `smoothedMax` and the
+      Struwe pieces): `exists_contDiff_shapeLevel`, with `uncurry χ`
+      smooth on `Ioo ℓ₀ ℓ₁ ×ˢ Ioo r₁ r₂`, `IsConvexShapeAt (χ ℓ) r`
+      from `IsShapeLevelMarginAt.isConvexShapeAt`, and
+      `0 < ∂χ/∂ℓ`;
+    - over `R`, leaves `r = ρ ℓ R` (the joins of `smoothedMin`, the
+      standard leaves and the turn near the cylinder):
+      `exists_contDiff_shapeLevel_overR`, with `IsConvexShapeOverRAt`
+      from `IsShapeLevelMarginAt.isConvexShapeOverRAt` and
+      `∂ρ/∂ℓ < 0`;
+    - near the axis, cylinders below their own radius `δ` that turn up
+      over `R` (#12345): `exists_contDiff_shapeLevel_overR_overS`, with
+      the hypotheses of the previous item for `R > 0`, `0 ≤ ∂ρ/∂R`, and
+      on `T` (`ρ ^ 2 = T u (R ^ 2)` for `R ^ 2 < σ`) `0 < T`,
+      `0 ≤ T'`, `∂T/∂u < 0` and the strict condition above.
+      `exists_contDiff_shapeLevel_overS` alone serves a piece that
+      reaches the axis and is not a graph over `R` for `R > 0`, which
+      no piece of this route is.
+    In each case the margin of `φ` at a point of a leaf is that of the
+    leaf's `shapeGraph`, `shapeGraphOverR` or `T`, by
+    `isShapeLevelMarginAt_iff_of_curve`, as `φ` is smooth there with
+    `0 < φₜ` and constant on the leaf. Two of these lemmas applied to
+    one family on overlapping regions give functions that agree on the
+    leaves they share, both being minus the label; gluing the regions
+    is for the families and the assembly.
+  - *The speed of a dilated family.* In a new file
+    `Surround/ShapeFoliation/Density.lean`, importing Mathlib's
+    calculus only. `hasDerivAt_mul_apply_div`: for `λ : ℝ → ℝ` with
+    `HasDerivAt λ λ' u` and `λ u ≠ 0`, `P : ℝ → ℝ → ℝ` with `uncurry P`
+    differentiable at `(u, x)`, `x = y / λ u`, the function
+    `u' ↦ λ u' * P u' (y / λ u')` has at `u` the derivative
+    `λ u * ∂P/∂u + λ' * (P u x - x * ∂P/∂x)`, the partial derivatives
+    taken at `(u, x)`. Divided by its value `λ u * P u x ≠ 0`, the
+    relative speed is
+    `λ' / λ u * (1 - e) + (∂P/∂u) / P u x`, with `e = x * (∂P/∂x) / P u x`
+    the log-slope of the undilated leaf at `x`, which is also that of
+    the dilated leaf at `y`; this form is
+    `deriv_mul_apply_div_div_eq`. The variable `y` is `R` for leaves
+    `r = ρ u R` over `R` and `r` for leaves `R = χ ℓ r` over `r`, and
+    `P` constant in the label is a dilation alone (the speed
+    `λ' / λ * (1 - e)` of *What the new families do instead*), while
+    `P` that moves is the second motion near `e = 1`. Then:
+    - over `r`, `sq_mul_fderiv_apply_zero_one_eq`, in the same file:
+      if `H (χ ℓ' r' ^ 2, r' ^ 2) = -ℓ'` for `(ℓ', r')` near `(ℓ, r)`,
+      `H` is differentiable at `q = (χ ℓ r ^ 2, r ^ 2)` and `uncurry χ`
+      at `(ℓ, r)`, then
+      `r ^ 2 * fderiv ℝ H q (0, 1) = r * χ' / (2 * ∂χ/∂ℓ)`, by the
+      chain rule in `ℓ` and in `r` (the first also forces
+      `∂χ/∂ℓ ≠ 0`). So `t * φₜ = e / (2 * (∂χ/∂ℓ) / χ)`, the log-slope
+      over twice the relative speed, for the `φ` of
+      `exists_contDiff_shapeLevel`, which states only the sign of `φₜ`;
+    - over `R`, `sq_mul_fderiv_apply_zero_one_eq_of_overR`, in the same
+      file: if `H (R ^ 2, ρ u' R ^ 2) = -u'` for `u'` near `u`, `H` is
+      differentiable at `q = (R ^ 2, ρ u R ^ 2)` and `u' ↦ ρ u' R` at
+      `u`, then
+      `ρ u R ^ 2 * fderiv ℝ H q (0, 1) = -ρ u R / (2 * ∂ρ/∂u)`, by
+      the chain rule (which also forces `∂ρ/∂u ≠ 0`). This is the
+      formula `t * Hₜ = -1 / (2 * ∂(log ρ)/∂u)` of *The density
+      condition in the label*, for the `φ` of
+      `exists_contDiff_shapeLevel_overR` and
+      `exists_contDiff_shapeLevel_overR_overS`, which state only the
+      sign of `φₜ`.
+  - *The density of a join.* In the files of `smoothedMax` and
+    `smoothedMin`, since they hold for any two functions:
+    - over `r`, `fderiv_smoothedMax_apply_div_mem_uIcc`
+      (`Analysis/SpecialFunctions/SmoothedMax/Basic.lean`): for a normed
+      space `E`, `F₁`, `F₂ : E → ℝ` differentiable at `x`, `u v : E`
+      and `0 < fderiv ℝ Fᵢ x u`, the ratio
+      `fderiv ℝ F x v / fderiv ℝ F x u` for
+      `F = fun y ↦ smoothedMax δ (F₁ y) (F₂ y)` lies in the `uIcc` of
+      the ratios of `F₁` and `F₂`. By `hasFDerivAt_smoothedMax_weighted`
+      both derivatives are combinations with the same weights `w`,
+      `1 - w`, so the ratio is a weighted mediant. With `E = ℝ × ℝ`,
+      `F = uncurry χ` at `(ℓ, r)`, `u = (1, 0)` and `v = (0, 1)`, the
+      value `t * φₜ = r / 2 * (∂χ/∂r) / (∂χ/∂ℓ)` of the join lies
+      between those of the pieces at the same `(ℓ, r)`, for any `δ`;
+    - over `R`, in `Analysis/SpecialFunctions/SmoothedMax/SmoothedMin.lean`,
+      for `f₁`, `f₂ : ℝ → ℝ` differentiable at `u`, `0 < δ`,
+      `δ ≤ fᵢ u`, `deriv fᵢ u ≤ 0`, `vᵢ = -deriv fᵢ u / fᵢ u` and `v`
+      the same for `f = fun u' ↦ smoothedMin δ (f₁ u') (f₂ u')`:
+      `min_le_neg_deriv_smoothedMin_div`, `min v₁ v₂ ≤ v`, and
+      `neg_deriv_smoothedMin_div_le_four_mul_max`,
+      `v ≤ 4 * max v₁ v₂`. Proof: `deriv_smoothedMin_weighted` writes
+      `v` as `(w * f₁ u * v₁ + (1 - w) * f₂ u * v₂) / f u`; `f u ≤ fᵢ u`
+      (`smoothedMin_le_left`, `_right`) gives the lower bound. If
+      `|f₁ u - f₂ u| < δ`, then `fᵢ u ≤ min + δ ≤ 2 * min` and
+      `f u ≥ min - δ / 2 ≥ min / 2` (`min_sub_le_smoothedMin`), so
+      `fᵢ u ≤ 4 * f u`; otherwise `w` is `0` or `1`
+      (`smoothedSign_of_le`, `smoothedSign_of_le_neg`) and `f u` is the
+      smaller value (`smoothedMin_eq_min`), so `v` is its `vᵢ`. Applied
+      to `fᵢ = fun u' ↦ ρᵢ u' R`, `v` is the relative speed
+      `-∂(log ρ)/∂u` of *The density condition in the label*.
+    So a join keeps the density condition of its pieces: exactly over
+    `r`, up to the factor `4` over `R`. The factor is what the bound
+    `δ ≤ m` of *The width, in place of compactness* gives.
+  - *Building issues*, in order, each blocked by the earlier ones it
+    names:
+    - `isShapeLevelMarginAt_comp_const_smul_iff` and
+      `isShapeLevelMarginAt_iff_of_curve` (`ConvexShape/Margin.lean`),
+      about 200 lines, blocked by the building issue of
+      `IsShapeLevelMarginAt` above.
+    - `IsShapeLevelMarginAt.shapeGraph_rescale`,
+      `IsShapeLevelMarginAt.shapeGraphOverR_rescale`,
+      `IsShapeLevelMarginAt.isConvexShapeAt` and
+      `IsShapeLevelMarginAt.isConvexShapeOverRAt`
+      (`ConvexShape/MarginShape.lean`), about 200 lines, blocked by the
+      first, by the building issue of
+      `isShapeLevelMarginAt_shapeGraph_iff` and by the first building
+      issue of the join (`isShapeLevelMarginAt_shapeGraphOverR_iff`).
+    - `hasDerivAt_mul_apply_div`, `deriv_mul_apply_div_div_eq`,
+      `sq_mul_fderiv_apply_zero_one_eq` and
+      `sq_mul_fderiv_apply_zero_one_eq_of_overR`
+      (`ShapeFoliation/Density.lean`), about 150 lines, blocked by
+      nothing open.
+    - `fderiv_smoothedMax_apply_div_mem_uIcc`,
+      `min_le_neg_deriv_smoothedMin_div` and
+      `neg_deriv_smoothedMin_div_le_four_mul_max`
+      (`SmoothedMax/Basic.lean`, `SmoothedMax/SmoothedMin.lean`), about
+      150 lines, blocked by nothing open.
 
 - **The model handle on the manifold (issues 14d9–14d15).** Issue 14d
   places the model of `Surround/ModelHandle/` along the disc through
@@ -4856,7 +5070,7 @@ sign of *Liouville structures*.
   (`IsCircleConnectionForm`) and its curvature `k • F_α`, so that
   `IsCircleConnectionForm.mpullback_curvature` gives
   $dA=\pi^*(k F_\alpha)$; the curvature comes from
-  `mextDeriv_connectionCovector_apply` for the unit section `τ 1` of a
+  `mextDeriv_phaseForm_powerConnection_apply` for the unit section `τ 1` of a
   smooth local section `τ` of `S`. Also the transport of the fibre metric
   of `ι *ᵖ PowerBundle P k` to the normal bundle of a transverse zero set
   along `normalSpaceEquivOfTransverseSection`, and the identification of
@@ -4885,7 +5099,7 @@ sign of *Liouville structures*.
   `normalSpaceEquivOfTransverseSection`, which `hdom` gives.
   400 lines.
 - 22d, `Geometry/Symplectic/Weinstein/Complement/Liouville/Primitive.lean`: `zeroSetPrimitive`,
-  the form $\lambda_s=-c\,\langle i u, D_k u\rangle$, smooth by `contMDiffAt_connectionCovector`,
+  the form $\lambda_s=-c\,\langle i u, D_k u\rangle$, smooth by `contMDiffAt_phaseForm_powerConnection`,
   on `Bundle.nonzeroOpens hs`, which is `(range ι)ᶜ`, with
   `mextDeriv_zeroSetPrimitive` ($d\lambda_s=\sigma$); and its pull-back
   along `Φ ∘ sphereScale`, which extends smoothly to `S × (-r₀, r₀)`

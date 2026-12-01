@@ -92,13 +92,12 @@ theorem squareCenterOffset_cubeCenter : squareCenterOffset (cubeCenter : Fin 2 �
 /-- The points of the boundary of the square are at distance at least `1/2` from the centre. -/
 theorem one_half_le_norm_squareCenterOffset_of_mem {y : Fin 2 → I}
     (hy : y ∈ Cube.boundary (Fin 2)) : 1 / 2 ≤ ‖squareCenterOffset y‖ := by
-  obtain ⟨i, hi | hi⟩ := hy <;> fin_cases i <;>
-    simp only [Fin.zero_eta, Fin.mk_one] at hi
+  rcases Cube.boundary_fin_two_iff.1 hy with hi | hi | hi | hi
   · simpa [hi] using Complex.abs_re_le_norm (squareCenterOffset y)
-  · simpa [hi] using Complex.abs_im_le_norm (squareCenterOffset y)
   · have := Complex.abs_re_le_norm (squareCenterOffset y)
     norm_num [hi] at this
     linarith
+  · simpa [hi] using Complex.abs_im_le_norm (squareCenterOffset y)
   · have := Complex.abs_im_le_norm (squareCenterOffset y)
     norm_num [hi] at this
     linarith

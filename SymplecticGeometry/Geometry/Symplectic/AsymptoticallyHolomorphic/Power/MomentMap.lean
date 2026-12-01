@@ -11,6 +11,7 @@ public import TauCeti.Geometry.Symplectic.Hamiltonian.EquivariantMomentMap.Linea
 public import TauCeti.Geometry.Symplectic.Complex.ImInner.Basic
 public import TauCeti.Geometry.Symplectic.Manifold.TwoForm
 import SymplecticGeometry.Geometry.Lie.FundamentalVectorField
+import TauCeti.Analysis.SpecialFunctions.Complex.Exp.RealParameter
 
 /-!
 # The area form and the moment map of the model fibre of weight `k`
@@ -162,10 +163,7 @@ theorem fundamentalVectorField_circlePeriodOneGenerator (z : PowerModel k) :
     hasDerivAt_iff_hasFDerivAt.2 (hasMFDerivAt_iff_hasFDerivAt.1 hγ)
   have h2 : HasDerivAt (fun t : ℝ ↦ Complex.exp ((t : ℂ) * (2 * π * k * I)) • z)
       ((2 * π * k * I : ℂ) • z) 0 := by
-    have he : HasDerivAt (fun w : ℂ ↦ Complex.exp (w * (2 * π * k * I)))
-        (2 * π * k * I) ((0 : ℝ) : ℂ) := by
-      simpa using ((hasDerivAt_id ((0 : ℝ) : ℂ)).mul_const (2 * π * k * I)).cexp
-    exact he.comp_ofReal.smul_const z
+    simpa [mul_comm] using (Complex.hasDerivAt_exp_mul_ofReal (2 * π * k * I) 0).smul_const z
   simp only [mulInvariantExp_smul_circlePeriodOneGenerator_smul] at h1
   rw [NormedSpace.fromTangentSpace_apply]
   exact h1.unique h2
