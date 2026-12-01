@@ -6364,7 +6364,7 @@ containing `ι '' closedBall 0 1`:
       the crossing runs down the lead-in after the shift, of order
       `u_m * ℓ / Δ`, is at most an absolute constant times
       `ℓ / γ ^ N`, and with it the ratio `r ≤ 1 + 112 * (c₂ + 1 / 60)`;
-      and `10 ^ 8 * ℓ ^ 2 * (1 + d) ^ 2 * K ^ 2 * δ₀ ≤ γ ^ (2 * N)`. The
+      and `10 ^ 10 * ℓ ^ 2 * (1 + d) ^ 2 * K ^ 2 * δ₀ ≤ γ ^ (2 * N)`. The
       second covers both uses of item *The order the lowering asks of
       the other schedules*: in its step 1, that the shift ends while
       the crossing is within `√δ` of the exponential stretch, needs
@@ -6372,8 +6372,8 @@ containing `ι '' closedBall 0 1`:
       crossing falls by at most `440 * ℓ * d * K * δ` while `u * η' ≤ ℓ`);
       in its step 2, the bound `u * θ' * K * δ* ≤ 1 / 110` at
       `g ≥ √(8 * c_g * δ)`, with `c ≤ c₂`, needs `c₂ ^ 2 * K ^ 2 * δ`
-      below about `2 * 10 ^ (-5)`. The constant `10 ^ 8` leaves a
-      factor of about `20` in `c / ℓ` and in `c₂ * γ ^ N / ℓ` for the
+      below about `2 * 10 ^ (-5)`. The constant `10 ^ 10` leaves a
+      factor of about `200` in `c / ℓ` and in `c₂ * γ ^ N / ℓ` for the
       schedules to use. As the design bounds `δ₀` only from above, the
       chain meets it by its choice of `δ₀`, once `N` is fixed.
     - *The end at `u_m`.* For `t ≤ 1 / 2` the schedules are `w = δ / 100`,
@@ -6529,8 +6529,9 @@ containing `ι '' closedBall 0 1`:
         `c₁` must be at least of order `u_m * ℓ / Δ`, so `r` is a power
         of `1 / γ` under the hypothesis `γ ^ N * u_m ≤ Δ` of
         *The hypotheses*. The compression of the shift, the start of
-        `θ` (once `s = s₁` and `Y ≤ ℓ`), `φ₃` and the width `w = δ * exp (-φ) / 100` are
-        what *The schedules* must still fix.
+        `θ` (once `s = s₁` and `Y ≤ ℓ`) and the width
+        `w = δ * exp (-φ) / 100` are what *The schedules* must still fix;
+        *The end of the lowering* fixes `φ₃` and the rest of `φ` and `θ`.
       - *The order the lowering asks of the other schedules.* Below
         `y_h - δ` the lead-in is hyperbolic: its log-slope is `1 / g`
         with `g = y_h - y + (2 - κ) * δ`, so `L * g = c_g * δ ^ 2` with
@@ -6585,10 +6586,57 @@ containing `ι '' closedBall 0 1`:
            schedules must keep `c ≥ 1` from `X = 7 / 10` down to
            `X = 3 / 5`; `c₂`, of order `u_m * ℓ / Δ ≥ 80 * ℓ`, allows it.
         3. After the shift, `c` may rise from `c₁` to the `c₂` of order
-           `u_m * ℓ / Δ` that brings `X` to `1 / 8` before `t = 1`; then
-           `φ₃` and the slow lowering to `δ₀'`, with `u * φ₃'` of order
-           one, at which the speeds are both of order one (near the axis
-           `h_P = 1`).
+           `u_m * ℓ / Δ` that brings `X` to `1 / 8`; then the lowering
+           ends as *The end of the lowering* below says.
+      - *The end of the lowering.* Let `u₄` be the first label with
+        `X ≤ 1 / 8`, and let `η` stop before `X` reaches `1 / 16`.
+        For `X ≤ 1 / 8` the lead-in is its cylinder,
+        `L (v u) (X) = exp (-v u) * r₀ = (u_c / u) * r₀`, and `Y < ℓ`, so
+        `S (Y) = x₁ * δ₀` and the law reads
+        `x₁ * λ_c = (u_c / u) * r₀ * exp (-φ₃)`, that is
+        `φ = φ_f + φ₃` with `φ_f u = log (x₁ * δ₀ * u / (u_c * r₀))` and
+        `u * φ_f' = 1`: explicit in `u`. As `δ = x₁ * δ₀ / κ₀`, the
+        width is `w = x₁ * λ_c / (100 * κ₀)`, so the cylinder of `Σ`
+        lies `w` below that of the lead-in as soon as
+        `φ - φ_f ≥ log (1 + 1 / (100 * κ₀))`, which `1 / 50` exceeds.
+        From then on `J = √λ * Σ` on `Icc 0 ℓ` (and beyond `ℓ` by
+        *The lead-in above `Σ` from `ℓ` on*), and the lowering is
+        free of the crossing. It has room: `r₀ ≥ δ ^ 2 / 6` and
+        `δ₀' ≤ u_c * δ₀ ^ 2 / 20` give
+        `μ - φ_f u ≥ log (20 * x₁ / (6 * κ₀ ^ 2 * u)) ≥ 6 / 5` for
+        `u ≤ 1`, so `μ - φ₂ ≥ φ_f + 1 / 50` with room, as
+        `φ₂ ≤ 1 / 20`. In three windows of length `Δ / 16`, which
+        need `u₄ ≤ u_m + 13 * Δ / 16`:
+        1. `φ₃ = F' ((u - u₄) * 16 / Δ) / 50`. Where the two are within
+           `w`, the lead-in is at most `1.02` times its cylinder, so
+           `y + s ≤ 3 / 5`, `h_P = 1` and `p_y ≤ 5` there; so
+           `u * h_𝓛 = 1 / 2 + (y / 2 - u * s') * p_y ∈ Icc (1 / 2) 2`,
+           and the cylinder of `Σ` has `u * h_𝓢 = 1 / 2 + u * φ₃'`, with
+           `u * φ₃' ≤ 2 * 16 * u / (50 * Δ) ≤ 2 * u_m / (3 * Δ)`. So the
+           ratio of the two speeds is at most
+           `4 + 4 * u_m / (3 * Δ)`, a power of `1 / γ` by
+           `γ ^ N * u_m ≤ Δ`.
+        2. `φ = (1 - G₂) * (φ_f + 1 / 50) + G₂ * (μ - φ₂)` with
+           `G₂ = F' ((u - u₄) * 16 / Δ - 1)`. It is nondecreasing, as
+           `μ - φ₂ ≥ φ_f + 1 / 50`, keeps `φ - φ_f ≥ 1 / 50`, and
+           `u * φ' ≤ 1 + 33 * μ * u_m / Δ`.
+        3. `θ` catches up: `θ = φ - k * (1 - G₃)` from `u₄` on, with
+           `k = φ u₄ - θ u₄ ∈ Icc 0 (log (40 * κ₀))` (step 2 above) and
+           `G₃ = F' ((u - u₄) * 16 / Δ - 2)`. So `0 ≤ φ - θ ≤ k`, which
+           keeps the covering `δ* ≤ 40 * x₁ * λ_c` near the axis, and
+           `u * θ' ≤ 1 + 33 * μ * u_m / Δ + 33 * k * u_m / Δ`; as
+           `K * δ* ≤ K * δ` and `10 ^ 4 * K * δ₀ * (1 + μ) ≤ Δ`, the
+           shrinking bound `u * θ' * K * δ* ≤ 1 / 110` holds, as
+           `μ ≥ 1`.
+        From `u₄ + 3 * Δ / 16 ≤ u_e` on, `φ = θ = μ - φ₂`, and on
+        `Icc u_e u_s` both grow by `φ₂` at the rate
+        `(1 - F' (x / a + κ)) / u_m` of *The schedules*, which covers
+        the dilation there; `φ - φ_f ≥ 6 / 5 - 1 / 20` keeps
+        `J = √λ * Σ` up to the label `1`. The bound
+        `u₄ ≤ u_m + 13 * Δ / 16` asks the crossing to run from about
+        `y_h` to `1 / 8` after the shift ends at `t = 3 / 4`, over a
+        `log u`-length of at least `Δ / (17 * u_m)`: so `c₂` of
+        about `20 * ℓ * u_m / Δ`, within the room of *The hypotheses*.
     - *The leaves move inwards.* `J = smoothedMin W 𝓛 𝓢` with
       `W = √λ * w`, `𝓛 = √λ * L (v u) (y + s)` and `𝓢 = √λ * Σ y`, by
       `smoothedMax_eq_mul_smoothedMax_one`. By
