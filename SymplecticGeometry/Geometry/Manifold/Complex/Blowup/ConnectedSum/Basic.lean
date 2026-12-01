@@ -214,6 +214,11 @@ theorem euclideanChart_symm_apply (v : EuclideanSpace ℂ (Fin (n + 1))) :
 theorem zero_mem_euclideanChart_target : 0 ∈ c.euclideanChart.target := by
   simpa [euclideanChart_def] using c.zero_mem_target
 
+/-- The centre `p₀` lies in the source of `c.euclideanChart`. -/
+theorem mem_euclideanChart_source : remodelHomeomorph _ M p₀ ∈ c.euclideanChart.source := by
+  rw [euclideanChart_def, remodelChart_source]
+  simpa using c.mem_source
+
 /-- When `c` is a holomorphic chart of `M`, `c.euclideanChart` is a holomorphic chart of `M`
 re-modelled on `EuclideanSpace ℂ (Fin (n + 1))`. -/
 theorem euclideanChart_mem_maximalAtlas [IsManifold 𝓘(ℂ, Fin (n + 1) → ℂ) ω M]
@@ -327,6 +332,21 @@ theorem isOrientationPreservingAt_connectedSumBall_of_isOrientationPreservingAt
     (isOrientationPreservingAt_univBall_zero c.ballRadius_pos _)
 
 open scoped TauCeti.ComplexManifold in
+/-- For a holomorphic chart `c`, the chart `c.euclideanChart` preserves orientation at `p₀`, from
+the complex orientation of `M`, re-modelled on `EuclideanSpace ℂ (Fin (n + 1))`, to the complex
+orientation of that space. -/
+theorem isOrientationPreservingAt_euclideanChart [IsManifold 𝓘(ℂ, Fin (n + 1) → ℂ) ω M]
+    (hc : c.toOpenPartialHomeomorph ∈ IsManifold.maximalAtlas 𝓘(ℂ, Fin (n + 1) → ℂ) ω M) :
+    (complexManifoldOrientationOfFinrank (EuclideanSpace ℂ (Fin (n + 1)))
+        (Remodel (EuclideanSpace.equiv (Fin (n + 1)) ℂ).toDiffeomorph.symm M) (r := n)
+          (by simp)).IsOrientationPreservingAt
+      (complexManifoldOrientationOfFinrank (EuclideanSpace ℂ (Fin (n + 1)))
+        (EuclideanSpace ℂ (Fin (n + 1))) (r := n) (by simp))
+      c.euclideanChart (remodelHomeomorph _ M p₀) :=
+  (c.euclideanChart.isLocalDiffeomorphAt_of_mem_maximalAtlas (c.euclideanChart_mem_maximalAtlas hc)
+    c.mem_euclideanChart_source).isOrientationPreservingAt_complexManifoldOrientationOfFinrank _ _ ∞
+
+open scoped TauCeti.ComplexManifold in
 /-- For a holomorphic chart `c`, the ball `c.connectedSumBall` preserves at every point the
 complex orientations of `EuclideanSpace ℂ (Fin (n + 1))` and of `M`, re-modelled on it. -/
 theorem isOrientationPreservingAt_connectedSumBall [IsManifold 𝓘(ℂ, Fin (n + 1) → ℂ) ω M]
@@ -336,19 +356,10 @@ theorem isOrientationPreservingAt_connectedSumBall [IsManifold 𝓘(ℂ, Fin (n 
         (EuclideanSpace ℂ (Fin (n + 1))) (r := n) (by simp)).IsOrientationPreservingAt
       (complexManifoldOrientationOfFinrank (EuclideanSpace ℂ (Fin (n + 1)))
         (Remodel (EuclideanSpace.equiv (Fin (n + 1)) ℂ).toDiffeomorph.symm M) (r := n) (by simp))
-      c.connectedSumBall v := by
-  -- The ball is a local diffeomorphism of the connected space `EuclideanSpace ℂ (Fin (n + 1))`,
-  -- so it is enough to check the point `0`, where `univBall` has derivative `ε • id`.
-  have hd := c.isLocalDiffeomorph_connectedSumBall
+      c.connectedSumBall v :=
+  c.isOrientationPreservingAt_connectedSumBall_of_isOrientationPreservingAt
     (IsManifold.maximalAtlas_subset_restrictScalars_of_ne_zero ∞ (by simp) hc)
-  refine (hd.isOrientationPreservingAt_iff (by simp) _ _ 0 v).1 ?_
-  have hφ := (c.euclideanChart.isLocalDiffeomorphAt_symm_of_mem_maximalAtlas
-    (c.euclideanChart_mem_maximalAtlas hc)
-    c.zero_mem_euclideanChart_target).isOrientationPreservingAt_complexManifoldOrientation ∞
-  rw [complexManifoldOrientationOfFinrank_def, complexManifoldOrientationOfFinrank_def,
-    connectedSumBall_def]
-  exact ((univBall_apply_zero (0 : EuclideanSpace ℂ (Fin (n + 1))) c.ballRadius ▸
-    hφ.reindex _).comp (isOrientationPreservingAt_univBall_zero c.ballRadius_pos _))
+    (c.isOrientationPreservingAt_euclideanChart hc) v
 
 end BlowupChart
 

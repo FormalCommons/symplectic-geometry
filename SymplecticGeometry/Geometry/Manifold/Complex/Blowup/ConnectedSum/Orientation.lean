@@ -590,20 +590,16 @@ theorem nonempty_orientationPreserving_diffeomorph_connectedSum [ConnectedSpace 
   -- The holomorphic chart `c.euclideanChart` and the blowdown off the exceptional divisor are
   -- local biholomorphisms, so they preserve the complex orientations.
   refine nonempty_orientationPreserving_diffeomorph_connectedSum_of_isOrientationPreservingAt c _
-    ((c.euclideanChart.isLocalDiffeomorphAt_of_mem_maximalAtlas
-      (c.euclideanChart_mem_maximalAtlas Fact.out) ?_
-      ).isOrientationPreservingAt_complexManifoldOrientationOfFinrank _ _ ∞) _ fun q hq ↦ ?_
-  · rw [BlowupChart.euclideanChart_def, remodelChart_source]
-    simpa using c.mem_source
-  · have hb : IsLocalDiffeomorphAt 𝓘(ℂ, Fin (n + 1) → ℂ) 𝓘(ℂ, Fin (n + 1) → ℂ) ∞ (blowdown c)
-        ((remodelDiffeomorph (EuclideanSpace.equiv (Fin (n + 1)) ℂ).toDiffeomorph.symm
-          (Blowup c) (n := ∞)).symm (remodelHomeomorph _ _ q)) := by
-      rw [coe_remodelDiffeomorph_symm, Homeomorph.symm_apply_apply]
-      exact (isLocalDiffeomorphAt_blowdown c hq).of_le le_top
-    rw [← coe_remodelDiffeomorph (n := ∞) _ M, ← coe_remodelDiffeomorph_symm (n := ∞)]
-    exact (((remodelDiffeomorph _ _).symm.isLocalDiffeomorph _).comp
-      (hg := hb.comp (hg := (remodelDiffeomorph _ _).isLocalDiffeomorph _))
-      ).isOrientationPreservingAt_complexManifoldOrientationOfFinrank _ _ ∞
+    (c.isOrientationPreservingAt_euclideanChart Fact.out) _ fun q hq ↦ ?_
+  have hb : IsLocalDiffeomorphAt 𝓘(ℂ, Fin (n + 1) → ℂ) 𝓘(ℂ, Fin (n + 1) → ℂ) ∞ (blowdown c)
+      ((remodelDiffeomorph (EuclideanSpace.equiv (Fin (n + 1)) ℂ).toDiffeomorph.symm
+        (Blowup c) (n := ∞)).symm (remodelHomeomorph _ _ q)) := by
+    rw [coe_remodelDiffeomorph_symm, Homeomorph.symm_apply_apply]
+    exact (isLocalDiffeomorphAt_blowdown c hq).of_le le_top
+  rw [← coe_remodelDiffeomorph (n := ∞) _ M, ← coe_remodelDiffeomorph_symm (n := ∞)]
+  exact (((remodelDiffeomorph _ _).symm.isLocalDiffeomorph _).comp
+    (hg := hb.comp (hg := (remodelDiffeomorph _ _).isLocalDiffeomorph _))
+    ).isOrientationPreservingAt_complexManifoldOrientationOfFinrank _ _ ∞
 
 end Blowup
 

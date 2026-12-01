@@ -31,6 +31,10 @@ manifold over `ℝⁿ`, or an open subset of `ℂ`, can so be modelled on a Eucl
 * `SymplecticGeometry.remodelChart Φ c`: a chart `c` of `M` followed by `Φ`, as a chart of
   `Remodel Φ M`, in its maximal atlas when `c` is in that of `M`
   (`SymplecticGeometry.remodelChart_mem_maximalAtlas`).
+* `SymplecticGeometry.instIsManifoldRestrictScalars` and
+  `SymplecticGeometry.remodelChart_mem_maximalAtlas_restrictScalars`: when `Φ` is a diffeomorphism
+  of normed spaces over `𝕜`, the same for manifolds over a subfield `𝕜'` of `𝕜`, such as a real
+  manifold charted on a complex vector space.
 
 ## References
 
