@@ -73,7 +73,7 @@ base-point correction of the first component at a zero, `0`, or minus the critic
 correction of the swapped pair at a point of `pencilCriticalSet J k (s₀ k)` where the second
 component carries at least half of the norm. -/
 private theorem exists_jetNorm_sum_fst_le [T2Space M] [I.Boundaryless] [FiniteDimensional ℝ E]
-    [CompactSpace M] [∀ y, Nonempty (P y)]
+    [CompactSpace M]
     [RiemannianBundle (fun x : M ↦ TangentSpace I x)]
     [IsContinuousRiemannianBundle E (fun x : M ↦ TangentSpace I x)]
     (hg : ∀ (y : M) (v w : TangentSpace I y), inner ℝ v w = σ.eval₂ y v (J y w))
@@ -180,7 +180,7 @@ private theorem exists_jetNorm_sum_fst_le [T2Space M] [I.Boundaryless] [FiniteDi
 
 /-- **Jet bounds on the summed change of a pair.** Let `M` be a compact Hausdorff boundaryless
 manifold, modelled on a finite-dimensional space, with the continuous metric
-`g(v, w) = σ(v, J w)` of a compatible pair, let `P` have nonempty fibres, `α` be a connection
+`g(v, w) = σ(v, J w)` of a compatible pair, let `α` be a connection
 form and `ρ₀ > 0`, and let `s₀` be a pair of asymptotically holomorphic sequences that is
 uniformly transverse with constant `η > 0`. For every `lam > 0` there are `R > 0` and `c₀ > 0`
 such that, for `0 < r ≤ R` and `k` large, the following holds for every finite family of centres
@@ -193,7 +193,7 @@ critical-point correction of one component at a point of `pencilCriticalSet J k 
 Each component of the change `(s₀ k + ∑ i ∈ S, t i) - s₀ k` has `1`-jet norm at most `lam` at
 every point, and `2`-jet norm at most `lam` at every point `y` with `η / 4 ≤ ‖s₀ k y‖`. -/
 theorem exists_jetNorm_add_sum_sub_le [T2Space M] [I.Boundaryless] [FiniteDimensional ℝ E]
-    [CompactSpace M] [∀ y, Nonempty (P y)]
+    [CompactSpace M]
     [RiemannianBundle (fun x : M ↦ TangentSpace I x)]
     [IsContinuousRiemannianBundle E (fun x : M ↦ TangentSpace I x)]
     (hg : ∀ (y : M) (v w : TangentSpace I y), inner ℝ v w = σ.eval₂ y v (J y w))
