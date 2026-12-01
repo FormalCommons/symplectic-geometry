@@ -758,6 +758,16 @@ theorem blowdown_mem_source {z : Blowup c} (hz : z ∈ range (inr (gluingHomeomo
   rw [blowdown_inr]
   exact c.map_target ((mem_modelOpens c).1 y.property)
 
+/-- A point of the blowup lies in the range of `inr`, the part that comes from the model, exactly
+when its blowdown lies in the source of `c`. -/
+theorem mem_range_inr_iff_blowdown_mem_source {z : Blowup c} :
+    z ∈ range (inr (gluingHomeomorph c)) ↔ blowdown c z ∈ c.source := by
+  refine ⟨blowdown_mem_source c, fun hz ↦ ?_⟩
+  rcases GluedAlong.exists_inl_or_exists_inr _ z with ⟨x, rfl⟩ | ⟨y, rfl⟩
+  · rw [range_inr]
+    exact Or.inr ⟨x, by simpa only [blowdown_inl, mem_ofPred_eq] using hz, rfl⟩
+  · exact mem_range_self y
+
 /-- Near each point of the range of `inr`, the chart `c` composed with the blowdown is the
 model blowdown composed with `lift c`. -/
 theorem comp_blowdown_eventuallyEq_blowdown_comp_lift {z : Blowup c}
@@ -917,6 +927,16 @@ theorem isLocalDiffeomorphAt_blowdown_real {z : Blowup c} (hz : z ∉ exceptiona
     IsLocalDiffeomorphAt 𝓘(ℝ, Fin (n + 1) → ℂ) 𝓘(ℝ, Fin (n + 1) → ℂ) ∞ (blowdown c) z :=
   (blowdownRealDiffeomorph c).isLocalDiffeomorphAt_of_coe_eq
     (fun v ↦ (coe_blowdownRealDiffeomorph_apply c v).symm) ⟨z, by simpa using hz⟩
+
+/-- Off the exceptional divisor, the blowdown lifts near the point to a local diffeomorphism of
+real manifolds into each open subset `W` of `M` that contains the blowdown of the point. -/
+theorem exists_isLocalDiffeomorphAt_lift_blowdown {W : Opens M} {z : Blowup c}
+    (hz : z ∉ exceptionalDivisor c) (hW : blowdown c z ∈ W) :
+    ∃ f : Blowup c → W, IsLocalDiffeomorphAt 𝓘(ℝ, Fin (n + 1) → ℂ) 𝓘(ℝ, Fin (n + 1) → ℂ) ∞ f z ∧
+      Subtype.val ∘ f =ᶠ[𝓝 z] blowdown c ∧ f z = ⟨blowdown c z, hW⟩ := by
+  obtain ⟨f, hfl, hf⟩ :=
+    (isLocalDiffeomorphAt_blowdown_real c hz).exists_subtypeVal_comp_eventuallyEq hW
+  exact ⟨f, hfl, hf, Subtype.ext hf.eq_of_nhds⟩
 
 open scoped TauCeti.ComplexManifold in
 /-- On the range of `inr`, the map `lift c` to the model is a local diffeomorphism of real
