@@ -685,9 +685,7 @@ theorem isHamiltonianFibration_of_hasStructureGroup_hamiltonianGroup [SigmaCompa
   have hS : A'.HasStructureGroup (SmoothForm.diffeomorphStabilizer σ) := hH.mono
     SmoothForm.hamiltonianGroup_le_diffeomorphStabilizer
   -- The form `τ` glued from `σ` along the charts of `A'`, and its connection.
-  obtain ⟨ρ, hρ⟩ := SmoothPartitionOfUnity.exists_isSubordinate IB isClosed_univ
-    (fun i ↦ (A'.trivAt i).baseSet) (fun i ↦ (A'.trivAt i).open_baseSet)
-    A'.iUnion_baseSet_trivAt.ge
+  obtain ⟨ρ, hρ⟩ := A'.exists_isSubordinate_baseSet_trivAt IB
   let τ : SmoothTwoForm IM M :=
     ⟨glueForm A' ρ fun _ ↦ σ.val, (isSmoothForm_glueForm hA' hρ fun _ ↦ σ).mem_smoothBundleForms⟩
   have hτ : τ.val = glueForm A' ρ fun _ ↦ σ.val := rfl

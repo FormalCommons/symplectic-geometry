@@ -100,8 +100,7 @@ change the integral (`TauCeti.integralTopForm_wedge_eq_zero_of_mem_exactForms`),
 of the remaining product form splits
 (`TauCeti.integralTopForm_wedge_mpullback_fst_mpullback_subtypeVal_snd`). Expanding the square
 of `κ proj^* β + t Θ`, in which `proj^* β ∧ proj^* β` vanishes as the pull-back of a `4`-form on a
-surface and the two cross terms agree, then gives its integral. The expansion follows the proof of
-`SymplecticGeometry.integralTopForm_wedge_self_eq_sq_sub_sq` (`Symplectic/RuledSurface.lean`).
+surface and the two cross terms agree, then gives its integral.
 
 A form that restricts to the Fubini–Study form along an atlas has fibre integral `1`, by Tau
 Ceti's `OnePoint.integralTopForm_fubiniStudyForm`.
