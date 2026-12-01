@@ -3695,7 +3695,8 @@ containing `ι '' closedBall 0 1`:
   `2 * α * γ ^ 2 * u₂ ≤ log (8 / 7)`, so that `c̃ u ∈ Icc 7 8`. For the
   speed `α` of order `1 / (128 * γ ^ 2)` this allows `u₂` up to
   `64 * log (8 / 7)`, about `8.5`, a range of labels of length more than
-  one, so one family serves and none are chained. The book
+  one, so one family serves near the axis; the chain of the whole
+  range is *The region of the families, and a chain (#12566)*. The book
   (`CieliebakEliashberg2012`, §4.7) joins the cylinder and Struwe's
   solutions of Lemma 4.31 under the margins of Proposition 4.30, as in
   the proofs of its Propositions 4.33 and 4.34; the family, its labels
@@ -4512,6 +4513,147 @@ containing `ι '' closedBall 0 1`:
       `isShapeLevelMarginAt_iff_of_curve`,
       `isShapeLevelMarginAt_of_graph` and
       `IsShapeLevelMarginAt.isConvexShapeOverRAt`.
+
+  *The region of the families, and a chain (#12566).* Which leaves the
+  families must give, between the core and the explicit levels, and why
+  no single family of the kind of #12551 gives them. Leaves are labelled
+  here as in `exists_shapeFoliation_cylinder`: the leaf of level `-u`
+  has the standard part `s = 64 * t + u`, so the leaf `u'` of
+  `sqrtBendFamily` gets the label `u = sqrtBendLabel α γ ℓ u' ^ 2`, the
+  label change of #12551. A leaf is a graph over `s` (as `0 < Hₜ` and
+  `Hₛ ≤ 0`), and where it is a graph `R = χ r` it is a convex shape, so
+  the inequality of step 3 of the route of `exists_modelSurround` holds
+  along it.
+  - *The exits.* On `{p | t p = γ ^ 2}` the function is `Ψst`, so a leaf
+    of level `-u` with `-1 < -u < 2 * γ ^ 2` leaves `H γ` through the
+    top at `R_e = √(2 * γ ^ 2 + u)`, with slope `dR/dr = 2 * γ / R_e`
+    there (`a = 2`). Going towards `s = 0` its `t` does not increase,
+    and it cannot reach `t = 0` over `s ≤ 1`, where `Ψ < -1` below the
+    cylinder; so it meets the axis at a radius `r₀ ∈ Ioo δ γ`. Step 3,
+    with slope `+∞` at the axis and `2 * γ / R_e` at `r = γ`, gives
+    `log (γ / r₀) > R_e ^ 2 / (8 * γ ^ 2)`. The exits of these leaves
+    fill `Ioo 0 (√(1 + 2 * γ ^ 2))`, so their turns spread over
+    log-radii from `log γ` down to below `log γ - 1 / (8 * γ ^ 2)`, and
+    the leaves inside the level `-1` turn lower still. `sqrtBendFamily`
+    meets this: its hypotheses give `log (γ / δ₀) ≥ 26 / (25 * γ ^ 2)`.
+  - *The region.* The families give the leaves with labels
+    `u ∈ Icc u_b u₃`. Here `u₃ ∈ Ioo 1 (1 + σ)` is the inner leaf of the
+    glue of step 6 (its `Ω` lies between the leaf `u₃` and the graph
+    `s = G t + u₃`), and `u_b = -64 * r_b ^ 2`, with `0 < r_b` and
+    `r_b ^ 2 < t₁`, is the standard leaf through the axis point `r_b`.
+    They fill the part of `H γ` between these two leaves, below the
+    height `√t₁`. Left to the assembly (#12117) are: inside the leaf
+    `u₃`, the glue of step 6, which makes `Ψ = e ∘ Ψst` there, so the
+    core region of *The core region (#12117)* is the inside of the
+    innermost leaf of the chain; outside the leaf `u_b`, the levels of
+    `64 * t - s` below `t₁`, of `G t - s` between `t₁` and `γ_e ^ 2`
+    and of `Ψst` above, explicit functions of `(s, t)` and not leaves
+    of a family; and, over the whole range of labels, the hand-over by
+    `G` from the standard parts `64 * t - s` to `Ψst` between the
+    heights `√t₁` and `γ_e`. So the clauses that
+    `exists_modelSurround_margin` keeps come from: the hand-over for
+    `Ψ = Ψst` on `{p | γ ^ 2 ≤ t p ∨ (1 + γ) ^ 2 ≤ s p}`, the glue for
+    `Ψ = e ∘ Ψst` near `{p | t p = 0}`, and the leaf `1` below for the
+    clauses at the level `-1`.
+  - *The leaf `1` and the inner edge.* `Ψ = -1` on
+    `{p | t p = δ ^ 2 ∧ s p ≤ 1}`, so the leaf `1` is the cylinder
+    `r = δ` over all of `Icc 0 1` and turns at `R ≥ 1`. No leaf of
+    `sqrtBendFamily` is such a cylinder: each one has the turn of
+    `axisFamily` at `R` about `λ u * c̃ u ≤ 8 * λ u`. But the formula of
+    `bendFamily` does not need `axisFamily`: `bendLeaf δ ℓ d R = κ₀ * δ`
+    for `R ≤ H - 2 * δ / 9`, so
+    `x₁ * λ u + q u * (bendLeaf δ ℓ d R - x₁ * δ₀)` is the cylinder
+    `r = x₁ * λ u` on that whole range, and
+    `H = ℓ + d * K * δ - δ * struweShape 1 1 0 K ≥ ℓ + d * K * δ / 4`,
+    by the bound `struweShape 1 1 0 K ≤ 3 * K * d / 4` of #12494. So the
+    leaves of labels near `1`, from below `1` up to `u₃`, are one family
+    `S` of the form of #12551 with `bendFamily`, read on all `R > 0`, in
+    place of `axisBendFamily`: cylinders from the axis with their common
+    turn at `H > ℓ`, and `ℓ` just above `1`, so that the label `1` lies
+    inside the range of its labels. For `S` the hypothesis
+    `ℓ ∈ Ioc 0 1` of #12551 becomes `ℓ ∈ Ioc 0 2`, and the bounds that
+    use it, such as `D ≥ 63 * γ / 16`, are redone. Its leaf `1` gives the
+    clauses at `-1`: the cylinder, `Ψ < -1` below it by `0 < Hₜ`, and
+    `-1` a regular value by `fderiv_comp_shape_ne_zero`, as in step 5.
+    Its relative speed on the cylinders is `α`, and the level lemma
+    near the axis is that of #12551 with `T u s = (x₁ * λ u) ^ 2`.
+  - *The leaves near radius `γ`.* For a leaf with exit `R_e ≤ C * γ`,
+    step 3 asks only `log (γ / r₀) > C ^ 2 / 8`, far less than the
+    factor `K = exp (4 / d ^ 2)` that the Struwe piece of `bendLeaf`
+    needs. These leaves are not bent by `bendLeaf`: they are cylinders
+    joined to the standard leaf `√(R ^ 2 - u) / 8` directly, as the
+    joins of `CylinderLeaves/NearAxis.lean` do, with an explicit width.
+    The leaves through the axis points `r₀ ∈ Ico r_b γ` are not bent at
+    all: they are the explicit levels of the previous point, and the
+    last leaves of the chain, for `u` near `u_b`, are standard on the
+    whole leaf, as the bottom leaves of `exists_shapeFoliation_cylinder`
+    are.
+  - *One family or a chain.* A chain. Widening one family does not give
+    the region, whatever the intervals of `c̃` and `q`: past the join of
+    #12494 its leaves are `b u + q u * g R` for one profile `g`, a
+    vertical motion that keeps the turn of every leaf at the one `R = H`
+    of `bendLeaf δ ℓ d`. So all its exits lie near `ℓ` and its standard
+    labels `ℓ̂` in an interval of length below `η * ℓ / 15`, while the
+    exits must fill `Ioo 0 (√(1 + 2 * γ ^ 2))`. Dilations move turns
+    only along the rays `R = c̃ * r / κ₀` with `c̃ ≤ 8`, and a shift of
+    `R` near a cylinder fails the density condition (*Why not route
+    (a)*). The families therefore differ in kind across the range. `c̃`
+    is needed only where a family uses the turn of `axisFamily`; `S`
+    does not, and a part of the chain that does lets `c̃` grow along it,
+    never back. The chain, in the order of the labels from the outside
+    in:
+    1. `N`, for `u ∈ Icc u_b u_c` with `u_c = (C * γ) ^ 2` for an
+       absolute `C`: the cylinders joined to standard leaves of the
+       previous point, from the leaves standard on the whole leaf to
+       exits near `C * γ`.
+    2. `M`, for `u ∈ Icc u_c u_m` with `u_m < 1`: the leaves whose
+       turns move from `R` near `C * γ` out to `R` near `1`, which no
+       family so far does.
+    3. `S`, for `u ∈ Icc u_m u₃`: the family of the leaf `1` above.
+    And the joins `N`–`M` and `M`–`S`: on an overlap of labels both
+    descriptions are one formula, or a family of leaves runs between
+    the last leaf of one and the first of the next, smooth in `(u, R)`
+    with `∂ρ/∂u < 0`.
+  - *The density condition on `M`.* Write `h u R = -∂(log ρ)/∂u`, so
+    that `t * Hₜ = 1 / (2 * h)` on the leaves over `R`, and let `Λ`
+    bound the ratio of the values of `h` at two points of one leaf where
+    the condition is used. At a fixed radius `r` the leaves cross at
+    `X u` with `ρ u (X u) = r`, so `X' = h * r * χ'`, `χ' = dR/dr` their
+    slope there. Take the leaves with exits in `Icc (3 / 5) 1`, whose
+    labels lie in an interval of length below `2 / 3`. For
+    `γ ≤ 1 / 10`, each is steep, `χ' < 1`, at every radius between
+    `r* = γ * exp (-1 / (25 * γ ^ 2))` and `γ`: by step 3, `χ' ≥ 1` at
+    `r` and `χ' = 2 * γ / R_e` at `γ` force
+    `log (γ / r) > R_e ^ 2 / (8 * γ ^ 2) - 1 / 2`. So each moves by less
+    than `γ` in `R` from `r*` to `γ`, and their crossings at `r*` are
+    spread over at least `2 / 5 - 2 * γ`, while
+    `∫ X' du ≤ r* * ∫ h du`. On the levels of `Ψst`, `h = 1 / (4 * r ^ 2)`
+    in these labels. If the condition holds on these leaves from `r*` up
+    to `r = γ`, as #12551 states its clauses, then `h ≤ Λ / (4 * γ ^ 2)`
+    at the crossings, and `2 / 5 - 2 * γ ≤ Λ * r* / (6 * γ ^ 2)`, so
+    `Λ ≥ γ * exp (1 / (25 * γ ^ 2))`, more than any power of `1 / γ` as
+    `γ` tends to `0`. The same holds with the height at which the
+    leaves become levels of an explicit function `F t - s` in place of
+    `γ` (there `h = 1 / (2 * r ^ 2 * F' (r ^ 2))`), as long as they are
+    steep below it. So no design of `M` meets the density condition of
+    #12115 on the whole of these leaves. Part 2 first settles, with the
+    route of #12115, whether the margin needs the condition there; if it
+    does, the route changes, and part 2 proposes that change in an issue
+    before it designs `M`.
+  - *What part 2 designs.* The statements of `N`, `M` and `S` in the
+    form of `exists_sqrtBendFamily_margin`, each with its range of labels
+    as above; the joins `N`–`M` and `M`–`S`, with `∂ρ/∂u < 0` and the
+    density condition; how their level functions are glued (one
+    application of `exists_contDiff_shapeLevel_overR_overS` per family,
+    or one with a common `σ₀`); and the bounds of
+    `exists_sqrtBendFamily_shapeLevel` on each, up to `r = γ`, or up to
+    the height that the previous point settles. `ℓ`, `δ₀`, `r_b`,
+    `u_c`, `u_m` and `u₃` may stay parameters with explicit conditions;
+    part 3 fixes them in terms of `γ`.
+  - *Sources.* The book (`CieliebakEliashberg2012`, §4.7, Propositions
+    4.33 and 4.34) builds the leaves of the model handle from the shapes
+    of Proposition 4.30 and Lemmas 4.31 and 4.32; the labels, the
+    region, the chain and the bound on `Λ` are this design's.
 
 - **The model handle on the manifold (issues 14d9–14d15).** Issue 14d
   places the model of `Surround/ModelHandle/` along the disc through
