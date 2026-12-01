@@ -17,7 +17,6 @@ import Mathlib.Analysis.InnerProductSpace.Calculus
 import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 import SymplecticGeometry.Analysis.Complex.Euclidean.Space
 import SymplecticGeometry.Analysis.InnerProductSpace.PiL2
-import SymplecticGeometry.Geometry.Manifold.Instances.ComplexProjectiveSpace.Projectivization
 import SymplecticGeometry.Geometry.Manifold.Instances.PuncturedSpace
 import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.Pseudoholomorphic
 import SymplecticGeometry.Geometry.Symplectic.Manifold.Rescale
@@ -45,7 +44,7 @@ potentials in the affine charts. Most statements are proved on `ℂⁿ⁺¹ ∖ 
   It is `π` times the pull-back of Tau Ceti's form, which is compatible with the complex
   structure of `TauCeti.ComplexProjectiveSpace n`
   (`TauCeti.ComplexProjectiveSpace.compatible_fubiniStudyForm`), along the inverse of the
-  holomorphic diffeomorphism `TauCeti.ComplexProjectiveSpace.realDiffeomorphProjectivization n`, and
+  biholomorphism `TauCeti.ComplexProjectiveSpace.diffeomorphProjectivization n ω`, and
   compatibility passes to pull-backs along pseudoholomorphic immersions
   (`TauCeti.SmoothTwoForm.Compatible.mpullback`).
 * `SymplecticGeometry.isKahler_fubiniStudyForm`: the Fubini–Study form is Kähler for `J`.
@@ -155,14 +154,16 @@ theorem compatible_fubiniStudyForm :
     (fubiniStudyForm n).Compatible (ofComplexManifold (Fin n → ℂ) (ℙ ℂ (Fin (n + 1) → ℂ))) := by
   have hhol : IsPseudoholomorphic (ofComplexManifold (Fin n → ℂ) (ℙ ℂ (Fin (n + 1) → ℂ)))
       (ofComplexManifold (Fin n → ℂ) (ComplexProjectiveSpace n))
-      (ComplexProjectiveSpace.realDiffeomorphProjectivization n).symm := by
-    rw [ComplexProjectiveSpace.coe_realDiffeomorphProjectivization_symm]
+      ((ComplexProjectiveSpace.diffeomorphProjectivization n ω).symm.restrictScalars' ℝ) := by
+    rw [Diffeomorph.coe_restrictScalars',
+      ComplexProjectiveSpace.coe_diffeomorphProjectivization_symm]
     exact isPseudoholomorphic_ofComplexManifold_iff.2
       ((ComplexProjectiveSpace.contMDiff_homeomorphProjectivization_symm (n := n) 1).mdifferentiable
         one_ne_zero)
   rw [fubiniStudyForm_def]
   exact (ComplexProjectiveSpace.compatible_fubiniStudyForm.mpullback hhol _ fun x ↦
-    ((ComplexProjectiveSpace.realDiffeomorphProjectivization n).symm.isInvertible_mfderiv
+    (((ComplexProjectiveSpace.diffeomorphProjectivization n ω).symm.restrictScalars'
+      ℝ).isInvertible_mfderiv
       (by simp) (x := x)).injective).smul _ Real.pi_pos
 
 /-- The Fubini–Study form is Kähler for the complex structure of `ℂPⁿ`: it is closed, compatible

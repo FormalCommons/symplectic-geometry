@@ -1217,6 +1217,10 @@ theorem poleSection_def (z : OnePoint ℂ) (hz : ∀ u : Circle, u • z = z) (x
       ⟨x, AssociatedBundle.fixedPointSection Circle _ hz x⟩ :=
   (rfl)
 
+/-- The ruled surface is nonempty, since it has a section over the nonempty surface `S`. -/
+instance : Nonempty (ruledSurface S) :=
+  (inferInstance : Nonempty S).map (poleSection S OnePoint.infty OnePoint.circle_smul_infty)
+
 /-- A pole section is a section of the projection of the ruled surface. -/
 @[simp]
 theorem ruledSurface.proj_poleSection {z : OnePoint ℂ} (hz : ∀ u : Circle, u • z = z) (x : S) :
