@@ -218,12 +218,14 @@ as the form of $\mathbb CP^1$.
   `Projectivization.map f hf` for an injective
   `f : (Fin 2 → ℂ) →ₗ[ℂ] (Fin (n + 1) → ℂ)`, and its area is
   `TauCeti.integralTopForm o (mpullback (map f hf) (fubiniStudyForm n)).val`.
-  It is $\pi$: on $\mathbb CP^1$ itself by change of variables along
-  `sphereToProjectiveLine` and the $4\pi$ of the round sphere; for every
-  line by writing $f=A\circ g$ with $A$ with orthonormal columns
-  (Gram–Schmidt) and $g\in\mathrm{GL}_2(\mathbb C)$, the invariance above,
-  and invariance of the integral under the biholomorphism `map g` of
-  $\mathbb CP^1$, which preserves the canonical orientation. The page's
+  It is $\pi$ for every
+  line by Tau Ceti's
+  `ComplexProjectiveSpace.sphereIntegral_fubiniStudyForm_eq_one_of_eq_map`
+  (a line has area $1$ for Tau Ceti's form), read on `OnePoint ℂ` through
+  `OnePoint.equivProjectivization` and
+  `integralTopForm_mpullback_eq_sphereIntegral`, with the factor $\pi$ of
+  `fubiniStudyForm_def`; the case `f = LinearMap.id` gives the area of
+  $\mathbb CP^1$ itself. There is no line when $n=0$. The page's
   sentence that every line has area $\pi$ is this theorem. No `rfl`
   identifies `Fin (2 * finrank ℂ (Fin 1 → ℂ))` with `Fin 2`, hence the
   reindexing.
@@ -288,15 +290,6 @@ own milestone line.
   Ceti file whose `isLagrangianMap_comp_submersion_iff` it complements.
 
 ## Files and declarations
-
-### `Analysis/Matrix/LDL.lean`
-
-In namespace `Matrix`: `exists_isUpperTriangular_conjTranspose_mul_mul_self_eq_one`,
-a rectangular matrix `F` with injective `mulVec` becomes one with
-orthonormal columns, `F * P`, for an upper triangular `P` with injective
-`mulVec`; from Tau Ceti's
-`Matrix.PosDef.exists_isUpperTriangular_conjTranspose_mul_mul_eq_one`.
-`Normalization.lean` imports it.
 
 ### `Geometry/Manifold/DifferentialForm/Dolbeault/Potential.lean`
 
@@ -534,10 +527,7 @@ Mathlib's `LinearAlgebra/Matrix/ToLin.lean`, where `Matrix.toLin'` lives.
   `ι = OnePoint.sphereCoordsIsometry` as above, with
   `sphereToProjectiveLine_of_ne_southPole`
   ($[1+x_3:x_1+ix_2]$), `sphereToProjectiveLine_of_ne_northPole`
-  ($[x_1-ix_2:1-x_3]$),
-  `isOrientationPreservingAt_sphereToProjectiveLine` (for
-  `o₃.sphereOrientation` and
-  `complexCurveOrientation (Fin 1 → ℂ) (ℙ ℂ (Fin 2 → ℂ))`), and
+  ($[x_1-ix_2:1-x_3]$), and
   `mpullback_sphereToProjectiveLine_fubiniStudyForm` (part 4, stereographic
   sentence), from `mpullback_diffeomorphSphere_sphereVolumeForm` and
   `mpullback_equivProjectivization_fubiniStudyForm`.
