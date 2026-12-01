@@ -323,7 +323,7 @@ theorem isMorseBottFamily_momentPullback (hconn : ∀ k, IsConnected (π ⁻¹' 
     rw [mem_iUnion]
     by_cases hc : x ∈ criticalSet I 𝓘(ℝ, Fin 1 → ℂ) π
     · exact ⟨.inr ⟨x, hc⟩, by rw [range_embedding_inr]; rfl⟩
-    · have hreg' : IsRegularPoint I 𝓘(ℝ, Fin 1 → ℂ) π x := not_not.1 (mt mem_criticalSet_iff.2 hc)
+    · have hreg' : IsRegularPoint I 𝓘(ℝ, Fin 1 → ℂ) π x := notMem_criticalSet_iff.1 hc
       rw [hreg'.mem_criticalPoints_comp_iff ((hπ x).mdifferentiableAt (by simp))
         ((contMDiff_projectiveMomentFunction (r := 1) _ _).mdifferentiableAt one_ne_zero),
         criticalPoints_projectiveMomentFunction_eq_range_coordinatePoint] at hx
