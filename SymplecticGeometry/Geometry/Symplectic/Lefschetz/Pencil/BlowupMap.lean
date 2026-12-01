@@ -179,6 +179,31 @@ theorem pencilMap_of_notMem {x : Blowup c} (hx : x ∉ exceptionalDivisor c)
     pencilMap c π g x = π ⟨blowdown c x, hB⟩ := by
   simp [pencilMap_def, hx, Finset.mem_complOpens.1 hB]
 
+/-- Off the exceptional divisor, the blowdown of a point is in the complement of `B` exactly when
+the point is not in `blowdownPreimage c B`. -/
+theorem blowdown_mem_complOpens_iff {x : Blowup c} (hD : x ∉ exceptionalDivisor c) :
+    blowdown c x ∈ B.complOpens ↔ x ∉ blowdownPreimage c B := by
+  rw [Finset.mem_complOpens, mem_blowdownPreimage, Ne, blowdown_eq_center_iff]
+  tauto
+
+/-- The points off the exceptional divisor whose blowdown is not in `B` form an open set. -/
+theorem isOpen_compl_exceptionalDivisor_inter_preimage :
+    IsOpen ((exceptionalDivisor c)ᶜ ∩ blowdown c ⁻¹' (B.complOpens : Set M)) :=
+  (isClosed_exceptionalDivisor c).isOpen_compl.inter
+    (B.complOpens.isOpen.preimage (blowdown c).continuous)
+
+/-- Near a point off the exceptional divisor whose blowdown is not in `B`, the pencil map of the
+blowup is `π ∘ f`, for every map `f` to `B.complOpens` that agrees with the blowdown near the
+point. -/
+theorem pencilMap_eventuallyEq_comp {x : Blowup c} (hD : x ∉ exceptionalDivisor c)
+    (hB : blowdown c x ∈ B.complOpens) {f : Blowup c → B.complOpens}
+    (hf : Subtype.val ∘ f =ᶠ[𝓝 x] blowdown c) :
+    pencilMap c π g =ᶠ[𝓝 x] π ∘ f := by
+  filter_upwards [isOpen_compl_exceptionalDivisor_inter_preimage.mem_nhds ⟨hD, hB⟩, hf]
+    with y hy hfy
+  rw [pencilMap_of_notMem hy.1 hy.2, comp_apply]
+  exact congrArg π (Subtype.ext hfy.symm)
+
 /-- On the exceptional divisor, the pencil map of the blowup is `g • pr ∘ lift c`. -/
 theorem pencilMap_of_mem_exceptionalDivisor {x : Blowup c} (hx : x ∈ exceptionalDivisor c) :
     pencilMap c π g x = g • (lift c x).pr := by
