@@ -757,14 +757,9 @@ theorem IsNondegenerate.polarComplexStructure_tangentEquiv
     (g : ContMDiffRiemannianMetric I ((⊤ : ℕ∞) : WithTop ℕ∞) EB (TangentSpace I : M → Type _))
     {ω : ContMDiffTwoForm I ⊤ EB (TangentSpace I (M := M))} (hω : ω.IsNondegenerate) :
     letI : RiemannianBundle (fun x : M ↦ TangentSpace I x) := ⟨g.toRiemannianMetric⟩
-    letI : IsContMDiffRiemannianBundle I ((⊤ : ℕ∞) : WithTop ℕ∞) EB
-      (fun x : M ↦ TangentSpace I x) :=
-        _root_.Bundle.instIsContMDiffRiemannianBundle g
     (ContMDiffComplexStructure.tangentEquiv (hω.polarComplexStructure g)).toSmooth =
       (isNondegenerate_tangentEquiv_iff.2 hω).polarComplexStructure := by
   let : RiemannianBundle (fun x : M ↦ TangentSpace I x) := ⟨g.toRiemannianMetric⟩
-  let : IsContMDiffRiemannianBundle I ((⊤ : ℕ∞) : WithTop ℕ∞) EB (fun x : M ↦ TangentSpace I x) :=
-    _root_.Bundle.instIsContMDiffRiemannianBundle g
   set K := (ContMDiffComplexStructure.tangentEquiv (hω.polarComplexStructure g)).toSmooth
   -- Both are orthogonal for `g` and compatible with `ω` on each fibre, which characterizes Tau
   -- Ceti's linear polar complex structure.

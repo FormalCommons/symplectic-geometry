@@ -193,9 +193,6 @@ theorem exists_isWeinsteinHomotopy_function_eq_nhdsSet [T2Space M]
   obtain ⟨g⟩ := nonempty_contMDiffRiemannianMetric (IB := 𝓘(ℝ, E)) (n := (⊤ : ℕ∞))
     (F := E) (E := fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)
   let : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
-  have : IsContMDiffRiemannianBundle 𝓘(ℝ, E) (⊤ : ℕ∞) E
-      (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) :=
-    Bundle.instIsContMDiffRiemannianBundle g
   have := IsContMDiffRiemannianBundle.toIsContinuousRiemannianBundle (IB := 𝓘(ℝ, E))
     (n := (⊤ : ℕ∞)) (F := E) (V := fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)
   -- Near `K`, `X` stays gradient-like for small perturbations of convex combinations of `f`, `f'`.
