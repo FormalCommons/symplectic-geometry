@@ -175,7 +175,7 @@ theorem isLefschetzPencil_pencilMap_add_sum [PreconnectedSpace M]
     obtain ⟨i, hi, rfl⟩ := hzero b (hmemB.1 hb)
     obtain ⟨-, -, hchart⟩ := hbasek S x c t hS hd i hi (hmemB.1 hb)
     obtain ⟨φ, h₀, h₁, h₂, h₃⟩ := hchart J' (hJ'x i hi)
-    exact ⟨φ, h₀, h₁, h₂, fun y hy _ hy0 ↦ h₃ y hy hy0⟩
+    exact ⟨φ, .of_notMem h₀ h₁ h₂ fun y hy _ hy0 ↦ h₃ y hy hy0⟩
   · -- The linear models at the base points.
     obtain ⟨i, hi, rfl⟩ := hzero b (hmemB.1 hb)
     obtain ⟨g, hg, -⟩ := hbasek S x c t hS hd i hi (hmemB.1 hb)
