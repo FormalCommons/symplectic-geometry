@@ -506,7 +506,7 @@ theorem RestrictsTo.mextDeriv_apply_eq_zero [IsManifold IF 2 F] [IsManifold IM 2
     {u : Fin (k + 1) → TangentSpace IM x} (hu : ∀ i, u i ∈ (mfderiv IM IB proj x).ker) :
     TauCeti.mextDeriv τ.val x u = 0 :=
   mextDeriv_apply_eq_zero_of_mem_closedForms hA ((hτ.mpullback_fiberInclusionMap_eq hA _).symm ▸
-    (mem_closedForms _ _).2 ((SmoothForm.isClosed_def _).1 hσ)) hu
+    hσ.mem_closedForms) hu
 
 /-- **The fibre form of a closed form is closed.** If a closed form `τ` restricts to `σ` along a
 smooth atlas over a nonempty base, then `σ` is closed: it is the pull-back of `τ` along a smooth

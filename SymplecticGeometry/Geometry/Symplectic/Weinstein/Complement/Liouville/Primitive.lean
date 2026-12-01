@@ -26,8 +26,9 @@ Let `P → M` be a smooth principal `Circle`-bundle with a connection form `α` 
 `PowerBundle P k`. On the open set `W = Bundle.nonzeroOpens hs` where `s` does not vanish, the
 unit section `u = ‖s‖⁻¹ • s` is smooth, and `D_k u = (i β) • u` for the real one-form
 `β = ⟪i u, D_k u⟫`, where `D_k = powerConnection α k`; this is
-`SymplecticGeometry.connectionCovector α k u`. Its exterior derivative is
-`dβ = k F_α = -2πk σ` (`SymplecticGeometry.mextDeriv_connectionCovector_apply`),
+Tau Ceti's phase form `(powerConnection α k).phaseForm (fun _ ↦ Complex.I • .id ℝ _) u`.
+Its exterior derivative is
+`dβ = k F_α = -2πk σ` (`SymplecticGeometry.mextDeriv_phaseForm_powerConnection_apply`),
 so `λ_s = -(2πk)⁻¹ β` is a primitive of the restriction of `σ` to `W`. This is the one-form of
 Giroux's proof of Lemma 12, the Liouville form whose dual field is a pseudogradient of
 `-log ‖s‖`, and that of Giroux's Section A on the complement of a transverse zero set.
@@ -45,16 +46,16 @@ pull-back of `λ_s` extends across the zeros of `r`: moved into `PowerBundle (g 
 section `ŝ` has its own primitive for the pulled-back connection form `g^* α`, which is smooth
 wherever `ŝ` does not vanish, and it agrees with the pull-back of `λ_s` where `s ∘ g` does not
 vanish. Near such a point `r` has a constant sign, so the pull-back of `u` is `± ‖ŝ‖⁻¹ • ŝ`, and
-the connection covector does not see the sign (`SymplecticGeometry.connectionCovector_neg`); the
-naturality of the connection covector
-(`SymplecticGeometry.connectionCovector_mpullback_pullbackLift`) gives the rest.
+the phase form does not see the sign (`SymplecticGeometry.phaseForm_powerConnection_neg`); the
+naturality of the phase form
+(`SymplecticGeometry.phaseForm_powerConnection_mpullback_pullbackLift`) gives the rest.
 
 On a slice where `g` factors as `f ∘ π` through the projection `π` of the bundle `S` of unitary
 frames of `PowerBundle (f *ᵖ P) k`, along a map `j : S → X`, and where `ŝ ∘ j` is a positive
 multiple of the tautological vector `φ ↦ φ 1`, the unit section of `ŝ` along `j` is that vector,
 carried to `PowerBundle P k`. The covariant derivative along `j` for the connection of `g^* α`,
 read in `PowerBundle P k`, is then the derivative along `f ∘ π` for that of `α`
-(`SymplecticGeometry.connectionCovector_mpullback_pullbackLift_apply_mfderiv`), which is the
+(`SymplecticGeometry.phaseForm_powerConnection_mpullback_pullbackLift_apply_mfderiv`), which is the
 connection form of `S` for `f^* α`
 (`SymplecticGeometry.sphereConnectionForm_mpullback_pullbackLift_apply`).
 So the extended form pulls back along `j` to `-(2πk)⁻¹` times that connection form. For the tube
@@ -110,8 +111,9 @@ variable {α : SmoothForm (IB.prod (𝓡 1)) (ManifoldTotalSpace Circle P) ℝ 1
   {s : Π y, PowerBundle P k y}
 
 /-- At a point where the smooth section `s` does not vanish, the one-form
-`-(2πk)⁻¹ β` on `B`, for the connection covector `β = connectionCovector α k u` of the unit
-section `u = ‖s‖⁻¹ • s`, is smooth. -/
+`-(2πk)⁻¹ β` on `B`, for the phase form
+`β = (powerConnection α k).phaseForm (fun _ ↦ Complex.I • .id ℝ _) u` of the unit section
+`u = ‖s‖⁻¹ • s`, is smooth. -/
 private theorem contMDiffAt_zeroSetPrimitive_aux (hα : IsCircleConnectionForm α)
     (hs : ContMDiff IB (IB.prod 𝓘(ℝ, PowerModel k)) ∞
       (fun y ↦ TotalSpace.mk' (PowerModel k) y (s y))) {x : B} (hx : s x ≠ 0) :
@@ -119,11 +121,13 @@ private theorem contMDiffAt_zeroSetPrimitive_aux (hα : IsCircleConnectionForm �
       (fun y ↦ TotalSpace.mk' (EB [⋀^Fin 1]→L[ℝ] ℝ) y
         ((-(2 * Real.pi * k)⁻¹ • fun y ↦ ContinuousAlternatingMap.ofSubsingleton ℝ
           (TangentSpace IB y) ℝ (0 : Fin 1)
-            (connectionCovector α k (fun z ↦ ‖s z‖⁻¹ • s z) y) : RoughForm IB B ℝ 1) y)) x := by
+            ((powerConnection α k).phaseForm (fun _ ↦ Complex.I • .id ℝ _)
+              (fun z ↦ ‖s z‖⁻¹ • s z) y) :
+              RoughForm IB B ℝ 1) y)) x := by
   have hu : ContMDiffAt IB (IB.prod 𝓘(ℝ, PowerModel k)) (∞ + 1)
       (fun y ↦ TotalSpace.mk' (PowerModel k) y (‖s y‖⁻¹ • s y)) x :=
     (hs x).inv_norm_smul_bundle hx
-  exact (contMDiffAt_connectionCovector α k hα le_rfl hu
+  exact (contMDiffAt_phaseForm_powerConnection α k hα le_rfl hu
     (eventually_norm_inv_norm_smul_eq_one (hs x) hx)).const_smul_section
     (a := -(2 * Real.pi * k)⁻¹)
 
@@ -131,15 +135,17 @@ variable (α k) in
 /-- **The primitive away from the zeros of a section.** For a connection form `α` and a smooth
 section `s` of `PowerBundle P k`, the smooth one-form `λ_s = -(2πk)⁻¹ ⟪i u, D_k u⟫` on the open set
 `Bundle.nonzeroOpens hs` where `s` does not vanish, for the unit section `u = ‖s‖⁻¹ • s` and the
-real inner product of the fibres; that is, `λ_s = -(2πk)⁻¹ β` for the connection covector
-`β = connectionCovector α k u`. -/
+real inner product of the fibres; that is, `λ_s = -(2πk)⁻¹ β` for the phase form
+`β = (powerConnection α k).phaseForm (fun _ ↦ Complex.I • .id ℝ _) u`. -/
 def zeroSetPrimitive (hα : IsCircleConnectionForm α)
     (hs : ContMDiff IB (IB.prod 𝓘(ℝ, PowerModel k)) ∞
       (fun y ↦ TotalSpace.mk' (PowerModel k) y (s y))) :
     SmoothForm IB (nonzeroOpens hs) ℝ 1 :=
   ⟨TauCeti.mpullback IB IB Subtype.val
     (-(2 * Real.pi * k)⁻¹ • fun y ↦ ContinuousAlternatingMap.ofSubsingleton ℝ
-        (TangentSpace IB y) ℝ (0 : Fin 1) (connectionCovector α k (fun z ↦ ‖s z‖⁻¹ • s z) y) :
+        (TangentSpace IB y) ℝ (0 : Fin 1)
+          ((powerConnection α k).phaseForm (fun _ ↦ Complex.I • .id ℝ _)
+            (fun z ↦ ‖s z‖⁻¹ • s z) y) :
           RoughForm IB B ℝ 1),
     ((isSmoothForm_def _ _).2 fun x ↦
       (contMDiffAt_zeroSetPrimitive_aux hα hs (mem_nonzeroOpens.1 x.property)).mpullback_form
@@ -147,27 +153,33 @@ def zeroSetPrimitive (hα : IsCircleConnectionForm α)
 
 variable (α k) in
 /-- `zeroSetPrimitive` is the restriction to the open set where `s` does not vanish of the rough
-form `-(2πk)⁻¹ β` on `B`, for the connection covector `β = connectionCovector α k u` of the unit
-section `u = ‖s‖⁻¹ • s`. -/
+form `-(2πk)⁻¹ β` on `B`, for the phase form
+`β = (powerConnection α k).phaseForm (fun _ ↦ Complex.I • .id ℝ _) u` of the unit section
+`u = ‖s‖⁻¹ • s`. -/
 theorem coe_zeroSetPrimitive (hα : IsCircleConnectionForm α)
     (hs : ContMDiff IB (IB.prod 𝓘(ℝ, PowerModel k)) ∞
       (fun y ↦ TotalSpace.mk' (PowerModel k) y (s y))) :
     (zeroSetPrimitive α k hα hs).val = TauCeti.mpullback IB IB Subtype.val
       (-(2 * Real.pi * k)⁻¹ • fun y ↦ ContinuousAlternatingMap.ofSubsingleton ℝ
-        (TangentSpace IB y) ℝ (0 : Fin 1) (connectionCovector α k (fun z ↦ ‖s z‖⁻¹ • s z) y) :
+        (TangentSpace IB y) ℝ (0 : Fin 1)
+          ((powerConnection α k).phaseForm (fun _ ↦ Complex.I • .id ℝ _)
+            (fun z ↦ ‖s z‖⁻¹ • s z) y) :
           RoughForm IB B ℝ 1) :=
   (rfl)
 
 variable (α k) in
 /-- The value of `zeroSetPrimitive` on a tangent vector `v` at `x`:
-`λ_s(v) = -(2πk)⁻¹ β_x v` for the connection covector `β_x = connectionCovector α k u x`, so
-`β_x v = ⟪i u x, D_k u x v⟫` for `u = ‖s‖⁻¹ • s` (`connectionCovector_apply`). -/
+`λ_s(v) = -(2πk)⁻¹ β_x v` for the phase form
+`β_x = (powerConnection α k).phaseForm (fun _ ↦ Complex.I • .id ℝ _) u x`, so
+`β_x v = ⟪i u x, D_k u x v⟫` for `u = ‖s‖⁻¹ • s` (`CovariantDerivative.phaseForm_apply`). -/
 theorem zeroSetPrimitive_apply (hα : IsCircleConnectionForm α)
     (hs : ContMDiff IB (IB.prod 𝓘(ℝ, PowerModel k)) ∞
       (fun y ↦ TotalSpace.mk' (PowerModel k) y (s y)))
     (x : nonzeroOpens hs) (v : TangentSpace IB x) :
     (zeroSetPrimitive α k hα hs).val x ![v] =
-      -(2 * Real.pi * k)⁻¹ * connectionCovector α k (fun z ↦ ‖s z‖⁻¹ • s z) x v := by
+      -(2 * Real.pi * k)⁻¹ *
+        (powerConnection α k).phaseForm (fun _ ↦ Complex.I • .id ℝ _) (fun z ↦ ‖s z‖⁻¹ • s z)
+          x v := by
   rw [coe_zeroSetPrimitive, mpullback_subtype_val_apply]
   -- The values of the form lie in `Trivial B ℝ x`, whose scalar action is that of `ℝ`.
   exact ContinuousAlternatingMap.smul_apply _ _ _
@@ -248,7 +260,7 @@ theorem zeroSetPrimitive_apply_mfderiv (hα : IsCircleConnectionForm α)
   refine (zeroSetPrimitive_apply α k hα hs ⟨g p, hx⟩ (mfderiv IX IB g p v)).trans
     (Eq.trans ?_ (zeroSetPrimitive_apply _ k (hα.mpullback_pullbackLift g) _ ⟨p, hp⟩ v).symm)
   refine congrArg (fun t ↦ -(2 * Real.pi * k)⁻¹ * t)
-    ((connectionCovector_mpullback_pullbackLift k g hu v).symm.trans ?_)
+    ((phaseForm_powerConnection_mpullback_pullbackLift k g hu v).symm.trans ?_)
   -- The pulled-back unit section of `s` is `|r|⁻¹ r` times the unit section of `ŝ'`.
   have hw : (fun q ↦ (e q).symm (‖s (g q)‖⁻¹ • s (g q))) =
       fun q ↦ (|r q|⁻¹ * r q) • (‖ŝ' q‖⁻¹ • ŝ' q) := by
@@ -273,7 +285,7 @@ theorem zeroSetPrimitive_apply_mfderiv (hα : IsCircleConnectionForm α)
     · refine Or.inl ((hr.eventually (lt_mem_nhds h)).mono fun q hq ↦ ?_)
       rw [abs_of_pos hq]
       field_simp [hq.ne']
-  rw [hw, connectionCovector_smul_of_eventuallyEq_one_or_neg_one _ k hû hc]
+  rw [hw, phaseForm_powerConnection_smul_of_eventuallyEq_one_or_neg_one _ k hû hc]
 
 
 variable {EB' HB' B' : Type*} [NormedAddCommGroup EB'] [NormedSpace ℝ EB'] [TopologicalSpace HB']
@@ -401,7 +413,7 @@ theorem zeroSetPrimitive_apply_mfderiv_eq_sphereConnectionForm (hα : IsCircleCo
   refine (zeroSetPrimitive_apply _ k (hα.mpullback_pullbackLift g) _ ⟨j φ, hp⟩ _).trans ?_
   rw [sphereConnectionForm_mpullback_pullbackLift_apply k f hα]
   refine congrArg (fun t ↦ -(2 * Real.pi * k)⁻¹ * t) ?_
-  rw [connectionCovector_mpullback_pullbackLift_apply_mfderiv k g hjφ hû]
+  rw [phaseForm_powerConnection_mpullback_pullbackLift_apply_mfderiv k g hjφ hû]
   have hU := totalSpaceMk_inv_norm_smul_eq_frame g f hc hj
   exact TotalSpace.congr_fiber₂ (E := PowerBundle P k) (fun _ v x ↦ ⟪Complex.I • v, x⟫_ℝ) (hU φ)
     (CovariantDerivative.totalSpaceMk_alongMap_congr (powerConnection α k) hU φ w)
@@ -426,7 +438,7 @@ theorem mextDeriv_zeroSetPrimitive (hα : IsCircleConnectionForm α) {σ : Smoot
     ← mpullback_mextDeriv_at contMDiff_subtypeVal.contMDiffAt
       ((contMDiffAt_zeroSetPrimitive_aux hα hs hx).of_le (by simp)),
     mpullback_subtype_val_apply, mextDeriv_smul, Pi.smul_apply]
-  rw [mextDeriv_connectionCovector_apply α k hα
+  rw [mextDeriv_phaseForm_powerConnection_apply α k hα
       (((hs x).inv_norm_smul_bundle hx).of_le (by simp))
       (eventually_norm_inv_norm_smul_eq_one (hs x) hx), hασ]
   have hk' : (k : ℝ) ≠ 0 := Int.cast_ne_zero.2 hk

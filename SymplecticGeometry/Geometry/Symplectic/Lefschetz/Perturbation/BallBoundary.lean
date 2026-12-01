@@ -194,12 +194,9 @@ theorem contDiffAt_reading_criticalPointCorrection_of_mem_ball [DecidableEq ι] 
     (h₁ : ∀ w ∈ closedBall (0 : StdSpace ι) r,
       ContDiffAt ℝ m (D.reading k x fun y ↦ (s y).2) w)
     (hne : ∀ w ∈ closedBall (0 : StdSpace ι) r, D.reading k x (fun y ↦ (s y).1) w ≠ 0) :
-    ContDiffAt ℝ m (D.reading k x (D.criticalPointCorrection k x r c s)) z := by
-  refine D.contDiffAt_reading_of_chart_change hk x (mem_ball_zero_iff.2 hz) ?_
-  rw [criticalPointCorrection_def]
-  refine D.contDiffAt_reading_sectionOfReading_chartCutoff_mul hk x hr hrk (fun w hw ↦ ?_) _
-  exact (((D.contDiffAt_quotientReading (h₀ w hw) (h₁ w hw) (hne w hw)).sub
-    (D.contDiff_quotientModel k x s 0).contDiffAt).sub contDiffAt_const).mul (h₀ w hw)
+    ContDiffAt ℝ m (D.reading k x (D.criticalPointCorrection k x r c s)) z :=
+  D.contDiffAt_reading_of_chart_change hk x (mem_ball_zero_iff.2 hz)
+    (D.contDiffAt_reading_criticalPointCorrection hk x hr hrk c h₀ h₁ hne _)
 
 end Corrections
 
