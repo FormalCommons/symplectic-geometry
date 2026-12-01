@@ -8,11 +8,13 @@ module
 public import TauCeti.Geometry.Symplectic.Hamiltonian.MomentMap.ComplexProjectiveSpace
 public import SymplecticGeometry.Geometry.Manifold.Projectivization.Hopf
 public import SymplecticGeometry.Geometry.Lie.Subgroup.Unitary.Action
-public import SymplecticGeometry.Geometry.Manifold.Instances.ComplexProjectiveSpace.Projectivization
+public import SymplecticGeometry.Geometry.Manifold.Diffeomorph.RestrictScalars
 public import SymplecticGeometry.Geometry.Manifold.Projectivization.Action
 public import SymplecticGeometry.Geometry.Manifold.Projectivization.FubiniStudy.Basic
 public import TauCeti.Geometry.Symplectic.Hamiltonian.EquivariantMomentMap.Basic
+public import TauCeti.Geometry.Manifold.Instances.ComplexProjectiveSpace.Projectivization
 import SymplecticGeometry.Geometry.Symplectic.Hamiltonian.MomentMap.Basic
+import SymplecticGeometry.Topology.ComplexProjectiveSpace.Homeomorph
 import TauCeti.Geometry.Manifold.Diffeomorph.Basic
 import TauCeti.Geometry.Manifold.Instances.ComplexProjectiveSpace.Hopf
 import TauCeti.Geometry.Manifold.Instances.Sphere.SkewHermitian
@@ -27,8 +29,9 @@ fields of the components of its moment map, and Tau Ceti computes it through the
 `mk n` of the unit sphere: `X` generates at `[u]` the image of the tangent vector `X u` under the
 differential of `mk n` (`TauCeti.ComplexProjectiveSpace.unitaryAction_apply_mk`).
 
-This file reads those generators on the projectivization `ℙ ℂ (Fin (n + 1) → ℂ)` through the
-library's diffeomorphism `TauCeti.ComplexProjectiveSpace.realDiffeomorphProjectivization n`: there
+This file reads those generators on the projectivization `ℙ ℂ (Fin (n + 1) → ℂ)` through
+Tau Ceti's biholomorphism `TauCeti.ComplexProjectiveSpace.diffeomorphProjectivization n ω`, as a
+diffeomorphism of the underlying real manifolds (`Diffeomorph.restrictScalars' ℝ`): there
 `X` generates at the line `[y]` through a nonzero vector `y` the image of `X y` under the
 differential of the projection `Projectivization.mkNonzero ℂ n` at `y`. Informally this is the
 derivative at `t = 0` of `t ↦ [exp(t X) y]`, the generator of the linear action of the unitary
@@ -37,9 +40,10 @@ group; the statement itself uses no group action.
 The second half of the file uses this to transport Tau Ceti's moment map to a group-level moment
 map of the matrix unitary Lie group `unitarySubgroup (GL (Fin (n + 1)) ℂ)`
 (`TauCeti.Lie.matrixUnitaryLieGroup`), acting linearly on `ℙ ℂ (Fin (n + 1) → ℂ)`, for the
-library's `SymplecticGeometry.fubiniStudyForm n`. Write `D = realDiffeomorphProjectivization n`, `τ`
-for Tau Ceti's Fubini–Study form and `L = TauCeti.Lie.matrixUnitaryLieAlgebraEquiv` for the
-identification of the Lie algebra of the group with `𝔲(n + 1)`. The fundamental vector field of
+library's `SymplecticGeometry.fubiniStudyForm n`. Write
+`D = (diffeomorphProjectivization n ω).restrictScalars' ℝ`, `τ` for Tau Ceti's Fubini–Study form and
+`L = TauCeti.Lie.matrixUnitaryLieAlgebraEquiv` for the identification of the Lie algebra of the
+group with `𝔲(n + 1)`. The fundamental vector field of
 `ξ` at `[y]` is the image of `L ξ *ᵥ y` under the differential of `mkNonzero ℂ n`, so `D⁻¹` carries
 it to `unitaryAction n (L ξ)`. Tau Ceti's `unitaryMomentMap n` is a moment map for `-(2π) τ`
 (`TauCeti.ComplexProjectiveSpace.isMomentMap_unitaryMomentMap`), and
@@ -52,13 +56,13 @@ equivariance of `D⁻¹`, and the compatibility of `L` with the coadjoint action
 
 ## Main results
 
-* `TauCeti.ComplexProjectiveSpace.mfderiv_realDiffeomorphProjectivization_unitaryAction`: the
-  differential of `realDiffeomorphProjectivization n` sends the generator of `X` at the preimage of
-  `[y]` to the image of `X y` under the differential of `mkNonzero ℂ n` at `y`.
+* `TauCeti.ComplexProjectiveSpace.mfderiv_diffeomorphProjectivization_unitaryAction`: the
+  differential of `(diffeomorphProjectivization n ω).restrictScalars' ℝ` sends the generator of `X`
+  at the preimage of `[y]` to the image of `X y` under the differential of `mkNonzero ℂ n` at `y`.
 * `Projectivization.fundamentalVectorField_mk_unitarySubgroup`: the generator of `ξ` at `[y]` for
   the linear action of `unitarySubgroup (GL (Fin (n + 1)) ℂ)` is the image of `L ξ *ᵥ y` under
   the differential of `mkNonzero ℂ n` at `y`.
-* `ComplexProjectiveSpace.mfderiv_realDiffeomorphProjectivization_symm_fundamentalVectorField`:
+* `ComplexProjectiveSpace.mfderiv_diffeomorphProjectivization_symm_fundamentalVectorField`:
   the differential of `D⁻¹` sends that generator to `unitaryAction n (L ξ)`.
 * `SymplecticGeometry.unitaryProjectivizationMoment n`: the map `x ↦ ½ (unitaryMomentMap n (D⁻¹ x)
   ∘ L)`, and `SymplecticGeometry.unitaryProjectivizationMoment_smul`, its coadjoint equivariance.
@@ -82,7 +86,7 @@ general `y` is a nonzero multiple of a unit vector, along which
 public section
 
 open Metric Matrix Projectivization TauCeti
-open scoped Manifold LinearAlgebra.Projectivization
+open scoped ContDiff Manifold LinearAlgebra.Projectivization
 
 namespace TauCeti.ComplexProjectiveSpace
 
@@ -96,25 +100,30 @@ private def sphereToPunctured (u : sphere (0 : EuclideanSpace ℂ (Fin (n + 1)))
 
 /-- The case of a unit vector: the generator of `X` at `mk n u` is sent to the image of `X u`
 under the derivative of the projection `w ↦ [w]` at `u`. -/
-private theorem mfderiv_realDiffeomorphProjectivization_unitaryAction_mk
+private theorem mfderiv_diffeomorphProjectivization_unitaryAction_mk
     (X : unitaryLieAlgebra (Fin (n + 1))) (u : sphere (0 : EuclideanSpace ℂ (Fin (n + 1))) 1) :
-    mfderiv 𝓘(ℝ, Fin n → ℂ) 𝓘(ℝ, Fin n → ℂ) (realDiffeomorphProjectivization n) (mk n u)
+    mfderiv 𝓘(ℝ, Fin n → ℂ) 𝓘(ℝ, Fin n → ℂ) ((diffeomorphProjectivization n ω).restrictScalars' ℝ)
+        (mk n u)
         (unitaryAction n X (mk n u)) =
       mfderivMk (WithLp.ofLp (u : EuclideanSpace ℂ (Fin (n + 1))))
         ((X : Matrix (Fin (n + 1)) (Fin (n + 1)) ℂ) *ᵥ
           WithLp.ofLp (u : EuclideanSpace ℂ (Fin (n + 1)))) := by
   obtain ⟨v, hv⟩ := exists_mvfderiv_coe_sphere_eq_toEuclideanCLM_of_conjTranspose_eq_neg
     (n := 2 * n + 1) (conjTranspose_coe_unitaryLieAlgebra X) u
-  have hcomp : realDiffeomorphProjectivization n ∘ mk n = mkNonzero ℂ n ∘ sphereToPunctured :=
-    funext fun u ↦
-      (realDiffeomorphProjectivization_mk n u).trans (mkNonzero_apply (sphereToPunctured u)).symm
+  have hcomp : (diffeomorphProjectivization n ω).restrictScalars' ℝ ∘ mk n =
+      mkNonzero ℂ n ∘ sphereToPunctured :=
+    funext fun u ↦ by
+      rw [Function.comp_apply, Diffeomorph.coe_restrictScalars', coe_diffeomorphProjectivization,
+        homeomorphProjectivization_mk, Function.comp_apply]
+      exact (mkNonzero_apply (sphereToPunctured u)).symm
   have hι : MDifferentiableAt (𝓡 (2 * n + 1)) 𝓘(ℝ, Fin (n + 1) → ℂ) sphereToPunctured u := by
     refine ((TauCeti.ContMDiff.subtypeVal_comp_iff _ _).1 ?_ u).mdifferentiableAt
       (n := 1) one_ne_zero
     exact ((PiLp.continuousLinearEquiv 2 ℝ fun _ : Fin (n + 1) ↦ ℂ) :
       EuclideanSpace ℂ (Fin (n + 1)) →L[ℝ] Fin (n + 1) → ℂ).contMDiff.comp contMDiff_coe_sphere
   rw [unitaryAction_apply_mk X u hv]
-  refine (mfderiv_comp_apply u ((realDiffeomorphProjectivization n).mdifferentiable (by simp) _)
+  refine (mfderiv_comp_apply u
+    (((diffeomorphProjectivization n ω).restrictScalars' ℝ).mdifferentiable (by simp) _)
     ((contMDiff_mk 1 u).mdifferentiableAt one_ne_zero) v).symm.trans ?_
   rw [hcomp]
   refine (mfderiv_comp_apply u
@@ -130,14 +139,14 @@ private theorem mfderiv_realDiffeomorphProjectivization_unitaryAction_mk
 
 /-- **The generators of the unitary action, read on `ℙ ℂ (Fin (n + 1) → ℂ)`.** For
 `X ∈ 𝔲(n + 1)` and a nonzero vector `y` of `ℂⁿ⁺¹`, the differential of the diffeomorphism
-`realDiffeomorphProjectivization n : CPⁿ ≃ ℙ ℂ (Fin (n + 1) → ℂ)` sends the value of the vector
-field `unitaryAction n X` at the point corresponding to the line `[y]` to the image of `X y` under
-the differential of the projection `mkNonzero ℂ n` at `y`. -/
-theorem mfderiv_realDiffeomorphProjectivization_unitaryAction (X : unitaryLieAlgebra (Fin (n + 1)))
+`(diffeomorphProjectivization n ω).restrictScalars' ℝ : CPⁿ ≃ ℙ ℂ (Fin (n + 1) → ℂ)` sends the
+value of the vector field `unitaryAction n X` at the point corresponding to the line `[y]` to the
+image of `X y` under the differential of the projection `mkNonzero ℂ n` at `y`. -/
+theorem mfderiv_diffeomorphProjectivization_unitaryAction (X : unitaryLieAlgebra (Fin (n + 1)))
     (y : puncturedSpace (Fin (n + 1) → ℂ)) :
-    mfderiv 𝓘(ℝ, Fin n → ℂ) 𝓘(ℝ, Fin n → ℂ) (realDiffeomorphProjectivization n)
-        ((realDiffeomorphProjectivization n).symm (mkNonzero ℂ n y))
-        (unitaryAction n X ((realDiffeomorphProjectivization n).symm (mkNonzero ℂ n y))) =
+    mfderiv 𝓘(ℝ, Fin n → ℂ) 𝓘(ℝ, Fin n → ℂ) ((diffeomorphProjectivization n ω).restrictScalars' ℝ)
+        ((diffeomorphProjectivization n ω).symm (mkNonzero ℂ n y))
+        (unitaryAction n X ((diffeomorphProjectivization n ω).symm (mkNonzero ℂ n y))) =
       mfderiv 𝓘(ℝ, Fin (n + 1) → ℂ) 𝓘(ℝ, Fin n → ℂ) (mkNonzero ℂ n) y
         ((X : Matrix (Fin (n + 1)) (Fin (n + 1)) ℂ) *ᵥ (y : Fin (n + 1) → ℂ)) := by
   have hy : (y : Fin (n + 1) → ℂ) ≠ 0 := mem_puncturedSpace.1 y.property
@@ -152,10 +161,10 @@ theorem mfderiv_realDiffeomorphProjectivization_unitaryAction (X : unitaryLieAlg
   have hu : WithLp.ofLp (u : EuclideanSpace ℂ (Fin (n + 1))) =
       (r⁻¹ : ℂ) • (y : Fin (n + 1) → ℂ) := by
     simp [u]
-  have hp : (realDiffeomorphProjectivization n).symm (mkNonzero ℂ n y) = mk n u := by
-    rw [coe_realDiffeomorphProjectivization_symm, mkNonzero_apply,
+  have hp : (diffeomorphProjectivization n ω).symm (mkNonzero ℂ n y) = mk n u := by
+    rw [coe_diffeomorphProjectivization_symm, mkNonzero_apply,
       homeomorphProjectivization_symm_mk_eq_mk_inv_norm_smul]
-  rw [hp, mfderiv_realDiffeomorphProjectivization_unitaryAction_mk, mfderiv_mkNonzero_apply, hu,
+  rw [hp, mfderiv_diffeomorphProjectivization_unitaryAction_mk, mfderiv_mkNonzero_apply, hu,
     mulVec_smul, mfderivMk_smul_smul hy (inv_ne_zero hc)]
 
 end TauCeti.ComplexProjectiveSpace
@@ -163,7 +172,7 @@ end TauCeti.ComplexProjectiveSpace
 /-! ### The group-level moment map of the unitary group -/
 
 open TauCeti.Lie
-open scoped ContDiff Matrix.Norms.Operator TauCeti.Lie.MatrixUnitary InnerProductSpace
+open scoped Matrix.Norms.Operator TauCeti.Lie.MatrixUnitary InnerProductSpace
 
 /-- The Lie algebra of the matrix unitary Lie group `unitarySubgroup (GL (Fin (n + 1)) ℂ)`. -/
 local notation "𝔤[" n "]" =>
@@ -201,27 +210,30 @@ namespace TauCeti.ComplexProjectiveSpace
 variable {n : ℕ}
 
 /-- **The unitary generators on `CPⁿ` and on `ℙ ℂ (Fin (n + 1) → ℂ)` correspond.** The inverse
-of `realDiffeomorphProjectivization n` sends the fundamental vector field of `ξ` for the linear
-action on `ℙ ℂ (Fin (n + 1) → ℂ)` to Tau Ceti's generator `unitaryAction n` of the
-skew-Hermitian matrix `matrixUnitaryLieAlgebraEquiv ξ`. -/
-theorem mfderiv_realDiffeomorphProjectivization_symm_fundamentalVectorField (ξ : 𝔤[n])
+of `(diffeomorphProjectivization n ω).restrictScalars' ℝ` sends the fundamental vector field of
+`ξ` for the linear action on `ℙ ℂ (Fin (n + 1) → ℂ)` to Tau Ceti's generator `unitaryAction n` of
+the skew-Hermitian matrix `matrixUnitaryLieAlgebraEquiv ξ`. -/
+theorem mfderiv_diffeomorphProjectivization_symm_fundamentalVectorField (ξ : 𝔤[n])
     (x : ℙ ℂ (Fin (n + 1) → ℂ)) :
-    mfderiv 𝓘(ℝ, Fin n → ℂ) 𝓘(ℝ, Fin n → ℂ) (realDiffeomorphProjectivization n).symm x
+    mfderiv 𝓘(ℝ, Fin n → ℂ) 𝓘(ℝ, Fin n → ℂ)
+        ((diffeomorphProjectivization n ω).symm.restrictScalars' ℝ) x
         (fundamentalVectorField 𝓘(ℝ, Fin n → ℂ) ξ x) =
       unitaryAction n (matrixUnitaryLieAlgebraEquiv ξ)
-        ((realDiffeomorphProjectivization n).symm x) := by
+        ((diffeomorphProjectivization n ω).symm x) := by
   induction x using Projectivization.ind with
   | h y hy =>
     set y' : puncturedSpace (Fin (n + 1) → ℂ) := ⟨y, mem_puncturedSpace.2 hy⟩
     have hx : Projectivization.mk ℂ y hy = mkNonzero ℂ n y' := (mkNonzero_apply y').symm
     rw [fundamentalVectorField_mk_unitarySubgroup,
-      ← mfderiv_realDiffeomorphProjectivization_unitaryAction,
+      ← mfderiv_diffeomorphProjectivization_unitaryAction,
       hx]
-    -- The differential of `D⁻¹` undoes that of `D = realDiffeomorphProjectivization n`.
-    set p := (realDiffeomorphProjectivization n).symm (mkNonzero ℂ n y')
-    have hD := (realDiffeomorphProjectivization n).mfderiv_symm_apply_mfderiv_apply (by simp) p
+    -- The differential of `D⁻¹` undoes that of `D`.
+    set p := (diffeomorphProjectivization n ω).symm (mkNonzero ℂ n y')
+    set D := (diffeomorphProjectivization n ω).restrictScalars' ℝ
+    have hD := D.mfderiv_symm_apply_mfderiv_apply (by simp) p
       (unitaryAction n (matrixUnitaryLieAlgebraEquiv ξ) p)
-    rwa [(realDiffeomorphProjectivization n).apply_symm_apply] at hD
+    have hp : D p = mkNonzero ℂ n y' := by simp [D, p]
+    rwa [hp, Diffeomorph.restrictScalars'_symm] at hD
 
 end TauCeti.ComplexProjectiveSpace
 
@@ -237,14 +249,14 @@ group-level moment map for `fubiniStudyForm n`
 noncomputable def unitaryProjectivizationMoment (x : ℙ ℂ (Fin (n + 1) → ℂ)) :
     Module.Dual ℝ 𝔤[n] :=
   (2⁻¹ : ℝ) • (ComplexProjectiveSpace.unitaryMomentMap n
-    ((ComplexProjectiveSpace.realDiffeomorphProjectivization n).symm x)).comp
+    ((ComplexProjectiveSpace.diffeomorphProjectivization n ω).symm x)).comp
       ((matrixUnitaryLieAlgebraEquiv : 𝔤[n] ≃ₗ⁅ℝ⁆ unitaryLieAlgebra (Fin (n + 1))).toLinearEquiv :
         𝔤[n] →ₗ[ℝ] unitaryLieAlgebra (Fin (n + 1)))
 
 theorem unitaryProjectivizationMoment_def (x : ℙ ℂ (Fin (n + 1) → ℂ)) :
     unitaryProjectivizationMoment n x =
       (2⁻¹ : ℝ) • (ComplexProjectiveSpace.unitaryMomentMap n
-        ((ComplexProjectiveSpace.realDiffeomorphProjectivization n).symm x)).comp
+        ((ComplexProjectiveSpace.diffeomorphProjectivization n ω).symm x)).comp
           ((matrixUnitaryLieAlgebraEquiv :
               𝔤[n] ≃ₗ⁅ℝ⁆ unitaryLieAlgebra (Fin (n + 1))).toLinearEquiv :
             𝔤[n] →ₗ[ℝ] unitaryLieAlgebra (Fin (n + 1))) :=
@@ -264,7 +276,7 @@ theorem unitaryProjectivizationMoment_mk_apply (ξ : 𝔤[n]) {v : Fin (n + 1) �
   have hv' : ‖WithLp.toLp 2 v‖ ≠ 0 := norm_ne_zero_iff.2 ((WithLp.toLp_eq_zero 2).not.2 hv)
   -- Scale `v` to the unit vector `v / ‖v‖` and apply Tau Ceti's formula there.
   rw [unitaryProjectivizationMoment_def, LinearMap.smul_apply, LinearMap.comp_apply,
-    ComplexProjectiveSpace.coe_realDiffeomorphProjectivization_symm,
+    ComplexProjectiveSpace.coe_diffeomorphProjectivization_symm,
     ComplexProjectiveSpace.homeomorphProjectivization_symm_mk_eq_mk_inv_norm_smul,
     ComplexProjectiveSpace.unitaryMomentMap_mk_apply]
   simp only [LinearEquiv.coe_coe, LieEquiv.coe_toLinearEquiv, map_smul, toEuclideanCLM_toLp,
@@ -282,7 +294,8 @@ theorem unitaryProjectivizationMoment_smul (g : unitarySubgroup (GL (Fin (n + 1)
         (unitaryProjectivizationMoment n x) := by
   rw [unitaryProjectivizationMoment_def, unitaryProjectivizationMoment_def,
     Projectivization.unitarySubgroup_smul_eq,
-    ComplexProjectiveSpace.realDiffeomorphProjectivization_symm_smul,
+    ComplexProjectiveSpace.coe_diffeomorphProjectivization_symm,
+    ComplexProjectiveSpace.homeomorphProjectivization_symm_smul,
     ComplexProjectiveSpace.unitaryMomentMap_smul, map_smul,
     coadjointRepresentation_comp_matrixUnitaryLieAlgebraEquiv]
 
@@ -300,11 +313,12 @@ theorem isEquivariantMomentMap_neg_unitaryProjectivizationMoment :
       (matrixUnitaryLieAlgebraEquiv :
         𝔤[n] ≃ₗ⁅ℝ⁆ unitaryLieAlgebra (Fin (n + 1))).toLieHom).mpullback
       (a' := InfinitesimalAction.fundamental 𝓘(ℝ, 𝔨[Fin (n + 1)]) _ 𝓘(ℝ, Fin n → ℂ) _)
-      ((ComplexProjectiveSpace.realDiffeomorphProjectivization n).symm.contMDiff.of_le le_top)
+      (((ComplexProjectiveSpace.diffeomorphProjectivization n ω).symm.restrictScalars'
+        ℝ).contMDiff.of_le le_top)
       fun ξ x ↦ by
         rw [InfinitesimalAction.fundamental_apply, InfinitesimalAction.comp_apply,
-        ComplexProjectiveSpace.mfderiv_realDiffeomorphProjectivization_symm_fundamentalVectorField,
-          LieEquiv.coe_toLieHom]).const_smul (-2⁻¹)
+        ComplexProjectiveSpace.mfderiv_diffeomorphProjectivization_symm_fundamentalVectorField,
+          LieEquiv.coe_toLieHom, Diffeomorph.coe_restrictScalars']).const_smul (-2⁻¹)
     rw [SmoothForm.mpullback_smul, smul_smul,
       show (-2⁻¹ : ℝ) * -(2 * Real.pi) = Real.pi by ring, ← fubiniStudyForm_def] at h
     convert h using 2 with x
