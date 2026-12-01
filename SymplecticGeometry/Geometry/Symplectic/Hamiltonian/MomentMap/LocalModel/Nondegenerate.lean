@@ -33,9 +33,6 @@ section `{[g, 0] | g ∈ G}`.
   and `ω` restricts to a symplectic form on it
   (`TauCeti.SmoothForm.IsClosed.isSymplectic_mpullback_subtypeVal`).
 
-The last step follows the proof of Tau Ceti's
-`TauCeti.CotangentBundle.exists_opens_isNondegenerate_mpullback_coisotropicModelForm`.
-
 ## Main results
 
 * `LocalModelData.nondegenerate_bilinFormAt_balancedProductInducedForm_mk_zero`:
