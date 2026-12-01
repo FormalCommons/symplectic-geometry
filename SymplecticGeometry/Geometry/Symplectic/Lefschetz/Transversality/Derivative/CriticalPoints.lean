@@ -64,13 +64,13 @@ every point where `∂̄` dominates: the counterparts for the pencil quotient of
 * `SymplecticGeometry.powerConnection_smul_fst_sub_smul_snd_eq`: at a zero `y` of a member
   `u = b • s⁰ - a • s¹` of the pencil with `(s y).1 ≠ 0`, the Leibniz rule and `b = a * f y`
   give `D_k u = -a • (df_y ⊗ s⁰(y))` for the pencil quotient `f`.
-  `SymplecticGeometry.norm_zeroOnePart_powerConnection_smul_sub_smul_lt` deduces, for
-  `![a, b] ≠ 0` (so that `a ≠ 0`), that `‖∂̄f y‖ < ‖∂f y‖` makes the `(0,1)`-part of `D_k u` at
-  `y` smaller in norm than its `(1,0)`-part: the hypothesis of the zero-set criterion
+  `SymplecticGeometry.norm_zeroOnePart_powerConnection_smul_sub_smul_lt_norm_oneZeroPart`
+  deduces, for `![a, b] ≠ 0` (so that `a ≠ 0`), that `‖∂̄f y‖ < ‖∂f y‖` makes the `(0,1)`-part
+  of `D_k u` at `y` smaller in norm than its `(1,0)`-part: the hypothesis of the zero-set criterion
   `dualClass_zeroSet_eq_complexEulerClass_of_norm_dbar_lt` at `y`, once the parts are written as
   the complex-antilinear and complex-linear parts. Its form
-  `norm_zeroOnePart_powerConnection_smul_sub_smul_lt_of_swap` takes `(s y).2 ≠ 0` and the
-  inequality for the pencil quotient of the swapped pair.
+  `norm_zeroOnePart_powerConnection_smul_sub_smul_lt_norm_oneZeroPart_of_swap` takes
+  `(s y).2 ≠ 0` and the inequality for the pencil quotient of the swapped pair.
 * `SymplecticGeometry.IsUniformlyTransversePair.eventually_norm_zeroOnePart_lt_norm_oneZeroPart`:
   if the pair is moreover uniformly transverse with constant `η > 0`, then for every `κ > 0` and
   `k` large, at every point `y` with `‖s k y‖ < η`, `(s k y).1 ≠ 0` and
@@ -581,14 +581,13 @@ theorem powerConnection_smul_fst_sub_smul_snd_eq {k : ℕ}
     powerConnection α k (fun y' ↦ b • (s y').1 - a • (s y').2) y =
       (-a) • (mvfderiv I (pencilQuotient k s) y).smulRight (s y).1 := by
   have hcov := (powerConnection α k).isCovariantDerivativeOnUniv
-  have hℂ := isComplexLinearOperator_powerConnection (P := P) α k
   have hb : b = a * pencilQuotient k s y := by
     rw [← pencilQuotient_smul_fst hne, smul_smul, sub_eq_zero] at hu
     exact smul_left_injective ℂ hne hu
   -- Write `u` as a difference of multiples of the two components, the form `hcov.sub` takes.
   change powerConnection α k (b • (fun y' ↦ (s y').1) - a • fun y' ↦ (s y').2) y = _
   rw [hcov.sub (hd₀.const_smul_section b) (hd₁.const_smul_section a),
-    hcov.complex_smul_const hℂ b hd₀, hcov.complex_smul_const hℂ a hd₁,
+    powerConnection_const_smul α k b hd₀, powerConnection_const_smul α k a hd₁,
     powerConnection_snd_eq hd₀ hd₁ hne, hb]
   module
 
@@ -597,7 +596,7 @@ a pair of sections of `PowerBundle P k`, `y` a point with `(s y).1 ≠ 0` where 
 are differentiable, and `f` the pencil quotient, with `‖∂̄f y‖ < ‖∂f y‖`. If `![a, b] ≠ 0` and
 the section `u = b • s⁰ - a • s¹` vanishes at `y`, then the `(0,1)`-part of `D_k u` at `y` has
 smaller norm than its `(1,0)`-part. -/
-theorem norm_zeroOnePart_powerConnection_smul_sub_smul_lt {k : ℕ}
+theorem norm_zeroOnePart_powerConnection_smul_sub_smul_lt_norm_oneZeroPart {k : ℕ}
     {s : Π y, PowerBundle P k y × PowerBundle P k y} {y : M} {a b : ℂ}
     (hd₀ : MDifferentiableAt I (I.prod 𝓘(ℝ, PowerModel k))
       (fun y' ↦ TotalSpace.mk' (PowerModel k) y' (s y').1) y)
@@ -628,7 +627,7 @@ Let `s` be a pair of sections of `PowerBundle P k`, `y` a point with `(s y).2 �
 components are differentiable, and `f` the pencil quotient of the swapped pair, with
 `‖∂̄f y‖ < ‖∂f y‖`. If `![a, b] ≠ 0` and the section `u = b • s⁰ - a • s¹` vanishes at `y`,
 then the `(0,1)`-part of `D_k u` at `y` has smaller norm than its `(1,0)`-part. -/
-theorem norm_zeroOnePart_powerConnection_smul_sub_smul_lt_of_swap {k : ℕ}
+theorem norm_zeroOnePart_powerConnection_smul_sub_smul_lt_norm_oneZeroPart_of_swap {k : ℕ}
     {s : Π y, PowerBundle P k y × PowerBundle P k y} {y : M} {a b : ℂ}
     (hd₀ : MDifferentiableAt I (I.prod 𝓘(ℝ, PowerModel k))
       (fun y' ↦ TotalSpace.mk' (PowerModel k) y' (s y').1) y)
@@ -646,8 +645,8 @@ theorem norm_zeroOnePart_powerConnection_smul_sub_smul_lt_of_swap {k : ℕ}
     simp only [Prod.fst_swap, Prod.snd_swap, neg_smul, sub_neg_eq_add]
     abel
   rw [heq]
-  refine norm_zeroOnePart_powerConnection_smul_sub_smul_lt (s := fun y' ↦ (s y').swap) hd₁ hd₀
-    hne (fun h ↦ hab ?_) ?_ hlt
+  refine norm_zeroOnePart_powerConnection_smul_sub_smul_lt_norm_oneZeroPart
+    (s := fun y' ↦ (s y').swap) hd₁ hd₀ hne (fun h ↦ hab ?_) ?_ hlt
   · have h0 := congrFun h 0
     have h1 := congrFun h 1
     simp only [Matrix.cons_val_zero, Matrix.cons_val_one, Pi.zero_apply, neg_eq_zero] at h0 h1

@@ -29,8 +29,6 @@ same rule for a real Cauchy–Riemann operator, where the term `dg_x ⊗ σ x` i
 
 * `IsCovariantDerivativeOn.leibniz_complex`: the Leibniz rule of a complex linear covariant
   derivative for complex functions.
-* `IsCovariantDerivativeOn.complex_smul_const`: its case of a constant function, in which
-  complex constants come out of `cov`.
 
 ## References
 
@@ -90,17 +88,6 @@ theorem leibniz_complex (hcov : IsCovariantDerivativeOn F cov u)
   simp only [RCLike.real_smul_eq_coe_smul (K := ℂ) (E := V x), a, b, Function.comp_apply,
     Complex.reCLM_apply, Complex.imCLM_apply]
   module
-
-/-- A complex linear real covariant derivative `cov` over `u` commutes with multiplication by a
-complex constant `c` on sections differentiable at a point `x` of `u`:
-`cov (c • σ) x = c • cov σ x`. -/
-theorem complex_smul_const (hcov : IsCovariantDerivativeOn F cov u)
-    (hℂ : IsComplexLinearOperator F cov) (c : ℂ) {σ : Π x : M, V x} {x : M}
-    (hσ : MDifferentiableAt I (I.prod 𝓘(ℝ, F)) (fun y ↦ TotalSpace.mk' F y (σ y)) x)
-    (hx : x ∈ u := by trivial) :
-    cov (c • σ) x = c • cov σ x := by
-  have h := hcov.leibniz_complex hℂ hσ (mdifferentiableAt_const (c := c)) hx
-  rwa [mvfderiv_const, ContinuousLinearMap.zero_smulRight, add_zero] at h
 
 end IsCovariantDerivativeOn
 
