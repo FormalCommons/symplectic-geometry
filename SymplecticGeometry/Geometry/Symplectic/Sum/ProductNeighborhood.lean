@@ -17,7 +17,8 @@ import SymplecticGeometry.Geometry.Symplectic.Neighborhood.Symplectic
 import SymplecticGeometry.Geometry.Symplectic.Manifold.Prod
 import TauCeti.Geometry.Symplectic.Lagrangian.Embedding.Symplectic.Basic
 import TauCeti.Geometry.Symplectic.Lagrangian.Graph
-public import TauCeti.Geometry.Manifold.SmoothEmbedding.NormalSpace.VectorBundle.LevelTrivialization
+public import TauCeti.Geometry.Manifold.SmoothEmbedding.NormalSpace.Level
+import TauCeti.Geometry.Manifold.SmoothEmbedding.NormalSpace.VectorBundle.LevelTrivialization
 import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.OpenSubset
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.Opens
 import SymplecticGeometry.Geometry.Manifold.IsManifold.SecondCountable
@@ -71,7 +72,9 @@ so the hypotheses on `ι` are stated with `HasSymplecticTangentImages`.
   `SymplecticGeometry.zeroSliceNormalBundleDiffeomorph J Q`, the resulting diffeomorphism of the
   normal bundle of the zero slice onto `Q × ℂ`. It is Tau Ceti's
   `TauCeti.SmoothEmbedding.normalBundleDiffeomorphOfLevel` for the second projection, which is
-  constant on the zero slice (`zeroSliceNormalEquiv_eq_normalSpaceEquivOfLevel`).
+  constant on the zero slice. On each fibre it is `zeroSliceNormalEquiv`, which is Tau Ceti's
+  `TauCeti.SmoothEmbedding.normalSpaceEquivOfLevel` for that projection
+  (`zeroSliceNormalEquiv_eq_normalSpaceEquivOfLevel`).
 * `SymplecticGeometry.SymplecticFraming hι hP`: symplectic framings of the normal bundle of `ι`;
   `SymplecticGeometry.SymplecticFraming.refl`, the identity framing of the zero slice itself;
   `SymplecticGeometry.SymplecticFraming.transLocalDiffeomorph`, the framing of `ι' = k ∘ ι` for
