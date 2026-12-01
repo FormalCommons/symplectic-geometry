@@ -6571,8 +6571,19 @@ containing `ι '' closedBall 0 1`:
            `L ≥ 3 * c_g * δ ^ 2`, so `θ` stays below `φ`, as
            `δ* ≥ x₁ * λ_c / κ₀` asks. Below `3 / 5`, `h_P = 1`, and the
            lowering covers the push once `δ* ≤ 40 * x₁ * λ_c`, so there
-           `θ` follows `φ` up to a constant; on `Icc (3 / 5) (7 / 10)`,
-           where the label term enters `p_y`, this is still to check.
+           `θ` follows `φ` up to a constant. On `Icc (3 / 5) (7 / 10)`,
+           where the label term enters `p_y`, `h_P = 1 - F' (10 * X - 6)`
+           may fall to `0`, but `p_y ≥ ω = 1 / g ≥ 2 / 3`, as
+           `g ≤ y_h - 3 / 5 + 2 * δ ≤ 3 / 2` there. So with `c ≥ 1` on
+           that stretch, `h_P - 1 / 2 + c * p_y ≥ 1 / 6`, and the lowering
+           moves the cylinder in at the log-rate
+           `L * (h_P + c * p_y) ≥ L / 2 + L / 6`, against a push of at
+           most `(L + δ* * (exp (1 / 100) - κ₀)) / 2 ≤ L / 2 + δ* / 84`,
+           as `exp (1 / 100) - κ₀ ≤ 1 / 42`. It covers it once
+           `δ* ≤ 14 * x₁ * λ_c`, which leaves room over
+           `δ* ≥ x₁ * λ_c / κ₀`, so `θ` follows `φ` there too. The
+           schedules must keep `c ≥ 1` from `X = 7 / 10` down to
+           `X = 3 / 5`; `c₂`, of order `u_m * ℓ / Δ ≥ 80 * ℓ`, allows it.
         3. After the shift, `c` may rise from `c₁` to the `c₂` of order
            `u_m * ℓ / Δ` that brings `X` to `1 / 8` before `t = 1`; then
            `φ₃` and the slow lowering to `δ₀'`, with `u * φ₃'` of order
