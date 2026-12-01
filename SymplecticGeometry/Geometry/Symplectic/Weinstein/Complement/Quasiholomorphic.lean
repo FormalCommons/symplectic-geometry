@@ -21,6 +21,7 @@ public import TauCeti.Geometry.Symplectic.Manifold.Flat
 import TauCeti.Geometry.Manifold.LocalDiffeomorph.OpenSubset
 import SymplecticGeometry.Geometry.Symplectic.Manifold.Flat
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Opens
+import SymplecticGeometry.Geometry.Manifold.VectorBundle.CovariantDerivative.Complex
 
 /-!
 # Quasiholomorphic sections
@@ -63,6 +64,18 @@ in `AsymptoticallyHolomorphic/Power/UnitFrame.lean`).
   complex constant preserves the condition.
 * `SymplecticGeometry.isQuasiholomorphic_const_smul_iff`: multiplying a differentiable section by
   a nonzero complex constant does not change the condition.
+* `SymplecticGeometry.powerConnection_exp_mul_I_smul`: for a real function `θ`, the covariant
+  derivative of the section `s' = exp (i θ) • s` at `x` is `exp (i θ x) • (D_k s x + i dθ_x ⊗ s x)`,
+  by `IsCovariantDerivativeOn.exp_mul_I_smul` for the complex linear `D_k`.
+* `SymplecticGeometry.abs_norm_oneZeroPart_powerConnection_exp_mul_I_smul_sub_le` and
+  `SymplecticGeometry.abs_norm_zeroOnePart_powerConnection_exp_mul_I_smul_sub_le`: if `J x`
+  preserves the norm of the metric, `‖∂ s'(x)‖` and `‖∂̄ s'(x)‖` differ from `‖∂ s(x)‖` and
+  `‖∂̄ s(x)‖` by at most `‖s x‖ ‖dθ_x‖`, since each part has norm at most that of the one-form
+  (`TauCeti.SmoothAlmostComplexStructure.norm_oneZeroPart_le`,
+  `TauCeti.SmoothAlmostComplexStructure.norm_zeroOnePart_le`).
+* `SymplecticGeometry.norm_zeroOnePart_powerConnection_exp_mul_I_smul_le`: hence, at a point
+  where `‖∂̄ s(x)‖ ≤ κ ‖∂ s(x)‖` and `‖s x‖ ‖dθ_x‖ ≤ ε ‖∂ s(x)‖` with `ε < 1`, the inequality
+  `‖∂̄ s'(x)‖ ≤ (κ + ε) / (1 - ε) ‖∂ s'(x)‖` holds for `s'`.
 * `SymplecticGeometry.isQuasiholomorphic_zero_iff_zeroOnePart_eq_zero`: a section is
   `0`-quasiholomorphic exactly when the `(0,1)`-part of its covariant derivative vanishes
   everywhere.
@@ -182,6 +195,99 @@ theorem isQuasiholomorphic_const_smul_iff
   refine ⟨fun h ↦ ?_, fun h ↦ h.const_smul hd c⟩
   simpa only [inv_smul_smul₀ hc] using
     h.const_smul (fun x ↦ (hd x).const_smul_section c) c⁻¹
+
+/-! ### Changes of phase -/
+
+omit [RiemannianBundle (fun x : M ↦ TangentSpace I x)] in
+/-- **The covariant derivative of a change of phase.** For a real function `θ` and a section `s`
+of `PowerBundle P k`, both differentiable at `x`, the section `y ↦ exp (i θ y) • s y` has
+covariant derivative `exp (i θ x) • (D_k s x + i • dθ_x ⊗ s x)` at `x`. This is
+`IsCovariantDerivativeOn.exp_mul_I_smul` for the complex linear connection `D_k`. -/
+theorem powerConnection_exp_mul_I_smul {θ : M → ℝ} {x : M} (hθ : MDifferentiableAt I 𝓘(ℝ) θ x)
+    (hs : MDifferentiableAt I (I.prod 𝓘(ℝ, PowerModel k))
+      (fun y ↦ TotalSpace.mk' (PowerModel k) y (s y)) x) :
+    powerConnection α k (fun y ↦ Complex.exp (θ y * Complex.I) • s y) x =
+      Complex.exp (θ x * Complex.I) •
+        (powerConnection α k s x + Complex.I • (mvfderiv I θ x).smulRight (s x)) :=
+  (powerConnection α k).isCovariantDerivativeOnUniv.exp_mul_I_smul
+    (isComplexLinearOperator_powerConnection α k) hs hθ
+
+/-- **A change of phase moves the `(1,0)`-part by at most `‖s x‖ ‖dθ_x‖`.** For a real function
+`θ` and a section `s`, both differentiable at `x`, and `J x` preserving the norm of the metric at
+`x`, the norms of the `(1,0)`-parts of the covariant derivatives at `x` of
+`y ↦ exp (i θ y) • s y` and of `s` differ by at most `‖s x‖ ‖dθ_x‖`. -/
+theorem abs_norm_oneZeroPart_powerConnection_exp_mul_I_smul_sub_le {x : M}
+    (hJ : ∀ v : TangentSpace I x, ‖J x v‖ = ‖v‖) {θ : M → ℝ}
+    (hθ : MDifferentiableAt I 𝓘(ℝ) θ x)
+    (hs : MDifferentiableAt I (I.prod 𝓘(ℝ, PowerModel k))
+      (fun y ↦ TotalSpace.mk' (PowerModel k) y (s y)) x) :
+    |‖J.oneZeroPart (powerConnection α k (fun y ↦ Complex.exp (θ y * Complex.I) • s y) x)‖ -
+        ‖J.oneZeroPart (powerConnection α k s x)‖| ≤ ‖s x‖ * ‖mvfderiv I θ x‖ := by
+  rw [powerConnection_exp_mul_I_smul hθ hs, J.oneZeroPart_complex_smul, norm_smul,
+    Complex.norm_exp_ofReal_mul_I, one_mul, J.oneZeroPart_add]
+  refine (abs_norm_sub_norm_le _ (J.oneZeroPart (powerConnection α k s x))).trans ?_
+  rw [add_sub_cancel_left]
+  refine (J.norm_oneZeroPart_le hJ _).trans_eq ?_
+  rw [norm_smul, Complex.norm_I, one_mul, ContinuousLinearMap.norm_smulRight_apply, mul_comm]
+
+/-- **A change of phase moves the `(0,1)`-part by at most `‖s x‖ ‖dθ_x‖`.** For a real function
+`θ` and a section `s`, both differentiable at `x`, and `J x` preserving the norm of the metric at
+`x`, the norms of the `(0,1)`-parts of the covariant derivatives at `x` of
+`y ↦ exp (i θ y) • s y` and of `s` differ by at most `‖s x‖ ‖dθ_x‖`. -/
+theorem abs_norm_zeroOnePart_powerConnection_exp_mul_I_smul_sub_le {x : M}
+    (hJ : ∀ v : TangentSpace I x, ‖J x v‖ = ‖v‖) {θ : M → ℝ}
+    (hθ : MDifferentiableAt I 𝓘(ℝ) θ x)
+    (hs : MDifferentiableAt I (I.prod 𝓘(ℝ, PowerModel k))
+      (fun y ↦ TotalSpace.mk' (PowerModel k) y (s y)) x) :
+    |‖J.zeroOnePart (powerConnection α k (fun y ↦ Complex.exp (θ y * Complex.I) • s y) x)‖ -
+        ‖J.zeroOnePart (powerConnection α k s x)‖| ≤ ‖s x‖ * ‖mvfderiv I θ x‖ := by
+  rw [powerConnection_exp_mul_I_smul hθ hs, J.zeroOnePart_complex_smul, norm_smul,
+    Complex.norm_exp_ofReal_mul_I, one_mul, J.zeroOnePart_add]
+  refine (abs_norm_sub_norm_le _ (J.zeroOnePart (powerConnection α k s x))).trans ?_
+  rw [add_sub_cancel_left]
+  refine (J.norm_zeroOnePart_le hJ _).trans_eq ?_
+  rw [norm_smul, Complex.norm_I, one_mul, ContinuousLinearMap.norm_smulRight_apply, mul_comm]
+
+/-- **A small change of phase keeps the quasiholomorphic inequality at a point.** Let `θ` be a
+real function and `s` a section, both differentiable at `x`, with `J x` preserving the norm of the
+metric at `x`. If `‖∂̄ s(x)‖ ≤ κ ‖∂ s(x)‖` and `‖s x‖ ‖dθ_x‖ ≤ ε ‖∂ s(x)‖` with `ε < 1`, then
+the section `s' = exp (i θ) • s` satisfies `‖∂̄ s'(x)‖ ≤ (κ + ε) / (1 - ε) ‖∂ s'(x)‖`. -/
+theorem norm_zeroOnePart_powerConnection_exp_mul_I_smul_le {x : M}
+    (hJ : ∀ v : TangentSpace I x, ‖J x v‖ = ‖v‖) {θ : M → ℝ}
+    (hθ : MDifferentiableAt I 𝓘(ℝ) θ x)
+    (hs : MDifferentiableAt I (I.prod 𝓘(ℝ, PowerModel k))
+      (fun y ↦ TotalSpace.mk' (PowerModel k) y (s y)) x) {ε : ℝ}
+    (hκ : ‖J.zeroOnePart (powerConnection α k s x)‖ ≤
+      κ * ‖J.oneZeroPart (powerConnection α k s x)‖)
+    (hε : ‖s x‖ * ‖mvfderiv I θ x‖ ≤ ε * ‖J.oneZeroPart (powerConnection α k s x)‖)
+    (hε₁ : ε < 1) :
+    ‖J.zeroOnePart (powerConnection α k (fun y ↦ Complex.exp (θ y * Complex.I) • s y) x)‖ ≤
+      (κ + ε) / (1 - ε) *
+        ‖J.oneZeroPart (powerConnection α k (fun y ↦ Complex.exp (θ y * Complex.I) • s y) x)‖ := by
+  have ha := abs_le.1 (abs_norm_oneZeroPart_powerConnection_exp_mul_I_smul_sub_le (α := α) hJ hθ hs)
+  have hb := abs_le.1 (abs_norm_zeroOnePart_powerConnection_exp_mul_I_smul_sub_le (α := α) hJ hθ hs)
+  have ha₀ := norm_nonneg (J.oneZeroPart (powerConnection α k s x))
+  have ha₀' := norm_nonneg
+    (J.oneZeroPart (powerConnection α k (fun y ↦ Complex.exp (θ y * Complex.I) • s y) x))
+  have hb₀ := norm_nonneg (J.zeroOnePart (powerConnection α k s x))
+  set a := ‖J.oneZeroPart (powerConnection α k s x)‖
+  set a' := ‖J.oneZeroPart (powerConnection α k (fun y ↦ Complex.exp (θ y * Complex.I) • s y) x)‖
+  set b := ‖J.zeroOnePart (powerConnection α k s x)‖
+  set b' := ‖J.zeroOnePart (powerConnection α k (fun y ↦ Complex.exp (θ y * Complex.I) • s y) x)‖
+  set δ := ‖s x‖ * ‖mvfderiv I θ x‖
+  have hδ : 0 ≤ δ := by positivity
+  have hε' : 0 < 1 - ε := sub_pos.2 hε₁
+  rw [div_mul_eq_mul_div, le_div_iff₀ hε']
+  rcases le_or_gt 0 (κ + ε) with h | h
+  · -- `(κ + ε) a' - b' (1 - ε) ≥ (κ + ε) (a - δ) - (κ a + δ) (1 - ε) = (1 + κ) (ε a - δ) ≥ 0`.
+    have h₁ := mul_le_mul_of_nonneg_left (show a - δ ≤ a' by linarith) h
+    have h₂ := mul_le_mul_of_nonneg_right (show b' ≤ κ * a + δ by linarith) hε'.le
+    have h₃ := mul_nonneg (show 0 ≤ 1 + κ by linarith) (show 0 ≤ ε * a - δ by linarith)
+    nlinarith
+  · -- Here `(κ + ε) a ≥ b + δ ≥ 0` forces `a = 0`, and then `δ = 0` and `a' = b' = 0`.
+    have ha : a = 0 := le_antisymm (by nlinarith) ha₀
+    rw [ha, mul_zero] at hε hκ
+    nlinarith
 
 /-- A section is `0`-quasiholomorphic exactly when the `(0,1)`-part of its covariant derivative
 vanishes at every point. -/
