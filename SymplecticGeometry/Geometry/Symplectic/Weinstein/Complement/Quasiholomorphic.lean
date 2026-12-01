@@ -66,12 +66,25 @@ in `AsymptoticallyHolomorphic/Power/UnitFrame.lean`).
 * `SymplecticGeometry.isQuasiholomorphic_zero_iff_zeroOnePart_eq_zero`: a section is
   `0`-quasiholomorphic exactly when the `(0,1)`-part of its covariant derivative vanishes
   everywhere.
+* `SymplecticGeometry.norm_oneZeroPart_powerConnection` and
+  `SymplecticGeometry.norm_zeroOnePart_powerConnection`: at a point `x` as above where `J x`
+  preserves the norm of the metric, `‖∂ s(x)‖` and `‖∂̄ s(x)‖` are half the norms of the real
+  covectors `dρ_x + ρ(x) β_x ∘ J x` and `dρ_x - ρ(x) β_x ∘ J x`.
 * `SymplecticGeometry.norm_mvfderiv_sub_le_mul_norm_mvfderiv_add_of_norm_zeroOnePart_le`: at a
   point `x` as above where `‖∂̄ s(x)‖ ≤ κ ‖∂ s(x)‖`, if `J x` preserves the norm of the metric,
   `‖dρ_x - ρ(x) β_x ∘ J x‖ ≤ κ ‖dρ_x + ρ(x) β_x ∘ J x‖`. By the local form, `D_k s x` is the
   rank-one form `(dρ_x + i ρ(x) β_x) ⊗ u x`, and the norms of its two parts are half the norms of
   these two covectors (`TauCeti.SmoothAlmostComplexStructure.norm_oneZeroPart_smulRight`,
   `TauCeti.SmoothAlmostComplexStructure.norm_zeroOnePart_smulRight`).
+* `SymplecticGeometry.powerConnection_eq_zero_iff_oneZeroPart_eq_zero_of_norm_zeroOnePart_le`:
+  where `‖∂̄ s(x)‖ ≤ κ ‖∂ s(x)‖`, `D_k s x = 0` exactly when `∂ s(x) = 0`.
+* `mvfderiv_neg_log_norm_eq_zero_iff_oneZeroPart_eq_zero_of_norm_zeroOnePart_le` and
+  `mvfderiv_neg_log_norm_eq_zero_iff_powerConnection_eq_zero_of_norm_zeroOnePart_le`, in the
+  namespace `SymplecticGeometry`:
+  at a point `x` as above where `‖∂̄ s(x)‖ ≤ κ ‖∂ s(x)‖` with `κ < 1` and `J x` preserves the
+  norm of the metric, `x` is a critical point of `φ = -log ‖s‖` exactly when `∂ s(x) = 0`, and
+  exactly when `D_k s x = 0`. Since `dφ_x = -ρ(x)⁻¹ dρ_x`, at a critical point the covectors
+  `a = ρ(x) β_x ∘ J x` and `b = -a` satisfy `‖b‖ ≤ κ ‖a‖`, so `a = 0`.
 * `SymplecticGeometry.one_sub_sq_mul_le_mvfderiv_neg_log_norm_apply_of_norm_zeroOnePart_le`: the
   pointwise estimate of the proof of Giroux's Lemma 12, at such a point. With `φ = -log ‖s‖` and
   `X` a vector with `⟪X, v⟫ = -β_x (J x v)` for every `v`, the dual through the metric of
@@ -101,7 +114,9 @@ in `AsymptoticallyHolomorphic/Power/UnitFrame.lean`).
   `SymplecticGeometry.IsQuasiholomorphic.one_sub_sq_mul_le_mvfderiv_neg_log_norm_apply` and
   `SymplecticGeometry.IsQuasiholomorphic.mul_le_mvfderiv_neg_log_norm_zeroSetLiouvilleField`:
   the three estimates above for a `κ`-quasiholomorphic section, whose hypothesis holds at every
-  point.
+  point, and
+  `SymplecticGeometry.IsQuasiholomorphic.mvfderiv_neg_log_norm_eq_zero_iff_oneZeroPart_eq_zero`:
+  for such a section with `κ < 1`, the critical points of `-log ‖s‖` are the zeros of `∂ s`.
 
 ## References
 
@@ -192,6 +207,73 @@ theorem isQuasiholomorphic_zero_iff_zeroOnePart_eq_zero :
   rw [← ContinuousLinearMap.opNorm_zero_iff]
   exact ⟨fun h ↦ le_antisymm h (ContinuousLinearMap.opNorm_nonneg _), le_of_eq⟩
 
+/-- The norms of the two parts of `D_k s x` at a point `x` where `s` is differentiable and nonzero
+and `J x` preserves the norm of the Riemannian metric. By the local form, `D_k s x` is the
+rank-one form `(dρ_x + i ρ(x) β_x) ⊗ u x`, so its parts have half the norms of the real covectors
+`dρ_x ± ρ(x) β_x ∘ J x`. -/
+private theorem norm_parts_powerConnection {x : M} (hJ : ∀ v : TangentSpace I x, ‖J x v‖ = ‖v‖)
+    (hd : MDifferentiableAt I (I.prod 𝓘(ℝ, PowerModel k))
+      (fun y ↦ TotalSpace.mk' (PowerModel k) y (s y)) x)
+    (hx : s x ≠ 0) :
+    ‖J.oneZeroPart (powerConnection α k s x)‖ =
+      ‖mvfderiv I (fun y ↦ ‖s y‖) x +
+        ‖s x‖ • ((powerConnection α k).phaseForm (fun _ ↦ Complex.I • .id ℝ _)
+          (fun y ↦ ‖s y‖⁻¹ • s y) x ∘L J.toEndomorphism x)‖ / 2 ∧
+    ‖J.zeroOnePart (powerConnection α k s x)‖ =
+      ‖mvfderiv I (fun y ↦ ‖s y‖) x -
+        ‖s x‖ • ((powerConnection α k).phaseForm (fun _ ↦ Complex.I • .id ℝ _)
+          (fun y ↦ ‖s y‖⁻¹ • s y) x ∘L J.toEndomorphism x)‖ / 2 := by
+  set dρ := mvfderiv I (fun y ↦ ‖s y‖) x
+  set β := (powerConnection α k).phaseForm (fun _ ↦ Complex.I • .id ℝ _)
+    (fun y ↦ ‖s y‖⁻¹ • s y) x
+  -- The complex one-form `dρ_x + i ρ(x) β_x`, so that `D_k s x = η ⊗ u x` by the local form.
+  set η : TangentSpace I x →L[ℝ] ℂ :=
+    Complex.ofRealCLM ∘L dρ + Complex.I • (Complex.ofRealCLM ∘L (‖s x‖ • β))
+  have hD : powerConnection α k s x = η.smulRight (‖s x‖⁻¹ • s x) := by
+    ext v
+    rw [powerConnection_eq_smul_inv_norm_smul α k hd hx v]
+    simp only [Complex.ofReal_mul, ContinuousLinearMap.comp_smulₛₗ, RingHom.id_apply,
+      ContinuousLinearMap.smulRight_apply, add_apply, ContinuousLinearMap.comp_apply, smul_apply,
+      Complex.ofRealCLM_apply, Complex.real_smul, smul_eq_mul, η, dρ, β]
+  have ha : Complex.reCLM ∘L η + Complex.imCLM ∘L η ∘L J.toEndomorphism x =
+      dρ + ‖s x‖ • (β ∘L J.toEndomorphism x) := by
+    ext v; simp [η]
+  have hb : Complex.reCLM ∘L η - Complex.imCLM ∘L η ∘L J.toEndomorphism x =
+      dρ - ‖s x‖ • (β ∘L J.toEndomorphism x) := by
+    ext v; simp [η]
+  have hu : ‖‖s x‖⁻¹ • s x‖ = 1 := norm_smul_inv_norm hx
+  rw [hD, J.norm_zeroOnePart_smulRight hJ, J.norm_oneZeroPart_smulRight hJ, ha, hb, hu, mul_one,
+    mul_one]
+  exact ⟨rfl, rfl⟩
+
+/-- The norm of the `(1,0)`-part of `D_k s x` at a point `x` where `s` is differentiable and
+nonzero and `J x` preserves the norm of the Riemannian metric: with `ρ = ‖s‖`, `u = ‖s‖⁻¹ • s` and
+`β_x` the phase form of `u` at `x`, it is half the norm of the real covector
+`dρ_x + ρ(x) β_x ∘ J x`. -/
+theorem norm_oneZeroPart_powerConnection {x : M} (hJ : ∀ v : TangentSpace I x, ‖J x v‖ = ‖v‖)
+    (hd : MDifferentiableAt I (I.prod 𝓘(ℝ, PowerModel k))
+      (fun y ↦ TotalSpace.mk' (PowerModel k) y (s y)) x)
+    (hx : s x ≠ 0) :
+    ‖J.oneZeroPart (powerConnection α k s x)‖ =
+      ‖mvfderiv I (fun y ↦ ‖s y‖) x +
+        ‖s x‖ • ((powerConnection α k).phaseForm (fun _ ↦ Complex.I • .id ℝ _)
+          (fun y ↦ ‖s y‖⁻¹ • s y) x ∘L J.toEndomorphism x)‖ / 2 :=
+  (norm_parts_powerConnection hJ hd hx).1
+
+/-- The norm of the `(0,1)`-part of `D_k s x` at a point `x` where `s` is differentiable and
+nonzero and `J x` preserves the norm of the Riemannian metric: with `ρ = ‖s‖`, `u = ‖s‖⁻¹ • s` and
+`β_x` the phase form of `u` at `x`, it is half the norm of the real covector
+`dρ_x - ρ(x) β_x ∘ J x`. -/
+theorem norm_zeroOnePart_powerConnection {x : M} (hJ : ∀ v : TangentSpace I x, ‖J x v‖ = ‖v‖)
+    (hd : MDifferentiableAt I (I.prod 𝓘(ℝ, PowerModel k))
+      (fun y ↦ TotalSpace.mk' (PowerModel k) y (s y)) x)
+    (hx : s x ≠ 0) :
+    ‖J.zeroOnePart (powerConnection α k s x)‖ =
+      ‖mvfderiv I (fun y ↦ ‖s y‖) x -
+        ‖s x‖ • ((powerConnection α k).phaseForm (fun _ ↦ Complex.I • .id ℝ _)
+          (fun y ↦ ‖s y‖⁻¹ • s y) x ∘L J.toEndomorphism x)‖ / 2 :=
+  (norm_parts_powerConnection hJ hd hx).2
+
 /-- **The inequality of Giroux's Lemma 12 at a point where `s ≠ 0`.** Let `s` be a section of
 `PowerBundle P k`, differentiable at `x` with `s x ≠ 0`, such that at `x` the `(0,1)`-part of
 `D_k s x` has norm at most `κ` times the norm of its `(1,0)`-part, and suppose that `J x`
@@ -214,26 +296,7 @@ theorem norm_mvfderiv_sub_le_mul_norm_mvfderiv_add_of_norm_zeroOnePart_le {x : M
       κ * ‖mvfderiv I (fun y ↦ ‖s y‖) x +
         ‖s x‖ • ((powerConnection α k).phaseForm (fun _ ↦ Complex.I • .id ℝ _)
           (fun y ↦ ‖s y‖⁻¹ • s y) x ∘L J.toEndomorphism x)‖ := by
-  set dρ := mvfderiv I (fun y ↦ ‖s y‖) x
-  set β := (powerConnection α k).phaseForm (fun _ ↦ Complex.I • .id ℝ _)
-    (fun y ↦ ‖s y‖⁻¹ • s y) x
-  -- The complex one-form `dρ_x + i ρ(x) β_x`, so that `D_k s x = η ⊗ u x` by the local form.
-  set η : TangentSpace I x →L[ℝ] ℂ :=
-    Complex.ofRealCLM ∘L dρ + Complex.I • (Complex.ofRealCLM ∘L (‖s x‖ • β))
-  have hD : powerConnection α k s x = η.smulRight (‖s x‖⁻¹ • s x) := by
-    ext v
-    rw [powerConnection_eq_smul_inv_norm_smul α k hd hx v]
-    simp only [Complex.ofReal_mul, ContinuousLinearMap.comp_smulₛₗ, RingHom.id_apply,
-      ContinuousLinearMap.smulRight_apply, add_apply, ContinuousLinearMap.comp_apply, smul_apply,
-      Complex.ofRealCLM_apply, Complex.real_smul, smul_eq_mul, η, dρ, β]
-  have ha : Complex.reCLM ∘L η + Complex.imCLM ∘L η ∘L J.toEndomorphism x =
-      dρ + ‖s x‖ • (β ∘L J.toEndomorphism x) := by
-    ext v; simp [η]
-  have hb : Complex.reCLM ∘L η - Complex.imCLM ∘L η ∘L J.toEndomorphism x =
-      dρ - ‖s x‖ • (β ∘L J.toEndomorphism x) := by
-    ext v; simp [η]
-  have hu : ‖‖s x‖⁻¹ • s x‖ = 1 := norm_smul_inv_norm hx
-  rw [hD, J.norm_zeroOnePart_smulRight hJ, J.norm_oneZeroPart_smulRight hJ, ha, hb, hu] at hκ
+  rw [norm_zeroOnePart_powerConnection hJ hd hx, norm_oneZeroPart_powerConnection hJ hd hx] at hκ
   linarith
 
 /-- The inequality of `norm_mvfderiv_sub_le_mul_norm_mvfderiv_add_of_norm_zeroOnePart_le` for a
@@ -324,6 +387,81 @@ theorem IsQuasiholomorphic.one_sub_sq_mul_le_mvfderiv_neg_log_norm_apply [Comple
     (1 - κ ^ 2) * (‖X‖ ^ 2 + ‖mvfderiv I (fun y ↦ -Real.log ‖s y‖) x‖ ^ 2) ≤
       2 * (1 + κ ^ 2) * mvfderiv I (fun y ↦ -Real.log ‖s y‖) x X :=
   one_sub_sq_mul_le_mvfderiv_neg_log_norm_apply_of_norm_zeroOnePart_le (hs x) hJ hd hx hX
+
+/-- Where the `(0,1)`-part of `D_k s x` has norm at most `κ` times that of its `(1,0)`-part,
+`D_k s x` vanishes exactly when its `(1,0)`-part does. -/
+theorem powerConnection_eq_zero_iff_oneZeroPart_eq_zero_of_norm_zeroOnePart_le {x : M}
+    (hκ : ‖J.zeroOnePart (powerConnection α k s x)‖ ≤
+      κ * ‖J.oneZeroPart (powerConnection α k s x)‖) :
+    powerConnection α k s x = 0 ↔ J.oneZeroPart (powerConnection α k s x) = 0 := by
+  refine ⟨fun h ↦ by rw [h, J.oneZeroPart_zero], fun h ↦ ?_⟩
+  rw [h, ContinuousLinearMap.opNorm_zero, mul_zero] at hκ
+  replace hκ := ContinuousLinearMap.opNorm_zero_iff _ |>.1 (le_antisymm hκ (norm_nonneg _))
+  rw [← J.oneZeroPart_add_zeroOnePart (powerConnection α k s x), h, hκ, add_zero]
+
+/-- **The critical points of `-log ‖s‖` where `κ < 1`.** Let `s` be a section of
+`PowerBundle P k`, differentiable at `x` with `s x ≠ 0`, such that at `x` the `(0,1)`-part of
+`D_k s x` has norm at most `κ` times the norm of its `(1,0)`-part, with `κ < 1`, and suppose that
+`J x` preserves the norm of the Riemannian metric at `x`. Then `x` is a critical point of
+`φ = -log ‖s‖` exactly when the `(1,0)`-part `∂ s(x)` of `D_k s x` vanishes. -/
+theorem mvfderiv_neg_log_norm_eq_zero_iff_oneZeroPart_eq_zero_of_norm_zeroOnePart_le {x : M}
+    (hκ : ‖J.zeroOnePart (powerConnection α k s x)‖ ≤
+      κ * ‖J.oneZeroPart (powerConnection α k s x)‖) (hκ₁ : κ < 1)
+    (hJ : ∀ v : TangentSpace I x, ‖J x v‖ = ‖v‖)
+    (hd : MDifferentiableAt I (I.prod 𝓘(ℝ, PowerModel k))
+      (fun y ↦ TotalSpace.mk' (PowerModel k) y (s y)) x)
+    (hx : s x ≠ 0) :
+    mvfderiv I (fun y ↦ -Real.log ‖s y‖) x = 0 ↔ J.oneZeroPart (powerConnection α k s x) = 0 := by
+  have hρ : 0 < ‖s x‖ := norm_pos_iff.2 hx
+  have h := norm_mvfderiv_sub_le_mul_norm_mvfderiv_add_of_norm_zeroOnePart_le hκ hJ hd hx
+  -- `dφ_x = -ρ(x)⁻¹ dρ_x`, so `dφ_x = 0` exactly when `dρ_x = 0`.
+  rw [show (fun y ↦ -Real.log ‖s y‖) = -fun y ↦ Real.log ‖s y‖ from rfl, mvfderiv_neg,
+    mvfderiv_log_comp (hd.norm_bundle hx) hρ.ne', neg_eq_zero,
+    smul_eq_zero_iff_right (inv_ne_zero hρ.ne')]
+  -- `∂ s(x) = 0` exactly when `dρ_x + ρ(x) β_x ∘ J x = 0`.
+  have h₀ := norm_oneZeroPart_powerConnection (α := α) hJ hd hx
+  rw [iff_comm, ← ContinuousLinearMap.opNorm_zero_iff, h₀, div_eq_zero_iff,
+    ContinuousLinearMap.opNorm_zero_iff, iff_comm]
+  simp only [two_ne_zero, or_false]
+  set dρ := mvfderiv I (fun y ↦ ‖s y‖) x
+  set B := ‖s x‖ • ((powerConnection α k).phaseForm (fun _ ↦ Complex.I • .id ℝ _)
+    (fun y ↦ ‖s y‖⁻¹ • s y) x ∘L J.toEndomorphism x)
+  constructor
+  · intro h₀
+    rw [h₀, zero_sub, ContinuousLinearMap.opNorm_neg, zero_add] at h
+    rw [h₀, zero_add, ← ContinuousLinearMap.opNorm_zero_iff]
+    nlinarith [norm_nonneg B]
+  · intro ha
+    rw [ha, ContinuousLinearMap.opNorm_zero, mul_zero] at h
+    replace h := ContinuousLinearMap.opNorm_zero_iff _ |>.1 (le_antisymm h (norm_nonneg _))
+    rw [← smul_eq_zero_iff_right (two_ne_zero (α := ℝ)), two_smul,
+      show dρ + dρ = (dρ + B) + (dρ - B) by abel, ha, h, add_zero]
+
+/-- With the hypotheses of
+`mvfderiv_neg_log_norm_eq_zero_iff_oneZeroPart_eq_zero_of_norm_zeroOnePart_le`, `x` is a
+critical point of `φ = -log ‖s‖` exactly when `D_k s x` vanishes. -/
+theorem mvfderiv_neg_log_norm_eq_zero_iff_powerConnection_eq_zero_of_norm_zeroOnePart_le {x : M}
+    (hκ : ‖J.zeroOnePart (powerConnection α k s x)‖ ≤
+      κ * ‖J.oneZeroPart (powerConnection α k s x)‖) (hκ₁ : κ < 1)
+    (hJ : ∀ v : TangentSpace I x, ‖J x v‖ = ‖v‖)
+    (hd : MDifferentiableAt I (I.prod 𝓘(ℝ, PowerModel k))
+      (fun y ↦ TotalSpace.mk' (PowerModel k) y (s y)) x)
+    (hx : s x ≠ 0) :
+    mvfderiv I (fun y ↦ -Real.log ‖s y‖) x = 0 ↔ powerConnection α k s x = 0 := by
+  rw [mvfderiv_neg_log_norm_eq_zero_iff_oneZeroPart_eq_zero_of_norm_zeroOnePart_le hκ hκ₁ hJ hd hx,
+    powerConnection_eq_zero_iff_oneZeroPart_eq_zero_of_norm_zeroOnePart_le hκ]
+
+/-- For a `κ`-quasiholomorphic section `s` with `κ < 1`, differentiable at `x` with `s x ≠ 0`, at
+a point `x` where `J x` preserves the norm of the Riemannian metric, `x` is a critical point of
+`φ = -log ‖s‖` exactly when the `(1,0)`-part `∂ s(x)` of `D_k s x` vanishes. -/
+theorem IsQuasiholomorphic.mvfderiv_neg_log_norm_eq_zero_iff_oneZeroPart_eq_zero
+    (hs : IsQuasiholomorphic J α k κ s) (hκ₁ : κ < 1) {x : M}
+    (hJ : ∀ v : TangentSpace I x, ‖J x v‖ = ‖v‖)
+    (hd : MDifferentiableAt I (I.prod 𝓘(ℝ, PowerModel k))
+      (fun y ↦ TotalSpace.mk' (PowerModel k) y (s y)) x)
+    (hx : s x ≠ 0) :
+    mvfderiv I (fun y ↦ -Real.log ‖s y‖) x = 0 ↔ J.oneZeroPart (powerConnection α k s x) = 0 :=
+  mvfderiv_neg_log_norm_eq_zero_iff_oneZeroPart_eq_zero_of_norm_zeroOnePart_le (hs x) hκ₁ hJ hd hx
 
 /-! ### The Liouville field of `λ_s` -/
 
