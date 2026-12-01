@@ -5,9 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import SymplecticGeometry.Geometry.Symplectic.Lefschetz.Perturbation.BasePoint
-public import SymplecticGeometry.Geometry.Symplectic.Lefschetz.Perturbation.CriticalSet
-public import SymplecticGeometry.Geometry.Symplectic.Lefschetz.Perturbation.CriticalPoint.Correction
+public import SymplecticGeometry.Geometry.Symplectic.Lefschetz.Perturbation.PairCorrection
 public import TauCeti.Geometry.Manifold.Projectivization.ProjectiveLine
 import SymplecticGeometry.Analysis.Normed.Group.Prod
 import SymplecticGeometry.Analysis.SpecialFunctions.Pow.Asymptotics
@@ -84,17 +82,18 @@ form, and `D` rescaled unitary charts with `ι = Fin 2` and `ρ₀ > 0`. Let the
 asymptotically holomorphic components, be uniformly transverse with constant `η > 0`, and be
 uniformly transverse in the sense of `∂` of the pencil quotient with constants `η` and `η' > 0`.
 There is `R > 0` such that for every `0 < r ≤ R`, for `k` large, the following holds. Let `S` be
-a finite set of indices with centres `x i`, shifts `c i` and pairs `t i`, such that each `i ∈ S`
-is
+a finite set of indices with centres `x i`, shifts `c i` and pairs `t i`, such that each `t i`
+is a correction of `s₀ k` at `x i` with radius `r` and shift `c i` in the sense of
+`IsPairCorrection`, that is
 
-* a zero of `s₀ k`, with `t i` the base-point corrections of both components at `x i`, or
-* a point of `pencilCriticalSet J k (s₀ k)` with `‖s₀ k (x i)‖ ≤ 2 * ‖(s₀ k (x i)).1‖`, with
-  `t i` subtracting from the second component its critical-point correction with shift `c i`, or
-* a point of that set with `2 * ‖(s₀ k (x i)).1‖ < ‖s₀ k (x i)‖`, with `t i` subtracting from the
-  first component the critical-point correction of the swapped pair with shift `c i`,
+* at a zero of `s₀ k`, the base-point corrections of both components at `x i`, or
+* at a point of `pencilCriticalSet J k (s₀ k)` with `‖s₀ k (x i)‖ ≤ 2 * ‖(s₀ k (x i)).1‖`, the
+  pair subtracting from the second component its critical-point correction with shift `c i`, or
+* at a point of that set with `2 * ‖(s₀ k (x i)).1‖ < ‖s₀ k (x i)‖`, the pair subtracting from
+  the first component the critical-point correction of the swapped pair with shift `c i`,
 
-all with radius `r`, and such that the images under `(D.chart k (x i)).symm` of the closed balls
-of radius `r` are pairwise disjoint. Let `i ∈ S` with `x i` in `pencilCriticalSet J k (s₀ k)`,
+and such that the images under `(D.chart k (x i)).symm` of the closed balls of radius `r` are
+pairwise disjoint. Let `i ∈ S` with `x i` in `pencilCriticalSet J k (s₀ k)`,
 and let `J'` be an almost complex structure that `D.chart k (x i)` pushes forward to `J₀` on the
 ball of radius `r / 4`. Write `π` for the pencil map of `s₀ k + ∑ j ∈ S, t j`. Then
 
@@ -115,15 +114,7 @@ theorem exists_isLefschetzChart_add_sum_of_mem_pencilCriticalSet
     ∃ R > 0, ∀ r : ℝ, 0 < r → r ≤ R → ∀ᶠ k : ℕ in Filter.atTop,
       ∀ (S : Finset κ) (x : κ → M) (c : κ → ℂ)
         (t : κ → Π y, PowerBundle P k y × PowerBundle P k y),
-      (∀ i ∈ S,
-        (s₀ k (x i) = 0 ∧ t i = fun y ↦
-          (D.basePointCorrection k (x i) r (fun y ↦ (s₀ k y).1) y,
-            D.basePointCorrection k (x i) r (fun y ↦ (s₀ k y).2) y)) ∨
-        (x i ∈ pencilCriticalSet J k (s₀ k) ∧ ‖s₀ k (x i)‖ ≤ 2 * ‖(s₀ k (x i)).1‖ ∧
-          t i = fun y ↦ (0, -D.criticalPointCorrection k (x i) r (c i) (s₀ k) y)) ∨
-        (x i ∈ pencilCriticalSet J k (s₀ k) ∧ 2 * ‖(s₀ k (x i)).1‖ < ‖s₀ k (x i)‖ ∧
-          t i = fun y ↦
-            (-D.criticalPointCorrection k (x i) r (c i) (fun y ↦ (s₀ k y).swap) y, 0))) →
+      (∀ i ∈ S, D.IsPairCorrection k (s₀ k) r (x i) (c i) (t i)) →
       (S : Set κ).PairwiseDisjoint (fun i ↦ (D.chart k (x i)).symm '' closedBall 0 r) →
       ∀ i ∈ S, x i ∈ pencilCriticalSet J k (s₀ k) → ∀ J' : SmoothAlmostComplexStructure I M,
         (∀ z ∈ ball 0 (r / 4),
@@ -160,19 +151,15 @@ theorem exists_isLefschetzChart_add_sum_of_mem_pencilCriticalSet
     Filter.eventually_ge_atTop k₀, Real.eventually_lt_mul_sqrt (r / 2) hρ₀]
     with k hn₁ hn₂ hnorm hA₁ hA₂ hL₁ hL₂ hk hrk S x c t hS hd i hi hx J' hJ'
   -- Each `t j` vanishes off the image of the open ball of radius `r`.
-  have htv : ∀ j ∈ S, ∀ y ∉ (D.chart k (x j)).symm '' ball 0 r, t j y = 0 := by
-    intro j hj y hy
-    rcases hS j hj with ⟨-, htj⟩ | ⟨-, -, htj⟩ | ⟨-, -, htj⟩ <;> rw [htj]
-    · simp only [D.basePointCorrection_apply_eq_zero hr _ hy, Prod.mk_zero_zero]
-    · simp only [D.criticalPointCorrection_apply_eq_zero hr _ _ hy, neg_zero, Prod.mk_zero_zero]
-    · simp only [D.criticalPointCorrection_apply_eq_zero hr _ _ hy, neg_zero, Prod.mk_zero_zero]
+  have htv : ∀ j ∈ S, ∀ y ∉ (D.chart k (x j)).symm '' ball 0 r, t j y = 0 :=
+    fun j hj _ hy ↦ (hS j hj).apply_eq_zero hr hy
   have hηx : η ≤ ‖s₀ k (x i)‖ := hnorm _ hx
   have hηx' : η / 2 ≤ ‖s₀ k (x i)‖ := by linarith
   have hsx : s₀ k (x i) ≠ 0 := norm_pos_iff.1 (hη.trans_le hηx)
   refine ⟨fun hx₁ ↦ ?_, fun hx₂ ↦ ?_⟩
   · -- The first component carries at least half of the norm: the second one is corrected.
     have hti : t i = fun y ↦ (0, -D.criticalPointCorrection k (x i) r (c i) (s₀ k) y) := by
-      rcases hS i hi with ⟨h0, -⟩ | ⟨-, -, hti⟩ | ⟨-, hx₂, -⟩
+      rcases isPairCorrection_iff.1 (hS i hi) with ⟨h0, -⟩ | ⟨-, -, hti⟩ | ⟨-, hx₂, -⟩
       · exact absurd h0 hsx
       · exact hti
       · exact absurd hx₁ (not_le.2 hx₂)
@@ -187,7 +174,7 @@ theorem exists_isLefschetzChart_add_sum_of_mem_pencilCriticalSet
   · -- The second component carries more than half of the norm: the first one is corrected.
     have hti : t i = fun y ↦
         (-D.criticalPointCorrection k (x i) r (c i) (fun y ↦ (s₀ k y).swap) y, 0) := by
-      rcases hS i hi with ⟨h0, -⟩ | ⟨-, hx₁, -⟩ | ⟨-, -, hti⟩
+      rcases isPairCorrection_iff.1 (hS i hi) with ⟨h0, -⟩ | ⟨-, hx₁, -⟩ | ⟨-, -, hti⟩
       · exact absurd h0 hsx
       · exact absurd hx₁ (not_le.2 hx₂)
       · exact hti

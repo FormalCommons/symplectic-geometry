@@ -30,6 +30,8 @@ under Tau Ceti's `leftInvariantDerivationEquivGroupLieAlgebra`.
 * `SymplecticGeometry.finrank_groupLieAlgebra_circle`: the Lie algebra of `Circle` has
   dimension one.
 * `SymplecticGeometry.circleLieGenerator_ne_zero`: the generator is nonzero.
+* `SymplecticGeometry.toSpanSingleton_circleLieGenerator_injective`: the map `r ↦ r • ξ₀` from
+  `ℝ` to the Lie algebra, with `ξ₀ = circleLieGenerator`, is injective.
 * `SymplecticGeometry.leftInvariantDerivationEquivGroupLieAlgebra_circleExpGenerator`: Tau Ceti's
   `circleExpGenerator` corresponds to `circleLieGenerator`.
 * `SymplecticGeometry.mulInvariantExp_smul_circleLieGenerator`: the one-parameter subgroup of
@@ -61,6 +63,22 @@ theorem circleLieGenerator_def : circleLieGenerator = mfderiv 𝓘(ℝ) (𝓡 1)
 /-- The generator of the Lie algebra of `Circle` is nonzero. -/
 theorem circleLieGenerator_ne_zero : circleLieGenerator ≠ 0 := fun h ↦
   one_ne_zero (α := ℝ) <| injective_mfderiv_circleExp 0 (h.trans (map_zero _).symm)
+
+/-- The map `r ↦ r ξ₀` from `ℝ` to the model space `𝓡 1` of `Circle`, with
+`ξ₀ = circleLieGenerator`, sends `r` to the multiple `r • ξ₀` in the Lie algebra of `Circle`. -/
+theorem toSpanSingleton_circleLieGenerator_apply (r : ℝ) :
+    ContinuousLinearMap.toSpanSingleton ℝ (M₁ := EuclideanSpace ℝ (Fin 1)) circleLieGenerator r =
+      r • circleLieGenerator :=
+  ContinuousLinearMap.toSpanSingleton_apply _ _ _
+
+/-- The map `r ↦ r ξ₀` from `ℝ` to the Lie algebra of `Circle`, with `ξ₀ = circleLieGenerator`,
+is injective. -/
+theorem toSpanSingleton_circleLieGenerator_injective :
+    Function.Injective
+      (ContinuousLinearMap.toSpanSingleton ℝ (M₁ := EuclideanSpace ℝ (Fin 1)) circleLieGenerator) :=
+  fun a b h ↦ smul_left_injective ℝ circleLieGenerator_ne_zero
+    ((toSpanSingleton_circleLieGenerator_apply a).symm.trans
+      (h.trans (toSpanSingleton_circleLieGenerator_apply b)))
 
 /-- The Lie algebra of `Circle` is a real vector space of dimension one. -/
 theorem finrank_groupLieAlgebra_circle :

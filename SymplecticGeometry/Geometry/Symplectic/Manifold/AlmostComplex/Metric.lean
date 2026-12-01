@@ -36,6 +36,8 @@ identifications `SymplecticGeometry.Bundle.ContMDiffTwoForm.tangentEquiv` of two
 
 * `TauCeti.SmoothTwoForm.Compatible.riemannianBundle`: the metric `g_J` of a compatible pair as a
   `RiemannianBundle` structure on the tangent spaces, for statements to install with `letI`.
+  Once it is installed, Mathlib's instance `Bundle.instIsContMDiffRiemannianBundle` for
+  `hc.metric` makes the tangent bundle a smooth Riemannian bundle.
 * `TauCeti.SmoothAlmostComplexStructure.compatibleFormEquiv`: for a fixed `J`, the bijection
   `g ↦ g(J ·, ·)` from the Riemannian metrics compatible with `J` to the two-forms compatible
   with `J`, which are nondegenerate (`TauCeti.SmoothTwoForm.Compatible.isNondegenerate`).
@@ -49,8 +51,6 @@ identifications `SymplecticGeometry.Bundle.ContMDiffTwoForm.tangentEquiv` of two
   installed on the tangent spaces as `TauCeti.SmoothTwoForm.Compatible.riemannianBundle`, the
   pointwise symplectic form and almost complex structure satisfy `ω_x(u, J_x w) = ⟪u, w⟫`; Tau
   Ceti's `TauCeti.SmoothTwoForm.Compatible.inner_eq_eval₂` gives `⟪u, w⟫ = σ(u, J w)`.
-* `TauCeti.SmoothTwoForm.Compatible.isContMDiffRiemannianBundle`: with it installed, the tangent
-  bundle is a smooth Riemannian bundle.
 * `TauCeti.SmoothTwoForm.Compatible.exists_eval₂_apply_le_mul_norm_sq`: on a compact set,
   `g_J(v, v) = σ(v, J v)` is at most a constant times `‖v‖ ^ 2` for any continuous Riemannian
   metric on `TM`, by Tau Ceti's `IsCompact.exists_bound_of_continuousOn_bilinear_bundle`.
@@ -119,7 +119,8 @@ theorem Compatible.metric_inner_apply_apply (hc : σ.Compatible J) (x : M)
     (ContMDiffTwoForm.compatible_tangentEquiv_symm_iff.2 hc).metric_inner_apply_apply x u v
 
 /-- The metric `g_J(u, v) = σ(u, J v)` of a compatible pair `(σ, J)`, as a `RiemannianBundle`
-structure on the tangent spaces of `M`. Statements install it with `letI`. -/
+structure on the tangent spaces of `M`. Statements install it with `letI`; Mathlib's instance
+`Bundle.instIsContMDiffRiemannianBundle` for `hc.metric` then makes it smooth. -/
 @[expose, instance_reducible]
 def Compatible.riemannianBundle (hc : σ.Compatible J) :
     RiemannianBundle (fun x : M ↦ TangentSpace I x) :=
@@ -152,12 +153,6 @@ theorem Compatible.eq_riemannianBundle [g : RiemannianBundle (fun x : M ↦ Tang
   ext y v w
   -- `toRiemannianMetric` keeps the inner product of `hc.metric`.
   exact (hg y v w).trans (hc.metric_inner y v w).symm
-
-/-- The metric of a compatible pair, installed on the tangent spaces, is smooth. -/
-instance Compatible.isContMDiffRiemannianBundle (hc : σ.Compatible J) :
-    letI := hc.riemannianBundle
-    IsContMDiffRiemannianBundle I ∞ E (fun x : M ↦ TangentSpace I x) :=
-  Bundle.instIsContMDiffRiemannianBundle hc.metric
 
 /-- **The metric of a compatible pair is bounded on a compact set by any continuous metric.** If
 `σ` is compatible with `J` and `TM` carries a continuous Riemannian metric, then on a compact set
