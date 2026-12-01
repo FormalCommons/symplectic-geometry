@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Symplectic.Lefschetz.Pencil.BlowupMap
+public import SymplecticGeometry.Geometry.Manifold.Complex.Blowup.Section
 
 /-!
 # Lifting normalizations at the other base points to the blowup
@@ -19,26 +20,22 @@ normalization of `(ω̃_{ψ,l,ε}, J̃)` at the point of `X` over `b'`. This is 
 points of a Lefschetz pencil be blown up one after another (McDuff–Salamon, §7.1 and the sketch
 after Theorem 7.4.12).
 
-## Main definitions
-
-* `SymplecticGeometry.Blowup.ofPunctured c`: the map `M → Blowup c` that sends a point other than
-  the centre to the point of the blowup over it, and the centre to a point of the exceptional
-  divisor. It is a section of the blowdown.
+The lift of `ψ₀'` is `Blowup.ofPunctured c ∘ ψ₀'`, for the section `Blowup.ofPunctured c` of the
+blowdown (`Blowup/Section.lean`). Since that section is injective, the lifts of two
+normalizations have disjoint closed balls exactly when the normalizations have
+(`Blowup.disjoint_ofPunctured_comp_image_iff`).
 
 ## Main results
 
-* `SymplecticGeometry.Blowup.blowdown_ofPunctured`, `SymplecticGeometry.Blowup.ofPunctured_of_ne`,
-  `SymplecticGeometry.Blowup.contMDiffAt_ofPunctured`: the section and its smoothness off the
-  centre.
 * `SymplecticGeometry.IsNormalizedBallEmbedding.isNormalizedAt_ofPunctured_comp`: a normalization
   at another point, whose closed ball avoids `ψ '' B(l + ε)`, lifts to a normalization of the
   blowup form and the almost complex blowup at the point over it.
-* `SymplecticGeometry.Blowup.ofPunctured_comp_notMem_blowdownPreimage`,
-  `SymplecticGeometry.Blowup.pencilMap_ofPunctured_comp`,
-  `SymplecticGeometry.Blowup.pencilMap_ofPunctured_comp_eq_smul_mk`: the lifted normalization keeps
-  its pencil equation for the pencil map `Blowup.pencilMap` of the blowup.
-* `SymplecticGeometry.Blowup.disjoint_ofPunctured_comp_image_iff`: the lifts of two
-  normalizations have disjoint closed balls exactly when the normalizations have.
+* `SymplecticGeometry.Blowup.ofPunctured_mem_blowdownPreimage_iff`,
+  `SymplecticGeometry.Blowup.pencilMap_ofPunctured`,
+  `SymplecticGeometry.Blowup.pencilMap_ofPunctured_comp_eq_smul_mk`: the lift of a point lies on
+  the base locus of the blowup exactly when the point is a base point other than the centre, and
+  the lifted normalization keeps its pencil equation for the pencil map `Blowup.pencilMap` of the
+  blowup.
 
 ## References
 
@@ -57,72 +54,6 @@ namespace SymplecticGeometry
 
 open TauCeti TauCeti.SmoothAlmostComplexStructure GluedAlong
 
-namespace Blowup
-
-variable {n : ℕ} {M : Type} [TopologicalSpace M] [ChartedSpace (Fin (n + 1) → ℂ) M] {p₀ : M}
-  (c : BlowupChart (n := n) M p₀)
-
-open Classical in
-/-- The section of the blowdown: a point `x ≠ p₀` goes to the point `inl x` of the blowup over
-it, and the centre `p₀` to an arbitrary point of the exceptional divisor. -/
-def ofPunctured (x : M) : Blowup c :=
-  if h : x = p₀ then ofDirection c (Classical.arbitrary _)
-  else inl (gluingHomeomorph c) ⟨x, (mem_puncturedOpens c).2 h⟩
-
-variable {c}
-
-/-- Away from the centre, `ofPunctured c x` is the point `inl x` of the blowup over `x`. -/
-theorem ofPunctured_of_ne {x : M} (hx : x ≠ p₀) :
-    ofPunctured c x = inl (gluingHomeomorph c) ⟨x, (mem_puncturedOpens c).2 hx⟩ :=
-  dite_eq_right hx
-
-variable (c) in
-/-- `ofPunctured c` is a section of the blowdown. -/
-@[simp]
-theorem blowdown_ofPunctured (x : M) : blowdown c (ofPunctured c x) = x := by
-  by_cases hx : x = p₀
-  · rw [ofPunctured, dite_eq_left hx, blowdown_ofDirection, hx]
-  · rw [ofPunctured_of_ne hx, blowdown_inl]
-
-variable (c) in
-/-- The section `ofPunctured c` is injective. -/
-theorem injective_ofPunctured : Injective (ofPunctured c) :=
-  LeftInverse.injective (blowdown_ofPunctured c)
-
-/-- `ofPunctured c x` is on the exceptional divisor exactly when `x` is the centre. -/
-@[simp]
-theorem ofPunctured_mem_exceptionalDivisor_iff {x : M} :
-    ofPunctured c x ∈ exceptionalDivisor c ↔ x = p₀ := by
-  rw [← blowdown_eq_center_iff, blowdown_ofPunctured]
-
-/-- A point off the exceptional divisor is the image under `ofPunctured c` of its blowdown. -/
-theorem ofPunctured_blowdown {z : Blowup c} (hz : z ∉ exceptionalDivisor c) :
-    ofPunctured c (blowdown c z) = z := by
-  rw [← blowdown_eq_center_iff] at hz
-  rw [ofPunctured_of_ne hz, inl_blowdown c hz]
-
-/-- The lifts along `ofPunctured c` of two maps have disjoint images of `s` and `t` exactly when
-the maps have. -/
-theorem disjoint_ofPunctured_comp_image_iff {α β : Type*} {f : α → M} {f' : β → M} {s : Set α}
-    {t : Set β} :
-    Disjoint ((ofPunctured c ∘ f) '' s) ((ofPunctured c ∘ f') '' t) ↔
-      Disjoint (f '' s) (f' '' t) := by
-  rw [image_comp, image_comp, disjoint_image_iff (injective_ofPunctured c)]
-
-variable [IsManifold 𝓘(ℝ, Fin (n + 1) → ℂ) ∞ M]
-  [Fact (c.toOpenPartialHomeomorph ∈ IsManifold.maximalAtlas 𝓘(ℝ, Fin (n + 1) → ℂ) ∞ M)]
-
-/-- The section `ofPunctured c` is smooth at every point other than the centre. -/
-theorem contMDiffAt_ofPunctured {x : M} (hx : x ≠ p₀) :
-    ContMDiffAt 𝓘(ℝ, Fin (n + 1) → ℂ) 𝓘(ℝ, Fin (n + 1) → ℂ) ∞ (ofPunctured c) x := by
-  have h : (fun y : puncturedOpens c ↦ ofPunctured c (y : M)) = inl (gluingHomeomorph c) :=
-    funext fun y ↦ ofPunctured_of_ne ((mem_puncturedOpens c).1 y.property)
-  rw [← contMDiffAt_subtype_iff (U := puncturedOpens c) (x := ⟨x, (mem_puncturedOpens c).2 hx⟩),
-    h]
-  exact (isLocalDiffeomorph_inl_real c).contMDiff.contMDiffAt
-
-end Blowup
-
 /-! ### The lifted normalization -/
 
 namespace IsNormalizedBallEmbedding
@@ -134,13 +65,6 @@ variable {n : ℕ} {M : Type} [TopologicalSpace M] [ChartedSpace (Fin (n + 1) �
   {ψ₀ : StdSpace (Fin (n + 1)) → M} {hN : IsNormalizedAt σ J p₀ δ ψ₀}
   {ψ : StdSpace (Fin (n + 1)) → M} {r l ε : ℝ}
   {b' : M} {δ' : ℝ} {ψ₀' : StdSpace (Fin (n + 1)) → M}
-
-omit [T2Space M] in
-/-- The centre `p₀` is the image under `ψ` of the origin, a point of `B(l + ε)`. -/
-private theorem center_mem_image (hψ : IsNormalizedBallEmbedding hN ψ r l ε) :
-    p₀ ∈ ψ '' closedBall 0 (l + ε) := by
-  refine ⟨0, mem_closedBall_self (by linarith [hψ.weight_pos, hψ.width_pos]), ?_⟩
-  rw [hψ.eqOn (mem_closedBall_self hψ.width_pos.le), hN.map_zero]
 
 omit [T2Space M] in
 /-- A point outside `ψ '' B(l + ε)` lifts to a point outside the image under the lift `ψ̃` of
@@ -180,7 +104,8 @@ theorem isNormalizedAt_ofPunctured_comp (hψ : IsNormalizedBallEmbedding hN ψ r
       ψ₀' z ∉ ψ '' closedBall 0 (l + ε) := fun z hz ↦
     Set.disjoint_left.1 hdisj (mem_image_of_mem ψ₀' hz)
   have hne : ∀ z ∈ closedBall (0 : StdSpace (Fin (n + 1))) δ', ψ₀' z ≠ p₀ := fun z hz h0 ↦
-    hout z hz (h0 ▸ hψ.center_mem_image)
+    hout z hz (h0 ▸ ⟨0, mem_closedBall_self (by linarith [hψ.weight_pos, hψ.width_pos]),
+      hψ.map_zero⟩)
   have hbd : ∀ z, Blowup.blowdown c (F z) = ψ₀' z := fun z ↦ Blowup.blowdown_ofPunctured c _
   have hbF : Blowup.blowdown c ∘ F = ψ₀' := funext hbd
   -- `ψ₀'` is smooth on an open set around its closed ball, which we shrink to avoid `p₀`.
@@ -228,32 +153,30 @@ namespace Blowup
 
 variable {M : Type} [TopologicalSpace M] [ChartedSpace (Fin 2 → ℂ) M] [T1Space M] {p₀ : M}
   {c : BlowupChart (n := 1) M p₀} {B : Finset M} {π : B.complOpens → ℙ ℂ (Fin 2 → ℂ)}
-  {g : GL (Fin 2) ℂ} {X : Type*} {ψ₀' : X → M}
+  {g : GL (Fin 2) ℂ}
 
 omit [T1Space M] in
-/-- A map `ψ₀'` that avoids `B` at `z` lifts along `ofPunctured c` to a point off the base locus
-`blowdownPreimage c B` of the blowup. -/
-theorem ofPunctured_comp_notMem_blowdownPreimage {z : X} (hz : ψ₀' z ∉ B) :
-    (ofPunctured c ∘ ψ₀') z ∉ blowdownPreimage c B := by
-  simp [hz]
+/-- The lift `ofPunctured c x` of `x` lies on the base locus `blowdownPreimage c B` of the blowup
+exactly when `x ∈ B` and `x` is not the centre. -/
+theorem ofPunctured_mem_blowdownPreimage_iff {x : M} :
+    ofPunctured c x ∈ blowdownPreimage c B ↔ x ∈ B ∧ x ≠ p₀ := by
+  simp [mem_blowdownPreimage]
 
-/-- If `p₀ ∈ B`, then at a point where `ψ₀'` avoids `B`, the pencil map of the blowup takes on
-the lift `ofPunctured c ∘ ψ₀'` the value of `π` on `ψ₀'`. So the lift of a normalization keeps
-its pencil equation. -/
-theorem pencilMap_ofPunctured_comp (hp₀ : p₀ ∈ B) {z : X} (hz : ψ₀' z ∉ B) :
-    pencilMap c π g ((ofPunctured c ∘ ψ₀') z) = π ⟨ψ₀' z, Finset.mem_complOpens.2 hz⟩ := by
-  have hne : ψ₀' z ≠ p₀ := fun h ↦ hz (h ▸ hp₀)
-  have hB : blowdown c ((ofPunctured c ∘ ψ₀') z) ∈ B.complOpens := by
-    simpa using Finset.mem_complOpens.2 hz
+/-- If `p₀ ∈ B`, then at a point `x ∉ B` the pencil map of the blowup takes at the lift
+`ofPunctured c x` the value of `π` at `x`. -/
+theorem pencilMap_ofPunctured (hp₀ : p₀ ∈ B) {x : M} (hx : x ∉ B) :
+    pencilMap c π g (ofPunctured c x) = π ⟨x, Finset.mem_complOpens.2 hx⟩ := by
+  have hne : x ≠ p₀ := fun h ↦ hx (h ▸ hp₀)
+  have hB : blowdown c (ofPunctured c x) ∈ B.complOpens := by
+    simpa using Finset.mem_complOpens.2 hx
   rw [pencilMap_of_notMem (by simpa using hne) hB]
-  simp only [comp_apply, blowdown_ofPunctured]
-
+  simp only [blowdown_ofPunctured]
 
 /-- **The pencil equation of a lifted normalization.** Let `p₀ ∈ B`, and let `ψ'` avoid `B` on the
 punctured ball of radius `δ'`, with `π (ψ' z) = g' • [w]` there, for `w` the point `z` read in
 `Fin 2 → ℂ`. Then the pencil map of the blowup satisfies the same equation along the lift
 `ofPunctured c ∘ ψ'`, which avoids the base locus `blowdownPreimage c B` there
-(`ofPunctured_comp_notMem_blowdownPreimage`). -/
+(`ofPunctured_mem_blowdownPreimage_iff`). -/
 theorem pencilMap_ofPunctured_comp_eq_smul_mk (hp₀ : p₀ ∈ B) {δ' : ℝ}
     {ψ' : StdSpace (Fin 2) → M} {g' : GL (Fin 2) ℂ}
     (hB : ∀ z ∈ ball (0 : StdSpace (Fin 2)) δ', z ≠ 0 → ψ' z ∉ B)
@@ -265,7 +188,7 @@ theorem pencilMap_ofPunctured_comp_eq_smul_mk (hp₀ : p₀ ∈ B) {δ' : ℝ}
     pencilMap c π g ((ofPunctured c ∘ ψ') z) =
       g' • mk ℂ ((complexToRealEuclidean (Fin 2)).symm z)
         ((LinearEquiv.map_ne_zero_iff _).2 h0) := by
-  rw [pencilMap_ofPunctured_comp hp₀ (hB z hz h0), hπ z hz h0]
+  rw [comp_apply, pencilMap_ofPunctured hp₀ (hB z hz h0), hπ z hz h0]
 
 end Blowup
 
