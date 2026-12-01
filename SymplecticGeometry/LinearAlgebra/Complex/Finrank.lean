@@ -27,8 +27,10 @@ so this file states the dimension in the form `2 * r + 1 + 1`.
   `E` is twice its complex dimension, Mathlib's `finrank_real_of_complex`, as a `Fact`: the form
   in which complex structures on vector bundles with model fibre `E` take it.
 * `Complex.finrank_real_pi`: the real dimension of `ι → ℂ` is `2 * Fintype.card ι`.
-* `Complex.fact_finrank_fin_two_fun_eq_two_mul_finrank_self`: the real dimension of
-  `Fin 2 → ℝ` is twice the complex dimension of `ℂ`, as a `Fact`.
+* `Complex.fact_finrank_eq_two_mul_finrank_self`: a real vector space of dimension two has
+  twice the complex dimension of `ℂ`, as a `Fact`: the counterpart in dimension two of Tau Ceti's
+  `TauCeti.instFactFinrankFinTwo`.
+* `Complex.fact_finrank_fin_two_fun_eq_two_mul_finrank_self`: its case `Fin 2 → ℝ`.
 * `Complex.two_mul_finrank_self`: `2 * finrank ℂ ℂ = 1 + 1`, which identifies the index type
   `Fin (2 * finrank ℂ ℂ)` of real orientations of `ℂ` with `Fin 2`.
 * `Complex.finrank_real_eq_finrank_pi_succ_sub`: the real dimension `2` of `ℂ` is the difference
@@ -62,11 +64,18 @@ theorem fact_finrank_real_eq_two_mul_finrank (E : Type*) [AddCommGroup E] [Modul
 theorem finrank_real_pi (ι : Type*) [Fintype ι] : finrank ℝ (ι → ℂ) = 2 * Fintype.card ι := by
   rw [finrank_real_of_complex, finrank_fintype_fun_eq_card]
 
+/-- A real vector space `F` of dimension two has dimension twice the complex dimension of `ℂ`,
+as a `Fact`: the dimension convention of complex structures with model `ℂ` on real vector
+bundles with model fibre `F`. -/
+theorem fact_finrank_eq_two_mul_finrank_self {F : Type*} [AddCommGroup F] [Module ℝ F]
+    (h : finrank ℝ F = 2) : Fact (finrank ℝ F = 2 * finrank ℂ ℂ) :=
+  ⟨by rw [h, finrank_self]⟩
+
 /-- The real dimension of `Fin 2 → ℝ` is twice the complex dimension of `ℂ`, as a `Fact`. It is
 not a global instance; a file that needs it makes it a local one. -/
 theorem fact_finrank_fin_two_fun_eq_two_mul_finrank_self :
     Fact (finrank ℝ (Fin 2 → ℝ) = 2 * finrank ℂ ℂ) :=
-  ⟨by simp⟩
+  fact_finrank_eq_two_mul_finrank_self (finrank_fin_fun ℝ)
 
 /-- Twice the complex dimension of `ℂ` is `1 + 1`. -/
 theorem two_mul_finrank_self : 2 * finrank ℂ ℂ = 1 + 1 := by
