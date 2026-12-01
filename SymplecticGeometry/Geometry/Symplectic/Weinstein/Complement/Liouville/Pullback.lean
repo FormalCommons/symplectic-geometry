@@ -1,0 +1,275 @@
+/-
+Copyright (c) 2026 The FormalCommons contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: The FormalCommons contributors
+-/
+module
+
+public import SymplecticGeometry.Geometry.Symplectic.Weinstein.Complement.Liouville.Basic
+public import SymplecticGeometry.Geometry.Symplectic.Liouville.Completion
+import SymplecticGeometry.Geometry.Symplectic.Liouville.Scaling
+import SymplecticGeometry.Geometry.Manifold.Flow.Basic
+import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Pullback.Smooth
+
+/-!
+# The corrected primitive along the radial map
+
+This file is for Giroux's Proposition 5, continuing `Complement/Liouville/Basic.lean`. Let `W` be
+a strong filling `(W, σ_W, Y)` with a smooth map `ι : W → nonzeroOpens hs` that pulls the
+restriction of `σ` back to `σ_W` and sends `Y` to the Liouville field
+`X' = correctedLiouvilleField` of the corrected primitive `λ' = zeroSetPrimitive α k hα hs - dh`,
+as the region `W_ε` outside a thin tube does with its inclusion. Let `e : S ≃ ∂W` satisfy
+`ι (e φ) = Ψ (discBundlePolar (φ, ε))`, and let `Φ : ℝ × ∂W → nonzeroOpens hs` be the radial map
+`Φ (t, x) = Ψ (discBundlePolar (e⁻¹ x, ρ t))`, `ρ = radialRadius k ε`, at the times `t < T` with
+`ρ t < r₁`, where `T = -log (1 - π k ε²)`.
+
+Then at those times `Φ` pulls `λ'` back to the symplectization form `-(e^t α)` of the contact
+form `α = fillingContactForm σ_W Y` of `∂W`
+(`PowerBundle.mpullback_radialMap_correctedPrimitive`); for `t > -collarWidth` this is minus the
+pull-back of the primitive of the completion of `W` along its end, by
+`IsStrongFilling.mpullback_completionEnd_completionPrimitive` and Tau Ceti's
+`SmoothForm.symplectization_neg`. At those times `Φ` also pulls `σ` back to the pull-back of the
+form of the completion along its end (`PowerBundle.mpullback_radialMap_eq_completionForm`).
+
+The proof: `ι_{X'} σ = λ'` by the definition of `X'` and `dλ' = σ` on `nonzeroOpens hs`
+(`mextDeriv_zeroSetPrimitive_sub_mextDerivₗ`), so `X'` is the Liouville field of `λ'`. The lines
+of `Φ` are integral curves of `X'` (`isMIntegralCurveOn_correctedLiouvilleField_radialRadius`) on
+an interval `(a, T)` around `0` and `t`, since `ρ` decreases, so the Liouville scaling
+`TauCeti.mpullback_apply_eq_symplectization_of_isMIntegralCurveOn` writes `Φ^* λ'` as `e^t`
+times the pull-back of `λ'` to the slice `t = 0`. That slice is `ι` on `∂W`, and `ι` pulls
+`λ' = ι_{X'} σ` back to `ι_Y σ_W` (Tau Ceti's `mpullback_interior`), whose restriction to `∂W` is
+`-α`. Taking exterior derivatives near `(t, x)` gives the statement for `σ`.
+
+## Main results
+
+* `SymplecticGeometry.PowerBundle.mpullback_radialMap_correctedPrimitive`: the radial map pulls
+  the corrected primitive back to `-(e^t α)`.
+* `SymplecticGeometry.PowerBundle.mpullback_radialMap_eq_completionForm`: the radial map pulls
+  `σ` back to the form of the completion on its end.
+
+## References
+
+* [E. Giroux, *Remarks on Donaldson's symplectic submanifolds*][Giroux2017], Section A, proof of
+  Proposition 5.
+* [D. McDuff and D. Salamon, *Introduction to Symplectic Topology*][McDuffSalamon2017], §3.5.
+-/
+
+public section
+
+open Bundle Set Filter TauCeti TauCeti.OrthonormalFrameBundle Real
+open scoped Manifold ContDiff Topology
+
+namespace SymplecticGeometry
+
+attribute [local instance] finrank_real_complex_fact'
+
+namespace PowerBundle
+
+variable {EB HB B : Type*} [NormedAddCommGroup EB] [NormedSpace ℝ EB] [TopologicalSpace HB]
+  {IB : ModelWithCorners ℝ EB HB} [TopologicalSpace B] [ChartedSpace HB B] [IsManifold IB ∞ B]
+  [FiniteDimensional ℝ EB] [IB.Boundaryless] {k : ℤ}
+  {E H M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
+  [TopologicalSpace H]
+  {I : ModelWithCorners ℝ E H} [TopologicalSpace M] [ChartedSpace H M] [IsManifold I ∞ M]
+  [I.Boundaryless] [T2Space M]
+  {P : M → Type*} [TopologicalSpace (TotalSpace Circle P)] [∀ x, TopologicalSpace (P x)]
+  [FiberBundle Circle P] [∀ x, MulAction Circleᵐᵒᵖ (P x)] [PrincipalBundle Circle P]
+  [ContMDiffFiberBundle ∞ Circle P I (𝓡 1)] [∀ x, Nonempty (P x)]
+  {α : SmoothForm (I.prod (𝓡 1)) (ManifoldTotalSpace Circle P) ℝ 1}
+  {s : Π x, PowerBundle P k x} {σ : SmoothTwoForm I M}
+  (f : C^∞⟮IB, B; I, M⟯)
+  {Ψ : PartialDiffeomorph (IB.prod 𝓘(ℝ, PowerModel k)) I
+    (discBundleOpens ((f : B → M) *ᵖ P) k) M ∞}
+  {n : ℕ} {W : Type*} [TopologicalSpace W] [ChartedSpace (EuclideanHalfSpace (n + 1)) W]
+  [IsManifold (𝓡∂ (n + 1)) ∞ W] [T2Space W] [CompactSpace ((𝓡∂ (n + 1)).boundary W)]
+  {σW : SmoothTwoForm (𝓡∂ (n + 1)) W} {U : Set W} {Y : (x : W) → TangentSpace (𝓡∂ (n + 1)) x}
+
+omit [T2Space W] [CompactSpace ((𝓡∂ (n + 1)).boundary W)] in
+/-- **The radial map pulls the corrected primitive back to the symplectization form.** In the
+setting of `isMIntegralCurveOn_correctedLiouvilleField_radialRadius`, with `M` Hausdorff and
+boundaryless, `α` of curvature `-(2π) σ`, and `λ' = zeroSetPrimitive α k hα hs - dh` with
+Liouville field `X' = correctedLiouvilleField`, let `(W, σ_W, Y)` be a strong filling and
+`ι : W → nonzeroOpens hs` a smooth map that pulls the restriction of `σ` back to `σ_W` and sends
+`Y` to `X'`. Let `0 < ε < r₁` with `π k ε² < 1`, `ρ = radialRadius k ε`,
+`T = -log (1 - π k ε²)`, and `e` a bijection from the frames `S` onto `∂W` with
+`ι (e φ) = Ψ (discBundlePolar (φ, ε))`. If `Φ : ℝ × ∂W → nonzeroOpens hs` is
+`Ψ (discBundlePolar (e⁻¹ x, ρ t))` at the points `(t, x)` with `t < T` and `ρ t < r₁`, then at
+each such point `Φ` pulls `λ'` back to the symplectization form of `-fillingContactForm σ_W Y`. -/
+theorem mpullback_radialMap_correctedPrimitive (hk : 0 < k) (hα : IsCircleConnectionForm α)
+    (hασ : hα.curvature = -(2 * π) • σ)
+    {τ : SmoothForm IB B ℝ 2}
+    (hcurv : (k : ℝ) • (hα.mpullback_pullbackLift f).curvature = -(2 * π * k) • τ)
+    (hτ : SmoothTwoForm.IsNondegenerate τ)
+    (hΨ : SmoothTwoForm.IsSymplecticMapOn
+      (SmoothForm.mpullback (Subtype.val : discBundleOpens ((f : B → M) *ᵖ P) k → _)
+        contMDiff_subtypeVal
+        (modelForm k τ (isConnectionForm_mapCoeff_iff.2 (hα.mpullback_pullbackLift f)))) σ Ψ
+      Ψ.source)
+    (hs : ContMDiff I (I.prod 𝓘(ℝ, PowerModel k)) ∞
+      fun x ↦ TotalSpace.mk' (PowerModel k) x (s x))
+    (h0 : ∀ b, s (Ψ (discBundleZeroSection IB ((f : B → M) *ᵖ P) k b)) = 0)
+    (hσ : SmoothTwoForm.IsNondegenerate
+      (SmoothForm.mpullback (Subtype.val : nonzeroOpens hs → M) contMDiff_subtypeVal σ))
+    {h : M → ℝ} (hh : ContMDiffOn I 𝓘(ℝ) ∞ h (nonzeroOpens hs)) {r₁ : ℝ}
+    (hband : {p : ManifoldTotalSpace Circle
+          (Fiber ℂ (PowerModel k) (PowerBundle ((f : B → M) *ᵖ P) k) ℂ) × ℝ | |p.2| < r₁} ⊆
+        polarQuotientOpens Ψ hs h0)
+    (hprim : ∀ (p : polarQuotientOpens Ψ hs h0) (hp : 0 < p.val.2), p.val.2 < r₁ →
+        ∀ v : TangentSpace ((IB.prod (𝓡 1)).prod 𝓘(ℝ)) p,
+          (zeroSetPrimitive α k hα hs).val
+              ⟨tubePolarMap Ψ hs h0 p, tubePolarMap_mem_nonzeroOpens hs h0 hp.ne'⟩
+              ![mfderiv ((IB.prod (𝓡 1)).prod 𝓘(ℝ)) I (tubePolarMap Ψ hs h0) p v] -
+            (show ℝ from mfderiv I 𝓘(ℝ) h (tubePolarMap Ψ hs h0 p)
+              (mfderiv ((IB.prod (𝓡 1)).prod 𝓘(ℝ)) I (tubePolarMap Ψ hs h0) p v)) =
+          (spherePrimitive k (hα.mpullback_pullbackLift f)).val p ![v])
+    (hW : IsStrongFilling σW U Y) {ι : W → nonzeroOpens hs}
+    (hι : ContMDiff (𝓡∂ (n + 1)) I ∞ ι)
+    (hισ : SmoothForm.mpullback ι hι
+      (SmoothForm.mpullback (Subtype.val : nonzeroOpens hs → M) contMDiff_subtypeVal σ) = σW)
+    (hιY : ∀ p, mfderiv (𝓡∂ (n + 1)) I ι p (Y p) = correctedLiouvilleField k α hα hs hσ hh (ι p))
+    (e : ManifoldTotalSpace Circle (Fiber ℂ (PowerModel k) (PowerBundle ((f : B → M) *ᵖ P) k) ℂ) ≃
+      (𝓡∂ (n + 1)).boundary W)
+    {ε : ℝ} (hε : 0 < ε) (hkε : π * k * ε ^ 2 < 1) (hεr : ε < r₁)
+    (he : ∀ φ, (ι (e φ) : M) = Ψ (discBundlePolar ((f : B → M) *ᵖ P) k (φ, ε)))
+    {Φ : ℝ × (𝓡∂ (n + 1)).boundary W → nonzeroOpens hs}
+    (hΦ : ∀ t x, t < -log (1 - π * k * ε ^ 2) → radialRadius k ε t < r₁ →
+      (Φ (t, x) : M) = Ψ (discBundlePolar ((f : B → M) *ᵖ P) k (e.symm x, radialRadius k ε t)))
+    {t : ℝ} (ht : t < -log (1 - π * k * ε ^ 2)) (htr : radialRadius k ε t < r₁)
+    (x : (𝓡∂ (n + 1)).boundary W) :
+    mpullback (𝓘(ℝ).prod (𝓡 n)) I Φ
+        (zeroSetPrimitive α k hα hs - mextDerivₗ I 0 (SmoothForm.ofFunction
+          ⟨h ∘ Subtype.val, hh.comp_contMDiff contMDiff_subtypeVal fun x ↦ x.property⟩)).val
+        (t, x) =
+      (-fillingContactForm σW ⟨Y, hW.isOutwardPointingField.contMDiff⟩).symplectization.val
+        (t, x) := by
+  have hk' : (0 : ℝ) < k := Int.cast_pos.2 hk
+  set σN := SmoothForm.mpullback (Subtype.val : nonzeroOpens hs → M) contMDiff_subtypeVal σ
+  set X' := correctedLiouvilleField k α hα hs hσ hh with hX'
+  set β := zeroSetPrimitive α k hα hs - mextDerivₗ I 0 (SmoothForm.ofFunction
+    ⟨h ∘ Subtype.val, hh.comp_contMDiff contMDiff_subtypeVal fun x ↦ x.property⟩)
+  -- `X'` is the Liouville field of `λ'`: `ι_{X'} dλ' = ι_{X'} σ = λ'`.
+  have hβ : RoughForm.interior X' σN.val = β.val := by
+    rw [hX', correctedLiouvilleField_def]
+    exact hσ.interior_interiorEquiv_symm _
+  have hZα : (mextDeriv β.val).interior X' = β.val := by
+    rw [mextDeriv_zeroSetPrimitive_sub_mextDerivₗ α hα hασ hk.ne' hs]
+    exact hβ
+  obtain ⟨a, hta, h0a, hsub⟩ := exists_Ioo_subset_radialRadius_lt hk' hε hkε hεr ht htr
+  have hΦZ (y : (𝓡∂ (n + 1)).boundary W) :
+      IsMIntegralCurveOn (fun t ↦ Φ (t, y)) X' (Ioo a (-log (1 - π * k * ε ^ 2))) :=
+    (isMIntegralCurveOn_correctedLiouvilleField_radialRadius f hk hα hcurv hτ hΨ hs h0 hσ hh hband
+      hprim hkε (e.symm y) (fun t ht htr ↦ hΦ t y ht htr)).mono hsub
+  -- The slice `t = 0` is `ι` on `∂W`.
+  have hslice : (fun y ↦ Φ (0, y)) = ι ∘ Subtype.val := by
+    funext y
+    apply Subtype.ext
+    rw [hΦ 0 y (h0a.2) (hsub h0a).2, radialRadius_zero hk' hε.le, Function.comp_apply, ← he,
+      e.apply_symm_apply]
+  have hΦ₀ : ContMDiff (𝓡 n) I ∞ fun y ↦ Φ (0, y) :=
+    hslice ▸ hι.comp (isSmoothEmbedding_subtypeVal_boundary W).contMDiff
+  rw [mpullback_apply_eq_symplectization_of_isMIntegralCurveOn X'.contMDiff hZα hΦZ h0a hΦ₀ hta x,
+    sub_zero]
+  -- `ι` pulls `λ' = ι_{X'} σ` back to `ι_Y σ_W`, so the slice pulls it back to `-α`.
+  have hpull : SmoothForm.mpullback (ι ∘ Subtype.val)
+      (hι.comp (isSmoothEmbedding_subtypeVal_boundary W).contMDiff) β =
+      -fillingContactForm σW ⟨Y, hW.isOutwardPointingField.contMDiff⟩ := by
+    rw [← SmoothForm.mpullback_mpullback Subtype.val ι
+      (isSmoothEmbedding_subtypeVal_boundary W).contMDiff hι, fillingContactForm_def, neg_neg]
+    congr 1
+    rw [SmoothForm.mpullback_eq_iff, ← hβ, SmoothTwoForm.coe_interiorₗ,
+      mpullback_interior _ _ _ _ hιY, (SmoothForm.mpullback_eq_iff hι).1 hισ]
+    rw [ContMDiffSection.coeFn_mk]
+  have hslice' : ∀ (g : (𝓡∂ (n + 1)).boundary W → nonzeroOpens hs)
+      (hg : ContMDiff (𝓡 n) I ∞ g), g = ι ∘ Subtype.val →
+      SmoothForm.mpullback g hg β =
+        -fillingContactForm σW ⟨Y, hW.isOutwardPointingField.contMDiff⟩ := by
+    rintro g hg rfl
+    exact hpull
+  rw [hslice' _ hΦ₀ hslice]
+
+
+/-- **The radial map pulls `σ` back to the form of the completion.** In the setting of
+`mpullback_radialMap_correctedPrimitive`, at each point `(t, x)` with `-collarWidth < t < T` and
+`ρ t < r₁`, the map `Φ` pulls the restriction of `σ` to `nonzeroOpens hs` back to the pull-back
+of the form `completionForm` of the completion of `W` along its end `completionEnd`. -/
+theorem mpullback_radialMap_eq_completionForm (hk : 0 < k) (hα : IsCircleConnectionForm α)
+    (hασ : hα.curvature = -(2 * π) • σ)
+    {τ : SmoothForm IB B ℝ 2}
+    (hcurv : (k : ℝ) • (hα.mpullback_pullbackLift f).curvature = -(2 * π * k) • τ)
+    (hτ : SmoothTwoForm.IsNondegenerate τ)
+    (hΨ : SmoothTwoForm.IsSymplecticMapOn
+      (SmoothForm.mpullback (Subtype.val : discBundleOpens ((f : B → M) *ᵖ P) k → _)
+        contMDiff_subtypeVal
+        (modelForm k τ (isConnectionForm_mapCoeff_iff.2 (hα.mpullback_pullbackLift f)))) σ Ψ
+      Ψ.source)
+    (hs : ContMDiff I (I.prod 𝓘(ℝ, PowerModel k)) ∞
+      fun x ↦ TotalSpace.mk' (PowerModel k) x (s x))
+    (h0 : ∀ b, s (Ψ (discBundleZeroSection IB ((f : B → M) *ᵖ P) k b)) = 0)
+    (hσ : SmoothTwoForm.IsNondegenerate
+      (SmoothForm.mpullback (Subtype.val : nonzeroOpens hs → M) contMDiff_subtypeVal σ))
+    {h : M → ℝ} (hh : ContMDiffOn I 𝓘(ℝ) ∞ h (nonzeroOpens hs)) {r₁ : ℝ}
+    (hband : {p : ManifoldTotalSpace Circle
+          (Fiber ℂ (PowerModel k) (PowerBundle ((f : B → M) *ᵖ P) k) ℂ) × ℝ | |p.2| < r₁} ⊆
+        polarQuotientOpens Ψ hs h0)
+    (hprim : ∀ (p : polarQuotientOpens Ψ hs h0) (hp : 0 < p.val.2), p.val.2 < r₁ →
+        ∀ v : TangentSpace ((IB.prod (𝓡 1)).prod 𝓘(ℝ)) p,
+          (zeroSetPrimitive α k hα hs).val
+              ⟨tubePolarMap Ψ hs h0 p, tubePolarMap_mem_nonzeroOpens hs h0 hp.ne'⟩
+              ![mfderiv ((IB.prod (𝓡 1)).prod 𝓘(ℝ)) I (tubePolarMap Ψ hs h0) p v] -
+            (show ℝ from mfderiv I 𝓘(ℝ) h (tubePolarMap Ψ hs h0 p)
+              (mfderiv ((IB.prod (𝓡 1)).prod 𝓘(ℝ)) I (tubePolarMap Ψ hs h0) p v)) =
+          (spherePrimitive k (hα.mpullback_pullbackLift f)).val p ![v])
+    (hW : IsStrongFilling σW U Y) {ι : W → nonzeroOpens hs}
+    (hι : ContMDiff (𝓡∂ (n + 1)) I ∞ ι)
+    (hισ : SmoothForm.mpullback ι hι
+      (SmoothForm.mpullback (Subtype.val : nonzeroOpens hs → M) contMDiff_subtypeVal σ) = σW)
+    (hιY : ∀ p, mfderiv (𝓡∂ (n + 1)) I ι p (Y p) = correctedLiouvilleField k α hα hs hσ hh (ι p))
+    (e : ManifoldTotalSpace Circle (Fiber ℂ (PowerModel k) (PowerBundle ((f : B → M) *ᵖ P) k) ℂ) ≃
+      (𝓡∂ (n + 1)).boundary W)
+    {ε : ℝ} (hε : 0 < ε) (hkε : π * k * ε ^ 2 < 1) (hεr : ε < r₁)
+    (he : ∀ φ, (ι (e φ) : M) = Ψ (discBundlePolar ((f : B → M) *ᵖ P) k (φ, ε)))
+    {Φ : ℝ × (𝓡∂ (n + 1)).boundary W → nonzeroOpens hs}
+    (hΦ : ∀ t x, t < -log (1 - π * k * ε ^ 2) → radialRadius k ε t < r₁ →
+      (Φ (t, x) : M) = Ψ (discBundlePolar ((f : B → M) *ᵖ P) k (e.symm x, radialRadius k ε t)))
+    {t : ℝ} (ht : t < -log (1 - π * k * ε ^ 2)) (htr : radialRadius k ε t < r₁)
+    (htc : -hW.collarWidth < t) (x : (𝓡∂ (n + 1)).boundary W) :
+    mpullback (𝓘(ℝ).prod (𝓡 n)) I Φ
+        (SmoothForm.mpullback (Subtype.val : nonzeroOpens hs → M) contMDiff_subtypeVal σ).val
+        (t, x) =
+      mpullback (𝓘(ℝ).prod (𝓡 n)) (𝓡 (n + 1)) hW.completionEnd hW.completionForm.val (t, x) := by
+  have hk' : (0 : ℝ) < k := Int.cast_pos.2 hk
+  -- Near `(t, x)`, the map `Φ` pulls `λ'` back to the symplectization form of `-α`.
+  have hopen : IsOpen {q : ℝ × (𝓡∂ (n + 1)).boundary W |
+      q.1 < -log (1 - π * k * ε ^ 2) ∧ radialRadius k ε q.1 < r₁} :=
+    (isOpen_Iio.preimage continuous_fst).inter
+      (isOpen_Iio.preimage ((continuous_radialRadius k ε).comp continuous_fst))
+  have hev : ∀ᶠ q in 𝓝 (t, x), mpullback (𝓘(ℝ).prod (𝓡 n)) I Φ
+        (zeroSetPrimitive α k hα hs - mextDerivₗ I 0 (SmoothForm.ofFunction
+          ⟨h ∘ Subtype.val, hh.comp_contMDiff contMDiff_subtypeVal fun x ↦ x.property⟩)).val q =
+      (-fillingContactForm σW ⟨Y, hW.isOutwardPointingField.contMDiff⟩).symplectization.val q :=
+    eventually_of_mem (hopen.mem_nhds ⟨ht, htr⟩) fun q hq ↦
+      mpullback_radialMap_correctedPrimitive f hk hα hασ hcurv hτ hΨ hs h0 hσ hh hband hprim hW
+        hι hισ hιY e hε hkε hεr he hΦ hq.1 hq.2 q.2
+  -- `Φ` is smooth at `(t, x)`, as the flow of `X'` out of the slice `t = 0`.
+  obtain ⟨a, hta, h0a, hsub⟩ := exists_Ioo_subset_radialRadius_lt hk' hε hkε hεr ht htr
+  have hslice : (fun y ↦ Φ (0, y)) = ι ∘ Subtype.val := by
+    funext y
+    apply Subtype.ext
+    rw [hΦ 0 y (h0a.2) (hsub h0a).2, radialRadius_zero hk' hε.le, Function.comp_apply, ← he,
+      e.apply_symm_apply]
+  have hΦt : ContMDiffAt (𝓘(ℝ).prod (𝓡 n)) I ∞ Φ (t, x) :=
+    contMDiffAt_of_isMIntegralCurveOn le_top (correctedLiouvilleField k α hα hs hσ hh).contMDiff
+      (fun y ↦ (isMIntegralCurveOn_correctedLiouvilleField_radialRadius f hk hα hcurv hτ hΨ hs h0
+        hσ hh hband hprim hkε (e.symm y) (fun t ht htr ↦ hΦ t y ht htr)).mono hsub) h0a
+      (hslice ▸ hι.comp (isSmoothEmbedding_subtypeVal_boundary W).contMDiff) hta x
+  -- Taking exterior derivatives, with `dλ' = σ`.
+  rw [← mextDeriv_zeroSetPrimitive_sub_mextDerivₗ α hα hασ hk.ne' hs,
+    mpullback_mextDeriv_at (hΦt.of_le (by simp)) ((SmoothForm.contMDiff _ _).of_le (by simp)),
+    mextDeriv_congr_of_eventuallyEq hev,
+    hW.mpullback_completionEnd_completionForm (t, x) ⟨htc, trivial⟩, mextDerivₗ_apply]
+
+end PowerBundle
+
+end SymplecticGeometry
+
+end
