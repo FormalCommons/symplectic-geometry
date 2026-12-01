@@ -272,11 +272,9 @@ theorem contMDiffAt_pencilMap
   have hD : x ∉ exceptionalDivisor c := fun h ↦ hr (by
     obtain ⟨y, -, rfl⟩ := (mem_exceptionalDivisor_iff c).1 h
     exact mem_range_self y)
-  have hB : blowdown c x ∉ B := fun h ↦ hx (mem_blowdownPreimage.2
-    ⟨h, by rwa [Ne, blowdown_eq_center_iff]⟩)
   -- Near `x`, the pencil map is `π` composed with a lift of the blowdown to `B.complOpens`.
   obtain ⟨f, hfl, hf, -⟩ :=
-    exists_isLocalDiffeomorphAt_lift_blowdown c hD (Finset.mem_complOpens.2 hB)
+    exists_isLocalDiffeomorphAt_lift_blowdown c hD ((blowdown_mem_complOpens_iff hD).2 hx)
   exact ((hπs (f x)).comp x hfl.contMDiffAt).congr_of_eventuallyEq
     (pencilMap_eventuallyEq_comp hD hf)
 
