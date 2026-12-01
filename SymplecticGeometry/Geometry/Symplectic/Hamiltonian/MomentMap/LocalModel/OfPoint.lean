@@ -187,7 +187,8 @@ theorem _root_.TauCeti.SmoothTwoForm.IsNondegenerate.mfderiv_symplecticSliceRepr
           (fun k : stabilizer G x ↦ eV.symm (hσ.symplecticSliceRepresentation hσG k (eV v))) 1 ζ =
         eV.symm ((hσ.symplecticSliceIsotropyAction hσG
           ⟨(stabilizer G x).subtype.groupLieAlgebraMap 𝓘(ℝ, F) I ζ,
-            d.groupLieAlgebraMap_subtype_mem_isotropy (I' := I') ζ⟩ :
+            (TauCeti.Lie.range_groupLieAlgebraMap_subtype_stabilizer (I' := I') d).le
+              (LinearMap.mem_range_self _ ζ)⟩ :
             Module.End ℝ (hσ.SymplecticSlice (InfinitesimalAction.fundamental I G I' M) x))
           (eV v)) := by
   intro _ ζ v

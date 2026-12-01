@@ -249,7 +249,8 @@ theorem mfderiv_tangentRepresentation_apply_one
           (fun h : stabilizer G x ↦ show E' from tangentRepresentation hd h v) 1 ζ =
         isotropyLinearization I' x
           ⟨(stabilizer G x).subtype.groupLieAlgebraMap 𝓘(ℝ, F) I ζ,
-            d.groupLieAlgebraMap_subtype_mem_isotropy (I' := I') ζ⟩ v :=
+            (Lie.range_groupLieAlgebraMap_subtype_stabilizer (I' := I') d).le
+              (LinearMap.mem_range_self _ ζ)⟩ v :=
   -- Restricting along the inclusion of `G_x` into itself changes nothing.
   mfderiv_tangentRepresentation_restrict_inclusion_apply_one le_rfl d hd
 

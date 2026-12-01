@@ -268,16 +268,6 @@ theorem groupLieAlgebraMap_subtype_mem_isotropy_of_le {x : M}
   rw [lieSubalgebraOfSubgroup_stabilizer (I' := I') h₁ x] at hX'
   exact hXζ ▸ hX'
 
-omit [IsTopologicalGroup G] in
-/-- For any embedded Lie subgroup structure on the stabilizer `G_x`, the differential at `1` of the
-inclusion `G_x → G` takes values in the isotropy algebra `𝔤_x = {ξ | ξ_M(x) = 0}`. -/
-theorem groupLieAlgebraMap_subtype_mem_isotropy {x : M}
-    (d : EmbeddedLieSubgroupData I (MulAction.stabilizer G x) F) :
-    let _ := d.chartedSpace
-    ∀ ζ, (MulAction.stabilizer G x).subtype.groupLieAlgebraMap 𝓘(ℝ, F) I ζ ∈
-      (InfinitesimalAction.fundamental I G I' M).isotropy x :=
-  d.groupLieAlgebraMap_subtype_mem_isotropy_of_le (I' := I') le_rfl
-
 /-- **The tangent space at `1` of the identity component of a stabilizer, as the isotropy
 algebra.** For an embedded Lie subgroup structure on the identity component `K` of `G_x`, the
 differential at `1` of the inclusion `K → G`, with its codomain cut down to its range
