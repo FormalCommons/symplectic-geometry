@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Symplectic.Fibration.DiscBundle.Basic
+import Mathlib.MeasureTheory.Integral.CircleIntegral
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.Prod
 import SymplecticGeometry.Geometry.Manifold.GroupAction.Circle
 import TauCeti.Geometry.Manifold.ContMDiff.MFDeriv
@@ -57,15 +58,17 @@ All in the namespace `SymplecticGeometry.PowerBundle`:
 ## Implementation notes
 
 The derivative on `(0, 1)` is that of the slice `r ↦ discBundlePolar Q k (φ, r)` at `0` on `1`
-(`MDifferentiableAt.mfderiv_apply_zero_mk`). Read in the total space of
-`PowerBundle Q k`, this slice is near `0` the line `r ↦ r • φ 1` of the fibre over `x`, whose
-velocity has normal class `φ 1` under `discBundleZeroSectionNormalEquiv`
+(`MDifferentiableAt.mfderiv_apply_zero_mk`), and this slice is `discBundleFrameMap Q k x φ` along
+the real axis (`discBundleFrameMap_ofReal`). Read in the total space of `PowerBundle Q k`,
+`discBundleFrameMap Q k x φ` is near `0` the linear map `φ` into the fibre over `x`, whose
+derivative on `v` has normal class `φ v` under `discBundleZeroSectionNormalEquiv`
 (`discBundleZeroSectionNormalEquiv_normalClass_mfderiv`).
 
 The circle derivative is computed by writing `ξ φ` as the velocity of the orbit
 `t ↦ φ · e^{it}` (`rightFundamentalVectorField_circleLieGenerator_eq_mfderiv`); by
 `Bundle.sphereScale_homeomorph_op_smul`, the polar map at radius `r` along that orbit is
-`discBundleFrameMap Q k x φ` along the circle `t ↦ r e^{it}`, whose velocity at `0` is `r i`.
+`discBundleFrameMap Q k x φ` along the circle `circleMap 0 r`, whose velocity at `0` is `r i`
+(`hasDerivAt_circleMap`).
 
 ## References
 
@@ -85,6 +88,11 @@ attribute [local instance] finrank_real_complex_fact'
 
 namespace SymplecticGeometry
 
+/-- The set of the points `z` of a normed group with `c ‖z‖² < 1` is open. -/
+theorem isOpen_setOf_mul_norm_sq_lt {E : Type*} [SeminormedAddCommGroup E] (c : ℝ) :
+    IsOpen {z : E | c * ‖z‖ ^ 2 < 1} :=
+  isOpen_lt (continuous_const.mul (continuous_norm.pow 2)) continuous_const
+
 namespace PowerBundle
 
 variable {EB HB B : Type*} [NormedAddCommGroup EB] [NormedSpace ℝ EB] [TopologicalSpace HB]
@@ -94,51 +102,7 @@ variable {EB HB B : Type*} [NormedAddCommGroup EB] [NormedSpace ℝ EB] [Topolog
   [FiberBundle Circle Q] [∀ b, MulAction Circleᵐᵒᵖ (Q b)] [PrincipalBundle Circle Q]
   [ContMDiffFiberBundle ∞ Circle Q IB (𝓡 1)] {k : ℤ}
 
-/-- **The radial derivative of the polar map at the zero section.** For a unitary frame `φ` of
-the fibre of `PowerBundle Q k` over `x`, the derivative of the polar map `discBundlePolar Q k` at
-`(φ, 0)`, a point of the zero section, on the radial vector `(0, 1)` has the normal class to the
-zero section that corresponds to the unit vector `φ 1` under
-`discBundleZeroSectionNormalEquiv`. -/
-theorem normalClass_mfderiv_discBundlePolar_zero (x : B)
-    (φ : Fiber ℂ (PowerModel k) (PowerBundle Q k) ℂ x) :
-    (discBundleZeroSection IB Q k).isImmersion.normalClass x ENat.coe_top_ne_zero
-        (mfderiv ((IB.prod (𝓡 1)).prod 𝓘(ℝ)) (IB.prod 𝓘(ℝ, PowerModel k)) (discBundlePolar Q k)
-          (ManifoldTotalSpace.homeomorph _ _ ⟨x, φ⟩, 0) (0, 1)) =
-      (discBundleZeroSectionNormalEquiv IB Q k x).symm (φ.frame 1) := by
-  set Φ := ManifoldTotalSpace.homeomorph Circle (Fiber ℂ (PowerModel k) (PowerBundle Q k) ℂ)
-    ⟨x, φ⟩
-  set e := ManifoldTotalSpace.homeomorph (PowerModel k) (PowerBundle Q k)
-  -- The polar map is smooth near `(φ, 0)`.
-  have hpolar : MDifferentiableAt ((IB.prod (𝓡 1)).prod 𝓘(ℝ)) (IB.prod 𝓘(ℝ, PowerModel k))
-      (discBundlePolar Q k) (Φ, 0) :=
-    (contMDiffAt_discBundlePolar IB (by simp)).mdifferentiableAt (by simp)
-  have hslice : MDifferentiableAt 𝓘(ℝ) (IB.prod 𝓘(ℝ, PowerModel k))
-      (fun r : ℝ ↦ discBundlePolar Q k (Φ, r)) 0 :=
-    hpolar.comp (0 : ℝ) (mdifferentiableAt_const.prodMk mdifferentiableAt_id)
-  -- Read in the total space, the slice `r ↦ discBundlePolar Q k (Φ, r)` is the line `r ↦ r • φ 1`
-  -- near `0`.
-  have hline : (e.symm ∘ Subtype.val) ∘ (fun r : ℝ ↦ discBundlePolar Q k (Φ, r)) =ᶠ[nhds 0]
-      fun r ↦ TotalSpace.mk' (PowerModel k) x
-        (ContinuousLinearMap.toSpanSingleton ℝ (φ.frame 1) r) := by
-    have h0 : {r : ℝ | π * k * r ^ 2 < 1} ∈ nhds (0 : ℝ) :=
-      (isOpen_lt (continuous_const.mul (continuous_id.pow 2)) continuous_const).mem_nhds
-        (by simp)
-    filter_upwards [h0] with r hr
-    simp [val_discBundlePolar (p := (Φ, r)) hr, e, Φ]
-  -- The derivative on `(0, 1)` is the velocity of the slice at `0`.
-  have hderiv : mfderiv ((IB.prod (𝓡 1)).prod 𝓘(ℝ)) (IB.prod 𝓘(ℝ, PowerModel k))
-      (discBundlePolar Q k) (Φ, 0) (0, 1) =
-        mfderiv 𝓘(ℝ) (IB.prod 𝓘(ℝ, PowerModel k))
-          (Subtype.val ∘ fun r : ℝ ↦ discBundlePolar Q k (Φ, r)) 0 1 :=
-    (hpolar.mfderiv_apply_zero_mk 1).trans
-      ((TauCeti.Manifold.mfderiv_subtype_val_apply (I := IB.prod 𝓘(ℝ, PowerModel k))
-        (discBundlePolar Q k (Φ, 0)) _).symm.trans (mfderiv_comp_apply _
-          (contMDiff_subtypeVal.mdifferentiableAt (n := 1) (by simp)) hslice _).symm)
-  rw [ContinuousLinearEquiv.eq_symm_apply, hderiv]
-  refine (discBundleZeroSectionNormalEquiv_normalClass_mfderiv hline 1).trans ?_
-  exact (ContinuousLinearMap.toSpanSingleton_apply _ _ _).trans (one_smul ℝ _)
-
-/-! ### The circle derivative of the polar map near the slice -/
+/-! ### The line of a frame, and the derivatives of the polar map near the slice -/
 
 variable (Q k) in
 /-- The **line of a frame in the disc bundle**: for a unitary frame `φ` of the fibre of
@@ -186,13 +150,11 @@ theorem contMDiffAt_discBundleFrameMap {x : B}
     {φ : Fiber ℂ (PowerModel k) (PowerBundle Q k) ℂ x} {z : ℂ} (hz : π * k * ‖z‖ ^ 2 < 1) :
     ContMDiffAt 𝓘(ℝ, ℂ) (IB.prod 𝓘(ℝ, PowerModel k)) ∞ (discBundleFrameMap Q k x φ) z := by
   rw [← ContMDiffAt.subtypeVal_comp_iff]
-  have hU : {z : ℂ | π * k * ‖z‖ ^ 2 < 1} ∈ nhds z :=
-    (isOpen_lt (continuous_const.mul (continuous_norm.pow 2)) continuous_const).mem_nhds hz
   refine (((ManifoldTotalSpace.contMDiff_homeomorph (IB := IB) ∞ (PowerModel k)
     (PowerBundle Q k)).comp (TauCeti.Manifold.contMDiff_totalSpaceMk (IB := IB) x)).comp
       (φ.frame.toContinuousLinearEquiv.toContinuousLinearMap.restrictScalars ℝ).contMDiff
       ).contMDiffAt.congr_of_eventuallyEq ?_
-  filter_upwards [hU] with z hz
+  filter_upwards [(isOpen_setOf_mul_norm_sq_lt _).mem_nhds hz] with z hz
   exact val_discBundleFrameMap hz
 
 /-- **The normal class of the derivative of the line of a frame at `0`.** For a unitary frame `φ`
@@ -212,13 +174,45 @@ theorem normalClass_mfderiv_discBundleFrameMap_zero (x : B)
         (discBundleFrameMap Q k x φ 0) _).symm.trans (mfderiv_comp_apply _
       (contMDiff_subtypeVal.mdifferentiableAt (n := 1) (by simp))
       ((contMDiffAt_discBundleFrameMap (IB := IB) h0).mdifferentiableAt (by simp)) _).symm
-  have hU : {z : ℂ | π * k * ‖z‖ ^ 2 < 1} ∈ nhds (0 : ℂ) :=
-    (isOpen_lt (continuous_const.mul (continuous_norm.pow 2)) continuous_const).mem_nhds h0
   rw [ContinuousLinearEquiv.eq_symm_apply, hderiv]
   refine discBundleZeroSectionNormalEquiv_normalClass_mfderiv
     (L := φ.frame.toContinuousLinearEquiv.toContinuousLinearMap.restrictScalars ℝ) ?_ v
-  filter_upwards [hU] with z hz
+  filter_upwards [(isOpen_setOf_mul_norm_sq_lt _).mem_nhds h0] with z hz
   simp [val_discBundleFrameMap hz]
+
+/-- **The radial derivative of the polar map at the zero section.** For a unitary frame `φ` of
+the fibre of `PowerBundle Q k` over `x`, the derivative of the polar map `discBundlePolar Q k` at
+`(φ, 0)`, a point of the zero section, on the radial vector `(0, 1)` has the normal class to the
+zero section that corresponds to the unit vector `φ 1` under
+`discBundleZeroSectionNormalEquiv`. -/
+theorem normalClass_mfderiv_discBundlePolar_zero (x : B)
+    (φ : Fiber ℂ (PowerModel k) (PowerBundle Q k) ℂ x) :
+    (discBundleZeroSection IB Q k).isImmersion.normalClass x ENat.coe_top_ne_zero
+        (mfderiv ((IB.prod (𝓡 1)).prod 𝓘(ℝ)) (IB.prod 𝓘(ℝ, PowerModel k)) (discBundlePolar Q k)
+          (ManifoldTotalSpace.homeomorph _ _ ⟨x, φ⟩, 0) (0, 1)) =
+      (discBundleZeroSectionNormalEquiv IB Q k x).symm (φ.frame 1) := by
+  set Φ := ManifoldTotalSpace.homeomorph Circle (Fiber ℂ (PowerModel k) (PowerBundle Q k) ℂ)
+    ⟨x, φ⟩
+  have hpolar : MDifferentiableAt ((IB.prod (𝓡 1)).prod 𝓘(ℝ)) (IB.prod 𝓘(ℝ, PowerModel k))
+      (discBundlePolar Q k) (Φ, 0) :=
+    (contMDiffAt_discBundlePolar IB (by simp)).mdifferentiableAt (by simp)
+  -- The radial slice of the polar map is the line of `φ` along the real axis.
+  have hslice : (fun r : ℝ ↦ discBundlePolar Q k (Φ, r)) =
+      discBundleFrameMap Q k x φ ∘ Complex.ofRealCLM :=
+    funext fun r ↦ (discBundleFrameMap_ofReal x φ r).symm
+  have hderiv : mfderiv ((IB.prod (𝓡 1)).prod 𝓘(ℝ)) (IB.prod 𝓘(ℝ, PowerModel k))
+      (discBundlePolar Q k) (Φ, 0) (0, 1) =
+        mfderiv 𝓘(ℝ, ℂ) (IB.prod 𝓘(ℝ, PowerModel k)) (discBundleFrameMap Q k x φ) 0 (1 : ℂ) := by
+    refine (hpolar.mfderiv_apply_zero_mk 1).trans ?_
+    rw [hslice]
+    refine (mfderiv_comp_apply_of_eq (I' := 𝓘(ℝ, ℂ)) (0 : ℝ)
+        ((contMDiffAt_discBundleFrameMap (IB := IB) (z := 0) (by simp)).mdifferentiableAt
+          (by simp))
+        Complex.ofRealCLM.mdifferentiableAt (by simp) 1).trans ?_
+    rw [Complex.ofRealCLM.mfderiv_eq]
+    exact congrArg _ ((Complex.ofRealCLM_apply 1).trans Complex.ofReal_one)
+  rw [ContinuousLinearEquiv.eq_symm_apply, hderiv, ← ContinuousLinearEquiv.eq_symm_apply]
+  exact normalClass_mfderiv_discBundleFrameMap_zero x φ 1
 
 omit [FiniteDimensional ℝ EB] [IB.Boundaryless] in
 /-- **The velocity of the line of a frame is smooth.** For `v : ℂ`, the map sending `z` to the
@@ -249,8 +243,8 @@ theorem continuousAt_totalSpaceMk_mfderiv_discBundleFrameMap_ofReal {x : B}
         (mfderiv 𝓘(ℝ, ℂ) (IB.prod 𝓘(ℝ, PowerModel k)) (discBundleFrameMap Q k x φ) r v)) r := by
   have hr' : π * k * ‖(r : ℂ)‖ ^ 2 < 1 := by simpa [sq_abs] using hr
   have h := ((contMDiffOn_totalSpaceMk_mfderiv_discBundleFrameMap (IB := IB) x φ v).continuousOn
-    |>.continuousAt ((isOpen_lt (continuous_const.mul (continuous_norm.pow 2))
-      continuous_const).mem_nhds hr')).comp Complex.continuous_ofReal.continuousAt
+    |>.continuousAt ((isOpen_setOf_mul_norm_sq_lt _).mem_nhds hr')).comp
+      Complex.continuous_ofReal.continuousAt
   refine h.congr (.of_forall fun s ↦ ?_)
   rw [Function.comp_apply, discBundleFrameMap_ofReal]
   -- The two sides differ only in the base point that types the tangent vector.
@@ -284,24 +278,21 @@ theorem mfderiv_discBundlePolar_rightFundamentalVectorField_eq_smul {x : B}
   -- Along the circle orbit of `φ`, the polar map at radius `r` is the line of `φ` along the
   -- circle `t ↦ r e^{it}`.
   have hcurve : (fun φ' ↦ discBundlePolar Q k (φ', r)) ∘ (fun t : ℝ ↦ op (Circle.exp t) • Φ) =
-      discBundleFrameMap Q k x φ ∘ fun t : ℝ ↦ (r : ℂ) * Circle.exp t := by
+      discBundleFrameMap Q k x φ ∘ circleMap 0 r := by
     funext t
     refine Subtype.ext ?_
     have ht : π * k * ‖(r : ℂ) * Circle.exp t‖ ^ 2 < 1 := by simpa using hr'
     have hv : φ.frame ((r : ℂ) * Circle.exp t) = (Circle.exp t : ℂ) • r • φ.frame 1 := by
       rw [SymplecticGeometry.map_eq_smul_map_one, mul_comm, mul_smul]
       exact congrArg _ (Complex.coe_smul r _)
-    rw [Function.comp_apply, Function.comp_apply, val_discBundleFrameMap ht,
+    rw [Function.comp_apply, Function.comp_apply, circleMap_zero, ← Circle.coe_exp,
+      val_discBundleFrameMap ht,
       val_discBundlePolar hr, hΦ,
       ManifoldTotalSpace.smul_homeomorph, Bundle.sphereScale_homeomorph_op_smul, hv]
-  have hc : HasMFDerivAt 𝓘(ℝ) 𝓘(ℝ, ℂ) (fun t : ℝ ↦ (r : ℂ) * Circle.exp t) 0
+  have hc : HasMFDerivAt 𝓘(ℝ) 𝓘(ℝ, ℂ) (circleMap 0 r) 0
       (ContinuousLinearMap.toSpanSingleton ℝ ((r : ℂ) * Complex.I)) := by
-    have h : HasDerivAt (fun t : ℝ ↦ (r : ℂ) * Circle.exp t) ((r : ℂ) * Complex.I) 0 := by
-      have he := (((hasDerivAt_id (0 : ℝ)).ofReal_comp.mul_const Complex.I).cexp).const_mul
-        (r : ℂ)
-      simp only [id, Complex.ofReal_zero, zero_mul, Complex.exp_zero, one_mul,
-        Complex.ofReal_one] at he
-      simpa only [Circle.coe_exp] using he
+    have h : HasDerivAt (circleMap 0 r) ((r : ℂ) * Complex.I) 0 := by
+      simpa [circleMap_zero] using hasDerivAt_circleMap 0 r 0
     exact h.hasFDerivAt.hasMFDerivAt
   have hcircle : MDifferentiableAt 𝓘(ℝ) (IB.prod (𝓡 1))
       (fun t : ℝ ↦ op (Circle.exp t) • Φ) 0 :=
@@ -310,7 +301,7 @@ theorem mfderiv_discBundlePolar_rightFundamentalVectorField_eq_smul {x : B}
     rightFundamentalVectorField_circleLieGenerator_eq_mfderiv (horbit 1),
     ← mfderiv_comp_apply_of_eq 0 hslice hcircle (by simp) 1, hcurve,
     mfderiv_comp_apply_of_eq 0 ((contMDiffAt_discBundleFrameMap hr').mdifferentiableAt (by simp))
-      hc.mdifferentiableAt (by simp),
+      hc.mdifferentiableAt (by simp [circleMap_zero]),
     hc.mfderiv]
   refine (congrArg _ ?_).trans (map_smul _ r Complex.I)
   exact (ContinuousLinearMap.toSpanSingleton_apply_one (R₁ := ℝ) _).trans Complex.real_smul.symm
