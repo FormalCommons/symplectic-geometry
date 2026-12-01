@@ -11,7 +11,6 @@ public import SymplecticGeometry.Geometry.Symplectic.Lefschetz.Perturbation.Crit
 import SymplecticGeometry.Analysis.Normed.Group.Prod
 import SymplecticGeometry.Analysis.SpecialFunctions.Pow.Asymptotics
 import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.ChartChange
-import SymplecticGeometry.Geometry.Symplectic.Lefschetz.Perturbation.BallBoundary
 import SymplecticGeometry.Geometry.Symplectic.Lefschetz.Perturbation.DisjointBalls
 
 /-!
@@ -26,24 +25,30 @@ shows two properties of the summed pair `s = s₀ k + ∑ i ∈ S, t i`, for `r`
 
 * its zero set is that of `s₀ k`. Off the balls the two pairs agree; on a base ball the corrected
   pair vanishes only at the centre (`RescaledUnitaryCharts.eventually_eq_zero_iff_of_mem_ball`),
-  as `s₀ k` does; on a critical ball the component that the correction leaves alone has norm at
-  least `η / 4` (`IsAsymptoticallyHolomorphic.exists_eventually_half_le_norm_reading`), since
-  `η ≤ ‖s₀ k a‖` at every critical point `a`
-  (`IsUniformlyTransverseQuotientDel.exists_eventually_finite_pencilCriticalSet`);
+  as `s₀ k` does; on a critical ball the component that the correction leaves alone does not
+  vanish;
 * the readings of both of its components are smooth at the centre of every chart, since those of
   `s₀ k` and of each correction are
   (`RescaledUnitaryCharts.contDiffAt_reading_basePointCorrection`
   and `RescaledUnitaryCharts.contDiffAt_reading_criticalPointCorrection`). The second
   needs no disjointness of the balls.
 
+Both use that the uncorrected component does not vanish on a critical ball: its norm at the
+centre `a` is at least `η / 2`, since `η ≤ ‖s₀ k a‖`
+(`IsUniformlyTransversePair.eventually_le_norm_of_mem_pencilCriticalSet`), so its reading has
+norm at least `η / 4` on a ball of fixed radius
+(`RescaledUnitaryCharts.IsAsymptoticallyHolomorphic.exists_eventually_half_le_norm_reading`).
+
 ## Main results
 
-In the namespace `SymplecticGeometry.RescaledUnitaryCharts`:
+In the namespace `SymplecticGeometry.IsUniformlyTransversePair`:
 
-* `IsUniformlyTransverseQuotientDel.setOf_add_sum_apply_eq_zero`: the zero set of the summed
-  pair is that of `s₀ k`.
-* `IsUniformlyTransverseQuotientDel.contDiffAt_reading_add_sum`: the readings of the components
-  of the summed pair are smooth.
+* `exists_eventually_reading_fst_ne_zero_of_mem_pencilCriticalSet` and
+  `exists_eventually_reading_snd_ne_zero_of_mem_pencilCriticalSet`: at a point of the critical
+  set, the reading of the component that carries at least half of the norm does not vanish on a
+  ball of fixed radius. The second is the first for the swapped pair.
+* `setOf_add_sum_apply_eq_zero`: the zero set of the summed pair is that of `s₀ k`.
+* `contDiffAt_reading_add_sum`: the readings of the components of the summed pair are smooth.
 
 ## References
 
@@ -58,30 +63,75 @@ open scoped Manifold ContDiff Topology
 
 namespace SymplecticGeometry
 
-namespace RescaledUnitaryCharts
+open RescaledUnitaryCharts
+
+namespace IsUniformlyTransversePair
 
 variable {E H M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
   [TopologicalSpace H] {I : ModelWithCorners ℝ E H} [I.Boundaryless] [TopologicalSpace M]
-  [CompactSpace M] [T2Space M] [PreconnectedSpace M] [ChartedSpace H M] [IsManifold I ∞ M]
+  [CompactSpace M] [T2Space M] [ChartedSpace H M] [IsManifold I ∞ M]
   {P : M → Type*} [TopologicalSpace (TotalSpace Circle P)] [∀ x, TopologicalSpace (P x)]
   [FiberBundle Circle P] [∀ x, Nonempty (P x)] [∀ x, MulAction Circleᵐᵒᵖ (P x)]
   [PrincipalBundle Circle P] [ContMDiffFiberBundle ∞ Circle P I (𝓡 1)]
   {σ : SmoothTwoForm I M} {J : SmoothAlmostComplexStructure I M}
   {α : SmoothForm (I.prod (𝓡 1)) (ManifoldTotalSpace Circle P) ℝ 1} {k₀ : ℕ} {ρ₀ : ℝ}
-  (D : RescaledUnitaryCharts P σ J α (Fin 2) k₀ ρ₀)
   [RiemannianBundle (fun x : M ↦ TangentSpace I x)]
   [IsContinuousRiemannianBundle E (fun x : M ↦ TangentSpace I x)]
 
-namespace IsUniformlyTransverseQuotientDel
+/-- **The uncorrected component does not vanish on a critical ball.** Let `M` be closed,
+Hausdorff and boundaryless, with the metric `g(v, w) = σ(v, J w)` of a compatible pair, `α` a
+connection form and `ρ₀ > 0`. Let the pair `s` have asymptotically holomorphic components and be
+uniformly transverse with constant `η > 0`. There is `R > 0` such that, for `k` large, at every
+point `a` of `pencilCriticalSet J k (s k)` with `‖s k a‖ ≤ 2 * ‖(s k a).1‖`, the reading of the
+first component in the chart at `a` does not vanish on the open ball of radius `R`. -/
+theorem exists_eventually_reading_fst_ne_zero_of_mem_pencilCriticalSet {ι : Type*} [Fintype ι]
+    (D : RescaledUnitaryCharts P σ J α ι k₀ ρ₀)
+    (hg : ∀ (y : M) (v w : TangentSpace I y), inner ℝ v w = σ.eval₂ y v (J y w))
+    (hJ : σ.Compatible J) (hα : IsCircleConnectionForm α) (hρ₀ : 0 < ρ₀) {η : ℝ} (hη : 0 < η)
+    {s : ∀ k : ℕ, Π y, PowerBundle P k y × PowerBundle P k y}
+    (hs₁ : D.IsAsymptoticallyHolomorphic fun k y ↦ (s k y).1)
+    (hs₂ : D.IsAsymptoticallyHolomorphic fun k y ↦ (s k y).2)
+    (hs : IsUniformlyTransversePair J α η s) :
+    ∃ R > 0, ∀ᶠ k : ℕ in Filter.atTop, ∀ a ∈ pencilCriticalSet J k (s k),
+      ‖s k a‖ ≤ 2 * ‖(s k a).1‖ →
+      ∀ w ∈ ball (0 : StdSpace ι) R, D.reading k a (fun y ↦ (s k y).1) w ≠ 0 := by
+  obtain ⟨R, hR, hlow⟩ := hs₁.exists_eventually_half_le_norm_reading D hg hJ hα hρ₀ (half_pos hη)
+  refine ⟨R, hR, ?_⟩
+  filter_upwards [hlow, hs.eventually_le_norm_of_mem_pencilCriticalSet D hJ hα hρ₀ hη hs₁ hs₂]
+    with k hl hn a ha ha₁ w hw
+  have hη₁ : η / 2 ≤ ‖(s k a).1‖ := by linarith [hn a ha]
+  exact norm_pos_iff.1 ((by positivity : (0 : ℝ) < η / 2 / 2).trans_le (hl a hη₁ w hw))
 
-/-- **The summed pair has the zeros of `s₀ k`.** Let `M` be closed, Hausdorff, preconnected and
-boundaryless, with the metric `g(v, w) = σ(v, J w)` of a compatible pair, `α` a connection form,
-and `D` rescaled unitary charts with `ι = Fin 2` and `ρ₀ > 0`. Let the pair `s₀` have
-asymptotically holomorphic components, be uniformly transverse with constant `η > 0`, and be
-uniformly transverse in the sense of `∂` of the pencil quotient with constants `η` and `η' > 0`.
-There is `R > 0` such that for every `0 < r ≤ R`, for `k` large, the following holds. Let `S` be
-a finite set of indices with centres `x i`, shifts `c i` and pairs `t i`, such that each `i ∈ S`
-is
+/-- The form of `exists_eventually_reading_fst_ne_zero_of_mem_pencilCriticalSet` for the second
+component: at every point `a` of `pencilCriticalSet J k (s k)` with `2 * ‖(s k a).1‖ < ‖s k a‖`,
+the reading of the second component does not vanish on the open ball of radius `R`. -/
+theorem exists_eventually_reading_snd_ne_zero_of_mem_pencilCriticalSet {ι : Type*} [Fintype ι]
+    (D : RescaledUnitaryCharts P σ J α ι k₀ ρ₀)
+    (hg : ∀ (y : M) (v w : TangentSpace I y), inner ℝ v w = σ.eval₂ y v (J y w))
+    (hJ : σ.Compatible J) (hα : IsCircleConnectionForm α) (hρ₀ : 0 < ρ₀) {η : ℝ} (hη : 0 < η)
+    {s : ∀ k : ℕ, Π y, PowerBundle P k y × PowerBundle P k y}
+    (hs₁ : D.IsAsymptoticallyHolomorphic fun k y ↦ (s k y).1)
+    (hs₂ : D.IsAsymptoticallyHolomorphic fun k y ↦ (s k y).2)
+    (hs : IsUniformlyTransversePair J α η s) :
+    ∃ R > 0, ∀ᶠ k : ℕ in Filter.atTop, ∀ a ∈ pencilCriticalSet J k (s k),
+      2 * ‖(s k a).1‖ < ‖s k a‖ →
+      ∀ w ∈ ball (0 : StdSpace ι) R, D.reading k a (fun y ↦ (s k y).2) w ≠ 0 := by
+  obtain ⟨R, hR, h⟩ := exists_eventually_reading_fst_ne_zero_of_mem_pencilCriticalSet D hg hJ hα
+    hρ₀ hη (s := fun k y ↦ (s k y).swap) hs₂ hs₁ hs.swap
+  refine ⟨R, hR, ?_⟩
+  filter_upwards [h] with k hk a ha ha₂
+  simpa only [Prod.fst_swap] using hk a (by rwa [pencilCriticalSet_swap])
+    (by simpa only [Prod.norm_swap, Prod.fst_swap] using
+      Prod.norm_le_two_mul_norm_snd_of_two_mul_norm_fst_le ha₂.le)
+
+variable (D : RescaledUnitaryCharts P σ J α (Fin 2) k₀ ρ₀)
+
+/-- **The summed pair has the zeros of `s₀ k`.** Let `M` be closed, Hausdorff and boundaryless,
+with the metric `g(v, w) = σ(v, J w)` of a compatible pair, `α` a connection form, and `D`
+rescaled unitary charts with `ι = Fin 2` and `ρ₀ > 0`. Let the pair `s₀` have asymptotically
+holomorphic components and be uniformly transverse with constant `η > 0`. There is `R > 0` such
+that for every `0 < r ≤ R`, for `k` large, the following holds. Let `S` be a finite set of
+indices with centres `x i`, shifts `c i` and pairs `t i`, such that each `i ∈ S` is
 
 * a zero of `s₀ k`, with `t i` the base-point corrections of both components at `x i`, or
 * a point of `pencilCriticalSet J k (s₀ k)` with `‖s₀ k (x i)‖ ≤ 2 * ‖(s₀ k (x i)).1‖`, with
@@ -94,12 +144,11 @@ of radius `r` are pairwise disjoint. Then the summed pair `s₀ k + ∑ i ∈ S,
 where `s₀ k` does. -/
 theorem setOf_add_sum_apply_eq_zero
     (hg : ∀ (y : M) (v w : TangentSpace I y), inner ℝ v w = σ.eval₂ y v (J y w))
-    (hJ : σ.Compatible J) (hα : IsCircleConnectionForm α) (hρ₀ : 0 < ρ₀) {η η' : ℝ}
-    (hη : 0 < η) (hη' : 0 < η') {s₀ : ∀ k : ℕ, Π y, PowerBundle P k y × PowerBundle P k y}
+    (hJ : σ.Compatible J) (hα : IsCircleConnectionForm α) (hρ₀ : 0 < ρ₀) {η : ℝ}
+    (hη : 0 < η) {s₀ : ∀ k : ℕ, Π y, PowerBundle P k y × PowerBundle P k y}
     (hs₁ : D.IsAsymptoticallyHolomorphic fun k y ↦ (s₀ k y).1)
     (hs₂ : D.IsAsymptoticallyHolomorphic fun k y ↦ (s₀ k y).2)
-    (hs : IsUniformlyTransversePair J α η s₀) (ht : D.IsUniformlyTransverseQuotientDel η η' s₀)
-    {κ : Type*} :
+    (hs : IsUniformlyTransversePair J α η s₀) {κ : Type*} :
     ∃ R > 0, ∀ r : ℝ, 0 < r → r ≤ R → ∀ᶠ k : ℕ in Filter.atTop,
       ∀ (S : Finset κ) (x : κ → M) (c : κ → ℂ)
         (t : κ → Π y, PowerBundle P k y × PowerBundle P k y),
@@ -115,17 +164,14 @@ theorem setOf_add_sum_apply_eq_zero
       (S : Set κ).PairwiseDisjoint (fun i ↦ (D.chart k (x i)).symm '' closedBall 0 r) →
       {y | (s₀ k + ∑ i ∈ S, t i) y = 0} = {y | s₀ k y = 0} := by
   obtain ⟨cB, hcB, hzero⟩ := D.eventually_eq_zero_iff_of_mem_ball hg hJ hα hρ₀ hs hs₁ hs₂
-  obtain ⟨R₁, hR₁, hlow₁⟩ :=
-    hs₁.exists_eventually_half_le_norm_reading D hg hJ hα hρ₀ (half_pos hη)
-  obtain ⟨R₂, hR₂, hlow₂⟩ :=
-    hs₂.exists_eventually_half_le_norm_reading D hg hJ hα hρ₀ (half_pos hη)
-  obtain ⟨_ρ₁, -, _c, -, hfin⟩ :=
-    IsUniformlyTransverseQuotientDel.exists_eventually_finite_pencilCriticalSet D hg hJ hα hρ₀
-      hη hη' hs₁ hs₂ hs ht
+  obtain ⟨R₁, hR₁, hne₁⟩ :=
+    exists_eventually_reading_fst_ne_zero_of_mem_pencilCriticalSet D hg hJ hα hρ₀ hη hs₁ hs₂ hs
+  obtain ⟨R₂, hR₂, hne₂⟩ :=
+    exists_eventually_reading_snd_ne_zero_of_mem_pencilCriticalSet D hg hJ hα hρ₀ hη hs₁ hs₂ hs
   refine ⟨min (cB * η) (min R₁ R₂), by positivity, fun r hr hrR ↦ ?_⟩
   obtain ⟨hrB, hr₁, hr₂⟩ : r ≤ cB * η ∧ r ≤ R₁ ∧ r ≤ R₂ := by
     simpa only [le_min_iff] using hrR
-  filter_upwards [hzero, hlow₁, hlow₂, hfin] with k hzk hl₁ hl₂ hfink S x c t hS hd
+  filter_upwards [hzero, hne₁, hne₂] with k hzk hn₁ hn₂ S x c t hS hd
   -- Each `t i` vanishes off the image of the open ball of radius `r`.
   have htv : ∀ i ∈ S, ∀ y ∉ (D.chart k (x i)).symm '' ball 0 r, t i y = 0 := by
     intro i hi y hy
@@ -150,38 +196,29 @@ theorem setOf_add_sum_apply_eq_zero
     simp only [Prod.ext_iff, Prod.fst_add, Prod.snd_add, Prod.fst_zero, Prod.snd_zero]
     exact h₁.trans h₂.symm
   · -- A critical ball where the first component, which is not corrected, does not vanish.
-    have hη₁ : η / 2 ≤ ‖(s₀ k (x i)).1‖ := by linarith [(hfink.2.2 _ hx).1]
-    have hne : (s₀ k ((D.chart k (x i)).symm z)).1 ≠ 0 := by
-      have h := hl₁ (x i) hη₁ z (ball_subset_ball hr₁ hz)
-      rw [norm_reading] at h
-      exact norm_pos_iff.1 ((by positivity : (0 : ℝ) < η / 2 / 2).trans_le h)
+    have hne := hn₁ (x i) hx hx₁ z (ball_subset_ball hr₁ hz)
+    rw [Ne, reading_eq_zero_iff] at hne
     refine iff_of_false (fun h ↦ hne ?_) fun h ↦ hne (by rw [h, Prod.fst_zero])
     simpa only [hti, Prod.fst_add, add_zero, Prod.fst_zero] using congrArg Prod.fst h
   · -- A critical ball where the second component, which is not corrected, does not vanish.
-    have hη₂ : η / 2 ≤ ‖(s₀ k (x i)).2‖ := by
-      rw [← Prod.norm_eq_norm_snd_of_two_mul_norm_fst_le hx₂.le]
-      linarith [(hfink.2.2 _ hx).1]
-    have hne : (s₀ k ((D.chart k (x i)).symm z)).2 ≠ 0 := by
-      have h := hl₂ (x i) hη₂ z (ball_subset_ball hr₂ hz)
-      rw [norm_reading] at h
-      exact norm_pos_iff.1 ((by positivity : (0 : ℝ) < η / 2 / 2).trans_le h)
+    have hne := hn₂ (x i) hx hx₂ z (ball_subset_ball hr₂ hz)
+    rw [Ne, reading_eq_zero_iff] at hne
     refine iff_of_false (fun h ↦ hne ?_) fun h ↦ hne (by rw [h, Prod.snd_zero])
     simpa only [hti, Prod.snd_add, add_zero, Prod.snd_zero] using congrArg Prod.snd h
 
 /-- **The summed pair is smooth.** With the hypotheses of
-`RescaledUnitaryCharts.IsUniformlyTransverseQuotientDel.setOf_add_sum_apply_eq_zero`, there is
-`R > 0` such that for every `0 < r ≤ R`, for `k` large, for every finite set `S` of indices with
-centres `x i`, shifts `c i` and pairs `t i` of the three kinds listed there, the readings of both
+`SymplecticGeometry.IsUniformlyTransversePair.setOf_add_sum_apply_eq_zero`, there is `R > 0` such
+that for every `0 < r ≤ R`, for `k` large, for every finite set `S` of indices with centres
+`x i`, shifts `c i` and pairs `t i` of the three kinds listed there, the readings of both
 components of the summed pair `s₀ k + ∑ i ∈ S, t i` in the chart at every point `y` are smooth
 at the centre. The balls need not be disjoint. -/
 theorem contDiffAt_reading_add_sum
     (hg : ∀ (y : M) (v w : TangentSpace I y), inner ℝ v w = σ.eval₂ y v (J y w))
-    (hJ : σ.Compatible J) (hα : IsCircleConnectionForm α) (hρ₀ : 0 < ρ₀) {η η' : ℝ}
-    (hη : 0 < η) (hη' : 0 < η') {s₀ : ∀ k : ℕ, Π y, PowerBundle P k y × PowerBundle P k y}
+    (hJ : σ.Compatible J) (hα : IsCircleConnectionForm α) (hρ₀ : 0 < ρ₀) {η : ℝ}
+    (hη : 0 < η) {s₀ : ∀ k : ℕ, Π y, PowerBundle P k y × PowerBundle P k y}
     (hs₁ : D.IsAsymptoticallyHolomorphic fun k y ↦ (s₀ k y).1)
     (hs₂ : D.IsAsymptoticallyHolomorphic fun k y ↦ (s₀ k y).2)
-    (hs : IsUniformlyTransversePair J α η s₀) (ht : D.IsUniformlyTransverseQuotientDel η η' s₀)
-    {κ : Type*} :
+    (hs : IsUniformlyTransversePair J α η s₀) {κ : Type*} :
     ∃ R > 0, ∀ r : ℝ, 0 < r → r ≤ R → ∀ᶠ k : ℕ in Filter.atTop,
       ∀ (S : Finset κ) (x : κ → M) (c : κ → ℂ)
         (t : κ → Π y, PowerBundle P k y × PowerBundle P k y),
@@ -196,30 +233,27 @@ theorem contDiffAt_reading_add_sum
             (-D.criticalPointCorrection k (x i) r (c i) (fun y ↦ (s₀ k y).swap) y, 0))) →
       ∀ y : M, ContDiffAt ℝ ∞ (D.reading k y fun y ↦ ((s₀ k + ∑ i ∈ S, t i) y).1) 0 ∧
         ContDiffAt ℝ ∞ (D.reading k y fun y ↦ ((s₀ k + ∑ i ∈ S, t i) y).2) 0 := by
-  obtain ⟨R₁, hR₁, hlow₁⟩ :=
-    hs₁.exists_eventually_half_le_norm_reading D hg hJ hα hρ₀ (half_pos hη)
-  obtain ⟨R₂, hR₂, hlow₂⟩ :=
-    hs₂.exists_eventually_half_le_norm_reading D hg hJ hα hρ₀ (half_pos hη)
-  obtain ⟨_ρ₁, -, _c, -, hfin⟩ :=
-    IsUniformlyTransverseQuotientDel.exists_eventually_finite_pencilCriticalSet D hg hJ hα hρ₀
-      hη hη' hs₁ hs₂ hs ht
+  obtain ⟨R₁, hR₁, hne₁⟩ :=
+    exists_eventually_reading_fst_ne_zero_of_mem_pencilCriticalSet D hg hJ hα hρ₀ hη hs₁ hs₂ hs
+  obtain ⟨R₂, hR₂, hne₂⟩ :=
+    exists_eventually_reading_snd_ne_zero_of_mem_pencilCriticalSet D hg hJ hα hρ₀ hη hs₁ hs₂ hs
   refine ⟨min R₁ R₂ / 2, by positivity, fun r hr hrR ↦ ?_⟩
   have hr₁ : r < R₁ := hrR.trans_lt ((half_lt_self (by positivity)).trans_le (min_le_left _ _))
   have hr₂ : r < R₂ := hrR.trans_lt ((half_lt_self (by positivity)).trans_le (min_le_right _ _))
   filter_upwards [((D.isAsymptoticallyHolomorphic_def _).1 hs₁).1,
-    ((D.isAsymptoticallyHolomorphic_def _).1 hs₂).1, hlow₁, hlow₂, hfin,
+    ((D.isAsymptoticallyHolomorphic_def _).1 hs₂).1, hne₁, hne₂,
     Filter.eventually_ge_atTop k₀, Real.eventually_lt_mul_sqrt r hρ₀]
-    with k h₁k h₂k hl₁ hl₂ hfink hk hrk S x c t hS y
+    with k h₁k h₂k hn₁ hn₂ hk hrk S x c t hS y
   -- The readings of the components of `s₀ k` are smooth on the closed ball of radius `r` of
   -- every chart.
   have hsm₁ : ∀ a, ∀ w ∈ closedBall (0 : StdSpace (Fin 2)) r,
       ContDiffAt ℝ ∞ (D.reading k a fun y ↦ (s₀ k y).1) w := fun a w hw ↦
-    D.contDiffAt_reading_of_chart_change hk a
-      (mem_ball_zero_iff.2 ((mem_closedBall_zero_iff.1 hw).trans_lt hrk)) (h₁k _).1
+    D.contDiffAt_reading_of_forall_contDiffAt_zero hk a (closedBall_subset_ball hrk hw)
+      fun y ↦ (h₁k y).1
   have hsm₂ : ∀ a, ∀ w ∈ closedBall (0 : StdSpace (Fin 2)) r,
       ContDiffAt ℝ ∞ (D.reading k a fun y ↦ (s₀ k y).2) w := fun a w hw ↦
-    D.contDiffAt_reading_of_chart_change hk a
-      (mem_ball_zero_iff.2 ((mem_closedBall_zero_iff.1 hw).trans_lt hrk)) (h₂k _).1
+    D.contDiffAt_reading_of_forall_contDiffAt_zero hk a (closedBall_subset_ball hrk hw)
+      fun y ↦ (h₂k y).1
   -- The reading at `y` of minus a critical-point correction at a centre where the first
   -- component of the corrected pair stays away from zero is smooth at the centre.
   have hcrit : ∀ (a : M) (c' : ℂ) (u : Π y, PowerBundle P k y × PowerBundle P k y),
@@ -242,17 +276,10 @@ theorem contDiffAt_reading_add_sum
     rcases hS i hi with ⟨-, hti⟩ | ⟨hx, hx₁, hti⟩ | ⟨hx, hx₂, hti⟩ <;> simp only [hti]
     · exact ⟨D.contDiffAt_reading_basePointCorrection hk (x i) hr hrk (hsm₁ (x i)) y,
         D.contDiffAt_reading_basePointCorrection hk (x i) hr hrk (hsm₂ (x i)) y⟩
-    · have hη₁ : η / 2 ≤ ‖(s₀ k (x i)).1‖ := by linarith [(hfink.2.2 _ hx).1]
-      refine ⟨h0, hcrit (x i) (c i) (s₀ k) (hsm₁ (x i)) (hsm₂ (x i)) fun w hw ↦ ?_⟩
-      exact norm_pos_iff.1 ((by positivity : (0 : ℝ) < η / 2 / 2).trans_le
-        (hl₁ (x i) hη₁ w (closedBall_subset_ball hr₁ hw)))
-    · have hη₂ : η / 2 ≤ ‖(s₀ k (x i)).2‖ := by
-        rw [← Prod.norm_eq_norm_snd_of_two_mul_norm_fst_le hx₂.le]
-        linarith [(hfink.2.2 _ hx).1]
-      refine ⟨hcrit (x i) (c i) (fun y ↦ (s₀ k y).swap) (hsm₂ (x i)) (hsm₁ (x i))
-        fun w hw ↦ ?_, h0⟩
-      exact norm_pos_iff.1 ((by positivity : (0 : ℝ) < η / 2 / 2).trans_le
-        (hl₂ (x i) hη₂ w (closedBall_subset_ball hr₂ hw)))
+    · exact ⟨h0, hcrit (x i) (c i) (s₀ k) (hsm₁ (x i)) (hsm₂ (x i))
+        fun w hw ↦ hn₁ (x i) hx hx₁ w (closedBall_subset_ball hr₁ hw)⟩
+    · exact ⟨hcrit (x i) (c i) (fun y ↦ (s₀ k y).swap) (hsm₂ (x i)) (hsm₁ (x i))
+        (fun w hw ↦ hn₂ (x i) hx hx₂ w (closedBall_subset_ball hr₂ hw)), h0⟩
   -- Each component of the sum is the sum of the components.
   have hfst : (fun y ↦ ((s₀ k + ∑ i ∈ S, t i) y).1) =
       (fun y ↦ (s₀ k y).1) + ∑ i ∈ S, fun y ↦ (t i y).1 := by
@@ -267,9 +294,7 @@ theorem contDiffAt_reading_add_sum
   exact ⟨(h₁k y).1.add (ContDiffAt.sum fun i hi ↦ (hti i hi).1),
     (h₂k y).1.add (ContDiffAt.sum fun i hi ↦ (hti i hi).2)⟩
 
-end IsUniformlyTransverseQuotientDel
-
-end RescaledUnitaryCharts
+end IsUniformlyTransversePair
 
 end SymplecticGeometry
 
