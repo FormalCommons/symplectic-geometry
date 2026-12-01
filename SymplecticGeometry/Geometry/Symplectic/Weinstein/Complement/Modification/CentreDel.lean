@@ -66,13 +66,6 @@ variable {E H M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [Topological
   {α : SmoothForm (I.prod (𝓡 1)) (ManifoldTotalSpace Circle P) ℝ 1} {k₀ : ℕ} {ρ₀ : ℝ}
   (D : RescaledUnitaryCharts P σ J α ι k₀ ρ₀)
 
-omit [DecidableEq ι] in
-/-- A complex number is its product with `exp (‖y‖ ^ 2 / 4)` and with `exp (-‖y‖ ^ 2 / 4)`. -/
-private theorem eq_mul_exp_mul_exp_neg (w : ℂ) (y : StdSpace ι) :
-    w = w * Real.exp (‖y‖ ^ 2 / 4) * Real.exp (-‖y‖ ^ 2 / 4) := by
-  rw [mul_assoc, ← Complex.ofReal_mul, ← Real.exp_add, show ‖y‖ ^ 2 / 4 + -‖y‖ ^ 2 / 4 = 0 by ring,
-    Real.exp_zero, Complex.ofReal_one, mul_one]
-
 variable [T2Space M] [I.Boundaryless] [RiemannianBundle (fun x : M ↦ TangentSpace I x)]
 
 /-- **The derivative of `∂` at the centre of the change.** Let the metric of `M` be
@@ -143,8 +136,8 @@ theorem exists_sub_mul_norm_le_norm_fderiv_delReading_change
     filter_upwards [D.reading_sub_smul_criticalPointCorrection_peakPair_eventuallyEq hk hk0 a hr2
       hr1 hc (s₁ k) (z := 0) (by simpa using half_pos hr)] with y h
     simp only [q, s, t, h, Pi.smul_apply, smul_eq_mul]
-    rw [mul_assoc, mul_assoc, ← Complex.ofReal_mul, ← Real.exp_add,
-      show -‖y‖ ^ 2 / 4 + ‖y‖ ^ 2 / 4 = 0 by ring, Real.exp_zero, Complex.ofReal_one, mul_one]
+    rw [mul_assoc, mul_assoc, mul_comm (Real.exp (-‖y‖ ^ 2 / 4) : ℂ),
+      ofReal_exp_norm_sq_div_four_mul_ofReal_exp_neg_norm_sq_div_four, mul_one]
   have hq₁c : ContDiffAt ℝ 2 q₁ 0 :=
     ((hsk a).1.of_le (by simp)).mul
       contDiff_ofReal_exp_norm_sq_div_four.contDiffAt
@@ -179,12 +172,14 @@ theorem exists_sub_mul_norm_le_norm_fderiv_delReading_change
     have : C' * (k : ℝ) ^ (-1 / 2 : ℝ) ≤ C' := mul_le_of_le_one_right (by positivity) hk1
     linarith
   -- The comparison of `∂ s` and `∂ s₁` at the centre.
-  have hΔ := hCgk a s (s₁ k) q q₁ (fun y _ ↦ eq_mul_exp_mul_exp_neg _ y)
-    (fun y _ ↦ eq_mul_exp_mul_exp_neg _ y) hqc hq₁c
+  have hG (w : ℂ) (y : StdSpace ι) :
+      w = w * Real.exp (‖y‖ ^ 2 / 4) * Real.exp (-‖y‖ ^ 2 / 4) := by
+    rw [mul_assoc, ofReal_exp_norm_sq_div_four_mul_ofReal_exp_neg_norm_sq_div_four, mul_one]
+  have hΔ := hCgk a s (s₁ k) q q₁ (fun y _ ↦ hG _ y) (fun y _ ↦ hG _ y) hqc hq₁c
   set L := fderiv ℝ (D.delReading k a s) 0
   set L₁ := fderiv ℝ (D.delReading k a (s₁ k)) 0
-  have hlow : η * ‖v‖ ≤ ‖L₁ v‖ := by
-    refine D.mul_norm_le_norm_fderiv_delReading_of_le_delTransversalityQuantity (htdk a) ?_ v
+  have hlow (u : StdSpace ι) : η * ‖u‖ ≤ ‖L₁ u‖ := by
+    refine D.mul_norm_le_norm_fderiv_delReading_of_le_delTransversalityQuantity (htdk a) ?_ u
     rw [D.norm_delReading_zero hg hα hρ₀ hk hk0 hsd, ha]
     exact lt_of_eq_of_lt (by simp) hη
   have hCk : 0 ≤ Cg * (k : ℝ) ^ (-1 / 2 : ℝ) := by positivity
@@ -198,13 +193,8 @@ theorem exists_sub_mul_norm_le_norm_fderiv_delReading_change
           3 / 2 * n * (C' * (k : ℝ) ^ (-1 / 2 : ℝ)) := by ring
     rw [this]
     exact hΔ.trans (add_le_add h₁ h₂)
-  have htri : ‖L₁ v‖ ≤ ‖L v‖ + ‖(L - L₁) v‖ := by
-    rw [sub_apply]
-    exact norm_le_norm_add_norm_sub _ _
-  have hfin := mul_le_mul_of_nonneg_right hΔ' (norm_nonneg v)
-  have hop := (L - L₁).le_opNorm v
-  rw [sub_mul]
-  linarith
+  have h := ContinuousLinearMap.sub_mul_norm_le_norm_add_apply hlow hΔ' v
+  rwa [add_sub_cancel] at h
 
 end RescaledUnitaryCharts
 
