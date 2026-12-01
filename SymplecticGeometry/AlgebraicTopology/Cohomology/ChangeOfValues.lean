@@ -16,9 +16,9 @@ For a morphism `g : M ⟶ M'` of cochain values, composing cochains with `g` is 
 of Tau Ceti's change of chain coefficients `TopCat.singularCohomologyChainCoefficientIso`. It is
 natural in the space, and it carries cup products along a pairing `μ` to cup products along a
 pairing `μ'` whenever the morphisms of values intertwine them, `(g₁ ⊗ g₂) ≫ μ' = μ ≫ g`. The
-proof combines Tau Ceti's `TauCeti.ChainComplex.cup_homologyMap_linearYonedaObjMap_left`,
-`TauCeti.ChainComplex.cup_homologyMap_linearYonedaObjMap_right` and
-`TauCeti.ChainComplex.homologyMap_linearYonedaObjMap_cup`.
+proof combines Tau Ceti's `TopCat.singularCup_homologyMap_linearYonedaObjMap_left`,
+`TopCat.singularCup_homologyMap_linearYonedaObjMap_right` and
+`TopCat.homologyMap_linearYonedaObjMap_singularCup`.
 
 ## Main definitions
 
@@ -124,11 +124,9 @@ theorem singularCup_singularCohomologyValueMap (X : TopCat.{w}) (k : Type*) [Com
     X.singularCup k u μ' p q n h (X.singularCohomologyValueMap R k g₁ p a)
         (X.singularCohomologyValueMap S k g₂ q b) =
       X.singularCohomologyValueMap T k g n (X.singularCup k u μ p q n h a b) := by
-  rw [TauCeti.singularCup_def, TauCeti.singularCup_def,
-    TauCeti.ChainComplex.cup_homologyMap_linearYonedaObjMap_left,
-    TauCeti.ChainComplex.cup_homologyMap_linearYonedaObjMap_right,
-    TauCeti.ChainComplex.homologyMap_linearYonedaObjMap_cup, ← Category.assoc, ← tensorHom_def',
-    hμ]
+  rw [singularCup_homologyMap_linearYonedaObjMap_left,
+    singularCup_homologyMap_linearYonedaObjMap_right,
+    homologyMap_linearYonedaObjMap_singularCup, ← Category.assoc, ← tensorHom_def', hμ]
 
 end TopCat
 
