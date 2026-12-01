@@ -1188,8 +1188,10 @@ radius of the corrections.
   (`∀ᶠ k in Filter.atTop`) there are a tame structure `J'`, a finite set
   `B : Finset M` with `B.card = m * k ^ 2` and `π` with `IsLefschetzPencil ω J' B π`,
   such that every fibre closure over a regular value is a closed connected
-  symplectic surface representing $\mathrm{PD}(k[\omega])$ in real
-  homology, of genus `g` with `2 * g - 2 = m * k ^ 2 - k * ⟨K ⌣ a, [M]⟩`;
+  symplectic surface $\bar F$, embedded by `i`, with
+  $(-k\,a)\frown[M]=i_*[\bar F]$, so that its real class is
+  $(-k\,[\omega]_{\mathbb R})\frown[M]$, with the sign that `ERRATA.md`
+  records, of genus `g` with `2 * g - 2 = m * k ^ 2 - k * ⟨K ⌣ a, [M]⟩`;
   and a symplectic four-manifold `M̃ : Type`, with
   `IsReversedProjectiveSum oM oM̃ (m * k ^ 2)`, a tame structure and a
   Lefschetz fibration on it agreeing with `π` under the blowdown off the
