@@ -4842,7 +4842,7 @@ sign of *Liouville structures*.
   (`IsCircleConnectionForm`) and its curvature `k • F_α`, so that
   `IsCircleConnectionForm.mpullback_curvature` gives
   $dA=\pi^*(k F_\alpha)$; the curvature comes from
-  `mextDeriv_connectionCovector_apply` for the unit section `τ 1` of a
+  `mextDeriv_phaseForm_powerConnection_apply` for the unit section `τ 1` of a
   smooth local section `τ` of `S`. Also the transport of the fibre metric
   of `ι *ᵖ PowerBundle P k` to the normal bundle of a transverse zero set
   along `normalSpaceEquivOfTransverseSection`, and the identification of
@@ -4871,7 +4871,7 @@ sign of *Liouville structures*.
   `normalSpaceEquivOfTransverseSection`, which `hdom` gives.
   400 lines.
 - 22d, `Geometry/Symplectic/Weinstein/Complement/Liouville/Primitive.lean`: `zeroSetPrimitive`,
-  the form $\lambda_s=-c\,\langle i u, D_k u\rangle$, smooth by `contMDiffAt_connectionCovector`,
+  the form $\lambda_s=-c\,\langle i u, D_k u\rangle$, smooth by `contMDiffAt_phaseForm_powerConnection`,
   on `Bundle.nonzeroOpens hs`, which is `(range ι)ᶜ`, with
   `mextDeriv_zeroSetPrimitive` ($d\lambda_s=\sigma$); and its pull-back
   along `Φ ∘ sphereScale`, which extends smoothly to `S × (-r₀, r₀)`
