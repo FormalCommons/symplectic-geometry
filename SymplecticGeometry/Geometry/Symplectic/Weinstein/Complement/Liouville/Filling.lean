@@ -441,10 +441,7 @@ theorem compactSpace_sublevel [CompactSpace M]
   have hDo : IsOpen D := isOpen_lt (continuous_norm_snd_discBundleOpens _ k) continuous_const
   -- Each point of `D` is `discBundlePolar (φ, r)` with `0 ≤ r < ε`, so `D` lies in the source of
   -- `Ψ`.
-  have hDs : D ⊆ Ψ.source := fun v hv ↦ by
-    obtain ⟨φ, hφ⟩ := exists_discBundlePolar_norm_eq v
-    rw [← hφ]
-    exact hsrc φ _ ⟨norm_nonneg _, hv.le⟩
+  have hDs : D ⊆ Ψ.source := fun _ hv ↦ mem_of_forall_discBundlePolar_mem hsrc hv.le
   -- Read in `M`, the sublevel is the complement of `Ψ '' D`.
   have hrange : range (fun p : {x | F x ≤ c} ↦ ((p : nonzeroOpens hs) : M)) = (Ψ '' D)ᶜ := by
     ext y
