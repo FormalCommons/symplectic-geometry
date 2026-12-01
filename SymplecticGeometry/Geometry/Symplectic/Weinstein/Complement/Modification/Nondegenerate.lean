@@ -359,7 +359,8 @@ theorem exists_isManifoldNondegenerateCriticalPoint_change
     simp [q, Matrix.toQuadraticForm']
   have hr2 : r ≤ 2 := hrr.trans (min_le_right _ _)
   have hrk : r / 2 < ρ₀ * √k := by linarith
-  -- Restrict to `U`, then read in the chart `D.chart k a`, which sends `a` to `0`.
+  -- Restrict to `U` (the function on `U` is `f ∘ Subtype.val`, unfolding `Function.comp`), then
+  -- read in the chart `D.chart k a`, which sends `a` to `0`.
   refine (isManifoldNondegenerateCriticalPoint_comp_subtypeVal_iff (I := I) (U := U)
     (f := fun y ↦ -Real.log
       ‖(s₁ k - c⁻¹ • D.criticalPointCorrection k a r 0 (D.peakPair k a c (s₁ k))) y‖)).2 ?_
