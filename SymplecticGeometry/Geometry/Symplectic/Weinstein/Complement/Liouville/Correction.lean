@@ -967,6 +967,25 @@ theorem interior_correctedLiouvilleField (hα : IsCircleConnectionForm α)
   rw [correctedLiouvilleField_def]
   exact hσ.interior_interiorEquiv_symm _
 
+omit [FiniteDimensional ℝ E] in
+/-- The corrected primitive `λ' = zeroSetPrimitive α k hα hs - dh` pairs with a tangent vector
+`u` at a point `x` where `s` does not vanish to `λ_s(u) - dh_x(u)`. -/
+theorem zeroSetPrimitive_sub_mextDerivₗ_apply (hα : IsCircleConnectionForm α)
+    (hs : ContMDiff I (I.prod 𝓘(ℝ, PowerModel k)) ∞
+      fun x ↦ TotalSpace.mk' (PowerModel k) x (s x))
+    {h : M → ℝ} (hh : ContMDiffOn I 𝓘(ℝ) ∞ h (nonzeroOpens hs)) (x : nonzeroOpens hs)
+    (u : TangentSpace I x) :
+    (zeroSetPrimitive α k hα hs - mextDerivₗ I 0 (SmoothForm.ofFunction
+        ⟨h ∘ Subtype.val, hh.comp_contMDiff contMDiff_subtypeVal fun x ↦ x.property⟩)).val x
+        ![u] =
+      (zeroSetPrimitive α k hα hs).val x ![u] - (show ℝ from mfderiv I 𝓘(ℝ) h x u) := by
+  rw [AddSubgroupClass.coe_sub, Pi.sub_apply, ContinuousAlternatingMap.sub_apply,
+    mextDerivₗ_zero_apply]
+  simp only [mvfderiv_apply_eq_mfderiv_apply]
+  congr 1
+  exact (congrArg (fun g ↦ mfderiv I 𝓘(ℝ) g x u) (SmoothForm.ofFunction_apply_zero _)).trans
+    (Manifold.mfderiv_comp_subtype_val_apply u)
+
 /-- The Liouville field of the corrected primitive contracts with the restriction of `σ` to
 `λ' = zeroSetPrimitive α k hα hs - dh`: at a point `x` where `s` does not vanish, it pairs with a
 tangent vector `u` to `λ_s(u) - dh_x(u)`. -/
@@ -981,12 +1000,8 @@ theorem eval₂_correctedLiouvilleField (hα : IsCircleConnectionForm α)
       (zeroSetPrimitive α k hα hs).val x ![u] - (show ℝ from mfderiv I 𝓘(ℝ) h x u) := by
   rw [correctedLiouvilleField_def]
   refine (SmoothForm.eval₂_mpullback_subtypeVal σ x _ u).symm.trans ?_
-  rw [hσ.eval₂_interiorEquiv_symm, AddSubgroupClass.coe_sub, Pi.sub_apply,
-    ContinuousAlternatingMap.sub_apply, mextDerivₗ_zero_apply]
-  simp only [mvfderiv_apply_eq_mfderiv_apply]
-  congr 1
-  exact (congrArg (fun g ↦ mfderiv I 𝓘(ℝ) g x u) (SmoothForm.ofFunction_apply_zero _)).trans
-    (Manifold.mfderiv_comp_subtype_val_apply u)
+  rw [hσ.eval₂_interiorEquiv_symm]
+  exact zeroSetPrimitive_sub_mextDerivₗ_apply hα hs hh x u
 
 /-- If the curvature of `α` is `-(2π) σ` and `k ≠ 0`, the Liouville field `X'` of the corrected
 primitive `λ' = zeroSetPrimitive α k hα hs - dh` is a Liouville vector field of the restriction of
