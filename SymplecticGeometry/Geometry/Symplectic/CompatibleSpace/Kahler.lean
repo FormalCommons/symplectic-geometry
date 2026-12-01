@@ -287,15 +287,11 @@ open _root_.Bundle
 
 /-- The manifold of compatible complex structures carries the metric `g(a, b) = Ω(a, j b)` of the
 Kähler form `Ω` and the complex structure `j`. On tangent vectors with ambient readings `â` and
-`b̂` it is `½ tr(â b̂)` (`inner_compatibleSpace`). -/
+`b̂` it is `½ tr(â b̂)` (`inner_compatibleSpace`). It is smooth, by Mathlib's instance
+`Bundle.instIsContMDiffRiemannianBundle` for the metric of the compatible pair. -/
 noncomputable instance : Bundle.RiemannianBundle
     (fun J : 𝒥 ↦ TangentSpace 𝓘(ℝ, ω.compatibleModel) J) :=
   compatible_compatibleSpaceForm.riemannianBundle
-
-/-- The metric of the manifold of compatible complex structures is smooth. -/
-instance : IsContMDiffRiemannianBundle 𝓘(ℝ, ω.compatibleModel) ((⊤ : ℕ∞) : WithTop ℕ∞)
-    ω.compatibleModel (fun J : 𝒥 ↦ TangentSpace 𝓘(ℝ, ω.compatibleModel) J) :=
-  compatible_compatibleSpaceForm.isContMDiffRiemannianBundle
 
 /-- The metric of the manifold of compatible complex structures is continuous. -/
 instance : IsContinuousRiemannianBundle ω.compatibleModel
