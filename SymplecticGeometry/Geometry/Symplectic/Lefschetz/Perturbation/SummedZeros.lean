@@ -70,14 +70,13 @@ variable {E H M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimen
   [TopologicalSpace H] {I : ModelWithCorners ℝ E H} [I.Boundaryless] [TopologicalSpace M]
   [CompactSpace M] [T2Space M] [ChartedSpace H M] [IsManifold I ∞ M]
   {P : M → Type*} [TopologicalSpace (TotalSpace Circle P)] [∀ x, TopologicalSpace (P x)]
-  [FiberBundle Circle P] [∀ x, Nonempty (P x)] [∀ x, MulAction Circleᵐᵒᵖ (P x)]
+  [FiberBundle Circle P] [∀ x, MulAction Circleᵐᵒᵖ (P x)]
   [PrincipalBundle Circle P] [ContMDiffFiberBundle ∞ Circle P I (𝓡 1)]
   {σ : SmoothTwoForm I M} {J : SmoothAlmostComplexStructure I M}
   {α : SmoothForm (I.prod (𝓡 1)) (ManifoldTotalSpace Circle P) ℝ 1} {k₀ : ℕ} {ρ₀ : ℝ}
   [RiemannianBundle (fun x : M ↦ TangentSpace I x)]
   [IsContinuousRiemannianBundle E (fun x : M ↦ TangentSpace I x)]
 
-omit [∀ x, Nonempty (P x)] in
 /-- **The uncorrected component does not vanish on a critical ball.** Let `M` be closed,
 Hausdorff and boundaryless, with the metric `g(v, w) = σ(v, J w)` of a compatible pair, `α` a
 connection form and `ρ₀ > 0`. Let the pair `s` have asymptotically holomorphic components and be
@@ -102,7 +101,6 @@ theorem exists_eventually_reading_fst_ne_zero_of_mem_pencilCriticalSet {ι : Typ
     with k hk hn a ha ha₁
   exact hk a (hn a ha) ha₁
 
-omit [∀ x, Nonempty (P x)] in
 /-- The form of `exists_eventually_reading_fst_ne_zero_of_mem_pencilCriticalSet` for the second
 component: at every point `a` of `pencilCriticalSet J k (s k)` with `2 * ‖(s k a).1‖ < ‖s k a‖`,
 the reading of the second component does not vanish on the open ball of radius `R`. -/
@@ -189,7 +187,6 @@ theorem setOf_add_sum_apply_eq_zero
     refine iff_of_false (fun h ↦ hne ?_) fun h ↦ hne (by rw [h, Prod.snd_zero])
     simpa only [hti, Prod.snd_add, add_zero, Prod.snd_zero] using congrArg Prod.snd h
 
-omit [∀ x, Nonempty (P x)] in
 /-- **The summed pair is smooth.** With the hypotheses of
 `SymplecticGeometry.IsUniformlyTransversePair.setOf_add_sum_apply_eq_zero`, there is `R > 0` such
 that for every `0 < r ≤ R`, for `k` large, for every finite set `S` of indices with centres

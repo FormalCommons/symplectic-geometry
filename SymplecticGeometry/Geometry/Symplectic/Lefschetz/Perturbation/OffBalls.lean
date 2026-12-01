@@ -51,7 +51,7 @@ variable {E H M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimen
   [CompactSpace M] [T2Space M] [PreconnectedSpace M] [ChartedSpace H M] [IsManifold I ∞ M]
   {ι : Type*} [Fintype ι] [DecidableEq ι] {P : M → Type*}
   [TopologicalSpace (TotalSpace Circle P)] [∀ x, TopologicalSpace (P x)] [FiberBundle Circle P]
-  [∀ x, Nonempty (P x)] [∀ x, MulAction Circleᵐᵒᵖ (P x)] [PrincipalBundle Circle P]
+  [∀ x, MulAction Circleᵐᵒᵖ (P x)] [PrincipalBundle Circle P]
   [ContMDiffFiberBundle ∞ Circle P I (𝓡 1)]
   {σ : SmoothTwoForm I M} {J : SmoothAlmostComplexStructure I M}
   {α : SmoothForm (I.prod (𝓡 1)) (ManifoldTotalSpace Circle P) ℝ 1} {k₀ : ℕ} {ρ₀ : ℝ}
@@ -60,7 +60,6 @@ variable {E H M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimen
 
 namespace IsUniformlyTransverseQuotientDel
 
-omit [∀ x, Nonempty (P x)] in
 /-- **`∂` of the pencil quotient dominates outside the balls around the critical points.** Let
 `M` be closed, Hausdorff and preconnected, with the metric `g(v, w) = σ(v, J w)` of a compatible
 pair, `α` a connection form and `ρ₀ > 0`. Let the pair `s` of asymptotically holomorphic
