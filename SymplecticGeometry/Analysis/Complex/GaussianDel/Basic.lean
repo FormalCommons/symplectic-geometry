@@ -68,6 +68,9 @@ Lemma 14 controls [Giroux2017, Section B].
   `SymplecticGeometry.contDiffAt_gaussian_smul_gaussianDel`: where `q` is `C^(n+1)`,
   `gaussianDel c (q ∘ e) ∘ e.symm` and `y ↦ G y • gaussianDel (1 / 2) (q ∘ e) (e.symm y)` are
   `C^n`.
+* `SymplecticGeometry.fderiv_gaussian_smul_gaussianDel_zero`: where `q` is `C²` at `0`, the
+  Gaussian factor does not change the derivative at `0`, which is that of
+  `gaussianDel (1 / 2) (q ∘ e)` composed with `e.symm`.
 * `SymplecticGeometry.exists_jetNormAt_gaussian_smul_gaussianDel_le`: on a ball, the `r`-jet of
   `y ↦ G y • gaussianDel (1 / 2) (q ∘ e) (e.symm y)` is at most a constant times the
   `(r + 1)`-jet of `q`.
@@ -389,6 +392,27 @@ theorem contDiffAt_gaussian_smul_gaussianDel [DecidableEq ι] {q : StdSpace ι �
       gaussianDel (1 / 2) (q ∘ complexToRealEuclideanIsometry ι)
         ((complexToRealEuclideanIsometry ι).symm y)) w :=
   contDiff_ofReal_gaussian.contDiffAt.smul (contDiffAt_gaussianDel_comp_symm (1 / 2) hq)
+
+/-- **The derivative at the origin of the Gaussian times `gaussianDel`.** For
+`e = complexToRealEuclideanIsometry ι`, the Gaussian `G = exp (-‖·‖ ^ 2 / 4)` and
+`q : StdSpace ι → ℂ` of class `C²` at `0`, the real derivative at `0` of
+`y ↦ G y • gaussianDel (1 / 2) (q ∘ e) (e.symm y)` is that of `gaussianDel (1 / 2) (q ∘ e)` at
+`0` composed with `e.symm`: the Gaussian is `1` at `0` and flat there. -/
+theorem fderiv_gaussian_smul_gaussianDel_zero [DecidableEq ι] {q : StdSpace ι → ℂ}
+    (hq : ContDiffAt ℝ 2 q 0) :
+    fderiv ℝ (fun y ↦ (Real.exp (-‖y‖ ^ 2 / 4) : ℂ) •
+        gaussianDel (1 / 2) (q ∘ complexToRealEuclideanIsometry ι)
+          ((complexToRealEuclideanIsometry ι).symm y)) 0 =
+      (fderiv ℝ (gaussianDel (1 / 2) (q ∘ complexToRealEuclideanIsometry ι)) 0).comp
+        ((complexToRealEuclideanIsometry ι).symm.toContinuousLinearEquiv :
+          StdSpace ι →L[ℝ] EuclideanSpace ℂ ι) := by
+  set e := complexToRealEuclideanIsometry ι
+  have hΨ : DifferentiableAt ℝ (gaussianDel (1 / 2) (q ∘ e) ∘ e.symm) 0 :=
+    (contDiffAt_gaussianDel_comp_symm (n := 1) (1 / 2) hq).differentiableAt one_ne_zero
+  have h := e.symm.toContinuousLinearEquiv.comp_right_fderiv (𝕜 := ℝ)
+    (f := gaussianDel (1 / 2) (q ∘ e)) (x := (0 : StdSpace ι))
+  rw [map_zero, LinearIsometryEquiv.coe_toContinuousLinearEquiv] at h
+  exact (fderiv_ofReal_gaussian_smul_zero hΨ).trans h
 
 /-- **The jets of the Gaussian times `gaussianDel` on a ball.** For `ρ` real and `r : ℕ`, there is
 `K` such that, for `e = complexToRealEuclideanIsometry ι` and the Gaussian
