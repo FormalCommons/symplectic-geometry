@@ -113,19 +113,11 @@ theorem IsOrientedCompatible.of_apply_eq_mpullback_snd_trivAt (hA : A.IsContMDif
     {β : SmoothTwoForm IB B} (hβ : oB.IsPositive β.val) :
     A.IsOrientedCompatible hA oB oF (τ + SmoothForm.mpullback proj hA.contMDiff_proj β) := by
   have hEB : Module.finrank ℝ EB = 2 := by simpa using oB.card_eq.symm
-  -- The form restricts to `σ` on the fibres, since `proj^* β` vanishes there.
-  have hR : A.RestrictsTo σ (τ + SmoothForm.mpullback proj hA.contMDiff_proj β) :=
-    (restrictsTo_add_iff (restrictsTo_of_apply_eq_mpullback_snd_trivAt hA hτ) _).2
-      fun b _ hb' ↦ by
-        rw [SmoothForm.coe_mpullback]
-        exact (A.trivAt b).mpullback_fiberInclusionMap_mpullback_eq_zero hb' two_ne_zero
-          β.val
   -- Through the derivative of a chart, the form is the product of the area forms of `β` and `σ`.
   have hβ' := hβ.isSymplectic.isNondegenerate
   have hσ' := hσ.isSymplectic.isNondegenerate
   refine .of_apply_mfderiv_symm_eq_prod_shear
     (hτc.add ((SmoothForm.isClosed_of_finrank_le hEB.le β).mpullback _ _))
-    (fun b _ hb' ↦ by rw [hR.mpullback_fiberInclusionMap_eq hA hb']; exact hσ)
     fun b x hx ↦ ⟨_, hβ'.orientation_symplecticFormAt_of_isPositive _ hβ _, _,
       hσ'.orientation_symplecticFormAt_of_isPositive _ hσ _, 0, fun X Y ↦ ?_⟩
   rw [LinearMap.zero_apply, LinearMap.zero_apply, add_zero, add_zero,
