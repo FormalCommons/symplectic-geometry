@@ -156,18 +156,16 @@ every `X a` is complete. Then `(a, s, t, x) ↦ timeDependentFlowOf (X a) s t x`
 theorem contMDiff_timeDependentFlowOf_param_of_complete [CompleteSpace E] [T2Space M]
     [BoundarylessManifold I M] [IsManifold I 1 M] [IsManifold J 1 N] {n : ℕ∞} (hn : 1 ≤ n)
     [IsManifold I n M] [IsManifold J n N] {X : N → ℝ → (x : M) → TangentSpace I x}
-    (hX : ContMDiff ((J.prod 𝓘(ℝ, ℝ)).prod I) I.tangent n
-      (fun p : (N × ℝ) × M ↦ (⟨p.2, X p.1.1 p.1.2 p.2⟩ : TangentBundle I M)))
+    (hX : ContMDiff (J.prod (𝓘(ℝ, ℝ).prod I)) I.tangent n
+      (fun z : N × ℝ × M ↦ (⟨z.2.2, X z.1 z.2.1 z.2.2⟩ : TangentBundle I M)))
     (hc : ∀ a, IsCompleteVectorField (timeDependentSuspensionField (X a))) :
-    ContMDiff ((J.prod (𝓘(ℝ, ℝ).prod 𝓘(ℝ, ℝ))).prod I) I n
-      (fun p : (N × ℝ × ℝ) × M ↦ timeDependentFlowOf (X p.1.1) p.1.2.1 p.1.2.2 p.2) := by
+    ContMDiff (J.prod ((𝓘(ℝ, ℝ).prod 𝓘(ℝ, ℝ)).prod I)) I n
+      (fun y : N × (ℝ × ℝ) × M ↦ timeDependentFlowOf (X y.1) y.2.1.1 y.2.1.2 y.2.2) := by
   -- By completeness the flow of `X a` is defined at all times, so Tau Ceti's pointwise
-  -- statement applies everywhere, after regrouping the parameter, the times and the point.
-  intro p
-  exact (contMDiffAt_timeDependentFlowOf_param hn
-    (hX.comp ((contMDiff_fst.prodMk contMDiff_snd.fst).prodMk contMDiff_snd.snd))
-    (mem_timeDependentFlowDomain.2 ((hc p.1.1).mem_flowDomain _ _))).comp p
-    (contMDiff_fst.fst.prodMk (contMDiff_fst.snd.prodMk contMDiff_snd)).contMDiffAt
+  -- statement applies everywhere.
+  rintro ⟨a, ⟨s, t⟩, x⟩
+  exact contMDiffAt_timeDependentFlowOf_param hn hX
+    (mem_timeDependentFlowDomain.2 ((hc a).mem_flowDomain _ _))
 
 /-- **The flow diffeomorphisms of a family are jointly smooth.** For a family `X a` of
 time-dependent vector fields as in `TauCeti.contMDiff_timeDependentFlowOf_param_of_complete`,
@@ -177,16 +175,15 @@ to `x`, is `C^n`. -/
 theorem contMDiff_timeDependentFlowDiffeomorph_param [FiniteDimensional ℝ E] [T2Space M]
     [BoundarylessManifold I M] [IsManifold I 1 M] [IsManifold J 1 N] {n : ℕ∞} (hn : 1 ≤ n)
     [IsManifold I n M] [IsManifold J n N] {X : N → ℝ → (x : M) → TangentSpace I x}
-    (hX : ContMDiff ((J.prod 𝓘(ℝ, ℝ)).prod I) I.tangent n
-      (fun p : (N × ℝ) × M ↦ (⟨p.2, X p.1.1 p.1.2 p.2⟩ : TangentBundle I M)))
+    (hX : ContMDiff (J.prod (𝓘(ℝ, ℝ).prod I)) I.tangent n
+      (fun z : N × ℝ × M ↦ (⟨z.2.2, X z.1 z.2.1 z.2.2⟩ : TangentBundle I M)))
     (hc : ∀ a, IsCompleteVectorField (timeDependentSuspensionField (X a))) (s : ℝ) :
     ContMDiff (J.prod (𝓘(ℝ, ℝ).prod I)) I n (fun p : N × ℝ × M ↦
       timeDependentFlowDiffeomorph (hc p.1) hn
-        (hX.comp ((contMDiff_const (c := p.1).prodMk contMDiff_fst).prodMk contMDiff_snd))
-        s p.2.1 p.2.2) :=
+        (hX.comp (contMDiff_const (c := p.1).prodMk contMDiff_id)) s p.2.1 p.2.2) :=
   (contMDiff_timeDependentFlowOf_param_of_complete hn hX hc).comp
-    ((contMDiff_fst.prodMk ((contMDiff_const (c := s)).prodMk contMDiff_snd.fst)).prodMk
-      contMDiff_snd.snd) |>.congr fun _ ↦ timeDependentFlowDiffeomorph_apply ..
+    (contMDiff_fst.prodMk ((contMDiff_const (c := s).prodMk contMDiff_snd.fst).prodMk
+      contMDiff_snd.snd)) |>.congr fun _ ↦ timeDependentFlowDiffeomorph_apply ..
 
 end Param
 

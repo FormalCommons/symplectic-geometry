@@ -12,6 +12,7 @@ public import TauCeti.AlgebraicTopology.Singular.LocalHomology.FundamentalClass
 public import TauCeti.CategoryTheory.Linear.Int
 import SymplecticGeometry.AlgebraicTopology.Cohomology.ChangeOfValues
 import SymplecticGeometry.AlgebraicTopology.Cohomology.LinearCongr
+import TauCeti.LinearAlgebra.LinearEquiv.Basic
 
 /-!
 # Change of coefficients in the singular cohomology of a pair
@@ -259,16 +260,14 @@ theorem singularCohomologyLinearCongr_symm {L₁ L₂ : Linear k C} (e : L₁ = 
     (P : TopPair.{w}) (R M : C) (n : ℕ) :
     (singularCohomologyLinearCongr e P R M n).symm =
       singularCohomologyLinearCongr e.symm P R M n := by
-  subst e
-  rfl
+  simp only [singularCohomologyLinearCongr_def, LinearEquiv.cast_symm]
 
 @[simp]
 theorem singularCohomologyLinearCongr_trans {L₁ L₂ L₃ : Linear k C} (e : L₁ = L₂)
     (e' : L₂ = L₃) (P : TopPair.{w}) (R M : C) (n : ℕ) :
     (singularCohomologyLinearCongr e P R M n).trans (singularCohomologyLinearCongr e' P R M n) =
       singularCohomologyLinearCongr (e.trans e') P R M n := by
-  subst e e'
-  rfl
+  simp only [singularCohomologyLinearCongr_def, LinearEquiv.cast_trans]
 
 @[simp]
 theorem singularCohomologyLinearCongr_apply_apply {L₁ L₂ L₃ : Linear k C} (e : L₁ = L₂)
@@ -276,8 +275,7 @@ theorem singularCohomologyLinearCongr_apply_apply {L₁ L₂ L₃ : Linear k C} 
     (a : @TopPair.singularCohomology C _ _ _ P R k _ L₁ M n) :
     singularCohomologyLinearCongr e' P R M n (singularCohomologyLinearCongr e P R M n a) =
       singularCohomologyLinearCongr (e.trans e') P R M n a := by
-  subst e e'
-  rfl
+  simp only [singularCohomologyLinearCongr_def, LinearEquiv.cast_cast]
 
 /-- **Naturality of `TopPair.singularCohomologyLinearCongr`**: it commutes with the maps induced
 by a map of pairs `f : P ⟶ P'`. -/

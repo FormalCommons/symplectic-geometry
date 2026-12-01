@@ -17,9 +17,8 @@ import SymplecticGeometry.Geometry.Symplectic.Neighborhood.Symplectic
 import SymplecticGeometry.Geometry.Symplectic.Manifold.Prod
 import TauCeti.Geometry.Symplectic.Lagrangian.Embedding.Symplectic.Basic
 import TauCeti.Geometry.Symplectic.Lagrangian.Graph
-import TauCeti.Geometry.Manifold.SmoothEmbedding.NormalSpace.Level
-import TauCeti.Geometry.Manifold.SmoothEmbedding.NormalSpace.VectorBundle.Equiv
-import TauCeti.Geometry.Manifold.VectorBundle.Trivial
+public import TauCeti.Geometry.Manifold.SmoothEmbedding.NormalSpace.Level
+import TauCeti.Geometry.Manifold.SmoothEmbedding.NormalSpace.VectorBundle.LevelTrivialization
 import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.OpenSubset
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.Opens
 import SymplecticGeometry.Geometry.Manifold.IsManifold.SecondCountable
@@ -27,7 +26,7 @@ import SymplecticGeometry.Geometry.Manifold.VectorBundle.Pullback
 import SymplecticGeometry.Topology.MetricSpace.Tube
 import SymplecticGeometry.LinearAlgebra.BilinearMap.Alternating
 import TauCeti.Geometry.Manifold.ContMDiff.Sqrt
-public import SymplecticGeometry.Geometry.Manifold.SmoothEmbedding.NormalSpace.ThomPairMap
+public import TauCeti.Geometry.Manifold.SmoothEmbedding.NormalSpace.VectorBundle.Map
 public import SymplecticGeometry.Geometry.Manifold.SmoothEmbedding.Diffeomorph
 public import SymplecticGeometry.Geometry.Symplectic.Lagrangian.LocalDiffeomorph
 import TauCeti.Geometry.Manifold.VectorBundle.Hom.Basic
@@ -72,19 +71,21 @@ so the hypotheses on `ι` are stated with `HasSymplecticTangentImages`.
   zero slice at `q` with `ℂ`, by the `ℂ`-component of tangent vectors of `Q × ℂ`;
   `SymplecticGeometry.zeroSliceNormalBundleDiffeomorph J Q`, the resulting diffeomorphism of the
   normal bundle of the zero slice onto `Q × ℂ`. It is Tau Ceti's
-  `TauCeti.SmoothEmbedding.normalBundleDiffeomorphOfKer` for the second projection, followed by
-  `Bundle.Trivial.diffeomorphProd`.
+  `TauCeti.SmoothEmbedding.normalBundleDiffeomorphOfLevel` for the second projection, which is
+  constant on the zero slice. On each fibre it is `zeroSliceNormalEquiv`, which is Tau Ceti's
+  `TauCeti.SmoothEmbedding.normalSpaceEquivOfLevel` for that projection
+  (`zeroSliceNormalEquiv_eq_normalSpaceEquivOfLevel`).
 * `SymplecticGeometry.SymplecticFraming hι hP`: symplectic framings of the normal bundle of `ι`;
   `SymplecticGeometry.SymplecticFraming.refl`, the identity framing of the zero slice itself;
   `SymplecticGeometry.SymplecticFraming.transLocalDiffeomorph`, the framing of `ι' = k ∘ ι` for
   `σ'` obtained from a framing of `ι` and a local diffeomorphism `k : M → M'`, possibly into a
   manifold on another model, with `k^* σ' = σ`. It follows the framing by the identification of
   normal spaces by `dk`, `TauCeti.SmoothEmbedding.normalSpaceEquivOfComp`, which is smooth by
-  `TauCeti.SmoothEmbedding.contMDiff_normalSpaceEquivOfComp` and carries one normal form to the
+  `TauCeti.SmoothEmbedding.normalBundleDiffeomorphOfComp` and carries one normal form to the
   other by `TauCeti.SmoothEmbedding.symplecticNormalForm_normalSpaceEquivOfComp`;
   `SymplecticGeometry.SymplecticFraming.ofTransLocalDiffeomorph`, its inverse, from a framing of
-  `ι'` to one of `ι`, by the inverse identification, which is smooth by Tau Ceti's
-  `TauCeti.contMDiff_bundle_symm`; and `SymplecticGeometry.SymplecticFraming.transDiffeomorph`,
+  `ι'` to one of `ι`, by the inverse identification, smooth as the inverse of that
+  diffeomorphism; and `SymplecticGeometry.SymplecticFraming.transDiffeomorph`,
   the first along a diffeomorphism `ψ : M ≃ M'`, for the embedding `ψ ∘ ι`, whose tangent images
   are symplectic by
   `TauCeti.SmoothEmbedding.hasSymplecticTangentImages_transDiffeomorphOfBoundaryless_iff`;
@@ -262,28 +263,33 @@ theorem zeroSliceNormalEquiv_symm_apply (q : Q) (z : ℂ) :
           ((0, z) : EQ × ℂ) :=
   (zeroSlice J Q).isImmersion.normalSpaceEquivOfKer_symm_apply q _ _ _ _ ((0, z) : EQ × ℂ)
 
+/-- `zeroSliceNormalEquiv` is Tau Ceti's identification of the normal space with `ℂ` by the
+differential of `Prod.snd`, which is constant on the zero slice. -/
+theorem zeroSliceNormalEquiv_eq_normalSpaceEquivOfLevel (q : Q) {c : ℂ}
+    (hc : ∀ᶠ y in nhds q, (zeroSlice J Q y).2 = c) :
+    zeroSliceNormalEquiv J Q q =
+      (zeroSlice J Q).normalSpaceEquivOfLevel q ENat.coe_top_ne_zero hc (isRegularPoint_snd _)
+        (by simp [finrank_prod]) := by
+  ext ν
+  obtain ⟨v, rfl⟩ := (zeroSlice J Q).isImmersion.normalClass_surjective q _ ν
+  rw [zeroSliceNormalEquiv_normalClass, SmoothEmbedding.normalSpaceEquivOfLevel_normalClass,
+    mfderiv_snd]
+  -- The tangent spaces of `Q` and `ℂ` at `q` and `0` are `EQ` and `ℂ`.
+  rfl
+
 variable (J Q) in
 /-- The normal bundle of the zero slice, with the bundle structure that `SymplecticFraming` uses,
-is diffeomorphic to `Q × ℂ` over the identity of `Q`, by `zeroSliceNormalEquiv` on each fibre. -/
+is diffeomorphic to `Q × ℂ` over the identity of `Q`, by `zeroSliceNormalEquiv` on each fibre.
+It is Tau Ceti's `TauCeti.SmoothEmbedding.normalBundleDiffeomorphOfLevel` for `Prod.snd`. -/
 def zeroSliceNormalBundleDiffeomorph :
     letI := (zeroSlice J Q).normalSpaceFiberBundle ENat.coe_top_ne_zero
       (Complex.finrank_real_eq_finrank_prod_complex_sub (F := EQ))
     TotalSpace ℂ (fun q ↦ (zeroSlice J Q).isImmersion.NormalSpace q
         ENat.coe_top_ne_zero)
       ≃ₘ⟮J.prod 𝓘(ℝ, ℂ), J.prod 𝓘(ℝ, ℂ)⟯ Q × ℂ :=
-  letI := (zeroSlice J Q).normalSpaceFiberBundle ENat.coe_top_ne_zero
-    (Complex.finrank_real_eq_finrank_prod_complex_sub (F := EQ))
-  ((zeroSlice J Q).normalBundleDiffeomorphOfKer (m := ∞) _ (by simp)
-    Complex.finrank_real_eq_finrank_prod_complex_sub (E₂ := Trivial Q ℂ) (W := ℂ)
-    (fun _ ↦ ContinuousLinearMap.snd ℝ EQ ℂ) snd_eq_zero_iff_mem_tangentRange_zeroSlice
-    finrank_normalSpace_zeroSlice (by
-      -- The `ℂ`-component of an ambient tangent vector is its image by the differential of
-      -- `Prod.snd`.
-      refine Trivial.contMDiff_mk_iff.2 ⟨contMDiff_proj _, ?_⟩
-      refine (Pullback.contMDiff_mfderiv_apply (zeroSlice J Q) (zeroSlice J Q).contMDiff
-        contMDiff_snd le_rfl).congr fun p ↦ ?_
-      exact (DFunLike.congr_fun mfderiv_snd p.snd).symm)).trans
-    (Trivial.diffeomorphProd J Q ℂ ∞)
+  (zeroSlice J Q).normalBundleDiffeomorphOfLevel (m := ∞) le_rfl (g := Prod.snd)
+    (fun _ ↦ contMDiffAt_snd) (fun _ ↦ .of_forall fun _ ↦ by simp)
+    (fun _ ↦ isRegularPoint_snd _) (by simp [finrank_prod])
 
 /-- The diffeomorphism sends a normal vector at `q` to `q` and its `ℂ`-component. -/
 @[simp]
@@ -296,9 +302,9 @@ theorem zeroSliceNormalBundleDiffeomorph_apply
     zeroSliceNormalBundleDiffeomorph J Q p = (p.proj, zeroSliceNormalEquiv J Q p.proj p.snd) := by
   let := (zeroSlice J Q).normalSpaceFiberBundle ENat.coe_top_ne_zero
     (Complex.finrank_real_eq_finrank_prod_complex_sub (F := EQ))
-  exact (congrArg (Trivial.diffeomorphProd J Q ℂ ∞)
-    ((zeroSlice J Q).normalBundleDiffeomorphOfKer_apply _ _ _ _ _ _ _ p)).trans
-    (Trivial.diffeomorphProd_apply ..)
+  have h : zeroSliceNormalBundleDiffeomorph J Q p = _ :=
+    SmoothEmbedding.normalBundleDiffeomorphOfLevel_apply ..
+  rw [h, ← zeroSliceNormalEquiv_eq_normalSpaceEquivOfLevel]
 
 /-- The inverse diffeomorphism sends `(q, z)` to the normal vector at `q` with `ℂ`-component
 `z`. -/
@@ -310,9 +316,9 @@ theorem zeroSliceNormalBundleDiffeomorph_symm_apply (x : Q × ℂ) :
       ⟨x.1, (zeroSliceNormalEquiv J Q x.1).symm x.2⟩ := by
   let := (zeroSlice J Q).normalSpaceFiberBundle ENat.coe_top_ne_zero
     (Complex.finrank_real_eq_finrank_prod_complex_sub (F := EQ))
-  exact ((zeroSlice J Q).normalBundleDiffeomorphOfKer_symm_apply (m := ∞) _ (by simp) _ _ _ _ _
-    ((Trivial.diffeomorphProd J Q ℂ ∞).symm x)).trans
-      (by rw [Trivial.diffeomorphProd_symm_apply, zeroSliceNormalEquiv_def])
+  have h : (zeroSliceNormalBundleDiffeomorph J Q).symm x = _ :=
+    SmoothEmbedding.normalBundleDiffeomorphOfLevel_symm_apply ..
+  rw [h, ← zeroSliceNormalEquiv_eq_normalSpaceEquivOfLevel]
 
 /-- The identification of the normal bundle of the zero slice with `Q × ℂ` is smooth. -/
 theorem contMDiff_zeroSliceNormalEquiv :
@@ -481,8 +487,14 @@ def transLocalDiffeomorph (Φ : SymplecticFraming hι hP) : SymplecticFraming h�
       (Complex.finrank_real_eq_finrank_prod_complex_sub (F := EQ))
     let := ι.normalSpaceFiberBundle ENat.coe_top_ne_zero hP
     let := ι'.normalSpaceFiberBundle ENat.coe_top_ne_zero hP'
-    exact (ι.contMDiff_normalSpaceEquivOfComp (r := ∞) ι' _ _ le_rfl le_rfl hP hP' hk.contMDiff
-      (fun q ↦ hk.isInvertible_mfderiv (by simp) (ι q)) hkι).comp Φ.contMDiff_toFun
+    exact ((ι.normalBundleDiffeomorphOfComp (r := ∞) ι' _ _
+      (fun q ↦ hk.isInvertible_mfderiv (by simp) (ι q)) hkι le_rfl le_rfl hP hP'
+      hk.contMDiff).contMDiff.comp Φ.contMDiff_toFun).congr fun p ↦ by
+        rw [Function.comp_apply, ContinuousLinearEquiv.trans_apply,
+          SmoothEmbedding.normalSpaceEquivOfComp_apply]
+        -- `exact`, not `rw`: Tau Ceti's lemma states the manifold instances with `haveI`.
+        symm
+        exact SmoothEmbedding.normalBundleDiffeomorphOfComp_apply ..
   symplecticNormalForm_toFun q v w := by
     rw [ContinuousLinearEquiv.trans_apply, ContinuousLinearEquiv.trans_apply,
       ι.symplecticNormalForm_normalSpaceEquivOfComp ι' hι hι' _ _ hkι q _
@@ -511,14 +523,15 @@ def ofTransLocalDiffeomorph (Φ' : SymplecticFraming hι' hP') : SymplecticFrami
     let := (zeroSlice J Q).normalSpaceFiberBundle ENat.coe_top_ne_zero
       (Complex.finrank_real_eq_finrank_prod_complex_sub (F := EQ))
     let := ι.normalSpaceFiberBundle ENat.coe_top_ne_zero hP
-    let := ι.normalSpaceVectorBundle ENat.coe_top_ne_zero hP
     let := ι'.normalSpaceFiberBundle ENat.coe_top_ne_zero hP'
-    let := ι'.normalSpaceVectorBundle ENat.coe_top_ne_zero hP'
-    -- The inverse identification is smooth, as the inverse of a smooth fibrewise isomorphism.
-    exact (contMDiff_bundle_symm
-      (fun q ↦ ι.normalSpaceEquivOfComp ι' _ _ hkι q (hk.isInvertible_mfderiv (by simp) (ι q)))
-      (ι.contMDiff_normalSpaceEquivOfComp (r := ∞) ι' _ _ le_rfl le_rfl hP hP' hk.contMDiff
-        (fun q ↦ hk.isInvertible_mfderiv (by simp) (ι q)) hkι)).comp Φ'.contMDiff_toFun
+    -- The inverse identification is the inverse of Tau Ceti's diffeomorphism of normal bundles.
+    exact ((ι.normalBundleDiffeomorphOfComp (r := ∞) ι' _ _
+      (fun q ↦ hk.isInvertible_mfderiv (by simp) (ι q)) hkι le_rfl le_rfl hP hP'
+      hk.contMDiff).symm.contMDiff.comp Φ'.contMDiff_toFun).congr fun p ↦ by
+        rw [Function.comp_apply, ContinuousLinearEquiv.trans_apply]
+        -- `exact`, not `rw`: Tau Ceti's lemma states the manifold instances with `haveI`.
+        symm
+        exact SmoothEmbedding.normalBundleDiffeomorphOfComp_symm_apply ..
   symplecticNormalForm_toFun q v w := by
     rw [ContinuousLinearEquiv.trans_apply, ContinuousLinearEquiv.trans_apply,
       ← ι.symplecticNormalForm_normalSpaceEquivOfComp ι' hι hι' (by simp) (by simp) hkι q

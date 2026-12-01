@@ -154,13 +154,13 @@ theorem exists_contMDiff_diffeomorph_family_of_graph {ER HR R : Type*}
     (G := fun p ↦ (π p.2, G p)) ((hπ.comp contMDiff_snd).prodMk hG) hemb hA
     (fun t ht x hx ↦ by rw [ha t ht x hx]) (fun t ht x hx ↦ by rw [hb t ht x hx]) le_top le_top
   let Y : Q → ℝ → (y : M) → TangentSpace I y := fun q t y ↦ (X t (q, y)).2
-  have hY : ContMDiff ((IQ.prod 𝓘(ℝ, ℝ)).prod I) I.tangent ∞
-      (fun p : (Q × ℝ) × M ↦ (⟨p.2, Y p.1.1 p.1.2 p.2⟩ : TangentBundle I M)) :=
+  have hY : ContMDiff (IQ.prod (𝓘(ℝ, ℝ).prod I)) I.tangent ∞
+      (fun p : Q × ℝ × M ↦ (⟨p.2.2, Y p.1 p.2.1 p.2.2⟩ : TangentBundle I M)) :=
     contMDiff_snd.comp ((contMDiff_equivTangentBundleProd (I := IQ) (M := Q) (I' := I)
-      (M' := M)).comp (hX.comp (contMDiff_fst.snd.prodMk (contMDiff_fst.fst.prodMk contMDiff_snd))))
+      (M' := M)).comp (hX.comp (contMDiff_snd.fst.prodMk (contMDiff_fst.prodMk contMDiff_snd.snd))))
   have hYq (q : Q) : ContMDiff (𝓘(ℝ, ℝ).prod I) I.tangent ∞
       (fun p : ℝ × M ↦ (⟨p.2, Y q p.1 p.2⟩ : TangentBundle I M)) :=
-    hY.comp ((contMDiff_const.prodMk contMDiff_fst).prodMk contMDiff_snd)
+    hY.comp (contMDiff_const.prodMk contMDiff_id)
   have hYq₁ (q : Q) := (hYq q).of_le (m := 1) (by simp)
   let C : Set M := Prod.snd '' K
   have hC : IsCompact C := hK.image continuous_snd

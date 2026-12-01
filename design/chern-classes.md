@@ -436,14 +436,6 @@ maps induced by continuous maps go through Tau Ceti's
 Tau Ceti's `TopCat.singularCup_eqToHom`. `IntegralCohomologyULift.lean` uses it to pass
 from `ModuleCat.instLinear` to `CategoryTheory.Linear.preadditiveIntLinear`.
 
-### `Algebra/Homology/Monoidal/CupChangeOfValues.lean`
-
-In the namespace `TauCeti.ChainComplex`, for a diagonal `D : E ⟶ A ⊗ B`:
-`cupCochain_comp_comp`, the cup product of cochains under morphisms of
-values that intertwine two pairings, and
-`cup_homologyMap_linearYonedaObjMap`, the same on cohomology. The latter
-adapts Tau Ceti's `cup_naturality`.
-
 ### Tau Ceti's `AlgebraicTopology/Cohomology/LerayHirsch/MayerVietoris.lean`
 
 The Mayer–Vietoris step for the Leray–Hirsch map of a family of classes.
@@ -1207,8 +1199,7 @@ come before it. Issues 1, 2, 3, 5, 13 and 16 can start at once.
    `AlgebraicTopology/Cohomology/EvenIntegralCohomology.lean`.
 2. **Integral cohomology with values in `ULift ℤ`.**
    `AlgebraicTopology/Cohomology/IntegralCohomologyULift.lean`, with
-   `AlgebraicTopology/Cohomology/ChangeOfValues.lean` and
-   `Algebra/Homology/Monoidal/CupChangeOfValues.lean`.
+   `AlgebraicTopology/Cohomology/ChangeOfValues.lean`.
 3. **Leray–Hirsch: the Mayer–Vietoris step.**
    `AlgebraicTopology/Cohomology/LerayHirsch/MayerVietoris.lean`.
 4. **Leray–Hirsch for bundles with a finite trivializing cover.**
