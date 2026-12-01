@@ -13,6 +13,7 @@ import SymplecticGeometry.Geometry.Manifold.VectorBundle.Section.Linearization
 import TauCeti.Geometry.Manifold.MFDeriv.NormedSpace
 import TauCeti.Geometry.Manifold.MFDeriv.Prod
 import TauCeti.Geometry.Manifold.VectorBundle.Scalar
+import TauCeti.Geometry.Manifold.VectorField.Regularity
 
 /-!
 # Hadamard's lemma for a section along a map that vanishes at `r = 0`
@@ -46,6 +47,14 @@ which is smooth by Hadamard's lemma with parameters
 `Geometry/Manifold/VectorBundle/FiberRescale.lean`, which the proof of
 `SymplecticGeometry.contMDiffOn_vectorBundleRescaledFamily` also uses).
 
+For a function `f : X × ℝ → G` into a complete normed space, `C¹` on `W` and zero at the points
+`(x, 0)` of `W`, the Hadamard quotient of `f`, as a section of the trivial bundle along the
+identity, is continuous on `W`, so it is bounded on every compact `K ⊆ W`, and `‖f p‖ ≤ C |p.2|`
+there (`IsCompact.exists_forall_norm_le_mul_abs_snd`). If `f` is `C²`, the same holds for its
+derivative along a `C¹` family of vectors `(A p, 0)` tangent to `X`
+(`IsCompact.exists_forall_norm_mvfderiv_le_mul_abs_snd`), which is `C¹` and vanishes at `r = 0`
+since `f` does.
+
 ## Main definitions and results
 
 * `SymplecticGeometry.hadamardQuotient`: the section `u / r` along `g`, extended at `r = 0` by
@@ -56,6 +65,9 @@ which is smooth by Hadamard's lemma with parameters
 * `SymplecticGeometry.contMDiffOn_hadamardQuotient`: its smoothness.
 * `SymplecticGeometry.hadamardQuotient_zero_eq_mfderiv`: the value at `r = 0` through the
   differential of `u`.
+* `IsCompact.exists_forall_norm_le_mul_abs_snd`: a function zero at `r = 0` is `O(r)` on compact
+  sets.
+* `IsCompact.exists_forall_norm_mvfderiv_le_mul_abs_snd`: so is its derivative along `X`.
 
 ## References
 
@@ -250,5 +262,68 @@ theorem contMDiffOn_hadamardQuotient (hW : IsOpen W)
     le_self_add)).congr_of_eventuallyEq ?_
   filter_upwards [continuous_snd.continuousAt.eventually_ne hr₀] with p hp
   rw [hadamardQuotient_of_ne_zero hp]
+
+
+/-! ### Functions that vanish at `r = 0` are `O(r)` on compact sets -/
+
+section Bound
+
+variable {G : Type*} [NormedAddCommGroup G] [NormedSpace ℝ G] [CompleteSpace G]
+
+/-- **A function that vanishes at `r = 0` is `O(r)` on compact sets.** Let `X` be a manifold
+without boundary, `W ⊆ X × ℝ` an open set and `f : X × ℝ → G` a function that is `C¹` on `W`
+and vanishes at the points `(x, 0)` of `W`. For every compact `K ⊆ W` there is `C` with
+`‖f p‖ ≤ C * |p.2|` on `K`. -/
+theorem _root_.IsCompact.exists_forall_norm_le_mul_abs_snd {K : Set (X × ℝ)} (hK : IsCompact K)
+    (hKW : K ⊆ W) (hW : IsOpen W) {f : X × ℝ → G}
+    (hf : ContMDiffOn (IX.prod 𝓘(ℝ, ℝ)) 𝓘(ℝ, G) 1 f W)
+    (hf0 : ∀ x, (x, (0 : ℝ)) ∈ W → f (x, 0) = 0) :
+    ∃ C, ∀ p ∈ K, ‖f p‖ ≤ C * |p.2| := by
+  -- `f` is a section of the trivial bundle along the identity; its Hadamard quotient is
+  -- continuous on `W`, hence bounded on `K`.
+  have hu : ContMDiffOn (IX.prod 𝓘(ℝ, ℝ)) ((IX.prod 𝓘(ℝ, ℝ)).prod 𝓘(ℝ, G)) ((0 : ℕ∞) + 1)
+      (fun p ↦ TotalSpace.mk' G (E := Bundle.Trivial (X × ℝ) G) (id p) (f p)) W := fun p hp ↦
+    contMDiffWithinAt_totalSpace_iff.2 ⟨contMDiffWithinAt_id, by simpa using hf p hp⟩
+  have hc : ContinuousOn
+      (fun p ↦ (hadamardQuotient IX G (V := Bundle.Trivial (X × ℝ) G) id f p : G)) W :=
+    (Bundle.Trivial.homeomorphProd (X × ℝ) G).continuous.snd.comp_continuousOn
+      (contMDiffOn_hadamardQuotient hW hu hf0).continuousOn
+  obtain ⟨C, hC⟩ := hK.exists_bound_of_continuousOn (hc.mono hKW)
+  refine ⟨C, fun ⟨x, r⟩ hp ↦ ?_⟩
+  rw [← smul_hadamardQuotient (IX := IX) (F := G) (V := Bundle.Trivial (X × ℝ) G) (g := id)
+    (u := f) (p := (x, r)) fun h : r = 0 ↦ by subst h; exact hf0 x (hKW hp), norm_smul,
+    Real.norm_eq_abs, mul_comm]
+  exact mul_le_mul_of_nonneg_right (hC _ hp) (abs_nonneg _)
+
+/-- **The derivative along `X` of a function that vanishes at `r = 0` is `O(r)`.** Let `X` be a
+manifold without boundary, `W ⊆ X × ℝ` an open set, `f : X × ℝ → G` a function that is `C²` on
+`W` and vanishes at the points `(x, 0)` of `W`, and `p ↦ A p` a family of tangent vectors to `X`
+at `p.1`, `C¹` on `W`. For every compact `K ⊆ W` there is `C` such that the derivative of `f` at
+`p` along the vector `(A p, 0)` has norm at most `C * |p.2|` on `K`. -/
+theorem _root_.IsCompact.exists_forall_norm_mvfderiv_le_mul_abs_snd {K : Set (X × ℝ)}
+    (hK : IsCompact K) (hKW : K ⊆ W) (hW : IsOpen W) {f : X × ℝ → G}
+    (hf : ContMDiffOn (IX.prod 𝓘(ℝ, ℝ)) 𝓘(ℝ, G) 2 f W)
+    (hf0 : ∀ x, (x, (0 : ℝ)) ∈ W → f (x, 0) = 0) {A : Π p : X × ℝ, TangentSpace IX p.1}
+    (hA : ContMDiffOn (IX.prod 𝓘(ℝ, ℝ)) IX.tangent 1
+      (fun p ↦ (TotalSpace.mk' EX p.1 (A p) : TangentBundle IX X)) W) :
+    ∃ C, ∀ p ∈ K, ‖mvfderiv (IX.prod 𝓘(ℝ, ℝ)) f p (A p, (0 : ℝ))‖ ≤ C * |p.2| := by
+  -- The tangent vector `(A p, 0)` to the product, which has no component along `ℝ`.
+  have hlift : ContMDiffOn (IX.prod 𝓘(ℝ, ℝ)) (IX.prod 𝓘(ℝ, ℝ)).tangent 1
+      (fun p ↦ (equivTangentBundleProd IX X 𝓘(ℝ, ℝ) ℝ).symm (⟨p.1, A p⟩, ⟨p.2, 0⟩)) W :=
+    contMDiff_equivTangentBundleProd_symm.comp_contMDiffOn
+      (hA.prodMk (contMDiff_tangentBundle_mk_zero contMDiff_snd).contMDiffOn)
+  refine hK.exists_forall_norm_le_mul_abs_snd hKW hW
+    (hf.contMDiffOn_mvfderiv_apply hW hlift (by norm_num)) fun x hx ↦ ?_
+  have hfx : MDifferentiableAt (IX.prod 𝓘(ℝ, ℝ)) 𝓘(ℝ, G) f (x, 0) :=
+    ((hf _ hx).contMDiffAt (hW.mem_nhds hx)).mdifferentiableAt (by norm_num)
+  -- Along the slice `r = 0`, `f` vanishes near `x`, so its derivative along `X` is zero there.
+  have hloc : (fun y ↦ f (y, 0)) =ᶠ[𝓝 x] fun _ ↦ 0 := by
+    filter_upwards [(continuous_id.prodMk continuous_const).continuousAt.preimage_mem_nhds
+      (hW.mem_nhds hx)] with y hy using hf0 y hy
+  have h := congrArg (· (A (x, 0))) (mvfderiv_curry_left x (0 : ℝ) hfx)
+  simp only [hloc.mvfderiv_eq, mvfderiv_const] at h
+  exact h.symm
+
+end Bound
 
 end SymplecticGeometry
