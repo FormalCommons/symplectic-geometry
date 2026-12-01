@@ -7,6 +7,7 @@ module
 
 public import SymplecticGeometry.Geometry.Symplectic.Flux.Hamiltonian
 public import TauCeti.Geometry.Symplectic.Flux.CompactSupport.Hamiltonian
+import SymplecticGeometry.Geometry.Diffeomorphism.Diffeotopy.Support
 import SymplecticGeometry.Geometry.Diffeomorphism.Diffeotopy.Velocity
 import SymplecticGeometry.Geometry.Manifold.ContMDiff.TimeExtension
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.TimeExtension
@@ -365,11 +366,10 @@ theorem isCompactlySupportedHamiltonian_of_eqOn_id {K L : Set M} {F : M × unitI
     (hL : IsCompact L) (hFL : ∀ x ∉ L, ∀ t, F (x, t) = 0) :
     Φ.IsCompactlySupportedHamiltonian σ := by
   refine ⟨hΦ, F, hF, K ∪ L, hK.union hL, fun p hp ↦ hFL p.1 (fun hpL ↦ hp ?_) p.2⟩
-  rw [mem_union, not_or] at hp
-  -- `φ_t` fixes `y = φ_t x ∉ K`, so `x = y` by injectivity of `φ_t`.
-  have hy : Φ.timeSlice p.2 p.1 = Φ.timeSlice p.2 (Φ.cylinderMap p) := by
-    rw [timeSlice_apply, timeSlice_apply, hΦK p.2 hp.1, id_eq, cylinderMap_apply]
-  exact absurd ((Φ.timeSlice p.2).injective hy ▸ hpL) hp.2
+  -- `φ_t` fixes `Kᶜ`, so it sends `x` into `K ∪ L` exactly when `x ∈ K ∪ L`.
+  rw [cylinderMap_apply, ← timeSlice_apply,
+    timeSlice_apply_mem_iff_of_forall_notMem (fun x hx ↦ hΦK p.2 hx) subset_union_left]
+  exact mem_union_right K hpL
 
 /-- For a nondegenerate `σ` on a finite-dimensional Hausdorff manifold, a compactly supported
 Hamiltonian diffeotopy `φ_t` fixes, at every time, each point outside some compact set `K`, and
