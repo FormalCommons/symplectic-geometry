@@ -27,10 +27,6 @@ its derivative, against the first and second derivatives of the function.
 
 ## Main results
 
-* `TauCeti.fderiv_symm_I_smul_fderiv_apply_sub_I_smul` and
-  `TauCeti.norm_fderiv_symm_I_smul_fderiv_apply_sub_I_smul_le`: the defect
-  `De⁻¹(I • De_p v) - I • v` of complex linearity of a chart is `De⁻¹(2 I \bar∂e(p) v)`, so its
-  norm is at most `2 ‖De⁻¹‖ ‖\bar∂e(p)‖ ‖v‖`.
 * `TauCeti.le_re_leviForm_comp_symm`: for every `K` there is `C` such that, whenever the first
   derivatives of `e` and `e.symm` and the second derivative of `e` are bounded by `K`,
   `Re L(u)(p)(v, v) - C (‖\bar∂e(p)‖ ‖D²u(p)‖ + (‖\bar∂e(p)‖ + ‖D\bar∂e(p)‖) ‖Du(p)‖) ‖v‖²`
@@ -93,37 +89,6 @@ private theorem re_leviForm_comp_symm_apply_eq {e : OpenPartialHomeomorph V W} {
   simp only [map_add, map_neg]
   ring
 
-/-- The defect of complex linearity of a chart: for `e` differentiable at `p ∈ e.source` with
-`e.symm` differentiable at `e p`, the map `De⁻¹ ∘ I ∘ De_p` differs from multiplication by `I`
-on `v` by `De⁻¹(2 I \bar∂e(p) v)`. -/
-theorem fderiv_symm_I_smul_fderiv_apply_sub_I_smul {e : OpenPartialHomeomorph V W} {p : V}
-    (hp : p ∈ e.source) (hd : DifferentiableAt ℝ e p) (hds : DifferentiableAt ℝ e.symm (e p))
-    (v : V) :
-    fderiv ℝ e.symm (e p) (I • fderiv ℝ e p v) - I • v =
-      fderiv ℝ e.symm (e p) ((2 : ℂ) • I • conjWirtingerDeriv e p v) := by
-  have h : (2 : ℂ) • I • conjWirtingerDeriv e p v = I • fderiv ℝ e p v - fderiv ℝ e p (I • v) := by
-    simp only [conjWirtingerDeriv_apply, smul_add, smul_smul]
-    match_scalars
-    · ring
-    · linear_combination I_mul_I
-  rw [h, map_sub, e.fderiv_symm_apply_fderiv_apply_of_mem_source hp hd hds]
-
-/-- The defect of complex linearity of a chart is bounded by the conjugate Wirtinger derivative:
-for `e` differentiable at `p ∈ e.source` with `e.symm` differentiable at `e p`,
-`‖De⁻¹(I • De_p v) - I • v‖ ≤ 2 ‖De⁻¹‖ ‖\bar∂e(p)‖ ‖v‖`. -/
-theorem norm_fderiv_symm_I_smul_fderiv_apply_sub_I_smul_le {e : OpenPartialHomeomorph V W}
-    {p : V} (hp : p ∈ e.source) (hd : DifferentiableAt ℝ e p)
-    (hds : DifferentiableAt ℝ e.symm (e p)) (v : V) :
-    ‖fderiv ℝ e.symm (e p) (I • fderiv ℝ e p v) - I • v‖ ≤
-      2 * ‖fderiv ℝ e.symm (e p)‖ * ‖conjWirtingerDeriv e p‖ * ‖v‖ := by
-  rw [fderiv_symm_I_smul_fderiv_apply_sub_I_smul hp hd hds]
-  calc _ ≤ ‖fderiv ℝ e.symm (e p)‖ * ‖(2 : ℂ) • I • conjWirtingerDeriv e p v‖ :=
-        ContinuousLinearMap.le_opNorm _ _
-    _ = ‖fderiv ℝ e.symm (e p)‖ * (2 * ‖conjWirtingerDeriv e p v‖) := by simp [norm_smul]
-    _ ≤ ‖fderiv ℝ e.symm (e p)‖ * (2 * (‖conjWirtingerDeriv e p‖ * ‖v‖)) := by
-        gcongr; exact ContinuousLinearMap.le_opNorm _ v
-    _ = _ := by ring
-
 /-- **The Levi form through a chart that is not holomorphic.** For every `K` there is `C` such
 that for every open partial homeomorphism `e` between complex normed spaces and every `p` in its
 source at which `e` is real `C²`, with `e.symm` real `C²` at `e p` and the first derivatives of
@@ -165,7 +130,7 @@ theorem le_re_leviForm_comp_symm (K : ℝ) :
       _ = K * K * n := by ring
   -- The defect `w - I • v` of `De⁻¹ ∘ I ∘ De` from `I` on `v`.
   have hδn : ‖w - I • v‖ ≤ K * (2 * (‖B‖ * n)) := by
-    refine (norm_fderiv_symm_I_smul_fderiv_apply_sub_I_smul_le hp hd hds v).trans ?_
+    refine (e.norm_fderiv_symm_I_smul_fderiv_apply_sub_I_smul_le hp hd hds v).trans ?_
     have := mul_le_mul_of_nonneg_right hK₂ (by positivity : 0 ≤ 2 * (‖B‖ * n))
     linarith
   have hH : 0 ≤ ‖U₂‖ := U₂.opNorm_nonneg
