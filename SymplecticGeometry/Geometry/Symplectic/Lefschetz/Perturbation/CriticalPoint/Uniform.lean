@@ -32,6 +32,8 @@ All in the namespace `SymplecticGeometry.RescaledUnitaryCharts`:
 
 * `exists_norm_quotientReading_sub_quotientModel_le_uniform`: the error of the quadratic model,
   from `IsAsymptoticallyHolomorphic.exists_norm_quotientReading_sub_quotientModel_le`;
+* `exists_jetNormAt_two_quotientReading_sub_quotientModel_le_uniform`: the `2`-jet of that error
+  at the centre, which the previous estimate bounds at `z = 0`;
 * `exists_norm_flatDbarWith_quotientModel_le_uniform`: `∂̄` of the quadratic model, from
   `IsAsymptoticallyHolomorphic.exists_norm_flatDbarWith_quotientModel_le`;
 * `exists_jetNorm_criticalPointCorrection_le_uniform`: the size of the correction, from
@@ -102,6 +104,31 @@ theorem exists_norm_quotientReading_sub_quotientModel_le_uniform
       IsAsymptoticallyHolomorphic.exists_norm_quotientReading_sub_quotientModel_le D hg hJ hα
         hρ₀ hη (ht₀ x) (ht₁ x)
     exact ⟨R, hR, C, h.mono fun k hk ↦ hk (x k)⟩
+
+/-- **The `2`-jet of the error of the quadratic model at the centre, uniformly in the centre.**
+In the setting of `exists_norm_quotientReading_sub_quotientModel_le_uniform`, there is a constant
+`C` such that, for `k` large, at every centre `a` with `η / 2 ≤ ‖t k a a‖ ≤ 2 * ‖(t k a a).1‖`
+where `∂` of the pencil quotient of `t k a` vanishes, the `2`-jet norm at `0` of the error
+`D.quotientReading k a (t k a) - D.quotientModel k a (t k a) 0` is at most `C * k ^ (-1/2)`. -/
+theorem exists_jetNormAt_two_quotientReading_sub_quotientModel_le_uniform
+    (hg : ∀ (y : M) (v w : TangentSpace I y), inner ℝ v w = σ.eval₂ y v (J y w))
+    (hJ : σ.Compatible J) (hα : IsCircleConnectionForm α) (hρ₀ : 0 < ρ₀) {η : ℝ} (hη : 0 < η)
+    {t : ∀ k : ℕ, M → Π y, PowerBundle P k y × PowerBundle P k y}
+    (ht₀ : ∀ x : ℕ → M, D.IsAsymptoticallyHolomorphic (fun k y ↦ (t k (x k) y).1))
+    (ht₁ : ∀ x : ℕ → M, D.IsAsymptoticallyHolomorphic (fun k y ↦ (t k (x k) y).2)) :
+    ∃ C, ∀ᶠ k : ℕ in Filter.atTop, ∀ a : M, η / 2 ≤ ‖t k a a‖ →
+      ‖t k a a‖ ≤ 2 * ‖(t k a a).1‖ → J.delFunction (pencilQuotient k (t k a)) a = 0 →
+        jetNormAt ℝ 2 (D.quotientReading k a (t k a) - D.quotientModel k a (t k a) 0) 0 ≤
+          C * (k : ℝ) ^ (-1 / 2 : ℝ) := by
+  obtain ⟨R, hR, C, h⟩ :=
+    D.exists_norm_quotientReading_sub_quotientModel_le_uniform hg hJ hα hρ₀ hη ht₀ ht₁
+  refine ⟨2 * C, h.mono fun k hk a h₁ h₂ h₃ ↦ ?_⟩
+  obtain ⟨e₀, e₁, e₂⟩ := hk a h₁ h₂ h₃ 0 (Metric.mem_ball_self hR)
+  simp only [norm_zero, mul_zero, add_zero, ne_eq, OfNat.ofNat_ne_zero,
+    not_false_eq_true, zero_pow] at e₀ e₁ e₂
+  simp only [jetNormAt_def, Finset.sum_range_succ, Finset.range_zero, Finset.sum_empty,
+    zero_add, norm_iteratedFDeriv_zero, norm_iteratedFDeriv_one]
+  linarith
 
 /-- **`∂̄` of the quadratic model is small, uniformly in the centre.** In the setting of
 `IsAsymptoticallyHolomorphic.exists_norm_flatDbarWith_quotientModel_le`, let `t k a` be a pair
