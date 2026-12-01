@@ -107,7 +107,6 @@ public section
 noncomputable section
 
 open Bundle Module TauCeti TauCeti.PrincipalBundle TauCeti.OrthonormalFrameBundle
-open Projectivization (twistCore)
 open scoped Manifold ContDiff
 
 namespace SymplecticGeometry
@@ -379,7 +378,7 @@ theorem eventually_exists_symplecticSubmanifoldEmbedding
 
 section LineBundle
 
-open scoped VectorBundle.ComplexToReal
+open scoped VectorBundle.ComplexToReal SymplecticGeometry.Bundle.ContMDiffHermitianMetric
 
 variable {F : Type} [NormedAddCommGroup F] [NormedSpace ℝ F] [NormedSpace ℂ F]
   [IsScalarTower ℝ ℂ F] [Fact (finrank ℂ F = 1)]
@@ -415,14 +414,8 @@ theorem eventually_exists_symplecticSubmanifoldEmbedding_of_isConnectionCurvatur
         ((hi.isNondegenerate_mpullback.volumeOrientation hE').toHomologicalOrientation
           (n := 2 * n + 1) (by omega)).mapFundamentalClass
           (by omega) ⟨i, hi.isSmoothEmbedding.contMDiff.continuous⟩ := by
-  let : RiemannianBundle V := ⟨g.toRiemannianMetric⟩
-  let : ∀ x, InnerProductSpace ℂ (V x) := g.complexInnerProductSpace hI
-  let : IsContinuousRiemannianBundle F V :=
-    instIsContinuousRiemannianBundle g.toContinuousRiemannianMetric
-  have : ContMDiffFiberBundle ∞ Circle (Fiber ℂ F V ℂ) I (𝓡 1) :=
-    Bundle.contMDiffFiberBundle_circleFiber
-  obtain ⟨α, hα, hασ⟩ :=
-    (isCircleConnectionCurvature_def _ _).1 ((g.isConnectionCurvature_def hI _).1 hcurv)
+  let : Bundle.ContMDiffHermitianMetric I ∞ F V := ⟨g, hI⟩
+  obtain ⟨α, hα, hασ⟩ := hcurv.exists_isCircleConnectionForm
   filter_upwards [eventually_exists_symplecticSubmanifoldEmbedding hn hE' hσ hα hασ] with k hk
   rwa [PowerBundle.zsmul_complexEulerClass_eq_of_metric g hI]
 
@@ -466,14 +459,11 @@ theorem exists_symplecticHypersurface {n : ℕ} (hn : finrank ℝ E = 2 * (n + 2
         ((hi.isNondegenerate_mpullback.volumeOrientation hE').toHomologicalOrientation
           (n := 2 * n + 1) (by omega)).mapFundamentalClass
           (by omega) ⟨i, hi.isSmoothEmbedding.contMDiff.continuous⟩ := by
-  obtain ⟨N, f, hf, g, hI, he, hcurv⟩ :=
-    exists_prequantumLineBundle σ hσ.isClosed.mem_closedForms a ha
-  have := _root_.Bundle.Pullback.contMDiffVectorBundle (F := ℂ)
-    (E := (twistCore (𝕜 := ℂ) (n := N) 1).Fiber) hf
-  have : Fact (finrank ℂ ℂ = 1) := ⟨finrank_self ℂ⟩
+  refine exists_prequantumLineBundle_elim σ hσ.isClosed.mem_closedForms a ha
+    fun F _ _ _ _ _ V _ _ _ _ _ _ _ _ _ _ _ g hI hcurv ↦ ?_
   filter_upwards [eventually_exists_symplecticSubmanifoldEmbedding_of_isConnectionCurvature hn hE'
     hσ.isNondegenerate g hI hcurv] with k hk
-  rwa [he, zsmul_neg] at hk
+  rwa [zsmul_neg, neg_neg]
 
 end Milestone
 

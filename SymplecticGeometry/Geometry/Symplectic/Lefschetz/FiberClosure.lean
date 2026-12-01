@@ -74,7 +74,6 @@ and `SymplecticGeometry.exists_symplecticHypersurface`.
 public section
 
 open Bundle Module TauCeti CategoryTheory MonoidalCategory
-open Projectivization (twistCore)
 open scoped Manifold ContDiff LinearAlgebra.Projectivization
 
 namespace SymplecticGeometry
@@ -169,7 +168,7 @@ theorem eventually_exists_isLefschetzPencil_pencilMap (hE : finrank ℝ E = 4)
 
 section LineBundle
 
-open scoped VectorBundle.ComplexToReal
+open scoped VectorBundle.ComplexToReal SymplecticGeometry.Bundle.ContMDiffHermitianMetric
 
 variable {F : Type} [NormedAddCommGroup F] [NormedSpace ℝ F] [NormedSpace ℂ F]
   [IsScalarTower ℝ ℂ F] [Fact (finrank ℂ F = 1)]
@@ -228,19 +227,12 @@ theorem eventually_exists_isLefschetzPencil_of_isConnectionCurvature (hE : finra
         (Projectivization.mk ℂ ![0, 1] fun h ↦ one_ne_zero (congrFun h 1))) ∧
       IsPathConnected (fiberClosure B p
         (Projectivization.mk ℂ ![1, 0] fun h ↦ one_ne_zero (congrFun h 0))) := by
-  let : RiemannianBundle V := ⟨g.toRiemannianMetric⟩
-  let : ∀ x, InnerProductSpace ℂ (V x) := g.complexInnerProductSpace hI
-  let : IsContinuousRiemannianBundle F V :=
-    instIsContinuousRiemannianBundle g.toContinuousRiemannianMetric
-  have : ContMDiffFiberBundle ∞ Circle (OrthonormalFrameBundle.Fiber ℂ F V ℂ) I (𝓡 1) :=
-    Bundle.contMDiffFiberBundle_circleFiber
-  obtain ⟨α, hα, hασ⟩ :=
-    (isCircleConnectionCurvature_def _ _).1 ((g.isConnectionCurvature_def hI _).1 hcurv)
+  let : Bundle.ContMDiffHermitianMetric I ∞ F V := ⟨g, hI⟩
+  obtain ⟨α, hα, hασ⟩ := hcurv.exists_isCircleConnectionForm
   filter_upwards [eventually_exists_isLefschetzPencil_pencilMap hE hE' hσ hα hασ] with k hk
   obtain ⟨s, J, B, -, hcard, hL, -, hreg, h₀, h₁⟩ := hk
   refine ⟨J, B, _, ?_, hL, fun t ht ↦ ?_, h₀, h₁⟩
-  · rwa [← one_smul ℤ (complexEulerClass (r := 0) F V Fact.out),
-      PowerBundle.zsmul_complexEulerClass_eq_of_metric g hI]
+  · rwa [PowerBundle.complexEulerClass_eq_of_metric g hI]
   · induction t using Projectivization.ind with
     | h v hv =>
       obtain ⟨x, y, rfl⟩ : ∃ x y : ℂ, v = ![x, y] := ⟨v 0, v 1, by ext i; fin_cases i <;> rfl⟩
@@ -296,14 +288,11 @@ theorem eventually_exists_isLefschetzPencil_of_integral (hE : finrank ℝ E = 4)
         (Projectivization.mk ℂ ![0, 1] fun h ↦ one_ne_zero (congrFun h 1))) ∧
       IsPathConnected (fiberClosure B p
         (Projectivization.mk ℂ ![1, 0] fun h ↦ one_ne_zero (congrFun h 0))) := by
-  obtain ⟨N, f, hf, g, hI, he, hcurv⟩ :=
-    exists_prequantumLineBundle σ hσ.isClosed.mem_closedForms a ha
-  have := _root_.Bundle.Pullback.contMDiffVectorBundle (F := ℂ)
-    (E := (twistCore (𝕜 := ℂ) (n := N) 1).Fiber) hf
-  have : Fact (finrank ℂ ℂ = 1) := ⟨finrank_self ℂ⟩
+  refine exists_prequantumLineBundle_elim σ hσ.isClosed.mem_closedForms a ha
+    fun F _ _ _ _ _ V _ _ _ _ _ _ _ _ _ _ _ g hI hcurv ↦ ?_
   filter_upwards [eventually_exists_isLefschetzPencil_of_isConnectionCurvature hE hE'
     hσ.isNondegenerate g hI hcurv] with k hk
-  simpa only [he, map_neg, LinearMap.neg_apply, neg_neg, zsmul_neg] using hk
+  simpa only [map_neg, LinearMap.neg_apply, neg_neg, zsmul_neg] using hk
 
 end SymplecticGeometry
 
