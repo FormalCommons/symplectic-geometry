@@ -4606,10 +4606,16 @@ containing `ι '' closedBall 0 1`:
        absolute `C`: the cylinders joined to standard leaves of the
        previous point, from the leaves standard on the whole leaf to
        exits near `C * γ`.
-    2. `M`, for `u ∈ Icc u_c u_m` with `u_m < 1`: the leaves whose
+    2. `M`, for `u ∈ Icc u_c u_m` with
+       `u_m < sqrtBendLabel α γ ℓ 0 ^ 2`, so `u_m < 1` (*The labels
+       across the join* in *The join `M`–`S` (#12797)*): the leaves whose
        turns move from `R` near `C * γ` out to `R` near `1`, which no
        family so far does.
-    3. `S`, for `u ∈ Icc u_m u₃`: the family of the leaf `1` above.
+    3. `S`, for `u ∈ Icc (sqrtBendLabel α γ ℓ 0 ^ 2) u₃`: the family of
+       the leaf `1` above, `bendSqrtFamily δ₀' α γ ℓ` from its parameter
+       `0` on, read through `w ↦ sqrtBendLabel α γ ℓ w ^ 2`; the join
+       `M`–`S` takes the labels `Icc u_m (sqrtBendLabel α γ ℓ 0 ^ 2)`
+       between them.
     And the joins `N`–`M` and `M`–`S`: on an overlap of labels both
     descriptions are one formula, or a family of leaves runs between
     the last leaf of one and the first of the next, smooth in `(u, R)`
@@ -5546,8 +5552,9 @@ containing `ι '' closedBall 0 1`:
       `x₁ * δ₀' * exp (-α' * u)` must therefore lie below the cylinder
       of `M`, so the `S` of the chain takes a smaller `δ₀'` than the
       `δ₀` of `P`, with the join `M`–`S` between them. `u_c` is only
-      asked to lie in `Ioo 0 u_m`, and `u_m ≤ ℓ̂₀ ^ 2` near the labels
-      of `S`. #12568 fixes `u_c` in terms of `γ`.
+      asked to lie in `Ioo 0 u_m`, and `u_m ≤ ℓ̂₀ ^ 2`; the chain takes
+      `u_m < ℓ̂₀ ^ 2`, as *The labels across the join* in the item of
+      the join `M`–`S` says. #12568 fixes `u_c` in terms of `γ`.
   - *The statement.* In the same file, `exists_gradualProfile_bounds`:
     an absolute `C ≥ 1` such that, under the hypotheses of
     `exists_bendSqrtFamily_margin`, for every `v₁ ≥ 0` with
@@ -5605,8 +5612,10 @@ containing `ι '' closedBall 0 1`:
       the `S` of the chain built from the same `α`, `γ` and `ℓ` (only
       its `δ₀` is smaller, as *The ends* of the previous item says), its
       least standard label is `ℓ̂₀ ^ 2`, as `sqrtBendLabel` does not
-      involve `δ₀`; so `u_m` may be taken up to the labels of `S`, and
-      the join `M`–`S` (#12588) covers what lies between.
+      involve `δ₀`. So `M` may be taken up to that label, and the chain
+      takes `u_m` below it, with the join `M`–`S` on
+      `Icc u_m (ℓ̂₀ ^ 2)` (*The labels across the join* in the next
+      item).
   - *The statement.* In the same file:
 
     ```
@@ -5848,6 +5857,49 @@ containing `ι '' closedBall 0 1`:
       (D2) and (D3), which hold on all of piece 4. If it runs past 400
       lines, its second derivatives in `u` become an issue of their own
       before it.
+
+  *The join `M`–`S` (#12797).* The leaves of the chain between the
+  leaf `u_m` of `M` and the first leaf of its `S`. Write
+  `ℓ̂₀ = sqrtBendLabel α γ ℓ 0`, as in the item of `M`.
+  - *The labels across the join.* The `S` of the chain is
+    `bendSqrtFamily δ₀' α γ ℓ`, with the `α`, `γ` and `ℓ` of the profile
+    and `0 < δ₀' < δ₀` (approving review of #12740). It meets the
+    hypotheses of `exists_bendSqrtFamily_margin` as `δ₀` does, since
+    the one besides `0 < δ₀` that involves it bounds it from above.
+    The standard label of its leaf `w` is `sqrtBendLabel α γ ℓ w ^ 2`,
+    which does not involve `δ₀'` and increases with `w` from `ℓ̂₀ ^ 2`
+    at `w = 0`.
+    - *The choice.* The chain uses `S` from its parameter `0` on. The
+      join has the labels `u ∈ Icc u_m (ℓ̂₀ ^ 2)`, and `S` the labels
+      from `ℓ̂₀ ^ 2` to `u₃`. Starting `S` at a parameter `w₁ > 0` gains
+      nothing: it only moves the end of the join up, inside the range of
+      labels of `S`, which is short (of order `γ ^ 4`) and has to contain
+      both `1` and `u₃`.
+    - *How the labels meet.* Every leaf of the chain has one label, its
+      standard label `u`: its standard part is the level `-u` of
+      `64 * t - s`, as for `N` and `M`. For `M` and the join the label
+      is the parameter of the family (for `M` by *The parameters* of
+      the profile). For `S` the parameter is `w` and not the label: the
+      leaf of label `u ∈ Icc (ℓ̂₀ ^ 2) u₃` of the chain is the leaf `w`
+      of `S` with `sqrtBendLabel α γ ℓ w ^ 2 = u`, the label change of
+      #12551. At its ends the join meets the leaf `u_m` of `M` and the
+      leaf `w = 0` of `S`.
+    - *The bounds on `u_m`.* The chain takes `0 < u_c < u_m < ℓ̂₀ ^ 2`
+      and `2 * δ₀ * log (u_m / u_c) ≤ 1`, its conditions on `u_m`,
+      stated here once. The upper bound is strict:
+      `deriv_label_neg` holds on the standard parts too, so no two
+      leaves of the chain share a standard label, and the leaf `u_m` of
+      `M`, with its gradual lead-in, is not the leaf `0` of `S`, with the
+      turn of `bendLeaf` at the scale of `δ₀'`. It gives `u_m < 1`: the leaf `1` lies inside the
+      standard labels of `S`, which by *The leaf `1` and the clauses at
+      the level `-1`* in the item of `S` needs `ℓ * (1 - η) < 1` (and
+      gives `ℓ ∈ Ioo 1 (1 / (1 - η))`), and `ℓ * (1 - η)` is the value
+      `ℓ̂₀` of `ℓ̂` at `0`. So `u_m < ℓ̂₀ ^ 2 < 1`, and the step-3 points
+      of the profile and of `M`, which ask `u ≤ 2`, cover the labels of
+      `M`.
+      `exists_gradualFamily_margin` keeps the weak hypothesis
+      `u_m ≤ ℓ̂₀ ^ 2`: `M` and its bounds hold up to `ℓ̂₀ ^ 2`, as
+      `λ ≤ 1`, and the chain applies it with `u_m < ℓ̂₀ ^ 2`.
 
   *Whether `M` exists (#12624).* No. For `γ` small enough, given the
   powers involved, no family of leaves with the labels of the chain meets
