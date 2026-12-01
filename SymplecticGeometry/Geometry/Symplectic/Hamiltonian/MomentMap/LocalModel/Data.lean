@@ -9,9 +9,11 @@ public import Mathlib.RepresentationTheory.Subrepresentation
 public import TauCeti.Geometry.Lie.Adjoint.Representation.Coadjoint.Basic
 public import TauCeti.Geometry.Symplectic.Cotangent.Bundle.Induced.Model
 public import TauCeti.Geometry.Symplectic.SymplecticTransport
-public import SymplecticGeometry.Geometry.Symplectic.Hamiltonian.MomentMap.LocalModel.Basic
+public import SymplecticGeometry.Geometry.Symplectic.Cotangent.Bundle.Induced.Basic
+public import SymplecticGeometry.Geometry.Symplectic.Hamiltonian.MomentMap.Linear
 
 import SymplecticGeometry.Geometry.Lie.GroupLieAlgebraLieHom
+import SymplecticGeometry.Geometry.Symplectic.Manifold.TwoForm
 
 /-!
 # The data of the Marle–Guillemin–Sternberg local model
@@ -37,9 +39,9 @@ structure `TauCeti.Lie.EmbeddedLieSubgroupData.ofIsClosed` gives one.
 
 The splitting `𝔤 = 𝔥 ⊕ 𝔪 ⊕ 𝔮` gives the extensions by zero `ι𝔥 : 𝔥* → 𝔤*` and
 `ι𝔪 : 𝔪* → 𝔤*`, and with them the local model's moment map `μ_V : V → 𝔥*`, its covectors
-`ν (η, v) = τ + ι𝔪 η + ι𝔥 (μ_V v)` and its two-form `-d⟨ν, θ⟩ + pr_V^* σ` on `G × (A × V)`, as
-the case of the linear data of `SymplecticGeometry.localModelCovector` and
-`SymplecticGeometry.localModelForm`.
+`ν (η, v) = τ + ι𝔪 η + ι𝔥 (μ_V v)` and its two-form `-d⟨ν, θ⟩ + pr_V^* σ` on `G × (A × V)`,
+Tau Ceti's induced form (`TauCeti.CotangentBundle.inducedForm`) of `ν` and of `pr_V^* σ`, where
+`θ` is the left-invariant Maurer–Cartan form.
 
 The same splitting gives the linear data that Tau Ceti's `TauCeti.CotangentBundle.localModelMap`
 takes: the projection `P : 𝔤 → 𝔪` along `𝔥 ⊕ 𝔮`, the projection `R` of `𝔤` onto `𝔥` along
@@ -49,7 +51,15 @@ injective (`Subgroup.injective_groupLieAlgebraMap_subtype`, the case of the incl
 `A ≃ 𝔪*` with `𝔪*` read as continuous linear forms. The covectors `ν`, read as continuous linear
 forms, are that map, `ν (η, v) = τ + η ∘ P + μ_V(v) ∘ R`, where Tau Ceti's quadratic moment map of
 the action of `K` on `(V, σ)` composed with `R` is `ι𝔥 ∘ μ_V`, by `mfderiv_rep_apply`; their
-smoothness is Tau Ceti's `TauCeti.CotangentBundle.contDiff_localModelMap`.
+smoothness is Tau Ceti's `TauCeti.CotangentBundle.contDiff_localModelMap`, and the two-form is
+defined from them.
+
+The values of the form come from
+`TauCeti.CotangentBundle.eval₂_inducedForm_of_tangentSpaceProdEquiv_eq`, with the value of
+`pr_V^* σ` from `TauCeti.SymplecticForm.eval₂_mpullback_snd_constSmooth`. Its slices come from
+`TauCeti.CotangentBundle.mpullback_prodMk_inducedForm`, its closedness from
+`TauCeti.CotangentBundle.isClosed_inducedForm`, and its invariance under left translation from
+`TauCeti.CotangentBundle.mpullback_prodMap_mul_left_inducedForm`.
 
 ## Main definitions
 
@@ -82,17 +92,24 @@ smoothness is Tau Ceti's `TauCeti.CotangentBundle.contDiff_localModelMap`.
   `𝔤 → 𝔪` along `𝔥 ⊕ 𝔮` maps `𝔤_τ` onto `𝔪`, and its kernel meets `𝔤_τ` in `𝔥`.
 * `SymplecticGeometry.LocalModelData.adjointRepresentation_mem_𝔥`: `𝔥` is invariant under the
   adjoint action of `K`.
-* `SymplecticGeometry.LocalModelData.contMDiff_covector_apply`: the components of `ν` are smooth.
-* `SymplecticGeometry.LocalModelData.covectorCLM`,
-  `SymplecticGeometry.LocalModelData.form_eq_inducedForm`: the covectors as continuous linear
-  forms, and `D.form` as Tau Ceti's induced form of them.
+* `SymplecticGeometry.LocalModelData.covectorCLM`: the covectors as continuous linear forms.
 * `SymplecticGeometry.LocalModelData.linearActionMomentMap_proj𝔨`: Tau Ceti's quadratic moment map
   of `V` composed with `R` is `ι𝔥 ∘ μ_V`.
 * `SymplecticGeometry.LocalModelData.covectorCLM_eq_localModelMap`: the covectors, as continuous
   linear forms, are Tau Ceti's `TauCeti.CotangentBundle.localModelMap` read through `A ≃ 𝔪*`.
+* `SymplecticGeometry.LocalModelData.contMDiff_covector_apply`: the components of `ν` are smooth.
+* `SymplecticGeometry.LocalModelData.fderiv_covector_apply`: the derivative of `p ↦ ν p ξ` at
+  `(η, v)` sends `(a, b)` to `(ι𝔪 a + ι𝔥 (dμ_V(v) b)) ξ`, with `dμ_V(v) b` the covector
+  `ζ ↦ σ (ρ ζ v, b)` (`TauCeti.SymplecticForm.linearMomentMapCompPolar`).
 * `SymplecticGeometry.LocalModelData.isClosed_form`,
-  `SymplecticGeometry.LocalModelData.mpullback_mul_left_form`: the form is closed and invariant
-  under `(g, η, v) ↦ (k * g, η, v)`.
+  `SymplecticGeometry.LocalModelData.mpullback_mul_left_form`,
+  `SymplecticGeometry.LocalModelData.mpullback_prodMk_form`: the form is closed, invariant under
+  `(g, η, v) ↦ (k * g, η, v)`, and on the slice `G × {p}` the left-invariant Kirillov form of
+  `ν p`.
+* `SymplecticGeometry.LocalModelData.eval₂_form_of_tangentSpaceProdEquiv_eq`,
+  `SymplecticGeometry.LocalModelData.eval₂_form_one_of_tangentSpaceProdEquiv_eq`: at `(g, η, v)`,
+  and at `(1, η, v)`, the form pairs `(d(L_g) ξᵢ, aᵢ, bᵢ)` to
+  `ν ⁅ξ₁, ξ₂⁆ - (ι𝔪 a₁ + ι𝔥 (dμ_V(v) b₁)) ξ₂ + (ι𝔪 a₂ + ι𝔥 (dμ_V(v) b₂)) ξ₁ + σ (b₁, b₂)`.
 
 ## References
 
@@ -103,7 +120,7 @@ smoothness is Tau Ceti's `TauCeti.CotangentBundle.contDiff_localModelMap`.
 
 public section
 
-open TauCeti TauCeti.Lie TauCeti.CotangentBundle
+open Bundle TauCeti TauCeti.Lie TauCeti.Manifold TauCeti.CotangentBundle
 open scoped Manifold ContDiff
 
 noncomputable section
@@ -378,16 +395,16 @@ theorem momentMap_zero : D.momentMap 0 = 0 := by
 
 /-- The covectors `ν (η, v) = τ + ι𝔪 η + ι𝔥 (μ_V v)` of the local model, on `A × V`. -/
 def covector (p : A × V) : Module.Dual ℝ (GroupLieAlgebra I G) :=
-  localModelCovector D.σ D.ρ D.τ D.ι𝔪 D.ι𝔥 p
+  D.τ + D.ι𝔪 p.1 + D.ι𝔥 (D.momentMap p.2)
 
 theorem covector_def (p : A × V) :
-    D.covector p = localModelCovector D.σ D.ρ D.τ D.ι𝔪 D.ι𝔥 p :=
+    D.covector p = D.τ + D.ι𝔪 p.1 + D.ι𝔥 (D.momentMap p.2) :=
   (rfl)
 
 @[simp]
 theorem covector_apply (η : A) (v : V) (ξ : GroupLieAlgebra I G) :
     D.covector (η, v) ξ = D.τ ξ + D.ι𝔪 η ξ + D.ι𝔥 (D.momentMap v) ξ := by
-  rw [covector_def, localModelCovector_apply, momentMap_def]
+  rw [covector_def, LinearMap.add_apply, LinearMap.add_apply]
 
 /-- At the origin of `A × V`, the covector of the local model is `τ`. -/
 @[simp]
@@ -395,19 +412,6 @@ theorem covector_zero : D.covector 0 = D.τ := by
   ext ξ
   rw [Prod.zero_eq_mk, covector_apply, map_zero, momentMap_zero, map_zero,
     LinearMap.zero_apply, add_zero, add_zero]
-
-/-- The components `p ↦ ν p ξ` of the covectors of the local model are smooth on `A × V`. -/
-theorem contMDiff_covector_apply (ξ : GroupLieAlgebra I G) :
-    ContMDiff 𝓘(ℝ, A × V) 𝓘(ℝ) ∞ fun p : A × V ↦ D.covector p ξ :=
-  contMDiff_localModelCovector_apply D.σ D.ρ D.τ D.ι𝔪 D.ι𝔥 ξ
-
-/-- The two-form `-d⟨ν, θ⟩ + pr_V^* σ` of the local model on `G × (A × V)`, where `ν` are its
-covectors and `θ` is the left-invariant Maurer–Cartan form of `G`. -/
-def form : SmoothForm (I.prod 𝓘(ℝ, A × V)) (G × (A × V)) ℝ 2 :=
-  localModelForm D.σ D.ρ D.τ D.ι𝔪 D.ι𝔥
-
-theorem form_def : D.form = localModelForm D.σ D.ρ D.τ D.ι𝔪 D.ι𝔥 :=
-  (rfl)
 
 /-- The covectors `ν` of the local model, read as continuous linear forms on `𝔤`, the form in which
 Tau Ceti's `TauCeti.CotangentBundle.inducedForm` takes them. -/
@@ -594,20 +598,63 @@ theorem contMDiff_covectorCLM : ContMDiff 𝓘(ℝ, A × V) 𝓘(ℝ, E →L[ℝ
     fun p ↦ ?_
   exact D.covectorCLM_eq_localModelMap p
 
-/-- The two-form of the local model is Tau Ceti's induced form
-`TauCeti.CotangentBundle.inducedForm` of the covectors `ν`, read as continuous linear forms, and of
-the pullback of `σ` along `pr_V : A × V → V`. -/
-theorem form_eq_inducedForm :
+/-- The components `p ↦ ν p ξ` of the covectors of the local model are smooth on `A × V`. -/
+theorem contMDiff_covector_apply (ξ : GroupLieAlgebra I G) :
+    ContMDiff 𝓘(ℝ, A × V) 𝓘(ℝ) ∞ fun p : A × V ↦ D.covector p ξ :=
+  (D.contMDiff_covectorCLM.clm_apply contMDiff_const).congr fun p ↦ (D.covectorCLM_apply p ξ).symm
+
+/-- The derivative of the component `p ↦ ν p ξ` of the covectors of the local model at `(η, v)`
+sends `(a, b)` to `(ι𝔪 a + ι𝔥 (dμ_V(v) b)) ξ`, where `dμ_V(v) b = σ.linearMomentMapCompPolar ρ v b`
+is the covector `ζ ↦ σ (ρ ζ v, b)` on `𝔥`. At the origin, Tau Ceti's
+`TauCeti.CotangentBundle.fderiv_localModelMap_zero` gives it too; here the point is arbitrary. -/
+theorem fderiv_covector_apply (ξ : GroupLieAlgebra I G) (η a : A) (v b : V) :
+    fderiv ℝ (fun p : A × V ↦ D.covector p ξ) (η, v) (a, b) =
+      (D.ι𝔪 a + D.ι𝔥 (D.σ.linearMomentMapCompPolar D.ρ v b)) ξ := by
+  have hV : DifferentiableAt ℝ
+      (fun x ↦ (Module.Dual.eval ℝ _ ξ ∘ₗ D.ι𝔥) (D.σ.linearMomentMapComp D.ρ x)) v :=
+    (D.σ.contDiff_linearMomentMapComp D.ρ _).differentiable (by simp) v
+  have h := ((hasFDerivAt_const (D.τ ξ) (η, v)).add
+    ((LinearMap.toContinuousLinearMap (Module.Dual.eval ℝ _ ξ ∘ₗ D.ι𝔪)).hasFDerivAt.comp (η, v)
+      hasFDerivAt_fst)).add (hV.hasFDerivAt.comp (η, v) hasFDerivAt_snd)
+  have hfun : (fun p : A × V ↦ D.covector p ξ) = (fun _ ↦ D.τ ξ) +
+      LinearMap.toContinuousLinearMap (Module.Dual.eval ℝ _ ξ ∘ₗ D.ι𝔪) ∘ Prod.fst +
+      (fun x ↦ (Module.Dual.eval ℝ _ ξ ∘ₗ D.ι𝔥) (D.σ.linearMomentMapComp D.ρ x)) ∘ Prod.snd := by
+    funext p
+    simp [covector_def, momentMap_def]
+  rw [hfun, h.fderiv]
+  simp only [FunLike.coe_add, Pi.add_apply, ContinuousLinearMap.coe_comp, Function.comp_apply,
+    ContinuousLinearMap.coe_fst', ContinuousLinearMap.coe_snd',
+    D.σ.fderiv_apply_linearMomentMapComp D.ρ]
+  simp
+
+/-- The two-form `-d⟨ν, θ⟩ + pr_V^* σ` of the local model on `G × (A × V)`: Tau Ceti's induced
+form `TauCeti.CotangentBundle.inducedForm` of the covectors `ν`, read as continuous linear forms,
+and of the pullback of `σ` along `pr_V : A × V → V`; here `θ` is the left-invariant Maurer–Cartan
+form of `G`. -/
+def form : SmoothForm (I.prod 𝓘(ℝ, A × V)) (G × (A × V)) ℝ 2 :=
+  inducedForm I G (SmoothForm.mpullback Prod.snd contDiff_snd.contMDiff D.σ.constSmooth)
+    D.contMDiff_covectorCLM
+
+theorem form_def :
     D.form = inducedForm I G (SmoothForm.mpullback Prod.snd contDiff_snd.contMDiff D.σ.constSmooth)
-      D.contMDiff_covectorCLM := by
-  rw [form_def, localModelForm_def]
-  -- `D.covector` is `localModelCovector D.σ D.ρ D.τ D.ι𝔪 D.ι𝔥` by definition.
-  rfl
+      D.contMDiff_covectorCLM :=
+  (rfl)
+
+/-- The two-form of the local model is the induced form of the covectors `ν`, with their
+smoothness given by that of their components: the form in which the library's lemmas on
+`TauCeti.CotangentBundle.inducedForm` of a family of linear forms take it. -/
+theorem form_eq_inducedForm_of_contMDiff_apply :
+    D.form = inducedForm I G (SmoothForm.mpullback Prod.snd contDiff_snd.contMDiff D.σ.constSmooth)
+      (contMDiff_toContinuousLinearMap_of_contMDiff_apply (E := E) D.contMDiff_covector_apply) := by
+  rw [form_def]
+  -- The two families of continuous linear forms are equal by `covectorCLM_def`, a `rfl`, which
+  -- `congr` closes by itself.
+  congr 1
 
 /-- The two-form of the local model on `G × (A × V)` is closed. -/
 theorem isClosed_form : D.form.IsClosed := by
   rw [form_def]
-  exact isClosed_localModelForm _ _ _ _ _
+  exact isClosed_inducedForm _ ((SymplecticForm.isClosed_constSmooth D.σ).mpullback _ _)
 
 /-- The two-form of the local model on `G × (A × V)` is invariant under left translation
 `(g, η, v) ↦ (k * g, η, v)` of the factor `G`. -/
@@ -615,7 +662,7 @@ theorem isClosed_form : D.form.IsClosed := by
 theorem mpullback_mul_left_form (k : G) :
     SmoothForm.mpullback (Prod.map (k * ·) id) (contMDiff_mul_left.prodMap contMDiff_id) D.form =
       D.form := by
-  rw [form_def, mpullback_mul_left_localModelForm]
+  rw [form_def, mpullback_prodMap_mul_left_inducedForm]
 
 /-- On the slice `G × {p}`, the two-form of the local model is the left-invariant Kirillov form
 of the covector `ν p`. -/
@@ -623,7 +670,40 @@ of the covector `ν p`. -/
 theorem mpullback_prodMk_form (p : A × V) :
     SmoothForm.mpullback (fun g : G ↦ (g, p)) (contMDiff_id.prodMk contMDiff_const) D.form =
       (D.covector p).leftInvariantKirillovForm := by
-  rw [form_def, mpullback_prodMk_localModelForm, covector_def]
+  rw [form_def, mpullback_prodMk_inducedForm, toLinearMap_covectorCLM]
+
+/-- **The two-form of the local model on left-trivialized tangent vectors.** At `(g, η, v)`, with
+`ν = D.covector (η, v)`, the form pairs the tangent vectors `(d(L_g) ξᵢ, aᵢ, bᵢ)` to
+`ν ⁅ξ₁, ξ₂⁆ - (ι𝔪 a₁ + ι𝔥 (dμ_V(v) b₁)) ξ₂ + (ι𝔪 a₂ + ι𝔥 (dμ_V(v) b₂)) ξ₁ + σ (b₁, b₂)`, where
+`dμ_V(v) b = σ.linearMomentMapCompPolar ρ v b` is the covector `ζ ↦ σ (ρ ζ v, b)` on `𝔥`. -/
+theorem eval₂_form_of_tangentSpaceProdEquiv_eq {g : G} {η : A} {v : V}
+    {u₁ u₂ : TangentSpace (I.prod 𝓘(ℝ, A × V)) (g, (η, v))} {ξ₁ ξ₂ : GroupLieAlgebra I G}
+    {a₁ a₂ : A} {b₁ b₂ : V}
+    (hu₁ : tangentSpaceProdEquiv (g, (η, v)) u₁ = (mulInvariantVectorField ξ₁ g, (a₁, b₁)))
+    (hu₂ : tangentSpaceProdEquiv (g, (η, v)) u₂ = (mulInvariantVectorField ξ₂ g, (a₂, b₂))) :
+    D.form.eval₂ (g, (η, v)) u₁ u₂ =
+      D.covector (η, v) ⁅ξ₁, ξ₂⁆ -
+        (D.ι𝔪 a₁ + D.ι𝔥 (D.σ.linearMomentMapCompPolar D.ρ v b₁)) ξ₂ +
+        (D.ι𝔪 a₂ + D.ι𝔥 (D.σ.linearMomentMapCompPolar D.ρ v b₂)) ξ₁ + D.σ b₁ b₂ := by
+  rw [form_eq_inducedForm_of_contMDiff_apply,
+    eval₂_inducedForm_of_tangentSpaceProdEquiv_eq D.contMDiff_covector_apply _ hu₁ hu₂,
+    fderiv_covector_apply, fderiv_covector_apply, SymplecticForm.eval₂_mpullback_snd_constSmooth]
+
+/-- The two-form of the local model at `(1, η, v)`: with `ν = D.covector (η, v)`, it pairs the
+tangent vectors `(ξᵢ, aᵢ, bᵢ)` to
+`ν ⁅ξ₁, ξ₂⁆ - (ι𝔪 a₁ + ι𝔥 (dμ_V(v) b₁)) ξ₂ + (ι𝔪 a₂ + ι𝔥 (dμ_V(v) b₂)) ξ₁ + σ (b₁, b₂)`. -/
+theorem eval₂_form_one_of_tangentSpaceProdEquiv_eq {η : A} {v : V}
+    {u₁ u₂ : TangentSpace (I.prod 𝓘(ℝ, A × V)) ((1 : G), (η, v))} {ξ₁ ξ₂ : GroupLieAlgebra I G}
+    {a₁ a₂ : A} {b₁ b₂ : V}
+    (hu₁ : tangentSpaceProdEquiv ((1 : G), (η, v)) u₁ = (ξ₁, (a₁, b₁)))
+    (hu₂ : tangentSpaceProdEquiv ((1 : G), (η, v)) u₂ = (ξ₂, (a₂, b₂))) :
+    D.form.eval₂ ((1 : G), (η, v)) u₁ u₂ =
+      D.covector (η, v) ⁅ξ₁, ξ₂⁆ -
+        (D.ι𝔪 a₁ + D.ι𝔥 (D.σ.linearMomentMapCompPolar D.ρ v b₁)) ξ₂ +
+        (D.ι𝔪 a₂ + D.ι𝔥 (D.σ.linearMomentMapCompPolar D.ρ v b₂)) ξ₁ + D.σ b₁ b₂ :=
+  D.eval₂_form_of_tangentSpaceProdEquiv_eq
+    (hu₁.trans (by rw [mulInvariantVectorField_one]))
+    (hu₂.trans (by rw [mulInvariantVectorField_one]))
 
 end LocalModelData
 

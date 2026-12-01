@@ -107,7 +107,7 @@ theorem apply_covector_mem_polynomialFunctions
         (1 / 2 : ℝ) • fun p ↦ ((D.σ.linearMomentMapCompPolar D.ρ).compr₂ (ℓ ∘ₗ D.ι𝔥))
           (LinearMap.snd ℝ A V p) (LinearMap.snd ℝ A V p) := by
     ext ⟨η, v⟩
-    simp only [covector_def, localModelCovector_def, map_add, Pi.add_apply, Pi.smul_apply,
+    simp only [covector_def, momentMap_def, map_add, Pi.add_apply, Pi.smul_apply,
       Pi.algebraMap_apply, Algebra.algebraMap_self, RingHom.id_apply, LinearMap.coe_comp,
       Function.comp_apply, LinearMap.fst_apply, LinearMap.snd_apply, LinearMap.compr₂_apply,
       SymplecticForm.linearMomentMapCompPolar_self, map_smul, smul_eq_mul]

@@ -436,6 +436,7 @@ theorem powerConnection_snd_eq {k : ℕ} {s : Π y, PowerBundle P k y × PowerBu
 
 variable [RiemannianBundle (fun x : M ↦ TangentSpace I x)]
 
+omit [∀ x, Nonempty (P x)] in
 /-- **A right inverse of the `(1,0)`-parts bounds `∂` of the pencil quotient below.** If `g` is a
 right inverse of the `(1,0)`-parts of the derivatives of the pair `s` at `y`, and
 `∂s¹ = f(y) • ∂s⁰ + ∂f ⊗ s⁰(y)` there for the pencil quotient `f`, with `s⁰(y) ≠ 0`, then

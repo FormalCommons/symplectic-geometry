@@ -30,6 +30,9 @@ public import TauCeti.Analysis.Normed.Operator.Splitting.Basic
 import TauCeti.Analysis.Normed.Operator.Splitting.Family
 public import TauCeti.Geometry.Manifold.VectorBundle.Complexification
 public import TauCeti.Geometry.Manifold.VectorBundle.Sobolev.Complex
+public import TauCeti.Geometry.Symplectic.Complex.Module.Basic
+import TauCeti.LinearAlgebra.Complex.LinearPart
+import SymplecticGeometry.Geometry.Manifold.VectorBundle.Sobolev.Complex
 public import TauCeti.Geometry.Manifold.VectorBundle.Section.Topology
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.FiniteBundleAtlas.FrameTopology
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.Sobolev.ContDiffBound
@@ -72,9 +75,11 @@ This file is about the kernels of the real Cauchy–Riemann operators `D_J` on t
   `SymplecticGeometry.finrank_twistOneKernel_inf_ker_proj`, the elements vanishing there form a
   complex line. Two independent elements have no common zero
   (`SymplecticGeometry.prodMk_apply_ne_zero_of_mem_twistOneKernel`).
-* `SymplecticGeometry.twistOneKernelTransfer`: given a map `Q` to `ℂ × ℂ` that stabilizes `D_J`,
-  the complex linear map from `twistOneKernel J₀` to `twistOneKernel J` sending `s` to the element
-  on which `Q` is `(s 0, s ∞)`; it is bijective (`twistOneKernelTransfer_bijective`).
+* `SymplecticGeometry.twistOneKernelTransfer`: given a map `Q` to `ℂ × ℂ` that stabilizes `D_J`
+  and is complex linear (`TauCeti.IsComplexLinearMap`) for the complex structure
+  `TauCeti.SobolevSection.almostComplexStructure` of the Sobolev sections, the complex linear map
+  from `twistOneKernel J₀` to `twistOneKernel J` sending `s` to the element on which `Q` is
+  `(s 0, s ∞)`; it is bijective (`twistOneKernelTransfer_bijective`).
 * `SymplecticGeometry.exists_twistOneKernelFamily`: near a structure `J₀` tamed by `σ`, complex
   linear maps `T J` from `twistOneKernel J₀` onto `twistOneKernel J`, the inclusion at `J₀`, such
   that `J ↦ T J s` is continuous at `J₀` into `W^{k+1,2}` for every order `k`.
@@ -152,8 +157,13 @@ whose index is the dimension of its kernel is onto
 For the family, fix `J₀`. A projection of `W^{1,2}` onto the finite-dimensional kernel of
 `D_{J₀}`, read in `ℂ × ℂ` through `twistOneKernelEval J₀` and averaged with its conjugate by
 multiplication by `i` (Tau Ceti's `TauCeti.SobolevSection.complexStructureL`), gives a real
-linear map `P` that is complex linear on smooth sections
-(`SymplecticGeometry.exists_twistOneKernelProjection`). As
+linear map `P` that is complex linear for Tau Ceti's `TauCeti.SobolevSection.almostComplexStructure`
+(`SymplecticGeometry.exists_twistOneKernelProjection`): this average is Tau Ceti's
+`TauCeti.complexLinearPart`, which is complex linear by
+`TauCeti.isComplexLinear_complexLinearPart`. Multiplication by `i` on the Sobolev section of a
+smooth section is the Sobolev section of `i` times it
+(`TauCeti.SobolevSection.complexStructureL_ofContMDiffSection`), so on `twistOneKernel J` the
+complex linearity of `P` reads `P (i • s) = i • P s`. As
 `D_{J₀}` is onto at every order and its kernel is the same at every order, the pair of `D_{J₀}` on
 `W^{k+1,2}` and `P` composed with the inclusion in `W^{1,2}` is invertible
 (`SymplecticGeometry.isInvertible_twistOneDelBarSobolev_prod`), so it stays invertible for `J`
@@ -177,8 +187,9 @@ kernel from `Submodule.ClosedComplemented.of_finiteDimensional`, made complex li
 read in complex coordinates of the kernel; the pair is injective, and onto by adding to a preimage
 the element of the kernel with the right value. Those declarations do not apply directly, since
 they are about complex linear operators and complex submodules, and the Sobolev sections of `𝒪(1)`
-carry no `Module ℂ` structure here: multiplication by `i` is the real linear map
-`TauCeti.SobolevSection.complexStructureL`.
+carry their complex structure as an almost complex structure
+(`TauCeti.SobolevSection.almostComplexStructure`), not as a `Module ℂ` instance; complex linearity
+of real maps between them is `TauCeti.IsComplexLinearMap`.
 
 ## References
 
@@ -632,16 +643,15 @@ theorem complexStructureL_twistOneKernelSobolev (k : ℕ) (s : twistOneKernel J)
     SobolevSection.complexStructureL (twistCoreAtlas 1) volume 2 (k + 1)
         (twistOneKernelSobolev J k s) =
       twistOneKernelSobolev J k (Complex.I • s) := by
-  refine SectionChartData.eq_of_chartValueL_ae_eq fun i ↦ ?_
-  rw [twistOneKernelSobolev_apply, twistOneKernelSobolev_apply]
-  have h₁ := SobolevSection.chartValueL_ofContMDiffSection_ae (twistCoreAtlas 1) volume 2 (k + 1)
-    (twistOneKernelToContMDiffSection J k s) i
-  have h₂ := SobolevSection.chartValueL_ofContMDiffSection_ae (twistCoreAtlas 1) volume 2 (k + 1)
-    (twistOneKernelToContMDiffSection J k (Complex.I • s)) i
-  rw [coe_twistOneKernelToContMDiffSection] at h₁ h₂
-  refine (SobolevSection.chartValueL_complexStructureL_ae_coord h₁).trans ?_
-  rw [Submodule.coe_smul] at h₂
-  exact h₂.symm
+  rw [twistOneKernelSobolev_apply, twistOneKernelSobolev_apply,
+    SobolevSection.complexStructureL_ofContMDiffSection]
+  congr 1
+  ext x
+  rw [ContMDiffSection.coe_smul_of_normedAlgebra, Pi.smul_apply,
+    coe_twistOneKernelToContMDiffSection, coe_twistOneKernelToContMDiffSection, Submodule.coe_smul,
+    Pi.smul_apply]
+  -- The fibres of `𝒪(1)` are `ℂ` by definition, and the two scalar actions agree there.
+  rfl
 
 /-- Lowering the order of the Sobolev section of an element of `twistOneKernel J` gives its Sobolev
 section of order one. -/
@@ -660,16 +670,16 @@ theorem toOrderOne_twistOneKernelSobolev (k : ℕ) (s : twistOneKernel J) :
 
 /-- **A complex projection onto the kernel at `J₀`.** Let a two-form `σ` tame both `J₀` and the
 standard structure `i`. There is a continuous real linear map `P` from `W^{1,2}(𝒪(1))` to `ℂ × ℂ`
-that is evaluation at `0` and `∞` on the elements of `twistOneKernel J₀`, and that commutes with
-multiplication by `i` on the elements of `twistOneKernel J` for every `J`. -/
+that is evaluation at `0` and `∞` on the elements of `twistOneKernel J₀`, and that is complex
+linear for the complex structure `TauCeti.SobolevSection.almostComplexStructure` of `W^{1,2}` and
+multiplication by `i` on `ℂ × ℂ`. -/
 theorem exists_twistOneKernelProjection {J₀ : SmoothAlmostComplexStructure 𝓘(ℝ, ℂ) (OnePoint ℂ)}
     (hJ₀ : σ.Tames J₀) (hi : σ.Tames 𝒊) :
     ∃ P : SobolevSection (twistCoreAtlas 1) volume 2 (0 + 1) →L[ℝ] ℂ × ℂ,
       (∀ s : twistOneKernel J₀, P (twistOneKernelSobolev J₀ 0 s) = twistOneKernelEval J₀ s) ∧
-      ∀ (J : SmoothAlmostComplexStructure 𝓘(ℝ, ℂ) (OnePoint ℂ)) (s : twistOneKernel J),
-        P (SobolevSection.complexStructureL (twistCoreAtlas 1) volume 2 1
-            (twistOneKernelSobolev J 0 s)) =
-          Complex.I • P (twistOneKernelSobolev J 0 s) := by
+      IsComplexLinearMap (SobolevSection.almostComplexStructure (twistCoreAtlas 1) volume 2 1)
+        (AlmostComplexStructure.ofComplexModule (ℂ × ℂ))
+        (P : SobolevSection (twistCoreAtlas 1) volume 2 1 →ₗ[ℝ] ℂ × ℂ) := by
   set K := (twistOneDelBarSobolev J₀ 0).ker
   have : FiniteDimensional ℝ K := finiteDimensional_ker_twistOneDelBarSobolev J₀ 0 hJ₀ hi
   obtain ⟨P₁, hP₁⟩ := Submodule.ClosedComplemented.of_finiteDimensional K
@@ -685,7 +695,7 @@ theorem exists_twistOneKernelProjection {J₀ : SmoothAlmostComplexStructure �
     simp [P₂, Q, this]
   refine ⟨(2⁻¹ : ℝ) • (P₂ - (Complex.I • ContinuousLinearMap.id ℝ (ℂ × ℂ)).comp
     (P₂.comp (SobolevSection.complexStructureL (twistCoreAtlas 1) volume 2 1))),
-    fun s ↦ ?_, fun J s ↦ ?_⟩
+    fun s ↦ ?_, ?_⟩
   · have h₁ := complexStructureL_twistOneKernelSobolev 0 s
     simp only [FunLike.coe_smul, FunLike.coe_sub, Pi.smul_apply,
       Pi.sub_apply, ContinuousLinearMap.comp_apply,
@@ -693,11 +703,13 @@ theorem exists_twistOneKernelProjection {J₀ : SmoothAlmostComplexStructure �
     match_scalars
     simp [Complex.ext_iff]
     norm_num
-  · have h₂ := SobolevSection.complexStructureL_complexStructureL (twistOneKernelSobolev J 0 s)
-    simp only [FunLike.coe_smul, FunLike.coe_sub, Pi.smul_apply,
-      Pi.sub_apply, ContinuousLinearMap.comp_apply,
-      ContinuousLinearMap.id_apply, h₂, map_neg]
-    match_scalars <;> simp [Complex.ext_iff]
+  · -- `P` is Tau Ceti's complex linear part of `P₂`.
+    rw [isComplexLinearMap_iff_isComplexLinear]
+    convert isComplexLinear_complexLinearPart
+      (SobolevSection.almostComplexStructure (twistCoreAtlas 1) volume 2 1).square_neg
+      (AlmostComplexStructure.ofComplexModule (ℂ × ℂ)).square_neg
+      (P₂ : SobolevSection (twistCoreAtlas 1) volume 2 1 →ₗ[ℝ] ℂ × ℂ) using 1
+    ext w <;> simp
 
 /-- **The stabilized operator is invertible at `J₀`.** Let a two-form `σ` tame both `J₀` and the
 standard structure `i`, and let `P` from `W^{1,2}(𝒪(1))` to `ℂ × ℂ` be evaluation at `0` and `∞`
@@ -796,35 +808,39 @@ theorem apply_twistOneKernelSobolev_twistOneKernelEquivOfProd (hJ : σ.Tames J) 
     Q (twistOneKernelSobolev J 0 (twistOneKernelEquivOfProd hJ hi h v)) = v := by
   rw [← twistOneKernelEquivOfProd_symm_apply hJ hi h, LinearEquiv.symm_apply_apply]
 
-/-- If `Q` commutes with multiplication by `i` on the Sobolev sections of `twistOneKernel J`, then
+/-- If `Q` is complex linear for the complex structure of `W^{1,2}`
+(`TauCeti.SobolevSection.almostComplexStructure`) and multiplication by `i` on `ℂ × ℂ`, then
 `twistOneKernelEquivOfProd hJ hi h` is complex linear. -/
 theorem twistOneKernelEquivOfProd_I_smul (hJ : σ.Tames J) (hi : σ.Tames 𝒊)
     {Q : SobolevSection (twistCoreAtlas 1) volume 2 (0 + 1) →L[ℝ] ℂ × ℂ}
     (h : ((twistOneDelBarSobolev J 0).prod Q).IsInvertible)
-    (hQ : ∀ t : twistOneKernel J,
-      Q (SobolevSection.complexStructureL (twistCoreAtlas 1) volume 2 1
-        (twistOneKernelSobolev J 0 t)) =
-      Complex.I • Q (twistOneKernelSobolev J 0 t)) (v : ℂ × ℂ) :
+    (hQ : IsComplexLinearMap (SobolevSection.almostComplexStructure (twistCoreAtlas 1) volume 2 1)
+      (AlmostComplexStructure.ofComplexModule (ℂ × ℂ))
+      (Q : SobolevSection (twistCoreAtlas 1) volume 2 1 →ₗ[ℝ] ℂ × ℂ)) (v : ℂ × ℂ) :
     twistOneKernelEquivOfProd hJ hi h (Complex.I • v) =
       Complex.I • twistOneKernelEquivOfProd hJ hi h v := by
   apply (twistOneKernelEquivOfProd hJ hi h).symm.injective
+  have hQv := (isComplexLinearMap_iff_apply _ _ _).1 hQ
+    (twistOneKernelSobolev J 0 (twistOneKernelEquivOfProd hJ hi h v))
+  rw [ContinuousLinearMap.coe_coe, SobolevSection.almostComplexStructure_apply,
+    AlmostComplexStructure.ofComplexModule_apply] at hQv
   rw [LinearEquiv.symm_apply_apply, twistOneKernelEquivOfProd_symm_apply,
-    ← complexStructureL_twistOneKernelSobolev, hQ,
+    ← complexStructureL_twistOneKernelSobolev, hQv,
     apply_twistOneKernelSobolev_twistOneKernelEquivOfProd]
 
 /-- **Transport of the kernel at `J₀` to the kernel at `J`.** Let a two-form `σ` tame both `J` and
-the standard structure `i`, let `Q` from `W^{1,2}(𝒪(1))` to `ℂ × ℂ` commute with multiplication by
-`i` on the Sobolev sections of `twistOneKernel J`, and let the pair of `D_J` and `Q` be invertible.
+the standard structure `i`, let `Q` from `W^{1,2}(𝒪(1))` to `ℂ × ℂ` be complex linear for the
+complex structure `TauCeti.SobolevSection.almostComplexStructure` of `W^{1,2}`, and let the pair
+of `D_J` and `Q` be invertible.
 This complex linear map sends `s ∈ twistOneKernel J₀` to the element of `twistOneKernel J` on
 which `Q` takes the value `(s 0, s ∞)`. -/
 noncomputable def twistOneKernelTransfer (J₀ : SmoothAlmostComplexStructure 𝓘(ℝ, ℂ) (OnePoint ℂ))
     (hJ : σ.Tames J) (hi : σ.Tames 𝒊)
     {Q : SobolevSection (twistCoreAtlas 1) volume 2 (0 + 1) →L[ℝ] ℂ × ℂ}
     (h : ((twistOneDelBarSobolev J 0).prod Q).IsInvertible)
-    (hQ : ∀ t : twistOneKernel J,
-      Q (SobolevSection.complexStructureL (twistCoreAtlas 1) volume 2 1
-        (twistOneKernelSobolev J 0 t)) =
-      Complex.I • Q (twistOneKernelSobolev J 0 t)) :
+    (hQ : IsComplexLinearMap (SobolevSection.almostComplexStructure (twistCoreAtlas 1) volume 2 1)
+      (AlmostComplexStructure.ofComplexModule (ℂ × ℂ))
+      (Q : SobolevSection (twistCoreAtlas 1) volume 2 1 →ₗ[ℝ] ℂ × ℂ)) :
     twistOneKernel J₀ →ₗ[ℂ] twistOneKernel J :=
   ((twistOneKernelEquivOfProd hJ hi h).toLinearMap.complexOfMapISmul
     (twistOneKernelEquivOfProd_I_smul hJ hi h hQ)).comp (twistOneKernelEval J₀)
@@ -834,10 +850,9 @@ theorem twistOneKernelTransfer_apply (J₀ : SmoothAlmostComplexStructure 𝓘(�
     (hJ : σ.Tames J) (hi : σ.Tames 𝒊)
     {Q : SobolevSection (twistCoreAtlas 1) volume 2 (0 + 1) →L[ℝ] ℂ × ℂ}
     (h : ((twistOneDelBarSobolev J 0).prod Q).IsInvertible)
-    (hQ : ∀ t : twistOneKernel J,
-      Q (SobolevSection.complexStructureL (twistCoreAtlas 1) volume 2 1
-        (twistOneKernelSobolev J 0 t)) =
-      Complex.I • Q (twistOneKernelSobolev J 0 t)) (s : twistOneKernel J₀) :
+    (hQ : IsComplexLinearMap (SobolevSection.almostComplexStructure (twistCoreAtlas 1) volume 2 1)
+      (AlmostComplexStructure.ofComplexModule (ℂ × ℂ))
+      (Q : SobolevSection (twistCoreAtlas 1) volume 2 1 →ₗ[ℝ] ℂ × ℂ)) (s : twistOneKernel J₀) :
     twistOneKernelTransfer J₀ hJ hi h hQ s =
       twistOneKernelEquivOfProd hJ hi h (twistOneKernelEval J₀ s) := by
   rw [twistOneKernelTransfer, LinearMap.comp_apply, LinearMap.coe_complexOfMapISmul,
@@ -849,10 +864,9 @@ theorem twistOneKernelTransfer_bijective
     (hJ : σ.Tames J) (hi : σ.Tames 𝒊)
     {Q : SobolevSection (twistCoreAtlas 1) volume 2 (0 + 1) →L[ℝ] ℂ × ℂ}
     (h : ((twistOneDelBarSobolev J 0).prod Q).IsInvertible)
-    (hQ : ∀ t : twistOneKernel J,
-      Q (SobolevSection.complexStructureL (twistCoreAtlas 1) volume 2 1
-        (twistOneKernelSobolev J 0 t)) =
-      Complex.I • Q (twistOneKernelSobolev J 0 t)) :
+    (hQ : IsComplexLinearMap (SobolevSection.almostComplexStructure (twistCoreAtlas 1) volume 2 1)
+      (AlmostComplexStructure.ofComplexModule (ℂ × ℂ))
+      (Q : SobolevSection (twistCoreAtlas 1) volume 2 1 →ₗ[ℝ] ℂ × ℂ)) :
     Function.Bijective (twistOneKernelTransfer J₀ hJ hi h hQ) := by
   have : ⇑(twistOneKernelTransfer J₀ hJ hi h hQ) =
       twistOneKernelEquivOfProd hJ hi h ∘ twistOneKernelEval J₀ :=
@@ -866,10 +880,9 @@ theorem twistOneKernelTransfer_self {J₀ : SmoothAlmostComplexStructure 𝓘(�
     (hJ₀ : σ.Tames J₀) (hi : σ.Tames 𝒊)
     {Q : SobolevSection (twistCoreAtlas 1) volume 2 (0 + 1) →L[ℝ] ℂ × ℂ}
     (h : ((twistOneDelBarSobolev J₀ 0).prod Q).IsInvertible)
-    (hQ : ∀ t : twistOneKernel J₀,
-      Q (SobolevSection.complexStructureL (twistCoreAtlas 1) volume 2 1
-        (twistOneKernelSobolev J₀ 0 t)) =
-      Complex.I • Q (twistOneKernelSobolev J₀ 0 t))
+    (hQ : IsComplexLinearMap (SobolevSection.almostComplexStructure (twistCoreAtlas 1) volume 2 1)
+      (AlmostComplexStructure.ofComplexModule (ℂ × ℂ))
+      (Q : SobolevSection (twistCoreAtlas 1) volume 2 1 →ₗ[ℝ] ℂ × ℂ))
     (hQ₀ : ∀ s : twistOneKernel J₀, Q (twistOneKernelSobolev J₀ 0 s) = twistOneKernelEval J₀ s)
     (s : twistOneKernel J₀) :
     twistOneKernelTransfer J₀ hJ₀ hi h hQ s = s := by
@@ -913,12 +926,11 @@ theorem exists_twistOneKernelFamily (hcover : ∀ x, ∃ i, x ∈ U i)
       (t : twistOneKernel J) :
       Q k (twistOneKernelSobolev J k t) = P (twistOneKernelSobolev J 0 t) := by
     rw [ContinuousLinearMap.comp_apply, toOrderOne_twistOneKernelSobolev]
-  have hQI (J : SmoothAlmostComplexStructure 𝓘(ℝ, ℂ) (OnePoint ℂ)) (t : twistOneKernel J) :
-      Q 0 (SobolevSection.complexStructureL (twistCoreAtlas 1) volume 2 1
-          (twistOneKernelSobolev J 0 t)) =
-        Complex.I • Q 0 (twistOneKernelSobolev J 0 t) := by
-    rw [complexStructureL_twistOneKernelSobolev, hQ, hQ,
-      ← complexStructureL_twistOneKernelSobolev, hPI]
+  have hQI :
+      IsComplexLinearMap (SobolevSection.almostComplexStructure (twistCoreAtlas 1) volume 2 1)
+      (AlmostComplexStructure.ofComplexModule (ℂ × ℂ))
+      (Q 0 : SobolevSection (twistCoreAtlas 1) volume 2 1 →ₗ[ℝ] ℂ × ℂ) :=
+    hPI.comp SobolevSection.isComplexLinearMap_toOrderOne
   have hD (k : ℕ) : Continuous fun J : {J // σ.Tames J} ↦ twistOneDelBarSobolev J.val k :=
     continuous_twistOneDelBarSobolev_tames e U hU hcover σ k
   have hinv₀ (k : ℕ) : ((twistOneDelBarSobolev (⟨J₀, hJ₀⟩ : {J // σ.Tames J}).val k).prod
@@ -931,10 +943,10 @@ theorem exists_twistOneKernelFamily (hcover : ∀ x, ∃ i, x ∈ U i)
     exact Filter.mem_of_superset (hV.mem_nhds hJV) hVinv
   classical
   refine ⟨fun J ↦ if h : ((twistOneDelBarSobolev J.val 0).prod (Q 0)).IsInvertible then
-    (twistOneKernel J.val).subtype ∘ₗ twistOneKernelTransfer J₀ J.property hi h (hQI J.val)
+    (twistOneKernel J.val).subtype ∘ₗ twistOneKernelTransfer J₀ J.property hi h hQI
     else 0, ?_, fun s ↦ ?_, fun k s ↦ ?_⟩
   · filter_upwards [hev 0] with J h
-    have hb := twistOneKernelTransfer_bijective hJ₀ J.property hi h (hQI J.val)
+    have hb := twistOneKernelTransfer_bijective hJ₀ J.property hi h hQI
     simp only [h, ↓reduceDIte]
     rw [LinearMap.coe_comp, LinearMap.range_comp_of_range_eq_top _
       (LinearMap.range_eq_top.2 hb.2), Submodule.range_subtype]

@@ -2277,11 +2277,14 @@ complete target and a function on the whole half-space.
   onto a ball with connected fibres near every point, and the unique
   symplectic form they descend to; the coisotropic case, with kernel
   $(TQ)^\omega$ and isotropic leaves; from Tau Ceti's
-  `TauCeti.SmoothForm.characteristicFoliation`,
-  `TauCeti.IsInvolutiveDistribution.exists_flatChart`,
-  `TauCeti.SmoothTwoForm.isSymplectic_descendedForm_iff` and
+  `TauCeti.SmoothForm.isInvolutiveDistribution_ker_bilinFormAt` and
+  `TauCeti.SmoothForm.isContMDiffDistribution_ker_bilinFormAt`, fed to the
+  library's `exists_flatPartialDiffeomorph`
+  (`Geometry/Manifold/Distribution/FlatChart.lean`), through which
+  `TauCeti.IsInvolutiveDistribution.exists_flatChart` enters, and from
   `TauCeti.SmoothTwoForm.existsUnique_isSymplectic_mpullback_eq_of_isPreconnected`,
-  through which `TauCeti.RoughForm.descendedForm` enters), and in
+  through which `TauCeti.SmoothTwoForm.isSymplectic_descendedForm_iff` and
+  `TauCeti.SmoothForm.descendedForm` enter), and in
   `Geometry/Symplectic/Neighborhood/`: `Extension.lean` (along the
   submanifold, a smooth family of linear symplectomorphisms built from
   compatible complex structures by the formula of

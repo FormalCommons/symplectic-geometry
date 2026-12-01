@@ -478,7 +478,7 @@ theorem mpullback_prodMap_mul_right_smul_form (k : K) :
       D.form := by
   let := D.fiberDistribMulAction
   have := D.contMDiffSMul_fiberDistribMulAction
-  rw [form_eq_inducedForm]
+  rw [form_def]
   exact TauCeti.CotangentBundle.mpullback_prodMap_mul_right_inducedForm _ (k : G)⁻¹ _
     (D.covectorCLM_smul k) (D.mpullback_smul_mpullback_snd_constSmooth k)
 
