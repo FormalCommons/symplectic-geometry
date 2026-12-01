@@ -14,6 +14,7 @@ import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.PeakFunc
 import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.PeakQuotient
 import SymplecticGeometry.Analysis.Calculus.MeanValue
 import SymplecticGeometry.Analysis.SpecialFunctions.Pow.Asymptotics
+import TauCeti.Analysis.Calculus.FDeriv.Antilipschitz
 
 /-!
 # `∂` of the change near a zero of `∇′s`, at and near the centre
@@ -48,8 +49,9 @@ the `2`-jet of `Φ` is bounded uniformly, by `exists_jetNormAt_gaussian_smul_gau
 the bound `exists_jetNormAt_quotientModel_peakPair_le_uniform` on the jets of `f₀`. So the
 derivative of the reading of `∂ s` stays close to its value at the centre
 (`Convex.norm_fderiv_sub_le_of_norm_iteratedFDeriv_two_le` for `Φ`), which bounds the reading
-below on the open ball (`Convex.sub_mul_norm_sub_le_norm_image_sub_of_norm_fderiv_sub_le`), and
-the bound on the sphere of radius `r / 2` follows by continuity.
+below on the open ball (Tau Ceti's
+`Convex.mul_norm_sub_le_norm_image_sub_of_norm_hasFDerivWithin_sub_le`), and the bound on the
+sphere of radius `r / 2` follows by continuity.
 
 ## Main results
 
@@ -271,14 +273,8 @@ theorem exists_sub_mul_norm_le_norm_delReading_change
   -- The Gaussian `∂` of `q`, with a bounded `2`-jet on `U`.
   set Φ : StdSpace ι → EuclideanSpace ℂ ι := fun w ↦
     (Real.exp (-‖w‖ ^ 2 / 4) : ℂ) • gaussianDel (1 / 2) (q ∘ e) (e.symm w)
-  have hΦc : ∀ w ∈ U, ContDiffAt ℝ 2 Φ w := fun w hw ↦ by
-    have hqe3 : ContDiffAt ℝ (2 + 1) (q ∘ e) (e.symm w) := by
-      refine ContDiffAt.comp _ ?_ e.toContinuousLinearEquiv.contDiff.contDiffAt
-      rw [LinearIsometryEquiv.apply_symm_apply]
-      exact_mod_cast hqc w hw 3
-    exact contDiff_ofReal_gaussian.contDiffAt.smul <|
-      (contDiffAt_gaussianDel (1 / 2) hqe3).comp w
-        e.symm.toContinuousLinearEquiv.contDiff.contDiffAt
+  have hΦc : ∀ w ∈ U, ContDiffAt ℝ 2 Φ w := fun w hw ↦
+    contDiffAt_gaussian_smul_gaussianDel (by exact_mod_cast hqc w hw 3)
   have hΦJ : ∀ w ∈ U, jetNormAt ℝ 2 Φ w ≤ K := fun w hw ↦
     (hKΦ (hU1 w hw) (by exact_mod_cast hqc w hw 3)).trans
       (mul_le_mul (le_max_left _ _) (hJq w hw 3) (jetNormAt_nonneg _ _ _) (le_max_right _ _))
@@ -324,8 +320,9 @@ theorem exists_sub_mul_norm_le_norm_delReading_change
     linarith
   -- The bound on the open ball.
   have hopen : ∀ w ∈ U, (η / 4 - C * κ) * ‖w‖ ≤ ‖F w‖ := fun w hw ↦ by
-    have h := Convex.sub_mul_norm_sub_le_norm_image_sub_of_norm_fderiv_sub_le
-      (convex_ball (0 : StdSpace ι) (r / 2)) hFd (hC₀k a ha r hr hrr₁) hL h0U hw
+    have h := (convex_ball (0 : StdSpace ι) (r / 2))
+      |>.mul_norm_sub_le_norm_image_sub_of_norm_hasFDerivWithin_sub_le
+      (fun u hu ↦ (hFd u hu).hasFDerivAt.hasFDerivWithinAt) hL h0U hw (hC₀k a ha r hr hrr₁ _)
     have hF0 : F 0 = 0 :=
       D.delReading_sub_smul_criticalPointCorrection_peakPair_zero hk hk0 a hr (by linarith)
         (by linarith) hc (s₁ k)

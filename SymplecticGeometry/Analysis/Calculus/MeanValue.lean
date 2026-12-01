@@ -59,9 +59,6 @@ of holonomic approximation in [EliashbergMishachev2002], Chapter 3.
   convex set where `f` is `C^(k+1)`, a bound `A` on `D^(k+1) f` makes `D^k f` `A`-Lipschitz.
 * `Convex.norm_fderiv_sub_le_of_norm_iteratedFDeriv_two_le`: on a convex set where `f` is `C²`,
   a bound `A` on `D²f` makes `Df` `A`-Lipschitz. It is the case `k = 1` of the bound above.
-* `Convex.sub_mul_norm_sub_le_norm_image_sub_of_norm_fderiv_sub_le`: on a convex set, if
-  `η ‖v‖ ≤ ‖Df(x) v‖` for all `v` and `Df` stays within `ε` of `Df(x)`, then `‖f y - f x‖` is
-  at least `(η - ε) ‖y - x‖`.
 * `SymplecticGeometry.norm_iteratedFDeriv_le_of_norm_iteratedFDeriv_succ_le`: on a closed ball
   about `c`, bounds `b` on `‖D^k f(c)‖` and `A` on `‖D^(k+1) f‖` give `‖D^k f‖ ≤ b + A r` on the
   ball.
@@ -277,20 +274,6 @@ theorem Convex.norm_fderiv_sub_le_of_norm_iteratedFDeriv_two_le {f : E → F} {s
   simpa only [TauCeti.fderiv_eq_continuousMultilinearCurryFin1_comp, Function.comp_apply,
     ← LinearIsometryEquiv.map_sub, LinearIsometryEquiv.norm_map] using
     hs.norm_iteratedFDeriv_sub_le_of_norm_iteratedFDeriv_succ_le (k := 1) hf hA hx hy
-
-/-- **A lower bound on a map from one on its derivative.** Let `s` be a convex set on which `f` is
-differentiable, let `x ∈ s` with `η ‖v‖ ≤ ‖Df(x) v‖` for every `v`, and let
-`‖Df(z) - Df(x)‖ ≤ ε` for every `z ∈ s`. Then `(η - ε) ‖y - x‖ ≤ ‖f y - f x‖` for every
-`y ∈ s`. -/
-theorem Convex.sub_mul_norm_sub_le_norm_image_sub_of_norm_fderiv_sub_le {f : E → F} {s : Set E}
-    {x y : E} {η ε : ℝ} (hs : Convex ℝ s) (hf : ∀ z ∈ s, DifferentiableAt ℝ f z)
-    (hη : ∀ v, η * ‖v‖ ≤ ‖fderiv ℝ f x v‖) (hε : ∀ z ∈ s, ‖fderiv ℝ f z - fderiv ℝ f x‖ ≤ ε)
-    (hx : x ∈ s) (hy : y ∈ s) :
-    (η - ε) * ‖y - x‖ ≤ ‖f y - f x‖ := by
-  have h := hs.norm_image_sub_le_of_norm_fderiv_le' hf hε hx hy
-  have h' := norm_le_insert' (fderiv ℝ f x (y - x)) (f y - f x)
-  rw [norm_sub_rev (fderiv ℝ f x (y - x))] at h'
-  linarith [hη (y - x)]
 
 namespace SymplecticGeometry
 

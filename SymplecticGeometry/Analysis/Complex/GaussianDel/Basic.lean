@@ -64,6 +64,10 @@ Lemma 14 controls [Giroux2017, Section B].
   `G (e u)` times the `i`-th component of `gaussianDel (1 / 2) (q ∘ e) u`. It combines
   `SymplecticGeometry.modelDel_mul_gaussian` with
   `SymplecticGeometry.wirtingerDeriv_comp_complexToRealEuclideanIsometry_apply`.
+* `SymplecticGeometry.contDiffAt_gaussianDel_comp_symm` and
+  `SymplecticGeometry.contDiffAt_gaussian_smul_gaussianDel`: where `q` is `C^(n+1)`,
+  `gaussianDel c (q ∘ e) ∘ e.symm` and `y ↦ G y • gaussianDel (1 / 2) (q ∘ e) (e.symm y)` are
+  `C^n`.
 * `SymplecticGeometry.exists_jetNormAt_gaussian_smul_gaussianDel_le`: on a ball, the `r`-jet of
   `y ↦ G y • gaussianDel (1 / 2) (q ∘ e) (e.symm y)` is at most a constant times the
   `(r + 1)`-jet of `q`.
@@ -363,6 +367,29 @@ theorem modelDel_mul_gaussian_complexToRealEuclideanIsometry_single [DecidableEq
   push_cast
   ring
 
+/-- **`gaussianDel` read on `StdSpace ι` is smooth where `q` is.** For
+`e = complexToRealEuclideanIsometry ι`, if `q : StdSpace ι → ℂ` is `C^(n+1)` at `w`, then
+`gaussianDel c (q ∘ e) ∘ e.symm` is `C^n` at `w`. -/
+theorem contDiffAt_gaussianDel_comp_symm [DecidableEq ι] (c : ℝ) {q : StdSpace ι → ℂ}
+    {w : StdSpace ι} {n : WithTop ℕ∞} (hq : ContDiffAt ℝ (n + 1) q w) :
+    ContDiffAt ℝ n (gaussianDel c (q ∘ complexToRealEuclideanIsometry ι) ∘
+      (complexToRealEuclideanIsometry ι).symm) w := by
+  set e := complexToRealEuclideanIsometry ι
+  have hqe : ContDiffAt ℝ (n + 1) (q ∘ e) (e.symm w) :=
+    ContDiffAt.comp _ (by simpa using hq) e.toContinuousLinearEquiv.contDiff.contDiffAt
+  exact (contDiffAt_gaussianDel c hqe).comp w e.symm.toContinuousLinearEquiv.contDiff.contDiffAt
+
+/-- **The Gaussian times `gaussianDel` is smooth where `q` is.** For
+`e = complexToRealEuclideanIsometry ι` and the Gaussian `G = exp (-‖·‖ ^ 2 / 4)`, if
+`q : StdSpace ι → ℂ` is `C^(n+1)` at `w`, then `y ↦ G y • gaussianDel (1 / 2) (q ∘ e) (e.symm y)`
+is `C^n` at `w`. -/
+theorem contDiffAt_gaussian_smul_gaussianDel [DecidableEq ι] {q : StdSpace ι → ℂ} {w : StdSpace ι}
+    {n : WithTop ℕ∞} (hq : ContDiffAt ℝ (n + 1) q w) :
+    ContDiffAt ℝ n (fun y ↦ (Real.exp (-‖y‖ ^ 2 / 4) : ℂ) •
+      gaussianDel (1 / 2) (q ∘ complexToRealEuclideanIsometry ι)
+        ((complexToRealEuclideanIsometry ι).symm y)) w :=
+  contDiff_ofReal_gaussian.contDiffAt.smul (contDiffAt_gaussianDel_comp_symm (1 / 2) hq)
+
 /-- **The jets of the Gaussian times `gaussianDel` on a ball.** For `ρ` real and `r : ℕ`, there is
 `K` such that, for `e = complexToRealEuclideanIsometry ι` and the Gaussian
 `G = exp (-‖·‖ ^ 2 / 4)`, for every `q : StdSpace ι → ℂ` and every `w` with `‖w‖ ≤ ρ` at which
@@ -382,8 +409,7 @@ theorem exists_jetNormAt_gaussian_smul_gaussianDel_le [DecidableEq ι] (ρ : ℝ
   have hqe : ContDiffAt ℝ (r + 1) (q ∘ e) (e.symm w) :=
     ContDiffAt.comp _ (by simpa using hq) e.toContinuousLinearEquiv.contDiff.contDiffAt
   have hg : ContDiffAt ℝ r (gaussianDel (1 / 2) (q ∘ e) ∘ e.symm) w :=
-    (contDiffAt_gaussianDel (1 / 2) (by exact_mod_cast hqe)).comp w
-      e.symm.toContinuousLinearEquiv.contDiff.contDiffAt
+    contDiffAt_gaussianDel_comp_symm (n := r) (1 / 2) (by exact_mod_cast hq)
   have h₁ := jetNormAt_fun_smul_le (contDiff_ofReal_gaussian (n := r)).contDiffAt hg
   have h₂ : jetNormAt ℝ r (gaussianDel (1 / 2) (q ∘ e) ∘ e.symm) w ≤
       max Kg 0 * jetNormAt ℝ (r + 1) q w := by
