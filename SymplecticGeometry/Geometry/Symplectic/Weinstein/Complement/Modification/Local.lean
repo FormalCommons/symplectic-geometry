@@ -499,8 +499,8 @@ theorem exists_norm_quotientHessianForm_peakPair_le_uniform [I.Boundaryless]
   refine ⟨‖c‖ * B + |CE|, ?_⟩
   filter_upwards [hE, hB, ((D.isAsymptoticallyHolomorphic_def s₁).1 hs₁).1,
     D.eventually_half_le_norm_peakPair_self hρ₀ c hcs, Filter.eventually_ge_atTop k₀,
-    Filter.eventually_ne_atTop 0, Real.eventually_lt_mul_sqrt 1 hρ₀]
-    with k hEk hBk hsk hnk hk hk0 hkρ a ha
+    Filter.eventually_ne_atTop 0]
+    with k hEk hBk hsk hnk hk hk0 a ha
   have hk1 : (k : ℝ) ^ (-1 / 2 : ℝ) ≤ 1 := Real.rpow_le_one_of_one_le_of_nonpos
     (by exact_mod_cast Nat.one_le_iff_ne_zero.2 hk0) (by norm_num)
   set t := D.peakPair k a c (s₁ k)
@@ -511,14 +511,11 @@ theorem exists_norm_quotientHessianForm_peakPair_le_uniform [I.Boundaryless]
     hρ₀ hk hk0 a c ((hsk a).1.differentiableAt (by simp)) ha)
   -- Near the centre, the pencil quotient is `c` times the reading of `s₁ k` divided by the
   -- Gaussian, so its `2`-jet there is bounded by asymptotic holomorphy.
-  have h0 : (0 : StdSpace ι) ∈ ball 0 (ρ₀ * √k) := mem_ball_self (one_pos.trans hkρ)
   set q₁ : StdSpace ι → ℂ := fun y ↦ D.reading k a (s₁ k) y * Real.exp (‖y‖ ^ 2 / 4)
   obtain ⟨hq₁c, hJ₁⟩ := hBk a
   have hq : qR =ᶠ[𝓝 0] c • q₁ :=
-    (((D.quotientReading_peakPair_eqOn hk a c (s₁ k)).eventuallyEq_of_mem
-      (isOpen_ball.mem_nhds h0)).trans (div_peakFunction_eventuallyEq k
-        (fun y ↦ c * D.reading k a (s₁ k) y) (by rw [norm_zero]; positivity))).trans
-      (Filter.EventuallyEq.of_eq (funext fun y ↦ by simp [q₁, mul_assoc]))
+    (D.quotientReading_peakPair_eventuallyEq hρ₀ hk hk0 a c (s₁ k)).trans
+      (.of_eq (funext fun y ↦ by simp [q₁, mul_assoc]))
   have hqRc : ContDiffAt ℝ 2 qR 0 := (hq₁c.const_smul c).congr_of_eventuallyEq hq
   have hJq : jetNormAt ℝ 2 qR 0 ≤ ‖c‖ * B := by
     rw [jetNormAt_congr_of_eventuallyEq 2 hq, jetNormAt_smul]
