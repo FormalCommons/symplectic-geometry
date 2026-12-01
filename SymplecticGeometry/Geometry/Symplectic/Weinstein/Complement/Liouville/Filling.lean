@@ -12,6 +12,8 @@ public import TauCeti.Geometry.Manifold.RegularValue.Scalar.Sublevel.Basic
 public import TauCeti.Geometry.Manifold.Boundary.Charts
 import SymplecticGeometry.Geometry.Manifold.RegularValue.SublevelBoundary
 import SymplecticGeometry.Geometry.Symplectic.Fibration.DiscBundle.Descent
+import SymplecticGeometry.Topology.VectorBundle.Basic
+import SymplecticGeometry.Topology.VectorBundle.OrthonormalFrame
 import TauCeti.Geometry.Manifold.ContMDiff.Subtype
 import TauCeti.Geometry.Manifold.LocalDiffeomorph.Constructions
 
@@ -58,6 +60,15 @@ left inverse, smooth near the level: the first coordinate of the inverse of the 
 `discBundlePolarPartialDiffeomorph` followed by `Ψ` (Mathlib's `PartialDiffeomorph.trans`). So
 `TauCeti.boundaryScalarRegularSublevelDiffeomorphOfLeftInverse` gives the diffeomorphism.
 
+If the sublevel `{F ≤ c}` is the set of points outside the open tube of radius `ε`, as above, then
+read in `M` it is the set of points that are neither zeros of `s` nor images under `Ψ` of the
+open disc bundle of radius `ε`, the points `v` with `‖v‖ < ε`. If the zeros of `s` are the
+images of the zero section and the closed disc bundle of radius `ε` lies in the source of `Ψ`,
+this is the complement of the image under `Ψ` of an open subset of its source, which is open,
+so the sublevel is closed in `M`, and compact when `M` is. Its inclusion into `M` is a local
+diffeomorphism at each point of its charted interior
+(`TauCeti.isLocalDiffeomorphAt_coe_coe_scalarRegularSublevel`).
+
 ## Main results
 
 * `SymplecticGeometry.PowerBundle.exists_isRegularValue_mvfderiv_correctedLiouvilleField_pos`:
@@ -68,6 +79,13 @@ left inverse, smooth near the level: the first coordinate of the inverse of the 
 * `SymplecticGeometry.PowerBundle.tubeSliceDiffeomorph`: the diffeomorphism of `S` with the
   boundary of the sublevel `{F ≤ c}`, sending `φ` to `Ψ (discBundlePolar (φ, ε))`
   (`SymplecticGeometry.PowerBundle.coe_tubeSliceDiffeomorph_apply`).
+* `SymplecticGeometry.PowerBundle.coe_sublevel_ne_discBundlePolar`,
+  `SymplecticGeometry.PowerBundle.mem_range_coe_sublevel_or_exists_discBundlePolar_eq`: if the
+  sublevel `{F ≤ c}` is the set of points outside the open tube of radius `ε`, then, read in `M`,
+  it misses the open tube, and every point of `nonzeroOpens hs` lies in it or in the open tube.
+* `SymplecticGeometry.PowerBundle.compactSpace_sublevel`: such a sublevel is compact when `M` is,
+  the zeros of `s` are the images of the zero section, and the closed disc bundle of radius `ε`
+  lies in the source of `Ψ`.
 
 ## References
 
@@ -360,6 +378,134 @@ theorem coe_tubeSliceDiffeomorph_apply
   simp [tubeSliceDiffeomorph, tubePolarMap_apply]
 
 end SliceBoundary
+
+/-! ### Band, cover and compactness of the region outside a thin tube
+
+For `ε > 0`, suppose that the sublevel `{F ≤ c}` consists of the points of `nonzeroOpens hs` that
+are not `Ψ (discBundlePolar (φ, r))` for any frame `φ` and `0 < r < ε`, as
+`exists_isRegularValue_mvfderiv_correctedLiouvilleField_pos` shows for its function `F`. Read in
+`M`, the sublevel is then the set of points that are neither zeros of `s` nor images under `Ψ` of
+points of the open disc bundle of radius `ε`. -/
+
+section Region
+
+variable (hs : ContMDiff I (I.prod 𝓘(ℝ, PowerModel k)) ∞
+    fun x ↦ TotalSpace.mk' (PowerModel k) x (s x))
+  {F : nonzeroOpens hs → ℝ} {c ε : ℝ}
+  (hsub : ∀ x, F x ≤ c ↔
+    ¬ ∃ φ r, 0 < r ∧ r < ε ∧ Ψ (discBundlePolar ((f : B → M) *ᵖ P) k (φ, r)) = x)
+
+omit [IsManifold IB ∞ B] [FiniteDimensional ℝ EB] [IB.Boundaryless] [FiniteDimensional ℝ E]
+  [IsManifold I ∞ M] [ContMDiffFiberBundle ∞ Circle P I (𝓡 1)] in
+include hsub in
+/-- No point of the sublevel `{F ≤ c}`, read in `M`, is `Ψ (discBundlePolar (φ, r))` with
+`0 < r < ε`. -/
+theorem coe_sublevel_ne_discBundlePolar :
+    ∀ (p : {x | F x ≤ c}) φ, ∀ r ∈ Ioo 0 ε,
+      ((p : nonzeroOpens hs) : M) ≠ Ψ (discBundlePolar ((f : B → M) *ᵖ P) k (φ, r)) :=
+  fun p φ r hr hp ↦ (hsub p).1 p.property ⟨φ, r, hr.1, hr.2, hp.symm⟩
+
+omit [IsManifold IB ∞ B] [FiniteDimensional ℝ EB] [IB.Boundaryless] [FiniteDimensional ℝ E]
+  [IsManifold I ∞ M] [ContMDiffFiberBundle ∞ Circle P I (𝓡 1)] in
+include hsub in
+/-- Each point of `nonzeroOpens hs` is, in `M`, either a point of the sublevel `{F ≤ c}` or
+`Ψ (discBundlePolar (φ, r))` for a frame `φ` and `0 < r < ε`. -/
+theorem mem_range_coe_sublevel_or_exists_discBundlePolar_eq (y : nonzeroOpens hs) :
+    (y : M) ∈ range (fun p : {x | F x ≤ c} ↦ ((p : nonzeroOpens hs) : M)) ∨
+      ∃ φ, ∃ r ∈ Ioo 0 ε, Ψ (discBundlePolar ((f : B → M) *ᵖ P) k (φ, r)) = y := by
+  by_cases hy : F y ≤ c
+  · exact .inl ⟨⟨y, hy⟩, rfl⟩
+  · obtain ⟨φ, r, hr, hrε, hφ⟩ := not_not.1 ((hsub y).not.1 hy)
+    exact .inr ⟨φ, r, ⟨hr, hrε⟩, hφ⟩
+
+omit [FiniteDimensional ℝ E] [IsManifold I ∞ M] in
+include hsub in
+/-- **The region outside a thin tube is compact.** Let `M` be compact and `ε > 0`, let `s`
+vanish at `Ψ` of each point of the zero section and nowhere else, and let the points
+`discBundlePolar (φ, r)` with `0 ≤ r ≤ ε` lie in the source of `Ψ`. Then the sublevel `{F ≤ c}`
+is compact. -/
+theorem compactSpace_sublevel [CompactSpace M]
+    (h0 : ∀ b, s (Ψ (discBundleZeroSection IB ((f : B → M) *ᵖ P) k b)) = 0)
+    (hzero : ∀ x, s x = 0 → ∃ b, Ψ (discBundleZeroSection IB ((f : B → M) *ᵖ P) k b) = x)
+    (hε : 0 < ε)
+    (hsrc : ∀ φ, ∀ r ∈ Icc 0 ε, discBundlePolar ((f : B → M) *ᵖ P) k (φ, r) ∈ Ψ.source) :
+    CompactSpace {x | F x ≤ c} := by
+  set e := ManifoldTotalSpace.homeomorph (PowerModel k) (PowerBundle ((f : B → M) *ᵖ P) k)
+  -- The open disc bundle of radius `ε`.
+  set D : Set (discBundleOpens ((f : B → M) *ᵖ P) k) := {v | ‖(e.symm v).snd‖ < ε}
+  have hDo : IsOpen D := isOpen_lt (continuous_norm_snd_discBundleOpens _ k) continuous_const
+  -- A point of `D` is a point of the zero section, or a point `discBundlePolar (φ, r)` with
+  -- `0 < r < ε`.
+  have hD (v) (hv : v ∈ D) : (∃ b, discBundleZeroSection IB ((f : B → M) *ᵖ P) k b = v) ∨
+      ∃ φ r, 0 < r ∧ r < ε ∧ discBundlePolar ((f : B → M) *ᵖ P) k (φ, r) = v := by
+    by_cases h : (e.symm v).snd = 0
+    · refine .inl ⟨(e.symm v).proj, Subtype.ext ?_⟩
+      rw [val_discBundleZeroSection_apply, ManifoldTotalSpace.zeroSection_def,
+        Bundle.zeroSection_def, ← h]
+      exact e.apply_symm_apply v.val
+    · set T := discBundlePolarPartialDiffeomorph IB ((f : B → M) *ᵖ P) k
+      have hvT : v ∈ T.target := by simpa [T] using h
+      have hsrc' := T.toPartialEquiv.map_target hvT
+      have hTv := T.toPartialEquiv.right_inv hvT
+      simp only [T, discBundlePolarPartialDiffeomorph_source, mem_ofPred_eq] at hsrc'
+      refine .inr ⟨(T.toPartialEquiv.symm v).1, (T.toPartialEquiv.symm v).2, hsrc'.1, ?_, ?_⟩
+      · simpa [T, D, e] using hv
+      · rw [Prod.mk.eta, ← coe_discBundlePolarPartialDiffeomorph IB]
+        exact hTv
+  -- Conversely, the points of the zero section and the points `discBundlePolar (φ, r)` with
+  -- `0 ≤ r < ε` lie in `D`.
+  have hzD (b) : discBundleZeroSection IB ((f : B → M) *ᵖ P) k b ∈ D := by
+    simp only [D, e, mem_ofPred_eq]
+    rw [val_discBundleZeroSection_apply, ManifoldTotalSpace.homeomorph_symm_zeroSection,
+      Bundle.zeroSection_def, norm_zero]
+    exact hε
+  have hpD (φ) {r : ℝ} (hr : 0 ≤ r) (hrε : r < ε) :
+      discBundlePolar ((f : B → M) *ᵖ P) k (φ, r) ∈ D := by
+    simp only [D, mem_ofPred_eq]
+    by_cases h : π * k * r ^ 2 < 1
+    · rw [val_discBundlePolar h, Homeomorph.symm_apply_apply, Bundle.norm_sphereScale,
+        abs_of_nonneg hr]
+      exact hrε
+    · rw [discBundlePolar_def, dite_eq_right_of_eq_false (eq_false h), Homeomorph.symm_apply_apply,
+        Bundle.norm_sphereScale, abs_zero]
+      exact hε
+  -- Each fibre has a unitary frame `φ`, so each point of the zero section is
+  -- `discBundlePolar (φ, 0)`, which lies in the source of `Ψ`.
+  have hzsrc (b) : discBundleZeroSection IB ((f : B → M) *ᵖ P) k b ∈ Ψ.source := by
+    have : Fact (Module.finrank ℂ ℂ = Module.finrank ℂ (PowerModel k)) :=
+      ⟨by rw [Module.finrank_self, (Fact.out : Module.finrank ℂ (PowerModel k) = 1)]⟩
+    obtain ⟨φ⟩ := (inferInstance : Nonempty (Fiber ℂ (PowerModel k)
+      (PowerBundle ((f : B → M) *ᵖ P) k) ℂ b))
+    have := hsrc (ManifoldTotalSpace.homeomorph _ _ ⟨b, φ⟩) 0 ⟨le_rfl, hε.le⟩
+    rwa [discBundlePolar_zero IB, Homeomorph.symm_apply_apply] at this
+  have hDs : D ⊆ Ψ.source := fun v hv ↦ by
+    rcases hD v hv with ⟨b, rfl⟩ | ⟨φ, r, hr, hrε, rfl⟩
+    · exact hzsrc b
+    · exact hsrc φ r ⟨hr.le, hrε.le⟩
+  -- Read in `M`, the sublevel is the complement of `Ψ '' D`.
+  have hrange : range (fun p : {x | F x ≤ c} ↦ ((p : nonzeroOpens hs) : M)) = (Ψ '' D)ᶜ := by
+    ext y
+    constructor
+    · rintro ⟨p, rfl⟩ ⟨v, hv, hvy⟩
+      rcases hD v hv with ⟨b, rfl⟩ | ⟨φ, r, hr, hrε, rfl⟩
+      · refine mem_nonzeroOpens.1 (p : nonzeroOpens hs).property ?_
+        exact (congrArg s hvy).symm.trans (h0 b)
+      · exact (hsub p).1 p.property ⟨φ, r, hr, hrε, hvy⟩
+    · intro hy
+      by_cases hsy : s y = 0
+      · obtain ⟨b, rfl⟩ := hzero y hsy
+        exact absurd ⟨_, hzD b, rfl⟩ hy
+      · refine ⟨⟨⟨y, mem_nonzeroOpens.2 hsy⟩, (hsub _).2 ?_⟩, rfl⟩
+        rintro ⟨φ, r, hr, hrε, hφ⟩
+        exact hy ⟨_, hpD φ hr.le hrε, hφ⟩
+  have hcl : IsClosed (range fun p : {x | F x ≤ c} ↦ ((p : nonzeroOpens hs) : M)) := by
+    rw [hrange, isClosed_compl_iff]
+    exact Ψ.toOpenPartialHomeomorph.isOpen_image_of_subset_source hDo hDs
+  rw [← isCompact_univ_iff, (Topology.IsInducing.subtypeVal.comp
+    Topology.IsInducing.subtypeVal).isCompact_iff, image_univ]
+  exact hcl.isCompact
+
+end Region
 
 end PowerBundle
 
