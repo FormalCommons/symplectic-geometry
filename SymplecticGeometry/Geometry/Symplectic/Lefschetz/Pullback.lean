@@ -55,7 +55,7 @@ is pulling back the restriction (Tau Ceti's `SmoothForm.mpullback_mpullback_of_c
 library's `TauCeti.SmoothAlmostComplexStructure.restrictOpen_pullback`). At a base point the chart
 is `φ` followed by a chart at its image; this works along any partial diffeomorphism `Φ`
 that is pseudoholomorphic on its source and sends `b` to a base point
-(`SymplecticGeometry.pencilChart_trans`), so it also serves for a map that is only a local
+(`SymplecticGeometry.IsPencilChart.trans`), so it also serves for a map that is only a local
 diffeomorphism. So `π` composed with the restriction of `φ` is a
 Lefschetz pencil with base locus `B'` (`SymplecticGeometry.IsLefschetzPencil.pullback`), with
 converse `SymplecticGeometry.isLefschetzPencil_pullback_iff`, and its fibre closures are the
@@ -187,32 +187,22 @@ omit [FiniteDimensional ℝ E] [FiniteDimensional ℝ E'] in
 /-- **Pencil charts along a partial diffeomorphism.** Let `Φ : X → Y` be a partial diffeomorphism
 that is defined at `b` and pseudoholomorphic from `J₀` to `J` at each point of its source. Let
 `f` be a map on the complement of the finite set `B'` such that `Φ` sends each point of its source
-off `B'` to a point off `B`, where `f` agrees with `π ∘ Φ`. If `ψ` is a chart of `Y` into `ℂ²` at
-`Φ b`, holomorphic for `J`, with `ψ (Φ b) = 0`, along which `π` is `y ↦ [ψ y]` off `B`, then `Φ`
-followed by `ψ` is such a chart at `b` for `J₀`, along which `f` is `x ↦ [ψ (Φ x)]` off `B'`. -/
-theorem pencilChart_trans {B : Finset Y} {π : B.complOpens → ℙ ℂ (Fin 2 → ℂ)} {B' : Finset X}
+off `B'` to a point off `B`, where `f` agrees with `π ∘ Φ`. If `ψ` is a pencil chart of `π` at
+`Φ b` for `J`, then `Φ` followed by `ψ` is a pencil chart of `f` at `b` for `J₀`. -/
+theorem IsPencilChart.trans {B : Finset Y} {π : B.complOpens → ℙ ℂ (Fin 2 → ℂ)} {B' : Finset X}
     {f : B'.complOpens → ℙ ℂ (Fin 2 → ℂ)} {b : X} {J₀ : SmoothAlmostComplexStructure I X}
     {ψ : PartialDiffeomorph I' 𝓘(ℝ, Fin 2 → ℂ) Y (Fin 2 → ℂ) ∞}
-    (Φ : PartialDiffeomorph I I' X Y ∞) (hb : b ∈ Φ.source)
+    (Φ : PartialDiffeomorph I I' X Y ∞) (h : IsPencilChart J B π (Φ b) ψ) (hb : b ∈ Φ.source)
     (hJ : ∀ y ∈ Φ.source, IsPseudoholomorphicAt J₀ J Φ y)
     (hf : ∀ x : B'.complOpens, (x : X) ∈ Φ.source →
-      ∃ hx : Φ x ∈ B.complOpens, f x = π ⟨Φ x, hx⟩)
-    (h0 : Φ b ∈ ψ.source) (h1 : ψ (Φ b) = 0)
-    (h2 : ∀ y ∈ ψ.source, IsPseudoholomorphicAt J
-      (SmoothAlmostComplexStructure.ofComplexManifold (Fin 2 → ℂ) (Fin 2 → ℂ)) ψ y)
-    (h3 : ∀ y : B.complOpens, (y : Y) ∈ ψ.source → ∀ hy : ψ y ≠ 0,
-      π y = Projectivization.mk ℂ (ψ y) hy) :
-    b ∈ (Φ.trans ψ).source ∧ Φ.trans ψ b = 0 ∧
-      (∀ y ∈ (Φ.trans ψ).source, IsPseudoholomorphicAt J₀
-        (SmoothAlmostComplexStructure.ofComplexManifold (Fin 2 → ℂ) (Fin 2 → ℂ))
-        (Φ.trans ψ) y) ∧
-      ∀ x : B'.complOpens, (x : X) ∈ (Φ.trans ψ).source → ∀ hx : Φ.trans ψ x ≠ 0,
-        f x = Projectivization.mk ℂ (Φ.trans ψ x) hx := by
-  simp only [PartialDiffeomorph.trans_source, PartialDiffeomorph.coe_trans, Function.comp_apply,
-    mem_inter_iff, mem_preimage]
-  refine ⟨⟨hb, h0⟩, h1, fun y hy ↦ (h2 _ hy.2).comp (hJ y hy.1), fun x hx hx0 ↦ ?_⟩
-  obtain ⟨hΦx, hfx⟩ := hf x hx.1
-  exact hfx.trans (h3 ⟨Φ x, hΦx⟩ hx.2 hx0)
+      ∃ hx : Φ x ∈ B.complOpens, f x = π ⟨Φ x, hx⟩) :
+    IsPencilChart J₀ B' f b (Φ.trans ψ) where
+  mem_source := ⟨hb, h.mem_source⟩
+  apply_eq_zero := h.apply_eq_zero
+  isPseudoholomorphicAt y hy := (h.isPseudoholomorphicAt _ hy.2).comp (hJ y hy.1)
+  apply_eq_mk x hx hx0 := by
+    obtain ⟨hΦx, hfx⟩ := hf x hx.1
+    exact hfx.trans (h.apply_eq_mk ⟨Φ x, hΦx⟩ hx.2 hx0)
 
 end Pencil
 
@@ -239,10 +229,9 @@ theorem pullback (h : IsLefschetzPencil σ J B π) (φ : X ≃ₘ⟮I, I'⟯ Y)
   exists_chart b hb := by
     have hφb : φ b ∈ B := by
       simpa using (hB b).not.1 (by simpa using hb)
-    obtain ⟨ψ, h0, h1, h2, h3⟩ := h.exists_chart (φ b) hφb
-    refine ⟨φ.toPartialDiffeomorph.trans ψ, pencilChart_trans φ.toPartialDiffeomorph (by simp)
-      (fun y _ ↦ ?_) (fun x _ ↦ ⟨by simpa using (hB x).1 x.property, ?_⟩)
-      (by simpa using h0) (by simpa using h1) h2 h3⟩
+    obtain ⟨ψ, hψ⟩ := h.exists_chart (φ b) hφb
+    refine ⟨φ.toPartialDiffeomorph.trans ψ, .trans φ.toPartialDiffeomorph (by simpa using hψ)
+      (by simp) (fun y _ ↦ ?_) (fun x _ ↦ ⟨by simpa using (hB x).1 x.property, ?_⟩)⟩
     · simpa using isPseudoholomorphic_iff.1
         (SmoothAlmostComplexStructure.isPseudoholomorphic_pullback φ J) y
     · exact congrArg π (Subtype.ext (by simp [φ.subtype_apply_coe hB]))
