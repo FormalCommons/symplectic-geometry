@@ -84,6 +84,63 @@ variable {EB HB B : Type*} [NormedAddCommGroup EB] [NormedSpace ℝ EB] [Topolog
   [IsManifold (𝓡∂ (n + 1)) ∞ W] [T2Space W] [CompactSpace ((𝓡∂ (n + 1)).boundary W)]
   {σW : SmoothTwoForm (𝓡∂ (n + 1)) W} {U : Set W} {Y : (x : W) → TangentSpace (𝓡∂ (n + 1)) x}
 
+omit [I.Boundaryless] [T2Space M] in
+/-- **The radial map near a time.** In the setting of
+`isMIntegralCurveOn_correctedLiouvilleField_radialRadius`, let `0 < ε < r₁` with `π k ε² < 1`,
+`ρ = radialRadius k ε`, `T = -log (1 - π k ε²)`, `e` a bijection from the frames `S` onto a type
+`Z`, and `ι : Z → nonzeroOpens hs` with `ι (e φ) = Ψ (discBundlePolar (φ, ε))`. If
+`Φ : ℝ × Z → nonzeroOpens hs` is `Ψ (discBundlePolar (e⁻¹ x, ρ t))` at the points `(t, x)` with
+`t < T` and `ρ t < r₁`, then each time `t < T` with `ρ t < r₁` lies, together with `0`, in an
+interval `(a, T)` on which every line `t ↦ Φ (t, y)` is an integral curve of
+`correctedLiouvilleField`, and the slice `t = 0` of `Φ` is `ι`. -/
+theorem exists_Ioo_isMIntegralCurveOn_radialMap (hk : 0 < k) (hα : IsCircleConnectionForm α)
+    {τ : SmoothForm IB B ℝ 2}
+    (hcurv : (k : ℝ) • (hα.mpullback_pullbackLift f).curvature = -(2 * π * k) • τ)
+    (hτ : SmoothTwoForm.IsNondegenerate τ)
+    (hΨ : SmoothTwoForm.IsSymplecticMapOn
+      (SmoothForm.mpullback (Subtype.val : discBundleOpens ((f : B → M) *ᵖ P) k → _)
+        contMDiff_subtypeVal
+        (modelForm k τ (isConnectionForm_mapCoeff_iff.2 (hα.mpullback_pullbackLift f)))) σ Ψ
+      Ψ.source)
+    (hs : ContMDiff I (I.prod 𝓘(ℝ, PowerModel k)) ∞
+      fun x ↦ TotalSpace.mk' (PowerModel k) x (s x))
+    (h0 : ∀ b, s (Ψ (discBundleZeroSection IB ((f : B → M) *ᵖ P) k b)) = 0)
+    (hσ : SmoothTwoForm.IsNondegenerate
+      (SmoothForm.mpullback (Subtype.val : nonzeroOpens hs → M) contMDiff_subtypeVal σ))
+    {h : M → ℝ} (hh : ContMDiffOn I 𝓘(ℝ) ∞ h (nonzeroOpens hs)) {r₁ : ℝ}
+    (hband : {p : ManifoldTotalSpace Circle
+          (Fiber ℂ (PowerModel k) (PowerBundle ((f : B → M) *ᵖ P) k) ℂ) × ℝ | |p.2| < r₁} ⊆
+        polarQuotientOpens Ψ hs h0)
+    (hprim : ∀ (p : polarQuotientOpens Ψ hs h0) (hp : 0 < p.val.2), p.val.2 < r₁ →
+        ∀ v : TangentSpace ((IB.prod (𝓡 1)).prod 𝓘(ℝ)) p,
+          (zeroSetPrimitive α k hα hs).val
+              ⟨tubePolarMap Ψ hs h0 p, tubePolarMap_mem_nonzeroOpens hs h0 hp.ne'⟩
+              ![mfderiv ((IB.prod (𝓡 1)).prod 𝓘(ℝ)) I (tubePolarMap Ψ hs h0) p v] -
+            (show ℝ from mfderiv I 𝓘(ℝ) h (tubePolarMap Ψ hs h0 p)
+              (mfderiv ((IB.prod (𝓡 1)).prod 𝓘(ℝ)) I (tubePolarMap Ψ hs h0) p v)) =
+          (spherePrimitive k (hα.mpullback_pullbackLift f)).val p ![v])
+    {Z : Type*} {ι : Z → nonzeroOpens hs}
+    (e : ManifoldTotalSpace Circle (Fiber ℂ (PowerModel k) (PowerBundle ((f : B → M) *ᵖ P) k) ℂ) ≃
+      Z)
+    {ε : ℝ} (hε : 0 < ε) (hkε : π * k * ε ^ 2 < 1) (hεr : ε < r₁)
+    (he : ∀ φ, (ι (e φ) : M) = Ψ (discBundlePolar ((f : B → M) *ᵖ P) k (φ, ε)))
+    {Φ : ℝ × Z → nonzeroOpens hs}
+    (hΦ : ∀ t x, t < -log (1 - π * k * ε ^ 2) → radialRadius k ε t < r₁ →
+      (Φ (t, x) : M) = Ψ (discBundlePolar ((f : B → M) *ᵖ P) k (e.symm x, radialRadius k ε t)))
+    {t : ℝ} (ht : t < -log (1 - π * k * ε ^ 2)) (htr : radialRadius k ε t < r₁) :
+    ∃ a, t ∈ Ioo a (-log (1 - π * k * ε ^ 2)) ∧ (0 : ℝ) ∈ Ioo a (-log (1 - π * k * ε ^ 2)) ∧
+      (∀ y, IsMIntegralCurveOn (fun t ↦ Φ (t, y)) (correctedLiouvilleField k α hα hs hσ hh)
+        (Ioo a (-log (1 - π * k * ε ^ 2)))) ∧
+      (fun y ↦ Φ (0, y)) = ι := by
+  have hk' : (0 : ℝ) < k := Int.cast_pos.2 hk
+  obtain ⟨a, hta, h0a, hsub⟩ := exists_Ioo_subset_radialRadius_lt hk' hε hkε hεr ht htr
+  refine ⟨a, hta, h0a, fun y ↦ ?_, ?_⟩
+  · exact (isMIntegralCurveOn_correctedLiouvilleField_radialRadius f hk hα hcurv hτ hΨ hs h0 hσ
+      hh hband hprim hkε (e.symm y) (fun t ht htr ↦ hΦ t y ht htr)).mono hsub
+  · funext y
+    apply Subtype.ext
+    rw [hΦ 0 y h0a.2 (hsub h0a).2, radialRadius_zero hk' hε.le, ← he, e.apply_symm_apply]
+
 omit [T2Space W] [CompactSpace ((𝓡∂ (n + 1)).boundary W)] in
 /-- **The radial map pulls the corrected primitive back to the symplectization form.** In the
 setting of `isMIntegralCurveOn_correctedLiouvilleField_radialRadius`, with `M` Hausdorff and
@@ -142,7 +199,6 @@ theorem mpullback_radialMap_correctedPrimitive (hk : 0 < k) (hα : IsCircleConne
         (t, x) =
       (-fillingContactForm σW ⟨Y, hW.isOutwardPointingField.contMDiff⟩).symplectization.val
         (t, x) := by
-  have hk' : (0 : ℝ) < k := Int.cast_pos.2 hk
   set σN := SmoothForm.mpullback (Subtype.val : nonzeroOpens hs → M) contMDiff_subtypeVal σ
   set X' := correctedLiouvilleField k α hα hs hσ hh with hX'
   set β := zeroSetPrimitive α k hα hs - mextDerivₗ I 0 (SmoothForm.ofFunction
@@ -154,17 +210,8 @@ theorem mpullback_radialMap_correctedPrimitive (hk : 0 < k) (hα : IsCircleConne
   have hZα : (mextDeriv β.val).interior X' = β.val := by
     rw [mextDeriv_zeroSetPrimitive_sub_mextDerivₗ α hα hασ hk.ne' hs]
     exact hβ
-  obtain ⟨a, hta, h0a, hsub⟩ := exists_Ioo_subset_radialRadius_lt hk' hε hkε hεr ht htr
-  have hΦZ (y : (𝓡∂ (n + 1)).boundary W) :
-      IsMIntegralCurveOn (fun t ↦ Φ (t, y)) X' (Ioo a (-log (1 - π * k * ε ^ 2))) :=
-    (isMIntegralCurveOn_correctedLiouvilleField_radialRadius f hk hα hcurv hτ hΨ hs h0 hσ hh hband
-      hprim hkε (e.symm y) (fun t ht htr ↦ hΦ t y ht htr)).mono hsub
-  -- The slice `t = 0` is `ι` on `∂W`.
-  have hslice : (fun y ↦ Φ (0, y)) = ι ∘ Subtype.val := by
-    funext y
-    apply Subtype.ext
-    rw [hΦ 0 y (h0a.2) (hsub h0a).2, radialRadius_zero hk' hε.le, Function.comp_apply, ← he,
-      e.apply_symm_apply]
+  obtain ⟨a, hta, h0a, hΦZ, hslice⟩ := exists_Ioo_isMIntegralCurveOn_radialMap f hk hα hcurv hτ
+    hΨ hs h0 hσ hh hband hprim (ι := ι ∘ Subtype.val) e hε hkε hεr he hΦ ht htr
   have hΦ₀ : ContMDiff (𝓡 n) I ∞ fun y ↦ Φ (0, y) :=
     hslice ▸ hι.comp (isSmoothEmbedding_subtypeVal_boundary W).contMDiff
   rw [mpullback_apply_eq_symplectization_of_isMIntegralCurveOn X'.contMDiff hZα hΦZ h0a hΦ₀ hta x,
@@ -179,14 +226,8 @@ theorem mpullback_radialMap_correctedPrimitive (hk : 0 < k) (hα : IsCircleConne
     rw [SmoothForm.mpullback_eq_iff, ← hβ, SmoothTwoForm.coe_interiorₗ,
       mpullback_interior _ _ _ _ hιY, (SmoothForm.mpullback_eq_iff hι).1 hισ]
     rw [ContMDiffSection.coeFn_mk]
-  have hslice' : ∀ (g : (𝓡∂ (n + 1)).boundary W → nonzeroOpens hs)
-      (hg : ContMDiff (𝓡 n) I ∞ g), g = ι ∘ Subtype.val →
-      SmoothForm.mpullback g hg β =
-        -fillingContactForm σW ⟨Y, hW.isOutwardPointingField.contMDiff⟩ := by
-    rintro g hg rfl
-    exact hpull
-  rw [hslice' _ hΦ₀ hslice]
-
+  rw [SmoothForm.mpullback_congr hΦ₀
+    (hι.comp (isSmoothEmbedding_subtypeVal_boundary W).contMDiff) hslice, hpull]
 
 /-- **The radial map pulls `σ` back to the form of the completion.** In the setting of
 `mpullback_radialMap_correctedPrimitive`, at each point `(t, x)` with `-collarWidth < t < T` and
@@ -237,7 +278,6 @@ theorem mpullback_radialMap_eq_completionForm (hk : 0 < k) (hα : IsCircleConnec
         (SmoothForm.mpullback (Subtype.val : nonzeroOpens hs → M) contMDiff_subtypeVal σ).val
         (t, x) =
       mpullback (𝓘(ℝ).prod (𝓡 n)) (𝓡 (n + 1)) hW.completionEnd hW.completionForm.val (t, x) := by
-  have hk' : (0 : ℝ) < k := Int.cast_pos.2 hk
   -- Near `(t, x)`, the map `Φ` pulls `λ'` back to the symplectization form of `-α`.
   have hopen : IsOpen {q : ℝ × (𝓡∂ (n + 1)).boundary W |
       q.1 < -log (1 - π * k * ε ^ 2) ∧ radialRadius k ε q.1 < r₁} :=
@@ -251,17 +291,11 @@ theorem mpullback_radialMap_eq_completionForm (hk : 0 < k) (hα : IsCircleConnec
       mpullback_radialMap_correctedPrimitive f hk hα hασ hcurv hτ hΨ hs h0 hσ hh hband hprim hW
         hι hισ hιY e hε hkε hεr he hΦ hq.1 hq.2 q.2
   -- `Φ` is smooth at `(t, x)`, as the flow of `X'` out of the slice `t = 0`.
-  obtain ⟨a, hta, h0a, hsub⟩ := exists_Ioo_subset_radialRadius_lt hk' hε hkε hεr ht htr
-  have hslice : (fun y ↦ Φ (0, y)) = ι ∘ Subtype.val := by
-    funext y
-    apply Subtype.ext
-    rw [hΦ 0 y (h0a.2) (hsub h0a).2, radialRadius_zero hk' hε.le, Function.comp_apply, ← he,
-      e.apply_symm_apply]
+  obtain ⟨a, hta, h0a, hΦZ, hslice⟩ := exists_Ioo_isMIntegralCurveOn_radialMap f hk hα hcurv hτ
+    hΨ hs h0 hσ hh hband hprim (ι := ι ∘ Subtype.val) e hε hkε hεr he hΦ ht htr
   have hΦt : ContMDiffAt (𝓘(ℝ).prod (𝓡 n)) I ∞ Φ (t, x) :=
     contMDiffAt_of_isMIntegralCurveOn le_top (correctedLiouvilleField k α hα hs hσ hh).contMDiff
-      (fun y ↦ (isMIntegralCurveOn_correctedLiouvilleField_radialRadius f hk hα hcurv hτ hΨ hs h0
-        hσ hh hband hprim hkε (e.symm y) (fun t ht htr ↦ hΦ t y ht htr)).mono hsub) h0a
-      (hslice ▸ hι.comp (isSmoothEmbedding_subtypeVal_boundary W).contMDiff) hta x
+      hΦZ h0a (hslice ▸ hι.comp (isSmoothEmbedding_subtypeVal_boundary W).contMDiff) hta x
   -- Taking exterior derivatives, with `dλ' = σ`.
   rw [← mextDeriv_zeroSetPrimitive_sub_mextDerivₗ α hα hασ hk.ne' hs,
     mpullback_mextDeriv_at (hΦt.of_le (by simp)) ((SmoothForm.contMDiff _ _).of_le (by simp)),
