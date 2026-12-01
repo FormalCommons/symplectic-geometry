@@ -97,8 +97,7 @@ theorem exists_chart_blowup (h : IsLefschetzPencil σ J B π)
   · rw [PartialDiffeomorph.trans_source] at hx
     have hxD : x ∉ Blowup.exceptionalDivisor c := hΦD hx.1
     -- Off the divisor, a point off the base locus of the blowup has its blowdown off `B`.
-    have hxB' : Blowup.blowdown c x ∈ B.complOpens := Finset.mem_complOpens.2 fun h ↦
-      hxB (Blowup.mem_blowdownPreimage.2 ⟨h, by rwa [Ne, Blowup.blowdown_eq_center_iff]⟩)
+    have hxB' := (Blowup.blowdown_mem_complOpens_iff hxD).2 hxB
     simp only [PartialDiffeomorph.coe_trans, comp_apply] at hx0 ⊢
     rw [Blowup.pencilMap_of_notMem hxD hxB']
     have hx2 : Blowup.blowdown c x ∈ ψ.source := by
