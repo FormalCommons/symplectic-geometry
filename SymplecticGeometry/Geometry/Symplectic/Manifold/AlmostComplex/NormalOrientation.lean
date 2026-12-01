@@ -8,7 +8,7 @@ module
 public import SymplecticGeometry.Geometry.Manifold.Orientation.NormalOrientation
 public import SymplecticGeometry.Geometry.Manifold.SmoothEmbedding.NormalSpace.ComplexStructure
 public import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.Submanifold
-public import SymplecticGeometry.LinearAlgebra.ComplexStructure.Orientation
+import SymplecticGeometry.LinearAlgebra.ComplexStructure.Orientation
 public import TauCeti.Topology.VectorBundle.Complex.Orientation
 
 /-!
