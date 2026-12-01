@@ -15,10 +15,10 @@ import TauCeti.LinearAlgebra.End.Aeval
 import TauCeti.LinearAlgebra.Eigenspace.Aeval
 import TauCeti.LinearAlgebra.Eigenspace.Commute
 import TauCeti.LinearAlgebra.Matrix.Transpose
+import TauCeti.RingTheory.Polynomial.ConjugationFactor
 import Mathlib.Analysis.Convex.Basic
 import Mathlib.FieldTheory.IsAlgClosed.Basic
 import Mathlib.LinearAlgebra.FiniteDimensional.Defs
-import SymplecticGeometry.Analysis.Polynomial.ConjugateRoots
 import SymplecticGeometry.FieldTheory.IsAlgClosed.Basic
 import SymplecticGeometry.LinearAlgebra.Matrix.ToLin
 
@@ -88,8 +88,9 @@ complex conjugation.
   everything for `S`, it is `⊥` for every set disjoint from `S`.
 
 The splitting uses Mathlib's `Polynomial.sup_ker_aeval_eq_ker_aeval_mul_of_coprime` and
-`Polynomial.disjoint_ker_aeval_of_isCoprime`, and the sorting of the irreducible factors of a
-real polynomial along a conjugation-stable set (`Polynomial.exists_eq_mul_of_forall_conj_mem`).
+`Polynomial.disjoint_ker_aeval_of_isCoprime`, and Tau Ceti's splitting of a monic real
+polynomial along a conjugation-stable choice of its complex roots
+(`Polynomial.Monic.exists_isCoprime_factors_of_conj_invariant`).
 
 ## References
 
@@ -407,21 +408,32 @@ theorem spectralSubspace_toLin'_transpose_eq_top_iff {ι : Type*} [Fintype ι] [
 contained in the sum of those for `S ∩ T` and `S \ T`. -/
 theorem spectralSubspace_le_sup (hT : ∀ z ∈ T, conj z ∈ T) :
     A.spectralSubspace S ≤ A.spectralSubspace (S ∩ T) ⊔ A.spectralSubspace (S \ T) := by
+  classical
   intro x hx
   obtain ⟨p, hp0, hpS, hpx⟩ := mem_spectralSubspace_iff.1 hx
-  obtain ⟨b, c, rfl, hcop, hbT, hcT⟩ := exists_eq_mul_of_forall_conj_mem hT hp0
-  replace hpx : x ∈ LinearMap.ker (aeval A (b * c)) := hpx
-  rw [← sup_ker_aeval_eq_ker_aeval_mul_of_coprime A hcop] at hpx
-  have hroot {r : ℝ[X]} (hr : r ∣ b * c) (z : ℂ) (hz : aeval z r = 0) : z ∈ S := by
-    obtain ⟨s, hs⟩ := hr
-    exact hpS z (by rw [hs, map_mul, hz, zero_mul])
-  have hb : LinearMap.ker (aeval A b) ≤ A.spectralSubspace (S ∩ T) :=
-    ker_aeval_le_spectralSubspace (left_ne_zero_of_mul hp0)
-      fun z hz => ⟨hroot (dvd_mul_right b c) z hz, hbT z hz⟩
-  have hc : LinearMap.ker (aeval A c) ≤ A.spectralSubspace (S \ T) :=
-    ker_aeval_le_spectralSubspace (right_ne_zero_of_mul hp0)
-      fun z hz => ⟨hroot (dvd_mul_left c b) z hz, hcT z hz⟩
-  exact sup_le_sup hb hc hpx
+  -- Split the monic multiple `m` of `p` along `T` by its complex roots.
+  set m := p * C p.leadingCoeff⁻¹ with hm_def
+  have hm : m.Monic := monic_mul_leadingCoeff_inv hp0
+  obtain ⟨b, c, hb, hc, hcop, hbc, hbr, hcr⟩ :=
+    hm.exists_isCoprime_factors_of_conj_invariant (· ∈ T)
+      fun z _ => ⟨fun h => by simpa using hT _ h, hT z⟩
+  have hmx : x ∈ LinearMap.ker (aeval A (b * c)) := by
+    simp [hbc, hm_def, mul_comm p, hpx]
+  rw [← sup_ker_aeval_eq_ker_aeval_mul_of_coprime A hcop] at hmx
+  -- A complex root of a monic factor `r` of `m` is a root of `p` that the filter selects.
+  have hroot {r : ℝ[X]} (hr : r.Monic) {P : ℂ → Prop} [DecidablePred P]
+      (hrm : (r.map (algebraMap ℝ ℂ)).roots = (m.map (algebraMap ℝ ℂ)).roots.filter P)
+      (z : ℂ) (hz : aeval z r = 0) : z ∈ S ∧ P z := by
+    have hz' : z ∈ (m.map (algebraMap ℝ ℂ)).roots.filter P := by
+      rw [← hrm, mem_roots (hr.map _).ne_zero, IsRoot.def, eval_map_algebraMap, hz]
+    rw [Multiset.mem_filter, mem_roots (hm.map _).ne_zero, IsRoot.def,
+      eval_map_algebraMap, hm_def, map_mul, aeval_C, mul_eq_zero] at hz'
+    exact ⟨hpS z (hz'.1.resolve_right (by simpa using hp0)), hz'.2⟩
+  have hbS : LinearMap.ker (aeval A b) ≤ A.spectralSubspace (S ∩ T) :=
+    ker_aeval_le_spectralSubspace hb.ne_zero (hroot hb hbr)
+  have hcS : LinearMap.ker (aeval A c) ≤ A.spectralSubspace (S \ T) :=
+    ker_aeval_le_spectralSubspace hc.ne_zero (hroot hc hcr)
+  exact sup_le_sup hbS hcS hmx
 
 /-- For a set `T` stable under complex conjugation, the spectral subspace of `A` for `S` is the
 sum of those for `S ∩ T` and `S \ T`. -/
