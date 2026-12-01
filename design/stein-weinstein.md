@@ -4078,7 +4078,12 @@ containing `ι '' closedBall 0 1`:
       and `isShapeLevelMarginAt_shapeGraphOverR_smoothedMin_of_imp`.
     - `bendFamily`: smoothness, the relative speed and its bounds, the
       margin, the slope bound and the line `ℓ u + d u * r`, about 200
-      lines, blocked by the first and the third.
+      lines, blocked by the first and the third. The definition and these
+      lemmas are stated on all of `ℝ × Ioi 0`, not only for
+      `R ≥ 9 * λ u`, with the cylinder `r = x₁ * λ u` for
+      `R ≤ H - 2 * δ / 9`: the family `S` of *The ends of the chain, and
+      the statement the families share (#12587)* reads it from the axis
+      on.
     - `axisBendFamily`: the join of 2 with its width, the agreement with
       `axisFamily` below it and with `bendFamily` from `9 * λ` on,
       smoothness on `ℝ × Ioi 0`, the margin, the relative speed in
@@ -4270,17 +4275,26 @@ containing `ι '' closedBall 0 1`:
       and the standard part, its derivatives, `e - 1` and its bounds, and
       its margin, about 200 lines, blocked by the second and by the
       building issue of `isShapeLevelMarginAt_iff_of_curve`.
-    - `sqrtBendFamily` (`Surround/SqrtBendFamily.lean`), with the label
+    - `sqrtJoinFamily` and `sqrtBendFamily` (`Surround/SqrtBendFamily.lean`), with the label
       `sqrtBendLabel α γ ℓ u`, the `ℓ̂ u` above with `η` written out in
       `γ` (`sqrtBendLabel_def`, its derivative, its values in
-      `Icc (99 * ℓ / 100) ℓ`): the three descriptions and their agreement, the crossing and the gaps of the
+      `Icc (99 * ℓ / 100) ℓ`). `sqrtJoinFamily A α γ ℓ` is the formula
+      above with any family `A` in place of `axisBendFamily`, and
+      `sqrtBendFamily δ₀ α γ ℓ` is it at
+      `A = axisBendFamily δ₀ α γ ℓ (D / 2)`; the lemmas are stated for
+      `sqrtJoinFamily A` with `0 < ℓ ≤ 1 + γ / 2`, for every `A` smooth
+      on `ℝ × Ioi 0` with `∂A/∂u < 0` that is the line
+      `R = ℓ u + d u * r` of #12494 on the interval of the join, so that
+      `S` of *The ends of the chain, and the statement the families
+      share (#12587)* takes them with `bendFamily`: the three descriptions and their agreement, the crossing and the gaps of the
       two lines, smoothness on `ℝ × Ioi 0`, the agreement with
-      `axisBendFamily` and with the standard leaves, the sign of `∂ρ/∂u`,
+      `A` and with the standard leaves, the sign of `∂ρ/∂u`,
       about 300 lines, blocked by the third and by the `axisBendFamily`
       building issue of #12494.
     - The margin, the relative speeds, `t * Hₜ`, the slope bound and the
-      second derivatives of `sqrtBendFamily`, about 300 lines, blocked by
-      the fourth and by the building issues of
+      second derivatives of `sqrtBendFamily`, those on the join and on
+      `B` stated for `sqrtJoinFamily A` as in the fourth, about 300
+      lines, blocked by the fourth and by the building issues of
       `isShapeLevelMarginAt_shapeGraphOverR_smoothedMin_of_imp`,
       `IsShapeLevelMarginAt.shapeGraphOverR_rescale`,
       `hasDerivAt_mul_apply_div` and
@@ -4300,8 +4314,8 @@ containing `ι '' closedBall 0 1`:
     sufficient condition `δ₀ * exp (26 / (25 * γ ^ 2)) ≤ γ ^ 4 * ℓ / 1000`:
     `D ≥ 63 * γ / 16` gives `16 / D ^ 2 ≤ 26 / (25 * γ ^ 2)` and
     `η ≥ (63 * γ / 16) ^ 4 / 200 ≥ 6 * γ ^ 4 / 5`, and
-    `κ₀ ≥ 999 / 1000 - 1 / 81` with `x₁ ≤ 101 / 100` gives
-    `δ ≤ 1.03 * δ₀`. So `γ₁ = 1 / 100` and no constant depends on `a`,
+    `κ₀ ≥ 999 / 1000 - 1 / 81` with `x₁ ≤ 102 / 100` (`x₁ = exp (1 / 100)`
+    is above `101 / 100`) gives `δ ≤ 1.04 * δ₀`. So `γ₁ = 1 / 100` and no constant depends on `a`,
     `k` or `m`; `ℓ` stays a parameter, for #12552.
   - *The statement.* In a new file `Surround/SqrtBendMargin.lean`,
     beside `exists_shapeFoliation_cylinder`,
@@ -4311,55 +4325,43 @@ containing `ι '' closedBall 0 1`:
 
     ```
     theorem exists_sqrtBendFamily_margin :
-        ∃ C > 0, ∀ ⦃δ₀ α γ ℓ u₂ : ℝ⦄, 0 < δ₀ → 0 < α →
+        ∃ C ≥ 1, ∀ ⦃δ₀ α γ ℓ u₂ : ℝ⦄, 0 < δ₀ → 0 < α →
           γ ∈ Ioc 0 (1 / 100) → 0 < u₂ → 2 * α * γ ^ 2 * u₂ ≤ Real.log (8 / 7) →
           ℓ ∈ Ioc 0 1 →
           δ₀ * Real.exp (26 / (25 * γ ^ 2)) ≤ γ ^ 4 * ℓ / 1000 →
-          ContDiffOn ℝ ∞ (Function.uncurry (sqrtBendFamily δ₀ α γ ℓ))
-            (Icc 0 u₂ ×ˢ Ioi 0) ∧
+          IsMarginLeafFamily (sqrtBendFamily δ₀ α γ ℓ) 0 u₂ γ (γ ^ 2 / 13)
+              (α * γ ^ 4 * ℓ ^ 2 / 70) (2 * α) (2 / γ) (C / (γ ^ 8 * ℓ ^ 4)) ∧
           -- below the join of #12494, the family near the axis
           (∀ u ∈ Icc 0 u₂, ∀ R ∈ Icc 0 (δ₀ * Real.exp (-α * u) *
               (7 * Real.exp (2 * α * γ ^ 2 * u) + 1 / 6)),
             sqrtBendFamily δ₀ α γ ℓ u R = axisFamily δ₀ α γ u R) ∧
           -- far out, the standard leaves, with the label `ℓ̂ u ^ 2`
-          (∀ u ∈ Icc 0 u₂, ∀ R, 0 ≤ R →
+          ∀ u ∈ Icc 0 u₂, ∀ R, 0 ≤ R →
             (γ ≤ sqrtBendFamily δ₀ α γ ℓ u R ∨ 1 + γ ≤ R) →
             64 * sqrtBendFamily δ₀ α γ ℓ u R ^ 2 - R ^ 2 =
-              -sqrtBendLabel α γ ℓ u ^ 2) ∧
-          ∀ u ∈ Icc 0 u₂, ∀ R, 0 ≤ R →
-            0 < sqrtBendFamily δ₀ α γ ℓ u R ∧
-            -- the relative speed: one strict sign, and its bounds up to `r = γ`
-            0 < -deriv (fun u' ↦ sqrtBendFamily δ₀ α γ ℓ u' R) u ∧
-            (sqrtBendFamily δ₀ α γ ℓ u R ≤ γ →
-              -deriv (fun u' ↦ sqrtBendFamily δ₀ α γ ℓ u' R) u /
-                  sqrtBendFamily δ₀ α γ ℓ u R ∈
-                Icc (α * γ ^ 4 * ℓ ^ 2 / 70) (2 * α)) ∧
-            -- the slope, and the slope `c = ρ * ρ' / R` of the level
-            deriv (sqrtBendFamily δ₀ α γ ℓ u) R ∈ Icc 0 (2 / γ) ∧
-            sqrtBendFamily δ₀ α γ ℓ u R * deriv (sqrtBendFamily δ₀ α γ ℓ u) R ≤
-              4 / γ ^ 2 * R ∧
-            -- the second derivatives, scale-free
-            |deriv (fun u' ↦ deriv (fun u'' ↦ sqrtBendFamily δ₀ α γ ℓ u'' R) u') u| ≤
-              C * α ^ 2 * sqrtBendFamily δ₀ α γ ℓ u R ∧
-            |deriv (fun u' ↦ deriv (sqrtBendFamily δ₀ α γ ℓ u') R) u| ≤ C * α / γ ∧
-            sqrtBendFamily δ₀ α γ ℓ u R *
-                |iteratedDeriv 2 (sqrtBendFamily δ₀ α γ ℓ u) R| ≤ C / γ ^ 2 ∧
-            -- the margin
-            (0 < R → IsShapeLevelMarginAt (γ ^ 2 / 13)
-              (shapeGraphOverR (sqrtBendFamily δ₀ α γ ℓ u))
-              (R ^ 2, sqrtBendFamily δ₀ α γ ℓ u R ^ 2))
+              -sqrtBendLabel α γ ℓ u ^ 2
     ```
 
-    `C` is the one constant not written out: it is a universal multiple
+    `IsMarginLeafFamily` (*The ends of the chain, and the statement the
+    families share (#12587)*) bundles smoothness, positivity, the sign
+    of the speed, `0 ≤ ρ'` and the margin `γ ^ 2 / 13` at every point,
+    and, where `ρ ≤ γ`, the interval of the speed, the bounds `2 / γ` on
+    `ρ'` and `4 / γ ^ 2 * R` on `ρ * ρ'`, and the second derivatives
+    `|ρ_uu| ≤ B * a₀ ^ 2 * ρ`, `|ρ_uR| ≤ B * a₀` and `ρ * |ρ''| ≤ B`,
+    with `a₀ = α * γ ^ 4 * ℓ ^ 2 / 70` and `B = C / (γ ^ 8 * ℓ ^ 4)`: the
+    bounds `C' * α ^ 2 * ρ`, `C' * α / γ` and `C' / γ ^ 2` of the
+    computation below give these for `C = 4900 * C'`. `C` is the one
+    constant not written out: it is a universal multiple
     of the `C` of `exists_axisFamily_margin` and of the constant of
     `exists_forall_iteratedDeriv_two_smoothedAbs_le`, through which
     `abs_iteratedDeriv_two_smoothedMax_sub_le` bounds the second
-    derivatives of the joins; the docstring says so. The conjuncts stay
-    unbundled, as in `exists_axisFamily_margin`. The `deriv` in `u` at
+    derivatives of the joins; the docstring says so, and `C ≥ 1` is
+    what the level lemma asks for. The `deriv` in `u` at
     the ends of `Icc 0 u₂` is that of a smooth function, as the family's own
     API (the previous item and #12494) gives its smoothness on
-    `ℝ × Ioi 0`; the statement keeps the product that the level lemma
-    asks for.
+    `ℝ × Ioi 0`; at `R = 0` it is that of `u ↦ axisFamily δ₀ α γ u 0`,
+    by the agreement with `axisFamily`, smooth by the first conjunct of
+    `exists_axisFamily_margin`.
   - *Where each clause comes from.* The agreement with `axisFamily`: the
     family is `axisBendFamily` up to `R = ℓ + η * ℓ / 2`, which is the
     join of #12494 below `λ u * (c̃ u + P₀ x₁ - 1 / 60)`, and
@@ -4432,54 +4434,23 @@ containing `ι '' closedBall 0 1`:
     `64 * t - s = -ℓ̂ (-H) ^ 2` there, and `u ↦ ℓ̂ u ^ 2` is smooth with
     derivative `2 * ℓ̂ u * ℓ̂' u > 0`: the assembly matches `H` to `Ψst`
     through that label change.
-  - *The density condition on each level.* In the same file:
-
-    ```
-    theorem exists_sqrtBendFamily_shapeLevel :
-        ∃ C > 0, ∀ ⦃δ₀ α γ ℓ u₂ : ℝ⦄, (the hypotheses above) →
-          ∃ H : ℝ × ℝ → ℝ,
-            (∀ u ∈ Icc 0 u₂, ∀ R, 0 ≤ R →
-              H (R ^ 2, sqrtBendFamily δ₀ α γ ℓ u R ^ 2) = -u) ∧
-            ∀ u ∈ Ioo 0 u₂, ∀ R, 0 ≤ R →
-              ContDiffAt ℝ ∞ H q ∧ 0 < Hₜ ∧ Hₛ ≤ 0 ∧ IsLeviPosShapeLevelAt H q ∧
-              IsShapeLevelMarginAt (γ ^ 2 / 13) H q ∧
-              (sqrtBendFamily δ₀ α γ ℓ u R ≤ γ →
-                ρ ^ 2 * Hₜ ∈ Icc (1 / (4 * α)) (35 / (α * γ ^ 4 * ℓ ^ 2)) ∧
-                ρ ^ 2 * Hₜ * (1 + |ρ'|) ^ 2 ∈
-                  Icc (1 / (4 * α)) (315 / (α * γ ^ 6 * ℓ ^ 2)) ∧
-                R ^ 2 * |Hₛₛ| + 2 * R * ρ * |Hₛₜ| + ρ ^ 2 * |Hₜₜ| ≤
-                  C / (γ ^ 10 * ℓ ^ 4) * Hₜ)
-    ```
-
-    where, in Lean, `q = (R ^ 2, sqrtBendFamily δ₀ α γ ℓ u R ^ 2)`,
-    `ρ` and `ρ'` are `sqrtBendFamily δ₀ α γ ℓ u R` and its `deriv` in
-    `R`, `Hₜ = fderiv ℝ H q (0, 1)`, `Hₛ = fderiv ℝ H q (1, 0)` and the
-    second derivatives are `fderiv ℝ (fderiv ℝ H) q` on those vectors,
-    all written out. `H` is the `H` of the level function above. Proof,
-    at a point of a leaf `u ∈ Ioo 0 u₂`:
-    - the margin: `isShapeLevelMarginAt_iff_of_curve` turns that of
-      `shapeGraphOverR (ρ u)` at `R > 0` into that of `H`, and on the
-      axis `isShapeLevelMarginAt_of_graph` gives `1 / 2` from `T`
-      (`IsShapeLevelMarginAt.mono`, as `γ ^ 2 / 13 ≤ 1 / 2`);
-    - `t * Hₜ = 1 / (2 * h)` (`sq_mul_fderiv_apply_zero_one_eq_of_overR`,
-      with `H (R ^ 2, ρ u' R ^ 2) = -u'` for `u'` near `u`), so the speed
-      of the statement gives the first interval, a ratio
-      `140 / (γ ^ 4 * ℓ ^ 2)` between its ends;
-    - `Hₜ * (√s * |c| + √t) ^ 2 = t * Hₜ * (1 + |ρ'|) ^ 2`
-      (`sqrt_mul_abs_div_add_sqrt_eq_mul_one_add_abs_deriv`), and
-      `(1 + 2 / γ) ^ 2 ≤ 9 / γ ^ 2`, so the second interval, a ratio
-      `1260 / (γ ^ 6 * ℓ ^ 2)`, `140 / (γ ^ 4 * ℓ ^ 2)` times `9 / γ ^ 2`;
-    - the second derivatives of `H`: `fderiv_fderiv_apply_eq_of_overR`
-      and `add_mul_abs_fderiv_fderiv_le_of_overR` with `G = 2 / γ`,
-      `a ≥ α * γ ^ 4 * ℓ ^ 2 / 70` and `B = 4900 * C / (γ ^ 8 * ℓ ^ 4)`
-      (`C ≥ 1` that of `exists_sqrtBendFamily_margin`), which turns its
-      bounds `C * α ^ 2 * ρ`, `C * α / γ` and `C / γ ^ 2` into
-      `B * a ^ 2 * ρ`, `B * a` and `B`; the sum is at most
-      `12 * G ^ 2 * B * Hₜ`, so the `C` here is `235200` times that one.
-      On the axis only the `(u, u)` identity is used, as in the item of
-      #12413.
+  - *The density condition on each level.* This family needs no
+    statement of its own: `IsMarginLeafFamily.exists_shapeLevel` (*The
+    ends of the chain, and the statement the families share (#12587)*),
+    applied to the first conjunct with the `T` and `σ` above, gives the
+    `H` of the level function, its margin `γ ^ 2 / 13` at every point
+    of the leaves `u ∈ Ioo 0 u₂`, and, at those points with `ρ ≤ γ`:
+    `ρ ^ 2 * Hₜ ∈ Icc (1 / (4 * α)) (35 / (α * γ ^ 4 * ℓ ^ 2))`, a ratio
+    `140 / (γ ^ 4 * ℓ ^ 2)` between its ends; the second product
+    `ρ ^ 2 * Hₜ * (1 + |ρ'|) ^ 2` in
+    `Icc (1 / (4 * α)) (315 / (α * γ ^ 6 * ℓ ^ 2))`, as
+    `(1 + 2 / γ) ^ 2 ≤ 9 / γ ^ 2`; and
+    `R ^ 2 * |Hₛₛ| + 2 * R * ρ * |Hₛₜ| + ρ ^ 2 * |Hₜₜ| ≤
+    48 * C / (γ ^ 10 * ℓ ^ 4) * Hₜ`, the `12 * G ^ 2 * B` of that lemma
+    with `G = 2 / γ` and `B = C / (γ ^ 8 * ℓ ^ 4)`. That item proves it once
+    for every family of the chain.
     So `Λ = 4 * (1 + |c|) + 8 * (…) / Hₜ ≤ 4 * (1 + 4 / γ ^ 2) +
-    8 * C / (γ ^ 10 * ℓ ^ 4)`, a power of `1 / γ` over a power of `ℓ`
+    384 * C / (γ ^ 10 * ℓ ^ 4)`, a power of `1 / γ` over a power of `ℓ`
     with an absolute constant, and the margin is `γ ^ 2 / 13`. The
     clauses hold only up to `r = γ`, the part of the leaves in `H γ`,
     where the tangency lemma is used; past it the leaves are standard
@@ -4513,22 +4484,16 @@ containing `ι '' closedBall 0 1`:
       `axisBendFamily`, about 300 lines, blocked by the `axisBendFamily`
       building issue of #12494 and the fifth building issue of #12413.
     - `exists_sqrtBendFamily_margin` (`Surround/SqrtBendMargin.lean`,
-      importing `Surround/SqrtBendFamily.lean` and
-      `Surround/AxisBendDeriv.lean`): the explicit hypotheses and what
-      they give the previous items, the bounds of the joins put
-      together, about 300 lines, blocked by the first and by the fifth
-      building issue of #12495.
-    - `exists_sqrtBendFamily_shapeLevel`, in the same file: the one
-      application of `exists_contDiff_shapeLevel_overR_overS`, the
-      margin, `t * Hₜ`, the second product and the second derivatives
-      of `H`, about 300 lines, blocked by the second, by the fourth
-      building issue of #12413 (`fderiv_fderiv_apply_eq_of_overR` and
-      `add_mul_abs_fderiv_fderiv_le_of_overR`), and by the building
-      issues of `sq_mul_fderiv_apply_zero_one_eq_of_overR`,
-      `sqrt_mul_abs_div_add_sqrt_eq_mul_one_add_abs_deriv`,
-      `isShapeLevelMarginAt_iff_of_curve`,
-      `isShapeLevelMarginAt_of_graph` and
-      `IsShapeLevelMarginAt.isConvexShapeOverRAt`.
+      importing `Surround/SqrtBendFamily.lean`,
+      `Surround/AxisBendDeriv.lean` and `Surround/MarginLeafFamily.lean`):
+      the explicit hypotheses and what they give the previous items
+      (with `x₁ ≤ 102 / 100`), the bounds of the joins put together into
+      the fields of `IsMarginLeafFamily`, about 300 lines, blocked by the
+      first, by the fifth building issue of #12495 and by the first
+      building issue of *The ends of the chain, and the statement the
+      families share (#12587)*. It covers the second derivatives on `B`
+      past `y = R / ℓ̂ = 2`, where `B` is the standard leaf, explicitly,
+      and takes `max C 1` where a bound gives a `C` below `1`.
 
   *The region of the families, and a chain (#12566).* Which leaves the
   families must give, between the core and the explicit levels, and why
@@ -4587,8 +4552,10 @@ containing `ι '' closedBall 0 1`:
     place of `axisBendFamily`: cylinders from the axis with their common
     turn at `H > ℓ`, and `ℓ` just above `1`, so that the label `1` lies
     inside the range of its labels. For `S` the hypothesis
-    `ℓ ∈ Ioc 0 1` of #12551 becomes `ℓ ∈ Ioc 0 2`, and the bounds that
-    use it, such as `D ≥ 63 * γ / 16`, are redone. Its leaf `1` gives the
+    `ℓ ∈ Ioc 0 1` of #12551 becomes `ℓ ∈ Icc 1 (1 + γ / 2)`, and the two
+    bounds that use `ℓ ≤ 1`, the region where the leaves are standard
+    and `ρ ≤ 6 * η * ℓ / D < γ`, are redone, as *The range of `ℓ`* in
+    the item of `S` below says. Its leaf `1` gives the
     clauses at `-1`: the cylinder, `Ψ < -1` below it by `0 < Hₜ`, and
     `-1` a regular value by `fderiv_comp_shape_ne_zero`, as in step 5.
     Its relative speed on the cylinders is `α`, and the level lemma
@@ -4908,8 +4875,9 @@ containing `ι '' closedBall 0 1`:
     how their level functions are glued (one application of
     `exists_contDiff_shapeLevel_overR_overS` per family, or one with a
     common `σ₀`); and on each family the bound of item 5 of *What the
-    margin needs on these leaves (#12586)*, an interval of `P` in place
-    of the interval of `t * Hₜ` of `exists_sqrtBendFamily_shapeLevel`; on
+    margin needs on these leaves (#12586)*, an interval of `P`, as a
+    corollary of the interval of `t * Hₜ` that
+    `IsMarginLeafFamily.exists_shapeLevel` gives; on
     `M` also the criterion of *A margin of `Ψ` by itself where `P` is
     small (#12592)* where `P` is small. `ℓ`, `δ₀`, `r_b`,
     `u_c`, `u_m` and `u₃` may stay parameters with explicit conditions;
@@ -4922,6 +4890,359 @@ containing `ι '' closedBall 0 1`:
     `Λ`, the comparison of `P`, the envelope argument for the points
     of slope one and the criterion for `Ψ` by itself are this
     design's.
+
+  *The ends of the chain, and the statement the families share
+  (#12587).* One predicate for the clauses that every family of the
+  chain gives, one level lemma that uses it, and the two ends `S` and
+  `N` of the chain stated with it. Labels are those of each family;
+  `S` reaches the standard labels through `u ↦ sqrtBendLabel α γ ℓ u ^ 2`,
+  as `sqrtBendFamily` does, and `N` has them already. Neither statement
+  involves the `a` of `exists_modelSurround_margin`: the standard part
+  of every leaf below `√t₁` is a level of `64 * t - s`, and `a` enters
+  only through the hand-over `G` of the assembly (#12568), so both are
+  stated for every `a` at once.
+  - *The predicate.* In a new file `Surround/MarginLeafFamily.lean`,
+    importing `ShapeFoliation/Level.lean`, `ShapeFoliation/Density.lean`
+    and `ConvexShape/Margin.lean`:
+
+    ```
+    /-- The leaves `r = ρ u R`, `u ∈ Icc u₁ u₂`, over `R ≥ 0`, with the margin `ε`,
+    and, up to the radius `r₁`, relative speeds in `Icc a₀ a₁`, slopes at most `G`
+    and second derivatives bounded by `B` in the scale of `a₀`. -/
+    structure IsMarginLeafFamily (ρ : ℝ → ℝ → ℝ) (u₁ u₂ r₁ ε a₀ a₁ G B : ℝ) : Prop where
+      contDiffOn : ContDiffOn ℝ ∞ (Function.uncurry ρ) (Icc u₁ u₂ ×ˢ Ioi 0)
+      pos : ∀ u ∈ Icc u₁ u₂, ∀ R, 0 ≤ R → 0 < ρ u R
+      deriv_label_neg : ∀ u ∈ Icc u₁ u₂, ∀ R, 0 ≤ R → deriv (fun u' ↦ ρ u' R) u < 0
+      deriv_nonneg : ∀ u ∈ Icc u₁ u₂, ∀ R, 0 ≤ R → 0 ≤ deriv (ρ u) R
+      margin : ∀ u ∈ Icc u₁ u₂, ∀ R, 0 < R →
+        IsShapeLevelMarginAt ε (shapeGraphOverR (ρ u)) (R ^ 2, ρ u R ^ 2)
+      speed_mem : ∀ u ∈ Icc u₁ u₂, ∀ R, 0 ≤ R → ρ u R ≤ r₁ →
+        -deriv (fun u' ↦ ρ u' R) u / ρ u R ∈ Icc a₀ a₁
+      deriv_le : ∀ u ∈ Icc u₁ u₂, ∀ R, 0 ≤ R → ρ u R ≤ r₁ → deriv (ρ u) R ≤ G
+      mul_deriv_le : ∀ u ∈ Icc u₁ u₂, ∀ R, 0 ≤ R → ρ u R ≤ r₁ →
+        ρ u R * deriv (ρ u) R ≤ G ^ 2 * R
+      abs_deriv_deriv_label_le : ∀ u ∈ Icc u₁ u₂, ∀ R, 0 ≤ R → ρ u R ≤ r₁ →
+        |deriv (fun u' ↦ deriv (fun u'' ↦ ρ u'' R) u') u| ≤ B * a₀ ^ 2 * ρ u R
+      abs_deriv_label_deriv_le : ∀ u ∈ Icc u₁ u₂, ∀ R, 0 ≤ R → ρ u R ≤ r₁ →
+        |deriv (fun u' ↦ deriv (ρ u') R) u| ≤ B * a₀
+      mul_abs_iteratedDeriv_two_le : ∀ u ∈ Icc u₁ u₂, ∀ R, 0 ≤ R → ρ u R ≤ r₁ →
+        ρ u R * |iteratedDeriv 2 (ρ u) R| ≤ B
+    ```
+
+    The second derivatives are bounded in the form that
+    `add_mul_abs_fderiv_fderiv_le_of_overR` takes, with its `a` the
+    speed, at least `a₀`. Its API: `IsMarginLeafFamily.mono`, which
+    shrinks `Icc u₁ u₂` and `r₁`, lowers `ε`, raises `a₁` and `G`, and
+    passes from `a₀`, `B` to `a₀' ≤ a₀`, `B'` under `B ≤ B'`,
+    `B * a₀ ≤ B' * a₀'` and `B * a₀ ^ 2 ≤ B' * a₀' ^ 2`, since the
+    bounds in the scale of `a₀` get stronger as `a₀` drops (for
+    example `B' = B * (a₀ / a₀') ^ 2`), so that the joins of
+    #12588 can restrict a family to part of its labels; and the level
+    lemma. `r₁` is `γ` for the families of this item, the part of the
+    leaves in `H γ`, and `√t₁` where the chain hands its leaves to `G`.
+  - *The level lemma.* In the same file, the use of the predicate, which
+    replaces `exists_sqrtBendFamily_shapeLevel`:
+
+    ```
+    theorem IsMarginLeafFamily.exists_shapeLevel {ρ T : ℝ → ℝ → ℝ}
+        {u₁ u₂ r₁ ε a₀ a₁ G B σ : ℝ} (hF : IsMarginLeafFamily ρ u₁ u₂ r₁ ε a₀ a₁ G B)
+        (hε : 0 < ε) (hε' : ε ≤ 1 / 2) (ha₀ : 0 < a₀) (hG : 1 ≤ G) (hB : 1 ≤ B)
+        (hσ : 0 < σ) (hT : ContDiffOn ℝ ∞ (Function.uncurry T) (Icc u₁ u₂ ×ˢ Ioo (-σ) σ))
+        (hρT : ∀ u ∈ Icc u₁ u₂, ∀ R, 0 ≤ R → R ^ 2 < σ → ρ u R ^ 2 = T u (R ^ 2))
+        (hTc : ∀ u ∈ Icc u₁ u₂, ∀ s ∈ Ico 0 σ, 0 < T u s ∧ 0 ≤ deriv (T u) s ∧
+          deriv (T u) s + 2 * s * max (iteratedDeriv 2 (T u) s) 0 < 1 ∧
+          deriv (fun u' ↦ T u' s) u < 0)
+        (hT₀ : ∀ u ∈ Icc u₁ u₂, deriv (T u) 0 ≤ 1 - 2 * ε) :
+        ∃ H : ℝ × ℝ → ℝ, (∀ u ∈ Icc u₁ u₂, ∀ R, 0 ≤ R → H (R ^ 2, ρ u R ^ 2) = -u) ∧
+          ∀ u ∈ Ioo u₁ u₂, ∀ R, 0 ≤ R →
+            ContDiffAt ℝ ∞ H q ∧ 0 < Hₜ ∧ Hₛ ≤ 0 ∧ IsLeviPosShapeLevelAt H q ∧
+            IsShapeLevelMarginAt ε H q ∧
+            (ρ u R ≤ r₁ →
+              ρ u R ^ 2 * Hₜ ∈ Icc (1 / (2 * a₁)) (1 / (2 * a₀)) ∧
+              ρ u R ^ 2 * Hₜ * (1 + |ρ'|) ^ 2 ∈
+                Icc (1 / (2 * a₁)) ((1 + G) ^ 2 / (2 * a₀)) ∧
+              R ^ 2 * |Hₛₛ| + 2 * R * ρ u R * |Hₛₜ| + ρ u R ^ 2 * |Hₜₜ| ≤
+                12 * G ^ 2 * B * Hₜ)
+    ```
+
+    where, in Lean, `q = (R ^ 2, ρ u R ^ 2)`, `ρ' = deriv (ρ u) R`,
+    `Hₜ = fderiv ℝ H q (0, 1)`, `Hₛ = fderiv ℝ H q (1, 0)` and
+    `Hₛₛ`, `Hₛₜ`, `Hₜₜ` are `fderiv ℝ (fderiv ℝ H) q` on those vectors,
+    all written out. Proof: `exists_contDiff_shapeLevel_overR_overS`
+    with `u₀ = u₁`, whose `hρ` is `hF.contDiffOn`, whose `hρc` comes
+    from `IsShapeLevelMarginAt.isConvexShapeOverRAt` (the margin, `ε > 0`,
+    `0 < ρ`), `hF.deriv_label_neg` and `hF.deriv_nonneg`, and whose
+    `hT`, `hρT` and `hTc` are those of the lemma (`hTc` keeps the
+    sign of `∂T/∂u` at the ends of `Icc u₁ u₂`, which `hρT` alone does
+    not give); then, at a point of a leaf
+    `u ∈ Ioo u₁ u₂`, the steps that #12551 first wrote for
+    `sqrtBendFamily`:
+    - the margin: `isShapeLevelMarginAt_iff_of_curve` turns that of
+      `shapeGraphOverR (ρ u)` at `R > 0` into that of `H`, and on the
+      axis `isShapeLevelMarginAt_of_graph` gives `ε` from `T`, by
+      `hT₀` and `ε ≤ 1`;
+    - `t * Hₜ = 1 / (2 * h)` (`sq_mul_fderiv_apply_zero_one_eq_of_overR`,
+      with `H (R ^ 2, ρ u' R ^ 2) = -u'` for `u'` near `u`), so
+      `hF.speed_mem` gives the first interval;
+    - `Hₜ * (√s * |c| + √t) ^ 2 = t * Hₜ * (1 + |ρ'|) ^ 2`
+      (`sqrt_mul_abs_div_add_sqrt_eq_mul_one_add_abs_deriv`) and
+      `0 ≤ ρ' ≤ G` give the second;
+    - the second derivatives of `H`: `fderiv_fderiv_apply_eq_of_overR`
+      and `add_mul_abs_fderiv_fderiv_le_of_overR`, with the bounds of
+      `hF` and `a ≥ a₀`; on the axis only the `(u, u)` identity is used,
+      as in the item of #12413.
+    The second interval is the second product `P` of *What the margin
+    needs on these leaves (#12586)*, so the lemma gives the bound of its
+    item 5 on every leaf at once: on the part of the leaf where
+    `ρ ≤ r₁`, `P` lies in an interval whose ends have the ratio
+    `(1 + G) ^ 2 * a₁ / a₀`, at the points of the tangency lemma and
+    elsewhere alike. The interval of `t * Hₜ` is kept, and the bound in
+    `P` is its corollary, as the approving review of #12591 asks.
+  - *`S`, the family of the leaf `1`.* The join of #12495 put on
+    `bendFamily` in place of `axisBendFamily`:
+    `bendSqrtFamily δ₀ α γ ℓ = sqrtJoinFamily (bendFamily δ₀ α γ ℓ (D / 2)) α γ ℓ`,
+    in `Surround/SqrtBendFamily.lean` with `bendSqrtFamily_def`, where
+    `sqrtJoinFamily` is the formula of #12495 with the inner family as
+    a parameter (its building issue) and `D` is written out in `γ`. Its
+    leaves are cylinders `r = x₁ * λ u` from the axis up to
+    `R = H - 2 * δ / 9 ≥ ℓ + d * K * δ / 4 - 2 * δ / 9 > ℓ`, then the
+    turn and the Struwe piece of `bendLeaf`, the line, and the join of
+    #12495 to the standard leaf of label `ℓ̂ u ^ 2`.
+    - *The range of `ℓ`.* `ℓ ∈ Icc 1 (1 + γ / 2)`. Every bound of
+      #12494 and #12495 that does not use `ℓ ≤ 1` holds as it is:
+      `D ≥ 63 * γ / 16` does not involve `ℓ`, and
+      `1000 * K * δ ≤ η * ℓ` follows from the hypothesis on `δ₀` as
+      in #12551. The two that use it are redone. The leaves are
+      standard on `{p | γ ^ 2 ≤ t p ∨ (1 + γ) ^ 2 ≤ s p}`: `B` is the
+      standard leaf where `r ≥ γ * ℓ̂ u / 2`, and `γ * ℓ̂ u / 2 < γ`, while
+      `ℓ̂ u * S (γ / 2) ≤ (1 + γ / 2) * (1 + 8 * γ ^ 2) < 1 + γ`, as
+      `8 * γ + 4 * γ ^ 2 < 1 / 2`, and where the family is `A` or the
+      join, `R ≤ ℓ * (1 + 3 * η) < 1 + γ`. And
+      `ρ ≤ 6 * η * ℓ / D = 3 * b ^ 3 * ℓ / 100 < γ` there, as
+      `η = D * b ^ 3 / 200`. For `ℓ` near `2` the first fails, which is
+      why `ℓ` stays below `1 + γ / 2`.
+    - *The statement.* In `Surround/SqrtBendMargin.lean`:
+
+      ```
+      theorem exists_bendSqrtFamily_margin :
+          ∃ C ≥ 1, ∀ ⦃δ₀ α γ ℓ u₂ : ℝ⦄, 0 < δ₀ → 0 < α →
+            γ ∈ Ioc 0 (1 / 100) → 0 < u₂ → 2 * α * γ ^ 2 * u₂ ≤ Real.log (8 / 7) →
+            ℓ ∈ Icc 1 (1 + γ / 2) →
+            δ₀ * Real.exp (26 / (25 * γ ^ 2)) ≤ γ ^ 4 * ℓ / 1000 →
+            IsMarginLeafFamily (bendSqrtFamily δ₀ α γ ℓ) 0 u₂ γ (γ ^ 2 / 13)
+                (α * γ ^ 4 * ℓ ^ 2 / 70) (2 * α) (2 / γ) (C / (γ ^ 8 * ℓ ^ 4)) ∧
+            -- the cylinders, from the axis to the height `ℓ`
+            (∀ u ∈ Icc 0 u₂, ∀ R ∈ Icc 0 ℓ,
+              bendSqrtFamily δ₀ α γ ℓ u R = Real.exp (1 / 100) * (δ₀ * Real.exp (-α * u))) ∧
+            -- far out, the standard leaves, with the label `ℓ̂ u ^ 2`
+            ∀ u ∈ Icc 0 u₂, ∀ R, 0 ≤ R →
+              (γ ≤ bendSqrtFamily δ₀ α γ ℓ u R ∨ 1 + γ ≤ R) →
+              64 * bendSqrtFamily δ₀ α γ ℓ u R ^ 2 - R ^ 2 =
+                -sqrtBendLabel α γ ℓ u ^ 2
+      ```
+
+      The constants are those of `exists_sqrtBendFamily_margin`, and
+      the clauses come from the same places past the cylinder: the
+      speed `α` on the cylinders (`∂ρ/∂u = -α * x₁ * λ u`), `Icc (α *
+      γ ^ 2) α` on the rest of `bendFamily`, the speeds of #12495 past
+      the line, the least `α * γ ^ 4 * ℓ ^ 2 / 70` at `r = γ` (it uses
+      `ℓ̂ u ≥ 99 * ℓ / 100` only); slopes `0` on the cylinder, then
+      `3 / d = 6 / D ≤ 2 / γ`; `ρ * ρ' = 0` on the cylinder and, past
+      it, `R > ℓ ≥ 1` with `ρ ≤ γ` and `ρ' ≤ 2 / γ`; the second
+      derivatives of `bendFamily` from the first building issue of
+      #12551 and those of the join and of `B` from #12495, with
+      `∂²ρ/∂u² = α ^ 2 * ρ` and the other two `0` on the cylinder; the
+      margin `D ^ 2 / 200 ≥ γ ^ 2 / 13` of #12494 and #12495, and `1 / 2`
+      on the cylinder. No clause uses `axisFamily`, and none uses the
+      hypotheses of #12413 beyond `2 * α * γ ^ 2 * u₂ ≤ log (8 / 7)`,
+      which bounds `q u`.
+    - *The level function.* `IsMarginLeafFamily.exists_shapeLevel` with
+      `u₁ = 0`, `T u s = (x₁ * λ u) ^ 2` and `σ = ℓ ^ 2`: `hT` as `T`
+      is smooth and constant in `s`, `hρT` by the cylinders for
+      `R < ℓ`, `hTc` and `hT₀` as `T' = 0`, `0 < T` and
+      `∂T/∂u = -2 * α * T < 0`. It gives `ρ ^ 2 * Hₜ` in
+      `Icc (1 / (4 * α)) (35 / (α * γ ^ 4 * ℓ ^ 2))` up to `r = γ`, as
+      for `sqrtBendFamily`; on the cylinders exactly `1 / (2 * α)`.
+    - *The leaf `1` and the clauses at the level `-1`.* `ℓ̂` is
+      increasing, with values from `ℓ * (1 - η)` at `u = 0` to
+      `ℓ * (1 - η * q u₂)`, so the standard labels of `S` fill an
+      interval of length at most `2 * η * ℓ ^ 2 * (1 - q u₂)`, of order
+      `γ ^ 4`. It contains `1` in its interior when
+      `ℓ * (1 - η) < 1 < ℓ * (1 - η * q u₂)`, which forces
+      `ℓ ∈ Ioo 1 (1 / (1 - η))`, inside `Icc 1 (1 + γ / 2)`; and it
+      contains the `u₃` of step 6 when `u₃ < ℓ ^ 2 * (1 - η * q u₂) ^ 2`.
+      Let `u*` be the label with `ℓ̂ u* = 1`. Its leaf is the cylinder
+      `r = x₁ * λ u*` over `R ∈ Icc 0 ℓ ⊇ Icc 0 1` (second conjunct), so
+      the `δ` of `exists_modelSurround_margin` is `x₁ * λ u*`, which
+      fixes `δ₀` in terms of `δ`, `α` and `u*`: #12568 makes this
+      choice. The clauses at `-1` then come from it as in step 5: the
+      cylinder `{p | t p = δ ^ 2 ∧ s p ≤ 1}` on the level, `Ψ < -1`
+      below it by `0 < Hₜ`, and
+      `-1` a regular value by `fderiv_comp_shape_ne_zero`, as
+      `u* ∈ Ioo 0 u₂`.
+    - *What the chain takes from `S`.* Exits near `1`, spread over less
+      than `2 * γ`, so no point of the criterion of *A margin of `Ψ` by
+      itself where `P` is small (#12592)*: item 5 of *What the margin
+      needs on these leaves (#12586)* holds through the level lemma,
+      with the ratio `140 * (1 + 2 / γ) ^ 2 / (γ ^ 4 * ℓ ^ 2)` between
+      the ends of the interval of `P`, a power of `1 / γ` as `ℓ ≥ 1`.
+  - *`N`, the outer end.* The leaves through the axis points of radius
+    from `r_b` down, whose standard leaves exit below `2 * γ`.
+    - *Why not the joins of `CylinderLeaves/NearAxis.lean`.* The leaves
+      of `exists_leavesNearAxis` are `smoothedMin w (√(R ^ 2 - u) / 8) (c u)`
+      with `u ≤ 0`: standard near the axis and cut off by their cylinder
+      further out, the shape of the bottom leaves of
+      `exists_shapeFoliation_cylinder`. A leaf of `N` with `u > 0` has
+      no point on the axis on its standard leaf, which starts at
+      `R = √u`; it starts on its cylinder and ends on the standard leaf,
+      so it is the larger of the two, not the smaller. Over `R` that
+      corner, where `ρ''` is large and positive, is the side on which
+      `isShapeLevelMarginAt_shapeGraphOverR_iff` bounds `ρ''` from
+      above, so a `smoothedMax` of the two radii needs a width condition
+      with the constant of `exists_forall_iteratedDeriv_two_smoothedAbs_le`,
+      which is not explicit: the slope of the standard leaf there is at
+      least `1 / 8`, so the width must be at least a fixed multiple of
+      that constant times the radius, while it must stay below the
+      radius. `N` is therefore not built from those joins nor from
+      `pos_and_deriv_smoothedMin_sqrt_sub_div_eight_sq`, against the
+      suggestion of the approving review of #12580, but over `s`, where
+      the cylinder `t = c ^ 2` and the standard leaf `t = (s - u) / 64`
+      are both lines and the ramp of
+      `Real.exists_contDiff_eqOn_zero_Iic_deriv_deriv_le` joins them with
+      an explicit second derivative.
+    - *The family.* Let `F y = y - TauCeti.concaveTruncation 0 1 y`, the
+      ramp with `(a, b, s) = (0, 1, 1)`: smooth, `0` on `Iic 0`, `F'`
+      monotone with values in `Icc 0 1`, `F' = 1` on `Ici 1`,
+      `0 ≤ F'' ≤ 2`, and `F y = y - κ` on `Ici 1` with
+      `κ = TauCeti.concaveTruncation 0 1 1 ∈ Icc 0 1`. For `0 < A`, in a
+      new file `Surround/RampFamily.lean`:
+      `rampLeafSq A u s = A - u / 128 + A * F ((s - p u) / (64 * A))` with
+      `p u = 64 * A * (1 - κ) + u / 2`, and
+      `rampFamily A u R = √(rampLeafSq A u (R ^ 2))`, with
+      `rampLeafSq_def` and `rampFamily_def`. The leaf `u` is the
+      cylinder `t = A - u / 128` for `s ≤ p u`, the ramp on
+      `Icc (p u) (p u + 64 * A)`, and the standard leaf
+      `t = (s - u) / 64` for `s ≥ p u + 64 * A`, exactly, with no
+      relabelling. The width of the join is `64 * A` in `s`. Write
+      `T = rampLeafSq A` and `ρ = rampFamily A`.
+    - *The hypotheses.* `γ ∈ Ioc 0 (1 / 100)`, `0 < A`,
+      `256 * A ≤ -u₁`, `-u₁ ≤ 16 * γ ^ 2`, `u₁ < u₂` and `u₂ ≤ 64 * A`.
+      So `u₁ = -64 * r_b ^ 2` with `r_b ≤ γ / 2` and `A ≤ r_b ^ 2 / 4`,
+      and `u_c = u₂ ≤ 64 * A ≤ 4 * γ ^ 2`, so the `C` of #12566 is
+      `2`: the standard leaves of `N`
+      exit `H γ` at `R_e ≤ √(68) * γ` in the scale of `64 * t - s`.
+    - *What the formula gives.* `T u s ≥ A - u / 128 ≥ A / 2 > 0`.
+      `∂T/∂s = F' / 64 ∈ Icc 0 (1 / 64)` and
+      `∂²T/∂s² = F'' / (4096 * A) ∈ Icc 0 (1 / (2048 * A))`, nonzero only
+      for `s ≤ p u + 64 * A ≤ 160 * A`, so
+      `∂T/∂s + 2 * s * max (∂²T/∂s²) 0 ≤ 1 / 64 + 5 / 32 < 1 / 3`. In
+      the label, `∂T/∂u = -(1 + F') / 128 ∈ Icc (-1 / 64) (-1 / 128)`,
+      `∂²T/∂u² = F'' / (16384 * A) ∈ Icc 0 (1 / (8192 * A))` and
+      `|∂²T/∂u∂s| ≤ 1 / (4096 * A)`. The leaf `u` is standard on the
+      whole leaf when `p u + 64 * A ≤ 0`, so for every `u ≤ -256 * A`,
+      among them `u₁`; it is standard wherever `s ≥ 128 * A + u / 2`;
+      and below that `t < 2 * A - u₁ / 128 ≤ γ ^ 2 / 4`. So every point
+      of a leaf with `r ≥ γ / 2` or `R ^ 2 ≥ 160 * A` is on its standard
+      leaf, which covers `{p | γ ^ 2 ≤ t p ∨ (1 + γ) ^ 2 ≤ s p}` as
+      `160 * A ≤ 10 * γ ^ 2`.
+    - *The statement.*
+
+      ```
+      theorem isMarginLeafFamily_rampFamily {A γ u₁ u₂ : ℝ} (hγ : γ ∈ Ioc 0 (1 / 100))
+          (hA : 0 < A) (hu₁ : 256 * A ≤ -u₁) (hu₁γ : -u₁ ≤ 16 * γ ^ 2) (hu : u₁ < u₂)
+          (hu₂ : u₂ ≤ 64 * A) :
+          IsMarginLeafFamily (rampFamily A) u₁ u₂ γ (1 / 3) (1 / (256 * γ ^ 2))
+            (1 / (64 * A)) 1 (64 * γ ^ 4 / A ^ 2)
+      ```
+
+      beside `rampFamily_eq_sqrt_of_le`: `128 * A + u / 2 ≤ R ^ 2` gives
+      `rampFamily A u R = √(R ^ 2 - u) / 8`; `rampFamily_eq_of_le_div_two`:
+      `R ^ 2 ≤ u / 2` gives `rampFamily A u R = √(A - u / 128)`; and
+      `isShapeLevelMarginAt_rampLeafSq`, the margin `1 / 3` of the graph
+      of `T u` at every `s ≥ 0`, the axis included.
+    - *Where each clause comes from.* Smoothness: `T` is smooth on
+      `ℝ × ℝ` and positive where `s ≥ 0`. The relative speed is
+      `h = -∂T/∂u / (2 * T) ∈ Icc (1 / (256 * T)) (1 / (128 * T))`, so
+      `0 < h`, `h ≥ 1 / (256 * γ ^ 2)` where `ρ ≤ γ`, and
+      `h ≤ 1 / (64 * A)` as `T ≥ A / 2`: on every leaf
+      `t * Hₜ = 1 / (2 * h) ∈ Icc (64 * t) (128 * t)`, that is
+      `Hₜ ∈ Icc 64 128`. The slope `ρ' = R * T' / ρ ≥ 0`; it is at most
+      `R / (64 * ρ)`, below `1 / 3` both on the ramp
+      (`R ^ 2 ≤ 160 * A ≤ 320 * ρ ^ 2`) and on the standard part
+      (`R ^ 2 = 64 * ρ ^ 2 + u ≤ 192 * ρ ^ 2`), so `G = 1`, and
+      `ρ * ρ' = R * T' ≤ R / 64`. The second derivatives, from
+      `ρ ^ 2 = T u (R ^ 2)`: `ρ * ρ'' = T' + 2 * s * T'' - ρ' ^ 2`, in
+      `Icc (-1 / 9) (1 / 3)`;
+      `ρ_uu = T_uu / (2 * ρ) - T_u ^ 2 / (4 * ρ ^ 3)`, at most
+      `24 * γ ^ 4 / A ^ 2` times `a₀ ^ 2 * ρ` as `ρ ^ 2 ≥ A / 2`; and
+      `ρ_uR = R * T_us / ρ - T_u * ρ' / (2 * ρ ^ 2)`, at most `1 / (100 * A)`,
+      which is at most `B * a₀ = γ ^ 2 / (4 * A ^ 2)` as `A ≤ γ ^ 2 / 16`.
+      The margin: `isShapeLevelMarginAt_iff_of_graph` with
+      `T' ≤ 1 / 64` and `2 * s * T'' ≤ 5 / 32` gives `1 / 3`, as
+      `2 / 3 * (t + s * T' ^ 2) ≤ t * (1 - T' - 2 * s * T'') + 2 * s * T' ^ 2`,
+      and `isShapeLevelMarginAt_shapeGraphOverR_iff`, its form over
+      `R`, moves it to `shapeGraphOverR (ρ u)`. The building issue may
+      sharpen these absolute constants; their form, powers of `γ` over
+      powers of `A`, is what the chain uses.
+    - *The level function.* `IsMarginLeafFamily.exists_shapeLevel` with
+      `T = rampLeafSq A` and `σ = A`: `hρT` holds by definition at every
+      `R`, `hTc` and `hT₀` by the bounds above (`0 < T`, `0 ≤ T'`,
+      `∂T/∂u ≤ -1 / 128`). The level function of
+      `N` is then an explicit function with `Hₜ ∈ Icc 64 128`, equal to
+      `64 * t - s` on the standard parts.
+    - *What the chain takes from `N`.* Its slopes stay below `1 / 3`, so
+      it has no point of slope one and none of the criterion of #12592.
+      The ratio of the ends of the interval of `P` is
+      `4 * (1 / (64 * A)) / (1 / (256 * γ ^ 2)) = 16 * γ ^ 2 / A`, and
+      the second derivatives of `H` are at most
+      `768 * γ ^ 4 / A ^ 2 * Hₜ`: powers of `1 / γ` once `A` is a power
+      of `γ`, which is the condition of item 5 of #12586 on the radii
+      of the cylinders (`r ≥ √(A / 2)`), for #12568 to keep when it
+      fixes `r_b` and `A`. Its leaves are standard above
+      `t = 2 * A - u₁ / 128`, which #12568 keeps below `t₁`. The join
+      `N`–`M` (#12588) takes the leaves of `N` near `u₂`, cylinders of
+      radius about `√(A / 2)` turned onto standard leaves of positive
+      label, and the parameters `A`, `u₁`, `u₂` with the conditions
+      above.
+  - *Sources.* The book (`CieliebakEliashberg2012`, §4.7) builds the
+    leaves of the model handle in the proofs of Propositions 4.33 and
+    4.34 from the shapes of Proposition 4.30 and Lemmas 4.31 and 4.32;
+    Proposition 4.30 gives the margin of a level from its shape, and
+    Lemma 4.31 the Struwe piece of `bendLeaf` that `S` reuses. The
+    predicate, the level lemma for every family, the family `S` of the
+    leaf `1` with `ℓ` above `1`, and the ramp family `N` are this
+    design's.
+  - *Building issues*, in order, after those of #12551, each with its
+    blockers:
+    - `IsMarginLeafFamily`, `IsMarginLeafFamily.mono` and
+      `IsMarginLeafFamily.exists_shapeLevel`
+      (`Surround/MarginLeafFamily.lean`), about 300 lines, blocked by
+      the fourth building issue of #12413
+      (`fderiv_fderiv_apply_eq_of_overR`,
+      `add_mul_abs_fderiv_fderiv_le_of_overR`) and by the building
+      issues of `sq_mul_fderiv_apply_zero_one_eq_of_overR`,
+      `sqrt_mul_abs_div_add_sqrt_eq_mul_one_add_abs_deriv`,
+      `isShapeLevelMarginAt_iff_of_curve`,
+      `isShapeLevelMarginAt_of_graph` and
+      `IsShapeLevelMarginAt.isConvexShapeOverRAt`. It takes the place
+      of the building issue of `exists_sqrtBendFamily_shapeLevel`, and
+      the building issue of `exists_sqrtBendFamily_margin` (#12551) is
+      blocked by it.
+    - `rampLeafSq`, `rampFamily`, their API and
+      `isMarginLeafFamily_rampFamily` (`Surround/RampFamily.lean`,
+      importing `Surround/MarginLeafFamily.lean` and the file of
+      `Real.exists_contDiff_eqOn_zero_Iic_deriv_deriv_le`), about 350
+      lines, blocked by the first and by the building issues of
+      `isShapeLevelMarginAt_iff_of_graph` and
+      `isShapeLevelMarginAt_shapeGraphOverR_iff`.
+    - `bendSqrtFamily` and `exists_bendSqrtFamily_margin`
+      (`Surround/SqrtBendFamily.lean` and
+      `Surround/SqrtBendMargin.lean`), the bounds of `S` with
+      `ℓ ∈ Icc 1 (1 + γ / 2)` redone as above, about 250 lines, blocked
+      by the first, by the building issue of
+      `exists_sqrtBendFamily_margin` (#12551), whose bounds on the join
+      and on `B` it reuses, and by the `bendFamily` building issue of
+      #12494.
 
 - **The model handle on the manifold (issues 14d9–14d15).** Issue 14d
   places the model of `Surround/ModelHandle/` along the disc through
