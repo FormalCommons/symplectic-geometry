@@ -65,16 +65,20 @@ theorem phaseForm_neg {u : Π x : M, V x} {x : M} (hu : MDiffAt (T% u) x) :
 
 /-- Multiplying a section differentiable at `x` by a real function that is `1` near `x`, or `-1`
 near `x`, does not change its phase form at `x`. -/
-theorem phaseForm_smul_of_eventuallyEq_one_or_neg_one [VectorBundle ℝ F V] {u : Π x : M, V x}
-    {c : M → ℝ} {x : M} (hu : MDiffAt (T% u) x)
-    (hc : (∀ᶠ y in 𝓝 x, c y = 1) ∨ ∀ᶠ y in 𝓝 x, c y = -1) :
+theorem phaseForm_smul_of_eventuallyEq_one_or_neg_one {u : Π x : M, V x} {c : M → ℝ} {x : M}
+    (hu : MDiffAt (T% u) x) (hc : (∀ᶠ y in 𝓝 x, c y = 1) ∨ ∀ᶠ y in 𝓝 x, c y = -1) :
     cov.phaseForm J (fun y ↦ c y • u y) x = cov.phaseForm J u x := by
-  refine Eq.symm ?_
-  rcases hc with hc | hc
-  · exact cov.phaseForm_congr_of_eventuallyEq J hu (hc.mono fun y hy ↦ by rw [hy, one_smul])
-  · rw [← cov.phaseForm_neg J hu]
-    exact cov.phaseForm_congr_of_eventuallyEq J (mdifferentiableAt_neg_section hu)
-      (hc.mono fun y hy ↦ by rw [hy, neg_one_smul, Pi.neg_apply])
+  obtain ⟨a, ha, hca⟩ : ∃ a : ℝ, (a = 1 ∨ a = -1) ∧ ∀ᶠ y in 𝓝 x, c y = a := by
+    rcases hc with hc | hc
+    exacts [⟨1, .inl rfl, hc⟩, ⟨-1, .inr rfl, hc⟩]
+  have hd := (hasMFDerivAt_const (I := I) (I' := 𝓘(ℝ)) a x).congr_of_eventuallyEq_abuse hca
+  have hcu : (fun y ↦ c y • u y) = c • u := funext fun y ↦ (Pi.smul_apply' y c u).symm
+  have hd0 : d% c x = 0 := by rw [mvfderiv, hd.mfderiv]; exact ContinuousLinearMap.comp_zero _
+  ext v
+  rw [phaseForm_apply, phaseForm_apply, hcu,
+    cov.isCovariantDerivativeOn.leibniz_apply hu hd.mdifferentiableAt v (Set.mem_univ x),
+    hca.self_of_nhds]
+  rcases ha with rfl | rfl <;> simp [hd0]
 
 /-- For a constant field `J = c • id` of endomorphisms, the phase form of `u` takes the value
 `⟪c • u x, ∇_v u⟫` on `v`. -/
