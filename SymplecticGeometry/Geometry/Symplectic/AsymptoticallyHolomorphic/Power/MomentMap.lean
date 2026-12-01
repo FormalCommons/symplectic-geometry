@@ -57,6 +57,8 @@ whose coordinate along `circleLieGenerator` is `α` (the coordinate along `ξ₁
 * `SymplecticGeometry.PowerModel.fundamentalVectorField_circlePeriodOneGenerator`,
   `SymplecticGeometry.PowerModel.fundamentalVectorField_apply`: the fundamental
   vector field of `ξ₁` at `z` is `2πi k z`, and that of `ξ` is `2πi k ξ₁*(ξ) z`.
+* `SymplecticGeometry.PowerModel.fundamentalLinearMap_smul_circleLieGenerator`: the infinitesimal
+  action of `r • ξ₀`, for `ξ₀ = circleLieGenerator`, is multiplication by `i k r`.
 * `SymplecticGeometry.PowerModel.fundamentalVectorField_zero`: the fundamental vector fields
   vanish at the origin.
 * `SymplecticGeometry.PowerModel.mvfderiv_momentMap_apply_zero`: the moment map vanishes to second
@@ -180,6 +182,19 @@ theorem fundamentalVectorField_apply (ξ : GroupLieAlgebra (𝓡 1) Circle) (z :
     fundamentalVectorField_circlePeriodOneGenerator, ← Complex.coe_smul, smul_smul]
   congr 1
   ring
+
+variable (k) in
+/-- **The infinitesimal action of weight `k`**: the element `r • circleLieGenerator` of the Lie
+algebra of `Circle` acts on the model fibre of weight `k` by multiplication by `i k r`, in the form
+of Tau Ceti's `TauCeti.fundamentalLinearMap`. -/
+theorem fundamentalLinearMap_smul_circleLieGenerator (r : ℝ) (z : PowerModel k) :
+    fundamentalLinearMap (𝓡 1) Circle (PowerModel k) (r • circleLieGenerator) z =
+      (I * k * r : ℂ) • z := by
+  rw [fundamentalLinearMap_apply_eq_fundamentalVectorField, fundamentalVectorField_apply, map_smul,
+    circlePeriodOneCoord_circleLieGenerator, smul_eq_mul]
+  congr 1
+  push_cast
+  field_simp
 
 variable (k) in
 /-- The fundamental vector fields of the action of weight `k` vanish at the origin, a fixed point
