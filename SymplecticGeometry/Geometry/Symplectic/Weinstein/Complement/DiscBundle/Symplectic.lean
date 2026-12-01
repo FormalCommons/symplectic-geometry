@@ -490,20 +490,7 @@ private theorem correctedPrimitive_apply_mfderiv_slice (hα : IsCircleConnection
         x).symm
   have h1 := hprim q hε hεr y
   rw [hdy] at h1
-  -- `λ'` pairs with a vector `u` at `z` to `λ_s(u) - dh_z(u)`.
-  have hsub : ∀ (z : nonzeroOpens hs) (u : TangentSpace I z),
-      (zeroSetPrimitive α k hα hs - mextDerivₗ I 0 (SmoothForm.ofFunction
-        ⟨h ∘ Subtype.val, hh.comp_contMDiff contMDiff_subtypeVal fun x ↦ x.property⟩)).val z
-        ![u] =
-      (zeroSetPrimitive α k hα hs).val z ![u] - (show ℝ from mfderiv I 𝓘(ℝ) h z u) := by
-    intro z u
-    rw [AddSubgroupClass.coe_sub, Pi.sub_apply, ContinuousAlternatingMap.sub_apply,
-      mextDerivₗ_zero_apply]
-    simp only [mvfderiv_apply_eq_mfderiv_apply]
-    congr 1
-    exact (congrArg (fun g ↦ mfderiv I 𝓘(ℝ) g z u) (SmoothForm.ofFunction_apply_zero _)).trans
-      (Manifold.mfderiv_comp_subtype_val_apply u)
-  refine (hsub _ _).trans (h1.trans ?_)
+  refine (zeroSetPrimitive_sub_mextDerivₗ_apply hα hs hh _ _).trans (h1.trans ?_)
   rw [SmoothForm.coe_mpullback, mpullback_apply]
   congr 1
   funext i
@@ -613,15 +600,14 @@ theorem correctedPrimitive_apply_mfderiv_discBundleEmbedding_discBundlePolar [Co
         (discBundlePolar ((f : B → M) *ᵖ P) k p)) (φ, r) v =
       mfderiv ((IB.prod (𝓡 1)).prod 𝓘(ℝ)) I (flowOutMap f hW ι e hk hε hkε hsrc he) (φ, u) w := by
     rw [hΘ.mfderiv_eq]
-    -- `tangentSpaceCast` sends each vector to itself; Mathlib states this by no lemma.
+    refine (tangentSpaceCast_apply _ _ _).trans ?_
     exact mfderiv_comp_apply (x := (φ, r))
       ((isLocalDiffeomorphAt_flowOutMap f hW ι e hk hε hkε hsrc he hιW hεr hcollar φ
         hu).mdifferentiableAt (by simp)) htm v
   have hv : mfderiv ((IB.prod (𝓡 1)).prod 𝓘(ℝ)) ((IB.prod (𝓡 1)).prod 𝓘(ℝ)) rm (φ, u) w = v := by
     refine (mfderiv_comp_apply (x := (φ, r)) hrm htm v).symm.trans ?_
     rw [hrt.mfderiv_eq, mfderiv_id]
-    -- `tangentSpaceCast` sends each vector to itself; Mathlib states this by no lemma.
-    rfl
+    exact tangentSpaceCast_apply _ _ v
   have hpt : (⟨_, discBundleEmbedding_discBundlePolar_mem_nonzeroOpens f hW ι e hk hε hkε hsrc he
       hs h0 hι hpq φ hr hkr⟩ : nonzeroOpens hs) =
       ⟨_, flowOutMap_mem_nonzeroOpens f hW ι e hk hε hkε hsrc he hs h0 hι hpq (φ, u).1 hu⟩ :=
@@ -636,15 +622,8 @@ theorem correctedPrimitive_apply_mfderiv_discBundleEmbedding_discBundlePolar [Co
   rw [hd, hpt, correctedPrimitive_apply_mfderiv_flowOutMap f hk hα hασ hcurv hτ hΨ hs h0 hσ hh
     hbandr hprim hW ι hε hkε hsrc e he hι hpq hdim hεr hcollar hιs hισ hιY (p := (φ, u)) hu w]
   refine (congrArg (fun t ↦ exp u * t) hslice).trans (h3.symm.trans ?_)
-  -- Move the point `ρ (φ, u) = (φ, r)` of the model primitive, with the vector `v`.
-  have hmove : ∀ {a b : ManifoldTotalSpace Circle
-      (Fiber ℂ (PowerModel k) (PowerBundle ((f : B → M) *ᵖ P) k) ℂ) × ℝ}, a = b →
-      ∀ x : TangentSpace ((IB.prod (𝓡 1)).prod 𝓘(ℝ)) a,
-        (spherePrimitive k (hα.mpullback_pullbackLift f)).val a ![x] =
-          (spherePrimitive k (hα.mpullback_pullbackLift f)).val b ![x] := by
-    rintro a b rfl x
-    rfl
-  exact hmove hru v
+  exact apply_eq_of_tangentSpaceCast (I := (IB.prod (𝓡 1)).prod 𝓘(ℝ))
+    (fun y x ↦ (spherePrimitive k (hα.mpullback_pullbackLift f)).val y ![x]) hru (v₁ := v) rfl
 
 end PowerBundle
 
