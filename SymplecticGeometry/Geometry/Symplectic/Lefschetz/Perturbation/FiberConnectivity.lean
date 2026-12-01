@@ -5,8 +5,8 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.Hypersurface
 public import SymplecticGeometry.Geometry.Symplectic.Lefschetz.Perturbation.FiberZeroSet
+import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.Hypersurface
 
 /-!
 # Connected fibre closures of perturbed pencils
