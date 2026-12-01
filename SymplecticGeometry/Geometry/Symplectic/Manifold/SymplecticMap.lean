@@ -21,7 +21,9 @@ A map `φ` that is symplectic on a set `s` from `σ` to `σ'`, in the sense of T
 set and with no regularity of `φ`, of Tau Ceti's
 `TauCeti.SmoothTwoForm.isSymplecticMap_iff_mpullback_eq`. Along a smooth map `j` with values
 in `s`, the composite `φ ∘ j` pulls `σ'` back to the pull-back of `σ` along `j`
-(`TauCeti.SmoothTwoForm.IsSymplecticMapOn.mpullback_comp_eq`).
+(`TauCeti.SmoothTwoForm.IsSymplecticMapOn.mpullback_comp_eq`). A smooth map `φ` is symplectic
+into the pull-back of `σ'` along a smooth map `ψ` exactly when `ψ ∘ φ` is symplectic into `σ'`
+(`TauCeti.SmoothTwoForm.isSymplecticMap_mpullback_iff_comp`).
 
 A smooth symplectic map out of a nondegenerate form, between manifolds whose model spaces have
 the same finite dimension, is a local diffeomorphism at each interior point
@@ -39,9 +41,6 @@ a symplectomorphism between open subsets restricted to smaller open subsets. A p
 diffeomorphism that is symplectic on its source is a symplectomorphism from its
 source onto its target, for Tau Ceti's `PartialDiffeomorph.toDiffeomorphSourceTarget`
 (`TauCeti.SmoothTwoForm.IsSymplecticMapOn.isSymplectomorphism_toDiffeomorphSourceTarget`).
-A smooth map into an open subset `U` is symplectic into the restriction of a form to `U`
-exactly when its composite with the inclusion of `U` is symplectic into the form
-(`TauCeti.SmoothTwoForm.isSymplecticMap_subtypeVal_comp_iff`).
 
 ## References
 
@@ -82,6 +81,16 @@ theorem IsSymplecticMapOn.mpullback_comp_eq {F G N : Type*} [NormedAddCommGroup 
   (isSymplecticMap_iff_mpullback_eq hφj).1 <| isSymplecticMapOn_univ.1 <|
     h.comp ((isSymplecticMap_mpullback σ hj).isSymplecticMapOn _) (fun y _ ↦ hjs y)
       (fun y _ ↦ hφ y) (fun _ _ ↦ hj.mdifferentiableAt (by simp))
+
+/-- A smooth map `φ : M → N` is a symplectic map from `σ` to the pull-back of `σ'` along a smooth
+map `ψ : N → M'` exactly when `ψ ∘ φ` is a symplectic map from `σ` to `σ'`. -/
+theorem isSymplecticMap_mpullback_iff_comp {F G N : Type*} [NormedAddCommGroup F]
+    [NormedSpace ℝ F] [TopologicalSpace G] {J : ModelWithCorners ℝ F G} [TopologicalSpace N]
+    [ChartedSpace G N] [IsManifold J ∞ N] {ψ : N → M'} (hψ : ContMDiff J I' ∞ ψ) {φ : M → N}
+    (hφ : ContMDiff I J ∞ φ) :
+    σ.IsSymplecticMap (SmoothForm.mpullback ψ hψ σ') φ ↔ σ.IsSymplecticMap σ' (ψ ∘ φ) := by
+  rw [isSymplecticMap_iff_mpullback_eq hφ, isSymplecticMap_iff_mpullback_eq (hψ.comp hφ),
+    SmoothForm.mpullback_mpullback]
 
 /-- **A symplectic map between manifolds of the same dimension is a local diffeomorphism.** Let
 `φ` be smooth and a symplectic map from `σ` to `σ'`, with `σ` nondegenerate, and let the model
@@ -161,17 +170,6 @@ theorem IsSymplecticMapOn.isSymplectomorphism_toDiffeomorphSourceTarget
   rw [isSymplectomorphism_iff_mpullback_eq]
   exact (SmoothForm.mpullback_toDiffeomorphSourceTarget_eq_iff _).2 fun _ hx ↦
     h.mpullback_apply hx
-
-/-- A smooth map `φ` into an open subset `U` of `M'` is a symplectic map from `σ` to the
-restriction of `σ'` to `U` exactly when its composite with the inclusion of `U` is a symplectic map
-from `σ` to `σ'`. -/
-theorem isSymplecticMap_subtypeVal_comp_iff {U : Opens M'} {φ : M → U}
-    (hφ : ContMDiff I I' ∞ φ) :
-    σ.IsSymplecticMap (SmoothForm.mpullback Subtype.val contMDiff_subtypeVal σ') φ ↔
-      σ.IsSymplecticMap σ' (Subtype.val ∘ φ) := by
-  rw [isSymplecticMap_iff_mpullback_eq hφ,
-    isSymplecticMap_iff_mpullback_eq (contMDiff_subtypeVal.comp hφ),
-    SmoothForm.mpullback_mpullback]
 
 end Opens
 
