@@ -116,13 +116,12 @@ theorem exists_norm_fderiv_delReading_zero_sub_le [I.Boundaryless] (hρ₀ : 0 <
     (D.contDiffAt_delReading (n := 1) (D.zero_mem_chart_target hk₀ x) hs).differentiableAt
       (by simp)
   have hfd := fderiv_ofReal_gaussian_smul_zero hΨ
-  -- The coercion of `e.symm.toContinuousLinearEquiv` to a function is that of `e.symm`.
   have hcr : fderiv ℝ (gaussianDel (1 / 2) (q ∘ e) ∘ e.symm) 0 =
       (fderiv ℝ (gaussianDel (1 / 2) (q ∘ e)) 0).comp
         (e.symm.toContinuousLinearEquiv : StdSpace ι →L[ℝ] EuclideanSpace ℂ ι) := by
     have h := e.symm.toContinuousLinearEquiv.comp_right_fderiv (𝕜 := ℝ)
       (f := gaussianDel (1 / 2) (q ∘ e)) (x := (0 : StdSpace ι))
-    rwa [map_zero] at h
+    rwa [map_zero, LinearIsometryEquiv.coe_toContinuousLinearEquiv] at h
   rw [← hcr, ← hfd, ← fderiv_sub hF hΦ]
   exact (norm_fderiv_le_jetNormAt le_rfl _ _).trans (hk x s q hsq 0 h0 hq)
 
@@ -307,7 +306,7 @@ theorem exists_sub_mul_norm_le_norm_fderiv_delReading_change
   have hq₁e2 : ContDiffAt ℝ 2 (q₁ ∘ e) 0 :=
     (show ContDiffAt ℝ 2 q₁ (e 0) by rwa [map_zero]).comp 0 e.contDiff.contDiffAt
   have h2 : ‖iteratedFDeriv ℝ 2 (q ∘ e - q₁ ∘ e) 0‖ ≤ jetNormAt ℝ 2 (q - q₁) 0 := by
-    rw [show q ∘ e - q₁ ∘ e = (q - q₁) ∘ e from rfl, e.norm_iteratedFDeriv_comp_right,
+    rw [← Pi.sub_comp, e.norm_iteratedFDeriv_comp_right,
       map_zero]
     exact norm_iteratedFDeriv_le_jetNormAt le_rfl _ _
   have h0 : ‖(q ∘ e) 0 - (q₁ ∘ e) 0‖ ≤ jetNormAt ℝ 2 (q - q₁) 0 := by
@@ -332,8 +331,8 @@ theorem exists_sub_mul_norm_le_norm_fderiv_delReading_change
   set L := fderiv ℝ (D.delReading k a s) 0
   set L₁ := fderiv ℝ (D.delReading k a (s₁ k)) 0
   have hP : ‖P‖ ≤ 1 := ContinuousLinearMap.opNorm_le_bound _ zero_le_one fun w ↦ by
-    rw [one_mul]
-    exact (e.symm.norm_map w).le
+    simp only [P, ContinuousLinearEquiv.coe_coe, LinearIsometryEquiv.coe_toContinuousLinearEquiv,
+      LinearIsometryEquiv.norm_map, one_mul, le_refl]
   have hsplit : L₁ - L = (L₁ - A₁.comp P) - (L - A.comp P) - (A - A₁).comp P := by
     rw [ContinuousLinearMap.sub_comp]
     abel
