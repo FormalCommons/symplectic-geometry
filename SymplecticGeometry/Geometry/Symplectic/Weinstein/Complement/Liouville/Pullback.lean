@@ -362,6 +362,10 @@ variable
     (SmoothForm.mpullback (Subtype.val : nonzeroOpens hs → M) contMDiff_subtypeVal σ) = σW)
   (hιY : ∀ p, mfderiv (𝓡∂ (n + 1)) I (fun p ↦ (⟨ι p, hι p⟩ : nonzeroOpens hs)) p (Y p) =
     correctedLiouvilleField k α hα hs hσ hh ⟨ι p, hι p⟩)
+  (hεr : ε < r₁)
+  (hcollar : ∀ φ, ∀ t ∈ Ioc (-hW.collarWidth) 0, radialRadius k ε t < r₁ →
+    ι (hW.collarFlow (t, e φ)) =
+      Ψ (discBundlePolar ((f : B → M) *ᵖ P) k (φ, radialRadius k ε t)))
 
 omit [FiniteDimensional ℝ EB] [IB.Boundaryless] [FiniteDimensional ℝ E] [I.Boundaryless]
   [T2Space M] in
@@ -396,16 +400,13 @@ theorem mpullback_completionMap_toCompletion_apply (hW : IsStrongFilling σW U Y
 
 
 omit [FiniteDimensional ℝ E] [IsManifold I ∞ M] [I.Boundaryless] [T2Space M] in
-include hk hs h0 hbandr hW ι hε hkε hsrc e he in
+include hk hs h0 hbandr hW ι hε hkε hsrc e he hεr hcollar in
 /-- **The completion map near a point of the end is the radial map.** In the setting of
 `completionMap_comp_completionEnd_eventuallyEq`, let the band `|r| < r₁` lie inside
 `polarQuotientOpens`, let `0 < ε < r₁`, and let `-collarWidth < t < T = -log (1 - π k ε²)` with
 `ρ t < r₁`, `ρ = radialRadius k ε`. Then near `(t, x)` the completion map, read on the end
 `completionEnd`, is `radialMap` followed by the inclusion of `nonzeroOpens hs`. -/
-theorem completionMap_comp_completionEnd_eventuallyEq_radialMap (hεr : ε < r₁)
-    (hcollar : ∀ φ, ∀ t ∈ Ioc (-hW.collarWidth) 0, radialRadius k ε t < r₁ →
-        ι (hW.collarFlow (t, e φ)) =
-          Ψ (discBundlePolar ((f : B → M) *ᵖ P) k (φ, radialRadius k ε t)))
+theorem completionMap_comp_completionEnd_eventuallyEq_radialMap
     {t : ℝ} (htc : -hW.collarWidth < t) (htT : t < -log (1 - π * k * ε ^ 2))
     (hρ : radialRadius k ε t < r₁) (x : (𝓡∂ (n + 1)).boundary W) :
     completionMap f hW ι e.toHomeomorph hk hε.le hkε hsrc he ∘ hW.completionEnd
@@ -419,7 +420,8 @@ theorem completionMap_comp_completionEnd_eventuallyEq_radialMap (hεr : ε < r�
   rw [hq, Function.comp_apply, coe_radialMap_apply f hk hkε hq3 hq2,
     Diffeomorph.coe_toHomeomorph_symm, Diffeomorph.toEquiv_coe_symm]
 
-include hk hα hασ hcurv hτ hΨ hs h0 hσ hh hbandr hprim hW ι hε hkε hsrc e he hι hιs hισ hιY in
+include hk hα hασ hcurv hτ hΨ hs h0 hσ hh hbandr hprim hW ι hε hkε hsrc e he hι hιs hισ hιY
+  hεr hcollar in
 /-- **The completion map pulls `σ` back to the form of the completion on the end.** In the
 setting of `mpullback_radialMap_eq_completionForm` and of
 `isLocalDiffeomorphAt_completionMap_completionEnd`, let `ι : C(W, M)` take its values in
@@ -427,10 +429,7 @@ setting of `mpullback_radialMap_eq_completionForm` and of
 restriction of `σ` back to `σ_W` and sends `Y` to `X' = correctedLiouvilleField`. Then at the
 point `(t, x)` of the end with `0 ≤ t < -log (1 - π k ε²)`, `completionMap` pulls `σ` back to
 the form `completionForm` of the completion. -/
-theorem mpullback_completionMap_completionEnd_apply (hεr : ε < r₁)
-    (hcollar : ∀ φ, ∀ t ∈ Ioc (-hW.collarWidth) 0, radialRadius k ε t < r₁ →
-        ι (hW.collarFlow (t, e φ)) =
-          Ψ (discBundlePolar ((f : B → M) *ᵖ P) k (φ, radialRadius k ε t)))
+theorem mpullback_completionMap_completionEnd_apply
     {t : ℝ} (ht : 0 ≤ t) (htT : t < -log (1 - π * k * ε ^ 2)) (x : (𝓡∂ (n + 1)).boundary W) :
     mpullback (𝓡 (n + 1)) I (completionMap f hW ι e.toHomeomorph hk hε.le hkε hsrc he) σ.val
         (hW.completionEnd (t, x)) =
@@ -563,35 +562,19 @@ theorem isSymplecticMap_truncationInteriorDiffeomorph
       hprim hW ι hε hkε hsrc e he hι hιs hισ hιY hεr hcollar ht.1 ht.2 x
 
 omit [FiniteDimensional ℝ EB] [IB.Boundaryless] [I.Boundaryless] [T2Space M] in
+include hk hα hs hσ hh hW ι hε hkε hsrc e he hι hιs hισ hιY in
 /-- Over an interior point `p` of `W`, the completion map pulls the corrected primitive back to
 minus the primitive of the completion. -/
-private theorem correctedPrimitive_completionMap_toCompletion (hα : IsCircleConnectionForm α)
-    (hs : ContMDiff I (I.prod 𝓘(ℝ, PowerModel k)) ∞
-      fun x ↦ TotalSpace.mk' (PowerModel k) x (s x))
-    (hσ : SmoothTwoForm.IsNondegenerate
-      (SmoothForm.mpullback (Subtype.val : nonzeroOpens hs → M) contMDiff_subtypeVal σ))
-    {h : M → ℝ} (hh : ContMDiffOn I 𝓘(ℝ) ∞ h (nonzeroOpens hs))
-    (hW : IsStrongFilling σW U Y) (ι : C(W, M))
-    (e :
-      ManifoldTotalSpace Circle (Fiber ℂ (PowerModel k) (PowerBundle ((f : B → M) *ᵖ P) k) ℂ) ≃ₜ
-        (𝓡∂ (n + 1)).boundary W)
-    {ε : ℝ} (hk : 0 < k) (hε : 0 ≤ ε) (hkε : π * k * ε ^ 2 < 1)
-    (hsrc :
-      ∀ φ, ∀ r ∈ Icc 0 ε, discBundlePolar ((f : B → M) *ᵖ P) k (φ, r) ∈ Ψ.source)
-    (he : ∀ φ, ι (e φ) = Ψ (discBundlePolar ((f : B → M) *ᵖ P) k (φ, ε)))
-    (hι : ∀ p, ι p ∈ nonzeroOpens hs)
-    (hιs : ContMDiff (𝓡∂ (n + 1)) I ∞ fun p ↦ (⟨ι p, hι p⟩ : nonzeroOpens hs))
-    (hισ : SmoothForm.mpullback _ hιs
-      (SmoothForm.mpullback (Subtype.val : nonzeroOpens hs → M) contMDiff_subtypeVal σ) = σW)
-    (hιY : ∀ p, mfderiv (𝓡∂ (n + 1)) I (fun p ↦ (⟨ι p, hι p⟩ : nonzeroOpens hs)) p (Y p) =
-      correctedLiouvilleField k α hα hs hσ hh ⟨ι p, hι p⟩)
+private theorem correctedPrimitive_completionMap_toCompletion
     {p : W} (hp : p ∈ (𝓡∂ (n + 1)).interior W) {c : hW.Completion} (hc : hW.toCompletion p = c)
-    (hGd : MDifferentiableAt (𝓡 (n + 1)) I (completionMap f hW ι e hk hε hkε hsrc he) c)
-    (hG : completionMap f hW ι e hk hε hkε hsrc he c ∈ nonzeroOpens hs)
+    (hGd : MDifferentiableAt (𝓡 (n + 1)) I
+      (completionMap f hW ι e.toHomeomorph hk hε.le hkε hsrc he) c)
+    (hG : completionMap f hW ι e.toHomeomorph hk hε.le hkε hsrc he c ∈ nonzeroOpens hs)
     (v : Fin 1 → TangentSpace (𝓡 (n + 1)) c) :
     (zeroSetPrimitive α k hα hs - mextDerivₗ I 0 (SmoothForm.ofFunction
         ⟨h ∘ Subtype.val, hh.comp_contMDiff contMDiff_subtypeVal fun x ↦ x.property⟩)).val
-        ⟨_, hG⟩ (fun i ↦ mfderiv (𝓡 (n + 1)) I (completionMap f hW ι e hk hε hkε hsrc he) c (v i)) =
+        ⟨_, hG⟩ (fun i ↦ mfderiv (𝓡 (n + 1)) I
+          (completionMap f hW ι e.toHomeomorph hk hε.le hkε hsrc he) c (v i)) =
       -hW.completionPrimitive.val c v := by
   subst hc
   set ι' : W → nonzeroOpens hs := fun p ↦ ⟨ι p, hι p⟩
@@ -601,7 +584,8 @@ private theorem correctedPrimitive_completionMap_toCompletion (hα : IsCircleCon
     funext fun i ↦ (hw i).symm
   -- Read through `toCompletion`, the completion map is `ι`.
   rw [apply_mfderiv_mfderiv_eq_mpullback_apply_of_eventuallyEq (Φ := ι')
-    (.of_eq (funext fun p ↦ completionMap_toCompletion f hW ι e hk hε hkε hsrc he p)) hGd
+    (.of_eq (funext fun p ↦
+      completionMap_toCompletion f hW ι e.toHomeomorph hk hε.le hkε hsrc he p)) hGd
     (hTo.mdifferentiableAt (by simp))]
   -- `ι` pulls `λ' = ι_{X'} σ` back to `ι_Y σ_W`, which is `-λ̂` read on `W`.
   have h1 := DFunLike.congr_fun (congrFun (mpullback_interior ι' Y _
@@ -614,13 +598,11 @@ private theorem correctedPrimitive_completionMap_toCompletion (hα : IsCircleCon
     simp
   rw [h1, h2]
 
-include hk hα hασ hcurv hτ hΨ hs h0 hσ hh hbandr hprim hW ι hε hkε hsrc e he hι hιs hισ hιY in
+include hk hα hασ hcurv hτ hΨ hs h0 hσ hh hbandr hprim hW ι hε hkε hsrc e he hι hιs hισ hιY
+  hεr hcollar in
 /-- On the end below `T`, the completion map pulls the corrected primitive back to minus the
 primitive of the completion. -/
-private theorem correctedPrimitive_completionMap_completionEnd (hεr : ε < r₁)
-    (hcollar : ∀ φ, ∀ t ∈ Ioc (-hW.collarWidth) 0, radialRadius k ε t < r₁ →
-        ι (hW.collarFlow (t, e φ)) =
-          Ψ (discBundlePolar ((f : B → M) *ᵖ P) k (φ, radialRadius k ε t)))
+private theorem correctedPrimitive_completionMap_completionEnd
     {t : ℝ} (htc : -hW.collarWidth < t) (htT : t < -log (1 - π * k * ε ^ 2))
     (hρ : radialRadius k ε t < r₁) (x : (𝓡∂ (n + 1)).boundary W)
     {c : hW.Completion} (hc : hW.completionEnd (t, x) = c)
@@ -654,17 +636,15 @@ private theorem correctedPrimitive_completionMap_completionEnd (hεr : ε < r₁
     ContinuousAlternatingMap.neg_apply] at h1
   rw [h1, h2]
 
-include hk hα hασ hcurv hτ hΨ hs h0 hσ hh hbandr hprim hW ι hε hkε hsrc e he hι hιs hισ hιY in
+include hk hα hασ hcurv hτ hΨ hs h0 hσ hh hbandr hprim hW ι hε hkε hsrc e he hι hιs hισ hιY
+  hεr hcollar in
 /-- **The completion map pulls the corrected primitive back to minus the completion primitive below
 `T`.** In the setting of `mpullback_radialMap_correctedPrimitive`, let `c` be a point of the
 completion of `W` of height `completionHeight c < T`, `T = -log (1 - π k ε²)`, at which
 `completionMap` is differentiable with value in `nonzeroOpens hs`. Then `completionMap` pulls the
 corrected primitive `λ' = zeroSetPrimitive α k hα hs - dh` back to `-λ̂` at `c`, where `λ̂` is
 the primitive `completionPrimitive` of the completion. -/
-theorem correctedPrimitive_apply_mfderiv_completionMap (hεr : ε < r₁)
-    (hcollar : ∀ φ, ∀ t ∈ Ioc (-hW.collarWidth) 0, radialRadius k ε t < r₁ →
-        ι (hW.collarFlow (t, e φ)) =
-          Ψ (discBundlePolar ((f : B → M) *ᵖ P) k (φ, radialRadius k ε t)))
+theorem correctedPrimitive_apply_mfderiv_completionMap
     {c : hW.Completion} (hc : hW.completionHeight c < -log (1 - π * k * ε ^ 2))
     (hGd : MDifferentiableAt (𝓡 (n + 1)) I
       (completionMap f hW ι e.toHomeomorph hk hε.le hkε hsrc he) c)
@@ -679,8 +659,8 @@ theorem correctedPrimitive_apply_mfderiv_completionMap (hεr : ε < r₁)
   -- The two kinds of points below the height `T`.
   rcases (IsStrongFilling.setOf_completionHeight_lt (h := hW) hT.le).subset hc with
     ⟨p, hp, hpc⟩ | ⟨⟨t, x⟩, ⟨ht, -⟩, htc⟩
-  · exact correctedPrimitive_completionMap_toCompletion f hα hs hσ hh hW ι e.toHomeomorph hk hε.le
-      hkε hsrc he hι hιs hισ hιY hp hpc hGd hG v
+  · exact correctedPrimitive_completionMap_toCompletion f hk hα hs hσ hh hW ι hε hkε hsrc e he hι
+      hιs hισ hιY hp hpc hGd hG v
   · exact correctedPrimitive_completionMap_completionEnd f hk hα hασ hcurv hτ hΨ hs h0 hσ hh hbandr
       hprim hW ι hε hkε hsrc e he hι hιs hισ hιY hεr hcollar
       ((neg_neg_of_pos hW.collarWidth_pos).trans_le ht.1) ht.2
