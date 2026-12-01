@@ -8,6 +8,7 @@ module
 public import TauCeti.Geometry.Symplectic.Manifold.AlmostComplex.Descent
 public import TauCeti.Geometry.Symplectic.Manifold.AlmostComplex.Restriction
 public import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.OpenSubset
+import TauCeti.Geometry.Manifold.LocalDiffeomorph.OpenSubset
 import TauCeti.Geometry.Manifold.VectorBundle.Tangent.Basic
 
 /-!
@@ -29,6 +30,12 @@ Tau Ceti's `TauCeti.SmoothAlmostComplexStructure.localPullback_eq_pullback`, the
 without the inclusion. In the same way, restricting a structure pulled back along a diffeomorphism
 to an open set is pulling back the restriction along the restricted diffeomorphism
 (`TauCeti.SmoothAlmostComplexStructure.restrictOpen_pullback`).
+
+A smooth map `φ` that is a local diffeomorphism at `x` and pseudoholomorphic near `x` agrees,
+on its source, with a partial diffeomorphism that is defined at `x`, pseudoholomorphic at each
+point of its source, and whose source lies in any given neighbourhood of `x`
+(`IsLocalDiffeomorphAt.exists_partialDiffeomorph_isPseudoholomorphicAt`, from Tau Ceti's
+`IsLocalDiffeomorphAt.exists_partialDiffeomorph_eqOn`).
 -/
 
 public section
@@ -83,3 +90,33 @@ theorem restrictOpen_pullback [FiniteDimensional ℝ E'] (φ : X ≃ₘ⟮I, I'�
   exact (isPseudoholomorphic_pullback φ K).comp (isPseudoholomorphic_subtype_val _ U)
 
 end TauCeti.SmoothAlmostComplexStructure
+
+section PartialDiffeomorph
+
+open Filter Set TauCeti
+open scoped Topology
+
+variable {E H X E' H' Y : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+  [TopologicalSpace H] {I : ModelWithCorners ℝ E H}
+  [TopologicalSpace X] [ChartedSpace H X] [IsManifold I ∞ X]
+  [NormedAddCommGroup E'] [NormedSpace ℝ E'] [TopologicalSpace H'] {I' : ModelWithCorners ℝ E' H'}
+  [TopologicalSpace Y] [ChartedSpace H' Y] [IsManifold I' ∞ Y]
+
+/-- **Pseudoholomorphic partial diffeomorphisms from a local diffeomorphism.** Let `φ : X → Y` be a
+local diffeomorphism at `x` that is pseudoholomorphic from `J₀` to `J` near `x`. Then every
+neighbourhood `U` of `x` contains the source of a partial diffeomorphism `Φ` that is defined at
+`x`, agrees with `φ` on its source, and is pseudoholomorphic from `J₀` to `J` at each point of its
+source. -/
+theorem IsLocalDiffeomorphAt.exists_partialDiffeomorph_isPseudoholomorphicAt {x : X}
+    {φ : X → Y} (hφ : IsLocalDiffeomorphAt I I' ∞ φ x) {J₀ : SmoothAlmostComplexStructure I X}
+    {J : SmoothAlmostComplexStructure I' Y}
+    (hJ : ∀ᶠ y in 𝓝 x, IsPseudoholomorphicAt J₀ J φ y) {U : Set X} (hU : U ∈ 𝓝 x) :
+    ∃ Φ : PartialDiffeomorph I I' X Y ∞, x ∈ Φ.source ∧ Φ.source ⊆ U ∧ EqOn φ Φ Φ.source ∧
+      ∀ y ∈ Φ.source, IsPseudoholomorphicAt J₀ J Φ y := by
+  obtain ⟨W, hWsub, hWo, hxW⟩ := mem_nhds_iff.1 (inter_mem hU hJ)
+  obtain ⟨Φ, hxΦ, hΦW, hφΦ⟩ := hφ.exists_partialDiffeomorph_eqOn hWo hxW
+  refine ⟨Φ, hxΦ, fun y hy ↦ (hWsub (hΦW hy)).1, hφΦ, fun y hy ↦ ?_⟩
+  exact (hWsub (hΦW hy)).2.congr_of_eventuallyEq
+    (eventuallyEq_of_mem (Φ.open_source.mem_nhds hy) hφΦ).symm
+
+end PartialDiffeomorph
