@@ -1151,8 +1151,8 @@ radius of the corrections.
   closure $\Sigma$, embedded by `i`,
   $2g-2=mk^2+k\langle K\smile a,[M]\rangle$: *Adjunction*'s
   `TauCeti.SmoothEmbedding.adjunction_formula`, for a compatible structure
-  that preserves $T\Sigma$ (built on a tubular neighbourhood of $\Sigma$ and
-  extended by Tau Ceti's `TauCeti.SmoothTwoForm.Compatible.exists_compatible_eqOn`),
+  that preserves $T\Sigma$ (the library's
+  `TauCeti.SmoothTwoForm.IsNondegenerate.HasSymplecticTangentImages.exists_compatible_mapsTo`),
   with the normal orientations matched by *Adjunction*'s
   `shortExact_orientationAt_normalSpace`, and with $\Sigma\cdot\Sigma=\langle d_\Sigma\smile
   d_\Sigma,[M]\rangle=k^2m$ and $\langle c_1,i_*[\Sigma]\rangle=k\langle

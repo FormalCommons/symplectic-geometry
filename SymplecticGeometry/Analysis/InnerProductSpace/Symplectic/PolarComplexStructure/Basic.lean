@@ -6,8 +6,11 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Topology.Algebra.Module.InnerProducts
+public import TauCeti.Geometry.Symplectic.Lagrangian.Basic
 public import TauCeti.Geometry.Symplectic.PolarCompatible
+import Mathlib.Analysis.InnerProductSpace.Projection.Reflection
 import SymplecticGeometry.Analysis.InnerProductSpace.LinearMap
+import SymplecticGeometry.LinearAlgebra.Symplectic.Basic
 
 /-!
 # The complex structure `J_{g,ω}` of an inner product and a symplectic form
@@ -31,6 +34,10 @@ product, the structure is Tau Ceti's `TauCeti.SymplecticForm.polarComplexStructu
 
 * `TauCeti.SymplecticForm.polarComplexStructure_eq_iff`: on an inner product space, Tau Ceti's
   polar complex structure of `ω` is the only orthogonal complex structure compatible with `ω`.
+* `TauCeti.SymplecticForm.mapsTo_polarComplexStructure`: the polar complex structure maps into
+  itself a subspace `K` whose orthogonal complement lies in its symplectic complement. The proof
+  applies Tau Ceti's `TauCeti.SymplecticForm.isComplexLinearMap_polarComplexStructure_of_inner`
+  to the reflection in `K`.
 * `SymplecticGeometry.metricPolarComplexStructure_eq_iff`: the characterization of
   `metricPolarComplexStructure g ω`.
 * `SymplecticGeometry.metricPolarComplexStructure_eq_inverse_mul`: the formula `J = Q⁻¹ A`.
@@ -82,6 +89,37 @@ theorem polarComplexStructure_eq_iff :
   refine AlmostComplexStructure.toLinearMap_injective ?_
   rw [polarComplexStructure_toLinearMap, ← LinearMap.polarIsometry_toLinearMap _
     ω.innerOperator_injective, ← h, LinearMap.isometryOfInner_toLinearMap]
+
+/-- Let `K` be a subspace of a finite-dimensional inner product space whose orthogonal complement
+`Kᗮ` lies in its symplectic complement for `ω`. Then the polar complex structure of `ω` maps `K`
+into itself. -/
+theorem mapsTo_polarComplexStructure (ω : SymplecticForm V) {K : Submodule ℝ V}
+    (hK : Kᗮ ≤ ω.orthogonal K) : Set.MapsTo ω.polarComplexStructure K K := by
+  intro v hv
+  -- For `a ∈ K`, `ω a` and `ω · a` see only the `K`-component of their argument.
+  have hω₁ (u w : V) :
+      ω (K.starProjection u) w = ω (K.starProjection u) (K.starProjection w) := by
+    have := mem_orthogonal_iff.1 (hK (K.sub_starProjection_mem_orthogonal w)) _
+      (K.starProjection_apply_mem u)
+    rwa [← toBilinForm_apply, map_sub, sub_eq_zero] at this
+  have hω₂ (u w : V) :
+      ω u (K.starProjection w) = ω (K.starProjection u) (K.starProjection w) := by
+    rw [← ω.neg_eq (K.starProjection w) u, hω₁ w u, ω.neg_eq]
+  -- So the reflection in `K` preserves `ω`, and it commutes with the polar complex structure.
+  have hRω (u w : V) : ω (K.reflection u) (K.reflection w) = ω u w := by
+    have h₁ := hω₁ u w
+    have h₂ := hω₂ u w
+    simp only [← toBilinForm_apply] at h₁ h₂ ⊢
+    simp only [Submodule.reflection_apply, map_sub, map_nsmul, LinearMap.sub_apply,
+      LinearMap.smul_apply, nsmul_eq_mul, h₁, h₂]
+    push_cast
+    ring
+  have hJ := (isComplexLinearMap_iff_apply _ _ K.reflection.toLinearMap).1
+    (ω.isComplexLinearMap_polarComplexStructure_of_inner K.reflection.inner_map_map hRω) v
+  simp only [LinearIsometryEquiv.coe_toLinearEquiv, LinearEquiv.coe_coe] at hJ
+  -- The fixed space of the reflection is `K`.
+  rw [SetLike.mem_coe, ← Submodule.reflection_eq_self_iff, hJ,
+    Submodule.reflection_mem_subspace_eq_self hv]
 
 end TauCeti.SymplecticForm
 
