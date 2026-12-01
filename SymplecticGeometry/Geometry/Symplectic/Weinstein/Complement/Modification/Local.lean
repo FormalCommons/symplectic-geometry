@@ -45,7 +45,9 @@ the point directly.
 
 * `SymplecticGeometry.RescaledUnitaryCharts.quotientReading_peakPair_eqOn`: on the chart ball
   of radius `ρ₀ * √k`, the reading of the pencil quotient of the pair is `c` times the reading
-  of `s` divided by the Gaussian.
+  of `s` divided by the Gaussian;
+  `SymplecticGeometry.RescaledUnitaryCharts.reading_mul_exp_eventuallyEq_quotientReading_peakPair`
+  is its form near the centre, with the Gaussian `exp (-‖·‖ ^ 2 / 4)`.
 * `SymplecticGeometry.RescaledUnitaryCharts.half_le_norm_peakPair_self`,
   `SymplecticGeometry.RescaledUnitaryCharts.eventually_half_le_norm_peakPair_self`: the norm
   hypotheses of the Lefschetz estimates at the centre, with `η = 1`.
@@ -123,6 +125,24 @@ theorem quotientReading_peakPair_eqOn {k : ℕ} (hk : k₀ ≤ k) (a : M) (c : �
   intro y hy
   rw [quotientReading_def, fst_peakPair, snd_peakPair, reading_smul, Pi.smul_apply,
     smul_eq_mul, D.reading_peakSection hk a hy]
+
+/-- **The reading divided by the Gaussian, near the centre.** For `ρ₀ > 0`, `k₀ ≤ k` with
+`k ≠ 0` and `c ≠ 0`, near `0` the reading of `s` at `a` times `exp (‖y‖ ^ 2 / 4)` is `c⁻¹` times
+the reading of the pencil quotient of the pair `D.peakPair k a c s`. -/
+theorem reading_mul_exp_eventuallyEq_quotientReading_peakPair (hρ₀ : 0 < ρ₀) {k : ℕ}
+    (hk : k₀ ≤ k) (hk0 : k ≠ 0) (a : M) {c : ℂ} (hc : c ≠ 0) (s : Π y, PowerBundle P k y) :
+    (fun y ↦ D.reading k a s y * Real.exp (‖y‖ ^ 2 / 4)) =ᶠ[𝓝 0]
+      fun y ↦ c⁻¹ * D.quotientReading k a (D.peakPair k a c s) y := by
+  have hkpos : (0 : ℝ) < k := Nat.cast_pos.2 (Nat.pos_of_ne_zero hk0)
+  have h6 : ‖(0 : StdSpace ι)‖ < (k : ℝ) ^ (1 / 6 : ℝ) := by
+    rw [norm_zero]
+    exact Real.rpow_pos_of_pos hkpos _
+  filter_upwards [isOpen_ball.mem_nhds (mem_ball_self (mul_pos hρ₀ (Real.sqrt_pos.2 hkpos))),
+    div_peakFunction_eventuallyEq k (fun y ↦ c * D.reading k a s y) h6] with y hy hdiv
+  rw [D.quotientReading_peakPair_eqOn hk a c s hy]
+  beta_reduce
+  rw [hdiv]
+  field_simp
 
 /-- **The norm hypotheses at the centre.** For `ρ₀ > 0` and `k₀ ≤ k` with `k ≠ 0`, if
 `‖c • s a‖ ≤ 2`, the pair at `a` satisfies `1 / 2 ≤ ‖D.peakPair k a c s a‖ ≤
