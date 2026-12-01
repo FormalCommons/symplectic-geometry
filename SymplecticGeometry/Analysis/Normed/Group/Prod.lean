@@ -16,9 +16,10 @@ half the norm of the pair, then the norm of the pair is that of its second compo
 (`Prod.norm_eq_norm_snd_of_two_mul_norm_fst_le`), which is then at most twice the norm of the
 second component (`Prod.norm_le_two_mul_norm_snd_of_two_mul_norm_fst_le`).
 Where twice the norm of the first component is at least that of the pair, the first component is
-nonzero if the second one is (`Prod.fst_ne_zero_of_norm_le_two_mul_norm_fst`). In a product of
-normed groups, the first component of a nonzero pair is nonzero as soon as the norm of the pair is
-at most a multiple of the norm of its first component (`Prod.fst_ne_zero_of_norm_le_mul_norm_fst`).
+nonzero if the second one is (`Prod.fst_ne_zero_of_norm_le_two_mul_norm_fst`). When the second
+factor is a normed group, the first component of a nonzero pair is nonzero as soon as the norm of
+the pair is at most a multiple of the norm of its first component
+(`Prod.fst_ne_zero_of_norm_le_mul_norm_fst`).
 If the norm of the first component is less than the norm of the pair, then the second component is
 nonzero (`Prod.snd_ne_zero_of_norm_fst_lt`).
 
@@ -72,11 +73,11 @@ theorem Prod.fst_ne_zero_of_norm_le_two_mul_norm_fst {E F : Type*}
 
 /-- If the norm of a nonzero pair `p` is at most `c * ‖p.1‖`, then the first component of `p` is
 nonzero. -/
-theorem Prod.fst_ne_zero_of_norm_le_mul_norm_fst {E F : Type*} [NormedAddGroup E]
+theorem Prod.fst_ne_zero_of_norm_le_mul_norm_fst {E F : Type*} [SeminormedAddGroup E]
     [NormedAddGroup F] {p : E × F} {c : ℝ} (hp : p ≠ 0) (h : ‖p‖ ≤ c * ‖p.1‖) : p.1 ≠ 0 := by
   intro h₁
   rw [h₁, norm_zero, mul_zero] at h
-  exact hp (norm_le_zero_iff.1 h)
+  exact hp (Prod.ext h₁ (norm_le_zero_iff.1 ((norm_snd_le p).trans h)))
 
 /-- A nonzero pair `v` has `0 < ‖v.1‖² + ‖v.2‖²`. -/
 theorem Prod.norm_fst_sq_add_norm_snd_sq_pos {E F : Type*} [NormedAddGroup E] [NormedAddGroup F]
