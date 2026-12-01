@@ -16,9 +16,10 @@ Reindexing a symplectic matrix along an equivalence of index types
 (`TauCeti.GLSymplectic.reindex`) permutes its entries, so it is continuous for the topology of
 `TauCeti.GLSymplectic ι R` as a subgroup of the units of the matrix ring: it is the restriction
 of Tau Ceti's continuous reindexing `Matrix.GeneralLinearGroup.reindexContinuousMulEquiv` of
-invertible matrices along `e ⊕ e`. This complements Tau Ceti's file of the same name, which
-proves the continuity of the direct sum `TauCeti.GLSymplectic.sum`. Since the inverse of reindexing along `e` is reindexing along
-`e.symm`, reindexing is an isomorphism of topological groups.
+invertible matrices along `e ⊕ e`. This complements Tau Ceti's file of the same name,
+which proves the continuity of the direct sum `TauCeti.GLSymplectic.sum`. Since the inverse of
+reindexing along `e` is reindexing along `e.symm`, reindexing is an isomorphism of topological
+groups.
 
 ## Main definitions and results
 
