@@ -3623,8 +3623,10 @@ containing `ι '' closedBall 0 1`:
     holds on this stretch with absolute constants, once `α` is within a
     power of `γ` of `1 / (128 * γ ^ 2)`.
   - *The level lemma near the axis.* `exists_contDiff_shapeLevel_overR_overS`
-    is applied to `ρ` on `Icc u₀ u₂`, which needs leaves over all of
-    `Ioi 0`. `ρ` is defined there and has what it asks: `uncurry ρ` is
+    needs leaves over all of `Ioi 0`. This item gives the clauses that
+    `ρ`, and with it `axisFamily` on `v ≤ 1 / 8`, contributes to the one
+    application of that lemma in *What #12346 takes*. `ρ` is defined
+    over all of `Ioi 0` and has them: `uncurry ρ` is
     smooth on all of `ℝ × ℝ` (`axisLeaf` is smooth and `λ > 0`);
     `IsConvexShapeOverRAt (ρ u) R` from the margin `1 / 10` by
     `IsShapeLevelMarginAt.isConvexShapeOverRAt`; `∂ρ/∂u < 0` from the
@@ -3635,10 +3637,12 @@ containing `ι '' closedBall 0 1`:
     `v = 1 / 8` on, and the lemma is applied once, to the whole family
     (*What #12346 takes*, there). Near the
     axis, for `R < λ u * (c̃ u - 2 / 9)` the leaf is the cylinder
-    `r = κ₀ * λ u`, so with
-    `σ₀ = (λ u₂ * (c̃ u₂ - 2 / 9)) ^ 2` (`λ * (c̃ - 2 / 9)` decreases in
-    `u`, as `c̃ * (1 - 2 * γ ^ 2) > 2 / 9` for `γ ≤ 1 / 2`, so
-    `γ₁ ≤ 1 / 2`), `T u s = (κ₀ * λ u) ^ 2` for all `s`: `T` is smooth on
+    `r = κ₀ * λ u`. The application takes
+    `σ₀ = (δ₀ * exp (-α * u₂) * (61 / 9)) ^ 2 = (λ u₂ * (61 / 9)) ^ 2`,
+    at most `(λ u * (c̃ u - 2 / 9)) ^ 2` for every `u ≤ u₂`, since
+    `61 / 9 ≤ c̃ - 2 / 9` on the labels of that family (`c̃ ∈ Icc 7 8`)
+    and `λ` decreases in `u`. So
+    `T u s = (κ₀ * λ u) ^ 2` for all `s`: `T` is smooth on
     `Icc u₀ u₂ ×ˢ Ioo (-σ₀) σ₀`, past the axis. Its four clauses are
     `pos_and_deriv_sq_of_deriv_neg` (`CylinderLeaves/NearAxis.lean`)
     for the radius `κ₀ * λ u`: `0 < T`, `0 ≤ T' = 0`,
