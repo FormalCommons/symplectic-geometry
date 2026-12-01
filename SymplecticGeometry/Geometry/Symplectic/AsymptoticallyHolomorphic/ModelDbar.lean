@@ -1133,11 +1133,13 @@ theorem exists_jetNormAt_modelDbarWith_sub_le (r : ℕ) :
     _ = _ := by ring
 
 /-- For the zero field of endomorphisms, the model `∂̄` is half the model connection. -/
+@[simp]
 theorem modelDbarWith_zero_left (f : StdSpace ι → ℂ) :
-    modelDbarWith (fun _ ↦ 0) f = (2⁻¹ : ℂ) • modelConnection f := by
+    modelDbarWith 0 f = (2⁻¹ : ℂ) • modelConnection f := by
   ext z v
-  simp only [modelDbarWith_apply, zero_apply, map_zero, mul_zero, add_zero, Pi.smul_apply,
-    smul_apply, Complex.real_smul, smul_eq_mul, Complex.ofReal_inv, Complex.ofReal_ofNat]
+  simp only [modelDbarWith_apply, Pi.zero_apply, zero_apply, map_zero, mul_zero, add_zero,
+    Pi.smul_apply, smul_apply, Complex.real_smul, smul_eq_mul, Complex.ofReal_inv,
+    Complex.ofReal_ofNat]
 
 /-- **Jets of the model `∂̄`.** For every order `r` there is a constant `C ≥ 0` such that, for
 every field `J` of real-linear endomorphisms of `StdSpace ι`, every `f` and every point `z` where
@@ -1151,7 +1153,7 @@ theorem exists_jetNormAt_modelDbarWith_le (r : ℕ) :
   obtain ⟨A, hA0, hA⟩ := exists_jetNormAt_modelConnection_le (ι := ι) r
   obtain ⟨B, hB0, hB⟩ := exists_jetNormAt_modelDbarWith_sub_le (ι := ι) r
   refine ⟨B + A, by positivity, fun J f z hf hJ ↦ ?_⟩
-  set J₀ : StdSpace ι → StdSpace ι →L[ℝ] StdSpace ι := fun _ ↦ 0
+  set J₀ : StdSpace ι → StdSpace ι →L[ℝ] StdSpace ι := 0
   have hf' : ContDiffAt ℝ (r + 1) f z := by exact_mod_cast hf
   have hJ₀ : ContDiffAt ℝ r J₀ z := contDiffAt_const
   -- Compare with the zero field, for which the model `∂̄` is half the model connection.
@@ -1167,7 +1169,7 @@ theorem exists_jetNormAt_modelDbarWith_le (r : ℕ) :
     have : ‖(2⁻¹ : ℂ)‖ ≤ 1 := by norm_num
     nlinarith
   have hJJ : jetNormAt ℝ r (fun w ↦ J w - J₀ w) z = jetNormAt ℝ r J z := by
-    simp only [J₀, sub_zero]
+    simp only [J₀, Pi.zero_apply, sub_zero]
   rw [hJJ] at hd
   rw [hsplit]
   refine (jetNormAt_add_le ((contDiffAt_modelDbarWith hJ hf').sub
