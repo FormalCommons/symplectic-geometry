@@ -104,6 +104,9 @@ diffeomorphism from `∂W` onto the boundary of `{f ≤ T}`; when `∂W` is empt
   `SymplecticGeometry.IsStrongFilling.boundary_setOf_completionHeight_le`: the charted interior
   of the truncation is the part over `{f < T}`, and its boundary the part over the slice
   `{T} × ∂W` of the end.
+* `IsStrongFilling.completionHeight_flowOf_completionField_completionEnd_zero_lt`: when `W` is
+  compact and `Y` is Liouville on all of `W`, the trajectory of the Liouville field from a
+  boundary point stays below the height `T > 0` before time `T`.
 
 ## References
 
@@ -453,6 +456,26 @@ theorem mem_interior_setOf_completionHeight_le_iff {T : ℝ} (hT : 0 ≤ T)
     z ∈ (𝓡∂ (n + 1)).interior {z | h.completionHeight z ≤ T} ↔ h.completionHeight z < T := by
   rw [interior_setOf_completionHeight_le hT, mem_preimage, ← setOf_completionHeight_lt hT,
     mem_ofPred_eq]
+
+/-- **The flow-out of the boundary stays below a positive height before that time.** For a
+strong filling `(W, σ, Y)` with `Y` Liouville on all of `W` and `W` compact, `ψ` the flow of the
+Liouville field of its completion, and `0 < T`, the point `ψ_u (0, x)` with `u < T` lies in the
+strict sublevel `{completionHeight < T}`. -/
+theorem completionHeight_flowOf_completionField_completionEnd_zero_lt [CompactSpace W]
+    (h : IsStrongFilling σ univ Y) {T u : ℝ} (hT : 0 < T) (hu : u < T)
+    (x : (𝓡∂ (n + 1)).boundary W) :
+    h.completionHeight (flowOf h.completionField u (h.completionEnd (0, x))) < T := by
+  rcases le_or_gt u 0 with hu0 | hu0
+  · -- Up to time `0` the flow stays in the image of `W`, where the height is nonpositive.
+    obtain ⟨p, hp⟩ := (h.isLiouvilleCompletion_completion.flowOf_mem_iff_of_mem_frontier
+      h.interior_completionField_completionForm
+      (h.range_completionEnd_zero ▸ mem_range_self x)).2 hu0
+    rw [← hp]
+    exact (completionHeight_toCompletion_nonpos p).trans_lt hT
+  · have hε := h.collarWidth_pos
+    rw [h.flowOf_completionField_completionEnd (neg_lt_zero.2 hε) (by linarith), zero_add,
+      completionHeight_completionEnd (by linarith)]
+    exact hu
 
 /-- For `T ≥ 0`, the boundary of the truncation `{f ≤ T}`, `f = completionHeight`, with the
 atlas `truncationChartedSpace`, consists of its points in the slice `{T} × ∂W` of the end. -/

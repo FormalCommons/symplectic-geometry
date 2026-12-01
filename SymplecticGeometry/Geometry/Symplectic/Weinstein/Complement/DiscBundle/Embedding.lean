@@ -23,10 +23,11 @@ the image under `completionMap` of the point `ψ_u (0, e φ)` of the completion.
 of `S × ℝ`, but only the times `u < T` matter.
 
 For `u < T` the point `ψ_u (0, e φ)` lies below the height `T`
-(`IsStrongFilling.completionHeight_flowOf_completionEnd_zero_lt`): up to time `0` it stays in `W`,
-and afterwards it is the point `(u, e φ)` of the end. So it lies in the charted interior of the
-truncation `{completionHeight ≤ T}`, and there `flowOutMap` is `truncationInteriorDiffeomorph`
-read in `M` (`flowOutMap_eq_truncationInteriorDiffeomorph`). From this:
+(`IsStrongFilling.completionHeight_flowOf_completionField_completionEnd_zero_lt`): up to time `0`
+it stays in `W`, and afterwards it is the point `(u, e φ)` of the end. So it is a point
+`flowOutInteriorPoint` of the charted interior of the truncation `{completionHeight ≤ T}`, and
+`flowOutMap` is `truncationInteriorDiffeomorph` at that point, read in `M`
+(`flowOutMap_eq_truncationInteriorDiffeomorph`). From this:
 
 * `flowOutMap` is a smooth local diffeomorphism at each `(φ, u)` with `u < T`: it is the swap of
   the factors, then `e`, then the flow-out `(u, x) ↦ ψ_u (0, x)`, a local diffeomorphism by Tau
@@ -46,19 +47,20 @@ read in `M` (`flowOutMap_eq_truncationInteriorDiffeomorph`). From this:
 ## Main definitions
 
 * `SymplecticGeometry.PowerBundle.flowOutMap`: the map `(φ, u) ↦ completionMap (ψ_u (0, e φ))`.
+* `SymplecticGeometry.PowerBundle.flowOutInteriorPoint`: for `u < T`, the point `ψ_u (0, e φ)` as
+  a point of the charted interior of the truncation `{completionHeight ≤ T}`.
 
 ## Main results
 
 * `SymplecticGeometry.PowerBundle.flowOutMap_eq_truncationInteriorDiffeomorph`: below `T`, it is
-  `truncationInteriorDiffeomorph` at the point `ψ_u (0, e φ)` of the interior of the truncation.
+  `truncationInteriorDiffeomorph` at `flowOutInteriorPoint`.
 * `SymplecticGeometry.PowerBundle.isLocalDiffeomorphAt_flowOutMap`,
   `SymplecticGeometry.PowerBundle.contMDiffOn_flowOutMap` and
   `SymplecticGeometry.PowerBundle.injOn_flowOutMap`: below `T` it is a smooth local
   diffeomorphism, and injective.
-* `SymplecticGeometry.PowerBundle.flowOutMap_of_nonneg`,
-  `SymplecticGeometry.PowerBundle.flowOutMap_eq_discBundleRadialPartialDiffeomorph` and
-  `SymplecticGeometry.PowerBundle.flowOutMap_radialTime`: for `u ≥ 0` it is `Ψ` after the radial
-  partial diffeomorphism.
+* `SymplecticGeometry.PowerBundle.flowOutMap_of_nonneg` and
+  `SymplecticGeometry.PowerBundle.flowOutMap_radialTime`: for `u ≥ 0` it is `Ψ` at the radius
+  `radialRadius k ε u`, and so `Ψ (discBundlePolar (φ, r))` at the radial time of `r`.
 
 ## References
 
@@ -142,17 +144,6 @@ theorem flowOutMap_of_nonneg
   simp
 
 omit [FiniteDimensional ℝ EB] [IB.Boundaryless] [FiniteDimensional ℝ E] [IsManifold I ∞ M] in
-/-- For `u ≥ 0`, the map `flowOutMap` at `(φ, u)` is `Ψ` at the image of `(φ, u)` under the
-radial partial diffeomorphism `discBundleRadialPartialDiffeomorph`. -/
-theorem flowOutMap_eq_discBundleRadialPartialDiffeomorph
-    (φ : ManifoldTotalSpace Circle (Fiber ℂ (PowerModel k) (PowerBundle ((f : B → M) *ᵖ P) k) ℂ))
-    {u : ℝ} (hu : 0 ≤ u) :
-    flowOutMap f hW ι e hk hε hkε hsrc he (φ, u) =
-      Ψ (discBundleRadialPartialDiffeomorph IB ((f : B → M) *ᵖ P) hk hkε (φ, u)) := by
-  rw [flowOutMap_of_nonneg f hW ι e hk hε hkε hsrc he φ hu,
-    coe_discBundleRadialPartialDiffeomorph]
-
-omit [FiniteDimensional ℝ EB] [IB.Boundaryless] [FiniteDimensional ℝ E] [IsManifold I ∞ M] in
 /-- **The flow-out map in the radius.** For a radius `0 < r ≤ ε`, the map `flowOutMap` sends
 `(φ, radialTime k ε r)` to `Ψ (discBundlePolar (φ, r))`. -/
 theorem flowOutMap_radialTime
@@ -167,13 +158,36 @@ theorem flowOutMap_radialTime
   rw [flowOutMap_of_nonneg f hW ι e hk hε hkε hsrc he φ (radialTime_nonneg hk' hkε hr.le hrε),
     radialRadius_radialTime hk' hkε hr.le hr']
 
+omit [FiniteDimensional ℝ EB] [IB.Boundaryless] [FiniteDimensional ℝ E] [IsManifold I ∞ M] in
+/-- **The flow-out point in the truncation.** Let `T = -log (1 - π k ε²)`. For `u < T`, the point
+`ψ_u (0, e φ)` of the completion, `ψ` the flow of `completionField`, as a point of the charted
+interior of the truncation `{completionHeight ≤ T}`, with the atlas `truncationChartedSpace`. -/
+def flowOutInteriorPoint
+    (φ : ManifoldTotalSpace Circle (Fiber ℂ (PowerModel k) (PowerBundle ((f : B → M) *ᵖ P) k) ℂ))
+    {u : ℝ} (hu : u < -log (1 - π * k * ε ^ 2)) :
+    letI := hW.truncationChartedSpace (neg_log_one_sub_pi_mul_sq_pos (Int.cast_pos.2 hk) hε hkε).le
+    (𝓡∂ (n + 1)).interior {z | hW.completionHeight z ≤ -log (1 - π * k * ε ^ 2)} :=
+  have hT := neg_log_one_sub_pi_mul_sq_pos (Int.cast_pos.2 hk) hε hkε
+  have hlt := hW.completionHeight_flowOf_completionField_completionEnd_zero_lt hT hu (e φ)
+  ⟨⟨_, hlt.le⟩, (IsStrongFilling.mem_interior_setOf_completionHeight_le_iff hT.le _).2 hlt⟩
+
+omit [FiniteDimensional ℝ EB] [IB.Boundaryless] [IsManifold IB ∞ B] [FiniteDimensional ℝ E]
+  [IsManifold I ∞ M] [ContMDiffFiberBundle ∞ Circle P I (𝓡 1)] in
+/-- The point `flowOutInteriorPoint φ u`, read in the completion, is `ψ_u (0, e φ)`. -/
+@[simp]
+theorem coe_flowOutInteriorPoint
+    (φ : ManifoldTotalSpace Circle (Fiber ℂ (PowerModel k) (PowerBundle ((f : B → M) *ᵖ P) k) ℂ))
+    {u : ℝ} (hu : u < -log (1 - π * k * ε ^ 2)) :
+    ((flowOutInteriorPoint f hW e hk hε hkε φ hu :
+        {z | hW.completionHeight z ≤ -log (1 - π * k * ε ^ 2)}) : hW.Completion) =
+      flowOf hW.completionField u (hW.completionEnd (0, e φ)) :=
+  (rfl)
+
 omit [FiniteDimensional ℝ E] [IsManifold I ∞ M] in
 /-- **Below `T`, the flow-out map goes through the interior of the truncation.** Let
-`T = -log (1 - π k ε²)`. If a point `z` of the charted interior of the truncation
-`{completionHeight ≤ T}` is the point `ψ_u (0, e φ)` of the completion, then `flowOutMap` sends
-`(φ, u)` to the image of `z` under `truncationInteriorDiffeomorph`. Such a `z` exists for each
-`u < T` (`IsStrongFilling.completionHeight_flowOf_completionEnd_zero_lt`,
-`IsStrongFilling.mem_interior_setOf_completionHeight_le_iff`). -/
+`T = -log (1 - π k ε²)`. For `u < T`, the map `flowOutMap` sends `(φ, u)` to the image under
+`truncationInteriorDiffeomorph` of the point `flowOutInteriorPoint φ u`, which is `ψ_u (0, e φ)`
+in the charted interior of the truncation `{completionHeight ≤ T}`. -/
 theorem flowOutMap_eq_truncationInteriorDiffeomorph
     (hs : ContMDiff I (I.prod 𝓘(ℝ, PowerModel k)) ∞
       fun x ↦ TotalSpace.mk' (PowerModel k) x (s x))
@@ -191,19 +205,14 @@ theorem flowOutMap_eq_truncationInteriorDiffeomorph
     (hcover : ∀ y : nonzeroOpens hs, (y : M) ∈ range ι ∨
         ∃ φ, ∃ r ∈ Ioo 0 ε, Ψ (discBundlePolar ((f : B → M) *ᵖ P) k (φ, r)) = y)
     (φ : ManifoldTotalSpace Circle (Fiber ℂ (PowerModel k) (PowerBundle ((f : B → M) *ᵖ P) k) ℂ))
-    (u : ℝ) :
-    letI := hW.truncationChartedSpace (neg_log_one_sub_pi_mul_sq_pos (Int.cast_pos.2 hk) hε hkε).le
-    ∀ z : (𝓡∂ (n + 1)).interior {z | hW.completionHeight z ≤ -log (1 - π * k * ε ^ 2)},
-      ((z : {z | hW.completionHeight z ≤ -log (1 - π * k * ε ^ 2)}) : hW.Completion) =
-          flowOf hW.completionField u (hW.completionEnd (0, e φ)) →
-        flowOutMap f hW ι e hk hε hkε hsrc he (φ, u) =
-          truncationInteriorDiffeomorph f hW ι hk hkε hsrc e he hs h0 hι hpq hε hιW hεr hcollar
-            hιinj hband hcover z := by
-  intro z hz
+    {u : ℝ} (hu : u < -log (1 - π * k * ε ^ 2)) :
+    flowOutMap f hW ι e hk hε hkε hsrc he (φ, u) =
+      truncationInteriorDiffeomorph f hW ι hk hkε hsrc e he hs h0 hι hpq hε hιW hεr hcollar
+        hιinj hband hcover (flowOutInteriorPoint f hW e hk hε hkε φ hu) := by
   have h := congrFun (val_comp_truncationInteriorDiffeomorph f hW ι hk hkε hsrc e he hs h0 hι hpq
-    hε hιW hεr hcollar hιinj hband hcover) z
-  rw [Function.comp_apply] at h
-  rw [h, hz, flowOutMap_def]
+    hε hιW hεr hcollar hιinj hband hcover) (flowOutInteriorPoint f hW e hk hε hkε φ hu)
+  rw [Function.comp_apply, coe_flowOutInteriorPoint] at h
+  rw [h, flowOutMap_def]
 
 omit [FiniteDimensional ℝ EB] [IB.Boundaryless] [FiniteDimensional ℝ E] [IsManifold I ∞ M] in
 /-- **The flow-out map is a local diffeomorphism below `T`.** Let `ι` be a smooth local
@@ -224,12 +233,9 @@ theorem isLocalDiffeomorphAt_flowOutMap
       (flowOutMap f hW ι e hk hε hkε hsrc he) (φ, u) := by
   have hT := neg_log_one_sub_pi_mul_sq_pos (Int.cast_pos.2 hk) hε hkε
   let _ := hW.truncationChartedSpace hT.le
-  have hlt := hW.completionHeight_flowOf_completionEnd_zero_lt hT hu (e φ)
-  -- The point `ψ_u (0, e φ)`, in the charted interior of the truncation.
-  let z : (𝓡∂ (n + 1)).interior {z | hW.completionHeight z ≤ -log (1 - π * k * ε ^ 2)} :=
-    ⟨⟨_, hlt.le⟩, (IsStrongFilling.mem_interior_setOf_completionHeight_le_iff hT.le _).2 hlt⟩
   have hq := isLocalDiffeomorphAt_completionMap_of_mem_interior f hW ι hk hε.le hkε hsrc e he hT.le
-    le_rfl hιW hεr hcollar z
+    le_rfl hιW hεr hcollar (flowOutInteriorPoint f hW e hk hε hkε φ hu)
+  rw [coe_flowOutInteriorPoint] at hq
   have hswap := (Diffeomorph.prodComm (IB.prod (𝓡 1)) 𝓘(ℝ)
     (ManifoldTotalSpace Circle (Fiber ℂ (PowerModel k) (PowerBundle ((f : B → M) *ᵖ P) k) ℂ))
     ℝ ∞).isLocalDiffeomorph (φ, u)
@@ -269,28 +275,23 @@ theorem injOn_flowOutMap
     InjOn (flowOutMap f hW ι e hk hε hkε hsrc he) {p | p.2 < -log (1 - π * k * ε ^ 2)} := by
   have hT := neg_log_one_sub_pi_mul_sq_pos (Int.cast_pos.2 hk) hε hkε
   let _ := hW.truncationChartedSpace hT.le
-  -- The point `ψ_u (0, e φ)`, in the charted interior of the truncation.
-  let z (p : ManifoldTotalSpace Circle
-      (Fiber ℂ (PowerModel k) (PowerBundle ((f : B → M) *ᵖ P) k) ℂ) × ℝ)
-      (hp : p.2 < -log (1 - π * k * ε ^ 2)) :
-      (𝓡∂ (n + 1)).interior {z | hW.completionHeight z ≤ -log (1 - π * k * ε ^ 2)} :=
-    ⟨⟨_, (hW.completionHeight_flowOf_completionEnd_zero_lt hT hp (e p.1)).le⟩,
-      (IsStrongFilling.mem_interior_setOf_completionHeight_le_iff hT.le _).2
-        (hW.completionHeight_flowOf_completionEnd_zero_lt hT hp (e p.1))⟩
   have hinj := injective_truncationInteriorMap f hW ι e.toHomeomorph hk hε.le hkε hsrc he hs h0
     hι hpq hT.le le_rfl hιinj hband
+  have hv := val_comp_truncationInteriorMap f hW ι e.toHomeomorph hk hε.le hkε hsrc he hs h0 hι
+    hpq hT.le le_rfl
   intro p hp q hq hpq'
-  have hz : z p hp = z q hq := hinj <| Subtype.ext <| by
-    have hv := val_comp_truncationInteriorMap f hW ι e.toHomeomorph hk hε.le hkε hsrc he hs h0 hι
-      hpq hT.le le_rfl
+  have hz : flowOutInteriorPoint f hW e hk hε hkε p.1 hp =
+      flowOutInteriorPoint f hW e hk hε hkε q.1 hq := by
+    refine hinj (Subtype.ext ?_)
+    have hp' := congrFun hv (flowOutInteriorPoint f hW e hk hε hkε p.1 hp)
+    have hq' := congrFun hv (flowOutInteriorPoint f hW e hk hε hkε q.1 hq)
+    rw [Function.comp_apply, coe_flowOutInteriorPoint] at hp' hq'
     rw [flowOutMap_def, flowOutMap_def] at hpq'
-    exact (congrFun hv (z p hp)).trans (hpq'.trans (congrFun hv (z q hq)).symm)
+    rw [hp', hq', hpq']
   have hzz : flowOf hW.completionField p.2 (hW.completionEnd (0, e p.1)) =
-      flowOf hW.completionField q.2 (hW.completionEnd (0, e q.1)) :=
-    congrArg
-      (fun w : (𝓡∂ (n + 1)).interior {z | hW.completionHeight z ≤ -log (1 - π * k * ε ^ 2)} ↦
-      ((w : {z | hW.completionHeight z ≤ -log (1 - π * k * ε ^ 2)}) :
-      hW.Completion)) hz
+      flowOf hW.completionField q.2 (hW.completionEnd (0, e q.1)) := by
+    rw [← coe_flowOutInteriorPoint f hW e hk hε hkε p.1 hp,
+      ← coe_flowOutInteriorPoint f hW e hk hε hkε q.1 hq, hz]
   have hG := hW.injective_flowOf_completionField_completionEnd_zero
     (a₁ := (p.2, e p.1)) (a₂ := (q.2, e q.1)) hzz
   simp only [Prod.mk.injEq, EmbeddingLike.apply_eq_iff_eq] at hG
