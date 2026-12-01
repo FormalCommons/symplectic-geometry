@@ -10,6 +10,7 @@ public import Mathlib.Geometry.Manifold.LocalDiffeomorph
 import TauCeti.Geometry.Manifold.LocalDiffeomorph.Basic
 import TauCeti.Geometry.Manifold.LocalDiffeomorph.OpenSubset
 import TauCeti.Geometry.Manifold.LocalDiffeomorph.Prod.Basic
+import TauCeti.Topology.OpenPartialHomeomorph.Constructions
 import TauCeti.Topology.Algebra.Module.ContinuousLinearMap.Invertible
 import SymplecticGeometry.Geometry.Manifold.ContMDiff.TimeExtension
 import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.Basic
@@ -107,7 +108,7 @@ theorem IsLocalDiffeomorphAt.restrict_unitInterval {n : WithTop ℕ∞} {g : ℝ
   obtain ⟨Φ, hΦ, -, hgΦ⟩ := hg.exists_partialDiffeomorph_eqOn isOpen_univ (mem_univ _)
   -- The inverse of `Φ` preserves the time.
   have hfst {q : ℝ × N} (hq : q ∈ Φ.target) : (Φ.symm q).1 = q.1 :=
-    congrArg Prod.fst ((hgΦ (Φ.map_target hq)).trans (Φ.right_inv hq))
+    Φ.toOpenPartialHomeomorph.fst_symm_of_fst_eq (fun p hp ↦ congrArg Prod.fst (hgΦ hp).symm) hq
   have hsymm {q : ℝ × N} (hq : q ∈ Φ.target) : (q.1, (Φ.symm q).2) = Φ.symm q :=
     Prod.ext (hfst hq).symm rfl
   -- The inclusions of `unitInterval × M` and `unitInterval × N` into `ℝ × M` and `ℝ × N`.
