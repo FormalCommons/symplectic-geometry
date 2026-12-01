@@ -10,7 +10,7 @@ import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 import SymplecticGeometry.Analysis.Calculus.FDeriv.LogNormSq
 
 /-!
-# Nondegeneracy of the real part of a holomorphic quadratic form
+# Nondegeneracy of holomorphic quadratic models
 
 For a continuous complex bilinear form `q` on a finite-dimensional complex normed space `V`,
 this file shows that the origin is a nondegenerate critical point of `z ↦ Re (q z z)` as soon as
@@ -94,12 +94,30 @@ theorem mem_radical_hessianQuadraticForm_mul_norm_sq_add_re_apply_self_iff
   · rw [h u]
     simp
 
-/-- The function `z ↦ -log ‖w + q z z‖`, for `w ≠ 0`, is `C²` and critical at the origin, with
-Hessian `v ↦ -2 Re (q v v / w)` there. -/
-private theorem neg_log_norm_add_apply_self (q : E →L[ℂ] E →L[ℂ] ℂ) {w : ℂ} (hw : w ≠ 0) :
-    ContDiffAt ℝ 2 (fun z ↦ -Real.log ‖w + q z z‖) 0 ∧
-      fderiv ℝ (fun z ↦ -Real.log ‖w + q z z‖) 0 = 0 ∧
-      ∀ v, hessianQuadraticForm (fun z ↦ -Real.log ‖w + q z z‖) 0 v = -2 * (q v v / w).re := by
+/-- For `w ≠ 0`, the function `z ↦ -log ‖w + q z z‖` is `C²` at the origin. -/
+theorem contDiffAt_neg_log_norm_add_apply_self (q : E →L[ℂ] E →L[ℂ] ℂ) {w : ℂ} (hw : w ≠ 0) :
+    ContDiffAt ℝ 2 (fun z ↦ -Real.log ‖w + q z z‖) 0 := by
+  have hF : ContDiffAt ℝ 2 (fun z : E ↦ w + q z z) 0 :=
+    contDiffAt_const.add (q.contDiff_apply_self.restrict_scalars ℝ).contDiffAt
+  have hF0 : w + q 0 0 ≠ 0 := by simpa using hw
+  exact (ContDiffAt.log (hF.norm ℝ hF0) (norm_ne_zero_iff.2 hF0)).neg
+
+/-- For `w ≠ 0`, the origin is a critical point of `z ↦ -log ‖w + q z z‖`. -/
+theorem fderiv_neg_log_norm_add_apply_self (q : E →L[ℂ] E →L[ℂ] ℂ) {w : ℂ} (hw : w ≠ 0) :
+    fderiv ℝ (fun z ↦ -Real.log ‖w + q z z‖) 0 = 0 := by
+  have hF : HasFDerivAt (fun z : E ↦ w + q z z) (0 : E →L[ℝ] ℂ) 0 := by
+    simpa using ((q.hasFDerivAt_apply_self 0).restrictScalars ℝ).const_add w
+  have hF0 : w + q 0 0 ≠ 0 := by simpa using hw
+  have hg : DifferentiableAt ℝ (fun y : ℂ ↦ -Real.log ‖y‖) (w + q 0 0) :=
+    (ContDiffAt.log (contDiffAt_id.norm ℝ hF0) (norm_ne_zero_iff.2 hF0)).neg.differentiableAt
+      one_ne_zero
+  simpa [Function.comp_def] using (hg.hasFDerivAt.comp (0 : E) hF).fderiv
+
+/-- For `w ≠ 0`, the Hessian at the origin of `z ↦ -log ‖w + q z z‖` is
+`v ↦ -2 Re (q v v / w)`. -/
+theorem hessianQuadraticForm_neg_log_norm_add_apply_self (q : E →L[ℂ] E →L[ℂ] ℂ) {w : ℂ}
+    (hw : w ≠ 0) (v : E) :
+    hessianQuadraticForm (fun z ↦ -Real.log ‖w + q z z‖) 0 v = -2 * (q v v / w).re := by
   set qR := q.bilinearRestrictScalars ℝ
   set F : E → ℂ := fun z ↦ w + qR z z
   have hF : ContDiffAt ℝ 2 F 0 := (contDiffAt_const.add qR.contDiff_apply_self.contDiffAt)
@@ -112,21 +130,26 @@ private theorem neg_log_norm_add_apply_self (q : E →L[ℂ] E →L[ℂ] ℂ) {w
       (-(1 / 2) : ℝ) • fun z ↦ Real.log (‖F z‖ ^ 2) := by
     funext z
     simp [F, qR, Real.log_pow]
-  have hlog : ContDiffAt ℝ 2 (fun z ↦ Real.log (‖F z‖ ^ 2)) 0 :=
-    ContDiffAt.log (hF.norm_sq ℝ) (pow_ne_zero 2 (norm_ne_zero_iff.2 hF0))
-  rw [heq]
-  -- `by exact` unfolds the scalar multiple of a function to the pointwise one.
-  refine ⟨by exact hlog.const_smul (-(1 / 2) : ℝ), ?_, fun v ↦ ?_⟩
-  · ext u
-    rw [fderiv_const_smul (hlog.differentiableAt two_ne_zero), smul_apply,
-      SymplecticGeometry.fderiv_log_norm_sq_apply ℝ (hF.differentiableAt two_ne_zero) hF0, hdF]
-    simp
-  · rw [hessianQuadraticForm_smul, smul_apply, hessianQuadraticForm_apply,
-      SymplecticGeometry.fderiv_fderiv_log_norm_sq_apply hF hF0, hdF, hd2F]
-    simp only [F, qR, zero_apply, inner_zero_left, mul_zero, zero_mul, zero_div, add_zero,
-      sub_zero, map_zero, smul_eq_mul, add_apply, flip_apply, bilinearRestrictScalars_apply_apply,
-      Complex.inner, div_re, Complex.sq_norm, mul_re, conj_re, conj_im, add_re, add_im, zero_re]
-    ring
+  rw [heq, hessianQuadraticForm_smul, smul_apply, hessianQuadraticForm_apply,
+    SymplecticGeometry.fderiv_fderiv_log_norm_sq_apply hF hF0, hdF, hd2F]
+  simp only [F, qR, zero_apply, inner_zero_left, mul_zero, zero_mul, zero_div, add_zero,
+    sub_zero, map_zero, smul_eq_mul, add_apply, flip_apply, bilinearRestrictScalars_apply_apply,
+    Complex.inner, div_re, Complex.sq_norm, mul_re, conj_re, conj_im, add_re, add_im, zero_re]
+  ring
+
+/-- For `w ≠ 0` and real `c`, the origin is a critical point of
+`z ↦ -log ‖w + q z z‖ + c ‖z‖ ^ 2`. -/
+theorem fderiv_neg_log_norm_add_apply_self_add_mul_norm_sq (q : E →L[ℂ] E →L[ℂ] ℂ) {w : ℂ}
+    (hw : w ≠ 0) (c : ℝ) :
+    fderiv ℝ (fun z ↦ -Real.log ‖w + q z z‖ + c * ‖z‖ ^ 2) 0 = 0 := by
+  have hn : DifferentiableAt ℝ (fun z : E ↦ c * ‖z‖ ^ 2) 0 :=
+    (contDiffAt_const.mul (contDiff_norm_sq ℂ).contDiffAt).differentiableAt two_ne_zero
+  rw [fderiv_fun_add ((contDiffAt_neg_log_norm_add_apply_self q hw).differentiableAt
+    two_ne_zero) hn, fderiv_neg_log_norm_add_apply_self q hw, zero_add]
+  -- The real inner product of `E` is not a global instance; it is only needed to take this
+  -- derivative.
+  let := InnerProductSpace.complexToReal (G := E)
+  simpa using ((hasStrictFDerivAt_norm_sq (0 : E)).hasFDerivAt.const_mul c).fderiv
 
 /-- For `w ≠ 0` and a continuous complex bilinear form `q`, the Hessian at the origin of
 `z ↦ -log ‖w + q z z‖ + c ‖z‖ ^ 2` is `v ↦ 2 c ‖v‖ ^ 2 - 2 Re (q v v / w)`. -/
@@ -134,13 +157,13 @@ theorem hessianQuadraticForm_neg_log_norm_add_apply_self_add_mul_norm_sq
     (q : E →L[ℂ] E →L[ℂ] ℂ) {w : ℂ} (hw : w ≠ 0) (c : ℝ) (v : E) :
     hessianQuadraticForm (fun z ↦ -Real.log ‖w + q z z‖ + c * ‖z‖ ^ 2) 0 v =
       2 * c * ‖v‖ ^ 2 - 2 * (q v v / w).re := by
-  obtain ⟨hf, -, hH⟩ := neg_log_norm_add_apply_self q hw
+  have hf := contDiffAt_neg_log_norm_add_apply_self q hw
   have hn : ContDiffAt ℝ 2 (c • fun z : E ↦ ‖z‖ ^ 2) 0 :=
     ((contDiff_norm_sq ℂ).const_smul c).contDiffAt
   have h := congr($(hessianQuadraticForm_add hf hn) v)
   simp only [Pi.add_def, Pi.smul_apply, smul_eq_mul] at h
-  rw [h, _root_.add_apply, hH, hessianQuadraticForm_smul, _root_.smul_apply,
-    hessianQuadraticForm_norm_sq_complex, smul_eq_mul]
+  rw [h, _root_.add_apply, hessianQuadraticForm_neg_log_norm_add_apply_self q hw,
+    hessianQuadraticForm_smul, _root_.smul_apply, hessianQuadraticForm_norm_sq_complex, smul_eq_mul]
   ring
 
 /-- **Nondegeneracy of a logarithmic quadratic model.** On a finite-dimensional complex inner
@@ -155,7 +178,7 @@ theorem isNondegenerateCriticalPoint_neg_log_norm_add_apply_self_add_mul_norm_sq
     IsNondegenerateCriticalPoint (fun z ↦ -Real.log ‖w + q z z‖ + c * ‖z‖ ^ 2) 0 ↔
       ∀ v, (∀ u, (q.flip + q) v u = 2 * c * w * ⟪v, u⟫_ℂ) → v = 0 := by
   have : FiniteDimensional ℝ E := FiniteDimensional.complexToReal E
-  obtain ⟨hf, hd, -⟩ := neg_log_norm_add_apply_self q hw
+  have hf := contDiffAt_neg_log_norm_add_apply_self q hw
   have hn : ContDiffAt ℝ 2 (fun z : E ↦ c * ‖z‖ ^ 2) 0 :=
     (contDiffAt_const.mul (contDiff_norm_sq ℂ).contDiffAt)
   have hH : hessianQuadraticForm (fun z ↦ -Real.log ‖w + q z z‖ + c * ‖z‖ ^ 2) 0 =
@@ -168,19 +191,13 @@ theorem isNondegenerateCriticalPoint_neg_log_norm_add_apply_self_add_mul_norm_sq
   rw [isNondegenerateCriticalPoint_iff_hessianQuadraticForm_nondegenerate, hH,
     QuadraticMap.nondegenerate_iff_radical_eq_bot, Submodule.eq_bot_iff]
   simp only [mem_radical_hessianQuadraticForm_mul_norm_sq_add_re_apply_self_iff]
-  have hfd : fderiv ℝ (fun z ↦ -Real.log ‖w + q z z‖ + c * ‖z‖ ^ 2) 0 = 0 := by
-    rw [fderiv_fun_add (hf.differentiableAt two_ne_zero) (hn.differentiableAt two_ne_zero),
-      hd, zero_add]
-    -- The real inner product of `E` is not a global instance; it is only needed to take this
-    -- derivative.
-    let := InnerProductSpace.complexToReal (G := E)
-    simpa using ((hasStrictFDerivAt_norm_sq (0 : E)).hasFDerivAt.const_mul c).fderiv
   have hq (v u : E) : (((-w⁻¹) • q).flip + (-w⁻¹) • q) v u = -(2 * c) * ⟪v, u⟫_ℂ ↔
       (q.flip + q) v u = 2 * c * w * ⟪v, u⟫_ℂ := by
     simp only [add_apply, flip_apply, smul_apply, smul_eq_mul]
     rw [← mul_add, neg_mul, neg_mul, neg_inj, inv_mul_eq_iff_eq_mul₀ hw]
     constructor <;> intro h <;> linear_combination h
-  simp only [hq, and_iff_right (hf.add hn), and_iff_right hfd]
+  simp only [hq, and_iff_right (hf.add hn),
+    and_iff_right (fderiv_neg_log_norm_add_apply_self_add_mul_norm_sq q hw c)]
 
 end ContinuousLinearMap
 
