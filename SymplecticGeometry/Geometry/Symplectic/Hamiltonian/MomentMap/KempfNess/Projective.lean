@@ -49,8 +49,8 @@ is invariant under the elements that act by unitary matrices, and `J` under ever
 * `SymplecticGeometry.mpullback_smul_fubiniStudyForm`: the pull-back of the Fubini–Study form
   `SymplecticGeometry.fubiniStudyForm n` along `[v] ↦ [g • v]`, for `g` acting on `ℂⁿ⁺¹` by a
   unitary matrix, is the Fubini–Study form. This is
-  `SymplecticGeometry.mpullback_unitary_fubiniStudyForm`, since `g • ·` is Tau Ceti's
-  `Projectivization.mapDiffeomorph` of that matrix.
+  `SymplecticGeometry.mpullback_unitary_smul_fubiniStudyForm`, since `g • ·` is the action of
+  that matrix.
 * `SymplecticGeometry.isComplexifiedAction_projectivization`: the complexified action. The
   fundamental vector field of `ζ` at `[y]` is the image of `X_ζ y` under the differential of the
   projection `Projectivization.mkNonzero` (`Projectivization.fundamentalVectorField_mk`), and
@@ -164,13 +164,12 @@ theorem mpullback_smul_fubiniStudyForm {K : Type*} [Group K]
     (hU : ∀ v : Fin (n + 1) → ℂ, g • v = (U : Matrix (Fin (n + 1)) (Fin (n + 1)) ℂ) *ᵥ v) :
     SmoothForm.mpullback (fun x : ℙ ℂ (Fin (n + 1) → ℂ) ↦ g • x) (contMDiff_const_smul g)
       (fubiniStudyForm n) = fubiniStudyForm n := by
-  have h : (fun x : ℙ ℂ (Fin (n + 1) → ℂ) ↦ g • x) =
-      ⇑(mapDiffeomorph (UnitaryGroup.toLinearEquiv U) ∞) := by
+  have h : (fun x : ℙ ℂ (Fin (n + 1) → ℂ) ↦ g • x) = fun x ↦ U • x := by
     funext x
     induction x using ind with
-    | h v hv => simp [smul_mk, map_mk, UnitaryGroup.toLinearEquiv, hU]
+    | h v hv => simp [smul_mk, Submonoid.smul_def, smul_eq_mulVec, hU]
   simp only [h]
-  exact mpullback_unitary_fubiniStudyForm U
+  exact mpullback_unitary_smul_fubiniStudyForm U
 
 section Moment
 
@@ -647,10 +646,6 @@ theorem not_isSemistable_projectivization_mk [I.Boundaryless] [IC.Boundaryless] 
   have := h.contMDiffSMul
   have : T2Space G := I.t2Space_of_lieGroup ∞
   let := (compatible_fubiniStudyForm (n := n)).riemannianBundle
-  have : IsContMDiffRiemannianBundle 𝓘(ℝ, Fin n → ℂ) 1 (Fin n → ℂ)
-      (fun x : ℙ ℂ (Fin (n + 1) → ℂ) ↦ TangentSpace 𝓘(ℝ, Fin n → ℂ) x) :=
-    have := (compatible_fubiniStudyForm (n := n)).isContMDiffRiemannianBundle
-    IsContMDiffRiemannianBundle.of_le (n := ∞) (by simp)
   obtain ⟨B, hBs, hBp, hBG⟩ :=
     Lie.exists_isSymm_posDef_isInvariantForm_adjointRepresentation (I := I) (G := G)
   rw [isSemistable_iff_bddBelow_kempfNessFunction (isComplexifiedAction_projectivization h)
@@ -712,10 +707,6 @@ theorem exists_mem_nonzeroPeriods_tendsto_smul_zero [I.Boundaryless] [IC.Boundar
   have hsmulG (g : G) (w : Fin (n + 1) → ℂ) : g • w = φ g • w := by
     rw [← h.toHom_smul, hsmul, ← hφ, Subgroup.smul_def, Units.smul_def, Matrix.smul_eq_mulVec]
   let := (compatible_fubiniStudyForm (n := n)).riemannianBundle
-  have : IsContMDiffRiemannianBundle 𝓘(ℝ, Fin n → ℂ) 1 (Fin n → ℂ)
-      (fun x : ℙ ℂ (Fin (n + 1) → ℂ) ↦ TangentSpace 𝓘(ℝ, Fin n → ℂ) x) :=
-    have := (compatible_fubiniStudyForm (n := n)).isContMDiffRiemannianBundle
-    IsContMDiffRiemannianBundle.of_le (n := ∞) (by simp)
   obtain ⟨B, hBs, hBp, hBG⟩ :=
     Lie.exists_isSymm_posDef_isInvariantForm_adjointRepresentation (I := I) (G := G)
   obtain ⟨l, hl, hpos⟩ := exists_momentWeight_pos_of_not_isSemistable

@@ -17,6 +17,7 @@ public import SymplecticGeometry.Geometry.Manifold.FiberBundle.Associated.Pullba
 import SymplecticGeometry.Topology.VectorBundle.Associated.Pullback
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.CovariantDerivative.AlongMap
 import SymplecticGeometry.Data.Bundle
+import SymplecticGeometry.Geometry.Manifold.VectorBundle.CovariantDerivative.UnitSection
 
 /-!
 # The primitive of the symplectic form away from the zeros of a section
@@ -46,9 +47,9 @@ pull-back of `λ_s` extends across the zeros of `r`: moved into `PowerBundle (g 
 section `ŝ` has its own primitive for the pulled-back connection form `g^* α`, which is smooth
 wherever `ŝ` does not vanish, and it agrees with the pull-back of `λ_s` where `s ∘ g` does not
 vanish. Near such a point `r` has a constant sign, so the pull-back of `u` is `± ‖ŝ‖⁻¹ • ŝ`, and
-the phase form does not see the sign (`SymplecticGeometry.phaseForm_powerConnection_neg`); the
-naturality of the phase form
-(`SymplecticGeometry.phaseForm_powerConnection_mpullback_pullbackLift`) gives the rest.
+the phase form does not see the sign
+(`CovariantDerivative.phaseForm_smul_of_eventuallyEq_one_or_neg_one`); the naturality of the
+phase form (`SymplecticGeometry.phaseForm_powerConnection_mpullback_pullbackLift`) gives the rest.
 
 On a slice where `g` factors as `f ∘ π` through the projection `π` of the bundle `S` of unitary
 frames of `PowerBundle (f *ᵖ P) k`, along a map `j : S → X`, and where `ŝ ∘ j` is a positive
@@ -171,7 +172,8 @@ variable (α k) in
 /-- The value of `zeroSetPrimitive` on a tangent vector `v` at `x`:
 `λ_s(v) = -(2πk)⁻¹ β_x v` for the phase form
 `β_x = (powerConnection α k).phaseForm (fun _ ↦ Complex.I • .id ℝ _) u x`, so
-`β_x v = ⟪i u x, D_k u x v⟫` for `u = ‖s‖⁻¹ • s` (`CovariantDerivative.phaseForm_apply`). -/
+`β_x v = ⟪i u x, D_k u x v⟫` for `u = ‖s‖⁻¹ • s`
+(`CovariantDerivative.phaseForm_smul_id_apply`). -/
 theorem zeroSetPrimitive_apply (hα : IsCircleConnectionForm α)
     (hs : ContMDiff IB (IB.prod 𝓘(ℝ, PowerModel k)) ∞
       (fun y ↦ TotalSpace.mk' (PowerModel k) y (s y)))
@@ -285,7 +287,7 @@ theorem zeroSetPrimitive_apply_mfderiv (hα : IsCircleConnectionForm α)
     · refine Or.inl ((hr.eventually (lt_mem_nhds h)).mono fun q hq ↦ ?_)
       rw [abs_of_pos hq]
       field_simp [hq.ne']
-  rw [hw, phaseForm_powerConnection_smul_of_eventuallyEq_one_or_neg_one _ k hû hc]
+  rw [hw, CovariantDerivative.phaseForm_smul_of_eventuallyEq_one_or_neg_one _ _ hû hc]
 
 
 variable {EB' HB' B' : Type*} [NormedAddCommGroup EB'] [NormedSpace ℝ EB'] [TopologicalSpace HB']

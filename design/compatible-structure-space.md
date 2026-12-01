@@ -513,8 +513,7 @@ notation of the file):
   ω.compatibleSpaceComplexStructure`.
 - the `instance : RiemannianBundle (fun J : 𝒥 ω ↦ TangentSpace 𝓘 J)`,
   `compatible_compatibleSpaceForm.riemannianBundle`,
-  with its `IsContMDiffRiemannianBundle` and `IsContinuousRiemannianBundle`
-  instances, and `inner_compatibleSpace (a b : TangentSpace 𝓘 J) :
+  with its `IsContinuousRiemannianBundle` instance, and `inner_compatibleSpace (a b : TangentSpace 𝓘 J) :
   ⟪a, b⟫ = 2⁻¹ * trace ↑(D J a * D J b)`.
 - `mpullback_compatibleTransport_compatibleSpaceForm` (`Ω` is invariant) and
   `ω.compatibleTransportIsometry (hΨ) : RiemannianIsometry 𝓘 𝓘 (𝒥 ω) (𝒥 ω)`,

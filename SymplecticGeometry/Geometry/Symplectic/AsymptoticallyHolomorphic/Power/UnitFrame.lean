@@ -15,6 +15,7 @@ import SymplecticGeometry.Geometry.Manifold.VectorBundle.CovariantDerivative.Sca
 import SymplecticGeometry.Topology.FiberBundle.Associated.Basic
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.Riemannian.Norm
 import TauCeti.Geometry.Manifold.VectorBundle.CovariantDerivative.Metric.Basic
+import SymplecticGeometry.Geometry.Manifold.VectorBundle.CovariantDerivative.UnitSection
 
 /-!
 # Unit sections of the powers of a principal circle bundle
@@ -70,9 +71,6 @@ every point, gives `D_k s x v = (dρ_x v + i ρ(x) β_x v) • u x`
 * `SymplecticGeometry.contMDiff_inv_norm_smul_and_norm_eq_one`: a smooth section `s` with no
   zero gives the smooth section `‖s‖⁻¹ • s` of norm one.
 * `SymplecticGeometry.phaseForm_powerConnection_neg`: `u` and `-u` have the same phase form.
-* `SymplecticGeometry.phaseForm_powerConnection_smul_of_eventuallyEq_one_or_neg_one`: `u` and
-  `c • u` have the same phase form, for a real function `c` that is `1` near the point, or
-  `-1` near it.
 * `SymplecticGeometry.powerConnection_eq_I_mul_phaseForm_smul`: on a section `u` of
   norm one near `y`, `D_k u y v = (i β_y v) • u y` for the phase form `β_y` of `u` at `y`.
 * `SymplecticGeometry.phaseForm_powerConnection_apply_eq_frame`: the form `⟪i s, D_k s⟫` in a
@@ -138,12 +136,6 @@ theorem contMDiff_inv_norm_smul_and_norm_eq_one {s : Π y, PowerBundle P k y}
       ∀ y, ‖‖s y‖⁻¹ • s y‖ = 1 :=
   ⟨hs.inv_norm_smul_bundle h0, fun y ↦ norm_smul_inv_norm (h0 y)⟩
 
-/-- The phase form for `D_k` and multiplication by `i` vanishes at a zero of the section. -/
-theorem phaseForm_powerConnection_of_eq_zero {u : Π y, PowerBundle P k y} {y : B} (hy : u y = 0) :
-    (powerConnection α k).phaseForm (fun _ ↦ Complex.I • .id ℝ _) u y = 0 := by
-  ext v
-  simp [hy]
-
 /-- The phase form for `D_k` and multiplication by `i` is even in the section: `u` and `-u` have
 the same phase form. -/
 @[simp]
@@ -152,39 +144,6 @@ theorem phaseForm_powerConnection_neg (u : Π y, PowerBundle P k y) (y : B) :
       (powerConnection α k).phaseForm (fun _ ↦ Complex.I • .id ℝ _) u y := by
   ext v
   simp
-
-/-- The phase form at `y`, for `D_k` and multiplication by `i`, of a section differentiable at
-`y` depends only on the germ of the section at `y`. -/
-theorem phaseForm_powerConnection_congr_of_eventuallyEq {u u' : Π y, PowerBundle P k y} {y : B}
-    (hu : MDifferentiableAt IB (IB.prod 𝓘(ℝ, PowerModel k))
-      (fun z ↦ TotalSpace.mk' (PowerModel k) z (u z)) y)
-    (h : u =ᶠ[𝓝 y] u') :
-    (powerConnection α k).phaseForm (fun _ ↦ Complex.I • .id ℝ _) u y =
-      (powerConnection α k).phaseForm (fun _ ↦ Complex.I • .id ℝ _) u' y := by
-  have hu' : MDifferentiableAt IB (IB.prod 𝓘(ℝ, PowerModel k))
-      (fun z ↦ TotalSpace.mk' (PowerModel k) z (u' z)) y :=
-    hu.congr_of_eventuallyEq <| h.mono fun z hz ↦
-      congrArg (TotalSpace.mk' (PowerModel k) z) hz.symm
-  ext v
-  rw [CovariantDerivative.phaseForm_apply, CovariantDerivative.phaseForm_apply, h.eq_of_nhds,
-    (powerConnection α k).isCovariantDerivativeOn.congr_of_eventuallyEq hu hu' Filter.univ_mem h]
-
-/-- Multiplying a section differentiable at `y` by a real function that is `1` near `y`, or `-1`
-near `y`, does not change its phase form for `D_k` and multiplication by `i` at `y`. -/
-theorem phaseForm_powerConnection_smul_of_eventuallyEq_one_or_neg_one
-    {u : Π y, PowerBundle P k y} {c : B → ℝ} {y : B}
-    (hu : MDifferentiableAt IB (IB.prod 𝓘(ℝ, PowerModel k))
-      (fun z ↦ TotalSpace.mk' (PowerModel k) z (u z)) y)
-    (hc : (∀ᶠ z in 𝓝 y, c z = 1) ∨ ∀ᶠ z in 𝓝 y, c z = -1) :
-    (powerConnection α k).phaseForm (fun _ ↦ Complex.I • .id ℝ _) (fun z ↦ c z • u z) y =
-      (powerConnection α k).phaseForm (fun _ ↦ Complex.I • .id ℝ _) u y := by
-  refine Eq.symm ?_
-  rcases hc with hc | hc
-  · have h (z : B) (hz : c z = 1) : u z = c z • u z := by rw [hz, one_smul]
-    exact phaseForm_powerConnection_congr_of_eventuallyEq α k hu (hc.mono h)
-  · have h (z : B) (hz : c z = -1) : u z = -(c z • u z) := by rw [hz, neg_one_smul, neg_neg]
-    rw [← phaseForm_powerConnection_neg α k (fun z ↦ c z • u z)]
-    exact phaseForm_powerConnection_congr_of_eventuallyEq α k hu (hc.mono h)
 
 variable [∀ b, Nonempty (P b)]
 
@@ -198,8 +157,7 @@ theorem powerConnection_eq_I_mul_phaseForm_smul {u : Π y, PowerBundle P k y} {y
     powerConnection α k u y v =
       (Complex.I * ((powerConnection α k).phaseForm (fun _ ↦ Complex.I • .id ℝ _) u y v : ℂ)) •
         u y := by
-  rw [CovariantDerivative.phaseForm_apply, smul_apply,
-    ContinuousLinearMap.id_apply]
+  rw [CovariantDerivative.phaseForm_smul_id_apply]
   refine eq_I_mul_real_inner_smul_of_real_inner_eq_zero (PowerBundle.finrank_eq_one P k y)
     hnorm.self_of_nhds ?_
   -- `D_k` is metric and `⟪u, u⟫ = 1` near `y`, so `D_k u y v` is orthogonal to `u y`.
@@ -236,8 +194,7 @@ theorem phaseForm_powerConnection_apply_eq_frame (hα : IsCircleConnectionForm �
     (powerConnection α k).phaseForm (fun _ ↦ Complex.I • .id ℝ _) s x v =
       ⟪Complex.I • f x, mvfderiv IB f x v⟫_ℝ + k * TauCeti.mpullback IB (IB.prod (𝓡 1))
         (fun y ↦ ManifoldTotalSpace.homeomorph Circle P ⟨y, σ y⟩) α.val x ![v] := by
-  rw [CovariantDerivative.phaseForm_apply, smul_apply,
-    ContinuousLinearMap.id_apply, powerConnection_apply_frame α k hα
+  rw [CovariantDerivative.phaseForm_smul_id_apply, powerConnection_apply_frame α k hα
       ((hσ.contMDiffAt (hU.mem_nhds hx)).mdifferentiableAt (by simp)) hf
       (Filter.eventually_of_mem (hU.mem_nhds hx) hs), hs x hx,
     ← AssociatedBundle.mk_smul_scalar, AssociatedBundle.inner_mk, inner_add_right,
