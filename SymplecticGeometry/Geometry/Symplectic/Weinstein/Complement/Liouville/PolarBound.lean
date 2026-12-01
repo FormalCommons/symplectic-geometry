@@ -10,6 +10,7 @@ public import TauCeti.Topology.VectorBundle.Riemannian.Hermitian
 import SymplecticGeometry.Geometry.Symplectic.Weinstein.Complement.Liouville.PolarCircle
 import SymplecticGeometry.Topology.VectorBundle.LowerBound
 import SymplecticGeometry.Topology.VectorBundle.Prod
+import TauCeti.Analysis.Normed.Operator.Prod
 
 /-!
 # Bounds along the tube in polar coordinates
@@ -187,19 +188,10 @@ theorem exists_norm_le_mul_norm_comp_mfderiv_comp_discBundlePolar [CompactSpace 
   -- Off the slice, the Hadamard quotient `q p` is `r⁻¹ • dg_p (ξ φ, 0)`.
   rw [← inv_smul_smul₀ hr (hadamardQuotient (IB.prod (𝓡 1)) E (V := TangentSpace I) _ _ p),
     smul_hadamardQuotient_mfderiv_rightFundamentalVectorField (hKW (hmem.2 hp)).2]
-  refine ContinuousLinearMap.opNorm_le_bound _ (by positivity) fun v ↦ ?_
-  obtain ⟨w, t⟩ := v
-  simp only [ContinuousLinearMap.comp_apply, ContinuousLinearMap.coprod_apply,
-    ContinuousLinearMap.toSpanSingleton_apply, map_add, _root_.map_smul, smul_eq_mul]
-  refine (norm_add_le _ _).trans ?_
-  rw [add_mul]
-  gcongr ?_ + ?_
-  · rw [← ContinuousLinearMap.comp_apply]
-    exact ((ℓ.comp _).le_opNorm w).trans (by gcongr; exact norm_fst_le (w, t))
-  · rw [norm_mul, norm_mul, norm_inv, Real.norm_eq_abs, Real.norm_eq_abs, Real.norm_eq_abs,
-      mul_comm |t|]
-    gcongr
-    exact norm_snd_le (w, t)
+  rw [ContinuousLinearMap.comp_coprod, ContinuousLinearMap.comp_toSpanSingleton,
+    _root_.map_smul]
+  refine (ContinuousLinearMap.opNorm_coprod_le _ _).trans ?_
+  simp
 
 end PowerBundle
 
