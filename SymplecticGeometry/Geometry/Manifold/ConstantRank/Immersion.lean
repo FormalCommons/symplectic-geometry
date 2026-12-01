@@ -14,6 +14,7 @@ import SymplecticGeometry.Geometry.Manifold.Immersion.Basic
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.Sigma
 import SymplecticGeometry.Topology.Sets.Opens.Basic
 import TauCeti.Geometry.Manifold.LocalDiffeomorph.OpenSubset
+import TauCeti.Topology.Compactness.Lindelof
 import TauCeti.Geometry.Manifold.MFDeriv.Basic
 import TauCeti.Geometry.Manifold.MFDeriv.Opens
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.Opens
@@ -77,7 +78,7 @@ theorem ContMDiff.exists_isImmersion_range_eq_of_mfderivRank_eq [FiniteDimension
             (LinearMap.range (mfderiv 𝓘(𝕜, EuclideanSpace 𝕜 (Fin r)) J ι z).toLinearMap) := by
   have := FiniteDimensional.completeSpace 𝕜 F
   -- For an empty `M`, the source is an empty disjoint union.
-  rcases isEmpty_or_nonempty M with hM | ⟨⟨x₀⟩⟩
+  rcases isEmpty_or_nonempty M with hM | hM
   · refine ⟨Σ _ : ULift.{v} ℕ, (⊥ : Opens (EuclideanSpace 𝕜 (Fin r))), inferInstance,
       inferInstance, inferInstance, inferInstance, inferInstance, isEmptyElim,
       IsImmersion.of_isEmpty _ J n _, ?_,
@@ -92,15 +93,11 @@ theorem ContMDiff.exists_isImmersion_range_eq_of_mfderivRank_eq [FiniteDimension
     exact h
   choose V U q g hV hxV _ hU hqV hgq hq hqs hg hgi using hfac
   -- Countably many of the `V x` cover `M`.
-  obtain ⟨s, hs, hcover⟩ := TopologicalSpace.countable_cover_nhds fun x ↦ (hV x).mem_nhds (hxV x)
-  have hsne : s.Nonempty := by
-    obtain ⟨y, hy, -⟩ := mem_iUnion₂.1 (hcover ▸ mem_univ x₀ : x₀ ∈ ⋃ x ∈ s, V x)
-    exact ⟨y, hy⟩
-  obtain ⟨e₀, rfl⟩ := hs.exists_eq_range hsne
+  obtain ⟨e₀, hcover⟩ :=
+    TauCeti.exists_seq_iUnion_eq_univ_of_mem_nhds fun x ↦ (hV x).mem_nhds (hxV x)
   let e : ULift.{v} ℕ → M := e₀ ∘ ULift.down
-  have hcover' : ⋃ i, V (e i) = univ := by
-    rw [biUnion_range] at hcover
-    exact ULift.down_surjective.iUnion_comp (V ∘ e₀) |>.trans hcover
+  have hcover' : ⋃ i, V (e i) = univ :=
+    ULift.down_surjective.iUnion_comp (V ∘ e₀) |>.trans hcover
   -- The pieces of the source and the map on their disjoint union.
   let W (i : ULift.{v} ℕ) : Opens (EuclideanSpace 𝕜 (Fin r)) := ⟨U (e i), hU (e i)⟩
   let ι : (Σ i, W i) → N := fun z ↦ g (e z.1) z.2
