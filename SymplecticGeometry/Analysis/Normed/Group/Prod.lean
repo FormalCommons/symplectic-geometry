@@ -16,7 +16,9 @@ half the norm of the pair, then the norm of the pair is that of its second compo
 (`Prod.norm_eq_norm_snd_of_two_mul_norm_fst_le`), which is then at most twice the norm of the
 second component (`Prod.norm_le_two_mul_norm_snd_of_two_mul_norm_fst_le`).
 Where twice the norm of the first component is at least that of the pair, the first component is
-nonzero if the second one is (`Prod.fst_ne_zero_of_norm_le_two_mul_norm_fst`).
+nonzero if the second one is (`Prod.fst_ne_zero_of_norm_le_two_mul_norm_fst`). If the norm of the
+first component is less than the norm of the pair, then the second component is nonzero
+(`Prod.snd_ne_zero_of_norm_fst_lt`).
 
 A nonzero pair `v = (v₁, v₂)` in a product of normed groups has `0 < ‖v₁‖² + ‖v₂‖²`
 (`Prod.norm_fst_sq_add_norm_snd_sq_pos`): the right side is the square of the `L²` norm of `v`,
@@ -40,6 +42,14 @@ theorem Prod.norm_eq_norm_snd_of_two_mul_norm_fst_le {E F : Type*} [SeminormedAd
   · exact h'
   · rw [max_eq_left h'] at h
     linarith [norm_nonneg p.2]
+
+/-- If the norm of the first component of a pair is less than the norm of the pair, then the
+second component of the pair is nonzero. -/
+theorem Prod.snd_ne_zero_of_norm_fst_lt {E F : Type*} [SeminormedAddGroup E]
+    [SeminormedAddGroup F] {p : E × F} (h : ‖p.1‖ < ‖p‖) : p.2 ≠ 0 := by
+  rintro h0
+  rw [Prod.norm_def, h0, norm_zero, max_eq_left (norm_nonneg _)] at h
+  exact lt_irrefl _ h
 
 /-- If twice the norm of the first component of a pair is at most the norm of the pair, then the
 norm of the pair is at most twice the norm of its second component. -/

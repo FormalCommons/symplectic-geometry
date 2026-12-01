@@ -167,8 +167,7 @@ theorem norm_dbarFunction_lt_norm_delFunction_of_mem_closedBaseBall [T2Space M] 
     rw [h, norm_zero, mul_zero] at hy
     exact hne (norm_le_zero_iff.1 hy)
   · -- The second component dominates, so it does not vanish.
-    have h₂eq := Prod.norm_eq_norm_snd_of_two_mul_norm_fst_le hy.le
-    exact norm_ne_zero_iff.1 (h₂eq ▸ norm_ne_zero_iff.2 hne)
+    exact Prod.snd_ne_zero_of_norm_fst_lt (by linarith [norm_nonneg (s₀ k y).1])
 
 end RescaledUnitaryCharts
 
