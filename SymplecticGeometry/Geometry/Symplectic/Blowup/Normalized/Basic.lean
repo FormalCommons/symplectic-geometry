@@ -13,6 +13,7 @@ public import SymplecticGeometry.Geometry.Symplectic.IsotopyExtension.Ball.Compl
 public import SymplecticGeometry.LinearAlgebra.Symplectic.Standard.Basic
 public import TauCeti.Geometry.Manifold.Complex.AlmostComplexStructure
 public import TauCeti.Geometry.Symplectic.Manifold.JHolomorphic
+import SymplecticGeometry.Geometry.Symplectic.Manifold.JHolomorphic
 public import TauCeti.Geometry.Symplectic.Manifold.TwoForm
 import SymplecticGeometry.LinearAlgebra.Complex.Finrank
 import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.OpenSubset
@@ -224,8 +225,7 @@ theorem isPseudoholomorphicOn :
 to `J`, at every point of the open ball of radius `δ`. -/
 theorem isPseudoholomorphicAt {z : StdSpace (Fin (n + 1))} (hz : z ∈ ball 0 δ) :
     IsPseudoholomorphicAt (stdComplexStructure (Fin (n + 1))).constSmooth J ψ₀ z :=
-  (hN.isPseudoholomorphicOn.isPseudoholomorphicWithinAt hz).isPseudoholomorphicAt_of_mem_nhds
-    (isOpen_ball.mem_nhds hz)
+  hN.isPseudoholomorphicOn.isPseudoholomorphicAt (isOpen_ball.mem_nhds hz)
 
 /-- On the open ball, the differential of a normalization sends the standard complex
 structure `J₀` to `J`. -/
@@ -327,8 +327,7 @@ theorem blowupChart_isHolomorphic :
   refine hΦ.isPseudoholomorphicAt_symm hy ?_
   rw [PartialDiffeomorph.toFun'_toOpenPartialHomeomorph,
     hN.isSymplecticBallEmbedding.coe_complexPartialDiffeomorph]
-  exact (hN.isPseudoholomorphicOn_comp_complexToRealEuclidean.isPseudoholomorphicWithinAt hw
-    ).isPseudoholomorphicAt_of_mem_nhds
+  exact hN.isPseudoholomorphicOn_comp_complexToRealEuclidean.isPseudoholomorphicAt
     ((isOpen_ball.preimage (complexToRealEuclidean _).continuous).mem_nhds hw)
 
 /-- The blowup chart of a normalization is in the smooth maximal atlas of `M`, as an instance,
