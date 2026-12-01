@@ -8,14 +8,13 @@ module
 public import TauCeti.Topology.VectorBundle.Orientation.Complex.FiberwiseEquiv
 public import TauCeti.Geometry.Manifold.VectorBundle.ExternalTensor
 public import SymplecticGeometry.Topology.VectorBundle.TensorProduct.External
-public import TauCeti.Topology.VectorBundle.TensorProduct.Operations
 public import SymplecticGeometry.Topology.VectorBundle.FiniteTrivializingCover
 public import TauCeti.Geometry.Manifold.Projectivization.LineBundle
 public import SymplecticGeometry.Topology.VectorBundle.Complex.ChernClass.ProjectiveSpace
 import SymplecticGeometry.AlgebraicTopology.Cohomology.LerayHirsch.ProjectiveSpace
 import SymplecticGeometry.AlgebraicTopology.Cohomology.MapComp
 import SymplecticGeometry.Analysis.Normed.Module.TensorProduct.ProjectiveSeminorm
-import TauCeti.Topology.VectorBundle.TensorProduct.Pullback
+import TauCeti.Topology.VectorBundle.Orientation.Complex.FirstChernClass.Tensor
 import SymplecticGeometry.Topology.VectorBundle.ProjectiveBundle.ClassifyingMap
 import SymplecticGeometry.Geometry.Manifold.Projectivization.Tautological
 import SymplecticGeometry.Geometry.Manifold.Projectivization.TwistCore
@@ -66,12 +65,11 @@ with `w ↦ v₀ ⊗ w`.
 For line bundles `L` and `L'` with finite trivializing covers over a normal base `B`, the
 classifying maps `g : B → ℙ ℂ (Fin N → ℂ)` and `g' : B → ℙ ℂ (Fin M → ℂ)` of
 `SymplecticGeometry.Bundle.exists_fiberwise_tautological_fin` come with fibrewise isomorphisms
-`L b ≃ T (g b)` and `L' b ≃ T' (g' b)`. Their tensor product (Tau Ceti's
-`TauCeti.bundleTensorCongrHomeomorph`), followed by the map of
-`TauCeti.continuous_tensorProduct_pullback` from the tensor product of pull-backs along
-`(g, g')` to `T ⊠ T'`, is a fibrewise isomorphism from `L ⊗ L'` to `T ⊠ T'` over `(g, g')`,
-continuous on total spaces. Naturality then gives `e(L ⊗ L') = (g, g')^* e(T ⊠ T')`, which is
-`g^* e(T) + g'^* e(T') = e(L) + e(L')`.
+`L b ≃ T (g b)` and `L' b ≃ T' (g' b)`, that is, onto the two factors of `T ⊠ T'` at
+`(g, g') b`. Tau Ceti's naturality of the first Chern class of a tensor product
+(`TauCeti.firstChernClass_tensorProduct_eq_singularCohomologyMap_of_fiberwise`), read for lines
+as Euler classes (`TauCeti.firstChernClass_eq_lineFirstChernClass`), then gives
+`e(L ⊗ L') = (g, g')^* e(T ⊠ T')`, which is `g^* e(T) + g'^* e(T') = e(L) + e(L')`.
 
 For `𝒪(1)`: the Euler class of Tau Ceti's `twistCore 0` is zero
 (`Projectivization.complexEulerClass_twistCore_zero`). Through
@@ -276,44 +274,23 @@ theorem complexEulerClass_tensorProduct (hG : finrank ℂ G = 1)
   set P := ℙ ℂ (Fin N → ℂ) × ℙ ℂ (Fin M → ℂ)
   -- The classifying map of `L ⊗ L'` to the product of the projective spaces.
   let γ : C(B, P) := g.prodMk g'
-  -- `φ` and `φ'` read as isomorphisms onto the pull-backs along `γ` of the two factors of the
-  -- external tensor product, whose fibres are those of the tautological lines.
-  let ψ : ∀ b, L b ≃L[ℂ]
-      ((γ : B → P) *ᵖ ((ContinuousMap.fst : C(P, ℙ ℂ (Fin N → ℂ))) *ᵖ
-        (Tautological ℂ (Fin N → ℂ)))) b := φ
-  let ψ' : ∀ b, L' b ≃L[ℂ]
-      ((γ : B → P) *ᵖ ((ContinuousMap.snd : C(P, ℙ ℂ (Fin M → ℂ))) *ᵖ
-        (Tautological ℂ (Fin M → ℂ)))) b := φ'
-  have hψ : Continuous fun v : TotalSpace G L ↦ TotalSpace.mk' ℂ v.proj (ψ v.proj v.snd) := by
-    refine (inducing_pullbackTotalSpaceEmbedding _ _ _).continuous_iff.2 <|
-      (FiberBundle.continuous_proj G L).prodMk <|
-        (inducing_pullbackTotalSpaceEmbedding _ _ _).continuous_iff.2 <|
-          (γ.continuous.comp (FiberBundle.continuous_proj G L)).prodMk hφ
-  have hψ' : Continuous fun v : TotalSpace G' L' ↦ TotalSpace.mk' ℂ v.proj (ψ' v.proj v.snd) := by
-    refine (inducing_pullbackTotalSpaceEmbedding _ _ _).continuous_iff.2 <|
-      (FiberBundle.continuous_proj G' L').prodMk <|
-        (inducing_pullbackTotalSpaceEmbedding _ _ _).continuous_iff.2 <|
-          (γ.continuous.comp (FiberBundle.continuous_proj G' L')).prodMk hφ'
   set A₁ := (ContinuousMap.fst : C(P, ℙ ℂ (Fin N → ℂ))) *ᵖ (Tautological ℂ (Fin N → ℂ))
   set A₂ := (ContinuousMap.snd : C(P, ℙ ℂ (Fin M → ℂ))) *ᵖ (Tautological ℂ (Fin M → ℂ))
-  -- Instance search does not find the tensor product structure on these nested pull-backs, as
-  -- for the instances of `TensorProduct/External.lean`, so it is given here.
-  let := Bundle.TensorProduct.topologicalSpaceTotalSpace ℂ ℂ ((γ : B → P) *ᵖ A₁) ℂ
-    ((γ : B → P) *ᵖ A₂)
-  let := Bundle.TensorProduct.fiberBundle ℂ ℂ ((γ : B → P) *ᵖ A₁) ℂ ((γ : B → P) *ᵖ A₂)
-  let := Bundle.TensorProduct.vectorBundle ℂ ℂ ((γ : B → P) *ᵖ A₁) ℂ ((γ : B → P) *ᵖ A₂)
-  have hΦ : Continuous fun v : TotalSpace (ProjectiveTensor ℂ G G') (fun b ↦ L b ⊗[ℂ] L' b) ↦
-      TotalSpace.mk' (ProjectiveTensor ℂ ℂ ℂ)
-        (E := ExternalTensor ℂ (Tautological ℂ (Fin N → ℂ)) (Tautological ℂ (Fin M → ℂ)))
-        (γ v.proj)
-        (bundleTensorCongr ψ ψ' v.proj v.snd) := by
-    refine ((continuous_tensorProduct_pullback (F₁ := ℂ) (F₂ := ℂ) (E₁ := A₁) (E₂ := A₂) γ).comp
-      (bundleTensorCongrHomeomorph ψ ψ' hψ hψ').continuous).congr fun v ↦ ?_
-    rw [Function.comp_apply, bundleTensorCongrHomeomorph_apply]
-  rw [complexEulerClass_eq_singularCohomologyMap_of_fiberwise (g := γ)
-      (F := ProjectiveTensor ℂ ℂ ℂ)
-      (E := ExternalTensor ℂ (Tautological ℂ (Fin N → ℂ)) (Tautological ℂ (Fin M → ℂ)))
-      (φ := bundleTensorCongr ψ ψ') (by simp) _ hΦ,
+  -- `φ` and `φ'`, continuous into the two factors of the external tensor product over `γ`.
+  have hφγ : Continuous fun v : TotalSpace G L ↦
+      TotalSpace.mk' ℂ (E := A₁) (γ v.proj) (φ v.proj v.snd) :=
+    (inducing_pullbackTotalSpaceEmbedding _ _ _).continuous_iff.2 <|
+      (γ.continuous.comp (FiberBundle.continuous_proj G L)).prodMk hφ
+  have hφγ' : Continuous fun v : TotalSpace G' L' ↦
+      TotalSpace.mk' ℂ (E := A₂) (γ v.proj) (φ' v.proj v.snd) :=
+    (inducing_pullbackTotalSpaceEmbedding _ _ _).continuous_iff.2 <|
+      (γ.continuous.comp (FiberBundle.continuous_proj G' L')).prodMk hφ'
+  -- Naturality of `c₁` of a tensor product, read as Euler classes of lines.
+  have h := firstChernClass_tensorProduct_eq_singularCohomologyMap_of_fiberwise
+    (E₁ := A₁) (E₂ := A₂) (g := γ) (φ₁ := φ) (φ₂ := φ') hφγ hφγ'
+  rw [firstChernClass_eq_lineFirstChernClass (by simp [hG, hG']), lineFirstChernClass_def,
+    firstChernClass_eq_lineFirstChernClass (by simp), lineFirstChernClass_def] at h
+  rw [h,
     complexEulerClass_tensorProduct_tautological, map_add,
     complexEulerClass_eq_singularCohomologyMap_of_fiberwise _ hG hφ,
     complexEulerClass_eq_singularCohomologyMap_of_fiberwise _ hG' hφ',
