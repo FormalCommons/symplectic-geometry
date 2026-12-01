@@ -715,13 +715,9 @@ private theorem mpullback_discBundleEmbedding_discBundlePolar_apply [CompactSpac
   have hx : (φ, r) ∈ D.source := by
     rw [discBundlePolarPartialDiffeomorph_source]
     exact ⟨hr, hkr⟩
-  have hD : ContMDiffAt ((IB.prod (𝓡 1)).prod 𝓘(ℝ)) (IB.prod 𝓘(ℝ, PowerModel k)) ∞
-      (discBundlePolar ((f : B → M) *ᵖ P) k) (φ, r) := by
-    rw [← coe_discBundlePolarPartialDiffeomorph IB]
-    exact D.contMDiffOn.contMDiffAt (D.open_source.mem_nhds hx)
   have hgs : ContMDiffAt ((IB.prod (𝓡 1)).prod 𝓘(ℝ)) I ∞ g (φ, r) :=
     (isLocalDiffeomorph_discBundleEmbedding f hW ι e hk hε hkε hsrc he hιW hεr hcollar
-      _).contMDiffAt.comp (φ, r) hD
+      _).contMDiffAt.comp (φ, r) (contMDiffAt_discBundlePolar IB hkr)
   -- The map `g` with values in `nonzeroOpens hs`, which is all that matters near `(φ, r)`.
   obtain ⟨g', hg's, hg'⟩ := hgs.exists_subtypeVal_comp_eventuallyEq (hgO _ hx)
   -- Near `(φ, r)`, the model primitive is the pull-back of `λ'` along `g'`.
@@ -929,18 +925,9 @@ theorem isSymplecticMap_discBundleEmbeddingDiffeomorph [CompactSpace W]
   have hΘ : Subtype.val ∘ ⇑Θ = discBundleEmbedding f hW ι e hk hε hkε hsrc he :=
     funext (coe_discBundleEmbeddingDiffeomorph_apply f hW ι e hk hε hkε hsrc he hs h0 hι hpq _
       hεr hcollar hιinj hband)
-  rw [SmoothTwoForm.isSymplecticMap_iff_mpullback_eq Θ.contMDiff, SmoothForm.mpullback_eq_iff]
-  funext y
-  rw [SmoothForm.coe_mpullback,
-    ← mpullback_comp_at (Θ.contMDiff.mdifferentiableAt (by simp))
-      ((contMDiff_subtypeVal (n := 1)).mdifferentiableAt one_ne_zero), hΘ]
-  have hsymp := isSymplecticMap_discBundleEmbedding f hk hα hασ hcurv hτ hΨ hs h0 hσ hh hbandr
-    hprim hW ι hε hkε hsrc e he hι hpq hdim hεr hcollar hιs hισ hιY
-  rw [SmoothTwoForm.isSymplecticMap_iff_mpullback_eq (isLocalDiffeomorph_discBundleEmbedding f hW ι
-      e hk hε hkε hsrc he (isLocalDiffeomorphAt_of_mpullback_nonzeroOpens hW hι hιs hισ hdim) hεr
-      hcollar).contMDiff,
-    SmoothForm.mpullback_eq_iff] at hsymp
-  exact congrFun hsymp y
+  rw [SmoothTwoForm.isSymplecticMap_subtypeVal_comp_iff Θ.contMDiff, hΘ]
+  exact isSymplecticMap_discBundleEmbedding f hk hα hασ hcurv hτ hΨ hs h0 hσ hh hbandr hprim hW ι
+    hε hkε hsrc e he hι hpq hdim hεr hcollar hιs hισ hιY
 
 end PowerBundle
 
