@@ -7,17 +7,18 @@ module
 
 public import Mathlib.LinearAlgebra.FiniteDimensional.Defs
 public import Mathlib.Topology.VectorBundle.Riemannian
+public import TauCeti.Topology.VectorBundle.Riemannian.Hermitian
 import Mathlib.Analysis.Normed.Module.RCLike.Basic
-import TauCeti.Topology.VectorBundle.Riemannian.Basic
 
 /-!
-# Uniform lower bounds for injective fibre maps between Riemannian bundles
+# Uniform lower bounds for injective fibre maps out of a Riemannian bundle
 
-Let `E₁ → X` and `E₂ → Y` be continuous Riemannian bundles, `E₁` with finite-dimensional model
-fibre, and let `L x : E₁ x →L[ℝ] E₂ (g x)` be a family of linear maps over a map `g : X → Y`,
-continuous over a compact set `K ⊆ X` as a map of total spaces. If each `L x`, `x ∈ K`, is
-injective, then one constant bounds all of them below: `‖v‖ ≤ C * ‖L x v‖` for every `x ∈ K` and
-every `v : E₁ x`. This is the bundle version of
+Let `E₁ → X` be a continuous Riemannian bundle with finite-dimensional model fibre, let
+`E₂ → Y` be a family of real normed spaces whose norm is continuous on the total space
+(`TauCeti.ContinuousFiberNorm`), and let `L x : E₁ x →L[ℝ] E₂ (g x)` be a family of linear
+maps over a map `g : X → Y`, continuous over a compact set `K ⊆ X` as a map of total spaces. If
+each `L x`, `x ∈ K`, is injective, then one constant bounds all of them below:
+`‖v‖ ≤ C * ‖L x v‖` for every `x ∈ K` and every `v : E₁ x`. This is the bundle version of
 `IsCompact.exists_norm_le_mul_norm_apply_of_continuousOn`, which treats a family of maps between
 fixed spaces.
 
@@ -38,22 +39,20 @@ public section
 
 open Bundle
 
-variable {X Y : Type*} [TopologicalSpace X] [TopologicalSpace Y]
+variable {X Y : Type*} [TopologicalSpace X]
   {F₁ : Type*} [NormedAddCommGroup F₁] [NormedSpace ℝ F₁] [FiniteDimensional ℝ F₁]
   {E₁ : X → Type*} [TopologicalSpace (TotalSpace F₁ E₁)] [∀ x, NormedAddCommGroup (E₁ x)]
   [∀ x, InnerProductSpace ℝ (E₁ x)] [FiberBundle F₁ E₁] [VectorBundle ℝ F₁ E₁]
   [IsContinuousRiemannianBundle F₁ E₁]
-  {F₂ : Type*} [NormedAddCommGroup F₂] [NormedSpace ℝ F₂]
-  {E₂ : Y → Type*} [TopologicalSpace (TotalSpace F₂ E₂)] [∀ y, NormedAddCommGroup (E₂ y)]
-  [∀ y, InnerProductSpace ℝ (E₂ y)] [FiberBundle F₂ E₂] [VectorBundle ℝ F₂ E₂]
-  [IsContinuousRiemannianBundle F₂ E₂]
+  {F₂ : Type*} {E₂ : Y → Type*} [TopologicalSpace (TotalSpace F₂ E₂)]
+  [∀ y, NormedAddCommGroup (E₂ y)] [∀ y, NormedSpace ℝ (E₂ y)] [TauCeti.ContinuousFiberNorm F₂ E₂]
 
-/-- **Injective fibre maps over a compact set are uniformly bounded below.** Let `E₁` and `E₂` be
-continuous Riemannian bundles, `E₁` with finite-dimensional model fibre, and let
-`L x : E₁ x →L[ℝ] E₂ (g x)` be linear maps over a map `g` of the bases, such that
-`v ↦ L v.proj v.snd` is continuous, as a map of total spaces, over a compact set `K`. If every
-`L x` with `x ∈ K` is injective, there is `C > 0` with `‖v‖ ≤ C * ‖L x v‖` for every `x ∈ K` and
-every `v : E₁ x`. -/
+/-- **Injective fibre maps over a compact set are uniformly bounded below.** Let `E₁` be a
+continuous Riemannian bundle with finite-dimensional model fibre, let the fibre norm of `E₂` be
+continuous on its total space, and let `L x : E₁ x →L[ℝ] E₂ (g x)` be linear maps over a map `g`
+of the bases, such that `v ↦ L v.proj v.snd` is continuous, as a map of total spaces, over a
+compact set `K`. If every `L x` with `x ∈ K` is injective, there is `C > 0` with
+`‖v‖ ≤ C * ‖L x v‖` for every `x ∈ K` and every `v : E₁ x`. -/
 theorem IsCompact.exists_norm_le_mul_norm_apply_bundle {K : Set X} (hK : IsCompact K)
     {g : X → Y} {L : ∀ x, E₁ x →L[ℝ] E₂ (g x)}
     (hL : ContinuousOn (fun v : TotalSpace F₁ E₁ ↦ TotalSpace.mk' F₂ (g v.proj) (L v.proj v.snd))
@@ -66,7 +65,7 @@ theorem IsCompact.exists_norm_le_mul_norm_apply_bundle {K : Set X} (hK : IsCompa
   have hS : IsCompact S := (hK.norm_le_bundle 1).inter_right
     (isClosed_le continuous_const (TauCeti.continuous_norm_bundle F₁ E₁))
   have hcont : ContinuousOn (fun z : TotalSpace F₁ E₁ ↦ ‖L z.proj z.snd‖⁻¹) S := by
-    refine ((TauCeti.continuous_norm_bundle F₂ E₂).comp_continuousOn
+    refine ((TauCeti.ContinuousFiberNorm.continuous_norm (F := F₂) (E := E₂)).comp_continuousOn
       (hL.mono fun z (hz : z ∈ S) ↦ hz.1.1)).inv₀ ?_
     rintro z ⟨⟨hzK, -⟩, hz : 1 ≤ ‖z.snd‖⟩ h
     have h0 : z.snd = 0 :=
