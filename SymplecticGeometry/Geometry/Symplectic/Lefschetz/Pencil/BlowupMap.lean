@@ -51,7 +51,7 @@ The base locus of the extension is the preimage of `B \ {p₀}` under the blowdo
   `SymplecticGeometry.Blowup.pencilMap_eventuallyEq_smul_pr_comp_lift`: the second near each point,
   and `SymplecticGeometry.Blowup.pencilMap_eventuallyEq_comp_blowdown`: the first near each point
   off the divisor and off the preimage of `B`, and
-  `SymplecticGeometry.Blowup.pencilMap_eventuallyEq_comp_of_eventuallyEq`: there it is also `π ∘ f`
+  `SymplecticGeometry.Blowup.pencilMap_eventuallyEq_comp_of_eventuallyEq`: off the divisor, `π ∘ f`
   near each point, for any lift `f` of the blowdown to `B.complOpens`.
 * `SymplecticGeometry.Blowup.contMDiff_pencilMap_restrict`: the map is smooth on the complement
   of `blowdownPreimage c B`, when `π` is smooth.
