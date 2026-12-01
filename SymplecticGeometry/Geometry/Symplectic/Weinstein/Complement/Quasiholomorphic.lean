@@ -22,6 +22,7 @@ import TauCeti.Geometry.Manifold.LocalDiffeomorph.OpenSubset
 import SymplecticGeometry.Geometry.Symplectic.Manifold.Flat
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Opens
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.CovariantDerivative.Complex
+import SymplecticGeometry.Geometry.Manifold.VectorBundle.CovariantDerivative.UnitSection
 
 /-!
 # Quasiholomorphic sections
@@ -76,6 +77,8 @@ in `AsymptoticallyHolomorphic/Power/UnitFrame.lean`).
 * `SymplecticGeometry.norm_zeroOnePart_powerConnection_exp_mul_I_smul_le`: hence, at a point
   where `‖∂̄ s(x)‖ ≤ κ ‖∂ s(x)‖` and `‖s x‖ ‖dθ_x‖ ≤ ε ‖∂ s(x)‖` with `ε < 1`, the inequality
   `‖∂̄ s'(x)‖ ≤ (κ + ε) / (1 - ε) ‖∂ s'(x)‖` holds for `s'`.
+* `SymplecticGeometry.phaseForm_powerConnection_exp_mul_I_smul`: the phase form of `s'` at `x`
+  is that of `s` plus `‖s x‖² dθ_x`; for the unit section `u`, `β` becomes `β + dθ`.
 * `SymplecticGeometry.isQuasiholomorphic_zero_iff_zeroOnePart_eq_zero`: a section is
   `0`-quasiholomorphic exactly when the `(0,1)`-part of its covariant derivative vanishes
   everywhere.
@@ -110,6 +113,15 @@ in `AsymptoticallyHolomorphic/Power/UnitFrame.lean`).
   vector `X` of the pointwise estimate, and `J x` preserves the norm since `σ` is alternating.
   The model `I` is general, so the inequality is stated at each point rather than as
   `SymplecticGeometry.IsGradientLike`, which needs the model `𝓘(ℝ, E)`.
+  That `J x` preserves the norm of this metric is
+  `TauCeti.SmoothAlmostComplexStructure.norm_apply_eq_of_inner_eq_mul_eval₂`.
+* `SymplecticGeometry.mul_le_mvfderiv_neg_log_norm_apply_of_eval₂_eq_zeroSetPrimitive_sub`: the
+  same estimate for a vector `X` at `x` with `σ_x(X, ·) = λ_s - dh_x`, such as the value at `x`
+  of the Liouville field of `λ_s - dh`, at a point where moreover
+  `2π |k| ‖s x‖ ‖dh_x‖ ≤ ε ‖∂ s(x)‖` with `ε < 1`, with `κ' = (κ + ε) / (1 - ε)` in place of
+  `κ`. For `θ = 2πk h`, the section `s' = exp (i θ) • s` has the norm of `s` and phase form
+  `β + dθ`, so `σ_x(X, ·) = λ_{s'}` at `x`, and `s'` satisfies the hypothesis with `κ'` by the
+  bound on a change of phase above; the estimate is the pointwise one for `s'`.
 * `SymplecticGeometry.IsQuasiholomorphic.norm_mvfderiv_sub_le_mul_norm_mvfderiv_add`,
   `SymplecticGeometry.IsQuasiholomorphic.one_sub_sq_mul_le_mvfderiv_neg_log_norm_apply` and
   `SymplecticGeometry.IsQuasiholomorphic.mul_le_mvfderiv_neg_log_norm_zeroSetLiouvilleField`:
@@ -211,6 +223,27 @@ theorem powerConnection_exp_mul_I_smul {θ : M → ℝ} {x : M} (hθ : MDifferen
         (powerConnection α k s x + Complex.I • (mvfderiv I θ x).smulRight (s x)) :=
   (powerConnection α k).isCovariantDerivativeOnUniv.exp_mul_I_smul
     (isComplexLinearOperator_powerConnection α k) hs hθ
+
+omit [RiemannianBundle (fun x : M ↦ TangentSpace I x)] in
+/-- **The phase form of a change of phase.** For a real function `θ` and a section `s` of
+`PowerBundle P k`, both differentiable at `x`, the phase form at `x` of
+`y ↦ exp (i θ y) • s y`, for `D_k` and multiplication by `i`, is that of `s` plus
+`‖s x‖ ^ 2 • dθ_x`. For a unit section, `β` becomes `β + dθ`. -/
+theorem phaseForm_powerConnection_exp_mul_I_smul {θ : M → ℝ} {x : M}
+    (hθ : MDifferentiableAt I 𝓘(ℝ) θ x)
+    (hs : MDifferentiableAt I (I.prod 𝓘(ℝ, PowerModel k))
+      (fun y ↦ TotalSpace.mk' (PowerModel k) y (s y)) x) :
+    (powerConnection α k).phaseForm (fun _ ↦ Complex.I • .id ℝ _)
+        (fun y ↦ Complex.exp (θ y * Complex.I) • s y) x =
+      (powerConnection α k).phaseForm (fun _ ↦ Complex.I • .id ℝ _) s x +
+        ‖s x‖ ^ 2 • mvfderiv I θ x := by
+  ext v
+  rw [CovariantDerivative.phaseForm_smul_id_apply, powerConnection_exp_mul_I_smul hθ hs,
+    smul_comm Complex.I, smul_apply, real_inner_complex_smul_complex_smul,
+    Complex.norm_exp_ofReal_mul_I, one_pow, one_mul, add_apply, inner_add_right, smul_apply,
+    ContinuousLinearMap.smulRight_apply, add_apply, smul_apply,
+    CovariantDerivative.phaseForm_smul_id_apply, smul_comm Complex.I, real_inner_smul_right,
+    real_inner_self_eq_norm_sq, norm_smul, Complex.norm_I, one_mul, smul_eq_mul, mul_comm]
 
 /-- **A change of phase moves the `(1,0)`-part by at most `‖s x‖ ‖dθ_x‖`.** For a real function
 `θ` and a section `s`, both differentiable at `x`, and `J x` preserving the norm of the metric at
@@ -535,6 +568,17 @@ end LiouvilleField
 
 variable [FiniteDimensional ℝ E] {σ : SmoothTwoForm I M}
 
+omit [FiniteDimensional ℝ E] in
+/-- If at `x` the Riemannian metric is `c σ(·, J ·)` for a two-form `σ` and a real number `c`,
+then `J x` preserves its norm, since `σ` is alternating and `J x ∘ J x = -1`. -/
+theorem _root_.TauCeti.SmoothAlmostComplexStructure.norm_apply_eq_of_inner_eq_mul_eval₂
+    {x : M} {c : ℝ}
+    (hg : ∀ u v : TangentSpace I x, ⟪u, v⟫_ℝ = c * σ.eval₂ x u (J x v)) (v : TangentSpace I x) :
+    ‖J x v‖ = ‖v‖ := by
+  have h : ⟪J x v, J x v⟫_ℝ = ⟪v, v⟫_ℝ := by
+    rw [hg, hg, J.apply_apply, SmoothBundleForm.eval₂_neg_right, ← SmoothBundleForm.eval₂_swap]
+  rw [norm_eq_sqrt_real_inner, norm_eq_sqrt_real_inner, h]
+
 /-- **The pseudogradient estimate of Giroux's Lemma 12 at a point.** Let `s` be a smooth section
 of `PowerBundle P k` with `k ≠ 0`, `σ` a nondegenerate two-form,
 `Z = zeroSetLiouvilleField α k hα hσ hs` the field with `ι_Z σ = λ_s` on the open set where `s`
@@ -562,12 +606,6 @@ theorem mul_le_mvfderiv_neg_log_norm_zeroSetLiouvilleField_of_norm_zeroOnePart_l
         (‖(show TangentSpace I (x : M) from zeroSetLiouvilleField α k hα hσ hs x)‖ ^ 2 +
           ‖mvfderiv I (fun y ↦ -Real.log ‖s y‖) x‖ ^ 2) ≤
       mvfderiv I (fun y ↦ -Real.log ‖s y‖) x (zeroSetLiouvilleField α k hα hσ hs x) := by
-  -- `J x` preserves the norm of the metric `2πk σ(·, J ·)`.
-  have hJ (v : TangentSpace I (x : M)) : ‖J x v‖ = ‖v‖ := by
-    have h : ⟪J x v, J x v⟫_ℝ = ⟪v, v⟫_ℝ := by
-      rw [hg, hg, J.apply_apply, SmoothBundleForm.eval₂_neg_right,
-        ← SmoothBundleForm.eval₂_swap]
-    rw [norm_eq_sqrt_real_inner, norm_eq_sqrt_real_inner, h]
   -- `Z x` is the metric dual of `-β_x ∘ J x`.
   -- As in the statement, the `show` reads `Z x` in `T_x M`, which has an inner product.
   have hX (v : TangentSpace I (x : M)) :
@@ -579,8 +617,104 @@ theorem mul_le_mvfderiv_neg_log_norm_zeroSetLiouvilleField_of_norm_zeroOnePart_l
       have : (k : ℝ) ≠ 0 := Int.cast_ne_zero.2 hk
       positivity
     rw [hg, eval₂_zeroSetLiouvilleField, ← mul_assoc, mul_neg, mul_inv_cancel₀ hk', neg_one_mul]
-  have h := one_sub_sq_mul_le_mvfderiv_neg_log_norm_apply_of_norm_zeroOnePart_le hκ hJ
-    ((hs x).mdifferentiableAt (by simp)) (mem_nonzeroOpens.1 x.property) hX
+  have h := one_sub_sq_mul_le_mvfderiv_neg_log_norm_apply_of_norm_zeroOnePart_le hκ
+    (J.norm_apply_eq_of_inner_eq_mul_eval₂ hg) ((hs x).mdifferentiableAt (by simp))
+    (mem_nonzeroOpens.1 x.property) hX
+  rw [div_mul_eq_mul_div, div_le_iff₀ (by positivity)]
+  linarith
+
+/-- **The pseudogradient estimate of Giroux's Lemma 12 after a change of primitive.** Let `s` be
+a smooth section of `PowerBundle P k` with `k ≠ 0`, `σ` a two-form, `x` a point where `s` does
+not vanish, at which the Riemannian metric is `2πk σ(·, J ·)` and
+`‖∂̄ s(x)‖ ≤ κ ‖∂ s(x)‖`, and `h` a real function differentiable at `x` with
+`2π |k| ‖s x‖ ‖dh_x‖ ≤ ε ‖∂ s(x)‖` for some `ε < 1`. If a tangent vector `X` at `x` satisfies
+`σ_x(X, ·) = λ_s - dh_x`, for the primitive `λ_s = zeroSetPrimitive α k hα hs`, as does the value
+at `x` of a field `Y` with `ι_Y σ = λ_s - dh`, then, for `φ = -log ‖s‖` and
+`κ' = (κ + ε) / (1 - ε)`,
+`(1 - κ'²) / (2 (1 + κ'²)) * (‖X‖² + ‖dφ_x‖²) ≤ dφ_x X`.
+
+For `θ = 2πk h`, the section `s' = exp (i θ) • s` has the same norm as `s`, its unit section has
+phase form `β_x + dθ_x` (`phaseForm_powerConnection_exp_mul_I_smul`), so that `X` is the metric
+dual of `-β'_x ∘ J x` for it, and it satisfies `‖∂̄ s'(x)‖ ≤ κ' ‖∂ s'(x)‖`
+(`norm_zeroOnePart_powerConnection_exp_mul_I_smul_le`); the estimate is that of
+`one_sub_sq_mul_le_mvfderiv_neg_log_norm_apply_of_norm_zeroOnePart_le` for `s'`. -/
+theorem mul_le_mvfderiv_neg_log_norm_apply_of_eval₂_eq_zeroSetPrimitive_sub
+    (hα : IsCircleConnectionForm α) (hk : k ≠ 0)
+    (hs : ContMDiff I (I.prod 𝓘(ℝ, PowerModel k)) ∞
+      (fun y ↦ TotalSpace.mk' (PowerModel k) y (s y)))
+    {x : nonzeroOpens hs} {h : M → ℝ} (hh : MDifferentiableAt I 𝓘(ℝ) h x) {ε : ℝ}
+    (hκ : ‖J.zeroOnePart (powerConnection α k s x)‖ ≤
+      κ * ‖J.oneZeroPart (powerConnection α k s x)‖)
+    (hε : 2 * Real.pi * |(k : ℝ)| * (‖s x‖ * ‖mvfderiv I h x‖) ≤
+      ε * ‖J.oneZeroPart (powerConnection α k s x)‖)
+    (hε₁ : ε < 1)
+    (hg : ∀ u v : TangentSpace I (x : M), ⟪u, v⟫_ℝ = 2 * Real.pi * k * σ.eval₂ x u (J x v))
+    {X : TangentSpace I (x : M)}
+    (hX : ∀ v, σ.eval₂ x X v = (zeroSetPrimitive α k hα hs).val x ![v] - mvfderiv I h x v) :
+    (1 - ((κ + ε) / (1 - ε)) ^ 2) / (2 * (1 + ((κ + ε) / (1 - ε)) ^ 2)) *
+        (‖X‖ ^ 2 + ‖mvfderiv I (fun y ↦ -Real.log ‖s y‖) x‖ ^ 2) ≤
+      mvfderiv I (fun y ↦ -Real.log ‖s y‖) x X := by
+  have hd : MDifferentiableAt I (I.prod 𝓘(ℝ, PowerModel k))
+      (fun y ↦ TotalSpace.mk' (PowerModel k) y (s y)) x :=
+    (hs x).mdifferentiableAt (by simp)
+  have hx : s x ≠ 0 := mem_nonzeroOpens.1 x.property
+  have hk' : (2 * Real.pi * k : ℝ) ≠ 0 := by
+    have := Real.pi_pos.ne'
+    have : (k : ℝ) ≠ 0 := Int.cast_ne_zero.2 hk
+    positivity
+  -- The change of phase `θ = 2πk h`.
+  set θ : M → ℝ := fun y ↦ (2 * Real.pi * k) • h y
+  have hθ : MDifferentiableAt I 𝓘(ℝ) θ x := hh.const_smul _
+  have hdθ : mvfderiv I θ x = (2 * Real.pi * k) • mvfderiv I h x := mvfderiv_const_smul hh _
+  set s' : Π y, PowerBundle P k y := fun y ↦ Complex.exp (θ y * Complex.I) • s y
+  have hnorm (y : M) : ‖s' y‖ = ‖s y‖ := by
+    simp only [s', norm_smul, Complex.norm_exp_ofReal_mul_I, one_mul]
+  -- `s' = cos θ • s + sin θ • (i • s)`, a combination of sections with real coefficients.
+  have hsplit : s' = fun y ↦ Real.cos (θ y) • s y + Real.sin (θ y) • (Complex.I • s y) := by
+    ext1 y
+    dsimp only [s']
+    rw [Complex.exp_mul_I, add_smul, mul_smul, ← Complex.ofReal_cos, ← Complex.ofReal_sin,
+      ← Complex.coe_algebraMap, algebraMap_smul, algebraMap_smul]
+  have hd' : MDifferentiableAt I (I.prod 𝓘(ℝ, PowerModel k))
+      (fun y ↦ TotalSpace.mk' (PowerModel k) y (s' y)) x := by
+    rw [hsplit]
+    exact mdifferentiableAt_fun_add_section
+      ((Real.differentiable_cos.differentiableAt.comp_mdifferentiableAt hθ).fun_smul_section hd)
+      ((Real.differentiable_sin.differentiableAt.comp_mdifferentiableAt hθ).fun_smul_section
+        (hd.const_smul_section Complex.I))
+  have hx' : s' x ≠ 0 := smul_ne_zero (Complex.exp_ne_zero _) hx
+  -- `s'` is `κ'`-quasiholomorphic at `x`.
+  have hJ := J.norm_apply_eq_of_inner_eq_mul_eval₂ hg
+  have hκ' := norm_zeroOnePart_powerConnection_exp_mul_I_smul_le (α := α) hJ hθ hd hκ (ε := ε)
+    (by
+      rw [hdθ, norm_smul, Real.norm_eq_abs, abs_mul, abs_mul, abs_two,
+        abs_of_pos Real.pi_pos]
+      linarith) hε₁
+  -- The phase form of the unit section of `s'` is `β_x + dθ_x`.
+  have hβ : (powerConnection α k).phaseForm (fun _ ↦ Complex.I • .id ℝ _)
+        (fun y ↦ ‖s' y‖⁻¹ • s' y) x =
+      (powerConnection α k).phaseForm (fun _ ↦ Complex.I • .id ℝ _)
+        (fun y ↦ ‖s y‖⁻¹ • s y) x + mvfderiv I θ x := by
+    have hu : (fun y ↦ ‖s' y‖⁻¹ • s' y) =
+        fun y ↦ Complex.exp (θ y * Complex.I) • (‖s y‖⁻¹ • s y) := by
+      ext1 y
+      rw [hnorm, smul_comm]
+    rw [hu, phaseForm_powerConnection_exp_mul_I_smul hθ (hd.inv_norm_smul_bundle hx),
+      norm_smul, norm_inv, norm_norm, inv_mul_cancel₀ (norm_ne_zero_iff.2 hx), one_pow, one_smul]
+  -- `X` is the metric dual of `-β'_x ∘ J x`.
+  have hX' (v : TangentSpace I (x : M)) :
+      ⟪X, v⟫_ℝ = -(powerConnection α k).phaseForm (fun _ ↦ Complex.I • .id ℝ _)
+        (fun y ↦ ‖s' y‖⁻¹ • s' y) x (J x v) := by
+    rw [hg, hX, zeroSetPrimitive_apply α k hα hs x (J x v), hβ, add_apply, hdθ, smul_apply,
+      smul_eq_mul]
+    field_simp [hk']
+    ring
+  have h' := one_sub_sq_mul_le_mvfderiv_neg_log_norm_apply_of_norm_zeroOnePart_le hκ' hJ hd' hx'
+    hX'
+  have hφ : (fun y ↦ -Real.log ‖s' y‖) = fun y ↦ -Real.log ‖s y‖ := by
+    ext1 y
+    rw [hnorm]
+  rw [hφ] at h'
   rw [div_mul_eq_mul_div, div_le_iff₀ (by positivity)]
   linarith
 

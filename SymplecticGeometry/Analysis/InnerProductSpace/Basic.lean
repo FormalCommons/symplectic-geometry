@@ -26,12 +26,13 @@ Facts about inner product spaces that complement Mathlib's
   It follows from Tau Ceti's `StrongDual.re_apply_add_mul_norm_le_iff`, applied to the
   functionals `⟪·, w⟫` and `⟪·, -w⟫`, whose norms are `‖w‖`.
 * `real_inner_complex_smul_right`, `real_inner_complex_smul_self`,
-  `real_inner_I_smul_complex_smul`: on a complex normed space
-  whose norm comes from a real inner product, such as a fibre of a Hermitian vector bundle,
-  `⟪u, c • v⟫ = re c * ⟪u, v⟫ - im c * ⟪i • u, v⟫`, `⟪c • u, u⟫ = re c * ‖u‖ ^ 2` and
-  `⟪i • u, c • u⟫ = im c * ‖u‖ ^ 2`.
+  `real_inner_I_smul_complex_smul`, `real_inner_complex_smul_complex_smul`: on a complex normed
+  space whose norm comes from a real inner product, such as a fibre of a Hermitian vector bundle,
+  `⟪u, c • v⟫ = re c * ⟪u, v⟫ - im c * ⟪i • u, v⟫`, `⟪c • u, u⟫ = re c * ‖u‖ ^ 2`,
+  `⟪i • u, c • u⟫ = im c * ‖u‖ ^ 2` and `⟪c • u, c • v⟫ = ‖c‖ ^ 2 * ⟪u, v⟫`.
   They complement Mathlib's `real_inner_smul_self_left` and `real_inner_I_smul_self`, which is
-  stated only for the real inner product `Inner.rclikeToReal`. Multiplication by `i` is the
+  stated only for the real inner product `Inner.rclikeToReal`, and Tau Ceti's
+  `TauCeti.real_inner_smul_smul`, which needs a complex inner product. Multiplication by `i` is the
   orthogonal almost complex structure `TauCeti.AlmostComplexStructure.ofComplexModule`
   (Tau Ceti's `real_inner_ofComplexModule_ofComplexModule`), and the proofs rest on Tau Ceti's
   `TauCeti.real_inner_I_smul_left`, `TauCeti.AlmostComplexStructure.inner_apply_self` and
@@ -216,6 +217,16 @@ theorem real_inner_I_smul_complex_smul (c : ℂ) (u : L) :
     rw [smul_smul, mul_assoc, neg_mul, Complex.I_mul_I, neg_neg, mul_one],
     real_inner_complex_smul_self, norm_smul, Complex.norm_I, one_mul]
   simp
+
+/-- In a complex normed space whose norm comes from a real inner product, multiplying both
+vectors by a complex number `c` multiplies their real inner product by `‖c‖ ^ 2`. -/
+theorem real_inner_complex_smul_complex_smul (c : ℂ) (u v : L) :
+    ⟪c • u, c • v⟫ = ‖c‖ ^ 2 * ⟪u, v⟫ := by
+  rw [real_inner_complex_smul_right, real_inner_comm, real_inner_complex_smul_right, smul_smul,
+    real_inner_comm v, real_inner_complex_smul_right, Complex.sq_norm, Complex.normSq_apply]
+  simp only [Complex.mul_re, Complex.mul_im, Complex.I_re, Complex.I_im, zero_mul, one_mul,
+    zero_sub, zero_add, real_inner_comm u v]
+  ring
 
 /-- Let `L` be a complex line whose norm comes from a real inner product. If `a` and `b` are both
 orthogonal to a nonzero `u`, then `‖a + i • b‖ = ‖a - i • b‖`: both are imaginary multiples of
