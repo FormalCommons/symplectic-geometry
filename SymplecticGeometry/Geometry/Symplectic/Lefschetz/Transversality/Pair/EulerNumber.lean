@@ -37,7 +37,7 @@ When `P` is the bundle of unitary frames of a smooth complex line bundle `V` for
 invariant under `i`, as for the prequantum line bundle of
 `AsymptoticallyHolomorphic/LineBundle.lean`, the same holds with `e(V)` in place of `e`
 (`SymplecticGeometry.PowerBundle.complexEulerClass_prod_self_of_metric`), by
-`SymplecticGeometry.PowerBundle.zsmul_complexEulerClass_eq_of_metric`. For the prequantum line
+`SymplecticGeometry.PowerBundle.complexEulerClass_eq_of_metric`. For the prequantum line
 bundle, `e(V) = -a` for the integral lift `a` of `[σ]`, so `e(V) ⌣ e(V) = a ⌣ a`.
 
 ## Main results
@@ -161,7 +161,7 @@ theorem complexEulerClass_prod_self_of_metric (g : ContMDiffRiemannianMetric I �
   let : ∀ x, InnerProductSpace ℂ (V x) := g.complexInnerProductSpace hI
   let : IsContinuousRiemannianBundle F V :=
     instIsContinuousRiemannianBundle g.toContinuousRiemannianMetric
-  rw [complexEulerClass_prod_self, ← zsmul_complexEulerClass_eq_of_metric g hI 1, one_zsmul]
+  rw [complexEulerClass_prod_self, ← complexEulerClass_eq_of_metric g hI]
 
 end MetricEulerClass
 
