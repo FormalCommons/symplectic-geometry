@@ -406,8 +406,8 @@ theorem exists_timeDependentField_param_eq_curveVelocity {n : ℕ∞} {Γ : N ×
     (hΓ : ContMDiff (IN.prod 𝓘(ℝ, ℝ)) J (n + 1) Γ) {a₀ : N} {a b : ℝ}
     (hΓe : MapsTo (fun u ↦ Γ (a₀, u)) (Icc a b) e.baseSet) :
     ∃ U ∈ 𝓝 a₀, ∃ (V : N → ℝ → Π y : B, TangentSpace J y) (K : Set B), IsCompact K ∧
-      ContMDiff ((IN.prod 𝓘(ℝ, ℝ)).prod J) J.tangent n
-        (fun p : (N × ℝ) × B ↦ (⟨p.2, V p.1.1 p.1.2 p.2⟩ : TangentBundle J B)) ∧
+      ContMDiff (IN.prod (𝓘(ℝ, ℝ).prod J)) J.tangent n
+        (fun p : N × ℝ × B ↦ (⟨p.2.2, V p.1 p.2.1 p.2.2⟩ : TangentBundle J B)) ∧
       (∀ c u, ∀ y ∉ K, V c u y = 0) ∧
       ∀ c ∈ U, ∀ u ∈ Icc a b, V c u (Γ (c, u)) = curveVelocity J (fun r ↦ Γ (c, r)) u := by
   have hC : IsCompact ({a₀} ×ˢ Icc a b) := isCompact_singleton.prod isCompact_Icc
@@ -448,22 +448,23 @@ theorem exists_timeDependentField_param_eq_curveVelocity {n : ℕ∞} {Γ : N ×
     simp only [V, image_eq_zero_of_notMem_tsupport hy, zero_smul, map_zero]
   refine ⟨U, nhdsSet_singleton (x := a₀) ▸ hU, V, tsupport ψ, hψc, ?_, fun c u y hy ↦ hV0 hy,
     fun c hc u hu ↦ ?_⟩
-  · rintro ⟨q₀, y₀⟩
+  · rintro ⟨c₀, u₀, y₀⟩
     by_cases hy₀ : y₀ ∈ e.baseSet
-    · have hsm : ContMDiffAt ((IN.prod 𝓘(ℝ, ℝ)).prod J) 𝓘(ℝ, F) n
-          (fun p : (N × ℝ) × B ↦ (e (⟨p.2, V p.1.1 p.1.2 p.2⟩ : TangentBundle J B)).2)
-          (q₀, y₀) := by
-        refine ((((hψ.of_le (by exact_mod_cast le_top)) y₀).comp (q₀, y₀) contMDiffAt_snd).smul
-          ((hw q₀).comp (q₀, y₀) contMDiffAt_fst)).congr_of_eventuallyEq ?_
-        filter_upwards [continuousAt_snd.preimage_mem_nhds (e.open_baseSet.mem_nhds hy₀)]
-          with p hp
+    · have hsm : ContMDiffAt (IN.prod (𝓘(ℝ, ℝ).prod J)) 𝓘(ℝ, F) n
+          (fun p : N × ℝ × B ↦ (e (⟨p.2.2, V p.1 p.2.1 p.2.2⟩ : TangentBundle J B)).2)
+          (c₀, u₀, y₀) := by
+        refine ((((hψ.of_le (by exact_mod_cast le_top)) y₀).comp (c₀, u₀, y₀)
+          contMDiffAt_snd.snd).smul ((hw (c₀, u₀)).comp (c₀, u₀, y₀)
+          (contMDiffAt_fst.prodMk contMDiffAt_snd.fst))).congr_of_eventuallyEq ?_
+        filter_upwards [(continuous_snd.snd.continuousAt (x := (c₀, u₀, y₀))).preimage_mem_nhds
+          (e.open_baseSet.mem_nhds hy₀)] with p hp
         simp only [V, e.symmL_apply hp, e.apply_mk_symm hp, Pi.smul_apply', comp_apply]
-      exact (e.contMDiffAt_iff (e.mem_source.2 hy₀)).2 ⟨contMDiffAt_snd, hsm⟩
+      exact (e.contMDiffAt_iff (e.mem_source.2 hy₀)).2 ⟨contMDiffAt_snd.snd, hsm⟩
     · -- Off the base set, `ψ` vanishes nearby and so does the field.
       have hy : y₀ ∉ tsupport ψ := fun h ↦ hy₀ (hψU h)
-      refine (((contMDiff_zeroSection _ _).contMDiffAt).comp (q₀, y₀)
-        contMDiffAt_snd).congr_of_eventuallyEq ?_
-      filter_upwards [continuousAt_snd.preimage_mem_nhds
+      refine (((contMDiff_zeroSection _ _).contMDiffAt).comp (c₀, u₀, y₀)
+        contMDiffAt_snd.snd).congr_of_eventuallyEq ?_
+      filter_upwards [(continuous_snd.snd.continuousAt (x := (c₀, u₀, y₀))).preimage_mem_nhds
         ((isClosed_tsupport ψ).isOpen_compl.mem_nhds hy)] with p hp
       simp [zeroSection_def, hV0 hp]
   · obtain ⟨hχ1, hψ1⟩ := hUT (mk_mem_prod hc (subset_of_mem_nhdsSet hT hu))
@@ -487,8 +488,8 @@ theorem exists_timeDependentField_eq_curveVelocity {n : ℕ∞} {γ : ℝ → B}
   -- The constant family of curves `(c, u) ↦ γ u`, with parameters in `ℝ`.
   obtain ⟨U, hU, V, K, hK, hV, hV0, hVγ⟩ := e.exists_timeDependentField_param_eq_curveVelocity
     (IN := 𝓘(ℝ, ℝ)) (Γ := fun p : ℝ × ℝ ↦ γ p.2) (hγ.comp contMDiff_snd) (a₀ := 0) hγe
-  exact ⟨V 0, K, hK, hV.comp ((contMDiff_const.prodMk contMDiff_fst).prodMk contMDiff_snd),
-    hV0 0, hVγ 0 (mem_of_mem_nhds hU)⟩
+  exact ⟨V 0, K, hK, hV.comp (contMDiff_const.prodMk contMDiff_id), hV0 0,
+    hVγ 0 (mem_of_mem_nhds hU)⟩
 
 end Bundle.Trivialization
 
