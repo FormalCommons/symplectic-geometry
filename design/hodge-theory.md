@@ -426,10 +426,9 @@ a compact `K ⊆ ψ.target`, used to show that `L2Form.localize` is bounded:
   differential of `ψ.symm` is bounded above and below on `K` for the
   Riemannian norm, and `PartialDiffeomorph.exists_norm_mvfderiv_le_mul_norm`
   bounds the differential of `ψ` on `ψ.symm '' K`.
-- `PartialDiffeomorph.riemannianJacobian_symm_pos` and
-  `PartialDiffeomorph.exists_le_riemannianJacobian_symm_le`: Tau Ceti's
-  `riemannianJacobian` of `ψ.symm` is positive on `ψ.target`, and bounded
-  above and away from zero on `K`.
+- `PartialDiffeomorph.exists_le_riemannianJacobian_symm_le`: Tau Ceti's
+  `riemannianJacobian` of `ψ.symm` is bounded above and away from zero
+  on `K`.
 
 The metric in a chart `ψ : PartialDiffeomorph I 𝓘(ℝ, E) M E n`:
 
