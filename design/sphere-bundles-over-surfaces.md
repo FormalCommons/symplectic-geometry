@@ -502,7 +502,7 @@ The bridge is one issue.
   about Tau Ceti's notions, in the namespace `IsQuotientCoveringMap`; this
   file has nothing of sphere bundles.
 
-### `Geometry/Manifold/FiberBundle/SphereBundle/Flat.lean`
+### `Geometry/Manifold/FiberBundle/SphereBundle/Flat/Basic.lean`
 
 - `flatSphereBundle`: the unit sphere bundle of `hp.associatedCore ρ`
   over the torus, for the square map `p` and the representation `ρ` of
@@ -552,7 +552,7 @@ The bridge is one issue.
 
 The orientation `oF` of `OnePoint ℂ` is `complexCurveOrientation ℂ (OnePoint ℂ)`, that is
 `TauCeti.complexManifoldOrientation` indexed by `Fin 2`.
-The flat model itself is in `SphereBundle/Flat.lean`; this file has its
+The flat model itself is in `SphereBundle/Flat/Basic.lean`; this file has its
 form. Over issues 9, 10 and 13.
 
 ## What the part uses
@@ -618,7 +618,7 @@ issue `n` of `design/symplectic-fibrations.md`; "P50" is the issue of
 | 9 | $H^2(X_B)$, the coefficients and part 1 | `RuledSurface.lean` | 7, 8; P48-3; P50 | 350 |
 | 10 | Part 2: Weinstein's form | `RuledSurface.lean` | 9 | 250 |
 | 11 | A map of degree ±1 onto the torus | `Degree/Torus.lean` | — | 250 |
-| 12 | The flat model over the torus and its nontriviality | `Riemannian/AssociatedBundle.lean`, `SphereBundle/Flat.lean` | 7, 11 | 450 |
+| 12 | The flat model over the torus and its nontriviality | `Riemannian/AssociatedBundle.lean`, `SphereBundle/Flat/Basic.lean` | 7, 11 | 450 |
 | 13 | Part 3 on the flat model; the milestone | `RuledSurface.lean` | 10, 12 | 300 |
 
 Issues 1 and 11 can start at once, and issue 8 once P48-2 and P46-1 are

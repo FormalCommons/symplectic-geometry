@@ -5,7 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import SymplecticGeometry.Geometry.Manifold.FiberBundle.SphereBundle.Flat
+public import SymplecticGeometry.Geometry.Manifold.FiberBundle.SphereBundle.Flat.Basic
 public import SymplecticGeometry.Geometry.Manifold.VectorBundle.Riemannian.Pullback
 import SymplecticGeometry.Geometry.Manifold.FiberBundle.SphereBundle.Vertical
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.Orthogonal
@@ -16,8 +16,8 @@ import SymplecticGeometry.Topology.VectorBundle.Pullback
 # The pull-back of the flat sphere bundle to a surface
 
 This file pulls the flat sphere bundle `SymplecticGeometry.flatSphereBundle` over the torus
-(`SphereBundle/Flat.lean`) back along a smooth map from a surface, with its atlas, its pulled-back
-unit section and the vertical Chern number of that section.
+(`SphereBundle/Flat/Basic.lean`) back along a smooth map from a surface, with its atlas, its
+pulled-back unit section and the vertical Chern number of that section.
 
 For a closed connected oriented surface `S` and a smooth map `f : S → torus`, the flat sphere
 bundle pulls back to `S` as the unit vectors `SymplecticGeometry.flatSphereBundle.pullback f` of
@@ -72,8 +72,7 @@ namespace SymplecticGeometry
 open _root_.Bundle Module TauCeti ClosedConnectedOrientedSurface
 open scoped Manifold ContDiff TauCeti.ComplexManifold
 
-/-- The model `ℝ²` of `ŝ^⊥` has twice the complex dimension of `ℂ`. -/
-local instance : Fact (finrank ℝ (Fin 2 → ℝ) = 2 * finrank ℂ ℂ) := ⟨by simp⟩
+attribute [local instance] Complex.fact_finrank_fin_two_fun_eq_two_mul_finrank_self
 
 variable {S : ClosedConnectedOrientedSurface} (f : C^∞⟮𝓡 2, S; 𝓡 2, torus⟯)
 

@@ -18,9 +18,6 @@ import SymplecticGeometry.Geometry.Manifold.MFDeriv.Constancy
 import Mathlib.Analysis.Calculus.ContDiff.FiniteDimension
 import Mathlib.Analysis.InnerProductSpace.GramMatrix
 import Mathlib.Topology.Order.Compact
-import TauCeti.Geometry.Manifold.ContMDiff.MFDeriv
-import TauCeti.Geometry.Manifold.VectorField.Regularity
-import Mathlib.Geometry.Manifold.MFDeriv.FDeriv
 
 /-!
 # The metric in a chart, and bounds for a partial diffeomorphism on a compact set
@@ -180,14 +177,8 @@ variable [FiniteDimensional ℝ E] [IsManifold I ∞ M] (ψ : PartialDiffeomorph
 theorem contDiffOn_gramInChart
     [IsContMDiffRiemannianBundle I ∞ E (fun x : M ↦ TangentSpace I x)] :
     ContDiffOn ℝ ∞ (gramInChart ψ) ψ.target := by
-  refine contDiffOn_clm_apply.2 fun v ↦ contDiffOn_clm_apply.2 fun w y hy ↦ ?_
-  have hψ : ContMDiffAt 𝓘(ℝ, E) I ∞ ψ.symm y :=
-    ψ.symm.contMDiffAt hy
-  have hs (v : E) := hψ.mfderiv_apply_sectionAlong (b := id) (s := fun _ ↦ v)
-    (contMDiff_tangentBundleModelSpaceHomeomorph_symm_prodMk_const 𝓘(ℝ, E) v ∞).contMDiffAt
-    (by simp)
-  exact (contMDiffAt_iff_contDiffAt.1 (ContMDiffAt.inner_bundle (F := E)
-    (E := fun x : M ↦ TangentSpace I x) (b := ψ.symm) (hs v) (hs w))).contDiffWithinAt
+  refine contDiffOn_clm_apply.2 fun v ↦ contDiffOn_clm_apply.2 fun w ↦ ?_
+  exact ψ.symm.contMDiffOn.contDiffOn_inner_mfderiv (by simp) ψ.open_target v w
 
 /-- The entries of the inverse of the Gram matrix of a basis `b` of `E` for the metric in a chart
 are smooth on the target of the chart. -/

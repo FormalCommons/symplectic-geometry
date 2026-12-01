@@ -12,6 +12,7 @@ public import TauCeti.Analysis.Normed.Group.BallSphere
 public import TauCeti.Topology.Homotopy.FiberHomotopyEquiv.Basic
 public import TauCeti.Topology.Homotopy.PuncturedStarConvex
 
+import TauCeti.Analysis.Normed.MulAction
 import TauCeti.Topology.Homeomorph.SetCongr
 
 /-!
@@ -155,8 +156,7 @@ theorem complSingletonHomotopyEquivSphere_zero_apply_eq_iff (x : ({0}ᶜ : Set E
     refine ⟨‖(x : E)‖, hx, ?_⟩
     rw [← h, smul_smul, mul_inv_cancel₀ hx.ne', one_smul]
   · rintro ⟨t, ht, h⟩
-    rw [← h, norm_smul, norm_eq_of_mem_sphere p, mul_one, Real.norm_of_nonneg ht.le, smul_smul,
-      inv_mul_cancel₀ ht.ne', one_smul]
+    rw [← h, norm_smul_of_mem_sphere ht.le p, smul_smul, inv_mul_cancel₀ ht.ne', one_smul]
 
 /-- Radial projection about `0` is `TauCeti.complSingletonHomotopyEquivSphere 0`, read on
 `univ ∖ {0}`. -/

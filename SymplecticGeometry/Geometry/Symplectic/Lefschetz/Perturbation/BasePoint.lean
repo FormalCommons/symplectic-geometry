@@ -883,24 +883,20 @@ theorem norm_dbarFunction_lt_norm_delFunction_of_mem_baseBall [T2Space M] [I.Bou
     (hdb₂k b hb₂ r hr0 hr1 y).trans_lt
       ((hlt B₂ hKB₂).trans_le (by linarith))
   refine ⟨fun hy ↦ ?_, fun hy ↦ ?_⟩
-  · have h₁ne : (s y).1 ≠ 0 := by
-      intro h
-      rw [h, norm_zero, mul_zero] at hy
-      exact hne (norm_le_zero_iff.1 hy)
+  · have h₁ne : (s y).1 ≠ 0 := Prod.fst_ne_zero_of_norm_le_mul_norm_fst hne hy
     obtain ⟨g, hgi, hgn⟩ :=
       (le_pairTransversalityQuantity_iff hk0 (half_pos hη) s y).1 hQ hnorm
     exact norm_dbarFunction_pencilQuotient_lt_norm_delFunction h₁ne hy hms₁ hms₂ hgi hgn
       hdb₁' hdb₂'
   · -- Off the region of the first component, the second one dominates.
-    have h₂eq := Prod.norm_eq_norm_snd_of_two_mul_norm_fst_le hy.le
     have h₂ne : (s y).2 ≠ 0 := Prod.snd_ne_zero_of_norm_fst_lt (by linarith [norm_nonneg (s y).1])
     obtain ⟨g, hgi, hgn⟩ :=
       (le_pairTransversalityQuantity_iff hk0 (half_pos hη) (fun y ↦ (s y).swap) y).1
         ((pairTransversalityQuantity_swap (J := J) (α := α) k s y).symm ▸ hQ)
         ((Prod.norm_swap (s y)).trans_lt hnorm)
     have hy₂ : ‖(s y).swap‖ ≤ 2 * ‖((s y).swap).1‖ := by
-      rw [Prod.norm_swap, h₂eq, Prod.fst_swap]
-      linarith [norm_nonneg (s y).2]
+      rw [Prod.norm_swap, Prod.fst_swap]
+      exact Prod.norm_le_two_mul_norm_snd_of_two_mul_norm_fst_le hy.le
     exact norm_dbarFunction_pencilQuotient_lt_norm_delFunction (s := fun y ↦ (s y).swap) (y := y)
       h₂ne hy₂ hms₂ hms₁ hgi hgn hdb₂' hdb₁'
 
