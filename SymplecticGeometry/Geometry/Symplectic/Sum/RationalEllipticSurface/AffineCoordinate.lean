@@ -12,7 +12,7 @@ public import SymplecticGeometry.Geometry.Symplectic.Sum.ProductNeighborhood
 import Mathlib.Topology.LocalAtTarget
 import SymplecticGeometry.Geometry.Manifold.Instances.Projectivization
 import SymplecticGeometry.Geometry.Manifold.RegularValue.CriticalSet
-import SymplecticGeometry.Geometry.Manifold.SmoothEmbedding.NormalSpace.LevelTrivialization
+import TauCeti.Geometry.Manifold.SmoothEmbedding.NormalSpace.VectorBundle.LevelTrivialization
 import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.Submanifold
 import TauCeti.Topology.Homeomorph.SetCongr
 import SymplecticGeometry.LinearAlgebra.Complex.Finrank
@@ -89,7 +89,7 @@ Since the affine coordinate cuts out the fibre near each of its points, its real
 `x` descends to an isomorphism of the normal space at `x` with `ℂ`
 (`TauCeti.SmoothEmbedding.normalSpaceEquivOfLevel`), and the inverses of these isomorphisms are
 smooth in `x` because one function does this at every point
-(`TauCeti.SmoothEmbedding.contMDiff_normalSpaceEquivOfLevel_symm`). These inverses are complex
+(`TauCeti.SmoothEmbedding.normalBundleDiffeomorphOfLevel`). These inverses are complex
 linear because the affine coordinate is holomorphic
 (`TauCeti.SmoothEmbedding.normalComplexStructureAt_normalSpaceEquivOfLevel_symm`).
 
@@ -427,11 +427,16 @@ theorem contMDiff_fibreNormalEquiv :
       (fun x : SmoothProjectiveHypersurface.fermat 1 3 × ℂ ↦
         (⟨x.1, fibreNormalEquiv x.1 x.2⟩ : Bundle.TotalSpace ℂ
           (fun q ↦ fibreEmbedding.isImmersion.NormalSpace q
-            ENat.coe_top_ne_zero))) :=
-  SmoothEmbedding.contMDiff_normalSpaceEquivOfLevel_symm
-    contMDiffAt_affineCoordinate_fibreEmbedding eventually_affineCoordinate_fibreEmbedding
-    isRegularPoint_restrictScalars_affineCoordinate _ finrank_add_finrank_eq_fibreEmbedding
-    (m := ∞) (by simp)
+            ENat.coe_top_ne_zero))) := by
+  let := fibreEmbedding.normalSpaceFiberBundle ENat.coe_top_ne_zero
+    (Nat.eq_sub_of_add_eq' finrank_add_finrank_eq_fibreEmbedding)
+  exact (fibreEmbedding.normalBundleDiffeomorphOfLevel (m := ∞) le_rfl
+    (fun x ↦ (contMDiffAt_affineCoordinate_fibreEmbedding x).of_le (by simp))
+    eventually_affineCoordinate_fibreEmbedding isRegularPoint_restrictScalars_affineCoordinate
+    finrank_add_finrank_eq_fibreEmbedding).symm.contMDiff.congr fun x ↦ by
+      rw [fibreNormalEquiv_def]
+      -- `exact`, not `rw`: the bundle instances differ from Tau Ceti's only up to defeq.
+      exact (SmoothEmbedding.normalBundleDiffeomorphOfLevel_symm_apply _ _ _ _ _ _ x).symm
 
 /-- The normal trivialization is complex linear: the complex structure that the surface induces
 on the normal space of the fibre sends `fibreNormalEquiv x z` to `fibreNormalEquiv x (i z)`. -/
