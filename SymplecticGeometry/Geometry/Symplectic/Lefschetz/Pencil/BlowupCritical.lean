@@ -67,10 +67,7 @@ theorem mem_criticalSet_pencilMap_iff {x : Blowup c} (hD : x ∉ exceptionalDivi
     (hB : blowdown c x ∈ B.complOpens) :
     x ∈ criticalSet 𝓘(ℝ, Fin 2 → ℂ) 𝓘(ℝ, Fin 1 → ℂ) (pencilMap c π g) ↔
       (⟨blowdown c x, hB⟩ : B.complOpens) ∈ criticalSet 𝓘(ℝ, Fin 2 → ℂ) 𝓘(ℝ, Fin 1 → ℂ) π := by
-  obtain ⟨f, hfl, hf, hfx⟩ := exists_isLocalDiffeomorphAt_lift_blowdown c hD hB
-  have he := pencilMap_eventuallyEq_comp (π := π) (g := g) hD hB hf
-  rw [mem_criticalSet_iff, mem_criticalSet_iff, ← hfx, ← hfl.isRegularPoint_comp_iff (by simp)]
-  exact not_congr ⟨fun h ↦ h.congr_of_eventuallyEq he.symm, fun h ↦ h.congr_of_eventuallyEq he⟩
+  rw [mem_criticalSet_iff, mem_criticalSet_iff, isRegularPoint_pencilMap_iff hD hB]
 
 /-- **Lefschetz charts of the pencil map of the blowup off the exceptional divisor.** If `π` is a
 Lefschetz fibration for the restriction of `J` to the complement of `B`, then at each critical
@@ -98,7 +95,7 @@ theorem exists_isLefschetzChart_pencilMap (J : SmoothAlmostComplexStructure 𝓘
     exact isPseudoholomorphicAt_restrictOpen_iff.2
       ((isPseudoholomorphicAt_blowdown c J hJ y).congr_of_eventuallyEq hfy)
   obtain ⟨Φ, hΦU, -, hΦ⟩ := hψ.exists_trans_of_isLocalDiffeomorphAt hfl hJf
-    (pencilMap_eventuallyEq_comp hD hB hf) hU
+    (pencilMap_eventuallyEq_comp hD hf) hU
   refine ⟨Φ.trans ψ, i, hΦ, fun y hy ↦ hΦU ?_⟩
   rw [PartialDiffeomorph.trans_source] at hy
   exact hy.1

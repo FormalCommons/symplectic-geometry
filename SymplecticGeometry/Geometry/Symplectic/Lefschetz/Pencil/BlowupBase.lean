@@ -27,7 +27,9 @@ agrees with the blowdown and whose source avoids the exceptional divisor. The bl
 diffeomorphism off the divisor (`Blowup.isLocalDiffeomorphAt_blowdown_real`) and is
 pseudoholomorphic everywhere (`Blowup.isPseudoholomorphicAt_blowdown`), so
 `IsLocalDiffeomorphAt.exists_partialDiffeomorph_isPseudoholomorphicAt` gives that partial
-diffeomorphism. On its source the pencil map is `π ∘ blowdown` (`Blowup.pencilMap_of_notMem`).
+diffeomorphism. On its source the pencil map is `π ∘ blowdown` (`Blowup.pencilMap_of_notMem`,
+`Blowup.blowdown_mem_complOpens_iff`), so `SymplecticGeometry.pencilChart_trans` composes it with
+the chart of `π`.
 This is the hypothesis `hbase` of `IsLefschetzPencil.of_isLefschetzChart` for the pencil map of
 the blowup.
 
@@ -87,25 +89,19 @@ theorem exists_chart_blowup (h : IsLefschetzPencil σ J B π)
     (Blowup.isLocalDiffeomorphAt_blowdown_real c hD).exists_partialDiffeomorph_isPseudoholomorphicAt
       (Filter.Eventually.of_forall (Blowup.isPseudoholomorphicAt_blowdown c J hJ))
       ((Blowup.isClosed_exceptionalDivisor c).isOpen_compl.mem_nhds hD)
-  refine ⟨Φ.trans ψ, ?_, ?_, fun y hy ↦ ?_, fun x hx hxB hx0 ↦ ?_⟩
-  · rw [PartialDiffeomorph.trans_source]
-    exact ⟨hbΦ, by rw [mem_preimage, ← hΦ hbΦ]; exact hψb⟩
-  · rw [PartialDiffeomorph.coe_trans, comp_apply, ← hΦ hbΦ, hψ0]
-  · rw [PartialDiffeomorph.trans_source] at hy
-    rw [PartialDiffeomorph.coe_trans]
-    exact (hψJ _ hy.2).comp (hΦJ y hy.1)
-  · rw [PartialDiffeomorph.trans_source] at hx
-    have hxD : x ∉ Blowup.exceptionalDivisor c := hΦD hx.1
-    -- Off the divisor, a point off the base locus of the blowup has its blowdown off `B`.
-    have hxB' := (Blowup.blowdown_mem_complOpens_iff hxD).2 hxB
-    simp only [PartialDiffeomorph.coe_trans, comp_apply] at hx0 ⊢
-    rw [Blowup.pencilMap_of_notMem hxD hxB']
-    have hx2 : Blowup.blowdown c x ∈ ψ.source := by
-      rw [hΦ hx.1]
-      exact hx.2
-    have hx0' : ψ (Blowup.blowdown c x) ≠ 0 := by rwa [hΦ hx.1]
-    rw [hψπ ⟨_, hxB'⟩ hx2 hx0']
-    simp_rw [hΦ hx.1]
+  -- `pencilChart_trans` reads the base locus of the blowup as a `Finset.complOpens`.
+  have := ChartedSpace.t1Space (Fin 2 → ℂ) (Blowup c)
+  -- Off the divisor, a point off the base locus of the blowup has its blowdown off `B`.
+  have hf (x : (Blowup.blowdownPreimage c B).complOpens) (hx : (x : Blowup c) ∈ Φ.source) :
+      ∃ hx' : Φ x ∈ B.complOpens, Blowup.pencilMap c π g x = π ⟨Φ x, hx'⟩ := by
+    have hB' := (Blowup.blowdown_mem_complOpens_iff (hΦD hx)).2
+      (Finset.mem_complOpens.1 x.property)
+    refine ⟨hΦ hx ▸ hB', ?_⟩
+    rw [Blowup.pencilMap_of_notMem (hΦD hx) hB']
+    exact congrArg π (Subtype.ext (hΦ hx))
+  obtain ⟨h0, h1, h2, h3⟩ := pencilChart_trans Φ hbΦ hΦJ hf (by rwa [← hΦ hbΦ])
+    (by rw [← hΦ hbΦ, hψ0]) hψJ hψπ
+  exact ⟨Φ.trans ψ, h0, h1, h2, fun x hx hxB hx0 ↦ h3 ⟨x, Finset.mem_complOpens.2 hxB⟩ hx hx0⟩
 
 end IsLefschetzPencil
 

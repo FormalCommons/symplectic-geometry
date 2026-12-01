@@ -49,10 +49,8 @@ The base locus of the extension is the preimage of `B \ {p₀}` under the blowdo
 * `SymplecticGeometry.Blowup.pencilMap_of_notMem`,
   `SymplecticGeometry.Blowup.pencilMap_of_mem_range_inr`: the two descriptions of the map, and
   `SymplecticGeometry.Blowup.pencilMap_eventuallyEq_smul_pr_comp_lift`: the second near each point,
-  and `SymplecticGeometry.Blowup.pencilMap_eventuallyEq_comp_blowdown`: the first near each point
-  off the divisor and off the preimage of `B`, and
-  `SymplecticGeometry.Blowup.pencilMap_eventuallyEq_comp_of_eventuallyEq`: off the divisor, `π ∘ f`
-  near each point, for any lift `f` of the blowdown to `B.complOpens`.
+  and `SymplecticGeometry.Blowup.pencilMap_eventuallyEq_comp`: off the divisor, `π ∘ f` near each
+  point, for any lift `f` of the blowdown to `B.complOpens`.
 * `SymplecticGeometry.Blowup.contMDiff_pencilMap_restrict`: the map is smooth on the complement
   of `blowdownPreimage c B`, when `π` is smooth.
 * `SymplecticGeometry.Blowup.isPseudoholomorphicAt_pencilMap`,
@@ -198,16 +196,14 @@ theorem isOpen_compl_exceptionalDivisor_inter_preimage :
   (isClosed_exceptionalDivisor c).isOpen_compl.inter
     (B.complOpens.isOpen.preimage (blowdown c).continuous)
 
-/-- Near a point off the exceptional divisor whose blowdown is not in `B`, the pencil map of the
-blowup is `π ∘ f`, for every map `f` to `B.complOpens` that agrees with the blowdown near the
-point. -/
-theorem pencilMap_eventuallyEq_comp {x : Blowup c} (hD : x ∉ exceptionalDivisor c)
-    (hB : blowdown c x ∈ B.complOpens) {f : Blowup c → B.complOpens}
-    (hf : Subtype.val ∘ f =ᶠ[𝓝 x] blowdown c) :
+/-- Off the exceptional divisor, the pencil map of the blowup agrees near `x` with `π ∘ f`, for
+any map `f` to `B.complOpens` that agrees near `x` with the blowdown. -/
+theorem pencilMap_eventuallyEq_comp {x : Blowup c} (hx : x ∉ exceptionalDivisor c)
+    {f : Blowup c → B.complOpens} (hf : Subtype.val ∘ f =ᶠ[𝓝 x] blowdown c) :
     pencilMap c π g =ᶠ[𝓝 x] π ∘ f := by
-  filter_upwards [isOpen_compl_exceptionalDivisor_inter_preimage.mem_nhds ⟨hD, hB⟩, hf]
-    with y hy hfy
-  rw [pencilMap_of_notMem hy.1 hy.2, comp_apply]
+  filter_upwards [(isClosed_exceptionalDivisor c).isOpen_compl.mem_nhds hx, hf] with y hy hfy
+  rw [comp_apply] at hfy
+  rw [pencilMap_of_notMem hy (hfy ▸ (f y).property), comp_apply]
   exact congrArg π (Subtype.ext hfy.symm)
 
 /-- On the exceptional divisor, the pencil map of the blowup is `g • pr ∘ lift c`. -/
@@ -251,27 +247,6 @@ theorem pencilMap_eventuallyEq_smul_pr_comp_lift
   filter_upwards [(isOpen_range_inr _).mem_nhds hx] with y hy
   exact pencilMap_of_mem_range_inr hπ hy
 
-/-- Off the exceptional divisor and off the preimage of `B`, the pencil map of the blowup agrees
-near each point with `G ∘ blowdown`, for any map `G` on `M` that extends `π`. -/
-theorem pencilMap_eventuallyEq_comp_blowdown {G : M → ℙ ℂ (Fin 2 → ℂ)}
-    (hG : ∀ y : B.complOpens, G y = π y) {x : Blowup c} (hx : x ∉ exceptionalDivisor c)
-    (hB : blowdown c x ∉ B) :
-    pencilMap c π g =ᶠ[𝓝 x] G ∘ blowdown c := by
-  filter_upwards [isOpen_compl_exceptionalDivisor_inter_preimage.mem_nhds
-    ⟨hx, Finset.mem_complOpens.2 hB⟩] with y hy
-  rw [pencilMap_of_notMem hy.1 hy.2, comp_apply]
-  exact (hG ⟨_, hy.2⟩).symm
-
-/-- Off the exceptional divisor, the pencil map of the blowup agrees near `x` with `π ∘ f`, for
-any map `f` to `B.complOpens` that agrees near `x` with the blowdown. -/
-theorem pencilMap_eventuallyEq_comp_of_eventuallyEq {f : Blowup c → B.complOpens}
-    {x : Blowup c} (hx : x ∉ exceptionalDivisor c) (hf : Subtype.val ∘ f =ᶠ[𝓝 x] blowdown c) :
-    pencilMap c π g =ᶠ[𝓝 x] π ∘ f := by
-  filter_upwards [(isClosed_exceptionalDivisor c).isOpen_compl.mem_nhds hx, hf] with y hy hfy
-  rw [comp_apply] at hfy
-  rw [pencilMap_of_notMem hy (hfy ▸ (f y).property), comp_apply]
-  exact congrArg π (Subtype.ext hfy.symm)
-
 /-! ### Smoothness, holomorphy and regularity -/
 
 variable [IsManifold 𝓘(ℝ, Fin 2 → ℂ) ∞ M]
@@ -297,12 +272,11 @@ theorem contMDiffAt_pencilMap
   have hD : x ∉ exceptionalDivisor c := fun h ↦ hr (by
     obtain ⟨y, -, rfl⟩ := (mem_exceptionalDivisor_iff c).1 h
     exact mem_range_self y)
-  have hB := Finset.mem_complOpens.1 ((blowdown_mem_complOpens_iff hD).2 hx)
-  -- An extension of `π` to `M`, smooth at the blowdown of `x`.
-  have hπ' := (hπs ⟨blowdown c x, Finset.mem_complOpens.2 hB⟩).extend_subtypeVal
-    (fun _ ↦ g • (lift c x).pr)
-  exact (hπ'.comp x (contMDiff_blowdown_real c).contMDiffAt).congr_of_eventuallyEq
-    (pencilMap_eventuallyEq_comp_blowdown (Subtype.val_injective.extend_apply π _) hD hB)
+  -- Near `x`, the pencil map is `π` composed with a lift of the blowdown to `B.complOpens`.
+  obtain ⟨f, hfl, hf, -⟩ :=
+    exists_isLocalDiffeomorphAt_lift_blowdown c hD ((blowdown_mem_complOpens_iff hD).2 hx)
+  exact ((hπs (f x)).comp x hfl.contMDiffAt).congr_of_eventuallyEq
+    (pencilMap_eventuallyEq_comp hD hf)
 
 /-- **The pencil map of the blowup is smooth** on the complement of its base locus
 `blowdownPreimage c B`, if `π` is smooth and is `x ↦ g • [c x]` on the source of `c` off `p₀`. -/
@@ -351,10 +325,8 @@ theorem isRegularPoint_pencilMap_iff {x : Blowup c} (hx : x ∉ exceptionalDivis
     (hB : blowdown c x ∈ B.complOpens) :
     IsRegularPoint 𝓘(ℝ, Fin 2 → ℂ) 𝓘(ℝ, Fin 1 → ℂ) (pencilMap c π g) x ↔
       IsRegularPoint 𝓘(ℝ, Fin 2 → ℂ) 𝓘(ℝ, Fin 1 → ℂ) π ⟨blowdown c x, hB⟩ := by
-  obtain ⟨f, hfd, hf⟩ :=
-    (isLocalDiffeomorphAt_blowdown_real c hx).exists_subtypeVal_comp_eventuallyEq hB
-  have hfx : f x = ⟨blowdown c x, hB⟩ := Subtype.ext hf.eq_of_nhds
-  have hh := pencilMap_eventuallyEq_comp_of_eventuallyEq (π := π) (g := g) hx hf
+  obtain ⟨f, hfd, hf, hfx⟩ := exists_isLocalDiffeomorphAt_lift_blowdown c hx hB
+  have hh := pencilMap_eventuallyEq_comp (π := π) (g := g) hx hf
   rw [← hfx, ← hfd.isRegularPoint_comp_iff (by simp)]
   exact ⟨fun h ↦ h.congr_of_eventuallyEq hh.symm, fun h ↦ h.congr_of_eventuallyEq hh⟩
 

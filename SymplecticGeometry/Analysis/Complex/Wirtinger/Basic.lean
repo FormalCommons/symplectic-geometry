@@ -64,6 +64,10 @@ Facts about the Wirtinger derivatives `∂` and `\bar∂` that Tau Ceti's
   `EuclideanSpace ℂ σ`, `Dg(z) v = ∑ⱼ vⱼ ∂g/∂zⱼ (z) + ∑ⱼ v̄ⱼ ∂g/∂z̄ⱼ (z)`.
 * `TauCeti.norm_wirtingerDeriv_apply_single_le`: on `EuclideanSpace ℂ σ`, `‖∂g(z) eᵢ‖ ≤ ‖Dg(z)‖`
   for each coordinate vector `eᵢ`, by Tau Ceti's `TauCeti.norm_wirtingerDeriv_apply_le`.
+* `TauCeti.wirtingerCoordsCLM`: the continuous real-linear map that sends a real-linear form
+  `L` on `EuclideanSpace ℂ σ` to the vector `(L.complexLinearPart eᵢ)ᵢ`, so that it sends `Dg(z)`
+  to the vector of the `∂g/∂zᵢ (z)` (`TauCeti.wirtingerCoordsCLM_fderiv_apply`); it has norm at
+  most `card σ` (`TauCeti.norm_wirtingerCoordsCLM_le`).
 * `TauCeti.wirtingerDeriv_const_add_sum_mul`, `TauCeti.conjWirtingerDeriv_const_add_sum_mul`: on
   `EuclideanSpace ℂ σ`, the affine function `c + Σ_j a_j z_j` has `∂ = Σ_j a_j dz_j` and
   `\bar∂ = 0`.
@@ -298,6 +302,45 @@ theorem norm_wirtingerDeriv_apply_single_le {σ : Type*} [Fintype σ] [Decidable
     (g : EuclideanSpace ℂ σ → W) (z : EuclideanSpace ℂ σ) (i : σ) :
     ‖wirtingerDeriv g z (EuclideanSpace.single i 1)‖ ≤ ‖fderiv ℝ g z‖ := by
   simpa using norm_wirtingerDeriv_apply_le g z (EuclideanSpace.single i (1 : ℂ))
+
+section WirtingerCoords
+
+variable (σ : Type*) [Fintype σ] [DecidableEq σ]
+
+/-- The continuous real-linear map that sends a real-linear form `L` on `EuclideanSpace ℂ σ` to
+the vector of the values of its complex-linear part on the coordinate vectors,
+`(L.complexLinearPart eᵢ)ᵢ`. Applied to the real derivative `Dg(z)` of `g`, it gives the vector
+of the Wirtinger derivatives `∂g/∂zᵢ (z)` (`TauCeti.wirtingerCoordsCLM_fderiv_apply`). -/
+noncomputable def wirtingerCoordsCLM :
+    (EuclideanSpace ℂ σ →L[ℝ] ℂ) →L[ℝ] EuclideanSpace ℂ σ :=
+  ((EuclideanSpace.equiv σ ℂ).symm.toContinuousLinearMap.restrictScalars ℝ) ∘L
+    ContinuousLinearMap.pi fun i ↦
+      ((ContinuousLinearMap.apply ℂ ℂ (EuclideanSpace.single i (1 : ℂ))).restrictScalars ℝ) ∘L
+        ContinuousLinearMap.complexLinearPartCLM
+
+variable {σ}
+
+@[simp]
+theorem wirtingerCoordsCLM_apply (L : EuclideanSpace ℂ σ →L[ℝ] ℂ) (i : σ) :
+    wirtingerCoordsCLM σ L i = L.complexLinearPart (EuclideanSpace.single i 1) := by
+  simp [wirtingerCoordsCLM, ContinuousLinearMap.complexLinearPartCLM_apply]
+
+/-- Coordinate `i` of `wirtingerCoordsCLM σ (Dg(z))` is the Wirtinger derivative `∂g/∂zᵢ (z)`. -/
+theorem wirtingerCoordsCLM_fderiv_apply (g : EuclideanSpace ℂ σ → ℂ) (z : EuclideanSpace ℂ σ)
+    (i : σ) :
+    wirtingerCoordsCLM σ (fderiv ℝ g z) i = wirtingerDeriv g z (EuclideanSpace.single i 1) := by
+  rw [wirtingerCoordsCLM_apply, wirtingerDeriv_eq_complexLinearPart]
+
+/-- `wirtingerCoordsCLM σ` has norm at most `card σ`, since each of its coordinates has norm at
+most one. -/
+theorem norm_wirtingerCoordsCLM_le : ‖wirtingerCoordsCLM σ‖ ≤ Fintype.card σ := by
+  refine ContinuousLinearMap.opNorm_le_bound _ (by positivity) fun L ↦ ?_
+  refine PiLp.norm_le_card_mul_of_norm_apply_le (p := 2) fun i ↦ ?_
+  rw [wirtingerCoordsCLM_apply]
+  simpa using (L.complexLinearPart.le_opNorm (EuclideanSpace.single i (1 : ℂ))).trans
+    (by simpa using L.norm_complexLinearPart_le)
+
+end WirtingerCoords
 
 /-- The Wirtinger derivative of the affine function `c + Σ_j a_j z_j` on `EuclideanSpace ℂ σ` is
 `Σ_j a_j dz_j`, at every point. -/
