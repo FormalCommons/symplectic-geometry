@@ -9,8 +9,12 @@ public import SymplecticGeometry.Geometry.Lie.Exponential.Circle
 public import TauCeti.Geometry.Manifold.DeRham.Circle
 public import TauCeti.AlgebraicTopology.Cohomology.AddCircle
 public import TauCeti.Geometry.Manifold.DeRham.LogDeriv
+public import TauCeti.Geometry.Lie.MaurerCartan
+public import TauCeti.Geometry.Manifold.DifferentialForm.MapCoeff
 import SymplecticGeometry.Analysis.Complex.RadialProjection
 import SymplecticGeometry.AlgebraicTopology.Singular.ModuleChains.TensorUnit
+import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Pullback.Smooth
+import SymplecticGeometry.Topology.Algebra.Module.Alternating.Basic
 import TauCeti.Algebra.Category.ModuleCat.Monoidal.Unit
 import TauCeti.Geometry.Manifold.DeRham.AddCircle
 import TauCeti.Geometry.Manifold.DeRham.PrescribedPeriods
@@ -65,6 +69,9 @@ one are paired directly with classes of the other.
   preserves `x dy - y dx`.
 * `SymplecticGeometry.circleAngularForm_one_circleLieGenerator`: `dθ` takes the value `1` on the
   generator `SymplecticGeometry.circleLieGenerator` of the Lie algebra of the circle.
+* `SymplecticGeometry.leftMaurerCartanForm_circle_apply`,
+  `SymplecticGeometry.mapCoeff_toSpanSingleton_circleAngularForm`: the left Maurer–Cartan form of
+  `Circle` is `dθ ξ₀`, for the generator `ξ₀ = circleLieGenerator`.
 * `TauCeti.mpullback_zpow_planeAngularForm_apply`,
   `TauCeti.mpullback_div_norm_planeAngularForm_apply`,
   `TauCeti.mpullback_div_norm_zpow_planeAngularForm_apply`: the pull-backs of `x dy - y dx` along
@@ -115,7 +122,7 @@ theorem mpullback_planeAngularForm_eq_smul_of_hasFDerivAt {f : ℂ → ℂ} {f' 
     (hf : HasFDerivAt f f' z) {c : ℝ}
     (h : ∀ v : ℂ, ((starRingEnd ℂ) (f z) * f' v).im = c * ((starRingEnd ℂ) z * v).im) :
     mpullback 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) f planeAngularForm z = c • planeAngularForm z := by
-  ext v
+  refine ContinuousAlternatingMap.ext fun v ↦ ?_
   -- The tangent vectors of `ℂ` are elements of `ℂ` only up to unfolding `TangentSpace`.
   erw [mpullback_apply, mfderiv_eq_fderiv, hf.fderiv, planeAngularForm_apply_eq_im,
     ContinuousAlternatingMap.smul_apply, planeAngularForm_apply_eq_im]
@@ -410,5 +417,34 @@ theorem circleAngularForm_one_circleLieGenerator :
   funext i
   fin_cases i
   exact circleLieGenerator_def
+
+/-- The left Maurer–Cartan form of `Circle` is the angular form `dθ` times the generator
+`ξ₀ = circleLieGenerator` of its Lie algebra: `θ_z v = (dθ)_z(v) ξ₀`. -/
+theorem leftMaurerCartanForm_circle_apply (z : Circle) (v : TangentSpace (𝓡 1) z) :
+    (leftMaurerCartanForm (𝓡 1) Circle).val z ![v] =
+      ContinuousLinearMap.toSpanSingleton ℝ (M₁ := EuclideanSpace ℝ (Fin 1)) circleLieGenerator
+        (circleAngularForm z ![v]) := by
+  obtain ⟨ξ, rfl⟩ := exists_mulInvariantVectorField_eq (I := 𝓡 1) (G := Circle) v
+  obtain ⟨c, rfl⟩ :=
+    exists_smul_eq_of_finrank_eq_one finrank_groupLieAlgebra_circle circleLieGenerator_ne_zero ξ
+  have hL := DFunLike.congr_fun (congrFun (mpullback_mul_left_circleAngularForm z) 1)
+    ![c • circleLieGenerator]
+  rw [mpullback_apply_one, ← GroupLieAlgebra.mulInvariantVectorField_apply, mul_one] at hL
+  rw [leftMaurerCartanForm_apply_mulInvariantVectorField, hL,
+    ContinuousAlternatingMap.vecCons_smul, circleAngularForm_one_circleLieGenerator, smul_eq_mul,
+    mul_one]
+  -- The goal reads the Lie algebra as the fibre of the trivial tangent bundle, so `rw` cannot
+  -- match `toSpanSingleton_apply` there; `exact` sees through that type synonym.
+  exact (ContinuousLinearMap.toSpanSingleton_apply _ _ _).symm
+
+/-- The left Maurer–Cartan form of `Circle` is the angular form `dθ` with coefficients mapped
+into the Lie algebra by `r ↦ r ξ₀`, with `ξ₀ = circleLieGenerator`. -/
+theorem mapCoeff_toSpanSingleton_circleAngularForm :
+    RoughForm.mapCoeff
+        (ContinuousLinearMap.toSpanSingleton ℝ (M₁ := EuclideanSpace ℝ (Fin 1)) circleLieGenerator)
+        circleAngularForm =
+      (leftMaurerCartanForm (𝓡 1) Circle).val := by
+  ext z v
+  rw [RoughForm.mapCoeff_apply, leftMaurerCartanForm_circle_apply]
 
 end SymplecticGeometry

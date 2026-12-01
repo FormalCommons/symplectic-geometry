@@ -7,7 +7,6 @@ module
 
 public import Mathlib.Geometry.Manifold.Instances.Sphere
 public import SymplecticGeometry.Geometry.Lie.Exponential.Circle
-public import TauCeti.Geometry.Lie.MaurerCartan
 public import TauCeti.Geometry.Manifold.DeRham.Circle
 public import TauCeti.Geometry.Manifold.DifferentialForm.Naturality
 public import TauCeti.Geometry.Manifold.DifferentialForm.Pullback.Submersion
@@ -21,7 +20,6 @@ import SymplecticGeometry.Geometry.Manifold.FiberBundle.Principal.Connection.Cur
 import SymplecticGeometry.Topology.Algebra.Module.Alternating.Basic
 import SymplecticGeometry.Geometry.Manifold.DeRham.Circle
 import SymplecticGeometry.Geometry.Manifold.FiberBundle.Principal.BasicForm
-import SymplecticGeometry.Geometry.Manifold.FiberBundle.Principal.Trivialization
 import TauCeti.Geometry.Manifold.FiberBundle.Principal.LocalPotential
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Pullback.Smooth
 
@@ -43,10 +41,9 @@ The exterior derivative `d α` is invariant and, as the curvature of a connectio
 vertical vectors, so it is basic and descends along `π`: its curvature `hα.curvature` is the
 unique `2`-form on `B` whose pull-back is `d α`. The connection forms form an affine space over
 the `1`-forms on `B`: two of them differ by the pull-back `π^* a` of a unique `1`-form, and
-adding `π^* a` adds `d a` to the curvature. Over the base set of an equivariant trivialization
-with fibre coordinate `θ`, the pull-back `θ^* dθ` of the angular form of the circle satisfies
-both conditions of a connection form, and in the trivialization of a local section `σ`, a
-connection form is `θ^* dθ + π^* (σ^* α)`. The existence of connection forms,
+adding `π^* a` adds `d a` to the curvature. In the trivialization of a local section `σ`, with
+fibre coordinate `θ`, a connection form is `θ^* dθ + π^* (σ^* α)`, where `dθ` is the angular
+form of the circle. The existence of connection forms,
 `exists_isCircleConnectionForm`, is the case `G = Circle` of the general existence theorem, in
 `Principal/Connection/Circle.lean`.
 
@@ -61,9 +58,6 @@ connection form is `θ^* dθ + π^* (σ^* α)`. The existence of connection form
 
 * `SymplecticGeometry.isConnectionForm_mapCoeff_iff`: `α ξ₀` is a connection form exactly when
   `α` is a circle connection form.
-* `SymplecticGeometry.leftMaurerCartanForm_circle_apply`,
-  `SymplecticGeometry.mapCoeff_toSpanSingleton_circleAngularForm`: the left Maurer–Cartan form of
-  `Circle` is `dθ ξ₀`, for the angular form `dθ`.
 * `SymplecticGeometry.IsCircleConnectionForm.mpullback_op_smul_apply`: the transformation law
   `(s • g)^* α = s^* α + g^* dθ` for maps `s` into the total space and `g` into `Circle`.
 * `SymplecticGeometry.IsCircleConnectionForm.mpullback_curvature`,
@@ -72,10 +66,6 @@ connection form is `θ^* dθ + π^* (σ^* α)`. The existence of connection form
 * `SymplecticGeometry.IsCircleConnectionForm.add_mpullback`,
   `SymplecticGeometry.IsCircleConnectionForm.existsUnique_eq_add_mpullback`,
   `SymplecticGeometry.IsCircleConnectionForm.curvature_add_mpullback`: the affine structure.
-* `SymplecticGeometry.mpullback_op_smul_mpullback_trivialization_snd`,
-  `SymplecticGeometry.mpullback_trivialization_snd_apply_rightFundamentalVectorField`: over the
-  base set of an equivariant trivialization with fibre coordinate `θ`, `θ^* dθ` is invariant and
-  takes the value `1` on the fundamental vector field.
 * `SymplecticGeometry.IsCircleConnectionForm.apply_eq_mpullback_add_mpullback`: the local form in
   the trivialization of a local section.
 * `SymplecticGeometry.IsCircleConnectionForm.mpullback_apply_eq_mpullback_division_add`: a change
@@ -100,11 +90,6 @@ written as `dθ ξ₀`. The change of local section is that law for `τ = σ •
 transition `TauCeti.PrincipalBundle.division` from `σ` to `τ`. The local form is the same law for
 the identity of the total space, written as `y ↦ σ (π y) • θ y` with `θ` the fibre coordinate of
 the trivialization of `σ`, together with the chain rule for `σ ∘ π`.
-
-The two local lemmas over a trivialization are short rewrites with
-`Bundle.Trivialization.mpullback_op_smul_mpullback_snd` and
-`Bundle.Trivialization.mfderiv_snd_rightFundamentalVectorField`, which do not involve the angular
-form.
 
 ## References
 
@@ -187,32 +172,6 @@ theorem toSpanSingleton_circleLieGenerator_injective :
   fun a b h ↦ smul_left_injective ℝ circleLieGenerator_ne_zero
     ((toSpanSingleton_circleLieGenerator_apply a).symm.trans
       (h.trans (toSpanSingleton_circleLieGenerator_apply b)))
-
-/-- The left Maurer–Cartan form of `Circle` is the angular form `dθ` times the generator
-`ξ₀ = circleLieGenerator` of its Lie algebra: `θ_z v = (dθ)_z(v) ξ₀`. -/
-theorem leftMaurerCartanForm_circle_apply (z : Circle) (v : TangentSpace (𝓡 1) z) :
-    (leftMaurerCartanForm (𝓡 1) Circle).val z ![v] =
-      ContinuousLinearMap.toSpanSingleton ℝ (M₁ := EuclideanSpace ℝ (Fin 1)) circleLieGenerator
-        (circleAngularForm z ![v]) := by
-  obtain ⟨ξ, rfl⟩ := exists_mulInvariantVectorField_eq (I := 𝓡 1) (G := Circle) v
-  obtain ⟨c, rfl⟩ :=
-    exists_smul_eq_of_finrank_eq_one finrank_groupLieAlgebra_circle circleLieGenerator_ne_zero ξ
-  have hL := DFunLike.congr_fun (congrFun (mpullback_mul_left_circleAngularForm z) 1)
-    ![c • circleLieGenerator]
-  rw [mpullback_apply_one, ← GroupLieAlgebra.mulInvariantVectorField_apply, mul_one] at hL
-  rw [leftMaurerCartanForm_apply_mulInvariantVectorField, hL,
-    ContinuousAlternatingMap.vecCons_smul, circleAngularForm_one_circleLieGenerator, smul_eq_mul,
-    mul_one, toSpanSingleton_circleLieGenerator_apply]
-
-/-- The left Maurer–Cartan form of `Circle` is the angular form `dθ` with coefficients mapped
-into the Lie algebra by `r ↦ r ξ₀`, with `ξ₀ = circleLieGenerator`. -/
-theorem mapCoeff_toSpanSingleton_circleAngularForm :
-    RoughForm.mapCoeff
-        (ContinuousLinearMap.toSpanSingleton ℝ (M₁ := EuclideanSpace ℝ (Fin 1)) circleLieGenerator)
-        circleAngularForm =
-      (leftMaurerCartanForm (𝓡 1) Circle).val := by
-  ext z v
-  rw [RoughForm.mapCoeff_apply, leftMaurerCartanForm_circle_apply]
 
 /-- **Circle connection forms are connection forms.** For a real one-form `α` on the total space
 of a principal `Circle`-bundle, the `𝔤`-valued form `α ξ₀`, with `ξ₀ = circleLieGenerator`, is a
@@ -409,53 +368,6 @@ theorem IsCircleConnectionForm.isCircleConnectionCurvature (hα : IsCircleConnec
   (isCircleConnectionCurvature_def P _).2 ⟨α, hα, rfl⟩
 
 omit [IB.Boundaryless]
-
-/-! ### Local connection forms -/
-
-section Local
-
-variable {e : Trivialization Circle (π Circle P)} [e.IsEquivariant]
-
-variable (hθ : ∀ x : ManifoldTotalSpace Circle P,
-  ((ManifoldTotalSpace.homeomorph Circle P).symm x).proj ∈ e.baseSet →
-    MDifferentiableAt (IB.prod (𝓡 1)) (𝓡 1) e.manifoldSnd x)
-include hθ
-
-omit [IsManifold IB ∞ B] [ContMDiffFiberBundle ∞ Circle P IB (𝓡 1)] in
-/-- Let `e` be an equivariant trivialization whose fibre coordinate `θ` is differentiable over its
-base set. Over the base set, `θ^* dθ`, the pull-back of the angular form of the circle along `θ`,
-is invariant under the action of `Circle`. -/
-theorem mpullback_op_smul_mpullback_trivialization_snd {x : ManifoldTotalSpace Circle P}
-    (hx : ((ManifoldTotalSpace.homeomorph Circle P).symm x).proj ∈ e.baseSet) (z : Circle) :
-    TauCeti.mpullback (IB.prod (𝓡 1)) (IB.prod (𝓡 1))
-      (fun y : ManifoldTotalSpace Circle P ↦ op z • y)
-      (TauCeti.mpullback (IB.prod (𝓡 1)) (𝓡 1) e.manifoldSnd circleAngularForm) x =
-      TauCeti.mpullback (IB.prod (𝓡 1)) (𝓡 1) e.manifoldSnd circleAngularForm x := by
-  rw [e.mpullback_op_smul_mpullback_snd hθ hx, mpullback_mul_right_circleAngularForm]
-
-omit [IsManifold IB ∞ B] [ContMDiffFiberBundle ∞ Circle P IB (𝓡 1)] in
-/-- Let `e` be an equivariant trivialization whose fibre coordinate `θ` is differentiable over its
-base set. Over the base set, `θ^* dθ`, the pull-back of the angular form of the circle along `θ`,
-takes the value `1` on the fundamental vector field of `1`. -/
-theorem mpullback_trivialization_snd_apply_rightFundamentalVectorField
-    {x : ManifoldTotalSpace Circle P}
-    (hx : ((ManifoldTotalSpace.homeomorph Circle P).symm x).proj ∈ e.baseSet) :
-    TauCeti.mpullback (IB.prod (𝓡 1)) (𝓡 1) e.manifoldSnd circleAngularForm x
-      ![rightFundamentalVectorField (IB.prod (𝓡 1)) circleLieGenerator x] = 1 := by
-  set θ := e.manifoldSnd
-  have hL := DFunLike.congr_fun (congrFun (mpullback_mul_left_circleAngularForm (θ x)) 1)
-    ![circleLieGenerator]
-  rw [mpullback_apply_one, mul_one] at hL
-  have hv : mfderiv (IB.prod (𝓡 1)) (𝓡 1) θ x
-      (rightFundamentalVectorField (IB.prod (𝓡 1)) circleLieGenerator x) =
-      mfderiv (𝓡 1) (𝓡 1) (fun g ↦ θ x * g) 1 circleLieGenerator :=
-    (e.mfderiv_snd_rightFundamentalVectorField hx (hθ _ hx) _).trans
-      (GroupLieAlgebra.mulInvariantVectorField_apply _ _)
-  rw [mpullback_apply_one, hv]
-  exact hL.trans circleAngularForm_one_circleLieGenerator
-
-
-end Local
 
 /-! ### The local form of a connection form -/
 
