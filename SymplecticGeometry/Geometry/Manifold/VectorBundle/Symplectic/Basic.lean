@@ -658,28 +658,24 @@ section Tangent
 variable [IsManifold I ((⊤ : ℕ∞) : WithTop ℕ∞) M]
 
 /-- On the tangent bundle, smooth two-forms in the sense of this file are Tau Ceti's smooth
-two-forms `TauCeti.SmoothTwoForm`. -/
+two-forms `TauCeti.SmoothTwoForm`. It is the inverse of Tau Ceti's
+`TauCeti.SmoothBundleForm.toContMDiffSectionEquiv` in degree two with real coefficients. -/
 def tangentEquiv :
-    ContMDiffTwoForm I ⊤ EB (TangentSpace I (M := M)) ≃ₗ[ℝ] TauCeti.SmoothTwoForm I M where
-  toFun ω := TauCeti.SmoothForm.ofContMDiffSection ω
-  invFun φ := φ.toContMDiffSection
-  map_add' ω ω' := TauCeti.SmoothForm.toContMDiffSection_injective (by simp)
-  map_smul' c ω := TauCeti.SmoothForm.toContMDiffSection_injective (by simp)
-  left_inv ω := TauCeti.SmoothForm.toContMDiffSection_ofContMDiffSection ω
-  right_inv φ := TauCeti.SmoothForm.ofContMDiffSection_toContMDiffSection φ
+    ContMDiffTwoForm I ⊤ EB (TangentSpace I (M := M)) ≃ₗ[ℝ] TauCeti.SmoothTwoForm I M :=
+  (TauCeti.SmoothBundleForm.toContMDiffSectionEquiv I ℝ (Trivial M ℝ) 2).symm
+
+/-- The two-form of a Tau Ceti smooth two-form has the same values. -/
+@[simp]
+theorem tangentEquiv_symm_apply (φ : TauCeti.SmoothTwoForm I M) (x : M) :
+    tangentEquiv.symm φ x = φ.val x := by
+  rw [tangentEquiv, LinearEquiv.symm_symm, TauCeti.SmoothForm.toContMDiffSectionEquiv_apply,
+    TauCeti.SmoothForm.toContMDiffSection_apply]
 
 /-- The Tau Ceti form of a two-form on the tangent bundle has the same values. -/
 @[simp]
 theorem tangentEquiv_apply (ω : ContMDiffTwoForm I ⊤ EB (TangentSpace I (M := M))) (x : M) :
     (tangentEquiv ω).val x = ω x := by
-  rw [← TauCeti.SmoothForm.toContMDiffSection_apply]
-  exact congr($(TauCeti.SmoothForm.toContMDiffSection_ofContMDiffSection ω) x)
-
-/-- The two-form of a Tau Ceti smooth two-form has the same values. -/
-@[simp]
-theorem tangentEquiv_symm_apply (φ : TauCeti.SmoothTwoForm I M) (x : M) :
-    tangentEquiv.symm φ x = φ.val x :=
-  TauCeti.SmoothForm.toContMDiffSection_apply φ x
+  rw [← tangentEquiv_symm_apply, LinearEquiv.symm_apply_apply]
 
 /-- At each point, the bilinear form of the Tau Ceti form of a two-form `ω` on the tangent bundle
 is the bilinear form of `ω`. -/
