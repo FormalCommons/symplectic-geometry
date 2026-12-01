@@ -122,8 +122,7 @@ theorem nondegenerate_restrict_ker_mfderiv_pencilMap (hP : IsLefschetzPencil σ 
         (mfderiv 𝓘(ℝ, Fin 2 → ℂ) 𝓘(ℝ, Fin 1 → ℂ)
           (Blowup.pencilMap hN.blowupChart π g) x).ker).Nondegenerate := by
   have hB : Blowup.blowdown hN.blowupChart x ∈ B.complOpens :=
-    Finset.mem_complOpens.2 fun h ↦ hxB (Blowup.mem_blowdownPreimage.2
-      ⟨h, by rwa [Ne, Blowup.blowdown_eq_center_iff]⟩)
+    (Blowup.blowdown_mem_complOpens_iff hxD).2 hxB
   rw [Blowup.nondegenerate_restrict_ker_mfderiv_pencilMap_iff
     (hψ.normalizedBlowupForm_eq_on_compl x hxK) hxD hB]
   exact hP.isLefschetzFibration.isNondegenerate_ker _

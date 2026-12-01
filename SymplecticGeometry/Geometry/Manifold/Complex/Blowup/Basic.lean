@@ -521,6 +521,9 @@ theorem inr_lift {z : Blowup c} (hz : z ∈ range (inr (gluingHomeomorph c))) :
 
 /-! ### Separation -/
 
+/-- The blowup is T1, as is every space charted on `ℂⁿ⁺¹`. -/
+instance : T1Space (Blowup c) := ChartedSpace.t1Space (Fin (n + 1) → ℂ) _
+
 /-- The blowup of a Hausdorff space is Hausdorff. -/
 instance [T2Space M] : T2Space (Blowup c) := by
   refine (GluedAlong.t2Space_iff (gluingHomeomorph c)).2
