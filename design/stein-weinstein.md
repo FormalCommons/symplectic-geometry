@@ -8244,11 +8244,15 @@ The Lefschetz lemmas above are stated for one sequence of pairs whose
 components are asymptotically holomorphic, at every centre where `∂` of the
 pencil quotient vanishes. Here the first component, the peak section at
 `a`, changes with the centre, and their constants are only known to be
-uniform for one sequence. So step 26g generalises them, in place, to a
-pair `t k a` that depends on the centre, with the jet and `∂̄` bounds of
-its components uniform in the centre, as `exists_peakSection_estimates`
-gives for peak sections; the present statements are the case of a pair
-that does not depend on it.
+uniform for one sequence. Their statements stay as they are: step 26g
+gives, for a pair `t k a` that depends on the centre and whose components
+are asymptotically holomorphic along every sequence of centres, as the
+last conjunct of `exists_peakSection_estimates` gives for peak sections,
+the same bounds at the centre `a` with constants uniform in `a`. Each
+bound only weakens as its radius shrinks and its constant grows, so an
+argument by contradiction over sequences of centres, with Mathlib's
+`Filter.extraction_forall_of_frequently`, derives it from the lemma for
+the sequence `k ↦ t k (x k)` at the centre `x k`.
 
 **Proposition 13, in Lean.** In `Complement/Modification/Basic.lean`, a
 sketch (the building issue fixes the arguments of the smoothness proofs
@@ -8386,19 +8390,15 @@ first alternative, and `Y` is gradient-like for it.
   point where $2\pi k\|s\|\|dh\|\le\varepsilon\|\partial s\|$; and the
   critical points of $-\log\|s\|$ at points with $\kappa<1$ as the zeros
   of $\partial s$. 400 lines.
-- 26g, `Lefschetz/Perturbation/CriticalPoint/Model.lean`,
-  `Lefschetz/Perturbation/CriticalPoint/Correction.lean` and the lemmas of
-  `Lefschetz/Transversality/Derivative/CriticalPoints.lean` they rest on
-  (`IsAsymptoticallyHolomorphic.exists_eventually_jetNormAt_quotientDelReading_le`):
-  the statements used in 26d
+- 26g, `Lefschetz/Perturbation/CriticalPoint/Uniform.lean`: the
+  statements used in 26d
   (`IsAsymptoticallyHolomorphic.exists_norm_quotientReading_sub_quotientModel_le`,
   `IsAsymptoticallyHolomorphic.exists_norm_flatDbarWith_quotientModel_le`,
-  `exists_norm_fderiv_quotientReading_sub_criticalPointCorrection_sub_quotientModel_le`,
-  `exists_jetNorm_criticalPointCorrection_le` and the lemmas they use)
-  for a pair that depends on the centre, with bounds uniform in it. A
-  refactor of the Lefschetz part: it changes the statements in place,
-  updates their uses in `Lefschetz/Perturbation/` and the lines of
-  `design/lefschetz-pencils.md` that state them. 300 lines.
+  `exists_norm_fderiv_quotientReading_sub_criticalPointCorrection_sub_quotientModel_le`
+  and `exists_jetNorm_criticalPointCorrection_le`) for a pair that depends
+  on the centre, with bounds uniform in it, each as a corollary
+  `…_uniform` of the lemma for one sequence, by the argument over
+  sequences of centres above. No Lefschetz statement changes.
 - 26d, `Complement/Modification/Local.lean`: the pair `t k a` with the
   vanishing of `∂` of its pencil quotient at a zero of $\nabla's_1$, the
   changed section at one point `a` from `criticalPointCorrection`, and
@@ -8594,7 +8594,7 @@ In this order; each is blocked by the ones listed. All are parts of
 | 26a | Lemma 7 with a small correction | `Complement/Liouville/SmallCorrection.lean` | 22 | 400 |
 | 26b | Proposition 5 with the small correction and the height | `Complement/Liouville/ZeroSet.lean`, `Complement/Liouville/TruncatedCompletion.lean` | 26a | 300 |
 | 26c | Pointwise Lemma 12, changes of phase and critical points | `Complement/Quasiholomorphic.lean` | 24 | 400 |
-| 26g | The critical-point correction for a pair that depends on the centre | `Lefschetz/Perturbation/CriticalPoint/Model.lean`, `Lefschetz/Perturbation/CriticalPoint/Correction.lean`, `Lefschetz/Transversality/Derivative/CriticalPoints.lean` | — | 300 |
+| 26g | The critical-point correction for a pair that depends on the centre | `Lefschetz/Perturbation/CriticalPoint/Uniform.lean` | — | 300 |
 | 26d | The change of a section near a zero of $\nabla's$ | `Complement/Modification/Local.lean` | 25, 26g | 350 |
 | 26e | Giroux's Proposition 13 | `Complement/Modification/Basic.lean` | 26c, 26d | 300 |
 | 26f | The Weinstein domain of the complement | `Complement/Weinstein.lean` | 26b, 26c, 26e | 400 |
