@@ -8,6 +8,7 @@ module
 public import SymplecticGeometry.Geometry.Lie.Subgroup.Unitary.LieAlgebra
 public import TauCeti.Geometry.Lie.FundamentalVectorField
 import SymplecticGeometry.Geometry.Manifold.Instances.Matrix
+import TauCeti.Geometry.Lie.Subgroup.Units
 
 /-!
 # The linear action of the matrix unitary Lie group
@@ -64,7 +65,7 @@ instance instContMDiffSMulUnitarySubgroup :
   -- The action is that of the matrices on column vectors after the inclusion.
   MulAction.contMDiffSMul_compHom
     (f := (Units.coeHom (Matrix n n 𝕜)).comp (unitarySubgroup (GL n 𝕜)).subtype)
-    contMDiff_unitarySubgroup_coe_matrix
+    (matrixUnitaryEmbeddedLieSubgroupData (n := n) (𝕜 := 𝕜)).contMDiff_unitsVal_subtypeVal
 
 omit [DecidableEq n] in
 /-- **Generators of a matrix action.** If `G` acts on column vectors through a map
@@ -94,7 +95,8 @@ theorem fundamentalVectorField_unitarySubgroup
       (matrixUnitaryLieAlgebraEquiv ξ : Matrix n n ℂ) *ᵥ y := by
   rw [fundamentalVectorField_eq_mfderiv_mulVec
       (fun g v ↦ by simp [Subgroup.smul_def, Units.smul_def])
-      ((contMDiff_unitarySubgroup_coe_matrix (n := n) (𝕜 := ℂ) 1).mdifferentiableAt (by simp)),
+      (((matrixUnitaryEmbeddedLieSubgroupData (n := n) (𝕜 := ℂ)).contMDiff_unitsVal_subtypeVal
+        1).mdifferentiableAt (by simp)),
     coe_matrixUnitaryLieAlgebraEquiv_apply]
 
 end TauCeti.Lie

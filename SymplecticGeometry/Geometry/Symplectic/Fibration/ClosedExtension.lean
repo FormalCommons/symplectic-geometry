@@ -288,7 +288,7 @@ theorem exists_isClosed_restricts_of_classRestrictsTo [IsManifold IB ∞ B]
     ∃ τ : SmoothForm IM M ℝ (k + 1), ∃ hτ : τ.IsClosed, A.RestrictsTo σ τ ∧
       deRhamCohomology.mk IM (k + 1) ⟨τ, hτ.mem_closedForms⟩ = a := by
   obtain ⟨⟨τ₀, hτ₀⟩, rfl⟩ := deRhamCohomology.mk_surjective IM (k + 1) a
-  have hτ₀c : τ₀.IsClosed := (SmoothForm.isClosed_iff_mem_closedForms τ₀).2 hτ₀
+  have hτ₀c : τ₀.IsClosed := SmoothForm.mem_closedForms_iff_isClosed.1 hτ₀
   have hproj := hA.contMDiff_proj
   -- A cover of `B` by smoothly contractible open sets `U b ⊆ (A.trivAt b).baseSet`, and a
   -- partition of unity subordinate to it.
@@ -310,7 +310,7 @@ theorem exists_isClosed_restricts_of_classRestrictsTo [IsManifold IB ∞ B]
   let Λ : SmoothForm IM M ℝ k := ⟨ρ.glueForms proj W fun b ↦ (η b).val,
     (ρ.isSmoothForm_glueForms hproj hW fun b ↦ (η b).isSmoothForm).mem_smoothBundleForms⟩
   set τ := τ₀ + mextDerivₗ IM k Λ with hτ
-  have hτc : τ.IsClosed := (SmoothForm.isClosed_iff_mem_closedForms τ).2
+  have hτc : τ.IsClosed := SmoothForm.mem_closedForms_iff_isClosed.1
     (add_mem hτ₀ (mextDerivₗ_mem_closedForms IM k Λ))
   -- On vertical vectors, `τ` is the average of the forms `θ b` with the weights `ρ b ∘ proj`.
   have hval : ∀ (x : M) {u : Fin (k + 1) → TangentSpace IM x},
