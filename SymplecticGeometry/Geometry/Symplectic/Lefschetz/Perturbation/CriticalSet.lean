@@ -31,6 +31,8 @@ and uniformly far from the zeros of `s`.
 * `SymplecticGeometry.delFunction_pencilQuotient_swap_eq_zero_iff`: where both components are
   nonzero, `∂f' = 0` exactly where `∂f = 0`, since `f' = f⁻¹` (`pencilQuotient_swap`) and
   `∂ (f⁻¹) = -(f ^ 2)⁻¹ • ∂f` (`TauCeti.SmoothAlmostComplexStructure.delFunction_fun_inv`).
+* `SymplecticGeometry.delFunction_pencilQuotient_eq_zero_of_mem_pencilCriticalSet`: at a point
+  of the critical set where `s⁰ ≠ 0`, `∂f = 0`, by the first result.
 * `norm_dbarFunction_pencilQuotient_swap_lt_norm_delFunction_pencilQuotient_swap_iff`, in the
   namespace `SymplecticGeometry`: in the same place, `‖∂̄f'‖ < ‖∂f'‖` exactly where
   `‖∂̄f‖ < ‖∂f‖`, by
@@ -40,7 +42,7 @@ and uniformly far from the zeros of `s`.
   for a uniformly transverse pair, a zero `a` of `∂f` where the first component carries half of
   the norm is, for `k` large, at a fixed rescaled distance from every other point of the
   critical set. A point `b` of the critical set where the first component does not vanish is a
-  zero of `∂f` by the first result, so
+  zero of `∂f` by `delFunction_pencilQuotient_eq_zero_of_mem_pencilCriticalSet`, so
   `IsUniformlyTransverseQuotientDel.exists_eventually_le_rescaledDist_of_delFunction_eq_zero`,
   which separates the zeros of `∂f` from each other, applies. A point `b` where it vanishes is
   far from `a`, where the first component has norm at least `η / 2`, by
@@ -120,6 +122,15 @@ theorem delFunction_pencilQuotient_swap_eq_zero_iff
     funext pencilQuotient_swap]
   exact J.delFunction_fun_inv_eq_zero_iff (pencilQuotient_ne_zero h₀ h₁)
 
+/-- At a point of the critical set where the first component of the pair is nonzero, `∂` of the
+pencil quotient vanishes. -/
+theorem delFunction_pencilQuotient_eq_zero_of_mem_pencilCriticalSet
+    {s : Π y, PowerBundle P k y × PowerBundle P k y} {a : M} (ha : a ∈ pencilCriticalSet J k s)
+    (h₀ : (s a).1 ≠ 0) : J.delFunction (pencilQuotient k s) a = 0 := by
+  rcases mem_pencilCriticalSet_iff.1 ha with ⟨-, -, h⟩ | ⟨h₁, -, h⟩
+  · exact h
+  · exact (delFunction_pencilQuotient_swap_eq_zero_iff h₀ h₁).1 h
+
 /-- Where both components of the pair are nonzero, `∂̄` of the pencil quotient of the swapped pair
 has smaller norm than its `∂` exactly where the same holds for the pencil quotient: the first
 quotient is the inverse of the second, which does not vanish there. -/
@@ -188,12 +199,9 @@ theorem IsUniformlyTransverseQuotientDel.exists_eventually_le_rescaledDist_of_me
     calc 2 * min ρ (c / 2) ≤ c := by linarith [min_le_right ρ (c / 2)]
       _ ≤ rescaledDist I k a b := hck a b (by linarith) hb₀
   · -- Otherwise `b` is a zero of `∂f`, and the separation of those zeros applies.
-    have hb' : J.delFunction (pencilQuotient k (s k)) b = 0 := by
-      rcases mem_pencilCriticalSet_iff.1 hb with ⟨-, -, hb⟩ | ⟨hb₁, -, hb⟩
-      · exact hb
-      · exact (delFunction_pencilQuotient_swap_eq_zero_iff hb₀ hb₁).1 hb
     exact (mul_le_mul_of_nonneg_left (min_le_left _ _) zero_le_two).trans
-      (hk a b ha₀ ha₁ ha hb' hab)
+      (hk a b ha₀ ha₁ ha
+        (delFunction_pencilQuotient_eq_zero_of_mem_pencilCriticalSet hb hb₀) hab)
 
 /-- **The critical set of the pencil quotient is finite, separated and away from the zeros.**
 Let `M` be closed, Hausdorff and preconnected, with the metric `g(v, w) = σ(v, J w)` of a

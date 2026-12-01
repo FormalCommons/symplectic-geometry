@@ -117,7 +117,7 @@ theorem singularCohomologyRealImage_naturality {P' : TopPair.{0}} (f : P ⟶ P')
   rw [singularCohomologyRealImage_def, singularCohomologyRealImage_def, ← Category.assoc,
     Iso.comp_inv_eq, Category.assoc, Category.assoc,
     singularCohomologyIntChainsIso_hom_naturality, Iso.inv_hom_id_assoc,
-    singularCohomologyValueMap_naturality]
+    singularCohomologyMap_comp_homologyMap_linearYonedaObjMap]
 
 /-- The real image commutes with the map from the cohomology of a pair `(X, A)` to that of `X`:
 sending an integral class of the pair to `X` and taking its real image there
