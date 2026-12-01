@@ -21,6 +21,7 @@ import SymplecticGeometry.Geometry.Manifold.ContMDiff.RestrictScalars
 import SymplecticGeometry.Analysis.InnerProductSpace.PiL2
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Pullback.Smooth
 import SymplecticGeometry.LinearAlgebra.Projectivization.Basic
+import SymplecticGeometry.LinearAlgebra.Projectivization.Action
 
 /-!
 # Darboux charts of the Fubini–Study form
@@ -49,8 +50,9 @@ and `ζ̌ = (complexToRealEuclidean (Fin n))⁻¹ ζ ∈ ℂⁿ` for `ζ : StdSp
   `ℂⁿ⁺¹`, there is a chart of the same kind from the complement `{x | ℓ x.rep ≠ 0}` of the
   hyperplane `ℓ = 0` onto the unit ball. A unitary matrix whose first row is proportional to the
   coefficients of `ℓ` (from Tau Ceti's `Matrix.exists_mul_conjTranspose_eq_one_and_submatrix_eq`)
-  moves the hyperplane to `{z₀ = 0}` and preserves `ω_FS` (`mpullback_unitary_fubiniStudyForm`),
-  so the chart is the Darboux chart of `0` after its action.
+  moves the hyperplane to `{z₀ = 0}` and preserves `ω_FS`
+  (`mpullback_unitary_smul_fubiniStudyForm`), so the chart is the Darboux chart of `0` after its
+  action.
 
 ## References
 
@@ -325,7 +327,7 @@ since that action preserves it. -/
 private theorem eval₂_fubiniStudyForm_eq_stdForm_mvfderiv_unitary_trans_darbouxChart
     (W : unitaryGroup (Fin (n + 1)) ℂ)
     {D : ℙ ℂ (Fin (n + 1) → ℂ) ≃ₘ^∞⟮𝓘(ℝ, Fin n → ℂ), 𝓘(ℝ, Fin n → ℂ)⟯ ℙ ℂ (Fin (n + 1) → ℂ)}
-    (hD : ⇑D = mapDiffeomorph (UnitaryGroup.toLinearEquiv W) ∞) (j : Fin (n + 1))
+    (hD : ⇑D = fun x ↦ W • x) (j : Fin (n + 1))
     {x : ℙ ℂ (Fin (n + 1) → ℂ)}
     (hx : x ∈ (D.toPartialDiffeomorph.trans (fubiniStudyDarbouxChart n j)).source)
     (v w : TangentSpace 𝓘(ℝ, Fin n → ℂ) x) :
@@ -345,8 +347,8 @@ private theorem eval₂_fubiniStudyForm_eq_stdForm_mvfderiv_unitary_trans_darbou
   rw [hc, mvfderiv_comp_apply x hψ (D.mdifferentiable hn x),
     mvfderiv_comp_apply x hψ (D.mdifferentiable hn x),
     ← eval₂_fubiniStudyForm_eq_stdForm_mvfderiv_darbouxChart j hx', hD,
-    ← SmoothForm.eval₂_mpullback _ (hD ▸ D.contMDiff),
-    mpullback_unitary_fubiniStudyForm]
+    ← SmoothForm.eval₂_mpullback _ (contMDiff_const_smul W),
+    mpullback_unitary_smul_fubiniStudyForm]
 
 /-- **Darboux charts on the complement of a hyperplane.** For a nonzero linear form `ℓ` on `ℂⁿ⁺¹`,
 there is a partial diffeomorphism `ψ` from the complement `{x | ℓ x.rep ≠ 0}` of the hyperplane
@@ -384,6 +386,10 @@ theorem exists_darbouxChart_compl_hyperplane (ℓ : Module.Dual ℂ (Fin (n + 1)
     exact Finset.sum_congr rfl fun i _ ↦ by ring
   -- The action `D` of `W` sends the complement of the hyperplane `ℓ = 0` to the affine open of `0`.
   set D := (mapDiffeomorph (UnitaryGroup.toLinearEquiv W) ∞).restrictScalars' ℝ
+  have hDW : ⇑D = fun x ↦ W • x := by
+    funext x
+    rw [Diffeomorph.coe_restrictScalars', coe_mapDiffeomorph,
+      UnitaryGroup.map_toLinearEquiv_projectivization]
   have hDmk (v : Fin (n + 1) → ℂ) (hv : v ≠ 0) : D (mk ℂ v hv) ∈ affineOpen 0 ↔ ℓ v ≠ 0 := by
     rw [Diffeomorph.coe_restrictScalars', coe_mapDiffeomorph, map_mk, mk_mem_affineOpen_iff]
     simp [UnitaryGroup.toLinearEquiv, hW, c, ha]
@@ -391,7 +397,7 @@ theorem exists_darbouxChart_compl_hyperplane (ℓ : Module.Dual ℂ (Fin (n + 1)
     by simp [fubiniStudyDarbouxChart_target],
     fun v hv ↦ by simpa [fubiniStudyDarbouxChart_source] using hDmk v hv,
     fun x hx v w ↦ eval₂_fubiniStudyForm_eq_stdForm_mvfderiv_unitary_trans_darbouxChart W
-      (Diffeomorph.coe_restrictScalars' ℝ _) 0 hx v w⟩
+      hDW 0 hx v w⟩
   ext x
   induction x using ind with
   | h v hv =>
