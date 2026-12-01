@@ -189,9 +189,12 @@ vertical spaces are symplectic by the dominant-part lemma (see
 
 ### The blowup at the base points
 
-The base points are blown up one after another with *Symplectic blowup*'s
-`Weight/Basic.lean`, along the ball embeddings $\psi_b$ of radius $\lambda$ of
-the Darboux charts above: these are disjoint for small $\lambda$, and each
+The base points are blown up one after another, each as the complex blowup
+`Blowup hN.blowupChart` at the blowup chart of its normalization (*Symplectic
+blowup*'s `Normalized/Basic.lean`), with the almost complex blowup
+`Blowup.almostComplexStructure` of $J$, along the ball embeddings $\psi_b$ of
+radius $\lambda$ of the Darboux charts above: these are disjoint for small
+$\lambda$, and each
 blowup is the identity off its ball, so the remaining embeddings lift to it.
 In the chart, the pencil $[z_1:z_2]$ composed with the blowdown is the
 projection $\mathrm{pr}$ of the incidence set $\widetilde{\mathbb C}^2$
@@ -1218,7 +1221,7 @@ a fibre.
   and compatible structures.
 - *Asymptotically holomorphic sections*: the files listed under *The
   transversality for pairs*.
-- *Symplectic blowup*: `Weight/Basic.lean`, and the comparison with the complex
+- *Symplectic blowup*: `Normalized/Basic.lean`, and the comparison with the complex
   blowup in `Normalized/Weight.lean`.
 - *Complex blowup*: `Model.lean` (`pr`), `Basic.lean`, `ConnectedSum/Basic.lean`.
 - *Poincaré duals of submanifolds*: `DualClass/Basic.lean`,
@@ -1257,7 +1260,7 @@ part Lefschetz pencils*.
 | 6 | Transversality of the derivative of the quotient, split into 6a–6g | `Transversality/Derivative/`, `Analysis/Complex/QuotientDel/` | 5; *Stein and Weinstein structures* 25f, 25h, 25i; 6a–6g as in its section | — |
 | 7 | Holomorphic models near base and critical points, split into 7a–7e | `Perturbation/`, `Derivative/CriticalPoints.lean`, `Model.lean` | 3, 6; 7a–7e as in its section | — |
 | 8 | The pencil on $M$ | `FiberClosure.lean` | 7; *Asymptotically holomorphic sections* `ZeroSet.lean`, `Connectivity.lean`; *Poincaré duals of submanifolds* `DualClass/Basic.lean`, `Orientation/DualClass.lean` | 400 |
-| 9 | The fibration on the blowup and the milestone | `Lefschetz/Pencil.lean` | 2, 4, 8; *Symplectic blowup* `Weight/Basic.lean`, `Normalized/Weight.lean`; *Complex blowup* `Model.lean`, `ConnectedSum/Basic.lean` | 400 |
+| 9 | The fibration on the blowup and the milestone | `Lefschetz/Pencil.lean` | 2, 4, 8; *Symplectic blowup* `Normalized/Basic.lean`, `Normalized/Weight.lean`; *Complex blowup* `Model.lean`, `ConnectedSum/Basic.lean` | 400 |
 
 Issues 1, 2 and 3 can start once this design is merged; the issue that splits #3295 names, for each issue
 of another part above, the issue of that part's design that builds it, once
