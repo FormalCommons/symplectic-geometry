@@ -163,11 +163,11 @@ private theorem exists_jetNorm_sum_fst_le [T2Space M] [I.Boundaryless] [FiniteDi
           (fun y hy ↦ D.basePointCorrection_apply_eq_zero hr _ hy)
           (hfar i hb y hy)).trans_le hlam.le⟩
     · exact ⟨hlam.le, fun _ ↦ hlam.le⟩
-    · have ha := hηk _ hx
+    · have h₂ :=
+        delFunction_pencilQuotient_swap_eq_zero_of_mem_pencilCriticalSet_of_norm_le_two_mul_norm_snd
+          hx h₁
+      have ha := hηk _ hx
       rw [← Prod.norm_swap] at h₁ ha
-      have h₂ := delFunction_pencilQuotient_eq_zero_of_mem_pencilCriticalSet_of_norm_le
-        (J := J) (s := fun y ↦ (s₀ k y).swap) (by rwa [pencilCriticalSet_swap])
-        (by simpa only [Prod.fst_swap] using h₁)
       have hn : ∀ n ≤ 2, D.jetNorm k n
           (D.criticalPointCorrection k (x i) r (c i) fun y ↦ (s₀ k y).swap) y ≤ lam :=
         fun n hn ↦ (D.jetNorm_mono k _ y hn).trans
