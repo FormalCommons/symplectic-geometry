@@ -271,8 +271,7 @@ theorem exists_jetNormAt_modelConnection_le (r : ℕ) :
   have hIc : ContDiffAt ℝ r (fun w ↦ Complex.I * g w) z :=
     (contDiffAt_const (c := Complex.I)).mul (hs.of_le (by exact_mod_cast Nat.le_succ r))
   have hRjet := jetNormAt_bilinear_le R Ω.contDiff.contDiffAt hIc
-  have hd : jetNormAt ℝ r (fderiv ℝ g) z ≤ J1 :=
-    (le_add_of_nonneg_left (norm_nonneg (g z))).trans_eq (jetNormAt_succ r g z).symm
+  have hd : jetNormAt ℝ r (fderiv ℝ g) z ≤ J1 := jetNormAt_fderiv_le r g z
   have hL : modelConnection g = fderiv ℝ g - fun w ↦ R (Ω w) (Complex.I * g w) := by
     funext w
     simp only [modelConnection_eq, Pi.sub_apply, Ω, R, smul_apply]
@@ -957,9 +956,7 @@ theorem jetNormAt_flatDelWith_le {r : ℕ} {f : StdSpace ι → ℂ} {z : StdSpa
     (contDiffAt_const.clm_apply hd).clm_apply hJ
   set F := jetNormAt ℝ (r + 1) f z
   set M := max 1 (jetNormAt ℝ r J z)
-  have hdF : jetNormAt ℝ r (fderiv ℝ f) z ≤ F := by
-    have := jetNormAt_succ (𝕜 := ℝ) r f z
-    linarith [norm_nonneg (f z)]
+  have hdF : jetNormAt ℝ r (fderiv ℝ f) z ≤ F := jetNormAt_fderiv_le r f z
   have hF : 0 ≤ F := jetNormAt_nonneg _ _ _
   have hM : 1 ≤ M := le_max_left _ _
   have hJM : jetNormAt ℝ r J z ≤ M := le_max_right _ _
