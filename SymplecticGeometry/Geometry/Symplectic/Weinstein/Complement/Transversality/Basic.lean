@@ -240,12 +240,9 @@ theorem exists_jetNormAt_delReading_le [I.Boundaryless] (r : ℕ) :
       jetNormAt ℝ r (D.delReading k x s) z ≤
         C * (1 + ‖z‖) ^ 2 * jetNormAt ℝ (r + 1) (D.reading k x s) z := by
   obtain ⟨A, hA0, hA⟩ := exists_jetNormAt_modelConnection_le (ι := ι) r
-  obtain ⟨B, hB0, hB⟩ := D.exists_jetNormAt_dbarReading_le r
-  set K' := complexAntilinearPartContinuousLinearMap
-    (stdComplexStructureCLM ι)
-    (Complex.smulIEquiv ℂ : ℂ →L[ℝ] ℂ)
+  obtain ⟨B, hB0, hB⟩ := D.exists_jetNormAt_dbarReading_le_jetNormAt r
   set T := stdFrameCoords ι ℂ
-  refine ⟨‖T‖ * (A + ‖K'‖ * A + B), by positivity, fun {k} hk x s z hz hs ↦ ?_⟩
+  refine ⟨‖T‖ * (A + B), by positivity, fun {k} hk x s z hz hs ↦ ?_⟩
   set f := D.reading k x s
   set J1 := jetNormAt ℝ (r + 1) f z
   have hJ1 : 0 ≤ J1 := jetNormAt_nonneg _ _ _
@@ -257,34 +254,20 @@ theorem exists_jetNormAt_delReading_le [I.Boundaryless] (r : ℕ) :
   have hc : ContDiffAt ℝ r (D.connectionReading k x s) z := D.contDiffAt_connectionReading hs'
   have hd : ContDiffAt ℝ r (D.dbarReading k x s) z :=
     D.contDiffAt_dbarReading (D.ball_subset_target hk x hz) hs'
-  -- The model `∂̄` of `f` is the antilinear part, for `J₀`, of its model connection.
-  have hjM : jetNormAt ℝ r (modelDbar f) z ≤ ‖K'‖ * (A * (1 + ‖z‖) * J1) := by
-    have hM : modelDbar f = K' ∘ modelConnection f :=
-      funext fun w ↦ by rw [Function.comp_apply, modelDbar_def, modelDbarWith_def]
-    rw [hM]
-    exact (jetNormAt_comp_left_le K' (contDiffAt_modelConnection hs')).trans
-      (by gcongr; exact hA f hs)
-  have hk1 : (√k)⁻¹ ≤ 1 := Real.inv_sqrt_natCast_le_one k
   have h1 : 1 + ‖z‖ ≤ (1 + ‖z‖) ^ 2 := by nlinarith [norm_nonneg z]
-  have : 0 ≤ ‖T‖ := norm_nonneg T
-  have : 0 ≤ ‖K'‖ := norm_nonneg K'
   have hjcd : jetNormAt ℝ r (D.connectionReading k x s - D.dbarReading k x s) z ≤
-      A * (1 + ‖z‖) * J1 + (‖K'‖ * (A * (1 + ‖z‖) * J1) + B * 1 * (1 + ‖z‖) ^ 2 * J1) := by
+      A * (1 + ‖z‖) * J1 + B * (1 + ‖z‖) * J1 := by
     refine (jetNormAt_sub_le hc hd).trans ?_
     have hcR : D.connectionReading k x s = modelConnection f :=
       funext (D.connectionReading_def k x s)
-    refine add_le_add (hcR ▸ hA f hs) ((hB hk x s hz hs).trans ?_)
-    gcongr
+    exact add_le_add (hcR ▸ hA f hs) (hB hk x s hz hs)
   rw [heq]
   calc jetNormAt ℝ r (T ∘ (D.connectionReading k x s - D.dbarReading k x s)) z
-      ≤ ‖T‖ * (A * (1 + ‖z‖) * J1 +
-          (‖K'‖ * (A * (1 + ‖z‖) * J1) + B * 1 * (1 + ‖z‖) ^ 2 * J1)) :=
+      ≤ ‖T‖ * ((A + B) * (1 + ‖z‖) * J1) :=
         (jetNormAt_comp_left_le T (hc.sub hd)).trans
-          (mul_le_mul_of_nonneg_left hjcd (norm_nonneg T))
-    _ ≤ ‖T‖ * ((A + ‖K'‖ * A + B) * (1 + ‖z‖) ^ 2 * J1) := by
-        gcongr
-        nlinarith [mul_le_mul_of_nonneg_left h1 (by positivity : 0 ≤ (A + ‖K'‖ * A) * J1)]
-    _ = ‖T‖ * (A + ‖K'‖ * A + B) * (1 + ‖z‖) ^ 2 * J1 := by ring
+          (mul_le_mul_of_nonneg_left (hjcd.trans_eq (by ring)) (norm_nonneg T))
+    _ ≤ ‖T‖ * ((A + B) * (1 + ‖z‖) ^ 2 * J1) := by gcongr
+    _ = ‖T‖ * (A + B) * (1 + ‖z‖) ^ 2 * J1 := by ring
 
 /-! ### Zeros and the value at the centre -/
 
