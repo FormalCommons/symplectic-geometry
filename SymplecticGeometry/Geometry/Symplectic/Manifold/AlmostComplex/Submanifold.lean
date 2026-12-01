@@ -507,6 +507,7 @@ theorem IsPseudoholomorphicAt.ker_mfderiv_mem_invtSubmodule (hu : IsPseudoholomo
 /-- A map `u` into an open subset `U` is pseudoholomorphic at `x` into the restriction
 `L.restrictOpen U` exactly when its composition with the inclusion of `U` is pseudoholomorphic at
 `x` into `L`. -/
+@[simp]
 theorem isPseudoholomorphicAt_restrictOpen_iff {U : TopologicalSpace.Opens Y} {u : X → U} :
     IsPseudoholomorphicAt J (L.restrictOpen U) u x ↔
       IsPseudoholomorphicAt J L (Subtype.val ∘ u) x :=
