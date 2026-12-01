@@ -88,6 +88,8 @@ An injective local diffeomorphism is a diffeomorphism onto its range, which is o
   `Θ` is `Ψ`.
 * `SymplecticGeometry.PowerBundle.discBundleEmbedding_discBundleRadialPartialDiffeomorph`: in the
   radial coordinates `(φ, u)` with `u < T`, `Θ` is `flowOutMap`.
+* `SymplecticGeometry.PowerBundle.discBundleEmbedding_discBundlePolar`: at the polar coordinates
+  `(φ, r)` with `0 < r` and `π k r² < 1`, `Θ` is `flowOutMap` at `(φ, radialTime k ε r)`.
 
 ## References
 
@@ -442,6 +444,39 @@ theorem discBundleEmbedding_discBundleRadialPartialDiffeomorph
   rw [discBundleEmbedding_of_norm_pos f hW ι e hk hε hkε hsrc he
     ((mem_discBundleRadialPartialDiffeomorph_target_iff IB _ hk hkε).1 (D.map_source hs)),
     D.left_inv hs]
+
+omit [FiniteDimensional ℝ EB] [IB.Boundaryless] [FiniteDimensional ℝ E] [IsManifold I ∞ M] in
+/-- **The disc bundle embedding in polar coordinates.** At a pair `(φ, r)` with `0 < r` and
+`π k r² < 1`, the disc bundle embedding sends `discBundlePolar (φ, r)` to the flow-out map at
+`(φ, radialTime k ε r)`. -/
+theorem discBundleEmbedding_discBundlePolar
+    (φ : ManifoldTotalSpace Circle (Fiber ℂ (PowerModel k) (PowerBundle ((f : B → M) *ᵖ P) k) ℂ))
+    {r : ℝ} (hr : 0 < r) (hkr : π * k * r ^ 2 < 1) :
+    discBundleEmbedding f hW ι e hk hε hkε hsrc he (discBundlePolar ((f : B → M) *ᵖ P) k (φ, r)) =
+      flowOutMap f hW ι e hk hε hkε hsrc he (φ, radialTime k ε r) := by
+  have hk' : (0 : ℝ) < k := Int.cast_pos.2 hk
+  have h := discBundleEmbedding_discBundleRadialPartialDiffeomorph f hW ι e hk hε hkε hsrc he φ
+    (radialTime_lt_neg_log hk' hkε hr hkr)
+  simpa only [coe_discBundleRadialPartialDiffeomorph, radialRadius_radialTime hk' hkε hr.le hkr]
+    using h
+
+omit [FiniteDimensional ℝ E] [IsManifold I ∞ M] in
+/-- **The disc bundle embedding lands off the zero set away from the zero section.** In the
+setting of `flowOutMap_mem_nonzeroOpens`, at a pair `(φ, r)` with `0 < r` and `π k r² < 1`, the
+point `discBundleEmbedding (discBundlePolar (φ, r))` lies in `nonzeroOpens hs`. -/
+theorem discBundleEmbedding_discBundlePolar_mem_nonzeroOpens
+    (hs : ContMDiff I (I.prod 𝓘(ℝ, PowerModel k)) ∞
+      fun x ↦ TotalSpace.mk' (PowerModel k) x (s x))
+    (h0 : ∀ b, s (Ψ (discBundleZeroSection IB ((f : B → M) *ᵖ P) k b)) = 0)
+    (hι : ∀ p, ι p ∈ nonzeroOpens hs)
+    (hpq : ∀ φ, ∀ r ∈ Ioc 0 ε, (φ, r) ∈ polarQuotientOpens Ψ hs h0)
+    (φ : ManifoldTotalSpace Circle (Fiber ℂ (PowerModel k) (PowerBundle ((f : B → M) *ᵖ P) k) ℂ))
+    {r : ℝ} (hr : 0 < r) (hkr : π * k * r ^ 2 < 1) :
+    discBundleEmbedding f hW ι e hk hε hkε hsrc he (discBundlePolar ((f : B → M) *ᵖ P) k (φ, r)) ∈
+      nonzeroOpens hs := by
+  rw [discBundleEmbedding_discBundlePolar f hW ι e hk hε hkε hsrc he φ hr hkr]
+  exact flowOutMap_mem_nonzeroOpens f hW ι e hk hε hkε hsrc he hs h0 hι hpq φ
+    (radialTime_lt_neg_log (Int.cast_pos.2 hk) hkε hr hkr)
 
 omit [FiniteDimensional ℝ EB] [IB.Boundaryless] [FiniteDimensional ℝ E] [IsManifold I ∞ M] in
 /-- **The disc bundle embedding is a local diffeomorphism.** In the setting of
