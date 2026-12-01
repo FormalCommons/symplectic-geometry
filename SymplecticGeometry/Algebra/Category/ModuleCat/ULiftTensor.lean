@@ -17,7 +17,9 @@ Tau Ceti's `ModuleCat.uliftTensorSelfIso R` identifies `ULift R ⊗ ULift R` wit
 the associator of the tensor product. It has `1` as a right unit
 (`ModuleCat.rightUnitor_inv_whiskerLeft_uliftTensorSelfIso_hom`): `a ↦ a ⊗ 1 ↦ a * 1` is the
 identity. Its proof evaluates `a ↦ a ⊗ 1` with Tau Ceti's
-`TauCeti.ModuleCat.rightUnitor_inv_whiskerLeft_toSpanSingleton_apply`.
+`TauCeti.ModuleCat.rightUnitor_inv_whiskerLeft_toSpanSingleton_apply`. It also has `1` as a left
+unit (`ModuleCat.leftUnitor_inv_whiskerRight_uliftTensorSelfIso_hom`): `a ↦ 1 ⊗ a ↦ 1 * a` is the
+identity.
 -/
 
 public section
@@ -60,5 +62,17 @@ theorem rightUnitor_inv_whiskerLeft_uliftTensorSelfIso_hom :
   rw [h, ConcreteCategory.comp_apply,
     TauCeti.ModuleCat.rightUnitor_inv_whiskerLeft_toSpanSingleton_apply,
     uliftTensorSelfIso_hom_tmul, mul_one, hom_id, LinearMap.id_apply]
+
+/-- The multiplication `ULift R ⊗ ULift R ⟶ ULift R` of `ModuleCat.uliftTensorSelfIso` has `1` as
+a left unit: `a ↦ 1 ⊗ a ↦ 1 * a` is the identity of `ULift R`. -/
+theorem leftUnitor_inv_whiskerRight_uliftTensorSelfIso_hom :
+    ((λ_ (of R (ULift.{u} R))).inv ≫
+        ofHom (ULift.moduleEquiv.symm : R ≃ₗ[R] ULift.{u} R).toLinearMap ▷ of R (ULift.{u} R)) ≫
+      (uliftTensorSelfIso R).hom = 𝟙 _ := by
+  refine hom_ext (LinearMap.ext fun a ↦ ?_)
+  rw [ConcreteCategory.comp_apply, ConcreteCategory.comp_apply,
+    MonoidalCategory.leftUnitor_inv_apply, MonoidalCategory.whiskerRight_apply,
+    uliftTensorSelfIso_hom_tmul]
+  simp
 
 end ModuleCat

@@ -9,23 +9,23 @@ public import Mathlib.Geometry.Manifold.Instances.Real
 public import SymplecticGeometry.Geometry.Manifold.Complex.HomologicalOrientation
 public import SymplecticGeometry.Geometry.Manifold.ModelTransport.Remodel
 public import SymplecticGeometry.Geometry.Manifold.Orientation.Diffeomorph
-public import SymplecticGeometry.Geometry.Manifold.Orientation.NormalOrientation
 public import SymplecticGeometry.Geometry.Manifold.SmoothEmbedding.Diffeomorph
+public import SymplecticGeometry.Geometry.Manifold.SmoothEmbedding.NormalSpace.DualClass.Basic
 public import SymplecticGeometry.Geometry.Manifold.SmoothEmbedding.NormalSpace.CompDiffeomorphOfBoundaryless
-public import SymplecticGeometry.Geometry.Manifold.SmoothEmbedding.NormalSpace.ComplexStructure
-public import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.Submanifold
+public import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.NormalOrientation
 public import SymplecticGeometry.Topology.VectorBundle.Complex.FirstChernClass
+public import TauCeti.Algebra.Category.ModuleCat.Monoidal.Unit
+public import TauCeti.AlgebraicTopology.Cohomology.IntegralCup
 public import TauCeti.AlgebraicTopology.Singular.LocalHomology.Orientation.Smooth
-public import TauCeti.LinearAlgebra.Orientation.ShortExact
 public import TauCeti.Geometry.Symplectic.Manifold.JHolomorphic
 public import TauCeti.Geometry.Manifold.Immersion.NormalSpace.Basic
-public import TauCeti.Topology.VectorBundle.Complex.Orientation
 import SymplecticGeometry.AlgebraicTopology.Cohomology.FundamentalClass
 import SymplecticGeometry.AlgebraicTopology.Cohomology.MapComp
+import SymplecticGeometry.Geometry.Manifold.Orientation.DualClass
 import SymplecticGeometry.Geometry.Manifold.Orientation.FundamentalClass
 import SymplecticGeometry.Geometry.Manifold.SmoothEmbedding.NormalSpace.ThomPairMap
-import SymplecticGeometry.LinearAlgebra.ComplexStructure.Orientation
 import SymplecticGeometry.Topology.VectorBundle.Complex.Structure
+import SymplecticGeometry.Topology.VectorBundle.Orientation.Complex.Structure
 
 /-!
 # The self-intersection number of a `J`-invariant surface
@@ -42,8 +42,8 @@ When `o` is the orientation of `M` given by `J`, this is the **self-intersection
 Then the orientations of `M` and of `ν` together give that of `X`: the short exact sequence
 `0 → T_c M → T_{f c} X → ν_c → 0` induces, from `o` and the complex orientation of `ν_c`, the
 complex orientation of `T_{f c} X` (`TauCeti.SmoothEmbedding.shortExact_orientationAt_normalSpace`,
-which holds for an embedding of any dimension).
-Its linear algebra is `TauCeti.AlmostComplexStructure.shortExact_orientation`. For the opposite
+in `SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.NormalOrientation`, which
+holds for an embedding of any dimension). For the opposite
 orientation of `M` the number is `-(M · M)`, since `M · M` itself does not depend on the
 orientation of `M`.
 
@@ -78,14 +78,15 @@ orientation of `M`.
 * `TauCeti.SmoothEmbedding.selfIntersectionNumber_remodel_complexCurveOrientation`: for a complex
   curve with its complex orientation, this is
   `SymplecticGeometry.complexManifoldEvalFundamentalClass` of that Euler class.
-* `TauCeti.SmoothEmbedding.shortExact_orientationAt_normalSpace`: for an embedding of any
-  dimension whose tangent spaces `J` preserves, oriented by the structure that `J` induces on it,
-  the orientations of the source and of the normal spaces induce that of `J`.
-* `TauCeti.SmoothEmbedding.normalOrientation_eq_orientation_normalComplexStructure`: for such an
-  embedding, with the source and the target oriented by `J`, the orientation of the normal bundle
-  that they induce (`TauCeti.SmoothEmbedding.normalOrientation`) is the complex orientation of the
-  structure that `J` induces on it. It combines the previous result with Tau Ceti's
-  `Orientation.shortExact_eq_ofExact` and `TauCeti.SmoothEmbedding.normalOrientation_eq_iff`.
+* `TauCeti.SmoothEmbedding.selfIntersectionNumber_eq_evalFundamentalClass_singularCup_dualClass`:
+  for a compact four-manifold `X` oriented by `J` along `f(M)`, and `M` oriented by the structure
+  that `J` induces on it, the number is `⟨d ⌣ d, [X]⟩` for the dual class `d ∈ H²(X)` of `f` and
+  the normal orientation that these orientations induce. The proof rewrites `⟨d ⌣ d, [X]⟩` as
+  `⟨d, f_* [M]⟩` (`TauCeti.SmoothEmbedding.evalFundamentalClass_singularCup_dualClass`), uses
+  that `d` restricts along `f` to the Euler class of the normal bundle
+  (`TauCeti.SmoothEmbedding.dualClass_restrict_eq_eulerClass`), and identifies the normal
+  orientation with the complex one
+  (`TauCeti.SmoothEmbedding.normalOrientation_eq_orientation_normalComplexStructure`).
 
 ## References
 
@@ -93,6 +94,11 @@ orientation of `M`.
   Example 4.4.5 and §7.1.
 * J. W. Milnor, J. D. Stasheff, *Characteristic Classes*, Annals of Mathematics Studies 76,
   Princeton (1974), §9 (naturality of the Euler class) and §14.
+* [R. Bott, L. W. Tu, *Differential Forms in Algebraic Topology*][BottTu1982], §6 (the
+  Poincaré dual of a closed oriented submanifold restricts to the Euler class of its normal
+  bundle).
+* A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
+  Section 3.3 (cap products and Poincaré duality).
 -/
 
 public section
@@ -384,85 +390,85 @@ end Complex
 
 end Remodel
 
-section Orientation
+section DualClass
 
-variable {E' H' N : Type*} [NormedAddCommGroup E'] [NormedSpace ℝ E'] [FiniteDimensional ℝ E']
-  [TopologicalSpace H'] {I' : ModelWithCorners ℝ E' H'} [TopologicalSpace N] [ChartedSpace H' N]
-  [IsManifold I' ∞ N]
+open CategoryTheory MonoidalCategory
 
-/-- **The orientations of `N` and of the normal spaces induce that of `J`.**
-Let `f` embed a manifold `N` of real dimension `k` so that `J` preserves its tangent spaces, and
-let `o` orient `N` at `c` by the almost complex structure `J.restrict f hJ` that `J` induces on
-`N`. Then the orientation that the short exact sequence `0 → T_c N → T_{f c} X → ν_c → 0`, of the
-differential and the normal class map, induces from `o` at `c` and the orientation of the structure
-that `J` induces on `ν_c`, with `T_c N` first, is the orientation of `J` at `f c`.
+attribute [local instance] Complex.fact_finrank_real_eq_two_mul_finrank
+  MonoidalPreadditive.monoidalLinearInt
 
-For a surface, `k = 2`, a hypothesis that the frames `(u, J' u)` of `T_c N` are positive for `o`,
-where `J' = J.restrict f hJ`, gives `ho` through
-`TauCeti.AlmostComplexStructure.orientation_eq_of_apply_one_eq`. -/
-theorem shortExact_orientationAt_normalSpace {k : ℕ} (hk : finrank ℝ E' = k)
-    (f : SmoothEmbedding I' I ∞ N X) (J : SmoothAlmostComplexStructure I X)
+variable {E : Type} {H : Type*} {X : Type} [NormedAddCommGroup E] [NormedSpace ℝ E]
+  [FiniteDimensional ℝ E] [TopologicalSpace H] {I : ModelWithCorners ℝ E H} [I.Boundaryless]
+  [TopologicalSpace X] [ChartedSpace H X] [IsManifold I ∞ X] [T2Space X]
+  [SecondCountableTopology X] [CompactSpace X] [ChartedSpace E X]
+  {M : Type} [TopologicalSpace M] [ChartedSpace (EuclideanSpace ℝ (Fin 2)) M]
+  [IsManifold (𝓡 2) ∞ M] [T2Space M] [CompactSpace M] {hn : (∞ : ℕ∞ω) ≠ 0}
+
+/-- **The self-intersection number is the square of the dual class.** Let `X` be a compact
+four-manifold with an almost complex structure `J`, and `f` an embedding of a compact surface `M`
+whose tangent planes `J` preserves. Orient `X` along `f(M)` by `J` (`hoX`) and `M` by the
+structure `J.restrict f hJ` that `J` induces on it (`hoM`), and let
+`d = dualClass f hn hdim hf (normalOrientation f hn hdim oX oM) ∈ H²(X; ℤ)` be the dual class of
+`f` for the normal orientation that `oX` and `oM` induce, reindexed to degree `2`. Then the
+self-intersection number of `f` is the evaluation `⟨d ⌣ d, [X]⟩` of the integral cup square of
+`d` on the fundamental class of `X` for `oX`. There is no sign. -/
+theorem selfIntersectionNumber_eq_evalFundamentalClass_singularCup_dualClass
+    (f : SmoothEmbedding (𝓡 2) I ∞ M X) (hE : finrank ℝ E = 4)
+    (J : SmoothAlmostComplexStructure I X)
     (hJ : ∀ x, Set.MapsTo (J (f x)) (f.isImmersion.tangentRange x hn)
         (f.isImmersion.tangentRange x hn))
-    {o : Manifold.Orientation I' N (Fin k)} {c : N}
-    (ho : o.orientationAt c = Orientation.reindex ℝ _
-      (finCongr (n := finrank ℝ (TangentSpace I' c)) hk)
-      (((J.restrict f hJ).almostComplexStructureAt c).orientation rfl)) :
-    Orientation.shortExact (f.isSmoothEmbedding_toFun.isImmersion.mfderiv_injective hn c)
-        (f.isImmersion.exact_mfderiv_normalClass c hn) (f.isImmersion.normalClass_surjective c hn)
-            (o.orientationAt c)
-        ((f.normalAlmostComplexStructureAt J hJ c).orientation rfl) hk rfl =
-      Orientation.reindex ℝ _ (finCongr (by
-        have h : finrank ℝ (TangentSpace I' c) = k := hk
-        have := f.isImmersion.finrank_normalSpace_add_finrank c hn
-        omega))
-        ((J.almostComplexStructureAt (f c)).orientation rfl) := by
-  rw [ho]
-  refine (Orientation.shortExact_reindex_finCongr_left _ _ _ _ _ _ _ _).trans ?_
-  rw [AlmostComplexStructure.shortExact_orientation _ _ _
-      (SmoothAlmostComplexStructure.isComplexLinearMap_mfderiv hJ c)
-      (f.isComplexLinearMap_normalClass J hJ c)]
-  -- Both sides reindex the orientation of `J` at `f c` along casts between the same index types.
-  exact (Orientation.reindex_trans _ _ _).symm.trans
-    (congrArg (Orientation.reindex ℝ _ · _) (Equiv.ext fun _ ↦ rfl))
-
-/-- **The normal orientation induced by `J` is the complex orientation.** Let `f` embed a
-manifold `N` of real dimension `k` so that `J` preserves its tangent spaces, with normal bundle of
-model fibre `P`. If `oX` orients `X` by `J` along `f`, and `oN` orients `N` by the structure
-`J.restrict f hJ` that `J` induces on it, then the orientation of the normal bundle induced by
-`oX` and `oN` (`normalOrientation`) is the complex orientation of the structure that `J` induces
-on the normal bundle (`normalComplexStructure`). -/
-theorem normalOrientation_eq_orientation_normalComplexStructure {P : Type*}
-    [NormedAddCommGroup P] [NormedSpace ℝ P] [FiniteDimensional ℝ P] {k : ℕ}
-    (hk : finrank ℝ E' = k) (hdim : finrank ℝ P = finrank ℝ E - finrank ℝ E')
-    (f : SmoothEmbedding I' I ∞ N X) (J : SmoothAlmostComplexStructure I X)
-    (hJ : ∀ x, Set.MapsTo (J (f x)) (f.isImmersion.tangentRange x hn)
-        (f.isImmersion.tangentRange x hn))
-    {oX : Manifold.Orientation I X (Fin (k + finrank ℝ P))}
-    {oN : Manifold.Orientation I' N (Fin k)}
+    {oX : Manifold.Orientation I X (Fin (2 + finrank ℝ ℂ))}
+    {oM : Manifold.Orientation (𝓡 2) M (Fin 2)}
     (hoX : ∀ c, oX.orientationAt (f c) = (J.almostComplexStructureAt (f c)).orientation
       (by simpa using oX.finrank_tangentSpace_eq (f c)))
-    (hoN : ∀ c, oN.orientationAt c = Orientation.reindex ℝ _
-      (finCongr (n := finrank ℝ (TangentSpace I' c)) hk)
+    (hoM : ∀ c, oM.orientationAt c = Orientation.reindex ℝ _
+      (finCongr (n := finrank ℝ (TangentSpace (𝓡 2) c)) finrank_euclideanSpace_fin)
       (((J.restrict f hJ).almostComplexStructureAt c).orientation rfl)) :
-    letI := f.normalSpaceFiberBundle hn hdim
-    letI := f.normalSpaceVectorBundle hn hdim
-    normalOrientation f hn hdim oX oN =
-      (f.normalComplexStructure hn J hdim hJ).orientation rfl := by
+    letI := f.normalSpaceFiberBundle hn
+      (Complex.finrank_real_eq_finrank_sub_of_finrank_eq_four_of_finrank_eq_two hE
+        finrank_euclideanSpace_fin)
+    letI := f.normalSpaceVectorBundle hn
+      (Complex.finrank_real_eq_finrank_sub_of_finrank_eq_four_of_finrank_eq_two hE
+        finrank_euclideanSpace_fin)
+    f.selfIntersectionNumber hE J hJ oM =
+      (((oX.reindex (finCongr (by rw [Complex.finrank_real_complex]))).toHomologicalOrientation
+          hE).evalFundamentalClass hE (ModuleCat.of ℤ (ULift ℤ)) (ContinuousMap.id X)
+        ((TopCat.of X).singularCup ℤ TauCeti.integralCoeffComul
+          (ModuleCat.uliftTensorSelfIso ℤ).hom 2 2 4 rfl
+          (f.dualClass hn
+            (Complex.finrank_real_eq_finrank_sub_of_finrank_eq_four_of_finrank_eq_two hE
+              finrank_euclideanSpace_fin)
+            (isCompact_range f.isEmbedding.continuous).isClosed
+            (VectorBundleOrientation.reindex (finCongr Complex.finrank_real_complex)
+              (normalOrientation f hn
+                (Complex.finrank_real_eq_finrank_sub_of_finrank_eq_four_of_finrank_eq_two hE
+                  finrank_euclideanSpace_fin) oX oM))
+            Complex.finrank_real_complex)
+          (f.dualClass hn
+            (Complex.finrank_real_eq_finrank_sub_of_finrank_eq_four_of_finrank_eq_two hE
+              finrank_euclideanSpace_fin)
+            (isCompact_range f.isEmbedding.continuous).isClosed
+            (VectorBundleOrientation.reindex (finCongr Complex.finrank_real_complex)
+              (normalOrientation f hn
+                (Complex.finrank_real_eq_finrank_sub_of_finrank_eq_four_of_finrank_eq_two hE
+                  finrank_euclideanSpace_fin) oX oM))
+            Complex.finrank_real_complex))).down := by
+  have hdim := Complex.finrank_real_eq_finrank_sub_of_finrank_eq_four_of_finrank_eq_two hE
+    (finrank_euclideanSpace_fin (𝕜 := ℝ) (n := 2))
+  have hf := (isCompact_range f.isEmbedding.continuous).isClosed
   let := f.normalSpaceFiberBundle hn hdim
   let := f.normalSpaceVectorBundle hn hdim
-  ext c
-  have hm : finrank ℝ (TangentSpace I' c) = k := hk
-  have hr := f.finrank_normalSpace_eq hn hdim c
-  rw [normalOrientation_eq_iff f hn hdim oX oN c _ hm hr, ← Orientation.shortExact_eq_ofExact,
-    Bundle.ContinuousComplexStructure.orientation_apply,
-    almostComplexStructureAt_normalComplexStructure,
-    AlmostComplexStructure.orientation_eq_reindex, Orientation.shortExact_reindex_finCongr_right,
-    shortExact_orientationAt_normalSpace hk f J hJ (hoN c), hoX,
-    AlmostComplexStructure.orientation_eq_reindex _ (k := k + finrank ℝ P),
-    Orientation.reindex_finCongr_reindex_finCongr]
+  have hν := normalOrientation_eq_orientation_normalComplexStructure finrank_euclideanSpace_fin
+    hdim f J hJ hoX hoM
+  rw [evalFundamentalClass_singularCup_dualClass f hn hdim hf finrank_euclideanSpace_fin hE oX oM
+      Complex.finrank_real_complex rfl,
+    ← HomologicalOrientation.evalFundamentalClass_id_singularCohomologyMap,
+    dualClass_restrict_eq_eulerClass (m := 1), selfIntersectionNumber_def,
+    Bundle.ContinuousComplexStructure.complexEulerClass_eq_eulerClass _ _
+      Complex.finrank_real_complex,
+    hν, ← Bundle.ContinuousComplexStructure.orientation_eq_reindex]
 
-end Orientation
+end DualClass
 
 end TauCeti.SmoothEmbedding
 

@@ -280,16 +280,6 @@ theorem flatDbar_eventuallyEq {f g : StdSpace ι → ℂ} {z : StdSpace ι} (h :
     flatDbar f =ᶠ[𝓝 z] flatDbar g :=
   (flatDbarWith_eventuallyEq h).mono fun w hw ↦ by rw [flatDbar_def, flatDbar_def]; exact hw
 
-/-- The flat `∂̄` of the complex coordinate `z_j` vanishes: it is complex linear for `J₀`. -/
-@[simp]
-theorem flatDbar_complexToRealEuclideanCoord (j : ι) :
-    flatDbar (complexToRealEuclideanCoord ι j) = 0 := by
-  ext z : 1
-  have h := isComplexLinear_complexToRealEuclideanCoord (ι := ι) j
-  rw [← coe_stdComplexStructureCLM] at h
-  rw [flatDbar_eq, (complexToRealEuclideanCoord ι j).fderiv,
-    h.complexAntilinearPartContinuousLinearMap_smulIEquiv_eq_zero, Pi.zero_apply]
-
 /-- The flat `∂̄` of a real-linear map `ℓ` that is complex linear for `J₀` and multiplication by
 `i` vanishes everywhere. -/
 theorem flatDbar_eq_zero_of_isComplexLinear {ℓ : StdSpace ι →L[ℝ] ℂ}
@@ -299,6 +289,12 @@ theorem flatDbar_eq_zero_of_isComplexLinear {ℓ : StdSpace ι →L[ℝ] ℂ}
   rw [flatDbar_eq_zero_iff, ContinuousLinearMap.fderiv]
   intro v
   simpa [AlmostComplexStructure.ofComplexModule_apply] using hℓ.apply v
+
+/-- The flat `∂̄` of the complex coordinate `z_j` vanishes: it is complex linear for `J₀`. -/
+@[simp]
+theorem flatDbar_complexToRealEuclideanCoord (j : ι) :
+    flatDbar (complexToRealEuclideanCoord ι j) = 0 :=
+  funext <| flatDbar_eq_zero_of_isComplexLinear (isComplexLinear_complexToRealEuclideanCoord j)
 
 /-! ### The flat `∂` -/
 

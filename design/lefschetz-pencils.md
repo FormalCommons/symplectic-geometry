@@ -1105,7 +1105,8 @@ radius of the corrections.
   inequality is the hypothesis `‖∂̄‖ < ‖∂‖` of part 64's `ZeroSet.lean` for
   that section, for the compatible `J`, since there
   $\partial(\beta s^0-\alpha s^1)=-\alpha s^0\,\partial f$ and the same for
-  $\bar\partial$ (over `[1:0]` use the swap); at `B` the model of 7c gives
+  $\bar\partial$ (where the second component dominates, so over `[0:1]` in
+  particular, use the swapped pair); at `B` the model of 7c gives
   it.
 - For the connectivity over `[0:1]` and `[1:0]`: `s⁰` and `s¹` are
   uniformly transverse with `η / 2` (from `η` and the `1`-jet bound with
@@ -1150,8 +1151,8 @@ radius of the corrections.
   closure $\Sigma$, embedded by `i`,
   $2g-2=mk^2+k\langle K\smile a,[M]\rangle$: *Adjunction*'s
   `TauCeti.SmoothEmbedding.adjunction_formula`, for a compatible structure
-  that preserves $T\Sigma$ (built on a tubular neighbourhood of $\Sigma$ and
-  extended by Tau Ceti's `TauCeti.SmoothTwoForm.Compatible.exists_compatible_eqOn`),
+  that preserves $T\Sigma$ (the library's
+  `TauCeti.SmoothTwoForm.IsNondegenerate.HasSymplecticTangentImages.exists_compatible_mapsTo`),
   with the normal orientations matched by *Adjunction*'s
   `shortExact_orientationAt_normalSpace`, and with $\Sigma\cdot\Sigma=\langle d_\Sigma\smile
   d_\Sigma,[M]\rangle=k^2m$ and $\langle c_1,i_*[\Sigma]\rangle=k\langle

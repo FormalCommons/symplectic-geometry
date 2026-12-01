@@ -170,13 +170,13 @@ theorem IsAsymptoticallyHolomorphic.exists_norm_fderiv_delReading_sub_le [T2Spac
   obtain ⟨B, hB0, hB⟩ :=
     IsAsymptoticallyHolomorphic.exists_forall_jetNormAt_le D hg hJ hα hρ₀ hs 2 3
   obtain ⟨A, hA0, hA⟩ := D.exists_jetNormAt_delReading_le 2
-  refine ⟨A * 9 * B + 1, by positivity, ?_⟩
+  refine ⟨A * 3 * B + 1, by positivity, ?_⟩
   filter_upwards [hB, D.eventually_mem_ball_and_norm_chartPushforward_sub_lt_one hρ₀]
     with k hBk hk y
   set f := D.delReading k y (s k)
-  -- On the ball of radius `2`, `f` is `C²` with second derivative at most `A * 9 * B`.
+  -- On the ball of radius `2`, `f` is `C²` with second derivative at most `A * 3 * B`.
   have hf : ∀ z ∈ ball (0 : StdSpace ι) 2,
-      ContDiffAt ℝ 2 f z ∧ ‖iteratedFDeriv ℝ 2 f z‖ ≤ A * 9 * B := by
+      ContDiffAt ℝ 2 f z ∧ ‖iteratedFDeriv ℝ 2 f z‖ ≤ A * 3 * B := by
     intro z hz
     obtain ⟨hr, -, hj, -⟩ := hBk y z hz
     have hz2 : ‖z‖ < 2 := mem_ball_zero_iff.1 hz
@@ -184,12 +184,12 @@ theorem IsAsymptoticallyHolomorphic.exists_norm_fderiv_delReading_sub_le [T2Spac
     have hr3 : ContDiffAt ℝ (2 + 1 : ℕ) (D.reading k y (s k)) z :=
       hr.of_le (by simp)
     refine ⟨D.contDiffAt_delReading (D.ball_subset_target hk.1 y hzk) hr3, ?_⟩
-    have h9 : (1 + ‖z‖) ^ 2 ≤ 9 := by nlinarith [norm_nonneg z]
+    have h3 : 1 + ‖z‖ ≤ 3 := by linarith
     calc ‖iteratedFDeriv ℝ 2 f z‖ ≤ jetNormAt ℝ 2 f z :=
           norm_iteratedFDeriv_le_jetNormAt le_rfl f z
-      _ ≤ A * (1 + ‖z‖) ^ 2 * jetNormAt ℝ (2 + 1) (D.reading k y (s k)) z :=
+      _ ≤ A * (1 + ‖z‖) * jetNormAt ℝ (2 + 1) (D.reading k y (s k)) z :=
           hA hk.1 y (s k) hzk hr3
-      _ ≤ A * 9 * B := by
+      _ ≤ A * 3 * B := by
           have := jetNormAt_nonneg (𝕜 := ℝ) (2 + 1) (D.reading k y (s k)) z
           gcongr
   intro z hz
