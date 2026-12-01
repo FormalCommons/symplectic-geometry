@@ -129,7 +129,7 @@ theorem Compatible.inner_nijenhuis_and_leviCivita_hom_eq_zero_iff (hJ : σ.Compa
         (CovariantDerivative.leviCivitaConnection I M) J.toEndomorphism = 0 ↔
       σ.IsClosed ∧ J.nijenhuis = 0) := by
   let := hJ.riemannianBundle
-  have hg := hJ.inner_riemannianBundle
+  have hg := hJ.inner_eq_eval₂
   have hL := CovariantDerivative.isLeviCivitaConnection_leviCivitaConnection I (M := M)
   have h := J.hom_eq_zero_iff_isClosed_and_nijenhuis_eq_zero
     (SmoothAlmostComplexStructure.inner_apply_apply_of_inner_eq hg)

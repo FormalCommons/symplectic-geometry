@@ -297,8 +297,8 @@ theorem eventually_exists_symplecticSubmanifoldEmbedding
     IsContMDiffRiemannianBundle.toIsContinuousRiemannianBundle (IB := I) (n := ∞)
   obtain ⟨ρ₀, hρ₀, ⟨D⟩⟩ :=
     exists_rescaledUnitaryCharts (ι := Fin (n + 2)) (by simpa using hn) hc hα hασ
-  obtain ⟨s, hs, η, hη, ht⟩ := D.exists_isUniformlyTransverse hc.inner_riemannianBundle hc hα hρ₀
-  filter_upwards [IsUniformlyTransverse.eventually_zeroSet hc.inner_riemannianBundle hc hα hασ D
+  obtain ⟨s, hs, η, hη, ht⟩ := D.exists_isUniformlyTransverse hc.inner_eq_eval₂ hc hα hρ₀
+  filter_upwards [IsUniformlyTransverse.eventually_zeroSet hc.inner_eq_eval₂ hc hα hασ D
     hρ₀ hη hs ht hn hE'] with k ⟨hsm, hdom, _, hpc, hconn, hsymp, hclass⟩
   have hT := isTransverse_of_norm_dbar_lt (g := hc.riemannianBundle)
     (PowerBundle.finrank_eq_one P k) (powerConnection α k)
