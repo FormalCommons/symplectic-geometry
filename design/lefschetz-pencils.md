@@ -1064,6 +1064,9 @@ theorem exists_isLefschetzPencil_pencilMap [FiniteDimensional ℝ E] [CompactSpa
               IsRegularPoint I 𝓘(ℝ, Fin 1 → ℂ) (pencilMap k s) y →
               ‖J.dbarFunction (pencilQuotient k s) y‖ <
                 ‖J.delFunction (pencilQuotient k s) y‖) ∧
+            (∀ b ∈ B, J.zeroOnePart (powerConnection α k (fun y ↦ (s y).1) b) = 0 ∧
+              J.zeroOnePart (powerConnection α k (fun y ↦ (s y).2) b) = 0 ∧
+              Function.Injective (pairOneZeroPart J α k s b)) ∧
             (∀ b ∈ B, ∃ g : GL (Fin 2) ℂ,
               (∀ z ∈ ball (0 : StdSpace (Fin 2)) r,
                 J'.chartPushforward (D.chart k b).toOpenPartialHomeomorph z =
