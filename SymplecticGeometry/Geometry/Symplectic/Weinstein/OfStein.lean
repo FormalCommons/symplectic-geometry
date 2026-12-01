@@ -243,7 +243,7 @@ theorem dCLiouvilleField_eq_mgradient (hφ : ∀ x, IsManifoldStrictlyPlurisubha
   funext x
   refine eq_mgradient_iff.2 fun v ↦ ?_
   -- `g(X, v) = ω_φ(X, J v) = λ_φ(J v) = -dφ(J J v) = dφ(v)`
-  rw [hK.compatible.inner_riemannianBundle, SmoothBundleForm.eval₂_apply,
+  rw [hK.compatible.inner_eq_eval₂, SmoothBundleForm.eval₂_apply,
     apply_dCLiouvilleField_of_isInvertible φ (hK.isSymplectic.isNondegenerate.isInvertible_flat x),
     covectorComplexStructure_apply_vec, SmoothAlmostComplexStructure.apply_apply,
     mextDerivₗ_zero_apply, SmoothForm.ofFunction_apply_zero, map_neg, _root_.neg_neg]

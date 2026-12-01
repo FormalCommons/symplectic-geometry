@@ -128,7 +128,7 @@ theorem isHodgeDecomposition_hodgePiece_of_compatible (hσ : σ.IsClosed) (hc : 
     rcases le_or_gt k (2 * n) with hk | hk
     · let _ := hc.riemannianBundle
       exact isHodgeDecomposition_hodgePiece (hc.isNondegenerate.volumeOrientation hn) hJ hσ
-        hc.inner_riemannianBundle (Nat.add_sub_cancel' hk)
+        hc.inner_eq_eval₂ (Nat.add_sub_cancel' hk)
     · have := subsingleton_deRhamCohomology_of_finrank_lt (I := I) M (hn ▸ hk)
       have : Subsingleton (complexDeRhamCohomology I M k) := by
         rw [← Module.finrank_zero_iff (R := ℂ), finrank_complexDeRhamCohomology,
@@ -187,7 +187,7 @@ theorem finrank_hodgePiece_serre (hσ : σ.IsClosed) (hc : σ.Compatible J) (hJ 
     finrank ℂ (hodgePiece J k p q) =
       finrank ℂ (hodgePiece J (2 * n - k) (n - q) (n - p)) := by
   let _ := hc.riemannianBundle
-  have hg := hc.inner_riemannianBundle
+  have hg := hc.inner_eq_eval₂
   have o := hc.isNondegenerate.volumeOrientation hn
   refine le_antisymm (finrank_hodgePiece_le o hJ hσ hg (by omega) hpq hp hq) ?_
   have h := finrank_hodgePiece_le o hJ hσ hg (k := 2 * n - k) (l := k) (by omega) (by omega)

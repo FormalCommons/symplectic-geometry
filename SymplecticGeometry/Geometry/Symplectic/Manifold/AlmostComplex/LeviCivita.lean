@@ -201,7 +201,7 @@ theorem Compatible.leviCivita_hom_comp_add_and_inner_add_and_mextDeriv_and_apply
           -(J.toEndomorphism x).comp ((CovariantDerivative.leviCivitaConnection I M).hom
             (CovariantDerivative.leviCivitaConnection I M) J.toEndomorphism x v)) := by
   let := hJ.riemannianBundle
-  have hg := hJ.inner_riemannianBundle
+  have hg := hJ.inner_eq_eval₂
   have hO := SmoothAlmostComplexStructure.inner_apply_apply_of_inner_eq hg
   have hL := CovariantDerivative.isLeviCivitaConnection_leviCivitaConnection I (M := M)
   have hd := J.mextDeriv_kahlerTwoForm_eq_cyclic hO

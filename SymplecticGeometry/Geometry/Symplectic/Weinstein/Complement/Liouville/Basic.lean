@@ -790,6 +790,26 @@ theorem completionMap_completionEnd_of_collarFlow {r₁ : ℝ}
   · rw [hW.completionEnd_eq_toCompletion ⟨ht, h⟩, completionMap_toCompletion,
       ← hcollar _ t ⟨ht, h⟩ htr, e.apply_symm_apply]
 
+omit [FiniteDimensional ℝ EB] [IB.Boundaryless] [FiniteDimensional ℝ E] [IsManifold I ∞ M] in
+/-- **The end formula near a point below the collar.** In the setting of
+`completionMap_completionEnd_of_collarFlow`, near each point `(t, x)` of the end with
+`t > -collarWidth` and `ρ t < r₁`, the map `completionMap ∘ completionEnd` is
+`(t', x') ↦ Ψ (discBundlePolar (e⁻¹ x', ρ t'))`. -/
+theorem completionMap_comp_completionEnd_eventuallyEq {r₁ : ℝ}
+    (hcollar : ∀ φ, ∀ t ∈ Ioc (-hW.collarWidth) 0, radialRadius k ε t < r₁ →
+      ι (hW.collarFlow (t, e φ)) =
+        Ψ (discBundlePolar ((f : B → M) *ᵖ P) k (φ, radialRadius k ε t)))
+    {t : ℝ} (ht : -hW.collarWidth < t) (htr : radialRadius k ε t < r₁)
+    (x : (𝓡∂ (n + 1)).boundary W) :
+    completionMap f hW ι e hk hε hkε hsrc he ∘ hW.completionEnd =ᶠ[𝓝 (t, x)]
+      fun p : ℝ × (𝓡∂ (n + 1)).boundary W ↦
+        Ψ (discBundlePolar ((f : B → M) *ᵖ P) k (e.symm p.2, radialRadius k ε p.1)) := by
+  filter_upwards [(isOpen_Ioi.preimage continuous_fst).mem_nhds
+      (show (t, x) ∈ Prod.fst ⁻¹' Ioi (-hW.collarWidth) from ht),
+    ((isOpen_Iio.preimage (continuous_radialRadius k ε)).preimage continuous_fst).mem_nhds
+      (show (t, x) ∈ Prod.fst ⁻¹' (radialRadius k ε ⁻¹' Iio r₁) from htr)] with p hp1 hp2
+  exact completionMap_completionEnd_of_collarFlow f hW ι e hk hε hkε hsrc he hcollar hp1 hp2 p.2
+
 omit [FiniteDimensional ℝ E] [IsManifold I ∞ M] in
 /-- **The map `q` sends the interior of the truncation into the complement of the zero set.**
 Suppose that `ι` takes its values in `nonzeroOpens hs`, the complement of the zero set of `s`,
@@ -977,12 +997,9 @@ theorem isLocalDiffeomorphAt_completionMap_completionEnd
   have heq : completionMap f hW ι e.toHomeomorph hk hε hkε hsrc he ∘ hW.completionEnd
       =ᶠ[𝓝 (t, x)] fun p : ℝ × (𝓡∂ (n + 1)).boundary W ↦
         Ψ (discBundlePolar ((f : B → M) *ᵖ P) k (e.symm p.2, radialRadius k ε p.1)) := by
-    filter_upwards [(isOpen_Ioi.preimage continuous_fst).mem_nhds
-        (show (t, x) ∈ Prod.fst ⁻¹' Ioi (-hW.collarWidth) from ht'),
-      ((isOpen_Iio.preimage (continuous_radialRadius k ε)).preimage continuous_fst).mem_nhds
-        (show (t, x) ∈ Prod.fst ⁻¹' (radialRadius k ε ⁻¹' Iio r₁) from hρ)] with p hp1 hp2
-    rw [Function.comp_apply, completionMap_completionEnd_of_collarFlow f hW ι e.toHomeomorph hk
-      hε hkε hsrc he hcollar hp1 hp2, Diffeomorph.coe_toHomeomorph_symm]
+    simpa only [Diffeomorph.coe_toHomeomorph_symm] using
+      completionMap_comp_completionEnd_eventuallyEq f hW ι e.toHomeomorph hk hε hkε hsrc he
+        hcollar ht' hρ x
   have hrad := isLocalDiffeomorphAt_discBundlePolar_radialRadius f e hk hkε htT (x := x)
     (hsrc _ _ ⟨radialRadius_nonneg k ε t, radialRadius_le hk' hε hkε.le ht⟩)
   exact (IsLocalDiffeomorphAt.congr_of_eventuallyEq hrad heq).of_comp_right

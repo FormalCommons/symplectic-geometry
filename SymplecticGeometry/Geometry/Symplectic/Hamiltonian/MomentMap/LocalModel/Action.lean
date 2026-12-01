@@ -8,6 +8,7 @@ module
 public import SymplecticGeometry.Geometry.Symplectic.Hamiltonian.MomentMap.LocalModel.Data
 
 import SymplecticGeometry.Geometry.Lie.Adjoint.Coadjoint
+import SymplecticGeometry.Geometry.Lie.GroupLieAlgebraLieHom
 import SymplecticGeometry.Geometry.Manifold.ContMDiff.Dual
 import TauCeti.Geometry.Manifold.Algebra.SMul
 import TauCeti.Geometry.Manifold.ContMDiff.FiniteDimension
@@ -47,9 +48,15 @@ action of a linear action, for the action of `K` on `V` through `rep`, read thro
 of the adjoint action for the inclusion `K → G`. That of `μ_V` follows from it, since each
 `rep k` preserves `σ`.
 
-Last, the covectors `ν` of the local model are equivariant, which combines the equivariance of
-`τ`, `ι𝔪` and `μ_V`; and the infinitesimal action of the Lie algebra of `K` on `A × V`. Its
-component in `A` is computed through the functionals `η ↦ equivDual𝔪 η ζ`, `ζ ∈ 𝔪`, which turn
+Last, the covectors `ν` of the local model are equivariant: they are Tau Ceti's
+`TauCeti.CotangentBundle.localModelMap` (`covectorCLM_eq_localModelMap`), whose equivariance
+`TauCeti.CotangentBundle.localModelMap_smul` asks that `τ` be fixed by `K`, that `R` intertwine
+the adjoint actions, which follows from the injectivity of the differential of `K → G` and the
+equivariance of the projection onto `𝔥` (Tau Ceti's
+`Subrepresentation.isIntertwiningMap_projectionOnto`), that `a ↦ a ∘ P` intertwine the action of
+`K` on `𝔪*` carried over from `repA` with the coadjoint representation, which is `ι𝔪_repA`, and
+that `K` preserve `σ`. Then comes the infinitesimal action of the Lie algebra of `K` on `A × V`.
+Its component in `A` is computed through the functionals `η ↦ equivDual𝔪 η ζ`, `ζ ∈ 𝔪`, which turn
 `k ↦ repA k η` into a coadjoint coefficient, whose derivative
 `TauCeti.Lie.mvfderiv_coadjointRepresentation_subtype_apply_one` gives: the chain rule along
 `K → G` and Tau Ceti's `TauCeti.Lie.mvfderiv_coadjointRepresentation_apply_one`, with that lemma's
@@ -65,6 +72,8 @@ model invariant under `(g, p) ↦ (g * k⁻¹, k • p)`, by
 * `SymplecticGeometry.LocalModelData.repA`: the representation of `K` on `A ≃ 𝔪*`, the dual of
   `SymplecticGeometry.LocalModelData.adjoint𝔪`.
 * `SymplecticGeometry.LocalModelData.fiberDistribMulAction`: the action of `K` on `A × V`.
+* `SymplecticGeometry.LocalModelData.strongDual𝔪DistribMulAction`: the action of `K` on `𝔪*`,
+  read as continuous linear forms, carried over from `repA`.
 
 ## Main results
 
@@ -90,6 +99,10 @@ model invariant under `(g, p) ↦ (g * k⁻¹, k • p)`, by
 * `SymplecticGeometry.LocalModelData.fiberDistribMulAction_smul_eq_toContinuousLinearMap`,
   `SymplecticGeometry.LocalModelData.mfderiv_fiberDistribMulAction_const_smul`: each `k` acts on
   `A × V` by a continuous linear map, which is its own differential at every point.
+* `SymplecticGeometry.LocalModelData.proj𝔨_adjointContinuousLinearMap`,
+  `SymplecticGeometry.LocalModelData.equivStrongDual𝔪_repA_comp_proj𝔪`,
+  `SymplecticGeometry.LocalModelData.strongDual𝔪DistribMulAction_smul_comp_proj𝔪`: the maps `R`
+  and `a ↦ a ∘ P` of Tau Ceti's local model are equivariant.
 * `SymplecticGeometry.LocalModelData.covector_smul`,
   `SymplecticGeometry.LocalModelData.covectorCLM_smul`: `ν (k • p) = Ad*_k (ν p)`.
 * `SymplecticGeometry.LocalModelData.mpullback_smul_mpullback_snd_constSmooth`: the pullback of
@@ -285,6 +298,31 @@ theorem mfderiv_fiberDistribMulAction_const_smul (k : K) (q p : A × V) :
   rw [fiberDistribMulAction_smul_eq_toContinuousLinearMap, ContinuousLinearMap.mfderiv_eq]
   exact congrFun (D.fiberDistribMulAction_smul_eq_toContinuousLinearMap k).symm p
 
+/-! ### The action of `K` on `𝔪*` read as continuous linear forms -/
+
+/-- The linear action of `K` on `StrongDual ℝ 𝔪`, the space of continuous linear forms on `𝔪`,
+carried over from the representation `repA` of `K` on `A` by `equivStrongDual𝔪 : A ≃ 𝔪*`. It
+depends on `D`, so it is not a global instance: use it with
+`letI := D.strongDual𝔪DistribMulAction`. -/
+@[instance_reducible]
+def strongDual𝔪DistribMulAction : DistribMulAction K (StrongDual ℝ D.𝔪E) :=
+  DistribMulAction.compHom _
+    ((D.equivStrongDual𝔪.toLinearEquiv.conjAlgEquiv ℝ).toMonoidHom.comp D.repA)
+
+/-- The action of `K` on `𝔪*`: `k • a` is `a` carried to `A` by `equivStrongDual𝔪`, acted on by
+`repA k`, and carried back. -/
+theorem strongDual𝔪DistribMulAction_smul_def (k : K) (a : StrongDual ℝ D.𝔪E) :
+    letI := D.strongDual𝔪DistribMulAction
+    k • a = D.equivStrongDual𝔪 (D.repA k (D.equivStrongDual𝔪.symm a)) :=
+  (rfl)
+
+/-- The action of `K` on `𝔪*` is that of `repA` on `A`, read through `equivStrongDual𝔪`. Not a
+simp lemma: its left side is a scalar multiplication by an action that is not an instance. -/
+theorem strongDual𝔪DistribMulAction_smul (k : K) (η : A) :
+    letI := D.strongDual𝔪DistribMulAction
+    k • D.equivStrongDual𝔪 η = D.equivStrongDual𝔪 (D.repA k η) := by
+  rw [strongDual𝔪DistribMulAction_smul_def, ContinuousLinearEquiv.symm_apply_apply]
+
 /-! ### Equivariance of `ρ` and of `μ_V` -/
 
 /-- The infinitesimal map `ρ : 𝔥 → sp(V, σ)` is equivariant:
@@ -301,16 +339,17 @@ theorem ρ_adjoint𝔥_apply (k : K) (ξ : D.𝔥) (v : V) :
         MonoidHom.groupLieAlgebraMap_adjointContinuousLinearMap, Subgroup.coe_subtype]
   rw [hAd, ← mfderiv_rep_apply, ← mfderiv_rep_apply]
   -- Tau Ceti's equivariance of the infinitesimal action, for the action of `K` on `V` by `rep`.
-  let : DistribMulAction K V := DistribMulAction.compHom V D.rep
-  have : SMulCommClass K ℝ V := ⟨fun k c v ↦ (D.rep k).map_smul c v⟩
-  have : ContMDiffSMul 𝓘(ℝ, F) 𝓘(ℝ, V) 1 K V := ⟨D.contMDiff_rep.of_le (by simp)⟩
+  let := D.repDistribMulAction
+  have := D.smulCommClass_repDistribMulAction
+  have : ContMDiffSMul 𝓘(ℝ, F) 𝓘(ℝ, V) 1 K V :=
+    D.contMDiffSMul_repDistribMulAction.of_le (by simp)
   have h := smul_fundamentalLinearMap (I := 𝓘(ℝ, F)) (V := V) k ζ (D.rep k⁻¹ v)
   simp only [fundamentalLinearMap_apply, mvfderiv_apply_eq_mfderiv_apply,
-    MulAction.compHom_smul_def, LinearEquiv.smul_def] at h
+    D.repDistribMulAction_smul] at h
   have hv : D.rep k (D.rep k⁻¹ v) = v := by simp
   rw [hv] at h
   rw [← h]
-  exact (MulAction.compHom_smul_def _ _ _).trans (LinearEquiv.smul_def _ _)
+  exact D.repDistribMulAction_smul k _
 
 /-- The infinitesimal map `ρ : 𝔥 → sp(V, σ)` is equivariant: `ρ (Ad_k ξ)` is the conjugate
 `rep k ∘ ρ ξ ∘ rep k⁻¹` of `ρ ξ`. -/
@@ -337,28 +376,74 @@ theorem ι𝔥_momentMap_rep (k : K) (v : V) :
 
 /-! ### Equivariance of the covectors and the infinitesimal action -/
 
+/-- The projection `proj𝔨 : 𝔤 → Lie(K)` intertwines the adjoint actions of `K` on `𝔤` and on
+the Lie algebra of `K`. -/
+theorem proj𝔨_adjointContinuousLinearMap (k : K) (ξ : GroupLieAlgebra I G) :
+    D.proj𝔨 (adjointContinuousLinearMap (I := I) (k : G) ξ) =
+      adjointContinuousLinearMap (I := 𝓘(ℝ, F)) k (D.proj𝔨 ξ) := by
+  refine (K.injective_groupLieAlgebraMap_subtype (I := I)) ?_
+  rw [groupLieAlgebraMap_subtype_proj𝔨, MonoidHom.groupLieAlgebraMap_adjointContinuousLinearMap,
+    groupLieAlgebraMap_subtype_proj𝔨, Subgroup.coe_subtype]
+  have h := congrArg Subtype.val
+    ((Subrepresentation.isIntertwiningMap_projectionOnto D.isCompl_sub𝔥_sup).isIntertwining k ξ)
+  rw [MonoidHom.comp_apply, Subgroup.coe_subtype, adjointRepresentation_apply, ← adjoint𝔥_def] at h
+  -- The projection in `h` is stated with `D.sub𝔥.toSubmodule` and
+  -- `(D.sub𝔪 ⊔ D.sub𝔮).toSubmodule`, which are `D.𝔥` and `D.𝔪 ⊔ D.𝔮` by definition.
+  exact h.trans ((D.coe_adjoint𝔥_apply k _).trans (adjointRepresentation_apply _ _))
+
+/-- Composition with the projection `proj𝔪 : 𝔤 → 𝔪` intertwines the representation of `K` on
+`A ≃ 𝔪*` with the coadjoint representation: `(repA k η) ∘ proj𝔪 = (η ∘ proj𝔪) ∘ Ad_{k⁻¹}`. -/
+theorem equivStrongDual𝔪_repA_comp_proj𝔪 (k : K) (η : A) :
+    (D.equivStrongDual𝔪 (D.repA k η)).comp D.proj𝔪 =
+      ((D.equivStrongDual𝔪 η).comp D.proj𝔪).comp (adjointContinuousLinearMap (I := I) (k : G)⁻¹) :=
+  ContinuousLinearMap.ext fun ξ : GroupLieAlgebra I G ↦
+    (D.equivStrongDual𝔪_apply_proj𝔪 _ ξ).trans <| by
+    rw [ι𝔪_repA, coadjointRepresentation_apply, ← equivStrongDual𝔪_apply_proj𝔪]
+    exact (ContinuousLinearMap.comp_apply _ _ _).symm
+
+/-- Composition with the projection `proj𝔪 : 𝔤 → 𝔪` intertwines the action of `K` on `𝔪*` with
+the coadjoint representation: `(k • a) ∘ proj𝔪 = (a ∘ proj𝔪) ∘ Ad_{k⁻¹}`. This is the hypothesis
+`hPK` of Tau Ceti's `TauCeti.CotangentBundle.localModelMap_smul`. -/
+theorem strongDual𝔪DistribMulAction_smul_comp_proj𝔪 (k : K) (a : StrongDual ℝ D.𝔪E) :
+    letI := D.strongDual𝔪DistribMulAction
+    (k • a).comp D.proj𝔪 =
+      (a.comp D.proj𝔪).comp (adjointContinuousLinearMap (I := I) (k : G)⁻¹) := by
+  let := D.strongDual𝔪DistribMulAction
+  obtain ⟨η, rfl⟩ := D.equivStrongDual𝔪.surjective a
+  rw [strongDual𝔪DistribMulAction_smul, equivStrongDual𝔪_repA_comp_proj𝔪]
+
+/-- The equivariance of the covectors of the local model, read as continuous linear forms:
+`ν (k • p) = ν p ∘ Ad_{k⁻¹}`. This is the hypothesis `hfK` of
+`TauCeti.CotangentBundle.balancedProductInducedForm`, and the case of Tau Ceti's
+`TauCeti.CotangentBundle.localModelMap_smul`, by `covectorCLM_eq_localModelMap`. -/
+theorem covectorCLM_smul (k : K) (p : A × V) :
+    letI := D.fiberDistribMulAction
+    D.covectorCLM (k • p) = D.covectorCLM p ∘L adjointContinuousLinearMap (I := I) (k : G)⁻¹ := by
+  let := D.fiberDistribMulAction
+  let := D.repDistribMulAction
+  have := D.smulCommClass_repDistribMulAction
+  have := D.contMDiffSMul_repDistribMulAction
+  let := D.strongDual𝔪DistribMulAction
+  have hp : (D.equivStrongDual𝔪 (k • p).1, (k • p).2) = k • (D.equivStrongDual𝔪 p.1, p.2) := by
+    rw [fiberDistribMulAction_smul, Prod.smul_mk, strongDual𝔪DistribMulAction_smul,
+      repDistribMulAction_smul]
+  rw [covectorCLM_eq_localModelMap, covectorCLM_eq_localModelMap, hp]
+  refine CotangentBundle.localModelMap_smul _ _ _ _ (fun k ↦ ContinuousLinearMap.ext fun ξ ↦ ?_)
+    D.strongDual𝔪DistribMulAction_smul_comp_proj𝔪 (fun k ξ ↦ ?_) D.σ_smul_smul k _
+  · exact (coadjointRepresentation_apply _ _ _).symm.trans
+      (congrArg (· ξ) (D.coadjointRepresentation_τ k))
+  · rw [← Subgroup.coe_inv]
+    exact D.proj𝔨_adjointContinuousLinearMap k⁻¹ ξ
+
 /-- The covectors `ν (η, v) = τ + ι𝔪 η + ι𝔥 (μ_V v)` of the local model are equivariant:
 `ν (k • p) = Ad*_k (ν p)` for the action of `K` on `A × V`. -/
 theorem covector_smul (k : K) (p : A × V) :
     letI := D.fiberDistribMulAction
     D.covector (k • p) = coadjointRepresentation ℝ I G k (D.covector p) := by
-  obtain ⟨η, v⟩ := p
+  let := D.fiberDistribMulAction
   ext ξ
-  have hτ : D.τ ξ = D.τ (adjointContinuousLinearMap (I := I) (k : G)⁻¹ ξ) := by
-    rw [← coadjointRepresentation_apply, D.coadjointRepresentation_τ]
-  rw [fiberDistribMulAction_smul, covector_apply, ι𝔪_repA, ι𝔥_momentMap_rep,
-    coadjointRepresentation_apply, coadjointRepresentation_apply, coadjointRepresentation_apply,
-    covector_apply, hτ]
-
-/-- The equivariance of the covectors of the local model, read as continuous linear forms:
-`ν (k • p) = ν p ∘ Ad_{k⁻¹}`. This is the hypothesis `hfK` of
-`TauCeti.CotangentBundle.balancedProductInducedForm`. -/
-theorem covectorCLM_smul (k : K) (p : A × V) :
-    letI := D.fiberDistribMulAction
-    D.covectorCLM (k • p) = D.covectorCLM p ∘L adjointContinuousLinearMap (I := I) (k : G)⁻¹ := by
-  rw [covectorCLM_def, covectorCLM_def]
-  exact ContinuousLinearMap.ext fun ξ ↦
-    (congrArg (· ξ) (D.covector_smul k p)).trans (coadjointRepresentation_apply _ _ _)
+  rw [coadjointRepresentation_apply, ← covectorCLM_apply, ← covectorCLM_apply]
+  exact congrArg (· ξ) (D.covectorCLM_smul k p)
 
 /-- The pullback `pr_V^* σ` of the symplectic form of `V` to `A × V` is invariant under the action
 of `K`: `pr_V (k • p) = rep k (pr_V p)` and `rep k` preserves `σ`. This is the hypothesis `hσK` of
