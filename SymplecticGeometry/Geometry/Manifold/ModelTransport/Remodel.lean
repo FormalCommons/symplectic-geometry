@@ -7,6 +7,7 @@ module
 
 public import TauCeti.Geometry.Manifold.ModelTransport.Diffeomorph
 public import SymplecticGeometry.Topology.Sets.Opens.Basic
+public import TauCeti.Geometry.Manifold.LocalDiffeomorph.OpenSubset
 import SymplecticGeometry.Geometry.Manifold.Diffeomorph.RestrictScalars
 
 /-!
@@ -30,7 +31,10 @@ manifold over `ℝⁿ`, or an open subset of `ℂ`, can so be modelled on a Eucl
 * `SymplecticGeometry.remodelDiffeomorph Φ M`: the identity of `M`, as a `C^n` diffeomorphism
   from the model `I` to the model `I'`, sending each point to itself
   (`SymplecticGeometry.remodelDiffeomorph_apply`); a finite set has the same complement in `M`
-  and in the copy (`SymplecticGeometry.mem_complOpens_remodel_iff`).
+  and in the copy (`SymplecticGeometry.mem_complOpens_remodel_iff`), and a map on the complement
+  in the copy, composed with the restriction of `remodelDiffeomorph Φ M` (Tau Ceti's
+  `Diffeomorph.subtype`), is the same map read on the complement in `M`
+  (`SymplecticGeometry.comp_subtype_remodelDiffeomorph`).
 * `SymplecticGeometry.remodelChart Φ c`: a chart `c` of `M` followed by `Φ`, as a chart of
   `Remodel Φ M`, in its maximal atlas when `c` is in that of `M`
   (`SymplecticGeometry.remodelChart_mem_maximalAtlas`).
@@ -244,6 +248,18 @@ theorem coe_remodelDiffeomorph_symm :
 /-- `remodelDiffeomorph Φ M` sends a point `x` of `M` to `x`, as a point of the copy. -/
 theorem remodelDiffeomorph_apply (x : M) : remodelDiffeomorph Φ M x = (x : Remodel Φ M) := by
   rw [coe_remodelDiffeomorph, remodelHomeomorph_apply]
+
+/-- A map `π` on the complement of a finite set `B` in `Remodel Φ M`, composed with the restriction
+of `remodelDiffeomorph Φ M` to the complement of `B` in `M`, is the same map read on that
+complement. -/
+theorem comp_subtype_remodelDiffeomorph [T1Space M] (B : Finset (Remodel Φ M)) {Z : Type*}
+    (π : B.complOpens → Z)
+    (hB : ∀ x, x ∈ (B : Finset M).complOpens ↔ remodelDiffeomorph Φ M x ∈ B.complOpens) :
+    π ∘ (remodelDiffeomorph Φ M).subtype hB =
+      fun x : (B : Finset M).complOpens ↦ π ⟨x, x.property⟩ :=
+  funext fun x ↦ congrArg π (Subtype.ext
+    (((remodelDiffeomorph Φ M).subtype_apply_coe hB x).trans
+      (remodelDiffeomorph_apply Φ M x.val)))
 
 end SymplecticGeometry
 
