@@ -34,9 +34,12 @@ The moment map property follows the proof of Tau Ceti's
 `TauCeti.CotangentBundle.isMomentMap_localModelForm`, for the fibre `A × V` in place of
 `𝔪* × V`: Tau Ceti's quadratic moment map of `K` on `(V, σ)`
 (`TauCeti.SymplecticForm.isMomentMap_linearActionMomentMap`) pulls back along the equivariant
-projection `pr_V`, and adding the constant `τ ∘ ι` gives `p ↦ ν p ∘ ι`, since `ι𝔪` vanishes on `𝔥`
-and `ι𝔥 ∘ μ_V` is Tau Ceti's moment map composed with `proj𝔨`
-(`SymplecticGeometry.LocalModelData.linearActionMomentMap_proj𝔨`).
+projection `pr_V`, and adding the constant `τ ∘ ι` gives `p ↦ ν p ∘ ι`. For the last step, `ν` is
+Tau Ceti's `TauCeti.CotangentBundle.localModelMap` read through `A ≃ 𝔪*`
+(`SymplecticGeometry.LocalModelData.covectorCLM_eq_localModelMap`), and on the image of the Lie
+algebra of `K` the projection `proj𝔪` vanishes and `proj𝔨` is a left inverse of that inclusion
+(`SymplecticGeometry.LocalModelData.proj𝔪_groupLieAlgebraMap_subtype`,
+`SymplecticGeometry.LocalModelData.proj𝔨_groupLieAlgebraMap_subtype`).
 
 ## Main results
 
@@ -119,19 +122,14 @@ theorem isMomentMap_mpullback_snd_constSmooth :
   convert h using 1
   funext p
   ext κ
-  obtain ⟨η, v⟩ := p
-  -- The composite applied to `κ` is `D.covectorCLM p (ι κ)` by definition of the composition.
-  refine (D.covectorCLM_apply (η, v) _).trans ((D.covector_apply η v _).trans ?_)
-  -- `ι𝔪` vanishes on `𝔥`, and `ι𝔥 (μ_V v) (ι κ)` is Tau Ceti's `μ_V v κ`.
-  have h𝔪 := D.ι𝔪_apply_of_mem_sup η
-    (Submodule.mem_sup_left (D.groupLieAlgebraMap_subtype_mem_𝔥 κ))
-  have h𝔥 :=
-    (D.linearActionMomentMap_proj𝔨 v (K.subtype.groupLieAlgebraMap 𝓘(ℝ, F) I κ)).symm.trans
-      (congrArg _ (D.proj𝔨_groupLieAlgebraMap_subtype κ))
-  refine (congrArg₂ (· + ·) ((congrArg (_ + ·) h𝔪).trans (add_zero _)) h𝔥).trans ?_
-  -- The right side is `μ_V v κ + τ (ι κ)` by definition of the sum and the composites. It reads
-  -- `ι κ` in `E` where `τ` expects the Lie algebra of `G`, so `rw` cannot unfold it.
-  exact add_comm _ _
+  -- Read `ν` as Tau Ceti's `localModelMap`, at the image of `κ`, which `proj𝔪` kills.
+  rw [D.covectorCLM_eq_localModelMap]
+  have hκ := localModelMap_apply D.σ
+    ((LinearMap.toContinuousLinearMap : (E →ₗ[ℝ] ℝ) ≃ₗ[ℝ] E →L[ℝ] ℝ) D.τ) D.proj𝔪 D.proj𝔨
+    (D.equivStrongDual𝔪 p.1, p.2) (K.subtype.groupLieAlgebraMap 𝓘(ℝ, F) I κ)
+  rw [proj𝔪_groupLieAlgebraMap_subtype, proj𝔨_groupLieAlgebraMap_subtype, map_zero, add_zero,
+    add_comm] at hκ
+  exact hκ
 
 /-- **The vertical space at `(1, 0, 0)`.** A tangent vector at `(1, 0, 0)` lies in the kernel of
 the differential of the projection `(g, p) ↦ [g, p]` onto `G ×_K (A × V)` exactly when it is
