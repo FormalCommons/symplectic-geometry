@@ -7,15 +7,17 @@ module
 
 public import SymplecticGeometry.LinearAlgebra.Matrix.GeneralLinearGroup.Symplectic.Reindex
 public import TauCeti.Topology.Algebra.SymplecticGroup
+import TauCeti.Topology.Algebra.Matrix.GeneralLinearGroup.Basic
 
 /-!
 # Continuity of reindexing the symplectic group
 
 Reindexing a symplectic matrix along an equivalence of index types
 (`TauCeti.GLSymplectic.reindex`) permutes its entries, so it is continuous for the topology of
-`TauCeti.GLSymplectic ι R` as a subgroup of the units of the matrix ring. This complements Tau
-Ceti's file of the same name, which proves the continuity of the direct sum
-`TauCeti.GLSymplectic.sum`. Since the inverse of reindexing along `e` is reindexing along
+`TauCeti.GLSymplectic ι R` as a subgroup of the units of the matrix ring: it is the restriction
+of Tau Ceti's continuous reindexing `Matrix.GeneralLinearGroup.reindexContinuousMulEquiv` of
+invertible matrices along `e ⊕ e`. This complements Tau Ceti's file of the same name, which
+proves the continuity of the direct sum `TauCeti.GLSymplectic.sum`. Since the inverse of reindexing along `e` is reindexing along
 `e.symm`, reindexing is an isomorphism of topological groups.
 
 ## Main definitions and results
@@ -43,11 +45,12 @@ variable {ι κ R : Type*} [Fintype ι] [DecidableEq ι] [Fintype κ] [Decidable
 /-- Reindexing a symplectic matrix along an equivalence of index types is continuous. -/
 @[continuity, fun_prop]
 theorem continuous_reindex (e : ι ≃ κ) : Continuous (reindex R e) :=
-  -- On `GL`, reindexing is `Units.map` of the reindexing ring isomorphism of matrices.
-  continuous_induced_rng.2 <| ((Continuous.units_map
-    (Matrix.reindexRingEquiv R (e.sumCongr e)).toMonoidHom
-    (continuous_id.matrix_reindex _ _)).comp continuous_subtypeVal).congr fun A ↦
-      Units.ext (coe_coe_reindex e A).symm
+  -- On `GL`, reindexing along `e ⊕ e` is Tau Ceti's continuous reindexing of invertible
+  -- matrices.
+  continuous_induced_rng.2 <|
+    ((GeneralLinearGroup.reindexContinuousMulEquiv R (e.sumCongr e)).continuous.comp
+      continuous_subtypeVal).congr fun A ↦
+      (GeneralLinearGroup.reindexContinuousMulEquiv_apply _ A.val).trans (coe_reindex e A).symm
 
 variable (R) in
 /-- Reindexing symplectic matrices along an equivalence `e : ι ≃ κ` of index types, as an
