@@ -34,6 +34,11 @@ existence of a symplectic ball embedding of `StdSpace (Fin 2)` ties it to dimens
 * `SymplecticGeometry.IsNormalizedBaseData σ J B π δ ψ g`: the maps `ψ b` and the matrices `g b`
   are normalized base data of radius `δ` for `(σ, J, B, π)`.
 
+## Main results
+
+* `SymplecticGeometry.isNormalizedBaseData_restrict_iff`: for a map `f` on all of `M`, normalized
+  base data for its restriction to the complement of `B`, read at the points `ψ b z` themselves.
+
 ## References
 
 * [D. McDuff, D. Salamon, *Introduction to Symplectic Topology*, 3rd ed.][McDuffSalamon2017],
