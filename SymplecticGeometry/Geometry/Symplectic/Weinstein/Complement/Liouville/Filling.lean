@@ -277,6 +277,7 @@ theorem exists_isRegularValue_mvfderiv_correctedLiouvilleField_pos [CompactSpace
 
 /-! ### The region outside a thin tube is a strong filling -/
 
+omit [∀ x, Nonempty (P x)] in
 /-- **The region outside a thin tube is a strong filling.** Let `α` be a connection form with
 curvature `-(2π) σ`, `k ≠ 0`, `s` a smooth section of `PowerBundle P k`, `σ` nondegenerate on the
 open set `nonzeroOpens hs` where `s` does not vanish, `h` smooth there, and

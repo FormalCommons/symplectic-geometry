@@ -573,6 +573,7 @@ theorem polarPrimitiveDifference_apply (hα : IsCircleConnectionForm α)
     mfderiv_toNonzeroOpensHadamardQuotient_apply]
   rfl
 
+omit [∀ b, Nonempty (Q b)] in
 variable (α k) in
 /-- **The difference of the polar primitives off the slice.** At a point `p = (φ, r)` of
 `polarQuotientOpens` with `r ≠ 0`, the value of `polarPrimitiveDifference` on `v` is that of
