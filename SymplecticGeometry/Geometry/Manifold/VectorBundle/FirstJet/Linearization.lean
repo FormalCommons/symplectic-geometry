@@ -50,8 +50,8 @@ theorem jet_eq_ofDeriv_sectionLinearization (hzero : σ x = 0) :
     jet I F σ x = ofDeriv I F x (sectionLinearization (F := F) I id σ x) := by
   have hx := mem_baseSet_trivializationAt F V x
   refine Prod.ext ?_ ?_
-  · rw [jet_fst, ofDeriv_fst, hzero]
-    exact congrArg Prod.snd ((trivializationAt F V x).zeroSection 𝕜 hx)
+  · rw [jet_fst, ofDeriv_fst]
+    exact ((trivializationAt F V x).snd_apply_eq_zero_iff 𝕜 hx).2 hzero
   · rw [ofDeriv_snd, jet_snd_eq_mvfderiv]
     ext v
     simp only [ContinuousLinearMap.comp_apply, sectionLinearization_def, id_eq,

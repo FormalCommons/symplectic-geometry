@@ -58,7 +58,8 @@ right inverse of norm at most `c⁻¹`.
 * `ContinuousLinearMap.maxNormInvRightInverseNorm`: `max ‖a‖ (rightInverseNorm f)⁻¹` for
   `a : F`, with `ContinuousLinearMap.le_maxNormInvRightInverseNorm_iff`: in finite dimension,
   with `E` and `F` of the same dimension and `F` nontrivial, `c` is at most it exactly when
-  `‖a‖ < c` implies `c * ‖v‖ ≤ ‖f v‖` for every `v`;
+  `‖a‖ < c` implies `c * ‖v‖ ≤ ‖f v‖` for every `v`, and its forward direction
+  `ContinuousLinearMap.mul_norm_le_of_le_maxNormInvRightInverseNorm` for any target;
   `ContinuousLinearMap.abs_maxNormInvRightInverseNorm_add_sub_le`: for a complete target, adding
   `b` to `a` and `h` to `f` moves it by at most `max ‖b‖ ‖h‖`; and
   `ContinuousLinearMap.exists_div_le_maxNormInvRightInverseNorm_smul_add_smulRight`: in finite
@@ -472,6 +473,19 @@ theorem le_maxNormInvRightInverseNorm_iff [ProperSpace 𝕜] [FiniteDimensional 
     c ≤ maxNormInvRightInverseNorm a f ↔ (‖a‖ < c → ∀ v, c * ‖v‖ ≤ ‖f v‖) := by
   rw [maxNormInvRightInverseNorm_def, le_max_iff,
     le_inv_rightInverseNorm_iff_forall_mul_norm_le hEF, ← not_lt, or_iff_not_imp_left, not_not]
+
+/-- **A lower bound from `maxNormInvRightInverseNorm`.** For finite-dimensional spaces of the
+same dimension over a proper field, if `c ≤ maxNormInvRightInverseNorm a f` and `‖a‖ < c`, then
+`c * ‖v‖ ≤ ‖f v‖` for every `v`. Unlike `le_maxNormInvRightInverseNorm_iff`, this needs no
+nontrivial target: on a trivial one the quantity is `0`, so the hypotheses cannot both hold. -/
+theorem mul_norm_le_of_le_maxNormInvRightInverseNorm [ProperSpace 𝕜] [FiniteDimensional 𝕜 E]
+    [FiniteDimensional 𝕜 F] (hEF : Module.finrank 𝕜 E = Module.finrank 𝕜 F) {a : F}
+    {f : E →L[𝕜] F} {c : ℝ} (h : c ≤ maxNormInvRightInverseNorm a f) (ha : ‖a‖ < c) (v : E) :
+    c * ‖v‖ ≤ ‖f v‖ := by
+  rcases subsingleton_or_nontrivial F with hF | hF
+  · rw [maxNormInvRightInverseNorm_of_subsingleton] at h
+    exact absurd (ha.trans_le h) (norm_nonneg a).not_gt
+  · exact (le_maxNormInvRightInverseNorm_iff hEF).1 h ha v
 
 /-- **`maxNormInvRightInverseNorm` under a scaling and a rank-one error.** Let `F` be a normed
 space over a normed `𝕜`-algebra `𝕜'`, and `E` and `F` finite-dimensional of the same dimension
