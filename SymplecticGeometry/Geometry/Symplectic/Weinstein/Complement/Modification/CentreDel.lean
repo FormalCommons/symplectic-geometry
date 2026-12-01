@@ -13,6 +13,7 @@ import SymplecticGeometry.Geometry.Symplectic.Lefschetz.Perturbation.CriticalPoi
 import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.PeakFunction
 import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.PeakQuotient
 import SymplecticGeometry.Analysis.Calculus.MeanValue
+import SymplecticGeometry.Analysis.Normed.Module.RCLike.Real
 import SymplecticGeometry.Analysis.SpecialFunctions.Pow.Asymptotics
 import TauCeti.Analysis.Calculus.FDeriv.Antilipschitz
 
@@ -339,10 +340,7 @@ theorem exists_sub_mul_norm_le_norm_delReading_change
   obtain ⟨hzt, hzc⟩ := hsc z hz
   have hcont : ContinuousAt F z :=
     (D.contDiffAt_delReading (n := 0) hzt (hzc.of_le (by norm_num))).continuousAt
-  have hmem : z ∈ closure U := by
-    rw [closure_ball 0 (by positivity : r / 2 ≠ 0)]
-    exact mem_closedBall_zero_iff.2 hz
-  exact ContinuousWithinAt.closure_le hmem
+  exact ContinuousWithinAt.closedBall_le (by positivity) (mem_closedBall_zero_iff.2 hz)
     (continuous_const.mul continuous_norm).continuousWithinAt hcont.norm.continuousWithinAt hopen
 
 end RescaledUnitaryCharts
