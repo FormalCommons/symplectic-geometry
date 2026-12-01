@@ -65,7 +65,9 @@ The model `∂̄` and `∂`, `SymplecticGeometry.modelDbar` and
   so the complex Gaussian is differentiable (`SymplecticGeometry.differentiableAt_ofReal_gaussian`);
   `SymplecticGeometry.three_div_four_le_exp_neg_norm_sq_div_four`: the Gaussian is at least
   `3 / 4` on the closed unit ball; `SymplecticGeometry.fderiv_ofReal_gaussian_apply`: its
-  derivative at `z` in the direction `v` is `-⟪z, v⟫ / 2` times its value.
+  derivative at `z` in the direction `v` is `-⟪z, v⟫ / 2` times its value, so it vanishes at the
+  origin (`SymplecticGeometry.fderiv_ofReal_gaussian_zero`), and multiplying a map by the Gaussian
+  does not change its derivative there (`SymplecticGeometry.fderiv_ofReal_gaussian_smul_zero`).
 * `SymplecticGeometry.peakFunction_eqOn_ball`: on the ball of radius `k ^ (1 / 6)` the cut-off
   Gaussian is the Gaussian `exp (-‖z‖ ^ 2 / 4)`; so near a point of that ball, `f / peakFunction k`
   is `f * exp (‖z‖ ^ 2 / 4)` (`SymplecticGeometry.div_peakFunction_eventuallyEq`).
@@ -275,6 +277,23 @@ theorem fderiv_ofReal_gaussian_apply [InnerProductSpace ℝ E] (z v : E) :
     Complex.ofRealCLM_apply, smul_eq_mul]
   push_cast
   ring
+
+/-- The Gaussian `exp (-‖z‖ ^ 2 / 4)`, as a complex function, has derivative `0` at the
+origin. -/
+theorem fderiv_ofReal_gaussian_zero [InnerProductSpace ℝ E] :
+    fderiv ℝ (fun y : E ↦ (Real.exp (-‖y‖ ^ 2 / 4) : ℂ)) 0 = 0 := by
+  ext v
+  rw [fderiv_ofReal_gaussian_apply, zero_apply, inner_zero_left]
+  simp
+
+/-- Multiplying a map `F` into a complex normed space by the Gaussian `exp (-‖w‖ ^ 2 / 4)` does
+not change its real derivative at the origin, where `F` is differentiable: the Gaussian is `1`
+there and its derivative is `0` (`SymplecticGeometry.fderiv_ofReal_gaussian_zero`). -/
+theorem fderiv_ofReal_gaussian_smul_zero [InnerProductSpace ℝ E] {V : Type*}
+    [NormedAddCommGroup V] [NormedSpace ℂ V] {F : E → V} (hF : DifferentiableAt ℝ F 0) :
+    fderiv ℝ (fun w ↦ (Real.exp (-‖w‖ ^ 2 / 4) : ℂ) • F w) 0 = fderiv ℝ F 0 := by
+  rw [fderiv_fun_smul (differentiableAt_ofReal_gaussian 0) hF, fderiv_ofReal_gaussian_zero]
+  simp
 
 /-- On the closed unit ball the Gaussian `exp (-‖z‖ ^ 2 / 4)` is at least `3 / 4`. -/
 theorem three_div_four_le_exp_neg_norm_sq_div_four {z : E} (hz : ‖z‖ ≤ 1) :
