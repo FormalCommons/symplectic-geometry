@@ -51,6 +51,10 @@ Lemma 14 controls [Giroux2017, Section B].
   `SymplecticGeometry.norm_fderiv_gaussianDel_sub_fderiv_gaussianDel_le_jetNormAt`: hence the
   real derivatives of `gaussianDel c f` and `gaussianDel c g` are compared through the `2`-jet of
   `f - g`; at the origin only the value and the second derivative of `f - g` enter.
+* `SymplecticGeometry.jetNormAt_gaussianDel_le`,
+  `SymplecticGeometry.exists_jetNormAt_gaussianDel_le`:
+  the `r`-jet norm of `gaussianDel c f` at `z` is at most `card σ + 2 ^ r * |c| * (1 + ‖z‖)` times
+  the `(r + 1)`-jet norm of `f` there, and so at most a constant times it on a ball.
 * `SymplecticGeometry.modelDel_mul_gaussian_complexToRealEuclideanIsometry_single`: for the
   Gaussian `G` and `e = TauCeti.complexToRealEuclideanIsometry ι`, the model `∂` of `q G` at
   `e u` on the vector `e (EuclideanSpace.single i 1)` is
@@ -262,6 +266,75 @@ theorem norm_fderiv_gaussianDel_sub_fderiv_gaussianDel_le_jetNormAt (c : ℝ)
       Fintype.card σ * (1 + |c|) * (1 + ‖z‖) * jetNormAt ℝ 2 (f - g) z := by
   rw [← fderiv_gaussianDel_sub c hf hg]
   exact norm_fderiv_gaussianDel_le_jetNormAt c (show ContDiffAt ℝ 2 (f - g) _ from hf.sub hg)
+
+/-- **The jets of `gaussianDel` bounded by the jets of the function.** For `f` of class
+`C^(r+1)` at `z`, the `r`-jet norm of `gaussianDel c f` at `z` is at most
+`n + 2 ^ r |c| (1 + ‖z‖)` times the `(r + 1)`-jet norm of `f` at `z`, with `n = card σ`. -/
+theorem jetNormAt_gaussianDel_le (c : ℝ) {r : ℕ} {f : EuclideanSpace ℂ σ → ℂ}
+    {z : EuclideanSpace ℂ σ} (hf : ContDiffAt ℝ (r + 1) f z) :
+    jetNormAt ℝ r (gaussianDel c f) z ≤
+      (Fintype.card σ + 2 ^ r * |c| * (1 + ‖z‖)) * jetNormAt ℝ (r + 1) f z := by
+  -- The Wirtinger part is a fixed linear image `Φ` of the real derivative, of norm `≤ card σ`.
+  set Φ : (EuclideanSpace ℂ σ →L[ℝ] ℂ) →L[ℝ] EuclideanSpace ℂ σ :=
+    ((EuclideanSpace.equiv σ ℂ).symm.toContinuousLinearMap.restrictScalars ℝ) ∘L
+      ContinuousLinearMap.pi fun i ↦
+        ((ContinuousLinearMap.apply ℂ ℂ (EuclideanSpace.single i (1 : ℂ))).restrictScalars ℝ) ∘L
+          complexLinearPartCLM
+  -- The conjugation of the coordinates, of norm `≤ 1`.
+  set M : EuclideanSpace ℂ σ →L[ℝ] EuclideanSpace ℂ σ :=
+    ((EuclideanSpace.equiv σ ℂ).symm.toContinuousLinearMap.restrictScalars ℝ) ∘L
+      ContinuousLinearMap.pi fun i ↦ Complex.conjCLE.toContinuousLinearMap ∘L
+        ((EuclideanSpace.proj i : EuclideanSpace ℂ σ →L[ℂ] ℂ).restrictScalars ℝ)
+  have hΦ : ‖Φ‖ ≤ Fintype.card σ := by
+    refine opNorm_le_bound _ (by positivity) fun L ↦ ?_
+    refine PiLp.norm_le_card_mul_of_norm_apply_le (p := 2) (x := Φ L) fun i ↦ ?_
+    have h := (L.complexLinearPart.le_opNorm (EuclideanSpace.single i (1 : ℂ))).trans
+      (by simpa using L.norm_complexLinearPart_le)
+    simpa [Φ, complexLinearPartCLM_apply] using h
+  have hM : ‖M‖ ≤ 1 := by
+    refine opNorm_le_bound _ zero_le_one fun y ↦ ?_
+    simp [M]
+  have heq : gaussianDel c f =
+      (fun y ↦ Φ (fderiv ℝ f y)) - (c : ℂ) • fun y ↦ f y • M y := by
+    funext y
+    ext i
+    simp [Φ, M, gaussianDel_apply, wirtingerDeriv_eq_complexLinearPart]
+    ring
+  have hd : ContDiffAt ℝ r (fderiv ℝ f) z := hf.fderiv_right le_rfl
+  have hfr : ContDiffAt ℝ r f z := hf.of_le (by simp)
+  have hMr : ContDiffAt ℝ r M z := M.contDiff.contDiffAt
+  have hg : ContDiffAt ℝ r (fun y ↦ f y • M y) z := hfr.smul hMr
+  set J := jetNormAt ℝ (r + 1) f z
+  have hJ : 0 ≤ J := jetNormAt_nonneg _ _ _
+  have hdJ : jetNormAt ℝ r (fderiv ℝ f) z ≤ J := by
+    have := jetNormAt_succ (𝕜 := ℝ) r f z
+    linarith [norm_nonneg (f z)]
+  have h₁ : jetNormAt ℝ r (fun y ↦ Φ (fderiv ℝ f y)) z ≤ Fintype.card σ * J :=
+    (jetNormAt_comp_left_le Φ hd).trans (mul_le_mul hΦ hdJ (jetNormAt_nonneg _ _ _)
+      (by positivity))
+  have h₂ : jetNormAt ℝ r (fun y ↦ f y • M y) z ≤ 2 ^ r * J * (1 + ‖z‖) := by
+    refine (jetNormAt_fun_smul_le hfr hMr).trans ?_
+    have := jetNormAt_mono (𝕜 := ℝ) f z (Nat.le_succ r)
+    exact mul_le_mul (by gcongr) (jetNormAt_continuousLinearMap_le_one_add_norm hM r z)
+      (jetNormAt_nonneg _ _ _) (by positivity)
+  rw [heq]
+  refine (jetNormAt_sub_le (f := fun y ↦ Φ (fderiv ℝ f y)) (g := (c : ℂ) • fun y ↦ f y • M y)
+    (Φ.contDiff.contDiffAt.comp z hd) (hg.const_smul (c : ℂ))).trans ?_
+  rw [jetNormAt_smul, Complex.norm_real, Real.norm_eq_abs]
+  have := mul_le_mul_of_nonneg_left h₂ (abs_nonneg c)
+  linarith
+
+/-- **The jets of `gaussianDel` on a ball.** For `c` and `ρ` real and `r : ℕ`, there is `K` such
+that for every `f` and every `z` with `‖z‖ ≤ ρ` at which `f` is `C^(r+1)`, the `r`-jet norm of
+`gaussianDel c f` at `z` is at most `K` times the `(r + 1)`-jet norm of `f` at `z`. -/
+theorem exists_jetNormAt_gaussianDel_le (c ρ : ℝ) (r : ℕ) :
+    ∃ K : ℝ, ∀ {f : EuclideanSpace ℂ σ → ℂ} {z : EuclideanSpace ℂ σ}, ‖z‖ ≤ ρ →
+      ContDiffAt ℝ (r + 1) f z →
+        jetNormAt ℝ r (gaussianDel c f) z ≤ K * jetNormAt ℝ (r + 1) f z :=
+  ⟨Fintype.card σ + 2 ^ r * |c| * (1 + ρ), fun {f z} hz hf ↦
+    (jetNormAt_gaussianDel_le c hf).trans <| by
+      have := jetNormAt_nonneg (𝕜 := ℝ) (r + 1) f z
+      gcongr⟩
 
 /-! ### The Gaussian of the frame -/
 
