@@ -14,7 +14,6 @@ import SymplecticGeometry.Geometry.Manifold.RegularValue.FiniteZeros
 import SymplecticGeometry.Topology.Algebra.Module.Equiv.Basic
 import SymplecticGeometry.Topology.VectorBundle.Orientation.ArgumentPrinciple
 import SymplecticGeometry.Topology.VectorBundle.Orientation.Complex.LineBundle
-import SymplecticGeometry.Topology.VectorBundle.Section
 import SymplecticGeometry.Topology.VectorBundle.Complex.RestrictScalars
 import SymplecticGeometry.Topology.VectorBundle.Orientation.SectionIndex.FiberwiseEquiv
 import SymplecticGeometry.LinearAlgebra.Complex.Finrank
@@ -40,7 +39,7 @@ For a complex line bundle `L`, with the orientation of a complex line, the frame
 by a nowhere-zero section `σ` over `Σ₁`: if `s = c • σ` on `C`, the Euler number of `L` is the
 boundary degree of `c / |c|`
 (`TauCeti.VectorBundleOrientation.evalFundamentalClass_complexEulerClass_eq_boundaryDegree`). The
-frame is `τ x = (c ↦ c • σ x)⁻¹`, continuous by `Continuous.smul_totalSpace_trivial`, which
+frame is `τ x = (c ↦ c • σ x)⁻¹`, continuous by `TauCeti.VectorBundle.continuous_lineCoord`, which
 carries the orientation of `L` to that of `ℂ` since it is complex-linear
 (`TauCeti.VectorBundleOrientation.map_lineCoord_symm`).
 
@@ -305,14 +304,15 @@ theorem evalFundamentalClass_complexEulerClass_eq_boundaryDegree (hG : finrank �
   have hΦ : ∀ x c, Φ x c = c • σ x := fun x c ↦
     (congrFun (ContinuousLinearEquiv.coe_restrictScalars' ℝ _) c).trans
       (TauCeti.VectorBundle.lineCoord_symm_apply hG1 _ c)
-  have hΦc : Continuous fun v : TotalSpace ℂ (Bundle.Trivial (g ⁻¹' Iic 0) ℂ) ↦
-      TotalSpace.mk' G (E := (⇑i₁) *ᵖ L) v.proj (Φ v.proj v.snd) := by
-    simp only [hΦ]
-    -- The frame lives over the base itself, so the base map is `id`.
-    exact hσ₁.smul_totalSpace_trivial (f := id)
-  have hτ := (continuous_snd.comp (Bundle.Trivial.isInducing_toProd _ ℂ).continuous).comp
-    (TauCeti.continuous_bundle_symm (F₁ := ℂ) (E₁ := Bundle.Trivial (g ⁻¹' Iic 0) ℂ) (F₂ := G)
-      (E₂ := (⇑i₁) *ᵖ L) Φ hΦc)
+  -- `τ` is the coordinate along `σ` of Tau Ceti's `lineCoord`, taken in `L` rather than in its
+  -- pullback, where `continuous_lineCoord` states its continuity; both invert `c ↦ c • σ x`.
+  have hτ : Continuous fun v : TotalSpace G ((⇑i₁) *ᵖ L) ↦ (Φ v.proj).symm v.snd := by
+    refine (TauCeti.VectorBundle.continuous_lineCoord (E := (⇑i₁) *ᵖ L) hG1 hσ₁ hσ0).congr
+      fun v ↦ ?_
+    simp only [Φ, ContinuousLinearEquiv.coe_restrictScalars'_symm,
+      ContinuousLinearEquiv.symm_symm]
+    exact ((TauCeti.VectorBundle.lineCoord_eq_iff hG1 (hσ0 v.proj)).2
+      (TauCeti.VectorBundle.lineCoord_smul_self (E := (⇑i₁) *ᵖ L) hG1 _ v.snd).symm).symm
   have ho : ∀ x, Orientation.map (Fin 2) (Φ x).toLinearEquiv Complex.orientation =
       VectorBundleOrientation.reindex (finCongr (by rw [hG]))
         (VectorBundleOrientation.complex G L) x := fun x ↦
