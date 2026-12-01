@@ -10,6 +10,7 @@ public import SymplecticGeometry.Geometry.Symplectic.Liouville.Sublevel
 public import TauCeti.Analysis.SpecialFunctions.SmoothTransition
 import SymplecticGeometry.Geometry.Manifold.RegularValue.SublevelBoundary
 import TauCeti.Geometry.Manifold.LocalDiffeomorph.Injective
+import TauCeti.Geometry.Manifold.RegularValue.Scalar.Sublevel.Topology
 import SymplecticGeometry.Geometry.Manifold.VectorField.Pullback
 
 /-!
@@ -91,7 +92,8 @@ diffeomorphism from `∂W` onto the boundary of `{f ≤ T}`; when `∂W` is empt
   `SymplecticGeometry.IsStrongFilling.setOf_completionHeight_eq`: for `T ≥ 0`, the sets
   `{f ≤ T}`, `{f < T}` and `{f = T}` in terms of `W`, its interior and the end, and
   `SymplecticGeometry.IsStrongFilling.setOf_completionHeight_nonpos`: `{f ≤ 0}` is the image of
-  `W`.
+  `W`, and `SymplecticGeometry.IsStrongFilling.range_completionEnd_zero`: the image of `W` has
+  as frontier the slice `{0} × ∂W` of the end.
 * `SymplecticGeometry.IsStrongFilling.isCompact_setOf_completionHeight_le`: when `W` is compact,
   every sublevel `{f ≤ T}` is compact, and so is the subtype
   (`SymplecticGeometry.IsStrongFilling.compactSpace_setOf_completionHeight_le`). For `T ≥ 0` the
@@ -236,6 +238,17 @@ theorem setOf_completionHeight_nonpos :
   exact h.setOf_endCoordComp_nonpos fun _ _ ↦ by
     rw [le_iff_lt_or_eq, le_iff_lt_or_eq, smoothLowerTruncation_lt_iff hab hc,
       smoothLowerTruncation_eq_iff hab hc]
+
+variable (h) in
+/-- The boundary of `W`, included in the completion as the slice `{0} × ∂W` of the end, is the
+frontier of the image of `W`. -/
+theorem range_completionEnd_zero :
+    range (fun x : (𝓡∂ (n + 1)).boundary W ↦ h.completionEnd (0, x)) =
+      frontier (range h.toCompletion) := by
+  rw [← h.setOf_completionHeight_nonpos, IsRegularValue.frontier_setOfPred_le
+    (isRegularValue_completionHeight le_rfl) h.contMDiff_completionHeight.continuous,
+    setOf_completionHeight_eq (by linarith [h.collarWidth_pos]), singleton_prod, image_image,
+    image_univ]
 
 /-- On the image of `W`, the function `completionHeight` is at most `0`. -/
 theorem completionHeight_toCompletion_nonpos (p : W) :
@@ -463,9 +476,7 @@ noncomputable def truncationBoundaryDiffeomorph {T : ℝ} (hT : 0 ≤ T) :
       exact ⟨x, hx⟩
     · rintro ⟨x, hx⟩
       exact ⟨(T, x), ⟨rfl, trivial⟩, hx⟩
-  have hg : ContMDiff (𝓡 n) (𝓡 (n + 1)) ∞ fun x : (𝓡∂ (n + 1)).boundary W ↦
-      h.completionEnd (T, x) :=
-    h.contMDiffOn_completionEnd.comp_contMDiff (contMDiff_const.prodMk contMDiff_id) hS
+  have hg := h.contMDiff_completionEnd_mk (T := T) (by linarith)
   -- The inverse of the end map, which `invFunOn` defines only when `∂W` is nonempty.
   if hW : Nonempty ((𝓡∂ (n + 1)).boundary W) then
     boundaryScalarRegularSublevelDiffeomorphOfLeftInverse (isRegularValue_completionHeight hT)

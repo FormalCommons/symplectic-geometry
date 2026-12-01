@@ -17,6 +17,10 @@ Tau Ceti's `LinearMap.BilinForm.restrict_nondegenerate_iff_disjoint_orthogonal`,
 any commutative semiring. Its proof follows the elementwise step of Tau Ceti's
 `Module.Dual.isContact_iff_of_isRefl`, checking both sides of nondegeneracy directly.
 
+A linear equivalence `e` that carries a bilinear form `B` to `B'` carries the restriction of `B` to
+the preimage of a submodule `W` to the restriction of `B'` to `W`, so one is nondegenerate exactly
+when the other is (`LinearMap.BilinForm.nondegenerate_restrict_comap_iff`).
+
 ## Block diagonal forms
 
 If `M` is the direct sum of submodules `W` and `H`, and a reflexive form `B` pairs `W` with `H`
@@ -60,6 +64,20 @@ theorem IsRefl.nondegenerate_restrict_iff {B : LinearMap.BilinForm R M} (hB : B.
   ⟨fun h u hu hw ↦ congrArg Subtype.val (h.1 ⟨u, hu⟩ fun w ↦ hw w w.property),
     fun h ↦ ⟨fun u hu ↦ Subtype.ext (h u u.property fun w hw ↦ hu ⟨w, hw⟩),
       fun u hu ↦ Subtype.ext (h u u.property fun w hw ↦ hB _ _ (hu ⟨w, hw⟩))⟩⟩
+
+/-- Let `e : M ≃ₗ[R] M'` carry the bilinear form `B` to `B'`, that is `B u v = B' (e u) (e v)`.
+Then for every submodule `W` of `M'`, the restriction of `B` to the preimage of `W` under `e` is
+nondegenerate if and only if the restriction of `B'` to `W` is. -/
+theorem nondegenerate_restrict_comap_iff {M' : Type*} [AddCommMonoid M'] [Module R M']
+    {B : LinearMap.BilinForm R M} {B' : LinearMap.BilinForm R M'} (e : M ≃ₗ[R] M')
+    (he : ∀ u v, B u v = B' (e u) (e v)) (W : Submodule R M') :
+    (B.restrict (W.comap e.toLinearMap)).Nondegenerate ↔ (B'.restrict W).Nondegenerate := by
+  let f := e.ofSubmodules (W.comap e.toLinearMap) W
+    (Submodule.map_comap_eq_of_surjective e.surjective W)
+  have hf : B.restrict (W.comap e.toLinearMap) = congr f.symm (B'.restrict W) := by
+    ext u v
+    simp [f, he]
+  rw [hf, nondegenerate_congr_iff]
 
 end Restrict
 
