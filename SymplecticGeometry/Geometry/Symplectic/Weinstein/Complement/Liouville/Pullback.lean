@@ -491,7 +491,7 @@ theorem mpullback_completionMap_completionEnd_apply (hk : 0 < k) (hα : IsCircle
               (mfderiv ((IB.prod (𝓡 1)).prod 𝓘(ℝ)) I (tubePolarMap Ψ hs h0) p v)) =
           (spherePrimitive k (hα.mpullback_pullbackLift f)).val p ![v])
     (hW : IsStrongFilling σW U Y) (ι : C(W, M))
-    {ε : ℝ} (hε : 0 ≤ ε) (hkε : π * k * ε ^ 2 < 1)
+    {ε : ℝ} (hε : 0 < ε) (hkε : π * k * ε ^ 2 < 1)
     (hsrc : ∀ φ, ∀ r ∈ Icc 0 ε, discBundlePolar ((f : B → M) *ᵖ P) k (φ, r) ∈ Ψ.source)
     (e : ManifoldTotalSpace Circle (Fiber ℂ (PowerModel k) (PowerBundle ((f : B → M) *ᵖ P) k) ℂ)
       ≃ₘ⟮IB.prod (𝓡 1), 𝓡 n⟯ (𝓡∂ (n + 1)).boundary W)
@@ -507,26 +507,21 @@ theorem mpullback_completionMap_completionEnd_apply (hk : 0 < k) (hα : IsCircle
       ι (hW.collarFlow (t, e φ)) =
         Ψ (discBundlePolar ((f : B → M) *ᵖ P) k (φ, radialRadius k ε t)))
     {t : ℝ} (ht : 0 ≤ t) (htT : t < -log (1 - π * k * ε ^ 2)) (x : (𝓡∂ (n + 1)).boundary W) :
-    mpullback (𝓡 (n + 1)) I (completionMap f hW ι e.toHomeomorph hk hε hkε hsrc he) σ.val
+    mpullback (𝓡 (n + 1)) I (completionMap f hW ι e.toHomeomorph hk hε.le hkε hsrc he) σ.val
         (hW.completionEnd (t, x)) =
       hW.completionForm.val (hW.completionEnd (t, x)) := by
   have hk' : (0 : ℝ) < k := Int.cast_pos.2 hk
-  have hε' : 0 < ε := hε.lt_of_ne <| by
-    rintro rfl
-    simp only [ne_eq, OfNat.ofNat_ne_zero, not_false_eq_true, zero_pow, mul_zero, sub_zero,
-      log_one, neg_zero] at htT
-    linarith
   have htc : -hW.collarWidth < t := (neg_neg_of_pos hW.collarWidth_pos).trans_le ht
-  have hρ : radialRadius k ε t < r₁ := (radialRadius_le hk' hε hkε.le ht).trans_lt hεr
+  have hρ : radialRadius k ε t < r₁ := (radialRadius_le hk' hε.le hkε.le ht).trans_lt hεr
   have h4a := mpullback_radialMap_eq_completionForm f hk hα hασ hcurv hτ hΨ hs h0 hσ hh hbandr
-    hprim hW hιs hισ hιY e.toEquiv hε' hkε hεr he htT hρ htc x
+    hprim hW hιs hισ hιY e.toEquiv hε hkε hεr he htT hρ htc x
   have hΦt := contMDiffAt_radialMap f hk hα hcurv hτ hΨ hs h0 hσ hh hbandr hprim
-    (hιs.comp (isSmoothEmbedding_subtypeVal_boundary W).contMDiff) e.toEquiv hε' hkε hεr he
+    (hιs.comp (isSmoothEmbedding_subtypeVal_boundary W).contMDiff) e.toEquiv hε hkε hεr he
     htT hρ x
-  have heq := completionMap_comp_completionEnd_eventuallyEq_radialMap f hk hs h0 hbandr hW ι hε'
+  have heq := completionMap_comp_completionEnd_eventuallyEq_radialMap f hk hs h0 hbandr hW ι hε
     hkε hsrc e he hεr hcollar htc htT hρ x
   have hEnd := hW.isLocalDiffeomorphOn_completionEnd ⟨(t, x), htc, trivial⟩
-  have hGd := (isLocalDiffeomorphAt_completionMap_completionEnd f hW ι hk hε hkε hsrc e he hεr
+  have hGd := (isLocalDiffeomorphAt_completionMap_completionEnd f hW ι hk hε.le hkε hsrc e he hεr
     hcollar ht htT x).mdifferentiableAt (by simp)
   refine (mpullback_apply_eq_iff_of_comp_eventuallyEq (hEnd.mdifferentiableAt (by simp))
     (hEnd.isInvertible_mfderiv (by simp)).surjective hGd heq).2 ?_
@@ -649,7 +644,7 @@ theorem isSymplecticMap_truncationInteriorDiffeomorph (hk : 0 < k)
       ((SmoothForm.mpullback_mpullback _ _ hιs contMDiff_subtypeVal σ).symm.trans hισ) hp
   · rw [← htz]
     exact mpullback_completionMap_completionEnd_apply f hk hα hασ hcurv hτ hΨ hs h0 hσ hh hbandr
-      hprim hW ι hε.le hkε hsrc e he hι hιs hισ hιY hεr hcollar ht.1 ht.2 x
+      hprim hW ι hε hkε hsrc e he hι hιs hισ hιY hεr hcollar ht.1 ht.2 x
 
 omit [FiniteDimensional ℝ EB] [IB.Boundaryless] [I.Boundaryless] [T2Space M] in
 /-- Over an interior point `p` of `W`, the completion map pulls the corrected primitive back to
