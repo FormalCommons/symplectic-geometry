@@ -941,11 +941,12 @@ theorem apply_modelTwist_eq_modelTwist_lineMap {R₀ R₁ : ℝ → ℝ} {r₀ :
       rw [hγ]
       funext s
       exact modelTwist_of_cotangentNorm_eq_zero _ hz
-    refine Φ.apply_eq_of_mfderiv_eq_velocity (hc ▸ mdifferentiable_const) (fun s ↦ ?_) t
-    rw [hc, mfderiv_const, hX s, (hσ.isNondegenerate.hamiltonianVectorField_eq_zero_iff).2
+    rw [hc]
+    refine Φ.apply_eq_self_of_velocity_eq_zero (fun s ↦ ?_) t
+    rw [hX s]
+    exact hσ.isNondegenerate.hamiltonianVectorField_eq_zero_iff.2
       (hge.mvfderiv_comp_cotangentNorm_eq_zero (hgd 0).differentiableAt
-        (by rwa [cotangentNorm_antipodal]))]
-    simp
+        (by rwa [cotangentNorm_antipodal]))
   · -- Off it `γ` is the geodesic flow from `τ_{R₀} z` at the speed `g' (μ z)`, an integral
     -- curve of the Hamiltonian vector field of `g ∘ μ`.
     have hw : cotangentNorm (modelTwist h₀ z) ≠ 0 := by rwa [cotangentNorm_modelTwist]
