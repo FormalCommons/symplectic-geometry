@@ -5,9 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import SymplecticGeometry.Geometry.Symplectic.Lefschetz.Perturbation.BasePoint
-public import SymplecticGeometry.Geometry.Symplectic.Lefschetz.Perturbation.CriticalSet
-public import SymplecticGeometry.Geometry.Symplectic.Lefschetz.Perturbation.CriticalPoint.Correction
+public import SymplecticGeometry.Geometry.Symplectic.Lefschetz.Perturbation.PairCorrection
 import SymplecticGeometry.Analysis.SpecialFunctions.Pow.Asymptotics
 import SymplecticGeometry.Geometry.Symplectic.Lefschetz.Perturbation.BaseBallBoundary
 import SymplecticGeometry.Geometry.Symplectic.Lefschetz.Perturbation.ClosedCriticalBall
@@ -79,19 +77,15 @@ compatible pair, `α` a connection form, and `D` rescaled unitary charts with `�
 with constant `η > 0`, and be uniformly transverse in the sense of `∂` of the pencil quotient with
 constants `η` and `η' > 0`. There are `R > 0` and `c₀ > 0` such that for every `0 < r ≤ R`, for
 `k` large, the following holds. Let `S` be a finite set of indices with centres `x i`, shifts
-`c i` with `‖c i‖ ≤ c₀ * r ^ 2`, and pairs `t i`, such that each `i ∈ S` is
-
-* a zero of `s₀ k`, with `t i` the base-point corrections of both components at `x i`, or
-* a point of `pencilCriticalSet J k (s₀ k)` with `‖s₀ k (x i)‖ ≤ 2 * ‖(s₀ k (x i)).1‖`, with
-  `t i` subtracting from the second component its critical-point correction with shift `c i`, or
-* a point of that set with `2 * ‖(s₀ k (x i)).1‖ < ‖s₀ k (x i)‖`, with `t i` subtracting from the
-  first component the critical-point correction of the swapped pair with shift `c i`,
-
-all with radius `r`, such that every point of `pencilCriticalSet J k (s₀ k)` is some `x i`, and
-such that the images under `(D.chart k (x i)).symm` of the closed balls of radius `r` are
-pairwise disjoint. Then the summed pair `s = s₀ k + ∑ i ∈ S, t i` satisfies, at every `y` with
-`s₀ k y ≠ 0` outside `pencilCriticalSet J k (s₀ k)`, `‖∂̄f y‖ < ‖∂f y‖` for `f` the pencil
-quotient of `s` if `‖s y‖ ≤ 2 * ‖(s y).1‖`, and for `f` that of `y ↦ (s y).swap` otherwise. -/
+`c i` with `‖c i‖ ≤ c₀ * r ^ 2`, and pairs `t i`, such that each `t i` is a correction of
+`s₀ k` at `x i` with radius `r` and shift `c i` in the sense of `IsPairCorrection` (the
+base-point corrections at a zero of `s₀ k`, or minus the critical-point correction of one
+component at a point of `pencilCriticalSet J k (s₀ k)`), such that every point of
+`pencilCriticalSet J k (s₀ k)` is some `x i`, and such that the images under
+`(D.chart k (x i)).symm` of the closed balls of radius `r` are pairwise disjoint. Then the summed
+pair `s = s₀ k + ∑ i ∈ S, t i` satisfies, at every `y` with `s₀ k y ≠ 0` outside
+`pencilCriticalSet J k (s₀ k)`, `‖∂̄f y‖ < ‖∂f y‖` for `f` the pencil quotient of `s` if
+`‖s y‖ ≤ 2 * ‖(s y).1‖`, and for `f` that of `y ↦ (s y).swap` otherwise. -/
 theorem norm_dbarFunction_lt_norm_delFunction_add_sum
     (hg : ∀ (y : M) (v w : TangentSpace I y), inner ℝ v w = σ.eval₂ y v (J y w))
     (hJ : σ.Compatible J) (hα : IsCircleConnectionForm α) (hρ₀ : 0 < ρ₀) {η η' : ℝ}
@@ -103,15 +97,7 @@ theorem norm_dbarFunction_lt_norm_delFunction_add_sum
     ∃ R > 0, ∃ c₀ > 0, ∀ r : ℝ, 0 < r → r ≤ R → ∀ᶠ k : ℕ in Filter.atTop,
       ∀ (S : Finset κ) (x : κ → M) (c : κ → ℂ)
         (t : κ → Π y, PowerBundle P k y × PowerBundle P k y),
-      (∀ i ∈ S,
-        (s₀ k (x i) = 0 ∧ t i = fun y ↦
-          (D.basePointCorrection k (x i) r (fun y ↦ (s₀ k y).1) y,
-            D.basePointCorrection k (x i) r (fun y ↦ (s₀ k y).2) y)) ∨
-        (x i ∈ pencilCriticalSet J k (s₀ k) ∧ ‖s₀ k (x i)‖ ≤ 2 * ‖(s₀ k (x i)).1‖ ∧
-          t i = fun y ↦ (0, -D.criticalPointCorrection k (x i) r (c i) (s₀ k) y)) ∨
-        (x i ∈ pencilCriticalSet J k (s₀ k) ∧ 2 * ‖(s₀ k (x i)).1‖ < ‖s₀ k (x i)‖ ∧
-          t i = fun y ↦
-            (-D.criticalPointCorrection k (x i) r (c i) (fun y ↦ (s₀ k y).swap) y, 0))) →
+      (∀ i ∈ S, D.IsPairCorrection k (s₀ k) r (x i) (c i) (t i)) →
       (∀ i ∈ S, ‖c i‖ ≤ c₀ * r ^ 2) →
       (∀ a ∈ pencilCriticalSet J k (s₀ k), ∃ i ∈ S, x i = a) →
       (S : Set κ).PairwiseDisjoint (fun i ↦ (D.chart k (x i)).symm '' closedBall 0 r) →
@@ -143,13 +129,8 @@ theorem norm_dbarFunction_lt_norm_delFunction_add_sum
     Filter.eventually_ge_atTop k₀, Real.eventually_lt_mul_sqrt r hρ₀]
     with k hbasek hcrit₁k hcrit₂k hfink hoffk hk hrk S x c t hS hc hcover hd y hy hyC
   set s := s₀ k + ∑ i ∈ S, t i
-  -- Each `t i` vanishes off the image of the open ball of radius `r`.
-  have htv : ∀ i ∈ S, ∀ y ∉ (D.chart k (x i)).symm '' ball 0 r, t i y = 0 := by
-    intro i hi y hy
-    rcases hS i hi with ⟨-, hti⟩ | ⟨-, -, hti⟩ | ⟨-, -, hti⟩ <;> rw [hti]
-    · simp only [D.basePointCorrection_apply_eq_zero hr _ hy, Prod.mk_zero_zero]
-    · simp only [D.criticalPointCorrection_apply_eq_zero hr _ _ hy, neg_zero, Prod.mk_zero_zero]
-    · simp only [D.criticalPointCorrection_apply_eq_zero hr _ _ hy, neg_zero, Prod.mk_zero_zero]
+  have htv : ∀ i ∈ S, ∀ y ∉ (D.chart k (x i)).symm '' ball 0 r, t i y = 0 :=
+    fun i hi _ hy ↦ (hS i hi).apply_eq_zero hr hy
   by_cases hball : ∃ i ∈ S, y ∈ (D.chart k (x i)).symm '' closedBall 0 r
   swap
   · -- Off every ball the summed pair is `s₀ k` near `y`.
@@ -173,13 +154,14 @@ theorem norm_dbarFunction_lt_norm_delFunction_add_sum
   have hz0 : z ≠ 0 := by
     rintro rfl
     rw [D.chart_symm_zero hk] at hy hyC
-    rcases hS i hi with ⟨h0, -⟩ | ⟨hx, -⟩ | ⟨hx, -⟩
+    rcases isPairCorrection_iff.1 (hS i hi) with ⟨h0, -⟩ | ⟨hx, -⟩ | ⟨hx, -⟩
     · exact hy h0
     · exact hyC hx
     · exact hyC hx
   have hc₁ : ‖c i‖ ≤ c₁ * r ^ 2 := (hc i hi).trans (by gcongr; exact min_le_left _ _)
   have hc₂ : ‖c i‖ ≤ c₂ * r ^ 2 := (hc i hi).trans (by gcongr; exact min_le_right _ _)
-  rcases hS i hi with ⟨h0, hti⟩ | ⟨hx, hx₁, hti⟩ | ⟨hx, hx₂, hti⟩
+  rcases isPairCorrection_iff.1 (hS i hi) with
+    ⟨h0, hti⟩ | ⟨hx, hx₁, hti⟩ | ⟨hx, hx₂, hti⟩
   · -- A base ball.
     exact hbasek (x i) h0 r hr hrB z hz hz0 (s₀ k + t i)
       (by funext y; rw [hti, Pi.add_apply, Prod.add_def])
