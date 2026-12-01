@@ -36,6 +36,14 @@ that multiplication is the left unitor of `ULift ℤ`, since `1` is a left unit 
 unit on chains is the left unitor (`SSet.chainComplexPairing_leftUnitor_hom_f`), as in
 the proof of Tau Ceti's `TopCat.singularCap_comp_singularKronecker`.
 
+As a consequence, the cup square of a class `a` of degree `p`, paired with a class `x` of degree
+`p + p`, depends only on `x ⌢ a`: if `x ⌢ a = x ⌢ b`, then `⟨a ⌣ a, x⟩ = ⟨b ⌣ b, x⟩`
+(`TopCat.singularKronecker_singularCup_self_eq_of_singularCap_eq`). Moving the cap product from
+`a` to `b` twice, with Tau Ceti's graded commutativity `TopCat.singularCup_gradedComm` in between,
+gives `⟨a ⌣ a, x⟩ = (-1)^(p p) ⟨b ⌣ b, x⟩`; for odd `p` both sides vanish, since twice an odd cup
+square is zero (`TopCat.two_smul_singularCup_self_eq_zero_of_odd`) and `ULift ℤ` has no torsion
+(`TopCat.singularKronecker_singularCup_self_eq_zero_of_odd`).
+
 ## References
 
 * A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
@@ -126,6 +134,61 @@ theorem singularKronecker_singularCup_integralCoeffComul (X : TopCat.{0}) {p q n
     p q n h a b _ hψ
   rw [← ConcreteCategory.comp_apply, key, ← hcomul,
     singularCup_comp_tensorHom, singularCohomologyChainCoefficientMap_id, ConcreteCategory.id_apply]
+
+/-- **An integral cup square of odd degree pairs to zero.** For a class `c` of odd degree `p`
+with chain coefficients and cochain values `ULift ℤ`, and any class `x` of degree `n = p + p`, the
+cup square along the diagonal and the multiplication of `ULift ℤ` pairs to zero with `x`:
+`⟨c ⌣ c, x⟩ = 0`. -/
+theorem singularKronecker_singularCup_self_eq_zero_of_odd (X : TopCat.{0}) {p n : ℕ}
+    (hp : Odd p) (h : p + p = n)
+    (c : X.singularCohomology (ModuleCat.of ℤ (ULift.{0} ℤ)) ℤ (ModuleCat.of ℤ (ULift.{0} ℤ)) p)
+    (x : ((singularHomologyFunctor (ModuleCat.{0} ℤ) n).obj
+      (ModuleCat.of ℤ (ULift.{0} ℤ))).obj X) :
+    (X.singularKronecker ℤ n
+        (X.singularCup ℤ integralCoeffComul (ModuleCat.uliftTensorSelfIso ℤ).hom p p n h c c)).hom
+        x = 0 := by
+  have h2 := congrArg (fun c ↦ (X.singularKronecker (R := ModuleCat.of ℤ (ULift.{0} ℤ))
+      (M := ModuleCat.of ℤ (ULift.{0} ℤ)) ℤ n c).hom x)
+    (X.two_smul_singularCup_self_eq_zero_of_odd ℤ integralCoeffComul_comm
+      (ModuleCat.braiding_hom_uliftTensorSelfIso_hom ℤ) hp h c)
+  simp only [map_smul, map_zero, ModuleCat.hom_smul, LinearMap.smul_apply,
+    ModuleCat.hom_zero, LinearMap.zero_apply] at h2
+  exact (smul_eq_zero.1 h2).resolve_left two_ne_zero
+
+/-- **The integral cup square on a class depends only on the cap product with it.** For classes
+`a` and `b` of degree `p` with chain coefficients and cochain values `ULift ℤ`, and a class `x` of
+degree `n = p + p` with `x ⌢ a = x ⌢ b` (cap products along the right unitors), the cup squares
+along the diagonal and the multiplication of `ULift ℤ` pair equally with `x`:
+`⟨a ⌣ a, x⟩ = ⟨b ⌣ b, x⟩`. -/
+theorem singularKronecker_singularCup_self_eq_of_singularCap_eq (X : TopCat.{0}) {p n : ℕ}
+    (h : p + p = n)
+    {a b : X.singularCohomology (ModuleCat.of ℤ (ULift.{0} ℤ)) ℤ (ModuleCat.of ℤ (ULift.{0} ℤ)) p}
+    {x : ((singularHomologyFunctor (ModuleCat.{0} ℤ) n).obj
+      (ModuleCat.of ℤ (ULift.{0} ℤ))).obj X}
+    (hab : (X.singularCap ℤ (ρ_ _).inv (ρ_ _).hom p p n h a).hom x =
+      (X.singularCap ℤ (ρ_ _).inv (ρ_ _).hom p p n h b).hom x) :
+    (X.singularKronecker ℤ n
+        (X.singularCup ℤ integralCoeffComul (ModuleCat.uliftTensorSelfIso ℤ).hom p p n h a a)).hom
+        x =
+      (X.singularKronecker ℤ n
+        (X.singularCup ℤ integralCoeffComul (ModuleCat.uliftTensorSelfIso ℤ).hom p p n h b b)).hom
+        x := by
+  have hcomm := X.singularCup_gradedComm ℤ integralCoeffComul_comm
+    (ModuleCat.braiding_hom_uliftTensorSelfIso_hom ℤ) h a b
+  -- `⟨a ⌣ a, x⟩ = (-1)^(p p) • ⟨b ⌣ b, x⟩`, moving the cap product from `a` to `b` twice
+  have key : (X.singularKronecker ℤ n
+        (X.singularCup ℤ integralCoeffComul (ModuleCat.uliftTensorSelfIso ℤ).hom p p n h a a)).hom
+        x = ((-1 : ℤ) ^ (p * p)) • (X.singularKronecker ℤ n
+        (X.singularCup ℤ integralCoeffComul (ModuleCat.uliftTensorSelfIso ℤ).hom p p n h b b)).hom
+        x := by
+    rw [singularKronecker_singularCup_integralCoeffComul, hab,
+      ← singularKronecker_singularCup_integralCoeffComul, hcomm, map_zsmul, ModuleCat.hom_zsmul,
+      LinearMap.smul_apply, singularKronecker_singularCup_integralCoeffComul, hab,
+      ← singularKronecker_singularCup_integralCoeffComul]
+  rcases Nat.even_or_odd p with hp | hp
+  · rwa [(hp.mul_right p).neg_one_pow, one_smul] at key
+  · rw [singularKronecker_singularCup_self_eq_zero_of_odd X hp,
+      singularKronecker_singularCup_self_eq_zero_of_odd X hp]
 
 end TopCat
 
