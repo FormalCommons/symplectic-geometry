@@ -38,9 +38,10 @@ it picks a radius `r`, and then, for every large `k`:
 The pencil map of `s₀ k` plus the sum of the corrections is then a Lefschetz pencil for `J'`
 (`IsUniformlyTransverseQuotientDel.isLefschetzPencil_pencilMap_add_sum`). The other conclusions,
 which the later steps of the construction use, come from `Perturbation/SummedZeros.lean` (the
-zero set and smoothness), `Perturbation/SummedJet.lean` (the jet bounds on the change) and
-`Perturbation/RegularSet.lean` (`‖∂̄f‖ < ‖∂f‖` at regular points). At a critical centre the
-pencil map has a Lefschetz chart, so the centre is not a regular point.
+zero set and smoothness), `Perturbation/SummedJet.lean` (the jet bounds on the change),
+`Perturbation/RegularSet.lean` (`‖∂̄f‖ < ‖∂f‖` at regular points) and
+`Perturbation/SummedBasePoint.lean` (the derivatives for `J` at the base points). At a critical
+centre the pencil map has a Lefschetz chart, so the centre is not a regular point.
 
 ## Main results
 
@@ -93,6 +94,8 @@ with:
 * at each regular point `y` of the pencil map with `(s y).1 ≠ 0` and `‖s y‖ ≤ 2 * ‖(s y).1‖`,
   `‖∂̄f y‖ < ‖∂f y‖` for the pencil quotient `f` of `s` and the structure `J`, and the same for
   the swapped pair where `2 * ‖(s y).1‖ < ‖s y‖`;
+* at each `b ∈ B`, the `(0,1)`-parts for `J` of `D_k` of both components of `s` vanish, and the
+  `(1,0)`-part `pairOneZeroPart J α k s b` of the pair is injective;
 * at each `b ∈ B`, the chart `D.chart k b` pushes `J'` forward to the standard structure on the
   ball of radius `r`, and there is `g : GL (Fin 2) ℂ` with
   `pencilMap k s ((D.chart k b).symm z) = g • [w]` for every `z ≠ 0` in that ball, where
@@ -127,6 +130,9 @@ theorem exists_isLefschetzPencil_pencilMap [PreconnectedSpace M]
               IsRegularPoint I 𝓘(ℝ, Fin 1 → ℂ) (pencilMap k s) y →
               ‖J.dbarFunction (pencilQuotient k fun y ↦ (s y).swap) y‖ <
                 ‖J.delFunction (pencilQuotient k fun y ↦ (s y).swap) y‖) ∧
+            (∀ b ∈ B, J.zeroOnePart (powerConnection α k (fun y ↦ (s y).1) b) = 0 ∧
+              J.zeroOnePart (powerConnection α k (fun y ↦ (s y).2) b) = 0 ∧
+              Function.Injective (pairOneZeroPart J α k s b)) ∧
             (∀ b ∈ B, ∃ g : GL (Fin 2) ℂ,
               (∀ z ∈ ball (0 : StdSpace (Fin 2)) r,
                 J'.chartPushforward (D.chart k b).toOpenPartialHomeomorph z =
@@ -169,11 +175,14 @@ theorem exists_isLefschetzPencil_pencilMap [PreconnectedSpace M]
   have hδ₁ : δ ≤ c₁ * ρ ^ 2 ∧ δ ≤ c₂ * ρ ^ 2 ∧ δ ≤ c₃ * ρ ^ 2 := by
     refine ⟨?_, ?_, ?_⟩ <;> refine mul_le_mul_of_nonneg_right ?_ (by positivity) <;>
       simp only [min_le_iff, le_refl, true_or, or_true]
+  -- At the base points, the `(0,1)`-parts for `J` vanish and the `(1,0)`-part is injective.
+  have hhol := IsUniformlyTransversePair.eventually_zeroOnePart_eq_zero_and_injective_add_sum
+    D hg hα hρ₀ hη hs₁ hs₂ hs (κ := M) hρ
   refine ⟨ρ / 4, by positivity, ?_⟩
   filter_upwards [hpencil ρ hρ h₁, hreg ρ hρ h₂, hjet ρ hρ h₃, hzero ρ hρ h₄, hsmooth ρ hρ h₅,
-    hcentre ρ h₆, hcrit ρ hρ h₇, Real.eventually_lt_mul_sqrt ρ hρ₀,
+    hcentre ρ h₆, hcrit ρ hρ h₇, hhol, Real.eventually_lt_mul_sqrt ρ hρ₀,
     Filter.eventually_ge_atTop k₀]
-    with k hpencilk hregk hjetk hzerok hsmoothk ⟨T, hT, hdisj⟩ hcritk hρk hk
+    with k hpencilk hregk hjetk hzerok hsmoothk ⟨T, hT, hdisj⟩ hcritk hholk hρk hk
   have hmemT {a : M} : a ∈ T ↔ s₀ k a = 0 ∨ a ∈ pencilCriticalSet J k (s₀ k) := by
     rw [← Finset.mem_coe, hT, mem_union, mem_ofPred_eq]
   -- The shifts of the critical values.
@@ -250,11 +259,13 @@ theorem exists_isLefschetzPencil_pencilMap [PreconnectedSpace M]
     hy (show y ∈ {y | s y = 0} from hzs ▸ h)
   refine ⟨s, J', B, hB, hB.trans hzs.symm, hJ', hsmoothk T (fun a ↦ a) c t ht,
     (hjetk T (fun a ↦ a) c t hdisj hc₃' ht).1, (hjetk T (fun a ↦ a) c t hdisj hc₃' ht).2, hL,
-    fun y hy1 hy2 hy ↦ ?_, fun y hy2 hy ↦ ?_, fun b hb ↦ ?_⟩
+    fun y hy1 hy2 hy ↦ ?_, fun y hy2 hy ↦ ?_, fun b hb ↦ ?_, fun b hb ↦ ?_⟩
   · have hy0 : s y ≠ 0 := fun h ↦ hy1 (by simp [h])
     exact (hregk T (fun a ↦ a) c t ht hc₂' hcov hdisj y (hne y hy0) (hnotcrit y hy)).1 hy2
   · have hy0 : s y ≠ 0 := fun h ↦ by simp [h] at hy2
     exact (hregk T (fun a ↦ a) c t ht hc₂' hcov hdisj y (hne y hy0) (hnotcrit y hy)).2 hy2
+  · obtain ⟨hbT, hb0⟩ := Finset.mem_filter.1 hb
+    exact hholk T (fun a ↦ a) c t ht hdisj b hbT hb0
   · obtain ⟨g, hg⟩ := hbase b hb
     have hbT : b ∈ T := (Finset.mem_filter.1 hb).1
     exact ⟨g, hJ'x' b hbT, hg⟩
