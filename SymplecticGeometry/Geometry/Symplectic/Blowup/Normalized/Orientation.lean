@@ -134,21 +134,27 @@ noncomputable def euclideanRemodelDiffeomorph (X : Type) [TopologicalSpace X]
   (remodelDiffeomorph (EuclideanSpace.equiv (Fin (n + 1)) ℂ).toDiffeomorph.symm X).restrictScalars'
     ℝ
 
+theorem euclideanRemodelDiffeomorph_def (X : Type) [TopologicalSpace X]
+    [ChartedSpace (Fin (n + 1) → ℂ) X] [IsManifold 𝓘(ℝ, Fin (n + 1) → ℂ) ∞ X] :
+    euclideanRemodelDiffeomorph n X =
+      (remodelDiffeomorph (EuclideanSpace.equiv (Fin (n + 1)) ℂ).toDiffeomorph.symm
+        X).restrictScalars' ℝ :=
+  (rfl)
+
 @[simp]
 theorem coe_euclideanRemodelDiffeomorph (X : Type) [TopologicalSpace X]
     [ChartedSpace (Fin (n + 1) → ℂ) X] [IsManifold 𝓘(ℝ, Fin (n + 1) → ℂ) ∞ X] :
-    ⇑(euclideanRemodelDiffeomorph n X) = remodelHomeomorph _ X :=
-  by rw [euclideanRemodelDiffeomorph, Diffeomorph.coe_restrictScalars', coe_remodelDiffeomorph]
+    ⇑(euclideanRemodelDiffeomorph n X) = remodelHomeomorph _ X := by
+  rw [euclideanRemodelDiffeomorph_def, Diffeomorph.coe_restrictScalars', coe_remodelDiffeomorph]
 
 @[simp]
 theorem coe_euclideanRemodelDiffeomorph_symm (X : Type) [TopologicalSpace X]
     [ChartedSpace (Fin (n + 1) → ℂ) X] [IsManifold 𝓘(ℝ, Fin (n + 1) → ℂ) ∞ X] :
-    ⇑(euclideanRemodelDiffeomorph n X).symm = (remodelHomeomorph _ X).symm :=
-  by rw [euclideanRemodelDiffeomorph, Diffeomorph.restrictScalars'_symm,
-    Diffeomorph.coe_restrictScalars',
-    coe_remodelDiffeomorph_symm]
+    ⇑(euclideanRemodelDiffeomorph n X).symm = (remodelHomeomorph _ X).symm := by
+  rw [euclideanRemodelDiffeomorph_def, Diffeomorph.restrictScalars'_symm,
+    Diffeomorph.coe_restrictScalars', coe_remodelDiffeomorph_symm]
 
-/-- The volume orientation of a nondegenerate two-form `σ` on a real manifold `X` charted on
+/-- The volume orientation of a nondegenerate two-form `τ` on a real manifold `X` charted on
 `Fin (n + 1) → ℂ`, reindexed to `Fin (2 * n + 1 + 1)` and carried to the copy of `X` re-modelled
 on `EuclideanSpace ℂ (Fin (n + 1))` along `euclideanRemodelDiffeomorph n X`. -/
 noncomputable def euclideanVolumeOrientation {X : Type} [TopologicalSpace X]
