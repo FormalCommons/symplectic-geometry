@@ -24,11 +24,14 @@ converses, so each relation holds on `N` exactly when it holds for the pull-back
 (`TauCeti.SmoothTwoForm.tames_mpullback_iff`, `invariant_mpullback_iff`,
 `compatible_mpullback_iff`). For the form alone, Tau Ceti's
 `IsLocalDiffeomorph.isSymplectic_mpullback_iff` and `isNondegenerate_mpullback_iff` already give
-the same along a diffeomorphism, which is a surjective local diffeomorphism.
+the same along a diffeomorphism, which is a surjective local diffeomorphism. Tau Ceti's
+`SmoothAlmostComplexStructure.tames_descend_iff` and its siblings in `AlmostComplex/Descent.lean`
+do the same for an almost complex structure that descends along a surjective local
+diffeomorphism.
 
 In the group `TauCeti.Diff I M ∞` of smooth self-diffeomorphisms, where `φ * ψ = ψ.trans φ`,
-those two lemmas become `pullback_one` and `pullback_mul`: pulling back is a right action. The
-group form of `pullback_symm_eq_iff` is `pullback_inv_eq_iff`.
+Tau Ceti's `pullback_refl` and `pullback_trans` become `pullback_one` and `pullback_mul`: pulling
+back is a right action. The group form of `pullback_symm_eq_iff` is `pullback_inv_eq_iff`.
 
 ## References
 
@@ -105,12 +108,14 @@ variable {E H M E' H' N : Type*}
 
 /-- For a diffeomorphism `φ : M → N`, the pull-back `φ^* σ` tames `φ^* J` exactly when `σ` tames
 `J`. -/
+@[simp]
 theorem tames_mpullback_iff (φ : M ≃ₘ⟮I, I'⟯ N) :
     SmoothTwoForm.Tames (SmoothForm.mpullback φ φ.contMDiff σ) (J.pullback φ) ↔ σ.Tames J :=
   ⟨fun h ↦ by simpa using h.pullback φ.symm, fun h ↦ h.pullback φ⟩
 
 /-- For a diffeomorphism `φ : M → N`, the pull-back `φ^* σ` is invariant under `φ^* J` exactly
 when `σ` is invariant under `J`. -/
+@[simp]
 theorem invariant_mpullback_iff (φ : M ≃ₘ⟮I, I'⟯ N) :
     SmoothTwoForm.Invariant (SmoothForm.mpullback φ φ.contMDiff σ) (J.pullback φ) ↔
       σ.Invariant J :=
@@ -118,6 +123,7 @@ theorem invariant_mpullback_iff (φ : M ≃ₘ⟮I, I'⟯ N) :
 
 /-- For a diffeomorphism `φ : M → N`, the pull-back `φ^* σ` is compatible with `φ^* J` exactly
 when `σ` is compatible with `J`. -/
+@[simp]
 theorem compatible_mpullback_iff (φ : M ≃ₘ⟮I, I'⟯ N) :
     SmoothTwoForm.Compatible (SmoothForm.mpullback φ φ.contMDiff σ) (J.pullback φ) ↔
       σ.Compatible J :=
