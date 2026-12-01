@@ -203,7 +203,7 @@ theorem isPathConnected_range_comp_annulusToProdBall [PathConnectedSpace Q] {a :
     (haε : a < ε) :
     IsPathConnected (range (f ∘ annulusToProdBall : Q × annulus ℂ a ε → M)) := by
   have : PathConnectedSpace (annulus ℂ a ε) := isPathConnected_iff_pathConnectedSpace.1
-    (isPathConnected_annulus (by simp [Complex.rank_real_complex]) ha haε)
+    (isPathConnected_annulus Complex.one_lt_rank_real_complex ha haε)
   exact _root_.isPathConnected_range (f.isOpenEmbedding_comp_annulusToProdBall a).continuous
 
 /-- The range of a product neighbourhood of radius `ε > 0` of a path connected `Q` is path
