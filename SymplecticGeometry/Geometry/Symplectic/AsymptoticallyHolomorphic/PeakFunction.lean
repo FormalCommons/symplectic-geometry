@@ -15,10 +15,10 @@ import SymplecticGeometry.LinearAlgebra.Complex.DominantLinearPart.AlmostComplex
 import SymplecticGeometry.Analysis.Calculus.FDeriv.Radial
 import SymplecticGeometry.Analysis.Calculus.IteratedFDeriv.Gaussian
 public import SymplecticGeometry.Analysis.Complex.Euclidean.Space
-import SymplecticGeometry.Analysis.SpecialFunctions.Gaussian.Basic
 import SymplecticGeometry.Analysis.SpecialFunctions.Pow.Asymptotics
 import TauCeti.Analysis.Calculus.IteratedFDeriv.CompContinuousLinearEquiv
 import TauCeti.Analysis.InnerProductSpace.SquaredDistance
+import TauCeti.Analysis.SpecialFunctions.Gaussian.Basic
 import TauCeti.Analysis.InnerProductSpace.Euclidean.Space
 
 /-!
@@ -454,12 +454,11 @@ theorem exists_jetNormAt_peakFunction_le [InnerProductSpace ℝ E] [FiniteDimens
 theorem exists_jetNormAt_peakFunction_le_const [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
     (r : ℕ) : ∃ B, 0 ≤ B ∧ ∀ (k : ℕ) (z : E), jetNormAt ℝ r (peakFunction k) z ≤ B := by
   obtain ⟨C, N, c, hc, h⟩ := exists_jetNormAt_peakFunction_le (E := E) r
-  refine ⟨max C 0 * (N.factorial * Real.exp (1 + 1 / (4 * c))), by positivity,
+  refine ⟨max C 0 * (N.factorial / (c / 2) ^ N * Real.exp c), by positivity,
     fun k z ↦ (h k z).trans ?_⟩
   rw [mul_assoc]
-  exact mul_le_mul (le_max_left _ _)
-    (Real.one_add_pow_mul_exp_neg_mul_sq_le_factorial_mul_exp _ hc N) (by positivity)
-    (le_max_right _ _)
+  exact mul_le_mul (le_max_left _ _) (TauCeti.one_add_pow_mul_exp_neg_mul_sq_le hc N)
+    (by positivity) (le_max_right _ _)
 
 /-! ### A complex coordinate times the cut-off Gaussian -/
 
