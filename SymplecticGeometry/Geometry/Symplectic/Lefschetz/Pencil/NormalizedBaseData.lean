@@ -27,6 +27,8 @@ after Theorem 7.4.12).
 
 ## Main results
 
+* `SymplecticGeometry.IsNormalizedBaseData.of_isNormalizedAt`: normalized base data from a
+  normalization at each base point, the disjointness of the balls and the pencil equation.
 * `SymplecticGeometry.IsNormalizedBaseData.isNormalizedAt`: at a base point `b`, the map `ψ b`
   normalizes `(σ, J)` at `b`.
 * `SymplecticGeometry.IsNormalizedBaseData.isNormalizedBallEmbedding`: it is a normalized ball
@@ -64,6 +66,23 @@ variable {σ : SmoothTwoForm 𝓘(ℝ, Fin 2 → ℂ) M} {J : SmoothAlmostComple
   {g : M → GL (Fin 2) ℂ}
 
 namespace IsNormalizedBaseData
+
+/-- Normalized base data from normalizations: if `J` is compatible with `σ`, `δ > 0`, the images
+of the closed ball of radius `δ` under the `ψ b` are pairwise disjoint over `B`, and at each
+`b ∈ B` the map `ψ b` normalizes `(σ, J)` at `b` on the ball of radius `δ`, sends no nonzero
+point of the open ball into `B`, and along it `π` is `g b • [w]`, then `(δ, ψ, g)` are
+normalized base data for `(σ, J, B, π)`. -/
+theorem of_isNormalizedAt (hJ : σ.Compatible J) (hδ : 0 < δ)
+    (hdisj : (B : Set M).PairwiseDisjoint (fun b ↦ ψ b '' closedBall 0 δ))
+    (hN : ∀ b ∈ B, IsNormalizedAt σ J b δ (ψ b))
+    (hB : ∀ b ∈ B, ∀ z ∈ ball (0 : StdSpace (Fin 2)) δ, z ≠ 0 → ψ b z ∉ B)
+    (hπ : ∀ b (hb : b ∈ B) z (hz : z ∈ ball (0 : StdSpace (Fin 2)) δ) (h0 : z ≠ 0),
+      π ⟨ψ b z, Finset.mem_complOpens.2 (hB b hb z hz h0)⟩ =
+        g b • Projectivization.mk ℂ ((complexToRealEuclidean (Fin 2)).symm z)
+          ((LinearEquiv.map_ne_zero_iff _).2 h0)) :
+    IsNormalizedBaseData σ J B π δ ψ g :=
+  isNormalizedBaseData_def.2 ⟨hJ, hδ, hdisj, fun b hb ↦ ⟨(hN b hb).isSymplecticBallEmbedding,
+    (hN b hb).map_zero, (hN b hb).isPseudoholomorphicOn, fun z hz h0 ↦ ⟨_, rfl, hπ b hb z hz h0⟩⟩⟩
 
 variable (hD : IsNormalizedBaseData σ J B π δ ψ g)
 include hD
@@ -143,22 +162,28 @@ theorem blowup [T2Space M] {b₀ : M} (hb₀ : b₀ ∈ B) {ψ' : StdSpace (Fin 
   have hlift {x : Blowup c} (hx : x ∈ Blowup.blowdownPreimage c B) :
       Blowup.ofPunctured c (Blowup.blowdown c x) = x :=
     Blowup.ofPunctured_blowdown (Blowup.notMem_exceptionalDivisor_of_mem_blowdownPreimage hx)
-  refine isNormalizedBaseData_def.2 ⟨hψ.compatible_normalizedBlowupForm hh hJψ, hD.pos,
-    fun x hx y hy hxy ↦ ?_, fun x hx ↦ ?_⟩
+  have hN : ∀ x ∈ Blowup.blowdownPreimage c B, IsNormalizedAt (hψ.normalizedBlowupForm h)
+      (Blowup.almostComplexStructure c J (hD.isNormalizedAt hb₀).blowupChart_isHolomorphic) x δ
+      (Blowup.ofPunctured c ∘ ψ (Blowup.blowdown c x)) := fun x hx ↦ by
+    obtain ⟨hb, hne⟩ := Blowup.mem_blowdownPreimage.1 hx
+    -- The closed ball of `ψ b` at the other base point avoids `ψ' '' closedBall 0 (l + ε)`.
+    have hN' := hψ.isNormalizedAt_ofPunctured_comp hh hJψ (hD.isNormalizedAt hb)
+      ((hD.pairwiseDisjoint hb hb₀ hne).mono_right
+        (hsub.trans (image_mono ball_subset_closedBall)))
+    rwa [hlift hx] at hN'
+  have hB : ∀ x ∈ Blowup.blowdownPreimage c B, ∀ z ∈ ball (0 : StdSpace (Fin 2)) δ, z ≠ 0 →
+      (Blowup.ofPunctured c ∘ ψ (Blowup.blowdown c x)) z ∉ Blowup.blowdownPreimage c B :=
+    fun x hx z hz h0 hmem ↦ hD.apply_notMem (Blowup.mem_blowdownPreimage.1 hx).1 hz h0
+      (Blowup.ofPunctured_mem_blowdownPreimage_iff.1 hmem).1
+  refine of_isNormalizedAt (hψ.compatible_normalizedBlowupForm hh hJψ) hD.pos
+    (fun x hx y hy hxy ↦ ?_) hN hB fun x hx z hz h0 ↦ ?_
   · have hne : Blowup.blowdown c x ≠ Blowup.blowdown c y := fun h ↦
       hxy (by rw [← hlift hx, ← hlift hy, h])
     exact Blowup.disjoint_ofPunctured_comp_image_iff.2 (hD.pairwiseDisjoint
       (Blowup.mem_blowdownPreimage.1 hx).1 (Blowup.mem_blowdownPreimage.1 hy).1 hne)
-  obtain ⟨hb, hne⟩ := Blowup.mem_blowdownPreimage.1 hx
-  -- The closed ball of `ψ b` at the other base point avoids `ψ' '' closedBall 0 (l + ε)`.
-  have hN' := hψ.isNormalizedAt_ofPunctured_comp hh hJψ (hD.isNormalizedAt hb)
-    ((hD.pairwiseDisjoint hb hb₀ hne).mono_right (hsub.trans (image_mono ball_subset_closedBall)))
-  rw [hlift hx] at hN'
-  refine ⟨hN'.isSymplecticBallEmbedding, hN'.map_zero, hN'.isPseudoholomorphicOn,
-    fun z hz h0 ↦ ⟨⟨_, Finset.mem_complOpens.2 fun hmem ↦
-      hD.apply_notMem hb hz h0 (Blowup.ofPunctured_mem_blowdownPreimage_iff.1 hmem).1⟩, rfl,
-      Blowup.pencilMap_ofPunctured_comp_eq_smul_mk hb₀ (fun _ hz h0 ↦ hD.apply_notMem hb hz h0)
-        (fun _ hz h0 ↦ hD.apply_eq_smul_mk hb hz h0) hz h0⟩⟩
+  have hb := (Blowup.mem_blowdownPreimage.1 hx).1
+  exact Blowup.pencilMap_ofPunctured_comp_eq_smul_mk hb₀ (fun _ hz h0 ↦ hD.apply_notMem hb hz h0)
+    (fun _ hz h0 ↦ hD.apply_eq_smul_mk hb hz h0) hz h0
 
 end IsNormalizedBaseData
 

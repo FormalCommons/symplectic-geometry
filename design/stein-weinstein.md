@@ -6554,8 +6554,9 @@ containing `ι '' closedBall 0 1`:
         `∂ρ/∂y`, against `ℓ'_τ + (d' * K' / 5) * δ'_τ`, for speeds
         `γ'_τ`, `ℓ'_τ`, `δ'_τ` of a schedule. Along a schedule that keeps
         `K' * δ' / d' ^ 3` fixed both the `γ'` and the `δ'` terms are of
-        the order `K' * δ' / d' ^ 2` times `γ'_τ`, so part 2 reads the sign
-        from the exact `∂Y/∂τ`, not from these bounds.
+        the order `K' * δ' / d' ^ 2` times `γ'_τ`, so part 2 (#12910) asks
+        for no sign there: it bounds each inward term by a small multiple
+        of `y * ∂(log ρ)/∂y`, which the dilation outweighs.
       - *Second derivatives* on the Struwe piece, exactly, from
         `ρ = δ' * I⁻¹ ((y - ℓ') / δ' - Ψ γ')` and `ρ * ∂²ρ/∂y² = 1 / 2`:
         `ρ * ∂²ρ/∂ℓ'² = 1 / 2`, `ρ * ∂²ρ/∂ℓ'∂y = -1 / 2`,
