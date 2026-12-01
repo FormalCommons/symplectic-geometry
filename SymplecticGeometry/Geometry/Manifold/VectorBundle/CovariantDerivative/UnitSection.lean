@@ -7,6 +7,9 @@ module
 
 public import TauCeti.Geometry.Manifold.VectorBundle.CovariantDerivative.UnitSection
 import TauCeti.Geometry.Manifold.VectorBundle.CovariantDerivative.Basic
+import SymplecticGeometry.Analysis.InnerProductSpace.Basic
+public import TauCeti.Geometry.Manifold.VectorBundle.CauchyRiemann.Basic
+import SymplecticGeometry.Geometry.Manifold.VectorBundle.CovariantDerivative.Complex
 
 /-!
 # Elementary properties of the phase form of a section
@@ -24,6 +27,11 @@ one-form `θ(v) = ⟪J u, ∇_v u⟫`. This file adds a few general facts about 
   (`CovariantDerivative.phaseForm_smul_of_eventuallyEq_one_or_neg_one`).
 * For a constant field `J = c • id`, such as multiplication by `i` on a complex bundle, its value
   is `⟪c • u, ∇_v u⟫` (`CovariantDerivative.phaseForm_smul_id_apply`).
+* On a complex bundle with a complex linear `∇` (`TauCeti.IsComplexLinearOperator`), the phase
+  form for multiplication by `i` of `exp (i θ) • u`, for a real function `θ`, is that of `u` plus
+  `‖u‖ ^ 2 dθ` (`CovariantDerivative.phaseForm_exp_mul_I_smul`), so plus `dθ` at a point where
+  `‖u‖ = 1` (`CovariantDerivative.phaseForm_exp_mul_I_smul_of_norm_eq_one`). This rests on
+  `IsCovariantDerivativeOn.exp_mul_I_smul`.
 -/
 
 public section
@@ -89,6 +97,52 @@ theorem phaseForm_smul_id_apply {R : Type*} [Monoid R] [∀ x, DistribMulAction 
     (u : Π x : M, V x) (x : M) (v : TangentSpace I x) :
     cov.phaseForm (fun _ ↦ c • .id ℝ _) u x v = inner ℝ (c • u x) (cov u x v) := by
   simp
+
+
+section Complex
+
+open scoped RealInnerProductSpace
+
+variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+  {H : Type*} [TopologicalSpace H] {I : ModelWithCorners ℝ E H}
+  {M : Type*} [TopologicalSpace M] [ChartedSpace H M]
+  {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F] [NormedSpace ℂ F] [IsScalarTower ℝ ℂ F]
+  {V : M → Type*} [TopologicalSpace (TotalSpace F V)]
+  [∀ x, NormedAddCommGroup (V x)] [∀ x, InnerProductSpace ℝ (V x)] [∀ x, NormedSpace ℂ (V x)]
+  [∀ x, IsScalarTower ℝ ℂ (V x)] [FiberBundle F V] [VectorBundle ℝ F V] [VectorBundle ℂ F V]
+  (cov : _root_.CovariantDerivative I F V)
+
+/-- **The phase form of a change of phase.** For a complex linear covariant derivative on a
+complex vector bundle whose fibres have a real inner product, a real function `θ` and a section
+`u`, both differentiable at `x`, the phase form at `x` of `y ↦ exp (i θ y) • u y`, for
+multiplication by `i`, is that of `u` plus `‖u x‖ ^ 2 • dθ_x`. -/
+theorem phaseForm_exp_mul_I_smul (hℂ : TauCeti.IsComplexLinearOperator F cov) {u : Π x : M, V x}
+    {θ : M → ℝ} {x : M} (hθ : MDifferentiableAt I 𝓘(ℝ) θ x)
+    (hu : MDifferentiableAt I (I.prod 𝓘(ℝ, F)) (fun y ↦ TotalSpace.mk' F y (u y)) x) :
+    cov.phaseForm (fun _ ↦ Complex.I • .id ℝ _) (fun y ↦ Complex.exp (θ y * Complex.I) • u y) x =
+      cov.phaseForm (fun _ ↦ Complex.I • .id ℝ _) u x + ‖u x‖ ^ 2 • mvfderiv I θ x := by
+  ext v
+  rw [phaseForm_smul_id_apply, cov.isCovariantDerivativeOnUniv.exp_mul_I_smul hℂ hu hθ,
+    smul_comm Complex.I, smul_apply,
+    SymplecticGeometry.real_inner_complex_smul_complex_smul, Complex.norm_exp_ofReal_mul_I,
+    one_pow, one_mul, add_apply, inner_add_right,
+    smul_apply, ContinuousLinearMap.smulRight_apply,
+    add_apply, smul_apply, phaseForm_smul_id_apply,
+    smul_comm Complex.I, real_inner_smul_right, real_inner_self_eq_norm_sq, norm_smul,
+    Complex.norm_I, one_mul, smul_eq_mul, mul_comm]
+
+/-- **The phase form of a change of phase of a unit section.** With the hypotheses of
+`CovariantDerivative.phaseForm_exp_mul_I_smul`, if moreover `‖u x‖ = 1`, then the phase form at
+`x` of `y ↦ exp (i θ y) • u y` is that of `u` plus `dθ_x`. -/
+theorem phaseForm_exp_mul_I_smul_of_norm_eq_one (hℂ : TauCeti.IsComplexLinearOperator F cov)
+    {u : Π x : M, V x} {θ : M → ℝ} {x : M} (hθ : MDifferentiableAt I 𝓘(ℝ) θ x)
+    (hu : MDifferentiableAt I (I.prod 𝓘(ℝ, F)) (fun y ↦ TotalSpace.mk' F y (u y)) x)
+    (h1 : ‖u x‖ = 1) :
+    cov.phaseForm (fun _ ↦ Complex.I • .id ℝ _) (fun y ↦ Complex.exp (θ y * Complex.I) • u y) x =
+      cov.phaseForm (fun _ ↦ Complex.I • .id ℝ _) u x + mvfderiv I θ x := by
+  rw [phaseForm_exp_mul_I_smul cov hℂ hθ hu, h1, one_pow, one_smul]
+
+end Complex
 
 end CovariantDerivative
 
