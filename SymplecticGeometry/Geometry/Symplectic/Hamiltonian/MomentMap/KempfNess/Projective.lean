@@ -49,8 +49,8 @@ is invariant under the elements that act by unitary matrices, and `J` under ever
 * `SymplecticGeometry.mpullback_smul_fubiniStudyForm`: the pull-back of the Fubini–Study form
   `SymplecticGeometry.fubiniStudyForm n` along `[v] ↦ [g • v]`, for `g` acting on `ℂⁿ⁺¹` by a
   unitary matrix, is the Fubini–Study form. This is
-  `SymplecticGeometry.mpullback_unitary_fubiniStudyForm`, since `g • ·` is Tau Ceti's
-  `Projectivization.mapDiffeomorph` of that matrix.
+  `SymplecticGeometry.mpullback_unitary_smul_fubiniStudyForm`, since `g • ·` is the action of
+  that matrix.
 * `SymplecticGeometry.isComplexifiedAction_projectivization`: the complexified action. The
   fundamental vector field of `ζ` at `[y]` is the image of `X_ζ y` under the differential of the
   projection `Projectivization.mkNonzero` (`Projectivization.fundamentalVectorField_mk`), and
@@ -164,13 +164,12 @@ theorem mpullback_smul_fubiniStudyForm {K : Type*} [Group K]
     (hU : ∀ v : Fin (n + 1) → ℂ, g • v = (U : Matrix (Fin (n + 1)) (Fin (n + 1)) ℂ) *ᵥ v) :
     SmoothForm.mpullback (fun x : ℙ ℂ (Fin (n + 1) → ℂ) ↦ g • x) (contMDiff_const_smul g)
       (fubiniStudyForm n) = fubiniStudyForm n := by
-  have h : (fun x : ℙ ℂ (Fin (n + 1) → ℂ) ↦ g • x) =
-      ⇑(mapDiffeomorph (UnitaryGroup.toLinearEquiv U) ∞) := by
+  have h : (fun x : ℙ ℂ (Fin (n + 1) → ℂ) ↦ g • x) = fun x ↦ U • x := by
     funext x
     induction x using ind with
-    | h v hv => simp [smul_mk, map_mk, UnitaryGroup.toLinearEquiv, hU]
+    | h v hv => simp [smul_mk, Submonoid.smul_def, smul_eq_mulVec, hU]
   simp only [h]
-  exact mpullback_unitary_fubiniStudyForm U
+  exact mpullback_unitary_smul_fubiniStudyForm U
 
 section Moment
 
