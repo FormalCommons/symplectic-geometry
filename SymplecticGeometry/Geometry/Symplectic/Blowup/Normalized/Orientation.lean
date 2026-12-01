@@ -9,6 +9,7 @@ public import SymplecticGeometry.Geometry.Manifold.Complex.Blowup.ConnectedSum.O
 public import SymplecticGeometry.Geometry.Manifold.ConnectedSum.Iterate
 public import SymplecticGeometry.Geometry.Manifold.Orientation.Diffeomorph
 public import SymplecticGeometry.Geometry.Symplectic.Blowup.Normalized.Basic
+public import SymplecticGeometry.LinearAlgebra.Complex.Finrank
 import SymplecticGeometry.Geometry.Manifold.Complex.Blowup.AlmostComplex
 import SymplecticGeometry.Geometry.Symplectic.Manifold.ComplexOrientation
 import SymplecticGeometry.Geometry.Manifold.Diffeomorph.RestrictScalars
@@ -123,10 +124,6 @@ variable {n : ℕ} {M : Type} [TopologicalSpace M] [ChartedSpace (Fin (n + 1) �
   {J : SmoothAlmostComplexStructure 𝓘(ℝ, Fin (n + 1) → ℂ) M} {p₀ : M} {δ : ℝ}
   {ψ₀ : StdSpace (Fin (n + 1)) → M}
 
-/-- The real dimension of `Fin (n + 1) → ℂ`. -/
-theorem finrank_real_fin_succ_complex : finrank ℝ (Fin (n + 1) → ℂ) = 2 * (n + 1) := by
-  rw [finrank_real_of_complex, finrank_fin_fun, mul_comm]
-
 variable (n) in
 /-- The identity of a real manifold `X` charted on `Fin (n + 1) → ℂ`, as a smooth real
 diffeomorphism onto its copy `Remodel _ X` re-modelled on `EuclideanSpace ℂ (Fin (n + 1))`. -/
@@ -159,7 +156,7 @@ noncomputable def euclideanVolumeOrientation {X : Type} [TopologicalSpace X]
     {τ : SmoothTwoForm 𝓘(ℝ, Fin (n + 1) → ℂ) X} (hτ : τ.IsNondegenerate) :
     Manifold.Orientation 𝓘(ℝ, EuclideanSpace ℂ (Fin (n + 1)))
       (Remodel (EuclideanSpace.equiv (Fin (n + 1)) ℂ).toDiffeomorph.symm X) (Fin (2 * n + 1 + 1)) :=
-  ((hτ.volumeOrientation finrank_real_fin_succ_complex).reindex (finCongr (by ring))).map
+  ((hτ.volumeOrientation (n := n + 1) (by simp)).reindex (finCongr (by ring))).map
     (euclideanRemodelDiffeomorph n X) (by simp) (by simp [finrank_real_of_complex]; ring)
 
 section EuclideanVolumeOrientation
@@ -170,7 +167,7 @@ variable {X : Type} [TopologicalSpace X] [ChartedSpace (Fin (n + 1) → ℂ) X]
 
 theorem euclideanVolumeOrientation_def :
     euclideanVolumeOrientation hτ =
-      ((hτ.volumeOrientation finrank_real_fin_succ_complex).reindex (finCongr (by ring))).map
+      ((hτ.volumeOrientation (n := n + 1) (by simp)).reindex (finCongr (by ring))).map
         (euclideanRemodelDiffeomorph n X) (by simp) (by simp [finrank_real_of_complex]; ring) :=
   (rfl)
 
@@ -179,7 +176,7 @@ theorem euclideanVolumeOrientation_def :
 theorem reindex_volumeOrientation_eq_orientation
     {J : SmoothAlmostComplexStructure 𝓘(ℝ, Fin (n + 1) → ℂ) X}
     (hJ : τ.Tames J) (hk : finrank ℝ (Fin (n + 1) → ℂ) = 2 * n + 1 + 1) :
-    (hτ.volumeOrientation finrank_real_fin_succ_complex).reindex (finCongr (by ring)) =
+    (hτ.volumeOrientation (n := n + 1) (by simp)).reindex (finCongr (by ring)) =
       J.orientation hk :=
   Manifold.Orientation.ext fun x ↦ by
     rw [hJ.orientationAt_reindex_volumeOrientation,
@@ -188,7 +185,7 @@ theorem reindex_volumeOrientation_eq_orientation
 /-- The identity of `X`, read from `X` to its re-modelled copy, preserves orientation at every
 point, from the reindexed volume orientation of `τ` to `euclideanVolumeOrientation hτ`. -/
 theorem isOrientationPreservingAt_remodelHomeomorph_euclideanVolumeOrientation (x : X) :
-    ((hτ.volumeOrientation finrank_real_fin_succ_complex).reindex
+    ((hτ.volumeOrientation (n := n + 1) (by simp)).reindex
         (finCongr (by ring))).IsOrientationPreservingAt (euclideanVolumeOrientation hτ)
       (remodelHomeomorph _ X) x := by
   rw [← coe_euclideanRemodelDiffeomorph]
@@ -199,7 +196,7 @@ point, from `euclideanVolumeOrientation hτ` to the reindexed volume orientation
 theorem isOrientationPreservingAt_remodelHomeomorph_symm_euclideanVolumeOrientation
     (y : Remodel (EuclideanSpace.equiv (Fin (n + 1)) ℂ).toDiffeomorph.symm X) :
     (euclideanVolumeOrientation hτ).IsOrientationPreservingAt
-      ((hτ.volumeOrientation finrank_real_fin_succ_complex).reindex (finCongr (by ring)))
+      ((hτ.volumeOrientation (n := n + 1) (by simp)).reindex (finCongr (by ring)))
       (remodelHomeomorph _ X).symm y := by
   rw [← coe_euclideanRemodelDiffeomorph_symm]
   exact Manifold.Orientation.isOrientationPreservingAt_map_symm _ _ _ _ y
@@ -222,7 +219,7 @@ theorem isOrientationPreservingAt_euclideanChart (hσ : σ.IsNondegenerate) :
         (EuclideanSpace ℂ (Fin (n + 1))) (r := n) (by simp))
       hN.blowupChart.euclideanChart (remodelHomeomorph _ M p₀) := by
   have hk : finrank ℝ (Fin (n + 1) → ℂ) = 2 * n + 1 + 1 := by
-    rw [finrank_real_fin_succ_complex]; ring
+    rw [Complex.finrank_real_pi, Fintype.card_fin]; ring
   set c := hN.blowupChart
   -- The centre, read through the re-modelled copy.
   set p := (remodelHomeomorph (EuclideanSpace.equiv (Fin (n + 1)) ℂ).toDiffeomorph.symm M).symm
@@ -274,8 +271,8 @@ blowdown preserves orientation, from the volume orientation of the blowup form
 `hψ.normalizedBlowupForm h` to that of `σ`. -/
 theorem isOrientationPreservingAt_blowdown {q : Blowup hN.blowupChart}
     (hq : q ∉ Blowup.exceptionalDivisor hN.blowupChart) :
-    (hτ.volumeOrientation finrank_real_fin_succ_complex).IsOrientationPreservingAt
-      (hσ.volumeOrientation finrank_real_fin_succ_complex) (Blowup.blowdown hN.blowupChart) q := by
+    (hτ.volumeOrientation (n := n + 1) (by simp)).IsOrientationPreservingAt
+      (hσ.volumeOrientation (n := n + 1) (by simp)) (Blowup.blowdown hN.blowupChart) q := by
   rw [(hψ.compatible_normalizedBlowupForm hh hJψ).tames.volumeOrientation_eq_orientation,
     hN.compatible.tames.volumeOrientation_eq_orientation]
   exact SmoothAlmostComplexStructure.isOrientationPreservingAt_orientation _ _ _
