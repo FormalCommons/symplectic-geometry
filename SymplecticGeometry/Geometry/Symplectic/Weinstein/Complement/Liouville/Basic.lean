@@ -1244,32 +1244,34 @@ theorem injective_truncationInteriorMap
 
 omit [FiniteDimensional ℝ E] [IsManifold I ∞ M] in
 /-- **The map `q` on the interior of the truncation is onto the complement.** In the setting of
-`truncationInteriorMap`, for the truncation at `T = -log (1 - π k ε²) > 0`, where the radius
-vanishes, suppose that each point of `nonzeroOpens hs` is either in the image of `ι` or a point
-`Ψ (discBundlePolar (φ, r))` with `0 < r < ε`, as for the region `W_ε` outside a thin tube. Then
-`truncationInteriorMap` is surjective. -/
+`truncationInteriorMap`, let `0 < ε`, so that `T = -log (1 - π k ε²)`, where the radius vanishes,
+is positive, and truncate at `T`. Suppose that each point of `nonzeroOpens hs` is either in the
+image of `ι` or a point `Ψ (discBundlePolar (φ, r))` with `0 < r < ε`, as for the region `W_ε`
+outside a thin tube. Then `truncationInteriorMap` is surjective. -/
 theorem surjective_truncationInteriorMap
     (hs : ContMDiff I (I.prod 𝓘(ℝ, PowerModel k)) ∞
       fun x ↦ TotalSpace.mk' (PowerModel k) x (s x))
     (h0 : ∀ b, s (Ψ (discBundleZeroSection IB ((f : B → M) *ᵖ P) k b)) = 0)
     (hι : ∀ p, ι p ∈ nonzeroOpens hs)
     (hpq : ∀ φ, ∀ r ∈ Ioc 0 ε, (φ, r) ∈ polarQuotientOpens Ψ hs h0)
-    (hT : 0 < -log (1 - π * k * ε ^ 2))
+    (hε : 0 < ε)
     (hcover : ∀ y : nonzeroOpens hs, (y : M) ∈ range ι ∨
       ∃ φ, ∃ r ∈ Ioo 0 ε, Ψ (discBundlePolar ((f : B → M) *ᵖ P) k (φ, r)) = y) :
-    letI := hW.truncationChartedSpace hT.le
+    letI := hW.truncationChartedSpace (neg_log_one_sub_pi_mul_sq_pos (Int.cast_pos.2 hk) hε hkε).le
     Function.Surjective
-      (truncationInteriorMap f hW ι e hk hε hkε hsrc he hs h0 hι hpq hT.le le_rfl) := by
-  let _ := hW.truncationChartedSpace hT.le
+      (truncationInteriorMap f hW ι e hk hε.le hkε hsrc he hs h0 hι hpq
+        (neg_log_one_sub_pi_mul_sq_pos (Int.cast_pos.2 hk) hε hkε).le le_rfl) := by
   have hk' : (0 : ℝ) < k := Int.cast_pos.2 hk
+  have hT := neg_log_one_sub_pi_mul_sq_pos hk' hε hkε
+  let _ := hW.truncationChartedSpace hT.le
   intro y
   -- A point of the completion in the image of the interior of `W` or of `[0, T) × ∂W` that is
   -- sent to `y` gives a preimage of `y`.
   have hlift (w : hW.Completion)
       (hw : w ∈ hW.toCompletion '' (𝓡∂ (n + 1)).interior W ∪
         hW.completionEnd '' (Ico 0 (-log (1 - π * k * ε ^ 2)) ×ˢ univ))
-      (hwy : completionMap f hW ι e hk hε hkε hsrc he w = y) :
-      ∃ z, truncationInteriorMap f hW ι e hk hε hkε hsrc he hs h0 hι hpq hT.le le_rfl z = y := by
+      (hwy : completionMap f hW ι e hk hε.le hkε hsrc he w = y) :
+      ∃ z, truncationInteriorMap f hW ι e hk hε.le hkε hsrc he hs h0 hι hpq hT.le le_rfl z = y := by
     have hwT : hW.completionHeight w ≤ -log (1 - π * k * ε ^ 2) := by
       rcases hw with ⟨p, -, rfl⟩ | ⟨⟨t, x⟩, ⟨ht, -⟩, rfl⟩
       · exact (hW.completionHeight_toCompletion_nonpos p).trans hT.le
@@ -1291,14 +1293,15 @@ theorem surjective_truncationInteriorMap
     obtain ⟨t, ht, htr⟩ := intermediate_value_Icc' hT.le
       (continuous_radialRadius k ε).continuousOn
       (show r ∈ Icc _ _ by
-        rw [radialRadius_neg_log hkε, radialRadius_zero hk' hε]
+        rw [radialRadius_neg_log hkε, radialRadius_zero hk' hε.le]
         exact Ioo_subset_Icc_self hr)
     have htT : t < -log (1 - π * k * ε ^ 2) := ht.2.lt_of_ne <| by
       rintro rfl
       rw [radialRadius_neg_log hkε] at htr
       exact hr.1.ne htr
     refine hlift (hW.completionEnd (t, e φ)) (Or.inr ⟨_, ⟨⟨ht.1, htT⟩, trivial⟩, rfl⟩) ?_
-    rw [completionMap_completionEnd f hW ι e hk hε hkε hsrc he ht.1, e.symm_apply_apply, htr, hry]
+    rw [completionMap_completionEnd f hW ι e hk hε.le hkε hsrc he ht.1, e.symm_apply_apply, htr,
+      hry]
 
 omit [FiniteDimensional ℝ E] [IsManifold I ∞ M] in
 /-- **The interior of the truncation is diffeomorphic to the complement of the zero set.** Let
@@ -1339,8 +1342,7 @@ def truncationInteriorDiffeomorph
     hcollar).diffeomorphOfBijective
     ⟨injective_truncationInteriorMap f hW ι e.toHomeomorph hk hε.le hkε hsrc he hs h0 hι hpq
       (neg_log_one_sub_pi_mul_sq_pos (Int.cast_pos.2 hk) hε hkε).le le_rfl hιinj hband,
-    surjective_truncationInteriorMap f hW ι e.toHomeomorph hk hε.le hkε hsrc he hs h0 hι hpq
-      (neg_log_one_sub_pi_mul_sq_pos (Int.cast_pos.2 hk) hε hkε) hcover⟩
+    surjective_truncationInteriorMap f hW ι e.toHomeomorph hk hkε hsrc he hs h0 hι hpq hε hcover⟩
 
 omit [FiniteDimensional ℝ E] [IsManifold I ∞ M] in
 /-- The function of `truncationInteriorDiffeomorph` is `truncationInteriorMap`. -/
