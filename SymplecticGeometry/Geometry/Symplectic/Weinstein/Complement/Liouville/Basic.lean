@@ -402,8 +402,7 @@ variable {E H M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimen
   {α : SmoothForm (I.prod (𝓡 1)) (ManifoldTotalSpace Circle P) ℝ 1}
   {s : Π x, PowerBundle P k x} {σ : SmoothTwoForm I M}
   (f : C^∞⟮IB, B; I, M⟯)
-  {Ψ : haveI := nonempty_fiber_of_nonempty Circle P
-    PartialDiffeomorph (IB.prod 𝓘(ℝ, PowerModel k)) I
+  {Ψ : PartialDiffeomorph (IB.prod 𝓘(ℝ, PowerModel k)) I
       (discBundleOpens ((f : B → M) *ᵖ P) k) M ∞}
 
 omit [FiniteDimensional ℝ E] [IsManifold I ∞ M] in
@@ -415,18 +414,16 @@ omit [FiniteDimensional ℝ E] [IsManifold I ∞ M] in
 def radialMap
     (hs : ContMDiff I (I.prod 𝓘(ℝ, PowerModel k)) ∞
       fun x ↦ TotalSpace.mk' (PowerModel k) x (s x))
-    (h0 : haveI := nonempty_fiber_of_nonempty Circle P
-      ∀ b, s (Ψ (discBundleZeroSection IB ((f : B → M) *ᵖ P) k b)) = 0)
+    (h0 : ∀ b, s (Ψ (discBundleZeroSection IB ((f : B → M) *ᵖ P) k b)) = 0)
     {r₁ : ℝ}
-    (hband : haveI := nonempty_fiber_of_nonempty Circle P; {p : ManifoldTotalSpace Circle
+    (hband : {p : ManifoldTotalSpace Circle
             (Fiber ℂ (PowerModel k) (PowerBundle ((f : B → M) *ᵖ P) k) ℂ) × ℝ | |p.2| < r₁} ⊆
           polarQuotientOpens Ψ hs h0)
     {Z : Type*}
-    (e : haveI := nonempty_fiber_of_nonempty Circle P
+    (e :
       ManifoldTotalSpace Circle (Fiber ℂ (PowerModel k) (PowerBundle ((f : B → M) *ᵖ P) k) ℂ) ≃
         Z)
     {ε : ℝ} (hε : 0 < ε) (hεr : ε < r₁) (q : ℝ × Z) : nonzeroOpens hs :=
-  haveI := nonempty_fiber_of_nonempty Circle P
   if hq : 0 < radialRadius k ε q.1 ∧ radialRadius k ε q.1 < r₁ then
     ⟨tubePolarMap Ψ hs h0 ⟨(e.symm q.2, radialRadius k ε q.1),
         hband (show |radialRadius k ε q.1| < r₁ by rw [abs_of_pos hq.1]; exact hq.2)⟩,
@@ -440,18 +437,16 @@ omit [FiniteDimensional ℝ E] [IsManifold I ∞ M] in
 theorem radialMap_def
     (hs : ContMDiff I (I.prod 𝓘(ℝ, PowerModel k)) ∞
       fun x ↦ TotalSpace.mk' (PowerModel k) x (s x))
-    (h0 : haveI := nonempty_fiber_of_nonempty Circle P
-      ∀ b, s (Ψ (discBundleZeroSection IB ((f : B → M) *ᵖ P) k b)) = 0)
+    (h0 : ∀ b, s (Ψ (discBundleZeroSection IB ((f : B → M) *ᵖ P) k b)) = 0)
     {r₁ : ℝ}
-    (hband : haveI := nonempty_fiber_of_nonempty Circle P; {p : ManifoldTotalSpace Circle
+    (hband : {p : ManifoldTotalSpace Circle
             (Fiber ℂ (PowerModel k) (PowerBundle ((f : B → M) *ᵖ P) k) ℂ) × ℝ | |p.2| < r₁} ⊆
           polarQuotientOpens Ψ hs h0)
     {Z : Type*}
-    (e : haveI := nonempty_fiber_of_nonempty Circle P
+    (e :
       ManifoldTotalSpace Circle (Fiber ℂ (PowerModel k) (PowerBundle ((f : B → M) *ᵖ P) k) ℂ) ≃
         Z)
     {ε : ℝ} (hε : 0 < ε) (hεr : ε < r₁) (q : ℝ × Z) :
-    haveI := nonempty_fiber_of_nonempty Circle P
     radialMap f hs h0 hband e hε hεr q =
       if hq : 0 < radialRadius k ε q.1 ∧ radialRadius k ε q.1 < r₁ then
         ⟨tubePolarMap Ψ hs h0 ⟨(e.symm q.2, radialRadius k ε q.1),
@@ -461,7 +456,6 @@ theorem radialMap_def
         ⟨tubePolarMap Ψ hs h0 ⟨(e.symm q.2, ε),
             hband (show |ε| < r₁ by rw [abs_of_pos hε]; exact hεr)⟩,
           tubePolarMap_mem_nonzeroOpens hs h0 hε.ne'⟩ :=
-  haveI := nonempty_fiber_of_nonempty Circle P
   (rfl)
 
 omit [FiniteDimensional ℝ E] [IsManifold I ∞ M] in
@@ -470,19 +464,17 @@ to `Ψ (discBundlePolar (e⁻¹ x, ρ t))`. -/
 theorem coe_radialMap_apply_of_pos
     {hs : ContMDiff I (I.prod 𝓘(ℝ, PowerModel k)) ∞
       fun x ↦ TotalSpace.mk' (PowerModel k) x (s x)}
-    {h0 : haveI := nonempty_fiber_of_nonempty Circle P
-      ∀ b, s (Ψ (discBundleZeroSection IB ((f : B → M) *ᵖ P) k b)) = 0}
+    {h0 : ∀ b, s (Ψ (discBundleZeroSection IB ((f : B → M) *ᵖ P) k b)) = 0}
     {r₁ : ℝ}
-    {hband : haveI := nonempty_fiber_of_nonempty Circle P; {p : ManifoldTotalSpace Circle
+    {hband : {p : ManifoldTotalSpace Circle
             (Fiber ℂ (PowerModel k) (PowerBundle ((f : B → M) *ᵖ P) k) ℂ) × ℝ | |p.2| < r₁} ⊆
           polarQuotientOpens Ψ hs h0}
     {Z : Type*}
-    {e : haveI := nonempty_fiber_of_nonempty Circle P
+    {e :
       ManifoldTotalSpace Circle (Fiber ℂ (PowerModel k) (PowerBundle ((f : B → M) *ᵖ P) k) ℂ) ≃
         Z}
     {ε : ℝ} {hε : 0 < ε} {hεr : ε < r₁} {t : ℝ} (hρ : 0 < radialRadius k ε t)
     (htr : radialRadius k ε t < r₁) (x : Z) :
-    haveI := nonempty_fiber_of_nonempty Circle P
     (radialMap f hs h0 hband e hε hεr (t, x) : M) =
       Ψ (discBundlePolar ((f : B → M) *ᵖ P) k (e.symm x, radialRadius k ε t)) := by
   have hq : 0 < radialRadius k ε t ∧ radialRadius k ε t < r₁ := ⟨hρ, htr⟩
@@ -494,19 +486,17 @@ map sends `(t, x)` to `Ψ (discBundlePolar (e⁻¹ x, ρ t))`. -/
 theorem coe_radialMap_apply (hk : 0 < k)
     {hs : ContMDiff I (I.prod 𝓘(ℝ, PowerModel k)) ∞
       fun x ↦ TotalSpace.mk' (PowerModel k) x (s x)}
-    {h0 : haveI := nonempty_fiber_of_nonempty Circle P
-      ∀ b, s (Ψ (discBundleZeroSection IB ((f : B → M) *ᵖ P) k b)) = 0}
+    {h0 : ∀ b, s (Ψ (discBundleZeroSection IB ((f : B → M) *ᵖ P) k b)) = 0}
     {r₁ : ℝ}
-    {hband : haveI := nonempty_fiber_of_nonempty Circle P; {p : ManifoldTotalSpace Circle
+    {hband : {p : ManifoldTotalSpace Circle
             (Fiber ℂ (PowerModel k) (PowerBundle ((f : B → M) *ᵖ P) k) ℂ) × ℝ | |p.2| < r₁} ⊆
           polarQuotientOpens Ψ hs h0}
     {Z : Type*}
-    {e : haveI := nonempty_fiber_of_nonempty Circle P
+    {e :
       ManifoldTotalSpace Circle (Fiber ℂ (PowerModel k) (PowerBundle ((f : B → M) *ᵖ P) k) ℂ) ≃
         Z}
     {ε : ℝ} {hε : 0 < ε} {hεr : ε < r₁} (hkε : π * k * ε ^ 2 < 1) {t : ℝ}
     (ht : t < -log (1 - π * k * ε ^ 2)) (htr : radialRadius k ε t < r₁) (x : Z) :
-    haveI := nonempty_fiber_of_nonempty Circle P
     (radialMap f hs h0 hband e hε hεr (t, x) : M) =
       Ψ (discBundlePolar ((f : B → M) *ᵖ P) k (e.symm x, radialRadius k ε t)) :=
   coe_radialMap_apply_of_pos f (radialRadius_pos (Int.cast_pos.2 hk) hkε ht) htr x
@@ -522,26 +512,23 @@ the set of times `t < T` with `ρ t < r₁`. -/
 theorem isMIntegralCurveOn_correctedLiouvilleField_radialMap (hk : 0 < k)
     (hα : IsCircleConnectionForm α)
     {τ : SmoothForm IB B ℝ 2}
-    (hcurv : haveI := nonempty_fiber_of_nonempty Circle P
-      (k : ℝ) • (hα.mpullback_pullbackLift f).curvature = -(2 * π * k) • τ)
+    (hcurv : (k : ℝ) • (hα.mpullback_pullbackLift f).curvature = -(2 * π * k) • τ)
     (hτ : SmoothTwoForm.IsNondegenerate τ)
-    (hΨ : haveI := nonempty_fiber_of_nonempty Circle P; SmoothTwoForm.IsSymplecticMapOn
+    (hΨ : SmoothTwoForm.IsSymplecticMapOn
         (SmoothForm.mpullback (Subtype.val : discBundleOpens ((f : B → M) *ᵖ P) k → _)
           contMDiff_subtypeVal
           (modelForm k τ (isConnectionForm_mapCoeff_iff.2 (hα.mpullback_pullbackLift f)))) σ Ψ
         Ψ.source)
     (hs : ContMDiff I (I.prod 𝓘(ℝ, PowerModel k)) ∞
       fun x ↦ TotalSpace.mk' (PowerModel k) x (s x))
-    (h0 : haveI := nonempty_fiber_of_nonempty Circle P
-      ∀ b, s (Ψ (discBundleZeroSection IB ((f : B → M) *ᵖ P) k b)) = 0)
+    (h0 : ∀ b, s (Ψ (discBundleZeroSection IB ((f : B → M) *ᵖ P) k b)) = 0)
     (hσ : SmoothTwoForm.IsNondegenerate
       (SmoothForm.mpullback (Subtype.val : nonzeroOpens hs → M) contMDiff_subtypeVal σ))
     {h : M → ℝ} (hh : ContMDiffOn I 𝓘(ℝ) ∞ h (nonzeroOpens hs)) {r₁ : ℝ}
-    (hband : haveI := nonempty_fiber_of_nonempty Circle P; {p : ManifoldTotalSpace Circle
+    (hband : {p : ManifoldTotalSpace Circle
             (Fiber ℂ (PowerModel k) (PowerBundle ((f : B → M) *ᵖ P) k) ℂ) × ℝ | |p.2| < r₁} ⊆
           polarQuotientOpens Ψ hs h0)
-    (hprim : haveI := nonempty_fiber_of_nonempty Circle P
-      ∀ (p : polarQuotientOpens Ψ hs h0) (hp : 0 < p.val.2), p.val.2 < r₁ →
+    (hprim : ∀ (p : polarQuotientOpens Ψ hs h0) (hp : 0 < p.val.2), p.val.2 < r₁ →
           ∀ v : TangentSpace ((IB.prod (𝓡 1)).prod 𝓘(ℝ)) p,
             (zeroSetPrimitive α k hα hs).val
                 ⟨tubePolarMap Ψ hs h0 p, tubePolarMap_mem_nonzeroOpens hs h0 hp.ne'⟩
@@ -550,14 +537,13 @@ theorem isMIntegralCurveOn_correctedLiouvilleField_radialMap (hk : 0 < k)
                 (mfderiv ((IB.prod (𝓡 1)).prod 𝓘(ℝ)) I (tubePolarMap Ψ hs h0) p v)) =
             (spherePrimitive k (hα.mpullback_pullbackLift f)).val p ![v])
     {Z : Type*}
-    (e : haveI := nonempty_fiber_of_nonempty Circle P
+    (e :
       ManifoldTotalSpace Circle (Fiber ℂ (PowerModel k) (PowerBundle ((f : B → M) *ᵖ P) k) ℂ) ≃
         Z)
     {ε : ℝ} (hε : 0 < ε) (hkε : π * k * ε ^ 2 < 1) (hεr : ε < r₁) (x : Z) :
     IsMIntegralCurveOn (fun t ↦ radialMap f hs h0 hband e hε hεr (t, x))
       (correctedLiouvilleField k α hα hs hσ hh)
       {t | t < -log (1 - π * k * ε ^ 2) ∧ radialRadius k ε t < r₁} := by
-  have := nonempty_fiber_of_nonempty Circle P
   have hk' : (0 : ℝ) < k := Int.cast_pos.2 hk
   set φ := e.symm x
   -- The radii `ρ t` are positive.
@@ -604,26 +590,23 @@ theorem coe_collarFlow_tubeSliceDiffeomorph [CompactSpace B] [I.Boundaryless] [T
     (hn : Module.finrank ℝ E = n + 1) (hk : 0 < k) (hα : IsCircleConnectionForm α)
     (hασ : hα.curvature = -(2 * π) • σ)
     {τ : SmoothForm IB B ℝ 2}
-    (hcurv : haveI := nonempty_fiber_of_nonempty Circle P
-      (k : ℝ) • (hα.mpullback_pullbackLift f).curvature = -(2 * π * k) • τ)
+    (hcurv : (k : ℝ) • (hα.mpullback_pullbackLift f).curvature = -(2 * π * k) • τ)
     (hτ : SmoothTwoForm.IsNondegenerate τ)
-    (hΨ : haveI := nonempty_fiber_of_nonempty Circle P; SmoothTwoForm.IsSymplecticMapOn
+    (hΨ : SmoothTwoForm.IsSymplecticMapOn
         (SmoothForm.mpullback (Subtype.val : discBundleOpens ((f : B → M) *ᵖ P) k → _)
           contMDiff_subtypeVal
           (modelForm k τ (isConnectionForm_mapCoeff_iff.2 (hα.mpullback_pullbackLift f)))) σ Ψ
         Ψ.source)
     (hs : ContMDiff I (I.prod 𝓘(ℝ, PowerModel k)) ∞
       fun x ↦ TotalSpace.mk' (PowerModel k) x (s x))
-    (h0 : haveI := nonempty_fiber_of_nonempty Circle P
-      ∀ b, s (Ψ (discBundleZeroSection IB ((f : B → M) *ᵖ P) k b)) = 0)
+    (h0 : ∀ b, s (Ψ (discBundleZeroSection IB ((f : B → M) *ᵖ P) k b)) = 0)
     (hσ : SmoothTwoForm.IsNondegenerate
       (SmoothForm.mpullback (Subtype.val : nonzeroOpens hs → M) contMDiff_subtypeVal σ))
     {h : M → ℝ} (hh : ContMDiffOn I 𝓘(ℝ) ∞ h (nonzeroOpens hs)) {r₁ : ℝ}
-    (hband : haveI := nonempty_fiber_of_nonempty Circle P; {p : ManifoldTotalSpace Circle
+    (hband : {p : ManifoldTotalSpace Circle
             (Fiber ℂ (PowerModel k) (PowerBundle ((f : B → M) *ᵖ P) k) ℂ) × ℝ | |p.2| < r₁} ⊆
           polarQuotientOpens Ψ hs h0)
-    (hprim : haveI := nonempty_fiber_of_nonempty Circle P
-      ∀ (p : polarQuotientOpens Ψ hs h0) (hp : 0 < p.val.2), p.val.2 < r₁ →
+    (hprim : ∀ (p : polarQuotientOpens Ψ hs h0) (hp : 0 < p.val.2), p.val.2 < r₁ →
           ∀ v : TangentSpace ((IB.prod (𝓡 1)).prod 𝓘(ℝ)) p,
             (zeroSetPrimitive α k hα hs).val
                 ⟨tubePolarMap Ψ hs h0 p, tubePolarMap_mem_nonzeroOpens hs h0 hp.ne'⟩
@@ -635,12 +618,10 @@ theorem coe_collarFlow_tubeSliceDiffeomorph [CompactSpace B] [I.Boundaryless] [T
     (hc : IsRegularValue I 𝓘(ℝ) F c)
     (hXF : ∀ x, F x = c → 0 < mvfderiv I F x (correctedLiouvilleField k α hα hs hσ hh x))
     {ε : ℝ} (hε : 0 < ε) (hεr₁ : ε < r₁)
-    (hεS : haveI := nonempty_fiber_of_nonempty Circle P; ∀ φ, (φ, ε) ∈ polarQuotientOpens Ψ hs h0)
-    (hlevel : haveI := nonempty_fiber_of_nonempty Circle P
-      ∀ x, F x = c ↔ ∃ φ, Ψ (discBundlePolar ((f : B → M) *ᵖ P) k (φ, ε)) = x)
-    (φ : haveI := nonempty_fiber_of_nonempty Circle P
+    (hεS : ∀ φ, (φ, ε) ∈ polarQuotientOpens Ψ hs h0)
+    (hlevel : ∀ x, F x = c ↔ ∃ φ, Ψ (discBundlePolar ((f : B → M) *ᵖ P) k (φ, ε)) = x)
+    (φ :
       ManifoldTotalSpace Circle (Fiber ℂ (PowerModel k) (PowerBundle ((f : B → M) *ᵖ P) k) ℂ)) :
-    haveI := nonempty_fiber_of_nonempty Circle P
     letI := scalarRegularSublevelChartedSpace (hF.of_le (by simp)) hc hn
     haveI := isManifold_scalarRegularSublevel hc hn (by simp) hF
     haveI : CompactSpace ((𝓡∂ (n + 1)).boundary {x | F x ≤ c}) :=
@@ -651,7 +632,6 @@ theorem coe_collarFlow_tubeSliceDiffeomorph [CompactSpace B] [I.Boundaryless] [T
           hF hc hXF).collarFlow (t, tubeSliceDiffeomorph f hn hs h0 hF hc hε hεS hlevel φ) :
           {x | F x ≤ c}) : nonzeroOpens hs) : M) =
         Ψ (discBundlePolar ((f : B → M) *ᵖ P) k (φ, radialRadius k ε t)) := by
-  have := nonempty_fiber_of_nonempty Circle P
   let _ := scalarRegularSublevelChartedSpace (hF.of_le (by simp)) hc hn
   have _ := isManifold_scalarRegularSublevel hc hn (by simp) hF
   have _ : CompactSpace ((𝓡∂ (n + 1)).boundary {x | F x ≤ c}) :=
@@ -717,18 +697,15 @@ boundary `∂W` of a manifold with boundary, and `ρ = radialRadius k ε` with `
 diffeomorphism at each point `(t, x)` with `t < -log (1 - π k ε²)` whose polar point
 `discBundlePolar (e⁻¹ x, ρ t)` lies in the source of `Ψ`. -/
 theorem isLocalDiffeomorphAt_discBundlePolar_radialRadius
-    (e : haveI := nonempty_fiber_of_nonempty Circle P
+    (e :
       ManifoldTotalSpace Circle (Fiber ℂ (PowerModel k) (PowerBundle ((f : B → M) *ᵖ P) k) ℂ)
         ≃ₘ⟮IB.prod (𝓡 1), J⟯ N)
     (hk : 0 < k) {ε : ℝ} (hkε : π * k * ε ^ 2 < 1) {t : ℝ} (ht : t < -log (1 - π * k * ε ^ 2))
     {x : N}
-    (hx : haveI := nonempty_fiber_of_nonempty Circle P
-      discBundlePolar ((f : B → M) *ᵖ P) k (e.symm x, radialRadius k ε t) ∈ Ψ.source) :
-    haveI := nonempty_fiber_of_nonempty Circle P
+    (hx : discBundlePolar ((f : B → M) *ᵖ P) k (e.symm x, radialRadius k ε t) ∈ Ψ.source) :
     IsLocalDiffeomorphAt (𝓘(ℝ).prod J) I ∞
       (fun p : ℝ × N ↦
         Ψ (discBundlePolar ((f : B → M) *ᵖ P) k (e.symm p.2, radialRadius k ε p.1))) (t, x) := by
-  have := nonempty_fiber_of_nonempty Circle P
   have hk' : (0 : ℝ) < k := Int.cast_pos.2 hk
   let D := discBundlePolarPartialDiffeomorph IB ((f : B → M) *ᵖ P) k
   -- The point `(e⁻¹ x, ρ t)` lies in the source of the polar coordinates.
@@ -750,14 +727,12 @@ omit [FiniteDimensional ℝ EB] [IB.Boundaryless] [FiniteDimensional ℝ E] [IsM
 `(φ, t) ↦ Ψ (discBundlePolar (φ, ρ t))`, with `ρ = radialRadius k ε`, is injective on the pairs
 with `t < -log (1 - π k ε²)` whose polar point lies in the source of `Ψ`. -/
 theorem injOn_discBundlePolar_radialRadius (hk : 0 < k) {ε : ℝ} (hkε : π * k * ε ^ 2 < 1) :
-    haveI := nonempty_fiber_of_nonempty Circle P
     InjOn
       (fun p : ManifoldTotalSpace Circle
           (Fiber ℂ (PowerModel k) (PowerBundle ((f : B → M) *ᵖ P) k) ℂ) × ℝ ↦
         Ψ (discBundlePolar ((f : B → M) *ᵖ P) k (p.1, radialRadius k ε p.2)))
       {p | p.2 < -log (1 - π * k * ε ^ 2) ∧
         discBundlePolar ((f : B → M) *ᵖ P) k (p.1, radialRadius k ε p.2) ∈ Ψ.source} := by
-  have := nonempty_fiber_of_nonempty Circle P
   have hk' : (0 : ℝ) < k := Int.cast_pos.2 hk
   rintro ⟨φ, t⟩ ⟨ht, hΨ⟩ ⟨φ', t'⟩ ⟨ht', hΨ'⟩ h
   let D := discBundlePolarPartialDiffeomorph IB ((f : B → M) *ᵖ P) k
@@ -784,29 +759,25 @@ variable {n : ℕ} {W : Type*} [TopologicalSpace W] [ChartedSpace (EuclideanHalf
   [IsManifold (𝓡∂ (n + 1)) ∞ W] [T2Space W] [CompactSpace ((𝓡∂ (n + 1)).boundary W)]
   {σW : SmoothTwoForm (𝓡∂ (n + 1)) W} {U : Set W} {Y : (x : W) → TangentSpace (𝓡∂ (n + 1)) x}
   (hW : IsStrongFilling σW U Y) (ι : C(W, M))
-  (e : haveI := nonempty_fiber_of_nonempty Circle P
+  (e :
     ManifoldTotalSpace Circle (Fiber ℂ (PowerModel k) (PowerBundle ((f : B → M) *ᵖ P) k) ℂ) ≃ₜ
       (𝓡∂ (n + 1)).boundary W)
   {ε : ℝ} (hk : 0 < k) (hε : 0 ≤ ε) (hkε : π * k * ε ^ 2 < 1)
-  (hsrc : haveI := nonempty_fiber_of_nonempty Circle P
+  (hsrc :
     ∀ φ, ∀ r ∈ Icc 0 ε, discBundlePolar ((f : B → M) *ᵖ P) k (φ, r) ∈ Ψ.source)
-  (he : haveI := nonempty_fiber_of_nonempty Circle P
-    ∀ φ, ι (e φ) = Ψ (discBundlePolar ((f : B → M) *ᵖ P) k (φ, ε)))
+  (he : ∀ φ, ι (e φ) = Ψ (discBundlePolar ((f : B → M) *ᵖ P) k (φ, ε)))
 
 /-- The radial formula on the end: `(t, x) ↦ Ψ (discBundlePolar (e⁻¹ x, ρ t))`, with
 `ρ = radialRadius k ε`. -/
 private def radialEndMap (t : ℝ) (x : (𝓡∂ (n + 1)).boundary W) : M :=
-  haveI := nonempty_fiber_of_nonempty Circle P
   Ψ (discBundlePolar ((f : B → M) *ᵖ P) k (e.symm x, radialRadius k ε t))
 
 omit [FiniteDimensional ℝ EB] [IB.Boundaryless] [FiniteDimensional ℝ E] [IsManifold I ∞ M]
   [IsManifold (𝓡∂ (n + 1)) ∞ W] [T2Space W] [CompactSpace ((𝓡∂ (n + 1)).boundary W)] in
 include hk hε hkε hsrc in
 private theorem continuousOn_radialEndMap :
-    haveI := nonempty_fiber_of_nonempty Circle P
     ContinuousOn (fun p : ℝ × (𝓡∂ (n + 1)).boundary W ↦ radialEndMap f (Ψ := Ψ) e (ε := ε) p.1 p.2)
       (Ici 0 ×ˢ univ) := by
-  have := nonempty_fiber_of_nonempty Circle P
   have hk' : (0 : ℝ) < k := Int.cast_pos.2 hk
   have hρ {t : ℝ} (ht : 0 ≤ t) : radialRadius k ε t ∈ Icc 0 ε :=
     ⟨radialRadius_nonneg k ε t, radialRadius_le hk' hε hkε.le ht⟩
@@ -835,7 +806,6 @@ homeomorphism from the frames `S` of the power bundle onto `∂W` such that
 `ι (e φ) = Ψ (discBundlePolar (φ, ε))`, where `0 ≤ ε`, `π k ε² < 1` and the polar map sends the
 radii `0 ≤ r ≤ ε` into the source of `Ψ`. -/
 def completionMap : C(hW.Completion, M) :=
-  haveI := nonempty_fiber_of_nonempty Circle P
   hW.completionGlue ι (fun p ↦ radialEndMap f (Ψ := Ψ) e (ε := ε) p.1 p.2)
     (continuousOn_radialEndMap f e hk hε hkε hsrc) fun x ↦ by
       rw [radialEndMap, radialRadius_zero (Int.cast_pos.2 hk) hε, ← he,
@@ -846,17 +816,14 @@ omit [FiniteDimensional ℝ EB] [IB.Boundaryless] [FiniteDimensional ℝ E] [IsM
 @[simp]
 theorem completionMap_toCompletion (p : W) :
     completionMap f hW ι e hk hε hkε hsrc he (hW.toCompletion p) = ι p := by
-  have := nonempty_fiber_of_nonempty Circle P
   rw [completionMap, IsStrongFilling.completionGlue_toCompletion]
 
 omit [FiniteDimensional ℝ EB] [IB.Boundaryless] [FiniteDimensional ℝ E] [IsManifold I ∞ M] in
 /-- At the point `(s, x)` of the end with `s ≥ 0`, the map `completionMap` is
 `Ψ (discBundlePolar (e⁻¹ x, ρ s))`, with `ρ = radialRadius k ε`. -/
 theorem completionMap_completionEnd {s : ℝ} (hs : 0 ≤ s) (x : (𝓡∂ (n + 1)).boundary W) :
-    haveI := nonempty_fiber_of_nonempty Circle P
     completionMap f hW ι e hk hε hkε hsrc he (hW.completionEnd (s, x)) =
       Ψ (discBundlePolar ((f : B → M) *ᵖ P) k (e.symm x, radialRadius k ε s)) := by
-  have := nonempty_fiber_of_nonempty Circle P
   rw [completionMap, IsStrongFilling.completionGlue_completionEnd _ _ _ _ hs, radialEndMap]
 
 omit [FiniteDimensional ℝ EB] [IB.Boundaryless] [FiniteDimensional ℝ E] [IsManifold I ∞ M] in
@@ -866,7 +833,6 @@ omit [FiniteDimensional ℝ EB] [IB.Boundaryless] [FiniteDimensional ℝ E] [IsM
 `ρ = radialRadius k ε`, at the point `(s, x)` of the end with `0 ≤ s ≤ T`
 (`truncationMap_completionEnd`). -/
 def truncationMap (T : ℝ) : C({z | hW.completionHeight z ≤ T}, M) :=
-  haveI := nonempty_fiber_of_nonempty Circle P
   (completionMap f hW ι e hk hε hkε hsrc he).restrict _
 
 omit [FiniteDimensional ℝ EB] [IB.Boundaryless] [FiniteDimensional ℝ E] [IsManifold I ∞ M] in
@@ -874,7 +840,6 @@ omit [FiniteDimensional ℝ EB] [IB.Boundaryless] [FiniteDimensional ℝ E] [IsM
 @[simp]
 theorem truncationMap_apply (T : ℝ) (z : {z | hW.completionHeight z ≤ T}) :
     truncationMap f hW ι e hk hε hkε hsrc he T z = completionMap f hW ι e hk hε hkε hsrc he z := by
-  have := nonempty_fiber_of_nonempty Circle P
   rw [truncationMap, ContinuousMap.restrict_apply]
 
 omit [FiniteDimensional ℝ EB] [IB.Boundaryless] [FiniteDimensional ℝ E] [IsManifold I ∞ M] in
@@ -882,7 +847,6 @@ omit [FiniteDimensional ℝ EB] [IB.Boundaryless] [FiniteDimensional ℝ E] [IsM
 theorem truncationMap_toCompletion {T : ℝ} (p : W)
     (hp : hW.toCompletion p ∈ {z | hW.completionHeight z ≤ T}) :
     truncationMap f hW ι e hk hε hkε hsrc he T ⟨_, hp⟩ = ι p := by
-  have := nonempty_fiber_of_nonempty Circle P
   rw [truncationMap_apply, completionMap_toCompletion]
 
 omit [FiniteDimensional ℝ EB] [IB.Boundaryless] [FiniteDimensional ℝ E] [IsManifold I ∞ M] in
@@ -890,12 +854,10 @@ omit [FiniteDimensional ℝ EB] [IB.Boundaryless] [FiniteDimensional ℝ E] [IsM
 `Ψ (discBundlePolar (e⁻¹ x, ρ s))`, with `ρ = radialRadius k ε`. -/
 theorem truncationMap_completionEnd {T s : ℝ} (hs : 0 ≤ s) (hsT : s ≤ T)
     (x : (𝓡∂ (n + 1)).boundary W) :
-    haveI := nonempty_fiber_of_nonempty Circle P
     truncationMap f hW ι e hk hε hkε hsrc he T
         ⟨_, ((hW.completionHeight_completionEnd (q := (s, x))
           (by linarith [hW.collarWidth_pos])).trans_le hsT :)⟩ =
       Ψ (discBundlePolar ((f : B → M) *ᵖ P) k (e.symm x, radialRadius k ε s)) := by
-  have := nonempty_fiber_of_nonempty Circle P
   rw [truncationMap_apply, completionMap_completionEnd f hW ι e hk hε hkε hsrc he hs]
 
 omit [FiniteDimensional ℝ E] [IsManifold I ∞ M] in
@@ -903,8 +865,7 @@ omit [FiniteDimensional ℝ E] [IsManifold I ∞ M] in
 `T = -log (1 - π k ε²)`, where the radius vanishes, the map `truncationMap` is `f` at the base
 point of the frame `e⁻¹ x`. -/
 theorem truncationMap_completionEnd_neg_log
-    (hΨf : haveI := nonempty_fiber_of_nonempty Circle P
-      ∀ b, Ψ (discBundleZeroSection IB ((f : B → M) *ᵖ P) k b) = f b)
+    (hΨf : ∀ b, Ψ (discBundleZeroSection IB ((f : B → M) *ᵖ P) k b) = f b)
     (x : (𝓡∂ (n + 1)).boundary W) :
     truncationMap f hW ι e hk hε hkε hsrc he (-log (1 - π * k * ε ^ 2))
         ⟨_, ((hW.completionHeight_completionEnd (q := (-log (1 - π * k * ε ^ 2), x)) (by
@@ -912,7 +873,6 @@ theorem truncationMap_completionEnd_neg_log
           linarith [hW.collarWidth_pos, log_nonpos (x := 1 - π * k * ε ^ 2) (by linarith)
             (by linarith)])).le :)⟩ =
       f ((ManifoldTotalSpace.homeomorph _ _).symm (e.symm x)).proj := by
-  have := nonempty_fiber_of_nonempty Circle P
   have hT : 0 ≤ -log (1 - π * k * ε ^ 2) := by
     have := mul_nonneg (mul_nonneg pi_pos.le (Int.cast_pos.2 hk).le) (sq_nonneg ε)
     exact neg_nonneg.2 (log_nonpos (by linarith) (by linarith))
@@ -927,16 +887,13 @@ point `Φ (t, e φ)` of the collar of `W` to `Ψ (discBundlePolar (φ, ρ t))`, 
 `completionMap` is `Ψ (discBundlePolar (e⁻¹ x, ρ t))` at each point `(t, x)` of the end with
 `t > -collarWidth` and `ρ t < r₁`. -/
 theorem completionMap_completionEnd_of_collarFlow {r₁ : ℝ}
-    (hcollar : haveI := nonempty_fiber_of_nonempty Circle P
-      ∀ φ, ∀ t ∈ Ioc (-hW.collarWidth) 0, radialRadius k ε t < r₁ →
+    (hcollar : ∀ φ, ∀ t ∈ Ioc (-hW.collarWidth) 0, radialRadius k ε t < r₁ →
         ι (hW.collarFlow (t, e φ)) =
           Ψ (discBundlePolar ((f : B → M) *ᵖ P) k (φ, radialRadius k ε t)))
     {t : ℝ} (ht : -hW.collarWidth < t) (htr : radialRadius k ε t < r₁)
     (x : (𝓡∂ (n + 1)).boundary W) :
-    haveI := nonempty_fiber_of_nonempty Circle P
     completionMap f hW ι e hk hε hkε hsrc he (hW.completionEnd (t, x)) =
       Ψ (discBundlePolar ((f : B → M) *ᵖ P) k (e.symm x, radialRadius k ε t)) := by
-  have := nonempty_fiber_of_nonempty Circle P
   rcases le_total 0 t with h | h
   · exact completionMap_completionEnd f hW ι e hk hε hkε hsrc he h x
   · rw [hW.completionEnd_eq_toCompletion ⟨ht, h⟩, completionMap_toCompletion,
@@ -948,17 +905,14 @@ omit [FiniteDimensional ℝ EB] [IB.Boundaryless] [FiniteDimensional ℝ E] [IsM
 `t > -collarWidth` and `ρ t < r₁`, the map `completionMap ∘ completionEnd` is
 `(t', x') ↦ Ψ (discBundlePolar (e⁻¹ x', ρ t'))`. -/
 theorem completionMap_comp_completionEnd_eventuallyEq {r₁ : ℝ}
-    (hcollar : haveI := nonempty_fiber_of_nonempty Circle P
-      ∀ φ, ∀ t ∈ Ioc (-hW.collarWidth) 0, radialRadius k ε t < r₁ →
+    (hcollar : ∀ φ, ∀ t ∈ Ioc (-hW.collarWidth) 0, radialRadius k ε t < r₁ →
         ι (hW.collarFlow (t, e φ)) =
           Ψ (discBundlePolar ((f : B → M) *ᵖ P) k (φ, radialRadius k ε t)))
     {t : ℝ} (ht : -hW.collarWidth < t) (htr : radialRadius k ε t < r₁)
     (x : (𝓡∂ (n + 1)).boundary W) :
-    haveI := nonempty_fiber_of_nonempty Circle P
     completionMap f hW ι e hk hε hkε hsrc he ∘ hW.completionEnd =ᶠ[𝓝 (t, x)]
       fun p : ℝ × (𝓡∂ (n + 1)).boundary W ↦
         Ψ (discBundlePolar ((f : B → M) *ᵖ P) k (e.symm p.2, radialRadius k ε p.1)) := by
-  have := nonempty_fiber_of_nonempty Circle P
   filter_upwards [(isOpen_Ioi.preimage continuous_fst).mem_nhds
       (show (t, x) ∈ Prod.fst ⁻¹' Ioi (-hW.collarWidth) from ht),
     ((isOpen_Iio.preimage (continuous_radialRadius k ε)).preimage continuous_fst).mem_nhds
@@ -975,16 +929,13 @@ the truncation `{completionHeight ≤ T}`, with the atlas
 theorem truncationMap_mem_nonzeroOpens
     (hs : ContMDiff I (I.prod 𝓘(ℝ, PowerModel k)) ∞
       fun x ↦ TotalSpace.mk' (PowerModel k) x (s x))
-    (h0 : haveI := nonempty_fiber_of_nonempty Circle P
-      ∀ b, s (Ψ (discBundleZeroSection IB ((f : B → M) *ᵖ P) k b)) = 0)
+    (h0 : ∀ b, s (Ψ (discBundleZeroSection IB ((f : B → M) *ᵖ P) k b)) = 0)
     (hι : ∀ p, ι p ∈ nonzeroOpens hs)
-    (hpq : haveI := nonempty_fiber_of_nonempty Circle P
-      ∀ φ, ∀ r ∈ Ioc 0 ε, (φ, r) ∈ polarQuotientOpens Ψ hs h0)
+    (hpq : ∀ φ, ∀ r ∈ Ioc 0 ε, (φ, r) ∈ polarQuotientOpens Ψ hs h0)
     {T : ℝ} (hT : 0 ≤ T) (hTρ : T ≤ -log (1 - π * k * ε ^ 2)) :
     letI := hW.truncationChartedSpace hT
     ∀ z ∈ (𝓡∂ (n + 1)).interior {z | hW.completionHeight z ≤ T},
       truncationMap f hW ι e hk hε hkε hsrc he T z ∈ nonzeroOpens hs := by
-  have := nonempty_fiber_of_nonempty Circle P
   let _ := hW.truncationChartedSpace hT
   have hk' : (0 : ℝ) < k := Int.cast_pos.2 hk
   intro z hz
@@ -1008,15 +959,12 @@ values in `nonzeroOpens hs` and the points `(φ, r)` with `0 < r ≤ ε` lie in
 def truncationInteriorMap
     (hs : ContMDiff I (I.prod 𝓘(ℝ, PowerModel k)) ∞
       fun x ↦ TotalSpace.mk' (PowerModel k) x (s x))
-    (h0 : haveI := nonempty_fiber_of_nonempty Circle P
-      ∀ b, s (Ψ (discBundleZeroSection IB ((f : B → M) *ᵖ P) k b)) = 0)
+    (h0 : ∀ b, s (Ψ (discBundleZeroSection IB ((f : B → M) *ᵖ P) k b)) = 0)
     (hι : ∀ p, ι p ∈ nonzeroOpens hs)
-    (hpq : haveI := nonempty_fiber_of_nonempty Circle P
-      ∀ φ, ∀ r ∈ Ioc 0 ε, (φ, r) ∈ polarQuotientOpens Ψ hs h0)
+    (hpq : ∀ φ, ∀ r ∈ Ioc 0 ε, (φ, r) ∈ polarQuotientOpens Ψ hs h0)
     {T : ℝ} (hT : 0 ≤ T) (hTρ : T ≤ -log (1 - π * k * ε ^ 2)) :
     letI := hW.truncationChartedSpace hT
     C((𝓡∂ (n + 1)).interior {z | hW.completionHeight z ≤ T}, nonzeroOpens hs) :=
-  haveI := nonempty_fiber_of_nonempty Circle P
   letI := hW.truncationChartedSpace hT
   ((truncationMap f hW ι e hk hε hkε hsrc he T).restrict _).codRestrict (nonzeroOpens hs)
     fun z ↦
@@ -1028,17 +976,14 @@ omit [FiniteDimensional ℝ E] [IsManifold I ∞ M] in
 theorem coe_truncationInteriorMap_apply
     (hs : ContMDiff I (I.prod 𝓘(ℝ, PowerModel k)) ∞
       fun x ↦ TotalSpace.mk' (PowerModel k) x (s x))
-    (h0 : haveI := nonempty_fiber_of_nonempty Circle P
-      ∀ b, s (Ψ (discBundleZeroSection IB ((f : B → M) *ᵖ P) k b)) = 0)
+    (h0 : ∀ b, s (Ψ (discBundleZeroSection IB ((f : B → M) *ᵖ P) k b)) = 0)
     (hι : ∀ p, ι p ∈ nonzeroOpens hs)
-    (hpq : haveI := nonempty_fiber_of_nonempty Circle P
-      ∀ φ, ∀ r ∈ Ioc 0 ε, (φ, r) ∈ polarQuotientOpens Ψ hs h0)
+    (hpq : ∀ φ, ∀ r ∈ Ioc 0 ε, (φ, r) ∈ polarQuotientOpens Ψ hs h0)
     {T : ℝ} (hT : 0 ≤ T) (hTρ : T ≤ -log (1 - π * k * ε ^ 2)) :
     letI := hW.truncationChartedSpace hT
     ∀ z : (𝓡∂ (n + 1)).interior {z | hW.completionHeight z ≤ T},
       (truncationInteriorMap f hW ι e hk hε hkε hsrc he hs h0 hι hpq hT hTρ z : M) =
         truncationMap f hW ι e hk hε hkε hsrc he T z :=
-  haveI := nonempty_fiber_of_nonempty Circle P
   fun z ↦ by
     rw [truncationInteriorMap]
     exact (ContinuousMap.coe_codRestrict_apply _ _ _ _).trans (ContinuousMap.restrict_apply _ _ _)
@@ -1050,18 +995,15 @@ in the completion. -/
 theorem val_comp_truncationInteriorMap
     (hs : ContMDiff I (I.prod 𝓘(ℝ, PowerModel k)) ∞
       fun x ↦ TotalSpace.mk' (PowerModel k) x (s x))
-    (h0 : haveI := nonempty_fiber_of_nonempty Circle P
-      ∀ b, s (Ψ (discBundleZeroSection IB ((f : B → M) *ᵖ P) k b)) = 0)
+    (h0 : ∀ b, s (Ψ (discBundleZeroSection IB ((f : B → M) *ᵖ P) k b)) = 0)
     (hι : ∀ p, ι p ∈ nonzeroOpens hs)
-    (hpq : haveI := nonempty_fiber_of_nonempty Circle P
-      ∀ φ, ∀ r ∈ Ioc 0 ε, (φ, r) ∈ polarQuotientOpens Ψ hs h0)
+    (hpq : ∀ φ, ∀ r ∈ Ioc 0 ε, (φ, r) ∈ polarQuotientOpens Ψ hs h0)
     {T : ℝ} (hT : 0 ≤ T) (hTρ : T ≤ -log (1 - π * k * ε ^ 2)) :
     letI := hW.truncationChartedSpace hT
     Subtype.val ∘ truncationInteriorMap f hW ι e hk hε hkε hsrc he hs h0 hι hpq hT hTρ =
       fun z : (𝓡∂ (n + 1)).interior {z | hW.completionHeight z ≤ T} ↦
         completionMap f hW ι e hk hε hkε hsrc he
           ((z : {z | hW.completionHeight z ≤ T}) : hW.Completion) := by
-  have := nonempty_fiber_of_nonempty Circle P
   let _ := hW.truncationChartedSpace hT
   ext z
   simp
@@ -1074,7 +1016,6 @@ theorem isLocalDiffeomorphAt_completionMap_toCompletion {p : W}
     (hp : p ∈ (𝓡∂ (n + 1)).interior W) (hιp : IsLocalDiffeomorphAt (𝓡∂ (n + 1)) I ∞ ι p) :
     IsLocalDiffeomorphAt (𝓡 (n + 1)) I ∞ (completionMap f hW ι e hk hε hkε hsrc he)
       (hW.toCompletion p) := by
-  have := nonempty_fiber_of_nonempty Circle P
   refine IsLocalDiffeomorphAt.of_comp_right ?_ (hW.isLocalDiffeomorphAt_toCompletion hp)
   convert hιp using 1
   ext p'
@@ -1089,11 +1030,9 @@ completion. -/
 theorem isLocalDiffeomorphAt_truncationInteriorMap_iff
     (hs : ContMDiff I (I.prod 𝓘(ℝ, PowerModel k)) ∞
       fun x ↦ TotalSpace.mk' (PowerModel k) x (s x))
-    (h0 : haveI := nonempty_fiber_of_nonempty Circle P
-      ∀ b, s (Ψ (discBundleZeroSection IB ((f : B → M) *ᵖ P) k b)) = 0)
+    (h0 : ∀ b, s (Ψ (discBundleZeroSection IB ((f : B → M) *ᵖ P) k b)) = 0)
     (hι : ∀ p, ι p ∈ nonzeroOpens hs)
-    (hpq : haveI := nonempty_fiber_of_nonempty Circle P
-      ∀ φ, ∀ r ∈ Ioc 0 ε, (φ, r) ∈ polarQuotientOpens Ψ hs h0)
+    (hpq : ∀ φ, ∀ r ∈ Ioc 0 ε, (φ, r) ∈ polarQuotientOpens Ψ hs h0)
     {T : ℝ} (hT : 0 ≤ T) (hTρ : T ≤ -log (1 - π * k * ε ^ 2)) :
     letI := hW.truncationChartedSpace hT
     ∀ z : (𝓡∂ (n + 1)).interior {z | hW.completionHeight z ≤ T},
@@ -1101,7 +1040,6 @@ theorem isLocalDiffeomorphAt_truncationInteriorMap_iff
           (truncationInteriorMap f hW ι e hk hε hkε hsrc he hs h0 hι hpq hT hTρ) z ↔
         IsLocalDiffeomorphAt (𝓡 (n + 1)) I ∞ (completionMap f hW ι e hk hε hkε hsrc he)
           ((z : {z | hW.completionHeight z ≤ T}) : hW.Completion) := by
-  have := nonempty_fiber_of_nonempty Circle P
   let _ := hW.truncationChartedSpace hT
   intro z
   -- The inclusion of the charted interior of the truncation into the completion.
@@ -1123,20 +1061,17 @@ diffeomorphism from the frames `S` of the power bundle onto `∂W`, and suppose 
 with `ρ t < r₁`, where `ε < r₁`. Then `completionMap` is a smooth local diffeomorphism at the
 point `(t, x)` of the end, for `0 ≤ t < -log (1 - π k ε²)`. -/
 theorem isLocalDiffeomorphAt_completionMap_completionEnd
-    (e : haveI := nonempty_fiber_of_nonempty Circle P
+    (e :
       ManifoldTotalSpace Circle (Fiber ℂ (PowerModel k) (PowerBundle ((f : B → M) *ᵖ P) k) ℂ)
         ≃ₘ⟮IB.prod (𝓡 1), 𝓡 n⟯ (𝓡∂ (n + 1)).boundary W)
-    (he : haveI := nonempty_fiber_of_nonempty Circle P
-      ∀ φ, ι (e φ) = Ψ (discBundlePolar ((f : B → M) *ᵖ P) k (φ, ε)))
+    (he : ∀ φ, ι (e φ) = Ψ (discBundlePolar ((f : B → M) *ᵖ P) k (φ, ε)))
     {r₁ : ℝ} (hεr : ε < r₁)
-    (hcollar : haveI := nonempty_fiber_of_nonempty Circle P
-      ∀ φ, ∀ t ∈ Ioc (-hW.collarWidth) 0, radialRadius k ε t < r₁ →
+    (hcollar : ∀ φ, ∀ t ∈ Ioc (-hW.collarWidth) 0, radialRadius k ε t < r₁ →
         ι (hW.collarFlow (t, e φ)) =
           Ψ (discBundlePolar ((f : B → M) *ᵖ P) k (φ, radialRadius k ε t)))
     {t : ℝ} (ht : 0 ≤ t) (htT : t < -log (1 - π * k * ε ^ 2)) (x : (𝓡∂ (n + 1)).boundary W) :
     IsLocalDiffeomorphAt (𝓡 (n + 1)) I ∞
       (completionMap f hW ι e.toHomeomorph hk hε hkε hsrc he) (hW.completionEnd (t, x)) := by
-  have := nonempty_fiber_of_nonempty Circle P
   have hk' : (0 : ℝ) < k := Int.cast_pos.2 hk
   have hρ : radialRadius k ε t < r₁ := (radialRadius_le hk' hε hkε.le ht).trans_lt hεr
   have ht' : -hW.collarWidth < t := (neg_neg_of_pos hW.collarWidth_pos).trans_le ht
@@ -1163,23 +1098,20 @@ with `ρ = radialRadius k ε`, at each time `t ∈ (-collarWidth, 0]` with `ρ t
 diffeomorphism at the image in the completion of each point of the charted interior of the
 truncation `{completionHeight ≤ T}`. -/
 theorem isLocalDiffeomorphAt_completionMap_of_mem_interior
-    (e : haveI := nonempty_fiber_of_nonempty Circle P
+    (e :
       ManifoldTotalSpace Circle (Fiber ℂ (PowerModel k) (PowerBundle ((f : B → M) *ᵖ P) k) ℂ)
         ≃ₘ⟮IB.prod (𝓡 1), 𝓡 n⟯ (𝓡∂ (n + 1)).boundary W)
-    (he : haveI := nonempty_fiber_of_nonempty Circle P
-      ∀ φ, ι (e φ) = Ψ (discBundlePolar ((f : B → M) *ᵖ P) k (φ, ε)))
+    (he : ∀ φ, ι (e φ) = Ψ (discBundlePolar ((f : B → M) *ᵖ P) k (φ, ε)))
     {T : ℝ} (hT : 0 ≤ T) (hTρ : T ≤ -log (1 - π * k * ε ^ 2))
     (hιW : ∀ p ∈ (𝓡∂ (n + 1)).interior W, IsLocalDiffeomorphAt (𝓡∂ (n + 1)) I ∞ ι p)
     {r₁ : ℝ} (hεr : ε < r₁)
-    (hcollar : haveI := nonempty_fiber_of_nonempty Circle P
-      ∀ φ, ∀ t ∈ Ioc (-hW.collarWidth) 0, radialRadius k ε t < r₁ →
+    (hcollar : ∀ φ, ∀ t ∈ Ioc (-hW.collarWidth) 0, radialRadius k ε t < r₁ →
         ι (hW.collarFlow (t, e φ)) =
           Ψ (discBundlePolar ((f : B → M) *ᵖ P) k (φ, radialRadius k ε t))) :
     letI := hW.truncationChartedSpace hT
     ∀ z : (𝓡∂ (n + 1)).interior {z | hW.completionHeight z ≤ T},
       IsLocalDiffeomorphAt (𝓡 (n + 1)) I ∞ (completionMap f hW ι e.toHomeomorph hk hε hkε hsrc he)
         ((z : {z | hW.completionHeight z ≤ T}) : hW.Completion) := by
-  have := nonempty_fiber_of_nonempty Circle P
   let _ := hW.truncationChartedSpace hT
   intro z
   rcases (IsStrongFilling.interior_setOf_completionHeight_le (h := hW) hT).subset z.property with
@@ -1201,29 +1133,24 @@ Then for `0 ≤ T ≤ -log (1 - π k ε²)`, the map `truncationInteriorMap`, fr
 of the truncation `{completionHeight ≤ T}`, modelled on `ℝⁿ⁺¹`, to `nonzeroOpens hs`, is a smooth
 local diffeomorphism. -/
 theorem isLocalDiffeomorph_truncationInteriorMap
-    (e : haveI := nonempty_fiber_of_nonempty Circle P
+    (e :
       ManifoldTotalSpace Circle (Fiber ℂ (PowerModel k) (PowerBundle ((f : B → M) *ᵖ P) k) ℂ)
         ≃ₘ⟮IB.prod (𝓡 1), 𝓡 n⟯ (𝓡∂ (n + 1)).boundary W)
-    (he : haveI := nonempty_fiber_of_nonempty Circle P
-      ∀ φ, ι (e φ) = Ψ (discBundlePolar ((f : B → M) *ᵖ P) k (φ, ε)))
+    (he : ∀ φ, ι (e φ) = Ψ (discBundlePolar ((f : B → M) *ᵖ P) k (φ, ε)))
     (hs : ContMDiff I (I.prod 𝓘(ℝ, PowerModel k)) ∞
       fun x ↦ TotalSpace.mk' (PowerModel k) x (s x))
-    (h0 : haveI := nonempty_fiber_of_nonempty Circle P
-      ∀ b, s (Ψ (discBundleZeroSection IB ((f : B → M) *ᵖ P) k b)) = 0)
+    (h0 : ∀ b, s (Ψ (discBundleZeroSection IB ((f : B → M) *ᵖ P) k b)) = 0)
     (hι : ∀ p, ι p ∈ nonzeroOpens hs)
-    (hpq : haveI := nonempty_fiber_of_nonempty Circle P
-      ∀ φ, ∀ r ∈ Ioc 0 ε, (φ, r) ∈ polarQuotientOpens Ψ hs h0)
+    (hpq : ∀ φ, ∀ r ∈ Ioc 0 ε, (φ, r) ∈ polarQuotientOpens Ψ hs h0)
     {T : ℝ} (hT : 0 ≤ T) (hTρ : T ≤ -log (1 - π * k * ε ^ 2))
     (hιW : ∀ p ∈ (𝓡∂ (n + 1)).interior W, IsLocalDiffeomorphAt (𝓡∂ (n + 1)) I ∞ ι p)
     {r₁ : ℝ} (hεr : ε < r₁)
-    (hcollar : haveI := nonempty_fiber_of_nonempty Circle P
-      ∀ φ, ∀ t ∈ Ioc (-hW.collarWidth) 0, radialRadius k ε t < r₁ →
+    (hcollar : ∀ φ, ∀ t ∈ Ioc (-hW.collarWidth) 0, radialRadius k ε t < r₁ →
         ι (hW.collarFlow (t, e φ)) =
           Ψ (discBundlePolar ((f : B → M) *ᵖ P) k (φ, radialRadius k ε t))) :
     letI := hW.truncationChartedSpace hT
     IsLocalDiffeomorph (𝓡 (n + 1)) I ∞
       (truncationInteriorMap f hW ι e.toHomeomorph hk hε hkε hsrc he hs h0 hι hpq hT hTρ) :=
-  haveI := nonempty_fiber_of_nonempty Circle P
   fun z ↦ (isLocalDiffeomorphAt_truncationInteriorMap_iff f hW ι e.toHomeomorph hk hε hkε hsrc he
     hs h0 hι hpq hT hTρ z).2
     (isLocalDiffeomorphAt_completionMap_of_mem_interior f hW ι hk hε hkε hsrc e he hT hTρ hιW hεr
@@ -1237,17 +1164,14 @@ tube. Then `truncationInteriorMap` is injective. -/
 theorem injective_truncationInteriorMap
     (hs : ContMDiff I (I.prod 𝓘(ℝ, PowerModel k)) ∞
       fun x ↦ TotalSpace.mk' (PowerModel k) x (s x))
-    (h0 : haveI := nonempty_fiber_of_nonempty Circle P
-      ∀ b, s (Ψ (discBundleZeroSection IB ((f : B → M) *ᵖ P) k b)) = 0)
+    (h0 : ∀ b, s (Ψ (discBundleZeroSection IB ((f : B → M) *ᵖ P) k b)) = 0)
     (hι : ∀ p, ι p ∈ nonzeroOpens hs)
-    (hpq : haveI := nonempty_fiber_of_nonempty Circle P
-      ∀ φ, ∀ r ∈ Ioc 0 ε, (φ, r) ∈ polarQuotientOpens Ψ hs h0)
+    (hpq : ∀ φ, ∀ r ∈ Ioc 0 ε, (φ, r) ∈ polarQuotientOpens Ψ hs h0)
     {T : ℝ} (hT : 0 ≤ T) (hTρ : T ≤ -log (1 - π * k * ε ^ 2)) (hιinj : Function.Injective ι)
-    (hband : haveI := nonempty_fiber_of_nonempty Circle P
+    (hband :
       ∀ p φ, ∀ r ∈ Ioo 0 ε, ι p ≠ Ψ (discBundlePolar ((f : B → M) *ᵖ P) k (φ, r))) :
     letI := hW.truncationChartedSpace hT
     Function.Injective (truncationInteriorMap f hW ι e hk hε hkε hsrc he hs h0 hι hpq hT hTρ) := by
-  have := nonempty_fiber_of_nonempty Circle P
   let _ := hW.truncationChartedSpace hT
   have hk' : (0 : ℝ) < k := Int.cast_pos.2 hk
   have hρ {t : ℝ} (ht : 0 ≤ t) : radialRadius k ε t ∈ Icc 0 ε :=
@@ -1299,20 +1223,16 @@ outside a thin tube. Then `truncationInteriorMap` is surjective. -/
 theorem surjective_truncationInteriorMap
     (hs : ContMDiff I (I.prod 𝓘(ℝ, PowerModel k)) ∞
       fun x ↦ TotalSpace.mk' (PowerModel k) x (s x))
-    (h0 : haveI := nonempty_fiber_of_nonempty Circle P
-      ∀ b, s (Ψ (discBundleZeroSection IB ((f : B → M) *ᵖ P) k b)) = 0)
+    (h0 : ∀ b, s (Ψ (discBundleZeroSection IB ((f : B → M) *ᵖ P) k b)) = 0)
     (hι : ∀ p, ι p ∈ nonzeroOpens hs)
-    (hpq : haveI := nonempty_fiber_of_nonempty Circle P
-      ∀ φ, ∀ r ∈ Ioc 0 ε, (φ, r) ∈ polarQuotientOpens Ψ hs h0)
+    (hpq : ∀ φ, ∀ r ∈ Ioc 0 ε, (φ, r) ∈ polarQuotientOpens Ψ hs h0)
     (hε : 0 < ε)
-    (hcover : haveI := nonempty_fiber_of_nonempty Circle P
-      ∀ y : nonzeroOpens hs, (y : M) ∈ range ι ∨
+    (hcover : ∀ y : nonzeroOpens hs, (y : M) ∈ range ι ∨
         ∃ φ, ∃ r ∈ Ioo 0 ε, Ψ (discBundlePolar ((f : B → M) *ᵖ P) k (φ, r)) = y) :
     letI := hW.truncationChartedSpace (neg_log_one_sub_pi_mul_sq_pos (Int.cast_pos.2 hk) hε hkε).le
     Function.Surjective
       (truncationInteriorMap f hW ι e hk hε.le hkε hsrc he hs h0 hι hpq
         (neg_log_one_sub_pi_mul_sq_pos (Int.cast_pos.2 hk) hε hkε).le le_rfl) := by
-  have := nonempty_fiber_of_nonempty Circle P
   have hk' : (0 : ℝ) < k := Int.cast_pos.2 hk
   have hT := neg_log_one_sub_pi_mul_sq_pos hk' hε hkε
   let _ := hW.truncationChartedSpace hT.le
@@ -1367,35 +1287,29 @@ and a smooth local diffeomorphism at each interior point of `W`, and suppose tha
 is a diffeomorphism from the charted interior of the truncation `{completionHeight ≤ T}`, modelled
 on `ℝⁿ⁺¹`, onto `nonzeroOpens hs` (`coe_truncationInteriorDiffeomorph`). -/
 def truncationInteriorDiffeomorph
-    (e : haveI := nonempty_fiber_of_nonempty Circle P
+    (e :
       ManifoldTotalSpace Circle (Fiber ℂ (PowerModel k) (PowerBundle ((f : B → M) *ᵖ P) k) ℂ)
         ≃ₘ⟮IB.prod (𝓡 1), 𝓡 n⟯ (𝓡∂ (n + 1)).boundary W)
-    (he : haveI := nonempty_fiber_of_nonempty Circle P
-      ∀ φ, ι (e φ) = Ψ (discBundlePolar ((f : B → M) *ᵖ P) k (φ, ε)))
+    (he : ∀ φ, ι (e φ) = Ψ (discBundlePolar ((f : B → M) *ᵖ P) k (φ, ε)))
     (hs : ContMDiff I (I.prod 𝓘(ℝ, PowerModel k)) ∞
       fun x ↦ TotalSpace.mk' (PowerModel k) x (s x))
-    (h0 : haveI := nonempty_fiber_of_nonempty Circle P
-      ∀ b, s (Ψ (discBundleZeroSection IB ((f : B → M) *ᵖ P) k b)) = 0)
+    (h0 : ∀ b, s (Ψ (discBundleZeroSection IB ((f : B → M) *ᵖ P) k b)) = 0)
     (hι : ∀ p, ι p ∈ nonzeroOpens hs)
-    (hpq : haveI := nonempty_fiber_of_nonempty Circle P
-      ∀ φ, ∀ r ∈ Ioc 0 ε, (φ, r) ∈ polarQuotientOpens Ψ hs h0)
+    (hpq : ∀ φ, ∀ r ∈ Ioc 0 ε, (φ, r) ∈ polarQuotientOpens Ψ hs h0)
     (hε : 0 < ε)
     (hιW : ∀ p ∈ (𝓡∂ (n + 1)).interior W, IsLocalDiffeomorphAt (𝓡∂ (n + 1)) I ∞ ι p)
     {r₁ : ℝ} (hεr : ε < r₁)
-    (hcollar : haveI := nonempty_fiber_of_nonempty Circle P
-      ∀ φ, ∀ t ∈ Ioc (-hW.collarWidth) 0, radialRadius k ε t < r₁ →
+    (hcollar : ∀ φ, ∀ t ∈ Ioc (-hW.collarWidth) 0, radialRadius k ε t < r₁ →
         ι (hW.collarFlow (t, e φ)) =
           Ψ (discBundlePolar ((f : B → M) *ᵖ P) k (φ, radialRadius k ε t)))
     (hιinj : Function.Injective ι)
-    (hband : haveI := nonempty_fiber_of_nonempty Circle P
+    (hband :
       ∀ p φ, ∀ r ∈ Ioo 0 ε, ι p ≠ Ψ (discBundlePolar ((f : B → M) *ᵖ P) k (φ, r)))
-    (hcover : haveI := nonempty_fiber_of_nonempty Circle P
-      ∀ y : nonzeroOpens hs, (y : M) ∈ range ι ∨
+    (hcover : ∀ y : nonzeroOpens hs, (y : M) ∈ range ι ∨
         ∃ φ, ∃ r ∈ Ioo 0 ε, Ψ (discBundlePolar ((f : B → M) *ᵖ P) k (φ, r)) = y) :
     letI := hW.truncationChartedSpace (neg_log_one_sub_pi_mul_sq_pos (Int.cast_pos.2 hk) hε hkε).le
     (𝓡∂ (n + 1)).interior {z | hW.completionHeight z ≤ -log (1 - π * k * ε ^ 2)} ≃ₘ⟮𝓡 (n + 1), I⟯
       nonzeroOpens hs :=
-  haveI := nonempty_fiber_of_nonempty Circle P
   letI := hW.truncationChartedSpace (neg_log_one_sub_pi_mul_sq_pos (Int.cast_pos.2 hk) hε hkε).le
   (isLocalDiffeomorph_truncationInteriorMap f hW ι hk hε.le hkε hsrc e he hs h0 hι hpq
     (neg_log_one_sub_pi_mul_sq_pos (Int.cast_pos.2 hk) hε hkε).le le_rfl hιW hεr
@@ -1408,67 +1322,56 @@ omit [FiniteDimensional ℝ E] [IsManifold I ∞ M] in
 /-- The function of `truncationInteriorDiffeomorph` is `truncationInteriorMap`. -/
 @[simp]
 theorem coe_truncationInteriorDiffeomorph
-    (e : haveI := nonempty_fiber_of_nonempty Circle P
+    (e :
       ManifoldTotalSpace Circle (Fiber ℂ (PowerModel k) (PowerBundle ((f : B → M) *ᵖ P) k) ℂ)
         ≃ₘ⟮IB.prod (𝓡 1), 𝓡 n⟯ (𝓡∂ (n + 1)).boundary W)
-    (he : haveI := nonempty_fiber_of_nonempty Circle P
-      ∀ φ, ι (e φ) = Ψ (discBundlePolar ((f : B → M) *ᵖ P) k (φ, ε)))
+    (he : ∀ φ, ι (e φ) = Ψ (discBundlePolar ((f : B → M) *ᵖ P) k (φ, ε)))
     (hs : ContMDiff I (I.prod 𝓘(ℝ, PowerModel k)) ∞
       fun x ↦ TotalSpace.mk' (PowerModel k) x (s x))
-    (h0 : haveI := nonempty_fiber_of_nonempty Circle P
-      ∀ b, s (Ψ (discBundleZeroSection IB ((f : B → M) *ᵖ P) k b)) = 0)
+    (h0 : ∀ b, s (Ψ (discBundleZeroSection IB ((f : B → M) *ᵖ P) k b)) = 0)
     (hι : ∀ p, ι p ∈ nonzeroOpens hs)
-    (hpq : haveI := nonempty_fiber_of_nonempty Circle P
-      ∀ φ, ∀ r ∈ Ioc 0 ε, (φ, r) ∈ polarQuotientOpens Ψ hs h0)
+    (hpq : ∀ φ, ∀ r ∈ Ioc 0 ε, (φ, r) ∈ polarQuotientOpens Ψ hs h0)
     (hε : 0 < ε)
     (hιW : ∀ p ∈ (𝓡∂ (n + 1)).interior W, IsLocalDiffeomorphAt (𝓡∂ (n + 1)) I ∞ ι p)
     {r₁ : ℝ} (hεr : ε < r₁)
-    (hcollar : haveI := nonempty_fiber_of_nonempty Circle P
-      ∀ φ, ∀ t ∈ Ioc (-hW.collarWidth) 0, radialRadius k ε t < r₁ →
+    (hcollar : ∀ φ, ∀ t ∈ Ioc (-hW.collarWidth) 0, radialRadius k ε t < r₁ →
         ι (hW.collarFlow (t, e φ)) =
           Ψ (discBundlePolar ((f : B → M) *ᵖ P) k (φ, radialRadius k ε t)))
     (hιinj : Function.Injective ι)
-    (hband : haveI := nonempty_fiber_of_nonempty Circle P
+    (hband :
       ∀ p φ, ∀ r ∈ Ioo 0 ε, ι p ≠ Ψ (discBundlePolar ((f : B → M) *ᵖ P) k (φ, r)))
-    (hcover : haveI := nonempty_fiber_of_nonempty Circle P
-      ∀ y : nonzeroOpens hs, (y : M) ∈ range ι ∨
+    (hcover : ∀ y : nonzeroOpens hs, (y : M) ∈ range ι ∨
         ∃ φ, ∃ r ∈ Ioo 0 ε, Ψ (discBundlePolar ((f : B → M) *ᵖ P) k (φ, r)) = y) :
     letI := hW.truncationChartedSpace (neg_log_one_sub_pi_mul_sq_pos (Int.cast_pos.2 hk) hε hkε).le
     ⇑(truncationInteriorDiffeomorph f hW ι hk hkε hsrc e he hs h0 hι hpq hε hιW hεr hcollar
         hιinj hband hcover) =
       truncationInteriorMap f hW ι e.toHomeomorph hk hε.le hkε hsrc he hs h0 hι hpq
         (neg_log_one_sub_pi_mul_sq_pos (Int.cast_pos.2 hk) hε hkε).le le_rfl :=
-  haveI := nonempty_fiber_of_nonempty Circle P
   IsLocalDiffeomorph.coe_diffeomorphOfBijective _ _
 
 omit [FiniteDimensional ℝ E] [IsManifold I ∞ M] in
 /-- The diffeomorphism `truncationInteriorDiffeomorph`, read in `M`, is `completionMap` at the
 image of each point in the completion. -/
 theorem val_comp_truncationInteriorDiffeomorph
-    (e : haveI := nonempty_fiber_of_nonempty Circle P
+    (e :
       ManifoldTotalSpace Circle (Fiber ℂ (PowerModel k) (PowerBundle ((f : B → M) *ᵖ P) k) ℂ)
         ≃ₘ⟮IB.prod (𝓡 1), 𝓡 n⟯ (𝓡∂ (n + 1)).boundary W)
-    (he : haveI := nonempty_fiber_of_nonempty Circle P
-      ∀ φ, ι (e φ) = Ψ (discBundlePolar ((f : B → M) *ᵖ P) k (φ, ε)))
+    (he : ∀ φ, ι (e φ) = Ψ (discBundlePolar ((f : B → M) *ᵖ P) k (φ, ε)))
     (hs : ContMDiff I (I.prod 𝓘(ℝ, PowerModel k)) ∞
       fun x ↦ TotalSpace.mk' (PowerModel k) x (s x))
-    (h0 : haveI := nonempty_fiber_of_nonempty Circle P
-      ∀ b, s (Ψ (discBundleZeroSection IB ((f : B → M) *ᵖ P) k b)) = 0)
+    (h0 : ∀ b, s (Ψ (discBundleZeroSection IB ((f : B → M) *ᵖ P) k b)) = 0)
     (hι : ∀ p, ι p ∈ nonzeroOpens hs)
-    (hpq : haveI := nonempty_fiber_of_nonempty Circle P
-      ∀ φ, ∀ r ∈ Ioc 0 ε, (φ, r) ∈ polarQuotientOpens Ψ hs h0)
+    (hpq : ∀ φ, ∀ r ∈ Ioc 0 ε, (φ, r) ∈ polarQuotientOpens Ψ hs h0)
     (hε : 0 < ε)
     (hιW : ∀ p ∈ (𝓡∂ (n + 1)).interior W, IsLocalDiffeomorphAt (𝓡∂ (n + 1)) I ∞ ι p)
     {r₁ : ℝ} (hεr : ε < r₁)
-    (hcollar : haveI := nonempty_fiber_of_nonempty Circle P
-      ∀ φ, ∀ t ∈ Ioc (-hW.collarWidth) 0, radialRadius k ε t < r₁ →
+    (hcollar : ∀ φ, ∀ t ∈ Ioc (-hW.collarWidth) 0, radialRadius k ε t < r₁ →
         ι (hW.collarFlow (t, e φ)) =
           Ψ (discBundlePolar ((f : B → M) *ᵖ P) k (φ, radialRadius k ε t)))
     (hιinj : Function.Injective ι)
-    (hband : haveI := nonempty_fiber_of_nonempty Circle P
+    (hband :
       ∀ p φ, ∀ r ∈ Ioo 0 ε, ι p ≠ Ψ (discBundlePolar ((f : B → M) *ᵖ P) k (φ, r)))
-    (hcover : haveI := nonempty_fiber_of_nonempty Circle P
-      ∀ y : nonzeroOpens hs, (y : M) ∈ range ι ∨
+    (hcover : ∀ y : nonzeroOpens hs, (y : M) ∈ range ι ∨
         ∃ φ, ∃ r ∈ Ioo 0 ε, Ψ (discBundlePolar ((f : B → M) *ᵖ P) k (φ, r)) = y) :
     letI := hW.truncationChartedSpace (neg_log_one_sub_pi_mul_sq_pos (Int.cast_pos.2 hk) hε hkε).le
     Subtype.val ∘ ⇑(truncationInteriorDiffeomorph f hW ι hk hkε hsrc e he hs h0 hι hpq hε hιW
@@ -1476,7 +1379,6 @@ theorem val_comp_truncationInteriorDiffeomorph
       fun z : (𝓡∂ (n + 1)).interior {z | hW.completionHeight z ≤ -log (1 - π * k * ε ^ 2)} ↦
         completionMap f hW ι e.toHomeomorph hk hε.le hkε hsrc he
           ((z : {z | hW.completionHeight z ≤ -log (1 - π * k * ε ^ 2)}) : hW.Completion) := by
-  have := nonempty_fiber_of_nonempty Circle P
   rw [coe_truncationInteriorDiffeomorph]
   exact val_comp_truncationInteriorMap f hW ι e.toHomeomorph hk hε.le hkε hsrc he hs h0 hι hpq
     (neg_log_one_sub_pi_mul_sq_pos (Int.cast_pos.2 hk) hε hkε).le le_rfl

@@ -86,6 +86,9 @@ Ceti's results on the symplectization
 * `completionEnd_zero`, `completionEnd_eq_toCompletion`: the end is attached along `∂W` by `Φ`.
 * `completionEnd_eq_toCompletion_iff`: on `(-ε, ∞) × ∂W`, the end meets `W` exactly in
   `(-ε, 0] × ∂W`, where it is `Φ`.
+* `contMDiff_completionEnd_mk`, `injective_mfderiv_completionEnd_mk`,
+  `injective_completionEnd_mk`: for `T > -ε`, the slice `x ↦ (T, x)` of the end is a smooth
+  injective immersion of `∂W`.
 * `isCompact_completionEnd_image_Icc`: the image of `[a, b] × ∂W` is compact for `a > -ε`.
 * `mpullback_toCompletion_completionForm`, `mpullback_completionEnd_completionForm`: `ω̂` is `σ`
   on `W` and `-d(e^s α)` on `(-ε, ∞) × ∂W`.
@@ -346,6 +349,31 @@ theorem injOn_completionEnd : InjOn h.completionEnd (Ioi (-h.collarWidth) ×ˢ u
   simp only [Prod.mk.injEq] at this
   rw [div_left_inj₀ hε.ne'] at this
   rw [this.1, this.2]
+
+/-- For `T > -ε`, the slice `x ↦ (T, x)` of the end is smooth. -/
+theorem contMDiff_completionEnd_mk {T : ℝ} (hT : -h.collarWidth < T) :
+    ContMDiff (𝓡 n) (𝓡 (n + 1)) ∞ fun x : (𝓡∂ (n + 1)).boundary W ↦ h.completionEnd (T, x) :=
+  h.contMDiffOn_completionEnd.comp_contMDiff (contMDiff_const.prodMk contMDiff_id)
+    fun x ↦ ⟨hT, mem_univ x⟩
+
+/-- For `T > -ε`, the slice `x ↦ (T, x)` of the end is an immersion: its differential is
+injective at every point. -/
+theorem injective_mfderiv_completionEnd_mk {T : ℝ} (hT : -h.collarWidth < T)
+    (x : (𝓡∂ (n + 1)).boundary W) :
+    Injective (mfderiv (𝓡 n) (𝓡 (n + 1))
+      (fun x : (𝓡∂ (n + 1)).boundary W ↦ h.completionEnd (T, x)) x) := by
+  have hd := h.isLocalDiffeomorphOn_completionEnd ⟨(T, x), hT, mem_univ x⟩
+  obtain ⟨e, he⟩ := hd.isInvertible_mfderiv (by simp)
+  have hm := hd.mdifferentiableAt (by simp)
+  intro v w hvw
+  rw [← hm.mfderiv_apply_zero_mk, ← hm.mfderiv_apply_zero_mk, ← he] at hvw
+  exact congrArg Prod.snd (e.injective hvw)
+
+/-- For `T > -ε`, the slice `x ↦ (T, x)` of the end is injective. -/
+theorem injective_completionEnd_mk {T : ℝ} (hT : -h.collarWidth < T) :
+    Injective fun x : (𝓡∂ (n + 1)).boundary W ↦ h.completionEnd (T, x) := fun x y hxy ↦
+  congrArg Prod.snd
+    (h.injOn_completionEnd ⟨mem_Ioi.2 hT, mem_univ x⟩ ⟨mem_Ioi.2 hT, mem_univ y⟩ hxy)
 
 /-- The completion is the union of `W` and of the open end `(0, ∞) × ∂W`. -/
 theorem range_toCompletion_union :

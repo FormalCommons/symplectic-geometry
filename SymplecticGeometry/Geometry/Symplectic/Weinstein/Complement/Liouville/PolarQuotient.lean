@@ -280,7 +280,6 @@ theorem totalSpaceMk_hadamardQuotient_discBundlePolar_zero
     (hT : ∀ x, s x = 0 →
       Function.Surjective (sectionLinearization (F := PowerModel k) I _root_.id s x))
     (hE : finrank ℝ E' + finrank ℝ (PowerModel k) = finrank ℝ E) :
-    haveI := nonempty_fiber_of_nonempty Circle P
     letI := transverseZeroSetChartedSpace (by simp) hs hT hE
     haveI := isManifold_transverseZeroSet (m := ∞) (by simp) hs hT hE
     let ι := SmoothEmbedding.ofTransverseSection (by simp) hs hT hE
@@ -318,7 +317,6 @@ theorem totalSpaceMk_hadamardQuotient_discBundlePolar_zero
         TotalSpace.mk' (PowerModel k) (ι z)
           (AssociatedBundle.pullbackContinuousLinearEquiv (G := Circle) (P := P)
             (F := PowerModel k) ℂ ι.toContMDiffMap z (√(c z) • φ.frame 1)) := by
-  have := nonempty_fiber_of_nonempty Circle P
   intro ι L σ hσ hι τ hτ hj c Φ z hc hΦ hΦd hΦ' φ
   let := transverseZeroSetChartedSpace (by simp) hs hT hE
   have := isManifold_transverseZeroSet (m := ∞) (by simp) hs hT hE
@@ -378,7 +376,6 @@ theorem exists_forall_abs_lt_hadamardQuotient_discBundlePolar_ne_zero_of_transve
     (hT : ∀ x, s x = 0 →
       Function.Surjective (sectionLinearization (F := PowerModel k) I _root_.id s x))
     (hE : finrank ℝ E' + finrank ℝ (PowerModel k) = finrank ℝ E) :
-    haveI := nonempty_fiber_of_nonempty Circle P
     letI := transverseZeroSetChartedSpace (by simp) hs hT hE
     haveI := isManifold_transverseZeroSet (m := ∞) (by simp) hs hT hE
     let ι := SmoothEmbedding.ofTransverseSection (by simp) hs hT hE
@@ -414,7 +411,6 @@ theorem exists_forall_abs_lt_hadamardQuotient_discBundlePolar_ne_zero_of_transve
         |r| < r₁ → hadamardQuotient (𝓘(ℝ, E').prod (𝓡 1)) (PowerModel k)
           (fun p ↦ Ψ (discBundlePolar _ k p)) (fun p ↦ s (Ψ (discBundlePolar _ k p))) (φ, r) ≠
             0 := by
-  have := nonempty_fiber_of_nonempty Circle P
   intro ι L σ hσ hι τ hτ hj c hc Ψ r₀ hr₀ hΨ hΨι hΨ'
   let := transverseZeroSetChartedSpace (by simp) hs hT hE
   have := isManifold_transverseZeroSet (m := ∞) (by simp) hs hT hE
@@ -474,7 +470,6 @@ theorem totalSpaceMk_hadamardQuotient_discBundlePolar_zero_of_norm_dbar_lt (hk :
           (Complex.smulIEquiv (PowerBundle P k x) : PowerBundle P k x →L[ℝ] PowerBundle P k x)
           (D s x)‖)
     (hE : finrank ℝ E' + finrank ℝ (PowerModel k) = finrank ℝ E) :
-    haveI := nonempty_fiber_of_nonempty Circle P
     letI := transverseZeroSetChartedSpace (by simp) hs
       (isTransverse_of_norm_dbar_lt (g := hc.riemannianBundle) (PowerBundle.finrank_eq_one P k) D
         (fun x _ ↦ (hs x).mdifferentiableAt (by simp)) hdom) hE
@@ -528,7 +523,6 @@ theorem totalSpaceMk_hadamardQuotient_discBundlePolar_zero_of_norm_dbar_lt (hk :
         TotalSpace.mk' (PowerModel k) (ι z)
           (AssociatedBundle.pullbackContinuousLinearEquiv (G := Circle) (P := P)
             (F := PowerModel k) ℂ ι.toContMDiffMap z (√(c z) • φ.frame 1)) := by
-  have := nonempty_fiber_of_nonempty Circle P
   intro ι hι L c hc0 Φ hΦ z φ
   have hT := isTransverse_of_norm_dbar_lt (g := hc.riemannianBundle)
     (PowerBundle.finrank_eq_one P k) D (fun x _ ↦ (hs x).mdifferentiableAt (by simp)) hdom
