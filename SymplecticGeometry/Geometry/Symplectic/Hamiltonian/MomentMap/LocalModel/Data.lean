@@ -102,6 +102,8 @@ The values of the form come from
 * `SymplecticGeometry.LocalModelData.fderiv_covector_apply`: the derivative of `p ↦ ν p ξ` at
   `(η, v)` sends `(a, b)` to `(ι𝔪 a + ι𝔥 (dμ_V(v) b)) ξ`, with `dμ_V(v) b` the covector
   `ζ ↦ σ (ρ ζ v, b)` (`TauCeti.SymplecticForm.linearMomentMapCompPolar`).
+* `SymplecticGeometry.LocalModelData.fderiv_covectorCLM_apply`: the same derivative, for the
+  covectors as continuous linear forms.
 * `SymplecticGeometry.LocalModelData.isClosed_form`,
   `SymplecticGeometry.LocalModelData.mpullback_mul_left_form`,
   `SymplecticGeometry.LocalModelData.mpullback_prodMk_form`: the form is closed, invariant under
@@ -628,6 +630,18 @@ theorem fderiv_covector_apply (ξ : GroupLieAlgebra I G) (η a : A) (v b : V) :
     D.σ.fderiv_apply_linearMomentMapComp D.ρ]
   simp
 
+/-- The derivative at `(η, v)` of the covectors `p ↦ ν p` of the local model, as continuous linear
+forms, sends `(a, b)` to the form `ι𝔪 a + ι𝔥 (dμ_V(v) b)` on `𝔤`, where
+`dμ_V(v) b = σ.linearMomentMapCompPolar ρ v b`. -/
+theorem fderiv_covectorCLM_apply (ξ : GroupLieAlgebra I G) (η a : A) (v b : V) :
+    fderiv ℝ D.covectorCLM (η, v) (a, b) ξ =
+      (D.ι𝔪 a + D.ι𝔥 (D.σ.linearMomentMapCompPolar D.ρ v b)) ξ := by
+  have hc : DifferentiableAt ℝ D.covectorCLM (η, v) :=
+    (contMDiff_iff_contDiff.1 D.contMDiff_covectorCLM).differentiable (by simp) _
+  refine (fderiv_clm_apply_const_apply hc ξ (a, b)).symm.trans ?_
+  simp_rw [covectorCLM_apply]
+  exact D.fderiv_covector_apply ξ η a v b
+
 /-- The two-form `-d⟨ν, θ⟩ + pr_V^* σ` of the local model on `G × (A × V)`: Tau Ceti's induced
 form `TauCeti.CotangentBundle.inducedForm` of the covectors `ν`, read as continuous linear forms,
 and of the pullback of `σ` along `pr_V : A × V → V`; here `θ` is the left-invariant Maurer–Cartan
@@ -675,16 +689,9 @@ theorem eval₂_form_of_tangentSpaceProdEquiv_eq {g : G} {η : A} {v : V}
       D.covector (η, v) ⁅ξ₁, ξ₂⁆ -
         (D.ι𝔪 a₁ + D.ι𝔥 (D.σ.linearMomentMapCompPolar D.ρ v b₁)) ξ₂ +
         (D.ι𝔪 a₂ + D.ι𝔥 (D.σ.linearMomentMapCompPolar D.ρ v b₂)) ξ₁ + D.σ b₁ b₂ := by
-  have hc : DifferentiableAt ℝ D.covectorCLM (η, v) :=
-    (contMDiff_iff_contDiff.1 D.contMDiff_covectorCLM).differentiable (by simp) _
-  have hd (ξ : GroupLieAlgebra I G) (a : A) (b : V) :
-      fderiv ℝ D.covectorCLM (η, v) (a, b) ξ =
-        (D.ι𝔪 a + D.ι𝔥 (D.σ.linearMomentMapCompPolar D.ρ v b)) ξ :=
-    (fderiv_clm_apply_const_apply hc ξ (a, b)).symm.trans <| by
-      simp_rw [covectorCLM_apply]
-      exact D.fderiv_covector_apply ξ η a v b
   rw [form_def, eval₂_inducedForm_of_tangentSpaceProdEquiv_eq D.contMDiff_covectorCLM _ hu₁ hu₂,
-    hd, hd, covectorCLM_apply, SymplecticForm.eval₂_mpullback_snd_constSmooth]
+    fderiv_covectorCLM_apply, fderiv_covectorCLM_apply, covectorCLM_apply,
+    SymplecticForm.eval₂_mpullback_snd_constSmooth]
 
 /-- The two-form of the local model at `(1, η, v)`: with `ν = D.covector (η, v)`, it pairs the
 tangent vectors `(ξᵢ, aᵢ, bᵢ)` to

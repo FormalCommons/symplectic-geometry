@@ -9,7 +9,6 @@ public import SymplecticGeometry.Geometry.Symplectic.Hamiltonian.MomentMap.Local
 
 import SymplecticGeometry.Geometry.Symplectic.Manifold.Opens
 import SymplecticGeometry.Geometry.Symplectic.Manifold.TwoForm
-import TauCeti.Analysis.Calculus.FDeriv.ContinuousLinearMap
 import TauCeti.Geometry.Symplectic.Cotangent.Bundle.Induced.Nondegenerate
 
 /-!
@@ -94,14 +93,9 @@ theorem nondegenerate_bilinFormAt_balancedProductInducedForm_mk_zero (g : G) :
     D.σ.nondegenerate.1 D.map_projectionOnto_lieAnnihilator_eq_top (fun ζ hζ hπζ ↦ ?_)
     (fundamentalVectorField_eq_zero_of_forall_smul_eq fun k ↦ smul_zero k) g
   · -- The derivative of the covector at `0` is `(a, b) ↦ ι𝔪 a`.
-    have hc : DifferentiableAt ℝ D.covectorCLM ((0 : A), (0 : V)) :=
-      (D.contMDiff_covectorCLM.contDiff.differentiable (by simp)) _
     rw [mvfderiv_eq_fderiv_apply]
-    refine (fderiv_clm_apply_const_apply hc ζ u).symm.trans ?_
     obtain ⟨a, b⟩ := u
-    simp only [covectorCLM_apply]
-    refine (D.fderiv_covector_apply ζ 0 a 0 b).trans ?_
-    rw [map_zero, LinearMap.zero_apply, map_zero, add_zero, ι𝔪_apply]
+    rw [D.fderiv_covectorCLM_apply, map_zero, LinearMap.zero_apply, map_zero, add_zero, ι𝔪_apply]
     -- `LinearEquiv.prodCongr_apply` does not rewrite here, since `e` is read on the tangent space,
     -- whose module structure is that of `A × V` only up to unfolding.
     rfl
