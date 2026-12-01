@@ -1,0 +1,144 @@
+/-
+Copyright (c) 2026 The FormalCommons contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: The FormalCommons contributors
+-/
+module
+
+public import SymplecticGeometry.Geometry.Symplectic.Lefschetz.Perturbation.BasePoint
+public import SymplecticGeometry.Geometry.Symplectic.Lefschetz.Perturbation.CriticalSet
+public import SymplecticGeometry.Geometry.Symplectic.Lefschetz.Perturbation.CriticalPoint.Correction
+
+/-!
+# The corrections of a pair at a base point or a critical point
+
+In Donaldson's construction of Lefschetz pencils, a pair `s` of sections of `PowerBundle P k` is
+changed by a sum `∑ i ∈ S, t i` of pairs `t i`, each centred at a point `x i`, with radius `r`.
+Each summand is of one of three kinds:
+
+* at a zero `x` of `s`, both components get their base-point corrections at `x`;
+* at a point `x` of `pencilCriticalSet J k s` with `‖s x‖ ≤ 2 * ‖(s x).1‖`, the second component
+  loses its critical-point correction with shift `c`;
+* at a point `x` of that set with `2 * ‖(s x).1‖ < ‖s x‖`, the first component loses the
+  critical-point correction of the swapped pair with shift `c`.
+
+This file names that condition, so that the results on the summed pair state it once.
+
+## Main definitions
+
+* `SymplecticGeometry.RescaledUnitaryCharts.IsPairCorrection`: `t` is a correction of `s` at `x`
+  of one of the three kinds above, with radius `r` and shift `c`.
+
+## Main results
+
+* `SymplecticGeometry.RescaledUnitaryCharts.isPairCorrection_iff`: the three cases.
+* `SymplecticGeometry.RescaledUnitaryCharts.IsPairCorrection.basePoint`,
+  `SymplecticGeometry.RescaledUnitaryCharts.IsPairCorrection.criticalPoint` and
+  `SymplecticGeometry.RescaledUnitaryCharts.IsPairCorrection.criticalPoint_swap`: the corrections
+  of each kind.
+* `SymplecticGeometry.RescaledUnitaryCharts.IsPairCorrection.eq_zero_or_mem_pencilCriticalSet`:
+  the centre of a correction is a zero of the pair or one of its critical points.
+* `SymplecticGeometry.RescaledUnitaryCharts.IsPairCorrection.apply_eq_zero`: for `r > 0`, such a
+  correction vanishes off the image under `(D.chart k x).symm` of the open ball of radius `r`.
+
+## References
+
+* [S. K. Donaldson, *Lefschetz pencils on symplectic manifolds*][Donaldson1999]
+* [D. McDuff and D. Salamon, *Introduction to Symplectic Topology*][McDuffSalamon2017], §7.4
+-/
+
+public section
+
+open Bundle TauCeti Metric
+open scoped Manifold ContDiff
+
+namespace SymplecticGeometry
+
+namespace RescaledUnitaryCharts
+
+variable {E H M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [TopologicalSpace H]
+  {I : ModelWithCorners ℝ E H} [TopologicalSpace M] [ChartedSpace H M]
+  [IsManifold I ∞ M] {ι : Type*} [Fintype ι] [DecidableEq ι]
+  {P : M → Type*} [TopologicalSpace (TotalSpace Circle P)] [∀ x, TopologicalSpace (P x)]
+  [FiberBundle Circle P] [∀ x, MulAction Circleᵐᵒᵖ (P x)] [PrincipalBundle Circle P]
+  [ContMDiffFiberBundle ∞ Circle P I (𝓡 1)]
+  {σ : SmoothTwoForm I M} {J : SmoothAlmostComplexStructure I M}
+  {α : SmoothForm (I.prod (𝓡 1)) (ManifoldTotalSpace Circle P) ℝ 1} {k₀ : ℕ} {ρ₀ : ℝ}
+  (D : RescaledUnitaryCharts P σ J α ι k₀ ρ₀)
+
+/-- The pair `t` is a **correction of the pair `s` at `x`**, with radius `r` and shift `c`, of
+one of three kinds: `x` is a zero of `s` and `t` is the pair of base-point corrections of the
+two components of `s` at `x`; or `x` is a point of `pencilCriticalSet J k s` with
+`‖s x‖ ≤ 2 * ‖(s x).1‖` and `t` is `(0, -c₂)` for `c₂` the critical-point correction of `s` at
+`x` with shift `c`; or `x` is a point of that set with `2 * ‖(s x).1‖ < ‖s x‖` and `t` is
+`(-c₁, 0)` for `c₁` the critical-point correction of the swapped pair at `x` with shift `c`. -/
+def IsPairCorrection (k : ℕ) (s : Π y, PowerBundle P k y × PowerBundle P k y) (r : ℝ) (x : M)
+    (c : ℂ) (t : Π y, PowerBundle P k y × PowerBundle P k y) : Prop :=
+  (s x = 0 ∧ t = fun y ↦
+    (D.basePointCorrection k x r (fun y ↦ (s y).1) y,
+      D.basePointCorrection k x r (fun y ↦ (s y).2) y)) ∨
+  (x ∈ pencilCriticalSet J k s ∧ ‖s x‖ ≤ 2 * ‖(s x).1‖ ∧
+    t = fun y ↦ (0, -D.criticalPointCorrection k x r c s y)) ∨
+  (x ∈ pencilCriticalSet J k s ∧ 2 * ‖(s x).1‖ < ‖s x‖ ∧
+    t = fun y ↦ (-D.criticalPointCorrection k x r c (fun y ↦ (s y).swap) y, 0))
+
+variable {D} {k : ℕ} {s t : Π y, PowerBundle P k y × PowerBundle P k y} {r : ℝ} {x : M} {c : ℂ}
+
+/-- The three kinds of corrections of a pair. -/
+theorem isPairCorrection_iff :
+    D.IsPairCorrection k s r x c t ↔
+      (s x = 0 ∧ t = fun y ↦
+        (D.basePointCorrection k x r (fun y ↦ (s y).1) y,
+          D.basePointCorrection k x r (fun y ↦ (s y).2) y)) ∨
+      (x ∈ pencilCriticalSet J k s ∧ ‖s x‖ ≤ 2 * ‖(s x).1‖ ∧
+        t = fun y ↦ (0, -D.criticalPointCorrection k x r c s y)) ∨
+      (x ∈ pencilCriticalSet J k s ∧ 2 * ‖(s x).1‖ < ‖s x‖ ∧
+        t = fun y ↦ (-D.criticalPointCorrection k x r c (fun y ↦ (s y).swap) y, 0)) :=
+  Iff.rfl
+
+/-- At a zero `x` of `s`, the pair of base-point corrections of the two components of `s` at
+`x` is a correction of `s` at `x`. -/
+theorem IsPairCorrection.basePoint (h : s x = 0) :
+    D.IsPairCorrection k s r x c fun y ↦
+      (D.basePointCorrection k x r (fun y ↦ (s y).1) y,
+        D.basePointCorrection k x r (fun y ↦ (s y).2) y) :=
+  isPairCorrection_iff.2 (.inl ⟨h, rfl⟩)
+
+/-- At a point `x` of `pencilCriticalSet J k s` with `‖s x‖ ≤ 2 * ‖(s x).1‖`, the pair
+`(0, -c₂)`, for `c₂` the critical-point correction of `s` at `x` with shift `c`, is a
+correction of `s` at `x`. -/
+theorem IsPairCorrection.criticalPoint (hx : x ∈ pencilCriticalSet J k s)
+    (h : ‖s x‖ ≤ 2 * ‖(s x).1‖) :
+    D.IsPairCorrection k s r x c fun y ↦ (0, -D.criticalPointCorrection k x r c s y) :=
+  isPairCorrection_iff.2 (.inr (.inl ⟨hx, h, rfl⟩))
+
+/-- At a point `x` of `pencilCriticalSet J k s` with `2 * ‖(s x).1‖ < ‖s x‖`, the pair
+`(-c₁, 0)`, for `c₁` the critical-point correction of the swapped pair at `x` with shift `c`,
+is a correction of `s` at `x`. -/
+theorem IsPairCorrection.criticalPoint_swap (hx : x ∈ pencilCriticalSet J k s)
+    (h : 2 * ‖(s x).1‖ < ‖s x‖) :
+    D.IsPairCorrection k s r x c fun y ↦
+      (-D.criticalPointCorrection k x r c (fun y ↦ (s y).swap) y, 0) :=
+  isPairCorrection_iff.2 (.inr (.inr ⟨hx, h, rfl⟩))
+
+/-- The centre of a correction of a pair is a zero of the pair or a point of
+`pencilCriticalSet J k s`. -/
+theorem IsPairCorrection.eq_zero_or_mem_pencilCriticalSet (h : D.IsPairCorrection k s r x c t) :
+    s x = 0 ∨ x ∈ pencilCriticalSet J k s := by
+  rcases isPairCorrection_iff.1 h with ⟨h, -⟩ | ⟨hx, -⟩ | ⟨hx, -⟩
+  exacts [.inl h, .inr hx, .inr hx]
+
+/-- For `r > 0`, a correction of a pair at `x` with radius `r` vanishes off the image under
+`(D.chart k x).symm` of the open ball of radius `r`. -/
+theorem IsPairCorrection.apply_eq_zero (h : D.IsPairCorrection k s r x c t) (hr : 0 < r) {y : M}
+    (hy : y ∉ (D.chart k x).symm '' ball 0 r) : t y = 0 := by
+  rcases isPairCorrection_iff.1 h with ⟨-, rfl⟩ | ⟨-, -, rfl⟩ | ⟨-, -, rfl⟩
+  · simp only [D.basePointCorrection_apply_eq_zero hr _ hy, Prod.mk_zero_zero]
+  · simp only [D.criticalPointCorrection_apply_eq_zero hr _ _ hy, neg_zero, Prod.mk_zero_zero]
+  · simp only [D.criticalPointCorrection_apply_eq_zero hr _ _ hy, neg_zero, Prod.mk_zero_zero]
+
+end RescaledUnitaryCharts
+
+end SymplecticGeometry
+
+end

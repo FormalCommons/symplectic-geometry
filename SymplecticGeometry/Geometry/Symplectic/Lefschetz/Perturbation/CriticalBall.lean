@@ -55,10 +55,10 @@ centre, for `r` small, `c` small against `r ^ 2` and `k` large.
 
 The last two results give the comparison for the pencil quotient of the swapped corrected pair
 `fun x ↦ (s' x).swap`, which is `f⁻¹`, at the points of the ball where the second component of
-`s'` does not vanish. On the ball the first component of `s'` is that of `s k`, whose norm stays
-at least `η / 4` for a small radius
-(`IsAsymptoticallyHolomorphic.exists_eventually_half_le_norm_reading`,
-`RescaledUnitaryCharts.norm_reading`), so `f` does not vanish there. Then
+`s'` does not vanish. On the ball the first component of `s'` is that of `s k`, whose reading
+does not vanish for a small radius
+(`IsAsymptoticallyHolomorphic.exists_eventually_reading_fst_ne_zero`), so `f` does not vanish
+there. Then
 `norm_dbarFunction_pencilQuotient_swap_lt_norm_delFunction_pencilQuotient_swap_iff` carries the
 comparison from `f` to `f⁻¹`, as in `RegularPoint.lean`.
 
@@ -118,8 +118,8 @@ theorem norm_dbarFunction_lt_norm_delFunction_of_mem_criticalBall
       D hg hJ hα hρ₀ hη hs₁
   obtain ⟨Cd, hCd⟩ :=
     IsAsymptoticallyHolomorphic.exists_norm_flatDbarWith_quotientModel_le D hg hJ hα hρ₀ hη hs₀ hs₁
-  obtain ⟨R₀, hR₀, hlow⟩ := IsAsymptoticallyHolomorphic.exists_eventually_half_le_norm_reading
-    D hg hJ hα hρ₀ (half_pos hη) hs₀
+  obtain ⟨R₀, hR₀, hlow⟩ := IsAsymptoticallyHolomorphic.exists_eventually_reading_fst_ne_zero
+    D hg hJ hα hρ₀ hη hs₀
   set C := max C₁ 1
   have hC : 0 < C := lt_of_lt_of_le one_pos (le_max_right _ _)
   set c₀ := η' / (192 * C)
@@ -158,9 +158,8 @@ theorem norm_dbarFunction_lt_norm_delFunction_of_mem_criticalBall
   -- On the ball of radius `r / 2`, `q'` is the model, so `e` vanishes there.
   have hin : ‖z‖ < r / 2 → e = 0 := fun hz2 ↦ by
     have hne : ∀ w ∈ Metric.closedBall (0 : StdSpace ι) (r / 2),
-        D.reading k y (fun x ↦ (s k x).1) w ≠ 0 := fun w hw ↦ norm_pos_iff.1
-      ((by positivity : 0 < η / 2 / 2).trans_le (hlowk y (by linarith) w
-        (Metric.closedBall_subset_ball (by linarith) hw)))
+        D.reading k y (fun x ↦ (s k x).1) w ≠ 0 := fun w hw ↦
+      hlowk y hy hy₁ w (Metric.closedBall_subset_ball (by linarith) hw)
     have hEq := D.quotientReading_sub_criticalPointCorrection_eqOn hk y
       (by linarith : r / 2 < ρ₀ * √k) c hne
     have hev : q' - m =ᶠ[nhds z] fun _ ↦ 0 :=
@@ -292,17 +291,15 @@ theorem norm_dbarFunction_swap_lt_norm_delFunction_swap_of_mem_criticalBall
             ((D.chart k y).symm z)‖ := by
   obtain ⟨R₁, hR₁, c₀, hc₀, hball⟩ :=
     D.norm_dbarFunction_lt_norm_delFunction_of_mem_criticalBall hg hJ hα hρ₀ hη hη' hs₀ hs₁ ht
-  obtain ⟨R₀, hR₀, hlow⟩ := IsAsymptoticallyHolomorphic.exists_eventually_half_le_norm_reading
-    D hg hJ hα hρ₀ (half_pos hη) hs₀
+  obtain ⟨R₀, hR₀, hlow⟩ := IsAsymptoticallyHolomorphic.exists_eventually_reading_fst_ne_zero
+    D hg hJ hα hρ₀ hη hs₀
   refine ⟨min R₀ R₁, lt_min hR₀ hR₁, c₀, hc₀, fun r hr hrR ↦ ?_⟩
   filter_upwards [hball r hr (hrR.trans (min_le_right _ _)), hlow]
     with k hk hlowk y hy hy₁ hdel c hc z hz hz0 h₁
   -- The first component, which the correction leaves alone, does not vanish on the ball.
   have h₀ : (s k ((D.chart k y).symm z)).1 ≠ 0 := by
-    have h := hlowk y (by linarith) z
-      (Metric.ball_subset_ball (hrR.trans (min_le_left _ _)) hz)
-    rw [norm_reading] at h
-    exact norm_pos_iff.1 ((by positivity : (0 : ℝ) < η / 2 / 2).trans_le h)
+    have h := hlowk y hy hy₁ z (Metric.ball_subset_ball (hrR.trans (min_le_left _ _)) hz)
+    rwa [Ne, reading_eq_zero_iff] at h
   set s' : Π x, PowerBundle P k x × PowerBundle P k x :=
     fun x ↦ ((s k x).1, (s k x).2 - D.criticalPointCorrection k y r c (s k) x)
   rw [norm_dbarFunction_pencilQuotient_swap_lt_norm_delFunction_pencilQuotient_swap_iff

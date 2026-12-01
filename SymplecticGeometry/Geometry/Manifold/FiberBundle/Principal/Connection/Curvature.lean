@@ -10,7 +10,6 @@ public import TauCeti.Geometry.Manifold.DifferentialForm.MapCoeff
 import TauCeti.Geometry.Manifold.DifferentialForm.VectorField
 import TauCeti.Geometry.Manifold.MFDeriv.NormedSpace
 public import TauCeti.Geometry.Manifold.DifferentialForm.Gauge.Curvature
-import SymplecticGeometry.Geometry.Manifold.DifferentialForm.GaugeCurvature
 import SymplecticGeometry.Geometry.Manifold.FiberBundle.Principal.BasicForm
 import SymplecticGeometry.LinearAlgebra.Alternating.Conormal
 
@@ -24,8 +23,9 @@ of `𝔤` (`GroupLieAlgebra.bracketL`). This is Tau Ceti's `TauCeti.gaugeCurvatu
 `GroupLieAlgebra.bracketL IG G`, and on a pair of tangent vectors it is
 `F_A(v, w) = d A(v, w) + [A v, A w]`
 (`TauCeti.gaugeCurvature_val`). The definition needs no principal bundle, and its naturality
-and the structure equation hold for any bracket
-(`SymplecticGeometry/Geometry/Manifold/DifferentialForm/GaugeCurvature.lean`). This file proves
+(`TauCeti.mapCoeff_gaugeCurvature`) and the structure equation
+(`SymplecticGeometry/Geometry/Manifold/DifferentialForm/GaugeCurvature.lean`) hold for any
+bracket. This file proves
 the properties of the curvature of a connection form on the total space of a principal bundle.
 
 ## Main results
@@ -91,7 +91,7 @@ theorem mpullback_op_smul_gaugeCurvature
       SmoothForm.mapCoeff (F := EG) (G := EG) (adjointContinuousLinearMap (I := IG) g⁻¹)
         (gaugeCurvature (GroupLieAlgebra.bracketL IG G) A) := by
   rw [mpullback_gaugeCurvature, hA.mpullback_op_smul,
-    gaugeCurvature_mapCoeff (𝔨 := EG) (𝔨' := EG) _ _ _ fun a b ↦
+    ← mapCoeff_gaugeCurvature (𝔨 := EG) (𝔩 := EG) _ _ _ fun a b ↦
       GroupLieAlgebra.adjointContinuousLinearMap_bracketL (I := IG) g⁻¹ a b]
 
 section Tensorial

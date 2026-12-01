@@ -99,17 +99,26 @@ derivative on $TM$. In the statements,
 - **Kähler pairs.** `TauCeti.SmoothTwoForm.IsKahler` with `isKahler_iff`
   (closed, compatible, `J.nijenhuis = 0`), and `TauCeti.SmoothForm.IsClosed`
   (`mextDeriv σ.val = 0`).
-- **Missing.** Apart from the anticommutation below, none of the identities
-  of either milestone is in Mathlib or Tau Ceti (the atlas page's Lean
-  correspondence finds none, and a search of the pinned trees for `hom`
-  applied to `toEndomorphism`, *almost Kähler* and *nearly Kähler* finds
-  only prose in Tau Ceti's Seiberg–Witten files).
+- **The derivative of an orthogonal `J`.** Tau Ceti's
+  `Geometry/Symplectic/Manifold/Kahler/Connection.lean`, for a smooth
+  metric and an orthogonal `J`, has the skew-adjointness of $\nabla_uJ$
+  (`inner_hom_apply_left_eq_neg_swap`), $d\omega$ as the cyclic sum of
+  $\langle(\nabla_uJ)v,w\rangle$ for the Kähler two-form
+  $\omega=\langle J\cdot,\cdot\rangle$ (`mextDeriv_kahlerTwoForm_eq_cyclic`;
+  $\omega=\sigma$ under `hJ` by `kahlerTwoForm_eq_of_inner_eq`), the
+  equivalence of $\nabla J=0$ with $d\omega=0$ and $N_J=0$
+  (`hom_eq_zero_iff_isClosed_and_nijenhuis_eq_zero`), and its Kähler form
+  `SmoothTwoForm.Compatible.isKahler_iff_leviCivita_hom_eq_zero`. Its
+  `Nijenhuis/CovariantDerivative.lean` has the formula of $N_J$ through a
+  torsion-free connection (`nijenhuis_eq_hom_of_isTorsionFree`).
+- **Missing.** The other identities of the two milestones,
+  $(\nabla_u\sigma)(v,w)=\langle(\nabla_uJ)v,w\rangle$,
+  $\nabla_{Jv}J=-J\nabla_vJ$ and the formula for
+  $\langle N_J(u,v),w\rangle$, are not in Mathlib or Tau Ceti.
   The anticommutation $(\nabla_vJ)J+J(\nabla_vJ)=0$ is Tau Ceti's
   `CovariantDerivative.hom_apply_apply_anticomm`, in pointwise form, with
   the differentiability of `J` from Tau Ceti's
-  `mdifferentiableAt_toEndomorphism`; the formula of $N_J$
-  through a torsion-free connection is built by *Nijenhuis tensor*
-  (`Nijenhuis.lean`, #863).
+  `mdifferentiableAt_toEndomorphism`.
 
 ## Decisions
 
@@ -117,9 +126,11 @@ derivative on $TM$. In the statements,
 
 1. **How $g_J$ is installed.** In two layers.
    - The identities are proved for a `RiemannianBundle` instance on
-     $TM$, taken as a variable together with
-     `[IsContMDiffRiemannianBundle I 1 E (fun x : M ↦ TangentSpace I x)]`
-     (which Mathlib's `IsLeviCivitaConnection` needs), the hypothesis
+     $TM$, taken as a variable. Each lemma states the regularity of the
+     metric that it uses: none for `inner_hom_apply_apply_eq`,
+     `[IsContMDiffRiemannianBundle I 1 E (fun x : M ↦ TangentSpace I x)]` for
+     `hom_hom_flat_apply_eq_inner`, and `∞` for `hom_apply_eq_neg_comp`, which
+     uses Tau Ceti's `Kahler/Connection.lean`. They take the hypothesis
      `hJ : ∀ x u v, ⟪u, v⟫ = σ.eval₂ x u (J x v)` of Tau Ceti's
      `AlmostComplex/Metric.lean`, and any `cov` with
      `cov.IsLeviCivitaConnection` (or only `cov.IsMetricCompatible`, or only
@@ -179,15 +190,17 @@ follow.
 | File | Contents |
 |---|---|
 | `Geometry/Manifold/VectorBundle/CovariantDerivative/TwoForm.lean` | $d\sigma$ as the cyclic sum of $\nabla\sigma$ plus torsion terms, and without them for a torsion-free connection; namespace `CovariantDerivative` |
-| `Geometry/Symplectic/Manifold/AlmostComplex/LeviCivita.lean` | the second, third and fourth identities, and the first milestone; namespace `TauCeti.SmoothAlmostComplexStructure`, the milestone in `TauCeti.SmoothTwoForm.Compatible` |
-| `Geometry/Symplectic/Manifold/Kahler.lean` | the identity for $\langle N_J(u,v),w\rangle$, the equivalence of $\nabla J=0$ with $d\sigma=0$ and $N_J=0$, the Kähler form of it, and the second milestone; same namespaces |
+| `Geometry/Symplectic/Manifold/AlmostComplex/LeviCivita.lean` | the fourth identity, $\nabla_u\sigma$ through $\nabla_uJ$, and the first milestone; namespace `TauCeti.SmoothAlmostComplexStructure`, the milestone in `TauCeti.SmoothTwoForm.Compatible` |
+| `Geometry/Symplectic/Manifold/Kahler.lean` | the identity for $\langle N_J(u,v),w\rangle$ and the second milestone; same namespaces |
 | `LinearAlgebra/ComplexStructure/Trilinear.lean` | the algebraic step of the fourth identity; namespace `LinearMap` |
 
-`TwoForm.lean` uses only Mathlib and Tau Ceti. `Trilinear.lean` uses only
-Mathlib. `LeviCivita.lean` imports `TwoForm.lean`, `Trilinear.lean`,
-*Almost complex manifolds*' `Metric.lean` and Tau Ceti's
-`Geometry/Symplectic/Manifold/AlmostComplex/Basic.lean`. `Kahler.lean` imports `LeviCivita.lean` and *Nijenhuis
-tensor*'s `Nijenhuis.lean`.
+`TwoForm.lean` uses only Mathlib and Tau Ceti. It is standalone
+infrastructure: no file of the part imports it, since the third identity
+comes from Tau Ceti's `Kahler/Connection.lean`. `Trilinear.lean` uses only
+Mathlib. Of the library's files, `LeviCivita.lean` imports
+`Trilinear.lean` and *Almost complex manifolds*' `Metric.lean`, and
+`Kahler.lean` imports `LeviCivita.lean` and `Metric.lean`; the rest of
+their imports are Mathlib's and Tau Ceti's.
 
 ## Definitions and their API
 
@@ -241,33 +254,30 @@ whose steps the proof follows for scalar forms.
 ### `Geometry/Symplectic/Manifold/AlmostComplex/LeviCivita.lean`
 
 Variables: `[RiemannianBundle (fun x : M ↦ TangentSpace I x)]`,
-`[IsContMDiffRiemannianBundle I 1 E (fun x : M ↦ TangentSpace I x)]`,
 `{σ} {J} {cov}`, `hJ : ∀ x u v, ⟪u, v⟫ = σ.eval₂ x u (J x v)`, and
 `D := cov.hom cov J.toEndomorphism x`. In the namespace
 `TauCeti.SmoothAlmostComplexStructure`:
 
 - `inner_apply_left_of_inner_eq (hJ) x u w : ⟪J x u, w⟫ = σ.eval₂ x u w` and
-  `inner_apply_left_eq_neg (hJ) x u w : ⟪J x u, w⟫ = -⟪u, J x w⟫`, the
-  page's $\sigma(u,w)=\langle Ju,w\rangle$ and the skew-adjointness of $J$, are in
-  *Almost complex manifolds*' `Metric.lean`, with the other consequences of
-  `hJ`. The first is Tau Ceti's, in its `AlmostComplex/Metric.lean`, which
-  `Metric.lean` imports; the library's copy of it was deleted by the move to
-  `c9d170eed5a8` (#2025).
-- `inner_hom_apply_eq_neg (hJ) (hcov : cov.IsMetricCompatible) x u v w :
-  ⟪D u v, w⟫ = -⟪v, D u w⟫`: the second identity, from
-  `IsMetricCompatible.inner_hom_eq_neg` and `inner_apply_left_eq_neg`.
-- `hom_hom_flat_apply_eq_inner (hJ) (hcov : cov.IsMetricCompatible) x u v w :
+  `inner_apply_apply_of_inner_eq (hJ) x u w : ⟪J x u, J x w⟫ = ⟪u, w⟫`, the
+  page's $\sigma(u,w)=\langle Ju,w\rangle$ and the orthogonality of $J$, are
+  Tau Ceti's, in its `AlmostComplex/Metric.lean`; the skew-adjointness of an
+  orthogonal $J$ is Tau Ceti's `inner_apply_left_eq_neg_swap` there.
+- The second identity, $\langle D u v, w\rangle = -\langle D u w, v\rangle$,
+  is Tau Ceti's `inner_hom_apply_left_eq_neg_swap` (`Kahler/Connection.lean`),
+  for an orthogonal $J$ and a metric connection.
+- `hom_hom_flat_apply_eq_inner [IsContMDiffRiemannianBundle I 1 E _] (hJ)
+  (hcov : cov.IsMetricCompatible) x u v w :
   cov.hom (cov.hom (CovariantDerivative.trivial ℝ)) σ.flat x u v w = ⟪D u v, w⟫`:
   $(\nabla_u\sigma)(v,w)=\langle(\nabla_uJ)v,w\rangle$, from
   `inner_apply_left_of_inner_eq`, `hom_hom_apply`, `hom_apply` and metric
   compatibility on extended fields.
-- `mextDeriv_apply_eq_inner (hJ) (hcov : cov.IsLeviCivitaConnection) x u v w`:
-  ```
-  TauCeti.mextDeriv σ.val x ![u, v, w] = ⟪D u v, w⟫ + ⟪D v w, u⟫ + ⟪D w u, v⟫
-  ```
-  the third identity, from `mextDeriv_smoothTwoForm_of_torsion_eq_zero`
-  and the previous lemma.
-- `hom_apply_eq_neg_comp (hJ) (hcov : cov.IsLeviCivitaConnection)
+- The third identity, $d\sigma$ as the cyclic sum of $\langle D u v,
+  w\rangle$, is Tau Ceti's `mextDeriv_kahlerTwoForm_eq_cyclic` for a smooth
+  metric and a torsion-free metric connection, rewritten by
+  `kahlerTwoForm_eq_of_inner_eq (hJ)`.
+- `hom_apply_eq_neg_comp [IsContMDiffRiemannianBundle I ∞ E _] (hJ)
+  (hcov : cov.IsLeviCivitaConnection)
   (hσ : σ.IsClosed) x v : D (J x v) = -(J.toEndomorphism x).comp (D v)`:
   the fourth identity, from `LinearMap.apply_left_eq_apply_right_of_cyclic`
   for $\alpha(u,v,w)=\langle(\nabla_uJ)v,w\rangle$, whose hypotheses are
@@ -300,7 +310,8 @@ About 300 lines with `Trilinear.lean`.
 
 ### `Geometry/Symplectic/Manifold/Kahler.lean`
 
-With the variables of `LeviCivita.lean`, in the namespace
+With the variables of `LeviCivita.lean`, the metric smooth
+(`[IsContMDiffRiemannianBundle I ∞ E _]`), in the namespace
 `TauCeti.SmoothAlmostComplexStructure`:
 
 - `inner_nijenhuis_eq (hJ) (hcov : cov.IsLeviCivitaConnection) x u v w`:
@@ -309,19 +320,16 @@ With the variables of `LeviCivita.lean`, in the namespace
     TauCeti.mextDeriv σ.val x ![J x u, v, w] + TauCeti.mextDeriv σ.val x ![u, J x v, w] +
       2 * ⟪J x (D w u), v⟫
   ```
-  equation (4.2.4), from the connection formula of `Nijenhuis.lean` and
+  equation (4.2.4), from Tau Ceti's `nijenhuis_eq_hom_of_isTorsionFree` and
   the first three identities. With $\alpha$ as above, both sides reduce to
   $\alpha(Ju,v,w)+\alpha(u,Jv,w)-\alpha(v,Ju,w)-\alpha(Jv,u,w)$, the
   terms $\alpha(w,Ju,v)$ and $\alpha(w,u,Jv)$ cancelling against the last
   summand.
-- `hom_toEndomorphism_eq_zero_iff (hJ) (hcov : cov.IsLeviCivitaConnection) :
-  cov.hom cov J.toEndomorphism = 0 ↔ σ.IsClosed ∧ J.nijenhuis = 0`. If
-  $\nabla J=0$, the third identity gives $d\sigma=0$ and the connection
-  formula $N_J=0$; conversely `inner_nijenhuis_eq` gives
-  $\langle J(\nabla_wJ)u,v\rangle=0$ for all $v$, so $\nabla_wJ=0$.
-- `hom_toEndomorphism_eq_zero_iff_isKahler (hJ) (hcov) :
-  cov.hom cov J.toEndomorphism = 0 ↔ σ.IsKahler J`, by `isKahler_iff` and
-  `compatible_of_inner_eq`.
+
+The equivalence of $\nabla J=0$ with $d\sigma=0$ and $N_J=0$ is Tau Ceti's
+`hom_eq_zero_iff_isClosed_and_nijenhuis_eq_zero`, rewritten by
+`kahlerTwoForm_eq_of_inner_eq (hJ)`, and its Kähler form for a compatible
+pair is Tau Ceti's `SmoothTwoForm.Compatible.isKahler_iff_leviCivita_hom_eq_zero`.
 
 In the namespace `TauCeti.SmoothTwoForm`:
 
@@ -337,21 +345,19 @@ In the namespace `TauCeti.SmoothTwoForm`:
   ```
   Milestone: *Parallel almost complex structures and the Kähler condition*,
   with $N_J=0$ in condition 2, as the page asks.
-- `Compatible.leviCivita_hom_toEndomorphism_eq_zero_iff_isKahler
-  (hJ : σ.Compatible J)`: under the same `letI`, `∇J = 0 ↔ σ.IsKahler J`.
 
 About 250 lines.
 
 ## What it uses
 
 - From Tau Ceti: `Compatible.metric` and `metric_inner` (`TauCeti/Geometry/Symplectic/Manifold/AlmostComplex/CompatibleMetric.lean`), in the
-  milestone of `LeviCivita.lean`; `inner_apply_left_of_inner_eq`
-  (`TauCeti/Geometry/Symplectic/Manifold/AlmostComplex/Metric.lean`), in its identities.
-- From *Almost complex manifolds*: `Metric.lean` (#860), for `inner_apply_left_eq_neg`, in its
-  identities.
-- From *Nijenhuis tensor*: `Nijenhuis.lean`, for the formula of $N_J$
-  through a torsion-free connection, in `Kahler.lean` (#863). The
-  differentiability of `J` as a section of `End(TM)`, which Tau Ceti's
+  milestone of `LeviCivita.lean`; `inner_apply_left_of_inner_eq`,
+  `inner_apply_apply_of_inner_eq`, `inner_apply_left_eq_neg_swap` and
+  `kahlerTwoForm_eq_of_inner_eq`
+  (`TauCeti/Geometry/Symplectic/Manifold/AlmostComplex/Metric.lean`), in its identities;
+  the lemmas of `Kahler/Connection.lean` and `Nijenhuis/CovariantDerivative.lean`
+  named in *What there is*, in both files.
+- The differentiability of `J` as a section of `End(TM)`, which Tau Ceti's
   $\nabla J$ and its anticommutation lemma
   `CovariantDerivative.hom_apply_apply_anticomm` take, in `LeviCivita.lean`,
   is Tau Ceti's `mdifferentiableAt_toEndomorphism`.

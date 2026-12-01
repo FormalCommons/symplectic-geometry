@@ -850,7 +850,7 @@ its derivative: `dρ (C.cplx Z) = Complex.I • dρ Z`.
   `φ : G →* unitarySubgroup (GL (Fin (n + 1)) ℂ)` (here `ρ ∘ C.toHom` with
   values in the unitary group), a constant multiple
   of Tau Ceti's `TauCeti.ComplexProjectiveSpace.unitaryMomentMap` composed
-  with `dφ` and `realDiffeomorphProjectivization`, and
+  with `dφ` and `(diffeomorphProjectivization n ω).restrictScalars' ℝ`, and
   `isEquivariantMomentMap_neg_projectivizationMoment` for the *Sign*
   convention. It is transported from `isMomentMap_unitaryMomentMap` and
   `unitaryMomentMap_smul`, not derived again; the constant comes from
