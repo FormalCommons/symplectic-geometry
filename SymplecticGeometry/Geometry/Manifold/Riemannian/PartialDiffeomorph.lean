@@ -17,11 +17,7 @@ import SymplecticGeometry.Geometry.Manifold.ContMDiff.Indicator
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.Constancy
 import Mathlib.Analysis.Calculus.ContDiff.FiniteDimension
 import Mathlib.Analysis.InnerProductSpace.GramMatrix
-import Mathlib.Analysis.SpecialFunctions.Sqrt
 import Mathlib.Topology.Order.Compact
-import TauCeti.Geometry.Manifold.ContMDiff.MFDeriv
-import TauCeti.Geometry.Manifold.VectorField.Regularity
-import Mathlib.Geometry.Manifold.MFDeriv.FDeriv
 
 /-!
 # The metric in a chart, and bounds for a partial diffeomorphism on a compact set
@@ -61,8 +57,7 @@ injective (`TauCeti.riemannianJacobian_pos`), and continuous
   metric in the chart is positive on nonzero vectors.
 * `PartialDiffeomorph.contDiffOn_gramInChart`: the metric in the chart is smooth on `ψ.target`,
   and so are the entries of the inverse of its Gram matrix in a basis
-  (`PartialDiffeomorph.contDiffOn_inv_gramInChart_apply`), and so is the Riemannian Jacobian of
-  `ψ.symm` (`PartialDiffeomorph.contDiffOn_riemannianJacobian_symm`).
+  (`PartialDiffeomorph.contDiffOn_inv_gramInChart_apply`).
 * `PartialDiffeomorph.gramInChart_trans_apply`: how the metric in the chart changes when the chart
   is followed by a partial diffeomorphism of `E`.
 * `PartialDiffeomorph.gramInChart_extChartPartialDiffeomorph`: for the atlas chart at `x`, its
@@ -81,9 +76,8 @@ injective (`TauCeti.riemannianJacobian_pos`), and continuous
   point `x` is bounded by that constant times the derivative at `ψ x`.
 * `PartialDiffeomorph.exists_mul_norm_le_norm_mvfderiv_le`: two-sided bounds for the differential
   of `ψ` on a compact subset of `ψ.source`.
-* `PartialDiffeomorph.riemannianJacobian_symm_pos` and
-  `PartialDiffeomorph.exists_le_riemannianJacobian_symm_le`: the Riemannian Jacobian of `ψ.symm`
-  is positive on `ψ.target`, and bounded above and away from zero on a compact subset of it.
+* `PartialDiffeomorph.exists_le_riemannianJacobian_symm_le`: the Riemannian Jacobian of `ψ.symm`
+  is bounded above and away from zero on a compact subset of `ψ.target`.
 
 ## References
 
@@ -183,14 +177,8 @@ variable [FiniteDimensional ℝ E] [IsManifold I ∞ M] (ψ : PartialDiffeomorph
 theorem contDiffOn_gramInChart
     [IsContMDiffRiemannianBundle I ∞ E (fun x : M ↦ TangentSpace I x)] :
     ContDiffOn ℝ ∞ (gramInChart ψ) ψ.target := by
-  refine contDiffOn_clm_apply.2 fun v ↦ contDiffOn_clm_apply.2 fun w y hy ↦ ?_
-  have hψ : ContMDiffAt 𝓘(ℝ, E) I ∞ ψ.symm y :=
-    ψ.symm.contMDiffAt hy
-  have hs (v : E) := hψ.mfderiv_apply_sectionAlong (b := id) (s := fun _ ↦ v)
-    (contMDiff_tangentBundleModelSpaceHomeomorph_symm_prodMk_const 𝓘(ℝ, E) v ∞).contMDiffAt
-    (by simp)
-  exact (contMDiffAt_iff_contDiffAt.1 (ContMDiffAt.inner_bundle (F := E)
-    (E := fun x : M ↦ TangentSpace I x) (b := ψ.symm) (hs v) (hs w))).contDiffWithinAt
+  refine contDiffOn_clm_apply.2 fun v ↦ contDiffOn_clm_apply.2 fun w ↦ ?_
+  exact ψ.symm.contMDiffOn.contDiffOn_inner_mfderiv (by simp) ψ.open_target v w
 
 /-- The entries of the inverse of the Gram matrix of a basis `b` of `E` for the metric in a chart
 are smooth on the target of the chart. -/
@@ -227,33 +215,6 @@ theorem gramInChart_extChartPartialDiffeomorph [FiniteDimensional ℝ E] [IsMani
     -- The two sides differ only in the types `E` and `TangentSpace 𝓘(ℝ, E) y` of the vector.
     rfl
   rw [gramInChart_apply, Riemannian.Tensor.chartGramMatrix_apply, hframe, hframe, hsymm]
-
-/-- The Riemannian Jacobian of `ψ.symm`, for a partial diffeomorphism `ψ` from `M` onto an open
-subset of `E` and any basis of `E`, is positive on `ψ.target`. -/
-theorem riemannianJacobian_symm_pos {ι : Type*} [Fintype ι] [DecidableEq ι]
-    (ψ : PartialDiffeomorph I 𝓘(ℝ, E) M E n) (hn : n ≠ 0) (b : Module.Basis ι ℝ E) {y : E}
-    (hy : y ∈ ψ.target) : 0 < TauCeti.riemannianJacobian (I := I) b ψ.symm y :=
-  TauCeti.riemannianJacobian_pos b (ψ.symm.isInvertible_mfderiv hn hy).injective
-
-/-- The Riemannian Jacobian of `ψ.symm` for a basis `b` of `E`, the square root of the determinant
-of the Gram matrix of `b` for the metric in the chart, is smooth on the target of the chart. -/
-theorem contDiffOn_riemannianJacobian_symm [FiniteDimensional ℝ E] [IsManifold I ∞ M]
-    [IsContMDiffRiemannianBundle I ∞ E (fun x : M ↦ TangentSpace I x)]
-    (ψ : PartialDiffeomorph I 𝓘(ℝ, E) M E ∞) {ι : Type*} [Fintype ι] [DecidableEq ι]
-    (b : Module.Basis ι ℝ E) :
-    ContDiffOn ℝ ∞ (TauCeti.riemannianJacobian (I := I) b ψ.symm) ψ.target := by
-  have h (y : E) : Matrix.gram ℝ (fun i ↦ mfderiv 𝓘(ℝ, E) I ψ.symm y (b i)) =
-      Matrix.of fun i j ↦ gramInChart ψ y (b i) (b j) := by
-    ext i j
-    rw [Matrix.gram_apply, Matrix.of_apply, gramInChart_apply]
-  have hJ : TauCeti.riemannianJacobian (I := I) b ψ.symm =
-      fun y ↦ √(Matrix.of fun i j ↦ gramInChart ψ y (b i) (b j)).det := by
-    ext y
-    rw [TauCeti.riemannianJacobian_eq_sqrt_det_gram, h]
-  rw [hJ]
-  exact (ContDiffOn.matrix_det fun i j ↦ contDiffOn_clm_apply.1
-    (contDiffOn_clm_apply.1 (contDiffOn_gramInChart ψ) (b i)) (b j)).sqrt
-    fun y hy ↦ (ψ.posDef_gramInChart (by simp) b hy).det_pos.ne'
 
 variable [IsManifold I 1 M] [IsContinuousRiemannianBundle E (fun x : M ↦ TangentSpace I x)]
 
@@ -406,7 +367,8 @@ theorem exists_le_riemannianJacobian_symm_le {ι : Type*} [Fintype ι] [Decidabl
   rcases K.eq_empty_or_nonempty with rfl | hne
   · exact ⟨1, C, one_pos, by simp⟩
   obtain ⟨y₀, hy₀, hmin⟩ := hK.exists_isMinOn hne hcont
-  exact ⟨_, C, ψ.riemannianJacobian_symm_pos hn b (hKψ hy₀), fun y hy ↦ ⟨hmin hy, hle y hy⟩⟩
+  exact ⟨_, C, TauCeti.riemannianJacobian_pos b
+    (ψ.symm.isInvertible_mfderiv hn (hKψ hy₀)).injective, fun y hy ↦ ⟨hmin hy, hle y hy⟩⟩
 
 end PartialDiffeomorph
 

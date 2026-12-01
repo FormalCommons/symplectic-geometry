@@ -253,7 +253,7 @@ theorem singularRelativeCap_singularHomologyCrossRelPair_ulift
           (TopPair.ofSubsetMap (fst X Y) (Set.mapsTo_preimage _ _)) p := by
       rw [← TopPair.singularCohomologyValueMap_comp, Iso.hom_inv_id,
         TopPair.singularCohomologyValueMap_id, Category.comp_id]
-    rw [← Category.assoc, TopPair.singularCohomologyValueMap_naturality] at h2
+    rw [← Category.assoc, TopPair.singularCohomologyMap_comp_homologyMap_linearYonedaObjMap] at h2
     rw [h1]
     conv_rhs => rw [← h2]
     rw [ModuleCat.comp_apply, ModuleCat.comp_apply]

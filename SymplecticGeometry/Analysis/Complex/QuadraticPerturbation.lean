@@ -224,15 +224,12 @@ theorem quadraticPerturbation_quadraticPerturbationDilate (c : ℂ)
 theorem norm_quadraticPerturbationDilate_le {c : ℂ} (hc : 1 ≤ ‖c‖)
     (w : EuclideanSpace ℂ (σ ⊕ Sym2 σ)) :
     ‖quadraticPerturbationDilate c w‖ ≤ ‖c‖ ^ 2 * ‖w‖ := by
-  have h : ‖quadraticPerturbationDilate c w‖ ≤ ‖(‖c‖ ^ 2 : ℝ) • w‖ := by
-    refine PiLp.norm_mono fun k ↦ ?_
-    rw [PiLp.smul_apply, norm_smul, Real.norm_of_nonneg (by positivity)]
-    rcases k with i | e
-    · rw [quadraticPerturbationDilate_apply_inl, norm_mul]
-      gcongr
-      nlinarith
-    · rw [quadraticPerturbationDilate_apply_inr, norm_mul, norm_pow]
-  rwa [norm_smul, Real.norm_of_nonneg (by positivity)] at h
+  refine PiLp.norm_le_mul_of_forall_norm_le_mul fun k ↦ ?_
+  rcases k with i | e
+  · rw [quadraticPerturbationDilate_apply_inl, norm_mul]
+    gcongr
+    nlinarith
+  · rw [quadraticPerturbationDilate_apply_inr, norm_mul, norm_pow]
 
 end Fintype
 
