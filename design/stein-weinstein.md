@@ -4299,8 +4299,10 @@ containing `ι '' closedBall 0 1`:
       `sqrtBendFamily δ₀ α γ ℓ` is it at
       `A = axisBendFamily δ₀ α γ ℓ (D / 2)`; the lemmas are stated for
       `sqrtJoinFamily A` with `0 < ℓ ≤ 1 + γ / 2`, for every `A` smooth
-      on `ℝ × Ioi 0` with `∂A/∂u < 0` that is the line
-      `R = ℓ u + d u * r` of #12494 on the interval of the join, so that
+      on `ℝ × Ioi 0` that is a line `R = ℓ' u + d' u * r` on the
+      interval of the join (that of #12494, or the one offset by
+      `d * β` of the join `M`–`S`), with `∂A/∂u < 0` asked only for the
+      sign of `∂ρ/∂u`, so that
       `S` of *The ends of the chain, and the statement the families
       share (#12587)* takes them with `bendFamily`: the three descriptions and their agreement, the crossing and the gaps of the
       two lines, smoothness on `ℝ × Ioi 0`, the agreement with
@@ -6060,9 +6062,11 @@ containing `ι '' closedBall 0 1`:
       `d (log λ) / d (log u) = 1 - F' (x / a + κ) ∈ Icc 0 1`. The
       parameter of `S`, `ϖ u = ϖ₀ (u / λ u)`, where `ϖ₀` is the inverse
       of `w ↦ sqrtBendLabel α γ ℓ w ^ 2` on `Ioi (-u₂)`, where
-      `sqrtBendLabel` is positive (`Function.invFunOn`, smooth by
-      `ContDiffAt.to_localInverse` as the derivative is positive; no new
-      inverse is defined): `u / λ u = ℓ̂₀ ^ 2 * exp (a * F (x / a + κ))`
+      `sqrtBendLabel` is positive (`Function.invFunOn`, smooth by the
+      library's `ContDiffAt.invFunOn_of_injOn` as the derivative is
+      positive, with `ϖ'` from `HasDerivAt.of_local_left_inverse`;
+      stated once, with its API, beside `sqrtBendLabel_def`):
+      `u / λ u = ℓ̂₀ ^ 2 * exp (a * F (x / a + κ))`
       increases from `ℓ̂₀ ^ 2`, so `ϖ = 0` on `Iic u_e`, `ϖ' ≥ 0`, and
       `λ u * sqrtBendLabel α γ ℓ (ϖ u) ^ 2 = u` at every label. The
       shift `s u = s₁ * F' (8 * t - 5)` with
@@ -6089,9 +6093,8 @@ containing `ι '' closedBall 0 1`:
       `δ* = x₁ * δ₀* / κ₀`; from `t = 7 / 8` on,
       `w = c₀ * x₁ * λ_c` with the constant
       `c₀ = exp (Δ / (4 * u_m)) / (100 * κ₀) ≤ 1 / 98`.
-    - *The formula.* In a new file `Surround/GradualJoin.lean`,
-      importing `Surround/GradualProfile.lean` and
-      `Surround/SqrtBendFamily.lean`:
+    - *The formula.* In a new file `Surround/GradualJoin/Basic.lean`,
+      importing `Surround/GradualFamily.lean`:
       `gradualJoinInner α γ ℓ λ_c δ₀* ϖ R = x₁ * λ_c * exp (-α * ϖ) + q ϖ * (bendLeaf δ* ℓ d R - x₁ * δ₀*)`,
       the inner family, with `D` written out in `γ`; the leaf
       `Σ = sqrtJoinFamily (gradualJoinInner α γ ℓ λ_c δ₀*) α γ ℓ (ϖ u)`,
@@ -6224,7 +6227,7 @@ containing `ι '' closedBall 0 1`:
         before the crossing of piece 3 of the profile, where `S` has
         radius about `exp (1 / 9) * δ`; there `log L - log S` has
         increased at the rate of at least `0.07 / δ` over a length at
-        least `3 * δ / 10`, so `L ≤ (1 - 1 / 50) * S`, and `L` stays
+        least `3 * δ / 10`, so `L ≤ exp (-1 / 50) * S`, and `L` stays
         below `Σ - W`. The two leaves cross only on piece 3, where both
         move inwards: `M` there has `k ≥ y * p_y / 7 ≥ 9 / (560 * δ)`.
       - The width term. Up to `t = 3 / 4`, `w = δ / 100` and
@@ -6263,9 +6266,12 @@ containing `ι '' closedBall 0 1`:
          `IsShapeLevelMarginAt.shapeGraphOverR_comp_sub` covers shifts
          to larger `R` only.
       3. The crossings, where `|L (y + s) - Σ y| < w`, all before `u_e`.
-         They lie in `Iic (y_x + δ / 4)`, since `L (y + s) ≥ L y ≥ S y + δ / 100`
-         beyond (piece 3 of the profile, and `Σ ≤ S` by
-         `monotone_smoothedMin_left`). So the lead-in has radius at most
+         They lie in `Iic (y_x + δ / 4)`: up to `t = 3 / 4`, where
+         `θ = 0` and `Σ` is `S` lowered by `β ≥ 0`, as
+         `L (y + s) ≥ L y ≥ S y + δ / 100 ≥ Σ y + w` beyond (piece 3 of
+         the profile); from `t = 3 / 4` on, where `Σ ≤ S` fails once
+         `θ > 0`, by *The lead-in above `Σ` from `ℓ` on*, as `s = s₁`
+         there. So the lead-in has radius at most
          `4 * δ / 3 + w` and slope at most `7 / 10` there, and `Σ` has
          slope at most `2 / γ`. Up to `t = 3 / 4`, `w = δ / 100`, as in
          the profile, and both radii are at least `9 * δ / 10 ≥ 2 * w`:
@@ -6295,6 +6301,235 @@ containing `ι '' closedBall 0 1`:
       4.34: the leaves of the model handle, built from the shapes of
       Lemma 4.31 under the margins of Proposition 4.30. The join, its
       schedules and the argument for the motion are this design's.
+  - *The bounds on the leaves of the join (#12799).* Write
+    `j u y = smoothedMin (w u) (L (v u) (y + s u)) (Σ y)` with the `Σ`
+    of the label `u`, so that `J u R = √(λ u) * j u (R / √(λ u))`, and
+    `ρ = j u y`, `ρ'`, `ρ''` its derivatives in `y`, on the pieces 1–4
+    above. The labels are `u ∈ Icc u_m (ℓ̂₁ ^ 2)`; past these ends `J`
+    is `M` and `S` (*The end at `u_m`*, *The end at `ℓ̂₁ ^ 2`*), with
+    their own bounds.
+    - *The dilation.* As for `M`, the factor `√(λ u)` costs nothing: the
+      margin of `J u` at `R > 0` is that of `j u` at `y`, by
+      `IsShapeLevelMarginAt.shapeGraphOverR_rescale`; `∂J/∂R = ρ'`;
+      `J * ∂J/∂R = √(λ u) * ρ * ρ'` with `R = √(λ u) * y`, so
+      `ρ * ρ' ≤ G ^ 2 * y` gives the clause of `IsMarginLeafFamily`;
+      and `J * ∂²J/∂R² = ρ * ρ''`. The bounds below are on `j u`, for
+      every label, with absolute constants and the `C` of
+      `exists_bendSqrtFamily_margin`, whatever the values of the
+      schedules.
+    - *`Σ` on its own.* From `t = 7 / 8` on, `Σ` is
+      `bendSqrtFamily δ₀* α γ ℓ (ϖ u)` (*The formula*). Here
+      `δ₀* ∈ Icc δ₀' δ₀` meets the hypotheses of
+      `exists_bendSqrtFamily_margin` as `δ₀` does, and
+      `ϖ u ∈ Icc 0 w₁`, which the hypotheses put in its range `Icc 0 u₂`
+      (`2 * α * γ ^ 2 * w₁ ≤ log (8 / 7)`, as the factor `q ϖ` above
+      already asks), so `Σ` has the margin, slope and second-derivative
+      clauses of that lemma. Before `t = 7 / 8`, `ϖ = 0`, and the inner
+      leaf is `bendLeaf δ* ℓ d - β`, with the constant
+      `β ∈ Icc 0 (x₁ * δ₀)`. It has the derivatives of `bendLeaf δ* ℓ d`,
+      its margin by `IsShapeLevelMarginAt.shapeGraphOverR_mul_sub` with
+      `q = 1` and `b = β`, and `(ρ - β) * |ρ''| ≤ ρ * |ρ''|`; the line
+      offset by `d * β`, the join of #12495 and the standard leaf keep
+      the bounds of #12495. These uses at `ϖ = 0` with `q = 1` need
+      statements of their own, for every scale `δ* ≤ x₁ * δ₀ / κ₀`, as
+      the lemmas of `bendFamily` assume `γ > 0`.
+    - *Margin* `ε = γ ^ 2 / 13`. On 1, `1 / 2`, as `ρ' = ρ'' = 0`. On 2,
+      at least `1 / 40`: the `1 / 30` of piece 2 of the profile at
+      `y + s`, read at `y` through `isShapeLevelMarginAt_shapeGraphOverR_iff`
+      (*The pieces of each leaf*, 2), as `ρ' = 0` unless `y + s ≥ 1 / 8`,
+      where `y ≥ 1 / 9` and `(y + s) / y ≤ 1 + 9 * s₁`. On 3,
+      `isShapeLevelMarginAt_shapeGraphOverR_smoothedMin` with `δ = w`
+      and `ε = γ ^ 2 / 13`: `w` is at most half of both radii (piece 3);
+      both slopes are at most `2 / γ`, so
+      `2 * ε * (1 + ρᵢ' ^ 2) ≤ 2 * γ ^ 2 / 13 + 8 / 13 ≤ 1`; both slopes
+      vanish for `y < 1 / 9`, and otherwise
+      `w * (|L'| + |Σ'|) ≤ (δ / 100) * (1 + 2 / γ) ≤ 2 / 9 ≤ 2 * y`;
+      the margins are the `1 / 40` of the lead-in and the `γ ^ 2 / 13`
+      of `Σ`. On 4, that of `Σ`.
+    - *Slopes* `0 ≤ ρ' ≤ 2 / γ` and `ρ * ρ' ≤ (2 / γ) ^ 2 * y`. On 1,
+      `ρ' = 0`. On 2, those of piece 2 of the profile at `y + s`:
+      `ρ' ≤ 2 / 3` with the label term on `Iic (7 / 10)`, `ρ * ρ' ≤ δ`,
+      and `ρ' = 0` for `y < 1 / 9`, so `ρ * ρ' ≤ 9 * δ * y`. On 3,
+      `ρ'` is a weighted average of `L'` and `Σ'`
+      (`deriv_smoothedMin_weighted`), in `Icc 0 (2 / γ)`, and
+      `ρ ≤ min (L (y + s)) (Σ y) ≤ 2 * δ` (`smoothedMin_le_min`), with
+      `y ≥ 1 / 9` wherever `ρ' ≠ 0`. On 4, those of `Σ`, which hold on
+      the whole leaf as for `S`: on the cylinder `ρ' = 0`, past it
+      `y > ℓ ≥ 1`, and on the standard part `ρ' = y / (64 * ρ)`.
+    - *Second derivative* `ρ * |ρ''| ≤ C / (γ ^ 8 * ℓ ^ 4)`, with `C`
+      enlarged by an absolute constant. On 1, `0`. On 2, the absolute
+      bound of piece 2 of the profile at `y + s`, as `v u ≤ log (1 / u_c)`
+      and `2 * δ₀ * log (1 / u_c) ≤ 1` (*The hypotheses*). On 3,
+      `iteratedDeriv_two_smoothedMin_weighted` gives
+      `|ρ''| ≤ |L''| + |Σ''| + c_A * (L' - Σ') ^ 2 / w`, with `c_A` the
+      constant of `exists_forall_iteratedDeriv_two_smoothedAbs_le`,
+      which the bound "at most `50`" of piece 3 leaves out (only
+      boundedness matters). As `ρ ≤ min (L (y + s)) (Σ y)`, the first two
+      terms are bounded by the leaves' own `L * |L''|` and `Σ * |Σ''|`.
+      For the third, up to `t = 3 / 4`, `ρ ≤ 4 * δ / 3` and `w = δ / 100`,
+      so `ρ * (L' - Σ') ^ 2 / w ≤ 600 / γ ^ 2`; from `t = 3 / 4` on,
+      `Σ' = 0`, `|L'| ≤ 7 / 10` and `ρ / w ≤ 101`, so it is at most `50`.
+      On 4, that of `Σ`.
+    - *Where the bounds are asked.* `IsMarginLeafFamily` asks the slope
+      and second-derivative clauses only where `J ≤ γ`, that is
+      `ρ ≤ γ / √(λ u)`, with `λ u ≥ u_m / ℓ̂₀ ^ 2`. All four bounds above
+      hold on the whole leaf, so this costs nothing.
+    - *Standard where the chain needs it.* As `λ ≤ 1`, `J u R ≥ γ` gives
+      `ρ ≥ γ`, and `R ≥ 1 + γ` gives `y ≥ 1 + γ`. Either way `y` lies
+      past pieces 1–3, which stay below the radius `4 * δ / 3 + w` and
+      before `y_x + δ / 4 < 1 + γ`, so `ρ = Σ y`, on the standard part of
+      `Σ` by the third conjunct of `exists_bendSqrtFamily_margin` (or its
+      counterpart at `ϖ = 0` before `t = 7 / 8`). That part is the
+      standard leaf of label `sqrtBendLabel α γ ℓ (ϖ u) ^ 2`, which the
+      offset `d * β` does not change, so
+      `64 * J ^ 2 - R ^ 2 = λ u * (64 * ρ ^ 2 - y ^ 2) = -u` by
+      *The schedules*. This covers `{p | γ ^ 2 ≤ t p ∨ (1 + γ) ^ 2 ≤ s p}`,
+      as the hand-over of #12566 needs.
+    - *Near the axis* (step 3 of the route of `exists_modelSurround`).
+      `J u 0 ≤ √(λ u) * L (v u) (s u) = √(λ u) * (u_c / u) * r₀ ≤ 2 * δ₀ ^ 2`
+      by `smoothedMin_le_left`, as `s u ≤ s₁ < 1 / 8` and
+      `r₀ ≤ δ ^ 2 ≤ (1.04 * δ₀) ^ 2`. That is the bound of *Near the axis*
+      in the item of `M`, which the hypothesis on `δ₀` turns into the
+      inequality of step 3 for every `u ≤ 2`, with the exit
+      `√(64 * γ ^ 2 + u)` of the standard part of `J u` at `t = γ ^ 2`.
+    - *What the bounds in the label need* (for #12794). With `𝓛`, `𝓢`
+      and `W` as in *The leaves move inwards*, `h_𝓛 = -∂(log 𝓛)/∂u`,
+      `h_𝓢 = -∂(log 𝓢)/∂u` and `h = -∂(log J)/∂u`, #12794 bounds
+      `|∂²J/∂u²|` by `B * h ^ 2 * J` and `|∂²J/∂u∂R|` by `B * h`.
+      Off the crossings, `J` is `𝓛` or `𝓢` on an open set of `(u, R)`
+      (`smoothedMin_eq_min`), and the leaves give:
+      - (E1) On 1 and 2, `u * h_𝓛 = k_M - (s / 2 + u * s') * p_y`, with
+        `k_M` and `p_y` those of the item of `M` at `(v u, y + s)`. As
+        `u * s' ≤ 1 / 120` and `s ≤ s₁` is far below `1 / 1000`,
+        `s / 2 + u * s' ≤ 1 / 112`, and `p_y ≤ 8 * (y + s) * p_y` as
+        `p_y = 0` before `1 / 8`; so `u * h_𝓛 ∈ Icc (k_M / 2) k_M`. The
+        statement gives (D1)–(D3) and the motion in `v` of the profile at
+        `y + s`, which lose the factor `((y + s) / y) ^ 2 ≤ (1 + 9 * s₁) ^ 2`
+        at `y`, and the bounds `u * s' ≤ 1 / 120` and
+        `u ^ 2 * |s''| ≤ 64 * C_F * s₁ / Δ ^ 2`, with `C_F` the bound on
+        `|F'''|`, which `B` carries.
+      - (E2) On 4, `h_𝓢` is the sum of the four motions of *The leaves
+        move inwards*: the dilation `(λ' / λ) * (y * ρ' - ρ) / (2 * ρ)`,
+        the lowering, the shrinking and the motion of `S`. The statement
+        gives the schedules with their first two derivatives: those of
+        `F' (8 * t - c)` carry the factors `1 / Δ` and `1 / Δ ^ 2`,
+        those of `F' (x / a + κ)` on `Icc u_e u_s` the factors
+        `1 / (a * u)` and `1 / (a * u) ^ 2`, and `φ` and `θ` the factor
+        `1 + μ`; and the derivatives of `ρ` in `λ_c`, `θ` and `ϖ`, with
+        `|Σ * ∂²Σ/∂y²| ≤ B₁ * (∂Σ/∂y) ^ 2` past the turn, as (D3) of the
+        profile. So `B` carries powers of `1 / Δ`, `1 / a`, `1 + μ` and
+        `1 / u_m` besides those of `1 / γ`, which #12794 bounds with
+        explicit conditions. On the cylinder of `Σ`, from `t = 5 / 8` on,
+        `u * h_𝓢 ≥ u * φ' - 1 / 2 ≥ u / u_m - 1 / 2 ≥ 1 / 2`, as
+        `φ' ≥ 1 / u_m` there and the motion of `S` only adds; where `𝓢`
+        is the minimum before `t = 5 / 8`,
+        `J` is `𝓛` (*The leaves move inwards*).
+      - (E3) At the crossings, `iteratedDeriv_two_smoothedMin_weighted`
+        in `u` adds `smoothedAbs'' * (∂𝓛/∂u - ∂𝓢/∂u) ^ 2 / 2` to the
+        weighted average of the second derivatives of `𝓛` and `𝓢`.
+        `smoothedAbs W` has curvature `ψ' / W` for a smooth step `ψ`
+        that is the weight of one side, and `ψ' / ψ` is unbounded where
+        `ψ` tends to `0`. So, with `r = max h_𝓛 h_𝓢 / min h_𝓛 h_𝓢` at
+        the crossing and `ρ ≤ 101 * W`, the clause holds only with `B`
+        at least of order `r * log r ^ 2`. Up to `t = 3 / 4` the crossings
+        are those of piece 3 of the profile, where both leaves have
+        slopes in `Icc (1 / 6) (2 / 3)` and radii of order `δ`, so
+        `r` is an absolute constant. From `t = 3 / 4` to `t = 1` they lie
+        on the cylinder of `Σ`, where `u * h_𝓢 ≤ u * φ' ≤ 2 + 16 * μ / Δ`
+        (`ϖ = 0` before `t = 1`, and the shrinking does not move the
+        cylinder), while the lead-in has the radius `x₁ * λ_c`, of order
+        `δ` on `Icc (3 / 4) (7 / 8)` where `φ ≤ 1 / 160`, so `p_y` is of
+        order `1 / δ` there (pieces 2 and 3 of the profile) and so is
+        `u * h_𝓛 ≥ (y + s) * p_y / 14`. Then `r` is at least of order
+        `1 / (δ₀ * (1 + μ / Δ))`, which `10 ^ 4 * K * δ₀ * (1 + μ) ≤ Δ`
+        keeps at least of order `min (1 / δ₀) K`, with
+        `K = exp (16 / D ^ 2)` and `D` of order `γ`: both grow faster
+        than every power of `1 / γ`. Through `Λ` in item 3 of *The route
+        past the points of slope one (#12632)*, such a `B` leaves a
+        margin of order `1 / r` at best, not a power of `γ`. So the
+        leaves of #12798 do not give #12794 a
+        `B` that is a power of `γ` on `Icc (3 / 4) 1` in `t`; the change
+        of the leaves that this asks for is proposed in an issue of its
+        own, and the statement below leaves the label out.
+    - *The statement.* In a new file `Surround/GradualJoin/Bounds.lean`,
+      importing `Surround/GradualJoin/Basic.lean`,
+      `exists_gradualJoinFamily_bounds`: an absolute `C ≥ 1` such that,
+      under the hypotheses of `exists_gradualFamily_margin`, of
+      *The bounds on `u_m`* and of *The hypotheses* above, with
+      `2 * α * γ ^ 2 * w₁ ≤ log (8 / 7)`, for every
+      `u ∈ Icc u_m (sqrtBendLabel α γ ℓ w₁ ^ 2)`: the margin
+      `γ ^ 2 / 13` of `shapeGraphOverR (J u)` at `(R ^ 2, J u R ^ 2)`
+      for `R > 0`; `0 < J u R`, `0 ≤ ∂J/∂R ≤ 2 / γ`,
+      `J * ∂J/∂R ≤ (2 / γ) ^ 2 * R` and
+      `J * |∂²J/∂R²| ≤ C / (γ ^ 8 * ℓ ^ 4)` for `R ≥ 0`; the cylinder
+      of piece 1 for `R ≤ √u / 9`; `J u 0 ≤ 2 * δ₀ ^ 2`; and
+      `64 * J u R ^ 2 - R ^ 2 = -u` where `γ ≤ J u R` or `1 + γ ≤ R`;
+      written out in Lean, with every schedule, by its building issue in
+      the form of `exists_gradualFamily_margin`. The agreements with `M`
+      and with `S` at the ends are lemmas of `Surround/GradualJoin/Basic.lean`.
+      (E1)–(E3) are not in it; #12794 states them once the leaves meet
+      (E3). This item defines no predicate.
+    - *Sources.* `CieliebakEliashberg2012`, §4.7, Propositions 4.33 and
+      4.34, with the margins of Proposition 4.30. The bounds on the
+      join, piece by piece, and (E1)–(E3) are this design's.
+    - *Building issues*, in order, after those of #12587 (`bendSqrtFamily`
+      and `exists_bendSqrtFamily_margin`), #12719
+      (`exists_gradualProfile_bounds`) and #12673 (`gradualFamily`),
+      each with its blockers; each repeats the credit of *Sources*
+      above.
+      - The smoothed minimum in its width: its derivative in the width,
+        beside `monotoneOn_smoothedMax_width`, with `contDiffAt_smoothedMax`
+        for a varying width; the homogeneity
+        `smoothedMin (c * δ) (c * a) (c * b) = c * smoothedMin δ a b` for
+        `0 < c`; and its joint concavity in the width and both arguments
+        on positive widths, from `smoothedAbs_eq_mul_smoothedAbs_one` and
+        `convexOn_smoothedAbs` (the perspective of a convex function),
+        beside them in `Analysis/SpecialFunctions/SmoothedMax/`, about
+        200 lines, blocked by nothing open. A general lemma that the
+        perspective of a convex function is jointly convex may go under
+        `Analysis/Convex/`.
+      - The inverse `ϖ₀` of `w ↦ sqrtBendLabel α γ ℓ w ^ 2`, with its
+        smoothness and derivative, beside `sqrtBendLabel_def` in
+        `Surround/SqrtBendFamily.lean`; and the schedules of the join,
+        with their values, monotonicity and the bounds on their first two
+        derivatives (`Surround/GradualJoin/Basic.lean`), about 350
+        lines, blocked by the `sqrtJoinFamily` building issue of #12495
+        and the `bendSqrtFamily` building issue of #12587. `log λ` is
+        `TauCeti.concaveTruncation (-a * κ) (a * (1 - κ)) x`, with the
+        API of that file; the other schedules use `Real.smoothTransition`.
+        As `w₁` names a width in #12495, the Lean argument may take
+        another name.
+      - `gradualJoinInner`, written as the difference of `bendFamily`
+        and `x₁ * (δ₀* - λ_c) * exp (-α * ϖ)`, so that its smoothness, line,
+        margin and sign come from `bendFamily`, with its own statements at
+        `ϖ = 0`, `q = 1`; `gradualJoinFamily` and its `_def` lemmas; its
+        smoothness on `Ioo 0 (ℓ ^ 2) ×ˢ Ioi 0`; and the ends, the agreement
+        with `gradualFamily` on `Ioc 0 (u_m + Δ / 2)` and with
+        `bendSqrtFamily δ₀'` read through `ϖ₀` on `Icc u_s 1` (same file),
+        about 350 lines, blocked by the second, by the building issue of
+        `gradualFamily` (#12673) and by the first building issue of
+        #12551.
+      - The pieces 1–4 of each leaf, *The lead-in above `Σ` from `ℓ` on*,
+        where the crossings lie and their radii, and *`Σ` on its own*
+        (`Surround/GradualJoin/Bounds.lean`), about 350 lines, blocked by
+        the third, by the building issue of `exists_gradualProfile_bounds`
+        and by the building issues of `exists_bendSqrtFamily_margin` and
+        of `IsShapeLevelMarginAt.shapeGraphOverR_mul_sub`.
+      - `exists_gradualJoinFamily_bounds` (same file), by the points
+        above, about 350 lines, blocked by the fourth and by the building
+        issues of `isShapeLevelMarginAt_shapeGraphOverR_iff`,
+        `isShapeLevelMarginAt_shapeGraphOverR_smoothedMin` and
+        `IsShapeLevelMarginAt.shapeGraphOverR_rescale`.
+      - `∂J/∂u < 0` by *The leaves move inwards*, for `u ∈ Icc u_m 1`
+        and `R ≥ 0`, in a new file `Surround/GradualJoin/Motion.lean`,
+        about 400 lines, blocked by the first, the third and the fourth.
+        In the hand-over on `Icc u_e u_s`, the shrinking of `δ₀*` also
+        moves the line offset `x₁ * δ₀* * (exp (-α * ϖ) - q ϖ)` and the
+        join of #12495; these terms carry the factor `1 - F'` and have
+        size of order `δ₀*`, and the issue states that bound.
+  - *Sources.* `CieliebakEliashberg2012`, §4.7, Propositions 4.33 and
+    4.34: the leaves of the model handle. The join `M`–`S`, its labels,
+    leaves and bounds are this design's.
 
   *Whether `M` exists (#12624).* No. For `γ` small enough, given the
   powers involved, no family of leaves with the labels of the chain meets
