@@ -12,7 +12,6 @@ public import TauCeti.Geometry.Symplectic.Manifold.TwoForm
 public import SymplecticGeometry.Geometry.Manifold.Orientation.PositiveForm
 import SymplecticGeometry.Geometry.Manifold.FiberBundle.TwoForm
 import SymplecticGeometry.LinearAlgebra.BilinearForm.Nondegenerate
-import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Smooth
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.Atlas
 import SymplecticGeometry.Geometry.Manifold.Orientation.Prod
 import SymplecticGeometry.Geometry.Manifold.Orientation.Sign
@@ -80,9 +79,11 @@ to the product orientation `oB × oF`.
 ## Implementation notes
 
 The results identify the kernel of the derivative of `proj` with the tangent space of the model
-fibre through the derivative of a fibre inclusion, which holds in any dimension
-(`Bundle.Trivialization.nondegenerate_restrict_ker_mfderiv_iff_separatingLeft`, in
-`Geometry/Manifold/FiberBundle/TwoForm.lean`).
+fibre through the derivative of a fibre inclusion,
+`Bundle.Trivialization.mfderivFiberInclusionMapEquiv`, which holds in any dimension. The resulting
+comparison of nondegeneracy is
+`Bundle.Trivialization.nondegenerate_restrict_ker_mfderiv_iff_separatingLeft`, in
+`Geometry/Manifold/FiberBundle/TwoForm.lean`.
 
 The symplectic orientations in `IsOrientedCompatible` are Tau Ceti's
 `TauCeti.SmoothTwoForm.IsNondegenerate.orientation`, which may be indexed by `Fin k` for any `k`
