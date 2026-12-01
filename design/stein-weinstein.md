@@ -6357,14 +6357,16 @@ containing `ι '' closedBall 0 1`:
          `θ = 0` on `Iic u₃` and
          `u * θ' = (2 - G₆) * F' ((u - u₃) / Δ₇) * u * φ'` up to `u₄`,
          where `G₆ = F' ((u - u₆) / Δ₆)`, `u₆` is the least label with
-         `X u₆ = 7 / 10`, `Δ₆ = u_m / (20 * c₂)` and
+         `X u₆ = 4 / 5`, `Δ₆ = u_m / (20 * c₂)` and
          `Δ₇ = u_m * √δ / (10 * c₂)`; from `u₄` on, `θ` is that of
          *The end of the lowering*. So, past the windows, `δ*` is
-         proportional to `L (v u) (X u) ^ 2` down to `X = 7 / 10` and
+         proportional to `L (v u) (X u) ^ 2` down to `X = 4 / 5` and
          to `L (v u) (X u)` after, and `θ` is nondecreasing. The windows
          are short against the motion of the crossing: over `Δ₆`, `X`
          falls by at most `1 / 20`, so `θ` follows `φ` before `X`
-         reaches `13 / 20`; over `Δ₇`, `g` grows by at most `√δ / 10`.
+         reaches `3 / 4`, where the lead-in is still hyperbolic and the
+         label term, which enters below `7 / 10`, is absent; over `Δ₇`,
+         `g` grows by at most `√δ / 9`.
          `u₂ < u₃`: up to `u₂` the crossing falls by at most
          `440 * ℓ * d * K * δ` from the exponential stretch (step 1 of
          *The order the lowering asks of the other schedules*), so
@@ -6373,17 +6375,21 @@ containing `ι '' closedBall 0 1`:
          `X ≤ y_h + 2 * δ < y_x + 2 * δ * log (4 / γ) = ℓ + s₁`. The
          start `g = √(2 * c_g * δ)` lies in the range that the covering
          asks: the covering with `θ = 0` holds up to
-         `g = √(8 * c_g * δ)`, and starting at a larger `L` would leave
-         `ρ_* = δ* / (x₁ * λ_c)` too small near `X = 3 / 5`. With
+         `g = √(8 * c_g * δ)`, and a start at a larger `L` would leave
+         `ρ_* = δ* / (x₁ * λ_c)` too small near the axis. With
          `L * g = c_g * δ ^ 2` and `x₁ * λ_c = L` on the cylinder,
-         `ρ_* = 2 / g` on the hyperbolic stretch past the window, and
-         `ρ_*` stays at its value at `X = 7 / 10` after, as `θ' = φ'`
-         there. As `θ' ≤ 2 * φ'` and the window `Δ₇` moves `g` by at
-         most `√δ / 9`, `ρ_* ∈ Icc (2 / g) (3 / g)` on the hyperbolic
-         stretch; at `X = 7 / 10`, `g ∈ Icc (1 / 5) (1 / 3 + γ)` by
-         `y_h ∈ Icc (9 / 10) (1 + γ)`, so `ρ_*` lies in about
-         `Icc 5 15` from there on. *The leaves move inwards* checks these
-         values against the covering bounds.
+         `ρ_*` would be `2 / g` on the hyperbolic stretch if `θ`
+         started at once; as `θ' ≤ 2 * φ'` and the window `Δ₇` moves
+         `g` by at most `√δ / 9`, `ρ_* ∈ Icc (2 / g) (3 / g)` there,
+         down to `u₆`. At `X = 4 / 5`,
+         `g ∈ Icc (1 / 10) (1 / 5 + γ + 2 * δ)` by
+         `y_h ∈ Icc (9 / 10) (1 + γ)`. Over the window `Δ₆`, `ρ_*`
+         does not increase (`θ' ≥ φ'`) and keeps at least `2 / 3` of
+         its value, as `φ` grows by `log` of the ratio of the values of
+         `g`, which is at most `3 / 2`. So from `X = 3 / 4` on, `ρ_*`
+         is a constant in about `Icc 5 30`, as `θ' = φ'` there.
+         *The leaves move inwards* checks these values against the
+         covering bounds.
       5. The width `w u = δ * exp (-φ u) / 100`. As
          `δ = x₁ * δ₀ / κ₀`, `w = x₁ * λ_c / (100 * κ₀)` at every label,
          a constant multiple of the cylinder level, and `w = δ / 100` up
@@ -6690,27 +6696,35 @@ containing `ι '' closedBall 0 1`:
            ratio of the two speeds is at most
            `4 + 4 * u_m / (3 * Δ)`, a power of `1 / γ` by
            `γ ^ N * u_m ≤ Δ`.
-        2. `φ = (1 - G₂) * (φ_f + 1 / 50) + G₂ * (μ - φ₂)` with
-           `G₂ = F' ((u - u₄) * 16 / Δ - 1)`. It is nondecreasing, as
-           `μ - φ₂ ≥ φ_f + 1 / 50`, keeps `φ - φ_f ≥ 1 / 50`, and
-           `u * φ' ≤ 1 + 33 * μ * u_m / Δ`.
+        2. `φ = (1 - G₂) * (φ_f + 1 / 50) + G₂ * φ_T` with
+           `G₂ = F' ((u - u₄) * 16 / Δ - 1)` and the target
+           `φ_T u = μ - (1 / u_m) * ∫ z in u..u_s, (1 - F' (x z / a + κ))`,
+           which is `μ - φ₂` at `u_e`, `μ` on `Ici u_s`, and has
+           `u * φ_T' = u / u_m ≥ 1` on `Iic u_e`. The target must keep
+           rising: a lowering that stops before `u_e`, while the dilation
+           still runs, would move the cylinder of `Σ`, and so `J`,
+           outwards. On `Icc (u₄ + Δ / 16) u_e`,
+           `φ_T - φ_f - 1 / 50 ≥ 6 / 5 - 1 / 20 - Δ / u_m - 1 / 50 > 0`. So
+           `φ` keeps `φ - φ_f ≥ 1 / 50`, `u * φ' ≥ 1` (both `φ_f` and
+           `φ_T` have `u * φ' ≥ 1`, and `G₂' ≥ 0`), and
+           `u * φ' ≤ 2 + 33 * μ * u_m / Δ`.
         3. `θ` catches up: `θ = φ - k * (1 - G₃)` from `u₄` on, with
            `k = φ u₄ - θ u₄ ∈ Icc 0 (log (40 * κ₀))` (step 2 above) and
            `G₃ = F' ((u - u₄) * 16 / Δ - 2)`. So `0 ≤ φ - θ ≤ k`, which
            keeps the covering `δ* ≤ 40 * x₁ * λ_c` near the axis, and
-           `u * θ' ≤ 1 + 33 * μ * u_m / Δ + 33 * k * u_m / Δ`; as
+           `u * θ' ≤ 2 + 33 * μ * u_m / Δ + 33 * k * u_m / Δ`; as
            `K * δ* ≤ K * δ` and `10 ^ 4 * K * δ₀ * (1 + μ) ≤ Δ`, the
            shrinking bound `u * θ' * K * δ* ≤ 1 / 110` holds, as
            `μ ≥ 1`.
-        From `u₄ + 3 * Δ / 16 ≤ u_e` on, `φ = θ = μ - φ₂`, and on
-        `Icc u_e u_s` both grow by `φ₂` at the rate
-        `(1 - F' (x / a + κ)) / u_m` of *The schedules*, which covers
-        the dilation there; `φ - φ_f ≥ 6 / 5 - 1 / 20` keeps
+        From `u₄ + 3 * Δ / 16 = u_e` on, `φ = θ = φ_T`, which is
+        `μ - φ₂` at `u_e`, and on `Icc u_e u_s` both grow by `φ₂` at
+        the rate `(1 - F' (x / a + κ)) / u_m` of *The schedules*, which
+        covers the dilation there; `φ - φ_f ≥ 6 / 5 - 1 / 20` keeps
         `J = √λ * Σ` up to the label `1`. The bound
-        `u₄ ≤ u_m + 13 * Δ / 16` asks the crossing to run from about
-        `y_h` to `1 / 8` after the shift ends at `t = 3 / 4`, over a
-        `log u`-length of at least `Δ / (17 * u_m)`: so `c₂` of
-        about `20 * ℓ * u_m / Δ`, within the room of *The hypotheses*.
+        `u₄ = u_m + 13 * Δ / 16` of *The schedules* asks the crossing
+        to run from about `ℓ` to `1 / 8` after the shift, which is over
+        by `u_m + 5 * Δ / 8 + Δ / 200`: so `c₂ ≤ 8 * ℓ * u_m / Δ`
+        (*The schedules*, 2), within the room of *The hypotheses*.
     - *The leaves move inwards.* `J = smoothedMin W 𝓛 𝓢` with
       `W = √λ * w`, `𝓛 = √λ * L (v u) (y + s)` and `𝓢 = √λ * Σ y`, by
       `smoothedMax_eq_mul_smoothedMax_one`. By
@@ -6730,10 +6744,17 @@ containing `ι '' closedBall 0 1`:
         is the `k` of *Where each clause comes from* in the item of `M`.
         There `k_M ≥ y' * p_y / 7`, and `p_y = 0` for `y' ≤ 1 / 8`. So
         `s / 2 + u * s' < 1 / 56` is enough, and it holds:
-        `s' ≤ 16 * s₁ / Δ ≤ 1 / 120` and `s ≤ s₁ ≤ 3 * d * K * δ`, as
+        `u * s' ≤ 1 / 64` (*The schedules*, 1) and
+        `s ≤ s₁ ≤ 3 * d * K * δ`, as
         `y_x ≤ ℓ + 2 * d * K * δ`. Past `u_e`, where `J = √λ * Σ`, `𝓛`
         is not used.
-      - `𝓢` moves inwards everywhere from `t = 5 / 8` on. Write
+      - `𝓢` moves inwards wherever it is within `W` of the minimum
+        from `u₂` on, when the shift is over. Then the two leaves are
+        within `W` of each other only on `Ico 0 ℓ`, where `Σ` is its
+        cylinder (*The lead-in above `Σ` from `ℓ` on*), and the
+        crossing is on the lead-in's lower stretch, with
+        `x₁ * λ_c = L (v u) (X)` up to `u₄` and `c ≥ 1` (*The
+        schedules*, 2 and 3). Write
         `ρ = Σ y`. Its `u`-derivative over `√λ` is the sum of the
         dilation `(λ' / λ) * (ρ - y * ρ') / 2`, with
         `λ' / λ = (1 - F' (x / a + κ)) / u`, the lowering
@@ -6749,9 +6770,33 @@ containing `ι '' closedBall 0 1`:
         where `ρ' < ρ / y`, that is on the cylinder and on the turn
         below the radius `x₁ * λ_c + δ* * (exp (1 / 100) - κ₀)` (beyond,
         the Struwe slope `√(log (r / δ*))` exceeds `r / y`, as
-        `y ≥ 9 / 10`). There `ρ ≤ 21 * x₁ * λ_c / 20`, as
-        `φ - θ ≤ 1 / 160`, so `φ' ≥ 1 / u_m > 21 / (40 * u)` makes the
-        sum negative. The shrinking moves `ρ` outwards by at most
+        `y ≥ 9 / 10`). There the dilation moves `ρ` out by at most
+        `(x₁ * λ_c + δ* / 42) / (2 * u)`, as `exp (1 / 100) - κ₀ ≤ 1 / 42`,
+        and the lowering moves it in by `x₁ * λ_c * φ'`. With
+        `ρ_* = δ* / (x₁ * λ_c)`, the sum is negative where
+        `ρ_* < 84 * (u * φ' - 1 / 2)`, with a margin of
+        `x₁ * λ_c * (u * φ' - 1 / 2 - ρ_* / 84) / u` for the shrinking.
+        Up to `u₄`, `u * φ' = h_P + c * p_y`, and with the values of
+        `ρ_*` of *The schedules*, 4, this holds on each stretch of the
+        lead-in that the crossing passes:
+        1. Before `u₃`, `θ = 0`, so `ρ_* = δ / L`, and
+           `h_P - 1 / 2 + c * p_y ≥ (c - 5 * X / 14) * p_y ≥ X / (7 * g)`
+           (`c ≥ X / 2`, `p_y ≥ 1 / g`). Where `g ≤ 3 * δ`,
+           `L ≥ L (y_h - δ) ≥ δ / 18`, so `ρ_* ≤ 18` against at least
+           `X / (21 * δ)`. On the hyperbolic stretch
+           `ρ_* = g / (c_g * δ)`, so it holds while
+           `g ^ 2 < 12 * c_g * δ * X`, and
+           `g ≤ √(2 * c_g * δ) + √δ / 9 ≤ 1.7 * √(c_g * δ)` there.
+        2. On the hyperbolic stretch from `u₃` on,
+           `ρ_* ≤ 3 / g < 12 * X / g`, as `X ≥ 7 / 10`.
+        3. On `Icc (3 / 5) (7 / 10)`, `ρ_* ≤ 30` and
+           `h_P - 1 / 2 + c * p_y ≥ 2 * c / 3 - 1 / 2 ≥ 25`, as
+           `p_y ≥ 2 / 3` and `c ≥ c₂ ≥ 39` (step 2 of *The order the
+           lowering asks of the other schedules*).
+        4. Below `3 / 5`, `h_P = 1` and `ρ_* ≤ 30 < 42`.
+        From `u₄` on, `u * φ' ≥ 1` and `ρ_* ≤ 40` (*The end of the
+        lowering*), so `ρ_* < 42` suffices. The shrinking moves `ρ`
+        outwards by at most
         `δ* * θ' * ((z + G 1) * ρ' + 3 * K / 20)`, with
         `z = (y - H) / δ* ≤ 2 * d * K` before the line and
         `G 1 ≤ d * K`; the last term is that of the width `K * δ* / 10`
@@ -6760,10 +6805,21 @@ containing `ι '' closedBall 0 1`:
         Where `ρ ≤ y * ρ' / 2` the dilation lowers `ρ` by at least
         `ρ' / (5 * u)`, and by at least `1 / (2 * u)` on the join with the
         line, where `ρ' ≥ 2`. Where `y * ρ' / 2 < ρ ≤ y * ρ'` the slope
-        is a small multiple of `δ*`, so again `ρ ≤ 21 * x₁ * λ_c / 20`,
-        and the lowering `x₁ * λ_c * φ'` covers the shrinking. Both need
-        only `θ' * K * δ₀` small, and
-        `θ' ≤ 1 / u_m + 32 * μ / Δ ≤ 1 / (110 * K * δ₀)`. The factor
+        is a small multiple of `δ*`, so again `ρ - x₁ * λ_c` is at most
+        a small multiple of `δ*`, and the margin of the lowering above
+        covers the shrinking. Both need only
+        `u * θ' * K * δ* ≤ 1 / 110`, and it holds. Up to `u₄`,
+        `u * θ' ≤ 2 * (h_P + c * p_y)`, `c ≤ c₂ + 1 / 9`, and
+        `δ* = ρ_* * L`. Before `u₃ + Δ₇`, `δ* ≤ δ` and `p_y ≤ 1 / g`
+        with `g ≥ √(c_g * δ)` wherever `θ' ≠ 0`, which gives at most
+        `5 * c₂ * K * √δ`. On the hyperbolic stretch after,
+        `δ* ≤ 3 * c_g * δ ^ 2 / g ^ 2` and `g ≥ √(2 * c_g * δ)`, which
+        gives at most `6 * c₂ * K * √δ`. Below `7 / 10`,
+        `δ* ≤ 30 * L ≤ 90 * δ ^ 2` and
+        `p_y ≤ 5 + 20 * v` with `v * δ ≤ 1` (the label term), which
+        gives at most `4000 * c₂ * K * δ`. And `c₂ * K * √δ ≤ 10 ^ (-4)`
+        by `c₂ ≤ 8 * ℓ / γ ^ N` and the hypothesis on `K ^ 2 * δ₀`. From
+        `u₄` on it is step 3 of *The end of the lowering*. The factor
         `q ϖ ∈ Icc (√(7 / 8)) 1` of the inner family past `u_e` changes
         these constants by at most `√(8 / 7)`. The line moves by
         `d * β'` up to `u_e`, with
@@ -6772,26 +6828,55 @@ containing `ι '' closedBall 0 1`:
         join of #12495 and the standard part move by the
         dilation and by the motion of `S` alone, inwards as `e > 1` there
         (the item of #12495).
-      - For `t ≤ 5 / 8`, `𝓢` is not within `W` of the minimum where it
-        might move outwards. There `s = 0` and `θ = 0`, so `J` is the
-        smoothed minimum of the profile's own two leaves, `Σ` lowered by
-        `β ≤ x₁ * δ₀ * Δ / (8 * u_m) ≤ δ / 640`, with `β = 0` up to
-        `t = 1 / 2`, and `w = δ / 100`. The points where `𝓢`
-        could move outwards have `Σ ≤ exp (1 / 100) * δ`, so they lie
-        before the crossing of piece 3 of the profile, where `S` has
-        radius about `exp (1 / 9) * δ`; there `log L - log S` has
-        increased at the rate of at least `0.07 / δ` over a length at
-        least `3 * δ / 10`, so `L ≤ exp (-1 / 50) * S`, and `L` stays
-        below `Σ - W`. The two leaves cross only on piece 3, where both
-        move inwards: `M` there has `k ≥ y * p_y / 7 ≥ 9 / (560 * δ)`.
-      - The width term. Up to `t = 3 / 4`, `w = δ / 100` and
-        `W' = w * (√λ)' > 0`, which lowers `J`. From `t = 3 / 4` on the
-        two leaves are within `W` of each other only on the cylinder of
-        `Σ` (piece 3 below), where `𝓢 = √λ * x₁ * λ_c` and
-        `W = c * 𝓢` with `c = w / (x₁ * λ_c) = exp (φ - ψ) / (100 * κ₀)`,
-        which is at most `1 / 98` and nondecreasing in `u`, as
-        `(φ - ψ)' = (F' (8 * t - 4) - F' (8 * t - 6)) / u_m ≥ 0`.
-        There `J = Φ c 𝓛 𝓢` with
+      - Up to `u_t`, `𝓢` is not within `W` of the minimum where it
+        might move outwards. There `φ = θ = 0`, so `Σ = S`,
+        `w = δ / 100` and `s ∈ Ico 0 s₀`. The points where `𝓢` could
+        move outwards are those where `ρ' < ρ / y`, on the cylinder and
+        the lower turn, where `A' < 2 * δ`. By *One crossing from `s₀`
+        on*, the two leaves are within `w` only at `z ≥ 1 / 17`, and
+        `L (v u) (· + s) - S` increases across that interval; to its
+        left `L` is the minimum by more than `w`, and to its right, and
+        on it, `A' ≥ 1 / 35`, so the dilation alone moves `𝓢` inwards
+        (*One crossing from `s₀` on*), and beyond the turn it does as
+        for `S`.
+      - On `Icc u_t u₂`, `θ = 0` and `Σ = S - β`, so `∂Σ/∂u = x₁ * λ_c'`
+        at every `y`, and by *The speeds at the crossing*
+        `u * x₁ * λ_c' = -L * h_P - c * (L' - Σ' (Y)) + Σ' (Y) * u * s'`,
+        with `L' ≥ Σ' (Y)` and `Σ' (Y) ≤ 1 / 16` near the turn (`A' ≤ 1 / 18`
+        on `Iic (1 / 9)`, and the crossing lies at `z ≤ 1 / 9 + 3 / 250`).
+        On the switch-on `Icc u_t (u_t + Δ₂)`, the crossing stays at
+        `z ≥ 1 / 17` up to `O (w / δ)` (it moves by at most `δ / 50`),
+        so the points within `W` of the minimum are those of the step
+        above, where the dilation moves `ρ` in by at least
+        `(9 / 350 - 2 * δ) / (2 * u)`, against at most
+        `u * s' / (16 * u) ≤ 1 / (1024 * u)` from the lowering. After
+        it, `c ≥ ℓ`. While the crossing is on the turn, `L ≥ 4 * δ / 5`
+        and `L' ≥ 2 / 5` there (step 1 of *One crossing from `s₀` on*),
+        so the lowering moves `Σ` in by at least
+        `(ℓ / 3 - 1 / 1024) / u`, far more than the push of the
+        dilation on the lower turn, at most `(x₁ * λ_c + δ / 42) / (2 * u)`.
+        Once it is on the cylinder, `Σ' (Y) = 0` and the lowering moves
+        `Σ` in by `(L * h_P + c * L') / u` with `L = x₁ * λ_c`: on the
+        exponential stretch and on `Icc (y_h - δ) y_h`, `L ≥ δ / 18`
+        and `L' ≥ L / (3 * δ)`, so this exceeds the push; on the
+        hyperbolic stretch, which the crossing enters by at most
+        `440 * ℓ * d * K * δ` before `u₂`, it is item 1 of the previous
+        step.
+      - The width term. Up to `u_t`, `w = δ / 100` and
+        `W' = w * (√λ)' > 0`, which lowers `J`. From `u_t` on,
+        `W = c_w * √λ * x₁ * λ_c` with the constant
+        `c_w = 1 / (100 * κ₀) ≤ 1 / 98` (*The schedules*, 5).
+        On `Icc u_t u₂`, `W' / W = 1 / (2 * u) - φ'`, so the width term
+        moves `J` outwards by at most
+        `3 * c_w * √λ * x₁ * λ_c * φ' / 2 ≤ 0.016 * √λ * (L * h_P + c * L') / u`.
+        Both leaves move inwards faster than that wherever the weight is
+        not zero: `𝓢` by the lowering less the push above, and `𝓛` by
+        at least `√λ * (L * h_P + X * L') / (14 * u)` (`u * h_𝓛 ≥ (h_P + X * p_y) / 14`,
+        up to `O (w / δ)` across the strip), as `c ≤ ℓ + 1 / 9 ≤ 4 * X`
+        there. From `u₂` on, the two leaves are within `W` of each
+        other only on the cylinder of `Σ` (*The lead-in above `Σ` from
+        `ℓ` on*), where `𝓢 = √λ * x₁ * λ_c` and so `W = c_w * 𝓢`.
+        There `J = Φ c_w 𝓛 𝓢` with
         `Φ c a b = smoothedMin (c * b) a b`. The smoothed minimum is
         jointly concave in its width and its two arguments, on positive
         widths (`smoothedAbs_eq_mul_smoothedAbs_one` makes
@@ -6800,8 +6885,7 @@ containing `ι '' closedBall 0 1`:
         homogeneous, and `Φ c 0 b = 0` for `c ≤ 1` (`smoothedMin_eq_min`).
         So `Φ c` is nondecreasing in `a`, and `b * ∂Φ/∂b = Φ - a * ∂Φ/∂a ≥ 0`
         by concavity against the point `(0, b)`: `J` moves inwards
-        wherever `𝓛` and `𝓢` both do, and the term `c' * ∂Φ/∂c`
-        is at most `0`, as `Φ` is nonincreasing in `c`.
+        wherever `𝓛` and `𝓢` both do, as `c_w` is constant.
       So `∂J/∂u < 0` at every `(u, R)` with `u ∈ Icc u_m 1`
       and `R ≥ 0`, the standard parts included, where `J` is the
       standard leaf of label `u`. In particular every leaf of the join,
