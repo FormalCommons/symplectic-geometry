@@ -375,7 +375,6 @@ whose `∂̄` reading has `1`-jet norm at most `B * k ^ (-1 / 2)` there. Some `w
 closed unit ball. The transversality quantity is `max ‖t y‖ ((2π k)^(-1/2) ‖∂ t(y)‖)`, where
 `∂ t(y)` is the `(1,0)`-part `J.oneZeroPart` of `D_k t` at `y`, with its operator norm. -/
 theorem exists_local_correction [I.Boundaryless] [RiemannianBundle (fun x : M ↦ TangentSpace I x)]
-    [∀ y, Nonempty (P y)]
     (hg : ∀ (y : M) (v w : TangentSpace I y), inner ℝ v w = σ.eval₂ y v (J y w))
     (hα : IsCircleConnectionForm α) (hρ₀ : 0 < ρ₀) (B : ℝ) :
     ∃ p : ℕ, 0 < p ∧ ∃ δ₀ > 0, ∀ δ, 0 < δ → δ < δ₀ →
@@ -471,7 +470,7 @@ there are coefficients `w x` of norm at most `δ` on `T` such that
 * at least the same quantity for `s` minus `C₁ * δ`, at every point `y`. -/
 theorem exists_correction_of_separated [T2Space M] [I.Boundaryless] [PreconnectedSpace M]
     [RiemannianBundle (fun x : M ↦ TangentSpace I x)]
-    [IsContinuousRiemannianBundle E (fun x : M ↦ TangentSpace I x)] [∀ y, Nonempty (P y)]
+    [IsContinuousRiemannianBundle E (fun x : M ↦ TangentSpace I x)]
     (hg : ∀ (y : M) (v w : TangentSpace I y), inner ℝ v w = σ.eval₂ y v (J y w))
     (hJ : σ.Compatible J) (hα : IsCircleConnectionForm α) (hρ₀ : 0 < ρ₀) (B C₀ : ℝ) (m : ℕ) :
     ∃ p : ℕ, 0 < p ∧ ∃ δ₀ > 0, ∃ C₁ C₂ c₂ : ℝ, 0 < c₂ ∧ ∀ δ, 0 < δ → δ < δ₀ →
@@ -537,7 +536,7 @@ colour `j` is corrected with coefficients of size `δ j`, by `hcorr`, which is t
 the colours below `j`. It is `exists_forall_le_sub_sum_of_coloring` for the corrections
 `D.affinePeakSection k x w`, starting from `0`, the transversality quantity and the relation
 of rescaled distance at least `R`. -/
-private theorem exists_forall_le_transversalityQuantity_of_coloring [∀ y, Nonempty (P y)]
+private theorem exists_forall_le_transversalityQuantity_of_coloring
     {k : ℕ} {S : Finset M}
     {N : ℕ} (c : M → Fin N) {B C₁ C₂ c₂ R : ℝ} {p : ℕ} {b δ : ℕ → ℝ}
     (hδ0 : ∀ j, 0 < δ j) (hδ : ∀ j, δ j ≤ 1) (hold : ∀ j, b (j + 1) ≤ b j - C₁ * δ j)
@@ -658,7 +657,6 @@ constant `η`: for all large `k` and every point `y`,
 Milestone: *Global uniform transversality of asymptotically holomorphic sections*. -/
 theorem exists_isUniformlyTransverse [CompactSpace M] [T2Space M] [I.Boundaryless]
     [PreconnectedSpace M] [IsContinuousRiemannianBundle E (fun x : M ↦ TangentSpace I x)]
-    [∀ y, Nonempty (P y)]
     (hg : ∀ (y : M) (v w : TangentSpace I y), inner ℝ v w = σ.eval₂ y v (J y w))
     (hJ : σ.Compatible J) (hα : IsCircleConnectionForm α) (hρ₀ : 0 < ρ₀) :
     ∃ s : ∀ k : ℕ, Π y, PowerBundle P k y, D.IsAsymptoticallyHolomorphic s ∧

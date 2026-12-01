@@ -294,12 +294,13 @@ trivializations of `P`, rescaled by `√(2π k)`; the frames are local sections 
 `σ` need not be assumed closed: it is `-(2π)⁻¹` times the curvature, which is closed.
 -/
 theorem exists_rescaledUnitaryCharts [FiniteDimensional ℝ E] [CompactSpace M]
-    [∀ x, Nonempty (P x)] (hE : Module.finrank ℝ E = 2 * Fintype.card ι)
+    (hE : Module.finrank ℝ E = 2 * Fintype.card ι)
     {σ : SmoothTwoForm I M} {J : SmoothAlmostComplexStructure I M} (hJ : σ.Compatible J)
     {α : SmoothForm (I.prod (𝓡 1)) (ManifoldTotalSpace Circle P) ℝ 1}
     (hα : IsCircleConnectionForm α) (hασ : hα.curvature = -(2 * Real.pi) • σ) :
     ∃ ρ₀ > 0, Nonempty (RescaledUnitaryCharts P σ J α ι 1 ρ₀) := by
   classical
+  have := nonempty_fiber_of_nonempty Circle P
   have hπ : 0 < 2 * Real.pi := by positivity
   -- `σ` is closed, as `-2π` times it is the curvature.
   have hσ : σ.IsClosed := hα.isClosed_of_curvature_eq_smul (neg_ne_zero.2 hπ.ne') hασ
