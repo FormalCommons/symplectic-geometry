@@ -53,11 +53,7 @@ theorem setLIntegral_ball_zero_one_eq_setLIntegral_setLAverage_circleMap {h : E 
     (hh : Measurable h) :
     ∫⁻ v in ball (0 : E) 1, h v ∂μ =
       ∫⁻ v in ball (0 : E) 1, (⨍⁻ θ in Ioc 0 (2 * π), h (circleMap 0 1 θ • v)) ∂μ := by
-  have hI0 : volume (Ioc 0 (2 * π)) ≠ 0 := by simp [Real.pi_pos]
-  have hIt : volume (Ioc 0 (2 * π)) ≠ ∞ := by simp [ENNReal.mul_eq_top]
-  have : IsProbabilityMeasure ((volume (Ioc 0 (2 * π)))⁻¹ • volume.restrict (Ioc 0 (2 * π))) :=
-    ⟨by rw [FunLike.coe_smul, Pi.smul_apply, Measure.restrict_apply_univ, smul_eq_mul,
-      ENNReal.inv_mul_cancel hI0 hIt]⟩
+  have : NeZero (volume.restrict (Ioc 0 (2 * π))) := ⟨by simp [Real.pi_pos]⟩
   have hrot (θ : ℝ) : MeasurePreserving (fun v : E ↦ circleMap 0 1 θ • v)
       (μ.restrict (ball 0 1)) (μ.restrict (ball 0 1)) := by
     have hz : ‖circleMap 0 1 θ‖ = 1 := by simp
@@ -67,7 +63,7 @@ theorem setLIntegral_ball_zero_one_eq_setLIntegral_setLAverage_circleMap {h : E 
     have := (Measure.measurePreserving_smul_of_norm_eq_one μ hz).restrict_preimage
       (measurableSet_ball (x := (0 : E)) (ε := 1))
     rwa [hpre] at this
-  simp_rw [setLAverage_eq']
+  simp_rw [laverage_eq']
   exact lintegral_eq_lintegral_lintegral_of_measurePreserving
     (T := fun p : E × ℝ ↦ circleMap 0 1 p.2 • p.1) (by unfold circleMap; fun_prop)
     (ae_of_all _ hrot) hh.aemeasurable
