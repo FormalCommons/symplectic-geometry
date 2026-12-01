@@ -10,6 +10,7 @@ public import TauCeti.Geometry.Manifold.DifferentialForm.Pullback.Smooth
 public import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.OpenSubset
 import SymplecticGeometry.Topology.Algebra.Module.Alternating.Basic
 import TauCeti.Geometry.Manifold.DifferentialForm.Opens.PartialDiffeomorph
+import TauCeti.Geometry.Manifold.LocalDiffeomorph.Basic
 
 /-!
 # Symplectic maps on a set, and on open subsets
@@ -21,6 +22,14 @@ set and with no regularity of `φ`, of Tau Ceti's
 `TauCeti.SmoothTwoForm.isSymplecticMap_iff_mpullback_eq`. Along a smooth map `j` with values
 in `s`, the composite `φ ∘ j` pulls `σ'` back to the pull-back of `σ` along `j`
 (`TauCeti.SmoothTwoForm.IsSymplecticMapOn.mpullback_comp_eq`).
+
+A smooth symplectic map out of a nondegenerate form, between manifolds whose model spaces have
+the same finite dimension, is a local diffeomorphism at each interior point
+(`TauCeti.SmoothTwoForm.IsSymplecticMap.isLocalDiffeomorphAt`): its differential is injective by
+Tau Ceti's `TauCeti.SmoothTwoForm.IsSymplecticMap.mfderiv_injective`, hence bijective, and Tau
+Ceti's inverse function theorem `TauCeti.isLocalDiffeomorphAt_of_injective_mfderiv` applies. The
+same holds, after the inclusion, for a map into an open subset that pulls the restricted form back
+(`TauCeti.SmoothTwoForm.isLocalDiffeomorphAt_subtypeVal_comp_of_mpullback_eq`).
 
 Symplectomorphisms restrict to open subsets that correspond under them, for the restricted forms:
 `TauCeti.SmoothTwoForm.IsSymplectomorphism.subtype`, for Tau Ceti's `Diffeomorph.subtype`;
@@ -72,6 +81,17 @@ theorem IsSymplecticMapOn.mpullback_comp_eq {F G N : Type*} [NormedAddCommGroup 
   (isSymplecticMap_iff_mpullback_eq hφj).1 <| isSymplecticMapOn_univ.1 <|
     h.comp ((isSymplecticMap_mpullback σ hj).isSymplecticMapOn _) (fun y _ ↦ hjs y)
       (fun y _ ↦ hφ y) (fun _ _ ↦ hj.mdifferentiableAt (by simp))
+
+/-- **A symplectic map between manifolds of the same dimension is a local diffeomorphism.** Let
+`φ` be smooth and a symplectic map from `σ` to `σ'`, with `σ` nondegenerate, and let the model
+spaces of `M` and `M'` have the same finite dimension. Then `φ` is a smooth local diffeomorphism
+at each interior point of `M`. -/
+theorem IsSymplecticMap.isLocalDiffeomorphAt [FiniteDimensional ℝ E] [FiniteDimensional ℝ E']
+    (h : σ.IsSymplecticMap σ' φ) (hσ : σ.IsNondegenerate) (hφ : ContMDiff I I' ∞ φ)
+    (hdim : Module.finrank ℝ E = Module.finrank ℝ E') {x : M} (hx : I.IsInteriorPoint x) :
+    IsLocalDiffeomorphAt I I' ∞ φ x :=
+  isLocalDiffeomorphAt_of_injective_mfderiv hφ.contMDiffOn isOpen_univ (Set.mem_univ x) hx
+    (by simp) (h.mfderiv_injective hσ x) hdim
 
 /-! ### Restriction to open subsets -/
 
@@ -140,6 +160,20 @@ theorem IsSymplecticMapOn.isSymplectomorphism_toDiffeomorphSourceTarget
   rw [isSymplectomorphism_iff_mpullback_eq]
   exact (SmoothForm.mpullback_toDiffeomorphSourceTarget_eq_iff _).2 fun _ hx ↦
     h.mpullback_apply hx
+
+/-- **A map pulling back a restricted form is a local diffeomorphism.** Let `φ` be a smooth map
+into an open subset `U` of `M'` that pulls the restriction of `σ'` to `U` back to a nondegenerate
+form `σ`, and let the model spaces of `M` and `M'` have the same finite dimension. Then `φ`,
+followed by the inclusion of `U`, is a smooth local diffeomorphism at each interior point of
+`M`. -/
+theorem isLocalDiffeomorphAt_subtypeVal_comp_of_mpullback_eq [FiniteDimensional ℝ E]
+    [FiniteDimensional ℝ E'] {U : Opens M'} {φ : M → U} (hφ : ContMDiff I I' ∞ φ)
+    (h : SmoothForm.mpullback φ hφ (SmoothForm.mpullback Subtype.val contMDiff_subtypeVal σ') = σ)
+    (hσ : σ.IsNondegenerate) (hdim : Module.finrank ℝ E = Module.finrank ℝ E') {x : M}
+    (hx : I.IsInteriorPoint x) :
+    IsLocalDiffeomorphAt I I' ∞ (Subtype.val ∘ φ) x :=
+  (((isSymplecticMap_iff_mpullback_eq hφ).2 h).isLocalDiffeomorphAt hσ hφ hdim hx).comp
+    (hg := isLocalDiffeomorph_subtype_val (φ x))
 
 end Opens
 
