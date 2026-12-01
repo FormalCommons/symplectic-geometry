@@ -2142,9 +2142,9 @@ complete target and a function on the whole half-space.
   `TauCeti.Bundle.zeroSectionTangentEquiv`), `Lift.lean` (named like Tau
   Ceti's file: for a vector field $Y$, lifting its local flow to $T^*L$ gives
   the flow of $X_H$ for $H(q,p)=p(Y_q)$ where defined, and a complete flow
-  when $Y$ is complete); `Geometry/Manifold/Flow/Basic.lean` (named like Tau
-  Ceti's file: the differentials of the time-$t$ and time-$(-t)$ maps of a
-  maximal flow are inverse, which `Lift.lean` uses);
+  when $Y$ is complete; the differentials of the time-$t$ and time-$(-t)$ maps
+  of a maximal flow are inverse by Tau Ceti's
+  `TauCeti.mfderiv_flowOf_neg_mfderiv_flowOf_apply`, which `Lift.lean` uses);
   `Geometry/Symplectic/Hamiltonian/Manifold.lean` (named like Tau Ceti's
   file: Hamiltonian vector fields of $C^{n+1}$ functions are $C^n$, which
   `Lift.lean` uses); and
@@ -2281,7 +2281,7 @@ complete target and a function on the whole half-space.
   `TauCeti.IsInvolutiveDistribution.exists_flatChart`,
   `TauCeti.RoughForm.descendedForm`,
   `TauCeti.SmoothTwoForm.isSymplectic_descendedForm_iff` and
-  `Convex.eq_of_extDeriv_eq_zero_of_sub_mem`), and in
+  `TauCeti.SmoothTwoForm.existsUnique_isSymplectic_mpullback_eq_of_isPreconnected`), and in
   `Geometry/Symplectic/Neighborhood/`: `Extension.lean` (along the
   submanifold, a smooth family of linear symplectomorphisms built from
   compatible complex structures by the formula of

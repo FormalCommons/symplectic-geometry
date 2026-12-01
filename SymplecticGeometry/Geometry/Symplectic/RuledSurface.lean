@@ -280,7 +280,7 @@ theorem ruledForm_val (hα : IsCircleConnectionForm α) :
 
 /-- The normalized Weinstein form is closed. -/
 theorem isClosed_ruledForm (hα : IsCircleConnectionForm α) : (ruledForm S hα).val.IsClosed :=
-  (SmoothForm.isClosed_iff_mem_closedForms _).2 (ruledForm S hα).property
+  SmoothForm.mem_closedForms_iff_isClosed.1 (ruledForm S hα).property
 
 /-- The normalized Weinstein form restricts to the Fubini–Study form on the fibres of the atlas
 `ruledSurfaceAtlas S`. -/
