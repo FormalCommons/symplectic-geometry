@@ -5870,16 +5870,16 @@ containing `ι '' closedBall 0 1`:
   handle and `θ` farther out. Near the sphere the two agree where the
   handle ends, because `Ψ = Ψst` there. Away from the sphere both are
   positive where the handle ends, so a convex combination joins them
-  without meeting `{f ≤ 0}`. A single convex `G` then makes `G ∘ f`
+  without meeting `{f ≤ 0}`. A single convex `h` then makes `h ∘ f`
   strictly plurisubharmonic on `{f ≤ 0}`. On the handle the levels of
   `f` are `J`-convex by `isManifoldLeviPosLevelAt_comp_modelChart_symm`
-  (14d15), and `G` is chosen last, by compactness, as in *The route past
+  (14d15), and `h` is chosen last, by compactness, as in *The route past
   the points of slope one (#12632)*; it is not the `G` above.
-  Elsewhere it holds because `θ` is strictly plurisubharmonic and `G` is
+  Elsewhere it holds because `θ` is strictly plurisubharmonic and `h` is
   convex and increasing (Tau Ceti's
   `IsManifoldStrictlyPlurisubharmonicAt.scalar_comp`). Outside `U`,
-  `G ∘ f` is `G ∘ φ`, which is why `exists_surround` is stated with an
-  `h`. No neighbourhood depends on `G`.
+  `h ∘ f` is `h ∘ φ`, which is why `exists_surround` is stated with an
+  `h`. No neighbourhood depends on `h`.
 
 - `Surround/Implant.lean` (issue 14d20), with `V`, `s`, `t`,
   `modelDisc k m` and `finrank ℂ E = k + m` as for issues 14d9–14d15, and
