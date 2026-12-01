@@ -118,7 +118,7 @@ variable {E H M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimen
   {I : ModelWithCorners ℝ E H} [TopologicalSpace M] [ChartedSpace H M] [IsManifold I ∞ M]
   {P : M → Type*} [TopologicalSpace (TotalSpace Circle P)] [∀ x, TopologicalSpace (P x)]
   [FiberBundle Circle P] [∀ x, MulAction Circleᵐᵒᵖ (P x)] [PrincipalBundle Circle P]
-  [ContMDiffFiberBundle ∞ Circle P I (𝓡 1)] [∀ x, Nonempty (P x)]
+  [ContMDiffFiberBundle ∞ Circle P I (𝓡 1)]
   {α : SmoothForm (I.prod (𝓡 1)) (ManifoldTotalSpace Circle P) ℝ 1}
   {s : Π x, PowerBundle P k x} {σ : SmoothTwoForm I M}
   (f : C^∞⟮IB, B; I, M⟯)
@@ -277,7 +277,6 @@ theorem exists_isRegularValue_mvfderiv_correctedLiouvilleField_pos [CompactSpace
 
 /-! ### The region outside a thin tube is a strong filling -/
 
-omit [∀ x, Nonempty (P x)] in
 /-- **The region outside a thin tube is a strong filling.** Let `α` be a connection form with
 curvature `-(2π) σ`, `k ≠ 0`, `s` a smooth section of `PowerBundle P k`, `σ` nondegenerate on the
 open set `nonzeroOpens hs` where `s` does not vanish, `h` smooth there, and

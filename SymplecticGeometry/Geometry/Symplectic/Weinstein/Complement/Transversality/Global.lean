@@ -182,7 +182,7 @@ of `∂` with some constant `η > 0`, such that, for all large `k`, every sectio
 every point. -/
 theorem IsUniformlyTransverse.exists_isUniformlyTransverseDel [CompactSpace M] [T2Space M]
     [I.Boundaryless] [PreconnectedSpace M] [RiemannianBundle (fun x : M ↦ TangentSpace I x)]
-    [IsContinuousRiemannianBundle E (fun x : M ↦ TangentSpace I x)] [∀ y, Nonempty (P y)]
+    [IsContinuousRiemannianBundle E (fun x : M ↦ TangentSpace I x)]
     [DecidableEq ι] [Nonempty ι]
     (hg : ∀ (y : M) (v w : TangentSpace I y), inner ℝ v w = σ.eval₂ y v (J y w))
     (hJ : σ.Compatible J) (hα : IsCircleConnectionForm α) (hρ₀ : 0 < ρ₀) {η₀ : ℝ} (hη₀ : 0 < η₀)

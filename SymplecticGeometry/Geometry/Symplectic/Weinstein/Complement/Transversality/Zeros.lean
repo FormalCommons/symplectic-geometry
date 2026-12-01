@@ -94,7 +94,7 @@ variable {E H M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [Topological
 
 section Compact
 
-variable [FiniteDimensional ℝ E] [CompactSpace M] [∀ y, Nonempty (P y)]
+variable [FiniteDimensional ℝ E] [CompactSpace M]
   [RiemannianBundle (fun x : M ↦ TangentSpace I x)]
   [IsContinuousRiemannianBundle E (fun x : M ↦ TangentSpace I x)]
 
@@ -204,7 +204,7 @@ theorem IsAsymptoticallyHolomorphic.exists_norm_fderiv_delReading_sub_le [T2Spac
 section Lemma15
 
 variable [FiniteDimensional ℝ E] [CompactSpace M] [T2Space M] [I.Boundaryless]
-  [PreconnectedSpace M] [∀ y, Nonempty (P y)] [RiemannianBundle (fun x : M ↦ TangentSpace I x)]
+  [PreconnectedSpace M] [RiemannianBundle (fun x : M ↦ TangentSpace I x)]
   [IsContinuousRiemannianBundle E (fun x : M ↦ TangentSpace I x)]
 
 variable (hg : ∀ (y : M) (v w : TangentSpace I y), inner ℝ v w = σ.eval₂ y v (J y w))

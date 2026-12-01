@@ -131,7 +131,7 @@ variable {EB HB B : Type*} [NormedAddCommGroup EB] [NormedSpace ℝ EB] [Topolog
   [I.Boundaryless] [T2Space M]
   {P : M → Type*} [TopologicalSpace (TotalSpace Circle P)] [∀ x, TopologicalSpace (P x)]
   [FiberBundle Circle P] [∀ x, MulAction Circleᵐᵒᵖ (P x)] [PrincipalBundle Circle P]
-  [ContMDiffFiberBundle ∞ Circle P I (𝓡 1)] [∀ x, Nonempty (P x)]
+  [ContMDiffFiberBundle ∞ Circle P I (𝓡 1)]
   {α : SmoothForm (I.prod (𝓡 1)) (ManifoldTotalSpace Circle P) ℝ 1}
   {s : Π x, PowerBundle P k x} {σ : SmoothTwoForm I M}
   (f : C^∞⟮IB, B; I, M⟯)
@@ -537,7 +537,7 @@ theorem mpullback_completionMap_completionEnd_apply (hk : 0 < k) (hα : IsCircle
   exact h4a
 
 
-omit [I.Boundaryless] [T2Space M] [ContMDiffFiberBundle ∞ Circle P I (𝓡 1)] [∀ x, Nonempty (P x)]
+omit [I.Boundaryless] [T2Space M] [ContMDiffFiberBundle ∞ Circle P I (𝓡 1)]
   [T2Space W] [CompactSpace ((𝓡∂ (n + 1)).boundary W)] in
 /-- **A map of a strong filling pulling back `σ` is a local diffeomorphism on the interior.**
 Let `ι : W → M` take values in `nonzeroOpens hs`, be smooth as a map to `nonzeroOpens hs`, and

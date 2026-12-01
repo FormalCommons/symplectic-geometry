@@ -273,7 +273,7 @@ the ball of radius `ρ₀ * √k` where the reading of `s` is differentiable and
 pushed forward by the chart is within distance `1` of `J₀` in operator norm, the reading of `∂ s`
 at `z` is zero if and only if the `(1,0)`-part `J.oneZeroPart` of `D_k s` vanishes at
 `(D.chart k x).symm z`. -/
-theorem delReading_eq_zero_iff [∀ y, Nonempty (P y)] (hα : IsCircleConnectionForm α) {k : ℕ}
+theorem delReading_eq_zero_iff (hα : IsCircleConnectionForm α) {k : ℕ}
     (hk : k₀ ≤ k) {x : M} {s : Π y, PowerBundle P k y} {z : StdSpace ι}
     (hz : z ∈ ball 0 (ρ₀ * √k)) (hs : DifferentiableAt ℝ (D.reading k x s) z)
     (hJ : ‖J.chartPushforward (D.chart k x).toOpenPartialHomeomorph z -
@@ -397,7 +397,6 @@ theorem exists_norm_fderiv_modelDelWith_zero_apply_le [I.Boundaryless] (hρ₀ :
 differentiable at `0`, the norm of the reading of `∂ s` at `0` is `(2π k)^(-1/2)` times the
 operator norm of the `(1,0)`-part `J.oneZeroPart` of `D_k s` at `x`. -/
 theorem norm_delReading_zero [RiemannianBundle (fun x : M ↦ TangentSpace I x)]
-    [∀ y, Nonempty (P y)]
     (hg : ∀ (y : M) (v w : TangentSpace I y), inner ℝ v w = σ.eval₂ y v (J y w))
     (hα : IsCircleConnectionForm α) (hρ₀ : 0 < ρ₀) {k : ℕ} (hk : k₀ ≤ k) (hk0 : k ≠ 0) {x : M}
     {s : Π y, PowerBundle P k y} (hs : DifferentiableAt ℝ (D.reading k x s) 0) :
