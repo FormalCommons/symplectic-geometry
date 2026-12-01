@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Symplectic.Lefschetz.Pencil.BlowupPencil
+import SymplecticGeometry.Geometry.Symplectic.Lefschetz.Pencil.LiftNormalization
 
 /-!
 # Normalized base data of a pencil, and the blowup at one base point
@@ -43,6 +44,8 @@ after Theorem 7.4.12).
   `x ↦ g b • [c x]` in the blowup chart `c` of that normalization.
 * `SymplecticGeometry.IsNormalizedBaseData.isLefschetzPencil_blowup`: the blowup of a Lefschetz
   pencil with normalized base data at one of its base points carries a Lefschetz pencil.
+* `SymplecticGeometry.IsNormalizedBaseData.blowup`: on that blowup, the lifts of the maps at the
+  other base points are normalized base data of the same radius.
 
 ## References
 
@@ -182,6 +185,49 @@ theorem isLefschetzPencil_blowup [T2Space M] (hP : IsLefschetzPencil σ J B π) 
   hP.blowup (hD.pencil_eq_smul_mk_blowupChart hb) _ hh
     (fun _ hz ↦ hD.isPseudoholomorphicAt hb hlε hz)
     (image_mono (closedBall_subset_ball hlε))
+
+/-- **Normalized base data on the blowup at one base point.** Let `(δ, ψ, g)` be normalized base
+data for `(σ, J, B, π)` and `b₀ ∈ B`, with blowup chart `c` of the normalization `ψ b₀`. Let `ψ'`
+be a normalized ball embedding for that normalization, of weight `l` and width `ε`,
+pseudoholomorphic on the closed ball of radius `l + ε`, which it maps into `ψ b₀ '' ball 0 δ`,
+and let `h` be a blowup profile. Then on the blowup, for the blowup form of `ψ'`, the almost
+complex blowup of `J` and the pencil map `Blowup.pencilMap c π (g b₀)`, the lifts
+`Blowup.ofPunctured c ∘ ψ (blowdown c x)` and the matrices `g (blowdown c x)` are normalized base
+data of the same radius `δ`, with base locus `Blowup.blowdownPreimage c B`. -/
+theorem blowup [T2Space M] {b₀ : M} (hb₀ : b₀ ∈ B) {ψ' : StdSpace (Fin 2) → M} {r l ε : ℝ}
+    (hψ : IsNormalizedBallEmbedding (hD.isNormalizedAt hb₀) ψ' r l ε) {h : ℝ → ℝ}
+    (hh : BlowupModel.IsBlowupProfile l ε h)
+    (hJψ : ∀ z ∈ closedBall (0 : StdSpace (Fin 2)) (l + ε),
+      IsPseudoholomorphicAt (stdComplexStructure (Fin 2)).constSmooth J ψ' z)
+    (hsub : ψ' '' closedBall 0 (l + ε) ⊆ ψ b₀ '' ball 0 δ) :
+    IsNormalizedBaseData (hψ.normalizedBlowupForm h)
+      (Blowup.almostComplexStructure (hD.isNormalizedAt hb₀).blowupChart J
+        (hD.isNormalizedAt hb₀).blowupChart_isHolomorphic)
+      (Blowup.blowdownPreimage (hD.isNormalizedAt hb₀).blowupChart B)
+      (fun x ↦ Blowup.pencilMap (hD.isNormalizedAt hb₀).blowupChart π (g b₀) x) δ
+      (fun x ↦ Blowup.ofPunctured (hD.isNormalizedAt hb₀).blowupChart ∘
+        ψ (Blowup.blowdown (hD.isNormalizedAt hb₀).blowupChart x))
+      (fun x ↦ g (Blowup.blowdown (hD.isNormalizedAt hb₀).blowupChart x)) := by
+  set c := (hD.isNormalizedAt hb₀).blowupChart
+  have hlift {x : Blowup c} (hx : x ∈ Blowup.blowdownPreimage c B) :
+      Blowup.ofPunctured c (Blowup.blowdown c x) = x :=
+    Blowup.ofPunctured_blowdown (Blowup.notMem_exceptionalDivisor_of_mem_blowdownPreimage hx)
+  refine ⟨hψ.compatible_normalizedBlowupForm hh hJψ, hD.pos, fun x hx y hy hxy ↦ ?_,
+    fun x hx ↦ ?_⟩
+  · have hne : Blowup.blowdown c x ≠ Blowup.blowdown c y := fun h ↦
+      hxy (by rw [← hlift hx, ← hlift hy, h])
+    exact Blowup.disjoint_ofPunctured_comp_image_iff.2 (hD.pairwiseDisjoint
+      (Blowup.mem_blowdownPreimage.1 hx).1 (Blowup.mem_blowdownPreimage.1 hy).1 hne)
+  obtain ⟨hb, hne⟩ := Blowup.mem_blowdownPreimage.1 hx
+  -- The closed ball of `ψ b` at the other base point avoids `ψ' '' closedBall 0 (l + ε)`.
+  have hN' := hψ.isNormalizedAt_ofPunctured_comp hh hJψ (hD.isNormalizedAt hb)
+    ((hD.pairwiseDisjoint hb hb₀ hne).mono_right (hsub.trans (image_mono ball_subset_closedBall)))
+  rw [hlift hx] at hN'
+  refine ⟨hN'.isSymplecticBallEmbedding, hN'.map_zero, hN'.isPseudoholomorphicOn,
+    fun z hz h0 ↦ ⟨⟨_, Finset.mem_complOpens.2 fun hmem ↦
+      hD.apply_notMem hb hz h0 (Blowup.ofPunctured_mem_blowdownPreimage_iff.1 hmem).1⟩, rfl,
+      Blowup.pencilMap_ofPunctured_comp_eq_smul_mk hb₀ (fun _ hz h0 ↦ hD.apply_notMem hb hz h0)
+        (fun _ hz h0 ↦ hD.apply_eq_smul_mk hb hz h0) hz h0⟩⟩
 
 end IsNormalizedBaseData
 
