@@ -191,7 +191,7 @@ theorem normalClass_mfderiv_discBundlePolar_zero (x : B)
     ⟨x, φ⟩
   have hpolar : MDifferentiableAt ((IB.prod (𝓡 1)).prod 𝓘(ℝ)) (IB.prod 𝓘(ℝ, PowerModel k))
       (discBundlePolar Q k) (Φ, 0) :=
-    (contMDiffAt_discBundlePolar IB (by simp)).mdifferentiableAt (by simp)
+    mdifferentiableAt_discBundlePolar IB (by simp)
   -- The radial slice of the polar map is the line of `φ` along the real axis.
   have hslice : (fun r : ℝ ↦ discBundlePolar Q k (Φ, r)) =
       discBundleFrameMap Q k x φ ∘ Complex.ofRealCLM :=
@@ -264,7 +264,7 @@ theorem mfderiv_discBundlePolar_rightFundamentalVectorField_eq_smul {x : B}
     ⟨x, φ⟩ with hΦ
   have hpolar : MDifferentiableAt ((IB.prod (𝓡 1)).prod 𝓘(ℝ)) (IB.prod 𝓘(ℝ, PowerModel k))
       (discBundlePolar Q k) (Φ, r) :=
-    (contMDiffAt_discBundlePolar IB hr).mdifferentiableAt (by simp)
+    mdifferentiableAt_discBundlePolar IB hr
   have hslice : MDifferentiableAt (IB.prod (𝓡 1)) (IB.prod 𝓘(ℝ, PowerModel k))
       (fun φ' ↦ discBundlePolar Q k (φ', r)) Φ :=
     hpolar.comp Φ (mdifferentiableAt_id.prodMk mdifferentiableAt_const)

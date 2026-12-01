@@ -126,7 +126,7 @@ theorem mfderiv_discBundlePolar_mk_zero
           (Fiber ℂ (PowerModel k) (PowerBundle Q k) ℂ) IB (𝓡 1)) φ w) := by
   have hpolar : MDifferentiableAt ((IB.prod (𝓡 1)).prod 𝓘(ℝ)) (IB.prod 𝓘(ℝ, PowerModel k))
       (discBundlePolar Q k) (φ, 0) :=
-    (contMDiffAt_discBundlePolar IB (by simp)).mdifferentiableAt (by simp)
+    mdifferentiableAt_discBundlePolar IB (by simp)
   set p := ManifoldTotalSpace.projContMDiffMap ∞ Circle
     (Fiber ℂ (PowerModel k) (PowerBundle Q k) ℂ) IB (𝓡 1)
   -- On the slice, the polar map is the zero section composed with the projection.
@@ -273,7 +273,7 @@ theorem mfderiv_discBundlePolar_add_smul_hadamardQuotient_eq_zero_iff
         circleLieGenerator φ := by
   have hpolar : MDifferentiableAt ((IB.prod (𝓡 1)).prod 𝓘(ℝ)) (IB.prod 𝓘(ℝ, PowerModel k))
       (discBundlePolar Q k) (φ, 0) :=
-    (contMDiffAt_discBundlePolar IB (by simp)).mdifferentiableAt (by simp)
+    mdifferentiableAt_discBundlePolar IB (by simp)
   have hsplit : mfderiv ((IB.prod (𝓡 1)).prod 𝓘(ℝ)) (IB.prod 𝓘(ℝ, PowerModel k))
         (discBundlePolar Q k) (φ, 0) (w, a) =
       mfderiv ((IB.prod (𝓡 1)).prod 𝓘(ℝ)) (IB.prod 𝓘(ℝ, PowerModel k))
@@ -337,7 +337,7 @@ theorem mfderiv_comp_discBundlePolar_rightFundamentalVectorField_zero
       (φ, 0) (rightFundamentalVectorField (IB.prod (𝓡 1)) circleLieGenerator φ, 0) = 0 := by
   have hpolar : MDifferentiableAt ((IB.prod (𝓡 1)).prod 𝓘(ℝ)) (IB.prod 𝓘(ℝ, PowerModel k))
       (discBundlePolar Q k) (φ, 0) :=
-    (contMDiffAt_discBundlePolar IB (by simp)).mdifferentiableAt (by simp)
+    mdifferentiableAt_discBundlePolar IB (by simp)
   have hΨ : MDifferentiableAt (IB.prod 𝓘(ℝ, PowerModel k)) I Ψ (discBundlePolar Q k (φ, 0)) :=
     (Ψ.contMDiffOn.contMDiffAt (Ψ.open_source.mem_nhds hφ)).mdifferentiableAt (by simp)
   refine (mfderiv_comp_apply (φ, 0) hΨ hpolar _).trans ?_
@@ -412,7 +412,7 @@ theorem hadamardQuotient_mfderiv_rightFundamentalVectorField_zero
   · filter_upwards [hW.mem_nhds hφW] with p hp
     exact mfderiv_comp_apply p
       ((Ψ.contMDiffOn.contMDiffAt (Ψ.open_source.mem_nhds hp.2)).mdifferentiableAt (by simp))
-      ((contMDiffAt_discBundlePolar IB hp.1).mdifferentiableAt (by simp)) _
+      (mdifferentiableAt_discBundlePolar IB hp.1) _
 
 /-- **The derivative of the tube's polar map with the circle quotient on the slice.** At a point
 `(φ, 0)` whose image under the polar map lies in the source of `Ψ`, let `q` be the Hadamard
@@ -433,7 +433,7 @@ theorem mfderiv_comp_discBundlePolar_add_smul_hadamardQuotient_eq_zero_iff
         circleLieGenerator φ := by
   have hpolar : MDifferentiableAt ((IB.prod (𝓡 1)).prod 𝓘(ℝ)) (IB.prod 𝓘(ℝ, PowerModel k))
       (discBundlePolar Q k) (φ, 0) :=
-    (contMDiffAt_discBundlePolar IB (by simp)).mdifferentiableAt (by simp)
+    mdifferentiableAt_discBundlePolar IB (by simp)
   have hΨ := Ψ.isLocalDiffeomorphAt _ _ _ hφ
   have hinj : Function.Injective
       (mfderiv (IB.prod 𝓘(ℝ, PowerModel k)) I Ψ (discBundlePolar Q k (φ, 0))) :=
