@@ -159,11 +159,7 @@ agree near `(x, 0)`, their Hadamard quotients agree at `(x, 0)`. -/
 theorem hadamardQuotient_zero_congr {u' : ∀ p, V (g p)} {x : X}
     (h : ∀ᶠ p in 𝓝 (x, (0 : ℝ)), u p = u' p) :
     hadamardQuotient IX F g u (x, 0) = hadamardQuotient IX F g u' (x, 0) := by
-  have hc : (fun p ↦ (trivializationAt F V (g (x, 0)) ⟨g p, u p⟩).2) =ᶠ[𝓝 (x, 0)]
-      fun p ↦ (trivializationAt F V (g (x, 0)) ⟨g p, u' p⟩).2 :=
-    h.mono fun p hp ↦ by simp only [hp]
-  rw [hadamardQuotient_zero, hadamardQuotient_zero, sectionLinearization_def,
-    sectionLinearization_def, hc.mvfderiv_eq]
+  rw [hadamardQuotient_zero, hadamardQuotient_zero, sectionLinearization_congr h]
 
 section Tangent
 

@@ -93,6 +93,8 @@ differential of a map between manifolds along a section of the tangent bundle.
   along a continuous map into its zero set is continuous on the pulled-back tangent bundle.
 * `SymplecticGeometry.contMDiff_sectionLinearization_pullback`: along a `C^k` map into the zero
   set of a `C^m` section, `k + 1 ≤ m`, it is `C^k` there.
+* `TauCeti.sectionLinearization_congr`: the linearization depends only on the germ of the
+  section.
 * `TauCeti.snd_trivialization_sectionLinearization_apply`: at a zero, the linearization read in
   a trivialization is the derivative of the fibre coordinate of the section.
 * `TauCeti.hasFDerivAt_comp_extChartAt_symm_sectionLinearization`: at a zero, the fibre
@@ -135,6 +137,17 @@ variable {𝕜 EM HM M B F : Type*} {E : B → Type*} [NontriviallyNormedField �
   [∀ a, TopologicalSpace (E a)] [TopologicalSpace (TotalSpace F E)]
   [∀ a, AddCommGroup (E a)] [∀ a, Module 𝕜 (E a)] [FiberBundle F E] [VectorBundle 𝕜 F E]
   {e : Trivialization F (π F E)} [MemTrivializationAtlas e]
+
+omit [I.Boundaryless] in
+/-- **The linearization depends only on the germ.** If two sections `s` and `s'` along `b` agree
+near `x`, their linearizations at `x` are equal. -/
+theorem sectionLinearization_congr {b : M → B} {s s' : ∀ y, E (b y)} {x : M}
+    (h : ∀ᶠ y in 𝓝 x, s y = s' y) :
+    sectionLinearization (F := F) I b s x = sectionLinearization (F := F) I b s' x := by
+  have hc : (fun y ↦ (trivializationAt F E (b x) ⟨b y, s y⟩).2) =ᶠ[𝓝 x]
+      fun y ↦ (trivializationAt F E (b x) ⟨b y, s' y⟩).2 :=
+    h.mono fun y hy ↦ by simp only [hy]
+  rw [sectionLinearization_def, sectionLinearization_def, hc.mvfderiv_eq]
 
 omit [I.Boundaryless] in
 /-- At a zero `x` of a section `s` along `b`, the fibre coordinate in a trivialization `e` of the
