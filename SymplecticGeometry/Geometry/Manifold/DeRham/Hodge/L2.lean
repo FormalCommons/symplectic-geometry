@@ -922,7 +922,9 @@ theorem inner_ofSmooth_eq_integral_localize [T2Space M] {ι : Type*} [Fintype ι
     · refine ContinuousOn.continuous_of_tsupport_subset ?_ ψ.open_target
         ((closure_mono (Function.support_subset_iff'.2 fun y hy ↦ by
           simp [G, Function.notMem_support.1 hy])).trans hβt)
-      exact ((contDiffOn_const.mul (ψ.contDiffOn_riemannianJacobian_symm b)).mul
+      exact ((contDiffOn_const.mul (TauCeti.contDiffOn_riemannianJacobian b ψ.symm.contMDiffOn
+        (by simp) ψ.open_target fun y hy ↦
+          (ψ.symm.isInvertible_mfderiv (by simp) hy).injective)).mul
         (ψ.contDiffOn_formInnerInChart subset_rfl contDiffOn_const hβl.contDiffOn)).continuousOn
     · exact hβc.mono_of_eq_zero fun y hy ↦ by simp [G, hy]
   let B := ContinuousLinearMap.mul ℝ ℝ
