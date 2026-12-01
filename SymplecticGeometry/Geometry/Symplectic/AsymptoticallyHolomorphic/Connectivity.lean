@@ -580,7 +580,7 @@ omit
 /-- **Lefschetz connectivity for one section with small `∂̄`: a relative CW model of `M` over the
 zero set.** On a compact Hausdorff boundaryless manifold, let `D` be rescaled unitary charts of
 radius `ρ₀ > 0`, `k₀ ≤ k` with `k ≠ 0`, and `s` a smooth section of `PowerBundle P k`. Let
-`η > 0` be at most the transversality quantity of `s` everywhere, and suppose that, everywhere,
+`η` be at most the transversality quantity of `s` everywhere, and suppose that, everywhere,
 `(2π k)^(-1/2)` times the norm of the `(0,1)`-part of `powerConnection α k s` is less than `η`.
 Suppose that at every point `x` with `η ≤ ‖s x‖` the reading of `s` in the chart centred at `x` is
 `C²` at `0` and its `∂̄` reading differentiable there, the `1`-jet norm of `s` at `x` is at most
@@ -594,7 +594,7 @@ theorem RescaledUnitaryCharts.exists_relCWComplex_homotopyEquiv_zeroSet [I.Bound
     (hk : k₀ ≤ k) (hk0 : k ≠ 0) {s : Π y, PowerBundle P k y}
     (hsm : ContMDiff I (I.prod 𝓘(ℝ, PowerModel k)) ∞
       (fun y ↦ TotalSpace.mk' (PowerModel k) y (s y)))
-    {η C δ : ℝ} (hη : 0 < η) (ht : ∀ x, η ≤ transversalityQuantity J α k s x)
+    {η C δ : ℝ} (ht : ∀ x, η ≤ transversalityQuantity J α k s x)
     (hd : ∀ x, (2 * Real.pi * k) ^ (-1 / 2 : ℝ) * ‖J.zeroOnePart (powerConnection α k s x)‖ < η)
     (hreg : ∀ x, η ≤ ‖s x‖ →
       ContDiffAt ℝ 2 (D.reading k x s) 0 ∧ DifferentiableAt ℝ (D.dbarReading k x s) 0)
@@ -610,6 +610,7 @@ theorem RescaledUnitaryCharts.exists_relCWComplex_homotopyEquiv_zeroSet [I.Bound
     (isComplexNegativeAt_logNormSq_of_isComplexNegativeAt hsm fun x hx hcrit ↦ ?_)
   have hle := le_norm_of_mem_criticalPoints_of_le_transversalityQuantity (ht x) (hd x)
     (hsm.mdifferentiableAt (by simp)) hx hcrit
+  have hη : 0 < η := (by positivity : (0 : ℝ) ≤ _).trans_lt (hd x)
   exact D.isComplexNegativeAt_log_norm_sq hρ₀ hk hk0 hη (hreg x hle).1 (hreg x hle).2
     (hjet x hle).1 (hjet x hle).2 herr hle hcrit
 
@@ -624,7 +625,7 @@ theorem RescaledUnitaryCharts.isNConnected_zeroSet_inclusion [I.Boundaryless]
     (hk : k₀ ≤ k) (hk0 : k ≠ 0) {s : Π y, PowerBundle P k y}
     (hsm : ContMDiff I (I.prod 𝓘(ℝ, PowerModel k)) ∞
       (fun y ↦ TotalSpace.mk' (PowerModel k) y (s y)))
-    {η C δ : ℝ} (hη : 0 < η) (ht : ∀ x, η ≤ transversalityQuantity J α k s x)
+    {η C δ : ℝ} (ht : ∀ x, η ≤ transversalityQuantity J α k s x)
     (hd : ∀ x, (2 * Real.pi * k) ^ (-1 / 2 : ℝ) * ‖J.zeroOnePart (powerConnection α k s x)‖ < η)
     (hreg : ∀ x, η ≤ ‖s x‖ →
       ContDiffAt ℝ 2 (D.reading k x s) 0 ∧ DifferentiableAt ℝ (D.dbarReading k x s) 0)
@@ -634,7 +635,7 @@ theorem RescaledUnitaryCharts.isNConnected_zeroSet_inclusion [I.Boundaryless]
     (ContinuousMap.subtypeVal {x : M | s x = 0}).IsNConnected (Module.finrank ℝ E / 2 - 1) := by
   obtain ⟨x, hx⟩ := hZ
   obtain ⟨X, _, _, j, _, h, hj, hh, hcell⟩ :=
-    D.exists_relCWComplex_homotopyEquiv_zeroSet hρ₀ hk hk0 hsm hη ht hd hreg hjet herr
+    D.exists_relCWComplex_homotopyEquiv_zeroSet hρ₀ hk hk0 hsm ht hd hreg hjet herr
   -- A zero where `s` is transverse forces `2 ≤ dim M`, the real rank of the bundle.
   have hn : 1 ≤ Module.finrank ℝ E / 2 := by
     have h2 := finrank_le_of_surjective_sectionLinearization
@@ -906,7 +907,7 @@ theorem IsUniformlyTransverse.exists_relCWComplex_homotopyEquiv_zeroSet [I.Bound
   obtain ⟨C, hC⟩ := ht.exists_eventually_oneSection D hJ hα hρ₀ hη hs
   filter_upwards [hC, hs.eventually_contMDiff D hρ₀]
     with k ⟨hk, hk0, htk, hdk, hregk, hCk, herr⟩ hsm
-  exact D.exists_relCWComplex_homotopyEquiv_zeroSet hρ₀ hk hk0 hsm hη htk hdk (fun x _ ↦ hregk x)
+  exact D.exists_relCWComplex_homotopyEquiv_zeroSet hρ₀ hk hk0 hsm htk hdk (fun x _ ↦ hregk x)
     (fun x _ ↦ hCk x) herr
 
 /-- **Lefschetz connectivity: the inclusion of the zero set is `(n - 1)`-connected.** In the
@@ -924,7 +925,7 @@ theorem IsUniformlyTransverse.isNConnected_zeroSet_inclusion [I.Boundaryless]
   obtain ⟨C, hC⟩ := ht.exists_eventually_oneSection D hJ hα hρ₀ hη hs
   filter_upwards [hC, hs.eventually_contMDiff D hρ₀]
     with k ⟨hk, hk0, htk, hdk, hregk, hCk, herr⟩ hsm hZ
-  exact D.isNConnected_zeroSet_inclusion hρ₀ hk hk0 hsm hη htk hdk (fun x _ ↦ hregk x)
+  exact D.isNConnected_zeroSet_inclusion hρ₀ hk hk0 hsm htk hdk (fun x _ ↦ hregk x)
     (fun x _ ↦ hCk x) herr hZ
 
 end Sequence
