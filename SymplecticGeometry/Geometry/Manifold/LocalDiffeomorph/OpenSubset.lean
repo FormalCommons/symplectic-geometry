@@ -108,6 +108,11 @@ diffeomorphism at each point of `U` (`Diffeomorph.isLocalDiffeomorphAt_of_coe_eq
   diffeomorphism onto an open subset is a local diffeomorphism at each point of that subset.
 * `Diffeomorph.restrOpens`, `Diffeomorph.coe_restrOpens_apply`: a diffeomorphism between open
   subsets restricts to a diffeomorphism between smaller open subsets that correspond under it.
+* `Diffeomorph.bijOn_of_coe_eq`: a map that agrees on an open subset `U` with a diffeomorphism
+  from `U` onto an open subset `V` maps `U` bijectively onto `V`.
+* `Diffeomorph.exists_comp_of_coe_eq`: if `f₂` and `f₁` agree with diffeomorphisms between open
+  subsets, then `f₁ ∘ f₂` agrees with a diffeomorphism between suitable smaller open subsets,
+  composed of restrictions of the two.
 * `Diffeomorph.setCongr`, `Diffeomorph.coe_setCongr_apply`: the identity between two equal
   open subsets, as a diffeomorphism.
 -/
@@ -370,6 +375,104 @@ theorem coe_restrOpens_symm_apply (Φ : U₀ ≃ₘ^n⟮I, J⟯ V₀) (hU : U �
       ⟨⟨y, hV y.property⟩, y.property⟩
 
 end RestrOpens
+
+section CoeEq
+
+/-- A map `f : M → N` that agrees on an open subset `U` of `M` with a diffeomorphism `Ψ` from `U`
+onto an open subset `V` of `N` maps `U` bijectively onto `V`. -/
+theorem bijOn_of_coe_eq {U : Opens M} {V : Opens N} (Ψ : U ≃ₘ^n⟮I, J⟯ V) {f : M → N}
+    (hf : ∀ x : U, f x = Ψ x) : Set.BijOn f U V := by
+  refine ⟨fun x hx ↦ ?_, fun x hx y hy hxy ↦ ?_, fun y hy ↦ ?_⟩
+  · rw [hf ⟨x, hx⟩]
+    exact (Ψ _).property
+  · have h : Ψ ⟨x, hx⟩ = Ψ ⟨y, hy⟩ :=
+      Subtype.ext ((hf ⟨x, hx⟩).symm.trans (hxy.trans (hf ⟨y, hy⟩)))
+    exact congrArg Subtype.val (Ψ.injective h)
+  · exact ⟨Ψ.symm ⟨y, hy⟩, (Ψ.symm _).property, by rw [hf, apply_symm_apply]⟩
+
+variable {E' : Type*} [NormedAddCommGroup E'] [NormedSpace 𝕜 E'] {H' : Type*}
+  [TopologicalSpace H'] {K : ModelWithCorners 𝕜 E' H'} {L : Type*} [TopologicalSpace L]
+  [ChartedSpace H' L]
+
+/-- Let `f₂ : L → M` and `f₁ : M → N` agree with diffeomorphisms `Ψ₂` from `U₂` onto `V₂` and
+`Ψ₁` from `U₁` onto `V₁`, all open subsets. Let `U ≤ U₂` and `V ≤ V₁` be open subsets such that
+a point of `U₂` lies in `U` exactly when `f₂` sends it into `U₁` and `f₁ ∘ f₂` sends it into `V`,
+and such that every point of `U₁` that `f₁` sends into `V` lies in `V₂`. Then `f₁ ∘ f₂` agrees on
+`U` with a diffeomorphism from `U` onto `V`: the composite of restrictions of `Ψ₂` and `Ψ₁`. -/
+theorem exists_comp_of_coe_eq {U₂ : Opens L} {V₂ U₁ : Opens M} {V₁ : Opens N}
+    (Ψ₂ : U₂ ≃ₘ^n⟮K, I⟯ V₂) (Ψ₁ : U₁ ≃ₘ^n⟮I, J⟯ V₁) {f₂ : L → M} {f₁ : M → N}
+    (hf₂ : ∀ x : U₂, f₂ x = Ψ₂ x) (hf₁ : ∀ y : U₁, f₁ y = Ψ₁ y) {U : Opens L} {V : Opens N}
+    (hU : U ≤ U₂) (hV : V ≤ V₁) (hV₂ : ∀ y ∈ U₁, f₁ y ∈ V → y ∈ V₂)
+    (h : ∀ x ∈ U₂, x ∈ U ↔ f₂ x ∈ U₁ ∧ f₁ (f₂ x) ∈ V) :
+    ∃ Ψ : U ≃ₘ^n⟮K, J⟯ V, ∀ x : U, f₁ (f₂ x) = Ψ x := by
+  let W : Opens M := ⟨Subtype.val '' ((fun y : U₁ ↦ (Ψ₁ y : N)) ⁻¹' V),
+    U₁.isOpen.isOpenMap_subtypeVal _
+      (V.isOpen.preimage (continuous_subtypeVal.comp Ψ₁.continuous))⟩
+  have hW (y : M) : y ∈ W ↔ y ∈ U₁ ∧ f₁ y ∈ V := by
+    refine ⟨?_, fun hy ↦ ⟨⟨y, hy.1⟩, by rw [Set.mem_preimage, ← hf₁]; exact hy.2, rfl⟩⟩
+    rintro ⟨y, hy, rfl⟩
+    exact ⟨y.property, by rw [hf₁]; exact hy⟩
+  have hWU₁ : W ≤ U₁ := fun y hy ↦ ((hW y).1 hy).1
+  have hWV₂ : W ≤ V₂ := fun y hy ↦ hV₂ y ((hW y).1 hy).1 ((hW y).1 hy).2
+  refine ⟨(Ψ₂.restrOpens hU hWV₂ fun x ↦ ?_).trans (Ψ₁.restrOpens hWU₁ hV fun y ↦ ?_),
+    fun x ↦ ?_⟩
+  · rw [← hf₂, hW]
+    exact h x x.property
+  · rw [hW, ← hf₁]
+    exact and_iff_right y.property
+  · rw [coe_trans, Function.comp_apply, coe_restrOpens_apply, ← hf₁]
+    exact congrArg f₁ (by rw [coe_restrOpens_apply, ← hf₂])
+
+/-- Let `f₂ : L → M` map `E₂` onto `C₂` and agree off `E₂` with a diffeomorphism from `E₂ᶜ` onto
+`C₂ᶜ`, and let `f₁ : M → N` map `E₁` onto `C₁` and agree off `E₁` with a diffeomorphism from
+`E₁ᶜ` onto `C₁ᶜ`, the complements being open. Suppose that `f₁` maps `C₂` bijectively onto a set
+`D` disjoint from `C₁`, and that `E₂ ∪ f₂ ⁻¹' E₁` and `D ∪ C₁` are closed. Then `f₁ ∘ f₂` maps
+`E₂ ∪ f₂ ⁻¹' E₁` onto `D ∪ C₁`, and agrees off it with a diffeomorphism from its complement onto
+the complement of `D ∪ C₁`. -/
+theorem exists_comp_compl_of_coe_eq {U₂ : Opens L} {V₂ U₁ : Opens M} {V₁ : Opens N}
+    (Ψ₂ : U₂ ≃ₘ^n⟮K, I⟯ V₂) (Ψ₁ : U₁ ≃ₘ^n⟮I, J⟯ V₁) {f₂ : L → M} {f₁ : M → N}
+    (hf₂ : ∀ x : U₂, f₂ x = Ψ₂ x) (hf₁ : ∀ y : U₁, f₁ y = Ψ₁ y) {E₂ : Set L} {C₂ E₁ : Set M}
+    {C₁ D : Set N} (hU₂ : (U₂ : Set L) = E₂ᶜ) (hV₂ : (V₂ : Set M) = C₂ᶜ)
+    (hU₁ : (U₁ : Set M) = E₁ᶜ) (hV₁ : (V₁ : Set N) = C₁ᶜ) (hE₂ : f₂ '' E₂ = C₂)
+    (hE₁ : f₁ '' E₁ = C₁) (hC₂ : Set.BijOn f₁ C₂ D) (hD : Disjoint D C₁)
+    (hEc : IsClosed (E₂ ∪ f₂ ⁻¹' E₁)) (hDc : IsClosed (D ∪ C₁)) :
+    (f₁ ∘ f₂) '' (E₂ ∪ f₂ ⁻¹' E₁) = D ∪ C₁ ∧
+      ∃ (U : Opens L) (V : Opens N), (U : Set L) = (E₂ ∪ f₂ ⁻¹' E₁)ᶜ ∧
+        (V : Set N) = (D ∪ C₁)ᶜ ∧ ∃ Ψ : U ≃ₘ^n⟮K, J⟯ V, ∀ x : U, f₁ (f₂ x) = Ψ x := by
+  have hbij₁ := Ψ₁.bijOn_of_coe_eq hf₁
+  have hbij₂ := Ψ₂.bijOn_of_coe_eq hf₂
+  rw [hU₁, hV₁] at hbij₁
+  rw [hU₂, hV₂] at hbij₂
+  have hsurj₂ : Function.Surjective f₂ := Set.surjOn_univ.1 <| by
+    simpa [hE₂] using (Set.surjOn_image f₂ E₂).union_union hbij₂.surjOn
+  -- Off `E₁`, `f₁` sends exactly the points of `C₂` into `D`.
+  have hmem (y : M) (hy : y ∉ E₁) : f₁ y ∈ D ↔ y ∈ C₂ := by
+    refine ⟨fun h ↦ ?_, fun h ↦ hC₂.mapsTo h⟩
+    obtain ⟨z, hz, hzy⟩ := hC₂.surjOn h
+    have hzE : z ∉ E₁ := fun hzE ↦
+      Set.disjoint_left.1 hD (hC₂.mapsTo hz) (hE₁ ▸ Set.mem_image_of_mem f₁ hzE)
+    rwa [← hbij₁.injOn hzE hy hzy]
+  refine ⟨?_, ⟨_, hEc.isOpen_compl⟩, ⟨_, hDc.isOpen_compl⟩, rfl, rfl, ?_⟩
+  · rw [Set.image_comp, Set.image_union, hE₂, Set.image_preimage_eq _ hsurj₂, Set.image_union,
+      hE₁, hC₂.image_eq]
+  refine Ψ₂.exists_comp_of_coe_eq Ψ₁ hf₂ hf₁ (fun x hx ↦ ?_) (fun y hy ↦ ?_)
+    (fun y hy hyD ↦ ?_) fun x hx ↦ ?_
+  · rw [← SetLike.mem_coe, hU₂]
+    exact fun h ↦ hx (Or.inl h)
+  · rw [← SetLike.mem_coe, hV₁]
+    exact fun h ↦ hy (Or.inr h)
+  · rw [← SetLike.mem_coe, hU₁] at hy
+    rw [← SetLike.mem_coe, hV₂]
+    exact fun h ↦ hyD (Or.inl ((hmem y hy).2 h))
+  · rw [← SetLike.mem_coe, hU₂] at hx
+    have hxC : f₂ x ∉ C₂ := hbij₂.mapsTo hx
+    have hC₁ : f₂ x ∉ E₁ → f₁ (f₂ x) ∉ C₁ := fun h ↦ hbij₁.mapsTo h
+    have := hmem (f₂ x)
+    rw [← SetLike.mem_coe (p := U₁), hU₁]
+    simp only [Opens.mem_mk, Set.mem_compl_iff, Set.mem_union, Set.mem_preimage] at hx ⊢
+    tauto
+
+end CoeEq
 
 section SetCongr
 

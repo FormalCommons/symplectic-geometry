@@ -105,79 +105,18 @@ private theorem exists_blowup_all (n : ℕ) :
     obtain ⟨X, _, _, _, _, _, _, σ', J', π', β₂, hσ', hJ', hP', hβ₂s, hβ₂J,
       ⟨E₂, hE₂c, hE₂, ⟨U₂, V₂, hU₂, hV₂, e₂, he₂⟩, hπ₂⟩, hcrit₂, hfib₂, hor₂⟩ :=
       ih hσ₁ hP₁ hD₁ (by omega)
-    have memU₁ : ∀ y, y ∈ U₁ ↔ y ∉ E₁ := fun y ↦ by rw [← SetLike.mem_coe, hU₁, mem_compl_iff]
-    have memU₂ : ∀ x, x ∈ U₂ ↔ x ∉ E₂ := fun x ↦ by rw [← SetLike.mem_coe, hU₂, mem_compl_iff]
-    -- `β₁` is injective off `E₁`, and `β₂` is onto.
-    have hinj₁ : InjOn β₁ E₁ᶜ := fun y hy z hz hyz ↦ by
-      have h : (e₁ ⟨y, (memU₁ y).2 hy⟩ : M) = e₁ ⟨z, (memU₁ z).2 hz⟩ := by
-        rw [he₁, he₁]
-        exact hyz
-      exact congrArg Subtype.val (e₁.injective (Subtype.ext h))
-    have hsurj₂ : Surjective β₂ := fun y ↦ by
-      by_cases hy : y ∈ B₁
-      · obtain ⟨x, -, hx⟩ := (hE₂.symm ▸ hy : y ∈ β₂ '' E₂)
-        exact ⟨x, hx⟩
-      · have hyV : y ∈ V₂ := by rw [← SetLike.mem_coe, hV₂]; exact hy
-        exact ⟨e₂.symm ⟨y, hyV⟩, by rw [← he₂, Diffeomorph.apply_symm_apply]⟩
-    have hb₀E : ∀ y ∈ E₁, β₁ y = b₀ := fun y hy ↦ by
-      simpa using (hE₁ ▸ mem_image_of_mem β₁ hy : β₁ y ∈ ({b₀} : Set M))
-    have hB₁E : ∀ y ∈ B₁, y ∉ E₁ := fun y hy hyE ↦ by
-      have := hB₁.mapsTo (Finset.mem_coe.2 hy)
-      simp [hb₀E y hyE] at this
-    -- The composite blowdown and its exceptional set.
-    set E : Set X := E₂ ∪ β₂ ⁻¹' E₁
-    have hEc : IsClosed E := hE₂c.union (hE₁c.preimage hβ₂s.continuous)
-    have hmemB : ∀ y, y ∉ E₁ → (y ∈ B₁ ↔ β₁ y ∈ B) := fun y hy ↦ by
-      refine ⟨fun h ↦ Finset.mem_of_mem_erase (hB₁.mapsTo (Finset.mem_coe.2 h)), fun h ↦ ?_⟩
-      have hne : β₁ y ≠ b₀ := by
-        have hyU : y ∈ U₁ := by rw [← SetLike.mem_coe, hU₁]; exact hy
-        have := (e₁ ⟨y, hyU⟩).property
-        rw [← SetLike.mem_coe, hV₁, he₁] at this
-        exact this
-      obtain ⟨z, hz, hzy⟩ := hB₁.surjOn (Finset.mem_coe.2 (Finset.mem_erase.2 ⟨hne, h⟩))
-      rw [← hinj₁ (hB₁E z hz) hy hzy]
-      exact hz
-    let W : Opens X₁ := ⟨(B₁ : Set X₁)ᶜ ∩ E₁ᶜ,
-      (Finset.finite_toSet B₁).isClosed.isOpen_compl.inter hE₁c.isOpen_compl⟩
-    let U : Opens X := ⟨Eᶜ, hEc.isOpen_compl⟩
-    have hUU₂ : U ≤ U₂ := fun x hx ↦ by
-      rw [← SetLike.mem_coe, hU₂]; exact fun h ↦ hx (Or.inl h)
-    have hWV₂ : W ≤ V₂ := fun y hy ↦ by
-      rw [← SetLike.mem_coe, hV₂]; exact hy.1
-    have hWU₁ : W ≤ U₁ := fun y hy ↦ by
-      rw [← SetLike.mem_coe, hU₁]; exact hy.2
-    have hBV₁ : B.complOpens ≤ V₁ := fun y hy ↦ by
-      rw [← SetLike.mem_coe, hV₁]
-      exact fun h ↦ (Finset.mem_complOpens.1 hy) (h ▸ hb₀)
-    let e₂' := e₂.restrOpens hUU₂ hWV₂ fun x ↦ by
-      have hx : (x : X) ∉ E₂ := (memU₂ x).1 x.property
-      have hxB : β₂ x ∉ B₁ := by
-        have := (e₂ x).property
-        rw [← SetLike.mem_coe, hV₂, he₂] at this
-        exact this
-      simp only [U, W, E, Opens.mem_mk, mem_compl_iff, mem_inter_iff, Finset.mem_coe, he₂,
-        mem_union, mem_preimage, not_or]
-      tauto
-    let e₁' := e₁.restrOpens hWU₁ hBV₁ fun y ↦ by
-      have hy : (y : X₁) ∉ E₁ := (memU₁ y).1 y.property
-      simp only [W, Opens.mem_mk, mem_compl_iff, mem_inter_iff, Finset.mem_coe]
-      rw [Finset.mem_complOpens, he₁, ← hmemB _ hy]
-      tauto
+    have hB : (B.erase b₀ : Set M) ∪ {b₀} = B := by
+      rw [Finset.coe_erase, sdiff_union_self, union_eq_left.2 (singleton_subset_iff.2 hb₀)]
+    have hEc : IsClosed (E₂ ∪ β₂ ⁻¹' E₁) := hE₂c.union (hE₁c.preimage hβ₂s.continuous)
+    obtain ⟨hE, U, V, hU, hV, e, he⟩ := e₂.exists_comp_compl_of_coe_eq e₁
+      (fun x ↦ (he₂ x).symm) (fun y ↦ (he₁ y).symm) hU₂ hV₂ hU₁ hV₁ hE₂ hE₁ hB₁
+      (by rw [Finset.coe_erase]; exact disjoint_sdiff_left) hEc
+      (hB ▸ B.finite_toSet.isClosed)
+    rw [hB] at hE hV
     refine ⟨X, inferInstance, inferInstance, inferInstance, inferInstance, inferInstance,
       inferInstance, σ', J', π', β₁ ∘ β₂, hσ', hJ', hP', hβ₁s.comp hβ₂s, hβ₁J.comp hβ₂J,
-      ⟨E, hEc, ?_, ⟨U, B.complOpens, rfl, Finset.coe_complOpens B, e₂'.trans e₁', fun x ↦ ?_⟩,
-        fun x hx ↦ ?_⟩, hcrit₁.comp hcrit₂, fun t ↦ ?_, fun h ↦ ?_⟩
-    · rw [image_comp, image_union, hE₂, image_preimage_eq _ hsurj₂, image_union, hE₁,
-        hB₁.image_eq]
-      ext y
-      simp only [Finset.coe_erase, mem_union, mem_sdiff, Finset.mem_coe, mem_singleton_iff]
-      constructor
-      · rintro (⟨h, -⟩ | rfl) <;> assumption
-      · intro h
-        by_cases hy : y = b₀
-        · exact Or.inr hy
-        · exact Or.inl ⟨h, hy⟩
-    · simp [e₁', e₂', Diffeomorph.coe_restrOpens_apply, he₁, he₂]
+      ⟨_, hEc, hE, ⟨U, V, hU, hV, e, fun x ↦ (he x).symm⟩, fun x hx ↦ ?_⟩,
+      hcrit₁.comp hcrit₂, fun t ↦ ?_, fun h ↦ ?_⟩
     · have hx₂ : (x : X) ∉ E₂ := fun h ↦ hx (Or.inl h)
       obtain ⟨y₁, hy₁, hπy₁⟩ := hπ₂ x hx₂
       have hy₁E : (y₁ : X₁) ∉ E₁ := by rw [hy₁]; exact fun h ↦ hx (Or.inr h)
@@ -237,14 +176,11 @@ theorem IsNormalizedBaseData.exists_blowup_isLefschetzFibration (hσ : σ.IsSymp
       criticalSet 𝓘(ℝ, Fin 2 → ℂ) 𝓘(ℝ, Fin 1 → ℂ) f := by
     rw [← hfπ, image_val_criticalSet_comp_val]
     simp
-  have hfib' : ∀ t, fiberClosure ∅ π' t = f ⁻¹' {t} := fun t ↦ by
-    ext x
-    simp [mem_fiberClosure_iff, f]
   refine ⟨X, inferInstance, inferInstance, inferInstance, inferInstance, inferInstance,
     inferInstance, σ', J', f, β, hσ', hJ', hP'.isLefschetzFibration_of_empty, hβs, hβJ,
     ⟨E, hEc, hE, hdiff, fun x hx ↦ hπ ⟨x, _⟩ hx⟩, hcritf ▸ hcrit, fun t ↦ ?_, ?_⟩
   · obtain ⟨e, he⟩ := hfib t
-    exact ⟨(Homeomorph.setCongr (hfib' t)).symm.trans e, fun x ↦ he _⟩
+    exact ⟨(Homeomorph.setCongr (fiberClosure_empty π' t)).symm.trans e, fun x ↦ he _⟩
   · simpa using hor isReversedProjectiveSum_refl
 
 end Iterate

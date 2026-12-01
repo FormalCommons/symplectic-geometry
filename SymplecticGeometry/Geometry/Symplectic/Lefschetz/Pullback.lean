@@ -335,8 +335,7 @@ variable [T1Space X] {σ : SmoothTwoForm I X} {J : SmoothAlmostComplexStructure 
 theorem IsLefschetzPencil.isLefschetzFibration_of_empty (h : IsLefschetzPencil σ J ∅ π) :
     IsLefschetzFibration σ J
       (fun x ↦ π ⟨x, Finset.mem_complOpens.2 (Finset.notMem_empty x)⟩) := by
-  have hU : (∅ : Finset X).complOpens = ⊤ := by ext; simp
-  set φ : (∅ : Finset X).complOpens ≃ₘ⟮I, I⟯ X := Diffeomorph.ofTop _ hU
+  set φ : (∅ : Finset X).complOpens ≃ₘ⟮I, I⟯ X := Diffeomorph.ofTop _ Finset.complOpens_empty
   have hφ : ⇑φ = Subtype.val := Diffeomorph.coe_ofTop
   refine (isLefschetzFibration_pullback_iff φ).1 ?_
   have hσ : SmoothForm.mpullback φ φ.contMDiff σ =
