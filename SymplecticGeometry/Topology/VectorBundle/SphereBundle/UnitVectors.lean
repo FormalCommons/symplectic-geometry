@@ -8,6 +8,7 @@ module
 public import TauCeti.Topology.VectorBundle.SphereBundle.LocallyTrivial
 
 import TauCeti.Topology.VectorBundle.Trivialization
+import TauCeti.Topology.VectorBundle.OrthonormalTrivialization
 
 /-!
 # Trivializations of the unit vectors of a vector bundle
@@ -313,17 +314,6 @@ theorem coe_unitVectors_symm_apply {b : B} (hb : b ∈ e.baseSet) (w : sphere (0
   rw [e.coe_unitVectors_symm_apply_eq_normalize hnorm hb,
     NormedSpace.normalize_eq_self_of_norm_eq_one h]
 
-omit [NormedSpace ℝ F] [∀ b, NormedSpace ℝ (V b)] [FiberBundle F V] [VectorBundle ℝ F V]
-  [e.IsLinear ℝ] in
-variable {e} in
-/-- If a trivialization `e` of `V` is an isometry on the fibres over its base set, so is its
-inverse. -/
-theorem norm_symm_apply_of_forall_norm_eq
-    (he : ∀ p : TotalSpace F V, p.proj ∈ e.baseSet → ‖(e p).2‖ = ‖p.snd‖) {b : B}
-    (hb : b ∈ e.baseSet) (v : F) : ‖e.symm b v‖ = ‖v‖ := by
-  have h := he ⟨b, e.symm b v⟩ hb
-  rwa [e.apply_mk_symm hb, eq_comm] at h
-
 omit [FiberBundle F V] [VectorBundle ℝ F V] in
 variable {e} in
 /-- The linear coordinate change of two trivializations `e`, `e'` of `V` that are isometries on
@@ -333,7 +323,7 @@ theorem norm_coordChangeL_apply_of_forall_norm_eq {e' : Trivialization F (π F V
     (he' : ∀ p : TotalSpace F V, p.proj ∈ e'.baseSet → ‖(e' p).2‖ = ‖p.snd‖) {x : B}
     (hx : x ∈ e.baseSet) (hx' : x ∈ e'.baseSet) (v : F) : ‖e.coordChangeL ℝ e' x v‖ = ‖v‖ := by
   rw [e.coordChangeL_apply e' ⟨hx, hx'⟩, he' ⟨x, e.symm x v⟩ hx',
-    norm_symm_apply_of_forall_norm_eq he hx]
+    e.norm_symm_apply (fun b hb v ↦ he ⟨b, v⟩ hb) hx]
 
 variable {e} in
 /-- For two linear trivializations `e`, `e'` of `V`, the coordinate change of
