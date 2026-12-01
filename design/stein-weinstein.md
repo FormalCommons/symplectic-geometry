@@ -2275,7 +2275,8 @@ containing `ι '' closedBall 0 1`:
   `fderiv ℝ Ψ p (Complex.I • v) = 0`. This is a margin of `Ψ` on the
   complex tangencies of its levels, measured by the derivatives of `Ψ`
   itself; `g` does not enter it (*The route past the points of slope
-  one (#12632)* below says why). Issue 14d20 calls this `N` `N₀`. Its steps are the quantitative
+  one (#12632)* below says why). Issue 14d20 calls this `N` `N₀`.
+  Its steps are the quantitative
   versions of the above: Proposition 4.30 (the margin conditions
   (4.15)–(4.20) on a shape), Lemma 4.31 (Struwe's solutions),
   Lemma 4.32 (a), (b), (e) (the shapes `S`, `Q`, `L`), Propositions 4.33
@@ -4679,7 +4680,7 @@ containing `ι '' closedBall 0 1`:
        `IsShapeLevelMarginAt.div_four_mul_norm_sq_le_re_leviForm_add`,
        with the tangency lemma. It does so at every point except those
        on a standard piece whose neighbouring leaves are standard too.
-       At `r = γ`, `Ψ = 2 * t - s`, so `Hₜ = 2`, `c = 1 / 2` and
+       At `r = γ`, for the `a = 2` of 14d20, `Ψ = 2 * t - s`, so `Hₜ = 2`, `c = 1 / 2` and
        `P = 2 * (R_e / 2 + γ) ^ 2 ≥ 9 / 50`.
     3. *`P` is small at the points of slope one.* Each leaf has
        `ρ' > 1` at every radius in `Icc r* γ` (the previous point), and
