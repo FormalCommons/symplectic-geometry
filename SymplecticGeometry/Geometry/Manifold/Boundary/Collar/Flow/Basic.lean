@@ -249,7 +249,7 @@ theorem apply_normalIioRay_eq {ε : ℝ} (hε : 0 < ε) {Φ : ℝ × (𝓡∂ (n
     {c : SmoothCollar n ∞ W} (hc : ∀ q, c q = Φ (-ε * (q.2 : EuclideanHalfSpace 1).val 0, q.1))
     {s : ℝ} (hs : s ∈ Ioc (-ε) 0) (x : (𝓡∂ (n + 1)).boundary W) :
     c (x, normalIioRay ⟨-s / ε, by rw [mem_Iio, div_lt_one hε]; linarith [hs.1]⟩) = Φ (s, x) := by
-  rw [hc, normalIioRay_coe_apply, max_eq_left (div_nonneg (neg_nonneg.2 hs.2) hε.le)]
+  rw [hc, normalIioRay_coe_apply_of_nonneg _ (div_nonneg (neg_nonneg.2 hs.2) hε.le)]
   congr 2
   field_simp
 
