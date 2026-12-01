@@ -194,11 +194,13 @@ follow.
 | `Geometry/Symplectic/Manifold/Kahler.lean` | the identity for $\langle N_J(u,v),w\rangle$ and the second milestone; same namespaces |
 | `LinearAlgebra/ComplexStructure/Trilinear.lean` | the algebraic step of the fourth identity; namespace `LinearMap` |
 
-`TwoForm.lean` uses only Mathlib and Tau Ceti. `Trilinear.lean` uses only
-Mathlib. `LeviCivita.lean` imports `TwoForm.lean`, `Trilinear.lean`,
-*Almost complex manifolds*' `Metric.lean` and Tau Ceti's
-`Geometry/Symplectic/Manifold/AlmostComplex/Basic.lean`. `Kahler.lean` imports `LeviCivita.lean` and *Nijenhuis
-tensor*'s `Nijenhuis.lean`.
+`TwoForm.lean` uses only Mathlib and Tau Ceti. It is standalone
+infrastructure: no file of the part imports it, since the third identity
+comes from Tau Ceti's `Kahler/Connection.lean`. `Trilinear.lean` uses only
+Mathlib. Of the library's files, `LeviCivita.lean` imports
+`Trilinear.lean` and *Almost complex manifolds*' `Metric.lean`, and
+`Kahler.lean` imports `LeviCivita.lean` and `Metric.lean`; the rest of
+their imports are Mathlib's and Tau Ceti's.
 
 ## Definitions and their API
 

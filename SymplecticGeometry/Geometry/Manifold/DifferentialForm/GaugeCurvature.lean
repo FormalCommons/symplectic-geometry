@@ -12,21 +12,21 @@ import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Smooth
 import TauCeti.Geometry.Manifold.MFDeriv.NormedSpace
 
 /-!
-# Naturality of the curvature of a one-form
+# Curvature of scalar one-forms and the structure equation
 
 Tau Ceti's `TauCeti.gaugeCurvature β A = d A + ½ [A ∧ A]` is the curvature of a `𝔨`-valued
 one-form `A`, for a bracket on `𝔨` given as a continuous bilinear map
-`β : 𝔨 →L[ℝ] 𝔨 →L[ℝ] 𝔨`. This file proves how it behaves under linear maps of `𝔨` and on
-horizontal vector fields; Tau Ceti's `TauCeti.mpullback_gaugeCurvature` gives its behaviour under
-pull-back. As in Tau Ceti's file, each statement assumes only the
-identities of `β` that it uses.
+`β : 𝔨 →L[ℝ] 𝔨 →L[ℝ] 𝔨`. Tau Ceti's `TauCeti.mapCoeff_gaugeCurvature` and
+`TauCeti.mpullback_gaugeCurvature` give its behaviour under linear maps of `𝔨` that carry one
+bracket to another and under pull-back. This file proves two consequences: the curvature of a
+real one-form times a fixed `ξ ∈ 𝔨`, and its values on horizontal vector fields. As in Tau Ceti's
+file, each statement assumes only the identities of `β` that it uses.
 
 ## Main results
 
-* `TauCeti.gaugeCurvature_mapCoeff`: the curvature commutes with every linear map `L : 𝔨 → 𝔨'`
-  that carries the bracket `β` to the bracket `β'`, `F_{L ∘ A} = L ∘ F_A`.
 * `TauCeti.gaugeCurvature_mapCoeff_toSpanSingleton`: for a real one-form `α` and `ξ ∈ 𝔨` with
-  `β ξ ξ = 0`, the curvature of `α ξ` is `(d α) ξ`.
+  `β ξ ξ = 0`, the curvature of `α ξ` is `(d α) ξ`, by `TauCeti.mapCoeff_gaugeCurvature` for the
+  map `x ↦ x • ξ` from `ℝ` with the zero bracket.
 * `TauCeti.gaugeCurvature_apply_horizontal`: the structure equation `F_A(X, Y) = -A([X, Y])` at a
   point near which `A` vanishes on the vector fields `X` and `Y`.
   The bracket `[X, Y]` is Mathlib's `VectorField.mlieBracket`, as in Guillemin–Lerman–Sternberg.
@@ -57,29 +57,14 @@ variable {E H M 𝔨 : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
   [IsManifold I 2 M] [NormedAddCommGroup 𝔨] [NormedSpace ℝ 𝔨]
   (β : 𝔨 →L[ℝ] 𝔨 →L[ℝ] 𝔨)
 
-/-- The curvature commutes with every linear map `L` that carries the bracket `β` to the bracket
-`β'`: `F_{L ∘ A} = L ∘ F_A`. -/
-theorem gaugeCurvature_mapCoeff {𝔨' : Type*} [NormedAddCommGroup 𝔨'] [NormedSpace ℝ 𝔨']
-    (β' : 𝔨' →L[ℝ] 𝔨' →L[ℝ] 𝔨') (L : 𝔨 →L[ℝ] 𝔨') (hL : ∀ a b, L (β a b) = β' (L a) (L b))
-    (A : SmoothForm I M 𝔨 1) :
-    gaugeCurvature β' (SmoothForm.mapCoeff L A) = SmoothForm.mapCoeff L (gaugeCurvature β A) := by
-  rw [gaugeCurvature_def, gaugeCurvature_def, map_add, map_smul, SmoothForm.mextDerivₗ_mapCoeff,
-    SmoothForm.mapCoeff_wedgeWith β β' L L L hL A A]
-
 /-- The curvature of the `𝔨`-valued form `α ξ`, for a real one-form `α` and `ξ ∈ 𝔨` with
 `β ξ ξ = 0`, is `(d α) ξ`: the bracket term vanishes, since `β (a • ξ) (b • ξ) = 0`. -/
 theorem gaugeCurvature_mapCoeff_toSpanSingleton {ξ : 𝔨} (hξ : β ξ ξ = 0)
     (α : SmoothForm I M ℝ 1) :
     gaugeCurvature β (SmoothForm.mapCoeff (ContinuousLinearMap.toSpanSingleton ℝ ξ) α) =
       SmoothForm.mapCoeff (ContinuousLinearMap.toSpanSingleton ℝ ξ) (mextDerivₗ I 1 α) := by
-  have hwedge : SmoothForm.wedgeWith β
-      (SmoothForm.mapCoeff (ContinuousLinearMap.toSpanSingleton ℝ ξ) α)
-      (SmoothForm.mapCoeff (ContinuousLinearMap.toSpanSingleton ℝ ξ) α) = 0 := by
-    rw [← SmoothForm.mapCoeff_wedgeWith (ContinuousLinearMap.mul ℝ ℝ) _ _ _ 0
-      fun a b ↦ by simp [hξ]]
-    ext x v
-    simp [SmoothForm.coe_mapCoeff, RoughForm.mapCoeff_apply]
-  rw [gaugeCurvature_def, hwedge, smul_zero, add_zero, SmoothForm.mextDerivₗ_mapCoeff]
+  -- `x ↦ x • ξ` carries the zero bracket of `ℝ` to `β`, since `β ξ ξ = 0`.
+  rw [← mapCoeff_gaugeCurvature 0 β _ (fun a b ↦ by simp [hξ]), gaugeCurvature_zero_bracket]
 
 /-- **The structure equation.** For any bracket `β`, if the vector fields `X` and `Y` are
 differentiable at `x` and `A` vanishes on them near `x`, then the curvature of `A` on
