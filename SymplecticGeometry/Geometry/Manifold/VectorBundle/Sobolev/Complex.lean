@@ -8,6 +8,7 @@ module
 public import TauCeti.Geometry.Manifold.VectorBundle.Scalar
 public import TauCeti.Geometry.Manifold.VectorBundle.Sobolev.Complex
 public import TauCeti.Geometry.Manifold.VectorBundle.Sobolev.ContMDiffSection
+public import SymplecticGeometry.Geometry.Manifold.VectorBundle.Sobolev.LowerOrder
 
 /-!
 # The complex structure on Sobolev sections of smooth sections
@@ -17,18 +18,23 @@ gives the Sobolev space `TauCeti.SobolevSection A μ p k` of sections of `V` the
 multiplication by `i`, `TauCeti.SobolevSection.complexStructureL`, and sends a `Cᵏ` section `s`
 of `V` to its Sobolev section `TauCeti.SobolevSection.ofContMDiffSection A μ p k s`. This file
 shows that the two commute: multiplying the Sobolev section of `s` by `i` gives the Sobolev
-section of the smooth section `Complex.I • s`.
+section of the smooth section `Complex.I • s`. Regarding a Sobolev section of higher order as one
+of order one (`TauCeti.SectionChartData.toOrderOne`) also commutes with multiplication by `i`.
 
 ## Main results
 
 * `TauCeti.SobolevSection.complexStructureL_ofContMDiffSection`: multiplication by `i` on the
   Sobolev section of a `Cᵏ` section `s` gives the Sobolev section of `Complex.I • s`.
+* `TauCeti.SobolevSection.isComplexLinearMap_toOrderOne`: lowering the order of a Sobolev section
+  to one intertwines `TauCeti.SobolevSection.almostComplexStructure` at both orders.
 
 ## Proof
 
 Both sides have, in every chart, the chart coordinates of `Complex.I • s` as chart data almost
 everywhere, by Tau Ceti's `TauCeti.SobolevSection.chartValueL_complexStructureL_ae_coord` and
-`TauCeti.SobolevSection.chartValueL_ofContMDiffSection_ae`.
+`TauCeti.SobolevSection.chartValueL_ofContMDiffSection_ae`. Lowering the order keeps the chart
+data (`TauCeti.SectionChartData.chartValueL_toOrderOne`), so it commutes with multiplication by
+`i` chart by chart.
 
 ## References
 
@@ -69,6 +75,28 @@ theorem complexStructureL_ofContMDiffSection (s : Cₛ^k⟮𝓘(ℝ, ℂ); F, V�
   rw [ContMDiffSection.coe_smul_of_normedAlgebra, Pi.smul_def] at h
   exact (chartValueL_complexStructureL_ae_coord
     (chartValueL_ofContMDiffSection_ae A μ p k s i)).trans h.symm
+
+omit [IsManifold 𝓘(ℝ, ℂ) k M] [ContMDiffVectorBundle k F V 𝓘(ℝ, ℂ)] in
+/-- Regarding a Sobolev section of order `k + 1` as one of order one commutes with multiplication
+by `i`. -/
+theorem toOrderOne_complexStructureL (w : SobolevSection A μ p (k + 1)) :
+    A.sectionChartData.toOrderOne μ p k (complexStructureL A μ p (k + 1) w) =
+      complexStructureL A μ p 1 (A.sectionChartData.toOrderOne μ p k w) := by
+  refine SectionChartData.eq_of_chartValueL_ae_eq fun i ↦ ?_
+  filter_upwards [chartValueL_complexStructureL_ae w i,
+    chartValueL_complexStructureL_ae (A.sectionChartData.toOrderOne μ p k w) i] with y h₁ h₂
+  rw [SectionChartData.chartValueL_toOrderOne, h₁, h₂, SectionChartData.chartValueL_toOrderOne]
+
+omit [IsManifold 𝓘(ℝ, ℂ) k M] [ContMDiffVectorBundle k F V 𝓘(ℝ, ℂ)] in
+/-- Regarding a Sobolev section of order `k + 1` as one of order one is complex linear for the
+complex structures of the Sobolev sections of orders `k + 1` and `1`. -/
+theorem isComplexLinearMap_toOrderOne :
+    IsComplexLinearMap (almostComplexStructure A μ p (k + 1)) (almostComplexStructure A μ p 1)
+      (A.sectionChartData.toOrderOne μ p k :
+        SobolevSection A μ p (k + 1) →ₗ[ℝ] SobolevSection A μ p 1) :=
+  (isComplexLinearMap_iff_apply _ _ _).2 fun w ↦ by
+    rw [ContinuousLinearMap.coe_coe, almostComplexStructure_apply, almostComplexStructure_apply,
+      toOrderOne_complexStructureL]
 
 end SobolevSection
 
