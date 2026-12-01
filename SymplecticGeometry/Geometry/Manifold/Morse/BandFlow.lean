@@ -15,7 +15,6 @@ import SymplecticGeometry.Geometry.Manifold.Morse.Core.Compression
 import TauCeti.Geometry.Manifold.Flow.Complete
 import TauCeti.Geometry.Manifold.IntegralCurve.GlobalFlow
 import TauCeti.Geometry.Manifold.Riemannian.Gradient.Basic
-import TauCeti.Geometry.Manifold.VectorBundle.Riemannian.Basic
 
 /-!
 # Descending flows across a band with a set removed
