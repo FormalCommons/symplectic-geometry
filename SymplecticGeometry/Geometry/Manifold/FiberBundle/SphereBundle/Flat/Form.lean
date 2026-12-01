@@ -5,7 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import SymplecticGeometry.Geometry.Manifold.FiberBundle.SphereBundle.Flat
+public import SymplecticGeometry.Geometry.Manifold.FiberBundle.SphereBundle.Flat.Pullback
 public import SymplecticGeometry.Geometry.Manifold.FiberBundle.RestrictsTo
 import SymplecticGeometry.Topology.VectorBundle.Pullback
 
@@ -31,8 +31,9 @@ surface, and it restricts to `σ₀` on every fibre
 (`SymplecticGeometry.flatSphereBundle.restrictsTo_fiberForm`).
 
 The same holds for the pull-back `SymplecticGeometry.flatSphereBundle.pullback f` of the flat
-sphere bundle along a smooth map `f` from a surface to the torus, whose atlas has the same two
-properties under the same names in the namespace `SymplecticGeometry.flatSphereBundle.pullback`:
+sphere bundle along a smooth map `f` from a surface to the torus
+(`SphereBundle/Flat/Pullback.lean`), whose atlas has the same two properties under the same names
+in the namespace `SymplecticGeometry.flatSphereBundle.pullback`:
 its form is `SymplecticGeometry.flatSphereBundle.pullback.fiberForm f`. It is the pull-back of `Θ`
 along the smooth map `SymplecticGeometry.flatSphereBundle.pullback.lift f` to the flat sphere
 bundle (`SymplecticGeometry.flatSphereBundle.pullback.mpullback_lift_fiberForm`, and
