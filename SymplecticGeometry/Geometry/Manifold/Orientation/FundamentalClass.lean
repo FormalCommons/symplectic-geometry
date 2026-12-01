@@ -30,6 +30,8 @@ homeomorphism that does so carries the fundamental class of the one to that of t
 
 * `TauCeti.Manifold.Orientation.mapFundamentalClass_toHomologicalOrientation_map`:
   `e_*[M, o] = [N, o.map e]`.
+* `TauCeti.Manifold.Orientation.mapFundamentalClass_toHomologicalOrientation_map_comp`:
+  `g_*[N, o.map e] = (g ∘ e)_*[M, o]` for every map `g` from `N`.
 * `TauCeti.Manifold.Orientation.evalFundamentalClass_toHomologicalOrientation_map`:
   `⟨w, [N, o.map e]⟩ = ⟨e^* w, [M, o]⟩` for every cohomology class `w` of `N`.
 
@@ -72,6 +74,19 @@ theorem mapFundamentalClass_toHomologicalOrientation_map (o : Orientation I M (F
   HomologicalOrientation.mapFundamentalClass_homeomorph_of_localHomologyMap hE hF _ _
     e.toHomeomorph fun x hx ↦ localHomologyMap_toHomologicalOrientation hE hF _ hx
       (isOrientationPreservingAt_map o e hk _ x)
+
+/-- For a `C^k` diffeomorphism `e : M → N`, `k ≠ 0`, of compact manifolds of dimension `n + 1`,
+an orientation `o` of `M` and a map `g : N → X`, the image under `g` of the fundamental class of
+`o.map e` is the image under `g ∘ e` of the fundamental class of `o`. -/
+theorem mapFundamentalClass_toHomologicalOrientation_map_comp {X : Type} [TopologicalSpace X]
+    (o : Orientation I M (Fin (n + 1))) (e : M ≃ₘ^k⟮I, J⟯ N) (hk : k ≠ 0) (g : C(N, X)) :
+    ((o.map e hk ((Fintype.card_fin _).trans hF.symm)).toHomologicalOrientation hF
+        ).mapFundamentalClass hF g =
+      (o.toHomologicalOrientation hE).mapFundamentalClass hE
+        (g.comp (e.toHomeomorph : C(M, N))) := by
+  rw [HomologicalOrientation.mapFundamentalClass_def,
+    ← mapFundamentalClass_toHomologicalOrientation_map hE hF o e hk,
+    ← HomologicalOrientation.mapFundamentalClass_comp]
 
 /-- **Evaluation on the carried fundamental class.** For a `C^k` diffeomorphism `e : M → N`,
 `k ≠ 0`, of compact manifolds of dimension `n + 1` and an orientation `o` of `M`, evaluating a
