@@ -80,11 +80,8 @@ theorem blowdown_image_mem_nhds_center {U : Set (Blowup c)} (hU : IsOpen U)
     (hU.preimage (GluedAlong.continuous_inr _))
   obtain ⟨ε, hε, hεV⟩ : ∃ ε, 0 < ε ∧ closedNbhd n ε ⊆ V := by
     refine exists_closedNbhd_subset (hV.mem_nhdsSet.2 fun y hy ↦ ?_)
-    have hy0 := BlowupModel.mem_exceptionalDivisor_iff.1 hy
-    have hyc : y ∈ modelOpens c := by
-      rw [mem_modelOpens, hy0]
-      exact c.zero_mem_target
-    exact ⟨⟨y, hyc⟩, hDU ((inr_mem_exceptionalDivisor_iff c).2 hy0), rfl⟩
+    exact ⟨⟨y, exceptionalDivisor_subset_modelOpens c hy⟩,
+      hDU ((inr_mem_exceptionalDivisor_iff c).2 (BlowupModel.mem_exceptionalDivisor_iff.1 hy)), rfl⟩
   obtain ⟨W, hWo, hp₀, hW⟩ := exists_isOpen_center_mem_inl_eq_inr_closedNbhd c hε
   refine Filter.mem_of_superset (hWo.mem_nhds hp₀) fun x hx ↦ ?_
   by_cases hx₀ : x = p₀
