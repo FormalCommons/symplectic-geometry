@@ -99,7 +99,7 @@ theorem integralTopForm_wedge_self_smul_mpullback_add_smul_fiberForm
         (isContMDiff_unitVectorsAtlas f).contMDiff_proj ω_S + t • fiberForm f)).val =
       2 * κ * t * integralTopForm S.o ω_S.val := by
   have h := integralTopForm_wedge_self_smul_mpullback_add_smul
-    (Θ := ⟨fiberForm f, (SmoothForm.isClosed_iff_mem_closedForms _).1 (isClosed_fiberForm f)⟩)
+    (Θ := ⟨fiberForm f, SmoothForm.mem_closedForms_iff_isClosed.2 (isClosed_fiberForm f)⟩)
     (isContMDiff_unitVectorsAtlas f) S.o oM x hoM
     ((hasFiberIntegralOne_fiberForm f).hasFiberIntegralAt x) κ t ω_S
   rw [h, SmoothForm.coe_wedge, wedge_fiberForm_self f, integralTopForm_zero, mul_zero, add_zero,

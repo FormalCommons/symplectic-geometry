@@ -49,9 +49,12 @@ theorems about a neighbourhood of a whole submanifold.
   (`Geometry/Manifold/DifferentialForm/Pullback/Submersion.lean`,
   `Geometry/Symplectic/Manifold/Descent.lean`) descend a form along a
   surjective submersion (Mathlib's `Manifold.IsSubmersion`), given
-  `RoughForm.IsBasic`. Tau Ceti's only criterion for `IsBasic`,
-  `isBasic_of_mpullback_eq`, needs fibre-preserving self-maps that act
-  transitively on the fibres. It has no criterion from connected fibres.
+  `RoughForm.IsBasic`. For a closed form whose null directions contain the
+  vertical vectors of a submersion with preconnected fibres, `IsBasic` is
+  `TauCeti.SmoothForm.IsClosed.isBasic`
+  (`Geometry/Manifold/DifferentialForm/Pullback/ConnectedFiber.lean`), and
+  the descent is
+  `TauCeti.SmoothTwoForm.existsUnique_isSymplectic_mpullback_eq_of_isPreconnected`.
 - **Normal bundles.** `Manifold.IsImmersion.NormalSpace` with its bundle
   structure `normalSpaceFiberBundle`; the symplectic normal form
   `TauCeti.SmoothEmbedding.symplecticNormalForm` with
@@ -253,8 +256,8 @@ and two rows of its milestone table.
   longer builds on *Cotangent bundles*. No open issue has a blocker that
   this changes: #476 is blocked only by its design issue.
 - This part adds nothing to `Analysis/Calculus/DifferentialForm/LieDeriv.lean`:
-  the closed-form step of `CharacteristicFoliation.lean` uses Tau Ceti's
-  `Convex.eq_of_extDeriv_eq_zero_of_sub_mem`. That file holds only the
+  the closed-form step of `CharacteristicFoliation.lean` is Tau Ceti's
+  `SmoothForm.IsClosed.isBasic`. That file holds only the
   linearity of the flat Lie derivative in the field, which *Contact geometry*
   adds in `TauCeti`.
 - `AdaptedDarboux.lean` uses Tau Ceti's pointwise relative Darboux theorem
@@ -265,7 +268,7 @@ and two rows of its milestone table.
   complex structures come from Tau Ceti, and the symplectic normal bundle
   is read through Tau Ceti's `symplecticNormalForm`. Its imports from
   that part are the merged `Geometry/Manifold/IsManifold/InteriorBoundary.lean`,
-  in `CharacteristicFoliation.lean` and `FlatChart.lean`, for the open
+  in `FlatChart.lean`, for the open
   targets of maximal-atlas charts on a manifold without boundary, and the
   merged `Geometry/Manifold/VectorBundle/Pullback.lean`, in `Adjoint.lean`.
 
@@ -294,27 +297,14 @@ This is the book's foliation-compatible chart, read on the whole of `M`.
 On an open `U`, it is applied to `U` and the restriction
 `SmoothForm.mpullback (Subtype.val : U → M) contMDiff_subtypeVal σ`.
 
-- `IsCharacteristicSubmersion.isBasic (hp) (hσ : σ.IsClosed) :
-  RoughForm.IsBasic IB p σ.val`. Route: for `x` in the fibre over `b`,
-  write $\tau_x$ for the form on $T_bB$ with $\tau_x(dp\,u,dp\,v)=\sigma_x(u,v)$.
-  It is well defined because `ker_mfderiv` holds and `σ` vanishes on its
-  kernel (`IsCharacteristicSubmersion.apply_eq_of_mfderiv_eq`).
-  $x\mapsto\tau_x$ is locally constant on the fibre. Near `x`, the chart
-  of the submersion `p` at `x` (Mathlib's `IsSubmersionAt.domChart`), in
-  which `p` is a linear projection, carries `σ` to a closed form
-  (Tau Ceti's `SmoothForm.contDiffOn_mpullback`,
-  `SmoothForm.IsClosed.extDeriv_mpullback_eq_zero`) whose
-  kernel contains the constant subspace `W` of vertical vectors. By
-  Cartan's formula for a constant vector field
-  (Tau Ceti's `Convex.eq_of_extDeriv_eq_zero_of_sub_mem`),
-  its coefficients do not change along `W`. On a ball in the chart, the
-  part of the fibre through `x` is a slice parallel to `W`, so $\tau$ is
-  constant there. A locally constant map on a preconnected fibre is
-  constant.
+- That a closed `σ` is basic for `p` is Tau Ceti's
+  `SmoothForm.IsClosed.isBasic`, and the library proves no form of it; the
+  descent below applies
+  `SmoothTwoForm.existsUnique_isSymplectic_mpullback_eq_of_isPreconnected`.
 - `IsCharacteristicSubmersion.existsUnique_isSymplectic_mpullback_eq (hp)
   (hσ : σ.IsClosed) : ∃! τ : SmoothTwoForm IB B, τ.IsSymplectic ∧
   SmoothForm.mpullback p hp.isSubmersion.contMDiff τ = σ`, from Tau Ceti's
-  `existsUnique_isSymplectic_mpullback_eq` with `isBasic`. Uniqueness among
+  `existsUnique_isSymplectic_mpullback_eq_of_isPreconnected`. Uniqueness among
   all forms, symplectic or not, is Tau Ceti's
   `SmoothForm.mpullback_injective_of_surjective` and needs no new lemma.
 - `exists_isCharacteristicSubmersion (σ) (hσ : σ.IsClosed) (hk : ∀ x,
@@ -728,7 +718,7 @@ Sizes are estimates. A blocker given by number alone is an issue of this
 list. Issues 1, 3, 5 and 10 can start at once.
 
 1. **Descent along characteristic submersions.** `CharacteristicFoliation.lean`:
-   `IsCharacteristicSubmersion`, `isBasic`,
+   `IsCharacteristicSubmersion`,
    `existsUnique_isSymplectic_mpullback_eq`, with an example (the
    projection of a product $B\times F$ with a form pulled back from $B$).
    About 350 lines. Blockers: none.

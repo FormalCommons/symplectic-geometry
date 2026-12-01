@@ -125,8 +125,7 @@ theorem integralTopForm_wedge_interior_wedge_wedgePow_eq_zero [BoundarylessManif
   have hη : SmoothForm.wedge (σ.interiorₗ X) (σ.wedgePow n) ∈ closedForms I M (1 + 2 * n) :=
     SmoothForm.wedge_mem_closedForms
       (SmoothTwoForm.interiorₗ_fundamental_toSectionLinearMap_mem_closedForms hσ hinv ξ)
-      (SmoothForm.wedgePow_mem_closedForms
-        ((mem_closedForms I σ).2 ((SmoothForm.isClosed_def σ).1 hσ)) n)
+      (SmoothForm.wedgePow_mem_closedForms hσ.mem_closedForms n)
   have hcoe : RoughForm.wedge (RoughForm.interior (k := 1) (fundamentalVectorField I ξ)
       (σ : RoughForm I M ℝ 2)) (σ.wedgePow n : RoughForm I M ℝ (2 * n)) =
       (SmoothForm.wedge (σ.interiorₗ X) (σ.wedgePow n) : RoughForm I M ℝ (1 + 2 * n)) := by
@@ -156,7 +155,7 @@ theorem exists_isMomentMap_of_mem_fixedPoints [BoundarylessManifold I M] [T2Spac
       (ContMDiffSMul.contMDiff_const_smul (I := J) (I' := I) g) σ = σ)
     (hL : Function.Injective (deRhamCohomology.wedge I M (2 * (n - 1)) 1
       (deRhamCohomology.mk I _ ⟨σ.wedgePow (n - 1), SmoothForm.wedgePow_mem_closedForms
-        ((mem_closedForms I σ).mpr ((SmoothForm.isClosed_def σ).1 hσ.isClosed)) _⟩)))
+        hσ.isClosed.mem_closedForms _⟩)))
     {p : M} (hp : p ∈ MulAction.fixedPoints G M) :
     ∃ μ : M → Module.Dual ℝ (GroupLieAlgebra J G),
       σ.IsMomentMap (InfinitesimalAction.fundamental J G I M) μ := by
@@ -169,7 +168,7 @@ theorem exists_isMomentMap_of_mem_fixedPoints [BoundarylessManifold I M] [T2Spac
   have hXc : σ.interiorₗ X ∈ closedForms I M 1 :=
     SmoothTwoForm.interiorₗ_fundamental_toSectionLinearMap_mem_closedForms hσ.isClosed hinv ξ
   have hσc : σ ∈ closedForms I M 2 :=
-    (mem_closedForms I σ).2 ((SmoothForm.isClosed_def σ).1 hσ.isClosed)
+    hσ.isClosed.mem_closedForms
   -- By the vanishing integral and the nondegeneracy of the pairing, `ι_X σ ∧ σ ^ m` is exact.
   let o : Manifold.Orientation I M (Fin (1 + (1 + 2 * m))) :=
     (hσ.isNondegenerate.volumeOrientation hE).reindex (finCongr (by omega))
@@ -217,7 +216,7 @@ theorem exists_isMomentMap_iff_exists_mem_fixedPoints [BoundarylessManifold I M]
       (ContMDiffSMul.contMDiff_const_smul (I := 𝓡 1) (I' := I) g) σ = σ)
     (hL : Function.Injective (deRhamCohomology.wedge I M (2 * (n - 1)) 1
       (deRhamCohomology.mk I _ ⟨σ.wedgePow (n - 1), SmoothForm.wedgePow_mem_closedForms
-        ((mem_closedForms I σ).mpr ((SmoothForm.isClosed_def σ).1 hσ.isClosed)) _⟩))) :
+        hσ.isClosed.mem_closedForms _⟩))) :
     (∃ μ : M → Module.Dual ℝ (GroupLieAlgebra (𝓡 1) Circle),
         σ.IsMomentMap (InfinitesimalAction.fundamental (𝓡 1) Circle I M) (fun x ↦ -μ x)) ↔
       ∃ p : M, p ∈ MulAction.fixedPoints Circle M := by
