@@ -480,10 +480,9 @@ theorem apply_ne_center {z : StdSpace (Fin (n + 1))} (hz : z ∈ closedBall 0 r)
 theorem blowupChart_apply {w : Fin (n + 1) → ℂ}
     (hw : ‖complexToRealEuclidean (Fin (n + 1)) w‖ < ε) :
     hN.blowupChart (ψ (complexToRealEuclidean (Fin (n + 1)) w)) = w := by
-  rw [hψ.eqOn (mem_closedBall_zero_iff.2 hw.le), hN.blowupChart_toOpenPartialHomeomorph,
-    PartialDiffeomorph.coe_toOpenPartialHomeomorph_symm]
-  exact hN.isSymplecticBallEmbedding.complexPartialDiffeomorph_symm_apply_complexToRealEuclidean
-    (hw.trans hψ.width_lt)
+  rw [hψ.eqOn (mem_closedBall_zero_iff.2 hw.le),
+    hN.blowupChart_apply_of_mem_ball (mem_ball_zero_iff.2 (hw.trans hψ.width_lt)),
+    ContinuousLinearEquiv.symm_apply_apply]
 
 /-- On the preimage of the open ball of radius `ε`, `ψ ∘ complexToRealEuclidean (Fin (n + 1))`
 takes values in the source of the blowup chart. -/
