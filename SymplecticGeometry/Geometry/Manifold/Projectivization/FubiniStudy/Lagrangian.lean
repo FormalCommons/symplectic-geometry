@@ -412,8 +412,7 @@ theorem fubiniStudyForm_spec :
               (SmoothForm.mapCoeff Complex.ofRealCLM (fubiniStudyAffinePotential n)))) ∧
     -- 4. Unitary invariance and the normalization
     ((∀ U : Matrix.unitaryGroup (Fin (n + 1)) ℂ,
-        SmoothForm.mpullback (mapDiffeomorph (Matrix.UnitaryGroup.toLinearEquiv U) ∞)
-          (by rw [coe_mapDiffeomorph]; exact contMDiff_map_restrictScalars _ _ ∞)
+        SmoothForm.mpullback (fun x : ℙ ℂ (Fin (n + 1) → ℂ) ↦ U • x) (contMDiff_const_smul U)
           (fubiniStudyForm n) = fubiniStudyForm n) ∧
       (∀ (i : Fin 2) (t v w : ℂ),
         (SmoothForm.mpullback (ProjectiveLine.affineParam i)
@@ -479,7 +478,7 @@ theorem fubiniStudyForm_spec :
       fun h ↦ h ▸ mpullback_sphereHopf_fubiniStudyForm n⟩,
     ⟨isSymplectic_fubiniStudyForm n, compatible_fubiniStudyForm, isIntegrable_ofComplexManifold,
       isKahler_fubiniStudyForm, mpullback_affineChart_symm_fubiniStudyForm_eq_del_delBar⟩,
-    ⟨mpullback_unitary_fubiniStudyForm, eval₂_fubiniStudyForm_affineParam,
+    ⟨mpullback_unitary_smul_fubiniStudyForm, eval₂_fubiniStudyForm_affineParam,
       sphereToProjectiveLine_of_ne_southPole, mpullback_sphereToProjectiveLine_fubiniStudyForm,
       integralTopForm_mpullback_map_fubiniStudyForm⟩,
     ⟨fun j ↦ ⟨fubiniStudyDarbouxChart_source j, fubiniStudyDarbouxChart_target j,
