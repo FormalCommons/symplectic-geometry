@@ -274,6 +274,7 @@ private theorem eventually_fibreForm_eq (hp : IsCharacteristicSubmersion IB σ p
       (fun z hz ↦ hσ.extDeriv_mpullback_eq_zero ((hκ.contMDiffAt (hU.mem_nhds (hball hz))).of_le
         (by simp))) (K := K) (fun z hz w hw v ↦ ?_) (Metric.mem_ball_self hr) hyb
       (LinearMap.mem_ker.2 (by simpa using hfst))
+    -- `curryLeft` inserts `w` with `Matrix.vecCons`, which is `Fin.cons` by definition.
     simpa [Matrix.vecCons] using
       congr($(hker z (hball hz) w (by simpa [K] using LinearMap.mem_ker.1 hw)) v)
   calc hp.fibreForm y = hp.fibreForm (κ.symm (κ y)) := by rw [hyx]
