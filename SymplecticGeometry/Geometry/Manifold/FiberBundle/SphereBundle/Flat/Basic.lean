@@ -1037,8 +1037,7 @@ theorem contMDiff_flatUnitSOrthogonalVerticalEquiv
 
 end Vertical
 
-/-- The model `ℝ²` of `ŝ^⊥` has twice the complex dimension of `ℂ`. -/
-local instance : Fact (finrank ℝ (Fin 2 → ℝ) = 2 * finrank ℂ ℂ) := ⟨by simp⟩
+attribute [local instance] Complex.fact_finrank_fin_two_fun_eq_two_mul_finrank_self
 
 section ChernNumber
 
