@@ -249,6 +249,23 @@ theorem almostComplexStructureAt_contMDiffNormalComplexStructure (f : SmoothEmbe
   rw [ContMDiffComplexStructure.almostComplexStructureAt_apply,
     contMDiffNormalComplexStructure_apply, normalAlmostComplexStructureAt_apply]
 
+/-- The value of Tau Ceti's complex structure `f.normalComplexStructure` on the normal bundle at
+`x` is `f.normalAlmostComplexStructureAt J hJ x`. -/
+@[simp]
+theorem almostComplexStructureAt_normalComplexStructure (f : SmoothEmbedding I' I ∞ M X)
+    (hdim : finrank ℝ P = finrank ℝ E - finrank ℝ E') (J : SmoothAlmostComplexStructure I X)
+    (hJ : ∀ x, Set.MapsTo (J (f x)) (f.isImmersion.tangentRange x hn)
+        (f.isImmersion.tangentRange x hn)) (x : M) :
+    letI := f.normalSpaceFiberBundle hn hdim
+    letI := f.normalSpaceVectorBundle hn hdim
+    (f.normalComplexStructure hn J hdim hJ).almostComplexStructureAt x =
+      f.normalAlmostComplexStructureAt J hJ x := by
+  let := f.normalSpaceFiberBundle hn hdim
+  let := f.normalSpaceVectorBundle hn hdim
+  ext v
+  rw [Bundle.ContinuousComplexStructure.almostComplexStructureAt_apply,
+    normalComplexStructure_apply, normalAlmostComplexStructureAt_apply]
+
 end Smooth
 
 end TauCeti.SmoothEmbedding
