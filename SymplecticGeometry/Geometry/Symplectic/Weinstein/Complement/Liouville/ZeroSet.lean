@@ -10,7 +10,6 @@ public import SymplecticGeometry.Geometry.Symplectic.Liouville.Filling
 public import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.ZeroSet
 import SymplecticGeometry.Geometry.Symplectic.Weinstein.Complement.Liouville.Tube
 import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.Hypersurface
-import SymplecticGeometry.Geometry.Manifold.VectorBundle.ZeroSet.NonzeroOpens
 import SymplecticGeometry.Geometry.Symplectic.Weinstein.Complement.Liouville.TruncatedCompletion
 import SymplecticGeometry.Topology.VectorBundle.ZeroSet
 import TauCeti.Geometry.Symplectic.Manifold.Opens
