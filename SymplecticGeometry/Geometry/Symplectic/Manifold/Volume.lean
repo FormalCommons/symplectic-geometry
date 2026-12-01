@@ -9,6 +9,7 @@ public import TauCeti.Geometry.Manifold.Orientation.Sphere
 public import TauCeti.Geometry.Symplectic.Manifold.Orientation
 public import TauCeti.Geometry.Symplectic.Manifold.Volume
 public import SymplecticGeometry.Geometry.Manifold.DifferentialForm.SmoothFamily.Basic
+public import SymplecticGeometry.Geometry.Manifold.Orientation.Diffeomorph
 public import SymplecticGeometry.Geometry.Manifold.Orientation.PositiveForm
 import SymplecticGeometry.Geometry.Manifold.Orientation.Sphere
 import SymplecticGeometry.Geometry.Symplectic.Orientation
@@ -72,6 +73,8 @@ fibre bundle atlas whose coordinate changes are symplectic is oriented for it.
   preserving `σ` preserves the symplectic orientation of `σ`, from Tau Ceti's
   `TauCeti.SmoothTwoForm.IsNondegenerate.isOrientationPreservingAt_orientation` and
   `volumeOrientation_eq_orientation`.
+* `TauCeti.SmoothTwoForm.IsNondegenerate.volumeOrientation_eq_map`: if a diffeomorphism `e` pulls
+  `σ'` back to `σ`, the symplectic orientation of `σ'` is that of `σ` carried along `e`.
 * `Orientation.volumeOrientation_sphereVolumeForm`: the symplectic orientation of the volume form
   of the unit two-sphere is its outward-normal orientation.
 
@@ -250,6 +253,26 @@ theorem volumeOrientation_eq_of_isSmoothFamily (hτ : SymplecticGeometry.IsSmoot
     (fun x v w ↦ (hτ.contMDiff_apply x ![v, w]).continuous) hn s t
 
 end SmoothFamily
+
+section Map
+
+variable {E' H' M' : Type*} [NormedAddCommGroup E'] [NormedSpace ℝ E'] [FiniteDimensional ℝ E']
+  [TopologicalSpace H'] {I' : ModelWithCorners ℝ E' H'} [TopologicalSpace M'] [ChartedSpace H' M']
+  [IsManifold I' ∞ M'] {σ' : SmoothTwoForm I' M'}
+
+/-- **The symplectic orientation carried along a diffeomorphism.** If a smooth diffeomorphism
+`e : M → M'` pulls a fiberwise nondegenerate two-form `σ'` back to `σ`, then the symplectic
+orientation of `σ'` is that of `σ` carried to `M'` along `e`. -/
+theorem IsNondegenerate.volumeOrientation_eq_map (h : σ.IsNondegenerate)
+    (h' : σ'.IsNondegenerate) (hn : finrank ℝ E = 2 * n) (hn' : finrank ℝ E' = 2 * n)
+    (e : M ≃ₘ⟮I, I'⟯ M') (he : SmoothForm.mpullback e e.contMDiff σ' = σ) :
+    h'.volumeOrientation hn' =
+      (h.volumeOrientation hn).map e (by simp) (by rw [Fintype.card_fin, hn']) := by
+  rw [Manifold.Orientation.eq_map_iff', volumeOrientation_eq_orientation,
+    volumeOrientation_eq_orientation]
+  exact h.isOrientationPreservingAt_orientation hn h' hn' e.contMDiff he
+
+end Map
 
 end SmoothTwoForm
 
