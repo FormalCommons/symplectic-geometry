@@ -92,7 +92,9 @@ through `powerOneEquiv`, for the unitary frames of a Hermitian line bundle `V`, 
 the class of `V` (`SymplecticGeometry.PowerBundle.complexEulerClass_power`).
 When the Hermitian structure of `V` comes from a smooth metric `g` invariant under `i`, rather
 than from instances, the same holds with `e(V)` taken for `V`'s own vector bundle structure
-(`SymplecticGeometry.PowerBundle.zsmul_complexEulerClass_eq_of_metric`).
+(`SymplecticGeometry.PowerBundle.zsmul_complexEulerClass_eq_of_metric`); for `k = 1`, the class
+of `V` is that of `PowerBundle P 1`
+(`SymplecticGeometry.PowerBundle.complexEulerClass_eq_of_metric`).
 
 The file states the instances that Tau Ceti's files ask of the model fibre, and checks the
 structures of the bundle by `example`s.
@@ -131,6 +133,8 @@ structures of the bundle by `example`s.
   `k • e(V)`.
 * `SymplecticGeometry.PowerBundle.zsmul_complexEulerClass_eq_of_metric`: the same for the unitary
   frames of a smooth line bundle `V` with an `i`-invariant smooth metric.
+* `SymplecticGeometry.PowerBundle.complexEulerClass_eq_of_metric`: its case `k = 1`, which needs
+  neither compactness nor normality.
 
 ## References
 
@@ -624,6 +628,33 @@ attribute [local instance] finrank_real_complex_fact'
 
 open scoped VectorBundle.ComplexToReal
 
+omit [CompactSpace B] [NormalSpace B] in
+/-- **The Euler class of a smooth Hermitian line bundle is that of its bundle of weight one.**
+Let `g` be a smooth metric on a complex line bundle `V` over a manifold, invariant under
+multiplication by `i`, and `P` the principal `Circle`-bundle of `g`-unitary frames of `V`.
+Then the Euler class of `V` is that of `PowerBundle P 1`.
+
+The Euler class of `V` on the left is that of `V` with the structure it has as a vector bundle;
+on the right, the Hermitian products of the fibres are given by `g`. -/
+theorem complexEulerClass_eq_of_metric (g : ContMDiffRiemannianMetric I ∞ F V)
+    (hI : ∀ x (v w : V x), g.inner x (Complex.I • v) (Complex.I • w) = g.inner x v w) :
+    complexEulerClass (r := 0) F V Fact.out =
+      letI : RiemannianBundle V := ⟨g.toRiemannianMetric⟩
+      letI : ∀ x, InnerProductSpace ℂ (V x) := g.complexInnerProductSpace hI
+      letI : IsContinuousRiemannianBundle F V :=
+        instIsContinuousRiemannianBundle g.toContinuousRiemannianMetric
+      complexEulerClass (r := 0) (PowerModel 1) (PowerBundle (Fiber ℂ F V ℂ) 1)
+        (PowerModel.finrank_eq_one _) := by
+  let : RiemannianBundle V := ⟨g.toRiemannianMetric⟩
+  let : ∀ x, InnerProductSpace ℂ (V x) := g.complexInnerProductSpace hI
+  let : IsContinuousRiemannianBundle F V :=
+    instIsContinuousRiemannianBundle g.toContinuousRiemannianMetric
+  -- `powerOneEquiv` identifies `PowerBundle P 1` with `V`, whose instances are those of `g`.
+  exact (complexEulerClass_eq_of_fiberwise (E := V) (hF := Fact.out)
+    (hF' := PowerModel.finrank_eq_one 1)
+    (φ := fun b ↦ (powerOneEquiv F V b).toContinuousLinearEquiv)
+    continuous_powerOneEquiv).symm
+
 /-- **The Euler class of a power of a smooth Hermitian line bundle.** Let `g` be a smooth metric on
 a complex line bundle `V` over a compact normal manifold, invariant under multiplication by `i`,
 and `P` the principal `Circle`-bundle of `g`-unitary frames of `V`. Then `k` times the Euler class
@@ -641,17 +672,12 @@ theorem zsmul_complexEulerClass_eq_of_metric (g : ContMDiffRiemannianMetric I �
         instIsContinuousRiemannianBundle g.toContinuousRiemannianMetric
       complexEulerClass (r := 0) (PowerModel k) (PowerBundle (Fiber ℂ F V ℂ) k)
         (PowerModel.finrank_eq_one _) := by
+  rw [complexEulerClass_eq_of_metric g hI]
   let : RiemannianBundle V := ⟨g.toRiemannianMetric⟩
   let : ∀ x, InnerProductSpace ℂ (V x) := g.complexInnerProductSpace hI
   let : IsContinuousRiemannianBundle F V :=
     instIsContinuousRiemannianBundle g.toContinuousRiemannianMetric
-  rw [complexEulerClass_eq_zsmul]
-  congr 1
-  -- `powerOneEquiv` identifies `PowerBundle P 1` with `V`, whose instances are those of `g`.
-  exact (complexEulerClass_eq_of_fiberwise (E := V) (hF := Fact.out)
-    (hF' := PowerModel.finrank_eq_one 1)
-    (φ := fun b ↦ (powerOneEquiv F V b).toContinuousLinearEquiv)
-    continuous_powerOneEquiv).symm
+  exact (complexEulerClass_eq_zsmul _ k).symm
 
 end MetricEulerClass
 
