@@ -835,10 +835,10 @@ in the setting, `V = Fin (n + 1) → ℂ` with the Hermitian product of
 is smooth, unitary on `C.toHom` (`Matrix.unitaryGroup`), and complex in
 its derivative: `dρ (C.cplx Z) = Complex.I • dρ Z`.
 
-- The action of `Gc` on `ℙ ℂ V` through `ρ` (Tau Ceti's
-  `Projectivization.mapDiffeomorph` at the linear equivalence `ρ g`), with the
+- The action `g • [v] = [g • v]` of `Gc` on `ℙ ℂ V` through `ρ`, with the
   library's `fubiniStudyForm n` and `ofComplexManifold`; the invariance of
-  both under `G` (`mpullback_unitary_fubiniStudyForm`); and
+  both under `G` (for the form, `mpullback_smul_fubiniStudyForm`, from
+  `mpullback_unitary_smul_fubiniStudyForm`); and
   `isComplexifiedAction_projectivization`, stated for any smooth linear
   action whose action on `V` is a complexified action for multiplication by
   `Complex.I`, which for `ρ` is the condition on `dρ`. The fundamental vector field of

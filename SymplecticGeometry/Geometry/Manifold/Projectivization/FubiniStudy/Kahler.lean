@@ -9,7 +9,6 @@ public import Mathlib.LinearAlgebra.UnitaryGroup
 public import SymplecticGeometry.Geometry.Manifold.Projectivization.FubiniStudy.Basic
 public import SymplecticGeometry.Geometry.Manifold.Instances.Projectivization
 public import SymplecticGeometry.Geometry.Manifold.Projectivization.Action
-public import TauCeti.Geometry.Manifold.Projectivization.Map
 public import TauCeti.Geometry.Symplectic.Manifold.Kahler
 public import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.Submanifold
 import Mathlib.Analysis.InnerProductSpace.Calculus
@@ -17,7 +16,6 @@ import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 import SymplecticGeometry.Analysis.Complex.Euclidean.Space
 import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.Pseudoholomorphic
 import SymplecticGeometry.Geometry.Symplectic.Manifold.Rescale
-import SymplecticGeometry.LinearAlgebra.Projectivization.Action
 import SymplecticGeometry.Topology.ComplexProjectiveSpace.Homeomorph
 import TauCeti.Geometry.Manifold.Instances.ComplexProjectiveSpace.Symplectic
 import TauCeti.Geometry.Manifold.Instances.ComplexProjectiveSpace.Unitary
@@ -33,11 +31,8 @@ form through `fubiniStudyForm_def`. The potentials are proved on `ℂⁿ⁺¹ �
 `Projectivization.mkNonzero ℂ n`. Write `J` for the complex structure
 `TauCeti.SmoothAlmostComplexStructure.ofComplexManifold` of a complex manifold.
 
-* `SymplecticGeometry.mpullback_unitary_smul_fubiniStudyForm` and
-  `SymplecticGeometry.mpullback_unitary_fubiniStudyForm`: the Fubini–Study form is invariant
-  under the unitary group, acting by `U • [x] = [U x]`, which is Tau Ceti's
-  `Projectivization.mapDiffeomorph` of `U`
-  (`Matrix.UnitaryGroup.map_toLinearEquiv_projectivization`). Tau Ceti's
+* `SymplecticGeometry.mpullback_unitary_smul_fubiniStudyForm`: the Fubini–Study form is invariant
+  under the unitary group, acting by `U • [x] = [U x]`. Tau Ceti's
   biholomorphism `TauCeti.ComplexProjectiveSpace.diffeomorphProjectivization n ω` carries this
   action to Tau Ceti's action `A • [x] = [A x]` on its model
   (`TauCeti.ComplexProjectiveSpace.homeomorphProjectivization_symm_smul`), which preserves
@@ -106,19 +101,6 @@ theorem mpullback_unitary_smul_fubiniStudyForm (U : unitaryGroup (Fin (n + 1)) �
     SmoothForm.mpullback_mpullback_of_comp_eq _ _
       ((Diffeomorph.contMDiff _).of_le le_top) (contMDiff_const_smul U) hcomp,
     ComplexProjectiveSpace.mpullback_smul_fubiniStudyForm]
-
-/-- The Fubini–Study form is invariant under the unitary group `U(n + 1)`, acting on `ℂPⁿ` by the
-diffeomorphisms `Projectivization.mapDiffeomorph`, read on the underlying real manifold. -/
-theorem mpullback_unitary_fubiniStudyForm (U : unitaryGroup (Fin (n + 1)) ℂ) :
-    SmoothForm.mpullback (mapDiffeomorph (UnitaryGroup.toLinearEquiv U) ∞)
-      (by rw [coe_mapDiffeomorph]; exact contMDiff_map_restrictScalars _ _ ∞)
-      (fubiniStudyForm n) = fubiniStudyForm n := by
-  have h : ⇑(mapDiffeomorph (UnitaryGroup.toLinearEquiv U) ∞) =
-      fun x : ℙ ℂ (Fin (n + 1) → ℂ) ↦ U • x := by
-    funext x
-    rw [coe_mapDiffeomorph, UnitaryGroup.map_toLinearEquiv_projectivization]
-  simp only [h]
-  exact mpullback_unitary_smul_fubiniStudyForm U
 
 /-! ### Compatibility and the Kähler property -/
 
