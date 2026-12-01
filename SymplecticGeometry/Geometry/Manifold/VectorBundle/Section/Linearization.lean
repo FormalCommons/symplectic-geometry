@@ -18,6 +18,7 @@ import TauCeti.Topology.VectorBundle.Trivialization
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.Pullback
 import SymplecticGeometry.Topology.DiscreteSubset
 import SymplecticGeometry.Topology.FiberBundle.Basic
+import SymplecticGeometry.Topology.VectorBundle.Basic
 import SymplecticGeometry.Topology.VectorBundle.Coordinates
 import SymplecticGeometry.Topology.VectorBundle.ZeroSet
 
@@ -84,8 +85,11 @@ second factor.
 
 The same holds for a field `Φ y : E₁ (b₁ y) →L[𝕜] E₂ (b₂ y)` between bundles along two maps
 `b₁` and `b₂`, continuous at `x` when read in the trivializations at `b₁ x` and `b₂ x`
-(`TauCeti.sectionLinearization_clm_apply_of_continuousAt_inCoordinates`), such as the
-differential of a map between manifolds along a section of the tangent bundle.
+(`TauCeti.mdifferentiableAt_trivializationAt_clm_apply_of_continuousAt_inCoordinates`,
+`TauCeti.sectionLinearization_clm_apply_of_continuousAt_inCoordinates`), such as the
+differential of a map between manifolds along a section of the tangent bundle; the forms along
+one map follow from these. At the zero, the fibre coordinate of `t` is `0`
+(`Bundle.Trivialization.snd_apply_mk_zero`).
 
 ## Main results
 
@@ -113,6 +117,8 @@ differential of a map between manifolds along a section of the tangent bundle.
   pair of the linearizations of its components.
 * `TauCeti.mdifferentiableAt_trivializationAt_clm_apply_of_eq_zero`: at a zero of a section,
   applying a field of linear maps continuous there keeps the fibre coordinate differentiable.
+* `TauCeti.mdifferentiableAt_trivializationAt_clm_apply_of_continuousAt_inCoordinates`: the same
+  for a field of linear maps between bundles along two maps, continuous there in coordinates.
 * `TauCeti.sectionLinearization_clm_apply_of_eq_zero`: at a zero of a section, applying a field
   of linear maps continuous there composes the linearization with its value.
 * `TauCeti.sectionLinearization_clm_apply_of_continuousAt_inCoordinates`: the same for a field
@@ -421,36 +427,34 @@ theorem sectionLinearization_prod
     Trivialization.symmL_apply _ (mem_baseSet_trivializationAt _ _ _),
     Trivialization.symmL_apply _ (mem_baseSet_trivializationAt _ _ _)]
 
-/-- **A section composed with a field of linear maps is differentiable at a zero.** Let
-`Φ y : E₁ (b y) →L[𝕜] E₂ (b y)` be a field of continuous linear maps along `b`, continuous at `x`
-as a section of the bundle of continuous linear maps from `E₁` to `E₂`, and let `t` be a section
-of `E₁` along `b` that vanishes at `x` and whose fibre coordinate in the preferred trivialization
-at `b x` is differentiable at `x`. Then the fibre coordinate of the section `y ↦ Φ y (t y)` of
-`E₂` in the preferred trivialization at `b x` is differentiable at `x`. -/
-theorem mdifferentiableAt_trivializationAt_clm_apply_of_eq_zero
-    [∀ a, IsTopologicalAddGroup (E₂ a)] [∀ a, ContinuousSMul 𝕜 (E₂ a)]
-    {Φ : ∀ y, E₁ (b y) →L[𝕜] E₂ (b y)} {t : ∀ y, E₁ (b y)}
-    (hΦ : ContinuousAt (fun y ↦ TotalSpace.mk' (F₁ →L[𝕜] F₂)
-      (E := fun a ↦ E₁ a →L[𝕜] E₂ a) (b y) (Φ y)) x)
-    (ht : MDifferentiableAt IM 𝓘(𝕜, F₁)
-      (fun y ↦ (trivializationAt F₁ E₁ (b x) ⟨b y, t y⟩).2) x)
-    (hx : t x = 0) :
-    MDifferentiableAt IM 𝓘(𝕜, F₂)
-      (fun y ↦ (trivializationAt F₂ E₂ (b x) ⟨b y, Φ y (t y)⟩).2) x := by
-  have hΦ' := (continuousAt_hom_bundle (RingHom.id 𝕜) _).1 hΦ
-  refine mdifferentiableAt_of_eventuallyEq_clm_apply
-    (ContinuousLinearMap.eventuallyEq_inCoordinates_apply_trivializationAt hΦ'.1 hΦ'.1 Φ t)
-    hΦ'.2 ht ?_
-  rw [hx]
-  exact congrArg Prod.snd
-    ((trivializationAt F₁ E₁ (b x)).zeroSection 𝕜 (mem_baseSet_trivializationAt F₁ E₁ (b x)))
-
 section TwoBases
 
 variable {B' : Type*} [TopologicalSpace B'] {E₂ : B' → Type*}
   [∀ a, TopologicalSpace (E₂ a)] [TopologicalSpace (TotalSpace F₂ E₂)]
   [∀ a, AddCommGroup (E₂ a)] [∀ a, Module 𝕜 (E₂ a)] [FiberBundle F₂ E₂] [VectorBundle 𝕜 F₂ E₂]
   {b₁ : M → B} {b₂ : M → B'}
+
+/-- **A section composed with a field of linear maps along two maps is differentiable at a
+zero.** Let `b₁ : M → B` and `b₂ : M → B'` be continuous at `x`, let
+`Φ y : E₁ (b₁ y) →L[𝕜] E₂ (b₂ y)` be a field of continuous linear maps that is continuous at `x`
+when read in the preferred trivializations at `b₁ x` and `b₂ x`, and let `t` be a section of `E₁`
+along `b₁` that vanishes at `x` and whose fibre coordinate in the preferred trivialization at
+`b₁ x` is differentiable at `x`. Then the fibre coordinate of the section `y ↦ Φ y (t y)` of `E₂`
+along `b₂` in the preferred trivialization at `b₂ x` is differentiable at `x`. -/
+theorem mdifferentiableAt_trivializationAt_clm_apply_of_continuousAt_inCoordinates
+    {Φ : ∀ y, E₁ (b₁ y) →L[𝕜] E₂ (b₂ y)} {t : ∀ y, E₁ (b₁ y)}
+    (hb₁ : ContinuousAt b₁ x) (hb₂ : ContinuousAt b₂ x)
+    (hΦ : ContinuousAt (fun y ↦ ContinuousLinearMap.inCoordinates F₁ E₁ F₂ E₂ (b₁ x) (b₁ y)
+      (b₂ x) (b₂ y) (Φ y)) x)
+    (ht : MDifferentiableAt IM 𝓘(𝕜, F₁)
+      (fun y ↦ (trivializationAt F₁ E₁ (b₁ x) ⟨b₁ y, t y⟩).2) x)
+    (hx : t x = 0) :
+    MDifferentiableAt IM 𝓘(𝕜, F₂)
+      (fun y ↦ (trivializationAt F₂ E₂ (b₂ x) ⟨b₂ y, Φ y (t y)⟩).2) x := by
+  refine mdifferentiableAt_of_eventuallyEq_clm_apply
+    (ContinuousLinearMap.eventuallyEq_inCoordinates_apply_trivializationAt hb₁ hb₂ Φ t) hΦ ht ?_
+  rw [hx]
+  exact (trivializationAt F₁ E₁ (b₁ x)).snd_apply_mk_zero 𝕜 (mem_baseSet_trivializationAt _ _ _)
 
 /-- **The linearization of a section composed with a field of linear maps along two maps, at a
 zero.** Let `b₁ : M → B` and `b₂ : M → B'` be continuous at `x`, let
@@ -473,7 +477,7 @@ theorem sectionLinearization_clm_apply_of_continuousAt_inCoordinates
   have h₂ := mem_baseSet_trivializationAt F₂ E₂ (b₂ x)
   have ht0 : (trivializationAt F₁ E₁ (b₁ x) ⟨b₁ x, t x⟩).2 = 0 := by
     rw [hx]
-    exact congrArg Prod.snd ((trivializationAt F₁ E₁ (b₁ x)).zeroSection 𝕜 h₁)
+    exact (trivializationAt F₁ E₁ (b₁ x)).snd_apply_mk_zero 𝕜 h₁
   rw [sectionLinearization_def, sectionLinearization_def,
     mvfderiv_eq_comp_of_eventuallyEq_clm_apply
       (ContinuousLinearMap.eventuallyEq_inCoordinates_apply_trivializationAt hb₁ hb₂ Φ t)
@@ -486,6 +490,26 @@ theorem sectionLinearization_clm_apply_of_continuousAt_inCoordinates
     Trivialization.symm_apply_apply_mk _ h₂]
 
 end TwoBases
+
+/-- **A section composed with a field of linear maps is differentiable at a zero.** Let
+`Φ y : E₁ (b y) →L[𝕜] E₂ (b y)` be a field of continuous linear maps along `b`, continuous at `x`
+as a section of the bundle of continuous linear maps from `E₁` to `E₂`, and let `t` be a section
+of `E₁` along `b` that vanishes at `x` and whose fibre coordinate in the preferred trivialization
+at `b x` is differentiable at `x`. Then the fibre coordinate of the section `y ↦ Φ y (t y)` of
+`E₂` in the preferred trivialization at `b x` is differentiable at `x`. -/
+theorem mdifferentiableAt_trivializationAt_clm_apply_of_eq_zero
+    [∀ a, IsTopologicalAddGroup (E₂ a)] [∀ a, ContinuousSMul 𝕜 (E₂ a)]
+    {Φ : ∀ y, E₁ (b y) →L[𝕜] E₂ (b y)} {t : ∀ y, E₁ (b y)}
+    (hΦ : ContinuousAt (fun y ↦ TotalSpace.mk' (F₁ →L[𝕜] F₂)
+      (E := fun a ↦ E₁ a →L[𝕜] E₂ a) (b y) (Φ y)) x)
+    (ht : MDifferentiableAt IM 𝓘(𝕜, F₁)
+      (fun y ↦ (trivializationAt F₁ E₁ (b x) ⟨b y, t y⟩).2) x)
+    (hx : t x = 0) :
+    MDifferentiableAt IM 𝓘(𝕜, F₂)
+      (fun y ↦ (trivializationAt F₂ E₂ (b x) ⟨b y, Φ y (t y)⟩).2) x := by
+  have hΦ' := (continuousAt_hom_bundle (RingHom.id 𝕜) _).1 hΦ
+  exact mdifferentiableAt_trivializationAt_clm_apply_of_continuousAt_inCoordinates hΦ'.1 hΦ'.1
+    hΦ'.2 ht hx
 
 /-- **The linearization of a section composed with a field of linear maps, at a zero.** Let
 `Φ y : E₁ (b y) →L[𝕜] E₂ (b y)` be a field of continuous linear maps along `b`, continuous at `x`
