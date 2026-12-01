@@ -115,7 +115,7 @@ theorem contMDiff_pullbackFiberEquiv {EN HN N : Type*} [NormedAddCommGroup EN]
 
 omit [ContMDiffVectorBundle n F V I] in
 /-- **A smooth isomorphism that carries `J` to `J'` is a smooth isomorphism of complex bundles.**
-Let `J` and `J'` be `Cⁿ` complex structures on `V` and on a second `Cⁿ` real vector bundle `V'`,
+Let `J` and `J'` be `Cⁿ` complex structures on `V` and on a second real vector bundle `V'`,
 with complex models `G` and `G'`. If real-linear isomorphisms `Φ x : V x ≃ V' x` that carry `J`
 to `J'` are `Cⁿ` on total spaces, then so are the complex-linear isomorphisms
 `TauCeti.Bundle.ContinuousComplexStructure.fiberEquivOfCommute` that they give from the complex
