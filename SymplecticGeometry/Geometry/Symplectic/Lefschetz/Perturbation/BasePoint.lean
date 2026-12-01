@@ -483,25 +483,31 @@ theorem reading_add_basePointCorrection_eventuallyEq {k : ℕ} (hk : k₀ ≤ k)
   Filter.eventuallyEq_of_mem (closedBall_mem_nhds 0 (by positivity))
     (D.reading_add_basePointCorrection_eqOn hk x hrk u)
 
-/-- **The corrected section is holomorphic at the base point.** Let `ρ₀ > 0`, `k₀ ≤ k` with
-`k ≠ 0`, `0 < r` and `r / 2 < ρ₀ * √k`. If the reading at `x` of a section `w` agrees near `0`
-with that of `u + D.basePointCorrection k x r u`, then the `(0,1)`-part `J.zeroOnePart` of `D_k w`
-at `x` vanishes. -/
+/-- If the reading at `x` of a section `w` agrees near `0` with that of
+`u + D.basePointCorrection k x r u`, for `0 < r` and `r / 2 < ρ₀ * √k`, then the reading of `w`
+is differentiable at `0`. -/
+theorem differentiableAt_reading_of_reading_eventuallyEq {k : ℕ} (hk : k₀ ≤ k) {x : M} {r : ℝ}
+    (hr : 0 < r) (hrk : r / 2 < ρ₀ * √k) {u w : Π y, PowerBundle P k y}
+    (hw : D.reading k x w =ᶠ[𝓝 0] D.reading k x (u + D.basePointCorrection k x r u)) :
+    DifferentiableAt ℝ (D.reading k x w) 0 :=
+  ((modelDel (D.reading k x u) 0).differentiableAt.mul
+    ((contDiff_ofReal_gaussian (n := 1)).differentiable one_ne_zero 0)).congr_of_eventuallyEq
+    (hw.trans (D.reading_add_basePointCorrection_eventuallyEq hk x hr hrk u))
+
+/-- **The `(0,1)`-part of the corrected section vanishes at the base point.** Let `ρ₀ > 0`,
+`k₀ ≤ k` with `k ≠ 0`, `0 < r` and `r / 2 < ρ₀ * √k`. If the reading at `x` of a section `w`
+agrees near `0` with that of `u + D.basePointCorrection k x r u`, then the `(0,1)`-part
+`J.zeroOnePart` of `D_k w` at `x` vanishes. -/
 theorem zeroOnePart_powerConnection_eq_zero_of_reading_eventuallyEq [∀ y, Nonempty (P y)]
     (hα : IsCircleConnectionForm α) (hρ₀ : 0 < ρ₀) {k : ℕ} (hk : k₀ ≤ k) (hk0 : k ≠ 0) {x : M}
     {r : ℝ} (hr : 0 < r) (hrk : r / 2 < ρ₀ * √k) {u w : Π y, PowerBundle P k y}
     (hw : D.reading k x w =ᶠ[𝓝 0] D.reading k x (u + D.basePointCorrection k x r u)) :
     J.zeroOnePart (powerConnection α k w x) = 0 := by
-  have hw' := hw.trans (D.reading_add_basePointCorrection_eventuallyEq hk x hr hrk u)
-  have hd : DifferentiableAt ℝ (D.reading k x w) 0 :=
-    ((modelDel (D.reading k x u) 0).differentiableAt.mul
-      ((contDiff_ofReal_gaussian (n := 1)).differentiable one_ne_zero 0)).congr_of_eventuallyEq
-      hw'
-  ext v
-  rw [zero_apply, ← norm_eq_zero, D.norm_zeroOnePart_powerConnection_apply hα hρ₀ hk hk0 hd,
-    D.dbarReading_zero_eq_modelDbar hk, modelDbar_congr_of_eventuallyEq hw',
-    modelDbar_mul_gaussian_eq_zero_of_isComplexLinear (isComplexLinear_modelDel _ 0), zero_apply,
-    norm_zero]
+  refine D.zeroOnePart_powerConnection_eq_zero_of_modelDbar_reading hα hρ₀ hk hk0
+    (D.differentiableAt_reading_of_reading_eventuallyEq hk hr hrk hw) ?_
+  rw [modelDbar_congr_of_eventuallyEq
+      (hw.trans (D.reading_add_basePointCorrection_eventuallyEq hk x hr hrk u)),
+    modelDbar_mul_gaussian_eq_zero_of_isComplexLinear (isComplexLinear_modelDel _ 0)]
 
 /-- **The `(1,0)`-part of the corrected section at the base point.** Under the hypotheses of
 `RescaledUnitaryCharts.zeroOnePart_powerConnection_eq_zero_of_reading_eventuallyEq`,
@@ -516,12 +522,10 @@ theorem frameEquiv_oneZeroPart_powerConnection_apply_of_reading_eventuallyEq
     (v : TangentSpace I x) :
     PowerBundle.frameEquiv (D.frame k x x) (J.oneZeroPart (powerConnection α k w x) v) =
       modelDel (D.reading k x u) 0 (mvfderiv I (D.chart k x) x v) := by
-  have hw' := hw.trans (D.reading_add_basePointCorrection_eventuallyEq hk x hr hrk u)
   rw [D.frameEquiv_oneZeroPart_powerConnection_apply hα hρ₀ hk hk0
-      (((modelDel (D.reading k x u) 0).differentiableAt.mul
-        ((contDiff_ofReal_gaussian (n := 1)).differentiable one_ne_zero 0)).congr_of_eventuallyEq
-        hw'),
-    modelDel_congr_of_eventuallyEq hw',
+      (D.differentiableAt_reading_of_reading_eventuallyEq hk hr hrk hw),
+    modelDel_congr_of_eventuallyEq
+      (hw.trans (D.reading_add_basePointCorrection_eventuallyEq hk x hr hrk u)),
     modelDel_mul_gaussian_zero_of_isComplexLinear (isComplexLinear_modelDel _ 0)]
 
 /-- If the pair of linear parts is bounded below by `η`, and at `z` with `‖z‖ ≤ 1` each `ℓⁱ z γ z`

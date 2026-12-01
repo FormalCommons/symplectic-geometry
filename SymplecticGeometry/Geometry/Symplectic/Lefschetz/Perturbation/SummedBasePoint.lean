@@ -145,7 +145,7 @@ theorem eventually_exists_basePoint_model_add_sum
   exact D.exists_chart_add_sum_basePointCorrection (s₀ k) hk hrk htv hd hi hti g hg
     (by positivity) (by linarith) hJ'
 
-/-- **The summed pair is holomorphic at its base points.** Under the hypotheses of
+/-- **The `(0,1)`-parts of the summed pair vanish at its base points.** Under the hypotheses of
 `SymplecticGeometry.IsUniformlyTransversePair.eventually_exists_basePoint_model_add_sum`, for `k`
 large, at each centre `x i`, `i ∈ S`, that is a zero of `s₀ k`, the `(0,1)`-parts
 `J.zeroOnePart` of `D_k` of both components of `s = s₀ k + ∑ j ∈ S, t j` vanish at `x i`, and the

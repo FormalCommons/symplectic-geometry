@@ -175,7 +175,7 @@ theorem exists_isLefschetzPencil_pencilMap [PreconnectedSpace M]
   have hδ₁ : δ ≤ c₁ * ρ ^ 2 ∧ δ ≤ c₂ * ρ ^ 2 ∧ δ ≤ c₃ * ρ ^ 2 := by
     refine ⟨?_, ?_, ?_⟩ <;> refine mul_le_mul_of_nonneg_right ?_ (by positivity) <;>
       simp only [min_le_iff, le_refl, true_or, or_true]
-  -- At the base points, the components are holomorphic for `J` and their pair is injective.
+  -- At the base points, the `(0,1)`-parts for `J` vanish and the `(1,0)`-part is injective.
   have hhol := IsUniformlyTransversePair.eventually_zeroOnePart_eq_zero_and_injective_add_sum
     D hg hα hρ₀ hη hs₁ hs₂ hs (κ := M) hρ
   refine ⟨ρ / 4, by positivity, ?_⟩
