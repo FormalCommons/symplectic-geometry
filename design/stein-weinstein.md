@@ -3436,22 +3436,20 @@ containing `ι '' closedBall 0 1`:
       `1 / γ ^ 2`, and the crossing and the slopes would move with
       it. So past `X` the motion of the leaf is that of #12346, not a
       shift of `c / δ`.
-  - *The hand-over.* #12346 joins its family to this one, over `r`, by
-    `isShapeLevelMarginAt_shapeGraph_smoothedMax_of_imp`, at radii
-    `r = λ u * x` with `x ∈ Icc x_e X`, an interval of length at least
+  - *The hand-over.* The radii `r = λ u * x` with `x ∈ Icc x_e X` form
+    an interval of length at least
     `γ ^ 2 / (2 * c ^ 2)`, since the derivative of `P - x * P'` is at
-    most `(c + 1) ^ 3 / 2` there and `(c + 1) ^ 3 ≤ 2 * c ^ 3`. There it
-    receives, with `c = c̃ u`: the leaf
+    most `(c + 1) ^ 3 / 2` there and `(c + 1) ^ 3 ≤ 2 * c ^ 3`. There the
+    stretch has, with `c = c̃ u`: the leaf
     `χ u = struweShape (λ u) 1 (λ u * c̃ u)`, of slope
     `χ' ∈ Icc (c / 3) (c + 1)` and log-slope
     `E ∈ Icc (1 - γ ^ 2 / 2) 1`; the label derivative
     `∂χ/∂u ∈ Icc (α * γ ^ 2 * c * λ u) (2 * α * γ ^ 2 * c * λ u)`; the
     relative speed `∂(log χ)/∂u ∈ Icc (α * γ ^ 2 / 2) (2 * α * γ ^ 2)`;
     `t * Hₜ ∈ Icc (1 / (8 * α * γ ^ 2)) (1 / (α * γ ^ 2))`; and the
-    margin `1 / 10`. By `fderiv_smoothedMax_apply_div_mem_uIcc` the join
-    keeps `t * Hₜ` between the values of its pieces, so #12346 meets the
-    density condition across the hand-over once its leaves have
-    `t * Hₜ` within a power of `γ` of `1 / (α * γ ^ 2)` there. On the
+    margin `1 / 10`. #12346 does not join there: it leaves the stretch
+    over `R` at `x = exp (1 / 100) < x_e` (*The leaves past the Struwe
+    stretch (#12494)*). On the
     cylinder side, #12412 joins over `R` at radii in `Ioo δ (δ * x_e)`,
     where `D ≥ 2 * α * γ ^ 2 * c`.
   - The book (`CieliebakEliashberg2012`, §4.7) uses Struwe's solutions
@@ -3838,17 +3836,16 @@ containing `ι '' closedBall 0 1`:
     absolute constant. The margin and `t * Hₜ` depend on the leaf and on
     the family only (`isShapeLevelMarginAt_iff_of_curve`), so these hold
     for every level function of a family that contains this one.
-  - *What #12346 takes.* #12346 continues each leaf `u ∈ Icc 0 u₂` past
-    the Struwe stretch, by its join over `r` at `x ∈ Icc x_e X`
-    (#12411, *The hand-over*, whose data it reuses: the slope, the label
-    derivative, the relative speed of order `α * γ ^ 2`, `t * Hₜ` and
-    the margin `1 / 10` there), up to the standard leaves. Its leaves have
-    positive slope over `r`, so each continued leaf is again a graph
+  - *What #12346 takes.* #12346 continues each leaf `u ∈ Icc 0 u₂` from
+    its Struwe stretch, by its join over `R` at `x = exp (1 / 100)`
+    (*The leaves past the Struwe stretch (#12494)*, which reuses there
+    the relative speed, `t * Hₜ` and the margin `1 / 10` of this
+    family), up to the standard leaves. Its leaves are graphs over `R`
+    with `0 ≤ ∂ρ/∂R`, so each continued leaf is again a graph
     `r = ρ u R` over all `R > 0`, equal to `axisFamily δ₀ α γ u R` for
-    `R ≤ λ u * struweShape 1 1 (c̃ u) (x_e (c̃ u))`, below the join. It
-    states for its part the clauses of `exists_axisFamily_margin`, with
-    its own bounds, and with `0 < ∂ρ/∂R` read off `0 < χ'`, and
-    `∂ρ/∂u < 0` off `0 < ∂χ/∂u`. Then `exists_contDiff_shapeLevel_overR_overS`
+    `R ≤ λ u * (c̃ u + struweShape 1 1 0 (exp (1 / 100)) - 1 / 60)`,
+    below the join. It states for its part the clauses of
+    `exists_axisFamily_margin`, with its own bounds. Then `exists_contDiff_shapeLevel_overR_overS`
     applies once to the whole family on `Icc 0 u₂ ×ˢ Ioi 0`, a product,
     with `T u s = axisFamily δ₀ α γ u 0 ^ 2` and
     `σ₀ = (δ₀ * exp (-α * u₂) * (61 / 9)) ^ 2`, whose clauses are those of
@@ -3887,6 +3884,202 @@ containing `ι '' closedBall 0 1`:
       whole family.
     - The second derivatives of `axisFamily` and
       `exists_axisFamily_margin`, about 250 lines, blocked by the third.
+
+  *The leaves past the Struwe stretch (#12494).* Each leaf
+  `u ∈ Icc 0 u₂` of `exists_axisFamily_margin` is continued, over `R`,
+  from a point of its Struwe piece with `E > 1` out to a line of slope
+  close to `d`. Write `λ = λ u = δ₀ * exp (-α * u)`, `c = c̃ u`,
+  `P₀ = struweShape 1 1 0`, `A = axisStruweLeaf`, `κ₀` the radius factor
+  of the cylinders of #12412, `x₁ = exp (1 / 100)` and
+  `q u = exp (-α * γ ^ 2 * u)`, so that `q u ∈ Icc (√(7 / 8)) 1` on the
+  labels of #12413.
+  - *Why the leaf climbs, and how it moves.* Two facts fix the shape.
+    First, a line `ℓ + d * r` has a margin only for `r ≤ θ * ℓ * d ^ 3`
+    (`isShapeLevelMarginAt_linear`), and a concave piece can bring the
+    slope down from `+∞` to `d` no faster than Struwe's shape, over a
+    factor `exp (1 / d ^ 2)` in `r`; so a leaf whose Struwe piece turns
+    at height about `8 * λ` must first rise, nearly vertically, to a
+    height of order `ℓ`, as the leaf of the book's Theorem 4.1 does
+    along its cylinder. Second, by the formula of *The density
+    condition in the label*, `t * Hₜ = 1 / (2 * h)` over `R`, where
+    `h = -∂(log ρ)/∂u` is the speed at which the label moves the leaf
+    horizontally, relative to its radius. A dilation `(r, R) ↦ λ • (r, R)`
+    gives `h = α * (1 - e)`, which vanishes at `e = 1`, and a shift of
+    `R` gives `h` of order `1 / r` on a line, so neither keeps `h`
+    within a power of `γ` along a leaf that spans radii from `λ` to a
+    power of `γ`. A horizontal affine motion does: past the join every
+    leaf is `r = b u + q u * g R` for one profile `g` over `R`, with
+    `b u + q u * κ₀ * δ = x₁ * λ u`, and then
+    `h = α * (γ ^ 2 + (1 - γ ^ 2) * x₁ * λ / ρ)`, which lies in
+    `Icc (α * γ ^ 2) α` wherever `ρ ≥ x₁ * λ`, whatever `g` is. The
+    slow factor `q` is what keeps `h ≥ α * γ ^ 2` far out; it changes
+    the slope of the line by at most the factor `√(8 / 7)`. The
+    dilation by `λ` and the shift `c̃` of #12411 are used only up to
+    the join, where `E > 1`, so the second motion past `x_e` is not
+    needed.
+  - *The pieces.* Let `0 < d ≤ 1 / 2`, `K = exp (4 / d ^ 2)`,
+    `δ = x₁ * δ₀ / κ₀`, `0 < ℓ` with `82 * K * δ ≤ ℓ * d ^ 3`, and
+    `H = struweShape δ K (ℓ + d * K * δ) δ`, the height at which the
+    Struwe piece of the book's leaf through `ℓ` (Theorem 4.1, Lemma
+    4.31) leaves its vertical tangent.
+    1. The leaf of #12413 for `R ≤ λ * (c + P₀ x₁ - 1 / 60)`: there
+       `x = r / λ` lies below `x₁ < exp (1 / 81) < x_e`, inside the
+       stretch of #12411, so all its clauses hold.
+    2. The join over `R` with the cylinder `r = x₁ * λ`,
+       `smoothedMin (λ / 2000) (axisFamily δ₀ α γ u R) (x₁ * λ)`, for
+       `R ≤ 9 * λ`. With `2 * √s ≤ P₀ (exp s) ≤ 2 * √s * exp s` (the
+       bounds of `struweOverR`), `P₀ x₁ ∈ Icc (1 / 5) (51 / 250)`; on
+       `v = R / λ - c` outside `Ioo (P₀ x₁ - 1 / 60) (P₀ x₁ + 1 / 60)`
+       the two radii differ by more than `λ / 1000`, and inside it both
+       slopes are at most `1 / 8` and `v < 2 / 9 < P₀ x_e`. So the
+       width `λ / 2000` meets *The width, in place of compactness* over
+       `R` (`m = λ`, `R₁ ≥ 7 * λ`, `G = 1 / 8`), the join is the leaf of
+       #12413 below that interval and the cylinder above it.
+    3. The profile `σ = bendLeaf δ ℓ d R`, a radius as a function of
+       `R` alone: for
+       `R ≤ H + δ` it is `δ * A ((R - H) / δ)`, that is the cylinder
+       `r = κ₀ * δ` below `H - 2 * δ / 9`, the turn of #12412 and then
+       `struweShape δ K (ℓ + d * K * δ)` read over `R`; for `R ≥ H` it is
+       `smoothedMin (K * δ / 10) (δ * A ((R - H) / δ)) ((R - ℓ) / d)`,
+       the Struwe piece joined to the line `ℓ + d * σ` read over `R`.
+       The two formulas agree on `Ioo H (H + δ)`, where the line lies
+       more than `K * δ / 10` to the right. They cross only at
+       `σ = K * δ`: with `struweShape_one_one_zero_exp_le`,
+       `P₀ K ≤ 3 * K * d / 4` for `d ≤ 1 / 2`, the Struwe piece minus the
+       line is concave and at least `K * δ * d / 5` at both ends of
+       `Icc δ (K * δ / 2)`, and the line minus the Struwe piece is at
+       least `K * δ * d / 2` on `Ici (2 * K * δ)`, where the Struwe slope
+       is at most `d / 2`; divided by the slopes, the radii differ by at
+       least `K * δ / 5` at each height outside the crossing zone.
+    4. The family past the join,
+       `bendFamily δ₀ α γ ℓ d u R = x₁ * λ u + q u * (bendLeaf δ ℓ d R - x₁ * δ₀)`,
+       for `R ≥ 9 * λ`. It is the cylinder `r = x₁ * λ` up to
+       `H - 2 * δ / 9 > 9 * δ₀`, so it agrees with the join of 2 on
+       `Ioo (λ * (c + P₀ x₁ + 1 / 60)) (9 * λ)`, and the leaf
+       `axisBendFamily` is the join for `R < 9 * λ` and `bendFamily`
+       beyond. Where `bendLeaf` is the line, the leaf is the line
+       `R = ℓ u + d u * r` with `d u = d / q u ∈ Icc d (√(8 / 7) * d)` and
+       `ℓ u = ℓ + d * x₁ * (δ₀ - λ u / q u) ∈ Icc ℓ (ℓ + d * x₁ * δ₀)`, at
+       least on `r ∈ Icc (2 * K * δ) (ℓ * d ^ 3 / 3)`; the next item
+       starts there.
+    Every formula is smooth in `(u, R)` on `ℝ × Ioi 0`
+    (`smoothedMin_def` and `smoothedMax_eq_mul_smoothedMax_one`, the
+    smoothness of `A`), and the two descriptions of 2 and 4 are glued
+    on an open overlap.
+  - *The motion in the label.* On 1 the relative speed
+    `-∂(log ρ)/∂u` is in `Icc (α * γ ^ 2 / 2) (2 * α)` (#12413), and on
+    the cylinder of 2 it is `α`. The width of 2 moves with `λ`, so the
+    lemmas on the speed of a join of fixed width do not apply; as in
+    #12412, the speed is computed directly. The join is `λ * F` with
+    `F = smoothedMin (1 / 2000) (A (R / λ - c)) x₁`, and by
+    `hasDerivAt_smoothedMin_weighted` its relative speed is
+    `α - w * (A / F) * (α - s)`, with `w ∈ Icc 0 1` the weight of the
+    first argument and `s = D / (x * deriv P x)` the relative speed of
+    the leaf of #12413. On the zone of the join `log x` lies in
+    `Icc (1 / 125) (3 / 250)`, so `x * deriv P x ∈ Icc (46 / 5) (57 / 5)`,
+    `P ≤ 8.22` and `s ∈ Icc (α / 12) α`, while `A / F ≤ 1.005`
+    (`min_sub_le_smoothedMin`); so the speed of the join is in
+    `Icc (α / 13) α`.
+    On 4, `∂ρ/∂u = -α * x₁ * λ - α * γ ^ 2 * q * (bendLeaf δ ℓ d R - x₁ * δ₀)`
+    needs no derivative of the profile, and gives the `h` above, with
+    `ρ ≥ x₁ * λ` since `bendLeaf ≥ κ₀ * δ`. So `∂ρ/∂u < 0`, the sign
+    that `exists_contDiff_shapeLevel_overR_overS` asks for, on every
+    leaf and every `R > 0`, with the relative speed in
+    `Icc (α * γ ^ 2 / 2) (2 * α)`. The book (`CieliebakEliashberg2012`,
+    §4.7) does not label its leaves; this motion is the design's.
+  - *Margins.* On 1 and 2 the margin is `1 / 10`: that of #12413 and
+    that of the cylinder (`1 / 2`), joined by
+    `isShapeLevelMarginAt_shapeGraphOverR_smoothedMin_of_imp` with the
+    width above. On `bendLeaf` it is `d ^ 2 / 50` at every `R > 0` with
+    `bendLeaf δ ℓ d R ≤ ℓ * d ^ 3 / 2`: the turn for
+    `R ≤ H + δ / 5` from the margin `1 / 10` of `A` at `c = 7`
+    (#12413), rescaled by `δ` (`IsShapeLevelMarginAt.shapeGraphOverR_rescale`)
+    and raised by `H - 7 * δ ≥ 0`; the Struwe piece from `σ ≥ δ * x`
+    with `P₀ x = 1 / 6` on, by
+    `isShapeLevelMarginAt_struweShape_of_le_of_mem_Ioc` with `m = ℓ`
+    and `R = 2 * K * δ`, whose conditions are
+    `8 * K * δ * √(log (2 * K)) ^ 3 ≤ ℓ` and weaker, true as
+    `log (2 * K) ≤ 47 / (10 * d ^ 2)`, with
+    `ε = 1 / (8 * (1 + log (2 * K))) ≥ d ^ 2 / 50`; the cylinder of the
+    profile has the margin `1 / 2`; the line with
+    `θ = 1 / 2`, `d ^ 2 / 8`; the join by the over-`R` width lemma with
+    `G = 3 / d` and `m = K * δ / 2`, whose cap
+    `1 / (2 * (1 + G ^ 2))` is at least `d ^ 2 / 20`. These over-`r`
+    margins are read over `R` by `isShapeLevelMarginAt_iff_of_curve`.
+    On 4 the margin is that of the profile at the same `R`, by
+    `IsShapeLevelMarginAt.shapeGraphOverR_mul_sub`, since
+    `x₁ * λ ≤ q * x₁ * δ₀`. Two lemmas of `ConvexShape/MarginShape.lean`
+    carry this, both from `isShapeLevelMarginAt_shapeGraphOverR_iff`:
+    - `IsShapeLevelMarginAt.shapeGraphOverR_mul_sub`: for `0 < q ≤ 1`,
+      `0 ≤ b`, `ρ` `C²` at `R`, `0 < R`, `0 ≤ ρ'`, `0 < q * ρ R - b` and
+      `2 * ε * (1 + ρ' ^ 2) ≤ 1`, the margin `ε` of `shapeGraphOverR ρ`
+      at `(R ^ 2, ρ R ^ 2)` gives that of
+      `shapeGraphOverR fun R' ↦ q * ρ R' - b` at
+      `(R ^ 2, (q * ρ R - b) ^ 2)`. Proof: the new radius is at most
+      `q * ρ R`, the new first and second derivatives are `q` times the
+      old ones, and each inequality of the iff, divided by `q`, follows
+      from the old one, as `1 / q ≥ q`.
+    - `IsShapeLevelMarginAt.shapeGraphOverR_comp_sub`: for `0 ≤ H`,
+      `0 < R - H`, `ρ` `C²` at `R - H` and `0 ≤ ρ'` there, the margin of
+      `shapeGraphOverR ρ` at `((R - H) ^ 2, ρ (R - H) ^ 2)` gives that of
+      `shapeGraphOverR fun R' ↦ ρ (R' - H)` at `(R ^ 2, ρ (R - H) ^ 2)`:
+      `R` enters the iff only through `ρ' / R` and `ρ' ^ 3 / R`.
+    So every leaf has the margin `min (1 / 10) (d ^ 2 / 50) = d ^ 2 / 50`
+    at every `R > 0` up to the line, a power of `γ` once `d` is.
+  - *The density condition.* By `sq_mul_fderiv_apply_zero_one_eq_of_overR`,
+    `t * Hₜ = 1 / (2 * h)`. On 1 it lies in
+    `Icc (1 / (4 * α)) (1 / (α * γ ^ 2))` (#12413), across the join of 2
+    in `Icc (1 / (2 * α)) (13 / (2 * α))`, and on 4, through the
+    turn, the Struwe piece, its join and the line alike, in
+    `Icc (1 / (2 * α)) (1 / (2 * α * γ ^ 2))`. So along each leaf, up to
+    the line, `t * Hₜ ∈ Icc (1 / (4 * α)) (1 / (α * γ ^ 2))` (as
+    `13 / 2 ≤ 1 / γ ^ 2` for `γ ≤ 1 / 3`), within the factor `4 / γ ^ 2`
+    of its value `1 / (α * γ ^ 2)` at the Struwe stretch. For the second
+    product, `|ρ'| ≤ 3 / d` everywhere: at most `3 / 7` on 1, `1 / 8` on
+    2, `q * √(log (2 * K)) ≤ 3 / d` on the Struwe piece, `q / d` on the line and between the two on their join
+    (`min_deriv_le_deriv_smoothedMin`, `deriv_smoothedMin_le_max`).
+  - *Constants and files.* All constants are explicit: `x₁`, the widths
+    `λ / 2000` and `K * δ / 10`, the margins `1 / 10` and `d ^ 2 / 50`,
+    the speeds and the slope bound `3 / d`. The hypotheses are those of
+    #12413 (`γ ∈ Ioc 0 (1 / 3)`, `2 * α * γ ^ 2 * u₂ ≤ log (8 / 7)`) and
+    `0 < d ≤ 1 / 2`, `82 * K * δ ≤ ℓ * d ^ 3`, which asks `δ₀` to be
+    of order `ℓ * d ^ 3 * exp (-4 / d ^ 2)`, the decay that step 3 of
+    the route of `exists_modelSurround` asks for once `d` is of order
+    `γ`. The choice of `d` and `ℓ`, and so how these depend on `a`, is
+    for the next item and for #12496. These families are new, beside
+    `exists_convexShapeFamily_surround` and
+    `exists_shapeFoliation_bounded_below`, and strengthen no statement.
+  - *Building issues*, in order, after those of #12413:
+    - `IsShapeLevelMarginAt.shapeGraphOverR_mul_sub` and
+      `IsShapeLevelMarginAt.shapeGraphOverR_comp_sub`
+      (`ConvexShape/MarginShape.lean`), about 120 lines, blocked by the
+      building issues of `isShapeLevelMarginAt_shapeGraphOverR_iff` and
+      of `IsShapeLevelMarginAt.shapeGraphOverR_rescale`.
+    - In a new file `Surround/BendLeaf.lean`, importing
+      `Surround/AxisFamily.lean`, `Surround/StruweMargin.lean`,
+      `ConvexShape/SpecialMargin.lean`, `ConvexShape/JoinMargin.lean`
+      and `ConvexShape/MarginShape.lean`:
+      `struweShape_one_one_zero_exp_le` and the gaps between the Struwe
+      piece and the line of 3 (over `r`, and their horizontal form),
+      about 150 lines, blocked by nothing open.
+    - `bendLeaf` and its API: `bendLeaf_def`, the values on
+      `Iic (H + δ)` and on the line, smoothness, monotonicity,
+      `κ₀ * δ ≤ bendLeaf δ ℓ d R`, the slope in `Icc 0 (3 / d)`, and the
+      margin `d ^ 2 / 50`, about 350 lines, blocked by the first two,
+      by the second building issue of #12413 (`axisStruweLeaf`), and by
+      the building issues of
+      `isShapeLevelMarginAt_struweShape_of_le_of_mem_Ioc`,
+      `isShapeLevelMarginAt_linear`, `isShapeLevelMarginAt_iff_of_curve`
+      and `isShapeLevelMarginAt_shapeGraphOverR_smoothedMin_of_imp`.
+    - `bendFamily`: smoothness, the relative speed and its bounds, the
+      margin, the slope bound and the line `ℓ u + d u * r`, about 200
+      lines, blocked by the first and the third.
+    - `axisBendFamily`: the join of 2 with its width, the agreement with
+      `axisFamily` below it and with `bendFamily` from `9 * λ` on,
+      smoothness on `ℝ × Ioi 0`, the margin, the relative speed in
+      `Icc (α * γ ^ 2 / 2) (2 * α)` and `t * Hₜ` as above, about 300
+      lines, blocked by the fourth and by the third building issue of
+      #12413 (`axisFamily`).
 
 - **The model handle on the manifold (issues 14d9–14d15).** Issue 14d
   places the model of `Surround/ModelHandle/` along the disc through
