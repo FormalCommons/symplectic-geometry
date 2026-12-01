@@ -48,8 +48,8 @@ the stabilizer fixes `0 ∈ P` since `L` is injective
 the tube map of a slice domain: the inverse function theorem for the lift of an equivariant map,
 `TauCeti.BalancedProduct.isLocalDiffeomorphAt_liftRightTranslation_mk_one`, and the invariance of
 local diffeomorphy along orbits, Tau Ceti's
-`TauCeti.BalancedProduct.isLocalDiffeomorphAt_liftRightTranslation_of_isLocalDiffeomorphAt_one` and
-`TauCeti.BalancedProduct.isLocalDiffeomorphAt_liftRightTranslation_mk_one_smul_iff`.
+`TauCeti.BalancedProduct.isLocalDiffeomorphAt_liftRightTranslation_of_isLocalDiffeomorphAt_one`, and
+the library's `TauCeti.BalancedProduct.isLocalDiffeomorphAt_liftRightTranslation_mk_one_smul_iff`.
 
 The local diffeomorphy at `[1, 0]` parallels Tau Ceti's slice theorem
 `TauCeti.BalancedProduct.isLocalDiffeomorphAt_liftRightTranslation_one`, with `L` in place of the
