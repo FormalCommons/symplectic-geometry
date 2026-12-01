@@ -340,7 +340,7 @@ On an open `U`, it is applied to `U` and the restriction
   `IsCoisotropicMap.isIsotropic_map_ker_bilinFormAt_mpullback` says that
   $df$ maps the kernel, the tangent spaces of the leaves, onto an isotropic
   subspace, which is $(TQ)^\omega$ by Tau Ceti's
-  `map_characteristicFoliation_distribution`. Its docstring also ends with
+  `IsCoisotropicMap.map_ker_bilinFormAt_mpullback`. Its docstring also ends with
   the milestone line, since the milestone has this second statement.
   `IsCoisotropicMap.exists_partialDiffeomorph_eval₂_eq_stdForm`, with the
   same hypotheses and an identification `L` of the model of `N` with
