@@ -19,12 +19,14 @@ public import TauCeti.Geometry.Manifold.Instances.Cylinder
 public import TauCeti.Geometry.Manifold.Instances.Projectivization
 public import TauCeti.Geometry.Manifold.MFDeriv.RestrictScalars
 public import TauCeti.Geometry.Manifold.ModelWithCorners.RestrictScalars.Basic
+public import TauCeti.Geometry.Manifold.RegularValue
 public import TauCeti.Geometry.Manifold.SmoothEmbedding.Basic
 public import TauCeti.Topology.Algebra.Projectivization
 import SymplecticGeometry.Analysis.Complex.Euclidean.Space
 import SymplecticGeometry.Geometry.Manifold.ContMDiff.RestrictScalars
 import SymplecticGeometry.Geometry.Manifold.Instances.Projectivization
 import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.OpenSubset
+import SymplecticGeometry.Geometry.Manifold.RegularValue.CriticalSet
 import SymplecticGeometry.LinearAlgebra.Projectivization.Basic
 import TauCeti.Topology.Order.Sublevel
 import TauCeti.Geometry.Manifold.MFDeriv.Prod
@@ -116,7 +118,13 @@ blowdown is a biholomorphism onto the nonzero vectors of `E`.
   biholomorphism at each point off the divisor.
 * `SymplecticGeometry.BlowupModel.isPseudoholomorphic_ofComplexManifold_blowdown`: the blowdown
   is pseudoholomorphic for the almost complex structures of the complex manifolds `BlowupModel n`
-  and `E`, by Tau Ceti's `TauCeti.isPseudoholomorphic_ofComplexManifold_iff`.
+  and `E`, by Tau Ceti's `TauCeti.isPseudoholomorphic_ofComplexManifold_iff`; so is the projection
+  (`SymplecticGeometry.BlowupModel.isPseudoholomorphic_ofComplexManifold_pr`), to the structure of
+  the complex manifold `ℙ ℂ E`.
+* `SymplecticGeometry.BlowupModel.isRegularPoint_pr` and
+  `SymplecticGeometry.BlowupModel.isRegularPoint_pr_real`: every point of the model, the
+  exceptional divisor included, is a regular point of the projection, for the complex and for the
+  real models.
 * `SymplecticGeometry.BlowupModel.blowdownDiffeomorphDimOne`: for `n = 0`, where `ℙ ℂ E` is a
   point, the blowdown is a biholomorphism of `BlowupModel 0` onto `E = Fin 1 → ℂ`, since it is
   the chart `blowupModelChart 0` (`blowupModelChart_zero_eq_blowdown`), whose source and target
@@ -135,6 +143,12 @@ The inclusion is an immersion by Tau Ceti's `ContMDiffOn.isImmersionAt_of_comp_e
 near a point whose line lies in `affineOpen i`, reading the chart `i` on `ℙ ℂ E × E` and applying
 its inverse gives a holomorphic left inverse. The submanifold statement then follows from Tau
 Ceti's `Manifold.IsSmoothEmbedding.isMAnalyticSubmanifold_range`.
+
+Dually, the projection is regular at a point `p` by Tau Ceti's
+`TauCeti.isRegularPoint_of_comp_eventuallyEq_id`: if the line of `p` lies in `affineOpen i`, then
+the inverse of the chart `i`, applied to the affine coordinates of a line `ℓ` with the coordinate
+`i` of `p` inserted at `i`, is a holomorphic section of the projection near `p.pr` through `p`.
+The real statement follows by the library's `TauCeti.IsRegularPoint.restrictScalars'`.
 
 ## References
 
@@ -1063,6 +1077,45 @@ theorem isPseudoholomorphic_ofComplexManifold_blowdown :
     IsPseudoholomorphic (ofComplexManifold (Fin (n + 1) → ℂ) (BlowupModel n))
       (ofComplexManifold (Fin (n + 1) → ℂ) (Fin (n + 1) → ℂ)) blowdown :=
   isPseudoholomorphic_ofComplexManifold_iff.2 ((contMDiff_blowdown ∞).mdifferentiable (by simp))
+
+open TauCeti TauCeti.SmoothAlmostComplexStructure TauCeti.ComplexManifold in
+/-- The projection of the model to `ℙ ℂ E` is pseudoholomorphic, from the structure of the complex
+manifold `BlowupModel n` to that of `ℙ ℂ E`. -/
+theorem isPseudoholomorphic_ofComplexManifold_pr :
+    IsPseudoholomorphic (ofComplexManifold (Fin (n + 1) → ℂ) (BlowupModel n))
+      (ofComplexManifold (Fin n → ℂ) (ℙ ℂ (Fin (n + 1) → ℂ))) pr :=
+  isPseudoholomorphic_ofComplexManifold_iff.2 ((contMDiff_pr ∞).mdifferentiable (by simp))
+
+/-- Every point of the model, the exceptional divisor included, is a regular point of the
+projection to `ℙ ℂ E`, for the complex models: its complex differential is onto. -/
+theorem isRegularPoint_pr (p : BlowupModel n) :
+    TauCeti.IsRegularPoint 𝓘(ℂ, Fin (n + 1) → ℂ) 𝓘(ℂ, Fin n → ℂ) pr p := by
+  -- If the line of `p` lies in `affineOpen i`, then `ℓ ↦ (blowupModelChart i).symm w`, with `w`
+  -- the coordinate `p.blowdown i` at `i` and `affineChart i ℓ` elsewhere, is a holomorphic
+  -- section of `pr` near `p.pr` through `p`.
+  obtain ⟨i, hi⟩ := exists_mem_affineOpen p.pr
+  let s : ℙ ℂ (Fin (n + 1) → ℂ) → BlowupModel n := fun ℓ =>
+    (blowupModelChart i).symm (Fin.insertNth i (p.blowdown i) (affineChart i ℓ))
+  have hsp : s p.pr = p := (blowupModelChart i).left_inv (by rwa [blowupModelChart_source])
+  have hU : affineOpen i ∈ 𝓝 p.pr := (isOpen_affineOpen i).mem_nhds hi
+  have hs : ContMDiffAt 𝓘(ℂ, Fin n → ℂ) 𝓘(ℂ, Fin (n + 1) → ℂ) 1 s p.pr :=
+    (contMDiff_blowupModelChart_symm i 1).contMDiffAt.comp _
+      (((contDiff_const.finInsertNth (F := fun _ => ℂ) i contDiff_id).contMDiff.contMDiffAt).comp
+        _ ((contMDiffOn_affineChart i 1).contMDiffAt hU))
+  have hps : pr ∘ s =ᶠ[𝓝 p.pr] id := Filter.mem_of_superset hU fun ℓ hℓ => by
+    simp only [Set.mem_ofPred_eq, Function.comp_apply, s, pr_blowupModelChart_symm_apply,
+      Fin.update_insertNth, mk_insertNth_one_affineChart hℓ, id]
+  rw [← hsp]
+  exact TauCeti.isRegularPoint_of_comp_eventuallyEq_id
+    ((contMDiff_pr 1).mdifferentiable one_ne_zero _) (hs.mdifferentiableAt one_ne_zero) hps
+
+/-- Every point of the model, the exceptional divisor included, is a regular point of the
+projection to `ℙ ℂ E` as a map of the underlying real manifolds: its real differential is
+onto. -/
+theorem isRegularPoint_pr_real (p : BlowupModel n) :
+    TauCeti.IsRegularPoint 𝓘(ℝ, Fin (n + 1) → ℂ) 𝓘(ℝ, Fin n → ℂ) pr p :=
+  (isRegularPoint_pr p).restrictScalars'
+    ((contMDiff_pr 1).mdifferentiable one_ne_zero p)
 
 /-! ### Complex dimension one -/
 
