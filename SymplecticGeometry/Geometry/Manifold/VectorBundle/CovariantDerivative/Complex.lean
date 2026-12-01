@@ -8,6 +8,9 @@ module
 public import Mathlib.Geometry.Manifold.VectorBundle.CovariantDerivative.Basic
 public import TauCeti.Geometry.Manifold.VectorBundle.CauchyRiemann.Basic
 import TauCeti.Geometry.Manifold.VectorBundle.CovariantDerivative.Basic
+import TauCeti.Geometry.Manifold.MFDeriv.NormedSpace
+import Mathlib.Analysis.SpecialFunctions.ExpDeriv
+import Mathlib.Analysis.Calculus.Deriv.Linear
 
 /-!
 # The Leibniz rule for complex functions
@@ -29,6 +32,8 @@ same rule for a real Cauchy–Riemann operator, where the term `dg_x ⊗ σ x` i
 
 * `IsCovariantDerivativeOn.leibniz_complex`: the Leibniz rule of a complex linear covariant
   derivative for complex functions.
+* `IsCovariantDerivativeOn.exp_mul_I_smul`: for a real function `θ`, the covariant derivative of
+  `exp (i θ) • σ`, the case `g = exp (i θ)` of the Leibniz rule.
 
 ## References
 
@@ -88,6 +93,35 @@ theorem leibniz_complex (hcov : IsCovariantDerivativeOn F cov u)
   simp only [RCLike.real_smul_eq_coe_smul (K := ℂ) (E := V x), a, b, Function.comp_apply,
     Complex.reCLM_apply, Complex.imCLM_apply]
   module
+
+/-- **The covariant derivative of a change of phase.** For a real covariant derivative `cov`
+over `u` on a complex vector bundle that is complex linear, a real function `θ` and a section
+`σ`, both differentiable at a point `x` of `u`, the section `y ↦ exp (i θ y) • σ y` has
+covariant derivative `exp (i θ x) • (cov σ x + i • dθ_x ⊗ σ x)` at `x`. This is
+`IsCovariantDerivativeOn.leibniz_complex` with `d (exp (i θ))_x = i exp (i θ x) dθ_x`. -/
+theorem exp_mul_I_smul (hcov : IsCovariantDerivativeOn F cov u)
+    (hℂ : IsComplexLinearOperator F cov) {σ : Π x, V x} {θ : M → ℝ} {x : M}
+    (hσ : MDifferentiableAt I (I.prod 𝓘(ℝ, F)) (fun y ↦ TotalSpace.mk' F y (σ y)) x)
+    (hθ : MDifferentiableAt I 𝓘(ℝ) θ x) (hx : x ∈ u := by trivial) :
+    cov (fun y ↦ Complex.exp (θ y * Complex.I) • σ y) x =
+      Complex.exp (θ x * Complex.I) •
+        (cov σ x + Complex.I • (mvfderiv I θ x).smulRight (σ x)) := by
+  have hφ (t : ℝ) : HasDerivAt (fun t : ℝ ↦ Complex.exp (t * Complex.I))
+      (Complex.exp (t * Complex.I) * Complex.I) t := by
+    simpa using ((Complex.ofRealCLM.hasDerivAt (x := t)).mul_const Complex.I).cexp
+  have hg : MDifferentiableAt I 𝓘(ℝ, ℂ) (fun y ↦ Complex.exp (θ y * Complex.I)) x :=
+    (hφ (θ x)).differentiableAt.comp_mdifferentiableAt hθ
+  have hdg (v : TangentSpace I x) : mvfderiv I (fun y ↦ Complex.exp (θ y * Complex.I)) x v =
+      mvfderiv I θ x v • (Complex.exp (θ x * Complex.I) * Complex.I) := by
+    rw [← Function.comp_def (fun t : ℝ ↦ Complex.exp (t * Complex.I)) θ,
+      mvfderiv_comp_apply_of_differentiableAt (hφ (θ x)).differentiableAt hθ,
+      (hφ (θ x)).hasFDerivAt.fderiv, ContinuousLinearMap.toSpanSingleton_apply]
+  have h := hcov.leibniz_complex hℂ hσ hg hx
+  rw [Pi.smul_def'] at h
+  ext v
+  rw [h, add_apply, smul_apply, ContinuousLinearMap.smulRight_apply, hdg, smul_apply, add_apply,
+    smul_apply, ContinuousLinearMap.smulRight_apply, smul_add, smul_assoc, mul_smul,
+    smul_comm (mvfderiv I θ x v), smul_comm (mvfderiv I θ x v)]
 
 end IsCovariantDerivativeOn
 

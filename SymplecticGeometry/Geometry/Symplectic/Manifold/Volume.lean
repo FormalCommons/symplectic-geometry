@@ -36,7 +36,9 @@ not change. At each point `x` the tangent symplectic forms of the `τ t` form a 
 of linear symplectic forms, so the library's
 `TauCeti.SymplecticForm.orientation_eq_of_preconnectedSpace` applies pointwise.
 
-Finally, every diffeomorphism that preserves `σ` preserves its symplectic orientation, so a
+Finally, a smooth map that pulls one nondegenerate form back to another preserves their
+symplectic orientations; in particular every diffeomorphism that preserves `σ` preserves its
+symplectic orientation, so a
 fibre bundle atlas whose coordinate changes are symplectic is oriented for it.
 
 ## Main results
@@ -69,10 +71,12 @@ fibre bundle atlas whose coordinate changes are symplectic is oriented for it.
 * `TauCeti.SmoothTwoForm.orientation_eq_of_isSmoothFamily`,
   `TauCeti.SmoothTwoForm.volumeOrientation_eq_of_isSmoothFamily`: the same along a smooth family
   over a preconnected manifold.
-* `TauCeti.SmoothForm.diffeomorphStabilizer_le_orientationPreservingSubgroup`: a diffeomorphism
-  preserving `σ` preserves the symplectic orientation of `σ`, from Tau Ceti's
-  `TauCeti.SmoothTwoForm.IsNondegenerate.isOrientationPreservingAt_orientation` and
+* `TauCeti.SmoothTwoForm.IsNondegenerate.isOrientationPreservingAt_volumeOrientation`: a smooth
+  map pulling `σ'` back to `σ` preserves their symplectic orientations at every point, from Tau
+  Ceti's `TauCeti.SmoothTwoForm.IsNondegenerate.isOrientationPreservingAt_orientation` and
   `volumeOrientation_eq_orientation`.
+* `TauCeti.SmoothForm.diffeomorphStabilizer_le_orientationPreservingSubgroup`: a diffeomorphism
+  preserving `σ` preserves the symplectic orientation of `σ`.
 * `TauCeti.SmoothTwoForm.IsNondegenerate.volumeOrientation_eq_map`: if a diffeomorphism `e` pulls
   `σ'` back to `σ`, the symplectic orientation of `σ'` is that of `σ` carried along `e`.
 * `Orientation.volumeOrientation_sphereVolumeForm`: the symplectic orientation of the volume form
@@ -260,6 +264,18 @@ variable {E' H' M' : Type*} [NormedAddCommGroup E'] [NormedSpace ℝ E'] [Finite
   [TopologicalSpace H'] {I' : ModelWithCorners ℝ E' H'} [TopologicalSpace M'] [ChartedSpace H' M']
   [IsManifold I' ∞ M'] {σ' : SmoothTwoForm I' M'}
 
+/-- **Symplectic maps preserve the symplectic orientation.** A smooth map `f : M → M'` between
+manifolds of the same dimension `2 * n` that pulls a fiberwise nondegenerate two-form `σ'` back
+to `σ` preserves the symplectic orientations `volumeOrientation` of `σ` and `σ'` at every
+point. -/
+theorem IsNondegenerate.isOrientationPreservingAt_volumeOrientation (h : σ.IsNondegenerate)
+    (h' : σ'.IsNondegenerate) (hn : finrank ℝ E = 2 * n) (hn' : finrank ℝ E' = 2 * n)
+    {f : M → M'} (hf : ContMDiff I I' ∞ f) (hfσ : SmoothForm.mpullback f hf σ' = σ) (x : M) :
+    Manifold.Orientation.IsOrientationPreservingAt (h.volumeOrientation hn)
+      (h'.volumeOrientation hn') f x := by
+  rw [volumeOrientation_eq_orientation, volumeOrientation_eq_orientation]
+  exact h.isOrientationPreservingAt_orientation hn h' hn' hf hfσ x
+
 /-- **The symplectic orientation carried along a diffeomorphism.** If a smooth diffeomorphism
 `e : M → M'` pulls a fiberwise nondegenerate two-form `σ'` back to `σ`, then the symplectic
 orientation of `σ'` is that of `σ` carried to `M'` along `e`. -/
@@ -268,9 +284,8 @@ theorem IsNondegenerate.volumeOrientation_eq_map (h : σ.IsNondegenerate)
     (e : M ≃ₘ⟮I, I'⟯ M') (he : SmoothForm.mpullback e e.contMDiff σ' = σ) :
     h'.volumeOrientation hn' =
       (h.volumeOrientation hn).map e (by simp) (by rw [Fintype.card_fin, hn']) := by
-  rw [Manifold.Orientation.eq_map_iff', volumeOrientation_eq_orientation,
-    volumeOrientation_eq_orientation]
-  exact h.isOrientationPreservingAt_orientation hn h' hn' e.contMDiff he
+  rw [Manifold.Orientation.eq_map_iff']
+  exact h.isOrientationPreservingAt_volumeOrientation h' hn hn' e.contMDiff he
 
 end Map
 
@@ -290,10 +305,9 @@ theorem diffeomorphStabilizer_le_orientationPreservingSubgroup (h : σ.IsNondege
     (hn : finrank ℝ E = 2 * n) :
     diffeomorphStabilizer σ ≤
       Diffeomorph.orientationPreservingSubgroup (n := ∞) (by simp) (h.volumeOrientation hn) :=
-  fun φ hφ ↦ Diffeomorph.mem_orientationPreservingSubgroup_iff.2 fun x ↦ by
-    rw [SmoothTwoForm.IsNondegenerate.volumeOrientation_eq_orientation]
-    exact h.isOrientationPreservingAt_orientation hn h hn φ.contMDiff
-      (mem_diffeomorphStabilizer.1 hφ) x
+  fun φ hφ ↦ Diffeomorph.mem_orientationPreservingSubgroup_iff.2
+    (h.isOrientationPreservingAt_volumeOrientation h hn hn φ.contMDiff
+      (mem_diffeomorphStabilizer.1 hφ))
 
 end SmoothForm
 
