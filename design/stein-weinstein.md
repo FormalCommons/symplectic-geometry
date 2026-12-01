@@ -6586,13 +6586,14 @@ pull-back by `TauCeti.PrincipalBundle.pullback`), that is, the principal
 
 ```lean
 theorem exists_isStrongFilling_compl_zeroSet … :
-    ∃ (W : Type) (_ : TopologicalSpace W)
+    ∃ (W : Type u) (_ : TopologicalSpace W)
       (_ : ChartedSpace (EuclideanHalfSpace (n + 1)) W)
       (_ : IsManifold (𝓡∂ (n + 1)) ∞ W) (_ : CompactSpace W)
       (σW : SmoothTwoForm (𝓡∂ (n + 1)) W)
       (Y : Π x, TangentSpace (𝓡∂ (n + 1)) x) (q : C(W, M))
       (e : (𝓡∂ (n + 1)).boundary W ≃ₘ⟮𝓡 n, _⟯ S)
-      (Ψ : (𝓡∂ (n + 1)).interior W ≃ₘ⟮𝓡 (n + 1), I⟯ ((range ι)ᶜ : Set M)),
+      (Ψ : (𝓡∂ (n + 1)).interior W ≃ₘ⟮𝓡 (n + 1), I⟯ nonzeroOpens hs)  -- `(range ι)ᶜ`
+      (h : M → ℝ) (hh : ContMDiffOn I 𝓘(ℝ) ∞ h (nonzeroOpens hs)),
       IsStrongFilling σW univ Y ∧
       (∀ x, q x = Ψ x) ∧            -- `x` in the charted interior
       Ψ pulls the restriction of `σ` back to that of `σW` ∧
@@ -6712,7 +6713,7 @@ sign of *Liouville structures*.
   diffeomorphic to `∂W` by `x ↦ completionEnd (T, x)`, and its interior
   is the union of the interior of `W` and the end below `T`. It is
   stated for every strong filling, with no reference to `Z`. 350 lines.
-- 22h, `Geometry/Symplectic/Weinstein/Complement/Liouville/Basic.lean`: the map `q` and
+- 22h, `Geometry/Symplectic/Weinstein/Complement/Liouville/ZeroSet.lean`: the map `q` and
   Proposition 5, `exists_isStrongFilling_compl_zeroSet`. 450 lines.
 
 22a, 22b and 22g build on merged files only (22a on those of part 64); 22c builds on 22a and 22b,
@@ -7426,7 +7427,7 @@ In this order; each is blocked by the ones listed. All are parts of
 | 22e | Giroux's Lemma 7 | `Complement/Liouville/Correction.lean` | 22d | 400 |
 | 22f | The filling outside a thin tube | `Complement/Liouville/Filling.lean` | 22e | 350 |
 | 22g | Truncations of the completion of a strong filling | `Liouville/Truncation.lean` | — | 350 |
-| 22h | Giroux's Proposition 5 | `Complement/Liouville/Basic.lean` | 22f, 22g | 450 |
+| 22h | Giroux's Proposition 5 | `Complement/Liouville/ZeroSet.lean` | 22f, 22g | 450 |
 | 22 | Giroux's Lemma 7 and Proposition 5 | `Complement/Liouville/` | 22h | — |
 | 23 | Giroux's Corollary 8: the disc bundle decomposition | `Complement/DiscBundle.lean` | 22 | 450 |
 | 24 | Quasiholomorphic sections | `Complement/Quasiholomorphic.lean` | AHS | 450 |
