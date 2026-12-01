@@ -9,6 +9,7 @@ public import SymplecticGeometry.Geometry.Symplectic.Weinstein.Complement.Liouvi
 public import SymplecticGeometry.Geometry.Symplectic.Liouville.Completion
 import SymplecticGeometry.Geometry.Symplectic.Liouville.Scaling
 import SymplecticGeometry.Geometry.Manifold.Flow.Basic
+import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Pullback.LocalDiffeomorph
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Pullback.Smooth
 import SymplecticGeometry.Geometry.Manifold.RegularValue.SublevelInterior
 
@@ -58,8 +59,8 @@ interior point `p` of `W`, the inclusion `toCompletion` of `W` is a local diffeo
 (`IsStrongFilling.isLocalDiffeomorphOn_completionEnd`), along which `completionMap` is the radial
 map near `(t, x)`, so the identity there is `PowerBundle.mpullback_radialMap_eq_completionForm`
 (`PowerBundle.mpullback_completionMap_completionEnd_apply`). In both cases a pointwise identity
-of pulled-back forms along a map with invertible differential gives the identity of the forms
-(Tau Ceti's `mpullback_apply_eq_mpullback_apply_iff`). Near a point of the end, `completionMap`
+of pulled-back forms along the local diffeomorphism gives the identity of the forms
+(`TauCeti.mpullback_apply_eq_iff_of_comp_eventuallyEq`). Near a point of the end, `completionMap`
 read on the end is the radial map followed by the inclusion of `nonzeroOpens hs`
 (`PowerBundle.completionMap_comp_completionEnd_eventuallyEq_radialMap`).
 
@@ -415,10 +416,9 @@ theorem mpullback_completionMap_toCompletion_apply (hW : IsStrongFilling σW U Y
     refine (hTo.mdifferentiableAt_comp_iff (by simp)).1 ?_
     rw [hGι]
     exact hιs.mdifferentiableAt (by simp)
-  refine (mpullback_apply_eq_mpullback_apply_iff (hTo.isInvertible_mfderiv (by simp)).surjective).1
-    ?_
-  rw [← mpullback_comp_at (hTo.mdifferentiableAt (by simp)) hGd, hGι,
-    ← SmoothForm.coe_mpullback _ hιs, hισ, hW.mpullback_toCompletion_completionForm_apply]
+  refine (mpullback_apply_eq_iff_of_comp_eventuallyEq (hTo.mdifferentiableAt (by simp))
+    (hTo.isInvertible_mfderiv (by simp)).surjective hGd (.of_eq hGι)).2 ?_
+  rw [← SmoothForm.coe_mpullback _ hιs, hισ, hW.mpullback_toCompletion_completionForm_apply]
 
 
 omit [FiniteDimensional ℝ E] [IsManifold I ∞ M] [I.Boundaryless] [T2Space M] in
@@ -528,11 +528,10 @@ theorem mpullback_completionMap_completionEnd_apply (hk : 0 < k) (hα : IsCircle
   have hEnd := hW.isLocalDiffeomorphOn_completionEnd ⟨(t, x), htc, trivial⟩
   have hGd := (isLocalDiffeomorphAt_completionMap_completionEnd f hW ι hk hε hkε hsrc e he hεr
     hcollar ht htT x).mdifferentiableAt (by simp)
-  refine (mpullback_apply_eq_mpullback_apply_iff (hEnd.isInvertible_mfderiv (by simp)).surjective).1
-    ?_
-  rw [← mpullback_comp_at (hEnd.mdifferentiableAt (by simp)) hGd, heq.mpullback_eq,
-    mpullback_comp_at (hΦt.mdifferentiableAt (by simp))
-      ((contMDiff_subtypeVal (n := 1)).mdifferentiableAt one_ne_zero),
+  refine (mpullback_apply_eq_iff_of_comp_eventuallyEq (hEnd.mdifferentiableAt (by simp))
+    (hEnd.isInvertible_mfderiv (by simp)).surjective hGd heq).2 ?_
+  rw [mpullback_comp_at (hΦt.mdifferentiableAt (by simp))
+    ((contMDiff_subtypeVal (n := 1)).mdifferentiableAt one_ne_zero),
     ← SmoothForm.coe_mpullback _ contMDiff_subtypeVal]
   exact h4a
 

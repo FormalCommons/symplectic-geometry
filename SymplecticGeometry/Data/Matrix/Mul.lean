@@ -10,10 +10,6 @@ public import Mathlib.Data.Matrix.Mul
 /-!
 # Matrices acting on vectors
 
-* `Matrix.mulVec_injective_of_mul_eq_one`: a (possibly rectangular) matrix `A` with a left
-  inverse, `B * A = 1`, acts injectively on vectors. Mathlib's
-  `Matrix.mulVec_injective_of_isUnit`, in `Mathlib/Data/Matrix/Mul.lean`, is the case of a
-  square invertible matrix.
 * `Matrix.mulVec_surjective_iff_of_mul_eq_mul`: scaling the rows and the
   columns of a (possibly rectangular) matrix by units, `B i j * a j = b i * A i j`, does
   not change whether it acts surjectively on vectors.
@@ -29,14 +25,8 @@ open Function
 
 namespace Matrix
 
-variable {l m R : Type*} [Fintype l] [Fintype m]
+variable {l m R : Type*} [Fintype m]
 
-/-- A matrix with a left inverse acts injectively on vectors: `A.mulVec` is injective. -/
-theorem mulVec_injective_of_mul_eq_one [Semiring R] [DecidableEq m] {A : Matrix l m R}
-    {B : Matrix m l R} (h : B * A = 1) : Injective A.mulVec := fun z w hzw ↦ by
-  simpa [mulVec_mulVec, h] using congrArg (B *ᵥ ·) hzw
-
-omit [Fintype l] in
 /-- If `B i j * a j = b i * A i j` for all entries, with `a` and `b` units, that is, if `B` is
 `A` with row `i` multiplied by `b i` and column `j` by the inverse of `a j`, then `B` acts
 surjectively on vectors if and only if `A` does. -/

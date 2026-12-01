@@ -6,16 +6,12 @@ Authors: The FormalCommons contributors
 module
 
 public import Mathlib.Algebra.BigOperators.Fin
-public import TauCeti.LinearAlgebra.Matrix.DotProduct
+public import Mathlib.Algebra.Star.Pi
+public import Mathlib.Data.Matrix.Mul
 
 /-!
-# Dot products: isometries and inserted entries
+# Dot products of vectors with inserted entries
 
-* `Matrix.star_mulVec_dotProduct_mulVec`: a matrix with orthonormal columns, `Aᴴ * A = 1`,
-  preserves the Hermitian product `star z ⬝ᵥ v`. It follows from Tau Ceti's
-  `Matrix.star_dotProduct_conjTranspose_mul_mulVec`, in
-  `TauCeti/LinearAlgebra/Matrix/DotProduct.lean`, which identifies the form of `Aᴴ * A` with
-  the Hermitian product `star z ⬝ᵥ v` pulled back along `A`.
 * `Fin.star_insertNth`: the star of a tuple with an entry inserted at `j` is the star of the
   tuple with the star of the entry inserted at `j`.
 * `Matrix.insertNth_dotProduct_insertNth`: the dot product of two vectors with an entry inserted
@@ -41,19 +37,10 @@ end Fin
 
 namespace Matrix
 
-variable {l m R : Type*} [Fintype l] [Fintype m]
-
-/-- A matrix with orthonormal columns, `Aᴴ * A = 1`, preserves the Hermitian product
-`star z ⬝ᵥ v`. -/
-theorem star_mulVec_dotProduct_mulVec [Semiring R] [StarRing R] [DecidableEq m]
-    {A : Matrix l m R} (hA : Aᴴ * A = 1) (z v : m → R) :
-    star (A *ᵥ z) ⬝ᵥ (A *ᵥ v) = star z ⬝ᵥ v := by
-  rw [← star_dotProduct_conjTranspose_mul_mulVec, hA, one_mulVec]
-
 /-- The dot product of two vectors with an entry inserted at the same position `j` is the
 product of these entries plus the dot product of the remaining vectors. -/
 @[simp]
-theorem insertNth_dotProduct_insertNth [AddCommMonoid R] [Mul R] {n : ℕ}
+theorem insertNth_dotProduct_insertNth {R : Type*} [AddCommMonoid R] [Mul R] {n : ℕ}
     (j : Fin (n + 1)) (a b : R) (x y : Fin n → R) :
     Fin.insertNth (α := fun _ ↦ R) j a x ⬝ᵥ Fin.insertNth (α := fun _ ↦ R) j b y =
       a * b + x ⬝ᵥ y := by
