@@ -419,6 +419,7 @@ theorem correctedPrimitive_apply_mfderiv_flowOutMap [CompactSpace W]
     have h := Manifold.tangentSpaceProdEquiv_mfderiv_prodMk_left (I := IB.prod (𝓡 1))
       (I' := 𝓘(ℝ)) (x := p.1) (y := (0 : ℝ)) v.1
     rw [Manifold.tangentSpaceProdEquiv_apply] at h
+    -- `j` is the slice `z ↦ (z, 0)` of `h`, as a local definition.
     exact (congrArg Prod.fst h :)
   have hpt : (⟨_, he p.1 ▸ hι (e p.1)⟩ : nonzeroOpens hs) =
       ⟨_, flowOutMap_mem_nonzeroOpens f hW ι e hk hε hkε hsrc he hs h0 hι hpq p.1 hT⟩ :=
