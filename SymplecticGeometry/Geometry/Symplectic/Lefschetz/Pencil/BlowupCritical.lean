@@ -8,9 +8,8 @@ module
 public import SymplecticGeometry.Geometry.Symplectic.Lefschetz.Pencil.BlowupMap
 public import SymplecticGeometry.Geometry.Symplectic.Lefschetz.Basic
 import SymplecticGeometry.Geometry.Symplectic.Lefschetz.Pullback
-import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.OpenSubset
 import SymplecticGeometry.Geometry.Manifold.RegularValue.CriticalSet
-import TauCeti.Geometry.Manifold.VectorBundle.Tangent.Basic
+import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.Submanifold
 
 /-!
 # Critical points and Lefschetz charts of the pencil on the blowup, off the exceptional divisor
@@ -101,15 +100,9 @@ theorem exists_isLefschetzChart_pencilMap (J : SmoothAlmostComplexStructure 𝓘
   -- Near `x`, `f` is pseudoholomorphic into the restriction of `J`, as the blowdown is into `J`.
   have hJf : ∀ᶠ y in 𝓝 x, IsPseudoholomorphicAt (almostComplexStructure c J hJ)
       (J.restrictOpen B.complOpens) f y := by
-    filter_upwards [hU, hf.eventuallyEq_nhds] with y hy hfy
-    have hfly : IsLocalDiffeomorphAt 𝓘(ℝ, Fin 2 → ℂ) 𝓘(ℝ, Fin 2 → ℂ) ∞ f y :=
-      IsLocalDiffeomorphAt.subtypeVal_comp_iff.1
-        ((isLocalDiffeomorphAt_blowdown_real c hy.1).congr_of_eventuallyEq hfy)
-    exact IsPseudoholomorphicAt.of_comp
+    filter_upwards [hf.eventuallyEq_nhds] with y hfy
+    exact isPseudoholomorphicAt_restrictOpen_iff.2
       ((isPseudoholomorphicAt_blowdown c J hJ y).congr_of_eventuallyEq hfy)
-      (isPseudoholomorphic_iff.1 (J.isPseudoholomorphic_subtype_val B.complOpens) (f y))
-      (Manifold.mfderiv_subtype_val_injective (f y))
-      (hfly.mdifferentiableAt (by simp))
   obtain ⟨Φ, hΦU, -, hΦ⟩ := hψ.exists_trans_of_isLocalDiffeomorphAt hfl hJf
     (pencilMap_eventuallyEq_comp hD hf) hU
   refine ⟨Φ.trans ψ, i, hΦ, fun y hy ↦ hΦU ?_⟩

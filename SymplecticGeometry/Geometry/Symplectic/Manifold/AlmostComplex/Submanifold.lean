@@ -95,6 +95,9 @@ restriction (`TauCeti.SmoothTwoForm.Tames.restrictOpen`). The inclusion is pseud
 (Tau Ceti's `TauCeti.SmoothAlmostComplexStructure.isPseudoholomorphic_subtype_val`) and its
 differentials are injective (`TauCeti.Manifold.mfderiv_subtype_val_injective`), so this follows
 from the pull-back lemma along pseudoholomorphic maps, `TauCeti.SmoothTwoForm.Tames.mpullback`.
+The same two facts, with Tau Ceti's `TauCeti.IsPseudoholomorphicAt.of_comp`, show that a map into
+`U` is pseudoholomorphic into `J.restrictOpen U` exactly when its composite with the inclusion is
+pseudoholomorphic into `J` (`TauCeti.isPseudoholomorphicAt_restrictOpen_iff`).
 The kernel of the derivative of a pseudoholomorphic map is `J`-invariant, so by Tau Ceti's
 `TauCeti.SymplecticForm.Tames.isSymplectic_of_mem_invtSubmodule` a taming form is nondegenerate
 on it (`TauCeti.SmoothTwoForm.Tames.nondegenerate_restrict_ker_mfderiv`).
@@ -500,6 +503,18 @@ theorem IsPseudoholomorphicAt.ker_mfderiv_mem_invtSubmodule (hu : IsPseudoholomo
     (mfderiv I I' u x).ker ∈
       Module.End.invtSubmodule (J.almostComplexStructureAt x).toLinearMap :=
   (Module.End.mem_invtSubmodule _).2 fun v hv ↦ by simp_all [hu.mfderiv_apply_commute]
+
+/-- A map `u` into an open subset `U` is pseudoholomorphic at `x` into the restriction
+`L.restrictOpen U` exactly when its composition with the inclusion of `U` is pseudoholomorphic at
+`x` into `L`. -/
+@[simp]
+theorem isPseudoholomorphicAt_restrictOpen_iff {U : TopologicalSpace.Opens Y} {u : X → U} :
+    IsPseudoholomorphicAt J (L.restrictOpen U) u x ↔
+      IsPseudoholomorphicAt J L (Subtype.val ∘ u) x :=
+  ⟨fun h ↦ (isPseudoholomorphic_iff.1 (L.isPseudoholomorphic_subtype_val U) (u x)).comp h,
+    fun h ↦ h.of_comp (isPseudoholomorphic_iff.1 (L.isPseudoholomorphic_subtype_val U) (u x))
+      (Manifold.mfderiv_subtype_val_injective (u x))
+      (Manifold.mdifferentiableAt_subtype_val_comp_iff.1 h.mdifferentiableAt)⟩
 
 namespace SmoothTwoForm
 

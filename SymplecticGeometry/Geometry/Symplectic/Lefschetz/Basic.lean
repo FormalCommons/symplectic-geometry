@@ -84,6 +84,8 @@ map is invariant under the almost complex structure, so a taming two-form is non
   centred at `p` into `ℂ²` in which `π`, read in the affine chart `affineChart i`, is the quadric
   `z₁² + z₂²` up to the constant `affineChart i (π p)`.
 * `SymplecticGeometry.IsLefschetzFibration ω J π`: `π` is a Lefschetz fibration for `ω` and `J`.
+* `SymplecticGeometry.IsPencilChart J B π b φ`: `φ` is a `J`-holomorphic chart of `X` into `ℂ²`
+  vanishing at `b` in which `π`, defined off the finite set `B`, is `x ↦ [φ x]`.
 * `SymplecticGeometry.IsLefschetzPencil ω J B π`: `π`, defined off the finite set `B`, is a
   Lefschetz pencil with base locus `B` for `ω` and `J`.
 * `SymplecticGeometry.fiberClosure B π t`: the fibre of `π` over `t`, together with `B`.
@@ -675,6 +677,47 @@ theorem fiberClosure_comp_eq_preimage {X' : Type*} [TopologicalSpace X'] [T1Spac
 variable {E H : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [TopologicalSpace H]
   {I : ModelWithCorners ℝ E H} [ChartedSpace H X] [IsManifold I (⊤ : ℕ∞) X]
 
+/-- A *pencil chart* at `b` of a map `π` defined off the finite set `B`, for the almost complex
+structure `J`: a partial diffeomorphism `φ` of `X` into `ℂ²`, defined at `b` with `φ b = 0` and
+`J`-holomorphic at each point of its source, such that `π x = [φ x]` at each point `x` of its
+source off `B` with `φ x ≠ 0`. -/
+structure IsPencilChart (J : SmoothAlmostComplexStructure I X) (B : Finset X)
+    (π : B.complOpens → ℙ ℂ (Fin 2 → ℂ)) (b : X)
+    (φ : PartialDiffeomorph I 𝓘(ℝ, Fin 2 → ℂ) X (Fin 2 → ℂ) (⊤ : ℕ∞)) : Prop where
+  /-- The chart is defined at `b`. -/
+  mem_source : b ∈ φ.source
+  /-- The chart vanishes at `b`. -/
+  apply_eq_zero : φ b = 0
+  /-- The chart is `J`-holomorphic, for the complex structure of `ℂ²`. -/
+  isPseudoholomorphicAt : ∀ y ∈ φ.source, IsPseudoholomorphicAt J
+    (SmoothAlmostComplexStructure.ofComplexManifold (Fin 2 → ℂ) (Fin 2 → ℂ)) φ y
+  /-- Off `B`, `π` is `x ↦ [φ x]` where `φ` does not vanish. -/
+  apply_eq_mk : ∀ x : B.complOpens, (x : X) ∈ φ.source → ∀ hx : φ x ≠ 0, π x = mk ℂ (φ x) hx
+
+namespace IsPencilChart
+
+variable {J : SmoothAlmostComplexStructure I X} {b : X}
+  {φ : PartialDiffeomorph I 𝓘(ℝ, Fin 2 → ℂ) X (Fin 2 → ℂ) (⊤ : ℕ∞)} {π : X → ℙ ℂ (Fin 2 → ℂ)}
+
+/-- A pencil chart at `b` of the restriction of `π : X → ℂℙ¹` to the complement of `B`, from the
+condition `π x = [φ x]` stated at the points of the source of `φ` that are not in `B`. -/
+theorem of_notMem (h0 : b ∈ φ.source) (h1 : φ b = 0)
+    (h2 : ∀ y ∈ φ.source, IsPseudoholomorphicAt J
+      (SmoothAlmostComplexStructure.ofComplexManifold (Fin 2 → ℂ) (Fin 2 → ℂ)) φ y)
+    (h3 : ∀ x ∈ φ.source, x ∉ B → ∀ hx : φ x ≠ 0, π x = Projectivization.mk ℂ (φ x) hx) :
+    IsPencilChart J B (fun x : B.complOpens ↦ π x) b φ :=
+  ⟨h0, h1, h2, fun x hx hx0 ↦ h3 x hx (Finset.mem_complOpens.1 x.property) hx0⟩
+
+/-- In a pencil chart `φ` of the restriction of `π : X → ℂℙ¹` to the complement of `B`,
+`π x = [φ x]` at each point `x` of the source of `φ` that is not in `B` and where `φ` does not
+vanish. -/
+theorem apply_eq_mk_of_notMem (h : IsPencilChart J B (fun x : B.complOpens ↦ π x) b φ)
+    {x : X} (hx : x ∈ φ.source) (hxB : x ∉ B) (hx0 : φ x ≠ 0) :
+    π x = Projectivization.mk ℂ (φ x) hx0 :=
+  h.apply_eq_mk ⟨x, Finset.mem_complOpens.2 hxB⟩ hx hx0
+
+end IsPencilChart
+
 /-- A *Lefschetz pencil* on `X`, with base locus the finite set `B`, for the two-form `ω` and the
 almost complex structure `J`: `ω` tames `J` on all of `X`, and `π` is a map from the complement of
 `B` to `ℂℙ¹` which, for the restrictions of `ω` and `J`, is a Lefschetz fibration, and which near
@@ -689,11 +732,7 @@ structure IsLefschetzPencil (ω : SmoothTwoForm I X) (J : SmoothAlmostComplexStr
     (SmoothForm.mpullback Subtype.val contMDiff_subtypeVal ω) (J.restrictOpen B.complOpens) π
   /-- Near each base point `b`, `π` is `x ↦ [φ x]` for a `J`-holomorphic chart `φ` into `ℂ²`
   with `φ b = 0`. -/
-  exists_chart : ∀ b ∈ B, ∃ φ : PartialDiffeomorph I 𝓘(ℝ, Fin 2 → ℂ) X (Fin 2 → ℂ) (⊤ : ℕ∞),
-    b ∈ φ.source ∧ φ b = 0 ∧
-    (∀ y ∈ φ.source, IsPseudoholomorphicAt J
-      (SmoothAlmostComplexStructure.ofComplexManifold (Fin 2 → ℂ) (Fin 2 → ℂ)) φ y) ∧
-    ∀ x : B.complOpens, (x : X) ∈ φ.source → ∀ hx : φ x ≠ 0, π x = mk ℂ (φ x) hx
+  exists_chart : ∀ b ∈ B, ∃ φ, IsPencilChart J B π b φ
 
 /-- **A Lefschetz pencil from data on `X`.** Let `π : X → ℂℙ¹`, `B` a finite set and `A` a set of
 points of `X`. Suppose that `ω` tames `J`; that off `B`, `π` is smooth, has a Lefschetz chart at
@@ -708,22 +747,16 @@ theorem IsLefschetzPencil.of_isLefschetzChart {ω : SmoothTwoForm I X}
     (hreg : ∀ x ∉ B, x ∉ A → IsRegularPoint I 𝓘(ℝ, Fin 1 → ℂ) π x)
     (hker : ∀ x ∉ B, x ∉ A →
       ((ω.bilinFormAt x).restrict (mfderiv I 𝓘(ℝ, Fin 1 → ℂ) π x).ker).Nondegenerate)
-    (hbase : ∀ b ∈ B, ∃ φ : PartialDiffeomorph I 𝓘(ℝ, Fin 2 → ℂ) X (Fin 2 → ℂ) (⊤ : ℕ∞),
-      b ∈ φ.source ∧ φ b = 0 ∧
-      (∀ y ∈ φ.source, IsPseudoholomorphicAt J
-        (SmoothAlmostComplexStructure.ofComplexManifold (Fin 2 → ℂ) (Fin 2 → ℂ)) φ y) ∧
-      ∀ x ∈ φ.source, x ∉ B → ∀ hx : φ x ≠ 0, π x = Projectivization.mk ℂ (φ x) hx) :
+    (hbase : ∀ b ∈ B, ∃ φ, IsPencilChart J B (fun x : B.complOpens ↦ π x) b φ) :
     IsLefschetzPencil ω J B (fun x : B.complOpens ↦ π x) where
   tames := hω
   isLefschetzFibration := .restrictOpen_of_isLefschetzChart B.complOpens (A := A) hω
     (fun x hx ↦ hπ x (Finset.mem_complOpens.1 hx))
     (fun a ha hb ↦ hchart a ha (Finset.mem_complOpens.1 hb))
-    (hinj.mono fun x hx ↦ Set.mem_sdiff_of_mem hx.1 (Finset.mem_complOpens.1 hx.2))
+    (hinj.mono fun _ hx ↦ Set.mem_sdiff_of_mem hx.1 (Finset.mem_complOpens.1 hx.2))
     (fun x hx ↦ hreg x (Finset.mem_complOpens.1 hx))
     (fun x hx ↦ hker x (Finset.mem_complOpens.1 hx))
-  exists_chart b hb := by
-    obtain ⟨φ, h0, h1, h2, h3⟩ := hbase b hb
-    exact ⟨φ, h0, h1, h2, fun x hx hx0 ↦ h3 x hx (Finset.mem_complOpens.1 x.property) hx0⟩
+  exists_chart := hbase
 
 end Pencil
 

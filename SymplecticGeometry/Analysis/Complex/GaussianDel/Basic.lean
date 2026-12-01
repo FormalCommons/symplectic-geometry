@@ -310,9 +310,7 @@ theorem jetNormAt_gaussianDel_le (c : ℝ) {r : ℕ} {f : EuclideanSpace ℂ σ 
   have hg : ContDiffAt ℝ r (fun y ↦ f y • M y) z := hfr.smul hMr
   set J := jetNormAt ℝ (r + 1) f z
   have hJ : 0 ≤ J := jetNormAt_nonneg _ _ _
-  have hdJ : jetNormAt ℝ r (fderiv ℝ f) z ≤ J := by
-    have := jetNormAt_succ (𝕜 := ℝ) r f z
-    linarith [norm_nonneg (f z)]
+  have hdJ : jetNormAt ℝ r (fderiv ℝ f) z ≤ J := jetNormAt_fderiv_le r f z
   have h₁ : jetNormAt ℝ r (fun y ↦ Φ (fderiv ℝ f y)) z ≤ Fintype.card σ * J :=
     (jetNormAt_comp_left_le Φ hd).trans (mul_le_mul norm_wirtingerCoordsCLM_le hdJ
       (jetNormAt_nonneg _ _ _) (by positivity))
