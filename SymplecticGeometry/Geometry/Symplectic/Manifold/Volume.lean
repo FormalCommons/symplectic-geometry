@@ -56,7 +56,9 @@ fibre bundle atlas whose coordinate changes are symplectic is oriented for it.
   orientation for which `σ` is positive is the symplectic orientation of `σ`.
 * `TauCeti.SmoothTwoForm.IsNondegenerate.volumeOrientation_eq_iff_isPositive`,
   `TauCeti.SmoothTwoForm.IsNondegenerate.orientation_eq_iff_isPositive`: on a surface, an
-  orientation is the symplectic orientation of `σ` exactly when `σ` is positive for it.
+  orientation is the symplectic orientation of `σ` exactly when `σ` is positive for it; then
+  `TauCeti.SmoothTwoForm.IsNondegenerate.orientation_symplecticFormAt_of_isPositive` gives this
+  on each tangent space.
 * `TauCeti.SmoothTwoForm.orientation_eq_of_continuous`,
   `TauCeti.SmoothTwoForm.volumeOrientation_eq_of_continuous`: along a continuous family of
   nondegenerate two-forms over a preconnected space, the symplectic orientation is constant.
@@ -167,6 +169,14 @@ theorem IsNondegenerate.orientation_eq_of_isPositive (h : σ.IsNondegenerate)
     (hE : finrank ℝ E = 2) {o : Manifold.Orientation I M (Fin 2)} (ho : o.IsPositive σ.val) :
     h.orientation hE = o :=
   (h.orientation_eq_iff_isPositive hE).2 ho
+
+/-- On a manifold modelled on a plane, if a fiberwise nondegenerate two-form `σ` is positive for
+an orientation `o`, then at each point `x` the symplectic orientation of the linear form `σ_x` on
+the tangent space is the orientation `o` gives it. -/
+theorem IsNondegenerate.orientation_symplecticFormAt_of_isPositive (h : σ.IsNondegenerate)
+    (hE : finrank ℝ E = 2) {o : Manifold.Orientation I M (Fin 2)} (ho : o.IsPositive σ.val)
+    (x : M) : (h.symplecticFormAt x).orientation hE = o.orientationAt x := by
+  rw [← h.orientation_eq_of_isPositive hE ho, orientationAt_orientation]
 
 section Family
 

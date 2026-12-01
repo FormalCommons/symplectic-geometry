@@ -16,6 +16,7 @@ import SymplecticGeometry.Geometry.Symplectic.Complex.CoordinateSpace
 import SymplecticGeometry.Geometry.Symplectic.Hamiltonian.WeightModel.Basic
 import TauCeti.Algebra.Order.BigOperators.Ring.Finset
 import TauCeti.Analysis.Fourier.AddCircle
+import TauCeti.Analysis.SpecialFunctions.Complex.Exp.RealParameter
 import TauCeti.Data.Set.Card
 import TauCeti.Geometry.Manifold.GroupAction.TangentRepresentation
 import TauCeti.Geometry.Manifold.LocalDiffeomorph.MFDeriv
@@ -149,10 +150,9 @@ theorem map_mul_I_of_intertwines_rotation {k k' : ι → ℝ} (Φ : (ι → ℂ)
       (fun t : ℝ ↦ fun j ↦ Complex.exp (2 * π * k j * t * Complex.I) * v j)
       ((2 * π : ℝ) • fun j ↦ (k j * Complex.I) * v j) 0 := by
     refine hasDerivAt_pi.2 fun j ↦ ?_
-    have := (((hasDerivAt_id (0 : ℝ)).ofReal_comp.const_mul (2 * π * k j : ℂ)).mul_const
-      Complex.I).cexp.mul_const (v j)
-    convert this using 1
-    · ext t; simp [mul_assoc]
+    convert (Complex.hasDerivAt_exp_mul_ofReal (2 * π * k j * Complex.I) 0).mul_const (v j)
+      using 1
+    · ext t; ring_nf
     · simp; ring
   have h₁ := Φ.hasFDerivAt.comp_hasDerivAt (0 : ℝ) (hd k v)
   rw [show (Φ ∘ _) = _ from funext fun t ↦ hrot t v] at h₁

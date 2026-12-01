@@ -27,6 +27,7 @@ import SymplecticGeometry.Analysis.Normed.Algebra.OneSubExpNegDivSelf
 import TauCeti.Analysis.Calculus.FDeriv.ContinuousLinearMap
 import SymplecticGeometry.Geometry.Lie.GroupLieAlgebra.Model
 import TauCeti.Topology.Algebra.Module.FiniteDimension
+import TauCeti.Analysis.SpecialFunctions.Complex.Exp.RealParameter
 
 /-!
 # The polar decomposition of a complexification
@@ -495,7 +496,7 @@ private theorem lieHomC_circleLieGenerator : lieHomC circleLieGenerator = I := b
       Circle.coe_exp, coe_mulInvariantExp_eq_exp_complex, map_smul] at h
     exact (congrArg Complex.exp (Complex.real_smul (x := t))).symm.trans h.symm
   have hd (c : ℂ) : HasDerivAt (fun t : ℝ ↦ Complex.exp (t * c)) c 0 := by
-    simpa using ((hasDerivAt_id (0 : ℝ)).ofReal_comp.mul_const c).cexp
+    simpa [mul_comm] using Complex.hasDerivAt_exp_mul_ofReal c 0
   exact (funext h ▸ hd (lieHomC circleLieGenerator)).unique (hd I)
 
 private theorem lieHomC_injective : Injective lieHomC :=
