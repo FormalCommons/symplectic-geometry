@@ -50,8 +50,9 @@ the point directly.
 * `SymplecticGeometry.RescaledUnitaryCharts.quotientReading_peakPair_eqOn`: on the chart ball
   of radius `ρ₀ * √k`, the reading of the pencil quotient of the pair is `c` times the reading
   of `s` divided by the Gaussian;
+  `SymplecticGeometry.RescaledUnitaryCharts.quotientReading_peakPair_eventuallyEq` and
   `SymplecticGeometry.RescaledUnitaryCharts.reading_mul_exp_eventuallyEq_quotientReading_peakPair`
-  is its form near the centre, with the Gaussian `exp (-‖·‖ ^ 2 / 4)`.
+  are its forms near the centre, with the Gaussian `exp (-‖·‖ ^ 2 / 4)`.
 * `SymplecticGeometry.RescaledUnitaryCharts.reading_fst_peakPair_ne_zero`,
   `SymplecticGeometry.RescaledUnitaryCharts.norm_quotientReading_peakPair_le`: on the unit ball
   the reading of the peak section has no zero, and the pencil quotient of the pair has norm at
@@ -144,6 +145,21 @@ theorem quotientReading_peakPair_eqOn {k : ℕ} (hk : k₀ ≤ k) (a : M) (c : �
   rw [quotientReading_def, fst_peakPair, snd_peakPair, reading_smul, Pi.smul_apply,
     smul_eq_mul, D.reading_peakSection hk a hy]
 
+/-- **The pencil quotient of the pair near the centre.** For `ρ₀ > 0` and `k₀ ≤ k` with
+`k ≠ 0`, near `0` the reading at `a` of the pencil quotient of the pair `D.peakPair k a c s` is
+`c` times the reading of `s` times the inverse Gaussian `exp (‖y‖ ^ 2 / 4)`. -/
+theorem quotientReading_peakPair_eventuallyEq (hρ₀ : 0 < ρ₀) {k : ℕ} (hk : k₀ ≤ k)
+    (hk0 : k ≠ 0) (a : M) (c : ℂ) (s : Π y, PowerBundle P k y) :
+    D.quotientReading k a (D.peakPair k a c s) =ᶠ[𝓝 0]
+      fun y ↦ c * D.reading k a s y * Real.exp (‖y‖ ^ 2 / 4) := by
+  have hkpos : (0 : ℝ) < k := Nat.cast_pos.2 (Nat.pos_of_ne_zero hk0)
+  have h6 : ‖(0 : StdSpace ι)‖ < (k : ℝ) ^ (1 / 6 : ℝ) := by
+    rw [norm_zero]
+    exact Real.rpow_pos_of_pos hkpos _
+  exact ((D.quotientReading_peakPair_eqOn hk a c s).eventuallyEq_of_mem
+    (isOpen_ball.mem_nhds (mem_ball_self (mul_pos hρ₀ (Real.sqrt_pos.2 hkpos))))).trans
+    (div_peakFunction_eventuallyEq k (fun y ↦ c * D.reading k a s y) h6)
+
 /-- **The reading divided by the Gaussian, near the centre.** For `ρ₀ > 0`, `k₀ ≤ k` with
 `k ≠ 0` and `c ≠ 0`, near `0` the reading of `s` at `a` times `exp (‖y‖ ^ 2 / 4)` is `c⁻¹` times
 the reading of the pencil quotient of the pair `D.peakPair k a c s`. -/
@@ -151,16 +167,8 @@ theorem reading_mul_exp_eventuallyEq_quotientReading_peakPair (hρ₀ : 0 < ρ�
     (hk : k₀ ≤ k) (hk0 : k ≠ 0) (a : M) {c : ℂ} (hc : c ≠ 0) (s : Π y, PowerBundle P k y) :
     (fun y ↦ D.reading k a s y * Real.exp (‖y‖ ^ 2 / 4)) =ᶠ[𝓝 0]
       fun y ↦ c⁻¹ * D.quotientReading k a (D.peakPair k a c s) y := by
-  have hkpos : (0 : ℝ) < k := Nat.cast_pos.2 (Nat.pos_of_ne_zero hk0)
-  have h6 : ‖(0 : StdSpace ι)‖ < (k : ℝ) ^ (1 / 6 : ℝ) := by
-    rw [norm_zero]
-    exact Real.rpow_pos_of_pos hkpos _
-  filter_upwards [isOpen_ball.mem_nhds (mem_ball_self (mul_pos hρ₀ (Real.sqrt_pos.2 hkpos))),
-    div_peakFunction_eventuallyEq k (fun y ↦ c * D.reading k a s y) h6] with y hy hdiv
-  rw [D.quotientReading_peakPair_eqOn hk a c s hy]
-  beta_reduce
-  rw [hdiv]
-  field_simp
+  filter_upwards [D.quotientReading_peakPair_eventuallyEq hρ₀ hk hk0 a c s] with y hy
+  rw [hy, mul_assoc, inv_mul_cancel_left₀ hc]
 
 /-- **The peak section has no zero on the unit ball.** For `k₀ ≤ k` with `k ≠ 0`, the reading at
 `a` of the first component of the pair at `a`, the peak section at `a`, does not vanish at any
@@ -243,16 +251,7 @@ theorem flatDel_quotientReading_peakPair_zero (hρ₀ : 0 < ρ₀) {k : ℕ} (hk
     (hs : DifferentiableAt ℝ (D.reading k a s) 0) :
     flatDel (D.quotientReading k a (D.peakPair k a c s)) 0 =
       c • modelDel (D.reading k a s) 0 := by
-  have hkpos : (0 : ℝ) < k := Nat.cast_pos.2 (Nat.pos_of_ne_zero hk0)
-  have h0 : (0 : StdSpace ι) ∈ ball 0 (ρ₀ * √k) :=
-    mem_ball_self (mul_pos hρ₀ (Real.sqrt_pos.2 hkpos))
-  -- Near `0`, the reading of the peak section is the cut-off Gaussian, which is the Gaussian
-  -- there, so the quotient is `c * f * exp (‖y‖ ^ 2 / 4)` for `f` the reading of `s`.
-  have hq₁ : D.quotientReading k a (D.peakPair k a c s) =ᶠ[𝓝 0]
-      fun y ↦ c * D.reading k a s y / peakFunction k y :=
-    (D.quotientReading_peakPair_eqOn hk a c s).eventuallyEq_of_mem (isOpen_ball.mem_nhds h0)
-  have hq := hq₁.trans (div_peakFunction_eventuallyEq k (fun y ↦ c * D.reading k a s y)
-    (by rw [norm_zero]; positivity))
+  have hq := D.quotientReading_peakPair_eventuallyEq hρ₀ hk hk0 a c s
   have hqd : DifferentiableAt ℝ (D.quotientReading k a (D.peakPair k a c s)) 0 :=
     (((differentiableAt_const c).mul hs).mul
       ((contDiff_ofReal_exp_norm_sq_div_four (n := 1)).differentiable one_ne_zero
@@ -262,9 +261,8 @@ theorem flatDel_quotientReading_peakPair_zero (hρ₀ : 0 < ρ₀) {k : ℕ} (hk
   have hqG : (fun y ↦ D.quotientReading k a (D.peakPair k a c s) y * Real.exp (-‖y‖ ^ 2 / 4))
       =ᶠ[𝓝 0] c • D.reading k a s := by
     filter_upwards [hq] with y hy
-    have he : ‖y‖ ^ 2 / 4 + -‖y‖ ^ 2 / 4 = 0 := by ring
-    rw [hy, mul_assoc, ← Complex.ofReal_mul, ← Real.exp_add, he, Real.exp_zero,
-      Complex.ofReal_one, mul_one, Pi.smul_apply, smul_eq_mul]
+    rw [hy, mul_assoc, ofReal_exp_norm_sq_div_four_mul_ofReal_exp_neg_norm_sq_div_four, mul_one,
+      Pi.smul_apply, smul_eq_mul]
   rw [← modelDel_smul, ← modelDel_congr_of_eventuallyEq hqG, modelDel_mul_gaussian hqd]
   ext v
   simp [gaussianConnectionForm_apply]
