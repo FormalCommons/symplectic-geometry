@@ -6617,11 +6617,13 @@ containing `ι '' closedBall 0 1`:
       `v`, and `raisedLead` takes all of them as arguments. Its crossing
       with the Struwe piece (piece 3 of the item of #12719) uses only
       that the other profile is, near `y_x`, a Struwe piece of the same
-      scale with its point of slope `1 / 3` at `y_x`, and at least
-      `κ₀` times the scale everywhere, which `struweLineJoin` is at
-      every parameter (`κ₀ * δ ≤ bendLeaf δ ℓ d R`, and `lineSqrtJoin`
-      lies above `d' ^ 3 / 30` where it differs from its line). So the
-      lead-in at the scale `δ̂ = ℓ̂₀ * δ'` with `ŷ_x = ℓ̂₀ * y_x δ' γ' ℓ'`
+      scale with its point of slope `1 / 3` at `y_x`, of log-slope
+      below `1 / (2 * δ)` beyond it, and at least `κ₀` times the scale
+      everywhere. `struweLineJoin` is all of this at every parameter
+      (`κ₀ * δ ≤ bendLeaf δ ℓ d R`, its join with the line and the line
+      have log-slope at most `8 / (d' * K' * δ')`, and
+      `lineSqrtJoin` lies above `d' ^ 3 / 30`, with slope at most
+      `1 / γ'`, where it differs from its line). So the lead-in at the scale `δ̂ = ℓ̂₀ * δ'` with `ŷ_x = ℓ̂₀ * y_x δ' γ' ℓ'`
       and `ŷ_h = ŷ_x - 4 * δ̂` meets the rescaled Struwe piece as at the
       bottom, and the turn below slope `1 / 3` stays the gradual one of
       the bottom at every `τ`. The bound `82 * K' * δ' ≤ ℓ' * d' ^ 3`
