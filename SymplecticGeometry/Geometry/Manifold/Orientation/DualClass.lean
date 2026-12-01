@@ -6,6 +6,10 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Manifold.SmoothEmbedding.NormalSpace.DualClass.FundamentalClass
+public import TauCeti.Algebra.Category.ModuleCat.Monoidal.Unit
+public import TauCeti.AlgebraicTopology.Cohomology.FundamentalClass
+public import TauCeti.AlgebraicTopology.Cohomology.IntegralCup
+import SymplecticGeometry.AlgebraicTopology.Cohomology.Cap.IntegralKronecker
 import SymplecticGeometry.Geometry.Manifold.SmoothEmbedding.NormalSpace.ThomClass
 import SymplecticGeometry.Geometry.Manifold.SmoothEmbedding.NormalSpace.DualClass.Cap
 
@@ -67,6 +71,10 @@ of positive dimension, and both of dimension zero.
 * `TauCeti.SmoothEmbedding.bijective_thomMap_and_dualClass_cap_fundamentalClass`: the Thom
   isomorphism of the normal bundle, the fibre restrictions of its Thom class, the vanishing of
   `d_Z` off `Z`, its restriction to `Z`, and the cap identity, together.
+* `TauCeti.SmoothEmbedding.evalFundamentalClass_singularCup_dualClass`: for `Z` of positive
+  dimension and any class `b ∈ H^{dim Z}(X; ULift ℤ)`, `⟨d_Z ⌣ b, [X]⟩ = ⟨b, f_* [Z]⟩` for the
+  integral cup product, from the cap identity and
+  `TopCat.singularKronecker_singularCup_integralCoeffComul`.
 
 ## References
 
@@ -162,6 +170,47 @@ theorem dualClass_cap_fundamentalClass [ChartedSpace E Z] (f : SmoothEmbedding I
     exact map_proj_singularCap_tubeFundamentalClass_of_finrank_fiber_eq_zero Φ hK hΦ hE hP hV oX
       oZ
   · exact map_proj_singularCap_tubeFundamentalClass Φ hK hΦ hE hP hV oX oZ
+
+/-- **Pairing a cup product with the dual class on the fundamental class.** Let `f : Z → X`,
+`oX` and `oZ` be as in `dualClass_cap_fundamentalClass`, and let `d_Z ∈ Hʳ(X; ℤ)` be the dual
+class of the normal orientation `normalOrientation f hn hdim oX oZ`, reindexed to degree
+`r = finrank ℝ P`. For every class `b ∈ H^{m + 1}(X; ULift ℤ)`, the evaluation of the integral
+cup product `d_Z ⌣ b` on the fundamental class of `X` for `oX` is the evaluation of `b` on the
+push-forward along `f` of the fundamental class of `Z` for `oZ`:
+`⟨d_Z ⌣ b, [X]⟩ = ⟨b, f_* [Z]⟩`. -/
+theorem evalFundamentalClass_singularCup_dualClass [ChartedSpace E Z]
+    (f : SmoothEmbedding I J ∞ Z X) (hn : (∞ : ℕ∞ω) ≠ 0)
+    (hdim : finrank ℝ P = finrank ℝ V - finrank ℝ E) (hf : IsClosed (range f)) {m d r : ℕ}
+    (hE : finrank ℝ E = m + 1) (hV : finrank ℝ V = d + 1)
+    (oX : Manifold.Orientation J X (Fin (m + 1 + finrank ℝ P)))
+    (oZ : Manifold.Orientation I Z (Fin (m + 1))) (hr : finrank ℝ P = r) (h : r + (m + 1) = d + 1)
+    (b : (TopCat.of X).singularCohomology (ModuleCat.of ℤ (ULift.{0} ℤ)) ℤ
+      (ModuleCat.of ℤ (ULift.{0} ℤ)) (m + 1)) :
+    letI := f.normalSpaceFiberBundle hn hdim
+    letI := f.normalSpaceVectorBundle hn hdim
+    haveI : T2Space Z := f.isEmbedding.t2Space
+    haveI : CompactSpace Z := (⟨f.isEmbedding, hf⟩ : Topology.IsClosedEmbedding f).compactSpace
+    ((oX.reindex (finCongr (by have := oX.card_eq; simp only [Fintype.card_fin] at this; omega))
+        ).toHomologicalOrientation hV).evalFundamentalClass hV (ModuleCat.of ℤ (ULift.{0} ℤ))
+        (ContinuousMap.id X)
+        ((TopCat.of X).singularCup ℤ integralCoeffComul (ModuleCat.uliftTensorSelfIso ℤ).hom
+          r (m + 1) (d + 1) h
+          (f.dualClass hn hdim hf
+            (VectorBundleOrientation.reindex (finCongr hr) (normalOrientation f hn hdim oX oZ))
+            hr) b) =
+      (oZ.toHomologicalOrientation hE).evalFundamentalClass hE (ModuleCat.of ℤ (ULift.{0} ℤ))
+        ⟨f, f.isEmbedding.continuous⟩ b := by
+  have : T2Space Z := f.isEmbedding.t2Space
+  have : CompactSpace Z := (⟨f.isEmbedding, hf⟩ : Topology.IsClosedEmbedding f).compactSpace
+  let := f.normalSpaceFiberBundle hn hdim
+  let := f.normalSpaceVectorBundle hn hdim
+  rw [HomologicalOrientation.evalFundamentalClass_apply,
+    HomologicalOrientation.mapFundamentalClass_id]
+  -- the fundamental class lies in `SSet.homology`, which the lemma reads as singular homology
+  refine (TopCat.singularKronecker_singularCup_integralCoeffComul _ h _ _ _).trans ?_
+  rw [singularCap_dualClass_reindex_finCongr f hn hdim hf _ hr h (hr ▸ h),
+    dualClass_cap_fundamentalClass f hn hdim hf hE hV oX oZ,
+    ← HomologicalOrientation.evalFundamentalClass_apply]
 
 /-- **The dual class of a set of points capped with the fundamental class.** Let `f : Z → X` be a
 smooth embedding with closed range of a manifold `Z` of dimension zero into a compact manifold `X`
