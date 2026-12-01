@@ -13,7 +13,6 @@ public import TauCeti.Geometry.Lie.MaurerCartan
 public import TauCeti.Geometry.Manifold.DifferentialForm.MapCoeff
 import SymplecticGeometry.Analysis.Complex.RadialProjection
 import SymplecticGeometry.AlgebraicTopology.Singular.ModuleChains.TensorUnit
-import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Pullback.Smooth
 import SymplecticGeometry.Topology.Algebra.Module.Alternating.Basic
 import TauCeti.Algebra.Category.ModuleCat.Monoidal.Unit
 import TauCeti.Geometry.Manifold.DeRham.AddCircle
