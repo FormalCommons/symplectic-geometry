@@ -294,35 +294,6 @@ theorem zeroSliceNormalBundleDiffeomorph_symm_apply (x : Q × ℂ) :
     (Complex.finrank_real_eq_finrank_prod_complex_sub (F := EQ))
   exact SmoothEmbedding.normalBundleDiffeomorphOfLevel_symm_apply ..
 
-/-- The identification of the normal bundle of the zero slice with `Q × ℂ` is smooth. -/
-theorem contMDiff_normalSpaceEquivOfLevel_zeroSlice :
-    letI := (zeroSlice J Q).normalSpaceFiberBundle ENat.coe_top_ne_zero
-      (Complex.finrank_real_eq_finrank_prod_complex_sub (F := EQ))
-    ContMDiff (J.prod 𝓘(ℝ, ℂ)) (J.prod 𝓘(ℝ, ℂ)) ∞
-      (fun p : TotalSpace ℂ
-          (fun q ↦ (zeroSlice J Q).isImmersion.NormalSpace q
-              ENat.coe_top_ne_zero) ↦
-        (p.proj, (zeroSlice J Q).normalSpaceEquivOfLevel p.proj ENat.coe_top_ne_zero
-          (eventually_snd_zeroSlice p.proj) (isRegularPoint_snd _) finrank_prod.symm p.snd)) := by
-  let := (zeroSlice J Q).normalSpaceFiberBundle ENat.coe_top_ne_zero
-    (Complex.finrank_real_eq_finrank_prod_complex_sub (F := EQ))
-  exact (zeroSliceNormalBundleDiffeomorph J Q).contMDiff.congr
-    fun p ↦ (zeroSliceNormalBundleDiffeomorph_apply p).symm
-
-/-- The inverse identification of `Q × ℂ` with the normal bundle of the zero slice is smooth. -/
-theorem contMDiff_normalSpaceEquivOfLevel_zeroSlice_symm :
-    letI := (zeroSlice J Q).normalSpaceFiberBundle ENat.coe_top_ne_zero
-      (Complex.finrank_real_eq_finrank_prod_complex_sub (F := EQ))
-    ContMDiff (J.prod 𝓘(ℝ, ℂ)) (J.prod 𝓘(ℝ, ℂ)) ∞
-      (fun x : Q × ℂ ↦ (⟨x.1, ((zeroSlice J Q).normalSpaceEquivOfLevel x.1 ENat.coe_top_ne_zero
-          (eventually_snd_zeroSlice x.1) (isRegularPoint_snd _) finrank_prod.symm).symm x.2⟩ :
-        TotalSpace ℂ (fun q ↦ (zeroSlice J Q).isImmersion.NormalSpace q
-              ENat.coe_top_ne_zero))) := by
-  let := (zeroSlice J Q).normalSpaceFiberBundle ENat.coe_top_ne_zero
-    (Complex.finrank_real_eq_finrank_prod_complex_sub (F := EQ))
-  exact (zeroSliceNormalBundleDiffeomorph J Q).symm.contMDiff.congr
-    fun x ↦ (zeroSliceNormalBundleDiffeomorph_symm_apply x).symm
-
 /-- The symplectic complement of the zero slice for `τ ⊕ ω₀` contains the vertical vectors: a
 tangent vector of `Q × ℂ` at `(q, 0)` with vanishing `Q`-component pairs to zero with every vector
 tangent to the zero slice. -/
@@ -635,7 +606,8 @@ def ofPos
       (hl.sqrt fun q ↦ (hpos q).ne').inv₀ fun q ↦ (Real.sqrt_pos.2 (hpos q)).ne'
     -- The framing is the identification with `Q × ℂ`, a rescaling of `Q × ℂ`, and `e`.
     refine (he.comp ((contMDiff_fst.prodMk ((ha.comp contMDiff_fst).smul contMDiff_snd)).comp
-      contMDiff_normalSpaceEquivOfLevel_zeroSlice)).congr fun p ↦ ?_
+      ((zeroSliceNormalBundleDiffeomorph J Q).contMDiff.congr
+        fun p ↦ (zeroSliceNormalBundleDiffeomorph_apply p).symm))).congr fun p ↦ ?_
     simp only [Function.comp_apply, Pi.smul_apply', ContinuousLinearEquiv.trans_apply,
       ContinuousLinearEquiv.smulLeft_apply_apply, Units.smul_mk0]
   symplecticNormalForm_toFun q v w := by
@@ -710,9 +682,11 @@ def compDiffeomorphOfBoundaryless (Φ : SymplecticFraming hι hP) (χ : Q' ≃�
     -- identifications of the normal bundles of the zero slices with `Q' × ℂ` and `Q × ℂ`.
     refine (ι.contMDiff_normalSpaceEquivCompDiffeomorphOfBoundaryless_symm_iff χ _ (by simp) hP
       hP' le_rfl (u := TotalSpace.proj)).2 ?_
-    exact Φ.contMDiff_toFun.comp (contMDiff_normalSpaceEquivOfLevel_zeroSlice_symm.comp
+    exact Φ.contMDiff_toFun.comp (((zeroSliceNormalBundleDiffeomorph J Q).symm.contMDiff.congr
+      fun x ↦ (zeroSliceNormalBundleDiffeomorph_symm_apply x).symm).comp
       (((χ.contMDiff.comp contMDiff_fst).prodMk contMDiff_snd).comp
-        contMDiff_normalSpaceEquivOfLevel_zeroSlice))
+        ((zeroSliceNormalBundleDiffeomorph J' Q').contMDiff.congr
+          fun p ↦ (zeroSliceNormalBundleDiffeomorph_apply p).symm)))
   symplecticNormalForm_toFun q v w := by
     refine (ι.symplecticNormalForm_normalSpaceEquivCompDiffeomorphOfBoundaryless χ _ hι hι' q _
       _).symm.trans ?_
@@ -758,10 +732,12 @@ def smul (Φ : SymplecticFraming hι hP) {c : ℝ} (hc : 0 < c) :
       (Complex.finrank_real_eq_finrank_prod_complex_sub (F := EQ))
     let := ι.normalSpaceFiberBundle ENat.coe_top_ne_zero hP
     -- Rescale the `ℂ`-component of the normal bundle of the zero slice read in `Q × ℂ`.
-    refine (Φ.contMDiff_toFun.comp (contMDiff_normalSpaceEquivOfLevel_zeroSlice_symm.comp
+    refine (Φ.contMDiff_toFun.comp (((zeroSliceNormalBundleDiffeomorph J Q).symm.contMDiff.congr
+      fun x ↦ (zeroSliceNormalBundleDiffeomorph_symm_apply x).symm).comp
       ((contMDiff_fst.prodMk ((contMDiff_const : ContMDiff (J.prod 𝓘(ℝ, ℂ)) 𝓘(ℝ) ∞
         fun _ : Q × ℂ ↦ (√c)⁻¹).smul contMDiff_snd)).comp
-        contMDiff_normalSpaceEquivOfLevel_zeroSlice))).congr fun p ↦ ?_
+        ((zeroSliceNormalBundleDiffeomorph J Q).contMDiff.congr
+          fun p ↦ (zeroSliceNormalBundleDiffeomorph_apply p).symm)))).congr fun p ↦ ?_
     simp only [Function.comp_apply, ContinuousLinearEquiv.trans_apply,
       ContinuousLinearEquiv.smulLeft_apply_apply, Units.smul_mk0, Pi.smul_apply', map_smul,
       ContinuousLinearEquiv.symm_apply_apply]
