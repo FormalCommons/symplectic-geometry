@@ -309,7 +309,7 @@ theorem eventually_exists_isLefschetzPencil_of_integral (hE : finrank ℝ E = 4)
   simpa only [map_neg, LinearMap.neg_apply, neg_neg, zsmul_neg] using hk
 
 omit [ConnectedSpace M] in
-/-- **The genus of a fibre closure.** Let `M` be a closed connected four-manifold, modelled on
+/-- **The genus of a fibre closure.** Let `M` be a closed four-manifold, modelled on
 `E`, with a nondegenerate two-form `σ`, let `a ∈ H²(M; ℤ)` (with `ULift ℤ` values) and `k ∈ ℤ`,
 and let `i : Z → M` be a symplectic submanifold embedding of a closed connected surface `Z` with
 `(-k a) ⌢ [M] = i_*[Z]`, both fundamental classes taken for the symplectic orientations. Let
