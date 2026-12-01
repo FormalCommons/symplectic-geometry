@@ -626,8 +626,8 @@ theorem isSymplecticMap_truncationInteriorDiffeomorph (hk : 0 < k)
         ((z : {z | hW.completionHeight z ≤ -log (1 - π * k * ε ^ 2)}) : hW.Completion) :=
     val_comp_truncationInteriorDiffeomorph f hW ι hk hkε hsrc e he hs h0 hι hpq hε hιW hεr
       hcollar hιinj hband hcover
-  have hGz := isLocalDiffeomorphAt_completionMap_of_mem_interior f hW ι hk hε.le hkε hsrc e he hs
-    h0 hι hpq hT.le le_rfl hιW hεr hcollar z
+  have hGz := isLocalDiffeomorphAt_completionMap_of_mem_interior f hW ι hk hε.le hkε hsrc e he
+    hT.le le_rfl hιW hεr hcollar z
   rw [SmoothForm.coe_mpullback, SmoothForm.coe_mpullback, SmoothForm.coe_mpullback,
     ← mpullback_comp_at (q.contMDiff.mdifferentiableAt (by simp))
       ((contMDiff_subtypeVal (n := 1)).mdifferentiableAt one_ne_zero),
@@ -689,7 +689,7 @@ private theorem correctedPrimitive_completionMap_toCompletion (hα : IsCircleCon
   -- Read through `toCompletion`, the completion map is `ι`.
   rw [apply_mfderiv_mfderiv_eq_mpullback_apply_of_eventuallyEq (Φ := ι')
     (.of_eq (funext fun p ↦ completionMap_toCompletion f hW ι e hk hε hkε hsrc he p)) hGd
-    (hTo.mdifferentiableAt (by simp)) (hιs.mdifferentiableAt (by simp))]
+    (hTo.mdifferentiableAt (by simp))]
   -- `ι` pulls `λ' = ι_{X'} σ` back to `ι_Y σ_W`, which is `-λ̂` read on `W`.
   have h1 := DFunLike.congr_fun (congrFun (mpullback_interior ι' Y _
     (SmoothForm.mpullback (Subtype.val : nonzeroOpens hs → M) contMDiff_subtypeVal σ).val hιY) p) w
@@ -762,9 +762,6 @@ private theorem correctedPrimitive_completionMap_completionEnd (hk : 0 < k)
   subst hc
   have heq := completionMap_comp_completionEnd_eventuallyEq_radialMap f hk hs h0 hbandr hW ι hε
     hkε hsrc e he hεr hcollar htc htT hρ x
-  have hΦt := contMDiffAt_radialMap f hk hα hcurv hτ hΨ hs h0 hσ hh hbandr hprim
-    (hιs.comp (isSmoothEmbedding_subtypeVal_boundary W).contMDiff) e.toEquiv hε hkε hεr he
-    htT hρ x
   have hEnd := hW.isLocalDiffeomorphOn_completionEnd ⟨(t, x), htc, trivial⟩
   choose w hw using fun i ↦ (hEnd.isInvertible_mfderiv (by simp)).surjective (v i)
   obtain rfl : v = fun i ↦
@@ -772,7 +769,7 @@ private theorem correctedPrimitive_completionMap_completionEnd (hk : 0 < k)
     funext fun i ↦ (hw i).symm
   -- Read on the end near `(t, x)`, the completion map is `radialMap`.
   rw [apply_mfderiv_mfderiv_eq_mpullback_apply_of_eventuallyEq heq hGd
-    (hEnd.mdifferentiableAt (by simp)) (hΦt.mdifferentiableAt (by simp))]
+    (hEnd.mdifferentiableAt (by simp))]
   -- The radial map pulls `λ'` back to `-(e^t α)`, which is `-λ̂` read on the end.
   have h1 := DFunLike.congr_fun (mpullback_radialMap_correctedPrimitive f hk hα hασ hcurv hτ hΨ hs
     h0 hσ hh hbandr hprim hW hιs hισ hιY e.toEquiv hε hkε hεr he htT hρ x) w
@@ -881,13 +878,13 @@ theorem mpullback_truncationInteriorDiffeomorph_correctedPrimitive (hk : 0 < k)
   have hj := isLocalDiffeomorph_coe_interior_scalarRegularSublevel
     (IsStrongFilling.isRegularValue_completionHeight (h := hW) hT.le) finrank_euclideanSpace_fin
     (by simp) hW.contMDiff_completionHeight z
-  have hGd := (isLocalDiffeomorphAt_completionMap_of_mem_interior f hW ι hk hε.le hkε hsrc e he hs
-    h0 hι hpq hT.le le_rfl hιW hεr hcollar z).mdifferentiableAt (by simp)
+  have hGd := (isLocalDiffeomorphAt_completionMap_of_mem_interior f hW ι hk hε.le hkε hsrc e he
+    hT.le le_rfl hιW hεr hcollar z).mdifferentiableAt (by simp)
   have hG : G ((z : {z | hW.completionHeight z ≤ -log (1 - π * k * ε ^ 2)}) : hW.Completion) ∈
       nonzeroOpens hs := congrFun hqG z ▸ (q z).property
   rw [← apply_mfderiv_mfderiv_eq_mpullback_apply_of_eventuallyEq (G := G)
-      (φ := Subtype.val ∘ Subtype.val) (.of_eq hqG.symm) hGd (hj.mdifferentiableAt (by simp))
-      (q.contMDiff.mdifferentiableAt (by simp)) _ hG,
+      (φ := Subtype.val ∘ Subtype.val) (Φ := q) (.of_eq hqG.symm) hGd
+      (hj.mdifferentiableAt (by simp)) _ hG,
     mpullback_apply, NegMemClass.coe_neg, Pi.neg_apply, ContinuousAlternatingMap.neg_apply]
   -- The two kinds of points of the interior of the truncation.
   rcases (IsStrongFilling.interior_setOf_completionHeight_le (h := hW) hT.le).subset z.property with

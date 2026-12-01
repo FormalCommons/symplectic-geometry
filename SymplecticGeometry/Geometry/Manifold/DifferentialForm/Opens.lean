@@ -536,18 +536,19 @@ variable {EN HN N EL HL L : Type*} [NormedAddCommGroup EN] [NormedSpace ℝ EN] 
   {IL : ModelWithCorners ℝ EL HL} [TopologicalSpace L] [ChartedSpace HL L]
 
 omit [IsManifold I 1 M] in
-/-- Let `U` be an open subset of `M`, and let `φ : L → N`, `G : N → M` and `Φ : L → U` be
-differentiable at `y`, `φ y` and `y`, with `G ∘ φ` equal near `y` to `Φ` read in `M`. Then a
+/-- Let `U` be an open subset of `M`, let `φ : L → N` and `G : N → M` be differentiable at `y`
+and at `φ y`, and let `Φ : L → U` be a map with `G ∘ φ` equal near `y` to `Φ` read in `M`. Then a
 form `β` on `U`, evaluated at `G (φ y)` on the images of vectors `w` at `y` under the
 differentials of `φ` and then `G`, is the pull-back of `β` along `Φ` at `y` on `w`. -/
 theorem apply_mfderiv_mfderiv_eq_mpullback_apply_of_eventuallyEq {U : Opens M} {G : N → M}
     {φ : L → N} {Φ : L → U} {y : L} (h : G ∘ φ =ᶠ[𝓝 y] Subtype.val ∘ Φ)
     (hG : MDifferentiableAt IN I G (φ y)) (hφ : MDifferentiableAt IL IN φ y)
-    (hΦ : MDifferentiableAt IL I Φ y) (β : RoughForm I U F k) (hGy : G (φ y) ∈ U)
-    (w : Fin k → TangentSpace IL y) :
+    (β : RoughForm I U F k) (hGy : G (φ y) ∈ U) (w : Fin k → TangentSpace IL y) :
     β ⟨G (φ y), hGy⟩ (fun i ↦ mfderiv IN I G (φ y) (mfderiv IL IN φ y (w i))) =
       mpullback IL I Φ β y w := by
   have hpt : (⟨G (φ y), hGy⟩ : U) = Φ y := Subtype.ext h.eq_of_nhds
+  have hΦ : MDifferentiableAt IL I Φ y := Manifold.mdifferentiableAt_subtype_val_comp_iff.1
+    ((hG.comp y hφ).congr_of_eventuallyEq h.symm)
   have hd (i : Fin k) : mfderiv IN I G (φ y) (mfderiv IL IN φ y (w i)) =
       mfderiv IL I (Subtype.val ∘ Φ) y (w i) := by
     rw [← mfderiv_comp_apply _ hG hφ, h.mfderiv_eq]
