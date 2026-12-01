@@ -112,6 +112,9 @@ cap identities of the last section do too; the dual class identity does not need
 * `SymplecticGeometry.dualClass_zeroSet_eq_complexEulerClass_of_norm_dbar_lt`: on a closed
   manifold, the four results together; the last is that `[Z]` is Poincaré dual to the Euler
   class of `L`.
+* `SymplecticGeometry.exists_symplecticSubmanifoldEmbedding_zeroSet_of_norm_dbar_lt`: on a closed
+  manifold, the zero set as a compact manifold `Z` with a symplectic embedding onto it that
+  pushes `[Z]` forward to the cap product of the Euler class of `L` with `[M]`.
 
 ## References
 
@@ -554,6 +557,56 @@ theorem singularCap_complexEulerClass_fundamentalClass_of_norm_dbar_lt [CompactS
     Manifold.Orientation.reindex_refl] at h
   refine h.trans (congrArg _ (ContinuousMap.ext fun z ↦ ?_))
   exact congrFun (SmoothEmbedding.coe_ofTransverseSection hm hs hT hE) z
+
+/-- **Symplectic zero sets as embedded closed manifolds.** In the setting of
+`singularCap_complexEulerClass_fundamentalClass_of_norm_dbar_lt`, there are a compact Hausdorff
+manifold `Z` modelled on `E'` and a symplectic submanifold embedding `i : Z → M` whose image is
+the zero set of `s`, such that, for the fundamental classes of the homological orientations of
+the symplectic orientations of `M` and of `Z`, `i` pushes `[Z]` forward to the cap product of the
+Euler class `TauCeti.complexEulerClass` of `L` with `[M]`. -/
+theorem exists_symplecticSubmanifoldEmbedding_zeroSet_of_norm_dbar_lt [CompactSpace M]
+    (hc : σ.Compatible J) (hF : finrank ℂ F = 1)
+    (D : CovariantDerivative I F L)
+    (hs : ContMDiff I (I.prod 𝓘(ℝ, F)) ∞ fun x ↦ TotalSpace.mk' F x (s x))
+    (hdom : ∀ x, s x = 0 →
+      letI := hc.riemannianBundle
+      ‖complexAntilinearPartContinuousLinearMap (J.toEndomorphism x)
+          (Complex.smulIEquiv (L x) : L x →L[ℝ] L x) (D s x)‖ <
+        ‖complexLinearPartContinuousLinearMap (J.toEndomorphism x)
+          (Complex.smulIEquiv (L x) : L x →L[ℝ] L x) (D s x)‖)
+    (hE : finrank ℝ E' + finrank ℝ F = finrank ℝ E) {j : ℕ}
+    (hk : finrank ℝ E' = 2 * (j + 1)) :
+    ∃ (Z : Type) (_ : TopologicalSpace Z) (_ : ChartedSpace E' Z)
+      (_ : IsManifold 𝓘(ℝ, E') ∞ Z) (_ : CompactSpace Z) (_ : T2Space Z) (i : Z → M)
+      (hi : hc.tames.isNondegenerate.IsSymplecticSubmanifoldEmbedding 𝓘(ℝ, E') i),
+      Set.range i = {x | s x = 0} ∧
+      ((TopCat.of M).singularCap ℤ (ρ_ _).inv (ρ_ _).hom 2 (2 * j + 1 + 1) (2 * j + 3 + 1)
+          (by omega) (complexEulerClass F L (r := 0) hF)).hom
+        (((hc.tames.isNondegenerate.volumeOrientation (n := j + 2)
+            (by rw [← hE, hk, finrank_real_eq_two_mul_finrank_complex, hF]; ring)
+            ).toHomologicalOrientation (n := 2 * j + 3)
+            (by rw [← hE, hk, finrank_real_eq_two_mul_finrank_complex, hF]; ring)).fundamentalClass
+          (by rw [← hE, hk, finrank_real_eq_two_mul_finrank_complex, hF]; ring)) =
+        ((hi.isNondegenerate_mpullback.volumeOrientation hk).toHomologicalOrientation
+          (n := 2 * j + 1) (by omega)).mapFundamentalClass
+          (by omega) ⟨i, hi.isSmoothEmbedding.contMDiff.continuous⟩ := by
+  have hL := VectorBundle.finrank_eq_one ℂ F L hF
+  have hT := isTransverse_of_norm_dbar_lt (g := hc.riemannianBundle)
+    hL D (fun x _ ↦ (hs x).mdifferentiableAt (by simp)) hdom
+  let := transverseZeroSetChartedSpace (E := E') (by simp) hs hT hE
+  have := isManifold_transverseZeroSet (E := E') (by simp) hs hT hE
+  have : CompactSpace {x : M | s x = 0} :=
+    VectorBundle.compactSpace_setOfPred_eq_zero ℝ (b := _root_.id) hs.continuous
+  have hi : hc.tames.isNondegenerate.IsSymplecticSubmanifoldEmbedding 𝓘(ℝ, E')
+      (Subtype.val : {x : M | s x = 0} → M) := by
+    simpa using isSymplecticSubmanifoldEmbedding_zeroSet_of_norm_dbar_lt hc hL D hs hdom hE
+  -- The orientation of the zero set in the class identity is that of the pull-back of `σ` along
+  -- `SmoothEmbedding.ofTransverseSection`, whose underlying map is `Subtype.val`.
+  refine ⟨{x : M | s x = 0}, inferInstance, inferInstance, inferInstance, inferInstance,
+    inferInstance, Subtype.val, hi, Subtype.range_coe, ?_⟩
+  convert singularCap_complexEulerClass_fundamentalClass_of_norm_dbar_lt hc hF D hs hdom hE hk
+    using 4
+  simp
 
 /-- **The fundamental class of a symplectic set of points.** In the setting of
 `dualClass_zeroSet_of_norm_dbar_lt`, let `M` be a compact surface, so that the zero set `Z` of `s`
