@@ -5912,7 +5912,7 @@ containing `ι '' closedBall 0 1`:
      `isManifoldStrictlyPlurisubharmonicAt_comp_modelChart_symm` in
      `Surround/ChartLeviForm.lean`, as stated there: the error of the
      chart is first order in `∂̄e`, and it moves a complex tangency for
-     `J` off one for `i` by at most `2 * K * ‖∂̄e p‖ * ‖v‖`. Both are
+     `J` off one for `i` by at most `4 * K * ‖∂̄e p‖ * ‖v‖`. Both are
      at most a constant times `γ ^ (N₀ + 1)` times the maximum. The
      comparison never meets `g`, so the ratio of `P` across a level does
      not enter.
@@ -6177,11 +6177,11 @@ containing `ι '' closedBall 0 1`:
     tangency `ξ = De_p v` of `u ∘ e.symm`. With `ℓ = fderiv ℝ u p`, it
     has `ℓ v = 0` and `ℓ w = 0` for `w = De⁻¹ (Complex.I • De_p v)`, so
     `|ℓ (Complex.I • v)| ≤ ‖ℓ‖ * ‖w - Complex.I • v‖`, and that defect
-    is at most `K * ‖∂̄e p‖ * ‖v‖`, the bound that the proof of
+    is at most `2 * K * ‖∂̄e p‖ * ‖v‖`, the bound that the proof of
     `le_re_leviForm_comp_symm` uses. If `ℓ ≠ 0`, the splitting of the
     tangency lemma (`λ = StrongDual.extendRCLike ℓ`, `λ n = 1`,
     `‖n‖ ≤ 2 / ‖ℓ‖`) gives the complex tangency `v₀ = v - λ v • n` of
-    `u` with `‖v - v₀‖ ≤ 2 * K * ‖∂̄e p‖ * ‖v‖`; if `ℓ = 0`, `v₀ = v`.
+    `u` with `‖v - v₀‖ ≤ 4 * K * ‖∂̄e p‖ * ‖v‖`; if `ℓ = 0`, `v₀ = v`.
     The real part of the Levi form moves by at most
     `‖D²u p‖ * (‖v₀‖ * ‖v - v₀‖ + ‖v - v₀‖ ^ 2 / 2)` from `v₀` to `v`,
     and 14d14 bounds the change of chart. Both losses are at most a
