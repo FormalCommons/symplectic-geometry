@@ -102,8 +102,6 @@ is trivial when it is isomorphic to `Prod.fst` with this atlas.
 * `FiberBundle.isOpen_of_forall_mem_iff_snd_mem`: a set of the total space that every
   trivialization `trivializationAt F E b` reads, on its source, as the preimage of an open set of
   the model fibre under the fibre coordinate, is open.
-* `FiberBundle.nonempty_fiber`: the fibres of a fibre bundle with a nonempty model fibre are
-  nonempty.
 * `ContinuousAt.eventually_mem_baseSet_trivializationAt`: a map into the base of a fibre bundle,
   continuous at `x₀`, takes the points near `x₀` into the base set of the preferred trivialization
   at its value at `x₀`; Tau Ceti's `Bundle.TotalSpace.eventually_proj_mem_baseSet_trivializationAt`
@@ -483,15 +481,6 @@ theorem isOpen_of_forall_mem_iff_snd_mem {s : Set (TotalSpace F E)} {t : Set F}
     fun q hq ↦ (h p.proj q hq.1).2 hq.2,
     e.toOpenPartialHomeomorph.isOpen_inter_preimage (ht.preimage continuous_snd),
     hpe, (h p.proj p hpe).1 hp⟩
-
-variable (F E) in
-/-- Every fibre of a fibre bundle whose model fibre `F` is nonempty, such as a group, is
-nonempty, since it is homeomorphic to `F`.
-
-This is not an instance: `F` does not occur in the conclusion, so instance search could not
-find it. -/
-theorem nonempty_fiber [Nonempty F] (b : B) : Nonempty (E b) :=
-  ⟨(homeomorphAt F E b).symm (Classical.arbitrary F)⟩
 
 end FiberBundle
 

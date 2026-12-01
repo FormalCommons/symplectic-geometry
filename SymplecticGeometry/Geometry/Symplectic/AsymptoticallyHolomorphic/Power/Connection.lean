@@ -90,7 +90,7 @@ curvature of `D_k` is multiplication by `i k F_α`.
 
 The statements take `[∀ b, Nonempty (P b)]`, since `localSection`, through Mathlib's
 `Bundle.Trivialization.symm`, asks for it; a caller supplies it with
-`FiberBundle.nonempty_fiber Circle P`, as `Circle` is nonempty.
+`TauCeti.nonempty_fiber_of_nonempty Circle P`, as `Circle` is nonempty.
 
 ## Main definitions
 
