@@ -106,8 +106,9 @@ theorem radialTime_lt_neg_log (hk : 0 < k) (hε : π * k * ε ^ 2 < 1) (hr₀ : 
 theorem radialTime_nonneg (hk : 0 < k) (hε : π * k * ε ^ 2 < 1) (hr₀ : 0 ≤ r) (hrε : r ≤ ε) :
     0 ≤ radialTime k ε r := by
   have hA : 0 < 1 - π * k * ε ^ 2 := by linarith
-  have : π * k * r ^ 2 ≤ π * k * ε ^ 2 :=
-    mul_le_mul_of_nonneg_left (pow_le_pow_left₀ hr₀ hrε 2) (mul_pos pi_pos hk).le
+  have : π * k * r ^ 2 ≤ π * k * ε ^ 2 := by
+    have := hk.le
+    gcongr
   rw [radialTime_def]
   exact log_nonneg ((one_le_div hA).2 (by linarith))
 
