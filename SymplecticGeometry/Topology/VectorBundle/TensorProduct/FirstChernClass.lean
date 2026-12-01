@@ -7,6 +7,7 @@ module
 
 public import TauCeti.Topology.VectorBundle.Orientation.Complex.FirstChernClass
 public import SymplecticGeometry.Topology.VectorBundle.TensorProduct.External
+import SymplecticGeometry.AlgebraicTopology.Cohomology.MapComp
 import TauCeti.Topology.FiberBundle.Pullback
 import TauCeti.Topology.VectorBundle.Orientation.Complex.FirstChernClass.Tensor
 
@@ -122,12 +123,9 @@ theorem firstChernClass_eq_singularCohomologyMap_externalTensor_left (hF₁ : fi
     firstChernClass F₂ E₂ =
       TopCat.singularCohomologyMap (TopCat.ofHom (.prodMk (.const _ x₀) (.id _))) 2
         (firstChernClass (ProjectiveTensor ℂ F₁ F₂) (ExternalTensor ℂ E₁ E₂)) := by
-  have hg : ContinuousMap.prodSwap.comp (.prodMk (.const B₂ x₀) (.id B₂)) =
-      .prodMk (.id B₂) (.const B₂ x₀) :=
-    ContinuousMap.ext fun _ ↦ rfl
+  -- The composite of `y ↦ (x₀, y)` with the swap is `y ↦ (y, x₀)` by definition.
   rw [firstChernClass_externalTensor_eq_singularCohomologyMap_prodSwap,
-    ← CategoryTheory.ConcreteCategory.comp_apply, ← TopCat.singularCohomologyMap_comp,
-    ← TopCat.ofHom_comp, hg]
+    ← TopCat.singularCohomologyMap_comp_apply]
   exact firstChernClass_eq_singularCohomologyMap_externalTensor hF₁ hv₀
 
 end TauCeti
