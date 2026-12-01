@@ -7,6 +7,8 @@ module
 
 public import Mathlib.Geometry.Manifold.ContMDiffMFDeriv
 import TauCeti.Geometry.Manifold.ContMDiff.MFDeriv
+import TauCeti.Topology.FiberBundle.Prod
+import SymplecticGeometry.Topology.VectorBundle.Section
 
 /-!
 # Smoothness of derivatives of smooth maps
@@ -26,6 +28,13 @@ A vector field `X` on `N` then gives the vector field `z ↦ dq_{σ z} (X (σ z)
 image vector is replaced by `z`. More generally, the base point may be any map `f` with
 `q ∘ σ = f`.
 
+## The derivative of a `C¹` map together with a field along it
+
+Let `f : P → N` be `C¹` on an open set `W` and let `w` be a field of tangent vectors of `N` along
+`f`, continuous on `W` as a map into the tangent bundle. Then the linear maps
+`(v, t) ↦ df_x v + t • w x`, from `T_x P × 𝕜` to `T_{f x} N`, form a map of total spaces that is
+continuous over `W`.
+
 ## Main results
 
 * `ContMDiffAt.fderiv_left`: the counterpart, for the first factor, of Tau Ceti's
@@ -35,11 +44,17 @@ image vector is replaced by `z`. More generally, the base point may be any map `
   `p`, then `p ↦ (f p, dq_{σ p} (v p))` is `C^m` at `p`, within the same set.
 * `ContMDiffAt.contMDiffAt_mfderiv_section`, `ContMDiffOn.contMDiffOn_mfderiv_section`,
   `ContMDiff.contMDiff_mfderiv_section`: the vector field `z ↦ dq_{σ z} (X (σ z))` is `C^m`.
+* `ContMDiffOn.continuousOn_totalSpaceMk_mfderiv_coprod_toSpanSingleton`: the map
+  `(x, (v, t)) ↦ (f x, df_x v + t • w x)` from the product of the tangent bundle of `P` with the
+  trivial line bundle to the tangent bundle of `N` is continuous over `W`.
 
 The proof of `ContMDiffAt.fderiv_left` swaps the two factors and applies
 `ContMDiffAt.fderiv_right`, as the proof of Tau Ceti's `ContMDiffAt.deriv_uncurry` does for a
 scalar parameter. The push-forward lemmas apply Tau Ceti's
 `ContMDiffWithinAt.mfderiv_apply_sectionAlong` and then change the base point of the image.
+The continuity of `(v, t) ↦ df_x v + t • w x` adds Mathlib's tangent map of `f`, read on the
+first component of the product bundle, to `t • w x`, read on the second, by Tau Ceti's
+`ContinuousAt.add_totalSpace`.
 -/
 
 public section
@@ -145,5 +160,39 @@ theorem ContMDiff.contMDiff_mfderiv_section {σ : M → N} {X : Π x : N, Tangen
   hq.contMDiffAt.contMDiffAt_mfderiv_section hmn (hX y) (.of_forall hqσ)
 
 end Pushforward
+
+section Coprod
+
+variable {E' : Type*} [NormedAddCommGroup E'] [NormedSpace 𝕜 E']
+  {H' : Type*} [TopologicalSpace H'] {I : ModelWithCorners 𝕜 E' H'}
+  {N : Type*} [TopologicalSpace N] [ChartedSpace H' N] [IsManifold I 1 N]
+
+/-- Let `f : P → N` be `C¹` on an open set `W`, and let `w` be a field of tangent vectors of `N`
+along `f` such that `x ↦ (f x, w x)` is continuous on `W`. Then the map
+`(x, (v, t)) ↦ (f x, df_x v + t • w x)`, from the total space of the product of the tangent
+bundle of `P` with the trivial bundle `P × 𝕜` to the tangent bundle of `N`, is continuous over
+`W`. -/
+theorem ContMDiffOn.continuousOn_totalSpaceMk_mfderiv_coprod_toSpanSingleton {f : P → N}
+    {w : ∀ x, TangentSpace I (f x)} {W : Set P} (hW : IsOpen W) (hf : ContMDiffOn J I 1 f W)
+    (hw : ContinuousOn (fun x ↦ TotalSpace.mk' E' (f x) (w x)) W) :
+    ContinuousOn (fun v : TotalSpace (G × 𝕜) ((fun x ↦ TangentSpace J x) ×ᵇ Trivial P 𝕜) ↦
+        TotalSpace.mk' E' (f v.proj)
+          ((mfderiv J I f v.proj).coprod (ContinuousLinearMap.toSpanSingleton 𝕜 (w v.proj))
+            v.snd))
+      (TotalSpace.proj ⁻¹' W) := by
+  refine fun v hv ↦ ContinuousAt.continuousWithinAt ?_
+  simp only [ContinuousLinearMap.coprod_apply, ContinuousLinearMap.toSpanSingleton_apply]
+  refine ContinuousAt.add_totalSpace 𝕜 ?_ ?_
+  · -- the tangent map of `f`, which sends `⟨x, u⟩` to `⟨f x, df_x u⟩`, on the first component
+    exact (((hf v.proj hv).contMDiffAt (hW.mem_nhds hv)).continuousAt_tangentMap
+      (x₀ := ⟨v.proj, v.snd.1⟩) le_rfl).comp_of_eq
+      (FiberBundle.Prod.continuous_totalSpaceFst (F₂ := 𝕜) (E₂ := Trivial P 𝕜)).continuousAt rfl
+  · -- the second component, read in `P × 𝕜`, times the field `w`
+    have ht := (Trivial.homeomorphProd P 𝕜).continuous.snd.comp
+      (FiberBundle.Prod.continuous_totalSpaceSnd (F₁ := G) (E₁ := fun x : P ↦ TangentSpace J x))
+    exact ht.continuousAt.smul_totalSpace
+      ((hw.continuousAt (hW.mem_nhds hv)).comp (FiberBundle.continuous_proj _ _).continuousAt)
+
+end Coprod
 
 end
