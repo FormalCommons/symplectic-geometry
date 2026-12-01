@@ -30,8 +30,9 @@ Let `S` be a subgroup of a finite-dimensional real Lie group `G`, and let
   inclusion `K → G`, as a map of tangent spaces `K.subtype.groupLieAlgebraMap`, is injective, and
   its range is the image of the Lie algebra of `K` in the tangent space `𝔤 = T₁G`: these are Tau
   Ceti's `EmbeddedLieSubgroupData.injective_groupLieAlgebraMap_subtype` and
-  `EmbeddedLieSubgroupData.range_groupLieAlgebraMap_subtype`. For a stabilizer, and for its
-  identity component, the range is `𝔤_x`; for any subgroup of a stabilizer, it lies in `𝔤_x`. The
+  `EmbeddedLieSubgroupData.range_groupLieAlgebraMap_subtype`. For a stabilizer, the range is `𝔤_x`
+  by Tau Ceti's `TauCeti.Lie.range_groupLieAlgebraMap_subtype_stabilizer`, and so it is for its
+  identity component; for any subgroup of a stabilizer, it lies in `𝔤_x`. The
   inclusion also carries the exponential of `K` to that of `G` through this differential, by the
   library's `ContMDiffMonoidMorphism.map_mulInvariantExp`.
 
@@ -49,9 +50,9 @@ fixing `x`, be read on the isotropy algebra of `G` itself.
   exponential of `K` to that of `G`, through the differential at `1` of the inclusion.
 * `TauCeti.Lie.EmbeddedLieSubgroupData.range_groupLieAlgebraMap_subtype_eq_isotropy`: for a
   subgroup with the same Lie algebra as `G_x`, that range is `𝔤_x`.
-* `TauCeti.Lie.EmbeddedLieSubgroupData.range_groupLieAlgebraMap_subtype_stabilizer` and
-  `TauCeti.Lie.EmbeddedLieSubgroupData.range_groupLieAlgebraMap_stabilizer_subtype`: for the
-  identity component of `G_x`, and for `G_x` itself, that range is `𝔤_x`.
+* `TauCeti.Lie.EmbeddedLieSubgroupData.range_groupLieAlgebraMap_subtype_stabilizer`: for the
+  identity component of `G_x`, that range is `𝔤_x`. For `G_x` itself, this is Tau Ceti's
+  `TauCeti.Lie.range_groupLieAlgebraMap_subtype_stabilizer`.
 * `TauCeti.Lie.EmbeddedLieSubgroupData.ambientConnectedComponentOfOneStabilizer`: the Lie group
   structure of the identity component of `G_x` as a closed subgroup, for a smooth action.
 * `TauCeti.Lie.EmbeddedLieSubgroupData.groupLieAlgebraEquivIsotropy`: that differential, as a
@@ -246,18 +247,6 @@ theorem range_groupLieAlgebraMap_subtype_stabilizer {x : M}
       ((InfinitesimalAction.fundamental I G I' M).isotropy x).toSubmodule :=
   d.range_groupLieAlgebraMap_subtype_eq_isotropy (I' := I')
     (lieSubalgebraOfSubgroup_ambientConnectedComponentOfOne _)
-
-omit [IsTopologicalGroup G] in
-/-- **The tangent space at `1` of a stabilizer is the isotropy algebra.** For any embedded Lie
-subgroup structure on the stabilizer `G_x`, the differential at `1` of the inclusion `G_x → G` has
-range `𝔤_x = {ξ | ξ_M(x) = 0}`. -/
-theorem range_groupLieAlgebraMap_stabilizer_subtype {x : M}
-    (d : EmbeddedLieSubgroupData I (MulAction.stabilizer G x) F) :
-    let _ := d.chartedSpace
-    LinearMap.range
-        ((MulAction.stabilizer G x).subtype.groupLieAlgebraMap 𝓘(ℝ, F) I).toLinearMap =
-      ((InfinitesimalAction.fundamental I G I' M).isotropy x).toSubmodule :=
-  d.range_groupLieAlgebraMap_subtype_eq_isotropy (I' := I') rfl
 
 omit [IsTopologicalGroup G] in
 /-- For any embedded Lie subgroup structure on a subgroup `K` of the stabilizer `G_x`, the
