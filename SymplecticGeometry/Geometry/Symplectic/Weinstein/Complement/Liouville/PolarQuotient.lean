@@ -183,8 +183,7 @@ theorem contMDiffOn_hadamardQuotient_discBundlePolar {U : Set (discBundleOpens Q
       ({p | π * k * p.2 ^ 2 < 1} ∩ discBundlePolar Q k ⁻¹' U) := by
   have hn1 : ((n : ℕ∞ω) + 1) ≤ ∞ := by exact_mod_cast (le_top : n + 1 ≤ ⊤)
   have hP := (contMDiffOn_discBundlePolar IB Q k).of_le hn1
-  refine contMDiffOn_hadamardQuotient
-    (hP.continuousOn.isOpen_inter_preimage (isOpen_lt (by fun_prop) continuous_const) hU) ?_
+  refine contMDiffOn_hadamardQuotient (isOpen_inter_preimage_discBundlePolar IB hU) ?_
     fun φ _ ↦ apply_discBundlePolar_zero h0 φ
   exact hs.comp_contMDiffOn ((hΦ.comp (hP.mono inter_subset_left)) fun p hp ↦ hp.2)
 

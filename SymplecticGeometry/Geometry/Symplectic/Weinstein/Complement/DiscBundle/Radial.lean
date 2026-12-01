@@ -221,6 +221,24 @@ theorem discBundleRadialPartialDiffeomorph_target :
       (discBundlePolarPartialDiffeomorph IB Q k).target :=
   (rfl)
 
+/-- A point of the disc bundle lies in the image of the radial partial diffeomorphism exactly when
+its vector has positive norm. -/
+theorem mem_discBundleRadialPartialDiffeomorph_target_iff {y : discBundleOpens Q k} :
+    y ∈ (discBundleRadialPartialDiffeomorph IB Q hk hε).target ↔
+      0 < ‖((ManifoldTotalSpace.homeomorph (PowerModel k) (PowerBundle Q k)).symm y).snd‖ := by
+  rw [discBundleRadialPartialDiffeomorph_target, mem_discBundlePolarPartialDiffeomorph_target_iff]
+
+/-- At a point of the disc bundle whose vector is nonzero, the second coordinate of the inverse of
+the radial partial diffeomorphism, the radial time, is less than `-log (1 - π k ε²)`. -/
+theorem discBundleRadialPartialDiffeomorph_symm_apply_snd_lt {y : discBundleOpens Q k}
+    (hy : 0 < ‖((ManifoldTotalSpace.homeomorph (PowerModel k) (PowerBundle Q k)).symm y).snd‖) :
+    ((discBundleRadialPartialDiffeomorph IB Q hk hε).toPartialEquiv.symm y).2 <
+      -log (1 - π * k * ε ^ 2) := by
+  have h := (discBundleRadialPartialDiffeomorph IB Q hk hε).map_target
+    ((mem_discBundleRadialPartialDiffeomorph_target_iff IB Q hk hε).2 hy)
+  rw [discBundleRadialPartialDiffeomorph_source, mem_ofPred_eq] at h
+  exact h
+
 /-- The inverse of the radial partial diffeomorphism is that of the polar coordinates, followed
 by the radial time on the radius. -/
 @[simp]
