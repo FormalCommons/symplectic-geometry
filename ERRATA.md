@@ -136,6 +136,30 @@ Each entry has this form:
 
 ## atlas/constructing-symplectic-manifolds.md
 
+### Giroux's Lemma 12 does not reach the compactification
+
+- **Where:** [Giroux2017], Section B, the second sentence of Lemma 12 and
+  its use after Proposition 13, for *Stein and Weinstein complements of
+  Donaldson hypersurfaces* in `atlas/constructing-symplectic-manifolds.md`.
+- **Error:** Giroux deduces from Lemma 12 that, when a quasiholomorphic
+  section vanishes transversely and $\varphi=-\log|s|$ is Morse, the
+  Liouville compactification of Proposition 5 is a Weinstein domain. The
+  deduction does not follow as written. Lemma 12 is about the Liouville
+  field of the primitive $\lambda_s$, while the compactification carries
+  the field of $\lambda_s-dh$, with the `h` of Lemma 7 nonzero near the
+  hypersurface; and $\varphi$ is infinite on the boundary of the
+  compactification, while $-|s|^2$, which is finite there, is not smooth
+  on it, since the compactification map is a square root in the radial
+  coordinate.
+- **Fix:** the route of *Giroux's Proposition 13* in
+  `design/stein-weinstein.md`. The field of $\lambda_s-dh$ is the field of
+  Lemma 12 for the section $e^{2\pi i k h}s$, which stays quasiholomorphic
+  when `h` is supported near the hypersurface with `‖s‖ ‖dh‖` small
+  (issues 26a–26c), and near the boundary the function is interpolated
+  with the height of the completion (issue 26f), in
+  `exists_isWeinsteinDomain_compl_zeroSet`.
+- **Issue:** #12634.
+
 ### Sign of the class of the regular fibres of a Lefschetz pencil
 
 - **Where:** `atlas/constructing-symplectic-manifolds.md`, *Donaldson's
