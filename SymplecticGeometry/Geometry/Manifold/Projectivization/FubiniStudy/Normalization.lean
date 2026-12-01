@@ -8,13 +8,11 @@ module
 public import SymplecticGeometry.Geometry.Manifold.Instances.OnePoint
 public import SymplecticGeometry.Geometry.Manifold.Projectivization.FubiniStudy.Basic
 public import TauCeti.Geometry.Manifold.DifferentialForm.Integration.ChangeOfVariables
-public import TauCeti.Geometry.Manifold.DifferentialForm.Integration.UnitSphere
 public import TauCeti.Geometry.Manifold.Instances.OnePoint.FubiniStudy
 public import TauCeti.Geometry.Manifold.Instances.OnePoint.Projectivization
 public import TauCeti.Geometry.Manifold.Instances.OnePoint.Sphere
 public import TauCeti.Geometry.Manifold.Orientation.Sphere
 public import TauCeti.Geometry.Manifold.Projectivization.ProjectiveLine
-import SymplecticGeometry.Geometry.Manifold.Orientation.Sphere
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Pullback.Smooth
 import TauCeti.Geometry.Manifold.DifferentialForm.Integration.Sphere.RiemannSphere
 import TauCeti.Geometry.Manifold.Instances.ComplexProjectiveSpace.HolomorphicSphere
@@ -48,12 +46,7 @@ coordinate `x 0` in Lean.
   south pole (`sphereToProjectiveLine_of_ne_southPole`).
 * `SymplecticGeometry.mpullback_sphereToProjectiveLine_fubiniStudyForm`: `ω_FS` pulls back along
   `sphereToProjectiveLine` to a quarter of the area form `vol(x, ·, ·)` of the round sphere, by
-  `SymplecticGeometry.mpullback_diffeomorphSphere_symm_fubiniStudyForm`, and
-  `sphereToProjectiveLine` preserves the outward-normal orientation of the sphere and the complex
-  orientation of `ℂP¹` (`isOrientationPreservingAt_sphereToProjectiveLine`).
-* `SymplecticGeometry.integralTopForm_fubiniStudyForm_one`: `ω_FS` integrates to `π` over `ℂP¹`
-  with its canonical orientation as a complex manifold, by change of variables along
-  `sphereToProjectiveLine` and the area `4π` of the round sphere.
+  `SymplecticGeometry.mpullback_diffeomorphSphere_symm_fubiniStudyForm`.
 * `SymplecticGeometry.integralTopForm_mpullback_map_fubiniStudyForm`: every line of `ℂPⁿ`, the
   image of `Projectivization.map f hf` for an injective linear `f : ℂ² → ℂⁿ⁺¹`, has area `π`.
   Read on the Riemann sphere through `OnePoint.equivProjectivization`, which preserves the
@@ -61,6 +54,8 @@ coordinate `x 0` in Lean.
   Tau Ceti's form (`fubiniStudyForm_def`), the integral is `π` times that of a sphere class
   (`TauCeti.integralTopForm_mpullback_eq_sphereIntegral`), and a line has area `1` for Tau
   Ceti's form (`TauCeti.ComplexProjectiveSpace.sphereIntegral_fubiniStudyForm_eq_one_of_eq_map`).
+* `SymplecticGeometry.integralTopForm_fubiniStudyForm_one`: `ω_FS` integrates to `π` over `ℂP¹`
+  with its canonical orientation as a complex manifold: the line theorem for `f = LinearMap.id`.
 
 The comparison at the finite points through `TauCeti.SmoothBundleForm.eq_of_forall_mem_dense`
 follows the proof of Tau Ceti's
@@ -295,37 +290,7 @@ theorem mpullback_sphereToProjectiveLine_fubiniStudyForm :
 
 end Stereographic
 
-/-! ### Orientations -/
-
-/-- `sphereToProjectiveLine` preserves orientations: from the outward-normal orientation of the
-unit sphere of `ℝ³`, for the standard orientation of `ℝ³`, to the canonical orientation of
-`ℂP¹` as a complex manifold. -/
-theorem isOrientationPreservingAt_sphereToProjectiveLine (p : sphere (0 : ℝ³) 1) :
-    Manifold.Orientation.IsOrientationPreservingAt (Orientation.sphereOrientation o₃)
-      (complexCurveOrientation (Fin 1 → ℂ) (ℙ ℂ (Fin 2 → ℂ))) sphereToProjectiveLine p := by
-  rw [coe_sphereToProjectiveLine]
-  refine (OnePoint.isOrientationPreservingAt_equivProjectivization _).comp ?_
-  have h := congrFun
-    ((SmoothForm.mpullback_eq_iff _).1 mpullback_diffeomorphSphere_symm_fubiniStudyForm) p
-  rw [Orientation.sphereOrientation_eq_ofTopForm, ← OnePoint.ofTopForm_fubiniStudyForm]
-  exact Manifold.Orientation.isOrientationPreservingAt_ofTopForm_of_mpullback_eq_smul _ _ _ _ _ _
-    (by positivity) h
-
 /-! ### The area of a line -/
-
-/-- **The area of `ℂP¹`.** The Fubini–Study form of `ℂP¹ = ℙ ℂ (Fin 2 → ℂ)` integrates to `π`
-over `ℂP¹` with its canonical orientation as a complex manifold. -/
-theorem integralTopForm_fubiniStudyForm_one :
-    integralTopForm (complexCurveOrientation (Fin 1 → ℂ) (ℙ ℂ (Fin 2 → ℂ)))
-      (fubiniStudyForm 1).val = Real.pi := by
-  have he : Topology.IsOpenEmbedding sphereToProjectiveLine := by
-    simpa using sphereToProjectiveLine.toHomeomorph.isOpenEmbedding
-  rw [← he.integralTopForm_mpullback_of_isOrientationPreservingAt
-      isOrientationPreservingAt_sphereToProjectiveLine (by simp),
-    ← SmoothForm.coe_mpullback _ (sphereToProjectiveLine.contMDiff.of_le le_top),
-    mpullback_sphereToProjectiveLine_fubiniStudyForm, Submodule.coe_smul, integralTopForm_smul,
-    Orientation.integralTopForm_sphereOrientation_sphereVolumeForm]
-  ring
 
 /-- **Every complex line in `ℂPⁿ` has area `π`.** For every injective complex-linear map
 `f : ℂ² → ℂⁿ⁺¹`, the pull-back of the Fubini–Study form of `ℂPⁿ` along the induced embedding
@@ -363,6 +328,15 @@ theorem integralTopForm_mpullback_map_fubiniStudyForm {n : ℕ}
       ComplexProjectiveSpace.isSymplectic_fubiniStudyForm.isClosed hu).trans
       (ComplexProjectiveSpace.sphereIntegral_fubiniStudyForm_eq_one_of_eq_map
         (u := ⟨_, hu.continuous⟩) hf hx), mul_one]
+
+/-- **The area of `ℂP¹`.** The Fubini–Study form of `ℂP¹ = ℙ ℂ (Fin 2 → ℂ)` integrates to `π`
+over `ℂP¹` with its canonical orientation as a complex manifold. -/
+theorem integralTopForm_fubiniStudyForm_one :
+    integralTopForm (complexCurveOrientation (Fin 1 → ℂ) (ℙ ℂ (Fin 2 → ℂ)))
+      (fubiniStudyForm 1).val = Real.pi := by
+  simpa [map_id, SmoothForm.mpullback_id] using
+    integralTopForm_mpullback_map_fubiniStudyForm (n := 1) LinearMap.id
+      (LinearEquiv.refl ℂ _).injective
 
 end SymplecticGeometry
 
