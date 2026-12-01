@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Manifold.ConnectedSum.OrientationPreserving
+public import SymplecticGeometry.Geometry.Manifold.ModelTransport.Remodel
 public import SymplecticGeometry.Geometry.Manifold.Projectivization.Euclidean
 import SymplecticGeometry.Geometry.Manifold.ConnectedSum.EulerCharacteristic
 import TauCeti.Geometry.Manifold.Morse.CWModel
@@ -44,6 +45,10 @@ projective plane.
 * `SymplecticGeometry.isReversedProjectiveSum_zero_iff`,
   `SymplecticGeometry.isReversedProjectiveSum_succ_iff`: the two cases of the definition.
 * `SymplecticGeometry.IsReversedProjectiveSum.succ`: a sum with one more copy.
+* `SymplecticGeometry.IsReversedProjectiveSum.of_diffeomorph`: a sum of `M'` is a sum of `M`
+  when `M` and `M'` are diffeomorphic by an orientation-preserving diffeomorphism;
+  `SymplecticGeometry.IsReversedProjectiveSum.of_remodel` specializes it to the identity of `M`
+  onto the re-modelled manifold `SymplecticGeometry.Remodel Φ M`.
 * `SymplecticGeometry.IsReversedProjectiveSum.eulerChar_eq`: `χ(X) = χ(M) + N`, from the formula
   for the Euler characteristic of a connected sum
   (`TauCeti.ConnectedSum.eulerChar_orientedConnectedSum`) and `χ(ℙ²) = 3`
@@ -153,6 +158,37 @@ theorem IsReversedProjectiveSum.succ {Y : Type} [TopologicalSpace Y] [T2Space Y]
 of the reversed projective plane, by the identity. -/
 theorem isReversedProjectiveSum_refl : IsReversedProjectiveSum oX oX 0 :=
   ⟨Diffeomorph.refl _ _ _, Manifold.Orientation.isOrientationPreservingAt_id oX⟩
+
+/-- **Changing the starting manifold along a diffeomorphism.** If `ψ : M → M'` is a diffeomorphism
+preserving the orientations `oM` and `oM'` at every point, then every sum of `M'` with `N` copies
+of the reversed projective plane is a sum of `M` with `N` copies. The manifolds `M` and `M'` may
+have different models. -/
+theorem IsReversedProjectiveSum.of_diffeomorph {E' : Type*} [NormedAddCommGroup E']
+    [NormedSpace ℝ E'] [FiniteDimensional ℝ E'] {H' : Type*} [TopologicalSpace H']
+    {I' : ModelWithCorners ℝ E' H'} {M' : Type} [TopologicalSpace M'] [ChartedSpace H' M']
+    [IsManifold I' ∞ M'] {oM' : Manifold.Orientation I' M' (Fin 4)}
+    (ψ : M ≃ₘ^∞⟮I, I'⟯ M') (hψ : ∀ x, Manifold.Orientation.IsOrientationPreservingAt oM oM' ψ x) :
+    ∀ {N : ℕ} {X : Type} [TopologicalSpace X] [ChartedSpace (EuclideanSpace ℂ (Fin 2)) X]
+      [IsManifold 𝓘(ℝ, EuclideanSpace ℂ (Fin 2)) ∞ X]
+      {oX : Manifold.Orientation 𝓘(ℝ, EuclideanSpace ℂ (Fin 2)) X (Fin 4)},
+      IsReversedProjectiveSum oM' oX N → IsReversedProjectiveSum oM oX N
+  | 0, _, _, _, _, _, ⟨φ, hφ⟩ =>
+    ⟨ψ.trans φ, fun x ↦ by rw [Diffeomorph.coe_trans]; exact (hφ (ψ x)).comp (hψ x)⟩
+  | _ + 1, _, _, _, _, _, ⟨Y, _, _, _, _, _, _, oY, hY, φ, hφ⟩ =>
+    ⟨Y, inferInstance, inferInstance, inferInstance, inferInstance, inferInstance, inferInstance,
+      oY, hY.of_diffeomorph ψ hψ, φ, hφ⟩
+
+/-- **Changing the model of the starting manifold.** For a diffeomorphism of models `Φ`, if the
+identity of `M` onto its re-modelled copy `Remodel Φ M` preserves the orientations `oM` and `oM'`
+at every point, then every sum of `Remodel Φ M` with `N` copies of the reversed projective plane
+is a sum of `M` with `N` copies. -/
+theorem IsReversedProjectiveSum.of_remodel {E' : Type*} [NormedAddCommGroup E']
+    [NormedSpace ℝ E'] [FiniteDimensional ℝ E'] {H' : Type*} [TopologicalSpace H']
+    {I' : ModelWithCorners ℝ E' H'} (Φ : H ≃ₘ^∞⟮I, I'⟯ H')
+    {oM' : Manifold.Orientation I' (Remodel Φ M) (Fin 4)}
+    (hΦ : ∀ x, Manifold.Orientation.IsOrientationPreservingAt oM oM' (remodelDiffeomorph Φ M) x)
+    {N : ℕ} (h : IsReversedProjectiveSum oM' oX N) : IsReversedProjectiveSum oM oX N :=
+  h.of_diffeomorph (remodelDiffeomorph Φ M) hΦ
 
 /-- **The Euler characteristic of `M # N ℙ²‾`.** If `M` has finite CW type and `X` is a sum of
 `M` with `N` copies of the reversed projective plane, then `χ(X) = χ(M) + N`. The finite CW type
