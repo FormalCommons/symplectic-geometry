@@ -16,9 +16,9 @@ import SymplecticGeometry.Geometry.Symplectic.Lefschetz.Perturbation.SummedZeros
 In Donaldson's construction of Lefschetz pencils, a uniformly transverse pair `s₀ k` is changed
 on finitely many disjoint chart balls of radius `r`, at the zeros of `s₀ k` and at the points of
 the critical set `pencilCriticalSet J k (s₀ k)`, into the summed pair
-`s = s₀ k + ∑ i ∈ S, t i` (see `Perturbation/SummedZeros.lean` and `Perturbation/RegularSet.lean`
-for the three kinds of corrections `t i`). This file collects what the pencil map of `s` does
-away from these centres:
+`s = s₀ k + ∑ i ∈ S, t i`, where each `t i` is a correction of one of three kinds
+(`RescaledUnitaryCharts.IsPairCorrection`, in `Perturbation/PairCorrection.lean`). This file
+collects what the pencil map of `s` does away from these centres:
 
 * it is smooth wherever `s₀ k` does not vanish: the readings of the components of `s` are smooth
   (`IsUniformlyTransversePair.contDiffAt_reading_add_sum`), `s` vanishes exactly where `s₀ k`
@@ -73,7 +73,8 @@ namespace IsUniformlyTransversePair
 /-- **The pencil map of the summed pair is smooth off the base locus.** With the hypotheses of
 `SymplecticGeometry.IsUniformlyTransversePair.setOf_add_sum_apply_eq_zero`, there is `R > 0` such
 that for every `0 < r ≤ R`, for `k` large, for every finite set `S` of indices with centres `x i`,
-shifts `c i` and pairs `t i` of the three kinds listed there, such that the images under
+shifts `c i` and corrections `t i` of `s₀ k` at `x i` with radius `r` and shift `c i` (in the
+sense of `RescaledUnitaryCharts.IsPairCorrection`), such that the images under
 `(D.chart k (x i)).symm` of the closed balls of radius `r` are pairwise disjoint, the pencil map
 of the summed pair `s₀ k + ∑ i ∈ S, t i` is smooth, for the real structure of the projective
 line, at every `y` with `s₀ k y ≠ 0`. -/
@@ -87,15 +88,7 @@ theorem contMDiffAt_pencilMap_add_sum
     ∃ R > 0, ∀ r : ℝ, 0 < r → r ≤ R → ∀ᶠ k : ℕ in Filter.atTop,
       ∀ (S : Finset κ) (x : κ → M) (c : κ → ℂ)
         (t : κ → Π y, PowerBundle P k y × PowerBundle P k y),
-      (∀ i ∈ S,
-        (s₀ k (x i) = 0 ∧ t i = fun y ↦
-          (D.basePointCorrection k (x i) r (fun y ↦ (s₀ k y).1) y,
-            D.basePointCorrection k (x i) r (fun y ↦ (s₀ k y).2) y)) ∨
-        (x i ∈ pencilCriticalSet J k (s₀ k) ∧ ‖s₀ k (x i)‖ ≤ 2 * ‖(s₀ k (x i)).1‖ ∧
-          t i = fun y ↦ (0, -D.criticalPointCorrection k (x i) r (c i) (s₀ k) y)) ∨
-        (x i ∈ pencilCriticalSet J k (s₀ k) ∧ 2 * ‖(s₀ k (x i)).1‖ < ‖s₀ k (x i)‖ ∧
-          t i = fun y ↦
-            (-D.criticalPointCorrection k (x i) r (c i) (fun y ↦ (s₀ k y).swap) y, 0))) →
+      (∀ i ∈ S, D.IsPairCorrection k (s₀ k) r (x i) (c i) (t i)) →
       (S : Set κ).PairwiseDisjoint (fun i ↦ (D.chart k (x i)).symm '' closedBall 0 r) →
       ∀ y, s₀ k y ≠ 0 →
         ContMDiffAt I 𝓘(ℝ, Fin 1 → ℂ) (⊤ : ℕ∞) (pencilMap k (s₀ k + ∑ i ∈ S, t i)) y := by
@@ -117,12 +110,13 @@ namespace RescaledUnitaryCharts.IsUniformlyTransverseQuotientDel
 `SymplecticGeometry.RescaledUnitaryCharts.IsUniformlyTransverseQuotientDel.`
 `norm_dbarFunction_lt_norm_delFunction_add_sum`, there are `R > 0` and `c₀ > 0` such that for
 every `0 < r ≤ R`, for `k` large, for every finite set `S` of indices with centres `x i`, shifts
-`c i` with `‖c i‖ ≤ c₀ * r ^ 2` and pairs `t i` of the three kinds listed there, such that every
-point of `pencilCriticalSet J k (s₀ k)` is some `x i` and the images under
-`(D.chart k (x i)).symm` of the closed balls of radius `r` are pairwise disjoint, every `y` with
-`s₀ k y ≠ 0` outside `pencilCriticalSet J k (s₀ k)` is a regular point of the pencil map of the
-summed pair `s₀ k + ∑ i ∈ S, t i`, and `σ` is nondegenerate on the kernel of the derivative of
-that map at `y`. -/
+`c i` with `‖c i‖ ≤ c₀ * r ^ 2` and corrections `t i` of `s₀ k` at `x i` with radius `r` and
+shift `c i` (in the sense of `IsPairCorrection`), such that every point of
+`pencilCriticalSet J k (s₀ k)` is some `x i` and the images under `(D.chart k (x i)).symm` of the
+closed balls of radius `r` are pairwise disjoint, every `y` with `s₀ k y ≠ 0` outside
+`pencilCriticalSet J k (s₀ k)` is a regular point of the pencil map of the summed pair
+`s₀ k + ∑ i ∈ S, t i`, and `σ` is nondegenerate on the kernel of the derivative of that map at
+`y`. -/
 theorem isRegularPoint_and_isNondegenerate_ker_pencilMap_add_sum [PreconnectedSpace M]
     (hg : ∀ (y : M) (v w : TangentSpace I y), inner ℝ v w = σ.eval₂ y v (J y w))
     (hJ : σ.Compatible J) (hα : IsCircleConnectionForm α) (hρ₀ : 0 < ρ₀) {η η' : ℝ}
@@ -134,15 +128,7 @@ theorem isRegularPoint_and_isNondegenerate_ker_pencilMap_add_sum [PreconnectedSp
     ∃ R > 0, ∃ c₀ > 0, ∀ r : ℝ, 0 < r → r ≤ R → ∀ᶠ k : ℕ in Filter.atTop,
       ∀ (S : Finset κ) (x : κ → M) (c : κ → ℂ)
         (t : κ → Π y, PowerBundle P k y × PowerBundle P k y),
-      (∀ i ∈ S,
-        (s₀ k (x i) = 0 ∧ t i = fun y ↦
-          (D.basePointCorrection k (x i) r (fun y ↦ (s₀ k y).1) y,
-            D.basePointCorrection k (x i) r (fun y ↦ (s₀ k y).2) y)) ∨
-        (x i ∈ pencilCriticalSet J k (s₀ k) ∧ ‖s₀ k (x i)‖ ≤ 2 * ‖(s₀ k (x i)).1‖ ∧
-          t i = fun y ↦ (0, -D.criticalPointCorrection k (x i) r (c i) (s₀ k) y)) ∨
-        (x i ∈ pencilCriticalSet J k (s₀ k) ∧ 2 * ‖(s₀ k (x i)).1‖ < ‖s₀ k (x i)‖ ∧
-          t i = fun y ↦
-            (-D.criticalPointCorrection k (x i) r (c i) (fun y ↦ (s₀ k y).swap) y, 0))) →
+      (∀ i ∈ S, D.IsPairCorrection k (s₀ k) r (x i) (c i) (t i)) →
       (∀ i ∈ S, ‖c i‖ ≤ c₀ * r ^ 2) →
       (∀ a ∈ pencilCriticalSet J k (s₀ k), ∃ i ∈ S, x i = a) →
       (S : Set κ).PairwiseDisjoint (fun i ↦ (D.chart k (x i)).symm '' closedBall 0 r) →
