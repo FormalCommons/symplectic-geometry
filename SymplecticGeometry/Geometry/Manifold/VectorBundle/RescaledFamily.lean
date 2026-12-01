@@ -20,6 +20,7 @@ import TauCeti.Geometry.Manifold.VectorBundle.Submersion
 import TauCeti.Geometry.Manifold.VectorBundle.Tangent.Basic
 import TauCeti.Topology.FiberBundle.Separation
 import SymplecticGeometry.Topology.VectorBundle.Basic
+import TauCeti.Geometry.Manifold.ExtChartAt.Image
 
 /-!
 # The rescaled family of a map near the zero section of a vector bundle
@@ -424,9 +425,8 @@ private theorem isOpen_chartDomain [IsManifold IB ∞ B]
     [ContMDiffVectorBundle ∞ F V IB] [IB.Boundaryless]
     (hψ' : ContMDiffOn (IB.prod 𝓘(ℝ, F)) (IB.prod 𝓘(ℝ, F)) ∞ ψ' U) :
     IsOpen (chartDomain U IB ψ' z₀) :=
-  (contMDiffOn_extChartAt_symm (n := ∞) z₀).continuousOn.isOpen_inter_preimage
-    (isOpen_extChartAt_target z₀)
-    (hψ'.continuousOn.isOpen_inter_preimage U.isOpen (trivializationAt F V z₀.proj).open_source)
+  isOpen_extChartAt_target_inter_preimage
+    (hψ'.continuousOn.isOpen_inter_preimage U.isOpen (trivializationAt F V z₀.proj).open_source) z₀
 
 private theorem contDiffOn_chartFiber [IsManifold IB ∞ B]
     [ContMDiffVectorBundle ∞ F V IB] [IB.Boundaryless]

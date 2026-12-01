@@ -27,6 +27,7 @@ import SymplecticGeometry.Analysis.Calculus.Jet.Sub
 import SymplecticGeometry.Analysis.Complex.Wirtinger.Basic
 import SymplecticGeometry.Analysis.Complex.Wirtinger.Comp
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.Chart
+import TauCeti.Geometry.Manifold.ExtChartAt.Image
 
 /-!
 # The chart along a disc
@@ -526,8 +527,7 @@ private theorem exists_eventually_norm_conjWirtingerDeriv_extChartAt_le {N : ℕ
   have hκ (x : M) : extChartAt 𝓘(ℝ, E) x = extChartAt 𝓘(ℂ, E) x := by
     rw [← modelWithCornersSelf_restrictScalars (𝕜 := ℝ) (𝕜' := ℂ),
       ModelWithCorners.extChartAt_restrictScalars]
-  have hT : IsOpen T := (continuousOn_extChartAt_symm x₂).isOpen_inter_preimage
-    (isOpen_extChartAt_target x₂) (isOpen_extChartAt_source x₁)
+  have hT : IsOpen T := isOpen_extChartAt_target_inter_preimage (isOpen_extChartAt_source x₁) x₂
   have hτ : ContDiffOn ℂ 1 τ T := by
     have h := contDiffOn_ext_coord_change (I := 𝓘(ℂ, E)) (n := 1) x₁ x₂
     simp only [PartialEquiv.trans_source, PartialEquiv.symm_source] at h

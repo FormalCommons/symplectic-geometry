@@ -18,6 +18,7 @@ import TauCeti.Analysis.Calculus.ParametricIntegral.Basic
 import TauCeti.Geometry.Manifold.ContMDiff.ParametricIntegral.Weighted
 import TauCeti.Geometry.Manifold.ContMDiff.PartialDeriv
 import TauCeti.Topology.Algebra.ConstMulAction
+import TauCeti.Geometry.Manifold.ExtChartAt.Image
 
 /-!
 # Smoothness of the equivariant average of a map
@@ -123,8 +124,7 @@ private theorem integral_apply_inv_smul_extChartAt [IG.Boundaryless]
     hφ.comp (hact.mono fun p hp ↦ ⟨hp.1, mem_univ _⟩) fun p hp ↦ hp.2
   -- The set `V` of chart points whose orbit lies in `U`.
   let V : Set E := χ.target ∩ χ.symm ⁻¹' {y | ∀ k : G, k • y ∈ U}
-  have hV : IsOpen V := (continuousOn_extChartAt_symm y₀).isOpen_inter_preimage
-    (isOpen_extChartAt_target y₀) (isOpen_setOf_forall_smul_mem hU)
+  have hV : IsOpen V := isOpen_extChartAt_target_inter_preimage (isOpen_setOf_forall_smul_mem hU) y₀
   have hVW {w : E} (hw : w ∈ V) (k : G) : (w, k) ∈ W := ⟨hw.1, hw.2 k⟩
   have hΨV (k : G) : ContDiffOn ℝ n (fun w ↦ Ψ (w, k)) V := by
     rw [← contMDiffOn_iff_contDiffOn]
