@@ -19,6 +19,7 @@ import SymplecticGeometry.Topology.Algebra.Module.Alternating.Basic
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.Hermitian.FundamentalVectorField
 import SymplecticGeometry.Geometry.Manifold.DeRham.Circle
 import SymplecticGeometry.Geometry.Manifold.FiberBundle.Basic
+import SymplecticGeometry.Geometry.Manifold.VectorBundle.CovariantDerivative.UnitSection
 
 /-!
 # The connection form on the unit circle bundle of a power of a principal circle bundle
@@ -247,8 +248,7 @@ theorem sphereConnectionFormAt_apply_mfderiv
   -- Along `x ↦ ⟨x, τ x⟩`, the projection is the identity and `V` is `u`. The fibre of the
   -- covariant derivative along a map depends on the map, so the real value is moved along `hg`.
   rw [sphereConnectionFormAt_apply, ← ContinuousLinearMap.comp_apply, ← hc,
-    CovariantDerivative.phaseForm_apply, smul_apply,
-    ContinuousLinearMap.id_apply, ← (powerConnection α k).alongMap_id hσ]
+    CovariantDerivative.phaseForm_smul_id_apply, ← (powerConnection α k).alongMap_id hσ]
   exact congrArg (fun g : B → TotalSpace Circle (Fiber ℂ (PowerModel k) (PowerBundle Q k) ℂ) ↦
     ⟪Complex.I • (g y).snd.frame 1,
       (powerConnection α k).alongMap IB (fun x ↦ (g x).proj) (fun x ↦ (g x).snd.frame 1) y v⟫_ℝ) hg
