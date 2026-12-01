@@ -53,7 +53,10 @@ of the metric on `f *ᵖ V` with that of `V` is needed.
   `Bundle.ContMDiffRiemannianMetric.isConnectionCurvature_iff`: a two-form is the curvature of a
   connection form on the unitary frame bundle, which for a closed form `σ` holds exactly when
   `-(2π)⁻¹ [σ]` is the real first Chern class. Such a form is closed
-  (`Bundle.ContMDiffRiemannianMetric.IsConnectionCurvature.mem_closedForms`).
+  (`Bundle.ContMDiffRiemannianMetric.IsConnectionCurvature.mem_closedForms`), and it is the
+  curvature of a connection form on the unitary frame bundle with the instances of
+  `SymplecticGeometry.Bundle.ContMDiffHermitianMetric`
+  (`Bundle.ContMDiffRiemannianMetric.IsConnectionCurvature.exists_isCircleConnectionForm`).
 * `Bundle.ContMDiffRiemannianMetric.realFirstChernClass_eq_map_of_equiv`: for smooth `ℂ`-linear
   isomorphisms `V' x ≃ V (f x)` of smooth Hermitian line bundles over a smooth map `f`, the real
   first Chern class of `V'` is the pull-back along `f` of that of `V`.
@@ -145,6 +148,19 @@ theorem _root_.Bundle.ContMDiffRiemannianMetric.isConnectionCurvature_def
         contMDiffFiberBundle_circleFiber
       IsCircleConnectionCurvature (Fiber ℂ F V ℂ) σ :=
   Iff.rfl
+
+omit [FiniteDimensional ℝ EB] [T2Space B] [SigmaCompactSpace B] in
+open scoped ContMDiffHermitianMetric in
+/-- If `σ` is the curvature of a unitary connection on `(V, g)`, then some connection form `α` on
+the principal `Circle`-bundle of `g`-unitary frames of `V`, with the instances of the class
+`SymplecticGeometry.Bundle.ContMDiffHermitianMetric` for `(g, hI)`, has curvature `σ`. -/
+theorem _root_.Bundle.ContMDiffRiemannianMetric.IsConnectionCurvature.exists_isCircleConnectionForm
+    {σ : SmoothForm IB B ℝ 2} (h : g.IsConnectionCurvature hI σ) :
+    letI : ContMDiffHermitianMetric IB ∞ F V := ⟨g, hI⟩
+    ∃ (α : SmoothForm (IB.prod (𝓡 1)) (ManifoldTotalSpace Circle (Fiber ℂ F V ℂ)) ℝ 1)
+      (hα : IsCircleConnectionForm α), hα.curvature = σ := by
+  let : ContMDiffHermitianMetric IB ∞ F V := ⟨g, hI⟩
+  exact (isCircleConnectionCurvature_def _ σ).1 ((g.isConnectionCurvature_def hI σ).1 h)
 
 omit [FiniteDimensional ℝ EB] [T2Space B] [SigmaCompactSpace B] in
 open scoped ContMDiffHermitianMetric in

@@ -314,9 +314,8 @@ theorem apply_tubePolarMap_eq_smul
         (fun p ↦ s (Ψ (discBundlePolar Q k p))) p :=
   (smul_hadamardQuotient_discBundlePolar h0 p).symm
 
-variable [IsManifold I ∞ M] [∀ b, Nonempty (Q b)]
+variable [IsManifold I ∞ M]
   {αQ : SmoothForm (IB.prod (𝓡 1)) (ManifoldTotalSpace Circle Q) ℝ 1} in
-omit [∀ b, Nonempty (Q b)] in
 /-- **The pulled-back symplectic form in polar coordinates.** For `k ≠ 0`, a two-form `τ` on `B`
 with `k F_{αQ} = -(2 π k) τ`, and `Ψ` symplectic on its source from the model form
 `modelForm k τ _` to a two-form `σ` on `M`, the pull-back of `σ` along `tubePolarMap` is the
@@ -349,9 +348,8 @@ theorem mpullback_tubePolarMap_eq_mextDerivₗ_spherePrimitive (hk : k ≠ 0)
   rw [← mpullback_sphereScale_modelForm_eq_mextDerivₗ_spherePrimitive hk hαQ hcurv]
   exact SmoothForm.mpullback_mpullback_of_comp_eq _ _ _ _ hcomp _
 
-variable [IsManifold I ∞ M] [FiniteDimensional ℝ E] [∀ b, Nonempty (Q b)]
+variable [IsManifold I ∞ M] [FiniteDimensional ℝ E]
   {αQ : SmoothForm (IB.prod (𝓡 1)) (ManifoldTotalSpace Circle Q) ℝ 1} in
-omit [∀ b, Nonempty (Q b)] in
 /-- **The differential of the polar map of the tube is onto off the slice.** Under the hypotheses
 of `mpullback_tubePolarMap_eq_mextDerivₗ_spherePrimitive`, if `τ` is nondegenerate, then at each
 point `p = (φ, r)` of `polarQuotientOpens` with `r ≠ 0` the differential of `tubePolarMap` is
@@ -520,8 +518,6 @@ theorem mfderiv_toNonzeroOpensHadamardQuotient_apply
   rw [← Manifold.mfderiv_subtype_val_comp_apply]
   exact congrFun (congrArg DFunLike.coe (mfderiv_id (I := (IB.prod (𝓡 1)).prod 𝓘(ℝ)))) v
 
-variable [∀ b, Nonempty (Q b)]
-
 variable (α k) in
 /-- **The difference of the polar primitives.** On `polarQuotientOpens`, the one-form
 `λ̂ - λ₀`, where `λ̂` is the primitive `zeroSetPrimitive` of the pulled-back connection form
@@ -543,7 +539,6 @@ def polarPrimitiveDifference (hα : IsCircleConnectionForm α) (hαQ : IsCircleC
           (contMDiff_hadamardQuotient_tubePolarMap hs h0))) -
     SmoothForm.mpullback Subtype.val contMDiff_subtypeVal (spherePrimitive k hαQ)
 
-omit [∀ b, Nonempty (Q b)] in
 theorem polarPrimitiveDifference_def (hα : IsCircleConnectionForm α)
     (hαQ : IsCircleConnectionForm αQ)
     (hs : ContMDiff I (I.prod 𝓘(ℝ, PowerModel k)) ∞
@@ -562,7 +557,6 @@ theorem polarPrimitiveDifference_def (hα : IsCircleConnectionForm α)
   (rfl)
 
 variable (α k) in
-omit [∀ b, Nonempty (Q b)] in
 /-- The value of `polarPrimitiveDifference` on a tangent vector: that of the primitive of the
 pulled-back connection form and of the Hadamard quotient, minus that of `spherePrimitive`. -/
 theorem polarPrimitiveDifference_apply (hα : IsCircleConnectionForm α)
@@ -584,7 +578,6 @@ theorem polarPrimitiveDifference_apply (hα : IsCircleConnectionForm α)
     mfderiv_toNonzeroOpensHadamardQuotient_apply]
   rfl
 
-omit [∀ b, Nonempty (Q b)] in
 variable (α k) in
 /-- **The difference of the polar primitives off the slice.** At a point `p = (φ, r)` of
 `polarQuotientOpens` with `r ≠ 0`, the value of `polarPrimitiveDifference` on `v` is that of
@@ -607,7 +600,6 @@ theorem polarPrimitiveDifference_apply_of_ne_zero (hα : IsCircleConnectionForm 
       (tubePolarMap_mem_nonzeroOpens hs h0 hp) v]
 
 variable (α k) [I.Boundaryless] in
-omit [∀ b, Nonempty (Q b)] in
 /-- **The difference of the polar primitives is closed.** For `k ≠ 0`, a circle connection form
 `α` on `P` with curvature `-(2 π) σ`, a two-form `τ` on `B` with `k F_{αQ} = -(2 π k) τ`, and `Ψ`
 symplectic on its source from the model form `modelForm k τ _` to `σ`, the one-form

@@ -42,6 +42,11 @@ curvatures (`SymplecticGeometry.isCircleConnectionCurvature_iff`).
 The Euler class of `L` is `-a`, not `a`: the bundle with curvature `-2π i σ` has real first Chern
 class `[σ]`, and its Euler class is minus the integral class that lifts it.
 
+So a property of `a` follows from the same property of `-e(V)` for every smooth Hermitian line
+bundle `V` on which `-2π σ` is the curvature of a unitary connection
+(`SymplecticGeometry.exists_prequantumLineBundle_elim`), which spares its users the instances of
+the pull-back bundle.
+
 ## References
 
 * [D. McDuff and D. Salamon, *Introduction to Symplectic Topology*][McDuffSalamon2017], §7.4
@@ -98,6 +103,45 @@ theorem exists_prequantumLineBundle (σ : SmoothForm I M ℝ 2) (hσ : σ ∈ cl
     ← _root_.map_smul, SetLike.mk_smul_mk]
   congr 2
   rw [smul_smul, neg_mul_neg, inv_mul_cancel₀ (by simp [Real.pi_ne_zero]), one_smul]
+
+attribute [local instance] finrank_real_complex_fact' in
+/-- **Reduction to Hermitian line bundles.** Let `M` be a compact boundaryless smooth manifold,
+`σ` a closed two-form on `M`, and `a ∈ H²(M; ℤ)` (with `ULift ℤ` values) an integral lift of
+`[σ]`. A property `p` of degree-two integral classes holds for `a` if it holds for minus the
+Euler class of every smooth complex line bundle `V` with a smooth metric `g`, invariant under
+multiplication by `i`, such that `-2π σ` is the curvature of a unitary connection on `(V, g)`.
+
+The prequantum line bundle of `SymplecticGeometry.exists_prequantumLineBundle` is such a bundle,
+with Euler class `-a`.
+
+Apply it as `refine exists_prequantumLineBundle_elim σ hσ a ha fun F ↦ fun V ↦ fun g hI h ↦ ?_`:
+with the nested lambdas Lean introduces the instance binders of the hypothesis itself, so a
+proof does not depend on how many there are. -/
+@[elab_as_elim]
+theorem exists_prequantumLineBundle_elim (σ : SmoothForm I M ℝ 2) (hσ : σ ∈ closedForms I M 2)
+    (a : (TopCat.of M).singularCohomology (ModuleCat.of ℤ (ULift.{0} ℤ)) ℤ
+      (ModuleCat.of ℤ (ULift.{0} ℤ)) 2)
+    (ha : (TopCat.of M).singularCohomologyRealImageAddMonoidHom 2 a =
+      deRhamHom I M 2 (deRhamCohomology.mk I 2 ⟨σ, hσ⟩))
+    {p : (TopCat.of M).singularCohomology (ModuleCat.of ℤ (ULift.{0} ℤ)) ℤ
+      (ModuleCat.of ℤ (ULift.{0} ℤ)) 2 → Prop}
+    (h : ∀ (F : Type) [NormedAddCommGroup F] [NormedSpace ℝ F] [NormedSpace ℂ F]
+      [IsScalarTower ℝ ℂ F] [Fact (finrank ℂ F = 1)]
+      (V : M → Type) [∀ x, AddCommGroup (V x)] [∀ x, Module ℝ (V x)] [∀ x, Module ℂ (V x)]
+      [∀ x, IsScalarTower ℝ ℂ (V x)] [∀ x, TopologicalSpace (V x)]
+      [∀ x, IsTopologicalAddGroup (V x)] [∀ x, ContinuousSMul ℝ (V x)]
+      [TopologicalSpace (TotalSpace F V)] [FiberBundle F V] [VectorBundle ℂ F V]
+      [ContMDiffVectorBundle ∞ F V I] (g : ContMDiffRiemannianMetric I ∞ F V)
+      (hI : ∀ x (v w : V x), g.inner x (Complex.I • v) (Complex.I • w) = g.inner x v w),
+      g.IsConnectionCurvature hI (-(2 * Real.pi) • σ) →
+        p (-complexEulerClass (r := 0) F V Fact.out)) :
+    p a := by
+  obtain ⟨N, f, hf, g, hI, he, hcurv⟩ := exists_prequantumLineBundle σ hσ a ha
+  have := _root_.Bundle.Pullback.contMDiffVectorBundle (F := ℂ)
+    (E := (twistCore (𝕜 := ℂ) (n := N) 1).Fiber) hf
+  have : Fact (finrank ℂ ℂ = 1) := ⟨finrank_self ℂ⟩
+  rw [← neg_neg a, ← he]
+  exact h ℂ _ g hI hcurv
 
 end SymplecticGeometry
 
