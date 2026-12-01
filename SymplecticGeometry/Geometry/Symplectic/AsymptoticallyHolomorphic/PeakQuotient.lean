@@ -46,6 +46,8 @@ difference.
   whole model connection of `q * G` at `z` has operator norm at most
   `G z * (‖dq_z‖ + ‖z‖ ‖q z‖ / 2)`
   (`SymplecticGeometry.norm_modelConnection_mul_gaussian_le`).
+* `SymplecticGeometry.modelDel_mul_gaussian_zero_of_isComplexLinear`: for `ℓ` complex linear
+  for `J₀`, the model `∂` of `ℓ * G` at `0` is `ℓ`.
 * `SymplecticGeometry.exists_jetNormAt_div_peakFunction_le`: on the closed ball of radius `R` and
   for `R < k ^ (1 / 6)`, the `r`-jet norm of `f / peakFunction k` is at most `C` times that
   of `f`.
@@ -180,6 +182,17 @@ theorem mul_sub_le_norm_modelDel_mul_gaussian {q : StdSpace ι → ℂ} {z : Std
     exact mul_le_mul_of_nonneg_right (norm_gaussianConnectionForm_le z) (norm_nonneg _)
   have h2 := norm_sub_le_norm_add (flatDel q z) (q z • gaussianConnectionForm z)
   linarith
+
+/-- **The model `∂` at the origin of a complex-linear map times the Gaussian.** For `ℓ` complex
+linear for `J₀` and multiplication by `i`, the model `∂` of `z ↦ ℓ z * exp (-‖z‖ ^ 2 / 4)` at `0`
+is `ℓ`. -/
+theorem modelDel_mul_gaussian_zero_of_isComplexLinear {ℓ : StdSpace ι →L[ℝ] ℂ}
+    (hℓ : IsComplexLinear (stdComplexStructure ι).toLinearMap
+      (AlmostComplexStructure.ofComplexModule ℂ).toLinearMap (ℓ : StdSpace ι →ₗ[ℝ] ℂ)) :
+    modelDel (fun y ↦ ℓ y * (Real.exp (-‖y‖ ^ 2 / 4) : ℂ)) 0 = ℓ := by
+  rw [modelDel_mul_gaussian ℓ.differentiableAt, flatDel_eq_of_isComplexLinear hℓ]
+  ext v
+  simp
 
 /-- **An upper bound on the model connection of a product with the Gaussian.** For `q`
 differentiable at `z` and `G = exp (-‖·‖ ^ 2 / 4)`, the operator norm of the model connection of

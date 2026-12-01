@@ -68,7 +68,13 @@ The `r`-jet norm of the `∂̄` reading, `D.dbarJetNorm k r s x`, is its jet nor
 nonnegative and monotone in `r`, vanishes on the zero section, is unchanged by negation, scales by
 `‖c‖` under multiplication by `c : ℂ`, and satisfies the triangle inequality for sections whose
 readings are differentiable near `0` and whose `∂̄` readings are `C^r` at `0`, also over finite
-sums.
+sums. On a boundaryless manifold, for `0 < ρ₀`, it is at most a constant, depending only on `D`
+and `r`, times the `(r + 1)`-jet norm of `s`, for `k₀ ≤ k` with `k ≠ 0` and readings that are
+`C^(r + 1)` at `0`
+(`SymplecticGeometry.RescaledUnitaryCharts.exists_dbarJetNorm_le_jetNorm`): this combines
+`SymplecticGeometry.exists_jetNormAt_modelDbarWith_le` with the uniform bound on the jets of the
+pushed-forward structure
+(`SymplecticGeometry.RescaledUnitaryCharts.exists_jetNormAt_chartPushforward_le`).
 
 These are the chart norms by which the estimates on asymptotically holomorphic sequences of
 sections are stated, in the rescaled metrics `k ω(·, J ·)`.
@@ -818,6 +824,30 @@ theorem dbarJetNorm_congr_of_eventuallyEq {k : ℕ} (hk : k₀ ≤ k) (r : ℕ) 
   rw [← D.chart_symm_zero hk x] at h
   rw [dbarJetNorm_def, dbarJetNorm_def, jetNormAt_congr_of_eventuallyEq r
     (D.dbarReading_eventuallyEq (D.reading_eventuallyEq (D.zero_mem_chart_target hk x) h))]
+
+/-- **The jets of `∂̄ s` are bounded by those of `s`.** On a boundaryless manifold, for `0 < ρ₀`
+and every order `r` there is a constant `C ≥ 0`, independent of `k ≥ k₀` with `k ≠ 0`, of the
+centre `x` and of the section `s`, such that if the reading of `s` in the chart centred at `x` is
+`C^(r + 1)` at `0`, the `r`-jet norm of `∂̄ s` at `x` is at most `C` times the `(r + 1)`-jet norm
+of `s` at `x`. -/
+theorem exists_dbarJetNorm_le_jetNorm [I.Boundaryless] (hρ₀ : 0 < ρ₀) (r : ℕ) :
+    ∃ C : ℝ, 0 ≤ C ∧ ∀ {k : ℕ}, k₀ ≤ k → k ≠ 0 → ∀ (x : M) (s : Π y, PowerBundle P k y),
+      ContDiffAt ℝ (r + 1 : ℕ) (D.reading k x s) 0 →
+        D.dbarJetNorm k r s x ≤ C * D.jetNorm k (r + 1) s x := by
+  obtain ⟨A, hA0, hA⟩ := exists_jetNormAt_modelDbarWith_le (ι := ι) r
+  obtain ⟨B, hB⟩ := D.exists_jetNormAt_chartPushforward_le r
+  refine ⟨A * max 1 B, by positivity, fun {k} hk hk0 x s hs ↦ ?_⟩
+  set Jp := J.chartPushforward (D.chart k x).toOpenPartialHomeomorph
+  have : (0 : ℝ) < k := by exact_mod_cast Nat.pos_of_ne_zero hk0
+  have hJ : ContDiffAt ℝ r Jp 0 :=
+    (J.contDiffAt_chartPushforward (D.chart k x) (D.zero_mem_chart_target hk x)).of_le
+      (by exact_mod_cast le_top)
+  have hJB : jetNormAt ℝ r Jp 0 ≤ B := hB hk x (mem_ball_self (by positivity))
+  rw [dbarJetNorm_def, funext (D.dbarReading_def k x s), jetNorm_def]
+  refine (hA Jp _ hs hJ).trans ?_
+  rw [norm_zero, add_zero, mul_one]
+  have := jetNormAt_nonneg (𝕜 := ℝ) (r + 1) (D.reading k x s) 0
+  gcongr
 
 /-! ### Products with complex functions -/
 
