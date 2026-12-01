@@ -269,8 +269,7 @@ theorem exists_pos_setOf_abs_lt_subset_polarQuotientOpens [CompactSpace B]
     rw [Real.dist_0_eq_abs]
     exact (show |p.2| < min r₁ ε from hp).trans_le (min_le_right _ _))
   refine ⟨hpk, hΨ ?_, h p.1 p.2 ((show |p.2| < min r₁ ε from hp).trans_le (min_le_left _ _))⟩
-  rw [mem_ofPred_eq, val_discBundlePolar hpk, Homeomorph.symm_apply_apply,
-    Bundle.norm_sphereScale]
+  rw [mem_ofPred_eq, norm_snd_discBundlePolar, ite_eq_left hpk]
   exact ((show |p.2| < min r₁ ε from hp).trans_le (min_le_left _ _)).trans_le hr₁₀
 
 variable (Ψ) in
