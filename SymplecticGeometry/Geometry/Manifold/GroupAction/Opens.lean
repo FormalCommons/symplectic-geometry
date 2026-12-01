@@ -5,7 +5,6 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import TauCeti.Geometry.Manifold.DifferentialForm.Pullback.Smooth
 public import TauCeti.Geometry.Manifold.GroupAction.Restrict
 import TauCeti.Geometry.Manifold.SmoothEmbedding.Basic
 
@@ -28,11 +27,6 @@ smooth embedding (`Manifold.IsSmoothEmbedding.of_opens`). Tau Ceti's
 an invariant open subset of its space, and Tau Ceti's
 `TopologicalSpace.Opens.contMDiffSMul_invariantCore` the joint case on an invariant core.
 
-Pulling back along a smooth map keeps invariance of forms, one element at a time: if
-`f : N → M` is smooth with `f (g • x) = g • f x` for some `g`, and a form on `M` is invariant
-under `g • ·`, then its pullback to `N` is invariant under `g • ·` on `N`. Restricting to `U` is
-the case of the inclusion.
-
 ## Main results
 
 * `Manifold.IsSmoothEmbedding.contMDiffConstSMul`: an action by `C^n` maps restricts to an
@@ -40,8 +34,6 @@ the case of the inclusion.
 * `TopologicalSpace.Opens.contMDiffSMul_of_coe_smul`: a `C^n` action on `M` gives a `C^n` action
   on `U`.
 * `TopologicalSpace.Opens.contMDiffConstSMul_of_coe_smul`: the same for actions by `C^n` maps.
-* `TauCeti.SmoothForm.mpullback_smul_mpullback`: the pullback of an invariant form along an
-  equivariant smooth map is invariant.
 
 ## References
 
@@ -105,29 +97,5 @@ instance [ContMDiffConstSMul I' n G M] : ContMDiffConstSMul I' n G (U.invariantC
   contMDiffConstSMul_of_coe_smul (coe_smul_invariantCore U)
 
 end TopologicalSpace.Opens
-
-namespace TauCeti.SmoothForm
-
-variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
-  {H : Type*} [TopologicalSpace H] {I : ModelWithCorners ℝ E H}
-  {M : Type*} [TopologicalSpace M] [ChartedSpace H M] [IsManifold I ∞ M]
-  {E' : Type*} [NormedAddCommGroup E'] [NormedSpace ℝ E']
-  {H' : Type*} [TopologicalSpace H'] {I' : ModelWithCorners ℝ E' H'}
-  {N : Type*} [TopologicalSpace N] [ChartedSpace H' N] [IsManifold I' ∞ N]
-  {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F] {k : ℕ}
-  {G : Type*} [SMul G M] [ContMDiffConstSMul I ∞ G M]
-
-/-- Let `f : N → M` be a smooth map with `f (g • x) = g • f x` for one `g`, where every `g • ·`
-is smooth on `M` and on `N`. If a smooth form `α` on `M` is invariant under pullback along `g • ·`,
-then so is its pullback to `N` along `f`. -/
-theorem mpullback_smul_mpullback [SMul G N] [ContMDiffConstSMul I' ∞ G N] {f : N → M}
-    (hf : ContMDiff I' I ∞ f) {g : G} (h : ∀ x : N, f (g • x) = g • f x)
-    {α : SmoothForm I M F k}
-    (hα : mpullback (fun x : M ↦ g • x) (contMDiff_const_smul g) α = α) :
-    mpullback (fun x : N ↦ g • x) (contMDiff_const_smul g) (mpullback f hf α) =
-      mpullback f hf α := by
-  rw [mpullback_mpullback_of_comp_eq _ _ hf (contMDiff_const_smul g) (funext h), hα]
-
-end TauCeti.SmoothForm
 
 end

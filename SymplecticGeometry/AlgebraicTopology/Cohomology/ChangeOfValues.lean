@@ -6,7 +6,6 @@ Authors: The FormalCommons contributors
 module
 
 public import TauCeti.AlgebraicTopology.Cohomology.Cup.Basic
-import SymplecticGeometry.Algebra.Homology.Monoidal.CupChangeOfValues
 
 /-!
 # Change of cochain values in singular cohomology
@@ -16,8 +15,10 @@ For a morphism `g : M ⟶ M'` of cochain values, composing cochains with `g` is 
 `e : M ≅ M'` gives the isomorphism `TopCat.singularCohomologyValueIso`. This is the counterpart
 of Tau Ceti's change of chain coefficients `TopCat.singularCohomologyChainCoefficientIso`. It is
 natural in the space, and it carries cup products along a pairing `μ` to cup products along a
-pairing `μ'` whenever the morphisms of values intertwine them, `(g₁ ⊗ g₂) ≫ μ' = μ ≫ g`; this is
-the singular case of `TauCeti.ChainComplex.cup_homologyMap_linearYonedaObjMap`.
+pairing `μ'` whenever the morphisms of values intertwine them, `(g₁ ⊗ g₂) ≫ μ' = μ ≫ g`. The
+proof combines Tau Ceti's `TopCat.singularCup_homologyMap_linearYonedaObjMap_left`,
+`TopCat.singularCup_homologyMap_linearYonedaObjMap_right` and
+`TopCat.homologyMap_linearYonedaObjMap_singularCup`.
 
 ## Main definitions
 
@@ -123,8 +124,9 @@ theorem singularCup_singularCohomologyValueMap (X : TopCat.{w}) (k : Type*) [Com
     X.singularCup k u μ' p q n h (X.singularCohomologyValueMap R k g₁ p a)
         (X.singularCohomologyValueMap S k g₂ q b) =
       X.singularCohomologyValueMap T k g n (X.singularCup k u μ p q n h a b) := by
-  rw [TauCeti.singularCup_def, TauCeti.singularCup_def]
-  exact TauCeti.ChainComplex.cup_homologyMap_linearYonedaObjMap _ hμ p q n h a b
+  rw [singularCup_homologyMap_linearYonedaObjMap_left,
+    singularCup_homologyMap_linearYonedaObjMap_right,
+    homologyMap_linearYonedaObjMap_singularCup, ← Category.assoc, ← tensorHom_def', hμ]
 
 end TopCat
 

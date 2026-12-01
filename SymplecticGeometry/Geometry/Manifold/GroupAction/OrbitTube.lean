@@ -20,6 +20,7 @@ import SymplecticGeometry.Geometry.Lie.Subgroup.BalancedProduct
 import SymplecticGeometry.Geometry.Manifold.ContMDiff.Submodule
 import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.Basic
 import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.MFDeriv
+import TauCeti.Geometry.Manifold.GroupAction.Slice.Theorem
 import TauCeti.Geometry.Manifold.MFDeriv.Curve
 
 /-!
@@ -667,7 +668,9 @@ every class `[g, v]` with `v ∈ U'`. Indeed it is one at `[1, 0]`
 (`isLocalDiffeomorphAt_tubeMap_mk_one`), hence at `[1, v]` for `v` near `0`, and the set of such
 `v` is invariant under the stabilizer because `[1, h • v] = h • [1, v]` and local diffeomorphy of
 the equivariant tube map is `G`-invariant (`SymplecticGeometry.isLocalDiffeomorphAt_smul_iff`);
-the same invariance then moves `[1, v]` to `[g, v] = g • [1, v]`. -/
+and Tau Ceti's
+`TauCeti.BalancedProduct.isLocalDiffeomorphAt_liftRightTranslation_of_isLocalDiffeomorphAt_one`
+then moves `[1, v]` to `[g, v] = g • [1, v]`. -/
 theorem exists_sliceDomain_isLocalDiffeomorphAt_tubeMap [CompleteSpace E'] [IsManifold I' ∞ M]
     [T2Space M] [I'.Boundaryless]
     (hV : IsCompl ((InfinitesimalAction.fundamental I G I' M).orbitTangent x) V)
@@ -711,8 +714,9 @@ theorem exists_sliceDomain_isLocalDiffeomorphAt_tubeMap [CompleteSpace E'] [IsMa
     exact U.isLocalDiffeomorphAt_tubeMap_mk_one F hV rfl
   · rintro g z ⟨w, hw, hwz⟩
     obtain rfl := hinj hwz
-    rw [tubeMap_def, BalancedProduct.isLocalDiffeomorphAt_liftRightTranslation_mk_iff F g]
-    exact hw
+    simp only [W, mem_ofPred_eq, tubeMap_def] at hw
+    rw [tubeMap_def]
+    exact BalancedProduct.isLocalDiffeomorphAt_liftRightTranslation_of_isLocalDiffeomorphAt_one hw g
 
 end Differential
 
