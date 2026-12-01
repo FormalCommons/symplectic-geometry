@@ -114,8 +114,7 @@ theorem adjunction_formula [T2Space M] [CompactSpace M] [ConnectedSpace M]
   have : Fact (finrank ℝ (EuclideanSpace ℝ (Fin 2) × ℂ) = 2 * finrank ℂ G) :=
     ⟨by rw [finrank_prod, finrank_euclideanSpace_fin, Complex.finrank_real_complex,
       ← Fact.out (p := finrank ℝ E = 2 * finrank ℂ G), hE]⟩
-  have : Fact (finrank ℝ (EuclideanSpace ℝ (Fin 2)) = 2 * finrank ℂ ℂ) :=
-    ⟨by rw [finrank_euclideanSpace_fin, finrank_self]⟩
+  have := Complex.fact_finrank_eq_two_mul_finrank_self (finrank_euclideanSpace_fin (𝕜 := ℝ))
   set oₕ := o.toHomologicalOrientation finrank_euclideanSpace_fin
   obtain ⟨ω, hω⟩ := (J.pullbackComplexStructure f f.contMDiff).exists_compatible
   -- `⟨c₁(TX, J), f_*[M]⟩` is the first Chern number of `(f *ᵖ TX, ω)`.
