@@ -87,7 +87,8 @@ theorem sectionIndex_eq_sign_det_of_hasFDerivAt_of_eventually
     have hfx : f (φ x) = (e (TotalSpace.mk' F x (s x))).2 := by
       simp only [hf]
       rw [φ.left_inv hxφ]
-    rw [hfx, h0, ← Trivialization.linearEquivAt_apply (R := ℝ) _ _ hxe, map_zero]
+    rw [hfx]
+    exact (e.snd_apply_eq_zero_iff ℝ (v := TotalSpace.mk' F x (s x)) hxe).2 h0
   refine sectionIndex_eq_sign_det_of_hasFDerivAt o hF oM hs e φ hUo hzU hUz hsz
     (fun x hx ↦ (hUsub hx).1) (fun x hx ↦ (hUsub hx).2.1) (fun x hx ↦ (hUsub hx).2.2.1 _) ?_ hA
     hdet
