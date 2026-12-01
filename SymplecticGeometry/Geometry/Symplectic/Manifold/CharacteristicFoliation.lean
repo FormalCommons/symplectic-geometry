@@ -16,6 +16,7 @@ import TauCeti.Geometry.Manifold.Submersion.Split
 import TauCeti.Geometry.Symplectic.Manifold.Darboux
 public import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Semibasic
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.Opens
+import TauCeti.Geometry.Manifold.MFDeriv.Prod
 
 /-!
 # Characteristic foliations and local symplectic quotients
@@ -159,8 +160,8 @@ example {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F] [IsManifold IB �
     rw [← prod_univ]
     exact isPreconnected_singleton.prod isPreconnected_univ
   ker_mfderiv z := ((SmoothTwoForm.isNondegenerate_iff_forall_ker_bilinFormAt_mpullback
-    contMDiff_fst Prod.fst_surjective fun _ ↦ by
-      rw [mfderiv_fst]; exact fun a ↦ ⟨(a, 0), rfl⟩).1 hτ z).symm
+    contMDiff_fst Prod.fst_surjective fun _ a ↦ ⟨(a, 0), TauCeti.mfderiv_fst_apply _ _⟩).1 hτ
+      z).symm
 
 /-! ### Characteristic charts -/
 

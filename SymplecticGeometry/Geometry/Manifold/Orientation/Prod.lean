@@ -7,6 +7,7 @@ module
 
 public import TauCeti.Geometry.Manifold.Orientation.Prod
 import SymplecticGeometry.LinearAlgebra.Orientation.Prod
+import TauCeti.Geometry.Manifold.MFDeriv.Prod
 
 /-!
 # Maps of a product over its first factor and product orientations
@@ -59,11 +60,9 @@ theorem IsOrientationPreservingAt.of_eventually_fst_eq {o : Orientation I M (Fin
   set D : E × F →L[ℝ] E × F' := mfderiv (I.prod J) (I.prod J') f p
   -- The first component of the derivative is the first projection.
   have hD₁ (v : E × F) : (D v).1 = v.1 := by
-    have he : (Prod.fst ∘ f) =ᶠ[𝓝 p] Prod.fst := hfst
+    have he : (fun q ↦ (f q).1) =ᶠ[𝓝 p] Prod.fst := hfst
     have h := congrArg (fun L ↦ L v) (he.mfderiv_eq (I := I.prod J) (I' := I))
-    rw [mfderiv_comp p mdifferentiableAt_fst hf, mfderiv_fst, mfderiv_fst] at h
-    -- `tangentSpaceCast` is the identity of the model space, and `D` is `mfderiv f p`.
-    exact h
+    exact (hf.mfderiv_fst_apply v).symm.trans (h.trans (TauCeti.mfderiv_fst_apply p v))
   -- On the second factor, the derivative is that of the slice.
   have hD₂ (w : F) : (D (0, w)).2 = A w := by
     have hι : MDifferentiableAt J (I.prod J) (fun y : N ↦ (p.1, y)) p.2 :=
