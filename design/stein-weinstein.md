@@ -5531,7 +5531,7 @@ containing `ι '' closedBall 0 1`:
       2 * δ ^ 2`. The hypothesis
       `δ₀ * exp (26 / (25 * γ ^ 2)) ≤ γ ^ 4 * ℓ / 1000` makes this less
       than `γ * exp (-(2 * γ ^ 2 + u) / (8 * γ ^ 2))` for every
-      `u ≤ 1`.
+      `u ≤ 2`, which covers the labels of `M` (`u_m ≤ ℓ̂₀ ^ 2 ≤ 2`).
     - *The ends.* At `u_c` the leaf of `M` has its cylinder at a radius
       in `Icc (√u_c * δ ^ 2 / 9) (2 * δ ^ 2)`, its turn at
       `R` near `√u_c * y_x / ℓ̂₀`, and standard label `u_c`. At `u_m` it has
@@ -5735,7 +5735,57 @@ containing `ι '' closedBall 0 1`:
       `γ * exp (-(2 * γ ^ 2 + u) / (8 * γ ^ 2))` for every `u ≤ 2`, by
       the hypothesis on `δ₀`, so the turns of
       `M` meet the inequality of step 3 that the chain asks of every
-      leaf with exit `√(2 * γ ^ 2 + u)`.
+      leaf with exit `√(2 * γ ^ 2 + u)`. The building issue proves it
+      with the exit `√(64 * γ ^ 2 + u)` of the standard part of `M u`
+      at `t = γ ^ 2`, the scale in which the leaves of `M` are levels
+      of `64 * t - s` and in which the item of `N` measures its exits.
+      That exit is the larger, so its inequality gives the other. It
+      asks `3 * δ₀ ^ 2 < γ * exp (-8 - u / (8 * γ ^ 2))` for `u ≤ 2`,
+      which the hypothesis on `δ₀` gives, as
+      `1 / 4 + 8 * γ ^ 2 < 52 / 25`.
+  - *The level function* (#12673). One application of
+    `IsMarginLeafFamily.exists_shapeLevel` to the first conjunct of
+    `exists_gradualFamily_margin`, with `u₁ = u_c`, `u₂ = u_m`,
+    `r₁ = γ` and the constants there. Write
+    `r_c = gradualFamily δ₀ α γ ℓ u_c u_c 0`, the axis radius of the
+    leaf `u_c`, positive by the third conjunct, and take
+    `T u s = u_c * r_c ^ 2 / u` and `σ = u_c / 256`.
+    - *`hT`*: `T` is smooth on `Ioi 0 ×ˢ univ`, which contains
+      `Icc u_c u_m ×ˢ Ioo (-σ) σ` as `0 < u_c`.
+    - *`hρT`*: for `u ∈ Icc u_c u_m` and `0 ≤ R` with `R ^ 2 < σ`,
+      `R < √u_c / 16 ≤ √u / 16`, so the second conjunct gives
+      `M u R = √(u_c / u) * r_c`, whose square is `T u (R ^ 2)`.
+    - *`hTc`*: `0 < T u s` as `0 < r_c` and `0 < u`; `T u` is constant
+      in `s`, so its first and second derivatives vanish and the third
+      condition reads `0 < 1`; and
+      `∂T/∂u = -u_c * r_c ^ 2 / u ^ 2 < 0`.
+    - *`hT₀`*: `0 ≤ 1 - 2 * γ ^ 2 / 13`.
+    - *The other hypotheses*: `0 < γ ^ 2 / 13 ≤ 1 / 2`, `0 < a₀`,
+      `1 ≤ 2 / γ` as `γ ≤ 1 / 100`, and `1 ≤ B` as `1 ≤ C`,
+      `0 < log (u_m / u_c)` and `γ ≤ 1`.
+
+    It gives `H : ℝ × ℝ → ℝ` with `H (R ^ 2, M u R ^ 2) = -u` for every
+    `u ∈ Icc u_c u_m` and `R ≥ 0`, and, at the point `q` of a leaf
+    `u ∈ Ioo u_c u_m` over `R ≥ 0`: `H` smooth at `q`, `0 < Hₜ`,
+    `Hₛ ≤ 0`, `IsLeviPosShapeLevelAt H q` and the margin
+    `ε = γ ^ 2 / 13`; and, where `M u R ≤ γ`,
+    `t * Hₜ ∈ Icc (δ₀ ^ 2 * u_c / (2 * C)) (64 * (u_m + γ ^ 2))` and
+    `R ^ 2 * |Hₛₛ| + 2 * R * M u R * |Hₛₜ| + M u R ^ 2 * |Hₜₜ| ≤
+    48 * C * (1 + log (u_m / u_c)) / γ ^ 11 * Hₜ`. The interval of
+    the second product `P` that the lemma also gives is not used
+    (item 7 of *The route past the points of slope one (#12632)*), nor
+    is the criterion of #12592: item 2 of that route reads the margin
+    on the complex tangencies at `p` alone, and item 3 bounds `Λ` by
+    the last bound, as the next point says. Two values of `H` are
+    explicit. On the cylinders, where `s < u_c / 256` and
+    `t ∈ Icc (u_c * r_c ^ 2 / u_m) r_c ^ 2`,
+    `H (s, t) = -u_c * r_c ^ 2 / t`, so `t * Hₜ = u` there, the label;
+    this is what the join `N`–`M` (#12588) meets near the axis. At the
+    points of the standard parts (fourth conjunct), `H = 64 * t - s`,
+    as for `N`. One application serves the whole family, so the level
+    function needs no building issue of its own: the building issue of
+    `exists_modelSurround_margin` (14d8) applies the lemma where it
+    glues the level functions of the chain.
   - *What the chain takes from `M`*, for item 2 of *The route past the
     points of slope one (#12632)*. On every leaf of `M`, up to
     `r = γ`: `c = ρ * ρ' / R ≤ G ^ 2 = 4 / γ ^ 2`, and by item 3 there
@@ -5746,13 +5796,58 @@ containing `ι '' closedBall 0 1`:
     `C'`, at every point of `M` in `H γ`, the points of slope one
     included. With `u_c = 64 * A` a power of `γ` (*The ends* above),
     `1 + log (u_m / u_c) ≤ C'' / γ`, and the margin is a power of `γ`.
-    The level function of `M` and its building issues are those of
-    #12673.
   - *Sources.* `CieliebakEliashberg2012`, §4.7, Propositions 4.33 and
     4.34: the leaves of the model handle, whose margins Proposition 4.30
     reads off their shapes. The dilation of one profile, the choice of
     its label as `log (u / u_c)` and the bounds in the scale of the
     speed at the point are this design's.
+  - *Building issues* (#12673), in order, after those of the profile,
+    each with its blockers; each repeats the credit of *Sources* above.
+    - *The second derivatives of a dilated family*, beside
+      `hasDerivAt_mul_apply_div` in `Surround/ShapeFoliation/Density.lean`,
+      about 200 lines, blocked by the building issue of that lemma. For
+      `f u = μ u * P u (y / μ u)`, `x = y / μ u`, `μ` of class `C²` at
+      `u` with `μ u ≠ 0` and `uncurry P` of class `C²` at `(u, x)`:
+      `iteratedDeriv_two_mul_apply_div`,
+      `f'' = μ * P_uu + 2 * μ' * P_u - 2 * x * μ' * P_ux +
+      μ'' * (P - x * P_x) + μ' ^ 2 / μ * x ^ 2 * P_xx`; and
+      `hasDerivAt_deriv_mul_apply_div`, the `y`-derivative of the
+      `u`-derivative, `P_ux - μ' / μ * x * P_xx`, the partial
+      derivatives taken at `(u, x)`. Nothing in them is particular to
+      `M`: the dilations of `axisFamily` and of the join of #12495 can
+      use them too (note of the approving review of #12768). `M` takes
+      them with `μ u = √(u / ℓ̂₀ ^ 2)` and the label `v u = log (u / u_c)`
+      composed into `P`.
+    - `gradualFamily`, `gradualFamily_def`, and the parts of
+      `exists_gradualFamily_margin` that need no derivative in `u`:
+      smoothness on `Ioi 0 ×ˢ univ`, `0 < M`, `0 ≤ ∂M/∂R`, the
+      cylinders and their radii (second and third conjuncts, and
+      `gradualFamily_self_zero`, the axis radius
+      `gradualFamily δ₀ α γ ℓ u_c u_c 0 = √u_c * r₀ / ℓ̂₀` with
+      `r₀ = gradualLead δ y_h y_x 0 0`, which the join `N`–`M` of #12588
+      also reads), the
+      standard leaves (fourth conjunct), and the inequality of step 3
+      in the scale of *Near the axis* above (`Surround/GradualFamily.lean`),
+      about 300 lines, blocked by the building issue of
+      `exists_gradualProfile_bounds`. If the join of #12495 does not
+      use `α` at the label `0` either, so that the profile does not
+      depend on it, this issue drops `α` from `gradualFamily` or fixes
+      it inside the definition (note of the approving review of #12768),
+      and updates the design where it names the argument.
+    - The clauses of `IsMarginLeafFamily` and
+      `exists_gradualFamily_margin` (same file), by *Where each clause
+      comes from* above, about 400 lines, blocked by the first two, by
+      the building issue of `IsMarginLeafFamily` (#12587) and by that of
+      `IsShapeLevelMarginAt.shapeGraphOverR_rescale`. Two points from
+      the approving review of #12768 go into it. The upper bound on the
+      speed from the crossing on uses `P ≥ min L S - δ / 100` (the
+      width of `smoothedMin`), still of order `δ`, and not `S ≥ κ₀ * δ`
+      alone. The second derivatives on the standard part are taken on
+      an open set of `(u, R)`, the interior of the part where `P = S`
+      and `S` is standard, and the boundary of that set is covered by
+      (D2) and (D3), which hold on all of piece 4. If it runs past 400
+      lines, its second derivatives in `u` become an issue of their own
+      before it.
 
   *Whether `M` exists (#12624).* No. For `γ` small enough, given the
   powers involved, no family of leaves with the labels of the chain meets
