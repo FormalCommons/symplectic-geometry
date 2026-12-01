@@ -67,6 +67,7 @@ variable {E H M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
   {s : Π y, PowerBundle P k y × PowerBundle P k y} {x : M}
   [RiemannianBundle (fun x : M ↦ TangentSpace I x)]
 
+omit [∀ x, Nonempty (P x)] in
 /-- At a zero `x` of a pair `s` whose components are differentiable at `x`, the `(1,0)`-part
 `SymplecticGeometry.pairOneZeroPart J α k s x` is the complex-linear part of the linearization of
 `s`, for `J x` on `T_x M` and multiplication by `i` on the fibre. -/
@@ -86,6 +87,7 @@ theorem pairOneZeroPart_eq_complexLinearPart_sectionLinearization
       (W := fun y ↦ PowerBundle P k y × PowerBundle P k y), J.oneZeroPart_prod,
     pairOneZeroPart_def]
 
+omit [∀ x, Nonempty (P x)] in
 /-- At a zero `x` of a pair `s` whose components are differentiable at `x`, the
 complex-antilinear part of the linearization of `s`, for `J x` on `T_x M` and multiplication by
 `i` on the fibre, is the pair of the `(0,1)`-parts of the covariant derivatives
