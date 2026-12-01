@@ -39,6 +39,9 @@ a symplectomorphism between open subsets restricted to smaller open subsets. A p
 diffeomorphism that is symplectic on its source is a symplectomorphism from its
 source onto its target, for Tau Ceti's `PartialDiffeomorph.toDiffeomorphSourceTarget`
 (`TauCeti.SmoothTwoForm.IsSymplecticMapOn.isSymplectomorphism_toDiffeomorphSourceTarget`).
+A smooth map into an open subset `U` is symplectic into the restriction of a form to `U`
+exactly when its composite with the inclusion of `U` is symplectic into the form
+(`TauCeti.SmoothTwoForm.isSymplecticMap_subtypeVal_comp_iff`).
 
 ## References
 
@@ -158,6 +161,17 @@ theorem IsSymplecticMapOn.isSymplectomorphism_toDiffeomorphSourceTarget
   rw [isSymplectomorphism_iff_mpullback_eq]
   exact (SmoothForm.mpullback_toDiffeomorphSourceTarget_eq_iff _).2 fun _ hx ↦
     h.mpullback_apply hx
+
+/-- A smooth map `φ` into an open subset `U` of `M'` is a symplectic map from `σ` to the
+restriction of `σ'` to `U` exactly when its composite with the inclusion of `U` is a symplectic map
+from `σ` to `σ'`. -/
+theorem isSymplecticMap_subtypeVal_comp_iff {U : Opens M'} {φ : M → U}
+    (hφ : ContMDiff I I' ∞ φ) :
+    σ.IsSymplecticMap (SmoothForm.mpullback Subtype.val contMDiff_subtypeVal σ') φ ↔
+      σ.IsSymplecticMap σ' (Subtype.val ∘ φ) := by
+  rw [isSymplecticMap_iff_mpullback_eq hφ,
+    isSymplecticMap_iff_mpullback_eq (contMDiff_subtypeVal.comp hφ),
+    SmoothForm.mpullback_mpullback]
 
 end Opens
 
