@@ -5,8 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import SymplecticGeometry.Geometry.Symplectic.Lefschetz.Perturbation.CriticalPoint.Correction
-public import SymplecticGeometry.Geometry.Symplectic.Lefschetz.Perturbation.CriticalSet
+public import SymplecticGeometry.Geometry.Symplectic.Lefschetz.Perturbation.PairCorrection
 public import SymplecticGeometry.Geometry.Symplectic.Lefschetz.Perturbation.SummedPair
 import SymplecticGeometry.Analysis.SpecialFunctions.Pow.Asymptotics
 
@@ -24,7 +23,8 @@ complex-linear map `g` once `k` is large
 (`RescaledUnitaryCharts.eventually_exists_generalLinearGroup_smul_eq_modelDel_reading`), the
 differentiability it asks for coming from asymptotic holomorphy
 (`IsAsymptoticallyHolomorphic.eventually_differentiableAt_reading`). As no point of the critical set
-is a zero of `s₀ k`, the pair `t i` at such a centre is the base-point correction, and
+is a zero of `s₀ k` (`SymplecticGeometry.ne_zero_of_mem_pencilCriticalSet`), the pair `t i` at
+such a centre is the base-point correction (`RescaledUnitaryCharts.IsPairCorrection`), and
 `SymplecticGeometry.RescaledUnitaryCharts.pencilMap_add_sum_basePointCorrection_chart_symm` and
 `SymplecticGeometry.RescaledUnitaryCharts.exists_chart_add_sum_basePointCorrection` (the latter
 with radius `r / 4`) give the linear model and a holomorphic chart of the pencil map.
@@ -70,12 +70,13 @@ variable {E H M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 `ι = Fin 2` and `ρ₀ > 0`. Let the pair `s₀` have asymptotically holomorphic components and be
 uniformly transverse with constant `η > 0`. For every `r > 0` and `k` large, the following
 holds. Let `S`, `x`, `c` and `t` be as in
-`SymplecticGeometry.IsUniformlyTransversePair.setOf_add_sum_apply_eq_zero`: each `i ∈ S` is a
-zero of `s₀ k` with `t i` the base-point corrections of both components, or a point of
-`pencilCriticalSet J k (s₀ k)` with `t i` the critical-point correction of one component, all
-with radius `r`, the images under `(D.chart k (x i)).symm` of the closed balls of radius `r`
-being pairwise disjoint. Let `s = s₀ k + ∑ i ∈ S, t i`. Then for each `i ∈ S` with
-`s₀ k (x i) = 0` there is `g : GL (Fin 2) ℂ` such that
+`SymplecticGeometry.IsUniformlyTransversePair.setOf_add_sum_apply_eq_zero`: each `t i` is a
+correction of `s₀ k` at `x i` with radius `r` and shift `c i` in the sense of `IsPairCorrection`
+(the base-point corrections of both components at a zero of `s₀ k`, or minus the critical-point
+correction of one component at a point of `pencilCriticalSet J k (s₀ k)`), the images
+under `(D.chart k (x i)).symm` of the closed balls of radius `r` being pairwise disjoint. Let
+`s = s₀ k + ∑ i ∈ S, t i`. Then for each `i ∈ S` with `s₀ k (x i) = 0` there is
+`g : GL (Fin 2) ℂ` such that
 
 * for every `z ≠ 0` in the closed ball of radius `r / 2`, the pencil map of `s` at
   `(D.chart k (x i)).symm z` is `g • [w]`, for `w = (complexToRealEuclidean (Fin 2)).symm z`;
@@ -94,15 +95,7 @@ theorem eventually_exists_basePoint_model_add_sum
     ∀ᶠ k : ℕ in Filter.atTop,
       ∀ (S : Finset κ) (x : κ → M) (c : κ → ℂ)
         (t : κ → Π y, PowerBundle P k y × PowerBundle P k y),
-      (∀ i ∈ S,
-        (s₀ k (x i) = 0 ∧ t i = fun y ↦
-          (D.basePointCorrection k (x i) r (fun y ↦ (s₀ k y).1) y,
-            D.basePointCorrection k (x i) r (fun y ↦ (s₀ k y).2) y)) ∨
-        (x i ∈ pencilCriticalSet J k (s₀ k) ∧ ‖s₀ k (x i)‖ ≤ 2 * ‖(s₀ k (x i)).1‖ ∧
-          t i = fun y ↦ (0, -D.criticalPointCorrection k (x i) r (c i) (s₀ k) y)) ∨
-        (x i ∈ pencilCriticalSet J k (s₀ k) ∧ 2 * ‖(s₀ k (x i)).1‖ < ‖s₀ k (x i)‖ ∧
-          t i = fun y ↦
-            (-D.criticalPointCorrection k (x i) r (c i) (fun y ↦ (s₀ k y).swap) y, 0))) →
+      (∀ i ∈ S, D.IsPairCorrection k (s₀ k) r (x i) (c i) (t i)) →
       (S : Set κ).PairwiseDisjoint (fun i ↦ (D.chart k (x i)).symm '' closedBall 0 r) →
       ∀ i ∈ S, s₀ k (x i) = 0 → ∃ g : GL (Fin 2) ℂ,
         (∀ z ∈ closedBall (0 : StdSpace (Fin 2)) (r / 2), ∀ hz : z ≠ 0,
@@ -124,18 +117,14 @@ theorem eventually_exists_basePoint_model_add_sum
     Filter.eventually_ge_atTop k₀, Real.eventually_lt_mul_sqrt (r / 2) hρ₀]
     with k hgl hk hrk S x c t hS hd i hi h0
   -- Each `t j` vanishes off the image of the open ball of radius `r`.
-  have htv : ∀ j ∈ S, ∀ y ∉ (D.chart k (x j)).symm '' ball 0 r, t j y = 0 := by
-    intro j hj y hy
-    rcases hS j hj with ⟨-, htj⟩ | ⟨-, -, htj⟩ | ⟨-, -, htj⟩ <;> rw [htj]
-    · simp only [D.basePointCorrection_apply_eq_zero hr _ hy, Prod.mk_zero_zero]
-    · simp only [D.criticalPointCorrection_apply_eq_zero hr _ _ hy, neg_zero, Prod.mk_zero_zero]
-    · simp only [D.criticalPointCorrection_apply_eq_zero hr _ _ hy, neg_zero, Prod.mk_zero_zero]
+  have htv : ∀ j ∈ S, ∀ y ∉ (D.chart k (x j)).symm '' ball 0 r, t j y = 0 :=
+    fun j hj _ hy ↦ (hS j hj).apply_eq_zero hr hy
   -- A zero of `s₀ k` is not in the critical set, so `t i` is the base-point correction.
   have hti : t i = fun y ↦ (D.basePointCorrection k (x i) r (fun y ↦ (s₀ k y).1) y,
       D.basePointCorrection k (x i) r (fun y ↦ (s₀ k y).2) y) := by
-    have hnc : x i ∉ pencilCriticalSet J k (s₀ k) := fun hx ↦ by
-      rcases mem_pencilCriticalSet_iff.1 hx with ⟨h, -⟩ | ⟨h, -⟩ <;> simp [h0] at h
-    rcases hS i hi with ⟨-, h⟩ | ⟨hx, -⟩ | ⟨hx, -⟩
+    have hnc : x i ∉ pencilCriticalSet J k (s₀ k) := fun hx ↦
+      ne_zero_of_mem_pencilCriticalSet hx h0
+    rcases isPairCorrection_iff.1 (hS i hi) with ⟨-, h⟩ | ⟨hx, -⟩ | ⟨hx, -⟩
     exacts [h, (hnc hx).elim, (hnc hx).elim]
   obtain ⟨g, hg⟩ := hgl (x i) h0
   refine ⟨g, fun z hz hz0 ↦
