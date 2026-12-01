@@ -212,9 +212,7 @@ def polarQuotientOpens (hs : ContMDiff I (I.prod 𝓘(ℝ, F)) ∞ fun x ↦ Tot
     hadamardQuotient (IB.prod (𝓡 1)) F (fun p ↦ Ψ (discBundlePolar Q k p))
       (fun p ↦ s (Ψ (discBundlePolar Q k p))) p ≠ 0}
   is_open' := by
-    have hA : IsOpen ({p | π * k * p.2 ^ 2 < 1} ∩ discBundlePolar Q k ⁻¹' Ψ.source) :=
-      (contMDiffOn_discBundlePolar IB Q k).continuousOn.isOpen_inter_preimage
-        (isOpen_lt (by fun_prop) continuous_const) Ψ.open_source
+    have hA := isOpen_inter_preimage_discBundlePolar IB Ψ.open_source
     have hc := contMDiffOn_hadamardQuotient_discBundlePolar (n := ⊤) Ψ.open_source
       (Ψ.contMDiffOn.of_le (by exact_mod_cast le_rfl)) (hs.of_le (by exact_mod_cast le_rfl)) h0
     refine isOpen_iff_mem_nhds.2 fun p ⟨h1, h2, h3⟩ ↦ ?_
