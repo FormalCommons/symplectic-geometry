@@ -344,16 +344,16 @@ theorem isSmoothForm_phaseForm_powerConnection [FiniteDimensional ℝ EB]
 /-- **The connection one-form of a unit section.** Let `α` be a connection form and `u` a smooth
 section of `PowerBundle P k` of norm one. Then there is a smooth real one-form `β` on the base
 with `D_k u = (i β) • u`, that is `powerConnection α k u y v = (i β_y(v)) • u y`. -/
-theorem exists_powerConnection_eq_smul_of_norm_eq_one [FiniteDimensional ℝ EB]
-    (hα : IsCircleConnectionForm α)
+theorem exists_powerConnection_eq_smul_of_norm_eq_one (hα : IsCircleConnectionForm α)
     {u : Π y, PowerBundle P k y}
     (hu : ContMDiff IB (IB.prod 𝓘(ℝ, PowerModel k)) ∞
       (fun y ↦ TotalSpace.mk' (PowerModel k) y (u y)))
     (hnorm : ∀ y, ‖u y‖ = 1) :
     ∃ β : SmoothForm IB B ℝ 1, ∀ y (v : TangentSpace IB y),
       powerConnection α k u y v = (Complex.I * (β.val y ![v] : ℝ)) • u y := by
-  refine ⟨⟨_, (isSmoothForm_phaseForm_powerConnection α k hα hu
-    ).mem_smoothBundleForms⟩, fun y v ↦ ?_⟩
+  -- `u` has norm one, so the pointwise lemma gives the smoothness of the form.
+  refine ⟨⟨_, ((isSmoothForm_def _ _).2 fun x ↦ contMDiffAt_phaseForm_powerConnection α k hα
+    le_rfl (hu x) (.of_forall hnorm)).mem_smoothBundleForms⟩, fun y v ↦ ?_⟩
   exact powerConnection_eq_I_mul_ofSubsingleton_smul α k ((hu y).mdifferentiableAt (by simp))
     (.of_forall hnorm) v
 
@@ -496,7 +496,7 @@ theorem mextDeriv_phaseForm_powerConnection_apply [CompleteSpace EB] [IB.Boundar
 
 /-- If `PowerBundle P k` has a smooth section with no zero, then `k F_α` is exact, for a
 connection form `α` with curvature `F_α`. -/
-theorem smul_curvature_mem_exactForms_of_ne_zero [FiniteDimensional ℝ EB] [IB.Boundaryless]
+theorem smul_curvature_mem_exactForms_of_ne_zero [CompleteSpace EB] [IB.Boundaryless]
     (hα : IsCircleConnectionForm α) {s : Π y, PowerBundle P k y}
     (hs : ContMDiff IB (IB.prod 𝓘(ℝ, PowerModel k)) ∞
       (fun y ↦ TotalSpace.mk' (PowerModel k) y (s y)))
