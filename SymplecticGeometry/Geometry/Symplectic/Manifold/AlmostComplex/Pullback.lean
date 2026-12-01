@@ -9,20 +9,34 @@ public import TauCeti.Geometry.Diffeomorphism.Group
 public import TauCeti.Geometry.Symplectic.Manifold.AlmostComplex.Pullback
 
 /-!
-# Pulling back almost complex structures along inverses and in the diffeomorphism group
+# Pulling back almost complex structures and tame forms along diffeomorphisms
 
 For a smooth diffeomorphism `φ : M → N`, an almost complex structure `J` on `N` and one `K` on
 `M`, the inverse `φ⁻¹` pulls `K` back to `J` exactly when `φ` pulls `J` back to `K`
 (`TauCeti.SmoothAlmostComplexStructure.pullback_symm_eq_iff`). This complements Tau Ceti's
-`pullback_refl` and `pullback_trans`, from which it follows.
+`pullback_refl` and `pullback_trans`, from which it follows; its special cases
+`pullback_symm_pullback` and `pullback_pullback_symm` say that the two pull-backs undo each other.
+
+Tau Ceti's `TauCeti.SmoothTwoForm.Tames.pullback`, `Invariant.pullback` and
+`Compatible.pullback` carry tameness, invariance and compatibility of a two-form `σ` and an almost
+complex structure `J` on `N` to `φ^* σ` and `φ^* J` on `M`. Pulling back along `φ⁻¹` gives the
+converses, so each relation holds on `N` exactly when it holds for the pull-backs on `M`
+(`TauCeti.SmoothTwoForm.tames_mpullback_iff`, `invariant_mpullback_iff`,
+`compatible_mpullback_iff`). For the form alone, Tau Ceti's
+`IsLocalDiffeomorph.isSymplectic_mpullback_iff` and `isNondegenerate_mpullback_iff` already give
+the same along a diffeomorphism, which is a surjective local diffeomorphism. Tau Ceti's
+`SmoothAlmostComplexStructure.tames_descend_iff` and its siblings in `AlmostComplex/Descent.lean`
+do the same for an almost complex structure that descends along a surjective local
+diffeomorphism.
 
 In the group `TauCeti.Diff I M ∞` of smooth self-diffeomorphisms, where `φ * ψ = ψ.trans φ`,
-those two lemmas become `pullback_one` and `pullback_mul`: pulling back is a right action. The
-group form of `pullback_symm_eq_iff` is `pullback_inv_eq_iff`.
+Tau Ceti's `pullback_refl` and `pullback_trans` become `pullback_one` and `pullback_mul`: pulling
+back is a right action. The group form of `pullback_symm_eq_iff` is `pullback_inv_eq_iff`.
 
 ## References
 
 * [D. McDuff, D. Salamon, *J-holomorphic Curves and Symplectic Topology*][McDuffSalamon2012]
+* [D. McDuff and D. Salamon, *Introduction to Symplectic Topology*][McDuffSalamon2017], §4.1
 -/
 
 public section
@@ -47,6 +61,20 @@ theorem pullback_symm_eq_iff (φ : M ≃ₘ⟮I, I'⟯ N) {J : SmoothAlmostCompl
   · rw [← pullback_trans, Diffeomorph.self_trans_symm, pullback_refl]
   · rw [← pullback_trans, Diffeomorph.symm_trans_self, pullback_refl]
 
+/-- Pulling back along a diffeomorphism `φ` and then along its inverse gives the almost complex
+structure back. -/
+@[simp]
+theorem pullback_symm_pullback (φ : M ≃ₘ⟮I, I'⟯ N) (J : SmoothAlmostComplexStructure I' N) :
+    (J.pullback φ).pullback φ.symm = J :=
+  (pullback_symm_eq_iff φ).2 rfl
+
+/-- Pulling back along the inverse of a diffeomorphism `φ` and then along `φ` gives the almost
+complex structure back. -/
+@[simp]
+theorem pullback_pullback_symm (φ : M ≃ₘ⟮I, I'⟯ N) (K : SmoothAlmostComplexStructure I M) :
+    (K.pullback φ.symm).pullback φ = K := by
+  simpa using pullback_symm_pullback φ.symm K
+
 /-- Pulling back along the identity of the diffeomorphism group does nothing. -/
 @[simp]
 theorem pullback_one (J : SmoothAlmostComplexStructure I M) :
@@ -66,5 +94,41 @@ theorem pullback_inv_eq_iff (φ : TauCeti.Diff I M ∞) {J K : SmoothAlmostCompl
   rw [Diffeomorph.inv_def, pullback_symm_eq_iff]
 
 end TauCeti.SmoothAlmostComplexStructure
+
+namespace TauCeti.SmoothTwoForm
+
+variable {E H M E' H' N : Type*}
+  [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
+  [TopologicalSpace H] {I : ModelWithCorners ℝ E H}
+  [TopologicalSpace M] [ChartedSpace H M] [IsManifold I ∞ M]
+  [NormedAddCommGroup E'] [NormedSpace ℝ E'] [FiniteDimensional ℝ E']
+  [TopologicalSpace H'] {I' : ModelWithCorners ℝ E' H'}
+  [TopologicalSpace N] [ChartedSpace H' N] [IsManifold I' ∞ N]
+  {σ : SmoothTwoForm I' N} {J : SmoothAlmostComplexStructure I' N}
+
+/-- For a diffeomorphism `φ : M → N`, the pull-back `φ^* σ` tames `φ^* J` exactly when `σ` tames
+`J`. -/
+@[simp]
+theorem tames_mpullback_iff (φ : M ≃ₘ⟮I, I'⟯ N) :
+    SmoothTwoForm.Tames (SmoothForm.mpullback φ φ.contMDiff σ) (J.pullback φ) ↔ σ.Tames J :=
+  ⟨fun h ↦ by simpa using h.pullback φ.symm, fun h ↦ h.pullback φ⟩
+
+/-- For a diffeomorphism `φ : M → N`, the pull-back `φ^* σ` is invariant under `φ^* J` exactly
+when `σ` is invariant under `J`. -/
+@[simp]
+theorem invariant_mpullback_iff (φ : M ≃ₘ⟮I, I'⟯ N) :
+    SmoothTwoForm.Invariant (SmoothForm.mpullback φ φ.contMDiff σ) (J.pullback φ) ↔
+      σ.Invariant J :=
+  ⟨fun h ↦ by simpa using h.pullback φ.symm, fun h ↦ h.pullback φ⟩
+
+/-- For a diffeomorphism `φ : M → N`, the pull-back `φ^* σ` is compatible with `φ^* J` exactly
+when `σ` is compatible with `J`. -/
+@[simp]
+theorem compatible_mpullback_iff (φ : M ≃ₘ⟮I, I'⟯ N) :
+    SmoothTwoForm.Compatible (SmoothForm.mpullback φ φ.contMDiff σ) (J.pullback φ) ↔
+      σ.Compatible J :=
+  ⟨fun h ↦ by simpa using h.pullback φ.symm, fun h ↦ h.pullback φ⟩
+
+end TauCeti.SmoothTwoForm
 
 end
