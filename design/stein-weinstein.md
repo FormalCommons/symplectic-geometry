@@ -5981,7 +5981,7 @@ containing `ι '' closedBall 0 1`:
   flattens the Struwe piece and reaches `θ₁`.
   - *The bottom (#12824).* Write `P v = gradualProfile δ₀ α γ ℓ v`,
     `ℓ̂₀ = sqrtBendLabel α γ ℓ 0`, and `δ`, `y_h`, `y_x`, `g`, `ω`,
-    `L`, `h_P`, `r₀`, `F`, `κ` and `C_F` as in the item of the profile
+    `L`, `S`, `h_P`, `r₀`, `F`, `κ` and `C_F` as in the item of the profile
     (#12719). The leaves are written in the variable `y` of `P`; the
     profile of the join takes them as `Q τ y = G τ (ℓ̂₀ * y) / ℓ̂₀`, as
     the leaf `u_c` of `M` dilated by `1 / √u_c` is `P 0 (ℓ̂₀ * y) / ℓ̂₀`.
@@ -6031,8 +6031,10 @@ containing `ι '' closedBall 0 1`:
         `-v' = ε * (1 - F' τ) ∈ Icc 0 ε`. The parameter `τ` ranges up
         to `τ₂ = κ + Λ * (1 - 1 / (2 * β₁))`, where `β = 2 * β₁`.
       - `raisedProfile δ₀ α γ ℓ β₁ τ y =
-        smoothedMin (δ / 100) (L_{β τ, v τ} y) (P 0 y)`, with every
-        schedule written out, and `raisedProfile_def`. Write `G τ`.
+        smoothedMin (δ / 100) (L_{β τ, v τ} y) (S y)`, with
+        `S y = bendSqrtFamily δ₀ α γ ℓ 0 y` and every schedule written
+        out, and `raisedProfile_def`. Write `G τ`. At `β = 1` it is
+        `gradualProfile δ₀ α γ ℓ (v τ)` by `gradualProfile_def`.
       It is smooth in `(τ, y)` on `Iio (κ + Λ) ×ˢ Ioi 0`, for the reasons
       that make `gradualProfile` smooth, `g_β ≥ 2 * δ` being smooth in
       `(β, y)`. The cylinder `t = θ` of `Q τ`, with
