@@ -77,7 +77,9 @@ The model `∂̄` and `∂`, `SymplecticGeometry.modelDbar` and
   `jetNormAt ℝ r (peakFunction k) z ≤ C * (1 + ‖z‖) ^ N * exp (-c * ‖z‖ ^ 2)` with `C`, `N` and
   `c > 0` independent of `k` and `z`, and the same for `peakFunction_mul k j`, uniformly in `j`.
 * `SymplecticGeometry.modelDbar_gaussian`, `SymplecticGeometry.modelDbar_coord_mul_gaussian`: the
-  Gaussian `exp (-‖z‖ ^ 2 / 4)` and `z_j` times it have model `∂̄` zero;
+  Gaussian `exp (-‖z‖ ^ 2 / 4)` and `z_j` times it have model `∂̄` zero, and so does `ℓ` times
+  it for `ℓ` complex linear for `J₀`
+  (`SymplecticGeometry.modelDbar_mul_gaussian_eq_zero_of_isComplexLinear`);
   `SymplecticGeometry.modelDel_gaussian`: its model `∂` at `z` is its value times
   `gaussianConnectionForm z`.
 * `SymplecticGeometry.exists_jetNormAt_modelDbar_peakFunction_le`,
@@ -573,6 +575,21 @@ theorem modelDbar_coord_mul_gaussian (j : ι) :
   have hG : ContDiff ℝ 1 fun y : StdSpace ι ↦ (Real.exp (-‖y‖ ^ 2 / 4) : ℂ) :=
     contDiff_ofReal_gaussian
   rw [modelDbar_coord_mul (hG.differentiable one_ne_zero z) j, modelDbar_gaussian]
+  ext v
+  simp
+
+/-- **A complex-linear map times the Gaussian is model-holomorphic.** For `ℓ` complex linear for
+`J₀` and multiplication by `i`, the model `∂̄` of `z ↦ ℓ z * exp (-‖z‖ ^ 2 / 4)` vanishes at
+every point. -/
+theorem modelDbar_mul_gaussian_eq_zero_of_isComplexLinear {ℓ : StdSpace ι →L[ℝ] ℂ}
+    (hℓ : IsComplexLinear (stdComplexStructure ι).toLinearMap
+      (AlmostComplexStructure.ofComplexModule ℂ).toLinearMap (ℓ : StdSpace ι →ₗ[ℝ] ℂ))
+    (z : StdSpace ι) :
+    modelDbar (fun y ↦ ℓ y * (Real.exp (-‖y‖ ^ 2 / 4) : ℂ)) z = 0 := by
+  have hG : DifferentiableAt ℝ (fun y : StdSpace ι ↦ (Real.exp (-‖y‖ ^ 2 / 4) : ℂ)) z :=
+    (contDiff_ofReal_gaussian (n := 1)).differentiable one_ne_zero z
+  rw [modelDbar_mul ℓ.differentiableAt hG, modelDbar_gaussian,
+    flatDbar_eq_zero_of_isComplexLinear hℓ]
   ext v
   simp
 

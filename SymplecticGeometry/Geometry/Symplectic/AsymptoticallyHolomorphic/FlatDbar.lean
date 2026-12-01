@@ -64,7 +64,9 @@ the connection term.
   `SymplecticGeometry.flatDbar_congr_of_eventuallyEq`: its value at `z` depends only on the germ
   of `f` at `z`, and `SymplecticGeometry.flatDbar_eventuallyEq` says the same of its germ;
   `SymplecticGeometry.flatDbar_complexToRealEuclideanCoord`: the flat `∂̄` of a complex coordinate
-  vanishes.
+  vanishes, and `SymplecticGeometry.flatDbar_eq_zero_of_isComplexLinear`: so does that of any
+  map that is complex linear for `J₀`, whose flat `∂` is the map itself
+  (`SymplecticGeometry.flatDel_eq_of_isComplexLinear`).
 * `SymplecticGeometry.delFunction_eq_flatDel_comp`,
   `SymplecticGeometry.flatDel_apply_eq_delFunction`: the flat `∂` is Tau Ceti's `∂` on functions,
   `TauCeti.SmoothAlmostComplexStructure.delFunction`, for `J₀.constSmooth`;
@@ -288,6 +290,16 @@ theorem flatDbar_complexToRealEuclideanCoord (j : ι) :
   rw [flatDbar_eq, (complexToRealEuclideanCoord ι j).fderiv,
     h.complexAntilinearPartContinuousLinearMap_smulIEquiv_eq_zero, Pi.zero_apply]
 
+/-- The flat `∂̄` of a real-linear map `ℓ` that is complex linear for `J₀` and multiplication by
+`i` vanishes everywhere. -/
+theorem flatDbar_eq_zero_of_isComplexLinear {ℓ : StdSpace ι →L[ℝ] ℂ}
+    (hℓ : IsComplexLinear (stdComplexStructure ι).toLinearMap
+      (AlmostComplexStructure.ofComplexModule ℂ).toLinearMap (ℓ : StdSpace ι →ₗ[ℝ] ℂ))
+    (z : StdSpace ι) : flatDbar ℓ z = 0 := by
+  rw [flatDbar_eq_zero_iff, ContinuousLinearMap.fderiv]
+  intro v
+  simpa [AlmostComplexStructure.ofComplexModule_apply] using hℓ.apply v
+
 /-! ### The flat `∂` -/
 
 /-- The **flat `∂`** of a complex function `f` on `StdSpace ι` at `z`: the flat `∂`
@@ -376,6 +388,15 @@ theorem flatDel_eq_zero_iff (f : StdSpace ι → ℂ) (z : StdSpace ι) :
 theorem flatDel_add_flatDbar (f : StdSpace ι → ℂ) (z : StdSpace ι) :
     flatDel f z + flatDbar f z = fderiv ℝ f z := by
   rw [flatDel_def, flatDbar_def, flatDelWith_add_flatDbarWith]
+
+/-- The flat `∂` of a real-linear map `ℓ` that is complex linear for `J₀` and multiplication by
+`i` is `ℓ` at every point. -/
+theorem flatDel_eq_of_isComplexLinear {ℓ : StdSpace ι →L[ℝ] ℂ}
+    (hℓ : IsComplexLinear (stdComplexStructure ι).toLinearMap
+      (AlmostComplexStructure.ofComplexModule ℂ).toLinearMap (ℓ : StdSpace ι →ₗ[ℝ] ℂ))
+    (z : StdSpace ι) : flatDel ℓ z = ℓ := by
+  have h := flatDel_add_flatDbar ℓ z
+  rwa [flatDbar_eq_zero_of_isComplexLinear hℓ, add_zero, ContinuousLinearMap.fderiv] at h
 
 /-- For a field `J'` of endomorphisms of `StdSpace ι`, the `∂` of `f` at `z` for `J'` is within
 `½ ‖df_z‖ ‖J' z - J₀‖` of the flat `∂` of `f` at `z`. -/
