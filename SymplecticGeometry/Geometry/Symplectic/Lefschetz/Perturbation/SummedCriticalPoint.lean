@@ -158,11 +158,8 @@ theorem exists_isLefschetzChart_add_sum_of_mem_pencilCriticalSet
   have hsx : s₀ k (x i) ≠ 0 := norm_pos_iff.1 (hη.trans_le hηx)
   refine ⟨fun hx₁ ↦ ?_, fun hx₂ ↦ ?_⟩
   · -- The first component carries at least half of the norm: the second one is corrected.
-    have hti : t i = fun y ↦ (0, -D.criticalPointCorrection k (x i) r (c i) (s₀ k) y) := by
-      rcases isPairCorrection_iff.1 (hS i hi) with ⟨h0, -⟩ | ⟨-, -, hti⟩ | ⟨-, hx₂, -⟩
-      · exact absurd h0 hsx
-      · exact hti
-      · exact absurd hx₁ (not_le.2 hx₂)
+    have hti : t i = fun y ↦ (0, -D.criticalPointCorrection k (x i) r (c i) (s₀ k) y) :=
+      (hS i hi).eq_criticalPoint hsx hx₁
     have hdel :=
       delFunction_pencilQuotient_eq_zero_of_mem_pencilCriticalSet_of_norm_le_two_mul_norm_fst hx hx₁
     obtain ⟨A, hA⟩ := hA₁ (x i) hηx' hx₁ (hL₁ (x i) hηx hx₁
@@ -173,11 +170,8 @@ theorem exists_isLefschetzChart_add_sum_of_mem_pencilCriticalSet
     rw [← h₂, ProjectiveLine.affineParam_affineChart (h₁.source_subset h₁.mem_source)]
   · -- The second component carries more than half of the norm: the first one is corrected.
     have hti : t i = fun y ↦
-        (-D.criticalPointCorrection k (x i) r (c i) (fun y ↦ (s₀ k y).swap) y, 0) := by
-      rcases isPairCorrection_iff.1 (hS i hi) with ⟨h0, -⟩ | ⟨-, hx₁, -⟩ | ⟨-, -, hti⟩
-      · exact absurd h0 hsx
-      · exact absurd hx₁ (not_le.2 hx₂)
-      · exact hti
+        (-D.criticalPointCorrection k (x i) r (c i) (fun y ↦ (s₀ k y).swap) y, 0) :=
+      (hS i hi).eq_criticalPoint_swap hx₂
     have hx₂'' := Prod.norm_le_two_mul_norm_snd_of_two_mul_norm_fst_le hx₂.le
     have hx₂' : ‖(s₀ k (x i)).swap‖ ≤ 2 * ‖((s₀ k (x i)).swap).1‖ := by
       simpa only [Prod.norm_swap, Prod.fst_swap] using hx₂''

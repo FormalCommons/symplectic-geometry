@@ -113,8 +113,7 @@ theorem exists_isSymplectic_compatible_oriented [CompactSpace M] [CompactSpace B
   obtain ⟨A', hA', hH', -, hAA', hbase⟩ := exists_symplecticAtlas_of_oriented hA hH hσ₀
     (τ := τ₀) fun b b' hb' ↦ ⟨(hτ₀ b b' hb').1, (hτ₀ b b' hb').2.trans hσ₀1.symm⟩
   have hσ := hσ₀.isSymplectic
-  have : Fact (Module.finrank ℝ (EuclideanSpace ℝ (Fin 2)) = 2 * Module.finrank ℂ ℂ) :=
-    ⟨by simp⟩
+  have := Complex.fact_finrank_eq_two_mul_finrank_self (finrank_euclideanSpace_fin (𝕜 := ℝ))
   -- The Chern class criterion, with `c₁(TF) = (2 - 2 g) [σ₀]`.
   have hc := realFirstChernClass_tangent_eq_of_surface ℂ o hσ
     (hσ.isNondegenerate.volumeOrientation_eq_of_isPositive _ hσ₀)

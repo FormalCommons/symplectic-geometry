@@ -18,6 +18,7 @@ public import TauCeti.Geometry.Symplectic.Manifold.Volume
 import SymplecticGeometry.Geometry.Manifold.Degree.Collapse
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.Hermitian.Basic
 import SymplecticGeometry.Geometry.Symplectic.Manifold.Volume
+import SymplecticGeometry.LinearAlgebra.Complex.Finrank
 import TauCeti.Geometry.Symplectic.Manifold.Sphere
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.CoordinateDisc.Existence
 import TauCeti.Topology.VectorBundle.FiniteDimensional
@@ -140,7 +141,7 @@ theorem symplecticChernNumber_tangent {σ : SmoothTwoForm 𝓘(ℝ, EM) M} (hσ 
     (ho : hσ.volumeOrientation (n := 1) hn = o) :
     symplecticChernNumber (o.toHomologicalOrientation hn) hn G
       (ContMDiffTwoForm.tangentEquiv.symm σ) = 2 - 2 * surfaceGenus M := by
-  have : Fact (finrank ℝ EM = 2 * finrank ℂ ℂ) := ⟨by rw [hn, finrank_self]⟩
+  have := Complex.fact_finrank_eq_two_mul_finrank_self hn
   let := FiniteCWType.of_isManifold (I := 𝓘(ℝ, EM)) M
   obtain ⟨J, hJ⟩ :=
     (ContMDiffTwoForm.isNondegenerate_tangentEquiv_symm_iff.2 hσ).exists_compatible

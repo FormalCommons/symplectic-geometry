@@ -564,7 +564,7 @@ theorem even_verticalChernNumber_prod (g : S → OnePoint ℂ) (hg : ContMDiff (
       ((σ : S → S × OnePoint ℂ) *ᵖ fun z ↦ (mfderiv ((𝓡 2).prod 𝓘(ℝ, ℂ)) (𝓡 2) Prod.fst z).ker) x :=
     fun x ↦ mfderivProdMkKerEquiv (𝓡 2) 𝓘(ℝ, ℂ) x (g' x)
   have hΨ : ContMDiff _ _ ∞ _ := contMDiff_mfderivProdMkKerEquiv hD g' hg
-  have : Fact (finrank ℝ ℂ = 2 * finrank ℂ ℂ) := ⟨by simp⟩
+  have := Complex.fact_finrank_real_eq_two_mul_finrank ℂ
   -- Read the number on the tangent bundle of `OnePoint ℂ` along `g`, through `Ψ`.
   obtain ⟨τ, hτ⟩ := exists_isPositive_complexCurveOrientation_mpullback hA
     (MapFiber.Atlas.hasStructureGroup_productAtlas diffPlus)

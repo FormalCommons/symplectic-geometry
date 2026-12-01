@@ -256,11 +256,8 @@ variable {e}
 of `proj` is the first coordinate of the derivative of `e`. -/
 theorem mfderiv_proj_apply {x : M} (hx : x ∈ e.source) (he : MDifferentiableAt IM (IB.prod IF) e x)
     (u : TangentSpace IM x) : mfderiv IM IB proj x u = (mfderiv IM (IB.prod IF) e x u).1 := by
-  rw [(e.coe_fst_eventuallyEq_proj hx).symm.mfderiv_apply_eq,
-    mfderiv_comp (f := (e : M → B × F)) x mdifferentiableAt_fst he, mfderiv_fst]
-  -- `ContinuousLinearMap.fst` acts on the tangent spaces of `B` and `F`, which make up the tangent
-  -- space of `B × F` only by definition, so `ContinuousLinearMap.comp_apply` does not match.
-  rfl
+  rw [(e.coe_fst_eventuallyEq_proj hx).symm.mfderiv_apply_eq, Function.comp_def,
+    he.mfderiv_fst_apply]
 
 /-- The derivative at `v` of the fibre inclusion over `b` sends `w` to the derivative of the
 inverse of `e` at `(b, v)` applied to `(0, w)`, when that inverse is differentiable there. -/
@@ -660,11 +657,10 @@ theorem fst_mfderiv_patchChart_apply [IsManifold IB 1 B] {b₀ : B} {p : M}
     (v : TangentSpace IM p) :
     (mfderiv IM (𝓘(𝕜, EB).prod IF) (e.patchChart IB b₀) p v).1 =
       mfderiv IB 𝓘(𝕜, EB) (extChartAt IB b₀) (proj p) (mfderiv IM IB proj p v) := by
-  have h := mfderiv_comp p mdifferentiableAt_fst hΦ
-  rw [e.fst_comp_patchChart b₀, mfderiv_comp p
-    ((contMDiffAt_extChartAt' (n := 1) hp).mdifferentiableAt one_ne_zero) hproj,
-    mfderiv_fst] at h
-  exact (congrArg (fun L ↦ L v) h).symm
+  have h := mfderiv_comp_apply p mdifferentiableAt_fst hΦ v
+  rw [TauCeti.mfderiv_fst_apply, e.fst_comp_patchChart b₀, mfderiv_comp_apply p
+    ((contMDiffAt_extChartAt' (n := 1) hp).mdifferentiableAt one_ne_zero) hproj] at h
+  exact h.symm
 
 @[simp]
 theorem snd_patchChart (b₀ : B) (p : M) : (e.patchChart IB b₀ p).2 = (e p).2 :=

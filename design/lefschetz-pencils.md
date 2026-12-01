@@ -1035,8 +1035,8 @@ by the fourth item of 6g with `κ = 1` and `ρ` below the inner radius, for
 new pencil map are exactly the centres `a`, one per fibre.
 
 ```lean
-theorem exists_isLefschetzPencil_pencilMap [CompactSpace M] [T2Space M] [I.Boundaryless]
-    [PreconnectedSpace M] [RiemannianBundle (fun x : M ↦ TangentSpace I x)]
+theorem exists_isLefschetzPencil_pencilMap [FiniteDimensional ℝ E] [CompactSpace M] [T2Space M]
+    [I.Boundaryless] [PreconnectedSpace M] [RiemannianBundle (fun x : M ↦ TangentSpace I x)]
     [IsContinuousRiemannianBundle E (fun x : M ↦ TangentSpace I x)] [∀ y, Nonempty (P y)]
     (D : RescaledUnitaryCharts P σ J α (Fin 2) k₀ ρ₀)
     (hg : ∀ (y : M) (v w : TangentSpace I y), inner ℝ v w = σ.eval₂ y v (J y w))
