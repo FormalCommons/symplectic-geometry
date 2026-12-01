@@ -28,6 +28,12 @@ then writes `u = r • q` with a smooth section `q` along `g`: the circle direct
 has length of order `r` in `M`. The smoothness of `q` is then restricted to the open set
 `PowerBundle.polarQuotientOpens Ψ hs h0`, along the map `PowerBundle.tubePolarMap Ψ hs h0`.
 
+At a point `(φ, 0)` of the slice, `q` is the image under the differential of `Ψ` of the Hadamard
+quotient `q₀` of `u₀ p = d(discBundlePolar Q k)_p (ξ φ, 0)` along the polar map alone: near
+`(φ, 0)` the chain rule writes `u` as `dΨ` applied to `u₀`, and the Hadamard quotient at `r = 0`
+of a section carried by a differential is the differential of its Hadamard quotient
+(`SymplecticGeometry.hadamardQuotient_mfderiv_apply_zero`).
+
 ## Main results
 
 All in the namespace `SymplecticGeometry.PowerBundle`:
@@ -40,6 +46,7 @@ All in the namespace `SymplecticGeometry.PowerBundle`:
   `W` as a map into the tangent bundle of `M`.
 * `smul_hadamardQuotient_mfderiv_rightFundamentalVectorField`: `u = r • q`, with `q` the Hadamard
   quotient of `u`, wherever the polar map lands in the source of `Ψ`.
+* `hadamardQuotient_mfderiv_rightFundamentalVectorField_zero`: `q (φ, 0) = dΨ (q₀ (φ, 0))`.
 * `contMDiffOn_hadamardQuotient_mfderiv_rightFundamentalVectorField`: `p ↦ (g p, q p)` is smooth
   on `W`, and `contMDiff_hadamardQuotient_mfderiv_tubePolarMap`: the same on
   `polarQuotientOpens`, along `tubePolarMap`.
@@ -168,6 +175,48 @@ theorem smul_hadamardQuotient_mfderiv_rightFundamentalVectorField
   refine smul_hadamardQuotient fun hr ↦ ?_
   subst hr
   exact mfderiv_comp_discBundlePolar_rightFundamentalVectorField_zero hp
+
+/-- **The Hadamard quotient of the circle derivative through `Ψ` on the slice.** At a point
+`(φ, 0)` whose image under the polar map lies in the source of `Ψ`, the Hadamard quotient of
+`p ↦ dg_p (ξ p.1, 0)` along `g p = Ψ (discBundlePolar Q k p)` is the image under the differential
+of `Ψ` of the Hadamard quotient of `p ↦ d(discBundlePolar Q k)_p (ξ p.1, 0)` along the polar map
+`discBundlePolar Q k`. -/
+theorem hadamardQuotient_mfderiv_rightFundamentalVectorField_zero
+    {φ : ManifoldTotalSpace Circle (Fiber ℂ (PowerModel k) (PowerBundle Q k) ℂ)}
+    (hφ : discBundlePolar Q k (φ, 0) ∈ Ψ.source) :
+    hadamardQuotient (IB.prod (𝓡 1)) E (V := TangentSpace I)
+        (fun p ↦ Ψ (discBundlePolar Q k p))
+        (fun p ↦ mfderiv ((IB.prod (𝓡 1)).prod 𝓘(ℝ)) I (fun p ↦ Ψ (discBundlePolar Q k p)) p
+          (rightFundamentalVectorField (IB.prod (𝓡 1)) circleLieGenerator p.1, 0)) (φ, 0) =
+      mfderiv (IB.prod 𝓘(ℝ, PowerModel k)) I Ψ (discBundlePolar Q k (φ, 0))
+        (hadamardQuotient (IB.prod (𝓡 1)) (EB × PowerModel k)
+          (V := TangentSpace (IB.prod 𝓘(ℝ, PowerModel k))) (discBundlePolar Q k)
+          (fun p ↦ mfderiv ((IB.prod (𝓡 1)).prod 𝓘(ℝ)) (IB.prod 𝓘(ℝ, PowerModel k))
+            (discBundlePolar Q k) p
+            (rightFundamentalVectorField (IB.prod (𝓡 1)) circleLieGenerator p.1, 0)) (φ, 0)) := by
+  have hW := isOpen_inter_preimage_discBundlePolar IB Ψ.open_source (Q := Q) (k := k)
+  have hφW : (φ, (0 : ℝ)) ∈ {p | π * k * p.2 ^ 2 < 1} ∩ discBundlePolar Q k ⁻¹' Ψ.source :=
+    ⟨by simp, hφ⟩
+  -- near `(φ, 0)`, the derivative of `Ψ ∘ discBundlePolar Q k` is the chain rule's
+  rw [hadamardQuotient_zero_congr (u' := fun p ↦ mfderiv (IB.prod 𝓘(ℝ, PowerModel k)) I Ψ
+    (discBundlePolar Q k p) (mfderiv ((IB.prod (𝓡 1)).prod 𝓘(ℝ)) (IB.prod 𝓘(ℝ, PowerModel k))
+      (discBundlePolar Q k) p
+      (rightFundamentalVectorField (IB.prod (𝓡 1)) circleLieGenerator p.1, 0)))]
+  · refine hadamardQuotient_mfderiv_apply_zero
+      ((Ψ.contMDiffOn.contMDiffAt (Ψ.open_source.mem_nhds hφ)).of_le (by simp)) ?_
+      (mfderiv_discBundlePolar_rightFundamentalVectorField_zero φ)
+    have h := ContMDiffAt.mfderiv_apply_sectionAlong (b := id) (n := ∞) (m := ∞)
+      (contMDiffAt_discBundlePolar IB (by simp) (p := (φ, 0)))
+      (Manifold.contMDiff_prodVectorField
+        (PrincipalBundle.contMDiff_rightFundamentalVectorField (n := ∞) (by simp)
+          circleLieGenerator)
+        (Bundle.contMDiff_zeroSection ℝ (TangentSpace 𝓘(ℝ)))).contMDiffAt (by simp)
+    simp only [TauCeti.Manifold.prodVectorField_apply, id] at h
+    exact h.mdifferentiableAt (by simp)
+  · filter_upwards [hW.mem_nhds hφW] with p hp
+    exact mfderiv_comp_apply p
+      ((Ψ.contMDiffOn.contMDiffAt (Ψ.open_source.mem_nhds hp.2)).mdifferentiableAt (by simp))
+      ((contMDiffAt_discBundlePolar IB hp.1).mdifferentiableAt (by simp)) _
 
 variable [CompleteSpace E]
 
