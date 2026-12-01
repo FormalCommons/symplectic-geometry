@@ -7,6 +7,7 @@ module
 
 public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 import Mathlib.Analysis.Complex.ExponentialBounds
+import TauCeti.Analysis.SpecialFunctions.Log.Bounds
 
 /-!
 # Growth of sequences with a logarithmic increment
@@ -111,15 +112,14 @@ theorem exists_le_mul_mul_log_of_le_add_log {u : ℕ → ℝ} {C p a : ℝ} (hu 
   set K := 1 + 2 * u 0 + 2 * p + 2 * B
   have hK : 1 ≤ K := by linarith [hu 0]
   refine ⟨K, le_mul_mul_log_of_le_add_log hu hp ha hK (by linarith [hu 0]) ?_ ?_ hrec⟩
-  · -- `p * log K ≤ K / 2 + p * log (2 * (p + 1))`, from `log x ≤ x - 1` at
-    -- `x = K / (2 * (p + 1))`.
+  · -- `p * log K ≤ K / 2 + p * log (2 * (p + 1))`, from `log K ≤ η K - log η - 1` at
+    -- `η = (2 * (p + 1))⁻¹`.
     have hp1 : 0 < 2 * (p + 1) := by linarith
     set q := K / (2 * (p + 1)) with hqdef
-    have hq : 0 < q := by positivity
     have hKq : K = 2 * (p + 1) * q := by rw [hqdef]; field_simp
     have hlog : log K ≤ q - 1 + log (2 * (p + 1)) := by
-      have := log_le_sub_one_of_pos hq
-      rw [log_div (by positivity) hp1.ne'] at this
+      have := log_le_mul_sub_log_sub_one (by linarith : 0 < K) (inv_pos.2 hp1)
+      rw [log_inv, inv_mul_eq_div] at this
       linarith
     have : p * log K ≤ K / 2 + p * log (2 * (p + 1)) := by
       nlinarith [mul_le_mul_of_nonneg_left hlog hp]
