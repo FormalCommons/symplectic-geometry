@@ -163,9 +163,7 @@ theorem norm_dbarFunction_lt_norm_delFunction_of_mem_closedBaseBall [T2Space M] 
   have hbd := hbd b r s z hss hzr.ge hzk h₁' h₂' hfar
   refine ⟨fun hy ↦ hbd.1 ?_, fun hy ↦ hbd.2 ?_⟩ <;> rw [hsy] at hy
   · -- The first component dominates, so it does not vanish.
-    intro h
-    rw [h, norm_zero, mul_zero] at hy
-    exact hne (norm_le_zero_iff.1 hy)
+    exact Prod.fst_ne_zero_of_norm_le_mul_norm_fst hne hy
   · -- The second component dominates, so it does not vanish.
     exact Prod.snd_ne_zero_of_norm_fst_lt (by linarith [norm_nonneg (s₀ k y).1])
 
