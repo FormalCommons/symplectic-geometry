@@ -380,17 +380,15 @@ theorem IsCompactlySupportedHamiltonian.exists_eqOn_id [FiniteDimensional ℝ E]
       (∀ t, EqOn (fun x ↦ Φ (t, x)) id Kᶜ) ∧ ∀ x ∉ K, ∀ t, F (x, t) = 0 := by
   obtain ⟨-, F, hF, K, hK, hFK⟩ := hΦ
   -- The Hamiltonian `F_t ∘ φ_t⁻¹` of the velocity vanishes on the open set `Kᶜ`, so the velocity
-  -- vanishes there, and the constant curve at `x ∉ K` solves the equation of `φ_t`.
+  -- vanishes there, and each point of `Kᶜ` stays fixed.
   have hfix (t : unitInterval) (x : M) (hx : x ∉ K) : Φ (t, x) = x := by
-    refine Φ.apply_eq_of_mfderiv_eq_velocity (γ := fun _ ↦ x) mdifferentiable_const
-      (fun s ↦ ?_) t
+    refine Φ.apply_eq_self_of_velocity_eq_zero (fun s ↦ ?_) t
     have hH : ((fun y ↦ F (y, s)) ∘ (Φ.timeSlice s).symm) =ᶠ[nhds x] fun _ ↦ 0 := by
       filter_upwards [hK.isClosed.isOpen_compl.mem_nhds hx] with y hy
       refine hFK _ ?_
       rwa [cylinderMap_apply, ← timeSlice_apply, Diffeomorph.apply_symm_apply]
-    rw [mfderiv_const, hσ.isHamiltonianVectorField_iff_eq.1
-      (hF.isHamiltonianVectorField_velocity s), hσ.hamiltonianVectorField_eq_zero_iff.2
-      (by rw [hH.mvfderiv_eq, mvfderiv_const]), zero_apply]
+    rw [hσ.isHamiltonianVectorField_iff_eq.1 (hF.isHamiltonianVectorField_velocity s)]
+    exact hσ.hamiltonianVectorField_eq_zero_iff.2 (by rw [hH.mvfderiv_eq, mvfderiv_const])
   refine ⟨F, K, hF, hK, fun t x hx ↦ hfix t x hx, fun x hx t ↦ hFK _ ?_⟩
   rwa [cylinderMap_apply, hfix t x hx]
 

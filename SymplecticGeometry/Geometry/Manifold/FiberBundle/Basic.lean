@@ -130,9 +130,8 @@ theorem coe_projContMDiffMap :
 /-- The projection of the charted total space is differentiable, whatever the smoothness index
 `n` of `projContMDiffMap n` (which does not change the underlying map). -/
 theorem mdifferentiable_projContMDiffMap :
-    MDifferentiable (IB.prod IF) IB (projContMDiffMap n F E IB IF) := by
-  rw [coe_projContMDiffMap]
-  exact (contMDiff_proj 1 F E IB IF).mdifferentiable one_ne_zero
+    MDifferentiable (IB.prod IF) IB (projContMDiffMap n F E IB IF) :=
+  mdifferentiableAt_proj
 
 variable (n F E IB IF) in
 /-- The projection of the charted total space of a fibre bundle with nonempty fibre is
