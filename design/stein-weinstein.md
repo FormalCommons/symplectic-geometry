@@ -5369,8 +5369,14 @@ containing `ι '' closedBall 0 1`:
       leaves it unchanged from `y = 7 / 10` on.
     - `gradualProfile δ₀ α γ ℓ v y = smoothedMin (δ / 100) (gradualLead δ y_h y_x v y) (S y)`,
       with `δ`, `y_h` and `y_x` written out in `δ₀`, `γ`, `ℓ`, and
-      `gradualProfile_def`. The parameter `v` ranges over `Ici 0`, and
-      #12672 uses `Icc 0 (log (u_m / u_c))`.
+      `gradualProfile_def`. The parameter `v` ranges over `Icc 0 v₁`,
+      for a bound `v₁ ≥ 0` with `v₁ * δ ≤ 1`, and #12672 takes
+      `v₁ = log (u_m / u_c)`. The bound is needed: on
+      `Icc (3 / 5) (7 / 10)` the label adds `10 * v * F'' (10 * y - 6)`
+      to `∂(log L)/∂y`, and the factor `exp (-v * (1 - F'))` does not
+      keep `v * F'' * exp (-v * (1 - F'))` bounded uniformly in `v` as
+      `y → 7 / 10`; without it the slope of `L` there has no bound
+      uniform in `v`.
     Each formula is smooth in `(v, y)` on `ℝ × Ioi 0`. `gradualLogSlope`
     is smooth on `ℝ`, as `g ≥ 2 * δ`. The integral is smooth in its
     lower end, `S` is smooth by `exists_bendSqrtFamily_margin`, and
@@ -5391,8 +5397,12 @@ containing `ι '' closedBall 0 1`:
        `P = L`. On `Icc (1 / 8) (1 / 4)`, `|ω'| ≤ 50` by
        `0 ≤ F'' ≤ 2` and `g ≥ 2 / 5` (`y_h ≥ 9 / 10`). On
        `Icc (1 / 4) y_h`, `ω' = -g' / g ^ 2 ∈ Icc 0 (ω ^ 2)`, and
-       `L ≤ L y_h = exp (-17 / 9) * δ`, so its slope `ω * L` is at most
-       `1 / 12`. On
+       `L ≤ L y_h = exp (-17 / 9) * δ`, so `ω * L` is at most
+       `1 / 12`. This is the slope of `L` on `Icc (7 / 10) y_h`. On
+       `Icc (1 / 4) (7 / 10)` the slope also carries the label term,
+       and is `L * (ω + 10 * v * F'' (10 * y - 6)) ≤
+       3 * δ ^ 2 * (5 + 20 * v) ≤ 1 / 12`, by `L ≤ 3 * δ ^ 2`, `ω ≤ 5`
+       (`g ≥ y_h - 7 / 10 ≥ 1 / 5`), `F'' ≤ 2` and `v * δ ≤ 1`. On
        `Ici y_h`, `ω = 1 / (2 * δ)` and `ω' = 0`. With the label term,
        `∂(log L)/∂y = ω + 10 * v * F'' (10 * y - 6) ≥ ω` and
        `∂²(log L)/∂y² = ω' + 100 * v * F''' (10 * y - 6)`. `F'''` is
@@ -5415,7 +5425,7 @@ containing `ι '' closedBall 0 1`:
     4. `S` itself, from `y_x + δ / 4` on: the rest of the Struwe piece,
        the line, the join of #12495 and the standard leaf.
   - *The bounds on each leaf*, in the form that `IsMarginLeafFamily`
-    takes them, on all `y > 0`, for every `v ≥ 0`:
+    takes them, on all `y > 0`, for every `v ∈ Icc 0 v₁`:
     - *Margin* `ε = γ ^ 2 / 13`. On 1, `1 / 2` (`ρ' = ρ'' = 0`). On 2,
       `1 / 30` by `isShapeLevelMarginAt_shapeGraphOverR_iff`, with
       `ρ' = ρ * ∂(log L)/∂y` and
@@ -5423,18 +5433,33 @@ containing `ι '' closedBall 0 1`:
       exponential stretch `ρ * ρ'' = ρ' ^ 2` and `ρ' ≤ 2 / 3`, so the
       second inequality has room `1 - 2 * (2 / 3) ^ 2 - ρ * ρ' ^ 3 / R ≥
       (1 / 15) * (1 + (2 / 3) ^ 2)`, as `ρ * ρ' ^ 3 / R ≤ δ`. Before
-      it, `ρ' ≤ 1 / 12` and `ρ * ρ'' ≤ 2 * ρ' ^ 2`, except on
-      `Iic (7 / 10)`, where `ρ ≤ 3 * δ ^ 2`. On 3,
+      it, `ρ' ≤ 1 / 12` (with the label term on `Iic (7 / 10)`, by
+      piece 2 above) and `ρ * ρ'' ≤ 2 * ρ' ^ 2`, except on
+      `Iic (7 / 10)`. There `ρ ≤ 3 * δ ^ 2`, `∂(log L)/∂y ≤ 5 + 20 * v`
+      and `|∂²(log L)/∂y²| ≤ 50 + 100 * C_F * v`, so
+      `ρ * |ρ''| ≤ 9 * δ ^ 4 * ((5 + 20 * v) ^ 2 + 50 + 100 * C_F * v)`,
+      which `v * δ ≤ 1` makes at most an absolute constant times
+      `δ ^ 2`. On 3,
       `isShapeLevelMarginAt_shapeGraphOverR_smoothedMin`, with width
       `δ / 100 ≤ min L S`, slopes at most `2 / 3`, and the margins
       `1 / 30` of `L` and `γ ^ 2 / 13` of `S`. On 4, `S`'s own.
-    - *Slopes* `0 ≤ ∂P/∂y ≤ 2 / γ`: at most `2 / 3` on 1–3
+    - *Slopes* `0 ≤ ∂P/∂y ≤ 2 / γ`: at most `2 / 3` on 1–3, with the
+      label term on `Iic (7 / 10)` as in piece 2
       (`deriv_smoothedMin_weighted` on 3), and `S`'s bound on 4. And
-      `P * ∂P/∂y ≤ (2 / γ) ^ 2 * y`, as `P * ∂P/∂y ≤ δ` on 1–3, where
+      `P * ∂P/∂y ≤ (2 / γ) ^ 2 * y`, as `P * ∂P/∂y ≤ δ` on 1–3: on
+      `Iic (7 / 10)` it is at most `9 * δ ^ 4 * (5 + 20 * v)`, which
+      `v * δ ≤ 1` keeps below `δ`. There
       `y ≥ 1 / 8` wherever `∂P/∂y ≠ 0`, and `S`'s clause on 4.
     - *Second derivative* `P * |∂²P/∂y²| ≤ C / (γ ^ 8 * ℓ ^ 4)`, with
       the `C` of `exists_bendSqrtFamily_margin` enlarged by an absolute
-      constant. On 2 it is at most `1 + 900 * C_F * v * δ ^ 4`.
+      constant. On 2 it is at most `1 + C₂ * δ ^ 4 * (1 + v) ^ 2`, for
+      an absolute `C₂`: `P * |∂²P/∂y²| = L ^ 2 * |p_yy + p_y ^ 2|`, and
+      on `Iic (7 / 10)` both `p_y ^ 2`, with its part
+      `(10 * v * F'') ^ 2`, and `p_yy`, with its part
+      `100 * v * F'''`, are at most an absolute constant times
+      `(1 + v) ^ 2`, while `L ^ 2 ≤ 9 * δ ^ 4`. As
+      `δ ^ 4 * (1 + v) ^ 2 ≤ δ ^ 2 * (δ + 1) ^ 2` by `v * δ ≤ 1`, this
+      is bounded by an absolute constant.
       On 3, `iteratedDeriv_two_smoothedMin_weighted` bounds `|ρ''|` by
       an absolute constant times `|L''| + |S''| + 100 * (L' - S') ^ 2 / δ`,
       with `ρ ≤ 4 * δ / 3`. On 4 it is `S`'s bound.
@@ -5489,7 +5514,8 @@ containing `ι '' closedBall 0 1`:
     `Icc (3 / 5) (7 / 10)`, by `F'' ≤ 2` and (D2), and `h_P` is constant
     elsewhere.
   - *The parameters*, for #12672 and #12568. Labels `u ∈ Icc u_c u_m`
-    with `0 < u_c < u_m ≤ ℓ̂₀ ^ 2`, `λ u = u / ℓ̂₀ ^ 2 ∈ Ioc 0 1` and
+    with `0 < u_c < u_m ≤ ℓ̂₀ ^ 2` and `log (u_m / u_c) * δ ≤ 1`,
+    `λ u = u / ℓ̂₀ ^ 2 ∈ Ioc 0 1` and
     `v u = log (u / u_c) ∈ Icc 0 (log (u_m / u_c))`. The standard part
     of `P` has the one label `ℓ̂₀ ^ 2` for every `v`, so `M u` is standard
     of label `λ u * ℓ̂₀ ^ 2 = u`. The relabelling `u ↦ ℓ̂ u ^ 2` of the
@@ -5524,7 +5550,8 @@ containing `ι '' closedBall 0 1`:
       of `S`. #12568 fixes `u_c` in terms of `γ`.
   - *The statement.* In the same file, `exists_gradualProfile_bounds`:
     an absolute `C ≥ 1` such that, under the hypotheses of
-    `exists_bendSqrtFamily_margin`, for every `v ≥ 0` and `y > 0`, the
+    `exists_bendSqrtFamily_margin`, for every `v₁ ≥ 0` with
+    `v₁ * δ ≤ 1`, every `v ∈ Icc 0 v₁` and every `y > 0`, the
     margin `γ ^ 2 / 13` of `shapeGraphOverR (gradualProfile δ₀ α γ ℓ v)`
     at `(y ^ 2, P ^ 2)`, the slope bounds, the bound on
     `P * |∂²P/∂y²|`, (D1)–(D3), the formulas of the motion in `v`, the
