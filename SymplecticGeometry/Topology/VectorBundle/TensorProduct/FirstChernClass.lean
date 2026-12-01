@@ -71,10 +71,6 @@ theorem firstChernClass_externalTensor_eq_singularCohomologyMap_prodSwap :
         (firstChernClass (ProjectiveTensor ℂ F₂ F₁) (ExternalTensor ℂ E₂ E₁)) := by
   set A₁ := (ContinuousMap.fst : C(B₁ × B₂, B₁)) *ᵖ E₁
   set A₂ := (ContinuousMap.snd : C(B₁ × B₂, B₂)) *ᵖ E₂
-  -- Instance search does not find the tensor product structure on `A₂ ⊗ A₁`.
-  let := Bundle.TensorProduct.topologicalSpaceTotalSpace ℂ F₂ A₂ F₁ A₁
-  let := Bundle.TensorProduct.fiberBundle ℂ F₂ A₂ F₁ A₁
-  let := Bundle.TensorProduct.vectorBundle ℂ F₂ A₂ F₁ A₁
   -- Over `B₁ × B₂`, `E₁ ⊠ E₂ = A₁ ⊗ A₂` has the class of `A₂ ⊗ A₁`, whose two factors are the
   -- pull-backs along `Prod.swap` of those of `E₂ ⊠ E₁`.
   refine (firstChernClass_tensorProduct_comm (E₁ := A₁) (E₂ := A₂)).trans
