@@ -5306,6 +5306,248 @@ containing `ι '' closedBall 0 1`:
       and on `B` it reuses, and by the `bendFamily` building issue of
       #12494.
 
+  *The profile that `M` dilates (#12719).* One explicit family of
+  leaves `P v y`, over `y > 0`, whose dilations
+  `M u R = √(λ u) * P (v u) (R / √(λ u))` are the leaves of `M`
+  (#12672). Its turns leave their cylinders gradually: below the Struwe
+  piece, `log P` is built from its `y`-derivative, which rises from `0`
+  like the reciprocal of a linear function. So `∂²(log P)/∂y²` is
+  bounded by an absolute constant where `y * ∂(log P)/∂y` is small, and
+  by `(∂(log P)/∂y) ^ 2` elsewhere, up to a term of the label that
+  is supported in `Icc (3 / 5) (7 / 10)`. The Struwe piece, the line,
+  the join of #12495 and the standard leaf are one fixed leaf of
+  `bendSqrtFamily`, taken over as they are.
+  - *Why this shape.* For a family of dilations, the second
+    `u`-derivative of `M` contains `y ^ 2 * ∂²P/∂y²` times
+    `(λ' / (2 * λ)) ^ 2`, and the speed `h` of `M` is only of order
+    `λ' / λ` where `y * ∂(log P)/∂y` is of order one. So
+    `abs_deriv_deriv_label_le` with `B` a power of `1 / γ` asks for
+    `|∂²(log P)/∂y²|` at most a power of `1 / γ` there. Where
+    `y * ∂(log P)/∂y` is large it asks for
+    `|P * ∂²P/∂y²| ≤ B' * (∂P/∂y) ^ 2`. Write `ω = ∂(log P)/∂y`. In terms
+    of `g = 1 / ω` this is `|g'| ≤ B' - 1`. The lead-in takes `g' = -1`, so
+    `B' = 2`. Every margin-respecting leaf satisfies the second
+    condition from above once `∂P/∂y ≥ 1 / 3`, since then
+    `P * ∂²P/∂y² ≤ 1 + (∂P/∂y) ^ 2` (the third inequality of
+    `isShapeLevelMarginAt_shapeGraphOverR_iff`) is at
+    most `10 * (∂P/∂y) ^ 2`; from below it is a bound on the concave
+    parts, which (D3) below checks. So only the part of the turn below
+    slope `1 / 3` has to be redesigned. On `bendLeaf` that part is the
+    cylinder, the turn `Q` of #12412 and the start of the Struwe piece,
+    all at the scale `δ` in `R`. Here it is replaced by the lead-in
+    below, of length of order one in `y`. The lead-in meets the Struwe
+    piece at its point of slope `1 / 3`.
+  - *The data.* Fix `δ₀`, `α`, `γ`, `ℓ` meeting the hypotheses of
+    `exists_bendSqrtFamily_margin`, and write `S y = bendSqrtFamily δ₀
+    α γ ℓ 0 y`, its leaf of label `0`. With `λ 0 = δ₀` and `q 0 = 1`,
+    `S` is `bendLeaf δ ℓ d` up to the join of #12495, with
+    `δ = x₁ * δ₀ / κ₀`. Over `R ≥ 1 + γ`, and wherever `S ≥ γ`, `S` is
+    the standard leaf `√(y ^ 2 - ℓ̂₀ ^ 2) / 8`, where
+    `ℓ̂₀ = sqrtBendLabel α γ ℓ 0`. With `d = D / 2` and
+    `K = exp (4 / d ^ 2)` as in #12494, let
+    `y_x = struweShape δ K (ℓ + d * K * δ) (exp (1 / 9) * δ)`, the `R` at
+    which the Struwe piece of `S` has radius `exp (1 / 9) * δ` and slope
+    `√(log (exp (1 / 9))) = 1 / 3`, and `y_h = y_x - 4 * δ`. Let `F` be
+    the ramp of the item of `N`,
+    `F y = y - TauCeti.concaveTruncation 0 1 y`, with its
+    properties as there: `F = 0` on `Iic 0`, `F' ∈ Icc 0 1` monotone,
+    `F' = 1` on `Ici 1`, `0 ≤ F'' ≤ 2`, and `F y = y - κ` on `Ici 1`
+    with `κ ∈ Icc 0 1`.
+  - *The formula.* In a new file `Surround/GradualProfile.lean`,
+    importing `Surround/SqrtBendFamily.lean` and the file of `F`:
+    - `gradualLogSlope δ y_h y = F' (8 * y - 1) / (2 * δ + δ * F ((y_h - y) / δ))`,
+      the log-slope `ω` of the lead-in. It is `0` for `y ≤ 1 / 8`. For
+      `y ≥ 1 / 4` it is `1 / g` with
+      `g = 2 * δ + δ * F ((y_h - y) / δ)`, so `|g'| ≤ 1`. That `g` is
+      `y_h - y + (2 - κ) * δ` for `y ≤ y_h - δ`, and `2 * δ` for
+      `y ≥ y_h`.
+    - `gradualLead δ y_h y_x v y = exp (1 / 9) * δ *
+      exp (-(∫ z in y..y_x, gradualLogSlope δ y_h z) - v * (1 - F' (10 * y - 6)))`,
+      the lead-in. At `v = 0` it passes through `(y_x, exp (1 / 9) * δ)`,
+      the point of slope `1 / 3` of the Struwe piece of `S`. The label
+      `v` lowers it by the factor `exp (-v)` below `y = 3 / 5`. It
+      leaves it unchanged from `y = 7 / 10` on.
+    - `gradualProfile δ₀ α γ ℓ v y = smoothedMin (δ / 100) (gradualLead δ y_h y_x v y) (S y)`,
+      with `δ`, `y_h` and `y_x` written out in `δ₀`, `γ`, `ℓ`, and
+      `gradualProfile_def`. The parameter `v` ranges over `Ici 0`, and
+      #12672 uses `Icc 0 (log (u_m / u_c))`.
+    Each formula is smooth in `(v, y)` on `ℝ × Ioi 0`. `gradualLogSlope`
+    is smooth on `ℝ`, as `g ≥ 2 * δ`. The integral is smooth in its
+    lower end, `S` is smooth by `exists_bendSqrtFamily_margin`, and
+    `smoothedMin` of positive width is smooth (`smoothedMin_def`).
+  - *The pieces of each leaf*, with `P = gradualProfile δ₀ α γ ℓ v` and
+    `L = gradualLead δ y_h y_x v`:
+    1. The cylinder `P = L = exp (-v) * r₀` on `Icc 0 (1 / 8)`, with
+       `r₀ = gradualLead δ y_h y_x 0 0`. Here `y_h ≥ 9 / 10`, as
+       `y_x > ℓ ≥ 1`, and `y_h ≤ ℓ + γ / 2 ≤ 1 + γ`, as
+       `y_x ≤ ℓ + 2 * d * K * δ`. Over `Icc (7 / 10) (y_h - δ)`, `ω`
+       integrates to at least `log (1 / (15 * δ))`, and over
+       `Icc y_h y_x` to `2`. So `L ≤ 15 * exp (-17 / 9) * δ ^ 2 ≤ 3 * δ ^ 2`
+       on `Iic (7 / 10)`. In the same way,
+       `r₀ ∈ Icc (δ ^ 2 / 6) (δ ^ 2)`.
+       `S ≥ κ₀ * δ` everywhere, so `P = L` on `Iic (7 / 10)`
+       (`smoothedMin_eventuallyEq_left_of_continuousAt`).
+    2. The gradual lead-in on `Icc (1 / 8) (y_x - δ / 4)`, where
+       `P = L`. On `Icc (1 / 8) (1 / 4)`, `|ω'| ≤ 50` by
+       `0 ≤ F'' ≤ 2` and `g ≥ 2 / 5` (`y_h ≥ 9 / 10`). On
+       `Icc (1 / 4) y_h`, `ω' = -g' / g ^ 2 ∈ Icc 0 (ω ^ 2)`, and
+       `L ≤ L y_h = exp (-17 / 9) * δ`, so its slope `ω * L` is at most
+       `1 / 12`. On
+       `Ici y_h`, `ω = 1 / (2 * δ)` and `ω' = 0`. With the label term,
+       `∂(log L)/∂y = ω + 10 * v * F'' (10 * y - 6) ≥ ω` and
+       `∂²(log L)/∂y² = ω' + 100 * v * F''' (10 * y - 6)`. `F'''` is
+       bounded on `Icc 0 1` by compactness, by an absolute `C_F`, and
+       vanishes off it.
+    3. The crossing, on `Icc (y_x - δ / 4) (y_x + δ / 4)`. There
+       `∂(log L)/∂y = 1 / (2 * δ)`. The log-slope of the Struwe piece is
+       `√(log (r / δ)) / r ≤ 1 / (√2 * exp (1 / 2) * δ) < 1 / (2 * δ)` at
+       every radius `r ≥ δ`. So `log L - log S` increases wherever `S` is
+       on its Struwe piece, at a rate at least `1 / (15 * δ)`, and at
+       least `1 / (10 * δ)` on this interval. It keeps increasing past
+       the Struwe piece, where `S` grows more slowly. So the two radii
+       differ by more than `δ / 100` outside this interval, with
+       `L < S` before it and `L > S` after it. Before the Struwe piece
+       proper, which starts at `R = H + δ / 8`, `L ≤ 6 * δ / 7 < κ₀ * δ`,
+       as `y_x - H ≥ 2 * δ / 3`. Inside the interval,
+       `L ∈ Icc (δ * exp (-1 / 72)) (4 * δ / 3)`, its slope is
+       `L / (2 * δ) ≤ 2 / 3`, and the slope of `S` lies in
+       `Icc (1 / 6) (1 / 2)`.
+    4. `S` itself, from `y_x + δ / 4` on: the rest of the Struwe piece,
+       the line, the join of #12495 and the standard leaf.
+  - *The bounds on each leaf*, in the form that `IsMarginLeafFamily`
+    takes them, on all `y > 0`, for every `v ≥ 0`:
+    - *Margin* `ε = γ ^ 2 / 13`. On 1, `1 / 2` (`ρ' = ρ'' = 0`). On 2,
+      `1 / 30` by `isShapeLevelMarginAt_shapeGraphOverR_iff`, with
+      `ρ' = ρ * ∂(log L)/∂y` and
+      `ρ * ρ'' = ρ ^ 2 * (∂²(log L)/∂y² + (∂(log L)/∂y) ^ 2)`. In the
+      exponential stretch `ρ * ρ'' = ρ' ^ 2` and `ρ' ≤ 2 / 3`, so the
+      second inequality has room `1 - 2 * (2 / 3) ^ 2 - ρ * ρ' ^ 3 / R ≥
+      (1 / 15) * (1 + (2 / 3) ^ 2)`, as `ρ * ρ' ^ 3 / R ≤ δ`. Before
+      it, `ρ' ≤ 1 / 12` and `ρ * ρ'' ≤ 2 * ρ' ^ 2`, except on
+      `Iic (7 / 10)`, where `ρ ≤ 3 * δ ^ 2`. On 3,
+      `isShapeLevelMarginAt_shapeGraphOverR_smoothedMin`, with width
+      `δ / 100 ≤ min L S`, slopes at most `2 / 3`, and the margins
+      `1 / 30` of `L` and `γ ^ 2 / 13` of `S`. On 4, `S`'s own.
+    - *Slopes* `0 ≤ ∂P/∂y ≤ 2 / γ`: at most `2 / 3` on 1–3
+      (`deriv_smoothedMin_weighted` on 3), and `S`'s bound on 4. And
+      `P * ∂P/∂y ≤ (2 / γ) ^ 2 * y`, as `P * ∂P/∂y ≤ δ` on 1–3, where
+      `y ≥ 1 / 8` wherever `∂P/∂y ≠ 0`, and `S`'s clause on 4.
+    - *Second derivative* `P * |∂²P/∂y²| ≤ C / (γ ^ 8 * ℓ ^ 4)`, with
+      the `C` of `exists_bendSqrtFamily_margin` enlarged by an absolute
+      constant. On 2 it is at most `1 + 900 * C_F * v * δ ^ 4`.
+      On 3, `iteratedDeriv_two_smoothedMin_weighted` bounds `|ρ''|` by
+      an absolute constant times `|L''| + |S''| + 100 * (L' - S') ^ 2 / δ`,
+      with `ρ ≤ 4 * δ / 3`. On 4 it is `S`'s bound.
+    - *Where the bounds are asked.* The predicate asks `ρ' ≤ G` and
+      `ρ * ρ' ≤ G ^ 2 * R` only where `ρ ≤ r₁ = γ` (approving review of
+      #12616). Under the dilation, `M ≤ γ` means `P ≤ γ / √λ`. Pieces 1–3
+      lie below `4 * δ / 3`, so they are inside that range. On 4 the
+      slope bound `2 / γ` holds on all of `S`, so nothing more is
+      needed.
+  - *The bounds for the dilation*, which #12672 needs on top of the
+    predicate. Write `p = log P`, `p_y = ∂p/∂y`, `p_yy = ∂²p/∂y²`.
+    - (D1) On 1 and 2: `0 ≤ p_y` and
+      `|p_yy| ≤ p_y ^ 2 + 50 + 100 * C_F * v`, where the last term
+      vanishes on `Iic (3 / 5)`. By (D2), `y * p_y ≤ 2` only for
+      `y < 3 / 5`, and there `y ^ 2 * |p_yy| ≤ 4 + 50 * y ^ 2 ≤ 22`.
+    - (D2) On 2 from `y = 3 / 5` on, and on 3 and 4 off the standard
+      leaf: `y * p_y ≥ 7 / 5`. On 2, `g ≤ y_h - y + 2 * δ`, so
+      `y * ω ≥ (3 / 5) / (y_h - 3 / 5 + 2 * δ) ≥ 7 / 5` for `y ≤ y_h - δ`,
+      using `y_h ≤ 1 + γ`. Beyond that, `g ≤ 3 * δ`. On 3 and 4 off the
+      standard leaf, `y ≥ 9 / 10`, `∂P/∂y ≥ 1 / 8` and `P < γ`, so
+      `y * p_y ≥ 9 / (80 * γ)`.
+    - (D3) On 3 and 4: `|P * ∂²P/∂y²| ≤ B₁ * (∂P/∂y) ^ 2`, with
+      `B₁ = 64 * C / (γ ^ 8 * ℓ ^ 4)`, as `∂P/∂y ≥ 1 / 8` there. The
+      rest of the Struwe piece has slope at least `1 / 3`, the line
+      `1 / d`, and the standard leaf `R / (64 * ρ) ≥ 1 / 8`. On the join
+      of #12495, `smoothedMin w₀ (A u R) (B u R)`, the slope lies between
+      those of the line and of `B`, which is at least `1 / 8` as
+      `ψ' ≤ 8` there, by `deriv_smoothedMin_weighted`; and on 3 it is at least `1 / 6`.
+  - *The motion in `v`.* `P` depends on `v` only on `Ioo 0 (7 / 10)`,
+    where `P = L`. So, with
+    `h_P = -∂(log P)/∂v = 1 - F' (10 * y - 6) ∈ Icc 0 1`, which is `1`
+    on `Iic (3 / 5)` and `0` on `Ici (7 / 10)`:
+    - `∂P/∂v = -h_P * P`, `∂²P/∂v² = h_P ^ 2 * P`, that is
+      `∂²(log P)/∂v² = 0`;
+    - `∂²P/∂v∂y = (10 * F'' (10 * y - 6) - h_P * p_y) * P`. Here
+      `∂²(log P)/∂v∂y = 10 * F'' (10 * y - 6) ∈ Icc 0 20` is supported in
+      `Icc (3 / 5) (7 / 10)`, where `p_y ≥ 2` by (D2). So
+      `|∂²(log P)/∂v∂y| ≤ 10 * p_y`.
+    For `M` this gives, with `y = R / √λ` and `λ' / λ = v' = 1 / u` as
+    below, the speed
+    `h = -∂(log M)/∂u = (h_P + (y * p_y - 1) / 2) / u`. It satisfies
+    `(h_P + y * p_y) / (7 * u) ≤ h ≤ (h_P + y * p_y) / u`. Where
+    `y ≤ 3 / 5`, `h_P = 1`. Elsewhere off the standard leaf, (D2) gives
+    `(y * p_y - 1) / 2 ≥ y * p_y / 7`. On the standard leaf `M` is the
+    standard leaf of label `u`, of speed `1 / (2 * (R ^ 2 - u))`. So the
+    two terms of `h` never cancel. #12672 bounds `∂²M/∂u²` and
+    `∂²M/∂u∂R` from `∂_u = (1 / u) * ∂_τ` in `τ = log u`. There every
+    term is a product of `h_P`, `y * p_y`, `y ^ 2 * p_yy`,
+    `y * ∂²(log P)/∂v∂y` and `y * h_P'`. Then (D1)–(D3) and the bounds
+    above give `|h ^ 2 - ∂h/∂u|` within a power of `1 / γ` of `h ^ 2`
+    (approving review of #12698): `y * |h_P'| ≤ 14 ≤ 10 * y * p_y` on
+    `Icc (3 / 5) (7 / 10)`, by `F'' ≤ 2` and (D2), and `h_P` is constant
+    elsewhere.
+  - *The parameters*, for #12672 and #12568. Labels `u ∈ Icc u_c u_m`
+    with `0 < u_c < u_m ≤ ℓ̂₀ ^ 2`, `λ u = u / ℓ̂₀ ^ 2 ∈ Ioc 0 1` and
+    `v u = log (u / u_c) ∈ Icc 0 (log (u_m / u_c))`. The standard part
+    of `P` has the one label `ℓ̂₀ ^ 2` for every `v`, so `M u` is standard
+    of label `λ u * ℓ̂₀ ^ 2 = u`. The relabelling `u ↦ ℓ̂ u ^ 2` of the
+    approving review of #12530 is the identity here: `λ` is linear in
+    `u` with positive derivative.
+    - *Standard where the chain needs it.* As `λ ≤ 1`, `M u R ≥ γ`
+      gives `P ≥ γ / √λ ≥ γ`, and `R ≥ 1 + γ` gives `y ≥ 1 + γ`. So each
+      leaf of `M` is standard on
+      `{p | γ ^ 2 ≤ t p ∨ (1 + γ) ^ 2 ≤ s p}` by the third conjunct of
+      `exists_bendSqrtFamily_margin`.
+    - *Step 3 of the route of `exists_modelSurround`.* The axis radius
+      of `M u` is `√λ * exp (-v) * r₀ ≤ u_c * δ ^ 2 / (ℓ̂₀ * √u) ≤
+      2 * δ ^ 2`. The hypothesis
+      `δ₀ * exp (26 / (25 * γ ^ 2)) ≤ γ ^ 4 * ℓ / 1000` makes this less
+      than `γ * exp (-(2 * γ ^ 2 + u) / (8 * γ ^ 2))` for every
+      `u ≤ 1`.
+    - *The ends.* At `u_c` the leaf of `M` has its cylinder at a radius
+      in `Icc (√u_c * δ ^ 2 / 9) (2 * δ ^ 2)`, its turn at
+      `R` near `√u_c * y_x / ℓ̂₀`, and standard label `u_c`. At `u_m` it has
+      its cylinder below `2 * δ ^ 2 * u_c / √u_m` and standard label
+      `u_m`. Its Struwe piece, line and join are those of the leaf `0`
+      of `S`, dilated by `√(u_m) / ℓ̂₀`. Two things are left to the
+      joins of #12588. The cylinders of `N` near `u₂` have radius about
+      `√(A / 2)`, a power of `γ`, while those of `M` are below
+      `2 * δ ^ 2`. So the join `N`–`M` has to lower the cylinders across
+      that range. And a leaf of the `S` of the chain whose label is
+      above `u_m` has to lie below the leaf `u_m` of `M`. Its cylinder
+      `x₁ * δ₀' * exp (-α' * u)` must therefore lie below the cylinder
+      of `M`, so the `S` of the chain takes a smaller `δ₀'` than the
+      `δ₀` of `P`, with the join `M`–`S` between them. `u_c` is only
+      asked to lie in `Ioo 0 u_m`, and `u_m ≤ ℓ̂₀ ^ 2` near the labels
+      of `S`. #12568 fixes `u_c` in terms of `γ`.
+  - *The statement.* In the same file, `exists_gradualProfile_bounds`:
+    an absolute `C ≥ 1` such that, under the hypotheses of
+    `exists_bendSqrtFamily_margin`, for every `v ≥ 0` and `y > 0`, the
+    margin `γ ^ 2 / 13` of `shapeGraphOverR (gradualProfile δ₀ α γ ℓ v)`
+    at `(y ^ 2, P ^ 2)`, the slope bounds, the bound on
+    `P * |∂²P/∂y²|`, (D1)–(D3), the formulas of the motion in `v`, the
+    cylinder `P = exp (-v) * r₀` on `Icc 0 (1 / 8)` with
+    `r₀ ∈ Icc (δ ^ 2 / 6) (δ ^ 2)`, and `P = S` on
+    `Ici (y_x + δ / 4)`, written out in Lean by its building issue in the
+    form of `exists_bendSqrtFamily_margin`. #12672 states `M` with
+    `IsMarginLeafFamily` from it; this item defines no predicate.
+  - *Sources.* `CieliebakEliashberg2012`, §4.7: the Struwe piece of
+    Lemma 4.31 and the margins of Proposition 4.30, in the leaves of
+    Propositions 4.33 and 4.34. The gradual lead-in, its crossing with
+    the Struwe piece and the dilation of one profile are this design's.
+  - *Building issues*, in order, after those of #12587:
+    - `gradualLogSlope`, `gradualLead`, `gradualProfile` with their
+      `_def` lemmas, their smoothness and the pieces 1–3 (where
+      `P = L`, where `P = S`, the values of `L`), about 300 lines,
+      blocked by the `bendSqrtFamily` building issue of #12587.
+    - `exists_gradualProfile_bounds`, about 400 lines, blocked by the
+      first, by the building issues of
+      `isShapeLevelMarginAt_shapeGraphOverR_iff` and
+      `isShapeLevelMarginAt_shapeGraphOverR_smoothedMin`, and by the
+      building issue of `exists_bendSqrtFamily_margin`.
+
   *Whether `M` exists (#12624).* No. For `γ` small enough, given the
   powers involved, no family of leaves with the labels of the chain meets
   item 7 of *A margin of `Ψ` by itself where `P` is small (#12592)*: the
