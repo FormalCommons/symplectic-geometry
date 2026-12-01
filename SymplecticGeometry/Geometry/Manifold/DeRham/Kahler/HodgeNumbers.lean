@@ -147,7 +147,9 @@ private theorem finrank_hodgePiece_le
     {k l p q : ℕ} (hkl : k + l = 2 * n) (hpq : p + q = k) (hp : p ≤ n) (hq : q ≤ n) :
     finrank ℂ (hodgePiece J k p q) ≤ finrank ℂ (hodgePiece J l (n - q) (n - p)) := by
   have hlk : l + k = 2 * n := by omega
-  have hA := SmoothAlmostComplexStructure.inner_apply_left_eq_neg hg
+  have hA (x : M) (u w : TangentSpace I x) : ⟪J x u, w⟫ = -⟪u, J x w⟫ := by
+    rw [J.inner_apply_left_eq_neg_swap
+      (SmoothAlmostComplexStructure.inner_apply_apply_of_inner_eq hg), real_inner_comm]
   let S := (LinearMap.range (J.typeProjection (F := ℂ) (k := k) p q)).comap
     (complexHarmonicForms o hkl).subtype
   have e : S ≃ₗ[ℂ] hodgePiece J k p q := by

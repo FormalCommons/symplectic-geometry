@@ -20,8 +20,10 @@ import SymplecticGeometry.LinearAlgebra.Projectivization.Basic
 import TauCeti.Geometry.Manifold.MFDeriv.Chart.Basic
 import TauCeti.Geometry.Manifold.VectorBundle.Pullback
 import TauCeti.LinearAlgebra.Dimension.Submodule
+import TauCeti.LinearAlgebra.Dimension.RankNullity
 import TauCeti.Topology.Algebra.Module.FiniteDimension
 import TauCeti.Geometry.Manifold.MFDeriv.Basic
+import TauCeti.Topology.FiberBundle.Pullback
 public import SymplecticGeometry.Geometry.Manifold.VectorBundle.RestrictScalars
 
 /-!
@@ -318,8 +320,7 @@ theorem trivializationAt_linearSection_snd (ℓ : (Fin (n + 2) → ℂ) →ₗ[�
       ⟨y, X.linearSection ℓ y⟩).2 =
       ℓ (Fin.insertNth (α := fun _ ↦ ℂ) ((twistCore (𝕜 := ℂ) 1).indexAt (z : ℙ ℂ _)) 1
         (affineChart ((twistCore (𝕜 := ℂ) 1).indexAt (z : ℙ ℂ _)) (y : ℙ ℂ _))) := by
-  rw [linearSection_apply, trivializationAt, FiberBundle.pullback_trivializationAt',
-    Trivialization.pullback_apply, Pullback.lift_mk, coe_embedding]
+  rw [linearSection_apply, Pullback.trivializationAt_snd, Pullback.lift_mk, coe_embedding]
   funext k
   refine (twistSumCore_trivializationAt_apply_snd (fun _ ↦ 1) _ _
     (Projectivization.linearSection ℓ _) k).trans ?_
@@ -570,8 +571,9 @@ private theorem range_fderiv_chartLift (z : X) :
   -- The kernel of `g` is a hyperplane, which `ker f` cuts in codimension one since `v` lies in
   -- the first only.
   have hker := Module.Dual.finrank_ker_add_one_of_ne_zero hg
-  have hfg := Module.Dual.finrank_ker_inf_add_one (f := f) (U := LinearMap.ker g) fun h ↦ by
-    simp [LinearMap.mem_ker.1 (h (LinearMap.mem_ker.2 hgv))] at hfv
+  have hfg :=
+    f.finrank_inf_ker_add_one_of_apply_ne_zero (LinearMap.mem_ker.2 hgv) (by simp [hfv])
+  rw [inf_comm] at hfg
   rw [Module.finrank_fin_fun] at hker
   refine Submodule.eq_of_le_of_finrank_eq ?_ ?_
   · rintro _ ⟨u, rfl⟩

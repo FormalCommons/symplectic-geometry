@@ -3338,6 +3338,163 @@ containing `ι '' closedBall 0 1`:
       (`SmoothedMax/Basic.lean`, `SmoothedMax/SmoothedMin.lean`), about
       150 lines, blocked by nothing open.
 
+  *The Struwe stretch near the axis (#12411).* The part of each leaf of
+  #12345 from its Struwe piece out to where the family of #12346 takes
+  it over. Write `P c x = struweShape 1 1 c x`, the Struwe shape of width
+  `1` with value `c` at `1`, so that `deriv (P c) x = 1 / √(log x)` for
+  `1 < x` (`deriv_struweShape`), and
+  `E c x = x * deriv (P c) x / P c x`, the log-slope over `r` of the leaf
+  `R = P c x`; the log-slope `e` over `R` of *What the new families do
+  instead* is `1 / E`, so `{e ≥ 1}` is `{E ≤ 1}`.
+  - *The labelling by dilations.* Fix `α > 0`, the relative speed of the
+    cylinders (#12345 takes it within a power of `γ` of
+    `1 / (128 * γ ^ 2)`), a first label `u₀` and `c₀ ≥ 7`, and put
+    `λ u = exp (-α * (u - u₀))` and `c̃ u = c₀ * exp (2 * α * γ ^ 2 * (u - u₀))`.
+    The leaf `u` is `χ u = struweShape (λ u) 1 (λ u * c̃ u)`: its own `δ`
+    is `λ u`, and its value at `δ` is `c̃ u * δ`, so `c̃ u = χ u δ / δ`. By
+    `struweShape_eq_mul_struweShape_one`,
+    `χ u r = λ u * P (c̃ u) (r / λ u)`: each leaf is the dilation by
+    `λ u` of a leaf of width `1`, and the family is smooth in `(u, r)` on
+    `{λ u < r}` by `contDiffOn_uncurry_struweShape` at `δ = 1`. Over a
+    range of labels of length `Δ`, `λ` falls by the factor
+    `exp (-α * Δ)`, while `c̃` grows by `exp (2 * α * γ ^ 2 * Δ)`, which
+    is at most `exp (Δ / 64)` for the `α` above: the dilation spreads the
+    turns, and the second factor stays bounded. A shape `struweShape δ K c`
+    with another base point `K` is `struweShape δ 1 (χ δ)` on `Ici δ`,
+    by `struweShape_eq_struweShape_apply_mul`, so `K = 1` loses nothing.
+  - *The speed.* By `hasDerivAt_mul_apply_div`, with `P u x = P (c̃ u) x`,
+    `∂P/∂u = c̃' u` (`struweShape_add`) and `∂P/∂x = deriv (P c) x`,
+    the label derivative at `r = λ u * x` is
+    `∂χ/∂u = λ u * D u x`, where
+    `D u x = 2 * α * γ ^ 2 * c̃ u - α * (P c x - x * deriv (P c) x)`, at
+    `c = c̃ u`: the first term is the second motion, a shift of `c / δ`,
+    and the second the dilation, `λ' / λ * (1 - E)` times `P`. So the
+    density quantity of *The density condition in the label* is
+    `t * Hₜ = r * χ' / (2 * ∂χ/∂u) = x * deriv (P c) x / (2 * D u x)`,
+    the dilation keeping the slope. The second motion uses no shape but
+    `struweShape`: its parameters are a dilation and a shift, and every
+    motion of a Struwe piece of fixed `K` is a combination of the two.
+  - *The crossing point.* `x ↦ P c x - x * deriv (P c) x` is strictly
+    increasing on `Ioi 1`, with derivative `1 / (2 * √(log x) ^ 3)`
+    (`iteratedDeriv_two_struweShape`), tends to `-∞` at `1`, and is
+    positive at `exp (4 / c ^ 2)`. So for `c ≥ 7` there is exactly one
+    `x_e` with `E c x_e = 1`, and
+    `x_e ∈ Ioo (exp (1 / (c + 1) ^ 2)) (exp (4 / c ^ 2))`. Proof: on
+    `Icc 1 (exp (9 / c ^ 2))`, `c ≤ P c x ≤ c + 1`
+    (`struweShape_sub_struweShape_one_mem_Icc`, as
+    `√2 * √(x ^ 2 - 1) ≤ 1` there for `c ≥ 7`); at
+    `x = exp (1 / (c + 1) ^ 2)`, `x * deriv (P c) x = x * (c + 1) > P c x`;
+    at `x = exp (4 / c ^ 2)`, `x * deriv (P c) x = x * c / 2 < P c x`. In
+    terms of the leaf: the tangent of `χ u` passes through the origin at
+    `r = δ * x_e` with `log (r / δ)` between `δ ^ 2 / (χ δ + δ) ^ 2` and
+    `4 * δ ^ 2 / χ δ ^ 2`, where `δ = λ u` and `χ = χ u`. For `c = 65 / 8`,
+    the Struwe piece of `struweSwitchLeaf` at `ℓ = 7 * δ`, this is
+    `log (r / δ) ∈ Ioo (64 / 5329) (256 / 4225)`.
+  - *The second motion on all of `{E ≤ 1}`.* Let the stretch be the
+    `x ∈ Ioc 1 (exp (9 / c ^ 2))` with
+    `P c x - x * deriv (P c) x ≤ γ ^ 2 / 2 * P c x`, that is
+    `E c x ≥ 1 - γ ^ 2 / 2`. The bound on `x` matters: as `x → ∞`,
+    `1 - E c x` behaves like `1 / (2 * log x)`, so the inequality holds
+    again far out, where `D` is negative. Put
+    `g x = (1 - γ ^ 2 / 2) * P c x - x * deriv (P c) x`; with
+    `s = √(log x)`, its derivative is
+    `(1 - γ ^ 2 * s ^ 2) / (2 * s ^ 3)`, positive while `s < 1 / γ`,
+    hence on all of `Ioc 1 (exp (9 / c ^ 2))`, where `s ≤ 3 / c < 1`.
+    `g x_e = -γ ^ 2 / 2 * P c x_e < 0`, and `g` is positive at
+    `exp (9 / c ^ 2)`, where `2 * x * deriv (P c) x ≤ P c x`. So the
+    stretch is `Ioc 1 X`, with `X` the unique zero of `g` in
+    `Ioo x_e (exp (9 / c ^ 2))`. On `Ioc 1 x_e` the dilation term
+    of `D` is nonnegative, so `D ≥ 2 * α * γ ^ 2 * c`; on `Icc x_e X` it
+    is at most `α * γ ^ 2 * (c + 1) / 2`, so
+    `α * γ ^ 2 * c ≤ D ≤ 2 * α * γ ^ 2 * c`. The label derivative
+    therefore has the strict sign `0 < ∂χ/∂u` on the whole stretch, as
+    `exists_contDiff_shapeLevel` asks.
+    - *Density.* With `γ ∈ Ioo 0 1`, on all of the stretch
+      `1 / (8 * α) ≤ t * Hₜ ≤ 1 / (α * γ ^ 2)`. On `Ioc 1 x_e`:
+      `c ≤ P ≤ x * P'` gives `D ≤ (1 + 2 * γ ^ 2) * α * x * P'`, hence
+      the lower bound; and either `x * P' ≥ 2 * P`, so
+      `D ≥ α * x * P' / 2` and `t * Hₜ ≤ 1 / α`, or
+      `x * P' < 2 * P ≤ 4 * c`, and `D ≥ 2 * α * γ ^ 2 * c` gives the
+      upper bound. On `Icc x_e X`: `x * P' ∈ Icc (c / 2) (c + 1)` and the
+      bounds on `D`. The ratio of the two bounds is `8 / γ ^ 2`. For the
+      second product, `1 / χ' = √(log x) ≤ 3 / c ≤ 1` on the stretch.
+    - *Margin.* `isShapeLevelMarginAt_struweShape_of_le_of_mem_Ioc` with
+      `δ = λ u`, `R = δ * exp (9 / c ^ 2)` and `m = c * δ` (its
+      conditions read `12 * exp (9 / c ^ 2) ≤ 3 * c ^ 2` and
+      `108 * exp (9 / c ^ 2) ≤ c ^ 4`, true for `c ≥ 7`) gives
+      `IsShapeLevelMarginAt (1 / (8 * (1 + 9 / c ^ 2)))` at every point
+      of the leaf over `Ioc δ R`, and that `ε` is at least `1 / 10`: an
+      absolute constant, on the whole stretch and on the cylinder side of
+      it.
+    - *Why the stretch ends just past the crossing.* Wherever
+      `1 - E c x = η > 0`, the sign needs
+      `c̃' > α * (P - x * P') = α * η * P ≥ α * η * c̃`, so over a range of
+      labels of length `Δ` the shift multiplies `c̃` by at least
+      `exp (α * η * Δ)`. With `α` of order `1 / γ ^ 2` and `Δ` about one,
+      `c̃` stays bounded only if `η` is at most of order `γ ^ 2`. A
+      longer Struwe stretch would need `c / δ` exponentially large in
+      `1 / γ ^ 2`, and the crossing and the slopes would move with
+      it. So past `X` the motion of the leaf is that of #12346, not a
+      shift of `c / δ`.
+  - *The hand-over.* #12346 joins its family to this one, over `r`, by
+    `isShapeLevelMarginAt_shapeGraph_smoothedMax_of_imp`, at radii
+    `r = λ u * x` with `x ∈ Icc x_e X`, an interval of length at least
+    `γ ^ 2 / (2 * c ^ 2)`, since the derivative of `P - x * P'` is at
+    most `(c + 1) ^ 3 / 2` there and `(c + 1) ^ 3 ≤ 2 * c ^ 3`. There it
+    receives, with `c = c̃ u`: the leaf
+    `χ u = struweShape (λ u) 1 (λ u * c̃ u)`, of slope
+    `χ' ∈ Icc (c / 3) (c + 1)` and log-slope
+    `E ∈ Icc (1 - γ ^ 2 / 2) 1`; the label derivative
+    `∂χ/∂u ∈ Icc (α * γ ^ 2 * c * λ u) (2 * α * γ ^ 2 * c * λ u)`; the
+    relative speed `∂(log χ)/∂u ∈ Icc (α * γ ^ 2 / 2) (2 * α * γ ^ 2)`;
+    `t * Hₜ ∈ Icc (1 / (8 * α * γ ^ 2)) (1 / (α * γ ^ 2))`; and the
+    margin `1 / 10`. By `fderiv_smoothedMax_apply_div_mem_uIcc` the join
+    keeps `t * Hₜ` between the values of its pieces, so #12346 meets the
+    density condition across the hand-over once its leaves have
+    `t * Hₜ` within a power of `γ` of `1 / (α * γ ^ 2)` there. On the
+    cylinder side, #12412 joins over `R` at radii in `Ioo δ (δ * x_e)`,
+    where `D ≥ 2 * α * γ ^ 2 * c`.
+  - The book (`CieliebakEliashberg2012`, §4.7) uses Struwe's solutions
+    of Lemma 4.31 with the margins of Proposition 4.30 and does not label
+    them; the labelling, the second motion and their bounds are this
+    design's.
+  - *Building issues*, in order, in a new file
+    `Surround/StruweStretch.lean`, importing `SpecialShape.lean` and,
+    from the later issues on, `Surround/StruweMargin.lean` and
+    `ShapeFoliation/Density.lean`:
+    - `strictMonoOn_struweShape_one_sub_mul_deriv` (the monotonicity
+      above, for every `c`), `struweShape_one_mem_Icc_of_le_exp`
+      (`P c x ∈ Icc c (c + 1)` on `Icc 1 (exp (9 / c ^ 2))` for
+      `7 ≤ c`), `two_mul_mul_deriv_struweShape_one_le` (at
+      `exp (9 / c ^ 2)`) and `existsUnique_struweShape_one_eq_mul_deriv`
+      (the crossing `x_e`, unique in `Ioi 1`, in
+      `Ioo (exp (1 / (c + 1) ^ 2)) (exp (4 / c ^ 2))`),
+      `strictMonoOn_one_sub_mul_struweShape_one_sub_mul_deriv` (`g`
+      strictly increasing on `Ioc 1 (exp (9 / c ^ 2))` for
+      `γ ∈ Ioo 0 1` and `7 ≤ c`) and
+      `existsUnique_one_sub_mul_struweShape_one_eq_mul_deriv` (the end
+      `X` of the stretch, the unique zero of `g` in
+      `Ioc 1 (exp (9 / c ^ 2))`, in `Ioo x_e (exp (9 / c ^ 2))`), about
+      300 lines, blocked by nothing open.
+    - `isShapeLevelMarginAt_struweShape_of_le_exp`: for `0 < δ`,
+      `7 * δ ≤ c` and `r ∈ Ioc δ (δ * exp (9 * δ ^ 2 / c ^ 2))`, the
+      margin `1 / 10` of `shapeGraph (struweShape δ 1 c)` at
+      `(struweShape δ 1 c r ^ 2, r ^ 2)`, about 80 lines, blocked by the
+      first and by the building issue of
+      `isShapeLevelMarginAt_struweShape_of_le_of_mem_Ioc`.
+    - `hasDerivAt_struweShape_mul_label` (for `λ`, `c̃` with derivatives
+      `λ'`, `c̃'` at `u` and `0 < λ u < r`, the derivative
+      `λ u * (c̃' + λ' / λ u * (P - x * P'))` in `u` of
+      `struweShape (λ u) 1 (λ u * c̃ u) r`, at `x = r / λ u`), and
+      `pos_and_mem_Icc_struweShape_label_speed` (for `0 < α`,
+      `γ ∈ Ioo 0 1`, `7 ≤ c` and `x ∈ Ioc 1 (exp (9 / c ^ 2))` with
+      `P c x - x * deriv (P c) x ≤ γ ^ 2 / 2 * P c x`: `D` positive and
+      between the bounds above, and
+      `x * deriv (P c) x / (2 * D) ∈ Icc (1 / (8 * α)) (1 / (α * γ ^ 2))`,
+      with the sharper bounds of the hand-over on `Icc x_e X`), about
+      300 lines, blocked by the first and by the building issue of
+      `hasDerivAt_mul_apply_div`.
+
 - **The model handle on the manifold (issues 14d9–14d15).** Issue 14d
   places the model of `Surround/ModelHandle/` along the disc through
   one map `Φ` from a neighbourhood of the core of `V` into `M`, and reads

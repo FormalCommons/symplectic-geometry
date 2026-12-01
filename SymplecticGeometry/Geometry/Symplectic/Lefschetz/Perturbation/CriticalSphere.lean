@@ -114,30 +114,33 @@ theorem norm_dbarFunction_lt_norm_delFunction_of_mem_criticalSphere :
   obtain ⟨R₀, hR₀, _, -, hR₀k⟩ :=
     IsAsymptoticallyHolomorphic.exists_eventually_jetNormAt_reading_le_and_half_le_norm D hg hJ
       hα hρ₀ (half_pos hη) hs₀ hs₁ 0
+  obtain ⟨R₂, hR₂, hR₂k⟩ :=
+    IsAsymptoticallyHolomorphic.exists_eventually_reading_fst_ne_zero D hg hJ hα hρ₀ hη hs₀
   obtain ⟨ρc, hρc, hρc₀, hcmp⟩ := D.exists_forall_isComparisonRadius hρ₀
   obtain ⟨ρ₁, hρ₁, hsep⟩ :=
     IsUniformlyTransverseQuotientDel.exists_eventually_le_rescaledDist_of_mem_pencilCriticalSet
       D hg hJ hα hρ₀ hη hη' hs₀ hs₁ ht₁ ht
-  refine ⟨min (R₀ / 2) ρ₁, lt_min (half_pos hR₀) hρ₁, fun r hr hrR ↦ ?_⟩
-  have hrR₀ : r < R₀ := by linarith [min_le_left (R₀ / 2) ρ₁]
+  refine ⟨min (min R₀ R₂ / 2) ρ₁, lt_min (half_pos (lt_min hR₀ hR₂)) hρ₁, fun r hr hrR ↦ ?_⟩
+  have hrR₀ : r < min R₀ R₂ := by linarith [min_le_left (min R₀ R₂ / 2) ρ₁]
   have hrρ₁ : r ≤ ρ₁ := hrR.trans (min_le_right _ _)
-  filter_upwards [hR₀k, hsep, Filter.eventually_ge_atTop k₀, Real.eventually_lt_mul_sqrt r hρc,
+  filter_upwards [hR₀k, hR₂k, hsep, Filter.eventually_ge_atTop k₀,
+    Real.eventually_lt_mul_sqrt r hρc,
     IsUniformlyTransverseQuotientDel.eventually_norm_dbarFunction_lt_norm_delFunction_of_le_norm
       D hg hJ hα hρ₀ hη hη' hs₀ hs₁ ht₁ ht (half_pos hr)]
-    with k hRk hsepk hk hkc hbd y hy hy₁ hdel c z hz
+    with k hRk hR₂k hsepk hk hkc hbd y hy hy₁ hdel c z hz
   set u := D.criticalPointCorrection k y r c (s k)
   have hy₀ : η / 2 ≤ ‖(s k y).1‖ := by linarith
   have hrk : r < ρ₀ * √k := hkc.trans_le (by gcongr)
   have hzk : ‖z‖ < ρ₀ * √k := hz ▸ hrk
   have hzc : z ∈ ball (0 : StdSpace ι) (ρc * √k) := mem_ball_zero_iff.2 (hz ▸ hkc)
-  -- On the closed ball of radius `r`, both readings are smooth and the first one is not small.
+  -- On the closed ball of radius `r`, both readings are smooth and the first one does not vanish.
   have hsm : ∀ v ∈ closedBall (0 : StdSpace ι) r,
       ContDiffAt ℝ ∞ (D.reading k y fun x ↦ (s k x).1) v ∧
         ContDiffAt ℝ ∞ (D.reading k y fun x ↦ (s k x).2) v ∧
         D.reading k y (fun x ↦ (s k x).1) v ≠ 0 := fun v hv ↦ by
-    obtain ⟨h0, h1, -, -, hl⟩ :=
-      hRk y hy₀ v (mem_ball_zero_iff.2 ((mem_closedBall_zero_iff.1 hv).trans_lt hrR₀))
-    exact ⟨h0, h1, norm_pos_iff.1 ((by positivity : (0 : ℝ) < η / 2 / 2).trans_le hl)⟩
+    have hv' := mem_ball_zero_iff.2 ((mem_closedBall_zero_iff.1 hv).trans_lt hrR₀)
+    obtain ⟨h0, h1, -, -, -⟩ := hRk y hy₀ v (ball_subset_ball (min_le_left _ _) hv')
+    exact ⟨h0, h1, hR₂k y hy hy₁ v (ball_subset_ball (min_le_right _ _) hv')⟩
   have hzb : z ∈ closedBall (0 : StdSpace ι) r := mem_closedBall_zero_iff.2 hz.le
   obtain ⟨hc₀, hc₁, hne⟩ := hsm z hzb
   have h₀ := hc₀.differentiableAt (by simp)
