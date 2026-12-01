@@ -48,7 +48,7 @@ namespace SymplecticGeometry
 namespace Blowup
 
 open GluedAlong (inl inr)
-open BlowupModel (closedNbhd exists_closedNbhd_subset mem_closedNbhd_iff)
+open BlowupModel (closedNbhd exists_closedNbhd_subset)
 
 variable {n : ℕ} {M : Type} [TopologicalSpace M] [ChartedSpace (Fin (n + 1) → ℂ) M] {p₀ : M}
   (c : BlowupChart (n := n) M p₀)
@@ -75,7 +75,6 @@ theorem blowdown_image_mem_nhds_center {U : Set (Blowup c)} (hU : IsOpen U)
     (hDU : exceptionalDivisor c ⊆ U) : blowdown c '' U ∈ 𝓝 p₀ := by
   -- Such a neighbourhood contains the points of the model over a small closed ball, and every
   -- point near `p₀` is the blowdown of one of them.
-  set e := TauCeti.complexToRealEuclidean (Fin (n + 1))
   set V : Set (BlowupModel n) := Subtype.val '' (inr (gluingHomeomorph c) ⁻¹' U)
   have hV : IsOpen V := (modelOpens c).isOpen.isOpenMap_subtypeVal _
     (hU.preimage (GluedAlong.continuous_inr _))
@@ -86,23 +85,18 @@ theorem blowdown_image_mem_nhds_center {U : Set (Blowup c)} (hU : IsOpen U)
       rw [mem_modelOpens, hy0]
       exact c.zero_mem_target
     exact ⟨⟨y, hyc⟩, hDU ((inr_mem_exceptionalDivisor_iff c).2 hy0), rfl⟩
-  have hW : IsOpen (c.source ∩ c ⁻¹' {z | ‖e z‖ < ε}) :=
-    c.isOpen_inter_preimage (isOpen_lt (by fun_prop) continuous_const)
-  refine Filter.mem_of_superset (hW.mem_nhds ⟨c.mem_source, by simpa [c.map_center] using hε⟩)
-    fun x hx ↦ ?_
+  obtain ⟨W, hWo, hp₀, hW⟩ := exists_isOpen_center_mem_inl_eq_inr_closedNbhd c hε
+  refine Filter.mem_of_superset (hWo.mem_nhds hp₀) fun x hx ↦ ?_
   by_cases hx₀ : x = p₀
   · rw [hx₀]
     exact ⟨ofDirection c (Classical.arbitrary _), hDU (ofDirection_mem_exceptionalDivisor c _),
       blowdown_ofDirection c _⟩
-  -- Off the centre, `x` is glued to a point of the model over `c x`, which lies in `V`.
+  -- Off the centre, `x` is glued to a point of the model in `V`.
   set x' : puncturedOpens c := ⟨x, (mem_puncturedOpens c).2 hx₀⟩
-  have hxs : x' ∈ puncturedSourceOpens c := (mem_puncturedSourceOpens c).2 hx.1
-  have hy : ((gluingHomeomorph c ⟨x', hxs⟩ : modelOpens c) : BlowupModel n) ∈ V := hεV <| by
-    rw [mem_closedNbhd_iff, blowdown_gluingHomeomorph]
-    exact hx.2.le
-  obtain ⟨y', hy'U, hy'⟩ := hy
+  obtain ⟨y, hy, hyx⟩ := hW x' hx
+  obtain ⟨y', hy'U, hy'⟩ := hεV hy
   refine ⟨inl (gluingHomeomorph c) x', ?_, blowdown_inl c x'⟩
-  rw [← GluedAlong.inr_apply (gluingHomeomorph c) ⟨x', hxs⟩, ← Subtype.ext hy']
+  rw [← hyx, ← Subtype.ext hy']
   exact hy'U
 
 /-- The blowdown is a quotient map. -/
