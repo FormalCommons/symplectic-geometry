@@ -159,7 +159,7 @@ theorem hadamardQuotient_discBundlePolar_zero_eq_sectionLinearization
             (discBundlePolar Q k) (φ, 0) (0, 1))) := by
   have hpolar : MDifferentiableAt ((IB.prod (𝓡 1)).prod 𝓘(ℝ)) (IB.prod 𝓘(ℝ, PowerModel k))
       (discBundlePolar Q k) (φ, 0) :=
-    (contMDiffAt_discBundlePolar IB (by simp)).mdifferentiableAt (by simp)
+    mdifferentiableAt_discBundlePolar IB (by simp)
   rw [hadamardQuotient_zero]
   have h := sectionLinearization_comp (F := F) (b := _root_.id) (s := s)
     (IN := (IB.prod (𝓡 1)).prod 𝓘(ℝ)) (hΦ.comp (φ, (0 : ℝ)) hpolar)
