@@ -8,6 +8,7 @@ module
 public import TauCeti.Geometry.Symplectic.Hamiltonian.WeightModel.NormalForm
 public import TauCeti.Geometry.Symplectic.Manifold.SymplecticMap
 public import SymplecticGeometry.LinearAlgebra.Symplectic.Standard.Basic
+import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Pullback.Smooth
 import SymplecticGeometry.Analysis.InnerProductSpace.PiL2
 import SymplecticGeometry.Geometry.Manifold.GroupAction.BoundarylessModel
 import SymplecticGeometry.Geometry.Symplectic.Hamiltonian.WeightModel.Basic
@@ -15,7 +16,7 @@ import SymplecticGeometry.Geometry.Symplectic.Manifold.Darboux
 import TauCeti.Geometry.Manifold.LocalDiffeomorph.Constructions
 import TauCeti.Geometry.Manifold.LocalDiffeomorph.MFDeriv
 import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.MFDeriv
-import SymplecticGeometry.Geometry.Manifold.GroupAction.Opens
+import TauCeti.Geometry.Manifold.GroupAction.InvariantForm
 import SymplecticGeometry.Geometry.Lie.FundamentalVectorField
 
 /-!
@@ -373,7 +374,8 @@ theorem exists_weightChart_fundamentalVectorField [BoundarylessManifold I' M]
       (ContMDiffSMul.contMDiff_const_smul (I := I) g) (SmoothForm.mpullback ψ ψ.contMDiff σ) =
         SmoothForm.mpullback ψ ψ.contMDiff σ :=
     have : ContMDiffConstSMul I' ∞ G M := ContMDiffSMul.contMDiffConstSMul I
-    SmoothForm.mpullback_smul_mpullback ψ.contMDiff (hψ g) (hG g)
+    (SmoothForm.mpullback_eq_iff _).2 (SmoothForm.mpullback_smul_mpullback_of_map_smul ψ.contMDiff
+      (hψ g) ((SmoothForm.mpullback_eq_iff _).1 (hG g)))
   have hp' (g : G) : g • ψ.symm p = ψ.symm p := by
     rw [← ψ.symm_apply_apply (g • ψ.symm p), hψ, Diffeomorph.apply_symm_apply, hp]
   obtain ⟨n, χ, α, Φ, r, h⟩ :=

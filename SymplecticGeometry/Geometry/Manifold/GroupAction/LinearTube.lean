@@ -8,6 +8,7 @@ module
 public import SymplecticGeometry.Geometry.Manifold.GroupAction.OrbitTube
 import SymplecticGeometry.Geometry.Lie.Subgroup.BalancedProduct
 import SymplecticGeometry.Geometry.Lie.FundamentalVectorField
+import TauCeti.Geometry.Manifold.GroupAction.Slice.Theorem
 
 /-!
 # The tube map of an orbit along a linear fibre
@@ -46,8 +47,8 @@ the stabilizer fixes `0 ∈ P` since `L` is injective
 (`SymplecticGeometry.LinearizingChart.smul_zero_eq_zero_of_injective`). The rest is shared with
 the tube map of a slice domain: the inverse function theorem for the lift of an equivariant map,
 `TauCeti.BalancedProduct.isLocalDiffeomorphAt_liftRightTranslation_mk_one`, and the invariance of
-local diffeomorphy along orbits,
-`TauCeti.BalancedProduct.isLocalDiffeomorphAt_liftRightTranslation_mk_iff` and
+local diffeomorphy along orbits, Tau Ceti's
+`TauCeti.BalancedProduct.isLocalDiffeomorphAt_liftRightTranslation_of_isLocalDiffeomorphAt_one` and
 `TauCeti.BalancedProduct.isLocalDiffeomorphAt_liftRightTranslation_mk_one_smul_iff`.
 
 The local diffeomorphy at `[1, 0]` parallels Tau Ceti's slice theorem
@@ -452,8 +453,8 @@ theorem exists_isLocalDiffeomorphAt_linearTubeMap [CompleteSpace E'] [IsManifold
   · rintro _ ⟨p, ⟨hp, -⟩, rfl⟩
     exact hp
   · rintro g p ⟨-, hp⟩
-    rw [linearTubeMap_def, BalancedProduct.isLocalDiffeomorphAt_liftRightTranslation_mk_iff F g]
-    exact hp
+    rw [linearTubeMap_def] at hp ⊢
+    exact BalancedProduct.isLocalDiffeomorphAt_liftRightTranslation_of_isLocalDiffeomorphAt_one hp g
 
 end Smooth
 
