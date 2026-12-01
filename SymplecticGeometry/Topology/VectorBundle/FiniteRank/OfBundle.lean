@@ -188,9 +188,6 @@ variable {X : Type*} [TopologicalSpace X]
 pulled-back bundle `f *ᵖ E`. -/
 @[simp] theorem pullback_ofBundleOfFinrankEq (f : C(X, B)) :
     (ofBundleOfFinrankEq 𝕜 G E h).pullback f = ofBundleOfFinrankEq 𝕜 G ((⇑f) *ᵖ E) h := by
-  have htriv (k : X) : trivializationAt G ((⇑f) *ᵖ E) k =
-      (trivializationAt G E (f k)).pullback f :=
-    FiberBundle.pullback_trivializationAt' (F := G) (E := E) f k
   dsimp only [pullback]
   congr 1
   refine VectorBundleCore.ext ?_ ?_ ?_
@@ -199,8 +196,8 @@ pulled-back bundle `f *ᵖ E`. -/
     change f ⁻¹' (ofBundleOfFinrankEq 𝕜 G E h).core.baseSet (f x) =
       (ofBundleOfFinrankEq 𝕜 G ((⇑f) *ᵖ E) h).core.baseSet x
     rw [VectorBundleCore.baseSet_at, VectorBundleCore.baseSet_at,
-      localTriv_baseSet_ofBundleOfFinrankEq, localTriv_baseSet_ofBundleOfFinrankEq, htriv x,
-      Trivialization.pullback_baseSet]
+      localTriv_baseSet_ofBundleOfFinrankEq, localTriv_baseSet_ofBundleOfFinrankEq]
+    simp only [FiberBundle.pullback_trivializationAt', Trivialization.pullback_baseSet]
   · funext x
     exact ((ofBundleOfFinrankEq 𝕜 G ((⇑f) *ᵖ E) h).indexAt_eq x).symm
   · funext i j x
@@ -208,9 +205,7 @@ pulled-back bundle `f *ᵖ E`. -/
     change (ofBundleOfFinrankEq 𝕜 G E h).core.coordChange (f i) (f j) (f x) =
       (ofBundleOfFinrankEq 𝕜 G ((⇑f) *ᵖ E) h).core.coordChange i j x
     rw [coordChange_ofBundleOfFinrankEq, coordChange_ofBundleOfFinrankEq]
-    congr 1
-    simp only [htriv]
-    rw [Trivialization.coordChangeL_pullback]
+    rw [VectorBundle.coordChangeL_trivializationAt_pullback]
 
 end Pullback
 
