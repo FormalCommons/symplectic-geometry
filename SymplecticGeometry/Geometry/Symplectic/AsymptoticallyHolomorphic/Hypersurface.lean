@@ -303,7 +303,7 @@ theorem eventually_exists_symplecticSubmanifoldEmbedding
     exists_rescaledUnitaryCharts (ι := Fin (n + 2)) (by simpa using hn) hc hα hασ
   obtain ⟨s, hs, η, hη, ht⟩ := D.exists_isUniformlyTransverse hc.inner_eq_eval₂ hc hα hρ₀
   filter_upwards [IsUniformlyTransverse.eventually_zeroSet hc.inner_eq_eval₂ hc hα hασ D
-    hρ₀ hη hs ht hn hE'] with k ⟨hsm, hdom, _, hpc, hconn, _, _⟩
+    hρ₀ hη hs ht hn] with k ⟨hsm, hdom, _, _, hconn⟩
   have hE : finrank ℝ E' + finrank ℝ (PowerModel k) = finrank ℝ E := by
     rw [PowerModel.finrank_real_eq_two, hn, hE']
     ring
