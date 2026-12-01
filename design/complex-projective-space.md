@@ -155,16 +155,19 @@ the form on $\mathbb CP^n$ is carried over from Tau Ceti's.
    $\varphi^*\sigma=\rho_{\mathrm{FS}}$; uniqueness holds because pull-back
    along a surjective submersion is injective
    (`mpullback_injective_of_surjective`).
-4. Compatibility, the normalization, the Darboux charts and the
-   Lagrangian examples are all checked upstairs, on $\rho_{\mathrm{FS}}$ or
-   $\sigma$, and read downstairs through the pull-backs of `fubiniStudyForm`.
+4. The affine formula of the normalization, the Darboux charts and the
+   Lagrangian examples are checked upstairs, on $\rho_{\mathrm{FS}}$, and
+   read downstairs through the pull-back of `fubiniStudyForm` along the
+   projection. Compatibility is read off Tau Ceti's form through
+   `fubiniStudyForm_def`, as are unitary invariance and the area of a line
+   (below).
 
 ### Unitary invariance
 
 Invariance under $\mathrm U(n+1)$ is read off Tau Ceti's form. The
 inverse of Tau Ceti's biholomorphism, as in `fubiniStudyForm_def`,
-carries the action of $U$ by `Projectivization.mapDiffeomorph` to Tau
-Ceti's action `U • ·` on its model
+carries the action `U • ·` of $U$, which is
+`Projectivization.mapDiffeomorph` of $U$, to Tau Ceti's action `U • ·` on its model
 (`ComplexProjectiveSpace.homeomorphProjectivization_symm_smul`), and Tau
 Ceti's `ComplexProjectiveSpace.mpullback_smul_fubiniStudyForm` says that
 this action preserves its form. The area of a line does not use this

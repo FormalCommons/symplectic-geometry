@@ -8,6 +8,7 @@ module
 public import Mathlib.LinearAlgebra.UnitaryGroup
 public import SymplecticGeometry.Geometry.Manifold.Projectivization.FubiniStudy.Basic
 public import SymplecticGeometry.Geometry.Manifold.Instances.Projectivization
+public import SymplecticGeometry.Geometry.Manifold.Projectivization.Action
 public import TauCeti.Geometry.Manifold.Projectivization.Map
 public import TauCeti.Geometry.Symplectic.Manifold.Kahler
 public import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.Submanifold
@@ -32,8 +33,11 @@ form through `fubiniStudyForm_def`. The potentials are proved on `ℂⁿ⁺¹ �
 `Projectivization.mkNonzero ℂ n`. Write `J` for the complex structure
 `TauCeti.SmoothAlmostComplexStructure.ofComplexManifold` of a complex manifold.
 
-* `SymplecticGeometry.mpullback_unitary_fubiniStudyForm`: the Fubini–Study form is invariant
-  under the unitary group, acting by Tau Ceti's `Projectivization.mapDiffeomorph`. Tau Ceti's
+* `SymplecticGeometry.mpullback_unitary_smul_fubiniStudyForm` and
+  `SymplecticGeometry.mpullback_unitary_fubiniStudyForm`: the Fubini–Study form is invariant
+  under the unitary group, acting by `U • [x] = [U x]`, which is Tau Ceti's
+  `Projectivization.mapDiffeomorph` of `U`
+  (`Matrix.UnitaryGroup.map_toLinearEquiv_projectivization`). Tau Ceti's
   biholomorphism `TauCeti.ComplexProjectiveSpace.diffeomorphProjectivization n ω` carries this
   action to Tau Ceti's action `A • [x] = [A x]` on its model
   (`TauCeti.ComplexProjectiveSpace.homeomorphProjectivization_symm_smul`), which preserves
@@ -87,23 +91,34 @@ variable {n : ℕ}
 
 /-! ### Invariance under the unitary group -/
 
+/-- The Fubini–Study form is invariant under the unitary group `U(n + 1)`, acting on `ℂPⁿ` by
+`U • [v] = [U v]`. -/
+theorem mpullback_unitary_smul_fubiniStudyForm (U : unitaryGroup (Fin (n + 1)) ℂ) :
+    SmoothForm.mpullback (fun x : ℙ ℂ (Fin (n + 1) → ℂ) ↦ U • x) (contMDiff_const_smul U)
+      (fubiniStudyForm n) = fubiniStudyForm n := by
+  set D := (ComplexProjectiveSpace.diffeomorphProjectivization n ω).symm.restrictScalars' ℝ
+  -- Tau Ceti's identification `D` of `ℙ ℂ (Fin (n + 1) → ℂ)` with `ℂPⁿ` commutes with the
+  -- actions of `U`, and Tau Ceti's action preserves Tau Ceti's form.
+  have hcomp : D ∘ (U • ·) = (U • ·) ∘ D := by
+    funext x
+    simp [D]
+  rw [fubiniStudyForm_def, SmoothForm.mpullback_smul,
+    SmoothForm.mpullback_mpullback_of_comp_eq _ _
+      ((Diffeomorph.contMDiff _).of_le le_top) (contMDiff_const_smul U) hcomp,
+    ComplexProjectiveSpace.mpullback_smul_fubiniStudyForm]
+
 /-- The Fubini–Study form is invariant under the unitary group `U(n + 1)`, acting on `ℂPⁿ` by the
 diffeomorphisms `Projectivization.mapDiffeomorph`, read on the underlying real manifold. -/
 theorem mpullback_unitary_fubiniStudyForm (U : unitaryGroup (Fin (n + 1)) ℂ) :
     SmoothForm.mpullback (mapDiffeomorph (UnitaryGroup.toLinearEquiv U) ∞)
       (by rw [coe_mapDiffeomorph]; exact contMDiff_map_restrictScalars _ _ ∞)
       (fubiniStudyForm n) = fubiniStudyForm n := by
-  set D := (ComplexProjectiveSpace.diffeomorphProjectivization n ω).symm.restrictScalars' ℝ
-  -- Tau Ceti's identification `D` of `ℙ ℂ (Fin (n + 1) → ℂ)` with `ℂPⁿ` carries the map of `U`
-  -- to Tau Ceti's action `x ↦ U • x`, which preserves Tau Ceti's form.
-  have hcomp : D ∘ mapDiffeomorph (UnitaryGroup.toLinearEquiv U) ∞ = (U • ·) ∘ D := by
+  have h : ⇑(mapDiffeomorph (UnitaryGroup.toLinearEquiv U) ∞) =
+      fun x : ℙ ℂ (Fin (n + 1) → ℂ) ↦ U • x := by
     funext x
-    rw [Function.comp_apply, coe_mapDiffeomorph, UnitaryGroup.map_toLinearEquiv_projectivization]
-    simp [D]
-  rw [fubiniStudyForm_def, SmoothForm.mpullback_smul,
-    SmoothForm.mpullback_mpullback_of_comp_eq _ _
-      ((Diffeomorph.contMDiff _).of_le le_top) (contMDiff_const_smul U) hcomp,
-    ComplexProjectiveSpace.mpullback_smul_fubiniStudyForm]
+    rw [coe_mapDiffeomorph, UnitaryGroup.map_toLinearEquiv_projectivization]
+  simp only [h]
+  exact mpullback_unitary_smul_fubiniStudyForm U
 
 /-! ### Compatibility and the Kähler property -/
 
