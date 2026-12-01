@@ -70,7 +70,8 @@ The model `∂̄` and `∂`, `SymplecticGeometry.modelDbar` and
   Gaussian is the Gaussian `exp (-‖z‖ ^ 2 / 4)`; so near a point of that ball, `f / peakFunction k`
   is `f * exp (‖z‖ ^ 2 / 4)` (`SymplecticGeometry.div_peakFunction_eventuallyEq`).
 * `SymplecticGeometry.exp_neg_one_div_four_le_norm_peakFunction`: its lower bound `exp (-1 / 4)`
-  on the closed unit ball, for `k ≥ 1`.
+  on the closed unit ball, for `k ≥ 1`; `SymplecticGeometry.norm_peakFunction_le_one`: its
+  upper bound `1`.
 * `SymplecticGeometry.exists_jetNormAt_peakCutoff_norm_div_le`: the jet norms of the cut-offs
   `z ↦ χ (‖z‖ / s)` are bounded uniformly in `s ≥ 1`.
 * `SymplecticGeometry.exists_jetNormAt_peakFunction_le`,
@@ -341,6 +342,22 @@ theorem exp_neg_one_div_four_le_norm_peakFunction {k : ℕ} (hk : 1 ≤ k) {z : 
     Complex.norm_real, Real.norm_eq_abs, abs_of_pos (Real.exp_pos _)]
   gcongr
   nlinarith [norm_nonneg z]
+
+/-- The cut-off Gaussian has modulus at most `1`: it is a product of two real functions with
+values in `[0, 1]`. -/
+theorem norm_peakFunction_le_one (k : ℕ) (z : E) : ‖peakFunction k z‖ ≤ 1 := by
+  rw [peakFunction_def, Complex.norm_real, Real.norm_eq_abs,
+    abs_of_nonneg (mul_nonneg (peakCutoff_nonneg _) (Real.exp_pos _).le)]
+  refine (mul_le_mul (peakCutoff_le_one _) (Real.exp_le_one_iff.2 ?_) (Real.exp_pos _).le
+    zero_le_one).trans_eq (one_mul 1)
+  have := sq_nonneg ‖z‖
+  linarith
+
+/-- The cut-off Gaussian is `1` at the origin. -/
+@[simp]
+theorem peakFunction_zero (k : ℕ) : peakFunction k (0 : E) = 1 := by
+  rw [peakFunction_def, norm_zero, zero_div, peakCutoff_of_le_one zero_le_one]
+  simp
 
 /-- The support of the cut-off Gaussian lies in the closed ball of radius `2 * k ^ (1 / 6)`, for
 `k ≠ 0`. -/

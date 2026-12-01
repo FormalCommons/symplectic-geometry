@@ -23,7 +23,8 @@ lifts maps into `M` that avoid `p₀` to maps into the blowup.
 ## Main results
 
 * `SymplecticGeometry.Blowup.blowdown_ofPunctured`: it is a section of the blowdown, so it is
-  injective (`SymplecticGeometry.Blowup.injective_ofPunctured`).
+  injective (`SymplecticGeometry.Blowup.injective_ofPunctured`), and the blowdown is onto
+  (`SymplecticGeometry.Blowup.surjective_blowdown`).
 * `SymplecticGeometry.Blowup.ofPunctured_of_ne`,
   `SymplecticGeometry.Blowup.ofPunctured_mem_exceptionalDivisor_iff`,
   `SymplecticGeometry.Blowup.ofPunctured_blowdown`: off the centre it is `inl`, it meets the
@@ -74,6 +75,11 @@ theorem blowdown_ofPunctured (x : M) : blowdown c (ofPunctured c x) = x := by
   by_cases hx : x = p₀
   · rw [ofPunctured, dite_eq_left hx, blowdown_ofDirection, hx]
   · rw [ofPunctured_of_ne hx, blowdown_inl]
+
+variable (c) in
+/-- The blowdown `Blowup c → M` is onto. -/
+theorem surjective_blowdown : Surjective (blowdown c) :=
+  LeftInverse.surjective (blowdown_ofPunctured c)
 
 variable (c) in
 /-- The section `ofPunctured c` is injective. -/
