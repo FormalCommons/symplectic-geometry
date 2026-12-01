@@ -228,10 +228,8 @@ theorem contMDiffAt_phaseForm_powerConnection (hα : IsCircleConnectionForm α)
     (fun y ↦ ManifoldTotalSpace.homeomorph Circle P ⟨y, τ y⟩) α.val with hAdef
   have hxU : x ∈ U := mem_baseSet_trivializationAt Circle P x
   have hU : IsOpen U := (trivializationAt Circle P x).open_baseSet
-  have heU : e.baseSet = U := AssociatedBundle.baseSet_trivializationAt x
-  have hsf (y : B) (hy : y ∈ U) : u y = AssociatedBundle.mk Circle (τ y) (f y) := by
-    rw [← AssociatedBundle.trivializationAt_symm_eq_mk hy]
-    exact (e.symm_apply_apply_mk (heU ▸ hy) (u y)).symm
+  have hsf (y : B) (hy : y ∈ U) : u y = AssociatedBundle.mk Circle (τ y) (f y) :=
+    (AssociatedBundle.mk_localSection_trivializationAt hy (u y)).symm
   have hτ : ContMDiffOn IB (IB.prod (𝓡 1)) ∞
       (fun y ↦ ManifoldTotalSpace.homeomorph Circle P ⟨y, τ y⟩) U := by
     exact PrincipalBundle.contMDiffOn_homeomorph_mk_localSection ∞ IB (𝓡 1) x
