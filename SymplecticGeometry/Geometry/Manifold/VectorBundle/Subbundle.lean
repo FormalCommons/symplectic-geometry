@@ -235,9 +235,7 @@ theorem sectionLinearization_coe_of_eq_zero (hV : HasLocalContMDiffSubbundleFram
     simp only [A, ContinuousLinearMap.coe_restrictScalars']
     rw [IsSubbundleFrameOn.trivOperator_apply hy.2, ← hY.coe_basis_equivFun_symm hy.1,
       LinearEquiv.symm_apply_apply]
-  have hσ0 : (eV ⟨b x, σ x⟩).2 = 0 := by
-    rw [hσx]
-    exact congrArg Prod.snd (eV.zeroSection 𝕜' hxV)
+  have hσ0 : (eV ⟨b x, σ x⟩).2 = 0 := (eV.snd_apply_eq_zero_iff 𝕜' hxV).2 hσx
   rw [sectionLinearization_def, sectionLinearization_def,
     mvfderiv_eq_comp_of_eventuallyEq_clm_apply
       (Filter.eventually_of_mem (hb.preimage_mem_nhds ((hU.inter eE.open_baseSet).mem_nhds

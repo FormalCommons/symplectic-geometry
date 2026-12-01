@@ -91,7 +91,7 @@ every point where `∂̄` dominates: the counterparts for the pencil quotient of
   if `s` is moreover uniformly transverse in the sense of `∂` of the quotient with constants
   `η` and `η' > 0`, then for `k` large, at such points with `η ≤ ‖s k y‖`, the complex-linear
   part `A` of `fderiv ℝ u 0` has `η' * ‖v‖ ≤ ‖A v‖`, since `‖u 0‖ < η'` there
-  (`le_quotientDelTransversalityQuantity_iff`). In dimension zero this holds since `v = 0`.
+  (`mul_norm_le_norm_complexLinearPart_of_le_quotientDelTransversalityQuantity`).
 * `IsAsymptoticallyHolomorphic.exists_norm_complexAntilinearPart_fderiv_quotientDelReading_le`:
   on a boundaryless manifold with `ρ₀ > 0`, there is `C` such that for `k` large, at every `y`
   with `η / 2 ≤ ‖s k y‖ ≤ 2 * ‖(s k y).1‖`, the complex-antilinear part of `fderiv ℝ u 0` has
@@ -833,17 +833,12 @@ theorem IsUniformlyTransverseQuotientDel.eventually_mul_norm_le_norm_complexLine
             (Complex.smulIEquiv (EuclideanSpace ℂ ι) :
               EuclideanSpace ℂ ι →L[ℝ] EuclideanSpace ℂ ι)
             (fderiv ℝ (D.quotientDelReading k y (s k)) 0) v‖ := by
-  cases isEmpty_or_nonempty ι with
-  | inl _ =>
-    refine Filter.Eventually.of_forall fun k y _ _ _ v ↦ ?_
-    simp [Subsingleton.elim v 0]
-  | inr _ =>
-    obtain ⟨C, hC⟩ :=
-      IsAsymptoticallyHolomorphic.exists_norm_quotientDelReading_zero_le D hg hη hs₀ hs₁
-    filter_upwards [hC, (D.isUniformlyTransverseQuotientDel_def).1 ht,
-      Real.eventually_mul_rpow_neg_half_lt (κ⁻¹ * C) hη'] with k hCk htk hsmall y hy hy₁ hd
-    exact (D.le_quotientDelTransversalityQuantity_iff k (s k) y).1 ((htk y hy).1 hy₁)
-      ((hCk y (by linarith) hy₁ hκ hd).trans_lt hsmall)
+  obtain ⟨C, hC⟩ :=
+    IsAsymptoticallyHolomorphic.exists_norm_quotientDelReading_zero_le D hg hη hs₀ hs₁
+  filter_upwards [hC, (D.isUniformlyTransverseQuotientDel_def).1 ht,
+    Real.eventually_mul_rpow_neg_half_lt (κ⁻¹ * C) hη'] with k hCk htk hsmall y hy hy₁ hd
+  exact D.mul_norm_le_norm_complexLinearPart_of_le_quotientDelTransversalityQuantity
+    ((htk y hy).1 hy₁) ((hCk y (by linarith) hy₁ hκ hd).trans_lt hsmall)
 
 omit [RiemannianBundle (fun x : M ↦ TangentSpace I x)] in
 /-- **The antilinear part of the derivative of the reading of `∂` of the pencil quotient is

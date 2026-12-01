@@ -11,6 +11,7 @@ public import TauCeti.Geometry.Manifold.VectorBundle.Section.Linearization
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.FiberRescale
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.Section.Linearization
 import Mathlib.Geometry.Manifold.ContMDiffMFDeriv
+import TauCeti.Analysis.Calculus.Deriv.Mul
 import TauCeti.Geometry.Manifold.MFDeriv.NormedSpace
 import TauCeti.Geometry.Manifold.MFDeriv.Prod
 import TauCeti.Geometry.Manifold.VectorBundle.Scalar
@@ -47,6 +48,10 @@ Hadamard quotient at `(x, 0)` of `p ↦ dh (v p)` along `h ∘ g` is `dh` applie
 `TauCeti.sectionLinearization_clm_apply_of_continuousAt_inCoordinates`, since `dh` read in charts
 is continuous at `g (x, 0)` (Mathlib's `ContMDiffAt.mfderiv_const`).
 
+If `u` is differentiable at `(x, 0)` as a map into the total space and `u (x, r) = r • w r` near
+`r = 0` for a family `w` continuous at `0`, the Hadamard quotient at `(x, 0)` is `w 0`
+(`SymplecticGeometry.hadamardQuotient_zero_eq_of_eventuallyEq_smul`).
+
 No star-shapedness of `W` in the variable `r` is needed: away from `r = 0` the quotient is a
 smooth multiple of `u`, and near a point `(x₀, 0)` the statement is local. There `u` is read in
 the trivialization of `V` at `g (x₀, 0)` and the chart of `X` at `x₀`, and its Hadamard quotient
@@ -77,6 +82,8 @@ since `f` does.
 * `SymplecticGeometry.hadamardQuotient_zero_congr`: that value depends only on the germ of `u`.
 * `SymplecticGeometry.hadamardQuotient_mfderiv_apply_zero`: the value at `r = 0` commutes with a
   differential.
+* `SymplecticGeometry.hadamardQuotient_zero_eq_of_eventuallyEq_smul`: the value at `r = 0` of
+  the quotient of `r` times a family continuous at `0`.
 * `IsCompact.exists_forall_norm_le_mul_abs_snd`: a function zero at `r = 0` is `O(r)` on compact
   sets.
 * `IsCompact.exists_forall_norm_mvfderiv_le_mul_abs_snd`: so is its derivative along `X`.
@@ -209,6 +216,37 @@ private theorem snd_trivialization_hadamardQuotient_zero {e : Trivialization F (
     (h1.symm.trans ?_)
   refine (mvfderiv_eq_fderiv_apply (𝕜 := ℝ) _ _ (1 : ℝ)).trans ?_
   rw [funext (Function.curry_apply _ x)]
+
+/-- **The Hadamard quotient on the slice of `r` times a continuous family.** Let `u` be
+differentiable at `(x, 0)` as a map into the total space of `V`, and let `w r : V (g (x, r))` be
+a family, continuous at `0` as a map into the total space, with `u (x, r) = r • w r` for `r` near
+`0`. Then the Hadamard quotient of `u` at `(x, 0)` is `w 0`. -/
+theorem hadamardQuotient_zero_eq_of_eventuallyEq_smul {x : X} {w : ∀ r : ℝ, V (g (x, r))}
+    (hu : MDifferentiableAt (IX.prod 𝓘(ℝ, ℝ)) (IM.prod 𝓘(ℝ, F))
+      (fun p ↦ TotalSpace.mk' F (g p) (u p)) (x, 0))
+    (huw : ∀ᶠ r in 𝓝 (0 : ℝ), u (x, r) = r • w r)
+    (hw : ContinuousAt (fun r ↦ TotalSpace.mk' F (g (x, r)) (w r)) 0) :
+    hadamardQuotient IX F g u (x, 0) = w 0 := by
+  set e := trivializationAt F V (g (x, 0))
+  have hb : g (x, 0) ∈ e.baseSet := mem_baseSet_trivializationAt F V _
+  have hg : ContinuousAt g (x, 0) :=
+    (FiberBundle.continuous_proj F V).continuousAt.comp hu.continuousAt
+  have hd := (TauCeti.Manifold.hasMFDerivAt_totalSpace_iff.1 hu.hasMFDerivAt).2.mdifferentiableAt
+  have h0 : u (x, 0) = 0 := by rw [huw.self_of_nhds, zero_smul]
+  -- the base point and the fibre coordinate in `e` of `w` are continuous at `0`
+  obtain ⟨hgx, hf⟩ := (FiberBundle.continuousAt_totalSpace F _).1 hw
+  -- near `0`, the fibre coordinate of `u` in `e` is `r` times that of `w`
+  have hbr : ∀ᶠ r in 𝓝 (0 : ℝ), g (x, r) ∈ e.baseSet :=
+    hgx.preimage_mem_nhds (e.open_baseSet.mem_nhds hb)
+  have heq : (fun r ↦ (e ⟨g (x, r), u (x, r)⟩).2) =ᶠ[𝓝 0]
+      fun r ↦ r • (e ⟨g (x, r), w r⟩).2 := by
+    filter_upwards [huw, hbr] with r hr hr'
+    rw [hr, ← (e.linear ℝ hr').map_smul]
+  have hD := (((hasDerivAt_id (0 : ℝ)).smul_of_eq_zero hf rfl).congr_of_eventuallyEq heq).deriv
+  rw [← e.symm_apply_apply_mk hb (hadamardQuotient IX F g u (x, 0)),
+    ← e.symm_apply_apply_mk hb (w 0),
+    snd_trivialization_hadamardQuotient_zero hg hb hd h0, fderiv_apply_one_eq_deriv, hD,
+    one_smul]
 
 variable [IsManifold IX ∞ X] [IX.Boundaryless] [ContMDiffVectorBundle ∞ F V IM] [CompleteSpace F]
   {n : ℕ∞} {W : Set (X × ℝ)}
