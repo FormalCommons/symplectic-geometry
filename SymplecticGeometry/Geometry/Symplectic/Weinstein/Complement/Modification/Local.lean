@@ -387,6 +387,22 @@ theorem reading_sub_smul_criticalPointCorrection_peakPair_eventuallyEq {k : ℕ}
   rw [Pi.smul_apply, smul_eq_mul, ← h₂]
   field_simp
 
+/-- **The reading of the changed section divided by the Gaussian.** Under the hypotheses of
+`reading_sub_smul_criticalPointCorrection_peakPair_eventuallyEq`, near every point `z` with
+`‖z‖ < r / 2`, the reading at `a` of the changed section times `exp (‖·‖ ^ 2 / 4)` is `c⁻¹`
+times the quadratic model `D.quotientModel k a (D.peakPair k a c s) 0`. -/
+theorem reading_sub_smul_criticalPointCorrection_peakPair_mul_exp_eventuallyEq {k : ℕ}
+    (hk : k₀ ≤ k) (hk0 : k ≠ 0) (a : M) {r : ℝ} (hr : r ≤ 2) (hrk : r / 2 < ρ₀ * √k) {c : ℂ}
+    (hc : c ≠ 0) (s : Π y, PowerBundle P k y) {z : StdSpace ι} (hz : ‖z‖ < r / 2) :
+    (fun y ↦ D.reading k a (s - c⁻¹ • D.criticalPointCorrection k a r 0 (D.peakPair k a c s)) y *
+        (Real.exp (‖y‖ ^ 2 / 4) : ℂ)) =ᶠ[𝓝 z]
+      c⁻¹ • D.quotientModel k a (D.peakPair k a c s) 0 := by
+  filter_upwards [D.reading_sub_smul_criticalPointCorrection_peakPair_eventuallyEq hk hk0 a hr
+    hrk hc s hz] with y h
+  rw [h, Pi.smul_apply, Pi.smul_apply, smul_eq_mul, smul_eq_mul, mul_assoc, mul_assoc,
+    mul_comm (Real.exp (-‖y‖ ^ 2 / 4) : ℂ),
+    ofReal_exp_norm_sq_div_four_mul_ofReal_exp_neg_norm_sq_div_four, mul_one]
+
 variable [T2Space M]
 
 /-- The changed section has a `C^m` reading at `a` on the ball of radius `ρ₀ * √k`, for `k₀ ≤ k`
