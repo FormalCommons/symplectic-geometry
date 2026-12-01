@@ -76,6 +76,7 @@ variable {E H M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimen
 
 namespace IsUniformlyTransverseQuotientDel
 
+omit [∀ x, Nonempty (P x)] in
 /-- **Lefschetz charts of the summed pair at the critical centres.** Let `M` be closed, Hausdorff
 and boundaryless, with the metric `g(v, w) = σ(v, J w)` of a compatible pair, `α` a connection
 form, and `D` rescaled unitary charts with `ι = Fin 2` and `ρ₀ > 0`. Let the pair `s₀` have

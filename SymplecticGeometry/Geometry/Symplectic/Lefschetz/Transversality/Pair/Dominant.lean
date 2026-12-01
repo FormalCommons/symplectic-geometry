@@ -121,6 +121,7 @@ variable {E H M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimen
   {σ : SmoothTwoForm I M} {J : SmoothAlmostComplexStructure I M}
   {α : SmoothForm (I.prod (𝓡 1)) (ManifoldTotalSpace Circle P) ℝ 1} {k₀ : ℕ} {ρ₀ : ℝ}
 
+omit [∀ x, Nonempty (P x)] in
 /-- **The complex-linear part dominates at the zeros of uniformly transverse pairs.** Let `M`
 be compact, with a continuous Riemannian metric, `σ` compatible with `J`, `α` a connection form,
 and `D` rescaled unitary charts of radius `ρ₀ > 0`. Let `s` be a sequence of pairs of sections of

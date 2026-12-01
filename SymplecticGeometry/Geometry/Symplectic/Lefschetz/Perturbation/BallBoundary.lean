@@ -218,6 +218,7 @@ variable {E H M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimen
   (D : RescaledUnitaryCharts P σ J α ι k₀ ρ₀) [RiemannianBundle (fun x : M ↦ TangentSpace I x)]
   [IsContinuousRiemannianBundle E (fun x : M ↦ TangentSpace I x)]
 
+omit [∀ x, Nonempty (P x)] in
 /-- **`∂` dominates `∂̄` on the boundary of a correction ball, far from the critical set.** Let
 `M` be closed and Hausdorff, with the metric `g(v, w) = σ(v, J w)` of a compatible pair, `α` a
 connection form and `ρ₀ > 0`. Let the pair `s` of asymptotically holomorphic sequences be

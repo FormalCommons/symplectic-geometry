@@ -117,9 +117,8 @@ variable {E H M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimen
   [ChartedSpace H M] [IsManifold I ∞ M]
   {P : M → Type*} [TopologicalSpace (TotalSpace Circle P)] [∀ x, TopologicalSpace (P x)]
   [FiberBundle Circle P] [∀ x, MulAction Circleᵐᵒᵖ (P x)] [PrincipalBundle Circle P]
-  [ContMDiffFiberBundle ∞ Circle P I (𝓡 1)] [∀ x, Nonempty (P x)]
+  [ContMDiffFiberBundle ∞ Circle P I (𝓡 1)]
 
-omit [∀ x, Nonempty (P x)] in
 /-- **Sections of the powers of a prequantum bundle have zeros.** Let `M` be a nonempty compact
 Hausdorff boundaryless manifold modelled on a space of dimension `2 * n` with `n ≠ 0`, `σ` a
 fiberwise nondegenerate two-form on `M`, and `α` a connection form on a principal `Circle`-bundle
@@ -201,7 +200,7 @@ variable {E M : Type} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensio
   [IsManifold I ∞ M] [CompactSpace M] [T2Space M] [ConnectedSpace M] {ι : Type*} [Fintype ι]
   {P : M → Type} [TopologicalSpace (TotalSpace Circle P)] [∀ x, TopologicalSpace (P x)]
   [FiberBundle Circle P] [∀ x, MulAction Circleᵐᵒᵖ (P x)] [PrincipalBundle Circle P]
-  [ContMDiffFiberBundle ∞ Circle P I (𝓡 1)] [∀ x, Nonempty (P x)]
+  [ContMDiffFiberBundle ∞ Circle P I (𝓡 1)]
   [g : RiemannianBundle (fun x : M ↦ TangentSpace I x)]
   {σ : SmoothTwoForm I M} {J : SmoothAlmostComplexStructure I M}
   {α : SmoothForm (I.prod (𝓡 1)) (ManifoldTotalSpace Circle P) ℝ 1} {k₀ : ℕ} {ρ₀ : ℝ}
@@ -333,7 +332,7 @@ complex structure and rescaled unitary charts. -/
 theorem eventually_exists_symplecticSubmanifoldEmbedding
     {P : M → Type} [TopologicalSpace (TotalSpace Circle P)] [∀ x, TopologicalSpace (P x)]
     [FiberBundle Circle P] [∀ x, MulAction Circleᵐᵒᵖ (P x)] [PrincipalBundle Circle P]
-    [ContMDiffFiberBundle ∞ Circle P I (𝓡 1)] [∀ x, Nonempty (P x)]
+    [ContMDiffFiberBundle ∞ Circle P I (𝓡 1)]
     {n : ℕ} (hn : finrank ℝ E = 2 * (n + 2)) (hE' : finrank ℝ E' = 2 * (n + 1))
     {σ : SmoothTwoForm I M} (hσ : σ.IsNondegenerate)
     {α : SmoothForm (I.prod (𝓡 1)) (ManifoldTotalSpace Circle P) ℝ 1}

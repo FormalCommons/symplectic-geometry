@@ -415,7 +415,7 @@ theorem connectionReading_zero (k : ℕ) (x : M) (z : StdSpace ι) :
 radius `ρ₀ * √k` where the reading of `s` is differentiable, `D_k s` at `(D.chart k x).symm z`,
 evaluated on the image of `v` under the derivative of the inverse chart, is the class of the frame
 and of the connection read in the chart, `D.connectionReading k x s z v`. -/
-theorem powerConnection_chart_symm_apply [∀ y, Nonempty (P y)] (hα : IsCircleConnectionForm α)
+theorem powerConnection_chart_symm_apply (hα : IsCircleConnectionForm α)
     {k : ℕ} (hk : k₀ ≤ k) {x : M} {s : Π y, PowerBundle P k y} {z : StdSpace ι}
     (hz : z ∈ ball 0 (ρ₀ * √k)) (hs : DifferentiableAt ℝ (D.reading k x s) z) (v : StdSpace ι) :
     powerConnection α k s ((D.chart k x).symm z)
@@ -500,7 +500,7 @@ theorem dbarReading_apply (k : ℕ) (x : M) (s : Π y, PowerBundle P k y) (z v :
 radius `ρ₀ * √k` where the reading of `s` is differentiable, the `(0,1)`-part `J.zeroOnePart` of
 `D_k s` at `(D.chart k x).symm z`, evaluated on the image of `v` under the derivative of the
 inverse chart, is the class of the frame and of the `∂̄` reading, `D.dbarReading k x s z v`. -/
-theorem zeroOnePart_powerConnection_chart_symm_apply [∀ y, Nonempty (P y)]
+theorem zeroOnePart_powerConnection_chart_symm_apply
     (hα : IsCircleConnectionForm α) {k : ℕ} (hk : k₀ ≤ k) {x : M} {s : Π y, PowerBundle P k y}
     {z : StdSpace ι} (hz : z ∈ ball 0 (ρ₀ * √k)) (hs : DifferentiableAt ℝ (D.reading k x s) z)
     (v : StdSpace ι) :
@@ -523,7 +523,7 @@ where the reading of `s` is differentiable, the `(1,0)`-part `J.oneZeroPart` of 
 is the class of the frame and of the value at `v` of the complex-linear part
 `TauCeti.complexLinearPart`, for `J_z` and multiplication by `i`, of the connection `∇` read in
 the chart at `z`, where `J_z` is the structure `J` pushed forward by the chart at `z`. -/
-theorem oneZeroPart_powerConnection_chart_symm_apply [∀ y, Nonempty (P y)]
+theorem oneZeroPart_powerConnection_chart_symm_apply
     (hα : IsCircleConnectionForm α) {k : ℕ} (hk : k₀ ≤ k) {x : M} {s : Π y, PowerBundle P k y}
     {z : StdSpace ι} (hz : z ∈ ball 0 (ρ₀ * √k)) (hs : DifferentiableAt ℝ (D.reading k x s) z)
     (v : StdSpace ι) :
@@ -549,7 +549,7 @@ theorem oneZeroPart_powerConnection_chart_symm_apply [∀ y, Nonempty (P y)]
 the derivative of the inverse chart, is that of the value at `v` of the complex-linear part of
 the connection read in the chart at `z`, for `J_z` and multiplication by `i`, under the hypotheses
 of `SymplecticGeometry.RescaledUnitaryCharts.oneZeroPart_powerConnection_chart_symm_apply`. -/
-theorem norm_oneZeroPart_powerConnection_chart_symm_apply [∀ y, Nonempty (P y)]
+theorem norm_oneZeroPart_powerConnection_chart_symm_apply
     (hα : IsCircleConnectionForm α) {k : ℕ} (hk : k₀ ≤ k) {x : M} {s : Π y, PowerBundle P k y}
     {z : StdSpace ι} (hz : z ∈ ball 0 (ρ₀ * √k)) (hs : DifferentiableAt ℝ (D.reading k x s) z)
     (v : StdSpace ι) :
