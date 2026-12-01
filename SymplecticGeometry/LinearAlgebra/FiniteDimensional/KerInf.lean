@@ -6,7 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
-public import TauCeti.LinearAlgebra.Dual.Lemmas
+import TauCeti.LinearAlgebra.Dimension.RankNullity
 
 /-!
 # A plane cut by two linear forms
@@ -38,8 +38,7 @@ theorem inf_ker_inf_ker_eq_bot_iff {P : Submodule K V} (hP : finrank K P = 2)
   have : FiniteDimensional K P := Module.finite_of_finrank_eq_succ hP
   -- The common kernel of `P` and `f` is a line, since `f` does not vanish on `P`.
   have hT : finrank K ↥(P ⊓ ker f) = 1 := by
-    have := Module.Dual.finrank_ker_inf_add_one (f := f) (U := P) fun h ↦ hfv (h hv)
-    rw [inf_comm] at this
+    have := f.finrank_inf_ker_add_one_of_apply_ne_zero hv hfv
     omega
   constructor
   · intro h

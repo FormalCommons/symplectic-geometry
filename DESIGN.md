@@ -2527,7 +2527,8 @@ complete target and a function on the whole half-space.
   `TauCeti.SmoothAlmostComplexStructure`: $N_J(v,Jv)=0$; naturality,
   `nijenhuis_pullback`, for Tau Ceti's `pullback` along a diffeomorphism,
   from `mfderiv_nijenhuis_of_eventually_related`; and the formula of
-  $N_J$ through any torsion-free covariant derivative on $TM$, with the
+  $N_J$ through any torsion-free covariant derivative on $TM$ (from Tau Ceti's
+  `nijenhuis_eq_hom_of_isTorsionFree`), with the
   milestone as one theorem) and
   `Geometry/Manifold/Complex/Integrable.lean`
   (`TauCeti.SmoothAlmostComplexStructure.IsIntegrable J`: every point lies
@@ -2635,10 +2636,11 @@ complete target and a function on the whole half-space.
   behind the fourth identity) and
   `Geometry/Symplectic/Manifold/Kahler.lean` (named like Tau Ceti's file:
   the identity expressing $\langle N_J(X,Y),Z\rangle$ through $d\omega$ and
-  $\nabla J$, and $\nabla J=0$ if and only if $d\omega=0$ and $N_J=0$, that
-  is, for a compatible pair, if and only if it is `IsKahler`).
-- **Builds on:** *Almost complex manifolds* (only `Metric.lean`); *Nijenhuis
-  tensor* (the connection formula of `Nijenhuis.lean`);
+  $\nabla J$, and the second milestone, whose equivalence
+  $\nabla J=0\iff d\omega=0,\ N_J=0$ is Tau Ceti's
+  `hom_eq_zero_iff_isClosed_and_nijenhuis_eq_zero`).
+- **Builds on:** *Almost complex manifolds* (only `Metric.lean`); Tau Ceti's
+  `nijenhuis_eq_hom_of_isTorsionFree`;
   Mathlib's Levi-Civita connection.
 - **Milestones:** *Levi-Civita derivative of a compatible almost complex
   structure* and *Parallel almost complex structures and the Kähler
@@ -2660,7 +2662,7 @@ complete target and a function on the whole half-space.
   relation to $\omega_0$ through the radial projection, and the form
   $\omega_{\mathrm{FS}}$, carried over from Tau Ceti's
   `TauCeti.ComplexProjectiveSpace.fubiniStudyForm` by
-  `TauCeti.ComplexProjectiveSpace.realDiffeomorphProjectivization`), `Kahler.lean` (closedness, nondegeneracy, the local potentials
+  `(TauCeti.ComplexProjectiveSpace.diffeomorphProjectivization n ω).restrictScalars' ℝ`), `Kahler.lean` (closedness, nondegeneracy, the local potentials
   on the affine charts, compatibility with `ofComplexManifold`, `IsKahler`,
   invariance under $\mathrm U(n+1)$, and with *Complex submanifolds* the
   Kähler structure of every complex submanifold), `Normalization.lean` (the

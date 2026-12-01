@@ -487,7 +487,9 @@ theorem hodgeLaplacian_realAlternatingDerivation (o : Manifold.Orientation I M (
     (hkl : k + l = m) (α : SmoothForm I M ℝ k) :
     hodgeLaplacian o hkl (J.toEndomorphism.realAlternatingDerivation α) =
       J.toEndomorphism.realAlternatingDerivation (hodgeLaplacian o hkl α) := by
-  have hA := SmoothAlmostComplexStructure.inner_apply_left_eq_neg hg
+  have hA (x : M) (u w : TangentSpace I x) : ⟪J x u, w⟫ = -⟪u, J x w⟫ := by
+    rw [J.inner_apply_left_eq_neg_swap
+      (SmoothAlmostComplexStructure.inner_apply_apply_of_inner_eq hg), real_inner_comm]
   rcases k with _ | k <;> rcases l with _ | l
   · simp
   · simp

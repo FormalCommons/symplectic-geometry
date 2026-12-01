@@ -12,6 +12,7 @@ public import TauCeti.Geometry.Manifold.GroupAction.TransverseSlice
 public import TauCeti.Geometry.Manifold.Submersion.Basic
 import SymplecticGeometry.Geometry.Lie.Exponential.Derivative
 import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.Basic
+import TauCeti.Geometry.Manifold.GroupAction.Slice.Theorem
 import TauCeti.Geometry.Manifold.MFDeriv.Slice
 import TauCeti.LinearAlgebra.LinearMap.Comp
 import TauCeti.LinearAlgebra.Submodule.Compl
@@ -54,9 +55,9 @@ lift is a local diffeomorphism at `[1, z]` when its differential composed with `
 vanishes only on such vectors `(ξ, 0)`: its own differential is then bijective, and the inverse
 function theorem `TauCeti.isLocalDiffeomorphAt_of_bijective_mfderiv`
 (`Geometry/Manifold/LocalDiffeomorph/Basic.lean`) applies. Since the
-lift is `G`-equivariant, the points where it is a local diffeomorphism are `G`-invariant
-(`SymplecticGeometry.isLocalDiffeomorphAt_smul_iff`); so it is one at `[g, z]` exactly when it is
-one at `[1, z]`, and the set of such `z` is open and `K`-invariant.
+lift is `G`-equivariant, it is one at `[g, z]` when it is one at `[1, z]` (Tau Ceti's
+`TauCeti.BalancedProduct.isLocalDiffeomorphAt_liftRightTranslation_of_isLocalDiffeomorphAt_one`),
+and the set of such `z` is open and `K`-invariant.
 
 At a point `z` fixed by `K`, the balanced product has exponential coordinates near `[1, z]`: for
 an injective linear map `j : C → Lie(G)` whose image is a complement of the Lie algebra of `K`,
@@ -90,8 +91,7 @@ function theorem applies again.
   `Lie(K)`.
 * `TauCeti.BalancedProduct.isLocalDiffeomorphAt_liftRightTranslation_mk_one`: the inverse
   function theorem for the lift at `[1, z]`, in terms of its differential composed with `dπ`.
-* `TauCeti.BalancedProduct.isLocalDiffeomorphAt_liftRightTranslation_mk_iff`,
-  `TauCeti.BalancedProduct.isLocalDiffeomorphAt_liftRightTranslation_mk_one_smul_iff`,
+* `TauCeti.BalancedProduct.isLocalDiffeomorphAt_liftRightTranslation_mk_one_smul_iff`,
   `TauCeti.BalancedProduct.isOpen_setOfPred_isLocalDiffeomorphAt_liftRightTranslation_mk_one`: where
   the lift is a local diffeomorphism.
 * `TauCeti.BalancedProduct.isLocalDiffeomorphAt_mk_mulInvariantExp`: exponential coordinates
@@ -358,28 +358,6 @@ theorem isLocalDiffeomorphAt_liftRightTranslation_mk_one [T2Space G] [IsManifold
     ⟨hAinj, hAsurj⟩
 
 variable (F) in
-/-- **The lift is a local diffeomorphism at `[g, z]` exactly when it is one at `[1, z]`**, since
-the lift of a `K`-equivariant map is `G`-equivariant. -/
-theorem isLocalDiffeomorphAt_liftRightTranslation_mk_iff [ContMDiffSMul I IM ∞ G M] (g : G)
-    (z : Z) :
-    letI := rightTranslationChartedSpace K Z I IZ F
-    IsLocalDiffeomorphAt 𝓘(ℝ, ProperSMul.QuotientModelSpace F (E × EZ)) IM ∞
-        (liftRightTranslation ι) (mk K (K.toRightTranslation g) z) ↔
-      IsLocalDiffeomorphAt 𝓘(ℝ, ProperSMul.QuotientModelSpace F (E × EZ)) IM ∞
-        (liftRightTranslation ι) (mk K (K.toRightTranslation 1) z) := by
-  let _ := rightTranslationChartedSpace K Z I IZ F
-  have := contMDiffSMul_rightTranslation (K := K) (Z := Z) (I := I) (IZ := IZ) (F := F)
-  have : ContMDiffConstSMul 𝓘(ℝ, ProperSMul.QuotientModelSpace F (E × EZ)) ∞ G
-      (BalancedProduct K K.RightTranslation Z) :=
-    ContMDiffSMul.contMDiffConstSMul I
-  have : ContMDiffConstSMul IM ∞ G M := ContMDiffSMul.contMDiffConstSMul I
-  have h := SymplecticGeometry.isLocalDiffeomorphAt_smul_iff
-    (I := 𝓘(ℝ, ProperSMul.QuotientModelSpace F (E × EZ))) (J := IM) (n := ∞)
-    (liftRightTranslation_smul ι) g
-    (x := mk K (K.toRightTranslation 1) z)
-  rwa [smul_mk_toRightTranslation, mul_one] at h
-
-variable (F) in
 /-- The points `z` at whose class `[1, z]` the lift is a local diffeomorphism are invariant
 under `K`: the class `[1, k • z]` is `k • [1, z]`, and the lift is `G`-equivariant. -/
 theorem isLocalDiffeomorphAt_liftRightTranslation_mk_one_smul_iff [ContMDiffSMul I IM ∞ G M]
@@ -389,8 +367,11 @@ theorem isLocalDiffeomorphAt_liftRightTranslation_mk_one_smul_iff [ContMDiffSMul
         (liftRightTranslation ι) (mk K (K.toRightTranslation 1) (k • z)) ↔
       IsLocalDiffeomorphAt 𝓘(ℝ, ProperSMul.QuotientModelSpace F (E × EZ)) IM ∞
         (liftRightTranslation ι) (mk K (K.toRightTranslation 1) z) := by
-  rw [mk_toRightTranslation_one_smul, smul_mk_toRightTranslation, mul_one]
-  exact isLocalDiffeomorphAt_liftRightTranslation_mk_iff F (k : G) z
+  refine ⟨fun h ↦ ?_, fun h ↦ ?_⟩
+  · have := isLocalDiffeomorphAt_liftRightTranslation_of_isLocalDiffeomorphAt_one h (k⁻¹ : K)
+    rwa [← mk_toRightTranslation_mul, Subgroup.coe_inv, inv_mul_cancel] at this
+  · have := isLocalDiffeomorphAt_liftRightTranslation_of_isLocalDiffeomorphAt_one h (k : G)
+    rwa [mk_toRightTranslation_one_smul, smul_mk_toRightTranslation, mul_one]
 
 variable (F) in
 /-- The set of points `z` at whose class `[1, z]` the lift is a local diffeomorphism is open. -/

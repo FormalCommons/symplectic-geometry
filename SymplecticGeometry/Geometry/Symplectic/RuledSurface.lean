@@ -525,7 +525,6 @@ theorem ruledCoefficients_abs_lt_of_isOrientedCompatible
       (ruledCoefficients S (deRhamCohomology.mk _ 2
         ⟨τ, h.isSymplectic.isClosed.mem_closedForms⟩)).2 := by
   obtain ⟨b⟩ : Nonempty S := inferInstance
-  have : Nonempty (ruledSurface S) := ⟨poleSection S OnePoint.infty OnePoint.circle_smul_infty b⟩
   have hb := (ruledSurfaceAtlas S).mem_baseSet_trivAt b
   -- The form is positive on the fibres for the complex orientation, so `μ₊ - μ₋ > 0`.
   have hF := fiberInclusionIntegral_ruledSurfaceAtlas_eq_sub hb
@@ -665,10 +664,7 @@ theorem exists_isOrientedCompatible_of_abs_lt (hg : 0 < surfaceGenus S) {μm μp
           (Manifold.Orientation.isOrientationPreservingAt_neg_left _ _ _ _).2 (hfib b' c hc' v)
   -- `Θ' ∧ Θ' = 0`, so its coefficients `(a₁, a₂)` satisfy `a₂ ^ 2 - a₁ ^ 2 = 0`.
   have h1 := hs 1 1 one_pos one_pos
-  obtain ⟨p⟩ : Nonempty (ruledSurface S) := by
-    obtain ⟨b⟩ : Nonempty S := inferInstance
-    exact ⟨poleSection S OnePoint.infty OnePoint.circle_smul_infty b⟩
-  have hM := h1.finrank_eq p
+  have hM := h1.finrank_eq (Classical.arbitrary (ruledSurface S))
   have hsq := integralTopForm_wedge_self_eq_sq_sub_sq Θ' _
     fun _ _ hp ↦ h1.isOrientationPreservingAt hM hp
   have hΘΘ : SmoothForm.wedge Θ'.val Θ'.val = 0 := by
