@@ -315,6 +315,7 @@ theorem apply_tubePolarMap_eq_smul
 
 variable [IsManifold I ∞ M] [∀ b, Nonempty (Q b)]
   {αQ : SmoothForm (IB.prod (𝓡 1)) (ManifoldTotalSpace Circle Q) ℝ 1} in
+omit [∀ b, Nonempty (Q b)] in
 /-- **The pulled-back symplectic form in polar coordinates.** For `k ≠ 0`, a two-form `τ` on `B`
 with `k F_{αQ} = -(2 π k) τ`, and `Ψ` symplectic on its source from the model form
 `modelForm k τ _` to a two-form `σ` on `M`, the pull-back of `σ` along `tubePolarMap` is the
@@ -533,6 +534,7 @@ def polarPrimitiveDifference (hα : IsCircleConnectionForm α) (hαQ : IsCircleC
           (contMDiff_hadamardQuotient_tubePolarMap hs h0))) -
     SmoothForm.mpullback Subtype.val contMDiff_subtypeVal (spherePrimitive k hαQ)
 
+omit [∀ b, Nonempty (Q b)] in
 theorem polarPrimitiveDifference_def (hα : IsCircleConnectionForm α)
     (hαQ : IsCircleConnectionForm αQ)
     (hs : ContMDiff I (I.prod 𝓘(ℝ, PowerModel k)) ∞
@@ -863,6 +865,7 @@ def correctedLiouvilleField (hα : IsCircleConnectionForm α)
       ⟨h ∘ Subtype.val, hh.comp_contMDiff contMDiff_subtypeVal fun x ↦ x.property⟩))
 
 variable (α k) in
+omit [∀ x, Nonempty (P x)] in
 /-- The Liouville field of the corrected primitive is the field that `interiorEquiv` gives the
 restriction of `zeroSetPrimitive α k hα hs - dh` to `nonzeroOpens hs`. -/
 theorem correctedLiouvilleField_def (hα : IsCircleConnectionForm α)

@@ -111,6 +111,7 @@ attribute [local instance] finrank_real_complex_fact'
 variable {α : SmoothForm (IB.prod (𝓡 1)) (ManifoldTotalSpace Circle P) ℝ 1} {k : ℤ}
   {s : Π y, PowerBundle P k y}
 
+omit [∀ b, Nonempty (P b)] in
 /-- At a point where the smooth section `s` does not vanish, the one-form
 `-(2πk)⁻¹ β` on `B`, for the phase form
 `β = (powerConnection α k).phaseForm (fun _ ↦ Complex.I • .id ℝ _) u` of the unit section
@@ -153,6 +154,7 @@ def zeroSetPrimitive (hα : IsCircleConnectionForm α)
         (contMDiff_subtypeVal (n := ∞)).contMDiffAt (by simp)).mem_smoothBundleForms⟩
 
 variable (α k) in
+omit [∀ b, Nonempty (P b)] in
 /-- `zeroSetPrimitive` is the restriction to the open set where `s` does not vanish of the rough
 form `-(2πk)⁻¹ β` on `B`, for the phase form
 `β = (powerConnection α k).phaseForm (fun _ ↦ Complex.I • .id ℝ _) u` of the unit section
@@ -169,6 +171,7 @@ theorem coe_zeroSetPrimitive (hα : IsCircleConnectionForm α)
   (rfl)
 
 variable (α k) in
+omit [∀ b, Nonempty (P b)] in
 /-- The value of `zeroSetPrimitive` on a tangent vector `v` at `x`:
 `λ_s(v) = -(2πk)⁻¹ β_x v` for the phase form
 `β_x = (powerConnection α k).phaseForm (fun _ ↦ Complex.I • .id ℝ _) u x`, so
@@ -425,6 +428,7 @@ end Pullback
 variable [CompleteSpace EB] [IB.Boundaryless]
 
 variable (α) in
+omit [∀ b, Nonempty (P b)] in
 /-- **The primitive away from the zeros of a section is a primitive.** Let `α` be a connection
 form with curvature `-(2π) σ`, `k ≠ 0` and `s` a smooth section of `PowerBundle P k`. Then
 `dλ_s = σ` on the open set where `s` does not vanish, for the restriction of `σ` to it. -/
@@ -449,6 +453,7 @@ theorem mextDeriv_zeroSetPrimitive (hα : IsCircleConnectionForm α) {σ : Smoot
   rw [Submodule.coe_smul, Pi.smul_apply, smul_smul, smul_smul, hc, one_smul]
 
 variable (α) in
+omit [∀ b, Nonempty (P b)] in
 /-- **The primitive corrected by an exact form is still a primitive.** If the curvature of `α` is
 `-(2π) σ` and `k ≠ 0`, then for every function `φ` on the open set where `s` does not vanish,
 `d(λ_s - dφ)` is the restriction of `σ` to that set. -/

@@ -108,6 +108,7 @@ variable {E H M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimen
   [FiberBundle Circle P] [∀ x, MulAction Circleᵐᵒᵖ (P x)] [PrincipalBundle Circle P]
   [ContMDiffFiberBundle ∞ Circle P I (𝓡 1)] [∀ x, Nonempty (P x)]
 
+omit [∀ x, Nonempty (P x)] in
 /-- **Sections of the powers of a prequantum bundle have zeros.** Let `M` be a nonempty compact
 Hausdorff boundaryless manifold modelled on a space of dimension `2 * n` with `n ≠ 0`, `σ` a
 fiberwise nondegenerate two-form on `M`, and `α` a connection form on a principal `Circle`-bundle

@@ -698,6 +698,7 @@ theorem mpullback_discBundleZeroSection_modelForm (τ : SmoothForm IB B ℝ 2)
 
 variable [∀ b, Nonempty (Q b)]
 
+omit [∀ b, Nonempty (Q b)] in
 /-- **The model form in polar coordinates.** For `k ≠ 0`, a circle connection form `α` on `Q`
 and a two-form `τ` on `B`, let `S` be the bundle of unitary frames of `PowerBundle Q k`, with its
 connection form `A_S = sphereConnectionForm hα k`. The pull-back of the model form
@@ -760,7 +761,7 @@ def spherePrimitive (hα : IsCircleConnectionForm α) :
     ((2⁻¹ : ℝ) • ContMDiffMap.snd ^ 2 - ContMDiffMap.const (2 * π * k : ℝ)⁻¹)
     (SmoothForm.mpullback Prod.fst contMDiff_fst (sphereConnectionForm hα k))
 
-omit [FiniteDimensional ℝ EB] [IB.Boundaryless] in
+omit [FiniteDimensional ℝ EB] [IB.Boundaryless] [∀ b, Nonempty (Q b)] in
 theorem spherePrimitive_def (hα : IsCircleConnectionForm α) :
     spherePrimitive k hα =
       SmoothForm.funSMulₗ
@@ -768,7 +769,7 @@ theorem spherePrimitive_def (hα : IsCircleConnectionForm α) :
         (SmoothForm.mpullback Prod.fst contMDiff_fst (sphereConnectionForm hα k)) :=
   (rfl)
 
-omit [FiniteDimensional ℝ EB] [IB.Boundaryless] in
+omit [FiniteDimensional ℝ EB] [IB.Boundaryless] [∀ b, Nonempty (Q b)] in
 /-- The model primitive is `(r² / 2) A_S - c A_S`, for `c = (2 π k)⁻¹`. -/
 theorem spherePrimitive_eq_sub (hα : IsCircleConnectionForm α) :
     spherePrimitive k hα =
@@ -778,7 +779,7 @@ theorem spherePrimitive_eq_sub (hα : IsCircleConnectionForm α) :
           SmoothForm.mpullback Prod.fst contMDiff_fst (sphereConnectionForm hα k) := by
   rw [spherePrimitive_def, SmoothForm.funSMulₗ_sub, SmoothForm.funSMulₗ_const]
 
-omit [FiniteDimensional ℝ EB] [IB.Boundaryless] in
+omit [FiniteDimensional ℝ EB] [IB.Boundaryless] [∀ b, Nonempty (Q b)] in
 /-- The model primitive takes the value `(r² / 2 - c) A_S(v₁)` on a tangent vector `v = (v₁, v₂)`
 at `(φ, r)`, for `c = (2 π k)⁻¹`. -/
 theorem spherePrimitive_apply (hα : IsCircleConnectionForm α)
@@ -793,7 +794,7 @@ theorem spherePrimitive_apply (hα : IsCircleConnectionForm α)
     smul_eq_mul]
   ring
 
-omit [FiniteDimensional ℝ EB] [IB.Boundaryless] in
+omit [FiniteDimensional ℝ EB] [IB.Boundaryless] [∀ b, Nonempty (Q b)] in
 /-- **The model primitive on the slice `r = 0`.** The pull-back of `spherePrimitive k hα` along
 the slice `φ ↦ (φ, 0)` of `S × ℝ` is `-(2 π k)⁻¹ A_S`, for `A_S = sphereConnectionForm hα k`. -/
 theorem mpullback_prodMk_zero_spherePrimitive (hα : IsCircleConnectionForm α) :
@@ -809,6 +810,7 @@ theorem mpullback_prodMk_zero_spherePrimitive (hα : IsCircleConnectionForm α) 
   refine (ContMDiffMap.comp_apply _ _ φ).trans ?_
   simp
 
+omit [∀ b, Nonempty (Q b)] in
 /-- Under the curvature hypothesis `k F_α = -(2 π k) τ`, the pull-back of `A_S` to `S × ℝ` has
 exterior derivative `-(2 π k) p^* τ`, where `p` is the projection of `S × ℝ` to `B`. -/
 theorem mextDerivₗ_mpullback_fst_sphereConnectionForm (hα : IsCircleConnectionForm α)
@@ -824,6 +826,7 @@ theorem mextDerivₗ_mpullback_fst_sphereConnectionForm (hα : IsCircleConnectio
   rw [SmoothForm.mextDerivₗ_mpullback, mextDerivₗ_sphereConnectionForm, hcurv, _root_.map_smul,
     _root_.map_smul]
 
+omit [∀ b, Nonempty (Q b)] in
 /-- **The model form in polar coordinates is exact.** For `k ≠ 0`, a circle connection form `α`
 on `Q` and a two-form `τ` on `B` with `k F_α = -(2 π k) τ`, where `F_α` is the curvature of `α`,
 the pull-back of the model form along the polar coordinates `Bundle.sphereScale` is the exterior
@@ -844,6 +847,7 @@ theorem mpullback_sphereScale_modelForm_eq_mextDerivₗ_spherePrimitive (hk : k 
     mextDerivₗ_mpullback_fst_sphereConnectionForm hα hcurv, smul_smul, mul_neg, hc, neg_smul,
     one_smul, sub_neg_eq_add, add_comm]
 
+omit [∀ b, Nonempty (Q b)] in
 /-- **The exterior derivative of the model primitive.** For `k ≠ 0`, a circle connection form `α`
 on `Q` and a two-form `τ` on `B` with `k F_α = -(2 π k) τ`, the model primitive
 `λ₀ = (r² / 2 - (2 π k)⁻¹) A_S` has `d λ₀ = r dr ∧ A_S + (1 - π k r²) p^* τ` on `S × ℝ`, where
@@ -872,6 +876,7 @@ theorem mextDerivₗ_spherePrimitive (hk : k ≠ 0) (hα : IsCircleConnectionFor
     SmoothForm.funSMulₗ_sub, SmoothForm.funSMulₗ_one, SmoothForm.funSMulₗ_smul]
   module
 
+omit [∀ b, Nonempty (Q b)] in
 /-- **The exterior derivative of the model primitive, pointwise.** Under the hypotheses of
 `mextDerivₗ_spherePrimitive`, at a point `(φ, r)` of `S × ℝ` the two-form `d λ₀` pairs the
 tangent vectors `v = (v₁, v₂)` and `w = (w₁, w₂)` to
@@ -906,6 +911,7 @@ theorem eval₂_mextDerivₗ_spherePrimitive (hk : k ≠ 0) (hα : IsCircleConne
     Pi.sub_apply, Pi.smul_apply, Pi.pow_apply, Pi.one_apply, smul_eq_mul]
   rw [mfderiv_fst_apply, mfderiv_fst_apply, ContMDiffMap.snd_apply]
 
+omit [∀ b, Nonempty (Q b)] in
 /-- **The exterior derivative of the model primitive is nondegenerate off the zero section and
 the critical radius.** For `k ≠ 0`, a circle connection form `α` on `Q` and a two-form `τ` on `B`
 with `k F_α = -(2 π k) τ`, the two-form `d λ₀` is nondegenerate at every point `(φ, r)` of
@@ -962,6 +968,7 @@ theorem nondegenerate_bilinFormAt_mextDerivₗ_spherePrimitive (hk : k ≠ 0)
   -- product, only by definition.
   exact Prod.ext (ha.trans (by rw [ha0, zero_smul]; rfl)) h2
 
+omit [∀ b, Nonempty (Q b)] in
 /-- **The model form is nondegenerate off the zero section and the critical radius.** For
 `k ≠ 0`, a circle connection form `α` on `Q` and a two-form `τ` on `B` with
 `k F_α = -(2 π k) τ`, the model form `modelForm k τ _` is nondegenerate at every nonzero vector
@@ -1004,6 +1011,7 @@ theorem nondegenerate_bilinFormAt_modelForm_of_snd_ne_zero (hk : k ≠ 0)
   exact key.1 (nondegenerate_bilinFormAt_mextDerivₗ_spherePrimitive hk hα hcurv
     (hp2 ▸ norm_ne_zero_iff.2 hv) (hp2 ▸ hvk) (hp1 ▸ hτ))
 
+omit [∀ b, Nonempty (Q b)] in
 /-- **The model form is symplectic on the disc bundle of area `1/k`.** For `k ≠ 0`, a circle
 connection form `α` on `Q` and a symplectic form `τ` on `B` with `k F_α = -(2 π k) τ`, the model
 form `modelForm k τ _` restricts to a symplectic form on the open set `discBundleOpens Q k` of
@@ -1028,6 +1036,7 @@ theorem isSymplectic_mpullback_subtypeVal_modelForm (hk : k ≠ 0)
     rwa [ManifoldTotalSpace.zeroSection_def] at h
   · exact nondegenerate_bilinFormAt_modelForm_of_snd_ne_zero hk hα hcurv hv hx.ne hτv
 
+omit [∀ b, Nonempty (Q b)] in
 /-- **The zero section is a symplectic submanifold of the disc bundle.** For `k ≠ 0`, a circle
 connection form `α` on `Q` and a symplectic form `τ` on `B` with `k F_α = -(2 π k) τ`, the zero
 section `discBundleZeroSection IB Q k` has symplectic tangent images for the restriction of the
@@ -1291,6 +1300,7 @@ private theorem eval₂_mpullback_modelForm_vertical_vertical (τ : SmoothForm I
 
 variable [∀ b, Nonempty (Q b)] {α : SmoothForm (IB.prod (𝓡 1)) (ManifoldTotalSpace Circle Q) ℝ 1}
 
+omit [∀ b, Nonempty (Q b)] in
 /-- **The normal symplectic form of the zero section of the disc bundle is the area form.** For
 `k ≠ 0`, a circle connection form `α` on `Q` and a symplectic form `τ` on `B` with
 `k F_α = -(2 π k) τ`, the normal symplectic form at `b` of the zero section

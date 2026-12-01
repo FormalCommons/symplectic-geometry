@@ -149,8 +149,6 @@ theorem phaseForm_powerConnection_neg (u : Π y, PowerBundle P k y) (y : B) :
   ext v
   simp
 
-variable [∀ b, Nonempty (P b)]
-
 /-- On a section `u` of `PowerBundle P k` that is differentiable at `y` and has norm one near
 `y`, the connection `D_k` acts at `y` by an imaginary multiple of `u y`:
 `D_k u y v = (i β_y v) • u y`, for the phase form `β_y v = ⟪i u y, D_k u y v⟫`. -/
@@ -183,7 +181,6 @@ theorem powerConnection_eq_I_mul_ofSubsingleton_smul {u : Π y, PowerBundle P k 
   rw [powerConnection_eq_I_mul_phaseForm_smul α k hu hnorm v,
     ContinuousAlternatingMap.ofSubsingleton_apply_apply, Matrix.cons_val_zero]
 
-omit [∀ b, Nonempty (P b)] in
 /-- Let `σ` be a smooth section of `P` over an open set `U`, and `s = [σ, f]` on `U`, with `f`
 differentiable at `x ∈ U` and `‖f x‖ = 1`. For a connection form `α`, the phase form
 `v ↦ ⟪i s x, D_k s x v⟫` of `s` at `x` is `⟪i f x, df_x v⟫ + k (σ^* α)_x v`. -/
@@ -219,6 +216,7 @@ theorem contMDiffAt_phaseForm_powerConnection (hα : IsCircleConnectionForm α)
         (E := fun y : B ↦ TangentSpace IB y [⋀^Fin 1]→L[ℝ] Trivial B ℝ y) y
         (ContinuousAlternatingMap.ofSubsingleton ℝ (TangentSpace IB y) ℝ (0 : Fin 1)
           ((powerConnection α k).phaseForm (fun _ ↦ Complex.I • .id ℝ _) u y))) x := by
+  have := nonempty_fiber_of_nonempty Circle P
   -- Near `x`, write `u = [τ, f]` in the preferred local section `τ` of `P` at `x`.
   set τ : ∀ y, P y := localSection Circle P x
   set e := trivializationAt (PowerModel k) (PowerBundle P k) x
