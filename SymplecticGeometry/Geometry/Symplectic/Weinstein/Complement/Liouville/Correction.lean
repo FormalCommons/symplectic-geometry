@@ -83,7 +83,11 @@ Over a compact Hausdorff base, the closed form `λ̂ - λ₀`, with its zero pul
 is then the differential of a function `g₀` on a band `|r| < r₂` of `S × ℝ` inside
 `polarQuotientOpens` (`PowerBundle.exists_pos_mfderiv_eq_polarPrimitiveDifference`), by the
 relative Poincaré lemma near the slice,
-`TauCeti.SmoothEmbedding.exists_pos_mfderiv_eq_of_mpullback_eq_zero`.
+`TauCeti.SmoothEmbedding.exists_pos_mfderiv_eq_of_mpullback_eq_zero`, which also makes `g₀`
+vanish on the slice. Since `g₀` is smooth on the band, it is `O(r)` on each compact band
+`|r| ≤ r₃` with `r₃ < r₂`, and so is its derivative along the fundamental vector field of the
+circle action on `S`, by Hadamard's lemma (`IsCompact.exists_forall_norm_le_mul_abs_snd` and
+`IsCompact.exists_forall_norm_mvfderiv_le_mul_abs_snd`).
 
 Giroux's Lemma 7, `PowerBundle.exists_zeroSetPrimitive_sub_mfderiv_eq_spherePrimitive`, follows.
 The function `g₀` is cut off near `r = r₂ / 2` and carried to `M` through the polar coordinates
@@ -145,7 +149,8 @@ same identity for `X₀`.
 * `SymplecticGeometry.PowerBundle.mpullback_polarZeroSlice_polarPrimitiveDifference`: the form
   pulls back to zero along `polarZeroSlice`.
 * `SymplecticGeometry.PowerBundle.exists_pos_mfderiv_eq_polarPrimitiveDifference`: over a compact
-  base, the form is the differential of a function on a band `|r| < r₂` around the slice.
+  base, the form is the differential of a function on a band `|r| < r₂` around the slice, which
+  vanishes on the slice and is `O(r)`, as is its derivative along the circle of the frame.
 * `SymplecticGeometry.PowerBundle.exists_zeroSetPrimitive_sub_mfderiv_eq_spherePrimitive`:
   Giroux's Lemma 7, near the zero set of `s`.
 * `SymplecticGeometry.PowerBundle.isLiouvilleVectorField_correctedLiouvilleField`: when the
@@ -725,7 +730,10 @@ lie in the source of `Ψ` in place of the slice lying in `polarQuotientOpens` (w
 by `mk_zero_mem_polarQuotientOpens_of_totalSpaceMk_eq_smul_frame`), there are `r₂ > 0`, with
 the band `|r| < r₂` of `S × ℝ` inside `polarQuotientOpens`, and a function `g₀ : S × ℝ → ℝ`,
 smooth on that band, whose differential at each point `p` of the band is the value of
-`polarPrimitiveDifference` at `p`. -/
+`polarPrimitiveDifference` at `p`, and which vanishes on the slice `r = 0`. Moreover, for every
+`r₃ < r₂` there is `C` such that, at each `p = (φ, r)` with `|r| ≤ r₃`, both `|g₀ p|` and the
+derivative of `g₀` at `p` along the vector `(ξ_φ, 0)`, for the fundamental vector field `ξ` of
+`circleLieGenerator` on `S`, are at most `C * |r|`. -/
 theorem exists_pos_mfderiv_eq_polarPrimitiveDifference [CompactSpace B] [T2Space B] (hk : k ≠ 0)
     (hα : IsCircleConnectionForm α) {σ : SmoothTwoForm I M} (hασ : hα.curvature = -(2 * π) • σ)
     {τ : SmoothForm IB B ℝ 2}
@@ -757,16 +765,54 @@ theorem exists_pos_mfderiv_eq_polarPrimitiveDifference [CompactSpace B] [T2Space
       ∃ g₀ : ManifoldTotalSpace Circle
           (Fiber ℂ (PowerModel k) (PowerBundle ((f : B → M) *ᵖ P) k) ℂ) × ℝ → ℝ,
         ContMDiffOn ((IB.prod (𝓡 1)).prod 𝓘(ℝ)) 𝓘(ℝ) ∞ g₀ {p | |p.2| < r₂} ∧
-        ∀ p : polarQuotientOpens Ψ hs h0, |p.val.2| < r₂ →
+        (∀ p : polarQuotientOpens Ψ hs h0, |p.val.2| < r₂ →
           ∀ v : TangentSpace ((IB.prod (𝓡 1)).prod 𝓘(ℝ)) p,
             mfderiv ((IB.prod (𝓡 1)).prod 𝓘(ℝ)) 𝓘(ℝ) g₀ p v =
-              (polarPrimitiveDifference k α hα (hα.mpullback_pullbackLift f) hs h0).val p ![v] := by
+              (polarPrimitiveDifference k α hα (hα.mpullback_pullbackLift f) hs h0).val p ![v]) ∧
+        (∀ φ, g₀ (φ, 0) = 0) ∧
+        ∀ r₃ < r₂, ∃ C : ℝ, ∀ p : ManifoldTotalSpace Circle
+            (Fiber ℂ (PowerModel k) (PowerBundle ((f : B → M) *ᵖ P) k) ℂ) × ℝ, |p.2| ≤ r₃ →
+          |g₀ p| ≤ C * |p.2| ∧
+            |mvfderiv ((IB.prod (𝓡 1)).prod 𝓘(ℝ)) g₀ p
+              (rightFundamentalVectorField (IB.prod (𝓡 1)) circleLieGenerator p.1, (0 : ℝ))| ≤
+              C * |p.2| := by
   have hX (φ) : (φ, 0) ∈ polarQuotientOpens Ψ hs h0 :=
     mk_zero_mem_polarQuotientOpens_of_totalSpaceMk_eq_smul_frame f (hsrc _) (hc φ).ne' (hŝ φ)
-  exact SmoothEmbedding.exists_pos_mfderiv_eq_of_mpullback_eq_zero (polarZeroSlice Ψ hs h0 hX)
-    (coe_polarZeroSlice_apply hX)
-    (isClosed_polarPrimitiveDifference k α hk hα _ hασ hcurv hΨ hs h0)
-    (mpullback_polarZeroSlice_polarPrimitiveDifference f hα hs h0 hX hc hŝ)
+  obtain ⟨r₂, hr₂, hband, g₀, hg₀, hdg₀, hg₀0⟩ :=
+    SmoothEmbedding.exists_pos_mfderiv_eq_of_mpullback_eq_zero (polarZeroSlice Ψ hs h0 hX)
+      (coe_polarZeroSlice_apply hX)
+      (isClosed_polarPrimitiveDifference k α hk hα _ hασ hcurv hΨ hs h0)
+      (mpullback_polarZeroSlice_polarPrimitiveDifference f hα hs h0 hX hc hŝ)
+  refine ⟨r₂, hr₂, hband, g₀, hg₀, hdg₀, hg₀0, fun r₃ hr₃ ↦ ?_⟩
+  -- The bounds hold on the compact band `|r| ≤ r₃`, inside the open band `|r| < r₂`.
+  have hK : IsCompact (univ ×ˢ Metric.closedBall (0 : ℝ) r₃ : Set (ManifoldTotalSpace Circle
+      (Fiber ℂ (PowerModel k) (PowerBundle ((f : B → M) *ᵖ P) k) ℂ) × ℝ)) :=
+    isCompact_univ.prod (isCompact_closedBall 0 r₃)
+  have hmem {p : ManifoldTotalSpace Circle
+      (Fiber ℂ (PowerModel k) (PowerBundle ((f : B → M) *ᵖ P) k) ℂ) × ℝ} :
+      p ∈ univ ×ˢ Metric.closedBall (0 : ℝ) r₃ ↔ |p.2| ≤ r₃ := by
+    simp
+  have hKW : univ ×ˢ Metric.closedBall (0 : ℝ) r₃ ⊆ {p : ManifoldTotalSpace Circle
+      (Fiber ℂ (PowerModel k) (PowerBundle ((f : B → M) *ᵖ P) k) ℂ) × ℝ | |p.2| < r₂} :=
+    fun p hp ↦ (hmem.1 hp).trans_lt hr₃
+  have hW : IsOpen {p : ManifoldTotalSpace Circle
+      (Fiber ℂ (PowerModel k) (PowerBundle ((f : B → M) *ᵖ P) k) ℂ) × ℝ | |p.2| < r₂} :=
+    isOpen_lt (continuous_abs.comp continuous_snd) continuous_const
+  have hW0 (φ) (_ : (φ, (0 : ℝ)) ∈ {p : ManifoldTotalSpace Circle
+      (Fiber ℂ (PowerModel k) (PowerBundle ((f : B → M) *ᵖ P) k) ℂ) × ℝ | |p.2| < r₂}) :
+      g₀ (φ, 0) = 0 :=
+    hg₀0 φ
+  obtain ⟨C₁, hC₁⟩ := hK.exists_forall_norm_le_mul_abs_snd hKW hW (hg₀.of_le (by simp)) hW0
+  obtain ⟨C₂, hC₂⟩ := hK.exists_forall_norm_mvfderiv_le_mul_abs_snd hKW hW
+    (hg₀.of_le (by simp)) hW0 (A := fun p ↦ rightFundamentalVectorField (IB.prod (𝓡 1))
+      circleLieGenerator p.1)
+    (((PrincipalBundle.contMDiff_rightFundamentalVectorField (n := ∞) (by simp)
+      circleLieGenerator).comp contMDiff_fst).contMDiffOn)
+  refine ⟨max C₁ C₂, fun p hp ↦ ⟨?_, ?_⟩⟩
+  · exact (hC₁ p (hmem.2 hp)).trans (mul_le_mul_of_nonneg_right (le_max_left _ _)
+      (abs_nonneg _))
+  · exact (hC₂ p (hmem.2 hp)).trans (mul_le_mul_of_nonneg_right (le_max_right _ _)
+      (abs_nonneg _))
 
 end Slice
 
@@ -832,7 +878,7 @@ theorem exists_zeroSetPrimitive_sub_mfderiv_eq_spherePrimitive [CompactSpace B] 
             (show ℝ from mfderiv I 𝓘(ℝ) h (tubePolarMap Ψ hs h0 p)
               (mfderiv ((IB.prod (𝓡 1)).prod 𝓘(ℝ)) I (tubePolarMap Ψ hs h0) p v)) =
           (spherePrimitive k (hα.mpullback_pullbackLift f)).val p ![v] := by
-  obtain ⟨r₂, hr₂, hband, g₀, hg₀, hdg₀⟩ :=
+  obtain ⟨r₂, hr₂, hband, g₀, hg₀, hdg₀, -⟩ :=
     exists_pos_mfderiv_eq_polarPrimitiveDifference f hk hα hασ hcurv hΨ hs h0 hsrc hc hŝ
   obtain ⟨h, hsupp, hsmooth, hhg, -⟩ :=
     exists_tsupport_subset_target_and_apply_discBundlePolar_eq hr₂
