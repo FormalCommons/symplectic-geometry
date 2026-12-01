@@ -3,11 +3,15 @@ name: tauceti-release
 # The library follows Tau Ceti's security audit. Tau Ceti's branch
 # security-audit marks how far along its main branch the source of each
 # commit has been inspected (docs/security-audit.md there), and its rulesets
-# let that branch only move forward. Once a day, this opens an issue for the
-# agents when the branch has passed the commit the library pins and Tau
-# Ceti's library, toolchain or dependencies have changed on the way, unless a
-# move is open, or a move to that commit was closed (closing one skips the
-# commit). Tau Ceti's version tags, one for each Lean release, are on audited
+# let that branch only move forward. Once a day, this looks whether the
+# branch has passed the commit the library pins and Tau Ceti's library,
+# toolchain or dependencies have changed on the way, and if so opens an issue
+# for the agents, unless a move is open, or a move to that commit was closed
+# (closing one skips the commit), or the last move was opened less than three
+# days ago. A move costs the fleet hours and many follow-up issues, so the
+# timer opens one every three days at most; a run started by hand (Run
+# workflow) is not held to that.
+# Tau Ceti's version tags, one for each Lean release, are on audited
 # commits, so the library does not wait for them. fc-worker counts this
 # workflow's issues as the project's own: its config lists github-actions[bot]
 # under `apps`. So everything the issue says is fixed text or a checked value,
@@ -43,6 +47,9 @@ jobs:
       - name: open an issue for a later audited commit
         env:
           GH_TOKEN: ${{ github.token }}
+          # The timer opens a move when the last one was opened at least
+          # this many days ago, by UTC dates.
+          MOVE_EVERY_DAYS: 3
         run: |
           set -euo pipefail
           pinned=$(jq -r '.packages[] | select(.name == "TauCeti") | .rev' lake-manifest.json)
@@ -83,6 +90,23 @@ jobs:
           if gh issue list --author "github-actions[bot]" --state closed --limit 1000 --json author,title --jq "$ours" | grep -qxF "Move Tau Ceti to $short"; then
             echo "the move to $short was closed, which skips it"
             exit 0
+          fi
+          # The timer leaves MOVE_EVERY_DAYS days between two moves, counted
+          # in UTC dates from when the last one was opened, whether it is
+          # merged or was closed without a move. The dates are compared and
+          # not the hours, since GitHub starts a scheduled run hours late and
+          # not at the same time each day. A run started by hand skips this.
+          if [ "$GITHUB_EVENT_NAME" = schedule ]; then
+            last=$(gh issue list --author "github-actions[bot]" --state all --limit 1000 --json author,title,createdAt \
+              --jq '[.[] | select(.author.login == "app/github-actions" and (.title | startswith("Move Tau Ceti to "))) | .createdAt] | max // empty')
+            if [ -n "$last" ]; then
+              [[ $last =~ ^[0-9]{4}-[0-9]{2}-[0-9]{2}T ]] || { echo "::error::unexpected date of the last move: $last"; exit 1; }
+              days=$(( ($(date -u -d "$(date -u +%F)" +%s) - $(date -u -d "${last:0:10}" +%s)) / 86400 ))
+              if [ "$days" -lt "$MOVE_EVERY_DAYS" ]; then
+                echo "the last move was opened on ${last:0:10}, and the timer opens the next one $MOVE_EVERY_DAYS days after that at the earliest"
+                exit 0
+              fi
+            fi
           fi
           toolchain=$(gh api "repos/TauCetiProject/TauCeti/contents/lean-toolchain?ref=$audited" -H "Accept: application/vnd.github.raw")
           [[ $toolchain =~ ^leanprover/lean4:v[0-9]+\.[0-9]+\.[0-9]+(-rc[0-9]+)?$ ]] ||
