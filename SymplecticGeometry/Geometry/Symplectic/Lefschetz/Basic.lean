@@ -632,6 +632,13 @@ theorem mem_fiberClosure_iff {x : X} :
   · rintro ⟨hx, h⟩
     exact ⟨⟨x, hx⟩, h, rfl⟩
 
+/-- For the restriction of a map `f : X → Y` to the complement of `B`, a point lies in the fibre
+closure over `t` when it lies in `B`, or it does not and `f` sends it to `t`. -/
+theorem mem_fiberClosure_comp_val_iff {f : X → Y} {x : X} :
+    x ∈ fiberClosure B (fun y : B.complOpens ↦ f y) t ↔ x ∈ B ∨ x ∉ B ∧ f x = t := by
+  rw [mem_fiberClosure_iff]
+  simp only [Finset.mem_complOpens, exists_prop]
+
 /-- The closure of a fibre of a continuous map on the complement of a finite set is closed. -/
 theorem isClosed_fiberClosure [TopologicalSpace Y] [T1Space Y] (hπ : Continuous π) (t : Y) :
     IsClosed (fiberClosure B π t) := by

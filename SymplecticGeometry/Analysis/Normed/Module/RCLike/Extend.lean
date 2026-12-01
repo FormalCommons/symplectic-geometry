@@ -6,6 +6,8 @@ Authors: The FormalCommons contributors
 module
 
 public import Mathlib.Analysis.Normed.Module.RCLike.Extend
+import SymplecticGeometry.Analysis.RCLike.Extend
+import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Positivity
 
@@ -15,7 +17,8 @@ import Mathlib.Tactic.Positivity
 A nonzero continuous linear functional `L` on a normed space takes the value `1` at some vector of
 norm at most `2 / ‖L‖`. For a real functional `ℓ : StrongDual ℝ F` on a normed space `F` over an
 `RCLike` field `𝕜`, the `𝕜`-linear extension `λ = StrongDual.extendRCLike ℓ` has the norm of `ℓ`,
-so `λ` takes the value `1` at some vector of norm at most `2 / ‖ℓ‖`.
+so `λ` takes the value `1` at some vector of norm at most `2 / ‖ℓ‖`. Splitting off a multiple of
+such a vector moves each `v` into the kernel of `λ` by at most `2 ‖λ v‖ / ‖ℓ‖`.
 
 The modulus and the kernel of `λ`, which need no norm on `F`, are in
 `SymplecticGeometry/Analysis/RCLike/Extend.lean`.
@@ -26,6 +29,8 @@ The modulus and the kernel of `λ`, which need no norm on `F`, are in
   takes the value `1` at some vector of norm at most `2 / ‖L‖`.
 * `StrongDual.exists_extendRCLike_apply_eq_one_norm_le`: if `ℓ ≠ 0`, some `n` has `λ n = 1` and
   `‖n‖ ≤ 2 / ‖ℓ‖`.
+* `StrongDual.exists_extendRCLike_apply_eq_zero_norm_sub_le`: if `‖λ v‖ ≤ ‖ℓ‖ * δ`, some `v₀`
+  has `λ v₀ = 0` and `‖v - v₀‖ ≤ 2 * δ`.
 
 ## References
 
@@ -65,6 +70,22 @@ theorem exists_extendRCLike_apply_eq_one_norm_le {ℓ : StrongDual ℝ F} (hℓ 
     rw [← norm_pos_iff, norm_extendRCLike]
     exact norm_pos_iff.2 hℓ
   simpa [norm_extendRCLike] using ContinuousLinearMap.exists_apply_eq_one_norm_le hL
+
+/-- A vector `v` at which the `𝕜`-linear extension `λ` of a real functional `ℓ` is small,
+`‖λ v‖ ≤ ‖ℓ‖ * δ`, lies within `2 * δ` of the kernel of `λ`. For `ℓ ≠ 0` the vector of the kernel
+is `v - λ v • n` with `λ n = 1` and `‖n‖ ≤ 2 / ‖ℓ‖`; for `ℓ = 0` it is `v`. -/
+theorem exists_extendRCLike_apply_eq_zero_norm_sub_le (ℓ : StrongDual ℝ F) {v : F} {δ : ℝ}
+    (hδ : 0 ≤ δ) (hv : ‖(ℓ.extendRCLike : StrongDual 𝕜 F) v‖ ≤ ‖ℓ‖ * δ) :
+    ∃ v₀ : F, (ℓ.extendRCLike : StrongDual 𝕜 F) v₀ = 0 ∧ ‖v - v₀‖ ≤ 2 * δ := by
+  rcases eq_or_ne ℓ 0 with rfl | hℓ
+  · exact ⟨v, (extendRCLike_apply_eq_zero_iff (𝕜 := 𝕜) 0 v).2 (by simp), by simpa using hδ⟩
+  obtain ⟨n, hn, hnn⟩ := exists_extendRCLike_apply_eq_one_norm_le (𝕜 := 𝕜) hℓ
+  refine ⟨v - (ℓ.extendRCLike : StrongDual 𝕜 F) v • n,
+    ℓ.extendRCLike_apply_sub_smul_eq_zero hn v, ?_⟩
+  rw [sub_sub_cancel, norm_smul]
+  calc ‖(ℓ.extendRCLike : StrongDual 𝕜 F) v‖ * ‖n‖ ≤ ‖ℓ‖ * δ * (2 / ‖ℓ‖) :=
+        mul_le_mul hv hnn (norm_nonneg _) (by positivity)
+    _ = 2 * δ := by field_simp [norm_ne_zero_iff.2 hℓ]
 
 end StrongDual
 
