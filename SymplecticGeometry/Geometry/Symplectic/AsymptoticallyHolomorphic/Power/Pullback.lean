@@ -107,13 +107,11 @@ theorem pullbackContinuousLinearEquiv_alongMap_powerConnection_mpullback_pullbac
     {K : ModelWithCorners ℝ ER HR} [TopologicalSpace R] [ChartedSpace HR R]
     {h : R → B'} {u : Π p, PowerBundle P k (f (h p))} {z : R}
     (hh : MDifferentiableAt K IB' h z) (w : TangentSpace K z) :
-    haveI := nonempty_fiber_of_nonempty Circle P
     AssociatedBundle.pullbackContinuousLinearEquiv ℂ f (h z)
         ((powerConnection (SmoothForm.mpullback _
           (ManifoldTotalSpace.contMDiff_pullbackLift ∞ (𝓡 1) f f.contMDiff) α) k).alongMap K h
           (fun p ↦ (AssociatedBundle.pullbackContinuousLinearEquiv ℂ f (h p)).symm (u p)) z w) =
       (powerConnection α k).alongMap K ((f : B' → B) ∘ h) u z w := by
-  have := nonempty_fiber_of_nonempty Circle P
   set τ : ∀ y, P y := localSection Circle P (f (h z))
   set e₀ := trivializationAt (PowerModel k) (PowerBundle P k) (f (h z))
   set e₁ := trivializationAt (PowerModel k) (PowerBundle ((f : B' → B) *ᵖ P) k) (h z)
@@ -182,13 +180,11 @@ theorem pullbackContinuousLinearEquiv_powerConnection_mpullback_pullbackLift
     (hu : MDifferentiableAt IB' 𝓘(ℝ, PowerModel k)
       (sectionCoord ℝ (F := PowerModel k) (f : B' → B) u (f b)) b)
     (v : TangentSpace IB' b) :
-    haveI := nonempty_fiber_of_nonempty Circle P
     AssociatedBundle.pullbackContinuousLinearEquiv ℂ f b
         (powerConnection (SmoothForm.mpullback _
           (ManifoldTotalSpace.contMDiff_pullbackLift ∞ (𝓡 1) f f.contMDiff) α) k
           (fun y ↦ (AssociatedBundle.pullbackContinuousLinearEquiv ℂ f y).symm (u y)) b v) =
       (powerConnection α k).alongMap IB' f u b v := by
-  have := nonempty_fiber_of_nonempty Circle P
   -- The section of `PowerBundle (f *ᵖ P) k` is differentiable at `b`, since near `b` its
   -- coordinate is that of `u`.
   have hX : MDifferentiableAt IB' (IB'.prod 𝓘(ℝ, PowerModel k))
@@ -216,14 +212,12 @@ theorem phaseForm_powerConnection_mpullback_pullbackLift
     (hu₀ : MDifferentiableAt IB (IB.prod 𝓘(ℝ, PowerModel k))
       (fun y ↦ TotalSpace.mk' (PowerModel k) y (u₀ y)) (f b))
     (v : TangentSpace IB' b) :
-    haveI := nonempty_fiber_of_nonempty Circle P
     (powerConnection (SmoothForm.mpullback _
         (ManifoldTotalSpace.contMDiff_pullbackLift ∞ (𝓡 1) f f.contMDiff) α) k).phaseForm
         (fun _ ↦ Complex.I • .id ℝ _)
         (fun y ↦ (AssociatedBundle.pullbackContinuousLinearEquiv ℂ f y).symm (u₀ (f y))) b v =
       (powerConnection α k).phaseForm (fun _ ↦ Complex.I • .id ℝ _) u₀ (f b)
         (mfderiv IB' IB f b v) := by
-  have := nonempty_fiber_of_nonempty Circle P
   have hf : MDifferentiableAt IB' IB f b := (f.contMDiff b).mdifferentiableAt (by simp)
   have hg := mdifferentiableAt_sectionCoord (𝕜 := ℝ) (F := PowerModel k) (f : B' → B)
     (fun y ↦ u₀ (f y)) (hu₀.comp b hf) (mem_baseSet_trivializationAt (PowerModel k) _ (f b))
@@ -252,13 +246,11 @@ theorem phaseForm_powerConnection_mpullback_pullbackLift_apply_mfderiv
     {ER HR R : Type*} [NormedAddCommGroup ER] [NormedSpace ℝ ER] [TopologicalSpace HR]
     {K : ModelWithCorners ℝ ER HR} [TopologicalSpace R] [ChartedSpace HR R]
     {h : R → B'} {z : R}
-    {W : haveI := nonempty_fiber_of_nonempty Circle P; Π y, PowerBundle ((f : B' → B) *ᵖ P) k y}
+    {W : Π y, PowerBundle ((f : B' → B) *ᵖ P) k y}
     (hh : MDifferentiableAt K IB' h z)
-    (hW : haveI := nonempty_fiber_of_nonempty Circle P
-      MDifferentiableAt IB' (IB'.prod 𝓘(ℝ, PowerModel k))
+    (hW : MDifferentiableAt IB' (IB'.prod 𝓘(ℝ, PowerModel k))
       (fun y ↦ TotalSpace.mk' (PowerModel k) y (W y)) (h z))
     (w : TangentSpace K z) :
-    haveI := nonempty_fiber_of_nonempty Circle P
     (powerConnection (SmoothForm.mpullback _
         (ManifoldTotalSpace.contMDiff_pullbackLift ∞ (𝓡 1) f f.contMDiff) α) k).phaseForm
         (fun _ ↦ Complex.I • .id ℝ _) W (h z) (mfderiv K IB' h z w) =
@@ -267,7 +259,6 @@ theorem phaseForm_powerConnection_mpullback_pullbackLift_apply_mfderiv
         (powerConnection α k).alongMap K ((f : B' → B) ∘ h)
           (fun p ↦ AssociatedBundle.pullbackContinuousLinearEquiv (P := P) (F := PowerModel k) ℂ
             f (h p) (W (h p))) z w⟫_ℝ := by
-  have := nonempty_fiber_of_nonempty Circle P
   have hcomp := (powerConnection (SmoothForm.mpullback _
     (ManifoldTotalSpace.contMDiff_pullbackLift ∞ (𝓡 1) f f.contMDiff) α) k).alongMap_pullback
       h hh hW
@@ -288,11 +279,9 @@ of `PowerBundle (f *ᵖ P) k` over `π φ`, the connection form
 comparison `e y = AssociatedBundle.pullbackContinuousLinearEquiv ℂ f y`, and `D_k u` is its
 derivative along `f ∘ π` for `powerConnection α k`. -/
 theorem sphereConnectionForm_mpullback_pullbackLift_apply (hα : IsCircleConnectionForm α)
-    (φ : haveI := nonempty_fiber_of_nonempty Circle P
-      ManifoldTotalSpace Circle
+    (φ : ManifoldTotalSpace Circle
         (OrthonormalFrameBundle.Fiber ℂ (PowerModel k) (PowerBundle ((f : B' → B) *ᵖ P) k) ℂ))
-    (v : haveI := nonempty_fiber_of_nonempty Circle P; TangentSpace (IB'.prod (𝓡 1)) φ) :
-    haveI := nonempty_fiber_of_nonempty Circle P
+    (v : TangentSpace (IB'.prod (𝓡 1)) φ) :
     (PowerBundle.sphereConnectionForm (hα.mpullback_pullbackLift f) k).val φ ![v] =
       ⟪Complex.I • AssociatedBundle.pullbackContinuousLinearEquiv (P := P) (F := PowerModel k) ℂ
           f
@@ -304,7 +293,6 @@ theorem sphereConnectionForm_mpullback_pullbackLift_apply (hα : IsCircleConnect
             ℂ f
             ((ManifoldTotalSpace.homeomorph _ _).symm φ).proj
             (((ManifoldTotalSpace.homeomorph _ _).symm φ).snd.frame 1)) φ v⟫_ℝ := by
-  have := nonempty_fiber_of_nonempty Circle P
   have hπ := (ManifoldTotalSpace.contMDiff_proj 1 _ _ IB' (𝓡 1) _).mdifferentiableAt one_ne_zero
     (x := φ)
   have key := pullbackContinuousLinearEquiv_alongMap_powerConnection_mpullback_pullbackLift k f

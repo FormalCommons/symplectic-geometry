@@ -829,7 +829,6 @@ theorem sphereConnectionFormAt_unitFrame_apply_mfderiv (hα : IsCircleConnection
     sphereConnectionFormAt α k (unitFrame k q)
         ![mfderiv (IB.prod (𝓡 1)) (IB.prod (𝓡 1)) (unitFrame k) q ξ] =
       k * α.val q ![ξ] := by
-  have := nonempty_fiber_of_nonempty Circle Q
   -- The preferred local section of `Q` at the base point `b` of `q`.
   set b := ((ManifoldTotalSpace.homeomorph Circle Q).symm q).proj
   refine sphereConnectionFormAt_unitFrame_apply_mfderiv_of_contMDiffOn k hα
@@ -870,7 +869,7 @@ frame `φ` of any point `p` over `b` and some `g : Circle`; since `k ≠ 0`, `g 
 theorem surjective_unitFrame (hk : k ≠ 0) : Function.Surjective (unitFrame (Q := Q) k) := by
   intro φ
   obtain ⟨⟨b, ψ⟩, rfl⟩ := (ManifoldTotalSpace.homeomorph _ _).surjective φ
-  obtain ⟨p⟩ := nonempty_fiber_of_nonempty Circle Q b
+  obtain ⟨p⟩ : Nonempty (Q b) := inferInstance
   obtain ⟨g, rfl⟩ := MulAction.exists_smul_eq Circleᵐᵒᵖ (unitFrameAt k p) ψ
   obtain ⟨t, ht⟩ := Circle.exp_surjective g.unop
   refine ⟨ManifoldTotalSpace.homeomorph Circle Q ⟨b, op (Circle.exp (t / k)) • p⟩, ?_⟩

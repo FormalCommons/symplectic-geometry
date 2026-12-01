@@ -23,6 +23,7 @@ import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.TransAffine
 import SymplecticGeometry.Geometry.Symplectic.Manifold.Darboux
 import SymplecticGeometry.Topology.Algebra.Module.Equiv.Basic
 import TauCeti.Analysis.SpecialFunctions.Pow.Real
+import SymplecticGeometry.Topology.FiberBundle.Circle
 
 /-!
 # Rescaled unitary charts
@@ -306,7 +307,6 @@ theorem exists_rescaledUnitaryCharts [FiniteDimensional ℝ E] [CompactSpace M]
     (hα : IsCircleConnectionForm α) (hασ : hα.curvature = -(2 * Real.pi) • σ) :
     ∃ ρ₀ > 0, Nonempty (RescaledUnitaryCharts P σ J α ι 1 ρ₀) := by
   classical
-  have := nonempty_fiber_of_nonempty Circle P
   have hπ : 0 < 2 * Real.pi := by positivity
   -- `σ` is closed, as `-2π` times it is the curvature.
   have hσ : σ.IsClosed := hα.isClosed_of_curvature_eq_smul (neg_ne_zero.2 hπ.ne') hασ

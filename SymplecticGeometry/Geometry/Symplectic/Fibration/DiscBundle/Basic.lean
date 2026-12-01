@@ -1351,7 +1351,7 @@ theorem symplecticNormalForm_discBundleZeroSection_symm_pos (hk : k ≠ 0)
         (hasSymplecticTangentImages_discBundleZeroSection hk hα hτ hcurv) b ENat.coe_top_ne_zero
         ((discBundleZeroSectionNormalEquiv IB Q k b).symm ℓ)
         ((discBundleZeroSectionNormalEquiv IB Q k b).symm (Complex.I • ℓ)) := by
-  obtain ⟨p⟩ := nonempty_fiber_of_nonempty Circle Q b
+  obtain ⟨p⟩ : Nonempty (Q b) := inferInstance
   obtain ⟨w, rfl⟩ := (frameEquiv (k := k) p).symm.surjective ℓ
   have hz : (PowerModel.toComplex.symm w : PowerModel k) ≠ 0 := by
     simpa using fun hw : w = 0 ↦ hℓ (by rw [hw, map_zero])

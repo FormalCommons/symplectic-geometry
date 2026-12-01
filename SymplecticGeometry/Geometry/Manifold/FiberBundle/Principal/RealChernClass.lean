@@ -13,6 +13,7 @@ import SymplecticGeometry.Geometry.Manifold.DeRham.Basic
 import SymplecticGeometry.Geometry.Manifold.DeRham.Map
 import TauCeti.Geometry.Manifold.GroupAction.InvariantForm
 public import TauCeti.Geometry.Manifold.FiberBundle.Pullback.Basic
+public import SymplecticGeometry.Topology.FiberBundle.Circle
 
 /-!
 # The real first Chern class of a principal circle bundle
@@ -270,10 +271,8 @@ omit [IB.Boundaryless] [FiniteDimensional ℝ EB] [T2Space B] [SigmaCompactSpace
 /-- The pull-back of a connection form `α` on `P` along the canonical map
 `Bundle.Pullback.lift f` is a connection form on the pull-back bundle `f *ᵖ P`. -/
 theorem IsCircleConnectionForm.mpullback_pullbackLift (hα : IsCircleConnectionForm α) :
-    haveI := nonempty_fiber_of_nonempty Circle P
     IsCircleConnectionForm (SmoothForm.mpullback _
       (ManifoldTotalSpace.contMDiff_pullbackLift ∞ (𝓡 1) f f.contMDiff) α) := by
-  have := nonempty_fiber_of_nonempty Circle P
   exact hα.mpullback _ fun z ↦ ManifoldTotalSpace.pullbackLift_smul f (op z)
 
 variable [IB'.Boundaryless]
@@ -283,9 +282,7 @@ omit [FiniteDimensional ℝ EB] [T2Space B] [SigmaCompactSpace B] in
 `IsCircleConnectionForm.mpullback_pullbackLift` on `f *ᵖ P` is the pull-back `f^* F_α` of the
 curvature of `α`. -/
 theorem IsCircleConnectionForm.curvature_mpullback_pullbackLift (hα : IsCircleConnectionForm α) :
-    haveI := nonempty_fiber_of_nonempty Circle P
     (hα.mpullback_pullbackLift f).curvature = SmoothForm.mpullback f f.contMDiff hα.curvature := by
-  have := nonempty_fiber_of_nonempty Circle P
   exact hα.curvature_mpullback f.contMDiff _ (fun z ↦ ManifoldTotalSpace.pullbackLift_smul f (op z))
     (ManifoldTotalSpace.projContMDiffMap_comp_pullbackLift f)
 
@@ -296,7 +293,6 @@ curvature of the pulled-back connection form `IsCircleConnectionForm.mpullback_p
 theorem IsCircleConnectionForm.smul_curvature_mpullback_pullbackLift
     (hα : IsCircleConnectionForm α) {σ : SmoothForm IB B ℝ 2}
     (hcurv : hα.curvature = -(2 * Real.pi) • σ) (k : ℤ) :
-    haveI := nonempty_fiber_of_nonempty Circle P
     (k : ℝ) • (hα.mpullback_pullbackLift f).curvature =
       -(2 * Real.pi * k) • SmoothForm.mpullback f f.contMDiff σ := by
   rw [hα.curvature_mpullback_pullbackLift, hcurv, map_smul, smul_smul]

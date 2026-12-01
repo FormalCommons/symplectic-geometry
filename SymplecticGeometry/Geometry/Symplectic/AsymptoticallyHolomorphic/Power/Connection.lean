@@ -29,6 +29,7 @@ import TauCeti.Geometry.Manifold.VectorBundle.Complexification
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.CovariantDerivative.Regularity
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.CovariantDerivative.OfLocal
 import SymplecticGeometry.Geometry.Manifold.IsManifold.Basic
+public import SymplecticGeometry.Topology.FiberBundle.Circle
 
 /-!
 # The connection on the powers of a principal circle bundle
@@ -109,11 +110,8 @@ point, `d A` is the curvature `F_α` of `α`
 curvature of `D_k` is multiplication by `i k F_α`.
 
 No statement here takes `[∀ b, Nonempty (P b)]` as a hypothesis: the fibres of a principal
-`Circle`-bundle are nonempty, as `Circle` is (`TauCeti.nonempty_fiber_of_nonempty Circle P`), and
-the proofs that need the instance, for instance to use `localSection`, get it from there. The
-statements that mention `localSection` give it the instance with
-`haveI := TauCeti.nonempty_fiber_of_nonempty Circle P`; a caller that has its own instance can still
-use them, since any two proofs of `Nonempty (P b)` are equal.
+`Circle`-bundle are nonempty, as `Circle` is, and instance search finds this
+(`FiberBundle.instNonemptyCircle`) wherever `localSection` needs it.
 
 ## Main definitions
 
@@ -222,8 +220,6 @@ theorem powerConnection_apply (s : Π x, PowerBundle P k x) (x : B) :
       frameCovariantDerivative IB (Module.finBasis ℝ (PowerModel k))
           (trivializationAt (PowerModel k) (PowerBundle P k) x) s x +
         powerConnectionForm α k x x (s x) := by
-  -- The fibres of `P` are nonempty, as `Circle` is; the frame computation below uses it.
-  have := nonempty_fiber_of_nonempty Circle P
   set e := trivializationAt (PowerModel k) (PowerBundle P k) x
   have hx := mem_baseSet_trivializationAt Circle P x
   have hxe : x ∈ e.baseSet := by rwa [AssociatedBundle.baseSet_trivializationAt]
@@ -258,18 +254,15 @@ the flat derivative of the preferred frame of `PowerBundle P k` at `b`, plus
 theorem frameCovariantDerivative_add_powerConnectionForm_apply_of_eventuallyEq_mk {b x : B}
     (hx : x ∈ (trivializationAt Circle P b).baseSet) {s : Π x, PowerBundle P k x}
     {f : B → PowerModel k} (hf : MDifferentiableAt IB 𝓘(ℝ, PowerModel k) f x)
-    (hs : haveI := nonempty_fiber_of_nonempty Circle P
-      ∀ᶠ y in 𝓝 x, s y = AssociatedBundle.mk Circle (localSection Circle P b y) (f y))
+    (hs : ∀ᶠ y in 𝓝 x, s y = AssociatedBundle.mk Circle (localSection Circle P b y) (f y))
     (v : TangentSpace IB x) :
     (frameCovariantDerivative IB (Module.finBasis ℝ (PowerModel k))
         (trivializationAt (PowerModel k) (PowerBundle P k) b) s x +
       powerConnectionForm α k b x (s x)) v =
-      haveI := nonempty_fiber_of_nonempty Circle P
       AssociatedBundle.mk Circle (localSection Circle P b x)
         (mvfderiv IB f x v +
           (Complex.I * k * (TauCeti.mpullback IB (IB.prod (𝓡 1))
             (preferredSection Circle P b) α.val x ![v] : ℝ)) • f x) := by
-  have := nonempty_fiber_of_nonempty Circle P
   have hxe : x ∈ (trivializationAt (PowerModel k) (PowerBundle P k) b).baseSet := by
     rwa [AssociatedBundle.baseSet_trivializationAt]
   -- `mvfderiv` is `mfderiv` read in the model space `PowerModel k`.
@@ -292,11 +285,9 @@ theorem frameCovariantDerivative_add_powerConnectionForm_apply_of_eventuallyEq_m
 differentiable at `x`, then `D_k s` at `x` is `[σ_x x, df_x + i k (σ_x^* α)_x f(x)]`. -/
 theorem powerConnection_apply_trivializationAt {s : Π x, PowerBundle P k x}
     {f : B → PowerModel k} {x : B} (hf : MDifferentiableAt IB 𝓘(ℝ, PowerModel k) f x)
-    (hs : haveI := nonempty_fiber_of_nonempty Circle P
-      ∀ᶠ y in 𝓝 x, s y = AssociatedBundle.mk Circle (localSection Circle P x y) (f y))
+    (hs : ∀ᶠ y in 𝓝 x, s y = AssociatedBundle.mk Circle (localSection Circle P x y) (f y))
     (v : TangentSpace IB x) :
     powerConnection α k s x v =
-      haveI := nonempty_fiber_of_nonempty Circle P
       AssociatedBundle.mk Circle (localSection Circle P x x)
         (mvfderiv IB f x v +
           (Complex.I * k * (TauCeti.mpullback IB (IB.prod (𝓡 1))
@@ -314,14 +305,12 @@ theorem powerConnection_apply_of_mdifferentiableAt {s : Π x, PowerBundle P k x}
       (fun y ↦ TotalSpace.mk' (PowerModel k) y (s y)) x)
     (v : TangentSpace IB x) :
     powerConnection α k s x v =
-      haveI := nonempty_fiber_of_nonempty Circle P
       AssociatedBundle.mk Circle (localSection Circle P x x)
         (mvfderiv IB (fun y ↦ (trivializationAt (PowerModel k) (PowerBundle P k) x
             ⟨y, s y⟩).2) x v +
           (Complex.I * k * (TauCeti.mpullback IB (IB.prod (𝓡 1))
             (preferredSection Circle P x) α.val x ![v] : ℝ)) •
             (trivializationAt (PowerModel k) (PowerBundle P k) x ⟨x, s x⟩).2) := by
-  have := nonempty_fiber_of_nonempty Circle P
   exact powerConnection_apply_trivializationAt α k ((mdifferentiableAt_section _ _).1 hs)
     (AssociatedBundle.eventually_eq_mk_localSection_trivializationAt s x) v
 
@@ -379,7 +368,6 @@ theorem powerConnection_eq_frameCovariantDerivative_add (hα : IsCircleConnectio
       frameCovariantDerivative IB (Module.finBasis ℝ (PowerModel k))
           (trivializationAt (PowerModel k) (PowerBundle P k) b) s x +
         powerConnectionForm α k b x (s x) := by
-  have := nonempty_fiber_of_nonempty Circle P
   set e := trivializationAt (PowerModel k) (PowerBundle P k) b
   set f : B → PowerModel k := fun y ↦ (e ⟨y, s y⟩).2
   have hxe : x ∈ e.baseSet := by rwa [AssociatedBundle.baseSet_trivializationAt]
@@ -474,7 +462,6 @@ theorem powerConnection_const_smul (c : ℂ) {s : Π x, PowerBundle P k x} {x : 
     (hs : MDifferentiableAt IB (IB.prod 𝓘(ℝ, PowerModel k))
       (fun y ↦ TotalSpace.mk' (PowerModel k) y (s y)) x) :
     powerConnection α k (c • s) x = c • powerConnection α k s x := by
-  have := nonempty_fiber_of_nonempty Circle P
   set f : B → PowerModel k := fun y ↦ (trivializationAt (PowerModel k) (PowerBundle P k) x
     ⟨y, s y⟩).2
   have hf : MDifferentiableAt IB 𝓘(ℝ, PowerModel k) f x := (mdifferentiableAt_section _ _).1 hs
@@ -503,7 +490,6 @@ theorem isComplexLinearOperator_powerConnection :
 derivative of `⟪s, t⟫` is `⟪D_k s, t⟫ + ⟪s, D_k t⟫`, for the real inner product of the fibres,
 the real part of their Hermitian one. -/
 theorem isMetricCompatible_powerConnection : (powerConnection α k).IsMetricCompatible := by
-  have := nonempty_fiber_of_nonempty Circle P
   rw [CovariantDerivative.isMetricCompatible_iff]
   intro x X s t _ hs ht
   set f : B → PowerModel k := fun y ↦ (trivializationAt (PowerModel k) (PowerBundle P k) x
@@ -629,7 +615,6 @@ theorem curvatureOperator_powerConnection [CompleteSpace EB] [IB.Boundaryless]
       (fun y ↦ TotalSpace.mk' (PowerModel k) y (s y)) x) :
     (powerConnection α k).curvatureOperator X Y s x =
       (Complex.I * k * (hα.curvature.val x ![X x, Y x] : ℂ)) • s x := by
-  have := nonempty_fiber_of_nonempty Circle P
   -- Read `s` in the preferred frame `τ` at `x`, over the base set of its trivialization.
   set τ : ∀ y, P y := localSection Circle P x
   set e := trivializationAt (PowerModel k) (PowerBundle P k) x
