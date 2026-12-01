@@ -10,6 +10,7 @@ public import TauCeti.Geometry.Manifold.VectorBundle.Section.Linearization
 
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.FiberRescale
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.Section.Linearization
+import Mathlib.Geometry.Manifold.ContMDiffMFDeriv
 import TauCeti.Geometry.Manifold.MFDeriv.NormedSpace
 import TauCeti.Geometry.Manifold.MFDeriv.Prod
 import TauCeti.Geometry.Manifold.VectorBundle.Scalar
@@ -38,6 +39,14 @@ points of `W` with `r = 0`, then:
   of `(0, 1)` under the differential of `u` as a map into the total space
   (`SymplecticGeometry.hadamardQuotient_zero_eq_mfderiv`).
 
+The value at `(x, 0)` depends only on the germ of `u` there
+(`SymplecticGeometry.hadamardQuotient_zero_congr`). For a section `v` of the tangent bundle of
+`M` along `g` that vanishes at `(x, 0)` and a map `h : M → N` that is `C¹` at `g (x, 0)`, the
+Hadamard quotient at `(x, 0)` of `p ↦ dh (v p)` along `h ∘ g` is `dh` applied to that of `v`
+(`SymplecticGeometry.hadamardQuotient_mfderiv_apply_zero`), by
+`TauCeti.sectionLinearization_clm_apply_of_continuousAt_inCoordinates`, since `dh` read in charts
+is continuous at `g (x, 0)` (Mathlib's `ContMDiffAt.mfderiv_const`).
+
 No star-shapedness of `W` in the variable `r` is needed: away from `r = 0` the quotient is a
 smooth multiple of `u`, and near a point `(x₀, 0)` the statement is local. There `u` is read in
 the trivialization of `V` at `g (x₀, 0)` and the chart of `X` at `x₀`, and its Hadamard quotient
@@ -65,6 +74,9 @@ since `f` does.
 * `SymplecticGeometry.contMDiffOn_hadamardQuotient`: its smoothness.
 * `SymplecticGeometry.hadamardQuotient_zero_eq_mfderiv`: the value at `r = 0` through the
   differential of `u`.
+* `SymplecticGeometry.hadamardQuotient_zero_congr`: that value depends only on the germ of `u`.
+* `SymplecticGeometry.hadamardQuotient_mfderiv_apply_zero`: the value at `r = 0` commutes with a
+  differential.
 * `IsCompact.exists_forall_norm_le_mul_abs_snd`: a function zero at `r = 0` is `O(r)` on compact
   sets.
 * `IsCompact.exists_forall_norm_mvfderiv_le_mul_abs_snd`: so is its derivative along `X`.
@@ -141,6 +153,45 @@ theorem hadamardQuotient_zero_eq_mfderiv {x : X}
           (x, 0) ((0 : EX), (1 : ℝ))) := by
   rw [hadamardQuotient_zero]
   exact (Bundle.zeroSectionVerticalPart_mfderiv hu _).symm
+
+/-- **The value at `r = 0` depends only on the germ.** If two sections `u` and `u'` along `g`
+agree near `(x, 0)`, their Hadamard quotients agree at `(x, 0)`. -/
+theorem hadamardQuotient_zero_congr {u' : ∀ p, V (g p)} {x : X}
+    (h : ∀ᶠ p in 𝓝 (x, (0 : ℝ)), u p = u' p) :
+    hadamardQuotient IX F g u (x, 0) = hadamardQuotient IX F g u' (x, 0) := by
+  rw [hadamardQuotient_zero, hadamardQuotient_zero, sectionLinearization_congr h]
+
+section Tangent
+
+variable {EN HN N : Type*} [NormedAddCommGroup EN] [NormedSpace ℝ EN] [TopologicalSpace HN]
+  {IN : ModelWithCorners ℝ EN HN} [TopologicalSpace N] [ChartedSpace HN N]
+  [IsManifold IM 1 M] [IsManifold IN 1 N]
+
+/-- **The Hadamard quotient through a differential.** Let `v` be a section of the tangent bundle
+of `M` along `g : X × ℝ → M` that vanishes at `(x, 0)` and is differentiable there as a map into
+the tangent bundle, and let `h : M → N` be `C¹` at `g (x, 0)`. Then the Hadamard quotient at
+`(x, 0)` of the section `p ↦ dh_{g p} (v p)` along `h ∘ g` is the image under `dh_{g (x, 0)}` of
+the Hadamard quotient of `v` at `(x, 0)`. -/
+theorem hadamardQuotient_mfderiv_apply_zero {v : ∀ p, TangentSpace IM (g p)} {h : M → N} {x : X}
+    (hh : ContMDiffAt IM IN 1 h (g (x, 0)))
+    (hv : MDifferentiableAt (IX.prod 𝓘(ℝ, ℝ)) IM.tangent
+      (fun p ↦ TotalSpace.mk' EM (g p) (v p)) (x, 0))
+    (hv0 : v (x, 0) = 0) :
+    hadamardQuotient IX EN (V := TangentSpace IN) (fun p ↦ h (g p))
+        (fun p ↦ mfderiv IM IN h (g p) (v p)) (x, 0) =
+      mfderiv IM IN h (g (x, 0)) (hadamardQuotient IX EM (V := TangentSpace IM) g v (x, 0)) := by
+  have hg : ContinuousAt g (x, 0) :=
+    (FiberBundle.continuous_proj EM (TangentSpace IM)).continuousAt.comp hv.continuousAt
+  -- the differential of `h`, read in the charts at `g (x, 0)` and `h (g (x, 0))`, is
+  -- continuous at `g (x, 0)`
+  have hΦ := ((hh.mfderiv_const (m := 0) (by simp)).continuousAt).comp hg
+  rw [hadamardQuotient_zero, hadamardQuotient_zero,
+    sectionLinearization_clm_apply_of_continuousAt_inCoordinates (b₂ := fun p ↦ h (g p)) hg
+      (hh.continuousAt.comp hg) hΦ ((mdifferentiableAt_totalSpace _ _).1 hv).2 hv0]
+  -- the two sides differ only by the identification of `TangentSpace` with the model space
+  exact ContinuousLinearMap.comp_apply _ _ _
+
+end Tangent
 
 /-- At a point `(x, 0)` where `u` vanishes, the fibre coordinate of the Hadamard quotient in a
 trivialization `e` is the derivative at `0` of the fibre coordinate of `r ↦ u (x, r)` in `e`. -/
