@@ -325,7 +325,7 @@ theorem surjective_sectionLinearization_flatProjT {z : torus} (hz : flatProjT z 
   · exact surjective_sectionLinearization_flatProjT_npowTorus hz
       (injective_mvfderiv_flatLiftS_cross_flatLiftT_circleExp h₃)
 
-attribute [local instance] fact_finrank_fin_two_eq_two_mul_finrank_complex
+attribute [local instance] Complex.fact_finrank_fin_two_fun_eq_two_mul_finrank_self
 
 /-- **The first Chern number of `ŝ^⊥` is odd.** The first Chern number of the bundle `ŝ^⊥` over the
 torus, with the complex structure `w ↦ ŝ × w` and the orientation of the torus, is odd. -/

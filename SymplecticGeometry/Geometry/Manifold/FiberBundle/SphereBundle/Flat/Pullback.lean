@@ -72,7 +72,7 @@ namespace SymplecticGeometry
 open _root_.Bundle Module TauCeti ClosedConnectedOrientedSurface
 open scoped Manifold ContDiff TauCeti.ComplexManifold
 
-attribute [local instance] fact_finrank_fin_two_eq_two_mul_finrank_complex
+attribute [local instance] Complex.fact_finrank_fin_two_fun_eq_two_mul_finrank_self
 
 variable {S : ClosedConnectedOrientedSurface} (f : C^∞⟮𝓡 2, S; 𝓡 2, torus⟯)
 
