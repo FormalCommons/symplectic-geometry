@@ -571,6 +571,16 @@ theorem exists_discBundlePolar_norm_eq (y : discBundleOpens Q k) :
   rw [val_discBundlePolar hy, Bundle.sphereScale_homeomorph_normalizedFrame]
   exact (ManifoldTotalSpace.homeomorph _ _).apply_symm_apply y.val
 
+/-- A set of points of the disc bundle that contains the polar points `discBundlePolar Q k (φ, r)`
+for every frame `φ` and every `0 ≤ r ≤ ε` contains each point whose vector has norm at most `ε`. -/
+theorem mem_of_forall_discBundlePolar_mem {S : Set (discBundleOpens Q k)} {ε : ℝ}
+    (hS : ∀ φ, ∀ r ∈ Set.Icc 0 ε, discBundlePolar Q k (φ, r) ∈ S) {y : discBundleOpens Q k}
+    (hy : ‖((ManifoldTotalSpace.homeomorph (PowerModel k) (PowerBundle Q k)).symm y).snd‖ ≤ ε) :
+    y ∈ S := by
+  obtain ⟨φ, hφ⟩ := exists_discBundlePolar_norm_eq y
+  rw [← hφ]
+  exact hS φ _ ⟨norm_nonneg _, hy⟩
+
 omit [FiniteDimensional ℝ EB] [IB.Boundaryless] in
 variable (IB Q k) in
 /-- **The polar map is smooth** on the open set `{π k r² < 1}`. -/
@@ -666,6 +676,13 @@ theorem discBundlePolarPartialDiffeomorph_target :
     (discBundlePolarPartialDiffeomorph IB Q k).target = {y : discBundleOpens Q k |
       ((ManifoldTotalSpace.homeomorph (PowerModel k) (PowerBundle Q k)).symm y).snd ≠ 0} :=
   (rfl)
+
+/-- A point of the disc bundle lies in the image of the polar coordinates exactly when its vector
+has positive norm. -/
+theorem mem_discBundlePolarPartialDiffeomorph_target_iff {y : discBundleOpens Q k} :
+    y ∈ (discBundlePolarPartialDiffeomorph IB Q k).target ↔
+      0 < ‖((ManifoldTotalSpace.homeomorph (PowerModel k) (PowerBundle Q k)).symm y).snd‖ := by
+  rw [discBundlePolarPartialDiffeomorph_target, Set.mem_ofPred_eq, norm_pos_iff]
 
 /-- The inverse of the polar coordinates on the disc bundle sends a point whose vector is `v` to
 the normalized frame of `v` and its norm. -/

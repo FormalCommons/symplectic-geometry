@@ -7,7 +7,7 @@ module
 
 public import SymplecticGeometry.Geometry.Symplectic.Weinstein.Complement.DiscBundle.Radial
 public import SymplecticGeometry.Geometry.Symplectic.Liouville.Skeleton
-import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.OpenSubset
+import TauCeti.Geometry.Manifold.LocalDiffeomorph.Injective
 
 /-!
 # The disc bundle embedding
@@ -54,8 +54,9 @@ elsewhere `flowOutMap` at the radial coordinates `(φ, u)` of `v`, those of
 the radial coordinates, and it is a local diffeomorphism. It is injective: it sends the zero
 section into the zero set of `s`, the other points through `flowOutMap` into its complement
 (`flowOutMap_mem_nonzeroOpens`), and it is injective on each part since `Ψ` and `flowOutMap` are.
-An injective local diffeomorphism is a diffeomorphism onto its range, which is open
-(`IsLocalDiffeomorph.diffeomorphOfBijective` applied to the map into `IsLocalDiffeomorph.image`).
+An injective local diffeomorphism is a diffeomorphism onto its range, which is open, by Tau Ceti's
+`IsLocalDiffeomorph.diffeomorphOfInjective`. In the radial coordinates `(φ, u)` with `u < T`,
+`Θ` is `flowOutMap` (`discBundleEmbedding_discBundleRadialPartialDiffeomorph`).
 
 ## Main definitions
 
@@ -83,10 +84,10 @@ An injective local diffeomorphism is a diffeomorphism onto its range, which is o
 * `SymplecticGeometry.PowerBundle.isLocalDiffeomorph_discBundleEmbedding`,
   `SymplecticGeometry.PowerBundle.injective_discBundleEmbedding`: `Θ` is a smooth local
   diffeomorphism, and injective.
-* `SymplecticGeometry.PowerBundle.mem_source_of_norm_snd_le`: the points `v` with `‖v‖ ≤ ε` lie in
-  the source of `Ψ`.
 * `SymplecticGeometry.PowerBundle.discBundleEmbedding_discBundleZeroSection`: on the zero section
   `Θ` is `Ψ`.
+* `SymplecticGeometry.PowerBundle.discBundleEmbedding_discBundleRadialPartialDiffeomorph`: in the
+  radial coordinates `(φ, u)` with `u < T`, `Θ` is `flowOutMap`.
 
 ## References
 
@@ -357,9 +358,7 @@ theorem flowOutMap_discBundleRadialPartialDiffeomorph_symm
         ((discBundleRadialPartialDiffeomorph IB ((f : B → M) *ᵖ P) hk hkε).toPartialEquiv.symm y) =
       Ψ y := by
   set Pl := discBundlePolarPartialDiffeomorph IB ((f : B → M) *ᵖ P) k
-  have hyt : y ∈ Pl.target := by
-    rw [discBundlePolarPartialDiffeomorph_target, mem_ofPred_eq, ← norm_pos_iff]
-    exact hy₀
+  have hyt : y ∈ Pl.target := (mem_discBundlePolarPartialDiffeomorph_target_iff IB _ k).2 hy₀
   have h2 : (Pl.toPartialEquiv.symm y).2 = ‖((ManifoldTotalSpace.homeomorph (PowerModel k)
       (PowerBundle ((f : B → M) *ᵖ P) k)).symm y).snd‖ := by
     rw [discBundlePolarPartialDiffeomorph_symm_apply]
@@ -427,17 +426,22 @@ theorem discBundleEmbedding_discBundleZeroSection (b : B) :
   rw [Homeomorph.symm_apply_apply, _root_.Bundle.zeroSection_snd, norm_zero]
   exact hε
 
-omit [FiniteDimensional ℝ EB] [IB.Boundaryless] [FiniteDimensional ℝ E] [IsManifold I ∞ M]
-  [IsManifold IB ∞ B] [ContMDiffFiberBundle ∞ Circle P I (𝓡 1)] in
-include hsrc in
-/-- If the polar map sends the pairs `(φ, r)` with `0 ≤ r ≤ ε` into the source of `Ψ`, then each
-point of the disc bundle whose vector has norm at most `ε` lies in that source. -/
-theorem mem_source_of_norm_snd_le (y : discBundleOpens ((f : B → M) *ᵖ P) k)
-    (hy : ‖((ManifoldTotalSpace.homeomorph (PowerModel k)
-      (PowerBundle ((f : B → M) *ᵖ P) k)).symm y).snd‖ ≤ ε) : y ∈ Ψ.source := by
-  obtain ⟨φ, hφ⟩ := exists_discBundlePolar_norm_eq y
-  rw [← hφ]
-  exact hsrc φ _ ⟨norm_nonneg _, hy⟩
+omit [FiniteDimensional ℝ EB] [IB.Boundaryless] [FiniteDimensional ℝ E] [IsManifold I ∞ M] in
+/-- In the radial coordinates `(φ, u)` with `u < -log (1 - π k ε²)`, those of
+`discBundleRadialPartialDiffeomorph`, the disc bundle embedding is the flow-out map. -/
+theorem discBundleEmbedding_discBundleRadialPartialDiffeomorph
+    (φ : ManifoldTotalSpace Circle (Fiber ℂ (PowerModel k) (PowerBundle ((f : B → M) *ᵖ P) k) ℂ))
+    {u : ℝ} (hu : u < -log (1 - π * k * ε ^ 2)) :
+    discBundleEmbedding f hW ι e hk hε hkε hsrc he
+        (discBundleRadialPartialDiffeomorph IB ((f : B → M) *ᵖ P) hk hkε (φ, u)) =
+      flowOutMap f hW ι e hk hε hkε hsrc he (φ, u) := by
+  set D := discBundleRadialPartialDiffeomorph IB ((f : B → M) *ᵖ P) hk hkε
+  have hs : (φ, u) ∈ D.source := by
+    rw [discBundleRadialPartialDiffeomorph_source, mem_ofPred_eq]
+    exact hu
+  rw [discBundleEmbedding_of_norm_pos f hW ι e hk hε hkε hsrc he
+    ((mem_discBundleRadialPartialDiffeomorph_target_iff IB _ hk hkε).1 (D.map_source hs)),
+    D.left_inv hs]
 
 omit [FiniteDimensional ℝ EB] [IB.Boundaryless] [FiniteDimensional ℝ E] [IsManifold I ∞ M] in
 /-- **The disc bundle embedding is a local diffeomorphism.** In the setting of
@@ -456,18 +460,14 @@ theorem isLocalDiffeomorph_discBundleEmbedding
   by_cases hy : ‖((ManifoldTotalSpace.homeomorph (PowerModel k)
       (PowerBundle ((f : B → M) *ᵖ P) k)).symm y).snd‖ < ε
   · refine (Ψ.isLocalDiffeomorphAt _ _ _
-      (mem_source_of_norm_snd_le f hsrc y hy.le)).congr_of_eventuallyEq ?_
+      (mem_of_forall_discBundlePolar_mem hsrc hy.le)).congr_of_eventuallyEq ?_
     filter_upwards [(isOpen_lt hν continuous_const).mem_nhds hy] with z hz
     exact discBundleEmbedding_of_norm_lt f hW ι e hk hε hkε hsrc he hz
   · have hy₀ : 0 < ‖((ManifoldTotalSpace.homeomorph (PowerModel k)
         (PowerBundle ((f : B → M) *ᵖ P) k)).symm y).snd‖ := hε.trans_le (not_lt.1 hy)
     set D := discBundleRadialPartialDiffeomorph IB ((f : B → M) *ᵖ P) hk hkε
-    have hyt : y ∈ D.target := by
-      rw [discBundleRadialPartialDiffeomorph_target, discBundlePolarPartialDiffeomorph_target,
-        mem_ofPred_eq, ← norm_pos_iff]
-      exact hy₀
-    have hu := D.map_target hyt
-    rw [discBundleRadialPartialDiffeomorph_source] at hu
+    have hyt : y ∈ D.target := (mem_discBundleRadialPartialDiffeomorph_target_iff IB _ hk hkε).2 hy₀
+    have hu := discBundleRadialPartialDiffeomorph_symm_apply_snd_lt IB _ hk hkε hy₀
     have hF := isLocalDiffeomorphAt_flowOutMap f hW ι e hk hε hkε hsrc he hιW hεr hcollar
       (D.toPartialEquiv.symm y).1 hu
     have hDs := D.symm.isLocalDiffeomorphAt _ _ _ hyt
@@ -500,19 +500,14 @@ theorem injective_discBundleEmbedding
     obtain ⟨φ, hφ⟩ := exists_discBundlePolar_norm_eq y
     rw [← hφ]
     simp only [hν] at hy
-    rw [hy, discBundlePolar_zero IB]
-    exact h0 _
+    rw [hy]
+    exact apply_discBundlePolar_zero h0 φ
   -- Off it, the map is the flow-out map below `T`, which lands off that zero set.
   have hpos (y) (hy : 0 < ν y) :
-      D.toPartialEquiv.symm y ∈ {p | p.2 < -log (1 - π * k * ε ^ 2)} ∧ y ∈ D.target ∧
+      (D.toPartialEquiv.symm y).2 < -log (1 - π * k * ε ^ 2) ∧ y ∈ D.target ∧
         discBundleEmbedding f hW ι e hk hε hkε hsrc he y ∈ nonzeroOpens hs := by
-    have hyt : y ∈ D.target := by
-      rw [discBundleRadialPartialDiffeomorph_target, discBundlePolarPartialDiffeomorph_target,
-        mem_ofPred_eq, ← norm_pos_iff]
-      exact hy
-    have hu := D.map_target hyt
-    rw [discBundleRadialPartialDiffeomorph_source] at hu
-    refine ⟨hu, hyt, ?_⟩
+    have hu := discBundleRadialPartialDiffeomorph_symm_apply_snd_lt IB _ hk hkε hy
+    refine ⟨hu, (mem_discBundleRadialPartialDiffeomorph_target_iff IB _ hk hkε).2 hy, ?_⟩
     rw [discBundleEmbedding_of_norm_pos f hW ι e hk hε hkε hsrc he hy]
     exact flowOutMap_mem_nonzeroOpens f hW ι e hk hε hkε hsrc he hs h0 hι hpq _ hu
   have hinj := injOn_flowOutMap f hW ι e hk hε hkε hsrc he hs h0 hι hpq hιinj hband
@@ -520,8 +515,8 @@ theorem injective_discBundleEmbedding
   rcases (show 0 ≤ ν y₁ from norm_nonneg _).eq_or_lt with h₁ | h₁ <;>
     rcases (show 0 ≤ ν y₂ from norm_nonneg _).eq_or_lt with h₂ | h₂
   · rw [(hzero y₁ h₁.symm).1, (hzero y₂ h₂.symm).1] at h
-    exact Ψ.injOn (mem_source_of_norm_snd_le f hsrc y₁ (show ν y₁ ≤ ε by rw [← h₁]; exact hε.le))
-      (mem_source_of_norm_snd_le f hsrc y₂ (show ν y₂ ≤ ε by rw [← h₂]; exact hε.le)) h
+    exact Ψ.injOn (mem_of_forall_discBundlePolar_mem hsrc (show ν y₁ ≤ ε by rw [← h₁]; exact hε.le))
+      (mem_of_forall_discBundlePolar_mem hsrc (show ν y₂ ≤ ε by rw [← h₂]; exact hε.le)) h
   · have h' := (hpos y₂ h₂).2.2
     rw [← h, (hzero y₁ h₁.symm).1, mem_nonzeroOpens] at h'
     exact absurd (hzero y₁ h₁.symm).2 h'
@@ -556,20 +551,9 @@ def discBundleEmbeddingDiffeomorph
       ∀ p φ, ∀ r ∈ Ioo 0 ε, ι p ≠ Ψ (discBundlePolar ((f : B → M) *ᵖ P) k (φ, r))) :
     discBundleOpens ((f : B → M) *ᵖ P) k ≃ₘ⟮IB.prod 𝓘(ℝ, PowerModel k), I⟯
       (isLocalDiffeomorph_discBundleEmbedding f hW ι e hk hε hkε hsrc he hιW hεr hcollar).image :=
-  have hf := isLocalDiffeomorph_discBundleEmbedding f hW ι e hk hε hkε hsrc he hιW hεr hcollar
-  have hinj := injective_discBundleEmbedding f hW ι e hk hε hkε hsrc he hs h0 hι hpq hιinj hband
-  have hmem (y) : discBundleEmbedding f hW ι e hk hε hkε hsrc he y ∈ hf.image := by
-    rw [← SetLike.mem_coe, ← TopologicalSpace.Opens.carrier_eq_coe, hf.image_coe]
-    exact mem_range_self y
-  have hg : IsLocalDiffeomorph (IB.prod 𝓘(ℝ, PowerModel k)) I ∞
-      (fun y ↦ (⟨discBundleEmbedding f hW ι e hk hε hkε hsrc he y, hmem y⟩ : hf.image)) :=
-    IsLocalDiffeomorph.subtypeVal_comp_iff.1 hf
-  hg.diffeomorphOfBijective
-    (by exact ⟨fun y₁ y₂ h ↦ hinj (congrArg Subtype.val h), fun z ↦ by
-      obtain ⟨y, hy⟩ : (z : M) ∈ range (discBundleEmbedding f hW ι e hk hε hkε hsrc he) := by
-        rw [← hf.image_coe, TopologicalSpace.Opens.carrier_eq_coe, SetLike.mem_coe]
-        exact z.property
-      exact ⟨y, Subtype.ext hy⟩⟩)
+  IsLocalDiffeomorph.diffeomorphOfInjective
+    (isLocalDiffeomorph_discBundleEmbedding f hW ι e hk hε hkε hsrc he hιW hεr hcollar)
+    (injective_discBundleEmbedding f hW ι e hk hε hkε hsrc he hs h0 hι hpq hιinj hband)
 
 omit [FiniteDimensional ℝ E] [IsManifold I ∞ M] in
 /-- Read in `M`, the diffeomorphism `discBundleEmbeddingDiffeomorph` is `discBundleEmbedding`. -/
@@ -591,9 +575,8 @@ theorem coe_discBundleEmbeddingDiffeomorph_apply
     (y : discBundleOpens ((f : B → M) *ᵖ P) k) :
     (discBundleEmbeddingDiffeomorph f hW ι e hk hε hkε hsrc he hs h0 hι hpq hιW hεr hcollar hιinj
         hband y : M) =
-      discBundleEmbedding f hW ι e hk hε hkε hsrc he y := by
-  rw [discBundleEmbeddingDiffeomorph]
-  exact congrArg Subtype.val (congrFun (IsLocalDiffeomorph.coe_diffeomorphOfBijective _ _) y)
+      discBundleEmbedding f hW ι e hk hε hkε hsrc he y :=
+  IsLocalDiffeomorph.coe_diffeomorphOfInjective_apply _ _ y
 
 end PowerBundle
 
