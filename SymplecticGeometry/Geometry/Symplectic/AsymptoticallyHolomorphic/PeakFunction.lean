@@ -695,9 +695,8 @@ private theorem exists_jetNormAt_cutoffDbar_le (r : ℕ) :
   have h2 : jetNormAt ℝ r (fderiv ℝ (Complex.ofRealCLM ∘ fun y : StdSpace ι ↦
       peakCutoff (‖y‖ / s))) z ≤ A := by
     have h := jetNormAt_comp_left_le Complex.ofRealCLM hχ.contDiffAt (z := z)
-    rw [Complex.ofRealCLM_norm, one_mul, jetNormAt_succ] at h
-    linarith [hA s (.inr hs) z, norm_nonneg ((Complex.ofRealCLM ∘ fun y : StdSpace ι ↦
-      peakCutoff (‖y‖ / s)) z)]
+    rw [Complex.ofRealCLM_norm, one_mul] at h
+    exact (jetNormAt_fderiv_le r _ z).trans (h.trans (hA s (.inr hs) z))
   exact h1.trans (mul_le_mul_of_nonneg_left h2 (by positivity))
 
 /-- The flat `∂̄` of the scaled cut-off has vanishing jets off the annulus `s ≤ ‖z‖ ≤ 2 s`. -/
