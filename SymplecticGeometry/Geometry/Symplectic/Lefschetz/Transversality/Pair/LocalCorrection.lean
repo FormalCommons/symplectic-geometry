@@ -188,7 +188,7 @@ components have readings in the chart at `x` that are, at each point of the ball
 `ε / 8 ≤ pairTransversalityQuantity J α k t y` at `y = (D.chart k x).symm z` for every `z` of
 the closed unit ball. -/
 theorem exists_local_correction_pair [I.Boundaryless]
-    [RiemannianBundle (fun x : M ↦ TangentSpace I x)] [∀ y, Nonempty (P y)]
+    [RiemannianBundle (fun x : M ↦ TangentSpace I x)]
     (hg : ∀ (y : M) (v w : TangentSpace I y), inner ℝ v w = σ.eval₂ y v (J y w))
     (hα : IsCircleConnectionForm α) (hρ₀ : 0 < ρ₀) (B : ℝ) :
     ∃ p : ℕ, 0 < p ∧ ∃ δ₀ > 0, ∀ δ, 0 < δ → δ < δ₀ →

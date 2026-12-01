@@ -99,7 +99,7 @@ variable {EB HB B : Type*} [NormedAddCommGroup EB] [NormedSpace ℝ EB] [Topolog
   [FiniteDimensional ℝ EB] [IB.Boundaryless] [T2Space B]
   {Q : B → Type*} [TopologicalSpace (TotalSpace Circle Q)] [∀ b, TopologicalSpace (Q b)]
   [FiberBundle Circle Q] [∀ b, MulAction Circleᵐᵒᵖ (Q b)] [PrincipalBundle Circle Q]
-  [ContMDiffFiberBundle ∞ Circle Q IB (𝓡 1)] [∀ b, Nonempty (Q b)] {k : ℤ}
+  [ContMDiffFiberBundle ∞ Circle Q IB (𝓡 1)] {k : ℤ}
   {α : SmoothForm (IB.prod (𝓡 1)) (ManifoldTotalSpace Circle Q) ℝ 1}
   {E H M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
   [TopologicalSpace H] {I : ModelWithCorners ℝ E H} [I.Boundaryless] [TopologicalSpace M]
@@ -240,7 +240,6 @@ variable {P : M → Type*} [TopologicalSpace (TotalSpace Circle P)] [∀ x, Topo
   [ContMDiffFiberBundle ∞ Circle P I (𝓡 1)] [∀ x, Nonempty (P x)]
   {β : SmoothForm (I.prod (𝓡 1)) (ManifoldTotalSpace Circle P) ℝ 1}
 
-omit [∀ b, Nonempty (Q b)] in
 /-- **The symplectic tube around a symplectic submanifold with a prequantum normal bundle.** Let
 `f : B → M` be a smooth embedding with symplectic tangent images for a symplectic form `σ`, let
 `β` be a circle connection form on `P → M` with curvature `-(2π) σ`, and `k ≠ 0`. Let `L b` be
@@ -346,7 +345,7 @@ variable {P : M → Type*} [TopologicalSpace (TotalSpace Circle P)] [∀ x, Topo
   {J : SmoothAlmostComplexStructure I M} {s : Π x, PowerBundle P k x}
   {E' : Type*} [NormedAddCommGroup E'] [NormedSpace ℝ E'] [FiniteDimensional ℝ E']
 
-omit [FiniteDimensional ℝ EB] [IB.Boundaryless] [T2Space B] [∀ b, Nonempty (Q b)] in
+omit [FiniteDimensional ℝ EB] [IB.Boundaryless] [T2Space B] in
 /-- **The symplectic tube around a zero set with dominant holomorphic derivative.** Let `σ` be a
 symplectic form compatible with `J`, let `β` be a circle connection form on `P → M` with
 curvature `-(2π) σ`, let `k ≠ 0`, and let `s` be a smooth section of `PowerBundle P k` whose
