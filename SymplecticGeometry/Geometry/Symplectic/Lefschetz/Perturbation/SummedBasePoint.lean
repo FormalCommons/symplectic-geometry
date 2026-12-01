@@ -22,7 +22,8 @@ points of `pencilCriticalSet J k (s₀ k)`. This file reads the pencil map of th
 The linear parts at `x i` of the readings of the two components of `s₀ k` form an invertible
 complex-linear map `g` once `k` is large
 (`RescaledUnitaryCharts.eventually_exists_generalLinearGroup_smul_eq_modelDel_reading`), the
-differentiability it asks for coming from asymptotic holomorphy. As no point of the critical set
+differentiability it asks for coming from asymptotic holomorphy
+(`IsAsymptoticallyHolomorphic.eventually_differentiableAt_reading`). As no point of the critical set
 is a zero of `s₀ k`, the pair `t i` at such a centre is the base-point correction, and
 `SymplecticGeometry.RescaledUnitaryCharts.pencilMap_add_sum_basePointCorrection_chart_symm` and
 `SymplecticGeometry.RescaledUnitaryCharts.exists_chart_add_sum_basePointCorrection` (the latter
@@ -32,9 +33,9 @@ with radius `r / 4`) give the linear model and a holomorphic chart of the pencil
 
 * `SymplecticGeometry.IsUniformlyTransversePair.eventually_exists_basePoint_model_add_sum`: at a
   zero `x i` of `s₀ k`, the pencil map of the summed pair is `z ↦ g • [z]` in the chart at `x i`
-  on the closed ball of radius `r / 2`, and it is `y ↦ [φ y]` for a chart `φ` centred at `x i`
-  and pseudoholomorphic for any almost complex structure that the chart at `x i` pushes forward
-  to the standard one on the ball of radius `r / 4`.
+  on the closed ball of radius `r / 2`; and for every almost complex structure `J'` that the
+  chart at `x i` pushes forward to the standard one on the ball of radius `r / 4`, there is a
+  chart `φ` centred at `x i`, pseudoholomorphic for `J'`, in which the pencil map is `y ↦ [φ y]`.
 
 ## References
 
@@ -118,11 +119,8 @@ theorem eventually_exists_basePoint_model_add_sum
               (SmoothAlmostComplexStructure.ofComplexManifold (Fin 2 → ℂ) (Fin 2 → ℂ)) φ y) ∧
             ∀ y ∈ φ.source, ∀ hy : φ y ≠ 0, pencilMap k (s₀ k + ∑ j ∈ S, t j) y =
               Projectivization.mk ℂ (φ y) hy := by
-  have hd₁ := ((D.isAsymptoticallyHolomorphic_def _).1 hs₁).1
-  have hd₂ := ((D.isAsymptoticallyHolomorphic_def _).1 hs₂).1
   filter_upwards [D.eventually_exists_generalLinearGroup_smul_eq_modelDel_reading hg hα hρ₀ hη hs
-      (hd₁.mono fun k h y ↦ ((h y).1.differentiableAt (by simp)))
-      (hd₂.mono fun k h y ↦ ((h y).1.differentiableAt (by simp))),
+      (hs₁.eventually_differentiableAt_reading D) (hs₂.eventually_differentiableAt_reading D),
     Filter.eventually_ge_atTop k₀, Real.eventually_lt_mul_sqrt (r / 2) hρ₀]
     with k hgl hk hrk S x c t hS hd i hi h0
   -- Each `t j` vanishes off the image of the open ball of radius `r`.
