@@ -74,6 +74,10 @@ degree and for `2 ≤ n`, from the pointwise naturality of the Lie derivative
 `TauCeti.mpullback_mlieDerivForm_apply_of_eventually_related`). They are the
 pointwise forms, for a map that is a local diffeomorphism only near `x`, of Tau Ceti's
 `IsLocalDiffeomorph.isClosed_mpullback_iff` and `IsLocalDiffeomorph.isNondegenerate_mpullback_iff`.
+The local diffeomorphism `f` can also be cancelled from an identity of pull-backs: if `G ∘ f`
+agrees near `x` with a map `h`, `G` is differentiable at `f x`, and `h^* σ = f^* ω` at `x`, then
+`G^* σ = ω` at `f x` (`IsLocalDiffeomorphAt.mpullback_apply_eq_of_comp_eventuallyEq`), by Tau Ceti's
+`TauCeti.mpullback_comp_at` and `TauCeti.mpullback_apply_eq_mpullback_apply_iff`.
 
 The group action also carries such an identity along an orbit: if a map `f` that commutes with
 `z ↦ g • z`, and is differentiable at `y`, pulls a form `ω` back to `η` at `y`, both forms being
@@ -373,6 +377,19 @@ theorem interior_apply_eq_iff (hf : IsLocalDiffeomorphAt I I' n f x) (hn : n ≠
       (mpullback I I' f ω).interior X x = mpullback I I' f ψ x := by
   rw [← mpullback_interior_at f X Z ω hXZ,
     mpullback_apply_eq_mpullback_apply_iff (hf.isInvertible_mfderiv hn).surjective]
+
+/-- Let `f` be a `C^n` local diffeomorphism at `x`, `n ≠ 0`, and `G` a map differentiable at
+`f x` such that `G ∘ f` agrees near `x` with a map `h`. If `h` pulls `σ` back at `x` to the
+pull-back `f^* ω` of `ω` at `x`, then `G` pulls `σ` back to `ω` at `f x`. -/
+theorem mpullback_apply_eq_of_comp_eventuallyEq {E'' H'' M'' : Type*} [NormedAddCommGroup E'']
+    [NormedSpace ℝ E''] [TopologicalSpace H''] [TopologicalSpace M''] [ChartedSpace H'' M'']
+    {I'' : ModelWithCorners ℝ E'' H''} (hf : IsLocalDiffeomorphAt I I' n f x) (hn : n ≠ 0)
+    {G : M' → M''} (hG : MDifferentiableAt I' I'' G (f x)) {h : M → M''}
+    (hGh : G ∘ f =ᶠ[𝓝 x] h) {σ : RoughForm I'' M'' F k} {ω : RoughForm I' M' F k}
+    (hσ : mpullback I I'' h σ x = mpullback I I' f ω x) :
+    mpullback I' I'' G σ (f x) = ω (f x) := by
+  rw [← mpullback_apply_eq_mpullback_apply_iff (hf.isInvertible_mfderiv hn).surjective,
+    ← mpullback_comp_at (hf.mdifferentiableAt hn) hG, hGh.mpullback_eq, hσ]
 
 section
 
