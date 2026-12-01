@@ -201,7 +201,7 @@ variable {E H : Type*} {M : Type u} [NormedAddCommGroup E] [NormedSpace ℝ E]
   [FiniteDimensional ℝ E] [TopologicalSpace H] {I : ModelWithCorners ℝ E H} [TopologicalSpace M]
   [ChartedSpace H M] [IsManifold I ∞ M] [CompactSpace M] {ι : Type*} [Fintype ι]
   {P : M → Type*} [TopologicalSpace (TotalSpace Circle P)] [∀ x, TopologicalSpace (P x)]
-  [FiberBundle Circle P] [∀ x, Nonempty (P x)] [∀ x, MulAction Circleᵐᵒᵖ (P x)]
+  [FiberBundle Circle P] [∀ x, MulAction Circleᵐᵒᵖ (P x)]
   [PrincipalBundle Circle P] [ContMDiffFiberBundle ∞ Circle P I (𝓡 1)]
   [RiemannianBundle (fun x : M ↦ TangentSpace I x)]
   [IsContinuousRiemannianBundle E (fun x : M ↦ TangentSpace I x)]
@@ -213,7 +213,7 @@ variable {E H : Type*} {M : Type u} [NormedAddCommGroup E] [NormedSpace ℝ E]
 section OneSection
 
 omit [FiniteDimensional ℝ E] [CompactSpace M]
-  [IsContinuousRiemannianBundle E (fun x : M ↦ TangentSpace I x)] [∀ x, Nonempty (P x)] in
+  [IsContinuousRiemannianBundle E (fun x : M ↦ TangentSpace I x)] in
 /-- **Norm at least `η` at the critical points of `log ‖s‖²`.** Let `s` be a section of
 `PowerBundle P k`, differentiable and nonzero at a critical point `x` of
 `y ↦ log (‖s y‖ ^ 2)`. If `η` is at most the transversality quantity of `s` at `x`, while
@@ -232,7 +232,7 @@ theorem le_norm_of_mem_criticalPoints_of_le_transversalityQuantity {k : ℕ}
   · rw [heq] at h
     exact absurd h hd.not_ge
 
-omit [FiniteDimensional ℝ E] [CompactSpace M] [∀ x, Nonempty (P x)]
+omit [FiniteDimensional ℝ E] [CompactSpace M]
   [IsContinuousRiemannianBundle E (fun x : M ↦ TangentSpace I x)] in
 /-- **The `(0,1)`-part is smaller than the `(1,0)`-part at a zero.** Let `x` be a zero of a
 section `s` of `PowerBundle P k`. If `η` is at most the transversality quantity of `s` at `x`,
@@ -246,7 +246,7 @@ theorem norm_zeroOnePart_lt_norm_oneZeroPart_of_le_transversalityQuantity {k : �
   rw [transversalityQuantity_of_eq_zero hx] at ht
   exact lt_of_mul_lt_mul_left (hd.trans_le ht) (by positivity)
 
-omit [FiniteDimensional ℝ E] [CompactSpace M] [∀ x, Nonempty (P x)]
+omit [FiniteDimensional ℝ E] [CompactSpace M]
   [IsContinuousRiemannianBundle E (fun x : M ↦ TangentSpace I x)] in
 /-- **Transversality at a zero.** Let `x` be a zero of a section `s` of `PowerBundle P k` where
 `s` is differentiable. If `η` is at most the transversality quantity of `s` at `x`, while
@@ -266,7 +266,7 @@ theorem surjective_sectionLinearization_of_le_transversalityQuantity {k : ℕ}
       (SmoothAlmostComplexStructure.isZeroOneForm_zeroOnePart _))
     (norm_zeroOnePart_lt_norm_oneZeroPart_of_le_transversalityQuantity ht hd hx)
 
-omit [FiniteDimensional ℝ E] [CompactSpace M] [∀ x, Nonempty (P x)]
+omit [FiniteDimensional ℝ E] [CompactSpace M]
   [RiemannianBundle (fun x : M ↦ TangentSpace I x)]
   [IsContinuousRiemannianBundle E (fun x : M ↦ TangentSpace I x)] in
 /-- At a critical point `x` of `log ‖s‖²` where `s x ≠ 0` and the reading `F` of `s` in the chart
@@ -307,7 +307,7 @@ private theorem criticalHessian_add_criticalHessian_eq [I.Boundaryless]
   rw [hH, hH, ← hJv]
 
 
-omit [FiniteDimensional ℝ E] [CompactSpace M] [∀ x, Nonempty (P x)]
+omit [FiniteDimensional ℝ E] [CompactSpace M]
   [RiemannianBundle (fun x : M ↦ TangentSpace I x)]
   [IsContinuousRiemannianBundle E (fun x : M ↦ TangentSpace I x)] in
 /-- If the `1`-jet norm of the reading `F` of `s` in the chart centred at `x` is at most `C`, that
@@ -340,7 +340,7 @@ private theorem chartError_le (D : RescaledUnitaryCharts P σ J α ι k₀ ρ₀
     (by positivity) (pow_le_pow_left₀ hη.le hFη 2)
   exact add_le_add (add_le_add h₁ h₂) h₃
 
-omit [FiniteDimensional ℝ E] [CompactSpace M] [∀ x, Nonempty (P x)]
+omit [FiniteDimensional ℝ E] [CompactSpace M]
   [RiemannianBundle (fun x : M ↦ TangentSpace I x)]
   [IsContinuousRiemannianBundle E (fun x : M ↦ TangentSpace I x)] in
 /-- **The critical Hessian of `log ‖s‖²` is negative in complex directions where `∂̄ s` is
@@ -381,7 +381,7 @@ theorem RescaledUnitaryCharts.isComplexNegativeAt_log_norm_sq [I.Boundaryless]
   linarith
 
 omit
-  [IsContinuousRiemannianBundle E (fun x : M ↦ TangentSpace I x)] [∀ x, Nonempty (P x)] in
+  [IsContinuousRiemannianBundle E (fun x : M ↦ TangentSpace I x)] in
 /-- **Lefschetz connectivity for one section with small `∂̄`: a relative CW model of `M` over the
 zero set.** On a compact Hausdorff boundaryless manifold, let `D` be rescaled unitary charts of
 radius `ρ₀ > 0`, `k₀ ≤ k` with `k ≠ 0`, and `s` a smooth section of `PowerBundle P k`. Let
@@ -420,7 +420,7 @@ theorem RescaledUnitaryCharts.exists_relCWComplex_homotopyEquiv_zeroSet [I.Bound
     (hjet x hle).1 (hjet x hle).2 herr hle hcrit
 
 omit
-  [IsContinuousRiemannianBundle E (fun x : M ↦ TangentSpace I x)] [∀ x, Nonempty (P x)] in
+  [IsContinuousRiemannianBundle E (fun x : M ↦ TangentSpace I x)] in
 /-- **Lefschetz connectivity for one section with small `∂̄`: the inclusion of the zero set is
 `(n - 1)`-connected.** Under the hypotheses of
 `SymplecticGeometry.RescaledUnitaryCharts.exists_relCWComplex_homotopyEquiv_zeroSet`, if the zero

@@ -269,6 +269,7 @@ variable {E H M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [Topological
   {α : SmoothForm (I.prod (𝓡 1)) (ManifoldTotalSpace Circle P) ℝ 1} {k₀ : ℕ} {ρ₀ : ℝ}
   (D : RescaledUnitaryCharts P σ J α ι k₀ ρ₀)
 
+omit [∀ y, Nonempty (P y)] in
 /-- **Stability of the transversality quantity of a pair.** Let the metric of `M` be
 `g(u, w) = σ(u, J w)`, `E` finite-dimensional, `k₀ ≤ k` with `k ≠ 0` and `ρ₀ > 0`. Let `s` and
 `t` be pairs of sections of `PowerBundle P k` whose components are differentiable at `y`, as maps
@@ -302,6 +303,7 @@ theorem abs_pairTransversalityQuantity_add_sub_le_jetNorm [FiniteDimensional ℝ
     exact max_le_max (D.rpow_mul_norm_oneZeroPart_powerConnection_le_jetNorm hg hα hρ₀ hk hk0 htd₁)
       (D.rpow_mul_norm_oneZeroPart_powerConnection_le_jetNorm hg hα hρ₀ hk hk0 htd₂)
 
+omit [∀ y, Nonempty (P y)] in
 /-- **Right inverses of the `(1,0)`-part of a pair, read in a chart.** Let the metric of `M` be
 `g(u, w) = σ(u, J w)`, `k₀ ≤ k`, `z` a point of the ball of radius `ρ₀ * √k` where the readings
 `rᵢ` of both components of the pair `s` are differentiable, `y = (D.chart k x).symm z`,
@@ -373,6 +375,7 @@ theorem inv_rightInverseNorm_prod_modelDel_sub_le
   rw [add_sub_cancel] at h
   linarith
 
+omit [∀ y, Nonempty (P y)] in
 /-- **Right inverses of the `(1,0)`-part of a pair at the centre of a chart.** Let the metric of
 `M` be `g(u, w) = σ(u, J w)`, `k₀ ≤ k` and `ρ₀ > 0`, and let the readings `rᵢ` of both
 components of the pair `s` in the chart centred at `x` be differentiable at `0`. Then
@@ -501,6 +504,7 @@ theorem IsUniformlyTransversePair.swap {η : ℝ}
   Filter.Eventually.mono hs fun k hk x ↦
     (hk x).trans_eq (pairTransversalityQuantity_swap k (s k) x).symm
 
+omit [∀ y, Nonempty (P y)] in
 /-- **Adding a small pair keeps uniform transversality.** Let the metric of `M` be
 `g(u, w) = σ(u, J w)`, `E` finite-dimensional, `α` a connection form and `D` rescaled unitary
 charts of radius `ρ₀ > 0`. Let `s` be uniformly transverse with constant `η`, and suppose that,
@@ -538,6 +542,7 @@ theorem IsUniformlyTransversePair.add_of_jetNorm_le [FiniteDimensional ℝ E]
   rw [Pi.add_apply]
   linarith [(abs_le.1 h).1, hk x, max_le (hεk x).1 (hεk x).2]
 
+omit [∀ y, Nonempty (P y)] in
 /-- **Subtracting a small pair keeps uniform transversality.** Under the hypotheses of
 `SymplecticGeometry.IsUniformlyTransversePair.add_of_jetNorm_le`, `s - t` is uniformly transverse
 with constant `η - ε`. -/

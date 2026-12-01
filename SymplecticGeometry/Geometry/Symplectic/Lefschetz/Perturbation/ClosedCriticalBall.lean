@@ -83,6 +83,7 @@ variable (hg : ∀ (y : M) (v w : TangentSpace I y), inner ℝ v w = σ.eval₂ 
 
 include hg hJ hα hρ₀ hη hη' hs₀ hs₁ ht₁ ht
 
+omit [∀ x, Nonempty (P x)] in
 /-- **`∂̄ < ∂` on the closed critical ball after the correction.** Let `M` be closed, Hausdorff
 and preconnected, with the metric `g(v, w) = σ(v, J w)` of a compatible pair, `α` a connection
 form and `ρ₀ > 0`. Let the pair `s = (s⁰, s¹)` of asymptotically holomorphic sequences be
@@ -134,6 +135,7 @@ theorem norm_dbarFunction_lt_norm_delFunction_of_mem_closedCriticalBall :
     exact ⟨fun _ ↦ h₁, fun h ↦ h₂ (Prod.snd_ne_zero_of_norm_fst_lt
         ((le_mul_of_one_le_left (norm_nonneg _) one_le_two).trans_lt h))⟩
 
+omit [∀ x, Nonempty (P x)] in
 /-- **`∂̄ < ∂` on the closed critical ball after the correction, where the second component
 dominates.** With the hypotheses of
 `RescaledUnitaryCharts.norm_dbarFunction_lt_norm_delFunction_of_mem_closedCriticalBall`, there
@@ -164,6 +166,7 @@ theorem norm_dbarFunction_lt_norm_delFunction_of_mem_closedCriticalBall_swap :
     D.norm_dbarFunction_lt_norm_delFunction_of_mem_closedCriticalBall hg hJ hα hρ₀ hη hη' hs₁ hs₀
       ht₁.swap (D.isUniformlyTransverseQuotientDel_swap.2 ht) (s := fun k y ↦ (s k y).swap)
 
+omit [∀ x, Nonempty (P x)] in
 /-- **`∂̄ < ∂` on the closed critical ball after correcting the first component.** With the
 hypotheses of
 `RescaledUnitaryCharts.norm_dbarFunction_lt_norm_delFunction_of_mem_closedCriticalBall`, there

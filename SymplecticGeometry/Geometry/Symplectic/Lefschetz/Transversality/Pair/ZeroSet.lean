@@ -69,6 +69,7 @@ variable {E M : Type} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensio
   {σ : SmoothTwoForm I M} {J : SmoothAlmostComplexStructure I M}
   {α : SmoothForm (I.prod (𝓡 1)) (ManifoldTotalSpace Circle P) ℝ 1} {k₀ : ℕ} {ρ₀ : ℝ}
 
+omit [∀ x, Nonempty (P x)] in
 /-- **Uniformly transverse pairs have finitely many zeros.** Let `M` be a compact boundaryless
 four-manifold with a continuous Riemannian metric, `σ` compatible with `J`, `α` a connection form,
 and `D` rescaled unitary charts of radius `ρ₀ > 0`. Let `s` be a sequence of pairs of sections of
@@ -88,6 +89,7 @@ theorem IsUniformlyTransversePair.finite_zeroSet
   exact hc.tames.finite_setOf_eq_zero (r := 1) hE
     (by rw [finrank_prod, PowerModel.finrank_eq_one]) (hsm.of_le (by simp)) hdom
 
+omit [∀ x, Nonempty (P x)] in
 /-- **The number of zeros of a uniformly transverse pair.** Let `M` be a compact Hausdorff
 boundaryless four-manifold with a continuous Riemannian metric, `σ` compatible with `J`, `α` a
 connection form, and `D` rescaled unitary charts of radius `ρ₀ > 0`. Let `s` be a sequence of

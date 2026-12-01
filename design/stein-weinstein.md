@@ -6520,8 +6520,10 @@ metric of `(σ, J)` and `D = powerConnection α k`. Then
 symplectic submanifold of codimension two dual to the Euler class of
 `PowerBundle P k`, by that theorem and
 `dualClass_zeroSet_eq_complexEulerClass_of_norm_dbar_lt`. This is the
-form that issue 28 gets from part 64
-(`IsUniformlyTransverse.eventually_zeroSet`), and the section is what
+form that issue 28 gets from part 64, by
+`exists_symplecticSubmanifoldEmbedding_zeroSet_of_norm_dbar_lt` applied
+to the `hsm` and `hdom` of `IsUniformlyTransverse.eventually_zeroSet`,
+and the section is what
 issue 26 needs for $-\log|s|^2$; an abstract codimension-two
 submanifold dual to `k[σ]` would give neither. In dimension zero no such
 `Z` has the model `E'` with `finrank ℝ E' + 2 = finrank ℝ E`, so the
@@ -7188,7 +7190,9 @@ sections with coefficients of norm at most `1`, as in
 Issue 26 (#3550) takes `s₁`, its two constants and Lemma 15 for it.
 Issue 29 (#3553) takes the homotopy: the zero sets of
 `s₀ + t • (s₁ - s₀)` form a smooth family of symplectic submanifolds
-(`IsUniformlyTransverse.eventually_zeroSet` for each `t`, with the bound
+(`exists_symplecticSubmanifoldEmbedding_zeroSet_of_norm_dbar_lt` applied
+to the `hsm` and `hdom` of `IsUniformlyTransverse.eventually_zeroSet`
+for each `t`, with the bound
 uniform in `t`), so Remark 3 follows by *Hamiltonian flows*; that
 isotopy is built there, not here.
 

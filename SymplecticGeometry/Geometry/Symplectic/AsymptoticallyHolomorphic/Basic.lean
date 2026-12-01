@@ -480,7 +480,7 @@ theorem IsAsymptoticallyHolomorphic.eventually_mdifferentiable (hρ₀ : 0 < ρ�
 `s` in the chart centred at `x` is differentiable at `0`, then the `(0,1)`-part
 `J.zeroOnePart` of `D_k s` at `x`, evaluated on a tangent vector `v`, has the norm of the `∂̄`
 reading at `0` evaluated on the image of `v` under the derivative of the chart. -/
-theorem norm_zeroOnePart_powerConnection_apply [∀ y, Nonempty (P y)]
+theorem norm_zeroOnePart_powerConnection_apply
     (hα : IsCircleConnectionForm α) (hρ₀ : 0 < ρ₀) {k : ℕ} (hk : k₀ ≤ k) (hk0 : k ≠ 0) {x : M}
     {s : Π y, PowerBundle P k y} (hs : DifferentiableAt ℝ (D.reading k x s) 0)
     (v : TangentSpace I x) :
@@ -496,7 +496,7 @@ theorem norm_zeroOnePart_powerConnection_apply [∀ y, Nonempty (P y)]
 /-- **A vanishing `∂̄ s` at the centre of a chart.** For `k₀ ≤ k` with `k ≠ 0` and `ρ₀ > 0`, if
 the reading of `s` in the chart centred at `x` is differentiable at `0` and its model `∂̄`
 vanishes at `0`, then the `(0,1)`-part `J.zeroOnePart` of `D_k s` vanishes at `x`. -/
-theorem zeroOnePart_powerConnection_eq_zero_of_modelDbar_reading [∀ y, Nonempty (P y)]
+theorem zeroOnePart_powerConnection_eq_zero_of_modelDbar_reading
     (hα : IsCircleConnectionForm α) (hρ₀ : 0 < ρ₀) {k : ℕ} (hk : k₀ ≤ k) (hk0 : k ≠ 0) {x : M}
     {s : Π y, PowerBundle P k y} (hs : DifferentiableAt ℝ (D.reading k x s) 0)
     (h0 : modelDbar (D.reading k x s) 0 = 0) :
@@ -510,7 +510,7 @@ the reading of `s` in the chart centred at `x` is differentiable at `0`, then th
 frame `D.frame k x x` of the `(1,0)`-part `J.oneZeroPart` of `D_k s` at `x`, evaluated on a tangent
 vector `v`, is the model `∂` `SymplecticGeometry.modelDel` of the reading at `0` evaluated on the
 image of `v` under the derivative of the chart. -/
-theorem frameEquiv_oneZeroPart_powerConnection_apply [∀ y, Nonempty (P y)]
+theorem frameEquiv_oneZeroPart_powerConnection_apply
     (hα : IsCircleConnectionForm α) (hρ₀ : 0 < ρ₀) {k : ℕ} (hk : k₀ ≤ k) (hk0 : k ≠ 0) {x : M}
     {s : Π y, PowerBundle P k y} (hs : DifferentiableAt ℝ (D.reading k x s) 0)
     (v : TangentSpace I x) :
@@ -530,7 +530,7 @@ theorem frameEquiv_oneZeroPart_powerConnection_apply [∀ y, Nonempty (P y)]
 `J.oneZeroPart` of `D_k s` at `x`, evaluated on a tangent vector `v`, has the norm of the model
 `∂` `SymplecticGeometry.modelDel` of the reading at `0` evaluated on the image of `v` under the
 derivative of the chart. -/
-theorem norm_oneZeroPart_powerConnection_apply [∀ y, Nonempty (P y)]
+theorem norm_oneZeroPart_powerConnection_apply
     (hα : IsCircleConnectionForm α) (hρ₀ : 0 < ρ₀) {k : ℕ} (hk : k₀ ≤ k) (hk0 : k ≠ 0) {x : M}
     {s : Π y, PowerBundle P k y} (hs : DifferentiableAt ℝ (D.reading k x s) 0)
     (v : TangentSpace I x) :
@@ -574,7 +574,7 @@ radius `ρ₀ * √k` where the reading of `s` is differentiable, `y = (D.chart 
 at `z`, the complex-linear part of `∇` for the standard structure `J₀ = stdComplexStructure ι`
 and multiplication by `i`, has operator norm at most
 `(1 + C ‖z‖ / √k) (2π k)^(-1/2) A + ½ C ‖z‖ / √k ‖∇‖`. -/
-theorem norm_modelDel_reading_le [∀ y, Nonempty (P y)]
+theorem norm_modelDel_reading_le
     (hα : IsCircleConnectionForm α) {k : ℕ} (hk : k₀ ≤ k) {x : M} {s : Π y, PowerBundle P k y}
     {z : StdSpace ι} (hz : z ∈ ball 0 (ρ₀ * √k)) (hs : DifferentiableAt ℝ (D.reading k x s) z)
     {A : ℝ} (hA₀ : 0 ≤ A)
@@ -615,7 +615,7 @@ constant `C` such that, for `k` large and every point `x`, the `(0,1)`-part
 `J.zeroOnePart (powerConnection α k (s k) x)` has operator norm at most `C`, for the norm of the
 Riemannian metric on the tangent space and the norm of the fibre. -/
 theorem exists_norm_zeroOnePart_powerConnection_le [FiniteDimensional ℝ E] [CompactSpace M]
-    [∀ y, Nonempty (P y)] (hJ : σ.Compatible J) (hα : IsCircleConnectionForm α) (hρ₀ : 0 < ρ₀)
+    (hJ : σ.Compatible J) (hα : IsCircleConnectionForm α) (hρ₀ : 0 < ρ₀)
     {s : ∀ k : ℕ, Π y, PowerBundle P k y} (hs : D.IsAsymptoticallyHolomorphic s) :
     ∃ C, ∀ᶠ k : ℕ in Filter.atTop, ∀ x : M,
       ‖J.zeroOnePart (powerConnection α k (s k) x)‖ ≤ C := by
@@ -660,7 +660,7 @@ for `k` large and every point `x`, `(2π k)^(-1/2)` times the operator norm of t
 `J.zeroOnePart (powerConnection α k (s k) x)` is at most `C * k ^ (-1/2)`. This is the scaling
 of `SymplecticGeometry.IsUniformlyTransverse`. -/
 theorem exists_rpow_mul_norm_zeroOnePart_powerConnection_le [FiniteDimensional ℝ E]
-    [CompactSpace M] [∀ y, Nonempty (P y)] (hJ : σ.Compatible J) (hα : IsCircleConnectionForm α)
+    [CompactSpace M] (hJ : σ.Compatible J) (hα : IsCircleConnectionForm α)
     (hρ₀ : 0 < ρ₀) {s : ∀ k : ℕ, Π y, PowerBundle P k y} (hs : D.IsAsymptoticallyHolomorphic s) :
     ∃ C, ∀ᶠ k : ℕ in Filter.atTop, ∀ x : M,
       (2 * Real.pi * k) ^ (-1 / 2 : ℝ) * ‖J.zeroOnePart (powerConnection α k (s k) x)‖ ≤
@@ -677,7 +677,7 @@ hypotheses of `exists_norm_zeroOnePart_powerConnection_le`, for every `η > 0`, 
 every point `x`, `(2π k)^(-1/2)` times the operator norm of the `(0,1)`-part
 `J.zeroOnePart (powerConnection α k (s k) x)` is less than `η`. -/
 theorem eventually_rpow_mul_norm_zeroOnePart_powerConnection_lt [FiniteDimensional ℝ E]
-    [CompactSpace M] [∀ y, Nonempty (P y)] (hJ : σ.Compatible J) (hα : IsCircleConnectionForm α)
+    [CompactSpace M] (hJ : σ.Compatible J) (hα : IsCircleConnectionForm α)
     (hρ₀ : 0 < ρ₀) {s : ∀ k : ℕ, Π y, PowerBundle P k y} (hs : D.IsAsymptoticallyHolomorphic s)
     {η : ℝ} (hη : 0 < η) :
     ∀ᶠ k : ℕ in Filter.atTop, ∀ x : M,
@@ -698,7 +698,7 @@ multiplication by `i`, has operator norm at most
 `(1 + C ‖z‖ / √k) (2π k)^(-1/2) ‖∂ s(y)‖ + ½ C ‖z‖ / √k ‖∇‖`, where `∂ s(y)` is the
 `(1,0)`-part `J.oneZeroPart` of `D_k s` at `y`, with its operator norm. -/
 theorem norm_modelDel_reading_le_of_inner_eq
-    [RiemannianBundle (fun x : M ↦ TangentSpace I x)] [∀ y, Nonempty (P y)]
+    [RiemannianBundle (fun x : M ↦ TangentSpace I x)]
     (hg : ∀ (y : M) (v w : TangentSpace I y), inner ℝ v w = σ.eval₂ y v (J y w))
     (hα : IsCircleConnectionForm α) {k : ℕ} (hk : k₀ ≤ k) {x : M} {s : Π y, PowerBundle P k y}
     {z : StdSpace ι} (hz : z ∈ ball 0 (ρ₀ * √k)) (hs : DifferentiableAt ℝ (D.reading k x s) z) :
@@ -904,7 +904,6 @@ theorem norm_dbarFunction_chart_symm_lt_norm_delFunction
   linarith [mul_le_mul_of_nonneg_left h₁ hp.le, mul_lt_mul_of_pos_left h hc,
     mul_le_mul_of_nonneg_left h₂ hm.le]
 
-variable [∀ y, Nonempty (P y)]
 
 /-- **The rescaled `∂ s` at the centre of a chart, for the metric of `(σ, J)`.** Let the metric
 of `M` be `g(u, w) = σ(u, J w)`. For `k₀ ≤ k` with `k ≠ 0` and `ρ₀ > 0`, if the reading of `s` in
@@ -1002,7 +1001,7 @@ variable {E H M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [Topological
   {I : ModelWithCorners ℝ E H} [TopologicalSpace M] [ChartedSpace H M]
   [IsManifold I ∞ M]
   {P : M → Type*} [TopologicalSpace (TotalSpace Circle P)] [∀ x, TopologicalSpace (P x)]
-  [FiberBundle Circle P] [∀ x, Nonempty (P x)] [∀ x, MulAction Circleᵐᵒᵖ (P x)]
+  [FiberBundle Circle P] [∀ x, MulAction Circleᵐᵒᵖ (P x)]
   [PrincipalBundle Circle P] [ContMDiffFiberBundle ∞ Circle P I (𝓡 1)]
   [RiemannianBundle (fun x : M ↦ TangentSpace I x)]
 
@@ -1020,20 +1019,17 @@ def IsUniformlyTransverse (J : SmoothAlmostComplexStructure I M)
 variable {J : SmoothAlmostComplexStructure I M}
   {α : SmoothForm (I.prod (𝓡 1)) (ManifoldTotalSpace Circle P) ℝ 1}
 
-omit [∀ x, Nonempty (P x)] in
 theorem isUniformlyTransverse_def {η : ℝ} {s : ∀ k : ℕ, Π y, PowerBundle P k y} :
     IsUniformlyTransverse J α η s ↔
       ∀ᶠ k in Filter.atTop, ∀ x : M, η ≤ transversalityQuantity J α k (s k) x :=
   Iff.rfl
 
-omit [∀ x, Nonempty (P x)] in
 /-- A sequence whose norm is at least `η` everywhere, for `k` large, is uniformly transverse with
 constant `η`. -/
 theorem IsUniformlyTransverse.of_le_norm {η : ℝ} {s : ∀ k : ℕ, Π y, PowerBundle P k y}
     (hs : ∀ᶠ k in Filter.atTop, ∀ x : M, η ≤ ‖s k x‖) : IsUniformlyTransverse J α η s :=
   hs.mono fun k hk x ↦ (hk x).trans (norm_le_transversalityQuantity k (s k) x)
 
-omit [∀ x, Nonempty (P x)] in
 /-- Uniform transversality depends only on the sections for `k` large: a sequence that agrees
 with a uniformly transverse one for all large `k` is uniformly transverse with the same
 constant. -/
@@ -1043,7 +1039,6 @@ theorem IsUniformlyTransverse.congr {η : ℝ} {s t : ∀ k : ℕ, Π y, PowerBu
   rw [isUniformlyTransverse_def] at hs ⊢
   exact (hs.and hst).mono fun k ⟨hk, he⟩ ↦ he ▸ hk
 
-omit [∀ x, Nonempty (P x)] in
 /-- Uniform transversality with a constant `η` gives it with every smaller constant. -/
 theorem IsUniformlyTransverse.mono {η η' : ℝ} {s : ∀ k : ℕ, Π y, PowerBundle P k y}
     (hs : IsUniformlyTransverse J α η s) (hη : η' ≤ η) : IsUniformlyTransverse J α η' s :=
