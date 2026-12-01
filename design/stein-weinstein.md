@@ -6601,6 +6601,263 @@ containing `ι '' closedBall 0 1`:
         by its motion in `(ℓ', γ')`. This item defines no predicate;
         part 2 states its family with `IsMarginLeafFamily` from these.
 
+  - *The growth of the Struwe piece (#12910).* One explicit family of
+    leaves `G τ Y` over `Y > 0`, in the variable of `P` as in the bottom
+    (`Q τ y = G τ (ℓ̂₀ * y) / ℓ̂₀`), for `τ` from just below the top leaf
+    `τ₁` of the bottom to just past an end leaf `τ_e`. Each leaf is the
+    raised lead-in of the bottom at a moving scale, crossing at its
+    point of slope `1 / 3` the profile `struweLineJoin δ' γ' ℓ'` of
+    #12909, rescaled by `ℓ̂₀`. Write `Λ = log (1 / δ)`, `ε`, `ξ₀`, `κ`,
+    `F`, `L_{β,v}` and `S` as in the bottom, `d'`, `K'`, `ℓ₁`, `η'` in
+    `γ'` as in #12886, `Ψ` and `y_x δ' γ' ℓ'` as in #12909, and
+    `C_m ≥ 1` for the larger of the constants `C` of
+    `exists_lineSqrtJoin_motion` and `exists_struweLineJoin_motion`.
+    - *Why this shape.* The lead-in of the bottom is a function of its
+      scale `δ`, of its two points `y_h` and `y_x` and of `ξ₀`, `β` and
+      `v`, and `raisedLead` takes all of them as arguments. Its crossing
+      with the Struwe piece (piece 3 of the item of #12719) uses only
+      that the other profile is, near `y_x`, a Struwe piece of the same
+      scale with its point of slope `1 / 3` at `y_x`, of log-slope
+      below `1 / (2 * δ)` beyond it, and at least `κ₀` times the scale
+      everywhere. `struweLineJoin` is all of this at every parameter
+      (`κ₀ * δ ≤ bendLeaf δ ℓ d R`, its join with the line and the line
+      have log-slope at most `8 / (d' * K' * δ')`, and
+      `lineSqrtJoin` lies above `d' ^ 3 / 30`, with slope at most
+      `1 / γ'`, where it differs from its line). So the lead-in at the scale `δ̂ = ℓ̂₀ * δ'` with `ŷ_x = ℓ̂₀ * y_x δ' γ' ℓ'`
+      and `ŷ_h = ŷ_x - 4 * δ̂` meets the rescaled Struwe piece as at the
+      bottom, and the turn below slope `1 / 3` stays the gradual one of
+      the bottom at every `τ`. The bound `82 * K' * δ' ≤ ℓ' * d' ^ 3`
+      holds `δ'` below `exp (-4 / d' ^ 2)`, so `δ'` first grows at the
+      slope `d = D / 2` of the bottom up to half its bound, and then grows
+      with `γ'` along that half of the bound.
+    - *The data.* Take `β₁ = 1 / (5 * γ ^ 2)` for the bottom, which
+      meets its two conditions on `δ₀` (*The data* of the bottom asks
+      `β₁ ≤ 1 / (2 * γ ^ 2)`), so `ε = γ ^ 2 / 20`. As `δ ≤ 1.04 * δ₀`,
+      the hypothesis on `δ₀` gives `Λ ≥ 26 / (25 * γ ^ 2) + 20 ≥ 4 * β₁`.
+      Two more parameters: a rate `μ ∈ Ioc 0 (1 / (36 * (C_m + 1)))`
+      and the end slope `γ_e` with `γ_e ≤ 1 / 200` and
+      `88 * γ_e ^ 3 ≤ 15 * μ`; and the bottom's `γ` is asked
+      `γ ≤ γ_e / 2`. Write `γ_s = d ^ 3 / 16`,
+      `δ'_B γ' = ℓ₁ * d' ^ 3 / (164 * K')` (half the bound of #12909 at
+      `ℓ' = ℓ₁`), `a₀ = log (ℓ̂₀ * δ'_B γ / δ)` and
+      `p_A = γ_s * (a₀ + κ)`. The hypothesis on `δ₀` gives
+      `K * δ ≤ 1.04 * γ ^ 4 * ℓ / 1000` and `d ≥ 63 * γ / 32`, so
+      `a₀ ≥ log (43 / γ) ≥ 9`.
+    - *The schedules*, in a new file `Surround/GrowthProfile.lean`,
+      importing `Surround/RaisedProfile.lean` and
+      `Surround/StruweLineJoin.lean`, each with its `_def` lemma:
+      - the progress `p τ = ε * μ * F (τ - τ₁ - 1 / 4)`;
+      - the slope `γ' p = γ + γ_s * F ((p - p_A) / γ_s + 2)` and the
+        deficit `a p = F ((p_A - p) / γ_s)`, so that `a 0 = a₀`, `a` falls
+        to `0` at `p_A`, and `γ'` leaves `γ` at `p_A - 2 * γ_s` and runs
+        with slope `1` in `p` from `p_A - γ_s` on: at each `p` one of the
+        two moves at its full rate;
+      - the scale `δ' = δ'_B (γ' p) * exp (-a p)` and the height
+        `ℓ' = ℓ₁ (γ' p)`, the centre of the range of #12886, so that
+        `82 * K' * δ' ≤ ℓ' * d' ^ 3 / 2` throughout. Write
+        `Λ' = log (1 / δ')`;
+      - the label `v τ = -ε * (τ - F τ)` of the bottom, `-ε * κ` for
+        `τ ≥ 1`;
+      - `β τ = smoothedMin 1 (Λ / (Λ - F τ + F (τ - τ₁ - 5 / 4))) (Λ' / 2)`
+        and `ξ₀ τ = √(2 * smoothedMin 1 β₁ (Λ' / 2))`. The first argument
+        of `β` is the bottom's `β` up to `τ₁ + 5 / 4` and stops at
+        `β_s = Λ / (Λ / β₁ - κ - 5 / 4) ≤ 1.77 * β₁` from `τ₁ + 9 / 4`
+        on. The second caps `β` and `ξ₀ ^ 2` by multiples of `Λ'` once the
+        scale has grown, so that the end leaf does not depend on `δ₀`.
+      `p` vanishes on `Iic (τ₁ + 1 / 4)`, so `δ' = δ / ℓ̂₀`, `γ' = γ` and
+      `ℓ' = ℓ / ℓ̂₀` there; and on `Iio (τ₁ + 1 / 4)`, where
+      `Λ' / 2 ≥ 0.52 / γ ^ 2 - 1` exceeds both `β₁` and the first
+      argument of `β` by more than `1`, `β` and `ξ₀` are those of the
+      bottom (`smoothedMin_eq_left`). Every schedule is smooth in `τ`.
+      Along the family `Λ' ≥ 4 / d' ^ 2`, `β ∈ Icc 1 (ξ₀ ^ 2)`,
+      `2 * β ≤ Λ'`, `ξ₀ ≤ √Λ'`, so `(ξ₀ + 2) * δ̂ ≤ 1 / 100`, and
+      `ŷ_h ∈ Icc (49 / 50) (101 / 100)`, as `ℓ̂₀ ∈ Icc (99 / 100) (1 + γ / 2)`
+      and `ŷ_x - ℓ̂₀ * ℓ' ≤ ℓ' * d' ^ 4 / 80`.
+    - *The formula.* `growthProfile δ₀ α γ ℓ μ γ_e τ Y =
+      smoothedMin (δ̂ / 100) (raisedLead δ̂ ŷ_h ŷ_x ξ₀ β v Y) (ℓ̂₀ * struweLineJoin δ' γ' ℓ' (Y / ℓ̂₀))`,
+      with every schedule written out, and `growthProfile_def`. It is
+      smooth in `(τ, Y)` on `Ioo (τ₁ - 1 / 2) τ_f ×ˢ Ioi 0`, with `τ_f`
+      the parameter where `γ' = 4 * γ_e / 3`: `raisedLead` is smooth in
+      all its arguments where `δ > 0` and `β ≥ 1` (`g_β ≥ 2 * δ`), the
+      schedules keep `struweLineJoin` in the open set of its smoothness,
+      and the width `δ̂ / 100` is smooth and positive.
+    - *The pieces of each leaf*, as in the bottom with `δ̂`, `ŷ_h`, `ŷ_x`
+      for `δ`, `y_h`, `y_x`: the cylinder on `Icc 0 (1 / 8)`; the raised
+      lead-in on `Icc (1 / 8) (ŷ_x - δ̂ / 4)`, where `G τ = L`; the
+      crossing on `Icc (ŷ_x - δ̂ / 4) (ŷ_x + δ̂ / 4)`; and from
+      `ŷ_x + δ̂ / 4` on, `ℓ̂₀ * struweLineJoin δ' γ' ℓ' (Y / ℓ̂₀)`: the
+      rest of the Struwe piece, its join with the line, and
+      `lineSqrtJoin γ' ℓ'`, from `y_s` of #12909 on in `Y / ℓ̂₀`. The
+      cylinder radius lies in
+      `Icc (δ̂ ^ (1 + 1 / β) / (28 * (1 + ξ₀ / √2))) (δ̂ / 6)`, by the
+      argument of *The cylinder radii* of the bottom with `ξ₀` in
+      place of `√(2 * β₁)`.
+    - *The bottom end.* On `Ioo (τ₁ - 1 / 2) (τ₁ + 1 / 4)`,
+      `growthProfile δ₀ α γ ℓ μ γ_e τ = raisedProfile δ₀ α γ ℓ β₁ τ`
+      (`growthProfile_eq_raisedProfile`): the schedules are the bottom's
+      there, `ℓ̂₀ * δ' = δ`, `ŷ_x = y_x` (the bottom end of #12909) and
+      `ℓ̂₀ * struweLineJoin (δ / ℓ̂₀) γ (ℓ / ℓ̂₀) (Y / ℓ̂₀) = S Y`
+      (`struweLineJoin_eq_bendSqrtFamily`). This interval lies inside
+      `Icc 0 τ₂`, as `τ₂ - τ₁ = Λ / (2 * β₁) ≥ 2`. So #12796 takes
+      `τ u = log (u_c / u) / ε` on the bottom and on this family alike,
+      and the two are one formula on an open interval of labels around
+      the label of `τ₁`; the bottom's family need not go past
+      `τ₁ + 1 / 4`.
+    - *The top end.* `τ_e = τ₁ + 1 / 4 + κ + p_e / (ε * μ)` with
+      `p_e = γ_s * (a₀ + 2 * κ - 2) + γ_e - γ`, the parameter where
+      `γ' = γ_e`; there `a = 0`, the first argument of `β` has stopped,
+      and `Λ'_e / 2 + 1 ≤ β₁` (`Λ'_e ≤ 1.04 / γ_e ^ 2 ≤ 0.26 / γ ^ 2`),
+      so the end leaf is, with `d_e = d' γ_e`, `K_e = exp (4 / d_e ^ 2)`,
+      `ℓ_e = ℓ₁ γ_e`, `δ'_e = δ'_B γ_e`, `Λ'_e = log (1 / δ'_e)`,
+      `δ̂_e = ℓ̂₀ * δ'_e` and `ŷ_{x,e} = ℓ̂₀ * y_x δ'_e γ_e ℓ_e`:
+      `G τ_e Y = smoothedMin (δ̂_e / 100) (raisedLead δ̂_e (ŷ_{x,e} - 4 * δ̂_e) ŷ_{x,e} √Λ'_e (Λ'_e / 2) (-ε * κ) Y) (ℓ̂₀ * struweLineJoin δ'_e γ_e ℓ_e (Y / ℓ̂₀))`.
+      Its Struwe piece has scale `δ'_e`, slope `d_e` and its line the
+      height `ℓ_e` and slope `d_e`; all are functions of `γ_e` alone,
+      and the cylinder radius lies in
+      `Icc (δ̂_e / (28 * exp (201 / 100) * (1 + √(Λ'_e / 2)))) (δ̂_e / 6)`,
+      as `δ̂_e ^ (2 / Λ'_e) ≥ exp (-201 / 100)`.
+      At `γ_e = 1 / 200`, `d_e ∈ Icc (98 / 10 ^ 4) (99 / 10 ^ 4)` and
+      `Λ'_e ∈ Icc 41169 41170`, and the cylinder radius is above
+      `δ̂_e / 30000`. `K_e` is the `K` that `bendLeaf` asks at the slope
+      `d_e`, and it enters the cylinder only through `δ'_e`: the
+      cylinder comes from the lead-in, not from the turn of `bendLeaf`,
+      so the large `K_e` is enough there (approving review of #12892). The only traces of `γ` and `ℓ` in it are the
+      rescaling `ℓ̂₀` and the label `-ε * κ = -γ ^ 2 * κ / 20` below
+      `Y = 7 / 10`. The family goes on with the same bounds on
+      `Ioo τ_e τ_f`, where only `γ'` moves (with `δ'` and `ℓ'` along
+      it), so #12883 can overlap with it there.
+    - *The bounds on each leaf*, for `τ ∈ Ioo (τ₁ - 1 / 2) τ_f`, at every
+      `Y > 0`, with `C` an absolute constant. Write `q = log (G τ)`.
+      - *Margin* `γ ^ 2 / 13`: `1 / 2` and `1 / 30` on the cylinder and
+        the lead-in, as in the bottom; the crossing by
+        `isShapeLevelMarginAt_shapeGraphOverR_smoothedMin` with slopes at
+        most `2 / 3`; and from `ŷ_x + δ̂ / 4` on the margin `γ' ^ 2 / 13`
+        of #12909, with `γ' ≥ γ`, through
+        `IsShapeLevelMarginAt.shapeGraphOverR_rescale`.
+      - *Slopes* `0 ≤ ∂G/∂Y ≤ 2 / γ` and `G * ∂G/∂Y ≤ (2 / γ) ^ 2 * Y`:
+        those of the bottom up to the crossing, and `2 / γ'` with
+        `ρ * ρ' ≤ (2 / γ') ^ 2 * y` of #12909 beyond.
+      - *Second derivative* `G * |∂²G/∂Y²| ≤ C / γ ^ 2`: an absolute
+        constant up to the crossing, as in the bottom, and `C / γ' ^ 2`
+        of #12909 beyond.
+      - *For the dilation*: (R1) and (R2) of the bottom on the lead-in,
+        with `β ≤ ξ₀ ^ 2 ≤ 2 * β₁`; from the crossing on
+        `Y * q_Y ≥ 12` off the standard part and
+        `|G * ∂²G/∂Y²| ≤ (C / γ ^ 2) * (∂G/∂Y) ^ 2`, the (D3) form, from
+        #12909 and the crossing.
+    - *The motion in `τ`.* Write `λ = ∂(log δ')/∂p`. In phase A
+      (`a` moving) `λ ≥ 16 / d ^ 3`; where `γ'` moves at rate `1`,
+      `λ ≥ ∂(log δ'_B)/∂γ' = (8 / d' ^ 3 + 3 / d') * dd'/dγ' + ∂(log ℓ₁)/∂γ'`,
+      which lies in `Icc (15 / d' ^ 3) (17 / d' ^ 3)`; so
+      `λ ∈ Icc (15 / d' ^ 3) (34 / d' ^ 3)` for `p > 0`. The terms of
+      `∂(log G)/∂τ`, for `τ ≥ τ₁ + 1 / 4`:
+      - *The scale.* At fixed `ŷ_h`, for `Y ≤ ŷ_h`,
+        `∂(log L)/∂(log δ̂) = 1 + F' (8 * Y - 1) * (ŷ_h - Y) / g_β Y + ∫ z in Y..ŷ_x, 8 * F'' (8 * z - 1) * (ŷ_h - z) / g_β z`,
+        from `δ * ∂g_β/∂δ = g_β + (y_h - z) * ∂g_β/∂z` (`g_β / δ` is a
+        function of `ξ` alone), integrated by parts; every term is
+        `≥ 0`, and each of the last two is at most `1`, so it lies in
+        `Icc 1 3`. On `Icc ŷ_h ŷ_x` it is
+        `1 + (ŷ_h - Y) / (2 * δ̂) ∈ Icc (-1) 1`. The growing width
+        `δ̂ / 100` of the crossing lowers `G` by at most an absolute
+        multiple of `δ̂ / 100` times the rate of `log δ̂`.
+      - *The translation.* The lead-in moves with `ŷ_h`:
+        `∂(log L)/∂ŷ_h = -ω_β`, with `ω_β ≤ 5 * q_Y / 4`, on
+        `Ici (1 / 4)`, and at most `2` in size on `Icc (1 / 8) (1 / 4)`. Here
+        `∂ŷ_h/∂p = ℓ̂₀ * (∂ℓ₁/∂γ' * γ'_p + λ * δ' * (Ψ + I (exp (1 / 9)) - 4) + δ' * Ψ' * γ'_p)`,
+        at most `d'` in size, by `δ' * Ψ ≤ ℓ' * d' ^ 4 / 160`,
+        `δ' * |Ψ'| ≤ ℓ' * d' / 9` and `∂ℓ₁/∂γ' ≤ 5 * γ' ^ 3`.
+      - *`β` and `ξ₀`.* Up to `τ₁ + 9 / 4` the bottom's
+        `β' * m_β ≥ (1 - F' (τ - τ₁ - 5 / 4)) * Λ̂ / (16 * Λ)` on
+        `Iic (ŷ_h - 1 / (13 * β))`, with `Λ̂ = log (1 / δ̂) ≥ Λ / 2` there
+        (`p ≤ 2 * ε * μ`). Later `β` falls only through the cap, at
+        `m_β ≤ 3 * Λ̂ / β ^ 2` (the bottom's bound with `Λ̂`), which costs
+        at most `15 / Λ̂ ≤ 10 ^ (-3)` times the gain of the scale. A
+        smaller `ξ₀` raises `g_β`, so the falling `ξ₀` raises `L`.
+      - *The Struwe piece and the outer part.* Read from #12909 and
+        #12886 term by term, with `y * q_y ≥ 12` there: the `δ'` term
+        costs at most `(d' ^ 3 / 4) * λ * p_τ * y * q_y`, the `γ'` term at
+        most `C_m * γ'_τ * y * q_y` on the join of the Struwe piece and
+        `8 * C_m * γ'_τ * y * q_y` from the line on (where
+        `y * q_y ≥ 1 / (8 * γ')`), and the `ℓ'` term at most
+        `ℓ'_τ * y * q_y`. On the Struwe piece itself the `γ'` term has
+        the sign that raises the radius. The standard part does not move.
+      - *The sign of the motion.* The design does not ask for a sign
+        where the leaf has a large log-slope. The note on this issue
+        from the review of #12916 is right that `δ'` and `ℓ'` lower the
+        radius at a fixed `y` on the Struwe piece, and that along a
+        schedule that keeps `K' * δ' / d' ^ 3` fixed the `δ'` and `γ'`
+        terms there are of one order. The family needs neither the sign
+        nor the cancellation: every inward term above is at most
+        `μ * (9 * C_m + 9) * ε ≤ ε / 4` times `y * q_y`, as `p_τ ≤ ε * μ`
+        and `λ ≤ 34 / d' ^ 3`, and the dilation pays for it. The motion
+        has a sign only where `y * q_y` is small: on `Iic ŷ_h` the scale
+        raises the lead-in by at least the rate of `log δ̂`.
+      - *The speed in `τ`.* For `k = (Y * q_Y - 1) / 2 + (1 / ε) * ∂(log G)/∂τ`,
+        the speed of #12796 with `τ u = log (u_c / u) / ε`:
+        `(1 / ε) * ∂(log G)/∂τ ≥ -Y * q_Y / 100` up to the crossing and
+        `≥ -Y * q_Y / 4` beyond, and wherever `Y * q_Y ≤ 6 / 5` it is at
+        least `1`. Below `τ₁ + 1 / 4` that is the bottom's alternative.
+        From `τ₁ + 1 / 4` on, the gain of the scale is at least
+        `μ * F' (τ - τ₁ - 1 / 4) * 15 / d' ^ 3 ≥ 4 * F' (τ - τ₁ - 1 / 4)`
+        by `88 * γ_e ^ 3 ≤ 15 * μ`, which is `4` from `τ₁ + 5 / 4` on;
+        before that `β` still moves at the bottom's rate, and its gain
+        is at least `1 / (32 * ε) ≥ 3`, by `Λ̂ ≥ Λ / 2`. So `k ≥ 1 / 2` where `Y * q_Y ≤ 6 / 5`,
+        `k ≥ Y * q_Y / 14` elsewhere up to the crossing,
+        `k ≥ Y * q_Y / 5` beyond, `k = (Y * q_Y - 1) / 2` on the
+        standard part, and `k ≤ 3 * Y * q_Y / 4 + C / γ ^ 3`.
+      - *Second derivatives.* `(1 / ε) ^ 2 * ∂²(log G)/∂τ²` and
+        `(1 / ε) * Y * ∂²(log G)/∂τ∂Y` are within `C / γ ^ 5` of `k ^ 2`
+        and the bottom's powers of `β₁`. The largest terms are the turns
+        of the ramps: `a_pp ≤ 2 / γ_s ^ 2`, `γ'_pp ≤ 2 / γ_s` and
+        `p_ττ ≤ 2 * ε * μ`, against `k ≥ 7 * μ / d' ^ 3` where the scale
+        moves at full rate; on the Struwe piece the formulas of #12909,
+        in which `δ' * ∂/∂δ'` acts as `(y - ℓ') * ∂/∂y` with
+        `y - ℓ' ≤ 2 * d' * K' * δ'`; from the line on, `C / γ' ^ 3`
+        against `(y * q_y) ^ 2 ≥ 1 / (64 * γ' ^ 2)`.
+      - *What #12796 can use.* The labels of the bottom and this family
+        run from `u_c` down to `u_c * exp (-ε * τ_f)`, with
+        `ε * τ_f ≤ (κ + Λ) * γ ^ 2 / 20 + (d ^ 3 * Λ / 16 + 2 * γ_e) / μ + 1`.
+        Once #12568 takes `δ₀` the largest value the hypothesis allows,
+        `Λ ≤ 2 / γ ^ 2`, and this is at most an absolute constant.
+    - *Step 3 of the route of `exists_modelSurround`.* The labels of the
+      join are at most `u_c ≤ 4 * γ ^ 2`, where the bound of that step
+      is at least `γ * exp (-3 / 4)`, and the axis radius of a dilated
+      leaf is at most `γ * δ̂ / 2`, far below it.
+    - *Sources.* `CieliebakEliashberg2012`, §4.7, Propositions 4.33 and
+      4.34, with Lemma 4.31 for the Struwe piece and Proposition 4.30
+      for margins read off a shape. The schedules, the lead-in at a
+      moving scale and the end leaf are this design's.
+    - *Building issues*, in order, after those of the bottom, #12886
+      and #12909, each with its blockers:
+      - The lead-in at a general scale (`Surround/RaisedProfile.lean`):
+        smoothness of `raisedLead` in all its arguments where `δ > 0`
+        and `β ≥ 1`; its derivatives in `δ` at fixed `y_h`, in `y_h`, in
+        `ξ₀` and in `β`, with the bounds of *The motion in `τ`* above; and
+        its bounds on the cylinder, the lead-in and the crossing for
+        arguments with `β ∈ Icc 1 (ξ₀ ^ 2)`, `2 * β ≤ log (1 / δ)`,
+        `(ξ₀ + 2) * δ ≤ 1 / 100`, `y_h ∈ Icc (49 / 50) (101 / 100)` and
+        `v ∈ Icc (-1 / 100) 0`, against any profile that is at least
+        `κ₀ * δ` and a Struwe piece of scale `δ` near `y_x`; about 400
+        lines, blocked by the first two building issues of the bottom.
+      - The schedules of *The schedules* with their `_def` lemmas,
+        smoothness, their values on `Iic (τ₁ + 1 / 4)` and at `τ_e`, the
+        ranges and the bounds on `λ`, `∂ŷ_h/∂p` and the ramps
+        (`Surround/GrowthProfile.lean`), about 300 lines, blocked by the
+        `struweLineJoin` building issue of #12909.
+      - `growthProfile` and `growthProfile_def`, smoothness, the pieces,
+        the cylinder radii, `growthProfile_eq_raisedProfile` and the
+        end leaf (same file), about 300 lines, blocked by the first two
+        and by the first building issue of the bottom.
+      - The bounds on each leaf as `exists_growthProfile_bounds` (same
+        file), about 300 lines, blocked by the third, by the bounds
+        building issue of the bottom and by that of #12909.
+      - The motion in `τ`, the speed and its second derivatives as
+        `exists_growthProfile_motion` (same file), about 400 lines,
+        blocked by the fourth, by the motion building issue of the
+        bottom and by those of #12886 and #12909. This item defines no
+        predicate; #12796 states the join with `IsMarginLeafFamily`
+        from these.
+
   *The join `M`–`S` (#12797).* The leaves of the chain between the
   leaf `u_m` of `M` and the first leaf of its `S`. Write
   `ℓ̂₀ = sqrtBendLabel α γ ℓ 0`, as in the item of `M`.
