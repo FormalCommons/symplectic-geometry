@@ -59,11 +59,11 @@ open TauCeti
 
 variable {M : Type} [TopologicalSpace M] [ChartedSpace (Fin 2 → ℂ) M]
   [IsManifold 𝓘(ℝ, Fin 2 → ℂ) ∞ M] [T2Space M] [CompactSpace M] [ConnectedSpace M]
+  [DecidableEq M]
   {σ : SmoothTwoForm 𝓘(ℝ, Fin 2 → ℂ) M} {J : SmoothAlmostComplexStructure 𝓘(ℝ, Fin 2 → ℂ) M}
   {B : Finset M} {π : B.complOpens → ℙ ℂ (Fin 2 → ℂ)} {δ : ℝ} {ψ : M → StdSpace (Fin 2) → M}
   {g : M → GL (Fin 2) ℂ}
 
-open Classical in
 /-- **One blowup step of a Lefschetz pencil with normalized base data.** Let `M` be compact,
 connected and Hausdorff, `σ` symplectic, `π` a Lefschetz pencil for `(σ, J)` with base locus `B`
 and normalized base data, and `b₀ ∈ B`. Then there are a compact connected Hausdorff manifold
