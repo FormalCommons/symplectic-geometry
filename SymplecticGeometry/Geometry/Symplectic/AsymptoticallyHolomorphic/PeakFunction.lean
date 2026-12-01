@@ -85,6 +85,8 @@ The model `∂̄` and `∂`, `SymplecticGeometry.modelDbar` and
   (`SymplecticGeometry.modelDbar_mul_gaussian_eq_zero_of_isComplexLinear`);
   `SymplecticGeometry.modelDel_gaussian`: its model `∂` at `z` is its value times
   `gaussianConnectionForm z`.
+* `SymplecticGeometry.norm_modelDbarWith_gaussian_le`: for a field `J` of structures, the model
+  `∂̄` of the Gaussian for `J` at `z` has norm at most `‖z‖ / 4 * ‖J z - J₀‖`.
 * `SymplecticGeometry.exists_jetNormAt_modelDbar_peakFunction_le`,
   `SymplecticGeometry.exists_jetNormAt_modelDbar_peakFunction_mul_le`: the **model `∂̄` bounds**,
   `jetNormAt ℝ r (modelDbar (peakFunction k)) z ≤ C * k ^ (-1 / 2) * (1 + ‖z‖) ^ N *
@@ -621,6 +623,29 @@ theorem modelDbar_mul_gaussian_eq_zero_of_isComplexLinear {ℓ : StdSpace ι →
     flatDbar_eq_zero_of_isComplexLinear hℓ]
   ext v
   simp
+
+/-- **The model `∂̄` of the Gaussian for a field of structures.** For a field `J` of real-linear
+endomorphisms of `StdSpace ι`, the model `∂̄` at `z` of `G = exp (-‖·‖ ^ 2 / 4)` for `J` has norm
+at most `‖z‖ / 4 * ‖J z - J₀‖`: it vanishes for the standard structure `J₀`
+(`SymplecticGeometry.modelDbar_gaussian`), and changing the structure adds
+`(i / 2) • (G z • gaussianConnectionForm z) ∘ (J z - J₀)`. -/
+theorem norm_modelDbarWith_gaussian_le (J : StdSpace ι → StdSpace ι →L[ℝ] StdSpace ι)
+    (z : StdSpace ι) :
+    ‖modelDbarWith J (fun y : StdSpace ι ↦ (Real.exp (-‖y‖ ^ 2 / 4) : ℂ)) z‖ ≤
+      ‖z‖ / 4 * ‖J z - stdComplexStructureCLM ι‖ := by
+  rw [modelDbarWith_eq_add J (fun _ ↦ stdComplexStructureCLM ι), ← modelDbar_def,
+    modelDbar_gaussian, Pi.zero_apply, zero_add, modelConnection_gaussian]
+  refine (ContinuousLinearMap.opNorm_comp_le _ _).trans
+    (mul_le_mul_of_nonneg_right ?_ (norm_nonneg _))
+  have hG : Real.exp (-‖z‖ ^ 2 / 4) ≤ 1 := Real.exp_le_one_iff.2 (by
+    have := sq_nonneg ‖z‖
+    linarith)
+  have hω := norm_gaussianConnectionForm_le z
+  have : 0 ≤ ‖gaussianConnectionForm z‖ := norm_nonneg _
+  rw [norm_smul, norm_smul, norm_mul, Complex.norm_I, mul_one,
+    Real.norm_of_nonneg (Real.exp_pos _).le]
+  norm_num
+  nlinarith [Real.exp_pos (-‖z‖ ^ 2 / 4)]
 
 /-! ### The model `∂̄` of the cut-off Gaussians -/
 

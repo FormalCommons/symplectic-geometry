@@ -584,6 +584,17 @@ theorem contMDiffOn_discBundlePolar :
 
 omit [FiniteDimensional ℝ EB] [IB.Boundaryless] in
 variable (IB) in
+include IB in
+/-- For an open set `U` of the disc bundle, the points `(φ, r)` with `π k r² < 1` that the polar
+map sends into `U` form an open set. -/
+theorem isOpen_inter_preimage_discBundlePolar {U : Set (discBundleOpens Q k)} (hU : IsOpen U) :
+    IsOpen ({p : ManifoldTotalSpace Circle (Fiber ℂ (PowerModel k) (PowerBundle Q k) ℂ) × ℝ |
+      π * k * p.2 ^ 2 < 1} ∩ discBundlePolar Q k ⁻¹' U) :=
+  (contMDiffOn_discBundlePolar IB Q k).continuousOn.isOpen_inter_preimage
+    (isOpen_lt (by fun_prop) continuous_const) hU
+
+omit [FiniteDimensional ℝ EB] [IB.Boundaryless] in
+variable (IB) in
 /-- The polar map is smooth at every point `(φ, r)` with `π k r² < 1`. -/
 theorem contMDiffAt_discBundlePolar
     {p : ManifoldTotalSpace Circle (Fiber ℂ (PowerModel k) (PowerBundle Q k) ℂ) × ℝ}

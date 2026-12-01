@@ -152,9 +152,7 @@ theorem flowOutMap_radialTime
     flowOutMap f hW ι e hk hε hkε hsrc he (φ, radialTime k ε r) =
       Ψ (discBundlePolar ((f : B → M) *ᵖ P) k (φ, r)) := by
   have hk' : (0 : ℝ) < k := Int.cast_pos.2 hk
-  have hr' : π * k * r ^ 2 < 1 :=
-    (mul_le_mul_of_nonneg_left (pow_le_pow_left₀ hr.le hrε 2) (mul_pos pi_pos hk').le).trans_lt
-      hkε
+  have hr' : π * k * r ^ 2 < 1 := pi_mul_mul_sq_lt_one_of_le hk'.le hkε hr.le hrε
   rw [flowOutMap_of_nonneg f hW ι e hk hε hkε hsrc he φ (radialTime_nonneg hk' hkε hr.le hrε),
     radialRadius_radialTime hk' hkε hr.le hr']
 
