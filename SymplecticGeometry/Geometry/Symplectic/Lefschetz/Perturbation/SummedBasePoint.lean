@@ -45,8 +45,8 @@ the summed pair at the centre is injective.
 * `SymplecticGeometry.IsUniformlyTransversePair.eventually_exists_basePoint_model_add_sum`: at a
   zero `x i` of `s₀ k`, the pencil map of the summed pair is `z ↦ g • [z]` in the chart at `x i`
   on the closed ball of radius `r / 2`; and for every almost complex structure `J'` that the
-  chart at `x i` pushes forward to the standard one on the ball of radius `r / 4`, there is a
-  chart `φ` centred at `x i`, pseudoholomorphic for `J'`, in which the pencil map is `y ↦ [φ y]`.
+  chart at `x i` pushes forward to the standard one on the ball of radius `r / 4`, the pencil
+  map, restricted to the complement of any finite set, has a pencil chart at `x i` for `J'`.
 * `IsUniformlyTransversePair.eventually_zeroOnePart_eq_zero_and_injective_add_sum`, in the
   namespace `SymplecticGeometry`: at such a zero `x i`, the `(0,1)`-parts for `J` of the
   derivatives of both components of the summed pair vanish, and the `(1,0)`-part
@@ -96,11 +96,10 @@ under `(D.chart k (x i)).symm` of the closed balls of radius `r` being pairwise 
 * for every `z ≠ 0` in the closed ball of radius `r / 2`, the pencil map of `s` at
   `(D.chart k (x i)).symm z` is `g • [w]`, for `w = (complexToRealEuclidean (Fin 2)).symm z`;
 * for every almost complex structure `J'` that `D.chart k (x i)` pushes forward to the standard
-  one on the ball of radius `r / 4`, there is a chart `φ` of `M` into `ℂ²` with `x i` in its
-  source and `φ (x i) = 0`, pseudoholomorphic on its source from `J'` to multiplication by `i`,
-  such that the pencil map of `s` is `[φ y]` at every point `y` of the source with
-  `φ y ≠ 0`. -/
-theorem eventually_exists_basePoint_model_add_sum
+  one on the ball of radius `r / 4`, and for every finite set `B`, the restriction of the pencil
+  map of `s` to the complement of `B` has a pencil chart at `x i` for `J'`
+  (`SymplecticGeometry.IsPencilChart`). -/
+theorem eventually_exists_basePoint_model_add_sum [T1Space M]
     (hg : ∀ (y : M) (v w : TangentSpace I y), inner ℝ v w = σ.eval₂ y v (J y w))
     (hα : IsCircleConnectionForm α) (hρ₀ : 0 < ρ₀) {η : ℝ}
     (hη : 0 < η) {s₀ : ∀ k : ℕ, Π y, PowerBundle P k y × PowerBundle P k y}
@@ -121,12 +120,8 @@ theorem eventually_exists_basePoint_model_add_sum
           (∀ z ∈ ball 0 (r / 4),
             J'.chartPushforward (D.chart k (x i)).toOpenPartialHomeomorph z =
               stdComplexStructureCLM (Fin 2)) →
-          ∃ φ : PartialDiffeomorph I 𝓘(ℝ, Fin 2 → ℂ) M (Fin 2 → ℂ) (⊤ : ℕ∞),
-            x i ∈ φ.source ∧ φ (x i) = 0 ∧
-            (∀ y ∈ φ.source, IsPseudoholomorphicAt J'
-              (SmoothAlmostComplexStructure.ofComplexManifold (Fin 2 → ℂ) (Fin 2 → ℂ)) φ y) ∧
-            ∀ y ∈ φ.source, ∀ hy : φ y ≠ 0, pencilMap k (s₀ k + ∑ j ∈ S, t j) y =
-              Projectivization.mk ℂ (φ y) hy := by
+          ∀ B : Finset M, ∃ φ, IsPencilChart J' B
+            (fun y : B.complOpens ↦ pencilMap k (s₀ k + ∑ j ∈ S, t j) y) (x i) φ := by
   filter_upwards [D.eventually_exists_generalLinearGroup_smul_eq_modelDel_reading hg hα hρ₀ hη hs
       (hs₁.eventually_differentiableAt_reading D) (hs₂.eventually_differentiableAt_reading D),
     Filter.eventually_ge_atTop k₀, Real.eventually_lt_mul_sqrt (r / 2) hρ₀]

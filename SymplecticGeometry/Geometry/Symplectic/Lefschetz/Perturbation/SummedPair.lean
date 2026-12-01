@@ -224,12 +224,11 @@ theorem pencilMap_add_sum_basePointCorrection_chart_symm
 /-- **A holomorphic chart of the summed pair at a corrected base point.** Under the hypotheses
 of `SymplecticGeometry.RescaledUnitaryCharts.pencilMap_add_sum_basePointCorrection_chart_symm`,
 let `0 < ρ ≤ r / 2` and let `J'` be an almost complex structure that `D.chart k (x i)` pushes
-forward to `J₀` on the ball of radius `ρ`. Then there is a chart `φ` of `M` into `ℂ²` with
-`x i` in its source and `φ (x i) = 0`, pseudoholomorphic on its source from `J'` to
-multiplication by `i`, such that the pencil map of `s + ∑ j ∈ S, t j` is `[φ y]` at every point
-`y` of the source where `φ y ≠ 0`. The chart is `D.criticalPointChart k (x i) ρ A`, for `A`
-the action of `g`. -/
-theorem exists_chart_add_sum_basePointCorrection
+forward to `J₀` on the ball of radius `ρ`. Then, for every finite set `B`, the restriction of
+the pencil map of `s + ∑ j ∈ S, t j` to the complement of `B` has a pencil chart `φ` at `x i`
+for `J'` (`SymplecticGeometry.IsPencilChart`). The chart is `D.criticalPointChart k (x i) ρ A`,
+for `A` the action of `g`. -/
+theorem exists_chart_add_sum_basePointCorrection [T1Space M]
     (D : RescaledUnitaryCharts P σ J α (Fin 2) k₀ ρ₀)
     (hk : k₀ ≤ k) (hrk : r / 2 < ρ₀ * √k)
     (ht : ∀ i ∈ S, ∀ y ∉ (D.chart k (x i)).symm '' ball 0 r, t i y = 0)
@@ -244,17 +243,12 @@ theorem exists_chart_add_sum_basePointCorrection
     {ρ : ℝ} (hρ : 0 < ρ) (hρr : ρ ≤ r / 2) {J' : SmoothAlmostComplexStructure I M}
     (hJ' : ∀ z ∈ ball 0 ρ,
       J'.chartPushforward (D.chart k (x i)).toOpenPartialHomeomorph z =
-        stdComplexStructureCLM (Fin 2)) :
-    ∃ φ : PartialDiffeomorph I 𝓘(ℝ, Fin 2 → ℂ) M (Fin 2 → ℂ) (⊤ : ℕ∞),
-      x i ∈ φ.source ∧ φ (x i) = 0 ∧
-      (∀ y ∈ φ.source, IsPseudoholomorphicAt J'
-        (SmoothAlmostComplexStructure.ofComplexManifold (Fin 2 → ℂ) (Fin 2 → ℂ)) φ y) ∧
-      ∀ y ∈ φ.source, ∀ hy : φ y ≠ 0, pencilMap k (s + ∑ j ∈ S, t j) y =
-        Projectivization.mk ℂ (φ y) hy := by
+        stdComplexStructureCLM (Fin 2)) (B : Finset M) :
+    ∃ φ, IsPencilChart J' B (fun y : B.complOpens ↦ pencilMap k (s + ∑ j ∈ S, t j) y) (x i) φ := by
   set A : (Fin 2 → ℂ) ≃ₗ[ℂ] (Fin 2 → ℂ) := DistribMulAction.toLinearEquiv ℂ (Fin 2 → ℂ) g
-  refine ⟨D.criticalPointChart k (x i) ρ A, D.mem_criticalPointChart_source_self hk _ hρ A,
-    D.criticalPointChart_apply_self hk _ ρ A,
-    fun y hy ↦ D.isPseudoholomorphicAt_criticalPointChart_of_mem_source hJ' hy,
+  refine ⟨D.criticalPointChart k (x i) ρ A, .of_apply_eq_mk
+    (D.mem_criticalPointChart_source_self hk _ hρ A) (D.criticalPointChart_apply_self hk _ ρ A)
+    (fun y hy ↦ D.isPseudoholomorphicAt_criticalPointChart_of_mem_source hJ' hy)
     fun y hy hy0 ↦ ?_⟩
   rw [criticalPointChart_source] at hy
   have hz0 : D.chart k (x i) y ≠ 0 := fun h ↦ hy0 (by simp [criticalPointChart_apply, h])
