@@ -34,6 +34,8 @@ Tau Ceti's own `criticalPoints` is the corresponding notion for real-valued func
   (`TauCeti.IsRegularPoint.congr_of_eventuallyEq`).
 * `IsLocalDiffeomorph.criticalSet_comp`: precomposing a map with a local diffeomorphism pulls
   its critical set back, by Tau Ceti's `IsLocalDiffeomorphAt.isRegularPoint_comp_iff`.
+* `SymplecticGeometry.criticalSet_comp_val`: the critical set of the restriction of a map to an
+  open subset is the preimage of the critical set of the map.
 * `SymplecticGeometry.image_val_criticalSet_comp_val`: the critical points of the restriction of
   a map to an open subset are those of the map that lie in the subset.
 * `SymplecticGeometry.isClosed_criticalSet`: the critical set of a `C¹` map into a
@@ -129,13 +131,17 @@ theorem _root_.IsLocalDiffeomorph.criticalSet_comp {n : WithTop ℕ∞}
   ext x
   simp [mem_criticalSet_iff, (hφ x).isRegularPoint_comp_iff hn]
 
+/-- A point of an open subset `U` is a critical point of the restriction of `f` to `U` exactly
+when it is a critical point of `f`. -/
+theorem criticalSet_comp_val (U : TopologicalSpace.Opens M) (f : M → N) :
+    criticalSet I I' (fun x : U ↦ f x) = Subtype.val ⁻¹' criticalSet I I' f :=
+  (isLocalDiffeomorph_subtype_val (I := I) (U := U) (n := 1)).criticalSet_comp one_ne_zero f
+
 /-- The critical points of the restriction of `f` to an open subset `U` are, as points of `M`,
 the critical points of `f` that lie in `U`. -/
 theorem image_val_criticalSet_comp_val (U : TopologicalSpace.Opens M) (f : M → N) :
     Subtype.val '' criticalSet I I' (fun x : U ↦ f x) = criticalSet I I' f ∩ U := by
-  rw [← Set.inter_comm, ← Subtype.image_preimage_coe]
-  exact congrArg _ ((isLocalDiffeomorph_subtype_val (I := I) (U := U) (n := 1)).criticalSet_comp
-    one_ne_zero (I' := I') f)
+  rw [criticalSet_comp_val, Set.image_preimage_eq_inter_range, Subtype.range_val]
 
 /-- Postcomposing a map with a `C^n` diffeomorphism (`n ≠ 0`) preserves regular points. -/
 theorem _root_.Diffeomorph.comp_isRegularPoint_iff {n : WithTop ℕ∞}
