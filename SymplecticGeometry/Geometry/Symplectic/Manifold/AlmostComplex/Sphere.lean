@@ -13,7 +13,7 @@ public import TauCeti.AlgebraicTopology.Singular.LocalHomology.Orientation.Smoot
 public import SymplecticGeometry.Topology.VectorBundle.Complex.ChernClass.Basic
 public import TauCeti.AlgebraicTopology.Cohomology.FundamentalClass
 import SymplecticGeometry.Analysis.Normed.Module.Conjugate
-import SymplecticGeometry.Geometry.Manifold.VectorBundle.Tangent.Sphere
+import TauCeti.Geometry.Manifold.Riemannian.Sphere.TangentBundle
 import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.EulerCharacteristic
 import SymplecticGeometry.Topology.VectorBundle.Complex.ChernClass.Sphere.Basic
 import SymplecticGeometry.Topology.VectorBundle.Complex.ChernClass.Sphere.Integrality
@@ -40,8 +40,9 @@ theorems assume that `n = 2 r + 2` is even and positive; `J` then orients the sp
   Tau Ceti's `TauCeti.eulerChar_sphere`.
 * `TauCeti.Bundle.ContinuousComplexStructure.two_nsmul_chernClass_sphere_eq_zero`: if `n = 2 j`
   with `j ≠ 0` even, then `2 c_j(J.Fiber) = 0`. The complexification `ℂ ⊗ TS^n` has total Chern
-  class `1`, since `TS^n` plus a trivial line is trivial (`sphereTangentProdHomeomorph`,
-  `Bundle.totalChernClass_complexification_eq_one`), and it is the sum of `J.Fiber` and of its
+  class `1`, since `TS^n` plus a trivial line is trivial
+  (`TauCeti.sphereTangentProdTrivialDiffeomorph`, `Bundle.totalChernClass_complexification_eq_one`),
+  and it is the sum of `J.Fiber` and of its
   conjugate (`TauCeti.Bundle.ContinuousComplexStructure.complexificationEquiv`). In degree `2 j`
   the Whitney formula keeps only `c_j(J.Fiber) + c_j(conj J.Fiber)`, because the cohomology of
   the sphere vanishes in the degrees between `0` and `n`
@@ -127,9 +128,10 @@ theorem two_nsmul_chernClass_sphere_eq_zero
     omega
   have hG' : finrank ℂ (Conjugate G) = r + 1 := Conjugate.finrank_complex.trans hG
   -- The complexification of the tangent bundle has total Chern class `1`.
-  have h₁ := totalChernClass_complexification_eq_one (sphereTangentProdEquiv n)
-    ((sphereTangentProdHomeomorph E n).continuous.congr fun v ↦ by
-      ext <;> simp)
+  have h₁ := totalChernClass_complexification_eq_one
+    (sphereTangentProdRealEquiv (E := E) (n := n))
+    ((sphereTangentProdTrivialDiffeomorph (k := 0)).continuous.congr fun v ↦ by
+      rw [sphereTangentProdTrivialDiffeomorph_apply, sphereTangentProdRealEquiv_apply])
   -- It is the sum of `J.Fiber` and of its conjugate.
   have := fun b ↦ FiberBundle.t2Space (G × Conjugate G) (J.Fiber ×ᵇ ConjugateBundle J.Fiber) b
   have := VectorBundle.isTopologicalAddGroup ℂ (G × Conjugate G)
