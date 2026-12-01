@@ -60,7 +60,7 @@ interior point `p` of `W`, the inclusion `toCompletion` of `W` is a local diffeo
 map near `(t, x)`, so the identity there is `PowerBundle.mpullback_radialMap_eq_completionForm`
 (`PowerBundle.mpullback_completionMap_completionEnd_apply`). In both cases a pointwise identity
 of pulled-back forms along the local diffeomorphism gives the identity of the forms
-(`IsLocalDiffeomorphAt.mpullback_apply_eq_of_comp_eventuallyEq`).
+(`TauCeti.mpullback_apply_eq_iff_of_comp_eventuallyEq`).
 
 ## Main results
 
@@ -405,7 +405,8 @@ theorem mpullback_completionMap_toCompletion_apply (hW : IsStrongFilling σW U Y
     refine (hTo.mdifferentiableAt_comp_iff (by simp)).1 ?_
     rw [hGι]
     exact hιs.mdifferentiableAt (by simp)
-  refine hTo.mpullback_apply_eq_of_comp_eventuallyEq (by simp) hGd (.of_eq hGι) ?_
+  refine (mpullback_apply_eq_iff_of_comp_eventuallyEq (hTo.mdifferentiableAt (by simp))
+    (hTo.isInvertible_mfderiv (by simp)).surjective hGd (.of_eq hGι)).2 ?_
   rw [← SmoothForm.coe_mpullback _ hιs, hισ, hW.mpullback_toCompletion_completionForm_apply]
 
 
@@ -510,7 +511,8 @@ theorem mpullback_completionMap_completionEnd_apply (hk : 0 < k) (hα : IsCircle
   have hEnd := hW.isLocalDiffeomorphOn_completionEnd ⟨(t, x), htc, trivial⟩
   have hGd := (isLocalDiffeomorphAt_completionMap_completionEnd f hW ι hk hε hkε hsrc e he hεr
     hcollar ht htT x).mdifferentiableAt (by simp)
-  refine hEnd.mpullback_apply_eq_of_comp_eventuallyEq (by simp) hGd heq ?_
+  refine (mpullback_apply_eq_iff_of_comp_eventuallyEq (hEnd.mdifferentiableAt (by simp))
+    (hEnd.isInvertible_mfderiv (by simp)).surjective hGd heq).2 ?_
   rw [mpullback_comp_at (hΦt.mdifferentiableAt (by simp))
     ((contMDiff_subtypeVal (n := 1)).mdifferentiableAt one_ne_zero),
     ← SmoothForm.coe_mpullback _ contMDiff_subtypeVal]
@@ -612,7 +614,7 @@ theorem isSymplecticMap_truncationInteriorDiffeomorph (hk : 0 < k)
       hιinj hband hcover ▸ q.isLocalDiffeomorph z)
   rw [SmoothForm.coe_mpullback, SmoothForm.coe_mpullback, SmoothForm.coe_mpullback,
     ← mpullback_comp_at (q.contMDiff.mdifferentiableAt (by simp))
-    ((contMDiff_subtypeVal (n := 1)).mdifferentiableAt one_ne_zero),
+      ((contMDiff_subtypeVal (n := 1)).mdifferentiableAt one_ne_zero),
     ← mpullback_comp_at
       (((𝓡∂ (n + 1)).isLocalDiffeomorph_subtypeVal_interior (n := ∞)).contMDiff.mdifferentiableAt
         (by simp))
