@@ -69,30 +69,9 @@ theorem isNondegenerateCriticalPoint_re_apply_self_of_ker_eq_bot (q : V →L[ℂ
   · rw [QuadraticMap.nondegenerate_iff_radical_eq_bot,
       q.radical_hessianQuadraticForm_re_apply_self, hq, Submodule.restrictScalars_bot]
 
-variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℂ E]
+section NormedSpace
 
-/-- A vector `v` lies in the radical of the Hessian of `z ↦ a ‖z‖ ^ 2 + Re (q z z)` exactly when
-the complex linear functional `(q.flip + q) v` is `-2 a` times the inner product with `v`. -/
-theorem mem_radical_hessianQuadraticForm_mul_norm_sq_add_re_apply_self_iff
-    (q : E →L[ℂ] E →L[ℂ] ℂ) (a : ℝ) (x v : E) :
-    v ∈ (hessianQuadraticForm (fun z ↦ a * ‖z‖ ^ 2 + (q z z).re) x).radical ↔
-      ∀ u, (q.flip + q) v u = -(2 * a) * ⟪v, u⟫_ℂ := by
-  have hpolar (u : E) :
-      QuadraticMap.polar (hessianQuadraticForm (fun z ↦ a * ‖z‖ ^ 2 + (q z z).re) x) v u =
-        2 * (2 * a * (⟪v, u⟫_ℂ).re + ((q.flip + q) v u).re) := by
-    simp only [QuadraticMap.polar, q.hessianQuadraticForm_mul_norm_sq_add_re_apply_self,
-      norm_add_sq (𝕜 := ℂ), map_add, add_apply, flip_apply, add_re, RCLike.re_to_complex]
-    ring
-  rw [QuadraticMap.radical_eq_ker_polarBilin, LinearMap.mem_ker, LinearMap.ext_iff]
-  simp only [QuadraticMap.polarBilin_apply_apply, LinearMap.zero_apply, hpolar]
-  refine ⟨fun h u ↦ ?_, fun h u ↦ ?_⟩
-  · have h1 := h u
-    have h2 := h (I • u)
-    simp only [map_smul, inner_smul_right, smul_eq_mul, mul_re, I_re, I_im] at h1 h2
-    generalize (q.flip + q) v u = p at h1 h2
-    apply Complex.ext <;> simp <;> linarith
-  · rw [h u]
-    simp
+variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E]
 
 /-- For `w ≠ 0`, the function `z ↦ -log ‖w + q z z‖` is `C²` at the origin. -/
 theorem contDiffAt_neg_log_norm_add_apply_self (q : E →L[ℂ] E →L[ℂ] ℂ) {w : ℂ} (hw : w ≠ 0) :
@@ -136,6 +115,33 @@ theorem hessianQuadraticForm_neg_log_norm_add_apply_self (q : E →L[ℂ] E →L
     sub_zero, map_zero, smul_eq_mul, add_apply, flip_apply, bilinearRestrictScalars_apply_apply,
     Complex.inner, div_re, Complex.sq_norm, mul_re, conj_re, conj_im, add_re, add_im, zero_re]
   ring
+
+end NormedSpace
+
+variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℂ E]
+
+/-- A vector `v` lies in the radical of the Hessian of `z ↦ a ‖z‖ ^ 2 + Re (q z z)` exactly when
+the complex linear functional `(q.flip + q) v` is `-2 a` times the inner product with `v`. -/
+theorem mem_radical_hessianQuadraticForm_mul_norm_sq_add_re_apply_self_iff
+    (q : E →L[ℂ] E →L[ℂ] ℂ) (a : ℝ) (x v : E) :
+    v ∈ (hessianQuadraticForm (fun z ↦ a * ‖z‖ ^ 2 + (q z z).re) x).radical ↔
+      ∀ u, (q.flip + q) v u = -(2 * a) * ⟪v, u⟫_ℂ := by
+  have hpolar (u : E) :
+      QuadraticMap.polar (hessianQuadraticForm (fun z ↦ a * ‖z‖ ^ 2 + (q z z).re) x) v u =
+        2 * (2 * a * (⟪v, u⟫_ℂ).re + ((q.flip + q) v u).re) := by
+    simp only [QuadraticMap.polar, q.hessianQuadraticForm_mul_norm_sq_add_re_apply_self,
+      norm_add_sq (𝕜 := ℂ), map_add, add_apply, flip_apply, add_re, RCLike.re_to_complex]
+    ring
+  rw [QuadraticMap.radical_eq_ker_polarBilin, LinearMap.mem_ker, LinearMap.ext_iff]
+  simp only [QuadraticMap.polarBilin_apply_apply, LinearMap.zero_apply, hpolar]
+  refine ⟨fun h u ↦ ?_, fun h u ↦ ?_⟩
+  · have h1 := h u
+    have h2 := h (I • u)
+    simp only [map_smul, inner_smul_right, smul_eq_mul, mul_re, I_re, I_im] at h1 h2
+    generalize (q.flip + q) v u = p at h1 h2
+    apply Complex.ext <;> simp <;> linarith
+  · rw [h u]
+    simp
 
 /-- For `w ≠ 0` and real `c`, the origin is a critical point of
 `z ↦ -log ‖w + q z z‖ + c ‖z‖ ^ 2`. -/
