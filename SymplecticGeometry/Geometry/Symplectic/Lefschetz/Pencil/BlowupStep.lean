@@ -127,17 +127,15 @@ theorem IsNormalizedBaseData.exists_blowup (hσ : σ.IsSymplectic) (hP : IsLefsc
     Blowup.card_blowdownPreimage_add_one hb₀,
     ⟨_, _, _, hD.blowup hb₀ hψ hh hJψ (image_mono (closedBall_subset_ball hlε))⟩,
     Blowup.contMDiff_blowdown_real c, Blowup.isPseudoholomorphic_blowdown c J _,
-    ⟨Blowup.exceptionalDivisor c, Blowup.isClosed_exceptionalDivisor c, ?_,
-      ⟨Blowup.offDivisorOpens c, Blowup.puncturedOpens c, Blowup.coe_offDivisorOpens c, ?_,
+    ⟨Blowup.exceptionalDivisor c, Blowup.isClosed_exceptionalDivisor c,
+      Blowup.image_blowdown_exceptionalDivisor c,
+      ⟨Blowup.offDivisorOpens c, Blowup.puncturedOpens c, Blowup.coe_offDivisorOpens c,
+        Blowup.coe_puncturedOpens c,
         Blowup.blowdownRealDiffeomorph c, Blowup.coe_blowdownRealDiffeomorph_apply c⟩, ?_⟩,
     Blowup.bijOn_blowdown_blowdownPreimage B, Blowup.bijOn_blowdown_criticalSet_pencilMap hπ hb₀,
     fun t ↦ ⟨Blowup.fiberClosureHomeomorph c π (g b₀) t hb₀ hπs hπ,
       Blowup.coe_fiberClosureHomeomorph_apply hb₀ hπs hπ⟩,
     fun hM ↦ hψ.isReversedProjectiveSum_succ hh hJψ hM⟩
-  · ext y
-    simp [Blowup.exceptionalDivisor_def, Blowup.blowdown_ofDirection, eq_comm]
-  · ext x
-    simp [Blowup.mem_puncturedOpens]
   · intro x hx
     exact ⟨⟨_, (Blowup.blowdown_mem_complOpens_iff hx).2 (Finset.mem_complOpens.1 x.property)⟩,
       rfl, Blowup.pencilMap_of_notMem hx _⟩

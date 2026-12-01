@@ -6859,6 +6859,171 @@ containing `ι '' closedBall 0 1`:
         predicate; #12796 states the join with `IsMarginLeafFamily`
         from these.
 
+  - *The cut of a leaf by a cylinder over `s` (#12964).* One operation
+    on leaves written over `s`, `t = g s`: replace the part of the leaf
+    below the height `θ` by the cylinder `t = θ`, with a corner of width
+    `W` in `t`. The ramp of `N` is one case of it, and #12965 applies it
+    to the leaves of #12910. Write `F`, `κ` as in the item of `N`;
+    besides the properties listed there, `F'` is continuous, `F'' = 0`
+    off `Ioo 0 1`, and `F' x ≥ 2 * x - 1` on `Icc 0 1` (from `F'' ≤ 2`
+    and `F' 1 = 1`), so `1 - κ = F 1 ≥ 1 / 4` and `κ ≤ 3 / 4`.
+    - *The formula*, in a new file `Surround/CylinderCut.lean`,
+      importing `Surround/RampFamily.lean`: for `θ`, `W`, `t`,
+      `cylinderCut θ W t = θ + W * F ((t - θ) / W + κ)`, with
+      `cylinderCut_def`. Write `x = (t - θ) / W + κ`. The cut of the
+      leaf `g` is `T s = cylinderCut θ W (g s)`: a function of the
+      value `g s` alone, so every statement below is pointwise in `s`.
+      For fixed `θ` and `0 < W`, `t ↦ cylinderCut θ W t` is a smoothed
+      `max θ t`, monotone and convex, with derivative `F' x ∈ Icc 0 1`
+      and second derivative `F'' x / W ∈ Icc 0 (2 / W)`.
+    - *Exact values and bounds*, for `0 < W`:
+      - `θ ≤ cylinderCut θ W t`, from `0 ≤ F`, and
+        `t ≤ cylinderCut θ W t`, from `F x ≥ x - κ` (the difference
+        `F x - (x - κ)` is nonincreasing and vanishes on `Ici 1`);
+      - `cylinderCut θ W t = θ` for `t ≤ θ - κ * W` (`x ≤ 0`), and
+        `cylinderCut θ W t = t` for `θ + (1 - κ) * W ≤ t` (`x ≥ 1`);
+      - so two values `t₁`, `t₂ ≤ θ - κ * W` have the same cut, and two
+        leaves `g₁`, `g₂` have the same cut wherever, at each `s`,
+        `g₁ s = g₂ s` or both are at most `θ - κ * W`. The corner is the
+        set of `s` with `g s ∈ Ioo (θ - κ * W) (θ + (1 - κ) * W)`.
+    - *The ramp of `N` is a cut.* For `0 < A` and every `u`, `s`,
+      `cylinderCut (A - u / 128) A ((s - u) / 64) = rampLeafSq A u s`,
+      as both have the same argument of `F`:
+      `((s - u) / 64 - A + u / 128) / A + κ = (s - p u) / (64 * A)`.
+      With `u = 1` and `A = θ + 1 / 128 > 0` this is the cut of the
+      standard line `(s - 1) / 64` at height `θ` and width
+      `θ + 1 / 128`, which is `rampLeafSq (θ + 1 / 128) 1 s`, the
+      `x = (s - p) / (64 * a)` of the upper stretch. How it is used:
+      with the locality above, `cylinderCut_comp_eq_rampLeafSq`: if,
+      at every `s`, either `g s = (s - u) / 64` or both `g s` and
+      `(s - u) / 64` are at most `A * (1 - κ) - u / 128`, then
+      `cylinderCut (A - u / 128) A (g s) = rampLeafSq A u s`. For a leaf
+      `g` with `0 ≤ g'` that is the standard leaf of label `u` from
+      `s₀` on, the hypothesis holds once
+      `(s₀ - u) / 64 ≤ A * (1 - κ) - u / 128`; for `u = 1` and
+      `A = θ + 1 / 128` this reads
+      `(s₀ - 1) / 64 ≤ (1 - κ) * θ - κ / 128`. Past that height the cut
+      of `g` is the leaf `θ` of the upper stretch, whose bounds are
+      those of #12800; nothing of the ramp of `N` is proved again.
+    - *Derivatives in the parameters.* On `univ ×ˢ Ioi 0 ×ˢ univ`,
+      `cylinderCut` is smooth in `(θ, W, t)`, as `F` is, so the cut is
+      smooth in `(θ, W, s)` and in any parameter `λ` of `g` wherever `g`
+      is and `0 < W`. With `n x = F x - F' x * (x - κ)`:
+      - `∂/∂t = F' x`, `∂/∂θ = 1 - F' x` and `∂/∂W = n x`, all three in
+        `Icc 0 1`. `n` vanishes on `Iic 0` and on `Ici 1`, and
+        `n' x = -F'' x * (x - κ)`, so `n` rises on `Icc 0 κ` and falls
+        on `Icc κ 1`: `0 ≤ n x ≤ F κ ≤ κ ^ 2`. On the cylinder only `θ`
+        moves the cut, on the part `x ≥ 1` only `g`, and `W` only on the
+        corner.
+      - Every second derivative is `F'' x / W` times a product: for `a`,
+        `b` among `θ`, `W`, `t`, `∂²/∂a∂b = F'' x / W * ℓ_a * ℓ_b` with
+        `ℓ_θ = -1`, `ℓ_W = -(x - κ)`, `ℓ_t = 1`, and `|x - κ| ≤ 1` where
+        `F'' x ≠ 0`. So `∂²/∂θ² = F'' x / W ∈ Icc 0 (2 / W)` and
+        `∂²/∂W² = F'' x * (x - κ) ^ 2 / W ∈ Icc 0 (2 / W)`.
+      - For a family, with `θ`, `W` and `g` depending on a parameter
+        `τ` (and `g` on `s`), the chain rule gives, at `x` taken at
+        `g τ s`,
+        `T_τ = (1 - F' x) * θ_τ + n x * W_τ + F' x * g_τ` and
+        `T_ττ = (1 - F' x) * θ_ττ + n x * W_ττ + F' x * g_ττ + F'' x / W * ℓ ^ 2`
+        with `ℓ = g_τ - θ_τ - (x - κ) * W_τ`, and the same with `τ`
+        replaced by `s` in one or both places (`θ` and `W` do not depend
+        on `s`, so `T_s = F' x * g_s` and
+        `T_ss = F' x * g_ss + F'' x / W * g_s ^ 2`). As the weights
+        `1 - F' x` and `F' x` add up to `1`, the speed `T_τ` lies
+        between `θ_τ` and `g_τ`, up to `n x * W_τ ∈ Icc 0 W_τ` when
+        `0 ≤ W_τ`; and `|T_ττ|` is at most
+        `|θ_ττ| + |W_ττ| + |g_ττ| + 2 * (|g_τ| + |θ_τ| + |W_τ|) ^ 2 / W`,
+        whose last term is nonzero only on the corner. These are the
+        forms in which #12965 reads the speed of its family and its
+        second derivatives in the scale of the speed, as *The motion in
+        `θ`* of the upper stretch does for `rampLeafSq`: with
+        `θ = A - u / 128` and `W = A`, `∂/∂θ + ∂/∂W = 1 - F' x + n x`
+        is the `m x` there.
+    - *Slopes over `y`.* Write `ρ_g = √g`, `ρ = √T` over `y` with
+      `s = y ^ 2`, primes in `y`, and assume `0 < g` and `0 ≤ g_s`. Then
+      `ρ ≥ max (√θ) ρ_g`, and from `ρ * ρ' = y * T_s = F' x * ρ_g * ρ_g'`:
+      `0 ≤ ρ' ≤ ρ_g'` and `ρ * ρ' ≤ ρ_g * ρ_g'`, everywhere, with no
+      condition on `W`. With `s * g_s ^ 2 = ρ_g ^ 2 * ρ_g' ^ 2` and
+      `ρ * ρ'' = T_s + 2 * s * T_ss - ρ' ^ 2`,
+      `ρ * ρ'' = F' x * (ρ_g * ρ_g'' + ρ_g' ^ 2) + 2 * F'' x * ρ_g ^ 2 * ρ_g' ^ 2 / W - ρ' ^ 2`,
+      so `ρ * |ρ''| ≤ ρ_g * |ρ_g''| + ρ_g' ^ 2 + 4 * ρ_g ^ 2 * ρ_g' ^ 2 / W`,
+      the last term only on the corner. The corner costs the term of
+      order `s * g_s ^ 2 / W` that the bounds on `W` below control.
+    - *Margin.* Off the corner the cut has the margin of what it equals:
+      where `x ≤ 0`, `T = θ`, `T_s = 0`, `T_ss = 0`, margin `1 / 2` by
+      `isShapeLevelMarginAt_of_graph`; where `x ≥ 1`, `T`, `T_s`, `T_ss`
+      are those of `g` at `s` (`F' = 1`, `F'' = 0` there), so the
+      margin of the graph of `g` at `s`, as `IsShapeLevelMarginAt` of a
+      graph depends on `s`, `t`, `T'` and `T''` only. On the corner the
+      cut keeps a margin only in the sufficient form:
+      - `isShapeLevelMarginAt_cylinderCut`: for `0 < W`, `s ≥ 0`,
+        `ε ∈ Icc 0 (1 / 2)`, `g` `C²` at `s` with
+        `g_s + 2 * s * max g_ss 0 ≤ 1 - 2 * ε` and
+        `4 * s * g_s ^ 2 ≤ ε * W`, the graph of `T` has margin `ε / 2`
+        at `s`. Proof: `max T_ss 0 ≤ F' x * max g_ss 0 + F'' x / W * g_s ^ 2`,
+        so `T_s + 2 * s * max T_ss 0 ≤ F' x * (1 - 2 * ε) + ε ≤ 1 - ε`,
+        and `isShapeLevelMarginAt_of_graph`. Over `y` the hypotheses are
+        `ρ_g * ρ_g'' + ρ_g' ^ 2 ≤ 1 - 2 * ε` where `g_ss ≥ 0`,
+        `ρ_g * ρ_g' ≤ (1 - 2 * ε) * y` where `g_ss < 0`, and
+        `4 * ρ_g ^ 2 * ρ_g' ^ 2 ≤ ε * W`: the lower bound on `W` is
+        `4 / ε` times `s * g_s ^ 2` on the corner, and then
+        `ρ * |ρ''| ≤ ρ_g * |ρ_g''| + ρ_g' ^ 2 + ε` there.
+      - Where `g` has its margin only through the terms in `s * T' ^ 2`
+        of `isShapeLevelMarginAt_iff_of_graph`, that is, where it is
+        steep, the cut has no margin on its corner, for any `θ` and
+        `W`. At a point with `0 < s`, `0 < g s` and `F' x = 1 / 4`
+        (every corner has one, as `F'` is continuous from `0` to `1`),
+        `T_s + 2 * s * T_ss ≥ (g_s + 2 * s * g_ss) / 4` and
+        `s * T_s ^ 2 / T ≤ s * g_s ^ 2 / (16 * g)`, so the last
+        inequality of that iff, for any `ε ≥ 0`, forces
+        `ρ_g * ρ_g'' + ρ_g' ^ 2 / 2 ≤ 4`. A part of `g` with
+        `ρ_g'' ≥ 0` and `ρ_g' > 2 * √2`, such as a line of slope above
+        `3`, therefore cannot be under the corner:
+        `not_isShapeLevelMarginAt_cylinderCut` states this. The reason
+        is the shape of the corner, not its width: where `F' x = 1 / 4`,
+        `ρ * ρ''` is at least a quarter of `ρ_g * ρ_g'' + ρ_g' ^ 2`
+        less `ρ' ^ 2 ≤ ρ_g' ^ 2 / 16`, while the margin over `y`
+        (`isShapeLevelMarginAt_shapeGraphOverR_iff`) allows it at most
+        `1 + ρ' ^ 2`.
+      - What #12965 can use. A cut whose corner rises through a leaf
+        `g` keeps a margin while the corner stays where `g` meets the
+        sufficient form above (on the leaves of #12910, the cylinder and
+        the lead-in, with `W` at least `4 / ε` times
+        `ρ_g ^ 2 * ρ_g' ^ 2` there), and again once the corner is on the
+        standard part. It cannot pass the heights of the steep parts of
+        those leaves: the line `y = ℓ' + d' * r` of #12909, of slope
+        `1 / d'` over `y`, and the parts beside it where `ρ_g'' ≥ 0`
+        and `ρ_g' > 2 * √2`. So step 2 of the route that #12965
+        proposes, a corner rising through the whole leaf, fails as
+        stated: before the corner reaches those heights, the family has
+        to make the leaf less steep there by another motion. Which
+        motion is for #12965.
+    - *Sources.* `CieliebakEliashberg2012`, §4.7, Propositions 4.33 and
+      4.34, the leaves of the model handle, with Proposition 4.30 for
+      margins read off a shape. The cut and its bounds generalize the ramp
+      of `N` and *The bounds on each leaf* of the upper stretch
+      (#12800), and are this design's.
+    - *Building issues*, in order, after the `rampLeafSq` building
+      issue of #12587, each with its blockers:
+      - `cylinderCut` and `cylinderCut_def`, its exact values and bounds
+        (`θ ≤`, `t ≤`, the values for `x ≤ 0` and `x ≥ 1`), the
+        identity with `rampLeafSq` and
+        `cylinderCut_comp_eq_rampLeafSq`, its smoothness on
+        `univ ×ˢ Ioi 0 ×ˢ univ`, and its first and second derivatives in
+        `(θ, W, t)` with the bounds on `F' x`, `n x` and
+        `F'' x / W * ℓ_a * ℓ_b` of *Derivatives in the parameters*, with
+        `F' x ≥ 2 * x - 1` and `κ ≤ 3 / 4` beside the other bounds of
+        the ramp (`Surround/CylinderCut.lean`), about 350 lines, blocked
+        by the `rampLeafSq` building issue of #12587.
+      - The bounds on a cut leaf: the slopes and `ρ * |ρ''|` of *Slopes
+        over `y`*, the margins off the corner,
+        `isShapeLevelMarginAt_cylinderCut` and
+        `not_isShapeLevelMarginAt_cylinderCut` (same file), about
+        300 lines, blocked by the first and by the building issues of
+        `isShapeLevelMarginAt_iff_of_graph`,
+        `isShapeLevelMarginAt_of_graph` and
+        `isShapeLevelMarginAt_shapeGraphOverR_iff`.
+
   *The join `M`–`S` (#12797).* The leaves of the chain between the
   leaf `u_m` of `M` and the first leaf of its `S`. Write
   `ℓ̂₀ = sqrtBendLabel α γ ℓ 0`, as in the item of `M`.

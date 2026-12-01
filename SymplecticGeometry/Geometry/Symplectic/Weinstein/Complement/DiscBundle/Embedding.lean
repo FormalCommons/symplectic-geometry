@@ -90,6 +90,8 @@ An injective local diffeomorphism is a diffeomorphism onto its range, which is o
   radial coordinates `(φ, u)` with `u < T`, `Θ` is `flowOutMap`.
 * `SymplecticGeometry.PowerBundle.discBundleEmbedding_discBundlePolar`: at the polar coordinates
   `(φ, r)` with `0 < r` and `π k r² < 1`, `Θ` is `flowOutMap` at `(φ, radialTime k ε r)`.
+* `SymplecticGeometry.PowerBundle.mem_range_discBundleEmbedding_iff`: off the zero set of `s`, the
+  range of `Θ` is the image of `flowOutMap` on the pairs `(φ, u)` with `u < T`.
 
 ## References
 
@@ -534,6 +536,32 @@ theorem injective_discBundleEmbedding :
     rw [← D.right_inv (hpos y₁ h₁).2.1, ← D.right_inv (hpos y₂ h₂).2.1,
       hinj (hpos y₁ h₁).1 (hpos y₂ h₂).1 h]
 
+
+omit [FiniteDimensional ℝ E] [IsManifold I ∞ M] in
+include h0 in
+/-- **The range of the disc bundle embedding off the zero set.** If `Ψ` sends the zero section
+into the zero set of `s`, a point `y` off that zero set lies in the range of
+`discBundleEmbedding` exactly when it is `flowOutMap (φ, u)` for some frame `φ` and some time
+`u < -log (1 - π k ε²)`. -/
+theorem mem_range_discBundleEmbedding_iff
+    {y : M} (hy : s y ≠ 0) :
+    y ∈ range (discBundleEmbedding f hW ι e hk hε hkε hsrc he) ↔
+      ∃ φ u, u < -log (1 - π * k * ε ^ 2) ∧ flowOutMap f hW ι e hk hε hkε hsrc he (φ, u) = y := by
+  constructor
+  · rintro ⟨v, rfl⟩
+    rcases (norm_nonneg ((ManifoldTotalSpace.homeomorph (PowerModel k)
+      (PowerBundle ((f : B → M) *ᵖ P) k)).symm v).snd).eq_or_lt with hv | hv
+    · -- On the zero section the map is `Ψ`, which lands in the zero set of `s`.
+      obtain ⟨φ, hφ⟩ := exists_discBundlePolar_norm_eq v
+      rw [discBundleEmbedding_of_norm_lt f hW ι e hk hε hkε hsrc he (hv ▸ hε), ← hφ, ← hv] at hy
+      exact absurd (apply_discBundlePolar_zero h0 φ) hy
+    · refine ⟨((discBundleRadialPartialDiffeomorph IB ((f : B → M) *ᵖ P) hk
+          hkε).toPartialEquiv.symm v).1, _,
+        discBundleRadialPartialDiffeomorph_symm_apply_snd_lt IB _ hk hkε hv, ?_⟩
+      rw [discBundleEmbedding_of_norm_pos f hW ι e hk hε hkε hsrc he hv]
+  · rintro ⟨φ, u, hu, rfl⟩
+    exact ⟨_, discBundleEmbedding_discBundleRadialPartialDiffeomorph f hW ι e hk hε hkε hsrc he
+      φ hu⟩
 
 omit [FiniteDimensional ℝ E] [IsManifold I ∞ M] in
 include hs h0 hι hpq hιW hεr hcollar hιinj hband in
