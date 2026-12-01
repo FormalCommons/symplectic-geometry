@@ -640,6 +640,35 @@ variable {E H M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [Topological
       (discBundleOpens ((f : B → M) *ᵖ P) k) M ∞}
   {s : Π x, PowerBundle P k x}
 
+omit [IsManifold I ∞ M] in
+/-- Let `φ` be a unitary frame of `PowerBundle (f *ᵖ P) k` over `y = π φ`, with
+`e y = AssociatedBundle.pullbackContinuousLinearEquiv ℂ f y`, such that the zero vector over `y`
+lies in the source of `Ψ`. If the Hadamard quotient of `p ↦ s (Ψ (discBundlePolar _ k p))` at
+`(φ, 0)` is the point `(f y, e y (c • φ 1))` of the total space of `PowerBundle P k`, for a real
+`c ≠ 0`, then `(φ, 0)` lies in `polarQuotientOpens`, since the quotient has norm `|c|`. -/
+theorem mk_zero_mem_polarQuotientOpens_of_totalSpaceMk_eq_smul_frame
+    {hs : ContMDiff I (I.prod 𝓘(ℝ, PowerModel k)) ∞
+      fun x ↦ TotalSpace.mk' (PowerModel k) x (s x)}
+    {h0 : ∀ b, s (Ψ (discBundleZeroSection IB ((f : B → M) *ᵖ P) k b)) = 0}
+    {φ : ManifoldTotalSpace Circle (Fiber ℂ (PowerModel k) (PowerBundle ((f : B → M) *ᵖ P) k) ℂ)}
+    (hφ : discBundleZeroSection IB ((f : B → M) *ᵖ P) k
+        ((ManifoldTotalSpace.homeomorph _ _).symm φ).proj ∈ Ψ.source)
+    {c : ℝ} (hc : c ≠ 0)
+    (hŝ : TotalSpace.mk' (PowerModel k) (Ψ (discBundlePolar ((f : B → M) *ᵖ P) k (φ, 0)))
+          (hadamardQuotient (IB.prod (𝓡 1)) (PowerModel k)
+            (fun p ↦ Ψ (discBundlePolar ((f : B → M) *ᵖ P) k p))
+            (fun p ↦ s (Ψ (discBundlePolar ((f : B → M) *ᵖ P) k p))) (φ, 0)) =
+        TotalSpace.mk' (PowerModel k) (f ((ManifoldTotalSpace.homeomorph _ _).symm φ).proj)
+          (AssociatedBundle.pullbackContinuousLinearEquiv (G := Circle) (P := P)
+            (F := PowerModel k) ℂ f ((ManifoldTotalSpace.homeomorph _ _).symm φ).proj
+            (c • ((ManifoldTotalSpace.homeomorph _ _).symm φ).snd.frame 1))) :
+    (φ, 0) ∈ polarQuotientOpens Ψ hs h0 := by
+  refine mk_zero_mem_polarQuotientOpens_iff.2 ⟨hφ, ?_⟩
+  rw [← norm_ne_zero_iff,
+    congrArg (fun z : TotalSpace (PowerModel k) (PowerBundle P k) ↦ ‖z.snd‖) hŝ,
+    AssociatedBundle.norm_pullbackContinuousLinearEquiv]
+  simp [norm_smul, hc]
+
 /-- **The difference of the polar primitives pulls back to zero on the slice.** Let `f : B → M`
 be smooth, `S` the bundle of unitary frames of `PowerBundle (f *ᵖ P) k`, and suppose that
 `polarQuotientOpens` contains the whole slice `r = 0`, and that at each frame `φ` over `y`, the
@@ -659,8 +688,7 @@ theorem mpullback_polarZeroSlice_polarPrimitiveDifference (hα : IsCircleConnect
     {c : ManifoldTotalSpace Circle
         (Fiber ℂ (PowerModel k) (PowerBundle ((f : B → M) *ᵖ P) k) ℂ) → ℝ}
     (hc : ∀ φ, 0 < c φ)
-    (hŝ :
-      ∀ φ, TotalSpace.mk' (PowerModel k) (Ψ (discBundlePolar ((f : B → M) *ᵖ P) k (φ, 0)))
+    (hŝ : ∀ φ, TotalSpace.mk' (PowerModel k) (Ψ (discBundlePolar ((f : B → M) *ᵖ P) k (φ, 0)))
           (hadamardQuotient (IB.prod (𝓡 1)) (PowerModel k)
             (fun p ↦ Ψ (discBundlePolar ((f : B → M) *ᵖ P) k p))
             (fun p ↦ s (Ψ (discBundlePolar ((f : B → M) *ᵖ P) k p))) (φ, 0)) =
@@ -692,9 +720,11 @@ variable [I.Boundaryless] in
 /-- **A primitive of the difference of the polar primitives near the slice.** Over a compact
 Hausdorff base `B`, under the hypotheses of `isClosed_polarPrimitiveDifference` (for the
 pulled-back connection form `f^* α` on `f *ᵖ P`) and of
-`mpullback_polarZeroSlice_polarPrimitiveDifference`, there are `r₂ > 0`, with the band
-`|r| < r₂` of `S × ℝ` inside `polarQuotientOpens`, and a function `g₀ : S × ℝ → ℝ`, smooth on
-that band, whose differential at each point `p` of the band is the value of
+`mpullback_polarZeroSlice_polarPrimitiveDifference`, except that the zero section is asked to
+lie in the source of `Ψ` in place of the slice lying in `polarQuotientOpens` (which then holds
+by `mk_zero_mem_polarQuotientOpens_of_totalSpaceMk_eq_smul_frame`), there are `r₂ > 0`, with
+the band `|r| < r₂` of `S × ℝ` inside `polarQuotientOpens`, and a function `g₀ : S × ℝ → ℝ`,
+smooth on that band, whose differential at each point `p` of the band is the value of
 `polarPrimitiveDifference` at `p`. -/
 theorem exists_pos_mfderiv_eq_polarPrimitiveDifference [CompactSpace B] [T2Space B] (hk : k ≠ 0)
     (hα : IsCircleConnectionForm α) {σ : SmoothTwoForm I M} (hασ : hα.curvature = -(2 * π) • σ)
@@ -708,12 +738,11 @@ theorem exists_pos_mfderiv_eq_polarPrimitiveDifference [CompactSpace B] [T2Space
     (hs : ContMDiff I (I.prod 𝓘(ℝ, PowerModel k)) ∞
       fun x ↦ TotalSpace.mk' (PowerModel k) x (s x))
     (h0 : ∀ b, s (Ψ (discBundleZeroSection IB ((f : B → M) *ᵖ P) k b)) = 0)
-    (hX : ∀ φ, (φ, 0) ∈ polarQuotientOpens Ψ hs h0)
+    (hsrc : ∀ b, discBundleZeroSection IB ((f : B → M) *ᵖ P) k b ∈ Ψ.source)
     {c : ManifoldTotalSpace Circle
         (Fiber ℂ (PowerModel k) (PowerBundle ((f : B → M) *ᵖ P) k) ℂ) → ℝ}
     (hc : ∀ φ, 0 < c φ)
-    (hŝ :
-      ∀ φ, TotalSpace.mk' (PowerModel k) (Ψ (discBundlePolar ((f : B → M) *ᵖ P) k (φ, 0)))
+    (hŝ : ∀ φ, TotalSpace.mk' (PowerModel k) (Ψ (discBundlePolar ((f : B → M) *ᵖ P) k (φ, 0)))
           (hadamardQuotient (IB.prod (𝓡 1)) (PowerModel k)
             (fun p ↦ Ψ (discBundlePolar ((f : B → M) *ᵖ P) k p))
             (fun p ↦ s (Ψ (discBundlePolar ((f : B → M) *ᵖ P) k p))) (φ, 0)) =
@@ -732,6 +761,8 @@ theorem exists_pos_mfderiv_eq_polarPrimitiveDifference [CompactSpace B] [T2Space
           ∀ v : TangentSpace ((IB.prod (𝓡 1)).prod 𝓘(ℝ)) p,
             mfderiv ((IB.prod (𝓡 1)).prod 𝓘(ℝ)) 𝓘(ℝ) g₀ p v =
               (polarPrimitiveDifference k α hα (hα.mpullback_pullbackLift f) hs h0).val p ![v] := by
+  have hX (φ) : (φ, 0) ∈ polarQuotientOpens Ψ hs h0 :=
+    mk_zero_mem_polarQuotientOpens_of_totalSpaceMk_eq_smul_frame f (hsrc _) (hc φ).ne' (hŝ φ)
   exact SmoothEmbedding.exists_pos_mfderiv_eq_of_mpullback_eq_zero (polarZeroSlice Ψ hs h0 hX)
     (coe_polarZeroSlice_apply hX)
     (isClosed_polarPrimitiveDifference k α hk hα _ hασ hcurv hΨ hs h0)
@@ -754,44 +785,11 @@ variable {E H M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [Topological
       (discBundleOpens ((f : B → M) *ᵖ P) k) M ∞}
   {s : Π x, PowerBundle P k x}
 
-omit [IsManifold I ∞ M] in
-/-- Let `φ` be a unitary frame of `PowerBundle (f *ᵖ P) k` over `y = π φ`, with
-`e y = AssociatedBundle.pullbackContinuousLinearEquiv ℂ f y`, such that the zero vector over `y`
-lies in the source of `Ψ`. If the Hadamard quotient of `p ↦ s (Ψ (discBundlePolar _ k p))` at
-`(φ, 0)` is the point `(f y, e y (c • φ 1))` of the total space of `PowerBundle P k`, for a real
-`c ≠ 0`, then `(φ, 0)` lies in `polarQuotientOpens`, since the quotient has norm `|c|`. -/
-theorem mk_zero_mem_polarQuotientOpens_of_totalSpaceMk_eq_smul_frame
-    {hs : ContMDiff I (I.prod 𝓘(ℝ, PowerModel k)) ∞
-      fun x ↦ TotalSpace.mk' (PowerModel k) x (s x)}
-    {h0 : ∀ b, s (Ψ (discBundleZeroSection IB ((f : B → M) *ᵖ P) k b)) = 0}
-    {φ :
-      ManifoldTotalSpace Circle (Fiber ℂ (PowerModel k) (PowerBundle ((f : B → M) *ᵖ P) k) ℂ)}
-    (hφ : discBundleZeroSection IB ((f : B → M) *ᵖ P) k
-        ((ManifoldTotalSpace.homeomorph _ _).symm φ).proj ∈ Ψ.source)
-    {c : ℝ} (hc : c ≠ 0)
-    (hŝ : TotalSpace.mk' (PowerModel k) (Ψ (discBundlePolar ((f : B → M) *ᵖ P) k (φ, 0)))
-          (hadamardQuotient (IB.prod (𝓡 1)) (PowerModel k)
-            (fun p ↦ Ψ (discBundlePolar ((f : B → M) *ᵖ P) k p))
-            (fun p ↦ s (Ψ (discBundlePolar ((f : B → M) *ᵖ P) k p))) (φ, 0)) =
-        TotalSpace.mk' (PowerModel k) (f ((ManifoldTotalSpace.homeomorph _ _).symm φ).proj)
-          (AssociatedBundle.pullbackContinuousLinearEquiv (G := Circle) (P := P)
-            (F := PowerModel k) ℂ f ((ManifoldTotalSpace.homeomorph _ _).symm φ).proj
-            (c • ((ManifoldTotalSpace.homeomorph _ _).symm φ).snd.frame 1))) :
-    (φ, 0) ∈ polarQuotientOpens Ψ hs h0 := by
-  refine mk_zero_mem_polarQuotientOpens_iff.2 ⟨hφ, ?_⟩
-  rw [← norm_ne_zero_iff,
-    congrArg (fun z : TotalSpace (PowerModel k) (PowerBundle P k) ↦ ‖z.snd‖) hŝ,
-    AssociatedBundle.norm_pullbackContinuousLinearEquiv]
-  simp [norm_smul, hc]
-
 variable [I.Boundaryless] in
 /-- **Giroux's Lemma 7, near the zero set.** Over a compact Hausdorff base `B`, for a Hausdorff
-`M` and under the hypotheses of `exists_pos_mfderiv_eq_polarPrimitiveDifference`, with the
-slice condition there replaced by the zero section lying in the source of `Ψ` (the slice then
-lies in `polarQuotientOpens` by
-`mk_zero_mem_polarQuotientOpens_of_totalSpaceMk_eq_smul_frame`), there are a function
-`h : M → ℝ`, smooth where `s` does not vanish and with topological support in the target of
-`Ψ`, and `r₁ > 0`, with the band `|r| < r₁` of `S × ℝ` inside `polarQuotientOpens`, such that
+`M` and under the hypotheses of `exists_pos_mfderiv_eq_polarPrimitiveDifference`, there are a
+function `h : M → ℝ`, smooth where `s` does not vanish and with topological support in the target
+of `Ψ`, and `r₁ > 0`, with the band `|r| < r₁` of `S × ℝ` inside `polarQuotientOpens`, such that
 at each point `p = (φ, r)` with `0 < r < r₁`, the pull-back of `zeroSetPrimitive α k hα hs - dh`
 along `g = tubePolarMap` is the model primitive `spherePrimitive` of the pulled-back connection
 form: on each tangent vector `v` at `p`, the value of `zeroSetPrimitive α k hα hs` at `g p` on
@@ -813,8 +811,7 @@ theorem exists_zeroSetPrimitive_sub_mfderiv_eq_spherePrimitive [CompactSpace B] 
     {c : ManifoldTotalSpace Circle
         (Fiber ℂ (PowerModel k) (PowerBundle ((f : B → M) *ᵖ P) k) ℂ) → ℝ}
     (hc : ∀ φ, 0 < c φ)
-    (hŝ :
-      ∀ φ, TotalSpace.mk' (PowerModel k) (Ψ (discBundlePolar ((f : B → M) *ᵖ P) k (φ, 0)))
+    (hŝ : ∀ φ, TotalSpace.mk' (PowerModel k) (Ψ (discBundlePolar ((f : B → M) *ᵖ P) k (φ, 0)))
           (hadamardQuotient (IB.prod (𝓡 1)) (PowerModel k)
             (fun p ↦ Ψ (discBundlePolar ((f : B → M) *ᵖ P) k p))
             (fun p ↦ s (Ψ (discBundlePolar ((f : B → M) *ᵖ P) k p))) (φ, 0)) =
@@ -835,10 +832,8 @@ theorem exists_zeroSetPrimitive_sub_mfderiv_eq_spherePrimitive [CompactSpace B] 
             (show ℝ from mfderiv I 𝓘(ℝ) h (tubePolarMap Ψ hs h0 p)
               (mfderiv ((IB.prod (𝓡 1)).prod 𝓘(ℝ)) I (tubePolarMap Ψ hs h0) p v)) =
           (spherePrimitive k (hα.mpullback_pullbackLift f)).val p ![v] := by
-  have hX (φ) : (φ, 0) ∈ polarQuotientOpens Ψ hs h0 :=
-    mk_zero_mem_polarQuotientOpens_of_totalSpaceMk_eq_smul_frame f (hsrc _) (hc φ).ne' (hŝ φ)
   obtain ⟨r₂, hr₂, hband, g₀, hg₀, hdg₀⟩ :=
-    exists_pos_mfderiv_eq_polarPrimitiveDifference f hk hα hασ hcurv hΨ hs h0 hX hc hŝ
+    exists_pos_mfderiv_eq_polarPrimitiveDifference f hk hα hασ hcurv hΨ hs h0 hsrc hc hŝ
   obtain ⟨h, hsupp, hsmooth, hhg, -⟩ :=
     exists_tsupport_subset_target_and_apply_discBundlePolar_eq hr₂
       (fun p hp ↦ ⟨(hband hp).1, (hband hp).2.1⟩) hg₀
