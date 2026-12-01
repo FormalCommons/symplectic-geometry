@@ -50,9 +50,8 @@ the point directly.
 * `SymplecticGeometry.RescaledUnitaryCharts.quotientReading_peakPair_eqOn`: on the chart ball
   of radius `ρ₀ * √k`, the reading of the pencil quotient of the pair is `c` times the reading
   of `s` divided by the Gaussian;
-  `SymplecticGeometry.RescaledUnitaryCharts.quotientReading_peakPair_eventuallyEq` and
-  `SymplecticGeometry.RescaledUnitaryCharts.reading_mul_exp_eventuallyEq_quotientReading_peakPair`
-  are its forms near the centre, with the Gaussian `exp (-‖·‖ ^ 2 / 4)`.
+  `SymplecticGeometry.RescaledUnitaryCharts.quotientReading_peakPair_eventuallyEq` is its form
+  near the centre, with the inverse Gaussian `exp (‖·‖ ^ 2 / 4)`.
 * `SymplecticGeometry.RescaledUnitaryCharts.reading_fst_peakPair_ne_zero`,
   `SymplecticGeometry.RescaledUnitaryCharts.norm_quotientReading_peakPair_le`: on the unit ball
   the reading of the peak section has no zero, and the pencil quotient of the pair has norm at
@@ -163,16 +162,6 @@ theorem quotientReading_peakPair_eventuallyEq (hρ₀ : 0 < ρ₀) {k : ℕ} (hk
   exact ((D.quotientReading_peakPair_eqOn hk a c s).eventuallyEq_of_mem
     (isOpen_ball.mem_nhds (mem_ball_self (mul_pos hρ₀ (Real.sqrt_pos.2 hkpos))))).trans
     (div_peakFunction_eventuallyEq k (fun y ↦ c * D.reading k a s y) h6)
-
-/-- **The reading divided by the Gaussian, near the centre.** For `ρ₀ > 0`, `k₀ ≤ k` with
-`k ≠ 0` and `c ≠ 0`, near `0` the reading of `s` at `a` times `exp (‖y‖ ^ 2 / 4)` is `c⁻¹` times
-the reading of the pencil quotient of the pair `D.peakPair k a c s`. -/
-theorem reading_mul_exp_eventuallyEq_quotientReading_peakPair (hρ₀ : 0 < ρ₀) {k : ℕ}
-    (hk : k₀ ≤ k) (hk0 : k ≠ 0) (a : M) {c : ℂ} (hc : c ≠ 0) (s : Π y, PowerBundle P k y) :
-    (fun y ↦ D.reading k a s y * Real.exp (‖y‖ ^ 2 / 4)) =ᶠ[𝓝 0]
-      fun y ↦ c⁻¹ * D.quotientReading k a (D.peakPair k a c s) y := by
-  filter_upwards [D.quotientReading_peakPair_eventuallyEq hρ₀ hk hk0 a c s] with y hy
-  rw [hy, mul_assoc, inv_mul_cancel_left₀ hc]
 
 /-- **The peak section has no zero on the unit ball.** For `k₀ ≤ k` with `k ≠ 0`, the reading at
 `a` of the first component of the pair at `a`, the peak section at `a`, does not vanish at any

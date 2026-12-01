@@ -9,6 +9,7 @@ public import SymplecticGeometry.Geometry.Symplectic.Weinstein.Complement.Liouvi
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.Prod
 import TauCeti.Geometry.Manifold.ContMDiff.MFDeriv
 import SymplecticGeometry.Geometry.Manifold.VectorField.Prod
+import SymplecticGeometry.Geometry.Symplectic.Weinstein.Complement.Liouville.PolarNormal
 
 /-!
 # The derivative of the tube's polar map along the circle of the frame
@@ -34,6 +35,14 @@ quotient `q₀` of `u₀ p = d(discBundlePolar Q k)_p (ξ φ, 0)` along the pola
 of a section carried by a differential is the differential of its Hadamard quotient
 (`SymplecticGeometry.hadamardQuotient_mfderiv_apply_zero`).
 
+The value `q₀ (φ, 0)` itself is found from the factorization `u₀ (φ, r) = r • w r` of
+`PolarNormal.lean`, with `w r` the velocity on `i` of the line `z ↦ φ z` of the frame at `z = r`,
+continuous in `r` (`PowerBundle.mfderiv_discBundlePolar_rightFundamentalVectorField_eq_smul`,
+`PowerBundle.continuousAt_totalSpaceMk_mfderiv_discBundleFrameMap_ofReal`): the Hadamard quotient
+of such a product at `r = 0` is `w 0`
+(`SymplecticGeometry.hadamardQuotient_zero_eq_of_eventuallyEq_smul`), whose normal class to the
+zero section is the class of `φ i` (`PowerBundle.normalClass_mfderiv_discBundleFrameMap_zero`).
+
 ## Main results
 
 All in the namespace `SymplecticGeometry.PowerBundle`:
@@ -42,6 +51,12 @@ All in the namespace `SymplecticGeometry.PowerBundle`:
   `(φ, 0)` on `(ξ φ, 0)` is zero, and
   `mfderiv_comp_discBundlePolar_rightFundamentalVectorField_zero`: the same for
   `Ψ ∘ discBundlePolar Q k`.
+* `contMDiffAt_totalSpaceMk_mfderiv_rightFundamentalVectorField`: for a map `g'` from `S × ℝ`
+  smooth at `p`, `p ↦ (g' p, dg'_p (ξ p.1, 0))` is smooth at `p`; in particular
+  `contMDiffAt_totalSpaceMk_mfderiv_discBundlePolar_rightFundamentalVectorField`:
+  `p ↦ (discBundlePolar Q k p, u₀ p)` is smooth where `π k r² < 1`.
+* `normalClass_hadamardQuotient_mfderiv_discBundlePolar_rightFundamentalVectorField_zero`: the
+  normal class of `q₀ (φ, 0)` to the zero section is the class of `φ i`.
 * `contMDiffOn_totalSpaceMk_mfderiv_rightFundamentalVectorField`: `p ↦ (g p, u p)` is smooth on
   `W` as a map into the tangent bundle of `M`.
 * `smul_hadamardQuotient_mfderiv_rightFundamentalVectorField`: `u = r • q`, with `q` the Hadamard
@@ -113,6 +128,70 @@ variable {E H M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [Topological
   {I : ModelWithCorners ℝ E H} [TopologicalSpace M] [ChartedSpace H M]
   {Ψ : PartialDiffeomorph (IB.prod 𝓘(ℝ, PowerModel k)) I (discBundleOpens Q k) M ∞}
 
+omit [FiniteDimensional ℝ EB] [IB.Boundaryless] in
+/-- **The circle derivative of a smooth map on `S × ℝ` is smooth.** If `g` is smooth at `p` from
+`S × ℝ` to `M`, then `p ↦ (g p, dg_p (ξ p.1, 0))`, for the fundamental vector field `ξ` of
+`circleLieGenerator` on the frames, is smooth at `p` as a map into the tangent bundle of `M`. -/
+theorem contMDiffAt_totalSpaceMk_mfderiv_rightFundamentalVectorField [IsManifold I ∞ M]
+    {g : ManifoldTotalSpace Circle (Fiber ℂ (PowerModel k) (PowerBundle Q k) ℂ) × ℝ → M}
+    {p : ManifoldTotalSpace Circle (Fiber ℂ (PowerModel k) (PowerBundle Q k) ℂ) × ℝ}
+    (hg : ContMDiffAt ((IB.prod (𝓡 1)).prod 𝓘(ℝ)) I ∞ g p) :
+    ContMDiffAt ((IB.prod (𝓡 1)).prod 𝓘(ℝ)) I.tangent ∞
+      (fun p ↦ TotalSpace.mk' E (g p) (mfderiv ((IB.prod (𝓡 1)).prod 𝓘(ℝ)) I g p
+        (rightFundamentalVectorField (IB.prod (𝓡 1)) circleLieGenerator p.1, 0))) p := by
+  have h := ContMDiffAt.mfderiv_apply_sectionAlong (b := id) (n := ∞) (m := ∞) hg
+    (Manifold.contMDiff_prodVectorField
+      (PrincipalBundle.contMDiff_rightFundamentalVectorField (n := ∞) (by simp)
+        circleLieGenerator)
+      (Bundle.contMDiff_zeroSection ℝ (TangentSpace 𝓘(ℝ)))).contMDiffAt (by simp)
+  simp only [TauCeti.Manifold.prodVectorField_apply, id] at h
+  exact h
+
+omit [FiniteDimensional ℝ EB] [IB.Boundaryless] in
+/-- **The circle derivative of the polar map is smooth.** At a point `p = (φ, r)` of `S × ℝ` with
+`π k r² < 1`, the map `p ↦ (discBundlePolar Q k p, d(discBundlePolar Q k)_p (ξ p.1, 0))`, for the
+fundamental vector field `ξ` of `circleLieGenerator` on the frames, is smooth at `p` as a map
+into the tangent bundle of the disc bundle. -/
+theorem contMDiffAt_totalSpaceMk_mfderiv_discBundlePolar_rightFundamentalVectorField
+    {p : ManifoldTotalSpace Circle (Fiber ℂ (PowerModel k) (PowerBundle Q k) ℂ) × ℝ}
+    (hp : π * k * p.2 ^ 2 < 1) :
+    ContMDiffAt ((IB.prod (𝓡 1)).prod 𝓘(ℝ)) (IB.prod 𝓘(ℝ, PowerModel k)).tangent ∞
+      (fun p ↦ TotalSpace.mk' (EB × PowerModel k) (discBundlePolar Q k p)
+        (mfderiv ((IB.prod (𝓡 1)).prod 𝓘(ℝ)) (IB.prod 𝓘(ℝ, PowerModel k))
+          (discBundlePolar Q k) p
+          (rightFundamentalVectorField (IB.prod (𝓡 1)) circleLieGenerator p.1, 0))) p :=
+  contMDiffAt_totalSpaceMk_mfderiv_rightFundamentalVectorField (contMDiffAt_discBundlePolar IB hp)
+
+/-- **The Hadamard quotient of the circle derivative of the polar map on the slice.** For a
+unitary frame `φ` of the fibre of `PowerBundle Q k` over `x`, the Hadamard quotient at `(φ, 0)`
+of `p ↦ d(discBundlePolar Q k)_p (ξ p.1, 0)` along the polar map, for the fundamental vector
+field `ξ` of `circleLieGenerator` on the frames, has the normal class to the zero section that
+corresponds to `φ i` under `discBundleZeroSectionNormalEquiv`. -/
+theorem normalClass_hadamardQuotient_mfderiv_discBundlePolar_rightFundamentalVectorField_zero
+    (x : B) (φ : Fiber ℂ (PowerModel k) (PowerBundle Q k) ℂ x) :
+    (discBundleZeroSection IB Q k).isImmersion.normalClass x ENat.coe_top_ne_zero
+        (hadamardQuotient (IB.prod (𝓡 1)) (EB × PowerModel k)
+          (V := TangentSpace (IB.prod 𝓘(ℝ, PowerModel k))) (discBundlePolar Q k)
+          (fun p ↦ mfderiv ((IB.prod (𝓡 1)).prod 𝓘(ℝ)) (IB.prod 𝓘(ℝ, PowerModel k))
+            (discBundlePolar Q k) p
+            (rightFundamentalVectorField (IB.prod (𝓡 1)) circleLieGenerator p.1, 0))
+          (ManifoldTotalSpace.homeomorph _ _ ⟨x, φ⟩, 0)) =
+      (discBundleZeroSectionNormalEquiv IB Q k x).symm (φ.frame Complex.I) := by
+  have hopen : IsOpen {r : ℝ | π * k * r ^ 2 < 1} :=
+    isOpen_lt (by fun_prop) continuous_const
+  rw [hadamardQuotient_zero_eq_of_eventuallyEq_smul
+    (w := fun r : ℝ ↦ mfderiv 𝓘(ℝ, ℂ) (IB.prod 𝓘(ℝ, PowerModel k)) (discBundleFrameMap Q k x φ)
+      r Complex.I)
+    ((contMDiffAt_totalSpaceMk_mfderiv_discBundlePolar_rightFundamentalVectorField
+      (p := (ManifoldTotalSpace.homeomorph _ _ ⟨x, φ⟩, 0)) (by simp)).mdifferentiableAt
+        (by simp))
+    (by
+      filter_upwards [hopen.mem_nhds (by simp)] with r hr
+      exact mfderiv_discBundlePolar_rightFundamentalVectorField_eq_smul φ hr)
+    (continuousAt_totalSpaceMk_mfderiv_discBundleFrameMap_ofReal φ Complex.I (by simp))]
+  rw [Complex.ofReal_zero]
+  exact normalClass_mfderiv_discBundleFrameMap_zero x φ Complex.I
+
 /-- **The tube's polar map kills the circle direction on the slice.** At a point `(φ, 0)` whose
 image under the polar map lies in the source of `Ψ`, the derivative of
 `p ↦ Ψ (discBundlePolar Q k p)` on `(ξ φ, 0)` is zero. -/
@@ -141,22 +220,10 @@ theorem contMDiffOn_totalSpaceMk_mfderiv_rightFundamentalVectorField :
       (fun p ↦ TotalSpace.mk' E (Ψ (discBundlePolar Q k p))
         (mfderiv ((IB.prod (𝓡 1)).prod 𝓘(ℝ)) I (fun p ↦ Ψ (discBundlePolar Q k p)) p
           (rightFundamentalVectorField (IB.prod (𝓡 1)) circleLieGenerator p.1, 0)))
-      ({p | π * k * p.2 ^ 2 < 1} ∩ discBundlePolar Q k ⁻¹' Ψ.source) := by
-  set W := {p : ManifoldTotalSpace Circle (Fiber ℂ (PowerModel k) (PowerBundle Q k) ℂ) × ℝ |
-      π * k * p.2 ^ 2 < 1} ∩ discBundlePolar Q k ⁻¹' Ψ.source
-  have hW : IsOpen W := isOpen_inter_preimage_discBundlePolar IB Ψ.open_source
-  have hg : ContMDiffOn ((IB.prod (𝓡 1)).prod 𝓘(ℝ)) I ∞
-      (fun p ↦ Ψ (discBundlePolar Q k p)) W :=
-    Ψ.contMDiffOn.comp ((contMDiffOn_discBundlePolar IB Q k).mono inter_subset_left)
-      fun _ hp ↦ hp.2
-  have h := ContMDiffOn.mfderiv_apply_sectionAlong (b := id) (n := ∞) (m := ∞)
-    (Manifold.contMDiff_prodVectorField
-      (PrincipalBundle.contMDiff_rightFundamentalVectorField (n := ∞) (by simp)
-        circleLieGenerator)
-      (Bundle.contMDiff_zeroSection ℝ (TangentSpace 𝓘(ℝ)))).contMDiffOn
-    (fun x hx ↦ (hg x hx).contMDiffAt (hW.mem_nhds hx)) (by simp)
-  simp only [TauCeti.Manifold.prodVectorField_apply, id] at h
-  exact h
+      ({p | π * k * p.2 ^ 2 < 1} ∩ discBundlePolar Q k ⁻¹' Ψ.source) :=
+  fun p hp ↦ (contMDiffAt_totalSpaceMk_mfderiv_rightFundamentalVectorField
+    ((Ψ.contMDiffOn.contMDiffAt (Ψ.open_source.mem_nhds hp.2)).comp p
+      (contMDiffAt_discBundlePolar IB hp.1))).contMDiffWithinAt
 
 /-- **The circle derivative of the tube's polar map is `r` times its Hadamard quotient.** At a
 point `p = (φ, r)` of `S × ℝ` whose image under the polar map lies in the source of `Ψ`, the
@@ -205,14 +272,8 @@ theorem hadamardQuotient_mfderiv_rightFundamentalVectorField_zero
   · refine hadamardQuotient_mfderiv_apply_zero
       ((Ψ.contMDiffOn.contMDiffAt (Ψ.open_source.mem_nhds hφ)).of_le (by simp)) ?_
       (mfderiv_discBundlePolar_rightFundamentalVectorField_zero φ)
-    have h := ContMDiffAt.mfderiv_apply_sectionAlong (b := id) (n := ∞) (m := ∞)
-      (contMDiffAt_discBundlePolar IB (by simp) (p := (φ, 0)))
-      (Manifold.contMDiff_prodVectorField
-        (PrincipalBundle.contMDiff_rightFundamentalVectorField (n := ∞) (by simp)
-          circleLieGenerator)
-        (Bundle.contMDiff_zeroSection ℝ (TangentSpace 𝓘(ℝ)))).contMDiffAt (by simp)
-    simp only [TauCeti.Manifold.prodVectorField_apply, id] at h
-    exact h.mdifferentiableAt (by simp)
+    exact (contMDiffAt_totalSpaceMk_mfderiv_discBundlePolar_rightFundamentalVectorField
+      (p := (φ, 0)) (by simp)).mdifferentiableAt (by simp)
   · filter_upwards [hW.mem_nhds hφW] with p hp
     exact mfderiv_comp_apply p
       ((Ψ.contMDiffOn.contMDiffAt (Ψ.open_source.mem_nhds hp.2)).mdifferentiableAt (by simp))
