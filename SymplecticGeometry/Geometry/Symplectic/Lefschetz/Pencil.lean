@@ -22,14 +22,14 @@ structure `J'`, a Lefschetz fibration `π̃ : X → ℂℙ¹` for `(σ', J')`, a
 `β : X → M` that is a diffeomorphism off a closed set `E`, the union of the exceptional divisors,
 which it maps onto `B`. Off `E`, `π̃ = π ∘ β`; `β` maps the critical points of `π̃` bijectively
 onto those of `π`, and each fibre of `π̃` homeomorphically onto the fibre closure of `π` over the
-same point. With the volume orientations of `σ` and `σ'`, `X` is the oriented connected sum of
-`M` with `B.card` copies of the reversed projective plane, in the sense of
-`SymplecticGeometry.IsReversedProjectiveSum`.
+same point. Re-modelled on `EuclideanSpace ℂ (Fin 2)`, with the volume orientations of `σ` and
+`σ'`, `X` is the oriented connected sum of `M` with `B.card` copies of the reversed projective
+plane, in the sense of `SymplecticGeometry.IsReversedProjectiveSum`. The blowups end with a pencil of empty base locus,
+which is a Lefschetz fibration on all of `X`
+(`SymplecticGeometry.IsLefschetzPencil.isLefschetzFibration_of_empty`).
 
 ## Main results
 
-* `SymplecticGeometry.IsLefschetzPencil.isLefschetzFibration_of_eq_empty`: a Lefschetz pencil
-  with empty base locus is a Lefschetz fibration on the whole manifold.
 * `SymplecticGeometry.IsNormalizedBaseData.exists_blowup_isLefschetzFibration`: the blowup of a
   Lefschetz pencil with normalized base data at all of its base points, with its blowdown.
 
@@ -51,38 +51,6 @@ namespace SymplecticGeometry
 
 open TauCeti
 
-section Empty
-
-variable {E H X : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
-  [TopologicalSpace H] {I : ModelWithCorners ℝ E H} [TopologicalSpace X] [ChartedSpace H X]
-  [IsManifold I ∞ X] [T1Space X] {σ : SmoothTwoForm I X} {J : SmoothAlmostComplexStructure I X}
-  {π : (∅ : Finset X).complOpens → ℙ ℂ (Fin 2 → ℂ)}
-
-/-- A Lefschetz pencil with empty base locus is a Lefschetz fibration on the whole manifold. -/
-theorem IsLefschetzPencil.isLefschetzFibration_of_eq_empty (h : IsLefschetzPencil σ J ∅ π) :
-    IsLefschetzFibration σ J
-      (fun x ↦ π ⟨x, Finset.mem_complOpens.2 (Finset.notMem_empty x)⟩) := by
-  have hU : (∅ : Finset X).complOpens = ⊤ := by ext; simp
-  set φ : (∅ : Finset X).complOpens ≃ₘ⟮I, I⟯ X := Diffeomorph.ofTop _ hU
-  have hφ : ⇑φ = Subtype.val := Diffeomorph.coe_ofTop
-  refine (isLefschetzFibration_pullback_iff φ).1 ?_
-  have hσ : SmoothForm.mpullback φ φ.contMDiff σ =
-      SmoothForm.mpullback Subtype.val contMDiff_subtypeVal σ := by
-    simp only [hφ]
-  have hp : IsPseudoholomorphic (J.restrictOpen _) J φ := by
-    rw [hφ]
-    exact SmoothAlmostComplexStructure.isPseudoholomorphic_subtype_val J _
-  have hJ : J.pullback φ = J.restrictOpen _ :=
-    ((SmoothAlmostComplexStructure.eq_pullback_iff φ J).2 fun x v ↦
-      (isPseudoholomorphic_iff.1 hp x).mfderiv_apply_commute v).symm
-  have hπ : (fun x ↦ π ⟨x, Finset.mem_complOpens.2 (Finset.notMem_empty x)⟩) ∘ φ = π := by
-    rw [hφ]
-    rfl
-  rw [hσ, hJ, hπ]
-  exact h.isLefschetzFibration
-
-end Empty
-
 section Iterate
 
 /-- The induction behind `IsNormalizedBaseData.exists_blowup_isLefschetzFibration`: blowing up
@@ -90,7 +58,7 @@ all `n` base points one after another gives a pencil with empty base locus. -/
 private theorem exists_blowup_all (n : ℕ) :
     ∀ {M : Type} [TopologicalSpace M] [ChartedSpace (Fin 2 → ℂ) M]
       [IsManifold 𝓘(ℝ, Fin 2 → ℂ) ∞ M] [T2Space M] [CompactSpace M] [ConnectedSpace M]
-      [DecidableEq M] {σ : SmoothTwoForm 𝓘(ℝ, Fin 2 → ℂ) M}
+      {σ : SmoothTwoForm 𝓘(ℝ, Fin 2 → ℂ) M}
       {J : SmoothAlmostComplexStructure 𝓘(ℝ, Fin 2 → ℂ) M} {B : Finset M}
       {π : B.complOpens → ℙ ℂ (Fin 2 → ℂ)} {δ : ℝ} {ψ : M → StdSpace (Fin 2) → M}
       {g : M → GL (Fin 2) ℂ} (hσ : σ.IsSymplectic), IsLefschetzPencil σ J B π →
@@ -119,7 +87,7 @@ private theorem exists_blowup_all (n : ℕ) :
             (N + n) := by
   induction n with
   | zero =>
-    intro M _ _ _ _ _ _ _ σ J B π δ ψ g hσ hP hD hB
+    intro M _ _ _ _ _ _ σ J B π δ ψ g hσ hP hD hB
     obtain rfl := Finset.card_eq_zero.1 hB
     refine ⟨M, inferInstance, inferInstance, inferInstance, inferInstance, inferInstance,
       inferInstance, σ, J, π, id, hσ, hD.compatible, hP, contMDiff_id, isPseudoholomorphic_id J,
@@ -128,17 +96,17 @@ private theorem exists_blowup_all (n : ℕ) :
         fun x _ ↦ ⟨x, rfl, rfl⟩⟩, bijOn_id _, fun t ↦ ⟨Homeomorph.refl _, fun _ ↦ rfl⟩,
       fun h ↦ h⟩
   | succ n ih =>
-    intro M _ _ _ _ _ _ _ σ J B π δ ψ g hσ hP hD hB
+    intro M _ _ _ _ _ _ σ J B π δ ψ g hσ hP hD hB
+    classical
     obtain ⟨b₀, hb₀⟩ : B.Nonempty := Finset.card_pos.1 (by omega)
     obtain ⟨X₁, _, _, _, _, _, _, σ₁, J₁, B₁, π₁, β₁, hσ₁, -, hP₁, hcard₁, ⟨δ₁, ψ₁, g₁, hD₁⟩,
       hβ₁s, hβ₁J, ⟨E₁, hE₁c, hE₁, ⟨U₁, V₁, hU₁, hV₁, e₁, he₁⟩, hπ₁⟩, hB₁, hcrit₁, hfib₁,
       hor₁⟩ := hD.exists_blowup hσ hP hb₀
-    classical
     obtain ⟨X, _, _, _, _, _, _, σ', J', π', β₂, hσ', hJ', hP', hβ₂s, hβ₂J,
       ⟨E₂, hE₂c, hE₂, ⟨U₂, V₂, hU₂, hV₂, e₂, he₂⟩, hπ₂⟩, hcrit₂, hfib₂, hor₂⟩ :=
       ih hσ₁ hP₁ hD₁ (by omega)
-    have memU₁ : ∀ y, y ∈ U₁ ↔ y ∉ E₁ := fun y ↦ by rw [← SetLike.mem_coe, hU₁]; rfl
-    have memU₂ : ∀ x, x ∈ U₂ ↔ x ∉ E₂ := fun x ↦ by rw [← SetLike.mem_coe, hU₂]; rfl
+    have memU₁ : ∀ y, y ∈ U₁ ↔ y ∉ E₁ := fun y ↦ by rw [← SetLike.mem_coe, hU₁, mem_compl_iff]
+    have memU₂ : ∀ x, x ∈ U₂ ↔ x ∉ E₂ := fun x ↦ by rw [← SetLike.mem_coe, hU₂, mem_compl_iff]
     -- `β₁` is injective off `E₁`, and `β₂` is onto.
     have hinj₁ : InjOn β₁ E₁ᶜ := fun y hy z hz hyz ↦ by
       have h : (e₁ ⟨y, (memU₁ y).2 hy⟩ : M) = e₁ ⟨z, (memU₁ z).2 hz⟩ := by
@@ -187,12 +155,12 @@ private theorem exists_blowup_all (n : ℕ) :
         have := (e₂ x).property
         rw [← SetLike.mem_coe, hV₂, he₂] at this
         exact this
-      change (x : X) ∉ E ↔ (e₂ x : X₁) ∉ B₁ ∧ (e₂ x : X₁) ∉ E₁
-      simp only [E, he₂, mem_union, mem_preimage, not_or]
+      simp only [U, W, E, Opens.mem_mk, mem_compl_iff, mem_inter_iff, Finset.mem_coe, he₂,
+        mem_union, mem_preimage, not_or]
       tauto
     let e₁' := e₁.restrOpens hWU₁ hBV₁ fun y ↦ by
       have hy : (y : X₁) ∉ E₁ := (memU₁ y).1 y.property
-      change (y : X₁) ∉ B₁ ∧ (y : X₁) ∉ E₁ ↔ (e₁ y : M) ∈ B.complOpens
+      simp only [W, Opens.mem_mk, mem_compl_iff, mem_inter_iff, Finset.mem_coe]
       rw [Finset.mem_complOpens, he₁, ← hmemB _ hy]
       tauto
     refine ⟨X, inferInstance, inferInstance, inferInstance, inferInstance, inferInstance,
@@ -214,7 +182,7 @@ private theorem exists_blowup_all (n : ℕ) :
       obtain ⟨y₁, hy₁, hπy₁⟩ := hπ₂ x hx₂
       have hy₁E : (y₁ : X₁) ∉ E₁ := by rw [hy₁]; exact fun h ↦ hx (Or.inr h)
       obtain ⟨y, hy, hπy⟩ := hπ₁ y₁ hy₁E
-      exact ⟨y, by rw [hy, hy₁]; rfl, hπy₁.trans hπy⟩
+      exact ⟨y, by rw [hy, hy₁, comp_apply], hπy₁.trans hπy⟩
     · obtain ⟨f₂, hf₂⟩ := hfib₂ t
       obtain ⟨f₁, hf₁⟩ := hfib₁ t
       exact ⟨f₂.trans f₁, fun x ↦ by simp [hf₁, hf₂]⟩
@@ -223,7 +191,6 @@ private theorem exists_blowup_all (n : ℕ) :
 
 variable {M : Type} [TopologicalSpace M] [ChartedSpace (Fin 2 → ℂ) M]
   [IsManifold 𝓘(ℝ, Fin 2 → ℂ) ∞ M] [T2Space M] [CompactSpace M] [ConnectedSpace M]
-  [DecidableEq M]
   {σ : SmoothTwoForm 𝓘(ℝ, Fin 2 → ℂ) M} {J : SmoothAlmostComplexStructure 𝓘(ℝ, Fin 2 → ℂ) M}
   {B : Finset M} {π : B.complOpens → ℙ ℂ (Fin 2 → ℂ)} {δ : ℝ} {ψ : M → StdSpace (Fin 2) → M}
   {g : M → GL (Fin 2) ℂ}
@@ -263,7 +230,9 @@ theorem IsNormalizedBaseData.exists_blowup_isLefschetzFibration (hσ : σ.IsSymp
   obtain ⟨X, _, _, _, _, _, _, σ', J', π', β, hσ', hJ', hP', hβs, hβJ,
     ⟨E, hEc, hE, hdiff, hπ⟩, hcrit, hfib, hor⟩ := exists_blowup_all B.card hσ hP hD rfl
   set f : X → ℙ ℂ (Fin 2 → ℂ) := fun x ↦ π' ⟨x, Finset.mem_complOpens.2 (Finset.notMem_empty x)⟩
-  have hfπ : (fun x : (∅ : Finset X).complOpens ↦ f x) = π' := rfl
+  have hfπ : (fun x : (∅ : Finset X).complOpens ↦ f x) = π' :=
+    -- the two sides differ by the eta rule for the subtype
+    rfl
   have hcritf : Subtype.val '' criticalSet 𝓘(ℝ, Fin 2 → ℂ) 𝓘(ℝ, Fin 1 → ℂ) π' =
       criticalSet 𝓘(ℝ, Fin 2 → ℂ) 𝓘(ℝ, Fin 1 → ℂ) f := by
     rw [← hfπ, image_val_criticalSet_comp_val]
@@ -272,7 +241,7 @@ theorem IsNormalizedBaseData.exists_blowup_isLefschetzFibration (hσ : σ.IsSymp
     ext x
     simp [mem_fiberClosure_iff, f]
   refine ⟨X, inferInstance, inferInstance, inferInstance, inferInstance, inferInstance,
-    inferInstance, σ', J', f, β, hσ', hJ', hP'.isLefschetzFibration_of_eq_empty, hβs, hβJ,
+    inferInstance, σ', J', f, β, hσ', hJ', hP'.isLefschetzFibration_of_empty, hβs, hβJ,
     ⟨E, hEc, hE, hdiff, fun x hx ↦ hπ ⟨x, _⟩ hx⟩, hcritf ▸ hcrit, fun t ↦ ?_, ?_⟩
   · obtain ⟨e, he⟩ := hfib t
     exact ⟨(Homeomorph.setCongr (hfib' t)).symm.trans e, fun x ↦ he _⟩
