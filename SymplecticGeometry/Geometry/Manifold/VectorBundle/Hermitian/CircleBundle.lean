@@ -267,6 +267,17 @@ theorem frame_normalizedFrame_one {x : B} {v : E x} (hv : v ≠ 0) :
     (normalizedFrame (F := F) v).frame 1 = (‖v‖ : ℂ)⁻¹ • v := by
   rw [frame_normalizedFrame_apply hv, one_div]
 
+/-- Scaling the unit vector of the normalization of `v` by the norm of `v` gives back `v`, for
+any real structure on the fibre compatible with the complex one. This holds for every `v`, the
+zero vector included. -/
+@[simp]
+theorem norm_smul_frame_normalizedFrame_one {x : B} [Module ℝ (E x)] [IsScalarTower ℝ ℂ (E x)]
+    (v : E x) : ‖v‖ • (normalizedFrame (F := F) v).frame 1 = v := by
+  obtain rfl | h := eq_or_ne v 0
+  · simp
+  · rw [frame_normalizedFrame_one h, RCLike.real_smul_eq_coe_smul (K := ℂ),
+      RCLike.ofReal_eq_complex_ofReal, smul_inv_smul₀ (by simpa using h)]
+
 /-- The normalization of a vector `v` of norm one is the frame `z ↦ z • v`. -/
 theorem frame_normalizedFrame_apply_of_norm_eq_one {x : B} {v : E x} (hv : ‖v‖ = 1) (z : ℂ) :
     (normalizedFrame (F := F) v).frame z = z • v := by

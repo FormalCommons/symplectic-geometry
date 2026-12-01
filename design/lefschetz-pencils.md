@@ -44,11 +44,13 @@ under `SymplecticGeometry/`.
   `TauCeti.FiniteCWType.of_isManifold`. The genus of a closed connected
   oriented surface is `TauCeti.surfaceGenus`, as in *Adjunction*.
 - **Fibres in real homology.** "The fibre closure $\bar F$ represents
-  $\mathrm{PD}(k[\omega])$ in real homology" is the equation
-  $(k\,[\omega]_{\mathbb R})\frown[M]=i_*[\bar F]$ in $H_2(M;\mathbb R)$,
-  with Tau Ceti's cap product and fundamental classes, the form in which
-  *Poincaré duals of submanifolds* states $d_Z\frown[X]=i_*[Z]$; no inverse
-  of the duality map is needed.
+  $\mathrm{PD}(k[\omega])$ in real homology" is read through an equation
+  in $H_2(M;\mathbb R)$, with Tau Ceti's cap product and fundamental
+  classes, the form in which *Poincaré duals of submanifolds* states
+  $d_Z\frown[X]=i_*[Z]$; no inverse of the duality map is needed. Under the
+  library's signs the equation is
+  $(-k\,[\omega]_{\mathbb R})\frown[M]=i_*[\bar F]$, not
+  $(k\,[\omega]_{\mathbb R})\frown[M]=i_*[\bar F]$, as `ERRATA.md` records.
 
 ## Decisions
 
@@ -1139,11 +1141,14 @@ radius of the corrections.
 
 ### `Geometry/Symplectic/Lefschetz/FiberClosure.lean`
 
-- `fiberClosure_eq_zeroSet`: the fibre closure over $[\alpha:\beta]$ is the
+- `eventually_exists_isLefschetzPencil_pencilMap`: for all large $k$, a
+  pencil of issue 7 whose base locus has $k^2$ times the self-intersection
+  of $c_1(L)$ points, and whose fibre closure over $[\alpha:\beta]$ is the
   zero set of $\beta s^0-\alpha s^1$; over a regular value this section
   satisfies part 64's zero-set criterion, so the fibre closure is a closed
   symplectic surface whose class is $\mathrm{PD}(c_1(L^{\otimes k}))$, and so
-  represents $\mathrm{PD}(k[\omega])$ in real homology; it is connected
+  is $(-k[\omega]_{\mathbb R})\frown[M]$ in real homology, with the sign
+  that `ERRATA.md` records; it is connected
   over $[0:1]$ and $[1:0]$ by `Connectivity.lean`, restated for the
   changed pair as *What issues 8 and 9 use* under `Perturbation/` says
   (over every regular value in `Pencil.lean`).
