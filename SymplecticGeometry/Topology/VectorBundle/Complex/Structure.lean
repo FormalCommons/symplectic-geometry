@@ -49,10 +49,10 @@ onto a family of complex vector spaces, that carry `J` to multiplication by `I`,
 complex-linear equivalences `J.Fiber b ≃ W b`
 (`TauCeti.Bundle.ContinuousComplexStructure.fiberEquivOfCommuteI`), continuous when `e` is.
 
-The trivialization of `J.Fiber` at `b₀` is read in that of `V` at `b₀`
-(`TauCeti.Bundle.ContinuousComplexStructure.trivializationAt_fiberEquiv_symm_apply_snd`): over
-`J.unitSet b₀`, a coordinate in `V` is sent to the inverse of `J.complexLinearPart b₀ b` applied to
-it, followed by `J.modelEquiv G b₀`. Along a map `b : X → B` continuous at `x`, the maps
+The trivialization of `J.Fiber` at `b₀` is read in that of `V` at `b₀` by Tau Ceti's
+`TauCeti.Bundle.ContinuousComplexStructure.fiberMap_apply_of_mem`: a coordinate in `V` is sent to
+the inverse of `J.complexLinearPart b₀ b` applied to it, followed by `J.modelEquiv G b₀`. Along a
+map `b : X → B` continuous at `x`, the maps
 `(J.modelEquiv G (b x)).symm ∘ (J.complexLinearPart (b x) (b y))⁻¹` are continuous at `x`
 (`continuousAt_modelEquiv_symm_comp_inverse_complexLinearPart`). So the field of maps
 `y ↦ (J.fiberEquiv (b y)).symm` is continuous at `x` as a section of the bundle of linear maps
@@ -374,26 +374,6 @@ variable {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
   (G : Type*) [NormedAddCommGroup G] [NormedSpace ℂ G] [FiniteDimensional ℂ G]
   [FiniteDimensional ℝ F] [Fact (finrank ℝ F = 2 * finrank ℂ G)]
 
-/-- **The trivialization of `J.Fiber` at `b₀`, in the trivialization of `V`.** Over the open set
-`J.unitSet b₀`, the coordinate of a vector in the trivialization of `J.Fiber` at `b₀` is obtained
-from its coordinate in the trivialization of `V` at `b₀` by the inverse of
-`J.complexLinearPart b₀ b`, followed by the identification `J.modelEquiv G b₀` of `F` with `G`. -/
-theorem trivializationAt_fiberEquiv_symm_apply_snd {b₀ b : B} (hb : b ∈ J.unitSet b₀)
-    (v : V b) :
-    (trivializationAt G J.Fiber b₀ ⟨b, (J.fiberEquiv b).symm v⟩).2 =
-      (J.modelEquiv G b₀).symm (Ring.inverse (J.complexLinearPart b₀ b)
-        (trivializationAt F V b₀ ⟨b, v⟩).2) := by
-  have hb' : b ∈ (trivializationAt F V b₀).baseSet := J.unitSet_subset b₀ hb
-  have hbe : b ∈ (trivializationAt G J.Fiber b₀).baseSet := by
-    rwa [baseSet_trivializationAt]
-  set w := (trivializationAt G J.Fiber b₀ ⟨b, (J.fiberEquiv b).symm v⟩).2
-  have h₁ : (trivializationAt G J.Fiber b₀).symm b w = (J.fiberEquiv b).symm v :=
-    (trivializationAt G J.Fiber b₀).symm_apply_apply_mk hbe _
-  have h₂ := J.trivializationAt_symm_apply G hb w
-  rw [h₁, ContinuousLinearEquiv.apply_symm_apply] at h₂
-  rw [h₂, (trivializationAt F V b₀).apply_mk_symm hb',
-    J.inverse_complexLinearPart_complexLinearPart_apply hb, ContinuousLinearEquiv.symm_apply_apply]
-
 variable {X : Type*} [TopologicalSpace X] {b : X → B} {x : X}
 
 /-- If `b` is continuous at `x`, the family of linear maps
@@ -419,7 +399,11 @@ theorem continuousAt_fiberEquiv_symm (hb : ContinuousAt b x) :
   filter_upwards [hb.preimage_mem_nhds
     ((J.isOpen_unitSet (b x)).mem_nhds (J.mem_unitSet_self _))] with y hy
   exact (ContinuousLinearMap.inCoordinates_eq_of_forall_apply (J.unitSet_subset (b x) hy)
-    (by rwa [baseSet_trivializationAt]) (J.trivializationAt_fiberEquiv_symm_apply_snd G hy)).symm
+    (by rwa [baseSet_trivializationAt]) fun v ↦ by
+      simp only [trivializationAt_apply, ContinuousLinearEquiv.coe_coe,
+        ContinuousLinearEquiv.apply_symm_apply,
+        J.fiberMap_apply_of_mem G (J.unitSet_subset (b x) hy),
+        ContinuousLinearMap.comp_apply]).symm
 
 end Trivialization
 
