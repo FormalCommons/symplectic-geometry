@@ -61,7 +61,7 @@ public section
 noncomputable section
 
 open Bundle Manifold TauCeti
-open TauCeti.PrincipalBundle (manifoldLocalSection)
+open TauCeti.PrincipalBundle (preferredSection)
 open scoped Manifold ContDiff
 
 namespace SymplecticGeometry
@@ -103,11 +103,11 @@ private theorem smul_associatedForm_add_apply_mfderiv_symm
           hx).symm Y) =
       (β + (c * μ (((𝒜).trivAt b) x).2 circleLieGenerator) • hα.curvature).bilinFormAt _ X.1 Y.1 +
         (c • σ).bilinFormAt _
-          (X.2 + α.val (manifoldLocalSection Circle P b _)
-              ![mfderiv IB (IB.prod (𝓡 1)) (manifoldLocalSection Circle P b) _ X.1] •
+          (X.2 + α.val (preferredSection Circle P b _)
+              ![mfderiv IB (IB.prod (𝓡 1)) (preferredSection Circle P b) _ X.1] •
             fundamentalVectorField (I := 𝓡 1) (G := Circle) IF circleLieGenerator _)
-          (Y.2 + α.val (manifoldLocalSection Circle P b _)
-              ![mfderiv IB (IB.prod (𝓡 1)) (manifoldLocalSection Circle P b) _ Y.1] •
+          (Y.2 + α.val (preferredSection Circle P b _)
+              ![mfderiv IB (IB.prod (𝓡 1)) (preferredSection Circle P b) _ Y.1] •
             fundamentalVectorField (I := 𝓡 1) (G := Circle) IF circleLieGenerator _) := by
   have hd := ManifoldTotalSpace.mdifferentiable_trivAt_mapFiberAtlas (n := ∞) (IB := IB)
     (IF := IF) (F := F) (E := AssociatedBundle Circle P F) (by simp) b
@@ -185,8 +185,8 @@ theorem IsCircleConnectionForm.isOrientedCompatible_smul_associatedForm_add
         (fundamentalVectorField (I := 𝓡 1) (G := Circle) IF circleLieGenerator
           (((𝒜).trivAt b) x).2)).comp
       (((ContinuousAlternatingMap.ofSubsingleton ℝ _ ℝ (0 : Fin 1)).symm
-        (α.val (manifoldLocalSection Circle P b (((𝒜).trivAt b) x).1))).comp
-        (mfderiv IB (IB.prod (𝓡 1)) (manifoldLocalSection Circle P b)
+        (α.val (preferredSection Circle P b (((𝒜).trivAt b) x).1))).comp
+        (mfderiv IB (IB.prod (𝓡 1)) (preferredSection Circle P b)
           (((𝒜).trivAt b) x).1))).toLinearMap, fun X Y ↦ ?_⟩
   rw [TauCeti.SmoothTwoForm.IsNondegenerate.symplecticFormAt_apply,
     TauCeti.SmoothTwoForm.IsNondegenerate.symplecticFormAt_apply,

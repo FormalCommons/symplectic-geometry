@@ -135,17 +135,20 @@ variable {J : SmoothAlmostComplexStructure I M}
   {α : SmoothForm (I.prod (𝓡 1)) (ManifoldTotalSpace Circle P) ℝ 1} {k : ℤ} {κ κ' : ℝ}
   {s : Π y, PowerBundle P k y}
 
+omit [∀ x, Nonempty (P x)] in
 theorem isQuasiholomorphic_def :
     IsQuasiholomorphic J α k κ s ↔
       ∀ x, ‖J.zeroOnePart (powerConnection α k s x)‖ ≤
         κ * ‖J.oneZeroPart (powerConnection α k s x)‖ :=
   Iff.rfl
 
+omit [∀ x, Nonempty (P x)] in
 /-- A `κ`-quasiholomorphic section is `κ'`-quasiholomorphic for every `κ' ≥ κ`. -/
 theorem IsQuasiholomorphic.mono (hs : IsQuasiholomorphic J α k κ s) (hκ : κ ≤ κ') :
     IsQuasiholomorphic J α k κ' s := fun x ↦
   (hs x).trans (mul_le_mul_of_nonneg_right hκ (ContinuousLinearMap.opNorm_nonneg _))
 
+omit [∀ x, Nonempty (P x)] in
 /-- The zero section is `κ`-quasiholomorphic for every `κ`, since its covariant derivative
 vanishes. -/
 @[simp]
@@ -176,6 +179,7 @@ theorem isQuasiholomorphic_const_smul_iff
   simpa only [inv_smul_smul₀ hc] using
     h.const_smul (fun x ↦ (hd x).const_smul_section c) c⁻¹
 
+omit [∀ x, Nonempty (P x)] in
 /-- A section is `0`-quasiholomorphic exactly when the `(0,1)`-part of its covariant derivative
 vanishes at every point. -/
 theorem isQuasiholomorphic_zero_iff_zeroOnePart_eq_zero :

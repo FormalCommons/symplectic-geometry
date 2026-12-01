@@ -141,7 +141,6 @@ theorem contMDiff_inv_norm_smul_and_norm_eq_one {s : Π y, PowerBundle P k y}
       ∀ y, ‖‖s y‖⁻¹ • s y‖ = 1 :=
   ⟨hs.inv_norm_smul_bundle h0, fun y ↦ norm_smul_inv_norm (h0 y)⟩
 
-variable [∀ b, Nonempty (P b)]
 
 /-- The **connection covector** of a section `u` of `PowerBundle P k` at a point `y`: the real
 covector `v ↦ ⟪i u y, D_k u y v⟫` on the tangent space at `y`, for `D_k = powerConnection α k`
@@ -201,6 +200,8 @@ theorem connectionCovector_smul_of_eventuallyEq_one_or_neg_one {u : Π y, PowerB
   · have h (z : B) (hz : c z = -1) : u z = -(c z • u z) := by rw [hz, neg_one_smul, neg_neg]
     rw [← connectionCovector_neg α k (fun z ↦ c z • u z)]
     exact connectionCovector_congr_of_eventuallyEq α k hu (hc.mono h)
+
+variable [∀ b, Nonempty (P b)]
 
 /-- On a section `u` of `PowerBundle P k` that is differentiable at `y` and has norm one near
 `y`, the connection `D_k` acts at `y` by an imaginary multiple of `u y`:
@@ -281,8 +282,8 @@ theorem contMDiffAt_connectionCovector (hα : IsCircleConnectionForm α)
     exact (e.symm_apply_apply_mk (heU ▸ hy) (u y)).symm
   have hτ : ContMDiffOn IB (IB.prod (𝓡 1)) ∞
       (fun y ↦ ManifoldTotalSpace.homeomorph Circle P ⟨y, τ y⟩) U := by
-    rw [← funext (PrincipalBundle.manifoldLocalSection_def Circle P x)]
-    exact PrincipalBundle.contMDiffOn_manifoldLocalSection (IB := IB) (IG := 𝓡 1) (n := ∞) x
+    exact (PrincipalBundle.contMDiffOn_preferredSection ∞ IB (𝓡 1) x).congr fun y hy ↦
+      (PrincipalBundle.preferredSection_eqOn Circle P x hy).symm
   have hf : ContMDiffAt IB 𝓘(ℝ, PowerModel k) (n + 1) f x := (contMDiffAt_section_iff x).1 hu
   -- The two terms `⟪i f, df⟫` and `k τ^* α` of the local formula are of class `C^n`.
   have hA : ContMDiffAt IB (IB.prod 𝓘(ℝ, EB [⋀^Fin 1]→L[ℝ] ℝ)) n

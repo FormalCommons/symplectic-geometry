@@ -312,9 +312,10 @@ theorem exists_rescaledUnitaryCharts [FiniteDimensional ℝ E] [CompactSpace M]
   have hsec (x : M) : ContMDiffOn I (I.prod (𝓡 1)) ∞ (fun y ↦ ManifoldTotalSpace.homeomorph
       Circle P ⟨y, TauCeti.PrincipalBundle.localSection Circle P (c x) y⟩)
       ((D.chart x).symm '' ball 0 D.radius) := by
-    rw [← funext (TauCeti.PrincipalBundle.manifoldLocalSection_def Circle P (c x))]
-    exact (TauCeti.PrincipalBundle.contMDiffOn_manifoldLocalSection ∞ I (𝓡 1) (c x)).mono <|
-      Set.image_subset_iff.2 fun z hz ↦ hc x ((D.chart x).map_target (D.ball_subset_target x hz))
+    refine ((TauCeti.PrincipalBundle.contMDiffOn_preferredSection ∞ I (𝓡 1) (c x)).congr fun y hy ↦
+      (TauCeti.PrincipalBundle.preferredSection_eqOn Circle P (c x) hy).symm).mono ?_
+    exact Set.image_subset_iff.2 fun z hz ↦
+      hc x ((D.chart x).map_target (D.ball_subset_target x hz))
   have hframe (x : M) := hα.exists_mpullback_symm_mpullback_eq_stdConnectionForm hασ (D.chart x)
     (D.eval₂_eq x) ((convex_ball (0 : StdSpace ι) D.radius).starConvex
       (mem_ball_self D.radius_pos)) isOpen_ball (D.ball_subset_target x) (hsec x)

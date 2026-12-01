@@ -177,17 +177,20 @@ noncomputable def transversalityQuantity (J : SmoothAlmostComplexStructure I M)
 variable {J : SmoothAlmostComplexStructure I M}
   {α : SmoothForm (I.prod (𝓡 1)) (ManifoldTotalSpace Circle P) ℝ 1}
 
+omit [∀ x, Nonempty (P x)] in
 theorem transversalityQuantity_def (k : ℕ) (s : Π y, PowerBundle P k y) (x : M) :
     transversalityQuantity J α k s x =
       max ‖s x‖ ((2 * Real.pi * k) ^ (-1 / 2 : ℝ) * ‖J.oneZeroPart (powerConnection α k s x)‖) :=
   (rfl)
 
+omit [∀ x, Nonempty (P x)] in
 /-- The norm of a section at `x` is at most its transversality quantity there. -/
 theorem norm_le_transversalityQuantity (k : ℕ) (s : Π y, PowerBundle P k y) (x : M) :
     ‖s x‖ ≤ transversalityQuantity J α k s x := by
   rw [transversalityQuantity_def]
   exact le_max_left _ _
 
+omit [∀ x, Nonempty (P x)] in
 /-- `(2π k)^(-1/2)` times the norm of the `(1,0)`-part of `D_k s` at `x` is at most the
 transversality quantity there. -/
 theorem rpow_mul_norm_oneZeroPart_le_transversalityQuantity (k : ℕ) (s : Π y, PowerBundle P k y)
@@ -197,10 +200,12 @@ theorem rpow_mul_norm_oneZeroPart_le_transversalityQuantity (k : ℕ) (s : Π y,
   rw [transversalityQuantity_def]
   exact le_max_right _ _
 
+omit [∀ x, Nonempty (P x)] in
 theorem transversalityQuantity_nonneg (k : ℕ) (s : Π y, PowerBundle P k y) (x : M) :
     0 ≤ transversalityQuantity J α k s x :=
   (norm_nonneg _).trans (norm_le_transversalityQuantity k s x)
 
+omit [∀ x, Nonempty (P x)] in
 /-- A real number `a` is at most the transversality quantity of `s` at `x` exactly when it is
 at most `‖s x‖` or at most `(2π k)^(-1/2)` times the norm of the `(1,0)`-part of `D_k s` at
 `x`. -/
@@ -211,6 +216,7 @@ theorem le_transversalityQuantity_iff {a : ℝ} (k : ℕ) (s : Π y, PowerBundle
   rw [transversalityQuantity_def]
   exact le_max_iff
 
+omit [∀ x, Nonempty (P x)] in
 /-- At a zero of `s`, the transversality quantity is `(2π k)^(-1/2)` times the norm of the
 `(1,0)`-part of `D_k s` there. -/
 theorem transversalityQuantity_of_eq_zero {k : ℕ} {s : Π y, PowerBundle P k y} {x : M}
@@ -992,17 +998,20 @@ def IsUniformlyTransverse (J : SmoothAlmostComplexStructure I M)
 variable {J : SmoothAlmostComplexStructure I M}
   {α : SmoothForm (I.prod (𝓡 1)) (ManifoldTotalSpace Circle P) ℝ 1}
 
+omit [∀ x, Nonempty (P x)] in
 theorem isUniformlyTransverse_def {η : ℝ} {s : ∀ k : ℕ, Π y, PowerBundle P k y} :
     IsUniformlyTransverse J α η s ↔
       ∀ᶠ k in Filter.atTop, ∀ x : M, η ≤ transversalityQuantity J α k (s k) x :=
   Iff.rfl
 
+omit [∀ x, Nonempty (P x)] in
 /-- A sequence whose norm is at least `η` everywhere, for `k` large, is uniformly transverse with
 constant `η`. -/
 theorem IsUniformlyTransverse.of_le_norm {η : ℝ} {s : ∀ k : ℕ, Π y, PowerBundle P k y}
     (hs : ∀ᶠ k in Filter.atTop, ∀ x : M, η ≤ ‖s k x‖) : IsUniformlyTransverse J α η s :=
   hs.mono fun k hk x ↦ (hk x).trans (norm_le_transversalityQuantity k (s k) x)
 
+omit [∀ x, Nonempty (P x)] in
 /-- Uniform transversality depends only on the sections for `k` large: a sequence that agrees
 with a uniformly transverse one for all large `k` is uniformly transverse with the same
 constant. -/
@@ -1012,6 +1021,7 @@ theorem IsUniformlyTransverse.congr {η : ℝ} {s t : ∀ k : ℕ, Π y, PowerBu
   rw [isUniformlyTransverse_def] at hs ⊢
   exact (hs.and hst).mono fun k ⟨hk, he⟩ ↦ he ▸ hk
 
+omit [∀ x, Nonempty (P x)] in
 /-- Uniform transversality with a constant `η` gives it with every smaller constant. -/
 theorem IsUniformlyTransverse.mono {η η' : ℝ} {s : ∀ k : ℕ, Π y, PowerBundle P k y}
     (hs : IsUniformlyTransverse J α η s) (hη : η' ≤ η) : IsUniformlyTransverse J α η' s :=
