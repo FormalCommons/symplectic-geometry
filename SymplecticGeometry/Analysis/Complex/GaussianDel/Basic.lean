@@ -9,7 +9,10 @@ public import Mathlib.Analysis.InnerProductSpace.PiL2
 public import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.PeakFunction
 public import TauCeti.Analysis.Complex.Wirtinger.Basic
 import Mathlib.Analysis.Calculus.ContDiff.WithLp
+import SymplecticGeometry.Analysis.Complex.Wirtinger.Basic
+import SymplecticGeometry.Analysis.Normed.Lp.PiLp
 import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.PeakQuotient
+import TauCeti.Analysis.Calculus.ContDiff.Differentiable
 import TauCeti.Analysis.Calculus.FDeriv.Pi.Lp
 
 /-!
@@ -38,6 +41,16 @@ Lemma 14 controls [Giroux2017, Section B].
 * `SymplecticGeometry.fderiv_gaussianDel_apply`: for `f` of class `C²` at `z`, the `i`-th
   component of the real derivative of `gaussianDel c f` at `z`, in the direction `v`, is
   `D(∂f/∂z_i)(z) v - c (v̄_i f(z) + z̄_i Df(z) v)`.
+* `SymplecticGeometry.fderiv_gaussianDel_sub`: the real derivative of `gaussianDel c` commutes
+  with subtraction at points where both functions are `C²`.
+* `SymplecticGeometry.norm_fderiv_gaussianDel_le`,
+  `SymplecticGeometry.norm_fderiv_gaussianDel_le_jetNormAt`: the operator norm of the real
+  derivative of `gaussianDel c f` at `z` is bounded by the first two derivatives of `f` and its
+  value at `z`, and so by `card σ * (1 + |c|) * (1 + ‖z‖)` times its `2`-jet norm there.
+* `SymplecticGeometry.norm_fderiv_gaussianDel_sub_fderiv_gaussianDel_zero_le`,
+  `SymplecticGeometry.norm_fderiv_gaussianDel_sub_fderiv_gaussianDel_le_jetNormAt`: hence the
+  real derivatives of `gaussianDel c f` and `gaussianDel c g` are compared through the `2`-jet of
+  `f - g`; at the origin only the value and the second derivative of `f - g` enter.
 * `SymplecticGeometry.modelDel_mul_gaussian_complexToRealEuclideanIsometry_single`: for the
   Gaussian `G` and `e = TauCeti.complexToRealEuclideanIsometry ι`, the model `∂` of `q G` at
   `e u` on the vector `e (EuclideanSpace.single i 1)` is
@@ -165,6 +178,90 @@ theorem fderiv_gaussianDel_apply (c : ℝ) {f : EuclideanSpace ℂ σ → ℂ} {
     fderiv_const_mul L.differentiableAt, L.fderiv]
   simp only [sub_apply, add_apply, smul_apply, hL, smul_eq_mul]
   ring
+
+/-- The real derivative of `gaussianDel c` commutes with subtraction at points where both
+functions are `C²`. -/
+theorem fderiv_gaussianDel_sub (c : ℝ) {f g : EuclideanSpace ℂ σ → ℂ} {z : EuclideanSpace ℂ σ}
+    (hf : ContDiffAt ℝ 2 f z) (hg : ContDiffAt ℝ 2 g z) :
+    fderiv ℝ (gaussianDel c (f - g)) z =
+      fderiv ℝ (gaussianDel c f) z - fderiv ℝ (gaussianDel c g) z := by
+  have heq : gaussianDel c (f - g) =ᶠ[nhds z] gaussianDel c f - gaussianDel c g := by
+    filter_upwards [hf.eventually_differentiableAt (by simp),
+      hg.eventually_differentiableAt (by simp)] with y hfy hgy
+    exact gaussianDel_sub c hfy hgy
+  rw [heq.fderiv_eq, fderiv_sub ((contDiffAt_gaussianDel c (n := 1) hf).differentiableAt
+    one_ne_zero) ((contDiffAt_gaussianDel c (n := 1) hg).differentiableAt one_ne_zero)]
+
+/-- **A bound on the real derivative of `gaussianDel`.** For `f` of class `C²` at `z`, the
+operator norm of the real derivative of `gaussianDel c f` at `z` is at most
+`n (‖D²f(z)‖ + |c| (‖f z‖ + ‖z‖ ‖Df(z)‖))`, with `n = card σ`. -/
+theorem norm_fderiv_gaussianDel_le (c : ℝ) {f : EuclideanSpace ℂ σ → ℂ}
+    {z : EuclideanSpace ℂ σ} (hf : ContDiffAt ℝ 2 f z) :
+    ‖fderiv ℝ (gaussianDel c f) z‖ ≤ Fintype.card σ *
+      (‖iteratedFDeriv ℝ 2 f z‖ + |c| * (‖f z‖ + ‖z‖ * ‖fderiv ℝ f z‖)) := by
+  refine opNorm_le_bound _ (by positivity) fun v ↦ ?_
+  rw [mul_assoc]
+  refine PiLp.norm_le_card_mul_of_norm_apply_le fun i ↦ ?_
+  rw [fderiv_gaussianDel_apply c hf]
+  have hW := hf.norm_fderiv_wirtingerDeriv_apply_single_le i
+  have hvi : ‖conj (v i)‖ ≤ ‖v‖ := by rw [RCLike.norm_conj]; exact PiLp.norm_apply_le v i
+  have hzi : ‖conj (z i)‖ ≤ ‖z‖ := by rw [RCLike.norm_conj]; exact PiLp.norm_apply_le z i
+  refine (norm_sub_le _ _).trans ?_
+  rw [norm_mul, Complex.norm_real, Real.norm_eq_abs]
+  have h1 := (fderiv ℝ (fun y ↦ wirtingerDeriv f y (EuclideanSpace.single i 1)) z).le_opNorm v
+  have h2 : ‖conj (v i) * f z + conj (z i) * fderiv ℝ f z v‖ ≤
+      (‖f z‖ + ‖z‖ * ‖fderiv ℝ f z‖) * ‖v‖ := by
+    refine (norm_add_le _ _).trans ?_
+    rw [norm_mul, norm_mul]
+    have := (fderiv ℝ f z).le_opNorm v
+    have := mul_le_mul hzi this (norm_nonneg _) (norm_nonneg z)
+    have := mul_le_mul_of_nonneg_right hvi (norm_nonneg (f z))
+    nlinarith [norm_nonneg v, norm_nonneg (f z)]
+  have := mul_le_mul_of_nonneg_left h2 (abs_nonneg c)
+  have := mul_le_mul_of_nonneg_right hW (norm_nonneg v)
+  nlinarith
+
+/-- **A bound on the real derivative of `gaussianDel` by the `2`-jet.** For `f` of class `C²` at
+`z`, the operator norm of the real derivative of `gaussianDel c f` at `z` is at most
+`n (1 + |c|) (1 + ‖z‖)` times the `2`-jet norm of `f` at `z`, with `n = card σ`. -/
+theorem norm_fderiv_gaussianDel_le_jetNormAt (c : ℝ) {f : EuclideanSpace ℂ σ → ℂ}
+    {z : EuclideanSpace ℂ σ} (hf : ContDiffAt ℝ 2 f z) :
+    ‖fderiv ℝ (gaussianDel c f) z‖ ≤
+      Fintype.card σ * (1 + |c|) * (1 + ‖z‖) * jetNormAt ℝ 2 f z := by
+  refine (norm_fderiv_gaussianDel_le c hf).trans ?_
+  have h0 := norm_le_jetNormAt (𝕜 := ℝ) 2 f z
+  have h1 := norm_fderiv_le_jetNormAt (𝕜 := ℝ) (by norm_num : 1 ≤ 2) f z
+  have h2 := norm_iteratedFDeriv_le_jetNormAt (𝕜 := ℝ) (j := 2) (r := 2) le_rfl f z
+  have hJ := jetNormAt_nonneg (𝕜 := ℝ) 2 f z
+  have hz := norm_nonneg z
+  have hc := abs_nonneg c
+  rw [mul_assoc, mul_assoc]
+  gcongr
+  have : ‖z‖ * ‖fderiv ℝ f z‖ ≤ ‖z‖ * jetNormAt ℝ 2 f z := by gcongr
+  nlinarith
+
+/-- **The real derivatives of `gaussianDel` at the origin, compared through the `2`-jet.** For
+`f` and `g` of class `C²` at `0`, the real derivatives at `0` of `gaussianDel c f` and
+`gaussianDel c g` differ in operator norm by at most `n (‖D²(f - g)(0)‖ + |c| ‖f 0 - g 0‖)`, with
+`n = card σ`; the first derivative of `f - g` does not enter. -/
+theorem norm_fderiv_gaussianDel_sub_fderiv_gaussianDel_zero_le (c : ℝ)
+    {f g : EuclideanSpace ℂ σ → ℂ} (hf : ContDiffAt ℝ 2 f 0) (hg : ContDiffAt ℝ 2 g 0) :
+    ‖fderiv ℝ (gaussianDel c f) 0 - fderiv ℝ (gaussianDel c g) 0‖ ≤
+      Fintype.card σ * (‖iteratedFDeriv ℝ 2 (f - g) 0‖ + |c| * ‖f 0 - g 0‖) := by
+  have h := norm_fderiv_gaussianDel_le c (show ContDiffAt ℝ 2 (f - g) _ from hf.sub hg)
+  rwa [fderiv_gaussianDel_sub c hf hg, norm_zero, zero_mul, add_zero, Pi.sub_apply] at h
+
+/-- **The real derivatives of `gaussianDel`, compared through the `2`-jet.** For `f` and `g` of
+class `C²` at `z`, the real derivatives at `z` of `gaussianDel c f` and `gaussianDel c g` differ
+in operator norm by at most `n (1 + |c|) (1 + ‖z‖)` times the `2`-jet norm of `f - g` at `z`,
+with `n = card σ`. -/
+theorem norm_fderiv_gaussianDel_sub_fderiv_gaussianDel_le_jetNormAt (c : ℝ)
+    {f g : EuclideanSpace ℂ σ → ℂ} {z : EuclideanSpace ℂ σ} (hf : ContDiffAt ℝ 2 f z)
+    (hg : ContDiffAt ℝ 2 g z) :
+    ‖fderiv ℝ (gaussianDel c f) z - fderiv ℝ (gaussianDel c g) z‖ ≤
+      Fintype.card σ * (1 + |c|) * (1 + ‖z‖) * jetNormAt ℝ 2 (f - g) z := by
+  rw [← fderiv_gaussianDel_sub c hf hg]
+  exact norm_fderiv_gaussianDel_le_jetNormAt c (show ContDiffAt ℝ 2 (f - g) _ from hf.sub hg)
 
 /-! ### The Gaussian of the frame -/
 

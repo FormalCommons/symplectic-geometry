@@ -8,10 +8,10 @@ module
 public import SymplecticGeometry.Geometry.Symplectic.Lefschetz.Basic
 public import TauCeti.Geometry.Symplectic.Manifold.AlmostComplex.Pullback
 public import SymplecticGeometry.Geometry.Manifold.ModelTransport.Remodel
+import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.Basic
 import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.Pullback
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Pullback.LocalDiffeomorph
 import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.LocalPullback
-import TauCeti.Geometry.Manifold.Diffeomorph.Basic
 import TauCeti.Geometry.Manifold.LocalDiffeomorph.Constructions
 import TauCeti.Geometry.Manifold.LocalDiffeomorph.MFDeriv
 
@@ -211,21 +211,17 @@ theorem pullback (h : IsLefschetzPencil σ J B π) (φ : X ≃ₘ⟮I, I'⟯ Y)
     have hφb : φ b ∈ B := by
       simpa using (hB b).not.1 (by simpa using hb)
     obtain ⟨ψ, h0, h1, h2, h3⟩ := h.exists_chart (φ b) hφb
-    have hsrc : (φ.toPartialDiffeomorph.trans ψ).source = φ ⁻¹' ψ.source := by
-      simp
-    have hcoe : ⇑(φ.toPartialDiffeomorph.trans ψ) = ψ ∘ φ := by
-      rw [PartialDiffeomorph.coe_trans, Diffeomorph.coe_toPartialDiffeomorph]
     refine ⟨φ.toPartialDiffeomorph.trans ψ, ?_, ?_, fun y hy ↦ ?_, fun x hx hx0 ↦ ?_⟩
-    · rw [hsrc]
+    · rw [φ.toPartialDiffeomorph_trans_source]
       exact h0
-    · rw [hcoe, Function.comp_apply]
+    · rw [φ.coe_toPartialDiffeomorph_trans, Function.comp_apply]
       exact h1
-    · rw [hsrc] at hy
-      rw [hcoe]
+    · rw [φ.toPartialDiffeomorph_trans_source] at hy
+      rw [φ.coe_toPartialDiffeomorph_trans]
       exact (h2 _ hy).comp (isPseudoholomorphic_iff.1
         (SmoothAlmostComplexStructure.isPseudoholomorphic_pullback φ J) y)
-    · rw [hsrc, Set.mem_preimage] at hx
-      simp only [hcoe, Function.comp_apply] at hx0 ⊢
+    · rw [φ.toPartialDiffeomorph_trans_source, Set.mem_preimage] at hx
+      simp only [φ.coe_toPartialDiffeomorph_trans, Function.comp_apply] at hx0 ⊢
       simp only [← φ.subtype_apply_coe hB] at hx hx0 ⊢
       exact h3 (φ.subtype hB x) hx hx0
 
