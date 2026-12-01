@@ -7,7 +7,6 @@ module
 
 public import TauCeti.Algebra.Category.ModuleCat.Monoidal.Unit
 public import TauCeti.AlgebraicTopology.Cohomology.Cap.Kronecker
-public import TauCeti.AlgebraicTopology.Cohomology.FundamentalClass
 public import TauCeti.AlgebraicTopology.Cohomology.IntegralCup
 import SymplecticGeometry.Algebra.Category.ModuleCat.ULiftTensor
 import SymplecticGeometry.AlgebraicTopology.Cohomology.IntegralCohomologyULift
@@ -42,10 +41,8 @@ As a consequence, the cup square of a class `a` of degree `p`, paired with a cla
 (`TopCat.singularKronecker_singularCup_self_eq_of_singularCap_eq`). Moving the cap product from
 `a` to `b` twice, with Tau Ceti's graded commutativity `TopCat.singularCup_gradedComm` in between,
 gives `⟨a ⌣ a, x⟩ = (-1)^(p p) ⟨b ⌣ b, x⟩`; for odd `p` both sides vanish, since twice an odd cup
-square is zero (`TopCat.two_smul_singularCup_self_eq_zero_of_odd`) and `ULift ℤ` has no torsion.
-When `x` is the fundamental class of a compact manifold with an orientation, this is
-`TauCeti.HomologicalOrientation.evalFundamentalClass_id_singularCup_self_eq_of_singularCap_eq`,
-in the form of `TauCeti.HomologicalOrientation.evalFundamentalClass`.
+square is zero (`TopCat.two_smul_singularCup_self_eq_zero_of_odd`) and `ULift ℤ` has no torsion
+(`TopCat.singularKronecker_singularCup_self_eq_zero_of_odd`).
 
 ## References
 
@@ -138,6 +135,26 @@ theorem singularKronecker_singularCup_integralCoeffComul (X : TopCat.{0}) {p q n
   rw [← ConcreteCategory.comp_apply, key, ← hcomul,
     singularCup_comp_tensorHom, singularCohomologyChainCoefficientMap_id, ConcreteCategory.id_apply]
 
+/-- **An integral cup square of odd degree pairs to zero.** For a class `c` of odd degree `p`
+with chain coefficients and cochain values `ULift ℤ`, and any class `x` of degree `n = p + p`, the
+cup square along the diagonal and the multiplication of `ULift ℤ` pairs to zero with `x`:
+`⟨c ⌣ c, x⟩ = 0`. -/
+theorem singularKronecker_singularCup_self_eq_zero_of_odd (X : TopCat.{0}) {p n : ℕ}
+    (hp : Odd p) (h : p + p = n)
+    (c : X.singularCohomology (ModuleCat.of ℤ (ULift.{0} ℤ)) ℤ (ModuleCat.of ℤ (ULift.{0} ℤ)) p)
+    (x : ((singularHomologyFunctor (ModuleCat.{0} ℤ) n).obj
+      (ModuleCat.of ℤ (ULift.{0} ℤ))).obj X) :
+    (X.singularKronecker ℤ n
+        (X.singularCup ℤ integralCoeffComul (ModuleCat.uliftTensorSelfIso ℤ).hom p p n h c c)).hom
+        x = 0 := by
+  have h2 := congrArg (fun c ↦ (X.singularKronecker (R := ModuleCat.of ℤ (ULift.{0} ℤ))
+      (M := ModuleCat.of ℤ (ULift.{0} ℤ)) ℤ n c).hom x)
+    (X.two_smul_singularCup_self_eq_zero_of_odd ℤ integralCoeffComul_comm
+      (ModuleCat.braiding_hom_uliftTensorSelfIso_hom ℤ) hp h c)
+  simp only [map_smul, map_zero, ModuleCat.hom_smul, LinearMap.smul_apply,
+    ModuleCat.hom_zero, LinearMap.zero_apply] at h2
+  exact (smul_eq_zero.1 h2).resolve_left two_ne_zero
+
 /-- **The integral cup square on a class depends only on the cap product with it.** For classes
 `a` and `b` of degree `p` with chain coefficients and cochain values `ULift ℤ`, and a class `x` of
 degree `n = p + p` with `x ⌢ a = x ⌢ b` (cap products along the right unitors), the cup squares
@@ -170,50 +187,9 @@ theorem singularKronecker_singularCup_self_eq_of_singularCap_eq (X : TopCat.{0})
       ← singularKronecker_singularCup_integralCoeffComul]
   rcases Nat.even_or_odd p with hp | hp
   · rwa [(hp.mul_right p).neg_one_pow, one_smul] at key
-  · have hzero (c : X.singularCohomology (ModuleCat.of ℤ (ULift.{0} ℤ)) ℤ
-        (ModuleCat.of ℤ (ULift.{0} ℤ)) p) : (X.singularKronecker ℤ n
-          (X.singularCup ℤ integralCoeffComul (ModuleCat.uliftTensorSelfIso ℤ).hom p p n h c
-            c)).hom x = 0 := by
-      have h2 := congrArg (fun c ↦ (X.singularKronecker (R := ModuleCat.of ℤ (ULift.{0} ℤ))
-          (M := ModuleCat.of ℤ (ULift.{0} ℤ)) ℤ n c).hom x)
-        (X.two_smul_singularCup_self_eq_zero_of_odd ℤ integralCoeffComul_comm
-          (ModuleCat.braiding_hom_uliftTensorSelfIso_hom ℤ) hp h c)
-      simp only [map_smul, map_zero, ModuleCat.hom_smul, LinearMap.smul_apply,
-        ModuleCat.hom_zero, LinearMap.zero_apply] at h2
-      exact (smul_eq_zero.1 h2).resolve_left two_ne_zero
-    rw [hzero, hzero]
+  · rw [singularKronecker_singularCup_self_eq_zero_of_odd X hp,
+      singularKronecker_singularCup_self_eq_zero_of_odd X hp]
 
 end TopCat
-
-namespace TauCeti.HomologicalOrientation
-
-open Module
-
-variable {N E : Type} [TopologicalSpace N] [T2Space N]
-  [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E] [ChartedSpace E N]
-  [CompactSpace N] {n : ℕ} (o : HomologicalOrientation N E n) (hn : finrank ℝ E = n)
-
-/-- **The integral cup square on the fundamental class depends only on the cap product.** For a
-compact oriented `n`-manifold `N` and classes `a`, `b` of degree `p`, `p + p = n`, with chain
-coefficients and cochain values `ULift ℤ`, if `[N] ⌢ a = [N] ⌢ b` then
-`⟨a ⌣ a, [N]⟩ = ⟨b ⌣ b, [N]⟩`, the cup squares taken along the diagonal and the multiplication of
-`ULift ℤ`. -/
-theorem evalFundamentalClass_id_singularCup_self_eq_of_singularCap_eq {p : ℕ} (h : p + p = n)
-    {a b : (TopCat.of N).singularCohomology (ModuleCat.of ℤ (ULift.{0} ℤ)) ℤ
-      (ModuleCat.of ℤ (ULift.{0} ℤ)) p}
-    (hab : ((TopCat.of N).singularCap ℤ (ρ_ _).inv (ρ_ _).hom p p n h a).hom
-        (o.fundamentalClass hn) =
-      ((TopCat.of N).singularCap ℤ (ρ_ _).inv (ρ_ _).hom p p n h b).hom
-        (o.fundamentalClass hn)) :
-    o.evalFundamentalClass hn (ModuleCat.of ℤ (ULift.{0} ℤ)) (ContinuousMap.id N)
-        ((TopCat.of N).singularCup ℤ integralCoeffComul (ModuleCat.uliftTensorSelfIso ℤ).hom
-          p p n h a a) =
-      o.evalFundamentalClass hn (ModuleCat.of ℤ (ULift.{0} ℤ)) (ContinuousMap.id N)
-        ((TopCat.of N).singularCup ℤ integralCoeffComul (ModuleCat.uliftTensorSelfIso ℤ).hom
-          p p n h b b) := by
-  rw [evalFundamentalClass_apply, evalFundamentalClass_apply, mapFundamentalClass_id]
-  exact TopCat.singularKronecker_singularCup_self_eq_of_singularCap_eq _ h hab
-
-end TauCeti.HomologicalOrientation
 
 end

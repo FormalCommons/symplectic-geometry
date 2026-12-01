@@ -17,7 +17,8 @@ Tau Ceti's `ModuleCat.uliftTensorSelfIso R` identifies `ULift R ⊗ ULift R` wit
 (`ModuleCat.uliftTensorSelfIso_hom_assoc`): the two ways of multiplying three factors agree after
 the associator of the tensor product. It is commutative
 (`ModuleCat.braiding_hom_uliftTensorSelfIso_hom`): composing it with the braiding does not change
-it. It has `1` as a right unit
+it; the proof follows Tau Ceti's `TauCeti.integralCoeffMul_comm`, the same statement for the
+multiplication of `ℤ`. It has `1` as a right unit
 (`ModuleCat.rightUnitor_inv_whiskerLeft_uliftTensorSelfIso_hom`): `a ↦ a ⊗ 1 ↦ a * 1` is the
 identity. Its proof evaluates `a ↦ a ⊗ 1` with Tau Ceti's
 `TauCeti.ModuleCat.rightUnitor_inv_whiskerLeft_toSpanSingleton_apply`. It also has `1` as a left

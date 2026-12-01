@@ -9,6 +9,7 @@ public import SymplecticGeometry.AlgebraicTopology.Cohomology.IntegralCohomology
 public import TauCeti.AlgebraicTopology.Cohomology.Cap.Kronecker
 public import TauCeti.AlgebraicTopology.Cohomology.CompactSupport.Duality.Manifold
 public import TauCeti.AlgebraicTopology.Cohomology.FundamentalClass
+import SymplecticGeometry.AlgebraicTopology.Cohomology.Cap.IntegralKronecker
 import TauCeti.Geometry.Manifold.Topology
 
 /-!
@@ -42,6 +43,9 @@ because a connected manifold is path connected.
   abelian group `L`, `c ↦ ⟨c, [N]⟩` is a bijection `Hⁿ(N; L) → L`, and
   `TauCeti.HomologicalOrientation.evalFundamentalClass_id_injective`: two classes of `Hⁿ(N; L)`
   with the same evaluation on `[N]` are equal.
+* `TauCeti.HomologicalOrientation.evalFundamentalClass_id_singularCup_self_eq_of_singularCap_eq`:
+  for classes `a`, `b` with values in `ULift ℤ` and `[N] ⌢ a = [N] ⌢ b`,
+  `⟨a ⌣ a, [N]⟩ = ⟨b ⌣ b, [N]⟩`.
 
 ## References
 
@@ -122,6 +126,27 @@ with the same value on `[N]` are equal. -/
 theorem evalFundamentalClass_id_injective [ConnectedSpace N] (L : ModuleCat.{0} ℤ) :
     Function.Injective (o.evalFundamentalClass hn L (ContinuousMap.id N)) :=
   (o.evalFundamentalClass_id_bijective' hn L).1
+
+/-- **The integral cup square on the fundamental class depends only on the cap product.** For a
+compact oriented `n`-manifold `N` and classes `a`, `b` of degree `p`, `p + p = n`, with chain
+coefficients and cochain values `ULift ℤ`, if `[N] ⌢ a = [N] ⌢ b` then
+`⟨a ⌣ a, [N]⟩ = ⟨b ⌣ b, [N]⟩`, the cup squares taken along the diagonal and the multiplication of
+`ULift ℤ`. -/
+theorem evalFundamentalClass_id_singularCup_self_eq_of_singularCap_eq {p : ℕ} (h : p + p = n)
+    {a b : (TopCat.of N).singularCohomology (ModuleCat.of ℤ (ULift.{0} ℤ)) ℤ
+      (ModuleCat.of ℤ (ULift.{0} ℤ)) p}
+    (hab : ((TopCat.of N).singularCap ℤ (ρ_ _).inv (ρ_ _).hom p p n h a).hom
+        (o.fundamentalClass hn) =
+      ((TopCat.of N).singularCap ℤ (ρ_ _).inv (ρ_ _).hom p p n h b).hom
+        (o.fundamentalClass hn)) :
+    o.evalFundamentalClass hn (ModuleCat.of ℤ (ULift.{0} ℤ)) (ContinuousMap.id N)
+        ((TopCat.of N).singularCup ℤ integralCoeffComul (ModuleCat.uliftTensorSelfIso ℤ).hom
+          p p n h a a) =
+      o.evalFundamentalClass hn (ModuleCat.of ℤ (ULift.{0} ℤ)) (ContinuousMap.id N)
+        ((TopCat.of N).singularCup ℤ integralCoeffComul (ModuleCat.uliftTensorSelfIso ℤ).hom
+          p p n h b b) := by
+  rw [evalFundamentalClass_apply, evalFundamentalClass_apply, mapFundamentalClass_id]
+  exact TopCat.singularKronecker_singularCup_self_eq_of_singularCap_eq _ h hab
 
 end TauCeti.HomologicalOrientation
 
