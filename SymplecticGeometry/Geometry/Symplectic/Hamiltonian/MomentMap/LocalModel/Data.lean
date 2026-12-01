@@ -11,7 +11,7 @@ public import TauCeti.Geometry.Symplectic.Cotangent.Bundle.Induced.Model
 public import TauCeti.Geometry.Symplectic.SymplecticTransport
 public import SymplecticGeometry.Geometry.Symplectic.Hamiltonian.MomentMap.LocalModel.Basic
 
-import TauCeti.Geometry.Lie.Subgroup.Kernel
+import SymplecticGeometry.Geometry.Lie.GroupLieAlgebraLieHom
 
 /-!
 # The data of the Marle–Guillemin–Sternberg local model
@@ -44,8 +44,8 @@ the case of the linear data of `SymplecticGeometry.localModelCovector` and
 The same splitting gives the linear data that Tau Ceti's `TauCeti.CotangentBundle.localModelMap`
 takes: the projection `P : 𝔤 → 𝔪` along `𝔥 ⊕ 𝔮`, the projection `R` of `𝔤` onto `𝔥` along
 `𝔪 ⊕ 𝔮` read in the Lie algebra of `K` through the differential of the inclusion, which is
-injective (`Subgroup.injective_groupLieAlgebraMap_subtype`: the inclusion has trivial kernel, so
-Tau Ceti's `ContinuousMonoidHom.injective_mfderiv_of_discreteTopology_ker` applies), and
+injective (`Subgroup.injective_groupLieAlgebraMap_subtype`, the case of the inclusion of
+`ContMDiffMonoidMorphism.groupLieAlgebraLieHom_injective`), and
 `A ≃ 𝔪*` with `𝔪*` read as continuous linear forms. The covectors `ν`, read as continuous linear
 forms, are that map, `ν (η, v) = τ + η ∘ P + μ_V(v) ∘ R`, where Tau Ceti's quadratic moment map of
 the action of `K` on `(V, σ)` composed with `R` is `ι𝔥 ∘ μ_V`, by `mfderiv_rep_apply`; their
@@ -116,19 +116,6 @@ variable {E H : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensi
   [TopologicalSpace H] {I : ModelWithCorners ℝ E H}
   {G : Type*} [TopologicalSpace G] [ChartedSpace H G] [Group G] [LieGroup I ∞ G]
   {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
-
-/-- The differential at `1` of the inclusion `K → G` of a subgroup that is a Lie group, for the
-topology of `G`, is injective. -/
-theorem _root_.Subgroup.injective_groupLieAlgebraMap_subtype (K : Subgroup G)
-    [FiniteDimensional ℝ F] [ChartedSpace F K] [LieGroup 𝓘(ℝ, F) ∞ K] :
-    Function.Injective (K.subtype.groupLieAlgebraMap 𝓘(ℝ, F) I) := by
-  let f : K →ₜ* G := ⟨K.subtype, continuous_subtypeVal⟩
-  have : DiscreteTopology f.ker := by
-    rw [(MonoidHom.ker_eq_bot_iff _).2 Subtype.val_injective]
-    infer_instance
-  intro x y h
-  rw [MonoidHom.groupLieAlgebraMap_apply, MonoidHom.groupLieAlgebraMap_apply] at h
-  exact ContinuousMonoidHom.injective_mfderiv_of_discreteTopology_ker (I := 𝓘(ℝ, F)) (I' := I) f 1 h
 
 /-- The data of the Marle–Guillemin–Sternberg local model `G ×_K (𝔪* × V)` for a compact closed
 subgroup `K` of `G` with a Lie group structure on which it acts smoothly on `G`: a covector `τ`

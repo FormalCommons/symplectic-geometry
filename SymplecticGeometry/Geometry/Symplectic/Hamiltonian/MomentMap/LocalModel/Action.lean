@@ -8,6 +8,7 @@ module
 public import SymplecticGeometry.Geometry.Symplectic.Hamiltonian.MomentMap.LocalModel.Data
 
 import SymplecticGeometry.Geometry.Lie.Adjoint.Coadjoint
+import SymplecticGeometry.Geometry.Lie.GroupLieAlgebraLieHom
 import SymplecticGeometry.Geometry.Manifold.ContMDiff.Dual
 import TauCeti.Geometry.Manifold.Algebra.SMul
 import TauCeti.Geometry.Manifold.ContMDiff.FiniteDimension
@@ -308,18 +309,19 @@ def strongDual𝔪DistribMulAction : DistribMulAction K (StrongDual ℝ D.𝔪E)
   DistribMulAction.compHom _
     ((D.equivStrongDual𝔪.toLinearEquiv.conjAlgEquiv ℝ).toMonoidHom.comp D.repA)
 
+/-- The action of `K` on `𝔪*`: `k • a` is `a` carried to `A` by `equivStrongDual𝔪`, acted on by
+`repA k`, and carried back. -/
+theorem strongDual𝔪DistribMulAction_smul_def (k : K) (a : StrongDual ℝ D.𝔪E) :
+    letI := D.strongDual𝔪DistribMulAction
+    k • a = D.equivStrongDual𝔪 (D.repA k (D.equivStrongDual𝔪.symm a)) :=
+  (rfl)
+
 /-- The action of `K` on `𝔪*` is that of `repA` on `A`, read through `equivStrongDual𝔪`. Not a
 simp lemma: its left side is a scalar multiplication by an action that is not an instance. -/
 theorem strongDual𝔪DistribMulAction_smul (k : K) (η : A) :
     letI := D.strongDual𝔪DistribMulAction
     k • D.equivStrongDual𝔪 η = D.equivStrongDual𝔪 (D.repA k η) := by
-  let := D.strongDual𝔪DistribMulAction
-  rw [MulAction.compHom_smul_def]
-  simp only [MulEquiv.toMonoidHom_eq_coe, MonoidHom.coe_comp, MonoidHom.coe_ofClass,
-    MulEquiv.coe_mk, AlgEquiv.toEquiv_eq_coe, EquivLike.coe_coe, Function.comp_apply,
-    LinearEquiv.conjAlgEquiv_apply, Module.End.smul_def, LinearMap.coe_comp, LinearEquiv.coe_coe,
-    ContinuousLinearEquiv.coe_toLinearEquiv, ContinuousLinearEquiv.coe_symm_toLinearEquiv,
-    ContinuousLinearEquiv.symm_apply_apply]
+  rw [strongDual𝔪DistribMulAction_smul_def, ContinuousLinearEquiv.symm_apply_apply]
 
 /-! ### Equivariance of `ρ` and of `μ_V` -/
 
