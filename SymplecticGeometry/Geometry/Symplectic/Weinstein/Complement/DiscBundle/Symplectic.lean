@@ -263,16 +263,14 @@ private theorem correctedPrimitive_apply_mfderiv_slice (hα : IsCircleConnection
   set G := fun p : ManifoldTotalSpace Circle
     (Fiber ℂ (PowerModel k) (PowerBundle ((f : B → M) *ᵖ P) k) ℂ) × ℝ ↦
       Ψ (discBundlePolar ((f : B → M) *ᵖ P) k p)
-  have hg : ⇑(tubePolarMap Ψ hs h0) = G ∘ Subtype.val := funext tubePolarMap_apply
   have hGd : MDifferentiableAt ((IB.prod (𝓡 1)).prod 𝓘(ℝ)) I G (φ, ε) :=
     (contMDiffAt_comp_discBundlePolar (mem_polarQuotientOpens.1 hφ).1
       (mem_polarQuotientOpens.1 hφ).2.1).mdifferentiableAt (by simp)
   set y := mfderiv (IB.prod (𝓡 1)) ((IB.prod (𝓡 1)).prod 𝓘(ℝ)) (fun φ ↦ (φ, ε)) φ x
   have hdy : mfderiv ((IB.prod (𝓡 1)).prod 𝓘(ℝ)) I (tubePolarMap Ψ hs h0) q y =
       mfderiv (IB.prod (𝓡 1)) I (fun φ ↦ Ψ (discBundlePolar ((f : B → M) *ᵖ P) k (φ, ε))) φ
-        x := by
-    rw [hg]
-    exact (Manifold.mfderiv_comp_subtype_val_apply (f := G) (x := q) y).trans
+        x :=
+    (mfderiv_tubePolarMap_apply q y).trans
       (mfderiv_comp_apply (x := φ) hGd (mdifferentiableAt_id.prodMk mdifferentiableAt_const)
         x).symm
   have h1 := hprim q hε hεr y
@@ -298,12 +296,14 @@ section variables that every statement of this section includes:
   section;
 * `hσ`: `σ` is nondegenerate on `nonzeroOpens hs`;
 * `hh`: the function `h` is smooth on `nonzeroOpens hs`;
-* `hbandr`, `hprim`: the pairs `(φ, u)` with `|u| < r₁` lie in `polarQuotientOpens`, and at
-  those with `0 < u < r₁` the map `tubePolarMap` pulls `λ' = zeroSetPrimitive α k hα hs - dh`
+* `hbandr`, `hprim`: the pairs `(φ, r)` with `|r| < r₁` lie in `polarQuotientOpens`, and at
+  those with `0 < r < r₁` the map `tubePolarMap` pulls `λ' = zeroSetPrimitive α k hα hs - dh`
   back to `spherePrimitive`;
 * `hW`: `(W, σ_W, Y)` is a strong filling with `Y` Liouville on all of `W`;
 * `hε`, `hkε`, `hsrc`, `he`, `hι`, `hpq`: the gluing data `ι`, `ε` and `e`, with
-  `ι (e φ) = Ψ (discBundlePolar (φ, ε))` and `ι` landing in `nonzeroOpens hs`;
+  `0 < ε`, `π k ε² < 1`, `discBundlePolar (φ, r) ∈ Ψ.source` for `r ∈ [0, ε]`,
+  `ι (e φ) = Ψ (discBundlePolar (φ, ε))`, `ι` landing in `nonzeroOpens hs`, and
+  `(φ, r) ∈ polarQuotientOpens` for `0 < r ≤ ε`;
 * `hdim`: `E` has dimension `n + 1`;
 * `hεr`, `hcollar`: `ε < r₁`, and `ι` sends the collar point `Φ (t, e φ)` to
   `Ψ (discBundlePolar (φ, radialRadius k ε t))` where that radius is `< r₁`;
@@ -722,7 +722,7 @@ theorem isSymplecticMap_discBundleEmbeddingDiffeomorph
   have hΘ : Subtype.val ∘ ⇑Θ = discBundleEmbedding f hW ι e hk hε hkε hsrc he :=
     funext (coe_discBundleEmbeddingDiffeomorph_apply f hW ι e hk hε hkε hsrc he hs h0 hι hpq _
       hεr hcollar hιinj hband)
-  rw [SmoothTwoForm.isSymplecticMap_subtypeVal_comp_iff Θ.contMDiff, hΘ]
+  rw [SmoothTwoForm.isSymplecticMap_mpullback_iff_comp contMDiff_subtypeVal Θ.contMDiff, hΘ]
   exact isSymplecticMap_discBundleEmbedding f hk hα hασ hcurv hτ hΨ hs h0 hσ hh hbandr hprim hW ι
     hε hkε hsrc e he hι hpq hdim hεr hcollar hιs hισ hιY
 
