@@ -2457,11 +2457,13 @@ containing `ι '' closedBall 0 1`:
     all points: `K'` at least the supremum of `K` on the level, which
     is at most that of `2 * (ε + Λ + Λ ^ 2 / ε) / (t * Hₜ)`. In the
     ratio above `K'` meets `Hₜ * (√s * |c| + √t) ^ 2` at each point of
-    the level. So the route of #12103 needs, besides `ε` from below and
-    `Λ` from above by powers of `γ`, that on each level the products
-    `t * Hₜ` and `Hₜ * (√s * |c| + √t) ^ 2` vary by at most a power of
-    `γ`: where the leaves pass at small `t`, as near the radius `r₀` of
-    step 3, they must be denser in proportion (`Hₜ` of order `1 / t`).
+    the level. So for the route of #12103 it suffices, besides `ε` from
+    below and `Λ` from above by powers of `γ`, that on each level the
+    products `t * Hₜ` and `Hₜ * (√s * |c| + √t) ^ 2` vary by at most a
+    power of `γ`; what it needs is said in *What the margin needs on
+    these leaves (#12586)*. Under that sufficient condition, where the
+    leaves pass at small `t`, as near the radius `r₀` of step 3, they
+    are denser in proportion (`Hₜ` of order `1 / t`).
     Where `Ψ` itself is strictly plurisubharmonic with a margin, as
     `e ∘ Ψst` near the core, the tangency lemma is not used: there
     `K = 0` and `μ` comes from `isStrictlyPlurisubharmonicAt_shape`
@@ -4740,11 +4742,12 @@ containing `ι '' closedBall 0 1`:
   - *What part 2 designs.* The statements of `N`, `M` and `S` in the
     form of `exists_sqrtBendFamily_margin`, each with its range of labels
     as above; the joins `N`–`M` and `M`–`S`, with `∂ρ/∂u < 0` and the
-    density condition; how their level functions are glued (one
-    application of `exists_contDiff_shapeLevel_overR_overS` per family,
-    or one with a common `σ₀`); and the bounds of
-    `exists_sqrtBendFamily_shapeLevel` on each, up to `r = γ`, or up to
-    the height that the previous point settles. `ℓ`, `δ₀`, `r_b`,
+    bound of item 5 of the previous point; how their level functions are
+    glued (one application of `exists_contDiff_shapeLevel_overR_overS`
+    per family, or one with a common `σ₀`); and on each family the
+    bound of item 5, an interval of `P` in place of the interval of
+    `t * Hₜ` of `exists_sqrtBendFamily_shapeLevel`. The design of `M`
+    waits for the change of route of #12592. `ℓ`, `δ₀`, `r_b`,
     `u_c`, `u_m` and `u₃` may stay parameters with explicit conditions;
     part 3 fixes them in terms of `γ`.
   - *Sources.* The book (`CieliebakEliashberg2012`, §4.7, Propositions
