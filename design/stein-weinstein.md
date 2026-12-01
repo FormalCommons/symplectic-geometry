@@ -6396,6 +6396,206 @@ containing `ι '' closedBall 0 1`:
         no predicate; #12887 states its family with `IsMarginLeafFamily`
         from these.
 
+  - *The Struwe piece of moving scale and slope (#12909).* One explicit
+    family of profiles over `y > 0`, in the variable `y` of
+    `Q τ y = G τ (ℓ̂₀ * y) / ℓ̂₀`, with three parameters: the scale `δ'`
+    of a Struwe piece, the slope parameter `γ'` of #12886, with `d'`,
+    `D'`, `η'`, `ℓ₁` as there and `K' = exp (4 / d' ^ 2)`, and the height
+    `ℓ'` of the line. Each profile is the Struwe piece of `bendLeaf`, at
+    the scale `δ'` and slope `d'`, up to the line `y = ℓ' + d' * r`, and
+    `lineSqrtJoin γ' ℓ'` from the line on. Write `I = struweShape 1 1 0`,
+    so `I x = ∫ u in 1..x, 1 / √(log u)`.
+    - *Why this shape.* `bendLeaf δ ℓ d` already joins a Struwe piece of
+      scale `δ` to the line `R = ℓ + d * σ`, with margin `d ^ 2 / 50`,
+      under `82 * K * δ ≤ ℓ * d ^ 3`, and is the line from the radius
+      `2 * K * δ` on. Under that hypothesis `2 * K' * δ' ≤ d' ^ 3 / 40`,
+      so it is the line before the radius `d' ^ 3 / 30` up to which
+      `lineSqrtJoin` is the line (#12886), and the two can be glued on
+      their common line with nothing new to check there. The Struwe
+      piece moves by translation in `ℓ'` and by dilation about `(ℓ', 0)`
+      in `δ'` (`bendLeaf` is homogeneous), and in `γ'` only through `K'`
+      and `d'`, so every derivative in the parameters is explicit on it.
+      The turn of `bendLeaf` below slope `1 / 3` is not used: part 2
+      (#12910) puts its raised lead-in there, as #12719 does.
+    - *The formula.* In a new file `Surround/StruweLineJoin.lean`,
+      importing `Surround/BendLeaf.lean` and `Surround/LineSqrtJoin.lean`:
+      `struweLineJoin δ' γ' ℓ' y = bendLeaf δ' ℓ' d' y + (lineSqrtJoin γ' ℓ' y - (y - ℓ') / d')`,
+      with `d'` and `K'` written out in `γ'`, and `struweLineJoin_def`.
+      As `lineSqrtJoin γ' ℓ'` is the line on `Iic (ℓ₁ * (1 + η' / 2))`
+      and `bendLeaf δ' ℓ' d'` is the line on `Ici (ℓ' + 2 * d' * K' * δ')`,
+      the profile is `bendLeaf δ' ℓ' d'` on the first set and
+      `lineSqrtJoin γ' ℓ'` on the second; they overlap, as
+      `2 * d' * K' * δ' ≤ d' ^ 4 / 40 < 49 * η' * ℓ₁ / 100`.
+    - *The ranges.* `γ' ∈ Ioc 0 (1 / 100)` and `ℓ'` in the range of
+      #12886, so `ℓ' ≥ 1`; `0 < δ'` and `82 * K' * δ' ≤ ℓ' * d' ^ 3`, the
+      hypothesis of `bendLeaf` with `d' ≤ d₁ ≤ 1 / 50 < 1 / 2`. No lower
+      bound on `δ'` is needed. Its upper end grows with `γ'`, as `K'`
+      falls. At the top, `γ' = 1 / 100`, `d₁ ∈ Icc (1 / 51) (1 / 50)` and
+      `K' = exp (4 / d₁ ^ 2) ∈ Icc (exp (10 ^ 4)) (exp 10404)`: this
+      `K'` is enough, as it is the `K` that `bendLeaf` asks at the slope
+      `d₁ ≤ 1 / 2`, so its margin and its join, and the gluing above, hold
+      under the hypothesis on `δ'`, and it is an absolute constant. It leaves `δ'` up to
+      `ℓ' * d₁ ^ 3 / (82 * K')`, between
+      `exp (-10404) / (82 * 51 ^ 3)` and `exp (-10 ^ 4) / (82 * 50 ^ 3)`:
+      tiny, but absolute, so independent of `δ₀`. The Struwe piece then
+      lies within `2 * d₁ * K' * δ' ≤ d₁ ^ 4 / 40` of the line in `y`,
+      and its radii up to the join within `Icc δ' (2 * K' * δ')`.
+    - *The Struwe piece and the point of slope `1 / 3`.* Write
+      `Ψ γ' = d' * K' - I K'` (`struweLineOffset`), so that the `H` of
+      `bendLeaf` is `ℓ' + δ' * Ψ γ'`. On the
+      radii `Icc (exp (1 / 9) * δ' - δ' / 12) (K' * δ' / 2)` the profile
+      is the inverse of
+      `Y r = ℓ' + δ' * (Ψ γ' + I (r / δ'))`, the Struwe piece, with
+      `∂ρ/∂y = √(log (ρ / δ'))` and `ρ * ∂²ρ/∂y² = 1 / 2`. Its point of
+      slope `1 / 3` is at the radius `exp (1 / 9) * δ'` and
+      `y_x δ' γ' ℓ' = ℓ' + δ' * (Ψ γ' + I (exp (1 / 9)))`, with
+      `I (exp (1 / 9)) = ∫ t in 0..1 / 9, exp t / √t ∈ Icc (2 / 3) (3 / 4)`.
+      So `∂y_x/∂ℓ' = 1`, `∂y_x/∂δ' = Ψ γ' + I (exp (1 / 9))`,
+      `∂y_x/∂γ' = δ' * Ψ'`, `∂²y_x/∂ℓ'∂· = 0`, `∂²y_x/∂δ'² = 0`,
+      `∂²y_x/∂δ'∂γ' = Ψ'` and `∂²y_x/∂γ'² = δ' * Ψ''`, with, from
+      `√(log K') = 2 / d'` and `dK'/dd' = -8 * K' / d' ^ 3`,
+      `Ψ' = (dd'/dγ') * K' * (1 - 4 / d' ^ 2) < 0` and
+      `Ψ'' = (d²d'/dγ'²) * K' * (1 - 4 / d' ^ 2) + 32 * (dd'/dγ') ^ 2 * K' / d' ^ 5`.
+      Bounds: `d' * K' / 4 ≤ Ψ ≤ d' * (K' + 1) / 2`, the upper one as
+      `1 / √(log u) ≥ d' / 2` on `Icc 1 K'`, the lower one by splitting
+      `I K'` at `√K'` and applying `integral_one_div_sqrt_log_div_le` with
+      the slope `√2 * d'` below it (`√K' = exp (4 / (√2 * d') ^ 2)`), which
+      gives `I K' ≤ d' * K' / √2 + √2 * d' * √K'`;
+      `|Ψ'| ≤ 9 * K' / d' ^ 2` and `|Ψ''| ≤ C * K' / d' ^ 5`. Under the
+      hypothesis on `δ'`, `δ' * |Ψ'| ≤ ℓ' * d' / 9` and
+      `δ' * |Ψ''| ≤ C * ℓ' / d' ^ 2`. At the bottom end below, `y_x` is
+      the `y_x` of the item of #12719 divided by `ℓ̂₀`.
+    - *Smoothness.* `struweLineJoin` is smooth in `(δ', γ', ℓ', y)` on the
+      open set where `δ' > 0`, `γ' ∈ Ioo 0 (1 / 100)`, `ℓ'` lies in the
+      interior of its range and `y > 0`: `lineSqrtJoin` is smooth there
+      (#12886), and `bendLeaf δ ℓ d R` is smooth in `(δ, ℓ, d, R)` on
+      `Ioi 0 × ℝ × Ioo 0 (1 / 2) × ℝ`, as `H` is linear in `δ` and `ℓ`
+      and smooth in `K > 1` (`contDiffOn_struweShape`), `K` is smooth in
+      `d > 0`, and the width `K * δ / 10` is smooth and positive.
+    - *The bottom end.* At `(δ', γ', ℓ') = (δ / ℓ̂₀, γ, ℓ / ℓ̂₀)`, with `δ`
+      of #12719 (in the variable `y` the scale `δ` becomes `δ / ℓ̂₀`),
+      `struweLineJoin (δ / ℓ̂₀) γ (ℓ / ℓ̂₀) y = bendSqrtFamily δ₀ α γ ℓ 0 (ℓ̂₀ * y) / ℓ̂₀`
+      for every `y > 0` (`struweLineJoin_eq_bendSqrtFamily`): `d' = D / 2 = d`
+      and `K' = K` there; `bendLeaf (δ / ℓ̂₀) (ℓ / ℓ̂₀) d y = bendLeaf δ ℓ d (ℓ̂₀ * y) / ℓ̂₀`
+      by homogeneity, and the leaf `0` is `bendLeaf δ ℓ d` up to the join
+      of #12495; from the line on, the bottom end of #12886. The point is
+      in the ranges, as `82 * K * δ ≤ ℓ * d ^ 3` divided by `ℓ̂₀` is the
+      hypothesis on `δ'`. So on the crossing of #12719, from
+      `(y_x - δ / 4) / ℓ̂₀` on, it is the `S` with which `P 0` takes its
+      smoothed minimum, rescaled, and from `(y_x + δ / 4) / ℓ̂₀` on it is
+      `P 0` rescaled, and so the top leaf of the bottom (#12824). Any
+      other parameter moves the profile.
+    - *The bounds on each leaf*, for the parameters in their ranges, at
+      every `y ≥ y_s = y_x - δ' / 4`, with `C` an absolute constant; each
+      is a power of `γ'` (and so of `γ` once part 2 keeps `γ' ≥ γ`) or an
+      absolute constant, and none involves `δ₀`. At `y_s` the radius is
+      at least `δ' * (exp (1 / 9) - 1 / 12) ≥ 1.03 * δ'`, as the slope is
+      at most `1 / 3` on `Icc y_s y_x`, and `y_s > H + δ' / 8`, so `y_s`
+      is on the Struwe piece, with slope at least `1 / 6`.
+      - *Margin* `γ' ^ 2 / 13`: `d' ^ 2 / 50` of `bendLeaf` up to its line,
+        which is at least `γ' ^ 2 / 13` as `d' ≥ 63 * γ' / 32`, and the
+        margin of #12886 from the line on.
+      - *Slopes.* `1 / 8 ≤ ∂ρ/∂y ≤ 2 / γ'`: on the Struwe piece
+        `√(log (ρ / δ')) ∈ Icc (1 / 6) (3 / d')`, on its join with the line
+        between that and `1 / d'` (`deriv_smoothedMin_weighted`), and
+        `3 / d' ≤ 2 / γ'`; from the line on, those of #12886. And
+        `ρ * ∂ρ/∂y ≤ (2 / γ') ^ 2 * y`: up to the line `ρ ≤ 2 * K' * δ'`,
+        so `ρ * ∂ρ/∂y ≤ 6 * K' * δ' / d' ≤ d' ^ 2 ≤ y`; beyond, #12886.
+        So `G = 2 / γ'`.
+      - *Second derivative* `ρ * |∂²ρ/∂y²| ≤ C / γ' ^ 2`: `1 / 2` on the
+        Struwe piece; on its join, where `ρ ∈ Icc (2 * K' * δ' / 5) (2 * K' * δ')`
+        (`min_sub_le_smoothedMin`, `smoothedMin_le_min`) and the Struwe
+        radius is at least `K' * δ' / 2`, the bound of
+        `iteratedDeriv_two_smoothedMin_weighted` with the width
+        `K' * δ' / 10` and slopes at most `3 / d'`, at most `C / d' ^ 2`;
+        `0` on the line; #12886 beyond. As `∂ρ/∂y ≥ 1 / 8`, the (D3) form
+        `|ρ * ∂²ρ/∂y²| ≤ (64 * C / γ' ^ 2) * (∂ρ/∂y) ^ 2` holds on the whole
+        profile from `y_s` on.
+      - *Log-slope* `y * ∂(log ρ)/∂y ≥ 12` off the standard part, from
+        `y ≥ y_s > ℓ' ≥ 1`, `∂ρ/∂y ≥ 1 / 8` and `ρ ≤ γ'` (#12886 beyond the
+        line); `> 1` on the standard part.
+    - *The motion in the parameters.* On the Struwe piece a parameter `p`
+      moves the profile as it moves `Y` at a fixed radius:
+      `∂ρ/∂p = -(∂ρ/∂y) * ∂Y/∂p`. Up to the line, by translation and
+      homogeneity of `bendLeaf`, `∂ρ/∂ℓ' = -∂ρ/∂y` and
+      `δ' * ∂ρ/∂δ' = ρ - (y - ℓ') * ∂ρ/∂y`.
+      - *In `ℓ'`.* `∂ρ/∂ℓ' = -∂ρ/∂y` up to the line, and #12886 beyond:
+        `0 ≤ -∂ρ/∂ℓ' ≤ ∂ρ/∂y` everywhere, so
+        `0 ≤ -∂(log ρ)/∂ℓ' ≤ y * ∂(log ρ)/∂y`.
+      - *In `δ'`.* `∂Y/∂δ' = Ψ - φ (r / δ')` with
+        `φ x = x / √(log x) - I x`, which decreases
+        (`φ' x = -1 / (2 * log x ^ (3 / 2))`), is at most `6` from `y_s` on
+        and at least `-I K'`; so `∂Y/∂δ' ∈ Icc (d' * K' / 5) (2 * d' * K')`
+        and `-∂(log ρ)/∂δ' ∈ Icc (d' * K' / 5) (2 * d' * K')` times
+        `∂(log ρ)/∂y` on the Struwe piece. On its join `∂ρ/∂δ' ≤ 0`: the
+        Struwe argument decreases in `δ'`, the line does not move, and the
+        width `K' * δ' / 10` grows, which lowers the smoothed minimum; in
+        size `|∂ρ/∂δ'| ≤ 19 * K' * ∂ρ/∂y`, from the homogeneity formula.
+        From the line on `∂ρ/∂δ' = 0`. So a larger `δ'` moves the Struwe
+        piece outwards and leaves the rest in place. Relative to the
+        log-slope, `-δ' * ∂(log ρ)/∂δ' ≤ (d' ^ 4 / 40) * y * ∂(log ρ)/∂y`
+        on the Struwe piece and `≤ (d' ^ 3 / 4) * y * ∂(log ρ)/∂y` on its
+        join.
+      - *In `γ'`.* On the Struwe piece `∂Y/∂γ' = δ' * Ψ' < 0`: a larger
+        `γ'` lowers `K'` and moves the Struwe piece towards the line, so
+        `0 < ∂(log ρ)/∂γ' ≤ (ℓ' * d' / 9) * ∂(log ρ)/∂y ≤ (d' / 9) * y * ∂(log ρ)/∂y`.
+        On its join the line argument decreases, the Struwe argument
+        increases and the width `K' * δ' / 10` falls, and
+        `|∂ρ/∂γ'| ≤ C * ∂ρ/∂y`. From the line on, `∂ρ/∂γ' ≤ 0` (#12886).
+        This is the one term of the opposite sign: the `ℓ'` and `δ'` terms
+        lower `ρ` everywhere they act, the `γ'` term raises it on the
+        Struwe piece and its join and lowers it from the line on. On the
+        Struwe piece the `γ'` term is at most `(ℓ' * d' / 9) * γ'_τ` times
+        `∂ρ/∂y`, against `ℓ'_τ + (d' * K' / 5) * δ'_τ`, for speeds
+        `γ'_τ`, `ℓ'_τ`, `δ'_τ` of a schedule. Along a schedule that keeps
+        `K' * δ' / d' ^ 3` fixed both the `γ'` and the `δ'` terms are of
+        the order `K' * δ' / d' ^ 2` times `γ'_τ`, so part 2 reads the sign
+        from the exact `∂Y/∂τ`, not from these bounds.
+      - *Second derivatives* on the Struwe piece, exactly, from
+        `ρ = δ' * I⁻¹ ((y - ℓ') / δ' - Ψ γ')` and `ρ * ∂²ρ/∂y² = 1 / 2`:
+        `ρ * ∂²ρ/∂ℓ'² = 1 / 2`, `ρ * ∂²ρ/∂ℓ'∂y = -1 / 2`,
+        `δ' ^ 2 * ρ * ∂²ρ/∂δ'² = (y - ℓ') ^ 2 / 2`,
+        `δ' * ρ * ∂²ρ/∂δ'∂y = -(y - ℓ') / 2`,
+        `δ' * ρ * ∂²ρ/∂δ'∂ℓ' = (y - ℓ') / 2`,
+        `ρ * ∂²ρ/∂γ'∂y = -δ' * Ψ' / 2`, `ρ * ∂²ρ/∂γ'∂ℓ' = δ' * Ψ' / 2`,
+        `δ' * ρ * ∂²ρ/∂δ'∂γ' = δ' * Ψ' * ((y - ℓ') / 2 - ρ * ∂ρ/∂y)` and
+        `ρ * ∂²ρ/∂γ'² = (δ' * Ψ') ^ 2 / 2 - δ' * Ψ'' * ρ * ∂ρ/∂y`, with
+        `y - ℓ' ∈ Icc (d' * K' * δ' / 4) (2 * d' * K' * δ')` there and the
+        bounds on `Ψ'`, `Ψ''` above. On the join, with the scales
+        `σ_y = σ_ℓ' = σ_γ' = 1` and `σ_δ' = K'`,
+        `ρ * |∂²ρ/∂p∂q| ≤ C * σ_p * σ_q / γ' ^ 2`, by the bound `C / w` on
+        the second derivatives of the smoothed minimum in its width and
+        arguments (#12886), the first derivatives above and
+        `ρ ≤ 20 * w`. From the line on, those of #12886. These are the
+        quantities, relative to the radius and to `∂ρ/∂y`, from which
+        part 2 reads the speed of its family and its second derivatives
+        (approving review of #12698).
+    - *Sources.* `CieliebakEliashberg2012`, §4.7, Lemma 4.31 for the
+      Struwe piece, Propositions 4.33 and 4.34, and Proposition 4.30 for
+      margins read off a shape. The parameters and the bounds in them are
+      this design's.
+    - *Building issues*, in order, after those of #12494 and #12886, each
+      with its blockers:
+      - `bendLeaf` in its parameters (`Surround/BendLeaf.lean`): its
+        translation in `ℓ` and homogeneity in `(δ, ℓ, R)`, smoothness in
+        `(δ, ℓ, d, R)`, the line on `Ici (ℓ + 2 * d * K * δ)`, the Struwe
+        piece as the inverse of `Y` with `ρ * ρ'' = 1 / 2`, and the bounds on
+        `Ψ`, `Ψ'`, `Ψ''` and `φ`, about 300 lines, blocked by the `bendLeaf`
+        building issue of #12494.
+      - `struweLineJoin` and `struweLineJoin_def`, its two descriptions,
+        `y_x` with its derivatives, smoothness and
+        `struweLineJoin_eq_bendSqrtFamily` (`Surround/StruweLineJoin.lean`),
+        about 300 lines, blocked by the first and by the `lineSqrtJoin`
+        building issue of #12886.
+      - The bounds on each leaf as `exists_struweLineJoin_bounds` (same
+        file), about 300 lines, blocked by the second and by the bounds
+        building issue of #12886.
+      - The motion in `(δ', γ', ℓ')`, its signs and second derivatives,
+        as `exists_struweLineJoin_motion` (same file), about 400 lines,
+        blocked by the third, by the `C / w` building issue of #12886 and
+        by its motion in `(ℓ', γ')`. This item defines no predicate;
+        part 2 states its family with `IsMarginLeafFamily` from these.
+
   *The join `M`–`S` (#12797).* The leaves of the chain between the
   leaf `u_m` of `M` and the first leaf of its `S`. Write
   `ℓ̂₀ = sqrtBendLabel α γ ℓ 0`, as in the item of `M`.
