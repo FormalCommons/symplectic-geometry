@@ -157,22 +157,6 @@ variable {α}
 
 /-! ### As Lie-algebra-valued connection forms -/
 
-/-- The map `r ↦ r ξ₀` from `ℝ` to the model space `𝓡 1` of `Circle`, with
-`ξ₀ = circleLieGenerator`, sends `r` to the multiple `r • ξ₀` in the Lie algebra of `Circle`. -/
-theorem toSpanSingleton_circleLieGenerator_apply (r : ℝ) :
-    ContinuousLinearMap.toSpanSingleton ℝ (M₁ := EuclideanSpace ℝ (Fin 1)) circleLieGenerator r =
-      r • circleLieGenerator :=
-  ContinuousLinearMap.toSpanSingleton_apply _ _ _
-
-/-- The map `r ↦ r ξ₀` from `ℝ` to the Lie algebra of `Circle`, with `ξ₀ = circleLieGenerator`,
-is injective. -/
-theorem toSpanSingleton_circleLieGenerator_injective :
-    Function.Injective
-      (ContinuousLinearMap.toSpanSingleton ℝ (M₁ := EuclideanSpace ℝ (Fin 1)) circleLieGenerator) :=
-  fun a b h ↦ smul_left_injective ℝ circleLieGenerator_ne_zero
-    ((toSpanSingleton_circleLieGenerator_apply a).symm.trans
-      (h.trans (toSpanSingleton_circleLieGenerator_apply b)))
-
 /-- **Circle connection forms are connection forms.** For a real one-form `α` on the total space
 of a principal `Circle`-bundle, the `𝔤`-valued form `α ξ₀`, with `ξ₀ = circleLieGenerator`, is a
 connection form exactly when `α` is a circle connection form. -/
