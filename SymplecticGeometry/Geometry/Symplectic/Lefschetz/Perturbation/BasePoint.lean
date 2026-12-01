@@ -16,6 +16,7 @@ import SymplecticGeometry.Analysis.SpecialFunctions.Pow.Asymptotics
 import SymplecticGeometry.LinearAlgebra.ComplexStructure.Standard
 import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.ChartChange
 import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.GlobalTransversality
+import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.PeakQuotient
 import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.SeparatedNet
 import SymplecticGeometry.Geometry.Symplectic.Lefschetz.Transversality.Derivative.CriticalPoints
 
@@ -100,6 +101,11 @@ to its swap according to which component dominates, gives `‖∂̄f‖ < ‖∂
 * `RescaledUnitaryCharts.eventually_exists_generalLinearGroup_smul_eq_modelDel_reading`, in the
   namespace `SymplecticGeometry`:
   at those zeros, the pair of linear parts in complex coordinates is some `g : GL (Fin 2) ℂ`.
+* `RescaledUnitaryCharts.zeroOnePart_powerConnection_eq_zero_of_reading_eventuallyEq`, in the
+  namespace `SymplecticGeometry`: a section that reads near the centre as the corrected section
+  has vanishing `(0,1)`-part for `J` at the centre; and
+  `RescaledUnitaryCharts.frameEquiv_oneZeroPart_powerConnection_apply_of_reading_eventuallyEq`:
+  its `(1,0)`-part there is, in the frame and the chart, the linear part `ℓ`.
 * `SymplecticGeometry.RescaledUnitaryCharts.eventually_eq_zero_iff_of_mem_ball`: on the ball of
   radius `r ≤ c * η` in the chart at a common zero, the corrected pair, and `s₀ k` itself,
   vanish only at the centre.
@@ -466,6 +472,57 @@ theorem eventually_exists_generalLinearGroup_smul_eq_modelDel_reading [∀ y, No
   refine ⟨g, fun w ↦ (hg w).trans ?_⟩
   ext i
   fin_cases i <;> simp [L]
+
+/-- Near the centre, the reading at `x` of `u + D.basePointCorrection k x r u` is `ℓ γ`, for
+`ℓ = modelDel (D.reading k x u) 0` and the Gaussian `γ z = exp (-‖z‖ ^ 2 / 4)`, when
+`0 < r` and `r / 2 < ρ₀ * √k`. -/
+theorem reading_add_basePointCorrection_eventuallyEq {k : ℕ} (hk : k₀ ≤ k) (x : M) {r : ℝ}
+    (hr : 0 < r) (hrk : r / 2 < ρ₀ * √k) (u : Π y, PowerBundle P k y) :
+    D.reading k x (u + D.basePointCorrection k x r u) =ᶠ[𝓝 0]
+      fun z ↦ modelDel (D.reading k x u) 0 z * (Real.exp (-‖z‖ ^ 2 / 4) : ℂ) :=
+  Filter.eventuallyEq_of_mem (closedBall_mem_nhds 0 (by positivity))
+    (D.reading_add_basePointCorrection_eqOn hk x hrk u)
+
+/-- **The corrected section is holomorphic at the base point.** Let `ρ₀ > 0`, `k₀ ≤ k` with
+`k ≠ 0`, `0 < r` and `r / 2 < ρ₀ * √k`. If the reading at `x` of a section `w` agrees near `0`
+with that of `u + D.basePointCorrection k x r u`, then the `(0,1)`-part `J.zeroOnePart` of `D_k w`
+at `x` vanishes. -/
+theorem zeroOnePart_powerConnection_eq_zero_of_reading_eventuallyEq [∀ y, Nonempty (P y)]
+    (hα : IsCircleConnectionForm α) (hρ₀ : 0 < ρ₀) {k : ℕ} (hk : k₀ ≤ k) (hk0 : k ≠ 0) {x : M}
+    {r : ℝ} (hr : 0 < r) (hrk : r / 2 < ρ₀ * √k) {u w : Π y, PowerBundle P k y}
+    (hw : D.reading k x w =ᶠ[𝓝 0] D.reading k x (u + D.basePointCorrection k x r u)) :
+    J.zeroOnePart (powerConnection α k w x) = 0 := by
+  have hw' := hw.trans (D.reading_add_basePointCorrection_eventuallyEq hk x hr hrk u)
+  have hd : DifferentiableAt ℝ (D.reading k x w) 0 :=
+    ((modelDel (D.reading k x u) 0).differentiableAt.mul
+      ((contDiff_ofReal_gaussian (n := 1)).differentiable one_ne_zero 0)).congr_of_eventuallyEq
+      hw'
+  ext v
+  rw [zero_apply, ← norm_eq_zero, D.norm_zeroOnePart_powerConnection_apply hα hρ₀ hk hk0 hd,
+    D.dbarReading_zero_eq_modelDbar hk, modelDbar_congr_of_eventuallyEq hw',
+    modelDbar_mul_gaussian_eq_zero_of_isComplexLinear (isComplexLinear_modelDel _ 0), zero_apply,
+    norm_zero]
+
+/-- **The `(1,0)`-part of the corrected section at the base point.** Under the hypotheses of
+`RescaledUnitaryCharts.zeroOnePart_powerConnection_eq_zero_of_reading_eventuallyEq`,
+the coordinate in the frame `D.frame k x x` of the `(1,0)`-part `J.oneZeroPart` of `D_k w` at `x`,
+evaluated on a tangent vector `v`, is the linear part `modelDel (D.reading k x u) 0` of `u`
+evaluated on the image of `v` under the derivative of the chart. -/
+theorem frameEquiv_oneZeroPart_powerConnection_apply_of_reading_eventuallyEq
+    [∀ y, Nonempty (P y)] (hα : IsCircleConnectionForm α) (hρ₀ : 0 < ρ₀) {k : ℕ} (hk : k₀ ≤ k)
+    (hk0 : k ≠ 0) {x : M} {r : ℝ} (hr : 0 < r) (hrk : r / 2 < ρ₀ * √k)
+    {u w : Π y, PowerBundle P k y}
+    (hw : D.reading k x w =ᶠ[𝓝 0] D.reading k x (u + D.basePointCorrection k x r u))
+    (v : TangentSpace I x) :
+    PowerBundle.frameEquiv (D.frame k x x) (J.oneZeroPart (powerConnection α k w x) v) =
+      modelDel (D.reading k x u) 0 (mvfderiv I (D.chart k x) x v) := by
+  have hw' := hw.trans (D.reading_add_basePointCorrection_eventuallyEq hk x hr hrk u)
+  rw [D.frameEquiv_oneZeroPart_powerConnection_apply hα hρ₀ hk hk0
+      (((modelDel (D.reading k x u) 0).differentiableAt.mul
+        ((contDiff_ofReal_gaussian (n := 1)).differentiable one_ne_zero 0)).congr_of_eventuallyEq
+        hw'),
+    modelDel_congr_of_eventuallyEq hw',
+    modelDel_mul_gaussian_zero_of_isComplexLinear (isComplexLinear_modelDel _ 0)]
 
 /-- If the pair of linear parts is bounded below by `η`, and at `z` with `‖z‖ ≤ 1` each `ℓⁱ z γ z`
 is at most `C * (δ + ‖z‖) * ‖z‖`, where `4 C δ < η` and `4 C ‖z‖ < η`, then `z = 0`. -/

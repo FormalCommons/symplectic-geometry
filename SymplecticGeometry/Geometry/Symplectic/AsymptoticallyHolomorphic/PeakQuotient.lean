@@ -46,6 +46,9 @@ difference.
   whole model connection of `q * G` at `z` has operator norm at most
   `G z * (‖dq_z‖ + ‖z‖ ‖q z‖ / 2)`
   (`SymplecticGeometry.norm_modelConnection_mul_gaussian_le`).
+* `SymplecticGeometry.modelDbar_mul_gaussian_eq_zero_of_isComplexLinear`: for `ℓ` complex linear
+  for `J₀`, the model `∂̄` of `ℓ * G` vanishes, and its model `∂` at `0` is `ℓ`
+  (`SymplecticGeometry.modelDel_mul_gaussian_zero_of_isComplexLinear`).
 * `SymplecticGeometry.exists_jetNormAt_div_peakFunction_le`: on the closed ball of radius `R` and
   for `R < k ^ (1 / 6)`, the `r`-jet norm of `f / peakFunction k` is at most `C` times that
   of `f`.
@@ -180,6 +183,44 @@ theorem mul_sub_le_norm_modelDel_mul_gaussian {q : StdSpace ι → ℂ} {z : Std
     exact mul_le_mul_of_nonneg_right (norm_gaussianConnectionForm_le z) (norm_nonneg _)
   have h2 := norm_sub_le_norm_add (flatDel q z) (q z • gaussianConnectionForm z)
   linarith
+
+/-- The flat `∂̄` of a real-linear map `ℓ` that is complex linear for `J₀` and multiplication by
+`i` vanishes everywhere. -/
+theorem flatDbar_eq_zero_of_isComplexLinear {ℓ : StdSpace ι →L[ℝ] ℂ}
+    (hℓ : IsComplexLinear (stdComplexStructure ι).toLinearMap
+      (AlmostComplexStructure.ofComplexModule ℂ).toLinearMap (ℓ : StdSpace ι →ₗ[ℝ] ℂ))
+    (z : StdSpace ι) : flatDbar ℓ z = 0 := by
+  rw [flatDbar_eq_zero_iff, ContinuousLinearMap.fderiv]
+  intro v
+  simpa [AlmostComplexStructure.ofComplexModule_apply] using hℓ.apply v
+
+/-- **A complex-linear map times the Gaussian is model-holomorphic.** For `ℓ` complex linear for
+`J₀` and multiplication by `i`, the model `∂̄` of `z ↦ ℓ z * exp (-‖z‖ ^ 2 / 4)` vanishes at
+every point. -/
+theorem modelDbar_mul_gaussian_eq_zero_of_isComplexLinear {ℓ : StdSpace ι →L[ℝ] ℂ}
+    (hℓ : IsComplexLinear (stdComplexStructure ι).toLinearMap
+      (AlmostComplexStructure.ofComplexModule ℂ).toLinearMap (ℓ : StdSpace ι →ₗ[ℝ] ℂ))
+    (z : StdSpace ι) :
+    modelDbar (fun y ↦ ℓ y * (Real.exp (-‖y‖ ^ 2 / 4) : ℂ)) z = 0 := by
+  have hG : DifferentiableAt ℝ (fun y : StdSpace ι ↦ (Real.exp (-‖y‖ ^ 2 / 4) : ℂ)) z :=
+    (contDiff_ofReal_gaussian (n := 1)).differentiable one_ne_zero z
+  rw [modelDbar_mul ℓ.differentiableAt hG, modelDbar_gaussian,
+    flatDbar_eq_zero_of_isComplexLinear hℓ]
+  ext v
+  simp
+
+/-- **The model `∂` at the origin of a complex-linear map times the Gaussian.** For `ℓ` complex
+linear for `J₀` and multiplication by `i`, the model `∂` of `z ↦ ℓ z * exp (-‖z‖ ^ 2 / 4)` at `0`
+is `ℓ`. -/
+theorem modelDel_mul_gaussian_zero_of_isComplexLinear {ℓ : StdSpace ι →L[ℝ] ℂ}
+    (hℓ : IsComplexLinear (stdComplexStructure ι).toLinearMap
+      (AlmostComplexStructure.ofComplexModule ℂ).toLinearMap (ℓ : StdSpace ι →ₗ[ℝ] ℂ)) :
+    modelDel (fun y ↦ ℓ y * (Real.exp (-‖y‖ ^ 2 / 4) : ℂ)) 0 = ℓ := by
+  have h := flatDel_add_flatDbar ℓ 0
+  rw [flatDbar_eq_zero_of_isComplexLinear hℓ, add_zero, ContinuousLinearMap.fderiv] at h
+  rw [modelDel_mul_gaussian ℓ.differentiableAt, h]
+  ext v
+  simp
 
 /-- **An upper bound on the model connection of a product with the Gaussian.** For `q`
 differentiable at `z` and `G = exp (-‖·‖ ^ 2 / 4)`, the operator norm of the model connection of
