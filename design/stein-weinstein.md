@@ -6359,6 +6359,23 @@ containing `ι '' closedBall 0 1`:
       the `exp (16 / D ^ 2)` of #12495; `K * δ₀` is below every power of
       `γ` as `γ` tends to `0`, by the hypothesis on `δ₀`, so the fourth
       bound leaves room.
+      *The lowering that places the crossing* adds two, with a natural
+      number `N`: `γ ^ N * u_m ≤ Δ`, so that the speed `c₂` with which
+      the crossing runs down the lead-in after the shift, of order
+      `u_m * ℓ / Δ`, is at most an absolute constant times
+      `ℓ / γ ^ N`, and with it the ratio `r ≤ 1 + 112 * (c₂ + 1 / 60)`;
+      and `10 ^ 8 * ℓ ^ 2 * (1 + d) ^ 2 * K ^ 2 * δ₀ ≤ γ ^ (2 * N)`. The
+      second covers both uses of item *The order the lowering asks of
+      the other schedules*: in its step 1, that the shift ends while
+      the crossing is within `√δ` of the exponential stretch, needs
+      `ℓ ^ 2 * d ^ 2 * K ^ 2 * δ` below about `5 * 10 ^ (-6)` (the
+      crossing falls by at most `440 * ℓ * d * K * δ` while `u * η' ≤ ℓ`);
+      in its step 2, the bound `u * θ' * K * δ* ≤ 1 / 110` at
+      `g ≥ √(8 * c_g * δ)`, with `c ≤ c₂`, needs `c₂ ^ 2 * K ^ 2 * δ`
+      below about `2 * 10 ^ (-5)`. The constant `10 ^ 8` leaves a
+      factor of about `20` in `c / ℓ` and in `c₂ * γ ^ N / ℓ` for the
+      schedules to use. As the design bounds `δ₀` only from above, the
+      chain meets it by its choice of `δ₀`, once `N` is fixed.
     - *The end at `u_m`.* For `t ≤ 1 / 2` the schedules are `w = δ / 100`,
       `s = 0`, `φ = θ = 0`, `ϖ = 0` and `λ u = u / ℓ̂₀ ^ 2`, so
       `gradualJoinInner` is `bendLeaf δ ℓ d`,
@@ -6510,9 +6527,9 @@ containing `ι '' closedBall 0 1`:
         it, `η ≥ δ / 25` by the time `s = s₀ + δ / 200`, as `u * s' ≤ 1 / 60`.
         To bring `X` from `y_x + δ / 4` to `1 / 8` before `t = 1`,
         `c₁` must be at least of order `u_m * ℓ / Δ`, so `r` is a power
-        of `1 / γ` under a hypothesis `Δ ≥ γ ^ N * u_m`. That hypothesis,
-        the compression of the shift, the start of `θ` (once `s = s₁`
-        and `Y ≤ ℓ`), `φ₃` and the width `w = δ * exp (-φ) / 100` are
+        of `1 / γ` under the hypothesis `γ ^ N * u_m ≤ Δ` of
+        *The hypotheses*. The compression of the shift, the start of
+        `θ` (once `s = s₁` and `Y ≤ ℓ`), `φ₃` and the width `w = δ * exp (-φ) / 100` are
         what *The schedules* must still fix.
       - *The order the lowering asks of the other schedules.* Below
         `y_h - δ` the lead-in is hyperbolic: its log-slope is `1 / g`
@@ -6541,16 +6558,16 @@ containing `ι '' closedBall 0 1`:
            least `20 * (s₁ - s₀)`, of order `d * K * δ`. So the shift
            runs at nearly the largest speed, over labels of length
            `Δ₁ = 130 * s₁ * u_m` (which gives `u * s' ≤ 1 / 64`), with
-           `c₁` an absolute constant times `ℓ`, and the join needs a
-           hypothesis of the form `ℓ ^ 2 * d ^ 2 * K ^ 2 * δ₀ ≤ c_K`, with an
-           absolute `c_K` of order `10 ^ (-5)`. The design bounds `δ₀`
-           only from above, so the chain can choose `δ₀` to meet it.
+           `c₁` an absolute constant times `ℓ`, and the join needs
+           `ℓ ^ 2 * d ^ 2 * K ^ 2 * δ₀` below an absolute constant of
+           order `10 ^ (-5)`, which the hypothesis on `K ^ 2 * δ₀` of
+           *The hypotheses* gives.
         2. From there on `θ` keeps `δ* ≤ 80 * (c - 5 * X / 14) * L'`.
            Taking `δ*` proportional to `L ^ 2 / δ ^ 2`, its log-rate is
            `u * θ' = 2 * c * p_y ≤ 2 * c / g`, and the bound
            `u * θ' * K * δ* ≤ 1 / 110` of the shrinking holds, as
-           `g ≥ √(8 * c_g * δ)` there, under the same kind of
-           hypothesis on `K ^ 2 * δ₀`. On the hyperbolic stretch
+           `g ≥ √(8 * c_g * δ)` there, by the same hypothesis on
+           `K ^ 2 * δ₀`, as `c ≤ c₂`. On the hyperbolic stretch
            `L ≥ 3 * c_g * δ ^ 2`, so `θ` stays below `φ`, as
            `δ* ≥ x₁ * λ_c / κ₀` asks. Below `3 / 5`, `h_P = 1`, and the
            lowering covers the push once `δ* ≤ 40 * x₁ * λ_c`, so there
