@@ -204,7 +204,7 @@ theorem contMDiff_totalSpace_symplecticTangentProjection :
       (fun p : TotalSpace E ((f : Z → X) *ᵖ (TangentSpace I)) ↦
         TotalSpace.mk' E (E := (f : Z → X) *ᵖ (TangentSpace I)) p.proj
           (f.symplecticTangentProjection h p.proj p.snd)) := by
-  refine (f.isImmersion.contMDiff_totalSpace_projection_range_mfderiv (by simp) (by simp)
+  refine (f.isImmersion.contMDiff_totalSpace_projection_range_mfderiv (by simp)
     (SmoothTwoForm.contMDiff_flat_pullback σ f f.contMDiff) (fun z ↦ hσ.orthogonal_flat (f z) _)
     h.isCompl).congr fun p ↦ ?_
   refine congrArg (TotalSpace.mk p.proj) ?_

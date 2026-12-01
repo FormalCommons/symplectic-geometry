@@ -291,7 +291,7 @@ theorem contMDiff_projection_orthogonalTangentRange
         TotalSpace.mk' E (E := (f : M → X) *ᵖ (TangentSpace I)) p.proj
           ((f.isImmersion.tangentRange p.proj hn).projection _
             (isCompl_tangentRange_orthogonal hJ hω p.proj) p.snd)) :=
-  f.isImmersion.contMDiff_totalSpace_projection_range_mfderiv (by simp) (by simp)
+  f.isImmersion.contMDiff_totalSpace_projection_range_mfderiv (by simp)
     ω.contMDiff_flat (fun x ↦ ContMDiffTwoForm.orthogonal_flat ω x _)
     (isCompl_tangentRange_orthogonal hJ hω)
 

@@ -335,7 +335,7 @@ Let `f : M → N` be a `C^n` immersion of a finite-dimensional manifold, `m + 1 
 `df_x(T_x M)` is complementary to a subspace `W x` that is its `β x`-orthogonal, then the
 projection of `f *ᵖ TN` onto the tangent images along `W` is a `C^m` map from the total space of
 `f *ᵖ TN` to itself. -/
-theorem contMDiff_totalSpace_projection_range_mfderiv (hf : IsImmersion I I' n f) (hn : n ≠ 0)
+theorem contMDiff_totalSpace_projection_range_mfderiv (hf : IsImmersion I I' n f)
     (hm : m + 1 ≤ n)
     {β : Π x, ((f : M → N) *ᵖ (TangentSpace I')) x →L[𝕜]
       ((f : M → N) *ᵖ (TangentSpace I')) x →L[𝕜] 𝕜}
@@ -356,7 +356,8 @@ theorem contMDiff_totalSpace_projection_range_mfderiv (hf : IsImmersion I I' n f
       (LinearMap.BilinForm.orthogonal (β x).toLinearMap₁₂
         (LinearMap.range (mfderiv I I' (f : M → N) x).toLinearMap)) :=
     (hW x).symm ▸ hc x
-  refine ((hf.hasLocalContMDiffSubbundleFrames_range_mfderiv hn hm)
+  refine ((hf.hasLocalContMDiffSubbundleFrames_range_mfderiv
+    (ne_bot_of_le_ne_bot (by simp) hm) hm)
     |>.contMDiff_totalSpace_projection_orthogonal hβ hc').congr fun p ↦ ?_
   refine congrArg (TotalSpace.mk p.proj) ?_
   congr 2
