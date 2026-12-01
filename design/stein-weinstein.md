@@ -7027,11 +7027,12 @@ conventions of *Integral classes and line bundles* in `DESIGN.md`.
   map `F → M` that sends `∂F` onto `Z` as the projection of the unit
   circle bundle of the normal bundle of `Z`. *Giroux's Section A* below
   gives the statements, the construction and the steps.
-- `DiscBundle.lean` (issue 23): Corollary 8, from Proposition 5: `M` is
-  the union of the Liouville domain of Proposition 5 and a neighbourhood
-  of `Z` symplectomorphic to the disc bundle of area $1/k$ in the normal
-  bundle of `Z`, with the form of the connection, glued along their
-  common boundary.
+- `DiscBundle/` (issue 23, split into 23a–23e below): Corollary 8, from
+  Proposition 5: a symplectic diffeomorphism of the disc bundle of area
+  $1/k$ in the normal bundle of `Z`, with the form of the connection, onto
+  the complement in `M` of the skeleton of the Liouville field of
+  Proposition 5, extending the tube near `Z`. *Giroux's Corollary 8* below
+  gives the statement and the steps.
 - `Quasiholomorphic.lean` (issue 24): quasiholomorphic sections
   (Definition 11) and Lemma 12, on the sections and estimates of
   *Asymptotically holomorphic sections*.
@@ -7039,11 +7040,14 @@ conventions of *Integral classes and line bundles* in `DESIGN.md`.
   transversality of Lemma 14 and the local estimates of Lemmas 15–16.
   *Giroux's Lemmas 14 and 15* below gives the statements and the steps;
   Lemma 16 is #10133.
-- `Weinstein.lean` (issue 26): Proposition 13: for large `k`, the
-  function $-\log|s_k|^2$ on the complement, modified near its critical
-  points, is generalized Morse, and the Liouville field of the primitive
-  $d^c$ of it, for the connection, is gradient-like; with the Liouville
-  domain of Proposition 5 (issue 22) this gives the Weinstein domain `F`.
+- `Modification/` and `Weinstein.lean` (issue 26, split into 26a–26g
+  below): Proposition 13, quasiholomorphic sections obtained by changing
+  the section near the zeros of $\nabla's$, with $-\log|s_k|$ Morse on
+  the complement; by Lemma 12, the Liouville field of its primitive
+  $d^c$, for the connection, is gradient-like for it, and with the
+  Liouville domain of Proposition 5 (issue 22) this gives the Weinstein
+  domain `F`. *Giroux's Proposition 13* below gives the statements and
+  the steps.
 - `Stein.lean` (issue 27): Section C: Cieliebak–Eliashberg's theorem
   (issue 21), its version with the symplectic form fixed (Corollary 18,
   through Moser's argument and *Moser isotopy*), and the rescaling of
@@ -7069,8 +7073,7 @@ conventions of *Integral classes and line bundles* in `DESIGN.md`.
   the connection), which follows from the milestone and Corollary 8
   (issue 23). The page asks for both.
 
-Expected sizes: 400 to 500 lines each; issue 26 begins with a design
-issue if Proposition 13 does not fit in one.
+Expected sizes: 400 to 500 lines each.
 
 #### Giroux's Section A
 
@@ -7291,6 +7294,166 @@ sign of *Liouville structures*.
 
 22a, 22b and 22g build on merged files only (22a on those of part 64); 22c builds on 22a and 22b,
 22d on 22c, 22e on 22d, 22f on 22e, and 22h on 22f and 22g.
+
+#### Giroux's Corollary 8
+
+Issue 23, Corollary 8 [Giroux2017, Section A], split into 23a–23e. The
+setting is that of *Giroux's Section A* above, and the statement is the
+one that Corollary 4 (issue 29) uses: away from the skeleton of the
+corrected Liouville field, `M` is the whole disc bundle of area $1/k$.
+
+**The reading.** The model form `modelForm k (ι^* σ) _` is symplectic on
+all of `discBundleOpens (ι *ᵖ P) k`, the disc bundle of area $1/k$
+(`isSymplectic_mpullback_subtypeVal_modelForm`), but no compact part of
+`M ∖ Z` bounds it: in the area coordinate $t=\pi r^2$ the field
+$X_0=(t-1/k)\,\partial_t$ of $\lambda_0$ takes the levels near $t=1/k$ to
+the negative end of a symplectization, so the far side of the disc bundle
+is reached from the tube only by the backward flow of $X'$, for all
+negative times. The design therefore states Corollary 8 as a symplectic
+diffeomorphism `Θ` of the whole disc bundle of area $1/k$ onto an open set
+`V` of `M`, which extends the tube near the zero section and sends the zero
+section to `ι`, and whose complement `M ∖ V` is the skeleton: the points
+of `M ∖ Z` whose forward orbit under $X'$ exists for all positive times.
+For every $0<\delta<1/k$ the decomposition into two pieces follows at once:
+`M` is the union of `M ∖ Θ(D_δ)`, a compact subset of `M ∖ Z` that
+contains the skeleton, and of `Θ` of the closed disc bundle of area
+$\delta$, meeting along `Θ` of its circle bundle; the backward flow of
+$X'$ carries the first piece into every neighbourhood of the skeleton.
+This is reading (b) of #12635, proved through the truncated completion of
+reading (c). Reading (a), with each `M ∖ Θ(D_δ)` a strong filling of its
+own, is not stated: Proposition 5 already gives the Liouville domain, and
+the building issues need only `Θ`.
+
+The skeleton gets no definition, as the stable sets of issue 15 get none:
+the statement writes the set with Mathlib's `IsMIntegralCurveOn`. On the
+Weinstein domain of issue 26 it is the union of the stable sets of the
+critical points, which issue 29 shows from the gradient-like property.
+
+**Corollary 8, in Lean.** A sketch in the sense of *Proposition 5, in
+Lean*; the hypotheses are those of `exists_isStrongFilling_compl_zeroSet`,
+with `ι`, `S` and `π` as there:
+
+```lean
+theorem exists_discBundleOpens_diffeomorph_compl_zeroSet … :
+    ∃ (h : M → ℝ) (hh : ContMDiffOn I 𝓘(ℝ) ∞ h (nonzeroOpens hs)),
+      -- the conclusion of `exists_isStrongFilling_compl_zeroSet` for this `h`
+      (∃ W … q e Ψ, IsStrongFilling σW univ Y ∧ …) ∧
+      ∃ (V : TopologicalSpace.Opens M)
+        (Θ : discBundleOpens (ι *ᵖ P) k ≃ₘ⟮𝓘(ℝ, E').prod 𝓘(ℝ, PowerModel k), I⟯ V),
+        (∀ z, (Θ (discBundleZeroSection 𝓘(ℝ, E') (ι *ᵖ P) k z) : M) = ι z) ∧
+        SmoothTwoForm.IsSymplecticMap
+          (SmoothForm.mpullback Subtype.val contMDiff_subtypeVal (modelForm k (ι^* σ) _))
+          (SmoothForm.mpullback Subtype.val contMDiff_subtypeVal σ) Θ ∧
+        (∀ φ r, 0 < r → π * k * r ^ 2 < 1 →
+          λ' pulled back along Θ ∘ discBundlePolar (ι *ᵖ P) k at (φ, r) =
+            spherePrimitive k _ at (φ, r)) ∧
+        ∀ x : nonzeroOpens hs, (x : M) ∉ V ↔
+          ∃ γ : ℝ → nonzeroOpens hs, γ 0 = x ∧
+            IsMIntegralCurveOn γ (correctedLiouvilleField k α hα hs hσ' hh) (Ici 0)
+```
+
+Here `λ' = zeroSetPrimitive α k hα hs - dh`, as in Proposition 5, and
+`hσ'` is the nondegeneracy of `σ` on `nonzeroOpens hs`. The conclusion
+repeats that of Proposition 5 for the same `h`, so that the Liouville
+field of the filling and the field whose skeleton bounds `V` agree; the
+building issue may instead give Proposition 5's conclusion a name of its
+own if the statement gets long. Issue 26 takes its field from
+Proposition 5 and not from this theorem; issue 29 reconciles the field
+of Corollary 8 with that of issue 26, and if issue 26 changes the `h` of
+Proposition 5, Corollary 8 may have to be stated for that `h` too.
+`Θ` pulls `λ'` back to the model primitive on the punctured disc
+bundle, so it carries $X_0$ to $X'$ there, and the range of `ι` lies in
+`V`. In dimension zero the statement is vacuous, as Proposition 5
+is; `k = 0` is excluded for the same reason.
+
+**The construction of `Θ`.** As in the proof of
+`exists_isStrongFilling_interior_diffeomorph_nonzeroOpens`, fix the
+function `F` and the radius `ε` of `Filling.lean`, the strong filling
+$W_\varepsilon$ outside the open tube of radius $\varepsilon$, and
+`T = -log (1 - π k ε²)`. Its completion field is complete
+(`isCompleteVectorField_completionField`), so its flow `φ_u` is defined
+for all `u`. Write $u(r)=\log\bigl((1-\pi k r^2)/(1-\pi k\varepsilon^2)\bigr)$,
+the inverse of `radialRadius k ε` on `(0, 1/√(πk))`, which takes
+the values `(-∞, T)`. Then `Θ` is `Ψ` on the part `r < ε` of the disc
+bundle, and sends `discBundlePolar (φ, r)` with `r > 0` to the image under
+`truncationInteriorDiffeomorph` of `φ_{u(r)} (completionEnd (0, e₀ φ))`,
+`e₀` being `tubeSliceDiffeomorph`. The two agree for `0 < r < ε` by
+`completionMap_completionEnd`. `Θ` is injective because the map
+`(u, x) ↦ φ_u (completionEnd (0, x))` is (23a), and its range is `M`
+minus the image of the skeleton of the completion, which is the set of
+the statement because `truncationInteriorDiffeomorph` carries the
+completion field to $X'$ (it pulls both the form and the primitive back,
+and both forms are nondegenerate). `Θ` is symplectic on `r < ε` by the
+tube, and on `r > 0` because both sides pull back to the symplectization
+form of the slice `r = ε`: on `M` by 23a and the pull-back of `λ'` to
+the completion primitive, on the model by 23b. No new neighbourhood
+theorem is needed: the tube of 22c, built on the symplectic neighbourhood
+theorem and on the model form of 22b (Weinstein's `associatedForm`), is
+the only local input, as the review of #3345 asks.
+
+**Steps.**
+
+- 23a, `Geometry/Symplectic/Liouville/Skeleton.lean`: for a strong
+  filling `h` with `U = univ` and compact `W`, the flow-out of the
+  boundary of the completion, read through Tau Ceti's API for
+  `IsLiouvilleCompletion`, which `h.isLiouvilleCompletion_completion`
+  provides, with `interior_completionField_completionForm` as `hZ` and
+  `isCompleteVectorField_completionField` as `hc`. With
+  `ι x = h.completionEnd (0, x)`, the map
+  `fun p ↦ flowOf h.completionField p.1 (ι p.2)` is Tau Ceti's, which
+  is injective (`IsLiouvilleDomain.injective_flowOf_comp`), a local
+  diffeomorphism and an open embedding
+  (`isLocalDiffeomorph_flowOf_comp`, `isOpenEmbedding_flowOf_comp`),
+  a diffeomorphism of `Ioi 0 ×ˢ univ` onto the end
+  (`IsLiouvilleCompletion.cylindricalEndPartialDiffeomorph`), and
+  pulls the primitive `-h.completionPrimitive` back to `e^u` times its
+  restriction to the boundary
+  (`mpullback_globalFlow_comp_eq_symplectization`). 23a adds no map of
+  its own, only: that `ι` is smooth, immersive and injective, with range
+  the frontier of `range h.toCompletion`; that
+  `flowOf h.completionField u (ι x) = h.completionEnd (u, x)` for
+  `u > -h.collarWidth`; and that the range of the flow-out is the
+  complement of the points whose forward orbit stays in
+  `range h.toCompletion`. It mentions no zero set. 200 lines.
+- 23b, `Geometry/Symplectic/Weinstein/Complement/DiscBundle/Radial.lean`:
+  the inverse `radialTime k ε` of `radialRadius k ε`, its smoothness and
+  the two compositions, and the map `(φ, u) ↦ discBundlePolar (φ,
+  radialRadius k ε u)`, a diffeomorphism of `S × Iio T` onto the
+  punctured disc bundle of area $1/k$ (from
+  `discBundlePolarPartialDiffeomorph`), along which `spherePrimitive`
+  pulls back to `e^u` times its value on the slice `r = ε`, since
+  $r^2/2-c=-c\,(1-\pi k\varepsilon^2)\,e^{u}$ at `r = radialRadius k ε u`.
+  It builds on `Complement/Liouville/Basic.lean` and
+  `Fibration/DiscBundle/`. 300 lines.
+- 23c, `Geometry/Symplectic/Weinstein/Complement/DiscBundle/Embedding.lean`:
+  in the abstract setting of `TruncatedCompletion.lean` (a tube `Ψ` over a
+  compact `B`, and `h`, `r₁` as Lemma 7 gives them), the map `Θ` above,
+  glued from its two descriptions; smooth, injective, a local
+  diffeomorphism, and a diffeomorphism onto the open set `V` that is its
+  range, which contains `Ψ` of the zero section. 450 lines.
+- 23d, `Geometry/Symplectic/Weinstein/Complement/DiscBundle/Symplectic.lean`:
+  `truncationInteriorDiffeomorph` carries the completion field to $X'$;
+  `Θ` pulls `σ` back to the model form and `λ'` to `spherePrimitive` on
+  the punctured part; the complement of `V` in `nonzeroOpens hs` is the
+  set of points with a forward integral curve of $X'$ on `Ici 0`; and the
+  abstract theorem that joins these to the conclusion of
+  `exists_isStrongFilling_interior_diffeomorph_nonzeroOpens` for one and
+  the same $W_\varepsilon$. 400 lines.
+- 23e, `Geometry/Symplectic/Weinstein/Complement/DiscBundle/Basic.lean`:
+  Corollary 8, `exists_discBundleOpens_diffeomorph_compl_zeroSet` above,
+  from 23d with the data of Section A, as `ZeroSet.lean` derives
+  Proposition 5 from `TruncatedCompletion.lean`. 250 lines.
+
+23a and 23b build on merged files only; 23c builds on 23a and 23b, 23d on
+23c, and 23e on 23d.
+
+**Compared with Giroux's statement.** Corollary 8 cuts `M` into a
+Liouville domain and a disc-bundle neighbourhood of `Z` that share their
+boundary; here the Liouville domain is that of Proposition 5, whose
+boundary `q` collapses onto `Z`, and the gluing is recorded by `Θ` and
+the skeleton, the form that Corollary 4 uses. 23e checks the statement
+against [Giroux2017, Section A, Corollary 8] and records any difference
+in `ERRATA.md`.
 
 #### The local step of Giroux's Lemma 14
 
@@ -7860,6 +8023,349 @@ the union of 25m and 25n.
 
 No error against Giroux's paper was found in designing these steps.
 
+#### Giroux's Proposition 13
+
+Issue 26 (#3550), split into 26a–26g. In Giroux's paper [Giroux2017,
+Section B], Proposition 13 is a statement about sections, not about
+functions: from asymptotically holomorphic, uniformly transverse sections
+it builds, for large `k`, `κ`-quasiholomorphic sections (Definition 11,
+`IsQuasiholomorphic`) with transverse zeros whose function
+$\varphi=-\log|s_k|$ is Morse on the complement. The section is changed
+near the zeros of $\nabla's$, and the function is never changed there.
+The Weinstein domain is then the consequence that Giroux draws from
+Lemma 12 and Proposition 5. That passage is short in the paper and needs
+two arguments that it does not give (*An error* below); 26a, 26b, 26c
+and 26f supply them. No birth–death point occurs: every critical point is
+nondegenerate, and `IsGeneralizedMorse` is reached through its first
+alternative. The local changes of `Weinstein/Handle/Homotopy/` are not
+used, since they change the function or the field near a critical point
+of a given Weinstein structure, and here no Weinstein structure exists
+before the section is changed.
+
+**Setting.** That of *Giroux's Lemmas 14 and 15* for the construction
+(`M` closed, Hausdorff, preconnected and boundaryless, `hg`, `hJ`, `hα`,
+`D : RescaledUnitaryCharts P σ J α ι k₀ ρ₀` with `0 < ρ₀`), and that of
+`exists_isStrongFilling_compl_zeroSet` for the domain (`hn`, `σ`
+symplectic, `hc : σ.Compatible J`, `hασ`, `[Nonempty M]`, the model `E'`
+of the zero set). The predicate `IsQuasiholomorphic J α k κ s` compares
+two operator norms for the same metric, so it does not change when the
+metric is multiplied by a positive constant: it may be read for the
+metric of `hc.riemannianBundle`, while Lemma 12
+(`IsQuasiholomorphic.mul_le_mvfderiv_neg_log_norm_zeroSetLiouvilleField`)
+is stated for the metric $g_k=2\pi k\,\sigma(\cdot,J\cdot)$. Giroux's
+$\Gamma_k$ and $\Delta_k$ are the sets of Lemma 15 with the same `κ`, and
+$B_k(a,\rho)$ the balls of `rescaledDist I k`; as there, no set or ball
+gets a definition of its own. The zero set of $\nabla's$ appears in the
+statements of Lemma 15 and of 26e only, and the predicate
+`J.oneZeroPart (powerConnection α k (s k) a) = 0` is short, so the
+library keeps it written out, and Lemma 15 keeps its name.
+
+**The function and the field.** The function is
+$\varphi=-\log\|s\|$ on `nonzeroOpens hs`, the function of Lemma 12, and
+not its square: $-\log\|s\|^2=2\varphi$, which changes no condition below.
+Its primitive is `zeroSetPrimitive α k hα hs`, which is
+$\lambda_s=-(2\pi k)^{-1}\beta$ for the phase form $\beta$ of the unit
+section $u=s/\|s\|$, and its Liouville field is `zeroSetLiouvilleField`.
+The Liouville domain `W` of Proposition 5 has a different field: on the
+interior, `Y` is the field of $\lambda'=\lambda_s-dh$, with the `h` of
+Lemma 7 (the fourth conjunct of `exists_isStrongFilling_compl_zeroSet`).
+The two are related by a change of phase. For $\theta=2\pi k\,h$ and
+$s'=e^{i\theta}s$, which is smooth on the complement and has
+$\|s'\|=\|s\|$, the unit section is $e^{i\theta}u$, whose phase form is
+$\beta+d\theta$, so $\lambda_{s'}=\lambda_s-dh=\lambda'$. Hence `Y` is,
+through `Ψ`, the field of Lemma 12 for $s'$, and Lemma 12 applies to `Y`
+wherever $s'$ is quasiholomorphic. Since
+$D s'=e^{i\theta}(Ds+i\,d\theta\otimes s)$, the two parts of $Ds'$ differ
+from those of $Ds$ by at most $\|s\|\,\|d\theta\|$, so $s'$ is
+$\kappa'$-quasiholomorphic, with $\kappa'=(\kappa+\varepsilon)/(1-\varepsilon)$,
+at every point where $2\pi k\,\|s\|\,\|dh\|\le\varepsilon\|\partial s\|$.
+On a neighbourhood `U` of `Z`, $\|\partial s\|$ is bounded below by
+some $m>0$ (`hdom` at the zeros, continuity and compactness), so an `h`
+with `tsupport h ⊆ U` and $\|s\|\,\|dh\|\le\varepsilon m/(2\pi k)$ on
+the complement is enough. Lemma 7 gives `h` with neither property, and
+26a adds both.
+
+**Where the critical points are.** At a point where `s ≠ 0` and
+$\|\bar\partial s\|\le\kappa\|\partial s\|$ with $\kappa<1$, the covectors
+$a=d\rho+\rho\,\beta\circ J$ and $b=d\rho-\rho\,\beta\circ J$ of
+`IsQuasiholomorphic.norm_mvfderiv_sub_le_mul_norm_mvfderiv_add` satisfy
+$\|b\|\le\kappa\|a\|$, so $d\varphi=0$ forces $\beta=0$ and then $Ds=0$:
+the critical points of $\varphi$ are the zeros of $\partial s$ (26c).
+For the uniformly transverse $s_1$ of Lemma 14, a zero `a` of
+$\nabla's_1$ has $\|s_1(a)\|\ge\eta_0$: where $\|s_1\|<\eta_0$, the
+derivative of $s_1$ has norm at least $\eta_0$ and its $(0,1)$-part is
+$O(k^{-1/2})$. So the balls about the points of $\Delta_k$ of a radius
+fixed below stay away from `Z`, and the change of the section there
+keeps `s = s₁` near `Z`. Lemma 15
+(`IsUniformlyTransverseDel.exists_rescaledDist_lt_of_le_norm_zeroOnePart`)
+gives that $\Delta_k$ is finite, its points pairwise at rescaled distance
+at least $2\rho_1$, and $\Gamma_k$ inside the union of the balls
+$B_k(a,\rho)$ for any `ρ > 0` and `k` large.
+
+**The change near a point of $\Delta_k$.** Giroux's construction, in the
+chart of `D` centred at `a`, written with the critical-point correction of
+the Lefschetz part (`Lefschetz/Perturbation/`), which does the same change
+for the pencil quotient of a pair. Let $C_0\ge1$ bound $\|s_1\|$ for `k`
+large (the `0`-jet bound of `hs₁`) and $c_0=1/C_0$. At `a` take the pair
+`t k a = fun y ↦ (D.peakSection k a y, c₀ • s₁ k y)`. Its pencil quotient
+read at `a`, `q = D.quotientReading k a (t k a)`, is $c_0$ times the reading
+of $s_1$ divided by the cut-off Gaussian on the chart ball
+(`reading_peakSection`). The peak section has norm at most `1` and at
+least $e^{-1/4}$ at `a` (`exists_le_norm_peakSection`), and
+$\|c_0s_1\|\le1$, so for the norm of the product, the larger of the two,
+the hypotheses `1 / 2 ≤ ‖t k a a‖ ≤ 2 * ‖(t k a a).1‖` of the Lefschetz
+lemmas hold with `η = 1`. At a zero of $\nabla's_1$, `∂` of the pencil
+quotient vanishes at `a`: the reading of `∂` of the peak section is `0`
+at the centre, so `D.quotientDelReading k a (t k a) 0` is $c_0$ times
+`D.delReading k a (s₁ k) 0`, and both readings are those of the
+derivatives at `a` (`norm_quotientDelReading_zero`, `norm_delReading_zero`).
+The quadratic model is `f₀ = D.quotientModel k a (t k a) 0`, with the
+complex Hessian `quotientHessian`; it has no linear term. For a radius
+$0<r\le1$ fixed below, the changed section near `a` is
+$s=s_1-c_0^{-1}\,\texttt{D.criticalPointCorrection k a r 0 (t k a)}$,
+with the cut-off `chartCutoff r`. Its pencil quotient is `f₀` on the
+closed ball of radius $r/2$
+(`quotientReading_sub_criticalPointCorrection_eqOn`), so its reading there
+is $c_0^{-1}G f_0$, $G$ the Gaussian, and it is $s_1$ off the image of the
+ball of radius `r` (`criticalPointCorrection_apply_eq_zero`). The
+estimates, for `k` large, all constants uniform in `k` and `a`:
+
+1. *Inner ball.* `∂̄` of `f₀` for the structure pushed forward by the
+   chart is at most $Ck^{-1/2}\|z\|$
+   (`IsAsymptoticallyHolomorphic.exists_norm_flatDbarWith_quotientModel_le`),
+   and the Gaussian adds no `∂̄` for the flat model, so
+   $\|\bar\partial s(z)\|\le Ck^{-1/2}\|z\|$. The lower bound on `∂s` is
+   not that of the Lefschetz part
+   (`IsUniformlyTransverseQuotientDel.eventually_mul_norm_le_norm_flatDelWith_quotientModel`):
+   that bounds the complex Hessian `Q` below, while here the derivative of
+   `∂s` at `a` is the real map $v\mapsto Qv-c\,f_0(0)\,\bar v$ read through
+   `gaussianDel` (`delReading_mul_gaussian`), and only that map is bounded
+   below. It is within $Ck^{-1/2}$ of the same map for $s_1$, since the
+   second derivative of `q - f₀` at `0` is at most $Ck^{-1/2}$
+   (`IsAsymptoticallyHolomorphic.exists_norm_quotientReading_sub_quotientModel_le`
+   at `z = 0`), and for $s_1$ the map is bounded below by $\eta/2$ (`htd`
+   at `a` and `exists_le_delTransversalityQuantity_of_isRealTransverseOn`). So
+   $\|\partial s(z)\|\ge(\eta/4-Ck^{-1/2})\|z\|$ on the ball of radius
+   $r/2$ for `r` small.
+2. *Annulus.* For $r/2\le\|z\|<r$, the reading of $s-s_1$ is
+   $c_0^{-1}$ times the reading of the peak section times the difference
+   of the two pencil quotients, and both quotients are within
+   $C(k^{-1/2}+r^2)$ of `f₀` in derivative and $C(k^{-1/2}r+r^3)$ in value
+   (`exists_norm_fderiv_quotientReading_sub_criticalPointCorrection_sub_quotientModel_le`
+   with `c = 0`, and
+   `IsAsymptoticallyHolomorphic.exists_norm_quotientReading_sub_quotientModel_le`).
+   So the change moves both parts of the derivative by at most
+   $C(k^{-1/2}+r^2)$, while $\|\partial s_1(z)\|\ge c\,r$ there by step 1
+   for $s_1$. For `r` small and then `k` large the ratio is at most `κ`,
+   and $\partial s\ne0$ on the annulus. The `2`-jet of the change is
+   bounded by `exists_jetNorm_criticalPointCorrection_le`.
+3. *Nondegeneracy.* On the ball of radius $r/2$, $\varphi$ read in the
+   chart is $-\log|f_0(z)|+\|z\|^2/4$ up to a constant, from the norm of
+   the frame and the Gaussian $e^{-\|z\|^2/4}$ of `peakFunction`. Its
+   Hessian at `0` is nondegenerate exactly when the map
+   $v\mapsto Qv-c\,f_0(0)\,\bar v$ of step 1 is injective, since the
+   Hessian pairs `v` with the real part of a complex-linear functional
+   built from that map. This is a lemma of linear algebra on
+   `EuclideanSpace ℂ ι`; step 1 gives the injectivity.
+
+Outside the images of the balls of radius `r` nothing changes; with `ρ`
+small for `r` (`exists_norm_lt_symm_eq_of_rescaledEDist_lt`) those images
+contain the balls $B_k(a,\rho)$, so the points outside them lie outside
+$\Gamma_k$ and the inequality holds strictly there. The images of the
+closed balls of radius `r` about the points of $\Delta_k$ are pairwise
+disjoint for `k` large once $5r/2<2\rho_1$
+(`eventually_disjoint_image_chart_symm_closedBall`), and $\Delta_k$ is
+finite (`finite_of_le_rescaledDist`, or Lemma 15). The corrections at its
+points are summed: `DisjointBalls.lean` gives that near each ball the sum
+is the one correction there (`eventually_add_sum_apply_eq_of_mem`),
+away from all of them it is `0` (`eventually_add_sum_apply_eq_self`), and
+that the jet bounds pass to the sum
+(`jetNorm_sum_le_of_pairwiseDisjoint`). So `s` is `κ`-quasiholomorphic,
+equals $s_1$ near `Z`, the zeros of $\partial s$ are exactly the points
+of $\Delta_k$, and they are nondegenerate critical points of $\varphi$.
+
+The Lefschetz lemmas above are stated for one sequence of pairs whose
+components are asymptotically holomorphic, at every centre where `∂` of the
+pencil quotient vanishes. Here the first component, the peak section at
+`a`, changes with the centre, and their constants are only known to be
+uniform for one sequence. So step 26g generalises them, in place, to a
+pair `t k a` that depends on the centre, with the jet and `∂̄` bounds of
+its components uniform in the centre, as `exists_peakSection_estimates`
+gives for peak sections; the present statements are the case of a pair
+that does not depend on it.
+
+**Proposition 13, in Lean.** In `Complement/Modification/Basic.lean`, a
+sketch (the building issue fixes the arguments of the smoothness proofs
+and the namespaces):
+
+```lean
+theorem IsUniformlyTransverseDel.exists_isQuasiholomorphic
+    [CompactSpace M] [T2Space M] [I.Boundaryless] [PreconnectedSpace M]
+    [IsContinuousRiemannianBundle E (fun x : M ↦ TangentSpace I x)]
+    (hg) (hJ) (hα) (hρ₀ : 0 < ρ₀) {η₀ η κ : ℝ} (hη₀ : 0 < η₀) (hη : 0 < η)
+    (hκ : 0 < κ) (hκ₁ : κ < 1)
+    {s₁ : ∀ k : ℕ, Π y, PowerBundle P k y} (hs₁ : D.IsAsymptoticallyHolomorphic s₁)
+    (ht₁ : IsUniformlyTransverse J α η₀ s₁) (htd : D.IsUniformlyTransverseDel η s₁) :
+    ∃ s : ∀ k : ℕ, Π y, PowerBundle P k y, ∀ᶠ k in Filter.atTop,
+      ∃ hs : ContMDiff I (I.prod 𝓘(ℝ, PowerModel k)) ∞
+          (fun y ↦ TotalSpace.mk' (PowerModel k) y (s k y)),
+        IsQuasiholomorphic J α k κ (s k) ∧
+        (∀ᶠ y in 𝓝ˢ {y | s₁ k y = 0}, s k y = s₁ k y) ∧
+        ∀ x ∈ criticalPoints I (fun y : nonzeroOpens hs ↦ -Real.log ‖s k y‖),
+          IsManifoldNondegenerateCriticalPoint I
+            (fun y : nonzeroOpens hs ↦ -Real.log ‖s k y‖) x
+```
+
+The zero set of `s k` is that of `s₁ k`, with the same derivative along
+it, so the `hdom` of `IsUniformlyTransverse.eventually_zeroSet` for
+`s₁` holds for `s k`, and Giroux's first conclusion (the zero set
+Hamiltonian isotopic to that of $s_0$) is the homotopy of Lemma 14 for
+$s_1$, which issue 29 turns into an isotopy; Proposition 13 adds nothing
+to it. The critical points are finite by `IsWeinsteinDomain.finite_criticalPoints`
+once the domain exists, and by Lemma 15 before. In dimension zero
+(`IsEmpty ι`) no `η > 0` satisfies `IsUniformlyTransverseDel` on a
+nonempty `M` (*Giroux's Lemmas 14 and 15*), so the statement holds
+trivially; Lemma 14, which issue 28 uses first, takes `[Nonempty ι]`.
+
+**The Weinstein domain, in Lean.** In `Complement/Weinstein.lean`, for one
+`k`, in the setting and with the conclusions of
+`exists_isStrongFilling_compl_zeroSet`:
+
+```lean
+theorem exists_isWeinsteinDomain_compl_zeroSet {n : ℕ} (hn : finrank ℝ E = n + 1)
+    (hk : 0 < k) (hα) (hσ : σ.IsSymplectic) (hc : σ.Compatible J) (hασ) (D) (hs) (hdom)
+    (hE) [Nonempty M] {κ : ℝ} (hκ₁ : κ < 1)
+    (hq : letI := hc.riemannianBundle; IsQuasiholomorphic J α k κ s)
+    (hmorse : ∀ x ∈ criticalPoints I (fun y : nonzeroOpens hs ↦ -Real.log ‖s y‖),
+      IsManifoldNondegenerateCriticalPoint I (fun y : nonzeroOpens hs ↦ -Real.log ‖s y‖) x) :
+    -- `ι` as in `exists_isStrongFilling_compl_zeroSet`
+    ∃ (W : Type u) (_ : TopologicalSpace W) (_ : ChartedSpace (EuclideanHalfSpace (n + 1)) W)
+      (_ : IsManifold (𝓡∂ (n + 1)) ∞ W) (_ : CompactSpace W)
+      (σW : SmoothTwoForm (𝓡∂ (n + 1)) W) (Y : Π x, TangentSpace (𝓡∂ (n + 1)) x)
+      (f : W → ℝ) (c : ℝ) (q : C(W, M)) (e : …) (Ψ : …),
+      IsWeinsteinDomain σW Y f c ∧
+      (∀ x : (𝓡∂ (n + 1)).interior W, q x = Ψ x) ∧
+      SmoothTwoForm.IsSymplecticMap … Ψ ∧
+      ∀ x : (𝓡∂ (n + 1)).boundary W,
+        q x = ι ((ManifoldTotalSpace.homeomorph _ _).symm (e x)).proj
+```
+
+`e` and `Ψ` have the types of `exists_isStrongFilling_compl_zeroSet`.
+Issue 28 applies Lemma 14, then Proposition 13 with a fixed `κ`, say
+`1 / 2`, and this theorem for each large `k`; issue 27 takes `W`, `σW`,
+`Y`, `f` and `c` as the Weinstein domain of Section C. The pull-back of
+the primitive is not a conclusion: neither issue uses it.
+
+**The passage to the domain.** Take `W`, `Y`, `h` from 26b with the neighbourhood
+`U` and the bound fixed by the remark on the phase above, for an
+$\varepsilon$ with $\kappa'<1$, and the height
+`H : W → ℝ` of 26b. On the interior, $\varphi\circ\Psi$ is smooth, its
+critical points are nondegenerate (`hmorse`, carried by the
+diffeomorphism `Ψ`), and `Y` is gradient-like for it: at each point the
+inequality of Lemma 12 holds for $s'=e^{2\pi i k h}s$ with $\kappa'<1$
+(26c), which gives `IsGradientLikeAt` there for the metric pulled back
+along `Ψ`, and `isGradientLike_of_forall_isGradientLikeAt` makes it
+global. The function $\varphi$ tends to infinity at `∂W`, so near the
+boundary it is replaced by the height. The function $-\|s\circ q\|^2$,
+which extends continuously by `0`, is not smooth on `W`: `q` is a
+blow-down in the area coordinate, where the radius is a square root of
+`T - H`. So, with $0<a<b<T$, a smooth nondecreasing $\chi$ that is `0` on
+$(-\infty,a]$, positive on $(a,\infty)$ and `1` on $[b,\infty)$, and a
+constant `A` at least the maximum of $\varphi\circ\Psi$ on the compact set
+$\{H\le b\}$ of the interior,
+$f=(1-\chi\circ H)\,\varphi\circ\Psi+(\chi\circ H)\,(A+H),\qquad c=A+T.$
+Then `f = A + H` near `∂W`, so `f = c` there with `df(Y) > 0`; `f < c` on
+the interior; and where $H>a$, which lies in the end where `Y` is the
+completion field and `dH(Y) > 0`,
+$df(Y)=(1-\chi)\,d\varphi(Y)+\chi\,dH(Y)+\chi'\,dH(Y)\,(A+H-\varphi)>0$,
+since $d\varphi(Y)\ge0$, $\chi'\ge0$ and $A+H\ge\varphi\circ\Psi$ where
+$\chi'\ne0$; so `isGradientLikeAt_of_mvfderiv_apply_pos` applies there.
+Where $H<a$, `f` is $\varphi\circ\Psi$ near the point. The critical
+points of $\varphi$ are finitely many (they are the zeros of $\partial s$,
+which avoid `U`, and nondegenerate ones are isolated), so `a` can be
+chosen with none on the level $\{H=a\}$; at the other points of that
+level $d f(Y)=d\varphi(Y)>0$. So the critical points of `f` are those of
+$\varphi\circ\Psi$, all nondegenerate, `f` is `IsGeneralizedMorse` by its
+first alternative, and `Y` is gradient-like for it.
+
+**Steps.**
+
+- 26a, `Complement/Liouville/SmallCorrection.lean`: Lemma 7 with a small
+  correction: in the setting of
+  `exists_zeroSetPrimitive_sub_mfderiv_eq_spherePrimitive`, for a
+  Riemannian metric on `M`, every neighbourhood `U` of the image of the
+  zero section and every `ε > 0`, the function `h` can also be taken
+  with `tsupport h ⊆ U` and `‖s x‖ * ‖dh_x‖ ≤ ε` at every point where
+  `s x ≠ 0`.
+  Proof: the primitive `g₀` of
+  `exists_pos_mfderiv_eq_polarPrimitiveDifference`, made zero on the
+  slice `r = 0` by subtracting its value there (locally constant, since
+  the pull-back to the slice vanishes), is $O(r)$, and so is its
+  derivative along the circle of the frame, which is
+  `polarPrimitiveDifference` on that vector and vanishes on the slice.
+  In `M` the circle direction at radius `r` has length of order `r`, so
+  `dh` is bounded on the tube for the cut-off $\chi(r/\delta)\,g_0$ with
+  any $\delta$ below `r₁`, uniformly in $\delta$, while `‖s‖ ≤ C r`;
+  so a small $\delta$ gives both conditions. The
+  cut-off radius becomes an argument of the existing construction.
+  400 lines.
+- 26b, `Complement/Liouville/ZeroSet.lean` and
+  `Complement/Liouville/TruncatedCompletion.lean`: Proposition 5 with two
+  more conclusions: for every neighbourhood `U` of the zero set and every
+  `ε > 0`, the two conditions of 26a on `h` (for the metric of
+  `hc.riemannianBundle`); and a smooth `H : W → ℝ`, the
+  restriction of `completionHeight`, equal to `T` on `∂W`, less than `T`
+  on the interior, positive only on the end, with `dH(Y) > 0` wherever
+  `H > 0` (`mvfderiv_completionHeight_completionEnd`). This changes the
+  statement of `exists_isStrongFilling_compl_zeroSet`, which no other
+  file uses yet. 300 lines.
+- 26c, `Complement/Quasiholomorphic.lean`: the pointwise form of the
+  estimates of Lemma 12, with the hypothesis
+  `‖J.zeroOnePart (D s x)‖ ≤ κ * ‖J.oneZeroPart (D s x)‖` at the point
+  instead of `IsQuasiholomorphic` (the global lemmas become corollaries,
+  so no lemma is stated twice); the derivative of a change of phase,
+  `powerConnection` of `fun y ↦ exp (θ y * I) • s y` at a point where `θ`
+  is differentiable, and the resulting bound on the two parts; the
+  estimate of Lemma 12 for the Liouville field of $\lambda_s-dh$ at a
+  point where $2\pi k\|s\|\|dh\|\le\varepsilon\|\partial s\|$; and the
+  critical points of $-\log\|s\|$ at points with $\kappa<1$ as the zeros
+  of $\partial s$. 400 lines.
+- 26g, `Lefschetz/Perturbation/CriticalPoint/Model.lean`,
+  `Lefschetz/Perturbation/CriticalPoint/Correction.lean` and the lemmas of
+  `Lefschetz/Transversality/Derivative/CriticalPoints.lean` they rest on
+  (`IsAsymptoticallyHolomorphic.exists_eventually_jetNormAt_quotientDelReading_le`):
+  the statements used in 26d
+  (`IsAsymptoticallyHolomorphic.exists_norm_quotientReading_sub_quotientModel_le`,
+  `IsAsymptoticallyHolomorphic.exists_norm_flatDbarWith_quotientModel_le`,
+  `exists_norm_fderiv_quotientReading_sub_criticalPointCorrection_sub_quotientModel_le`,
+  `exists_jetNorm_criticalPointCorrection_le` and the lemmas they use)
+  for a pair that depends on the centre, with bounds uniform in it. A
+  refactor of the Lefschetz part: it changes the statements in place,
+  updates their uses in `Lefschetz/Perturbation/` and the lines of
+  `design/lefschetz-pencils.md` that state them. 300 lines.
+- 26d, `Complement/Modification/Local.lean`: the pair `t k a` with the
+  vanishing of `∂` of its pencil quotient at a zero of $\nabla's_1$, the
+  changed section at one point `a` from `criticalPointCorrection`, and
+  steps 1–3 above, uniformly in `a` and for `k` large. 350 lines.
+- 26e, `Complement/Modification/Basic.lean`: the sum of the changes over
+  $\Delta_k$ by `DisjointBalls.lean` and Proposition 13,
+  `IsUniformlyTransverseDel.exists_isQuasiholomorphic`. 300 lines.
+- 26f, `Complement/Weinstein.lean`: the function `f` of the passage and
+  `exists_isWeinsteinDomain_compl_zeroSet`. 400 lines.
+
+26a, 26c and 26g build on merged files only; 26b builds on 26a, 26d on
+26g, 26e on 26c and 26d, and 26f on 26b, 26c and 26e. Issue 26 is 26f.
+
+**An error.** Giroux concludes from Lemma 12 that, for a transverse
+quasiholomorphic section with Morse $\varphi$, the Liouville
+compactification of Proposition 5 is a Weinstein domain. Two steps are
+missing: the field of the compactification is that of $\lambda_s-dh$,
+not of $\lambda_s$, on the support of `dh`, where Lemma 12 says nothing;
+and $\varphi$ is infinite on the boundary, while its natural bounded
+replacement $-\|s\|^2$ is not smooth on the compactification. The route
+above closes both, through 26a, 26c and the function of 26f; `ERRATA.md`
+records it.
+
 ## What the part uses
 
 - *Liouville structures* (merged): `IsStrongFilling`, `fillingContactForm`,
@@ -7869,6 +8375,10 @@ No error against Giroux's paper was found in designing these steps.
 - *Asymptotically holomorphic sections*: the line bundle, the peak
   sections, the transversality estimates and the hypersurface theorem,
   only in `Complement/`.
+- *Lefschetz pencils* (merged files only, for 26d and 26g):
+  `criticalPointCorrection`, `quotientModel`, `quotientHessian`,
+  `chartCutoff` and their bounds in `Lefschetz/Perturbation/CriticalPoint/`,
+  and `Lefschetz/Perturbation/DisjointBalls.lean`.
 - *Smooth families*: smooth families of forms, fields and functions, in
   `Homotopy.lean`; *Moser isotopy*, in `Complement/Stein.lean`;
   *Hamiltonian flows*, in `Complement/Skeleton.lean`.
@@ -8002,7 +8512,12 @@ In this order; each is blocked by the ones listed. All are parts of
 | 22g | Truncations of the completion of a strong filling | `Liouville/Truncation.lean` | — | 350 |
 | 22h | Giroux's Proposition 5 | `Complement/Liouville/ZeroSet.lean` | 22f, 22g | 450 |
 | 22 | Giroux's Lemma 7 and Proposition 5 | `Complement/Liouville/` | 22h | — |
-| 23 | Giroux's Corollary 8: the disc bundle decomposition | `Complement/DiscBundle.lean` | 22 | 450 |
+| 23a | The symplectization of a completion and its skeleton | `Liouville/Skeleton.lean` | — | 200 |
+| 23b | The radial time of the model disc bundle | `Complement/DiscBundle/Radial.lean` | — | 300 |
+| 23c | The disc bundle of area $1/k$ in the complement of the skeleton | `Complement/DiscBundle/Embedding.lean` | 23a, 23b | 450 |
+| 23d | The disc bundle embedding is symplectic | `Complement/DiscBundle/Symplectic.lean` | 23c | 400 |
+| 23e | Giroux's Corollary 8 | `Complement/DiscBundle/Basic.lean` | 23d | 250 |
+| 23 | Giroux's Corollary 8: the disc bundle decomposition | `Complement/DiscBundle/` | 23e | — |
 | 24 | Quasiholomorphic sections | `Complement/Quasiholomorphic.lean` | AHS | 450 |
 | 25a | Rational images lie on hypersurfaces | `RingTheory/MvPolynomial/ImageHypersurface.lean` | — | 200 |
 | 25b | Design: tubes around real algebraic hypersurfaces | this file | — | — |
@@ -8019,7 +8534,14 @@ In this order; each is blocked by the ones listed. All are parts of
 | 25m | Giroux's Lemma 14 | `Complement/Transversality/Global.lean` | 25h, 25l | 450 |
 | 25n | Giroux's Lemma 15 | `Complement/Transversality/Zeros.lean` | 25j, #10133 | 350 |
 | 25 | Derivative transversality and local estimates | `Complement/Transversality/` | 25m, 25n | — |
-| 26 | The Weinstein domain of the complement | `Complement/Weinstein.lean` | 6, 22, 25 | 500 |
+| 26a | Lemma 7 with a small correction | `Complement/Liouville/SmallCorrection.lean` | 22 | 400 |
+| 26b | Proposition 5 with the small correction and the height | `Complement/Liouville/ZeroSet.lean`, `Complement/Liouville/TruncatedCompletion.lean` | 26a | 300 |
+| 26c | Pointwise Lemma 12, changes of phase and critical points | `Complement/Quasiholomorphic.lean` | 24 | 400 |
+| 26g | The critical-point correction for a pair that depends on the centre | `Lefschetz/Perturbation/CriticalPoint/Model.lean`, `Lefschetz/Perturbation/CriticalPoint/Correction.lean`, `Lefschetz/Transversality/Derivative/CriticalPoints.lean` | — | 300 |
+| 26d | The change of a section near a zero of $\nabla's$ | `Complement/Modification/Local.lean` | 25, 26g | 350 |
+| 26e | Giroux's Proposition 13 | `Complement/Modification/Basic.lean` | 26c, 26d | 300 |
+| 26f | The Weinstein domain of the complement | `Complement/Weinstein.lean` | 26b, 26c, 26e | 400 |
+| 26 | The Weinstein domain of the complement | `Complement/Modification/`, `Complement/Weinstein.lean` | 26f | — |
 | 27 | The Stein structure of the complement | `Complement/Stein.lean` | 21, 26 | 450 |
 | 28 | Giroux's theorem; second milestone | `Complement/Basic.lean` | 27 | 300 |
 | 29 | Giroux's Remark 3 and Corollary 4 | `Complement/Skeleton.lean` | 23, 28 | 500 |
