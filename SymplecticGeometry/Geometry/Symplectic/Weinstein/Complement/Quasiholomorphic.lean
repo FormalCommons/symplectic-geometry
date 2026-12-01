@@ -13,6 +13,8 @@ import Mathlib.Analysis.InnerProductSpace.Dual
 import SymplecticGeometry.Analysis.InnerProductSpace.Basic
 import SymplecticGeometry.Analysis.Normed.Operator.BoundedSMul
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.Log
+import SymplecticGeometry.Geometry.Manifold.VectorBundle.CauchyRiemann.Metric
+import TauCeti.Geometry.Manifold.VectorBundle.CovariantDerivative.Metric.Norm
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.Riemannian.Norm
 public import SymplecticGeometry.Geometry.Symplectic.Weinstein.Complement.Liouville.Primitive
 public import TauCeti.Geometry.Symplectic.Liouville.VectorField
@@ -76,21 +78,23 @@ in `AsymptoticallyHolomorphic/Power/UnitFrame.lean`).
   rank-one form `(dρ_x + i ρ(x) β_x) ⊗ u x`, and the norms of its two parts are half the norms of
   these two covectors (`TauCeti.SmoothAlmostComplexStructure.norm_oneZeroPart_smulRight`,
   `TauCeti.SmoothAlmostComplexStructure.norm_zeroOnePart_smulRight`).
-* `SymplecticGeometry.powerConnection_eq_zero_iff_oneZeroPart_eq_zero_of_norm_zeroOnePart_le`:
-  where `‖∂̄ s(x)‖ ≤ κ ‖∂ s(x)‖`, `D_k s x = 0` exactly when `∂ s(x) = 0`.
 * `mvfderiv_neg_log_norm_eq_zero_iff_oneZeroPart_eq_zero_of_norm_zeroOnePart_le` and
   `mvfderiv_neg_log_norm_eq_zero_iff_powerConnection_eq_zero_of_norm_zeroOnePart_le`, in the
   namespace `SymplecticGeometry`:
-  at a point `x` as above where `‖∂̄ s(x)‖ ≤ κ ‖∂ s(x)‖` with `κ < 1` and `J x` preserves the
-  norm of the metric, `x` is a critical point of `φ = -log ‖s‖` exactly when `∂ s(x) = 0`, and
-  exactly when `D_k s x = 0`. Since `dφ_x = -ρ(x)⁻¹ dρ_x`, at a critical point the covectors
-  `a = ρ(x) β_x ∘ J x` and `b = -a` satisfy `‖b‖ ≤ κ ‖a‖`, so `a = 0`.
+  at a point `x` as above where `‖∂̄ s(x)‖ ≤ κ ‖∂ s(x)‖` with `κ < 1`, `x` is a critical point
+  of `φ = -log ‖s‖` exactly when `∂ s(x) = 0`, and exactly when `D_k s x = 0`. Since
+  `dφ_x = -ρ(x)⁻¹ dρ_x` (`mvfderiv_neg_log_comp`), a critical point of `φ` is one of `‖s‖²`,
+  where `D_k` being metric gives `‖∂ s(x)‖ = ‖∂̄ s(x)‖`
+  (`CovariantDerivative.IsMetricCompatible.norm_oneZeroPart_eq_norm_zeroOnePart`), so
+  `‖∂ s(x)‖ ≤ κ ‖∂ s(x)‖` and `∂ s(x) = 0`. Conversely, `∂ s(x) = 0` forces `D_k s x = 0`
+  (`TauCeti.SmoothAlmostComplexStructure.eq_zero_iff_oneZeroPart_eq_zero_of_norm_zeroOnePart_le`),
+  and then `dρ_x = 0`.
 * `SymplecticGeometry.one_sub_sq_mul_le_mvfderiv_neg_log_norm_apply_of_norm_zeroOnePart_le`: the
   pointwise estimate of the proof of Giroux's Lemma 12, at such a point. With `φ = -log ‖s‖` and
   `X` a vector with `⟪X, v⟫ = -β_x (J x v)` for every `v`, the dual through the metric of
   `-β_x ∘ J x`,
   `(1 - κ²) (‖X‖² + ‖dφ_x‖²) ≤ 2 (1 + κ²) dφ_x X`. Since `dφ_x = -ρ(x)⁻¹ dρ_x` (by
-  `mvfderiv_log_comp`), dividing the previous inequality by `ρ(x)` gives
+  `mvfderiv_neg_log_comp`), dividing the previous inequality by `ρ(x)` gives
   `‖dφ_x + β_x ∘ J x‖ ≤ κ ‖dφ_x - β_x ∘ J x‖`, and
   `one_sub_sq_mul_le_real_inner_neg_of_norm_add_le_mul_norm_sub`, applied to the dual vectors
   (`InnerProductSpace.toDual` is an isometry), gives the estimate.
@@ -353,8 +357,7 @@ theorem one_sub_sq_mul_le_mvfderiv_neg_log_norm_apply_of_norm_zeroOnePart_le
   have h := norm_mvfderiv_sub_le_mul_norm_mvfderiv_add_of_norm_zeroOnePart_le hκ hJ hd hx
   have hρ : 0 < ‖s x‖ := norm_pos_iff.2 hx
   -- `dφ_x = -ρ(x)⁻¹ dρ_x`.
-  rw [show (fun y ↦ -Real.log ‖s y‖) = -fun y ↦ Real.log ‖s y‖ from rfl, mvfderiv_neg,
-    mvfderiv_log_comp (hd.norm_bundle hx) hρ.ne', ← neg_smul]
+  rw [mvfderiv_neg_log_comp (hd.norm_bundle hx) hρ.ne']
   set ρ := ‖s x‖
   -- `dφ_x + B = -ρ(x)⁻¹ (dρ_x - ρ(x) B)` and `dφ_x - B = -ρ(x)⁻¹ (dρ_x + ρ(x) B)`.
   have hadd : e.symm (-ρ⁻¹ • dρ) + e.symm B = -ρ⁻¹ • e.symm (dρ - ρ • B) := by
@@ -389,54 +392,37 @@ theorem IsQuasiholomorphic.one_sub_sq_mul_le_mvfderiv_neg_log_norm_apply [Comple
       2 * (1 + κ ^ 2) * mvfderiv I (fun y ↦ -Real.log ‖s y‖) x X :=
   one_sub_sq_mul_le_mvfderiv_neg_log_norm_apply_of_norm_zeroOnePart_le (hs x) hJ hd hx hX
 
-/-- Where the `(0,1)`-part of `D_k s x` has norm at most `κ` times that of its `(1,0)`-part,
-`D_k s x` vanishes exactly when its `(1,0)`-part does. -/
-theorem powerConnection_eq_zero_iff_oneZeroPart_eq_zero_of_norm_zeroOnePart_le {x : M}
-    (hκ : ‖J.zeroOnePart (powerConnection α k s x)‖ ≤
-      κ * ‖J.oneZeroPart (powerConnection α k s x)‖) :
-    powerConnection α k s x = 0 ↔ J.oneZeroPart (powerConnection α k s x) = 0 := by
-  refine ⟨fun h ↦ by rw [h, J.oneZeroPart_zero], fun h ↦ ?_⟩
-  rw [h, ContinuousLinearMap.opNorm_zero, mul_zero] at hκ
-  replace hκ := ContinuousLinearMap.opNorm_zero_iff _ |>.1 (le_antisymm hκ (norm_nonneg _))
-  rw [← J.oneZeroPart_add_zeroOnePart (powerConnection α k s x), h, hκ, add_zero]
-
 /-- **The critical points of `-log ‖s‖` where `κ < 1`.** Let `s` be a section of
 `PowerBundle P k`, differentiable at `x` with `s x ≠ 0`, such that at `x` the `(0,1)`-part of
-`D_k s x` has norm at most `κ` times the norm of its `(1,0)`-part, with `κ < 1`, and suppose that
-`J x` preserves the norm of the Riemannian metric at `x`. Then `x` is a critical point of
-`φ = -log ‖s‖` exactly when the `(1,0)`-part `∂ s(x)` of `D_k s x` vanishes. -/
+`D_k s x` has norm at most `κ` times the norm of its `(1,0)`-part, with `κ < 1`. Then `x` is a
+critical point of `φ = -log ‖s‖` exactly when the `(1,0)`-part `∂ s(x)` of `D_k s x` vanishes. -/
 theorem mvfderiv_neg_log_norm_eq_zero_iff_oneZeroPart_eq_zero_of_norm_zeroOnePart_le {x : M}
     (hκ : ‖J.zeroOnePart (powerConnection α k s x)‖ ≤
       κ * ‖J.oneZeroPart (powerConnection α k s x)‖) (hκ₁ : κ < 1)
-    (hJ : ∀ v : TangentSpace I x, ‖J x v‖ = ‖v‖)
     (hd : MDifferentiableAt I (I.prod 𝓘(ℝ, PowerModel k))
       (fun y ↦ TotalSpace.mk' (PowerModel k) y (s y)) x)
     (hx : s x ≠ 0) :
     mvfderiv I (fun y ↦ -Real.log ‖s y‖) x = 0 ↔ J.oneZeroPart (powerConnection α k s x) = 0 := by
-  have hρ : 0 < ‖s x‖ := norm_pos_iff.2 hx
-  have h := norm_mvfderiv_sub_le_mul_norm_mvfderiv_add_of_norm_zeroOnePart_le hκ hJ hd hx
+  have hρ : ‖s x‖ ≠ 0 := norm_ne_zero_iff.2 hx
+  have hcov := isMetricCompatible_powerConnection α k
   -- `dφ_x = -ρ(x)⁻¹ dρ_x`, so `dφ_x = 0` exactly when `dρ_x = 0`.
-  rw [show (fun y ↦ -Real.log ‖s y‖) = -fun y ↦ Real.log ‖s y‖ from rfl, mvfderiv_neg,
-    mvfderiv_log_comp (hd.norm_bundle hx) hρ.ne', neg_eq_zero,
-    smul_eq_zero_iff_right (inv_ne_zero hρ.ne')]
-  -- `∂ s(x) = 0` exactly when `dρ_x + ρ(x) β_x ∘ J x = 0`.
-  have h₀ := norm_oneZeroPart_powerConnection (α := α) hJ hd hx
-  rw [iff_comm, ← ContinuousLinearMap.opNorm_zero_iff, h₀, div_eq_zero_iff,
-    ContinuousLinearMap.opNorm_zero_iff, iff_comm]
-  simp only [two_ne_zero, or_false]
-  set dρ := mvfderiv I (fun y ↦ ‖s y‖) x
-  set B := ‖s x‖ • ((powerConnection α k).phaseForm (fun _ ↦ Complex.I • .id ℝ _)
-    (fun y ↦ ‖s y‖⁻¹ • s y) x ∘L J.toEndomorphism x)
+  rw [mvfderiv_neg_log_comp (hd.norm_bundle hx) hρ, smul_eq_zero_iff_right (by simpa using hρ)]
   constructor
-  · intro h₀
-    rw [h₀, zero_sub, ContinuousLinearMap.opNorm_neg, zero_add] at h
-    rw [h₀, zero_add, ← ContinuousLinearMap.opNorm_zero_iff]
-    nlinarith [norm_nonneg B]
-  · intro ha
-    rw [ha, ContinuousLinearMap.opNorm_zero, mul_zero] at h
-    replace h := ContinuousLinearMap.opNorm_zero_iff _ |>.1 (le_antisymm h (norm_nonneg _))
-    rw [← smul_eq_zero_iff_right (two_ne_zero (α := ℝ)), two_smul,
-      show dρ + dρ = (dρ + B) + (dρ - B) by abel, ha, h, add_zero]
+  · intro h
+    -- At a critical point of `‖s‖`, hence of `‖s‖²`, the two parts have equal norms.
+    have hcrit : mvfderiv I (fun y ↦ ‖s y‖ ^ 2) x = 0 := by
+      ext v
+      have := hcov.mvfderiv_norm hd hx v
+      rw [h, zero_apply, eq_comm, div_eq_zero_iff, or_iff_left hρ] at this
+      rw [hcov.mvfderiv_norm_sq hd, this, mul_zero, zero_apply]
+    rw [← hcov.norm_oneZeroPart_eq_norm_zeroOnePart J (PowerBundle.finrank_eq_one P k x) hd hx
+      hcrit] at hκ
+    rw [← ContinuousLinearMap.opNorm_zero_iff]
+    nlinarith [norm_nonneg (J.oneZeroPart (powerConnection α k s x))]
+  · intro h
+    have hD := (J.eq_zero_iff_oneZeroPart_eq_zero_of_norm_zeroOnePart_le hκ).2 h
+    ext v
+    rw [hcov.mvfderiv_norm hd hx v, hD, zero_apply, inner_zero_left, zero_div, zero_apply]
 
 /-- With the hypotheses of
 `mvfderiv_neg_log_norm_eq_zero_iff_oneZeroPart_eq_zero_of_norm_zeroOnePart_le`, `x` is a
@@ -444,25 +430,23 @@ critical point of `φ = -log ‖s‖` exactly when `D_k s x` vanishes. -/
 theorem mvfderiv_neg_log_norm_eq_zero_iff_powerConnection_eq_zero_of_norm_zeroOnePart_le {x : M}
     (hκ : ‖J.zeroOnePart (powerConnection α k s x)‖ ≤
       κ * ‖J.oneZeroPart (powerConnection α k s x)‖) (hκ₁ : κ < 1)
-    (hJ : ∀ v : TangentSpace I x, ‖J x v‖ = ‖v‖)
     (hd : MDifferentiableAt I (I.prod 𝓘(ℝ, PowerModel k))
       (fun y ↦ TotalSpace.mk' (PowerModel k) y (s y)) x)
     (hx : s x ≠ 0) :
     mvfderiv I (fun y ↦ -Real.log ‖s y‖) x = 0 ↔ powerConnection α k s x = 0 := by
-  rw [mvfderiv_neg_log_norm_eq_zero_iff_oneZeroPart_eq_zero_of_norm_zeroOnePart_le hκ hκ₁ hJ hd hx,
-    powerConnection_eq_zero_iff_oneZeroPart_eq_zero_of_norm_zeroOnePart_le hκ]
+  rw [mvfderiv_neg_log_norm_eq_zero_iff_oneZeroPart_eq_zero_of_norm_zeroOnePart_le hκ hκ₁ hd hx,
+    J.eq_zero_iff_oneZeroPart_eq_zero_of_norm_zeroOnePart_le hκ]
 
-/-- For a `κ`-quasiholomorphic section `s` with `κ < 1`, differentiable at `x` with `s x ≠ 0`, at
-a point `x` where `J x` preserves the norm of the Riemannian metric, `x` is a critical point of
-`φ = -log ‖s‖` exactly when the `(1,0)`-part `∂ s(x)` of `D_k s x` vanishes. -/
+/-- For a `κ`-quasiholomorphic section `s` with `κ < 1`, differentiable at `x` with `s x ≠ 0`,
+`x` is a critical point of `φ = -log ‖s‖` exactly when the `(1,0)`-part `∂ s(x)` of `D_k s x`
+vanishes. -/
 theorem IsQuasiholomorphic.mvfderiv_neg_log_norm_eq_zero_iff_oneZeroPart_eq_zero
     (hs : IsQuasiholomorphic J α k κ s) (hκ₁ : κ < 1) {x : M}
-    (hJ : ∀ v : TangentSpace I x, ‖J x v‖ = ‖v‖)
     (hd : MDifferentiableAt I (I.prod 𝓘(ℝ, PowerModel k))
       (fun y ↦ TotalSpace.mk' (PowerModel k) y (s y)) x)
     (hx : s x ≠ 0) :
     mvfderiv I (fun y ↦ -Real.log ‖s y‖) x = 0 ↔ J.oneZeroPart (powerConnection α k s x) = 0 :=
-  mvfderiv_neg_log_norm_eq_zero_iff_oneZeroPart_eq_zero_of_norm_zeroOnePart_le (hs x) hκ₁ hJ hd hx
+  mvfderiv_neg_log_norm_eq_zero_iff_oneZeroPart_eq_zero_of_norm_zeroOnePart_le (hs x) hκ₁ hd hx
 
 /-! ### The Liouville field of `λ_s` -/
 
