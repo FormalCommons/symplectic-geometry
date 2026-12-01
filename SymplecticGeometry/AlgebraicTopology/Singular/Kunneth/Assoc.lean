@@ -650,7 +650,7 @@ theorem singularHomologyCrossRelPair_uliftTensorSelfIso_assoc :
               (TopPair.ofSubset (fst X (Y ⊗ Z) ⁻¹' A ∪
                 snd X (Y ⊗ Z) ⁻¹' (fst Y Z ⁻¹' B ∪ snd Y Z ⁻¹' D))))) n :=
   singularHomologyCrossRelPair_mul_assoc X Y Z A B D p q r pq qr n hpq hqr hn hn'
-    (ModuleCat.uliftTensorSelfIso ℤ).hom (ModuleCat.uliftTensorSelfIso_hom_assoc ℤ)
+    (ModuleCat.uliftTensorSelfIso ℤ).hom (MonObj.mul_assoc (ModuleCat.of ℤ (ULift.{0} ℤ)))
 
 end ULift
 
