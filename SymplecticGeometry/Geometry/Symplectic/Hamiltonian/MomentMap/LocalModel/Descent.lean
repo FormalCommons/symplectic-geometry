@@ -10,7 +10,6 @@ public import SymplecticGeometry.Geometry.Symplectic.Hamiltonian.MomentMap.Local
 public import TauCeti.Geometry.Symplectic.Cotangent.Bundle.Induced.BalancedProduct
 
 import SymplecticGeometry.Geometry.Symplectic.Cotangent.Bundle.Induced.BalancedProduct
-import SymplecticGeometry.Geometry.Symplectic.Manifold.TwoForm
 
 /-!
 # The descent of the local model's form to `G ×_K (A × V)`
@@ -31,10 +30,13 @@ is `D.form`: this is the case of the local model of
 `SymplecticGeometry/Geometry/Symplectic/Cotangent/Bundle/Induced/BalancedProduct.lean`, read
 through `SymplecticGeometry.LocalModelData.form_def`.
 
-The moment map property is the moment identity of the slice: for `ξ` in the Lie algebra of `K`,
-with image `ξ' ∈ 𝔥`, the fundamental vector field at `(η, v)` is `(a, ρ ξ' v)`, and
-`pr_V^* σ ((a, ρ ξ' v), (a₂, b₂)) = σ (ρ ξ' v, b₂)` is the derivative of `p ↦ ν p ξ'` along
-`(a₂, b₂)`, since `ι𝔪` vanishes on `𝔥` and `ι𝔥 (dμ_V(v) b₂) ξ' = σ (ρ ξ' v, b₂)`.
+The moment map property follows the proof of Tau Ceti's
+`TauCeti.CotangentBundle.isMomentMap_localModelForm`, for the fibre `A × V` in place of
+`𝔪* × V`: Tau Ceti's quadratic moment map of `K` on `(V, σ)`
+(`TauCeti.SymplecticForm.isMomentMap_linearActionMomentMap`) pulls back along the equivariant
+projection `pr_V`, and adding the constant `τ ∘ ι` gives `p ↦ ν p ∘ ι`, since `ι𝔪` vanishes on `𝔥`
+and `ι𝔥 ∘ μ_V` is Tau Ceti's moment map composed with `proj𝔨`
+(`SymplecticGeometry.LocalModelData.linearActionMomentMap_proj𝔨`).
 
 ## Main results
 
@@ -95,28 +97,41 @@ theorem isMomentMap_mpullback_snd_constSmooth :
         (D.covectorCLM p : E →ₗ[ℝ] ℝ) ∘ₗ (K.subtype.groupLieAlgebraMap 𝓘(ℝ, F) I).toLinearMap := by
   let := D.fiberDistribMulAction
   have := D.contMDiffSMul_fiberDistribMulAction
-  -- The component of `p ↦ ν p ∘ ι` at `ξ` is `p ↦ ν p (ι ξ)`.
-  have hfun (ξ : GroupLieAlgebra 𝓘(ℝ, F) K) :
-      (fun p ↦ ((D.covectorCLM p : E →ₗ[ℝ] ℝ) ∘ₗ
-        (K.subtype.groupLieAlgebraMap 𝓘(ℝ, F) I).toLinearMap) ξ) =
-        fun p ↦ D.covector p (K.subtype.groupLieAlgebraMap 𝓘(ℝ, F) I ξ) :=
-    -- The composite applied to `ξ` is `D.covectorCLM p (ι ξ)` by definition of the composition.
-    funext fun p ↦ D.covectorCLM_apply p _
-  refine ⟨fun ξ ↦ (hfun ξ).symm ▸ D.contMDiff_covector_apply _,
-    fun ξ ↦ SmoothTwoForm.isHamiltonianVectorField_iff.2 fun x w ↦ ?_⟩
-  obtain ⟨η, v⟩ := x
-  rw [hfun, InfinitesimalAction.fundamental_apply, mvfderiv_eq_fderiv_apply]
-  obtain ⟨a₂, b₂⟩ := w
-  set ξ' := K.subtype.groupLieAlgebraMap 𝓘(ℝ, F) I ξ
-  have hξ' : ξ' ∈ D.𝔥 := D.groupLieAlgebraMap_subtype_mem_𝔥 ξ
-  set X : A × V := fundamentalVectorField 𝓘(ℝ, A × V) ξ (η, v) with hX
-  have hb : X.2 = (D.ρ ⟨ξ', hξ'⟩ : Module.End ℝ V) v := by
-    rw [hX, fundamentalVectorField_apply, mfderiv_fiberDistribMulAction_smul_apply]
-  rw [← Prod.mk.eta (p := X), SymplecticForm.eval₂_mpullback_snd_constSmooth, hb]
-  rw [fderiv_covector_apply, LinearMap.add_apply,
-    D.ι𝔪_apply_of_mem_sup a₂ (Submodule.mem_sup_left hξ'), zero_add]
-  exact ((D.ι𝔥_apply_coe _ ⟨ξ', hξ'⟩).trans
-    (SymplecticForm.linearMomentMapCompPolar_apply _ _ _ _ _)).symm
+  let := D.repDistribMulAction
+  have := D.smulCommClass_repDistribMulAction
+  have := D.contMDiffSMul_repDistribMulAction
+  -- The projection `pr_V` is `K`-equivariant, so it relates the fundamental vector fields.
+  have hrel (κ : GroupLieAlgebra 𝓘(ℝ, F) K) (p : A × V) :
+      mfderiv 𝓘(ℝ, A × V) 𝓘(ℝ, V) Prod.snd p
+        (InfinitesimalAction.fundamental 𝓘(ℝ, F) K 𝓘(ℝ, A × V) (A × V) κ p) =
+        InfinitesimalAction.fundamental 𝓘(ℝ, F) K 𝓘(ℝ, V) V κ p.2 := by
+    rw [InfinitesimalAction.fundamental_apply, InfinitesimalAction.fundamental_apply]
+    exact mfderiv_fundamentalVectorField_of_map_smul
+      ((contDiff_snd (n := 1)).contMDiff.mdifferentiableAt one_ne_zero)
+      ((ContMDiffSMul.contMDiff_smul_const (I := 𝓘(ℝ, F)) (n := ∞) p).mdifferentiableAt
+        (by simp))
+      (fun k ↦ (congrArg Prod.snd (D.fiberDistribMulAction_smul k p)).trans
+        (D.repDistribMulAction_smul k p.2).symm) κ
+  -- `μ_V ∘ pr_V`, shifted by the constant `τ ∘ ι`, is a moment map; it is `p ↦ ν p ∘ ι`.
+  have h := ((D.σ.isMomentMap_linearActionMomentMap (I := 𝓘(ℝ, F)) D.σ_smul_smul).mpullback
+    contDiff_snd.contMDiff hrel).add_const
+    (D.τ ∘ₗ (K.subtype.groupLieAlgebraMap 𝓘(ℝ, F) I).toLinearMap)
+  convert h using 1
+  funext p
+  ext κ
+  obtain ⟨η, v⟩ := p
+  -- The composite applied to `κ` is `D.covectorCLM p (ι κ)` by definition of the composition.
+  refine (D.covectorCLM_apply (η, v) _).trans ((D.covector_apply η v _).trans ?_)
+  -- `ι𝔪` vanishes on `𝔥`, and `ι𝔥 (μ_V v) (ι κ)` is Tau Ceti's `μ_V v κ`.
+  have h𝔪 := D.ι𝔪_apply_of_mem_sup η
+    (Submodule.mem_sup_left (D.groupLieAlgebraMap_subtype_mem_𝔥 κ))
+  have h𝔥 :=
+    (D.linearActionMomentMap_proj𝔨 v (K.subtype.groupLieAlgebraMap 𝓘(ℝ, F) I κ)).symm.trans
+      (congrArg _ (D.proj𝔨_groupLieAlgebraMap_subtype κ))
+  refine (congrArg₂ (· + ·) ((congrArg (_ + ·) h𝔪).trans (add_zero _)) h𝔥).trans ?_
+  -- The right side is `μ_V v κ + τ (ι κ)` by definition of the sum and the composites. It reads
+  -- `ι κ` in `E` where `τ` expects the Lie algebra of `G`, so `rw` cannot unfold it.
+  exact add_comm _ _
 
 /-- **The vertical space at `(1, 0, 0)`.** A tangent vector at `(1, 0, 0)` lies in the kernel of
 the differential of the projection `(g, p) ↦ [g, p]` onto `G ×_K (A × V)` exactly when it is
