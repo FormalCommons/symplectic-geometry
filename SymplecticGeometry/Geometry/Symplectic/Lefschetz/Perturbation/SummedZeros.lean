@@ -33,11 +33,12 @@ shows two properties of the summed pair `s = s₀ k + ∑ i ∈ S, t i`, for `r`
   and `RescaledUnitaryCharts.contDiffAt_reading_criticalPointCorrection`). The second
   needs no disjointness of the balls.
 
-Both use that the uncorrected component does not vanish on a critical ball: its norm at the
-centre `a` is at least `η / 2`, since `η ≤ ‖s₀ k a‖`
-(`IsUniformlyTransversePair.eventually_le_norm_of_mem_pencilCriticalSet`), so its reading has
-norm at least `η / 4` on a ball of fixed radius
-(`RescaledUnitaryCharts.IsAsymptoticallyHolomorphic.exists_eventually_half_le_norm_reading`).
+Both use that the uncorrected component does not vanish on a critical ball: at the centre `a`
+the pair has norm at least `η`
+(`IsUniformlyTransversePair.eventually_le_norm_of_mem_pencilCriticalSet`),
+so the reading of the component carrying at least half of it does not vanish on a ball of fixed
+radius (`RescaledUnitaryCharts.IsAsymptoticallyHolomorphic.exists_eventually_reading_fst_ne_zero`
+and its `_snd_` form).
 
 ## Main results
 
@@ -46,7 +47,7 @@ In the namespace `SymplecticGeometry.IsUniformlyTransversePair`:
 * `exists_eventually_reading_fst_ne_zero_of_mem_pencilCriticalSet` and
   `exists_eventually_reading_snd_ne_zero_of_mem_pencilCriticalSet`: at a point of the critical
   set, the reading of the component that carries at least half of the norm does not vanish on a
-  ball of fixed radius. The second is the first for the swapped pair.
+  ball of fixed radius.
 * `setOf_add_sum_apply_eq_zero`: the zero set of the summed pair is that of `s₀ k`.
 * `contDiffAt_reading_add_sum`: the readings of the components of the summed pair are smooth.
 
@@ -95,12 +96,12 @@ theorem exists_eventually_reading_fst_ne_zero_of_mem_pencilCriticalSet {ι : Typ
     ∃ R > 0, ∀ᶠ k : ℕ in Filter.atTop, ∀ a ∈ pencilCriticalSet J k (s k),
       ‖s k a‖ ≤ 2 * ‖(s k a).1‖ →
       ∀ w ∈ ball (0 : StdSpace ι) R, D.reading k a (fun y ↦ (s k y).1) w ≠ 0 := by
-  obtain ⟨R, hR, hlow⟩ := hs₁.exists_eventually_half_le_norm_reading D hg hJ hα hρ₀ (half_pos hη)
+  obtain ⟨R, hR, hne⟩ :=
+    IsAsymptoticallyHolomorphic.exists_eventually_reading_fst_ne_zero D hg hJ hα hρ₀ hη hs₁
   refine ⟨R, hR, ?_⟩
-  filter_upwards [hlow, hs.eventually_le_norm_of_mem_pencilCriticalSet D hJ hα hρ₀ hη hs₁ hs₂]
-    with k hl hn a ha ha₁ w hw
-  have hη₁ : η / 2 ≤ ‖(s k a).1‖ := by linarith [hn a ha]
-  exact norm_pos_iff.1 ((by positivity : (0 : ℝ) < η / 2 / 2).trans_le (hl a hη₁ w hw))
+  filter_upwards [hne, hs.eventually_le_norm_of_mem_pencilCriticalSet D hJ hα hρ₀ hη hs₁ hs₂]
+    with k hk hn a ha ha₁
+  exact hk a (hn a ha) ha₁
 
 /-- The form of `exists_eventually_reading_fst_ne_zero_of_mem_pencilCriticalSet` for the second
 component: at every point `a` of `pencilCriticalSet J k (s k)` with `2 * ‖(s k a).1‖ < ‖s k a‖`,
@@ -116,13 +117,12 @@ theorem exists_eventually_reading_snd_ne_zero_of_mem_pencilCriticalSet {ι : Typ
     ∃ R > 0, ∀ᶠ k : ℕ in Filter.atTop, ∀ a ∈ pencilCriticalSet J k (s k),
       2 * ‖(s k a).1‖ < ‖s k a‖ →
       ∀ w ∈ ball (0 : StdSpace ι) R, D.reading k a (fun y ↦ (s k y).2) w ≠ 0 := by
-  obtain ⟨R, hR, h⟩ := exists_eventually_reading_fst_ne_zero_of_mem_pencilCriticalSet D hg hJ hα
-    hρ₀ hη (s := fun k y ↦ (s k y).swap) hs₂ hs₁ hs.swap
+  obtain ⟨R, hR, hne⟩ :=
+    IsAsymptoticallyHolomorphic.exists_eventually_reading_snd_ne_zero D hg hJ hα hρ₀ hη hs₂
   refine ⟨R, hR, ?_⟩
-  filter_upwards [h] with k hk a ha ha₂
-  simpa only [Prod.fst_swap] using hk a (by rwa [pencilCriticalSet_swap])
-    (by simpa only [Prod.norm_swap, Prod.fst_swap] using
-      Prod.norm_le_two_mul_norm_snd_of_two_mul_norm_fst_le ha₂.le)
+  filter_upwards [hne, hs.eventually_le_norm_of_mem_pencilCriticalSet D hJ hα hρ₀ hη hs₁ hs₂]
+    with k hk hn a ha ha₂
+  exact hk a (hn a ha) (Prod.norm_le_two_mul_norm_snd_of_two_mul_norm_fst_le ha₂.le)
 
 variable (D : RescaledUnitaryCharts P σ J α (Fin 2) k₀ ρ₀)
 
