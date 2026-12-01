@@ -15,6 +15,7 @@ import SymplecticGeometry.Geometry.Symplectic.Hamiltonian.WeightModel.Basic
 import SymplecticGeometry.Geometry.Symplectic.Manifold.Darboux
 import TauCeti.Geometry.Manifold.LocalDiffeomorph.Constructions
 import TauCeti.Geometry.Manifold.LocalDiffeomorph.MFDeriv
+import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.Basic
 import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.MFDeriv
 import TauCeti.Geometry.Manifold.GroupAction.InvariantForm
 import SymplecticGeometry.Geometry.Lie.FundamentalVectorField
@@ -183,7 +184,6 @@ theorem symm_smul (h : IsWeightChart σ μ p χ α Φ r) (g : G) {y : M} (hy : y
   have hu : C (C.symm (Φ.symm y)) ∈ Φ.source := by
     rw [C.apply_symm_apply]; exact Φ.map_target hy
   obtain ⟨h₁, h₂⟩ := h.equivariant g _ hu
-  rw [PartialDiffeomorph.symm_toPartialEquiv] at h₁ h₂ ⊢
   rw [C.apply_symm_apply, Φ.right_inv hy] at h₂
   rw [← h₂, Φ.left_inv h₁]
 
@@ -212,34 +212,29 @@ theorem trans_diffeomorph {E'' : Type*} [NormedAddCommGroup E''] [NormedSpace �
     (ψ : N ≃ₘ⟮I'', I'⟯ M) (hψ : ∀ (g : G) (y : N), ψ (g • y) = g • ψ y)
     (h : IsWeightChart (SmoothForm.mpullback ψ ψ.contMDiff σ) (μ ∘ ψ) q χ α Φ r) :
     IsWeightChart σ μ (ψ q) χ α (Φ.trans ψ.toPartialDiffeomorph) r := by
-  have hcoe : ⇑(Φ.trans ψ.toPartialDiffeomorph) = ψ ∘ Φ := by
-    rw [PartialDiffeomorph.coe_trans]
-    simp [Diffeomorph.toPartialDiffeomorph_toPartialEquiv]
-  have hsrc : (Φ.trans ψ.toPartialDiffeomorph).source = Φ.source := by
-    rw [PartialDiffeomorph.trans_source]
-    simp
-  refine ⟨h.apply_mulInvariantExp, h.radius_pos, hsrc.trans h.source_eq, ?_, ?_, ?_, ?_, ?_⟩
-  · rw [hcoe, Function.comp_apply, h.apply_zero]
+  refine ⟨h.apply_mulInvariantExp, h.radius_pos,
+    (ψ.trans_toPartialDiffeomorph_source Φ).trans h.source_eq, ?_, ?_, ?_, ?_, ?_⟩
+  · rw [ψ.coe_trans_toPartialDiffeomorph, Function.comp_apply, h.apply_zero]
   · intro g u hu
-    rw [hsrc] at hu ⊢
+    rw [ψ.trans_toPartialDiffeomorph_source] at hu ⊢
     obtain ⟨h₁, h₂⟩ := h.equivariant g u hu
     refine ⟨h₁, ?_⟩
-    rw [hcoe, Function.comp_apply, Function.comp_apply, h₂, hψ]
-  · rw [hcoe, hsrc]
+    rw [ψ.coe_trans_toPartialDiffeomorph, Function.comp_apply, Function.comp_apply, h₂, hψ]
+  · rw [ψ.coe_trans_toPartialDiffeomorph, ψ.trans_toPartialDiffeomorph_source]
     exact ((SmoothTwoForm.isSymplecticMap_mpullback σ ψ.contMDiff).isSymplecticMapOn _).comp
       h.isSymplecticMapOn (Set.mapsTo_univ _ _) (fun _ _ ↦ ψ.mdifferentiable (by simp) _)
       (fun z hz ↦ Φ.mdifferentiableAt (by simp) hz)
   · intro z hz (ξ : E)
-    rw [hsrc] at hz
+    rw [ψ.trans_toPartialDiffeomorph_source] at hz
     have hd := mfderiv_comp_apply (x := z) (f := Φ) (g := ψ) (ψ.mdifferentiable (by simp) (Φ z))
       (Φ.mdifferentiableAt (by simp) hz) (EuclideanSpace.sumEquivProd.symm
         (weightGenerator (fun k ↦ 2 * π * α k ξ) (EuclideanSpace.sumEquivProd z)))
     rw [h.mfderiv_weightGenerator z hz ξ] at hd
-    rw [hcoe]
+    rw [ψ.coe_trans_toPartialDiffeomorph]
     exact hd.trans (ψ.mfderiv_fundamentalVectorField (by simp) hψ ξ _)
   · intro z hz ξ
-    rw [hcoe, Function.comp_apply]
-    exact h.momentMap_apply z (hsrc ▸ hz) ξ
+    rw [ψ.coe_trans_toPartialDiffeomorph, Function.comp_apply]
+    exact h.momentMap_apply z (ψ.trans_toPartialDiffeomorph_source Φ ▸ hz) ξ
 
 end IsWeightChart
 

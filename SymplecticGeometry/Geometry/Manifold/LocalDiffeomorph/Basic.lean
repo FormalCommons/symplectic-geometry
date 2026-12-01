@@ -83,6 +83,9 @@ target of `Λ`, not only at `x`.
 * `Diffeomorph.toPartialDiffeomorph_trans_source`, `Diffeomorph.coe_toPartialDiffeomorph_trans`:
   a diffeomorphism `φ` read as a partial diffeomorphism, followed by a partial diffeomorphism
   `Ψ`, has source `φ ⁻¹' Ψ.source` and is the map `Ψ ∘ φ`.
+* `Diffeomorph.trans_toPartialDiffeomorph_source`, `Diffeomorph.coe_trans_toPartialDiffeomorph`:
+  a partial diffeomorphism `Φ` followed by a diffeomorphism `ψ`, read as a partial
+  diffeomorphism, has the source of `Φ` and is the map `ψ ∘ Φ`.
 -/
 
 public section
@@ -324,6 +327,22 @@ Not a simp lemma: simp proves it, by Tau Ceti's `Diffeomorph.toPartialDiffeomorp
 theorem Diffeomorph.coe_toPartialDiffeomorph_trans (φ : M ≃ₘ^n⟮I, J⟯ N)
     (Ψ : PartialDiffeomorph J K N P n) :
     ⇑(φ.toPartialDiffeomorph.trans Ψ) = Ψ ∘ φ := by
+  rw [PartialDiffeomorph.coe_trans, Diffeomorph.coe_toPartialDiffeomorph]
+
+/-- A partial diffeomorphism `Φ`, followed by a diffeomorphism `ψ` read as a partial
+diffeomorphism, has the same source as `Φ`.
+Not a simp lemma: simp proves it, by Tau Ceti's `Diffeomorph.toPartialDiffeomorph_toPartialEquiv`.
+-/
+theorem Diffeomorph.trans_toPartialDiffeomorph_source (Φ : PartialDiffeomorph I J M N n)
+    (ψ : N ≃ₘ^n⟮J, K⟯ P) : (Φ.trans ψ.toPartialDiffeomorph).source = Φ.source := by
+  simp
+
+/-- A partial diffeomorphism `Φ`, followed by a diffeomorphism `ψ` read as a partial
+diffeomorphism, is the composite `ψ ∘ Φ` as a map.
+Not a simp lemma: simp proves it, by Tau Ceti's `Diffeomorph.toPartialDiffeomorph_toPartialEquiv`.
+-/
+theorem Diffeomorph.coe_trans_toPartialDiffeomorph (Φ : PartialDiffeomorph I J M N n)
+    (ψ : N ≃ₘ^n⟮J, K⟯ P) : ⇑(Φ.trans ψ.toPartialDiffeomorph) = ψ ∘ Φ := by
   rw [PartialDiffeomorph.coe_trans, Diffeomorph.coe_toPartialDiffeomorph]
 
 end DiffeomorphTrans
