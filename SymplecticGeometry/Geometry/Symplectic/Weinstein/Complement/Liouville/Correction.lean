@@ -123,7 +123,9 @@ same identity for `X₀`.
 
 * `SymplecticGeometry.PowerBundle.polarQuotientOpens`: the open set of `S × ℝ` described above.
 * `SymplecticGeometry.PowerBundle.tubePolarMap`: the map `Ψ ∘ discBundlePolar Q k` on it, as a
-  smooth map.
+  smooth map. `SymplecticGeometry.PowerBundle.contMDiffAt_comp_discBundlePolar`: the map
+  `p ↦ Ψ (discBundlePolar Q k p)` of `S × ℝ` is smooth wherever `π k r² < 1` and the polar map
+  lands in the source of `Ψ`, in particular on that set.
 * `SymplecticGeometry.PowerBundle.polarPrimitiveDifference`: the one-form `λ̂ - λ₀` on it.
 * `SymplecticGeometry.PowerBundle.polarZeroSlice`: the slice `φ ↦ (φ, 0)` of it, as a smooth
   embedding.
@@ -155,6 +157,8 @@ same identity for `X₀`.
   Giroux's Lemma 7, near the zero set of `s`.
 * `SymplecticGeometry.PowerBundle.isLiouvilleVectorField_correctedLiouvilleField`: when the
   curvature of `α` is `-(2π) σ`, the field `X'` is a Liouville field of the restriction of `σ`.
+* `SymplecticGeometry.PowerBundle.finrank_prod_eq_finrank_of_mem_source`: when `Ψ` has a
+  nonempty source, `S × ℝ` and `M` have the same dimension.
 * `SymplecticGeometry.PowerBundle.surjective_mfderiv_tubePolarMap`: for a symplectic `Ψ` and a
   nondegenerate `τ`, the differential of `tubePolarMap` is onto where `r ≠ 0`.
 * `SymplecticGeometry.PowerBundle.correctedLiouvilleField_tubePolarMap`: where the pull-back of
@@ -294,6 +298,16 @@ theorem tubePolarMap_apply
     tubePolarMap Ψ hs h0 p = Ψ (discBundlePolar Q k p) :=
   rfl
 
+omit [FiniteDimensional ℝ EB] [IB.Boundaryless] in
+/-- The map `p ↦ Ψ (discBundlePolar Q k p)` is smooth at each point `p = (φ, r)` of `S × ℝ` with
+`π k r² < 1` whose image under the polar map lies in the source of `Ψ`. -/
+theorem contMDiffAt_comp_discBundlePolar
+    {p : ManifoldTotalSpace Circle (Fiber ℂ (PowerModel k) (PowerBundle Q k) ℂ) × ℝ}
+    (hp : π * k * p.2 ^ 2 < 1) (hΨ : discBundlePolar Q k p ∈ Ψ.source) :
+    ContMDiffAt ((IB.prod (𝓡 1)).prod 𝓘(ℝ)) I ∞ (fun p ↦ Ψ (discBundlePolar Q k p)) p :=
+  (Ψ.contMDiffOn.contMDiffAt (Ψ.open_source.mem_nhds hΨ)).comp p
+    (contMDiffAt_discBundlePolar IB hp)
+
 /-- The Hadamard quotient of `p ↦ s (Ψ (discBundlePolar Q k p))`, restricted to
 `polarQuotientOpens`, is a smooth section along `tubePolarMap`. -/
 theorem contMDiff_hadamardQuotient_tubePolarMap
@@ -351,6 +365,19 @@ theorem mpullback_tubePolarMap_eq_mextDerivₗ_spherePrimitive (hk : k ≠ 0)
   rw [← mpullback_sphereScale_modelForm_eq_mextDerivₗ_spherePrimitive hk hαQ hcurv]
   exact SmoothForm.mpullback_mpullback_of_comp_eq _ _ _ _ hcomp _
 
+omit [IsManifold IB ∞ B] [ContMDiffFiberBundle ∞ Circle Q IB (𝓡 1)] [IB.Boundaryless] in
+/-- **The dimension count of polar coordinates.** If the source of `Ψ` is nonempty, then the
+model space `(EB × ℝ¹) × ℝ` of `S × ℝ`, for `S` the bundle of unitary frames of `PowerBundle Q k`,
+has the dimension of the model space `E` of `M`. -/
+theorem finrank_prod_eq_finrank_of_mem_source [IsManifold I ∞ M] [FiniteDimensional ℝ E]
+    {x : discBundleOpens Q k} (hx : x ∈ Ψ.source) :
+    Module.finrank ℝ ((EB × EuclideanSpace ℝ (Fin 1)) × ℝ) = Module.finrank ℝ E := by
+  have hdim : Module.finrank ℝ (EB × PowerModel k) = Module.finrank ℝ E :=
+    (Ψ.isLocalDiffeomorphAt _ _ _ hx).finrank_eq (by simp)
+  rw [← hdim, Module.finrank_prod, Module.finrank_prod, Module.finrank_prod,
+    PowerModel.finrank_real_eq_two k,
+    finrank_euclideanSpace, Fintype.card_fin, Module.finrank_self]
+
 variable [IsManifold I ∞ M] [FiniteDimensional ℝ E]
   {αQ : SmoothForm (IB.prod (𝓡 1)) (ManifoldTotalSpace Circle Q) ℝ 1} in
 /-- **The differential of the polar map of the tube is onto off the slice.** Under the hypotheses
@@ -377,15 +404,10 @@ theorem surjective_mfderiv_tubePolarMap (hk : k ≠ 0)
       rw [← SmoothForm.coe_mpullback _ (tubePolarMap Ψ hs h0).contMDiff,
         mpullback_tubePolarMap_eq_mextDerivₗ_spherePrimitive hk hαQ hcurv hΨ hs h0])
   -- The two tangent spaces have the same dimension, through the differential of `Ψ`.
-  have hdim : Module.finrank ℝ (EB × PowerModel k) = Module.finrank ℝ E :=
-    (Ψ.isLocalDiffeomorphAt _ _ _ (mem_polarQuotientOpens.1 p.property).2.1).finrank_eq
-      (by simp)
-  have hC : Module.finrank ℝ (PowerModel k) = 2 := Complex.finrank_real_complex
   refine (LinearMap.injective_iff_surjective_of_finrank_eq_finrank (f := (mfderiv
     ((IB.prod (𝓡 1)).prod 𝓘(ℝ)) I (tubePolarMap Ψ hs h0) p).toLinearMap) ?_).1 hinj
-  rw [TauCeti.finrank_tangentSpace, TauCeti.finrank_tangentSpace, ← hdim, Module.finrank_prod,
-    Module.finrank_prod, Module.finrank_prod, hC, finrank_euclideanSpace, Fintype.card_fin,
-    Module.finrank_self]
+  rw [TauCeti.finrank_tangentSpace, TauCeti.finrank_tangentSpace,
+    finrank_prod_eq_finrank_of_mem_source (mem_polarQuotientOpens.1 p.property).2.1]
 
 variable (Ψ) in
 /-- The slice `φ ↦ (φ, 0)` of `polarQuotientOpens`, as a smooth embedding of the bundle `S` of
@@ -979,12 +1001,10 @@ theorem zeroSetPrimitive_sub_mextDerivₗ_apply (hα : IsCircleConnectionForm α
         ⟨h ∘ Subtype.val, hh.comp_contMDiff contMDiff_subtypeVal fun x ↦ x.property⟩)).val x
         ![u] =
       (zeroSetPrimitive α k hα hs).val x ![u] - (show ℝ from mfderiv I 𝓘(ℝ) h x u) := by
-  rw [AddSubgroupClass.coe_sub, Pi.sub_apply, ContinuousAlternatingMap.sub_apply,
-    mextDerivₗ_zero_apply]
-  simp only [mvfderiv_apply_eq_mfderiv_apply]
+  rw [AddSubgroupClass.coe_sub, Pi.sub_apply, ContinuousAlternatingMap.sub_apply]
   congr 1
-  exact (congrArg (fun g ↦ mfderiv I 𝓘(ℝ) g x u) (SmoothForm.ofFunction_apply_zero _)).trans
-    (Manifold.mfderiv_comp_subtype_val_apply u)
+  exact ((SmoothForm.mextDerivₗ_ofFunction_apply _ x u).trans
+    (mvfderiv_apply_eq_mfderiv_apply ..)).trans (Manifold.mfderiv_comp_subtype_val_apply u)
 
 /-- The Liouville field of the corrected primitive contracts with the restriction of `σ` to
 `λ' = zeroSetPrimitive α k hα hs - dh`: at a point `x` where `s` does not vanish, it pairs with a

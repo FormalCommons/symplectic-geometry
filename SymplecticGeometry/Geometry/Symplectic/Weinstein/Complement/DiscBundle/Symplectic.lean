@@ -7,8 +7,12 @@ module
 
 public import SymplecticGeometry.Geometry.Symplectic.Weinstein.Complement.DiscBundle.Embedding
 public import SymplecticGeometry.Geometry.Symplectic.Weinstein.Complement.Liouville.Pullback
+import SymplecticGeometry.Geometry.Manifold.ContMDiff.Opens
+import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Pullback.Smooth
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.Prod
+import SymplecticGeometry.Geometry.Symplectic.Manifold.SymplecticMap
 import SymplecticGeometry.Geometry.Manifold.VectorField.Pullback
+import TauCeti.Geometry.Manifold.LocalDiffeomorph.MFDeriv
 import TauCeti.Geometry.Symplectic.Liouville.Collar.Basic
 import TauCeti.Geometry.Symplectic.Liouville.Flow.Basic
 
@@ -57,6 +61,22 @@ slice, and so does `spherePrimitive` along the radius `radialRadius k ε`
 (`spherePrimitive_apply_mfderiv_radialRadius`); on the slice the two agree by the tube hypothesis
 `hprim`.
 
+From this, the disc bundle embedding `Θ = discBundleEmbedding`, as a map from the disc bundle of
+area `1/k` to `M`, is symplectic, from the model form to `σ`
+(`PowerBundle.isSymplecticMap_discBundleEmbedding`). The check is pointwise. Where
+the vector has norm `< ε`, `Θ` is the tube `Ψ` on a neighbourhood, and the tube is symplectic.
+Elsewhere the point is `discBundlePolar (φ, r)` with `0 < r`, and the differential of
+`discBundlePolar` there is onto, so it suffices to compare the two pull-backs along
+`discBundlePolar`. The model form pulls back to `d spherePrimitive`
+(`mpullback_sphereScale_modelForm_eq_mextDerivₗ_spherePrimitive`). On `nonzeroOpens hs` the
+form `σ` is `dλ'` (`mextDeriv_zeroSetPrimitive_sub_mextDerivₗ`), and near `(φ, r)` the pull-back
+of `λ'` along `Θ ∘ discBundlePolar` is `spherePrimitive`, so the exterior derivative, which
+commutes with pull-backs, gives `d spherePrimitive` on that side too
+(`mextDerivₗ_apply_eq_of_eventuallyEq_mpullback`). When `ι` is injective and misses the image of
+the open band `0 < r < ε`, the same holds for the diffeomorphism
+`discBundleEmbeddingDiffeomorph` of the disc bundle onto the range `V` of `Θ`, with the
+restriction of `σ` to `V` (`PowerBundle.isSymplecticMap_discBundleEmbeddingDiffeomorph`).
+
 ## Main results
 
 * `SymplecticGeometry.PowerBundle.mfderiv_truncationInteriorDiffeomorph_completionField`: the
@@ -67,6 +87,10 @@ slice, and so does `spherePrimitive` along the radius `radialRadius k ε`
 * `PowerBundle.correctedPrimitive_apply_mfderiv_discBundleEmbedding_discBundlePolar`:
   on the punctured part, the disc bundle embedding pulls the corrected primitive back to the
   model primitive.
+* `SymplecticGeometry.PowerBundle.isSymplecticMap_discBundleEmbedding`: the disc bundle
+  embedding, as a map to `M`, is a symplectic map from the model form to `σ`.
+* `SymplecticGeometry.PowerBundle.isSymplecticMap_discBundleEmbeddingDiffeomorph`: so is the
+  diffeomorphism of the disc bundle onto the range of the embedding, into the restriction of `σ`.
 
 ## References
 
@@ -478,8 +502,8 @@ private theorem correctedPrimitive_apply_mfderiv_slice (hα : IsCircleConnection
       Ψ (discBundlePolar ((f : B → M) *ᵖ P) k p)
   have hg : ⇑(tubePolarMap Ψ hs h0) = G ∘ Subtype.val := funext tubePolarMap_apply
   have hGd : MDifferentiableAt ((IB.prod (𝓡 1)).prod 𝓘(ℝ)) I G (φ, ε) :=
-    (contMDiffAt_subtype_iff (f := G) (x := q)).1
-      (hg ▸ (tubePolarMap Ψ hs h0).contMDiff q) |>.mdifferentiableAt (by simp)
+    (contMDiffAt_comp_discBundlePolar (mem_polarQuotientOpens.1 hφ).1
+      (mem_polarQuotientOpens.1 hφ).2.1).mdifferentiableAt (by simp)
   set y := mfderiv (IB.prod (𝓡 1)) ((IB.prod (𝓡 1)).prod 𝓘(ℝ)) (fun φ ↦ (φ, ε)) φ x
   have hdy : mfderiv ((IB.prod (𝓡 1)).prod 𝓘(ℝ)) I (tubePolarMap Ψ hs h0) q y =
       mfderiv (IB.prod (𝓡 1)) I (fun φ ↦ Ψ (discBundlePolar ((f : B → M) *ᵖ P) k (φ, ε))) φ
@@ -568,13 +592,8 @@ theorem correctedPrimitive_apply_mfderiv_discBundleEmbedding_discBundlePolar [Co
     (Fiber ℂ (PowerModel k) (PowerBundle ((f : B → M) *ᵖ P) k) ℂ) → _) (radialTime k ε)
   set rm := Prod.map (id : ManifoldTotalSpace Circle
     (Fiber ℂ (PowerModel k) (PowerBundle ((f : B → M) *ᵖ P) k) ℂ) → _) (radialRadius k ε)
-  have htd : MDifferentiableAt 𝓘(ℝ) 𝓘(ℝ) (radialTime k ε) r :=
-    (((contDiffOn_radialTime hkε).contDiffAt
-      ((isOpen_lt (by fun_prop) continuous_const).mem_nhds hkr)).differentiableAt
-        (by simp)).mdifferentiableAt
-  have hrd : MDifferentiableAt 𝓘(ℝ) 𝓘(ℝ) (radialRadius k ε) u :=
-    (((contDiffOn_radialRadius hk' hkε).contDiffAt (isOpen_Iio.mem_nhds hu)).differentiableAt
-      (by simp)).mdifferentiableAt
+  have htd := mdifferentiableAt_radialTime hkε hkr
+  have hrd := mdifferentiableAt_radialRadius hk' hkε hu
   have htm : MDifferentiableAt ((IB.prod (𝓡 1)).prod 𝓘(ℝ)) ((IB.prod (𝓡 1)).prod 𝓘(ℝ)) tm (φ, r) :=
     mdifferentiableAt_id.prodMap htd
   have hrm : MDifferentiableAt ((IB.prod (𝓡 1)).prod 𝓘(ℝ)) ((IB.prod (𝓡 1)).prod 𝓘(ℝ)) rm (φ, u) :=
@@ -624,6 +643,286 @@ theorem correctedPrimitive_apply_mfderiv_discBundleEmbedding_discBundlePolar [Co
   refine (congrArg (fun t ↦ exp u * t) hslice).trans (h3.symm.trans ?_)
   exact apply_eq_of_tangentSpaceCast (I := (IB.prod (𝓡 1)).prod 𝓘(ℝ))
     (fun y x ↦ (spherePrimitive k (hα.mpullback_pullbackLift f)).val y ![x]) hru (v₁ := v) rfl
+
+/-- On the punctured part of the disc bundle, `Θ ∘ discBundlePolar`, `Θ = discBundleEmbedding`,
+pulls `σ` back to the exterior derivative of the model primitive `spherePrimitive`. -/
+private theorem mpullback_discBundleEmbedding_discBundlePolar_apply [CompactSpace W]
+    (hk : 0 < k)
+    (hα : IsCircleConnectionForm α) (hασ : hα.curvature = -(2 * π) • σ)
+    {τ : SmoothForm IB B ℝ 2}
+    (hcurv : (k : ℝ) • (hα.mpullback_pullbackLift f).curvature = -(2 * π * k) • τ)
+    (hτ : SmoothTwoForm.IsNondegenerate τ)
+    (hΨ : SmoothTwoForm.IsSymplecticMapOn
+        (SmoothForm.mpullback (Subtype.val : discBundleOpens ((f : B → M) *ᵖ P) k → _)
+          contMDiff_subtypeVal
+          (modelForm k τ (isConnectionForm_mapCoeff_iff.2 (hα.mpullback_pullbackLift f)))) σ Ψ
+        Ψ.source)
+    (hs : ContMDiff I (I.prod 𝓘(ℝ, PowerModel k)) ∞
+      fun x ↦ TotalSpace.mk' (PowerModel k) x (s x))
+    (h0 : ∀ b, s (Ψ (discBundleZeroSection IB ((f : B → M) *ᵖ P) k b)) = 0)
+    (hσ : SmoothTwoForm.IsNondegenerate
+      (SmoothForm.mpullback (Subtype.val : nonzeroOpens hs → M) contMDiff_subtypeVal σ))
+    {h : M → ℝ} (hh : ContMDiffOn I 𝓘(ℝ) ∞ h (nonzeroOpens hs)) {r₁ : ℝ}
+    (hbandr : {p : ManifoldTotalSpace Circle
+            (Fiber ℂ (PowerModel k) (PowerBundle ((f : B → M) *ᵖ P) k) ℂ) × ℝ | |p.2| < r₁} ⊆
+          polarQuotientOpens Ψ hs h0)
+    (hprim : ∀ (p : polarQuotientOpens Ψ hs h0) (hp : 0 < p.val.2), p.val.2 < r₁ →
+          ∀ v : TangentSpace ((IB.prod (𝓡 1)).prod 𝓘(ℝ)) p,
+            (zeroSetPrimitive α k hα hs).val
+                ⟨tubePolarMap Ψ hs h0 p, tubePolarMap_mem_nonzeroOpens hs h0 hp.ne'⟩
+                ![mfderiv ((IB.prod (𝓡 1)).prod 𝓘(ℝ)) I (tubePolarMap Ψ hs h0) p v] -
+              (show ℝ from mfderiv I 𝓘(ℝ) h (tubePolarMap Ψ hs h0 p)
+                (mfderiv ((IB.prod (𝓡 1)).prod 𝓘(ℝ)) I (tubePolarMap Ψ hs h0) p v)) =
+            (spherePrimitive k (hα.mpullback_pullbackLift f)).val p ![v])
+    (hW : IsStrongFilling σW univ Y) (ι : C(W, M))
+    {ε : ℝ} (hε : 0 < ε) (hkε : π * k * ε ^ 2 < 1)
+    (hsrc :
+      ∀ φ, ∀ r ∈ Icc 0 ε, discBundlePolar ((f : B → M) *ᵖ P) k (φ, r) ∈ Ψ.source)
+    (e :
+      ManifoldTotalSpace Circle (Fiber ℂ (PowerModel k) (PowerBundle ((f : B → M) *ᵖ P) k) ℂ)
+        ≃ₘ⟮IB.prod (𝓡 1), 𝓡 n⟯ (𝓡∂ (n + 1)).boundary W)
+    (he : ∀ φ, ι (e φ) = Ψ (discBundlePolar ((f : B → M) *ᵖ P) k (φ, ε)))
+    (hι : ∀ p, ι p ∈ nonzeroOpens hs)
+    (hpq : ∀ φ, ∀ r ∈ Ioc 0 ε, (φ, r) ∈ polarQuotientOpens Ψ hs h0)
+    (hdim : Module.finrank ℝ E = n + 1) (hεr : ε < r₁)
+    (hcollar : ∀ φ, ∀ t ∈ Ioc (-hW.collarWidth) 0, radialRadius k ε t < r₁ →
+        ι (hW.collarFlow (t, e φ)) =
+          Ψ (discBundlePolar ((f : B → M) *ᵖ P) k (φ, radialRadius k ε t)))
+    (hιs : ContMDiff (𝓡∂ (n + 1)) I ∞ fun p ↦ (⟨ι p, hι p⟩ : nonzeroOpens hs))
+    (hισ : SmoothForm.mpullback _ hιs
+      (SmoothForm.mpullback (Subtype.val : nonzeroOpens hs → M) contMDiff_subtypeVal σ) = σW)
+    (hιY : ∀ p, mfderiv (𝓡∂ (n + 1)) I (fun p ↦ (⟨ι p, hι p⟩ : nonzeroOpens hs)) p (Y p) =
+      correctedLiouvilleField k α hα hs hσ hh ⟨ι p, hι p⟩)
+    (φ : ManifoldTotalSpace Circle (Fiber ℂ (PowerModel k) (PowerBundle ((f : B → M) *ᵖ P) k) ℂ))
+    {r : ℝ} (hr : 0 < r) (hkr : π * k * r ^ 2 < 1) :
+    TauCeti.mpullback ((IB.prod (𝓡 1)).prod 𝓘(ℝ)) I
+        (fun p ↦ discBundleEmbedding f hW ι e hk hε hkε hsrc he
+          (discBundlePolar ((f : B → M) *ᵖ P) k p)) σ.val (φ, r) =
+      (mextDerivₗ _ 1 (spherePrimitive k (hα.mpullback_pullbackLift f))).val (φ, r) := by
+  have hιW := isLocalDiffeomorphAt_of_mpullback_nonzeroOpens hW hι hιs hισ hdim
+  set g := fun p ↦ discBundleEmbedding f hW ι e hk hε hkε hsrc he
+    (discBundlePolar ((f : B → M) *ᵖ P) k p)
+  set D := discBundlePolarPartialDiffeomorph IB ((f : B → M) *ᵖ P) k
+  have hgO (q) (hq : q ∈ D.source) : g q ∈ nonzeroOpens hs := by
+    rw [discBundlePolarPartialDiffeomorph_source] at hq
+    exact discBundleEmbedding_discBundlePolar_mem_nonzeroOpens f hW ι e hk hε hkε hsrc he hs h0
+      hι hpq q.1 hq.1 hq.2
+  have hx : (φ, r) ∈ D.source := by
+    rw [discBundlePolarPartialDiffeomorph_source]
+    exact ⟨hr, hkr⟩
+  have hgs : ContMDiffAt ((IB.prod (𝓡 1)).prod 𝓘(ℝ)) I ∞ g (φ, r) :=
+    (isLocalDiffeomorph_discBundleEmbedding f hW ι e hk hε hkε hsrc he hιW hεr hcollar
+      _).contMDiffAt.comp (φ, r) (contMDiffAt_discBundlePolar IB hkr)
+  -- The map `g` with values in `nonzeroOpens hs`, which is all that matters near `(φ, r)`.
+  obtain ⟨g', hg's, hg'⟩ := hgs.exists_subtypeVal_comp_eventuallyEq (hgO _ hx)
+  -- Near `(φ, r)`, the model primitive is the pull-back of `λ'` along `g'`.
+  have hθ : ∀ᶠ y in 𝓝 (φ, r), (spherePrimitive k (hα.mpullback_pullbackLift f)).val y =
+      TauCeti.mpullback ((IB.prod (𝓡 1)).prod 𝓘(ℝ)) I g'
+        (zeroSetPrimitive α k hα hs - mextDerivₗ I 0 (SmoothForm.ofFunction
+          ⟨h ∘ Subtype.val, hh.comp_contMDiff contMDiff_subtypeVal fun x ↦ x.property⟩)).val y := by
+    filter_upwards [D.open_source.mem_nhds hx, hg'.eventuallyEq_nhds] with y hy hgy
+    obtain ⟨φ', r'⟩ := y
+    have hy' := hy
+    rw [discBundlePolarPartialDiffeomorph_source] at hy'
+    refine ContinuousAlternatingMap.ext fun v ↦ ?_
+    conv_lhs => rw [show v = ![v 0] from (FinVec.etaExpand_eq v).symm]
+    rw [TauCeti.mpullback_apply,
+      ← correctedPrimitive_apply_mfderiv_discBundleEmbedding_discBundlePolar f hk hα hασ hcurv hτ
+        hΨ hs h0 hσ hh hbandr hprim hW ι hε hkε hsrc e he hι hpq hdim hεr hcollar hιs hισ hιY φ'
+        hy'.1 hy'.2 (v 0)]
+    have hpt : g' (φ', r') = ⟨g (φ', r'), hgO _ hy⟩ := Subtype.ext hgy.eq_of_nhds
+    rw [hpt]
+    congr 1
+    funext i
+    fin_cases i
+    exact ((Manifold.mfderiv_subtype_val_comp_apply _).symm.trans (by
+      rw [hgy.mfderiv_eq, ContinuousLinearMap.comp_apply]
+      exact tangentSpaceCast_apply _ _ _)).symm
+  rw [mextDerivₗ_apply_eq_of_eventuallyEq_mpullback (hg's.of_le (by simp)) hθ,
+    mextDerivₗ_apply, mextDeriv_zeroSetPrimitive_sub_mextDerivₗ α hα hασ hk.ne' hs,
+    ← mpullback_apply_eq_compContinuousLinearMap, SmoothForm.coe_mpullback,
+    ← mpullback_comp_at (hg's.mdifferentiableAt (by simp))
+      ((contMDiff_subtypeVal (n := 1)).mdifferentiableAt one_ne_zero),
+    hg'.mpullback_eq]
+
+/-- **The disc bundle embedding is symplectic into `M`.** In the setting of
+`correctedPrimitive_apply_mfderiv_discBundleEmbedding_discBundlePolar`, the disc bundle embedding
+`Θ = discBundleEmbedding`, as a map from the disc bundle of area `1/k` to `M`, is a symplectic
+map from the restriction of the model form `modelForm k τ _` to the disc bundle to `σ`. -/
+theorem isSymplecticMap_discBundleEmbedding [CompactSpace W]
+    (hk : 0 < k)
+    (hα : IsCircleConnectionForm α) (hασ : hα.curvature = -(2 * π) • σ)
+    {τ : SmoothForm IB B ℝ 2}
+    (hcurv : (k : ℝ) • (hα.mpullback_pullbackLift f).curvature = -(2 * π * k) • τ)
+    (hτ : SmoothTwoForm.IsNondegenerate τ)
+    (hΨ : SmoothTwoForm.IsSymplecticMapOn
+        (SmoothForm.mpullback (Subtype.val : discBundleOpens ((f : B → M) *ᵖ P) k → _)
+          contMDiff_subtypeVal
+          (modelForm k τ (isConnectionForm_mapCoeff_iff.2 (hα.mpullback_pullbackLift f)))) σ Ψ
+        Ψ.source)
+    (hs : ContMDiff I (I.prod 𝓘(ℝ, PowerModel k)) ∞
+      fun x ↦ TotalSpace.mk' (PowerModel k) x (s x))
+    (h0 : ∀ b, s (Ψ (discBundleZeroSection IB ((f : B → M) *ᵖ P) k b)) = 0)
+    (hσ : SmoothTwoForm.IsNondegenerate
+      (SmoothForm.mpullback (Subtype.val : nonzeroOpens hs → M) contMDiff_subtypeVal σ))
+    {h : M → ℝ} (hh : ContMDiffOn I 𝓘(ℝ) ∞ h (nonzeroOpens hs)) {r₁ : ℝ}
+    (hbandr : {p : ManifoldTotalSpace Circle
+            (Fiber ℂ (PowerModel k) (PowerBundle ((f : B → M) *ᵖ P) k) ℂ) × ℝ | |p.2| < r₁} ⊆
+          polarQuotientOpens Ψ hs h0)
+    (hprim : ∀ (p : polarQuotientOpens Ψ hs h0) (hp : 0 < p.val.2), p.val.2 < r₁ →
+          ∀ v : TangentSpace ((IB.prod (𝓡 1)).prod 𝓘(ℝ)) p,
+            (zeroSetPrimitive α k hα hs).val
+                ⟨tubePolarMap Ψ hs h0 p, tubePolarMap_mem_nonzeroOpens hs h0 hp.ne'⟩
+                ![mfderiv ((IB.prod (𝓡 1)).prod 𝓘(ℝ)) I (tubePolarMap Ψ hs h0) p v] -
+              (show ℝ from mfderiv I 𝓘(ℝ) h (tubePolarMap Ψ hs h0 p)
+                (mfderiv ((IB.prod (𝓡 1)).prod 𝓘(ℝ)) I (tubePolarMap Ψ hs h0) p v)) =
+            (spherePrimitive k (hα.mpullback_pullbackLift f)).val p ![v])
+    (hW : IsStrongFilling σW univ Y) (ι : C(W, M))
+    {ε : ℝ} (hε : 0 < ε) (hkε : π * k * ε ^ 2 < 1)
+    (hsrc :
+      ∀ φ, ∀ r ∈ Icc 0 ε, discBundlePolar ((f : B → M) *ᵖ P) k (φ, r) ∈ Ψ.source)
+    (e :
+      ManifoldTotalSpace Circle (Fiber ℂ (PowerModel k) (PowerBundle ((f : B → M) *ᵖ P) k) ℂ)
+        ≃ₘ⟮IB.prod (𝓡 1), 𝓡 n⟯ (𝓡∂ (n + 1)).boundary W)
+    (he : ∀ φ, ι (e φ) = Ψ (discBundlePolar ((f : B → M) *ᵖ P) k (φ, ε)))
+    (hι : ∀ p, ι p ∈ nonzeroOpens hs)
+    (hpq : ∀ φ, ∀ r ∈ Ioc 0 ε, (φ, r) ∈ polarQuotientOpens Ψ hs h0)
+    (hdim : Module.finrank ℝ E = n + 1) (hεr : ε < r₁)
+    (hcollar : ∀ φ, ∀ t ∈ Ioc (-hW.collarWidth) 0, radialRadius k ε t < r₁ →
+        ι (hW.collarFlow (t, e φ)) =
+          Ψ (discBundlePolar ((f : B → M) *ᵖ P) k (φ, radialRadius k ε t)))
+    (hιs : ContMDiff (𝓡∂ (n + 1)) I ∞ fun p ↦ (⟨ι p, hι p⟩ : nonzeroOpens hs))
+    (hισ : SmoothForm.mpullback _ hιs
+      (SmoothForm.mpullback (Subtype.val : nonzeroOpens hs → M) contMDiff_subtypeVal σ) = σW)
+    (hιY : ∀ p, mfderiv (𝓡∂ (n + 1)) I (fun p ↦ (⟨ι p, hι p⟩ : nonzeroOpens hs)) p (Y p) =
+      correctedLiouvilleField k α hα hs hσ hh ⟨ι p, hι p⟩) :
+    SmoothTwoForm.IsSymplecticMap
+      (SmoothForm.mpullback (Subtype.val : discBundleOpens ((f : B → M) *ᵖ P) k → _)
+        contMDiff_subtypeVal
+        (modelForm k τ (isConnectionForm_mapCoeff_iff.2 (hα.mpullback_pullbackLift f))))
+      σ (discBundleEmbedding f hW ι e hk hε hkε hsrc he) := by
+  have hιW := isLocalDiffeomorphAt_of_mpullback_nonzeroOpens hW hι hιs hισ hdim
+  have hΘ := isLocalDiffeomorph_discBundleEmbedding f hW ι e hk hε hkε hsrc he hιW hεr hcollar
+  rw [SmoothTwoForm.isSymplecticMap_iff_mpullback_eq hΘ.contMDiff, SmoothForm.mpullback_eq_iff]
+  funext y
+  have hν := continuous_norm_snd_discBundleOpens ((f : B → M) *ᵖ P) k
+  by_cases hy : ‖((ManifoldTotalSpace.homeomorph (PowerModel k)
+      (PowerBundle ((f : B → M) *ᵖ P) k)).symm y).snd‖ < ε
+  · -- Near the zero section, `Θ` is the tube `Ψ`.
+    have hev : discBundleEmbedding f hW ι e hk hε hkε hsrc he =ᶠ[𝓝 y] Ψ :=
+      Filter.eventually_of_mem ((isOpen_lt hν continuous_const).mem_nhds hy) fun z hz ↦
+        discBundleEmbedding_of_norm_lt f hW ι e hk hε hkε hsrc he hz
+    rw [hev.mpullback_eq]
+    exact hΨ.mpullback_apply (mem_of_forall_discBundlePolar_mem hsrc hy.le)
+  · -- On the punctured part, compare the pull-backs along the polar coordinates.
+    obtain ⟨φ, hφ⟩ := exists_discBundlePolar_norm_eq y
+    have hr : 0 < ‖((ManifoldTotalSpace.homeomorph (PowerModel k)
+        (PowerBundle ((f : B → M) *ᵖ P) k)).symm y).snd‖ := hε.trans_le (not_lt.1 hy)
+    have hkr := mem_discBundleOpens.1 y.property
+    have hmem : (φ, ‖((ManifoldTotalSpace.homeomorph (PowerModel k)
+        (PowerBundle ((f : B → M) *ᵖ P) k)).symm y).snd‖) ∈
+        (discBundlePolarPartialDiffeomorph IB ((f : B → M) *ᵖ P) k).source := by
+      rw [discBundlePolarPartialDiffeomorph_source]
+      exact ⟨hr, hkr⟩
+    have hD : IsLocalDiffeomorphAt ((IB.prod (𝓡 1)).prod 𝓘(ℝ)) (IB.prod 𝓘(ℝ, PowerModel k)) ∞
+        (discBundlePolar ((f : B → M) *ᵖ P) k) (φ, ‖((ManifoldTotalSpace.homeomorph
+          (PowerModel k) (PowerBundle ((f : B → M) *ᵖ P) k)).symm y).snd‖) :=
+      coe_discBundlePolarPartialDiffeomorph IB ((f : B → M) *ᵖ P) k ▸
+        (discBundlePolarPartialDiffeomorph IB ((f : B → M) *ᵖ P) k).isLocalDiffeomorphAt _ _ _ hmem
+    have hsurj : Function.Surjective (mfderiv ((IB.prod (𝓡 1)).prod 𝓘(ℝ))
+        (IB.prod 𝓘(ℝ, PowerModel k)) (discBundlePolar ((f : B → M) *ᵖ P) k) _) := fun w ↦
+      ⟨_, hD.mfderiv_mfderivToContinuousLinearEquiv_symm_apply (by simp) w⟩
+    have hDd := hD.mdifferentiableAt (by simp)
+    -- Read in the total space, the polar map is `Bundle.sphereScale` where `π k r² < 1`.
+    have hev : Subtype.val ∘ discBundlePolar ((f : B → M) *ᵖ P) k =ᶠ[𝓝 (φ,
+        ‖((ManifoldTotalSpace.homeomorph (PowerModel k)
+          (PowerBundle ((f : B → M) *ᵖ P) k)).symm y).snd‖)]
+        fun p ↦ ManifoldTotalSpace.homeomorph (PowerModel k)
+          (PowerBundle ((f : B → M) *ᵖ P) k) (Bundle.sphereScale p) :=
+      Filter.eventually_of_mem ((isOpen_lt (continuous_const.mul (continuous_snd.pow 2))
+        continuous_const).mem_nhds hkr) fun q hq ↦ val_discBundlePolar hq
+    rw [← hφ]
+    refine (mpullback_apply_eq_mpullback_apply_iff hsurj).1 ?_
+    rw [← mpullback_comp_at hDd ((hΘ _).mdifferentiableAt (by simp)), SmoothForm.coe_mpullback,
+      ← mpullback_comp_at hDd ((contMDiff_subtypeVal (n := 1)).mdifferentiableAt one_ne_zero),
+      hev.mpullback_eq]
+    refine (mpullback_discBundleEmbedding_discBundlePolar_apply f hk hα hασ hcurv hτ hΨ hs h0 hσ
+      hh hbandr hprim hW ι hε hkε hsrc e he hι hpq hdim hεr hcollar hιs hισ hιY φ hr hkr).trans ?_
+    rw [← mpullback_sphereScale_modelForm_eq_mextDerivₗ_spherePrimitive hk.ne'
+      (hα.mpullback_pullbackLift f) hcurv, SmoothForm.coe_mpullback]
+
+/-- **The disc bundle embedding is symplectic.** In the setting of
+`correctedPrimitive_apply_mfderiv_discBundleEmbedding_discBundlePolar`, with `ι` injective and
+missing the image under `Ψ` of the open band `0 < r < ε`, the diffeomorphism
+`Θ = discBundleEmbeddingDiffeomorph` from the disc bundle of area `1/k` onto its range `V` is a
+symplectic map from the restriction of the model form `modelForm k τ _` to the disc bundle to
+the restriction of `σ` to `V`. -/
+theorem isSymplecticMap_discBundleEmbeddingDiffeomorph [CompactSpace W]
+    (hk : 0 < k)
+    (hα : IsCircleConnectionForm α) (hασ : hα.curvature = -(2 * π) • σ)
+    {τ : SmoothForm IB B ℝ 2}
+    (hcurv : (k : ℝ) • (hα.mpullback_pullbackLift f).curvature = -(2 * π * k) • τ)
+    (hτ : SmoothTwoForm.IsNondegenerate τ)
+    (hΨ : SmoothTwoForm.IsSymplecticMapOn
+        (SmoothForm.mpullback (Subtype.val : discBundleOpens ((f : B → M) *ᵖ P) k → _)
+          contMDiff_subtypeVal
+          (modelForm k τ (isConnectionForm_mapCoeff_iff.2 (hα.mpullback_pullbackLift f)))) σ Ψ
+        Ψ.source)
+    (hs : ContMDiff I (I.prod 𝓘(ℝ, PowerModel k)) ∞
+      fun x ↦ TotalSpace.mk' (PowerModel k) x (s x))
+    (h0 : ∀ b, s (Ψ (discBundleZeroSection IB ((f : B → M) *ᵖ P) k b)) = 0)
+    (hσ : SmoothTwoForm.IsNondegenerate
+      (SmoothForm.mpullback (Subtype.val : nonzeroOpens hs → M) contMDiff_subtypeVal σ))
+    {h : M → ℝ} (hh : ContMDiffOn I 𝓘(ℝ) ∞ h (nonzeroOpens hs)) {r₁ : ℝ}
+    (hbandr : {p : ManifoldTotalSpace Circle
+            (Fiber ℂ (PowerModel k) (PowerBundle ((f : B → M) *ᵖ P) k) ℂ) × ℝ | |p.2| < r₁} ⊆
+          polarQuotientOpens Ψ hs h0)
+    (hprim : ∀ (p : polarQuotientOpens Ψ hs h0) (hp : 0 < p.val.2), p.val.2 < r₁ →
+          ∀ v : TangentSpace ((IB.prod (𝓡 1)).prod 𝓘(ℝ)) p,
+            (zeroSetPrimitive α k hα hs).val
+                ⟨tubePolarMap Ψ hs h0 p, tubePolarMap_mem_nonzeroOpens hs h0 hp.ne'⟩
+                ![mfderiv ((IB.prod (𝓡 1)).prod 𝓘(ℝ)) I (tubePolarMap Ψ hs h0) p v] -
+              (show ℝ from mfderiv I 𝓘(ℝ) h (tubePolarMap Ψ hs h0 p)
+                (mfderiv ((IB.prod (𝓡 1)).prod 𝓘(ℝ)) I (tubePolarMap Ψ hs h0) p v)) =
+            (spherePrimitive k (hα.mpullback_pullbackLift f)).val p ![v])
+    (hW : IsStrongFilling σW univ Y) (ι : C(W, M))
+    {ε : ℝ} (hε : 0 < ε) (hkε : π * k * ε ^ 2 < 1)
+    (hsrc :
+      ∀ φ, ∀ r ∈ Icc 0 ε, discBundlePolar ((f : B → M) *ᵖ P) k (φ, r) ∈ Ψ.source)
+    (e :
+      ManifoldTotalSpace Circle (Fiber ℂ (PowerModel k) (PowerBundle ((f : B → M) *ᵖ P) k) ℂ)
+        ≃ₘ⟮IB.prod (𝓡 1), 𝓡 n⟯ (𝓡∂ (n + 1)).boundary W)
+    (he : ∀ φ, ι (e φ) = Ψ (discBundlePolar ((f : B → M) *ᵖ P) k (φ, ε)))
+    (hι : ∀ p, ι p ∈ nonzeroOpens hs)
+    (hpq : ∀ φ, ∀ r ∈ Ioc 0 ε, (φ, r) ∈ polarQuotientOpens Ψ hs h0)
+    (hdim : Module.finrank ℝ E = n + 1) (hεr : ε < r₁)
+    (hcollar : ∀ φ, ∀ t ∈ Ioc (-hW.collarWidth) 0, radialRadius k ε t < r₁ →
+        ι (hW.collarFlow (t, e φ)) =
+          Ψ (discBundlePolar ((f : B → M) *ᵖ P) k (φ, radialRadius k ε t)))
+    (hιs : ContMDiff (𝓡∂ (n + 1)) I ∞ fun p ↦ (⟨ι p, hι p⟩ : nonzeroOpens hs))
+    (hισ : SmoothForm.mpullback _ hιs
+      (SmoothForm.mpullback (Subtype.val : nonzeroOpens hs → M) contMDiff_subtypeVal σ) = σW)
+    (hιY : ∀ p, mfderiv (𝓡∂ (n + 1)) I (fun p ↦ (⟨ι p, hι p⟩ : nonzeroOpens hs)) p (Y p) =
+      correctedLiouvilleField k α hα hs hσ hh ⟨ι p, hι p⟩)
+    (hιinj : Function.Injective ι)
+    (hband :
+      ∀ p φ, ∀ r ∈ Ioo 0 ε, ι p ≠ Ψ (discBundlePolar ((f : B → M) *ᵖ P) k (φ, r))) :
+    SmoothTwoForm.IsSymplecticMap
+      (SmoothForm.mpullback (Subtype.val : discBundleOpens ((f : B → M) *ᵖ P) k → _)
+        contMDiff_subtypeVal
+        (modelForm k τ (isConnectionForm_mapCoeff_iff.2 (hα.mpullback_pullbackLift f))))
+      (SmoothForm.mpullback Subtype.val contMDiff_subtypeVal σ)
+      (discBundleEmbeddingDiffeomorph f hW ι e hk hε hkε hsrc he hs h0 hι hpq
+        (isLocalDiffeomorphAt_of_mpullback_nonzeroOpens hW hι hιs hισ hdim) hεr hcollar hιinj
+        hband) := by
+  set Θ := discBundleEmbeddingDiffeomorph f hW ι e hk hε hkε hsrc he hs h0 hι hpq
+    (isLocalDiffeomorphAt_of_mpullback_nonzeroOpens hW hι hιs hισ hdim) hεr hcollar hιinj hband
+  have hΘ : Subtype.val ∘ ⇑Θ = discBundleEmbedding f hW ι e hk hε hkε hsrc he :=
+    funext (coe_discBundleEmbeddingDiffeomorph_apply f hW ι e hk hε hkε hsrc he hs h0 hι hpq _
+      hεr hcollar hιinj hband)
+  rw [SmoothTwoForm.isSymplecticMap_subtypeVal_comp_iff Θ.contMDiff, hΘ]
+  exact isSymplecticMap_discBundleEmbedding f hk hα hασ hcurv hτ hΨ hs h0 hσ hh hbandr hprim hW ι
+    hε hkε hsrc e he hι hpq hdim hεr hcollar hιs hισ hιY
 
 end PowerBundle
 
