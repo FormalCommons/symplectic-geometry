@@ -17,6 +17,7 @@ import TauCeti.Geometry.Manifold.LocalDiffeomorph.MFDeriv
 import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.MFDeriv
 import SymplecticGeometry.Geometry.Manifold.GroupAction.Opens
 import SymplecticGeometry.Geometry.Lie.FundamentalVectorField
+import TauCeti.Analysis.SpecialFunctions.Complex.Circle.Basic
 
 /-!
 # The weight chart of a Hamiltonian torus action, with period-one weights
@@ -151,11 +152,7 @@ theorem exists_int_of_mulInvariantExp_eq_one (h : IsWeightChart σ μ p χ α Φ
     {ξ : GroupLieAlgebra I G} (hξ : mulInvariantExp (I := I) ξ = 1) : ∃ m : ℤ, α k ξ = m := by
   have h1 : Circle.exp (2 * π * α k ξ) = 1 := by
     rw [← h.apply_mulInvariantExp, hξ, map_one]
-  obtain ⟨m, hm⟩ := Circle.exp_eq_one.1 h1
-  refine ⟨m, ?_⟩
-  have hπ : (2 * π : ℝ) ≠ 0 := by positivity
-  apply mul_left_cancel₀ hπ
-  rw [hm, mul_comm]
+  exact Real.fourierChar_eq_one_iff.1 (by rwa [Real.fourierChar_apply'])
 
 /-- The target of a weight chart is invariant under the action of `G`. -/
 theorem smul_mem_target (h : IsWeightChart σ μ p χ α Φ r) (g : G) {x : M} (hx : x ∈ Φ.target) :
