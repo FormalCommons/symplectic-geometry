@@ -49,7 +49,7 @@ is the map whose transversality to zero Giroux's Lemmas 14 and 15 study.
   the `(r + 1)`-jet norm of the reading of `s` at `z`. The proof writes the reading as the
   connection reading minus the `∂̄` reading, and bounds the two terms by
   `SymplecticGeometry.exists_jetNormAt_modelConnection_le` and
-  `SymplecticGeometry.RescaledUnitaryCharts.exists_jetNormAt_dbarReading_le`.
+  `SymplecticGeometry.RescaledUnitaryCharts.exists_jetNormAt_dbarReading_le_jetNormAt`.
 * `SymplecticGeometry.RescaledUnitaryCharts.delReading_eq_zero_iff`: where `J_z` is within
   distance `1` of `J₀`, the reading of `∂ s` vanishes at `z` exactly when the `(1,0)`-part of
   `D_k s` vanishes at `(D.chart k x).symm z`; the vectors `e_i` span for `J_z` there, by
