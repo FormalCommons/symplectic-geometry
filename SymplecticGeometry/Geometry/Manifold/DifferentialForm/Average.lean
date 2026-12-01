@@ -12,7 +12,7 @@ import SymplecticGeometry.Geometry.Manifold.DeRham.Basic
 import SymplecticGeometry.Geometry.Manifold.GroupAction.BoundarylessModel
 import SymplecticGeometry.Geometry.Manifold.DeRham.Map
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.SmoothFamily.Basic
-import SymplecticGeometry.Geometry.Manifold.GroupAction.Opens
+import TauCeti.Geometry.Manifold.GroupAction.InvariantForm
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Pullback.Smooth
 
 /-!
@@ -235,8 +235,9 @@ theorem exists_invariant_sub_mem_exactForms_one [FiniteDimensional ℝ E] [Finit
     fun g ↦ ?_, ?_⟩
   · -- The map `Φ` is equivariant, and the average is invariant.
     have : ContMDiffConstSMul I ∞ G M := ContMDiffSMul.contMDiffConstSMul J
-    exact mpullback_smul_mpullback Φ.contMDiff (BoundarylessModel.interiorDiffeomorph_smul I ∞ g)
-      (mpullback_smul_measureAverage_eq_self J μ β g)
+    exact (mpullback_eq_iff _).2 (mpullback_smul_mpullback_of_map_smul Φ.contMDiff
+      (BoundarylessModel.interiorDiffeomorph_smul I ∞ g)
+      ((mpullback_eq_iff _).1 (mpullback_smul_measureAverage_eq_self J μ β g)))
   · -- The difference is the pullback of the exact form `avg β - β`.
     have h := closedForms.mpullback_mem_exactForms Φ Φ.contMDiff 1
       ⟨_, sub_mem hβ' hβ⟩ (measureAverage_sub_mem_exactForms_one J μ hβ)

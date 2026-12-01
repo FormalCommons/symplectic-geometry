@@ -12,6 +12,7 @@ public import TauCeti.Geometry.Symplectic.Lagrangian.Embedding.Symplectic.Normal
 public import TauCeti.Geometry.Manifold.SmoothEmbedding.NormalSpace.VectorBundle.Map
 public import SymplecticGeometry.Geometry.Manifold.SmoothEmbedding.Diffeomorph
 import TauCeti.Geometry.Symplectic.Lagrangian.Opens
+import TauCeti.Geometry.Manifold.MFDeriv.Basic
 
 /-!
 # Symplectic submanifolds under local symplectomorphisms
@@ -152,7 +153,7 @@ theorem symplecticNormalForm_normalSpaceEquivOfComp (f' : SmoothEmbedding I J' n
   rw [normalSpaceEquivOfComp_apply, normalSpaceEquivOfComp_apply]
   exact f'.symplecticNormalForm_normalMap f hf' hf hn hm _
     (mdifferentiableAt_of_isInvertible_mfderiv hx) hvσ
-    (by rw [mfderiv_id]; exact Function.surjective_id) a b
+    surjective_mfderiv_id a b
 
 section TransDiffeomorphOfBoundaryless
 
