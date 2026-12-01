@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import TauCeti.Geometry.Manifold.ModelTransport.Diffeomorph
+import SymplecticGeometry.Geometry.Manifold.Diffeomorph.RestrictScalars
 
 /-!
 # A manifold re-modelled along a diffeomorphism of model spaces
@@ -165,6 +166,49 @@ theorem remodelChart_mem_maximalAtlas {c : OpenPartialHomeomorph M H}
   · rw [OpenPartialHomeomorph.trans_symm_eq_symm_trans_symm, OpenPartialHomeomorph.trans_assoc,
       ← OpenPartialHomeomorph.trans_assoc d.symm]
     exact Φ.symm_trans_trans_mem_contDiffGroupoid h₂
+
+section RestrictScalars
+
+variable {𝕜' : Type*} [NontriviallyNormedField 𝕜'] [NormedAlgebra 𝕜' 𝕜]
+  {F : Type*} [NormedAddCommGroup F] [NormedSpace 𝕜 F] [NormedSpace 𝕜' F] [IsScalarTower 𝕜' 𝕜 F]
+  {F' : Type*} [NormedAddCommGroup F'] [NormedSpace 𝕜 F'] [NormedSpace 𝕜' F']
+  [IsScalarTower 𝕜' 𝕜 F'] (Ψ : F ≃ₘ^n⟮𝓘(𝕜, F), 𝓘(𝕜, F')⟯ F') [ChartedSpace F M]
+
+/-- Re-modelling along a `C^n` diffeomorphism `Ψ` of normed spaces over `𝕜` turns a `C^n`
+manifold over a subfield `𝕜'` of `𝕜`, such as a real manifold charted on a complex vector space,
+into a `C^n` manifold over `𝕜'`, since `Ψ` is also a `C^n` diffeomorphism over `𝕜'`. -/
+instance instIsManifoldRestrictScalars [IsManifold 𝓘(𝕜', F) n M] :
+    IsManifold 𝓘(𝕜', F') n (Remodel Ψ M) := by
+  have h := (Ψ.restrictScalars' 𝕜').isManifold_chartedSpaceComp M
+  rw [Diffeomorph.restrictScalars'_toHomeomorph] at h
+  exact h
+
+variable {Ψ M} in
+/-- A chart `c` of the maximal `C^n` atlas of `M` over a subfield `𝕜'` of `𝕜`, carried to
+`Remodel Ψ M` along a diffeomorphism `Ψ` over `𝕜`, is a chart of the maximal `C^n` atlas of
+`Remodel Ψ M` over `𝕜'`. -/
+theorem remodelChart_mem_maximalAtlas_restrictScalars {c : OpenPartialHomeomorph M F}
+    (hc : c ∈ IsManifold.maximalAtlas 𝓘(𝕜', F) n M) :
+    remodelChart Ψ c ∈ IsManifold.maximalAtlas 𝓘(𝕜', F') n (Remodel Ψ M) := by
+  -- As in `remodelChart_mem_maximalAtlas`, on `M` itself with the charts of `Remodel Ψ M`.
+  rw [remodelChart_def]
+  let := Ψ.toHomeomorph.chartedSpaceComp M
+  suffices c.trans Ψ.toHomeomorph.toOpenPartialHomeomorph ∈
+      (contDiffGroupoid n 𝓘(𝕜', F')).maximalAtlas M from this
+  rw [IsManifold.maximalAtlas, mem_maximalAtlas_iff] at hc
+  rw [mem_maximalAtlas_iff, Ψ.toHomeomorph.atlas_chartedSpaceComp M,
+    ← Diffeomorph.restrictScalars'_toHomeomorph 𝕜' Ψ]
+  rintro _ ⟨d, hd, rfl⟩
+  obtain ⟨h₁, h₂⟩ := hc d hd
+  constructor
+  · rw [OpenPartialHomeomorph.trans_symm_eq_symm_trans_symm, OpenPartialHomeomorph.trans_assoc,
+      ← OpenPartialHomeomorph.trans_assoc c.symm]
+    exact (Ψ.restrictScalars' 𝕜').symm_trans_trans_mem_contDiffGroupoid h₁
+  · rw [OpenPartialHomeomorph.trans_symm_eq_symm_trans_symm, OpenPartialHomeomorph.trans_assoc,
+      ← OpenPartialHomeomorph.trans_assoc d.symm]
+    exact (Ψ.restrictScalars' 𝕜').symm_trans_trans_mem_contDiffGroupoid h₂
+
+end RestrictScalars
 
 /-- The identity of `M`, as a `C^n` diffeomorphism from `M`, modelled on `I`, to `Remodel Φ M`,
 modelled on `I'`. -/
