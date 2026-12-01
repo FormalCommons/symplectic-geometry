@@ -16,6 +16,7 @@ import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 import SymplecticGeometry.Analysis.Complex.Euclidean.Space
 import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.Pseudoholomorphic
 import SymplecticGeometry.Geometry.Symplectic.Manifold.Rescale
+import SymplecticGeometry.LinearAlgebra.Projectivization.Action
 import SymplecticGeometry.Topology.ComplexProjectiveSpace.Homeomorph
 import TauCeti.Geometry.Manifold.Instances.ComplexProjectiveSpace.Symplectic
 import TauCeti.Geometry.Manifold.Instances.ComplexProjectiveSpace.Unitary
@@ -97,12 +98,8 @@ theorem mpullback_unitary_fubiniStudyForm (U : unitaryGroup (Fin (n + 1)) ℂ) :
   -- to Tau Ceti's action `x ↦ U • x`, which preserves Tau Ceti's form.
   have hcomp : D ∘ mapDiffeomorph (UnitaryGroup.toLinearEquiv U) ∞ = (U • ·) ∘ D := by
     funext x
-    induction x using ind with
-    | h v hv =>
-      simp only [Function.comp_apply, D, Diffeomorph.coe_restrictScalars',
-        ComplexProjectiveSpace.coe_diffeomorphProjectivization_symm,
-        ← ComplexProjectiveSpace.homeomorphProjectivization_symm_smul, coe_mapDiffeomorph]
-      simp [map_mk, smul_mk, UnitaryGroup.toLinearEquiv, Submonoid.smul_def, smul_eq_mulVec]
+    rw [Function.comp_apply, coe_mapDiffeomorph, UnitaryGroup.map_toLinearEquiv_projectivization]
+    simp [D]
   rw [fubiniStudyForm_def, SmoothForm.mpullback_smul,
     SmoothForm.mpullback_mpullback_of_comp_eq _ _
       ((Diffeomorph.contMDiff _).of_le le_top) (contMDiff_const_smul U) hcomp,
