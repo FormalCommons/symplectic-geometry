@@ -119,7 +119,6 @@ theorem exists_isStrongFilling_compl_zeroSet {n : ℕ} (hn : finrank ℝ E = n +
           (D s x)‖)
     (hE : finrank ℝ E' + finrank ℝ (PowerModel k) = finrank ℝ E)
     [Nonempty M] :
-    haveI := nonempty_fiber_of_nonempty Circle P
     letI := transverseZeroSetChartedSpace (by simp) hs
       (isTransverse_of_norm_dbar_lt (g := hc.riemannianBundle) (PowerBundle.finrank_eq_one P k) D
         (fun x _ ↦ (hs x).mdifferentiableAt (by simp)) hdom) hE
@@ -149,7 +148,6 @@ theorem exists_isStrongFilling_compl_zeroSet {n : ℕ} (hn : finrank ℝ E = n +
         mpullback (𝓡 (n + 1)) (𝓡∂ (n + 1)) Subtype.val (RoughForm.interior Y σW.val) ∧
       ∀ x : (𝓡∂ (n + 1)).boundary W,
         q x = ι ((ManifoldTotalSpace.homeomorph _ _).symm (e x)).proj := by
-  have := nonempty_fiber_of_nonempty Circle P
   intro ι
   have hT := isTransverse_of_norm_dbar_lt (g := hc.riemannianBundle)
     (PowerBundle.finrank_eq_one P k) D (fun x _ ↦ (hs x).mdifferentiableAt (by simp)) hdom

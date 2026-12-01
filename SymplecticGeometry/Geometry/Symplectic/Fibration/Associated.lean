@@ -33,6 +33,7 @@ import SymplecticGeometry.Geometry.Manifold.MFDeriv.Prod
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.Atlas
 import TauCeti.Data.Fin.VecNotation
 import TauCeti.Geometry.Manifold.MFDeriv.Prod
+import SymplecticGeometry.Topology.FiberBundle.Circle
 
 /-!
 # Weinstein's form on `P × F` and its descent to `P ×_G F`
@@ -979,7 +980,6 @@ theorem IsCircleConnectionForm.associatedForm_trivAt_symm_apply
                 ![mfderiv IB (IB.prod (𝓡 1)) (preferredSection Circle P b) y.1 v₂.1] •
               fundamentalVectorField (I := 𝓡 1) (G := Circle) IF circleLieGenerator y.2] +
         μ y.2 circleLieGenerator * hα.curvature.val y.1 ![v₁.1, v₂.1] := by
-  have := nonempty_fiber_of_nonempty Circle P
   have hs :=
     mdifferentiableAt_preferredSection_of_mem_baseSet (IB := IB) (IG := 𝓡 1) (n := ∞) (by simp) hy
   rw [SymplecticGeometry.associatedForm_trivAt_symm_apply hμ hσG _ hy, hα.weinsteinForm_apply hμ]
