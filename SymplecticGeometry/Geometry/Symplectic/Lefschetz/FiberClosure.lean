@@ -14,7 +14,8 @@ public import TauCeti.Geometry.Manifold.SmoothSingular.SingularCohomology
 public import SymplecticGeometry.Geometry.Manifold.VectorBundle.Hermitian.RealChernClass
 import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.Power.Basic
 import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.LineBundle
-import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.RescaledChart.Unitary
+public import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.RescaledChart.Unitary
+public import SymplecticGeometry.Geometry.Symplectic.IsotopyExtension.Ball.Basic
 import SymplecticGeometry.Topology.VectorBundle.OrthonormalFrame
 public import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.SymplecticSurface
 import SymplecticGeometry.AlgebraicTopology.Cohomology.FundamentalClass
@@ -44,7 +45,14 @@ under `Lefschetz/Perturbation/` prove about their fibre closures.
     `PowerBundle P k` with `[M]`
     (`RescaledUnitaryCharts.exists_symplecticSubmanifoldEmbedding_fiberClosure_of_isRegularValue`);
   - the fibre closures over `[0 : 1]` and `[1 : 0]` are path connected
-    (`RescaledUnitaryCharts.exists_isPathConnected_fiberClosure_pencilMap`).
+    (`RescaledUnitaryCharts.exists_isPathConnected_fiberClosure_pencilMap`);
+  - `J` is compatible with `σ`, and each base point `b` has a normalization: a symplectic
+    embedding `ψ b` of a small ball of `StdSpace (Fin 2)`, centred at `b`, pseudoholomorphic from
+    the standard structure to `J`, in which the pencil is `g b • [w]`, with disjoint images for
+    distinct base points
+    (`SymplecticGeometry.RescaledUnitaryCharts.exists_basePoint_normalizations`). This is what
+    blowing up the base points needs, as a symplectic blowup along a ball embedding in which the
+    structure is standard.
 * `SymplecticGeometry.eventually_exists_isLefschetzPencil_of_isConnectionCurvature`: the same,
   stated without the sections, for the circle bundle of unit vectors of a Hermitian line bundle
   `V` with a unitary connection of curvature `-2π σ`: the base locus has `k² ⟨e(V) ⌣ e(V), [M]⟩`
@@ -75,6 +83,14 @@ homology, and it cannot equal both `(-k a) ⌢ [M]` and `(k a) ⌢ [M]` there. S
 the fibre closures represent `(-k [σ]) ⌢ [M]` and not `(k [σ]) ⌢ [M]`; `ERRATA.md` records this
 sign convention.
 
+The normalization at a base point `b` is the inverse of the rescaled unitary chart `D.chart k b`
+composed with the dilation by `√(2π k)`: the chart pulls `ω₀` back to `2π k σ`, so this composite
+pulls `ω₀` back to `σ`
+(`SymplecticGeometry.RescaledUnitaryCharts.isSymplecticBallEmbedding_chart_symm_smul`), and,
+where the chart pushes `J` forward to the standard structure, it is pseudoholomorphic
+(`PartialDiffeomorph.isPseudoholomorphicAt_symm_comp_smul`). The balls are made disjoint by
+shrinking their common radius, since `B` is finite.
+
 The proofs follow those of
 `SymplecticGeometry.eventually_exists_symplecticSubmanifoldEmbedding`,
 `SymplecticGeometry.eventually_exists_symplecticSubmanifoldEmbedding_of_isConnectionCurvature`
@@ -95,6 +111,111 @@ namespace SymplecticGeometry
 
 attribute [local instance] MonoidalPreadditive.monoidalLinearInt
 
+/-! ### Normalizations at the base points -/
+
+section Normalization
+
+open Metric
+
+variable {E M : Type} [NormedAddCommGroup E] [NormedSpace ℝ E]
+  {I : ModelWithCorners ℝ E E} [TopologicalSpace M] [ChartedSpace E M]
+  [IsManifold I ∞ M]
+
+variable {P : M → Type} [TopologicalSpace (TotalSpace Circle P)] [∀ x, TopologicalSpace (P x)]
+  [FiberBundle Circle P]
+  [ContMDiffFiberBundle ∞ Circle P I (𝓡 1)]
+  {σ : SmoothTwoForm I M} {J : SmoothAlmostComplexStructure I M}
+  {α : SmoothForm (I.prod (𝓡 1)) (ManifoldTotalSpace Circle P) ℝ 1} {k₀ : ℕ} {ρ₀ : ℝ}
+
+namespace RescaledUnitaryCharts
+
+/-- **Normalizations at the base points.** Let `D` be rescaled unitary charts on a Hausdorff
+manifold, `k ≥ max k₀ 1`, `B` a finite set, `J'` an almost complex structure and
+`f : M → ℙ¹`. Suppose that for some `r > 0`, at each `b ∈ B`, the chart `D.chart k b` pushes `J'`
+forward to the standard structure `J₀` on the ball of radius `r`, and that `f` reads there as
+`g • [w]` off the centre, for some `g : GL (Fin 2) ℂ`, `w` the point of `ℂ²` of the chart.
+Then there are `δ > 0`, and for each `b ∈ B` a map `ψ b` and `g b : GL (Fin 2) ℂ`, such that the
+images under `ψ b` of the closed balls of radius `δ` are pairwise disjoint, and each `ψ b` is a
+symplectic embedding of that ball into `(M, σ)` with `ψ b 0 = b`, pseudoholomorphic on the open
+ball from `J₀` to `J'`, which misses `B` off the centre, where `f ∘ ψ b` is `g b • [w]`.
+
+The map `ψ b` is `(D.chart k b)⁻¹` composed with the dilation by `√(2π k)`. -/
+theorem exists_basePoint_normalizations [T2Space M]
+    (D : RescaledUnitaryCharts P σ J α (Fin 2) k₀ ρ₀) (hρ₀ : 0 < ρ₀) {k : ℕ} (hk : k₀ ≤ k)
+    (hk₁ : 1 ≤ k)
+    (B : Finset M) {J' : SmoothAlmostComplexStructure I M} {f : M → ℙ ℂ (Fin 2 → ℂ)} {r : ℝ}
+    (hr : 0 < r)
+    (h : ∀ b ∈ B, ∃ g : GL (Fin 2) ℂ,
+      (∀ z ∈ ball (0 : StdSpace (Fin 2)) r,
+        J'.chartPushforward (D.chart k b).toOpenPartialHomeomorph z =
+          stdComplexStructureCLM (Fin 2)) ∧
+      ∀ z ∈ ball (0 : StdSpace (Fin 2)) r, ∀ hz : z ≠ 0,
+        f ((D.chart k b).symm z) =
+          g • Projectivization.mk ℂ ((complexToRealEuclidean (Fin 2)).symm z)
+            ((LinearEquiv.map_ne_zero_iff _).2 hz)) :
+    ∃ δ > 0, ∃ (ψ : M → StdSpace (Fin 2) → M) (g : M → GL (Fin 2) ℂ),
+      (B : Set M).PairwiseDisjoint (fun b ↦ ψ b '' closedBall 0 δ) ∧
+      ∀ b ∈ B, IsSymplecticBallEmbedding σ δ (ψ b) ∧ ψ b 0 = b ∧
+        IsPseudoholomorphicOn (stdComplexStructure (Fin 2)).constSmooth J' (ψ b) (ball 0 δ) ∧
+        ∀ z ∈ ball (0 : StdSpace (Fin 2)) δ, ∀ hz : z ≠ 0, ψ b z ∉ B ∧
+          f (ψ b z) = g b • Projectivization.mk ℂ ((complexToRealEuclidean (Fin 2)).symm z)
+            ((LinearEquiv.map_ne_zero_iff _).2 hz) := by
+  choose! g hJ' hg using h
+  set c := √(2 * Real.pi * k)
+  have hc : 0 < c := Real.sqrt_pos.2 (by positivity)
+  set ψ : M → StdSpace (Fin 2) → M := fun b z ↦ (D.chart k b).symm (c • z) with hψ
+  have hψ0 (b : M) : ψ b 0 = b := by
+    simp only [hψ, smul_zero]
+    exact D.chart_symm_zero hk b
+  obtain ⟨U, hU, hUd⟩ := (B : Set M).toFinite.t2_separation
+  -- The radii `δ` for which `ψ b` maps the closed ball of radius `δ` into `U b`, for every `b`.
+  have hψU : ∀ b, ∀ᶠ δ in nhdsWithin (0 : ℝ) (Set.Ioi 0), ψ b '' closedBall 0 δ ⊆ U b := by
+    intro b
+    have hcont : ContinuousAt (ψ b) 0 :=
+      ((D.chart k b).symm.contMDiffOn.continuousOn.continuousAt
+        ((D.chart k b).symm.open_source.mem_nhds (D.zero_mem_chart_target hk b))).comp_of_eq
+        (continuous_const_smul c).continuousAt (smul_zero c)
+    obtain ⟨ε, hε, hεU⟩ := Metric.mem_nhds_iff.1 (hcont.preimage_mem_nhds
+      ((hU b).2.mem_nhds (by rw [hψ0 b]; exact (hU b).1)))
+    filter_upwards [Ioo_mem_nhdsGT hε] with δ hδ
+    exact Set.image_subset_iff.2 ((closedBall_subset_ball hδ.2).trans hεU)
+  have hsmall : ∀ᶠ δ in nhdsWithin (0 : ℝ) (Set.Ioi 0), c * δ < min (ρ₀ * √k) r := by
+    have : Filter.Tendsto (fun δ : ℝ ↦ c * δ) (nhdsWithin 0 (Set.Ioi 0)) (nhds 0) := by
+      simpa using ((continuous_const_mul c).tendsto 0).mono_left nhdsWithin_le_nhds
+    exact this.eventually (gt_mem_nhds (lt_min (by positivity) hr))
+  obtain ⟨δ, ⟨hδU, hδc⟩, hδ₀⟩ :=
+    (((Finset.eventually_all B).2 fun b _ ↦ hψU b).and hsmall |>.and self_mem_nhdsWithin).exists
+  have hcδ := lt_min_iff.1 hδc
+  have hball (b : M) (z : StdSpace (Fin 2)) (hz : z ∈ ball 0 δ) :
+      c • z ∈ ball (0 : StdSpace (Fin 2)) r ∧ c • z ∈ (D.chart k b).target := by
+    have hz' : ‖c • z‖ < c * δ := by
+      rw [norm_smul, Real.norm_of_nonneg hc.le]
+      exact mul_lt_mul_of_pos_left (mem_ball_zero_iff.1 hz) hc
+    exact ⟨mem_ball_zero_iff.2 (hz'.trans hcδ.2),
+      D.ball_subset_target hk b (mem_ball_zero_iff.2 (hz'.trans hcδ.1))⟩
+  have hemb (b : M) : IsSymplecticBallEmbedding σ δ (ψ b) :=
+    D.isSymplecticBallEmbedding_chart_symm_smul hk hk₁ b hcδ.1
+  refine ⟨δ, hδ₀, ψ, g, fun b hb b' hb' hbb' ↦
+    ((hUd hb hb' hbb').mono (hδU b hb) (hδU b' hb')), fun b hb ↦
+    ⟨hemb b, hψ0 b, isPseudoholomorphicOn_iff.2 fun z hz ↦ ?_,
+      fun z hz hz0 ↦ ⟨fun hzB ↦ ?_, ?_⟩⟩⟩
+  · exact ((D.chart k b).isPseudoholomorphicAt_symm_comp_smul c (hball b z hz).2
+      (hJ' b hb _ (hball b z hz).1)).isPseudoholomorphicWithinAt
+  · -- Off the centre, `ψ b z` is neither `b`, by injectivity, nor another base point, which lies
+    -- in a set disjoint from `U b`.
+    by_cases hzb : ψ b z = b
+    · exact (hemb b).apply_ne_apply_zero (ball_subset_closedBall hz) hz0 (by rw [hψ0, hzb])
+    · exact Set.disjoint_left.1 (hUd hzB hb hzb) (hU _).1
+        (hδU b hb ⟨z, ball_subset_closedBall hz, rfl⟩)
+  · rw [hg b hb _ (hball b z hz).1 (smul_ne_zero hc.ne' hz0)]
+    congr 1
+    refine (Projectivization.mk_eq_mk_iff' ℂ _ _ _ _).2 ⟨(c : ℂ), ?_⟩
+    rw [map_smul, Complex.coe_smul]
+
+end RescaledUnitaryCharts
+
+end Normalization
+
 variable {E M : Type} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
   {I : ModelWithCorners ℝ E E} [I.Boundaryless] [TopologicalSpace M] [ChartedSpace E M]
   [IsManifold I ∞ M] [CompactSpace M] [T2Space M] [ConnectedSpace M]
@@ -109,6 +230,12 @@ set `B` such that:
 * `B` is the zero set of `s`, with `k ^ 2 * m` points, where `m` is the evaluation on `[M]` of
   the cup square of the Euler class of `PowerBundle P 1`;
 * the pencil map of `s` on the complement of `B` is a Lefschetz pencil for `σ` and `J`;
+* `J` is compatible with `σ`, and the pencil has normalizations at the base points: for some
+  `δ > 0` there are, for each `b ∈ B`, a symplectic embedding `ψ b` into `(M, σ)` of the closed
+  ball of radius `δ` about `0` in `StdSpace (Fin 2)`, with `ψ b 0 = b`, pseudoholomorphic on the
+  open ball from the standard structure `J₀` to `J`, and some `g b : GL (Fin 2) ℂ`, such that
+  the images of these closed balls are pairwise disjoint, and at each `z ≠ 0` of the open ball,
+  `ψ b z` lies off `B` and the pencil there is `g b • [w]`, where `w ∈ ℂ²` corresponds to `z`;
 * for every `[a : b]`, its fibre closure is the zero set of `b • s⁰ - a • s¹`;
 * for every regular value `[a : b]`, there are a closed surface `Z` modelled on `E'` and a
   symplectic submanifold embedding `i : Z → M` whose image is the fibre closure, such that, for
@@ -137,6 +264,16 @@ theorem eventually_exists_isLefschetzPencil_pencilMap (hE : finrank ℝ E = 4)
             (complexEulerClass (r := 0) (PowerModel 1) (PowerBundle P 1)
               (PowerModel.finrank_eq_one _)))).down ∧
       IsLefschetzPencil σ J B (fun y : B.complOpens ↦ pencilMap k s y) ∧
+      σ.Compatible J ∧
+      (∃ δ > 0, ∃ (ψ : M → StdSpace (Fin 2) → M) (g : M → GL (Fin 2) ℂ),
+        (B : Set M).PairwiseDisjoint (fun b ↦ ψ b '' Metric.closedBall 0 δ) ∧
+        ∀ b ∈ B, IsSymplecticBallEmbedding σ δ (ψ b) ∧ ψ b 0 = b ∧
+          IsPseudoholomorphicOn (stdComplexStructure (Fin 2)).constSmooth J (ψ b)
+            (Metric.ball 0 δ) ∧
+          ∀ z ∈ Metric.ball (0 : StdSpace (Fin 2)) δ, ∀ hz : z ≠ 0,
+            ∃ y : B.complOpens, (y : M) = ψ b z ∧ pencilMap k s y =
+              g b • Projectivization.mk ℂ ((complexToRealEuclidean (Fin 2)).symm z)
+                ((LinearEquiv.map_ne_zero_iff _).2 hz)) ∧
       (∀ (a b : ℂ) (hab : ![a, b] ≠ 0),
         fiberClosure B (fun y : B.complOpens ↦ pencilMap k s y)
           (Projectivization.mk ℂ ![a, b] hab) = {y | b • (s y).1 - a • (s y).2 = 0}) ∧
@@ -170,13 +307,26 @@ theorem eventually_exists_isLefschetzPencil_pencilMap (hE : finrank ℝ E = 4)
     D.exists_isLefschetzPencil_pencilMap hc.inner_eq_eval₂ hc hα hρ₀
   obtain ⟨lam, hlam, hconn⟩ := D.exists_isPathConnected_fiberClosure_pencilMap (n := 0)
     (by omega) hc.inner_eq_eval₂ hσ hα hασ hρ₀ hη hs₁ hs₂ ht₁ ht₂
-  obtain ⟨r, -, hpencil⟩ := hpencil lam hlam
+  obtain ⟨r, hr, hpencil⟩ := hpencil lam hlam
   filter_upwards [hpencil, hconn, ht.zeroSet_card_eq D hc hα hρ₀ hη hs₁ hs₂ hE,
     Filter.eventually_ge_atTop 1] with k hk' hconnk hcard hk
-  obtain ⟨s, J', B, hB₀, hB, -, hsr, hj₁, hj₂, hL, hlt₁, hlt₂, hbase, -⟩ := hk'
+  obtain ⟨s, J', B, hB₀, hB, hJ', hsr, hj₁, hj₂, hL, hlt₁, hlt₂, hbase, hnorm⟩ := hk'
   rw [← hB₀, Set.ncard_coe_finset] at hcard
-  refine ⟨s, J', B, hB, hcard, hL, fun a b hab ↦ fiberClosure_pencilMap_mk_eq hB hab,
-    fun a b hab hreg ↦ ?_, hconnk s B hB hsr hj₁ hj₂⟩
+  -- The normalizations at the base points: rescalings of the charts of `D`.
+  obtain ⟨δ, hδ, ψ, g, hdisj, hψ⟩ := D.exists_basePoint_normalizations hρ₀ hk hk B hr hnorm
+  have hnorm' : ∀ b ∈ B, IsSymplecticBallEmbedding σ δ (ψ b) ∧ ψ b 0 = b ∧
+      IsPseudoholomorphicOn (stdComplexStructure (Fin 2)).constSmooth J' (ψ b)
+        (Metric.ball 0 δ) ∧
+      ∀ z ∈ Metric.ball (0 : StdSpace (Fin 2)) δ, ∀ hz : z ≠ 0,
+        ∃ y : B.complOpens, (y : M) = ψ b z ∧ pencilMap k s y =
+          g b • Projectivization.mk ℂ ((complexToRealEuclidean (Fin 2)).symm z)
+            ((LinearEquiv.map_ne_zero_iff _).2 hz) := fun b hb ↦ by
+    obtain ⟨h₁, h₂, h₃, h₄⟩ := hψ b hb
+    exact ⟨h₁, h₂, h₃, fun z hz hz0 ↦
+      ⟨⟨ψ b z, Finset.mem_complOpens.2 (h₄ z hz hz0).1⟩, rfl, (h₄ z hz hz0).2⟩⟩
+  refine ⟨s, J', B, hB, hcard, hL, hJ', ⟨δ, hδ, ψ, g, hdisj, hnorm'⟩,
+    fun a b hab ↦ fiberClosure_pencilMap_mk_eq hB hab, fun a b hab hreg ↦ ?_,
+    hconnk s B hB hsr hj₁ hj₂⟩
   exact D.exists_symplecticSubmanifoldEmbedding_fiberClosure_of_isRegularValue hρ₀ hk
     (by omega) hc hc.inner_eq_eval₂ hB hsr hlt₁ hlt₂ hbase (j := 0) (by omega) (by omega) hab
     hreg
@@ -203,6 +353,12 @@ almost complex structure `J`, a finite set `B` of `k ^ 2 * ⟨e(V) ⌣ e(V), [M]
 `e(V)` is the Euler class of `V`, and a Lefschetz pencil `p` for `σ` and `J` with base locus `B`
 such that:
 
+* `J` is compatible with `σ`, and the pencil has normalizations at the base points: for some
+  `δ > 0` there are, for each `b ∈ B`, a symplectic embedding `ψ b` into `(M, σ)` of the closed
+  ball of radius `δ` about `0` in `StdSpace (Fin 2)`, with `ψ b 0 = b`, pseudoholomorphic on the
+  open ball from the standard structure `J₀` to `J`, and some `g b : GL (Fin 2) ℂ`, such that
+  the images of these closed balls are pairwise disjoint, and at each `z ≠ 0` of the open ball,
+  `ψ b z` lies off `B` and the pencil there is `g b • [w]`, where `w ∈ ℂ²` corresponds to `z`;
 * for every regular value `t` of `p`, there are a closed surface `Z` modelled on `E'` and a
   symplectic submanifold embedding `i : Z → M` whose image is the fibre closure over `t`, such
   that, for the fundamental classes of the symplectic orientations, `i` pushes `[Z]` forward to
@@ -226,6 +382,16 @@ theorem eventually_exists_isLefschetzPencil_of_isConnectionCurvature (hE : finra
             (complexEulerClass (r := 0) F V Fact.out)
             (complexEulerClass (r := 0) F V Fact.out))).down ∧
       IsLefschetzPencil σ J B p ∧
+      σ.Compatible J ∧
+      (∃ δ > 0, ∃ (ψ : M → StdSpace (Fin 2) → M) (g : M → GL (Fin 2) ℂ),
+        (B : Set M).PairwiseDisjoint (fun b ↦ ψ b '' Metric.closedBall 0 δ) ∧
+        ∀ b ∈ B, IsSymplecticBallEmbedding σ δ (ψ b) ∧ ψ b 0 = b ∧
+          IsPseudoholomorphicOn (stdComplexStructure (Fin 2)).constSmooth J (ψ b)
+            (Metric.ball 0 δ) ∧
+          ∀ z ∈ Metric.ball (0 : StdSpace (Fin 2)) δ, ∀ hz : z ≠ 0,
+            ∃ y : B.complOpens, (y : M) = ψ b z ∧ p y =
+              g b • Projectivization.mk ℂ ((complexToRealEuclidean (Fin 2)).symm z)
+                ((LinearEquiv.map_ne_zero_iff _).2 hz)) ∧
       (∀ t, IsRegularValue I 𝓘(ℝ, Fin 1 → ℂ) p t →
         ∃ (Z : Type) (_ : TopologicalSpace Z) (_ : ChartedSpace E' Z)
           (_ : IsManifold 𝓘(ℝ, E') ∞ Z) (_ : CompactSpace Z) (_ : T2Space Z) (i : Z → M)
@@ -245,8 +411,8 @@ theorem eventually_exists_isLefschetzPencil_of_isConnectionCurvature (hE : finra
   let : Bundle.ContMDiffHermitianMetric I ∞ F V := ⟨g, hI⟩
   obtain ⟨α, hα, hασ⟩ := hcurv.exists_isCircleConnectionForm
   filter_upwards [eventually_exists_isLefschetzPencil_pencilMap hE hE' hσ hα hασ] with k hk
-  obtain ⟨s, J, B, -, hcard, hL, -, hreg, h₀, h₁⟩ := hk
-  refine ⟨J, B, _, ?_, hL, fun t ht ↦ ?_, h₀, h₁⟩
+  obtain ⟨s, J, B, -, hcard, hL, hJc, hN, -, hreg, h₀, h₁⟩ := hk
+  refine ⟨J, B, _, ?_, hL, hJc, hN, fun t ht ↦ ?_, h₀, h₁⟩
   · rwa [PowerBundle.complexEulerClass_eq_of_metric g hI]
   · induction t using Projectivization.ind with
     | h v hv =>
@@ -264,6 +430,12 @@ homomorphism. Then for all large `k` there are an almost complex structure `J`, 
 of `k ^ 2 * ⟨a ⌣ a, [M]⟩` points and a Lefschetz pencil `p` for `σ` and `J` with base locus `B`
 such that:
 
+* `J` is compatible with `σ`, and the pencil has normalizations at the base points: for some
+  `δ > 0` there are, for each `b ∈ B`, a symplectic embedding `ψ b` into `(M, σ)` of the closed
+  ball of radius `δ` about `0` in `StdSpace (Fin 2)`, with `ψ b 0 = b`, pseudoholomorphic on the
+  open ball from the standard structure `J₀` to `J`, and some `g b : GL (Fin 2) ℂ`, such that
+  the images of these closed balls are pairwise disjoint, and at each `z ≠ 0` of the open ball,
+  `ψ b z` lies off `B` and the pencil there is `g b • [w]`, where `w ∈ ℂ²` corresponds to `z`;
 * for every regular value `t` of `p`, there are a closed surface `Z` modelled on `E'` and a
   symplectic submanifold embedding `i : Z → M` whose image is the fibre closure over `t`, such
   that, for the fundamental classes of the symplectic orientations, `i` pushes `[Z]` forward to
@@ -288,6 +460,16 @@ theorem eventually_exists_isLefschetzPencil_of_integral (hE : finrank ℝ E = 4)
           ((TopCat.of M).singularCup ℤ integralCoeffComul
             (ModuleCat.uliftTensorSelfIso ℤ).hom 2 2 4 rfl a a)).down ∧
       IsLefschetzPencil σ J B p ∧
+      σ.Compatible J ∧
+      (∃ δ > 0, ∃ (ψ : M → StdSpace (Fin 2) → M) (g : M → GL (Fin 2) ℂ),
+        (B : Set M).PairwiseDisjoint (fun b ↦ ψ b '' Metric.closedBall 0 δ) ∧
+        ∀ b ∈ B, IsSymplecticBallEmbedding σ δ (ψ b) ∧ ψ b 0 = b ∧
+          IsPseudoholomorphicOn (stdComplexStructure (Fin 2)).constSmooth J (ψ b)
+            (Metric.ball 0 δ) ∧
+          ∀ z ∈ Metric.ball (0 : StdSpace (Fin 2)) δ, ∀ hz : z ≠ 0,
+            ∃ y : B.complOpens, (y : M) = ψ b z ∧ p y =
+              g b • Projectivization.mk ℂ ((complexToRealEuclidean (Fin 2)).symm z)
+                ((LinearEquiv.map_ne_zero_iff _).2 hz)) ∧
       (∀ t, IsRegularValue I 𝓘(ℝ, Fin 1 → ℂ) p t →
         ∃ (Z : Type) (_ : TopologicalSpace Z) (_ : ChartedSpace E' Z)
           (_ : IsManifold 𝓘(ℝ, E') ∞ Z) (_ : CompactSpace Z) (_ : T2Space Z) (i : Z → M)
