@@ -12,6 +12,7 @@ import SymplecticGeometry.Geometry.Manifold.Projectivization.FubiniStudy.Kahler
 import Mathlib.Analysis.InnerProductSpace.Calculus
 import Mathlib.Analysis.SpecialFunctions.Sqrt
 import TauCeti.Analysis.Matrix.OrthogonalRows
+import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.Basic
 import TauCeti.Geometry.Manifold.LocalDiffeomorph.Constructions
 import TauCeti.Geometry.Manifold.LocalDiffeomorph.MFDeriv
 import SymplecticGeometry.Analysis.Complex.Euclidean.Space
@@ -337,12 +338,8 @@ private theorem eval₂_fubiniStudyForm_eq_stdForm_mvfderiv_unitary_trans_darbou
           (D.toPartialDiffeomorph.trans (fubiniStudyDarbouxChart n j)) x w) := by
   have hn : (∞ : WithTop ℕ∞) ≠ 0 := by simp
   have hx' : D x ∈ (fubiniStudyDarbouxChart n j).source := by simpa using hx
-  have hc : ⇑(D.toPartialDiffeomorph.trans (fubiniStudyDarbouxChart n j)) =
-      fubiniStudyDarbouxChart n j ∘ D := by
-    funext z
-    simp
   have hψ := (fubiniStudyDarbouxChart n j).mdifferentiableAt hn hx'
-  rw [hc, mvfderiv_comp_apply x hψ (D.mdifferentiable hn x),
+  rw [D.coe_toPartialDiffeomorph_trans, mvfderiv_comp_apply x hψ (D.mdifferentiable hn x),
     mvfderiv_comp_apply x hψ (D.mdifferentiable hn x),
     ← eval₂_fubiniStudyForm_eq_stdForm_mvfderiv_darbouxChart j hx', hD,
     ← SmoothForm.eval₂_mpullback _ (contMDiff_const_smul W),
