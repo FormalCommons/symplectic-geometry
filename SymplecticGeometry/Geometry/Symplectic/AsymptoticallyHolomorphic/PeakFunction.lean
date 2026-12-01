@@ -686,14 +686,12 @@ private theorem modelDbar_peakFunction_eq (k : ℕ) :
   have hχ : ContDiff ℝ 1 fun y : StdSpace ι ↦
       ((peakCutoff (‖y‖ / (k : ℝ) ^ (1 / 6 : ℝ)) : ℝ) : ℂ) :=
     Complex.ofRealCLM.contDiff.comp (contDiff_peakCutoff_norm_div (by positivity))
-  have hG : ContDiff ℝ 1 fun y : StdSpace ι ↦ (Real.exp (-‖y‖ ^ 2 / 4) : ℂ) :=
-    contDiff_ofReal_gaussian
   have hP : peakFunction (E := StdSpace ι) k = fun y ↦
       ((peakCutoff (‖y‖ / (k : ℝ) ^ (1 / 6 : ℝ)) : ℝ) : ℂ) * (Real.exp (-‖y‖ ^ 2 / 4) : ℂ) := by
     ext y
     rw [peakFunction_def, Complex.ofReal_mul]
   ext z : 1
-  rw [hP, modelDbar_mul (hχ.differentiable one_ne_zero z) (hG.differentiable one_ne_zero z),
+  rw [hP, modelDbar_mul (hχ.differentiable one_ne_zero z) (differentiableAt_ofReal_gaussian z),
     modelDbar_gaussian, cutoffDbar]
   ext v
   simp [Complex.real_smul]
