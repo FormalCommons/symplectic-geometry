@@ -640,7 +640,9 @@ The changes of coefficients of `ChangeOfValues.lean`, `LinearCongr.lean` and
 Tau Ceti's `singularCohomologyChainCoefficientMap`, for the cohomology of a
 pair, in the namespace `TopPair`: `singularCohomologyChainCoefficientMap`,
 `singularCohomologyValueMap` and `singularCohomologyLinearCongr`, with
-`_naturality` (they commute with `TopPair.singularCohomologyMap f`) and
+`_naturality` (they commute with `TopPair.singularCohomologyMap f`; for
+`singularCohomologyValueMap` this is Tau Ceti's
+`TopPair.singularCohomologyMap_comp_homologyMap_linearYonedaObjMap`) and
 their compatibility with `TopPair.singularCohomologyπ`.
 
 ### `Topology/VectorBundle/Thom/ChangeOfCoefficients.lean`

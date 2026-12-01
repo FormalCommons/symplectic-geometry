@@ -143,13 +143,8 @@ real normed space has derivative `0` at `0`. -/
 theorem Even.hasFDerivAt_comp_norm_zero {V : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V]
     {f : ℝ → ℝ} (hf : f.Even) (hd : DifferentiableAt ℝ f 0) :
     HasFDerivAt (fun v : V ↦ f ‖v‖) (0 : V →L[ℝ] ℝ) 0 := by
-  -- Evenness gives `f' 0 = -f' 0`, so `f t - f 0 = o(t)`; then compose with the norm.
-  have h0 : deriv f 0 = 0 := by
-    have h := TauCeti.deriv_neg_eq_neg_of_eventually_even (f := f) (x := 0)
-      (Eventually.of_forall hf)
-    rw [neg_zero] at h
-    exact self_eq_neg.1 h
-  have ho := hasDerivAt_iff_isLittleO.1 (h0 ▸ hd.hasDerivAt)
+  -- Evenness gives `f' 0 = 0`, so `f t - f 0 = o(t)`; then compose with the norm.
+  have ho := hasDerivAt_iff_isLittleO.1 (hf.deriv_zero ▸ hd.hasDerivAt)
   have ht : Tendsto (fun v : V ↦ ‖v‖) (𝓝 0) (𝓝 0) := by
     simpa using (continuous_norm (E := V)).tendsto 0
   rw [hasFDerivAt_iff_isLittleO_nhds_zero]
