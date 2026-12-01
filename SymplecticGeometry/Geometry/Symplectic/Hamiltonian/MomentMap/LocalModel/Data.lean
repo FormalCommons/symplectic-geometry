@@ -7,6 +7,7 @@ module
 
 public import Mathlib.RepresentationTheory.Subrepresentation
 public import TauCeti.Geometry.Lie.Adjoint.Representation.Coadjoint.Basic
+public import TauCeti.Geometry.Symplectic.Cotangent.Bundle.Induced.Model
 public import TauCeti.Geometry.Symplectic.SymplecticTransport
 public import SymplecticGeometry.Geometry.Symplectic.Hamiltonian.MomentMap.LocalModel.Basic
 
@@ -23,7 +24,8 @@ structure `TauCeti.Lie.EmbeddedLieSubgroupData.ofIsClosed` gives one.
 `SymplecticGeometry.LocalModelData K V A` bundles the rest of the data:
 
 * a covector `τ ∈ 𝔤*` fixed by the coadjoint action of `K`;
-* the Lie algebra `𝔥` of `K`, as the image in `𝔤` of the differential at `1` of the inclusion;
+* the Lie algebra `𝔥` of `K`, as the image in `𝔤` of the differential at `1` of the inclusion,
+  which is injective;
 * submodules `𝔪` and `𝔮` of `𝔤`, invariant under the adjoint action of `K`, with
   `𝔥 ⊕ 𝔪 = 𝔤_τ` and `𝔤_τ ⊕ 𝔮 = 𝔤`, where `𝔤_τ` is the coadjoint stabilizer
   `lieAnnihilator ℝ 𝔤 τ`, in the form of Tau Ceti's linear normal form;
@@ -38,6 +40,14 @@ The splitting `𝔤 = 𝔥 ⊕ 𝔪 ⊕ 𝔮` gives the extensions by zero `ι�
 the case of the linear data of `SymplecticGeometry.localModelCovector` and
 `SymplecticGeometry.localModelForm`.
 
+The same splitting gives the linear data that Tau Ceti's `TauCeti.CotangentBundle.localModelMap`
+takes: the projection `P : 𝔤 → 𝔪` along `𝔥 ⊕ 𝔮`, the projection `R` of `𝔤` onto `𝔥` along
+`𝔪 ⊕ 𝔮` read in the Lie algebra of `K` through the injective differential of the inclusion, and
+`A ≃ 𝔪*` with `𝔪*` read as continuous linear forms. The covectors `ν`, read as continuous linear
+forms, are that map, `ν (η, v) = τ + η ∘ P + μ_V(v) ∘ R`, where Tau Ceti's quadratic moment map of
+the action of `K` on `(V, σ)` composed with `R` is `ι𝔥 ∘ μ_V`, by `mfderiv_rep_apply`; their
+smoothness is Tau Ceti's `TauCeti.CotangentBundle.contDiff_localModelMap`.
+
 ## Main definitions
 
 * `SymplecticGeometry.LocalModelData`: the data.
@@ -51,6 +61,10 @@ the case of the linear data of `SymplecticGeometry.localModelCovector` and
 * `SymplecticGeometry.LocalModelData.adjoint𝔥`, `SymplecticGeometry.LocalModelData.adjoint𝔪`,
   `SymplecticGeometry.LocalModelData.adjoint𝔮`, `SymplecticGeometry.LocalModelData.repV`: the
   representations of `K` on `𝔥`, `𝔪`, `𝔮` and `V`.
+* `SymplecticGeometry.LocalModelData.proj𝔪`, `SymplecticGeometry.LocalModelData.proj𝔨`,
+  `SymplecticGeometry.LocalModelData.equivStrongDual𝔪`: the maps `P`, `R` and `A ≃ 𝔪*` of Tau
+  Ceti's local model.
+* `SymplecticGeometry.LocalModelData.repDistribMulAction`: the action of `K` on `V` by `rep`.
 * `SymplecticGeometry.LocalModelData.ofBot`: the data for the trivial subgroup, with `𝔪 = 𝔤_τ`
   and the trivial representation.
 
@@ -69,6 +83,10 @@ the case of the linear data of `SymplecticGeometry.localModelCovector` and
 * `SymplecticGeometry.LocalModelData.covectorCLM`,
   `SymplecticGeometry.LocalModelData.form_eq_inducedForm`: the covectors as continuous linear
   forms, and `D.form` as Tau Ceti's induced form of them.
+* `SymplecticGeometry.LocalModelData.linearActionMomentMap_proj𝔨`: Tau Ceti's quadratic moment map
+  of `V` composed with `R` is `ι𝔥 ∘ μ_V`.
+* `SymplecticGeometry.LocalModelData.covectorCLM_eq_localModelMap`: the covectors, as continuous
+  linear forms, are Tau Ceti's `TauCeti.CotangentBundle.localModelMap` read through `A ≃ 𝔪*`.
 * `SymplecticGeometry.LocalModelData.isClosed_form`,
   `SymplecticGeometry.LocalModelData.mpullback_mul_left_form`: the form is closed and invariant
   under `(g, η, v) ↦ (k * g, η, v)`.
@@ -115,6 +133,9 @@ structure LocalModelData (K : Subgroup G) [IsClosed (K : Set G)] [CompactSpace K
   /-- `𝔥` is the image of the differential at `1` of the inclusion `K → G`. -/
   range_groupLieAlgebraMap_subtype :
     LinearMap.range (K.subtype.groupLieAlgebraMap 𝓘(ℝ, F) I).toLinearMap = 𝔥
+  /-- The differential at `1` of the inclusion `K → G` is injective. -/
+  injective_groupLieAlgebraMap_subtype :
+    Function.Injective (K.subtype.groupLieAlgebraMap 𝓘(ℝ, F) I)
   /-- The complement `𝔪` of `𝔥` in `𝔤_τ`. -/
   𝔪 : Submodule ℝ (GroupLieAlgebra I G)
   /-- The complement `𝔮` of `𝔤_τ` in `𝔤`. -/
@@ -407,10 +428,163 @@ theorem covectorCLM_apply (p : A × V) (ξ : GroupLieAlgebra I G) :
 theorem toLinearMap_covectorCLM (p : A × V) : (D.covectorCLM p : E →ₗ[ℝ] ℝ) = D.covector p :=
   (rfl)
 
+/-! ### The linear data of Tau Ceti's local model -/
+
+/-- The subspace `𝔪` of `𝔤`, read as a subspace of the model space `E` of `G`, which `𝔤` is by
+definition. This gives `𝔪` the norm of `E`, so that it is a normed space, as Tau Ceti's
+`TauCeti.CotangentBundle.localModelMap` requires. -/
+abbrev 𝔪E : Submodule ℝ E :=
+  D.𝔪
+
+/-- The projection `𝔤 → 𝔪` along `𝔥 ⊕ 𝔮`, as a continuous linear map: the map `P` of Tau Ceti's
+`TauCeti.CotangentBundle.localModelMap`. -/
+def proj𝔪 : E →L[ℝ] D.𝔪E :=
+  LinearMap.toContinuousLinearMap (Submodule.projectionOnto _ _ D.isCompl_𝔪_sup)
+
+theorem proj𝔪_apply (ξ : GroupLieAlgebra I G) :
+    D.proj𝔪 ξ = Submodule.projectionOnto _ _ D.isCompl_𝔪_sup ξ :=
+  (rfl)
+
+/-- The projection `𝔤 → 𝔪` along `𝔥 ⊕ 𝔮` vanishes on the image of the Lie algebra of `K`. -/
+@[simp]
+theorem proj𝔪_groupLieAlgebraMap_subtype (κ : GroupLieAlgebra 𝓘(ℝ, F) K) :
+    D.proj𝔪 (K.subtype.groupLieAlgebraMap 𝓘(ℝ, F) I κ) = 0 := by
+  rw [proj𝔪_apply, Submodule.projectionOnto_apply_of_mem_right _
+    (Submodule.mem_sup_left (D.groupLieAlgebraMap_subtype_mem_𝔥 κ))]
+  -- The zeros of `𝔪` and of `𝔪E` agree by definition.
+  rfl
+
+/-- The differential at `1` of the inclusion `K → G`, as a linear isomorphism of the Lie algebra
+of `K` onto `𝔥`. -/
+def equiv𝔥 : GroupLieAlgebra 𝓘(ℝ, F) K ≃ₗ[ℝ] D.𝔥 :=
+  (LinearEquiv.ofInjective (K.subtype.groupLieAlgebraMap 𝓘(ℝ, F) I).toLinearMap
+    D.injective_groupLieAlgebraMap_subtype).trans
+    (LinearEquiv.ofEq _ _ D.range_groupLieAlgebraMap_subtype)
+
+@[simp]
+theorem coe_equiv𝔥_apply (κ : GroupLieAlgebra 𝓘(ℝ, F) K) :
+    (D.equiv𝔥 κ : GroupLieAlgebra I G) = K.subtype.groupLieAlgebraMap 𝓘(ℝ, F) I κ :=
+  (rfl)
+
+/-- The projection of `𝔤` onto `𝔥` along `𝔪 ⊕ 𝔮`, read in the Lie algebra of `K` through the
+differential of the inclusion `K → G`: the map `R` of Tau Ceti's
+`TauCeti.CotangentBundle.localModelMap`. -/
+def proj𝔨 : E →L[ℝ] GroupLieAlgebra 𝓘(ℝ, F) K :=
+  LinearMap.toContinuousLinearMap
+    (D.equiv𝔥.symm.toLinearMap ∘ₗ Submodule.projectionOnto _ _ D.isCompl_𝔥_sup :
+      E →ₗ[ℝ] GroupLieAlgebra 𝓘(ℝ, F) K)
+
+theorem proj𝔨_apply (ξ : GroupLieAlgebra I G) :
+    D.proj𝔨 ξ = D.equiv𝔥.symm (Submodule.projectionOnto _ _ D.isCompl_𝔥_sup ξ) :=
+  (rfl)
+
+/-- The image in `𝔤` of `proj𝔨 ξ` is the projection of `ξ` onto `𝔥` along `𝔪 ⊕ 𝔮`. -/
+theorem groupLieAlgebraMap_subtype_proj𝔨 (ξ : GroupLieAlgebra I G) :
+    K.subtype.groupLieAlgebraMap 𝓘(ℝ, F) I (D.proj𝔨 ξ) =
+      Submodule.projectionOnto _ _ D.isCompl_𝔥_sup ξ := by
+  rw [proj𝔨_apply, ← coe_equiv𝔥_apply D (D.equiv𝔥.symm _), LinearEquiv.apply_symm_apply]
+
+/-- `proj𝔨` is a left inverse of the differential at `1` of the inclusion `K → G`. -/
+@[simp]
+theorem proj𝔨_groupLieAlgebraMap_subtype (κ : GroupLieAlgebra 𝓘(ℝ, F) K) :
+    D.proj𝔨 (K.subtype.groupLieAlgebraMap 𝓘(ℝ, F) I κ) = κ := by
+  refine D.injective_groupLieAlgebraMap_subtype ?_
+  rw [groupLieAlgebraMap_subtype_proj𝔨, ← coe_equiv𝔥_apply D κ,
+    Submodule.projectionOnto_apply_left]
+
+/-- The identification `A ≃ 𝔪*` of the data, with `𝔪*` read as the space of continuous linear
+forms on `𝔪`, the form in which Tau Ceti's `TauCeti.CotangentBundle.localModelMap` takes it. -/
+def equivStrongDual𝔪 : A ≃L[ℝ] StrongDual ℝ D.𝔪E :=
+  (D.equivDual𝔪.trans LinearMap.toContinuousLinearMap).toContinuousLinearEquiv
+
+@[simp]
+theorem equivStrongDual𝔪_apply (η : A) (m : D.𝔪) : D.equivStrongDual𝔪 η m = D.equivDual𝔪 η m :=
+  (rfl)
+
+/-- `η ∈ A ≃ 𝔪*` composed with the projection `𝔤 → 𝔪` along `𝔥 ⊕ 𝔮` is `ι𝔪 η`. -/
+theorem equivStrongDual𝔪_apply_proj𝔪 (η : A) (ξ : GroupLieAlgebra I G) :
+    D.equivStrongDual𝔪 η (D.proj𝔪 ξ) = D.ι𝔪 η ξ := by
+  rw [proj𝔪_apply, equivStrongDual𝔪_apply, ι𝔪_apply]
+
+/-- The linear action of `K` on `V` given by `rep`. It depends on `D`, so it is not a global
+instance: use it with `letI := D.repDistribMulAction`. -/
+@[instance_reducible]
+def repDistribMulAction : DistribMulAction K V :=
+  DistribMulAction.compHom V D.rep
+
+/-- The action of `K` on `V`. Not a simp lemma: its left side is a scalar multiplication by an
+action that is not an instance. -/
+theorem repDistribMulAction_smul (k : K) (v : V) :
+    letI := D.repDistribMulAction
+    k • v = D.rep k v :=
+  (rfl)
+
+/-- The action of `K` on `V` commutes with multiplication by real scalars. -/
+theorem smulCommClass_repDistribMulAction :
+    letI := D.repDistribMulAction
+    SMulCommClass K ℝ V :=
+  letI := D.repDistribMulAction
+  ⟨fun k c v ↦ (D.rep k).map_smul c v⟩
+
+/-- The action of `K` on `V` is smooth. -/
+theorem contMDiffSMul_repDistribMulAction :
+    letI := D.repDistribMulAction
+    ContMDiffSMul 𝓘(ℝ, F) 𝓘(ℝ, V) ∞ K V :=
+  letI := D.repDistribMulAction
+  ⟨D.contMDiff_rep⟩
+
+/-- The moment map `μ_V` of the data, extended by zero to `𝔤*`, is the quadratic moment map
+`TauCeti.SymplecticForm.linearActionMomentMap` of the action of `K` on `(V, σ)` composed with
+`proj𝔨`. -/
+theorem linearActionMomentMap_proj𝔨 (v : V) (ξ : GroupLieAlgebra I G) :
+    letI := D.repDistribMulAction
+    haveI := D.smulCommClass_repDistribMulAction
+    haveI := D.contMDiffSMul_repDistribMulAction
+    SymplecticForm.linearActionMomentMap 𝓘(ℝ, F) K D.σ v (D.proj𝔨 ξ) =
+      D.ι𝔥 (D.momentMap v) ξ := by
+  let := D.repDistribMulAction
+  have := D.smulCommClass_repDistribMulAction
+  have := D.contMDiffSMul_repDistribMulAction
+  have hξ : (⟨_, D.groupLieAlgebraMap_subtype_mem_𝔥 (D.proj𝔨 ξ)⟩ : D.𝔥) =
+      Submodule.projectionOnto _ _ D.isCompl_𝔥_sup ξ :=
+    Subtype.ext (D.groupLieAlgebraMap_subtype_proj𝔨 ξ)
+  rw [SymplecticForm.linearActionMomentMap_apply, fundamentalLinearMap_apply,
+    mvfderiv_apply_eq_mfderiv_apply, ι𝔥_def, LinearMap.dualMap_apply, momentMap_apply, ← hξ,
+    ← mfderiv_rep_apply]
+  rfl
+
+/-- The covectors of the local model, read as continuous linear forms, are Tau Ceti's
+`TauCeti.CotangentBundle.localModelMap` of `σ`, `τ`, `proj𝔪` and `proj𝔨`, read on `A × V`
+through `equivStrongDual𝔪`. -/
+theorem covectorCLM_eq_localModelMap (p : A × V) :
+    letI := D.repDistribMulAction
+    haveI := D.smulCommClass_repDistribMulAction
+    haveI := D.contMDiffSMul_repDistribMulAction
+    D.covectorCLM p = localModelMap D.σ
+      ((LinearMap.toContinuousLinearMap : (E →ₗ[ℝ] ℝ) ≃ₗ[ℝ] E →L[ℝ] ℝ) D.τ) D.proj𝔪 D.proj𝔨
+      (D.equivStrongDual𝔪 p.1, p.2) := by
+  let := D.repDistribMulAction
+  have := D.smulCommClass_repDistribMulAction
+  have := D.contMDiffSMul_repDistribMulAction
+  obtain ⟨η, v⟩ := p
+  refine ContinuousLinearMap.ext fun ξ ↦
+    (D.covectorCLM_apply _ ξ).trans ((D.covector_apply η v ξ).trans
+    (.trans ?_ (localModelMap_apply _ _ _ _ _ ξ).symm))
+  -- `τ`, read as a continuous linear form, takes the values of `τ`.
+  exact congrArg₂ (· + ·) (congrArg₂ (· + ·) rfl (D.equivStrongDual𝔪_apply_proj𝔪 η ξ).symm)
+    (D.linearActionMomentMap_proj𝔨 v ξ).symm
+
 /-- The covectors of the local model, read as continuous linear forms on `𝔤`, form a smooth map
 on `A × V`. -/
-theorem contMDiff_covectorCLM : ContMDiff 𝓘(ℝ, A × V) 𝓘(ℝ, E →L[ℝ] ℝ) ∞ D.covectorCLM :=
-  contMDiff_toContinuousLinearMap_of_contMDiff_apply (E := E) D.contMDiff_covector_apply
+theorem contMDiff_covectorCLM : ContMDiff 𝓘(ℝ, A × V) 𝓘(ℝ, E →L[ℝ] ℝ) ∞ D.covectorCLM := by
+  let := D.repDistribMulAction
+  have := D.smulCommClass_repDistribMulAction
+  have := D.contMDiffSMul_repDistribMulAction
+  refine ((contDiff_localModelMap D.σ
+    ((LinearMap.toContinuousLinearMap : (E →ₗ[ℝ] ℝ) ≃ₗ[ℝ] E →L[ℝ] ℝ) D.τ) D.proj𝔪 D.proj𝔨).comp
+    (D.equivStrongDual𝔪.contDiff.prodMap contDiff_id)).contMDiff.congr
+    fun p ↦ ?_
+  exact D.covectorCLM_eq_localModelMap p
 
 /-- The two-form of the local model is Tau Ceti's induced form
 `TauCeti.CotangentBundle.inducedForm` of the covectors `ν`, read as continuous linear forms, and of
@@ -471,6 +645,22 @@ def LocalModelData.ofBot (τ : Module.Dual ℝ (GroupLieAlgebra I G)) (σ : Symp
     ext ξ
     rw [ContinuousLinearMap.coe_coe, MonoidHom.groupLieAlgebraMap_apply, h, mfderiv_const,
       zero_apply, LinearMap.zero_apply]
+  injective_groupLieAlgebraMap_subtype := by
+    -- The trivial subgroup is a point, which is modelled on `F` only if `F` is a point.
+    have : Subsingleton F := by
+      by_contra h
+      rw [not_subsingleton_iff_nontrivial] at h
+      have hT : (chartAt F (1 : (⊥ : Subgroup G))).target =
+          {chartAt F (1 : (⊥ : Subgroup G)) 1} := by
+        rw [← (chartAt F (1 : (⊥ : Subgroup G))).image_source_eq_target]
+        ext y
+        constructor
+        · rintro ⟨z, -, rfl⟩
+          rw [Subsingleton.elim z 1, Set.mem_singleton_iff]
+        · rintro rfl
+          exact ⟨1, mem_chart_source F 1, rfl⟩
+      exact not_isOpen_singleton _ (hT ▸ (chartAt F (1 : (⊥ : Subgroup G))).open_target)
+    exact fun _ _ _ ↦ Subsingleton.elim (α := F) _ _
   𝔪 := (lieAnnihilator ℝ (GroupLieAlgebra I G) τ).toSubmodule
   𝔮 := (Submodule.exists_isCompl (lieAnnihilator ℝ (GroupLieAlgebra I G) τ).toSubmodule).choose
   disjoint_𝔥_𝔪 := disjoint_bot_left
