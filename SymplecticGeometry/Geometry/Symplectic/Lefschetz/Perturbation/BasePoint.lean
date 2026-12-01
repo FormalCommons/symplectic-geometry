@@ -900,8 +900,8 @@ theorem norm_dbarFunction_lt_norm_delFunction_of_mem_baseBall [T2Space M] [I.Bou
         ((pairTransversalityQuantity_swap (J := J) (α := α) k s y).symm ▸ hQ)
         ((Prod.norm_swap (s y)).trans_lt hnorm)
     have hy₂ : ‖(s y).swap‖ ≤ 2 * ‖((s y).swap).1‖ := by
-      rw [Prod.norm_swap, h₂eq, Prod.fst_swap]
-      linarith [norm_nonneg (s y).2]
+      rw [Prod.norm_swap, Prod.fst_swap]
+      exact Prod.norm_le_two_mul_norm_snd_of_two_mul_norm_fst_le hy.le
     exact norm_dbarFunction_pencilQuotient_lt_norm_delFunction (s := fun y ↦ (s y).swap) (y := y)
       h₂ne hy₂ hms₂ hms₁ hgi hgn hdb₂' hdb₁'
 
