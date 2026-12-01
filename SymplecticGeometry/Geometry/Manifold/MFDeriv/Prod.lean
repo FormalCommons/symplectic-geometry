@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import Mathlib.Analysis.Calculus.Deriv.Basic
+public import Mathlib.Geometry.Manifold.ImmersionDiff
 public import Mathlib.Geometry.Manifold.MFDeriv.SpecificFunctions
 import Mathlib.Geometry.Manifold.MFDeriv.FDeriv
 public import TauCeti.Geometry.Manifold.VectorBundle.Tangent.Basic
@@ -52,6 +53,14 @@ For `Φ : M × M' → M''` differentiable at `(f x, g x)`, the derivative within
 derivatives applied to the two velocities
 (`MDifferentiableAt.hasMFDerivWithinAt_comp_prodMk_smulRight`). These follow from Mathlib's
 `mfderiv_prod_eq_add_apply` and `HasMFDerivWithinAt.prodMk`, or `HasMFDerivAt.prodMk`.
+
+Both slice inclusions are immersions in the sense of differentials, Mathlib's
+`IsDiffImmersionAt`, since their differentials are `ContinuousLinearMap.inr` and
+`ContinuousLinearMap.inl` (`isDiffImmersionAt_prodMk_right`, `isDiffImmersionAt_prodMk_left`).
+Composing with them, each slice of an immersion on `M × M'` is an immersion
+(`IsDiffImmersionAt.comp_prodMk_right`, `IsDiffImmersionAt.comp_prodMk_left`). With Mathlib's
+`IsLocalDiffeomorphAt.isDiffImmersionAt`, this applies to each slice of a local diffeomorphism, so
+that its differential is injective (`IsDiffImmersionAt.mfderiv_injective`).
 
 A tangent vector of `M × M'` is in the kernel of the differential of the first projection exactly
 when its first component is zero (`mem_ker_mfderiv_fst_iff`).
@@ -214,6 +223,38 @@ theorem mfderiv_prodMk_left_apply (v : TangentSpace I x) :
     mfderiv I (I.prod I') (fun z ↦ (z, y)) x v = (v, 0) :=
   (TauCeti.Manifold.tangentSpaceProdEquiv_apply _ _).symm.trans
     (TauCeti.Manifold.tangentSpaceProdEquiv_mfderiv_prodMk_left v)
+
+/-- The slice inclusion `z ↦ (x, z)` of `M'` into `M × M'` is an immersion at every point, in the
+sense of differentials: its differential has a continuous left inverse. -/
+theorem isDiffImmersionAt_prodMk_right :
+    IsDiffImmersionAt I' (I.prod I') (fun z ↦ (x, z)) y := by
+  rw [isDiffImmersionAt_iff, mfderiv_prod_right]
+  exact .inr
+
+/-- The slice inclusion `z ↦ (z, y)` of `M` into `M × M'` is an immersion at every point, in the
+sense of differentials: its differential has a continuous left inverse. -/
+theorem isDiffImmersionAt_prodMk_left :
+    IsDiffImmersionAt I (I.prod I') (fun z ↦ (z, y)) x := by
+  rw [isDiffImmersionAt_iff, mfderiv_prod_left]
+  exact .inl
+
+namespace IsDiffImmersionAt
+
+variable {Ψ : M × M' → M''}
+
+/-- If `Ψ : M × M' → M''` is an immersion at `(x, y)`, in the sense of differentials, then so is
+its slice `u ↦ Ψ (x, u)` at `y`. -/
+theorem comp_prodMk_right (hΨ : IsDiffImmersionAt (I.prod I') I'' Ψ (x, y)) :
+    IsDiffImmersionAt I' I'' (fun u ↦ Ψ (x, u)) y :=
+  hΨ.comp (f := fun u ↦ (x, u)) isDiffImmersionAt_prodMk_right
+
+/-- If `Ψ : M × M' → M''` is an immersion at `(x, y)`, in the sense of differentials, then so is
+its slice `z ↦ Ψ (z, y)` at `x`. -/
+theorem comp_prodMk_left (hΨ : IsDiffImmersionAt (I.prod I') I'' Ψ (x, y)) :
+    IsDiffImmersionAt I I'' (fun z ↦ Ψ (z, y)) x :=
+  hΨ.comp (f := fun z ↦ (z, y)) isDiffImmersionAt_prodMk_left
+
+end IsDiffImmersionAt
 
 /-- A tangent vector of `M × M'` at `p` lies in the kernel of the differential of the first
 projection exactly when its first component vanishes. -/
