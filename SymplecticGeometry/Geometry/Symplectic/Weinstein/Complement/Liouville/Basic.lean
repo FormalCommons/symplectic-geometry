@@ -131,7 +131,8 @@ at `t = 0`, inside the interior of the truncation as `T > 0`; a point of the ban
 
 * `SymplecticGeometry.radialRadius`: the radius `ρ`, with `radialRadius_zero`,
   `mul_sq_radialRadius`, `mul_sq_radialRadius_lt_one`, `radialRadius_pos`,
-  `radialRadius_neg_log`, `strictAntiOn_radialRadius`, `exists_Ioo_subset_radialRadius_lt`,
+  `radialRadius_neg_log`, `neg_log_one_sub_pi_mul_sq_pos`, `strictAntiOn_radialRadius`,
+  `exists_Ioo_subset_radialRadius_lt`,
   `contDiffOn_radialRadius` and
   `hasDerivAt_radialRadius`.
 * `SymplecticGeometry.isLocalDiffeomorphAt_radialRadius`: below `T`, the radius is a local
@@ -140,6 +141,8 @@ at `t = 0`, inside the interior of the truncation as `T > 0`; a point of the ban
   map `(t, x) ↦ Ψ (discBundlePolar (e⁻¹ x, ρ t))` is a local diffeomorphism below `T`.
 * `SymplecticGeometry.PowerBundle.isMIntegralCurveOn_correctedLiouvilleField_radialRadius`: the
   radial curves `t ↦ g (φ, ρ t)` are integral curves of `X'`.
+* `SymplecticGeometry.PowerBundle.radialMap`: the radial map `(t, x) ↦ g (e⁻¹ x, ρ t)` into
+  `nonzeroOpens hs`, with `coe_radialMap_apply`.
 * `SymplecticGeometry.PowerBundle.coe_collarFlow_tubeSliceDiffeomorph`: the collar of the strong
   filling `W_ε` runs along these curves.
 * `SymplecticGeometry.PowerBundle.completionMap`: the map on the whole completion, with
@@ -320,6 +323,13 @@ theorem isLocalDiffeomorphAt_radialRadius (hk : 0 < k) (hε : π * k * ε ^ 2 < 
   exact (hasDerivAt_radialRadius hk hε ht).isLocalDiffeomorphAt (contDiffOn_radialRadius hk hε)
     isOpen_Iio ht (by simp) hne
 
+/-- For `0 < k`, `0 < ε` and `π k ε² < 1`, the time `T = -log (1 - π k ε²)`, where the radius
+vanishes, is positive. -/
+theorem neg_log_one_sub_pi_mul_sq_pos (hk : 0 < k) (hε : 0 < ε) (hkε : π * k * ε ^ 2 < 1) :
+    0 < -log (1 - π * k * ε ^ 2) := by
+  have := mul_pos (mul_pos pi_pos hk) (pow_pos hε 2)
+  exact neg_pos.2 (log_neg (by linarith) (by linarith))
+
 /-- For `0 < k`, `0 < ε < r₁` and `π k ε² < 1`, each time `t < T = -log (1 - π k ε²)` with
 `ρ t < r₁`, `ρ = radialRadius k ε`, lies with `0` in an interval `(a, T)` on which `ρ < r₁`. -/
 theorem exists_Ioo_subset_radialRadius_lt {r₁ : ℝ} (hk : 0 < k) (hε : 0 < ε)
@@ -328,8 +338,7 @@ theorem exists_Ioo_subset_radialRadius_lt {r₁ : ℝ} (hk : 0 < k) (hε : 0 < �
     ∃ a, t ∈ Ioo a (-log (1 - π * k * ε ^ 2)) ∧ (0 : ℝ) ∈ Ioo a (-log (1 - π * k * ε ^ 2)) ∧
       Ioo a (-log (1 - π * k * ε ^ 2)) ⊆
         {s | s < -log (1 - π * k * ε ^ 2) ∧ radialRadius k ε s < r₁} := by
-  have hkε0 := mul_pos (mul_pos pi_pos hk) (pow_pos hε 2)
-  have hT : 0 < -log (1 - π * k * ε ^ 2) := neg_pos.2 (log_neg (by linarith) (by linarith))
+  have hT := neg_log_one_sub_pi_mul_sq_pos hk hε hkε
   have hm : radialRadius k ε (min t 0) < r₁ := by
     rcases min_choice t 0 with h | h <;> rw [h]
     · exact htr
@@ -466,6 +475,76 @@ theorem isMIntegralCurveOn_correctedLiouvilleField_radialRadius (hk : 0 < k)
   rw [VectorField.extendByZeroOfOpens_apply_of_mem (I := I) _ hmem, hX, hg]
   exact (Manifold.mfderiv_comp_subtype_val_apply (f := G) (x := ⟨_, hp ht⟩) _).symm
 
+omit [FiniteDimensional ℝ E] [IsManifold I ∞ M] in
+/-- **The radial map.** For a band `|r| < r₁` inside `polarQuotientOpens`, a radius
+`0 < ε < r₁` and a bijection `e` from the frames `S` onto a type `Z`, the map
+`ℝ × Z → nonzeroOpens hs` that sends `(t, x)` to `Ψ (discBundlePolar (e⁻¹ x, ρ t))`,
+`ρ = radialRadius k ε`, where `0 < ρ t < r₁`, and to `Ψ (discBundlePolar (e⁻¹ x, ε))` elsewhere
+(`coe_radialMap_apply`). -/
+def radialMap
+    (hs : ContMDiff I (I.prod 𝓘(ℝ, PowerModel k)) ∞
+      fun x ↦ TotalSpace.mk' (PowerModel k) x (s x))
+    (h0 : ∀ b, s (Ψ (discBundleZeroSection IB ((f : B → M) *ᵖ P) k b)) = 0) {r₁ : ℝ}
+    (hband : {p : ManifoldTotalSpace Circle
+          (Fiber ℂ (PowerModel k) (PowerBundle ((f : B → M) *ᵖ P) k) ℂ) × ℝ | |p.2| < r₁} ⊆
+        polarQuotientOpens Ψ hs h0)
+    {Z : Type*}
+    (e : ManifoldTotalSpace Circle (Fiber ℂ (PowerModel k) (PowerBundle ((f : B → M) *ᵖ P) k) ℂ) ≃
+      Z)
+    {ε : ℝ} (hε : 0 < ε) (hεr : ε < r₁) (q : ℝ × Z) : nonzeroOpens hs :=
+  if hq : 0 < radialRadius k ε q.1 ∧ radialRadius k ε q.1 < r₁ then
+    ⟨tubePolarMap Ψ hs h0 ⟨(e.symm q.2, radialRadius k ε q.1),
+        hband (show |radialRadius k ε q.1| < r₁ by rw [abs_of_pos hq.1]; exact hq.2)⟩,
+      tubePolarMap_mem_nonzeroOpens hs h0 hq.1.ne'⟩
+  else
+    ⟨tubePolarMap Ψ hs h0 ⟨(e.symm q.2, ε),
+        hband (show |ε| < r₁ by rw [abs_of_pos hε]; exact hεr)⟩,
+      tubePolarMap_mem_nonzeroOpens hs h0 hε.ne'⟩
+
+omit [FiniteDimensional ℝ E] [IsManifold I ∞ M] in
+theorem radialMap_def
+    (hs : ContMDiff I (I.prod 𝓘(ℝ, PowerModel k)) ∞
+      fun x ↦ TotalSpace.mk' (PowerModel k) x (s x))
+    (h0 : ∀ b, s (Ψ (discBundleZeroSection IB ((f : B → M) *ᵖ P) k b)) = 0) {r₁ : ℝ}
+    (hband : {p : ManifoldTotalSpace Circle
+          (Fiber ℂ (PowerModel k) (PowerBundle ((f : B → M) *ᵖ P) k) ℂ) × ℝ | |p.2| < r₁} ⊆
+        polarQuotientOpens Ψ hs h0)
+    {Z : Type*}
+    (e : ManifoldTotalSpace Circle (Fiber ℂ (PowerModel k) (PowerBundle ((f : B → M) *ᵖ P) k) ℂ) ≃
+      Z)
+    {ε : ℝ} (hε : 0 < ε) (hεr : ε < r₁) (q : ℝ × Z) :
+    radialMap f hs h0 hband e hε hεr q =
+      if hq : 0 < radialRadius k ε q.1 ∧ radialRadius k ε q.1 < r₁ then
+        ⟨tubePolarMap Ψ hs h0 ⟨(e.symm q.2, radialRadius k ε q.1),
+            hband (show |radialRadius k ε q.1| < r₁ by rw [abs_of_pos hq.1]; exact hq.2)⟩,
+          tubePolarMap_mem_nonzeroOpens hs h0 hq.1.ne'⟩
+      else
+        ⟨tubePolarMap Ψ hs h0 ⟨(e.symm q.2, ε),
+            hband (show |ε| < r₁ by rw [abs_of_pos hε]; exact hεr)⟩,
+          tubePolarMap_mem_nonzeroOpens hs h0 hε.ne'⟩ :=
+  (rfl)
+
+omit [FiniteDimensional ℝ E] [IsManifold I ∞ M] in
+/-- At the times `t < T = -log (1 - π k ε²)` with `ρ t < r₁`, `ρ = radialRadius k ε`, the radial
+map sends `(t, x)` to `Ψ (discBundlePolar (e⁻¹ x, ρ t))`. -/
+theorem coe_radialMap_apply (hk : 0 < k)
+    {hs : ContMDiff I (I.prod 𝓘(ℝ, PowerModel k)) ∞
+      fun x ↦ TotalSpace.mk' (PowerModel k) x (s x)}
+    {h0 : ∀ b, s (Ψ (discBundleZeroSection IB ((f : B → M) *ᵖ P) k b)) = 0} {r₁ : ℝ}
+    {hband : {p : ManifoldTotalSpace Circle
+          (Fiber ℂ (PowerModel k) (PowerBundle ((f : B → M) *ᵖ P) k) ℂ) × ℝ | |p.2| < r₁} ⊆
+        polarQuotientOpens Ψ hs h0}
+    {Z : Type*}
+    {e : ManifoldTotalSpace Circle (Fiber ℂ (PowerModel k) (PowerBundle ((f : B → M) *ᵖ P) k) ℂ) ≃
+      Z}
+    {ε : ℝ} {hε : 0 < ε} {hεr : ε < r₁} (hkε : π * k * ε ^ 2 < 1) {t : ℝ}
+    (ht : t < -log (1 - π * k * ε ^ 2)) (htr : radialRadius k ε t < r₁) (x : Z) :
+    (radialMap f hs h0 hband e hε hεr (t, x) : M) =
+      Ψ (discBundlePolar ((f : B → M) *ᵖ P) k (e.symm x, radialRadius k ε t)) := by
+  have hq : 0 < radialRadius k ε t ∧ radialRadius k ε t < r₁ :=
+    ⟨radialRadius_pos (Int.cast_pos.2 hk) hkε ht, htr⟩
+  simp only [radialMap_def, hq, and_self, ↓reduceDIte, tubePolarMap_apply]
+
 /-- **The collar of the region outside a thin tube follows the radial integral curves.** In the
 setting of `isMIntegralCurveOn_correctedLiouvilleField_radialRadius`, over a compact base, with
 `M` Hausdorff and boundaryless of dimension `n + 1` and `α` of curvature `-(2π) σ`, let `F` be
@@ -533,9 +612,7 @@ theorem coe_collarFlow_tubeSliceDiffeomorph [CompactSpace B] [I.Boundaryless] [T
   have hk' : (0 : ℝ) < k := Int.cast_pos.2 hk
   have hkε : π * k * ε ^ 2 < 1 := (mem_polarQuotientOpens.1 (hεS φ)).1
   -- The radial curves are defined up to `T = -log (1 - π k ε²)`, which is positive.
-  have hT : 0 < -log (1 - π * k * ε ^ 2) := by
-    have := mul_pos (mul_pos pi_pos hk') (pow_pos hε 2)
-    exact neg_pos.2 (log_neg (by linarith) (by linarith))
+  have hT := neg_log_one_sub_pi_mul_sq_pos hk' hε hkε
   -- Read in `nonzeroOpens hs`, the collar flow is an integral curve of `X'`.
   have hδ : IsMIntegralCurveOn (fun t ↦ (hW.collarFlow (t, x) : nonzeroOpens hs)) X'
       (Ioc (-hW.collarWidth) 0) :=
@@ -544,16 +621,11 @@ theorem coe_collarFlow_tubeSliceDiffeomorph [CompactSpace B] [I.Boundaryless] [T
         _).mdifferentiableAt (by simp))
       fun _ _ ↦ VectorField.mfderiv_apply_mpullback
         (isInvertible_mfderiv_subtypeVal_scalarRegularSublevel (hF.of_le (by simp)) hc hn _) _
-  -- The radial curve, read in `nonzeroOpens hs` where it is defined.
-  let γ : ℝ → nonzeroOpens hs := fun t ↦
-    if hγ : |radialRadius k ε t| < r₁ ∧ 0 < radialRadius k ε t then
-      ⟨tubePolarMap Ψ hs h0 ⟨(φ, radialRadius k ε t), hband hγ.1⟩,
-        tubePolarMap_mem_nonzeroOpens hs h0 (p := ⟨_, hband hγ.1⟩) hγ.2.ne'⟩
-    else hW.collarFlow (t, x)
+  -- The radial curve through `φ`, read in `nonzeroOpens hs`.
+  let γ : ℝ → nonzeroOpens hs := fun t ↦ radialMap f hs h0 hband (Equiv.refl _) hε hεr₁ (t, φ)
   have hγ (t : ℝ) (htT : t < -log (1 - π * k * ε ^ 2)) (htr : radialRadius k ε t < r₁) :
-      (γ t : M) = Ψ (discBundlePolar ((f : B → M) *ᵖ P) k (φ, radialRadius k ε t)) := by
-    have hρ := radialRadius_pos hk' hkε htT
-    simp [γ, abs_of_pos hρ, hρ, htr, tubePolarMap_apply]
+      (γ t : M) = Ψ (discBundlePolar ((f : B → M) *ᵖ P) k (φ, radialRadius k ε t)) :=
+    coe_radialMap_apply f hk hkε htT htr φ
   have hγc := isMIntegralCurveOn_correctedLiouvilleField_radialRadius f hk hα hcurv hτ hΨ hs h0
     hσ hh hband hprim hkε φ (γ := γ) hγ
   -- The times of `(-collarWidth, 0]` where `ρ < r₁` form an interval, since `ρ` decreases.
@@ -1196,11 +1268,11 @@ omit [FiniteDimensional ℝ E] [IsManifold I ∞ M] in
 and a smooth local diffeomorphism at each interior point of `W`, and suppose that for each frame
 `φ`, the map `ι` sends the point `Φ (t, e φ)` of the collar of `W` to
 `Ψ (discBundlePolar (φ, ρ t))`, with `ρ = radialRadius k ε`, at each time
-`t ∈ (-collarWidth, 0]` with `ρ t < r₁`, where `ε < r₁`. Suppose also that the points of
+`t ∈ (-collarWidth, 0]` with `ρ t < r₁`, where `0 < ε < r₁`. Suppose also that the points of
 `nonzeroOpens hs` off the image of `ι` are exactly the points `Ψ (discBundlePolar (φ, r))` with
-`0 < r < ε`. Then for `T = -log (1 - π k ε²) > 0`, the map `truncationInteriorMap` is a
-diffeomorphism from the charted interior of the truncation `{completionHeight ≤ T}`, modelled on
-`ℝⁿ⁺¹`, onto `nonzeroOpens hs` (`coe_truncationInteriorDiffeomorph`). -/
+`0 < r < ε`. Then for `T = -log (1 - π k ε²)`, which is positive, the map `truncationInteriorMap`
+is a diffeomorphism from the charted interior of the truncation `{completionHeight ≤ T}`, modelled
+on `ℝⁿ⁺¹`, onto `nonzeroOpens hs` (`coe_truncationInteriorDiffeomorph`). -/
 def truncationInteriorDiffeomorph
     (e : ManifoldTotalSpace Circle (Fiber ℂ (PowerModel k) (PowerBundle ((f : B → M) *ᵖ P) k) ℂ)
       ≃ₘ⟮IB.prod (𝓡 1), 𝓡 n⟯ (𝓡∂ (n + 1)).boundary W)
@@ -1210,7 +1282,7 @@ def truncationInteriorDiffeomorph
     (h0 : ∀ b, s (Ψ (discBundleZeroSection IB ((f : B → M) *ᵖ P) k b)) = 0)
     (hι : ∀ p, ι p ∈ nonzeroOpens hs)
     (hpq : ∀ φ, ∀ r ∈ Ioc 0 ε, (φ, r) ∈ polarQuotientOpens Ψ hs h0)
-    (hT : 0 < -log (1 - π * k * ε ^ 2))
+    (hε : 0 < ε)
     (hιW : ∀ p ∈ (𝓡∂ (n + 1)).interior W, IsLocalDiffeomorphAt (𝓡∂ (n + 1)) I ∞ ι p)
     {r₁ : ℝ} (hεr : ε < r₁)
     (hcollar : ∀ φ, ∀ t ∈ Ioc (-hW.collarWidth) 0, radialRadius k ε t < r₁ →
@@ -1220,16 +1292,17 @@ def truncationInteriorDiffeomorph
     (hband : ∀ p φ, ∀ r ∈ Ioo 0 ε, ι p ≠ Ψ (discBundlePolar ((f : B → M) *ᵖ P) k (φ, r)))
     (hcover : ∀ y : nonzeroOpens hs, (y : M) ∈ range ι ∨
       ∃ φ, ∃ r ∈ Ioo 0 ε, Ψ (discBundlePolar ((f : B → M) *ᵖ P) k (φ, r)) = y) :
-    letI := hW.truncationChartedSpace hT.le
+    letI := hW.truncationChartedSpace (neg_log_one_sub_pi_mul_sq_pos (Int.cast_pos.2 hk) hε hkε).le
     (𝓡∂ (n + 1)).interior {z | hW.completionHeight z ≤ -log (1 - π * k * ε ^ 2)} ≃ₘ⟮𝓡 (n + 1), I⟯
       nonzeroOpens hs :=
-  letI := hW.truncationChartedSpace hT.le
-  (isLocalDiffeomorph_truncationInteriorMap f hW ι hk hε hkε hsrc e he hs h0 hι hpq hT.le le_rfl
-    hιW hεr hcollar).diffeomorphOfBijective
-    ⟨injective_truncationInteriorMap f hW ι e.toHomeomorph hk hε hkε hsrc he hs h0 hι hpq hT.le
-      le_rfl hιinj hband,
-    surjective_truncationInteriorMap f hW ι e.toHomeomorph hk hε hkε hsrc he hs h0 hι hpq hT
-      hcover⟩
+  letI := hW.truncationChartedSpace (neg_log_one_sub_pi_mul_sq_pos (Int.cast_pos.2 hk) hε hkε).le
+  (isLocalDiffeomorph_truncationInteriorMap f hW ι hk hε.le hkε hsrc e he hs h0 hι hpq
+    (neg_log_one_sub_pi_mul_sq_pos (Int.cast_pos.2 hk) hε hkε).le le_rfl hιW hεr
+    hcollar).diffeomorphOfBijective
+    ⟨injective_truncationInteriorMap f hW ι e.toHomeomorph hk hε.le hkε hsrc he hs h0 hι hpq
+      (neg_log_one_sub_pi_mul_sq_pos (Int.cast_pos.2 hk) hε hkε).le le_rfl hιinj hband,
+    surjective_truncationInteriorMap f hW ι e.toHomeomorph hk hε.le hkε hsrc he hs h0 hι hpq
+      (neg_log_one_sub_pi_mul_sq_pos (Int.cast_pos.2 hk) hε hkε) hcover⟩
 
 omit [FiniteDimensional ℝ E] [IsManifold I ∞ M] in
 /-- The function of `truncationInteriorDiffeomorph` is `truncationInteriorMap`. -/
@@ -1243,7 +1316,7 @@ theorem coe_truncationInteriorDiffeomorph
     (h0 : ∀ b, s (Ψ (discBundleZeroSection IB ((f : B → M) *ᵖ P) k b)) = 0)
     (hι : ∀ p, ι p ∈ nonzeroOpens hs)
     (hpq : ∀ φ, ∀ r ∈ Ioc 0 ε, (φ, r) ∈ polarQuotientOpens Ψ hs h0)
-    (hT : 0 < -log (1 - π * k * ε ^ 2))
+    (hε : 0 < ε)
     (hιW : ∀ p ∈ (𝓡∂ (n + 1)).interior W, IsLocalDiffeomorphAt (𝓡∂ (n + 1)) I ∞ ι p)
     {r₁ : ℝ} (hεr : ε < r₁)
     (hcollar : ∀ φ, ∀ t ∈ Ioc (-hW.collarWidth) 0, radialRadius k ε t < r₁ →
@@ -1253,10 +1326,11 @@ theorem coe_truncationInteriorDiffeomorph
     (hband : ∀ p φ, ∀ r ∈ Ioo 0 ε, ι p ≠ Ψ (discBundlePolar ((f : B → M) *ᵖ P) k (φ, r)))
     (hcover : ∀ y : nonzeroOpens hs, (y : M) ∈ range ι ∨
       ∃ φ, ∃ r ∈ Ioo 0 ε, Ψ (discBundlePolar ((f : B → M) *ᵖ P) k (φ, r)) = y) :
-    letI := hW.truncationChartedSpace hT.le
-    ⇑(truncationInteriorDiffeomorph f hW ι hk hε hkε hsrc e he hs h0 hι hpq hT hιW hεr hcollar
+    letI := hW.truncationChartedSpace (neg_log_one_sub_pi_mul_sq_pos (Int.cast_pos.2 hk) hε hkε).le
+    ⇑(truncationInteriorDiffeomorph f hW ι hk hkε hsrc e he hs h0 hι hpq hε hιW hεr hcollar
         hιinj hband hcover) =
-      truncationInteriorMap f hW ι e.toHomeomorph hk hε hkε hsrc he hs h0 hι hpq hT.le le_rfl :=
+      truncationInteriorMap f hW ι e.toHomeomorph hk hε.le hkε hsrc he hs h0 hι hpq
+        (neg_log_one_sub_pi_mul_sq_pos (Int.cast_pos.2 hk) hε hkε).le le_rfl :=
   IsLocalDiffeomorph.coe_diffeomorphOfBijective _ _
 
 end TruncationMap
