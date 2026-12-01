@@ -349,10 +349,7 @@ theorem exists_isNormalizedAt [T2Space M] [SigmaCompactSpace M] (hσ : σ.IsSymp
   obtain ⟨ε, hε, hεt⟩ := isOpen_iff.1 χ.open_target 0 (hp0 ▸ χ.map_source hp)
   have hδt : closedBall (0 : StdSpace (Fin (n + 1))) (ε / 2) ⊆ χ.target :=
     (closedBall_subset_ball (by linarith)).trans hεt
-  have hψ : IsSymplecticBallEmbedding σ (ε / 2) χ.symm := (isSymplecticBallEmbedding_def _ _ _).2
-    ⟨⟨χ.target, χ.open_target, hδt, χ.symm.contMDiffOn⟩, χ.symm.injOn.mono hδt,
-      fun z hz ↦ SmoothTwoForm.mpullback_symm_apply_eq_constSmooth hχ
-        (hδt (ball_subset_closedBall hz))⟩
+  have hψ : IsSymplecticBallEmbedding σ (ε / 2) χ.symm := χ.isSymplecticBallEmbedding_symm hχ hδt
   -- A compatible `J` for which `χ⁻¹` is pseudoholomorphic from `J₀` at the points of `B(δ)`.
   obtain ⟨J, hJ, hJχ⟩ := χ.symm.exists_compatible_mfderiv_apply_eq
     (stdComplexStructure (Fin (n + 1))).constSmooth hσ.isNondegenerate χ.open_target
