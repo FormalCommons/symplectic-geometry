@@ -334,9 +334,7 @@ theorem exists_sub_mul_norm_le_norm_delReading_change
       ring
     rw [this]
     exact h
-  -- On the sphere of radius `r / 2`, by continuity.
-  rcases hz.lt_or_eq with hz' | -
-  · exact hopen z (mem_ball_zero_iff.2 hz')
+  -- The bound extends from the open ball to the closed ball by continuity.
   obtain ⟨hzt, hzc⟩ := hsc z hz
   have hcont : ContinuousAt F z :=
     (D.contDiffAt_delReading (n := 0) hzt (hzc.of_le (by norm_num))).continuousAt

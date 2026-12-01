@@ -141,9 +141,7 @@ theorem exists_norm_dbarReading_sub_smul_criticalPointCorrection_peakPair_le
     calc _ ≤ ‖c⁻¹‖ * (max Bf 0 * (‖w‖ / 4 * (Bm * κ)) + 1 * (max Cd 0 * κ * ‖w‖)) :=
           mul_le_mul_of_nonneg_left (add_le_add h1 h2) (norm_nonneg _)
       _ = C * κ * ‖w‖ := by simp only [C]; ring
-  -- On the sphere of radius `r / 2`, by continuity.
-  rcases hz.lt_or_eq with hz' | -
-  · exact hopen z hz'
+  -- The bound extends from the open ball to the closed ball by continuity.
   have hzρ : ‖z‖ < ρ₀ * √k := by linarith
   have hcont : ContinuousAt (D.dbarReading k a
       (s₁ k - c⁻¹ • D.criticalPointCorrection k a r 0 (D.peakPair k a c (s₁ k)))) z := by
