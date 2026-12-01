@@ -11,6 +11,7 @@ public import Mathlib.Topology.MetricSpace.Thickening
 import SymplecticGeometry.Algebra.Order.BigOperators.Group.Finset
 import SymplecticGeometry.Analysis.Calculus.FDeriv.FirstOrderVanishing
 import SymplecticGeometry.Topology.MetricSpace.Thickening
+import TauCeti.Analysis.Calculus.BumpFunction.Basic
 import TauCeti.Analysis.Calculus.BumpFunction.Convolution
 import TauCeti.Analysis.Calculus.FDeriv.Const
 import TauCeti.Topology.MetricSpace.Thickening
@@ -90,7 +91,7 @@ theorem exists_contDiff_cutoff_cthickening (K : Set E) {δ : ℝ} (hδ : 0 < δ)
   have hg : LipschitzWith L g := (hlin.const_min 1).const_max 0
   have hg01 (x : E) : g x ∈ Icc 0 1 := ⟨le_max_left _ _, max_le zero_le_one (min_le_left _ _)⟩
   have hgi : LocallyIntegrable g μ := hg.continuous.locallyIntegrable
-  let ρ : ContDiffBump (0 : E) := ⟨δ / 4, δ / 2, by positivity, by linarith⟩
+  let ρ : ContDiffBump (0 : E) := TauCeti.ballBump 0 hδ
   let β := ρ.normed μ ⋆[ContinuousLinearMap.lsmul ℝ ℝ, μ] g
   refine ⟨β, ρ.contDiff_normed_convolution hgi, ρ.normed_convolution_mem_Icc hgi hg01,
     fun x hx ↦ ?_, ?_, fun x ↦ ?_⟩
@@ -104,7 +105,7 @@ theorem exists_contDiff_cutoff_cthickening (K : Set E) {δ : ℝ} (hδ : 0 < δ)
     have hx1 : infDist x K < 3 / 2 * δ := by linarith
     refine (ρ.normed_convolution_eq_right (μ := μ) fun y hy ↦ ?_).trans (h1 x hx1)
     have := infDist_le_infDist_add_dist (x := y) (y := x) (s := K)
-    have : dist y x < δ / 2 := hy
+    have : dist y x < δ / 2 := by simpa [ρ] using hy
     rw [h1 y (by linarith), h1 x hx1]
   · -- The support of `g` lies in `cthickening (5 δ / 2) K`, and mollifying adds `δ / 2`.
     have hsupp : tsupport g ⊆ cthickening (5 / 2 * δ) K := by
@@ -121,7 +122,7 @@ theorem exists_contDiff_cutoff_cthickening (K : Set E) {δ : ℝ} (hδ : 0 < δ)
     rintro _ ⟨a, ha, y, hy, rfl⟩
     refine cthickening_cthickening_subset (by positivity) (by positivity) K
       (mem_cthickening_of_dist_le _ y _ _ (hsupp hy) ?_)
-    simpa [dist_eq_norm] using ha
+    simpa [dist_eq_norm, ρ] using ha
   · exact (norm_fderiv_le_of_lipschitz ℝ (hg.normed_convolution ρ (μ := μ)) (x₀ := x)).trans_eq
       (by rw [one_div]; exact NNReal.coe_mk _ _)
 
