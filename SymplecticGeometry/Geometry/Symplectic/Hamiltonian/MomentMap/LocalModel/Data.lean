@@ -551,6 +551,7 @@ theorem linearActionMomentMap_proj𝔨 (v : V) (ξ : GroupLieAlgebra I G) :
   rw [SymplecticForm.linearActionMomentMap_apply, fundamentalLinearMap_apply,
     mvfderiv_apply_eq_mfderiv_apply, ι𝔥_def, LinearMap.dualMap_apply, momentMap_apply, ← hξ,
     ← mfderiv_rep_apply]
+  -- `k • v` is `rep k v` for the action `repDistribMulAction`, by definition.
   rfl
 
 /-- The covectors of the local model, read as continuous linear forms, are Tau Ceti's
