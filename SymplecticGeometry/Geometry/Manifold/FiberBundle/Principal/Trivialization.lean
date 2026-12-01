@@ -7,7 +7,6 @@ module
 
 public import SymplecticGeometry.Geometry.Manifold.FiberBundle.Basic
 public import TauCeti.Geometry.Manifold.DifferentialForm.Pullback.Basic
-public import TauCeti.Geometry.Manifold.FiberBundle.Principal.FundamentalVectorField
 public import TauCeti.Topology.FiberBundle.Principal.Basic
 
 /-!
@@ -18,18 +17,18 @@ Let `P` be a smooth principal `G`-bundle with charted total space
 (`Trivialization.IsEquivariant`). Its fibre coordinate `θ x = (e x).2 ∈ G`, read on the charted
 total space, is `Bundle.Trivialization.manifoldSnd e`, defined for any fibre bundle in
 `FiberBundle/Basic.lean`. It satisfies `θ (x • g) = θ x * g` over the base set of `e`
-(`Bundle.Trivialization.manifoldSnd_op_smul`). This file records two consequences of this identity
-for `θ` differentiable over the base set of `e`, stated for an arbitrary form or for none:
+(`Bundle.Trivialization.manifoldSnd_op_smul`). This file records a consequence of this identity for
+`θ` differentiable over the base set of `e`, stated for an arbitrary form:
 
 * `Bundle.Trivialization.mpullback_op_smul_mpullback_snd`: at a point over the base set, the
   action of `g` pulls back `θ^* η` to `θ^* (R_g^* η)`, for every form `η` on `G`, `R_g` being
-  right multiplication by `g`;
-* `Bundle.Trivialization.mfderiv_snd_rightFundamentalVectorField`: the derivative of `θ` maps the
-  fundamental vector field of `ξ` at `x` to the left-invariant vector field of `ξ` at `θ x`, since
-  `θ` maps the orbit of `x` to the left translate of `G` by `θ x`.
+  right multiplication by `g`.
 
-They give the local connection forms of `Principal/CircleConnection.lean`, for the angular form of
-the circle and for the trivialization of a local section. The fibre coordinate of
+Together with Tau Ceti's
+`TauCeti.PrincipalBundle.mfderiv_rightFundamentalVectorField_of_apply_op_smul`, applied to `θ`
+through the same identity, it gives the local connection forms of
+`Principal/CircleConnection.lean`, for the angular form of the circle and for the trivialization
+of a local section. The fibre coordinate of
 `trivializationAt G P b₀` is Tau Ceti's `TauCeti.ManifoldTotalSpace.fiberCoord G P b₀`
 (`Bundle.Trivialization.manifoldSnd_trivializationAt`), of which Tau Ceti states the same
 facts (`TauCeti.PrincipalBundle.fiberCoord_op_smul`,
@@ -95,20 +94,6 @@ theorem mpullback_op_smul_mpullback_snd {F : Type*} [AddCommGroup F] [Module ℝ
     filter_upwards [hS.mem_nhds hx] with y hy
     exact e.manifoldSnd_op_smul hy g
   rw [← mpullback_comp_at hsmul (hθ _ hgx), heq.mpullback_eq, mpullback_comp_at (hθ _ hx) hmul]
-
-/-- Let `e` be an equivariant trivialization, and `x` a point over its base set at which the fibre
-coordinate `θ` of `e` is differentiable. The derivative of `θ` at `x` maps the fundamental vector
-field of `ξ` to the left-invariant vector field of `ξ` at `θ x`. -/
-theorem mfderiv_snd_rightFundamentalVectorField {x : ManifoldTotalSpace G P}
-    (hx : ((ManifoldTotalSpace.homeomorph G P).symm x).proj ∈ e.baseSet)
-    (hθ : MDifferentiableAt (IB.prod IG) IG e.manifoldSnd x)
-    (ξ : GroupLieAlgebra IG G) :
-    mfderiv (IB.prod IG) IG e.manifoldSnd x (rightFundamentalVectorField (IB.prod IG) ξ x) =
-      mulInvariantVectorField ξ (e.manifoldSnd x) :=
-  (mfderiv_rightFundamentalVectorField_of_map_op_smul hθ
-    (PrincipalBundle.mdifferentiableAt_orbit (n := ∞) (by simp) x 1)
-    (fun g ↦ e.manifoldSnd_op_smul hx g) ξ).trans
-    (congrFun (rightFundamentalVectorField_eq_mulInvariantVectorField ξ) _)
 
 end Bundle.Trivialization
 

@@ -18,7 +18,7 @@ import TauCeti.Geometry.Manifold.VectorBundle.Scalar
 import TauCeti.Geometry.Manifold.VectorBundle.CauchyRiemann.Constructions
 import SymplecticGeometry.Geometry.Manifold.Instances.OnePoint.CauchyRiemann.LocalForm
 import TauCeti.Analysis.Fredholm.Criteria
-import SymplecticGeometry.Geometry.Manifold.VectorBundle.Sobolev.ZeroOneForm
+import TauCeti.Geometry.Manifold.VectorBundle.Sobolev.ZeroOneForm.Density
 import TauCeti.Geometry.Manifold.Instances.OnePoint.FubiniStudy
 
 /-!
@@ -80,11 +80,10 @@ rule (`TauCeti.IsRealCauchyRiemannOperator.leibniz_complex`) gives
 
 On Sobolev sections, the Fubini–Study form tames `𝒊` (Tau Ceti's
 `OnePoint.compatible_fubiniStudyForm`), so the range of `D_i` is closed
-(`SymplecticGeometry.isClosed_range_twistOneDelBarSobolev`). The `(0,1)`-projections of the
-Sobolev forms of smooth one-forms `s` are dense among the `(0,1)`-forms
-(`TauCeti.dense_zeroOnePartSobolevL_ofContMDiffSection`), and each is the Sobolev form of the
-smooth `(0,1)`-form `𝒊.zeroOnePart ∘ s` (`TauCeti.coe_zeroOnePartSobolevL_ofContMDiffSection`),
-hence `D_i` of a smooth section by `exists_twistOneDelBar_eq` (compared through
+(`SymplecticGeometry.isClosed_range_twistOneDelBarSobolev`). The Sobolev forms of smooth
+`(0,1)`-forms are dense among the Sobolev `(0,1)`-forms (Tau Ceti's
+`TauCeti.dense_ofContMDiffSection_zeroOneSobolevSections`), and each is `D_i` of a smooth section
+by `exists_twistOneDelBar_eq` (compared through
 `chartValueL_twistOneDelBarSobolev_ofContMDiffSection_ae_coord`). So the range is everything. The
 kernel has the real dimension of `twistOneKernel 𝒊`
 (`SymplecticGeometry.finrank_ker_twistOneDelBarSobolev`), which is `2 · 2 = 4`; with the cokernel
@@ -295,55 +294,48 @@ theorem exists_twistOneDelBar_eq
 
 /-! ### `D_i` on Sobolev sections -/
 
-/-- The `(0,1)`-part for `𝒊` of a smooth `𝒪(1)`-valued one-form `s` on the sphere, as a Sobolev
-form of order `k`, is `D_i` of a Sobolev section of order `k + 1`. -/
-private theorem exists_twistOneDelBarSobolev_eq_zeroOnePartSobolevL (k : ℕ)
-    (s : Cₛ^k⟮𝓘(ℝ, ℂ); ℂ →L[ℝ] ℂ,
+/-- The Sobolev form of order `k` of a smooth `𝒪(1)`-valued `(0,1)`-form `α` for `𝒊` on the
+sphere is `D_i` of a Sobolev section of order `k + 1`. -/
+private theorem exists_twistOneDelBarSobolev_eq_ofContMDiffSection (k : ℕ)
+    (α : Cₛ^∞⟮𝓘(ℝ, ℂ); ℂ →L[ℝ] ℂ,
       fun x : OnePoint ℂ ↦ TangentSpace 𝓘(ℝ, ℂ) x →L[ℝ] (twistCore (𝕜 := ℂ) 1).Fiber x⟯)
-    (hs : ContMDiff 𝓘(ℝ, ℂ) (𝓘(ℝ, ℂ).prod 𝓘(ℝ, ℂ →L[ℝ] ℂ)) ∞
-      (fun x ↦ TotalSpace.mk' (ℂ →L[ℝ] ℂ)
-        (E := fun x : OnePoint ℂ ↦ TangentSpace 𝓘(ℝ, ℂ) x →L[ℝ] (twistCore (𝕜 := ℂ) 1).Fiber x)
-        x (s x))) :
-    ∃ w, twistOneDelBarSobolev 𝒊 k w = zeroOnePartSobolevL (twistCoreAtlas 1) volume 2 k
-      (SobolevSection.ofContMDiffSection (twistCoreAtlas 1).tangentHom volume 2 k s) := by
-  let α : Cₛ^k⟮𝓘(ℝ, ℂ); ℂ →L[ℝ] ℂ,
-      fun x : OnePoint ℂ ↦ TangentSpace 𝓘(ℝ, ℂ) x →L[ℝ] (twistCore (𝕜 := ℂ) 1).Fiber x⟯ :=
-    ⟨fun x ↦ 𝒊.zeroOnePart (s x),
-      ((𝒊.contMDiff_totalSpace_zeroOnePart le_rfl).comp hs).of_le (by exact_mod_cast le_top)⟩
-  have hα : ⇑α = fun x ↦ 𝒊.zeroOnePart (s x) := ContMDiffSection.coeFn_mk _ _
-  obtain ⟨t, ht, htα⟩ := exists_twistOneDelBar_eq ⟨_, (𝒊.contMDiff_totalSpace_zeroOnePart
-    le_rfl).comp hs⟩ fun x ↦ 𝒊.isZeroOneForm_zeroOnePart (s x)
-  rw [ContMDiffSection.coeFn_mk] at htα
+    (hα : ∀ x, 𝒊.IsZeroOneForm (α x)) {v : zeroOneSobolevSections (twistCoreAtlas 1) volume 2 k}
+    (hv : (v : SobolevSection (twistCoreAtlas 1).tangentHom volume 2 k) =
+      SobolevSection.ofContMDiffSection (twistCoreAtlas 1).tangentHom volume 2 k
+        (ContMDiffSection.ofLE ENat.LEInfty.out α)) :
+    ∃ w, twistOneDelBarSobolev 𝒊 k w = v := by
+  obtain ⟨t, ht, htα⟩ := exists_twistOneDelBar_eq α hα
   let t' : Cₛ^((k + 1 : ℕ) : WithTop ℕ∞)⟮𝓘(ℝ, ℂ); ℂ, (twistCore (𝕜 := ℂ) 1).Fiber⟯ :=
     ⟨t, ht.of_le (by exact_mod_cast le_top)⟩
   have hDt : (fun x ↦ 𝒊.zeroOnePart (twistOneDelBar 𝒊 t' x)) = ⇑α := by
     rw [show (t' : Π x, (twistCore (𝕜 := ℂ) 1).Fiber x) = t from ContMDiffSection.coeFn_mk _ _,
-      htα, hα]
-    simp only [SmoothAlmostComplexStructure.zeroOnePart_zeroOnePart]
+      htα]
+    funext x
+    simp [(hα x).zeroOnePart_eq]
   refine ⟨SobolevSection.ofContMDiffSection (twistCoreAtlas 1) volume 2 (k + 1) t',
     Subtype.ext ?_⟩
-  rw [coe_zeroOnePartSobolevL_ofContMDiffSection (congrFun hα)]
+  rw [hv]
   refine SectionChartData.eq_of_chartValueL_ae_eq fun i ↦
     (FiniteBundleAtlas.ae_image_tangentHom_iff (twistCoreAtlas 1) volume i).2 ?_
   have h1 := chartValueL_twistOneDelBarSobolev_ofContMDiffSection_ae_coord 𝒊 k t' i
   have h2 := (FiniteBundleAtlas.ae_image_tangentHom_iff (twistCoreAtlas 1) volume i).1
     (SobolevSection.chartValueL_ofContMDiffSection_ae (twistCoreAtlas 1).tangentHom volume 2 k
-      α i)
+      (ContMDiffSection.ofLE ENat.LEInfty.out α) i)
   filter_upwards [h1, h2] with y hy1 hy2
-  rw [hy1, hy2, hDt]
+  rw [hy1, hy2, ContMDiffSection.coe_ofLE, hDt]
 
 /-- **`D_i` is onto on Sobolev sections.** For every order `k`, every `W^{k,2}` `(0,1)`-form with
 values in `𝒪(1)` on the sphere is `D_i w` for a `W^{k+1,2}` section `w` of `𝒪(1)`. -/
 theorem twistOneDelBarSobolev_ofComplexManifold_surjective (k : ℕ) :
     Function.Surjective (twistOneDelBarSobolev 𝒊 k) := by
-  -- The `(0,1)`-parts of smooth forms are dense, and lie in the range, which is closed.
-  have hdense := dense_zeroOnePartSobolevL_ofContMDiffSection (twistCoreAtlas 1) volume 2 k
-    ENNReal.ofNat_ne_top
+  -- The Sobolev forms of smooth `(0,1)`-forms are dense, and lie in the range, which is closed.
+  have hdense := dense_ofContMDiffSection_zeroOneSobolevSections (A := twistCoreAtlas 1)
+    (μ := volume) (p := 2) (k := k) ENNReal.ofNat_ne_top
   refine fun v ↦ (isClosed_range_twistOneDelBarSobolev 𝒊 k
     OnePoint.compatible_fubiniStudyForm.tames OnePoint.compatible_fubiniStudyForm.tames
     ).closure_subset_iff.2 ?_ (hdense.closure_eq ▸ mem_univ v)
-  rintro _ ⟨s, hs, rfl⟩
-  exact exists_twistOneDelBarSobolev_eq_zeroOnePartSobolevL k s hs
+  rintro w ⟨α, hα, hw⟩
+  exact exists_twistOneDelBarSobolev_eq_ofContMDiffSection k α hα hw
 
 /-- **The Sobolev kernel of `D_i`.** For every order `k`, the kernel of `D_i` on `W^{k+1,2}(𝒪(1))`
 over the sphere has real dimension four. -/
