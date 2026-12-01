@@ -6,27 +6,20 @@ Authors: The FormalCommons contributors
 module
 
 public import Mathlib.Analysis.Complex.Polynomial.Basic
+import Mathlib.FieldTheory.IsAlgClosed.Basic
 import Mathlib.RingTheory.PrincipalIdealDomain
-import SymplecticGeometry.FieldTheory.IsAlgClosed.Basic
 
 /-!
-# Complex roots of real polynomials, sorted by a conjugation-stable set
+# Complex roots of irreducible real polynomials
 
 The complex roots of an irreducible real polynomial are a single root `z` and its conjugate
 (`Irreducible.eq_or_eq_conj_of_aeval_eq_zero`), since such a polynomial divides
 `X ^ 2 - 2 (re z) X + |z| ^ 2`, the quadratic of Mathlib's
-`Polynomial.quadratic_dvd_of_aeval_eq_zero_im_ne_zero`. Hence, for a set `S ⊆ ℂ` stable
-under conjugation, every nonzero real polynomial is the product of one whose complex roots all
-lie in `S` and one whose complex roots all lie outside `S`
-(`Polynomial.exists_eq_mul_of_forall_conj_mem`): sort its irreducible factors. The two factors
-have no common complex root, so they are coprime.
+`Polynomial.quadratic_dvd_of_aeval_eq_zero_im_ne_zero`.
 
-## Main results
-
-* `Irreducible.eq_or_eq_conj_of_aeval_eq_zero`: two complex roots of an irreducible real
-  polynomial are equal or conjugate.
-* `Polynomial.exists_eq_mul_of_forall_conj_mem`: the splitting of a real polynomial into coprime
-  factors along a conjugation-stable set of complex numbers.
+For the splitting of a monic real polynomial into coprime factors along a conjugation-stable
+choice of its complex roots, see Tau Ceti's
+`Polynomial.Monic.exists_isCoprime_factors_of_conj_invariant`.
 -/
 
 public section
@@ -51,37 +44,4 @@ theorem Irreducible.eq_or_eq_conj_of_aeval_eq_zero {a : ℝ[X]} (ha : Irreducibl
   rw [hr, map_mul, hw, zero_mul, eq_comm, mul_eq_zero, sub_eq_zero, sub_eq_zero] at this
   exact this
 
-namespace Polynomial
-
-/-- For a set `S` of complex numbers stable under complex conjugation, a nonzero real
-polynomial `p` is the product `b * c` of two coprime real polynomials, `b` all of whose complex
-roots lie in `S` and `c` none of whose complex roots lies in `S`. -/
-theorem exists_eq_mul_of_forall_conj_mem {S : Set ℂ} (hS : ∀ z ∈ S, conj z ∈ S) {p : ℝ[X]}
-    (hp : p ≠ 0) :
-    ∃ b c : ℝ[X], p = b * c ∧ IsCoprime b c ∧ (∀ z : ℂ, aeval z b = 0 → z ∈ S) ∧
-      ∀ z : ℂ, aeval z c = 0 → z ∉ S := by
-  suffices ∃ b c : ℝ[X], p = b * c ∧ (∀ z : ℂ, aeval z b = 0 → z ∈ S) ∧
-      ∀ z : ℂ, aeval z c = 0 → z ∉ S by
-    obtain ⟨b, c, h, hb, hc⟩ := this
-    exact ⟨b, c, h, isCoprime_of_forall_aeval_eq_zero_mem hb hc, hb, hc⟩
-  induction p using UniqueFactorizationMonoid.induction_on_prime with
-  | h₁ => exact absurd rfl hp
-  | h₂ u hu =>
-    refine ⟨u, 1, (mul_one u).symm, fun z hz => ?_, by simp⟩
-    exact absurd hz ((hu.map (aeval z)).ne_zero)
-  | h₃ q a hq ha ih =>
-    obtain ⟨b, c, rfl, hb, hc⟩ := ih hq
-    by_cases haS : ∀ z : ℂ, aeval z a = 0 → z ∈ S
-    · refine ⟨a * b, c, (mul_assoc _ _ _).symm, fun z hz => ?_, hc⟩
-      rw [map_mul, mul_eq_zero] at hz
-      exact hz.elim (haS z) (hb z)
-    · push Not at haS
-      obtain ⟨z, hz, hzS⟩ := haS
-      refine ⟨b, a * c, by ring, hb, fun w hw => ?_⟩
-      rw [map_mul, mul_eq_zero] at hw
-      refine hw.elim (fun hw => ?_) (hc w)
-      rcases ha.irreducible.eq_or_eq_conj_of_aeval_eq_zero hz hw with rfl | rfl
-      · exact hzS
-      · exact fun h => hzS (by simpa using hS _ h)
-
-end Polynomial
+end
