@@ -43,6 +43,8 @@ polar coordinates on the fibres. The inverse sends a nonzero vector `v` to its n
 
 * `SymplecticGeometry.Bundle.contMDiff_sphereScale`: `sphereScale` is smooth on `S × ℝ`.
 * `SymplecticGeometry.Bundle.norm_sphereScale`: `‖sphereScale (φ, r)‖ = |r|`.
+* `SymplecticGeometry.Bundle.sphereScale_homeomorph_normalizedFrame`: every vector `v` is
+  `sphereScale (normalizedFrame v, ‖v‖)`.
 * `SymplecticGeometry.Bundle.sphereScale_homeomorph_op_smul`: acting by `z : Circle` on the frame
   multiplies `sphereScale` by `z`.
 
@@ -108,6 +110,20 @@ theorem sphereScale_snd_eq_zero_iff (p : ManifoldTotalSpace Circle (Fiber ℂ F 
     (sphereScale p).snd = 0 ↔ p.2 = 0 := by
   rw [← norm_eq_zero, norm_sphereScale, abs_eq_zero]
 
+/-- The scaling map sends the normalized frame of a vector `v` and the norm of `v` back to `v`.
+This holds for every `v`, the zero vector included. -/
+theorem sphereScale_homeomorph_normalizedFrame [NormedAddCommGroup F] [NormedSpace ℂ F]
+    [TopologicalSpace B] [FiberBundle F V] [VectorBundle ℂ F V] [Fact (finrank ℂ F = 1)]
+    [∀ x, IsScalarTower ℝ ℂ (V x)] (v : TotalSpace F V) :
+    sphereScale (ManifoldTotalSpace.homeomorph _ _ ⟨v.proj, normalizedFrame (F := F) v.snd⟩,
+      ‖v.snd‖) = v := by
+  rw [sphereScale_homeomorph]
+  refine TotalSpace.ext rfl (heq_of_eq ?_)
+  obtain h | h := eq_or_ne v.snd 0
+  · simp [h]
+  · rw [frame_normalizedFrame_one h, RCLike.real_smul_eq_coe_smul (K := ℂ), smul_smul,
+      RCLike.ofReal_eq_complex_ofReal, mul_inv_cancel₀ (by simpa using h), one_smul]
+
 section Smooth
 
 variable {EB HB : Type*} [NormedAddCommGroup EB] [NormedSpace ℝ EB] [TopologicalSpace HB]
@@ -156,15 +172,7 @@ def sphereScalePartialDiffeomorph :
       (TotalSpace.ext rfl (heq_of_eq ?_))) ?_
     · rw [normalizedFrame_smul_of_pos hr, normalizedFrame_frame_one]
     · simp [norm_smul, abs_of_pos hr]
-  right_inv' v hv := by
-    rw [sphereScale_homeomorph]
-    refine TotalSpace.ext rfl (heq_of_eq ?_)
-    dsimp only
-    rw [frame_normalizedFrame_one (mem_zeroSectionCompl.1 hv),
-      RCLike.real_smul_eq_coe_smul (K := ℂ), smul_smul]
-    exact (congrArg (· • v.snd) (mul_inv_cancel₀
-      (Complex.ofReal_ne_zero.2 (norm_ne_zero_iff.2 (mem_zeroSectionCompl.1 hv))))).trans
-      (one_smul _ _)
+  right_inv' v _ := sphereScale_homeomorph_normalizedFrame v
   open_source := isOpen_univ.prod isOpen_Ioi
   open_target := isOpen_zeroSectionCompl _ _
   contMDiffOn_toFun := (contMDiff_sphereScale I n).contMDiffOn
