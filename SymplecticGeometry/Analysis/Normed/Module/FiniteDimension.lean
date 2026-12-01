@@ -26,8 +26,8 @@ Dually, a surjective map between Banach spaces bounds the norm of a linear form 
   `‖v‖ ≤ C * ‖L x v‖` for every `x ∈ K` and every `v : E`.
 * `IsCompact.exists_antilipschitzWith_of_continuousOn`: there is `C > 0` such that every `L x`,
   `x ∈ K`, is `AntilipschitzWith C`.
-* `ContinuousWithinAt.eventually_norm_le_mul_norm_apply`: a bound `‖v‖ ≤ C * ‖L x₀ v‖` gives
-  `‖v‖ ≤ 2 * C * ‖L x v‖` for `x ∈ s` near `x₀`, if `L` is continuous within `s` at `x₀`.
+* `Filter.Tendsto.eventually_norm_le_mul_norm_apply`: if `L` tends to `T` along a filter `l`, a
+  bound `‖v‖ ≤ C * ‖T v‖` gives `‖v‖ ≤ 2 * C * ‖L x v‖` eventually along `l`.
 * `ContinuousWithinAt.exists_eventually_norm_le_mul_norm_comp`: the dual statement for onto maps
   between Banach spaces, near a point. If `L` is continuous at `x₀` and `L x₀` is onto, then
   `‖ℓ‖ ≤ C * ‖ℓ.comp (L x)‖` for every linear form `ℓ` and every `x` near `x₀`.
@@ -40,8 +40,8 @@ from injectivity by `LinearMap.injective_iff_antilipschitz`, and makes the const
 
 The dual bound at `x₀` comes from the open mapping theorem
 (`ContinuousLinearMap.exists_preimage_norm_le`). It passes to nearby `x` by
-`ContinuousWithinAt.eventually_norm_le_mul_norm_apply`, applied to the family `ℓ ↦ ℓ.comp (L x)`
-of maps on the dual. That lemma states on its own the perturbation step that Tau Ceti's
+`Filter.Tendsto.eventually_norm_le_mul_norm_apply`, applied to the family `ℓ ↦ ℓ.comp (L x)` of
+maps on the dual. That lemma states on its own the perturbation step that Tau Ceti's
 `IsCompact.exists_forall_norm_le_mul_norm_apply` proves inside its proof, and its proof follows
 that step.
 -/
@@ -81,29 +81,29 @@ theorem exists_antilipschitzWith_of_continuousOn (hK : IsCompact K)
 
 end IsCompact
 
-omit [CompleteSpace 𝕜] [FiniteDimensional 𝕜 E] in
-/-- **A lower bound survives small perturbations.** If `L : X → E →L[𝕜] F` is continuous within
-`s` at `x₀` in operator norm and `‖v‖ ≤ C * ‖L x₀ v‖` for every `v`, then
-`‖v‖ ≤ 2 * C * ‖L x v‖` for every `v` and every `x ∈ s` near `x₀`. -/
-theorem ContinuousWithinAt.eventually_norm_le_mul_norm_apply {s : Set X} {x₀ : X} {C : ℝ}
-    (hL : ContinuousWithinAt L s x₀) (hC : ∀ v, ‖v‖ ≤ C * ‖L x₀ v‖) :
-    ∀ᶠ x in 𝓝[s] x₀, ∀ v, ‖v‖ ≤ 2 * C * ‖L x v‖ := by
+omit [CompleteSpace 𝕜] [FiniteDimensional 𝕜 E] [TopologicalSpace X] in
+/-- **A lower bound survives small perturbations.** If `L : X → E →L[𝕜] F` tends to `T` along a
+filter `l` in operator norm and `‖v‖ ≤ C * ‖T v‖` for every `v`, then, eventually along `l`,
+`‖v‖ ≤ 2 * C * ‖L x v‖` for every `v`. -/
+theorem Filter.Tendsto.eventually_norm_le_mul_norm_apply {l : Filter X} {T : E →L[𝕜] F}
+    {C : ℝ} (hL : Filter.Tendsto L l (𝓝 T)) (hC : ∀ v, ‖v‖ ≤ C * ‖T v‖) :
+    ∀ᶠ x in l, ∀ v, ‖v‖ ≤ 2 * C * ‖L x v‖ := by
   rcases le_or_gt C 0 with hC0 | hC0
   · -- Then `E` is trivial: every `v` has `‖v‖ ≤ 0`.
     refine Filter.Eventually.of_forall fun x v ↦ ?_
     have hv : v = 0 := norm_le_zero_iff.1 <| (hC v).trans <|
       mul_nonpos_of_nonpos_of_nonneg hC0 (norm_nonneg _)
     simp [hv]
-  -- Near `x₀`, `L x - L x₀` is small compared with `1 / C`, which costs a factor `2`.
-  have hlim : Filter.Tendsto (fun x ↦ ‖L x - L x₀‖) (𝓝[s] x₀) (𝓝 0) := by
-    simpa using tendsto_iff_norm_sub_tendsto_zero.1 hL.tendsto
+  -- Eventually `L x - T` is small compared with `1 / C`, which costs a factor `2`.
+  have hlim : Filter.Tendsto (fun x ↦ ‖L x - T‖) l (𝓝 0) := by
+    simpa using tendsto_iff_norm_sub_tendsto_zero.1 hL
   filter_upwards [hlim.eventually (gt_mem_nhds (inv_pos.2 (by positivity : (0 : ℝ) < 2 * C)))]
     with x hx v
-  have h₁ : ‖L x₀ v‖ ≤ ‖L x v‖ + ‖L x - L x₀‖ * ‖v‖ :=
-    calc ‖L x₀ v‖ = ‖L x v - (L x - L x₀) v‖ := by simp
-      _ ≤ ‖L x v‖ + ‖(L x - L x₀) v‖ := norm_sub_le _ _
-      _ ≤ ‖L x v‖ + ‖L x - L x₀‖ * ‖v‖ := by gcongr; exact (L x - L x₀).le_opNorm v
-  have h₂ : C * ‖L x - L x₀‖ ≤ 1 / 2 := by
+  have h₁ : ‖T v‖ ≤ ‖L x v‖ + ‖L x - T‖ * ‖v‖ :=
+    calc ‖T v‖ = ‖L x v - (L x - T) v‖ := by simp
+      _ ≤ ‖L x v‖ + ‖(L x - T) v‖ := norm_sub_le _ _
+      _ ≤ ‖L x v‖ + ‖L x - T‖ * ‖v‖ := by gcongr; exact (L x - T).le_opNorm v
+  have h₂ : C * ‖L x - T‖ ≤ 1 / 2 := by
     have h := mul_le_mul_of_nonneg_left hx.le (by positivity : (0 : ℝ) ≤ 2 * C)
     rw [mul_inv_cancel₀ (by positivity)] at h
     linarith
@@ -133,7 +133,7 @@ theorem ContinuousWithinAt.exists_eventually_norm_le_mul_norm_comp [CompleteSpac
     (ContinuousLinearMap.compL 𝕜 E F 𝕜).flip.continuous.continuousAt.comp_continuousWithinAt hL
   refine ⟨2 * C, ?_⟩
   simpa only [ContinuousLinearMap.flip_apply, ContinuousLinearMap.compL_apply] using
-    hM.eventually_norm_le_mul_norm_apply (C := C) (by
+    hM.tendsto.eventually_norm_le_mul_norm_apply (C := C) (by
       simpa only [ContinuousLinearMap.flip_apply, ContinuousLinearMap.compL_apply] using h₀)
 
 end
