@@ -59,21 +59,12 @@ variable {M : Type} [TopologicalSpace M] [ChartedSpace (Fin 2 → ℂ) M] [T2Spa
   {c : BlowupChart (n := 1) M p₀} {B : Finset M} {π : B.complOpens → ℙ ℂ (Fin 2 → ℂ)}
   {g : GL (Fin 2) ℂ} {t : ℙ ℂ (Fin 2 → ℂ)}
 
-/-- A point of the blowup is in the fibre closure of the pencil map over `t` exactly when it is a
-point of `blowdownPreimage c B`, or it is not and the pencil map sends it to `t`. -/
-theorem mem_fiberClosure_pencilMap_iff {x : Blowup c} :
-    x ∈ fiberClosure (blowdownPreimage c B)
-        (fun y : (blowdownPreimage c B).complOpens ↦ pencilMap c π g y) t ↔
-      x ∈ blowdownPreimage c B ∨ x ∉ blowdownPreimage c B ∧ pencilMap c π g x = t := by
-  rw [mem_fiberClosure_iff]
-  simp only [Finset.mem_complOpens, exists_prop]
-
 /-- The point of the exceptional divisor over the line `g⁻¹ • t` lies in the fibre closure of the
 pencil map of the blowup over `t`. -/
 theorem ofDirection_mem_fiberClosure_pencilMap :
     ofDirection c (g⁻¹ • t) ∈ fiberClosure (blowdownPreimage c B)
       (fun y : (blowdownPreimage c B).complOpens ↦ pencilMap c π g y) t := by
-  refine mem_fiberClosure_pencilMap_iff.2 (.inr ⟨fun h ↦ ?_, ?_⟩)
+  refine mem_fiberClosure_comp_val_iff.2 (.inr ⟨fun h ↦ ?_, ?_⟩)
   · exact notMem_exceptionalDivisor_of_mem_blowdownPreimage h
       (ofDirection_mem_exceptionalDivisor c _)
   · rw [pencilMap_ofDirection, smul_inv_smul]
@@ -89,7 +80,7 @@ theorem fiberClosure_pencilMap_inter_exceptionalDivisor :
     ⟨ofDirection_mem_fiberClosure_pencilMap, ofDirection_mem_exceptionalDivisor c _⟩)
   rintro x ⟨hx, hD⟩
   obtain ⟨ℓ, rfl⟩ := (exceptionalDivisor_def c ▸ hD : x ∈ range (ofDirection c))
-  rcases mem_fiberClosure_pencilMap_iff.1 hx with h | ⟨-, h⟩
+  rcases mem_fiberClosure_comp_val_iff.1 hx with h | ⟨-, h⟩
   · exact absurd (ofDirection_mem_exceptionalDivisor c ℓ)
       (notMem_exceptionalDivisor_of_mem_blowdownPreimage h)
   · rw [pencilMap_ofDirection] at h
@@ -104,7 +95,7 @@ theorem mapsTo_blowdown_fiberClosure_pencilMap (hp₀ : p₀ ∈ B) :
       (fiberClosure B π t) := by
   intro x hx
   rw [mem_fiberClosure_iff]
-  rcases mem_fiberClosure_pencilMap_iff.1 hx with h | ⟨h, ht⟩
+  rcases mem_fiberClosure_comp_val_iff.1 hx with h | ⟨h, ht⟩
   · exact .inl (mem_blowdownPreimage.1 h).1
   by_cases hD : x ∈ exceptionalDivisor c
   · exact .inl (((blowdown_eq_center_iff c).2 hD).symm ▸ hp₀)
@@ -119,13 +110,12 @@ theorem surjOn_blowdown_fiberClosure_pencilMap :
     SurjOn (blowdown c) (fiberClosure (blowdownPreimage c B)
       (fun y : (blowdownPreimage c B).complOpens ↦ pencilMap c π g y) t)
       (fiberClosure B π t) := by
-  classical
   intro y hy
   by_cases hy₀ : y = p₀
   · exact ⟨_, ofDirection_mem_fiberClosure_pencilMap, by rw [blowdown_ofDirection, hy₀]⟩
   obtain ⟨x, hxD, rfl⟩ : ∃ x ∉ exceptionalDivisor c, blowdown c x = y :=
     ⟨_, inl_notMem_exceptionalDivisor c ⟨y, (mem_puncturedOpens c).2 hy₀⟩, blowdown_inl c _⟩
-  refine ⟨x, mem_fiberClosure_pencilMap_iff.2 ?_, rfl⟩
+  refine ⟨x, mem_fiberClosure_comp_val_iff.2 ?_, rfl⟩
   rcases mem_fiberClosure_iff.1 hy with h | ⟨hB, ht⟩
   · exact .inl (mem_blowdownPreimage.2 ⟨h, hy₀⟩)
   · refine .inr ⟨fun h ↦ Finset.mem_complOpens.1 hB (mem_blowdownPreimage.1 h).1, ?_⟩
@@ -200,6 +190,27 @@ theorem coe_fiberClosureHomeomorph_apply (hp₀ : p₀ ∈ B)
       (fun y : (blowdownPreimage c B).complOpens ↦ pencilMap c π g y) t) :
     (fiberClosureHomeomorph c π g t hp₀ hπs hπ x : M) = blowdown c x :=
   (rfl)
+
+/-- The inverse of `fiberClosureHomeomorph` is a section of the blowdown. -/
+@[simp]
+theorem blowdown_fiberClosureHomeomorph_symm_apply (hp₀ : p₀ ∈ B)
+    (hπs : ContMDiff 𝓘(ℝ, Fin 2 → ℂ) 𝓘(ℝ, Fin 1 → ℂ) ∞ π)
+    (hπ : ∀ x : B.complOpens, (x : M) ∈ c.source → ∀ hx : c x ≠ 0, π x = g • mk ℂ (c x) hx)
+    (y : fiberClosure B π t) :
+    blowdown c ((fiberClosureHomeomorph c π g t hp₀ hπs hπ).symm y) = y := by
+  rw [← coe_fiberClosureHomeomorph_apply hp₀ hπs hπ, Homeomorph.apply_symm_apply]
+
+/-- The inverse of `fiberClosureHomeomorph` sends the centre `p₀` to the point of the exceptional
+divisor over the line `g⁻¹ • t`. -/
+theorem fiberClosureHomeomorph_symm_center (hp₀ : p₀ ∈ B)
+    (hπs : ContMDiff 𝓘(ℝ, Fin 2 → ℂ) 𝓘(ℝ, Fin 1 → ℂ) ∞ π)
+    (hπ : ∀ x : B.complOpens, (x : M) ∈ c.source → ∀ hx : c x ≠ 0, π x = g • mk ℂ (c x) hx) :
+    (fiberClosureHomeomorph c π g t hp₀ hπs hπ).symm
+        ⟨p₀, mem_fiberClosure_iff.2 (.inl hp₀)⟩ =
+      ⟨ofDirection c (g⁻¹ • t), ofDirection_mem_fiberClosure_pencilMap⟩ := by
+  rw [Homeomorph.symm_apply_eq]
+  ext
+  rw [coe_fiberClosureHomeomorph_apply, blowdown_ofDirection]
 
 end Blowup
 
