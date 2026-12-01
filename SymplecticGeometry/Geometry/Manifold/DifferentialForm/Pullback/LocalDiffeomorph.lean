@@ -344,14 +344,14 @@ open scoped ContDiff
 
 variable {E'' H'' N : Type*} [NormedAddCommGroup E''] [NormedSpace ℝ E''] [TopologicalSpace H'']
   {I'' : ModelWithCorners ℝ E'' H''} [TopologicalSpace N] [ChartedSpace H'' N]
-  [IsManifold I ∞ M] [IsManifold I' ∞ M']
+  [IsManifold I 1 M] [IsManifold I' 1 M']
 
 /-- Let `f : M → M'` be a `C^n` local diffeomorphism at `x`, with `n ≠ 0`, let `h : M → N` agree
 with `g ∘ f` near `x`, and let the two-form `τ` at `x` be the pull-back of `σ` at `f x` by the
 derivative of `f`. Then `τ` is nondegenerate on the kernel of the derivative of `h` at `x` if and
 only if `σ` is nondegenerate on the kernel of the derivative of `g` at `f x`. -/
 theorem nondegenerate_restrict_ker_mfderiv_iff_of_isLocalDiffeomorphAt (hn : n ≠ 0)
-    (hf : IsLocalDiffeomorphAt I I' n f x) {τ : SmoothTwoForm I M} {σ : SmoothTwoForm I' M'}
+    (hf : IsLocalDiffeomorphAt I I' n f x) {τ : SmoothForm I M ℝ 2} {σ : SmoothForm I' M' ℝ 2}
     (hτ : ∀ v w, τ.eval₂ x v w = σ.eval₂ (f x) (mfderiv I I' f x v) (mfderiv I I' f x w))
     {g : M' → N} {h : M → N} (hh : h =ᶠ[𝓝 x] g ∘ f) :
     ((τ.bilinFormAt x).restrict (mfderiv I I'' h x).ker).Nondegenerate ↔
@@ -374,7 +374,7 @@ the pull-back of the two-form `σ` along `f` is nondegenerate on the kernel of t
 `g ∘ f` at `x` if and only if `σ` is nondegenerate on the kernel of the derivative of `g` at
 `f x`. -/
 theorem nondegenerate_restrict_ker_mfderiv_mpullback_comp_iff (hfc : ContMDiff I I' ∞ f)
-    (hn : n ≠ 0) (hf : IsLocalDiffeomorphAt I I' n f x) (σ : SmoothTwoForm I' M') (g : M' → N) :
+    (hn : n ≠ 0) (hf : IsLocalDiffeomorphAt I I' n f x) (σ : SmoothForm I' M' ℝ 2) (g : M' → N) :
     (((SmoothForm.mpullback f hfc σ).bilinFormAt x).restrict
         (mfderiv I I'' (g ∘ f) x).ker).Nondegenerate ↔
       ((σ.bilinFormAt (f x)).restrict (mfderiv I' I'' g (f x)).ker).Nondegenerate :=
