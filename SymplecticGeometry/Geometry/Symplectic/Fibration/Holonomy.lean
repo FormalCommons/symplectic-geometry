@@ -259,10 +259,11 @@ theorem hasHamiltonianDiscHolonomy_iff_forall_exists (hn : 1 ≤ n) (hfp : IsPro
   refine ⟨fun h γ hγ ↦ ⟨γ 0, A.mem_baseSet_trivAt _, h γ hγ _ (A.mem_baseSet_trivAt _)⟩,
     fun h γ hγ b₂ hb₂ ↦ ?_⟩
   obtain ⟨b, hb, φ, hφ, hφe⟩ := h γ hγ
-  obtain ⟨ψ, hψ, hψe⟩ := MapFiber.Atlas.hasStructureGroup_iff.1 hH b₂ b (γ 0) hb₂ hb
   have hn' : (n : ℕ∞ω) + 1 ≤ ∞ := by exact_mod_cast le_top
   exact hD.exists_mem_hamiltonianGroup_parallelTransportIn_of_coordChange hn
-    (hA.contMDiff_proj.of_le hn') hfp (hγ.contMDiff.of_le hn') hγ.apply_one hb hb₂ hψ hψe hφ hφe
+    (hA.contMDiff_proj.of_le hn') hfp (hγ.contMDiff.of_le hn') hγ.apply_one hb hb₂
+    (hH.coordChangeDiffeomorph_mem hA hb₂ hb) (Trivialization.coe_coordChangeDiffeomorph ..)
+    hφ hφe
 
 section HolonomyDiffeotopy
 
