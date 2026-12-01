@@ -12,6 +12,7 @@ public import TauCeti.Geometry.Symplectic.SymplecticTransport
 public import SymplecticGeometry.Geometry.Symplectic.Cotangent.Bundle.Induced.Basic
 public import SymplecticGeometry.Geometry.Symplectic.Hamiltonian.MomentMap.Linear
 
+import TauCeti.Analysis.Calculus.FDeriv.ContinuousLinearMap
 import SymplecticGeometry.Geometry.Lie.GroupLieAlgebraLieHom
 import SymplecticGeometry.Geometry.Symplectic.Manifold.TwoForm
 
@@ -640,17 +641,6 @@ theorem form_def :
       D.contMDiff_covectorCLM :=
   (rfl)
 
-/-- The two-form of the local model is the induced form of the covectors `ν`, with their
-smoothness given by that of their components: the form in which the library's lemmas on
-`TauCeti.CotangentBundle.inducedForm` of a family of linear forms take it. -/
-theorem form_eq_inducedForm_of_contMDiff_apply :
-    D.form = inducedForm I G (SmoothForm.mpullback Prod.snd contDiff_snd.contMDiff D.σ.constSmooth)
-      (contMDiff_toContinuousLinearMap_of_contMDiff_apply (E := E) D.contMDiff_covector_apply) := by
-  rw [form_def]
-  -- The two families of continuous linear forms are equal by `covectorCLM_def`, a `rfl`, which
-  -- `congr` closes by itself.
-  congr 1
-
 /-- The two-form of the local model on `G × (A × V)` is closed. -/
 theorem isClosed_form : D.form.IsClosed := by
   rw [form_def]
@@ -685,9 +675,16 @@ theorem eval₂_form_of_tangentSpaceProdEquiv_eq {g : G} {η : A} {v : V}
       D.covector (η, v) ⁅ξ₁, ξ₂⁆ -
         (D.ι𝔪 a₁ + D.ι𝔥 (D.σ.linearMomentMapCompPolar D.ρ v b₁)) ξ₂ +
         (D.ι𝔪 a₂ + D.ι𝔥 (D.σ.linearMomentMapCompPolar D.ρ v b₂)) ξ₁ + D.σ b₁ b₂ := by
-  rw [form_eq_inducedForm_of_contMDiff_apply,
-    eval₂_inducedForm_of_tangentSpaceProdEquiv_eq D.contMDiff_covector_apply _ hu₁ hu₂,
-    fderiv_covector_apply, fderiv_covector_apply, SymplecticForm.eval₂_mpullback_snd_constSmooth]
+  have hc : DifferentiableAt ℝ D.covectorCLM (η, v) :=
+    (contMDiff_iff_contDiff.1 D.contMDiff_covectorCLM).differentiable (by simp) _
+  have hd (ξ : GroupLieAlgebra I G) (a : A) (b : V) :
+      fderiv ℝ D.covectorCLM (η, v) (a, b) ξ =
+        (D.ι𝔪 a + D.ι𝔥 (D.σ.linearMomentMapCompPolar D.ρ v b)) ξ :=
+    (fderiv_clm_apply_const_apply hc ξ (a, b)).symm.trans <| by
+      simp_rw [covectorCLM_apply]
+      exact D.fderiv_covector_apply ξ η a v b
+  rw [form_def, eval₂_inducedForm_of_tangentSpaceProdEquiv_eq D.contMDiff_covectorCLM _ hu₁ hu₂,
+    hd, hd, covectorCLM_apply, SymplecticForm.eval₂_mpullback_snd_constSmooth]
 
 /-- The two-form of the local model at `(1, η, v)`: with `ν = D.covector (η, v)`, it pairs the
 tangent vectors `(ξᵢ, aᵢ, bᵢ)` to

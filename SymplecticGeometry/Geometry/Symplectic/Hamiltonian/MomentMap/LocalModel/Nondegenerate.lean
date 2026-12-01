@@ -9,6 +9,7 @@ public import SymplecticGeometry.Geometry.Symplectic.Hamiltonian.MomentMap.Local
 
 import SymplecticGeometry.Geometry.Symplectic.Manifold.Opens
 import SymplecticGeometry.Geometry.Symplectic.Manifold.TwoForm
+import TauCeti.Analysis.Calculus.FDeriv.ContinuousLinearMap
 import TauCeti.Geometry.Symplectic.Cotangent.Bundle.Induced.Nondegenerate
 
 /-!
