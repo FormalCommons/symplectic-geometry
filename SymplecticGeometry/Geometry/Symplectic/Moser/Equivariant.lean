@@ -12,6 +12,7 @@ import TauCeti.Geometry.Symplectic.Manifold.RelativeMoser.Equivariant
 import TauCeti.Geometry.Manifold.SmoothEmbedding.LocalDiffeomorph
 import TauCeti.Geometry.Symplectic.Manifold.Opens
 import SymplecticGeometry.Geometry.Manifold.GroupAction.Opens
+import TauCeti.Geometry.Manifold.GroupAction.InvariantForm
 import SymplecticGeometry.Topology.Algebra.GroupAction.InvariantCore
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Opens
 import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.OpenSubset
@@ -132,10 +133,11 @@ theorem exists_equivariant_isLocalDiffeomorph_mpullback_eq_of_eq_along
         obtain ⟨q', hq'⟩ := hfG g q
         exact ⟨q', by rw [hf', hf']; exact Subtype.ext (by rw [hcN₀]; exact hq')⟩)
       (h₀.mpullback _ contMDiff_subtypeVal) (hσ.mpullback _ hΨ₀N)
-      (fun g ↦ (SmoothForm.mpullback_eq_iff _).1 (SmoothForm.mpullback_smul_mpullback
-        contMDiff_subtypeVal (fun y ↦ hcN₀ g y) (hσ₀ g)))
-      (fun g ↦ (SmoothForm.mpullback_eq_iff _).1 (SmoothForm.mpullback_smul_mpullback hΨ₀N
-        (fun y ↦ by rw [Function.comp_apply, Function.comp_apply, hcN₀, hΨ₀G]) (hσG g)))
+      (fun g ↦ SmoothForm.mpullback_smul_mpullback_of_map_smul contMDiff_subtypeVal
+        (fun y ↦ hcN₀ g y) ((SmoothForm.mpullback_eq_iff _).1 (hσ₀ g)))
+      (fun g ↦ SmoothForm.mpullback_smul_mpullback_of_map_smul hΨ₀N
+        (fun y ↦ by rw [Function.comp_apply, Function.comp_apply, hcN₀, hΨ₀G])
+        ((SmoothForm.mpullback_eq_iff _).1 (hσG g)))
       (fun q ↦ by
         rw [hf']
         exact (SmoothTwoForm.nondegenerate_bilinFormAt_mpullback_subtype_val_iff _).2 (hnd q))

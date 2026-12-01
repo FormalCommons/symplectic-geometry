@@ -103,9 +103,9 @@ theorem isSymplectic_iff_forall_mpullback_subtypeVal (hcover : IsOpenCover U)
         (SmoothForm.mpullback (Subtype.val : U i → M) contMDiff_subtypeVal σ) := by
   refine ⟨fun h i ↦ h.mpullback_subtype_val (U i), fun h ↦ ⟨?_,
     (isNondegenerate_iff_forall_mpullback_subtypeVal hcover).mpr fun i ↦ (h i).isNondegenerate⟩⟩
-  rw [SmoothForm.isClosed_iff_mem_closedForms,
+  rw [← SmoothForm.mem_closedForms_iff_isClosed,
     SmoothForm.mem_closedForms_iff_forall_mpullback_subtypeVal hcover]
-  exact fun i ↦ (SmoothForm.isClosed_iff_mem_closedForms _).mp (h i).isClosed
+  exact fun i ↦ (h i).isClosed.mem_closedForms
 
 end TauCeti.SmoothTwoForm
 

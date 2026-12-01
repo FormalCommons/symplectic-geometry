@@ -18,6 +18,7 @@ import SymplecticGeometry.Geometry.Manifold.Flow.LevelCrossing
 import SymplecticGeometry.Geometry.Manifold.RegularValue.SublevelBoundary
 import SymplecticGeometry.Geometry.Manifold.Morse.Linearization
 import SymplecticGeometry.Geometry.Manifold.VectorField.Pullback
+import TauCeti.Analysis.Normed.MulAction
 import TauCeti.Geometry.Manifold.Immersion.Differential
 import TauCeti.Geometry.Manifold.MFDeriv.Slice
 import TauCeti.Geometry.Manifold.MFDeriv.Basic
@@ -626,8 +627,7 @@ theorem exists_sphere_existsUnique_flow_apply_mem_range {p : M}
     exact hs.ne hv
   -- The sphere, and its image as the image of the sphere of radius `s` under `ι ∘ L'`.
   set σ : sphere (0 : V) 1 → M := fun u ↦ ι (s • L' u) with hσdef
-  have hus (u : sphere (0 : V) 1) : ‖s • (u : V)‖ = s := by
-    rw [norm_smul, norm_eq_of_mem_sphere u, Real.norm_of_nonneg hs.le, mul_one]
+  have hus (u : sphere (0 : V) 1) : ‖s • (u : V)‖ = s := norm_smul_of_mem_sphere hs.le u
   have hrange (y : M) : y ∈ range σ ↔ ∃ v : V, ‖v‖ = s ∧ ι (L' v) = y := by
     constructor
     · rintro ⟨u, rfl⟩

@@ -102,7 +102,7 @@ private theorem mem_symplecticFormsInClass_of_mextDerivₗ_eq_zero {α : SmoothT
     (hex : ContMDiffTwoForm.tangentEquiv σ - α ∈ exactForms I M 2) :
     σ ∈ symplecticFormsInClass α :=
   mem_symplecticFormsInClass.2
-    ⟨⟨(SmoothForm.isClosed_iff_mem_closedForms _).2
+    ⟨⟨SmoothForm.mem_closedForms_iff_isClosed.1
       ((mem_closedForms_iff_mextDerivₗ_eq_zero (φ := _)).2 hd),
       ContMDiffTwoForm.isNondegenerate_tangentEquiv_iff.2 hσ⟩, hex⟩
 

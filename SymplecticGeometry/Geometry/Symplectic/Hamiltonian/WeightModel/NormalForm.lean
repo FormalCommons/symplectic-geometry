@@ -8,6 +8,7 @@ module
 public import TauCeti.Geometry.Symplectic.Hamiltonian.WeightModel.NormalForm
 public import TauCeti.Geometry.Symplectic.Manifold.SymplecticMap
 public import SymplecticGeometry.LinearAlgebra.Symplectic.Standard.Basic
+import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Pullback.Smooth
 import SymplecticGeometry.Analysis.InnerProductSpace.PiL2
 import SymplecticGeometry.Geometry.Manifold.GroupAction.BoundarylessModel
 import SymplecticGeometry.Geometry.Symplectic.Hamiltonian.WeightModel.Basic
@@ -15,8 +16,9 @@ import SymplecticGeometry.Geometry.Symplectic.Manifold.Darboux
 import TauCeti.Geometry.Manifold.LocalDiffeomorph.Constructions
 import TauCeti.Geometry.Manifold.LocalDiffeomorph.MFDeriv
 import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.MFDeriv
-import SymplecticGeometry.Geometry.Manifold.GroupAction.Opens
+import TauCeti.Geometry.Manifold.GroupAction.InvariantForm
 import SymplecticGeometry.Geometry.Lie.FundamentalVectorField
+import TauCeti.Analysis.SpecialFunctions.Complex.Circle.Basic
 
 /-!
 # The weight chart of a Hamiltonian torus action, with period-one weights
@@ -151,11 +153,7 @@ theorem exists_int_of_mulInvariantExp_eq_one (h : IsWeightChart σ μ p χ α Φ
     {ξ : GroupLieAlgebra I G} (hξ : mulInvariantExp (I := I) ξ = 1) : ∃ m : ℤ, α k ξ = m := by
   have h1 : Circle.exp (2 * π * α k ξ) = 1 := by
     rw [← h.apply_mulInvariantExp, hξ, map_one]
-  obtain ⟨m, hm⟩ := Circle.exp_eq_one.1 h1
-  refine ⟨m, ?_⟩
-  have hπ : (2 * π : ℝ) ≠ 0 := by positivity
-  apply mul_left_cancel₀ hπ
-  rw [hm, mul_comm]
+  exact Real.fourierChar_eq_one_iff.1 (by rwa [Real.fourierChar_apply'])
 
 /-- The target of a weight chart is invariant under the action of `G`. -/
 theorem smul_mem_target (h : IsWeightChart σ μ p χ α Φ r) (g : G) {x : M} (hx : x ∈ Φ.target) :
@@ -373,7 +371,8 @@ theorem exists_weightChart_fundamentalVectorField [BoundarylessManifold I' M]
       (ContMDiffSMul.contMDiff_const_smul (I := I) g) (SmoothForm.mpullback ψ ψ.contMDiff σ) =
         SmoothForm.mpullback ψ ψ.contMDiff σ :=
     have : ContMDiffConstSMul I' ∞ G M := ContMDiffSMul.contMDiffConstSMul I
-    SmoothForm.mpullback_smul_mpullback ψ.contMDiff (hψ g) (hG g)
+    (SmoothForm.mpullback_eq_iff _).2 (SmoothForm.mpullback_smul_mpullback_of_map_smul ψ.contMDiff
+      (hψ g) ((SmoothForm.mpullback_eq_iff _).1 (hG g)))
   have hp' (g : G) : g • ψ.symm p = ψ.symm p := by
     rw [← ψ.symm_apply_apply (g • ψ.symm p), hψ, Diffeomorph.apply_symm_apply, hp]
   obtain ⟨n, χ, α, Φ, r, h⟩ :=

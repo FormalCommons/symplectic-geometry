@@ -7,6 +7,7 @@ module
 
 public import Mathlib.Analysis.InnerProductSpace.Calculus
 public import Mathlib.Geometry.Manifold.Algebra.Structures
+public import Mathlib.Geometry.Manifold.LocalDiffeomorph
 public import Mathlib.Geometry.Manifold.PartitionOfUnity
 public import TauCeti.Analysis.InnerProductSpace.Calculus
 public import TauCeti.Geometry.Manifold.Morse.Hessian
@@ -14,6 +15,8 @@ public import TauCeti.Geometry.Manifold.RegularValue
 public import TauCeti.Geometry.Manifold.SmoothEmbedding.Basic
 import SymplecticGeometry.Analysis.Normed.Group.LocalExtr
 import SymplecticGeometry.Geometry.Manifold.Immersion.Basic
+import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.Basic
+import TauCeti.Geometry.Manifold.LocalDiffeomorph.MFDeriv
 import TauCeti.Geometry.Manifold.Morse.Submersion
 
 /-!
@@ -79,6 +82,15 @@ near `x` only the terms with `x ∈ U i` remain, and each contributes `b i x` ti
 second derivatives, with the same steps. For a smooth partition of unity `φ` on a set containing
 `x`, subordinate to `U`, the sum `∑ᶠ i, φ i • g i` agrees near `x` with such a finite sum, so its
 critical Hessian is positive on `v` too (`SmoothPartitionOfUnity.criticalHessian_finsum_smul_pos`).
+
+For a `C²` partial diffeomorphism `Φ` from a boundaryless manifold `M` onto an open subset of a
+normed space `G`, the critical Hessian of `f` at a critical point `x` in the source of `Φ` is the
+second derivative of `f ∘ Φ.symm` at `Φ x`, applied to the images of the two vectors under `dΦ`
+(`PartialDiffeomorph.criticalHessian_apply_eq_fderiv_fderiv`). This is the form for partial
+diffeomorphisms of `TauCeti.criticalHessian_apply_eq_of_mem_maximalAtlas`; it follows from the
+second-order chain rule `TauCeti.criticalHessian_comp_apply` applied to `Φ.symm`, and
+`PartialDiffeomorph.contMDiffAt_of_contDiffAt_comp_symm` gives the `C²` hypothesis on `f` that
+the chain rule needs.
 
 ## References
 
@@ -434,5 +446,40 @@ theorem criticalHessian_finsum_smul_pos (hφ : φ.IsSubordinate U) (hq : q ∈ s
     ⟨j, (φ.mem_fintsupport_iff q j).mpr (subset_tsupport _ hj.ne'), hj⟩
 
 end SmoothPartitionOfUnity
+
+namespace PartialDiffeomorph
+
+open TauCeti
+
+variable {E H M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [TopologicalSpace H]
+  {I : ModelWithCorners ℝ E H} [TopologicalSpace M] [ChartedSpace H M]
+  {G : Type*} [NormedAddCommGroup G] [NormedSpace ℝ G]
+  {n : WithTop ℕ∞} {f : M → ℝ} {x : M} [I.Boundaryless]
+
+/-- **The critical Hessian read in a partial diffeomorphism onto a normed space.** Let `Φ` be a
+`C^n` partial diffeomorphism from a boundaryless manifold `M` onto an open subset of a normed
+space `G`, with `2 ≤ n`, and `x` a point of its source. If `x` is a critical point of `f` and
+`f ∘ Φ.symm` is `C²` at `Φ x`, the critical Hessian of `f` at `x` is the second derivative of
+`f ∘ Φ.symm` at `Φ x`, evaluated on the images of the two vectors under the differential of `Φ`. -/
+theorem criticalHessian_apply_eq_fderiv_fderiv (Φ : PartialDiffeomorph I 𝓘(ℝ, G) M G n)
+    (hn : 2 ≤ n) (hx : x ∈ Φ.source) (hf : ContDiffAt ℝ 2 (f ∘ Φ.symm) (Φ x))
+    (hcrit : x ∈ criticalPoints I f) (v w : TangentSpace I x) :
+    criticalHessian I f x v w =
+      fderiv ℝ (fderiv ℝ (f ∘ Φ.symm)) (Φ x) (mfderiv I 𝓘(ℝ, G) Φ x v)
+        (mfderiv I 𝓘(ℝ, G) Φ x w) := by
+  have hn0 : n ≠ 0 := by
+    rintro rfl
+    simp at hn
+  have hΦs : ContMDiffAt 𝓘(ℝ, G) I 2 Φ.symm (Φ x) :=
+    (Φ.symm.contMDiffAt (Φ.map_source hx)).of_le hn
+  have hΦx : Φ.symm (Φ x) = x := Φ.left_inv hx
+  have h := criticalHessian_comp_apply hΦx
+    (Φ.contMDiffAt_of_contDiffAt_comp_symm hn hx hf) hΦs hcrit
+    (mfderiv I 𝓘(ℝ, G) Φ x v) (mfderiv I 𝓘(ℝ, G) Φ x w)
+  rw [Φ.mfderiv_symm_apply_mfderiv_apply hn0 hx, Φ.mfderiv_symm_apply_mfderiv_apply hn0 hx,
+    criticalHessian_modelSpace] at h
+  exact h.symm
+
+end PartialDiffeomorph
 
 end
