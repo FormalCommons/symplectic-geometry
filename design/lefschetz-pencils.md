@@ -1155,13 +1155,14 @@ radius of the corrections.
   (over every regular value in `Pencil.lean`).
 - `two_mul_genus_sub_two`: for a regular value with connected fibre
   closure $\Sigma$, embedded by `i`,
-  $2g-2=mk^2+k\langle K\smile a,[M]\rangle$: *Adjunction*'s
+  $2g-2=mk^2-k\langle K\smile a,[M]\rangle$, with the sign that
+  `ERRATA.md` records: *Adjunction*'s
   `TauCeti.SmoothEmbedding.adjunction_formula`, for a compatible structure
   that preserves $T\Sigma$ (the library's
   `TauCeti.SmoothTwoForm.IsNondegenerate.HasSymplecticTangentImages.exists_compatible_mapsTo`),
   with the normal orientations matched by *Adjunction*'s
   `shortExact_orientationAt_normalSpace`, and with $\Sigma\cdot\Sigma=\langle d_\Sigma\smile
-  d_\Sigma,[M]\rangle=k^2m$ and $\langle c_1,i_*[\Sigma]\rangle=k\langle
+  d_\Sigma,[M]\rangle=k^2m$ and $\langle c_1,i_*[\Sigma]\rangle=-k\langle
   c_1\smile a,[M]\rangle$ from *Poincaré duals of submanifolds*
   (`DualClass/Basic.lean`: $d_\Sigma$ restricts to the Euler class of the normal
   bundle; `Orientation/DualClass.lean`), and the invariance of $c_1$ along

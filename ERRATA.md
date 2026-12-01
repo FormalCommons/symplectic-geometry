@@ -160,6 +160,36 @@ Each entry has this form:
   `exists_isWeinsteinDomain_compl_zeroSet`.
 - **Issue:** #12634.
 
+### Sign of the canonical class term in the genus of the regular fibres
+
+- **Where:** `atlas/constructing-symplectic-manifolds.md`, *Donaldson's
+  Lefschetz pencil theorem in dimension four*, the genus of the regular
+  fibre closures; and `two_mul_genus_sub_two` in the section on
+  `Lefschetz/FiberClosure.lean` of `design/lefschetz-pencils.md`.
+- **Error:** a sign convention that follows from the one in the entry
+  below. The page gives $2g-2=mk^2+k\langle K\smile a,[M]\rangle$ for an
+  integral lift $a$ of $[\omega]$ and $K=-c_1(TM,J)$. In the library, the
+  regular fibre closures $\Sigma$ satisfy $i_*[\Sigma]=(-k\,a)\frown[M]$, so
+  $\langle c_1,i_*[\Sigma]\rangle=-k\langle c_1\smile a,[M]\rangle
+  =k\langle K\smile a,[M]\rangle$; adjunction, in the form
+  $2g-2=\Sigma\cdot\Sigma-\langle c_1,i_*[\Sigma]\rangle$, then yields
+  $2g-2=mk^2-k\langle K\smile a,[M]\rangle$. The two formulas differ by
+  $2k\langle K\smile a,[M]\rangle$, which is not zero in general: for
+  $\mathbb CP^2$ with the Fubini–Study form normalized so that a line has
+  area one, the library's lift is minus the hyperplane class $h$ (it pairs
+  with a line as minus the area), $K=-3h$, $m=1$ and
+  $\langle K\smile a,[M]\rangle=3$; the fibres of degree $k$ have genus
+  $(k-1)(k-2)/2$, so $2g-2=k^2-3k$, which the library's formula gives and
+  the page's does not.
+- **Fix:** `two_mul_genus_sub_two` (in
+  `Geometry/Symplectic/Lefschetz/FiberClosure.lean`) states
+  $2g-2=k^2\langle a\smile a,[M]\rangle-k\langle K\smile a,[M]\rangle$ for
+  a closed connected symplectic surface with
+  $(-k\,a)\frown[M]=i_*[\Sigma]$: the page's formula for the opposite
+  pairing of de Rham classes with surfaces, under which the lift is $-a$.
+  The singular-fibre count of the milestone changes in the same way.
+- **Issue:** #12513.
+
 ### Sign of the class of the regular fibres of a Lefschetz pencil
 
 - **Where:** `atlas/constructing-symplectic-manifolds.md`, *Donaldson's
