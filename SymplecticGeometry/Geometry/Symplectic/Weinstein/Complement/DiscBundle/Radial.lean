@@ -212,10 +212,11 @@ theorem discBundleRadialPartialDiffeomorph_target :
 
 /-- The inverse of the radial partial diffeomorphism is that of the polar coordinates, followed
 by the radial time on the radius. -/
+@[simp]
 theorem discBundleRadialPartialDiffeomorph_symm_apply (y : discBundleOpens Q k) :
-    (discBundleRadialPartialDiffeomorph IB Q hk hε).symm y =
-      (((discBundlePolarPartialDiffeomorph IB Q k).symm y).1,
-        radialTime k ε ((discBundlePolarPartialDiffeomorph IB Q k).symm y).2) :=
+    (discBundleRadialPartialDiffeomorph IB Q hk hε).toPartialEquiv.symm y =
+      (((discBundlePolarPartialDiffeomorph IB Q k).toPartialEquiv.symm y).1,
+        radialTime k ε ((discBundlePolarPartialDiffeomorph IB Q k).toPartialEquiv.symm y).2) :=
   (rfl)
 
 /-- At time `0` the radial partial diffeomorphism is the polar map on the slice `r = ε`. -/
