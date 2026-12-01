@@ -21,6 +21,7 @@ import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.LineBund
 import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.GlobalTransversality
 import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.RescaledChart.Unitary
 import SymplecticGeometry.Topology.VectorBundle.OrthonormalFrame
+import TauCeti.Geometry.Manifold.Topology
 
 /-!
 # Symplectic hypersurfaces as zero sets of sections
@@ -52,6 +53,13 @@ nonempty by `zeroSet_nonempty`, its inclusion is `(dim M / 2 - 1)`-connected
 the compatible pair (`TauCeti.SmoothTwoForm.Compatible.eq_riemannianBundle`), which the
 criterion uses.
 
+The same argument applies to sections close to `s k` rather than to `s k` itself
+(`SymplecticGeometry.IsUniformlyTransverse.exists_isPathConnected_zeroSet_of_jetNorm_sub_le`).
+For `k` large, a section with smooth readings whose change from `s k` is small in the jet norms
+of `IsUniformlyTransverse.exists_isNConnected_zeroSet_inclusion_of_jetNorm_sub_le` is smooth
+(`RescaledUnitaryCharts.contMDiffAt_of_contDiffAt_reading`), so its zero set is nonempty, and its
+inclusion is `(dim M / 2 - 1)`-connected, so that zero set is path connected.
+
 Finally the file proves Donaldson's theorem (`SymplecticGeometry.exists_symplecticHypersurface`).
 For a fixed bundle `P` and connection form `α`, a compatible almost complex structure
 (`TauCeti.SmoothTwoForm.IsNondegenerate.exists_compatible`), rescaled unitary charts
@@ -77,6 +85,9 @@ it to integration in higher dimensions.
   `s k` is a nonempty, path connected symplectic submanifold with `(dim M / 2 - 1)`-connected
   inclusion, whose fundamental class is the cap product of the Euler class of `PowerBundle P k`
   with `[M]`.
+* `SymplecticGeometry.IsUniformlyTransverse.exists_isPathConnected_zeroSet_of_jetNorm_sub_le`:
+  for `k` large, every section with smooth readings that is close enough to `s k` in the jet
+  norms has a nonempty, path connected zero set.
 * `SymplecticGeometry.eventually_exists_symplecticSubmanifoldEmbedding_of_isConnectionCurvature`:
   for a Hermitian line bundle `V` with a unitary connection of curvature `-2π σ`, for `k` large
   there is a closed connected symplectic submanifold of codimension two with
@@ -130,6 +141,53 @@ theorem zeroSet_nonempty [CompactSpace M] [Nonempty M] [T2Space M] {n : ℕ}
   have hex := smul_curvature_mem_exactForms_of_ne_zero α k hα hs h0
   rw [hασ, smul_smul, Submodule.smul_mem_iff _ (by simp [hk, Real.pi_ne_zero])] at hex
   exact hσ.notMem_exactForms hn hn₀ hex
+
+section SmallChange
+
+variable [CompactSpace M] [T2Space M] [ConnectedSpace M]
+  {σ : SmoothTwoForm I M} {J : SmoothAlmostComplexStructure I M}
+  {α : SmoothForm (I.prod (𝓡 1)) (ManifoldTotalSpace Circle P) ℝ 1} {k₀ : ℕ} {ρ₀ : ℝ}
+  [RiemannianBundle (fun x : M ↦ TangentSpace I x)] {ι : Type*} [Fintype ι]
+
+/-- **Path connected zero sets of small changes of a uniformly transverse sequence.** Let `M` be
+closed and connected, of real dimension `2 (n + 2)`, with a nondegenerate two-form `σ`, the
+metric `g(v, w) = σ(v, J w)` and a circle connection `α` of curvature `-2π σ`, and let `s₀` be
+asymptotically holomorphic and uniformly transverse with constant `η > 0`. There is `lam₀ > 0`
+such that, for `k` large, every section `s` of `PowerBundle P k` whose readings are smooth at
+the centres of the charts, and whose change `s - s₀ k` has `1`-jet norm at most `lam₀` everywhere
+and `2`-jet norm at most `lam₀` wherever `η / 4 ≤ N y`, for a function `N` with
+`‖s₀ k y‖ ≤ N y`, has a path connected zero set; in particular this zero set is nonempty. -/
+theorem IsUniformlyTransverse.exists_isPathConnected_zeroSet_of_jetNorm_sub_le {n : ℕ}
+    (hn : finrank ℝ E = 2 * (n + 2)) (D : RescaledUnitaryCharts P σ J α ι k₀ ρ₀)
+    (hg : ∀ (y : M) (v w : TangentSpace I y), inner ℝ v w = σ.eval₂ y v (J y w))
+    (hσ : σ.IsNondegenerate) (hα : IsCircleConnectionForm α)
+    (hασ : hα.curvature = -(2 * Real.pi) • σ) (hρ₀ : 0 < ρ₀) {η : ℝ} (hη : 0 < η)
+    {s₀ : ∀ k : ℕ, Π y, PowerBundle P k y} (hs₀ : D.IsAsymptoticallyHolomorphic s₀)
+    (ht : IsUniformlyTransverse J α η s₀) :
+    ∃ lam₀ > 0, ∀ᶠ k : ℕ in Filter.atTop,
+      ∀ (s : Π y, PowerBundle P k y) (N : M → ℝ), (∀ y, ‖s₀ k y‖ ≤ N y) →
+      (∀ y, ContDiffAt ℝ ∞ (D.reading k y s) 0) →
+      (∀ y, D.jetNorm k 1 (fun y ↦ s y - s₀ k y) y ≤ lam₀) →
+      (∀ y, η / 4 ≤ N y → D.jetNorm k 2 (fun y ↦ s y - s₀ k y) y ≤ lam₀) →
+      IsPathConnected {x | s x = 0} := by
+  obtain ⟨lam₀, hlam₀, h⟩ :=
+    ht.exists_isNConnected_zeroSet_inclusion_of_jetNorm_sub_le D hg hα hρ₀ hη hs₀
+  refine ⟨lam₀, hlam₀, (h.and (Filter.eventually_ge_atTop (max k₀ 1))).mono
+    fun k ⟨hk, hk₁⟩ s N hN hsr h₁ h₂ ↦ ?_⟩
+  have hk₀ : k₀ ≤ k := le_of_max_le_left hk₁
+  have hk0 : k ≠ 0 := by have := le_of_max_le_right hk₁; omega
+  have hsm : ContMDiff I (I.prod 𝓘(ℝ, PowerModel k)) ∞
+      (fun x ↦ TotalSpace.mk' (PowerModel k) x (s x)) := fun x ↦
+    D.contMDiffAt_of_contDiffAt_reading hρ₀ hk₀ hk0 (hsr x)
+  have hne : {x | s x = 0}.Nonempty :=
+    zeroSet_nonempty hn (by omega) hσ hα hασ (by exact_mod_cast hk0) hsm
+  have hconn := hk s N hN hsr h₁ h₂ hne
+  rw [hn, show 2 * (n + 2) / 2 - 1 = n + 1 by omega] at hconn
+  have : PathConnectedSpace M := I.pathConnectedSpace M
+  have : PathConnectedSpace {x | s x = 0} := (hconn.pathConnectedSpace_iff (by omega)).2 this
+  exact isPathConnected_iff_pathConnectedSpace.2 this
+
+end SmallChange
 
 section Assembly
 

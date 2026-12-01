@@ -5,37 +5,25 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import SymplecticGeometry.Geometry.Manifold.FiberBundle.Principal.CircleConnection
-public import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.Connectivity
+public import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.Hypersurface
 public import SymplecticGeometry.Geometry.Symplectic.Lefschetz.Perturbation.FiberZeroSet
-import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.Hypersurface
-import SymplecticGeometry.Topology.Homotopy.HomotopyGroup.ConnectedMap.PathConnected
-import TauCeti.Geometry.Manifold.Topology
 
 /-!
 # Connected fibre closures of perturbed pencils
 
-On a closed connected manifold `M` of real dimension `2 (n + 2)`, with a compatible pair
-`(σ, J)` and a circle connection `α` of curvature `-2π σ`, let `s₀` be a sequence of pairs of
+On a closed connected manifold `M` of real dimension `2 (n + 2)`, with a nondegenerate two-form
+`σ` and a circle connection `α` of curvature `-2π σ`, let `s₀` be a sequence of pairs of
 sections of `PowerBundle P k` whose components are asymptotically holomorphic and uniformly
 transverse. This file shows that the pencils obtained from small changes of `s₀ k`, as
 `SymplecticGeometry.RescaledUnitaryCharts.exists_isLefschetzPencil_pencilMap` produces them,
 have path connected fibre closures over `[0 : 1]` and `[1 : 0]`, for `k` large.
 
-* `SymplecticGeometry.IsUniformlyTransverse.exists_isPathConnected_zeroSet_of_jetNorm_sub_le`:
-  for one asymptotically holomorphic, uniformly transverse sequence `s₀`, there is `lam₀ > 0`
-  such that for `k` large every section `s` with smooth readings whose change `s - s₀ k` is
-  bounded by `lam₀` in the `1`-jet norm everywhere, and in the `2`-jet norm where
-  `η / 4 ≤ N y` for some `N ≥ ‖s₀ k‖`, has a path connected zero set. The zero set is nonempty
-  (`SymplecticGeometry.zeroSet_nonempty`), its inclusion is `(dim M / 2 - 1)`-connected
-  (`IsUniformlyTransverse.exists_isNConnected_zeroSet_inclusion_of_jetNorm_sub_le`), and `M` is
-  path connected, so the zero set is too (`ContinuousMap.IsNConnected.pathConnectedSpace_iff`).
-  This follows the proof of `SymplecticGeometry.IsUniformlyTransverse.eventually_zeroSet`.
-* `SymplecticGeometry.RescaledUnitaryCharts.exists_isPathConnected_fiberClosure_pencilMap`: the
-  statement for pairs. By `SymplecticGeometry.fiberClosure_pencilMap_mk_eq` the fibre closures
-  over `[0 : 1]` and `[1 : 0]` are the zero sets of the two components of the changed pair, and
-  the result for one section applies to each component, with `N y = ‖s₀ k y‖`. The hypotheses
-  are in the form of the conclusion of `exists_isLefschetzPencil_pencilMap`.
+* `SymplecticGeometry.RescaledUnitaryCharts.exists_isPathConnected_fiberClosure_pencilMap`: by
+  `SymplecticGeometry.fiberClosure_pencilMap_mk_eq` the fibre closures over `[0 : 1]` and
+  `[1 : 0]` are the zero sets of the two components of the changed pair, and
+  `SymplecticGeometry.IsUniformlyTransverse.exists_isPathConnected_zeroSet_of_jetNorm_sub_le`
+  applies to each component, with `N y = ‖s₀ k y‖`. The hypotheses are in the form of the
+  conclusion of `exists_isLefschetzPencil_pencilMap`.
 
 ## References
 
@@ -58,50 +46,12 @@ variable {E H M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimen
   [PrincipalBundle Circle P] [ContMDiffFiberBundle ∞ Circle P I (𝓡 1)]
   {σ : SmoothTwoForm I M} {J : SmoothAlmostComplexStructure I M}
   {α : SmoothForm (I.prod (𝓡 1)) (ManifoldTotalSpace Circle P) ℝ 1} {k₀ : ℕ} {ρ₀ : ℝ}
-  [RiemannianBundle (fun x : M ↦ TangentSpace I x)] {ι : Type*} [Fintype ι]
-
-/-- **Path connected zero sets of small changes of a uniformly transverse sequence.** Let `M` be
-closed and connected, of real dimension `2 (n + 2)`, with a nondegenerate two-form `σ`, the
-metric `g(v, w) = σ(v, J w)` and a circle connection `α` of curvature `-2π σ`, and let `s₀` be
-asymptotically holomorphic and uniformly transverse with constant `η > 0`. There is `lam₀ > 0`
-such that, for `k` large, every section `s` of `PowerBundle P k` whose readings are smooth at
-the centres of the charts, and whose change `s - s₀ k` has `1`-jet norm at most `lam₀` everywhere
-and `2`-jet norm at most `lam₀` wherever `η / 4 ≤ N y`, for a function `N` with
-`‖s₀ k y‖ ≤ N y`, has a path connected zero set; in particular this zero set is nonempty. -/
-theorem IsUniformlyTransverse.exists_isPathConnected_zeroSet_of_jetNorm_sub_le {n : ℕ}
-    (hn : finrank ℝ E = 2 * (n + 2)) (D : RescaledUnitaryCharts P σ J α ι k₀ ρ₀)
-    (hg : ∀ (y : M) (v w : TangentSpace I y), inner ℝ v w = σ.eval₂ y v (J y w))
-    (hσ : σ.IsNondegenerate) (hα : IsCircleConnectionForm α)
-    (hασ : hα.curvature = -(2 * Real.pi) • σ) (hρ₀ : 0 < ρ₀) {η : ℝ} (hη : 0 < η)
-    {s₀ : ∀ k : ℕ, Π y, PowerBundle P k y} (hs₀ : D.IsAsymptoticallyHolomorphic s₀)
-    (ht : IsUniformlyTransverse J α η s₀) :
-    ∃ lam₀ > 0, ∀ᶠ k : ℕ in Filter.atTop,
-      ∀ (s : Π y, PowerBundle P k y) (N : M → ℝ), (∀ y, ‖s₀ k y‖ ≤ N y) →
-      (∀ y, ContDiffAt ℝ ∞ (D.reading k y s) 0) →
-      (∀ y, D.jetNorm k 1 (fun y ↦ s y - s₀ k y) y ≤ lam₀) →
-      (∀ y, η / 4 ≤ N y → D.jetNorm k 2 (fun y ↦ s y - s₀ k y) y ≤ lam₀) →
-      IsPathConnected {x | s x = 0} := by
-  obtain ⟨lam₀, hlam₀, h⟩ :=
-    ht.exists_isNConnected_zeroSet_inclusion_of_jetNorm_sub_le D hg hα hρ₀ hη hs₀
-  refine ⟨lam₀, hlam₀, (h.and (Filter.eventually_ge_atTop (max k₀ 1))).mono
-    fun k ⟨hk, hk₁⟩ s N hN hsr h₁ h₂ ↦ ?_⟩
-  have hk₀ : k₀ ≤ k := le_of_max_le_left hk₁
-  have hk0 : k ≠ 0 := by have := le_of_max_le_right hk₁; omega
-  have hsm : ContMDiff I (I.prod 𝓘(ℝ, PowerModel k)) ∞
-      (fun x ↦ TotalSpace.mk' (PowerModel k) x (s x)) := fun x ↦
-    D.contMDiffAt_of_contDiffAt_reading hρ₀ hk₀ hk0 (hsr x)
-  have hne : {x | s x = 0}.Nonempty :=
-    zeroSet_nonempty hn (by omega) hσ hα hασ (by exact_mod_cast hk0) hsm
-  have hconn := hk s N hN hsr h₁ h₂ hne
-  rw [hn, show 2 * (n + 2) / 2 - 1 = n + 1 by omega] at hconn
-  have : PathConnectedSpace M := I.pathConnectedSpace M
-  have : PathConnectedSpace {x | s x = 0} := (hconn.pathConnectedSpace_iff (by omega)).2 this
-  exact isPathConnected_iff_pathConnectedSpace.2 this
+  [RiemannianBundle (fun x : M ↦ TangentSpace I x)]
 
 namespace RescaledUnitaryCharts
 
 /-- **Path connected fibre closures over `[0 : 1]` and `[1 : 0]`.** Let `M` be closed and
-connected, of real dimension `2 (n + 2)`, with a compatible pair `(σ, J)`, the metric
+connected, of real dimension `2 (n + 2)`, with a nondegenerate two-form `σ`, the metric
 `g(v, w) = σ(v, J w)` and a circle connection `α` of curvature `-2π σ`, and let `s₀` be a
 sequence of pairs of sections of `PowerBundle P k` whose components are asymptotically
 holomorphic and uniformly transverse with constant `η > 0`. There is `lam₀ > 0` such that, for
@@ -113,7 +63,7 @@ each component, `1`-jet norm at most `lam₀` everywhere and `2`-jet norm at mos
 theorem exists_isPathConnected_fiberClosure_pencilMap {n : ℕ} (hn : finrank ℝ E = 2 * (n + 2))
     (D : RescaledUnitaryCharts P σ J α (Fin 2) k₀ ρ₀)
     (hg : ∀ (y : M) (v w : TangentSpace I y), inner ℝ v w = σ.eval₂ y v (J y w))
-    (hJ : σ.Compatible J) (hα : IsCircleConnectionForm α)
+    (hσ : σ.IsNondegenerate) (hα : IsCircleConnectionForm α)
     (hασ : hα.curvature = -(2 * Real.pi) • σ) (hρ₀ : 0 < ρ₀) {η : ℝ} (hη : 0 < η)
     {s₀ : ∀ k : ℕ, Π y, PowerBundle P k y × PowerBundle P k y}
     (hs₁ : D.IsAsymptoticallyHolomorphic fun k y ↦ (s₀ k y).1)
@@ -134,7 +84,6 @@ theorem exists_isPathConnected_fiberClosure_pencilMap {n : ℕ} (hn : finrank �
           (Projectivization.mk ℂ ![0, 1] fun h ↦ one_ne_zero (congrFun h 1))) ∧
         IsPathConnected (fiberClosure B (fun y : B.complOpens ↦ pencilMap k s y)
           (Projectivization.mk ℂ ![1, 0] fun h ↦ one_ne_zero (congrFun h 0))) := by
-  have hσ := hJ.tames.isNondegenerate
   obtain ⟨lam₁, hlam₁, h₁⟩ :=
     ht₁.exists_isPathConnected_zeroSet_of_jetNorm_sub_le hn D hg hσ hα hασ hρ₀ hη hs₁
   obtain ⟨lam₂, hlam₂, h₂⟩ :=
