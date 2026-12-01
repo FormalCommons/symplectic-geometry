@@ -82,6 +82,11 @@ Ceti's `TauCeti.mdifferentiableAt_of_eventuallyEq_clm_apply` and
 `TauCeti.mvfderiv_eq_comp_of_eventuallyEq_clm_apply` differentiate such a product at a zero of its
 second factor.
 
+The same holds for a field `Φ y : E₁ (b₁ y) →L[𝕜] E₂ (b₂ y)` between bundles along two maps
+`b₁` and `b₂`, continuous at `x` when read in the trivializations at `b₁ x` and `b₂ x`
+(`TauCeti.sectionLinearization_clm_apply_of_continuousAt_inCoordinates`), such as the
+differential of a map between manifolds along a section of the tangent bundle.
+
 ## Main results
 
 * `SymplecticGeometry.continuous_sectionLinearization_pullback`: the linearization of a section
@@ -108,6 +113,8 @@ second factor.
   applying a field of linear maps continuous there keeps the fibre coordinate differentiable.
 * `TauCeti.sectionLinearization_clm_apply_of_eq_zero`: at a zero of a section, applying a field
   of linear maps continuous there composes the linearization with its value.
+* `TauCeti.sectionLinearization_clm_apply_of_continuousAt_inCoordinates`: the same for a field
+  of linear maps between bundles along two maps, continuous there in coordinates.
 -/
 
 public section
@@ -425,6 +432,48 @@ theorem mdifferentiableAt_trivializationAt_clm_apply_of_eq_zero
   exact congrArg Prod.snd
     ((trivializationAt F₁ E₁ (b x)).zeroSection 𝕜 (mem_baseSet_trivializationAt F₁ E₁ (b x)))
 
+section TwoBases
+
+variable {B' : Type*} [TopologicalSpace B'] {E₂ : B' → Type*}
+  [∀ a, TopologicalSpace (E₂ a)] [TopologicalSpace (TotalSpace F₂ E₂)]
+  [∀ a, AddCommGroup (E₂ a)] [∀ a, Module 𝕜 (E₂ a)] [FiberBundle F₂ E₂] [VectorBundle 𝕜 F₂ E₂]
+  {b₁ : M → B} {b₂ : M → B'}
+
+/-- **The linearization of a section composed with a field of linear maps along two maps, at a
+zero.** Let `b₁ : M → B` and `b₂ : M → B'` be continuous at `x`, let
+`Φ y : E₁ (b₁ y) →L[𝕜] E₂ (b₂ y)` be a field of continuous linear maps that is continuous at `x`
+when read in the preferred trivializations at `b₁ x` and `b₂ x`, and let `t` be a section of `E₁`
+along `b₁` that vanishes at `x` and whose fibre coordinate in the preferred trivialization at
+`b₁ x` is differentiable at `x`. Then the linearization at `x` of the section `y ↦ Φ y (t y)` of
+`E₂` along `b₂` is `Φ x` composed with the linearization of `t` at `x`. -/
+theorem sectionLinearization_clm_apply_of_continuousAt_inCoordinates
+    {Φ : ∀ y, E₁ (b₁ y) →L[𝕜] E₂ (b₂ y)} {t : ∀ y, E₁ (b₁ y)}
+    (hb₁ : ContinuousAt b₁ x) (hb₂ : ContinuousAt b₂ x)
+    (hΦ : ContinuousAt (fun y ↦ ContinuousLinearMap.inCoordinates F₁ E₁ F₂ E₂ (b₁ x) (b₁ y)
+      (b₂ x) (b₂ y) (Φ y)) x)
+    (ht : MDifferentiableAt IM 𝓘(𝕜, F₁)
+      (fun y ↦ (trivializationAt F₁ E₁ (b₁ x) ⟨b₁ y, t y⟩).2) x)
+    (hx : t x = 0) :
+    sectionLinearization (F := F₂) IM b₂ (fun y ↦ Φ y (t y)) x =
+      (Φ x).comp (sectionLinearization (F := F₁) IM b₁ t x) := by
+  have h₁ := mem_baseSet_trivializationAt F₁ E₁ (b₁ x)
+  have h₂ := mem_baseSet_trivializationAt F₂ E₂ (b₂ x)
+  have ht0 : (trivializationAt F₁ E₁ (b₁ x) ⟨b₁ x, t x⟩).2 = 0 := by
+    rw [hx]
+    exact congrArg Prod.snd ((trivializationAt F₁ E₁ (b₁ x)).zeroSection 𝕜 h₁)
+  rw [sectionLinearization_def, sectionLinearization_def,
+    mvfderiv_eq_comp_of_eventuallyEq_clm_apply
+      (ContinuousLinearMap.eventuallyEq_inCoordinates_apply_trivializationAt hb₁ hb₂ Φ t)
+      hΦ ht ht0]
+  ext v
+  rw [ContinuousLinearMap.inCoordinates_eq h₁ h₂]
+  simp only [ContinuousLinearMap.comp_apply, ContinuousLinearEquiv.coe_coe,
+    Trivialization.continuousLinearEquivAt_apply, Trivialization.continuousLinearEquivAt_symm_apply,
+    Trivialization.symmL_apply _ h₁, Trivialization.symmL_apply _ h₂,
+    Trivialization.symm_apply_apply_mk _ h₂]
+
+end TwoBases
+
 /-- **The linearization of a section composed with a field of linear maps, at a zero.** Let
 `Φ y : E₁ (b y) →L[𝕜] E₂ (b y)` be a field of continuous linear maps along `b`, continuous at `x`
 as a section of the bundle of continuous linear maps from `E₁` to `E₂`, and let `t` be a section
@@ -441,24 +490,8 @@ theorem sectionLinearization_clm_apply_of_eq_zero
     (hx : t x = 0) :
     sectionLinearization (F := F₂) IM b (fun y ↦ Φ y (t y)) x =
       (Φ x).comp (sectionLinearization (F := F₁) IM b t x) := by
-  have h₁ := mem_baseSet_trivializationAt F₁ E₁ (b x)
-  have h₂ := mem_baseSet_trivializationAt F₂ E₂ (b x)
-  -- Read in the trivializations at `b x`, the section `y ↦ Φ y (t y)` is `Φ` in coordinates,
-  -- which is continuous at `x`, applied to `t` in coordinates, which vanishes at `x`.
   have hΦ' := (continuousAt_hom_bundle (RingHom.id 𝕜) _).1 hΦ
-  have ht0 : (trivializationAt F₁ E₁ (b x) ⟨b x, t x⟩).2 = 0 := by
-    rw [hx]
-    exact congrArg Prod.snd ((trivializationAt F₁ E₁ (b x)).zeroSection 𝕜 h₁)
-  rw [sectionLinearization_def, sectionLinearization_def,
-    mvfderiv_eq_comp_of_eventuallyEq_clm_apply
-      (ContinuousLinearMap.eventuallyEq_inCoordinates_apply_trivializationAt hΦ'.1 hΦ'.1 Φ t)
-      hΦ'.2 ht ht0]
-  ext v
-  rw [ContinuousLinearMap.inCoordinates_eq h₁ h₂]
-  simp only [ContinuousLinearMap.comp_apply, ContinuousLinearEquiv.coe_coe,
-    Trivialization.continuousLinearEquivAt_apply, Trivialization.continuousLinearEquivAt_symm_apply,
-    Trivialization.symmL_apply _ h₁, Trivialization.symmL_apply _ h₂,
-    Trivialization.symm_apply_apply_mk _ h₂]
+  exact sectionLinearization_clm_apply_of_continuousAt_inCoordinates hΦ'.1 hΦ'.1 hΦ'.2 ht hx
 
 end TauCeti
 
