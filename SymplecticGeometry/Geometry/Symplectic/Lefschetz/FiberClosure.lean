@@ -25,10 +25,11 @@ puts together the pencils of
 `SymplecticGeometry.RescaledUnitaryCharts.exists_isLefschetzPencil_pencilMap` and what the files
 under `Lefschetz/Perturbation/` prove about their fibre closures.
 
-* `SymplecticGeometry.fiberClosure_eq_zeroSet`: for a principal `Circle`-bundle `P → M` with a
-  connection form of curvature `-2π σ`, for all large `k` there are a pair `s = (s⁰, s¹)` of
-  sections of `PowerBundle P k`, a structure `J` tamed by `σ`, and the finite zero set `B` of
-  `s`, such that the pencil map of `s` is a Lefschetz pencil with base locus `B`, and:
+* `SymplecticGeometry.eventually_exists_isLefschetzPencil_pencilMap`: for a principal
+  `Circle`-bundle `P → M` with a connection form of curvature `-2π σ`, for all large `k` there
+  are a pair `s = (s⁰, s¹)` of sections of `PowerBundle P k`, a structure `J` tamed by `σ`, and
+  the finite zero set `B` of `s`, such that the pencil map of `s` is a Lefschetz pencil with base
+  locus `B`, and:
   - `B` has `k² m` points, where `m` is the self-intersection of the Euler class of
     `PowerBundle P 1` (`SymplecticGeometry.IsUniformlyTransversePair.zeroSet_card_eq`);
   - the fibre closure over `[a : b]` is the zero set of `b s⁰ - a s¹`
@@ -50,12 +51,19 @@ under `Lefschetz/Perturbation/` prove about their fibre closures.
   `(-k a) ⌢ [M]`.
 
 The class `-k a` is the Euler class of the `k`-th power of the prequantum bundle
-(`SymplecticGeometry.PowerBundle.zsmul_complexEulerClass_eq_of_metric`). As in
-`SymplecticGeometry.exists_symplecticHypersurface`, the sign is that of the lift: with the
-library's conventions `-a`, and not `a`, is the integral lift of `[σ]` for the usual pairing of
-degree-two classes with surfaces. The proofs follow those of
-`SymplecticGeometry.eventually_exists_symplecticSubmanifoldEmbedding` and
-`SymplecticGeometry.exists_symplecticHypersurface`.
+(`SymplecticGeometry.PowerBundle.zsmul_complexEulerClass_eq_of_metric`), and the sign is needed.
+The real image of `a` is `deRhamHom [σ]`, which pairs with the fundamental class of a closed
+oriented surface as minus the integral of `σ` over it
+(`TauCeti.Manifold.Orientation.integralTopForm_eq_closedFormHomologyPeriod`). On a symplectic
+fibre closure that integral is positive, so the class of the fibre closure is not zero in real
+homology, and it cannot equal both `(-k a) ⌢ [M]` and `(k a) ⌢ [M]` there. So, in real homology,
+the fibre closures represent `(-k [σ]) ⌢ [M]` and not `(k [σ]) ⌢ [M]`; `ERRATA.md` records this
+sign convention.
+
+The proofs follow those of
+`SymplecticGeometry.eventually_exists_symplecticSubmanifoldEmbedding`,
+`SymplecticGeometry.eventually_exists_symplecticSubmanifoldEmbedding_of_isConnectionCurvature`
+and `SymplecticGeometry.exists_symplecticHypersurface`.
 
 ## References
 
@@ -93,7 +101,8 @@ set `B` such that:
   the fundamental classes of the symplectic orientations, `i` pushes `[Z]` forward to the cap
   product of the Euler class of `PowerBundle P k` with `[M]`;
 * the fibre closures over `[0 : 1]` and `[1 : 0]` are path connected. -/
-theorem fiberClosure_eq_zeroSet (hE : finrank ℝ E = 4) (hE' : finrank ℝ E' = 2)
+theorem eventually_exists_isLefschetzPencil_pencilMap (hE : finrank ℝ E = 4)
+    (hE' : finrank ℝ E' = 2)
     {P : M → Type} [TopologicalSpace (TotalSpace Circle P)] [∀ x, TopologicalSpace (P x)]
     [FiberBundle Circle P] [∀ x, MulAction Circleᵐᵒᵖ (P x)] [PrincipalBundle Circle P]
     [ContMDiffFiberBundle ∞ Circle P I (𝓡 1)] [∀ x, Nonempty (P x)]
@@ -186,8 +195,8 @@ such that:
   `(k e(V)) ⌢ [M]`;
 * the fibre closures over `[0 : 1]` and `[1 : 0]` are path connected.
 
-The pencil is that of `SymplecticGeometry.fiberClosure_eq_zeroSet` for the circle bundle of unit
-vectors of `V`. -/
+The pencil is that of `SymplecticGeometry.eventually_exists_isLefschetzPencil_pencilMap` for the
+circle bundle of unit vectors of `V`. -/
 theorem eventually_exists_isLefschetzPencil_of_isConnectionCurvature (hE : finrank ℝ E = 4)
     (hE' : finrank ℝ E' = 2) {σ : SmoothTwoForm I M} (hσ : σ.IsNondegenerate)
     (g : ContMDiffRiemannianMetric I ∞ F V)
@@ -227,7 +236,7 @@ theorem eventually_exists_isLefschetzPencil_of_isConnectionCurvature (hE : finra
     Bundle.contMDiffFiberBundle_circleFiber
   obtain ⟨α, hα, hασ⟩ :=
     (isCircleConnectionCurvature_def _ _).1 ((g.isConnectionCurvature_def hI _).1 hcurv)
-  filter_upwards [fiberClosure_eq_zeroSet hE hE' hσ hα hασ] with k hk
+  filter_upwards [eventually_exists_isLefschetzPencil_pencilMap hE hE' hσ hα hασ] with k hk
   obtain ⟨s, J, B, -, hcard, hL, -, hreg, h₀, h₁⟩ := hk
   refine ⟨J, B, _, ?_, hL, fun t ht ↦ ?_, h₀, h₁⟩
   · rwa [← one_smul ℤ (complexEulerClass (r := 0) F V Fact.out),
@@ -254,9 +263,10 @@ such that:
   `(-k a) ⌢ [M]`;
 * the fibre closures over `[0 : 1]` and `[1 : 0]` are path connected.
 
-The pencil is that of `SymplecticGeometry.fiberClosure_eq_zeroSet` for the prequantum bundle of
-`a` (`SymplecticGeometry.exists_prequantumLineBundle`), whose Euler class is `-a`; on the sign,
-see `SymplecticGeometry.exists_symplecticHypersurface`. -/
+The pencil is that of `SymplecticGeometry.eventually_exists_isLefschetzPencil_pencilMap` for the
+prequantum bundle of `a` (`SymplecticGeometry.exists_prequantumLineBundle`), whose Euler class is
+`-a`. The sign cannot be dropped: the fibre closures are not zero in real homology, so they do
+not also represent `(k a) ⌢ [M]` (see the module docstring). -/
 theorem eventually_exists_isLefschetzPencil_of_integral (hE : finrank ℝ E = 4)
     (hE' : finrank ℝ E' = 2) {σ : SmoothTwoForm I M} (hσ : σ.IsSymplectic)
     (a : (TopCat.of M).singularCohomology (ModuleCat.of ℤ (ULift.{0} ℤ)) ℤ
