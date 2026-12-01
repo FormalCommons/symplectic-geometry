@@ -123,7 +123,8 @@ same identity for `X₀`.
 
 * `SymplecticGeometry.PowerBundle.polarQuotientOpens`: the open set of `S × ℝ` described above.
 * `SymplecticGeometry.PowerBundle.tubePolarMap`: the map `Ψ ∘ discBundlePolar Q k` on it, as a
-  smooth map.
+  smooth map. `SymplecticGeometry.PowerBundle.contMDiffAt_comp_discBundlePolar`: the map
+  `p ↦ Ψ (discBundlePolar Q k p)` of `S × ℝ` is smooth at each point of that set.
 * `SymplecticGeometry.PowerBundle.polarPrimitiveDifference`: the one-form `λ̂ - λ₀` on it.
 * `SymplecticGeometry.PowerBundle.polarZeroSlice`: the slice `φ ↦ (φ, 0)` of it, as a smooth
   embedding.
@@ -293,6 +294,17 @@ theorem tubePolarMap_apply
     {h0 : ∀ b, s (Ψ (discBundleZeroSection IB Q k b)) = 0} (p : polarQuotientOpens Ψ hs h0) :
     tubePolarMap Ψ hs h0 p = Ψ (discBundlePolar Q k p) :=
   rfl
+
+/-- The map `p ↦ Ψ (discBundlePolar Q k p)` is smooth at each point of `polarQuotientOpens`. -/
+theorem contMDiffAt_comp_discBundlePolar
+    {hs : ContMDiff I (I.prod 𝓘(ℝ, F)) ∞ fun x ↦ TotalSpace.mk' F x (s x)}
+    {h0 : ∀ b, s (Ψ (discBundleZeroSection IB Q k b)) = 0} (p : polarQuotientOpens Ψ hs h0) :
+    ContMDiffAt ((IB.prod (𝓡 1)).prod 𝓘(ℝ)) I ∞ (fun p ↦ Ψ (discBundlePolar Q k p)) p := by
+  have hg : ⇑(tubePolarMap Ψ hs h0) = (fun p ↦ Ψ (discBundlePolar Q k p)) ∘ Subtype.val :=
+    funext tubePolarMap_apply
+  have h := (tubePolarMap Ψ hs h0).contMDiff p
+  rw [hg] at h
+  exact contMDiffAt_subtype_iff.1 h
 
 /-- The Hadamard quotient of `p ↦ s (Ψ (discBundlePolar Q k p))`, restricted to
 `polarQuotientOpens`, is a smooth section along `tubePolarMap`. -/

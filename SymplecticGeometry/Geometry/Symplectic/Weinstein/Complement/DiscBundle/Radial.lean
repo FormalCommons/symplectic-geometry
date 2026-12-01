@@ -32,7 +32,8 @@ of `PowerBundle Q k`. In this time coordinate the model primitive
   `SymplecticGeometry.radialRadius_radialTime`: the radial time inverts the radius.
 * `SymplecticGeometry.radialTime_lt_neg_log`: the radial time of a positive radius is below `T`;
   `SymplecticGeometry.radialTime_nonneg`: that of a radius `r ≤ ε` is nonnegative.
-* `SymplecticGeometry.contDiffOn_radialTime`: it is smooth where `π k r² < 1`.
+* `SymplecticGeometry.contDiffOn_radialTime`, `SymplecticGeometry.mdifferentiableAt_radialTime`:
+  it is smooth, hence differentiable, where `π k r² < 1`.
 * `SymplecticGeometry.PowerBundle.spherePrimitive_apply_mfderiv_radialRadius`: along
   `(φ, u) ↦ (φ, ρ u)`, for `u < T`, the model primitive pulls back to `e^u` times its pull-back to
   the slice `r = ε`.
@@ -118,6 +119,13 @@ theorem contDiffOn_radialTime (hε : π * k * ε ^ 2 < 1) :
   rw [funext (radialTime_def k ε)]
   refine ContDiffOn.log (by fun_prop) fun r hr ↦ ?_
   exact (div_pos (by simp only [mem_ofPred_eq] at hr; linarith) (by linarith)).ne'
+
+/-- The radial time is differentiable at the radii with `π k r² < 1`. -/
+theorem mdifferentiableAt_radialTime (hε : π * k * ε ^ 2 < 1) (hr : π * k * r ^ 2 < 1) :
+    MDifferentiableAt 𝓘(ℝ) 𝓘(ℝ) (radialTime k ε) r :=
+  (((contDiffOn_radialTime hε).contDiffAt
+    ((isOpen_lt (by fun_prop) continuous_const).mem_nhds hr)).differentiableAt
+      (by simp)).mdifferentiableAt
 
 end RadialTime
 
@@ -278,11 +286,8 @@ theorem spherePrimitive_apply_mfderiv_radialRadius (hk : 0 < k) (hε : π * k * 
       exp p.2 * (SmoothForm.mpullback (fun φ ↦ (φ, ε)) (contMDiff_id.prodMk contMDiff_const)
         (spherePrimitive k hα)).val p.1 ![v.1] := by
   have hk' : (0 : ℝ) < k := Int.cast_pos.2 hk
-  have hρ : MDifferentiableAt 𝓘(ℝ) 𝓘(ℝ) (radialRadius k ε) p.2 :=
-    (((contDiffOn_radialRadius hk' hε).contDiffAt (isOpen_Iio.mem_nhds hp)).differentiableAt
-      (by simp)).mdifferentiableAt
-  rw [spherePrimitive_apply, mfderiv_prodMap_apply_fst hρ, mfderiv_id,
-    mpullback_prodMk_spherePrimitive]
+  rw [spherePrimitive_apply, mfderiv_prodMap_apply_fst (mdifferentiableAt_radialRadius hk' hε hp),
+    mfderiv_id, mpullback_prodMk_spherePrimitive]
   simp only [Prod.map_fst, Prod.map_snd, id_eq, SetLike.val_smul, Pi.smul_apply,
     ContinuousAlternatingMap.smul_apply, smul_eq_mul, ContinuousLinearMap.coe_id']
   have hsq := mul_sq_radialRadius hk' hε hp.le
