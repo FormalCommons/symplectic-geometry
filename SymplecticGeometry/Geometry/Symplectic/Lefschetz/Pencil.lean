@@ -24,8 +24,8 @@ which it maps onto `B`. Off `E`, `π̃ = π ∘ β`; `β` maps the critical poin
 onto those of `π`, and each fibre of `π̃` homeomorphically onto the fibre closure of `π` over the
 same point. Re-modelled on `EuclideanSpace ℂ (Fin 2)`, with the volume orientations of `σ` and
 `σ'`, `X` is the oriented connected sum of `M` with `B.card` copies of the reversed projective
-plane, in the sense of `SymplecticGeometry.IsReversedProjectiveSum`. The blowups end with a pencil of empty base locus,
-which is a Lefschetz fibration on all of `X`
+plane, in the sense of `SymplecticGeometry.IsReversedProjectiveSum`. The blowups end with a
+pencil of empty base locus, which is a Lefschetz fibration on all of `X`
 (`SymplecticGeometry.IsLefschetzPencil.isLefschetzFibration_of_empty`).
 
 ## Main results
