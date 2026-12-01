@@ -6407,7 +6407,11 @@ containing `ι '' closedBall 0 1`:
         `y + s`, which lose the factor `((y + s) / y) ^ 2 ≤ (1 + 9 * s₁) ^ 2`
         at `y`, and the bounds `u * s' ≤ 1 / 120` and
         `u ^ 2 * |s''| ≤ 64 * C_F * s₁ / Δ ^ 2`, with `C_F` the bound on
-        `|F'''|`, which `B` carries.
+        `|F'''|`, which `B` carries. The second derivatives of the
+        dilation are those of `iteratedDeriv_two_mul_apply_div` and
+        `hasDerivAt_deriv_mul_apply_div` (first building issue of
+        #12673), with `μ u = √(λ u)`, which is not linear in `u` past
+        `u_e`.
       - (E2) On 4, `h_𝓢` is the sum of the four motions of *The leaves
         move inwards*: the dilation `(λ' / λ) * (y * ρ' - ρ) / (2 * ρ)`,
         the lowering, the shrinking and the motion of `S`. The statement
@@ -6419,7 +6423,10 @@ containing `ι '' closedBall 0 1`:
         `|Σ * ∂²Σ/∂y²| ≤ B₁ * (∂Σ/∂y) ^ 2` past the turn, as (D3) of the
         profile. So `B` carries powers of `1 / Δ`, `1 / a`, `1 + μ` and
         `1 / u_m` besides those of `1 / γ`, which #12794 bounds with
-        explicit conditions. On the cylinder of `Σ`, from `t = 5 / 8` on,
+        explicit conditions. On `Icc u_e u_s` the lower bound on `h_𝓢`
+        takes the bounds of the join of #12495 and of `S` together, as
+        the dilation stops while `ϖ` starts. On the cylinder of `Σ`, from
+        `t = 5 / 8` on,
         `u * h_𝓢 ≥ u * φ' - 1 / 2 ≥ u / u_m - 1 / 2 ≥ 1 / 2`, as
         `φ' ≥ 1 / u_m` there and the motion of `S` only adds; where `𝓢`
         is the minimum before `t = 5 / 8`,
@@ -6466,7 +6473,9 @@ containing `ι '' closedBall 0 1`:
       `64 * J u R ^ 2 - R ^ 2 = -u` where `γ ≤ J u R` or `1 + γ ≤ R`;
       written out in Lean, with every schedule, by its building issue in
       the form of `exists_gradualFamily_margin`. The agreements with `M`
-      and with `S` at the ends are lemmas of `Surround/GradualJoin/Basic.lean`.
+      and with `S` at the ends, and the joint smoothness, `ContDiffOn`
+      on `Ioo 0 (ℓ ^ 2) ×ˢ Ioi 0`, are lemmas of
+      `Surround/GradualJoin/Basic.lean`.
       (E1)–(E3) are not in it; #12794 states them once the leaves meet
       (E3). This item defines no predicate.
     - *Sources.* `CieliebakEliashberg2012`, §4.7, Propositions 4.33 and
