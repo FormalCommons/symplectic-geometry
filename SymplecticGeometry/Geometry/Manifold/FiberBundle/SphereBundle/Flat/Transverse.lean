@@ -19,8 +19,8 @@ import SymplecticGeometry.Geometry.Manifold.FiberBundle.FiberOrientation
 # The flat sphere bundle over the torus: an odd Chern number and the ruled surface
 
 The section `SymplecticGeometry.flatProjT = t - ⟪ŝ, t⟫ ŝ` of the rank-two bundle `ŝ^⊥` over the
-torus (`SphereBundle/Flat.lean`) vanishes exactly at `(i, i)`, `(-1, -1)` and `(-i, -i)`. This
-file shows that it is transverse to the zero section there
+torus (`SphereBundle/Flat/Basic.lean`) vanishes exactly at `(i, i)`, `(-1, -1)` and `(-i, -i)`.
+This file shows that it is transverse to the zero section there
 (`SymplecticGeometry.surjective_sectionLinearization_flatProjT`), so that the first Chern number
 of `ŝ^⊥` with the complex structure `w ↦ ŝ × w` is a sum of three signs `±1`, hence odd
 (`SymplecticGeometry.odd_chernNumber_flatUnitSOrthogonal`, by
@@ -325,8 +325,7 @@ theorem surjective_sectionLinearization_flatProjT {z : torus} (hz : flatProjT z 
   · exact surjective_sectionLinearization_flatProjT_npowTorus hz
       (injective_mvfderiv_flatLiftS_cross_flatLiftT_circleExp h₃)
 
-/-- The model `ℝ²` of `ŝ^⊥` has twice the complex dimension of `ℂ`. -/
-local instance : Fact (finrank ℝ (Fin 2 → ℝ) = 2 * finrank ℂ ℂ) := ⟨by simp⟩
+attribute [local instance] fact_finrank_fin_two_eq_two_mul_finrank_complex
 
 /-- **The first Chern number of `ŝ^⊥` is odd.** The first Chern number of the bundle `ŝ^⊥` over the
 torus, with the complex structure `w ↦ ŝ × w` and the orientation of the torus, is odd. -/
