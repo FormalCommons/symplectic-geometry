@@ -709,29 +709,6 @@ theorem isSymplecticMapOn_modelChart :
     GluedAlong.mpullback_rangeInrDiffeomorph_symm, mpullback_inr_form]
 
 variable (hn : (∞ : ℕ∞ω) ≠ 0)
-
-/-- The normal spaces of the zero section in the model piece and in the model are the same,
-through the inclusion of the model piece. -/
-private def normalSpaceZeroSectionOpenNbhdEquiv (ℓ : ℙ ℂ (Fin (n + 1) → ℂ)) :
-    (zeroSectionOpenNbhd (n := n) hε).isImmersion.NormalSpace ℓ hn ≃L[ℝ]
-      (zeroSectionRealEmbedding n).isImmersion.NormalSpace ℓ hn :=
-  (zeroSectionOpenNbhd hε).normalSpaceEquiv (zeroSectionRealEmbedding n) hn hn
-    (u := _root_.id) (v := Subtype.val)
-    ((isLocalDiffeomorph_subtype_val _).isInvertible_mfderiv hn)
-    (by rw [mfderiv_id]; exact Function.surjective_id)
-    (Filter.EventuallyEq.of_eq (val_comp_zeroSectionOpenNbhd hε))
-
-/-- The normal spaces of the zero section in the model piece and of the divisor are the same,
-through `inr`. -/
-private def normalSpaceZeroSectionOpenNbhdDivisorEquiv (ℓ : ℙ ℂ (Fin (n + 1) → ℂ)) :
-    (zeroSectionOpenNbhd (n := n) hε).isImmersion.NormalSpace ℓ hn ≃L[ℝ]
-      (divisor hψ hl hε).isImmersion.NormalSpace ℓ hn :=
-  (zeroSectionOpenNbhd hε).normalSpaceEquiv (divisor hψ hl hε) hn hn
-    (u := _root_.id) (v := GluedAlong.inr (gluingDiffeomorphSymm hψ hl hε).toHomeomorph)
-    ((GluedAlong.isLocalDiffeomorph_inr _ _).isInvertible_mfderiv hn)
-    (by rw [mfderiv_id]; exact Function.surjective_id)
-    (Filter.EventuallyEq.of_eq (coe_divisor hψ hl hε).symm)
-
 /-- **The normal bundle of the divisor is the tautological line.** The real-linear isomorphism
 from the normal space of the divisor at `ℓ` onto the line `ℓ`: the isomorphism
 `normalSpaceZeroSectionRealEquiv` of the model, transported through `inr`. It sends the normal
@@ -740,8 +717,12 @@ differential of `blowdown` applied to `w` (`normalSpaceDivisorEquiv_normalClass`
 def normalSpaceDivisorEquiv (ℓ : ℙ ℂ (Fin (n + 1) → ℂ)) :
     (divisor hψ hl hε).isImmersion.NormalSpace ℓ hn ≃L[ℝ]
       Projectivization.Tautological ℂ (Fin (n + 1) → ℂ) ℓ :=
-  ((normalSpaceZeroSectionOpenNbhdDivisorEquiv hψ hl hε hn ℓ).symm.trans
-    (normalSpaceZeroSectionOpenNbhdEquiv hε hn ℓ)).trans
+  (((zeroSectionOpenNbhd (n := n) hε).normalSpaceEquivOfComp (divisor hψ hl hε) hn hn
+      (coe_divisor hψ hl hε).symm ℓ
+      ((GluedAlong.isLocalDiffeomorph_inr _ _).isInvertible_mfderiv hn)).symm.trans
+    ((zeroSectionOpenNbhd hε).normalSpaceEquivOfComp (zeroSectionRealEmbedding n) hn hn
+      (val_comp_zeroSectionOpenNbhd hε) ℓ
+      ((isLocalDiffeomorph_subtype_val _).isInvertible_mfderiv hn))).trans
       (normalSpaceZeroSectionRealEquiv n hn ℓ)
 
 /-- `normalSpaceDivisorEquiv` sends the normal class of the image under `inr` of a tangent vector
@@ -760,22 +741,27 @@ theorem normalSpaceDivisorEquiv_normalClass (ℓ : ℙ ℂ (Fin (n + 1) → ℂ)
   -- `⟨zeroSection ℓ, _⟩` of the model piece, equal by `zeroSectionOpenNbhd_apply`, are both
   -- vectors of `Fin (n + 1) → ℂ`: `h₁` states the first step for every point equal to it.
   have h₁ : ∀ p, p = zeroSectionOpenNbhd hε ℓ → ∀ v : Fin (n + 1) → ℂ,
-      (normalSpaceZeroSectionOpenNbhdDivisorEquiv hψ hl hε hn ℓ).symm
+      ((zeroSectionOpenNbhd (n := n) hε).normalSpaceEquivOfComp (divisor hψ hl hε) hn hn
+        (coe_divisor hψ hl hε).symm ℓ
+        ((GluedAlong.isLocalDiffeomorph_inr _ _).isInvertible_mfderiv hn)).symm
         ((divisor hψ hl hε).isImmersion.normalClass ℓ hn
           (mfderiv 𝓘(ℝ, Fin (n + 1) → ℂ) 𝓘(ℝ, Fin (n + 1) → ℂ)
             (GluedAlong.inr (gluingDiffeomorphSymm hψ hl hε).toHomeomorph) p v)) =
         (zeroSectionOpenNbhd hε).isImmersion.normalClass ℓ hn v := by
     rintro _ rfl v
-    rw [ContinuousLinearEquiv.symm_apply_eq, normalSpaceZeroSectionOpenNbhdDivisorEquiv]
-    exact (SmoothEmbedding.normalSpaceEquiv_normalClass (zeroSectionOpenNbhd hε)
-      (divisor hψ hl hε) hn hn (u := _root_.id)
-      (v := GluedAlong.inr (gluingDiffeomorphSymm hψ hl hε).toHomeomorph) _ _ _ v).symm
-  have h₂ : ∀ v : Fin (n + 1) → ℂ, normalSpaceZeroSectionOpenNbhdEquiv hε hn ℓ
-      ((zeroSectionOpenNbhd hε).isImmersion.normalClass ℓ hn v) =
+    rw [ContinuousLinearEquiv.symm_apply_eq, SmoothEmbedding.normalSpaceEquivOfComp_apply]
+    exact (SmoothEmbedding.normalMap_normalClass (zeroSectionOpenNbhd hε) (divisor hψ hl hε) hn hn
+      (u := fun x ↦ x) (v := GluedAlong.inr (gluingDiffeomorphSymm hψ hl hε).toHomeomorph) _
+      v).symm
+  have h₂ : ∀ v : Fin (n + 1) → ℂ,
+      (zeroSectionOpenNbhd hε).normalSpaceEquivOfComp (zeroSectionRealEmbedding n) hn hn
+        (val_comp_zeroSectionOpenNbhd hε) ℓ
+        ((isLocalDiffeomorph_subtype_val _).isInvertible_mfderiv hn)
+        ((zeroSectionOpenNbhd hε).isImmersion.normalClass ℓ hn v) =
       (zeroSectionRealEmbedding n).isImmersion.normalClass ℓ hn v := by
     intro v
-    rw [normalSpaceZeroSectionOpenNbhdEquiv]
-    refine (SmoothEmbedding.normalSpaceEquiv_normalClass _ _ hn hn _ _ _ v).trans ?_
+    rw [SmoothEmbedding.normalSpaceEquivOfComp_apply]
+    refine (SmoothEmbedding.normalMap_normalClass _ _ hn hn _ v).trans ?_
     exact congrArg _ (Manifold.mfderiv_subtype_val_apply _ v)
   rw [normalSpaceDivisorEquiv, ContinuousLinearEquiv.trans_apply,
     ContinuousLinearEquiv.trans_apply, h₁ _ (zeroSectionOpenNbhd_apply hε ℓ).symm w, h₂ w]

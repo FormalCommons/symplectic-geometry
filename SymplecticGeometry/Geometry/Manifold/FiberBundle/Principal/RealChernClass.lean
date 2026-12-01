@@ -8,9 +8,10 @@ module
 public import SymplecticGeometry.Geometry.Manifold.FiberBundle.Principal.Connection.Circle
 public import TauCeti.Geometry.Manifold.DeRham.Basic
 public import TauCeti.Geometry.Manifold.DeRham.Map
+import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Pullback.Smooth
 import SymplecticGeometry.Geometry.Manifold.DeRham.Basic
 import SymplecticGeometry.Geometry.Manifold.DeRham.Map
-import SymplecticGeometry.Geometry.Manifold.GroupAction.Opens
+import TauCeti.Geometry.Manifold.GroupAction.InvariantForm
 public import TauCeti.Geometry.Manifold.FiberBundle.Pullback.Basic
 
 /-!
@@ -200,7 +201,9 @@ theorem IsCircleConnectionForm.mpullback (hα : IsCircleConnectionForm α)
     (hΦ : ContMDiff (IB'.prod (𝓡 1)) (IB.prod (𝓡 1)) ∞ Φ)
     (hΦz : ∀ (z : Circle) (q : ManifoldTotalSpace Circle Q), Φ (op z • q) = op z • Φ q) :
     IsCircleConnectionForm (SmoothForm.mpullback Φ hΦ α) where
-  mpullback_op_smul z := SmoothForm.mpullback_smul_mpullback hΦ (hΦz z) (hα.mpullback_op_smul z)
+  mpullback_op_smul z := (SmoothForm.mpullback_eq_iff _).2
+    (SmoothForm.mpullback_smul_mpullback_of_map_smul hΦ (hΦz z)
+      ((SmoothForm.mpullback_eq_iff _).1 (hα.mpullback_op_smul z)))
   apply_rightFundamentalVectorField q := by
     rw [SmoothForm.mpullback_apply_one,
       mfderiv_rightFundamentalVectorField_of_map_op_smul ((hΦ q).mdifferentiableAt (by simp))

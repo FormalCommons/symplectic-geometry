@@ -190,7 +190,7 @@ theorem inner_pullbackEquiv_symm (b : B')
 comparison, for a second field of scalars `𝕜'` of `F`, preserves the inner products
 `⟪c • x, y⟫_𝕜` of the fibres for every scalar `c : 𝕜'`: `⟪c • e x, e y⟫_𝕜 = ⟪c • x, y⟫_𝕜`. The
 left side is taken in the fibre of `AssociatedBundle G P F` at `f b`. For `𝕜 = ℝ`, `𝕜' = ℂ` and
-`c = i`, these are the products `⟪i x, y⟫_ℝ` of a connection covector. -/
+`c = i`, these are the products `⟪i x, y⟫_ℝ` of a phase form. -/
 theorem inner_smul_pullbackContinuousLinearEquiv {𝕜' : Type*} [NontriviallyNormedField 𝕜']
     [NormedSpace 𝕜' F] [SMulCommClass G 𝕜' F] (b : B') (c : 𝕜')
     (x y : AssociatedBundle G ((f : B' → B) *ᵖ P) F b) :

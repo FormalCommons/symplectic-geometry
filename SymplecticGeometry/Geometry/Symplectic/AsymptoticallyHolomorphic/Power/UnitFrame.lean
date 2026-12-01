@@ -7,6 +7,7 @@ module
 
 public import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.Power.Connection
 public import TauCeti.Geometry.Manifold.DeRham.Basic
+public import TauCeti.Geometry.Manifold.VectorBundle.CovariantDerivative.UnitSection
 import SymplecticGeometry.Analysis.InnerProductSpace.Basic
 import SymplecticGeometry.Analysis.Normed.Module.InvNormSMul
 import SymplecticGeometry.Topology.Algebra.Module.Alternating.Basic
@@ -32,20 +33,21 @@ On a smooth section `u` of norm one, `D_k u = i β ⊗ u` for a smooth real one-
 (`SymplecticGeometry.exists_powerConnection_eq_smul_of_norm_eq_one`), when `α` is a connection
 form. The one-form is `β = ⟪i u, D_k u⟫` for the real inner product, that is
 `Im ⟪u, D_k u⟫_ℂ`; at a point `y` and for any section `u`, the covector
-`v ↦ ⟪i u y, D_k u y v⟫` is `SymplecticGeometry.connectionCovector α k u y`. At each point,
+`v ↦ ⟪i u y, D_k u y v⟫` is Tau Ceti's phase form `CovariantDerivative.phaseForm` of `u` for
+`D_k` and the field `J = fun _ ↦ Complex.I • .id ℝ _` of multiplication by `i`. At each point,
 `D_k u v` is orthogonal to `u`, since `D_k` is metric
 (`isMetricCompatible_powerConnection`) and `⟪u, u⟫ = 1` near the point; in a complex line
 this makes it the multiple `(i β(v)) • u`
-(`SymplecticGeometry.powerConnection_eq_I_mul_connectionCovector_smul`).
+(`SymplecticGeometry.powerConnection_eq_I_mul_phaseForm_smul`).
 For smoothness, write `u = [σ, f]` in a local section `σ` of `P`. The local formula
 `powerConnection_apply_frame` gives `β = ⟪i f, df⟫ + k σ^* α` there
-(`SymplecticGeometry.connectionCovector_apply_eq_frame`); with `σ` the preferred local
+(`SymplecticGeometry.phaseForm_powerConnection_apply_eq_frame`); with `σ` the preferred local
 section at a point, the second term is smooth near it, and the first is of class `C^n` where `f`
 is of class `C^(n+1)`. Only the values of `u` near the point enter, so the form is of class
 `C^n` at every point where `u` is of class `C^(n+1)` and near which `u` has norm one
-(`SymplecticGeometry.contMDiffAt_connectionCovector`), as on the complement of
+(`SymplecticGeometry.contMDiffAt_phaseForm_powerConnection`), as on the complement of
 the zeros of a section; for a smooth unit section on the whole base it is a smooth form
-(`SymplecticGeometry.isSmoothForm_connectionCovector`).
+(`SymplecticGeometry.isSmoothForm_phaseForm_powerConnection`).
 
 The curvature of `D_k` then gives `dβ = k F_α`, for `F_α` the curvature of `α`, at each point
 near which `D_k u = (i β) • u`. There `D_k u = β ⊗ J u` for the multiplication `J` by `i`,
@@ -59,33 +61,28 @@ point. Hence a smooth section of `PowerBundle P k` with no zero makes `k F_α` e
 
 For a section `s` that is differentiable and nonzero at `x`, with `ρ = ‖s‖` and `u = ‖s‖⁻¹ • s`,
 the section `u` has norm one near `x`, so `D_k u x v = (i β_x v) • u x` for
-`β_x = connectionCovector α k u x`, and the Leibniz rule for `s = ρ • u`, which holds at every
-point, gives `D_k s x v = (dρ_x v + i ρ(x) β_x v) • u x`
+`β_x` the phase form of `u` at `x`, and the Leibniz rule for `s = ρ • u`, which holds at
+every point, gives `D_k s x v = (dρ_x v + i ρ(x) β_x v) • u x`
 (`SymplecticGeometry.powerConnection_eq_smul_inv_norm_smul`).
-
-## Main definitions
-
-* `SymplecticGeometry.connectionCovector`: the real covector `v ↦ ⟪i u y, D_k u y v⟫` of a
-  section `u` at a point `y`.
 
 ## Main results
 
 * `SymplecticGeometry.contMDiff_inv_norm_smul_and_norm_eq_one`: a smooth section `s` with no
   zero gives the smooth section `‖s‖⁻¹ • s` of norm one.
-* `SymplecticGeometry.connectionCovector_neg`: `u` and `-u` have the same connection covector.
-* `SymplecticGeometry.connectionCovector_smul_of_eventuallyEq_one_or_neg_one`: `u` and `c • u`
-  have the same connection covector, for a real function `c` that is `1` near the point, or
+* `SymplecticGeometry.phaseForm_powerConnection_neg`: `u` and `-u` have the same phase form.
+* `SymplecticGeometry.phaseForm_powerConnection_smul_of_eventuallyEq_one_or_neg_one`: `u` and
+  `c • u` have the same phase form, for a real function `c` that is `1` near the point, or
   `-1` near it.
-* `SymplecticGeometry.powerConnection_eq_I_mul_connectionCovector_smul`: on a section `u` of
-  norm one near `y`, `D_k u y v = (i β_y v) • u y` for `β_y = connectionCovector α k u y`.
-* `SymplecticGeometry.connectionCovector_apply_eq_frame`: the form `⟪i s, D_k s⟫` in a
+* `SymplecticGeometry.powerConnection_eq_I_mul_phaseForm_smul`: on a section `u` of
+  norm one near `y`, `D_k u y v = (i β_y v) • u y` for the phase form `β_y` of `u` at `y`.
+* `SymplecticGeometry.phaseForm_powerConnection_apply_eq_frame`: the form `⟪i s, D_k s⟫` in a
   local frame of `P`.
 * `SymplecticGeometry.powerConnection_eq_I_mul_ofSubsingleton_smul`: the same identity, written
-  with the connection covector seen as an alternating map on one vector.
-* `SymplecticGeometry.contMDiffAt_connectionCovector`: for a connection form `α`
+  with the phase form seen as an alternating map on one vector.
+* `SymplecticGeometry.contMDiffAt_phaseForm_powerConnection`: for a connection form `α`
   and a section `u` of class `C^(n+1)` at `x` and of norm one near `x`, `⟪i u, D_k u⟫` is of
   class `C^n` at `x`.
-* `SymplecticGeometry.isSmoothForm_connectionCovector`: for a connection form `α`
+* `SymplecticGeometry.isSmoothForm_phaseForm_powerConnection`: for a connection form `α`
   and a smooth section `u` of norm one, `⟪i u, D_k u⟫` is a smooth one-form.
 * `SymplecticGeometry.exists_powerConnection_eq_smul_of_norm_eq_one`: for a connection form `α`
   and a smooth section `u` of norm one, there is a smooth real one-form `β` with
@@ -97,7 +94,7 @@ point, gives `D_k s x v = (dρ_x v + i ρ(x) β_x v) • u x`
 * `SymplecticGeometry.mextDeriv_apply_eq_smul_curvature_of_powerConnection_eq_smul`: for a
   connection form `α`, `u` of class `C²` at `x` with `u x ≠ 0` and `β` differentiable at `x`, with
   `D_k u = (i β) • u` near `x`: `(dβ)_x = k (F_α)_x`.
-* `SymplecticGeometry.mextDeriv_connectionCovector_apply`: for `u` of class `C²`
+* `SymplecticGeometry.mextDeriv_phaseForm_powerConnection_apply`: for `u` of class `C²`
   at `x` and of norm one near `x`, the form `β = ⟪i u, D_k u⟫` has `(dβ)_x = k (F_α)_x`.
 * `SymplecticGeometry.mextDeriv_eq_smul_curvature_of_powerConnection_eq_smul`: for a connection
   form `α` and a `C²` section `u` with no zero and `D_k u = (i β) • u`, `dβ = k F_α`.
@@ -142,77 +139,68 @@ theorem contMDiff_inv_norm_smul_and_norm_eq_one {s : Π y, PowerBundle P k y}
   ⟨hs.inv_norm_smul_bundle h0, fun y ↦ norm_smul_inv_norm (h0 y)⟩
 
 
-/-- The **connection covector** of a section `u` of `PowerBundle P k` at a point `y`: the real
-covector `v ↦ ⟪i u y, D_k u y v⟫` on the tangent space at `y`, for `D_k = powerConnection α k`
-and the real inner product of the fibre. Where `u` is differentiable at `y` and has norm one
-near `y`, it gives `D_k u y v = (i β_y v) • u y` for `β_y = connectionCovector α k u y`
-(`powerConnection_eq_I_mul_connectionCovector_smul`). -/
-def connectionCovector (u : Π y, PowerBundle P k y) (y : B) : TangentSpace IB y →L[ℝ] ℝ :=
-  innerSL ℝ (Complex.I • u y) ∘L powerConnection α k u y
-
-theorem connectionCovector_def (u : Π y, PowerBundle P k y) (y : B) :
-    connectionCovector α k u y = innerSL ℝ (Complex.I • u y) ∘L powerConnection α k u y :=
-  (rfl)
-
-theorem connectionCovector_apply (u : Π y, PowerBundle P k y) (y : B) (v : TangentSpace IB y) :
-    connectionCovector α k u y v = ⟪Complex.I • u y, powerConnection α k u y v⟫_ℝ := by
-  rw [connectionCovector_def, ContinuousLinearMap.comp_apply, innerSL_apply_apply]
-
-/-- The connection covector vanishes at a zero of the section. -/
-theorem connectionCovector_of_eq_zero {u : Π y, PowerBundle P k y} {y : B} (hy : u y = 0) :
-    connectionCovector α k u y = 0 := by
+/-- The phase form for `D_k` and multiplication by `i` vanishes at a zero of the section. -/
+theorem phaseForm_powerConnection_of_eq_zero {u : Π y, PowerBundle P k y} {y : B} (hy : u y = 0) :
+    (powerConnection α k).phaseForm (fun _ ↦ Complex.I • .id ℝ _) u y = 0 := by
   ext v
-  simp [connectionCovector_apply, hy]
+  simp [hy]
 
-/-- The connection covector is even in the section: `u` and `-u` have the same covector. -/
+/-- The phase form for `D_k` and multiplication by `i` is even in the section: `u` and `-u` have
+the same phase form. -/
 @[simp]
-theorem connectionCovector_neg (u : Π y, PowerBundle P k y) (y : B) :
-    connectionCovector α k (-u) y = connectionCovector α k u y := by
+theorem phaseForm_powerConnection_neg (u : Π y, PowerBundle P k y) (y : B) :
+    (powerConnection α k).phaseForm (fun _ ↦ Complex.I • .id ℝ _) (-u) y =
+      (powerConnection α k).phaseForm (fun _ ↦ Complex.I • .id ℝ _) u y := by
   ext v
-  simp [connectionCovector_apply]
+  simp
 
-/-- The connection covector at `y` of a section differentiable at `y` depends only on the germ of
-the section at `y`. -/
-theorem connectionCovector_congr_of_eventuallyEq {u u' : Π y, PowerBundle P k y} {y : B}
+/-- The phase form at `y`, for `D_k` and multiplication by `i`, of a section differentiable at
+`y` depends only on the germ of the section at `y`. -/
+theorem phaseForm_powerConnection_congr_of_eventuallyEq {u u' : Π y, PowerBundle P k y} {y : B}
     (hu : MDifferentiableAt IB (IB.prod 𝓘(ℝ, PowerModel k))
       (fun z ↦ TotalSpace.mk' (PowerModel k) z (u z)) y)
     (h : u =ᶠ[𝓝 y] u') :
-    connectionCovector α k u y = connectionCovector α k u' y := by
+    (powerConnection α k).phaseForm (fun _ ↦ Complex.I • .id ℝ _) u y =
+      (powerConnection α k).phaseForm (fun _ ↦ Complex.I • .id ℝ _) u' y := by
   have hu' : MDifferentiableAt IB (IB.prod 𝓘(ℝ, PowerModel k))
       (fun z ↦ TotalSpace.mk' (PowerModel k) z (u' z)) y :=
     hu.congr_of_eventuallyEq <| h.mono fun z hz ↦
       congrArg (TotalSpace.mk' (PowerModel k) z) hz.symm
-  rw [connectionCovector_def, connectionCovector_def, h.eq_of_nhds,
+  ext v
+  rw [CovariantDerivative.phaseForm_apply, CovariantDerivative.phaseForm_apply, h.eq_of_nhds,
     (powerConnection α k).isCovariantDerivativeOn.congr_of_eventuallyEq hu hu' Filter.univ_mem h]
 
 /-- Multiplying a section differentiable at `y` by a real function that is `1` near `y`, or `-1`
-near `y`, does not change its connection covector at `y`. -/
-theorem connectionCovector_smul_of_eventuallyEq_one_or_neg_one {u : Π y, PowerBundle P k y}
-    {c : B → ℝ} {y : B}
+near `y`, does not change its phase form for `D_k` and multiplication by `i` at `y`. -/
+theorem phaseForm_powerConnection_smul_of_eventuallyEq_one_or_neg_one
+    {u : Π y, PowerBundle P k y} {c : B → ℝ} {y : B}
     (hu : MDifferentiableAt IB (IB.prod 𝓘(ℝ, PowerModel k))
       (fun z ↦ TotalSpace.mk' (PowerModel k) z (u z)) y)
     (hc : (∀ᶠ z in 𝓝 y, c z = 1) ∨ ∀ᶠ z in 𝓝 y, c z = -1) :
-    connectionCovector α k (fun z ↦ c z • u z) y = connectionCovector α k u y := by
+    (powerConnection α k).phaseForm (fun _ ↦ Complex.I • .id ℝ _) (fun z ↦ c z • u z) y =
+      (powerConnection α k).phaseForm (fun _ ↦ Complex.I • .id ℝ _) u y := by
   refine Eq.symm ?_
   rcases hc with hc | hc
   · have h (z : B) (hz : c z = 1) : u z = c z • u z := by rw [hz, one_smul]
-    exact connectionCovector_congr_of_eventuallyEq α k hu (hc.mono h)
+    exact phaseForm_powerConnection_congr_of_eventuallyEq α k hu (hc.mono h)
   · have h (z : B) (hz : c z = -1) : u z = -(c z • u z) := by rw [hz, neg_one_smul, neg_neg]
-    rw [← connectionCovector_neg α k (fun z ↦ c z • u z)]
-    exact connectionCovector_congr_of_eventuallyEq α k hu (hc.mono h)
+    rw [← phaseForm_powerConnection_neg α k (fun z ↦ c z • u z)]
+    exact phaseForm_powerConnection_congr_of_eventuallyEq α k hu (hc.mono h)
 
 variable [∀ b, Nonempty (P b)]
 
 /-- On a section `u` of `PowerBundle P k` that is differentiable at `y` and has norm one near
 `y`, the connection `D_k` acts at `y` by an imaginary multiple of `u y`:
-`D_k u y v = (i β_y v) • u y`, for the connection covector `β_y v = ⟪i u y, D_k u y v⟫`. -/
-theorem powerConnection_eq_I_mul_connectionCovector_smul {u : Π y, PowerBundle P k y} {y : B}
+`D_k u y v = (i β_y v) • u y`, for the phase form `β_y v = ⟪i u y, D_k u y v⟫`. -/
+theorem powerConnection_eq_I_mul_phaseForm_smul {u : Π y, PowerBundle P k y} {y : B}
     (hu : MDifferentiableAt IB (IB.prod 𝓘(ℝ, PowerModel k))
       (fun y ↦ TotalSpace.mk' (PowerModel k) y (u y)) y)
     (hnorm : ∀ᶠ z in 𝓝 y, ‖u z‖ = 1) (v : TangentSpace IB y) :
     powerConnection α k u y v =
-      (Complex.I * (connectionCovector α k u y v : ℂ)) • u y := by
-  rw [connectionCovector_apply]
+      (Complex.I * ((powerConnection α k).phaseForm (fun _ ↦ Complex.I • .id ℝ _) u y v : ℂ)) •
+        u y := by
+  rw [CovariantDerivative.phaseForm_apply, smul_apply,
+    ContinuousLinearMap.id_apply]
   refine eq_I_mul_real_inner_smul_of_real_inner_eq_zero (PowerBundle.finrank_eq_one P k y)
     hnorm.self_of_nhds ?_
   -- `D_k` is metric and `⟪u, u⟫ = 1` near `y`, so `D_k u y v` is orthogonal to `u y`.
@@ -222,7 +210,7 @@ theorem powerConnection_eq_I_mul_connectionCovector_smul {u : Π y, PowerBundle 
   rw [real_inner_self_eq_norm_sq, hz, one_pow]
 
 /-- On a section `u` of `PowerBundle P k` that is differentiable at `y` and has norm one near
-`y`, `D_k u y v = (i β_y(v)) • u y` for the connection covector `β_y = ⟪i u y, D_k u y ·⟫`
+`y`, `D_k u y v = (i β_y(v)) • u y` for the phase form `β_y = ⟪i u y, D_k u y ·⟫`
 at `y`, seen as an alternating map on one vector. -/
 theorem powerConnection_eq_I_mul_ofSubsingleton_smul {u : Π y, PowerBundle P k y} {y : B}
     (hu : MDifferentiableAt IB (IB.prod 𝓘(ℝ, PowerModel k))
@@ -230,14 +218,14 @@ theorem powerConnection_eq_I_mul_ofSubsingleton_smul {u : Π y, PowerBundle P k 
     (hnorm : ∀ᶠ z in 𝓝 y, ‖u z‖ = 1) (v : TangentSpace IB y) :
     powerConnection α k u y v =
       (Complex.I * (ContinuousAlternatingMap.ofSubsingleton ℝ (TangentSpace IB y) ℝ (0 : Fin 1)
-        (connectionCovector α k u y) ![v] : ℂ)) • u y := by
-  rw [powerConnection_eq_I_mul_connectionCovector_smul α k hu hnorm v,
+        ((powerConnection α k).phaseForm (fun _ ↦ Complex.I • .id ℝ _) u y) ![v] : ℂ)) • u y := by
+  rw [powerConnection_eq_I_mul_phaseForm_smul α k hu hnorm v,
     ContinuousAlternatingMap.ofSubsingleton_apply_apply, Matrix.cons_val_zero]
 
 /-- Let `σ` be a smooth section of `P` over an open set `U`, and `s = [σ, f]` on `U`, with `f`
-differentiable at `x ∈ U` and `‖f x‖ = 1`. For a connection form `α`, the connection covector
+differentiable at `x ∈ U` and `‖f x‖ = 1`. For a connection form `α`, the phase form
 `v ↦ ⟪i s x, D_k s x v⟫` of `s` at `x` is `⟪i f x, df_x v⟫ + k (σ^* α)_x v`. -/
-theorem connectionCovector_apply_eq_frame (hα : IsCircleConnectionForm α)
+theorem phaseForm_powerConnection_apply_eq_frame (hα : IsCircleConnectionForm α)
     {σ : ∀ b, P b} {U : Set B} (hU : IsOpen U)
     (hσ : ContMDiffOn IB (IB.prod (𝓡 1)) ∞
       (fun b ↦ ManifoldTotalSpace.homeomorph Circle P ⟨b, σ b⟩) U)
@@ -245,10 +233,11 @@ theorem connectionCovector_apply_eq_frame (hα : IsCircleConnectionForm α)
     (hf : MDifferentiableAt IB 𝓘(ℝ, PowerModel k) f x)
     (hs : ∀ y ∈ U, s y = AssociatedBundle.mk Circle (σ y) (f y)) (hfn : ‖f x‖ = 1)
     (v : TangentSpace IB x) :
-    connectionCovector α k s x v =
+    (powerConnection α k).phaseForm (fun _ ↦ Complex.I • .id ℝ _) s x v =
       ⟪Complex.I • f x, mvfderiv IB f x v⟫_ℝ + k * TauCeti.mpullback IB (IB.prod (𝓡 1))
         (fun y ↦ ManifoldTotalSpace.homeomorph Circle P ⟨y, σ y⟩) α.val x ![v] := by
-  rw [connectionCovector_apply, powerConnection_apply_frame α k hα hU hσ hx hf hs, hs x hx,
+  rw [CovariantDerivative.phaseForm_apply, smul_apply,
+    ContinuousLinearMap.id_apply, powerConnection_apply_frame α k hα hU hσ hx hf hs, hs x hx,
     ← AssociatedBundle.mk_smul_scalar, AssociatedBundle.inner_mk, inner_add_right,
     PowerModel.real_inner_eq_re_inner (_ • f x) (_ • f x), inner_smul_left, inner_smul_right,
     inner_self_eq_norm_sq_to_K, hfn]
@@ -257,7 +246,7 @@ theorem connectionCovector_apply_eq_frame (hα : IsCircleConnectionForm α)
 /-- For a connection form `α`, `n ≤ ∞`, and a section `u` of `PowerBundle P k` that is of class
 `C^(n+1)` at `x` and has norm one near `x`, the real one-form `y ↦ ⟪i u y, D_k u y ·⟫` on the
 base is of class `C^n` at `x`. -/
-theorem contMDiffAt_connectionCovector (hα : IsCircleConnectionForm α)
+theorem contMDiffAt_phaseForm_powerConnection (hα : IsCircleConnectionForm α)
     {n : WithTop ℕ∞} (hn : n ≤ ∞) {u : Π y, PowerBundle P k y} {x : B}
     (hu : ContMDiffAt IB (IB.prod 𝓘(ℝ, PowerModel k)) (n + 1)
       (fun y ↦ TotalSpace.mk' (PowerModel k) y (u y)) x)
@@ -266,7 +255,7 @@ theorem contMDiffAt_connectionCovector (hα : IsCircleConnectionForm α)
       (fun y ↦ TotalSpace.mk' (EB [⋀^Fin 1]→L[ℝ] ℝ)
         (E := fun y : B ↦ TangentSpace IB y [⋀^Fin 1]→L[ℝ] Trivial B ℝ y) y
         (ContinuousAlternatingMap.ofSubsingleton ℝ (TangentSpace IB y) ℝ (0 : Fin 1)
-          (connectionCovector α k u y))) x := by
+          ((powerConnection α k).phaseForm (fun _ ↦ Complex.I • .id ℝ _) u y))) x := by
   -- Near `x`, write `u = [τ, f]` in the preferred local section `τ` of `P` at `x`.
   set τ : ∀ y, P y := localSection Circle P x
   set e := trivializationAt (PowerModel k) (PowerBundle P k) x
@@ -319,20 +308,20 @@ theorem contMDiffAt_connectionCovector (hα : IsCircleConnectionForm α)
   simp only [ContinuousAlternatingMap.ofSubsingleton_apply_apply, ContinuousLinearMap.comp_apply,
     innerSL_apply_apply, Pi.add_apply, Pi.smul_apply, ContinuousAlternatingMap.add_apply,
     ContinuousAlternatingMap.smul_apply, Matrix.cons_val_zero, smul_eq_mul,
-    connectionCovector_apply_eq_frame α k hα hU hτ hy (hfy.mdifferentiableAt one_ne_zero)
+    phaseForm_powerConnection_apply_eq_frame α k hα hU hτ hy (hfy.mdifferentiableAt one_ne_zero)
       hsf hfn, hAdef]
 
 /-- For a connection form `α` and a smooth section `u` of `PowerBundle P k` of norm one, the
 real one-form `v ↦ ⟪i u y, D_k u y v⟫` on the base is smooth. -/
-theorem isSmoothForm_connectionCovector (hα : IsCircleConnectionForm α)
+theorem isSmoothForm_phaseForm_powerConnection (hα : IsCircleConnectionForm α)
     {u : Π y, PowerBundle P k y}
     (hu : ContMDiff IB (IB.prod 𝓘(ℝ, PowerModel k)) ∞
       (fun y ↦ TotalSpace.mk' (PowerModel k) y (u y)))
     (hnorm : ∀ y, ‖u y‖ = 1) :
     IsSmoothForm IB ∞ (fun y ↦ ContinuousAlternatingMap.ofSubsingleton ℝ (TangentSpace IB y) ℝ
-      (0 : Fin 1) (connectionCovector α k u y)) :=
+      (0 : Fin 1) ((powerConnection α k).phaseForm (fun _ ↦ Complex.I • .id ℝ _) u y)) :=
   (isSmoothForm_def _ _).2 fun x ↦
-    contMDiffAt_connectionCovector α k hα le_rfl (hu x) (.of_forall hnorm)
+    contMDiffAt_phaseForm_powerConnection α k hα le_rfl (hu x) (.of_forall hnorm)
 
 /-- **The connection one-form of a unit section.** Let `α` be a connection form and `u` a smooth
 section of `PowerBundle P k` of norm one. Then there is a smooth real one-form `β` on the base
@@ -344,7 +333,7 @@ theorem exists_powerConnection_eq_smul_of_norm_eq_one (hα : IsCircleConnectionF
     (hnorm : ∀ y, ‖u y‖ = 1) :
     ∃ β : SmoothForm IB B ℝ 1, ∀ y (v : TangentSpace IB y),
       powerConnection α k u y v = (Complex.I * (β.val y ![v] : ℝ)) • u y := by
-  refine ⟨⟨_, (isSmoothForm_connectionCovector α k hα hu hnorm
+  refine ⟨⟨_, (isSmoothForm_phaseForm_powerConnection α k hα hu hnorm
     ).mem_smoothBundleForms⟩, fun y v ↦ ?_⟩
   exact powerConnection_eq_I_mul_ofSubsingleton_smul α k ((hu y).mdifferentiableAt (by simp))
     (.of_forall hnorm) v
@@ -354,7 +343,7 @@ theorem exists_powerConnection_eq_smul_of_norm_eq_one (hα : IsCircleConnectionF
 /-- **The local form of `D_k s` at a point where `s ≠ 0`.** Let `s` be a section of
 `PowerBundle P k` that is differentiable at `x`, with `s x ≠ 0`. Write `ρ = ‖s‖` and let
 `u = ‖s‖⁻¹ • s`, a section of norm one near `x`. Then `D_k s x v = (dρ_x v + i ρ(x) β_x v) • u x`,
-where `β_x v = ⟪i u x, D_k u x v⟫` is `connectionCovector α k u x v`. Only the
+where `β_x v = ⟪i u x, D_k u x v⟫` is the phase form of `u` for `D_k`. Only the
 differentiability of `s` at `x` is assumed: `s` may vanish at other points. -/
 theorem powerConnection_eq_smul_inv_norm_smul {s : Π y, PowerBundle P k y} {x : B}
     (hs : MDifferentiableAt IB (IB.prod 𝓘(ℝ, PowerModel k))
@@ -362,7 +351,8 @@ theorem powerConnection_eq_smul_inv_norm_smul {s : Π y, PowerBundle P k y} {x :
     (hx : s x ≠ 0) (v : TangentSpace IB x) :
     powerConnection α k s x v =
       ((mvfderiv IB (fun y ↦ ‖s y‖) x v : ℝ) + Complex.I *
-        ((‖s x‖ * connectionCovector α k (fun y ↦ ‖s y‖⁻¹ • s y) x v : ℝ) : ℂ)) •
+        ((‖s x‖ * (powerConnection α k).phaseForm (fun _ ↦ Complex.I • .id ℝ _)
+          (fun y ↦ ‖s y‖⁻¹ • s y) x v : ℝ) : ℂ)) •
           (‖s x‖⁻¹ • s x) := by
   set ρ : B → ℝ := fun y ↦ ‖s y‖
   set u : Π y, PowerBundle P k y := fun y ↦ ‖s y‖⁻¹ • s y
@@ -370,7 +360,7 @@ theorem powerConnection_eq_smul_inv_norm_smul {s : Π y, PowerBundle P k y} {x :
   have hu : MDifferentiableAt IB (IB.prod 𝓘(ℝ, PowerModel k))
       (fun y ↦ TotalSpace.mk' (PowerModel k) y (u y)) x :=
     hs.inv_norm_smul_bundle hx
-  have hDu := powerConnection_eq_I_mul_connectionCovector_smul α k hu
+  have hDu := powerConnection_eq_I_mul_phaseForm_smul α k hu
     (hρ.continuousAt.eventually_norm_inv_norm_smul_eq_one hx) v
   -- `s = ρ • u` everywhere: both sides vanish where `s` does.
   have hsu : s = ρ • u := by
@@ -378,7 +368,7 @@ theorem powerConnection_eq_smul_inv_norm_smul {s : Π y, PowerBundle P k y} {x :
     by_cases h : s y = 0
     · simp [u, h]
     · simp [ρ, u, smul_inv_smul₀ (norm_ne_zero_iff.2 h)]
-  set β := connectionCovector α k u x v
+  set β := (powerConnection α k).phaseForm (fun _ ↦ Complex.I • .id ℝ _) u x v
   -- The Leibniz rule for `s = ρ • u`.
   conv_lhs => rw [hsu]
   rw [(powerConnection α k).isCovariantDerivativeOnUniv.leibniz_apply hu hρ v, hDu, add_smul,
@@ -466,18 +456,18 @@ theorem mextDeriv_eq_smul_curvature_of_powerConnection_eq_smul [CompleteSpace EB
 /-- For a connection form `α` with curvature `F_α` and a section `u` of `PowerBundle P k` that is
 of class `C²` at `x` and has norm one near `x`, the real one-form `β = ⟪i u, D_k u⟫` has
 `(dβ)_x = k (F_α)_x`. -/
-theorem mextDeriv_connectionCovector_apply [CompleteSpace EB] [IB.Boundaryless]
+theorem mextDeriv_phaseForm_powerConnection_apply [CompleteSpace EB] [IB.Boundaryless]
     (hα : IsCircleConnectionForm α) {u : Π y, PowerBundle P k y} {x : B}
     (hu : ContMDiffAt IB (IB.prod 𝓘(ℝ, PowerModel k)) 2
       (fun y ↦ TotalSpace.mk' (PowerModel k) y (u y)) x)
     (hnorm : ∀ᶠ y in 𝓝 x, ‖u y‖ = 1) :
     TauCeti.mextDeriv (fun y ↦ ContinuousAlternatingMap.ofSubsingleton ℝ (TangentSpace IB y) ℝ
-      (0 : Fin 1) (connectionCovector α k u y) :
+      (0 : Fin 1) ((powerConnection α k).phaseForm (fun _ ↦ Complex.I • .id ℝ _) u y) :
         RoughForm IB B ℝ 1) x =
       (k : ℝ) • hα.curvature.val x := by
   refine mextDeriv_apply_eq_smul_curvature_of_powerConnection_eq_smul α k hα hu
     (fun h ↦ by simpa [h] using hnorm.self_of_nhds)
-    ((contMDiffAt_connectionCovector α k hα (n := 1) (by simp)
+    ((contMDiffAt_phaseForm_powerConnection α k hα (n := 1) (by simp)
       (by rwa [one_add_one_eq_two]) hnorm).mdifferentiableAt one_ne_zero) ?_
   -- Near `x`, `u` is differentiable and has norm one near each point.
   filter_upwards [hnorm.eventually_nhds,

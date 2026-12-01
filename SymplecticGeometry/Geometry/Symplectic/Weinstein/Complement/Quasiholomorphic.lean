@@ -38,7 +38,8 @@ Giroux takes `κ ∈ [0, 1)`. The predicate is defined for every real `κ`; the 
 `κ < 1` take it as a hypothesis.
 
 At a point `x` where `s` is differentiable and nonzero, write `ρ = ‖s‖`, `u = ‖s‖⁻¹ • s` and
-`β_x = SymplecticGeometry.connectionCovector α k u x`, so that `β_x v = ⟪i u x, D_k u x v⟫`. The
+`β_x` the phase form `CovariantDerivative.phaseForm` of `u` at `x`, for `D_k` and multiplication
+by `i`, so that `β_x v = ⟪i u x, D_k u x v⟫`. The
 results below about such points use the local form
 `D_k s x v = (dρ_x v + i ρ(x) β_x v) • u x`
 (`SymplecticGeometry.powerConnection_eq_smul_inv_norm_smul`,
@@ -192,8 +193,9 @@ theorem isQuasiholomorphic_zero_iff_zeroOnePart_eq_zero :
 /-- **The inequality of Giroux's Lemma 12 at a point where `s ≠ 0`.** Let `s` be a
 `κ`-quasiholomorphic section of `PowerBundle P k`, differentiable at `x` with `s x ≠ 0`, and
 suppose that `J x` preserves the norm of the Riemannian metric at `x`. Write `ρ = ‖s‖`,
-`u = ‖s‖⁻¹ • s`, and `β_x = connectionCovector α k u x`, so that `β_x v = ⟪i u x, D_k u x v⟫`
-as in `SymplecticGeometry.powerConnection_eq_smul_inv_norm_smul`. Then the real covectors
+`u = ‖s‖⁻¹ • s`, and `β_x = (powerConnection α k).phaseForm (fun _ ↦ Complex.I • .id ℝ _) u x`, so
+that `β_x v = ⟪i u x, D_k u x v⟫` as in `SymplecticGeometry.powerConnection_eq_smul_inv_norm_smul`.
+Then the real covectors
 `a = dρ_x + ρ(x) β_x ∘ J x` and `b = dρ_x - ρ(x) β_x ∘ J x` at `x` satisfy `‖b‖ ≤ κ ‖a‖`: up to
 the same factor `1 / 2`, they are the norms of the `(1,0)`- and `(0,1)`-parts of `D_k s x`. -/
 theorem IsQuasiholomorphic.norm_mvfderiv_sub_le_mul_norm_mvfderiv_add
@@ -202,11 +204,14 @@ theorem IsQuasiholomorphic.norm_mvfderiv_sub_le_mul_norm_mvfderiv_add
       (fun y ↦ TotalSpace.mk' (PowerModel k) y (s y)) x)
     (hx : s x ≠ 0) :
     ‖mvfderiv I (fun y ↦ ‖s y‖) x -
-        ‖s x‖ • (connectionCovector α k (fun y ↦ ‖s y‖⁻¹ • s y) x ∘L J.toEndomorphism x)‖ ≤
+        ‖s x‖ • ((powerConnection α k).phaseForm (fun _ ↦ Complex.I • .id ℝ _)
+          (fun y ↦ ‖s y‖⁻¹ • s y) x ∘L J.toEndomorphism x)‖ ≤
       κ * ‖mvfderiv I (fun y ↦ ‖s y‖) x +
-        ‖s x‖ • (connectionCovector α k (fun y ↦ ‖s y‖⁻¹ • s y) x ∘L J.toEndomorphism x)‖ := by
+        ‖s x‖ • ((powerConnection α k).phaseForm (fun _ ↦ Complex.I • .id ℝ _)
+          (fun y ↦ ‖s y‖⁻¹ • s y) x ∘L J.toEndomorphism x)‖ := by
   set dρ := mvfderiv I (fun y ↦ ‖s y‖) x
-  set β := connectionCovector α k (fun y ↦ ‖s y‖⁻¹ • s y) x
+  set β := (powerConnection α k).phaseForm (fun _ ↦ Complex.I • .id ℝ _)
+    (fun y ↦ ‖s y‖⁻¹ • s y) x
   -- The complex one-form `dρ_x + i ρ(x) β_x`, so that `D_k s x = η ⊗ u x` by the local form.
   set η : TangentSpace I x →L[ℝ] ℂ :=
     Complex.ofRealCLM ∘L dρ + Complex.I • (Complex.ofRealCLM ∘L (‖s x‖ • β))
@@ -230,7 +235,8 @@ theorem IsQuasiholomorphic.norm_mvfderiv_sub_le_mul_norm_mvfderiv_add
 /-- **The pointwise estimate of Giroux's Lemma 12.** Let `s` be a `κ`-quasiholomorphic section
 of `PowerBundle P k`, differentiable at `x` with `s x ≠ 0`, and suppose that `J x` preserves the
 norm of the Riemannian metric at `x`. Let `φ = -log ‖s‖`, let `u = ‖s‖⁻¹ • s` be the unit section
-and `β_x = connectionCovector α k u x`, so that `β_x v = ⟪i u x, D_k u x v⟫`, and let
+and `β_x = (powerConnection α k).phaseForm (fun _ ↦ Complex.I • .id ℝ _) u x`, so that
+`β_x v = ⟪i u x, D_k u x v⟫`, and let
 `X` be a tangent vector at `x` with `⟪X, v⟫ = -β_x (J x v)` for every `v`, that is,
 the vector dual, through the Riemannian metric, to the covector `-β_x ∘ J x`. Then
 `(1 - κ²) (‖X‖² + ‖dφ_x‖²) ≤ 2 (1 + κ²) dφ_x X`.
@@ -242,11 +248,14 @@ theorem IsQuasiholomorphic.one_sub_sq_mul_le_mvfderiv_neg_log_norm_apply [Comple
     (hd : MDifferentiableAt I (I.prod 𝓘(ℝ, PowerModel k))
       (fun y ↦ TotalSpace.mk' (PowerModel k) y (s y)) x)
     (hx : s x ≠ 0) {X : TangentSpace I x}
-    (hX : ∀ v, ⟪X, v⟫_ℝ = -connectionCovector α k (fun y ↦ ‖s y‖⁻¹ • s y) x (J x v)) :
+    (hX : ∀ v, ⟪X, v⟫_ℝ =
+      -(powerConnection α k).phaseForm (fun _ ↦ Complex.I • .id ℝ _) (fun y ↦ ‖s y‖⁻¹ • s y) x
+        (J x v)) :
     (1 - κ ^ 2) * (‖X‖ ^ 2 + ‖mvfderiv I (fun y ↦ -Real.log ‖s y‖) x‖ ^ 2) ≤
       2 * (1 + κ ^ 2) * mvfderiv I (fun y ↦ -Real.log ‖s y‖) x X := by
   set dρ := mvfderiv I (fun y ↦ ‖s y‖) x
-  set B := connectionCovector α k (fun y ↦ ‖s y‖⁻¹ • s y) x ∘L J.toEndomorphism x
+  set B := (powerConnection α k).phaseForm (fun _ ↦ Complex.I • .id ℝ _)
+    (fun y ↦ ‖s y‖⁻¹ • s y) x ∘L J.toEndomorphism x
   set e := InnerProductSpace.toDual ℝ (TangentSpace I x)
   -- `X` is the dual vector of `-B`.
   obtain rfl : X = -e.symm B := ext_inner_right ℝ fun v ↦ by
@@ -338,14 +347,17 @@ theorem interior_zeroSetLiouvilleField (hα : IsCircleConnectionForm α) (hσ : 
 variable (α k) in
 /-- At a point `x` of the open set where `s` does not vanish, `σ_x(Z x, v) = λ_s(v)` for the
 field `Z = zeroSetLiouvilleField α k hα hσ hs`, so
-`σ_x(Z x, v) = -(2πk)⁻¹ β_x v` for the connection covector `β_x = connectionCovector α k u x`
-of the unit section `u = ‖s‖⁻¹ • s`. -/
+`σ_x(Z x, v) = -(2πk)⁻¹ β_x v` for the phase form
+`β_x = (powerConnection α k).phaseForm (fun _ ↦ Complex.I • .id ℝ _) u x` of the unit section
+`u = ‖s‖⁻¹ • s`. -/
 theorem eval₂_zeroSetLiouvilleField (hα : IsCircleConnectionForm α) (hσ : σ.IsNondegenerate)
     (hs : ContMDiff I (I.prod 𝓘(ℝ, PowerModel k)) ∞
       (fun y ↦ TotalSpace.mk' (PowerModel k) y (s y)))
     (x : nonzeroOpens hs) (v : TangentSpace I (x : M)) :
     σ.eval₂ x (zeroSetLiouvilleField α k hα hσ hs x) v =
-      -(2 * Real.pi * k)⁻¹ * connectionCovector α k (fun z ↦ ‖s z‖⁻¹ • s z) x v := by
+      -(2 * Real.pi * k)⁻¹ *
+        (powerConnection α k).phaseForm (fun _ ↦ Complex.I • .id ℝ _) (fun z ↦ ‖s z‖⁻¹ • s z)
+          x v := by
   rw [zeroSetLiouvilleField_def]
   exact (SmoothForm.eval₂_mpullback_subtypeVal σ x _ v).symm.trans <|
     (SmoothTwoForm.IsNondegenerate.eval₂_interiorEquiv_symm _ _ x v).trans
@@ -413,7 +425,8 @@ theorem IsQuasiholomorphic.mul_le_mvfderiv_neg_log_norm_zeroSetLiouvilleField
   -- As in the statement, the `show` reads `Z x` in `T_x M`, which has an inner product.
   have hX (v : TangentSpace I (x : M)) :
       ⟪(show TangentSpace I (x : M) from zeroSetLiouvilleField α k hα hσ hs x), v⟫_ℝ =
-        -connectionCovector α k (fun y ↦ ‖s y‖⁻¹ • s y) x (J x v) := by
+        -(powerConnection α k).phaseForm (fun _ ↦ Complex.I • .id ℝ _) (fun y ↦ ‖s y‖⁻¹ • s y) x
+          (J x v) := by
     have hk' : (2 * Real.pi * k : ℝ) ≠ 0 := by
       have := Real.pi_pos.ne'
       have : (k : ℝ) ≠ 0 := Int.cast_ne_zero.2 hk

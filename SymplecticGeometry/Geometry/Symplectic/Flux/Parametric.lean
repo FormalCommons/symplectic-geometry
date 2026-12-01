@@ -129,9 +129,10 @@ theorem exists_isGeneratedBy_param {σ : SmoothTwoForm J M} (hσ : σ.IsSymplect
     simp_rw [G, SymplecticGeometry.timeExtend_apply_coe]
     exact hσ.isNondegenerate.isHamiltonianVectorField_hamiltonianVectorField _
   · -- Joint smoothness, from the smoothness of the flows in the parameter.
-    refine ((contMDiff_timeDependentFlowOf_param_of_complete le_top hX hc).comp
-      ((contMDiff_fst.fst.prodMk ((contMDiff_const (c := (0 : ℝ))).prodMk
-        (contMDiff_subtypeVal_Icc.comp contMDiff_fst.snd))).prodMk contMDiff_snd)).congr
+    refine ((contMDiff_timeDependentFlowOf_param_of_complete le_top
+      (hX.comp ((contMDiff_fst.prodMk contMDiff_snd.fst).prodMk contMDiff_snd.snd)) hc).comp
+      (contMDiff_fst.fst.prodMk (((contMDiff_const (c := (0 : ℝ))).prodMk
+        (contMDiff_subtypeVal_Icc.comp contMDiff_fst.snd)).prodMk contMDiff_snd))).congr
       fun p ↦ ?_
     simp only [Function.comp_apply, timeDependentFlowDiffeotopy_apply]
 

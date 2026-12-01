@@ -386,9 +386,10 @@ private theorem exists_contMDiff_parallelTransport_param_of_mapsTo_baseSet (hn :
         (f ⁻¹' {Γ (c, s)}) := by
   obtain ⟨U, hU, X, hXc, hX, -, -, hXΓ⟩ :=
     hD.exists_timeDependentField_param_eqOn_parallelTransport_of_mapsTo_baseSet hn hf hfp hΓ e hΓe
-  exact ⟨U, hU, fun s hs t ht ↦ ⟨_, (contMDiff_timeDependentFlowOf_param_of_complete hn hX hXc).comp
-    (f := fun p : N × P ↦ ((p.1, s, t), p.2))
-    ((contMDiff_fst.prodMk contMDiff_const).prodMk contMDiff_snd),
+  exact ⟨U, hU, fun s hs t ht ↦ ⟨_, (contMDiff_timeDependentFlowOf_param_of_complete hn
+    (hX.comp ((contMDiff_fst.prodMk contMDiff_snd.fst).prodMk contMDiff_snd.snd)) hXc).comp
+    (f := fun p : N × P ↦ (p.1, (s, t), p.2))
+    (contMDiff_fst.prodMk (contMDiff_const.prodMk contMDiff_snd)),
     fun c hc ↦ hXΓ c hc s hs t ht⟩⟩
 
 include hD in

@@ -12,7 +12,7 @@ import SymplecticGeometry.Geometry.Manifold.DeRham.Basic
 import SymplecticGeometry.Geometry.Manifold.GroupAction.BoundarylessModel
 import SymplecticGeometry.Geometry.Manifold.DeRham.Map
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.SmoothFamily.Basic
-import SymplecticGeometry.Geometry.Manifold.GroupAction.Opens
+import TauCeti.Geometry.Manifold.GroupAction.InvariantForm
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Pullback.Smooth
 
 /-!
@@ -195,7 +195,7 @@ theorem measureAverage_sub_mem_exactForms_one [FiniteDimensional ℝ E] [FiniteD
   · rw [Subsingleton.elim (measureAverage J μ γ - γ) 0]
     exact zero_mem _
   have hclosed : measureAverage J μ γ ∈ closedForms I M 1 :=
-    (IsClosed.measureAverage J μ ((isClosed_iff_mem_closedForms γ).2 hγ)).mem_closedForms
+    (IsClosed.measureAverage J μ (mem_closedForms_iff_isClosed.1 hγ)).mem_closedForms
   rw [mem_exactForms_one_iff_forall_pathIntegral_eq_zero (sub_mem hclosed hγ) x₀]
   intro c hc hc₀ hc₁
   have hc' : ContMDiff 𝓘(ℝ, ℝ) I 1 c := hc.of_le (by simp)
@@ -230,13 +230,14 @@ theorem exists_invariant_sub_mem_exactForms_one [FiniteDimensional ℝ E] [Finit
   have hβ : β ∈ closedForms 𝓘(ℝ, E) (BoundarylessModel I M) 1 :=
     mpullback_mem_closedForms _ _ hγ
   have hβ' : measureAverage J μ β ∈ closedForms 𝓘(ℝ, E) (BoundarylessModel I M) 1 :=
-    (IsClosed.measureAverage J μ ((isClosed_iff_mem_closedForms β).2 hβ)).mem_closedForms
+    (IsClosed.measureAverage J μ (mem_closedForms_iff_isClosed.1 hβ)).mem_closedForms
   refine ⟨mpullback Φ Φ.contMDiff (measureAverage J μ β), mpullback_mem_closedForms _ _ hβ',
     fun g ↦ ?_, ?_⟩
   · -- The map `Φ` is equivariant, and the average is invariant.
     have : ContMDiffConstSMul I ∞ G M := ContMDiffSMul.contMDiffConstSMul J
-    exact mpullback_smul_mpullback Φ.contMDiff (BoundarylessModel.interiorDiffeomorph_smul I ∞ g)
-      (mpullback_smul_measureAverage_eq_self J μ β g)
+    exact (mpullback_eq_iff _).2 (mpullback_smul_mpullback_of_map_smul Φ.contMDiff
+      (BoundarylessModel.interiorDiffeomorph_smul I ∞ g)
+      ((mpullback_eq_iff _).1 (mpullback_smul_measureAverage_eq_self J μ β g)))
   · -- The difference is the pullback of the exact form `avg β - β`.
     have h := closedForms.mpullback_mem_exactForms Φ Φ.contMDiff 1
       ⟨_, sub_mem hβ' hβ⟩ (measureAverage_sub_mem_exactForms_one J μ hβ)
