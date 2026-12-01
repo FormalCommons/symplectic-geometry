@@ -6532,7 +6532,8 @@ containing `ι '' closedBall 0 1`:
         width `K' * δ' / 10` grows, which lowers the smoothed minimum; in
         size `|∂ρ/∂δ'| ≤ 19 * K' * ∂ρ/∂y`, from the homogeneity formula.
         From the line on `∂ρ/∂δ' = 0`. So a larger `δ'` moves the Struwe
-        piece outwards and leaves the rest in place. Relative to the
+        piece inwards (the radius falls at a fixed `y`, and the piece shifts
+        to larger `y`) and leaves the rest in place. Relative to the
         log-slope, `-δ' * ∂(log ρ)/∂δ' ≤ (d' ^ 4 / 40) * y * ∂(log ρ)/∂y`
         on the Struwe piece and `≤ (d' ^ 3 / 4) * y * ∂(log ρ)/∂y` on its
         join.
@@ -6540,11 +6541,16 @@ containing `ι '' closedBall 0 1`:
         `γ'` lowers `K'` and moves the Struwe piece towards the line, so
         `0 < ∂(log ρ)/∂γ' ≤ (ℓ' * d' / 9) * ∂(log ρ)/∂y ≤ (d' / 9) * y * ∂(log ρ)/∂y`.
         On its join the line argument decreases, the Struwe argument
-        increases and the width `K' * δ' / 10` falls, and
-        `|∂ρ/∂γ'| ≤ C * ∂ρ/∂y`. From the line on, `∂ρ/∂γ' ≤ 0` (#12886).
+        increases and the width `K' * δ' / 10` falls. There `∂ρ/∂γ'`
+        changes sign: it is positive near the Struwe end and negative near
+        the line end, where the weight of the Struwe argument and the width
+        term tend to `0` and `∂ρ/∂γ'` tends to the derivative of the line;
+        on the whole join only `|∂ρ/∂γ'| ≤ C * ∂ρ/∂y` holds. From the line
+        on, `∂ρ/∂γ' ≤ 0` (#12886).
         This is the one term of the opposite sign: the `ℓ'` and `δ'` terms
         lower `ρ` everywhere they act, the `γ'` term raises it on the
-        Struwe piece and its join and lowers it from the line on. On the
+        Struwe piece, changes sign on its join and lowers it from the line
+        on. On the
         Struwe piece the `γ'` term is at most `(ℓ' * d' / 9) * γ'_τ` times
         `∂ρ/∂y`, against `ℓ'_τ + (d' * K' / 5) * δ'_τ`, for speeds
         `γ'_τ`, `ℓ'_τ`, `δ'_τ` of a schedule. Along a schedule that keeps
