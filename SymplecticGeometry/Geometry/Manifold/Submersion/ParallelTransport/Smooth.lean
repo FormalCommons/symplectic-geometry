@@ -233,8 +233,8 @@ theorem exists_timeDependentField_param_eqOn_parallelTransport_of_mapsTo_baseSet
     (hΓe : MapsTo (fun u ↦ Γ (a₀, u)) (Icc a b) e.baseSet) :
     ∃ U ∈ 𝓝 a₀, ∃ X : N → ℝ → Π x : P, TangentSpace I x,
       (∀ c, IsCompleteVectorField (timeDependentSuspensionField (X c))) ∧
-      ContMDiff ((IN.prod 𝓘(ℝ, ℝ)).prod I) I.tangent n
-        (fun p : (N × ℝ) × P ↦ (⟨p.2, X p.1.1 p.1.2 p.2⟩ : TangentBundle I P)) ∧
+      ContMDiff (IN.prod (𝓘(ℝ, ℝ).prod I)) I.tangent n
+        (fun p : N × ℝ × P ↦ (⟨p.2.2, X p.1 p.2.1 p.2.2⟩ : TangentBundle I P)) ∧
       (∀ c u x, X c u x ∈ D x) ∧
       (∀ c ∈ U, ∀ u ∈ Icc a b, ∀ y, f y = Γ (c, u) →
         mfderiv I J f y (X c u y) = curveVelocity J (fun u ↦ Γ (c, u)) u) ∧
@@ -247,11 +247,13 @@ theorem exists_timeDependentField_param_eqOn_parallelTransport_of_mapsTo_baseSet
   -- The fields of the family at a parameter `c`.
   have hVc (c : N) : ContMDiff (𝓘(ℝ, ℝ).prod J) J.tangent n
       (fun p : ℝ × B ↦ (⟨p.2, V c p.1 p.2⟩ : TangentBundle J B)) :=
-    hV.comp ((contMDiff_const.prodMk contMDiff_fst).prodMk contMDiff_snd)
+    hV.comp (contMDiff_const.prodMk contMDiff_id)
   refine ⟨U, hU, fun c u ↦ hD.horizontalLiftField (V c u), fun c ↦
     hD.isCompleteVectorField_timeDependentSuspensionField_horizontalLiftField hn hf hfp (hVc c) hK
       (hV0 c),
-    hD.contMDiff_horizontalLiftField_family (V := fun q : N × ℝ ↦ V q.1 q.2) hf hV,
+    (hD.contMDiff_horizontalLiftField_family (V := fun q : N × ℝ ↦ V q.1 q.2) hf
+      (hV.comp (contMDiff_fst.fst.prodMk (contMDiff_fst.snd.prodMk contMDiff_snd)))).comp
+      ((contMDiff_fst.prodMk contMDiff_snd.fst).prodMk contMDiff_snd.snd),
     fun c u x ↦ hD.horizontalLiftField_mem _ x, fun c hc u hu y hy ↦ ?_,
     fun c hc s hs t ht x hx ↦ ?_⟩
   · rw [hD.mfderiv_horizontalLiftField, hy, hVγ c hc u hu]
@@ -286,8 +288,8 @@ theorem exists_timeDependentField_eqOn_parallelTransport_of_mapsTo_baseSet (hn :
   obtain ⟨U, hU, X, hXc, hX, hXD, hXv, hXγ⟩ :=
     hD.exists_timeDependentField_param_eqOn_parallelTransport_of_mapsTo_baseSet (IN := 𝓘(ℝ, ℝ))
       (a₀ := (0 : ℝ)) (Γ := fun p : ℝ × ℝ ↦ γ p.2) hn hf hfp (hγ.comp contMDiff_snd) e hγe
-  exact ⟨X 0, hXc 0, hX.comp ((contMDiff_const.prodMk contMDiff_fst).prodMk contMDiff_snd),
-    hXD 0, hXv 0 (mem_of_mem_nhds hU), hXγ 0 (mem_of_mem_nhds hU)⟩
+  exact ⟨X 0, hXc 0, hX.comp (contMDiff_const.prodMk contMDiff_id), hXD 0,
+    hXv 0 (mem_of_mem_nhds hU), hXγ 0 (mem_of_mem_nhds hU)⟩
 
 include hD in
 /-- **A field whose flow is transport and which passes through a given horizontal vector.** Let
@@ -387,8 +389,7 @@ private theorem exists_contMDiff_parallelTransport_param_of_mapsTo_baseSet (hn :
   obtain ⟨U, hU, X, hXc, hX, -, -, hXΓ⟩ :=
     hD.exists_timeDependentField_param_eqOn_parallelTransport_of_mapsTo_baseSet hn hf hfp hΓ e hΓe
   exact ⟨U, hU, fun s hs t ht ↦ ⟨_, (contMDiff_timeDependentFlowOf_param_of_complete hn
-    (hX.comp ((contMDiff_fst.prodMk contMDiff_snd.fst).prodMk contMDiff_snd.snd)) hXc).comp
-    (f := fun p : N × P ↦ (p.1, (s, t), p.2))
+    hX hXc).comp (f := fun p : N × P ↦ (p.1, (s, t), p.2))
     (contMDiff_fst.prodMk (contMDiff_const.prodMk contMDiff_snd)),
     fun c hc ↦ hXΓ c hc s hs t ht⟩⟩
 
