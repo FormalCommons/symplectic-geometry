@@ -14,6 +14,7 @@ import SymplecticGeometry.Topology.FiberBundle.Associated.Basic
 public import TauCeti.Geometry.Manifold.FiberBundle.Pullback.Basic
 import SymplecticGeometry.Geometry.Manifold.FiberBundle.Pullback.Section
 import SymplecticGeometry.Geometry.Manifold.FiberBundle.Associated.Pullback.SectionCoord
+import SymplecticGeometry.Geometry.Manifold.VectorBundle.CovariantDerivative.UnitSection
 
 /-!
 # The connection on the powers of a pulled-back circle bundle
@@ -226,9 +227,7 @@ theorem phaseForm_powerConnection_mpullback_pullbackLift
       ((AssociatedBundle.pullbackContinuousLinearEquiv (G := Circle) (P := P)
         (F := PowerModel k) ℂ f b).symm (u₀ (f b))) = u₀ (f b) :=
     ContinuousLinearEquiv.apply_symm_apply _ _
-  rw [CovariantDerivative.phaseForm_apply, smul_apply,
-    ContinuousLinearMap.id_apply, CovariantDerivative.phaseForm_apply, smul_apply,
-    ContinuousLinearMap.id_apply,
+  rw [CovariantDerivative.phaseForm_smul_id_apply, CovariantDerivative.phaseForm_smul_id_apply,
     ← AssociatedBundle.inner_smul_pullbackContinuousLinearEquiv f b,
     pullbackContinuousLinearEquiv_powerConnection_mpullback_pullbackLift k f hg,
     he, CovariantDerivative.alongMap_pullback _ _ hf hu₀, ContinuousLinearMap.comp_apply]
@@ -266,8 +265,8 @@ theorem phaseForm_powerConnection_mpullback_pullbackLift_apply_mfderiv
     (α := α) (u := fun p ↦ AssociatedBundle.pullbackContinuousLinearEquiv (G := Circle) (P := P)
       (F := PowerModel k) ℂ f (h p) (W (h p))) hh w
   simp only [ContinuousLinearEquiv.symm_apply_apply] at key
-  rw [CovariantDerivative.phaseForm_apply, smul_apply,
-    ContinuousLinearMap.id_apply, ← ContinuousLinearMap.comp_apply, ← hcomp, ← key]
+  rw [CovariantDerivative.phaseForm_smul_id_apply, ← ContinuousLinearMap.comp_apply, ← hcomp,
+    ← key]
   exact (AssociatedBundle.inner_smul_pullbackContinuousLinearEquiv f _ _ _ _).symm
 
 attribute [local instance] finrank_real_complex_fact' Bundle.contMDiffFiberBundle_circleFiber in
