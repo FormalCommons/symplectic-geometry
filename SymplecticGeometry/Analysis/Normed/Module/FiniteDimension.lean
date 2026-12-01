@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import Mathlib.Analysis.Normed.Module.FiniteDimension
+import TauCeti.Analysis.Normed.Operator.MethodOfContinuity
 
 /-!
 # Uniform lower bounds for families of injective linear maps
@@ -24,14 +25,12 @@ along a family: if `L : X → E →L[𝕜] F` is continuous on a compact set `K`
 
 ## Implementation notes
 
-Near each point `x₀ ∈ K` the bound holds with twice the constant of `L x₀`, by the triangle
-inequality, as in the proof of Mathlib's `ContinuousLinearMap.isOpen_injective`; compactness
-(`IsCompact.induction_on`) then glues these local constants into one.
+The step from bounds at each point of `K` to one uniform bound is Tau Ceti's
+`IsCompact.exists_forall_norm_le_mul_norm_apply`. This file only supplies the bound at each point,
+from injectivity by `LinearMap.injective_iff_antilipschitz`, and makes the constant positive.
 -/
 
 public section
-
-open Filter Topology
 
 variable {𝕜 E F X : Type*} [NontriviallyNormedField 𝕜] [CompleteSpace 𝕜]
   [NormedAddCommGroup E] [NormedSpace 𝕜 E] [FiniteDimensional 𝕜 E]
@@ -46,29 +45,11 @@ for every `x ∈ K` and every `v`. -/
 theorem exists_norm_le_mul_norm_apply_of_continuousOn (hK : IsCompact K)
     (hL : ContinuousOn L K) (hinj : ∀ x ∈ K, Function.Injective (L x)) :
     ∃ C > 0, ∀ x ∈ K, ∀ v, ‖v‖ ≤ C * ‖L x v‖ := by
-  suffices ∃ C : ℝ, ∀ x ∈ K, ∀ v, ‖v‖ ≤ C * ‖L x v‖ by
-    obtain ⟨C, hC⟩ := this
-    exact ⟨max C 1, by positivity, fun x hx v ↦
-      (hC x hx v).trans (by gcongr; exact le_max_left _ _)⟩
-  refine hK.induction_on (p := fun s ↦ ∃ C : ℝ, ∀ x ∈ s, ∀ v, ‖v‖ ≤ C * ‖L x v‖)
-    ⟨0, by simp⟩ (fun s t hst ⟨C, hC⟩ ↦ ⟨C, fun x hx ↦ hC x (hst hx)⟩)
-    (fun s t ⟨C, hC⟩ ⟨C', hC'⟩ ↦ ⟨max C C', fun x hx v ↦ ?_⟩) fun x₀ hx₀ ↦ ?_
-  · rcases hx with hx | hx
-    · exact (hC x hx v).trans (by gcongr; exact le_max_left _ _)
-    · exact (hC' x hx v).trans (by gcongr; exact le_max_right _ _)
-  obtain ⟨C, hCpos, hC⟩ := (L x₀).injective_iff_antilipschitz.mp (hinj x₀ hx₀)
-  have hCpos' : (0 : ℝ) < C := hCpos
-  refine ⟨{x | ‖L x - L x₀‖ < (2 * (C : ℝ))⁻¹},
-    (hL x₀ hx₀).eventually (eventually_norm_sub_lt _ (by positivity)), 2 * C, fun x hx v ↦ ?_⟩
-  have h₀ : ‖v‖ ≤ C * ‖L x₀ v‖ := (L x₀).bound_of_antilipschitz hC v
-  have h₁ : ‖L x₀ v‖ ≤ ‖L x v‖ + ‖(L x - L x₀) v‖ := by
-    have := norm_sub_le (L x v) ((L x - L x₀) v)
-    rwa [sub_apply, sub_sub_cancel] at this
-  have h₂ : C * ‖(L x - L x₀) v‖ ≤ ‖v‖ / 2 := by
-    calc (C : ℝ) * ‖(L x - L x₀) v‖ ≤ C * ((2 * (C : ℝ))⁻¹ * ‖v‖) := by
-          gcongr; exact (L x - L x₀).le_of_opNorm_le hx.le v
-      _ = ‖v‖ / 2 := by field_simp
-  nlinarith
+  obtain ⟨C, hC⟩ := hK.exists_forall_norm_le_mul_norm_apply hL fun x hx ↦
+    let ⟨_, _, h⟩ := (L x).injective_iff_antilipschitz.mp (hinj x hx)
+    ⟨_, (L x).bound_of_antilipschitz h⟩
+  exact ⟨max C 1, by positivity, fun x hx v ↦
+    (hC x hx v).trans (by gcongr; exact le_max_left _ _)⟩
 
 /-- A family of injective continuous linear maps out of a finite-dimensional space, continuous on
 a compact set `K`, is uniformly antilipschitz on `K`: one `C > 0` makes every `L x`, `x ∈ K`,
