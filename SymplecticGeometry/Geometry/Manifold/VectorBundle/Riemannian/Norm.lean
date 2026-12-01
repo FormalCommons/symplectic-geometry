@@ -295,6 +295,12 @@ theorem mem_nonzeroOpens
     y ∈ nonzeroOpens ht ↔ t y ≠ 0 :=
   Iff.rfl
 
+@[simp]
+theorem coe_nonzeroOpens
+    (ht : ContMDiff IB (IB.prod 𝓘(ℝ, F)) n fun y ↦ TotalSpace.mk' F y (t y)) :
+    (nonzeroOpens ht : Set B) = {y | t y ≠ 0} :=
+  (rfl)
+
 /-- Near a point `y` where a section `t` of a Riemannian bundle is `C^n` and does not vanish,
 the section `‖t‖⁻¹ • t` has norm one. -/
 theorem eventually_norm_inv_norm_smul_eq_one {y : B}
