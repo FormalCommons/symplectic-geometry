@@ -45,7 +45,7 @@ slices `G_{a,u}` of the extension `G` are jointly smooth in `(a, u)` and the poi
 parameter space `N × ℝ`). They vanish off `C`, so their suspensions are complete
 (`TauCeti.isCompleteVectorField_timeDependentSuspensionField`), and `φ^a` is
 `TauCeti.timeDependentFlowDiffeotopy` of `X_a`. The flows are smooth in the parameter by
-`TauCeti.contMDiff_timeDependentFlowOf_param`.
+`TauCeti.contMDiff_timeDependentFlowOf_param_of_complete`.
 
 For parameters in `[0, 1]`, `F` is first extended in the parameter to `ℝ × M × [0, 1]`, again by
 `SymplecticGeometry.timeExtend`, with space factor `M × [0, 1]`; the extension agrees with `F`
@@ -129,7 +129,7 @@ theorem exists_isGeneratedBy_param {σ : SmoothTwoForm J M} (hσ : σ.IsSymplect
     simp_rw [G, SymplecticGeometry.timeExtend_apply_coe]
     exact hσ.isNondegenerate.isHamiltonianVectorField_hamiltonianVectorField _
   · -- Joint smoothness, from the smoothness of the flows in the parameter.
-    refine ((contMDiff_timeDependentFlowOf_param le_top hX hc).comp
+    refine ((contMDiff_timeDependentFlowOf_param_of_complete le_top hX hc).comp
       ((contMDiff_fst.fst.prodMk ((contMDiff_const (c := (0 : ℝ))).prodMk
         (contMDiff_subtypeVal_Icc.comp contMDiff_fst.snd))).prodMk contMDiff_snd)).congr
       fun p ↦ ?_

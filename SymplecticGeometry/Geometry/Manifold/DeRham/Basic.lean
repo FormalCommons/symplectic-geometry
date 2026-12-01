@@ -22,8 +22,7 @@ Small facts about Tau Ceti's de Rham cohomology with real coefficients,
 
 * `TauCeti.SmoothForm.isClosed_iff_mem_closedForms`: a smooth real form is closed, in the sense
   of `TauCeti.SmoothForm.IsClosed`, exactly when it lies in the subspace
-  `TauCeti.closedForms I M k`; `TauCeti.SmoothForm.IsClosed.mem_closedForms` is the forward
-  direction.
+  `TauCeti.closedForms I M k`.
 * `TauCeti.SmoothForm.IsClosed.wedgePow`, `TauCeti.SmoothForm.IsClosed.cast`: the wedge powers
   of a closed form are closed, and so is a closed form read in an equal degree.
 * `TauCeti.SmoothForm.wedgePow_succ_mem_exactForms`: the positive wedge powers of an exact form
@@ -71,11 +70,6 @@ namespace SmoothForm
 theorem isClosed_iff_mem_closedForms {k : ℕ} (φ : SmoothForm I M ℝ k) :
     φ.IsClosed ↔ φ ∈ closedForms I M k := by
   rw [isClosed_def, mem_closedForms]
-
-/-- A closed smooth real form lies in the subspace of closed forms. -/
-theorem IsClosed.mem_closedForms {k : ℕ} {φ : SmoothForm I M ℝ k} (h : φ.IsClosed) :
-    φ ∈ closedForms I M k :=
-  (isClosed_iff_mem_closedForms φ).1 h
 
 /-- Every wedge power of a closed smooth real form is closed. -/
 theorem IsClosed.wedgePow {k : ℕ} {φ : SmoothForm I M ℝ k} (h : φ.IsClosed) (m : ℕ) :

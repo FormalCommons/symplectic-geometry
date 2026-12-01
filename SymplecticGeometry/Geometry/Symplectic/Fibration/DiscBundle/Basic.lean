@@ -1071,8 +1071,8 @@ def discBundleZeroSectionNormalEquiv (b : B) :
   ((discBundleZeroSection IB Q k).normalSpaceEquivOfComp
       (Bundle.zeroSectionEmbedding IB (PowerModel k) (PowerBundle Q k) (by simp))
       ENat.coe_top_ne_zero ENat.coe_top_ne_zero
-      (fun b ↦ ManifoldTotalSpace.isInvertible_mfderiv_homeomorph_symm_comp_subtypeVal _)
-      homeomorph_symm_comp_discBundleZeroSection b).trans
+      homeomorph_symm_comp_discBundleZeroSection b
+      (ManifoldTotalSpace.isInvertible_mfderiv_homeomorph_symm_comp_subtypeVal _)).trans
     (Bundle.normalSpaceZeroSectionEquiv IB (PowerModel k) (PowerBundle Q k) (by simp) b)
 
 /-- `discBundleZeroSectionNormalEquiv` is the composite of the two identifications. -/
@@ -1081,8 +1081,8 @@ theorem discBundleZeroSectionNormalEquiv_def (b : B) :
       ((discBundleZeroSection IB Q k).normalSpaceEquivOfComp
           (Bundle.zeroSectionEmbedding IB (PowerModel k) (PowerBundle Q k) (by simp))
           ENat.coe_top_ne_zero ENat.coe_top_ne_zero
-          (fun b ↦ ManifoldTotalSpace.isInvertible_mfderiv_homeomorph_symm_comp_subtypeVal _)
-          homeomorph_symm_comp_discBundleZeroSection b).trans
+          homeomorph_symm_comp_discBundleZeroSection b
+          (ManifoldTotalSpace.isInvertible_mfderiv_homeomorph_symm_comp_subtypeVal _)).trans
         (Bundle.normalSpaceZeroSectionEquiv IB (PowerModel k) (PowerBundle Q k) (by simp) b) :=
   (rfl)
 
@@ -1097,7 +1097,7 @@ theorem discBundleZeroSectionNormalEquiv_normalClass (b : B)
           (ManifoldTotalSpace.homeomorph (PowerModel k) (PowerBundle Q k)).symm
           (discBundleZeroSection IB Q k b) w) := by
   rw [discBundleZeroSectionNormalEquiv_def, ContinuousLinearEquiv.trans_apply,
-    SmoothEmbedding.normalSpaceEquivOfComp_normalClass]
+    SmoothEmbedding.normalSpaceEquivOfComp_apply, SmoothEmbedding.normalMap_normalClass]
   refine (Bundle.normalSpaceZeroSectionEquiv_normalClass _ b _).trans (congrArg _ ?_)
   rw [tangentSpaceCast_apply,
     mfderiv_comp_apply _ ((ManifoldTotalSpace.contMDiff_homeomorph_symm (IB := IB) ∞

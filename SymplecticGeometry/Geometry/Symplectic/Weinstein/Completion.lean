@@ -454,7 +454,7 @@ theorem isWeinsteinStructure_completion [CompactSpace W] (hW : IsWeinsteinDomain
   -- The inclusion of the interior of `W` is a local diffeomorphism.
   have hΦ (p : (𝓡∂ (n + 1)).interior W) : IsLocalDiffeomorphAt (𝓡 (n + 1)) (𝓡 (n + 1)) ∞
       (h.toCompletion ∘ Subtype.val) p :=
-    ((𝓡∂ (n + 1)).isLocalDiffeomorph_subtypeVal_interior p).comp
+    ((𝓡∂ (n + 1)).isLocalDiffeomorph_subtypeVal_interior' p).comp
       (hg := h.isLocalDiffeomorphAt_toCompletion p.property)
   -- Off the end, `F` read on the interior of `W` is `f` near the point.
   have hint {z : h.Completion} (hz : z ∉ h.completionEnd '' (Ioi (-(2 * δ)) ×ˢ univ)) :

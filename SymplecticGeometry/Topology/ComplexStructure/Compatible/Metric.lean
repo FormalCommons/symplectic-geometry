@@ -11,7 +11,7 @@ public import SymplecticGeometry.Analysis.InnerProductSpace.Symplectic.PolarComp
 public import SymplecticGeometry.LinearAlgebra.Symplectic.Standard.Basic
 import SymplecticGeometry.Analysis.InnerProductSpace.Symplectic.PolarComplexStructure.Smooth
 import SymplecticGeometry.Topology.ComplexStructure.Compatible.Matrix
-import SymplecticGeometry.Topology.Homotopy.Affine
+import TauCeti.Topology.Homotopy.Affine
 
 /-!
 # Compatible complex structures and inner products
@@ -98,7 +98,7 @@ theorem coe_metricStraightHomotopy_apply (p : unitInterval × innerProducts V) :
       (1 - (p.1 : ℝ)) •
         (ω.associatedBilinForm (metricPolarComplexStructure p.2 ω)).toContinuousBilinearMap +
         (p.1 : ℝ) • (p.2 : V →L[ℝ] V →L[ℝ] ℝ) :=
-  (ContinuousMap.Homotopy.coe_affineOfConvex_apply _ _ _ p).trans
+  (ContinuousMap.Homotopy.coe_affineOfConvex _ _ _ p).trans
     (AffineMap.lineMap_apply_module _ _ _)
 
 /-- The map `J ↦ g_J` is a homotopy equivalence from the `ω`-compatible complex structures to the

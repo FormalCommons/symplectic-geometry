@@ -83,7 +83,7 @@ The points of `DESIGN.md` that the part's design decides:
   family `Γ : N × ℝ → B` of curves in the parameter and the point
   (`exists_contMDiff_parallelTransport_param`). It comes from the merged
   library file `Geometry/Manifold/Flow/TimeDependent.lean` of *Smooth
-  families* (`TauCeti.contMDiff_timeDependentFlowOf_param`).
+  families* (`TauCeti.contMDiff_timeDependentFlowOf_param_of_complete`).
 - **Holonomy** (the note of the review of #2280: parts 47, 48 or 53). The
   holonomy around a loop `γ` at `b`, read in a trivialization `e` at `b`, is
   `hD.parallelTransportIn e e γ 0 1` of this part, a diffeomorphism of the
@@ -112,7 +112,7 @@ fields (`TauCeti.timeDependentFlowOf`, `timeDependentFlowOf_eq_of_hasMFDerivAt`,
 `isCompleteVectorField_timeDependentSuspensionField`,
 `timeDependentFlowDiffeomorph`, `Flow/TimeDependent.lean`); the library adds
 smoothness in a parameter and uniqueness on intervals
-(`TauCeti.contMDiff_timeDependentFlowOf_param`,
+(`TauCeti.contMDiff_timeDependentFlowOf_param_of_complete`,
 `TauCeti.timeDependentFlowOf_eq_of_hasMFDerivWithinAt`); naturality of the
 bracket under related fields
 (`ContMDiffAt.mlieBracket_mem_ker_mfderiv_of_eventually_related`,
@@ -249,7 +249,7 @@ part 48's.
   near `a₀` and on an interval that the curve at `a₀` maps into one chart, the
   chart-constant fields depend smoothly on `a` (compactness of the interval),
   the induction in time also carries the neighbourhood of `a₀`, and
-  `TauCeti.contMDiff_timeDependentFlowOf_param` gives the smoothness of each
+  `TauCeti.contMDiff_timeDependentFlowOf_param_of_complete` gives the smoothness of each
   piece. The local form avoids gluing smooth maps.
 
 About 400 lines.

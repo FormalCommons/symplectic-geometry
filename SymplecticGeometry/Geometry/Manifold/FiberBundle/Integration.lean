@@ -22,6 +22,7 @@ import TauCeti.Geometry.Manifold.DifferentialForm.Integration.Regularity
 import TauCeti.Topology.Maps.Proper.Basic
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Integration.Prod
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Support
+import TauCeti.Topology.PartitionOfUnity.Basic
 
 /-!
 # Integrals over the total space of a trivialization
@@ -64,6 +65,8 @@ Over a compact surface, the same formula then holds for every `2`-form `β` when
 * `Bundle.Trivialization.integralTopForm_mpullback_symm_comp_prodMap`: under these hypotheses, and
   if `φ` is an open embedding, the integral over `U × F` of the pull-back along `Φ` of a top form
   on `M` supported in `proj ⁻¹' range φ` is its integral over `M`.
+* `TauCeti.MapFiber.Atlas.IsContMDiff.HasFiberIntegralAt.smul_mpullback_add_smul`: if `α` has
+  fibre integral `c` at a chart, then `κ proj^* β + t α` has fibre integral `t c` there.
 * `TauCeti.MapFiber.Atlas.IsContMDiff.mpullback_symm_val_prod_mpullback_proj`: for an open set
   `U` of the base set of a chart `e`, the pull-back of `proj^* β` along `(u, y) ↦ e⁻¹ (u, y)` on
   `U × F` is `pr₁^* (β|_U)`.
@@ -270,6 +273,23 @@ theorem HasFiberIntegralOne.fiberInclusionIntegral_eq_one {hA : A.IsContMDiff �
     hA.fiberInclusionIntegral o hb α = 1 :=
   (hα.hasFiberIntegralAt x).fiberInclusionIntegral_eq hb
 
+/-- **Fibre integrals of `κ proj^* β + t α`.** If the `k`-form `α`, with `k ≠ 0`, has fibre
+integral `c` at the chart of `A` at `x`, then for every `k`-form `β` on the base and all real
+numbers `κ` and `t`, the form `κ proj^* β + t α` has fibre integral `t c` there: `proj^* β`
+vanishes on the fibres. -/
+theorem HasFiberIntegralAt.smul_mpullback_add_smul [IsManifold IB 1 B]
+    {hA : A.IsContMDiff ∞ IB IF IM} {o : Manifold.Orientation IF F (Fin k)} {x : B} {c : ℝ}
+    {α : SmoothForm IM M ℝ k} (hα : hA.HasFiberIntegralAt o x c α) (hk : k ≠ 0) (κ t : ℝ)
+    (β : SmoothForm IB B ℝ k) :
+    hA.HasFiberIntegralAt o x (t * c)
+      (κ • SmoothForm.mpullback proj hA.contMDiff_proj β + t • α) :=
+  hasFiberIntegralAt_def.2 fun _ hb ↦ by
+    have h := hα.fiberInclusionIntegral_eq hb
+    rw [fiberInclusionIntegral_def] at h ⊢
+    rw [map_add, map_smul, map_smul,
+      Bundle.Trivialization.smoothForm_mpullback_fiberInclusionMap_mpullback_eq_zero _ _ _ hk,
+      smul_zero, zero_add, Submodule.coe_smul, integralTopForm_smul, h]
+
 omit [FiniteDimensional ℝ EF] in
 /-- **The pull-back of `proj^* β` through one chart.** Let `e = A.trivAt x` be a chart of a
 smooth atlas of `proj : M → B`, let `U` be an open set in the base set of `e`, and
@@ -438,11 +458,12 @@ theorem MapFiber.Atlas.IsContMDiff.integralTopForm_wedge_mpullback_of_restrictsT
   obtain ⟨ρ, hρ⟩ := SmoothPartitionOfUnity.exists_isSubordinate IB isClosed_univ
     (fun x ↦ (A.trivAt x).baseSet) (fun x ↦ (A.trivAt x).open_baseSet)
     A.iUnion_baseSet_trivAt.ge
-  obtain ⟨s, hs, -⟩ := RoughForm.exists_finset_partition_eq β.val
-    (isCompact_univ.of_isClosed_subset (isClosed_tsupport _) (subset_univ _))
-    ρ.toPartitionOfUnity
+  obtain ⟨s, hs, -⟩ := ρ.toPartitionOfUnity.exists_finset_eq_sum_smul
+    (show B → EB [⋀^Fin 2]→L[ℝ] ℝ from β.val)
+    (isCompact_univ.of_isClosed_subset (isClosed_tsupport _) (subset_univ _)) (subset_univ _)
   have hβ : β = ∑ i ∈ s, SmoothForm.funSMulₗ (ρ i) β :=
-    Subtype.ext (hs.trans (funext fun x ↦ by simp))
+    -- `simp` leaves the two sums with `β` coerced along different paths.
+    Subtype.ext (hs.trans (funext fun x ↦ by simp; rfl))
   -- Each piece is supported in the base set of a chart, where the formula holds.
   have hloc (i : B) : integralTopForm oM (SmoothForm.wedge η
       (SmoothForm.mpullback proj hA.contMDiff_proj (SmoothForm.funSMulₗ (ρ i) β))).val =

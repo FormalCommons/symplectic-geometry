@@ -53,7 +53,7 @@ the segment from `ω₀` to `σ_t` with the primitive `β_t`, constant in `s`, g
 are extended to all `t ∈ ℝ` (`TauCeti.SmoothForm.timeExtendSlice`), and the Moser fields
 `X_{t,s}` are those of one family of two-forms over the points `(t, s)` of `ℝ × ℝ`, with one
 cutoff on `(ℝ × ℝ) × N`. They are then jointly smooth in `(t, s, x)`, and so are their flows, by
-`TauCeti.contMDiff_timeDependentFlowOf_param`; for the time-one maps `χ_t` this is
+`TauCeti.contMDiff_timeDependentFlowOf_param_of_complete`; for the time-one maps `χ_t` this is
 `TauCeti.contMDiff_timeDependentFlowDiffeomorph_param`. The family `t ↦ χ_t` over `ℝ` starts at
 the identity because `β_0 = 0`, and `TauCeti.Diffeotopy.ofReal` restricts it to a diffeotopy.
 
@@ -365,7 +365,7 @@ theorem exists_diffeotopy_fix_eventually_mpullback_eq_of_mextDeriv_eq_sub
   have hYC (τ s : ℝ) (y : N) (hy : y ∉ C) : Y τ s y = 0 := hXC (τ, s) y hy
   have hc (τ : ℝ) := isCompleteVectorField_timeDependentSuspensionField
     ((hYτ τ).of_le (m := 1) (by simp)) hC (hYC τ)
-  have hflow := contMDiff_timeDependentFlowOf_param le_top hY hc
+  have hflow := contMDiff_timeDependentFlowOf_param_of_complete le_top hY hc
   -- `χ_τ` is the time-one map of the flow of `Y τ`.
   set ψ : ℝ → N ≃ₘ⟮I, I⟯ N := fun τ ↦ timeDependentFlowDiffeomorph (hc τ) le_top (hYτ τ) 0 1
   have hψ (τ : ℝ) (x : N) : ψ τ x = timeDependentFlowOf (Y τ) 0 1 x :=

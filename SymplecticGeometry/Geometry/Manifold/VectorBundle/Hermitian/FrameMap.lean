@@ -132,7 +132,8 @@ theorem contMDiff_symplecticFrameMap {Ψ : ∀ x, V x →ₗ[ℝ] V' x}
     (hs : ContMDiff (I.prod 𝓘(ℝ, F)) (I.prod 𝓘(ℝ, F')) n
       (fun p : TotalSpace F V ↦ TotalSpace.mk' F' p.proj (Ψ p.proj p.snd))) :
     ContMDiff (I.prod (𝓡 1)) (I.prod (𝓡 1)) n
-      (ManifoldTotalSpace.fiberwiseMap (F := Circle) (symplecticFrameMap (F := F) F' Ψ)) := by
+      (ManifoldTotalSpace.fiberwiseMap (F := Circle) (F' := Circle)
+        (symplecticFrameMap (F := F) F' Ψ)) := by
   have h1 := contMDiff_circleFiber_frame_one (I := I) (n := n) (F := F) (V := V)
   have hI : ContMDiff (I.prod (𝓡 1)) (I.prod 𝓘(ℝ, F)) n
       fun x : ManifoldTotalSpace Circle (Fiber ℂ F V ℂ) ↦

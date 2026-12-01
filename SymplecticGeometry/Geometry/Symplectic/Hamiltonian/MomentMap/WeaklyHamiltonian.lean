@@ -95,8 +95,10 @@ theorem exists_isMomentMap_iff :
 namespace IsMomentMap
 
 /-- Adding to a moment map `μ` a linear map `c` from the Lie algebra to the locally constant
-functions on `M` gives a moment map `x ↦ μ x + c(·) x` of the same action. -/
-theorem add_locallyConstant (h : σ.IsMomentMap a μ) (c : 𝔤 →ₗ[ℝ] LocallyConstant M ℝ) :
+functions on `M` gives a moment map `x ↦ μ x + c(·) x` of the same action. Tau Ceti's
+`TauCeti.SmoothTwoForm.IsMomentMap.add_locallyConstant` adds a locally constant function with values
+in the dual of the Lie algebra instead. -/
+theorem add_locallyConstant_linearMap (h : σ.IsMomentMap a μ) (c : 𝔤 →ₗ[ℝ] LocallyConstant M ℝ) :
     σ.IsMomentMap a fun x ↦ μ x + LocallyConstant.evalₗ ℝ x ∘ₗ c := by
   have hμ (Z : 𝔤) : (fun x ↦ (μ x + LocallyConstant.evalₗ ℝ x ∘ₗ c) Z) = (fun x ↦ μ x Z) + c Z :=
     funext fun x ↦ by simp
@@ -127,7 +129,7 @@ theorem isMomentMap_iff_exists_eq_add_locallyConstant (h : σ.IsMomentMap a μ) 
   · rintro ⟨c, hc⟩
     have hμ' : μ' = fun x ↦ μ x + LocallyConstant.evalₗ ℝ x ∘ₗ c :=
       funext fun x ↦ LinearMap.ext fun Z ↦ hc x Z
-    exact hμ' ▸ h.add_locallyConstant c
+    exact hμ' ▸ h.add_locallyConstant_linearMap c
 
 /-- Two moment maps of the same infinitesimal action of a finite-dimensional Lie algebra agree on
 a clopen set. -/

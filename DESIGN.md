@@ -931,7 +931,7 @@ it into issues; the overview fixes its folders and its dependencies.
     paths with ends transverse to $\mathbb{R}^n$, enters as the special
     case that a theorem identifies; and the crossing-form theorems of
     `Analysis/Matrix/UnitaryGroup/Maslov/` and
-    `Analysis/Matrix/HermitianSignature/`, applied to frames.
+    `Analysis/Matrix/Hermitian/Signature/`, applied to frames.
 - **Milestones:** *Maslov index for loops of symplectic matrices*, *Maslov
   index for loops of Lagrangian subspaces*, *Crossing-form formula for the
   Maslov index*, *Maslov index for paths of Lagrangian subspaces*.
@@ -2529,14 +2529,7 @@ complete target and a function on the whole half-space.
   `nijenhuis_pullback`, for Tau Ceti's `pullback` along a diffeomorphism,
   from `mfderiv_nijenhuis_of_eventually_related`; and the formula of
   $N_J$ through any torsion-free covariant derivative on $TM$, with the
-  milestone as one theorem),
-  `Geometry/Symplectic/Manifold/AlmostComplex/Covariant.lean` (the covariant
-  derivative $\nabla J$ of an almost complex structure for a covariant
-  derivative on $TM$, Tau Ceti's `CovariantDerivative.hom` applied to the
-  section `toEndomorphism`, with the differentiability of that section that
-  Tau Ceti's `CovariantDerivative.hom_apply_apply_anticomm`,
-  $(\nabla_vJ)J=-J(\nabla_vJ)$ for every covariant derivative, the
-  derivative of $J^2=-1$, takes; *Almost Kähler geometry* uses both) and
+  milestone as one theorem) and
   `Geometry/Manifold/Complex/Integrable.lean`
   (`TauCeti.SmoothAlmostComplexStructure.IsIntegrable J`: every point lies
   in the source of a chart `ψ : PartialDiffeomorph I 𝓘(ℝ, E) M E ∞` on
@@ -2646,7 +2639,7 @@ complete target and a function on the whole half-space.
   $\nabla J$, and $\nabla J=0$ if and only if $d\omega=0$ and $N_J=0$, that
   is, for a compatible pair, if and only if it is `IsKahler`).
 - **Builds on:** *Almost complex manifolds* (only `Metric.lean`); *Nijenhuis
-  tensor* (`Covariant.lean` and the connection formula of `Nijenhuis.lean`);
+  tensor* (the connection formula of `Nijenhuis.lean`);
   Mathlib's Levi-Civita connection.
 - **Milestones:** *Levi-Civita derivative of a compatible almost complex
   structure* and *Parallel almost complex structures and the Kähler
@@ -2668,7 +2661,7 @@ complete target and a function on the whole half-space.
   relation to $\omega_0$ through the radial projection, and the form
   $\omega_{\mathrm{FS}}$, carried over from Tau Ceti's
   `TauCeti.ComplexProjectiveSpace.fubiniStudyForm` by
-  `TauCeti.ComplexProjectiveSpace.diffeomorphProjectivization`), `Kahler.lean` (closedness, nondegeneracy, the local potentials
+  `TauCeti.ComplexProjectiveSpace.realDiffeomorphProjectivization`), `Kahler.lean` (closedness, nondegeneracy, the local potentials
   on the affine charts, compatibility with `ofComplexManifold`, `IsKahler`,
   invariance under $\mathrm U(n+1)$, and with *Complex submanifolds* the
   Kähler structure of every complex submanifold), `Normalization.lean` (the
@@ -4049,7 +4042,7 @@ behind.
 | 1 | *Moser isotopy* | *Smooth families* (only `Stability.lean`; the other files can start at once); `Isotopy.lean` derives its theorem from `Moser/Family.lean` of *Isotopy extension* |
 | 1 | *Isothermal coordinates* | *Nijenhuis tensor* (only `Integrable.lean`) |
 | 1 | *Complex submanifolds* | *Nijenhuis tensor* |
-| 1 | *Almost Kähler geometry* | *Almost complex manifolds* (only `Metric.lean`), *Nijenhuis tensor* (only `Covariant.lean` and `Nijenhuis.lean`); `TwoForm.lean` can start at once |
+| 1 | *Almost Kähler geometry* | *Almost complex manifolds* (only `Metric.lean`), *Nijenhuis tensor* (only `Nijenhuis.lean`); `TwoForm.lean` can start at once |
 | 1 | *Space of compatible complex structures* | *Nijenhuis tensor* (only `Integrable.lean`), *Almost complex manifolds* (only `Metric.lean`); the merged *Siegel upper half space* and *Compatible complex structures* |
 | 1 | *Energy of pseudoholomorphic curves* | *Almost complex manifolds* (only `Metric.lean`) |
 | 1 | *Hodge theory* | *Nijenhuis tensor* (only `Integrable.lean`), *Almost complex manifolds* (only `Metric.lean`), each for one issue of its design file; the Hodge theorem for the Laplacian can start at once |
@@ -4098,7 +4091,7 @@ proves it, using what is listed in the part.
 |---|---|
 | *Linear Darboux theorem* | *Symplectic vector spaces*. Existing in part: the basis over any field and evenness are `LinearMap.BilinForm.IsAlt.exists_basis_toMatrix_eq_J` and `LinearMap.BilinForm.IsAlt.even_finrank` (`LinearAlgebra/BilinearForm/SymplecticBasis.lean`); the real isomorphism is `TauCeti.SymplecticForm.exists_isSymplectomorphism_stdSymplecticForm_of_finrank_eq`. The library adds the isometry with `-stdSymplecticBilinForm k n` over any field and with `stdForm` over $\mathbb{R}$. |
 | *Symplectic complements* | *Symplectic vector spaces*. Existing: `TauCeti.SymplecticForm.finrank_add_finrank_orthogonal`, `orthogonal_orthogonal`, `isSymplectic_orthogonal_iff`, `IsLagrangian.two_mul_finrank`, `IsIsotropic.isLagrangian_of_finrank` (`Geometry/Symplectic/Lagrangian/Basic.lean`). The library adds "isotropic if and only if the complement is coisotropic" and states the milestone as one theorem. |
-| *Lagrangian extension lemma* | *Symplectic vector spaces*. Existing: `TauCeti.SymplecticForm.isLagrangian_iff_maximal_isIsotropic`, `LinearMap.BilinForm.IsAlt.exists_basis_toMatrix_eq_J_inl_eq` (`LinearAlgebra/BilinearForm/LagrangianBasis.lean`). The library adds that every isotropic subspace lies in a Lagrangian one. |
+| *Lagrangian extension lemma* | *Symplectic vector spaces*. Existing: `TauCeti.SymplecticForm.isLagrangian_iff_maximal_isIsotropic`, `LinearMap.BilinForm.IsAlt.exists_basis_toMatrix_eq_J_inl_eq` (`LinearAlgebra/BilinearForm/Lagrangian/Basis.lean`). The library adds that every isotropic subspace lies in a Lagrangian one. |
 | *Linear symplectic reduction* | *Symplectic vector spaces*. Existing: `TauCeti.SymplecticForm.reduction`, `reduction_mk`, `IsLagrangian.reduction_map` (`Geometry/Symplectic/LinearReduction.lean`), for $W/(W\cap W^\omega)$. The library adds the coisotropic statement and uniqueness. |
 | *Nondegeneracy and the top exterior power* | Existing: `ContinuousAlternatingMap.wedgePow_ne_zero_iff` (`Geometry/Symplectic/Volume.lean`), for a two-form on a real space of dimension $2n$ given as a continuous alternating map (every alternating map on a finite-dimensional space is one). |
 | *Unitary group as Sp ∩ O ∩ GL(n,C)* | Existing: `Matrix.symplecticGroup_inf_orthogonalGroup`, `Matrix.symplecticGroup_inf_centralizer_J`, `Matrix.orthogonalGroup_inf_centralizer_J` (`LinearAlgebra/Matrix/GeneralLinearGroup/Symplectic/Unitary.lean`) identify each pairwise intersection with the image of $\mathrm{U}(n)$ under realification, and the fact that any two of the three conditions imply the third holds for matrices over an arbitrary commutative ring by `SymplecticGroup.mem_iff_mem_orthogonalGroup_of_commute`, `SymplecticGroup.commute_J_of_mem_orthogonalGroup` (`LinearAlgebra/SymplecticGroup.lean`). |

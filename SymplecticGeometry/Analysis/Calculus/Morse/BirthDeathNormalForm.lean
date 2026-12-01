@@ -12,8 +12,8 @@ import Mathlib.Analysis.LocallyConvex.SeparatingDual
 import Mathlib.Topology.OpenPartialHomeomorph.Constructions
 import SymplecticGeometry.Analysis.Calculus.Morse.CubicNormalForm
 import SymplecticGeometry.Topology.Constructions.SumProd
-import SymplecticGeometry.Topology.OpenPartialHomeomorph.Slice
 import TauCeti.Analysis.Calculus.Morse.Cerf.Splitting
+import TauCeti.Topology.OpenPartialHomeomorph.Constructions
 
 /-!
 # The birth–death normal form in a chart of a normed space
@@ -141,15 +141,14 @@ theorem ContDiffOn.exists_openPartialHomeomorph_eq_add_pow_three_div_three_add_s
     rintro rfl
     simp at h3
   obtain ⟨ℓ, hℓ⟩ := SeparatingDual.exists_eq_one (R := ℝ) he
-  obtain ⟨ψ, φ, hψ0, hψ00, hψ1, hψ1', hψ, hψsymm, hφ0, hφ00, hφ, hφsymm, hFψ⟩ :=
+  obtain ⟨ψ, φ, hψ0, hψ00, hψ1, -, hψ, hψsymm, hφ0, hφ00, hφ, hφsymm, hFψ⟩ :=
     exists_splitting_chart_and_cubic hF hW hc hker hℓ h3
   -- The splitting chart with the parameter split off as the first coordinate, and its slice at
   -- the parameter `0`.
   let ψ' := ((Homeomorph.prodAssoc ℝ ℝ ℓ.ker).symm.toOpenPartialHomeomorph.trans ψ).trans
     (Homeomorph.prodAssoc ℝ ℝ _).toOpenPartialHomeomorph
   have hψ'1 : ∀ z ∈ ψ'.source, (ψ' z).1 = z.1 := fun z _ ↦ by simp [ψ', hψ1]
-  have hψ'1' : ∀ z ∈ ψ'.target, (ψ'.symm z).1 = z.1 := fun z hz ↦ by simp_all [ψ']
-  let ψ₀ := ψ'.slice hψ'1 hψ'1' 0
+  let ψ₀ := ψ'.slice hψ'1 0
   -- Linear coordinates `y ↦ (ℓ y, y - ℓ y • e)` on `E`.
   let P : E ≃L[ℝ] ℝ × ℓ.ker :=
     .equivOfRightInverse ℓ (.toSpanSingleton ℝ e) fun r ↦ by simp [hℓ]

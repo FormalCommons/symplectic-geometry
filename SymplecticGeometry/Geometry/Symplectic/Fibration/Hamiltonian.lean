@@ -316,12 +316,12 @@ theorem exists_reduction [PreconnectedSpace B] {hD : IsEhresmannConnection IM IB
     fun b c hc y hy ↦
       (hD.invOn_parallelTransport le_top hf hfp ((hq b c hc).of_le (by simp)) 0 1).2
         (hy.trans (hq1 b c hc).symm)
-  refine ⟨⟨e, hb⟩, MapFiber.Atlas.isContMDiff_iff_forall_isContMDiff_trivAt.2 he,
+  refine ⟨MapFiber.Atlas.ofTrivAt e hb, MapFiber.Atlas.isContMDiff_ofTrivAt_iff.2 he,
     MapFiber.Atlas.hasStructureGroup_iff.2 fun b b' c hc hc' ↦ ?_,
     MapFiber.Atlas.CoordChangeMem.symm <| MapFiber.Atlas.coordChangeMem_iff.2
       fun b b' c hc hc' ↦ ?_⟩
   · -- A coordinate change of the new atlas is the holonomy of a loop at `b₀`.
-    dsimp only at hc hc' ⊢
+    simp only [MapFiber.Atlas.trivAt_ofTrivAt] at hc hc' ⊢
     obtain ⟨δ, hδ, hδp, hδ0, hδT, -⟩ := hD.exists_periodic_parallelTransport_eq le_top hf hfp
       le_rfl (hq b c hc) (hq b' c hc') ((hq0 b c hc).trans (hq0 b' c hc').symm)
       ((hq1 b c hc).trans (hq1 b' c hc').symm)
@@ -343,7 +343,7 @@ theorem exists_reduction [PreconnectedSpace B] {hD : IsEhresmannConnection IM IB
     exact (hD.apply_parallelTransport le_top hf hfp ((hq b c hc).of_le (by simp))
       (hx.trans (hq0 b c hc).symm) 1).trans (hq1 b c hc)
   · -- A coordinate change from the new atlas to `A` is transport read in two charts of `A`.
-    dsimp only at hc hc' ⊢
+    simp only [MapFiber.Atlas.trivAt_ofTrivAt] at hc hc' ⊢
     have hs : q b c hc 0 ∈ (A.trivAt b₀).baseSet := (hq0 b c hc).symm ▸ hb₀
     have ht : q b c hc 1 ∈ (A.trivAt b').baseSet := (hq1 b c hc).symm ▸ hc'
     refine ⟨_, h.isSymplectic.parallelTransportInDiffeomorph_mem_diffeomorphStabilizer hfp hA

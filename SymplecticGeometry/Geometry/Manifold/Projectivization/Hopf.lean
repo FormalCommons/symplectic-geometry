@@ -80,8 +80,8 @@ underlying real manifolds, using Tau Ceti's affine charts of `ℙ 𝕜 (Fin (n +
   `EuclideanSpace ℂ (Fin (n + 1))` by the inverse of the isometry
   `TauCeti.complexToRealEuclideanIsometry`, the Hopf map is Tau Ceti's Hopf projection
   `TauCeti.ComplexProjectiveSpace.mk n` followed by the diffeomorphism
-  `TauCeti.ComplexProjectiveSpace.diffeomorphProjectivization n`
-  (`sphereHopf_eq_diffeomorphProjectivization_mk`).
+  `TauCeti.ComplexProjectiveSpace.realDiffeomorphProjectivization n`
+  (`sphereHopf_eq_realDiffeomorphProjectivization_mk`).
 
 Mathlib's charts on the sphere need its dimension in the form
 `finrank ℝ (StdSpace (Fin (n + 1))) = 2 * n + 1 + 1`, which the scoped instance
@@ -580,13 +580,14 @@ theorem sphereHopf_eq_sphereHopf_iff (x y : sphere (0 : StdSpace (Fin (n + 1))) 
 /-- The Hopf map is Tau Ceti's Hopf projection `TauCeti.ComplexProjectiveSpace.mk n`, after the
 identification of the unit sphere of `StdSpace (Fin (n + 1))` with that of
 `EuclideanSpace ℂ (Fin (n + 1))` by the inverse of the isometry `complexToRealEuclideanIsometry`,
-followed by the diffeomorphism `TauCeti.ComplexProjectiveSpace.diffeomorphProjectivization n` onto
-`ℙ ℂ (Fin (n + 1) → ℂ)`. -/
-theorem sphereHopf_eq_diffeomorphProjectivization_mk (x : sphere (0 : StdSpace (Fin (n + 1))) 1) :
-    sphereHopf n x = ComplexProjectiveSpace.diffeomorphProjectivization n
+followed by the diffeomorphism `TauCeti.ComplexProjectiveSpace.realDiffeomorphProjectivization n`
+onto `ℙ ℂ (Fin (n + 1) → ℂ)`. -/
+theorem sphereHopf_eq_realDiffeomorphProjectivization_mk
+    (x : sphere (0 : StdSpace (Fin (n + 1))) 1) :
+    sphereHopf n x = ComplexProjectiveSpace.realDiffeomorphProjectivization n
       (ComplexProjectiveSpace.mk n
         ((complexToRealEuclideanIsometry (Fin (n + 1))).symm.unitSphereEquiv x)) := by
-  rw [ComplexProjectiveSpace.diffeomorphProjectivization_mk, sphereHopf_apply]
+  rw [ComplexProjectiveSpace.realDiffeomorphProjectivization_mk, sphereHopf_apply]
   simp only [LinearIsometryEquiv.coe_unitSphereEquiv_apply,
     complexToRealEuclideanIsometry_symm_apply, WithLp.ofLp_toLp]
 end SymplecticGeometry

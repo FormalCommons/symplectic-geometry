@@ -9,7 +9,6 @@ public import TauCeti.Geometry.Manifold.DifferentialForm.Gauge.Curvature
 public import TauCeti.Geometry.Manifold.DifferentialForm.MapCoeff
 public import TauCeti.Geometry.Manifold.DifferentialForm.VectorField
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Smooth
-import TauCeti.Geometry.Manifold.DifferentialForm.Naturality
 import TauCeti.Geometry.Manifold.MFDeriv.NormedSpace
 
 /-!
@@ -17,14 +16,13 @@ import TauCeti.Geometry.Manifold.MFDeriv.NormedSpace
 
 Tau Ceti's `TauCeti.gaugeCurvature β A = d A + ½ [A ∧ A]` is the curvature of a `𝔨`-valued
 one-form `A`, for a bracket on `𝔨` given as a continuous bilinear map
-`β : 𝔨 →L[ℝ] 𝔨 →L[ℝ] 𝔨`. This file proves how it behaves under pull-back, under linear maps of
-`𝔨` and on horizontal vector fields. As in Tau Ceti's file, each statement assumes only the
+`β : 𝔨 →L[ℝ] 𝔨 →L[ℝ] 𝔨`. This file proves how it behaves under linear maps of `𝔨` and on
+horizontal vector fields; Tau Ceti's `TauCeti.mpullback_gaugeCurvature` gives its behaviour under
+pull-back. As in Tau Ceti's file, each statement assumes only the
 identities of `β` that it uses.
 
 ## Main results
 
-* `TauCeti.mpullback_gaugeCurvature`: the curvature commutes with pull-back by smooth maps,
-  `f^* F_A = F_{f^* A}`.
 * `TauCeti.gaugeCurvature_mapCoeff`: the curvature commutes with every linear map `L : 𝔨 → 𝔨'`
   that carries the bracket `β` to the bracket `β'`, `F_{L ∘ A} = L ∘ F_A`.
 * `TauCeti.gaugeCurvature_mapCoeff_toSpanSingleton`: for a real one-form `α` and `ξ ∈ 𝔨` with
@@ -58,18 +56,6 @@ variable {E H M 𝔨 : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
   [TopologicalSpace H] {I : ModelWithCorners ℝ E H} [TopologicalSpace M] [ChartedSpace H M]
   [IsManifold I 2 M] [NormedAddCommGroup 𝔨] [NormedSpace ℝ 𝔨]
   (β : 𝔨 →L[ℝ] 𝔨 →L[ℝ] 𝔨)
-
-/-- The curvature commutes with pull-back by smooth maps: `f^* F_A = F_{f^* A}`. -/
-theorem mpullback_gaugeCurvature {E' H' M' : Type*} [NormedAddCommGroup E'] [NormedSpace ℝ E']
-    [TopologicalSpace H'] {I' : ModelWithCorners ℝ E' H'} [TopologicalSpace M']
-    [ChartedSpace H' M'] [IsManifold I' 2 M'] (f : M → M') (hf : ContMDiff I I' ∞ f)
-    (A : SmoothForm I' M' 𝔨 1) :
-    SmoothForm.mpullback f hf (gaugeCurvature β A) =
-      gaugeCurvature β (SmoothForm.mpullback f hf A) := by
-  rw [gaugeCurvature_def, gaugeCurvature_def, map_add, map_smul,
-    ← SmoothForm.mextDerivₗ_mpullback]
-  congr 2
-  exact SmoothForm.mpullback_wedgeWith β f hf A A
 
 /-- The curvature commutes with every linear map `L` that carries the bracket `β` to the bracket
 `β'`: `F_{L ∘ A} = L ∘ F_A`. -/

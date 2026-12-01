@@ -29,7 +29,7 @@ fundamental class `[X, ∂X]` to the *boundary class* `∂[X, ∂X] ∈ Hₙ(∂
   boundary class.
 * `TauCeti.HomologicalOrientation.map_subtypeVal_boundaryClass`: the boundary class vanishes in
   `Hₙ(X; ℤ)`, by exactness of the sequence of the pair.
-* `TauCeti.HomologicalOrientation.localHomologyMap_fundamentalClassRel_comap`,
+* `TauCeti.HomologicalOrientation.localHomologyMap_homeomorph_fundamentalClassRel_comap`,
   `TauCeti.HomologicalOrientation.map_boundaryClass_comap`: a homeomorphism `h : X ≃ₜ X'` that
   restricts to a homeomorphism `φ : M ≃ₜ M'` carries the relative fundamental class and the
   boundary class for `o'.comap φ` to those for `o'`. The first follows from the uniqueness of the
@@ -102,9 +102,12 @@ variable {X' M' : Type} {N' : Type*} [TopologicalSpace X'] [TopologicalSpace N']
 /-- **The relative fundamental class under a homeomorphism.** Let `h : X ≃ₜ X'` and
 `φ : M ≃ₜ M'` be homeomorphisms with `h ∘ ι = ι' ∘ φ`, for two instances of the setting of the
 relative fundamental class. Then `h` carries the relative fundamental class for the pull-back
-`o'.comap φ` of an orientation `o'` of `M'` to the relative fundamental class for `o'`. -/
-theorem localHomologyMap_fundamentalClassRel_comap {d : ℕ} (o' : HomologicalOrientation M' E d)
-    (hd : finrank ℝ E = d) (hι : IsOpenEmbedding ι) (hιf : range ι = (range f)ᶜ)
+`o'.comap φ` of an orientation `o'` of `M'` to the relative fundamental class for `o'`. Tau Ceti's
+`TauCeti.HomologicalOrientation.localHomologyMap_fundamentalClassRel_comap` is the case of a
+self-homeomorphism of `X` in the setting of its file. -/
+theorem localHomologyMap_homeomorph_fundamentalClassRel_comap {d : ℕ}
+    (o' : HomologicalOrientation M' E d) (hd : finrank ℝ E = d) (hι : IsOpenEmbedding ι)
+    (hιf : range ι = (range f)ᶜ)
     (hf : IsCollared f) (hι' : IsOpenEmbedding ι') (hιf' : range ι' = (range f')ᶜ)
     (hf' : IsCollared f') (h : X ≃ₜ X') (φ : M ≃ₜ M') (hφ : h ∘ ι = ι' ∘ φ) :
     localHomologyMap (ModuleCat.of ℤ (ULift.{0} ℤ)) (h : C(X, X'))
@@ -149,8 +152,9 @@ theorem map_boundaryClass_comap (o' : HomologicalOrientation M' E (n + 1))
     (TopPair.singularHomologyδ_naturality (ModuleCat.of ℤ (ULift.{0} ℤ)) F (n + 1) n rfl)
     ((o'.comap φ.isOpenEmbedding).fundamentalClassRel hn hι hιf hf)
   rw [hsnd] at hnat
-  rw [boundaryClass_def, boundaryClass_def, ← localHomologyMap_fundamentalClassRel_comap o' hn hι
-    hιf hf hι' hιf' hf' h φ hφ, localHomologyMap_def]
+  rw [boundaryClass_def, boundaryClass_def,
+    ← localHomologyMap_homeomorph_fundamentalClassRel_comap o' hn hι hιf hf hι' hιf' hf' h φ hφ,
+    localHomologyMap_def]
   -- `hnat` is the goal for composites, stated with `SSet.homologyMap` for the singular homology
   -- functor (`TauCeti.singularHomologyFunctor_obj_map`) and with the subspace of the pair
   -- `(X, ∂X)` for `∂X`: the two agree only after unfolding, hence `exact`.

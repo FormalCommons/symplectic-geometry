@@ -5,14 +5,15 @@ Authors: The FormalCommons contributors
 -/
 module
 
+public import TauCeti.Geometry.Manifold.ContMDiffMap.Basic
 public import Mathlib.Geometry.Manifold.ContMDiffMap
 
 /-!
 # Basic lemmas on bundled `C^n` maps
 
-The functions underlying a composite and the identity (`ContMDiffMap.coe_comp`,
-`ContMDiffMap.coe_id`), for rewriting a bundled map where it stands as a function rather than
-applied to a point.
+The function underlying a composite (`ContMDiffMap.coe_comp`), for rewriting a bundled map where
+it stands as a function rather than applied to a point, as Tau Ceti's `ContMDiffMap.coe_id` does
+for the identity.
 
 Evaluation of a composite `g.comp ⟨f, hf⟩` of bundled `C^n` maps whose inner map is written with
 the anonymous constructor (`ContMDiffMap.comp_mk_apply`). Such a term has the bare subtype
@@ -46,11 +47,6 @@ functions. -/
 @[simp]
 theorem coe_comp (g : C^n⟮I', M'; I'', M''⟯) (f : C^n⟮I, M; I', M'⟯) :
     ⇑(g.comp f) = ⇑g ∘ ⇑f :=
-  (rfl)
-
-/-- The function underlying the bundled identity `C^n` map is the identity. -/
-@[simp]
-theorem coe_id : ⇑(ContMDiffMap.id : C^n⟮I, M; I, M⟯) = _root_.id :=
   (rfl)
 
 /-- The composite `g ∘ f` of a bundled `C^n` map `g` with a `C^n` map `f`, bundled by the

@@ -5,7 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import SymplecticGeometry.Geometry.Manifold.SmoothEmbedding.NormalSpace.ThomPairMap
+public import TauCeti.Geometry.Manifold.SmoothEmbedding.NormalSpace.VectorBundle.Map
 public import SymplecticGeometry.Geometry.Manifold.VectorBundle.ComplexStructure
 public import TauCeti.Geometry.Symplectic.Manifold.AlmostComplex.NormalBundle
 
@@ -149,23 +149,23 @@ variable {V G X' : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V] [Topologica
 
 /-- **The derivative of a pseudoholomorphic map is complex linear on normal spaces.** Let
 `f' : M → X'` and `f : M → X` be embeddings with `v ∘ f' = f`, where `v` has invertible
-derivative at each `f' x`, and let `J'`, `J` be almost complex structures on `X'`, `X` for which
+derivative at `f' x`, and let `J'`, `J` be almost complex structures on `X'`, `X` for which
 the tangent images of `f'` and `f` at `x` are invariant. If `v` is `(J', J)`-holomorphic at
-`f' x`, the isomorphism `f'.normalSpaceEquivOfComp f` of the normal spaces at `x` intertwines the
-normal complex structures induced by `J'` and `J`. -/
+`f' x`, Tau Ceti's isomorphism `f'.normalSpaceEquivOfComp f` of the normal spaces at `x`
+intertwines the normal complex structures induced by `J'` and `J`. -/
 theorem normalSpaceEquivOfComp_normalComplexStructureAt (f' : SmoothEmbedding I' I'' n M X')
-    (f : SmoothEmbedding I' I m M X) (hn : n ≠ 0) (hm : m ≠ 0)
-    (hv : ∀ x, (mfderiv I'' I v (f' x)).IsInvertible) (h : v ∘ f' = f)
+    (f : SmoothEmbedding I' I m M X) (hn : n ≠ 0) (hm : m ≠ 0) (h : v ∘ f' = f)
     {J' : SmoothAlmostComplexStructure I'' X'} {J : SmoothAlmostComplexStructure I X} (x : M)
+    (hx : (mfderiv I'' I v (f' x)).IsInvertible)
     (hJ' : Set.MapsTo (J' (f' x)) (f'.isImmersion.tangentRange x hn)
       (f'.isImmersion.tangentRange x hn))
     (hJ : Set.MapsTo (J (f x)) (f.isImmersion.tangentRange x hm) (f.isImmersion.tangentRange x hm))
     (hvJ : IsPseudoholomorphicAt J' J v (f' x)) (w : f'.isImmersion.NormalSpace x hn) :
-    f'.normalSpaceEquivOfComp f hn hm hv h x (f'.normalComplexStructureAt hn J' x hJ' w) =
-      f.normalComplexStructureAt hm J x hJ (f'.normalSpaceEquivOfComp f hn hm hv h x w) := by
+    f'.normalSpaceEquivOfComp f hn hm h x hx (f'.normalComplexStructureAt hn J' x hJ' w) =
+      f.normalComplexStructureAt hm J x hJ (f'.normalSpaceEquivOfComp f hn hm h x hx w) := by
   obtain ⟨u, rfl⟩ := f'.isImmersion.normalClass_surjective x hn w
-  rw [normalComplexStructureAt_normalClass, normalSpaceEquivOfComp_normalClass,
-    normalSpaceEquivOfComp_normalClass, normalComplexStructureAt_normalClass,
+  rw [normalComplexStructureAt_normalClass, normalSpaceEquivOfComp_apply, normalMap_normalClass,
+    normalSpaceEquivOfComp_apply, normalMap_normalClass, normalComplexStructureAt_normalClass,
     hvJ.mfderiv_apply_commute]
   -- Transport of `J` between the equal points `v (f' x)` and `f x`.
   exact congrArg _ ((apply_eq_of_tangentSpaceCast (fun y u ↦ tangentSpaceCast I y (f x) (J y u))

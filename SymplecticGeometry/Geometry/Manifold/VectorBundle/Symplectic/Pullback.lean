@@ -722,9 +722,11 @@ theorem pushforward_pullback_id (ω : ContMDiffTwoForm I n F V) :
     pushforward (V₁ := ((ContMDiffMap.id : C^n⟮I, M; I, M⟯) : M → M) *ᵖ V) (V₂ := V)
       (Pullback.idFiberEquiv I n ℝ V)
       ((Pullback.idDiffeomorph (F := F) (I := I) (m := n) (n := n) V).contMDiff.congr
-        fun p ↦ by rw [Pullback.idDiffeomorph_apply, Pullback.idFiberEquiv_apply])
+        fun p ↦ by
+          rw [Pullback.idFiberEquiv_apply]
+          exact (Pullback.idDiffeomorph_apply p).symm)
       (ω.pullback ContMDiffMap.id ContMDiffMap.id.contMDiff) = ω :=
-  (pushforward_eq_iff _ _).2 fun x v w ↦ by simp
+  (pushforward_eq_iff _ _).2 fun x v w ↦ by rw [bilinFormAt_pullback_id_apply, bilinFormAt_apply]
 
 /-- The pull-back along a composite `g ∘ f`, moved to `f *ᵖ (g *ᵖ V)` by the identity of each
 fibre, is the pull-back along `g` and then along `f`. -/

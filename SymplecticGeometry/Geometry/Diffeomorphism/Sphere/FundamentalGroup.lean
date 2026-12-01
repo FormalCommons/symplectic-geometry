@@ -13,7 +13,7 @@ public import TauCeti.Topology.Homotopy.AddCircle
 import SymplecticGeometry.RepresentationTheory.SU2.Basic
 import SymplecticGeometry.Topology.Homotopy.AddCircle
 import SymplecticGeometry.Topology.Homotopy.Covering
-import TauCeti.AlgebraicTopology.FundamentalGroup.Homeomorph
+import TauCeti.AlgebraicTopology.FundamentalGroup.Homeomorph.Basic
 import TauCeti.RepresentationTheory.SU2.Adjoint
 
 /-!

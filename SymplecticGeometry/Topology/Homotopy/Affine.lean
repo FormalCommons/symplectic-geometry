@@ -13,13 +13,13 @@ public import Mathlib.Topology.Homotopy.Affine
 Mathlib's `ContinuousMap.Homotopy.affine f g` is the straight-line homotopy
 `(t, x) ↦ AffineMap.lineMap (f x) (g x) t` between two continuous maps into a real topological
 vector space `E`. This file restricts it to maps into a subset `s` of `E`: if each segment from
-`f x` to `g x` lies in `s`, the same formula is a homotopy of maps into `↥s`.
+`f x` to `g x` lies in `s`, the same formula is a homotopy of maps into `↥s`. For a convex set `s`
+this is Tau Ceti's `ContinuousMap.Homotopy.affineOfConvex`.
 
 ## Main definitions
 
 * `ContinuousMap.Homotopy.affineOfSegmentSubset`: the straight-line homotopy between two maps
   `X → ↥s` whose segments lie in `s`.
-* `ContinuousMap.Homotopy.affineOfConvex`: the same homotopy, for a convex set `s`.
 -/
 
 public section
@@ -49,18 +49,6 @@ theorem coe_affineOfSegmentSubset_apply (f g : C(X, s)) (h : ∀ x, segment ℝ 
     (p : unitInterval × X) :
     (affineOfSegmentSubset f g h p : E) = AffineMap.lineMap (f p.2 : E) (g p.2) (p.1 : ℝ) :=
   affine_apply _ _ p
-
-/-- The straight-line homotopy `(t, x) ↦ AffineMap.lineMap (f x) (g x) t` between two continuous
-maps into a convex set. -/
-noncomputable def affineOfConvex (hs : Convex ℝ s) (f g : C(X, s)) : f.Homotopy g :=
-  affineOfSegmentSubset f g fun x ↦ hs.segment_subset (f x).property (g x).property
-
-/-- The value of `affineOfConvex hs f g` at `(t, x)`, as a point of `E`, is
-`AffineMap.lineMap (f x) (g x) t`. -/
-@[simp]
-theorem coe_affineOfConvex_apply (hs : Convex ℝ s) (f g : C(X, s)) (p : unitInterval × X) :
-    (affineOfConvex hs f g p : E) = AffineMap.lineMap (f p.2 : E) (g p.2) (p.1 : ℝ) :=
-  coe_affineOfSegmentSubset_apply f g _ p
 
 end ContinuousMap.Homotopy
 

@@ -10,7 +10,7 @@ public import TauCeti.Geometry.Symplectic.Lagrangian.Basic
 public import TauCeti.Geometry.Symplectic.Lagrangian.Constructions
 public import TauCeti.Geometry.Symplectic.Rescale
 public import TauCeti.LinearAlgebra.BilinearForm.Isotropic
-public import TauCeti.LinearAlgebra.BilinearForm.LagrangianBasis
+public import TauCeti.LinearAlgebra.BilinearForm.Lagrangian.Basis
 public import TauCeti.LinearAlgebra.Dimension.Basis
 import SymplecticGeometry.LinearAlgebra.BilinearForm.Nondegenerate
 import SymplecticGeometry.LinearAlgebra.Matrix.SymplecticGroup.Basic

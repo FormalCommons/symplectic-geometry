@@ -56,8 +56,8 @@ or of its total space. Tau Ceti's change of model fibre of a fibre bundle
   homeomorphism of total spaces over a homeomorphism `ψ` of bases, with base set the preimage
   under `ψ`; with its value, inverse and coordinate changes
   (`Bundle.Trivialization.coordChange_compHomeomorphOver_right`, `_left`). Its construction is
-  adapted from Tau Ceti's `Bundle.Trivialization.compTotalSpaceHomeomorph`, which does the same
-  over the identity of the base.
+  adapted from Tau Ceti's `Bundle.Trivialization.compHomeomorphOfEq`, which does the same over
+  the identity of the base.
 * `Bundle.Trivialization.disjointUnion_baseSet`, `_source`, `_target`: the base set, source
   and target of Mathlib's `Bundle.Trivialization.disjointUnion`, which glues two trivializations
   with disjoint base sets.

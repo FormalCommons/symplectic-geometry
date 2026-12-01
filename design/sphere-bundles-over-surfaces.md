@@ -507,7 +507,8 @@ The bridge is one issue.
 - `flatSphereBundle`: the unit sphere bundle of `hp.associatedCore ρ`
   over the torus, for the square map `p` and the representation `ρ` of
   Decision 9, its atlas with fibre `OnePoint ℂ` and its structure group in
-  `diffPlus`, and its pull-back along a smooth map to the torus.
+  `diffPlus`; its pull-back along a smooth map to the torus is in
+  `SphereBundle/Flat/Pullback.lean`.
 - `odd_verticalChernNumber_flatSphereBundle` (in `SphereBundle/Flat/Transverse.lean`): the
   number of the vertical bundle of the pull-back along a map of degree ±1 is odd; over the
   torus, along $\hat s$, this is `flatSphereBundle.odd_verticalChernNumber_unitSection`, by

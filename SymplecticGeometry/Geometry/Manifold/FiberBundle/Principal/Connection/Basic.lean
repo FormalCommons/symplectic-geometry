@@ -52,9 +52,9 @@ form are a smooth Ehresmann connection on `π`.
 
 ## Main results
 
-* `TauCeti.PrincipalBundle.IsConnectionForm.mpullback_op_smul`,
-  `TauCeti.PrincipalBundle.IsConnectionForm.of_mpullback_op_smul`: the equivariance of a
-  connection form as an identity of forms, and the converse construction.
+* `TauCeti.PrincipalBundle.IsConnectionForm.of_mpullback_op_smul`: a one-form with the
+  equivariance of a connection form as an identity of forms is a connection form, the converse of
+  Tau Ceti's `TauCeti.PrincipalBundle.IsConnectionForm.mpullback_op_smul`.
 * `TauCeti.PrincipalBundle.isConnectionForm_sum_smul`: a combination of connection forms whose
   weights sum to one is a connection form.
 * `SymplecticGeometry.IsTensorialForm.add`, `SymplecticGeometry.IsTensorialForm.smul`, … :
@@ -252,14 +252,6 @@ theorem of_mpullback_op_smul
   apply_rightFundamentalVectorField := h₁
   apply_mfderiv_op_smul g :=
     (SmoothForm.mpullback_eq_mapCoeff_iff_one (F := EG) (G := EG) _).1 (h₂ g)
-
-/-- **The equivariance of a connection form, as forms.** The pull-back of a connection form `A`
-by the action of `g` is its image `Ad(g⁻¹) ∘ A` under the adjoint action of `g⁻¹`. -/
-theorem mpullback_op_smul (hA : IsConnectionForm A) (g : G) :
-    SmoothForm.mpullback (fun x : ManifoldTotalSpace G P ↦ op g • x)
-      (contMDiff_const_smul (op g)) A =
-        SmoothForm.mapCoeff (F := EG) (G := EG) (adjointContinuousLinearMap (I := IG) g⁻¹) A :=
-  (SmoothForm.mpullback_eq_mapCoeff_iff_one _).2 (hA.apply_mfderiv_op_smul g)
 
 /-- The horizontal space of a connection form is a complement of the vertical space, the kernel
 of the derivative of the projection. -/

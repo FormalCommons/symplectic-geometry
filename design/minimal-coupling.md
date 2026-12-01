@@ -307,7 +307,7 @@ Proof:
    $\lambda-a$, and the argument of step 3 gives $de(Y_s)=0$ at every
    point. Over $[a,b]$ we have $de=d\lambda$, so $d\lambda(Y_s)=0$ there.
    Its flow is jointly smooth
-   (`TauCeti.contMDiff_timeDependentFlowOf_param`), equivariant
+   (`TauCeti.contMDiff_timeDependentFlowOf_param_of_complete`), equivariant
    (`IsCouplingForm.timeDependentFlowOf_prodIccMoserField_smul`, by
    `mfderiv_moserField` of `Moser/Field.lean`, which says that a
    diffeomorphism preserving the slices of the forms and the cutoff relates
@@ -417,7 +417,7 @@ Issues 1, 2 and 6 can start at once.
   `exists_isSmoothFamily_mextDerivₗ_eq`, the time extensions, and
   `DifferentialForm/HomotopyOperator.lean`.
 - Merged files of *Moser isotopy* and *Isotopy extension*: `moserField`
-  (`Moser/Field.lean`), `contMDiff_timeDependentFlowOf_param`
+  (`Moser/Field.lean`), `contMDiff_timeDependentFlowOf_param_of_complete`
   (`Geometry/Manifold/Flow/TimeDependent.lean`).
 - Tau Ceti: principal bundles, the quotient manifold theorem, regular
   levels and bands, naturality of flows, invariant compatible almost

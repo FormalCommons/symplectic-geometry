@@ -35,7 +35,7 @@ smoothness. In finite dimension, the same eventual equality identifies the map t
 with Tau Ceti's transition `TauCeti.flowTransition v g T x`, so the kernel of its derivative at `x`
 is the line through `v x`: it contains `v x` by `TauCeti.mfderiv_flowTransition_apply_eq_zero`,
 and nothing else, by `TauCeti.mfderiv_flowTransition_apply` and the injectivity of the derivative
-of the time-`T` map (`TauCeti.injective_mfderiv_flowOf`).
+of the time-`T` map (`TauCeti.bijective_mfderiv_flowOf`).
 
 When the field crosses the level upwards (`0 < dg (v)` on it), each orbit meets the level at most
 once (`TauCeti.subsingleton_setOf_flow_apply_eq_of_mvfderiv_pos`, from
@@ -168,7 +168,7 @@ theorem ker_mfderiv_flow_levelCrossingTime [FiniteDimensional ℝ E]
     intro h
     rw [mfderiv_flowTransition_apply hv hT hg hgv] at h
     refine ⟨-mvfderiv I (flowHittingTime v g T x) x w,
-      injective_mfderiv_flowOf hv hcomplete T x ?_⟩
+      (bijective_mfderiv_flowOf hv (hcomplete.mem_flowDomain T x)).1 ?_⟩
     rw [map_smul, mfderiv_flowOf_apply_self hv hT]
     exact (neg_smul _ _).trans (eq_neg_of_add_eq_zero_right h).symm
   · rintro ⟨r, rfl⟩
