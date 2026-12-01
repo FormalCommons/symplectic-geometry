@@ -358,6 +358,12 @@ theorem ofDirection_def (ℓ : ℙ ℂ (Fin (n + 1) → ℂ)) :
 theorem ofDirection_injective : Injective (ofDirection c) := fun _ _ h ↦
   zeroSection_injective (congrArg Subtype.val (GluedAlong.inr_injective (gluingHomeomorph c) h))
 
+/-- The point of the exceptional divisor over a line depends continuously on the line. -/
+@[fun_prop]
+theorem continuous_ofDirection : Continuous (ofDirection c) := by
+  rw [funext (ofDirection_def c)]
+  exact (GluedAlong.continuous_inr _).comp (continuous_zeroSection.subtype_mk _)
+
 /-- The blowup is nonempty: it contains the exceptional divisor. -/
 instance : Nonempty (Blowup c) := ⟨ofDirection c (Classical.arbitrary _)⟩
 
