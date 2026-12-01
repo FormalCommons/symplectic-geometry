@@ -239,11 +239,7 @@ theorem spectralSubspace_restrict (A : Module.End ℝ V) {p : Submodule ℝ V}
   ext x
   simp only [Submodule.mem_comap, Submodule.subtype_apply, mem_spectralSubspace_iff]
   refine exists_congr fun q => and_congr_right' (and_congr_right' ?_)
-  have h := LinearMap.congr_fun
-    (aeval_comp_of_comp_eq (f := p.subtype) (g := A.restrict hp) (g₂ := A)
-      (LinearMap.ext fun _ => by simp) q) x
-  simp only [LinearMap.comp_apply, Submodule.subtype_apply] at h
-  rw [h, Submodule.coe_eq_zero]
+  rw [← coe_aeval_restrict_apply A hp, Submodule.coe_eq_zero]
 
 /-- The restriction of `A` to its spectral subspace for `S` has spectral subspace `⊤` for `S`. -/
 @[simp]
