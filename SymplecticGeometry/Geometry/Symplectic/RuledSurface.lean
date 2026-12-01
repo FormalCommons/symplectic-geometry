@@ -22,7 +22,6 @@ import SymplecticGeometry.Geometry.Manifold.Instances.OnePoint
 import SymplecticGeometry.Geometry.Manifold.FiberBundle.Principal.CurvatureIntegral
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.ChernNumber.ChernWeil
 import SymplecticGeometry.Geometry.Symplectic.Manifold.LiouvilleMeasure
-import TauCeti.Geometry.Manifold.DifferentialForm.Integration.RiemannSphere
 import SymplecticGeometry.Topology.VectorBundle.OrthonormalFrame
 
 /-!
@@ -42,10 +41,11 @@ which `ruledSurface S` is the associated sphere bundle: Weinstein's form
 `SymplecticGeometry.associatedForm` for the Fubini–Study form `ω_FS` of the fibre, of total area
 one, and the moment map `OnePoint.circleMomentMap` of the rotations, which is `0` at `0` and pairs
 with `circleLieGenerator` to `-(2π)⁻¹` at `∞`. It restricts to `ω_FS` on the fibres, so it has
-fibre integral `1`. Its pull-back along the pole section through a pole `p` is the value of the
-moment map at `p` times the curvature of `α`, whose integral over `S` is `-2π` times the Chern
-number `1` (`SymplecticGeometry.Bundle.chernNumber_eq_integral_curvature`). So its coefficients
-are `(0, 1)`, without any rescaling of `ω_FS`.
+fibre integral `1` (`TauCeti.MapFiber.Atlas.RestrictsTo.hasFiberIntegralOne`). Its pull-back
+along the pole section through a pole `p` is the value of the moment map at `p` times the
+curvature of `α`, whose integral over `S` is `-2π` times the Chern number `1`
+(`SymplecticGeometry.Bundle.chernNumber_eq_integral_curvature`). So its coefficients are `(0, 1)`,
+without any rescaling of `ω_FS`.
 
 This fixes the sign conventions of McDuff–Salamon's `B_{±1}` and `μ_±`. The difference `μ₊ - μ₋`
 of the coefficients of a class is its integral over a fibre, which is `1` for `ruledForm S hα`, so
@@ -73,7 +73,8 @@ values of the coefficients on `[Θ]` and on classes pulled back from `S`. This g
 for all classes: the integral of `a` over a fibre is `μ₊ - μ₋`, and for a closed form `φ` of
 class `a`, `∫ φ ∧ φ = (μ₊ - μ₋)² ∫ Θ ∧ Θ + 2 (μ₊ - μ₋) ∫ Θ ∧ π^* β = μ₊² - μ₋²`, since
 `π^* β ∧ π^* β = π^* (β ∧ β) = 0` and `∫ Θ ∧ π^* β = ∫_S β`
-(`SymplecticGeometry.integralTopForm_wedge_mpullback`); `∫ φ ∧ φ` depends only on `a` by
+(`SymplecticGeometry.integralTopForm_wedge_self_smul_mpullback_add_smul`, which expands the
+square for any oriented sphere bundle over a surface); `∫ φ ∧ φ` depends only on `a` by
 `TauCeti.integralTopForm_wedge_self_eq_of_sub_mem_exactForms`. And `a` is determined by its
 coefficients, since `∫_S` is injective on the top cohomology of `S`.
 
@@ -265,12 +266,7 @@ sphere, is `1`, the area of the Fubini–Study form. -/
 theorem hasFiberIntegralOne_ruledForm (hα : IsCircleConnectionForm α) :
     (isContMDiff_ruledSurfaceAtlas S).HasFiberIntegralOne
       (complexCurveOrientation ℂ (OnePoint ℂ)) (ruledForm S hα).val :=
-  MapFiber.Atlas.IsContMDiff.hasFiberIntegralOne_def.2 fun _ ↦
-    MapFiber.Atlas.IsContMDiff.hasFiberIntegralAt_def.2 fun _ hb ↦ by
-      rw [MapFiber.Atlas.IsContMDiff.fiberInclusionIntegral_def,
-        (restrictsTo_ruledForm hα).mpullback_fiberInclusionMap_eq
-          (isContMDiff_ruledSurfaceAtlas S), complexCurveOrientation_def]
-      exact OnePoint.integralTopForm_fubiniStudyForm
+  (restrictsTo_ruledForm hα).hasFiberIntegralOne (isContMDiff_ruledSurfaceAtlas S)
 
 /-- The pull-back of the normalized Weinstein form along the pole section through a fixed point
 `z` of the circle action is the value of the moment map `OnePoint.circleMomentMap z` on
@@ -465,8 +461,10 @@ theorem integralTopForm_wedge_self_eq_sq_sub_sq
   -- `φ` is cohomologous to `ψ = c • Θ + π^* β`, so `φ ∧ φ` and `ψ ∧ ψ` have the same integral.
   let ψ : closedForms ((𝓡 2).prod 𝓘(ℝ, ℂ)) (ruledSurface S) 2 := c • ruledForm S hα +
     closedForms.mpullback (ruledSurface.proj S) (isContMDiff_ruledSurfaceAtlas S).contMDiff_proj 2 β
-  have hψ : ψ.val = c • Θ + πβ := by
-    simp only [ψ, Submodule.coe_add, Submodule.coe_smul, closedForms.coe_mpullback, Θ, πβ]
+  have hψ : ψ.val = (1 : ℝ) • πβ + c • Θ := by
+    simp only [ψ, Submodule.coe_add, Submodule.coe_smul, closedForms.coe_mpullback, Θ, πβ,
+      one_smul]
+    exact add_comm _ _
   have hex : ψ.val - φ.val ∈ exactForms _ _ 2 := by
     rw [← deRhamCohomology.mk_eq_mk_iff, hy, map_add, _root_.map_smul, deRhamCohomology.map_mk]
   have hcs (ψ : closedForms ((𝓡 2).prod 𝓘(ℝ, ℂ)) (ruledSurface S) 2) :
@@ -474,23 +472,13 @@ theorem integralTopForm_wedge_self_eq_sq_sub_sq
     (compactlySupportedClosedForms_eq_closedForms _ 2).ge ψ.property
   have hφψ := integralTopForm_wedge_self_eq_of_sub_mem_exactForms oM even_two (hcs φ) (hcs ψ) hex
   rw [← SmoothForm.coe_wedge, ← SmoothForm.coe_wedge, hψ] at hφψ
-  -- `ψ ∧ ψ = c² Θ ∧ Θ + 2c Θ ∧ π^* β`, since forms of degree two commute and `β ∧ β = 0`.
-  have hππ : SmoothForm.wedge πβ πβ = 0 := by
-    rw [← SmoothForm.mpullback_wedge, SmoothForm.eq_zero_of_finrank_lt (by simp)
-      (SmoothForm.wedge β.val β.val), map_zero]
-  have hsq : SmoothForm.wedge (c • Θ + πβ) (c • Θ + πβ) =
-      c ^ 2 • SmoothForm.wedge Θ Θ + (2 * c) • SmoothForm.wedge Θ πβ := by
-    simp only [map_add, _root_.map_smul, LinearMap.add_apply, LinearMap.smul_apply, hππ,
-      SmoothForm.wedge_comm_of_even even_two πβ Θ]
-    module
+  -- `∫ ψ ∧ ψ = 2c ∫_S β + c² ∫ Θ ∧ Θ`, by the general computation for sphere bundles.
   obtain ⟨b⟩ : Nonempty S := inferInstance
-  have hΘπβ := integralTopForm_wedge_mpullback (isContMDiff_ruledSurfaceAtlas S) S.o oM b (hoM b)
-    (MapFiber.Atlas.IsContMDiff.hasFiberIntegralOne_def.1 (hasFiberIntegralOne_ruledForm hα) b)
-    β.val
-  rw [← hφψ, ← SmoothForm.integralTopFormₗ_apply, hsq, map_add, _root_.map_smul, _root_.map_smul,
-    SmoothForm.integralTopFormₗ_apply, SmoothForm.integralTopFormₗ_apply,
-    integralTopForm_wedge_ruledForm_self hα oM hoM, hΘπβ, hyint]
-  simp only [c, smul_eq_mul]
+  rw [← hφψ, integralTopForm_wedge_self_smul_mpullback_add_smul (isContMDiff_ruledSurfaceAtlas S)
+      S.o oM b (hoM b)
+      (MapFiber.Atlas.IsContMDiff.hasFiberIntegralOne_def.1 (hasFiberIntegralOne_ruledForm hα) b),
+    integralTopForm_wedge_ruledForm_self hα oM hoM, hyint]
+  simp only [c]
   ring
 
 /-! ### The coefficients of a compatible symplectic form -/
