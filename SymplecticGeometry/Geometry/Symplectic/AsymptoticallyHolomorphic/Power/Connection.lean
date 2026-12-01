@@ -108,9 +108,9 @@ curvature of `D_k` is multiplication by `i k F_α`.
 Tau Ceti's construction does not need `[∀ b, Nonempty (P b)]`, so `powerConnection`,
 `powerConnection_def` and `powerConnection_neg` do not take it, and neither does
 `powerConnection_apply`, whose proof gets it from `TauCeti.nonempty_fiber_of_nonempty Circle P`,
-as `Circle` is nonempty. `christoffelForm_powerConnection`, `powerConnection_apply_frame` and
-`curvatureOperator_powerConnection_of_frame` do not take it either. The other statements, from
-`powerConnection_apply_trivializationAt` on, take it, since they use `localSection`, which asks
+as `Circle` is nonempty. `christoffelForm_powerConnection`, `powerConnection_apply_frame`,
+`contMDiffOn_powerConnectionForm` and `curvatureOperator_powerConnection_of_frame` do not take it
+either. The other statements take it, since they use `localSection`, which asks
 for it through Mathlib's `Bundle.Trivialization.symm`; a caller can supply it with
 `TauCeti.nonempty_fiber_of_nonempty Circle P`.
 
