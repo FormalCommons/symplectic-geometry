@@ -30,12 +30,9 @@ normalizations have disjoint closed balls exactly when the normalizations have
 * `SymplecticGeometry.IsNormalizedBallEmbedding.isNormalizedAt_ofPunctured_comp`: a normalization
   at another point, whose closed ball avoids `ψ '' B(l + ε)`, lifts to a normalization of the
   blowup form and the almost complex blowup at the point over it.
-* `SymplecticGeometry.Blowup.ofPunctured_mem_blowdownPreimage_iff`,
-  `SymplecticGeometry.Blowup.pencilMap_ofPunctured`,
-  `SymplecticGeometry.Blowup.pencilMap_ofPunctured_comp_eq_smul_mk`: the lift of a point lies on
-  the base locus of the blowup exactly when the point is a base point other than the centre, and
-  the lifted normalization keeps its pencil equation for the pencil map `Blowup.pencilMap` of the
-  blowup.
+* `SymplecticGeometry.Blowup.pencilMap_ofPunctured`,
+  `SymplecticGeometry.Blowup.pencilMap_ofPunctured_comp_eq_smul_mk`: the lifted normalization
+  keeps its pencil equation for the pencil map `Blowup.pencilMap` of the blowup.
 
 ## References
 
@@ -154,13 +151,6 @@ namespace Blowup
 variable {M : Type} [TopologicalSpace M] [ChartedSpace (Fin 2 → ℂ) M] [T1Space M] {p₀ : M}
   {c : BlowupChart (n := 1) M p₀} {B : Finset M} {π : B.complOpens → ℙ ℂ (Fin 2 → ℂ)}
   {g : GL (Fin 2) ℂ}
-
-omit [T1Space M] in
-/-- The lift `ofPunctured c x` of `x` lies on the base locus `blowdownPreimage c B` of the blowup
-exactly when `x ∈ B` and `x` is not the centre. -/
-theorem ofPunctured_mem_blowdownPreimage_iff {x : M} :
-    ofPunctured c x ∈ blowdownPreimage c B ↔ x ∈ B ∧ x ≠ p₀ := by
-  simp [mem_blowdownPreimage]
 
 /-- If `p₀ ∈ B`, then at a point `x ∉ B` the pencil map of the blowup takes at the lift
 `ofPunctured c x` the value of `π` at `x`. -/
