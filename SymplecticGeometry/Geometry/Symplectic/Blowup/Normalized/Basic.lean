@@ -13,6 +13,7 @@ public import SymplecticGeometry.Geometry.Symplectic.IsotopyExtension.Ball.Compl
 public import SymplecticGeometry.LinearAlgebra.Symplectic.Standard.Basic
 public import TauCeti.Geometry.Manifold.Complex.AlmostComplexStructure
 public import TauCeti.Geometry.Symplectic.Manifold.JHolomorphic
+import SymplecticGeometry.Geometry.Symplectic.Manifold.JHolomorphic
 public import TauCeti.Geometry.Symplectic.Manifold.TwoForm
 import SymplecticGeometry.LinearAlgebra.Complex.Finrank
 import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.OpenSubset
@@ -220,6 +221,12 @@ theorem isPseudoholomorphicOn :
     IsPseudoholomorphicOn (stdComplexStructure (Fin (n + 1))).constSmooth J ψ₀ (ball 0 δ) :=
   hN.2.2.2.2
 
+/-- A normalization is pseudoholomorphic, from the constant standard complex structure `J₀`
+to `J`, at every point of the open ball of radius `δ`. -/
+theorem isPseudoholomorphicAt {z : StdSpace (Fin (n + 1))} (hz : z ∈ ball 0 δ) :
+    IsPseudoholomorphicAt (stdComplexStructure (Fin (n + 1))).constSmooth J ψ₀ z :=
+  hN.isPseudoholomorphicOn.isPseudoholomorphicAt (isOpen_ball.mem_nhds hz)
+
 /-- On the open ball, the differential of a normalization sends the standard complex
 structure `J₀` to `J`. -/
 theorem mfderiv_comp_stdComplexStructure {z : StdSpace (Fin (n + 1))} (hz : z ∈ ball 0 δ)
@@ -228,8 +235,7 @@ theorem mfderiv_comp_stdComplexStructure {z : StdSpace (Fin (n + 1))} (hz : z �
         (stdComplexStructure (Fin (n + 1)) v) =
       J (ψ₀ z) (mfderiv 𝓘(ℝ, StdSpace (Fin (n + 1))) 𝓘(ℝ, Fin (n + 1) → ℂ) ψ₀ z v) := by
   rw [← AlmostComplexStructure.constSmooth_apply _ z v]
-  exact ((hN.isPseudoholomorphicOn.isPseudoholomorphicWithinAt hz).isPseudoholomorphicAt_of_mem_nhds
-    (isOpen_ball.mem_nhds hz)).mfderiv_apply_commute v
+  exact (hN.isPseudoholomorphicAt hz).mfderiv_apply_commute v
 
 /-- Read on `Fin (n + 1) → ℂ`, a normalization is pseudoholomorphic on the preimage of the open
 ball: `ψ₀ ∘ complexToRealEuclidean (Fin (n + 1))` is pseudoholomorphic there from the complex
@@ -321,8 +327,7 @@ theorem blowupChart_isHolomorphic :
   refine hΦ.isPseudoholomorphicAt_symm hy ?_
   rw [PartialDiffeomorph.toFun'_toOpenPartialHomeomorph,
     hN.isSymplecticBallEmbedding.coe_complexPartialDiffeomorph]
-  exact (hN.isPseudoholomorphicOn_comp_complexToRealEuclidean.isPseudoholomorphicWithinAt hw
-    ).isPseudoholomorphicAt_of_mem_nhds
+  exact hN.isPseudoholomorphicOn_comp_complexToRealEuclidean.isPseudoholomorphicAt
     ((isOpen_ball.preimage (complexToRealEuclidean _).continuous).mem_nhds hw)
 
 /-- The blowup chart of a normalization is in the smooth maximal atlas of `M`, as an instance,
@@ -386,6 +391,14 @@ theorem isNormalizedBallEmbedding_def :
         EqOn ψ ψ₀ (closedBall 0 ε) :=
   Iff.rfl
 
+/-- A normalization `ψ₀` on the ball of radius `δ` is itself a normalized ball embedding of radius
+`δ`, for every positive weight `l` and every width `0 < ε < 1` with `l + ε < δ`. -/
+theorem IsNormalizedAt.isNormalizedBallEmbedding (hN : IsNormalizedAt σ J p₀ δ ψ₀)
+    (hl : 0 < l) (hε : 0 < ε) (hε₁ : ε < 1) (hlε : l + ε < δ) :
+    IsNormalizedBallEmbedding hN ψ₀ δ l ε :=
+  isNormalizedBallEmbedding_def.2 ⟨hN.isSymplecticBallEmbedding, hl, hε, hε₁, hlε,
+    by linarith, fun _ _ ↦ rfl⟩
+
 namespace IsNormalizedBallEmbedding
 
 open BlowupModel
@@ -425,9 +438,7 @@ theorem eqOn : EqOn ψ ψ₀ (closedBall 0 ε) := hψ.2.2.2.2.2.2
 complex structure `J₀` to `J`, at every point of the open ball `B°(ε)`. -/
 theorem isPseudoholomorphicAt {z : StdSpace (Fin (n + 1))} (hz : z ∈ ball 0 ε) :
     IsPseudoholomorphicAt (stdComplexStructure (Fin (n + 1))).constSmooth J ψ z := by
-  have hzδ : z ∈ ball 0 δ := ball_subset_ball hψ.width_lt.le hz
-  refine ((hN.isPseudoholomorphicOn.isPseudoholomorphicWithinAt
-    hzδ).isPseudoholomorphicAt_of_mem_nhds (isOpen_ball.mem_nhds hzδ)).congr_of_eventuallyEq ?_
+  refine (hN.isPseudoholomorphicAt (ball_subset_ball hψ.width_lt.le hz)).congr_of_eventuallyEq ?_
   filter_upwards [isOpen_ball.mem_nhds hz] with w hw
   exact hψ.eqOn (ball_subset_closedBall hw)
 
