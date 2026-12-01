@@ -50,9 +50,10 @@ model fibre of weight `k` is multiplication by `i k r`
 (`SymplecticGeometry.PowerModel.fundamentalLinearMap_smul_circleLieGenerator`), so that term is
 the endomorphism-valued one-form `SymplecticGeometry.powerConnectionForm`,
 `v ↦ (i k (σ_x^* α) v) • ·` (`SymplecticGeometry.powerConnection_apply`). This reads Tau Ceti's
-definition, which only its private lemmas `TauCeti.AssociatedBundle.covariantDerivative_apply`
-and `TauCeti.AssociatedBundle.connectionTerm_apply_apply` state, so the file imports all of Tau
-Ceti's file. None of this uses a property of `α`.
+definition, which only its private lemmas `TauCeti.AssociatedBundle.covariantDerivative_apply`,
+`TauCeti.AssociatedBundle.connectionTerm_apply_apply` and
+`TauCeti.AssociatedBundle.localPotential_apply` state, so the file imports all of Tau Ceti's
+file. None of this uses a property of `α`.
 
 By `TauCeti.AssociatedBundle.trivializationAt_mk_localSection` the preferred trivialization of
 `PowerBundle P k` at `x` reads `[σ_x y, z]` as `z`. So on a section that reads `[σ_x, f]` near
@@ -284,22 +285,12 @@ theorem christoffelForm_powerConnection (x : B) (w : PowerBundle P k x)
           (s := (trivializationAt (PowerModel k) (PowerBundle P k) x).baseSet)) x w v =
       powerConnectionForm α k x x w v := by
   set e := trivializationAt (PowerModel k) (PowerBundle P k) x
-  have hx := mem_baseSet_trivializationAt Circle P x
-  have hxe : x ∈ e.baseSet := by rwa [AssociatedBundle.baseSet_trivializationAt]
-  -- Write `w` as the value at `x` of the section with constant coordinate `z`.
-  set z := (e ⟨x, w⟩).2
-  have hw : w = e.symm x z := (e.symm_apply_apply_mk hxe w).symm
-  rw [hw, ← covariantDerivative_symm_eq_christoffelForm _ _ hxe z,
-    powerConnection_apply_trivializationAt α k (f := fun _ ↦ z) mdifferentiableAt_const
-      (Filter.eventually_of_mem ((trivializationAt Circle P x).open_baseSet.mem_nhds hx)
-        fun y hy ↦ AssociatedBundle.trivializationAt_symm_eq_mk hy z) v,
-    powerConnectionForm_apply, AssociatedBundle.trivializationAt_symm_eq_mk hx,
-    ← AssociatedBundle.mk_smul_scalar]
-  congr 1
-  convert zero_add _ using 2
-  simp only [mvfderiv_apply_eq_mfderiv_apply, mfderiv_const]
-  -- The zero of the tangent space of the model fibre is that of the model fibre.
-  rfl
+  have hxe : x ∈ e.baseSet := by
+    rw [AssociatedBundle.baseSet_trivializationAt]; exact mem_baseSet_trivializationAt Circle P x
+  -- Write `w` as the value at `x` of the section with constant coordinate.
+  have hw : w = e.symm x (e ⟨x, w⟩).2 := (e.symm_apply_apply_mk hxe w).symm
+  rw [hw, ← covariantDerivative_symm_eq_christoffelForm _ _ hxe, powerConnection_apply,
+    frameCovariantDerivative_symm_const, zero_add]
 
 omit [∀ b, Nonempty (P b)] in
 /-- **The connection in a local section.** Let `α` be a connection form and `σ` a local section of
