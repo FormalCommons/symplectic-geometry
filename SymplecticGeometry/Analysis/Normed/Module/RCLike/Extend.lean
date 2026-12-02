@@ -27,6 +27,9 @@ The modulus and the kernel of `λ`, which need no norm on `F`, are in
 
 * `ContinuousLinearMap.exists_apply_eq_one_norm_le`: a nonzero continuous linear functional `L`
   takes the value `1` at some vector of norm at most `2 / ‖L‖`.
+* `ContinuousLinearMap.exists_apply_sub_smul_eq_zero_norm_le`: for every continuous linear
+  functional `L`, some `n` makes `v ↦ v - L v • n` map into the kernel of `L`, with
+  `‖v - L v • n‖ ≤ 3 * ‖v‖`.
 * `StrongDual.exists_extendRCLike_apply_eq_one_norm_le`: if `ℓ ≠ 0`, some `n` has `λ n = 1` and
   `‖n‖ ≤ 2 / ‖ℓ‖`.
 * `StrongDual.exists_extendRCLike_apply_eq_zero_norm_sub_le`: if `‖λ v‖ ≤ ‖ℓ‖ * δ`, some `v₀`
@@ -54,6 +57,25 @@ theorem exists_apply_eq_one_norm_le {L : StrongDual 𝕜 E} (hL : L ≠ 0) :
   refine ⟨(L y)⁻¹ • y, by simp [inv_mul_cancel₀ (norm_pos_iff.1 hLy)], ?_⟩
   rw [norm_smul, norm_inv, inv_mul_le_iff₀ hLy, mul_div_assoc', le_div_iff₀ hL']
   linarith
+
+/-- For a continuous linear functional `L`, some vector `n` makes `v ↦ v - L v • n` a map into
+the kernel of `L` that at most triples norms. For `L ≠ 0`, `n` is a vector with `L n = 1` and
+`‖n‖ ≤ 2 / ‖L‖`; for `L = 0` it is `0`. -/
+theorem exists_apply_sub_smul_eq_zero_norm_le (L : StrongDual 𝕜 E) :
+    ∃ n : E, (∀ v, L (v - L v • n) = 0) ∧ ∀ v, ‖v - L v • n‖ ≤ 3 * ‖v‖ := by
+  rcases eq_or_ne L 0 with rfl | hL
+  · exact ⟨0, fun v ↦ by simp, fun v ↦ by simp; linarith [norm_nonneg v]⟩
+  obtain ⟨n, h₁, h₂⟩ := exists_apply_eq_one_norm_le hL
+  have : 0 < ‖L‖ := norm_pos_iff.2 hL
+  refine ⟨n, fun v ↦ by simp [h₁], fun v ↦ ?_⟩
+  have hn : ‖L‖ * ‖n‖ ≤ 2 := by
+    calc ‖L‖ * ‖n‖ ≤ ‖L‖ * (2 / ‖L‖) := by gcongr
+      _ = 2 := by field_simp
+  have h₃ : ‖L v • n‖ ≤ ‖L‖ * ‖n‖ * ‖v‖ := by
+    rw [norm_smul, mul_right_comm]
+    exact mul_le_mul_of_nonneg_right (L.le_opNorm v) (norm_nonneg n)
+  have h₄ : ‖L‖ * ‖n‖ * ‖v‖ ≤ 2 * ‖v‖ := by gcongr
+  linarith [norm_sub_le v (L v • n)]
 
 end ContinuousLinearMap
 

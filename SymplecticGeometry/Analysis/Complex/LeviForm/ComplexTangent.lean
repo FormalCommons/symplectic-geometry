@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import TauCeti.Analysis.Complex.Pseudoconvex
+import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 import SymplecticGeometry.Analysis.Calculus.FDeriv.Comp
 import SymplecticGeometry.Analysis.Complex.LeviForm.Basic
 import SymplecticGeometry.Analysis.Complex.LeviForm.ScalarComp
@@ -44,6 +45,10 @@ this is the strict `i`-convexity of that level at `x`, read through the defining
   `TauCeti.re_leviForm_scalar_comp_apply_self`,
   and to `a * u` with `a > 0` at a zero of `u`, by Tau Ceti's product rule
   `TauCeti.fderiv_fderiv_mul_apply` and `TauCeti.re_leviForm_apply`;
+* `SymplecticGeometry.IsLeviPosLevelMarginAt.exists_isLeviPosLevelAt_exp_mul_sub`: for `f` `C²` at
+  `x` and `0 < ε`, a margin `ε` of the level becomes a margin `ε / 9` against
+  `max ‖D²q(x)‖ ‖dq_x‖` for the defining function `q y = exp (β (y - x)) (f y - f x)` of the same
+  level, for a suitable real functional `β`, with `dq_x = df_x`;
 * `TauCeti.IsStrictlyPlurisubharmonicAt.isLeviPosLevelAt`: a strictly plurisubharmonic function
   has it;
 * `TauCeti.exists_re_leviForm_sub_le_of_abs_fderiv_I_smul_le`: a vector `v` with `df_x v = 0`
@@ -244,6 +249,81 @@ theorem IsLeviPosLevelMarginAt.mul_of_eq_zero {ε : ℝ} {u a : V → ℝ} {p : 
   · simp [fderiv_fderiv_mul_apply ha hu, hu₀, hy, hz]
   · simp [re_leviForm_apply, fderiv_fderiv_mul_apply ha hu, hu₀, h₁, h₂]
     ring
+
+/-- **A margin of the level, normalized at `x`.** Let `f` be `C²` at `x` with a positive margin
+`ε` of its level through `x`, and `ℓ = df_x`. Then for some real functional `β` the function
+`q y = exp (β (y - x)) (f y - f x)`, whose zero set is the level of `f` through `x`, has
+`dq_x = ℓ`, positive Levi form on the complex tangencies of that level, and the real part of its
+Levi diagonal at least `ε / 9 · max ‖D²q(x)‖ ‖dq_x‖ ‖v‖²` on each of them. -/
+theorem IsLeviPosLevelMarginAt.exists_isLeviPosLevelAt_exp_mul_sub {ε : ℝ}
+    (hf : IsLeviPosLevelMarginAt ε f x) (hf₂ : ContDiffAt ℝ 2 f x) (hε : 0 < ε) :
+    ∃ β : V →L[ℝ] ℝ,
+      fderiv ℝ (fun y ↦ Real.exp (β (y - x)) * (f y - f x)) x = fderiv ℝ f x ∧
+      IsLeviPosLevelAt (fun y ↦ Real.exp (β (y - x)) * (f y - f x)) x ∧
+      ∀ v : V, fderiv ℝ f x v = 0 → fderiv ℝ f x (Complex.I • v) = 0 →
+        ε / 9 * max ‖fderiv ℝ (fderiv ℝ fun y ↦ Real.exp (β (y - x)) * (f y - f x)) x‖
+          ‖fderiv ℝ (fun y ↦ Real.exp (β (y - x)) * (f y - f x)) x‖ * ‖v‖ ^ 2 ≤
+          (leviForm (fun y ↦ Real.exp (β (y - x)) * (f y - f x)) x v v).re := by
+  obtain ⟨A, hA, hℓA, hDA, hLA⟩ := hf
+  set ℓ := fderiv ℝ f x
+  set D := fderiv ℝ (fderiv ℝ f) x
+  -- A vector `n` along which `v ↦ v - ℓ v • n` projects onto the kernel of `ℓ`.
+  obtain ⟨n, hPℓ, hP⟩ := ContinuousLinearMap.exists_apply_sub_smul_eq_zero_norm_le ℓ
+  set β : V →L[ℝ] ℝ := -(D n) + (D n n / 2) • ℓ
+  set e : V → ℝ := fun y ↦ Real.exp (β (y - x))
+  set g : V → ℝ := fun y ↦ f y - f x
+  have hq : (fun y ↦ Real.exp (β (y - x)) * (f y - f x)) = e * g := rfl
+  have he₂ : ContDiffAt ℝ 2 e x := by fun_prop
+  have hg₂ : ContDiffAt ℝ 2 g x := hf₂.sub contDiffAt_const
+  have hex : e x = 1 := by simp [e]
+  have hgx : g x = 0 := by simp [g]
+  have hDg : fderiv ℝ g = fderiv ℝ f := funext fun _ ↦ fderiv_sub_const _
+  have hDe : fderiv ℝ e x = β := by
+    have := (HasFDerivAt.exp (β.hasFDerivAt.comp x ((hasFDerivAt_id x).sub_const x))).fderiv
+    exact this.trans (by simp)
+  have hd₁ : fderiv ℝ (e * g) x = ℓ := by
+    rw [fderiv_mul (he₂.differentiableAt two_ne_zero) (hg₂.differentiableAt two_ne_zero), hex,
+      hgx, hDg]
+    simp [ℓ]
+  -- The second derivative of `q` is that of `f` read through the projection.
+  have hd₂ (v w : V) :
+      fderiv ℝ (fderiv ℝ (e * g)) x v w = D (v - ℓ v • n) (w - ℓ w • n) := by
+    have hsymm : IsSymmSndFDerivAt ℝ f x := hf₂.isSymmSndFDerivAt (by simp)
+    have h₁ : D n v = D v n := hsymm n v
+    have h₂ : D n w = D w n := hsymm n w
+    rw [fderiv_fderiv_mul_apply he₂ hg₂, hex, hgx, hDg, hDe]
+    simp only [map_sub, map_smul, sub_apply, smul_apply, smul_eq_mul, β, add_apply, neg_apply]
+    rw [h₁, h₂]
+    ring
+  have hD₂ : ‖fderiv ℝ (fderiv ℝ (e * g)) x‖ ≤ 9 * A := by
+    refine ContinuousLinearMap.opNorm_le_bound₂ _ (by positivity) fun v w ↦ ?_
+    rw [hd₂, Real.norm_eq_abs]
+    calc |D (v - ℓ v • n) (w - ℓ w • n)| ≤ A * ‖v - ℓ v • n‖ * ‖w - ℓ w • n‖ :=
+          hDA _ _ (hPℓ v) (hPℓ w)
+      _ ≤ A * (3 * ‖v‖) * (3 * ‖w‖) := by gcongr <;> exact hP _
+      _ = 9 * A * ‖v‖ * ‖w‖ := by ring
+  -- On a complex tangency the Levi forms of `q` and `f` agree.
+  have hL (v : V) (h₁ : ℓ v = 0) (h₂ : ℓ (Complex.I • v) = 0) :
+      leviForm (e * g) x v v = leviForm f x v v := by
+    have h₀ : (StrongDual.extendRCLike (𝕜 := ℂ) (fderiv ℝ g x)) v = 0 := by
+      rw [StrongDual.extendRCLike_apply_eq_zero_iff, RCLike.I_to_complex, hDg]
+      exact ⟨h₁, h₂⟩
+    have hLg : leviForm g x = leviForm f x := by
+      simp [g, sub_eq_add_neg]
+    rw [leviForm_mul_apply he₂ hg₂, h₀, hex, hgx, hLg]
+    simp
+  refine ⟨β, hq ▸ hd₁, ?_, fun v h₁ h₂ ↦ ?_⟩
+  · refine fun v hv h₁ h₂ ↦ ?_
+    rw [hq, hd₁] at h₁ h₂
+    rw [hq, hL v h₁ h₂]
+    exact (by positivity : 0 < ε * A * ‖v‖ ^ 2).trans_le (hLA v h₁ h₂)
+  · rw [hq, hd₁, hL v h₁ h₂]
+    refine le_trans ?_ (hLA v h₁ h₂)
+    have : max ‖fderiv ℝ (fderiv ℝ (e * g)) x‖ ‖ℓ‖ ≤ 9 * A :=
+      max_le hD₂ (by linarith)
+    calc ε / 9 * max ‖fderiv ℝ (fderiv ℝ (e * g)) x‖ ‖ℓ‖ * ‖v‖ ^ 2
+        ≤ ε / 9 * (9 * A) * ‖v‖ ^ 2 := by gcongr
+      _ = ε * A * ‖v‖ ^ 2 := by ring
 
 /-- A strictly plurisubharmonic function has positive Levi form on the complex tangencies of its
 level. -/
