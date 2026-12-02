@@ -12305,6 +12305,231 @@ containing `ι '' closedBall 0 1`:
     3.38 for that last step. The choice of the margin on the tangencies,
     against the derivatives of `Ψ`, is this design's.
 
+  *One bent hypersurface with a margin (#13191).* The route of #13164
+  transports one hypersurface of the model handle through the chart of
+  14d13, not a foliation. This item builds that hypersurface: one leaf
+  `r = σ R` over `R`, from a cylinder around the core out to the level
+  `64 * t - s = -1` of `Ψst`, with the margin `γ ^ 2 / 13` of
+  `IsShapeLevelMarginAt` at every point and second derivatives within
+  `C / γ ^ 2` of the scale of the leaf. Then the level function
+  `t - σ (√s) ^ 2` gets `IsLeviPosLevelMarginAt (c * γ ^ 4)` at every
+  point of the leaf in `H γ`. That is the hypothesis of
+  `isManifoldLeviPosLevelAt_comp_modelChart_symm_of_isLeviPosLevelMarginAt`
+  (`Surround/ChartLeviForm.lean`), with `N₀ = 4`. What #3538 builds
+  inside the leaf, and what replaces `exists_modelSurround_margin`, is
+  for #13192.
+  - *The leaf is a profile of #12909 at one point of its parameters.*
+    Every piece that the book's proof of Proposition 4.33 uses already
+    has a margin in the scale-free sense of `IsShapeLevelMarginAt`, and
+    every join already has a width that keeps it, in the items of
+    #12136, #12137, #12158, #12412, #12494, #12495, #12886 and #12909.
+    The profile `struweLineJoin δ' γ' ℓ'` of #12909 is already the whole
+    leaf: the Struwe piece of `bendLeaf`, glued on its line to
+    `lineSqrtJoin γ' ℓ'` of #12886, which joins that line to a second
+    line and on through `lineSqrtLeafOverR` to the standard leaf. Those
+    items move it in `(δ', γ', ℓ')` because the route of the foliation
+    needed labels. One leaf needs no label, no speed and no density
+    condition, so it takes that profile at one fixed point of its
+    parameters and drops their motion. Write `b = 63 * γ / 16`,
+    `D = b + 65 * b ^ 3 / 16`, `η = D * b ^ 3 / 200`, `d = D / 2` and
+    `K = exp (16 / D ^ 2) = exp (4 / d ^ 2)`, the constants of #12886 at
+    `γ' = γ`, and `ℓ₁ = 1 / (1 - η)`, for `γ ∈ Ioo 0 (1 / 100)`. Also
+    write `δ = η * ℓ₁ / (1000 * K)`. The open range of `γ` is the one on
+    which #12909 states smoothness. Then `ℓ₁` is an interior point of
+    the range of `ℓ'` in #12886, and `82 * K * δ ≤ ℓ₁ * d ^ 3`, the
+    hypothesis on `δ'` in #12909, holds as `b ≤ D`. The leaf is
+    `struweLineJoin δ γ ℓ₁`. As `ℓ₁ * (1 - η) = 1`, its standard part is
+    the level `-1`, the one of `64 * t - s`, as for the leaves of the
+    chain. The passage to `a * t - s` stays with the collar of step 6 of
+    the route of `exists_modelSurround`, and is for #13192. Over `R`, the
+    pieces in order are:
+    1. *The cylinder* `r = κ₀ * δ` for `R ≤ H - 2 * δ / 9`, with `κ₀` the
+       radius factor of `exists_axisTurnProfile` (#12412) and `H` the
+       height of #12494, where the Struwe piece leaves its vertical
+       tangent. Its margin is `1 / 2` (`isShapeLevelMarginAt_snd`).
+       `H > ℓ₁ > 1`, since `H = ℓ₁ + δ * Ψ γ` with `Ψ γ ≥ d * K / 4`
+       (#12909). So the cylinder covers the core disc `R ≤ 1`.
+    2. *The turn, the Struwe piece and its line*: `bendLeaf δ ℓ₁ d`
+       (#12494), up to `R = ℓ₁ * (1 + η / 2)`. It is the turn of
+       `exists_axisTurnProfile`, then `struweShape δ K (ℓ₁ + d * K * δ)`
+       read over `R`, then the line `R = ℓ₁ + d * r`. Its margin
+       `d ^ 2 / 50` at every `R > 0` with
+       `bendLeaf δ ℓ₁ d R ≤ ℓ₁ * d ^ 3 / 2` is that of #12494, which
+       covers the cylinder and the turn too. At `K * δ` the Struwe piece
+       has the slope `1 / √(log K) = d / 2` (`deriv_struweShape`), the
+       value of the book's Lemma 4.31. The gaps of #12494 use that slope,
+       and the route never uses `φ' > d`, the bound that the book's proof
+       of Proposition 4.33 quotes.
+    3. *From the line on*, `lineSqrtJoin γ ℓ₁` (#12886): the line of 2
+       joined to the line `R = 1 + D * r`, then `L`, `Q` and `S` of
+       `lineSqrtLeafOverR γ` (#12495), the book's Lemma 4.32 (e), (b),
+       (a). From `R = √(1 + 16 * γ ^ 2)` on, the profile is the standard
+       leaf `√(R ^ 2 - 1) / 8`, the level `64 * t - s = -1`.
+    On the whole leaf from `y_s` on, where `y_s` of #12909 lies on the
+    Struwe piece, `exists_struweLineJoin_bounds` gives the margin
+    `γ ^ 2 / 13`. Below `y_s` the leaf is `bendLeaf δ ℓ₁ d`, with the
+    margin `d ^ 2 / 50`, which is at least `γ ^ 2 / 13` as
+    `d ≥ 63 * γ / 32`. So the leaf has the margin `γ ^ 2 / 13` at every
+    `R > 0`, `63 / 128` on the standard part and `1 / 2` on the
+    cylinder. The cautions on #13164 count the exponents (`1`,
+    `γ ^ 2`, `γ ^ 6`, `γ ^ 2`) in the book's measure of Proposition
+    4.30. `IsShapeLevelMarginAt` is scale-free and relative to the
+    slopes, so its exponents need not be those. Only some fixed power of
+    `γ` is used downstream.
+  - *The quadratic piece and the book's Lemma 4.32 (b).* The margin of
+    `Q` comes from `isShapeLevelMarginAt_quadratic` (#12136). Its
+    hypothesis `2 * c * ε * b ≤ b ^ 3` asks `ε` of order `b ^ 2`. Its
+    proof is from `isShapeLevelMarginAt_shapeGraph_iff` and does not use
+    the book's bound. The printed lower bound has a sign misprint
+    (point 1 of the cautions on #13164): `b ^ 2 / (1 - b ^ 2)` should
+    read `b ^ 2 / (1 + b ^ 2)`, as `r → 0` for small `b > 0` and
+    `c > 1` shows. Both are of order `b ^ 2`, so the route is not
+    affected. The building issue of the margin below records it in
+    `ERRATA.md` with that counterexample, after checking it against
+    the book. That issue is the one that does the quantitative
+    Proposition 4.33 for this leaf.
+  - *Why each join is smoothed with its own bound.* Every join above is
+    a `smoothedMax` over `r` or a `smoothedMin` over `R` of explicit
+    width. Each one keeps the smaller margin of its two sides, over `R`
+    up to the cap `1 / (2 * (1 + G ^ 2))` from the slopes. This is by
+    `isShapeLevelMarginAt_shapeGraph_smoothedMax_of_imp` and
+    `isShapeLevelMarginAt_shapeGraphOverR_smoothedMin_of_imp` (#12158).
+    So the leaf is `C^∞`, and one function carries its margin through
+    the chart. The other way is to move each piece to `M` and take the
+    maximum there, with a smoothing afterwards. The chart lemma does
+    not apply to that maximum, since it asks for one `C²` function `u`.
+    The smoothing on `M` would also need margin forms of the book's
+    Propositions 3.38 and 3.41 for the structure pulled back by `Φ`.
+    Those are not designed, and the book's form of them asks
+    `‖J - i‖_{C²} ≤ c γ ^ 12`, which says nothing about the margin of
+    the rounded hypersurface itself.
+  - *The junction with the cylinder.* The leaf never meets the cylinder
+    `r = δ` of the book's Theorem 4.2. As in the fix of *The corner of
+    the hypersurface in Theorem 4.2* in `ERRATA.md`, it stays on a
+    thinner cylinder `r = κ₀ * δ`, `κ₀ < 1`, and turns up over `R` along
+    the profile of `exists_axisTurnProfile` (#12412). It reaches the
+    Struwe piece above `δ`, so the corner
+    point `(R, r) = (H, δ)` is not on it. The margin there is `1 / 10`
+    at every point, with explicit constants, and needs no new lemma.
+
+    The cautions on #13164 suggest another way (point 4). Write the leaf
+    as `t = f R` with `f = σ ^ 2`, `f = δ ^ 2` on the cylinder and
+    `f'' = 1 + 2 * σ' ^ 2` on the Struwe side (`σ * σ'' = 1 / 2`
+    there). Then smooth `f` near `R = H`, keeping `f''` and `f' / R`
+    below `3 / 2`. The leaf form `isShapeLevelMarginAt_of_graph` with
+    `T s = f (√s)` gives `T' + 2 * s * max T'' 0 = max (f'' / 2) (f' / (2 * R))`.
+    So that smoothing would have the margin `1 / 8`, which confirms the
+    caution. But it needs a smoothing lemma of its own: a cutoff
+    between `δ ^ 2` and the Struwe side meets the jump of `f''`. A
+    corrected second derivative needs both of its moments to vanish,
+    so that `f` comes back to the Struwe side. The turn of #12412 needs
+    neither, and the axis family uses it too.
+  - *Why not the hypersurface of `exists_modelHandle_exterior`.* Its
+    `Σ''` is the leaf `1` of `exists_shapeFoliation_cylinder` up to
+    `t₁`, then the graph of the interpolation `G` from `64 * t` to
+    `a * t`. That leaf is the smoothed top leaf of the family of
+    `exists_convexShapeFamily_surround`. It is smoothed in the label
+    and made convex by compactness, so no statement bounds its 2-jet,
+    and its margin is not quantified in `γ`. Proving one would mean
+    route (a) of *The route of the families (#12157)*: quantitative
+    forms of 14d5, 14d6 and `CylinderLeaves/`, which that item rejects.
+    The leaf above is built from explicit formulas instead. Each formula
+    has its derivatives in closed form, and its pieces are already
+    designed. `exists_modelHandle_exterior` keeps its statement and its
+    uses. Whether #3538 still needs it is for #13192.
+  - *Compared with a robust foliation.* A robust version of the whole
+    foliation needs Proposition 4.27 with margins on every leaf, and the
+    level function of Proposition 3.25 with bounds. It also needs
+    Proposition 3.41 on the foliation, and Proposition 4.34 for the
+    families. Here that has been the chain `N`, `M`, `S` with its joins,
+    its labels and the density condition. *Whether `M` exists (#12624)*
+    shows that part of it fails as first planned, and the items from
+    #12157 to #13183 rebuild it at a length of thousands of lines. One
+    leaf uses only one profile of those items, `struweLineJoin`, at one
+    point of its parameters. It drops every family,
+    every speed, the density condition and the level lemma for a
+    family. Its margin is pointwise, and the chart lemma is pointwise.
+  - *What the leaf gives, and the statements.* In a new file
+    `Surround/BentHandleLeaf.lean`, importing
+    `Surround/StruweLineJoin.lean` and
+    `Analysis/Complex/LeviForm/ComplexTangent.lean`:
+    - `bentHandleLeaf γ = struweLineJoin δ γ ℓ₁`, with `δ` and `ℓ₁`
+      written out in `γ`, and `bentHandleLeaf_def`. From `y_s` on, its
+      descriptions, its smoothness and its bounds are those of #12909 and
+      #12886 at this point of the parameters. What they do not cover is
+      below `y_s`, where it is `bendLeaf δ ℓ₁ d` (#12494), and the
+      points `R ≤ 0`, as #12909 states smoothness only for `y > 0`. Its
+      API, for `γ ∈ Ioo 0 (1 / 100)`: `contDiff_bentHandleLeaf`
+      (`ContDiff ℝ ∞` on `ℝ`, from #12909 for `R > 0` and from the
+      cylinder for `R < 1`); the cylinder,
+      `bentHandleLeaf γ R = κ₀ * δ` for `R ≤ 1`; the standard part,
+      `bentHandleLeaf γ R = √(R ^ 2 - 1) / 8` for
+      `R ≥ √(1 + 16 * γ ^ 2)`; `κ₀ * δ ≤ bentHandleLeaf γ R`;
+      `0 ≤ deriv (bentHandleLeaf γ) R ≤ 2 / γ`; and an absolute `C₀`
+      with `|σ R * iteratedDeriv 2 σ R| ≤ C₀ / γ ^ 2` for
+      `σ = bentHandleLeaf γ`. The last is dimensionless, since
+      `σ * σ''` does not change under dilations. From `y_s` on, the
+      slope and this bound are those of `exists_struweLineJoin_bounds`.
+      Below `y_s`, the slope is in `Icc 0 (3 / d)` by #12494, with
+      `3 / d ≤ 2 / γ`, and `σ * σ''` is `0` on the cylinder, an absolute
+      constant on the turn, and `1 / 2` on the Struwe piece.
+    - `isShapeLevelMarginAt_bentHandleLeaf`: for `γ ∈ Ioo 0 (1 / 100)`
+      and `0 < R`,
+      `IsShapeLevelMarginAt (γ ^ 2 / 13) (shapeGraphOverR (bentHandleLeaf γ))
+      (R ^ 2, bentHandleLeaf γ R ^ 2)`: the margin of
+      `exists_struweLineJoin_bounds` from `y_s` on, and that of
+      `bendLeaf` (#12494) below it.
+    - `bentHandleLevel γ q = q.2 - bentHandleLeaf γ (√q.1) ^ 2`, with
+      `bentHandleLevel_def`. It is smooth on `ℝ × ℝ`, as the leaf is
+      constant for `R ≤ 1`. Its zero set in the quadrant is the leaf, and
+      `∂/∂t = 1`. The function `shapeGraphOverR σ` is `√t - σ (√s)`, which
+      is not smooth at `t = 0`; the chart lemma asks for
+      `ContDiff ℝ 2 u`, so `bentHandleLevel` is the defining function
+      that it gets. Its margin at the points of the leaf with `R > 0`
+      comes from `isShapeLevelMarginAt_iff_of_graph`, applied to both
+      functions with the same `T s = σ (√s) ^ 2`. At `R = 0` it is
+      `isShapeLevelMarginAt_snd` through
+      `isShapeLevelMarginAt_comp_iff`, as the function is `t` minus a
+      constant near the point.
+    - `exists_isLeviPosLevelMarginAt_bentHandleLevel`: there is `c > 0`
+      such that for `γ ∈ Ioo 0 (1 / 100)` and every `p` with
+      `bentHandleLevel γ (shape p) = 0`, `(shape p).2 ≤ γ ^ 2` and
+      `(shape p).1 ≤ (1 + γ) ^ 2`,
+      `IsLeviPosLevelMarginAt (c * γ ^ 4) (bentHandleLevel γ ∘ shape) p`.
+      Also, for `q` in the quadrant with `γ ^ 2 ≤ q.2` or
+      `(1 + γ) ^ 2 ≤ q.1`, `bentHandleLevel γ q = 0` holds if and only
+      if `64 * q.2 - q.1 = -1`. Off the standard part the leaf lies in
+      `r < γ` and `R < 1 + γ`, as `S` is standard from `r = γ / 2` on.
+      Proof: by the margin of a regular level read off a shape level,
+      as #13190 designs it. With `Hₜ = 1`, the ratio of item 2 of
+      *The route past the points of slope one (#12632)* is
+      `ε / max Λ (6 * |c| + 3)`. Here `ε = γ ^ 2 / 13`, `|c|` is at most
+      `σ * σ' / R ≤ γ * (2 / γ) = 2` on `H γ` (`σ' ≠ 0` only for
+      `R ≥ 1`), and
+      `Λ = 4 * (1 + |c|) + 2 * |f'' - f' / R|` with `f = σ ^ 2`, at most
+      `C / γ ^ 2` by the bounds on `σ'` and `σ * σ''`. So the margin is
+      at least `γ ^ 4` times an absolute constant. With the chart of
+      14d13 of order `N ≥ 6`, the chart lemma then makes the image of
+      the leaf in `Φ '' H γ` `J`-convex for small `γ`.
+  - *Building issues*, in order, after those of #12909 (its third,
+    `exists_struweLineJoin_bounds`) and so of #12886, and after the
+    building issue of `bendLeaf` and its margin (#12494). They need none
+    of the motions in the parameters.
+    - `bentHandleLeaf` and its API above (`Surround/BentHandleLeaf.lean`),
+      about 150 lines.
+    - `isShapeLevelMarginAt_bentHandleLeaf`, with the `ERRATA.md` entry
+      on the book's Lemma 4.32 (b), about 100 lines. Blocked by the
+      first.
+    - `bentHandleLevel` and `exists_isLeviPosLevelMarginAt_bentHandleLevel`,
+      about 200 lines. Blocked by the second and by the building issue
+      of the statement that #13190 designs.
+  - *Sources.* `CieliebakEliashberg2012`: Lemma 4.31 for the Struwe
+    piece, Lemma 4.32 (a), (b), (e) for `S`, `Q` and `L`, Proposition
+    4.33 for putting them together into the leaf of the handle, and
+    Theorem 4.2 for the hypersurface and its cylinder. The turn off the
+    cylinder, the widths of the joins and the bounds by powers of `γ`
+    are this design's. Proposition 4.34 and the foliation are not used.
+
 - **The model handle on the manifold (issues 14d9–14d15).** Issue 14d
   places the model of `Surround/ModelHandle/` along the disc through
   one map `Φ` from a neighbourhood of the core of `V` into `M`, and reads
