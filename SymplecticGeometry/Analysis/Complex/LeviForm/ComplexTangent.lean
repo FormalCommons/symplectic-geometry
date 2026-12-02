@@ -24,13 +24,14 @@ this is the strict `i`-convexity of that level at `x`, read through the defining
 * `SymplecticGeometry.isLeviPosLevelAt_add_const_iff`,
   `SymplecticGeometry.isLeviPosLevelAt_const_add_iff`: it does not change when a constant is
   added to `f`;
-* `SymplecticGeometry.RegularLevelMarginAt ε f x`: a margin `ε` for that positivity which sees
+* `SymplecticGeometry.IsLeviPosLevelMarginAt ε f x`: a margin `ε` for that positivity which sees
   only the level of `f` through `x`, measured against a bound `A` of `df_x` and of `D²f(x)` on
   the kernel of `df_x`. A positive margin gives `IsLeviPosLevelAt`
-  (`SymplecticGeometry.RegularLevelMarginAt.isLeviPosLevelAt`), and a margin against
-  `max ‖D²f(x)‖ ‖df_x‖` gives one (`SymplecticGeometry.IsLeviPosLevelAt.regularLevelMarginAt`);
-  it decreases with `ε` (`SymplecticGeometry.RegularLevelMarginAt.mono`), depends only on the germ
-  of `f` at `x`, and does not change when a constant is added or subtracted;
+  (`SymplecticGeometry.IsLeviPosLevelMarginAt.isLeviPosLevelAt`), and a margin against
+  `max ‖D²f(x)‖ ‖df_x‖` gives one
+  (`SymplecticGeometry.IsLeviPosLevelAt.isLeviPosLevelMarginAt`); it decreases with `ε`
+  (`SymplecticGeometry.IsLeviPosLevelMarginAt.mono`), depends only on the germ of `f` at `x`,
+  and does not change when a constant is added or subtracted;
 * `TauCeti.IsStrictlyPlurisubharmonicAt.isLeviPosLevelAt`: a strictly plurisubharmonic function
   has it;
 * `TauCeti.exists_re_leviForm_sub_le_of_abs_fderiv_I_smul_le`: a vector `v` with `df_x v = 0`
@@ -87,20 +88,20 @@ theorem isLeviPosLevelAt_const_add_iff (c : ℝ) :
   simp only [isLeviPosLevelAt_iff, fderiv_const_add, leviForm_const_add]
 
 /-- **A margin for the Levi form on the level of `f` through `x`.** With `ℓ = df_x`,
-`RegularLevelMarginAt ε f x` says that some `A > 0` bounds `‖ℓ‖`, bounds `|D²f(x) y z|` by
+`IsLeviPosLevelMarginAt ε f x` says that some `A > 0` bounds `‖ℓ‖`, bounds `|D²f(x) y z|` by
 `A ‖y‖ ‖z‖` for `y`, `z` in the kernel of `ℓ`, and has `ε A ‖v‖² ≤ Re L_f(x)(v, v)` for every
 complex tangency `v` (`ℓ v = 0` and `ℓ (i v) = 0`). Unlike a margin measured against
 `max ‖D²f(x)‖ ‖df_x‖`, the second derivative is only bounded along the level, so the margin does
 not see how the levels of `f` are spaced. The predicate does not ask `ℓ ≠ 0`. -/
-def RegularLevelMarginAt (ε : ℝ) (f : V → ℝ) (x : V) : Prop :=
+def IsLeviPosLevelMarginAt (ε : ℝ) (f : V → ℝ) (x : V) : Prop :=
   ∃ A : ℝ, 0 < A ∧ ‖fderiv ℝ f x‖ ≤ A ∧
     (∀ y z : V, fderiv ℝ f x y = 0 → fderiv ℝ f x z = 0 →
       |fderiv ℝ (fderiv ℝ f) x y z| ≤ A * ‖y‖ * ‖z‖) ∧
     ∀ v : V, fderiv ℝ f x v = 0 → fderiv ℝ f x (Complex.I • v) = 0 →
       ε * A * ‖v‖ ^ 2 ≤ (leviForm f x v v).re
 
-theorem regularLevelMarginAt_iff {ε : ℝ} :
-    RegularLevelMarginAt ε f x ↔ ∃ A : ℝ, 0 < A ∧ ‖fderiv ℝ f x‖ ≤ A ∧
+theorem isLeviPosLevelMarginAt_iff {ε : ℝ} :
+    IsLeviPosLevelMarginAt ε f x ↔ ∃ A : ℝ, 0 < A ∧ ‖fderiv ℝ f x‖ ≤ A ∧
       (∀ y z : V, fderiv ℝ f x y = 0 → fderiv ℝ f x z = 0 →
         |fderiv ℝ (fderiv ℝ f) x y z| ≤ A * ‖y‖ * ‖z‖) ∧
       ∀ v : V, fderiv ℝ f x v = 0 → fderiv ℝ f x (Complex.I • v) = 0 →
@@ -108,54 +109,54 @@ theorem regularLevelMarginAt_iff {ε : ℝ} :
   Iff.rfl
 
 /-- A positive margin makes the Levi form positive on the complex tangencies of the level. -/
-theorem RegularLevelMarginAt.isLeviPosLevelAt {ε : ℝ} (hf : RegularLevelMarginAt ε f x)
+theorem IsLeviPosLevelMarginAt.isLeviPosLevelAt {ε : ℝ} (hf : IsLeviPosLevelMarginAt ε f x)
     (hε : 0 < ε) : IsLeviPosLevelAt f x := by
   obtain ⟨A, hA, -, -, hL⟩ := hf
   exact fun v hv h₁ h₂ ↦ (by positivity : 0 < ε * A * ‖v‖ ^ 2).trans_le (hL v h₁ h₂)
 
 /-- A margin of the level gives every smaller margin. -/
-theorem RegularLevelMarginAt.mono {ε ε' : ℝ} (hf : RegularLevelMarginAt ε f x) (h : ε' ≤ ε) :
-    RegularLevelMarginAt ε' f x := by
+theorem IsLeviPosLevelMarginAt.mono {ε ε' : ℝ} (hf : IsLeviPosLevelMarginAt ε f x)
+    (h : ε' ≤ ε) : IsLeviPosLevelMarginAt ε' f x := by
   obtain ⟨A, hA, hℓ, hD, hL⟩ := hf
   refine ⟨A, hA, hℓ, hD, fun v h₁ h₂ ↦ le_trans ?_ (hL v h₁ h₂)⟩
   gcongr
 
 /-- A margin of the level through `x` passes to a function that agrees with `f` near `x`. -/
-theorem RegularLevelMarginAt.congr_of_eventuallyEq {ε : ℝ} (hf : RegularLevelMarginAt ε f x)
-    (h : g =ᶠ[𝓝 x] f) : RegularLevelMarginAt ε g x := by
-  rw [regularLevelMarginAt_iff, h.fderiv_eq, h.fderiv.fderiv_eq,
+theorem IsLeviPosLevelMarginAt.congr_of_eventuallyEq {ε : ℝ} (hf : IsLeviPosLevelMarginAt ε f x)
+    (h : g =ᶠ[𝓝 x] f) : IsLeviPosLevelMarginAt ε g x := by
+  rw [isLeviPosLevelMarginAt_iff, h.fderiv_eq, h.fderiv.fderiv_eq,
     leviForm_congr_of_eventuallyEq h]
   exact hf
 
 /-- Adding a constant on the right does not change the margins of the level. -/
 @[simp]
-theorem regularLevelMarginAt_add_const_iff {ε : ℝ} (c : ℝ) :
-    RegularLevelMarginAt ε (fun y ↦ f y + c) x ↔ RegularLevelMarginAt ε f x := by
+theorem isLeviPosLevelMarginAt_add_const_iff {ε : ℝ} (c : ℝ) :
+    IsLeviPosLevelMarginAt ε (fun y ↦ f y + c) x ↔ IsLeviPosLevelMarginAt ε f x := by
   have h : fderiv ℝ (fun y ↦ f y + c) = fderiv ℝ f := funext fun _ ↦ fderiv_add_const c
-  simp only [regularLevelMarginAt_iff, h, leviForm_add_const]
+  simp only [isLeviPosLevelMarginAt_iff, h, leviForm_add_const]
 
 /-- Adding a constant on the left does not change the margins of the level. -/
 @[simp]
-theorem regularLevelMarginAt_const_add_iff {ε : ℝ} (c : ℝ) :
-    RegularLevelMarginAt ε (fun y ↦ c + f y) x ↔ RegularLevelMarginAt ε f x := by
+theorem isLeviPosLevelMarginAt_const_add_iff {ε : ℝ} (c : ℝ) :
+    IsLeviPosLevelMarginAt ε (fun y ↦ c + f y) x ↔ IsLeviPosLevelMarginAt ε f x := by
   have h : fderiv ℝ (fun y ↦ c + f y) = fderiv ℝ f := funext fun _ ↦ fderiv_const_add c
-  simp only [regularLevelMarginAt_iff, h, leviForm_const_add]
+  simp only [isLeviPosLevelMarginAt_iff, h, leviForm_const_add]
 
 /-- Subtracting a constant does not change the margins of the level. -/
 @[simp]
-theorem regularLevelMarginAt_sub_const_iff {ε : ℝ} (c : ℝ) :
-    RegularLevelMarginAt ε (fun y ↦ f y - c) x ↔ RegularLevelMarginAt ε f x := by
-  simp only [sub_eq_add_neg, regularLevelMarginAt_add_const_iff]
+theorem isLeviPosLevelMarginAt_sub_const_iff {ε : ℝ} (c : ℝ) :
+    IsLeviPosLevelMarginAt ε (fun y ↦ f y - c) x ↔ IsLeviPosLevelMarginAt ε f x := by
+  simp only [sub_eq_add_neg, isLeviPosLevelMarginAt_add_const_iff]
 
 /-- **A margin against the full derivatives gives a margin of the level.** If the Levi form of
 `f` is positive on the complex tangencies of its level through `x`, and its real part is at least
-`ε max ‖D²f(x)‖ ‖df_x‖ ‖v‖²` on each of them, then `RegularLevelMarginAt ε f x`. Where that
-maximum vanishes, so does the Levi form, and the positivity forces `V` to be trivial; there
-`A = 1` serves. -/
-theorem IsLeviPosLevelAt.regularLevelMarginAt {ε : ℝ} (hf : IsLeviPosLevelAt f x)
+`ε max ‖D²f(x)‖ ‖df_x‖ ‖v‖²` on each of them, then `IsLeviPosLevelMarginAt ε f x`. Where
+that maximum vanishes, so does the Levi form, and the positivity forces `V` to be trivial;
+there `A = 1` serves. -/
+theorem IsLeviPosLevelAt.isLeviPosLevelMarginAt {ε : ℝ} (hf : IsLeviPosLevelAt f x)
     (h : ∀ v : V, fderiv ℝ f x v = 0 → fderiv ℝ f x (Complex.I • v) = 0 →
       ε * max ‖fderiv ℝ (fderiv ℝ f) x‖ ‖fderiv ℝ f x‖ * ‖v‖ ^ 2 ≤ (leviForm f x v v).re) :
-    RegularLevelMarginAt ε f x := by
+    IsLeviPosLevelMarginAt ε f x := by
   set M := max ‖fderiv ℝ (fderiv ℝ f) x‖ ‖fderiv ℝ f x‖
   rcases (by positivity : 0 ≤ M).lt_or_eq with hM | hM
   · refine ⟨M, hM, le_max_right _ _, fun y z _ _ ↦ ?_, h⟩

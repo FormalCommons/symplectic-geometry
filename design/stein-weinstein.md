@@ -11766,7 +11766,7 @@ containing `ι '' closedBall 0 1`:
      next to `IsLeviPosLevelAt`, since it mentions only Mathlib and Tau
      Ceti types). For `V` a complex normed space, `ε : ℝ`, `u : V → ℝ`
      and `p : V`, with `ℓ = fderiv ℝ u p`:
-     `RegularLevelMarginAt ε u p : Prop` says that there is `A > 0` with
+     `IsLeviPosLevelMarginAt ε u p : Prop` says that there is `A > 0` with
      `‖ℓ‖ ≤ A`, `|fderiv ℝ (fderiv ℝ u) p x y| ≤ A * ‖x‖ * ‖y‖` for all
      `x`, `y` with `ℓ x = 0` and `ℓ y = 0`, and
      `ε * A * ‖v‖ ^ 2 ≤ (leviForm u p v v).re` for every `v` with
@@ -11778,42 +11778,42 @@ containing `ι '' closedBall 0 1`:
      the regular points and the critical point of the model, where the
      quadratic model of the present statement is kept as it is. For
      `V` trivial it holds with `A = 1`.
-  2. *Its API*, in the same file, with `regularLevelMarginAt_iff`
+  2. *Its API*, in the same file, with `isLeviPosLevelMarginAt_iff`
      stating the body:
-     - `RegularLevelMarginAt.isLeviPosLevelAt`: for `0 < ε`, it gives
+     - `IsLeviPosLevelMarginAt.isLeviPosLevelAt`: for `0 < ε`, it gives
        `IsLeviPosLevelAt u p`.
-     - `RegularLevelMarginAt.mono`: `ε' ≤ ε` and
-       `RegularLevelMarginAt ε u p` give `RegularLevelMarginAt ε' u p`
+     - `IsLeviPosLevelMarginAt.mono`: `ε' ≤ ε` and
+       `IsLeviPosLevelMarginAt ε u p` give `IsLeviPosLevelMarginAt ε' u p`
        (no sign condition, since `A * ‖v‖ ^ 2 ≥ 0`).
-     - `RegularLevelMarginAt.congr_of_eventuallyEq`: it depends only
+     - `IsLeviPosLevelMarginAt.congr_of_eventuallyEq`: it depends only
        on the germ of `u` at `p` (`Filter.EventuallyEq.fderiv` for the
        second derivative, `leviForm_congr_of_eventuallyEq` for the Levi
        form).
-     - `regularLevelMarginAt_add_const_iff`, `@[simp]`, as for
+     - `isLeviPosLevelMarginAt_add_const_iff`, `@[simp]`, as for
        `IsLeviPosLevelAt`.
-     - `IsLeviPosLevelAt.regularLevelMarginAt`: `IsLeviPosLevelAt u p`
+     - `IsLeviPosLevelAt.isLeviPosLevelMarginAt`: `IsLeviPosLevelAt u p`
        and `ε * max ‖D²u p‖ ‖Du p‖ * ‖v‖ ^ 2 ≤ (leviForm u p v v).re` on
-       the complex tangencies give `RegularLevelMarginAt ε u p`: take
+       the complex tangencies give `IsLeviPosLevelMarginAt ε u p`: take
        `A` the maximum where it is positive; where it is zero, every `v`
        is a complex tangency with zero Levi form, so `V` is trivial and
        `A = 1` serves.
-     - `RegularLevelMarginAt.comp`: for `u` `C²` at `p` and `h : ℝ → ℝ`
+     - `IsLeviPosLevelMarginAt.comp`: for `u` `C²` at `p` and `h : ℝ → ℝ`
        `C²` at `u p` with `0 < deriv h (u p)`,
-       `RegularLevelMarginAt ε (h ∘ u) p`, with `A` replaced by
+       `IsLeviPosLevelMarginAt ε (h ∘ u) p`, with `A` replaced by
        `deriv h (u p) * A`. On the kernel of `ℓ` the term of
        `iteratedDeriv 2 h` in Tau Ceti's `fderiv_fderiv_scalar_comp_apply`
        vanishes, and on the complex tangencies so does that in
        `leviForm_scalar_comp_apply` (`StrongDual.extendRCLike_apply_eq_zero_iff`).
-     - `RegularLevelMarginAt.mul`: for `u` and `a : V → ℝ` `C²` at `p`,
-       `u p = 0` and `0 < a p`, `RegularLevelMarginAt ε (a * u) p`, with
+     - `IsLeviPosLevelMarginAt.mul`: for `u` and `a : V → ℝ` `C²` at `p`,
+       `u p = 0` and `0 < a p`, `IsLeviPosLevelMarginAt ε (a * u) p`, with
        `A` replaced by `a p * A`, by Tau Ceti's `fderiv_fderiv_mul_apply`
        and `leviForm_mul_apply` in the same way.
      The transfer uses the first, the fifth and the normalization of
      item 3; `comp` and `mul` are for the model side of #13161, which
      reads the margin of `H ∘ shape` and its reparametrizations.
   3. *The normalization* (same file).
-     `RegularLevelMarginAt.exists_isLeviPosLevelAt_exp_mul_sub`: for `u`
-     `C²` at `p`, `0 < ε` and `RegularLevelMarginAt ε u p`, there is
+     `IsLeviPosLevelMarginAt.exists_isLeviPosLevelAt_exp_mul_sub`: for `u`
+     `C²` at `p`, `0 < ε` and `IsLeviPosLevelMarginAt ε u p`, there is
      `β : V →L[ℝ] ℝ` such that `q = fun x ↦ Real.exp (β (x - p)) *
      (u x - u p)` has `fderiv ℝ q p = fderiv ℝ u p`,
      `IsLeviPosLevelAt q p`, and
@@ -11851,13 +11851,13 @@ containing `ι '' closedBall 0 1`:
        chart at `x`, by `leviForm_add_const` and Tau Ceti's
        `mvfderiv_add_const`.
   5. *The transfer* (`Surround/ChartLeviForm.lean`).
-     `isManifoldLeviPosLevelAt_comp_modelChart_symm_of_regularLevelMarginAt`:
+     `isManifoldLeviPosLevelAt_comp_modelChart_symm_of_isLeviPosLevelMarginAt`:
      for `Φ` with `IsHolomorphicToOrderAlongCore N Φ`, `c > 0` and
      `N₀ + 2 ≤ N`, there is `γ₀ ∈ Ioc 0 1` such that for every
      `γ ∈ Ioo 0 γ₀` the handle `{p | t p ≤ γ ^ 2 ∧ s p ≤ (1 + γ) ^ 2}`
      lies in `Φ.source`, and for every `u : V → ℝ` that is `C²` and
      every point `p` of the handle,
-     `RegularLevelMarginAt (c * γ ^ N₀) u p` gives
+     `IsLeviPosLevelMarginAt (c * γ ^ N₀) u p` gives
      `IsManifoldLeviPosLevelAt E (u ∘ Φ.symm) (Φ p)`. The hypothesis is
      asked at `p` alone, so `u` may be replaced by a function that
      depends on `p`. Proof, sharing the constants:
@@ -11879,7 +11879,7 @@ containing `ι '' closedBall 0 1`:
        second `0` (`Φ.symm (Φ p) = p`). Item 4 then gives the conclusion
        for `u ∘ Φ.symm`.
      - *The present lemma* keeps its statement, and is proved from the
-       transfer and `IsLeviPosLevelAt.regularLevelMarginAt`, so the
+       transfer and `IsLeviPosLevelAt.isLeviPosLevelMarginAt`, so the
        step has one use.
      - *The `C³` hypothesis.* `isManifoldLeviPosLevelAt_iff_of_mvfderiv_eq_smul`
        asks for `C³`, to divide one defining function by another;
