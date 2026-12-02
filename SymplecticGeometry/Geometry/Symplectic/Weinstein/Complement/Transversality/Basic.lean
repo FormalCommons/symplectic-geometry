@@ -10,7 +10,6 @@ public import SymplecticGeometry.Analysis.Complex.Euclidean.Space
 public import SymplecticGeometry.Analysis.Calculus.FDeriv.RealTransverse
 public import SymplecticGeometry.Analysis.Normed.Operator.RightInverse
 import SymplecticGeometry.Analysis.SpecialFunctions.Pow.Asymptotics
-import SymplecticGeometry.Analysis.SpecialFunctions.Sqrt
 import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.Basic
 import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.ChartSection
 public import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.FlatDbar
@@ -338,7 +337,7 @@ theorem exists_norm_fderiv_modelDelWith_zero_apply_le [I.Boundaryless] (hρ₀ :
           (D.reading k x s)) 0 b‖ ≤
         K * (‖fderiv ℝ (D.delReading k x s) 0 b‖ + ‖D.delReading k x s 0‖ * ‖b‖) := by
   set c : ℝ := (1 + √(Fintype.card ι)) / 2
-  set B : ℝ := |D.bound 1|
+  set B : ℝ := max (D.bound 1) 0
   refine ⟨1 + c * B, by positivity, fun {k} hk hk0 x s hs b ↦ ?_⟩
   set Jy := J.chartPushforward (D.chart k x).toOpenPartialHomeomorph
   set f := D.reading k x s
@@ -365,12 +364,7 @@ theorem exists_norm_fderiv_modelDelWith_zero_apply_le [I.Boundaryless] (hρ₀ :
   have hvec : stdFrameCoords ι ℂ L = fderiv ℝ (D.delReading k x s) 0 b := by
     rw [delReading_def, ((stdFrameCoords ι ℂ).hasFDerivAt.comp 0 hℓd.hasFDerivAt).fderiv,
       ContinuousLinearMap.comp_apply]
-  have hJ' : ‖fderiv ℝ Jy 0‖ ≤ B := by
-    refine (D.norm_fderiv_chartPushforward_zero_le hρ₀ hk hk0 x).trans ?_
-    rw [← Real.inv_sqrt_eq_rpow]
-    calc D.bound 1 * (√k)⁻¹ ≤ |D.bound 1| * (√k)⁻¹ := by gcongr; exact le_abs_self _
-      _ ≤ |D.bound 1| * 1 := by gcongr; exact Real.inv_sqrt_natCast_le_one k
-      _ = B := mul_one _
+  have hJ' : ‖fderiv ℝ Jy 0‖ ≤ B := D.norm_fderiv_chartPushforward_zero_le_max_bound hρ₀ hk hk0 x
   have hℓ0 : ‖ℓ 0‖ = ‖D.delReading k x s 0‖ := by
     rw [D.norm_delReading_zero_eq_norm_modelDel hk, ← D.modelDelWith_chartPushforward_zero hk x]
   -- Differentiating at `0` in the direction `b`, where `Jy 0 = J₀`.
@@ -380,7 +374,7 @@ theorem exists_norm_fderiv_modelDelWith_zero_apply_le [I.Boundaryless] (hρ₀ :
     exact h.trans (by gcongr)
   rw [hvec] at hmain
   have hc : 0 ≤ c := by positivity
-  have hB : 0 ≤ B := abs_nonneg _
+  have hB : 0 ≤ B := le_max_right _ _
   have hV := norm_nonneg (fderiv ℝ (D.delReading k x s) 0 b)
   have hN := norm_nonneg (D.delReading k x s 0)
   have hb := norm_nonneg b

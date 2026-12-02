@@ -17,6 +17,7 @@ public import TauCeti.Geometry.Manifold.Orientation.TopForm
 public import TauCeti.Geometry.Manifold.Projectivization.ProjectiveLine
 import SymplecticGeometry.Geometry.Manifold.Algebra.Inv
 import SymplecticGeometry.Geometry.Manifold.ContMDiff.RestrictScalars
+import SymplecticGeometry.Geometry.Manifold.Diffeomorph.Basic
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Pullback.Smooth
 import SymplecticGeometry.LinearAlgebra.Complex.Finrank
 import TauCeti.Analysis.InnerProductSpace.Euclidean.CoordinateHyperplane
@@ -313,14 +314,12 @@ theorem mpullback_diffeomorphSphere_symm_fubiniStudyForm :
         ((diffeomorphSphere (homeomorphSphere ∞) sphereCoordsIsometry).symm.contMDiff.of_le le_top)
         fubiniStudyForm =
       (4 * Real.pi)⁻¹ • Orientation.sphereVolumeForm o₃ := by
-  have hid : ⇑(diffeomorphSphere (homeomorphSphere ∞) sphereCoordsIsometry) ∘
-      ⇑(diffeomorphSphere (homeomorphSphere ∞) sphereCoordsIsometry).symm = id :=
-    funext (diffeomorphSphere (homeomorphSphere ∞) sphereCoordsIsometry).apply_symm_apply
   have h₄ : (4 * Real.pi)⁻¹ • (4 * Real.pi) • fubiniStudyForm = fubiniStudyForm := by
     rw [smul_smul, inv_mul_cancel₀ (by positivity), one_smul]
   rw [← h₄, map_smul, ← mpullback_diffeomorphSphere_sphereVolumeForm,
     SmoothForm.mpullback_mpullback]
-  rw [SmoothForm.mpullback_eq_self_of_eq_id _ hid]
+  rw [SmoothForm.mpullback_eq_self_of_eq_id _
+    (diffeomorphSphere (homeomorphSphere ∞) sphereCoordsIsometry).self_comp_symm]
 
 end SymplecticGeometry
 

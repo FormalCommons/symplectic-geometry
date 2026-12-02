@@ -11,7 +11,6 @@ import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.Basic
 public import SymplecticGeometry.Analysis.Complex.QuotientDel.BadParameters
 public import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.ChartTransition
 import SymplecticGeometry.Analysis.SpecialFunctions.Pow.Asymptotics
-import SymplecticGeometry.Analysis.SpecialFunctions.Sqrt
 import TauCeti.Analysis.SpecialFunctions.Pow.Real
 import TauCeti.Analysis.Calculus.IteratedFDeriv.Basic
 import SymplecticGeometry.Analysis.Calculus.FDeriv.Comp
@@ -995,13 +994,8 @@ theorem exists_norm_wirtingerDeriv_quotientDel_le [I.Boundaryless] [DecidableEq 
     rw [h, ← comp_apply T S, hTS, id_apply]
   have hTw : T (S w) = w := by rw [← comp_apply T S, hTS, id_apply]
   have hJz : ‖Jx z - J₀‖ ≤ C₀ * K := D.norm_chartPushforward_sub_le_of_norm_le_one hk x hz₀ hz
-  have hdJy : ‖fderiv ℝ (J.chartPushforward (D.chart k y).toOpenPartialHomeomorph) 0‖ ≤ C₀ := by
-    have hk0 : 0 < √(k : ℝ) := by nlinarith [norm_nonneg z, hz.trans_lt hk1]
-    refine (D.norm_fderiv_chartPushforward_zero_le hρ₀ hk (by rintro rfl; simp at hk0) y).trans ?_
-    rw [← Real.inv_sqrt_eq_rpow]
-    calc D.bound 1 * (√k)⁻¹ ≤ C₀ * (√k)⁻¹ := by gcongr; exact le_max_left _ _
-      _ ≤ C₀ * 1 := by gcongr; exact Real.inv_sqrt_natCast_le_one k
-      _ = C₀ := mul_one _
+  have hdJy : ‖fderiv ℝ (J.chartPushforward (D.chart k y).toOpenPartialHomeomorph) 0‖ ≤ C₀ :=
+    D.norm_fderiv_chartPushforward_zero_le_max_bound hρ₀ hk (by rintro rfl; norm_num at hk1) y
   -- The left side is half the coordinates of `X = A (M2 w) - i • A (M2 (J₀ w))`.
   set X := A (M2 w) - Complex.I • A (M2 (J₀ w))
   have hlhs : ‖wirtingerDeriv (quotientDel (r₁ ∘ e) (r₀ ∘ e)) (e.symm z) v‖ ≤ 2⁻¹ * (c' * ‖X‖) := by
