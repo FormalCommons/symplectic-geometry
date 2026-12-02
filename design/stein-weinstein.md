@@ -11668,6 +11668,162 @@ containing `ι '' closedBall 0 1`:
       building issue of `exists_gradualJoinFamily_bounds` and by the
       building issue of `IsMarginLeafFamily` (#12587).
 
+  *The bounds across the chain (#13183).* The lower bound on the margin
+  `ε` and the upper bounds on `G` and `B` by powers of `γ` that item 3
+  of *The route past the points of slope one (#12632)* asks of the
+  five families of the chain, and the lower bound on the ratio
+  `ε / max Λ (6 * |c| + 3)` of its item 2 that follows, at every point
+  of every leaf of the chain in `H γ`. No new declaration: the building
+  issue of `exists_modelSurround_margin` (14d8) reads the constants off
+  the five statements below, brings them to common ones with
+  `IsMarginLeafFamily.mono`, and takes `Λ` from the last conjunct of
+  `IsMarginLeafFamily.exists_shapeLevel`.
+  - *What each statement gives.* Labels are those of the chain, the leaf
+    `u` being the level `64 * t - s = -u` far out; `C` stands for the
+    absolute constant of each statement, and `ℓ̂₀`, `ℓ̂₁`, `A_J`, `Δ`
+    are as in the items of the families.
+    - `N = rampFamily A_J` on `Icc u_b u₂`, by
+      `isMarginLeafFamily_rampFamily`: `ε = 1 / 3`, `G = 1`,
+      `B = 64 * γ ^ 4 / A_J ^ 2`.
+    - The join `N`–`M` on `Icc u₀ u_M`, by
+      `exists_gradualRampFamily_margin`, whose `N₀` is written `N_J`
+      here: `ε = γ ^ 2 / 13`, `G = 2 / γ`,
+      `B = C * (1 + log (u_m / u_c)) * (1 + γ ^ 4 / A_J ^ 2) / γ ^ N_J`.
+      Its labels with `τ u > τ_H` are leaves of `rampFamily A_J` on
+      positive labels, whose bound `C * γ ^ 4 / A_J ^ 2` of
+      `exists_isMarginLeafFamily_rampFamily_of_pos` this `B` contains.
+    - `M` on `Icc u_c (u_m + Δ / 2)`, by `exists_gradualFamily_margin`
+      with `u_m + Δ / 2` in place of `u_m`, as *The end leaves* of the
+      item of #12794 applies it: `ε = γ ^ 2 / 13`, `G = 2 / γ`,
+      `B = C * (1 + log ((u_m + Δ / 2) / u_c)) / γ ^ 9`.
+    - The join `M`–`S` on `Icc u_m (ℓ̂₁ ^ 2)`, by
+      `exists_gradualJoinFamily_margin`, whose `N` is written `N_Δ`
+      here, the exponent of its hypothesis `γ ^ N_Δ * u_m ≤ Δ`:
+      `ε = γ ^ 2 / 13`, `G = 2 / γ`,
+      `B = C * ℓ ^ 2 * (1 + μ) ^ 2 * (1 + log (1 / u_c)) /
+      (γ ^ (2 * N_Δ + 9) * a ^ 2 * Δ ^ 2)`, with `a = log (ℓ̂₁ / ℓ̂₀)` and
+      `μ = log (δ₀ / δ₀')` as there.
+    - `S = bendSqrtFamily δ₀' α γ ℓ` on `Icc 0 w₂` in its own label `w`,
+      the chain's label of the leaf `w` being `sqrtBendLabel α γ ℓ w ^ 2`,
+      by `exists_bendSqrtFamily_margin`: `ε = γ ^ 2 / 13`, `G = 2 / γ`,
+      `B = C / (γ ^ 8 * ℓ ^ 4) ≤ C / γ ^ 8`, as `ℓ ≥ 1`.
+
+    Where two families share a label they share the leaf (*The labels
+    of the chain* in the item of #12796, *The end leaves* in that of
+    #12794), and either bound serves on it.
+  - *Up to which height.* All five statements take `r₁ = γ`, so their
+    clauses, and the conjuncts of the level lemma that ask `ρ ≤ r₁`,
+    hold at every point of their leaves in `H γ`: they are the clauses
+    of #12551, up to `r = γ`, for every family. The chain's levels are
+    its leaves only below the height `√t₁` (*The region of the
+    families, and a chain (#12566)*). Above it they are levels of
+    `G t - s`, and above `γ_e` of `Ψst`, where `Ψ` is strictly
+    plurisubharmonic by itself (item 2 of #12586) and its margin there
+    restricts to the complex tangencies (item 3 of #12632); this item
+    gives nothing there. So the building issue uses the bounds below
+    only up to `√t₁`, and none of them involves `t₁`: wherever #12568
+    puts it, they hold on the part of each leaf below it.
+  - *The conditions.* Each `B` above is a power of `1 / γ` under the
+    conditions that the items of #12796 (*When it is a power of `γ`*)
+    and #12794 (*The conditions that make it a power of `γ`*) name,
+    stated here with exponents. #12568 keeps them when it fixes `u_c`,
+    `δ₀`, `α`, `w₁` and the `μ` and `γ_e` of `gradualRampProfile`.
+    1. `γ ^ n_c ≤ u_c` for some `n_c : ℕ`. As `u_c ≤ 4 * γ ^ 2` and
+       `γ ≤ 1 / 100`, `n_c ≥ 2`. Then `1 + log (1 / u_c) ≤ (1 + n_c) / γ`,
+       by `log (1 / γ) ≤ 1 / γ`, and it bounds `1 + log (u / u_c)` for
+       every `u ≤ 1`, among them `u_m` and `u_m + Δ / 2 < 1`.
+    2. `u_c ≤ C_A * A_J` for an absolute `C_A`: the item of #12796 gives
+       `A_J ≥ u_c * exp (-ε * τ_B) / 128`, with `ε * τ_B` absolute once
+       `μ` and `γ_e` are. Then `γ ^ 4 / A_J ^ 2 ≤ C_A ^ 2 * γ ^ (4 - 2 * n_c)`,
+       and `1 + γ ^ 4 / A_J ^ 2 ≤ (1 + C_A ^ 2) / γ ^ (2 * n_c - 4)`.
+    3. `log (1 / δ₀) ≤ 1 / γ ^ n_δ` for some `n_δ`; the hypothesis on
+       `δ₀` gives `log (1 / δ₀) ≥ 26 / (25 * γ ^ 2)`, so `n_δ ≥ 2`. With
+       `δ₀' = u_c * δ₀ ^ 2 / 20`, `1 + μ = 1 + log (20 / (u_c * δ₀))`,
+       at most `(5 + n_c) / γ ^ n_δ`.
+    4. `γ ^ n_a ≤ a` for some `n_a`, which holds once `α * w₁` is bounded
+       below by a power of `γ` (the item of #12794).
+
+    With `ℓ ≤ 2` and `1 / Δ ≤ 1 / (γ ^ N_Δ * u_m) ≤ 1 / γ ^ (N_Δ + n_c)`,
+    the bounds `B ≤ C' / γ ^ n` hold with `C'` depending on `n_c` and
+    `C_A` only, and `n` equal to `2 * n_c - 4` on `N`,
+    `N_J + 2 * n_c - 3` on `N`–`M`, `10` on `M`,
+    `4 * N_Δ + 2 * n_δ + 2 * n_a + 2 * n_c + 10` on `M`–`S` and `8` on
+    `S`.
+  - *The worst exponents.* Let `N_B` be the largest of these five
+    exponents and `C_B ≥ 1` the largest of the five `C'`. As
+    `γ ^ 2 / 13 ≤ 1 / 3` and `1 ≤ 2 / γ`, `IsMarginLeafFamily.mono`
+    gives, for each family on its labels and with its own speeds,
+    `IsMarginLeafFamily ρ u₁ u₂ γ (γ ^ 2 / 13) a₀ a₁ (2 / γ) (C_B / γ ^ N_B)`.
+    So on every leaf of the chain: `ε ≥ γ ^ 2 / 13`, `G ≤ 2 / γ` and
+    `B ≤ C_B / γ ^ N_B`.
+  - *The ratio on `N`, the joins and `M`*, whose level function is the
+    `H` of the level lemma applied to the statement. At `R > 0`,
+    `0 ≤ c = ρ * ρ' / R ≤ G ^ 2 = 4 / γ ^ 2` (`hF.deriv_nonneg`,
+    `hF.mul_deriv_le`), and at `R = 0` by continuity, as `H` is `C¹`
+    and `0 < Hₜ` there. The last conjunct of the level lemma holds at
+    every `R ≥ 0`, so
+    `Λ ≤ 4 * (1 + 4 / γ ^ 2) + 384 * C_B / γ ^ (N_B + 2) ≤
+    404 * C_B / γ ^ (N_B + 2)`, and `6 * |c| + 3 ≤ 27 / γ ^ 2` is below
+    that. So `ε / max Λ (6 * |c| + 3) ≥ γ ^ (N_B + 4) / (5252 * C_B)`.
+  - *The ratio on `S`, through the label change.* The level function of
+    the chain on `S` is `-L (-H_S)`, with `L w = sqrtBendLabel α γ ℓ w ^ 2`
+    and `H_S` that of the level lemma for `S`, `-w` on the leaf `w`.
+    Write `Ψ_S = H_S ∘ shape`, so that `Ψ = -L (-Ψ_S)`.
+    - `L' = 2 * ℓ̂ * ℓ̂' > 0`, so `Ψ` and `Ψ_S` have the same complex
+      tangencies, and on them the Levi form of `Ψ` is `L'` times that
+      of `Ψ_S`: the term of `L''` is a multiple of `|∂Ψ_S v| ^ 2`, which
+      vanishes there. But `D²Ψ = L' * D²Ψ_S - L'' * DΨ_S ⊗ DΨ_S`, so
+      the ratio of `Ψ` is at least
+      `ε / (max Λ (6 * |c| + 3) + (|L''| / L') * ‖DΨ_S‖ ^ 2 / Hₜ)`, with
+      `ε`, `Λ`, `c` and `Hₜ` those of `H_S`.
+    - With `ℓ̂ = ℓ * (1 - η * q)` and `q w = exp (-α * γ ^ 2 * w)`,
+      `ℓ̂'' = -α * γ ^ 2 * ℓ̂'`, so
+      `|L''| / L' ≤ ℓ̂' / ℓ̂ + α * γ ^ 2 ≤ 2 * α * γ ^ 2`.
+    - `‖DΨ_S‖ ^ 2 ≤ 9 * Hₜ * P` (`norm_fderiv_comp_shape_le`), with
+      `P = Hₜ * (√s * |c| + √t) ^ 2`. At `R > 0`,
+      `P = t * Hₜ * (1 + |ρ'|) ^ 2`
+      (`sqrt_mul_abs_div_add_sqrt_eq_mul_one_add_abs_deriv`), and at
+      `R = 0`, where `s = 0`, `P = t * Hₜ`. So the first interval of
+      the level lemma, `t * Hₜ ≤ 1 / (2 * a₀) = 35 / (α * γ ^ 4 * ℓ ^ 2)`,
+      and `0 ≤ ρ' ≤ 2 / γ` give `P ≤ 315 / (α * γ ^ 6 * ℓ ^ 2)`, by
+      `1 + 2 / γ ≤ 3 / γ`, at both. This answers the approving review
+      of #12616 on the points with `R = 0`.
+    - So the extra term is at most `5670 / γ ^ 4`: `α` cancels, as
+      the speeds of `S` scale with it, and `ℓ ≥ 1`. The ratio on `S` is
+      at least `γ ^ (N_B + 4) / (13 * (404 * C_B + 5670))`.
+
+    This uses the interval of `t * Hₜ`, which item 7 of #12632 keeps,
+    and not the interval of `P`. That the glued level function has the
+    derivatives of `-L (-H_S)` on the leaves of `S` is the gluing's
+    (#13182).
+  - *What the margin gets from the leaves.* At every point of `H γ` on
+    a leaf of the chain, below `√t₁`, the margin of item 1 of #12632
+    holds with `c = 1 / (80000 * C_B)` and `N = N_B + 4`, both fixed
+    by the exponents `N_J`, `N_Δ`, `n_c`, `n_δ`, `n_a` and the
+    constants of the statements. `C` and `N` of
+    `exists_modelSurround_margin` are then the worse of these and of
+    the parts of `H γ` that are not leaves of the chain (inside the
+    leaf `u₃`, outside the leaf `u_b`, above `√t₁`), which other
+    items bound. Nothing else is needed:
+    - not the interval of `P` (item 5 of #12586), which the level lemma
+      states and the items of `S` (*What the chain takes from `S`*), of
+      the join `N`–`M` (*Item 5 of #12586*) and of the join `M`–`S`
+      (*The second product*) still offer: item 7 of #12632 drops it;
+    - not the criterion of #12592, nor the density condition, `K` or
+      `K'` (item 2 of #12632);
+    - not the speeds `a₀`, `a₁`, except `a₀` of `S` through its label
+      change.
+  - *The `a` of `exists_modelSurround_margin`.* None of the five
+    statements and none of the conditions involves it, so these bounds
+    hold for every `a` and the chain carries it, as the approving
+    review of #12580 asks to settle: it enters only through the
+    hand-over by `G` (#12587, #12568). The `a` of the join `M`–`S` is
+    `log (ℓ̂₁ / ℓ̂₀)`, another number.
+  - *Sources.* `CieliebakEliashberg2012`, §4.7, Propositions 4.33 and
+    4.34: the leaves of the model handle, with a margin of order
+    `γ ^ 6` on each. The exponents across the chain and the bound
+    through the label change of `S` are this design's.
+
   *Whether `M` exists (#12624).* No. For `γ` small enough, given the
   powers involved, no family of leaves with the labels of the chain meets
   item 7 of *A margin of `Ψ` by itself where `P` is small (#12592)*: the
