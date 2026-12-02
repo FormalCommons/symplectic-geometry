@@ -15,6 +15,7 @@ import SymplecticGeometry.Geometry.Manifold.MFDeriv.Constancy
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Smooth
 import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.ZeroSet
 import SymplecticGeometry.Geometry.Symplectic.Weinstein.Gluing
+import SymplecticGeometry.Geometry.Symplectic.Manifold.SymplecticMap
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.Riemannian.Norm
 import TauCeti.Geometry.Manifold.ContMDiff.Log
 import TauCeti.Geometry.Manifold.Morse.LocalDiffeomorph
@@ -352,7 +353,27 @@ theorem exists_isWeinsteinDomain_compl_zeroSet {n : ℕ} (hn : finrank ℝ E = n
     · exact (hh.contMDiffAt ((nonzeroOpens hs).isOpen.mem_nhds (Ψ x).property)).mdifferentiableAt
         (by simp)
     · -- `dΨ (Y x)` is `σ`-dual to the primitive `η`; unfold `η = λ_s - dh` at `Ψ x`.
-      refine (hΨσ.eval₂_mfderiv_eq_of_mpullback_eq hprim hΨd x v).trans ?_
+      -- `Ψ^* η` is `ι_Y` of the restriction of `σ_W` to the interior, for the restriction of `Y`.
+      have hη := hprim.trans (mpullback_interior Subtype.val
+        (fun x : (𝓡∂ (n + 1)).interior W ↦ (Y x : TangentSpace (𝓡 (n + 1)) x)) Y σW.val
+        fun x ↦ by
+          -- The tangent spaces of the interior at `x` and of `W` at `↑x` are both the model
+          -- space, which `rw` does not see through.
+          rw [ModelWithCorners.mfderiv_subtypeVal_interior]
+          exact ContinuousLinearMap.id_apply (Y x))
+      rw [← SmoothForm.coe_mpullback _
+        ((𝓡∂ (n + 1)).isLocalDiffeomorph_subtypeVal_interior (n := ∞)).contMDiff] at hη
+      -- `Manifold.mfderiv_subtype_val_comp_apply` is stated for `Subtype.val ∘ Ψ` and a tangent
+      -- vector of the interior, while the goal has `fun x ↦ (Ψ x : M)` and `Y x`, a tangent
+      -- vector of `W`: `rw` does not find its pattern, so the equation is stated here first.
+      have hd : mfderiv (𝓡 (n + 1)) I (fun x ↦ (Ψ x : M)) x (Y x) =
+          mfderiv (𝓡 (n + 1)) I Ψ x (Y x) :=
+        Manifold.mfderiv_subtype_val_comp_apply (f := Ψ) (Y x)
+      rw [hd]
+      refine (SmoothForm.eval₂_mpullback_subtypeVal σ (Ψ x) _ v).symm.trans ?_
+      refine ((SmoothTwoForm.isSymplecticMapOn_univ.2 hΨσ).eval₂_mfderiv_eq_of_mpullback_eq
+        (Set.mem_univ x) (congrFun hη x)
+        ((hΨd x).isInvertible_mfderiv (by simp)).surjective v).trans ?_
       rw [AddSubgroupClass.coe_sub, Pi.sub_apply, ContinuousAlternatingMap.sub_apply]
       congr 1
       refine (SmoothForm.mextDerivₗ_ofFunction_apply _ _ _).trans ?_
