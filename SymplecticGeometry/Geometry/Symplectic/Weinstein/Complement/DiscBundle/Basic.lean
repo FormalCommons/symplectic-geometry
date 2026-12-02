@@ -76,12 +76,12 @@ variable {E H : Type*} {M : Type u} [NormedAddCommGroup E] [NormedSpace ℝ E]
 (Giroux's Proposition 5), with `Z` the zero set of `s`, `ι` its inclusion, `S` as there and
 `pr : S → Z` its projection (`π` there), there is a function `h : M → ℝ`, smooth on the
 complement `nonzeroOpens hs` of `Z`, such that
-* the conclusion `HasCollapsingFilling` of `exists_isStrongFilling_compl_zeroSet` holds for
-  this `h`: a compact strong filling `W` with `U = univ`, a continuous map `q : W → M`, a
+* the filling conclusion `HasCollapsingFilling` of `exists_isStrongFilling_compl_zeroSet` holds
+  for this `h`: a compact strong filling `W` with `U = univ`, a continuous map `q : W → M`, a
   diffeomorphism `e` of `∂W` onto `S` and a diffeomorphism `Ψ` of the interior of `W` onto
   `nonzeroOpens hs`, with `q = Ψ` on the interior, `Ψ` symplectic, `Ψ` pulling
-  `λ' = zeroSetPrimitive α k hα hs - dh` back to the Liouville form `ι_Y σ_W`, and
-  `q x = ι (pr (e x))` on `∂W`;
+  `λ' = zeroSetPrimitive α k hα hs - dh` back to the Liouville form `ι_Y σ_W`,
+  `q x = ι (pr (e x))` on `∂W`, and a height `H` on `W`;
 * and `HasDiscBundleEmbedding` holds for `λ'`, its Liouville field and `ι`: there are an open
   set `V` of `M` and a diffeomorphism `Θ` from the disc bundle `discBundleOpens (ι *ᵖ P) k` of
   area `1/k` onto `V` such that
@@ -150,9 +150,9 @@ theorem exists_discBundleOpens_diffeomorph_compl_zeroSet {n : ℕ} (hn : finrank
   have := isManifold_transverseZeroSet (m := ∞) (by simp) hs hT hE
   have : CompactSpace ↥{x : M | s x = 0} :=
     VectorBundle.compactSpace_setOfPred_eq_zero ℝ (b := _root_.id) hs.continuous
-  obtain ⟨hτ, Φ, h0, h, hh, r₁, hΦσ, hΦι, hzero, hr₁, hbandr, hprim⟩ :=
+  obtain ⟨hτ, Φ, h0, h, hh, r₁, hΦσ, hΦι, hzero, hr₁, hbandr, hprim, -, -⟩ :=
     exists_tube_and_zeroSetPrimitive_sub_mfderiv_eq_spherePrimitive hk.ne' hα hσ hc hασ D hs
-      hdom hE hT
+      hdom hE hT Filter.univ_mem one_pos
   have hcurv := hα.smul_curvature_mpullback_pullbackLift ι.toContMDiffMap hασ k
   have hσ' := hσ.isNondegenerate.mpullback_subtype_val (nonzeroOpens hs)
   obtain ⟨hF, hΘ⟩ := exists_isStrongFilling_and_discBundleOpens_diffeomorph_nonzeroOpens

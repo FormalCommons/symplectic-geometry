@@ -11448,6 +11448,7 @@ pull-back by `TauCeti.PrincipalBundle.pullback`), that is, the principal
 ```lean
 theorem exists_isStrongFilling_compl_zeroSet … :
     ∃ (h : M → ℝ) (hh : ContMDiffOn I 𝓘(ℝ) ∞ h (nonzeroOpens hs)),
+      tsupport h ⊆ U ∧ (∀ x, s x ≠ 0 → ‖s x‖ * ‖mvfderiv I h x‖ ≤ ε) ∧
       HasCollapsingFilling n σ (nonzeroOpens hs) λ' (𝓘(ℝ, E').prod (𝓡 1))
         fun v ↦ ι (π v)
 ```
@@ -11456,19 +11457,25 @@ theorem exists_isStrongFilling_compl_zeroSet … :
 `W : Type u` with `TopologicalSpace`, `ChartedSpace (EuclideanHalfSpace (n + 1))`,
 `IsManifold (𝓡∂ (n + 1)) ∞` and `CompactSpace` instances, `σW`, `Y`, `q : C(W, M)`,
 `e : (𝓡∂ (n + 1)).boundary W ≃ₘ⟮𝓡 n, IS⟯ S` and
-`Ψ : (𝓡∂ (n + 1)).interior W ≃ₘ⟮𝓡 (n + 1), I⟯ O` with
+`Ψ : (𝓡∂ (n + 1)).interior W ≃ₘ⟮𝓡 (n + 1), I⟯ O`, `T : ℝ` and `H : W → ℝ` with
 `IsStrongFilling σW univ Y`, `q x = Ψ x` on the charted interior, `Ψ`
 pulling the restriction of `σ` back to that of `σW` and `η` back to
-`RoughForm.interior Y σW.val`, and `q x = g (e x)` on the boundary.
+`RoughForm.interior Y σW.val`, `q x = g (e x)` on the boundary, and
+`0 < T`, `H` smooth, `H = T` on the boundary, `H < T` on the interior and
+`mvfderiv (𝓡∂ (n + 1)) H x (Y x) = 1` wherever `0 ≤ H x`.
 Here `O = nonzeroOpens hs` is `(range ι)ᶜ` and `λ'` is the corrected
-primitive of Lemma 7.
+primitive of Lemma 7. The bound on `h` is for the metric
+`hc.riemannianBundle`.
 
 The interior is Tau Ceti's charted interior, as in *Weinstein/Basic.lean*
 above, and the complement is an open submanifold of `M`, so `Ψ` is a
 symplectomorphism of boundaryless manifolds, as issue 28 states it. For
 issue 26, 22h also proves that `Ψ` pulls the corrected primitive
 $\lambda'$ of Lemma 7 back to Tau Ceti's primitive
-`RoughForm.interior Y σW.val` on the interior. ∂F is
+`RoughForm.interior Y σW.val` on the interior, and 26b adds the
+conditions of 26a on `h`, for a neighbourhood `U` of `Z` and an `ε > 0`
+taken as hypotheses, and the height `H : W → ℝ` with its level `T`
+inside `HasCollapsingFilling`. ∂F is
 identified with the unit circle bundle of the normal bundle by `e`,
 then `circleBundleDiffeomorph` onto the unit vectors, then the inverse of `normalSpaceEquivOfTransverseSection`, for the
 fibre metric transported along it (22a).
@@ -11624,7 +11631,7 @@ with `ι`, `S` and `π` as there:
 ```lean
 theorem exists_discBundleOpens_diffeomorph_compl_zeroSet … :
     ∃ (h : M → ℝ) (hh : ContMDiffOn I 𝓘(ℝ) ∞ h (nonzeroOpens hs)),
-      -- the conclusion of `exists_isStrongFilling_compl_zeroSet` for this `h`
+      -- the filling conclusion of `exists_isStrongFilling_compl_zeroSet` for this `h`
       HasCollapsingFilling n σ (nonzeroOpens hs) λ' (𝓘(ℝ, E').prod (𝓡 1))
           (fun v ↦ ι (π v)) ∧
       HasDiscBundleEmbedding ι k σ hα (ι^* σ) (nonzeroOpens hs) λ'
