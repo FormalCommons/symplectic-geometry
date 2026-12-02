@@ -21,6 +21,7 @@ import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.ConvexShape
 import SymplecticGeometry.Order.Interval.Set.Piecewise
 import SymplecticGeometry.Topology.Order.Piecewise
 import TauCeti.Analysis.Calculus.BumpFunction.FiniteDimension
+import TauCeti.Analysis.Calculus.ContDiff.Differentiable
 import TauCeti.Analysis.Calculus.Deriv.Second
 import TauCeti.Analysis.Real.Sqrt
 
@@ -33,7 +34,8 @@ Explicit `i`-convex shapes (`SymplecticGeometry.IsConvexShapeAt`) from Cieliebak
 * `SymplecticGeometry.struweShape δ K c`: the function
   `r ↦ c + ∫ u in K * δ..r, 1 / √(log (u / δ))`. For `r > δ` its slope is `1 / √(log (r / δ))`
   (`SymplecticGeometry.deriv_struweShape`), and its second derivative is `-χ'³ / (2 r)`
-  (`SymplecticGeometry.iteratedDeriv_two_struweShape`), so that it solves Struwe's equation
+  (`SymplecticGeometry.iteratedDeriv_two_struweShape`,
+  `SymplecticGeometry.hasDerivAt_deriv_struweShape`), so that it solves Struwe's equation
   `χ'' + χ'³ / (2 r) = 0`, with an infinite slope at `δ` and the value `c` and the slope
   `1 / √(log K)` at `K δ` (`SymplecticGeometry.deriv_struweShape_mul`). It is
   smooth on `(δ, ∞)` and continuous and strictly increasing on `[δ, ∞)`
@@ -297,6 +299,25 @@ theorem contDiffOn_struweShape {n : ℕ∞} (hδ : 0 < δ) (hK : 1 ≤ K) (c : �
       (div_pos (hδ.trans hu) hδ).ne').sqrt fun u hu ↦ (hL u hu).ne')
       fun u hu ↦ (sqrt_pos.2 (hL u hu)).ne'
   exact hf.congr fun r hr ↦ deriv_struweShape hδ hK c hr
+
+/-- The slope of Struwe's shape is differentiable at `r > δ`, with derivative
+`-(1 / √(log (r / δ))) ^ 3 / (2 * r)`. -/
+theorem hasDerivAt_deriv_struweShape (hδ : 0 < δ) (hK : 1 ≤ K) (c : ℝ) {r : ℝ} (hr : δ < r) :
+    HasDerivAt (deriv (struweShape δ K c)) (-(1 / √(log (r / δ))) ^ 3 / (2 * r)) r := by
+  have hd : DifferentiableAt ℝ (deriv (struweShape δ K c)) r :=
+    ((contDiffOn_struweShape hδ hK c).contDiffAt (Ioi_mem_nhds hr)).differentiableAt_deriv_two
+  rw [← iteratedDeriv_two_struweShape hδ hK c hr]
+  simpa [iteratedDeriv_succ] using hd.hasDerivAt
+
+/-- The slope of Struwe's shape is continuous on `(δ, ∞)`. -/
+theorem continuousOn_deriv_struweShape (hδ : 0 < δ) (hK : 1 ≤ K) (c : ℝ) :
+    ContinuousOn (deriv (struweShape δ K c)) (Ioi δ) := fun _ hr ↦
+  (hasDerivAt_deriv_struweShape hδ hK c hr).continuousAt.continuousWithinAt
+
+/-- The slope of Struwe's shape of width `1` at `exp t`, for `t > 0`, is `1 / √t`. -/
+theorem deriv_struweShape_one_exp (hK : 1 ≤ K) (c : ℝ) {t : ℝ} (ht : 0 < t) :
+    deriv (struweShape 1 K c) (exp t) = 1 / √t := by
+  rw [deriv_struweShape one_pos hK c (one_lt_exp_iff.2 ht), div_one, log_exp]
 
 /-- Struwe's shape is smooth jointly in its value `c` at `K δ` and in `r`, on `ℝ × (δ, ∞)`:
 it is `c` plus the shape with value `0` at `K δ`. -/

@@ -3615,7 +3615,7 @@ containing `ι '' closedBall 0 1`:
       `Ioo (exp (1 / (c + 1) ^ 2)) (exp (4 / c ^ 2))`),
       `strictMonoOn_one_sub_mul_struweShape_one_sub_mul_deriv` (`g`
       strictly increasing on `Ioc 1 (exp (9 / c ^ 2))` for
-      `γ ∈ Ioo 0 1` and `7 ≤ c`) and
+      `0 < γ` and `3 * γ ≤ c`) and
       `existsUnique_one_sub_mul_struweShape_one_eq_mul_deriv` (the end
       `X` of the stretch, the unique zero of `g` in
       `Ioc 1 (exp (9 / c ^ 2))`, in `Ioo x_e (exp (9 / c ^ 2))`), about
