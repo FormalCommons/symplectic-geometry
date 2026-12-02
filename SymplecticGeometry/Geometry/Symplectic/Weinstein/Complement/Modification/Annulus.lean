@@ -12,6 +12,7 @@ import SymplecticGeometry.Geometry.Symplectic.Weinstein.Complement.Modification.
 import SymplecticGeometry.Geometry.Symplectic.Lefschetz.Perturbation.CriticalPoint.Uniform
 import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.PeakFunction
 import SymplecticGeometry.Analysis.SpecialFunctions.Pow.Asymptotics
+import SymplecticGeometry.Analysis.Normed.Module.Ball.Shell
 
 /-!
 # The change of a section near a zero of `∇′s`: the annulus
@@ -20,8 +21,8 @@ Let `s₁` be an asymptotically holomorphic sequence of sections, uniformly tran
 constant `η > 0`, and `a` a point where the `(1,0)`-part of `D_k s₁ k` vanishes. The change of
 `s₁ k` near `a` of `Complement/Modification/Local.lean` is
 `s = s₁ k - c⁻¹ • D.criticalPointCorrection k a r 0 (D.peakPair k a c (s₁ k))`. This file shows
-that on the annulus `r / 2 ≤ ‖z‖ < r` of the chart at `a`, where the cut-off of the correction
-varies, `s` is still quasiholomorphic: for every `κ > 0` there is `r₀ > 0` such that, for
+that on the closed annulus `r / 2 ≤ ‖z‖ ≤ r` of the chart at `a`, where the cut-off of the
+correction varies, `s` is still quasiholomorphic: for every `κ > 0` there is `r₀ > 0` such that, for
 `0 < r ≤ r₀` and `k` large, `‖∂̄ s (z)‖ ≤ κ ‖∂ s (z)‖` and `∂ s (z) ≠ 0` there, uniformly in `a`.
 
 The argument compares `s` with the change `s'` of radius `2 r`, whose reading on the ball of
@@ -35,12 +36,16 @@ pair for `s` and `f₀` the quadratic model. The derivative of `h` is `O(k^(-1/2
 with `c = 0`), and `h` vanishes at the centre, so `h` itself is `O(k^(-1/2) + r ^ 2)`. The
 `1`-jet of the reading of `s - s'` on the annulus is then `O(k^(-1/2) + r ^ 2)`, and so are its
 `∂` and `∂̄` (`exists_jetNormAt_delReading_le`, `exists_jetNormAt_dbarReading_le_jetNormAt`).
-Since `‖∂ s'‖ ≥ η r / 16` on the annulus, `r` small and then `k` large give the estimate.
+Since `‖∂ s'‖ ≥ η r / 16` on the annulus, `r` small and then `k` large give the estimate on the
+open annulus `r / 2 ≤ ‖z‖ < r`, by bounds on `‖∂̄ s‖` and `‖∂ s‖` that do not depend on `z`. These
+bounds pass to the sphere `‖z‖ = r` by continuity of the readings (`contDiffAt_dbarReading`,
+`contDiffAt_delReading`), since the sphere lies in the closure of the open annulus
+(`Metric.mem_closure_setOfPred_le_norm_and_norm_lt`).
 
 ## Main results
 
-* `RescaledUnitaryCharts.exists_norm_dbarReading_le_mul_norm_delReading_change`: on the annulus
-  `r / 2 ≤ ‖z‖ < r`, `‖∂̄ s (z)‖ ≤ κ ‖∂ s (z)‖` and `∂ s (z) ≠ 0`.
+* `RescaledUnitaryCharts.exists_norm_dbarReading_le_mul_norm_delReading_change`: on the closed
+  annulus `r / 2 ≤ ‖z‖ ≤ r`, `‖∂̄ s (z)‖ ≤ κ ‖∂ s (z)‖` and `∂ s (z) ≠ 0`.
 * `RescaledUnitaryCharts.exists_jetNormAt_reading_sub_change_two_mul_le`: on the ball of radius
   `r`, the reading of the difference of the changes of radius `r` and `2 r` is `C¹`, with
   `1`-jet `O(k^(-1/2) + r ^ 2)`.
@@ -203,7 +208,7 @@ metric `g(u, w) = σ(u, J w)` of a compatible pair, `α` a connection form and `
 asymptotically holomorphic and uniformly transverse to `∂` with constant `η > 0`, and `c ≠ 0`
 with `‖c • s₁ k y‖ ≤ 2` everywhere for `k` large. For every `κ > 0` there is `r₀ > 0` such that,
 for every `0 < r ≤ r₀`, for `k` large, at every centre `a` where the `(1,0)`-part of `D_k s₁ k`
-vanishes and every `z` with `r / 2 ≤ ‖z‖ < r`, the changed section
+vanishes and every `z` with `r / 2 ≤ ‖z‖ ≤ r`, the changed section
 `s = s₁ k - c⁻¹ • D.criticalPointCorrection k a r 0 (D.peakPair k a c (s₁ k))` satisfies
 `‖∂̄ s (z)‖ ≤ κ * ‖∂ s (z)‖` and `∂ s (z) ≠ 0`, read in the chart at `a`. -/
 theorem exists_norm_dbarReading_le_mul_norm_delReading_change
@@ -214,7 +219,7 @@ theorem exists_norm_dbarReading_le_mul_norm_delReading_change
     (hcs : ∀ᶠ k in Filter.atTop, ∀ y, ‖c • s₁ k y‖ ≤ 2) {κ : ℝ} (hκ : 0 < κ) :
     ∃ r₀ > 0, ∀ r : ℝ, 0 < r → r ≤ r₀ → ∀ᶠ k : ℕ in Filter.atTop, ∀ a : M,
       J.oneZeroPart (powerConnection α k (s₁ k) a) = 0 →
-      ∀ z : StdSpace ι, r / 2 ≤ ‖z‖ → ‖z‖ < r →
+      ∀ z : StdSpace ι, r / 2 ≤ ‖z‖ → ‖z‖ ≤ r →
         ‖D.dbarReading k a
             (s₁ k - c⁻¹ • D.criticalPointCorrection k a r 0 (D.peakPair k a c (s₁ k))) z‖ ≤
           κ * ‖D.delReading k a
@@ -244,61 +249,83 @@ theorem exists_norm_dbarReading_le_mul_norm_delReading_change
   set t := D.peakPair k a c (s₁ k)
   set s := s₁ k - c⁻¹ • D.criticalPointCorrection k a r 0 t
   set s' := s₁ k - c⁻¹ • D.criticalPointCorrection k a (2 * r) 0 t
-  have hzρ : z ∈ ball (0 : StdSpace ι) (ρ₀ * √k) := mem_ball_zero_iff.2 (by linarith)
-  have hz2 : ‖z‖ ≤ 2 * r / 2 := by linarith
-  -- The estimates of the inner ball, for the change of radius `2 r`.
-  have hb' := hC₁k a ha (2 * r) (by linarith) (by linarith) z hz2
-  have hd' := hC₂k a ha (2 * r) (by linarith) (by linarith) z hz2
-  -- The difference `s - s'` is small to first order.
-  obtain ⟨hdc, hdj⟩ := hAk a ha r hr hrR z hz₂
-  have hs'c : ContDiffAt ℝ 1 (D.reading k a s') z :=
-    D.contDiffAt_reading_sub_smul_criticalPointCorrection_peakPair hk
-      hk0 a (by linarith) (by linarith) (by linarith) c
-      (fun y ↦ (hsk y).1.of_le (by simp)) (mem_ball_zero_iff.1 hzρ)
-  have hjd : jetNormAt ℝ 1 (D.reading k a (s - s')) z ≤ max A 0 * (κk + r ^ 2) :=
-    hdj.trans (by gcongr; exact le_max_left _ _)
-  have hL : ∀ C, C ≤ Cb + Cd →
-      C * (1 + ‖z‖) * jetNormAt ℝ (0 + 1) (D.reading k a (s - s')) z ≤ L * (κk + r ^ 2) := by
-    intro C hC
-    have : C * (1 + ‖z‖) ≤ 2 * (Cb + Cd) := by nlinarith
-    calc C * (1 + ‖z‖) * jetNormAt ℝ (0 + 1) (D.reading k a (s - s')) z
-        ≤ 2 * (Cb + Cd) * (max A 0 * (κk + r ^ 2)) :=
-          mul_le_mul this hjd (jetNormAt_nonneg _ _ _) (by positivity)
-      _ = L * (κk + r ^ 2) := by ring
-  have hbd : ‖D.dbarReading k a (s - s') z‖ ≤ L * (κk + r ^ 2) := by
-    have h := hCb hk a (s - s') hzρ (by exact_mod_cast hdc)
-    rw [jetNormAt_zero] at h
-    exact h.trans (hL Cb (by linarith))
-  have hdd : ‖D.delReading k a (s - s') z‖ ≤ L * (κk + r ^ 2) := by
-    have h := hCd hk a (s - s') hzρ (by exact_mod_cast hdc)
-    rw [jetNormAt_zero] at h
-    exact h.trans (hL Cd (by linarith))
-  -- Split `s = s' + (s - s')`.
-  have hsplit : s = s' + (s - s') := (add_sub_cancel s' s).symm
-  have hs'd := hs'c.differentiableAt one_ne_zero
-  have hdd' := hdc.differentiableAt one_ne_zero
-  have hbs : D.dbarReading k a s z = D.dbarReading k a s' z + D.dbarReading k a (s - s') z := by
-    conv_lhs => rw [hsplit]
-    exact D.dbarReading_add hs'd hdd'
-  have hds : D.delReading k a s z = D.delReading k a s' z + D.delReading k a (s - s') z := by
-    conv_lhs => rw [hsplit]
-    exact D.delReading_add hs'd hdd'
+  have hs1 : ∀ y, ContDiffAt ℝ 1 (D.reading k y (s₁ k)) 0 := fun y ↦ (hsk y).1.of_le (by simp)
+  -- On the open annulus, bounds on `∂̄ s` and `∂ s` that do not depend on the point.
+  have hopen : ∀ w : StdSpace ι, r / 2 ≤ ‖w‖ → ‖w‖ < r →
+      ‖D.dbarReading k a s w‖ ≤ |C₁| * κk + L * (κk + r ^ 2) ∧
+        η * r / 16 - L * (κk + r ^ 2) ≤ ‖D.delReading k a s w‖ := by
+    intro w hw₁ hw₂
+    have hwρ : w ∈ ball (0 : StdSpace ι) (ρ₀ * √k) := mem_ball_zero_iff.2 (by linarith)
+    have hw2 : ‖w‖ ≤ 2 * r / 2 := by linarith
+    -- The estimates of the inner ball, for the change of radius `2 r`.
+    have hb' := hC₁k a ha (2 * r) (by linarith) (by linarith) w hw2
+    have hd' := hC₂k a ha (2 * r) (by linarith) (by linarith) w hw2
+    -- The difference `s - s'` is small to first order.
+    obtain ⟨hdc, hdj⟩ := hAk a ha r hr hrR w hw₂
+    have hs'c : ContDiffAt ℝ 1 (D.reading k a s') w :=
+      D.contDiffAt_reading_sub_smul_criticalPointCorrection_peakPair hk
+        hk0 a (by linarith) (by linarith) (by linarith) c hs1 (mem_ball_zero_iff.1 hwρ)
+    have hjd : jetNormAt ℝ 1 (D.reading k a (s - s')) w ≤ max A 0 * (κk + r ^ 2) :=
+      hdj.trans (by gcongr; exact le_max_left _ _)
+    have hL : ∀ C, C ≤ Cb + Cd →
+        C * (1 + ‖w‖) * jetNormAt ℝ (0 + 1) (D.reading k a (s - s')) w ≤ L * (κk + r ^ 2) := by
+      intro C hC
+      have : C * (1 + ‖w‖) ≤ 2 * (Cb + Cd) := by nlinarith
+      calc C * (1 + ‖w‖) * jetNormAt ℝ (0 + 1) (D.reading k a (s - s')) w
+          ≤ 2 * (Cb + Cd) * (max A 0 * (κk + r ^ 2)) :=
+            mul_le_mul this hjd (jetNormAt_nonneg _ _ _) (by positivity)
+        _ = L * (κk + r ^ 2) := by ring
+    have hbd : ‖D.dbarReading k a (s - s') w‖ ≤ L * (κk + r ^ 2) := by
+      have h := hCb hk a (s - s') hwρ (by exact_mod_cast hdc)
+      rw [jetNormAt_zero] at h
+      exact h.trans (hL Cb (by linarith))
+    have hdd : ‖D.delReading k a (s - s') w‖ ≤ L * (κk + r ^ 2) := by
+      have h := hCd hk a (s - s') hwρ (by exact_mod_cast hdc)
+      rw [jetNormAt_zero] at h
+      exact h.trans (hL Cd (by linarith))
+    -- Split `s = s' + (s - s')`.
+    have hsplit : s = s' + (s - s') := (add_sub_cancel s' s).symm
+    have hs'd := hs'c.differentiableAt one_ne_zero
+    have hdd' := hdc.differentiableAt one_ne_zero
+    have hbs : D.dbarReading k a s w = D.dbarReading k a s' w + D.dbarReading k a (s - s') w := by
+      conv_lhs => rw [hsplit]
+      exact D.dbarReading_add hs'd hdd'
+    have hds : D.delReading k a s w = D.delReading k a s' w + D.delReading k a (s - s') w := by
+      conv_lhs => rw [hsplit]
+      exact D.delReading_add hs'd hdd'
+    refine ⟨?_, ?_⟩
+    · rw [hbs]
+      refine (norm_add_le _ _).trans (add_le_add (hb'.trans ?_) hbd)
+      calc C₁ * κk * ‖w‖ ≤ |C₁| * κk * ‖w‖ := by gcongr; exact le_abs_self _
+        _ ≤ |C₁| * κk * 1 := by gcongr; linarith
+        _ = |C₁| * κk := mul_one _
+    · rw [hds]
+      have h1 : η / 8 ≤ η / 4 - C₂ * κk := by linarith
+      have h2 : η / 8 * (r / 2) ≤ (η / 4 - C₂ * κk) * ‖w‖ :=
+        mul_le_mul h1 hw₁ (by positivity) (by linarith)
+      have h3 := norm_sub_le (D.delReading k a s' w + D.delReading k a (s - s') w)
+        (D.delReading k a (s - s') w)
+      rw [add_sub_cancel_right] at h3
+      linarith
+  -- The same bounds at `z`, by continuity where `z` lies on the sphere of radius `r`.
+  have hbounds : ‖D.dbarReading k a s z‖ ≤ |C₁| * κk + L * (κk + r ^ 2) ∧
+      η * r / 16 - L * (κk + r ^ 2) ≤ ‖D.delReading k a s z‖ := by
+    rcases hz₂.lt_or_eq with hz₂ | hz₂
+    · exact hopen z hz₁ hz₂
+    have hzt : z ∈ (D.chart k a).target :=
+      D.ball_subset_target hk a (mem_ball_zero_iff.2 (by linarith))
+    have hsc : ContDiffAt ℝ (0 + 1) (D.reading k a s) z := by
+      rw [zero_add]
+      exact D.contDiffAt_reading_sub_smul_criticalPointCorrection_peakPair hk hk0 a hr
+        (by linarith) (by linarith) c hs1 (by linarith)
+    have hcl := Metric.mem_closure_setOfPred_le_norm_and_norm_lt hz₂ hr (by linarith : r / 2 < r)
+    exact ⟨(D.contDiffAt_dbarReading hzt hsc).continuousAt.norm.continuousWithinAt.closure_le hcl
+        continuousWithinAt_const fun w hw ↦ (hopen w hw.1 hw.2).1,
+      continuousWithinAt_const.closure_le hcl
+        (D.contDiffAt_delReading hzt hsc).continuousAt.norm.continuousWithinAt
+        fun w hw ↦ (hopen w hw.1 hw.2).2⟩
   -- The numerical estimate.
-  have hub : ‖D.dbarReading k a s z‖ ≤ |C₁| * κk + L * (κk + r ^ 2) := by
-    rw [hbs]
-    refine (norm_add_le _ _).trans (add_le_add (hb'.trans ?_) hbd)
-    calc C₁ * κk * ‖z‖ ≤ |C₁| * κk * ‖z‖ := by gcongr; exact le_abs_self _
-      _ ≤ |C₁| * κk * 1 := by gcongr; linarith
-      _ = |C₁| * κk := mul_one _
-  have hlb : η * r / 16 - L * (κk + r ^ 2) ≤ ‖D.delReading k a s z‖ := by
-    rw [hds]
-    have h1 : η / 8 ≤ η / 4 - C₂ * κk := by linarith
-    have h2 : η / 8 * (r / 2) ≤ (η / 4 - C₂ * κk) * ‖z‖ :=
-      mul_le_mul h1 hz₁ (by positivity) (by linarith)
-    have h3 := norm_sub_le (D.delReading k a s' z + D.delReading k a (s - s') z)
-      (D.delReading k a (s - s') z)
-    rw [add_sub_cancel_right] at h3
-    linarith
+  obtain ⟨hub, hlb⟩ := hbounds
   have hrL : (κ + 1) * L * r ^ 2 ≤ κ * η * r / 64 := by
     have hpos : 0 < 64 * (κ + 1) * (L + 1) := by positivity
     have h1 : r * (64 * (κ + 1) * (L + 1)) ≤ κ * η := (le_div_iff₀ hpos).1 hrκ

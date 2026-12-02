@@ -18,12 +18,15 @@ about the origin contains a closed shell `{y | |‖y‖ - r| ≤ w}` for some `0
 contains one of its thickenings (`IsCompact.exists_thickening_subset_open`), and a point `y ≠ 0`
 is at distance `|‖y‖ - r|` from the point `(r / ‖y‖) • y` of the sphere. In a proper normed
 group such a shell is compact (`Metric.isCompact_setOfPred_abs_norm_sub_le`): it is closed and lies
-in a closed ball.
+in a closed ball. In a real normed space, a point of the sphere of radius `r > 0` lies in the
+closure of each half-open shell `{w | a ≤ ‖w‖ ∧ ‖w‖ < r}` with `a < r`
+(`Metric.mem_closure_setOfPred_le_norm_and_norm_lt`).
 -/
 
 public section
 
 open Set
+open scoped Topology
 
 namespace Metric
 
@@ -49,6 +52,24 @@ theorem dist_div_norm_smul_self {y : E} (hy : y ≠ 0) (r : ℝ) :
   rw [dist_eq_norm, this, norm_smul, Real.norm_eq_abs, ← abs_of_pos hn, ← abs_mul, abs_of_pos hn]
   congr 1
   field_simp
+
+/-- A point `z` of the sphere of radius `r > 0` about the origin lies in the closure of the
+half-open shell `{w | a ≤ ‖w‖ ∧ ‖w‖ < r}`, for every `a < r`: it is the limit of the points `u • z`
+as `u → 1⁻`. -/
+theorem mem_closure_setOfPred_le_norm_and_norm_lt {z : E} {a r : ℝ} (hz : ‖z‖ = r) (hr : 0 < r)
+    (ha : a < r) : z ∈ closure {w : E | a ≤ ‖w‖ ∧ ‖w‖ < r} := by
+  have hlim : Filter.Tendsto (fun u : ℝ ↦ u • z) (𝓝[<] 1) (𝓝 z) := by
+    have : Filter.Tendsto (fun u : ℝ ↦ u • z) (𝓝 1) (𝓝 ((1 : ℝ) • z)) :=
+      (continuous_id.smul continuous_const).tendsto 1
+    rw [one_smul] at this
+    exact this.mono_left nhdsWithin_le_nhds
+  refine mem_closure_of_tendsto hlim ?_
+  have hm : max (a / r) 0 < 1 := max_lt ((div_lt_one hr).2 ha) one_pos
+  filter_upwards [Ioo_mem_nhdsLT hm] with u ⟨hu₁, hu₂⟩
+  have hu0 : 0 < u := (le_max_right _ _).trans_lt hu₁
+  have hau : a / r < u := (le_max_left _ _).trans_lt hu₁
+  rw [norm_smul, Real.norm_of_nonneg hu0.le, hz]
+  exact ⟨((div_lt_iff₀ hr).1 hau).le, by nlinarith⟩
 
 variable [ProperSpace E]
 

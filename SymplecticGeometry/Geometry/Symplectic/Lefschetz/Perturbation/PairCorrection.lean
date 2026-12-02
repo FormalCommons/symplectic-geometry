@@ -22,12 +22,20 @@ Each summand is of one of three kinds:
 * at a point `x` of that set with `2 * ‖(s x).1‖ < ‖s x‖`, the first component loses the
   critical-point correction of the swapped pair with shift `c`.
 
-This file names that condition, so that the results on the summed pair state it once.
+This file names that condition, so that the results on the summed pair state it once. It also
+names the affine chart of `ℂℙ¹` that the case split `‖s x‖ ≤ 2 * ‖(s x).1‖` picks at a critical
+point, and the affine coordinate there of the value of the pencil map of `s`, so that the
+shifted critical values can be written down.
 
 ## Main definitions
 
 * `SymplecticGeometry.RescaledUnitaryCharts.IsPairCorrection`: `t` is a correction of `s` at `x`
   of one of the three kinds above, with radius `r` and shift `c`.
+* `SymplecticGeometry.pencilChartIndex`: the index `0` or `1` of the affine chart that the case
+  split picks at `x`.
+* `SymplecticGeometry.RescaledUnitaryCharts.pencilChartValue`: the value at the centre of the
+  reading at `x` of the pencil quotient of `s`, or of its swap, according to the same case
+  split.
 
 ## Main results
 
@@ -58,7 +66,69 @@ open scoped Manifold ContDiff
 
 namespace SymplecticGeometry
 
+section ChartIndex
+
+variable {X : Type*} {F : X → Type*} [∀ y, Norm (F y)]
+
+/-- The index of the affine chart of `ℂℙ¹` in which the corrections of Donaldson's construction
+read a pair `s` at `a`: `0` where the first component carries at least half of the norm,
+`‖s a‖ ≤ 2 * ‖(s a).1‖`, and `1` otherwise. -/
+noncomputable def pencilChartIndex (s : Π y, F y × F y) (a : X) : Fin 2 :=
+  if ‖s a‖ ≤ 2 * ‖(s a).1‖ then 0 else 1
+
+theorem pencilChartIndex_def (s : Π y, F y × F y) (a : X) :
+    pencilChartIndex s a = if ‖s a‖ ≤ 2 * ‖(s a).1‖ then 0 else 1 :=
+  (rfl)
+
+theorem pencilChartIndex_of_le {s : Π y, F y × F y} {a : X} (h : ‖s a‖ ≤ 2 * ‖(s a).1‖) :
+    pencilChartIndex s a = 0 := by
+  rw [pencilChartIndex_def, ite_eq_left h]
+
+theorem pencilChartIndex_of_lt {s : Π y, F y × F y} {a : X} (h : 2 * ‖(s a).1‖ < ‖s a‖) :
+    pencilChartIndex s a = 1 := by
+  rw [pencilChartIndex_def, ite_eq_right (not_le.2 h)]
+
+end ChartIndex
+
 namespace RescaledUnitaryCharts
+
+section ChartValue
+
+variable {E H M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [TopologicalSpace H]
+  {I : ModelWithCorners ℝ E H} [TopologicalSpace M] [ChartedSpace H M]
+  [IsManifold I ∞ M] {ι : Type*} [Fintype ι]
+  {P : M → Type*} [TopologicalSpace (TotalSpace Circle P)] [∀ x, TopologicalSpace (P x)]
+  [FiberBundle Circle P] [∀ x, MulAction Circleᵐᵒᵖ (P x)] [PrincipalBundle Circle P]
+  [ContMDiffFiberBundle ∞ Circle P I (𝓡 1)]
+  {σ : SmoothTwoForm I M} {J : SmoothAlmostComplexStructure I M}
+  {α : SmoothForm (I.prod (𝓡 1)) (ManifoldTotalSpace Circle P) ℝ 1} {k₀ : ℕ} {ρ₀ : ℝ}
+  (D : RescaledUnitaryCharts P σ J α ι k₀ ρ₀)
+
+/-- The value at the centre of the reading at `a` of the pencil quotient of the pair `s`, taken
+in the affine chart `pencilChartIndex s a`: the reading of the pencil quotient of `s` where
+`‖s a‖ ≤ 2 * ‖(s a).1‖`, and that of its swap `fun y ↦ (s y).swap` otherwise. In Donaldson's
+construction, a critical centre `a` with shift `c` gets the value
+`ProjectiveLine.affineParam (pencilChartIndex s a) (D.pencilChartValue k s a + c)`. -/
+noncomputable def pencilChartValue (k : ℕ) (s : Π y, PowerBundle P k y × PowerBundle P k y)
+    (a : M) : ℂ :=
+  if ‖s a‖ ≤ 2 * ‖(s a).1‖ then D.quotientReading k a s 0
+  else D.quotientReading k a (fun y ↦ (s y).swap) 0
+
+theorem pencilChartValue_def (k : ℕ) (s : Π y, PowerBundle P k y × PowerBundle P k y) (a : M) :
+    D.pencilChartValue k s a = if ‖s a‖ ≤ 2 * ‖(s a).1‖ then D.quotientReading k a s 0
+      else D.quotientReading k a (fun y ↦ (s y).swap) 0 :=
+  (rfl)
+
+theorem pencilChartValue_of_le {k : ℕ} {s : Π y, PowerBundle P k y × PowerBundle P k y} {a : M}
+    (h : ‖s a‖ ≤ 2 * ‖(s a).1‖) : D.pencilChartValue k s a = D.quotientReading k a s 0 := by
+  rw [pencilChartValue_def, ite_eq_left h]
+
+theorem pencilChartValue_of_lt {k : ℕ} {s : Π y, PowerBundle P k y × PowerBundle P k y} {a : M}
+    (h : 2 * ‖(s a).1‖ < ‖s a‖) :
+    D.pencilChartValue k s a = D.quotientReading k a (fun y ↦ (s y).swap) 0 := by
+  rw [pencilChartValue_def, ite_eq_right (not_le.2 h)]
+
+end ChartValue
 
 variable {E H M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [TopologicalSpace H]
   {I : ModelWithCorners ℝ E H} [TopologicalSpace M] [ChartedSpace H M]
