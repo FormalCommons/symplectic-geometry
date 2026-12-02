@@ -34,7 +34,8 @@ For Tau Ceti's cutoff `TauCeti.linearCutoff L c s`, the map `x ↦ smoothTransit
 along a linear functional `L`, it adds that the cutoff is positive where `0 < c (L x - s)`
 (`TauCeti.linearCutoff_pos`), that it has derivative `0` where `c (L x - s) ≤ 0`
 (`TauCeti.hasFDerivAt_linearCutoff_of_nonpos`), and that on `ℝ`, with `L` the identity and
-`0 ≤ c`, it is monotone (`TauCeti.monotone_linearCutoff_id`); it also tags
+`0 ≤ c`, it is monotone (`TauCeti.monotone_linearCutoff_id`), while for any `c` its derivative
+is at most `2 |c|` in absolute value (`TauCeti.abs_deriv_linearCutoff_id_le`); it also tags
 `TauCeti.contDiff_linearCutoff` for `fun_prop`. For `a < b`, the cutoff
 `linearCutoff (.id ℝ ℝ) (b - a)⁻¹ a` is the smooth step from `0` on `(-∞, a]` to `1` on `[b, ∞)`.
 
