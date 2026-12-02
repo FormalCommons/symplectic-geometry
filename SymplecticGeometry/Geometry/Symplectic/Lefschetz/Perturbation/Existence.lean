@@ -126,9 +126,9 @@ theorem exists_isLefschetzPencil_pencilMap [PreconnectedSpace M]
               D.jetNorm k 2 (fun y ↦ (s y).2 - (s₀ k y).2) y ≤ lam) ∧
             IsLefschetzPencil σ J' B (fun y : B.complOpens ↦ pencilMap k s y) ∧
             IsRegularValue I 𝓘(ℝ, Fin 1 → ℂ) (fun y : B.complOpens ↦ pencilMap k s y)
-              (Projectivization.mk ℂ ![0, 1] fun h ↦ one_ne_zero (congrFun h 1)) ∧
+              (ProjectiveLine.coordinatePoint 1) ∧
             IsRegularValue I 𝓘(ℝ, Fin 1 → ℂ) (fun y : B.complOpens ↦ pencilMap k s y)
-              (Projectivization.mk ℂ ![1, 0] fun h ↦ one_ne_zero (congrFun h 0)) ∧
+              (ProjectiveLine.coordinatePoint 0) ∧
             (∀ y, (s y).1 ≠ 0 → ‖s y‖ ≤ 2 * ‖(s y).1‖ →
               IsRegularPoint I 𝓘(ℝ, Fin 1 → ℂ) (pencilMap k s) y →
               ‖J.dbarFunction (pencilQuotient k s) y‖ <
@@ -191,8 +191,7 @@ theorem exists_isLefschetzPencil_pencilMap [PreconnectedSpace M]
     rw [← Finset.mem_coe, hT, mem_union, mem_ofPred_eq]
   -- The shifts of the critical values, which also keep them off `[0 : 1]` and `[1 : 0]`.
   set F : Set (Projectivization ℂ (Fin 2 → ℂ)) :=
-    {Projectivization.mk ℂ ![0, 1] fun h ↦ one_ne_zero (congrFun h 1),
-      Projectivization.mk ℂ ![1, 0] fun h ↦ one_ne_zero (congrFun h 0)}
+    {ProjectiveLine.coordinatePoint 1, ProjectiveLine.coordinatePoint 0}
   obtain ⟨c, hcδ, hcF, hinj⟩ := exists_injOn_affineParam_add T hδ (pencilChartIndex (s₀ k))
     (D.pencilChartValue k (s₀ k)) (F := F) (toFinite F)
   -- The corrections at the centres.

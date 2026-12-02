@@ -11,6 +11,7 @@ public import SymplecticGeometry.Topology.VectorBundle.Complex.ChernClass.Projec
 public import TauCeti.Geometry.Manifold.Instances.Projectivization
 
 import SymplecticGeometry.AlgebraicTopology.Cohomology.FundamentalClass
+import SymplecticGeometry.Geometry.Manifold.Projectivization.CoordinatePoint
 import SymplecticGeometry.Geometry.Manifold.Projectivization.TwistCore
 import SymplecticGeometry.Topology.VectorBundle.Orientation.Complex.Tensor
 import SymplecticGeometry.Topology.VectorBundle.Orientation.SectionIndex.ComplexLinear
@@ -68,21 +69,16 @@ open scoped LinearAlgebra.Projectivization Manifold VectorBundle.ComplexToReal
 
 namespace Projectivization
 
-/-- The point `[0 : 1]` of the projective line, the zero of the linear form `v ↦ v 0`. -/
-private noncomputable abbrev pointAtInfinity : ℙ ℂ (Fin 2 → ℂ) :=
-  mk ℂ (Pi.single 1 1) (by simp)
-
 /-- The section `v ↦ v 0` of `𝒪(1)` vanishes exactly at `[0 : 1]`. -/
 private theorem homogeneousSection_X_zero_eq_zero_iff (x : ℙ ℂ (Fin 2 → ℂ)) :
-    homogeneousSection (𝕜 := ℂ) (n := 1) 1 (X 0) x = 0 ↔ x = pointAtInfinity := by
+    homogeneousSection (𝕜 := ℂ) (n := 1) 1 (X 0) x = 0 ↔
+      x = ProjectiveLine.coordinatePoint 1 := by
   induction x using ind with | h v hv =>
-  rw [homogeneousSection_mk_eq_zero_iff (isHomogeneous_X ℂ 0), eval_X, mk_eq_mk_iff']
-  constructor
-  · intro h0
-    refine ⟨v 1, funext fun i ↦ ?_⟩
-    fin_cases i <;> simp [h0]
-  · rintro ⟨a, rfl⟩
-    simp
+  rw [homogeneousSection_mk_eq_zero_iff (isHomogeneous_X ℂ 0), eval_X,
+    ProjectiveLine.mk_eq_coordinatePoint_iff]
+  refine ⟨fun h i hi ↦ ?_, fun h ↦ h 0 (by decide)⟩
+  fin_cases i
+  exacts [h, absurd rfl hi]
 
 /-- **The hyperplane class evaluates to one on the projective line.** The hyperplane class of
 `ℂℙ¹ = ℙ ℂ (Fin 2 → ℂ)`, evaluated on the fundamental class of `ℂℙ¹` for its complex orientation,
@@ -96,27 +92,26 @@ theorem complexManifoldEvalFundamentalClass_hyperplaneClass :
     have h := contMDiff_homogeneousSection (𝕜 := ℂ) (n := 1) (isHomogeneous_X ℂ 0) 0
     rw [Nat.cast_one] at h
     exact h.continuous
-  have hZ : {x | s x = 0} = {pointAtInfinity} :=
+  have hZ : {x | s x = 0} = {ProjectiveLine.coordinatePoint 1} :=
     Set.ext homogeneousSection_X_zero_eq_zero_iff
   have hfin : {x | s x = 0}.Finite := hZ ▸ Set.finite_singleton _
   rw [← complexEulerClass_twistCore_one (n := 1),
     complexManifoldEvalFundamentalClass_complexEulerClass_eq_sum_sectionIndex _ _ hs hfin]
-  rw [show hfin.toFinset = {pointAtInfinity} by simp [hZ], Finset.sum_singleton]
+  rw [show hfin.toFinset = {ProjectiveLine.coordinatePoint 1} by simp [hZ], Finset.sum_singleton]
   -- At `[0 : 1]` the section reads `y ↦ y 0`, a complex-linear isomorphism, so its index is `1`.
+  set c := ProjectiveLine.coordinatePoint 1 with hc
   have hA : HasFDerivAt (fun y ↦ (trivializationAt ℂ (twistCore (𝕜 := ℂ) (n := 1) 1).Fiber
-      pointAtInfinity ⟨(chartAt (Fin 1 → ℂ) pointAtInfinity).symm y,
-        s ((chartAt (Fin 1 → ℂ) pointAtInfinity).symm y)⟩).2)
+      c ⟨(chartAt (Fin 1 → ℂ) c).symm y, s ((chartAt (Fin 1 → ℂ) c).symm y)⟩).2)
       (((ContinuousLinearEquiv.funUnique (Fin 1) ℂ ℂ : (Fin 1 → ℂ) ≃L[ℂ] ℂ) :
         (Fin 1 → ℂ) →L[ℂ] ℂ).restrictScalars ℝ)
-      (chartAt (Fin 1 → ℂ) pointAtInfinity pointAtInfinity) := by
+      (chartAt (Fin 1 → ℂ) c c) := by
     convert ContinuousLinearMap.hasFDerivAt _ using 1
     funext y
     rw [ContinuousLinearMap.coe_restrictScalars', ContinuousLinearEquiv.coe_coe,
       ContinuousLinearEquiv.coe_funUnique, Function.eval, Fin.default_eq_zero]
-    have h := trivializationAt_homogeneousSection_chartAt_symm (isHomogeneous_X ℂ 0)
-      pointAtInfinity y
+    have h := trivializationAt_homogeneousSection_chartAt_symm (isHomogeneous_X ℂ 0) c y
     rw [Nat.cast_one] at h
-    rw [h, twistCore_indexAt_mk_single]
+    rw [h, hc, ProjectiveLine.coordinatePoint_def, twistCore_indexAt_mk_single]
     simp
   exact sectionIndex_eq_one_of_complexLinear (finrank_fin_fun ℂ) hs
     ((homogeneousSection_X_zero_eq_zero_iff _).2 rfl) _
