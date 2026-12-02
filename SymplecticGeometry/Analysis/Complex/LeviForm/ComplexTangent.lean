@@ -44,7 +44,8 @@ this is the strict `i`-convexity of that level at `x`, read through the defining
   Tau Ceti's `TauCeti.fderiv_fderiv_scalar_comp_apply` and the library's
   `TauCeti.re_leviForm_scalar_comp_apply_self`,
   and to `a * u` with `a > 0` at a zero of `u`, by Tau Ceti's product rule
-  `TauCeti.fderiv_fderiv_mul_apply` and `TauCeti.re_leviForm_apply`;
+  `TauCeti.fderiv_fderiv_mul_apply` and the library's
+  `TauCeti.leviForm_mul_apply_self_of_eq_zero`;
 * `SymplecticGeometry.IsLeviPosLevelMarginAt.exists_isLeviPosLevelAt_exp_mul_sub`: for `f` `C²` at
   `x` and `0 < ε`, a margin `ε` of the level becomes a margin `ε / 9` against
   `max ‖D²q(x)‖ ‖dq_x‖` for the defining function `q y = exp (β (y - x)) (f y - f x)` of the same
@@ -247,8 +248,7 @@ theorem IsLeviPosLevelMarginAt.mul_of_eq_zero {ε : ℝ} {u a : V → ℝ} {p : 
   · rw [fderiv_mul (ha.differentiableAt two_ne_zero) (hu.differentiableAt two_ne_zero), hu₀,
       zero_smul, add_zero]
   · simp [fderiv_fderiv_mul_apply ha hu, hu₀, hy, hz]
-  · simp [re_leviForm_apply, fderiv_fderiv_mul_apply ha hu, hu₀, h₁, h₂]
-    ring
+  · rw [leviForm_mul_apply_self_of_eq_zero ha hu hu₀ h₁ h₂, Complex.re_ofReal_mul]
 
 /-- **A margin of the level, normalized at `x`.** Let `f` be `C²` at `x` with a positive margin
 `ε` of its level through `x`, and `ℓ = df_x`. Then for some real functional `β` the function
@@ -305,13 +305,8 @@ theorem IsLeviPosLevelMarginAt.exists_isLeviPosLevelAt_exp_mul_sub {ε : ℝ}
   -- On a complex tangency the Levi forms of `q` and `f` agree.
   have hL (v : V) (h₁ : ℓ v = 0) (h₂ : ℓ (Complex.I • v) = 0) :
       leviForm (e * g) x v v = leviForm f x v v := by
-    have h₀ : (StrongDual.extendRCLike (𝕜 := ℂ) (fderiv ℝ g x)) v = 0 := by
-      rw [StrongDual.extendRCLike_apply_eq_zero_iff, RCLike.I_to_complex, hDg]
-      exact ⟨h₁, h₂⟩
-    have hLg : leviForm g x = leviForm f x := by
-      simp [g, sub_eq_add_neg]
-    rw [leviForm_mul_apply he₂ hg₂, h₀, hex, hgx, hLg]
-    simp
+    rw [leviForm_mul_apply_self_of_eq_zero he₂ hg₂ hgx (by rwa [hDg]) (by rwa [hDg]),
+      hex, Complex.ofReal_one, one_mul, leviForm_sub_const]
   refine ⟨β, hq ▸ hd₁, ?_, fun v h₁ h₂ ↦ ?_⟩
   · refine fun v hv h₁ h₂ ↦ ?_
     rw [hq, hd₁] at h₁ h₂
