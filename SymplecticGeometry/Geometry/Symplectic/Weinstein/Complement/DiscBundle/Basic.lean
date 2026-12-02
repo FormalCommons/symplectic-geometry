@@ -8,7 +8,6 @@ module
 public import SymplecticGeometry.Geometry.Symplectic.Weinstein.Complement.DiscBundle.Symplectic
 public import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.ZeroSet
 import SymplecticGeometry.Geometry.Symplectic.Weinstein.Complement.Liouville.Tube
-import SymplecticGeometry.Geometry.Symplectic.Weinstein.Complement.Liouville.ZeroSet
 import SymplecticGeometry.Topology.VectorBundle.ZeroSet
 import TauCeti.Geometry.Symplectic.Manifold.Opens
 
