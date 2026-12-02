@@ -63,6 +63,9 @@ target of `Λ`, not only at `x`.
   Ceti's holomorphic `MDifferentiableOn.isLocalDiffeomorphAt_of_bijective_mfderiv` to real `C^n`
   maps, applying Tau Ceti's `TauCeti.isLocalDiffeomorphAt_of_mfderiv_eq` to the equivalence that
   the bijection gives.
+* `IsLocalDiffeomorph.coe_image`, `IsLocalDiffeomorph.mem_image_iff`: the open image of a local
+  diffeomorphism, Mathlib's `IsLocalDiffeomorph.image`, is its range, as a set and pointwise.
+  Mathlib states this only for the underlying carrier, as `IsLocalDiffeomorph.image_coe`.
 * `ModelWithCorners.isLocalDiffeomorphAt_coe`: a model with corners is a local diffeomorphism at
   every point that it sends into the interior of its range.
 * `PartialDiffeomorph.contMDiffAt`: a partial diffeomorphism is `C^n` at each point of its
@@ -178,6 +181,21 @@ theorem exists_contMDiffAt_transition (hf : IsLocalDiffeomorphAt I J n f x) {M' 
     exact (h u _ hu.symm).symm
 
 end IsLocalDiffeomorphAt
+
+namespace IsLocalDiffeomorph
+
+/-- The open image `hf.image` of a local diffeomorphism `f` is the range of `f`. -/
+@[simp]
+theorem coe_image (hf : IsLocalDiffeomorph I J n f) : (hf.image : Set N) = range f := by
+  rw [← TopologicalSpace.Opens.carrier_eq_coe, hf.image_coe]
+
+/-- A point lies in the open image `hf.image` of a local diffeomorphism `f` exactly when it lies
+in the range of `f`. -/
+@[simp]
+theorem mem_image_iff (hf : IsLocalDiffeomorph I J n f) {y : N} : y ∈ hf.image ↔ y ∈ range f := by
+  rw [← SetLike.mem_coe, hf.coe_image]
+
+end IsLocalDiffeomorph
 
 namespace SymplecticGeometry
 
