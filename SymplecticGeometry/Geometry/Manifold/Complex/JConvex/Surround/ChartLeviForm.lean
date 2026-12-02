@@ -49,12 +49,24 @@ each cost a constant times `γ ^ (N₀ + 1) max ‖D²u‖ ‖Du‖ ‖v‖²`, 
 small `γ`. The levels on `M` are read in the chart at `Φ p₀` by
 `SymplecticGeometry.isManifoldLeviPosLevelAt_iff_of_mem_maximalAtlas`.
 
+That margin is measured against `max ‖D²u p‖ ‖Du p‖`, which changes when `u` is replaced by
+another defining function of the same level. The margin `SymplecticGeometry.IsLeviPosLevelMarginAt`
+sees only the level of `u` through `p`, and is asked at one point. The chart carries it to `M`
+too: at `p`, `IsLeviPosLevelMarginAt.exists_isLeviPosLevelAt_exp_mul_sub` gives
+`q y = exp (β (y - p)) (u y - u p)` with the margin above at `p`, for `c / 9` in place of `c`,
+so the estimate at one point applies to `q`. On `M`, `q ∘ Φ⁻¹` is a positive factor times
+`u ∘ Φ⁻¹ - u p`, and this factor and the constant `u p` change nothing
+(`SymplecticGeometry.isManifoldLeviPosLevelAt_mul_iff_of_eq_zero`,
+`SymplecticGeometry.isManifoldLeviPosLevelAt_sub_const_iff`).
+
 ## Main results
 
 * `SymplecticGeometry.isManifoldStrictlyPlurisubharmonicAt_comp_modelChart_symm`: the margin
   carried to `M` by the chart.
 * `SymplecticGeometry.isManifoldLeviPosLevelAt_comp_modelChart_symm`: the margin on the complex
   tangencies carried to `M` by the chart, for the `J`-convexity of the levels.
+* `SymplecticGeometry.isManifoldLeviPosLevelAt_comp_modelChart_symm_of_isLeviPosLevelMarginAt`:
+  the margin of a level at one point carried to `M` by the chart.
 
 ## References
 
@@ -225,7 +237,7 @@ private theorem le_pow_of_shape_le {p : EuclideanSpace ℂ (Fin k) × EuclideanS
 
 /-- The opening shared by the proofs of
 `isManifoldStrictlyPlurisubharmonicAt_comp_modelChart_symm` and
-`isManifoldLeviPosLevelAt_comp_modelChart_symm`. For `N₀ + 2 ≤ N` there are a width
+`isManifoldLeviPosLevelAt_comp_modelChart_symm_of_le`. For `N₀ + 2 ≤ N` there are a width
 `γ₁ ∈ (0, 1)` and constants `K` and `A ≥ 0` such that, for `0 < γ ≤ γ₁`, every point `p` of the
 handle of width `γ` lies in the source of `Φ`, and there are a point `y` of `M` and a map `e`
 (in the proof, `Φ` followed by the chart at `y`) with `p` in the source of `e`, `Φ p` in that of
@@ -345,7 +357,7 @@ theorem isManifoldStrictlyPlurisubharmonicAt_comp_modelChart_symm [IsManifold �
     (mul_nonneg (mul_nonneg (pow_nonneg hγ.1.le N₀) hD) (sq_nonneg ‖v‖))
   linarith only [hcv, hL, hmv, h]
 
-/-- The step at one point of the proof of `isManifoldLeviPosLevelAt_comp_modelChart_symm`. Let
+/-- The estimate in the chart behind `isManifoldLeviPosLevelAt_comp_modelChart_symm_of_le`. Let
 `e` be differentiable at `p ∈ e.source`, with `e.symm` differentiable at `e p` and
 `‖De⁻¹‖ ≤ K`, so that `8 K ‖∂̄e p‖ ≤ 1`. Let the change of chart lose at most `L ‖v‖²` on the
 Levi diagonal of `u` at `p`, and let the Levi form of `u` at `p` be positive on the complex
@@ -411,31 +423,27 @@ private theorem isLeviPosLevelAt_comp_symm_of_le
   have hloss' := mul_le_mul_of_nonneg_right hloss (sq_nonneg n)
   linarith only [hcomp', hmove, hm₀, hpos, hloss']
 
-/-- **`J`-convex levels carried to the manifold by the chart along a disc.** Let `Φ` be a smooth
-partial diffeomorphism from the model space `ℂᵏ × ℂᵐ` to the complex manifold `M` that is
-holomorphic to order `N` along the core (`IsHolomorphicToOrderAlongCore`), as
-`SymplecticGeometry.exists_modelChart` gives it. Let `c > 0` and `N₀ + 2 ≤ N`. Then there is
-`γ₀ ∈ (0, 1]` such that, for `0 < γ < γ₀`, the handle `{p | t p ≤ γ² ∧ s p ≤ (1 + γ)²}` lies in
-the source of `Φ`, and for every `C²` function `u` on the model space whose Levi form at each
-point `p` of the handle is positive on the complex tangencies of the level of `u` through `p`, with
-`c γ ^ N₀ max ‖D²u p‖ ‖Du p‖ ‖v‖² ≤ Re L(u)(p)(v, v)` for those `v` with `Du p v = 0` and
-`Du p (i v) = 0`, the Levi form of `u ∘ Φ⁻¹` at `Φ p` is positive on the complex tangencies of the
-level of `u ∘ Φ⁻¹` through `Φ p`, for every `p` in the handle. Here `(s, t) = shape p`. -/
-theorem isManifoldLeviPosLevelAt_comp_modelChart_symm [IsManifold 𝓘(ℂ, E) 2 M]
-    [IsManifold 𝓘(ℝ, E) ∞ M] {N : ℕ}
-    (Φ : PartialDiffeomorph 𝓘(ℝ, EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m))
-      𝓘(ℝ, E) (EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m)) M ∞)
+variable [IsManifold 𝓘(ℂ, E) 2 M] [IsManifold 𝓘(ℝ, E) ∞ M] {N : ℕ}
+  (Φ : PartialDiffeomorph 𝓘(ℝ, EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m))
+    𝓘(ℝ, E) (EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m)) M ∞)
+
+/-- The step at one point of the proof of
+`isManifoldLeviPosLevelAt_comp_modelChart_symm_of_isLeviPosLevelMarginAt`: at a point `p` of the
+handle, if the Levi form of a `C²` function `u` is positive on the complex tangencies of the level
+of `u` through `p`, and at least `c γ ^ N₀ max ‖D²u p‖ ‖Du p‖ ‖v‖²` on each of them, then the
+Levi form of `u ∘ Φ⁻¹` at `Φ p` is positive on the complex tangencies of the level of `u ∘ Φ⁻¹`
+through `Φ p`. The width `γ₀` depends only on `Φ`, `c` and `N₀`. Here `(s, t) = shape p`. -/
+private theorem isManifoldLeviPosLevelAt_comp_modelChart_symm_of_le
     (hΦ : IsHolomorphicToOrderAlongCore N Φ)
     {c : ℝ} (hc : 0 < c) {N₀ : ℕ} (hN : N₀ + 2 ≤ N) :
     ∃ γ₀ ∈ Ioc (0 : ℝ) 1, ∀ γ ∈ Ioo 0 γ₀,
       {p | (shape p).2 ≤ γ ^ 2 ∧ (shape p).1 ≤ (1 + γ) ^ 2} ⊆ Φ.source ∧
-      ∀ u : EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m) → ℝ, ContDiff ℝ 2 u →
-        (∀ p, (shape p).2 ≤ γ ^ 2 → (shape p).1 ≤ (1 + γ) ^ 2 →
-          IsLeviPosLevelAt u p ∧
-          ∀ v, fderiv ℝ u p v = 0 → fderiv ℝ u p (Complex.I • v) = 0 →
+      ∀ p, (shape p).2 ≤ γ ^ 2 → (shape p).1 ≤ (1 + γ) ^ 2 →
+        ∀ u : EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m) → ℝ, ContDiff ℝ 2 u →
+          IsLeviPosLevelAt u p →
+          (∀ v, fderiv ℝ u p v = 0 → fderiv ℝ u p (Complex.I • v) = 0 →
             c * γ ^ N₀ * max ‖fderiv ℝ (fderiv ℝ u) p‖ ‖fderiv ℝ u p‖ * ‖v‖ ^ 2 ≤
               (leviForm u p v v).re) →
-        ∀ p, (shape p).2 ≤ γ ^ 2 → (shape p).1 ≤ (1 + γ) ^ 2 →
           IsManifoldLeviPosLevelAt E (u ∘ Φ.symm) (Φ p) := by
   obtain ⟨γ₁, hγ₁, K, A, hA, hcov⟩ := exists_bounds_modelChart_handle Φ hΦ hN
   set K' := max K 0
@@ -458,13 +466,12 @@ theorem isManifoldLeviPosLevelAt_comp_modelChart_symm [IsManifold 𝓘(ℂ, E) 2
     have : γ ≤ c / (8 * X + 1) := hγ.2.le.trans ((min_le_right _ _).trans (min_le_right _ _))
     rw [le_div_iff₀ hden₂] at this
     linarith only [this, hγ0]
-  refine ⟨fun p hp ↦ (hcov γ hγ0 hγγ₁ p hp.1 hp.2).1, fun u hu hmargin p ht hs ↦ ?_⟩
+  refine ⟨fun p hp ↦ (hcov γ hγ0 hγγ₁ p hp.1 hp.2).1, fun p ht hs u hu hlev hm ↦ ?_⟩
   obtain ⟨-, y, e, hpS, hy, hd, hds, hK, ha, hread⟩ := hcov γ hγ0 hγγ₁ p ht hs
   -- `u ∘ Φ⁻¹` is `C²` at `Φ p`, and its levels are read in the chart at `y`.
   obtain ⟨hu', hsymm, hep, hcomp⟩ := hread u hu
   rw [isManifoldLeviPosLevelAt_iff_of_mem_maximalAtlas
     (IsManifold.chart_mem_maximalAtlas y) hy hu', hsymm, hep]
-  obtain ⟨hlev, hm⟩ := hmargin p ht hs
   set a := ‖conjWirtingerDeriv e p‖
   set d₂ := ‖fderiv ℝ (fderiv ℝ u) p‖
   set D := max d₂ ‖fderiv ℝ u p‖
@@ -488,6 +495,83 @@ theorem isManifoldLeviPosLevelAt_comp_modelChart_symm [IsManifold 𝓘(ℂ, E) 2
       mul_le_mul_of_nonneg_right hγX (by positivity)
     rw [hXdef] at h₃
     linarith only [h₁, h₃]
+
+/-- **Margins of levels carried to the manifold by the chart along a disc.** Let `Φ` be a smooth
+partial diffeomorphism from the model space `ℂᵏ × ℂᵐ` to the complex manifold `M` that is
+holomorphic to order `N` along the core (`IsHolomorphicToOrderAlongCore`), as
+`SymplecticGeometry.exists_modelChart` gives it. Let `c > 0` and `N₀ + 2 ≤ N`. Then there is
+`γ₀ ∈ (0, 1]` such that, for `0 < γ < γ₀`, the handle `{p | t p ≤ γ² ∧ s p ≤ (1 + γ)²}` lies in
+the source of `Φ`, and for every `C²` function `u` on the model space and every point `p` of the
+handle, the margin `IsLeviPosLevelMarginAt (c γ ^ N₀) u p` of the level of `u` through `p` makes
+the Levi form of `u ∘ Φ⁻¹` at `Φ p` positive on the complex tangencies of the level of
+`u ∘ Φ⁻¹` through `Φ p`. The margin is asked at `p` alone, so `u` may depend on `p`. Here
+`(s, t) = shape p`. -/
+theorem isManifoldLeviPosLevelAt_comp_modelChart_symm_of_isLeviPosLevelMarginAt
+    (hΦ : IsHolomorphicToOrderAlongCore N Φ)
+    {c : ℝ} (hc : 0 < c) {N₀ : ℕ} (hN : N₀ + 2 ≤ N) :
+    ∃ γ₀ ∈ Ioc (0 : ℝ) 1, ∀ γ ∈ Ioo 0 γ₀,
+      {p | (shape p).2 ≤ γ ^ 2 ∧ (shape p).1 ≤ (1 + γ) ^ 2} ⊆ Φ.source ∧
+      ∀ p, (shape p).2 ≤ γ ^ 2 → (shape p).1 ≤ (1 + γ) ^ 2 →
+        ∀ u : EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m) → ℝ, ContDiff ℝ 2 u →
+          IsLeviPosLevelMarginAt (c * γ ^ N₀) u p →
+          IsManifoldLeviPosLevelAt E (u ∘ Φ.symm) (Φ p) := by
+  obtain ⟨γ₀, hγ₀, hstep⟩ :=
+    isManifoldLeviPosLevelAt_comp_modelChart_symm_of_le Φ hΦ (c := c / 9) (by positivity) hN
+  refine ⟨γ₀, hγ₀, fun γ hγ ↦ ⟨(hstep γ hγ).1, fun p ht hs u hu hmargin ↦ ?_⟩⟩
+  have hε : 0 < c * γ ^ N₀ := mul_pos hc (pow_pos hγ.1 _)
+  -- The normalization `q = g (u - u p)` of `u` at `p`, with the margin `c / 9 γ ^ N₀` at `p`.
+  obtain ⟨β, hDq, hlev, hm⟩ := hmargin.exists_isLeviPosLevelAt_exp_mul_sub hu.contDiffAt hε
+  set g : EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m) → ℝ :=
+    fun y ↦ Real.exp (β (y - p))
+  have hg : ContDiff ℝ 2 g := by fun_prop
+  have hq := (hstep γ hγ).2 p ht hs (fun y ↦ g y * (u y - u p)) (hg.mul (hu.sub contDiff_const))
+    hlev fun v h₁ h₂ ↦ by
+      rw [hDq] at h₁ h₂
+      have h := hm v h₁ h₂
+      rwa [mul_div_right_comm] at h
+  -- On `M`, `q ∘ Φ⁻¹` is `(g ∘ Φ⁻¹) (u ∘ Φ⁻¹ - u p)`, where `g ∘ Φ⁻¹ = 1` at `Φ p`.
+  have hpΦ : p ∈ Φ.source := (hstep γ hγ).1 ⟨ht, hs⟩
+  have hleft : Φ.symm (Φ p) = p := Φ.left_inv hpΦ
+  have hsymm : ContMDiffAt 𝓘(ℝ, E) 𝓘(ℝ, EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m)) 2
+      Φ.symm (Φ p) :=
+    (Φ.symm.contMDiffOn.contMDiffAt (Φ.open_target.mem_nhds (Φ.map_source hpΦ))).of_le (by simp)
+  have hcomp {f : EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m) → ℝ}
+      (hf : ContDiff ℝ 2 f) : ContMDiffAt 𝓘(ℝ, E) 𝓘(ℝ) 2 (f ∘ Φ.symm) (Φ p) :=
+    hf.contMDiff.contMDiffAt.comp _ hsymm
+  have hfun : (fun y ↦ g y * (u y - u p)) ∘ Φ.symm =
+      (g ∘ Φ.symm) * fun y ↦ (u ∘ Φ.symm) y - u p := rfl
+  rwa [hfun, isManifoldLeviPosLevelAt_mul_iff_of_eq_zero ((hcomp hu).sub contMDiffAt_const)
+    (hcomp hg) (by rw [Function.comp_apply, hleft, sub_self]) (Real.exp_pos _),
+    isManifoldLeviPosLevelAt_sub_const_iff] at hq
+
+/-- **`J`-convex levels carried to the manifold by the chart along a disc.** Let `Φ` be a smooth
+partial diffeomorphism from the model space `ℂᵏ × ℂᵐ` to the complex manifold `M` that is
+holomorphic to order `N` along the core (`IsHolomorphicToOrderAlongCore`), as
+`SymplecticGeometry.exists_modelChart` gives it. Let `c > 0` and `N₀ + 2 ≤ N`. Then there is
+`γ₀ ∈ (0, 1]` such that, for `0 < γ < γ₀`, the handle `{p | t p ≤ γ² ∧ s p ≤ (1 + γ)²}` lies in
+the source of `Φ`, and for every `C²` function `u` on the model space whose Levi form at each
+point `p` of the handle is positive on the complex tangencies of the level of `u` through `p`, with
+`c γ ^ N₀ max ‖D²u p‖ ‖Du p‖ ‖v‖² ≤ Re L(u)(p)(v, v)` for those `v` with `Du p v = 0` and
+`Du p (i v) = 0`, the Levi form of `u ∘ Φ⁻¹` at `Φ p` is positive on the complex tangencies of the
+level of `u ∘ Φ⁻¹` through `Φ p`, for every `p` in the handle. Here `(s, t) = shape p`. -/
+theorem isManifoldLeviPosLevelAt_comp_modelChart_symm
+    (hΦ : IsHolomorphicToOrderAlongCore N Φ)
+    {c : ℝ} (hc : 0 < c) {N₀ : ℕ} (hN : N₀ + 2 ≤ N) :
+    ∃ γ₀ ∈ Ioc (0 : ℝ) 1, ∀ γ ∈ Ioo 0 γ₀,
+      {p | (shape p).2 ≤ γ ^ 2 ∧ (shape p).1 ≤ (1 + γ) ^ 2} ⊆ Φ.source ∧
+      ∀ u : EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m) → ℝ, ContDiff ℝ 2 u →
+        (∀ p, (shape p).2 ≤ γ ^ 2 → (shape p).1 ≤ (1 + γ) ^ 2 →
+          IsLeviPosLevelAt u p ∧
+          ∀ v, fderiv ℝ u p v = 0 → fderiv ℝ u p (Complex.I • v) = 0 →
+            c * γ ^ N₀ * max ‖fderiv ℝ (fderiv ℝ u) p‖ ‖fderiv ℝ u p‖ * ‖v‖ ^ 2 ≤
+              (leviForm u p v v).re) →
+        ∀ p, (shape p).2 ≤ γ ^ 2 → (shape p).1 ≤ (1 + γ) ^ 2 →
+          IsManifoldLeviPosLevelAt E (u ∘ Φ.symm) (Φ p) := by
+  obtain ⟨γ₀, hγ₀, h⟩ :=
+    isManifoldLeviPosLevelAt_comp_modelChart_symm_of_isLeviPosLevelMarginAt Φ hΦ hc hN
+  refine ⟨γ₀, hγ₀, fun γ hγ ↦ ⟨(h γ hγ).1, fun u hu hmargin p ht hs ↦ ?_⟩⟩
+  obtain ⟨hlev, hm⟩ := hmargin p ht hs
+  exact (h γ hγ).2 p ht hs u hu (hlev.isLeviPosLevelMarginAt hm)
 
 end Chart
 
