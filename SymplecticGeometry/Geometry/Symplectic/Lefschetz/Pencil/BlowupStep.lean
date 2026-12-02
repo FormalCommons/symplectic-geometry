@@ -7,6 +7,7 @@ module
 
 public import SymplecticGeometry.Geometry.Symplectic.Lefschetz.Pencil.NormalizedBaseData
 public import SymplecticGeometry.Geometry.Symplectic.Blowup.Normalized.Orientation
+public import SymplecticGeometry.Geometry.Manifold.Diffeomorph.Blowdown
 import SymplecticGeometry.Geometry.Symplectic.Lefschetz.Pencil.BlowupCritical
 import SymplecticGeometry.Geometry.Symplectic.Lefschetz.Pencil.FiberClosure
 import SymplecticGeometry.Geometry.Manifold.Complex.Blowup.AlmostComplex
@@ -70,9 +71,10 @@ and normalized base data, and `b₀ ∈ B`. Then there are a compact connected H
 `X` modelled on `Fin 2 → ℂ`, a symplectic form `σ'` on it, compatible with an almost complex
 structure `J'`, a Lefschetz pencil `π'` for `(σ', J')` with base locus `B'`, where
 `B'.card + 1 = B.card`, which has normalized base data, and a map `β : X → M` such that:
-* `β` is smooth and pseudoholomorphic from `J'` to `J`;
-* there is a closed set `E ⊆ X` with `β '' E = {b₀}`, such that `β` restricts to a
-  diffeomorphism from `Eᶜ` onto `{b₀}ᶜ`, and `π' x = π (β x)` at every `x ∉ E ∪ B'`;
+* `β` is pseudoholomorphic from `J'` to `J`;
+* `β` is a smooth blowdown (`SymplecticGeometry.IsBlowdown`) with an exceptional set `E` over
+  `{b₀}`: `E` is closed, `β '' E = {b₀}`, and `β` restricts to a diffeomorphism from `Eᶜ`
+  onto `{b₀}ᶜ`; and `π' x = π (β x)` at every `x ∉ E ∪ B'`;
 * `β` maps `B'` bijectively onto `B \ {b₀}`, and the critical points of `π'` bijectively onto
   those of `π`;
 * for each `t`, `β` restricts to a homeomorphism from the fibre closure of `π'` over `t` onto
@@ -90,11 +92,8 @@ theorem IsNormalizedBaseData.exists_blowup (hσ : σ.IsSymplectic) (hP : IsLefsc
       σ'.Compatible J' ∧ IsLefschetzPencil σ' J' B' π' ∧ B'.card + 1 = B.card ∧
       (∃ (δ' : ℝ) (ψ' : X → StdSpace (Fin 2) → X) (g' : X → GL (Fin 2) ℂ),
         IsNormalizedBaseData σ' J' B' π' δ' ψ' g') ∧
-      ContMDiff 𝓘(ℝ, Fin 2 → ℂ) 𝓘(ℝ, Fin 2 → ℂ) ∞ β ∧ IsPseudoholomorphic J' J β ∧
-      (∃ E : Set X, IsClosed E ∧ β '' E = {b₀} ∧
-        (∃ (U : TopologicalSpace.Opens X) (V : TopologicalSpace.Opens M),
-          (U : Set X) = Eᶜ ∧ (V : Set M) = {b₀}ᶜ ∧
-          ∃ e : U ≃ₘ^∞⟮𝓘(ℝ, Fin 2 → ℂ), 𝓘(ℝ, Fin 2 → ℂ)⟯ V, ∀ x, (e x : M) = β x) ∧
+      IsPseudoholomorphic J' J β ∧
+      (∃ E : Set X, IsBlowdown 𝓘(ℝ, Fin 2 → ℂ) 𝓘(ℝ, Fin 2 → ℂ) ∞ β E {b₀} ∧
         ∀ x : B'.complOpens, (x : X) ∉ E → ∃ y : B.complOpens, (y : M) = β x ∧ π' x = π y) ∧
       BijOn β B' (B.erase b₀ : Set M) ∧
       BijOn β (Subtype.val '' criticalSet 𝓘(ℝ, Fin 2 → ℂ) 𝓘(ℝ, Fin 1 → ℂ) π')
@@ -126,12 +125,12 @@ theorem IsNormalizedBaseData.exists_blowup (hσ : σ.IsSymplectic) (hP : IsLefsc
     hψ.compatible_normalizedBlowupForm hh hJψ, hD.isLefschetzPencil_blowup hP hb₀ hl hε hε₁ hlε hh,
     Blowup.card_blowdownPreimage_add_one hb₀,
     ⟨_, _, _, hD.blowup hb₀ hψ hh hJψ (image_mono (closedBall_subset_ball hlε))⟩,
-    Blowup.contMDiff_blowdown_real c, Blowup.isPseudoholomorphic_blowdown c J _,
-    ⟨Blowup.exceptionalDivisor c, Blowup.isClosed_exceptionalDivisor c,
-      Blowup.image_blowdown_exceptionalDivisor c,
-      ⟨Blowup.offDivisorOpens c, Blowup.puncturedOpens c, Blowup.coe_offDivisorOpens c,
-        Blowup.coe_puncturedOpens c,
-        Blowup.blowdownRealDiffeomorph c, Blowup.coe_blowdownRealDiffeomorph_apply c⟩, ?_⟩,
+    Blowup.isPseudoholomorphic_blowdown c J _,
+    ⟨Blowup.exceptionalDivisor c, ⟨Blowup.contMDiff_blowdown_real c,
+      Blowup.isClosed_exceptionalDivisor c, Blowup.image_blowdown_exceptionalDivisor c,
+      Blowup.offDivisorOpens c, Blowup.puncturedOpens c, Blowup.coe_offDivisorOpens c,
+      Blowup.coe_puncturedOpens c,
+      Blowup.blowdownRealDiffeomorph c, Blowup.coe_blowdownRealDiffeomorph_apply c⟩, ?_⟩,
     Blowup.bijOn_blowdown_blowdownPreimage B, Blowup.bijOn_blowdown_criticalSet_pencilMap hπ hb₀,
     fun t ↦ ⟨Blowup.fiberClosureHomeomorph c π (g b₀) t hb₀ hπs hπ,
       Blowup.coe_fiberClosureHomeomorph_apply hb₀ hπs hπ⟩,
