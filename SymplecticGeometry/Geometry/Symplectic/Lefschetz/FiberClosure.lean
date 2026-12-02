@@ -21,8 +21,6 @@ import SymplecticGeometry.Topology.VectorBundle.OrthonormalFrame
 public import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.SymplecticSurface
 public import SymplecticGeometry.AlgebraicTopology.Cohomology.FundamentalClass
 import SymplecticGeometry.Algebra.Module.IntSMul
-import SymplecticGeometry.Algebra.Category.ModuleCat.ULiftTensor
-import TauCeti.AlgebraicTopology.Cohomology.GradedCommutativity
 
 /-!
 # The fibre closures of Donaldson's pencils
@@ -72,7 +70,8 @@ under `Lefschetz/Perturbation/` prove about their fibre closures.
   `TauCeti.SmoothTwoForm.IsNondegenerate`) for the class `-k a`, with
   `⟨c₁, i_*[Z]⟩ = ⟨(-k a) ⌣ c₁, [M]⟩`
   (`TauCeti.HomologicalOrientation.evalFundamentalClass_singularCup_of_singularCap_eq`) and the
-  graded commutativity of the cup product (`TopCat.singularCup_gradedComm`). Because of the sign
+  symmetry of the cup pairing in even degree
+  (`TauCeti.HomologicalOrientation.uliftCupPairing_comm`). Because of the sign
   of the class, the last term has the sign opposite to the usual one; `ERRATA.md` records this.
 
 The class `-k a` is the Euler class of the `k`-th power of the prequantum bundle
@@ -508,12 +507,7 @@ theorem two_mul_genus_sub_two (hE : finrank ℝ E = 4) (hE' : finrank ℝ E' = 2
       ((hσ.volumeOrientation (n := 2) hE).toHomologicalOrientation (n := 3) hE
       ).uliftCupPairing hE (p := 2) (q := 2) rfl a
         (-firstChernClass G (J.toContMDiff ⊤).toContinuousComplexStructure.Fiber) := by
-    rw [HomologicalOrientation.uliftCupPairing_apply,
-      HomologicalOrientation.uliftCupPairing_apply]
-    congr 2
-    simpa using (TopCat.of M).singularCup_gradedComm ℤ integralCoeffComul_comm
-      (μ := (ModuleCat.uliftTensorSelfIso ℤ).hom) (μ' := (ModuleCat.uliftTensorSelfIso ℤ).hom)
-      (IsCommMonObj.mul_comm _) rfl a _
+    exact HomologicalOrientation.uliftCupPairing_comm _ hE even_two rfl _ _
   rw [hK]
   simp only [map_neg, map_zsmul, LinearMap.neg_apply, LinearMap.smul_apply, smul_eq_mul]
   ring

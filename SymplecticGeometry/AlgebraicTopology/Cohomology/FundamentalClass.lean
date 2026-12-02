@@ -9,6 +9,7 @@ public import SymplecticGeometry.AlgebraicTopology.Cohomology.IntegralCohomology
 public import TauCeti.AlgebraicTopology.Cohomology.Cap.Kronecker
 public import TauCeti.AlgebraicTopology.Cohomology.CompactSupport.Duality.Manifold
 public import TauCeti.AlgebraicTopology.Cohomology.FundamentalClass
+public import TauCeti.AlgebraicTopology.Cohomology.Cup.Pairing
 import SymplecticGeometry.AlgebraicTopology.Cohomology.Cap.IntegralKronecker
 import TauCeti.Geometry.Manifold.Topology
 
@@ -44,7 +45,10 @@ because a connected manifold is path connected.
   `TauCeti.HomologicalOrientation.evalFundamentalClass_id_injective`: two classes of `Hⁿ(N; L)`
   with the same evaluation on `[N]` are equal.
 * `TauCeti.HomologicalOrientation.uliftCupPairing`: for `p + q = n`, the integral cup pairing
-  `(a, b) ↦ ⟨a ⌣ b, [N]⟩` on classes with values in `ULift ℤ`, read in `ℤ`.
+  `(a, b) ↦ ⟨a ⌣ b, [N]⟩` on classes with values in `ULift ℤ`, read in `ℤ`; it is Tau Ceti's
+  `TauCeti.HomologicalOrientation.cupPairing` through `TopCat.uliftIntegralCohomologyIso`
+  (`TauCeti.HomologicalOrientation.uliftCupPairing_eq_cupPairing`), hence symmetric in even
+  degree (`TauCeti.HomologicalOrientation.uliftCupPairing_comm`).
 * `TauCeti.HomologicalOrientation.evalFundamentalClass_id_singularCup_self_eq_of_singularCap_eq`:
   for classes `a`, `b` with values in `ULift ℤ` and `[N] ⌢ a = [N] ⌢ b`,
   `⟨a ⌣ a, [N]⟩ = ⟨b ⌣ b, [N]⟩`.
@@ -139,7 +143,9 @@ coefficients and cochain values `ULift ℤ`, the cup product taken along the dia
 `ULift.down`.
 
 Tau Ceti's `TauCeti.HomologicalOrientation.cupPairing` is the analogous pairing on
-`TopCat.integralCohomology`, whose cochain values are `ℤ` rather than `ULift ℤ`, and
+`TopCat.integralCohomology`, whose cochain values are `ℤ` rather than `ULift ℤ`; the two agree
+through `TopCat.uliftIntegralCohomologyIso`
+(`TauCeti.HomologicalOrientation.uliftCupPairing_eq_cupPairing`). The library's
 `TauCeti.HomologicalOrientation.intersectionForm` is the pairing over a ring `k` with
 coefficients `𝟙_ (ModuleCat k)`. -/
 noncomputable def uliftCupPairing {p q : ℕ} (h : p + q = n) :
@@ -174,6 +180,27 @@ theorem uliftCupPairing_apply {p q : ℕ} (h : p + q = n)
         ((TopCat.of N).singularCup ℤ integralCoeffComul (ModuleCat.uliftTensorSelfIso ℤ).hom
           p q n h a b)).down :=
   (rfl)
+
+/-- The integral cup pairing in degree `k`, `k + k = n`, is Tau Ceti's cup pairing
+`TauCeti.HomologicalOrientation.cupPairing` of the images of the classes in integral cohomology
+under `TopCat.uliftIntegralCohomologyIso`. -/
+theorem uliftCupPairing_eq_cupPairing {k : ℕ} (h : k + k = n)
+    (a b : (TopCat.of N).singularCohomology (ModuleCat.of ℤ (ULift.{0} ℤ)) ℤ
+      (ModuleCat.of ℤ (ULift.{0} ℤ)) k) :
+    o.uliftCupPairing hn h a b =
+      o.cupPairing hn (ContinuousMap.id N) k h (((TopCat.of N).uliftIntegralCohomologyIso k).hom a)
+        (((TopCat.of N).uliftIntegralCohomologyIso k).hom b) := by
+  rw [uliftCupPairing_apply, cupPairing_apply, ← TopCat.uliftIntegralCohomologyIso_singularCup,
+    evalFundamentalClass_uliftIntegralCohomologyIso_hom]
+
+/-- The integral cup pairing is symmetric in even degree: for `k` even and `k + k = n`,
+`⟨a ⌣ b, [N]⟩ = ⟨b ⌣ a, [N]⟩`. -/
+theorem uliftCupPairing_comm {k : ℕ} (hk : Even k) (h : k + k = n)
+    (a b : (TopCat.of N).singularCohomology (ModuleCat.of ℤ (ULift.{0} ℤ)) ℤ
+      (ModuleCat.of ℤ (ULift.{0} ℤ)) k) :
+    o.uliftCupPairing hn h a b = o.uliftCupPairing hn h b a := by
+  rw [uliftCupPairing_eq_cupPairing, uliftCupPairing_eq_cupPairing]
+  exact (o.isSymm_cupPairing hn (ContinuousMap.id N) hk h).eq _ _
 
 /-- **The integral cup square on the fundamental class depends only on the cap product.** For a
 compact oriented `n`-manifold `N` and classes `a`, `b` of degree `p`, `p + p = n`, with chain
