@@ -217,24 +217,49 @@ variable (hn : Module.finrank ℝ E = n + 1)
               (mfderiv ((IB.prod (𝓡 1)).prod 𝓘(ℝ)) I (tubePolarMap Ψ hs h0) p v)) =
           (spherePrimitive k (hα.mpullback_pullbackLift f)).val p ![v])
 
-include hn hk hα hασ hcurv hτ hΨ hs h0 hσ hh hbandr hprim in
+/-! ### The gluing data
+
+The rest of this section, apart from `section Compact`, shares the following hypotheses on the
+gluing data `ι`, `ε` and `e`, as section variables:
+* `hε`, `hkε`, `hsrc`, `he`, `hι`, `hpq`: `0 < ε`, `π k ε² < 1`,
+  `discBundlePolar (φ, r) ∈ Ψ.source` for `r ∈ [0, ε]`, `ι (e φ) = Ψ (discBundlePolar (φ, ε))`,
+  `ι` lands in `nonzeroOpens hs`, and `(φ, r) ∈ polarQuotientOpens` for `0 < r ≤ ε`;
+* `hεr`: `ε < r₁`;
+* `hιs`, `hισ`, `hιY`: `ι`, as a map into `nonzeroOpens hs`, is smooth, pulls `σ` back to
+  `σ_W`, and sends `Y` to `correctedLiouvilleField`.
+
+The strong filling `hW`, and with it the collar hypothesis `hcollar`, which mentions its collar,
+are not among them: `mfderiv_truncationInteriorDiffeomorph_completionField` holds for a filling
+`IsStrongFilling σW U Y` with any `U`, while `section DiscBundleEmbedding` needs `U = univ`. -/
+
+section Gluing
+
+variable (ι : C(W, M))
+  {ε : ℝ} (hε : 0 < ε) (hkε : π * k * ε ^ 2 < 1)
+  (hsrc :
+    ∀ φ, ∀ r ∈ Icc 0 ε, discBundlePolar ((f : B → M) *ᵖ P) k (φ, r) ∈ Ψ.source)
+  (e :
+    ManifoldTotalSpace Circle (Fiber ℂ (PowerModel k) (PowerBundle ((f : B → M) *ᵖ P) k) ℂ)
+      ≃ₘ⟮IB.prod (𝓡 1), 𝓡 n⟯ (𝓡∂ (n + 1)).boundary W)
+  (he : ∀ φ, ι (e φ) = Ψ (discBundlePolar ((f : B → M) *ᵖ P) k (φ, ε)))
+  (hι : ∀ p, ι p ∈ nonzeroOpens hs)
+  (hpq : ∀ φ, ∀ r ∈ Ioc 0 ε, (φ, r) ∈ polarQuotientOpens Ψ hs h0)
+  (hεr : ε < r₁)
+  (hιs : ContMDiff (𝓡∂ (n + 1)) I ∞ fun p ↦ (⟨ι p, hι p⟩ : nonzeroOpens hs))
+  (hισ : SmoothForm.mpullback _ hιs
+    (SmoothForm.mpullback (Subtype.val : nonzeroOpens hs → M) contMDiff_subtypeVal σ) = σW)
+  (hιY : ∀ p, mfderiv (𝓡∂ (n + 1)) I (fun p ↦ (⟨ι p, hι p⟩ : nonzeroOpens hs)) p (Y p) =
+    correctedLiouvilleField k α hα hs hσ hh ⟨ι p, hι p⟩)
+
+include hn hk hα hασ hcurv hτ hΨ hs h0 hσ hh hbandr hprim ι hε hkε hsrc e he hι hpq hεr hιs hισ
+  hιY in
 /-- **The interior diffeomorphism of the truncation carries the completion field to the corrected
 Liouville field.** In the setting of `isSymplecticMap_truncationInteriorDiffeomorph`, at each point
 `z` of the charted interior of the truncation `W' = {completionHeight ≤ T}`,
 `T = -log (1 - π k ε²)`, the differential of `truncationInteriorDiffeomorph` at `z` sends the
 completion field, read on that interior, to the Liouville field `X' = correctedLiouvilleField` of
 `λ' = zeroSetPrimitive α k hα hs - dh` at the image of `z`. -/
-theorem mfderiv_truncationInteriorDiffeomorph_completionField
-    (hW : IsStrongFilling σW U Y) (ι : C(W, M))
-    {ε : ℝ} (hε : 0 < ε) (hkε : π * k * ε ^ 2 < 1)
-    (hsrc :
-      ∀ φ, ∀ r ∈ Icc 0 ε, discBundlePolar ((f : B → M) *ᵖ P) k (φ, r) ∈ Ψ.source)
-    (e :
-      ManifoldTotalSpace Circle (Fiber ℂ (PowerModel k) (PowerBundle ((f : B → M) *ᵖ P) k) ℂ)
-        ≃ₘ⟮IB.prod (𝓡 1), 𝓡 n⟯ (𝓡∂ (n + 1)).boundary W)
-    (he : ∀ φ, ι (e φ) = Ψ (discBundlePolar ((f : B → M) *ᵖ P) k (φ, ε)))
-    (hι : ∀ p, ι p ∈ nonzeroOpens hs)
-    (hpq : ∀ φ, ∀ r ∈ Ioc 0 ε, (φ, r) ∈ polarQuotientOpens Ψ hs h0) (hεr : ε < r₁)
+theorem mfderiv_truncationInteriorDiffeomorph_completionField (hW : IsStrongFilling σW U Y)
     (hcollar : ∀ φ, ∀ t ∈ Ioc (-hW.collarWidth) 0, radialRadius k ε t < r₁ →
         ι (hW.collarFlow (t, e φ)) =
           Ψ (discBundlePolar ((f : B → M) *ᵖ P) k (φ, radialRadius k ε t)))
@@ -242,12 +267,7 @@ theorem mfderiv_truncationInteriorDiffeomorph_completionField
     (hband :
       ∀ p φ, ∀ r ∈ Ioo 0 ε, ι p ≠ Ψ (discBundlePolar ((f : B → M) *ᵖ P) k (φ, r)))
     (hcover : ∀ y : nonzeroOpens hs, (y : M) ∈ range ι ∨
-        ∃ φ, ∃ r ∈ Ioo 0 ε, Ψ (discBundlePolar ((f : B → M) *ᵖ P) k (φ, r)) = y)
-    (hιs : ContMDiff (𝓡∂ (n + 1)) I ∞ fun p ↦ (⟨ι p, hι p⟩ : nonzeroOpens hs))
-    (hισ : SmoothForm.mpullback _ hιs
-      (SmoothForm.mpullback (Subtype.val : nonzeroOpens hs → M) contMDiff_subtypeVal σ) = σW)
-    (hιY : ∀ p, mfderiv (𝓡∂ (n + 1)) I (fun p ↦ (⟨ι p, hι p⟩ : nonzeroOpens hs)) p (Y p) =
-      correctedLiouvilleField k α hα hs hσ hh ⟨ι p, hι p⟩) :
+        ∃ φ, ∃ r ∈ Ioo 0 ε, Ψ (discBundlePolar ((f : B → M) *ᵖ P) k (φ, r)) = y) :
     letI := hW.truncationChartedSpace (neg_log_one_sub_pi_mul_sq_pos (Int.cast_pos.2 hk) hε hkε).le
     haveI := hW.isManifold_truncationChartedSpace
       (neg_log_one_sub_pi_mul_sq_pos (Int.cast_pos.2 hk) hε hkε).le
@@ -292,14 +312,13 @@ theorem mfderiv_truncationInteriorDiffeomorph_completionField
       hσ hh hbandr hprim hW ι hε hkε hsrc e he hι hιs hισ hιY hεr hcollar hpq hιinj hband hcover)
     hZ (interior_correctedLiouvilleField hα hs hσ hh)
 
-include hα hs h0 hh hprim in
+include hα hs h0 hh hprim hε hεr in
 omit [FiniteDimensional ℝ E] [I.Boundaryless] [T2Space M] in
 /-- On the slice `r = ε` inside `polarQuotientOpens`, with `0 < ε < r₁`, the tube hypothesis
 `hprim` says that the slice `φ ↦ Ψ (discBundlePolar (φ, ε))` pulls the corrected primitive
 `λ' = zeroSetPrimitive α k hα hs - dh` back to the pull-back of `spherePrimitive` along
 `φ ↦ (φ, ε)`. -/
 private theorem correctedPrimitive_apply_mfderiv_slice
-    {ε : ℝ} (hε : 0 < ε) (hεr : ε < r₁)
     (φ : ManifoldTotalSpace Circle (Fiber ℂ (PowerModel k) (PowerBundle ((f : B → M) *ᵖ P) k) ℂ))
     (hφ : (φ, ε) ∈ polarQuotientOpens Ψ hs h0) (x : TangentSpace (IB.prod (𝓡 1)) φ) :
     (zeroSetPrimitive α k hα hs - mextDerivₗ I 0 (SmoothForm.ofFunction
@@ -337,42 +356,21 @@ private theorem correctedPrimitive_apply_mfderiv_slice
 The results from here up to `section Compact` are about `flowOutMap` and `discBundleEmbedding`
 for a compact `W` whose field `Y` is Liouville on all of `W`. Each of their statements includes
 the tube hypotheses `hn`, `hk`, `hα`, `hασ`, `hcurv`, `hτ`, `hΨ`, `hs`, `h0`, `hσ`, `hh`,
-`hbandr` and `hprim` (not `hzero` or `hr₁`), and the following section variables:
+`hbandr` and `hprim` (not `hzero` or `hr₁`), all the gluing hypotheses of `section Gluing`,
+and the following section variables:
 * `hW`: `(W, σ_W, Y)` is a strong filling with `Y` Liouville on all of `W`;
-* `hε`, `hkε`, `hsrc`, `he`, `hι`, `hpq`: the gluing data `ι`, `ε` and `e`, with
-  `0 < ε`, `π k ε² < 1`, `discBundlePolar (φ, r) ∈ Ψ.source` for `r ∈ [0, ε]`,
-  `ι (e φ) = Ψ (discBundlePolar (φ, ε))`, `ι` landing in `nonzeroOpens hs`, and
-  `(φ, r) ∈ polarQuotientOpens` for `0 < r ≤ ε`;
-* `hεr`, `hcollar`: `ε < r₁`, and `ι` sends the collar point `Φ (t, e φ)` to
-  `Ψ (discBundlePolar (φ, radialRadius k ε t))` where that radius is `< r₁`;
-* `hιs`, `hισ`, `hιY`: `ι`, as a map into `nonzeroOpens hs`, is smooth, pulls `σ` back to
-  `σ_W`, and sends `Y` to `correctedLiouvilleField`. -/
+* `hcollar`: `ι` sends the collar point `Φ (t, e φ)` to
+  `Ψ (discBundlePolar (φ, radialRadius k ε t))` where that radius is `< r₁`. -/
 
 section DiscBundleEmbedding
 
-variable [CompactSpace W]
-  (hW : IsStrongFilling σW univ Y) (ι : C(W, M))
-  {ε : ℝ} (hε : 0 < ε) (hkε : π * k * ε ^ 2 < 1)
-  (hsrc :
-    ∀ φ, ∀ r ∈ Icc 0 ε, discBundlePolar ((f : B → M) *ᵖ P) k (φ, r) ∈ Ψ.source)
-  (e :
-    ManifoldTotalSpace Circle (Fiber ℂ (PowerModel k) (PowerBundle ((f : B → M) *ᵖ P) k) ℂ)
-      ≃ₘ⟮IB.prod (𝓡 1), 𝓡 n⟯ (𝓡∂ (n + 1)).boundary W)
-  (he : ∀ φ, ι (e φ) = Ψ (discBundlePolar ((f : B → M) *ᵖ P) k (φ, ε)))
-  (hι : ∀ p, ι p ∈ nonzeroOpens hs)
-  (hpq : ∀ φ, ∀ r ∈ Ioc 0 ε, (φ, r) ∈ polarQuotientOpens Ψ hs h0)
-  (hεr : ε < r₁)
+variable [CompactSpace W] (hW : IsStrongFilling σW univ Y)
   (hcollar : ∀ φ, ∀ t ∈ Ioc (-hW.collarWidth) 0, radialRadius k ε t < r₁ →
       ι (hW.collarFlow (t, e φ)) =
         Ψ (discBundlePolar ((f : B → M) *ᵖ P) k (φ, radialRadius k ε t)))
-  (hιs : ContMDiff (𝓡∂ (n + 1)) I ∞ fun p ↦ (⟨ι p, hι p⟩ : nonzeroOpens hs))
-  (hισ : SmoothForm.mpullback _ hιs
-    (SmoothForm.mpullback (Subtype.val : nonzeroOpens hs → M) contMDiff_subtypeVal σ) = σW)
-  (hιY : ∀ p, mfderiv (𝓡∂ (n + 1)) I (fun p ↦ (⟨ι p, hι p⟩ : nonzeroOpens hs)) p (Y p) =
-    correctedLiouvilleField k α hα hs hσ hh ⟨ι p, hι p⟩)
 
-include hn hk hα hασ hcurv hτ hΨ hs h0 hσ hh hbandr hprim hW ι hε hkε hsrc e he hι hpq hεr
-  hcollar hιs hισ hιY
+include hn hk hα hασ hcurv hτ hΨ hs h0 hσ hh hbandr hprim ι hε hkε hsrc e he hι hpq hεr hιs
+  hισ hιY hW hcollar
 
 /-- Along the flow-out `(φ, u) ↦ ψ_u (0, e φ)` of the boundary of the completion, where `ψ` is
 the flow of the completion field, the map `flowOutMap` pulls the corrected primitive `λ'` back to
@@ -512,10 +510,10 @@ theorem correctedPrimitive_apply_mfderiv_flowOutMap
       ⟨_, flowOutMap_mem_nonzeroOpens f hW ι e hk hε hkε hsrc he hs h0 hι hpq p.1 hT⟩ :=
     Subtype.ext (congrFun hslice p.1)
   have h0' := correctedPrimitive_apply_mfderiv_flowOutMap_eq_exp_mul f hn hk hα hασ hcurv hτ hΨ hs
-    h0 hσ hh hbandr hprim hW ι hε hkε hsrc e he hι hpq hεr hcollar hιs hισ hιY p.1 hT
+    h0 hσ hh hbandr hprim ι hε hkε hsrc e he hι hpq hεr hιs hισ hιY hW hcollar p.1 hT
     (mfderiv (IB.prod (𝓡 1)) ((IB.prod (𝓡 1)).prod 𝓘(ℝ)) j p.1 v.1)
   rw [correctedPrimitive_apply_mfderiv_flowOutMap_eq_exp_mul f hn hk hα hασ hcurv hτ hΨ hs h0 hσ hh
-    hbandr hprim hW ι hε hkε hsrc e he hι hpq hεr hcollar hιs hισ hιY p.1 hp v, hd, hpt, h0',
+    hbandr hprim ι hε hkε hsrc e he hι hpq hεr hιs hισ hιY hW hcollar p.1 hp v, hd, hpt, h0',
     exp_zero, one_mul, hj]
 
 /-- **The disc bundle embedding pulls the corrected primitive back to the model primitive.** Under
@@ -590,7 +588,7 @@ theorem correctedPrimitive_apply_mfderiv_discBundleEmbedding_discBundlePolar
   rw [hv] at h3
   have hru : rm (φ, u) = (φ, r) := Prod.ext rfl (radialRadius_radialTime hk' hkε hr.le hkr)
   rw [hd, hpt, correctedPrimitive_apply_mfderiv_flowOutMap f hn hk hα hασ hcurv hτ hΨ hs h0 hσ hh
-    hbandr hprim hW ι hε hkε hsrc e he hι hpq hεr hcollar hιs hισ hιY (p := (φ, u)) hu w]
+    hbandr hprim ι hε hkε hsrc e he hι hpq hεr hιs hισ hιY hW hcollar (p := (φ, u)) hu w]
   refine (congrArg (fun t ↦ exp u * t) hslice).trans (h3.symm.trans ?_)
   exact apply_eq_of_tangentSpaceCast (I := (IB.prod (𝓡 1)).prod 𝓘(ℝ))
     (fun y x ↦ (spherePrimitive k (hα.mpullback_pullbackLift f)).val y ![x]) hru (v₁ := v) rfl
@@ -633,7 +631,7 @@ private theorem mpullback_discBundleEmbedding_discBundlePolar_apply
     conv_lhs => rw [show v = ![v 0] from (FinVec.etaExpand_eq v).symm]
     rw [TauCeti.mpullback_apply,
       ← correctedPrimitive_apply_mfderiv_discBundleEmbedding_discBundlePolar f hn hk hα hασ hcurv hτ
-        hΨ hs h0 hσ hh hbandr hprim hW ι hε hkε hsrc e he hι hpq hεr hcollar hιs hισ hιY φ'
+        hΨ hs h0 hσ hh hbandr hprim ι hε hkε hsrc e he hι hpq hεr hιs hισ hιY hW hcollar φ'
         hy'.1 hy'.2 (v 0)]
     have hpt : g' (φ', r') = ⟨g (φ', r'), hgO _ hy⟩ := Subtype.ext hgy.eq_of_nhds
     rw [hpt]
@@ -706,7 +704,7 @@ theorem isSymplecticMap_discBundleEmbedding :
       ← mpullback_comp_at hDd ((contMDiff_subtypeVal (n := 1)).mdifferentiableAt one_ne_zero),
       hev.mpullback_eq]
     refine (mpullback_discBundleEmbedding_discBundlePolar_apply f hn hk hα hασ hcurv hτ hΨ hs h0 hσ
-      hh hbandr hprim hW ι hε hkε hsrc e he hι hpq hεr hcollar hιs hισ hιY φ hr hkr).trans ?_
+      hh hbandr hprim ι hε hkε hsrc e he hι hpq hεr hιs hισ hιY hW hcollar φ hr hkr).trans ?_
     rw [← mpullback_sphereScale_modelForm_eq_mextDerivₗ_spherePrimitive hk.ne'
       (hα.mpullback_pullbackLift f) hcurv, SmoothForm.coe_mpullback]
 
@@ -734,8 +732,8 @@ theorem isSymplecticMap_discBundleEmbeddingDiffeomorph
     funext (coe_discBundleEmbeddingDiffeomorph_apply f hW ι e hk hε hkε hsrc he hs h0 hι hpq _
       hεr hcollar hιinj hband)
   rw [SmoothTwoForm.isSymplecticMap_mpullback_iff_comp contMDiff_subtypeVal Θ.contMDiff, hΘ]
-  exact isSymplecticMap_discBundleEmbedding f hn hk hα hασ hcurv hτ hΨ hs h0 hσ hh hbandr hprim hW ι
-    hε hkε hsrc e he hι hpq hεr hcollar hιs hισ hιY
+  exact isSymplecticMap_discBundleEmbedding f hn hk hα hασ hcurv hτ hΨ hs h0 hσ hh hbandr hprim ι hε
+    hkε hsrc e he hι hpq hεr hιs hισ hιY hW hcollar
 
 /-- **The complement of the disc bundle embedding is the forward-complete set of the corrected
 field.** Under the hypotheses of this section, with `ι` injective and missing the image under
@@ -788,7 +786,7 @@ theorem notMem_image_discBundleEmbedding_iff
       finrank_euclideanSpace_fin (by simp) hW.contMDiff_completionHeight _ w
   have hqZ (w) : mfderiv (𝓡 (n + 1)) I q w (Z w) = correctedLiouvilleField k α hα hs hσ hh (q w) :=
     mfderiv_truncationInteriorDiffeomorph_completionField f hn hk hα hασ hcurv hτ hΨ hs h0 hσ hh
-      hbandr hprim hW ι hε hkε hsrc e he hι hpq hεr hcollar hιinj hband hcover hιs hισ hιY w
+      hbandr hprim ι hε hkε hsrc e he hι hpq hεr hιs hισ hιY hW hcollar hιinj hband hcover w
   -- The trajectory of a point of the completion is an integral curve of the completion field.
   have hflow (z : hW.Completion) :
       IsMIntegralCurveOn (fun t ↦ flowOf hW.completionField t z) hW.completionField univ :=
@@ -875,6 +873,8 @@ theorem notMem_image_discBundleEmbedding_iff
 
 end DiscBundleEmbedding
 
+end Gluing
+
 /-! The theorem below quantifies over fillings in the universe of `M` and needs `B` and `M`
 compact. It includes all the tube hypotheses. -/
 
@@ -948,10 +948,10 @@ theorem exists_isStrongFilling_and_discBundleOpens_diffeomorph_nonzeroOpens :
       hcollar hιinj hband y
   refine ⟨_, Θ, fun b ↦ ?_,
     isSymplecticMap_discBundleEmbeddingDiffeomorph f hn hk hα hασ hcurv hτ hΨ hs h0 hσ hh hbandr
-      hprim hW ι hε hkε hsrc e he hι hpq hεr hcollar hιs hισ hιY hιinj hband,
+      hprim ι hε hkε hsrc e he hι hpq hεr hιs hισ hιY hW hcollar hιinj hband,
     fun φ r hr hkr ↦ ?_,
-    notMem_image_discBundleEmbedding_iff f hn hk hα hασ hcurv hτ hΨ hs h0 hσ hh hbandr hprim hW ι hε
-      hkε hsrc e he hι hpq hεr hcollar hιs hισ hιY hιinj hband hcover⟩
+    notMem_image_discBundleEmbedding_iff f hn hk hα hασ hcurv hτ hΨ hs h0 hσ hh hbandr hprim ι hε
+      hkε hsrc e he hι hpq hεr hιs hισ hιY hW hcollar hιinj hband hcover⟩
   · rw [hΘ, discBundleEmbedding_discBundleZeroSection]
   · have hx := discBundleEmbedding_discBundlePolar_mem_nonzeroOpens f hW ι e hk hε hkε hsrc he hs
       h0 hι hpq φ hr hkr
@@ -961,7 +961,7 @@ theorem exists_isStrongFilling_and_discBundleOpens_diffeomorph_nonzeroOpens :
       fun p ↦ discBundleEmbedding f hW ι e hk hε hkε hsrc he
         (discBundlePolar ((f : B → M) *ᵖ P) k p) from funext fun p ↦ hΘ _]
     exact correctedPrimitive_apply_mfderiv_discBundleEmbedding_discBundlePolar f hn hk hα hασ hcurv
-      hτ hΨ hs h0 hσ hh hbandr hprim hW ι hε hkε hsrc e he hι hpq hεr hcollar hιs hισ hιY φ hr
+      hτ hΨ hs h0 hσ hh hbandr hprim ι hε hkε hsrc e he hι hpq hεr hιs hισ hιY hW hcollar φ hr
       hkr v
 
 end Compact
