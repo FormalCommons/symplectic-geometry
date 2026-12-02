@@ -13,6 +13,7 @@ public import TauCeti.Geometry.Symplectic.Manifold.AlmostComplex.Basic
 public import Mathlib.LinearAlgebra.Projectivization.Action
 public import SymplecticGeometry.Geometry.Manifold.ModelTransport.Remodel
 public import TauCeti.Geometry.Symplectic.Manifold.AlmostComplex.Pullback
+import SymplecticGeometry.Geometry.Manifold.Diffeomorph.Basic
 import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.OpenSubset
 import SymplecticGeometry.Geometry.Symplectic.IsotopyExtension.Ball.Comp
 import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.Pullback
@@ -245,7 +246,8 @@ theorem isNormalizedBaseData_pullback_iff {τ : SmoothTwoForm I' Y}
     ext b
     simp
   rwa [SmoothForm.mpullback_symm_mpullback, SmoothAlmostComplexStructure.pullback_symm_pullback,
-    Function.comp_assoc, Diffeomorph.subtype_comp_symm_subtype, Function.comp_id, hψ, hg] at h'
+    Function.comp_assoc, ← Diffeomorph.subtype_symm, Diffeomorph.self_comp_symm,
+    Function.comp_id, hψ, hg] at h'
 
 variable (Φ : H ≃ₘ⟮I, I'⟯ H') (B : Finset (Remodel Φ X))
 
