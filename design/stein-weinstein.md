@@ -2264,7 +2264,10 @@ containing `ι '' closedBall 0 1`:
        - `exists_modelSurround` (issue #9007), by steps 1, 5 and 6,
          blocked by the first.
 
-- `Surround/ModelMargin.lean` (issue 14d8): the margin of §4.7 that the
+- `Surround/ModelMargin.lean` (issue 14d8). On the route of #13164, the
+  statement below is replaced by `exists_modelSurround_comp_modelChart_symm`,
+  in *The function inside the bent hypersurface (#13192)*; #13193
+  restates this paragraph. As first designed, it holds the margin of §4.7 that the
   move onto a manifold (issue 14d15a) needs. With the normalized modulus
   of the book's (3.10), the statement is
   `exists_modelSurround_margin`: there are `c > 0`, `N : ℕ` and
@@ -12529,6 +12532,265 @@ containing `ι '' closedBall 0 1`:
     Theorem 4.2 for the hypersurface and its cylinder. The turn off the
     cylinder, the widths of the joins and the bounds by powers of `γ`
     are this design's. Proposition 4.34 and the foliation are not used.
+
+  *The function inside the bent hypersurface (#13192).* What #3538
+  builds inside the leaf of the previous item, and the statement that
+  takes the place of `exists_modelSurround_margin`. Write `Ψst` for
+  `modelHandle k m 1 64`, that is `64 * t - s`, `H γ` for the handle
+  `{p | t p ≤ γ ^ 2 ∧ s p ≤ (1 + γ) ^ 2}`, `ϱ = bentHandleLeaf γ`, and
+  `r₀ = κ₀ * δ` for the radius of its cylinder (the `δ` of the previous
+  item). The function is a smoothed maximum of `Ψst` and a convex
+  function of the level of the leaf. It is taken on `M`, after the
+  chart, and only there is the convex function chosen, by compactness.
+  This follows Step 5 of the book's proof of Theorem 8.5, where the
+  pieces are made `J`-convex by (8.1) and Theorem 4.2 (iv) and joined
+  afterwards. Nothing here uses a set that is not bounded, the proof
+  of Corollary 4.3 or Lemma 4.26, the three places that point 6 of the
+  cautions on #13164 names.
+  - *Why `64` and not `2`.* The standard part of the leaf is the level
+    `-1` of `64 * t - s`, so with `a = 64` the hypersurface is a level of
+    `Ψst` wherever it leaves the bend, and no passage inside the handle
+    is needed. The passage to `modelLevel k m = 1 - s + 2 * t`, which
+    14d19 (`exists_normalForm`, built) fixes near the sphere, is made on
+    `M` instead (item 6). `modelHandle k m 1 64` has the critical point
+    `0`, nondegenerate of index `k`, as for `a = 2`
+    (`isNondegenerateCriticalPoint_modelHandle_zero`,
+    `manifoldMorseIndex_modelHandle`).
+  1. *The level of the leaf, made standard off the bend*
+     (`Surround/ModelMargin.lean`). `bentHandleLevel γ` is `t - ϱ (√s) ^ 2`
+     everywhere, which at `t ≥ γ ^ 2` and small `s` is not a function
+     of `Ψst`. So, with Mathlib's `Real.smoothTransition`,
+     `bentSurroundLevel γ q = bentHandleLevel γ q +
+     Real.smoothTransition (2 * q.2 / γ ^ 2 - 1) *
+     ((1 + 64 * q.2 - q.1) / 64 - bentHandleLevel γ q)`, with
+     `bentSurroundLevel_def`. For `γ ∈ Ioo 0 (1 / 100)` and `q` in the
+     quadrant:
+     - `contDiff_bentSurroundLevel`: `ContDiff ℝ ∞` on `ℝ × ℝ`.
+     - `bentSurroundLevel_eq_standard`: if `γ ^ 2 ≤ q.2` or
+       `1 + 16 * γ ^ 2 ≤ q.1`, it is `(1 + 64 * q.2 - q.1) / 64`, that
+       is `(1 + Ψst) / 64` at `q = shape p`. For the second case, `ϱ` is
+       standard from `√(1 + 16 * γ ^ 2)` on, so the bracket vanishes.
+     - `le_bentSurroundLevel`: if `γ ^ 2 / 2 ≤ q.2` and
+       `q.1 ≤ 1 + 16 * γ ^ 2`, then `γ ^ 2 / 4 ≤ bentSurroundLevel γ q`.
+       There `ϱ ≤ γ / 2`, as `ϱ` does not decrease and is `γ / 2` at
+       `√(1 + 16 * γ ^ 2)`, so `bentHandleLevel γ q ≥ γ ^ 2 / 4`, and
+       `(1 + 64 * q.2 - q.1) / 64 ≥ γ ^ 2 / 4`; the function is a convex
+       combination of the two.
+     - `bentSurroundLevel_eventuallyEq`: if
+       `bentSurroundLevel γ q ≤ γ ^ 2 / 8`, it agrees with
+       `bentHandleLevel γ` near `q`: by `le_bentSurroundLevel` either
+       `q.2 < γ ^ 2 / 2`, where the cutoff vanishes nearby, or
+       `q.1 > 1 + 16 * γ ^ 2`, where the bracket does. So near such
+       points `∂/∂t = 1`, and `fderiv_comp_shape_ne_zero` gives a
+       nonzero differential of `bentSurroundLevel γ ∘ shape` where
+       moreover `t > 0`.
+     - `bentSurroundLevel_le`: if `q.2 < γ ^ 2 / 2`, then
+       `bentSurroundLevel γ q ≤ q.2 - r₀ ^ 2`, from `r₀ ≤ ϱ`.
+     - `exists_isLeviPosLevelMarginAt_bentSurroundLevel`: there is
+       `c > 0` such that for `γ ∈ Ioo 0 (1 / 100)` and every `p` of
+       `H γ` with `bentSurroundLevel γ (shape p) = 0`,
+       `IsLeviPosLevelMarginAt (c * γ ^ 4) (bentSurroundLevel γ ∘ shape) p`.
+       It is `exists_isLeviPosLevelMarginAt_bentHandleLevel` moved by
+       `IsLeviPosLevelMarginAt.congr_of_eventuallyEq` and
+       `bentSurroundLevel_eventuallyEq`. With the API of `bentHandleLeaf`
+       (cylinder, standard part, `0 ≤ ϱ'`, `r₀ ≤ ϱ`) this is all that
+       the route takes from #13191. From the model side of #13190 it
+       takes `IsShapeLevelMarginAt.isLeviPosLevelMarginAt_comp_shape`,
+       inside the proof of the margin of `bentHandleLevel`, and nothing
+       else.
+  2. *Why the maximum is taken on `M`.* The transfer of 14d15b asks one
+     `C²` function with a margin at the point. In the region where both
+     pieces count, the margin of a smoothed maximum is not that of its
+     pieces: with `w = u₁ - u₂`, the second derivative of
+     `smoothedMax d u₁ u₂` has the term `smoothedAbs'' w / 2` times
+     `Dw ⊗ Dw`, of order `1 / d`, and it does not vanish on the kernel
+     of the differential, while its part in the Levi form vanishes on
+     the complex tangencies of `w`. So the bound `A` of the predicate
+     grows like `1 / d` and the margin falls with it. More to the
+     point, a maximum needs each piece strictly plurisubharmonic, or
+     with `J`-convex levels at every level where both count, and the
+     leaf has a margin on its level `0` only. A strictly
+     plurisubharmonic reparametrization of `bentHandleLevel γ ∘ shape`
+     with a margin in `γ` would need a quantitative form of the book's
+     Proposition 3.38, which is not designed. On `M` neither is needed:
+     the transfer gives `J`-convexity on the leaf, compactness makes a
+     convex function of the level strictly plurisubharmonic there and
+     nearby, and `IsManifoldStrictlyPlurisubharmonicAt.smoothedMax`
+     (`JConvex/Smoothing.lean`) takes the maximum. Since
+     `smoothedMax d (u₁ ∘ Φ.symm) (u₂ ∘ Φ.symm) =
+     smoothedMax d u₁ u₂ ∘ Φ.symm`, the result is still a function on
+     `V` read through `Φ`, which is what 14d20 and 14e read.
+  3. *The statement* (`Surround/ModelMargin.lean`), in place of
+     `exists_modelSurround_margin` and of the use of
+     `exists_modelSurround` in 14d20.
+     `exists_modelSurround_comp_modelChart_symm`: for
+     `Φ : PartialDiffeomorph 𝓘(ℝ, V) 𝓘(ℝ, E) V M ∞` with
+     `IsHolomorphicToOrderAlongCore N Φ` and `6 ≤ N`, there is
+     `γ₀ ∈ Ioc 0 (1 / 100)` such that for every `γ ∈ Ioo 0 γ₀`,
+     `H γ ⊆ Φ.source`, and there are smooth `Ψ : V → ℝ` and
+     `g : ℝ → ℝ` with `∀ y, 0 < deriv g y`,
+     `∀ y, 0 ≤ iteratedDeriv 2 g y`, and:
+     - `IsManifoldStrictlyPlurisubharmonicAt E (g ∘ Ψ ∘ Φ.symm) (Φ p)`
+       for every `p ∈ H γ` with `Ψ p ≤ -1`;
+     - `Ψ p = modelHandle k m 1 64 p` for every `p` with `s p ≤ 4` and
+       `γ ^ 2 ≤ t p ∨ (1 + γ) ^ 2 ≤ s p`;
+     - `fderiv ℝ Ψ p ≠ 0` for every `p` with `s p ≤ 4` and `Ψ p = -1`;
+     - every `p ∈ H γ` with `Ψ p ≤ -1` and `fderiv ℝ Ψ p = 0` is `0`;
+     - `Ψ (modelDisc k m x) < -1` for `x ∈ closedBall 0 1`;
+     - there are a smooth `e` with `∀ y, 0 < deriv e y` and `t₀ > 0` with
+       `Ψ p = e (modelHandle k m 1 64 p)` for `s p ≤ 4` and `t p < t₀`.
+     The bound `s p ≤ 4` covers the handles `H γ'`, `γ' < 1`, on which
+     14d20 uses `Ψ`; off it `Ψ` is left free. The `g` plays the part of
+     the convex `h` that 14d20 chose last; here it comes with `Ψ`, still
+     after `Φ` and `γ`.
+  4. *Its proof.* With `ℓ = bentSurroundLevel γ ∘ shape`:
+     1. *Constants before `γ`.* `c` of
+        `exists_isLeviPosLevelMarginAt_bentSurroundLevel`, and the `γ₀`
+        of `isManifoldLeviPosLevelAt_comp_modelChart_symm_of_isLeviPosLevelMarginAt`
+        for `Φ`, `c` and `N₀ = 4` (so `6 ≤ N`); the `γ₀` of
+        `isManifoldStrictlyPlurisubharmonicAt_comp_modelChart_symm` for
+        `Ψst` with `N₀ = 0`, with the margin of item 7 on a bounded set;
+        and `1 / 100`, below which `1 + 16 * γ ^ 2 ≤ (1 + γ) ^ 2`. Take
+        the least. Fix `γ` below it.
+     2. *The leaf on `M`.* `K₁ = Φ '' {p ∈ H γ | ℓ p = 0}` is compact.
+        At its points `ℓ ∘ Φ.symm` has `J`-convex levels by the
+        transfer. `exists_isManifoldStrictlyPlurisubharmonicAt_comp_of_isCompact`
+        gives `C`, so `g₁ ∘ ℓ ∘ Φ.symm` with `g₁ y = Real.exp ((C + 1) * y)`
+        is strictly plurisubharmonic on `K₁`, and by
+        `IsManifoldStrictlyPlurisubharmonicAt.eventually` on an open
+        `O ⊇ K₁`.
+     3. *The collar.* Take `τ > 0` with `τ ≤ r₀ ^ 2 / 4`, `τ < 3 / 64`,
+        and `τ` below the minimum of `|ℓ|` on the compact
+        `H γ \ Φ.source ∩ Φ ⁻¹' O`, where `ℓ ≠ 0`. Then
+        `Φ '' {p ∈ H γ | -τ ≤ ℓ p ≤ 0} ⊆ O`.
+     4. *The convex function.* `g₀ = ν + λ * g₁`, with `λ > 0` and `ν`
+        such that `g₀ (-τ) = -5` and `g₀ 0 = 64 * γ ^ 2 + 2`. On `O`,
+        `g₀ ∘ ℓ ∘ Φ.symm` is strictly plurisubharmonic, as `λ > 0`.
+     5. *The maximum.* `F = fun p ↦ smoothedMax 1 (Ψst p) (g₀ (ℓ p))`,
+        smooth on `V`. Let `h y = smoothedMax 1 y (g₀ ((1 + y) / 64))`
+        for `y > -1 - 64 * τ`, and `h y = y` otherwise. Since
+        `g₀ (-τ) + 1 = -4 < -1 - 64 * τ`,
+        `exists_orderIso_ite_smoothedMax`
+        (`Analysis/SpecialFunctions/SmoothedMax/OrderIso.lean`) makes
+        `h` a smooth order isomorphism of `ℝ` with smooth inverse,
+        `1 ≤ h'` and `0 ≤ h''` (`one_le_deriv_ite_smoothedMax`,
+        `iteratedDeriv_two_ite_smoothedMax_nonneg`). Put `Ψ = h⁻¹ ∘ F`,
+        `g = h` and `e = h⁻¹`, so that `g ∘ Ψ = F`.
+     6. *The checks.* On `s ≤ 4`, `Ψst ≥ -4`, and on `H γ`,
+        `-4 < Ψst ≤ 64 * γ ^ 2`. Where `ℓ = (1 + Ψst) / 64` (item 1),
+        `F = h ∘ Ψst`: by the definition of `h` above `-1 - 64 * τ`, and
+        below it because `g₀ ∘ ℓ + 1 ≤ -4 ≤ Ψst`
+        (`smoothedMax_eq_left`); so `Ψ = Ψst`. Where `ℓ ≤ -τ`,
+        `F = Ψst` in the same way; this holds where `t < r₀ ^ 2 / 2`
+        (by `bentSurroundLevel_le`), which gives `e` with
+        `t₀ = r₀ ^ 2 / 2`, and on the disc, where
+        `Ψst = -s ≤ 0 < g₀ 0 = h (-1)`, so `Ψ < -1`. On `H γ`,
+        `Ψ = -1` exactly where `ℓ = 0` (there `F = g₀ 0 = h (-1)`, as
+        `Ψst + 1 < g₀ 0`), `Ψ > -1` where `ℓ > 0`
+        (`le_smoothedMax_right`), and `Ψ < -1` where `ℓ < 0`
+        (`smoothedMax_le_max_add`, with `g₀ 0 > 64 * γ ^ 2 + 3 / 2`).
+        Off `H γ`, `Ψ = Ψst` and `ℓ = (1 + Ψst) / 64` give the same.
+        - *Strict plurisubharmonicity* at `Φ p`, `p ∈ H γ`, `ℓ p ≤ 0`.
+          If `ℓ p < -τ`, then `g₀ (ℓ p) + 1 < -4 < Ψst p`, so
+          `F ∘ Φ.symm = Ψst ∘ Φ.symm` near `Φ p`, strictly
+          plurisubharmonic by step 1. If `-τ ≤ ℓ p ≤ 0`, `Φ p ∈ O`
+          and both pieces are strictly plurisubharmonic at `Φ p`, so
+          `IsManifoldStrictlyPlurisubharmonicAt.smoothedMax` applies.
+        - *The regular level and the critical points.* Near a point
+          with `Ψ = -1`, `F = g₀ ∘ ℓ`, as `Ψst + 1 < g₀ 0` there, and
+          `t = ϱ (√s) ^ 2 ≥ r₀ ^ 2 > 0` on the leaf, so the differential
+          is `g₀' 0` times that of `ℓ`, nonzero by
+          `bentSurroundLevel_eventuallyEq`. Where `ℓ < -τ`, `F = Ψst`
+          nearby, whose only critical point is `0`
+          (`criticalPoints_modelHandle`). Where `-τ ≤ ℓ ≤ 0`,
+          `t ≥ ϱ (√s) ^ 2 - τ > 0`, and `F` is a function of
+          `(s, t)` whose `t`-derivative is a convex combination of `64`
+          and `g₀' (ℓ)` (`hasDerivAt_smoothedMax_weighted`, as
+          `∂ℓ/∂t = 1` there), so positive, and
+          `fderiv_comp_shape_ne_zero` applies. `h⁻¹` has positive
+          derivative, so the same holds for `Ψ`.
+  5. *The core.* Near `t = 0` the route keeps the quadratic model: `F`
+     is `Ψst` itself, and its strict plurisubharmonicity on `M`,
+     critical point included, is the transfer of 14d15 for a function
+     strictly plurisubharmonic with a margin against its own
+     derivatives, the form that `exists_normalForm` already uses for
+     `modelLevel k m`. The reparametrization `e = h⁻¹` comes after the
+     transfer and acts on `M` through `F`, so the bound on `e'' / e'`
+     that a margin of `e ∘ Ψst` would need (approving review of
+     #12649) is not needed.
+  6. *Where `h` is chosen, and 14d20.* The only choice by compactness
+     is `C` in step 2 of item 4. It comes after `Φ` and `γ`, and
+     nothing depends on it but `g₀`, `h`, `F` and `Ψ`. In 14d20,
+     `exists_modelSurround_implant` then takes `a = 64`, `N = 6`, and
+     `Ψ` and `g` from item 3, in place of `exists_modelSurround` and
+     `exists_modelSurround_margin`; its `h` is `y ↦ g (y - 1) - g (-1)`,
+     and its step 8 needs no compactness of its own. Between its steps
+     2 and 3 it replaces `θ` near the sphere:
+     `exists_isManifoldStrictlyPlurisubharmonicAt_interpolate`
+     (14d17, built), applied as 14d19 applies it, to the disc `ι ∘ σ`
+     of 14d19 on the sphere (that `σ` is the radial map of 14d18, not
+     a leaf), with
+     `θ` for `φ`, `(1 + Ψst) ∘ Φ.symm` for `ψ` and `V₀` for `U`, gives
+     `θ'` equal to `(1 + Ψst) ∘ Φ.symm` on an open `V₁` around
+     `ι '' sphere 0 1`, equal to `θ` near every point off some
+     `W₁ ⊆ V₀`, strictly plurisubharmonic on `W₁`, between the two,
+     and without critical points in `W₁`. The 1-jets agree along the
+     sphere because `θ = modelLevel k m ∘ Φ.symm` on `V₀` and
+     `modelLevel k m - (1 + Ψst) = -62 * t` vanishes to second order
+     on the core. Both are strictly plurisubharmonic at the sphere: `θ`
+     by 14d19, `(1 + Ψst) ∘ Φ.symm` by 14d15 and item 7. The rest of
+     14d20 runs with `θ'` and `V₁` for `θ` and `V₀`: on
+     `{s ≤ (1 - ε) ^ 2}`, with the `ε` of 14d20, both `θ` and
+     `1 - s + 64 * t` are positive, hence so is `θ'`. The statements of
+     `IsJOrthogonallyAttached.exists_surround` and
+     `IsJOrthogonallyAttached.exists_surround_critical` do not change
+     and gain no hypothesis. 14e reads `ψ` near `ι 0` through `Φ`,
+     where `Ψ = e ∘ Ψst` with `0 < e'`, and the clause on critical
+     points of item 3 is what its count of critical points in
+     `U ∩ {ψ ≤ 0}` asks of the handle. `ψ` decreases along each
+     radius of the disc, as `F = Ψst = -s` there and `ψ` is
+     `F ∘ Φ.symm - g (-1)` on `Φ '' H γ`. Rewriting row 14d20 and its
+     issue #6172 is for #13193.
+  7. *The margin of `Ψst`* (`Surround/Shape/ModelLevel.lean`).
+     `exists_pos_mul_max_norm_le_re_leviForm_modelHandle`: for
+     `1 < b` and every `R` there is `c > 0` with
+     `c * max ‖D² (modelHandle k m 1 b) p‖ ‖D (modelHandle k m 1 b) p‖ * ‖v‖ ^ 2 ≤
+     (leviForm (modelHandle k m 1 b) p v v).re` for `‖p‖ ≤ R` and all
+     `v`, the proof of `exists_pos_mul_max_norm_le_re_leviForm_modelLevel`
+     with `re_leviForm_modelHandle_apply_self` in place of the formula
+     for `modelLevel k m`.
+  8. *Why not the hypersurfaces already built.* `surroundHypersurface`
+     (`Surround/Hypersurface.lean`) is the cylinder joined to the graph
+     of a shape `χ`, with a corner where they meet, and its `χ` carries
+     no bound in `γ`, so no margin can be read off it.
+     `exists_modelHandle_exterior` has the same defect, as the previous
+     item says. Neither is used.
+  9. *What becomes unused on the way to #3538.*
+     `exists_modelSurround_margin` is not built; item 3 takes its
+     place. `exists_modelSurround` (built) and
+     `isManifoldLeviPosLevelAt_comp_modelChart_symm` stay, but the route
+     of 14d20 no longer uses them. Which rows and issues this drops is
+     for #13193.
+  10. *Building issues*, in order:
+      - `exists_pos_mul_max_norm_le_re_leviForm_modelHandle` (item 7),
+        about 50 lines, blocked by nothing open.
+      - `bentSurroundLevel` and its API, with
+        `exists_isLeviPosLevelMarginAt_bentSurroundLevel` (item 1,
+        `Surround/ModelMargin.lean`, row 14d8), about 150 lines,
+        blocked by the third building issue of the previous item
+        (`bentHandleLevel` and its margin).
+      - `exists_modelSurround_comp_modelChart_symm` (items 3 and 4, same
+        file), about 350 lines, blocked by the two above.
+      - The building issue of `exists_modelSurround_implant` (14d20)
+        takes item 6, blocked by the third.
+  - *Sources.* `CieliebakEliashberg2012`: Theorem 4.2 (iv) for the
+    `J`-convexity of the bent hypersurface under a change of complex
+    structure close to the standard one; Proposition 3.38 for a convex
+    function of a defining function with `J`-convex levels, here on a
+    compact set of `M`; and Step 5 of the proof of Theorem 8.5 for
+    joining the pieces after each is `J`-convex. The maximum on `M`,
+    the level made standard off the bend and the second interpolation
+    near the sphere are this design's.
 
 - **The model handle on the manifold (issues 14d9–14d15).** Issue 14d
   places the model of `Surround/ModelHandle/` along the disc through
