@@ -36,8 +36,10 @@ along a linear functional `L`, it adds that the cutoff is positive where `0 < c 
 (`TauCeti.hasFDerivAt_linearCutoff_of_nonpos`), that for `0 ≤ c` it vanishes where `L x ≤ s`
 (`TauCeti.linearCutoff_eq_zero_of_le`), that with slope `w⁻¹`, `0 < w`, it is one where
 `s + w ≤ L x` (`TauCeti.linearCutoff_inv_eq_one_of_add_le`), that on `ℝ`, with `L` the identity
-and `0 ≤ c`, it is monotone (`TauCeti.monotone_linearCutoff_id`), that for `0 < c` it has
-positive derivative where `0 < c (t - s) < 1` (`TauCeti.deriv_linearCutoff_id_pos`), and that
+and `0 ≤ c`, it is monotone (`TauCeti.monotone_linearCutoff_id`), that at `t` it has
+derivative `deriv smoothTransition (c (t - s)) * c` (`TauCeti.hasDerivAt_linearCutoff_id`),
+that for `0 < c` it has positive derivative where `0 < c (t - s) < 1`
+(`TauCeti.deriv_linearCutoff_id_pos`), and that
 for any `c` its derivative is at most `2 |c|` in absolute value
 (`TauCeti.abs_deriv_linearCutoff_id_le`); it also tags
 `TauCeti.contDiff_linearCutoff` for `fun_prop`. For `a < b`, the cutoff
@@ -53,7 +55,9 @@ derivative there is `expNegInvGlue (t - t₀) * exp (G t) * ((t - t₀)⁻¹ ^ 2
 
 For `c < c₁ < b` it gives a smooth map `ℝ → ℝ` that is the identity up to `c₁`, sends `(c, ∞)`
 into `(c, b)`, and equals `c₁` from `b` on (`Real.exists_contDiff_eq_self_mapsTo_Ioo`): the map
-`x ↦ c₁ + (x - c₁) (1 - smoothTransition ((x - c₁) / (b - c₁)))`.
+`x ↦ c₁ + (x - c₁) (1 - σ x)` for the cutoff
+`σ = TauCeti.linearCutoff (.id ℝ ℝ) (b - c₁)⁻¹ c₁`, that is,
+`σ x = smoothTransition ((x - c₁) / (b - c₁))`.
 
 For Tau Ceti's `TauCeti.collaredSmoothTransition`, the map `s ↦ smoothTransition (2 * s - 1 / 2)`,
 it adds its values `0` at `0` and `1` at `1` (`TauCeti.collaredSmoothTransition_zero`,
@@ -208,34 +212,6 @@ theorem smoothTransition.add_mul_mem_Icc {a b : ℝ} (h : a ≤ b) (x : ℝ) :
   have h₁ := mul_le_of_le_one_right (sub_nonneg.2 h) (smoothTransition.le_one x)
   constructor <;> linarith
 
-/-- For `c < c₁ < b` there is a smooth function `φ : ℝ → ℝ` that is the identity on `Iic c₁`,
-maps `Ioi c` into `Ioo c b`, and is constant, equal to `c₁`, on `Ici b`. -/
-theorem exists_contDiff_eq_self_mapsTo_Ioo {c c₁ b : ℝ} (hc : c < c₁) (hb : c₁ < b) :
-    ∃ φ : ℝ → ℝ, ContDiff ℝ ∞ φ ∧ (∀ x ≤ c₁, φ x = x) ∧ MapsTo φ (Ioi c) (Ioo c b) ∧
-      ∀ x, b ≤ x → φ x = c₁ := by
-  have hδ : 0 < b - c₁ := sub_pos.2 hb
-  have hone {x : ℝ} (hxb : b ≤ x) : smoothTransition ((x - c₁) / (b - c₁)) = 1 :=
-    smoothTransition.one_of_one_le ((one_le_div hδ).2 (sub_le_sub_right hxb c₁))
-  refine ⟨fun x ↦ c₁ + (x - c₁) * (1 - smoothTransition ((x - c₁) / (b - c₁))), ?_, ?_, ?_,
-    fun x hxb ↦ by simp [hone hxb]⟩
-  · fun_prop
-  · intro x hx
-    dsimp only
-    rw [smoothTransition.zero_of_nonpos (div_nonpos_of_nonpos_of_nonneg (by linarith) hδ.le)]
-    ring
-  · intro x hx
-    dsimp only
-    rcases le_or_gt x c₁ with hx₁ | hx₁
-    · rw [smoothTransition.zero_of_nonpos (div_nonpos_of_nonpos_of_nonneg (by linarith) hδ.le)]
-      exact ⟨by simp only [mem_Ioi] at hx; linarith, by linarith⟩
-    have h0 := smoothTransition.le_one ((x - c₁) / (b - c₁))
-    have h1 := smoothTransition.nonneg ((x - c₁) / (b - c₁))
-    refine ⟨by nlinarith, ?_⟩
-    rcases lt_or_ge x b with hxb | hxb
-    · nlinarith
-    · rw [hone hxb]
-      linarith
-
 end Real
 
 namespace TauCeti
@@ -359,6 +335,12 @@ theorem linearCutoff_id_inv_apply (w a t : ℝ) :
     linearCutoff (.id ℝ ℝ) w⁻¹ a t = Real.smoothTransition ((t - a) / w) := by
   rw [linearCutoff_def, ContinuousLinearMap.id_apply, div_eq_inv_mul]
 
+/-- On `ℝ`, the cutoff `t ↦ smoothTransition (c (t - s))` has derivative
+`smoothTransition' (c (t - s)) * c` at `t`. -/
+theorem hasDerivAt_linearCutoff_id (c s t : ℝ) :
+    HasDerivAt (linearCutoff (.id ℝ ℝ) c s) (deriv Real.smoothTransition (c * (t - s)) * c) t := by
+  simpa using (hasFDerivAt_linearCutoff (.id ℝ ℝ) c s t).hasDerivAt
+
 /-- For a nonnegative slope `c`, the cutoff `t ↦ smoothTransition (c (t - s))` on `ℝ` is
 monotone. -/
 theorem monotone_linearCutoff_id {c : ℝ} (hc : 0 ≤ c) (s : ℝ) :
@@ -370,9 +352,8 @@ theorem monotone_linearCutoff_id {c : ℝ} (hc : 0 ≤ c) (s : ℝ) :
 absolute value. -/
 theorem abs_deriv_linearCutoff_id_le (c s x : ℝ) :
     |deriv (linearCutoff (.id ℝ ℝ) c s) x| ≤ 2 * |c| := by
-  rw [(hasFDerivAt_linearCutoff _ c s x).hasDerivAt.deriv]
-  simp only [FunLike.coe_smul, Pi.smul_apply, smul_eq_mul, ContinuousLinearMap.coe_id', id_eq,
-    mul_one, abs_mul, abs_of_nonneg (Real.smoothTransition.deriv_nonneg _)]
+  rw [(hasDerivAt_linearCutoff_id c s x).deriv, abs_mul,
+    abs_of_nonneg (Real.smoothTransition.deriv_nonneg _)]
   gcongr
   exact Real.smoothTransition.deriv_le_two _
 
@@ -380,8 +361,8 @@ theorem abs_deriv_linearCutoff_id_le (c s x : ℝ) :
 derivative where `0 < c (t - s) < 1`. -/
 theorem deriv_linearCutoff_id_pos {c s t : ℝ} (hc : 0 < c) (h₀ : 0 < c * (t - s))
     (h₁ : c * (t - s) < 1) : 0 < deriv (linearCutoff (.id ℝ ℝ) c s) t := by
-  rw [(hasFDerivAt_linearCutoff _ c s t).hasDerivAt.deriv]
-  simpa using mul_pos (Real.smoothTransition.deriv_pos h₀ h₁) hc
+  rw [(hasDerivAt_linearCutoff_id c s t).deriv]
+  exact mul_pos (Real.smoothTransition.deriv_pos h₀ h₁) hc
 
 end TauCeti
 
@@ -389,6 +370,33 @@ namespace Real
 
 open Set
 open scoped ContDiff
+
+/-- For `c < c₁ < b` there is a smooth function `φ : ℝ → ℝ` that is the identity on `Iic c₁`,
+maps `Ioi c` into `Ioo c b`, and is constant, equal to `c₁`, on `Ici b`. -/
+theorem exists_contDiff_eq_self_mapsTo_Ioo {c c₁ b : ℝ} (hc : c < c₁) (hb : c₁ < b) :
+    ∃ φ : ℝ → ℝ, ContDiff ℝ ∞ φ ∧ (∀ x ≤ c₁, φ x = x) ∧ MapsTo φ (Ioi c) (Ioo c b) ∧
+      ∀ x, b ≤ x → φ x = c₁ := by
+  have hδ : 0 < b - c₁ := sub_pos.2 hb
+  set σ : ℝ → ℝ := TauCeti.linearCutoff (.id ℝ ℝ) (b - c₁)⁻¹ c₁
+  have hzero {x : ℝ} (hx : x ≤ c₁) : σ x = 0 :=
+    TauCeti.linearCutoff_eq_zero_of_le (inv_nonneg.2 hδ.le) hx
+  have hone {x : ℝ} (hxb : b ≤ x) : σ x = 1 :=
+    TauCeti.linearCutoff_inv_eq_one_of_add_le hδ (by linarith : c₁ + (b - c₁) ≤ x)
+  refine ⟨fun x ↦ c₁ + (x - c₁) * (1 - σ x), ?_, fun x hx ↦ by simp [hzero hx], ?_,
+    fun x hxb ↦ by simp [hone hxb]⟩
+  · fun_prop
+  intro x hx
+  dsimp only
+  rcases le_or_gt x c₁ with hx₁ | hx₁
+  · rw [hzero hx₁]
+    exact ⟨by simp only [mem_Ioi] at hx; linarith, by linarith⟩
+  have h0 := TauCeti.linearCutoff_le_one (.id ℝ ℝ) (b - c₁)⁻¹ c₁ x
+  have h1 := TauCeti.linearCutoff_nonneg (.id ℝ ℝ) (b - c₁)⁻¹ c₁ x
+  refine ⟨by nlinarith, ?_⟩
+  rcases lt_or_ge x b with hxb | hxb
+  · nlinarith
+  · rw [hone hxb]
+    linarith
 
 /-- For `c < b ≤ d` there is a smooth monotone function `φ : ℝ → ℝ` that is the identity on
 `(-∞, c]`, equal to `d` on `[b, ∞)`, at most `d` everywhere, and with positive derivative on
@@ -425,12 +433,11 @@ theorem exists_contDiff_monotone_eqOn_id_Iic_eqOn_const_Ici {c b d : ℝ} (hcb :
   refine ⟨φ ∘ g, hφ.comp hg, hφm.comp fun x y hxy ↦ add_le_add hxy
     (mul_le_mul_of_nonneg_left (hσm hxy) hdb), fun x hx ↦ ?_, fun x hx ↦ ?_,
     fun x ↦ hφle _, fun x hx ↦ ?_⟩
-  · have hσx : σ x = 0 := TauCeti.linearCutoff_eq_zero (mul_nonpos_of_nonneg_of_nonpos
-      (inv_nonneg.2 hbc.le) (by rw [ContinuousLinearMap.id_apply]; linarith [mem_Iic.1 hx]))
+  · have hσx : σ x = 0 := TauCeti.linearCutoff_eq_zero_of_le (inv_nonneg.2 hbc.le) hx
     have hgx : g x = x := by rw [hgdef]; simp [hσx]
     simpa [hgx] using hφc (show g x ∈ Iic c by rw [hgx]; exact hx)
-  · have hσx : σ x = 1 := TauCeti.linearCutoff_eq_one (by
-      rw [ContinuousLinearMap.id_apply, inv_mul_eq_div, one_le_div hbc]; linarith [mem_Ici.1 hx])
+  · have hσx : σ x = 1 :=
+      TauCeti.linearCutoff_inv_eq_one_of_add_le hbc (by linarith [mem_Ici.1 hx] : c + (b - c) ≤ x)
     rw [mem_Ici] at hx
     exact hφd (show d ≤ g x by rw [hgdef]; simp only [hσx]; linarith)
   · have hgx : g x < d := by
@@ -456,22 +463,18 @@ theorem exists_contDiff_monotone_eqOn_zero_Iic_deriv_pos_Ioo {p q κ : ℝ} (hpq
   have hpq' : 0 < q - p := sub_pos.2 hpq
   set σ : ℝ → ℝ := TauCeti.linearCutoff (.id ℝ ℝ) (q - p)⁻¹ p
   have hσ : ContDiff ℝ ∞ σ := TauCeti.contDiff_linearCutoff _ _ _
-  -- The argument of the smooth transition in `σ x`, in the form the cutoff lemmas take it.
-  have harg (x : ℝ) : (q - p)⁻¹ * (ContinuousLinearMap.id ℝ ℝ x - p) = (x - p) / (q - p) := by
-    rw [ContinuousLinearMap.id_apply, inv_mul_eq_div]
   refine ⟨fun x ↦ κ * σ x, contDiff_const.mul hσ, fun x y hxy ↦ mul_le_mul_of_nonneg_left
       (TauCeti.monotone_linearCutoff_id (inv_nonneg.2 hpq'.le) p hxy) hκ.le,
     fun x ↦ ⟨mul_nonneg hκ.le (TauCeti.linearCutoff_nonneg _ _ _ x),
       mul_le_of_le_one_right hκ.le (TauCeti.linearCutoff_le_one _ _ _ x)⟩,
     fun x hx ↦ ?_, fun x hx ↦ ?_, fun x hx ↦ ?_, fun x hx ↦ ?_⟩
-  · have h0 : σ x = 0 := TauCeti.linearCutoff_eq_zero ((harg x).trans_le
-      (div_nonpos_of_nonpos_of_nonneg (sub_nonpos.2 (mem_Iic.1 hx)) hpq'.le))
+  · have h0 : σ x = 0 := TauCeti.linearCutoff_eq_zero_of_le (inv_nonneg.2 hpq'.le) hx
     simp [h0]
-  · have h1 : σ x = 1 := TauCeti.linearCutoff_eq_one
-      (((one_le_div hpq').2 (sub_le_sub_right (mem_Ici.1 hx) p)).trans_eq (harg x).symm)
+  · have h1 : σ x = 1 :=
+      TauCeti.linearCutoff_inv_eq_one_of_add_le hpq' (by linarith [mem_Ici.1 hx] : p + (q - p) ≤ x)
     simp [h1]
-  · exact mul_pos hκ (TauCeti.linearCutoff_pos ((div_pos (sub_pos.2 hx) hpq').trans_eq
-      (harg x).symm))
+  · exact mul_pos hκ ((Real.smoothTransition.pos_of_pos (div_pos (sub_pos.2 hx) hpq')).trans_eq
+      (TauCeti.linearCutoff_id_inv_apply _ _ x).symm)
   · rw [deriv_const_mul _ ((hσ.differentiable (by simp)) x)]
     refine mul_pos hκ (TauCeti.deriv_linearCutoff_id_pos (inv_pos.2 hpq') ?_ ?_) <;>
       rw [inv_mul_eq_div]
@@ -492,15 +495,10 @@ theorem exists_contDiff_eqOn_zero_Iic_deriv_deriv_le {a b s : ℝ} (hab : a < b)
       (∀ x, f x ≤ s * (x - a) ^ 2 / (b - a)) ∧ (∀ x, s * (x - b) ≤ f x) ∧
       ∀ x, a ≤ x → f x ≤ s * (x - a) := by
   have hba := sub_pos.2 hab
-  set σ : ℝ → ℝ := linearCutoff (.id ℝ ℝ) (b - a)⁻¹ a
-  -- The argument of the smooth transition in `σ x`, in the form the cutoff lemmas take it.
-  have harg (x : ℝ) : (b - a)⁻¹ * (ContinuousLinearMap.id ℝ ℝ x - a) = (x - a) / (b - a) := by
-    rw [ContinuousLinearMap.id_apply, inv_mul_eq_div]
-  have hσ (x : ℝ) : σ x = smoothTransition ((x - a) / (b - a)) :=
-    (linearCutoff_def _ _ _ x).trans (congrArg smoothTransition (harg x))
+  set σ : ℝ → ℝ := linearCutoff (.id ℝ ℝ) (b - a)⁻¹ a with hσdef
   have hd : ∀ x, HasDerivAt (fun y ↦ s * (y - concaveTruncation a b y)) (s * σ x) x := fun x ↦ by
     convert ((hasDerivAt_id' x).sub (hasDerivAt_concaveTruncation a b x)).const_mul s using 1
-    rw [hσ]
+    rw [hσdef, linearCutoff_id_inv_apply]
     ring
   have hD : deriv (fun y ↦ s * (y - concaveTruncation a b y)) = fun x ↦ s * σ x :=
     funext fun x ↦ (hd x).deriv
@@ -512,18 +510,18 @@ theorem exists_contDiff_eqOn_zero_Iic_deriv_deriv_le {a b s : ℝ} (hab : a < b)
   · rw [hD]
     exact fun x y hxy ↦ mul_le_mul_of_nonneg_left
       (monotone_linearCutoff_id (inv_nonneg.2 hba.le) a hxy) hs
-  · have h0 : σ x = 0 := linearCutoff_eq_zero ((harg x).trans_le
-      (div_nonpos_of_nonpos_of_nonneg (sub_nonpos.2 (mem_Iic.1 hx)) hba.le))
+  · have h0 : σ x = 0 := linearCutoff_eq_zero_of_le (inv_nonneg.2 hba.le) hx
     simp [hD, h0]
-  · have h1 : σ x = 1 := linearCutoff_eq_one
-      (((one_le_div hba).2 (sub_le_sub_right hx a)).trans_eq (harg x).symm)
+  · have h1 : σ x = 1 :=
+      linearCutoff_inv_eq_one_of_add_le hba (by linarith [mem_Ici.1 hx] : a + (b - a) ≤ x)
     simp [hD, h1]
   · rw [hD]
     exact ⟨mul_nonneg hs (linearCutoff_nonneg _ _ _ x),
       mul_le_of_le_one_right hs (linearCutoff_le_one _ _ _ x)⟩
   · have e : deriv (fun y ↦ s * (y - concaveTruncation a b y)) =
         fun y ↦ s * (1 - deriv (concaveTruncation a b) y) :=
-      funext fun y ↦ by rw [(hd y).deriv, deriv_concaveTruncation, sub_sub_cancel, hσ]
+      funext fun y ↦ by rw [(hd y).deriv, deriv_concaveTruncation, sub_sub_cancel, hσdef,
+        linearCutoff_id_inv_apply]
     have h := ((hasDerivAt_deriv_concaveTruncation a b x).const_sub 1).const_mul s
     have h₂ := neg_two_div_le_deriv_deriv_concaveTruncation hab.le x
     rw [deriv_deriv_concaveTruncation] at h₂
