@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import Mathlib.Analysis.SpecialFunctions.SmoothTransition
+public import TauCeti.Analysis.SpecialFunctions.LinearCutoff
 public import SymplecticGeometry.Analysis.SpecialFunctions.SmoothedMax.Basic
 public import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.SpecialShape
 
@@ -18,15 +19,18 @@ import SymplecticGeometry.Analysis.SpecialFunctions.SmoothTransition.Deriv
 import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.ConvexShape.SmoothedMax
 import TauCeti.Analysis.Calculus.ContDiff.Prod
 import TauCeti.Analysis.SpecialFunctions.SmoothTransition
+import SymplecticGeometry.Analysis.SpecialFunctions.SmoothTransition.Basic
 
 /-!
 # Cutoff leaves over the cylinder
 
 Leaves over the cylinder of radius `δ` of the form `b (1 - h r) + √(64 (r² - δ²) + c h r)`, where
-`h r = smoothTransition ((r - 2 δ) / (L δ))` is a cutoff of width `L δ` starting at `2 δ`. Such a
-leaf is the bottom leaf `√(64 r² - 64 δ²)` raised by `b` up to `2 δ`, and `√(64 r² - 64 δ² + c)`
-from `(2 + L) δ` on. They serve the part of Cieliebak and Eliashberg's family of §4.6 that sweeps
-out the neighbourhood of the corner of the surrounding shape.
+`h r = smoothTransition ((r - 2 δ) / (L δ))` is a cutoff of width `L δ` starting at `2 δ`, the
+cutoff `TauCeti.linearCutoff (.id ℝ ℝ) (L δ)⁻¹ (2 δ)` of Tau Ceti
+(`TauCeti.linearCutoff_id_inv_apply`). Such a leaf is the bottom leaf `√(64 r² - 64 δ²)` raised
+by `b` up to `2 δ`, and `√(64 r² - 64 δ² + c)` from `(2 + L) δ` on. They serve the part of
+Cieliebak and Eliashberg's family of §4.6 that sweeps out the neighbourhood of the corner of
+the surrounding shape.
 
 ## The shared estimate
 
@@ -179,17 +183,18 @@ variable {δ : ℝ}
 /-! ### The cutoff leaf -/
 
 /-- The cutoff leaf over the cylinder of radius `δ` with coefficients `b` and `c`: with the
-cutoff `h r = smoothTransition ((r - 2 δ) / (L δ))` of width `L δ` starting at `2 δ`,
+cutoff `h = linearCutoff (.id ℝ ℝ) (L δ)⁻¹ (2 δ)`, that is
+`h r = smoothTransition ((r - 2 δ) / (L δ))`, of width `L δ` starting at `2 δ`,
 `r ↦ b (1 - h r) + √(64 (r² - δ²) + c h r)`. It is the bottom leaf `√(64 r² - 64 δ²)` raised by
 `b` for `r ≤ 2 δ` (when `L, δ ≥ 0`), and `√(64 r² - 64 δ² + c)` for `r ≥ (2 + L) δ` (when
 `L, δ > 0`). -/
 noncomputable def cutoffLeaf (L δ b c r : ℝ) : ℝ :=
-  b * (1 - smoothTransition ((r - 2 * δ) / (L * δ))) +
-    √(64 * (r ^ 2 - δ ^ 2) + c * smoothTransition ((r - 2 * δ) / (L * δ)))
+  b * (1 - TauCeti.linearCutoff (.id ℝ ℝ) (L * δ)⁻¹ (2 * δ) r) +
+    √(64 * (r ^ 2 - δ ^ 2) + c * TauCeti.linearCutoff (.id ℝ ℝ) (L * δ)⁻¹ (2 * δ) r)
 
 theorem cutoffLeaf_def (L δ b c r : ℝ) : cutoffLeaf L δ b c r =
-    b * (1 - smoothTransition ((r - 2 * δ) / (L * δ))) +
-      √(64 * (r ^ 2 - δ ^ 2) + c * smoothTransition ((r - 2 * δ) / (L * δ))) :=
+    b * (1 - TauCeti.linearCutoff (.id ℝ ℝ) (L * δ)⁻¹ (2 * δ) r) +
+      √(64 * (r ^ 2 - δ ^ 2) + c * TauCeti.linearCutoff (.id ℝ ℝ) (L * δ)⁻¹ (2 * δ) r) :=
   (rfl)
 
 /-- For `δ = 1`, the cutoff leaf written out, with the cutoff `smoothTransition ((x - 2) / L)`. -/
@@ -197,7 +202,7 @@ theorem cutoffLeaf_one (L b c : ℝ) : cutoffLeaf L 1 b c = fun x ↦
     b * (1 - smoothTransition ((x - 2) / L)) +
       √(64 * x ^ 2 - 64 + c * smoothTransition ((x - 2) / L)) := by
   ext x
-  simp only [cutoffLeaf_def, one_pow, mul_one]
+  simp only [cutoffLeaf_def, one_pow, mul_one, TauCeti.linearCutoff_id_inv_apply]
   ring_nf
 
 /-! ### The shared estimate -/
@@ -375,7 +380,8 @@ theorem cutoffLeaf_eq_mul_cutoffLeaf_one (hδ : 0 < δ) (L b c : ℝ) :
     · simp
     · field_simp
   have hm (X : ℝ) : δ * √X = √(δ ^ 2 * X) := by rw [sqrt_mul (sq_nonneg _), sqrt_sq hδ.le]
-  rw [cutoffLeaf_def, cutoffLeaf_def, e, mul_add, hm]
+  simp only [cutoffLeaf_def, TauCeti.linearCutoff_id_inv_apply]
+  rw [e, mul_add, hm]
   congr 1
   · field_simp
   · congr 1
@@ -384,15 +390,15 @@ theorem cutoffLeaf_eq_mul_cutoffLeaf_one (hδ : 0 < δ) (L b c : ℝ) :
 /-- Up to `2 δ`, the cutoff leaf is the bottom leaf `√(64 r² - 64 δ²)` raised by `b`. -/
 theorem cutoffLeaf_of_le {L b c r : ℝ} (hL : 0 ≤ L) (hδ : 0 ≤ δ) (hr : r ≤ 2 * δ) :
     cutoffLeaf L δ b c r = √(64 * r ^ 2 - 64 * δ ^ 2) + b := by
-  rw [cutoffLeaf_def, smoothTransition.zero_of_nonpos
-    (div_nonpos_of_nonpos_of_nonneg (by linarith) (by positivity))]
+  rw [cutoffLeaf_def, TauCeti.linearCutoff_eq_zero
+    (mul_nonpos_of_nonneg_of_nonpos (by positivity) (by simpa using hr))]
   ring_nf
 
 /-- From `(2 + L) δ` on, the cutoff leaf is `√(64 r² - 64 δ² + c)`. -/
 theorem cutoffLeaf_of_ge {L b c r : ℝ} (hL : 0 < L) (hδ : 0 < δ) (hr : (2 + L) * δ ≤ r) :
     cutoffLeaf L δ b c r = √(64 * r ^ 2 - 64 * δ ^ 2 + c) := by
-  rw [cutoffLeaf_def,
-    smoothTransition.one_of_one_le ((one_le_div (by positivity)).2 (by linarith))]
+  rw [cutoffLeaf_def, TauCeti.linearCutoff_eq_one (by
+    rw [ContinuousLinearMap.id_apply, inv_mul_eq_div, one_le_div (by positivity)]; linarith)]
   ring_nf
 
 /-- Below `2 δ`, the slope of the cutoff leaf is that of the bottom leaf,
@@ -421,8 +427,7 @@ theorem tendsto_deriv_cutoffLeaf {L : ℝ} (hL : 0 ≤ L) (hδ : 0 < δ) (b c : 
 
 /-- The cutoff leaf is continuous in `r`, for all `L`, `δ`, `b` and `c`. -/
 theorem continuous_cutoffLeaf (L δ b c : ℝ) : Continuous (cutoffLeaf L δ b c) := by
-  have h : Continuous fun r : ℝ ↦ smoothTransition ((r - 2 * δ) / (L * δ)) :=
-    smoothTransition.continuous.comp ((continuous_id.sub continuous_const).div_const _)
+  have h := (TauCeti.contDiff_linearCutoff (.id ℝ ℝ) (L * δ)⁻¹ (2 * δ)).continuous
   rw [show cutoffLeaf L δ b c = _ from funext (cutoffLeaf_def L δ b c)]
   exact (continuous_const.mul (continuous_const.sub h)).add
     ((continuous_const.mul ((continuous_id.pow 2).sub continuous_const)).add
@@ -432,9 +437,9 @@ theorem continuous_cutoffLeaf (L δ b c : ℝ) : Continuous (cutoffLeaf L δ b c
 `0 < 64 (r² - δ²) + c`: it lies between these two values, the cutoff `h r` being in `[0, 1]`. -/
 theorem cutoffLeaf_radicand_pos (L : ℝ) {c r : ℝ} (hr : δ ^ 2 < r ^ 2)
     (hc : 0 < 64 * (r ^ 2 - δ ^ 2) + c) :
-    0 < 64 * (r ^ 2 - δ ^ 2) + c * smoothTransition ((r - 2 * δ) / (L * δ)) := by
-  have hH₀ := smoothTransition.nonneg ((r - 2 * δ) / (L * δ))
-  have hH₁ := smoothTransition.le_one ((r - 2 * δ) / (L * δ))
+    0 < 64 * (r ^ 2 - δ ^ 2) + c * TauCeti.linearCutoff (.id ℝ ℝ) (L * δ)⁻¹ (2 * δ) r := by
+  have hH₀ := TauCeti.linearCutoff_nonneg (.id ℝ ℝ) (L * δ)⁻¹ (2 * δ) r
+  have hH₁ := TauCeti.linearCutoff_le_one (.id ℝ ℝ) (L * δ)⁻¹ (2 * δ) r
   rcases le_total 0 c with h | h
   · nlinarith [mul_nonneg h hH₀]
   · nlinarith [mul_le_mul_of_nonpos_left hH₁ h]
@@ -445,10 +450,10 @@ vanish: if `b`, `c` and `r` are smooth at `x` and `64 (r x² - δ²) + c x h (r 
 theorem _root_.ContDiffAt.cutoffLeaf {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     {L : ℝ} {b c r : E → ℝ} {x : E} (hb : ContDiffAt ℝ ∞ b x) (hc : ContDiffAt ℝ ∞ c x)
     (hr : ContDiffAt ℝ ∞ r x)
-    (hrad : 64 * (r x ^ 2 - δ ^ 2) + c x * smoothTransition ((r x - 2 * δ) / (L * δ)) ≠ 0) :
+    (hrad : 64 * (r x ^ 2 - δ ^ 2) +
+      c x * TauCeti.linearCutoff (.id ℝ ℝ) (L * δ)⁻¹ (2 * δ) (r x) ≠ 0) :
     ContDiffAt ℝ ∞ (fun y ↦ cutoffLeaf L δ (b y) (c y) (r y)) x := by
-  have hH : ContDiffAt ℝ ∞ (fun y ↦ smoothTransition ((r y - 2 * δ) / (L * δ))) x :=
-    smoothTransition.contDiff.contDiffAt.comp x ((hr.sub contDiffAt_const).div_const _)
+  have hH := (TauCeti.contDiff_linearCutoff (.id ℝ ℝ) (L * δ)⁻¹ (2 * δ)).contDiffAt.comp x hr
   simp only [cutoffLeaf_def]
   exact (hb.mul (contDiffAt_const.sub hH)).add
     (((contDiffAt_const.mul ((hr.pow 2).sub contDiffAt_const)).add (hc.mul hH)).sqrt hrad)
@@ -460,9 +465,9 @@ theorem cutoffLeaf_lt_cutoffLeaf {L b₁ b₂ c₁ c₂ r : ℝ} (hb : b₁ < b�
     (hc₁ : 0 ≤ c₁) (hr : δ ^ 2 ≤ r ^ 2) :
     cutoffLeaf L δ b₁ c₁ r < cutoffLeaf L δ b₂ c₂ r := by
   simp only [cutoffLeaf_def]
-  set H := smoothTransition ((r - 2 * δ) / (L * δ))
-  have hH₀ : 0 ≤ H := smoothTransition.nonneg _
-  have hH₁ : H ≤ 1 := smoothTransition.le_one _
+  set H := TauCeti.linearCutoff (.id ℝ ℝ) (L * δ)⁻¹ (2 * δ) r
+  have hH₀ : 0 ≤ H := TauCeti.linearCutoff_nonneg ..
+  have hH₁ : H ≤ 1 := TauCeti.linearCutoff_le_one ..
   rcases hH₁.lt_or_eq with hH | hH
   · exact add_lt_add_of_lt_of_le (mul_lt_mul_of_pos_right hb (by linarith))
       (sqrt_le_sqrt (by nlinarith))
@@ -597,8 +602,9 @@ theorem sqrtAddLeaf_eq_cutoffLeaf (L δ ℓ : ℝ) :
   (rfl)
 
 theorem sqrtAddLeaf_def (L δ ℓ r : ℝ) : sqrtAddLeaf L δ ℓ r =
-    (δ / 8 + ℓ) * (1 - smoothTransition ((r - 2 * δ) / (L * δ))) +
-      √(64 * (r ^ 2 - δ ^ 2) + (64 * δ ^ 2 + ℓ ^ 2) * smoothTransition ((r - 2 * δ) / (L * δ))) :=
+    (δ / 8 + ℓ) * (1 - TauCeti.linearCutoff (.id ℝ ℝ) (L * δ)⁻¹ (2 * δ) r) +
+      √(64 * (r ^ 2 - δ ^ 2) +
+        (64 * δ ^ 2 + ℓ ^ 2) * TauCeti.linearCutoff (.id ℝ ℝ) (L * δ)⁻¹ (2 * δ) r) :=
   by rw [sqrtAddLeaf_eq_cutoffLeaf, cutoffLeaf_def]
 
 /-- The leaves for the radius `δ` are those for the radius `1`, rescaled by `δ`. -/
@@ -667,9 +673,9 @@ theorem seven_le_deriv_sqrtAddLeaf {L ℓ r : ℝ}
 /-- The leaf `ℓ ≥ 0` is at least `8 √(r² - δ²)`, for `0 ≤ δ`. -/
 theorem eight_mul_sqrt_le_sqrtAddLeaf (L : ℝ) (hδ : 0 ≤ δ) {ℓ : ℝ} (hℓ : 0 ≤ ℓ) (r : ℝ) :
     8 * √(r ^ 2 - δ ^ 2) ≤ sqrtAddLeaf L δ ℓ r := by
-  set H := smoothTransition ((r - 2 * δ) / (L * δ))
-  have hH₀ : 0 ≤ H := smoothTransition.nonneg _
-  have hH₁ : H ≤ 1 := smoothTransition.le_one _
+  set H := TauCeti.linearCutoff (.id ℝ ℝ) (L * δ)⁻¹ (2 * δ) r
+  have hH₀ : 0 ≤ H := TauCeti.linearCutoff_nonneg ..
+  have hH₁ : H ≤ 1 := TauCeti.linearCutoff_le_one ..
   have h8 : 8 * √(r ^ 2 - δ ^ 2) = √(64 * (r ^ 2 - δ ^ 2)) := by
     rw [mul_sub, sqrt_sixtyFour_mul_sub_sixtyFour_mul]
   rw [sqrtAddLeaf_def, h8]
@@ -682,9 +688,9 @@ theorem eight_mul_sqrt_le_sqrtAddLeaf (L : ℝ) (hδ : 0 ≤ δ) {ℓ : ℝ} (h�
 is at most `δ / 8 + ℓ`, and the square root at most `√(64 r² + ℓ²) ≤ 8 r + ℓ`. -/
 theorem sqrtAddLeaf_le (L : ℝ) (hδ : 0 ≤ δ) {ℓ r : ℝ} (hℓ : 0 ≤ ℓ) (hr : 0 ≤ r) :
     sqrtAddLeaf L δ ℓ r ≤ δ / 8 + ℓ + (8 * r + ℓ) := by
-  set H := smoothTransition ((r - 2 * δ) / (L * δ))
-  have hH₀ : 0 ≤ H := smoothTransition.nonneg _
-  have hH₁ : H ≤ 1 := smoothTransition.le_one _
+  set H := TauCeti.linearCutoff (.id ℝ ℝ) (L * δ)⁻¹ (2 * δ) r
+  have hH₀ : 0 ≤ H := TauCeti.linearCutoff_nonneg ..
+  have hH₁ : H ≤ 1 := TauCeti.linearCutoff_le_one ..
   rw [sqrtAddLeaf_def]
   have h₁ : (δ / 8 + ℓ) * (1 - H) ≤ δ / 8 + ℓ :=
     mul_le_of_le_one_right (by positivity) (by linarith)

@@ -873,7 +873,8 @@ containing `ι '' closedBall 0 1`:
     Near the cylinder the leaves are the bottom leaf raised by
     `(ℓ + 8 * δ) / 64`, so their heights `χ ℓ δ` rise strictly from `0`,
     as issue 14d7 expects of the leaves of small height. The proof takes
-    `h r = Real.smoothTransition ((r - 2 * δ) / (L * δ))` and
+    `h = TauCeti.linearCutoff (.id ℝ ℝ) (L * δ)⁻¹ (2 * δ)`, so
+    `h r = Real.smoothTransition ((r - 2 * δ) / (L * δ))`, and
     `χ ℓ r = (ℓ + 8 * δ) / 64 * (1 - h r) +
     √(64 * (r ^ 2 - δ ^ 2) + (64 * δ ^ 2 - ℓ ^ 2) * h r)`, with `K = 2 + L`
     and `L ≥ 1` large. The radicand is positive on
@@ -924,7 +925,8 @@ containing `ι '' closedBall 0 1`:
     the cylinder, through a smoothed maximum whose width is proportional
     to the gap of the two values at `δ`.
     - `sqrtAddLeaf L δ ℓ r`, with the cutoff
-      `h r = Real.smoothTransition ((r - 2 * δ) / (L * δ))` of
+      `h = TauCeti.linearCutoff (.id ℝ ℝ) (L * δ)⁻¹ (2 * δ)`, so
+      `h r = Real.smoothTransition ((r - 2 * δ) / (L * δ))`, of
       `sqrtSubLeaf`: `(δ / 8 + ℓ) * (1 - h r) +
       √(64 * (r ^ 2 - δ ^ 2) + (64 * δ ^ 2 + ℓ ^ 2) * h r)`. API, as for
       `sqrtSubLeaf`: `sqrtAddLeaf_def`,
