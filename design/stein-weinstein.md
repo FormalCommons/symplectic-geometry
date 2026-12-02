@@ -3028,9 +3028,12 @@ containing `ι '' closedBall 0 1`:
     `exists_cylinderLeafData`, the bound on `∂F/∂r` in the proof of
     `exists_convexShapeFamily_struweShape_sqrt`, and the `C` of
     `exists_isStrictlyPlurisubharmonicAt_comp_of_isCompact`, which the
-    assembly (#12117) does not need: 14d8 has no `g`, and 14d20 takes
-    its `h` by compactness (item 5 of *The route past the points of
-    slope one (#12632)*).
+    assembly (#12117) does not need. On the route of #12093, 14d8 had
+    no `g` and 14d20 took its `h` by compactness (item 5 of *The route
+    past the points of slope one (#12632)*). On the route of one bent
+    hypersurface, 14d8 gives `g`, 14d20 sets `h y = g (y - 1) - g (-1)`,
+    and the one choice by compactness is made inside 14d8 (item 6 of
+    *The function inside the bent hypersurface (#13192)*).
   - *What #12158 and #12159 must give.* Constants that depend on `a`,
     `k`, `m` only, and bounds only for `γ ∈ Ioo 0 γ₁`. For each leaf
     in `H γ`, `IsShapeLevelMarginAt ε` with `ε ≥ c * γ ^ N` and the
@@ -12572,7 +12575,7 @@ containing `ι '' closedBall 0 1`:
     `Ψst` wherever it leaves the bend, and no passage inside the handle
     is needed. The passage to `modelLevel k m = 1 - s + 2 * t`, which
     14d19 (`exists_normalForm`, built) fixes near the sphere, is made on
-    `M` instead (item 6). `modelHandle k m 1 64` has the critical point
+    `M` instead (row 14d20). `modelHandle k m 1 64` has the critical point
     `0`, nondegenerate of index `k`, as for `a = 2`
     (`isNondegenerateCriticalPoint_modelHandle_zero`,
     `manifoldMorseIndex_modelHandle`).
@@ -12740,28 +12743,11 @@ containing `ι '' closedBall 0 1`:
      #12649) is not needed.
   6. *Where `h` is chosen, and 14d20.* The only choice by compactness
      is `C` in step 2 of item 4. It comes after `Φ` and `γ`, and
-     nothing depends on it but `g₀`, `ω`, `F` and `Ψ`. In 14d20,
-     `exists_modelSurround_implant` then takes `a = 64`, `N = 6`, and
-     `Ψ` and `g` from item 3, in place of `exists_modelSurround` and
-     `exists_modelSurround_margin`; its `h` is `y ↦ g (y - 1) - g (-1)`,
-     and its step 8 needs no compactness of its own. Between its steps
-     2 and 3 it replaces `θ` near the sphere:
-     `exists_isManifoldStrictlyPlurisubharmonicAt_interpolate`
-     (14d17, built), applied as 14d19 applies it, to the disc `ι ∘ σ`
-     of 14d19 on the sphere (that `σ` is the radial map of 14d18, not
-     a leaf), with
-     `θ` for `φ`, `(1 + Ψst) ∘ Φ.symm` for `ψ` and `V₀` for `U`, gives
-     `θ'` equal to `(1 + Ψst) ∘ Φ.symm` on an open `V₁` around
-     `ι '' sphere 0 1`, equal to `θ` near every point off some
-     `W₁ ⊆ V₀`, strictly plurisubharmonic on `W₁`, between the two,
-     and without critical points in `W₁`. The 1-jets agree along the
-     sphere because `θ = modelLevel k m ∘ Φ.symm` on `V₀` and
-     `modelLevel k m - (1 + Ψst) = -62 * t` vanishes to second order
-     on the core. Both are strictly plurisubharmonic at the sphere: `θ`
-     by 14d19, `(1 + Ψst) ∘ Φ.symm` by 14d15 and item 7. The rest of
-     14d20 runs with `θ'` and `V₁` for `θ` and `V₀`: on
-     `{s ≤ (1 - ε) ^ 2}`, with the `ε` of 14d20, both `θ` and
-     `1 - s + 64 * t` are positive, hence so is `θ'`. The statements of
+     nothing depends on it but `g₀`, `ω`, `F` and `Ψ`. Row 14d20 takes
+     `Ψ` and `g` from item 3 and `h y = g (y - 1) - g (-1)`, and makes
+     no choice by compactness of its own; its statement, the order of
+     its choices and its checks are those of *`Surround/Implant.lean`*
+     (row 14d20) below. The statements of
      `IsJOrthogonallyAttached.exists_surround` and
      `IsJOrthogonallyAttached.exists_surround_critical` do not change
      and gain no hypothesis. 14e reads `ψ` near `ι 0` through `Φ`,
@@ -12769,8 +12755,7 @@ containing `ι '' closedBall 0 1`:
      points of item 3 is what its count of critical points in
      `U ∩ {ψ ≤ 0}` asks of the handle. `ψ` decreases along each
      radius of the disc, as `F = Ψst = -s` there and `ψ` is
-     `F ∘ Φ.symm - g (-1)` on `Φ '' H γ`. Row 14d20
-     (`Surround/Implant.lean` below) is stated and proved this way.
+     `F ∘ Φ.symm - g (-1)` on `Φ '' H γ`.
   7. *The margin of `Ψst`* (`Surround/Shape/ModelLevel.lean`).
      `exists_pos_mul_max_norm_le_re_leviForm_modelHandle`: for
      `1 < b` and every `R` there is `c > 0` with
@@ -12803,7 +12788,8 @@ containing `ι '' closedBall 0 1`:
       - `exists_modelSurround_comp_modelChart_symm` (items 3 and 4, same
         file), about 350 lines, blocked by the two above.
       - The building issue of `exists_modelSurround_implant` (14d20)
-        takes item 6, blocked by the third.
+        takes *`Surround/Implant.lean`* (row 14d20) below, blocked by
+        the third.
   - *Sources.* `CieliebakEliashberg2012`: Theorem 4.2 (iv) for the
     `J`-convexity of the bent hypersurface under a change of complex
     structure close to the standard one; Proposition 3.38 for a convex
@@ -13594,15 +13580,22 @@ containing `ι '' closedBall 0 1`:
   - (P1) `Ψ ≤ Ψst` on `H γ`. For the `Ψ` of `exists_modelSurround` it
     fails for `a < 64` (14d7's *Route*, step 4). Row 14d8 now takes
     `64`, but its statement does not give (P1) either.
-  - (P2) `modelLevel k m (Φ.symm x) ≤ 0` wherever `φ x ≤ 0` near the
+  - (P2) `(1 + Ψst) (Φ.symm x) ≤ 0` wherever `φ x ≤ 0` near the
     sphere.
+
+  Together they give it: near the sphere `f` is `θ'`, which is `θ` or
+  lies between `θ` and `(1 + Ψst) ∘ Φ.symm`, and `θ` is `φ` or lies
+  between `φ` and `modelLevel k m ∘ Φ.symm`, where
+  `modelLevel k m = 1 + Ψst - 62 * t ≤ 1 + Ψst`. So (P2) makes all
+  three nonpositive where `φ x ≤ 0`, and on `Φ '' H γ` (P1) gives
+  `1 + Ψ ≤ 1 + Ψst`.
 
   (P2) does not follow from the statements, and fails for some charts
   that they allow. Along the sphere the zero sets of `φ ∘ Φ` and of
-  `modelLevel k m` are tangent. Over each point of the sphere both are
+  `1 + Ψst` are tangent. Over each point of the sphere both are
   graphs `s - 1 = q (y, w)`, up to third order, over the transverse
   directions `y` (along `Complex.I • u`, `u` tangent to the sphere) and
-  `w`. For the model, `q = 2 * t`. (P2) asks that `q` for `φ ∘ Φ` be at
+  `w`. For the model, `q = 64 * t`. (P2) asks that `q` for `φ ∘ Φ` be at
   least this. $J$-convexity of `∂W` bounds `q` below in the `y` directions,
   but not necessarily by the model's bound. In the `w` directions it
   gives only that `q w + q (Complex.I • w)` is positive. So `q` may be negative along some
@@ -13626,10 +13619,12 @@ containing `ι '' closedBall 0 1`:
   outside `U`, contains the disc in its interior, and, by issue 14e, has
   in `U ∩ {ψ ≤ 0}` no critical point other than `ι 0` and those of `φ`. If issue
   19 finds that it needs `W ⊆ {ψ ≤ 0}`, it proposes the change in an
-  issue. There are two routes: state (P1) in 14d7, which needs standard
-  leaves of slope at most `a` there (its *Route*, step 4), and correct
-  `Φ` along the core at second order by a holomorphic map, so that (P2)
-  holds.
+  issue. Both halves are open. For (P1), the statement of row 14d8
+  would have to give `Ψ ≤ Ψst` on `H γ`. For (P2), a holomorphic
+  correction of `Φ` along the core at second order would have to make
+  `q` at least `64 * t` in every transverse direction, a bound that
+  `J`-convexity of `∂W` does not give even in the `y` directions; this
+  design does not say whether such a correction exists.
 
 - `Surround/Basic.lean` (issues 14d and 14e). Issue 14d proves
   `IsJOrthogonallyAttached.exists_surround`, Cieliebak–Eliashberg's
