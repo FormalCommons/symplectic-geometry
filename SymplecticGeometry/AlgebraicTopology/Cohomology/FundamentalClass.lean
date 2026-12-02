@@ -49,12 +49,12 @@ because a connected manifold is path connected.
   `TauCeti.HomologicalOrientation.cupPairing` through `TopCat.uliftIntegralCohomologyIso`
   (`TauCeti.HomologicalOrientation.uliftCupPairing_eq_cupPairing`), hence symmetric in even
   degree (`TauCeti.HomologicalOrientation.uliftCupPairing_comm`).
-* `TauCeti.HomologicalOrientation.evalFundamentalClass_id_singularCup_self_eq_of_singularCap_eq`:
-  for classes `a`, `b` with values in `ULift ℤ` and `[N] ⌢ a = [N] ⌢ b`,
-  `⟨a ⌣ a, [N]⟩ = ⟨b ⌣ b, [N]⟩`.
-* `TauCeti.HomologicalOrientation.evalFundamentalClass_singularCup_of_singularCap_eq`: if
-  `[N] ⌢ b = f_*[Z]` for a compact oriented `q`-manifold `Z` and `f : Z → N`, then
-  `⟨c, f_*[Z]⟩ = ⟨b ⌣ c, [N]⟩` for every class `c` of degree `q`.
+* `TauCeti.HomologicalOrientation.uliftCupPairing_self_eq_of_singularCap_eq`: for classes `a`,
+  `b` with values in `ULift ℤ` and `[N] ⌢ a = [N] ⌢ b`, the integral cup pairings
+  `⟨a ⌣ a, [N]⟩` and `⟨b ⌣ b, [N]⟩` agree.
+* `TauCeti.HomologicalOrientation.evalFundamentalClass_down_eq_uliftCupPairing_of_singularCap_eq`:
+  if `[N] ⌢ b = f_*[Z]` for a compact oriented `q`-manifold `Z` and `f : Z → N`, then
+  `⟨c, f_*[Z]⟩` is the integral cup pairing `⟨b ⌣ c, [N]⟩` for every class `c` of degree `q`.
 
 ## References
 
@@ -204,46 +204,41 @@ theorem uliftCupPairing_comm {k : ℕ} (hk : Even k) (h : k + k = n)
 
 /-- **The integral cup square on the fundamental class depends only on the cap product.** For a
 compact oriented `n`-manifold `N` and classes `a`, `b` of degree `p`, `p + p = n`, with chain
-coefficients and cochain values `ULift ℤ`, if `[N] ⌢ a = [N] ⌢ b` then
-`⟨a ⌣ a, [N]⟩ = ⟨b ⌣ b, [N]⟩`, the cup squares taken along the diagonal and the multiplication of
-`ULift ℤ`. -/
-theorem evalFundamentalClass_id_singularCup_self_eq_of_singularCap_eq {p : ℕ} (h : p + p = n)
+coefficients and cochain values `ULift ℤ`, if `[N] ⌢ a = [N] ⌢ b` then the integral cup pairings
+`⟨a ⌣ a, [N]⟩` and `⟨b ⌣ b, [N]⟩` are equal. -/
+theorem uliftCupPairing_self_eq_of_singularCap_eq {p : ℕ} (h : p + p = n)
     {a b : (TopCat.of N).singularCohomology (ModuleCat.of ℤ (ULift.{0} ℤ)) ℤ
       (ModuleCat.of ℤ (ULift.{0} ℤ)) p}
     (hab : ((TopCat.of N).singularCap ℤ (ρ_ _).inv (ρ_ _).hom p p n h a).hom
         (o.fundamentalClass hn) =
       ((TopCat.of N).singularCap ℤ (ρ_ _).inv (ρ_ _).hom p p n h b).hom
         (o.fundamentalClass hn)) :
-    o.evalFundamentalClass hn (ModuleCat.of ℤ (ULift.{0} ℤ)) (ContinuousMap.id N)
-        ((TopCat.of N).singularCup ℤ integralCoeffComul (ModuleCat.uliftTensorSelfIso ℤ).hom
-          p p n h a a) =
-      o.evalFundamentalClass hn (ModuleCat.of ℤ (ULift.{0} ℤ)) (ContinuousMap.id N)
-        ((TopCat.of N).singularCup ℤ integralCoeffComul (ModuleCat.uliftTensorSelfIso ℤ).hom
-          p p n h b b) := by
-  rw [evalFundamentalClass_apply, evalFundamentalClass_apply, mapFundamentalClass_id]
-  exact TopCat.singularKronecker_singularCup_self_eq_of_singularCap_eq _ h hab
+    o.uliftCupPairing hn h a a = o.uliftCupPairing hn h b b := by
+  rw [uliftCupPairing_apply, uliftCupPairing_apply, evalFundamentalClass_apply,
+    evalFundamentalClass_apply, mapFundamentalClass_id]
+  exact congrArg ULift.down (TopCat.singularKronecker_singularCup_self_eq_of_singularCap_eq _ h hab)
 
-/-- **Evaluation on a pushed-forward fundamental class as a cup product on `[N]`.** Let `N` be a
+/-- **Evaluation on a pushed-forward fundamental class as a cup pairing on `[N]`.** Let `N` be a
 compact oriented `n`-manifold, `Z` a compact oriented `q`-manifold, `f : Z → N` continuous, and `b`
 a class of degree `p`, `p + q = n`, with chain coefficients and cochain values `ULift ℤ`. If
-`[N] ⌢ b = f_*[Z]`, then `⟨c, f_*[Z]⟩ = ⟨b ⌣ c, [N]⟩` for every class `c` of degree `q`, the cup
-product taken along the diagonal and the multiplication of `ULift ℤ`. -/
-theorem evalFundamentalClass_singularCup_of_singularCap_eq {Z F : Type} [TopologicalSpace Z]
-    [T2Space Z] [NormedAddCommGroup F] [NormedSpace ℝ F] [FiniteDimensional ℝ F]
-    [ChartedSpace F Z] [CompactSpace Z] {q : ℕ} (oZ : HomologicalOrientation Z F q)
-    (hq : finrank ℝ F = q) (f : C(Z, N)) {p : ℕ} (h : p + q = n)
+`[N] ⌢ b = f_*[Z]`, then for every class `c` of degree `q` the evaluation `⟨c, f_*[Z]⟩`, read in
+`ℤ`, is the integral cup pairing `⟨b ⌣ c, [N]⟩`. -/
+theorem evalFundamentalClass_down_eq_uliftCupPairing_of_singularCap_eq {Z F : Type}
+    [TopologicalSpace Z] [T2Space Z] [NormedAddCommGroup F] [NormedSpace ℝ F]
+    [FiniteDimensional ℝ F] [ChartedSpace F Z] [CompactSpace Z] {q : ℕ}
+    (oZ : HomologicalOrientation Z F q) (hq : finrank ℝ F = q) (f : C(Z, N)) {p : ℕ}
+    (h : p + q = n)
     {b : (TopCat.of N).singularCohomology (ModuleCat.of ℤ (ULift.{0} ℤ)) ℤ
       (ModuleCat.of ℤ (ULift.{0} ℤ)) p}
     (hb : ((TopCat.of N).singularCap ℤ (ρ_ _).inv (ρ_ _).hom p q n h b).hom
         (o.fundamentalClass hn) = oZ.mapFundamentalClass hq f)
     (c : (TopCat.of N).singularCohomology (ModuleCat.of ℤ (ULift.{0} ℤ)) ℤ
       (ModuleCat.of ℤ (ULift.{0} ℤ)) q) :
-    oZ.evalFundamentalClass hq (ModuleCat.of ℤ (ULift.{0} ℤ)) f c =
-      o.evalFundamentalClass hn (ModuleCat.of ℤ (ULift.{0} ℤ)) (ContinuousMap.id N)
-        ((TopCat.of N).singularCup ℤ integralCoeffComul (ModuleCat.uliftTensorSelfIso ℤ).hom
-          p q n h b c) := by
-  rw [evalFundamentalClass_apply, evalFundamentalClass_apply, mapFundamentalClass_id, ← hb]
-  exact (TopCat.singularKronecker_singularCup_integralCoeffComul _ h b c _).symm
+    (oZ.evalFundamentalClass hq (ModuleCat.of ℤ (ULift.{0} ℤ)) f c).down =
+      o.uliftCupPairing hn h b c := by
+  rw [uliftCupPairing_apply, evalFundamentalClass_apply, evalFundamentalClass_apply,
+    mapFundamentalClass_id, ← hb]
+  exact congrArg ULift.down (TopCat.singularKronecker_singularCup_integralCoeffComul _ h b c _).symm
 
 end TauCeti.HomologicalOrientation
 

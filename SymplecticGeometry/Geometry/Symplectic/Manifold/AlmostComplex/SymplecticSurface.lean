@@ -56,7 +56,7 @@ is tamed by `σ`, these are the orientations that `J₀` gives `X` and `M`
 `Tames.orientation_eq_orientationAt_volumeOrientation_restrict_of_mfderiv_apply_one_eq`).
 So `TauCeti.SmoothEmbedding.adjunction_formula` applies to `g` and `J₀`, and, since
 `b ⌢ [X] = i_*[Z] = g_*[M]`, the self-intersection number of `g` is `⟨b ⌣ b, [X]⟩`
-(`selfIntersectionNumber_eq_evalFundamentalClass_singularCup_of_singularCap_eq`, in the namespace
+(`selfIntersectionNumber_eq_uliftCupPairing_of_singularCap_eq`, in the namespace
 `TauCeti.SmoothEmbedding`). Finally `J₀` and `J` have the same first Chern class, that of `σ`
 (`TauCeti.SmoothTwoForm.IsNondegenerate.firstChernClass_eq_of_tames`).
 
@@ -114,7 +114,6 @@ theorem IsSymplecticSubmanifoldEmbedding.two_mul_surfaceGenus_sub_two (hE : finr
         (n := 1) hE').evalFundamentalClass hE' (ModuleCat.of ℤ (ULift ℤ))
         ⟨i, hi.isSmoothEmbedding.contMDiff.continuous⟩
         (TauCeti.firstChernClass G (J.toContMDiff ⊤).toContinuousComplexStructure.Fiber)).down := by
-  rw [HomologicalOrientation.uliftCupPairing_apply]
   have hn : (∞ : ℕ∞ω) ≠ 0 := by simp
   let f : SmoothEmbedding 𝓘(ℝ, E') I ∞ Z X :=
     SmoothEmbedding.ofIsSmoothEmbedding i hi.isSmoothEmbedding
@@ -161,7 +160,7 @@ theorem IsSymplecticSubmanifoldEmbedding.two_mul_surfaceGenus_sub_two (hE : finr
   have hX : ((hσ.volumeOrientation (n := 2) hE).reindex (finCongr h22)).reindex
       (finCongr (by rw [Complex.finrank_real_complex])) = hσ.volumeOrientation (n := 2) hE := by
     simp
-  have hself := g.selfIntersectionNumber_eq_evalFundamentalClass_singularCup_of_singularCap_eq hE
+  have hself := g.selfIntersectionNumber_eq_uliftCupPairing_of_singularCap_eq hE
     J₀ hJg (oX := (hσ.volumeOrientation (n := 2) hE).reindex (finCongr h22))
     (fun c ↦ hc.tames.orientationAt_reindex_volumeOrientation hE h22 (g c))
     (fun c ↦ hc.tames.orientationAt_volumeOrientation_restrict hJg (n := 1)
