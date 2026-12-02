@@ -8698,6 +8698,155 @@ containing `ι '' closedBall 0 1`:
         issue of #12998 (`rampLeafSq_le_rampLeafSq`). This item defines
         no predicate; #12998 and #12992 take `G` with these lemmas.
 
+  - *The flattening family onto the end leaf (#12992).* The family of
+    #12976 as one function: the stretches of #13008 and #13009
+    (`slopeProfile`), the hand-over of #13010 (`handoverProfile`) and the
+    blend of #12998 on the moving family `G` of #13071, glued at two
+    parameters, each inside an open interval where the two pieces on
+    either side are equal. It adds no motion and no leaf of its own:
+    every leaf is a leaf of one of those items. Write everything as in
+    those items, in the variable `Y` of the bottom
+    (`Q τ y = G τ (ℓ̂₀ * y) / ℓ̂₀`, `ℓ̂₀ = sqrtBendLabel α γ ℓ 0`), with
+    `λ y = y * ∂(log Q)/∂y` as in #12975, `ε = γ ^ 2 / 20` the label rate
+    of #12910, `τ_g`, `τ_m`, `τ_d`, `τ_A`, `τ_A⁺` as in #13008 and
+    #13010, `τ_s = τ_m + (τ_d - τ_m) / 4` as in *The schedules* of
+    #13010, `G = handoverFamilySq δ₀ α γ ℓ μ γ_e`,
+    `a_A = γ_e ^ 2 + 1 / 128`, `σ₀ = 50 * γ_e ^ 2` and
+    `σ₁ = 150 * γ_e ^ 2`.
+    - *The parameters*, in a new file `Surround/FlatteningProfile.lean`,
+      importing `Surround/HandoverFamily.lean` and
+      `Surround/RampBlend.lean`, each with its `_def` lemma:
+      `flatteningRampParam` (`τ_H = τ_A + σ₁ / ε`), from which the
+      leaves are ramp leaves; `flatteningLeafParam`
+      (`τ_F = τ_A + σ_f / ε`, with `σ_f = log ((4 * γ_e ^ 2 + 1 / 128) / a_A)`
+      as in *The hand-over* of #12998), the leaf `g_f`; and
+      `flatteningEndParam` (`τ_B = τ_A + 1 / (2 * ε)`), the last leaf.
+      Along the blend the parameter of #12998 is `σ = ε * (τ - τ_A)`,
+      so these are `σ = σ₁`, `σ_f` and `1 / 2`, and
+      `τ_A < τ_H < τ_F < τ_B` by `σ_f ∈ Icc (250 * γ_e ^ 2) (384 * γ_e ^ 2)`
+      and `384 * γ_e ^ 2 < 1 / 2`.
+    - *The formula.* `flatteningProfile δ₀ α γ ℓ μ γ_e τ Y` is
+      `slopeProfile δ₀ α γ ℓ μ γ_e τ Y` for `τ ≤ τ_s`,
+      `handoverProfile δ₀ α γ ℓ μ γ_e τ Y` for `τ_s < τ ≤ τ_A`, and
+      `ℓ̂₀ * √(rampBlend G a_A σ₀ σ₁ (ε * (τ - τ_A)) ((Y / ℓ̂₀) ^ 2))`
+      for `τ_A < τ`, with `flatteningProfile_def`. It is used for
+      `τ ∈ Ioc (τ₁ - 1 / 2) τ_B` and `Y > 0`.
+    - *The first glue, at `τ_s`.* By (2) of *Where it is the old family*
+      of #13010, `handoverProfile = slopeProfile` at every `Y` for
+      `τ ∈ Ioc τ_m τ_s`. So on `Ioc τ_m τ_A` the family is
+      `handoverProfile` (`flatteningProfile_eq_handoverProfile`), and on
+      `Iic τ_s` it is `slopeProfile` (`flatteningProfile_eq_slopeProfile`).
+    - *The second glue, at `τ_A`.* For `σ ≤ σ₀`, `rampBlend_of_le`
+      gives `rampBlend G a_A σ₀ σ₁ σ = G σ`. For
+      `σ ∈ Ioc (-1 / 1000) σ₀`, `G σ s` is the square of
+      `handoverProfile (τ_A + σ / ε) (ℓ̂₀ * √s) / ℓ̂₀` for
+      `s ≥ 1 / 256`, and for `s < 1 / 64` the square of the cylinder
+      radius, which `handoverProfile` takes at every `Y < 1 / 8`
+      (`handoverFamilySq_of_lt`; `ℓ̂₀ < 1`). With `s = (Y / ℓ̂₀) ^ 2`,
+      the third formula is therefore `handoverProfile τ Y` at every
+      `Y > 0` for `τ ∈ Ioo (τ_A - 1 / (1000 * ε)) (τ_A + σ₀ / ε]`, and
+      `τ_A - 1 / (1000 * ε) > τ_m` as `ε * (τ_A - τ_m) ≥ 0.0115`. So
+      `flatteningProfile_eq_handoverProfile` holds on all of
+      `Ioc τ_m (τ_A + σ₀ / ε)`: this is the moving overlap of
+      *Why the start is a family, not one leaf* of #12998, which the
+      approving review of #13001 asks for in place of the single leaf
+      `T_A`.
+    - *The bottom end.* `slopeProfile_eq_growthProfile` and
+      `τ_g < τ_m < τ_s` give
+      `flatteningProfile δ₀ α γ ℓ μ γ_e τ Y = growthProfile δ₀ α γ ℓ μ γ_e τ Y`
+      for `τ ≤ τ_g` and every `Y > 0` (`flatteningProfile_eq_growthProfile`):
+      the family is that of #12910 exactly on `Ioc (τ₁ - 1 / 2) τ_g`,
+      and so on `Ioo τ_e τ_g`, inside `Ioo τ_e τ_f`.
+    - *The top end.* For `τ ∈ Icc τ_H τ_B`, `rampBlend_of_ge` and
+      `√(rampLeafSq a 1 (y ^ 2)) = rampFamily a 1 y` give, with
+      `θ τ = a_A * exp (ε * (τ - τ_A)) - 1 / 128`,
+      `flatteningProfile δ₀ α γ ℓ μ γ_e τ (ℓ̂₀ * y) / ℓ̂₀ = rampFamily (θ τ + 1 / 128) 1 y`
+      at every `y > 0` (`flatteningProfile_eq_rampFamily`). On that
+      interval `θ` runs from `θ τ_H` to `θ τ_B` through
+      `θ τ_F = θ_f = 4 * γ_e ^ 2`, with `τ_F` inside it, so the hand-over
+      of #12975 happens on an open interval of parameters around the one
+      of `g_f`. The schedule of `θ` is that of #12998 read in `τ`:
+      `∂θ/∂τ = ε * (θ + 1 / 128)` at every `τ`, the condition of
+      *The hand-over* of #12975 with equality, and
+      `θ ∈ Icc (γ_e ^ 2) (1 / 192)` on `Icc τ_A τ_B`, inside
+      `Icc (γ_e ^ 2) (1 / 128)` where the bounds of #12975 hold
+      (approving review of #12978). #12974 may take its `θ₁` anywhere in
+      `Icc (θ τ_H) (θ τ_B)`.
+    - *Smoothness.* `flatteningProfile` is smooth in `(τ, Y)` on
+      `Ioo (τ₁ - 1 / 2) (τ_B + 1) ×ˢ Ioi 0`. Near a point with
+      `τ < τ_s` it is `slopeProfile`, smooth on
+      `Ioo (τ₁ - 1 / 2) τ_u ×ˢ Ioi 0` (#13009); near a point with
+      `τ ∈ Icc τ_s τ_A` it is `handoverProfile` on the open set
+      `Ioo τ_m (τ_A + σ₀ / ε) ×ˢ Ioi 0`, by the two glues, and that is
+      smooth on `Ioo τ_m τ_A⁺ ×ˢ Ioi 0` (#13010), as
+      `σ₀ < 1 / 200`; near a point with `τ > τ_A` it is the third
+      formula, which is smooth where `rampBlend` is (on
+      `Ioi (-1 / 1000) ×ˢ Ioi (-1 / 1000)`, by (G1) of #13071 and
+      *Smoothness* of #12998) and positive. Positivity: for
+      `σ ∈ Ioc 0 σ₁`, `rampBlend ≥ min (G σ) T_θ > 0` by (G2), and for
+      `σ > σ₁` it is `rampLeafSq (a_A * exp σ) 1 ≥ θ > 0`. Up to
+      `τ_B + 1` the parameter `σ` is at most `1 / 2 + ε ≤ 0.51`, so
+      `θ < 1 / 128` there still; `τ_B + 1` is only an open bound past
+      the last leaf.
+    - *The margin* `γ ^ 2 / 13` on every leaf of `Ioc (τ₁ - 1 / 2) τ_B`,
+      at every `Y`, the axis included
+      (`isShapeLevelMarginAt_flatteningProfile`), read off the item that
+      owns the leaf: *The bounds on each leaf* of #12910 up to `τ_g`;
+      *The margin* of #13008 on `Icc τ_g τ_h` and of #13009 on
+      `Icc τ_h τ_s`; *The margin* of #13010 on `Ioc τ_s τ_A`; and on
+      `Ioc τ_A τ_B` the margin `ε_A = 1 / 4` of
+      `isShapeLevelMarginAt_rampBlend`, whose hypotheses (G1)–(G4) with
+      `ε_A = 1 / 4` are those of #13071, moved from `s` to `y > 0` by
+      `isShapeLevelMarginAt_shapeGraphOverR_iff` and to `Y` by
+      `IsShapeLevelMarginAt.shapeGraphOverR_rescale`. As
+      `γ ≤ γ'_A ≤ 1 / 160`, `γ ^ 2 / 13 ≤ 1 / 4`, so one margin
+      serves the whole family, a power of `γ`, uniformly in `δ₀`. The
+      steep parts of the leaves of #12910, on which a cylinder cut has
+      no margin (`not_isShapeLevelMarginAt_cylinderCut`), are never cut:
+      #13008 and #13009 raise the slope of the line and grow the scale
+      instead, and #13010 replaces the Struwe piece and its join by the
+      turn `M` before the blend starts. So the family uses no
+      `cylinderCut`, and the pointwise form of
+      `not_isShapeLevelMarginAt_cylinderCut` and the chain-rule forms of
+      the cut (approving review of #12969) are not needed here.
+    - *What #12993 reads.* The bounds, the speed and the second
+      derivatives of each leaf are those of the item that owns it, as
+      the glues are equalities of functions on open sets of parameters:
+      #12910, #13008, #13009 and #13010 up to `τ_A + σ₀ / ε`, *For the
+      bounds of #12993* of #13071 and of #12998 beyond, with
+      `∂/∂τ = ε * ∂/∂σ`. The positive speed at the start of the blend,
+      which its hypotheses do not give (approving review of #13001), is
+      `handoverFamilySq_speed`. The range of labels is that of the
+      stretches up to `τ_A` and the factor `exp (1 / 2)` of #12998
+      from `τ_A` to `τ_B`.
+    - *Sources.* `CieliebakEliashberg2012`, §4.7, Propositions 4.33 and
+      4.34, with Lemma 4.31 for the Struwe piece and Proposition 4.30
+      for margins read off a shape. The gluing is this design's.
+    - *Building issues*, in order, each with its blockers:
+      - `flatteningRampParam`, `flatteningLeafParam`,
+        `flatteningEndParam`, `flatteningProfile` and their `_def`
+        lemmas, the order `τ_A < τ_H < τ_F < τ_B`,
+        `flatteningProfile_eq_slopeProfile`,
+        `flatteningProfile_eq_handoverProfile` on
+        `Ioc τ_m (τ_A + σ₀ / ε)`, `flatteningProfile_eq_growthProfile`,
+        `flatteningProfile_eq_rampFamily` with the range and the
+        derivative of `θ`, and the smoothness
+        (`Surround/FlatteningProfile.lean`), about 250 lines, blocked by
+        the building issue of #13071 (`handoverFamilySq`), by the second
+        building issue of #12998 (`rampBlend`), by the fourth building
+        issue of #13010 (the agreement of `handoverProfile` with
+        `slopeProfile` and its smoothness), by the fourth building
+        issue of #13009 (the smoothness of `slopeProfile`) and by the
+        sixth of #13008 (`slopeProfile_eq_growthProfile`).
+      - `isShapeLevelMarginAt_flatteningProfile` (same file), about
+        100 lines, blocked by the first, by the third building issue of
+        #12998 (`isShapeLevelMarginAt_rampBlend`), and by the
+        building issues that give the margins of the stretches: the
+        bounds building issue of #12910, the sixth of #13008, the fourth
+        of #13009 and the fourth of #13010. This item defines no
+        predicate; #12993 states the family with `IsMarginLeafFamily`
+        from these and from `flatteningProfile`.
+
   - *The inward motion under `k ≥ 0`.* A bound on how far inward a
     family of leaves can move in a given range of labels, used by
     *An obstruction* (#13109) below and by the routes past it. It
