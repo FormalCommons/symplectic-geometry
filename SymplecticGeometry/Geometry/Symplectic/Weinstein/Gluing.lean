@@ -150,10 +150,8 @@ theorem exists_isWeinsteinDomain_of_height [CompactSpace W]
   have hχnn (t : ℝ) : 0 ≤ χ t := linearCutoff_nonneg _ _ _ _
   have hχle (t : ℝ) : χ t ≤ 1 := linearCutoff_le_one _ _ _ _
   have hχ'nn (t : ℝ) : 0 ≤ deriv χ t := hχm.deriv_nonneg
-  have hχ'0 {t : ℝ} (ht : 2 * w < t) : deriv χ t = 0 := by
-    have : χ =ᶠ[𝓝 t] fun _ ↦ 1 :=
-      eventually_of_mem (Ioi_mem_nhds ht) fun u hu ↦ hχ1 (le_of_lt hu)
-    rw [this.deriv_eq, deriv_const]
+  have hχ'0 {t : ℝ} (ht : 2 * w < t) : deriv χ t = 0 :=
+    deriv_linearCutoff_id_of_one_le (by rw [inv_mul_eq_div, one_le_div hw]; linarith)
   -- The restrictions to the interior.
   set p : (𝓡∂ (n + 1)).interior W → ℝ := fun x ↦ φ x
   set h : (𝓡∂ (n + 1)).interior W → ℝ := fun x ↦ H x
