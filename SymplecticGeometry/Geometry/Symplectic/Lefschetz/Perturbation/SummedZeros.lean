@@ -159,15 +159,9 @@ theorem setOf_add_sum_apply_eq_zero
   filter_upwards [hzero, hne₁, hne₂] with k hzk hn₁ hn₂ S x c t hS hd
   have htv : ∀ i ∈ S, ∀ y ∉ (D.chart k (x i)).symm '' ball 0 r, t i y = 0 :=
     fun i hi _ hy ↦ (hS i hi).apply_eq_zero hr hy
-  ext y
-  simp only [Set.mem_ofPred_eq, Pi.add_apply]
-  by_cases hball : ∃ i ∈ S, y ∈ (D.chart k (x i)).symm '' ball 0 r
-  swap
-  · -- Off every ball the sum vanishes at `y`.
-    rw [Finset.sum_apply, Finset.sum_eq_zero fun i hi ↦ htv i hi y fun h ↦ hball ⟨i, hi, h⟩,
-      add_zero]
-  obtain ⟨i, hi, z, hz, rfl⟩ := hball
-  rw [D.sum_apply_eq_of_mem htv hd hi (Set.image_mono ball_subset_closedBall ⟨z, hz, rfl⟩)]
+  refine D.setOf_add_sum_apply_eq_zero_of_forall_mem_ball (s₀ k) htv hd ?_
+  rintro i hi _ ⟨z, hz, rfl⟩
+  rw [Pi.add_apply]
   rcases isPairCorrection_iff.1 (hS i hi) with
     ⟨h0, hti⟩ | ⟨hx, hx₁, hti⟩ | ⟨hx, hx₂, hti⟩
   · -- A base ball: both pairs vanish there only at the centre.
