@@ -172,8 +172,8 @@ theorem exists_sub_mul_norm_le_norm_fderiv_delReading_change
   set L₁ := fderiv ℝ (D.delReading k a (s₁ k)) 0
   have hlow (u : StdSpace ι) : η * ‖u‖ ≤ ‖L₁ u‖ := by
     refine D.mul_norm_le_norm_fderiv_delReading_of_le_delTransversalityQuantity (htdk a) ?_ u
-    rw [D.norm_delReading_zero hg hα hρ₀ hk hk0 hsd, ha]
-    exact lt_of_eq_of_lt (by simp) hη
+    rw [(D.delReading_zero_eq_zero_iff hg hα hρ₀ hk hk0 hsd).2 ha, norm_zero]
+    exact hη
   have hCk : 0 ≤ Cg * (k : ℝ) ^ (-1 / 2 : ℝ) := by positivity
   have hn : (0 : ℝ) ≤ 3 / 2 * n := by positivity
   have hΔ' : ‖L - L₁‖ ≤

@@ -387,6 +387,19 @@ theorem norm_delReading_zero [RiemannianBundle (fun x : M ↦ TangentSpace I x)]
   rw [D.rpow_mul_norm_oneZeroPart_powerConnection_eq hg hα hρ₀ hk hk0 hs,
     D.norm_delReading_zero_eq_norm_modelDel hk]
 
+/-- **The reading of `∂ s` vanishes at the centre exactly where `∂ s` does.** Let the metric of
+`M` be `g(u, w) = σ(u, J w)`, `k₀ ≤ k` with `k ≠ 0` and `ρ₀ > 0`. If the reading of `s` in the
+chart centred at `x` is differentiable at `0`, the reading of `∂ s` vanishes at `0` if and only
+if the `(1,0)`-part `J.oneZeroPart` of `D_k s` vanishes at `x`. -/
+theorem delReading_zero_eq_zero_iff [RiemannianBundle (fun x : M ↦ TangentSpace I x)]
+    (hg : ∀ (y : M) (v w : TangentSpace I y), inner ℝ v w = σ.eval₂ y v (J y w))
+    (hα : IsCircleConnectionForm α) (hρ₀ : 0 < ρ₀) {k : ℕ} (hk : k₀ ≤ k) (hk0 : k ≠ 0) {x : M}
+    {s : Π y, PowerBundle P k y} (hs : DifferentiableAt ℝ (D.reading k x s) 0) :
+    D.delReading k x s 0 = 0 ↔ J.oneZeroPart (powerConnection α k s x) = 0 := by
+  have : (0 : ℝ) < k := by exact_mod_cast Nat.pos_of_ne_zero hk0
+  rw [← norm_eq_zero, D.norm_delReading_zero hg hα hρ₀ hk hk0 hs, mul_eq_zero,
+    or_iff_right (Real.rpow_pos_of_pos (by positivity) _).ne', ContinuousLinearMap.opNorm_zero_iff]
+
 /-- **`∂̄ s ≤ κ ∂ s` at a point of a chart, from the reading of `∂ s`.** Let the metric of `M` be
 `g(u, w) = σ(u, J w)`, `k₀ ≤ k`, `z` a point of the ball of radius `ρ₀ * √k` where the reading of
 `s` is differentiable, `y = (D.chart k x).symm z`, `t = max (D.bound 1) 0 * ‖z‖ / √k < 1` and

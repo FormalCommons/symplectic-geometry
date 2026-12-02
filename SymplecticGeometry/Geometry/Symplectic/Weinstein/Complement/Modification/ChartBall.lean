@@ -30,7 +30,7 @@ On the chart readings, the inner ball `‖z‖ ≤ r / 2` is covered by
 `norm_zeroOnePart_powerConnection_chart_symm_le_of_delReading`, which costs a factor
 `√(card ι) √((1 + t) / (1 - t))` with `t = O(k^(-1/2))`, absorbed by applying the chart estimate
 with a smaller constant, and `delReading_eq_zero_iff`. The centre is
-`delReading_sub_smul_criticalPointCorrection_peakPair_zero` with `norm_delReading_zero`. The
+`delReading_sub_smul_criticalPointCorrection_peakPair_zero` with `delReading_zero_eq_zero_iff`. The
 argument follows that of `norm_dbarFunction_lt_norm_delFunction_of_mem_criticalBall` for the
 pencil quotient.
 
@@ -171,8 +171,6 @@ theorem exists_norm_zeroOnePart_le_mul_norm_oneZeroPart_change
     Real.eventually_lt_mul_sqrt 1 hρ₀,
     Real.eventually_mul_rpow_neg_half_lt Bm (by norm_num : (0 : ℝ) < 1 / 2)]
     with k hreadk hsk hk hk0 hkρ hBk a ha
-  set κk := (k : ℝ) ^ (-1 / 2 : ℝ)
-  have hκk : 0 ≤ κk := Real.rpow_nonneg (Nat.cast_nonneg k) _
   set s := s₁ k - c⁻¹ • D.criticalPointCorrection k a r 0 (D.peakPair k a c (s₁ k))
   have hs1 : ∀ y, ContDiffAt ℝ 1 (D.reading k y (s₁ k)) 0 := fun y ↦ (hsk y).1.of_le (by simp)
   have hsd : ∀ z : StdSpace ι, ‖z‖ < ρ₀ * √k → DifferentiableAt ℝ (D.reading k a s) z :=
@@ -180,29 +178,17 @@ theorem exists_norm_zeroOnePart_le_mul_norm_oneZeroPart_change
       (by linarith) c hs1 hz).differentiableAt one_ne_zero
   refine ⟨?_, fun z hz0 hzr ↦ ?_⟩
   · -- The centre: the reading of `∂ s` vanishes at `0`.
-    have h0 := D.delReading_sub_smul_criticalPointCorrection_peakPair_zero hk hk0 a hr
-      (by linarith) (by linarith) hc (s₁ k)
-    have hnorm := D.norm_delReading_zero hg hα hρ₀ hk hk0 (hsd 0 (by rw [norm_zero]; linarith))
-    rw [h0, norm_zero, eq_comm, mul_eq_zero] at hnorm
-    rcases hnorm with h | h
-    · exact absurd h (Real.rpow_pos_of_pos (by positivity) _).ne'
-    · exact (ContinuousLinearMap.opNorm_zero_iff _).1 h
+    exact (D.delReading_zero_eq_zero_iff hg hα hρ₀ hk hk0
+      (hsd 0 (by rw [norm_zero]; linarith))).1
+      (D.delReading_sub_smul_criticalPointCorrection_peakPair_zero hk hk0 a hr
+        (by linarith) (by linarith) hc (s₁ k))
   -- A point of the punctured ball.
   have hz1 : ‖z‖ ≤ 1 := by linarith
   have hzk : z ∈ ball (0 : StdSpace ι) (ρ₀ * √k) := mem_ball_zero_iff.2 (by linarith)
   have hszd := hsd z (mem_ball_zero_iff.1 hzk)
   obtain ⟨hb, hne⟩ := hreadk a ha z hz0 hzr
+  obtain ⟨-, ht1, hsq⟩ := D.nonneg_and_lt_half_and_sqrt_le_two_of_norm_le_one hz1 hBk
   set t := Bm * ‖z‖ / √k
-  have htκ : t ≤ Bm * κk := by
-    have hBm : 0 ≤ Bm := le_max_right _ _
-    calc t = Bm * ‖z‖ * κk := by simp only [t, κk, div_eq_mul_inv, Real.inv_sqrt_eq_rpow]
-      _ ≤ Bm * 1 * κk := mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left hz1 hBm) hκk
-      _ = Bm * κk := by ring
-  have ht0 : 0 ≤ t := by positivity
-  have ht1 : t < 1 / 2 := htκ.trans_lt hBk
-  have hsq : √((1 + t) / (1 - t)) ≤ 2 := by
-    rw [Real.sqrt_le_left (by norm_num), div_le_iff₀ (by linarith [ht1])]
-    linarith [ht0, ht1]
   refine ⟨?_, fun h0 ↦ hne ?_⟩
   · -- The bound, carried to `M`.
     have hM := D.norm_zeroOnePart_powerConnection_chart_symm_le_of_delReading hg hα hk hzk hszd
