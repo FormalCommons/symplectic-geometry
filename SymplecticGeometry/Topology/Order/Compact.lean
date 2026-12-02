@@ -8,9 +8,10 @@ module
 public import Mathlib.Topology.Order.Compact
 public import Mathlib.Topology.Instances.Real.Lemmas
 public import Mathlib.Topology.Algebra.Group.Defs
+import Mathlib.Topology.Maps.Proper.Basic
 
 /-!
-# Uniform gaps between two functions on a compact set
+# Uniform gaps between two functions on a compact set, and compact bands
 
 * `IsCompact.exists_pos_forall_add_le_of_forall_lt`: if `f < g` on a compact set `s`, with `f` and
   `g` continuous on `s` with values in a nontrivial linearly ordered topological additive group,
@@ -26,6 +27,10 @@ public import Mathlib.Topology.Algebra.Group.Defs
   the points of `K` where `f = g`, then `|f - g|` has a positive lower bound on `K \ O`
   (`IsCompact.exists_pos_forall_le_abs_sub_of_mem_nhdsSet`). It follows from
   `IsCompact.exists_forall_le'` on `K` minus an open set between `K ∩ {f = g}` and `O`.
+* For a compact space `X` and a linearly ordered additive group `α` whose closed intervals are
+  compact, such as `ℝ`, the band `{p : X × α | |p.2| ≤ r}` is compact
+  (`isCompact_setOf_abs_snd_le`). It is the preimage of `[-r, r]` under the projection
+  `Prod.snd`, which is proper by Mathlib's `isProperMap_snd_of_compactSpace`.
 -/
 
 public section
@@ -69,5 +74,15 @@ theorem IsCompact.exists_pos_forall_le_abs_sub_of_mem_nhdsSet {X : Type*} [Topol
   obtain ⟨β, hβ, h⟩ := (hK.diff hU).exists_forall_le' ((hf.sub hg).abs.mono sdiff_subset)
     fun x hx ↦ abs_pos.2 (sub_ne_zero.2 fun h ↦ hx.2 (hDU ⟨hx.1, h⟩))
   exact ⟨β, hβ, fun x hx ↦ h x ⟨hx.1, fun h ↦ hx.2 (hUO h)⟩⟩
+
+/-- For a compact space `X` and a linearly ordered additive group `α` whose closed intervals are
+compact, the band `{p : X × α | |p.2| ≤ r}` is compact. -/
+theorem isCompact_setOf_abs_snd_le {X α : Type*} [TopologicalSpace X] [CompactSpace X]
+    [AddCommGroup α] [LinearOrder α] [IsOrderedAddMonoid α] [TopologicalSpace α]
+    [CompactIccSpace α] (r : α) : IsCompact {p : X × α | |p.2| ≤ r} := by
+  convert (isProperMap_snd_of_compactSpace (X := X) (Y := α)).isCompact_preimage
+    (isCompact_Icc (a := -r) (b := r)) using 1
+  ext p
+  simp [abs_le]
 
 end
