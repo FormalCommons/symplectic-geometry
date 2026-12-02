@@ -91,7 +91,9 @@ where `r = ‖z‖` and `α` is the coordinate of `A` along `circleLieGenerator`
   `proj_discBundlePolar`: it lies over the base point of `φ`.
 * `SymplecticGeometry.PowerBundle.norm_snd_discBundlePolar`: the vector of `discBundlePolar (φ, r)`
   has norm `|r|` where `π k r² < 1`; `exists_discBundlePolar_norm_eq`: every point `v` of the disc
-  bundle is `discBundlePolar (φ, ‖v‖)` for a unitary frame `φ` of its fibre.
+  bundle is `discBundlePolar (φ, ‖v‖)` for a unitary frame `φ` of its fibre;
+  `eq_discBundleZeroSection_of_norm_eq_zero`: a point of the disc bundle whose vector has norm `0`
+  is the point of the zero section over its base.
 * `SymplecticGeometry.PowerBundle.mpullback_fiber_modelForm`: its pull-back along each fibre
   inclusion `z ↦ [q, z]` is the area form of `ℂ`; along the zero section, the model form is thus
   the area form on the normal directions.
@@ -573,6 +575,18 @@ theorem exists_discBundlePolar_norm_eq (y : discBundleOpens Q k) :
     ⟨v.proj, Bundle.normalizedFrame (F := PowerModel k) v.snd⟩, Subtype.ext ?_⟩
   rw [val_discBundlePolar hy, Bundle.sphereScale_homeomorph_normalizedFrame]
   exact (ManifoldTotalSpace.homeomorph _ _).apply_symm_apply y.val
+
+variable (IB) in
+/-- A point of the disc bundle whose vector has norm `0` is the point of the zero section over
+its base point. -/
+theorem eq_discBundleZeroSection_of_norm_eq_zero {v : discBundleOpens Q k}
+    (hv : ‖((ManifoldTotalSpace.homeomorph (PowerModel k) (PowerBundle Q k)).symm v).snd‖ = 0) :
+    v = discBundleZeroSection IB Q k
+      ((ManifoldTotalSpace.homeomorph (PowerModel k) (PowerBundle Q k)).symm v).proj := by
+  obtain ⟨φ, hφ⟩ := exists_discBundlePolar_norm_eq v
+  rw [hv] at hφ
+  rw [← hφ, proj_discBundlePolar]
+  exact discBundlePolar_zero IB φ
 
 /-- A set of points of the disc bundle that contains the polar points `discBundlePolar Q k (φ, r)`
 for every frame `φ` and every `0 ≤ r ≤ ε` contains each point whose vector has norm at most `ε`. -/
