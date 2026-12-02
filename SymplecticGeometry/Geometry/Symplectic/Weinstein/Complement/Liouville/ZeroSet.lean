@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Symplectic.Weinstein.Complement.Liouville.Correction
+import SymplecticGeometry.Geometry.Symplectic.Weinstein.Complement.Liouville.SmallCorrection
 public import SymplecticGeometry.Geometry.Symplectic.Liouville.Filling
 public import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.ZeroSet
 import SymplecticGeometry.Geometry.Symplectic.Weinstein.Complement.Liouville.Tube
@@ -181,12 +182,16 @@ theorem exists_isStrongFilling_compl_zeroSet {n : ℕ} (hn : finrank ℝ E = n +
     exact totalSpaceMk_hadamardQuotient_discBundlePolar_zero_of_norm_dbar_lt hk.ne' hα hσ hc hασ
       D hs hdom hE hc0 (by exact hΦ) z φ
   have hcurv := hα.smul_curvature_mpullback_pullbackLift ι.toContMDiffMap hασ k
-  -- Giroux's Lemma 7: the corrected primitive near `Z`.
-  obtain ⟨h, r₁, hr₁, -, hh, hbandr, hprim⟩ :=
-    exists_zeroSetPrimitive_sub_mfderiv_eq_spherePrimitive ι.toContMDiffMap hk.ne' hα hασ hcurv
-      (by exact hΦσ) hs h0 (fun z ↦ (hΦ z).1) (fun φ ↦ Real.sqrt_pos.2 (hc0 _)) hŝ
   have hτ := (hι.isSymplectic_mpullback hσ ι.contMDiff
     (ι.isImmersion.mfderiv_injective (by simp))).isNondegenerate
+  -- Giroux's Lemma 7: the corrected primitive near `Z`, here with no condition on its size.
+  let _ := hc.riemannianBundle
+  have : IsContinuousRiemannianBundle E fun x : M ↦ TangentSpace I x :=
+    IsContMDiffRiemannianBundle.toIsContinuousRiemannianBundle (IB := I) (n := ∞)
+  obtain ⟨h, r₁, hr₁, -, -, hh, hbandr, hprim, -⟩ :=
+    exists_zeroSetPrimitive_sub_mfderiv_eq_spherePrimitive ι.toContMDiffMap hk.ne' hα hασ hcurv
+      (by exact hτ) (by exact hΦσ) hs h0 (fun z ↦ (hΦ z).1) (fun φ ↦ Real.sqrt_pos.2 (hc0 _))
+      hŝ Filter.univ_mem one_pos
   have hzero (x : M) (hx : s x = 0) :
       ∃ z, Φ (discBundleZeroSection 𝓘(ℝ, E') ((ι.toContMDiffMap : _ → M) *ᵖ P) k z) = x :=
     ⟨⟨x, hx⟩, (hΦι _).trans (by rw [SmoothEmbedding.coe_ofTransverseSection])⟩

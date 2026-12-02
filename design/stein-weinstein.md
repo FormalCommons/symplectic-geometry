@@ -10921,13 +10921,14 @@ maps of 22a and 22c, and the building issue fixes their arguments):
 
 ```lean
 theorem exists_zeroSetPrimitive_sub_mfderiv_eq_spherePrimitive … :
-    ∃ (h : M → ℝ) (r₁ : ℝ), 0 < r₁ ∧ tsupport h ⊆ Φ.target ∧
+    ∃ (h : M → ℝ) (r₁ : ℝ), 0 < r₁ ∧ tsupport h ⊆ Φ.target ∧ tsupport h ⊆ U ∧
       ContMDiffOn I 𝓘(ℝ) ∞ h (nonzeroOpens hs) ∧
       {p | |p.2| < r₁} ⊆ polarQuotientOpens Φ hs h0 ∧
-      ∀ p, 0 < p.2 → p.2 < r₁ →
+      (∀ p, 0 < p.2 → p.2 < r₁ →
         (zeroSetPrimitive … - dh) pulled back along
           tubePolarMap Φ hs h0 at p =
-        spherePrimitive … at p
+        spherePrimitive … at p) ∧
+      ∀ x, s x ≠ 0 → ‖s x‖ * ‖mvfderiv I h x‖ ≤ ε
 ```
 
 where `spherePrimitive` is $\lambda_0$ on `S × ℝ`. The proof: the
@@ -11059,8 +11060,9 @@ sign of *Liouville structures*.
   equals `-c • A` on the slice `r = 0`, since the pull-back of
   `powerConnection α k` to `Z` is the power connection of the pulled-back
   form. 450 lines.
-- 22e, `Geometry/Symplectic/Weinstein/Complement/Liouville/Correction.lean`: Lemma 7,
-  `exists_zeroSetPrimitive_sub_mfderiv_eq_spherePrimitive` above, and the
+- 22e, `Geometry/Symplectic/Weinstein/Complement/Liouville/Correction.lean`: Lemma 7
+  (`exists_zeroSetPrimitive_sub_mfderiv_eq_spherePrimitive` above, now in
+  `Complement/Liouville/SmallCorrection.lean` with the conditions of 26a), and the
   Liouville field `X'` of $\lambda'$ (Tau Ceti's
   `SmoothTwoForm.IsNondegenerate.interiorEquiv`), equal to $X_0$ on the
   punctured tube, with $dt(X')=t-1/k$ there. 400 lines.
