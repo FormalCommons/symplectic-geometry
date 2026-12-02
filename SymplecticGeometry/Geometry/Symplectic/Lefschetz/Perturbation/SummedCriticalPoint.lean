@@ -24,9 +24,12 @@ base-point corrections, and at each point `x i` of the critical set
 through the swapped pair, otherwise). This file shows that, for `r` small and `k` large, the
 pencil map of the summed pair `s = s₀ k + ∑ i ∈ S, t i` has a Lefschetz chart at each critical
 centre `x i`, for every almost complex structure `J'` that the chart at `x i` pushes forward to
-`J₀` near the centre, and that its value there is `ProjectiveLine.affineParam j (q 0 + c i)`,
-for `j` the index of the affine chart and `q` the reading at `x i` of the pencil quotient of
-`s₀ k`, or of its swap.
+`J₀` near the centre, and that its value there is
+`ProjectiveLine.affineParam j (D.pencilChartValue k (s₀ k) (x i) + c i)`. Here
+`j = pencilChartIndex (s₀ k) (x i)` is the index of the affine chart, and
+`D.pencilChartValue k (s₀ k) (x i)` the value at `0` of the reading at `x i` of the pencil
+quotient of `s₀ k`, or of its swap; both are defined here, so that the later steps of the
+construction can name the shifted critical values.
 
 The proof checks the hypotheses of
 `RescaledUnitaryCharts.isLefschetzChart_add_sum_criticalPointCorrection` and of its `_swap`
@@ -44,6 +47,8 @@ form (`Perturbation/SummedPair.lean`):
 
 ## Main results
 
+* `SymplecticGeometry.pencilChartIndex`, `RescaledUnitaryCharts.pencilChartValue`: the index of
+  the affine chart and the affine coordinate at a centre described above.
 * `IsUniformlyTransverseQuotientDel.exists_isLefschetzChart_add_sum_of_mem_pencilCriticalSet`,
   in the namespace `SymplecticGeometry.RescaledUnitaryCharts`: the statement above.
 
@@ -60,7 +65,69 @@ open scoped Manifold ContDiff Topology
 
 namespace SymplecticGeometry
 
+section ChartIndex
+
+variable {X : Type*} {F : X → Type*} [∀ y, Norm (F y)]
+
+/-- The index of the affine chart of `ℂℙ¹` in which the corrections of Donaldson's construction
+read a pair `s` at `a`: `0` where the first component carries at least half of the norm,
+`‖s a‖ ≤ 2 * ‖(s a).1‖`, and `1` otherwise. -/
+noncomputable def pencilChartIndex (s : Π y, F y × F y) (a : X) : Fin 2 :=
+  if ‖s a‖ ≤ 2 * ‖(s a).1‖ then 0 else 1
+
+theorem pencilChartIndex_def (s : Π y, F y × F y) (a : X) :
+    pencilChartIndex s a = if ‖s a‖ ≤ 2 * ‖(s a).1‖ then 0 else 1 :=
+  (rfl)
+
+theorem pencilChartIndex_of_le {s : Π y, F y × F y} {a : X} (h : ‖s a‖ ≤ 2 * ‖(s a).1‖) :
+    pencilChartIndex s a = 0 := by
+  rw [pencilChartIndex_def, ite_eq_left h]
+
+theorem pencilChartIndex_of_lt {s : Π y, F y × F y} {a : X} (h : 2 * ‖(s a).1‖ < ‖s a‖) :
+    pencilChartIndex s a = 1 := by
+  rw [pencilChartIndex_def, ite_eq_right (not_le.2 h)]
+
+end ChartIndex
+
 namespace RescaledUnitaryCharts
+
+section ChartValue
+
+variable {E H M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [TopologicalSpace H]
+  {I : ModelWithCorners ℝ E H} [TopologicalSpace M] [ChartedSpace H M]
+  [IsManifold I ∞ M] {ι : Type*} [Fintype ι]
+  {P : M → Type*} [TopologicalSpace (TotalSpace Circle P)] [∀ x, TopologicalSpace (P x)]
+  [FiberBundle Circle P] [∀ x, MulAction Circleᵐᵒᵖ (P x)] [PrincipalBundle Circle P]
+  [ContMDiffFiberBundle ∞ Circle P I (𝓡 1)]
+  {σ : SmoothTwoForm I M} {J : SmoothAlmostComplexStructure I M}
+  {α : SmoothForm (I.prod (𝓡 1)) (ManifoldTotalSpace Circle P) ℝ 1} {k₀ : ℕ} {ρ₀ : ℝ}
+  (D : RescaledUnitaryCharts P σ J α ι k₀ ρ₀)
+
+/-- The value at the centre of the reading at `a` of the pencil quotient of the pair `s`, taken
+in the affine chart `pencilChartIndex s a`: the reading of the pencil quotient of `s` where
+`‖s a‖ ≤ 2 * ‖(s a).1‖`, and that of its swap `fun y ↦ (s y).swap` otherwise. In Donaldson's
+construction, a critical centre `a` with shift `c` gets the value
+`ProjectiveLine.affineParam (pencilChartIndex s a) (D.pencilChartValue k s a + c)`. -/
+noncomputable def pencilChartValue (k : ℕ) (s : Π y, PowerBundle P k y × PowerBundle P k y)
+    (a : M) : ℂ :=
+  if ‖s a‖ ≤ 2 * ‖(s a).1‖ then D.quotientReading k a s 0
+  else D.quotientReading k a (fun y ↦ (s y).swap) 0
+
+theorem pencilChartValue_def (k : ℕ) (s : Π y, PowerBundle P k y × PowerBundle P k y) (a : M) :
+    D.pencilChartValue k s a = if ‖s a‖ ≤ 2 * ‖(s a).1‖ then D.quotientReading k a s 0
+      else D.quotientReading k a (fun y ↦ (s y).swap) 0 :=
+  (rfl)
+
+theorem pencilChartValue_of_le {k : ℕ} {s : Π y, PowerBundle P k y × PowerBundle P k y} {a : M}
+    (h : ‖s a‖ ≤ 2 * ‖(s a).1‖) : D.pencilChartValue k s a = D.quotientReading k a s 0 := by
+  rw [pencilChartValue_def, ite_eq_left h]
+
+theorem pencilChartValue_of_lt {k : ℕ} {s : Π y, PowerBundle P k y × PowerBundle P k y} {a : M}
+    (h : 2 * ‖(s a).1‖ < ‖s a‖) :
+    D.pencilChartValue k s a = D.quotientReading k a (fun y ↦ (s y).swap) 0 := by
+  rw [pencilChartValue_def, ite_eq_right (not_le.2 h)]
+
+end ChartValue
 
 variable {E H M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
   [TopologicalSpace H] {I : ModelWithCorners ℝ E H} [I.Boundaryless] [TopologicalSpace M]
@@ -95,14 +162,12 @@ is a correction of `s₀ k` at `x i` with radius `r` and shift `c i` in the sens
 and such that the images under `(D.chart k (x i)).symm` of the closed balls of radius `r` are
 pairwise disjoint. Let `i ∈ S` with `x i` in `pencilCriticalSet J k (s₀ k)`,
 and let `J'` be an almost complex structure that `D.chart k (x i)` pushes forward to `J₀` on the
-ball of radius `r / 4`. Write `π` for the pencil map of `s₀ k + ∑ j ∈ S, t j`. Then
-
-* if `‖s₀ k (x i)‖ ≤ 2 * ‖(s₀ k (x i)).1‖`, `π` has a Lefschetz chart at `x i` for `J'` and the
-  affine chart of index `0`, and `π (x i) = ProjectiveLine.affineParam 0 (q 0 + c i)` for `q`
-  the reading at `x i` of the pencil quotient of `s₀ k`;
-* otherwise `π` has a Lefschetz chart at `x i` for `J'` and the affine chart of index `1`, and
-  `π (x i) = ProjectiveLine.affineParam 1 (q 0 + c i)` for `q` the reading at `x i` of the
-  pencil quotient of the swapped pair `fun y ↦ (s₀ k y).swap`. -/
+ball of radius `r / 4`. Write `π` for the pencil map of `s₀ k + ∑ j ∈ S, t j` and
+`j = pencilChartIndex (s₀ k) (x i)`. Then `π` has a Lefschetz chart at `x i` for `J'` and the
+affine chart of index `j`, and
+`π (x i) = ProjectiveLine.affineParam j (D.pencilChartValue k (s₀ k) (x i) + c i)`, where
+`D.pencilChartValue k (s₀ k) (x i)` is the value at `0` of the reading at `x i` of the pencil
+quotient of `s₀ k` for `j = 0`, and of the swapped pair `fun y ↦ (s₀ k y).swap` for `j = 1`. -/
 theorem exists_isLefschetzChart_add_sum_of_mem_pencilCriticalSet
     (hg : ∀ (y : M) (v w : TangentSpace I y), inner ℝ v w = σ.eval₂ y v (J y w))
     (hJ : σ.Compatible J) (hα : IsCircleConnectionForm α) (hρ₀ : 0 < ρ₀) {η η' : ℝ}
@@ -120,15 +185,11 @@ theorem exists_isLefschetzChart_add_sum_of_mem_pencilCriticalSet
         (∀ z ∈ ball 0 (r / 4),
           J'.chartPushforward (D.chart k (x i)).toOpenPartialHomeomorph z =
             stdComplexStructureCLM (Fin 2)) →
-        (‖s₀ k (x i)‖ ≤ 2 * ‖(s₀ k (x i)).1‖ →
-          (∃ φ, IsLefschetzChart J' (pencilMap k (s₀ k + ∑ j ∈ S, t j)) (x i) φ 0) ∧
-            pencilMap k (s₀ k + ∑ j ∈ S, t j) (x i) =
-              ProjectiveLine.affineParam 0 (D.quotientReading k (x i) (s₀ k) 0 + c i)) ∧
-        (2 * ‖(s₀ k (x i)).1‖ < ‖s₀ k (x i)‖ →
-          (∃ φ, IsLefschetzChart J' (pencilMap k (s₀ k + ∑ j ∈ S, t j)) (x i) φ 1) ∧
-            pencilMap k (s₀ k + ∑ j ∈ S, t j) (x i) =
-              ProjectiveLine.affineParam 1
-                (D.quotientReading k (x i) (fun y ↦ (s₀ k y).swap) 0 + c i)) := by
+        (∃ φ, IsLefschetzChart J' (pencilMap k (s₀ k + ∑ j ∈ S, t j)) (x i) φ
+            (pencilChartIndex (s₀ k) (x i))) ∧
+          pencilMap k (s₀ k + ∑ j ∈ S, t j) (x i) =
+            ProjectiveLine.affineParam (pencilChartIndex (s₀ k) (x i))
+              (D.pencilChartValue k (s₀ k) (x i) + c i) := by
   have ht' : D.IsUniformlyTransverseQuotientDel η η' fun k y ↦ (s₀ k y).swap :=
     D.isUniformlyTransverseQuotientDel_swap.2 ht
   obtain ⟨R₁, hR₁, hne₁⟩ :=
@@ -156,8 +217,9 @@ theorem exists_isLefschetzChart_add_sum_of_mem_pencilCriticalSet
   have hηx : η ≤ ‖s₀ k (x i)‖ := hnorm _ hx
   have hηx' : η / 2 ≤ ‖s₀ k (x i)‖ := by linarith
   have hsx : s₀ k (x i) ≠ 0 := norm_pos_iff.1 (hη.trans_le hηx)
-  refine ⟨fun hx₁ ↦ ?_, fun hx₂ ↦ ?_⟩
-  · -- The first component carries at least half of the norm: the second one is corrected.
+  rcases le_or_gt ‖s₀ k (x i)‖ (2 * ‖(s₀ k (x i)).1‖) with hx₁ | hx₂
+  · rw [pencilChartIndex_of_le hx₁, D.pencilChartValue_of_le hx₁]
+    -- The first component carries at least half of the norm: the second one is corrected.
     have hti : t i = fun y ↦ (0, -D.criticalPointCorrection k (x i) r (c i) (s₀ k) y) :=
       (hS i hi).eq_criticalPoint hsx hx₁
     have hdel :=
@@ -168,7 +230,8 @@ theorem exists_isLefschetzChart_add_sum_of_mem_pencilCriticalSet
       hi (c i) hti (fun z hz ↦ hn₁ _ hx hx₁ z (closedBall_subset_ball hr₁ hz)) (hA (c i)) hJ'
     refine ⟨⟨_, h₁⟩, ?_⟩
     rw [← h₂, ProjectiveLine.affineParam_affineChart (h₁.source_subset h₁.mem_source)]
-  · -- The second component carries more than half of the norm: the first one is corrected.
+  · rw [pencilChartIndex_of_lt hx₂, D.pencilChartValue_of_lt hx₂]
+    -- The second component carries more than half of the norm: the first one is corrected.
     have hti : t i = fun y ↦
         (-D.criticalPointCorrection k (x i) r (c i) (fun y ↦ (s₀ k y).swap) y, 0) :=
       (hS i hi).eq_criticalPoint_swap hx₂
