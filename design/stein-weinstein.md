@@ -11861,7 +11861,7 @@ containing `ι '' closedBall 0 1`:
      the regular points and the critical point of the model, where the
      quadratic model of the present statement is kept as it is. For
      `V` trivial it holds with `A = 1`.
-  2. *Its API*, in the same file, with `regularLevelMarginAt_def`
+  2. *Its API*, in the same file, with `regularLevelMarginAt_iff`
      stating the body:
      - `RegularLevelMarginAt.isLeviPosLevelAt`: for `0 < ε`, it gives
        `IsLeviPosLevelAt u p`.
