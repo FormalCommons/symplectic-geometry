@@ -351,25 +351,8 @@ theorem exists_isWeinsteinDomain_compl_zeroSet {n : ℕ} (hn : finrank ℝ E = n
     refine hgrad h hhU hsmall hΨd (fun x ↦ ?_) _ fun x v ↦ ?_
     · exact (hh.contMDiffAt ((nonzeroOpens hs).isOpen.mem_nhds (Ψ x).property)).mdifferentiableAt
         (by simp)
-    · -- `v = dΨ w`, since `dΨ` is invertible at `x`.
-      obtain ⟨L, hL⟩ := (hΨd x).isInvertible_mfderiv (by simp)
-      obtain ⟨w, rfl⟩ : ∃ w, mfderiv (𝓡 (n + 1)) I Ψ x w = v :=
-        ⟨L.symm v, by rw [← hL]; exact L.apply_symm_apply v⟩
-      -- `Ψ` is symplectic and pulls `λ_s - dh` back to `ι_Y σW`.
-      have hsym := hΨσ.apply x (Y x) w
-      rw [SmoothForm.eval₂_mpullback, Manifold.mfderiv_subtype_val_apply,
-        Manifold.mfderiv_subtype_val_apply] at hsym
-      have hp := congrArg (fun β : RoughForm (𝓡 (n + 1)) ((𝓡∂ (n + 1)).interior W) ℝ 1 ↦ β x ![w])
-        hprim
-      simp only [mpullback_apply_one, RoughForm.interior_apply,
-        ModelWithCorners.mfderiv_subtypeVal_interior] at hp
-      have hd : mfderiv (𝓡 (n + 1)) I (fun x ↦ (Ψ x : M)) x (Y x) =
-          mfderiv (𝓡 (n + 1)) I Ψ x (Y x) :=
-        Manifold.mfderiv_subtype_val_comp_apply (f := Ψ) (Y x)
-      rw [hd, hsym]
-      refine (SmoothForm.eval₂_mpullback _ _ _ _ _ _).trans ?_
-      rw [ModelWithCorners.mfderiv_subtypeVal_interior, SmoothBundleForm.eval₂_apply]
-      refine hp.symm.trans ?_
+    · -- `dΨ (Y x)` is `σ`-dual to the primitive `η`; unfold `η = λ_s - dh` at `Ψ x`.
+      refine (hΨσ.eval₂_mfderiv_eq_of_mpullback_eq hprim hΨd x v).trans ?_
       rw [AddSubgroupClass.coe_sub, Pi.sub_apply, ContinuousAlternatingMap.sub_apply]
       congr 1
       refine (SmoothForm.mextDerivₗ_ofFunction_apply _ _ _).trans ?_
