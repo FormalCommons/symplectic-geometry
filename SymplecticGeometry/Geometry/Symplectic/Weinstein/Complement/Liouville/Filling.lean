@@ -182,7 +182,7 @@ theorem exists_isRegularValue_mvfderiv_correctedLiouvilleField_pos [CompactSpace
           0 < mvfderiv I F x (correctedLiouvilleField k α hα hs hσ hh x)) ∧
         IsRegularValue I 𝓘(ℝ) F ((r₁ / 4) ^ 2 - ε ^ 2) := by
   set a := (r₁ / 4) ^ 2 with ha
-  obtain ⟨g, -, hgs, hgv, hgnz⟩ :=
+  obtain ⟨g, -, hgs, hgv, hgnz, -⟩ :=
     exists_tsupport_subset_target_and_apply_discBundlePolar_eq (Ψ := Ψ) hr₁
       (fun p hp ↦ ⟨(mem_polarQuotientOpens.1 (hband hp)).1,
         (mem_polarQuotientOpens.1 (hband hp)).2.1⟩)

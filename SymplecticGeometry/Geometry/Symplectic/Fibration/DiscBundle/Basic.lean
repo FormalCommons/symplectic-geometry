@@ -81,7 +81,9 @@ where `r = ‖z‖` and `α` is the coordinate of `A` along `circleLieGenerator`
   `discBundleZeroSection IB Q k`.
 * `SymplecticGeometry.PowerBundle.hasBasis_nhdsSet_range_discBundleZeroSection`: over a compact
   base, the parts of the disc bundle where `‖v‖ < r`, for `r > 0`, form a basis of the
-  neighbourhoods of the zero section.
+  neighbourhoods of the zero section;
+  `exists_pos_discBundlePolar_mem_of_mem_nhdsSet`: the polar map then sends a band `|r| < δ`
+  into any given neighbourhood of the zero section.
 * `SymplecticGeometry.PowerBundle.contMDiffOn_discBundlePolar`,
   `SymplecticGeometry.PowerBundle.contMDiffAt_discBundlePolar`: the polar map is smooth on
   `{π k r² < 1}`, hence differentiable there (`mdifferentiableAt_discBundlePolar`);
@@ -746,6 +748,26 @@ theorem hasBasis_nhdsSet_range_discBundleZeroSection [CompactSpace B] :
   convert (hasBasis_nhdsSet_range_zeroSection (PowerModel k) (PowerBundle Q k)).comap _ using 4
   · exact funext fun b ↦ by simp [val_discBundleZeroSection_apply]
   · rfl
+
+/-- **A band around the slice lands near the zero section.** Over a compact base, for every
+neighbourhood `U` of the zero section of the disc bundle there is `δ > 0` such that each point
+`(φ, r)` of `S × ℝ` with `|r| < δ` has `π k r² < 1` and is sent into `U` by the polar map. -/
+theorem exists_pos_discBundlePolar_mem_of_mem_nhdsSet [CompactSpace B]
+    {U : Set (discBundleOpens Q k)} (hU : U ∈ nhdsSet (Set.range (discBundleZeroSection IB Q k))) :
+    ∃ δ, 0 < δ ∧
+      ∀ p : ManifoldTotalSpace Circle (Fiber ℂ (PowerModel k) (PowerBundle Q k) ℂ) × ℝ,
+        |p.2| < δ → π * k * p.2 ^ 2 < 1 ∧ discBundlePolar Q k p ∈ U := by
+  obtain ⟨r, hr, hrU⟩ := (hasBasis_nhdsSet_range_discBundleZeroSection IB Q k).mem_iff.1 hU
+  -- Near `r = 0`, the inequality `π k r² < 1` holds.
+  obtain ⟨ε, hε, hεk⟩ := Metric.eventually_nhds_iff.1 <|
+    (show Continuous fun r : ℝ ↦ π * k * r ^ 2 by fun_prop).continuousAt.eventually
+      (gt_mem_nhds (show π * k * (0 : ℝ) ^ 2 < 1 by simp))
+  refine ⟨min r ε, lt_min hr hε, fun p hp ↦ ?_⟩
+  have hpk : π * k * p.2 ^ 2 < 1 :=
+    hεk (by rw [Real.dist_0_eq_abs]; exact hp.trans_le (min_le_right _ _))
+  refine ⟨hpk, hrU ?_⟩
+  rw [Set.mem_ofPred_eq, norm_snd_discBundlePolar, ite_eq_left hpk]
+  exact hp.trans_le (min_le_left _ _)
 
 /-- The restriction of the model form `modelForm k τ hA` to the disc bundle pulls back to `τ`
 along the zero section `discBundleZeroSection IB Q k`. -/

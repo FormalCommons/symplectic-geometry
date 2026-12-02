@@ -25,7 +25,9 @@ and `8 τ (1 - τ) ≤ τ'`, since `x⁻² + (1 - x)⁻² ≥ 8` on `(0, 1)`
 equality at `1 / 2` (`Real.smoothTransition.deriv_le_two`): on `(0, 1)` the two values of
 `expNegInvGlue` in `τ` are `m e^d` and `m e^{-d}`, with `d = ((1 - x)⁻¹ - x⁻¹) / 2`, so that
 `τ (1 - τ) = 1 / (4 cosh² d)`, and `cosh² d = 1 + sinh² d ≥ 1 + d²` (`Real.sq_le_sinh_sq`).
-Hence `τ x ≤ 2 x` for `x ≥ 0` (`Real.smoothTransition.le_two_mul`).
+Hence `τ x ≤ 2 x` for `x ≥ 0` (`Real.smoothTransition.le_two_mul`), and the reflected rescaled
+transition `x ↦ τ((a - x) / L)` has derivative at most `2 / |L|` in absolute value
+(`Real.smoothTransition.abs_deriv_comp_const_sub_div_le`).
 Since `τ'` vanishes outside `[0, 1]`,
 also `|x τ'(x)| ≤ τ'(x)` (`Real.smoothTransition.abs_mul_deriv_le_deriv`), and `x τ''(x)` is bounded
 (`Real.smoothTransition.exists_forall_norm_mul_deriv_deriv_le`). Finally, the quantities
@@ -145,6 +147,14 @@ theorem deriv_le_two (x : ℝ) : deriv smoothTransition x ≤ 2 := by
   have hsq : (u + v) ^ 2 = (u * v) ^ 2 := by rw [hsum]
   have h2 := mul_nonneg (sub_nonneg.2 hP) (by linarith : (0 : ℝ) ≤ u * v - 2)
   nlinarith [h2, hsd2, hsq]
+
+/-- The reflected rescaled transition `x ↦ τ((a - x) / L)`, for the smooth transition function
+`τ`, has derivative at most `2 / |L|` in absolute value. -/
+theorem abs_deriv_comp_const_sub_div_le (a L x : ℝ) :
+    |deriv (fun x ↦ smoothTransition ((a - x) / L)) x| ≤ 2 / |L| := by
+  rw [(((hasDerivAt_id' x).const_sub a).div_const L).smoothTransition.deriv, abs_mul, abs_div,
+    abs_neg, abs_one, abs_of_nonneg (deriv_nonneg _), mul_one_div]
+  exact div_le_div_of_nonneg_right (deriv_le_two _) (abs_nonneg L)
 
 /-- On `[0, ∞)` the smooth transition function is at most `2 x`. -/
 theorem le_two_mul {x : ℝ} (hx : 0 ≤ x) : smoothTransition x ≤ 2 * x := by
