@@ -447,12 +447,11 @@ theorem compactSpace_sublevel [CompactSpace M]
     ext y
     constructor
     · rintro ⟨p, rfl⟩ ⟨v, hv, hvy⟩
-      obtain ⟨φ, hφ⟩ := exists_discBundlePolar_norm_eq v
       rcases (norm_nonneg (e.symm v).snd).eq_or_lt with h | h
-      · rw [← hφ, ← h, discBundlePolar_zero IB] at hvy
-        exact mem_nonzeroOpens.1 (p : nonzeroOpens hs).property
-          ((congrArg s hvy).symm.trans (h0 _))
-      · exact (hsub p).1 p.property ⟨φ, _, h, hv, hφ.symm ▸ hvy⟩
+      · exact mem_nonzeroOpens.1 (p : nonzeroOpens hs).property
+          ((congrArg s hvy).symm.trans (apply_of_discBundle_norm_eq_zero h0 h.symm))
+      · obtain ⟨φ, hφ⟩ := exists_discBundlePolar_norm_eq v
+        exact (hsub p).1 p.property ⟨φ, _, h, hv, hφ.symm ▸ hvy⟩
     · intro hy
       by_cases hsy : s y = 0
       · obtain ⟨b, rfl⟩ := hzero y hsy
