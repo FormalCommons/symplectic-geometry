@@ -19,7 +19,7 @@ public import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.R
 public import SymplecticGeometry.Geometry.Symplectic.IsotopyExtension.Ball.Basic
 import SymplecticGeometry.Topology.VectorBundle.OrthonormalFrame
 public import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.SymplecticSurface
-import SymplecticGeometry.AlgebraicTopology.Cohomology.FundamentalClass
+public import SymplecticGeometry.AlgebraicTopology.Cohomology.FundamentalClass
 import SymplecticGeometry.Algebra.Module.IntSMul
 import SymplecticGeometry.Algebra.Category.ModuleCat.ULiftTensor
 import TauCeti.AlgebraicTopology.Cohomology.GradedCommutativity
@@ -255,15 +255,12 @@ theorem eventually_exists_isLefschetzPencil_pencilMap (hE : finrank ℝ E = 4)
       (J : SmoothAlmostComplexStructure I M) (B : Finset M),
       (B : Set M) = {y | s y = 0} ∧
       (B.card : ℤ) = (k : ℤ) ^ 2 *
-        (((hσ.volumeOrientation (n := 2) hE).toHomologicalOrientation (n := 3) hE
-          ).evalFundamentalClass
-          hE (ModuleCat.of ℤ (ULift.{0} ℤ)) (ContinuousMap.id M)
-          ((TopCat.of M).singularCup ℤ integralCoeffComul
-            (ModuleCat.uliftTensorSelfIso ℤ).hom 2 2 4 rfl
+        ((hσ.volumeOrientation (n := 2) hE).toHomologicalOrientation (n := 3) hE
+          ).uliftCupPairing hE (p := 2) (q := 2) rfl
             (complexEulerClass (r := 0) (PowerModel 1) (PowerBundle P 1)
               (PowerModel.finrank_eq_one _))
             (complexEulerClass (r := 0) (PowerModel 1) (PowerBundle P 1)
-              (PowerModel.finrank_eq_one _)))).down ∧
+              (PowerModel.finrank_eq_one _)) ∧
       IsLefschetzPencil σ J B (fun y : B.complOpens ↦ pencilMap k s y) ∧
       (∃ δ ψ g, IsNormalizedBaseData σ J B (fun y : B.complOpens ↦ pencilMap k s y) δ ψ g) ∧
       (∀ (a b : ℂ) (hab : ![a, b] ≠ 0),
@@ -363,12 +360,9 @@ theorem eventually_exists_isLefschetzPencil_of_isConnectionCurvature (hE : finra
     ∀ᶠ k : ℕ in Filter.atTop, ∃ (J : SmoothAlmostComplexStructure I M) (B : Finset M)
       (p : B.complOpens → ℙ ℂ (Fin 2 → ℂ)),
       (B.card : ℤ) = (k : ℤ) ^ 2 *
-        (((hσ.volumeOrientation (n := 2) hE).toHomologicalOrientation (n := 3)
-            hE).evalFundamentalClass hE (ModuleCat.of ℤ (ULift.{0} ℤ)) (ContinuousMap.id M)
-          ((TopCat.of M).singularCup ℤ integralCoeffComul
-            (ModuleCat.uliftTensorSelfIso ℤ).hom 2 2 4 rfl
-            (complexEulerClass (r := 0) F V Fact.out)
-            (complexEulerClass (r := 0) F V Fact.out))).down ∧
+        ((hσ.volumeOrientation (n := 2) hE).toHomologicalOrientation (n := 3)
+            hE).uliftCupPairing hE (p := 2) (q := 2) rfl
+          (complexEulerClass (r := 0) F V Fact.out) (complexEulerClass (r := 0) F V Fact.out) ∧
       IsLefschetzPencil σ J B p ∧
       (∃ δ ψ g, IsNormalizedBaseData σ J B p δ ψ g) ∧
       (∀ t, IsRegularValue I 𝓘(ℝ, Fin 1 → ℂ) p t →
@@ -440,10 +434,8 @@ theorem eventually_exists_isLefschetzPencil_of_integral (hE : finrank ℝ E = 4)
     ∀ᶠ k : ℕ in Filter.atTop, ∃ (J : SmoothAlmostComplexStructure I M) (B : Finset M)
       (p : B.complOpens → ℙ ℂ (Fin 2 → ℂ)),
       (B.card : ℤ) = (k : ℤ) ^ 2 *
-        (((hσ.isNondegenerate.volumeOrientation (n := 2) hE).toHomologicalOrientation (n := 3)
-            hE).evalFundamentalClass hE (ModuleCat.of ℤ (ULift.{0} ℤ)) (ContinuousMap.id M)
-          ((TopCat.of M).singularCup ℤ integralCoeffComul
-            (ModuleCat.uliftTensorSelfIso ℤ).hom 2 2 4 rfl a a)).down ∧
+        ((hσ.isNondegenerate.volumeOrientation (n := 2) hE).toHomologicalOrientation (n := 3)
+            hE).uliftCupPairing hE (p := 2) (q := 2) rfl a a ∧
       IsLefschetzPencil σ J B p ∧
       (∃ δ ψ g, IsNormalizedBaseData σ J B p δ ψ g) ∧
       (∀ t, IsRegularValue I 𝓘(ℝ, Fin 1 → ℂ) p t →
@@ -501,33 +493,29 @@ theorem two_mul_genus_sub_two (hE : finrank ℝ E = 4) (hE' : finrank ℝ E' = 2
     (G : Type*) [NormedAddCommGroup G] [NormedSpace ℂ G] [FiniteDimensional ℂ G]
     [Fact (finrank ℝ E = 2 * finrank ℂ G)] :
     2 * (surfaceGenus Z : ℤ) - 2 =
-      k ^ 2 * (((hσ.volumeOrientation (n := 2) hE).toHomologicalOrientation (n := 3) hE
-        ).evalFundamentalClass hE (ModuleCat.of ℤ (ULift ℤ)) (ContinuousMap.id M)
-        ((TopCat.of M).singularCup ℤ integralCoeffComul (ModuleCat.uliftTensorSelfIso ℤ).hom
-          2 2 4 rfl a a)).down -
-      k * (((hσ.volumeOrientation (n := 2) hE).toHomologicalOrientation (n := 3) hE
-        ).evalFundamentalClass hE (ModuleCat.of ℤ (ULift ℤ)) (ContinuousMap.id M)
-        ((TopCat.of M).singularCup ℤ integralCoeffComul (ModuleCat.uliftTensorSelfIso ℤ).hom
-          2 2 4 rfl (-firstChernClass G (J.toContMDiff ⊤).toContinuousComplexStructure.Fiber)
-          a)).down := by
+      k ^ 2 * ((hσ.volumeOrientation (n := 2) hE).toHomologicalOrientation (n := 3) hE
+        ).uliftCupPairing hE (p := 2) (q := 2) rfl a a -
+      k * ((hσ.volumeOrientation (n := 2) hE).toHomologicalOrientation (n := 3) hE
+        ).uliftCupPairing hE (p := 2) (q := 2) rfl
+          (-firstChernClass G (J.toContMDiff ⊤).toContinuousComplexStructure.Fiber) a := by
   have := ChartedSpace.secondCountable_of_sigmaCompact E M
   rw [hi.two_mul_surfaceGenus_sub_two hE hE' hk hJ G,
-    HomologicalOrientation.evalFundamentalClass_singularCup_of_singularCap_eq _ hE _ hE' _ rfl hk]
-  set ev := ((hσ.volumeOrientation (n := 2) hE).toHomologicalOrientation (n := 3) hE
-    ).evalFundamentalClass hE (ModuleCat.of ℤ (ULift ℤ)) (ContinuousMap.id M)
-  set cup := (TopCat.of M).singularCup ℤ integralCoeffComul (ModuleCat.uliftTensorSelfIso ℤ).hom
-    2 2 4 rfl
-  have hl : ∀ c, ev (cup (-(k • a)) c) = -(k • ev (cup a c)) := fun c ↦ by
-    rw [LinearMap.map_neg₂, map_zsmul, LinearMap.zsmul_apply, map_neg, map_zsmul]
-  have hr : ev (cup a (-(k • a))) = -(k • ev (cup a a)) := by
-    rw [map_neg, map_zsmul, map_neg, map_zsmul]
-  have hK : cup (-firstChernClass G (J.toContMDiff ⊤).toContinuousComplexStructure.Fiber) a =
-      cup a (-firstChernClass G (J.toContMDiff ⊤).toContinuousComplexStructure.Fiber) := by
+    HomologicalOrientation.evalFundamentalClass_singularCup_of_singularCap_eq _ hE _ hE' _ rfl hk,
+    ← HomologicalOrientation.uliftCupPairing_apply]
+  have hK : ((hσ.volumeOrientation (n := 2) hE).toHomologicalOrientation (n := 3) hE
+      ).uliftCupPairing hE (p := 2) (q := 2) rfl
+        (-firstChernClass G (J.toContMDiff ⊤).toContinuousComplexStructure.Fiber) a =
+      ((hσ.volumeOrientation (n := 2) hE).toHomologicalOrientation (n := 3) hE
+      ).uliftCupPairing hE (p := 2) (q := 2) rfl a
+        (-firstChernClass G (J.toContMDiff ⊤).toContinuousComplexStructure.Fiber) := by
+    rw [HomologicalOrientation.uliftCupPairing_apply,
+      HomologicalOrientation.uliftCupPairing_apply]
+    congr 2
     simpa using (TopCat.of M).singularCup_gradedComm ℤ integralCoeffComul_comm
       (μ := (ModuleCat.uliftTensorSelfIso ℤ).hom) (μ' := (ModuleCat.uliftTensorSelfIso ℤ).hom)
       (IsCommMonObj.mul_comm _) rfl a _
-  rw [hK, hl, hl, hr, map_neg (cup a), map_neg ev]
-  simp only [ULift.neg_down, ULift.smul_down, smul_eq_mul]
+  rw [hK]
+  simp only [map_neg, map_zsmul, LinearMap.neg_apply, LinearMap.smul_apply, smul_eq_mul]
   ring
 
 end SymplecticGeometry

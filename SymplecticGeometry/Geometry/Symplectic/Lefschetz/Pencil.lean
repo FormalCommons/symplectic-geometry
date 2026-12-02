@@ -258,10 +258,8 @@ theorem card_criticalPoints [FiniteCWType M] (hσ : σ.IsNondegenerate)
     (a : (TopCat.of M).singularCohomology (ModuleCat.of ℤ (ULift.{0} ℤ)) ℤ
       (ModuleCat.of ℤ (ULift.{0} ℤ)) 2) (k : ℤ)
     (hcard : (B.card : ℤ) = k ^ 2 *
-      (((hσ.volumeOrientation (n := 2) (by simp)).toHomologicalOrientation
-        (n := 3) (by simp)).evalFundamentalClass (by simp) (ModuleCat.of ℤ (ULift ℤ))
-        (ContinuousMap.id M) ((TopCat.of M).singularCup ℤ integralCoeffComul
-          (ModuleCat.uliftTensorSelfIso ℤ).hom 2 2 4 rfl a a)).down)
+      ((hσ.volumeOrientation (n := 2) (by simp)).toHomologicalOrientation
+        (n := 3) (by simp)).uliftCupPairing (by simp) (p := 2) (q := 2) rfl a a)
     (hk : ((TopCat.of M).singularCap ℤ (ρ_ _).inv (ρ_ _).hom 2 2 4 rfl (-(k • a))).hom
         (((hσ.volumeOrientation (n := 2) (by simp)).toHomologicalOrientation
           (n := 3) (by simp)).fundamentalClass (by simp)) =
@@ -271,17 +269,12 @@ theorem card_criticalPoints [FiniteCWType M] (hσ : σ.IsNondegenerate)
     (G : Type*) [NormedAddCommGroup G] [NormedSpace ℂ G] [FiniteDimensional ℂ G]
     [Fact (finrank ℝ (Fin 2 → ℂ) = 2 * finrank ℂ G)] :
     ((criticalSet 𝓘(ℝ, Fin 2 → ℂ) 𝓘(ℝ, Fin 1 → ℂ) π').ncard : ℤ) =
-      3 * k ^ 2 * (((hσ.volumeOrientation (n := 2) (by simp)
-        ).toHomologicalOrientation (n := 3) (by simp)).evalFundamentalClass (by simp)
-        (ModuleCat.of ℤ (ULift ℤ)) (ContinuousMap.id M)
-        ((TopCat.of M).singularCup ℤ integralCoeffComul (ModuleCat.uliftTensorSelfIso ℤ).hom
-          2 2 4 rfl a a)).down -
-      2 * k * (((hσ.volumeOrientation (n := 2) (by simp)
-        ).toHomologicalOrientation (n := 3) (by simp)).evalFundamentalClass (by simp)
-        (ModuleCat.of ℤ (ULift ℤ)) (ContinuousMap.id M)
-        ((TopCat.of M).singularCup ℤ integralCoeffComul (ModuleCat.uliftTensorSelfIso ℤ).hom
-          2 2 4 rfl (-firstChernClass G (J.toContMDiff ⊤).toContinuousComplexStructure.Fiber)
-          a)).down + eulerChar M := by
+      3 * k ^ 2 * ((hσ.volumeOrientation (n := 2) (by simp)).toHomologicalOrientation
+        (n := 3) (by simp)).uliftCupPairing (by simp) (p := 2) (q := 2) rfl a a -
+      2 * k * ((hσ.volumeOrientation (n := 2) (by simp)).toHomologicalOrientation
+        (n := 3) (by simp)).uliftCupPairing (by simp) (p := 2) (q := 2) rfl
+          (-firstChernClass G (J.toContMDiff ⊤).toContinuousComplexStructure.Fiber) a +
+      eulerChar M := by
   obtain ⟨e⟩ := hfib
   have ht' := ht.of_image_criticalSet_subset (image_criticalSet_subset_of_mapsTo hE hπ hcrit)
   -- The fibre of `π'` over `t` is homeomorphic to `Z`, through the fibre closure.

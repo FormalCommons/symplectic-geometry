@@ -7,7 +7,7 @@ module
 
 public import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.Power.Basic
 public import SymplecticGeometry.Topology.VectorBundle.Orientation.Complex.Whitney
-public import TauCeti.AlgebraicTopology.Cohomology.FundamentalClass
+public import SymplecticGeometry.AlgebraicTopology.Cohomology.FundamentalClass
 
 /-!
 # The Euler number of the bundle of pairs
@@ -112,14 +112,13 @@ theorem evalFundamentalClass_complexEulerClass_prod_self (k : ℤ) :
         (complexEulerClass (r := 1) (PowerModel k × PowerModel k)
           (PowerBundle P k ×ᵇ PowerBundle P k)
           (by rw [finrank_prod, PowerModel.finrank_eq_one]))).down =
-      k ^ 2 * (o.evalFundamentalClass hE (ModuleCat.of ℤ (ULift.{0} ℤ)) (ContinuousMap.id B)
-        ((TopCat.of B).singularCup ℤ integralCoeffComul
-          (ModuleCat.uliftTensorSelfIso ℤ).hom 2 2 4 rfl
-          (complexEulerClass (r := 0) (PowerModel 1) (PowerBundle P 1)
-            (PowerModel.finrank_eq_one _))
-          (complexEulerClass (r := 0) (PowerModel 1) (PowerBundle P 1)
-            (PowerModel.finrank_eq_one _)))).down := by
-  rw [complexEulerClass_prod_self, map_zsmul, ULift.smul_down, smul_eq_mul]
+      k ^ 2 * o.uliftCupPairing hE (p := 2) (q := 2) rfl
+        (complexEulerClass (r := 0) (PowerModel 1) (PowerBundle P 1)
+          (PowerModel.finrank_eq_one _))
+        (complexEulerClass (r := 0) (PowerModel 1) (PowerBundle P 1)
+          (PowerModel.finrank_eq_one _)) := by
+  rw [complexEulerClass_prod_self, map_zsmul, ULift.smul_down, smul_eq_mul,
+    HomologicalOrientation.uliftCupPairing_apply]
 
 end EvalFundamentalClass
 

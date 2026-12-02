@@ -6,9 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Symplectic.Lefschetz.Transversality.Pair.Basic
-public import TauCeti.Algebra.Category.ModuleCat.Monoidal.Unit
-public import TauCeti.AlgebraicTopology.Cohomology.FundamentalClass
-public import TauCeti.AlgebraicTopology.Cohomology.IntegralCup
+public import SymplecticGeometry.AlgebraicTopology.Cohomology.FundamentalClass
 public import TauCeti.AlgebraicTopology.Singular.LocalHomology.Orientation.Smooth
 public import TauCeti.Geometry.Symplectic.Manifold.Volume
 import SymplecticGeometry.Geometry.Symplectic.Lefschetz.Transversality.Pair.Dominant
@@ -104,15 +102,12 @@ theorem IsUniformlyTransversePair.zeroSet_card_eq [T2Space M]
     (ht : IsUniformlyTransversePair J α η s) (hE : finrank ℝ E = 4) :
     ∀ᶠ k : ℕ in Filter.atTop, ({x | s k x = 0}.ncard : ℤ) =
       (k : ℤ) ^ 2 *
-        (((hc.tames.isNondegenerate.volumeOrientation (n := 2) hE).toHomologicalOrientation
-            (n := 3) hE).evalFundamentalClass hE (ModuleCat.of ℤ (ULift.{0} ℤ))
-          (ContinuousMap.id M)
-          ((TopCat.of M).singularCup ℤ integralCoeffComul
-            (ModuleCat.uliftTensorSelfIso ℤ).hom 2 2 4 rfl
-            (complexEulerClass (r := 0) (PowerModel 1) (PowerBundle P 1)
-              (PowerModel.finrank_eq_one _))
-            (complexEulerClass (r := 0) (PowerModel 1) (PowerBundle P 1)
-              (PowerModel.finrank_eq_one _)))).down := by
+        ((hc.tames.isNondegenerate.volumeOrientation (n := 2) hE).toHomologicalOrientation
+            (n := 3) hE).uliftCupPairing hE (p := 2) (q := 2) rfl
+          (complexEulerClass (r := 0) (PowerModel 1) (PowerBundle P 1)
+            (PowerModel.finrank_eq_one _))
+          (complexEulerClass (r := 0) (PowerModel 1) (PowerBundle P 1)
+            (PowerModel.finrank_eq_one _)) := by
   filter_upwards [ht.eventually_exists_rightInverse_complexLinearPart D hc hα hρ₀ hη hs₁ hs₂]
     with k ⟨hsm, hdom⟩
   rw [← hc.tames.evalFundamentalClass_complexEulerClass_eq_ncard (r := 1) hE
