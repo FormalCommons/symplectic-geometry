@@ -5866,8 +5866,11 @@ containing `ι '' closedBall 0 1`:
 
   *The upper stretch of the profile of the join `N`–`M` (#12800).* The
   leaves `Q θ = rampFamily (θ + 1 / 128) 1`, `θ ≥ θ₁`, over `y ≥ 0`,
-  with `θ₁ > 0` the parameter where the lower stretch (#12801) takes
-  over. Write `a = θ + 1 / 128`, `T = rampLeafSq a 1`, so `Q θ y = √(T (y ^ 2))`,
+  with `θ₁ = θ_f = 4 * γ_e ^ 2` the parameter where the lower stretch
+  (#12801) takes over: the height of the end leaf `g_f` of #12975, with
+  `γ_e` the end slope of the sub-item of #12910 (*Fixing `θ₁`* in the
+  item of the lower stretch). Write `a = θ + 1 / 128`,
+  `T = rampLeafSq a 1`, so `Q θ y = √(T (y ^ 2))`,
   and `F`, `κ` as in the item of `N`; `x = (s - p) / (64 * a)` with
   `p = 64 * a * (1 - κ) + 1 / 2`, and `k = 1 - κ`.
   - *Why these leaves.* For `0 < u`,
@@ -5917,7 +5920,13 @@ containing `ι '' closedBall 0 1`:
       That upper bound, and with it the ratio of the ends of the interval
       of `t * Hₜ` (item 5 of *What the margin needs on these leaves
       (#12586)*), is a power of `1 / γ` once `θ₁` and the labels are
-      powers of `γ`; margin, `G` and `B` do not involve `θ₁`.
+      powers of `γ`; margin, `G` and `B` do not involve `θ₁`. With
+      `θ₁ = 4 * γ_e ^ 2` and `γ ≤ γ_e / 2` (*The data* of #12910),
+      `Q θ ≥ 2 * γ_e ≥ 4 * γ` and `θ₁ ≥ 16 * γ ^ 2`, so the speed of
+      `J` is at most `(1 / 64 + |A'|) / (32 * u * γ ^ 2)`: a power of
+      `1 / γ` once `u` and `A'` are. The conditions on `γ_e`
+      (`γ_e ≤ 1 / 200`, `88 * γ_e ^ 3 ≤ 15 * μ`, `γ ≤ γ_e / 2`) do not
+      involve `δ₀`, so neither does this bound.
   - *The motion in `θ`.* As `x = (s - 1 / 2) / (64 * a) - k`,
     `∂x/∂a = -(x + k) / a`, and the derivatives in the height are, for
     every `rampLeafSq A u` with `0 < A`:
@@ -5984,6 +5993,23 @@ containing `ι '' closedBall 0 1`:
   leaf and leaves everything from just before its crossing on as it
   is; its upper part (#12825) starts from the top leaf of the bottom,
   flattens the Struwe piece and reaches `θ₁`.
+  - *Fixing `θ₁`.* `θ₁ = θ_f = 4 * γ_e ^ 2`, the height of the end leaf
+    `g_f = rampLeafSq (θ₁ + 1 / 128) 1` of #12975, reached at the
+    parameter `τ_F` of the flattening family (#12992). On `Icc τ_H τ_B`,
+    which has `τ_F` in its interior, `flatteningProfile_eq_rampFamily`
+    makes the leaves `rampFamily (θ τ + 1 / 128) 1` exactly, with `θ`
+    increasing through `θ τ_F = θ₁`; so near `τ_F` the lower stretch
+    is made of the leaves of the upper stretch, read for every `θ > 0`
+    as they are defined, on an open interval of parameters around `θ₁`,
+    and no cut of `g_f` is used. There `∂θ/∂τ = ε * (θ + 1 / 128)`, so with
+    `u = u_c * exp (-ε * τ)` the height `A u = u * (θ u + 1 / 128)` of
+    the dilations is constant, and `A' = 0` meets the condition `A' ≤ 0`
+    of *What the dilation (#12796) can use where `m` vanishes* of the
+    upper stretch; the label of `θ₁` is `u_c * exp (-ε * τ_F)`. The
+    bounds, the speed and the step 3 check near `θ₁` are those of #12992
+    on `Icc τ_H τ_B`, and *What depends on `θ₁`* of the upper stretch
+    holds as checked there. The choice adds no leaf, lemma or file, so
+    it has no building issues.
   - *The bottom (#12824).* Write `P v = gradualProfile δ₀ α γ ℓ v`,
     `ℓ̂₀ = sqrtBendLabel α γ ℓ 0`, and `δ`, `y_h`, `y_x`, `g`, `ω`,
     `L`, `S`, `h_P`, `r₀`, `F`, `κ` and `C_F` as in the item of the profile
@@ -8770,8 +8796,8 @@ containing `ι '' closedBall 0 1`:
       *The hand-over* of #12975 with equality, and
       `θ ∈ Icc (γ_e ^ 2) (1 / 192)` on `Icc τ_A τ_B`, inside
       `Icc (γ_e ^ 2) (1 / 128)` where the bounds of #12975 hold
-      (approving review of #12978). #12974 may take its `θ₁` anywhere in
-      `Icc (θ τ_H) (θ τ_B)`.
+      (approving review of #12978). The lower stretch takes `θ₁ = θ_f`,
+      inside `Ioo (θ τ_H) (θ τ_B)`.
     - *Smoothness.* `flatteningProfile` is smooth in `(τ, Y)` on
       `Ioo (τ₁ - 1 / 2) (τ_B + 1) ×ˢ Ioi 0`. Near a point with
       `τ < τ_s` it is `slopeProfile`, smooth on
