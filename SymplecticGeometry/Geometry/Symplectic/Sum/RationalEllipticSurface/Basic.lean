@@ -9,6 +9,7 @@ public import Mathlib.Algebra.MvPolynomial.PDeriv
 public import Mathlib.AlgebraicTopology.FundamentalGroupoid.SimplyConnected
 public import Mathlib.RingTheory.MvPolynomial.Symmetric.Defs
 public import Mathlib.RingTheory.MvPolynomial.WeightedHomogeneous
+public import SymplecticGeometry.Geometry.Manifold.Projectivization.CoordinatePoint
 public import SymplecticGeometry.Geometry.Manifold.Projectivization.Hypersurface.Basic
 public import SymplecticGeometry.Geometry.Manifold.Projectivization.ProdZeroLocus.Manifold
 public import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.HolomorphicEmbedding
@@ -581,23 +582,23 @@ open SmoothProjectiveHypersurface
 elliptic surface exactly when it lies on the Fermat cubic `x³ + y³ + z³ = 0`: over `[1 : 0]` the
 Hesse pencil is `x³ + y³ + z³`. -/
 theorem mk_mem_iff_mem_fermat {L : ℙ ℂ (Fin 3 → ℂ)} :
-    (L, Projectivization.mk ℂ ![(1 : ℂ), 0] (by simp)) ∈ rationalEllipticSurface ↔
+    (L, ProjectiveLine.coordinatePoint 0) ∈ rationalEllipticSurface ↔
       L ∈ (fermat 1 3).carrier := by
-  conv_lhs => rw [← L.mk_rep]
+  conv_lhs => rw [← L.mk_rep, ProjectiveLine.coordinatePoint_zero]
   rw [mk_mem_rationalEllipticSurface_iff, mem_carrier_iff, fermat_poly]
   simp [Fin.sum_univ_three]
 
 /-- The inclusion of the Fermat cubic as the fibre over `[1 : 0]` is an analytic embedding. -/
 private theorem isSmoothEmbedding_fibre :
     Manifold.IsSmoothEmbedding 𝓘(ℂ, Fin 1 → ℂ) 𝓘(ℂ, Fin 2 → ℂ) ω
-      (fun x : fermat 1 3 ↦ (⟨(x, Projectivization.mk ℂ ![(1 : ℂ), 0] (by simp)),
+      (fun x : fermat 1 3 ↦ (⟨(x, ProjectiveLine.coordinatePoint 0),
         mk_mem_iff_mem_fermat.2 x.property⟩ : rationalEllipticSurface)) := by
   have hc : Manifold.IsImmersion 𝓘(ℂ, Fin 1 → ℂ) (𝓘(ℂ, Fin 2 → ℂ).prod 𝓘(ℂ, Fin 1 → ℂ)) ω
       (fun x : fermat 1 3 ↦ ((x : ℙ ℂ (Fin 3 → ℂ)),
-        Projectivization.mk ℂ ![(1 : ℂ), 0] (by simp))) := by
+        ProjectiveLine.coordinatePoint 0)) := by
     simpa using (fermat 1 3).embedding.isImmersion.prodMk contMDiff_const (by simp)
   have hi := embedding.isSmoothEmbedding.isImmersion_of_isImmersion_comp (by simp)
-    (f := fun x : fermat 1 3 ↦ (⟨(x, Projectivization.mk ℂ ![(1 : ℂ), 0] (by simp)),
+    (f := fun x : fermat 1 3 ↦ (⟨(x, ProjectiveLine.coordinatePoint 0),
       mk_mem_iff_mem_fermat.2 x.property⟩ : rationalEllipticSurface)) (by simpa [Function.comp_def])
   refine ⟨hi, (hi.contMDiff.continuous.isClosedEmbedding fun x y h ↦ ?_).isEmbedding⟩
   exact Subtype.ext congr(($h : ℙ ℂ (Fin 3 → ℂ) × ℙ ℂ (Fin 2 → ℂ)).1)
@@ -613,7 +614,7 @@ noncomputable def analyticFibreEmbedding :
 surface. -/
 theorem coe_analyticFibreEmbedding :
     ⇑analyticFibreEmbedding = fun x : fermat 1 3 ↦
-      (⟨(x, Projectivization.mk ℂ ![(1 : ℂ), 0] (by simp)), mk_mem_iff_mem_fermat.2 x.property⟩ :
+      (⟨(x, ProjectiveLine.coordinatePoint 0), mk_mem_iff_mem_fermat.2 x.property⟩ :
         rationalEllipticSurface) :=
   SmoothEmbedding.coe_ofIsSmoothEmbedding _ _
 
@@ -631,7 +632,7 @@ theorem fibreEmbedding_def :
 /-- The fibre embedding is the map `x ↦ (x, [1 : 0])` into the rational elliptic surface. -/
 theorem coe_fibreEmbedding :
     ⇑fibreEmbedding = fun x : fermat 1 3 ↦
-      (⟨(x, Projectivization.mk ℂ ![(1 : ℂ), 0] (by simp)), mk_mem_iff_mem_fermat.2 x.property⟩ :
+      (⟨(x, ProjectiveLine.coordinatePoint 0), mk_mem_iff_mem_fermat.2 x.property⟩ :
         rationalEllipticSurface) := by
   rw [fibreEmbedding_def, SmoothEmbedding.coe_restrictScalars, coe_analyticFibreEmbedding]
 
@@ -639,7 +640,7 @@ theorem coe_fibreEmbedding :
 @[simp]
 theorem coe_fibreEmbedding_apply (x : fermat 1 3) :
     (fibreEmbedding x : ℙ ℂ (Fin 3 → ℂ) × ℙ ℂ (Fin 2 → ℂ)) =
-      ((x : ℙ ℂ (Fin 3 → ℂ)), Projectivization.mk ℂ ![(1 : ℂ), 0] (by simp)) :=
+      ((x : ℙ ℂ (Fin 3 → ℂ)), ProjectiveLine.coordinatePoint 0) :=
   congrArg Subtype.val (congrFun coe_fibreEmbedding x)
 
 /-- The tangent ranges of the fibre embedding are invariant under the complex structure of the
@@ -657,7 +658,7 @@ theorem mapsTo_ofComplexManifold_tangentRange_fibreEmbedding
 theorem range_fibreEmbedding :
     range fibreEmbedding = {p : rationalEllipticSurface |
       (p : ℙ ℂ (Fin 3 → ℂ) × ℙ ℂ (Fin 2 → ℂ)).2 =
-        Projectivization.mk ℂ ![(1 : ℂ), 0] (by simp)} := by
+        ProjectiveLine.coordinatePoint 0} := by
   refine Set.ext fun ⟨⟨L, w⟩, hp⟩ ↦ ⟨?_, fun hw ↦ ?_⟩
   · rintro ⟨x, hx⟩
     rw [← hx, mem_ofPred_eq, coe_fibreEmbedding_apply]

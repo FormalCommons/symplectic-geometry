@@ -135,8 +135,7 @@ theorem affineCoordinate_mk_snd {p : rationalEllipticSurface} {w : Fin 2 → ℂ
 @[simp]
 theorem affineCoordinate_fibreEmbedding (x : SmoothProjectiveHypersurface.fermat 1 3) :
     affineCoordinate (fibreEmbedding x) = 0 := by
-  rw [affineCoordinate_mk_snd _ (by rw [coe_fibreEmbedding_apply])]
-  simp
+  simp [affineCoordinate_def, coe_fibreEmbedding_apply]
 
 /-- The affine coordinate is analytic at every point over the affine open `s ≠ 0` of `ℂℙ¹`. -/
 theorem contMDiffAt_affineCoordinate {p : rationalEllipticSurface}
@@ -171,10 +170,7 @@ theorem mem_range_fibreEmbedding_iff {p : rationalEllipticSurface} :
   · rintro ⟨x, rfl⟩
     exact ⟨snd_fibreEmbedding_mem_affineOpen x, affineCoordinate_fibreEmbedding x⟩
   rw [range_fibreEmbedding, mem_ofPred_eq, snd_eq_affineChart_symm_affineCoordinate hp, h,
-    ← Pi.zero_def, affineChart_symm_zero]
-  congr 1
-  funext k
-  fin_cases k <;> simp
+    ← Pi.zero_def, affineChart_symm_zero, ProjectiveLine.coordinatePoint_def]
 
 /-- The open set of points of the rational elliptic surface over the affine open `s ≠ 0` of
 `ℂℙ¹`. -/
