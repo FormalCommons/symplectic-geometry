@@ -10,6 +10,7 @@ public import SymplecticGeometry.Geometry.Symplectic.Weinstein.Complement.Liouvi
 import SymplecticGeometry.Geometry.Manifold.ContMDiff.Opens
 import SymplecticGeometry.Geometry.Symplectic.Weinstein.Complement.Liouville.TruncatedCompletion
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Pullback.Smooth
+import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.Basic
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.Prod
 import SymplecticGeometry.Geometry.Manifold.RegularValue.SublevelInterior
 import SymplecticGeometry.Geometry.Symplectic.Manifold.SymplecticMap
@@ -844,10 +845,6 @@ theorem notMem_image_discBundleEmbedding_iff
     simp only [hq, exists_prop]
     exact mem_range_discBundleEmbedding_iff f hW ι e hk hε hkε hsrc he h0
       (mem_nonzeroOpens.1 x.property)
-  have hV : (x : M) ∈ (isLocalDiffeomorph_discBundleEmbedding f hW ι e hk hε hkε hsrc he hιW hεr
-      hcollar).image ↔ (x : M) ∈ range (discBundleEmbedding f hW ι e hk hε hkε hsrc he) := by
-    rw [← SetLike.mem_coe, ← TopologicalSpace.Opens.carrier_eq_coe,
-      IsLocalDiffeomorph.image_coe]
   -- The point `z` of the completion that corresponds to `x`, below the height `T`.
   set z := j (q.symm x)
   have hlt (w) : hW.completionHeight (j w) < -log (1 - π * k * ε ^ 2) :=
@@ -858,7 +855,7 @@ theorem notMem_image_discBundleEmbedding_iff
         -log (1 - π * k * ε ^ 2) := by
     rw [hW.completionHeight_flowOf_completionField_completionEnd_zero (by linarith), not_lt]
     exact hu
-  rw [hV, hrange]
+  rw [IsLocalDiffeomorph.mem_image_iff, hrange]
   constructor
   · intro hx
     -- The forward orbit of `z` stays in the image of `W`, by the description of the flow-out.

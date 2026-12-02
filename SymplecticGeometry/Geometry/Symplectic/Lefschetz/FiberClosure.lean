@@ -45,8 +45,9 @@ under `Lefschetz/Perturbation/` prove about their fibre closures.
     surface whose fundamental class is pushed forward to the cap product of the Euler class of
     `PowerBundle P k` with `[M]`
     (`RescaledUnitaryCharts.exists_symplecticSubmanifoldEmbedding_fiberClosure_of_isRegularValue`);
-  - the fibre closures over `[0 : 1]` and `[1 : 0]` are path connected
-    (`RescaledUnitaryCharts.exists_isPathConnected_fiberClosure_pencilMap`);
+  - `[0 : 1]` and `[1 : 0]` are regular values
+    (`RescaledUnitaryCharts.exists_isLefschetzPencil_pencilMap`), and their fibre closures are
+    path connected (`RescaledUnitaryCharts.exists_isPathConnected_fiberClosure_pencilMap`);
   - the pencil has normalized base data (`SymplecticGeometry.IsNormalizedBaseData`): `J` is
     compatible with `σ`, and each base point `b` has a symplectic embedding `ψ b` of a small
     ball of `StdSpace (Fin 2)`, centred at `b`, pseudoholomorphic from the standard structure to
@@ -240,7 +241,8 @@ set `B` such that:
   symplectic submanifold embedding `i : Z → M` whose image is the fibre closure, such that, for
   the fundamental classes of the symplectic orientations, `i` pushes `[Z]` forward to the cap
   product of the Euler class of `PowerBundle P k` with `[M]`;
-* the fibre closures over `[0 : 1]` and `[1 : 0]` are path connected. -/
+* `[0 : 1]` and `[1 : 0]` are regular values of the pencil, and their fibre closures are path
+  connected. -/
 theorem eventually_exists_isLefschetzPencil_pencilMap (hE : finrank ℝ E = 4)
     (hE' : finrank ℝ E' = 2)
     {P : M → Type} [TopologicalSpace (TotalSpace Circle P)] [∀ x, TopologicalSpace (P x)]
@@ -283,6 +285,10 @@ theorem eventually_exists_isLefschetzPencil_pencilMap (hE : finrank ℝ E = 4)
             ((hi.isNondegenerate_mpullback.volumeOrientation (n := 1) hE').toHomologicalOrientation
               (n := 1) hE').mapFundamentalClass hE'
               ⟨i, hi.isSmoothEmbedding.contMDiff.continuous⟩) ∧
+      IsRegularValue I 𝓘(ℝ, Fin 1 → ℂ) (fun y : B.complOpens ↦ pencilMap k s y)
+        (Projectivization.mk ℂ ![0, 1] fun h ↦ one_ne_zero (congrFun h 1)) ∧
+      IsRegularValue I 𝓘(ℝ, Fin 1 → ℂ) (fun y : B.complOpens ↦ pencilMap k s y)
+        (Projectivization.mk ℂ ![1, 0] fun h ↦ one_ne_zero (congrFun h 0)) ∧
       IsPathConnected (fiberClosure B (fun y : B.complOpens ↦ pencilMap k s y)
         (Projectivization.mk ℂ ![0, 1] fun h ↦ one_ne_zero (congrFun h 1))) ∧
       IsPathConnected (fiberClosure B (fun y : B.complOpens ↦ pencilMap k s y)
@@ -300,12 +306,13 @@ theorem eventually_exists_isLefschetzPencil_pencilMap (hE : finrank ℝ E = 4)
   obtain ⟨r, hr, hpencil⟩ := hpencil lam hlam
   filter_upwards [hpencil, hconn, ht.zeroSet_card_eq D hc hα hρ₀ hη hs₁ hs₂ hE,
     Filter.eventually_ge_atTop 1] with k hk' hconnk hcard hk
-  obtain ⟨s, J', B, hB₀, hB, hJ', hsr, hj₁, hj₂, hL, hlt₁, hlt₂, hbase, hnorm⟩ := hk'
+  obtain ⟨s, J', B, hB₀, hB, hJ', hsr, hj₁, hj₂, hL, hr₀, hr₁, hlt₁, hlt₂, hbase, hnorm⟩ :=
+    hk'
   rw [← hB₀, Set.ncard_coe_finset] at hcard
   -- The normalizations at the base points: rescalings of the charts of `D`.
   refine ⟨s, J', B, hB, hcard, hL, D.exists_basePoint_normalizations hρ₀ hk hk B hJ' hr hnorm,
     fun a b hab ↦ fiberClosure_pencilMap_mk_eq hB hab, fun a b hab hreg ↦ ?_,
-    hconnk s B hB hsr hj₁ hj₂⟩
+    hr₀, hr₁, hconnk s B hB hsr hj₁ hj₂⟩
   exact D.exists_symplecticSubmanifoldEmbedding_fiberClosure_of_isRegularValue hρ₀ hk
     (by omega) hc hc.inner_eq_eval₂ hB hsr hlt₁ hlt₂ hbase (j := 0) (by omega) (by omega) hab
     hreg
@@ -343,7 +350,8 @@ such that:
   symplectic submanifold embedding `i : Z → M` whose image is the fibre closure over `t`, such
   that, for the fundamental classes of the symplectic orientations, `i` pushes `[Z]` forward to
   `(k e(V)) ⌢ [M]`;
-* the fibre closures over `[0 : 1]` and `[1 : 0]` are path connected.
+* `[0 : 1]` and `[1 : 0]` are regular values of the pencil, and their fibre closures are path
+  connected.
 
 The pencil is that of `SymplecticGeometry.eventually_exists_isLefschetzPencil_pencilMap` for the
 circle bundle of unit vectors of `V`. -/
@@ -375,6 +383,10 @@ theorem eventually_exists_isLefschetzPencil_of_isConnectionCurvature (hE : finra
             ((hi.isNondegenerate_mpullback.volumeOrientation (n := 1) hE').toHomologicalOrientation
               (n := 1) hE').mapFundamentalClass hE'
               ⟨i, hi.isSmoothEmbedding.contMDiff.continuous⟩) ∧
+      IsRegularValue I 𝓘(ℝ, Fin 1 → ℂ) p
+        (Projectivization.mk ℂ ![0, 1] fun h ↦ one_ne_zero (congrFun h 1)) ∧
+      IsRegularValue I 𝓘(ℝ, Fin 1 → ℂ) p
+        (Projectivization.mk ℂ ![1, 0] fun h ↦ one_ne_zero (congrFun h 0)) ∧
       IsPathConnected (fiberClosure B p
         (Projectivization.mk ℂ ![0, 1] fun h ↦ one_ne_zero (congrFun h 1))) ∧
       IsPathConnected (fiberClosure B p
@@ -382,8 +394,8 @@ theorem eventually_exists_isLefschetzPencil_of_isConnectionCurvature (hE : finra
   let : Bundle.ContMDiffHermitianMetric I ∞ F V := ⟨g, hI⟩
   obtain ⟨α, hα, hασ⟩ := hcurv.exists_isCircleConnectionForm
   filter_upwards [eventually_exists_isLefschetzPencil_pencilMap hE hE' hσ hα hασ] with k hk
-  obtain ⟨s, J, B, -, hcard, hL, hN, -, hreg, h₀, h₁⟩ := hk
-  refine ⟨J, B, _, ?_, hL, hN, fun t ht ↦ ?_, h₀, h₁⟩
+  obtain ⟨s, J, B, -, hcard, hL, hN, -, hreg, hr₀, hr₁, h₀, h₁⟩ := hk
+  refine ⟨J, B, _, ?_, hL, hN, fun t ht ↦ ?_, hr₀, hr₁, h₀, h₁⟩
   · rwa [PowerBundle.complexEulerClass_eq_of_metric g hI]
   · induction t using Projectivization.ind with
     | h v hv =>
@@ -412,7 +424,8 @@ such that:
   symplectic submanifold embedding `i : Z → M` whose image is the fibre closure over `t`, such
   that, for the fundamental classes of the symplectic orientations, `i` pushes `[Z]` forward to
   `(-k a) ⌢ [M]`;
-* the fibre closures over `[0 : 1]` and `[1 : 0]` are path connected.
+* `[0 : 1]` and `[1 : 0]` are regular values of the pencil, and their fibre closures are path
+  connected.
 
 The pencil is that of `SymplecticGeometry.eventually_exists_isLefschetzPencil_pencilMap` for the
 prequantum bundle of `a` (`SymplecticGeometry.exists_prequantumLineBundle`), whose Euler class is
@@ -444,6 +457,10 @@ theorem eventually_exists_isLefschetzPencil_of_integral (hE : finrank ℝ E = 4)
             ((hi.isNondegenerate_mpullback.volumeOrientation (n := 1) hE').toHomologicalOrientation
               (n := 1) hE').mapFundamentalClass hE'
               ⟨i, hi.isSmoothEmbedding.contMDiff.continuous⟩) ∧
+      IsRegularValue I 𝓘(ℝ, Fin 1 → ℂ) p
+        (Projectivization.mk ℂ ![0, 1] fun h ↦ one_ne_zero (congrFun h 1)) ∧
+      IsRegularValue I 𝓘(ℝ, Fin 1 → ℂ) p
+        (Projectivization.mk ℂ ![1, 0] fun h ↦ one_ne_zero (congrFun h 0)) ∧
       IsPathConnected (fiberClosure B p
         (Projectivization.mk ℂ ![0, 1] fun h ↦ one_ne_zero (congrFun h 1))) ∧
       IsPathConnected (fiberClosure B p
