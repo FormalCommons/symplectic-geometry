@@ -4607,10 +4607,11 @@ containing `ι '' closedBall 0 1`:
     does not, and a part of the chain that does lets `c̃` grow along it,
     never back. The chain, in the order of the labels from the outside
     in:
-    1. `N`, for `u ∈ Icc u_b u_c` with `u_c = (C * γ) ^ 2` for an
-       absolute `C`: the cylinders joined to standard leaves of the
-       previous point, from the leaves standard on the whole leaf to
-       exits near `C * γ`.
+    1. `N`, for `u ∈ Icc u_b u₂` with `u₂ < u_c` and
+       `u_c ≤ (C * γ) ^ 2` for an absolute `C`: the cylinders joined
+       to standard leaves of the previous point, from the leaves
+       standard on the whole leaf to exits near `C * γ`. The join
+       `N`–`M` (#12796) takes the labels between `u₂` and `u_c`.
     2. `M`, for `u ∈ Icc u_c u_m` with
        `u_m < sqrtBendLabel α γ ℓ 0 ^ 2`, so `u_m < 1` (*The labels
        across the join* in *The join `M`–`S` (#12797)*): the leaves whose
@@ -5197,8 +5198,8 @@ containing `ι '' closedBall 0 1`:
     - *The hypotheses.* `γ ∈ Ioc 0 (1 / 100)`, `0 < A`,
       `256 * A ≤ -u₁`, `-u₁ ≤ 16 * γ ^ 2`, `u₁ < u₂` and `u₂ ≤ 64 * A`.
       So `u₁ = -64 * r_b ^ 2` with `r_b ≤ γ / 2` and `A ≤ r_b ^ 2 / 4`,
-      and `u_c = u₂ ≤ 64 * A ≤ 4 * γ ^ 2`, so the `C` of #12566 is
-      `2`: the standard leaves of `N`
+      and `u₂ ≤ 64 * A ≤ 4 * γ ^ 2`; with `u_c ≤ 4 * γ ^ 2` (the join
+      `N`–`M`, #12796) the `C` of #12566 is `2`: the standard leaves of `N`
       exit `H γ` at `R_e ≤ √(68) * γ` in the scale of `64 * t - s`.
     - *What the formula gives.* `T u s ≥ A - u / 128 ≥ A / 2 > 0`.
       `∂T/∂s = F' / 64 ∈ Icc 0 (1 / 64)` and
@@ -5611,10 +5612,11 @@ containing `ι '' closedBall 0 1`:
     `v u` lies in `Icc 0 v₁`. So `λ u ∈ Ioc 0 1`, and
     `ℓ̂₀ ∈ Icc (99 / 100) (1 + γ / 2)` (`ℓ̂ u ∈ Icc (99 * ℓ / 100) ℓ`,
     as the item of `S` uses).
-    - *The ends.* `u_c` is the `u₂` of `N` (item 1 of the chain of
-      #12566), so `u_c ≤ 64 * A ≤ 4 * γ ^ 2`; once `A` is a power of
-      `γ`, as the item of `N` asks, `u_c = 64 * A` makes
-      `log (u_m / u_c)` at most a fixed multiple of `log (1 / γ)`. With
+    - *The ends.* `N` ends at a label `u₂ < u_c`, and the join `N`–`M`
+      (#12796) takes the labels between (*The labels of the chain* in its
+      item); `u_c ≤ 4 * γ ^ 2` is a hypothesis of that join. Once
+      `u_c` is a power of `γ`, `log (u_m / u_c)` is at most a fixed
+      multiple of `log (1 / γ)`. With
       the `S` of the chain built from the same `α`, `γ` and `ℓ` (only
       its `δ₀` is smaller, as *The ends* of the previous item says), its
       least standard label is `ℓ̂₀ ^ 2`, as `sqrtBendLabel` does not
@@ -5809,7 +5811,7 @@ containing `ι '' closedBall 0 1`:
     `ε / max Λ (6 * |c| + 3)` on the complex tangencies of the levels
     is at least `γ ^ 13 / (C' * (1 + log (u_m / u_c)))` for an absolute
     `C'`, at every point of `M` in `H γ`, the points of slope one
-    included. With `u_c = 64 * A` a power of `γ` (*The ends* above),
+    included. With `u_c` a power of `γ` (*The ends* above),
     `1 + log (u_m / u_c) ≤ C'' / γ`, and the margin is a power of `γ`.
   - *Sources.* `CieliebakEliashberg2012`, §4.7, Propositions 4.33 and
     4.34: the leaves of the model handle, whose margins Proposition 4.30
@@ -10013,6 +10015,279 @@ containing `ι '' closedBall 0 1`:
       predicate; #12796 states the join with `IsMarginLeafFamily` from
       these and from the motion of the items that own the leaves.
 
+  *The join `N`–`M` (#12796).* The leaves of the chain between the
+  leaves of `N` and those of `M`, as the dilations of the profile `Q`
+  of the previous item, one per label, in the way `M` dilates its
+  profile. Write `ε = γ ^ 2 / 20`, `ℓ̂₀`, `τ₁`, `τ_A`, `τ_H`, `τ_B`,
+  `a_A`, `σ₁`, `θ τ` and `A_J = u_c * a_A * exp (-ε * τ_A)` as in that
+  item, `G = gradualRampProfile δ₀ α γ ℓ μ γ_e`, `Q τ y = G τ (ℓ̂₀ * y) / ℓ̂₀`,
+  and `τ u = log (u_c / u) / ε`.
+  - *The family.* In a new file `Surround/GradualRampFamily/Basic.lean`,
+    importing `Surround/GradualRampProfile.lean`,
+    `Surround/GradualFamily.lean` and `Surround/RampFamily.lean`:
+    `gradualRampFamily δ₀ α γ ℓ μ γ_e u_c u R =
+    √u * gradualRampProfile δ₀ α γ ℓ μ γ_e (Real.log (u_c / u) / ε) (ℓ̂₀ * R / √u) / ℓ̂₀`,
+    with `ε` and `ℓ̂₀` written out and `gradualRampFamily_def`. Write
+    `J` for it, so `J u R = √u * Q (τ u) (R / √u)`. Only the labels
+    `u ∈ Ioo 0 u_m` are used, where `τ u > -v₁ / ε`, `τ` is smooth and
+    `τ' = -1 / (ε * u)`, so `∂τ/∂u < 0`: the label runs against the
+    parameter of the profile, from the ramp leaves at small `u` to the
+    leaves of `M` past `u_c`.
+    - *Why this label.* It is the one that the previous item and the
+      items it glues name. At `τ ≤ 0`, `J u = gradualFamily δ₀ α γ ℓ u_c u`
+      (*The bottom end* of the bottom, #12824), so the join is `M` on
+      `Ici u_c`. At `τ ≥ τ_H`, the height `u * (θ (τ u) + 1 / 128)` is the
+      constant `A_J`, so `J u = rampFamily A_J u` on `Ioc 0 (u_c * exp (-ε * τ_H))`
+      (*The labels there* of the previous item), the leaves of `N` with
+      `A = A_J`. The join takes up that choice: the `A` of `N` is `A_J`.
+      Then the dilation needs no moving height, and the condition
+      `A' ≤ 0` of *What the dilation (#12796) can use where `m` vanishes*
+      in the upper stretch holds with `A' = A'' = 0`, as the item of the
+      lower stretch already notes near `θ₁`. A height that moves would
+      need the run of `A u` that the note of the approving review of
+      #13166 describes, and no item gives its motion; the constant
+      height gives the same leaves on every label below
+      `u_c * exp (-ε * τ_H)`.
+    - *Smoothness.* `J` is smooth on `Ioi 0 ×ˢ Ioi 0`: `τ` and `√u`
+      are smooth on `Ioi 0`, and `gradualRampProfile` on `univ ×ˢ Ioi 0`
+      (*Smoothness* of the previous item). So it is smooth past both
+      ends of the labels it is stated on, where it is `N` and `M`
+      (approving review of #12616).
+  - *The labels of the chain.* `deriv_label_neg` holds on the standard
+    parts as well, and the leaf `u` of `N`, of the join and of `M` is
+    the standard leaf `64 * t - s = -u` far out. So the chain has one
+    leaf per label: where two of its families share a label, they share
+    the leaf, as here. With `0 < u₀ < u₂ ≤ 64 * A_J` and
+    `u_c < u_M < u_m`, the chain takes `N = rampFamily A_J` on
+    `Icc u₁ u₂`, the join on `Icc u₀ u_M`, and `M` on `Icc u_c u_m`.
+    The join and `N` are one formula on `Icc u₀ u₂`, as
+    `64 * A_J < u_c * exp (-ε * τ_H)` (that is
+    `64 * a_A * exp σ₁ < 1`, as `ε * (τ_H - τ_A) = σ₁` and
+    `a_A * exp σ₁ < 1 / 64`), and the join and `M` on
+    `Icc u_c u_M`. The labels that only the join has are those of
+    `Ioo u₂ u_c`, so `u₂ < u_c` and `N` ends strictly below `u_c`.
+    - *The parameters of `N`.* `A = A_J` meets the hypotheses of
+      `isMarginLeafFamily_rampFamily` for some `u₁`: `a_A ≤ 1 / 100`
+      and `u_c ≤ 4 * γ ^ 2` give `A_J ≤ γ ^ 2 / 25`, so
+      `Icc (256 * A_J) (16 * γ ^ 2)` contains `-u₁` for some `u₁`.
+    - *`u_c ≤ 4 * γ ^ 2`.* It no longer follows from `u_c ≤ 64 * A`, as
+      `u_c` is not a label of `N`; it is a hypothesis of the join, the
+      one that the step 3 checks of the bottom, of #12992 and of the
+      previous item use.
+  - *The statement.* In a new file `Surround/GradualRampFamily/Margin.lean`,
+    importing `Surround/GradualRampFamily/Basic.lean`,
+    `Surround/GradualRampFamily/Motion.lean` and
+    `Surround/MarginLeafFamily.lean`:
+
+    ```
+    theorem exists_gradualRampFamily_margin :
+        ∃ C ≥ 1, ∃ N₀ : ℕ, ∀ ⦃δ₀ α γ ℓ μ γ_e u_c u_m u₀ u_M : ℝ⦄,
+          -- the hypotheses of the bounds of `gradualRampProfile` (#12795), written out
+          ... →
+          0 < u_c → u_c ≤ 4 * γ ^ 2 → u_c < u_M → u_M < u_m →
+          u_m ≤ sqrtBendLabel α γ ℓ 0 ^ 2 → 2 * δ₀ * Real.log (u_m / u_c) ≤ 1 →
+          0 < u₀ → u₀ < u_c * Real.exp (-ε * τ_H) →
+          IsMarginLeafFamily (gradualRampFamily δ₀ α γ ℓ μ γ_e u_c) u₀ u_M γ
+              (γ ^ 2 / 13) (1 / (256 * (u_m + γ ^ 2))) (C / (δ₀ ^ 2 * u₀)) (2 / γ)
+              (C * (1 + Real.log (u_m / u_c)) * (1 + γ ^ 4 / A_J ^ 2) / γ ^ N₀) ∧
+          -- the cylinders near the axis, and the inequality of step 3
+          (∀ u ∈ Icc u₀ u_M, ∀ R ∈ Ico 0 (√u / 16),
+            gradualRampFamily δ₀ α γ ℓ μ γ_e u_c u R =
+              gradualRampFamily δ₀ α γ ℓ μ γ_e u_c u 0) ∧
+          (∀ u ∈ Icc u₀ u_M, gradualRampFamily δ₀ α γ ℓ μ γ_e u_c u 0 <
+            γ * Real.exp (-(2 * γ ^ 2 + u) / (8 * γ ^ 2))) ∧
+          -- far out, the standard leaves, with the label `u` itself
+          ∀ u ∈ Icc u₀ u_M, ∀ R, 0 ≤ R →
+            (γ ≤ gradualRampFamily δ₀ α γ ℓ μ γ_e u_c u R ∨ 1 + γ ≤ R) →
+            64 * gradualRampFamily δ₀ α γ ℓ μ γ_e u_c u R ^ 2 - R ^ 2 = -u
+    ```
+
+    with `ε`, `τ_H`, `A_J` written out. `C` and `N₀` are absolute; the
+    building issue fixes `N₀` from the powers of the items that own the
+    leaves. No `a` enters: the standard parts are levels of
+    `64 * t - s`, as for `N` and `M`. `r₁ = γ`, so the statement covers
+    every point of the join in `H γ`. The right side of step 3 is the
+    chain's form (*Why not the form of `M` there* of #12992): past
+    `τ_A + σ₀ / ε` the leaves, as those of `N`, do not meet the form of
+    `M`. The two step 3 bounds of the profile are stated in two scales,
+    `sqrt_mul_flatteningProfile_lt` in `Y` and the bound past `τ_B`
+    in `y`; the join reads both at the same point, `Y = ℓ̂₀ * R / √u`
+    and `y = R / √u`, so `Y = ℓ̂₀ * y` is the only bridge it needs
+    (approving review of #13173).
+  - *Where each clause comes from.* The parameter `τ u` lies in one of
+    four ranges, on each of which `J` is the dilation of an item's
+    formula on an open set of labels, so its derivatives in `u` are
+    those of that item: `τ < 0` (`M`, through
+    `gradualRampFamily_eq_gradualFamily`), `Ico 0 (τ₁ + 1 / 4)` (the
+    bottom, through `gradualRampProfile_eq_raisedProfile`),
+    `Ioc (τ₁ - 1 / 2) τ_B` (#12992, through
+    `gradualRampProfile_eq_flatteningProfile`) and `Ioi τ_H` (`N`,
+    through `gradualRampFamily_eq_rampFamily`).
+    - *`contDiffOn`, `pos`, `deriv_nonneg`, the margin, the slopes and
+      `ρ * |ρ''|`*: those of *The bounds on each leaf* of the previous
+      item, moved to `J u` by `IsShapeLevelMarginAt.shapeGraphOverR_rescale`
+      with the factor `√u / ℓ̂₀`; `0 ≤ ∂J/∂R ≤ 2 / γ` and
+      `J * ∂J/∂R ≤ (2 / γ) ^ 2 * R` hold on the whole leaf, so the
+      restriction to `ρ ≤ r₁` costs nothing (approving review of
+      #12616), and `J * ∂²J/∂R² = Q * ∂²Q/∂y²` at `y = R / √u`.
+    - *The speed* `h = -∂(log J)/∂u = k / u`. On `τ < 0` it is that of
+      `M` (*Where each clause comes from* of `M`), on the labels
+      `Ioc u_c u_M` of `exists_gradualFamily_margin` with `u_m`. On the
+      bottom it is *What #12796 can use* of the bottom:
+      `k = (y * q_y - 1) / 2 + (1 / ε) * ∂(log G)/∂τ ≥ 1 / 10`. On
+      #12992 it is *What #12993 reads* there, with `∂/∂τ = ε * ∂/∂σ`:
+      the leaf is the standard leaf at rest near the point, or
+      `k ≥ 3 / 35`. On `Ioi τ_H` it is that of `rampFamily A_J`. So
+      `h > 0` everywhere, which is `deriv_label_neg`. Where `J ≤ γ`:
+      on the bottom and #12992, `h ≥ 3 / (35 * u_c) ≥ 3 / (140 * γ ^ 2)`
+      off the standard parts and `h = 1 / (128 * J ^ 2) ≥ 1 / (128 * γ ^ 2)`
+      on them; on `Ioi τ_H`, `h ≥ 1 / (256 * J ^ 2)`; and `M` gives
+      `1 / (128 * (u_m + γ ^ 2))`. So `a₀ = 1 / (256 * (u_m + γ ^ 2))`. The upper bound `a₁` is the
+      largest of the upper bounds of the four ranges, each of the form
+      a power of `1 / γ` over `δ₀ ^ 2 * u` (on `Ioi τ_H`,
+      `h ≤ 1 / (128 * u * θ (τ_H))` with `θ (τ_H) ≥ σ₁ / 128`, and
+      `γ ≤ γ_e / 2`); if one of them is cruder, the building issue
+      states `a₁` as that bound. As for `M`, only `a₀` enters the
+      interval of `t * Hₜ` that the chain keeps.
+    - *The second derivatives in `u`*, in the scale of the speed at the
+      point. On `τ < 0` those of `M`, with its `B`. On the bottom and on
+      #12992: the dilation lemmas of the first building issue of #12673
+      (`iteratedDeriv_two_mul_apply_div`,
+      `hasDerivAt_deriv_mul_apply_div`, stated for a general `μ`,
+      approving review of #12779) with `μ u = √u / ℓ̂₀` and the
+      parameter `τ u` composed into `G`, so that `∂/∂u = -(1 / (ε * u)) * ∂/∂τ`
+      and `∂²J/∂u²` is `J / u ^ 2` times a polynomial in `k`,
+      `y * q_y`, `y ^ 2 * q_yy`, `(1 / ε) * y * ∂²(log G)/∂τ∂y` and
+      `(1 / ε) ^ 2 * ∂²(log G)/∂τ²`. *What #12796 can use* of the bottom
+      and *In the scale of the speed at the point* of #12992 put each
+      within a power of `1 / γ` of `k ^ 2`, as `1 / ε = 20 / γ ^ 2`,
+      off the standard parts; on them the leaf is the standard leaf on
+      an open set, and *Why the scale of the speed at the point* in the
+      item of #12587 applies. On `Ioi τ_H`, the leaves of
+      `rampFamily A_J` on positive labels, which no statement covers
+      yet (approving review of #13173): the new
+      `exists_isMarginLeafFamily_rampFamily_of_pos` below, by *What the
+      dilation (#12796) can use where `m` vanishes* at `A' = A'' = 0`.
+  - *`rampFamily` on positive labels.* In `Surround/RampFamily.lean`:
+
+    ```
+    theorem exists_isMarginLeafFamily_rampFamily_of_pos :
+        ∃ C ≥ 1, ∀ ⦃A γ θ₀ u₁ u₂ : ℝ⦄, γ ∈ Ioc 0 (1 / 100) → 0 < θ₀ → 0 < u₁ →
+          u₁ < u₂ → u₂ * (θ₀ + 1 / 128) ≤ A → A ≤ γ ^ 2 →
+          IsMarginLeafFamily (rampFamily A) u₁ u₂ γ (1 / 3) (1 / (256 * γ ^ 2))
+            (1 / (128 * u₁ * θ₀)) 1 (C * γ ^ 4 / A ^ 2)
+    ```
+
+    On the labels `u ∈ Icc u₁ u₂` the height `A / u - 1 / 128` of the
+    dilated leaf is at least `θ₀`, so `u < 128 * A` and
+    `T = rampLeafSq A u (R ^ 2) ≥ A - u / 128 ≥ u₁ * θ₀`. The margin
+    `1 / 3` is `isShapeLevelMarginAt_rampLeafSq`, the slope bounds
+    `ρ' ≤ 1 / 2` and `ρ * ρ' ≤ R / 64` and `ρ * |ρ''| ≤ 13 / 64` those
+    of the second building issue of the upper stretch, and the speed
+    `h = -∂T/∂u / (2 * T) ∈ Icc (1 / (256 * T)) (1 / (128 * T))` that of
+    the item of `N`. The second derivatives: *What the dilation (#12796)
+    can use where `m` vanishes* at `A' = A'' = 0` gives
+    `|∂²ρ/∂u²| ≤ B * h ^ 2 * ρ` with `B` a fixed multiple of
+    `1 + ρ ^ 2 / A` and `|∂²ρ/∂u∂R| ≤ B * h` with `B` a fixed multiple
+    of `1 + R * ρ / A`; where `ρ ≤ γ`, `R ^ 2 ≤ 192 * γ ^ 2` (on the
+    cylinder and the ramp `R ^ 2 ≤ 128 * A + u / 2 ≤ 192 * A`, on the
+    standard part `R ^ 2 = 64 * ρ ^ 2 + u`), so both are at most a
+    fixed multiple of `γ ^ 2 / A ≤ γ ^ 4 / A ^ 2`, as `A ≤ γ ^ 2`.
+    The join applies it with `A = A_J`, `θ₀ = θ (τ_H)`, which is
+    positive as `a_A ≥ 1 / 128` and `σ₁ > 0`, and
+    `u₂ = u_c * exp (-ε * τ_H)`, where the height is `A_J` exactly.
+  - *The level function at the ends* (approving review of #12779).
+    `IsMarginLeafFamily.exists_shapeLevel` gives the smoothness of `H`,
+    and the interval of `t * Hₜ`, only on the leaves of the open range
+    of labels. The ends are covered by the overlaps of labels of *The
+    labels of the chain*: the join is defined past `u_c`, up to `u_M`,
+    and below `u₂`, down to `u₀`, and on the overlaps its leaves are
+    those of `M` and of `N`.
+    - *The application to the join.* `T u s = J u 0 ^ 2` and
+      `σ = u₀ / 256`, as for the join `M`–`S`: for `R ^ 2 < σ`,
+      `R < √u / 16` at every label, so `hρT` is the second conjunct;
+      `T` is constant in `s`, so `hTc` reads `0 < T`, `0 < 1` and
+      `∂T/∂u = 2 * J u 0 * ∂J/∂u (u, 0) < 0` (`pos`, `deriv_label_neg`),
+      and `hT₀` reads `0 ≤ 1 - 2 * γ ^ 2 / 13`; `1 ≤ 2 / γ` and
+      `1 ≤ B`. It gives `H_J`, smooth with all the conclusions of the
+      lemma on the leaves of `Ioo u₀ u_M`, which contain the labels
+      `u₂` and `u_c`.
+    - *The switches.* Every level function is `-u` on the leaf `u`, so
+      `H_J` agrees with the `H` of `M` at the points of the leaves of
+      `Ioo u_c u_M`, where both are smooth, and with the `H` of `N` at
+      those of `Ioo u₀ u₂`. The gluing (#12627) switches from `N` to the
+      join at a label in `Ioo u₀ u₂` and from the join to `M` at a label
+      in `Ioo u_c u_M`. `t * Hₜ = u` on the cylinders of the switch leaf
+      to `M` is the explicit value of the `H` of `M` there, for
+      `0 ≤ s < u_c / 256`, as the leaf is interior to `Ioo u_c u_m`.
+      Off the leaves, at `s < 0` near the axis of a switch leaf, the two
+      functions come from strips chosen in two proofs and need not agree;
+      that is left to the gluing, as for the join `M`–`S`.
+  - *What the chain takes from the join.*
+    - *Item 5 of #12586.* Item 5 of *What the margin needs on these
+      leaves (#12586)* holds for the join: where
+      `J ≤ γ`, the second product `P = (1 + |∂J/∂R|) ^ 2 / (2 * h)` lies
+      in the second interval of the level lemma, whose ends have the
+      ratio `(1 + 2 / γ) ^ 2 * a₁ / a₀`: a corollary of the interval of
+      `t * Hₜ` and `0 ≤ ∂J/∂R ≤ 2 / γ`. No step of the route of #12632
+      uses it (its item 7). The join has no points of the criterion of
+      *A margin of `Ψ` by itself where `P` is small (#12592)*, as
+      neither `N` nor `M` has; the route reads the margin at each point
+      alone.
+    - *Items 2 and 3 of the route (#12632).* On every leaf up to
+      `r = γ`: `c = ρ * ρ' / R ≤ G ^ 2 = 4 / γ ^ 2` and
+      `Λ ≤ 4 * (1 + G ^ 2) + 96 * G ^ 2 * B`, so the margin on the
+      complex tangencies of the levels is at least `γ ^ 4 / (C' * B)`
+      for an absolute `C'`.
+    - *When it is a power of `γ`.* `B` is a power of `1 / γ` once
+      `1 + log (u_m / u_c)` and `γ ^ 2 / A_J` are. The first holds with
+      `u_c` a power of `γ` (*The ends* in the item of `M`). For the
+      second, `A_J ≥ u_c * exp (-ε * τ_B) / 128`, and `ε * τ_B` is an
+      absolute constant once `μ` and `γ_e` are fixed absolute constants
+      (*When it is an absolute constant* of #12992). These are choices
+      of #12568, which also fixes `u₀`, `u₂` and `u_M`; `u₀` and `u_M`
+      enter only `a₁`.
+  - *Sources.* `CieliebakEliashberg2012`, §4.7, Propositions 4.33 and
+    4.34: the leaves of the model handle, whose margins Proposition 4.30
+    reads off their shapes. The dilation of the profile, its label, the
+    constant height of its ramp leaves and the overlaps at its end
+    leaves are this design's.
+  - *Building issues*, in order, each with its blockers; each repeats
+    the credit of *Sources* above.
+    - `gradualRampFamily`, `gradualRampFamily_def`, its smoothness on
+      `Ioi 0 ×ˢ Ioi 0`, `gradualRampFamily_eq_gradualFamily` on
+      `Ici u_c`, `gradualRampFamily_eq_rampFamily` on
+      `Ioc 0 (u_c * exp (-ε * τ_H))` with `A_J`, `64 * A_J < u_c * exp (-ε * τ_H)`,
+      and the conjuncts of `exists_gradualRampFamily_margin` that need
+      no derivative in `u`: `pos`, `deriv_nonneg`, the margin, the
+      slopes, `ρ * |ρ''|`, the cylinders, step 3 and the standard leaves
+      (`Surround/GradualRampFamily/Basic.lean`), about 300 lines,
+      blocked by the two building issues of the previous item (#12795),
+      by the second building issue of #12673 (`gradualFamily`, with
+      `gradualFamily_self_zero`), by the first building issue of the
+      upper stretch (#12800, `rampFamily_mul_sqrt_mul`), by the step 3
+      building issue of #12992 (`sqrt_mul_flatteningProfile_lt`) and by
+      the building issue of `IsShapeLevelMarginAt.shapeGraphOverR_rescale`.
+    - `exists_isMarginLeafFamily_rampFamily_of_pos`
+      (`Surround/RampFamily.lean`), about 250 lines, blocked by the two
+      building issues of the upper stretch (#12800) and by the building
+      issue of `IsMarginLeafFamily` (#12587).
+    - The speed and the second derivatives in `u` of `J` on the bottom,
+      `τ u ∈ Ico 0 (τ₁ + 1 / 4)`, from `exists_raisedProfile_motion`, in
+      a new file `Surround/GradualRampFamily/Motion.lean`, about 300
+      lines, blocked by the first, by the first building issue of
+      #12673 (the second derivatives of a dilated family) and by the
+      building issue of `exists_raisedProfile_motion` (#12824).
+    - The same on `τ u ∈ Ioc (τ₁ - 1 / 2) τ_B`, from
+      `exists_flatteningProfile_motion` (same file), about 300 lines,
+      blocked by the third and by the building issue of
+      `exists_flatteningProfile_motion` (#12992).
+    - `exists_gradualRampFamily_margin`
+      (`Surround/GradualRampFamily/Margin.lean`), by *Where each clause
+      comes from* above, about 250 lines, blocked by the first four, by
+      the third building issue of #12673 (`exists_gradualFamily_margin`)
+      and by the building issue of `IsMarginLeafFamily` (#12587).
+
   *The join `M`–`S` (#12797).* The leaves of the chain between the
   leaf `u_m` of `M` and the first leaf of its `S`. Write
   `ℓ̂₀ = sqrtBendLabel α γ ℓ 0`, as in the item of `M`.
@@ -10279,7 +10554,8 @@ containing `ι '' closedBall 0 1`:
       label `1`; `0 < w₁` and `ℓ̂₁ < 1`; `Δ ≤ u_m / 80`;
       `10 ^ 4 * K * δ₀ * (1 + μ) ≤ Δ`; `u_s - u_e ≤ u_m / 20`, so that
       `φ₂ ≤ 1 / 20`, which holds for `γ` small, as `ℓ̂₁ ^ 2 - u_e` is
-      of order `γ ^ 4` and `u_m > u_c = (C * γ) ^ 2`; and
+      of order `γ ^ 4` and `u_m > u_c`, where #12568 takes `u_c` of
+      order `γ ^ 2`; and
       `δ₀' ≤ u_c * δ₀ ^ 2 / 20`, which gives
       `μ - φ₂ ≥ φ_f + 1 / 50` (*The end of the lowering*) and
       `δ₀' < δ₀`; and `struweOverR (z_f + Z_f + 1) ^ 2 ≤ K`, so that the fade of
