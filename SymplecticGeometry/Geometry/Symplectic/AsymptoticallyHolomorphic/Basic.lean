@@ -125,6 +125,21 @@ two comparisons
 and for `t < 1` a comparison `√((1 + t) / (1 - t)) ‖∂̄‖ < ‖∂‖` of the flat operators of the
 reading at `z` gives `‖∂̄ f(y)‖ < ‖∂ f(y)‖` on `M`
 (`SymplecticGeometry.RescaledUnitaryCharts.norm_dbarFunction_chart_symm_lt_norm_delFunction`).
+Both comparisons of two operator norms through that derivative are stated once, for arbitrary
+maps (`SymplecticGeometry.RescaledUnitaryCharts.opNorm_le_mul_opNorm_of_norm_apply_eq` and
+`SymplecticGeometry.RescaledUnitaryCharts.opNorm_lt_opNorm_of_norm_apply_eq`). For a section `s`
+of `PowerBundle P k`, the `(0,1)`- and `(1,0)`-parts of `D_k s` at `y` read through the
+derivative of the chart as the `∂̄` reading and the model `∂` `SymplecticGeometry.modelDelWith`
+of the reading at `z`, for `J_z`
+(`SymplecticGeometry.RescaledUnitaryCharts.norm_zeroOnePart_powerConnection_chart_symm_apply_eq`
+and
+`SymplecticGeometry.RescaledUnitaryCharts.norm_oneZeroPart_powerConnection_chart_symm_apply_eq`),
+so the `(1,0)`-part vanishes at `y` exactly when that model `∂` vanishes at `z`
+(`SymplecticGeometry.RescaledUnitaryCharts.oneZeroPart_powerConnection_chart_symm_eq_zero_iff`),
+and `√((1 + t) / (1 - t)) ‖∂̄‖ ≤ κ ‖∂‖` for the readings at `z`, with `0 ≤ κ`, gives
+`‖∂̄ s(y)‖ ≤ κ ‖∂ s(y)‖` on `M`
+(`RescaledUnitaryCharts.norm_zeroOnePart_powerConnection_chart_symm_le_of_modelDelWith`, in the
+namespace `SymplecticGeometry`).
 
 A sequence
 is uniformly transverse with constant `η`
@@ -709,6 +724,79 @@ theorem norm_modelDel_reading_le_of_inner_eq
   D.norm_modelDel_reading_le hα hk hz hs (by positivity) fun v ↦
     (ContinuousLinearMap.le_opNorm _ v).trans_eq (by rw [norm_eq_sqrt_real_inner v, hg])
 
+/-- **`∂̄ s` at a point of a chart, through the derivative of the chart.** For `k₀ ≤ k`, at a point
+`z` of the ball of radius `ρ₀ * √k` where the reading of `s` is differentiable, the `(0,1)`-part
+`J.zeroOnePart` of `D_k s` at `y = (D.chart k x).symm z`, evaluated on a tangent vector `v` at
+`y`, has the norm of the `∂̄` reading at `z` evaluated on the image of `v` under the derivative of
+the chart. -/
+theorem norm_zeroOnePart_powerConnection_chart_symm_apply_eq
+    (hα : IsCircleConnectionForm α) {k : ℕ} (hk : k₀ ≤ k) {x : M} {s : Π y, PowerBundle P k y}
+    {z : StdSpace ι} (hz : z ∈ ball 0 (ρ₀ * √k)) (hs : DifferentiableAt ℝ (D.reading k x s) z)
+    (v : TangentSpace I ((D.chart k x).symm z)) :
+    ‖J.zeroOnePart (powerConnection α k s ((D.chart k x).symm z)) v‖ =
+      ‖D.dbarReading k x s z (mvfderiv I (D.chart k x) ((D.chart k x).symm z) v)‖ := by
+  have hzt := D.ball_subset_target hk x hz
+  have hv := (D.chart k x).mfderiv_symm_apply_mvfderiv_apply (by simp)
+    ((D.chart k x).map_target hzt) v
+  rw [(D.chart k x).right_inv hzt] at hv
+  have h := D.zeroOnePart_powerConnection_chart_symm_apply hα hk hz hs
+    (mvfderiv I (D.chart k x) ((D.chart k x).symm z) v)
+  calc _ = ‖J.zeroOnePart (powerConnection α k s ((D.chart k x).symm z))
+          (mfderiv 𝓘(ℝ, StdSpace ι) I (D.chart k x).symm z
+            (mvfderiv I (D.chart k x) ((D.chart k x).symm z) v))‖ :=
+        congrArg (fun w ↦ ‖J.zeroOnePart (powerConnection α k s ((D.chart k x).symm z)) w‖) hv.symm
+    _ = _ := by rw [h, AssociatedBundle.norm_mk, LinearIsometryEquiv.norm_map]
+
+/-- **`∂ s` at a point of a chart, through the derivative of the chart.** For `k₀ ≤ k`, at a point
+`z` of the ball of radius `ρ₀ * √k` where the reading of `s` is differentiable, the `(1,0)`-part
+`J.oneZeroPart` of `D_k s` at `y = (D.chart k x).symm z`, evaluated on a tangent vector `v` at
+`y`, has the norm of the model `∂` `SymplecticGeometry.modelDelWith` of the reading at `z`, for
+the structure `J_z` pushed forward by the chart, evaluated on the image of `v` under the
+derivative of the chart. That model `∂` is the complex-linear part of
+`D.connectionReading k x s z` for `J_z` and multiplication by `i`. -/
+theorem norm_oneZeroPart_powerConnection_chart_symm_apply_eq
+    (hα : IsCircleConnectionForm α) {k : ℕ} (hk : k₀ ≤ k) {x : M} {s : Π y, PowerBundle P k y}
+    {z : StdSpace ι} (hz : z ∈ ball 0 (ρ₀ * √k)) (hs : DifferentiableAt ℝ (D.reading k x s) z)
+    (v : TangentSpace I ((D.chart k x).symm z)) :
+    ‖J.oneZeroPart (powerConnection α k s ((D.chart k x).symm z)) v‖ =
+      ‖modelDelWith (J.chartPushforward (D.chart k x).toOpenPartialHomeomorph)
+          (D.reading k x s) z (mvfderiv I (D.chart k x) ((D.chart k x).symm z) v)‖ := by
+  have hzt := D.ball_subset_target hk x hz
+  have hv := (D.chart k x).mfderiv_symm_apply_mvfderiv_apply (by simp)
+    ((D.chart k x).map_target hzt) v
+  rw [(D.chart k x).right_inv hzt] at hv
+  have h := D.norm_oneZeroPart_powerConnection_chart_symm_apply hα hk hz hs
+    (mvfderiv I (D.chart k x) ((D.chart k x).symm z) v)
+  calc _ = ‖J.oneZeroPart (powerConnection α k s ((D.chart k x).symm z))
+          (mfderiv 𝓘(ℝ, StdSpace ι) I (D.chart k x).symm z
+            (mvfderiv I (D.chart k x) ((D.chart k x).symm z) v))‖ :=
+        congrArg (fun w ↦ ‖J.oneZeroPart (powerConnection α k s ((D.chart k x).symm z)) w‖) hv.symm
+    _ = _ := by rw [h, modelDelWith_apply_eq_complexLinearPart, connectionReading_def]
+
+/-- **Where `∂ s` vanishes at a point of a chart.** For `k₀ ≤ k`, at a point `z` of the ball of
+radius `ρ₀ * √k` where the reading of `s` is differentiable, the `(1,0)`-part `J.oneZeroPart` of
+`D_k s` vanishes at `(D.chart k x).symm z` if and only if the model `∂`
+`SymplecticGeometry.modelDelWith` of the reading at `z`, for the structure pushed forward by the
+chart, vanishes. -/
+theorem oneZeroPart_powerConnection_chart_symm_eq_zero_iff
+    (hα : IsCircleConnectionForm α) {k : ℕ} (hk : k₀ ≤ k) {x : M} {s : Π y, PowerBundle P k y}
+    {z : StdSpace ι} (hz : z ∈ ball 0 (ρ₀ * √k)) (hs : DifferentiableAt ℝ (D.reading k x s) z) :
+    J.oneZeroPart (powerConnection α k s ((D.chart k x).symm z)) = 0 ↔
+      modelDelWith (J.chartPushforward (D.chart k x).toOpenPartialHomeomorph)
+        (D.reading k x s) z = 0 := by
+  have hy : (D.chart k x).symm z ∈ (D.chart k x).source :=
+    (D.chart k x).map_target (D.ball_subset_target hk x hz)
+  have hd := (D.chart k x).bijective_mvfderiv (by simp) hy
+  have h := D.norm_oneZeroPart_powerConnection_chart_symm_apply_eq hα hk hz hs
+  constructor
+  · intro h0
+    ext u
+    obtain ⟨v, rfl⟩ := hd.2 u
+    rw [zero_apply, ← norm_eq_zero, ← h, h0, zero_apply, norm_zero]
+  · intro h0
+    ext v
+    rw [zero_apply, ← norm_eq_zero, h, h0, zero_apply, norm_zero]
+
 /-! ### The transversality quantity at the centre of a chart -/
 
 section Riemannian
@@ -863,6 +951,81 @@ theorem sqrt_mul_opNorm_le_sqrt_one_add_mul_of_norm_apply_eq {F G : Type*}
   linarith
 
 omit [∀ x, MulAction Circleᵐᵒᵖ (P x)] [PrincipalBundle Circle P] in
+/-- **Comparing two operator norms through the derivative of a chart.** Let the metric of `M` be
+`g(u, w) = σ(u, J w)`, `k₀ ≤ k`, `z` a point of the ball of radius `ρ₀ * √k`,
+`y = (D.chart k x).symm z`, `t = max (D.bound 1) 0 * ‖z‖ / √k < 1` and `0 ≤ κ`. Let `A`, `B` be
+continuous linear maps on `T_y M` and `L`, `ℓ` continuous linear maps on `StdSpace ι` with
+`‖A v‖ = ‖L (d v)‖` and `‖B v‖ = ‖ℓ (d v)‖` for every tangent vector `v`, where `d` is the
+derivative of the chart at `y`. If `√((1 + t) / (1 - t)) * ‖L‖ ≤ κ * ‖ℓ‖`, then
+`‖A‖ ≤ κ * ‖B‖`. -/
+theorem opNorm_le_mul_opNorm_of_norm_apply_eq {F G F' G' : Type*} [NormedAddCommGroup F]
+    [NormedSpace ℝ F] [NormedAddCommGroup G] [NormedSpace ℝ G] [NormedAddCommGroup F']
+    [NormedSpace ℝ F'] [NormedAddCommGroup G'] [NormedSpace ℝ G']
+    (hg : ∀ (y : M) (v w : TangentSpace I y), inner ℝ v w = σ.eval₂ y v (J y w)) {k : ℕ}
+    (hk : k₀ ≤ k) (x : M) {z : StdSpace ι} (hz : z ∈ ball 0 (ρ₀ * √k))
+    (ht : max (D.bound 1) 0 * ‖z‖ / √k < 1) {κ : ℝ} (hκ : 0 ≤ κ)
+    {A : TangentSpace I ((D.chart k x).symm z) →L[ℝ] F}
+    {B : TangentSpace I ((D.chart k x).symm z) →L[ℝ] F'}
+    {L : StdSpace ι →L[ℝ] G} {ℓ : StdSpace ι →L[ℝ] G'}
+    (hA : ∀ v, ‖A v‖ = ‖L (mvfderiv I (D.chart k x) ((D.chart k x).symm z) v)‖)
+    (hB : ∀ v, ‖B v‖ = ‖ℓ (mvfderiv I (D.chart k x) ((D.chart k x).symm z) v)‖)
+    (h : √((1 + max (D.bound 1) 0 * ‖z‖ / √k) / (1 - max (D.bound 1) 0 * ‖z‖ / √k)) * ‖L‖ ≤
+      κ * ‖ℓ‖) :
+    ‖A‖ ≤ κ * ‖B‖ := by
+  set t := max (D.bound 1) 0 * ‖z‖ / √k
+  set c := √(2 * Real.pi * k)
+  have h₁ := D.sqrt_one_sub_mul_opNorm_le_of_norm_apply_eq hg hk x hz hA
+  have h₂ := D.sqrt_mul_opNorm_le_sqrt_one_add_mul_of_norm_apply_eq hg hk x hz hB
+  have ht₀ : 0 ≤ t := by positivity
+  have hm : 0 < √(1 - t) := Real.sqrt_pos.2 (by linarith)
+  have hp : 0 < √(1 + t) := Real.sqrt_pos.2 (by linarith)
+  rw [Real.sqrt_div' _ (by linarith), div_mul_eq_mul_div, div_le_iff₀ hm] at h
+  refine le_of_mul_le_mul_left (a := √(1 - t) * √(1 + t)) ?_ (by positivity)
+  have hc : 0 ≤ c := Real.sqrt_nonneg _
+  nlinarith [mul_le_mul_of_nonneg_left h₁ hp.le, mul_le_mul_of_nonneg_left h hc,
+    mul_le_mul_of_nonneg_left h₂ (mul_nonneg hκ hm.le)]
+
+omit [∀ x, MulAction Circleᵐᵒᵖ (P x)] [PrincipalBundle Circle P] in
+/-- **Comparing two operator norms strictly through the derivative of a chart.** Let the metric
+of `M` be `g(u, w) = σ(u, J w)`, `k₀ ≤ k`, `z` a point of the ball of radius `ρ₀ * √k`,
+`y = (D.chart k x).symm z` and `t = max (D.bound 1) 0 * ‖z‖ / √k < 1`. Let `A`, `B` be continuous
+linear maps on `T_y M` and `L`, `ℓ` continuous linear maps on `StdSpace ι` with
+`‖A v‖ = ‖L (d v)‖` and `‖B v‖ = ‖ℓ (d v)‖` for every tangent vector `v`, where `d` is the
+derivative of the chart at `y`. If `√((1 + t) / (1 - t)) * ‖L‖ < ‖ℓ‖`, then `‖A‖ < ‖B‖`. -/
+theorem opNorm_lt_opNorm_of_norm_apply_eq {F G F' G' : Type*} [NormedAddCommGroup F]
+    [NormedSpace ℝ F] [NormedAddCommGroup G] [NormedSpace ℝ G] [NormedAddCommGroup F']
+    [NormedSpace ℝ F'] [NormedAddCommGroup G'] [NormedSpace ℝ G']
+    (hg : ∀ (y : M) (v w : TangentSpace I y), inner ℝ v w = σ.eval₂ y v (J y w)) {k : ℕ}
+    (hk : k₀ ≤ k) (x : M) {z : StdSpace ι} (hz : z ∈ ball 0 (ρ₀ * √k))
+    (ht : max (D.bound 1) 0 * ‖z‖ / √k < 1)
+    {A : TangentSpace I ((D.chart k x).symm z) →L[ℝ] F}
+    {B : TangentSpace I ((D.chart k x).symm z) →L[ℝ] F'}
+    {L : StdSpace ι →L[ℝ] G} {ℓ : StdSpace ι →L[ℝ] G'}
+    (hA : ∀ v, ‖A v‖ = ‖L (mvfderiv I (D.chart k x) ((D.chart k x).symm z) v)‖)
+    (hB : ∀ v, ‖B v‖ = ‖ℓ (mvfderiv I (D.chart k x) ((D.chart k x).symm z) v)‖)
+    (h : √((1 + max (D.bound 1) 0 * ‖z‖ / √k) / (1 - max (D.bound 1) 0 * ‖z‖ / √k)) * ‖L‖ <
+      ‖ℓ‖) :
+    ‖A‖ < ‖B‖ := by
+  set t := max (D.bound 1) 0 * ‖z‖ / √k
+  set c := √(2 * Real.pi * k)
+  have h₁ := D.sqrt_one_sub_mul_opNorm_le_of_norm_apply_eq hg hk x hz hA
+  have h₂ := D.sqrt_mul_opNorm_le_sqrt_one_add_mul_of_norm_apply_eq hg hk x hz hB
+  have ht₀ : 0 ≤ t := by positivity
+  have hc : 0 < c := by
+    have h0 : 0 < ρ₀ * √k := (norm_nonneg _).trans_lt (mem_ball_zero_iff.1 hz)
+    have hk0 : (0 : ℝ) < k := by
+      by_contra hn
+      rw [Real.sqrt_eq_zero'.2 (not_lt.1 hn), mul_zero] at h0
+      exact lt_irrefl 0 h0
+    positivity
+  have hm : 0 < √(1 - t) := Real.sqrt_pos.2 (by linarith)
+  have hp : 0 < √(1 + t) := Real.sqrt_pos.2 (by linarith)
+  rw [Real.sqrt_div' _ (by linarith), div_mul_eq_mul_div, div_lt_iff₀ hm] at h
+  refine lt_of_mul_lt_mul_left (a := √(1 - t) * √(1 + t)) ?_ (by positivity)
+  linarith [mul_le_mul_of_nonneg_left h₁ hp.le, mul_lt_mul_of_pos_left h hc,
+    mul_le_mul_of_nonneg_left h₂ hm.le]
+
+omit [∀ x, MulAction Circleᵐᵒᵖ (P x)] [PrincipalBundle Circle P] in
 /-- **`∂̄ < ∂` at a point of a chart, from the chart reading.** Let the metric of `M` be
 `g(u, w) = σ(u, J w)`, `k₀ ≤ k`, `z` a point of the ball of radius `ρ₀ * √k`,
 `y = (D.chart k x).symm z`, `J_z` the structure `J` pushed forward by the chart and
@@ -880,29 +1043,35 @@ theorem norm_dbarFunction_chart_symm_lt_norm_delFunction
       ‖flatDelWith (J.chartPushforward (D.chart k x).toOpenPartialHomeomorph)
           (fun w ↦ f ((D.chart k x).symm w)) z‖) :
     ‖J.dbarFunction f ((D.chart k x).symm z)‖ < ‖J.delFunction f ((D.chart k x).symm z)‖ := by
-  set t := max (D.bound 1) 0 * ‖z‖ / √k
-  set c := √(2 * Real.pi * k)
   have hzt := D.ball_subset_target hk x hz
-  have h₁ := D.sqrt_one_sub_mul_opNorm_le_of_norm_apply_eq hg hk x hz
-    (A := J.dbarFunction f ((D.chart k x).symm z)) fun v ↦ by
-      rw [dbarFunction_symm_apply (D.chart k x) hzt f v]
-  have h₂ := D.sqrt_mul_opNorm_le_sqrt_one_add_mul_of_norm_apply_eq hg hk x hz
-    (A := J.delFunction f ((D.chart k x).symm z)) fun v ↦ by
-      rw [delFunction_symm_apply (D.chart k x) hzt f v]
-  have ht₀ : 0 ≤ t := by positivity
-  have hc : 0 < c := by
-    have h0 : 0 < ρ₀ * √k := (norm_nonneg _).trans_lt (mem_ball_zero_iff.1 hz)
-    have hk0 : (0 : ℝ) < k := by
-      by_contra hn
-      rw [Real.sqrt_eq_zero'.2 (not_lt.1 hn), mul_zero] at h0
-      exact lt_irrefl 0 h0
-    positivity
-  have hm : 0 < √(1 - t) := Real.sqrt_pos.2 (by linarith)
-  have hp : 0 < √(1 + t) := Real.sqrt_pos.2 (by linarith)
-  rw [Real.sqrt_div' _ (by linarith), div_mul_eq_mul_div, div_lt_iff₀ hm] at h
-  refine lt_of_mul_lt_mul_left (a := √(1 - t) * √(1 + t)) ?_ (by positivity)
-  linarith [mul_le_mul_of_nonneg_left h₁ hp.le, mul_lt_mul_of_pos_left h hc,
-    mul_le_mul_of_nonneg_left h₂ hm.le]
+  exact D.opNorm_lt_opNorm_of_norm_apply_eq hg hk x hz ht
+    (fun v ↦ by rw [dbarFunction_symm_apply (D.chart k x) hzt f v])
+    (fun v ↦ by rw [delFunction_symm_apply (D.chart k x) hzt f v]) h
+
+/-- **`∂̄ s ≤ κ ∂ s` at a point of a chart, from the chart reading.** Let the metric of `M` be
+`g(u, w) = σ(u, J w)`, `k₀ ≤ k`, `z` a point of the ball of radius `ρ₀ * √k` where the reading of
+`s` is differentiable, `y = (D.chart k x).symm z`, `J_z` the structure `J` pushed forward by the
+chart, `t = max (D.bound 1) 0 * ‖z‖ / √k < 1` and `0 ≤ κ`. If
+`√((1 + t) / (1 - t)) * ‖D.dbarReading k x s z‖ ≤ κ * ‖ℓ‖` for the model `∂`
+`ℓ = SymplecticGeometry.modelDelWith J_z (D.reading k x s) z`, the complex-linear part of
+`D.connectionReading k x s z` for `J_z`, then the `(0,1)`- and `(1,0)`-parts of `D_k s` at `y`
+satisfy `‖J.zeroOnePart (powerConnection α k s y)‖ ≤ κ * ‖J.oneZeroPart (powerConnection α k s y)‖`.
+-/
+theorem norm_zeroOnePart_powerConnection_chart_symm_le_of_modelDelWith
+    (hg : ∀ (y : M) (v w : TangentSpace I y), inner ℝ v w = σ.eval₂ y v (J y w))
+    (hα : IsCircleConnectionForm α) {k : ℕ} (hk : k₀ ≤ k) {x : M} {s : Π y, PowerBundle P k y}
+    {z : StdSpace ι} (hz : z ∈ ball 0 (ρ₀ * √k)) (hs : DifferentiableAt ℝ (D.reading k x s) z)
+    (ht : max (D.bound 1) 0 * ‖z‖ / √k < 1) {κ : ℝ} (hκ : 0 ≤ κ)
+    (h : √((1 + max (D.bound 1) 0 * ‖z‖ / √k) / (1 - max (D.bound 1) 0 * ‖z‖ / √k)) *
+        ‖D.dbarReading k x s z‖ ≤
+      κ * ‖modelDelWith (J.chartPushforward (D.chart k x).toOpenPartialHomeomorph)
+        (D.reading k x s) z‖) :
+    ‖J.zeroOnePart (powerConnection α k s ((D.chart k x).symm z))‖ ≤
+      κ * ‖J.oneZeroPart (powerConnection α k s ((D.chart k x).symm z))‖ :=
+  D.opNorm_le_mul_opNorm_of_norm_apply_eq hg hk x hz ht hκ
+    (D.norm_zeroOnePart_powerConnection_chart_symm_apply_eq hα hk hz hs)
+    (D.norm_oneZeroPart_powerConnection_chart_symm_apply_eq hα hk hz hs) h
+
 
 
 /-- **The rescaled `∂ s` at the centre of a chart, for the metric of `(σ, J)`.** Let the metric

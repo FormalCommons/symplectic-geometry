@@ -63,6 +63,12 @@ is the map whose transversality to zero Giroux's Lemmas 14 and 15 study.
   `SymplecticGeometry.RescaledUnitaryCharts.rpow_mul_norm_oneZeroPart_powerConnection_eq`, since
   `J_0 = J₀` and the norm of a functional complex linear for `J₀` is that of its values on the
   `e_i` (`SymplecticGeometry.norm_stdFrameCoords_of_isComplexLinear`).
+* `RescaledUnitaryCharts.norm_zeroOnePart_powerConnection_chart_symm_le_of_delReading` (in the
+  namespace `SymplecticGeometry`): for the metric of `(σ, J)`, at `y = (D.chart k x).symm z`
+  with `t = max (D.bound 1) 0 * ‖z‖ / √k < 1`, a bound `√((1 + t) / (1 - t)) ‖∂̄‖ ≤ κ ‖∂‖` on the
+  `∂̄` reading and the reading of `∂ s` at `z` gives `‖∂̄ s(y)‖ ≤ √(card ι) κ ‖∂ s(y)‖` on `M`,
+  since the norm of the vector of values on the `e_i` is at most `√(card ι)` times the operator norm
+  (`SymplecticGeometry.norm_stdFrameCoords_apply_le`).
 * `SymplecticGeometry.RescaledUnitaryCharts.exists_norm_fderiv_modelDelWith_zero_apply_le`: at
   the centre, the derivative in a direction `b` of the model `∂` of the reading of `s`, for the
   pushed-forward structure, is bounded by a constant independent of `k`, `x` and `s` times the
@@ -406,6 +412,31 @@ theorem norm_delReading_zero [RiemannianBundle (fun x : M ↦ TangentSpace I x)]
       (2 * Real.pi * k) ^ (-1 / 2 : ℝ) * ‖J.oneZeroPart (powerConnection α k s x)‖ := by
   rw [D.rpow_mul_norm_oneZeroPart_powerConnection_eq hg hα hρ₀ hk hk0 hs,
     D.norm_delReading_zero_eq_norm_modelDel hk]
+
+/-- **`∂̄ s ≤ κ ∂ s` at a point of a chart, from the reading of `∂ s`.** Let the metric of `M` be
+`g(u, w) = σ(u, J w)`, `k₀ ≤ k`, `z` a point of the ball of radius `ρ₀ * √k` where the reading of
+`s` is differentiable, `y = (D.chart k x).symm z`, `t = max (D.bound 1) 0 * ‖z‖ / √k < 1` and
+`0 ≤ κ`. If `√((1 + t) / (1 - t)) * ‖D.dbarReading k x s z‖ ≤ κ * ‖D.delReading k x s z‖`, then
+`‖J.zeroOnePart (powerConnection α k s y)‖ ≤
+√(card ι) * κ * ‖J.oneZeroPart (powerConnection α k s y)‖`: the reading of `∂ s` is the vector
+of values of the model `∂` on the `e_i`, whose norm is at most `√(card ι)` times the operator
+norm of that model `∂` (`SymplecticGeometry.norm_stdFrameCoords_apply_le`). Where the reading of
+`∂ s` vanishes, so does the `(1,0)`-part, by
+`SymplecticGeometry.RescaledUnitaryCharts.delReading_eq_zero_iff`. -/
+theorem norm_zeroOnePart_powerConnection_chart_symm_le_of_delReading
+    [RiemannianBundle (fun x : M ↦ TangentSpace I x)]
+    (hg : ∀ (y : M) (v w : TangentSpace I y), inner ℝ v w = σ.eval₂ y v (J y w))
+    (hα : IsCircleConnectionForm α) {k : ℕ} (hk : k₀ ≤ k) {x : M} {s : Π y, PowerBundle P k y}
+    {z : StdSpace ι} (hz : z ∈ ball 0 (ρ₀ * √k)) (hs : DifferentiableAt ℝ (D.reading k x s) z)
+    (ht : max (D.bound 1) 0 * ‖z‖ / √k < 1) {κ : ℝ} (hκ : 0 ≤ κ)
+    (h : √((1 + max (D.bound 1) 0 * ‖z‖ / √k) / (1 - max (D.bound 1) 0 * ‖z‖ / √k)) *
+        ‖D.dbarReading k x s z‖ ≤ κ * ‖D.delReading k x s z‖) :
+    ‖J.zeroOnePart (powerConnection α k s ((D.chart k x).symm z))‖ ≤
+      √(Fintype.card ι) * κ * ‖J.oneZeroPart (powerConnection α k s ((D.chart k x).symm z))‖ := by
+  refine D.norm_zeroOnePart_powerConnection_chart_symm_le_of_modelDelWith hg hα hk hz hs ht
+    (by positivity) (h.trans ?_)
+  rw [delReading_def, Function.comp_apply, mul_comm √_ κ, mul_assoc]
+  exact mul_le_mul_of_nonneg_left (norm_stdFrameCoords_apply_le _) hκ
 
 /-! ### The transversality quantity of `∂ s` -/
 
