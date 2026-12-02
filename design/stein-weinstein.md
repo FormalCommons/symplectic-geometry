@@ -8809,7 +8809,93 @@ containing `ι '' closedBall 0 1`:
       `cylinderCut`, and the pointwise form of
       `not_isShapeLevelMarginAt_cylinderCut` and the chain-rule forms of
       the cut (approving review of #12969) are not needed here.
-    - *What #12993 reads.* The bounds, the speed and the second
+    - *The bounds on each leaf*, for every `τ ∈ Ioc (τ₁ - 1 / 2) τ_B`
+      and every `y > 0`, in
+      `Q τ y = flatteningProfile δ₀ α γ ℓ μ γ_e τ (ℓ̂₀ * y) / ℓ̂₀`,
+      with `C₀ ≥ 1` the largest of the absolute constants of the
+      second-derivative bounds `C / γ ^ 2`, `C / γ'_A ^ 2` and `4 * C` of
+      #12910, #13008 and #13009, and of the absolute bounds of #13010
+      (with that of `M` and its crossings):
+      `0 ≤ ∂Q/∂y ≤ 2 / γ`, `Q * ∂Q/∂y ≤ (2 / γ) ^ 2 * y` and
+      `Q * |∂²Q/∂y²| ≤ (C₀ + 10) / γ ^ 2`. So `G = 2 / γ` and
+      `B = (C₀ + 10) / γ ^ 2` serve the whole family, and neither
+      involves `δ₀`, `μ` or `ℓ`.
+      - *Why this form.* The three bounds hold in `Y` exactly when they
+        hold in `y`, as *The variable* of #12975 says, and for the
+        same reason they are kept by every dilation
+        `ρ_c R = c * ρ (R / c)`, `c > 0`: at `R`, `ρ_c'` is `ρ'` at
+        `R / c`, `ρ_c * ρ_c'` is `c` times `ρ * ρ'` at `R / c`, so at
+        most `c * G ^ 2 * (R / c) = G ^ 2 * R`, and `ρ_c * ρ_c''` is
+        `ρ * ρ''` at `R / c`. So the dilation of #12993 takes them
+        as they stand, and `IsMarginLeafFamily` asks them only where the
+        radius is at most `r₁`, while they hold at every `y > 0`.
+      - *The powers of `γ`.* `γ ≤ γ_e / 2` and
+        `γ'_A > 7 * γ_e / 6` give `γ'_A > γ`, so
+        `B_A = 2 / γ'_A < 2 / γ` and `C₀ / γ'_A ^ 2 ≤ C₀ / γ ^ 2`; the
+        slopes `√2` of `M` and `1 / 2` of the ramp leaves are below
+        `2 / γ`, as `γ ≤ 1 / 400`.
+      - *Up to `τ_g`* (#12910, by `flatteningProfile_eq_growthProfile`):
+        the three bounds are *The bounds on each leaf* of #12910 as
+        they stand, with `C₀ / γ ^ 2`.
+      - *On `Icc τ_g τ_s`* (#13008 and #13009, by
+        `flatteningProfile_eq_slopeProfile`): those of #12910 with
+        `B_A` for `2 / γ'`, so `0 ≤ ∂Q/∂y ≤ B_A`,
+        `Q * ∂Q/∂y ≤ B_A ^ 2 * y` and `Q * |∂²Q/∂y²| ≤ C₀ / γ'_A ^ 2`
+        (`4 * C ≤ C₀` on the Struwe join past `τ_h`).
+      - *On `Ioc τ_s (τ_A + σ₀ / ε)`* (#13010, by
+        `flatteningProfile_eq_handoverProfile`): where the leaf is
+        `B τ`, those of #13009. On `M`, the slope is in `Icc 0 √2`, and
+        the sufficient form `φ' ≤ 2 * (1 - 2 * ε) * y` of `φ = ρ ^ 2`
+        gives `ρ * ρ' ≤ y`. At a crossing `ρ = smoothedMin h ρ₁ ρ₂`
+        with nondecreasing arguments, `deriv_smoothedMin_nonneg` and
+        `deriv_smoothedMin_le_max` give `0 ≤ ρ' ≤ max ρ₁' ρ₂'`, and
+        `deriv_smoothedMin_weighted` with `ρ ≤ min ρ₁ ρ₂`
+        (`smoothedMin_le_min`) gives
+        `ρ * ρ' ≤ max (ρ₁ * ρ₁') (ρ₂ * ρ₂')`, as both slopes are
+        nonnegative; this item does not state that bound, so it is
+        derived here. The second derivative at a crossing is that of
+        *For the bounds of #12993* of #13071, which holds from `τ_s` on
+        and not only past `τ_A`: `iteratedDeriv_two_smoothedMin_weighted`
+        bounds `ρ * |ρ''|` by `max (ρ₁ * |ρ₁''|) (ρ₂ * |ρ₂''|)` plus an
+        absolute multiple of `ρ * (ρ₁' - ρ₂') ^ 2 / h`, and
+        `ρ ≤ 7000 * h` with slopes at most `2.1` there.
+      - *On `Ioc τ_A τ_H`, the blend.* Write `T = rampBlend G a_A σ₀ σ₁ σ`
+        at `σ = ε * (τ - τ_A) ∈ Ioc 0 σ₁`, so that `Q τ y = √(T (y ^ 2))`
+        with `T = (1 - χ) * G σ + χ * T_θ` for one `χ ∈ Icc 0 1` at each
+        `σ`. For any `ρ = √(T (y ^ 2))` with `T > 0` and `C²`:
+        `ρ * ρ' = y * T'` and `ρ' ^ 2 + ρ * ρ'' = T' + 2 * s * T''`
+        at `s = y ^ 2`. Write `ρ_G` and `ρ_θ` for the leaves of `G σ`
+        and `T_θ` over `y`. `ρ_G` is the leaf `τ` of `handoverProfile`
+        for `s ≥ 1 / 256` and constant for `s < 1 / 64`, so it has the
+        bounds of the previous case, which #13010 gives on all of
+        `Ioo τ_m τ_A⁺`, with `∂G/∂s ≤ 1 / 2` by (G2), and
+        `ρ_θ` has those of *The bounds of a leaf* of #12975, as
+        `θ ∈ Icc (γ_e ^ 2) (1 / 192)`. Then:
+        - `0 ≤ ρ'`, as `0 ≤ T'` by (G2) and `0 ≤ T_θ'`; and
+          `ρ * ρ' = y * T' ≤ y / 2`, as `∂G/∂s ≤ 1 / 2` and
+          `T_θ' ≤ 1 / 64`.
+        - `ρ' ^ 2 = s * T' ^ 2 / T ≤ (1 - χ) * ρ_G' ^ 2 + χ * ρ_θ' ^ 2`,
+          by the two-term case of `Finset.sq_sum_div_le_sum_sq_div`
+          (`(a + b) ^ 2 / (c + d) ≤ a ^ 2 / c + b ^ 2 / d` for
+          `c, d > 0`, and nothing to prove at `χ = 0` or `χ = 1`), so
+          `ρ' ≤ max ρ_G' ρ_θ' ≤ B_A`: a blend is no
+          steeper than its two leaves.
+        - `ρ * |ρ''| ≤ T' + 2 * s * |T''| + ρ' ^ 2`, with
+          `2 * s * |∂²G/∂s²| ≤ ρ_G * |ρ_G''| + ∂G/∂s + ρ_G' ^ 2` from the
+          identity for `ρ_G`, and `2 * s * T_θ'' ≤ 3 / 16`. So
+          `ρ * |ρ''| ≤ C₀ / γ'_A ^ 2 + 2 * B_A ^ 2 + 2 ≤ (C₀ + 10) / γ'_A ^ 2`.
+      - *On `Icc τ_H τ_B`, the ramp leaves* (by
+        `flatteningProfile_eq_rampFamily`): `Q τ = rampFamily (θ τ + 1 / 128) 1`
+        with `θ τ ∈ Icc (γ_e ^ 2) (1 / 192)`, so *The bounds of a
+        leaf* of #12975: `0 ≤ ∂Q/∂y ≤ 1 / 2`, `Q * ∂Q/∂y ≤ y / 64` and
+        `Q * |∂²Q/∂y²| ≤ 13 / 64`. Their log-slope takes one bound in
+        place of the three of the cylinder, the ramp and the standard
+        part (approving review of #12978):
+        `λ ≤ max 9 (5 / (128 * θ τ)) ≤ 5 / (128 * γ_e ^ 2) ≤ 5 / (512 * γ ^ 2)`,
+        as `θ τ ≥ θ τ_H ≥ γ_e ^ 2` and `γ_e ≤ 1 / 200`; on the blend
+        `λ ≤ max λ_G λ_θ`, as in *For the bounds of #12993* of #12998.
+    - *What #12993 reads.* The bounds in `y` are those of *The bounds
+      on each leaf* above. The speed and the second
       derivatives of each leaf are those of the item that owns it, as
       the glues are equalities of functions on open sets of parameters:
       #12910, #13008, #13009 and #13010 up to `τ_A + σ₀ / ε`, *For the
@@ -8843,9 +8929,49 @@ containing `ι '' closedBall 0 1`:
         #12998 (`isShapeLevelMarginAt_rampBlend`), and by the
         building issues that give the margins of the stretches: the
         bounds building issue of #12910, the sixth of #13008, the fourth
-        of #13009 and the fourth of #13010. This item defines no
-        predicate; #12993 states the family with `IsMarginLeafFamily`
-        from these and from `flatteningProfile`.
+        of #13009 and the fourth of #13010.
+      - The two-leaf facts of *The bounds on each leaf*:
+        `mul_deriv_smoothedMin_le_max`, for `0 < δ` and `f`, `g`
+        differentiable at `x` with nonnegative derivatives there,
+        `smoothedMin δ (f x) (g x)` times the derivative of
+        `fun x ↦ smoothedMin δ (f x) (g x)` at `x` is at most
+        `max (f x * deriv f x) (g x * deriv g x)`
+        (`Analysis/SpecialFunctions/SmoothedMax/SmoothedMin.lean`); and,
+        for `ρ y = √(T (y ^ 2))` with `T` positive and `C²` at `y ^ 2`,
+        the identities `ρ * ρ' = y * T'` and
+        `ρ' ^ 2 + ρ * ρ'' = T' + 2 * y ^ 2 * T''`, and for
+        `T = (1 - c) * T₁ + c * T₂` with `c ∈ Icc 0 1` and `T₁`, `T₂`
+        positive the bound `ρ' ^ 2 ≤ (1 - c) * ρ₁' ^ 2 + c * ρ₂' ^ 2`
+        from `Finset.sq_sum_div_le_sum_sq_div` (next to
+        `isConvexShapeOverRAt_sqrt_comp_sq_iff` in
+        `ConvexShape/Basic.lean`, whose proof computes the same
+        derivatives), about 150 lines, blocked by none.
+      - The slopes, `ρ * ρ' ≤ (2 / γ'_A) ^ 2 * y` and an absolute
+        multiple of `1 / γ'_A ^ 2` for `ρ * |ρ''|` on every leaf of
+        `handoverProfile` on `Ioo τ_m τ_A⁺`, at every `y > 0`, `M` and
+        its crossings included, as `exists_handoverProfile_slope_bounds`
+        (`Surround/HandoverProfile.lean`), about 250 lines, blocked by
+        the third, by the fourth building issue of #13010
+        (`exists_handoverProfile_bounds`, the pieces of `T_A` and the
+        bounds of `M`) and by the fourth of #13009
+        (`exists_slopeProfile_bounds` up to `τ_u`).
+      - `exists_flatteningProfile_bounds`: an absolute `C₀ ≥ 1` such
+        that, under the hypotheses of the first, for every
+        `τ ∈ Ioc (τ₁ - 1 / 2) τ_B` and `y > 0`, `Q τ` has
+        `0 ≤ ∂Q/∂y ≤ 2 / γ`, `Q * ∂Q/∂y ≤ (2 / γ) ^ 2 * y` and
+        `Q * |∂²Q/∂y²| ≤ (C₀ + 10) / γ ^ 2`, and, for `τ ∈ Icc τ_H τ_B`,
+        `y * ∂(log Q)/∂y ≤ 5 / (128 * γ_e ^ 2)` (same file as the
+        first), about 300 lines, blocked by the first, the third and
+        the fourth, by the bounds building issue of #12910
+        (`exists_growthProfile_bounds`), by the sixth of #13008 and the
+        fourth of #13009 (`exists_slopeProfile_bounds`), by the building
+        issue of #13071 (`handoverFamilySq`, (G2), and `G σ s` as the
+        square of the rescaled leaf of `handoverProfile` for
+        `s ≥ 1 / 256`, which the approving review of #13153 asks of it),
+        and by the first building issue of #12975 (the bounds and the
+        log-slope of the leaves `T_θ`). This item defines no predicate;
+        #12993 states the family with `IsMarginLeafFamily` from these
+        and from `flatteningProfile`.
 
   - *The inward motion under `k ≥ 0`.* A bound on how far inward a
     family of leaves can move in a given range of labels, used by
