@@ -12240,6 +12240,7 @@ theorem IsUniformlyTransverseDel.exists_isQuasiholomorphic
           (fun y ↦ TotalSpace.mk' (PowerModel k) y (s k y)),
         IsQuasiholomorphic J α k κ (s k) ∧
         (∀ᶠ y in 𝓝ˢ {y | s₁ k y = 0}, s k y = s₁ k y) ∧
+        {y | s k y = 0} = {y | s₁ k y = 0} ∧
         ∀ x ∈ criticalPoints I (fun y : nonzeroOpens hs ↦ -Real.log ‖s k y‖),
           IsManifoldNondegenerateCriticalPoint I
             (fun y : nonzeroOpens hs ↦ -Real.log ‖s k y‖) x
