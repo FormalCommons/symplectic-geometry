@@ -10,6 +10,7 @@ public import SymplecticGeometry.Geometry.Manifold.Complex.Blowup.Model
 public import Mathlib.Analysis.CStarAlgebra.Classes
 public import TauCeti.Geometry.Manifold.Complex.Orientation
 public import SymplecticGeometry.Geometry.Manifold.SmoothEmbedding.RestrictScalars
+public import SymplecticGeometry.Geometry.Manifold.Diffeomorph.Blowdown
 import SymplecticGeometry.Geometry.Manifold.Complex.Blowup.Tautological
 import SymplecticGeometry.Geometry.Manifold.ContMDiff.RestrictScalars
 import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.OpenSubset
@@ -99,6 +100,8 @@ divisor is the image of the holomorphic (resp. smooth) embedding `Blowup.divisor
   maps onto `p₀`.
 * `SymplecticGeometry.Blowup.isLocalDiffeomorphAt_blowdown`: off the divisor, the blowdown is a
   local biholomorphism.
+* `SymplecticGeometry.Blowup.isBlowdown_blowdown`: for the real structures, the blowdown is a
+  `SymplecticGeometry.IsBlowdown` with exceptional set the divisor over `{p₀}`.
 * `SymplecticGeometry.Blowup.contMDiffOn_lift`: the map to the model is holomorphic on the image
   of the model.
 * `SymplecticGeometry.Blowup.injOn_blowdown`: the blowdown is injective off the divisor.
@@ -967,6 +970,16 @@ theorem coe_blowdownRealDiffeomorph_apply (z : offDivisorOpens c) :
     (blowdownRealDiffeomorph c z : M) = blowdown c z := by
   conv_rhs => rw [← (blowdownRealDiffeomorph c).symm_apply_apply z]
   rw [coe_blowdownRealDiffeomorph_symm_apply, blowdown_inl]
+
+/-- The blowdown `Blowup c → M` is a smooth blowdown with exceptional set the exceptional divisor
+over the centre `p₀`. -/
+theorem isBlowdown_blowdown :
+    IsBlowdown 𝓘(ℝ, Fin (n + 1) → ℂ) 𝓘(ℝ, Fin (n + 1) → ℂ) ∞ (blowdown c) (exceptionalDivisor c)
+      {p₀} where
+  contMDiff := contMDiff_blowdown_real c
+  image_eq := image_blowdown_exceptionalDivisor c
+  exists_diffeomorph := ⟨offDivisorOpens c, puncturedOpens c, coe_offDivisorOpens c,
+    coe_puncturedOpens c, blowdownRealDiffeomorph c, coe_blowdownRealDiffeomorph_apply c⟩
 
 /-- Off the exceptional divisor, the blowdown `Blowup c → M` is a local diffeomorphism of real
 manifolds. -/
