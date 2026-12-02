@@ -52,8 +52,6 @@ of `W` where it is nonnegative
 
 ## Main results
 
-* `TauCeti.SmoothTwoForm.IsSymplecticMap.eval₂_mfderiv_eq_of_mpullback_eq`: on the interior of
-  such a filling, `Ψ` carries the field `Y` to the field `σ`-dual to `η`.
 * `SymplecticGeometry.PowerBundle.exists_isStrongFilling_tubeExterior`: the region `W_ε` with
   its inclusion into `M` and the diffeomorphism of its boundary with `S`.
 * `SymplecticGeometry.PowerBundle.exists_isStrongFilling_interior_diffeomorph_nonzeroOpens`: the
@@ -151,41 +149,6 @@ theorem HasCollapsingFilling.congr {n : ℕ} {σ : SmoothTwoForm I M}
     {g g' : S → M} (hF : HasCollapsingFilling n σ O η IS g) (hg : ∀ x, g x = g' x) :
     HasCollapsingFilling n σ O η IS g' :=
   funext hg ▸ hF
-
-/-- Let `Ψ` be a local diffeomorphism of the charted interior of a manifold `W` with corners into
-an open set `O` of `M`, symplectic for the restrictions of `σ_W` and `σ`, that pulls a one-form `η`
-on `O` back to the restriction of `ι_Y σ_W`. Then at each interior point `x`, the vector
-`dΨ (Y x)` is `σ`-dual to `η`: `σ_{Ψ x}(dΨ (Y x), v) = η_{Ψ x}(v)` for every tangent vector `v` of
-`M` at `Ψ x`. -/
-theorem _root_.TauCeti.SmoothTwoForm.IsSymplecticMap.eval₂_mfderiv_eq_of_mpullback_eq
-    {EW HW W : Type*} [NormedAddCommGroup EW] [NormedSpace ℝ EW] [FiniteDimensional ℝ EW]
-    [TopologicalSpace HW] {IW : ModelWithCorners ℝ EW HW} [TopologicalSpace W]
-    [ChartedSpace HW W] [IsManifold IW ∞ W] {σ : SmoothTwoForm I M} {O : TopologicalSpace.Opens M}
-    {η : SmoothForm I O ℝ 1} {σW : SmoothTwoForm IW W} {Y : Π x, TangentSpace IW x}
-    {Ψ : IW.interior W → O} (hΨσ : SmoothTwoForm.IsSymplecticMap
-      (SmoothForm.mpullback Subtype.val
-        (IW.isLocalDiffeomorph_subtypeVal_interior (n := ∞)).contMDiff σW)
-      (SmoothForm.mpullback (Subtype.val : O → M) contMDiff_subtypeVal σ) Ψ)
-    (hprim : mpullback 𝓘(ℝ, EW) I Ψ η.val =
-      mpullback 𝓘(ℝ, EW) IW Subtype.val (RoughForm.interior Y σW.val))
-    (hΨ : IsLocalDiffeomorph 𝓘(ℝ, EW) I ∞ Ψ) (x : IW.interior W) (v : TangentSpace I (Ψ x : M)) :
-    σ.eval₂ (Ψ x) (mfderiv 𝓘(ℝ, EW) I (fun x ↦ (Ψ x : M)) x (Y x)) v = η.val (Ψ x) ![v] := by
-  obtain ⟨w, rfl⟩ := ((hΨ x).isInvertible_mfderiv (by simp)).surjective v
-  have hsym := hΨσ.apply x (Y x) w
-  rw [SmoothForm.eval₂_mpullback, Manifold.mfderiv_subtype_val_apply,
-    Manifold.mfderiv_subtype_val_apply] at hsym
-  have hp := congrArg (fun β : RoughForm 𝓘(ℝ, EW) (IW.interior W) ℝ 1 ↦ β x ![w]) hprim
-  simp only [mpullback_apply_one, RoughForm.interior_apply,
-    ModelWithCorners.mfderiv_subtypeVal_interior] at hp
-  -- `Manifold.mfderiv_subtype_val_comp_apply` is stated for `Subtype.val ∘ Ψ` and a tangent
-  -- vector of the interior, while the goal has `fun x ↦ (Ψ x : M)` and `Y x`, a tangent vector
-  -- of `W`: `rw` does not find its pattern, so the equation is stated here first.
-  have hd : mfderiv 𝓘(ℝ, EW) I (fun x ↦ (Ψ x : M)) x (Y x) = mfderiv 𝓘(ℝ, EW) I Ψ x (Y x) :=
-    Manifold.mfderiv_subtype_val_comp_apply (f := Ψ) (Y x)
-  rw [hd, hsym]
-  refine (SmoothForm.eval₂_mpullback _ _ _ _ _ _).trans ?_
-  rw [ModelWithCorners.mfderiv_subtypeVal_interior, SmoothBundleForm.eval₂_apply]
-  exact hp.symm
 
 end CollapsingFilling
 
