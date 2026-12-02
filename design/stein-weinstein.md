@@ -11939,7 +11939,7 @@ containing `ι '' closedBall 0 1`:
        `iteratedDeriv 2 h` in Tau Ceti's `fderiv_fderiv_scalar_comp_apply`
        vanishes, and on the complex tangencies so does that in
        `leviForm_scalar_comp_apply` (`StrongDual.extendRCLike_apply_eq_zero_iff`).
-     - `IsLeviPosLevelMarginAt.mul`: for `u` and `a : V → ℝ` `C²` at `p`,
+     - `IsLeviPosLevelMarginAt.mul_of_eq_zero`: for `u` and `a : V → ℝ` `C²` at `p`,
        `u p = 0` and `0 < a p`, `IsLeviPosLevelMarginAt ε (a * u) p`, with
        `A` replaced by `a p * A`, by Tau Ceti's `fderiv_fderiv_mul_apply`
        and `leviForm_mul_apply` in the same way.
