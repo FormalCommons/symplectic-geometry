@@ -5802,8 +5802,9 @@ containing `ι '' closedBall 0 1`:
     points of the standard parts (fourth conjunct), `H = 64 * t - s`,
     as for `N`. One application serves the whole family, so the level
     function needs no building issue of its own: the building issue of
-    `exists_modelSurround_margin` (14d8) applies the lemma where it
-    glues the level functions of the chain.
+    `exists_modelSurround_margin` (14d8) applies the lemma once, to the
+    family glued from the whole chain (*One level function for the whole
+    chain (#13182)*).
   - *What the chain takes from `M`*, for item 2 of *The route past the
     points of slope one (#12632)*. On every leaf of `M`, up to
     `r = γ`: `c = ρ * ρ' / R ≤ G ^ 2 = 4 / γ ^ 2`, and by item 3 there
@@ -10148,20 +10149,24 @@ containing `ι '' closedBall 0 1`:
       `T` is constant in `s`, so `hTc` reads `0 < T`, `0 < 1` and
       `∂T/∂u = 2 * J u 0 * ∂J/∂u (u, 0) < 0` (`pos`, `deriv_label_neg`),
       and `hT₀` reads `0 ≤ 1 - 2 * γ ^ 2 / 13`; `1 ≤ 2 / γ` and
-      `1 ≤ B`. It gives `H_J`, smooth with all the conclusions of the
-      lemma on the leaves of `Ioo u₀ u_M`, which contain the labels
-      `u₂` and `u_c`.
-    - *The switches.* Every level function is `-u` on the leaf `u`, so
-      `H_J` agrees with the `H` of `M` at the points of the leaves of
-      `Ioo u_c u_M`, where both are smooth, and with the `H` of `N` at
-      those of `Ioo u₀ u₂`. The gluing (#12627) switches from `N` to the
-      join at a label in `Ioo u₀ u₂` and from the join to `M` at a label
-      in `Ioo u_c u_M`. `t * Hₜ = u` on the cylinders of the switch leaf
-      to `M` is the explicit value of the `H` of `M` there, for
-      `0 ≤ s < u_c / 256`, as the leaf is interior to `Ioo u_c u_m`.
-      Off the leaves, at `s < 0` near the axis of a switch leaf, the two
-      functions come from strips chosen in two proofs and need not agree;
-      that is left to the gluing, as for the join `M`–`S`.
+      `1 ≤ B`. These are the checks, on the labels of the join, of the
+      one application of *One level function for the whole chain
+      (#13182)*, whose `H` has all the conclusions of the lemma on the
+      leaves of `Ioo u₀ u_M`, which contain the labels `u₂` and `u_c`.
+    - *The switches.* On the leaves of `Ioo u₀ u₂` the join is
+      `rampFamily A_J`, the family of `N`, and on those of `Ioo u_c u_M`
+      it is `gradualFamily δ₀ α γ ℓ u_c`, the family of `M` (*The labels
+      of the chain*), as functions of `R`. So the glued family of *One
+      level function for the whole chain (#13182)* passes from `N` to the
+      join at its cut label `c₁ ∈ Ioo u₀ u₂`, and from the join to `M` at
+      `c₂ ∈ Ioo u_c u_M`, by `IsMarginLeafFamily.piecewise`, and the one
+      `H` of that item is smooth on the leaves of both overlaps. Since
+      `c₂` lies inside `Ioo u_c u_m`, `t * Hₜ = u` on the cylinders of the
+      leaf `c₂`, for `0 ≤ s < u_c / 256`, is what the item of `M` states
+      there, and it holds for the one `H` by *What the items of the
+      families say of their `H`* in that item. The points with `s < 0`
+      near the axis need no agreement: the families are glued, not their
+      level functions.
   - *What the chain takes from the join.*
     - *Item 5 of #12586.* Item 5 of *What the margin needs on these
       leaves (#12586)* holds for the join: where
@@ -11562,47 +11567,43 @@ containing `ι '' closedBall 0 1`:
     `H = -u` at `t = J u 0 ^ 2` for `s < u_m / 81`; on the standard
     parts, `H = 64 * t - s`. One application serves the join, so the
     level function has no building issue of its own: the building issue
-    of `exists_modelSurround_margin` (14d8) applies the lemma where it
-    glues the level functions of the chain (#12627).
+    of `exists_modelSurround_margin` (14d8) applies the lemma once, to
+    the family glued from the whole chain (*One level function for the
+    whole chain (#13182)*).
     - *The end leaves.* The lemma gives smoothness of `H` only on the
-      open range of labels, so neither the leaf `u_m` nor the leaf
-      `ℓ̂₁ ^ 2` is covered by it. Both are covered by an overlap of
-      labels with the neighbouring family, on which the two families
-      have the same leaves. Both level functions are `-u` on the leaf
-      `u`, so they agree at the points of the leaves of the overlap.
-      Off the leaves the lemma says nothing: near the axis, at `s < 0`,
-      each application's `H` comes from a strip chosen in its own proof,
-      and two applications need not agree there.
+      open range of labels of the family it is applied to, so the labels
+      of the join alone cover neither the leaf `u_m` nor the leaf
+      `ℓ̂₁ ^ 2`. Each lies in an overlap of labels with the neighbouring
+      family, on which the two families are equal as functions of `R`.
+      The glued family of *One level function for the whole chain
+      (#13182)* is cut inside each of these overlaps, so the one `H` of
+      that item is smooth on both leaves.
       - At `u_m`: `J u = gradualFamily δ₀ α γ ℓ u_c u` on
         `Ioc 0 (u_m + Δ / 2)` (*The end at `u_m`*), and
         `gradualFamily` does not involve `u_m`. So the chain applies
-        `exists_gradualFamily_margin`, and the level lemma, with
-        `u_m + Δ / 2` in place of `u_m`: `u_m + Δ / 2 < u_e ≤ ℓ̂₀ ^ 2`,
+        `exists_gradualFamily_margin` with `u_m + Δ / 2` in place of
+        `u_m`: `u_m + Δ / 2 < u_e ≤ ℓ̂₀ ^ 2`,
         and `2 * δ₀ * log ((u_m + Δ / 2) / u_c) ≤ 1` by the hypothesis
         `2 * δ₀ * log (1 / u_c) ≤ 1` of the join, as `u_m + Δ / 2 < 1`.
         The constants of `M` change only through `u_m`, by at most a
-        factor `2` in `a₀` and `log (1 / u_c)` in `B`. The `H` of `M`
-        is then smooth on the leaves of `Ioo u_c (u_m + Δ / 2)`, which
-        contains `u_m`, and agrees with that of the join on the leaves
-        of `Ioo u_m (u_m + Δ / 2)`. This is the second argument that the
+        factor `2` in `a₀` and `log (1 / u_c)` in `B`. `M` is then a
+        family on `Icc u_c (u_m + Δ / 2)`, whose open range contains
+        `u_m`, equal to the join on `Ioo u_m (u_m + Δ / 2)`, where the
+        cut label `c₃` lies. This is the second argument that the
         approving review of #12779 asks for: `t * Hₜ = u` on the
-        cylinders of the leaf `u_m` follows from the lemma of `M` on the
-        larger range.
+        cylinders of the leaf `u_m` is what the item of `M` states on the
+        larger range, and it holds for the one `H` (*What the items of
+        the families say of their `H`* in #13182).
       - At `ℓ̂₁ ^ 2`: on `Icc u_s 1`, `J u` is the leaf `ϖ₀ u` of
         `bendSqrtFamily δ₀' α γ ℓ` (*The end at `ℓ̂₁ ^ 2`*), the `S` of
-        the chain. `exists_bendSqrtFamily_margin` states `S` on
-        `Icc 0 u₂` with `w₁ < u₂`, so its level lemma covers the leaf
-        `w₁`, which lies inside `Ioo 0 u₂` as `w₁ > 0` (*The choice*).
-        Its `H_S = -w` on the leaf `w`, so `-(sqrtBendLabel α γ ℓ (-H_S)) ^ 2`
-        is `-u` on the leaf of label `u`, the label change of #12551,
-        and agrees with the `H` of the join on the leaves of
-        `Ioo u_s (ℓ̂₁ ^ 2)`, as `ϖ₀ u_s > 0`.
-      So the gluing (#12627) switches from `M` to the join at a label
-      in `Ioo u_m (u_m + Δ / 2)` and from the join to `S` at a label in
-      `Ioo u_s (ℓ̂₁ ^ 2)`, where both level functions are smooth and
-      agree on the leaves. Their agreement off the leaves, at the points
-      with `s < 0` near the axis of a switch leaf, is not given here:
-      making the switch smooth there is left to the gluing (#12627).
+        the chain, which the glued family reads through `ϖ₀` by
+        `IsMarginLeafFamily.comp`. `exists_bendSqrtFamily_margin` states
+        `S` on `Icc 0 u₂` with `w₁ < u₂`, and `w₁ > 0` (*The choice*), so
+        the open range of `S ∘ ϖ₀` contains `ℓ̂₁ ^ 2`. The join equals
+        `S ∘ ϖ₀` on `Ioo u_s (ℓ̂₁ ^ 2)`, as `ϖ₀ u_s > 0`, and the cut
+        label `c₄` lies there. No level function is relabelled.
+      The points with `s < 0` near the axis of a cut leaf need no
+      agreement, as the families are glued and not their level functions.
   - *What the chain takes from the join.*
     - *The second product.* The second interval of the level lemma is
       item 5 of *What the margin needs on these leaves (#12586)* for the
@@ -11667,6 +11668,175 @@ containing `ι '' closedBall 0 1`:
       from* above, about 200 lines, blocked by the first three, by the
       building issue of `exists_gradualJoinFamily_bounds` and by the
       building issue of `IsMarginLeafFamily` (#12587).
+
+  *One level function for the whole chain (#13182).* The chain makes one
+  application of `IsMarginLeafFamily.exists_shapeLevel`, to a single family
+  that is `N`, the join `N`–`M`, `M`, the join `M`–`S` and `S` in turn, cut
+  at one label inside each overlap, with one `T` and the common
+  `σ₀ = u₀ / 256`. The families are glued, not their level functions, so
+  nothing has to agree off the leaves.
+  - *Why this route.* The `H` of an application is `-u` on the leaf `u`,
+    but at `s < 0` near the axis it is the level function over `s` on a
+    strip that the proof of `exists_contDiff_shapeLevel_overR_overS`
+    chooses (`ContDiffOn.exists_pos_forall_deriv_uncurry_neg`), and its
+    statement says nothing there. Two other routes were weighed.
+    - A cut-off between two level functions, `H₁ + χ (-H₁) * (H₂ - H₁)`
+      with `χ` a step across the switch label. `H₂ - H₁` vanishes on
+      `s ≥ 0` near a switch leaf, so its 2-jet vanishes there and the
+      glued function has the 2-jet of `H₁` or `H₂` at every point of a
+      leaf. This needs that jet argument, a cut-off at each of the four
+      switches, an `H` known to be smooth on a neighbourhood of a whole
+      band of leaves, and for `S` the label change
+      `-(sqrtBendLabel α γ ℓ (-H_S)) ^ 2` of a level function, whose
+      second derivatives gain a term `g'' * DH ⊗ DH` that the bound of
+      the level lemma does not cover as stated.
+    - A level lemma that also states `H (s, T u s) = -u` on a strip
+      `s ∈ Ioo (-e) 0`. Two applications whose `T` agree on an overlap of
+      labels would then agree on a neighbourhood of each of its leaves.
+      This changes the statement of a lemma that is already proved, and
+      still needs the four switches of `H`.
+    One application needs neither: every clause of `IsMarginLeafFamily`
+    and every hypothesis of the level lemma on `T` is local in the label,
+    a statement about the family or `T` near one label, so it passes to a
+    family glued along an open overlap where the two families are equal. Each
+    family's item already proves these clauses and hypotheses on its
+    own labels.
+  - *How many applications.* One in all. The applications that the items
+    of `N`, `M`, `S` and the two joins describe are not made; their checks
+    of `hT`, `hρT`, `hTc` and `hT₀` are the checks of the one application
+    on their labels. The join `M`–`S` needs no application of its own, and
+    no family needs a level function of its own.
+  - *The glued family.* With the cut labels
+    `c₁ ∈ Ioo u₀ u₂`, `c₂ ∈ Ioo u_c u_M`, `c₃ ∈ Ioo u_m (u_m + Δ / 2)` and
+    `c₄ ∈ Ioo u_s (ℓ̂₁ ^ 2)`, the switch labels of the items of the joins,
+    `ρ_ch` is `rampFamily A_J` up to `c₁`, `gradualRampFamily … u_c` up to
+    `c₂`, `gradualFamily δ₀ α γ ℓ u_c` up to `c₃`, `gradualJoinFamily …`
+    up to `c₄`, and `bendSqrtFamily δ₀' α γ ℓ ∘ ϖ₀` past it, each step an
+    `if u ≤ cᵢ then … else …`. The families it joins are those of their
+    items: `N` on `Icc u₁ u₂`, the join `N`–`M` on `Icc u₀ u_M`, `M` on
+    `Icc u_c (u_m + Δ / 2)` (`exists_gradualFamily_margin` at
+    `u_m + Δ / 2`, *The end leaves* of the join `M`–`S`), the join `M`–`S`
+    on `Icc u_m (ℓ̂₁ ^ 2)`, and `S` read through `ϖ₀` on the labels `u`
+    with `ϖ₀ u ∈ Icc 0 u₂`, up to `u₃ = sqrtBendLabel α γ ℓ u₂ ^ 2`. On
+    each overlap the two are equal as functions of `R`, which is how the
+    items of the joins state their ends (`J u = rampFamily A_J u`,
+    `J u = gradualFamily δ₀ α γ ℓ u_c u`,
+    `J u = bendSqrtFamily δ₀' α γ ℓ (ϖ₀ u)`). After `IsMarginLeafFamily.mono`
+    brings the five statements to common constants (`r₁ = γ`, the least
+    `ε` and `a₀`, the largest `a₁`, `G` and `B`), four uses of
+    `IsMarginLeafFamily.piecewise` give
+    `IsMarginLeafFamily ρ_ch u₁ u₃ γ ε a₀ a₁ G B`. The values of these
+    constants in powers of `γ` are those of the next item (#13183), and
+    on `S ∘ ϖ₀` are for #13194.
+  - *The one `T`.* `T u s = if u ≤ c₁ then rampLeafSq A_J u s else ρ_ch u 0 ^ 2`.
+    - `hρT` with `σ₀ = u₀ / 256`: up to `c₁` it holds at every `R` by the
+      definition of `rampFamily`; past `c₁` every leaf is a cylinder for
+      `R ^ 2 < σ₀`, by the cylinder conjuncts of the join `N`–`M`
+      (`u₀ / 256`), of `M` (`u_c / 256`), of the join `M`–`S`
+      (`u_m / 81`) and of `S` (`R ≤ ℓ`, with `ℓ ≥ 1`), as `u₀ < u_c < u_m`.
+    - `hT`: `contDiffOn_uncurry_ite_le_of_eqOn` with the overlap
+      `Ioo u₀ u₂`. There `rampLeafSq A_J u s = A_J - u / 128`, which is
+      `rampFamily A_J u 0 ^ 2`, for every `s ≤ p u`, and
+      `p u ≥ u / 2 > σ₀`, so the two pieces agree on
+      `Ioo u₀ u₂ ×ˢ Ioo (-σ₀) σ₀`. `rampLeafSq A_J` is smooth, and past
+      `u₀` the second piece is `ρ_ch u R₀ ^ 2` for a fixed `R₀` with
+      `0 < R₀ ^ 2 < σ₀`, smooth by the first clause of the glued family.
+    - `hTc` and `hT₀` at a label up to `c₁` are those of the item of `N`
+      (`σ₀ < A_J`, as `u₀ < u₂ ≤ 64 * A_J`); past `c₁`, `T u` is constant
+      in `s`, so they read `0 < ρ_ch u 0`, `0 < 1`, `0 ≤ 1 - 2 * ε` and
+      `∂T/∂u = 2 * ρ_ch u 0 * ∂ρ_ch/∂u (u, 0) < 0`, from `pos` and
+      `deriv_label_neg` at `R = 0`. In both cases `∂T/∂u` is read on the
+      piece that `T` equals near `u`, by `Set.EqOn.eventuallyEq_ite_le_left`
+      and `Set.EqOn.eventuallyEq_ite_le_right`.
+  - *What the one `H` gives.* `H (R ^ 2, ρ_ch u R ^ 2) = -u` for
+    `u ∈ Icc u₁ u₃` and `R ≥ 0`, and at every point `q` of a leaf
+    `u ∈ Ioo u₁ u₃`, `R ≥ 0`: `ContDiffAt ℝ ∞ H q`, `0 < Hₜ`, `Hₛ ≤ 0`,
+    `IsLeviPosShapeLevelAt H q`, `IsShapeLevelMarginAt ε H q`, and where
+    `ρ_ch u R ≤ γ` the bound `12 * G ^ 2 * B * Hₜ` on
+    `R ^ 2 * |Hₛₛ| + 2 * R * ρ_ch u R * |Hₛₜ| + ρ_ch u R ^ 2 * |Hₜₜ|`,
+    with the interval of `t * Hₜ`, which item 7 of *The route past the
+    points of slope one (#12632)* keeps. These are the
+    properties that items 2 and 3 of that route take for
+    `exists_modelSurround_margin`. The region is the union of these
+    leaves: it contains every leaf of the open range of each of the five
+    families, and the leaves at the cut labels and at the ends of the
+    overlaps as well, so it covers at least what five applications would.
+    The leaf `1` is inside it (*The leaf `1` and the inner edge*). Far
+    out `ρ_ch` is standard with its own label, so `H = 64 * t - s` on the
+    standard parts and no label change of `H` is needed for `S`.
+  - *What the items of the families say of their `H`.* The value of `H` at
+    the points of the leaves is `-u`, and near a point of a leaf with
+    `R > 0` the leaves of nearby labels fill a neighbourhood, so there `H`
+    is the same function as the `H` of any one family whose open range
+    holds the label. At `R = 0` its derivatives are the limits of those at
+    `R > 0`, as `H` is smooth there. So what those items state of their
+    `H` on their leaves, such as `t * Hₜ = u` on the cylinders of `M`,
+    holds for this `H`.
+  - *The general lemmas.* In `Surround/MarginLeafFamily.lean`, beside
+    `IsMarginLeafFamily.exists_shapeLevel`:
+
+    ```
+    theorem IsMarginLeafFamily.piecewise {ρ₁ ρ₂ : ℝ → ℝ → ℝ}
+        {u₁ u₂ u₃ u₄ c r₁ ε a₀ a₁ G B : ℝ}
+        (h₁ : IsMarginLeafFamily ρ₁ u₁ u₃ r₁ ε a₀ a₁ G B)
+        (h₂ : IsMarginLeafFamily ρ₂ u₂ u₄ r₁ ε a₀ a₁ G B)
+        (heq : EqOn ρ₁ ρ₂ (Ioo u₂ u₃)) (hc : c ∈ Ioo u₂ u₃) :
+        IsMarginLeafFamily (fun u ↦ if u ≤ c then ρ₁ u else ρ₂ u) u₁ u₄ r₁ ε a₀ a₁ G B
+
+    theorem IsMarginLeafFamily.comp {ρ : ℝ → ℝ → ℝ} {ψ : ℝ → ℝ}
+        {u₁ u₂ v₁ v₂ r₁ ε a₀ a₁ G B b₀ b₁ κ : ℝ}
+        (hF : IsMarginLeafFamily ρ u₁ u₂ r₁ ε a₀ a₁ G B) (ha₀ : 0 < a₀)
+        (hψ : ∀ v ∈ Icc v₁ v₂, ContDiffAt ℝ ∞ ψ v) (hψm : MapsTo ψ (Icc v₁ v₂) (Icc u₁ u₂))
+        (hb₀ : 0 < b₀) (hψ' : ∀ v ∈ Icc v₁ v₂, deriv ψ v ∈ Icc b₀ b₁)
+        (hκ : 0 ≤ κ) (hψ'' : ∀ v ∈ Icc v₁ v₂, |iteratedDeriv 2 ψ v| ≤ κ) :
+        IsMarginLeafFamily (ρ ∘ ψ) v₁ v₂ r₁ ε (b₀ * a₀) (b₁ * a₁) G
+          (B + κ / (b₀ ^ 2 * a₀))
+    ```
+
+    - `piecewise`: at a label up to `c` the glued family is `ρ₁` near
+      it, as `c < u₃`, and past `c` it is `ρ₂` near it, as `u₂ < c`
+      (`Set.EqOn.eventuallyEq_ite_le_left`, `_right`); at one label it is
+      `ρ₁ u` or `ρ₂ u` itself, so the clauses in `R` need nothing, and
+      those with a derivative in the label pass by
+      `Filter.EventuallyEq.deriv_eq`. The first clause is
+      `contDiffOn_uncurry_ite_le_of_eqOn`. No order of `u₁ … u₄` is
+      assumed.
+    - `comp`, the relabelling of a family, used once, for `S` with
+      `ψ = ϖ₀`. With `h` the speed of `ρ` at `(ψ v, R)`, the speed of
+      `ρ ∘ ψ` is `ψ' * h`; `∂²(ρ ∘ ψ)/∂v² = ψ' ^ 2 * ρ_uu + ψ'' * ρ_u`,
+      whose second term is at most `κ * h * ρ ≤ κ / (b₀ ^ 2 * a₀) * (ψ' * h) ^ 2 * ρ`
+      where `h ≥ a₀`; `∂²(ρ ∘ ψ)/∂v∂R = ψ' * ρ_uR`; and the clauses in `R`
+      alone are those of `ρ`. Near `v` the label derivative of the
+      composite is `ψ'` times that of `ρ` at `ψ v`, also where `ρ` is
+      not differentiable in the label, as `ψ` is a local diffeomorphism
+      there and both sides are then `0`. For `ϖ₀`, the inverse of
+      `φ w = sqrtBendLabel α γ ℓ w ^ 2`, `ϖ₀' = 1 / φ' (ϖ₀ u)` and
+      `ϖ₀'' = -φ'' (ϖ₀ u) / φ' (ϖ₀ u) ^ 3`, from the API of `ϖ₀` (the
+      first building issue of *The join `M`–`S` as a family of the chain
+      (#12794)*), give `b₀`, `b₁` and `κ`; the rise of `B` by
+      `κ / (b₀ ^ 2 * a₀)` is for #13194.
+    - In `Analysis/Calculus/ContDiff/Piecewise.lean`, beside
+      `contDiffOn_ite_le_of_eqOn`, its form for a function of the label
+      and a second variable, cut in the label, for `F` a normed space:
+
+      ```
+      theorem contDiffOn_uncurry_ite_le_of_eqOn {n : WithTop ℕ∞} {f g : ℝ → F → E}
+          {a m b : ℝ} {s : Set (ℝ × F)}
+          (hg : ContDiffOn ℝ n (Function.uncurry g) (s ∩ Iio b ×ˢ univ))
+          (hf : ContDiffOn ℝ n (Function.uncurry f) (s ∩ Ioi a ×ˢ univ))
+          (hfg : EqOn (Function.uncurry f) (Function.uncurry g) (s ∩ Ioo a b ×ˢ univ))
+          (hm : m ∈ Ioo a b) :
+          ContDiffOn ℝ n (Function.uncurry fun u ↦ if u ≤ m then g u else f u) s
+      ```
+
+    The two lemmas that the approving review of #12938 suggested, the
+    agreement of two level functions on shared leaves and the label
+    change of `H_S`, are not needed on this route: the families agree,
+    and `S` is relabelled before the level lemma.
+  - *Sources.* `CieliebakEliashberg2012`, §4.7, Propositions 4.33 and
+    4.34: one foliation of the model handle by leaves with margins, and
+    one function whose levels they are. Building them as one family glued
+    from five, with one application of the level lemma, is this design's.
 
   *The bounds across the chain (#13183).* The lower bound on the margin
   `ε` and the upper bounds on `G` and `B` by powers of `γ` that item 3
