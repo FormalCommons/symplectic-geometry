@@ -68,6 +68,8 @@ Tau Ceti's `PartialDiffeomorph.inner_fderiv_comp_symm`, with `B` in place of the
   its target, `dΦ_{Φ⁻¹ w} ∘ d(Φ⁻¹)_w` is the identity, with `dΦ` read as a map into the space.
 * `PartialDiffeomorph.mfderiv_symm_apply_mvfderiv_apply`: for `Φ` into a normed space and `x` in
   its source, `d(Φ⁻¹)_{Φ x} ∘ dΦ_x` is the identity, with `dΦ` read as a map into the space.
+* `PartialDiffeomorph.mfderiv_symm_apply_mvfderiv_apply_of_mem_target`: the same at `Φ⁻¹ w`, for
+  `w` in the target: `d(Φ⁻¹)_w ∘ dΦ_{Φ⁻¹ w}` is the identity.
 * `PartialDiffeomorph.fderiv_comp_symm`: for a partial diffeomorphism `Φ` from `M` into a normed
   space, `n ≠ 0`, and any `g` from `M` into a normed space, the derivative of `g ∘ Φ.symm` is the
   differential of `g` composed with that of `Φ.symm`.
@@ -188,6 +190,15 @@ theorem mfderiv_symm_apply_mvfderiv_apply (Φ : PartialDiffeomorph I 𝓘(𝕜, 
     mfderiv 𝓘(𝕜, F) I Φ.symm (Φ x) (mvfderiv I Φ x v) = v := by
   rw [mvfderiv_apply_eq_mfderiv_apply]
   exact Φ.mfderiv_symm_apply_mfderiv_apply hn hx v
+
+/-- For a partial diffeomorphism `Φ` of nonzero regularity from `M` into a normed space `F` and a
+point `w` of its target, the differential of `Φ.symm` at `w` undoes the differential of `Φ` at
+`Φ.symm w`, read as a map into `F`. -/
+theorem mfderiv_symm_apply_mvfderiv_apply_of_mem_target (Φ : PartialDiffeomorph I 𝓘(𝕜, F) M F n)
+    (hn : n ≠ 0) {w : F} (hw : w ∈ Φ.target) (v : TangentSpace I (Φ.symm w)) :
+    mfderiv 𝓘(𝕜, F) I Φ.symm w (mvfderiv I Φ (Φ.symm w) v) = v := by
+  rw [mvfderiv_apply_eq_mfderiv_apply]
+  exact Φ.mfderiv_symm_apply_mfderiv_apply_of_mem_target hn hw v
 
 /-- **The derivative of a map read through a partial diffeomorphism.** For a partial
 diffeomorphism `Φ` from `M` into a normed space `F`, of nonzero regularity, and `w` in its target,
