@@ -107,11 +107,10 @@ private theorem exists_blowup_all (n : ℕ) :
       ih hσ₁ hP₁ hD₁ (by omega)
     have hB : (B.erase b₀ : Set M) ∪ {b₀} = B := by
       rw [Finset.coe_erase, sdiff_union_self, union_eq_left.2 (singleton_subset_iff.2 hb₀)]
-    have hEc : IsClosed (E₂ ∪ β₂ ⁻¹' E₁) := hE₂c.union (hE₁c.preimage hβ₂s.continuous)
     obtain ⟨hE, U, V, hU, hV, e, he⟩ := e₂.exists_comp_compl_of_coe_eq e₁
       (fun x ↦ (he₂ x).symm) (fun y ↦ (he₁ y).symm) hU₂ hV₂ hU₁ hV₁ hE₂ hE₁ hB₁
-      (by rw [Finset.coe_erase]; exact disjoint_sdiff_left) hEc
-      (hB ▸ B.finite_toSet.isClosed)
+      (by rw [Finset.coe_erase]; exact disjoint_sdiff_left)
+    have hEc : IsClosed (E₂ ∪ β₂ ⁻¹' E₁) := hE₂c.union (hE₁c.preimage hβ₂s.continuous)
     rw [hB] at hE hV
     refine ⟨X, inferInstance, inferInstance, inferInstance, inferInstance, inferInstance,
       inferInstance, σ', J', π', β₁ ∘ β₂, hσ', hJ', hP', hβ₁s.comp hβ₂s, hβ₁J.comp hβ₂J,
