@@ -7,7 +7,9 @@ module
 
 public import TauCeti.Analysis.Complex.Pseudoconvex
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
+import SymplecticGeometry.Analysis.Calculus.FDeriv.Comp
 import SymplecticGeometry.Analysis.Complex.LeviForm.Basic
+import SymplecticGeometry.Analysis.Complex.LeviForm.ScalarComp
 import SymplecticGeometry.Analysis.Normed.Module.RCLike.Extend
 import SymplecticGeometry.Analysis.RCLike.Extend
 
@@ -33,6 +35,16 @@ this is the strict `i`-convexity of that level at `x`, read through the defining
   (`SymplecticGeometry.IsLeviPosLevelAt.isLeviPosLevelMarginAt`); it decreases with `ε`
   (`SymplecticGeometry.IsLeviPosLevelMarginAt.mono`), depends only on the germ of `f` at `x`,
   and does not change when a constant is added or subtracted;
+* `SymplecticGeometry.IsLeviPosLevelMarginAt.of_fderiv_eq_smul`: the margin passes to `g` with
+  `dg_x = c • df_x`, `c > 0`, when `D²g(x)` and the Levi diagonal of `g` are `c` times those of
+  `f` along the level;
+* `SymplecticGeometry.IsLeviPosLevelMarginAt.comp`,
+  `SymplecticGeometry.IsLeviPosLevelMarginAt.mul_of_eq_zero`: through it, the margin passes from
+  `u` to `h ∘ u` with `h' > 0`, by `SymplecticGeometry.fderiv_scalar_comp`,
+  Tau Ceti's `TauCeti.fderiv_fderiv_scalar_comp_apply` and the library's
+  `TauCeti.re_leviForm_scalar_comp_apply_self`,
+  and to `a * u` with `a > 0` at a zero of `u`, by Tau Ceti's product rule
+  `TauCeti.fderiv_fderiv_mul_apply` and `TauCeti.re_leviForm_apply`;
 * `SymplecticGeometry.IsLeviPosLevelMarginAt.exists_isLeviPosLevelAt_exp_mul_sub`: for `f` `C²` at
   `x` and `0 < ε`, a margin `ε` of the level becomes a margin `ε / 9` against
   `max ‖D²q(x)‖ ‖dq_x‖` for the defining function `q y = exp (β (y - x)) (f y - f x)` of the same
@@ -181,6 +193,62 @@ theorem IsLeviPosLevelAt.isLeviPosLevelMarginAt {ε : ℝ} (hf : IsLeviPosLevelA
     · by_cases hv : v = 0
       · simp [hv]
       · exact absurd (hf v hv h₁ h₂) (by rw [hL]; exact lt_irrefl 0)
+
+/-- **A rescaled derivative keeps the margin of the level.** Let `c > 0` and
+`dg_x = c • df_x`, so that `g` and `f` have the same kernel and the same complex tangencies at
+`x`. If `D²g(x) = c D²f(x)` on the kernel of `df_x` and `Re L_g(x)(v, v) = c Re L_f(x)(v, v)` on
+the complex tangencies of `f`, then a margin `ε` of the level of `f` through `x` is one of the
+level of `g`, with the bound `A` replaced by `c A`. -/
+theorem IsLeviPosLevelMarginAt.of_fderiv_eq_smul {ε c : ℝ} (hf : IsLeviPosLevelMarginAt ε f x)
+    (hc : 0 < c) (hd : fderiv ℝ g x = c • fderiv ℝ f x)
+    (hD : ∀ y z : V, fderiv ℝ f x y = 0 → fderiv ℝ f x z = 0 →
+      fderiv ℝ (fderiv ℝ g) x y z = c * fderiv ℝ (fderiv ℝ f) x y z)
+    (hL : ∀ v : V, fderiv ℝ f x v = 0 → fderiv ℝ f x (Complex.I • v) = 0 →
+      (leviForm g x v v).re = c * (leviForm f x v v).re) :
+    IsLeviPosLevelMarginAt ε g x := by
+  obtain ⟨A, hA, hℓ, hDf, hLf⟩ := hf
+  have hker (y : V) : fderiv ℝ g x y = 0 ↔ fderiv ℝ f x y = 0 := by
+    simp [hd, hc.ne']
+  refine ⟨c * A, by positivity, ?_, fun y z hy hz ↦ ?_, fun v h₁ h₂ ↦ ?_⟩
+  · rw [hd, norm_smul, Real.norm_of_nonneg hc.le]
+    gcongr
+  · rw [hker] at hy hz
+    rw [hD y z hy hz, abs_mul, abs_of_pos hc, mul_assoc c, mul_assoc c]
+    gcongr
+    simpa only [mul_assoc] using hDf y z hy hz
+  · rw [hker] at h₁ h₂
+    rw [hL v h₁ h₂]
+    calc ε * (c * A) * ‖v‖ ^ 2 = c * (ε * A * ‖v‖ ^ 2) := by ring
+      _ ≤ c * (leviForm f x v v).re := by gcongr; exact hLf v h₁ h₂
+
+/-- **Reparametrizing the values keeps the margin of the level.** If `u` is `C²` at `p` and
+`h : ℝ → ℝ` is `C²` at `u p` with `0 < h'(u p)`, then a margin `ε` of the level of `u` through
+`p` is one of the level of `h ∘ u`, with the bound `A` replaced by `h'(u p) A`. -/
+theorem IsLeviPosLevelMarginAt.comp {ε : ℝ} {u : V → ℝ} {p : V} {h : ℝ → ℝ}
+    (hf : IsLeviPosLevelMarginAt ε u p) (hu : ContDiffAt ℝ 2 u p) (hh : ContDiffAt ℝ 2 h (u p))
+    (hpos : 0 < deriv h (u p)) : IsLeviPosLevelMarginAt ε (h ∘ u) p := by
+  refine hf.of_fderiv_eq_smul hpos ?_ (fun y z hy hz ↦ ?_) (fun v h₁ h₂ ↦ ?_)
+  · rw [fderiv_scalar_comp (hh.differentiableAt two_ne_zero) (hu.differentiableAt two_ne_zero)]
+    ext y
+    simp [mul_comm]
+  · simp [fderiv_fderiv_scalar_comp_apply hh hu, hy, hz, mul_comm]
+  · simp [re_leviForm_scalar_comp_apply_self hh hu, h₁, h₂]
+
+/-- **A positive factor keeps the margin of the level through a zero.** If `u` and `a` are `C²`
+at `p`, `u p = 0` and `0 < a p`, then a margin `ε` of the level of `u` through `p` is one of the
+level of `a * u`, with the bound `A` replaced by `a p A`. Near `p`, the level of `a * u` through
+`p` is then the zero set of `u`, the level of `u` through `p`. Where `u p ≠ 0` the level of
+`a * u` through `p` is another hypersurface, and `d(a * u)_p` has the term `u p da_p`, so the
+hypothesis `u p = 0` cannot be dropped. -/
+theorem IsLeviPosLevelMarginAt.mul_of_eq_zero {ε : ℝ} {u a : V → ℝ} {p : V}
+    (hf : IsLeviPosLevelMarginAt ε u p) (hu : ContDiffAt ℝ 2 u p) (ha : ContDiffAt ℝ 2 a p)
+    (hu₀ : u p = 0) (hpos : 0 < a p) : IsLeviPosLevelMarginAt ε (a * u) p := by
+  refine hf.of_fderiv_eq_smul hpos ?_ (fun y z hy hz ↦ ?_) (fun v h₁ h₂ ↦ ?_)
+  · rw [fderiv_mul (ha.differentiableAt two_ne_zero) (hu.differentiableAt two_ne_zero), hu₀,
+      zero_smul, add_zero]
+  · simp [fderiv_fderiv_mul_apply ha hu, hu₀, hy, hz]
+  · simp [re_leviForm_apply, fderiv_fderiv_mul_apply ha hu, hu₀, h₁, h₂]
+    ring
 
 /-- **A margin of the level, normalized at `x`.** Let `f` be `C²` at `x` with a positive margin
 `ε` of its level through `x`, and `ℓ = df_x`. Then for some real functional `β` the function
