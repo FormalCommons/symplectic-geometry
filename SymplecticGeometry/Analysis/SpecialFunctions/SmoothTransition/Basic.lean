@@ -33,9 +33,11 @@ This file collects smooth functions of one real variable built from `Real.smooth
 For Tau Ceti's cutoff `TauCeti.linearCutoff L c s`, the map `x ↦ smoothTransition (c (L x - s))`
 along a linear functional `L`, it adds that the cutoff is positive where `0 < c (L x - s)`
 (`TauCeti.linearCutoff_pos`), that it has derivative `0` where `c (L x - s) ≤ 0`
-(`TauCeti.hasFDerivAt_linearCutoff_of_nonpos`), and that on `ℝ`, with `L` the identity and
-`0 ≤ c`, it is monotone (`TauCeti.monotone_linearCutoff_id`), and for `0 < c` it has positive
-derivative where `0 < c (t - s) < 1` (`TauCeti.deriv_linearCutoff_id_pos`); it also tags
+(`TauCeti.hasFDerivAt_linearCutoff_of_nonpos`), that for `0 ≤ c` it vanishes where `L x ≤ s`
+(`TauCeti.linearCutoff_eq_zero_of_le`), that with slope `w⁻¹`, `0 < w`, it is one where
+`s + w ≤ L x` (`TauCeti.linearCutoff_inv_eq_one_of_add_le`), that on `ℝ`, with `L` the identity
+and `0 ≤ c`, it is monotone (`TauCeti.monotone_linearCutoff_id`), and that for `0 < c` it has
+positive derivative where `0 < c (t - s) < 1` (`TauCeti.deriv_linearCutoff_id_pos`); it also tags
 `TauCeti.contDiff_linearCutoff` for `fun_prop`. For `a < b`, the cutoff
 `linearCutoff (.id ℝ ℝ) (b - a)⁻¹ a` is the smooth step from `0` on `(-∞, a]` to `1` on `[b, ∞)`.
 
@@ -334,6 +336,18 @@ theorem linearCutoff_pos {L : F →L[ℝ] ℝ} {c s : ℝ} {x : F} (hx : 0 < c *
 theorem hasFDerivAt_linearCutoff_of_nonpos {L : F →L[ℝ] ℝ} {c s : ℝ} {x : F}
     (hx : c * (L x - s) ≤ 0) : HasFDerivAt (linearCutoff L c s) (0 : F →L[ℝ] ℝ) x := by
   simpa [Real.smoothTransition.deriv_of_nonpos hx] using hasFDerivAt_linearCutoff L c s x
+
+/-- For a nonnegative slope `c`, the cutoff along a linear functional vanishes where
+`L x ≤ s`. -/
+theorem linearCutoff_eq_zero_of_le {L : F →L[ℝ] ℝ} {c s : ℝ} {x : F} (hc : 0 ≤ c)
+    (hx : L x ≤ s) : linearCutoff L c s x = 0 :=
+  linearCutoff_eq_zero (mul_nonpos_of_nonneg_of_nonpos hc (by linarith))
+
+/-- For `0 < w`, the cutoff `x ↦ smoothTransition ((L x - s) / w)` along a linear functional is
+one where `s + w ≤ L x`. -/
+theorem linearCutoff_inv_eq_one_of_add_le {L : F →L[ℝ] ℝ} {w s : ℝ} {x : F} (hw : 0 < w)
+    (hx : s + w ≤ L x) : linearCutoff L w⁻¹ s x = 1 :=
+  linearCutoff_eq_one (by rw [inv_mul_eq_div, one_le_div hw]; linarith)
 
 end linearCutoff
 
