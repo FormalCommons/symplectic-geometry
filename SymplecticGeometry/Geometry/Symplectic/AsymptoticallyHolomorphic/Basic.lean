@@ -223,6 +223,14 @@ theorem transversalityQuantity_of_eq_zero {k : ℕ} {s : Π y, PowerBundle P k y
   rw [transversalityQuantity_def, hx, norm_zero]
   exact max_eq_right (by positivity)
 
+/-- Where the `(1,0)`-part of `D_k s` vanishes, the transversality quantity of `s` is `‖s x‖`. -/
+theorem transversalityQuantity_of_oneZeroPart_eq_zero {k : ℕ} {s : Π y, PowerBundle P k y} {x : M}
+    (h0 : J.oneZeroPart (powerConnection α k s x) = 0) :
+    transversalityQuantity J α k s x = ‖s x‖ := by
+  rw [transversalityQuantity_def, h0]
+  refine max_eq_left (le_trans (le_of_eq ?_) (norm_nonneg _))
+  simp
+
 end TransversalityQuantity
 
 /-! ### `∂̄` and `∂` of a function read in a chart -/
@@ -1029,6 +1037,15 @@ constant `η`. -/
 theorem IsUniformlyTransverse.of_le_norm {η : ℝ} {s : ∀ k : ℕ, Π y, PowerBundle P k y}
     (hs : ∀ᶠ k in Filter.atTop, ∀ x : M, η ≤ ‖s k x‖) : IsUniformlyTransverse J α η s :=
   hs.mono fun k hk x ↦ (hk x).trans (norm_le_transversalityQuantity k (s k) x)
+
+/-- If `s` is uniformly transverse with constant `η`, then for `k` large, at every point `x`
+where the `(1,0)`-part of `powerConnection α k (s k) x` vanishes, `η ≤ ‖s k x‖`. -/
+theorem IsUniformlyTransverse.eventually_le_norm_of_oneZeroPart_eq_zero {η : ℝ}
+    {s : ∀ k : ℕ, Π y, PowerBundle P k y} (ht : IsUniformlyTransverse J α η s) :
+    ∀ᶠ k : ℕ in Filter.atTop, ∀ x : M,
+      J.oneZeroPart (powerConnection α k (s k) x) = 0 → η ≤ ‖s k x‖ := by
+  filter_upwards [isUniformlyTransverse_def.1 ht] with k hk x h0
+  exact (hk x).trans_eq (transversalityQuantity_of_oneZeroPart_eq_zero h0)
 
 /-- Uniform transversality depends only on the sections for `k` large: a sequence that agrees
 with a uniformly transverse one for all large `k` is uniformly transverse with the same
