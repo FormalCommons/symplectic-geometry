@@ -81,16 +81,17 @@ theorem exists_isPathConnected_fiberClosure_pencilMap {n : ℕ} (hn : finrank �
           D.jetNorm k 2 (fun y ↦ (s y).1 - (s₀ k y).1) y ≤ lam₀ ∧
           D.jetNorm k 2 (fun y ↦ (s y).2 - (s₀ k y).2) y ≤ lam₀) →
         IsPathConnected (fiberClosure B (fun y : B.complOpens ↦ pencilMap k s y)
-          (Projectivization.mk ℂ ![0, 1] fun h ↦ one_ne_zero (congrFun h 1))) ∧
+          ProjectiveLine.zeroOne) ∧
         IsPathConnected (fiberClosure B (fun y : B.complOpens ↦ pencilMap k s y)
-          (Projectivization.mk ℂ ![1, 0] fun h ↦ one_ne_zero (congrFun h 0))) := by
+          ProjectiveLine.oneZero) := by
   obtain ⟨lam₁, hlam₁, h₁⟩ :=
     ht₁.exists_isPathConnected_zeroSet_of_jetNorm_sub_le hn D hg hσ hα hασ hρ₀ hη hs₁
   obtain ⟨lam₂, hlam₂, h₂⟩ :=
     ht₂.exists_isPathConnected_zeroSet_of_jetNorm_sub_le hn D hg hσ hα hασ hρ₀ hη hs₂
   refine ⟨min lam₁ lam₂, lt_min hlam₁ hlam₂, (h₁.and h₂).mono
     fun k ⟨hk₁, hk₂⟩ s B hB hsr hj₁ hj₂ ↦ ?_⟩
-  rw [fiberClosure_pencilMap_mk_eq hB, fiberClosure_pencilMap_mk_eq hB]
+  rw [ProjectiveLine.zeroOne_def, ProjectiveLine.oneZero_def, fiberClosure_pencilMap_mk_eq hB,
+    fiberClosure_pencilMap_mk_eq hB]
   simp only [one_smul, zero_smul, sub_zero, zero_sub, neg_eq_zero]
   exact ⟨hk₁ (fun y ↦ (s y).1) (fun y ↦ ‖s₀ k y‖) (fun y ↦ norm_fst_le _)
       (fun y ↦ (hsr y).1) (fun y ↦ (hj₁ y).1.trans (min_le_left _ _))

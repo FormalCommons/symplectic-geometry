@@ -1067,9 +1067,9 @@ theorem exists_isLefschetzPencil_pencilMap [FiniteDimensional ℝ E] [CompactSpa
               D.jetNorm k 2 (fun y ↦ (s y).2 - (s₀ k y).2) y ≤ lam) ∧
             IsLefschetzPencil σ J' B (fun y ↦ pencilMap k s y) ∧
             IsRegularValue I 𝓘(ℝ, Fin 1 → ℂ) (fun y ↦ pencilMap k s y)
-              (Projectivization.mk ℂ ![0, 1] fun h ↦ one_ne_zero (congrFun h 1)) ∧
+              ProjectiveLine.zeroOne ∧
             IsRegularValue I 𝓘(ℝ, Fin 1 → ℂ) (fun y ↦ pencilMap k s y)
-              (Projectivization.mk ℂ ![1, 0] fun h ↦ one_ne_zero (congrFun h 0)) ∧
+              ProjectiveLine.oneZero ∧
             (∀ y, (s y).1 ≠ 0 → ‖s y‖ ≤ 2 * ‖(s y).1‖ →
               IsRegularPoint I 𝓘(ℝ, Fin 1 → ℂ) (pencilMap k s) y →
               ‖J.dbarFunction (pencilQuotient k s) y‖ <
