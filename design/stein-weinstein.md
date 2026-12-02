@@ -10078,8 +10078,16 @@ containing `ι '' closedBall 0 1`:
       (`rampBlend_of_ge`) and by the two building issues of the upper
       stretch.
     - The bounds on each leaf for `τ > -v₁ / ε` (margin `γ ^ 2 / 13`,
-      `G = 2 / γ` and `B`), and, past `τ_B`, the axis radius
-      `√u * Q τ 0 < γ / 5` for `u ≤ 4 * γ ^ 2` (same file), about
+      `G = 2 / γ` and `B`), and, past `τ_B`, the axis radius of the
+      dilated leaf, taken on its cylinder `y ^ 2 ≤ 1 / 2`, where
+      `Q τ y = √(θ τ)` by `rampFamily_eq_of_le_div_two`: for
+      `u_c ∈ Ioc 0 (4 * γ ^ 2)`, `τ ≥ τ_B`, `y ∈ Ioc 0 (1 / √2)` and
+      `u > 0` with `u * (θ τ + 1 / 128) ≤ u_c / 100`,
+      `√u * gradualRampProfile δ₀ α γ ℓ μ γ_e τ (ℓ̂₀ * y) / ℓ̂₀ < γ / 5`,
+      and, as its case, the same at the label
+      `u = u_c * exp (-ε * τ)`, whose height `A_J` is at most
+      `u_c / 100` (same file). The height bound is needed: with `u`
+      free, `θ` grows without bound past `τ_B`. About
       200 lines, blocked by the first, by
       `exists_gradualProfile_bounds`, by `exists_raisedProfile_bounds`,
       by `isShapeLevelMarginAt_flatteningProfile` and
