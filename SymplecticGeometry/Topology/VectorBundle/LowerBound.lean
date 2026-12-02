@@ -11,6 +11,7 @@ public import TauCeti.Topology.VectorBundle.Riemannian.Hermitian
 import Mathlib.Analysis.Normed.Module.RCLike.Basic
 import SymplecticGeometry.Analysis.Normed.Operator.LowerBound
 import SymplecticGeometry.Topology.VectorBundle.Coordinates
+import TauCeti.Topology.Compactness.Compact
 
 /-!
 # Uniform bounds for injective and for surjective fibre maps
@@ -34,7 +35,7 @@ continuous fibre norms, and each `L x`, `x ∈ K`, is onto, then one constant bo
 * `IsCompact.exists_norm_le_mul_norm_comp_bundle`: the uniform bound on the duals of surjective
   maps.
 * `Bundle.Trivialization.exists_eventually_norm_symm_le_mul_norm`: near a point of the base set
-  of a linear trivialization, `‖e.symm x v‖ ≤ C * ‖v‖`; the companion of Tau Ceti's
+  of a linear trivialization, `‖e.symm x v‖ ≤ C * ‖v‖` for some `C > 0`; the companion of Tau Ceti's
   `Bundle.Trivialization.exists_eventually_norm_le_mul_norm_symm`, whose proof it follows.
 
 ## Implementation notes
@@ -50,7 +51,8 @@ The surjective case is local. Near a point `x₀ ∈ K`, `L` read in the trivial
 model fibres, continuous within `K` at `x₀` (`ContinuousOn.continuousWithinAt_inCoordinates`)
 and onto there, to which `ContinuousWithinAt.exists_eventually_norm_le_mul_norm_comp` applies.
 The fibre norms are comparable to the model norm near `x₀`, and compactness of `K` makes the
-constant uniform, as in Tau Ceti's `IsCompact.exists_forall_norm_le_mul_norm_apply`.
+constant uniform through Tau Ceti's `IsCompact.exists_forall_of_forall_exists_eventually`, as in
+Tau Ceti's `IsCompact.exists_forall_norm_le_mul_norm_apply`.
 -/
 
 public section
@@ -238,13 +240,11 @@ theorem IsCompact.exists_norm_le_mul_norm_comp_bundle {K : Set X} (hK : IsCompac
           gcongr; exact hℓ'.trans (by gcongr)
       _ = _ := by ring
   -- Finitely many of these neighbourhoods cover `K`.
-  refine hK.induction_on (p := fun s ↦ ∃ C > 0, ∀ x ∈ s, ∀ ℓ : StrongDual ℝ (E₂ (g x)),
-      ‖ℓ‖ ≤ C * ‖ℓ.comp (L x)‖)
-    ⟨1, one_pos, fun _ h ↦ h.elim⟩ (fun s t hst ⟨C, hC0, hC⟩ ↦ ⟨C, hC0, fun x hx ↦ hC x (hst hx)⟩)
-    (fun s t ⟨C₁, hC₁0, h₁⟩ ⟨C₂, _, h₂⟩ ↦ ⟨max C₁ C₂, lt_max_of_lt_left hC₁0, fun x hx ℓ ↦ hx.elim
-      (fun hx ↦ (h₁ x hx ℓ).trans (by gcongr; exact le_max_left _ _))
-      (fun hx ↦ (h₂ x hx ℓ).trans (by gcongr; exact le_max_right _ _))⟩) fun x₀ hx₀ ↦ ?_
-  obtain ⟨C, hC0, hC⟩ := hloc x₀ hx₀
-  exact ⟨_, hC, C, hC0, fun x hx ↦ hx⟩
+  obtain ⟨⟨C, hC0⟩, hC⟩ := hK.exists_forall_of_forall_exists_eventually (α := Ioi (0 : ℝ))
+    (r := (· ≤ ·)) (p := fun C x ↦ ∀ ℓ : StrongDual ℝ (E₂ (g x)), ‖ℓ‖ ≤ C * ‖ℓ.comp (L x)‖)
+    (fun _ _ hab _ h ℓ ↦ (h ℓ).trans (by gcongr)) fun x₀ hx₀ ↦ by
+      obtain ⟨C, hC0, hC⟩ := hloc x₀ hx₀
+      exact ⟨⟨C, hC0⟩, hC⟩
+  exact ⟨C, hC0, hC⟩
 
 end Surjective
