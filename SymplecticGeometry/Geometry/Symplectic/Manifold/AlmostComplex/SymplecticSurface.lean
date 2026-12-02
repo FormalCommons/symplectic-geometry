@@ -7,6 +7,7 @@ module
 
 public import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.AdjunctionFormula
 public import TauCeti.AlgebraicTopology.Cohomology.Cap.Basic
+public import SymplecticGeometry.AlgebraicTopology.Cohomology.FundamentalClass
 public import TauCeti.Geometry.Symplectic.Lagrangian.Embedding.Symplectic.Basic
 public import TauCeti.Geometry.Symplectic.Manifold.Volume
 import SymplecticGeometry.Geometry.Manifold.Orientation.FundamentalClass
@@ -107,14 +108,13 @@ theorem IsSymplecticSubmanifoldEmbedding.two_mul_surfaceGenus_sub_two (hE : finr
     (G : Type*) [NormedAddCommGroup G] [NormedSpace ℂ G] [FiniteDimensional ℂ G]
     [Fact (finrank ℝ E = 2 * finrank ℂ G)] :
     2 * (surfaceGenus Z : ℤ) - 2 =
-      (((hσ.volumeOrientation (n := 2) hE).toHomologicalOrientation (n := 3) hE
-        ).evalFundamentalClass hE (ModuleCat.of ℤ (ULift ℤ)) (ContinuousMap.id X)
-        ((TopCat.of X).singularCup ℤ integralCoeffComul (ModuleCat.uliftTensorSelfIso ℤ).hom
-          2 2 4 rfl b b)).down -
+      ((hσ.volumeOrientation (n := 2) hE).toHomologicalOrientation (n := 3) hE
+        ).uliftCupPairing hE (p := 2) (q := 2) rfl b b -
       (((hi.isNondegenerate_mpullback.volumeOrientation (n := 1) hE').toHomologicalOrientation
         (n := 1) hE').evalFundamentalClass hE' (ModuleCat.of ℤ (ULift ℤ))
         ⟨i, hi.isSmoothEmbedding.contMDiff.continuous⟩
         (TauCeti.firstChernClass G (J.toContMDiff ⊤).toContinuousComplexStructure.Fiber)).down := by
+  rw [HomologicalOrientation.uliftCupPairing_apply]
   have hn : (∞ : ℕ∞ω) ≠ 0 := by simp
   let f : SmoothEmbedding 𝓘(ℝ, E') I ∞ Z X :=
     SmoothEmbedding.ofIsSmoothEmbedding i hi.isSmoothEmbedding
