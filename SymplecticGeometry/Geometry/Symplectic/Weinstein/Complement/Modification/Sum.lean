@@ -125,11 +125,9 @@ theorem eventually_sub_smul_sum_criticalPointCorrection_peakPair_eq_of_mem (hk :
     ∀ᶠ y' in 𝓝 y,
       (s - c⁻¹ • ∑ b ∈ T, D.criticalPointCorrection k b r 0 (D.peakPair k b c s)) y' =
         (s - c⁻¹ • D.criticalPointCorrection k a r 0 (D.peakPair k a c s)) y' := by
-  filter_upwards [D.eventually_sum_apply_eq (x := fun b ↦ b)
-      (t := fun b ↦ D.criticalPointCorrection k b r 0 (D.peakPair k b c s)) hk hrk
-    (fun b _ _ hy ↦ D.criticalPointCorrection_apply_eq_zero hr 0 _ hy) ha
-    fun b hb hba hyb ↦ Set.disjoint_left.1 (hd hb ha hba) hyb hy] with y' hy'
-  rw [Pi.sub_apply, Pi.smul_apply, Pi.sub_apply, Pi.smul_apply, hy']
+  simp only [sub_eq_add_neg, Finset.smul_sum, ← Finset.sum_neg_distrib]
+  exact D.eventually_add_sum_apply_eq_of_mem (x := fun b ↦ b) s hk hrk
+    (fun b _ _ hy ↦ by simp [D.criticalPointCorrection_apply_eq_zero hr 0 _ hy]) hd ha hy
 
 /-- **The summed change away from the balls.** Let `k₀ ≤ k` and `0 < r < ρ₀ * √k`. Near a point
 that lies in none of the images under `(D.chart k a).symm` of the closed balls of radius `r`
@@ -139,10 +137,9 @@ theorem eventually_sub_smul_sum_criticalPointCorrection_peakPair_eq_self (hk : k
     (hy : ∀ a ∈ T, y ∉ (D.chart k a).symm '' closedBall 0 r) :
     ∀ᶠ y' in 𝓝 y,
       (s - c⁻¹ • ∑ b ∈ T, D.criticalPointCorrection k b r 0 (D.peakPair k b c s)) y' = s y' := by
-  filter_upwards [D.eventually_sum_apply_eq_zero (x := fun b ↦ b)
-      (t := fun b ↦ D.criticalPointCorrection k b r 0 (D.peakPair k b c s)) hk hrk
-    (fun b _ _ hy ↦ D.criticalPointCorrection_apply_eq_zero hr 0 _ hy) hy] with y' hy'
-  rw [Pi.sub_apply, Pi.smul_apply, hy', smul_zero, sub_zero]
+  simp only [sub_eq_add_neg, Finset.smul_sum, ← Finset.sum_neg_distrib]
+  exact D.eventually_add_sum_apply_eq_self (x := fun b ↦ b) s hk hrk
+    (fun b _ _ hy ↦ by simp [D.criticalPointCorrection_apply_eq_zero hr 0 _ hy]) hy
 
 /-! ### Smoothness -/
 
@@ -219,33 +216,27 @@ theorem eventually_nhdsSet_sub_smul_sum_criticalPointCorrection_peakPair_eq_self
     (hr : 0 < r) (hrk : r < ρ₀ * √k)
     (hZ : ∀ a ∈ T, Disjoint ((D.chart k a).symm '' closedBall 0 r) {y | s y = 0}) :
     ∀ᶠ y in 𝓝ˢ {y | s y = 0},
-      (s - c⁻¹ • ∑ b ∈ T, D.criticalPointCorrection k b r 0 (D.peakPair k b c s)) y = s y :=
-  eventually_nhdsSet_iff_forall.2 fun _ hy ↦
-    D.eventually_sub_smul_sum_criticalPointCorrection_peakPair_eq_self hk hr hrk
-      fun a ha hya ↦ Set.disjoint_left.1 (hZ a ha) hya hy
+      (s - c⁻¹ • ∑ b ∈ T, D.criticalPointCorrection k b r 0 (D.peakPair k b c s)) y = s y := by
+  simp only [sub_eq_add_neg, Finset.smul_sum, ← Finset.sum_neg_distrib]
+  exact D.eventually_nhdsSet_add_sum_apply_eq_self (x := fun b ↦ b) s hk hrk
+    (fun b _ _ hy ↦ by simp [D.criticalPointCorrection_apply_eq_zero hr 0 _ hy]) hZ
 
-/-- **The zero set of the summed change.** Let `k₀ ≤ k` and `0 < r < ρ₀ * √k`, and let the
-images `K a` under `(D.chart k a).symm` of the closed balls of radius `r` about the centres
-`a ∈ T` be pairwise disjoint and miss the zero set of `s`. If, for each `a ∈ T`, the section
-changed at `a` alone has no zero on `K a`, then the section changed at every centre of `T` has
-the zero set of `s`. -/
-theorem setOf_sub_smul_sum_criticalPointCorrection_peakPair_eq_zero (hk : k₀ ≤ k) (hr : 0 < r)
-    (hrk : r < ρ₀ * √k)
+omit [T2Space M] in
+/-- **The zero set of the summed change.** Let `0 < r`, and let the images `K a` under
+`(D.chart k a).symm` of the closed balls of radius `r` about the centres `a ∈ T` be pairwise
+disjoint and miss the zero set of `s`. If, for each `a ∈ T`, the section changed at `a` alone
+has no zero on `K a`, then the section changed at every centre of `T` has the zero set of
+`s`. -/
+theorem setOf_sub_smul_sum_criticalPointCorrection_peakPair_eq_zero (hr : 0 < r)
     (hd : (T : Set M).PairwiseDisjoint fun a ↦ (D.chart k a).symm '' closedBall 0 r)
     (hZ : ∀ a ∈ T, Disjoint ((D.chart k a).symm '' closedBall 0 r) {y | s y = 0})
     (hne : ∀ a ∈ T, ∀ y ∈ (D.chart k a).symm '' closedBall 0 r,
       (s - c⁻¹ • D.criticalPointCorrection k a r 0 (D.peakPair k a c s)) y ≠ 0) :
     {y | (s - c⁻¹ • ∑ b ∈ T, D.criticalPointCorrection k b r 0 (D.peakPair k b c s)) y = 0} =
       {y | s y = 0} := by
-  ext y
-  simp only [Set.mem_ofPred_eq]
-  by_cases h : ∃ a ∈ T, y ∈ (D.chart k a).symm '' closedBall 0 r
-  · obtain ⟨a, ha, hya⟩ := h
-    rw [D.sub_smul_sum_criticalPointCorrection_peakPair_apply_of_mem hr hd ha hya]
-    exact iff_of_false (hne a ha y hya) fun hy ↦ Set.disjoint_left.1 (hZ a ha) hya hy
-  · push Not at h
-    rw [(D.eventually_sub_smul_sum_criticalPointCorrection_peakPair_eq_self (c := c) hk hr hrk
-      h).self_of_nhds]
+  simp only [sub_eq_add_neg, Finset.smul_sum, ← Finset.sum_neg_distrib] at hne ⊢
+  exact D.setOf_add_sum_apply_eq_zero (x := fun b ↦ b) s
+    (fun b _ _ hy ↦ by simp [D.criticalPointCorrection_apply_eq_zero hr 0 _ hy]) hd hZ hne
 
 end RescaledUnitaryCharts
 
@@ -293,7 +284,7 @@ theorem IsUniformlyTransverse.exists_eventually_sub_smul_sum_criticalPointCorrec
   have hZT : ∀ a ∈ T, Disjoint ((D.chart k a).symm '' closedBall 0 r) {y | s k y = 0} :=
     fun a ha ↦ (hZk a (hT a ha)).mono_left (Set.image_mono (closedBall_subset_closedBall hrR))
   exact ⟨D.eventually_nhdsSet_sub_smul_sum_criticalPointCorrection_peakPair_eq_self hk hr hrk hZT,
-    D.setOf_sub_smul_sum_criticalPointCorrection_peakPair_eq_zero hk hr hrk hd hZT⟩
+    D.setOf_sub_smul_sum_criticalPointCorrection_peakPair_eq_zero hr hd hZT⟩
 
 end SymplecticGeometry
 

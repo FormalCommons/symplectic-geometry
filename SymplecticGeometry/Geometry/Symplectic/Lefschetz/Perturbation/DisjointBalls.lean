@@ -24,7 +24,9 @@ For `k₀ ≤ k` and `r < ρ₀ * √k`, each `K i` is closed in a Hausdorff `M`
 * near a point outside every `K j`, `j ∈ S`, the sum `∑ j ∈ S, t j` vanishes, and near a point
   outside every `K j` with `j ≠ i`, it is `t i`
   (`SymplecticGeometry.RescaledUnitaryCharts.eventually_sum_apply_eq_zero`,
-  `SymplecticGeometry.RescaledUnitaryCharts.eventually_sum_apply_eq`);
+  `SymplecticGeometry.RescaledUnitaryCharts.eventually_sum_apply_eq`), which, when the `K j` are
+  pairwise disjoint, holds near every point of `K i`
+  (`SymplecticGeometry.RescaledUnitaryCharts.eventually_sum_apply_eq_of_mem`);
 * so the jet norms of the sum at such a point are `0`, or those of `t i`
   (`SymplecticGeometry.RescaledUnitaryCharts.jetNorm_sum_eq_zero`,
   `SymplecticGeometry.RescaledUnitaryCharts.jetNorm_sum_eq`), and, when the `K i` are pairwise
@@ -34,6 +36,13 @@ For `k₀ ≤ k` and `r < ρ₀ * √k`, each `K i` is closed in a Hausdorff `M`
   and, when the `K j` are pairwise disjoint, near a point of `K i` it is `s + t i`
   (`SymplecticGeometry.RescaledUnitaryCharts.eventually_add_sum_apply_eq_self`,
   `SymplecticGeometry.RescaledUnitaryCharts.eventually_add_sum_apply_eq_of_mem`);
+* so, when the `K j` miss the zero set of `s`, the section `s + ∑ j ∈ S, t j` is `s` near that
+  set (`SymplecticGeometry.RescaledUnitaryCharts.eventually_nhdsSet_add_sum_apply_eq_self`);
+  and, when the `K j` are pairwise disjoint and `s + t i` vanishes on the image of the open ball
+  of `i` exactly where `s` does, for each `i`, then `s + ∑ j ∈ S, t j` has the zeros of `s`
+  (`SymplecticGeometry.RescaledUnitaryCharts.setOf_add_sum_apply_eq_zero_of_forall_mem_ball`),
+  in particular when the `K j` miss the zeros of `s` and no `s + t i` vanishes on `K i`
+  (`SymplecticGeometry.RescaledUnitaryCharts.setOf_add_sum_apply_eq_zero`);
 * when the `K i` are pairwise disjoint, the sum is `t i` on `K i`
   (`SymplecticGeometry.RescaledUnitaryCharts.sum_apply_eq_of_mem`), so on the closed ball of
   radius `r` the reading at `x i` of `u + ∑ j ∈ S, t j` is that of `u + t i`, and the same holds
@@ -123,6 +132,18 @@ theorem sum_apply_eq_of_mem
   refine Finset.sum_eq_single_of_mem i hi fun j hj hji ↦ ht j hj y fun hyj ↦ ?_
   exact Set.disjoint_left.1 (hd hj hi hji) (Set.image_mono ball_subset_closedBall hyj) hy
 
+/-- **On disjoint chart balls, a sum is one of its terms near each ball.** Let `k₀ ≤ k` and
+`r < ρ₀ * √k`, and let each `t j`, `j ∈ S`, vanish off the image under `(D.chart k (x j)).symm`
+of the ball of radius `r`, the images of the closed balls of radius `r` being pairwise disjoint.
+Near a point of the image of the closed ball of `i ∈ S`, the sum `∑ j ∈ S, t j` is `t i`. -/
+theorem eventually_sum_apply_eq_of_mem (hk : k₀ ≤ k) (hr : r < ρ₀ * √k)
+    (ht : ∀ i ∈ S, ∀ y ∉ (D.chart k (x i)).symm '' ball 0 r, t i y = 0)
+    (hd : (S : Set κ).PairwiseDisjoint fun i ↦ (D.chart k (x i)).symm '' closedBall 0 r)
+    {i : κ} (hi : i ∈ S) {y : M} (hy : y ∈ (D.chart k (x i)).symm '' closedBall 0 r) :
+    ∀ᶠ y' in 𝓝 y, (∑ j ∈ S, t j) y' = t i y' :=
+  D.eventually_sum_apply_eq hk hr ht hi fun _ hj hji hyj ↦
+    Set.disjoint_left.1 (hd hj hi hji) hyj hy
+
 /-- **A section plus a sum supported on disjoint chart balls, near one of the balls.** Let
 `k₀ ≤ k` and `r < ρ₀ * √k`, and let each `t j`, `j ∈ S`, vanish off the image under
 `(D.chart k (x j)).symm` of the ball of radius `r`, the images of the closed balls of radius `r`
@@ -133,8 +154,7 @@ theorem eventually_add_sum_apply_eq_of_mem (s : Π y, V y) (hk : k₀ ≤ k) (hr
     (hd : (S : Set κ).PairwiseDisjoint fun i ↦ (D.chart k (x i)).symm '' closedBall 0 r)
     {i : κ} (hi : i ∈ S) {y : M} (hy : y ∈ (D.chart k (x i)).symm '' closedBall 0 r) :
     ∀ᶠ y' in 𝓝 y, (s + ∑ j ∈ S, t j) y' = (s + t i) y' := by
-  filter_upwards [D.eventually_sum_apply_eq hk hr ht hi fun j hj hji hyj ↦
-    Set.disjoint_left.1 (hd hj hi hji) hyj hy] with y' hy'
+  filter_upwards [D.eventually_sum_apply_eq_of_mem hk hr ht hd hi hy] with y' hy'
   rw [Pi.add_apply, Pi.add_apply, hy']
 
 /-- **A section plus a sum supported on chart balls, away from the balls.** Let `k₀ ≤ k` and
@@ -147,6 +167,56 @@ theorem eventually_add_sum_apply_eq_self (s : Π y, V y) (hk : k₀ ≤ k) (hr :
     ∀ᶠ y' in 𝓝 y, (s + ∑ i ∈ S, t i) y' = s y' := by
   filter_upwards [D.eventually_sum_apply_eq_zero hk hr ht hy] with y' hy'
   rw [Pi.add_apply, hy', add_zero]
+
+/-- **A section plus a sum supported on chart balls, near the zeros of the section.** Let
+`k₀ ≤ k` and `r < ρ₀ * √k`, and let each `t i`, `i ∈ S`, vanish off the image under
+`(D.chart k (x i)).symm` of the ball of radius `r`. If the images of the closed balls of radius
+`r` miss the zero set of `s`, then `s + ∑ i ∈ S, t i` is `s` on a neighbourhood of that set. -/
+theorem eventually_nhdsSet_add_sum_apply_eq_self (s : Π y, V y) (hk : k₀ ≤ k)
+    (hr : r < ρ₀ * √k) (ht : ∀ i ∈ S, ∀ y ∉ (D.chart k (x i)).symm '' ball 0 r, t i y = 0)
+    (hZ : ∀ i ∈ S, Disjoint ((D.chart k (x i)).symm '' closedBall 0 r) {y | s y = 0}) :
+    ∀ᶠ y in 𝓝ˢ {y | s y = 0}, (s + ∑ i ∈ S, t i) y = s y :=
+  eventually_nhdsSet_iff_forall.2 fun _ hy ↦
+    D.eventually_add_sum_apply_eq_self s hk hr ht fun i hi hyi ↦
+      Set.disjoint_left.1 (hZ i hi) hyi hy
+
+omit [T2Space M] in
+/-- **The zeros of a section plus a sum supported on disjoint chart balls, ball by ball.** Let
+each `t i`, `i ∈ S`, vanish off the image under `(D.chart k (x i)).symm` of the ball of radius
+`r`, the images of the closed balls of radius `r` being pairwise disjoint. If, for each `i ∈ S`,
+the sections `s + t i` and `s` vanish at the same points of the image of the ball of `i`, then
+`s + ∑ i ∈ S, t i` and `s` have the same zero set. -/
+theorem setOf_add_sum_apply_eq_zero_of_forall_mem_ball (s : Π y, V y)
+    (ht : ∀ i ∈ S, ∀ y ∉ (D.chart k (x i)).symm '' ball 0 r, t i y = 0)
+    (hd : (S : Set κ).PairwiseDisjoint fun i ↦ (D.chart k (x i)).symm '' closedBall 0 r)
+    (hst : ∀ i ∈ S, ∀ y ∈ (D.chart k (x i)).symm '' ball 0 r, (s + t i) y = 0 ↔ s y = 0) :
+    {y | (s + ∑ i ∈ S, t i) y = 0} = {y | s y = 0} := by
+  ext y
+  simp only [Set.mem_ofPred_eq]
+  by_cases h : ∃ i ∈ S, y ∈ (D.chart k (x i)).symm '' ball 0 r
+  · obtain ⟨i, hi, hyi⟩ := h
+    rw [Pi.add_apply, D.sum_apply_eq_of_mem ht hd hi (Set.image_mono ball_subset_closedBall hyi),
+      ← Pi.add_apply]
+    exact hst i hi y hyi
+  · push Not at h
+    rw [Pi.add_apply, Finset.sum_apply, Finset.sum_eq_zero fun i hi ↦ ht i hi y (h i hi),
+      add_zero]
+
+omit [T2Space M] in
+/-- **The zeros of a section plus a sum supported on disjoint chart balls.** Let each `t i`,
+`i ∈ S`, vanish off the image under `(D.chart k (x i)).symm` of the ball of radius `r`, and let
+the images `K i` of the closed balls of radius `r` be pairwise disjoint and miss the zero set of
+`s`. If, for each `i ∈ S`, the section `s + t i` has no zero on `K i`, then `s + ∑ i ∈ S, t i`
+and `s` have the same zero set. -/
+theorem setOf_add_sum_apply_eq_zero (s : Π y, V y)
+    (ht : ∀ i ∈ S, ∀ y ∉ (D.chart k (x i)).symm '' ball 0 r, t i y = 0)
+    (hd : (S : Set κ).PairwiseDisjoint fun i ↦ (D.chart k (x i)).symm '' closedBall 0 r)
+    (hZ : ∀ i ∈ S, Disjoint ((D.chart k (x i)).symm '' closedBall 0 r) {y | s y = 0})
+    (hne : ∀ i ∈ S, ∀ y ∈ (D.chart k (x i)).symm '' closedBall 0 r, (s + t i) y ≠ 0) :
+    {y | (s + ∑ i ∈ S, t i) y = 0} = {y | s y = 0} :=
+  D.setOf_add_sum_apply_eq_zero_of_forall_mem_ball s ht hd fun i hi y hy ↦
+    have hy' := Set.image_mono ball_subset_closedBall hy
+    iff_of_false (hne i hi y hy') fun h ↦ Set.disjoint_left.1 (hZ i hi) hy' h
 
 end Germ
 
@@ -201,8 +271,8 @@ theorem jetNorm_sum_le_of_pairwiseDisjoint (hk : k₀ ≤ k) (n : ℕ) (hr : r <
     D.jetNorm k n (∑ i ∈ S, t i) y ≤ C := by
   by_cases h : ∃ i ∈ S, y ∈ (D.chart k (x i)).symm '' closedBall 0 r
   · obtain ⟨i, hi, hyi⟩ := h
-    rw [D.jetNorm_sum_eq hk n hr ht hi fun j hj hji hyj ↦
-      Set.disjoint_left.1 (hd hj hi hji) hyj hyi]
+    rw [D.jetNorm_congr_of_eventuallyEq hk n
+      (D.eventually_sum_apply_eq_of_mem hk hr ht hd hi hyi)]
     exact hb i hi
   · push Not at h
     rw [D.jetNorm_sum_eq_zero hk n hr ht h]
