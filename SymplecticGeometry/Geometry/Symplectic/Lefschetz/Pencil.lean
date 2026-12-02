@@ -194,16 +194,19 @@ open Module CategoryTheory MonoidalCategory
 
 attribute [local instance] MonoidalPreadditive.monoidalLinearInt
 
-variable {F : Type} [NormedAddCommGroup F] [NormedSpace ℝ F] {I : ModelWithCorners ℝ F F}
-  {M : Type} [TopologicalSpace M] [ChartedSpace F M] [IsManifold I ∞ M] [T2Space M]
-  [CompactSpace M] {σ : SmoothTwoForm I M} {B : Finset M} {π : B.complOpens → ℙ ℂ (Fin 2 → ℂ)}
-  {X : Type} [TopologicalSpace X] [ChartedSpace (Fin 2 → ℂ) X]
+variable {X : Type} [TopologicalSpace X] [ChartedSpace (Fin 2 → ℂ) X]
   [IsManifold 𝓘(ℝ, Fin 2 → ℂ) ∞ X] [T2Space X] [CompactSpace X]
   {σ' : SmoothTwoForm 𝓘(ℝ, Fin 2 → ℂ) X} {J' : SmoothAlmostComplexStructure 𝓘(ℝ, Fin 2 → ℂ) X}
-  {π' : X → ℙ ℂ (Fin 2 → ℂ)} {β : X → M} {E : Set X}
+  {π' : X → ℙ ℂ (Fin 2 → ℂ)} {E : Set X}
+  {F : Type} [NormedAddCommGroup F] [NormedSpace ℝ F] {H : Type} [TopologicalSpace H]
+  {M : Type} [TopologicalSpace M] [T2Space M] {B : Finset M}
+  {π : B.complOpens → ℙ ℂ (Fin 2 → ℂ)} {β : X → M}
 
-omit [IsManifold I ∞ M] [CompactSpace M] [IsManifold 𝓘(ℝ, Fin 2 → ℂ) ∞ X] [T2Space X]
-  [CompactSpace X] in
+section Model
+
+variable [ChartedSpace H M] {I : ModelWithCorners ℝ F H}
+
+omit [IsManifold 𝓘(ℝ, Fin 2 → ℂ) ∞ X] [T2Space X] [CompactSpace X] in
 /-- Let `β : X → M` carry a set `E` onto `B`, with `π' = π ∘ β` off `E`, and map the critical
 points of `π'` to critical points of `π`. Then every critical value of `π'` is a critical value
 of `π`; so every regular value of `π` is one of `π'`. -/
@@ -221,6 +224,39 @@ theorem image_criticalSet_subset_of_mapsTo
   obtain ⟨y', hy', hπy'⟩ := hπ x hxE
   obtain rfl : y' = y := Subtype.ext (hy'.trans hyx.symm)
   exact ⟨y', hy, hπy'.symm⟩
+
+/-- **Connectedness passes between regular fibre closures.** Let `π` be a map on the complement
+of a finite set `B` of a Hausdorff manifold `M` with any model `I`, and `π' : X → ℂℙ¹` a
+Lefschetz fibration of a compact Hausdorff four-manifold `X`, related by a map `β : X → M` as
+`SymplecticGeometry.IsNormalizedBaseData.exists_blowup_isLefschetzFibration` relates them:
+`π' = π ∘ β` off a set `E` with `β '' E = B`, `β` maps critical points of `π'` to critical points
+of `π`, and the fibres of `π'` over `t₀` and `t` are homeomorphic to the fibre closures of `π`
+over them. If the fibre closure of `π` over one regular value `t₀` of `π` is connected, then so is
+the fibre closure over every regular value `t` of `π`. -/
+theorem isConnected_fiberClosure_of_isConnected (hπ' : IsLefschetzFibration σ' J' π')
+    (hE : β '' E = B) (hπ : ∀ x ∉ E, ∃ y : B.complOpens, (y : M) = β x ∧ π' x = π y)
+    (hcrit : MapsTo β (criticalSet 𝓘(ℝ, Fin 2 → ℂ) 𝓘(ℝ, Fin 1 → ℂ) π')
+      (Subtype.val '' criticalSet I 𝓘(ℝ, Fin 1 → ℂ) π))
+    {t₀ t : ℙ ℂ (Fin 2 → ℂ)} (hfib₀ : Nonempty (π' ⁻¹' {t₀} ≃ₜ fiberClosure B π t₀))
+    (hfib : Nonempty (π' ⁻¹' {t} ≃ₜ fiberClosure B π t))
+    (ht₀ : IsRegularValue I 𝓘(ℝ, Fin 1 → ℂ) π t₀)
+    (ht : IsRegularValue I 𝓘(ℝ, Fin 1 → ℂ) π t)
+    (hconn : IsConnected (fiberClosure B π t₀)) : IsConnected (fiberClosure B π t) := by
+  have hsub := image_criticalSet_subset_of_mapsTo hE hπ hcrit
+  have ht₀' := ht₀.of_image_criticalSet_subset hsub
+  have ht' := ht.of_image_criticalSet_subset hsub
+  obtain ⟨e₀⟩ := hfib₀
+  obtain ⟨e⟩ := hfib
+  -- The regular fibres of `π'` over `t` and `t₀` are homeomorphic.
+  obtain ⟨e₁⟩ := hπ'.nonempty_homeomorph_fiber ht' ht₀'
+  have f : fiberClosure B π t ≃ₜ fiberClosure B π t₀ := e.symm.trans (e₁.trans e₀)
+  have : ConnectedSpace (fiberClosure B π t₀) := isConnected_iff_connectedSpace.1 hconn
+  exact isConnected_iff_connectedSpace.2 (f.connectedSpace_iff.2 this)
+
+end Model
+
+variable [ChartedSpace F M] {I : ModelWithCorners ℝ F F} [IsManifold I ∞ M] [CompactSpace M]
+  {σ : SmoothTwoForm I M}
 
 /-- **The number of critical points of the fibration on the blowup.** Let `M` be a compact
 Hausdorff manifold of finite CW type, modelled on a four-dimensional real vector space `F` by a
@@ -312,53 +348,16 @@ theorem card_criticalPoints [FiniteDimensional ℝ F] [I.Boundaryless] [FiniteCW
 
 end CriticalPoints
 
-section Connected
-
-variable {M : Type} [TopologicalSpace M] [ChartedSpace (Fin 2 → ℂ) M]
-  [IsManifold 𝓘(ℝ, Fin 2 → ℂ) ∞ M] [T2Space M] [CompactSpace M]
-  {σ : SmoothTwoForm 𝓘(ℝ, Fin 2 → ℂ) M} {B : Finset M} {π : B.complOpens → ℙ ℂ (Fin 2 → ℂ)}
-  {X : Type} [TopologicalSpace X] [ChartedSpace (Fin 2 → ℂ) X]
-  [IsManifold 𝓘(ℝ, Fin 2 → ℂ) ∞ X] [T2Space X] [CompactSpace X]
-  {σ' : SmoothTwoForm 𝓘(ℝ, Fin 2 → ℂ) X} {J' : SmoothAlmostComplexStructure 𝓘(ℝ, Fin 2 → ℂ) X}
-  {π' : X → ℙ ℂ (Fin 2 → ℂ)} {β : X → M} {E : Set X}
-
-omit [IsManifold 𝓘(ℝ, Fin 2 → ℂ) ∞ M] [CompactSpace M] in
-/-- **Connectedness passes between regular fibre closures.** Let `π` be a map on the complement
-of a finite set `B` of a four-manifold `M`, modelled on `Fin 2 → ℂ`, and `π' : X → ℂℙ¹` a
-Lefschetz fibration of a compact Hausdorff four-manifold `X`, related by a map `β : X → M` as
-`SymplecticGeometry.IsNormalizedBaseData.exists_blowup_isLefschetzFibration` relates them:
-`π' = π ∘ β` off a set `E` with `β '' E = B`, `β` maps critical points of `π'` to critical points
-of `π`, and the fibres of `π'` over `t₀` and `t` are homeomorphic to the fibre closures of `π`
-over them. If the fibre closure of `π` over one regular value `t₀` of `π` is connected, then so is
-the fibre closure over every regular value `t` of `π`. -/
-theorem isConnected_fiberClosure_of_isConnected (hπ' : IsLefschetzFibration σ' J' π')
-    (hE : β '' E = B) (hπ : ∀ x ∉ E, ∃ y : B.complOpens, (y : M) = β x ∧ π' x = π y)
-    (hcrit : MapsTo β (criticalSet 𝓘(ℝ, Fin 2 → ℂ) 𝓘(ℝ, Fin 1 → ℂ) π')
-      (Subtype.val '' criticalSet 𝓘(ℝ, Fin 2 → ℂ) 𝓘(ℝ, Fin 1 → ℂ) π))
-    {t₀ t : ℙ ℂ (Fin 2 → ℂ)} (hfib₀ : Nonempty (π' ⁻¹' {t₀} ≃ₜ fiberClosure B π t₀))
-    (hfib : Nonempty (π' ⁻¹' {t} ≃ₜ fiberClosure B π t))
-    (ht₀ : IsRegularValue 𝓘(ℝ, Fin 2 → ℂ) 𝓘(ℝ, Fin 1 → ℂ) π t₀)
-    (ht : IsRegularValue 𝓘(ℝ, Fin 2 → ℂ) 𝓘(ℝ, Fin 1 → ℂ) π t)
-    (hconn : IsConnected (fiberClosure B π t₀)) : IsConnected (fiberClosure B π t) := by
-  have hsub := image_criticalSet_subset_of_mapsTo hE hπ hcrit
-  have ht₀' := ht₀.of_image_criticalSet_subset hsub
-  have ht' := ht.of_image_criticalSet_subset hsub
-  obtain ⟨e₀⟩ := hfib₀
-  obtain ⟨e⟩ := hfib
-  -- The regular fibres of `π'` over `t` and `t₀` are homeomorphic.
-  obtain ⟨e₁⟩ := hπ'.nonempty_homeomorph_fiber ht' ht₀'
-  have f : fiberClosure B π t ≃ₜ fiberClosure B π t₀ := e.symm.trans (e₁.trans e₀)
-  have : ConnectedSpace (fiberClosure B π t₀) := isConnected_iff_connectedSpace.1 hconn
-  exact isConnected_iff_connectedSpace.2 (f.connectedSpace_iff.2 this)
-
 /-- **Every regular fibre closure of a pencil is connected once one is.** Let `M` be a compact
 connected Hausdorff four-manifold, modelled on `Fin 2 → ℂ`, `σ` symplectic, and `π` a Lefschetz
 pencil for `(σ, J)` with base locus `B` and normalized base data. If the fibre closure of `π`
 over one regular value `t₀` of `π` is connected, then so is the fibre closure over every regular
 value `t` of `π`. -/
-theorem IsNormalizedBaseData.isConnected_fiberClosure_of_isConnected [ConnectedSpace M]
-    {J : SmoothAlmostComplexStructure 𝓘(ℝ, Fin 2 → ℂ) M} {δ : ℝ}
-    {ψ : M → StdSpace (Fin 2) → M} {g : M → GL (Fin 2) ℂ} (hσ : σ.IsSymplectic)
+theorem IsNormalizedBaseData.isConnected_fiberClosure_of_isConnected {M : Type}
+    [TopologicalSpace M] [ChartedSpace (Fin 2 → ℂ) M] [IsManifold 𝓘(ℝ, Fin 2 → ℂ) ∞ M] [T2Space M]
+    [CompactSpace M] [ConnectedSpace M] {σ : SmoothTwoForm 𝓘(ℝ, Fin 2 → ℂ) M} {B : Finset M}
+    {π : B.complOpens → ℙ ℂ (Fin 2 → ℂ)} {J : SmoothAlmostComplexStructure 𝓘(ℝ, Fin 2 → ℂ) M}
+    {δ : ℝ} {ψ : M → StdSpace (Fin 2) → M} {g : M → GL (Fin 2) ℂ} (hσ : σ.IsSymplectic)
     (hP : IsLefschetzPencil σ J B π) (hD : IsNormalizedBaseData σ J B π δ ψ g)
     {t₀ t : ℙ ℂ (Fin 2 → ℂ)} (ht₀ : IsRegularValue 𝓘(ℝ, Fin 2 → ℂ) 𝓘(ℝ, Fin 1 → ℂ) π t₀)
     (ht : IsRegularValue 𝓘(ℝ, Fin 2 → ℂ) 𝓘(ℝ, Fin 1 → ℂ) π t)
@@ -368,7 +367,6 @@ theorem IsNormalizedBaseData.isConnected_fiberClosure_of_isConnected [ConnectedS
   exact SymplecticGeometry.isConnected_fiberClosure_of_isConnected hπ' hβ.image_eq hπ hcrit.mapsTo
     ((hfib t₀).elim fun e _ ↦ ⟨e⟩) ((hfib t).elim fun e _ ↦ ⟨e⟩) ht₀ ht hconn
 
-end Connected
 
 end SymplecticGeometry
 
