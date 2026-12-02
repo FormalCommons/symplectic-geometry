@@ -21,6 +21,7 @@ import SymplecticGeometry.Analysis.SpecialFunctions.Pow.Asymptotics
 import SymplecticGeometry.Geometry.Manifold.Morse.Hessian
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.CovariantDerivative.Linearization
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.CauchyRiemann.Metric
+import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.ChartChange
 import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.ChartHessian
 import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.ChartTransition
 import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.Chart
@@ -105,6 +106,19 @@ has the smaller operator norm
 (`CovariantDerivative.apply_eq_sectionLinearization`), so the linearization is surjective
 (`SymplecticGeometry.IsUniformlyTransverse.eventually_surjective_sectionLinearization`), which is
 the transversality hypothesis of the tube and Morse–Bott results on the zero set.
+
+Where the `(1,0)`-part of `powerConnection α k (s k)` vanishes, the second term of the
+maximum in `IsUniformlyTransverse` is zero, so for `η > 0` and `k` large the norm of `s k` there
+is at least `η`
+(`SymplecticGeometry.IsUniformlyTransverse.eventually_le_norm_of_oneZeroPart_eq_zero`). The
+readings of `s k` are uniformly Lipschitz on a ball of fixed radius, so around a centre where
+`η ≤ ‖s k‖` their norm is at least `η / 2` on that ball
+(`IsAsymptoticallyHolomorphic.exists_eventually_half_le_norm_reading`, in the namespace
+`SymplecticGeometry.RescaledUnitaryCharts`). Hence a closed chart ball of fixed radius around a
+zero of the `(1,0)`-part has `η / 2 ≤ ‖s k‖` and misses the zero set of `s k`
+(`IsUniformlyTransverse.exists_eventually_half_le_norm_chart_symm_of_oneZeroPart_eq_zero` and
+`IsUniformlyTransverse.exists_eventually_disjoint_image_closedBall_of_oneZeroPart_eq_zero`, in
+the namespace `SymplecticGeometry`).
 
 The inequality between the two parts is also stated by itself, with the `(1,0)`- and
 `(0,1)`-parts written as `TauCeti.complexLinearPartContinuousLinearMap` and
@@ -231,6 +245,20 @@ theorem le_norm_of_mem_criticalPoints_of_le_transversalityQuantity {k : ℕ}
   · exact h
   · rw [heq] at h
     exact absurd h hd.not_ge
+
+omit [FiniteDimensional ℝ E] [CompactSpace M]
+  [IsContinuousRiemannianBundle E (fun x : M ↦ TangentSpace I x)] in
+/-- **Norm at least `η` where the `(1,0)`-part vanishes.** Let `s` be a section of
+`PowerBundle P k` and `η > 0` at most the transversality quantity of `s` at `x`. If the
+`(1,0)`-part of `powerConnection α k s x` vanishes, then `η ≤ ‖s x‖`. -/
+theorem le_norm_of_oneZeroPart_eq_zero_of_le_transversalityQuantity {k : ℕ}
+    {s : Π y, PowerBundle P k y} {x : M} {η : ℝ} (hη : 0 < η)
+    (ht : η ≤ transversalityQuantity J α k s x)
+    (h0 : J.oneZeroPart (powerConnection α k s x) = 0) : η ≤ ‖s x‖ := by
+  rcases (le_transversalityQuantity_iff k s x).1 ht with h | h
+  · exact h
+  · simp only [h0] at h
+    exact absurd (h.trans_eq (by simp)) hη.not_ge
 
 omit [FiniteDimensional ℝ E] [CompactSpace M]
   [IsContinuousRiemannianBundle E (fun x : M ↦ TangentSpace I x)] in
@@ -507,6 +535,69 @@ theorem IsUniformlyTransverse.le_norm_of_mem_criticalPoints
     D.eventually_rpow_mul_norm_zeroOnePart_powerConnection_lt hJ hα hρ₀ hs hη]
     with k hk hsk x hdiff hx hcrit
   exact le_norm_of_mem_criticalPoints_of_le_transversalityQuantity (hk x) (hsk x) hdiff hx hcrit
+
+omit [FiniteDimensional ℝ E] [CompactSpace M]
+  [IsContinuousRiemannianBundle E (fun x : M ↦ TangentSpace I x)] in
+/-- **Uniformly transverse sequences have norm at least `η` where the `(1,0)`-part vanishes.**
+If `s` is uniformly transverse with constant `η > 0`, then for `k` large, at every point `x` where
+the `(1,0)`-part of `powerConnection α k (s k) x` vanishes, `η ≤ ‖s k x‖`. -/
+theorem IsUniformlyTransverse.eventually_le_norm_of_oneZeroPart_eq_zero {η : ℝ} (hη : 0 < η)
+    {s : ∀ k : ℕ, Π y, PowerBundle P k y} (ht : IsUniformlyTransverse J α η s) :
+    ∀ᶠ k : ℕ in Filter.atTop, ∀ x : M,
+      J.oneZeroPart (powerConnection α k (s k) x) = 0 → η ≤ ‖s k x‖ := by
+  filter_upwards [isUniformlyTransverse_def.1 ht] with k hk x h0
+  exact le_norm_of_oneZeroPart_eq_zero_of_le_transversalityQuantity hη (hk x) h0
+
+omit [FiniteDimensional ℝ E] [CompactSpace M]
+  [IsContinuousRiemannianBundle E (fun x : M ↦ TangentSpace I x)] in
+/-- **Chart balls around the zeros of the `(1,0)`-part stay away from the zero set.** Let `M` be
+a Hausdorff boundaryless manifold with the metric `g(v, w) = σ(v, J w)` of a compatible
+pair, `α` a connection form and `D` rescaled unitary charts of radius `ρ₀ > 0`. If `s` is
+asymptotically holomorphic for `D` and uniformly transverse with constant `η > 0`, there is
+`r > 0` such that, for `k` large, at every point `a` where the `(1,0)`-part of
+`powerConnection α k (s k) a` vanishes and every `z` in the closed ball of radius `r`, we have
+`η / 2 ≤ ‖s k ((D.chart k a).symm z)‖`. -/
+theorem IsUniformlyTransverse.exists_eventually_half_le_norm_chart_symm_of_oneZeroPart_eq_zero
+    [T2Space M] [I.Boundaryless] (D : RescaledUnitaryCharts P σ J α ι k₀ ρ₀)
+    (hg : ∀ (y : M) (v w : TangentSpace I y), inner ℝ v w = σ.eval₂ y v (J y w))
+    (hJ : σ.Compatible J) (hα : IsCircleConnectionForm α) (hρ₀ : 0 < ρ₀) {η : ℝ} (hη : 0 < η)
+    {s : ∀ k : ℕ, Π y, PowerBundle P k y} (hs : D.IsAsymptoticallyHolomorphic s)
+    (ht : IsUniformlyTransverse J α η s) :
+    ∃ r > 0, ∀ᶠ k : ℕ in Filter.atTop, ∀ a : M,
+      J.oneZeroPart (powerConnection α k (s k) a) = 0 →
+      ∀ z ∈ Metric.closedBall (0 : StdSpace ι) r, η / 2 ≤ ‖s k ((D.chart k a).symm z)‖ := by
+  obtain ⟨R, hR, hlow⟩ := hs.exists_eventually_half_le_norm_reading D hg hJ hα hρ₀ hη
+  refine ⟨R / 2, half_pos hR, ?_⟩
+  filter_upwards [hlow, ht.eventually_le_norm_of_oneZeroPart_eq_zero hη] with k hk hk₁ a ha z hz
+  rw [← D.norm_reading]
+  exact hk a (hk₁ a ha) z (Metric.closedBall_subset_ball (half_lt_self hR) hz)
+
+omit [FiniteDimensional ℝ E] [CompactSpace M]
+  [IsContinuousRiemannianBundle E (fun x : M ↦ TangentSpace I x)] in
+/-- **Chart balls around the zeros of the `(1,0)`-part miss the zero set.** Under the hypotheses
+of `IsUniformlyTransverse.exists_eventually_half_le_norm_chart_symm_of_oneZeroPart_eq_zero`, there
+is `r > 0` such that, for `k` large, at every point `a` where the `(1,0)`-part of
+`powerConnection α k (s k) a` vanishes, the image of the closed ball of radius `r` under
+`(D.chart k a).symm` is disjoint from the zero set `{y | s k y = 0}`. -/
+theorem IsUniformlyTransverse.exists_eventually_disjoint_image_closedBall_of_oneZeroPart_eq_zero
+    [T2Space M] [I.Boundaryless] (D : RescaledUnitaryCharts P σ J α ι k₀ ρ₀)
+    (hg : ∀ (y : M) (v w : TangentSpace I y), inner ℝ v w = σ.eval₂ y v (J y w))
+    (hJ : σ.Compatible J) (hα : IsCircleConnectionForm α) (hρ₀ : 0 < ρ₀) {η : ℝ} (hη : 0 < η)
+    {s : ∀ k : ℕ, Π y, PowerBundle P k y} (hs : D.IsAsymptoticallyHolomorphic s)
+    (ht : IsUniformlyTransverse J α η s) :
+    ∃ r > 0, ∀ᶠ k : ℕ in Filter.atTop, ∀ a : M,
+      J.oneZeroPart (powerConnection α k (s k) a) = 0 →
+      Disjoint ((D.chart k a).symm '' Metric.closedBall (0 : StdSpace ι) r)
+        {y | s k y = 0} := by
+  obtain ⟨r, hr, hlow⟩ :=
+    ht.exists_eventually_half_le_norm_chart_symm_of_oneZeroPart_eq_zero D hg hJ hα hρ₀ hη hs
+  refine ⟨r, hr, ?_⟩
+  filter_upwards [hlow] with k hk a ha
+  rw [Set.disjoint_left]
+  rintro _ ⟨z, hz, rfl⟩ (h0 : s k _ = 0)
+  have := hk a ha z hz
+  rw [h0, norm_zero] at this
+  linarith
 
 /-- **The `(0,1)`-part is smaller than the `(1,0)`-part at the zeros of uniformly transverse
 sequences.** Let `M` be compact, with a continuous Riemannian metric, `σ` compatible with `J`, `α`
