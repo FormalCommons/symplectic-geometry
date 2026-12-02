@@ -161,6 +161,7 @@ uniformly transverse, with `η - ε` in place of `η`
 * [D. Auroux, *A remark about Donaldson's construction of symplectic submanifolds*][Auroux2002],
   Lemma 1
 * [S. K. Donaldson, *Lefschetz pencils on symplectic manifolds*][Donaldson1999]
+* [E. Giroux, *Remarks on Donaldson's symplectic submanifolds*][Giroux2017], Section B
 -/
 
 public section
@@ -735,17 +736,10 @@ theorem norm_zeroOnePart_powerConnection_chart_symm_apply_eq
     (v : TangentSpace I ((D.chart k x).symm z)) :
     ‖J.zeroOnePart (powerConnection α k s ((D.chart k x).symm z)) v‖ =
       ‖D.dbarReading k x s z (mvfderiv I (D.chart k x) ((D.chart k x).symm z) v)‖ := by
-  have hzt := D.ball_subset_target hk x hz
-  have hv := (D.chart k x).mfderiv_symm_apply_mvfderiv_apply (by simp)
-    ((D.chart k x).map_target hzt) v
-  rw [(D.chart k x).right_inv hzt] at hv
-  have h := D.zeroOnePart_powerConnection_chart_symm_apply hα hk hz hs
-    (mvfderiv I (D.chart k x) ((D.chart k x).symm z) v)
-  calc _ = ‖J.zeroOnePart (powerConnection α k s ((D.chart k x).symm z))
-          (mfderiv 𝓘(ℝ, StdSpace ι) I (D.chart k x).symm z
-            (mvfderiv I (D.chart k x) ((D.chart k x).symm z) v))‖ :=
-        congrArg (fun w ↦ ‖J.zeroOnePart (powerConnection α k s ((D.chart k x).symm z)) w‖) hv.symm
-    _ = _ := by rw [h, AssociatedBundle.norm_mk, LinearIsometryEquiv.norm_map]
+  conv_lhs => rw [← (D.chart k x).mfderiv_symm_apply_mvfderiv_apply_of_mem_target (by simp)
+    (D.ball_subset_target hk x hz) v]
+  rw [D.zeroOnePart_powerConnection_chart_symm_apply hα hk hz hs, AssociatedBundle.norm_mk,
+    LinearIsometryEquiv.norm_map]
 
 /-- **`∂ s` at a point of a chart, through the derivative of the chart.** For `k₀ ≤ k`, at a point
 `z` of the ball of radius `ρ₀ * √k` where the reading of `s` is differentiable, the `(1,0)`-part
@@ -761,17 +755,10 @@ theorem norm_oneZeroPart_powerConnection_chart_symm_apply_eq
     ‖J.oneZeroPart (powerConnection α k s ((D.chart k x).symm z)) v‖ =
       ‖modelDelWith (J.chartPushforward (D.chart k x).toOpenPartialHomeomorph)
           (D.reading k x s) z (mvfderiv I (D.chart k x) ((D.chart k x).symm z) v)‖ := by
-  have hzt := D.ball_subset_target hk x hz
-  have hv := (D.chart k x).mfderiv_symm_apply_mvfderiv_apply (by simp)
-    ((D.chart k x).map_target hzt) v
-  rw [(D.chart k x).right_inv hzt] at hv
-  have h := D.norm_oneZeroPart_powerConnection_chart_symm_apply hα hk hz hs
-    (mvfderiv I (D.chart k x) ((D.chart k x).symm z) v)
-  calc _ = ‖J.oneZeroPart (powerConnection α k s ((D.chart k x).symm z))
-          (mfderiv 𝓘(ℝ, StdSpace ι) I (D.chart k x).symm z
-            (mvfderiv I (D.chart k x) ((D.chart k x).symm z) v))‖ :=
-        congrArg (fun w ↦ ‖J.oneZeroPart (powerConnection α k s ((D.chart k x).symm z)) w‖) hv.symm
-    _ = _ := by rw [h, modelDelWith_apply_eq_complexLinearPart, connectionReading_def]
+  conv_lhs => rw [← (D.chart k x).mfderiv_symm_apply_mvfderiv_apply_of_mem_target (by simp)
+    (D.ball_subset_target hk x hz) v]
+  rw [D.norm_oneZeroPart_powerConnection_chart_symm_apply hα hk hz hs,
+    modelDelWith_apply_eq_complexLinearPart, connectionReading_def]
 
 /-- **Where `∂ s` vanishes at a point of a chart.** For `k₀ ≤ k`, at a point `z` of the ball of
 radius `ρ₀ * √k` where the reading of `s` is differentiable, the `(1,0)`-part `J.oneZeroPart` of
@@ -1071,8 +1058,6 @@ theorem norm_zeroOnePart_powerConnection_chart_symm_le_of_modelDelWith
   D.opNorm_le_mul_opNorm_of_norm_apply_eq hg hk x hz ht hκ
     (D.norm_zeroOnePart_powerConnection_chart_symm_apply_eq hα hk hz hs)
     (D.norm_oneZeroPart_powerConnection_chart_symm_apply_eq hα hk hz hs) h
-
-
 
 /-- **The rescaled `∂ s` at the centre of a chart, for the metric of `(σ, J)`.** Let the metric
 of `M` be `g(u, w) = σ(u, J w)`. For `k₀ ≤ k` with `k ≠ 0` and `ρ₀ > 0`, if the reading of `s` in

@@ -420,9 +420,7 @@ theorem norm_delReading_zero [RiemannianBundle (fun x : M ↦ TangentSpace I x)]
 `‖J.zeroOnePart (powerConnection α k s y)‖ ≤
 √(card ι) * κ * ‖J.oneZeroPart (powerConnection α k s y)‖`: the reading of `∂ s` is the vector
 of values of the model `∂` on the `e_i`, whose norm is at most `√(card ι)` times the operator
-norm of that model `∂` (`SymplecticGeometry.norm_stdFrameCoords_apply_le`). Where the reading of
-`∂ s` vanishes, so does the `(1,0)`-part, by
-`SymplecticGeometry.RescaledUnitaryCharts.delReading_eq_zero_iff`. -/
+norm of that model `∂` (`SymplecticGeometry.norm_stdFrameCoords_apply_le`). -/
 theorem norm_zeroOnePart_powerConnection_chart_symm_le_of_delReading
     [RiemannianBundle (fun x : M ↦ TangentSpace I x)]
     (hg : ∀ (y : M) (v w : TangentSpace I y), inner ℝ v w = σ.eval₂ y v (J y w))
