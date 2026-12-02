@@ -54,6 +54,8 @@ the count reads `χ(X) = 4 - 4g + ℓ`.
 
 * `SymplecticGeometry.IsLefschetzFibration.nonempty_diffeomorph_fiber`: any two regular fibres of
   a Lefschetz fibration on a compact manifold are diffeomorphic.
+* `SymplecticGeometry.IsLefschetzFibration.nonempty_homeomorph_fiber`: the same, as topological
+  spaces.
 * `SymplecticGeometry.IsLefschetzFibration.eulerChar_eq`: `χ(X) = 2 χ(F) + ℓ` for a connected
   regular fibre `F` and `ℓ` critical points.
 * `SymplecticGeometry.IsLefschetzFibration.eulerChar_eq_four_sub_four_mul_surfaceGenus`: in real
@@ -102,6 +104,19 @@ theorem nonempty_diffeomorph_fiber (h : IsLefschetzFibration ω J π) {y₀ y₁
   h.contMDiff.nonempty_diffeomorph_fiber_of_isProperMap h.contMDiff.continuous.isProperMap
     ⟨_, h.isOpen_regularValue⟩ h.isConnected_regularValue.isPreconnected (fun _ hy ↦ hy) h₀ h₁
 
+/-- **The regular fibres of a Lefschetz fibration are homeomorphic.** Let `π : X → ℂℙ¹` be a
+Lefschetz fibration of a compact Hausdorff manifold without boundary, modelled on a
+finite-dimensional space. Then the fibres of `π` over any two regular values, with the subspace
+topology, are homeomorphic. -/
+theorem nonempty_homeomorph_fiber (h : IsLefschetzFibration ω J π) {y₀ y₁ : ℙ ℂ (Fin 2 → ℂ)}
+    (h₀ : IsRegularValue I 𝓘(ℝ, Fin 1 → ℂ) π y₀) (h₁ : IsRegularValue I 𝓘(ℝ, Fin 1 → ℂ) π y₁) :
+    Nonempty ({x // π x = y₀} ≃ₜ {x // π x = y₁}) :=
+  letI := regularFiberChartedSpace (m := (⊤ : ℕ∞)) (by simp) h.contMDiff
+    BoundarylessManifold.isInteriorPoint h₀
+  letI := regularFiberChartedSpace (m := (⊤ : ℕ∞)) (by simp) h.contMDiff
+    BoundarylessManifold.isInteriorPoint h₁
+  (h.nonempty_diffeomorph_fiber h₀ h₁).map Diffeomorph.toHomeomorph
+
 end Fiber
 
 section EulerCharacteristic
@@ -135,12 +150,8 @@ theorem eulerChar_eq (h : IsLefschetzFibration ω J π) {y : ℙ ℂ (Fin 2 → 
   -- fibres the fibre over `c 1` is homeomorphic to it.
   have e₀ : {x // π' x = coordinatePoint 0} ≃ₜ {x // π x = y} :=
     (Homeomorph.refl X).subtype fun x ↦ by simp [π', ← hgy]
-  have e₁ : {x // π' x = coordinatePoint 1} ≃ₜ {x // π x = y} := by
-    letI := regularFiberChartedSpace (m := (⊤ : ℕ∞)) (by simp) h'.contMDiff
-      BoundarylessManifold.isInteriorPoint (hreg 0)
-    letI := regularFiberChartedSpace (m := (⊤ : ℕ∞)) (by simp) h'.contMDiff
-      BoundarylessManifold.isInteriorPoint (hreg 1)
-    exact (h'.nonempty_diffeomorph_fiber (hreg 1) (hreg 0)).some.toHomeomorph.trans e₀
+  obtain ⟨e₁'⟩ := h'.nonempty_homeomorph_fiber (hreg 1) (hreg 0)
+  have e₁ : {x // π' x = coordinatePoint 1} ≃ₜ {x // π x = y} := e₁'.trans e₀
   have hconn' (k : Fin 2) : IsConnected (π' ⁻¹' {coordinatePoint k}) := by
     have : ConnectedSpace {x // π x = y} := isConnected_iff_connectedSpace.1 hconn
     refine isConnected_iff_connectedSpace.2 ?_
