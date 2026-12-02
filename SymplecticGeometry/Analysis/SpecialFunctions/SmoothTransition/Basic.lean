@@ -15,6 +15,7 @@ import SymplecticGeometry.Order.Monotone.Basic
 import SymplecticGeometry.Topology.MetricSpace.Thickening
 public import TauCeti.Geometry.Manifold.Instances.Icc.CollaredSmoothTransition
 import TauCeti.Analysis.Calculus.Deriv.Parity
+public import TauCeti.Analysis.SpecialFunctions.LinearCutoff
 public import TauCeti.Analysis.SpecialFunctions.SmoothTransition
 
 /-!
@@ -28,6 +29,14 @@ This file collects smooth functions of one real variable built from `Real.smooth
 (`Real.smoothTransition.add_mul_mem_Icc`). The facts about the derivative of
 `Real.smoothTransition` itself are in
 `SymplecticGeometry/Analysis/SpecialFunctions/SmoothTransition/Deriv.lean`.
+
+For Tau Ceti's cutoff `TauCeti.linearCutoff L c s`, the map `x ↦ smoothTransition (c (L x - s))`
+along a linear functional `L`, it adds that the cutoff is positive where `0 < c (L x - s)`
+(`TauCeti.linearCutoff_pos`), that it has derivative `0` where `c (L x - s) ≤ 0`
+(`TauCeti.hasFDerivAt_linearCutoff_of_nonpos`), and that on `ℝ`, with `L` the identity and
+`0 ≤ c`, it is monotone (`TauCeti.monotone_linearCutoff_id`); it also tags
+`TauCeti.contDiff_linearCutoff` for `fun_prop`. For `a < b`, the cutoff
+`linearCutoff (.id ℝ ℝ) (b - a)⁻¹ a` is the smooth step from `0` on `(-∞, a]` to `1` on `[b, ∞)`.
 
 For a function `G` of class `C^n`, the product `t ↦ expNegInvGlue (t - t₀) * exp (G t)` is of
 class `C^n` (`expNegInvGlue.contDiff_sub_mul_exp`), and where `G` has derivative `G'` at `t`, its
@@ -304,6 +313,32 @@ theorem deriv_smoothLowerTruncation_pos {a b s : ℝ} (hab : a < b) (hs : a < s)
   have := sub_pos.2 hab
   have := sub_pos.2 hs
   positivity
+
+attribute [fun_prop] contDiff_linearCutoff
+
+section linearCutoff
+
+variable {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
+
+/-- The cutoff along a linear functional is positive where `0 < c (L x - s)`. -/
+theorem linearCutoff_pos {L : F →L[ℝ] ℝ} {c s : ℝ} {x : F} (hx : 0 < c * (L x - s)) :
+    0 < linearCutoff L c s x := by
+  rw [linearCutoff_def]
+  exact Real.smoothTransition.pos_of_pos hx
+
+/-- The cutoff along a linear functional has derivative `0` where `c (L x - s) ≤ 0`. -/
+theorem hasFDerivAt_linearCutoff_of_nonpos {L : F →L[ℝ] ℝ} {c s : ℝ} {x : F}
+    (hx : c * (L x - s) ≤ 0) : HasFDerivAt (linearCutoff L c s) (0 : F →L[ℝ] ℝ) x := by
+  simpa [Real.smoothTransition.deriv_of_nonpos hx] using hasFDerivAt_linearCutoff L c s x
+
+end linearCutoff
+
+/-- For a nonnegative slope `c`, the cutoff `t ↦ smoothTransition (c (t - s))` on `ℝ` is
+monotone. -/
+theorem monotone_linearCutoff_id {c : ℝ} (hc : 0 ≤ c) (s : ℝ) :
+    Monotone (linearCutoff (.id ℝ ℝ) c s) := fun t u htu ↦ by
+  simp only [linearCutoff_def, ContinuousLinearMap.coe_id', id_eq]
+  exact Real.smoothTransition.monotone (mul_le_mul_of_nonneg_left (by linarith) hc)
 
 end TauCeti
 
