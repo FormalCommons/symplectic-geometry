@@ -7438,6 +7438,241 @@ containing `ι '' closedBall 0 1`:
         motion building issue of #12910. This item defines no predicate;
         #12993 states the family with `IsMarginLeafFamily` from these.
 
+  - *The slope carried from `1 / 2` to `d_A = 3 / 2` (#13009).* The
+    second stretch of the inner part of the family of #12997: the
+    family of #13008 continued past `τ_h`, with the same formula and
+    the same schedules, the scale held at `δ'_A`, until the slope of the
+    line reaches `d_A = 3 / 2`. Only the inner part is designed here, as
+    in #13008. Write everything as in #13008, and in units of the
+    scale, `Δ d x = d * (K d - x) - (I (K d) - I x)` for the height of
+    the Struwe piece of `bendLeaf δ ℓ d` above its line at the radius
+    `x * δ`, so that `Δ d (K d) = 0`, `Δ d 1 = Ψ d - d`, and, at the
+    height where the Struwe piece has the radius `x * δ`, the line lies
+    `Δ d x * δ / d` further out (its slope over `r` is `d`). Write
+    `d̄ = min d (1 / 2)`.
+    - *Why `d_A = 3 / 2`.* `bendLeaf` keeps its width `K * δ / 10`, so
+      its join needs the horizontal gap outside the crossing zone to
+      exceed `K * δ / 10`. The worst gap is at the bottom of the Struwe
+      piece, `Δ d 1 / d`, and relative to `K d` it falls with `d`:
+      about `0.48` at `d = 1 / 2`, `0.38` at `1`, `0.20` at `3 / 2`,
+      `0.17` at `8 / 5` and `0.094` at `2` (computed numerically), so
+      at `d = 2` the width no longer fits there. Besides, at `d = 2`
+      the crossing with the lead-in of #12910 has hardly any room: the
+      point of slope `1 / 3`, at `exp (1 / 9) * δ'`, is close to the
+      start of the join at `K * δ' / 2`. At `d = 3 / 2` both hold with
+      room, and `1 / d_A ^ 2 = 4 / 9`, so the constraint
+      `1 / d_A ^ 2 ≤ 1 - 2 * ε_A` of #12999 holds for every
+      `ε_A ∈ Ioc 0 (5 / 18)`. In particular `d_A ∈ Ioc 1 2`. The Struwe
+      turn is not carried further, and nothing past `d_A` is asked of it.
+    - *`bendLeaf` past `d = 1 / 2`.* For `d ∈ Ioo 0 (8 / 5)` and
+      `82 * K * δ ≤ ℓ * d̄ ^ 3`, which for `d ≥ 1 / 2` reads
+      `656 * K * δ ≤ ℓ` (the form of #12494 at `d = 1 / 2`), *The
+      pieces* and *Margins* of #12494 hold with these changes:
+      - *The gaps.* For `d ∈ Icc (1 / 2) (8 / 5)`,
+        `Δ d x ≥ K * d / 8` on `Icc 1 (K / 2)`. As `Δ d` is concave on
+        `Ioi 1` (`∂²Δ/∂x² = -1 / (2 * x * √(log x) ^ 3)`), the two ends
+        suffice. At `K / 2`, `I K - I (K / 2) ≤ (K / 2) / √(4 / d ^ 2 - log 2)`
+        gives `Δ d (K / 2) ≥ K * d * (1 / 2 - 1 / (2 * √(4 - d ^ 2 * log 2)))`,
+        at least `K * d / 8` up to `d = 8 / 5`. At `1`: on
+        `Icc (1 / 2) (9 / 10)` by the bound
+        `I K ≤ d * K / √2 + √2 * d * √K` of #12909, which holds for every
+        `d > 0`; on `Icc (9 / 10) (8 / 5)` by a subdivision in `d`: on
+        a piece `[a, b]`, `Δ d 1 ≥ a * (K b - 1) - I (K a)`, as `K` and
+        `I ∘ K` fall with `d`, and `I (K a) = ∫ s in 0..√(log (K a)), 2 * exp (s ^ 2)`
+        is at most an upper sum of the increasing integrand. Pieces of
+        length `1 / 80` with upper sums of `40` terms suffice (checked
+        numerically, with a factor `1.05` to spare); the building issue
+        may take any finer route. So the horizontal gap is at least
+        `K * δ / 8` wherever the Struwe radius is at most `K * δ / 2`,
+        and, as before, at least `K * δ / 2` wherever it is at least
+        `2 * K * δ` (`1 / √(log x) ≤ d / 2` on `Ici K`).
+      - *The crossing zone.* `Δ d` is at least its chord on
+        `Icc (K / 2) K`, so the gap is at least `(K - x) * δ / 4` there,
+        and at least `(x - K) * δ / 2` past `K`. So the Struwe piece and
+        the line cross only at the radius `K * δ`, and they are within
+        `K * δ / 10` of each other only where the Struwe radius lies in
+        `Ioo (3 * K * δ / 5) (6 * K * δ / 5)`. On the zone where the
+        Struwe radius lies in `Icc (K * δ / 2) (2 * K * δ)`, both slopes
+        over `R` are at most `G = 3 / d` (`log 2 + 4 / d ^ 2 ≤ 9 / d ^ 2`
+        for `d ^ 2 ≤ 5 / log 2`), and both radii are at least
+        `m = K * δ / 2`, which is more than the width.
+      - *The two descriptions agree.* On `Ioo H (H + δ)` the Struwe
+        radius is at most `I⁻¹ 1 * δ < 2 * δ ≤ K * δ / 2`, so the line
+        lies at least `K * δ / 8` further out, more than the width.
+        This uses no bound on `ℓ`.
+      - *The profile is the Struwe piece* on the radii
+        `Icc (exp (1 / 9) * δ - δ / 12) (K * δ / 2)`, as in #12909, since
+        `exp (1 / 9) < K / 2` and the gap there is at least `K * δ / 8`.
+      - *Log-slope beyond the point of slope `1 / 3`*, for
+        `d ∈ Icc (1 / 2) (3 / 2)`: at most `9 / (20 * δ) < 1 / (2 * δ)`.
+        On the Struwe piece `√(log x) / x ≤ 1 / (√2 * exp (1 / 2))`;
+        where the smoothed minimum differs from the minimum, the radius
+        is at least `3 * K * δ / 5 - K * δ / 20 = 11 * K * δ / 20`
+        (`min_sub_le_smoothedMin`) and the slope at most
+        `√(log (6 / 5) + 4 / d ^ 2)`, whose ratio falls with `4 / d ^ 2`
+        and is about `0.431 / δ` at `d = 3 / 2`; on the line beyond, the
+        radius is at least `K * δ` and the log-slope at most
+        `1 / (d * K * δ)`. This replaces the bound `8 / (d * K * δ)` of
+        #12910, which needs `d * K ≥ 16`, and is all the crossing with
+        the lead-in uses of it.
+      - *Margins.* The Struwe piece by
+        `isShapeLevelMarginAt_struweShape_of_le_of_mem_Ioc` with
+        `m = ℓ` and `R = 2 * K * δ`: for `d ≥ 1 / 2`,
+        `log (2 * K) ≤ log 2 + 16 ≤ 16.7`, so its conditions follow from
+        `656 * K * δ ≤ ℓ` (`8 * 16.7 ^ (3 / 2) ≤ 546`), with
+        `ε ≥ 1 / (8 * 17.7) ≥ 1 / 150`; the line with `θ = 1 / 2`,
+        `d ^ 2 / (4 * (1 + d ^ 2)) ≥ 1 / 20`; the join with `G = 3 / d`
+        and `m = K * δ / 2`, whose cap `d ^ 2 / (2 * (d ^ 2 + 9))` is at
+        least `1 / 74`; the turn and the cylinder as in #12494, as
+        `H - 7 * δ ≥ 0`. So the margin `d̄ ^ 2 / 50` of #12494 holds at
+        every `R > 0` with `bendLeaf δ ℓ d R ≤ ℓ * d ^ 3 / 2`, for every
+        `d ∈ Ioo 0 (8 / 5)` (it is `1 / 200` for `d ≥ 1 / 2`, below
+        each of these). The slope over `R` lies in `Icc 0 (3 / d)`, and
+        on the join `ρ * |∂²ρ/∂y²| ≤ C / d̄ ^ 2`, as in #12909.
+      - *Smoothness.* `bendLeaf δ ℓ d R` is smooth in `(δ, ℓ, d, R)` on
+        `Ioi 0 × ℝ × Ioo 0 (8 / 5) × ℝ`, by the argument of #12909
+        (`H` linear in `δ` and `ℓ`, smooth in `K > 1`, `K` smooth in
+        `d > 0`, the width smooth and positive) and the agreement above.
+        Nothing in the formula changes at `d = 1 / 2`, so this is the
+        smoothness across `d = 1 / 2` that #13008 leaves here.
+      - *In `d`.* `Ψ' = K * (1 - 4 / d ^ 2) ≤ 0` on `Ioc 0 2` and
+        `Ψ'' = 32 * K / d ^ 5`, as in #13008; on `Icc (1 / 2) (3 / 2)`,
+        `|Ψ'| ≤ 15 * K` and `Ψ'' ≤ 1024 * K`. `K d` falls for every
+        `d > 0`, and `d * K d` on `Ioc 0 (2 * √2)`. The Struwe piece is
+        still moved towards the line by `d`: `∂Y/∂d = δ * Ψ' ≤ 0`, up to
+        `d = 2`, which is where the outward motion would stop by itself.
+    - *The schedules continued.* Those of #13008 in
+      `Surround/SlopeProfile.lean`, unchanged, on a longer interval: from
+      `τ_g + w` on, `s τ = (τ - τ_g) / w - κ`, `p_s` and `δ' = δ'_A` are
+      constant, and `x` grows at the rate `1 / (130 * w) = 4 * β_g * ε / θ_o`.
+      The slope `d = (d₀ ^ 4 + 4 * x) ^ (1 / 4)` reaches `3 / 2` at
+      `x_A = (81 / 16 - d₀ ^ 4) / 4 ≤ 81 / 64`, at the parameter
+      `τ_d = τ_g + w * (130 * x_A + κ)` (`slopeEndParam`, with its
+      `_def` lemma), and `8 / 5` at `x_u = ((8 / 5) ^ 4 - d₀ ^ 4) / 4`,
+      at `τ_u = τ_g + w * (130 * x_u + κ)` (`slopeUpperParam`, with its
+      `_def` lemma). On `Icc τ_h τ_d`:
+      `x ≥ x_h ≥ x₁`, so `Φ' x = θ_o` and
+      `∂ℓ_s/∂d = -θ_o * ℓ₁ γ'_A * d ^ 3`, the `ℓ d` of #12999 on the
+      whole stretch; `ℓ_s = ℓ₁ γ'_A * (1 - Φ x)`, with
+      `Φ x = θ_o * x + c_J * x₁ * (1 - κ) ≤ 81 / 32000 + 2 * d₀ ^ 6 ≤ 1 / 390`;
+      `K = exp (4 / d ^ 2) ∈ Icc (exp (16 / 9)) (exp 16)`; and
+      `r_out = θ_o * ℓ_s * d ^ 3`, which grows from
+      `θ_o * ℓ_s / 8` to `27 * θ_o * ℓ_s / 8`.
+    - *The ranges*, for `τ ∈ Icc τ_h τ_d`. `d ∈ Icc (1 / 2) (3 / 2)`,
+      `ℓ_s ∈ Icc (ℓ₁ γ'_A * (1 - 1 / 390)) (ℓ₁ γ'_A)`. The hypothesis of
+      `bendLeaf` holds with a factor about `2` to spare: `K` falls, so
+      `656 * K d * δ'_A ≤ 656 * K (1 / 2) * δ'_A`, which is at most
+      `ℓ_s τ_h / 1.9998` by *The ranges* of #13008 at `d = 1 / 2`. `ξ₀`,
+      `β`, `v` are constant, those of #13008 at `τ_h`. `Ψ` falls on
+      `Ioc 0 2`, so `ŷ_x - ℓ̂₀ * ℓ_s` is at most its value at `τ_h`,
+      and the extra fall of the height, at most `81 * θ_o / 64 < 1 / 390`
+      relative, lies within the room that #13008 found for the slope
+      carried to `2`, so `ŷ_h ∈ Icc (49 / 50) (101 / 100)`. The range of
+      labels grows by `ε * (τ_d - τ_g) ≤ 166 * θ_o / (520 * β_g)`, an
+      absolute constant at most.
+    - *The formula.* `slopeProfile` of #13008, with no change, on
+      `Ioo (τ₁ - 1 / 2) τ_u ×ˢ Ioi 0`. Its pieces on `Icc τ_h τ_d` are
+      those of #13008: the cylinder, the raised lead-in up to
+      `ŷ_x - δ̂ / 4`, the crossing on `Icc (ŷ_x - δ̂ / 4) (ŷ_x + δ̂ / 4)`,
+      which is that of #12910 by the log-slope bound above and
+      `κ₀ * δ' ≤ bendLeaf`, and then `ℓ̂₀ * bendLeaf δ'_A ℓ_s d (Y / ℓ̂₀)`:
+      the Struwe piece on the radii of `bendLeaf past d = 1 / 2`, its
+      join on the Struwe radii `Ioo (3 * K * δ'_A / 5) (6 * K * δ'_A / 5)`,
+      and the line `Y = ℓ̂₀ * (ℓ_s + d * r)`, used up to `r_out`.
+    - *The leaf at `d_A`*, at `τ_d`: the scale `δ'_A`, the slope `3 / 2`,
+      `K_A = exp (16 / 9)`, the height `ℓ_A = ℓ₁ γ'_A * (1 - Φ x_A)`,
+      the point of slope `1 / 3` at `ŷ_x τ_d`, the Struwe piece with
+      `∂ρ/∂y = √(log (ρ / δ'_A))`, at most `√(log (2 * K_A)) ≤ 1.58` up
+      to the line and `4 / 3` where it meets it, and the line of slope
+      `2 / 3` over `y` from the radius `2 * K_A * δ'_A` up to
+      `r_out = 27 * θ_o * ℓ_A / 8`. The family goes on, smooth and
+      outward, past `τ_d` up to `τ_u`, so #13010 may join on an open
+      interval around `τ_d`.
+    - *Smoothness.* `slopeProfile` is smooth in `(τ, Y)` on
+      `Ioo (τ₁ - 1 / 2) τ_u ×ˢ Ioi 0`: as in #13008, with `bendLeaf`
+      smooth for `d ∈ Ioo 0 (8 / 5)` and `d τ < 8 / 5` there. Across
+      `τ_h` nothing changes but the value of `d`.
+    - *The motion is outward.* On `Icc τ_h τ_u` the ramp is over, so
+      `∂(log G)/∂τ = x_τ * ∂(log G)/∂x` with `x_τ = 1 / (130 * w)`, and
+      the terms of #12910 are absent. The four signs of #13008 hold as
+      they are, since each uses only `Ψ' ≤ 0`, `∂K/∂x < 0` and the
+      radii of the join, all valid up to `d = 2`:
+      `∂ŷ_h/∂x ≤ -ℓ̂₀ * ℓ₁ γ'_A * θ_o ≤ -99 * θ_o / 100` on the lead-in
+      and the cylinder; `∂Y/∂x ≤ -θ_o * ℓ₁ γ'_A` on the Struwe piece;
+      `d ^ 4 * ∂r/∂x = θ_o * ℓ₁ γ'_A * d ^ 3 - r ≥ 0` on the line up to
+      `r_out`; and on the join, whose radii are at most
+      `13 * K * δ'_A / 10`, far below `r_out` (`K (1 / 2) * δ'_A` is
+      `exp (16 - 4 / d₀ ^ 2)` times `ℓ₁ γ'_A * d₀ ^ 3 / 164`), with the
+      width `K * δ'_A / 10` falling. So the motion has no inward term.
+    - *The speed*, `k = (λ - 1) / 2 + (1 / ε) * ∂(log G)/∂τ`. On
+      `Iic ŷ_h` the slope term is at least
+      `(x_τ / ε) * (99 * θ_o / 100) * 10 / (9 * β) = 4.4 * β_g / β ≥ 4`,
+      as `β ≤ β_g`, so the bounds of *The speed* of #13008 hold:
+      `k ≥ 1 / 2` where `λ ≤ 6 / 5`, `k ≥ λ / 14` elsewhere up to the
+      crossing, `k ≥ λ / 5` beyond. From above the slope term is at most
+      `C * (β_g / θ_o) * (1 + λ) / d₀ ^ 6`, as in #13008: for
+      `d ≥ 1 / 2`, `|∂d/∂x| ≤ 8`, `δ'_A * |Ψ'| / d ^ 3 ≤ 120 * K * δ'_A`
+      and `|∂K/∂x| = 8 * K / d ^ 6 ≤ 512 * K` are smaller than the
+      bounds of #13008. A power of `1 / γ_e`, so of `1 / γ`.
+    - *Second derivatives.* `x_ττ = 0` and `∂²p_s/∂τ² = 0` from
+      `τ_g + w` on; in `x` the formulas of #13008 with `Ψ'' ≤ 1024 * K`
+      and `∂²d/∂x² = -3 / d ^ 7`, of size at most `384`. So
+      `(1 / ε) ^ 2 * ∂²(log G)/∂τ²` and `(1 / ε) * Y * ∂²(log G)/∂τ∂Y`
+      are within a power of `1 / γ_e` of `k ^ 2 + 1`, uniformly in `δ₀`.
+    - *The margin* on every leaf of `Icc τ_h τ_u`, at every `Y` whose
+      radius is at most `ℓ̂₀ * r_out`, the axis included: `1 / 2` on the
+      cylinder, `1 / 30` on the lead-in, the crossing by
+      `isShapeLevelMarginAt_shapeGraphOverR_smoothedMin` with slopes at
+      most `2 / 3`, and from `ŷ_x + δ̂ / 4` on the margin `1 / 200` of
+      `bendLeaf past d = 1 / 2`, read in `Y` by
+      `IsShapeLevelMarginAt.shapeGraphOverR_rescale`; as
+      `r_out ≤ ℓ_s * d ^ 3 / 2`, it holds up to `r_out`. So every leaf
+      from `τ_h` on has the absolute margin `1 / 200`, and every leaf of
+      the inner part from `τ_g` to `τ_u` has `γ ^ 2 / 13`. The bounds on
+      each leaf of #13008 hold with `3 / d ≤ 6` for the slopes:
+      `G = 2 / γ'_A`, `ρ * |∂²ρ/∂y²| ≤ 4 * C` on the join, and
+      `Y * q_Y ≥ 12` off the standard part from the crossing on.
+    - *Not needed.* The margin of the line at every radius for `d > 1`,
+      which the text of #13009 notes, is not used: the line keeps its margin up to `r_out` by
+      `θ = 1 / 2`, and the bound `r_out` is needed anyway for the
+      outward motion.
+    - *Sources.* `CieliebakEliashberg2012`, §4.7, Propositions 4.33 and
+      4.34, with Lemma 4.31 for the Struwe piece and Proposition 4.30
+      for margins read off a shape. The choice `d_A = 3 / 2`, the gaps
+      of the Struwe turn past `d = 1 / 2` and the continuation of the
+      schedules are this design's.
+    - *Building issues*, in order, each with its blockers:
+      - The gaps of the Struwe piece for `d ∈ Icc (1 / 2) (8 / 5)`:
+        `Δ d 1 ≥ K * d / 8` and `Δ d (K / 2) ≥ K * d / 8`, the concavity
+        of `Δ d`, the crossing zone and the log-slope bound
+        `9 / (20 * δ)` (`Surround/BendLeaf.lean`, or its folder once it
+        is split), about 300 lines, blocked by the building issue of
+        #12494 for `struweShape_one_one_zero_exp_le` and the gaps, and by
+        the first building issue of #12909 (the bounds on `Ψ`).
+      - `bendLeaf` for `d ∈ Ioo 0 (8 / 5)` under
+        `82 * K * δ ≤ ℓ * min d (1 / 2) ^ 3`: the two descriptions, the
+        Struwe radii, the slope in `Icc 0 (3 / d)`, the margin
+        `min d (1 / 2) ^ 2 / 50`, smoothness on
+        `Ioi 0 × ℝ × Ioo 0 (8 / 5) × ℝ`, and the bounds in `d` above
+        (same place), about 300 lines, blocked by the first, by the
+        `bendLeaf` building issue of #12494 and by the second building
+        issue of #13008. If the building issues of #12494 and
+        #12909 are not yet built, they may state their lemmas with
+        `min d (1 / 2)` at once and this issue shrinks to the new cases.
+      - The schedules continued: `slopeEndParam` (`τ_d`) and
+        `slopeUpperParam` (`τ_u`) with their `_def` lemmas, the values of `x`, `d`, `Φ`, `ℓ_s` and
+        `r_out` there, and the ranges on `Icc τ_h τ_u`
+        (`Surround/SlopeProfile.lean`), about 150 lines, blocked by the
+        fourth building issue of #13008.
+      - `slopeProfile` on `Ioo (τ₁ - 1 / 2) τ_u`: smoothness, the
+        pieces, the bounds on each leaf, and the motion, the speed and
+        its second derivatives on `Icc τ_h τ_u`, by extending
+        `exists_slopeProfile_bounds` and `exists_slopeProfile_motion`
+        to `τ_u` (same file), about 350 lines, blocked by the second and
+        third and by the fifth and sixth building issues of #13008.
+        This item defines no predicate; #12993 states the family with
+        `IsMarginLeafFamily` from these.
+
   - *From a leaf in the sufficient form to the end leaf (#12998).* One
     explicit family of leaves over `s = y ^ 2`, `t = T σ s`, for
     `σ ∈ Icc 0 (1 / 2)`, from a leaf `T_A` in the sufficient form of
