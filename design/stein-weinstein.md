@@ -11447,19 +11447,25 @@ pull-back by `TauCeti.PrincipalBundle.pullback`), that is, the principal
 
 ```lean
 theorem exists_isStrongFilling_compl_zeroSet … :
-    ∃ (W : Type u) (_ : TopologicalSpace W)
-      (_ : ChartedSpace (EuclideanHalfSpace (n + 1)) W)
-      (_ : IsManifold (𝓡∂ (n + 1)) ∞ W) (_ : CompactSpace W)
-      (σW : SmoothTwoForm (𝓡∂ (n + 1)) W)
-      (Y : Π x, TangentSpace (𝓡∂ (n + 1)) x) (q : C(W, M))
-      (e : (𝓡∂ (n + 1)).boundary W ≃ₘ⟮𝓡 n, _⟯ S)
-      (Ψ : (𝓡∂ (n + 1)).interior W ≃ₘ⟮𝓡 (n + 1), I⟯ nonzeroOpens hs)  -- `(range ι)ᶜ`
-      (h : M → ℝ) (hh : ContMDiffOn I 𝓘(ℝ) ∞ h (nonzeroOpens hs)),
-      IsStrongFilling σW univ Y ∧
-      (∀ x, q x = Ψ x) ∧            -- `x` in the charted interior
-      Ψ pulls the restriction of `σ` back to that of `σW` ∧
-      ∀ x, q x = ι (π (e x))        -- `x` in the boundary
+    ∃ (h : M → ℝ) (hh : ContMDiffOn I 𝓘(ℝ) ∞ h (nonzeroOpens hs)),
+      tsupport h ⊆ U ∧ (∀ x, s x ≠ 0 → ‖s x‖ * ‖mvfderiv I h x‖ ≤ ε) ∧
+      HasCollapsingFilling n σ (nonzeroOpens hs) λ' (𝓘(ℝ, E').prod (𝓡 1))
+        fun v ↦ ι (π v)
 ```
+
+`HasCollapsingFilling n σ O η IS g` says: there are
+`W : Type u` with `TopologicalSpace`, `ChartedSpace (EuclideanHalfSpace (n + 1))`,
+`IsManifold (𝓡∂ (n + 1)) ∞` and `CompactSpace` instances, `σW`, `Y`, `q : C(W, M)`,
+`e : (𝓡∂ (n + 1)).boundary W ≃ₘ⟮𝓡 n, IS⟯ S` and
+`Ψ : (𝓡∂ (n + 1)).interior W ≃ₘ⟮𝓡 (n + 1), I⟯ O`, `T : ℝ` and `H : W → ℝ` with
+`IsStrongFilling σW univ Y`, `q x = Ψ x` on the charted interior, `Ψ`
+pulling the restriction of `σ` back to that of `σW` and `η` back to
+`RoughForm.interior Y σW.val`, `q x = g (e x)` on the boundary, and
+`0 < T`, `H` smooth, `H = T` on the boundary, `H < T` on the interior and
+`mvfderiv (𝓡∂ (n + 1)) H x (Y x) = 1` wherever `0 ≤ H x`.
+Here `O = nonzeroOpens hs` is `(range ι)ᶜ` and `λ'` is the corrected
+primitive of Lemma 7. The bound on `h` is for the metric
+`hc.riemannianBundle`.
 
 The interior is Tau Ceti's charted interior, as in *Weinstein/Basic.lean*
 above, and the complement is an open submanifold of `M`, so `Ψ` is a
@@ -11468,7 +11474,8 @@ issue 26, 22h also proves that `Ψ` pulls the corrected primitive
 $\lambda'$ of Lemma 7 back to Tau Ceti's primitive
 `RoughForm.interior Y σW.val` on the interior, and 26b adds the
 conditions of 26a on `h`, for a neighbourhood `U` of `Z` and an `ε > 0`
-taken as hypotheses, and the height `H : W → ℝ` with its level `T`. ∂F is
+taken as hypotheses, and the height `H : W → ℝ` with its level `T`
+inside `HasCollapsingFilling`. ∂F is
 identified with the unit circle bundle of the normal bundle by `e`,
 then `circleBundleDiffeomorph` onto the unit vectors, then the inverse of `normalSpaceEquivOfTransverseSection`, for the
 fibre metric transported along it (22a).
@@ -11624,28 +11631,33 @@ with `ι`, `S` and `π` as there:
 ```lean
 theorem exists_discBundleOpens_diffeomorph_compl_zeroSet … :
     ∃ (h : M → ℝ) (hh : ContMDiffOn I 𝓘(ℝ) ∞ h (nonzeroOpens hs)),
-      -- the conclusion of `exists_isStrongFilling_compl_zeroSet` for this `h`
-      (∃ W … q e Ψ, IsStrongFilling σW univ Y ∧ …) ∧
-      ∃ (V : TopologicalSpace.Opens M)
-        (Θ : discBundleOpens (ι *ᵖ P) k ≃ₘ⟮𝓘(ℝ, E').prod 𝓘(ℝ, PowerModel k), I⟯ V),
-        (∀ z, (Θ (discBundleZeroSection 𝓘(ℝ, E') (ι *ᵖ P) k z) : M) = ι z) ∧
+      -- the filling conclusion of `exists_isStrongFilling_compl_zeroSet` for this `h`
+      HasCollapsingFilling n σ (nonzeroOpens hs) λ' (𝓘(ℝ, E').prod (𝓡 1))
+          (fun v ↦ ι (π v)) ∧
+      HasDiscBundleEmbedding ι k σ hα (ι^* σ) (nonzeroOpens hs) λ'
+          (correctedLiouvilleField k α hα hs hσ' hh) ι
+```
+
+`HasDiscBundleEmbedding f k σ hα τ O η X g` says: there are
+`V : TopologicalSpace.Opens M` and
+`Θ : discBundleOpens (f *ᵖ P) k ≃ₘ⟮IB.prod 𝓘(ℝ, PowerModel k), I⟯ V` with
+
+```lean
+        (∀ b, (Θ (discBundleZeroSection IB (f *ᵖ P) k b) : M) = g b) ∧
         SmoothTwoForm.IsSymplecticMap
-          (SmoothForm.mpullback Subtype.val contMDiff_subtypeVal (modelForm k (ι^* σ) _))
+          (SmoothForm.mpullback Subtype.val contMDiff_subtypeVal (modelForm k τ _))
           (SmoothForm.mpullback Subtype.val contMDiff_subtypeVal σ) Θ ∧
         (∀ φ r, 0 < r → π * k * r ^ 2 < 1 →
-          λ' pulled back along Θ ∘ discBundlePolar (ι *ᵖ P) k at (φ, r) =
+          η pulled back along Θ ∘ discBundlePolar (f *ᵖ P) k at (φ, r) =
             spherePrimitive k _ at (φ, r)) ∧
-        ∀ x : nonzeroOpens hs, (x : M) ∉ V ↔
-          ∃ γ : ℝ → nonzeroOpens hs, γ 0 = x ∧
-            IsMIntegralCurveOn γ (correctedLiouvilleField k α hα hs hσ' hh) (Ici 0)
+        ∀ x : O, (x : M) ∉ V ↔
+          ∃ γ : ℝ → O, γ 0 = x ∧ IsMIntegralCurveOn γ X (Ici 0)
 ```
 
 Here `λ' = zeroSetPrimitive α k hα hs - dh`, as in Proposition 5, and
 `hσ'` is the nondegeneracy of `σ` on `nonzeroOpens hs`. The conclusion
 repeats that of Proposition 5 for the same `h`, so that the Liouville
-field of the filling and the field whose skeleton bounds `V` agree; the
-building issue may instead give Proposition 5's conclusion a name of its
-own if the statement gets long. Issue 26 takes its field from
+field of the filling and the field whose skeleton bounds `V` agree. Issue 26 takes its field from
 Proposition 5 and not from this theorem; issue 29 reconciles the field
 of Corollary 8 with that of issue 26, and if issue 26 changes the `h` of
 Proposition 5, Corollary 8 may have to be stated for that `h` too.

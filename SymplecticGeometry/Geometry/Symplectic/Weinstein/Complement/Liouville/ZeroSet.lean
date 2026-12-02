@@ -9,8 +9,8 @@ public import SymplecticGeometry.Geometry.Symplectic.Weinstein.Complement.Liouvi
 import SymplecticGeometry.Geometry.Symplectic.Weinstein.Complement.Liouville.SmallCorrection
 public import SymplecticGeometry.Geometry.Symplectic.Liouville.Filling
 public import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.ZeroSet
+public import SymplecticGeometry.Geometry.Symplectic.Weinstein.Complement.Liouville.TruncatedCompletion
 import SymplecticGeometry.Geometry.Symplectic.Weinstein.Complement.Liouville.Tube
-import SymplecticGeometry.Geometry.Symplectic.Weinstein.Complement.Liouville.TruncatedCompletion
 import SymplecticGeometry.Topology.VectorBundle.ZeroSet
 import TauCeti.Geometry.Symplectic.Manifold.Opens
 
@@ -210,31 +210,32 @@ of `PowerBundle P k` whose derivative for a covariant derivative `D` has, at eac
 complex-antilinear part smaller than its complex-linear part, for the metric of `(σ, J)`. Let `Z`
 be its zero set, modelled on `E'` with `dim E' + 2 = dim E`, with inclusion `ι`, and `S` the
 bundle of unitary frames of `PowerBundle (ι *ᵖ P) k`, a principal `Circle`-bundle over `Z`, with
-projection `π v = ((ManifoldTotalSpace.homeomorph _ _).symm v).proj` to `Z`. Then there are a
-compact manifold `W` with boundary, modelled on the half-space of dimension `n + 1`, a form
-`σ_W` and a field `Y` making `W` a strong filling with `U = univ`, a continuous map `q : W → M`, a
-diffeomorphism `e` of `∂W` onto `S`, a diffeomorphism `Ψ` of the charted interior of `W` onto
-the complement `nonzeroOpens hs` of `Z`
-(`Bundle.coe_nonzeroOpens_eq_compl_range_ofTransverseSection`), a function `h : M → ℝ`,
-smooth on that complement, a real `T` and a function `H : W → ℝ` such that
-* `q` is `Ψ` on the interior;
-* `Ψ` pulls the restriction of `σ` back to that of `σ_W`;
-* `Ψ` pulls the corrected primitive `λ' = zeroSetPrimitive α k hα hs - dh` of `σ` back to the
-  restriction of `ι_Y σ_W` to the interior;
-* on the boundary, `q x = ι (π (e x))`;
-* the correction is small and close to `Z`, for a given neighbourhood `U` of `Z` and `ε > 0`:
-  `tsupport h ⊆ U`, and `‖s x‖ * ‖dh_x‖ ≤ ε` wherever `s x ≠ 0`, for the norm of
-  `mvfderiv I h x` dual to the metric of `(σ, J)`;
-* `H` is a height on `W`: `0 < T`, `H` is smooth, equal to `T` on the boundary and less than
-  `T` on the interior, and its derivative along `Y` is `1` wherever `H ≥ 0`.
+projection `π v = ((ManifoldTotalSpace.homeomorph _ _).symm v).proj` to `Z`. Let `U` be a
+neighbourhood of `Z` and `ε > 0`. Then there is a function `h : M → ℝ`, smooth on the complement
+`nonzeroOpens hs` of `Z` (`Bundle.coe_nonzeroOpens_eq_compl_range_ofTransverseSection`), such
+that
+* the correction is small and close to `Z`: `tsupport h ⊆ U`, and `‖s x‖ * ‖dh_x‖ ≤ ε` wherever
+  `s x ≠ 0`, for the norm of `mvfderiv I h x` dual to the metric of `(σ, J)`;
+* `HasCollapsingFilling` holds for that complement, the corrected primitive
+  `λ' = zeroSetPrimitive α k hα hs - dh` of `σ` and the map `ι ∘ π` on `S`: there are a compact
+  manifold `W` with boundary, modelled on the half-space of dimension `n + 1`, a form `σ_W` and a
+  field `Y` making all of `W` a strong filling (`IsStrongFilling σW univ Y`), a continuous map
+  `q : W → M`, a diffeomorphism `e` of `∂W` onto `S`, a diffeomorphism `Ψ` of the charted
+  interior of `W` onto `nonzeroOpens hs`, a real `T` and a function `H : W → ℝ` such that
+  * `q` is `Ψ` on the interior;
+  * `Ψ` pulls the restriction of `σ` back to that of `σ_W`;
+  * `Ψ` pulls `λ'` back to the restriction of `ι_Y σ_W` to the interior;
+  * on the boundary, `q x = ι (π (e x))`;
+  * `H` is a height on `W`: `0 < T`, `H` is smooth, equal to `T` on the boundary and less than
+    `T` on the interior, and its derivative along `Y` is `1` wherever `H ≥ 0`.
 
-The last two points go beyond Giroux's statement; they are what the Weinstein domain built on
-the complement needs.
+The conditions on `h` and the height `H` go beyond Giroux's statement; they are what the
+Weinstein domain built on the complement needs.
 
 Compared with Giroux's statement: he takes `M ∖ Z` with a Liouville form that differs from the
 primitive `λ_s = -(2πk)⁻¹ β` of `σ` by an exact form `dh` supported near `Z`, `β` being the
 connection one-form of the unit section `s / ‖s‖`, and makes it the interior of a compact
-Liouville domain. Here the Liouville domain is the strong filling `W` with `U = univ`, its
+Liouville domain. Here the Liouville domain is `W`, a strong filling on all of itself, its
 Liouville form on the interior is `λ'`, and the compactification is made explicit by `q` and
 `e`: `∂W` is identified with `S`, and `S` with the unit circle bundle of the normal bundle of `Z`
 through `circleBundleDiffeomorph`, which takes a unitary frame to its unit vector in
@@ -270,33 +271,17 @@ theorem exists_isStrongFilling_compl_zeroSet {n : ℕ} (hn : finrank ℝ E = n +
     let ι := SmoothEmbedding.ofTransverseSection (by simp) hs
       (isTransverse_of_norm_dbar_lt (g := hc.riemannianBundle) (PowerBundle.finrank_eq_one P k) D
         (fun x _ ↦ (hs x).mdifferentiableAt (by simp)) hdom) hE
-    ∃ (W : Type u) (_ : TopologicalSpace W) (_ : ChartedSpace (EuclideanHalfSpace (n + 1)) W)
-      (_ : IsManifold (𝓡∂ (n + 1)) ∞ W) (_ : CompactSpace W)
-      (σW : SmoothTwoForm (𝓡∂ (n + 1)) W) (Y : Π x, TangentSpace (𝓡∂ (n + 1)) x) (q : C(W, M))
-      (e : (𝓡∂ (n + 1)).boundary W ≃ₘ⟮𝓡 n, 𝓘(ℝ, E').prod (𝓡 1)⟯
-        ManifoldTotalSpace Circle
-          (Fiber ℂ (PowerModel k) (PowerBundle ((ι.toContMDiffMap : _ → M) *ᵖ P) k) ℂ))
-      (Ψ : (𝓡∂ (n + 1)).interior W ≃ₘ⟮𝓡 (n + 1), I⟯ nonzeroOpens hs)
-      (h : M → ℝ) (hh : ContMDiffOn I 𝓘(ℝ) ∞ h (nonzeroOpens hs)) (T : ℝ) (H : W → ℝ),
-      IsStrongFilling σW univ Y ∧
-      (∀ x : (𝓡∂ (n + 1)).interior W, q x = Ψ x) ∧
-      SmoothTwoForm.IsSymplecticMap
-        (SmoothForm.mpullback Subtype.val
-          ((𝓡∂ (n + 1)).isLocalDiffeomorph_subtypeVal_interior (n := ∞)).contMDiff σW)
-        (SmoothForm.mpullback (Subtype.val : nonzeroOpens hs → M) contMDiff_subtypeVal σ) Ψ ∧
-      mpullback (𝓡 (n + 1)) I Ψ
-          (zeroSetPrimitive α k hα hs - mextDerivₗ I 0 (SmoothForm.ofFunction
-            ⟨h ∘ Subtype.val, hh.comp_contMDiff contMDiff_subtypeVal fun x ↦ x.property⟩)).val =
-        mpullback (𝓡 (n + 1)) (𝓡∂ (n + 1)) Subtype.val (RoughForm.interior Y σW.val) ∧
-      (∀ x : (𝓡∂ (n + 1)).boundary W,
-        q x = ι ((ManifoldTotalSpace.homeomorph _ _).symm (e x)).proj) ∧
+    ∃ (h : M → ℝ) (hh : ContMDiffOn I 𝓘(ℝ) ∞ h (nonzeroOpens hs)),
       tsupport h ⊆ U ∧
       (letI := hc.riemannianBundle
         ∀ x, s x ≠ 0 → ‖s x‖ * ‖mvfderiv I h x‖ ≤ ε) ∧
-      0 < T ∧ ContMDiff (𝓡∂ (n + 1)) 𝓘(ℝ) ∞ H ∧
-      (∀ x : (𝓡∂ (n + 1)).boundary W, H x = T) ∧
-      (∀ x : (𝓡∂ (n + 1)).interior W, H x < T) ∧
-      ∀ x, 0 ≤ H x → mvfderiv (𝓡∂ (n + 1)) H x (Y x) = 1 := by
+      HasCollapsingFilling n σ (nonzeroOpens hs)
+        (zeroSetPrimitive α k hα hs - mextDerivₗ I 0 (SmoothForm.ofFunction
+          ⟨h ∘ Subtype.val, hh.comp_contMDiff contMDiff_subtypeVal fun x ↦ x.property⟩))
+        (𝓘(ℝ, E').prod (𝓡 1))
+        fun φ : ManifoldTotalSpace Circle
+            (Fiber ℂ (PowerModel k) (PowerBundle ((ι.toContMDiffMap : _ → M) *ᵖ P) k) ℂ) ↦
+          ι ((ManifoldTotalSpace.homeomorph _ _).symm φ).proj := by
   intro ι
   have hT := isTransverse_of_norm_dbar_lt (g := hc.riemannianBundle)
     (PowerBundle.finrank_eq_one P k) D (fun x _ ↦ (hs x).mdifferentiableAt (by simp)) hdom
@@ -308,13 +293,11 @@ theorem exists_isStrongFilling_compl_zeroSet {n : ℕ} (hn : finrank ℝ E = n +
     exists_tube_and_zeroSetPrimitive_sub_mfderiv_eq_spherePrimitive hk.ne' hα hσ hc hασ D hs
       hdom hE hT hU hε
   have hcurv := hα.smul_curvature_mpullback_pullbackLift ι.toContMDiffMap hασ k
-  obtain ⟨W, iW, cW, mW, kW, σW, Y, q, e, Ψ, T, H, hW, hqΨ, hΨσ, hΨl, hqe, hHT⟩ :=
-    exists_isStrongFilling_interior_diffeomorph_nonzeroOpens ι.toContMDiffMap hn hk hα hασ hcurv
-      (by exact hτ) (by exact hΦσ) hs h0 hzero (hσ.isNondegenerate.mpullback_subtype_val _) hh
-      hr₁ hbandr hprim
-  refine ⟨W, iW, cW, mW, kW, σW, Y, q, e, Ψ, h, hh, T, H, hW, hqΨ, hΨσ, hΨl, fun x ↦ ?_, hhU,
-    hsmall, hHT⟩
-  rw [hqe, discBundlePolar_zero 𝓘(ℝ, E')]
+  refine ⟨h, hh, hhU, hsmall,
+    (exists_isStrongFilling_interior_diffeomorph_nonzeroOpens ι.toContMDiffMap hn
+    hk hα hασ hcurv (by exact hτ) (by exact hΦσ) hs h0 hzero
+    (hσ.isNondegenerate.mpullback_subtype_val _) hh hr₁ hbandr hprim).congr fun φ ↦ ?_⟩
+  rw [discBundlePolar_zero 𝓘(ℝ, E')]
   exact hΦι _
 
 end PowerBundle
