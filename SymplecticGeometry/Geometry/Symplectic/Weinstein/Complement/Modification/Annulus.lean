@@ -12,6 +12,7 @@ import SymplecticGeometry.Geometry.Symplectic.Weinstein.Complement.Modification.
 import SymplecticGeometry.Geometry.Symplectic.Lefschetz.Perturbation.CriticalPoint.Uniform
 import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.PeakFunction
 import SymplecticGeometry.Analysis.SpecialFunctions.Pow.Asymptotics
+import SymplecticGeometry.Analysis.Normed.Module.Ball.Shell
 
 /-!
 # The change of a section near a zero of `∇′s`: the annulus
@@ -38,7 +39,8 @@ with `c = 0`), and `h` vanishes at the centre, so `h` itself is `O(k^(-1/2) + r 
 Since `‖∂ s'‖ ≥ η r / 16` on the annulus, `r` small and then `k` large give the estimate on the
 open annulus `r / 2 ≤ ‖z‖ < r`, by bounds on `‖∂̄ s‖` and `‖∂ s‖` that do not depend on `z`. These
 bounds pass to the sphere `‖z‖ = r` by continuity of the readings (`contDiffAt_dbarReading`,
-`contDiffAt_delReading`), along the segment from `z / 2` to `z`.
+`contDiffAt_delReading`), since the sphere lies in the closure of the open annulus
+(`Metric.mem_closure_setOfPred_le_norm_and_norm_lt`).
 
 ## Main results
 
@@ -316,22 +318,12 @@ theorem exists_norm_dbarReading_le_mul_norm_delReading_change
       rw [zero_add]
       exact D.contDiffAt_reading_sub_smul_criticalPointCorrection_peakPair hk hk0 a hr
         (by linarith) (by linarith) c hs1 (by linarith)
-    -- The points `u • z` with `1 / 2 < u < 1` lie on the open annulus and tend to `z`.
-    have hlim : Filter.Tendsto (fun u : ℝ ↦ u • z) (𝓝[<] 1) (𝓝 z) := by
-      have : Filter.Tendsto (fun u : ℝ ↦ u • z) (𝓝 1) (𝓝 ((1 : ℝ) • z)) :=
-        (continuous_id.smul continuous_const).tendsto 1
-      rw [one_smul] at this
-      exact this.mono_left nhdsWithin_le_nhds
-    have hev : ∀ᶠ u : ℝ in 𝓝[<] 1, r / 2 ≤ ‖u • z‖ ∧ ‖u • z‖ < r := by
-      filter_upwards [Ioo_mem_nhdsLT (by norm_num : (1 / 2 : ℝ) < 1)] with u hu
-      rw [norm_smul, Real.norm_of_nonneg (by linarith [hu.1]), hz₂]
-      exact ⟨by nlinarith [hu.1], by nlinarith [hu.2]⟩
-    refine ⟨le_of_tendsto
-      (((D.contDiffAt_dbarReading hzt hsc).continuousAt.norm).tendsto.comp hlim) ?_,
-      ge_of_tendsto
-      (((D.contDiffAt_delReading hzt hsc).continuousAt.norm).tendsto.comp hlim) ?_⟩
-    · filter_upwards [hev] with u hu using (hopen _ hu.1 hu.2).1
-    · filter_upwards [hev] with u hu using (hopen _ hu.1 hu.2).2
+    have hcl := Metric.mem_closure_setOfPred_le_norm_and_norm_lt hz₂ hr (by linarith : r / 2 < r)
+    exact ⟨(D.contDiffAt_dbarReading hzt hsc).continuousAt.norm.continuousWithinAt.closure_le hcl
+        continuousWithinAt_const fun w hw ↦ (hopen w hw.1 hw.2).1,
+      continuousWithinAt_const.closure_le hcl
+        (D.contDiffAt_delReading hzt hsc).continuousAt.norm.continuousWithinAt
+        fun w hw ↦ (hopen w hw.1 hw.2).2⟩
   -- The numerical estimate.
   obtain ⟨hub, hlb⟩ := hbounds
   have hrL : (κ + 1) * L * r ^ 2 ≤ κ * η * r / 64 := by

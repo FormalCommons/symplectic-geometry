@@ -40,7 +40,7 @@ pencil quotient.
 
 * `RescaledUnitaryCharts.exists_norm_dbarReading_le_mul_norm_delReading_change_of_le`: on the
   closed ball `‖z‖ ≤ r`, the readings satisfy `‖∂̄ s (z)‖ ≤ κ ‖∂ s (z)‖`, and `∂ s (z) ≠ 0`
-  for `z ≠ 0`.
+  for `0 < ‖z‖`.
 * `RescaledUnitaryCharts.exists_norm_zeroOnePart_le_mul_norm_oneZeroPart_change`: the same on
   `M`, for the `(0,1)`- and `(1,0)`-parts of `D_k s`, together with the vanishing of the
   `(1,0)`-part at the centre.
