@@ -32,6 +32,8 @@ Tau Ceti's own `criticalPoints` is the corresponding notion for real-valued func
 * `TauCeti.IsRegularValue.of_eqOn_compl`: changing a map on a closed set keeps a regular value
   that the new map does not take there, since regularity depends only on the germ
   (`TauCeti.IsRegularPoint.congr_of_eventuallyEq`).
+* `TauCeti.IsRegularValue.of_image_criticalSet_subset`: a map whose critical values are all
+  critical values of another map has each regular value of that map as a regular value.
 * `IsLocalDiffeomorph.criticalSet_comp`: precomposing a map with a local diffeomorphism pulls
   its critical set back, by Tau Ceti's `IsLocalDiffeomorphAt.isRegularPoint_comp_iff`.
 * `SymplecticGeometry.criticalSet_comp_val`: the critical set of the restriction of a map to an
@@ -118,6 +120,18 @@ theorem _root_.TauCeti.IsRegularValue.of_eqOn_compl {f g : M → N} {K : Set M} 
   have hxK : x ∉ K := fun h ↦ hyK ⟨x, h, hx⟩
   exact (hy.isRegularPoint ((hfg hxK).symm.trans hx)).congr_of_eventuallyEq
     (Filter.eventuallyEq_of_mem (hK.isOpen_compl.mem_nhds hxK) hfg)
+
+/-- Let `g : M₂ → N` and `f : M → N` be maps such that every critical value of `g` is a critical
+value of `f`. Then every regular value of `f` is a regular value of `g`. -/
+theorem _root_.TauCeti.IsRegularValue.of_image_criticalSet_subset
+    {E₂ : Type*} [NormedAddCommGroup E₂] [NormedSpace 𝕜 E₂]
+    {H₂ : Type*} [TopologicalSpace H₂] {I₂ : ModelWithCorners 𝕜 E₂ H₂}
+    {M₂ : Type*} [TopologicalSpace M₂] [ChartedSpace H₂ M₂] {f : M → N} {g : M₂ → N} {y : N}
+    (h : g '' criticalSet I₂ I' g ⊆ f '' criticalSet I I' f) (hy : IsRegularValue I I' f y) :
+    IsRegularValue I₂ I' g y := isRegularValue_iff.2 fun x hx ↦ by
+  by_contra hreg
+  obtain ⟨z, hz, hzx⟩ := h ⟨x, mem_criticalSet_iff.2 hreg, rfl⟩
+  exact hy.notMem_criticalSet (hzx.trans hx) hz
 
 /-- The critical set of a `C¹` map into a finite-dimensional manifold is closed. -/
 theorem isClosed_criticalSet [CompleteSpace 𝕜] [FiniteDimensional 𝕜 E'] [IsManifold I 1 M]

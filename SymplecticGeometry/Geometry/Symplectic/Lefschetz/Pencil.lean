@@ -212,21 +212,22 @@ variable {M : Type} [TopologicalSpace M] [ChartedSpace (Fin 2 → ℂ) M]
 
 omit [IsManifold 𝓘(ℝ, Fin 2 → ℂ) ∞ M] [CompactSpace M] [IsManifold 𝓘(ℝ, Fin 2 → ℂ) ∞ X]
   [T2Space X] [CompactSpace X] in
-/-- The regular-value step of `card_criticalPoints`: a regular value of `π` is one of `π'`. -/
-private theorem isRegularValue_of_mapsTo_criticalSet {t : ℙ ℂ (Fin 2 → ℂ)}
-    (ht : IsRegularValue 𝓘(ℝ, Fin 2 → ℂ) 𝓘(ℝ, Fin 1 → ℂ) π t) (hE : β '' E = B)
-    (hπ : ∀ x ∉ E, ∃ y : B.complOpens, (y : M) = β x ∧ π' x = π y)
+/-- The critical-value step of `card_criticalPoints`: every critical value of `π'` is one
+of `π`. -/
+private theorem image_criticalSet_subset_of_mapsTo
+    (hE : β '' E = B) (hπ : ∀ x ∉ E, ∃ y : B.complOpens, (y : M) = β x ∧ π' x = π y)
     (hcrit : MapsTo β (criticalSet 𝓘(ℝ, Fin 2 → ℂ) 𝓘(ℝ, Fin 1 → ℂ) π')
       (Subtype.val '' criticalSet 𝓘(ℝ, Fin 2 → ℂ) 𝓘(ℝ, Fin 1 → ℂ) π)) :
-    IsRegularValue 𝓘(ℝ, Fin 2 → ℂ) 𝓘(ℝ, Fin 1 → ℂ) π' t := isRegularValue_iff.2 fun x hx ↦ by
-  by_contra hreg
-  obtain ⟨y, hy, hyx⟩ := hcrit (mem_criticalSet_iff.2 hreg)
+    π' '' criticalSet 𝓘(ℝ, Fin 2 → ℂ) 𝓘(ℝ, Fin 1 → ℂ) π' ⊆
+      π '' criticalSet 𝓘(ℝ, Fin 2 → ℂ) 𝓘(ℝ, Fin 1 → ℂ) π := by
+  rintro _ ⟨x, hx, rfl⟩
+  obtain ⟨y, hy, hyx⟩ := hcrit hx
   have hxE : x ∉ E := fun h ↦
     Finset.mem_complOpens.1 y.property
       (by rw [← Finset.mem_coe, ← hE, hyx]; exact mem_image_of_mem β h)
   obtain ⟨y', hy', hπy'⟩ := hπ x hxE
   obtain rfl : y' = y := Subtype.ext (hy'.trans hyx.symm)
-  exact ht.notMem_criticalSet (hπy'.symm.trans hx) hy
+  exact ⟨y', hy, hπy'.symm⟩
 
 /-- **The number of critical points of the fibration on the blowup.** Let `M` be a compact
 Hausdorff four-manifold, modelled on `Fin 2 → ℂ`, of finite CW type, with a nondegenerate
@@ -244,7 +245,8 @@ Let `t` be a regular value of `π` whose fibre closure is connected and is the i
 submanifold embedding `i : Z → M` of a closed surface, let `a ∈ H²(M; ℤ)` and `k ∈ ℤ` with
 `(-k a) ⌢ [M] = i_*[Z]` and `B.card = k ^ 2 * ⟨a ⌣ a, [M]⟩`, both fundamental classes taken for
 the symplectic orientations. Write `K` for minus the first Chern class of `TM` with an almost
-complex structure `J` that `σ` tames. Then the number `ℓ` of critical points of `π'` is
+complex structure `J` that `σ` tames, and `G` for a complex model of its tangent bundle. Then
+the number `ℓ` of critical points of `π'` is
 `ℓ = 3 * k ^ 2 * ⟨a ⌣ a, [M]⟩ - 2 * k * ⟨K ⌣ a, [M]⟩ + χ(M)`.
 
 The sign of the middle term is that of `SymplecticGeometry.two_mul_genus_sub_two`, opposite to the
@@ -293,7 +295,7 @@ theorem card_criticalPoints [FiniteCWType M] (hσ : σ.IsNondegenerate)
           2 2 4 rfl (-firstChernClass G (J.toContMDiff ⊤).toContinuousComplexStructure.Fiber)
           a)).down + eulerChar M := by
   obtain ⟨e⟩ := hfib
-  have ht' := isRegularValue_of_mapsTo_criticalSet ht hE hπ hcrit
+  have ht' := ht.of_image_criticalSet_subset (image_criticalSet_subset_of_mapsTo hE hπ hcrit)
   -- The fibre of `π'` over `t` is homeomorphic to `Z`, through the fibre closure.
   have eZ : Z ≃ₜ fiberClosure B π t :=
     hi.isSmoothEmbedding.isEmbedding.toHomeomorph.trans (Homeomorph.setCongr hrange)
