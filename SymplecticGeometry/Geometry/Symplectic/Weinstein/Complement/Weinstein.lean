@@ -6,9 +6,15 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Symplectic.Weinstein.Complement.Quasiholomorphic
+public import SymplecticGeometry.Geometry.Manifold.Morse.GradientLike
+public import SymplecticGeometry.Geometry.Manifold.Morse.BirthDeath.Basic
 import SymplecticGeometry.Topology.VectorBundle.ZeroSet
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.Constancy
 import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.ZeroSet
+import SymplecticGeometry.Geometry.Manifold.VectorBundle.Riemannian.Norm
+import TauCeti.Geometry.Manifold.ContMDiff.Log
+import TauCeti.Geometry.Manifold.Morse.LocalDiffeomorph
+import TauCeti.Geometry.Manifold.LocalDiffeomorph.OpenSubset
 
 /-!
 # The Weinstein domain of the complement of a zero set
@@ -41,6 +47,17 @@ primitive is `λ_s - dh` for a correction `h` supported near the zero set, and a
   `h`, so `dh_x = 0`. That estimate then gives the inequality with the constant of
   `κ' = (κ₀ + ε') / (1 - ε')`, which is less than `1` for `κ₀ = max κ 0` and
   `ε' = (1 - κ₀) / 4`.
+* `exists_forall_isGradientLike_neg_log_norm_comp_of_eval₂_eq_zeroSetPrimitive_sub`:
+  (in the namespace `SymplecticGeometry`): with `U` and `ε` as above, for every such `h` and
+  every smooth local diffeomorphism `Ψ` from a manifold modelled on a normed space into the
+  complement, a field `Y` that `dΨ` carries to the field of `λ_s - dh` is gradient-like for
+  `φ ∘ Ψ`. The metric is `hc.metric` pulled back along `Ψ`, for which `Ψ` is a local
+  isometry, and the constant is `c` (`SymplecticGeometry.isGradientLike_comp_of_mul_le`).
+* `SymplecticGeometry.isMorse_neg_log_norm` and
+  `SymplecticGeometry.isGeneralizedMorse_neg_log_norm_comp`: if the critical points of `φ` on
+  the complement are nondegenerate, `φ` is a Morse function there, and `φ ∘ Ψ` is a
+  generalized Morse function for every such `Ψ`, by Tau Ceti's
+  `TauCeti.IsMorse.comp_isLocalDiffeomorph`.
 
 ## References
 
@@ -138,6 +155,83 @@ theorem exists_mul_le_mvfderiv_neg_log_norm_apply_of_eval₂_eq_zeroSetPrimitive
   · rw [mvfderiv_of_notMem_tsupport (hxU <| hhU ·), ContinuousLinearMap.opNorm_zero, mul_zero,
       mul_zero]
     positivity
+
+omit [IsManifold I ∞ M] [ContMDiffFiberBundle ∞ Circle P I (𝓡 1)] [FiniteDimensional ℝ E] in
+/-- On a boundaryless `M`, if every critical point of `φ = -log ‖s‖` on the open set
+`nonzeroOpens hs` where the smooth section `s` does not vanish is nondegenerate, then `φ` is a
+Morse function there: it is smooth since `s` does not vanish. -/
+theorem isMorse_neg_log_norm [I.Boundaryless]
+    (hs : ContMDiff I (I.prod 𝓘(ℝ, PowerModel k)) ∞ fun x ↦ TotalSpace.mk' (PowerModel k) x (s x))
+    (hmorse : ∀ x ∈ criticalPoints I (fun y : nonzeroOpens hs ↦ -Real.log ‖s y‖),
+      IsManifoldNondegenerateCriticalPoint I (fun y : nonzeroOpens hs ↦ -Real.log ‖s y‖) x) :
+    IsMorse I (fun y : nonzeroOpens hs ↦ -Real.log ‖s y‖) := by
+  refine isMorseOn_univ.1 <| isMorseOn_iff_criticalPoints.2
+    ⟨ContMDiff.contMDiffOn fun y ↦ ?_, fun x _ hx ↦ hmorse x hx⟩
+  have hy : s y ≠ 0 := mem_nonzeroOpens.1 y.property
+  exact ((((hs y).norm_bundle hy).log (norm_ne_zero_iff.2 hy)).neg).comp y
+    contMDiff_subtypeVal.contMDiffAt
+
+omit [IsManifold I ∞ M] [ContMDiffFiberBundle ∞ Circle P I (𝓡 1)] [FiniteDimensional ℝ E] in
+/-- On a boundaryless `M`, if every critical point of `φ = -log ‖s‖` on `nonzeroOpens hs` is
+nondegenerate, then for every smooth local diffeomorphism `Ψ` onto open sets of
+`nonzeroOpens hs` from a manifold modelled on a normed space `E'`, such as the diffeomorphism of
+the interior of a filling onto `nonzeroOpens hs`, `φ ∘ Ψ` is a generalized Morse function, all
+of whose critical points are nondegenerate. -/
+theorem isGeneralizedMorse_neg_log_norm_comp [I.Boundaryless] {E' M' : Type*}
+    [NormedAddCommGroup E'] [NormedSpace ℝ E'] [TopologicalSpace M'] [ChartedSpace E' M']
+    [IsManifold 𝓘(ℝ, E') ∞ M']
+    (hs : ContMDiff I (I.prod 𝓘(ℝ, PowerModel k)) ∞ fun x ↦ TotalSpace.mk' (PowerModel k) x (s x))
+    (hmorse : ∀ x ∈ criticalPoints I (fun y : nonzeroOpens hs ↦ -Real.log ‖s y‖),
+      IsManifoldNondegenerateCriticalPoint I (fun y : nonzeroOpens hs ↦ -Real.log ‖s y‖) x)
+    {Ψ : M' → nonzeroOpens hs} (hΨ : IsLocalDiffeomorph 𝓘(ℝ, E') I ∞ Ψ) :
+    IsGeneralizedMorse E' fun x ↦ -Real.log ‖s (Ψ x)‖ :=
+  ((isMorse_neg_log_norm hs hmorse).comp_isLocalDiffeomorph hΨ).isGeneralizedMorse
+
+/-- **The field of the corrected primitive is gradient-like for `-log ‖s‖`.** In the setting of
+`exists_mul_le_mvfderiv_neg_log_norm_apply_of_eval₂_eq_zeroSetPrimitive_sub`, there are a
+neighbourhood `U` of the zero set of `s` and a constant `ε > 0` with the following property. Let
+`h` be a function with `tsupport h ⊆ U` and `‖s x‖ ‖dh_x‖ ≤ ε` wherever `s x ≠ 0`, let
+`Ψ : M' → nonzeroOpens hs` be a smooth local diffeomorphism from a manifold modelled on a
+finite-dimensional normed space `E'`, at each point of whose image `h` is differentiable, and let
+`Y` be a field on `M'` whose image `X = dΨ_x (Y x)` satisfies `σ(X, ·) = λ_s - dh` at `Ψ x` for
+every `x`, `λ_s` being `zeroSetPrimitive α k hα hs`. Then `Y` is gradient-like for
+`φ ∘ Ψ`, `φ = -log ‖s‖`. The metric is that of `hc.metric` pulled back along `Ψ`, and the
+constant that of the pointwise estimate. -/
+theorem exists_forall_isGradientLike_neg_log_norm_comp_of_eval₂_eq_zeroSetPrimitive_sub
+    [CompactSpace M] (hk : 0 < k) (hα : IsCircleConnectionForm α) (hc : σ.Compatible J)
+    (D : CovariantDerivative I (PowerModel k) (PowerBundle P k))
+    (hs : ContMDiff I (I.prod 𝓘(ℝ, PowerModel k)) ∞ fun x ↦ TotalSpace.mk' (PowerModel k) x (s x))
+    (hdom : ∀ x, s x = 0 →
+      letI := hc.riemannianBundle
+      ‖complexAntilinearPartContinuousLinearMap (J.toEndomorphism x)
+          (Complex.smulIEquiv (PowerBundle P k x) : PowerBundle P k x →L[ℝ] PowerBundle P k x)
+          (D s x)‖ <
+        ‖complexLinearPartContinuousLinearMap (J.toEndomorphism x)
+          (Complex.smulIEquiv (PowerBundle P k x) : PowerBundle P k x →L[ℝ] PowerBundle P k x)
+          (D s x)‖)
+    {κ : ℝ} (hκ₁ : κ < 1) (hq : letI := hc.riemannianBundle; IsQuasiholomorphic J α k κ s) :
+    ∃ U ∈ 𝓝ˢ {x | s x = 0}, ∃ ε > 0, ∀ h : M → ℝ, tsupport h ⊆ U →
+      (letI := hc.riemannianBundle; ∀ x, s x ≠ 0 → ‖s x‖ * ‖mvfderiv I h x‖ ≤ ε) →
+      ∀ {E' M' : Type*} [NormedAddCommGroup E'] [NormedSpace ℝ E'] [FiniteDimensional ℝ E']
+        [TopologicalSpace M'] [ChartedSpace E' M'] [IsManifold 𝓘(ℝ, E') ∞ M']
+        {Ψ : M' → nonzeroOpens hs}, IsLocalDiffeomorph 𝓘(ℝ, E') I ∞ Ψ →
+        (∀ x, MDifferentiableAt I 𝓘(ℝ) h (Ψ x)) →
+        ∀ Y : Π x : M', TangentSpace 𝓘(ℝ, E') x,
+          (∀ x v, σ.eval₂ (Ψ x) (mfderiv 𝓘(ℝ, E') I (fun x ↦ (Ψ x : M)) x (Y x)) v =
+            (zeroSetPrimitive α k hα hs).val (Ψ x) ![v] - mvfderiv I h (Ψ x) v) →
+          IsGradientLike (fun x ↦ -Real.log ‖s (Ψ x)‖) Y := by
+  obtain ⟨U, hU, ε, hε, c, hc₀, hest⟩ :=
+    exists_mul_le_mvfderiv_neg_log_norm_apply_of_eval₂_eq_zeroSetPrimitive_sub hk hα hc D hs
+      hdom hκ₁ hq
+  refine ⟨U, hU, ε, hε, fun h hhU hhs E' M' _ _ _ _ _ _ Ψ hΨ hh Y hY ↦ ?_⟩
+  -- The map to `M`, a local diffeomorphism as the composition with the inclusion.
+  have hΦ : IsLocalDiffeomorph 𝓘(ℝ, E') I ∞ fun x ↦ (Ψ x : M) :=
+    fun x ↦ IsLocalDiffeomorphAt.comp (hf := hΨ x) (hg := isLocalDiffeomorph_subtype_val (Ψ x))
+  refine isGradientLike_comp_of_mul_le (φ := fun y ↦ -Real.log ‖s y‖) hc.metric hΦ.contMDiff
+    (fun x ↦ (hΦ x).isInvertible_mfderiv (by simp)) (fun x ↦ ?_) hc₀
+    fun x ↦ hest h hhU hhs (Ψ x) (hh x) _ (hY x)
+  have hx : s (Ψ x) ≠ 0 := mem_nonzeroOpens.1 (Ψ x).property
+  exact ((((hs _).norm_bundle hx).log (norm_ne_zero_iff.2 hx)).neg).mdifferentiableAt (by simp)
 
 end SymplecticGeometry
 
