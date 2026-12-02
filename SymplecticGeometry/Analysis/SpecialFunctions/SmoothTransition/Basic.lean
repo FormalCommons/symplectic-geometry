@@ -15,6 +15,7 @@ import SymplecticGeometry.Order.Monotone.Basic
 import SymplecticGeometry.Topology.MetricSpace.Thickening
 public import TauCeti.Geometry.Manifold.Instances.Icc.CollaredSmoothTransition
 import TauCeti.Analysis.Calculus.Deriv.Parity
+public import TauCeti.Analysis.SpecialFunctions.LinearCutoff
 public import TauCeti.Analysis.SpecialFunctions.SmoothTransition
 
 /-!
@@ -29,9 +30,13 @@ This file collects smooth functions of one real variable built from `Real.smooth
 `Real.smoothTransition` itself are in
 `SymplecticGeometry/Analysis/SpecialFunctions/SmoothTransition/Deriv.lean`.
 
-For reals `a < b`, the smooth step `SymplecticGeometry.smoothStep a b`, the map
-`t ↦ smoothTransition ((t - a) / (b - a))`, is a smooth monotone function with values in `[0, 1]`
-that is `0` up to `a`, positive after `a`, and `1` from `b` on; its derivative vanishes up to `a`.
+For Tau Ceti's cutoff `TauCeti.linearCutoff L c s`, the map `x ↦ smoothTransition (c (L x - s))`
+along a linear functional `L`, it adds that the cutoff is positive where `0 < c (L x - s)`
+(`TauCeti.linearCutoff_pos`), that it has derivative `0` where `c (L x - s) ≤ 0`
+(`TauCeti.hasFDerivAt_linearCutoff_of_nonpos`), and that on `ℝ`, with `L` the identity and
+`0 ≤ c`, it is monotone (`TauCeti.monotone_linearCutoff_id`); it also tags
+`TauCeti.contDiff_linearCutoff` for `fun_prop`. For `a < b`, the cutoff
+`linearCutoff (.id ℝ ℝ) (b - a)⁻¹ a` is the smooth step from `0` on `(-∞, a]` to `1` on `[b, ∞)`.
 
 For a function `G` of class `C^n`, the product `t ↦ expNegInvGlue (t - t₀) * exp (G t)` is of
 class `C^n` (`expNegInvGlue.contDiff_sub_mul_exp`), and where `G` has derivative `G'` at `t`, its
@@ -309,6 +314,32 @@ theorem deriv_smoothLowerTruncation_pos {a b s : ℝ} (hab : a < b) (hs : a < s)
   have := sub_pos.2 hs
   positivity
 
+attribute [fun_prop] contDiff_linearCutoff
+
+section linearCutoff
+
+variable {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
+
+/-- The cutoff along a linear functional is positive where `0 < c (L x - s)`. -/
+theorem linearCutoff_pos {L : F →L[ℝ] ℝ} {c s : ℝ} {x : F} (hx : 0 < c * (L x - s)) :
+    0 < linearCutoff L c s x := by
+  rw [linearCutoff_def]
+  exact Real.smoothTransition.pos_of_pos hx
+
+/-- The cutoff along a linear functional has derivative `0` where `c (L x - s) ≤ 0`. -/
+theorem hasFDerivAt_linearCutoff_of_nonpos {L : F →L[ℝ] ℝ} {c s : ℝ} {x : F}
+    (hx : c * (L x - s) ≤ 0) : HasFDerivAt (linearCutoff L c s) (0 : F →L[ℝ] ℝ) x := by
+  simpa [Real.smoothTransition.deriv_of_nonpos hx] using hasFDerivAt_linearCutoff L c s x
+
+end linearCutoff
+
+/-- For a nonnegative slope `c`, the cutoff `t ↦ smoothTransition (c (t - s))` on `ℝ` is
+monotone. -/
+theorem monotone_linearCutoff_id {c : ℝ} (hc : 0 ≤ c) (s : ℝ) :
+    Monotone (linearCutoff (.id ℝ ℝ) c s) := fun t u htu ↦ by
+  simp only [linearCutoff_def, ContinuousLinearMap.coe_id', id_eq]
+  exact Real.smoothTransition.monotone (mul_le_mul_of_nonneg_left (by linarith) hc)
+
 end TauCeti
 
 namespace Real
@@ -453,60 +484,6 @@ namespace SymplecticGeometry
 
 open Filter Topology
 open scoped ContDiff
-
-/-! ### The smooth step between two reals -/
-
-/-- The smooth step between two reals `a` and `b`: the function
-`t ↦ Real.smoothTransition ((t - a) / (b - a))`, which for `a < b` is `0` on `(-∞, a]`, `1` on
-`[b, ∞)`, and nondecreasing in between. -/
-noncomputable def smoothStep (a b t : ℝ) : ℝ :=
-  Real.smoothTransition ((t - a) / (b - a))
-
-theorem smoothStep_def (a b t : ℝ) :
-    smoothStep a b t = Real.smoothTransition ((t - a) / (b - a)) :=
-  (rfl)
-
-/-- For `a ≤ b`, the smooth step from `a` to `b` is `0` on `(-∞, a]`. -/
-theorem smoothStep_of_le {a b t : ℝ} (hab : a ≤ b) (ht : t ≤ a) : smoothStep a b t = 0 :=
-  Real.smoothTransition.zero_of_nonpos
-    (div_nonpos_of_nonpos_of_nonneg (sub_nonpos.2 ht) (sub_nonneg.2 hab))
-
-/-- For `a < b`, the smooth step from `a` to `b` is `1` on `[b, ∞)`. -/
-theorem smoothStep_of_ge {a b t : ℝ} (hab : a < b) (ht : b ≤ t) : smoothStep a b t = 1 :=
-  Real.smoothTransition.one_of_one_le ((one_le_div (sub_pos.2 hab)).2 (sub_le_sub_right ht a))
-
-theorem smoothStep_nonneg (a b t : ℝ) : 0 ≤ smoothStep a b t :=
-  Real.smoothTransition.nonneg _
-
-theorem smoothStep_le_one (a b t : ℝ) : smoothStep a b t ≤ 1 :=
-  Real.smoothTransition.le_one _
-
-/-- For `a < b`, the smooth step from `a` to `b` is positive on `(a, ∞)`. -/
-theorem smoothStep_pos {a b t : ℝ} (hab : a < b) (ht : a < t) : 0 < smoothStep a b t :=
-  Real.smoothTransition.pos_of_pos (div_pos (sub_pos.2 ht) (sub_pos.2 hab))
-
-/-- For `a ≤ b`, the smooth step from `a` to `b` is monotone. -/
-theorem monotone_smoothStep {a b : ℝ} (hab : a ≤ b) : Monotone (smoothStep a b) :=
-  Real.smoothTransition.monotone.comp fun _ _ hst ↦
-    div_le_div_of_nonneg_right (sub_le_sub_right hst a) (sub_nonneg.2 hab)
-
-theorem contDiff_smoothStep {n : ℕ∞} (a b : ℝ) : ContDiff ℝ n (smoothStep a b) :=
-  Real.smoothTransition.contDiff.comp ((contDiff_id.sub contDiff_const).div_const _)
-
-/-- For `a ≤ b`, the derivative of the smooth step from `a` to `b` is `0` on `(-∞, a]`, where
-the step attains its minimum `0`. -/
-theorem deriv_smoothStep_of_le {a b t : ℝ} (hab : a ≤ b) (ht : t ≤ a) :
-    deriv (smoothStep a b) t = 0 :=
-  IsLocalMin.deriv_eq_zero <| .of_forall fun s ↦ by
-    rw [smoothStep_of_le hab ht]
-    exact smoothStep_nonneg a b s
-
-/-- For `a ≤ b`, the smooth step from `a` to `b` has derivative `0` at every point of
-`(-∞, a]`. -/
-theorem hasDerivAt_smoothStep_of_le {a b t : ℝ} (hab : a ≤ b) (ht : t ≤ a) :
-    HasDerivAt (smoothStep a b) 0 t := by
-  simpa [deriv_smoothStep_of_le hab ht] using
-    ((contDiff_smoothStep (n := 1) a b).differentiable one_ne_zero t).hasDerivAt
 
 /-- A smooth map `ℝ → ℝ` that is the identity on the closed interval `[a, b]`, takes its values
 in the open interval `(a - ε, b + ε)`, and is equal to the midpoint `(a + b) / 2` outside that
