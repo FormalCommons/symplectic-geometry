@@ -371,7 +371,8 @@ theorem exists_isWeinsteinDomain_compl_zeroSet {n : ℕ} (hn : finrank ℝ E = n
         Manifold.mfderiv_subtype_val_comp_apply (f := Ψ) (Y x)
       rw [hd]
       refine (SmoothForm.eval₂_mpullback_subtypeVal σ (Ψ x) _ v).symm.trans ?_
-      refine (hΨσ.eval₂_mfderiv_eq_of_mpullback_eq hη
+      refine ((SmoothTwoForm.isSymplecticMapOn_univ.2 hΨσ).eval₂_mfderiv_eq_of_mpullback_eq
+        (Set.mem_univ x) (congrFun hη x)
         ((hΨd x).isInvertible_mfderiv (by simp)).surjective v).trans ?_
       rw [AddSubgroupClass.coe_sub, Pi.sub_apply, ContinuousAlternatingMap.sub_apply]
       congr 1

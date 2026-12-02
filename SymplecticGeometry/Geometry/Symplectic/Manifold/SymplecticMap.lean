@@ -31,9 +31,10 @@ the same finite dimension, is a local diffeomorphism at each interior point
 Tau Ceti's `TauCeti.SmoothTwoForm.IsSymplecticMap.mfderiv_injective`, hence bijective, and Tau
 Ceti's inverse function theorem `TauCeti.isLocalDiffeomorphAt_of_injective_mfderiv` applies.
 
-A symplectic map `φ` from `σ` to `σ'` that pulls a one-form `η` back to `ι_Y σ` sends `Y` to the
-field `σ'`-dual to `η` at each point where its differential is surjective
-(`TauCeti.SmoothTwoForm.IsSymplecticMap.eval₂_mfderiv_eq_of_mpullback_eq`).
+If `φ` is symplectic on `s` from `σ` to `σ'`, `x` lies in `s`, the pull-back of a one-form `η`
+along `φ` equals `ι_Y σ` at `x`, and the differential of `φ` at `x` is surjective, then
+`ι_{dφ (Y x)} σ'_{φ x} = η_{φ x}`
+(`TauCeti.SmoothTwoForm.IsSymplecticMapOn.eval₂_mfderiv_eq_of_mpullback_eq`).
 
 Symplectomorphisms restrict to open subsets that correspond under them, for the restricted forms:
 `TauCeti.SmoothTwoForm.IsSymplectomorphism.subtype`, for Tau Ceti's `Diffeomorph.subtype`;
@@ -107,19 +108,19 @@ theorem IsSymplecticMap.isLocalDiffeomorphAt [FiniteDimensional ℝ E] [FiniteDi
   isLocalDiffeomorphAt_of_injective_mfderiv hφ.contMDiffOn isOpen_univ (Set.mem_univ x) hx
     (by simp) (h.mfderiv_injective hσ x) hdim
 
-/-- **A symplectic map carries the field of a primitive to the field of a primitive.** Let `φ` be
-a symplectic map from `σ` to `σ'` that pulls a one-form `η` on `M'` back to `ι_Y σ`, and let the
-differential of `φ` at `x` be surjective. Then `dφ (Y x)` is `σ'`-dual to `η` at `φ x`:
-`σ'_{φ x}(dφ (Y x), v) = η_{φ x}(v)` for every tangent vector `v` of `M'` at `φ x`. -/
-theorem IsSymplecticMap.eval₂_mfderiv_eq_of_mpullback_eq (h : σ.IsSymplecticMap σ' φ)
-    {η : TauCeti.RoughForm I' M' ℝ 1} {Y : Π x, TangentSpace I x}
-    (hη : TauCeti.mpullback I I' φ η = TauCeti.RoughForm.interior Y σ.val) {x : M}
+/-- Let `φ` be symplectic on `s` from `σ` to `σ'`, let `x ∈ s`, let the pull-back along `φ` of a
+one-form `η` on `M'` equal `ι_Y σ` at `x`, and let the differential of `φ` at `x` be surjective.
+Then `ι_{dφ (Y x)} σ'_{φ x} = η_{φ x}`: `σ'_{φ x}(dφ (Y x), v) = η_{φ x}(v)` for every tangent
+vector `v` of `M'` at `φ x`. -/
+theorem IsSymplecticMapOn.eval₂_mfderiv_eq_of_mpullback_eq (h : σ.IsSymplecticMapOn σ' φ s)
+    {η : TauCeti.RoughForm I' M' ℝ 1} {Y : Π x, TangentSpace I x} {x : M} (hxs : x ∈ s)
+    (hη : TauCeti.mpullback I I' φ η x = TauCeti.RoughForm.interior Y σ.val x)
     (hx : Function.Surjective (mfderiv I I' φ x)) (v : TangentSpace I' (φ x)) :
     σ'.eval₂ (φ x) (mfderiv I I' φ x (Y x)) v = η (φ x) ![v] := by
   obtain ⟨w, rfl⟩ := hx v
-  have hp := congrArg (fun β ↦ β x ![w]) hη
+  have hp := congrArg (fun β ↦ β ![w]) hη
   simp only [TauCeti.mpullback_apply_one, TauCeti.RoughForm.interior_apply] at hp
-  rw [h.apply, SmoothBundleForm.eval₂_apply, hp]
+  rw [h.apply hxs, SmoothBundleForm.eval₂_apply, hp]
 
 /-! ### Restriction to open subsets -/
 
