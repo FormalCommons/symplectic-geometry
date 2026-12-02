@@ -11,6 +11,7 @@ import SymplecticGeometry.Geometry.Manifold.Boundary.Interior
 import TauCeti.Geometry.Manifold.IntegralCurve.Interior
 import TauCeti.Geometry.Manifold.LocalDiffeomorph.Composition
 import TauCeti.Geometry.Manifold.MFDeriv.NormedSpace
+import TauCeti.Geometry.Manifold.Metrizable
 
 /-!
 # A Weinstein domain from a height near the boundary
@@ -41,8 +42,8 @@ gradient-like condition near such points; near the others it is that of `φ`
 (`IsGeneralizedMorse.of_forall_eventuallyEq`). The first of these needs the field to be
 continuous on the interior (`ModelWithCorners.contMDiff_restrictInterior`); the passage from local
 to global gradient-like fields (`isGradientLike_of_forall_isGradientLikeAt`) needs the interior
-to be Hausdorff, which is a hypothesis, and σ-compact, which it is as the interior of a compact
-manifold (`ModelWithCorners.sigmaCompactSpace_interior`).
+to be Hausdorff, which is a hypothesis, and σ-compact, which it is as an open subset of a compact
+manifold (`TauCeti.Manifold.sigmaCompactSpace_opens`, for `ModelWithCorners.interiorOpens`).
 
 ## References
 
@@ -209,7 +210,10 @@ theorem exists_isWeinsteinDomain_of_height [CompactSpace W]
     · exact (((𝓡∂ (n + 1)).isLocalDiffeomorph_subtypeVal_interior (n := ∞) ⟨x, hx⟩)
         |>.contMDiffAt_comp_iff le_rfl).1 (hFs ⟨x, hx⟩)
     · exact (contMDiffAt_const.add (hH x)).congr_of_eventuallyEq (hfb (hbdry hx))
-  have := (𝓡∂ (n + 1)).sigmaCompactSpace_interior W
+  have : SigmaCompactSpace ((𝓡∂ (n + 1)).interior W) := by
+    have := TauCeti.Manifold.sigmaCompactSpace_opens (𝓡∂ (n + 1)) ((𝓡∂ (n + 1)).interiorOpens W)
+    exact (Homeomorph.setCongr (ModelWithCorners.coe_interiorOpens (I := 𝓡∂ (n + 1)) (M := W)).symm)
+      |>.isClosedEmbedding.sigmaCompactSpace
   refine ⟨f, A + T, ⟨hσ, hfs, fun x hx ↦ ?_, fun x hx ↦ ?_, fun x hx ↦ ?_, ?_, ?_⟩, w, hw,
     fun x hx ↦ hf0 hx.le⟩
   · rw [hf1 (by rw [hHb x hx]; linarith), hHb x hx]

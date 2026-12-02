@@ -10,7 +10,6 @@ public import SymplecticGeometry.Geometry.Manifold.Orientation.Diffeomorph
 public import TauCeti.Geometry.Manifold.Boundary.Interior
 import TauCeti.Geometry.Manifold.ContMDiff.Subtype
 import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.OpenSubset
-import SymplecticGeometry.Geometry.Manifold.IsManifold.SecondCountable
 
 /-!
 # Maps into the charted interior, and its identification with the open interior
@@ -53,9 +52,6 @@ across it by `TauCeti.Manifold.Orientation.map`.
 * `ModelWithCorners.mfderiv_comp_subtypeVal_interior`: since the differential of the inclusion
   is the identity (Tau Ceti's `ModelWithCorners.mfderiv_subtypeVal_interior`), precomposing a map
   on `M` with it does not change its differential at a point of the interior.
-* `ModelWithCorners.sigmaCompactSpace_interior`: the charted interior of a σ-compact `M` is
-  σ-compact when `E` is locally compact and second countable, since it is then a locally
-  compact, second countable space.
 * `TauCeti.Manifold.Orientation.isOrientationPreservingAt_interiorOpensDiffeomorph`,
   `TauCeti.Manifold.Orientation.isOrientationPreservingAt_interiorOpensDiffeomorph_symm`: the
   diffeomorphism `I.interiorOpens M ≃ I.interior M` and its inverse preserve orientation;
@@ -162,16 +158,6 @@ theorem mfderiv_comp_subtypeVal_interior {g : M → N} (x : I.interior M)
   -- The identity is that of `TangentSpace 𝓘(𝕜, E) x`, and the differential of `g` starts at
   -- `TangentSpace I x`: both are `E`, but `rw [comp_id]` does not see it.
   exact ContinuousLinearMap.comp_id _
-
-omit [IsManifold I 1 M] in
-variable (I M) in
-/-- The charted interior `I.interior M` of a σ-compact space `M` with charts in `H`, for a model
-on a locally compact, second countable space `E`, is σ-compact. -/
-theorem sigmaCompactSpace_interior [LocallyCompactSpace E] [SecondCountableTopology E]
-    [SigmaCompactSpace M] : SigmaCompactSpace (I.interior M) :=
-  haveI := I.secondCountableTopology_of_sigmaCompact M
-  haveI := ChartedSpace.locallyCompactSpace E (I.interior M)
-  inferInstance
 
 end ModelWithCorners
 
