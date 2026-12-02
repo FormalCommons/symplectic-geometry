@@ -15,6 +15,10 @@ import SymplecticGeometry.Geometry.Manifold.VectorBundle.Riemannian.Norm
 import TauCeti.Geometry.Manifold.ContMDiff.Log
 import TauCeti.Geometry.Manifold.Morse.LocalDiffeomorph
 import TauCeti.Geometry.Manifold.LocalDiffeomorph.OpenSubset
+public import SymplecticGeometry.Geometry.Symplectic.Weinstein.Complement.Liouville.ZeroSet
+import SymplecticGeometry.Geometry.Symplectic.Weinstein.Gluing
+import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Smooth
+public import SymplecticGeometry.Geometry.Symplectic.Weinstein.Basic
 
 /-!
 # The Weinstein domain of the complement of a zero set
@@ -58,6 +62,13 @@ primitive is `λ_s - dh` for a correction `h` supported near the zero set, and a
   the complement are nondegenerate, `φ` is a Morse function there, and `φ ∘ Ψ` is a
   generalized Morse function for every such `Ψ`, by Tau Ceti's
   `TauCeti.IsMorse.comp_isLocalDiffeomorph`.
+* `SymplecticGeometry.PowerBundle.exists_isWeinsteinDomain_compl_zeroSet`: if moreover `s` is
+  `κ`-quasiholomorphic with `κ < 1` and the critical points of `φ` are nondegenerate, the filling
+  of Proposition 5 for a small enough correction `h` is a Weinstein domain. Its field is that of
+  the filling, and its function glues `φ` on the interior to the height of the filling near the
+  boundary (`SymplecticGeometry.IsStrongFilling.exists_isWeinsteinDomain_of_height`). The pointwise
+  relation `σ(dΨ Y, ·) = λ_s - dh` that the gradient-like estimate needs comes from the facts that
+  `Ψ` is symplectic and pulls `λ_s - dh` back to `ι_Y σ_W`.
 
 ## References
 
@@ -232,5 +243,142 @@ theorem exists_forall_isGradientLike_neg_log_norm_comp_of_eval₂_eq_zeroSetPrim
   exact ((((hs _).norm_bundle hx).log (norm_ne_zero_iff.2 hx)).neg).mdifferentiableAt (by simp)
 
 end SymplecticGeometry
+
+namespace SymplecticGeometry.PowerBundle
+
+attribute [local instance] SymplecticGeometry.Bundle.contMDiffFiberBundle_circleFiber
+
+open Module TauCeti TauCeti.OrthonormalFrameBundle
+
+universe u
+
+variable {E H : Type*} {M : Type u} [NormedAddCommGroup E] [NormedSpace ℝ E]
+  [FiniteDimensional ℝ E] [TopologicalSpace H] {I : ModelWithCorners ℝ E H} [I.Boundaryless]
+  [TopologicalSpace M] [ChartedSpace H M] [IsManifold I ∞ M] [T2Space M]
+  [SecondCountableTopology M] [CompactSpace M] {k : ℤ}
+  {P : M → Type*} [TopologicalSpace (TotalSpace Circle P)] [∀ x, TopologicalSpace (P x)]
+  [FiberBundle Circle P] [∀ x, MulAction Circleᵐᵒᵖ (P x)] [PrincipalBundle Circle P]
+  [ContMDiffFiberBundle ∞ Circle P I (𝓡 1)]
+  {α : SmoothForm (I.prod (𝓡 1)) (ManifoldTotalSpace Circle P) ℝ 1}
+  {σ : SmoothTwoForm I M} {J : SmoothAlmostComplexStructure I M} {s : Π x, PowerBundle P k x}
+  {E' : Type*} [NormedAddCommGroup E'] [NormedSpace ℝ E'] [FiniteDimensional ℝ E']
+
+/-- **The Weinstein domain of the complement of a zero set.** Let `M` be a nonempty closed
+manifold of dimension `n + 1`, with `σ`, `J`, `α`, `k > 0` and `s` as in Giroux's Proposition 5
+(`exists_isStrongFilling_compl_zeroSet`), `Z` the zero set of `s` with inclusion `ι`, and `S`
+the bundle of unitary frames of `PowerBundle (ι *ᵖ P) k` over `Z`. Assume moreover that `s` is
+`κ`-quasiholomorphic for the metric of `(σ, J)` with `κ < 1`, and that every critical point of
+`φ = -log ‖s‖` on the complement `nonzeroOpens hs` of `Z` is nondegenerate. Then there are a
+compact manifold `W` with boundary, modelled on the half-space of dimension `n + 1`, a two-form
+`σ_W`, a vector field `Y`, a function `f` and a real `c` with `IsWeinsteinDomain σW Y f c`, a
+continuous map `q : W → M`, a diffeomorphism `e` of `∂W` onto `S` and a diffeomorphism `Ψ` of
+the charted interior of `W` onto `nonzeroOpens hs` such that
+* `q` is `Ψ` on the interior;
+* `Ψ` pulls the restriction of `σ` back to that of `σ_W`;
+* on the boundary, `q x` is the base point `ι (π (e x))` in `Z` of the frame `e x`.
+
+`W`, `σ_W`, `Y`, `q`, `e` and `Ψ` are those of Proposition 5 for a correction `h` small enough
+that `Y` is gradient-like for `φ ∘ Ψ` on the interior, and `f` glues `φ ∘ q` there to the height
+of the filling near `∂W`. -/
+theorem exists_isWeinsteinDomain_compl_zeroSet {n : ℕ} (hn : finrank ℝ E = n + 1) (hk : 0 < k)
+    (hα : IsCircleConnectionForm α) (hσ : σ.IsSymplectic) (hc : σ.Compatible J)
+    (hασ : hα.curvature = -(2 * Real.pi) • σ)
+    (D : CovariantDerivative I (PowerModel k) (PowerBundle P k))
+    (hs : ContMDiff I (I.prod 𝓘(ℝ, PowerModel k)) ∞ fun x ↦ TotalSpace.mk' (PowerModel k) x (s x))
+    (hdom : ∀ x, s x = 0 →
+      letI := hc.riemannianBundle
+      ‖complexAntilinearPartContinuousLinearMap (J.toEndomorphism x)
+          (Complex.smulIEquiv (PowerBundle P k x) : PowerBundle P k x →L[ℝ] PowerBundle P k x)
+          (D s x)‖ <
+        ‖complexLinearPartContinuousLinearMap (J.toEndomorphism x)
+          (Complex.smulIEquiv (PowerBundle P k x) : PowerBundle P k x →L[ℝ] PowerBundle P k x)
+          (D s x)‖)
+    (hE : finrank ℝ E' + finrank ℝ (PowerModel k) = finrank ℝ E) [Nonempty M]
+    {κ : ℝ} (hκ₁ : κ < 1) (hq : letI := hc.riemannianBundle; IsQuasiholomorphic J α k κ s)
+    (hmorse : ∀ x ∈ criticalPoints I (fun y : nonzeroOpens hs ↦ -Real.log ‖s y‖),
+      IsManifoldNondegenerateCriticalPoint I (fun y : nonzeroOpens hs ↦ -Real.log ‖s y‖) x) :
+    letI := transverseZeroSetChartedSpace (by simp) hs
+      (isTransverse_of_norm_dbar_lt (g := hc.riemannianBundle) (PowerBundle.finrank_eq_one P k) D
+        (fun x _ ↦ (hs x).mdifferentiableAt (by simp)) hdom) hE
+    haveI := isManifold_transverseZeroSet (m := ∞) (by simp) hs
+      (isTransverse_of_norm_dbar_lt (g := hc.riemannianBundle) (PowerBundle.finrank_eq_one P k) D
+        (fun x _ ↦ (hs x).mdifferentiableAt (by simp)) hdom) hE
+    let ι := SmoothEmbedding.ofTransverseSection (by simp) hs
+      (isTransverse_of_norm_dbar_lt (g := hc.riemannianBundle) (PowerBundle.finrank_eq_one P k) D
+        (fun x _ ↦ (hs x).mdifferentiableAt (by simp)) hdom) hE
+    ∃ (W : Type u) (_ : TopologicalSpace W) (_ : ChartedSpace (EuclideanHalfSpace (n + 1)) W)
+      (_ : IsManifold (𝓡∂ (n + 1)) ∞ W) (_ : CompactSpace W)
+      (σW : SmoothTwoForm (𝓡∂ (n + 1)) W) (Y : Π x, TangentSpace (𝓡∂ (n + 1)) x)
+      (f : W → ℝ) (c : ℝ) (q : C(W, M))
+      (e : (𝓡∂ (n + 1)).boundary W ≃ₘ⟮𝓡 n, (𝓘(ℝ, E').prod (𝓡 1))⟯
+        ManifoldTotalSpace Circle
+          (Fiber ℂ (PowerModel k) (PowerBundle ((ι.toContMDiffMap : _ → M) *ᵖ P) k) ℂ))
+      (Ψ : (𝓡∂ (n + 1)).interior W ≃ₘ⟮𝓡 (n + 1), I⟯ nonzeroOpens hs),
+      IsWeinsteinDomain σW Y f c ∧
+      (∀ x : (𝓡∂ (n + 1)).interior W, q x = Ψ x) ∧
+      SmoothTwoForm.IsSymplecticMap
+        (SmoothForm.mpullback Subtype.val
+          ((𝓡∂ (n + 1)).isLocalDiffeomorph_subtypeVal_interior (n := ∞)).contMDiff σW)
+        (SmoothForm.mpullback (Subtype.val : nonzeroOpens hs → M) contMDiff_subtypeVal σ) Ψ ∧
+      ∀ x : (𝓡∂ (n + 1)).boundary W,
+        q x = ι ((ManifoldTotalSpace.homeomorph _ _).symm (e x)).proj := by
+  intro ι
+  have hTr := isTransverse_of_norm_dbar_lt (g := hc.riemannianBundle)
+    (PowerBundle.finrank_eq_one P k) D (fun x _ ↦ (hs x).mdifferentiableAt (by simp)) hdom
+  let := transverseZeroSetChartedSpace (by simp) hs hTr hE
+  have := isManifold_transverseZeroSet (m := ∞) (by simp) hs hTr hE
+  obtain ⟨U, hU, ε, hε, hgrad⟩ :=
+    exists_forall_isGradientLike_neg_log_norm_comp_of_eval₂_eq_zeroSetPrimitive_sub hk hα hc D
+      hs hdom hκ₁ hq
+  obtain ⟨h, hh, hhU, hsmall, hfill⟩ :=
+    exists_isStrongFilling_compl_zeroSet hn hk hα hσ hc hασ D hs hdom hE hU hε
+  obtain ⟨W, tW, cW, mW, kW, σW, Y, q, e, Ψ, T, H, hfill, hqΨ, hΨσ, hprim, hqe, hT, hH, hHb, hHi,
+    hHY⟩ := hasCollapsingFilling_def.1 hfill
+  -- `φ = -log ‖s ∘ q‖`, which is `-log ‖s ∘ Ψ‖` on the interior.
+  set φ : W → ℝ := fun x ↦ -Real.log ‖s (q x)‖ with hφ_def
+  have hφΨ : (fun x : (𝓡∂ (n + 1)).interior W ↦ φ x) = fun x ↦ -Real.log ‖s (Ψ x)‖ := by
+    funext x
+    exact congrArg (fun y ↦ -Real.log ‖s y‖) (hqΨ x)
+  have : T2Space ((𝓡∂ (n + 1)).interior W) := Ψ.toHomeomorph.isEmbedding.t2Space
+  have hΨd := Ψ.isLocalDiffeomorph
+  have hφM : IsGeneralizedMorse (EuclideanSpace ℝ (Fin (n + 1)))
+      fun x : (𝓡∂ (n + 1)).interior W ↦ φ x := by
+    rw [hφΨ]
+    exact isGeneralizedMorse_neg_log_norm_comp hs hmorse hΨd
+  have hφY : IsGradientLike (fun x : (𝓡∂ (n + 1)).interior W ↦ φ x)
+      fun x ↦ (Y x : EuclideanSpace ℝ (Fin (n + 1))) := by
+    rw [hφΨ]
+    refine hgrad h hhU hsmall hΨd (fun x ↦ ?_) _ fun x v ↦ ?_
+    · exact (hh.contMDiffAt ((nonzeroOpens hs).isOpen.mem_nhds (Ψ x).property)).mdifferentiableAt
+        (by simp)
+    · -- `v = dΨ w`, since `dΨ` is invertible at `x`.
+      obtain ⟨L, hL⟩ := (hΨd x).isInvertible_mfderiv (by simp)
+      obtain ⟨w, rfl⟩ : ∃ w, mfderiv (𝓡 (n + 1)) I Ψ x w = v :=
+        ⟨L.symm v, by rw [← hL]; exact L.apply_symm_apply v⟩
+      -- `Ψ` is symplectic and pulls `λ_s - dh` back to `ι_Y σW`.
+      have hsym := hΨσ.apply x (Y x) w
+      rw [SmoothForm.eval₂_mpullback, Manifold.mfderiv_subtype_val_apply,
+        Manifold.mfderiv_subtype_val_apply] at hsym
+      have hp := congrArg (fun β : RoughForm (𝓡 (n + 1)) ((𝓡∂ (n + 1)).interior W) ℝ 1 ↦ β x ![w])
+        hprim
+      simp only [mpullback_apply_one, RoughForm.interior_apply,
+        ModelWithCorners.mfderiv_subtypeVal_interior] at hp
+      have hd : mfderiv (𝓡 (n + 1)) I (fun x ↦ (Ψ x : M)) x (Y x) =
+          mfderiv (𝓡 (n + 1)) I Ψ x (Y x) :=
+        Manifold.mfderiv_subtype_val_comp_apply (f := Ψ) (Y x)
+      rw [hd, hsym]
+      refine (SmoothForm.eval₂_mpullback _ _ _ _ _ _).trans ?_
+      rw [ModelWithCorners.mfderiv_subtypeVal_interior, SmoothBundleForm.eval₂_apply]
+      refine hp.symm.trans ?_
+      rw [AddSubgroupClass.coe_sub, Pi.sub_apply, ContinuousAlternatingMap.sub_apply]
+      congr 1
+      refine (SmoothForm.mextDerivₗ_ofFunction_apply _ _ _).trans ?_
+      rw [ContMDiffMap.coeFn_mk, mvfderiv_apply_eq_mfderiv_apply]
+      exact Manifold.mfderiv_comp_subtype_val_apply _
+  obtain ⟨f, c, hW, -⟩ := hfill.exists_isWeinsteinDomain_of_height hT hH
+    (fun x hx ↦ hHb ⟨x, hx⟩) (fun x hx ↦ hHi ⟨x, hx⟩) hHY hφM hφY
+  exact ⟨W, tW, cW, mW, kW, σW, Y, f, c, q, e, Ψ, hW, hqΨ, hΨσ, hqe⟩
+
+end SymplecticGeometry.PowerBundle
 
 end
