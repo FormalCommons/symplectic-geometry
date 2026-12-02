@@ -388,6 +388,18 @@ theorem discBundleEmbedding_of_norm_lt {y : discBundleOpens ((f : B → M) *ᵖ 
     discBundleEmbedding f hW ι e hk hε hkε hsrc he y = Ψ y := by
   rw [discBundleEmbedding_def, ite_eq_left hy]
 
+omit [FiniteDimensional ℝ E] [IsManifold I ∞ M] in
+include h0 in
+/-- If `Ψ` sends the zero section into the zero set of `s`, then so does the disc bundle
+embedding: at a point whose vector is zero, `s` vanishes at its image. -/
+theorem apply_discBundleEmbedding_of_norm_eq_zero {y : discBundleOpens ((f : B → M) *ᵖ P) k}
+    (hy : ‖((ManifoldTotalSpace.homeomorph (PowerModel k)
+      (PowerBundle ((f : B → M) *ᵖ P) k)).symm y).snd‖ = 0) :
+    s (discBundleEmbedding f hW ι e hk hε hkε hsrc he y) = 0 := by
+  obtain ⟨φ, hφ⟩ := exists_discBundlePolar_norm_eq y
+  rw [discBundleEmbedding_of_norm_lt f hW ι e hk hε hkε hsrc he (hy ▸ hε), ← hφ, hy]
+  exact apply_discBundlePolar_zero h0 φ
+
 omit [FiniteDimensional ℝ EB] [IB.Boundaryless] [FiniteDimensional ℝ E] [IsManifold I ∞ M] in
 /-- At a point whose vector is nonzero, the disc bundle embedding is the flow-out map at the
 radial coordinates of the point. -/
@@ -499,17 +511,12 @@ theorem injective_discBundleEmbedding :
   set D := discBundleRadialPartialDiffeomorph IB ((f : B → M) *ᵖ P) hk hkε
   set ν : discBundleOpens ((f : B → M) *ᵖ P) k → ℝ := fun y ↦
     ‖((ManifoldTotalSpace.homeomorph (PowerModel k) (PowerBundle ((f : B → M) *ᵖ P) k)).symm
-      y).snd‖ with hν
+      y).snd‖
   -- On the zero section the map is `Ψ`, which lands in the zero set of `s`.
-  have hzero (y) (hy : ν y = 0) :
-      discBundleEmbedding f hW ι e hk hε hkε hsrc he y = Ψ y ∧ s (Ψ y) = 0 := by
-    refine ⟨discBundleEmbedding_of_norm_lt f hW ι e hk hε hkε hsrc he
-      (show ν y < ε by rw [hy]; exact hε), ?_⟩
-    obtain ⟨φ, hφ⟩ := exists_discBundlePolar_norm_eq y
-    rw [← hφ]
-    simp only [hν] at hy
-    rw [hy]
-    exact apply_discBundlePolar_zero h0 φ
+  have hzero (y) (hy : ν y = 0) : discBundleEmbedding f hW ι e hk hε hkε hsrc he y = Ψ y :=
+    discBundleEmbedding_of_norm_lt f hW ι e hk hε hkε hsrc he (show ν y < ε by rw [hy]; exact hε)
+  have hzero' (y) (hy : ν y = 0) : s (discBundleEmbedding f hW ι e hk hε hkε hsrc he y) = 0 :=
+    apply_discBundleEmbedding_of_norm_eq_zero f hW ι e hk hε hkε hsrc he h0 hy
   -- Off it, the map is the flow-out map below `T`, which lands off that zero set.
   have hpos (y) (hy : 0 < ν y) :
       (D.toPartialEquiv.symm y).2 < -log (1 - π * k * ε ^ 2) ∧ y ∈ D.target ∧
@@ -522,15 +529,15 @@ theorem injective_discBundleEmbedding :
   intro y₁ y₂ h
   rcases (show 0 ≤ ν y₁ from norm_nonneg _).eq_or_lt with h₁ | h₁ <;>
     rcases (show 0 ≤ ν y₂ from norm_nonneg _).eq_or_lt with h₂ | h₂
-  · rw [(hzero y₁ h₁.symm).1, (hzero y₂ h₂.symm).1] at h
+  · rw [hzero y₁ h₁.symm, hzero y₂ h₂.symm] at h
     exact Ψ.injOn (mem_of_forall_discBundlePolar_mem hsrc (show ν y₁ ≤ ε by rw [← h₁]; exact hε.le))
       (mem_of_forall_discBundlePolar_mem hsrc (show ν y₂ ≤ ε by rw [← h₂]; exact hε.le)) h
   · have h' := (hpos y₂ h₂).2.2
-    rw [← h, (hzero y₁ h₁.symm).1, mem_nonzeroOpens] at h'
-    exact absurd (hzero y₁ h₁.symm).2 h'
+    rw [← h, mem_nonzeroOpens] at h'
+    exact absurd (hzero' y₁ h₁.symm) h'
   · have h' := (hpos y₁ h₁).2.2
-    rw [h, (hzero y₂ h₂.symm).1, mem_nonzeroOpens] at h'
-    exact absurd (hzero y₂ h₂.symm).2 h'
+    rw [h, mem_nonzeroOpens] at h'
+    exact absurd (hzero' y₂ h₂.symm) h'
   · rw [discBundleEmbedding_of_norm_pos f hW ι e hk hε hkε hsrc he h₁,
       discBundleEmbedding_of_norm_pos f hW ι e hk hε hkε hsrc he h₂] at h
     rw [← D.right_inv (hpos y₁ h₁).2.1, ← D.right_inv (hpos y₂ h₂).2.1,
@@ -552,9 +559,8 @@ theorem mem_range_discBundleEmbedding_iff
     rcases (norm_nonneg ((ManifoldTotalSpace.homeomorph (PowerModel k)
       (PowerBundle ((f : B → M) *ᵖ P) k)).symm v).snd).eq_or_lt with hv | hv
     · -- On the zero section the map is `Ψ`, which lands in the zero set of `s`.
-      obtain ⟨φ, hφ⟩ := exists_discBundlePolar_norm_eq v
-      rw [discBundleEmbedding_of_norm_lt f hW ι e hk hε hkε hsrc he (hv ▸ hε), ← hφ, ← hv] at hy
-      exact absurd (apply_discBundlePolar_zero h0 φ) hy
+      exact absurd (apply_discBundleEmbedding_of_norm_eq_zero f hW ι e hk hε hkε hsrc he h0
+        hv.symm) hy
     · refine ⟨((discBundleRadialPartialDiffeomorph IB ((f : B → M) *ᵖ P) hk
           hkε).toPartialEquiv.symm v).1, _,
         discBundleRadialPartialDiffeomorph_symm_apply_snd_lt IB _ hk hkε hv, ?_⟩
