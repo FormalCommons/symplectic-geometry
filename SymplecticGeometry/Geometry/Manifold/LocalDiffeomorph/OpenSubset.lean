@@ -9,7 +9,6 @@ public import TauCeti.Geometry.Manifold.LocalDiffeomorph.OpenSubset
 import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.Basic
 import TauCeti.Geometry.Manifold.Diffeomorph.Basic
 import TauCeti.Geometry.Manifold.VectorBundle.Tangent.Basic
-import TauCeti.Logic.Equiv.Set
 
 /-!
 # Maps into open subsets, and inclusions between them, as local diffeomorphisms
@@ -114,10 +113,6 @@ diffeomorphism at each point of `U` (`Diffeomorph.isLocalDiffeomorphAt_of_coe_eq
 * `Diffeomorph.exists_comp_of_coe_eq`: if `f₂` and `f₁` agree with diffeomorphisms between open
   subsets, then `f₁ ∘ f₂` agrees with a diffeomorphism between suitable smaller open subsets,
   composed of restrictions of the two.
-* `Diffeomorph.exists_comp_compl_of_coe_eq`: if `f₂` maps `E₂` onto `C₂` and agrees off `E₂`
-  with a diffeomorphism onto `C₂ᶜ`, `f₁` likewise for `E₁` and `C₁`, and `f₁` maps `C₂`
-  bijectively onto a set `D` disjoint from `C₁`, then `f₁ ∘ f₂` maps `E₂ ∪ f₂ ⁻¹' E₁` onto
-  `D ∪ C₁` and agrees off it with a diffeomorphism between the complements.
 * `Diffeomorph.setCongr`, `Diffeomorph.coe_setCongr_apply`: the identity between two equal
   open subsets, as a diffeomorphism.
 -/
@@ -422,73 +417,6 @@ theorem exists_comp_of_coe_eq {U₂ : Opens L} {V₂ U₁ : Opens M} {V₁ : Ope
     exact and_iff_right y.property
   · rw [coe_trans, Function.comp_apply, coe_restrOpens_apply, ← hf₁]
     exact congrArg f₁ (by rw [coe_restrOpens_apply, ← hf₂])
-
-/-- Let `f₂ : L → M` map `E₂` onto `C₂` and agree off `E₂` with a diffeomorphism from `E₂ᶜ` onto
-`C₂ᶜ`, and let `f₁ : M → N` map `E₁` onto `C₁` and agree off `E₁` with a diffeomorphism from
-`E₁ᶜ` onto `C₁ᶜ`, the complements being open. Suppose that `f₁` maps `C₂` bijectively onto a set
-`D` disjoint from `C₁`. Then `f₁ ∘ f₂` maps `E₂ ∪ f₂ ⁻¹' E₁` onto `D ∪ C₁`, and agrees off it with
-a diffeomorphism from its complement, an open subset, onto the open complement of `D ∪ C₁`. -/
-theorem exists_comp_compl_of_coe_eq {U₂ : Opens L} {V₂ U₁ : Opens M} {V₁ : Opens N}
-    (Ψ₂ : U₂ ≃ₘ^n⟮K, I⟯ V₂) (Ψ₁ : U₁ ≃ₘ^n⟮I, J⟯ V₁) {f₂ : L → M} {f₁ : M → N}
-    (hf₂ : ∀ x : U₂, f₂ x = Ψ₂ x) (hf₁ : ∀ y : U₁, f₁ y = Ψ₁ y) {E₂ : Set L} {C₂ E₁ : Set M}
-    {C₁ D : Set N} (hU₂ : (U₂ : Set L) = E₂ᶜ) (hV₂ : (V₂ : Set M) = C₂ᶜ)
-    (hU₁ : (U₁ : Set M) = E₁ᶜ) (hV₁ : (V₁ : Set N) = C₁ᶜ) (hE₂ : f₂ '' E₂ = C₂)
-    (hE₁ : f₁ '' E₁ = C₁) (hC₂ : Set.BijOn f₁ C₂ D) (hD : Disjoint D C₁) :
-    (f₁ ∘ f₂) '' (E₂ ∪ f₂ ⁻¹' E₁) = D ∪ C₁ ∧
-      ∃ (U : Opens L) (V : Opens N), (U : Set L) = (E₂ ∪ f₂ ⁻¹' E₁)ᶜ ∧
-        (V : Set N) = (D ∪ C₁)ᶜ ∧ ∃ Ψ : U ≃ₘ^n⟮K, J⟯ V, ∀ x : U, f₁ (f₂ x) = Ψ x := by
-  have hbij₁ := Ψ₁.toEquiv.bijOn_of_coe_eq fun y ↦ (hf₁ y).symm
-  have hbij₂ := Ψ₂.toEquiv.bijOn_of_coe_eq fun x ↦ (hf₂ x).symm
-  rw [hU₁, hV₁] at hbij₁
-  rw [hU₂, hV₂] at hbij₂
-  have hsurj₂ : Function.Surjective f₂ := Set.surjOn_univ.1 <| by
-    simpa [hE₂] using (Set.surjOn_image f₂ E₂).union_union hbij₂.surjOn
-  -- Off `E₁`, `f₁` sends exactly the points of `C₂` into `D`.
-  have hmem (y : M) (hy : y ∉ E₁) : f₁ y ∈ D ↔ y ∈ C₂ := by
-    refine ⟨fun h ↦ ?_, fun h ↦ hC₂.mapsTo h⟩
-    obtain ⟨z, hz, hzy⟩ := hC₂.surjOn h
-    have hzE : z ∉ E₁ := fun hzE ↦
-      Set.disjoint_left.1 hD (hC₂.mapsTo hz) (hE₁ ▸ Set.mem_image_of_mem f₁ hzE)
-    rwa [← hbij₁.injOn hzE hy hzy]
-  have hEo : IsOpen (E₂ ∪ f₂ ⁻¹' E₁)ᶜ := by
-    rw [Set.compl_union, ← Set.preimage_compl, ← hU₂, ← hU₁]
-    exact (Ψ₂.continuousOn_of_coe_eq hf₂).isOpen_inter_preimage U₂.isOpen U₁.isOpen
-  -- The second is the image under `Ψ₁` of the points of `U₁` in `V₂`.
-  have hDo : IsOpen (D ∪ C₁)ᶜ := by
-    convert V₁.isOpen.isOpenMap_subtypeVal _
-      (V₂.isOpen.preimage (continuous_subtypeVal.comp Ψ₁.symm.continuous)) using 1
-    have key (z : V₁) : (z : N) ∈ D ↔ (Ψ₁.symm z : M) ∉ V₂ := by
-      have hy : (Ψ₁.symm z : M) ∉ E₁ := by
-        rw [← Set.mem_compl_iff, ← hU₁]; exact (Ψ₁.symm z).property
-      rw [← SetLike.mem_coe (p := V₂), hV₂, Set.mem_compl_iff, not_not, ← hmem _ hy, hf₁,
-        apply_symm_apply]
-    ext z
-    refine ⟨fun hz ↦ ?_, ?_⟩
-    · have hz₁ : z ∈ V₁ := by rw [← SetLike.mem_coe, hV₁]; exact fun h ↦ hz (Or.inr h)
-      exact ⟨⟨z, hz₁⟩, not_not.1 fun h ↦ hz (Or.inl ((key ⟨z, hz₁⟩).2 h)), rfl⟩
-    · rintro ⟨z, hz, rfl⟩
-      have hz₁ : (z : N) ∈ C₁ᶜ := hV₁ ▸ z.property
-      rintro (h | h)
-      exacts [(key z).1 h hz, hz₁ h]
-  refine ⟨?_, ⟨_, hEo⟩, ⟨_, hDo⟩, rfl, rfl, ?_⟩
-  · rw [Set.image_comp, Set.image_union, hE₂, Set.image_preimage_eq _ hsurj₂, Set.image_union,
-      hE₁, hC₂.image_eq]
-  refine Ψ₂.exists_comp_of_coe_eq Ψ₁ hf₂ hf₁ (fun x hx ↦ ?_) (fun y hy ↦ ?_)
-    (fun y hy hyD ↦ ?_) fun x hx ↦ ?_
-  · rw [← SetLike.mem_coe, hU₂]
-    exact fun h ↦ hx (Or.inl h)
-  · rw [← SetLike.mem_coe, hV₁]
-    exact fun h ↦ hy (Or.inr h)
-  · rw [← SetLike.mem_coe, hU₁] at hy
-    rw [← SetLike.mem_coe, hV₂]
-    exact fun h ↦ hyD (Or.inl ((hmem y hy).2 h))
-  · rw [← SetLike.mem_coe, hU₂] at hx
-    have hxC : f₂ x ∉ C₂ := hbij₂.mapsTo hx
-    have hC₁ : f₂ x ∉ E₁ → f₁ (f₂ x) ∉ C₁ := fun h ↦ hbij₁.mapsTo h
-    have := hmem (f₂ x)
-    rw [← SetLike.mem_coe (p := U₁), hU₁]
-    simp only [Opens.mem_mk, Set.mem_compl_iff, Set.mem_union, Set.mem_preimage] at hx ⊢
-    tauto
 
 end CoeEq
 
