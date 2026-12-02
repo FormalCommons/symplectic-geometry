@@ -9096,6 +9096,89 @@ containing `ι '' closedBall 0 1`:
         of the speed at the point* in the item of #12587 applies. Past
         `τ_A` the constants are powers of `1 / γ_e`, so of `1 / γ`, as
         `γ ≤ γ_e / 2`, uniformly in `δ₀`.
+    - *The range of labels.* #12796 labels the leaf `τ` by
+      `u = u_c * exp (-ε * τ)`, that is `τ u = log (u_c / u) / ε`, as on
+      the bottom and on the family of #12910 (*The bottom end* of
+      #12910). So the labels of this family are
+      `Ico (u_c * exp (-ε * τ_B)) (u_c * exp (-ε * (τ₁ - 1 / 2)))`,
+      inside `Ioc 0 u_c`, as `τ₁ = κ + Λ * (1 - 1 / β₁) ≥ 1 / 2`; with
+      the bottom, the labels run from `u_c` down to
+      `u_c * exp (-ε * τ_B)`.
+      - *What this family adds to `ε * τ_f`.* By `flatteningEndParam`,
+        `ε * (τ_B - τ_A) = 1 / 2`, and `ε * (τ_A - τ_g) = υ τ_A` is the
+        run of #13008 at `τ_A`, at most `0.176 + 0.0029`. Past `τ_e`,
+        `γ'` runs with slope `1` in the progress `p`, which grows at the
+        rate `ε * μ`, so `ε * (τ_f - τ_g) = γ_e / (6 * μ)`. Hence
+        `ε * τ_B = ε * τ_f - γ_e / (6 * μ) + υ τ_A + 1 / 2 < ε * τ_f + 0.68`:
+        at most `0.179` for the stretches of #13008, #13009 and #13010
+        (less the part `γ_e / (6 * μ)` of #12910 that they leave unused
+        past `τ_g`), and `1 / 2`, the factor `exp (1 / 2)` of #12998,
+        for the blend and the ramp leaves. The labels of `G` past
+        `τ_A`, `σ ≤ σ₁ = 150 * γ_e ^ 2`, lie inside that factor
+        (*The range of labels* of #13071).
+      - *When it is an absolute constant.* With the bound on `ε * τ_f`
+        of *What #12796 can use* of #12910,
+        `ε * τ_B ≤ (κ + Λ) * γ ^ 2 / 20 + (d ^ 3 * Λ / 16 + 2 * γ_e) / μ + 1.68`.
+        Once #12568 takes `Λ ≤ 2 / γ ^ 2`, the first term is at most
+        `0.11`, and as `d = d' γ ≤ 21 * γ / 10` (`dd'/dγ' ≤ 21 / 10`
+        and `d' 0 = 0`) and `γ ≤ γ_e / 2`,
+        `d ^ 3 * Λ / 16 ≤ 1.16 * γ ≤ 0.58 * γ_e`. So
+        `ε * τ_B ≤ 1.8 + 2.6 * γ_e / μ`, free of `δ₀`, `ℓ` and `γ` but
+        not of `γ_e / μ`. That ratio is fixed only once
+        `μ` and `γ_e` are: with `μ = 1 / (36 * (C_m + 1))` and any
+        `γ_e ≤ 1 / 200` with `88 * γ_e ^ 3 ≤ 15 * μ` (the largest one,
+        say), `ε * τ_B ≤ 1.8 + 0.47 * (C_m + 1)`, an absolute constant,
+        as `C_m` is (approving review of #12940).
+    - *Step 3 of the route of `exists_modelSurround`.* The dilation of
+      #12796 takes the leaf `τ u` as `J u R = √u * Q (τ u) (R / √u)`.
+      Every leaf is constant on `Ioo 0 (1 / 8)` in `Y`, so on
+      `Ioo 0 (1 / (8 * ℓ̂₀))` in `y`: below `τ_A + σ₀ / ε` it is the
+      cylinder of the leaf that owns it, past that both terms of the
+      blend are constant for `s < 1 / 64` (`handoverFamilySq_of_lt`,
+      and the ramp leaf is its cylinder `t = θ` for `s ≤ p`, `p ≥ 1 / 2`).
+      Write `Q τ 0` for that value; the axis radius of `J u` is
+      `r₀ u = √u * Q (τ u) 0`. The chain asks of a leaf with exit
+      `√(2 * γ ^ 2 + u)` the inequality
+      `r₀ u < γ * exp (-(2 * γ ^ 2 + u) / (8 * γ ^ 2))` (*The exits*
+      in the item of #12566). The item of `M` proves it in the stronger
+      form of the exit `√(64 * γ ^ 2 + u)` of the standard part at
+      `t = γ ^ 2`, `r₀ u < γ * exp (-8 - u / (8 * γ ^ 2))`, which gives
+      the first (*Near the axis* in the item of `M`). Here
+      `0 < u ≤ u_c ≤ 4 * γ ^ 2` (*The ends* in the item of `M`), so the
+      right sides are at least `γ * exp (-3 / 4)` and
+      `γ * exp (-17 / 2)`.
+      - *Up to `τ_A + σ₀ / ε`, in the form of `M`.* The leaves are those
+        of #12910, #13008, #13009 and #13010 (`G σ` is the leaf
+        `τ_A + σ / ε` of `handoverProfile`), whose cylinders lie at the
+        scale: `Q τ 0 ≤ δ' τ / 6` up to `τ_m` (*The pieces of each
+        leaf* of #12910, kept by #13008 and #13009), and
+        `Q τ 0 ≤ 0.16 * δ` on `Icc τ_m τ_A⁺` by (1) of *Where it is the
+        old family* of #13010, with `δ = δ' τ_d`. The scale only grows
+        along the route and grows past `τ_d` by at most
+        `1.0058 * exp (1 / 100)`, and `δ ≤ exp (0.36) * δ'_A` with
+        `2 * K d₀ * δ'_A = ℓ₁A * d₀ ^ 3 / 82` and
+        `K d₀ = exp (4 / d₀ ^ 2) ≥ exp (10 ^ 4)`. So
+        `Q τ 0 ≤ exp (-10 ^ 4)` and
+        `r₀ u ≤ 2 * γ * exp (-10 ^ 4) < γ * exp (-17 / 2)`: the form of
+        `M`, and so the inequality of the chain.
+      - *Past `τ_A + σ₀ / ε`, in the chain's form.* On the blend
+        `T σ 0 = (1 - χ) * G σ 0 + χ * θ ≤ θ`, by (G4) and the cylinder
+        `t = θ` of `T_θ`, and on `Icc τ_H τ_B` it is `θ`. As
+        `θ ≤ 1 / 192` on `Icc τ_A τ_B`, `Q τ 0 ≤ 1 / √192 < 0.073` and
+        `r₀ u ≤ 0.15 * γ < γ * exp (-3 / 4)`, at every label of the
+        family and for every admissible `u_c`.
+      - *Why not the form of `M` there.* On `Icc τ_H τ_B`,
+        `Q τ 0 = √θ ≥ γ_e` and `u ≥ u_c * exp (-ε * τ_B)`, so for
+        `u_c = 4 * γ ^ 2` the axis radius is at least
+        `2 * γ * γ_e * exp (-ε * τ_B / 2)`, at least `γ * exp (-8)`, which
+        bounds the right side of the form of `M` from above, as soon as
+        `γ_e ≥ exp (ε * τ_B / 2 - 8) / 2`. The form of `M`
+        would ask `u * θ < γ ^ 2 * exp (-16 - u / (4 * γ ^ 2))`, which
+        `u_c ≤ 192 * exp (-17) * γ ^ 2` gives. The leaves of `N` are in
+        the same case (their cylinders are at least
+        `√(A / 2) ≥ √u / (8 * √2)`) and meet only the form of the
+        chain, which is all that it asks, so #12796 need not shrink
+        `u_c` for step 3.
     - *What #12993 reads.* The bounds in `y` are those of *The bounds
       on each leaf* above. The speed and the second derivatives in the
       parameter are those of *The speed and the second derivatives in
@@ -9107,7 +9190,8 @@ containing `ι '' closedBall 0 1`:
       of the blend, which its hypotheses do not give (approving review
       of #13001), is `handoverFamilySq_speed`. The range of labels is that of the
       stretches up to `τ_A` and the factor `exp (1 / 2)` of #12998
-      from `τ_A` to `τ_B`.
+      from `τ_A` to `τ_B`, as *The range of labels* above gives it, and
+      step 3 is *Step 3 of the route of `exists_modelSurround`* above.
     - *Sources.* `CieliebakEliashberg2012`, §4.7, Propositions 4.33 and
       4.34, with Lemma 4.31 for the Struwe piece and Proposition 4.30
       for margins read off a shape. The gluing, and the bounds on the
@@ -9220,6 +9304,30 @@ containing `ι '' closedBall 0 1`:
         (`exists_slopeProfile_motion`) and of #13010
         (`exists_handoverProfile_motion`), and by the building issue of
         #13071 (`handoverFamilySq_speed`).
+      - The range of labels: `1 / 2 ≤ τ₁`,
+        `ε * (τ_B - τ_A) = 1 / 2`, `ε * (τ_f - τ_g) = γ_e / (6 * μ)`,
+        and `ε * flatteningEndParam … < ε * growthTopParam … + 17 / 25`
+        as `mul_flatteningEndParam_lt`
+        (`Surround/FlatteningProfile.lean`), about 100 lines, blocked by
+        the first, by the first and fifth building issues of #13008
+        (`growthTopParam`, `τ_g` and the run `υ`), by the third of
+        #13009 (`υ τ_d`) and by the third of #13010
+        (`handoverLeafParam`, `ε * (τ_A - τ_d) ≤ 0.0029`).
+      - Step 3: for `τ ∈ Ioc (τ₁ - 1 / 2) τ_B` and `Y ∈ Ioo 0 (1 / 8)`,
+        `flatteningProfile δ₀ α γ ℓ μ γ_e τ Y ≤ ℓ̂₀ / √192`, and
+        `≤ ℓ̂₀ * exp (-10 ^ 4)` for `τ ≤ τ_A + σ₀ / ε`, as
+        `flatteningProfile_le_of_lt`; and, for `u ∈ Ioc 0 (4 * γ ^ 2)`,
+        `√u * flatteningProfile δ₀ α γ ℓ μ γ_e τ Y / ℓ̂₀ < γ * exp (-(2 * γ ^ 2 + u) / (8 * γ ^ 2))`,
+        with `γ * exp (-8 - u / (8 * γ ^ 2))` on the right for
+        `τ ≤ τ_A + σ₀ / ε`, as `sqrt_mul_flatteningProfile_lt` (same
+        file), about 150 lines, blocked by the first, by the bounds
+        building issue of #12910 (the cylinder radius), by the fifth
+        building issue of #13008 and the third of #13009 (the scale),
+        by the third building issue of #13010 (the bounds on the scale
+        and (1)), by the building issue of #13071
+        (`handoverFamilySq_of_lt` and (G4)), by the second building
+        issue of #12998 (`rampBlend`) and by the `rampLeafSq` building
+        issue of #12587 (the cylinder of `T_θ`).
       This item defines no predicate; #12993 states the family with
       `IsMarginLeafFamily` from these and from `flatteningProfile`.
   - *The inward motion under `k ≥ 0`.* A bound on how far inward a
