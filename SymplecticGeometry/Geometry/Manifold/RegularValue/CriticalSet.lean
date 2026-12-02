@@ -32,8 +32,13 @@ Tau Ceti's own `criticalPoints` is the corresponding notion for real-valued func
 * `TauCeti.IsRegularValue.of_eqOn_compl`: changing a map on a closed set keeps a regular value
   that the new map does not take there, since regularity depends only on the germ
   (`TauCeti.IsRegularPoint.congr_of_eventuallyEq`).
+* `TauCeti.IsRegularValue.of_image_criticalSet_subset`: a map whose critical values are all
+  critical values of another map has each regular value of that map as a regular value.
 * `IsLocalDiffeomorph.criticalSet_comp`: precomposing a map with a local diffeomorphism pulls
   its critical set back, by Tau Ceti's `IsLocalDiffeomorphAt.isRegularPoint_comp_iff`.
+* `SymplecticGeometry.isRegularPoint_comp_val_iff` and
+  `SymplecticGeometry.isRegularValue_comp_val_iff`: the regular points and the regular values of
+  the restriction of a map to an open subset, in terms of the map itself.
 * `SymplecticGeometry.criticalSet_comp_val`: the critical set of the restriction of a map to an
   open subset is the preimage of the critical set of the map.
 * `SymplecticGeometry.image_val_criticalSet_comp_val`: the critical points of the restriction of
@@ -119,6 +124,18 @@ theorem _root_.TauCeti.IsRegularValue.of_eqOn_compl {f g : M → N} {K : Set M} 
   exact (hy.isRegularPoint ((hfg hxK).symm.trans hx)).congr_of_eventuallyEq
     (Filter.eventuallyEq_of_mem (hK.isOpen_compl.mem_nhds hxK) hfg)
 
+/-- Let `g : M₂ → N` and `f : M → N` be maps such that every critical value of `g` is a critical
+value of `f`. Then every regular value of `f` is a regular value of `g`. -/
+theorem _root_.TauCeti.IsRegularValue.of_image_criticalSet_subset
+    {E₂ : Type*} [NormedAddCommGroup E₂] [NormedSpace 𝕜 E₂]
+    {H₂ : Type*} [TopologicalSpace H₂] {I₂ : ModelWithCorners 𝕜 E₂ H₂}
+    {M₂ : Type*} [TopologicalSpace M₂] [ChartedSpace H₂ M₂] {f : M → N} {g : M₂ → N} {y : N}
+    (h : g '' criticalSet I₂ I' g ⊆ f '' criticalSet I I' f) (hy : IsRegularValue I I' f y) :
+    IsRegularValue I₂ I' g y := isRegularValue_iff.2 fun x hx ↦ by
+  by_contra hreg
+  obtain ⟨z, hz, hzx⟩ := h ⟨x, mem_criticalSet_iff.2 hreg, rfl⟩
+  exact hy.notMem_criticalSet (hzx.trans hx) hz
+
 /-- The critical set of a `C¹` map into a finite-dimensional manifold is closed. -/
 theorem isClosed_criticalSet [CompleteSpace 𝕜] [FiniteDimensional 𝕜 E'] [IsManifold I 1 M]
     [IsManifold I' 1 N] {f : M → N} {n : WithTop ℕ∞} (hf : ContMDiff I I' n f) (hn : 1 ≤ n) :
@@ -135,6 +152,19 @@ theorem _root_.IsLocalDiffeomorph.criticalSet_comp {n : WithTop ℕ∞}
     criticalSet I'' I' (f ∘ φ) = φ ⁻¹' criticalSet I I' f := by
   ext x
   simp [mem_criticalSet_iff, (hφ x).isRegularPoint_comp_iff hn]
+
+/-- A point of an open subset `U` is a regular point of the restriction of `f` to `U` exactly
+when it is a regular point of `f`. -/
+theorem isRegularPoint_comp_val_iff (U : TopologicalSpace.Opens M) {f : M → N} {x : U} :
+    IsRegularPoint I I' (fun y : U ↦ f y) x ↔ IsRegularPoint I I' f x :=
+  (isLocalDiffeomorph_subtype_val (I := I) (U := U) (n := 1) x).isRegularPoint_comp_iff
+    one_ne_zero
+
+/-- A value `y` is a regular value of the restriction of `f` to an open subset `U` exactly when
+every point of `U` over `y` is a regular point of `f`. -/
+theorem isRegularValue_comp_val_iff (U : TopologicalSpace.Opens M) {f : M → N} {y : N} :
+    IsRegularValue I I' (fun x : U ↦ f x) y ↔ ∀ x ∈ U, f x = y → IsRegularPoint I I' f x := by
+  simp only [isRegularValue_iff, isRegularPoint_comp_val_iff, Subtype.forall]
 
 /-- A point of an open subset `U` is a critical point of the restriction of `f` to `U` exactly
 when it is a critical point of `f`. -/

@@ -112,8 +112,8 @@ map is invariant under the almost complex structure, so a taming two-form is non
   `SymplecticGeometry.IsLefschetzPencil.of_isLefschetzChart`: criteria for the restriction of a
   map `π : X → ℂℙ¹` to an open subset, or to the complement of a finite set `B`, to be a
   Lefschetz fibration, or a Lefschetz pencil with base locus `B`, from conditions on `π` at the
-  points of `X`. The critical set of the restriction is the trace of that of `π`
-  (`SymplecticGeometry.criticalSet_comp_val`),
+  points of `X`. The regular points of the restriction are those of `π`
+  (`SymplecticGeometry.isRegularPoint_comp_val_iff`),
   the kernels of the derivatives agree
   (`TauCeti.Manifold.ker_mfderiv_comp_subtype_val`), and so do the bilinear forms of `ω` and of
   its pullback (Tau Ceti's `TauCeti.SmoothTwoForm.bilinFormAt_mpullback_subtype_val`).
@@ -583,12 +583,10 @@ theorem restrictOpen_of_isLefschetzChart (U : Opens X) {A : Set X} (hω : ω.Tam
       ((ω.bilinFormAt x).restrict (mfderiv I 𝓘(ℝ, Fin 1 → ℂ) π x).ker).Nondegenerate) :
     IsLefschetzFibration (SmoothForm.mpullback Subtype.val contMDiff_subtypeVal ω)
       (J.restrictOpen U) (fun x : U ↦ π x) := by
-  have hcrit := criticalSet_comp_val (I := I) (I' := 𝓘(ℝ, Fin 1 → ℂ)) U π
   -- The critical points of the restriction lie in `A`, and the points of `A ∩ U` are critical.
   have hA (x : U) (hx : x ∈ criticalSet I 𝓘(ℝ, Fin 1 → ℂ) (fun x : U ↦ π x)) : (x : X) ∈ A := by
-    rw [hcrit] at hx
     by_contra hxA
-    exact mem_criticalSet_iff.1 hx (hreg x x.property hxA)
+    exact mem_criticalSet_iff.1 hx ((isRegularPoint_comp_val_iff U).2 (hreg x x.property hxA))
   refine ⟨fun x ↦ (hπ x x.property).comp x contMDiff_subtypeVal.contMDiffAt, hω.restrictOpen U,
     fun x hx y hy hxy ↦ Subtype.ext (hinj ⟨hA x hx, x.property⟩ ⟨hA y hy, y.property⟩ hxy),
     fun p hp ↦ ?_, fun x hx ↦ ?_⟩
@@ -596,10 +594,7 @@ theorem restrictOpen_of_isLefschetzChart (U : Opens X) {A : Set X} (hω : ω.Tam
     exact ⟨_, i, h.subtypeRestr U p.property⟩
   · have hxA : (x : X) ∉ A := fun hxA ↦ by
       obtain ⟨φ, i, h⟩ := hchart x hxA x.property
-      have hx' : x ∈ criticalSet I 𝓘(ℝ, Fin 1 → ℂ) (fun x : U ↦ π x) := by
-        rw [hcrit]
-        exact h.mem_criticalSet
-      exact mem_criticalSet_iff.1 hx' hx
+      exact mem_criticalSet_iff.1 h.mem_criticalSet ((isRegularPoint_comp_val_iff U).1 hx)
     have hkerU := Manifold.ker_mfderiv_comp_subtype_val (I := I) (I' := 𝓘(ℝ, Fin 1 → ℂ)) (f := π) x
     rw [Function.comp_def] at hkerU
     rw [SmoothTwoForm.bilinFormAt_mpullback_subtype_val, hkerU]

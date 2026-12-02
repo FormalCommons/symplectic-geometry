@@ -20,7 +20,8 @@ every zero and every critical point is a centre, the shifts are small, and the c
 are pairwise distinct, the pencil map of the summed pair `s₀ k + ∑ i ∈ S, t i` is a Lefschetz
 pencil with base locus the zeros of `s₀ k`, for every almost complex structure `J'` compatible
 with `σ` that the charts at the centres push forward to the standard one on the balls of radius
-`r / 4`. It also records the linear model of the pencil map at each base point.
+`r / 4`. It also records the linear model of the pencil map at each base point, and that
+every point of `ℂℙ¹` other than the shifted critical values described below is a regular value.
 
 The proof applies `SymplecticGeometry.IsLefschetzPencil.of_isLefschetzChart` with `A` the critical
 set of `s₀ k`, taking its inputs from the three files on the summed pair:
@@ -90,6 +91,8 @@ by each chart `D.chart k (x i)` to the standard structure on the ball of radius 
 
 * `π`, restricted to the complement of `B`, is a Lefschetz pencil for `σ` and `J'` with base
   locus `B`;
+* every `τ` that differs from the value `ProjectiveLine.affineParam j (q + c i)` at each critical
+  centre `x i` is a regular value of `π` restricted to the complement of `B`;
 * for each `b ∈ B` there is `g : GL (Fin 2) ℂ` with `π ((D.chart k b).symm z) = g • [w]` for
   every `z ≠ 0` in the ball of radius `r / 4`, where `w = (complexToRealEuclidean (Fin 2)).symm z`.
 -/
@@ -120,6 +123,13 @@ theorem isLefschetzPencil_pencilMap_add_sum [PreconnectedSpace M]
           stdComplexStructureCLM (Fin 2)) →
       ∀ B : Finset M, (B : Set M) = {y | s₀ k y = 0} →
         IsLefschetzPencil σ J' B (fun y : B.complOpens ↦ pencilMap k (s₀ k + ∑ i ∈ S, t i) y) ∧
+        (∀ τ, (∀ i ∈ S, x i ∈ pencilCriticalSet J k (s₀ k) →
+            (if ‖s₀ k (x i)‖ ≤ 2 * ‖(s₀ k (x i)).1‖ then
+              ProjectiveLine.affineParam 0 (D.quotientReading k (x i) (s₀ k) 0 + c i)
+            else ProjectiveLine.affineParam 1
+              (D.quotientReading k (x i) (fun y ↦ (s₀ k y).swap) 0 + c i)) ≠ τ) →
+          IsRegularValue I 𝓘(ℝ, Fin 1 → ℂ)
+            (fun y : B.complOpens ↦ pencilMap k (s₀ k + ∑ i ∈ S, t i) y) τ) ∧
         ∀ b ∈ B, ∃ g : GL (Fin 2) ℂ,
           ∀ z ∈ ball (0 : StdSpace (Fin 2)) (r / 4), ∀ hz : z ≠ 0,
             pencilMap k (s₀ k + ∑ i ∈ S, t i) ((D.chart k b).symm z) =
@@ -156,7 +166,7 @@ theorem isLefschetzPencil_pencilMap_add_sum [PreconnectedSpace M]
     (fun y hy ↦ hsmoothk S x c t hS hd y fun h ↦ hy (hmemB.2 h)) (fun a ha _ ↦ ?_) ?_
     (fun y hy hyA ↦ (hregk S x c t hS hc hcover hd y (fun h ↦ hy (hmemB.2 h)) hyA).1)
     (fun y hy hyA ↦ (hregk S x c t hS hc hcover hd y (fun h ↦ hy (hmemB.2 h)) hyA).2)
-    fun b hb ↦ ?_, fun b hb ↦ ?_⟩
+    fun b hb ↦ ?_, fun τ hτ ↦ ?_, fun b hb ↦ ?_⟩
   · -- The Lefschetz charts at the critical points.
     obtain ⟨i, hi, rfl⟩ := hcover a ha
     rcases le_or_gt ‖s₀ k (x i)‖ (2 * ‖(s₀ k (x i)).1‖) with h | h
@@ -175,6 +185,14 @@ theorem isLefschetzPencil_pencilMap_add_sum [PreconnectedSpace M]
     obtain ⟨i, hi, rfl⟩ := hzero b (hmemB.1 hb)
     obtain ⟨-, -, hchart⟩ := hbasek S x c t hS hd i hi (hmemB.1 hb)
     exact hchart J' (hJ'x i hi) B
+  · -- A value that no critical centre takes is regular: off `B` and the critical centres, the
+    -- pencil map is regular.
+    refine (isRegularValue_comp_val_iff B.complOpens).2 fun y hy hyτ ↦ ?_
+    have hyB : s₀ k y ≠ 0 := fun h ↦ Finset.mem_complOpens.1 hy (hmemB.2 h)
+    by_cases hyA : y ∈ pencilCriticalSet J k (s₀ k)
+    · obtain ⟨i, hi, rfl⟩ := hcover y hyA
+      exact absurd ((hval i hi hyA).symm.trans hyτ) (hτ i hi hyA)
+    · exact (hregk S x c t hS hc hcover hd y hyB hyA).1
   · -- The linear models at the base points.
     obtain ⟨i, hi, rfl⟩ := hzero b (hmemB.1 hb)
     obtain ⟨g, hg, -⟩ := hbasek S x c t hS hd i hi (hmemB.1 hb)

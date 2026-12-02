@@ -9,6 +9,7 @@ public import SymplecticGeometry.Geometry.Symplectic.Weinstein.Complement.Liouvi
 import SymplecticGeometry.Geometry.Symplectic.Fibration.DiscBundle.Descent
 import TauCeti.Geometry.Manifold.VectorBundle.Riemannian.Existence
 import SymplecticGeometry.Geometry.Manifold.Riemannian.Basic
+import SymplecticGeometry.Topology.Order.Compact
 import TauCeti.Geometry.Manifold.MFDeriv.Prod
 
 /-!
@@ -151,14 +152,8 @@ theorem exists_norm_mvfderiv_le_of_apply_discBundlePolar_eq_mul [CompactSpace B]
       ∀ p : ManifoldTotalSpace Circle (Fiber ℂ (PowerModel k) (PowerBundle Q k) ℂ) × ℝ,
         0 < p.2 → p.2 < δ → ‖mvfderiv I h (Ψ (discBundlePolar Q k p))‖ ≤ C := by
   have hK : IsCompact {p : ManifoldTotalSpace Circle
-      (Fiber ℂ (PowerModel k) (PowerBundle Q k) ℂ) × ℝ | |p.2| ≤ r₃} := by
-    have : {p : ManifoldTotalSpace Circle
-        (Fiber ℂ (PowerModel k) (PowerBundle Q k) ℂ) × ℝ | |p.2| ≤ r₃} =
-        univ ×ˢ Metric.closedBall 0 r₃ := by
-      ext p
-      simp
-    rw [this]
-    exact isCompact_univ.prod (isCompact_closedBall 0 r₃)
+      (Fiber ℂ (PowerModel k) (PowerBundle Q k) ℂ) × ℝ | |p.2| ≤ r₃} :=
+    isCompact_setOf_abs_snd_le r₃
   obtain ⟨C₀, hC₀, hpolar⟩ :=
     exists_norm_le_mul_norm_comp_mfderiv_comp_discBundlePolar hk hαQ hcurv hτ hΨ hs h0 hband
   -- The differentials of the radius and of `g₀` are bounded on the compact band.
