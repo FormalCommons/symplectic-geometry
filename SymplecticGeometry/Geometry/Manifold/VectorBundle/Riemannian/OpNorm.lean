@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import TauCeti.Geometry.Manifold.VectorBundle.Riemannian.Conformal
+import SymplecticGeometry.Analysis.Normed.Operator.NormApplyEq
 
 /-!
 # Operator norms out of the fibres of a rescaled metric
@@ -18,6 +19,11 @@ continuous linear map from the fibre over `b` to a normed space is divided by `�
 `TauCeti.WithMetric.norm_covector_rescale` is the case of covectors on a copy of a manifold that
 carries the rescaled metric of its tangent bundle; here the target is any normed space and both
 metrics are installed on the same fibres, in turn.
+
+The proof reads the identity of the fibre as a map from the fibre with `g` to the fibre with the
+rescaled metric, which multiplies norms by `√(f b)`, and applies the two comparisons of operator
+norms through such a map, `ContinuousLinearMap.sqrt_mul_opNorm_le_of_norm_apply_eq` and
+`ContinuousLinearMap.sqrt_mul_opNorm_le_of_norm_apply_eq_of_surjective`.
 
 ## Main results
 
@@ -54,35 +60,29 @@ theorem opNorm_rescale (g : ContMDiffRiemannianMetric IB n F E) (f : B → ℝ)
     (hf : ContMDiff IB 𝓘(ℝ) n f) (hf_pos : ∀ b, 0 < f b) (b : B) (L : E b →L[ℝ] G) :
     (letI : RiemannianBundle E := ⟨(g.rescale f hf hf_pos).toRiemannianMetric⟩; ‖L‖) =
       (√(f b))⁻¹ * (letI : RiemannianBundle E := ⟨g.toRiemannianMetric⟩; ‖L‖) := by
-  have ha : 0 < √(f b) := Real.sqrt_pos.2 (hf_pos b)
-  have hv := g.norm_rescale f hf hf_pos b
-  -- The bound `‖L v‖ ≤ ‖L‖ ‖v‖` and `0 ≤ ‖L‖` for each metric.
-  have hle₀ (v : E b) : ‖L v‖ ≤ (letI : RiemannianBundle E := ⟨g.toRiemannianMetric⟩; ‖L‖) *
-      (letI : RiemannianBundle E := ⟨g.toRiemannianMetric⟩; ‖v‖) := by
-    let _ : RiemannianBundle E := ⟨g.toRiemannianMetric⟩
-    exact L.le_opNorm v
-  have hle₁ (v : E b) : ‖L v‖ ≤
-      (letI : RiemannianBundle E := ⟨(g.rescale f hf hf_pos).toRiemannianMetric⟩; ‖L‖) *
-        (letI : RiemannianBundle E := ⟨(g.rescale f hf hf_pos).toRiemannianMetric⟩; ‖v‖) := by
-    let _ : RiemannianBundle E := ⟨(g.rescale f hf hf_pos).toRiemannianMetric⟩
-    exact L.le_opNorm v
-  have hN₀ : 0 ≤ (letI : RiemannianBundle E := ⟨g.toRiemannianMetric⟩; ‖L‖) := by
-    let _ : RiemannianBundle E := ⟨g.toRiemannianMetric⟩
-    exact norm_nonneg L
-  have hN₁ : 0 ≤
-      (letI : RiemannianBundle E := ⟨(g.rescale f hf hf_pos).toRiemannianMetric⟩; ‖L‖) := by
-    let _ : RiemannianBundle E := ⟨(g.rescale f hf hf_pos).toRiemannianMetric⟩
-    exact norm_nonneg L
-  refine le_antisymm ?_ ?_
-  · let _ : RiemannianBundle E := ⟨(g.rescale f hf hf_pos).toRiemannianMetric⟩
-    refine L.opNorm_le_bound (mul_nonneg (inv_nonneg.2 ha.le) hN₀) fun v ↦ ?_
-    rw [hv, mul_mul_mul_comm, inv_mul_cancel₀ ha.ne', one_mul]
-    exact hle₀ v
-  · rw [inv_mul_le_iff₀ ha]
-    let _ : RiemannianBundle E := ⟨g.toRiemannianMetric⟩
-    refine L.opNorm_le_bound (mul_nonneg ha.le hN₁) fun v ↦ ?_
-    rw [mul_comm (√(f b)), mul_assoc, ← hv]
-    exact hle₁ v
+  -- The identity of `E b` multiplies norms by `√(f b)` from `g` to the rescaled metric.
+  have hd (v : E b) :
+      1 * (letI : RiemannianBundle E := ⟨(g.rescale f hf hf_pos).toRiemannianMetric⟩; ‖v‖) ^ 2 =
+        f b * (letI : RiemannianBundle E := ⟨g.toRiemannianMetric⟩; ‖v‖) ^ 2 := by
+    rw [one_mul, g.norm_rescale f hf hf_pos b v, mul_pow, Real.sq_sqrt (hf_pos b).le]
+  -- The two comparisons of operator norms through the identity, with `g` on the source and the
+  -- rescaled metric on the target; the instances are passed by hand since both live on `E b`.
+  have h₁ := @ContinuousLinearMap.sqrt_mul_opNorm_le_of_norm_apply_eq (E b) (E b) G G
+    (letI : RiemannianBundle E := ⟨g.toRiemannianMetric⟩; inferInstance)
+    (letI : RiemannianBundle E := ⟨g.toRiemannianMetric⟩; inferInstance)
+    (letI : RiemannianBundle E := ⟨(g.rescale f hf hf_pos).toRiemannianMetric⟩; inferInstance)
+    (letI : RiemannianBundle E := ⟨(g.rescale f hf hf_pos).toRiemannianMetric⟩; inferInstance)
+    _ _ _ _ L L id (f b) 1 (fun v ↦ (hd v).le) fun _ ↦ rfl
+  have h₂ := @ContinuousLinearMap.sqrt_mul_opNorm_le_of_norm_apply_eq_of_surjective
+    (E b) (E b) G G
+    (letI : RiemannianBundle E := ⟨g.toRiemannianMetric⟩; inferInstance)
+    (letI : RiemannianBundle E := ⟨g.toRiemannianMetric⟩; inferInstance)
+    (letI : RiemannianBundle E := ⟨(g.rescale f hf hf_pos).toRiemannianMetric⟩; inferInstance)
+    (letI : RiemannianBundle E := ⟨(g.rescale f hf hf_pos).toRiemannianMetric⟩; inferInstance)
+    _ _ _ _ L L id Function.surjective_id (f b) 1 (fun v ↦ (hd v).ge) fun _ ↦ rfl
+  rw [Real.sqrt_one, one_mul] at h₁ h₂
+  rw [eq_inv_mul_iff_mul_eq₀ (Real.sqrt_pos.2 (hf_pos b)).ne']
+  exact le_antisymm h₂ h₁
 
 end Bundle.ContMDiffRiemannianMetric
 
