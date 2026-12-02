@@ -750,10 +750,10 @@ theorem isSymplecticMap_discBundleEmbeddingDiffeomorph
   exact isSymplecticMap_discBundleEmbedding f hk hα hασ hcurv hτ hΨ hs h0 hσ hh hbandr hprim hW ι
     hε hkε hsrc e he hι hpq hdim hεr hcollar hιs hισ hιY
 
-
 /-- **The complement of the disc bundle embedding is the forward-complete set of the corrected
-field.** Under the hypotheses of this section, with every point off the zero set of `s` either
-in the range of `ι` or of the form `Ψ (discBundlePolar (φ, r))` with `0 < r < ε`, a point `x`
+field.** Under the hypotheses of this section, with `ι` injective and missing the image under
+`Ψ` of the open band `0 < r < ε`, and with every point off the zero set of `s` either in the
+range of `ι` or of the form `Ψ (discBundlePolar (φ, r))` with `0 < r < ε`, a point `x`
 of `nonzeroOpens hs` lies outside the open range `V` of the disc bundle embedding
 `Θ = discBundleEmbedding` exactly when some integral curve `γ` of the corrected Liouville field
 `X' = correctedLiouvilleField`, defined on `[0, ∞)`, starts at `x`. -/
