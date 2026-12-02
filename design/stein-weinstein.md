@@ -9878,6 +9878,141 @@ containing `ι '' closedBall 0 1`:
         second, by the building issue of `isShapeLevelMarginAt_of_graph`
         and by the first building issue of #12975.
 
+  *The profile `Q` of the join `N`–`M` (#12795).* The two stretches
+  above as one family over the parameter `τ` of the lower stretch, from
+  the leaves of `M` past `u_c` to the ramp leaves of `N`. Write `ℓ̂₀`,
+  `ε = γ ^ 2 / 20`, `τ₁`, `τ_A`, `τ_H`, `τ_B`, `a_A` and `σ₁` as in the
+  item of the lower stretch, with `β₁ = 1 / (5 * γ ^ 2)` (*The data* of
+  #12910), `v₁ = log (u_m / u_c)` as in the bottom, and
+  `Q τ y = G τ (ℓ̂₀ * y) / ℓ̂₀`.
+  - *The formula.* In a new file `Surround/GradualRampProfile.lean`,
+    importing `Surround/FlatteningProfile.lean`:
+    `gradualRampProfile δ₀ α γ ℓ μ γ_e τ Y` is
+    `raisedProfile δ₀ α γ ℓ (1 / (5 * γ ^ 2)) τ Y` for `τ ≤ τ₁` and
+    `flatteningProfile δ₀ α γ ℓ μ γ_e τ Y` for `τ₁ < τ`, with
+    `gradualRampProfile_def`. It is used for `τ > -v₁ / ε` and `Y > 0`.
+    It adds no leaf: every leaf is one of an item above, or, past
+    `τ_B`, a ramp leaf of the upper stretch.
+  - *The glue at `τ₁`.* `flatteningProfile_eq_growthProfile` holds for
+    `τ ≤ τ_g`, and `τ_g > τ_e > τ₁ + 1 / 4`, while
+    `growthProfile_eq_raisedProfile` holds on
+    `Ioo (τ₁ - 1 / 2) (τ₁ + 1 / 4)`. So the two formulas agree at every
+    `Y > 0` on that interval, which has `τ₁` inside it:
+    `gradualRampProfile_eq_raisedProfile` on `Iio (τ₁ + 1 / 4)` and
+    `gradualRampProfile_eq_flatteningProfile` on `Ioi (τ₁ - 1 / 2)`.
+  - *The top end.* For every `τ ≥ τ_H`, not only up to `τ_B`, the
+    third formula of `flatteningProfile` is the ramp leaf, by
+    `rampBlend_of_ge` at `σ = ε * (τ - τ_A) ≥ σ₁`:
+    `gradualRampProfile δ₀ α γ ℓ μ γ_e τ (ℓ̂₀ * y) / ℓ̂₀ = rampFamily (θ τ + 1 / 128) 1 y`
+    at every `y > 0`, with `θ τ = a_A * exp (ε * (τ - τ_A)) - 1 / 128`
+    (`gradualRampProfile_eq_rampFamily`). So the upper stretch
+    `θ ≥ θ₁` is the part `τ ≥ τ_F` of this family, and `θ` grows
+    without bound along it, with `∂θ/∂τ = ε * (θ + 1 / 128) > 0`. The
+    leaf `u` of `N`, dilated by `1 / √u`, is the leaf of `θ = A / u - 1 / 128`
+    (*Why these leaves* of the upper stretch). As `A / u ≥ 1 / 64` on
+    `N` and `a_A * exp σ₁ < 1 / 64`, every leaf of `N` is a leaf of the
+    profile, on an open range of `τ`, and no overlap of labels is
+    needed at this end.
+    - *The labels there.* With the label `u = u_c * exp (-ε * τ)` of the
+      lower stretch (*The range of labels* of #12992) the height of the
+      dilations, `A u = u * (θ u + 1 / 128)`, is the constant
+      `A_J = u_c * a_A * exp (-ε * τ_A)` on all of `Ici τ_H`. So the
+      dilation of the leaf `τ ≥ τ_H` is `rampFamily A_J u`, a leaf of
+      `N` with `A = A_J`, and for `u ≤ 64 * A_J` (`θ ≥ 1 / 128`) it is
+      under the hypotheses of the item of `N`. If #12796 keeps this label
+      and takes the `A` of `N` to be `A_J`, the join and `N` are one
+      formula on every label below `u_c * exp (-ε * τ_H)`, and its
+      `u₂` may be any label in `Ioc 0 (64 * A_J)`. As `ε * τ_A` is at most
+      the absolute bound on `ε * τ_B` of *What this family adds to
+      `ε * τ_f`* of #12992, `A_J` is within absolute factors of
+      `u_c * a_A`, and `a_A ∈ Icc (1 / 128) (1 / 100)`.
+  - *The bottom end.* For `τ ≤ 0` the leaf is `P (-ε * τ)`, a leaf of
+    the profile of `M` (*The bottom end* of the bottom), and on
+    `Ioo (-v₁ / ε) 0` these are the leaves `u ∈ Ioo u_c u_m` of `M`,
+    which are interior labels of `M`. So the profile meets `M` on an
+    open range of `τ` too, and #12796 needs no overlap of labels at
+    either end.
+  - *Smoothness.* `gradualRampProfile` is smooth in `(τ, Y)` on
+    `univ ×ˢ Ioi 0`. Near `τ < τ₁ + 1 / 4` it is `raisedProfile`, smooth
+    on `Iio (κ + Λ) ×ˢ Ioi 0`, and `τ₁ + 1 / 4 < κ + Λ`. Near
+    `τ ∈ Ioo (τ₁ - 1 / 2) (τ_B + 1)` it is `flatteningProfile`, smooth
+    there (*Smoothness* of #12992). Near `τ > τ_H` it is
+    `ℓ̂₀ * √(rampLeafSq (a_A * exp (ε * (τ - τ_A))) 1 ((Y / ℓ̂₀) ^ 2))`,
+    smooth as `rampLeafSq` is smooth in `(A, u, s)` on
+    `Ioi 0 ×ˢ univ ×ˢ univ` and is at least `θ τ > 0` there (the two
+    building issues of the upper stretch). These three open sets cover `univ`.
+  - *The bounds on each leaf*, for every `τ > -v₁ / ε` and `y > 0`:
+    - *Margin* `γ ^ 2 / 13`: that of the profile of `M` for `τ ≤ 0`,
+      of the bottom on `Icc 0 (τ₁ + 1 / 4)`, of
+      `isShapeLevelMarginAt_flatteningProfile` on `Ioc (τ₁ - 1 / 2) τ_B`
+      and `1 / 3` of `isShapeLevelMarginAt_rampLeafSq` past `τ_B`, as
+      `γ ^ 2 / 13 ≤ 1 / 3`.
+    - *Slopes* `0 ≤ ∂Q/∂y ≤ 2 / γ` and `Q * ∂Q/∂y ≤ (2 / γ) ^ 2 * y`:
+      `G = 2 / γ` in each of those items, and past `τ_B` the bounds
+      `ρ' ≤ 1 / 2` and `ρ * ρ' ≤ y / 64` of the upper stretch.
+    - *Second derivative* `Q * |∂²Q/∂y²| ≤ B` with `B` the larger of the
+      `C / (γ ^ 8 * ℓ ^ 4)` of `exists_gradualProfile_bounds` (the profile
+      of `M` and the bottom) and the `(C₀ + 10) / γ ^ 2` of #12992; past
+      `τ_B` it is at most `13 / 64`. So `B` is a power of `1 / γ` once
+      `ℓ` is, and no bound involves `δ₀` or `μ`.
+  - *The motion in `τ`.* Every glue is an equality of functions on an
+    open set of parameters, so the speed and the second derivatives in
+    `τ` at a leaf are those of the item that owns it: of the profile of
+    `M` (*The motion in `v`*, with `v = -ε * τ`) for `τ ≤ 0`, of
+    `exists_raisedProfile_motion` on `Icc 0 (τ₁ + 1 / 4)`, and of
+    *The speed and the second derivatives in the parameter* of #12992
+    on `Ioc (τ₁ - 1 / 2) τ_B`. Past `τ_B`, under the label
+    `u = u_c * exp (-ε * τ)`, the dilations have the constant height
+    `A_J`, so *What the dilation (#12796) can use where `m` vanishes*
+    of the upper stretch applies with `A' = A'' = 0`:
+    `c_J ∈ Icc (1 / 128) (1 / 64)` on the whole leaf, the speed is
+    `h ≥ 1 / (256 * J ^ 2)`, at most `1 / (128 * u * θ₁)` as
+    `θ > θ₁` there, and the second derivatives are in the scale of the
+    speed at the point, with the `B` of that item at `A' = A'' = 0`,
+    a power of `1 / γ` where `J ≤ γ` once `u_c` is.
+  - *Step 3 of the route of `exists_modelSurround`.* Up to `τ_B` this
+    is the check of the bottom and of #12992. Past `τ_B` the leaf is
+    its cylinder `t = θ` for `s ≤ p`, so the axis radius of the dilation
+    is `r₀ u = √(u * θ)`, and `u * θ = A_J - u / 128 < A_J`. With
+    `u ≤ u_c ≤ 4 * γ ^ 2` and `a_A ≤ 1 / 100`, `r₀ u < γ / 5`, below
+    `γ * exp (-3 / 4)`, which bounds the right side of the chain's
+    inequality from below on these labels (*Step 3 of the route of
+    `exists_modelSurround`* of #12992). The same holds for any other
+    height `A u ≤ u_c / 100` that #12796 may choose.
+  - *Sources.* `CieliebakEliashberg2012`, §4.7, Propositions 4.33 and
+    4.34. The gluing is this design's.
+  - *Building issues*, in order, each with its blockers:
+    - `gradualRampProfile` and `gradualRampProfile_def`,
+      `gradualRampProfile_eq_raisedProfile`,
+      `gradualRampProfile_eq_flatteningProfile`,
+      `gradualRampProfile_eq_rampFamily` and the smoothness on
+      `univ ×ˢ Ioi 0` (`Surround/GradualRampProfile.lean`), about
+      150 lines, blocked by the first building issue of the bottom
+      (`raisedProfile`), by the building issue of #12910 that proves
+      `growthProfile_eq_raisedProfile`, by the first building issue of
+      #12992 (`flatteningProfile`, its glues and its smoothness), by
+      the second building issue of #12998
+      (`rampBlend_of_ge`) and by the two building issues of the upper
+      stretch.
+    - The bounds on each leaf for `τ > -v₁ / ε` (margin `γ ^ 2 / 13`,
+      `G = 2 / γ` and `B`), and, past `τ_B`, the axis radius of the
+      dilated leaf, taken on its cylinder `y ^ 2 ≤ 1 / 2`, where
+      `Q τ y = √(θ τ)` by `rampFamily_eq_of_le_div_two`: for
+      `u_c ∈ Ioc 0 (4 * γ ^ 2)`, `τ ≥ τ_B`, `y ∈ Ioc 0 (1 / √2)` and
+      `u > 0` with `u * (θ τ + 1 / 128) ≤ u_c / 100`,
+      `√u * gradualRampProfile δ₀ α γ ℓ μ γ_e τ (ℓ̂₀ * y) / ℓ̂₀ < γ / 5`,
+      and, as its case, the same at the label
+      `u = u_c * exp (-ε * τ)`, whose height `A_J` is at most
+      `u_c / 100` (same file). The height bound is needed: with `u`
+      free, `θ` grows without bound past `τ_B`. About
+      200 lines, blocked by the first, by
+      `exists_gradualProfile_bounds`, by `exists_raisedProfile_bounds`,
+      by `isShapeLevelMarginAt_flatteningProfile` and
+      `exists_flatteningProfile_bounds` (#12992), and by the
+      `rampLeafSq` building issue of #12587. This item defines no
+      predicate; #12796 states the join with `IsMarginLeafFamily` from
+      these and from the motion of the items that own the leaves.
+
   *The join `M`–`S` (#12797).* The leaves of the chain between the
   leaf `u_m` of `M` and the first leaf of its `S`. Write
   `ℓ̂₀ = sqrtBendLabel α γ ℓ 0`, as in the item of `M`.
