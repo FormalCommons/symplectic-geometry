@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import TauCeti.Analysis.Complex.LeviForm.Basic
+import SymplecticGeometry.Analysis.RCLike.Extend
 import TauCeti.Analysis.Normed.Operator.Bilinear
 
 /-!
@@ -17,7 +18,11 @@ rule for a difference, `L(f - g) = L f - L g` at a point where `f` and `g` are o
 (`TauCeti.leviForm_sub`), the analogue for functions of Tau Ceti's
 `LinearMap.BilinForm.leviForm_sub` for bilinear forms, and the invariance of the Levi form under
 adding a constant on either side, `L(c + f) = L(f + c) = L f`, which needs no smoothness
-(`TauCeti.leviForm_const_add`, `TauCeti.leviForm_add_const`). It also bounds how much the real
+(`TauCeti.leviForm_const_add`, `TauCeti.leviForm_add_const`), or under subtracting one
+(`TauCeti.leviForm_sub_const`). At a zero `x` of `g`, the Levi diagonal of a product `f g` at a
+complex tangency `v` of `g` is `f(x) L g(x)(v, v)`
+(`TauCeti.leviForm_mul_apply_self_of_eq_zero`), by Tau Ceti's product rule
+`TauCeti.leviForm_mul_apply`. It also bounds how much the real
 part of the Levi diagonal moves with the vector: for a continuous real bilinear form `B`, by `‖B‖`
 (`ContinuousLinearMap.abs_re_leviForm_toBilinForm_apply_self_sub_apply_self_le`), and for a
 function, by its second derivative (`TauCeti.abs_re_leviForm_apply_self_sub_apply_self_le`).
@@ -50,6 +55,25 @@ theorem leviForm_add_const (f : V → ℝ) (c : ℝ) (x : V) :
     leviForm (fun y ↦ f y + c) x = leviForm f x := by
   have h : fderiv ℝ (fun y ↦ f y + c) = fderiv ℝ f := funext fun _ ↦ fderiv_add_const c
   rw [leviForm_def, leviForm_def, h]
+
+/-- Subtracting a constant from a function does not change its Levi form. -/
+@[simp]
+theorem leviForm_sub_const (f : V → ℝ) (c : ℝ) (x : V) :
+    leviForm (fun y ↦ f y - c) x = leviForm f x := by
+  simpa only [sub_eq_add_neg] using leviForm_add_const f (-c) x
+
+/-- **The Levi diagonal of a product at a zero.** Let `f` and `g` be `C²` at `x` with
+`g x = 0`, and let `v` be a complex tangency of `g` at `x`: `dg_x v = 0` and `dg_x (i v) = 0`.
+Then `L(f g)(x)(v, v) = f(x) L g(x)(v, v)`. -/
+theorem leviForm_mul_apply_self_of_eq_zero (hf : ContDiffAt ℝ 2 f x) (hg : ContDiffAt ℝ 2 g x)
+    (hg₀ : g x = 0) {v : V} (h₁ : fderiv ℝ g x v = 0)
+    (h₂ : fderiv ℝ g x (Complex.I • v) = 0) :
+    leviForm (f * g) x v v = f x * leviForm g x v v := by
+  have h₀ : (StrongDual.extendRCLike (𝕜 := ℂ) (fderiv ℝ g x)) v = 0 := by
+    rw [StrongDual.extendRCLike_apply_eq_zero_iff, RCLike.I_to_complex]
+    exact ⟨h₁, h₂⟩
+  rw [leviForm_mul_apply hf hg, h₀, hg₀]
+  simp
 
 /-- **The Levi diagonal of a bilinear form is Lipschitz in the vector on bounded sets.** For a
 continuous real bilinear form `B`, moving the vector from `w` to `v` changes the real part of the
