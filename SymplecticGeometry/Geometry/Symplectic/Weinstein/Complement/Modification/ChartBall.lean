@@ -178,7 +178,7 @@ theorem exists_norm_zeroOnePart_le_mul_norm_oneZeroPart_change
       (by linarith) c hs1 hz).differentiableAt one_ne_zero
   refine ⟨?_, fun z hz0 hzr ↦ ?_⟩
   · -- The centre: the reading of `∂ s` vanishes at `0`.
-    exact (D.delReading_zero_eq_zero_iff hg hα hρ₀ hk hk0
+    exact (D.delReading_zero_eq_zero_iff hα hρ₀ hk hk0
       (hsd 0 (by rw [norm_zero]; linarith))).1
       (D.delReading_sub_smul_criticalPointCorrection_peakPair_zero hk hk0 a hr
         (by linarith) (by linarith) hc (s₁ k))

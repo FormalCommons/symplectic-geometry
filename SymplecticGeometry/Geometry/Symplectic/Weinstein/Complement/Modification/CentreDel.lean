@@ -37,7 +37,7 @@ difference vanishes at the centre, and its derivatives of order one and two ther
 (`IsAsymptoticallyHolomorphic.exists_jetNormAt_two_reading_mul_exp_le`), so
 `exists_norm_fderiv_delReading_sub_fderiv_delReading_zero_le` puts the derivatives at the centre
 of the readings of `∂ s` and `∂ s₁` within `O(k^(-1/2))` of each other. For `s₁`, the reading of
-`∂` vanishes at the centre (`norm_delReading_zero`), so uniform transversality bounds its
+`∂` vanishes at the centre (`delReading_zero_eq_zero_iff`), so uniform transversality bounds its
 derivative there below by `η`
 (`mul_norm_le_norm_fderiv_delReading_of_le_delTransversalityQuantity`).
 
@@ -172,7 +172,7 @@ theorem exists_sub_mul_norm_le_norm_fderiv_delReading_change
   set L₁ := fderiv ℝ (D.delReading k a (s₁ k)) 0
   have hlow (u : StdSpace ι) : η * ‖u‖ ≤ ‖L₁ u‖ := by
     refine D.mul_norm_le_norm_fderiv_delReading_of_le_delTransversalityQuantity (htdk a) ?_ u
-    rw [(D.delReading_zero_eq_zero_iff hg hα hρ₀ hk hk0 hsd).2 ha, norm_zero]
+    rw [(D.delReading_zero_eq_zero_iff hα hρ₀ hk hk0 hsd).2 ha, norm_zero]
     exact hη
   have hCk : 0 ≤ Cg * (k : ℝ) ^ (-1 / 2 : ℝ) := by positivity
   have hn : (0 : ℝ) ≤ 3 / 2 * n := by positivity

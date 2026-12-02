@@ -265,7 +265,7 @@ theorem IsUniformlyTransverseDel.exists_eventually_le_rescaledDist_of_oneZeroPar
       -- In the chart centred at a zero `a`, `0` is the only point of the ball where `∂ (s k)`
       -- vanishes.
       have h0 : ‖D.delReading k a (s k) 0‖ = 0 := norm_eq_zero.2
-        ((D.delReading_zero_eq_zero_iff hg hα hρ₀ hk₀ hk0
+        ((D.delReading_zero_eq_zero_iff hα hρ₀ hk₀ hk0
           ((hsk a).1.differentiableAt (by simp))).2 ha)
       obtain ⟨w, -, -, huniq⟩ := hUk a (by
         rw [ha, ContinuousLinearMap.opNorm_zero, mul_zero]
