@@ -200,20 +200,7 @@ theorem IsLeviPosLevelMarginAt.exists_isLeviPosLevelAt_exp_mul_sub {ε : ℝ}
   set ℓ := fderiv ℝ f x
   set D := fderiv ℝ (fderiv ℝ f) x
   -- A vector `n` along which `v ↦ v - ℓ v • n` projects onto the kernel of `ℓ`.
-  obtain ⟨n, hPℓ, hn⟩ : ∃ n : V, (∀ v, ℓ (v - ℓ v • n) = 0) ∧ ‖ℓ‖ * ‖n‖ ≤ 2 := by
-    by_cases h : ℓ = 0
-    · exact ⟨0, fun v ↦ by simp [h], by simp⟩
-    · obtain ⟨n, h₁, h₂⟩ := ContinuousLinearMap.exists_apply_eq_one_norm_le h
-      have := norm_pos_iff.2 h
-      refine ⟨n, fun v ↦ by simp [h₁], ?_⟩
-      calc ‖ℓ‖ * ‖n‖ ≤ ‖ℓ‖ * (2 / ‖ℓ‖) := by gcongr
-        _ = 2 := by field_simp
-  have hP (v : V) : ‖v - ℓ v • n‖ ≤ 3 * ‖v‖ := by
-    have h₁ : ‖ℓ v • n‖ ≤ ‖ℓ‖ * ‖n‖ * ‖v‖ := by
-      rw [norm_smul, mul_right_comm]
-      exact mul_le_mul_of_nonneg_right (ℓ.le_opNorm v) (norm_nonneg n)
-    have h₂ : ‖ℓ‖ * ‖n‖ * ‖v‖ ≤ 2 * ‖v‖ := by gcongr
-    linarith [norm_sub_le v (ℓ v • n)]
+  obtain ⟨n, hPℓ, hP⟩ := ContinuousLinearMap.exists_apply_sub_smul_eq_zero_norm_le ℓ
   set β : V →L[ℝ] ℝ := -(D n) + (D n n / 2) • ℓ
   set e : V → ℝ := fun y ↦ Real.exp (β (y - x))
   set g : V → ℝ := fun y ↦ f y - f x
