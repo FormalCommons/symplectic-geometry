@@ -7188,7 +7188,10 @@ containing `ι '' closedBall 0 1`:
     is designed here: the cylinder, the raised lead-in, the crossing,
     the Struwe piece of `bendLeaf`, its join with the line, and the line
     up to the radius `r_out` below; the line beyond it and its join to
-    the standard leaf are the other part of #12997. Write `F`, `κ`, `C_F`
+    the standard leaf are the other part of #12997. That outer part
+    cannot be built as designed here, and the stretch is not reachable
+    from the leaves of #12910 at `τ_g` (*An obstruction*, the sub-item
+    of #13109 below); #13116 chooses another route. Write `F`, `κ`, `C_F`
     as in the item of the profile (#12719), and `Λ'`, `β`, `ξ₀`, `v`,
     `δ̂ = ℓ̂₀ * δ'`, `p`, `γ' p`, `a p`, `δ'_B`, `ℓ₁`, `d'`, `η'`, `μ`, `ε`
     and `γ_e` as in #12910 (with `d'`, `ℓ₁`, `η'` the functions of `γ'`
@@ -7248,7 +7251,9 @@ containing `ι '' closedBall 0 1`:
       `x ∈ Icc 0 x_h`, so that the line moves outward at a fixed `y` at
       every radius up to `r_g` on all of `Icc τ_g τ_h` (*The motion is
       outward*), and the outer part of #12997 can start as `lineSqrtJoin`
-      with no inward step. With `ℓ₁ₛ ≥ ℓ₁g` and
+      with no inward step. (Refuted: by *An obstruction* (#13109) below,
+      no outer part of that form exists; #13116 chooses another route.)
+      With `ℓ₁ₛ ≥ ℓ₁g` and
       `d ^ 4 ≥ d_g ^ 4 + 4 * x` (`γ_s ≥ γ'_g`, `d₀ ≥ d_g`): on `Icc 0 x₁`,
       `Φ' = θ_o + c_J = 51 / 500`; on `Icc x₁ (5 * x₁ / 4)`,
       `Φ' ≥ θ_o + c_J / 2` and `d ^ 4 ≥ 257 * d_g ^ 4`, so
@@ -7436,6 +7441,9 @@ containing `ι '' closedBall 0 1`:
       (on `Ici (2 * x₁)`), so the outer part bends it away there. Up to
       the radius `ℓ₁ₛ * Φ' x * d ^ 3`, which is at least `r_g` on all of
       `Icc τ_g τ_h`, it moves outward (*Where the start uses the line*).
+      No outer part of the designed form meets these, and the leaf at
+      `τ_h` is not reachable at `r_out` (*An obstruction* (#13109)
+      below); #13116 chooses another route.
     - *Sources.* `CieliebakEliashberg2012`, §4.7, Propositions 4.33 and
       4.34, with Lemma 4.31 for the Struwe piece and Proposition 4.30
       for margins read off a shape. The stop of `γ'`, the schedules of
@@ -7884,7 +7892,9 @@ containing `ι '' closedBall 0 1`:
       `4 * δ / 5` and curvature `k_M = 1 / 2` from `y₀ = y_A - 17 * δ / 20`,
       and from `y_j = ℓ_A + 60 * δ` the line of slope `1 / d_A = 2 / 3`
       over `y` of height `ℓ_A`, up to the radius `r_c = 3 * θ_o * ℓ_A`,
-      where #13000 may join to it.
+      where #13000 may join to it. This `T_A` is not reachable from the
+      leaves of #12910 under `k ≥ 0` (*The inner part of #13010* in
+      *An obstruction* (#13109) below); #13116 chooses another route.
     - *Smoothness.* `handoverProfile` is smooth in `(τ, Y)` on
       `Ioo τ_m τ_d⁺ ×ˢ Ioi 0`: `slopeProfile` by #13009 (`τ_d⁺ < τ_u`),
       `M` fixed and smooth, the width fixed and positive. With (3) the
@@ -7938,7 +7948,9 @@ containing `ι '' closedBall 0 1`:
       `0.79 * δ`, a rise by a factor `1.02` over `τ_d⁺`, while a cylinder
       that keeps `k ≥ 1 / 2` over `σ₁ = 150 * γ_e ^ 2` rises by a factor
       `exp σ₁ ≤ 1.004`; and the lower part of the leaf keeps the
-      sufficient form with room (`0.39` or less against `1 / 2`).
+      sufficient form with room (`0.39` or less against `1 / 2`). These
+      rest on `T_A` as designed, which *An obstruction* (#13109) below
+      shows is not reachable; #13116 chooses another route.
     - *Sources.* `CieliebakEliashberg2012`, §4.7, Propositions 4.33 and
       4.34, with Lemma 4.31 for the Struwe piece and Proposition 4.30
       for margins read off a shape. The turn of constant curvature, the
@@ -7974,7 +7986,8 @@ containing `ι '' closedBall 0 1`:
         issue of #13009. This item defines no predicate; #12993 states
         the family with `IsMarginLeafFamily` from these.
 
-  - *The outer part of a line of slope up to `1 / 2` (#13109).* No
+  - *An obstruction: the outer part of a line of slope up to `1 / 2`
+    (#13109).* No
     family of the form that #13109 asks for exists: an outer part that
     continues the line `y = ℓ_s + d * r` of `slopeProfile` (#13008) by
     joins convex over `r` and reaches the standard leaf. The reason is
@@ -7984,7 +7997,7 @@ containing `ι '' closedBall 0 1`:
     and already for the line that #13008 uses up to `r_out`. Write
     everything as in #13008, in the variable `y` of
     `Q τ y = G τ (ℓ̂₀ * y) / ℓ̂₀`, `ρ τ y` for the radius of the leaf `τ`
-    at the height `y`, and `A = ρ τ_g` for the leaf at `τ_g`.
+    at the height `y`, and `ρ_{τ_g} = ρ τ_g` for the leaf at `τ_g`.
     - *How far a leaf can move inward.* The joined family of #12997
       moves inward at a point by at most `ε * λ` in `log ρ` per unit
       of `τ`: `k = (λ - 1) / 2 + (1 / ε) * ∂(log Q)/∂τ ≥ 0` gives
@@ -7999,32 +8012,37 @@ containing `ι '' closedBall 0 1`:
       (*The ranges* of #13008) and `β_g ≥ 1 / (3 * γ_e ^ 2)`, so
       `ε * (τ_h - τ_g) ≤ 4 * 10 ^ (-5) * γ_e ^ 2`. Up to a relative
       shift of the height that small, no leaf of the stretch lies inside
-      `A` anywhere.
-    - *The leaf at `τ_g`.* From its line on, `A` is
-      `lineSqrtJoin γ'_g ℓ₁g` (#12886), with `γ'_g = 7 * γ_e / 6`. Here
+      `ρ_{τ_g}` anywhere.
+    - *The leaf at `τ_g`.* From its line on, `ρ_{τ_g}` is
+      `lineSqrtJoin γ'_g ℓ₁g` (#12886), with `γ'_g = 7 * γ_e / 6`, and
+      `Θ = Θ_{γ'_g}`, `D'`, `w₀` and `w₂` taken at `γ'_g`. Here
       `γ_e ≤ 3 / 400`, since `4 * γ_e / 3 ≤ 1 / 100` (#12910), so
       `γ'_g ≤ 7 / 800`, `D' ≤ 7 / 200` and `w₂ ≤ 5 * 10 ^ (-6)`. Write
-      `ψ` for `lineSqrtLeaf γ'_g`. As
-      `ψ ≤ max L (max Q S) + w₂` (the widths `w₁ ≤ w₂`),
+      `ψ` for `lineSqrtLeaf γ'_g`, and `ψ_Q` for its quadratic piece
+      (`Q` in *The profile over `r`*). As
+      `ψ ≤ max L (max ψ_Q S) + w₂` (the widths `w₁ ≤ w₂`),
       `ψ r ≤ 1 + D' * r + 32 * r ^ 2 + 5 * 10 ^ (-6)`. The
-      radius of `A` at `y` is at least `min ((y - ℓ₁g) / d_g) (Θ y) - w₀`
+      radius of `ρ_{τ_g}` at `y` is at least
+      `min ((y - ℓ₁g) / d_g) (Θ y) - w₀ / 2`
       (`min_sub_le_smoothedMin`), and `Θ y ≥ r` wherever
-      `ψ r ≤ y`. So `A` is at least `7.4 * 10 ^ (-4)` at every
-      `y ≥ 1 + 5 * 10 ^ (-5)` and at least `8 * 10 ^ (-3) - w₀` at every
-      `y ≥ 1 + 1 / 400`.
+      `ψ r ≤ y`. So `ρ_{τ_g}` is at least `7.4 * 10 ^ (-4)` at every
+      `y ≥ 1 + 5 * 10 ^ (-5)` and at least `8 * 10 ^ (-3) - w₀ / 2` at
+      every `y ≥ 1 + 1 / 400`.
     - *The line that #13008 uses.* At `τ_h`, `d = 1 / 2`,
       `Φ (x_h) ≤ θ_o * x_h + 2 * c_J * x₁ ≤ 3.4 * 10 ^ (-5)` (with
       `d₀ ≤ 1 / 50`), so `ℓ_s ≥ 1 - 3.4 * 10 ^ (-5)` and
       `r_out = θ_o * ℓ_s / 8 ≤ 2.6 * 10 ^ (-4)`. The leaf of #13008 at
       `τ_h` is the line at the radius `r_out`, at the height
       `y* = ℓ_s + r_out / 2 ≥ 1 + 9 * 10 ^ (-5)`. By the two items
-      above, `ρ τ_h y* ≥ A (y* * (1 - 10 ^ (-8))) ≥ 7.4 * 10 ^ (-4)`,
+      above,
+      `ρ τ_h y* ≥ ρ_{τ_g} (y* * (1 - 10 ^ (-8))) ≥ 7.4 * 10 ^ (-4)`,
       about three times `r_out`. So the leaf at `τ_h` cannot be
       `slopeProfile` at that radius, whatever the outer part does. The
-      line of slope `d` is consistent with `A` only where its height is
-      at most that of `A`, so only where
+      line of slope `d` is consistent with `ρ_{τ_g}` only where its
+      height is at most that of `ρ_{τ_g}`, so only where
       `r * (d - D') - 32 * r ^ 2 ≤ 1 - ℓ_s + 5 * 10 ^ (-6)`. At `τ_h`
-      that is `r ≤ 8.4 * 10 ^ (-5)`, about a third of `r_out`.
+      that is `r ≤ 8.5 * 10 ^ (-5)` (the root is about
+      `8.44 * 10 ^ (-5)`), about a third of `r_out`.
       *Where the start uses the line* of #13008 checks the radii up to
       `r_g` only, and those lie below this bound.
     - *Any convex continuation.* Let the outer part leave the line at a
@@ -8033,31 +8051,32 @@ containing `ι '' closedBall 0 1`:
       Then its height is at least `ℓ_s + d * r` for every `r ≥ r₀`, so
       `ρ τ y ≤ (y - ℓ_s) / d`. At `τ_h` and `y = 1 + 3 / 1000` this is at
       most `6.1 * 10 ^ (-3)`. The bound above asks at least
-      `8 * 10 ^ (-3) - w₀`, as `y * (1 - 10 ^ (-8)) ≥ 1 + 1 / 400`. So
+      `8 * 10 ^ (-3) - w₀ / 2`, as `y * (1 - 10 ^ (-8)) ≥ 1 + 1 / 400`. So
       no outer part of that form exists at `τ_h`, whatever its pieces
       are. Nor at any `τ` with
       `(d - D') ^ 2 / 128 > 1 - ℓ_s + 5 * 10 ^ (-6)`: at
       `r = (d - D') / 64`, the line `ℓ_s + d * r` lies above the bound
-      `1 + D' * r + 32 * r ^ 2 + 5 * 10 ^ (-6)` on the height of `A`.
+      `1 + D' * r + 32 * r ^ 2 + 5 * 10 ^ (-6)` on the height of
+      `ρ_{τ_g}`.
       As `1 - ℓ_s ≤ 3.4 * 10 ^ (-5)` and `D' ≤ 7 / 200`, this holds once
       `d ≥ 1 / 9`.
     - *The inner part of #13010.* The same argument gives a conflict
       inside parts that are already designed. At `τ_d` the leaf is the
       line of slope `3 / 2` over `r` up to `r_c = 3 * θ_o * ℓ_A`, at the
       height `y_c = ℓ_A + 3 * r_c / 2 ≥ 1.0064`, as
-      `ℓ_A ≥ ℓ₁ γ'_A * (1 - 1 / 390)`. The radius of `A` there is that
-      of the standard leaf, `√(y_c ^ 2 - 1) / 8 ≥ 0.0141`, and
+      `ℓ_A ≥ ℓ₁ γ'_A * (1 - 1 / 390)`. The radius of `ρ_{τ_g}` there is
+      that of the standard leaf, `√(y_c ^ 2 - 1) / 8 ≥ 0.0141`, and
       `ε * (τ_d - τ_g) ≤ 166 * θ_o / (520 * β_g) ≤ 2 * 10 ^ (-3) * γ_e ^ 2`
       (*The ranges* of #13009). That is more than twice
       `r_c ≤ 0.0061`. So the leaf `T_A` of #13010 is not reachable from
       the leaves of #12910 under `k ≥ 0`, whatever the outer part does.
     - *What a change has to give.* There are two ways to reach a leaf
-      that lies inside `A` by a fixed factor. One makes the stretch long
+      that lies inside `ρ_{τ_g}` by a fixed factor. One makes the stretch long
       in labels, `ε * (τ_d - τ_g)` at least an absolute constant: about
       `1 / 100` for `T_A` as it is, which the bound on the range of
       labels of #12997 allows. Then the cylinder needs another source of
       gain than the fast rise of the slope. The other keeps every leaf
-      outside `A`: the height of the line falls by at least about
+      outside `ρ_{τ_g}`: the height of the line falls by at least about
       `d ^ 2 / 128` as `d` grows, so that the line `ℓ_s + d * r` never
       rises above `S`. That is about `0.018` at `d_A = 3 / 2`, against
       the room of about `1 / 50` that `ŷ_h ≥ 49 / 50` leaves (#12910).
@@ -8066,11 +8085,14 @@ containing `ι '' closedBall 0 1`:
       with `θ' ≤ γ_e ^ 2`, which lies below every `T_θ` of #12998, as
       `∂T/∂θ ≥ 0` (*The motion in `θ`* of the upper stretch). A third
       way, a concave bend over `r` of Struwe type right after the
-      Struwe join, has margins (`isShapeLevelMarginAt_struweShape_of_le_of_mem_Ioc`).
+      Struwe join, has margins
+      (`isShapeLevelMarginAt_struweShape_of_le_of_mem_Ioc`, only planned
+      so far; Lean has the convex-shape form
+      `isConvexShapeAt_struweShape_of_le_of_mem_Ioc`).
       But its slope over `y` exceeds `1`, so it is not in the sufficient
       form that #12998 asks of `T_A`. Which way to take, and how it
-      changes #13008, #13009 and #13010, is the issue proposed with this
-      item. #13110 waits for it.
+      changes #13008, #13009 and #13010, is #13116. #13110 waits for it,
+      as #13117 asked.
     - *Sources.* `CieliebakEliashberg2012`, §4.7, Propositions 4.33 and
       4.34, with Lemma 4.19 and Remark 4.20 for the joins of a line to
       the standard leaf. The bound on the inward motion and the
