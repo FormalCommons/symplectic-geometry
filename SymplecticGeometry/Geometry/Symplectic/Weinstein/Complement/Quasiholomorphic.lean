@@ -25,7 +25,8 @@ import SymplecticGeometry.Geometry.Symplectic.Manifold.Flat
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Opens
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.CovariantDerivative.Complex
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.CovariantDerivative.UnitSection
-import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.Metric
+public import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.Metric
+import SymplecticGeometry.Geometry.Manifold.VectorBundle.Riemannian.OpNorm
 
 /-!
 # Quasiholomorphic sections
@@ -141,6 +142,15 @@ in `AsymptoticallyHolomorphic/Power/UnitFrame.lean`).
   preserves the norm of the metric is
   `TauCeti.SmoothAlmostComplexStructure.norm_apply_of_inner_eq_mul`
   (`Manifold/AlmostComplex/Metric.lean`).
+* `mul_le_mvfderiv_neg_log_norm_apply_of_eval₂_eq_zeroSetPrimitive_sub_of_compatible`, in the
+  namespace `SymplecticGeometry`: the same estimate for `k > 0` and the metric
+  `g = σ(·, J ·)` of a compatible pair (`TauCeti.SmoothTwoForm.Compatible.riemannianBundle`), with
+  every norm read in `g`, and the constant `min (c C) (c⁻¹ C)` for `c = 2πk` and the constant `C`
+  above. The previous estimate applies to the metric `c g`, the constant rescaling
+  `Bundle.ContMDiffRiemannianMetric.rescale` of `g`, whose norms of tangent vectors are those of
+  `g` times `√c` (`Bundle.ContMDiffRiemannianMetric.norm_rescale`) and whose operator norms out of
+  `T_x M` are those of `g` divided by `√c`
+  (`Bundle.ContMDiffRiemannianMetric.opNorm_rescale`).
 * `SymplecticGeometry.IsQuasiholomorphic.norm_mvfderiv_sub_le_mul_norm_mvfderiv_add`,
   `SymplecticGeometry.IsQuasiholomorphic.one_sub_sq_mul_le_mvfderiv_neg_log_norm_apply` and
   `SymplecticGeometry.IsQuasiholomorphic.mul_le_mvfderiv_neg_log_norm_zeroSetLiouvilleField`:
@@ -818,6 +828,87 @@ theorem IsQuasiholomorphic.mul_le_mvfderiv_neg_log_norm_zeroSetLiouvilleField
           ‖mvfderiv I (fun y ↦ -Real.log ‖s y‖) x‖ ^ 2) ≤
       mvfderiv I (fun y ↦ -Real.log ‖s y‖) x (zeroSetLiouvilleField α k hα hσ hs x) :=
   mul_le_mvfderiv_neg_log_norm_zeroSetLiouvilleField_of_norm_zeroOnePart_le hα hσ hk hs (hq x) hg
+
+omit [RiemannianBundle (fun x : M ↦ TangentSpace I x)] in
+/-- **The pseudogradient estimate of Giroux's Lemma 12 for the metric of a compatible pair.** Let
+`σ` be compatible with `J`, with metric `g = σ(·, J ·)` (`hc.riemannianBundle`), `k > 0`, `s` a
+smooth section of `PowerBundle P k`, `x` a point where `s` does not vanish and
+`‖∂̄ s(x)‖ ≤ κ ‖∂ s(x)‖`, and `h` a real function differentiable at `x` with
+`2πk ‖s x‖ ‖dh_x‖ ≤ ε ‖∂ s(x)‖` for some `ε < 1`, all norms for `g`. If a tangent vector `X` at
+`x` satisfies `σ_x(X, ·) = λ_s - dh_x`, then, for `φ = -log ‖s‖`, `κ' = (κ + ε) / (1 - ε)`,
+`C = (1 - κ'²) / (2 (1 + κ'²))` and `c = 2πk`,
+`min (c C) (c⁻¹ C) * (‖X‖² + ‖dφ_x‖²) ≤ dφ_x X`, the norms again for `g`. For `C ≥ 0` the
+constant is `min c c⁻¹ * C`.
+
+This is `mul_le_mvfderiv_neg_log_norm_apply_of_eval₂_eq_zeroSetPrimitive_sub` for the metric
+`c g`, the rescaling `Bundle.ContMDiffRiemannianMetric.rescale` of `g` by the constant `c`: for
+it, the norms of tangent vectors are multiplied by `√c` (Tau Ceti's
+`Bundle.ContMDiffRiemannianMetric.norm_rescale`) and the operator norms out of `T_x M` are divided
+by `√c` (`Bundle.ContMDiffRiemannianMetric.opNorm_rescale`), so the hypotheses carry over, while
+`‖X‖²` gains the factor `c` and `‖dφ_x‖²` the factor `c⁻¹`. -/
+theorem mul_le_mvfderiv_neg_log_norm_apply_of_eval₂_eq_zeroSetPrimitive_sub_of_compatible
+    (hα : IsCircleConnectionForm α) (hc : σ.Compatible J) (hk : 0 < k)
+    (hs : ContMDiff I (I.prod 𝓘(ℝ, PowerModel k)) ∞
+      (fun y ↦ TotalSpace.mk' (PowerModel k) y (s y)))
+    {x : nonzeroOpens hs} {h : M → ℝ} (hh : MDifferentiableAt I 𝓘(ℝ) h x) {ε : ℝ}
+    (hκ : letI := hc.riemannianBundle
+      ‖J.zeroOnePart (powerConnection α k s x)‖ ≤ κ * ‖J.oneZeroPart (powerConnection α k s x)‖)
+    (hε : letI := hc.riemannianBundle
+      2 * Real.pi * k * (‖s x‖ * ‖mvfderiv I h x‖) ≤
+        ε * ‖J.oneZeroPart (powerConnection α k s x)‖)
+    (hε₁ : ε < 1) {X : TangentSpace I (x : M)}
+    (hX : ∀ v, σ.eval₂ x X v = (zeroSetPrimitive α k hα hs).val x ![v] - mvfderiv I h x v) :
+    letI := hc.riemannianBundle
+    min (2 * Real.pi * k * ((1 - ((κ + ε) / (1 - ε)) ^ 2) / (2 * (1 + ((κ + ε) / (1 - ε)) ^ 2))))
+        ((2 * Real.pi * k)⁻¹ *
+          ((1 - ((κ + ε) / (1 - ε)) ^ 2) / (2 * (1 + ((κ + ε) / (1 - ε)) ^ 2)))) *
+        (‖X‖ ^ 2 + ‖mvfderiv I (fun y ↦ -Real.log ‖s y‖) x‖ ^ 2) ≤
+      mvfderiv I (fun y ↦ -Real.log ‖s y‖) x X := by
+  -- Read every norm of `g` through `hc.metric`, as the rescaling lemmas state them.
+  rw [SmoothTwoForm.Compatible.riemannianBundle_def] at hκ hε ⊢
+  set c : ℝ := 2 * Real.pi * k
+  have hc₀ : 0 < c := by
+    have : (0 : ℝ) < k := Int.cast_pos.2 hk
+    positivity
+  set C := (1 - ((κ + ε) / (1 - ε)) ^ 2) / (2 * (1 + ((κ + ε) / (1 - ε)) ^ 2))
+  -- The metric `c g` and the comparison of its norms with those of `g`.
+  set g' := hc.metric.rescale (fun _ ↦ c) contMDiff_const fun _ ↦ hc₀
+  have hv := hc.metric.norm_rescale (fun _ ↦ c) contMDiff_const (fun _ ↦ hc₀) (x : M)
+  have hsc : 0 < (√c)⁻¹ := inv_pos.2 (Real.sqrt_pos.2 hc₀)
+  -- The hypotheses of the estimate for `c g`.
+  have hκ' : letI : RiemannianBundle (fun x : M ↦ TangentSpace I x) := ⟨g'.toRiemannianMetric⟩
+      ‖J.zeroOnePart (powerConnection α k s x)‖ ≤
+        κ * ‖J.oneZeroPart (powerConnection α k s x)‖ := by
+    rw [hc.metric.opNorm_rescale _ contMDiff_const (fun _ ↦ hc₀),
+      hc.metric.opNorm_rescale _ contMDiff_const (fun _ ↦ hc₀), mul_left_comm]
+    exact mul_le_mul_of_nonneg_left hκ hsc.le
+  have hε' : letI : RiemannianBundle (fun x : M ↦ TangentSpace I x) := ⟨g'.toRiemannianMetric⟩
+      2 * Real.pi * |(k : ℝ)| * (‖s x‖ * ‖mvfderiv I h x‖) ≤
+        ε * ‖J.oneZeroPart (powerConnection α k s x)‖ := by
+    rw [hc.metric.opNorm_rescale _ contMDiff_const (fun _ ↦ hc₀),
+      hc.metric.opNorm_rescale _ contMDiff_const (fun _ ↦ hc₀), abs_of_pos (Int.cast_pos.2 hk),
+      mul_left_comm ‖s x‖, ← mul_assoc, mul_left_comm ε]
+    exact (mul_le_mul_of_nonneg_left hε hsc.le).trans_eq' (by ring)
+  have hg : letI : RiemannianBundle (fun x : M ↦ TangentSpace I x) := ⟨g'.toRiemannianMetric⟩
+      ∀ u v : TangentSpace I (x : M), ⟪u, v⟫_ℝ = 2 * Real.pi * k * σ.eval₂ x u (J x v) := by
+    intro u v
+    rw [ContMDiffRiemannianMetric.inner_riemannianBundle,
+      ContMDiffRiemannianMetric.rescale_inner, SmoothTwoForm.Compatible.metric_inner]
+  have key : letI : RiemannianBundle (fun x : M ↦ TangentSpace I x) := ⟨g'.toRiemannianMetric⟩
+      C * (‖X‖ ^ 2 + ‖mvfderiv I (fun y ↦ -Real.log ‖s y‖) x‖ ^ 2) ≤
+        mvfderiv I (fun y ↦ -Real.log ‖s y‖) x X :=
+    let _ : RiemannianBundle (fun x : M ↦ TangentSpace I x) := ⟨g'.toRiemannianMetric⟩
+    mul_le_mvfderiv_neg_log_norm_apply_of_eval₂_eq_zeroSetPrimitive_sub hα hk.ne' hs hh hκ' hε'
+      hε₁ hg hX
+  -- Back to `g`: `‖X‖²` gains the factor `c` and `‖dφ_x‖²` the factor `c⁻¹`.
+  rw [hv, hc.metric.opNorm_rescale _ contMDiff_const (fun _ ↦ hc₀), mul_pow, mul_pow,
+    Real.sq_sqrt hc₀.le, inv_pow, Real.sq_sqrt hc₀.le] at key
+  have final (a b d : ℝ) (ha : 0 ≤ a) (hb : 0 ≤ b) (hd : C * (c * a + c⁻¹ * b) ≤ d) :
+      min (c * C) (c⁻¹ * C) * (a + b) ≤ d := by
+    have h₁ := min_le_left (c * C) (c⁻¹ * C)
+    have h₂ := min_le_right (c * C) (c⁻¹ * C)
+    nlinarith
+  exact final _ _ _ (sq_nonneg _) (sq_nonneg _) key
 
 end SymplecticGeometry
 
