@@ -19,6 +19,7 @@ public import SymplecticGeometry.Topology.VectorBundle.ZeroSet
 public import SymplecticGeometry.Topology.VectorBundle.LineBundle
 public import SymplecticGeometry.Analysis.Normed.Operator.ComplexLinearPart
 public import SymplecticGeometry.LinearAlgebra.Complex.Finrank
+public import SymplecticGeometry.Geometry.Manifold.VectorBundle.CauchyRiemann.OneZeroPart
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.CovariantDerivative.Linearization
 import SymplecticGeometry.Geometry.Symplectic.Manifold.TwoForm
 import SymplecticGeometry.LinearAlgebra.Complex.DominantLinearPart.Symplectic
@@ -98,6 +99,8 @@ cap identities of the last section do too; the dual class identity does not need
 
 ## Main results
 
+* `SymplecticGeometry.oneZeroPart_ne_zero_of_norm_dbar_lt`: at a zero where `‖∂̄s(x)‖ < ‖∂s(x)‖`
+  for one covariant derivative, the `(1,0)`-part of `D' s(x)` is nonzero for every `D'`.
 * `SymplecticGeometry.isTransverse_of_norm_dbar_lt`: the linearization of `s` is onto at its
   zeros.
 * `SymplecticGeometry.isSymplecticSubmanifoldEmbedding_zeroSet_of_norm_dbar_lt`: the zero set is a
@@ -167,6 +170,28 @@ theorem norm_complexAntilinearPart_sectionLinearization_lt_iff
         ‖complexLinearPartContinuousLinearMap (J.toEndomorphism x)
           (Complex.smulIEquiv (L x) : L x →L[ℝ] L x) (D s x)‖ := by
   rw [J.toContinuousLinearMap_almostComplexStructureAt, D.apply_eq_sectionLinearization hsx hx]
+
+omit [FiniteDimensional ℝ E] in
+/-- **`∂ s` does not vanish at a zero with dominant complex-linear part.** Let `x` be a zero of
+a section `s` that is differentiable at `x`, and `D` a covariant derivative on `L` for which the
+complex-antilinear part of `D s(x)` has smaller operator norm than its complex-linear part, for
+the norm of `L_x` and that of a Riemannian metric on `T_x M`. Then, for every covariant
+derivative `D'` on `L`, the `(1,0)`-part of `D' s(x)` is nonzero: at a zero, `D s(x)` and
+`D' s(x)` are both the intrinsic linearization of `s`. -/
+theorem oneZeroPart_ne_zero_of_norm_dbar_lt
+    [g : RiemannianBundle (fun x : M ↦ TangentSpace I x)] (D D' : CovariantDerivative I F L)
+    {x : M} (hsx : MDifferentiableAt I (I.prod 𝓘(ℝ, F)) (fun x ↦ TotalSpace.mk' F x (s x)) x)
+    (hx : s x = 0)
+    (hdom : ‖complexAntilinearPartContinuousLinearMap (J.toEndomorphism x)
+          (Complex.smulIEquiv (L x) : L x →L[ℝ] L x) (D s x)‖ <
+        ‖complexLinearPartContinuousLinearMap (J.toEndomorphism x)
+          (Complex.smulIEquiv (L x) : L x →L[ℝ] L x) (D s x)‖) :
+    J.oneZeroPart (D' s x) ≠ 0 := by
+  rw [D.apply_eq_sectionLinearization hsx hx, ← D'.apply_eq_sectionLinearization hsx hx,
+    ← J.oneZeroPart_eq_complexLinearPartContinuousLinearMap] at hdom
+  intro h0
+  rw [h0, norm_zero] at hdom
+  exact (norm_nonneg _).not_gt hdom
 
 /-- **Sections with dominant holomorphic derivative are transverse.** Let the fibres of `L` be
 complex lines, and let `D` be a covariant derivative on `L`. If a section `s`, differentiable at
