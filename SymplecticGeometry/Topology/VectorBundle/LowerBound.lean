@@ -191,11 +191,11 @@ theorem IsCompact.exists_norm_le_mul_norm_comp_bundle {K : Set X} (hK : IsCompac
       simp only [hM, ContinuousLinearMap.inCoordinates_eq he₁ he₂, ContinuousLinearMap.coe_comp,
         ContinuousLinearEquiv.coe_coe]
       exact (EquivLike.surjective _).comp ((hsurj x₀ hx₀).comp (EquivLike.surjective _))
-    obtain ⟨C, hC⟩ :=
+    obtain ⟨C, hC0, hC⟩ :=
       (hL.continuousWithinAt_inCoordinates hx₀).exists_eventually_norm_le_mul_norm_comp hMs
     obtain ⟨C₁, hC₁⟩ := e₁.exists_eventually_norm_symm_le_mul_norm ℝ he₁
     obtain ⟨C₂, hC₂⟩ := e₂.exists_eventually_norm_le_mul_norm_symm ℝ he₂
-    refine ⟨max C₂ 0 * max C 0 * max C₁ 0, ?_⟩
+    refine ⟨max C₂ 0 * C * max C₁ 0, ?_⟩
     filter_upwards [hC, ht, mem_nhdsWithin_of_mem_nhds hC₁,
       (hg x₀ hx₀).tendsto.eventually hC₂] with x hCx hxt hC₁x hC₂x ℓ
     -- The fibre equivalences of the two trivializations at `x` and at `g x`.
@@ -230,11 +230,10 @@ theorem IsCompact.exists_norm_le_mul_norm_comp_bundle {K : Set X} (hK : IsCompac
             rw [hφ₁]
             gcongr; exact (hC₁x u).trans (by gcongr; exact le_max_left _ _)
         _ = max C₁ 0 * ‖ℓ.comp (L x)‖ * ‖u‖ := by ring
-    have hℓ' : ‖ℓ'‖ ≤ max C 0 * ‖ℓ'.comp (M x)‖ :=
-      (hCx ℓ').trans (by gcongr; exact le_max_left _ _)
+    have hℓ' : ‖ℓ'‖ ≤ C * ‖ℓ'.comp (M x)‖ := hCx ℓ'
     rw [hcomp] at hℓ'
     calc ‖ℓ‖ ≤ max C₂ 0 * ‖ℓ'‖ := h₂
-      _ ≤ max C₂ 0 * (max C 0 * (max C₁ 0 * ‖ℓ.comp (L x)‖)) := by
+      _ ≤ max C₂ 0 * (C * (max C₁ 0 * ‖ℓ.comp (L x)‖)) := by
           gcongr; exact hℓ'.trans (by gcongr)
       _ = _ := by ring
   -- Finitely many of these neighbourhoods cover `K`.

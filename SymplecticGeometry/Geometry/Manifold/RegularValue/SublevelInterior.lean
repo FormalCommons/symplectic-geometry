@@ -7,7 +7,9 @@ module
 
 public import TauCeti.Geometry.Manifold.RegularValue.Scalar.Sublevel.Basic
 public import TauCeti.Geometry.Manifold.Boundary.Interior
+public import Mathlib.Geometry.Manifold.VectorField.Pullback
 import SymplecticGeometry.Geometry.Manifold.Boundary.Interior
+import SymplecticGeometry.Geometry.Manifold.VectorField.Pullback
 import TauCeti.Geometry.Manifold.LocalDiffeomorph.Basic
 import TauCeti.Geometry.Manifold.LocalDiffeomorph.OpenSubset
 
@@ -31,7 +33,9 @@ Composing with the inclusion of the charted interior into the sublevel, a local 
 `ModelWithCorners.isLocalDiffeomorph_subtypeVal_interior`, the inclusion into `M` of the charted
 interior `(𝓡∂ (n + 1)).interior {x | f x ≤ a}`, with its boundaryless charts modelled on
 `EuclideanSpace ℝ (Fin (n + 1))`, is a `C^m` local diffeomorphism
-(`TauCeti.isLocalDiffeomorph_coe_interior_scalarRegularSublevel`).
+(`TauCeti.isLocalDiffeomorph_coe_interior_scalarRegularSublevel`). Its differential sends the
+pullback of a vector field `X` on `M`, taken first to the sublevel and then to its interior, back
+to `X` (`TauCeti.mfderiv_coe_interior_scalarRegularSublevel_mpullback`).
 
 For a function defined only on an open subset `U` of `M`, composing instead with the inclusion of
 `U` into `M`, a local diffeomorphism by Tau Ceti's `TauCeti.isLocalDiffeomorph_subtype_val`, the
@@ -96,6 +100,35 @@ theorem isLocalDiffeomorph_coe_interior_scalarRegularSublevel :
     (Set.ext_iff.1 (interior_scalarRegularSublevel hreg hn hm hfm) z).1 z.property
   exact ((𝓡∂ (n + 1)).isLocalDiffeomorph_subtypeVal_interior z).comp
     (hg := isLocalDiffeomorphAt_subtypeVal_scalarRegularSublevel hreg hn hm hfm hz)
+
+include hreg hn hm hfm in
+/-- Let `a` be a regular value of a `C^m` function `f : M → ℝ`, `1 ≤ m`, and `X` a vector field
+on `M`. Pull `X` back to the sublevel `{x | f x ≤ a}`, with its preferred atlas, and then to the
+charted interior of the sublevel. The differential of the inclusion of the charted interior into
+`M` sends this field back to `X`. -/
+theorem mfderiv_coe_interior_scalarRegularSublevel_mpullback (X : Π x : M, TangentSpace I x)
+    (z : letI := scalarRegularSublevelChartedSpace (hfm.of_le hm) hreg hn
+      (𝓡∂ (n + 1)).interior {x | f x ≤ a}) :
+    letI := scalarRegularSublevelChartedSpace (hfm.of_le hm) hreg hn
+    mfderiv (𝓡 (n + 1)) I
+        (fun z : (𝓡∂ (n + 1)).interior {x | f x ≤ a} ↦ ((z : {x | f x ≤ a}) : M)) z
+      (VectorField.mpullback (𝓡 (n + 1)) (𝓡∂ (n + 1)) Subtype.val
+        (VectorField.mpullback (𝓡∂ (n + 1)) I Subtype.val X) z) = X z := by
+  let := scalarRegularSublevelChartedSpace (hfm.of_le hm) hreg hn
+  have := isManifold_scalarRegularSublevel hreg hn hm hfm
+  have : IsManifold (𝓡∂ (n + 1)) 1 {x | f x ≤ a} := .of_le hm
+  have : IsManifold I 1 M := .of_le hm
+  have hval := (𝓡∂ (n + 1)).isLocalDiffeomorph_subtypeVal_interior
+    (M := {x | f x ≤ a}) (n := m) z
+  have hm0 : m ≠ 0 := by rintro rfl; simp at hm
+  rw [show (fun z : (𝓡∂ (n + 1)).interior {x | f x ≤ a} ↦ ((z : {x | f x ≤ a}) : M)) =
+      Subtype.val ∘ Subtype.val from rfl,
+    mfderiv_comp_apply z
+      ((contMDiff_subtypeVal_scalarRegularSublevel hreg hn hm hfm).mdifferentiableAt hm0)
+      (hval.mdifferentiableAt hm0),
+    hval.mfderiv_apply_mpullback hm0,
+    VectorField.mfderiv_apply_mpullback
+      (isInvertible_mfderiv_subtypeVal_scalarRegularSublevel (hfm.of_le hm) hreg hn _)]
 
 /-- Let `U` be an open subset of `M` and `a` a regular value of a `C^m` function `f : U → ℝ`,
 `1 ≤ m`. At each point of the charted interior of the sublevel `{x | f x ≤ a}`, for its preferred
