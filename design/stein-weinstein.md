@@ -7178,277 +7178,427 @@ containing `ι '' closedBall 0 1`:
         `0 ≤ ∂G/∂Y`), by the `lineSqrtJoin` building issue of #12886
         and by the first `cylinderCut` building issue of #12964.
 
-  - *The slope raised to `1 / 2` at a fixed scale (#13008).* The first
-    stretch of the inner part of the family of #12997: one explicit
-    family of leaves `G τ Y` over `Y > 0`, in the variable of `P` as in
-    the bottom (`Q τ y = G τ (ℓ̂₀ * y) / ℓ̂₀`), which is the family of
-    #12910 up to a parameter `τ_g ∈ Ioo τ_e τ_f`, then stops `γ'` and
-    raises the slope `d` of the line from `d₀ = d' γ'_A` to `1 / 2`
-    while the scale of the Struwe turn stays fixed. Only the inner part
-    is designed here: the cylinder, the raised lead-in, the crossing,
-    the Struwe piece of `bendLeaf`, its join with the line, and the line
-    up to the radius `r_out` below; the line beyond it and its join to
-    the standard leaf are the other part of #12997. That outer part
-    cannot be built as designed here, and the stretch is not reachable
-    from the leaves of #12910 at `τ_g` (*An obstruction*, the sub-item
-    of #13109 below); #13116 chooses another route. Write `F`, `κ`, `C_F`
-    as in the item of the profile (#12719), and `Λ'`, `β`, `ξ₀`, `v`,
-    `δ̂ = ℓ̂₀ * δ'`, `p`, `γ' p`, `a p`, `δ'_B`, `ℓ₁`, `d'`, `η'`, `μ`, `ε`
-    and `γ_e` as in #12910 (with `d'`, `ℓ₁`, `η'` the functions of `γ'`
-    of #12886). Write `I = struweShape 1 1 0`, `K d = exp (4 / d ^ 2)`,
-    and, as the approving review of #12916 asks, the offset as a
-    function of the slope, `Ψ d = d * K d - I (K d)` (`struweLineOffset`),
-    so that the `Ψ γ'` of #12909 is `Ψ (d' γ')`. The variable `λ` is
-    `λ y = y * ∂(log Q)/∂y` of #12975, which is `Y * q_Y` at
-    `Y = ℓ̂₀ * y` with `q = log (G τ)`; the bounds of #12909 and #12494,
-    stated in the variable of `Q`, are read in `Y` through the fixed
-    rescaling `ℓ̂₀` (`IsShapeLevelMarginAt.shapeGraphOverR_rescale`).
+  - *The slope raised to `1 / 2` at a growing scale (#13008).* The
+    first stretch of the family of #12997, along the route of #13132
+    (*The route: a long stretch at a growing scale*, in the sub-item of
+    #13109 below): one explicit family of leaves `G τ Y` over `Y > 0`,
+    in the variable of `P` as in the bottom
+    (`Q τ y = G τ (ℓ̂₀ * y) / ℓ̂₀`). Up to a parameter `τ_g ∈ Ioo τ_e τ_f`
+    it is the family of #12910. On a ramp `Icc τ_g τ_w` it stops `γ'` and
+    starts a growth of the scale at the label rate `2`; from `τ_w` on it
+    raises the square of the slope `d` of the line at a rate of at most
+    `64 / 5` in labels, with the scale still growing and the height of
+    the line held fixed, until `d = 1 / 2` at `τ_h`. The stretch is about
+    `0.02` long in labels. Both parts of the leaf are designed here: the
+    inner part (the cylinder, the raised lead-in, the crossing, the
+    Struwe piece of `bendLeaf`, its join with the line) and the outer
+    part (the line, continued past the radius `r_q / 2` by a convex
+    quadratic piece, and joined by a smoothed minimum of radii to the
+    fixed leaf `Θ_A`, which is the standard leaf from
+    `√(1 + 16 * γ'_A ^ 2)` on). The earlier form of this item raised the
+    slope at a fixed scale over a stretch of labels of order
+    `γ_e ^ 2`, and left an outer part that continues its line by joins
+    convex over `r` to #13109; *An obstruction* (#13109) below shows
+    that no outer part of that form exists: the leaf of that form at
+    `τ_h`, and any leaf with a line of slope `d ≥ 1 / 9` continued
+    convexly, lies inside the leaf at `τ_g` by more than its label range
+    allows. Write `F`, `κ`, `C_F` as in the item of the profile (#12719),
+    and `Λ'`, `β`, `ξ₀`, `v`, `δ̂ = ℓ̂₀ * δ'`, `p`, `γ' p`, `a p`, `δ'_B`,
+    `ℓ₁`, `d'`, `b'`, `D'`, `η'`, `μ`, `ε` and `γ_e` as in #12910 (with
+    `d'`, `ℓ₁`, `b'`, `D'`, `η'` the functions of `γ'` of #12886, and
+    `η' = D' * b' ^ 3 / 200`, so `η' ≤ 0.08 * d' ^ 4`). Write
+    `I = struweShape 1 1 0`, `K d = exp (4 / d ^ 2)`, a function of the
+    slope only, and, as the approving review of #12916 asks, the offset
+    as a function of the slope, `Ψ d = d * K d - I (K d)`
+    (`struweLineOffset`), so that the `Ψ γ'` of #12909 is `Ψ (d' γ')`.
+    `Θ_{γ'} = lineSqrtLeafOverR γ'` and `w₀ γ' = η' * ℓ₁ / (10 * D')` are
+    those of `lineSqrtJoin` (#12886), and `S y = √(y ^ 2 - 1) / 8`. The
+    variable `λ` is `λ y = y * ∂(log Q)/∂y` of #12975, which is
+    `Y * q_Y` at `Y = ℓ̂₀ * y` with `q = log (G τ)`; the bounds of #12909
+    and #12494, stated in the variable of `Q`, are read in `Y` through
+    the fixed rescaling `ℓ̂₀` (`IsShapeLevelMarginAt.shapeGraphOverR_rescale`).
+    The names of the earlier form that had a second meaning nearby (its
+    `γ_s`, `K` of `τ`, `G` for the slope bound, `s` for the ramp, `Φ`,
+    `x₁`) are not used: the ramp is `ν`, the stopped direction `γ_⋆`,
+    and the slope bound `B_A = 2 / γ'_A`.
     - *Why this shape.* `bendLeaf δ ℓ d` is designed for every
       `0 < d ≤ 1 / 2` under `82 * K d * δ ≤ ℓ * d ^ 3` (*The pieces* of
-      #12494), and that hypothesis gets easier as `d` grows at a fixed
-      `δ`, since `K` falls and `d ^ 3` grows. So up to `d = 1 / 2` no new
-      piece is needed. With the scale fixed, the scale no longer moves
-      the cylinder, and the motion has to come from the slope:
-      `dΨ/dd = K * (1 - 4 / d ^ 2) < 0` (from `√(log K) = 2 / d` and
-      `dK/dd = -8 * K / d ^ 3`) and a falling height move the Struwe
-      piece and the point `ŷ_x` to smaller `Y`, and the lead-in follows
-      `ŷ_h = ŷ_x - 4 * δ̂` by translation, which raises it at every `Y`,
-      the cylinder included (*The lead-in in translation* below). The
-      line `y = ℓ + d * r` keeps every radius `r` it uses at a fixed `y`
-      only if `∂ℓ/∂d ≤ -r`, so the height has to fall with `d`.
-      `γ'` cannot simply stop: a leaf at rest has `k = (λ - 1) / 2 < 0`
-      on its cylinder. So the stop of `γ'` and the start of the slope
-      share one ramp, on which the two gains add up to the full one.
+      #12494), and that hypothesis gets easier as `d` grows, since `K`
+      falls and `d ^ 3` grows; it gets so much easier that the scale can
+      grow at the same time. By the sharp bound of *The inward motion
+      under `k ≥ 0`* below, a stretch of label length `υ` lets its leaves
+      lie inside the leaf at `τ_g` by the dilation `exp (υ / 2)`, and a
+      line of slope `d` needs a run of order `d ^ 2 / 64` to stay
+      outside it (*The route*, below). So the slope rises slowly in
+      labels, at a rate of `d ^ 2` that the comparison below allows. A
+      slow slope no longer gives the cylinder its gain; the scale does
+      instead, as in #12910: `γ'` cannot simply stop, since a leaf at
+      rest has `k = (λ - 1) / 2 < 0` on its cylinder, so the stop of
+      `γ'` and the start of the growth of the scale share one ramp, on
+      which the two gains add up to at least `2`. The height of the line
+      does not have to fall: no radius of the line has to move outward,
+      as the comparison with the leaf at `τ_g` follows from `k ≥ 0`. The
+      line keeps a margin only up to the radius `θ * ℓ * d ^ 3`
+      (`isShapeLevelMarginAt_linear`), while it meets the standard leaf
+      at a radius of order `d / 32`, larger than `ℓ * d ^ 3` for slopes
+      up to about `0.18`; so past `r_q / 2` it is continued by a convex
+      quadratic piece, with a margin of order `d ^ 2` at every radius,
+      until the join with `Θ_A`.
     - *Where the join lies.* At the start `δ' = δ'_B γ'_A`, so
-      `2 * K d₀ * δ' = ℓ₁ γ'_A * d₀ ^ 3 / 82`: the join of the Struwe piece
-      with the line reaches radii above `ℓ * d ^ 3 / 500`. A height that
-      falls only at the rate `θ_o * ℓ * d ^ 3` with `θ_o = 1 / 500`
-      lowers the line on the join there. But `K` falls fast in `d`: once
-      `d - d_s ≥ 2 * d_s ^ 3`, with `d_s` the slope at which the scale
-      was fixed (below), `4 / d_s ^ 2 - 4 / d ^ 2 ≥ 4`, so `K d ≤ exp (-4) * K d_s`
-      and the radii where the line enters the join, at most
-      `21 * K d * δ' / 10`, lie below `ℓ₁ * d ^ 3 / 4258 ≤ θ_o * ℓ * d ^ 3`. So
-      the height falls at a rate of at least `(θ_o + 1 / 20) * ℓ₁ * d ^ 3`
-      in `d` while the join is still out there, and at the rate
-      `θ_o * ℓ₁ * d ^ 3` afterwards. Over the stretch this costs a factor
-      `1 - θ_o / 64` at most, besides a term of order `d₀ ^ 4`, and
-      leaves #13009 the rate `θ_o` as it is: carried on to `d = 2` it
-      costs `4 * θ_o = 1 / 125`, inside the room that `raisedLead`'s
-      bound `ŷ_h ≥ 49 / 50` leaves (#12910), so no change to #12910 is
-      needed.
-    - *Where the start uses the line.* Write `γ'_g = 7 * γ_e / 6`,
-      `d_g = d' γ'_g` and `ℓ₁g = ℓ₁ γ'_g`. From their line on, the leaves
-      of #12910 at `τ_g` are `lineSqrtJoin γ'_g ℓ₁g` (#12886), whose line
-      keeps a positive weight only while it exceeds `Θ_{γ'_g}` by less
-      than `w₀`. As `Θ_{γ'} y ≤ (y - 1) / D'` and `d' = D' / 2`, the gap
-      `(y - ℓ₁g) / d_g - Θ_{γ'_g} y` is at least `(y - 2 * ℓ₁g + 1) / D'`,
-      which reaches `w₀` at `y = 2 * ℓ₁g - 1 + η' * ℓ₁g / 10`
-      (`ℓ₁ - 1 = η' * ℓ₁`, with `b'`, `D'`, `η'` at `γ'_g`). So the line
-      has weight `0` beyond the radius
-      `11 * η' * ℓ₁g / (10 * d_g) = 11 * ℓ₁g * b' ^ 3 / 1000`, at most
-      `r_g = 9 * ℓ₁g * d_g ^ 3 / 100`, as `b' ≤ D' = 2 * d'`. The drop of
-      the height is shaped so that `ℓ₁ₛ * Φ' x * d ^ 3 ≥ r_g` at every
-      `x ∈ Icc 0 x_h`, so that the line moves outward at a fixed `y` at
-      every radius up to `r_g` on all of `Icc τ_g τ_h` (*The motion is
-      outward*), and the outer part of #12997 can start as `lineSqrtJoin`
-      with no inward step. (Refuted: by *An obstruction* (#13109) below,
-      no outer part of that form exists; #13116 chooses another route.)
-      With `ℓ₁ₛ ≥ ℓ₁g` and
-      `d ^ 4 ≥ d_g ^ 4 + 4 * x` (`γ_s ≥ γ'_g`, `d₀ ≥ d_g`): on `Icc 0 x₁`,
-      `Φ' = θ_o + c_J = 51 / 500`; on `Icc x₁ (5 * x₁ / 4)`,
-      `Φ' ≥ θ_o + c_J / 2` and `d ^ 4 ≥ 257 * d_g ^ 4`, so
-      `d ^ 3 ≥ 64 * d_g ^ 3`; from `5 * x₁ / 4` on, `d ^ 4 ≥ 321 * d_g ^ 4`,
-      so `θ_o * d ^ 3 ≥ 3 * d_g ^ 3 / 20`. So `Φ'` falls to `θ_o` over an
-      interval of `x` of length `x₁`, of order `d₀ ^ 4`, while `d ^ 3`
-      grows by a factor `64` at least, and from `5 * x₁ / 4` on
-      `θ_o * ℓ₁ₛ * d ^ 3 ≥ 5 * r_g / 3`: a join of the outer part kept
-      near the radius `r_g` then lies below the radius
-      `θ_o * ℓ₁ₛ * d ^ 3` up to which the line still moves outward once
-      `Φ' = θ_o`, and need not move inward to get there.
-    - *The constants.* `θ_o = 1 / 500` and `c_J = 1 / 10`. The stop:
-      `τ_e` and `τ_f` of #12910 become the definitions
+      `2 * K d₀ * δ' = ℓ₁ γ'_A * d₀ ^ 3 / 82`, and as long as the
+      hypothesis of `bendLeaf` holds with the factor `1.999` (*The
+      ranges*), the join of the Struwe piece with the line lies at radii
+      at most `21 * K (d τ) * δ' / 10 ≤ ℓ_⋆ * d ^ 3 / 78`, below
+      `r_q / 4 = ℓ_⋆ * d ^ 3 / 16`, where *The formula* switches to the
+      quadratic piece, which is the line up to `r_q / 2`. So the inner
+      part and the outer part do not overlap: from the radius
+      `2 * K d * δ'` to `r_q / 2` the leaf is the line.
+    - *Where the start uses the line.* The leaves of #12910 use their
+      line only up to a small radius: from the line on, the leaf at the
+      progress `p` is `lineSqrtJoin γ' ℓ₁` (#12886), and as
+      `Θ_{γ'} y ≤ (y - 1) / D'` and `d' = D' / 2`, its line has weight
+      `0` beyond the radius `11 * η' * ℓ₁ / (10 * d') = 11 * ℓ₁ * b' ^ 3 / 1000`,
+      at most `0.088 * ℓ₁ * d' ^ 3`, below `r_q / 2 = ℓ₁ * d' ^ 3 / 8`
+      (proved once, from `smoothedMin_eq_right` with the bounds of
+      `lineSqrtJoin`, in the sixth building issue below). Beyond `r_q / 2`
+      the quadratic piece lies at least `w₀` outside `Θ_{γ'}`: at the
+      height of the radius `r`, `ψ = lineSqrtLeaf γ'` exceeds
+      `1 + D' * r`, and `1 + D' * (r - w₀)` exceeds the height of the
+      quadratic piece, which is at most
+      `ℓ₁ + d' * r + max 0 (r * (r - r_q) / ℓ₁) + w₁ / 2`, by at least
+      `d' * r - 1.1 * η' * ℓ₁ - max 0 (r * (r - r_q) / ℓ₁) - w₁ / 2`, which
+      is at least `0.029 * ℓ₁ * d' ^ 4` at `r = r_q / 2` and grows up to
+      `r = ℓ₁ * d' / 2`; beyond `d' / 28` the comparison is with `S`, as
+      in *Where it has weight* below. So on all of `Iic τ_w`, where the
+      slope is `d' γ_⋆`, the quadratic piece has no weight, and the outer
+      part is `lineSqrtJoin γ_⋆ ℓ_⋆` exactly (*The start*). No outward
+      motion of the line is needed, so the drop of the height and the
+      radius `r_g` of the earlier form go, with the notes of the
+      approving review of #13098 on them.
+    - *The constants.* `τ_e` and `τ_f` of #12910 become the definitions
       `growthEndParam` and `growthTopParam`, with `_def` lemmas, and
       `τ_g = τ_e + γ_e / (6 * ε * μ)`, the parameter where
       `γ' (p τ_g) = 7 * γ_e / 6`. Write `Λ'_g` and `β_g = Λ'_g / 2` for
       the values of `Λ'` and `β` at `τ_g` (on `Ici τ_e` the cap of #12910
       holds, `β = Λ' / 2` and `ξ₀ = √Λ'`). The ramp has the length
-      `w = θ_o / (520 * β_g * ε)`, and
+      `w = 1 / (260000 * β_g * ε)`, and `τ_w = τ_g + w`;
       `γ'_A = 7 * γ_e / 6 + ε * μ * κ * w ∈ Ioo (7 * γ_e / 6) (5 * γ_e / 4)`,
-      as `ε * μ * κ * w ≤ μ * θ_o / (520 * β_g) ≤ γ_e ^ 2`
-      (`β_g ≥ 1 / (3 * γ_e ^ 2)`, as `Λ'_g ≥ 4 / d' ^ 2`). Then
-      `d₀ = d' γ'_A`, `x₁ = 64 * d₀ ^ 4`, and the slope `1 / 2` is reached
-      at `x_h = (1 / 16 - d₀ ^ 4) / 4 ≥ 1 / 65`.
-    - *The schedules*, in a new file `Surround/SlopeProfile.lean`,
-      importing `Surround/GrowthProfile.lean`, each with its `_def`
-      lemma:
-      - the ramp `s τ = F ((τ - τ_g) / w)`;
-      - the stopped progress `p_s τ = p τ - ε * μ * w * s τ`, so that
-        `∂p_s/∂τ = ε * μ * (1 - F' ((τ - τ_g) / w)) ∈ Icc 0 (ε * μ)`,
-        `p_s = p` on `Iic τ_g`, and `p_s` is constant from `τ_g + w` on,
-        where `γ' (p_s τ) = γ'_A`. Write `γ_s τ = γ' (p_s τ)` and
-        `d_s = d' γ_s`, `ℓ₁ₛ = ℓ₁ γ_s`;
-      - the scale `δ' τ = δ'_B γ_s * exp (-a (p_s τ))`, that of #12910 at
-        the progress `p_s`, fixed at `δ'_A = δ'_B γ'_A` from `τ_g + w` on;
-      - the slope progress `x τ = s τ / 130`, which is
-        `(4 * β_g * ε * w / θ_o) * s τ`, and the slope
-        `d τ = (d_s ^ 4 + 4 * x τ) ^ (1 / 4)`;
-      - the drop `Φ x = θ_o * x - c_J * x₁ * (F (2 - x / x₁) - F 2)`, so
-        `Φ 0 = 0` and `Φ' x = θ_o + c_J * F' (2 - x / x₁)`, which is
-        `θ_o + c_J` on `Iic x₁`, at least `θ_o + c_J / 2` on
-        `Iic (5 * x₁ / 4)` (`F' (3 / 4) ≥ 1 / 2`) and `θ_o` on
-        `Ici (2 * x₁)`; and `Φ x ≤ θ_o * x + c_J * x₁ * (2 - κ)`, as
-        `F' ≤ 1` and `F = 0` on `Iic 0`, with equality on `Ici (2 * x₁)`;
-        the height `ℓ_s τ = ℓ₁ₛ * (1 - Φ (x τ))`;
-      - `K τ = K (d τ)`, `ŷ_x τ = ℓ̂₀ * (ℓ_s + δ' * (Ψ d + I (exp (1 / 9))))`
-        (the `y_x` of #12909 at the slope `d`), `ŷ_h = ŷ_x - 4 * δ̂`, and
-        `β`, `ξ₀`, `v` of #12910 with `Λ' = log (1 / δ')`;
-      - the end `τ_h = τ_g + w * (130 * x_h + κ)`, where `d τ_h = 1 / 2`,
-        and the radius `r_out τ = θ_o * ℓ_s * d ^ 3`.
-      In the slope, at a fixed `γ_s`: `∂d/∂x = 1 / d ^ 3` and
-      `∂ℓ_s/∂x = -ℓ₁ₛ * Φ' x`, so `∂ℓ_s/∂d = -ℓ₁ₛ * Φ' x * d ^ 3`,
-      the `ℓ d` that #12999 asks for. Every schedule is smooth in `τ`
-      (`d_s > 0`, and `F` is smooth).
-    - *The ranges*, for `τ ∈ Icc τ_g τ_h`. `x ∈ Icc 0 x_h`,
-      `d ∈ Icc d_s (1 / 2)`,
-      `Φ x ≤ θ_o * x_h + 2 * c_J * x₁ ≤ 10 ^ (-4)` (`d₀ ≤ 1 / 50`), so
-      `ℓ_s ∈ Icc (ℓ₁ₛ * (1 - 10 ^ (-4))) ℓ₁ₛ`. The hypothesis of
-      `bendLeaf` holds with a factor `2` to spare:
-      `82 * K d * δ' ≤ 82 * K d_s * δ'_B γ_s = ℓ₁ₛ * d_s ^ 3 / 2 ≤ ℓ_s * d ^ 3 / 1.9998`.
-      `ξ₀`, `β` and `v` are those of #12910 at the progress `p_s`, so
-      `β ∈ Icc 1 (ξ₀ ^ 2)`, `2 * β ≤ Λ'`, `(ξ₀ + 2) * δ̂ ≤ 1 / 100` and
-      `β ≤ β_g` (`δ'` grows). `δ' * d * K d ≤ δ' * d_s * K d_s`, as
-      `d * K d` falls (`d / dd (d * K d) = K * (1 - 8 / d ^ 2)`), so
-      `ŷ_x - ℓ̂₀ * ℓ_s ≤ ℓ̂₀ * ℓ_s * d_s ^ 4 / 80` as in #12910, and
-      `ŷ_h ∈ Icc (49 / 50) (101 / 100)`. The ramp ends before the slope
-      does, `x (τ_g + w) ≤ 1 / 130 ≤ x_h / 2`, and
-      `ε * (τ_h - τ_g) ≤ 3 * θ_o / (520 * β_g)`, so the range of labels
-      grows by an absolute constant at most, and `γ_s ≤ γ'_A < 4 * γ_e / 3`.
-    - *The formula.* `slopeProfile δ₀ α γ ℓ μ γ_e τ Y =
-      smoothedMin (δ̂ / 100) (raisedLead δ̂ ŷ_h ŷ_x ξ₀ β v Y) (ℓ̂₀ * bendLeaf δ' ℓ_s d (Y / ℓ̂₀))`,
-      with every schedule written out, and `slopeProfile_def`. Its pieces,
-      with `ŷ_x`, `ŷ_h`, `δ̂` of this item, are those of #12910 up to the
-      line: the cylinder on `Icc 0 (1 / 8)`, the raised lead-in up to
-      `ŷ_x - δ̂ / 4`, the crossing on `Icc (ŷ_x - δ̂ / 4) (ŷ_x + δ̂ / 4)`,
-      and then `ℓ̂₀ * bendLeaf δ' ℓ_s d (Y / ℓ̂₀)`: the Struwe piece, its
-      join with the line of width `K * δ' / 10`, and the line
-      `Y = ℓ̂₀ * (ℓ_s + d * r)` from the radius `2 * K * δ'` on, used up
-      to `r_out`. The crossing is that of #12910, as `bendLeaf δ' ℓ_s d`
-      is at least `κ₀ * δ'`, a Struwe piece of scale `δ'` near `y_x`
-      with its point of slope `1 / 3` there, and of log-slope at most
-      `8 / (d * K * δ') ≤ 1 / (2 * δ')` beyond it (`d * K d ≥ 16` for
-      `d ≤ 1 / 2`).
-    - *The start.* On `Iic τ_g`, `s = 0`, so `p_s = p`, `x = 0`,
-      `d = d' γ'`, `ℓ_s = ℓ₁ γ'` and `δ'` is that of #12910; as
+      as `ε * μ * κ * w ≤ μ / (260000 * β_g) ≤ γ_e ^ 2`
+      (`β_g ≥ 1 / (3 * γ_e ^ 2)`, as `Λ'_g ≥ 4 / d' ^ 2`) and
+      `γ_e ≤ 1 / 200`. Then `d₀ = d' γ'_A`, `ℓ₁A = ℓ₁ γ'_A`,
+      `δ'_A = δ'_B γ'_A`, `Θ_A = Θ_{γ'_A}` and `w₀A = w₀ γ'_A`; and
+      `d₀ ≤ 21 * γ'_A / 10 ≤ 21 / 1600 ≤ 1 / 50`, from
+      `γ'_A < 5 * γ_e / 4 ≤ 1 / 160` and `dd'/dγ' ≤ 21 / 10`.
+    - *The schedules*, in a new file `Surround/SlopeProfile/Basic.lean`,
+      importing `Surround/GrowthProfile.lean`, `Surround/BendLeaf.lean`
+      and `Surround/LineQuadLeaf.lean`, each a declaration with its
+      `_def` lemma:
+      - the ramp `ν τ = F ((τ - τ_g) / w)` (`slopeRamp`), which is `0` on
+        `Iic τ_g` and `(τ - τ_g) / w - κ` on `Ici τ_w`;
+      - the stopped progress `p_⋆ τ = p τ - ε * μ * w * ν τ`
+        (`slopeStopProgress`), so that
+        `∂p_⋆/∂τ = ε * μ * (1 - F' ((τ - τ_g) / w)) ∈ Icc 0 (ε * μ)`,
+        `p_⋆ = p` on `Iic τ_g`, and `p_⋆` is constant on `Ici τ_w`, where
+        `γ' (p_⋆ τ) = γ'_A`. Write `γ_⋆ τ = γ' (p_⋆ τ)` (`slopeStopDir`),
+        `d_⋆ = d' γ_⋆` and the height `ℓ_⋆ = ℓ₁ γ_⋆`, which is `ℓ₁A` on
+        `Ici τ_w`;
+      - the scale
+        `δ' τ = δ'_B γ_⋆ * exp (-a (p_⋆ τ) + 2 * ε * w * ν τ)`
+        (`slopeScale`), that of #12910 at the progress `p_⋆` times the
+        factor `exp (2 * ε * w * ν τ)`, which is `1` on `Iic τ_g` and
+        `exp (2 * (υ τ - ε * w * κ))` on `Ici τ_w`, with
+        `υ τ = ε * (τ - τ_g)` the label run from `τ_g`;
+      - the slope `d τ = √(d_⋆ ^ 2 + (64 / 5) * ε * w * F ((τ - τ_w) / w))`
+        (`slopeOfParam`), which is `d_⋆` on `Iic τ_w`, so
+        `0 ≤ (1 / ε) * ∂(d ^ 2)/∂τ ≤ 64 / 5` on `Ici τ_w` and
+        `d ^ 2 - d₀ ^ 2 ≤ 64 * υ' / 5` with `υ' = ε * (τ - τ_w)`;
+      - the quadratic piece: `b τ = d - d ^ 3 / 4` and
+        `r_q τ = ℓ_⋆ * d ^ 3 / 4`, so that `Q_d r = ℓ_⋆ + b * r + r ^ 2 / ℓ_⋆`
+        is the `Q` of `isShapeLevelMarginAt_quadratic` with `c = 2`, and
+        `L r - Q_d r = r * (r_q - r) / ℓ_⋆` for the line
+        `L r = ℓ_⋆ + d * r`;
+      - `ŷ_x τ = ℓ̂₀ * (ℓ_⋆ + δ' * (Ψ d + I (exp (1 / 9))))` (the `y_x` of
+        #12909 at the slope `d`, from the function of `d` of the second
+        building issue below), `ŷ_h = ŷ_x - 4 * δ̂`, and `β`, `ξ₀`, `v` of
+        #12910 with `Λ' = log (1 / δ')`;
+      - the end `τ_h` (`slopeHalfParam`), where `d τ_h = 1 / 2`:
+        `τ_h = τ_w + w * κ + 5 * (1 / 4 - d₀ ^ 2) / (64 * ε)`, as
+        `F x = x - κ` on `Ici 1`.
+      Every schedule is smooth in `τ` (`d_⋆ > 0`, and `F` is smooth).
+    - *The ranges*, for `τ ∈ Icc τ_g τ_h`. `d ∈ Icc d_⋆ (1 / 2)` and
+      `γ_⋆ ∈ Icc (7 * γ_e / 6) γ'_A`. The run is
+      `υ τ_h = 5 * (1 / 4 - d₀ ^ 2) / 64 + ε * w * (1 + κ) ≤ 5 / 256 + 2 * ε * w ≤ 0.0196`,
+      using `κ ≤ 3 / 4` (from `F'' ≤ 2`), so the range of labels grows
+      by at most `0.0196`. The scale is admissible with the factor `2`
+      of #12910 kept up to `1.999`:
+      `82 * K d * δ' ≤ ℓ_⋆ * d ^ 3 / 1.999`. On the ramp `d = d_⋆` and
+      this is `exp (2 * ε * w * ν) ≤ 2 / 1.999`, as
+      `ε * w ≤ 3 * γ_e ^ 2 / 260000`. On `Ici τ_w`,
+      `K d / K d₀ = exp (-4 * (d ^ 2 - d₀ ^ 2) / (d ^ 2 * d₀ ^ 2))`, and
+      `4 * (64 / 5) / (d ^ 2 * d₀ ^ 2) ≥ 2` for `d ≤ 1 / 2`, so the factor
+      of the scale beyond `exp (2 * ε * w)` is outweighed by the fall of
+      `K`; the factor `exp (2 * ε * w * (2 - κ)) ≤ exp (4 * ε * w)` that
+      is left for small `(τ - τ_w) / w`, where `F ((τ - τ_w) / w)` is
+      still small, is of order `γ_e ^ 2 / 10 ^ 5` and absorbed by `1.999`.
+      The scale grows by at most `exp (2 * υ τ_h) ≤ 1.04`, and
+      `β = Λ' / 2` falls by at most `υ τ_h ≤ 0.02`, a relative change of
+      order `γ_e ^ 2`; `β ∈ Icc 1 (ξ₀ ^ 2)`, `2 * β ≤ Λ'`,
+      `(ξ₀ + 2) * δ̂ ≤ 1 / 100` and `β ≤ β_g` hold as in #12910. As
+      `δ' * Ψ d ≤ δ' * d * K d ≤ ℓ_⋆ * d ^ 4 / 82`,
+      `ŷ_x - ℓ̂₀ * ℓ_⋆ ≤ ℓ̂₀ * ℓ_⋆ * d ^ 4 / 80`, and
+      `ŷ_h ∈ Icc (49 / 50) (101 / 100)`. The margin chain for the bounds
+      below: `d ≥ d_⋆ ≥ 63 * γ_⋆ / 32` and `γ_⋆ ≥ γ_e ≥ γ`.
+    - *The formula*, in `Surround/SlopeProfile/Basic.lean`. The inner
+      part is
+      `H τ Y = smoothedMin (δ̂ / 100) (raisedLead δ̂ ŷ_h ŷ_x ξ₀ β v Y) (ℓ̂₀ * bendLeaf δ' ℓ_⋆ d (Y / ℓ̂₀))`
+      on `Iic (ℓ̂₀ * (ℓ_⋆ + d * r_q / 2))`, and the line continued by the
+      quadratic piece,
+      `H τ Y = ℓ̂₀ * lineQuadLeafOverR ℓ_⋆ d 2 r_q (Y / ℓ̂₀)`, on
+      `Ici (ℓ̂₀ * (ℓ_⋆ + d * r_q / 4))`; on the overlap both are the line
+      `Y = ℓ̂₀ * (ℓ_⋆ + d * r)` (*Where the join lies*, and the lead-in has
+      no weight there). The leaf is
+      `slopeProfile δ₀ α γ ℓ μ γ_e τ Y = smoothedMin (ℓ̂₀ * w₀ γ_⋆) (H τ Y) (ℓ̂₀ * Θ_{γ_⋆} (Y / ℓ̂₀))`,
+      with every schedule written out, and `slopeProfile_def`. Here
+      `lineQuadLeaf ℓ d c x`, over `r`, in a new file
+      `Surround/LineQuadLeaf.lean`, is the join of the line
+      `L r = ℓ + d * r` with `Q r = ℓ + b * r + c * r ^ 2 / (2 * ℓ)`,
+      `b = d - c * x / (2 * ℓ)`, which crosses `L` at `x`: it is `L` on
+      `Iic (x / 2)` and `smoothedMax (c * x ^ 2 / (16 * ℓ)) (L r) (Q r)`
+      on `Ici (x / 4)`, so it is `Q` on `Ici (2 * x)`, as
+      `L - Q ≥ 3 * c * x ^ 2 / (32 * ℓ)` on `Icc (x / 4) (x / 2)` and
+      `Q - L ≥ c * x ^ 2 / ℓ` on `Ici (2 * x)`. It is convex
+      (`iteratedDeriv_two_smoothedMax_nonneg`) with slope at least
+      `b > 0`, so its inverse `lineQuadLeafOverR ℓ d c x` over `y` is a
+      smooth increasing bijection, smooth in `(ℓ, d, y)` as in the issue
+      "`lineSqrtLeaf` in its slope parameter" of #12886. With `ℓ = 1`
+      and the constants of `lineSqrtLeaf`, this is its join of `L` and
+      `Q`; that building issue may use it if it is not built first. At
+      `c = 2`, `x = r_q` the width is `w₁ = r_q ^ 2 / (8 * ℓ_⋆)`. The
+      pieces of the inner part, with `ŷ_x`, `ŷ_h`, `δ̂` of this item,
+      are those of #12910 up to the line: the cylinder on
+      `Icc 0 (1 / 8)`, the raised lead-in up to `ŷ_x - δ̂ / 4`, the
+      crossing on `Icc (ŷ_x - δ̂ / 4) (ŷ_x + δ̂ / 4)`, and then the Struwe
+      piece, its join with the line of width `K d * δ' / 10`, and the
+      line from the radius `2 * K d * δ'` on. The crossing is that of
+      #12910, as `bendLeaf δ' ℓ_⋆ d` is at least `κ₀ * δ'`, a Struwe
+      piece of scale `δ'` near `y_x` with its point of slope `1 / 3`
+      there, and of log-slope at most `8 / (d * K d * δ') ≤ 1 / (2 * δ')`
+      beyond it (`d * K d ≥ 16` for `d ≤ 1 / 2`). The formula is the same
+      at every slope: for `d ≥ 0.42` the region where the join over `y`
+      has weight lies inside `Icc (0.146 * r_q) (0.854 * r_q)`, where
+      `L - Q_d ≥ w₁` and `lineQuadLeaf` is the line (*Where it has
+      weight*), so near `d = 1 / 2` the leaf is the line joined to
+      `Θ_A`, and #13009 may continue the formula or drop `Q_d` past `τ_h`
+      with no change of the leaves.
+    - *The start.* On `Iic τ_g`, `ν = 0`, so `p_⋆ = p`, `d = d' γ'`,
+      `ℓ_⋆ = ℓ₁ γ'` and `δ'` is that of #12910; as
       `struweLineJoin δ' γ' ℓ'` is `bendLeaf δ' ℓ' d'` on
-      `Iic (ℓ₁ * (1 + η' / 2))` (#12909),
+      `Iic (ℓ₁ * (1 + η' / 2))` and `lineSqrtJoin γ' ℓ'` on
+      `Ici (ℓ' + 2 * d' * K' * δ')` (#12909), and the quadratic piece has no weight
+      (*Where the start uses the line*),
       `slopeProfile δ₀ α γ ℓ μ γ_e τ Y = growthProfile δ₀ α γ ℓ μ γ_e τ Y`
-      for `τ ≤ τ_g` and `Y ≤ ℓ̂₀ * ℓ₁ * (1 + η' / 2)`
-      (`slopeProfile_eq_growthProfile`), which holds radii up to
-      `d' ^ 3 / 30 ≥ r_out + 2 * K * δ'`. So on `Ioo τ_e τ_g` the inner
-      part is that of the leaves of #12910 exactly.
+      for `τ ≤ τ_g` and every `Y > 0` (`slopeProfile_eq_growthProfile`).
+      So on `Ioo τ_e τ_g` the family is that of #12910 exactly, the outer
+      part included. On the ramp the outer part is
+      `lineSqrtJoin γ_⋆ ℓ_⋆`, that of #12910 at the progress `p_⋆`.
     - *Smoothness.* `slopeProfile` is smooth in `(τ, Y)` on
       `Ioo (τ₁ - 1 / 2) τ_h ×ˢ Ioi 0`: `raisedLead` as in #12910,
       `bendLeaf δ ℓ d R` in `(δ, ℓ, d, R)` on
-      `Ioi 0 × ℝ × Ioo 0 (1 / 2) × ℝ` (#12909), the schedules above, and
-      the widths `δ̂ / 100` and `K * δ' / 10` smooth and positive. At
-      `τ_h` the pieces hold, as `bendLeaf` is designed at `d = 1 / 2`;
-      smoothness across `d = 1 / 2` is that of #13009.
+      `Ioi 0 × ℝ × Ioo 0 (1 / 2) × ℝ` (#12909), `lineQuadLeafOverR` in
+      `(ℓ, d, y)`, `Θ_{γ'}` and `w₀` in `γ'` (#12886), the schedules
+      above, the two descriptions of `H` agreeing on their overlap, and
+      the widths `δ̂ / 100`, `K d * δ' / 10`, `w₁` and `ℓ̂₀ * w₀ γ_⋆` smooth
+      and positive. At `τ_h` the pieces hold, as `bendLeaf` is designed
+      at `d = 1 / 2`; smoothness across `d = 1 / 2` is that of #13009.
+    - *The outer part*, from the radius `r_q / 4` on: `lineQuadLeaf` over
+      `r`, then over `y` the smoothed minimum with `Θ_{γ_⋆}` of the fixed
+      width `w₀ γ_⋆` (fixed from `τ_w` on). The join over `y` is stated
+      with the general lemmas on `smoothedMin` (`smoothedMin_eq_right`,
+      `deriv_smoothedMin_weighted`,
+      `isShapeLevelMarginAt_shapeGraphOverR_smoothedMin_of_imp`), not
+      through `sqrtJoinFamily`, whose lemmas take the inner leaf to be a
+      line on the join, while for `d < 0.42` the join can lie on `Q_d`.
+      - *Where it has weight.* With `ℓ = ℓ_⋆ ≥ 1`,
+        `Q_d ^ 2 - 1 - 64 * r ^ 2` is
+        `ℓ ^ 2 - 1 + r * (2 * ℓ * b - (62 - b ^ 2 - 2 * b * r / ℓ - r ^ 2 / ℓ ^ 2) * r)`,
+        at most `3 * η' + r * (2.0001 * d - 61.73 * r)` for `d ≤ 1 / 2`
+        and `r ≤ 1 / 50`, so `Q_d < S ≤ Θ_{γ_⋆}` in height from
+        `r = d / 30.8` on (`lineSqrtLeaf γ' ≥ S`, piece by piece by
+        `max_le_smoothedMax`, with `L ≥ S` on `Iic (x / 2)` and `Q ≥ S`
+        on `Icc (x / 4) (γ' / 8)` for the pieces of `lineSqrtLeaf`). The
+        line meets `S` at the radius
+        `r_x = (ℓ * d + √(ℓ ^ 2 * d ^ 2 + (64 - d ^ 2) * (ℓ ^ 2 - 1))) / (64 - d ^ 2)`,
+        and as `ℓ ^ 2 - 1 ≤ 3 * η' ≤ 0.24 * d₀ ^ 4 ≤ 0.24 * d₀ ^ 2 * d ^ 2`,
+        small against `d ^ 2`, `r_x ≤ 2.1 * d / (64 - d ^ 2) ≤ d / 29.4`;
+        `L < S` from `r_x` on. With the widths, the join over `r` has
+        weight only on radii up to `d / 28`, at heights up to `1.01`. As
+        `r_q` grows like `d ^ 3` and `r_x` like `d`,
+        `11 * r_x / 10 < 0.854 * r_q` once `d ^ 2 * (64 - d ^ 2) > 10.82`,
+        so from `d = 0.42` on `Q_d` has no weight.
+      - *Its margin.* `L` needs one only where `Q_d ≤ L + w₁`, so on
+        `Ioc 0 (2 * r_q)`, where `isShapeLevelMarginAt_linear` with
+        `θ = 1 / 2` gives `d ^ 2 / (4 * (1 + d ^ 2)) ≥ d ^ 2 / 5`. `Q_d`
+        has `min 1 (b ^ 2) / 4 = b ^ 2 / 4 ≥ d ^ 2 / 5` at every `r > 0`
+        (`isShapeLevelMarginAt_quadratic`), so `lineQuadLeaf` has
+        `d ^ 2 / 5` (`isShapeLevelMarginAt_shapeGraph_smoothedMax_of_imp`).
+        `Θ_{γ_⋆}` has `b' ^ 2 / 65` at `γ_⋆`, and the join over `y`
+        keeps the smaller margin, capped by `1 / (2 * (1 + G₁ ^ 2))`,
+        with `G₁ = 1.01 / d_⋆` the bound on the slopes over `y` there. As
+        `d ≥ d_⋆ ≥ b' / 2`, the outer part has the margin
+        `b' ^ 2 / 65 ≥ γ ^ 2 / 13` at every radius, that of
+        `lineSqrtJoin γ_⋆ ℓ_⋆`.
     - *The lead-in in translation.* At fixed `δ̂`, `ξ₀`, `β`, `v`, move
       `ŷ_h` and `ŷ_x = ŷ_h + 4 * δ̂` together by `c`. Substituting
       `z ↦ z + c` in the integral of `raisedLead`,
       `∂(log L)/∂c = -ω_β Y - ∫ z in Y..ŷ_x, 8 * F'' (8 * z - 1) / g_β z`,
       as `g_β` depends on `ŷ_h - z` only. Both terms are `≤ 0` at every
       `Y`, so `L` rises when `ŷ_h` falls, on `Icc (1 / 8) (1 / 4)` too,
-      where #12910 bounds only the size. On `Iic ŷ_h`,
-      `g_β ≤ 2 * δ̂ + β * (ŷ_h - Y) ≤ 9 * β / 10` on `Ici (1 / 8)`, and
-      `∫ z in 1 / 8..1 / 4, 8 * F'' (8 * z - 1) = 1`, so
-      `-∂(log L)/∂c ≥ 10 / (9 * β)` there, the cylinder included; in size
-      it is at most `ω_β + 2`, as in #12910.
-    - *The motion is outward.* At a fixed `Y`,
-      `∂(log G)/∂τ = x_τ * ∂(log G)/∂x + (∂p_s/∂τ) * (the terms of #12910)`,
-      the second evaluated at the slope `d`, where the bounds of
-      #12909 hold as they are, since they use only the hypothesis of
-      `bendLeaf`, and its terms in `d` and `ℓ` are at most those of
-      #12910, as `∂d/∂γ_s = (d_s / d) ^ 3 * dd'/dγ'`. The first term is
-      `≥ 0` at every point of the inner part:
-      - on the lead-in and the cylinder, by the translation above, as
-        `∂ŷ_h/∂x = ℓ̂₀ * (-ℓ₁ₛ * Φ' x + δ' * K * (1 - 4 / d ^ 2) / d ^ 3) ≤ -99 * θ_o / 100`;
-      - on the Struwe piece, where `ρ` is the inverse of
-        `Y r = ℓ_s + δ' * (Ψ d + I (r / δ'))` (#12909), as
-        `∂Y/∂x ≤ -θ_o * ℓ₁ₛ`;
-      - on the line, as `d ^ 4 * ∂r/∂x = ℓ₁ₛ * Φ' x * d ^ 3 - r`, which is
-        `≥ 0` for `r ≤ ℓ₁ₛ * Φ' x * d ^ 3`, so for `r ≤ r_out` and for
-        `r ≤ r_g` (*Where the start uses the line*);
-      - on the join, a smoothed minimum: its Struwe argument rises, its
-        line argument rises where the join lies (*Where the join lies*:
-        radii at most `21 * K * δ' / 10 ≤ ℓ₁ₛ * d ^ 3 / 78 ≤ ℓ₁ₛ * Φ' x * d ^ 3` on
-        `Iic (5 * x₁ / 4)`, and at most `θ_o * ℓ_s * d ^ 3` beyond, as
-        `x ≥ 16 * d_s ^ 6` gives `d - d_s ≥ 2 * d_s ^ 3` or `d ≥ 2 * d_s`),
-        and its width `K * δ' / 10` falls (`∂K/∂x = -8 * K / d ^ 6`),
-        which raises it (#12909);
-      - on the crossing, as both arguments rise and its width is fixed.
-      So the only inward terms are those of #12910, times
-      `1 - F' ((τ - τ_g) / w) ≤ 1`, each at most `ε / 4` times `λ`.
+      where #12910 bounds only the size, which is at most `ω_β + 2`
+      there.
     - *The speed.* For `k = (λ - 1) / 2 + (1 / ε) * ∂(log G)/∂τ`, as in
-      #12910 and #12975. On `Iic ŷ_h` the slope term is at least
-      `(x_τ / ε) * (99 * θ_o / 100) * 10 / (9 * β) ≥ 4 * F' ((τ - τ_g) / w)`,
-      by `x_τ = 4 * β_g * ε * F' / θ_o` and `β ≤ β_g`, and the gain of the
-      scale of #12910 is `4 * (1 - F')` at least; so their sum is at
-      least `4`, and the bounds of *The speed in `τ`* of #12910 hold on
-      the inner part from `τ_g` on: `k ≥ 1 / 2` where `λ ≤ 6 / 5`,
-      `k ≥ λ / 14` elsewhere up to the crossing, `k ≥ λ / 5` beyond,
-      and, from above, the slope term adds at most
-      `C * (β_g / θ_o) * (1 + λ) / d_s ^ 6`, with `C` absolute: on the
-      lead-in from `|∂ŷ_h/∂x| ≤ 2 + 1 / (40 * d_s ^ 2)`, on the Struwe
-      piece from `∂Y/∂x`, on the line from `∂(log r)/∂x ≤ λ / 9`, and on
-      the join from the width, with `ρ ≥ 2 * K * δ' / 5` and
-      `λ ≥ 1 / d ^ 3` there. As `d_s ≥ d' γ_e` and
+      #12910 and #12975, and `∂(log G)/∂τ` the sum of the terms of
+      #12910 at the progress `p_⋆` (weighted by `1 - F' ((τ - τ_g) / w)`,
+      as `∂p_⋆/∂τ` is), the added growth of the scale at the label rate
+      `2 * F' ((τ - τ_g) / w)`, and the growth of `d ^ 2` at the label
+      rate `(64 / 5) * F' ((τ - τ_w) / w)` at most:
+      - *Where `λ ≤ 6 / 5`*, on the cylinder and the lead-in, in
+        `Iic ŷ_h`: `∂(log L)/∂(log δ̂) ≥ 1` (*The scale* of #12910), so
+        the stopped `γ'` and the scale give at least
+        `4 * (1 - F') + 2 * F' ≥ 2`. Against it, the scale lifts `ŷ_h` at
+        the rate `2 * ε * (ŷ_x - 4 * δ̂ - ℓ̂₀ * ℓ_⋆) ≤ ε * ℓ̂₀ * ℓ_⋆ * d ^ 4 / 40`,
+        which costs at most `2` times that rate on `Icc (1 / 8) (1 / 4)`
+        and `5 * λ / 4` times it beyond (*The translation* of #12910),
+        under `0.01` and `0.01 * λ` for `d ≤ 1 / 2`; the slope lowers
+        `ŷ_x` (`dΨ/dd < 0`), which raises the lead-in (*The lead-in in
+        translation*). So `k ≥ (λ - 1) / 2 + 1.98 ≥ 1 / 2` there, and
+        `k ≥ λ / 14` on the rest of the lead-in, as in #12910.
+      - *The cost of the growing scale* past the lead-in, at the rate
+        `2`: on the Struwe piece, at a fixed radius `r = x * δ'`, it
+        raises the height by `δ' * (Ψ d + I x - x * I' x) ≤ δ' * d * K d`
+        per unit of `log δ'` (the bracket falls in `x` and vanishes at
+        `x = K d`), so it costs at most
+        `2 * δ' * d * K d / y ≤ d ^ 4 / 82 ≤ 0.001` times `λ`; on the join
+        of the Struwe piece with the line, besides the weighted mean of
+        the two, the width `K d * δ' / 10` grows, which lowers the radius
+        by at most half its growth, at most `1 / 4` against
+        `λ ≥ 1 / d ^ 3 ≥ 8`, so at most `λ / 32`; on the crossing the
+        width `δ̂ / 100` costs as in #12910; the line and `Θ_A` do not
+        depend on `δ'`. On the ramp these are weighted by `F'` and the
+        terms of #12910 by `1 - F'`, so the total inward term stays
+        within the `λ / 4` of #12910, and `k ≥ λ / 5` from the crossing
+        on, as there.
+      - *The slope* from `τ_w` on: on the Struwe piece it moves the
+        piece to smaller `y` (`∂Y/∂d = δ' * Ψ' d ≤ 0`, with
+        `Ψ' = K * (1 - 4 / d ^ 2)`), outward; on its join, the line
+        argument moves inward at the rate
+        `(1 / ε) * ∂(log d)/∂τ ≤ 6.4 / d ^ 2`, against
+        `λ ≥ 78 / d ^ 4` there, so at most `λ / 48`, and the width
+        `K d * δ' / 10` falls with `d` (`dK/dd = -8 * K / d ^ 3`), which
+        raises it (#12909).
+      - *On the line and the outer part*, as in *The line and its speed*
+        and *Its speed* of *The route*: on the line
+        `k = (ℓ_⋆ / 2) / (d * r) - (1 / ε) * ∂(log d)/∂τ ≥ λ / 5`, with
+        `λ ≥ 26.7 / d ^ 2 ≥ 11` where it has weight; on `Q_d`, `L` and
+        their join over `r`, `k - λ / 5 = N / (ρ * χ')` with
+        `N ≥ 0.069 - (1 / ε) * ∂w₁/∂τ`, where the width `w₁` moves with
+        `τ` through `d`, the derivative in `τ` uses
+        `contDiffAt_smoothedMax` with a varying width, and the
+        derivative of `smoothedMax` in its width is at most `1 / 2`
+        (`(f s - s * f' s) / 2 ≤ 1 / 2` for `f = smoothedAbs 1`, from
+        `smoothedMax_eq_mul_smoothedMax_one`), so
+        `(1 / ε) * ∂w₁/∂τ ≤ 0.3 * d ^ 4 ≤ 0.02`; across the join over
+        `y`, of width fixed from `τ_w` on, `ρ * (k + 1 / 2)` is the
+        weighted mean of the `ρᵢ * (kᵢ + 1 / 2)`
+        (`deriv_smoothedMin_weighted`, in `y` and in `τ`) and `ρ ≤ ρᵢ`,
+        so `k ≥ λ / 5` there too; `Θ_A` is at rest, with
+        `k = (λ - 1) / 2 ≥ λ / 5` wherever `λ ≥ 5 / 3`, which holds on
+        it up to `y = 1.5`, beyond which it is the standard part. On the
+        ramp the outer part is that of #12910, with its bounds.
+      From above, the new terms add at most `C * β_g * (1 + λ) / d_⋆ ^ 6`
+      with `C` absolute, through `1 / (ε * w) = 260000 * β_g`: on the
+      lead-in from the translation, on the Struwe piece and its join
+      from `∂Y/∂d` and the widths, on the line from
+      `(1 / ε) * ∂(log d)/∂τ ≤ 6.4 / d ^ 2`. As `d_⋆ ≥ d' γ_e` and
       `β_g ≤ 1 / γ_e ^ 2`, this is a power of `1 / γ_e`, an absolute
       constant once `γ_e` is, and so a power of `1 / γ`.
-    - *Second derivatives.* The ramp adds `s'' = F'' / w ^ 2`, so
-      `(1 / ε) ^ 2 * x_ττ ≤ 2 * (520 * β_g / θ_o) ^ 2 / 130` and
-      `(1 / ε) ^ 2 * ∂²p_s/∂τ² ≤ 1040 * β_g * μ / θ_o`; in the slope,
-      `Ψ'' d = 32 * K / d ^ 5`; in the drop,
-      `|Φ''| ≤ 2 * c_J / x₁ = 1 / (320 * d₀ ^ 4)` (`F'' ≤ 2`), a power of
-      `1 / γ_e` as `d₀ ≥ d' γ_e`, and on the Struwe piece the formulas of
+    - *Second derivatives.* The ramps add `ν'' = F'' / w ^ 2`, so
+      `(1 / ε) ^ 2 * ∂²(log δ')/∂τ²` and `(1 / ε) ^ 2 * ∂²(d ^ 2)/∂τ²` are
+      at most `26 / (ε * w) ≤ 7 * 10 ^ 6 * β_g` beyond the terms of
+      #12910, and `(1 / ε) ^ 2 * ∂²p_⋆/∂τ² ≤ 2 * μ / (ε * w)`; in the
+      slope, `Ψ'' d = 32 * K / d ^ 5`; on the Struwe piece the formulas of
       #12909 with `d` for `γ'` (`dd'/dγ' = 1`) give the derivatives in
-      `x` relative to `ρ` and `∂ρ/∂y`; on the line they are explicit. So
+      `d` relative to `ρ` and `∂ρ/∂y`; on `lineQuadLeaf` the terms
+      `(χ₁' - χ₂') ^ 2 / w₁` (`abs_iteratedDeriv_two_smoothedMax_sub_le`),
+      with slopes that differ by at most `4 * r_q / ℓ_⋆` on the join,
+      at most `128 / ℓ_⋆`, and the derivatives of `b`, `r_q`, `w₁` in
+      `d`, polynomial; on the join over `y`, `B_A ^ 2 / w₀A`. So
       `(1 / ε) ^ 2 * ∂²(log G)/∂τ²` and `(1 / ε) * Y * ∂²(log G)/∂τ∂Y`
       are within a power of `1 / γ_e` of `k ^ 2 + 1`, uniformly in `δ₀`.
-    - *The margin* `γ ^ 2 / 13` on every leaf, at every `Y` whose radius
-      is at most `ℓ̂₀ * r_out`, the axis included: `1 / 2` on the
-      cylinder and `1 / 30` on the lead-in, as in #12910 (the ranges
-      above are those of its lead-in); the crossing by
-      `isShapeLevelMarginAt_shapeGraphOverR_smoothedMin` with slopes at
-      most `2 / 3`; and from `ŷ_x + δ̂ / 4` on the margin `d ^ 2 / 50` of
-      `bendLeaf` at every `R` with `bendLeaf δ' ℓ_s d R ≤ ℓ_s * d ^ 3 / 2`
-      (*Margins* of #12494), which holds up to `r_out`; and
-      `d ^ 2 / 50 ≥ d₀ ^ 2 / 50 ≥ γ'_A ^ 2 / 13 ≥ γ ^ 2 / 13`, as
-      `d' ≥ 63 * γ' / 32`. Of the shape alone: on the Struwe piece
-      `ρ * ∂²ρ/∂y² = 1 / 2`, on its join at most `C / d ^ 2`
-      (#12909), and the slopes lie in `Icc 0 (3 / d)`; so the slopes,
-      second derivatives and log-slopes of *The bounds on each leaf* of
-      #12910 hold with `d₀` for `d' γ'`: `G = 2 / γ'_A`,
-      `G * |∂²G/∂Y²| ≤ C / γ'_A ^ 2`, and `Y * q_Y ≥ 12` off the standard
-      part from the crossing on.
+    - *The margin* `γ ^ 2 / 13` on every leaf, at every `Y`, the axis
+      included: `1 / 2` on the cylinder and `1 / 30` on the lead-in, as
+      in #12910 (the ranges above are those of its lead-in); the
+      crossing by `isShapeLevelMarginAt_shapeGraphOverR_smoothedMin` with
+      slopes at most `2 / 3`; from `ŷ_x + δ̂ / 4` to the radius `r_q / 2`
+      the margin `d ^ 2 / 50` of `bendLeaf` at every `R` with
+      `bendLeaf δ' ℓ_⋆ d R ≤ ℓ_⋆ * d ^ 3 / 2` (*Margins* of #12494); and
+      the outer part as in *Its margin*. `d ^ 2 / 50 ≥ d₀ ^ 2 / 50 ≥ γ'_A ^ 2 / 13 ≥ γ ^ 2 / 13`
+      on `Ici τ_w`, and with `γ_⋆` for `γ'_A` on the ramp. Of the shape
+      alone: on the Struwe piece `ρ * ∂²ρ/∂y² = 1 / 2`, on its join at
+      most `C / d ^ 2` (#12909), and the slopes over `y` lie in
+      `Icc 0 (3 / d)` up to the line and in `Icc 0 (1.01 / d_⋆)` beyond,
+      all at most `B_A`; so the slopes, second derivatives and log-slopes
+      of *The bounds on each leaf* of #12910 hold with `d₀` for `d' γ'`:
+      slopes at most `B_A`, `G * |∂²G/∂Y²| ≤ C / γ'_A ^ 2`, and
+      `Y * q_Y ≥ 12` off the standard part from the crossing on.
+    - *Outside the leaf at `τ_g`.* Every leaf `τ ∈ Icc τ_g τ_h` lies, at
+      every `y`, outside the leaf `ρ_{τ_g}` at `τ_g` up to the dilation
+      that its run `υ τ` allows: `ρ τ y ≥ exp (υ / 2) * ρ_{τ_g} (y * exp (-υ / 2))`.
+      This is the sharp bound of *The inward motion under `k ≥ 0`*
+      below, as `k ≥ 0` at every point of every leaf of the stretch (the
+      speeds above: `k ≥ 1 / 2`, `λ / 14` or `λ / 5`, and
+      `k = (λ - 1) / 2 > 0` on the standard part, where `λ > 1`). The
+      direct check of *Outside the leaf at `τ_g`* in *The route* below
+      confirms it on the line and the quadratic piece, comparing with
+      the leaf at `τ_w` by the transitivity of the bound. Two points of
+      it are sharpened here. That check compares `L` and `Q_d`
+      separately with the dilated leaf, while near `r_q`
+      `smoothedMax w₁ L Q_d` exceeds both by up to `w₁ / 2 ≤ ℓ_⋆ * d ^ 6 / 256`;
+      the comparisons there hold with a slack of about `0.1 * d₀ ^ 4`
+      in height, which covers this, and the bound from `k ≥ 0` gives the
+      comparison anyway. Its first case, `Q_d ≤ 1 + 2 * d₀ * r` while
+      `d ≤ 1.9 * d₀`, has a slack of only about `0.006 * d₀ ^ 4` at its
+      minimum, so it uses `η' = D' * b' ^ 3 / 200 ≤ 0.08 * d₀ ^ 4` at
+      `γ'_A` exactly, not a rounded bound. No Lean proof uses the
+      comparison, so it has no building issue.
     - *What #13009 and the outer part can use.* At `τ_h`: the scale
-      `δ'_A`, the slope `1 / 2`, the height
-      `ℓ_s τ_h = ℓ₁ γ'_A * (1 - Φ x_h)`, `x ≥ 2 * x₁` and so `Φ' = θ_o`, the
-      ramp finished, and the inner part used up to
-      `r_out = θ_o * ℓ_s * d ^ 3`; continuing `x` past `x_h` with the
-      same `Φ` keeps `∂ℓ_s/∂d = -θ_o * ℓ₁ γ'_A * d ^ 3`. The line from
-      `r_out` on moves inward at a fixed `y` wherever `r > θ_o * ℓ₁ₛ * d ^ 3`
-      (on `Ici (2 * x₁)`), so the outer part bends it away there. Up to
-      the radius `ℓ₁ₛ * Φ' x * d ^ 3`, which is at least `r_g` on all of
-      `Icc τ_g τ_h`, it moves outward (*Where the start uses the line*).
-      No outer part of the designed form meets these, and the leaf at
-      `τ_h` is not reachable at `r_out` (*An obstruction* (#13109)
-      below); #13116 chooses another route.
+      `δ' τ_h = δ'_A * exp (2 * (υ τ_h - ε * w * κ))`, the slope `1 / 2`,
+      the height `ℓ₁A`, the ramp finished, the run `υ τ_h ≤ 0.0196`, and
+      the leaf the inner part, then the line up to its join with `Θ_A`
+      (`Q_d` has no weight from `d = 0.42` on). The rate of `d ^ 2` and
+      of the scale go on unchanged past `τ_h` (*The route*: `d_A = 3 / 2`
+      at a run of at most `0.176`). #13009 and #13010, as written, still
+      continue the schedules `x`, `Φ` and the radius `r_out` of the
+      earlier form; #13124 and #13125 carry them onto these.
+    - *The outer part of #13069 and #13110.* The outer part over this
+      stretch is designed here (*The outer part*), so neither needs a
+      sub-item of its own. #13069's goal (a sub-item for the outer part
+      past `r_out`, a comparison with `T_{θ_A}`, and an outward motion
+      of the outer part) no longer agrees with the design: the outer
+      part is `lineQuadLeaf` joined to `Θ_{γ_⋆}`; the comparison with
+      `T_{θ_A}` is asked by (G4) of #12998 of the family from `T_A`
+      only, which #13125 handles; and no outward motion is needed, only
+      `k ≥ λ / 5`. #13110's goal (to schedule the profiles of #13109 from
+      `lineSqrtJoin`) has nothing left: its schedules are those above,
+      `γ_⋆` on the ramp, then `Θ_A` and `w₀A` fixed, with `d`, `r_q` and
+      `w₁` moving. Both can be closed once this design is merged, or
+      their texts brought in line with this item.
     - *Sources.* `CieliebakEliashberg2012`, §4.7, Propositions 4.33 and
-      4.34, with Lemma 4.31 for the Struwe piece and Proposition 4.30
-      for margins read off a shape. The stop of `γ'`, the schedules of
-      the slope and of the height, and the translation of the lead-in
-      are this design's.
+      4.34, with Lemma 4.31 for the Struwe piece, Lemma 4.19 and
+      Remark 4.20 for the joins of a line to the standard leaf, and
+      Proposition 4.30 for margins read off a shape. The stop of `γ'`,
+      the schedules of the scale and of the slope, the quadratic piece,
+      the translation of the lead-in and the comparison with the leaf
+      at `τ_g` are this design's.
     - *Building issues*, in order, each with its blockers:
       - `growthEndParam` and `growthTopParam` with their `_def` lemmas,
         and the values `γ' = γ_e` and `γ' = 4 * γ_e / 3` there, with
@@ -7456,33 +7606,55 @@ containing `ι '' closedBall 0 1`:
         (`Surround/GrowthProfile.lean`), about 100 lines, blocked by the
         schedules building issue of #12910.
       - `bendLeaf` in its slope (`Surround/BendLeaf.lean`):
-        `struweLineOffset` as a function of `d`, with `Ψ' = K * (1 - 4 / d ^ 2)`
-        and `Ψ'' = 32 * K / d ^ 5`; `d * K d` and `K d` decreasing; and
-        the signs at a fixed `y` of the derivative of `bendLeaf δ ℓ d` along
-        `(ℓ, d)` with `∂ℓ/∂d ≤ -R` on the Struwe piece, on the join and
-        on the line up to the radius `R`, about 300 lines, blocked by the
-        first building issue of #12909.
-      - The lead-in in translation (`Surround/RaisedProfile.lean`): the
-        formula for `∂(log L)/∂c`, its sign at every `y`, and the bound
-        `10 / (9 * β)` on `Iic y_h`, about 150 lines, blocked by the first
-        building issue of #12910.
+        `struweLineOffset` and `y_x` as functions of `d`, defined once
+        here, with `Ψ' = K * (1 - 4 / d ^ 2)` and `Ψ'' = 32 * K / d ^ 5`,
+        and their forms in `γ'` by the chain rule; `d * K d` and `K d`
+        decreasing; the sign at a fixed `y` of `∂/∂d` of `bendLeaf δ ℓ d`
+        on the Struwe piece and its join, and `∂r/∂d = -r / d` on the
+        line; and the bound `δ' * (Ψ d + I x - x * I' x) ≤ δ' * d * K d`
+        on the Struwe piece, about 250 lines, blocked by the first
+        building issue of #12909.
+      - The lead-in in translation: #12910's lemma on the derivative of
+        `raisedLead` in `y_h` extended to `Icc (1 / 8) (1 / 4)`, with its
+        sign at every `y` (`Surround/RaisedProfile.lean`), about 100
+        lines, blocked by the first building issue of #12910.
+      - `lineQuadLeaf` and `lineQuadLeafOverR` with their `_def` lemmas:
+        the line on `Iic (x / 2)`, `Q` on `Ici (2 * x)`, convexity, the
+        slope bounds, the margin `min ((1 - θ) * d ^ 2 / (2 * (1 + d ^ 2))) (min (c - 1) (b ^ 2) / (2 * c))`
+        for `2 * x ≤ θ * ℓ * d ^ 3`, and smoothness of the inverse in
+        `(ℓ, d, y)` (`Surround/LineQuadLeaf.lean`), about 300 lines,
+        blocked by the building issue of `isShapeLevelMarginAt_quadratic`
+        and `isShapeLevelMarginAt_linear` (*The margins of the explicit
+        leaves (#12136)*) and by the first building issue of the join
+        `M`–`S` (the smoothed maximum in its width).
       - The schedules of *The constants* and *The schedules*, with their
-        `_def` lemmas, smoothness, their values on `Iic τ_g`, the ranges,
-        the bounds on `Φ'`, `ℓ₁ₛ * Φ' * d ^ 3 ≥ r_g` and the radius of the
-        join, and the
-        numerical facts on `γ'_A`, `w` and `τ_h` (`Surround/SlopeProfile.lean`),
-        about 350 lines, blocked by the first.
-      - `slopeProfile` and `slopeProfile_def`, smoothness, the pieces,
-        `slopeProfile_eq_growthProfile`, and the bounds on each leaf up
-        to `r_out` as `exists_slopeProfile_bounds` (same file), about 350
-        lines, blocked by the fourth, by the `growthProfile` and bounds
-        building issues of #12910 and by the bounds building issue of
-        #12909.
-      - The motion, its sign on the inner part, the speed and its second
-        derivatives as `exists_slopeProfile_motion` (same file), about
-        400 lines, blocked by the second, third and fifth and by the
-        motion building issue of #12910. This item defines no predicate;
-        #12993 states the family with `IsMarginLeafFamily` from these.
+        `_def` lemmas, smoothness, their values on `Iic τ_g` and on
+        `Ici τ_w`, the ranges with the admissibility of the scale, the
+        numerical facts on `γ'_A`, `w`, `d₀ ≤ 1 / 50` and `τ_h` (with
+        `κ ≤ 3 / 4`), the radius of the join, and the bound on `r_x`
+        (`Surround/SlopeProfile/Basic.lean`), about 300 lines, blocked
+        by the first and the second.
+      - `slopeProfile` and `slopeProfile_def`, the two descriptions of
+        `H`, smoothness, the pieces, the weight `0` of the line of
+        `lineSqrtJoin γ' ℓ₁` beyond `11 * ℓ₁ * b' ^ 3 / 1000` (from
+        `smoothedMin_eq_right`, proved once here) and of the quadratic
+        piece on `Iic τ_w`, `slopeProfile_eq_growthProfile`, where the
+        outer part has weight, `lineSqrtLeaf γ' ≥ S` with `L ≥ S` and
+        `Q ≥ S` on their pieces (`Surround/LineSqrtLeaf.lean`), and the
+        bounds on each leaf with the margin as
+        `exists_slopeProfile_bounds` (same file), about 400 lines,
+        blocked by the fourth and the fifth, by the `growthProfile` and
+        bounds building issues of #12910, by the bounds building issue of
+        #12909 and by the `lineSqrtJoin` building issues of #12886.
+      - The motion, the speed on each piece and its second derivatives
+        as `exists_slopeProfile_motion` (`Surround/SlopeProfile/Motion.lean`),
+        about 400 lines, blocked by the second, third and sixth, by the
+        motion building issue of #12910, by the motion building issue
+        of `lineSqrtJoin` (#12886), and by the first building issue of
+        the join `M`–`S`, which states the derivative of `smoothedMax`
+        in its width with its bound `1 / 2`. This item defines no
+        predicate; #12993 states the family with `IsMarginLeafFamily`
+        from these.
 
   - *The slope carried from `1 / 2` to `d_A = 3 / 2` (#13009).* The
     second stretch of the inner part of the family of #12997: the
@@ -7588,7 +7760,7 @@ containing `ι '' closedBall 0 1`:
         still moved towards the line by `d`: `∂Y/∂d = δ * Ψ' ≤ 0`, up to
         `d = 2`, which is where the outward motion would stop by itself.
     - *The schedules continued.* Those of #13008 in
-      `Surround/SlopeProfile.lean`, unchanged, on a longer interval: from
+      `Surround/SlopeProfile/Basic.lean`, unchanged, on a longer interval: from
       `τ_g + w` on, `s τ = (τ - τ_g) / w - κ`, `p_s` and `δ' = δ'_A` are
       constant, and `x` grows at the rate `1 / (130 * w) = 4 * β_g * ε / θ_o`.
       The slope `d = (d₀ ^ 4 + 4 * x) ^ (1 / 4)` reaches `3 / 2` at
@@ -7708,14 +7880,14 @@ containing `ι '' closedBall 0 1`:
       - The schedules continued: `slopeEndParam` (`τ_d`) and
         `slopeUpperParam` (`τ_u`) with their `_def` lemmas, the values of `x`, `d`, `Φ`, `ℓ_s` and
         `r_out` there, and the ranges on `Icc τ_h τ_u`
-        (`Surround/SlopeProfile.lean`), about 150 lines, blocked by the
-        fourth building issue of #13008.
+        (`Surround/SlopeProfile/Basic.lean`), about 150 lines, blocked by the
+        fifth building issue of #13008.
       - `slopeProfile` on `Ioo (τ₁ - 1 / 2) τ_u`: smoothness, the
         pieces, the bounds on each leaf, and the motion, the speed and
         its second derivatives on `Icc τ_h τ_u`, by extending
         `exists_slopeProfile_bounds` and `exists_slopeProfile_motion`
-        to `τ_u` (same file), about 350 lines, blocked by the second and
-        third and by the fifth and sixth building issues of #13008.
+        to `τ_u` (the files of these two), about 350 lines, blocked by the second and
+        third and by the sixth and seventh building issues of #13008.
         This item defines no predicate; #12993 states the family with
         `IsMarginLeafFamily` from these.
 
@@ -7830,7 +8002,7 @@ containing `ι '' closedBall 0 1`:
       with `ε_A`: the lead-in of radius below `0.87 * δ` and `M`; `M`
       and the line.
     - *The schedules*, in a new file `Surround/HandoverProfile.lean`,
-      importing `Surround/SlopeProfile.lean` and `Surround/RampTurn.lean`,
+      importing `Surround/SlopeProfile/Basic.lean` and `Surround/RampTurn.lean`,
       each with its `_def` lemma: `handoverStartParam` (`τ_m`), where
       `d = 29 / 20`, that is `τ_m = τ_g + w * (130 * x_m + κ)` with
       `x_m = ((29 / 20) ^ 4 - d₀ ^ 4) / 4`; and `handoverEndParam`
@@ -8033,8 +8205,10 @@ containing `ι '' closedBall 0 1`:
     that the stretch is short in labels. Starting from the leaves of
     #12910 at `τ_g`, its leaves cannot get far enough inside the
     standard leaf near `y = 1`. This holds for every choice of pieces,
-    and already for the line that #13008 uses up to `r_out`. Write
-    everything as in #13008, in the variable `y` of
+    and already for the line that the earlier form of #13008 used up
+    to `r_out`. Write everything as in that form of #13008 (its `x`,
+    `Φ`, `θ_o`, `c_J`, `x₁`, `ℓ_s` and `r_out`, which #13133 replaced),
+    in the variable `y` of
     `Q τ y = G τ (ℓ̂₀ * y) / ℓ̂₀`, `ρ τ y` for the radius of the leaf `τ`
     at the height `y`, and `ρ_{τ_g} = ρ τ_g` for the leaf at `τ_g`.
     - *How far a leaf can move inward.* The joined family of #12997
@@ -8243,7 +8417,8 @@ containing `ι '' closedBall 0 1`:
         `0.18`. So past the radius `r_q / 2` of *The quadratic piece*
         below, the line is continued by a convex quadratic piece, and it has
         weight only up to the smaller of `2 * r_q` and `11 * r_x / 10`,
-        with the width of the join to `Θ_A` that #13133 fixes. On the
+        with the width `w₀ γ'_A` of the join to `Θ_A` (*The outer part* of
+        #13008). On the
         line `λ = y / (d * r)` and
         `k = (ℓ / 2) / (d * r) - (1 / ε) * ∂(log d)/∂τ`, with
         `(1 / ε) * ∂(log d)/∂τ ≤ 6.4 / d ^ 2`. As `d * r ≤ d ^ 2 / 26.7`
@@ -8396,7 +8571,8 @@ containing `ι '' closedBall 0 1`:
         outward* (replaced by *The line and its speed* and *The
         quadratic piece* above), *The speed* and *The margin* (the
         outer part as in *The quadratic piece*); the outer part of #13069 and
-        #13110 becomes the fixed `Θ_A`. In #13009 (#13124): the same
+        #13110 becomes `Q_d` joined to `Θ_A`. #13133 carried this out;
+        the item of #13008 now follows the route. In #13009 (#13124): the same
         schedule of `d ^ 2` and of the scale on the slopes from `1 / 2`
         to `3 / 2`, over a run of about `0.156`, with the gain where
         `λ ≤ 6 / 5` and the admissibility of the scale checked on its
@@ -9688,8 +9864,9 @@ containing `ι '' closedBall 0 1`:
       each with its blockers; each repeats the credit of *Sources*
       above.
       - The smoothed minimum in its width: its derivative in the width,
-        beside `monotoneOn_smoothedMax_width`, with `contDiffAt_smoothedMax`
-        for a varying width, stated for `smoothedMax` and carried to
+        beside `monotoneOn_smoothedMax_width`, with its bound `1 / 2`
+        (from `smoothedMax_eq_mul_smoothedMax_one`, used by #13008) and
+        `contDiffAt_smoothedMax` for a varying width, stated for `smoothedMax` and carried to
         `smoothedMin` through `smoothedMin_def` (the `lineSqrtLeaf`
         issue of #12886 uses it for the smoothed maximum); the homogeneity
         `smoothedMin (c * δ) (c * a) (c * b) = c * smoothedMin δ a b` for
