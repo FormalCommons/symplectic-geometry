@@ -152,11 +152,8 @@ theorem deriv_le_two (x : ℝ) : deriv smoothTransition x ≤ 2 := by
 `τ`, has derivative at most `2 / |L|` in absolute value. -/
 theorem abs_deriv_comp_const_sub_div_le (a L x : ℝ) :
     |deriv (fun x ↦ smoothTransition ((a - x) / L)) x| ≤ 2 / |L| := by
-  have hd : HasDerivAt (fun x ↦ smoothTransition ((a - x) / L))
-      (deriv smoothTransition ((a - x) / L) * (-1 / L)) x :=
-    ((smoothTransition.contDiff (n := 1)).differentiable_one _).hasDerivAt.comp x
-      (((hasDerivAt_id x).const_sub a).div_const L)
-  rw [hd.deriv, abs_mul, abs_div, abs_neg, abs_one, abs_of_nonneg (deriv_nonneg _), mul_one_div]
+  rw [(((hasDerivAt_id' x).const_sub a).div_const L).smoothTransition.deriv, abs_mul, abs_div,
+    abs_neg, abs_one, abs_of_nonneg (deriv_nonneg _), mul_one_div]
   exact div_le_div_of_nonneg_right (deriv_le_two _) (abs_nonneg L)
 
 /-- On `[0, ∞)` the smooth transition function is at most `2 x`. -/
