@@ -40,11 +40,11 @@ The pencil map of `s₀ k` plus the sum of the corrections is then a Lefschetz p
 which the later steps of the construction use, come from `Perturbation/SummedZeros.lean` (the
 zero set and smoothness), `Perturbation/SummedJet.lean` (the jet bounds on the change),
 `Perturbation/RegularSet.lean` (`‖∂̄f‖ < ‖∂f‖` at regular points) and
-`Perturbation/SummedBasePoint.lean` (the derivatives for `J` at the base points). The first
-theorem gives a Lefschetz chart of the pencil map at each critical centre, so that the centre is
-not a regular point, and says that every point of `ℂℙ¹` other than the shifted critical values
-is a regular value of the restricted pencil map; the shifts keep these values off `[0 : 1]` and
-`[1 : 0]`.
+`Perturbation/SummedBasePoint.lean` (the derivatives for `J` at the base points).
+`IsUniformlyTransverseQuotientDel.isLefschetzPencil_pencilMap_add_sum` also gives a Lefschetz
+chart of the pencil map at each critical centre, so that the centre is not a regular point, and
+says that every point of `ℂℙ¹` other than the shifted critical values is a regular value of the
+restricted pencil map; the shifts keep these values off `[0 : 1]` and `[1 : 0]`.
 
 ## Main results
 

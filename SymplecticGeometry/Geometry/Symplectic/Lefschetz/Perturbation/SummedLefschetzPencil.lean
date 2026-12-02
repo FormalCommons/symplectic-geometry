@@ -39,7 +39,7 @@ The distinct critical values are asked for in the form that
 value at a critical centre `x i` is `ProjectiveLine.affineParam j (q + c i)`, where
 `j = pencilChartIndex (s₀ k) (x i)` is the index of the affine chart and
 `q = D.pencilChartValue k (s₀ k) (x i)` the affine coordinate there
-(`Perturbation/SummedCriticalPoint.lean`).
+(`Perturbation/PairCorrection.lean`).
 
 ## Main results
 
