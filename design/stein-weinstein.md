@@ -7250,9 +7250,12 @@ containing `ι '' closedBall 0 1`:
       ranges*), the join of the Struwe piece with the line lies at radii
       at most `21 * K (d τ) * δ' / 10 ≤ ℓ_⋆ * d ^ 3 / 78`, below
       `r_q / 4 = ℓ_⋆ * d ^ 3 / 16`, where *The formula* switches to the
-      quadratic piece, which is the line up to `r_q / 2`. So the inner
-      part and the outer part do not overlap: from the radius
-      `2 * K d * δ'` to `r_q / 2` the leaf is the line.
+      quadratic piece, which is the line up to `r_q / 2`. So the two
+      descriptions of `H` in *The formula* do not overlap: from the
+      radius `2 * K d * δ'` to `r_q / 2`, `H` is the line. The leaf is
+      `H` up to the split of *The formula*, at the radii
+      `Icc (r_q / 16) (r_q / 8)` of the line, and `Θ_{γ_⋆}` may have
+      weight only beyond it, on the line or on the quadratic piece.
     - *Where the start uses the line.* The leaves of #12910 use their
       line only up to a small radius: from the line on, the leaf at the
       progress `p` is `lineSqrtJoin γ' ℓ₁` (#12886), and as
@@ -7356,9 +7359,16 @@ containing `ι '' closedBall 0 1`:
       `H τ Y = ℓ̂₀ * lineQuadLeafOverR ℓ_⋆ d 2 r_q (Y / ℓ̂₀)`, on
       `Ici (ℓ̂₀ * (ℓ_⋆ + d * r_q / 4))`; on the overlap both are the line
       `Y = ℓ̂₀ * (ℓ_⋆ + d * r)` (*Where the join lies*, and the lead-in has
-      no weight there). The leaf is
-      `slopeProfile δ₀ α γ ℓ μ γ_e τ Y = smoothedMin (ℓ̂₀ * w₀ γ_⋆) (H τ Y) (ℓ̂₀ * Θ_{γ_⋆} (Y / ℓ̂₀))`,
-      with every schedule written out, and `slopeProfile_def`. Here
+      no weight there). The leaf `slopeProfile δ₀ α γ ℓ μ γ_e τ Y` is
+      `H τ Y` on `Iic (ℓ̂₀ * ℓ_⋆ * (1 + d ^ 4 / 32))` and
+      `smoothedMin (ℓ̂₀ * w₀ γ_⋆) (H τ Y) (ℓ̂₀ * Θ_{γ_⋆} (Y / ℓ̂₀))` on
+      `Ici (ℓ̂₀ * ℓ_⋆ * (1 + d ^ 4 / 64))`, with every schedule written
+      out, and `slopeProfile_def`. The overlap is the line at the radii
+      `Icc (r_q / 16) (r_q / 8)`, past the Struwe join and below
+      `r_q / 4`, and there `Θ_{γ_⋆}` has no weight (*The split*), so the
+      two descriptions agree. The smoothed minimum is not used below the
+      split, since `Θ_{γ'} y = (y - 1) / D' ≤ 0` for `y ≤ 1`, so it would
+      give radii `≤ 0` on the cylinder and the lead-in. Here
       `lineQuadLeaf ℓ d c x`, over `r`, in a new file
       `Surround/LineQuadLeaf.lean`, is the join of the line
       `L r = ℓ + d * r` with `Q r = ℓ + b * r + c * r ^ 2 / (2 * ℓ)`,
@@ -7390,12 +7400,50 @@ containing `ι '' closedBall 0 1`:
       weight*), so near `d = 1 / 2` the leaf is the line joined to
       `Θ_A`, and #13009 may continue the formula or drop `Q_d` past `τ_h`
       with no change of the leaves.
+    - *The split.* At the line radius `r ∈ Icc (r_q / 16) (r_q / 8)`,
+      `r + w₀ ≤ Θ_{γ_⋆} (ℓ_⋆ + d * r)`, so `smoothedMin_eq_left` gives
+      `H` there. With `ψ = lineSqrtLeaf γ_⋆`, `D = D' γ_⋆` and
+      `s = r + w₀`, this is `ψ s ≤ ℓ_⋆ + d * r`, as `Θ_{γ_⋆}` is the
+      inverse of the increasing `ψ`. Two upper bounds on `ψ` serve:
+      `ψ s ≤ 1 + D * s + 65 * s ^ 2 / 4 + w₁ / 2` on `Icc 0 (γ_⋆ / 8)`
+      (from `ψ ≤ max L Q + w₁ / 2` there, with the `L`, `Q` and `w₁` of
+      `lineSqrtLeaf`), and `ψ s ≤ 1 + 16 * γ_⋆ * s + 32 * s ^ 2` for
+      every `s ≥ 0` (the chord of the convex `ψ` on `Icc 0 (γ_⋆ / 2)`, as
+      `ψ (γ_⋆ / 2) = √(1 + 16 * γ_⋆ ^ 2)`, and
+      `√(1 + 64 * s ^ 2) ≤ 1 + 32 * s ^ 2` beyond). With
+      `ℓ_⋆ - 1 = ℓ_⋆ * η' ≥ η' ≥ D ^ 4 / 205` and
+      `D * w₀ = η' * ℓ_⋆ / 10`, write `d = t * D`; on the ramp
+      `t = 1 / 2`, and from `τ_w` on `t` rises from `1 / 2`.
+      - For `d < 32 * γ_⋆`, `s ≤ γ_⋆ / 8` and the first bound asks
+        `(D - d) * r + D * w₀ + 65 * s ^ 2 / 4 + w₁ / 2 ≤ ℓ_⋆ - 1`. For
+        `t ≤ 1` the first term is at most
+        `(1 - t) * t ^ 3 * ℓ_⋆ * D ^ 4 / 32 ≤ 0.0033 * D ^ 4 ≤ 0.68 * η'`
+        (largest at `t = 3 / 4`), the second at most `0.11 * η'`, and the
+        others of order `D ^ 6`: so the slack is at least `0.2 * η'`.
+        This is the case where the line crosses the linear part of
+        `Θ_{γ_⋆}`, at `r = (ℓ_⋆ - 1) / (D - d)`, which stays above
+        `r_q / 8 + w₀` (it is at least about `3.6` times the radius of
+        the Struwe join, the least at `t = 3 / 4`). For `t ≥ 1` the first
+        bound asks `65 * s ^ 2 / 4 + w₁ / 2 + d * w₀ ≤ (ℓ_⋆ - 1) + (d - D) * s`:
+        `(d - D) * s` covers the quadratic term once `t ≥ 1.44` (as
+        `D ≤ 1 / 25`), below that the quadratic term is at most
+        `0.05 * η'`, and `d * w₀ ≤ 0.82 * η'` as `t ≤ 8.13`.
+      - For `d ≥ 32 * γ_⋆`, the second bound asks
+        `32 * s ^ 2 + d * w₀ ≤ (ℓ_⋆ - 1) + (d - 16 * γ_⋆) * s`, and
+        `d - 16 * γ_⋆ ≥ d / 2`, `32 * s ≤ 0.2501 * d + 32 * w₀` (as
+        `d ≤ 1 / 2`) and `w₀ ≤ 0.031 * γ_⋆ ^ 3 ≤ s / 10 ^ 4` give it.
+      The same bounds at `t = 1 / 2` hold up to the radius
+      `1.7 * η' / D`, past `3 * η' * ℓ_⋆ / (8 * d_⋆)`, where the join of
+      `lineSqrtJoin γ_⋆ ℓ_⋆` begins.
     - *The start.* On `Iic τ_g`, `ν = 0`, so `p_⋆ = p`, `d = d' γ'`,
       `ℓ_⋆ = ℓ₁ γ'` and `δ'` is that of #12910; as
       `struweLineJoin δ' γ' ℓ'` is `bendLeaf δ' ℓ' d'` on
       `Iic (ℓ₁ * (1 + η' / 2))` and `lineSqrtJoin γ' ℓ'` on
-      `Ici (ℓ' + 2 * d' * K' * δ')` (#12909), and the quadratic piece has no weight
-      (*Where the start uses the line*),
+      `Ici (ℓ' + 2 * d' * K' * δ')` (#12909), the quadratic piece has no weight
+      (*Where the start uses the line*), the split lies where
+      `lineSqrtJoin γ' ℓ₁` is its line (`d' ^ 4 / 32 ≤ η' / 2`), and
+      `Θ_{γ'}` has no weight on that line from the split up to where its
+      join begins (*The split*),
       `slopeProfile δ₀ α γ ℓ μ γ_e τ Y = growthProfile δ₀ α γ ℓ μ γ_e τ Y`
       for `τ ≤ τ_g` and every `Y > 0` (`slopeProfile_eq_growthProfile`).
       So on `Ioo τ_e τ_g` the family is that of #12910 exactly, the outer
@@ -7407,12 +7455,14 @@ containing `ι '' closedBall 0 1`:
       `Ioi 0 × ℝ × Ioo 0 (1 / 2) × ℝ` (#12909), `lineQuadLeafOverR` in
       `(ℓ, d, y)`, `Θ_{γ'}` and `w₀` in `γ'` (#12886), the schedules
       above, the two descriptions of `H` agreeing on their overlap, and
+      so the two of the leaf (*The split*), and
       the widths `δ̂ / 100`, `K d * δ' / 10`, `w₁` and `ℓ̂₀ * w₀ γ_⋆` smooth
       and positive. At `τ_h` the pieces hold, as `bendLeaf` is designed
       at `d = 1 / 2`; smoothness across `d = 1 / 2` is that of #13009.
     - *The outer part*, from the radius `r_q / 4` on: `lineQuadLeaf` over
-      `r`, then over `y` the smoothed minimum with `Θ_{γ_⋆}` of the fixed
-      width `w₀ γ_⋆` (fixed from `τ_w` on). The join over `y` is stated
+      `r`, then, from the split on, over `y` the smoothed minimum with
+      `Θ_{γ_⋆}` of the fixed width `w₀ γ_⋆` (fixed from `τ_w` on). The
+      join over `y` is stated
       with the general lemmas on `smoothedMin` (`smoothedMin_eq_right`,
       `deriv_smoothedMin_weighted`,
       `isShapeLevelMarginAt_shapeGraphOverR_smoothedMin_of_imp`), not
@@ -7538,10 +7588,12 @@ containing `ι '' closedBall 0 1`:
       included: `1 / 2` on the cylinder and `1 / 30` on the lead-in, as
       in #12910 (the ranges above are those of its lead-in); the
       crossing by `isShapeLevelMarginAt_shapeGraphOverR_smoothedMin` with
-      slopes at most `2 / 3`; from `ŷ_x + δ̂ / 4` to the radius `r_q / 2`
-      the margin `d ^ 2 / 50` of `bendLeaf` at every `R` with
+      slopes at most `2 / 3`; from `ŷ_x + δ̂ / 4` to the split the margin
+      `d ^ 2 / 50` of `bendLeaf` at every `R` with
       `bendLeaf δ' ℓ_⋆ d R ≤ ℓ_⋆ * d ^ 3 / 2` (*Margins* of #12494); and
-      the outer part as in *Its margin*. `d ^ 2 / 50 ≥ d₀ ^ 2 / 50 ≥ γ'_A ^ 2 / 13 ≥ γ ^ 2 / 13`
+      beyond the split the outer part as in *Its margin*, where `L` is
+      also the line wherever `Θ_{γ_⋆}` has weight below `r_q / 2`.
+      `d ^ 2 / 50 ≥ d₀ ^ 2 / 50 ≥ γ'_A ^ 2 / 13 ≥ γ ^ 2 / 13`
       on `Ici τ_w`, and with `γ_⋆` for `γ'_A` on the ramp. Of the shape
       alone: on the Struwe piece `ρ * ∂²ρ/∂y² = 1 / 2`, on its join at
       most `C / d ^ 2` (#12909), and the slopes over `y` lie in
@@ -7590,8 +7642,9 @@ containing `ι '' closedBall 0 1`:
       `k ≥ λ / 5`. #13110's goal (to schedule the profiles of #13109 from
       `lineSqrtJoin`) has nothing left: its schedules are those above,
       `γ_⋆` on the ramp, then `Θ_A` and `w₀A` fixed, with `d`, `r_q` and
-      `w₁` moving. Both can be closed once this design is merged, or
-      their texts brought in line with this item.
+      `w₁` moving. This changes the build order for #13070, whose only
+      open blocker is #13069; #13146 brings #13069, #13110 and the
+      blockers of #13070 in line with this item.
     - *Sources.* `CieliebakEliashberg2012`, §4.7, Propositions 4.33 and
       4.34, with Lemma 4.31 for the Struwe piece, Lemma 4.19 and
       Remark 4.20 for the joins of a line to the standard leaf, and
@@ -7635,7 +7688,9 @@ containing `ι '' closedBall 0 1`:
         (`Surround/SlopeProfile/Basic.lean`), about 300 lines, blocked
         by the first and the second.
       - `slopeProfile` and `slopeProfile_def`, the two descriptions of
-        `H`, smoothness, the pieces, the weight `0` of the line of
+        `H` and of the leaf, with the two upper bounds on `lineSqrtLeaf`
+        and the weight `0` of `Θ_{γ_⋆}` on the overlap (*The split*),
+        smoothness, the pieces, the weight `0` of the line of
         `lineSqrtJoin γ' ℓ₁` beyond `11 * ℓ₁ * b' ^ 3 / 1000` (from
         `smoothedMin_eq_right`, proved once here) and of the quadratic
         piece on `Iic τ_w`, `slopeProfile_eq_growthProfile`, where the
