@@ -7,7 +7,7 @@ module
 
 public import SymplecticGeometry.Geometry.Symplectic.Weinstein.Complement.DiscBundle.Symplectic
 public import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.ZeroSet
-import SymplecticGeometry.Geometry.Symplectic.Weinstein.Complement.Liouville.Tube
+import SymplecticGeometry.Geometry.Symplectic.Weinstein.Complement.Liouville.ZeroSet
 import SymplecticGeometry.Topology.VectorBundle.ZeroSet
 import TauCeti.Geometry.Symplectic.Manifold.Opens
 
@@ -29,13 +29,12 @@ primitive `spherePrimitive` on the punctured disc bundle, and whose complement i
 set of points from which an integral curve of the Liouville field `X'` of `λ'` starts that is
 defined for all times `t ≥ 0`.
 
-The proof feeds the data of Section A into the abstract statement
+The proof feeds the data of Section A, as
+`SymplecticGeometry.PowerBundle.exists_tube_and_zeroSetPrimitive_sub_mfderiv_eq_spherePrimitive`
+gives them, into the abstract statement
 `SymplecticGeometry.PowerBundle.exists_isStrongFilling_and_discBundleOpens_diffeomorph_nonzeroOpens`
-exactly as the proof of `exists_isStrongFilling_compl_zeroSet` feeds them into
-`exists_isStrongFilling_interior_diffeomorph_nonzeroOpens`: the symplectic tube `Φ` of
-`exists_partialDiffeomorph_discBundle_zeroSet` around `Z`, its Hadamard quotient on the slice
-`r = 0` (`totalSpaceMk_hadamardQuotient_discBundlePolar_zero_of_norm_dbar_lt`), and the corrected
-primitive of Giroux's Lemma 7 (`exists_zeroSetPrimitive_sub_mfderiv_eq_spherePrimitive`).
+just as the proof of `exists_isStrongFilling_compl_zeroSet` feeds them into
+`exists_isStrongFilling_interior_diffeomorph_nonzeroOpens`.
 
 ## Main results
 
@@ -163,14 +162,14 @@ private theorem exists_isStrongFilling_and_discBundleOpens_diffeomorph_of_zeroSe
 end Tube
 
 /-- **Giroux's Corollary 8.** In the setting of `exists_isStrongFilling_compl_zeroSet`
-(Giroux's Proposition 5), with `Z` the zero set of `s`, `ι` its inclusion and `S`, `π` as
-there, there is a function `h : M → ℝ`, smooth on the complement `nonzeroOpens hs` of `Z`, such
-that
+(Giroux's Proposition 5), with `Z` the zero set of `s`, `ι` its inclusion, `S` as there and
+`pr : S → Z` its projection (`π` there), there is a function `h : M → ℝ`, smooth on the
+complement `nonzeroOpens hs` of `Z`, such that
 * the conclusion of `exists_isStrongFilling_compl_zeroSet` holds for this `h`: a compact strong
   filling `W` with `U = univ`, a continuous map `q : W → M`, a diffeomorphism `e` of `∂W` onto
   `S` and a diffeomorphism `Ψ` of the interior of `W` onto `nonzeroOpens hs`, with `q = Ψ` on the
   interior, `Ψ` symplectic, `Ψ` pulling `λ' = zeroSetPrimitive α k hα hs - dh` back to the
-  Liouville form `ι_Y σ_W`, and `q x = ι (π (e x))` on `∂W`;
+  Liouville form `ι_Y σ_W`, and `q x = ι (pr (e x))` on `∂W`;
 * and there are an open set `V` of `M` and a diffeomorphism `Θ` from the disc bundle
   `discBundleOpens (ι *ᵖ P) k` of area `1/k` onto `V` such that
   * `Θ` sends the point of the zero section over `z ∈ Z` to `ι z`;
@@ -187,10 +186,11 @@ disc bundle neighbourhood of `Z`, glued along their common boundary. Here the Li
 is the filling `W` of Proposition 5, whose boundary `q` collapses onto `Z`, and the disc bundle
 is the whole open disc bundle of area `1/k`, embedded by `Θ` onto the complement of the skeleton
 of `X'`, the set of points whose forward orbit exists for all times. Giroux's two pieces are
-recovered for each `0 < δ < 1/k`: `Θ` of the closed disc bundle of area `δ`, and the rest of
-`M`, a compact subset of `M ∖ Z` containing the skeleton, which the backward flow of `X'` takes
-into every neighbourhood of it. Since `Θ` pulls `λ'` back to `spherePrimitive`, it carries the
-model Liouville field to `X'` on the punctured disc bundle. -/
+recovered for each `0 < δ < 1/k`: `Θ` of the closed disc bundle of area `δ`, and
+`M ∖ Θ(D_δ)`, with `D_δ` the open disc bundle of area `δ`, a compact subset of `M ∖ Z` that
+contains the skeleton and that the backward flow of `X'` takes into every neighbourhood of it;
+the two pieces meet along `Θ` of the circle bundle of area `δ`. Since `Θ` pulls `λ'` back to
+`spherePrimitive`, it carries the model Liouville field to `X'` on the punctured disc bundle. -/
 theorem exists_discBundleOpens_diffeomorph_compl_zeroSet {n : ℕ} (hn : finrank ℝ E = n + 1)
     (hk : 0 < k) (hα : IsCircleConnectionForm α) (hσ : σ.IsSymplectic) (hc : σ.Compatible J)
     (hασ : hα.curvature = -(2 * π) • σ)
@@ -277,41 +277,10 @@ theorem exists_discBundleOpens_diffeomorph_compl_zeroSet {n : ℕ} (hn : finrank
   have := isManifold_transverseZeroSet (m := ∞) (by simp) hs hT hE
   have : CompactSpace ↥{x : M | s x = 0} :=
     VectorBundle.compactSpace_setOfPred_eq_zero ℝ (b := _root_.id) hs.continuous
-  have hι := (isSymplecticSubmanifoldEmbedding_zeroSet_of_norm_dbar_lt hc
-    (PowerBundle.finrank_eq_one P k) D hs hdom hE).hasSymplecticTangentImages
-  -- The tube `Φ` around `Z`.
-  obtain ⟨c, -, hc0, Φ, -, hΦ, hΦσ⟩ :=
-    exists_partialDiffeomorph_discBundle_zeroSet hk.ne' hα hσ hc hασ D hs hdom hE
-  have hΦι (z) : Φ (discBundleZeroSection 𝓘(ℝ, E') ((ι.toContMDiffMap : _ → M) *ᵖ P) k z) =
-      ι z := (hΦ z).2.1
-  have h0 (z) : s (Φ (discBundleZeroSection 𝓘(ℝ, E') ((ι.toContMDiffMap : _ → M) *ᵖ P) k z)) =
-      0 := (hΦι z).symm ▸ SmoothEmbedding.ofTransverseSection_apply_eq_zero _ hs hT hE z
-  -- The Hadamard quotient of `s` along `Φ` on the slice `r = 0`.
-  have hŝ (φ) : TotalSpace.mk' (PowerModel k)
-        (Φ (discBundlePolar ((ι.toContMDiffMap : _ → M) *ᵖ P) k (φ, 0)))
-        (hadamardQuotient (𝓘(ℝ, E').prod (𝓡 1)) (PowerModel k)
-          (fun p ↦ Φ (discBundlePolar ((ι.toContMDiffMap : _ → M) *ᵖ P) k p))
-          (fun p ↦ s (Φ (discBundlePolar ((ι.toContMDiffMap : _ → M) *ᵖ P) k p))) (φ, 0)) =
-      TotalSpace.mk' (PowerModel k)
-        ((ι.toContMDiffMap : _ → M) ((ManifoldTotalSpace.homeomorph _ _).symm φ).proj)
-        (AssociatedBundle.pullbackContinuousLinearEquiv (G := Circle) (P := P)
-          (F := PowerModel k) ℂ ι.toContMDiffMap ((ManifoldTotalSpace.homeomorph _ _).symm φ).proj
-          (√(c ((ManifoldTotalSpace.homeomorph _ _).symm φ).proj) •
-            ((ManifoldTotalSpace.homeomorph _ _).symm φ).snd.frame 1)) := by
-    obtain ⟨⟨z, φ⟩, rfl⟩ := (ManifoldTotalSpace.homeomorph _ _).surjective φ
-    rw [Homeomorph.symm_apply_apply]
-    exact totalSpaceMk_hadamardQuotient_discBundlePolar_zero_of_norm_dbar_lt hk.ne' hα hσ hc hασ
-      D hs hdom hE hc0 (by exact hΦ) z φ
+  obtain ⟨hτ, Φ, h0, h, hh, r₁, hΦσ, hΦι, hzero, hr₁, hbandr, hprim⟩ :=
+    exists_tube_and_zeroSetPrimitive_sub_mfderiv_eq_spherePrimitive hk.ne' hα hσ hc hασ D hs
+      hdom hE hT
   have hcurv := hα.smul_curvature_mpullback_pullbackLift ι.toContMDiffMap hασ k
-  -- Giroux's Lemma 7: the corrected primitive near `Z`.
-  obtain ⟨h, r₁, hr₁, -, hh, hbandr, hprim⟩ :=
-    exists_zeroSetPrimitive_sub_mfderiv_eq_spherePrimitive ι.toContMDiffMap hk.ne' hα hασ hcurv
-      (by exact hΦσ) hs h0 (fun z ↦ (hΦ z).1) (fun φ ↦ Real.sqrt_pos.2 (hc0 _)) hŝ
-  have hτ := (hι.isSymplectic_mpullback hσ ι.contMDiff
-    (ι.isImmersion.mfderiv_injective (by simp))).isNondegenerate
-  have hzero (x : M) (hx : s x = 0) :
-      ∃ z, Φ (discBundleZeroSection 𝓘(ℝ, E') ((ι.toContMDiffMap : _ → M) *ᵖ P) k z) = x :=
-    ⟨⟨x, hx⟩, (hΦι _).trans (by rw [SmoothEmbedding.coe_ofTransverseSection])⟩
   have hσ' := hσ.isNondegenerate.mpullback_subtype_val (nonzeroOpens hs)
   exact ⟨h, hh, exists_isStrongFilling_and_discBundleOpens_diffeomorph_of_zeroSection
     ι.toContMDiffMap hn hk hα hασ hcurv hτ hΦσ hs hΦι h0 hzero hσ' hh hr₁ hbandr hprim⟩
