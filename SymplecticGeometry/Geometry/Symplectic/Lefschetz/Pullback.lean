@@ -8,6 +8,7 @@ module
 public import SymplecticGeometry.Geometry.Symplectic.Lefschetz.Basic
 public import TauCeti.Geometry.Symplectic.Manifold.AlmostComplex.Pullback
 public import SymplecticGeometry.Geometry.Manifold.ModelTransport.Remodel
+import SymplecticGeometry.Geometry.Manifold.Diffeomorph.Basic
 import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.OpenSubset
 import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.Pullback
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Pullback.LocalDiffeomorph
@@ -180,8 +181,7 @@ theorem isLefschetzFibration_pullback_iff {σ : SmoothTwoForm I' Y} (φ : X ≃�
   refine ⟨fun h ↦ ?_, fun h ↦ h.pullback φ⟩
   have h' := h.pullback φ.symm
   rwa [SmoothForm.mpullback_symm_mpullback, SmoothAlmostComplexStructure.pullback_symm_pullback,
-    Function.comp_assoc, show (φ : X → Y) ∘ φ.symm = id from funext φ.apply_symm_apply,
-    Function.comp_id] at h'
+    Function.comp_assoc, Diffeomorph.self_comp_symm, Function.comp_id] at h'
 
 end Fibration
 
@@ -255,7 +255,8 @@ theorem isLefschetzPencil_pullback_iff [T1Space X] [T1Space Y] {σ : SmoothTwoFo
   refine ⟨fun h ↦ ?_, fun h ↦ h.pullback φ hB⟩
   have h' := h.pullback φ.symm (φ.mem_iff_symm_apply_mem hB)
   rwa [SmoothForm.mpullback_symm_mpullback, SmoothAlmostComplexStructure.pullback_symm_pullback,
-    Function.comp_assoc, Diffeomorph.subtype_comp_symm_subtype, Function.comp_id] at h'
+    Function.comp_assoc, ← Diffeomorph.subtype_symm, Diffeomorph.self_comp_symm,
+    Function.comp_id] at h'
 
 omit [FiniteDimensional ℝ E] [IsManifold I ∞ X] [FiniteDimensional ℝ E'] [IsManifold I' ∞ Y] in
 /-- The fibre closures of the pull-back `π ∘ φ.subtype hB` of a map `π` on the complement of `B`

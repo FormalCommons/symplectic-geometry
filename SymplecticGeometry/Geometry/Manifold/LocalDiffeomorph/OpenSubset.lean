@@ -115,9 +115,9 @@ diffeomorphism at each point of `U` (`Diffeomorph.isLocalDiffeomorphAt_of_coe_eq
   composed of restrictions of the two.
 * `Diffeomorph.setCongr`, `Diffeomorph.coe_setCongr_apply`: the identity between two equal
   open subsets, as a diffeomorphism.
-* `Diffeomorph.mem_iff_symm_apply_mem`, `Diffeomorph.subtype_comp_symm_subtype`: if a
-  diffeomorphism maps `U` onto `V`, its inverse maps `V` onto `U`, and the restrictions of the
-  two undo each other.
+* `Diffeomorph.mem_iff_symm_apply_mem`, `Diffeomorph.subtype_symm`: if a diffeomorphism maps `U`
+  onto `V`, its inverse maps `V` onto `U`, and the inverse of its restriction to `U` and `V` is
+  the restriction of its inverse to `V` and `U`.
 -/
 
 public section
@@ -458,11 +458,14 @@ theorem mem_iff_symm_apply_mem (g : M ≃ₘ^n⟮I, J⟯ N) (h_iff : ∀ x, x �
     y ∈ V ↔ g.symm y ∈ U := by
   rw [h_iff, apply_symm_apply]
 
-/-- The restriction of a diffeomorphism `g` to open sets `U` and `V` that it maps onto each other
-undoes the restriction of `g.symm` to `V` and `U`. -/
-theorem subtype_comp_symm_subtype (g : M ≃ₘ^n⟮I, J⟯ N) (h_iff : ∀ x, x ∈ U ↔ g x ∈ V)
-    (h_iff' : ∀ y, y ∈ V ↔ g.symm y ∈ U) : g.subtype h_iff ∘ g.symm.subtype h_iff' = id :=
-  funext fun y ↦ Subtype.ext (by simp)
+/-- The inverse of the restriction of a diffeomorphism `g` to open sets `U` and `V` that it maps
+onto each other is the restriction of `g.symm` to `V` and `U`. This is the diffeomorphism form of
+Mathlib's `Equiv.subtypeEquiv_symm`. -/
+@[simp]
+theorem subtype_symm (g : M ≃ₘ^n⟮I, J⟯ N) (h_iff : ∀ x, x ∈ U ↔ g x ∈ V) :
+    (g.subtype h_iff).symm = g.symm.subtype (g.mem_iff_symm_apply_mem h_iff) :=
+  Diffeomorph.ext fun y ↦ Subtype.ext <|
+    (subtype_symm_apply_coe g h_iff y).trans (subtype_apply_coe _ _ y).symm
 
 end SubtypeSymm
 
