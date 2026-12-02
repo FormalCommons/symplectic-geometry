@@ -39,6 +39,9 @@ derivative where `0 < c (t - s) < 1` (`TauCeti.deriv_linearCutoff_id_pos`); it a
 `TauCeti.contDiff_linearCutoff` for `fun_prop`. For `a < b`, the cutoff
 `linearCutoff (.id ℝ ℝ) (b - a)⁻¹ a` is the smooth step from `0` on `(-∞, a]` to `1` on `[b, ∞)`.
 
+On `ℝ`, the cutoff with slope `w⁻¹` and level `s` is written out as the step
+`t ↦ smoothTransition ((t - s) / w)` by `TauCeti.linearCutoff_id_inv_apply`.
+
 For a function `G` of class `C^n`, the product `t ↦ expNegInvGlue (t - t₀) * exp (G t)` is of
 class `C^n` (`expNegInvGlue.contDiff_sub_mul_exp`), and where `G` has derivative `G'` at `t`, its
 derivative there is `expNegInvGlue (t - t₀) * exp (G t) * ((t - t₀)⁻¹ ^ 2 + G')`
@@ -333,6 +336,12 @@ theorem hasFDerivAt_linearCutoff_of_nonpos {L : F →L[ℝ] ℝ} {c s : ℝ} {x 
   simpa [Real.smoothTransition.deriv_of_nonpos hx] using hasFDerivAt_linearCutoff L c s x
 
 end linearCutoff
+
+/-- On `ℝ`, the cutoff with slope `w⁻¹` and level `a` is the step
+`t ↦ smoothTransition ((t - a) / w)`. -/
+theorem linearCutoff_id_inv_apply (w a t : ℝ) :
+    linearCutoff (.id ℝ ℝ) w⁻¹ a t = Real.smoothTransition ((t - a) / w) := by
+  rw [linearCutoff_def, ContinuousLinearMap.id_apply, div_eq_inv_mul]
 
 /-- For a nonnegative slope `c`, the cutoff `t ↦ smoothTransition (c (t - s))` on `ℝ` is
 monotone. -/

@@ -5,9 +5,9 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import Mathlib.Analysis.SpecialFunctions.SmoothTransition
 public import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.SpecialShape
 public import SymplecticGeometry.Geometry.Manifold.Complex.JConvex.Surround.CutoffLeaf
+public import TauCeti.Analysis.SpecialFunctions.LinearCutoff
 
 import Mathlib.Analysis.Complex.ExponentialBounds
 import SymplecticGeometry.Analysis.Calculus.IteratedDeriv.Prod
@@ -482,8 +482,9 @@ theorem sqrtSubLeaf_eq_cutoffLeaf (L δ ℓ : ℝ) :
   (rfl)
 
 theorem sqrtSubLeaf_def (L δ ℓ r : ℝ) : sqrtSubLeaf L δ ℓ r =
-    (ℓ + 8 * δ) / 64 * (1 - smoothTransition ((r - 2 * δ) / (L * δ))) +
-      √(64 * (r ^ 2 - δ ^ 2) + (64 * δ ^ 2 - ℓ ^ 2) * smoothTransition ((r - 2 * δ) / (L * δ))) :=
+    (ℓ + 8 * δ) / 64 * (1 - TauCeti.linearCutoff (.id ℝ ℝ) (L * δ)⁻¹ (2 * δ) r) +
+      √(64 * (r ^ 2 - δ ^ 2) +
+        (64 * δ ^ 2 - ℓ ^ 2) * TauCeti.linearCutoff (.id ℝ ℝ) (L * δ)⁻¹ (2 * δ) r) :=
   by rw [sqrtSubLeaf_eq_cutoffLeaf, cutoffLeaf_def]
 
 /-- The leaves for the radius `δ` are those for the radius `1`, rescaled by `δ`. -/
@@ -510,7 +511,7 @@ positive numbers. -/
 theorem sqrtSubLeaf_radicand_pos (L : ℝ) {ℓ r : ℝ} (hr : δ ^ 2 < r ^ 2)
     (hℓ : ℓ ^ 2 < 64 * r ^ 2) :
     0 < 64 * (r ^ 2 - δ ^ 2) +
-      (64 * δ ^ 2 - ℓ ^ 2) * smoothTransition ((r - 2 * δ) / (L * δ)) :=
+      (64 * δ ^ 2 - ℓ ^ 2) * TauCeti.linearCutoff (.id ℝ ℝ) (L * δ)⁻¹ (2 * δ) r :=
   cutoffLeaf_radicand_pos L hr (by linarith)
 
 /-- The leaves `sqrtSubLeaf L δ ℓ`, for `δ > 0` and `ℓ ∈ [-8 δ, 0]`, are `i`-convex shapes at
@@ -627,17 +628,17 @@ theorem strictMonoOn_sqrtSubLeaf (L : ℝ) (hδ : 0 ≤ δ) {r : ℝ} (hr : δ <
     (by nlinarith [hℓ₁.1, hℓ₁.2]) (by gcongr)
 
 /-- Where the radicand `64 (r² - δ²) + (64 δ² - ℓ²) h` is positive, `h` being the cutoff
-`smoothTransition ((r - 2 δ) / (L δ))`, the leaf `sqrtSubLeaf L δ ℓ r` has derivative
+`linearCutoff (.id ℝ ℝ) (L δ)⁻¹ (2 δ) r`, the leaf `sqrtSubLeaf L δ ℓ r` has derivative
 `(1 - h) / 64 - ℓ h / √(64 (r² - δ²) + (64 δ² - ℓ²) h)` in `ℓ`. -/
 theorem hasDerivAt_sqrtSubLeaf_param (L δ : ℝ) {ℓ r : ℝ}
     (hrad : 0 < 64 * (r ^ 2 - δ ^ 2) +
-      (64 * δ ^ 2 - ℓ ^ 2) * smoothTransition ((r - 2 * δ) / (L * δ))) :
+      (64 * δ ^ 2 - ℓ ^ 2) * TauCeti.linearCutoff (.id ℝ ℝ) (L * δ)⁻¹ (2 * δ) r) :
     HasDerivAt (fun ℓ' ↦ sqrtSubLeaf L δ ℓ' r)
-      ((1 - smoothTransition ((r - 2 * δ) / (L * δ))) / 64 -
-        ℓ * smoothTransition ((r - 2 * δ) / (L * δ)) /
+      ((1 - TauCeti.linearCutoff (.id ℝ ℝ) (L * δ)⁻¹ (2 * δ) r) / 64 -
+        ℓ * TauCeti.linearCutoff (.id ℝ ℝ) (L * δ)⁻¹ (2 * δ) r /
           √(64 * (r ^ 2 - δ ^ 2) +
-            (64 * δ ^ 2 - ℓ ^ 2) * smoothTransition ((r - 2 * δ) / (L * δ)))) ℓ := by
-  set h := smoothTransition ((r - 2 * δ) / (L * δ))
+            (64 * δ ^ 2 - ℓ ^ 2) * TauCeti.linearCutoff (.id ℝ ℝ) (L * δ)⁻¹ (2 * δ) r)) ℓ := by
+  set h := TauCeti.linearCutoff (.id ℝ ℝ) (L * δ)⁻¹ (2 * δ) r
   simp only [sqrtSubLeaf_def]
   have hF : HasDerivAt (fun ℓ' ↦ 64 * (r ^ 2 - δ ^ 2) + (64 * δ ^ 2 - ℓ' ^ 2) * h)
       (-(2 * ℓ) * h) ℓ := by
@@ -653,12 +654,12 @@ every `ℓ ∈ (-8 r, 0)`. -/
 theorem deriv_sqrtSubLeaf_param_pos (L : ℝ) (hδ : 0 ≤ δ) {ℓ r : ℝ} (hr : δ < r)
     (hℓ₁ : -8 * r < ℓ) (hℓ₂ : ℓ < 0) : 0 < deriv (fun ℓ' ↦ sqrtSubLeaf L δ ℓ' r) ℓ := by
   have hrad : 0 < 64 * (r ^ 2 - δ ^ 2) +
-      (64 * δ ^ 2 - ℓ ^ 2) * smoothTransition ((r - 2 * δ) / (L * δ)) :=
+      (64 * δ ^ 2 - ℓ ^ 2) * TauCeti.linearCutoff (.id ℝ ℝ) (L * δ)⁻¹ (2 * δ) r :=
     sqrtSubLeaf_radicand_pos L (by nlinarith) (by nlinarith)
   rw [(hasDerivAt_sqrtSubLeaf_param L δ hrad).deriv]
-  set h := smoothTransition ((r - 2 * δ) / (L * δ))
-  have h0 : 0 ≤ h := smoothTransition.nonneg _
-  have h1 : h ≤ 1 := smoothTransition.le_one _
+  set h := TauCeti.linearCutoff (.id ℝ ℝ) (L * δ)⁻¹ (2 * δ) r
+  have h0 : 0 ≤ h := TauCeti.linearCutoff_nonneg ..
+  have h1 : h ≤ 1 := TauCeti.linearCutoff_le_one ..
   have hs := sqrt_pos.2 hrad
   have h2 : ℓ * h / √(64 * (r ^ 2 - δ ^ 2) + (64 * δ ^ 2 - ℓ ^ 2) * h) ≤ 0 :=
     div_nonpos_of_nonpos_of_nonneg (mul_nonpos_of_nonpos_of_nonneg hℓ₂.le h0) hs.le
