@@ -107,7 +107,7 @@ def HasCollapsingFilling (n : ℕ) (σ : SmoothTwoForm I M) (O : TopologicalSpac
     ∀ x : (𝓡∂ (n + 1)).boundary W, q x = g (e x)
 
 /-- The defining property of `HasCollapsingFilling`. -/
-theorem hasCollapsingFilling_iff {n : ℕ} {σ : SmoothTwoForm I M} {O : TopologicalSpace.Opens M}
+theorem hasCollapsingFilling_def {n : ℕ} {σ : SmoothTwoForm I M} {O : TopologicalSpace.Opens M}
     {η : SmoothForm I O ℝ 1} {IS : ModelWithCorners ℝ ES HS} {g : S → M} :
     HasCollapsingFilling n σ O η IS g ↔
       ∃ (W : Type u) (_ : TopologicalSpace W) (_ : ChartedSpace (EuclideanHalfSpace (n + 1)) W)
@@ -317,7 +317,7 @@ theorem exists_isStrongFilling_interior_diffeomorph_nonzeroOpens :
       (zeroSetPrimitive α k hα hs - mextDerivₗ I 0 (SmoothForm.ofFunction
         ⟨h ∘ Subtype.val, hh.comp_contMDiff contMDiff_subtypeVal fun x ↦ x.property⟩))
       (IB.prod (𝓡 1)) fun φ ↦ Ψ (discBundlePolar ((f : B → M) *ᵖ P) k (φ, 0)) := by
-  rw [hasCollapsingFilling_iff]
+  rw [hasCollapsingFilling_def]
   have hk' : (0 : ℝ) < k := Int.cast_pos.2 hk
   obtain ⟨W, _, _, _, _, _, _, σW, Y, hW, ι, ε, hε, hkε, hsrc, e₀, he, hι, hpq, hεr, hcollar,
     hιinj, hband, hcover, hιs, hισ, hιY⟩ := exists_isStrongFilling_tubeExterior f hn hk hα hασ

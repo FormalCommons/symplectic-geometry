@@ -214,7 +214,7 @@ def HasDiscBundleEmbedding (k : ℤ) (σ : SmoothTwoForm I M) (hα : IsCircleCon
 
 variable {f} in
 /-- The defining property of `HasDiscBundleEmbedding`. -/
-theorem hasDiscBundleEmbedding_iff {hα : IsCircleConnectionForm α} {τ : SmoothForm IB B ℝ 2}
+theorem hasDiscBundleEmbedding_def {hα : IsCircleConnectionForm α} {τ : SmoothForm IB B ℝ 2}
     {O : TopologicalSpace.Opens M} {η : SmoothForm I O ℝ 1} {X : Π x : O, TangentSpace I x}
     {g : B → M} :
     HasDiscBundleEmbedding f k σ hα τ O η X g ↔
@@ -999,7 +999,7 @@ theorem exists_isStrongFilling_and_discBundleOpens_diffeomorph_nonzeroOpens :
   have hΘ (y) : (Θ y : M) = discBundleEmbedding f hW ι e hk hε hkε hsrc he y :=
     coe_discBundleEmbeddingDiffeomorph_apply f hW ι e hk hε hkε hsrc he hs h0 hι hpq hιW hεr
       hcollar hιinj hband y
-  refine hasDiscBundleEmbedding_iff.2 ⟨_, Θ, fun b ↦ ?_,
+  refine hasDiscBundleEmbedding_def.2 ⟨_, Θ, fun b ↦ ?_,
     isSymplecticMap_discBundleEmbeddingDiffeomorph f hn hk hα hασ hcurv hτ hΨ hs h0 hσ hh hbandr
       hprim hW ι hε hkε hsrc e he hι hpq hεr hcollar hιs hισ hιY hιinj hband,
     fun φ r hr hkr ↦ ?_,
