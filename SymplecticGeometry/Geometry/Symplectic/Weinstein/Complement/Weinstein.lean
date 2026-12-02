@@ -6,8 +6,9 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Symplectic.Weinstein.Complement.Quasiholomorphic
-import SymplecticGeometry.Geometry.Manifold.VectorBundle.CovariantDerivative.Linearization
 import SymplecticGeometry.Topology.VectorBundle.ZeroSet
+import SymplecticGeometry.Geometry.Manifold.MFDeriv.Constancy
+import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.ZeroSet
 
 /-!
 # The Weinstein domain of the complement of a zero set
@@ -23,23 +24,18 @@ primitive is `λ_s - dh` for a correction `h` supported near the zero set, and a
 
 ## Main results
 
-* `SymplecticGeometry.oneZeroPart_powerConnection_ne_zero_of_eq_zero`: at a zero `x` of a section
-  differentiable there, if the complex-linear part of `D s x` is larger than its
-  complex-antilinear part for some covariant derivative `D`, then
-  `∂ s(x) = J.oneZeroPart (powerConnection α k s x)` is nonzero. At a zero, every covariant
-  derivative of `s` is the intrinsic linearization of `s`
-  (`CovariantDerivative.apply_eq_sectionLinearization`), so `D s x = D_k s x`.
-* `SymplecticGeometry.exists_mul_le_mvfderiv_neg_log_norm_of_eval₂_eq_zeroSetPrimitive_sub`: for
-  a `κ`-quasiholomorphic section, `κ < 1`, there are a neighbourhood `U` of the zero set and
+* `SymplecticGeometry.exists_mul_le_mvfderiv_neg_log_norm_apply_of_eval₂_eq_zeroSetPrimitive_sub`:
+  for a `κ`-quasiholomorphic section, `κ < 1`, there are a neighbourhood `U` of the zero set and
   constants `ε > 0`, `c > 0` such that, for every function `h` supported in `U` with
   `‖s‖ ‖dh‖ ≤ ε` off the zero set, and every vector `X` at a point `x` of the complement with
   `σ_x(X, ·) = λ_s - dh_x`, `c (‖X‖² + ‖dφ_x‖²) ≤ dφ_x X`, all norms for `g`. The constant `c`
   does not depend on `h`, `x` or `X`.
 
   Near the zero set, `‖∂ s‖` is bounded below by some `m > 0`
-  (`SymplecticGeometry.exists_mem_nhdsSet_forall_le_norm_oneZeroPart_powerConnection` and the
-  previous result), so, for `ε = ε' m / (2πk)`, the hypothesis
-  `2πk ‖s x‖ ‖dh_x‖ ≤ ε' ‖∂ s(x)‖` of the estimate
+  (`SymplecticGeometry.exists_mem_nhdsSet_forall_le_norm_oneZeroPart_powerConnection`, with
+  `SymplecticGeometry.oneZeroPart_ne_zero_of_norm_dbar_lt` for its hypothesis at the zeros: at a
+  zero, every covariant derivative of `s` is the intrinsic linearization of `s`), so, for
+  `ε = ε' m / (2πk)`, the hypothesis `2πk ‖s x‖ ‖dh_x‖ ≤ ε' ‖∂ s(x)‖` of the estimate
   `mul_le_mvfderiv_neg_log_norm_apply_of_eval₂_eq_zeroSetPrimitive_sub_of_compatible`
   (in the namespace `SymplecticGeometry`) holds on `U`; off `U`, `x` is not in the support of
   `h`, so `dh_x = 0`. That estimate then gives the inequality with the constant of
@@ -69,30 +65,6 @@ variable {E H M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [Topological
   {α : SmoothForm (I.prod (𝓡 1)) (ManifoldTotalSpace Circle P) ℝ 1} {k : ℤ}
   {s : Π y, PowerBundle P k y}
 
-/-- **`∂ s` does not vanish at a transverse zero.** Let `x` be a zero of a section `s` of
-`PowerBundle P k` differentiable at `x`, and `D` a covariant derivative on `PowerBundle P k` for
-which the complex-antilinear part of `D s x` has smaller norm than its complex-linear part. Then
-`∂ s(x) = J.oneZeroPart (powerConnection α k s x)` is nonzero: at a zero, `D s x` and
-`powerConnection α k s x` are both the linearization of `s`. -/
-theorem oneZeroPart_powerConnection_ne_zero_of_eq_zero
-    [RiemannianBundle (fun x : M ↦ TangentSpace I x)]
-    (D : CovariantDerivative I (PowerModel k) (PowerBundle P k)) {x : M}
-    (hs : MDifferentiableAt I (I.prod 𝓘(ℝ, PowerModel k))
-      (fun y ↦ TotalSpace.mk' (PowerModel k) y (s y)) x) (hx : s x = 0)
-    (hdom : ‖complexAntilinearPartContinuousLinearMap (J.toEndomorphism x)
-          (Complex.smulIEquiv (PowerBundle P k x) : PowerBundle P k x →L[ℝ] PowerBundle P k x)
-          (D s x)‖ <
-        ‖complexLinearPartContinuousLinearMap (J.toEndomorphism x)
-          (Complex.smulIEquiv (PowerBundle P k x) : PowerBundle P k x →L[ℝ] PowerBundle P k x)
-          (D s x)‖) :
-    J.oneZeroPart (powerConnection α k s x) ≠ 0 := by
-  rw [D.apply_eq_sectionLinearization hs hx,
-    ← (powerConnection α k).apply_eq_sectionLinearization hs hx,
-    ← J.oneZeroPart_eq_complexLinearPartContinuousLinearMap] at hdom
-  intro h0
-  rw [h0, norm_zero] at hdom
-  exact (norm_nonneg _).not_gt hdom
-
 variable [FiniteDimensional ℝ E] {σ : SmoothTwoForm I M}
 
 /-- **A uniform pseudogradient estimate on the complement of the zero set.** Let `M` be compact,
@@ -105,8 +77,8 @@ each zero a complex-antilinear part smaller than its complex-linear part, for `g
 vanish and `h` is differentiable, and every tangent vector `X` at `x` with
 `σ_x(X, ·) = λ_s - dh_x`, for the primitive `λ_s = zeroSetPrimitive α k hα hs`,
 `c (‖X‖² + ‖dφ_x‖²) ≤ dφ_x X` for `φ = -log ‖s‖`, all norms for `g`. -/
-theorem exists_mul_le_mvfderiv_neg_log_norm_of_eval₂_eq_zeroSetPrimitive_sub [CompactSpace M]
-    (hk : 0 < k) (hα : IsCircleConnectionForm α) (hc : σ.Compatible J)
+theorem exists_mul_le_mvfderiv_neg_log_norm_apply_of_eval₂_eq_zeroSetPrimitive_sub
+    [CompactSpace M] (hk : 0 < k) (hα : IsCircleConnectionForm α) (hc : σ.Compatible J)
     (D : CovariantDerivative I (PowerModel k) (PowerBundle P k))
     (hs : ContMDiff I (I.prod 𝓘(ℝ, PowerModel k)) ∞ fun x ↦ TotalSpace.mk' (PowerModel k) x (s x))
     (hdom : ∀ x, s x = 0 →
@@ -133,7 +105,7 @@ theorem exists_mul_le_mvfderiv_neg_log_norm_of_eval₂_eq_zeroSetPrimitive_sub [
   obtain ⟨U, hU, m, hm, hmU⟩ := exists_mem_nhdsSet_forall_le_norm_oneZeroPart_powerConnection
     (J := J) hα hs (VectorBundle.isClosed_setOfPred_eq_zero ℝ (b := _root_.id)
       hs.continuous).isCompact
-    fun x hx ↦ oneZeroPart_powerConnection_ne_zero_of_eq_zero D
+    fun x hx ↦ oneZeroPart_ne_zero_of_norm_dbar_lt D (powerConnection α k)
       ((hs x).mdifferentiableAt (by simp)) hx (hdom x hx)
   -- The constants: `κ₀ = max κ 0`, `ε' = (1 - κ₀) / 4` and `κ' = (κ₀ + ε') / (1 - ε') < 1`.
   set κ₀ := max κ 0
@@ -163,8 +135,8 @@ theorem exists_mul_le_mvfderiv_neg_log_norm_of_eval₂_eq_zeroSetPrimitive_sub [
       _ = ε' * m := by field_simp
       _ ≤ ε' * ‖J.oneZeroPart (powerConnection α k s x)‖ :=
           mul_le_mul_of_nonneg_left (hmU x hxU) hε'.le
-  · have h0 : h =ᶠ[𝓝 (x : M)] fun _ ↦ 0 := notMem_tsupport_iff_eventuallyEq.1 (hxU <| hhU ·)
-    rw [h0.mvfderiv_eq, mvfderiv_const, ContinuousLinearMap.opNorm_zero, mul_zero, mul_zero]
+  · rw [mvfderiv_of_notMem_tsupport (hxU <| hhU ·), ContinuousLinearMap.opNorm_zero, mul_zero,
+      mul_zero]
     positivity
 
 end SymplecticGeometry
