@@ -112,8 +112,8 @@ variable {h} {ε δ : ℝ}
 
 private theorem endFunction_of_ge (hδ : 0 < δ) {q : ℝ × (𝓡∂ (n + 1)).boundary W}
     (hq : -δ / 2 ≤ q.1) : endFunction h f c ε δ q = c + ε * (Real.exp q.1 - 1) := by
-  rw [endFunction, TauCeti.linearCutoff_eq_one (by
-    rw [ContinuousLinearMap.coe_id', id_eq, div_mul_eq_mul_div, le_div_iff₀ hδ]; linarith)]
+  rw [endFunction, ← inv_div δ 2, TauCeti.linearCutoff_inv_eq_one_of_add_le (by positivity)
+    (by linarith : -δ + δ / 2 ≤ q.1)]
   ring
 
 private theorem completionFunction_completionEnd (hδ : 2 * δ < h.collarWidth)
@@ -149,8 +149,7 @@ private theorem completionFunction_toCompletion (hδ0 : 0 < δ) (hδ : 2 * δ < 
       (by linarith [show -(2 * δ) < q.1 from hq.1])).1 hqp
     have hqδ : q.1 ≤ -δ := le_of_not_gt fun hqδ ↦ hp ⟨q, ⟨⟨hqδ, hq0⟩, trivial⟩, hpΦ.symm⟩
     rw [← hqp, completionFunction_completionEnd hδ hq, endFunction,
-      TauCeti.linearCutoff_eq_zero (by
-        rw [ContinuousLinearMap.coe_id', id_eq]; nlinarith [div_pos two_pos hδ0]), ← hpΦ]
+      TauCeti.linearCutoff_eq_zero_of_le (by positivity) hqδ, ← hpΦ]
     ring
   · exact completionFunction_toCompletion_of_not hz
 
