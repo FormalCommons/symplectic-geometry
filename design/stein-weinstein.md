@@ -7649,7 +7649,8 @@ containing `ι '' closedBall 0 1`:
       of the outer part) no longer agrees with the design: the outer
       part is `lineQuadLeaf` joined to `Θ_{γ_⋆}`; the comparison with
       `T_{θ_A}` is asked by (G4) of #12998 of the family from `T_A`
-      only, which the item of #13010 checks for `T_A`; and no outward
+      only, which the item of #13010 checks for the whole family `G σ`;
+      and no outward
       motion is needed, only
       `k ≥ λ / 5`. #13110's goal (to schedule the profiles of #13109 from
       `lineSqrtJoin`) has nothing left: its schedules are those above,
@@ -8035,8 +8036,8 @@ containing `ι '' closedBall 0 1`:
       designed here, the line joined to `Θ_A`, so that part of #13070's
       goal needs no sub-item. What was left of it, the outer part over
       the hand-over of #13010 and that of `T_A`, the item of #13010
-      gives: its leaves keep the outer part of this item, and `T_A`
-      meets (G2)–(G4) of #12998 there. So #13070 has nothing left, and
+      gives: its leaves keep the outer part of this item, and the
+      family `G σ` from `T_A` meets (G1)–(G4) of #12998 there. So #13070 has nothing left, and
       #13071 builds on the item of #13010.
     - *Sources.* `CieliebakEliashberg2012`, §4.7, Propositions 4.33 and
       4.34, with Lemma 4.31 for the Struwe piece, Lemma 4.19 and
@@ -8502,9 +8503,11 @@ containing `ι '' closedBall 0 1`:
       above; (G3) as `Θ_A` is fixed; and (G4) as
       `G σ s ≤ max ((41 * δ) ^ 2) ((s - 1) / 64) ≤ T_{θ_A} s ≤ T_{θ σ} s`.
       Its speed is positive at every point,
-      `2 * G * k = s * ∂G/∂s - G + ∂G/∂σ > 0`, as
-      `k ≥ min (3 / 2) (min (λ / 5) ((λ - 1) / 2)) > 0`, with `λ > 1`
-      on `Θ_A` as on the standard leaf.
+      `2 * G * k = s * ∂G/∂s - G + ∂G/∂σ > 0`, with the bound part by
+      part in *The speed near the start* of the item of #13071 below:
+      `k ≥ 3 / 2` on the cylinder and the lead-in, `k ≥ λ / 5` from the
+      crossing with `M` on, and `k = (λ - 1) / 2 > 0` on the standard
+      part of `Θ_A`, where `λ > 1`.
     - *What #13000 and #12998 can use.* `T_A`, the leaf at `τ_A`, whole,
       and the moving family `G σ` from it of *The motion past `τ_A`*:
       the leaves of `handoverProfile` relabelled, as #12998 takes them,
@@ -8514,10 +8517,10 @@ containing `ι '' closedBall 0 1`:
       where `λ < 1` (*Why the start is a family, not one leaf* of
       #12998); here only `M`, the line and `Θ_A` are at rest past
       `τ_A`, and `λ > 1` wherever a part is at rest, while the
-      cylinder and the lead-in move with the scale. What #13071 still has to give is the
-      statement of `G` in the form of #12998, the bounds that #12993
-      reads on its leaves, and a lower bound on `s * G' - G + ∂G/∂σ`
-      near the start.
+      cylinder and the lead-in move with the scale. The item of #13071
+      below states `G` in the form of #12998, with the bounds that
+      #12993 reads on its leaves and a lower bound on
+      `s * G' - G + ∂G/∂σ`.
     - *Sources.* `CieliebakEliashberg2012`, §4.7, Propositions 4.33 and
       4.34, with Lemma 4.31 for the Struwe piece, Lemma 4.19 and
       Remark 4.20 for the join of the line with the standard leaf, and
@@ -8562,6 +8565,138 @@ containing `ι '' closedBall 0 1`:
         building issue of #12964 (for `T_θ ≥ θ` and
         `T_θ s ≥ (s - 1) / 64`). This item defines no predicate;
         #12993 states the family with `IsMarginLeafFamily` from these.
+
+  - *The family `G` from `T_A` (#13071).* The moving family that
+    #12998 starts from, stated in the form its hypotheses (G1)–(G4)
+    take. It is the family of *The motion past `τ_A`* in the item of
+    #13010, read over `s = y ^ 2` and relabelled by `σ`; it adds no
+    motion of its own. Write everything as in that item, with
+    `σ = ε * (τ - τ_A)` as in *The label* of #12998 and `σ₁ = 150 * γ_e ^ 2`.
+    - *The definition*, in a new file `Surround/HandoverFamily.lean`,
+      importing `Surround/HandoverProfile.lean` and
+      `Surround/RampFamily.lean`:
+      `handoverFamilySq δ₀ α γ ℓ μ γ_e σ s =
+      (handoverProfile δ₀ α γ ℓ μ γ_e (τ_A + σ / ε) (ℓ̂₀ * √(max s (1 / 256))) / ℓ̂₀) ^ 2`,
+      with `τ_A = handoverLeafParam …` and `ε` the label rate written
+      out, and `handoverFamilySq_def`. Write `G` for it. So `G σ s` is
+      the square of the radius `Q τ y` of the leaf `τ = τ_A + σ / ε`
+      at `y = √s` for `s ≥ 1 / 256`. For `0 < s < 1 / 64` the point
+      `Y = ℓ̂₀ * √s` is below `1 / 8`, as `ℓ̂₀ < 1`, and there every
+      leaf is its cylinder (*The pieces of each leaf* of
+      #12910, kept by #13008, #13009 and, by (1), by
+      `handoverProfile`), so `G σ s` is the square of the cylinder
+      radius `r σ` for all `s < 1 / 64`, and the cut-off at
+      `1 / 256` only extends the leaf to `s < 0` by its value on the
+      axis (`handoverFamilySq_of_lt`). No `G` defined by a
+      `max s 0` would do: `handoverProfile` is defined for `Y > 0`.
+    - *The start.* `G 0` is the leaf at `τ_A` over `s`, so
+      `G 0 = T_A` (`handoverFamilySq_zero`).
+    - *Its relation to `handoverProfile`.* For every
+      `σ ∈ Ioo (-1 / 1000) (σ₁ + 1 / 1000)`, the leaf `G σ` is the
+      leaf `τ_A + σ / ε` of `handoverProfile`, the family of #12997
+      itself, and not a new motion that starts at `T_A`. Those
+      parameters lie in `Ioo τ_m τ_A⁺`, as
+      `ε * (τ_A - τ_m) ≥ 0.0115` and
+      `σ₁ + 1 / 1000 ≤ 0.00475 < 1 / 200`. For `σ ≤ σ₀` the family of
+      #12998 is `G σ` (*The start* there), so the joined family runs
+      on as `handoverProfile` up to `τ_A + σ₀ / ε`, and #12992 joins
+      `rampBlend G a_A σ₀ σ₁` on there with
+      `a_A = γ_e ^ 2 + 1 / 128`.
+    - *(G1)–(G4)*, with `ε_A = 1 / 4`, `s_A = 6 / 5` and
+      `θ_A = γ_e ^ 2`, `c = 1 / 1000`:
+      - (G1) `G` is smooth on `Ioo (-c) (σ₁ + c) ×ˢ Ioi (-c)`. On
+        `s > 1 / 256` it is `handoverProfile`, smooth on
+        `Ioo τ_m τ_A⁺ ×ˢ Ioi 0` (*Smoothness* of #13010), composed
+        with maps smooth there; on `s < 1 / 64` it is `r σ ^ 2`, and
+        `r σ` is the radius at `s = 1 / 256`, smooth in `σ`. The two
+        open sets cover the domain.
+      - (G2) for `σ ∈ Icc 0 σ₁` and `s ≥ 0`, from *The motion past
+        `τ_A`*: each such leaf has the pieces of `T_A` at a scale in
+        `Icc δ (1.016 * δ)` and is in the sufficient form with `k = 1 / 2`
+        at every point, so `∂G/∂s + 2 * s * max (∂²G/∂s²) 0 ≤ 1 / 2`;
+        `0 < G` and `0 ≤ ∂G/∂s` as its pieces are positive and
+        nondecreasing; and `0 ≤ ∂G/∂σ = (1 / ε) * ∂G/∂τ`, the weighted
+        mean of the motions of the arguments with weight, each
+        outward or at rest.
+      - (G3) `G σ s = (s - 1) / 64` for `s ≥ 6 / 5`, as `Θ_A` is at
+        rest and is the standard leaf there.
+      - (G4) `G σ s ≤ max ((41 * δ) ^ 2) ((s - 1) / 64) ≤ T_{θ_A} s`,
+        by the argument of *(G3) and (G4) for `T_A`*, which uses only
+        `M`, the line and `Θ_A`, all at rest past `τ_A`
+        (`smoothedMin_le_min`); then `T_{θ_A} s ≤ T_{θ σ} s` by
+        `rampLeafSq_le_rampLeafSq` (the first building issue of
+        #12998), as `θ σ ≥ θ_A` for `σ ≥ 0`. So the bound holds on all
+        of `Icc 0 σ₁`, not only at `σ = 0`, though
+        `T_{θ σ} = rampLeafSq (a_A * exp σ) 1` rises.
+    - *The speed near the start*, read off *The speed* of #13010 at
+      every leaf of `Icc 0 σ₁`, so on `Icc 0 σ₀` in particular. Write
+      `k = (λ - 1) / 2 + ∂(log Q)/∂σ`, with `λ = s * ∂G/∂s / G`, so
+      that `s * ∂G/∂s - G + ∂G/∂σ = 2 * G * k`. Part by part:
+      - on the cylinder and the lead-in, below the crossing with `M`:
+        the scale moves them outward with `∂(log Q)/∂σ ≥ 2`, so
+        `k ≥ λ / 2 + 3 / 2 ≥ 3 / 2`, and `2 * G * k ≥ 3 * G`;
+      - from that crossing to the standard part, the crossings, the
+        line and its join with `Θ_A` included: every argument with
+        weight has `k ≥ λ / 5` (`M` and the line at rest with
+        `k = (λ - 1) / 2` and `λ ≥ 12`, the lead-in as above, `Θ_A`
+        at rest where its `λ = s / (s - 1) ≥ 6` on the join). As
+        `Q * (k + 1 / 2)` and `Q * λ` are weighted means of the same
+        quantities of the arguments (`deriv_smoothedMin_weighted`),
+        with `Q` below each argument, `k ≥ λ / 5` and `λ ≥ 6` hold for
+        the leaf too, so `k ≥ 6 / 5` and `2 * G * k ≥ 12 * G / 5`;
+      - on the standard part, `s ≥ 6 / 5`, the leaf is at rest with
+        `G = (s - 1) / 64`, so `2 * G * k = s * ∂G/∂s - G = 1 / 64`, and
+        `k = 1 / (2 * (s - 1)) > 0`, which tends to `0` far out.
+      Together, at every `(σ, s)` with `σ ∈ Icc 0 σ₁` and `s ≥ 0`,
+      `s * ∂G/∂s - G + ∂G/∂σ ≥ min (2 * G σ s) (1 / 64) > 0`
+      (`handoverFamilySq_speed`), with the bounds on `k`, `3 / 2` and
+      `6 / 5`, absolute off the standard part. In the blend of #12998
+      this gives `2 * T * k ≥ min (2 * G) (1 / 128)` on `Icc 0 σ₀`,
+      where `T = G`. No convexity argument for `λ > 1` (approving
+      review of #12978) is needed here: where `G` is at rest off the
+      line and `M`, it is the standard leaf, with `λ = s / (s - 1)`.
+    - *For the bounds of #12993.* The leaves of `G` on `Icc 0 σ₁` are
+      leaves of `handoverProfile`, so #12993 reads in `y` the bounds
+      that the item of #13010 gives for them, with `∂/∂σ = (1 / ε) * ∂/∂τ`
+      and `λ = s * ∂G/∂s / G = y * ∂(log Q)/∂y`:
+      - slopes `0 ≤ ∂Q/∂y ≤ B_A = 2 / γ'_A` (`2 / 3` on the line, at
+        most `√2` on `M`), and `Q * ∂Q/∂y ≤ y / 2` from the sufficient
+        form;
+      - `Q * |∂²Q/∂y²|` at most `C / γ'_A ^ 2` as for #13009, with an
+        absolute constant on `M` and on its crossings, where `Q` is at
+        most `70 * δ = 7000 * h`;
+      - `λ ≥ 6` from the crossing with `M` to the standard part, and the
+        speed above;
+      - from above, `∂(log Q)/∂σ` is at most the bound of *The speed*
+        of #13009 with the factor `2`, and no term in `λ_M`, as `a = 0`
+        past `τ_n`; on `Icc τ_A τ_A⁺` only the scale moves, by a factor
+        at most `exp (1 / 100)`;
+      - the second derivatives of *Second derivatives* in the item of
+        #13010, where past `τ_A` the terms of `σ_h` and of `a` vanish
+        (`σ_h = τ_d`, `a = 0`): `∂²(log Q)/∂σ²` and
+        `y * ∂²(log Q)/∂σ∂y` are within a power of `1 / γ_e` of
+        `k ^ 2 + 1`, uniformly in `δ₀`.
+      Each is a power of `1 / γ_e` once `γ'_A` is, uniformly in `δ₀`.
+    - *The range of labels.* `G` uses the labels from `τ_A` to
+      `τ_A + σ₁ / ε`, inside `Icc τ_A τ_A⁺`; `σ₁ = 150 * γ_e ^ 2` is an
+      absolute constant once `γ_e` is, and lies inside the factor
+      `exp (1 / 2)` that #12998 adds after `T_A`, so `G` adds nothing to
+      `ε * τ_f` beyond that.
+    - *Sources.* `CieliebakEliashberg2012`, §4.7, Propositions 4.33 and
+      4.34, with Proposition 4.30 for margins read off a shape. The
+      relabelling, the extension to `s < 0` and the speed bound are
+      this design's.
+    - *Building issues*, in order, each with its blockers:
+      - `handoverFamilySq` and `handoverFamilySq_def`,
+        `handoverFamilySq_of_lt`, `handoverFamilySq_zero`, (G1) on
+        `Ioo (-1 / 1000) (σ₁ + 1 / 1000) ×ˢ Ioi (-1 / 1000)`, (G2)–(G4)
+        with `ε_A = 1 / 4`, `s_A = 6 / 5` and `θ_A = γ_e ^ 2` on
+        `Icc 0 σ₁`, and `handoverFamilySq_speed`
+        (`Surround/HandoverFamily.lean`), about 250 lines, blocked by
+        the fourth building issue of #13010 (`exists_handoverProfile_bounds`
+        and `exists_handoverProfile_motion`) and by the first building
+        issue of #12998 (`rampLeafSq_le_rampLeafSq`). This item defines
+        no predicate; #12998 and #12992 take `G` with these lemmas.
 
   - *The inward motion under `k ≥ 0`.* A bound on how far inward a
     family of leaves can move in a given range of labels, used by
@@ -8782,7 +8917,9 @@ containing `ι '' closedBall 0 1`:
         the line has to move outward. The slope reaches `1 / 2` at a run
         `υ_h ≤ 5 / 256 + 3 * ε * w ≤ 0.0196` and `d_A = 3 / 2` at
         `υ_d ≤ 45 / 256 + 3 * ε * w ≤ 0.176`.
-      - *The label budget.* `υ_d ≤ 0.176` is an absolute constant, so
+      - *The label budget.* The run up to `T_A`,
+        `υ τ_A ≤ 0.176 + 0.0029` (the stop of #13010 adds at most
+        `0.0029` to `υ_d ≤ 0.176`), is an absolute constant, so
         the labels of the joined family still run over a range of the
         form of *What #12796 can use* of #12910, with `ε * τ_f` raised
         by at most `0.18`; #12998 adds its factor `exp (1 / 2)` after
