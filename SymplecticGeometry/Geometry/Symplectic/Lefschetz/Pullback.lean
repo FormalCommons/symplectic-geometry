@@ -13,6 +13,7 @@ import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Pullback.LocalDiffe
 import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.LocalPullback
 import TauCeti.Geometry.Manifold.LocalDiffeomorph.Constructions
 import TauCeti.Geometry.Manifold.LocalDiffeomorph.MFDeriv
+import TauCeti.Geometry.Manifold.LocalDiffeomorph.OpenSubset
 
 /-!
 # Pulling Lefschetz charts, fibrations and pencils back along a diffeomorphism
@@ -65,6 +66,10 @@ For a diffeomorphism of model spaces `Φ`, the diffeomorphism `remodelDiffeomorp
 `Remodel Φ X` is the identity of the underlying type, so the same map, the same base locus and
 the same fibre closures serve on both sides (`SymplecticGeometry.isLefschetzFibration_remodel_iff`,
 `SymplecticGeometry.isLefschetzPencil_remodel_iff`, `SymplecticGeometry.fiberClosure_remodel`).
+
+A pencil with empty base locus is defined on the open set `∅.complOpens`, which is all of `X`;
+and along Tau Ceti's `Diffeomorph.ofTop`, the inclusion of that set, it is a Lefschetz
+fibration on `X` (`SymplecticGeometry.IsLefschetzPencil.isLefschetzFibration_of_empty`).
 
 ## References
 
@@ -320,6 +325,36 @@ theorem fiberClosure_remodel {Z : Type*} (π : B.complOpens → Z) (t : Z) :
     exact Set.preimage_id)
 
 end Remodel
+
+section Empty
+
+variable [T1Space X] {σ : SmoothTwoForm I X} {J : SmoothAlmostComplexStructure I X}
+  {π : (∅ : Finset X).complOpens → ℙ ℂ (Fin 2 → ℂ)}
+
+/-- A Lefschetz pencil with empty base locus is a Lefschetz fibration on the whole manifold. -/
+theorem IsLefschetzPencil.isLefschetzFibration_of_empty (h : IsLefschetzPencil σ J ∅ π) :
+    IsLefschetzFibration σ J
+      (fun x ↦ π ⟨x, Finset.mem_complOpens.2 (Finset.notMem_empty x)⟩) := by
+  set φ : (∅ : Finset X).complOpens ≃ₘ⟮I, I⟯ X := Diffeomorph.ofTop _ Finset.complOpens_empty
+  have hφ : ⇑φ = Subtype.val := Diffeomorph.coe_ofTop
+  refine (isLefschetzFibration_pullback_iff φ).1 ?_
+  have hσ : SmoothForm.mpullback φ φ.contMDiff σ =
+      SmoothForm.mpullback Subtype.val contMDiff_subtypeVal σ := by
+    simp only [hφ]
+  have hp : IsPseudoholomorphic (J.restrictOpen _) J φ := by
+    rw [hφ]
+    exact SmoothAlmostComplexStructure.isPseudoholomorphic_subtype_val J _
+  have hJ : J.pullback φ = J.restrictOpen _ :=
+    ((SmoothAlmostComplexStructure.eq_pullback_iff φ J).2 fun x v ↦
+      (isPseudoholomorphic_iff.1 hp x).mfderiv_apply_commute v).symm
+  have hπ : (fun x ↦ π ⟨x, Finset.mem_complOpens.2 (Finset.notMem_empty x)⟩) ∘ φ = π := by
+    rw [hφ]
+    -- the two sides differ by the eta rule for the subtype
+    rfl
+  rw [hσ, hJ, hπ]
+  exact h.isLefschetzFibration
+
+end Empty
 
 end SymplecticGeometry
 
