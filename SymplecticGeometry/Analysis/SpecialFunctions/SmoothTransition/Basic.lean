@@ -340,6 +340,16 @@ theorem monotone_linearCutoff_id {c : ℝ} (hc : 0 ≤ c) (s : ℝ) :
   simp only [linearCutoff_def, ContinuousLinearMap.coe_id', id_eq]
   exact Real.smoothTransition.monotone (mul_le_mul_of_nonneg_left (by linarith) hc)
 
+/-- The cutoff `t ↦ smoothTransition (c (t - s))` on `ℝ` has derivative at most `2 |c|` in
+absolute value. -/
+theorem abs_deriv_linearCutoff_id_le (c s x : ℝ) :
+    |deriv (linearCutoff (.id ℝ ℝ) c s) x| ≤ 2 * |c| := by
+  rw [(hasFDerivAt_linearCutoff _ c s x).hasDerivAt.deriv]
+  simp only [FunLike.coe_smul, Pi.smul_apply, smul_eq_mul, ContinuousLinearMap.coe_id', id_eq,
+    mul_one, abs_mul, abs_of_nonneg (Real.smoothTransition.deriv_nonneg _)]
+  gcongr
+  exact Real.smoothTransition.deriv_le_two _
+
 end TauCeti
 
 namespace Real
