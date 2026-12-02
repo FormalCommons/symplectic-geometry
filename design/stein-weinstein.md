@@ -8162,9 +8162,11 @@ containing `ι '' closedBall 0 1`:
     - *The route: a long stretch at a growing scale (#13132).* The
       first way above, made explicit. The slope rises slowly in labels,
       the scale grows instead of the slope to give the cylinder its
-      gain, the height of the line stays where it is, and the line is
-      joined, as in #12910, to the fixed outer part `Θ_A = Θ_{γ'_A}`,
-      which is the standard leaf from `√(1 + 16 * γ'_A ^ 2)` on. Write
+      gain, the height of the line stays where it is, and the line,
+      continued past the radius where it keeps a margin by a convex
+      quadratic piece, is joined, as in #12910, to the fixed outer part
+      `Θ_A = Θ_{γ'_A}`, which is the standard leaf from
+      `√(1 + 16 * γ'_A ^ 2)` on. Write
       `υ τ = ε * (τ - τ_g)` for the label run from `τ_g`,
       `τ_w = τ_g + w` for the end of the ramp of #13008, and
       `ℓ₁A = ℓ₁ γ'_A`; `d₀`, `γ'_A`, `w` and `F` are as in #13008.
@@ -8233,9 +8235,16 @@ containing `ι '' closedBall 0 1`:
         `ℓ ^ 2 - 1 ≤ 3 * η' ≤ 3 * 10 ^ (-8)`, and it meets `Θ_A` at a
         radius at most `r_x`, as `lineSqrtLeaf γ'_A ≥ S`. As `d` grows,
         that crossing moves from the piece `L`, where #12886 joins, out
-        through `Q` to the standard leaf; #13133 gives the width of the
-        join along it, so that the line has weight only up to
-        `11 * r_x / 10`. On the line `λ = y / (d * r)` and
+        through `Q` to the standard leaf. But the margin of
+        `isShapeLevelMarginAt_linear` holds only for
+        `r ≤ θ * ℓ * d ^ 3` with `θ < 1`, and where `r > d ^ 3 * (ℓ + d * r)`
+        it is not even a convex shape, while `r_x` exceeds `ℓ * d ^ 3`
+        as long as `d ^ 2 * (64 - d ^ 2) < 2`, for slopes up to about
+        `0.18`. So past the radius `r_q / 2` of *The quadratic piece*
+        below, the line is continued by a convex quadratic piece, and it has
+        weight only up to the smaller of `2 * r_q` and `11 * r_x / 10`,
+        with the width of the join to `Θ_A` that #13133 fixes. On the
+        line `λ = y / (d * r)` and
         `k = (ℓ / 2) / (d * r) - (1 / ε) * ∂(log d)/∂τ`, with
         `(1 / ε) * ∂(log d)/∂τ ≤ 6.4 / d ^ 2`. As `d * r ≤ d ^ 2 / 26.7`
         and `y ≤ 1.09` where it has weight,
@@ -8243,10 +8252,65 @@ containing `ι '' closedBall 0 1`:
         so `k ≥ λ / 5`, with `λ ≥ 26.7 / d ^ 2 ≥ 11`. `Θ_A` is at rest
         with `k = (λ - 1) / 2 ≥ λ / 5` wherever `λ ≥ 5 / 3`, which holds
         on all of it up to `y = 1.5`, beyond which it is the standard
-        part. Across the join, with a width fixed in `τ`,
-        `ρ * (k + 1 / 2)` is the weighted mean of `ρᵢ * (kᵢ + 1 / 2)`
-        (`deriv_smoothedMin_weighted`, in `y` and in `τ`) and `ρ ≤ ρᵢ`,
-        so `k ≥ λ / 5` holds there too.
+        part.
+      - *The quadratic piece.* For `d ≤ 1 / 2` write
+        `b = d - d ^ 3 / 4`, `r_q = ℓ * d ^ 3 / 4` and
+        `Q_d r = ℓ + b * r + r ^ 2 / ℓ`, the `Q` of
+        `isShapeLevelMarginAt_quadratic` with `c = 2`, so that
+        `L - Q_d = r * (r_q - r) / ℓ` for the line `L = ℓ + d * r`. As in
+        `lineSqrtLeaf`, the line is replaced from the radius `r_q / 2` on
+        by `smoothedMax w₁ L Q_d` over `r`, with `w₁ = r_q ^ 2 / 8`: it is
+        `L` on `Iic (r_q / 2)` and `Q_d` on `Ici (2 * r_q)`, as
+        `L - Q_d ≥ 3 * r_q ^ 2 / (16 * ℓ)` on `Icc (r_q / 4) (r_q / 2)` and
+        `Q_d - L ≥ 2 * r_q ^ 2 / ℓ` on `Ici (2 * r_q)`, and all slopes are at
+        most `1` there. Its radius over `y` is joined to `Θ_A` by the
+        smoothed minimum of `lineSqrtJoin`, of width `w₀` at `γ'_A`,
+        fixed in `τ`. The join of the Struwe piece with the line lies
+        at radii at most `21 * K * δ' / 10 ≤ ℓ * d ^ 3 / 78` (*Where the
+        join lies* of #13008), below `r_q / 2`, and so does `r_out`: the
+        inner part of #13008 is not changed.
+        - *Its margin.* `L` needs one only where `Q_d ≤ L + w₁`, so on
+          `Ioc 0 (2 * r_q)`, where `isShapeLevelMarginAt_linear` with
+          `θ = 1 / 2` gives `d ^ 2 / (4 * (1 + d ^ 2)) ≥ d ^ 2 / 5`.
+          `Q_d` has `min 1 (b ^ 2) / 4 = b ^ 2 / 4 ≥ d ^ 2 / 5` at every
+          `r > 0` (`isShapeLevelMarginAt_quadratic`), so the join over
+          `r` has `d ^ 2 / 5`
+          (`isShapeLevelMarginAt_shapeGraph_smoothedMax_of_imp`). `Θ_A`
+          has `b'_A ^ 2 / 65`, with `b'_A = 63 * γ'_A / 16`, and the join
+          over `y` keeps the smaller margin, capped by
+          `1 / (2 * (1 + G ^ 2))` with the slope bound `G ≤ 1.01 / d₀`
+          over `y` (`isShapeLevelMarginAt_shapeGraphOverR_smoothedMin_of_imp`).
+          As `d ≥ d₀ ≥ b'_A / 2`, the outer part has the margin
+          `b'_A ^ 2 / 65 ≥ γ ^ 2 / 13` at every radius, that of
+          `lineSqrtJoin γ'_A ℓ₁A` at `τ_w`.
+        - *Where it has weight.* `Q_d ^ 2 - 1 - 64 * r ^ 2` is
+          `ℓ ^ 2 - 1 + r * (2 * ℓ * b - (62 - b ^ 2 - 2 * b * r / ℓ - r ^ 2 / ℓ ^ 2) * r)`,
+          at most `3 * η' + r * (2.0001 * d - 61.73 * r)` for `d ≤ 1 / 2`
+          and `r ≤ 1 / 50`, so `Q_d < S ≤ Θ_A` from `r = d / 30.8` on,
+          and `L < S` from `r_x` on. With the widths, the join over `r`
+          has weight only on radii up to `d / 28`, at heights up to
+          `1.01`. At `d = 1 / 2`, `L - Q_d ≥ 2.4 * 10 ^ (-4) ≥ w₁` on
+          `Icc (r_q / 2) (11 * r_x / 10)`, and `r_q` grows like `d ^ 3`
+          while `r_x` grows like `d`: from `d = 1 / 2` on `Q_d` has no
+          weight, so #13009 and #13010 keep the line as it is.
+        - *Its speed.* Over `r`, with `χ` the height of a piece and its
+          derivatives at the radius `ρ`, the speed is
+          `k - λ / 5 = N / (ρ * χ')`, where
+          `N = 3 * y / 10 - ρ * χ' / 2 - (1 / ε) * ∂χ/∂τ`. On `Q_d`,
+          `∂χ/∂τ = (∂b/∂τ) * r` with `0 ≤ ∂b/∂τ ≤ ∂d/∂τ`, and
+          `y - ρ * χ' = ℓ - r ^ 2 / ℓ`, so for `r ≤ d / 28` and
+          `y ≤ 1.01`, `N ≥ 0.4998 - 0.202 - 6.4 / 28 ≥ 0.069`, and the
+          same holds on `L`. On the join over `r`, `χ'` and `∂χ/∂τ` are
+          the weighted means of those of `L` and `Q_d`
+          (`deriv_smoothedMax_weighted`) and `y ≥ χᵢ r`, so `N` is at
+          least the weighted mean of the `Nᵢ`, less the term of the
+          width `w₁`, which grows with `d`: at most
+          `(1 / ε) * ∂w₁/∂τ ≤ 0.3 * d ^ 4 ≤ 0.02`, as the derivative of
+          `smoothedMax` in its width is at most `1 / 2`. So `k ≥ λ / 5` on the
+          join over `r` wherever it has weight. Across the join over `y`,
+          with its width fixed in `τ`, `ρ * (k + 1 / 2)` is the weighted
+          mean of `ρᵢ * (kᵢ + 1 / 2)` (`deriv_smoothedMin_weighted`, in
+          `y` and in `τ`) and `ρ ≤ ρᵢ`, so `k ≥ λ / 5` holds there too.
       - *Outside the leaf at `τ_g`.* From `τ_g` to `τ_w` the leaves have
         `k ≥ 0` (#12910 and the ramp above), so by the sharp bound and
         its transitivity it is enough to compare with the leaf `ρ_w` at
@@ -8260,6 +8324,23 @@ containing `ι '' closedBall 0 1`:
         `r ≤ (d + d₀) / 25.6`, since `(d - d₀) * (d + d₀) ≤ 12.8 * υ'`.
         For larger `r` the second does, even with `υ' = 0`:
         `(ℓ₁A + d * r) ^ 2 - 1 - 64 * r ^ 2 ≤ 3 * η' + r * (2.0001 * d - 61.75 * r) ≤ 3 * η' - 0.016 * d ^ 2 < 0`.
+        `Θ_A` lies above its line `1 + 2 * d₀ * r` (`D' = 2 * d₀` at
+        `γ'_A`), so the radius of `ρ_w` is also at most
+        `(y - 1) / (2 * d₀)`, and the dilation of that bound is the line
+        `exp u + 2 * d₀ * r`, above `1 + 2 * d₀ * r`. The quadratic piece, on `Icc (r_q / 2) (d / 28)` where it
+        has weight, lies below one of the three bounds. While
+        `d ≤ 1.9 * d₀`, `Q_d ≤ 1 + 2 * d₀ * r`, as
+        `r * (2 * d₀ - b - r / ℓ) ≥ η' * ℓ` there: the left side is
+        concave in `r`, at `r = d / 28` it is far above
+        `η' ≤ 0.08 * d₀ ^ 4`, and at `r = r_q / 2`, with `d = (1 + t) * d₀`,
+        it is about `d₀ ^ 4 * (1 + t) ^ 3 * (1 - t) / 8`, at least
+        `0.085 * d₀ ^ 4` for `t ≤ 0.9`. From `d = 1.9 * d₀` on,
+        `Q_d ≤ exp u * ℓ₁A + d₀ * r`, as `(b - d₀) * r + r ^ 2 / ℓ` is
+        at most `(d - d₀) * d / 28 + d ^ 2 / 784`, which is below
+        `5 * (d ^ 2 - d₀ ^ 2) / 128 ≤ u` once `d - d₀ ≥ 0.47 * d`. For
+        `r ≥ d / 28`, `Q_d ^ 2 ≤ 1 + 64 * r ^ 2`, by the bound of *Where
+        it has weight*. This direct check confirms the speeds: by the
+        sharp bound, `k ≥ 0` at every point already gives it.
         So at every `y` every leaf from `τ_g` on lies outside the leaf
         at `τ_g` up to the dilation of its run, `T_A` at `τ_d` included.
         The argument needs the rate `∂(d ^ 2)/∂υ` below
@@ -8274,13 +8355,18 @@ containing `ι '' closedBall 0 1`:
         most `θ_o * d_A ^ 4 / 4 ≤ 0.0026`, stays below `d ^ 2 / 128`, so
         that the line still meets the standard leaf, and the comparison
         above holds for the lower line as it is.
-      - *The outer part.* It is `Θ_A` itself, fixed, joined to the
-        moving line by a smoothed minimum of radii as in
-        `lineSqrtJoin`. It does not cross the dilated leaf at `τ_g`,
-        by the comparison above. *Any convex continuation* does not
-        apply: that argument needs the line to lie inside the leaf at
-        `τ_g` somewhere, which a run `υ ≥ d ^ 2 / (64 - d ^ 2)` rules
-        out, and the schedule keeps every leaf outside it at every run.
+      - *The outer part.* While `d < 1 / 2`, the join of the line with
+        `Q_d` past the radius `r_q / 2`; then `Θ_A` itself, fixed,
+        joined to it by a smoothed minimum of radii as in
+        `lineSqrtJoin`. Every piece is convex over `r` and keeps a
+        margin wherever it has weight (*The quadratic piece*). It does
+        not cross the dilated leaf at `τ_g`, by the comparison above.
+        *Any convex continuation* does not apply: it bounds a convex
+        continuation by the line and compares it with the leaf at
+        `τ_g` undilated, as the run of #13008 is tiny; here the run
+        grows with `d ^ 2`, and the comparison above keeps the
+        continuation through `Q_d` outside the dilated leaf at every
+        run.
         No ramp leaf `rampLeafSq (θ' + 1 / 128) 1` and no concave bend
         is needed.
       - *The end.* At `τ_d` the leaf is the inner part of #13010 (the
@@ -8305,9 +8391,11 @@ containing `ι '' closedBall 0 1`:
         lies* and *Where the start uses the line* (the drop and the
         outward motion up to `r_g` go), *The constants*, *The
         schedules*, *The ranges* (`ε * (τ_h - τ_g) ≤ 0.0196`), *The
-        formula* (the line joined to `Θ_A` in place of being used up to
-        `r_out`), *The motion is outward* (replaced by *The line and
-        its speed* above) and *The speed*; the outer part of #13069 and
+        formula* (the line continued by `Q_d` past `r_q / 2` and joined
+        to `Θ_A`, in place of being used up to `r_out`), *The motion is
+        outward* (replaced by *The line and its speed* and *The
+        quadratic piece* above), *The speed* and *The margin* (the
+        outer part as in *The quadratic piece*); the outer part of #13069 and
         #13110 becomes the fixed `Θ_A`. In #13009 (#13124): the same
         schedule of `d ^ 2` and of the scale on the slopes from `1 / 2`
         to `3 / 2`, over a run of about `0.156`, with the gain where
