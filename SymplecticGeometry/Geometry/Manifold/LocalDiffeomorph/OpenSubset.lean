@@ -107,6 +107,8 @@ diffeomorphism at each point of `U` (`Diffeomorph.isLocalDiffeomorphAt_of_coe_eq
   followed by the inclusion of that subset, is a local diffeomorphism.
 * `Diffeomorph.isLocalDiffeomorphAt_of_coe_eq`: a map that agrees on an open subset with a
   diffeomorphism onto an open subset is a local diffeomorphism at each point of that subset.
+* `Diffeomorph.continuousOn_of_coe_eq`: a map that agrees on an open subset with a
+  diffeomorphism onto an open subset is continuous on that subset.
 * `Diffeomorph.restrOpens`, `Diffeomorph.coe_restrOpens_apply`: a diffeomorphism between open
   subsets restricts to a diffeomorphism between smaller open subsets that correspond under it.
 * `Diffeomorph.exists_comp_of_coe_eq`: if `f₂` and `f₁` agree with diffeomorphisms between open
@@ -385,6 +387,13 @@ variable {E' : Type*} [NormedAddCommGroup E'] [NormedSpace 𝕜 E'] {H' : Type*}
   [TopologicalSpace H'] {K : ModelWithCorners 𝕜 E' H'} {L : Type*} [TopologicalSpace L]
   [ChartedSpace H' L]
 
+/-- A map that agrees with a diffeomorphism `Ψ` from an open subset `U` onto an open subset `V`
+is continuous on `U`. -/
+theorem continuousOn_of_coe_eq (Ψ : U ≃ₘ^n⟮I, J⟯ V) {f : M → N} (hf : ∀ x : U, f x = Ψ x) :
+    ContinuousOn f U :=
+  continuousOn_iff_continuous_domRestrict.2 <|
+    (continuous_subtypeVal.comp Ψ.continuous).congr fun x ↦ (hf x).symm
+
 /-- Let `f₂ : L → M` and `f₁ : M → N` agree with diffeomorphisms `Ψ₂` from `U₂` onto `V₂` and
 `Ψ₁` from `U₁` onto `V₁`, all open subsets. Let `U ≤ U₂` and `V ≤ V₁` be open subsets such that
 a point of `U₂` lies in `U` exactly when `f₂` sends it into `U₁` and `f₁ ∘ f₂` sends it into `V`,
@@ -441,22 +450,9 @@ theorem exists_comp_compl_of_coe_eq {U₂ : Opens L} {V₂ U₁ : Opens M} {V₁
     have hzE : z ∉ E₁ := fun hzE ↦
       Set.disjoint_left.1 hD (hC₂.mapsTo hz) (hE₁ ▸ Set.mem_image_of_mem f₁ hzE)
     rwa [← hbij₁.injOn hzE hy hzy]
-  -- The first complement is the set of points of `U₂` that `Ψ₂` sends into `U₁`.
   have hEo : IsOpen (E₂ ∪ f₂ ⁻¹' E₁)ᶜ := by
-    convert U₂.isOpen.isOpenMap_subtypeVal _
-      (U₁.isOpen.preimage (continuous_subtypeVal.comp Ψ₂.continuous)) using 1
-    ext x
-    refine ⟨fun hx ↦ ?_, ?_⟩
-    · have hx₂ : x ∈ U₂ := by rw [← SetLike.mem_coe, hU₂]; exact fun h ↦ hx (Or.inl h)
-      refine ⟨⟨x, hx₂⟩, ?_, rfl⟩
-      rw [Set.mem_preimage, Function.comp_apply, ← hf₂, SetLike.mem_coe, ← SetLike.mem_coe, hU₁]
-      exact fun h ↦ hx (Or.inr h)
-    · rintro ⟨x, hx, rfl⟩
-      rw [Set.mem_preimage, Function.comp_apply, ← hf₂, SetLike.mem_coe, ← SetLike.mem_coe,
-        hU₁] at hx
-      have hx₂ : (x : L) ∈ E₂ᶜ := hU₂ ▸ x.property
-      rintro (h | h)
-      exacts [hx₂ h, hx h]
+    rw [Set.compl_union, ← Set.preimage_compl, ← hU₂, ← hU₁]
+    exact (Ψ₂.continuousOn_of_coe_eq hf₂).isOpen_inter_preimage U₂.isOpen U₁.isOpen
   -- The second is the image under `Ψ₁` of the points of `U₁` in `V₂`.
   have hDo : IsOpen (D ∪ C₁)ᶜ := by
     convert V₁.isOpen.isOpenMap_subtypeVal _
