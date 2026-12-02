@@ -158,6 +158,12 @@ readings differentiable at the centres of the charts, keeps it
 uniformly transverse, with `η - ε` in place of `η`
 (`SymplecticGeometry.IsUniformlyTransverse.add_of_jetNorm_le`).
 
+For a connection form `α` and a smooth section `s`, the `(1,0)`-part `∂ s` of `D_k s` is a
+smooth section of the bundle of `PowerBundle P k`-valued one-forms
+(`SymplecticGeometry.contMDiff_oneZeroPart_powerConnection`), by the smoothness of the covariant
+derivative and of the `(1,0)`-projection
+(`TauCeti.SmoothAlmostComplexStructure.contMDiff_totalSpace_oneZeroPart`).
+
 ## References
 
 * [D. McDuff and D. Salamon, *Introduction to Symplectic Topology*][McDuffSalamon2017], §7.4
@@ -252,6 +258,38 @@ theorem transversalityQuantity_of_oneZeroPart_eq_zero {k : ℕ} {s : Π y, Power
   simp
 
 end TransversalityQuantity
+
+/-! ### Smoothness of `∂ s` -/
+
+section Smooth
+
+variable {E H M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
+  [TopologicalSpace H] {I : ModelWithCorners ℝ E H} [TopologicalSpace M] [ChartedSpace H M]
+  [IsManifold I ∞ M]
+  {P : M → Type*} [TopologicalSpace (TotalSpace Circle P)] [∀ x, TopologicalSpace (P x)]
+  [FiberBundle Circle P] [∀ x, MulAction Circleᵐᵒᵖ (P x)]
+  [PrincipalBundle Circle P] [ContMDiffFiberBundle ∞ Circle P I (𝓡 1)]
+  {J : SmoothAlmostComplexStructure I M}
+  {α : SmoothForm (I.prod (𝓡 1)) (ManifoldTotalSpace Circle P) ℝ 1} {k : ℤ}
+  {s : Π y, PowerBundle P k y}
+
+/-- For a connection form `α` and a smooth section `s` of `PowerBundle P k`, the `(1,0)`-part
+`x ↦ ∂ s(x) = J.oneZeroPart (powerConnection α k s x)` is a smooth section of the bundle of
+`PowerBundle P k`-valued one-forms. -/
+theorem contMDiff_oneZeroPart_powerConnection (hα : IsCircleConnectionForm α)
+    (hs : ContMDiff I (I.prod 𝓘(ℝ, PowerModel k)) ∞
+      fun y ↦ TotalSpace.mk' (PowerModel k) y (s y)) :
+    ContMDiff I (I.prod 𝓘(ℝ, E →L[ℝ] PowerModel k)) ∞
+      fun x ↦ TotalSpace.mk' (E →L[ℝ] PowerModel k)
+        (E := fun y ↦ TangentSpace I y →L[ℝ] PowerBundle P k y) x
+        (J.oneZeroPart (powerConnection α k s x)) := by
+  have hD := (contMDiffCovariantDerivative_powerConnection α k hα).contMDiff.contMDiff
+    (σ := s) (by simpa using hs.contMDiffOn)
+  rw [contMDiffOn_univ] at hD
+  exact (J.contMDiff_totalSpace_oneZeroPart le_rfl).comp hD
+
+end Smooth
+
 
 /-! ### `∂̄` and `∂` of a function read in a chart -/
 
