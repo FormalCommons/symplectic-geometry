@@ -8093,10 +8093,15 @@ containing `ι '' closedBall 0 1`:
     below): near the parameter `τ_d` of #13009, the Struwe piece and its
     join with the line are replaced by one turn `M` in the sufficient
     form, which slides in from smaller `y` and then stays fixed, while
-    the family of #13009 goes on moving underneath. The leaf at `τ_d` is
-    `T_A`, the leaf that #12998 starts from: in the sufficient form at
-    every radius, the axis included, with the outer part of #13009 (the
-    line joined to `Θ_A`) kept as it is. Write everything as in #13008
+    the family of #13009 goes on moving underneath. Near `τ_d` the slope
+    of that family stops at `d_A = 3 / 2` and its lead-in stops at the
+    height it has at `τ_d`, so that afterwards only the scale moves, and
+    no part of a leaf moves inward where it has weight. The leaf at
+    `τ_A`, a short run past `τ_d`, is `T_A`, the leaf that #12998
+    starts from: in the sufficient form at every radius, the axis
+    included, with the outer part of #13009 (the line joined to `Θ_A`)
+    kept as it is. The family goes on past `τ_A` as the moving family
+    `G σ` of #12998. Write everything as in #13008
     and #13009, in the variable `y` of `Q τ y = G τ (ℓ̂₀ * y) / ℓ̂₀`, and
     `O τ = Q τ` for the leaves of `slopeProfile`. At `τ_d` write
     `δ = δ' τ_d` for the scale grown along the route, `K = K_A = exp (16 / 9)`,
@@ -8213,39 +8218,66 @@ containing `ι '' closedBall 0 1`:
       `δ' τ` growing at the label rate `2`, the height `ℓ_A` fixed):
       `handoverStartParam` (`τ_m`), where `d = 29 / 20`, that is
       `τ_m = τ_w + w * κ + 5 * ((29 / 20) ^ 2 - d₀ ^ 2) / (64 * ε)`, so
-      `ε * (τ_d - τ_m) = 59 / 5120 ≥ 0.0115`; `handoverEndParam`
-      (`τ_d⁺ = τ_d + 1 / (10 ^ 4 * ε)`, below `τ_u`, as
-      `ε * (τ_u - τ_d) ≥ 0.0119`); and the shift
+      `ε * (τ_d - τ_m) = 59 / 5120 ≥ 0.0115`; the stop of the slope,
+      with `w_d = (τ_d - τ_m) / 4`, at `τ_c = τ_d - κ * w_d`
+      (`handoverStopParam`), and the stopped label
+      `σ_h τ = τ - w_d * F ((τ - τ_c) / w_d)` (`handoverStopLabel`), so
+      that `∂σ_h/∂τ = 1 - F' ((τ - τ_c) / w_d) ∈ Icc 0 1`, `σ_h = τ` on
+      `Iic τ_c`, `σ_h ≤ min τ τ_d`, and `σ_h = τ_d` from
+      `τ_A = τ_c + w_d = τ_d + (1 - κ) * w_d` (`handoverLeafParam`) on,
+      with `ε * (τ_A - τ_d) ≤ ε * w_d = 59 / 20480 ≤ 0.0029`;
+      `handoverEndParam` (`τ_A⁺ = τ_A + 1 / (200 * ε)`); and the shift
       `a τ = a₀ * (1 - F' ((τ - τ_s) / w_a))` (`handoverShift`), with
       `a₀ = 20 * δ`, `τ_s = τ_m + (τ_d - τ_m) / 4` and
       `w_a = (τ_d - τ_m) / 2`. So `a = a₀` on `Iic τ_s`, `a = 0` from
       `τ_n = τ_s + w_a = τ_m + 3 * (τ_d - τ_m) / 4` on, `a` is
       nonincreasing, and `(1 / ε) * |∂a/∂τ| ≤ 2 * a₀ / (ε * w_a) ≤ 7100 * δ`.
-      On `Icc τ_m τ_d⁺` the scale lies in `Icc (0.977 * δ) (1.0003 * δ)`,
-      and the point of slope `1 / 3` moves to smaller `y`:
+      The stop begins after the turn is in place:
+      `τ_c ≥ τ_d - 3 * w_d / 4 > τ_n`.
+      The stopped slope `d (σ_h τ)` rises to `3 / 2`, reached at `τ_A`,
+      with `(1 / ε) * ∂(d (σ_h τ) ^ 2)/∂τ ∈ Icc 0 (64 / 5)`.
+      On `Icc τ_m τ_A⁺` the scale `δ' τ` lies in `Icc (0.977 * δ) (1.016 * δ)`,
+      and on `Icc τ_m τ_d` the point of slope `1 / 3` moves to smaller `y`:
       `(1 / ε) * ∂y_x/∂τ = δ' * (2 * (Ψ d + I (exp (1 / 9))) + 32 * Ψ' d / (5 * d))`,
       with `Ψ' d = K d * (1 - 4 / d ^ 2)`, lies between `-19 * δ'` and
       `-6 * δ'` there (numerically, on a grid of `d` over
       `Icc (29 / 20) (31 / 20)`; about `-18.3 * δ'` and `-7.0 * δ'` at
-      the ends), so
-      `y_x τ ≥ y_A` on `Icc τ_m τ_d` and `y_x τ ≥ y_A - δ / 500` on
-      `Icc τ_d τ_d⁺`.
-    - *The formula.* With
+      the ends), so `y_x τ ≥ y_A` on `Icc τ_m τ_d`. The lead-in of the
+      hand-over sits at `y_h τ = y_x (σ_h τ)`, the point of slope `1 / 3`
+      of #13009 at the stopped label: `y_h = y_x` on `Iic τ_c`, `y_h` is
+      nonincreasing, `y_h ≥ y_A` on `Icc τ_m τ_A⁺`, and `y_h = y_A` from
+      `τ_A` on.
+    - *The formula.* The base leaf is that of #13009 with its slope and
+      its lead-in stopped: `handoverBase δ₀ α γ ℓ μ γ_e τ Y` is the
+      formula of `slopeProfile` with `d (σ_h τ)` in place of `d τ` and
+      the lead-in at `ŷ_x = ℓ̂₀ * y_h τ` and `ŷ_h = ŷ_x - 4 * δ̂`, the
+      scale `δ' τ` and every other schedule at `τ`, written out, with
+      `handoverBase_def`. On `Iic τ_c` it is `slopeProfile`
+      (`handoverBase_eq_slopeProfile`), as there `σ_h = τ`. Past `τ_c`
+      its leaves have the pieces of the leaves of #13009 at the slope
+      `d (σ_h τ) ∈ Icc (29 / 20) (3 / 2)` and the scale `δ' τ`, except
+      that the point of slope `1 / 3` of the lead-in lies below that of
+      the Struwe piece by
+      `ℓ̂₀ * (δ' τ - δ' (σ_h τ)) * (Ψ (d (σ_h τ)) + I (exp (1 / 9)))`,
+      at most `ℓ̂₀ * δ / 15`, as `ε * (τ - σ_h τ) ≤ 0.008`;
+      that offset matters nowhere, as their crossing has no weight in
+      the minimum below on `Icc τ_c τ_A⁺` (comparison (4)). Write `B τ`
+      for the leaf of `handoverBase` in `y`; `B τ = O τ` on `Iic τ_c`. With
       `M_a = rampTurn (4 * δ / 5) (1 / 2) (δ / 10) (y_A - 17 * δ / 20 - a)`,
       the turn `M` translated by `a` to smaller `y`,
       `handoverProfile δ₀ α γ ℓ μ γ_e τ Y =
-      smoothedMin (ℓ̂₀ * δ / 100) (ℓ̂₀ * M_{a τ} (Y / ℓ̂₀)) (slopeProfile δ₀ α γ ℓ μ γ_e τ Y)`,
+      smoothedMin (ℓ̂₀ * δ / 100) (ℓ̂₀ * M_{a τ} (Y / ℓ̂₀)) (handoverBase δ₀ α γ ℓ μ γ_e τ Y)`,
       with `M`, `a` and their constants written out, and
-      `handoverProfile_def`, on `Ioo τ_m τ_d⁺ ×ˢ Ioi 0`; in `y` it is
-      `smoothedMin h M_{a τ} (O τ)`, at every radius. As `rampTurn` is
+      `handoverProfile_def`, on `Ioo τ_m τ_A⁺ ×ˢ Ioi 0`; in `y` it is
+      `smoothedMin h M_{a τ} (B τ)`, at every radius. As `rampTurn` is
       nondecreasing, `M_a ≥ M` for `a ≥ 0`, and `M_a = M` from `τ_n`
       on. No outer part is joined to it: beyond the turn the leaf is
       that of #13009, the line joined to `Θ_A` (below).
     - *Where it is the old family.* (1) On `Iic (y₀ + w) = Iic (y_A - 3 * δ / 4)`,
-      `O τ ≤ M - h ≤ M_{a τ} - h` for every `τ ∈ Icc τ_m τ_d⁺`: there
-      `O τ` is at most its lead-in
-      `exp (1 / 9) * δ' * exp (-(y_x τ - y) / (2 * δ'))`, which, with
-      the bounds of *The schedules*, is at most `0.77 * δ` at
+      `B τ ≤ M - h ≤ M_{a τ} - h` for every `τ ∈ Icc τ_m τ_A⁺`: there
+      `B τ` is at most its lead-in
+      `exp (1 / 9) * δ' * exp (-(y_h τ - y) / (2 * δ'))`, which, with
+      the bounds of *The schedules*, is at most `0.785 * δ` at
       `y_A - 3 * δ / 4`, and the cylinder and the lower lead-in are
       below `0.16 * δ`; so the cylinder and the curvature ramp of
       `M_{a τ}`, which lie in `Iic (y₀ - a τ + w)`, never have weight.
@@ -8265,24 +8297,42 @@ containing `ι '' closedBall 0 1`:
       line falls neither in height nor, at a fixed `y`, outward, so the
       turn is brought in by the translation `a` rather than by a fall
       of the line under a fixed `M`.
-      (3) For `τ ∈ Icc τ_n τ_d⁺`, `M ≥ O τ + h` from `u = 100` on, as
+      (3) For `τ ∈ Icc τ_n τ_A⁺`, `M ≥ B τ + h` from `u = 100` on, as
       there `M - u * δ / d ≥ (0.707 - 0.673) * u * δ - 2.25 * δ`; and for
       `τ ∈ Icc τ_s τ_n`, `M_{a τ} ≥ M`, with `1 / d ≤ 0.684`, from
       `u = 100` on as well. So `M_{a τ}` has weight only at heights
       `u ≤ 100`, where the leaf has radius at most `70 * δ`.
-    - *The leaf `T_A`*, at `τ_d`. By (a), (b) and (c) the leaf is the
-      cylinder and lead-in of `O τ_d` up to the crossing with `M`, at a
-      radius in `Icc (3 * δ / 4) (7 * δ / 8)`, then the turn `M`, with
+      (4) For `τ ∈ Icc τ_c τ_A⁺`, (b) holds for `B τ`: `M ≤ B τ - h` at
+      the heights from some `u₁ τ ≤ 3.46` to `u = 50`. Its leaves differ
+      from `O τ_d` only by a scale `s * δ` with
+      `s ∈ Icc (exp (-2 * 0.0022)) 1.016`, the lead-in at
+      `y_h ≤ y_A + δ / 20`, the Struwe piece raised by at most `δ / 20` through the slope, and
+      the line `u * δ / d` with `d ∈ Icc 1.49 (3 / 2)`; checked on a grid
+      of step `δ / 500` with the lower bounds of (b), the room is at
+      least `0.01 * δ` near `u₁ τ` and `0.039 * δ` from `u = 3.7` on,
+      so the crossing of the lead-in with the Struwe piece (at
+      `Icc (u_A - 1 / 4) (u_A + 1 / 4)` in units of the scale), the
+      Struwe piece and its join with the line have no weight in
+      `handoverProfile` there. Below `u₁ τ` the lead-in crosses `M` at
+      a radius at most `0.85 * δ`.
+    - *The leaf `T_A`*, at `τ_A`. There the slope is `3 / 2`, the
+      lead-in sits at `y_A`, `a = 0`, and the scale is `s_d * δ` with
+      `s_d = exp (2 * ε * (τ_A - τ_d)) ≤ 1.0058`. By (1), (4) and (c),
+      which holds for `B τ_A` as its line is that of `O τ_d`, the leaf
+      is the cylinder and lead-in of `B τ_A` up to the crossing with
+      `M`, at a radius in `Icc (3 * δ / 4) (7 * δ / 8)`, then the turn `M`, with
       the cylinder `4 * δ / 5` and curvature `k_M = 1 / 2` from
       `y₀ = y_A - 17 * δ / 20`, and from `y_j = ℓ_A + 60 * δ` the leaf
-      `O τ_d` of #13009: the line of slope `1 / d_A = 2 / 3` over `y` at
-      the height `ℓ_A`, joined over `y` to `Θ_A` by the smoothed
+      `B τ_A`, there that of #13009: the line of slope
+      `1 / d_A = 2 / 3` over `y` at the height `ℓ_A`, joined over `y` to `Θ_A` by the smoothed
       minimum of width `w₀A` at the line radii
       `Icc (d_A / 100) (11 * r_x / 10)`, with `r_x ≤ 0.049`, and `Θ_A`
       beyond. This is the leaf of *The end* of *The route*. It is in the
       sufficient form with `k = 1 / 2`, that is `ε_A = 1 / 4`, at every
       point, over `y`:
-      - the cylinder and lead-in by *The lower part of `O τ_d`*, the turn
+      - the cylinder and lead-in by *The lower part of `O τ_d`*, which
+        holds for `B τ_A` at the scale `s_d * δ` with the radius bound
+        `7 * s_d * δ / 8`, the turn
         by *The turn*, the line with `ρ * ρ'' + ρ' ^ 2 = 4 / 9` and
         `ρ * ρ' = 4 * (y - ℓ_A) / 9 ≤ y / 2`;
       - `Θ_A` where it has weight: there the line radius is at least
@@ -8331,34 +8381,59 @@ containing `ι '' closedBall 0 1`:
       As `T_θ` is nondecreasing in `θ` and `θ σ ≥ θ_A` (*The hypotheses
       on `G`* of #12998), a fixed `T_A` meets (G4) once
       `T_A ≤ T_{θ_A}`, as here; a moving `G σ` has to keep it.
-    - *Outside the leaf at `τ_g`.* Every leaf of `Icc τ_m τ_d⁺`, `T_A`
+    - *Outside the leaf at `τ_g`.* Every leaf of `Icc τ_m τ_A⁺`, `T_A`
       included, lies at every `y` outside the leaf at `τ_g` up to the
       dilation of its run, by the sharp bound of *The inward motion
       under `k ≥ 0`*: `k ≥ 0` at every point of every leaf from `τ_g`
       on (*The speed* below and those of #13008 and #13009). Where the
-      leaf is `O τ`, the direct check of *Outside the leaf at `τ_g`* of
+      leaf is the line of `B τ`, the line of #13009 at a slope at most
+      `3 / 2`, the direct check of *Outside the leaf at `τ_g`* of
       #13009 confirms it, the line and its join with `Θ_A` included, so
       at every height from `y_j` on for `T_A`. So the leaf handed to
       #12998 is reachable, and *The inner part of #13010* in
-      *An obstruction* (#13109) no longer applies: the run `υ τ_d` is
-      the `0.176` of the route, not of order `γ_e ^ 2`, and the line is
+      *An obstruction* (#13109) no longer applies: the run
+      `υ τ_A ≤ 0.176 + 0.0029` is about the `0.176` of the route, not
+      of order `γ_e ^ 2`, and the line is
       not cut at a radius inside the standard leaf.
     - *Smoothness.* `handoverProfile` is smooth in `(τ, Y)` on
-      `Ioo τ_m τ_d⁺ ×ˢ Ioi 0`: `slopeProfile` by #13009 (`τ_d⁺ < τ_u`),
-      `M_a` smooth in `(a, y)` (`rampTurn` in `y₀`), `a` smooth in `τ`,
-      the width fixed and positive. With (2) the family of #12997 is
+      `Ioo τ_m τ_A⁺ ×ˢ Ioi 0`: `handoverBase` as `slopeProfile` is by
+      #13009, with `σ_h` and `y_h` smooth in `τ` and
+      `d (σ_h τ) ≤ 3 / 2 < 8 / 5`, `M_a` smooth in `(a, y)`
+      (`rampTurn` in `y₀`), `a` smooth in `τ`, the width fixed and
+      positive. With (2) the family of #12997 is
       smooth across `τ_m`.
-    - *The speed*, `k = (λ - 1) / 2 + (1 / ε) * ∂(log G)/∂τ`. Neither
-      argument moves outward everywhere: the line of `O τ` moves to
-      smaller radii at a fixed `y` as `d` grows (`∂r/∂d = -r / d`), and
-      `M_{a τ}` moves to larger `y` as `a` falls. The speed is read off
-      the arguments instead. Where the leaf is `O τ`, that of #13009.
+    - *The speed*, `k = (λ - 1) / 2 + (1 / ε) * ∂(log G)/∂τ`. Before
+      `τ_A` neither argument moves outward everywhere: the line of `B τ`
+      moves to smaller radii at a fixed `y` while `d` grows
+      (`∂r/∂d = -r / d`), and `M_{a τ}` moves to larger `y` as `a`
+      falls. The speed is read off the arguments instead. Where the leaf
+      is `B τ`: on `Iic τ_c` that of #13009. Past `τ_c` the terms of
+      #13009 in `d` and in the height of the lead-in come weighted by
+      `∂σ_h/∂τ ∈ Icc 0 1`, so the inward ones only shrink, and
+      `k ≥ λ / 5` from the crossing on, `k = (λ - 1) / 2 ≥ λ / 5` on
+      the line from `τ_A` on, where it is at rest with `λ ≥ 12`, and on
+      `Θ_A` as in #13009. On the lead-in the scale moves it outward at
+      its nonincreasing height `y_h`: on
+      `Icc (y_h - 4 * δ') (y_h - δ' / 4)`, where it is
+      `exp (1 / 9) * δ' * exp (-(y_h - y) / (2 * δ'))`,
+      `(1 / ε) * ∂(log ρ)/∂τ ≥ 2 * (1 + (y_h - y) / (2 * δ')) ≥ 2`, and
+      on `Iic ŷ_h` at least `2` as well, from
+      `∂(log L)/∂(log δ̂) ≥ 1` (*The scale* of #12910) at a fixed
+      `ŷ_h` and the fall of `ŷ_h = ŷ_x - 4 * δ̂`, a translation that
+      raises it (*The lead-in in translation* of #13008); so
+      `k ≥ λ / 2 + 3 / 2` on the lead-in. Were the lead-in kept at a
+      fixed height `(y_x - ℓ_A) / δ'` in units of the scale, as in
+      #13009, the scale alone would move its upper part inward: at a
+      fixed slope `∂(log ρ)/∂(log δ') = 1 - u / 2` there, negative for
+      `u > 2`, where it still has weight. So the lead-in stops with the
+      slope.
       On `M_{a τ}`, where it has weight, its slope is at least that of
       `M` past `y₀ + w` (at least `k_M * w * (1 - κ) / M ≥ 1 / 5600`),
       its radius at most `70 * δ` and its height near `1`, so its
       log-slope `λ_M ≥ 1 / (10 ^ 6 * δ)`, and its motion is
       `(1 / ε) * ∂(log M_{a τ})/∂τ ≥ -(1 / ε) * |∂a/∂τ| * λ_M / y ≥ -7200 * δ * λ_M`,
-      so `k_M ≥ λ_M / 5`. By (1), `M_{a τ}` has no weight where it is
+      so `k_M ≥ λ_M / 5`; from `τ_n` on `M` is at rest and
+      `k_M = (λ_M - 1) / 2 ≥ λ_M / 5`. By (1), `M_{a τ}` has no weight where it is
       still a cylinder or on its curvature ramp, so no point at rest has
       a small `λ`. Across the minimum, with its width fixed in `τ`,
       `ρ * (k + 1 / 2)` is the weighted mean of the
@@ -8367,10 +8442,13 @@ containing `ι '' closedBall 0 1`:
       so `k ≥ λ / 14` wherever `M` has weight, from `k ≥ λ / 14` on the
       lead-in of #13009 and `k ≥ λ / 5` on the rest, and as `λ` is huge
       there, `k ≥ 1 / 2` too. From above, `∂(log G)/∂τ` is at most that
-      of `O τ` times `O τ / G ≤ 2` plus `7200 * δ * λ_M`, so the bound
+      of `B τ` times `B τ / G ≤ 2` plus `7200 * δ * λ_M`, so the bound
       of *The speed* of #13009 holds with a factor `2` and an added
       multiple of `λ`.
-    - *Second derivatives.* Those of `O τ`; those of `M_{a τ}`, where
+    - *Second derivatives.* Those of `B τ`: those of #13009, with, past
+      `τ_c`, the terms of `σ_h`, where
+      `(1 / ε) * |∂²σ_h/∂τ²| ≤ 2 / (ε * w_d) ≤ 700`; those of
+      `M_{a τ}`, where
       `(1 / ε) ^ 2 * |∂²a/∂τ²| ≤ a₀ * C_F / (ε * w_a) ^ 2 ≤ 7 * 10 ^ 5 * C_F * δ`,
       with `C_F` the bound on `|F'''|`,
       and the derivatives of `rampTurn` in `y₀` are those in `y`; and
@@ -8382,9 +8460,11 @@ containing `ι '' closedBall 0 1`:
       `(1 / ε) * Y * ∂²(log G)/∂τ∂Y` stay within an absolute factor of
       those of #13009, so within a power of `1 / γ_e` of `k ^ 2 + 1`,
       uniformly in `δ₀`.
-    - *The margin* on every leaf of `Ioo τ_m τ_d⁺`, at every `Y`, the
-      axis included: that of #13009 where the leaf is `O τ` (`γ ^ 2 / 13`,
-      and `1 / 200` up to the split), `1 / 4` where it is `M_{a τ}`, and
+    - *The margin* on every leaf of `Ioo τ_m τ_A⁺`, at every `Y`, the
+      axis included: that of #13009 where the leaf is `B τ` (`γ ^ 2 / 13`,
+      and `1 / 200` up to the split; past `τ_c` only the pieces of
+      #13009 below the crossing and from the line on have weight, by
+      (4)), `1 / 4` where it is `M_{a τ}`, and
       at the crossings `isShapeLevelMarginAt_shapeGraphOverR_smoothedMin_of_imp`
       with `ε = 1 / 200`: the width `h` is below both radii (`M ≥ 4 * δ / 5`),
       both slopes are at most `3 / d ≤ 2.1`, so `2 * ε * (1 + ρ' ^ 2) ≤ 1`,
@@ -8393,37 +8473,55 @@ containing `ι '' closedBall 0 1`:
       at every point. The bounds on each leaf of #13009 hold with
       `B_A = 2 / γ'_A`, as the slope of `M` is at most `√2`, and
       `ρ * |ρ''|` stays bounded by an absolute constant on `M`.
-    - *What #13000 and #12998 can use.* `T_A`, the leaf at `τ_d`, whole:
-      in the sufficient form with `ε_A = 1 / 4` at every `s ≥ 0`,
-      standard from `s_A = 6 / 5` on, and below `T_{θ_A}` for
-      `θ_A = γ_e ^ 2`, so that it meets (G2)–(G4) of #12998 as a leaf.
-      Its outer part is that of #13009, the line joined to `Θ_A`; no
-      join beyond a radius `r_c`, and no outer part of #13000, is
-      needed, so what #13000 asked beyond the inner part is the moving
-      family `G σ` from `T_A` only (#13071). A leaf at rest has `k < 0`
+    - *The motion past `τ_A`.* On `Icc τ_A τ_A⁺` the slope is `3 / 2`,
+      the lead-in sits at `y_A` and `a = 0`, so only the scale moves,
+      by a factor at most `exp (1 / 100)`. `M`, the line, its join
+      with `Θ_A` and `Θ_A` are at rest, and the cylinder and the
+      lead-in move outward, `(1 / ε) * ∂(log ρ)/∂τ ≥ 2` (*The speed*).
+      The crossing of the lead-in with the Struwe piece, the Struwe
+      piece and its join with the line move inward with the scale (the
+      cost of the growing scale in #13009), but by (4) they have no
+      weight in `handoverProfile` there, and where `B τ` has weight it
+      is its lead-in, below the crossing, or its line and `Θ_A`. The
+      width `h` is fixed, so `∂G/∂τ` is the weighted mean of the
+      `∂ρᵢ/∂τ` of the arguments that have weight
+      (`deriv_smoothedMin_weighted` in `τ`), and `0 ≤ ∂G/∂τ` at every
+      `Y` of every leaf of `Icc τ_A τ_A⁺`. Each of these leaves has the
+      pieces of `T_A` at a scale in `Icc δ (1.016 * δ)`, with (1), (4)
+      and (c), so it is in the sufficient form with `ε_A = 1 / 4` at
+      every `s ≥ 0` and has the bounds of *(G3) and (G4) for `T_A`*,
+      as `M` and `Θ_A` are fixed. So, with `σ = ε * (τ - τ_A)` as in
+      *The label* of #12998, `G σ s` is the square of the radius of
+      the leaf `τ_A + σ / ε` of `handoverProfile` at the height `√s`
+      in `y`, extended to `s < 0` by its value at `0`, where each
+      leaf is its cylinder. It has `G 0 = T_A` and meets (G1)–(G4) of
+      #12998 on `Icc 0 σ₁` with `ε_A = 1 / 4`, `s_A = 6 / 5` and
+      `θ_A = γ_e ^ 2`: (G1) on `Ioo (-1 / 1000) (σ₁ + 1 / 1000)`, as
+      `σ₁ + 1 / 1000 ≤ 0.00475 < 1 / 200` (`γ_e ≤ 1 / 200`); (G2) by the
+      above; (G3) as `Θ_A` is fixed; and (G4) as
+      `G σ s ≤ max ((41 * δ) ^ 2) ((s - 1) / 64) ≤ T_{θ_A} s ≤ T_{θ σ} s`.
+      Its speed is positive at every point,
+      `2 * G * k = s * ∂G/∂s - G + ∂G/∂σ > 0`, as `k ≥ min (3 / 2) (λ / 5)` with `λ > 0` off the cylinder.
+    - *What #13000 and #12998 can use.* `T_A`, the leaf at `τ_A`, whole,
+      and the moving family `G σ` from it of *The motion past `τ_A`*:
+      the leaves of `handoverProfile` relabelled, as #12998 takes them,
+      with (G1)–(G4) of #12998. Its outer part is that of #13009, the
+      line joined to `Θ_A`; no join beyond a radius `r_c`, and no
+      outer part of #13000, is needed. A leaf at rest has `k < 0`
       where `λ < 1` (*Why the start is a family, not one leaf* of
-      #12998), so only `M` can stay fixed, which it does on
-      `Icc τ_n τ_d⁺` with `k ≥ λ / 5`. Past `τ_d` the leaves of
-      `handoverProfile` do not meet `0 ≤ ∂G/∂σ` of (G2): `d` keeps
-      growing, so their line moves inward at a fixed `y`. So `G σ` is
-      not `handoverProfile` relabelled, but a motion of its own from
-      `T_A`, which #13071 designs: it moves the cylinder, the lead-in
-      and the line under the fixed `M`, outward, over `Icc 0 σ₁`, far
-      longer in labels than `Icc τ_d τ_d⁺`, keeping (1) and the
-      sufficient form, and keeps its standard part from `s_A` on and
-      (G4). There is room: (1) holds as long as the lead-in at
-      `u = 3.2` stays below `0.79 * δ`, a rise by a factor `1.02`,
-      while a cylinder that keeps `k ≥ 1 / 2` over
-      `σ₁ = 150 * γ_e ^ 2` rises by a factor `exp σ₁ ≤ 1.004`; the lower
-      part of the leaf keeps the sufficient form with room (`0.39` or
-      less against `1 / 2`); and `T_A` lies below `T_{θ_A}` with the room
-      `θ_A - (41 * δ) ^ 2` off its standard part.
+      #12998); here only `M`, the line and `Θ_A` are at rest past
+      `τ_A`, where `λ` is large, while the cylinder and the lead-in
+      move with the scale. What #13071 still has to give is the
+      statement of `G` in the form of #12998, the bounds that #12993
+      reads on its leaves, and a lower bound on `s * G' - G + ∂G/∂σ`
+      near the start.
     - *Sources.* `CieliebakEliashberg2012`, §4.7, Propositions 4.33 and
       4.34, with Lemma 4.31 for the Struwe piece, Lemma 4.19 and
       Remark 4.20 for the join of the line with the standard leaf, and
       Proposition 4.30 for margins read off a shape. The turn of
       constant curvature, its translation, the hand-over under the
-      moving family and the comparisons are this design's.
+      moving family, the stop of the slope and of the lead-in, and the
+      comparisons are this design's.
     - *Building issues*, in order, each with its blockers:
       - `rampTurnSq` and `rampTurn` with their `_def` lemmas, the values
         on `Iic y₀`, the two derivatives, the two-sided bounds, the
@@ -8438,18 +8536,22 @@ containing `ι '' closedBall 0 1`:
         arguments that have weight and `max (ρᵢ * ρᵢ'') 0` in place of
         `ρᵢ * ρᵢ''` (`ConvexShape/Margin.lean`), about 100 lines,
         blocked by the building issue of `isShapeLevelMarginAt_of_graph`.
-      - `handoverStartParam`, `handoverEndParam` and `handoverShift`
-        with their `_def` lemmas, the bounds on the scale and on `y_x`
-        on `Icc τ_m τ_d⁺`, the bounds of *The lower part of `O τ_d`*,
-        and the comparisons (a), (b), (c) and (1)–(3), with the
+      - `handoverStartParam`, `handoverStopParam`, `handoverStopLabel`,
+        `handoverLeafParam`, `handoverEndParam` and `handoverShift`
+        with their `_def` lemmas, the bounds on the scale, on `y_x` and
+        on `y_h` on `Icc τ_m τ_A⁺`, the bounds of *The lower part of `O τ_d`*,
+        and the comparisons (a), (b), (c) and (1)–(4), with the
         numerical bounds on `I` and `Ψ'` that they use
         (`Surround/HandoverProfile.lean`), about 400 lines, blocked by
         the first and by the first three building issues of #13009.
-      - `handoverProfile` and `handoverProfile_def`, smoothness, the
+      - `handoverBase` and `handoverBase_def`,
+        `handoverBase_eq_slopeProfile`, `handoverProfile` and
+        `handoverProfile_def`, smoothness, the
         agreement with `slopeProfile` on `Ioc τ_m τ_s`, the pieces of
         `T_A` and its sufficient form at every `s ≥ 0`, (G3) with
         `s_A = 6 / 5` and `T_A ≤ T_{θ_A}` for `θ_A ∈ Icc (γ_e ^ 2) (2 * γ_e ^ 2)`,
-        the margin, the speed and its second derivatives, as
+        the same for every leaf of `Icc τ_A τ_A⁺` with `0 ≤ ∂G/∂τ`
+        there, the margin, the speed and its second derivatives, as
         `exists_handoverProfile_bounds` and
         `exists_handoverProfile_motion` (same file), about 400 lines,
         blocked by the second and third, by the fourth and fifth
@@ -8823,7 +8925,7 @@ containing `ι '' closedBall 0 1`:
         it has weight*. This direct check confirms the speeds: by the
         sharp bound, `k ≥ 0` at every point already gives it.
         So at every `y` every leaf from `τ_g` on lies outside the leaf
-        at `τ_g` up to the dilation of its run, `T_A` at `τ_d` included.
+        at `τ_g` up to the dilation of its run, `T_A` included.
         The argument needs the rate `∂(d ^ 2)/∂υ` below
         `64 * 61.75 / (128 * 2.0001) ≈ 15.4`; the rate `64 / 5` of the
         schedule leaves room for the speed above.
@@ -8850,9 +8952,9 @@ containing `ι '' closedBall 0 1`:
         run.
         No ramp leaf `rampLeafSq (θ' + 1 / 128) 1` and no concave bend
         is needed.
-      - *The end.* At `τ_d` the leaf is the inner part of #13010 (the
-        cylinder and lead-in of `O τ_d` at the grown scale, and the
-        turn `M`), then from `y_j` the line of slope `2 / 3` over `y`
+      - *The end.* At `τ_A`, a short run past `τ_d`, the leaf is the
+        inner part of #13010 (the cylinder and lead-in of `O τ_d` at
+        the grown scale, and the turn `M`), then from `y_j` the line of slope `2 / 3` over `y`
         at the height `ℓ₁A`, up to its join with the standard leaf
         near `r_x ≤ 0.051`, and the standard leaf beyond. It is in the
         sufficient form of `isShapeLevelMarginAt_of_graph` with
@@ -8884,10 +8986,12 @@ containing `ι '' closedBall 0 1`:
         `λ ≤ 6 / 5` and the admissibility of the scale checked on its
         pieces; #13124 carried this out. In #13010 (#13125): `T_A` as in *The end* above, with
         the grown scale in the comparisons (1)–(3) and in the shift
-        bound on `Icc τ_d τ_d⁺`, and the line carried past `r_c`;
+        bound, and the line carried past `r_c`;
         #13125 carried this out, with the turn brought in by a
         translation in place of the fall of the line, which the route
-        no longer has.
+        no longer has, and with the slope and the lead-in stopped near
+        `τ_d`, so that `T_A` is reached at `τ_A`, a short run later,
+        and the family goes on from it outward.
       - *Sources.* `CieliebakEliashberg2012`, §4.7, Propositions 4.33
         and 4.34, Lemma 4.19 and Remark 4.20. The schedules, the
         reading of the bound as a dilation and the comparisons are this
