@@ -12801,9 +12801,9 @@ $\varepsilon$ with $\kappa'<1$, and the height
 critical points are nondegenerate (`hmorse`, carried by the
 diffeomorphism `Ψ`), and `Y` is gradient-like for it: at each point the
 inequality of Lemma 12 holds for $s'=e^{2\pi i k h}s$ with $\kappa'<1$
-(26c), which gives `IsGradientLikeAt` there for the metric pulled back
-along `Ψ`, and `isGradientLike_of_forall_isGradientLikeAt` makes it
-global. The function $\varphi$ tends to infinity at `∂W`, so near the
+(26c), with one constant, so `isGradientLike_comp_of_mul_le` makes `Y`
+gradient-like for the metric pulled back along `Ψ`. The function
+$\varphi$ tends to infinity at `∂W`, so near the
 boundary it is replaced by the height. The function $-\|s\circ q\|^2$,
 which extends continuously by `0`, is not smooth on `W`: `q` is a
 blow-down in the area coordinate, where the radius is a square root of
