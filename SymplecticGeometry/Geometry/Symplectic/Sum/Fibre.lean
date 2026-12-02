@@ -297,7 +297,7 @@ def collar (hδε : δ < ε) : Opens (f.complTube hδε) :=
 @[simp]
 theorem mem_collar_iff {hδε : δ < ε} {x : f.complTube hδε} :
     x ∈ f.collar hδε ↔ x ∈ range (f.collarMap hδε) := by
-  rw [collar, ← SetLike.mem_coe, ← Opens.carrier_eq_coe, IsLocalDiffeomorph.image_coe]
+  rw [collar, IsLocalDiffeomorph.mem_image_iff]
 
 theorem collarMap_mem_collar (hδε : δ < ε) (p : Q × annulus ℂ δ ε) :
     f.collarMap hδε p ∈ f.collar hδε :=
