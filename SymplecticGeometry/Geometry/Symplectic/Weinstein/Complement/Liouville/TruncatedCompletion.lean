@@ -93,8 +93,58 @@ private theorem exists_pos_lt_and_pi_mul_sq_lt_one {r : ℝ} (hr : 0 < r) :
   obtain ⟨ε, ⟨hεr, hkε⟩, hε⟩ := (h.and self_mem_nhdsWithin).exists
   exact ⟨ε, hε, hεr, hkε⟩
 
-/-- **The region outside a thin tube, glued to the tube.** Under the hypotheses of
-`exists_isStrongFilling_interior_diffeomorph_nonzeroOpens`, there are a compact manifold `W` with
+/-! ### The tube hypotheses
+
+The two theorems below share the following hypotheses, section variables that both include:
+* `hn`: `E` has dimension `n + 1`;
+* `hk`: `0 < k`;
+* `hα`, `hασ`: `α` is a connection form on `P` with curvature `-2π σ`;
+* `hcurv`, `hτ`: `τ` is a nondegenerate form on `B`, and `k` times the curvature of the
+  pulled-back connection is `-2π k τ`;
+* `hΨ`: the tube `Ψ` is symplectic on its source, from the model form to `σ`;
+* `hs`, `h0`, `hzero`: the section `s` is smooth and vanishes exactly on the image under `Ψ`
+  of the zero section;
+* `hσ`: `σ` is nondegenerate on `nonzeroOpens hs`;
+* `hh`: the function `h` is smooth on `nonzeroOpens hs`;
+* `hr₁`, `hbandr`, `hprim`: `0 < r₁`, the pairs `(φ, r)` with `|r| < r₁` lie in
+  `polarQuotientOpens`, and at those with `0 < r < r₁` the map `tubePolarMap` pulls
+  `λ' = zeroSetPrimitive α k hα hs - dh` back to `spherePrimitive`, as in Giroux's Lemma 7
+  (`exists_zeroSetPrimitive_sub_mfderiv_eq_spherePrimitive`). -/
+
+variable {n : ℕ}
+  (hn : Module.finrank ℝ E = n + 1)
+  (hk : 0 < k) (hα : IsCircleConnectionForm α) (hασ : hα.curvature = -(2 * π) • σ)
+  {τ : SmoothForm IB B ℝ 2}
+  (hcurv : (k : ℝ) • (hα.mpullback_pullbackLift f).curvature = -(2 * π * k) • τ)
+  (hτ : SmoothTwoForm.IsNondegenerate τ)
+  (hΨ : SmoothTwoForm.IsSymplecticMapOn
+      (SmoothForm.mpullback (Subtype.val : discBundleOpens ((f : B → M) *ᵖ P) k → _)
+        contMDiff_subtypeVal
+        (modelForm k τ (isConnectionForm_mapCoeff_iff.2 (hα.mpullback_pullbackLift f)))) σ Ψ
+      Ψ.source)
+  (hs : ContMDiff I (I.prod 𝓘(ℝ, PowerModel k)) ∞
+    fun x ↦ TotalSpace.mk' (PowerModel k) x (s x))
+  (h0 : ∀ b, s (Ψ (discBundleZeroSection IB ((f : B → M) *ᵖ P) k b)) = 0)
+  (hzero : ∀ x, s x = 0 → ∃ b, Ψ (discBundleZeroSection IB ((f : B → M) *ᵖ P) k b) = x)
+  (hσ : SmoothTwoForm.IsNondegenerate
+    (SmoothForm.mpullback (Subtype.val : nonzeroOpens hs → M) contMDiff_subtypeVal σ))
+  {h : M → ℝ} (hh : ContMDiffOn I 𝓘(ℝ) ∞ h (nonzeroOpens hs)) {r₁ : ℝ} (hr₁ : 0 < r₁)
+  (hbandr : {p : ManifoldTotalSpace Circle
+          (Fiber ℂ (PowerModel k) (PowerBundle ((f : B → M) *ᵖ P) k) ℂ) × ℝ | |p.2| < r₁} ⊆
+        polarQuotientOpens Ψ hs h0)
+  (hprim : ∀ (p : polarQuotientOpens Ψ hs h0) (hp : 0 < p.val.2), p.val.2 < r₁ →
+        ∀ v : TangentSpace ((IB.prod (𝓡 1)).prod 𝓘(ℝ)) p,
+          (zeroSetPrimitive α k hα hs).val
+              ⟨tubePolarMap Ψ hs h0 p, tubePolarMap_mem_nonzeroOpens hs h0 hp.ne'⟩
+              ![mfderiv ((IB.prod (𝓡 1)).prod 𝓘(ℝ)) I (tubePolarMap Ψ hs h0) p v] -
+            (show ℝ from mfderiv I 𝓘(ℝ) h (tubePolarMap Ψ hs h0 p)
+              (mfderiv ((IB.prod (𝓡 1)).prod 𝓘(ℝ)) I (tubePolarMap Ψ hs h0) p v)) =
+          (spherePrimitive k (hα.mpullback_pullbackLift f)).val p ![v])
+
+include hn hk hα hασ hcurv hτ hΨ hs h0 hzero hσ hh hr₁ hbandr hprim
+
+/-- **The region outside a thin tube, glued to the tube.** Under the tube hypotheses of
+this section, there are a compact manifold `W` with
 boundary, modelled on the half-space of dimension `n + 1`, a strong filling `(W, σ_W, Y)` with
 `U = univ`, a radius `0 < ε < r₁` with `π k ε² < 1`, a continuous map `ι : W → M` with values in
 `nonzeroOpens hs` and a diffeomorphism `e` of the circle bundle `S` of
@@ -107,35 +157,7 @@ boundary, modelled on the half-space of dimension `n + 1`, a strong filling `(W,
   together with that image covers `nonzeroOpens hs`;
 * as a map to `nonzeroOpens hs`, `ι` is smooth, pulls the restriction of `σ` back to `σ_W`, and
   its differential sends `Y` to the corrected Liouville field `correctedLiouvilleField`. -/
-theorem exists_isStrongFilling_tubeExterior {n : ℕ}
-    (hn : Module.finrank ℝ E = n + 1)
-    (hk : 0 < k) (hα : IsCircleConnectionForm α) (hασ : hα.curvature = -(2 * π) • σ)
-    {τ : SmoothForm IB B ℝ 2}
-    (hcurv : (k : ℝ) • (hα.mpullback_pullbackLift f).curvature = -(2 * π * k) • τ)
-    (hτ : SmoothTwoForm.IsNondegenerate τ)
-    (hΨ : SmoothTwoForm.IsSymplecticMapOn
-        (SmoothForm.mpullback (Subtype.val : discBundleOpens ((f : B → M) *ᵖ P) k → _)
-          contMDiff_subtypeVal
-          (modelForm k τ (isConnectionForm_mapCoeff_iff.2 (hα.mpullback_pullbackLift f)))) σ Ψ
-        Ψ.source)
-    (hs : ContMDiff I (I.prod 𝓘(ℝ, PowerModel k)) ∞
-      fun x ↦ TotalSpace.mk' (PowerModel k) x (s x))
-    (h0 : ∀ b, s (Ψ (discBundleZeroSection IB ((f : B → M) *ᵖ P) k b)) = 0)
-    (hzero : ∀ x, s x = 0 → ∃ b, Ψ (discBundleZeroSection IB ((f : B → M) *ᵖ P) k b) = x)
-    (hσ : SmoothTwoForm.IsNondegenerate
-      (SmoothForm.mpullback (Subtype.val : nonzeroOpens hs → M) contMDiff_subtypeVal σ))
-    {h : M → ℝ} (hh : ContMDiffOn I 𝓘(ℝ) ∞ h (nonzeroOpens hs)) {r₁ : ℝ} (hr₁ : 0 < r₁)
-    (hbandr : {p : ManifoldTotalSpace Circle
-            (Fiber ℂ (PowerModel k) (PowerBundle ((f : B → M) *ᵖ P) k) ℂ) × ℝ | |p.2| < r₁} ⊆
-          polarQuotientOpens Ψ hs h0)
-    (hprim : ∀ (p : polarQuotientOpens Ψ hs h0) (hp : 0 < p.val.2), p.val.2 < r₁ →
-          ∀ v : TangentSpace ((IB.prod (𝓡 1)).prod 𝓘(ℝ)) p,
-            (zeroSetPrimitive α k hα hs).val
-                ⟨tubePolarMap Ψ hs h0 p, tubePolarMap_mem_nonzeroOpens hs h0 hp.ne'⟩
-                ![mfderiv ((IB.prod (𝓡 1)).prod 𝓘(ℝ)) I (tubePolarMap Ψ hs h0) p v] -
-              (show ℝ from mfderiv I 𝓘(ℝ) h (tubePolarMap Ψ hs h0 p)
-                (mfderiv ((IB.prod (𝓡 1)).prod 𝓘(ℝ)) I (tubePolarMap Ψ hs h0) p v)) =
-            (spherePrimitive k (hα.mpullback_pullbackLift f)).val p ![v]) :
+theorem exists_isStrongFilling_tubeExterior :
     ∃ (W : Type u) (_ : TopologicalSpace W) (_ : ChartedSpace (EuclideanHalfSpace (n + 1)) W)
       (_ : IsManifold (𝓡∂ (n + 1)) ∞ W) (_ : T2Space W) (_ : CompactSpace W)
       (_ : CompactSpace ((𝓡∂ (n + 1)).boundary W))
@@ -224,35 +246,7 @@ map `q : W → M`, a diffeomorphism `e` of the boundary of `W` onto the circle b
 * `Ψ'` pulls `λ'` back to the restriction of `ι_Y σ_W` to the interior;
 * on the boundary, `q x = Ψ (discBundlePolar (e x, 0))`, the image of the zero section over
   the base point of `e x`. -/
-theorem exists_isStrongFilling_interior_diffeomorph_nonzeroOpens {n : ℕ}
-    (hn : Module.finrank ℝ E = n + 1)
-    (hk : 0 < k) (hα : IsCircleConnectionForm α) (hασ : hα.curvature = -(2 * π) • σ)
-    {τ : SmoothForm IB B ℝ 2}
-    (hcurv : (k : ℝ) • (hα.mpullback_pullbackLift f).curvature = -(2 * π * k) • τ)
-    (hτ : SmoothTwoForm.IsNondegenerate τ)
-    (hΨ : SmoothTwoForm.IsSymplecticMapOn
-        (SmoothForm.mpullback (Subtype.val : discBundleOpens ((f : B → M) *ᵖ P) k → _)
-          contMDiff_subtypeVal
-          (modelForm k τ (isConnectionForm_mapCoeff_iff.2 (hα.mpullback_pullbackLift f)))) σ Ψ
-        Ψ.source)
-    (hs : ContMDiff I (I.prod 𝓘(ℝ, PowerModel k)) ∞
-      fun x ↦ TotalSpace.mk' (PowerModel k) x (s x))
-    (h0 : ∀ b, s (Ψ (discBundleZeroSection IB ((f : B → M) *ᵖ P) k b)) = 0)
-    (hzero : ∀ x, s x = 0 → ∃ b, Ψ (discBundleZeroSection IB ((f : B → M) *ᵖ P) k b) = x)
-    (hσ : SmoothTwoForm.IsNondegenerate
-      (SmoothForm.mpullback (Subtype.val : nonzeroOpens hs → M) contMDiff_subtypeVal σ))
-    {h : M → ℝ} (hh : ContMDiffOn I 𝓘(ℝ) ∞ h (nonzeroOpens hs)) {r₁ : ℝ} (hr₁ : 0 < r₁)
-    (hbandr : {p : ManifoldTotalSpace Circle
-            (Fiber ℂ (PowerModel k) (PowerBundle ((f : B → M) *ᵖ P) k) ℂ) × ℝ | |p.2| < r₁} ⊆
-          polarQuotientOpens Ψ hs h0)
-    (hprim : ∀ (p : polarQuotientOpens Ψ hs h0) (hp : 0 < p.val.2), p.val.2 < r₁ →
-          ∀ v : TangentSpace ((IB.prod (𝓡 1)).prod 𝓘(ℝ)) p,
-            (zeroSetPrimitive α k hα hs).val
-                ⟨tubePolarMap Ψ hs h0 p, tubePolarMap_mem_nonzeroOpens hs h0 hp.ne'⟩
-                ![mfderiv ((IB.prod (𝓡 1)).prod 𝓘(ℝ)) I (tubePolarMap Ψ hs h0) p v] -
-              (show ℝ from mfderiv I 𝓘(ℝ) h (tubePolarMap Ψ hs h0 p)
-                (mfderiv ((IB.prod (𝓡 1)).prod 𝓘(ℝ)) I (tubePolarMap Ψ hs h0) p v)) =
-            (spherePrimitive k (hα.mpullback_pullbackLift f)).val p ![v]) :
+theorem exists_isStrongFilling_interior_diffeomorph_nonzeroOpens :
     ∃ (W : Type u) (_ : TopologicalSpace W) (_ : ChartedSpace (EuclideanHalfSpace (n + 1)) W)
       (_ : IsManifold (𝓡∂ (n + 1)) ∞ W) (_ : CompactSpace W)
       (σW : SmoothTwoForm (𝓡∂ (n + 1)) W) (Y : Π x, TangentSpace (𝓡∂ (n + 1)) x) (q : C(W, M))
