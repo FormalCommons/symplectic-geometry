@@ -11833,8 +11833,8 @@ containing `ι '' closedBall 0 1`:
     `ε` and `a₀`, the largest `a₁`, `G` and `B`), four uses of
     `IsMarginLeafFamily.piecewise` give
     `IsMarginLeafFamily ρ_ch u₁ u₃ γ ε a₀ a₁ G B`. The values of these
-    constants in powers of `γ` are those of the next item (#13183), and
-    on `S ∘ ϖ₀` are for #13194.
+    constants in powers of `γ` are those of the next item (#13183),
+    `S ∘ ϖ₀` included.
   - *The one `T`.* `T u s = if u ≤ c₁ then rampLeafSq A_J u s else ρ_ch u 0 ^ 2`.
     - `hρT` with `σ₀ = u₀ / 256`: up to `c₁` it holds at every `R` by the
       definition of `rampFamily`; past `c₁` every leaf is a cylinder for
@@ -11920,8 +11920,8 @@ containing `ι '' closedBall 0 1`:
       `φ w = sqrtBendLabel α γ ℓ w ^ 2`, `ϖ₀' = 1 / φ' (ϖ₀ u)` and
       `ϖ₀'' = -φ'' (ϖ₀ u) / φ' (ϖ₀ u) ^ 3`, from the API of `ϖ₀` (the
       first building issue of *The join `M`–`S` as a family of the chain
-      (#12794)*), give `b₀`, `b₁` and `κ`; the rise of `B` by
-      `κ / (b₀ ^ 2 * a₀)` is for #13194.
+      (#12794)*), give `b₀`, `b₁` and `κ`, and the next item (#13183)
+      bounds the rise of `B` by `κ / (b₀ ^ 2 * a₀)`.
     - In `Analysis/Calculus/ContDiff/Piecewise.lean`, beside
       `contDiffOn_ite_le_of_eqOn`, its form for a function of the label
       and a second variable, cut in the label, for `F` a normed space:
@@ -11981,9 +11981,30 @@ containing `ι '' closedBall 0 1`:
       (γ ^ (2 * N_Δ + 9) * a ^ 2 * Δ ^ 2)`, with `a = log (ℓ̂₁ / ℓ̂₀)` and
       `μ = log (δ₀ / δ₀')` as there.
     - `S = bendSqrtFamily δ₀' α γ ℓ` on `Icc 0 w₂` in its own label `w`,
-      the chain's label of the leaf `w` being `sqrtBendLabel α γ ℓ w ^ 2`,
       by `exists_bendSqrtFamily_margin`: `ε = γ ^ 2 / 13`, `G = 2 / γ`,
-      `B = C / (γ ^ 8 * ℓ ^ 4) ≤ C / γ ^ 8`, as `ℓ ≥ 1`.
+      `B = C / (γ ^ 8 * ℓ ^ 4)` and `a₀ = α * γ ^ 4 * ℓ ^ 2 / 70`. The
+      chain takes it in its own labels, as `S ∘ ϖ₀` on the labels `u`
+      with `ϖ₀ u ∈ Icc 0 w₂`, by `IsMarginLeafFamily.comp` with
+      `ψ = ϖ₀` (*One level function for the whole chain (#13182)*),
+      which keeps `ε` and `G` and gives `B + κ / (b₀ ^ 2 * a₀)`. With
+      `φ w = sqrtBendLabel α γ ℓ w ^ 2`, `ℓ̂ = ℓ * (1 - η * q)` and
+      `q w = exp (-α * γ ^ 2 * w)`:
+      - `ℓ̂' = α * γ ^ 2 * ℓ * η * q` and `ℓ̂'' = -α * γ ^ 2 * ℓ̂'`, so
+        `φ' = 2 * ℓ ^ 2 * η * α * γ ^ 2 * q * (1 - η * q)` and
+        `φ'' = 2 * ℓ̂' * (ℓ̂' - α * γ ^ 2 * ℓ̂)`. As `η * q ≤ 1 / 100`
+        (`ℓ̂ ≥ 99 * ℓ / 100`), `|ℓ̂' - α * γ ^ 2 * ℓ̂| ≤ α * γ ^ 2 * ℓ̂`,
+        so `|φ''| ≤ α * γ ^ 2 * φ'`.
+      - On `Icc 0 w₂`, `q ≥ exp (-α * γ ^ 2 * w₂) ≥ √(7 / 8)` by
+        `2 * α * γ ^ 2 * w₂ ≤ log (8 / 7)`, so `φ'` lies in
+        `Icc (7 / 4 * m) (2 * m)` with `m = ℓ ^ 2 * η * α * γ ^ 2 > 0`.
+      - So `ϖ₀' = 1 / φ' (ϖ₀ u)` lies in `Icc b₀ b₁` with
+        `b₀ = 1 / (2 * m)` and `b₁ = 4 / (7 * m)`, and
+        `|ϖ₀''| = |φ'' (ϖ₀ u)| / φ' (ϖ₀ u) ^ 3 ≤ α * γ ^ 2 / φ' (ϖ₀ u) ^ 2`
+        is at most `κ = α * γ ^ 2 * b₁ ^ 2`.
+      - Then `κ / (b₀ ^ 2 * a₀) = 4480 / (49 * γ ^ 2 * ℓ ^ 2)`, at most
+        `92 / γ ^ 2`, as `ℓ ≥ 1`: `α` and `η` cancel. So `S ∘ ϖ₀` has
+        `ε = γ ^ 2 / 13`, `G = 2 / γ` and
+        `B ≤ C / γ ^ 8 + 92 / γ ^ 2 ≤ (C + 92) / γ ^ 8`.
 
     Where two families share a label they share the leaf (*The labels
     of the chain* in the item of #12796, *The end leaves* in that of
@@ -12025,16 +12046,22 @@ containing `ι '' closedBall 0 1`:
     `C_A` only, and `n` equal to `2 * n_c - 4` on `N`,
     `N_J + 2 * n_c - 3` on `N`–`M`, `10` on `M`,
     `4 * N_Δ + 2 * n_δ + 2 * n_a + 2 * n_c + 10` on `M`–`S` and `8` on
-    `S`.
+    `S ∘ ϖ₀`, whose `C'` is `C + 92`.
   - *The worst exponents.* Let `N_B` be the largest of these five
-    exponents and `C_B ≥ 1` the largest of the five `C'`. As
+    exponents and `C_B ≥ 1` the largest of the five `C'`, that of
+    `S ∘ ϖ₀` among them: the one application of the level lemma takes
+    the common `B`, so the rise of `B` on `S ∘ ϖ₀` reaches `Λ` on every
+    family, not only on `S`. As
     `γ ^ 2 / 13 ≤ 1 / 3` and `1 ≤ 2 / γ`, `IsMarginLeafFamily.mono`
-    gives, for each family on its labels and with its own speeds,
+    gives, for each family on its labels in the chain (`S ∘ ϖ₀` for `S`)
+    and with its own speeds,
     `IsMarginLeafFamily ρ u₁ u₂ γ (γ ^ 2 / 13) a₀ a₁ (2 / γ) (C_B / γ ^ N_B)`.
     So on every leaf of the chain: `ε ≥ γ ^ 2 / 13`, `G ≤ 2 / γ` and
     `B ≤ C_B / γ ^ N_B`.
-  - *The ratio on `N`, the joins and `M`*, whose level function is the
-    `H` of the level lemma applied to the statement. At `R > 0`,
+  - *The ratio on every family*, whose level function is the one `H`
+    of the level lemma applied to the glued family of *One level
+    function for the whole chain (#13182)*, `S ∘ ϖ₀` in place of `S`.
+    At `R > 0`,
     `0 ≤ c = ρ * ρ' / R ≤ G ^ 2 = 4 / γ ^ 2` (`hF.deriv_nonneg`,
     `hF.mul_deriv_le`), and at `R = 0` by continuity, as `H` is `C¹`
     and `0 < Hₜ` there. The last conjunct of the level lemma holds at
@@ -12042,40 +12069,12 @@ containing `ι '' closedBall 0 1`:
     `Λ ≤ 4 * (1 + 4 / γ ^ 2) + 384 * C_B / γ ^ (N_B + 2) ≤
     404 * C_B / γ ^ (N_B + 2)`, and `6 * |c| + 3 ≤ 27 / γ ^ 2` is below
     that. So `ε / max Λ (6 * |c| + 3) ≥ γ ^ (N_B + 4) / (5252 * C_B)`.
-  - *The ratio on `S`, through the label change.* The level function of
-    the chain on `S` is `-L (-H_S)`, with `L w = sqrtBendLabel α γ ℓ w ^ 2`
-    and `H_S` that of the level lemma for `S`, `-w` on the leaf `w`.
-    Write `Ψ_S = H_S ∘ shape`, so that `Ψ = -L (-Ψ_S)`.
-    - `L' = 2 * ℓ̂ * ℓ̂' > 0`, so `Ψ` and `Ψ_S` have the same complex
-      tangencies, and on them the Levi form of `Ψ` is `L'` times that
-      of `Ψ_S`: the term of `L''` is a multiple of `|∂Ψ_S v| ^ 2`, which
-      vanishes there. But `D²Ψ = L' * D²Ψ_S - L'' * DΨ_S ⊗ DΨ_S`, so
-      the ratio of `Ψ` is at least
-      `ε / (max Λ (6 * |c| + 3) + (|L''| / L') * ‖DΨ_S‖ ^ 2 / Hₜ)`, with
-      `ε`, `Λ`, `c` and `Hₜ` those of `H_S`.
-    - With `ℓ̂ = ℓ * (1 - η * q)` and `q w = exp (-α * γ ^ 2 * w)`,
-      `ℓ̂'' = -α * γ ^ 2 * ℓ̂'`, so
-      `|L''| / L' ≤ ℓ̂' / ℓ̂ + α * γ ^ 2 ≤ 2 * α * γ ^ 2`.
-    - `‖DΨ_S‖ ^ 2 ≤ 9 * Hₜ * P` (`norm_fderiv_comp_shape_le`), with
-      `P = Hₜ * (√s * |c| + √t) ^ 2`. At `R > 0`,
-      `P = t * Hₜ * (1 + |ρ'|) ^ 2`
-      (`sqrt_mul_abs_div_add_sqrt_eq_mul_one_add_abs_deriv`), and at
-      `R = 0`, where `s = 0`, `P = t * Hₜ`. So the first interval of
-      the level lemma, `t * Hₜ ≤ 1 / (2 * a₀) = 35 / (α * γ ^ 4 * ℓ ^ 2)`,
-      and `0 ≤ ρ' ≤ 2 / γ` give `P ≤ 315 / (α * γ ^ 6 * ℓ ^ 2)`, by
-      `1 + 2 / γ ≤ 3 / γ`, at both. This answers the approving review
-      of #12616 on the points with `R = 0`.
-    - So the extra term is at most `5670 / γ ^ 4`: `α` cancels, as
-      the speeds of `S` scale with it, and `ℓ ≥ 1`. The ratio on `S` is
-      at least `γ ^ (N_B + 4) / (13 * (404 * C_B + 5670))`.
-
-    This uses the interval of `t * Hₜ`, which item 7 of #12632 keeps,
-    and not the interval of `P`. That the glued level function has the
-    derivatives of `-L (-H_S)` on the leaves of `S` is the gluing's
-    (#13182).
+    `S` is treated as the others: no level function is relabelled, so
+    `D²Ψ` gains no term in `DΨ ⊗ DΨ`, and the bound reads neither the
+    interval of `t * Hₜ` nor that of `P`.
   - *What the margin gets from the leaves.* At every point of `H γ` on
     a leaf of the chain, below `√t₁`, the margin of item 1 of #12632
-    holds with `c = 1 / (80000 * C_B)` and `N = N_B + 4`, both fixed
+    holds with `c = 1 / (5252 * C_B)` and `N = N_B + 4`, both fixed
     by the exponents `N_J`, `N_Δ`, `n_c`, `n_δ`, `n_a` and the
     constants of the statements. `C` and `N` of
     `exists_modelSurround_margin` are then the worse of these and of
@@ -12088,8 +12087,10 @@ containing `ι '' closedBall 0 1`:
       (*The second product*) still offer: item 7 of #12632 drops it;
     - not the criterion of #12592, nor the density condition, `K` or
       `K'` (item 2 of #12632);
-    - not the speeds `a₀`, `a₁`, except `a₀` of `S` through its label
-      change.
+    - not the speeds `a₀`, `a₁`, except `a₀` of `S`, which enters the
+      `B` of `S ∘ ϖ₀`;
+    - not the interval of `t * Hₜ`, which the level lemma states and
+      item 7 of #12632 keeps.
   - *The `a` of `exists_modelSurround_margin`.* None of the five
     statements and none of the conditions involves it, so these bounds
     hold for every `a` and the chain carries it, as the approving
@@ -12098,8 +12099,8 @@ containing `ι '' closedBall 0 1`:
     `log (ℓ̂₁ / ℓ̂₀)`, another number.
   - *Sources.* `CieliebakEliashberg2012`, §4.7, Propositions 4.33 and
     4.34: the leaves of the model handle, with a margin of order
-    `γ ^ 6` on each. The exponents across the chain and the bound
-    through the label change of `S` are this design's.
+    `γ ^ 6` on each. The exponents across the chain and the bound on
+    `S ∘ ϖ₀` are this design's.
 
   *Whether `M` exists (#12624).* No. For `γ` small enough, given the
   powers involved, no family of leaves with the labels of the chain meets
@@ -12284,8 +12285,9 @@ containing `ι '' closedBall 0 1`:
      `mul_norm_sq_le_re_leviForm_comp_shape` (its item 8): no step of
      this route uses them, and that lemma need not be built. 14d8a, the
      interval of `t * Hₜ` in `IsMarginLeafFamily.exists_shapeLevel` and
-     `isManifoldStrictlyPlurisubharmonicAt_comp_modelChart_symm` stay,
-     used as before (14d19 uses the last for `modelLevel k m`).
+     `isManifoldStrictlyPlurisubharmonicAt_comp_modelChart_symm` stay
+     (14d19 uses the last for `modelLevel k m`), though the bounds
+     across the chain (#13183) no longer read the interval of `t * Hₜ`.
   8. *Building issues*, beside those of the chain:
      - `isManifoldLeviPosLevelAt_comp_modelChart_symm`
        (`Surround/ChartLeviForm.lean`, row 14d15a), about 250 lines,
