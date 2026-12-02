@@ -10,8 +10,10 @@ public import TauCeti.Geometry.Manifold.VectorBundle.CauchyRiemann.Basic
 public import TauCeti.Geometry.Manifold.VectorBundle.CauchyRiemann.Trivial.Basic
 public import SymplecticGeometry.Analysis.Normed.Operator.ComplexLinearPart
 public import Mathlib.Topology.VectorBundle.Riemannian
+public import TauCeti.Geometry.Manifold.VectorBundle.CauchyRiemann.ZeroOne.Basic
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.CauchyRiemann.Basic
 import SymplecticGeometry.Geometry.Symplectic.Complex.InnerProductSpace
+import TauCeti.Geometry.Manifold.VectorBundle.SectionAlongMap.Regularity
 
 /-!
 # The `(1,0)`-part of a one-form
@@ -36,6 +38,12 @@ For a covariant derivative `D` on `V` and a section `s`, the one-form `η = D s 
 Both parts of a one-form with values in a product `V x × W x` are taken componentwise
 (`TauCeti.SmoothAlmostComplexStructure.oneZeroPart_prod`,
 `TauCeti.SmoothAlmostComplexStructure.zeroOnePart_prod`).
+
+As a map of the total space of the hom bundle of `V`-valued one-forms to itself, the
+`(1,0)`-projection is smooth
+(`TauCeti.SmoothAlmostComplexStructure.contMDiff_totalSpace_oneZeroPart`), as the difference of
+the identity and Tau Ceti's smooth `(0,1)`-projection
+`TauCeti.SmoothAlmostComplexStructure.contMDiff_totalSpace_zeroOnePart`.
 
 For a metric on `T_x M` for which `j x` preserves norms, each part of a one-form has operator norm
 at most that of the one-form (`TauCeti.SmoothAlmostComplexStructure.norm_oneZeroPart_le`,
@@ -86,6 +94,8 @@ the proof of Lemma 12 of [Giroux2017].
 * `TauCeti.SmoothAlmostComplexStructure.oneZeroPart_add_zeroOnePart`: `η^{1,0} + η^{0,1} = η`.
 * `TauCeti.SmoothAlmostComplexStructure.zeroOnePart_oneZeroPart`: the `(1,0)`-part has no
   `(0,1)`-part.
+* `TauCeti.SmoothAlmostComplexStructure.contMDiff_totalSpace_oneZeroPart`: the `(1,0)`-projection
+  is smooth on the total space of the bundle of one-forms.
 * `TauCeti.SmoothAlmostComplexStructure.norm_oneZeroPart_smulRight`,
   `TauCeti.SmoothAlmostComplexStructure.norm_zeroOnePart_smulRight`: the operator norms of the
   two parts of a rank-one form `η ⊗ w`.
@@ -437,5 +447,29 @@ theorem norm_zeroOnePart_le (hj : ∀ v : TangentSpace I x, ‖j x v‖ = ‖v�
     (fun w ↦ by simp [norm_smul]) η
 
 end Normed
+
+section Smooth
+
+open Bundle
+
+variable {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F] [NormedSpace ℂ F]
+  [IsScalarTower ℝ ℂ F] [TopologicalSpace (TotalSpace F V)] [FiberBundle F V]
+  [VectorBundle ℝ F V] [VectorBundle ℂ F V]
+
+/-- The `(1,0)`-projection is a `C^n` map, for `n ≤ ∞`, of the total space of the real hom bundle
+of `V`-valued one-forms to itself. -/
+theorem contMDiff_totalSpace_oneZeroPart {n : ℕ∞ω} (hn : n ≤ ∞) :
+    ContMDiff (I.prod 𝓘(ℝ, E →L[ℝ] F)) (I.prod 𝓘(ℝ, E →L[ℝ] F)) n
+      (fun p : TotalSpace (E →L[ℝ] F) (fun x ↦ TangentSpace I x →L[ℝ] V x) ↦
+        TotalSpace.mk' (E →L[ℝ] F)
+          (E := fun x ↦ TangentSpace I x →L[ℝ] V x) p.proj (j.oneZeroPart p.snd)) := by
+  have hid : ContMDiff (I.prod 𝓘(ℝ, E →L[ℝ] F)) (I.prod 𝓘(ℝ, E →L[ℝ] F)) n
+      (fun p : TotalSpace (E →L[ℝ] F) (fun x ↦ TangentSpace I x →L[ℝ] V x) ↦
+        TotalSpace.mk' (E →L[ℝ] F)
+          (E := fun x ↦ TangentSpace I x →L[ℝ] V x) p.proj p.snd) := contMDiff_id
+  refine (hid.sub_sectionAlong (j.contMDiff_totalSpace_zeroOnePart hn)).congr fun p ↦ ?_
+  rw [oneZeroPart_eq_sub_zeroOnePart]
+
+end Smooth
 
 end TauCeti.SmoothAlmostComplexStructure

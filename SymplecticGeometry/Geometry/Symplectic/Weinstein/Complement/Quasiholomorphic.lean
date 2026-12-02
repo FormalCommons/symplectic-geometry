@@ -10,6 +10,7 @@ public import SymplecticGeometry.Geometry.Manifold.VectorBundle.CauchyRiemann.On
 public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 public import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.Power.UnitFrame
 import Mathlib.Analysis.InnerProductSpace.Dual
+import SymplecticGeometry.Topology.VectorBundle.Hom
 import SymplecticGeometry.Analysis.InnerProductSpace.Basic
 import SymplecticGeometry.Analysis.Normed.Operator.BoundedSMul
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.Log
@@ -148,6 +149,13 @@ in `AsymptoticallyHolomorphic/Power/UnitFrame.lean`).
   point, and
   `SymplecticGeometry.IsQuasiholomorphic.mvfderiv_neg_log_norm_eq_zero_iff_oneZeroPart_eq_zero`:
   for such a section with `κ < 1`, the critical points of `-log ‖s‖` are the zeros of `∂ s`.
+* `SymplecticGeometry.continuous_oneZeroPart_powerConnection`: for a smooth section `s`, the
+  `(1,0)`-part `∂ s` is a continuous section of the bundle of one-forms.
+* `SymplecticGeometry.exists_mem_nhdsSet_forall_le_norm_oneZeroPart_powerConnection`: for a
+  continuous Riemannian metric, if `∂ s` vanishes nowhere on a compact set `K`, then `‖∂ s‖` is
+  bounded below by a positive constant on a neighbourhood of `K`, by the lower semicontinuity of
+  the operator norm (`IsCompact.exists_forall_le_norm_bundle`). With `K` the zero set of `s`,
+  this is the first step of the proof of Giroux's Proposition 13.
 
 ## References
 
@@ -569,6 +577,40 @@ theorem IsQuasiholomorphic.mvfderiv_neg_log_norm_eq_zero_iff_oneZeroPart_eq_zero
   mvfderiv_neg_log_norm_eq_zero_iff_oneZeroPart_eq_zero_of_norm_zeroOnePart_le (hs x) hκ₁ hd hx
 
 /-! ### The Liouville field of `λ_s` -/
+
+section LowerBound
+
+variable [FiniteDimensional ℝ E]
+
+omit [RiemannianBundle (fun x : M ↦ TangentSpace I x)] in
+/-- For a connection form `α` and a smooth section `s` of `PowerBundle P k`, the `(1,0)`-part
+`x ↦ ∂ s(x) = J.oneZeroPart (powerConnection α k s x)` is a continuous section of the bundle of
+`PowerBundle P k`-valued one-forms. -/
+theorem continuous_oneZeroPart_powerConnection (hα : IsCircleConnectionForm α)
+    (hs : ContMDiff I (I.prod 𝓘(ℝ, PowerModel k)) ∞
+      fun y ↦ TotalSpace.mk' (PowerModel k) y (s y)) :
+    Continuous fun x ↦ TotalSpace.mk' (E →L[ℝ] PowerModel k)
+      (E := fun y ↦ TangentSpace I y →L[ℝ] PowerBundle P k y) x
+      (J.oneZeroPart (powerConnection α k s x)) := by
+  have hD := (contMDiffCovariantDerivative_powerConnection α k hα).contMDiff.contMDiff
+    (σ := s) (by simpa using hs.contMDiffOn)
+  rw [contMDiffOn_univ] at hD
+  exact ((J.contMDiff_totalSpace_oneZeroPart le_rfl).comp hD).continuous
+
+/-- **A lower bound on `∂ s` near a compact set.** For a continuous Riemannian metric on `M`, a
+connection form `α` and a smooth section `s` of `PowerBundle P k`, if the `(1,0)`-part
+`∂ s(x) = J.oneZeroPart (powerConnection α k s x)` vanishes at no point of a compact set `K`, then
+there are a neighbourhood `U` of `K` and `m > 0` with `m ≤ ‖∂ s(x)‖` for every `x ∈ U`. -/
+theorem exists_mem_nhdsSet_forall_le_norm_oneZeroPart_powerConnection
+    [IsContinuousRiemannianBundle E (fun x : M ↦ TangentSpace I x)]
+    (hα : IsCircleConnectionForm α)
+    (hs : ContMDiff I (I.prod 𝓘(ℝ, PowerModel k)) ∞
+      fun y ↦ TotalSpace.mk' (PowerModel k) y (s y))
+    {K : Set M} (hK : IsCompact K) (h0 : ∀ x ∈ K, J.oneZeroPart (powerConnection α k s x) ≠ 0) :
+    ∃ U ∈ 𝓝ˢ K, ∃ m > 0, ∀ x ∈ U, m ≤ ‖J.oneZeroPart (powerConnection α k s x)‖ :=
+  hK.exists_forall_le_norm_bundle (b := id) (continuous_oneZeroPart_powerConnection hα hs) h0
+
+end LowerBound
 
 section LiouvilleField
 
