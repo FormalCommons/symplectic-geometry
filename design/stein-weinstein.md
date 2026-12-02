@@ -7176,6 +7176,165 @@ containing `ι '' closedBall 0 1`:
         `0 ≤ ∂G/∂Y`), by the `lineSqrtJoin` building issue of #12886
         and by the first `cylinderCut` building issue of #12964.
 
+  - *From a leaf in the sufficient form to the end leaf (#12998).* One
+    explicit family of leaves over `s = y ^ 2`, `t = T σ s`, for
+    `σ ∈ Icc 0 (1 / 2)`, from a leaf `T_A` in the sufficient form of
+    `isShapeLevelMarginAt_of_graph` (the end of #12997) onto the leaves
+    `T_θ = rampLeafSq (θ + 1 / 128) 1` of the upper stretch, through the
+    end leaf `g_f = T_{θ_f}` of #12975. Write `F`, `κ`, `C_F` as in the
+    item of the profile (#12719), `γ_e` as in the sub-item of #12910,
+    `θ_f = 4 * γ_e ^ 2`, `m` as in *The motion in `θ`* of the upper
+    stretch, and `σ₀ = 50 * γ_e ^ 2`, `σ₁ = 150 * γ_e ^ 2`.
+    - *The label.* The parameter is `σ = ε * (τ - τ_A)`, with `ε` the
+      label rate and `τ_A` the label of `T_A` in the joined family
+      (#12992), so the label of the leaf `σ` is `u_A * exp (-σ)`. In
+      these terms the speed of #12975, `k = (λ - 1) / 2 + (1 / ε) * ∂(log Q)/∂τ`,
+      reads `2 * T * k = s * ∂T/∂s - T + ∂T/∂σ` at each `(σ, s)`, and
+      the condition of *The hand-over* of #12975 reads
+      `∂θ/∂σ ≥ θ + 1 / 128`. The range of labels is the factor
+      `exp (1 / 2)`, an absolute constant.
+    - *Why the start is a family, not one leaf.* A leaf at rest has
+      `2 * T * k = s * T' - T`, negative wherever `λ = s * T' / T < 1`,
+      at the axis in particular, as the hand-over of #12975 notes for
+      `g_f`. So a joined family whose leaves equal `T_A` on an interval
+      of labels has negative speed there, and so has every family that
+      leaves `T_A` with zero velocity. The start therefore takes a
+      moving family `G σ` with `G 0 = T_A` (the end of the motion of
+      #12997, continued a little past `T_A`), and the leaves of this
+      family are `G σ` exactly for `σ ≤ σ₀`: that interval is the
+      overlap that #12992 joins on, and it moves. A fixed leaf is the
+      case `G σ = T_A`, for which every statement below holds except
+      the positivity of the speed near the start.
+    - *The hypotheses on `G`*, with `ε_A ∈ Ioc 0 (3 / 8)`, `s_A`
+      absolute and `θ_A ∈ Icc (γ_e ^ 2) (2 * γ_e ^ 2)`:
+      - (G1) `G` is smooth in `(σ, s)` on `Ioo (-c) (σ₁ + c) ×ˢ Ioi (-c)`
+        for some `c > 0`: an open set around `Icc 0 σ₁ ×ˢ Ici 0`, so
+        that `deriv` and `iteratedDeriv 2` at `s = 0` are the
+        two-sided ones that `isShapeLevelMarginAt_of_graph` reads;
+      - (G2) for `σ ∈ Icc 0 σ₁` and `s ≥ 0`: `0 < G σ s`,
+        `0 ≤ ∂G/∂s`, `0 ≤ ∂G/∂σ`, and
+        `∂G/∂s + 2 * s * max (∂²G/∂s²) 0 ≤ 1 - 2 * ε_A`;
+      - (G3) `G σ s = (s - 1) / 64` for `s ≥ s_A`;
+      - (G4) `G σ s ≤ T_{θ σ} s` for `s ≥ 0`, with `θ σ` the schedule
+        below. As `T_θ` is nondecreasing in `θ` and `θ σ ≥ θ_A`, a
+        fixed `T_A` meets (G4) once `T_A ≤ T_{θ_A}`.
+      The bound `θ_A ≤ 2 * γ_e ^ 2`, sharper than `θ_A ≤ θ_f`: the
+      outward motion forces `T_{θ σ} ≥ G σ` where the weight below
+      moves, so `θ ≥ θ_A` there, and with `θ_A = θ_f` no interval of
+      exact ramp leaves would lie around the parameter where
+      `θ = θ_f`. A factor `2` leaves a window of length of order
+      `γ_e ^ 2` for the mixing.
+    - *The schedules.* The height `θ σ = (θ_A + 1 / 128) * exp σ - 1 / 128`,
+      so `∂θ/∂σ = θ + 1 / 128` exactly, at every `σ`; and the weight
+      `χ σ = F' ((σ - σ₀) / (σ₁ - σ₀))`, smooth, nondecreasing, `0` on
+      `Iic σ₀`, `1` on `Ici σ₁`, with `0 ≤ χ' ≤ 2 / (σ₁ - σ₀) = 1 / (50 * γ_e ^ 2)`
+      and `|χ''| ≤ C_F / (10 ^ 4 * γ_e ^ 4)`. With
+      `a_A = θ_A + 1 / 128`, `T_{θ σ} = rampLeafSq (a_A * exp σ) 1`.
+    - *The formula*, in a new file `Surround/RampBlend.lean`, importing
+      `Surround/RampFamily.lean` and `ConvexShape/Margin.lean`: for
+      `G : ℝ → ℝ → ℝ` and reals `a`, `σ₀`, `σ₁`,
+      `rampBlend G a σ₀ σ₁ σ s = (1 - χ σ) * G σ s + χ σ * rampLeafSq (a * exp σ) 1 s`
+      with `χ σ = F' ((σ - σ₀) / (σ₁ - σ₀))`, and `rampBlend_def`.
+      The family is `T = rampBlend G a_A σ₀ σ₁`. It is a combination
+      linear in `t` with weights in `Icc 0 1`, at each `(σ, s)`.
+    - *The start.* For `σ ≤ σ₀`, `T σ = G σ`, from `χ = 0`
+      (`rampBlend_of_le`). In particular `T 0 = T_A`.
+    - *The hand-over.* For `σ ≥ σ₁`, `T σ = T_{θ σ}`, so
+      `√(T σ (y ^ 2)) = rampFamily (θ σ + 1 / 128) 1 y`
+      (`rampBlend_of_ge`). On `Icc σ₁ (1 / 2)` the height `θ` runs
+      from `θ σ₁` to `θ (1 / 2)`, and `θ_f` lies strictly between:
+      `θ σ_f = θ_f` at `σ_f = log ((θ_f + 1 / 128) / a_A)`, and from
+      `γ_e ^ 2 ≤ θ_A ≤ 2 * γ_e ^ 2` and `γ_e ≤ 1 / 200`,
+      `σ_f ∈ Icc (250 * γ_e ^ 2) (384 * γ_e ^ 2)`, inside
+      `Ioo σ₁ (1 / 2)`. On all of `Icc 0 (1 / 2)`,
+      `θ ∈ Icc θ_A (1 / 192)`, as
+      `a_A * exp (1 / 2) ≤ 1.66 / 128`; so `θ` stays in
+      `Icc (γ_e ^ 2) (1 / 128)`, where the bounds of #12975 hold. As
+      `∂θ/∂σ = θ + 1 / 128`, the condition of the hand-over holds with
+      equality. In the dilated picture `A u = u * (θ + 1 / 128)` is then
+      the constant `u_A * a_A`: the case `A' = 0` of *What the dilation
+      (#12796) can use where `m` vanishes*.
+    - *The standard part.* For `s ≥ max s_A (5 / 2)`,
+      `T σ s = (s - 1) / 64`: (G3), and `rampFamily_eq_sqrt_of_le`
+      for `T_θ`, whose hypothesis `s ≥ 128 * a + 1 / 2` holds for
+      `s ≥ 5 / 2` as `a ≤ 1 / 64`. No lemma for the exact pieces of `T_θ`
+      at `p` and `s₀` is needed (approving review of #12978).
+    - *The motion is outward.* `T_θ` is nondecreasing in `θ`:
+      `∂T_θ/∂θ = m x ∈ Icc 0 1` (*The motion in `θ`*), which is
+      `1 - F' x + n x` of *Derivatives in the parameters* of #12964 with
+      `θ` for the height and `θ + 1 / 128` for the width, both moving
+      at rate one. At each `(σ, s)` with `σ ∈ Icc 0 (1 / 2)`, `s ≥ 0`:
+      `∂T/∂σ = (1 - χ) * ∂G/∂σ + χ' * (T_θ - G σ) + χ * (θ + 1 / 128) * m x`,
+      each term nonnegative by (G2), `χ' ≥ 0` and (G4), and
+      `0 ≤ m`; for `σ > σ₁` only the last is there. So `T σ s` is
+      nondecreasing in `σ` at every `s`.
+    - *The speed.* For `T_θ` with `a = θ + 1 / 128`, `a * (x + k) = s / 64 - 1 / 128`
+      in the notation of the upper stretch, so
+      `s * T_θ' - T_θ + a * m x = (1 + F' x) / 128 ∈ Icc (1 / 128) (1 / 64)`:
+      the `c_J` of *What the dilation can use*. As `s * T' - T` is
+      linear in `T`,
+      `s * T' - T + ∂T/∂σ = (1 - χ) * (s * G' - G + ∂G/∂σ) + χ * (1 + F' x) / 128 + χ' * (T_θ - G)`,
+      at least `min (s * G' - G + ∂G/∂σ) (1 / 128)`. So the speed is
+      positive at every point where `G` moves with positive speed, and
+      `2 * T * k ≥ 1 / 128` on the hand-over, standard part included.
+      With `G` fixed it fails where `λ_A < 1` and `χ` is small, as
+      above.
+    - *Smoothness.* `rampBlend G a_A σ₀ σ₁` is smooth in `(σ, s)` on
+      `Ioi (-c) ×ˢ Ioi (-c)`: on `Ioo (-c) (σ₁ + c)` by (G1), the
+      smoothness of `F'` and that of `rampLeafSq` on
+      `Ioi 0 ×ˢ univ ×ˢ univ` (#12800), as `a_A * exp σ > 0`; on
+      `Ioi σ₁` it equals the ramp term, as `1 - χ = 0` there.
+    - *The margin.* The left side of the sufficient condition,
+      `L T s = T' + 2 * s * max T'' 0`, is convex in `T` at fixed
+      `s ≥ 0`: `T'` is linear and `max · 0` is convex. So for
+      `c ∈ Icc 0 1` and `C²` functions `T₁`, `T₂` at `s`,
+      `L ((1 - c) * T₁ + c * T₂) s ≤ (1 - c) * L T₁ s + c * L T₂ s`.
+      With `L G ≤ 1 - 2 * ε_A` (G2) and `L T_θ ≤ 13 / 64 ≤ 1 - 2 * (3 / 8)`
+      (*The sufficient form of the cut*, for every `θ ∈ Ioc 0 (1 / 128)`),
+      every leaf has `L (T σ) ≤ 1 - 2 * ε_A`, as `ε_A ≤ 3 / 8`, and
+      `isShapeLevelMarginAt_of_graph` gives the margin `ε_A` at every
+      `s ≥ 0`, the axis included, with no corner to control. Over `y`,
+      `isShapeLevelMarginAt_shapeGraphOverR_iff` moves it to
+      `shapeGraphOverR (fun y ↦ √(T σ (y ^ 2)))` at `y > 0`. Besides:
+      `T σ ≥ min (G σ) T_θ > 0`, `0 ≤ ∂T/∂s`, and on the hand-over the
+      margin is also `1 / 3`, by `isShapeLevelMarginAt_rampLeafSq`.
+    - *For the bounds of #12993.* The log-slope of a combination with
+      positive weights lies between those of the two leaves:
+      `λ_T ≤ max λ_G λ_θ`, with `λ_θ ≤ max 9 (5 / (128 * θ_A))` from
+      *The bounds of a leaf* of #12975, one bound for all three pieces
+      (approving review of #12978), here at most `5 / (128 * γ_e ^ 2)`.
+      The derivatives of the weight are `1 / (50 * γ_e ^ 2)` and
+      `C_F / (10 ^ 4 * γ_e ^ 4)` at most; `θ`, `∂θ/∂σ` and
+      `∂²θ/∂σ²` lie in `Icc 0 (1 / 64)`; the range of `σ` is `1 / 2`.
+      So the bounds and speed of this family are powers of `1 / γ_e`
+      times those of `G`, uniformly in `δ₀`.
+    - *Sources.* `CieliebakEliashberg2012`, §4.7, Propositions 4.33 and
+      4.34, with Proposition 4.30 for margins read off a shape. The
+      blend, its schedules and the convexity argument are this design's.
+    - *Building issues*, in order, each with its blockers:
+      - The monotonicity of the ramp leaves in the height,
+        `rampLeafSq_le_rampLeafSq` (`A ≤ A'` with `0 < A` gives
+        `rampLeafSq A u s ≤ rampLeafSq A' u s`), and the identity
+        `s * ∂T/∂s - T + A * ∂T/∂A = (1 + F' x) / 128` for
+        `T = rampLeafSq A 1` (`Surround/RampFamily.lean`), about
+        100 lines, blocked by the first building issue of the upper
+        stretch (#12800).
+      - `rampBlend` and `rampBlend_def`, `rampBlend_of_le`,
+        `rampBlend_of_ge`, the standard part, `0 < T`, `0 ≤ ∂T/∂s`,
+        the smoothness on `Ioi (-c) ×ˢ Ioi (-c)`, the formula for
+        `∂T/∂σ` and the monotonicity in `σ` under (G1)–(G4), and the
+        numerical facts of the schedule (`σ_f ∈ Ioo σ₁ (1 / 2)`,
+        `θ ∈ Icc θ_A (1 / 128)` on `Icc 0 (1 / 2)`) in the new file
+        `Surround/RampBlend.lean`, about 350 lines, blocked by the
+        first and by the building issues of `rampLeafSq` (#12587) and
+        of its smoothness (#12800).
+      - The convexity of `L` at a point, the margin `ε_A` of every leaf
+        at every `s ≥ 0` (`isShapeLevelMarginAt_rampBlend`), the
+        speed bound `min (s * G' - G + ∂G/∂σ) (1 / 128)` and the
+        log-slope bound (same file), about 250 lines, blocked by the
+        second, by the building issue of `isShapeLevelMarginAt_of_graph`
+        and by the first building issue of #12975.
+
   *The join `M`–`S` (#12797).* The leaves of the chain between the
   leaf `u_m` of `M` and the first leaf of its `S`. Write
   `ℓ̂₀ = sqrtBendLabel α γ ℓ 0`, as in the item of `M`.
