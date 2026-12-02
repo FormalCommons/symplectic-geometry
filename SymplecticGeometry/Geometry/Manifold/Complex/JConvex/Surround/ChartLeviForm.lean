@@ -72,8 +72,9 @@ so the estimate at one point applies to `q`. On `M`, `q ∘ Φ⁻¹` is a positi
 
 * [K. Cieliebak and Y. Eliashberg, *From Stein to Weinstein and Back*][CieliebakEliashberg2012],
   the bound (8.1) and Theorem 4.2 (iv): a function that is `J`-convex with a margin stays
-  `J`-convex for an almost complex structure close enough to the standard one; and Corollary 4.3,
-  for the `J`-convex levels of such a function.
+  `J`-convex for an almost complex structure close enough to the standard one; Corollary 4.3,
+  for the `J`-convex levels of such a function; and §4.7, on the margin of a level rather than
+  of a function, for the transfer of `IsLeviPosLevelMarginAt` at one point.
 -/
 
 public section
