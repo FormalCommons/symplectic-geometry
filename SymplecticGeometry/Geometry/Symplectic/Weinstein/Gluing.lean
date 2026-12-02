@@ -7,7 +7,8 @@ module
 
 public import SymplecticGeometry.Geometry.Symplectic.Weinstein.Basic
 import SymplecticGeometry.Analysis.SpecialFunctions.SmoothTransition.Basic
-import SymplecticGeometry.Geometry.Manifold.VectorField.Pullback
+import SymplecticGeometry.Geometry.Manifold.Boundary.Interior
+import TauCeti.Geometry.Manifold.IntegralCurve.Interior
 import TauCeti.Geometry.Manifold.LocalDiffeomorph.Composition
 import TauCeti.Geometry.Manifold.MFDeriv.NormedSpace
 
@@ -38,11 +39,10 @@ has no critical point there, and `isGradientLikeAt_of_mvfderiv_apply_pos` gives 
 gradient-like condition near such points; near the others it is that of `φ`
 (`IsGradientLikeAt.congr_of_eventuallyEq`), and so are the critical points
 (`IsGeneralizedMorse.of_forall_eventuallyEq`). The first of these needs the field to be
-continuous on the interior, which `IsLocalDiffeomorph.contMDiff_mpullback` gives for the
-inclusion of the interior, whose differential is the identity; the passage from local to global
-gradient-like fields (`isGradientLike_of_forall_isGradientLikeAt`) needs the interior to be
-Hausdorff, which is a hypothesis, and σ-compact, which it is as the union of the compact sets
-`{H ≤ T - 1 / (k + 1)}`.
+continuous on the interior (`ModelWithCorners.contMDiff_restrictInterior`); the passage from local
+to global gradient-like fields (`isGradientLike_of_forall_isGradientLikeAt`) needs the interior
+to be Hausdorff, which is a hypothesis, and σ-compact, which it is as the interior of a compact
+manifold (`ModelWithCorners.sigmaCompactSpace_interior`).
 
 ## References
 
@@ -182,19 +182,10 @@ theorem exists_isWeinsteinDomain_of_height [CompactSpace W]
     hps.add ((hχs.comp_contMDiff hhs).mul ((contMDiff_const.add hhs).sub hps))
   -- The field on the interior is continuous.
   have hYc : ContMDiff (𝓡 (n + 1)) (𝓡 (n + 1)).tangent 0
-      (fun y ↦ (⟨y, Y y⟩ : TangentBundle (𝓡 (n + 1)) ((𝓡∂ (n + 1)).interior W))) := by
-    have := ((𝓡∂ (n + 1)).isLocalDiffeomorph_subtypeVal_interior (n := ∞)).contMDiff_mpullback
-      hσ.isOutwardPointingField.contMDiff (m := ∞) (by simp)
-    refine (this.of_le (by simp)).congr fun y ↦ ?_
-    have e : VectorField.mpullback (𝓡 (n + 1)) (𝓡∂ (n + 1)) Subtype.val Y y = Y y := by
-      have := ((𝓡∂ (n + 1)).isLocalDiffeomorph_subtypeVal_interior (n := ∞) y)
-        |>.mfderiv_apply_mpullback
-          (by simp) Y
-      rw [ModelWithCorners.mfderiv_subtypeVal_interior] at this
-      -- By `ContinuousLinearMap.id_apply`, which `rw` cannot use here: the two sides live in the
-      -- tangent spaces of the interior and of `W`, both `ℝⁿ⁺¹`.
-      exact this
-    rw [e]
+      (fun y ↦ (⟨y, Y y⟩ : TangentBundle (𝓡 (n + 1)) ((𝓡∂ (n + 1)).interior W))) :=
+    ((𝓡∂ (n + 1)).contMDiff_restrictInterior
+      (hσ.isOutwardPointingField.contMDiff.of_le (by simp))).congr fun y ↦ by
+        rw [ModelWithCorners.restrictInterior_apply]
   -- Where `H ≥ w`, the field increases `f`.
   have hdF {x : (𝓡∂ (n + 1)).interior W} (hx : w ≤ H x) :
       0 < mvfderiv (𝓡 (n + 1)) F x (Y x) := by
@@ -218,20 +209,7 @@ theorem exists_isWeinsteinDomain_of_height [CompactSpace W]
     · exact (((𝓡∂ (n + 1)).isLocalDiffeomorph_subtypeVal_interior (n := ∞) ⟨x, hx⟩)
         |>.contMDiffAt_comp_iff le_rfl).1 (hFs ⟨x, hx⟩)
     · exact (contMDiffAt_const.add (hH x)).congr_of_eventuallyEq (hfb (hbdry hx))
-  -- The interior is σ-compact: it is the union of the compact sets `{H ≤ T - 1 / (k + 1)}`.
-  have : SigmaCompactSpace ((𝓡∂ (n + 1)).interior W) := by
-    refine ⟨⟨fun k : ℕ ↦ Subtype.val ⁻¹' {x | H x ≤ T - 1 / ((k : ℝ) + 1)}, fun k ↦ ?_, ?_⟩⟩
-    · refine (hS.isCompact_preimage_iff ?_).2
-        (isClosed_le hH.continuous continuous_const).isCompact
-      rw [Subtype.range_coe]
-      intro x hx
-      by_contra hxi
-      have : H x ≤ T - 1 / ((k : ℝ) + 1) := hx
-      have : 0 < 1 / ((k : ℝ) + 1) := by positivity
-      linarith [hHb x (hbdry hxi)]
-    · refine iUnion_eq_univ_iff.2 fun x ↦ ?_
-      obtain ⟨k, hk⟩ := exists_nat_one_div_lt (sub_pos.2 (hHi x x.property))
-      exact ⟨k, show H x ≤ T - 1 / ((k : ℝ) + 1) by linarith⟩
+  have := (𝓡∂ (n + 1)).sigmaCompactSpace_interior W
   refine ⟨f, A + T, ⟨hσ, hfs, fun x hx ↦ ?_, fun x hx ↦ ?_, fun x hx ↦ ?_, ?_, ?_⟩, w, hw,
     fun x hx ↦ hf0 hx.le⟩
   · rw [hf1 (by rw [hHb x hx]; linarith), hHb x hx]
