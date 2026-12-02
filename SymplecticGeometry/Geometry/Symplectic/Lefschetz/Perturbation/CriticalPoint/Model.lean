@@ -96,9 +96,9 @@ the model near a critical point is in
     `∂` of the pencil quotient vanishes at `y`, the derivative of `q` at `0` is its flat `∂̄`.
     The derivative is the sum of the flat `∂` and the flat `∂̄`
     (`SymplecticGeometry.flatDelWith_add_flatDbarWith`), and the first is the reading of `∂` of
-    the pencil quotient
-    (`SymplecticGeometry.RescaledUnitaryCharts.norm_quotientDelReading_zero`). The flat `∂̄` is
-    the rescaled `∂̄` of the pencil quotient
+    the pencil quotient, which vanishes with `∂` of the quotient
+    (`SymplecticGeometry.RescaledUnitaryCharts.quotientDelReading_zero_eq_zero_iff`). The flat
+    `∂̄` is the rescaled `∂̄` of the pencil quotient
     (`SymplecticGeometry.RescaledUnitaryCharts.norm_flatDbarWith_comp_chart_symm_zero`), which is
     `O(k ^ (-1/2))`
     (`SymplecticGeometry.RescaledUnitaryCharts.exists_norm_zeroOnePart_pencilQuotient_le`).
@@ -580,10 +580,8 @@ omit [DecidableEq ι] in
 /-- At a point `y` where `∂` of the pencil quotient vanishes, the derivative at `0` of the
 reading `q = D.quotientReading k y s` is the flat `∂̄` `SymplecticGeometry.flatDbarWith` at `0`
 of `q` for the structure pushed forward by the chart. -/
-theorem fderiv_quotientReading_zero_eq_flatDbarWith
-    [RiemannianBundle (fun x : M ↦ TangentSpace I x)]
-    (hg : ∀ (y : M) (v w : TangentSpace I y), inner ℝ v w = σ.eval₂ y v (J y w)) {k : ℕ}
-    (hk : k₀ ≤ k) (hk0 : k ≠ 0) {y : M} {s : Π y, PowerBundle P k y × PowerBundle P k y}
+theorem fderiv_quotientReading_zero_eq_flatDbarWith {k : ℕ} (hk : k₀ ≤ k) {y : M}
+    {s : Π y, PowerBundle P k y × PowerBundle P k y}
     (hdel : J.delFunction (pencilQuotient k s) y = 0) :
     fderiv ℝ (D.quotientReading k y s) 0 =
       flatDbarWith (J.chartPushforward (D.chart k y).toOpenPartialHomeomorph)
@@ -593,9 +591,8 @@ theorem fderiv_quotientReading_zero_eq_flatDbarWith
   have hJ0 : J' 0 = stdComplexStructureCLM ι := D.chartPushforward_zero_eq hk y
   have hdel0 : flatDelWith J' (D.quotientReading k y s) 0 = 0 := by
     rw [← norm_eq_zero, flatDelWith_def, hJ0, ← flatDel_eq,
-      ← D.norm_quotientDelReading_zero_eq_norm_flatDel hk,
-      D.norm_quotientDelReading_zero hg hk hk0, hdel]
-    simp
+      ← D.norm_quotientDelReading_zero_eq_norm_flatDel hk, norm_eq_zero]
+    exact (D.quotientDelReading_zero_eq_zero_iff hk).2 hdel
   rw [← flatDelWith_add_flatDbarWith J', hdel0, zero_add]
 
 /-- Where the reading `q = D.quotientReading k x s` is `C²` at `0`, the second derivative at
@@ -651,7 +648,7 @@ theorem IsAsymptoticallyHolomorphic.exists_norm_fderiv_quotientReading_sub_quoti
     rw [fderiv_sub (hq2.differentiableAt (by norm_num))
         ((D.contDiff_quotientModel (n := 1) k y (s k) 0).differentiable one_ne_zero 0),
       fderiv_quotientModel_zero, sub_zero,
-      D.fderiv_quotientReading_zero_eq_flatDbarWith hg hk hk0 hdel,
+      D.fderiv_quotientReading_zero_eq_flatDbarWith hk hdel,
       funext (D.quotientReading_eq_pencilQuotient k y (s k)),
       D.norm_flatDbarWith_comp_chart_symm_zero hg hk hk0]
     exact (hCk₂ y hy hy₁).trans (by gcongr; exact le_max_left _ _)

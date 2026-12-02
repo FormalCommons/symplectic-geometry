@@ -344,11 +344,8 @@ theorem delFunction_pencilQuotient_peakPair_eq_zero
     (h : J.oneZeroPart (powerConnection α k s a) = 0) :
     J.delFunction (pencilQuotient k (D.peakPair k a c s)) a = 0 := by
   classical
-  have h0 := D.norm_quotientDelReading_zero hg hk hk0 (x := a) (s := D.peakPair k a c s)
-  rw [D.quotientDelReading_peakPair_zero hg hα hρ₀ hk hk0 a c hs h, norm_zero, eq_comm,
-    mul_eq_zero] at h0
-  exact (ContinuousLinearMap.opNorm_zero_iff _).1
-    (h0.resolve_left (Real.rpow_pos_of_pos (by positivity) _).ne')
+  exact (D.quotientDelReading_zero_eq_zero_iff hk).1
+    (D.quotientDelReading_peakPair_zero hg hα hρ₀ hk hk0 a c hs h)
 
 variable [DecidableEq ι]
 
