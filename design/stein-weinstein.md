@@ -11839,6 +11839,152 @@ containing `ι '' closedBall 0 1`:
     `D²u p ≠ 0`. About 250 lines, blocked by #12675, #12676 and
     #12677. Issue 14d20 applies it to `1 + Ψ`.
 
+- **The margin of a regular level, and its transfer (issue 14d15b).**
+  The margin of `isManifoldLeviPosLevelAt_comp_modelChart_symm` is
+  measured against `max ‖D²u p‖ ‖Du p‖`, which sees how the levels of
+  `u` are spaced: replacing `u` by `h ∘ u` with `h' > 0` changes it.
+  The margin below sees only the level of `u` through `p`, and the same
+  chart carries it to `M`.
+  1. *The predicate* (`Analysis/Complex/LeviForm/ComplexTangent.lean`,
+     next to `IsLeviPosLevelAt`, since it mentions only Mathlib and Tau
+     Ceti types). For `V` a complex normed space, `ε : ℝ`, `u : V → ℝ`
+     and `p : V`, with `ℓ = fderiv ℝ u p`:
+     `RegularLevelMarginAt ε u p : Prop` says that there is `A > 0` with
+     `‖ℓ‖ ≤ A`, `|fderiv ℝ (fderiv ℝ u) p x y| ≤ A * ‖x‖ * ‖y‖` for all
+     `x`, `y` with `ℓ x = 0` and `ℓ y = 0`, and
+     `ε * A * ‖v‖ ^ 2 ≤ (leviForm u p v v).re` for every `v` with
+     `ℓ v = 0` and `ℓ (Complex.I • v) = 0`. It does not ask `ℓ ≠ 0`:
+     where `ℓ = 0`, every vector is in the kernel, so `A ≥ ‖D²u p‖`, and
+     for `0 < ε` the predicate amounts to `IsLeviPosLevelAt u p` with the
+     margin `ε * max ‖D²u p‖ ‖Du p‖` of the present lemma, `ε` in place
+     of `c * γ ^ N₀`. So one predicate covers
+     the regular points and the critical point of the model, where the
+     quadratic model of the present statement is kept as it is. For
+     `V` trivial it holds with `A = 1`.
+  2. *Its API*, in the same file, with `regularLevelMarginAt_def`
+     stating the body:
+     - `RegularLevelMarginAt.isLeviPosLevelAt`: for `0 < ε`, it gives
+       `IsLeviPosLevelAt u p`.
+     - `RegularLevelMarginAt.mono`: `ε' ≤ ε` and
+       `RegularLevelMarginAt ε u p` give `RegularLevelMarginAt ε' u p`
+       (no sign condition, since `A * ‖v‖ ^ 2 ≥ 0`).
+     - `RegularLevelMarginAt.congr_of_eventuallyEq`: it depends only
+       on the germ of `u` at `p` (`Filter.EventuallyEq.fderiv` for the
+       second derivative, `leviForm_congr_of_eventuallyEq` for the Levi
+       form).
+     - `regularLevelMarginAt_add_const_iff`, `@[simp]`, as for
+       `IsLeviPosLevelAt`.
+     - `IsLeviPosLevelAt.regularLevelMarginAt`: `IsLeviPosLevelAt u p`
+       and `ε * max ‖D²u p‖ ‖Du p‖ * ‖v‖ ^ 2 ≤ (leviForm u p v v).re` on
+       the complex tangencies give `RegularLevelMarginAt ε u p`: take
+       `A` the maximum where it is positive; where it is zero, every `v`
+       is a complex tangency with zero Levi form, so `V` is trivial and
+       `A = 1` serves.
+     - `RegularLevelMarginAt.comp`: for `u` `C²` at `p` and `h : ℝ → ℝ`
+       `C²` at `u p` with `0 < deriv h (u p)`,
+       `RegularLevelMarginAt ε (h ∘ u) p`, with `A` replaced by
+       `deriv h (u p) * A`. On the kernel of `ℓ` the term of
+       `iteratedDeriv 2 h` in Tau Ceti's `fderiv_fderiv_scalar_comp_apply`
+       vanishes, and on the complex tangencies so does that in
+       `leviForm_scalar_comp_apply` (`StrongDual.extendRCLike_apply_eq_zero_iff`).
+     - `RegularLevelMarginAt.mul`: for `u` and `a : V → ℝ` `C²` at `p`,
+       `u p = 0` and `0 < a p`, `RegularLevelMarginAt ε (a * u) p`, with
+       `A` replaced by `a p * A`, by Tau Ceti's `fderiv_fderiv_mul_apply`
+       and `leviForm_mul_apply` in the same way.
+     The transfer uses the first, the fifth and the normalization of
+     item 3; `comp` and `mul` are for the model side of #13161, which
+     reads the margin of `H ∘ shape` and its reparametrizations.
+  3. *The normalization* (same file).
+     `RegularLevelMarginAt.exists_isLeviPosLevelAt_exp_mul_sub`: for `u`
+     `C²` at `p`, `0 < ε` and `RegularLevelMarginAt ε u p`, there is
+     `β : V →L[ℝ] ℝ` such that `q = fun x ↦ Real.exp (β (x - p)) *
+     (u x - u p)` has `fderiv ℝ q p = fderiv ℝ u p`,
+     `IsLeviPosLevelAt q p`, and
+     `ε / 9 * max ‖fderiv ℝ (fderiv ℝ q) p‖ ‖fderiv ℝ q p‖ * ‖v‖ ^ 2 ≤
+     (leviForm q p v v).re` for every `v` with `ℓ v = 0` and
+     `ℓ (Complex.I • v) = 0`. That is the hypothesis of the present
+     lemma for `q`, at `p` only, with `c / 9`. Proof: take `n` with
+     `ℓ n = 1` and `‖n‖ ≤ 2 / ‖ℓ‖`
+     (`ContinuousLinearMap.exists_apply_eq_one_norm_le`) if `ℓ ≠ 0`, and
+     `n = 0` if `ℓ = 0`; so `‖ℓ‖ * ‖n‖ ≤ 2` in both cases, and
+     `P v = v - ℓ v • n` lies in the kernel of `ℓ` with
+     `‖P v‖ ≤ 3 * ‖v‖`. Put
+     `β v = -D²u p n v + D²u p n n * ℓ v / 2`. Since `u p - u p = 0`
+     and `exp 0 = 1`, the product rules give `Dq p = ℓ` and
+     `D²q p v w = D²u p v w + β v * ℓ w + ℓ v * β w`, which is
+     `D²u p (P v) (P w)` by the symmetry of `D²u p`
+     (`ContDiffAt.isSymmSndFDerivAt`). So `‖D²q p‖ ≤ 9 * A`
+     (`ContinuousLinearMap.opNorm_le_bound₂`) and `‖Dq p‖ ≤ A`. On a
+     complex tangency the cross terms of `leviForm_mul_apply` vanish,
+     so `leviForm q p v v = leviForm u p v v`, and the margin
+     `ε * A * ‖v‖ ^ 2` of `u` is at least `ε / 9` times the maximum
+     for `q`. `IsLeviPosLevelAt q p` follows in the same way from item 2.
+     `q` is `C²` wherever `u` is. About 100 lines.
+  4. *Two lemmas on `M`* (`JConvex/Hypersurface.lean`, beside
+     `isManifoldLeviPosLevelAt_iff_of_mvfderiv_eq_smul`):
+     - `isManifoldLeviPosLevelAt_mul_iff`: for `f`, `a : M → ℝ` `C²` at
+       `x`, `f x = 0` and `0 < a x`,
+       `IsManifoldLeviPosLevelAt E (a * f) x ↔ IsManifoldLeviPosLevelAt E f x`.
+       Since `f x = 0`, the differential of `a * f` at `x` is `a x`
+       times that of `f` (Mathlib's `HasMFDerivAt.mul`), so the two
+       have the same complex tangencies, and on them
+       `manifoldLeviForm_apply_of_eventuallyEq_mul` gives `a x` times
+       the Levi form of `f`.
+     - `isManifoldLeviPosLevelAt_add_const_iff`, `@[simp]`: read in the
+       chart at `x`, by `leviForm_add_const` and Tau Ceti's
+       `mvfderiv_add_const`.
+  5. *The transfer* (`Surround/ChartLeviForm.lean`).
+     `isManifoldLeviPosLevelAt_comp_modelChart_symm_of_regularLevelMarginAt`:
+     for `Φ` with `IsHolomorphicToOrderAlongCore N Φ`, `c > 0` and
+     `N₀ + 2 ≤ N`, there is `γ₀ ∈ Ioc 0 1` such that for every
+     `γ ∈ Ioo 0 γ₀` the handle `{p | t p ≤ γ ^ 2 ∧ s p ≤ (1 + γ) ^ 2}`
+     lies in `Φ.source`, and for every `u : V → ℝ` that is `C²` and
+     every point `p` of the handle,
+     `RegularLevelMarginAt (c * γ ^ N₀) u p` gives
+     `IsManifoldLeviPosLevelAt E (u ∘ Φ.symm) (Φ p)`. The hypothesis is
+     asked at `p` alone, so `u` may be replaced by a function that
+     depends on `p`. Proof, sharing the constants:
+     - *The pointwise step.* The body of the present proof of
+       `isManifoldLeviPosLevelAt_comp_modelChart_symm`, from
+       `exists_bounds_modelChart_handle` to
+       `isLeviPosLevelAt_comp_symm_of_le`, already works at one `p` and
+       one `u`, and its `γ₀` depends only on `Φ`, `c` and `N₀`. It
+       becomes a private lemma whose statement has the order
+       `∀ γ, … ∀ p, (in the handle) → ∀ u, ContDiff ℝ 2 u →
+       IsLeviPosLevelAt u p → (margin at p) → IsManifoldLeviPosLevelAt …`,
+       so that nothing is copied. Its one use is the transfer.
+     - *The transfer from the step.* Take `γ₀` of the step for `c / 9`.
+       At `p`, item 3 gives `β` and `q`, and the step applied to `q`
+       gives `IsManifoldLeviPosLevelAt E (q ∘ Φ.symm) (Φ p)`. As
+       functions on `M`, `q ∘ Φ.symm` is
+       `(fun y ↦ Real.exp (β (Φ.symm y - p))) * (u ∘ Φ.symm - u p)`,
+       both factors `C²` at `Φ p`, the first equal to `1` there and the
+       second `0` (`Φ.symm (Φ p) = p`). Item 4 then gives the conclusion
+       for `u ∘ Φ.symm`.
+     - *The present lemma* keeps its statement, and is proved from the
+       transfer and `IsLeviPosLevelAt.regularLevelMarginAt`, so the
+       step has one use.
+     - *The `C³` hypothesis.* `isManifoldLeviPosLevelAt_iff_of_mvfderiv_eq_smul`
+       asks for `C³`, to divide one defining function by another;
+       `u` and `u ∘ Φ.symm` are only `C²`, so it does not apply. It is
+       not needed: `q` is an explicit multiple of `u - u p`, and
+       `manifoldLeviForm_apply_of_eventuallyEq_mul`, which item 4 uses,
+       asks only `C²`. Nor is the zero set of `q` needed. And since the
+       comparison is made on `M`, through the complex structure of `M`,
+       the Levi forms of `q` and `u` need not be compared for the
+       pulled-back structure.
+     - The module docstring of `ChartLeviForm.lean` covers the
+       transfer, and that of `ComplexTangent.lean` the predicate and its
+       API.
+  6. *Building issue* 14d15b (#13163): items 1 to 5, about 350 lines,
+     blocked by nothing open. The rest of #13161 (rows 14d8 and 14d20)
+     is designed after it is built.
+  - *Sources.* `CieliebakEliashberg2012`: Theorem 4.2 (iv) and
+    Corollary 4.3 for `J`-convex levels kept under a change of complex
+    structure close to the standard one, and §4.7, where the margin is
+    that of a hypersurface rather than of a function. The normalization
+    of item 3 is this design's.
+
 - **Interpolation and the normal form near the sphere (issues
   14d16–14d19).** Before the model of `Surround/ModelHandle/` is
   placed near the attaching sphere, `φ` is replaced there by the model
@@ -14638,6 +14784,7 @@ In this order; each is blocked by the ones listed. All are parts of
 | 14d14 | The Levi form through a chart that is not holomorphic | `Analysis/Complex/LeviForm/CompSymm.lean` | 13 | 300 |
 | 14d15 | Margins carried to the manifold by the chart | `JConvex/Surround/ChartLeviForm.lean` | 14d13, 14d14 | 300 |
 | 14d15a | $J$-convex levels carried to the manifold by the chart | `JConvex/Surround/ChartLeviForm.lean` | 14d15 | 250 |
+| 14d15b | The margin of a regular level, carried to the manifold by the chart | `Analysis/Complex/LeviForm/ComplexTangent.lean`, `JConvex/Hypersurface.lean`, `JConvex/Surround/ChartLeviForm.lean` | 14d15a | 350 |
 | 14d16 | Logarithmic cutoffs and the Levi form of an interpolation | `Geometry/Manifold/Riemannian/Surface/LogCutoff/SecondDeriv.lean`, `Analysis/Complex/LeviForm/Interpolation.lean` | 13 | 250 |
 | 14d17 | Interpolation along a totally real submanifold (Proposition 3.26) | `JConvex/Interpolation.lean` | 14a, 14d16 | 400 |
 | 14d18 | Radial reparametrization and frames adapted to the attaching sphere | `JConvex/Surround/NormalForm.lean` | 14b, 14d9 | 300 |
