@@ -89,6 +89,10 @@ All names below are in the namespace `SymplecticGeometry`.
 * `IsGradientLike.mpullback`: the pull-back `VectorField.mpullback Φ X` of a gradient-like
   field along a smooth map `Φ` with invertible differential, such as a diffeomorphism, is
   gradient-like for `f ∘ Φ`.
+* `isGradientLike_comp_of_mul_le`: for a smooth `Φ : M → N` with invertible differential and a
+  smooth metric on `N`, a constant `c > 0` with `c (‖dΦ X‖² + ‖dφ‖²) ≤ dφ(dΦ X)` at every point
+  makes `X` gradient-like for `φ ∘ Φ`, for the metric pulled back along `Φ`; the model of `N` is
+  arbitrary.
 * `isGradientLike_mgradient`: the gradient of `f` for any smooth metric is gradient-like
   for `f`, with `δ = 1 / 2`.
 * `isGradientLike_of_mul_le`: on a finite-dimensional normed space, a constant `c > 0`
@@ -428,6 +432,35 @@ theorem mpullback {E' : Type*} [NormedAddCommGroup E'] [NormedSpace ℝ E'] [Fin
     simp [VectorField.mpullback_apply, hX0x, hD, mgradient_eq_zero_iff.2 hD]
 
 end IsGradientLike
+
+/-- **Gradient-like fields from a pointwise estimate along a local diffeomorphism.** Let
+`Φ : M → N` be smooth with invertible differential at every point, `N` carrying a smooth
+Riemannian metric `g`, and let `φ : N → ℝ` be differentiable at every point of the image of `Φ`.
+If a field `X` on `M` and a constant `c > 0` satisfy, at every `x`,
+`c * (‖dΦ_x (X x)‖ ^ 2 + ‖dφ_{Φ x}‖ ^ 2) ≤ dφ_{Φ x} (dΦ_x (X x))`, all norms for `g`, then `X` is
+gradient-like for `φ ∘ Φ`, for the metric `Φ^* g` and the constant `c`. The model of `N` may
+be any model with corners. -/
+theorem isGradientLike_comp_of_mul_le {F H' N : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
+    [FiniteDimensional ℝ F] [TopologicalSpace H'] {J : ModelWithCorners ℝ F H'}
+    [TopologicalSpace N] [ChartedSpace H' N] [IsManifold J ∞ N]
+    (g : ContMDiffRiemannianMetric J ∞ F (fun y : N ↦ TangentSpace J y)) {Φ : M → N}
+    (hΦ : ContMDiff 𝓘(ℝ, E) J ∞ Φ) (hΦ' : ∀ x, (mfderiv 𝓘(ℝ, E) J Φ x).IsInvertible)
+    {φ : N → ℝ} (hφ : ∀ x, MDifferentiableAt J 𝓘(ℝ) φ (Φ x)) {c : ℝ} (hc : 0 < c)
+    (h : letI : RiemannianBundle (fun y : N ↦ TangentSpace J y) := ⟨g.toRiemannianMetric⟩
+      ∀ x, c * (‖mfderiv 𝓘(ℝ, E) J Φ x (X x)‖ ^ 2 + ‖mvfderiv J φ (Φ x)‖ ^ 2) ≤
+        mvfderiv J φ (Φ x) (mfderiv 𝓘(ℝ, E) J Φ x (X x))) :
+    IsGradientLike (φ ∘ Φ) X := by
+  have hΦ₁ : ContMDiff 𝓘(ℝ, E) J (∞ + 1) Φ := by simpa using hΦ
+  refine ⟨g.pullback Φ hΦ₁ fun x ↦ (hΦ' x).injective, fun _ ↦ c, continuous_const,
+    fun _ ↦ hc, fun x ↦ ?_⟩
+  let : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) :=
+    ⟨(g.pullback Φ hΦ₁ fun x ↦ (hΦ' x).injective).toRiemannianMetric⟩
+  let : RiemannianBundle (fun y : N ↦ TangentSpace J y) := ⟨g.toRiemannianMetric⟩
+  have hiso := g.isLocalRiemannianIsometry_pullback_of_isInvertible hΦ₁ hΦ'
+  rw [ContMDiffRiemannianMetric.pullback_inner, hiso.norm_mgradient_comp (hφ x),
+    norm_mgradient_eq_norm_mvfderiv,
+    mvfderiv_comp_apply x (hφ x) ((hΦ x).mdifferentiableAt (by simp)), ← g.norm_sq]
+  exact h x
 
 /-- The gradient of any function for a smooth Riemannian metric `g` is gradient-like for it, with
 `δ = 1 / 2`. -/
