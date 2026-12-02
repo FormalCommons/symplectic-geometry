@@ -100,7 +100,7 @@ private theorem exists_blowup_all (n : ℕ) :
       hfib₂, hor₂⟩ := ih hσ₁ hP₁ hD₁ (by omega)
     have hB : (B.erase b₀ : Set M) ∪ {b₀} = B := by
       rw [Finset.coe_erase, sdiff_union_self, union_eq_left.2 (singleton_subset_iff.2 hb₀)]
-    have hβ := hβ₁.comp hβ₂ hB₁ (by rw [Finset.coe_erase]; exact disjoint_sdiff_left)
+    have hβ := hβ₁.comp hβ₂ hB₁.image_eq (by rw [Finset.coe_erase]; exact disjoint_sdiff_left)
     rw [hB] at hβ
     refine ⟨X, inferInstance, inferInstance, inferInstance, inferInstance, inferInstance,
       inferInstance, σ', J', π', β₁ ∘ β₂, hσ', hJ', hP', hβ₁J.comp hβ₂J, ⟨_, hβ, fun x hx ↦ ?_⟩,
