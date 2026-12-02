@@ -43,6 +43,10 @@ pencil of empty base locus, which is a Lefschetz fibration on all of `X`
   computed from the fibration (`SymplecticGeometry.IsLefschetzFibration.eulerChar_eq`) with the
   one computed from the connected sum (`SymplecticGeometry.IsReversedProjectiveSum.eulerChar_eq`),
   and uses the genus of the fibre closures (`SymplecticGeometry.two_mul_genus_sub_two`).
+* `SymplecticGeometry.IsNormalizedBaseData.isConnected_fiberClosure_of_isConnected`: if one
+  fibre closure of the pencil over a regular value is connected, all of them are, since they are
+  homeomorphic to regular fibres of the fibration on the blowup, which are diffeomorphic to one
+  another (`SymplecticGeometry.IsLefschetzFibration.nonempty_diffeomorph_fiber`).
 
 ## References
 
@@ -200,9 +204,10 @@ variable {M : Type} [TopologicalSpace M] [ChartedSpace (Fin 2 → ℂ) M]
 
 omit [IsManifold 𝓘(ℝ, Fin 2 → ℂ) ∞ M] [CompactSpace M] [IsManifold 𝓘(ℝ, Fin 2 → ℂ) ∞ X]
   [T2Space X] [CompactSpace X] in
-/-- The critical-value step of `card_criticalPoints`: every critical value of `π'` is one
-of `π`. -/
-private theorem image_criticalSet_subset_of_mapsTo
+/-- Let `β : X → M` carry a set `E` onto `B`, with `π' = π ∘ β` off `E`, and map the critical
+points of `π'` to critical points of `π`. Then every critical value of `π'` is a critical value
+of `π`; so every regular value of `π` is one of `π'`. -/
+theorem image_criticalSet_subset_of_mapsTo
     (hE : β '' E = B) (hπ : ∀ x ∉ E, ∃ y : B.complOpens, (y : M) = β x ∧ π' x = π y)
     (hcrit : MapsTo β (criticalSet 𝓘(ℝ, Fin 2 → ℂ) 𝓘(ℝ, Fin 1 → ℂ) π')
       (Subtype.val '' criticalSet 𝓘(ℝ, Fin 2 → ℂ) 𝓘(ℝ, Fin 1 → ℂ) π)) :
@@ -308,6 +313,56 @@ theorem card_criticalPoints [FiniteCWType M] (hσ : σ.IsNondegenerate)
     ).toHomologicalOrientation (n := 1) hE').eulerChar_eq_two_sub_two_mul_surfaceGenus hE'] at hχX
   have hg := two_mul_genus_sub_two (by simp) hE' hσ hi a k hk hJ G
   linear_combination -hχX + hsumχ + hcard + 2 * hg
+
+omit [IsManifold 𝓘(ℝ, Fin 2 → ℂ) ∞ M] [CompactSpace M] in
+/-- **Connectedness passes between regular fibre closures.** Let `π` be a map on the complement
+of a finite set `B` of a four-manifold `M`, modelled on `Fin 2 → ℂ`, and `π' : X → ℂℙ¹` a
+Lefschetz fibration of a compact Hausdorff four-manifold `X`, related by a map `β : X → M` as
+`SymplecticGeometry.IsNormalizedBaseData.exists_blowup_isLefschetzFibration` relates them:
+`π' = π ∘ β` off a set `E` with `β '' E = B`, `β` maps critical points of `π'` to critical points
+of `π`, and the fibre of `π'` over each point `t` is homeomorphic to the fibre closure of `π`
+over `t`. If the fibre closure of `π` over one regular value `t₀` of `π` is connected, then so is
+the fibre closure over every regular value `t` of `π`. -/
+theorem isConnected_fiberClosure_of_isConnected (hπ' : IsLefschetzFibration σ' J' π')
+    (hE : β '' E = B) (hπ : ∀ x ∉ E, ∃ y : B.complOpens, (y : M) = β x ∧ π' x = π y)
+    (hcrit : MapsTo β (criticalSet 𝓘(ℝ, Fin 2 → ℂ) 𝓘(ℝ, Fin 1 → ℂ) π')
+      (Subtype.val '' criticalSet 𝓘(ℝ, Fin 2 → ℂ) 𝓘(ℝ, Fin 1 → ℂ) π))
+    (hfib : ∀ t, Nonempty (π' ⁻¹' {t} ≃ₜ fiberClosure B π t)) {t₀ t : ℙ ℂ (Fin 2 → ℂ)}
+    (ht₀ : IsRegularValue 𝓘(ℝ, Fin 2 → ℂ) 𝓘(ℝ, Fin 1 → ℂ) π t₀)
+    (ht : IsRegularValue 𝓘(ℝ, Fin 2 → ℂ) 𝓘(ℝ, Fin 1 → ℂ) π t)
+    (hconn : IsConnected (fiberClosure B π t₀)) : IsConnected (fiberClosure B π t) := by
+  have hsub := image_criticalSet_subset_of_mapsTo hE hπ hcrit
+  have ht₀' := ht₀.of_image_criticalSet_subset hsub
+  have ht' := ht.of_image_criticalSet_subset hsub
+  obtain ⟨e₀⟩ := hfib t₀
+  obtain ⟨e⟩ := hfib t
+  -- The regular fibres of `π'` over `t` and `t₀` are diffeomorphic.
+  have e₁ : {x // π' x = t} ≃ₜ {x // π' x = t₀} := by
+    letI := regularFiberChartedSpace (m := (⊤ : ℕ∞)) (by simp) hπ'.contMDiff
+      BoundarylessManifold.isInteriorPoint ht₀'
+    letI := regularFiberChartedSpace (m := (⊤ : ℕ∞)) (by simp) hπ'.contMDiff
+      BoundarylessManifold.isInteriorPoint ht'
+    exact (hπ'.nonempty_diffeomorph_fiber ht' ht₀').some.toHomeomorph
+  have f : fiberClosure B π t ≃ₜ fiberClosure B π t₀ := e.symm.trans (e₁.trans e₀)
+  have : ConnectedSpace (fiberClosure B π t₀) := isConnected_iff_connectedSpace.1 hconn
+  exact isConnected_iff_connectedSpace.2 (f.symm.surjective.connectedSpace f.symm.continuous)
+
+/-- **Every regular fibre closure of a pencil is connected once one is.** Let `M` be a compact
+connected Hausdorff four-manifold, modelled on `Fin 2 → ℂ`, `σ` symplectic, and `π` a Lefschetz
+pencil for `(σ, J)` with base locus `B` and normalized base data. If the fibre closure of `π`
+over one regular value `t₀` of `π` is connected, then so is the fibre closure over every regular
+value `t` of `π`. -/
+theorem IsNormalizedBaseData.isConnected_fiberClosure_of_isConnected [ConnectedSpace M]
+    {J : SmoothAlmostComplexStructure 𝓘(ℝ, Fin 2 → ℂ) M} {δ : ℝ}
+    {ψ : M → StdSpace (Fin 2) → M} {g : M → GL (Fin 2) ℂ} (hσ : σ.IsSymplectic)
+    (hP : IsLefschetzPencil σ J B π) (hD : IsNormalizedBaseData σ J B π δ ψ g)
+    {t₀ t : ℙ ℂ (Fin 2 → ℂ)} (ht₀ : IsRegularValue 𝓘(ℝ, Fin 2 → ℂ) 𝓘(ℝ, Fin 1 → ℂ) π t₀)
+    (ht : IsRegularValue 𝓘(ℝ, Fin 2 → ℂ) 𝓘(ℝ, Fin 1 → ℂ) π t)
+    (hconn : IsConnected (fiberClosure B π t₀)) : IsConnected (fiberClosure B π t) := by
+  obtain ⟨X, _, _, _, _, _, _, σ', J', π', β, -, -, hπ', -, ⟨E, hβ, hπ⟩, hcrit, hfib, -⟩ :=
+    hD.exists_blowup_isLefschetzFibration hσ hP
+  exact SymplecticGeometry.isConnected_fiberClosure_of_isConnected hπ' hβ.image_eq hπ hcrit.mapsTo
+    (fun t ↦ (hfib t).elim fun e _ ↦ ⟨e⟩) ht₀ ht hconn
 
 end CriticalPoints
 
