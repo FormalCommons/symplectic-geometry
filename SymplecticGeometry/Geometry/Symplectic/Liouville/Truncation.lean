@@ -597,6 +597,24 @@ theorem interior_mpullback_completionField_completionForm {T : ℝ} (hT : 0 ≤ 
   rw [SmoothForm.coe_mpullback, SmoothForm.coe_mpullback, ← mpullback_interior _ _ _ _ hY,
     h.interior_completionField_completionForm]
 
+/-- On the truncation `{f ≤ T}`, `T ≥ 0`, of the completion, `f = completionHeight`, with the
+atlas `truncationChartedSpace`, the restriction of `f` has derivative `1` along the pull-back of
+the Liouville field of the completion at every point where `f ≥ 0`. -/
+theorem mvfderiv_completionHeight_comp_subtypeVal_of_nonneg {T : ℝ} (hT : 0 ≤ T)
+    {z : {z | h.completionHeight z ≤ T}} (hz : 0 ≤ h.completionHeight z) :
+    letI := h.truncationChartedSpace hT
+    mvfderiv (𝓡∂ (n + 1)) (h.completionHeight ∘ Subtype.val) z
+        (VectorField.mpullback (𝓡∂ (n + 1)) (𝓡 (n + 1)) Subtype.val h.completionField z) =
+      1 := by
+  let _ := h.truncationChartedSpace hT
+  have _ := h.isManifold_truncationChartedSpace hT
+  rw [VectorField.mvfderiv_comp_apply_mpullback
+    ((h.contMDiff_completionHeight _).mdifferentiableAt (by simp))
+    (isInvertible_mfderiv_subtypeVal_scalarRegularSublevel
+      (h.contMDiff_completionHeight.of_le (by simp)) (isRegularValue_completionHeight hT)
+      finrank_euclideanSpace_fin z)]
+  exact mvfderiv_completionHeight_of_eq hz rfl
+
 end IsStrongFilling
 
 end SymplecticGeometry

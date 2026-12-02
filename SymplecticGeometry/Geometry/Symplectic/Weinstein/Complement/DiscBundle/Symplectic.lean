@@ -935,8 +935,10 @@ theorem exists_isStrongFilling_and_discBundleOpens_diffeomorph_nonzeroOpens :
       ∀ x : nonzeroOpens hs, (x : M) ∉ V ↔
         ∃ γ : ℝ → nonzeroOpens hs, γ 0 = x ∧
           IsMIntegralCurveOn γ (correctedLiouvilleField k α hα hs hσ hh) (Ici 0) := by
-  refine ⟨exists_isStrongFilling_interior_diffeomorph_nonzeroOpens f hn hk hα hασ hcurv hτ hΨ hs
-    h0 hzero hσ hh hr₁ hbandr hprim, ?_⟩
+  obtain ⟨W, iW, cW, mW, kW, σW, Y, q, e, Ψ', -, -, hW, hqΨ, hΨσ, hΨl, hqe, -⟩ :=
+    exists_isStrongFilling_interior_diffeomorph_nonzeroOpens f hn hk hα hασ hcurv hτ hΨ hs h0
+      hzero hσ hh hr₁ hbandr hprim
+  refine ⟨⟨W, iW, cW, mW, kW, σW, Y, q, e, Ψ', hW, hqΨ, hΨσ, hΨl, hqe⟩, ?_⟩
   obtain ⟨W, _, _, _, _, _, _, σW, Y, hW, ι, ε, hε, hkε, hsrc, e, he, hι, hpq, hεr, hcollar,
     hιinj, hband, hcover, hιs, hισ, hιY⟩ := exists_isStrongFilling_tubeExterior f hn hk hα hασ
     hcurv hτ hΨ hs h0 hzero hσ hh hr₁ hbandr hprim

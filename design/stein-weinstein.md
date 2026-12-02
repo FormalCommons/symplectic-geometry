@@ -11466,7 +11466,9 @@ above, and the complement is an open submanifold of `M`, so `Ψ` is a
 symplectomorphism of boundaryless manifolds, as issue 28 states it. For
 issue 26, 22h also proves that `Ψ` pulls the corrected primitive
 $\lambda'$ of Lemma 7 back to Tau Ceti's primitive
-`RoughForm.interior Y σW.val` on the interior. ∂F is
+`RoughForm.interior Y σW.val` on the interior, and 26b adds the
+conditions of 26a on `h`, for a neighbourhood `U` of `Z` and an `ε > 0`
+taken as hypotheses, and the height `H : W → ℝ` with its level `T`. ∂F is
 identified with the unit circle bundle of the normal bundle by `e`,
 then `circleBundleDiffeomorph` onto the unit vectors, then the inverse of `normalSpaceEquivOfTransverseSection`, for the
 fibre metric transported along it (22a).

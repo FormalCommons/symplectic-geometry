@@ -39,14 +39,17 @@ which `Complement/DiscBundle/Symplectic.lean` uses as well. Then `W` is the trun
 filling (`IsStrongFilling.isStrongFilling_setOf_completionHeight_le`); `q` is `truncationMap`
 for the inclusion of `W_ε` in `M`, `Ψ'` is `truncationInteriorDiffeomorph`, and `e` is the
 inverse of `IsStrongFilling.truncationBoundaryDiffeomorph` followed by the inverse of
-`tubeSliceDiffeomorph`.
+`tubeSliceDiffeomorph`. The restriction `H` of `completionHeight` to `W` is a height on it: it
+is `T` on the boundary, less than `T` on the interior, and it grows at unit rate along the field
+of `W` where it is nonnegative
+(`IsStrongFilling.mvfderiv_completionHeight_comp_subtypeVal_of_nonneg`).
 
 ## Main results
 
 * `SymplecticGeometry.PowerBundle.exists_isStrongFilling_tubeExterior`: the region `W_ε` with
   its inclusion into `M` and the diffeomorphism of its boundary with `S`.
 * `SymplecticGeometry.PowerBundle.exists_isStrongFilling_interior_diffeomorph_nonzeroOpens`: the
-  compact strong filling `W` with the maps `q`, `e` and `Ψ'`.
+  compact strong filling `W` with the maps `q`, `e` and `Ψ'` and the height `H`.
 
 ## References
 
@@ -239,20 +242,24 @@ Giroux's Lemma 7 (`exists_zeroSetPrimitive_sub_mfderiv_eq_spherePrimitive`): the
 Then there are a compact manifold `W` with boundary, modelled on the half-space of dimension
 `n + 1`, a form `σ_W` and a field `Y` making `W` a strong filling with `U = univ`, a continuous
 map `q : W → M`, a diffeomorphism `e` of the boundary of `W` onto the circle bundle `S` of
-`PowerBundle (f *ᵖ P) k`, and a diffeomorphism `Ψ'` of the charted interior of `W` onto
-`nonzeroOpens hs` such that
+`PowerBundle (f *ᵖ P) k`, a diffeomorphism `Ψ'` of the charted interior of `W` onto
+`nonzeroOpens hs`, a real `T` and a function `H : W → ℝ` such that
 * `q` is `Ψ'` on the interior;
 * `Ψ'` pulls the restriction of `σ` to `nonzeroOpens hs` back to the restriction of `σ_W`;
 * `Ψ'` pulls `λ'` back to the restriction of `ι_Y σ_W` to the interior;
 * on the boundary, `q x = Ψ (discBundlePolar (e x, 0))`, the image of the zero section over
-  the base point of `e x`. -/
+  the base point of `e x`;
+* `0 < T`, and `H` is smooth, equal to `T` on the boundary and less than `T` on the interior;
+* at every point where `H ≥ 0`, the derivative of `H` along `Y` is `1`.
+
+The height `H` is the restriction of `completionHeight` to the truncation. -/
 theorem exists_isStrongFilling_interior_diffeomorph_nonzeroOpens :
     ∃ (W : Type u) (_ : TopologicalSpace W) (_ : ChartedSpace (EuclideanHalfSpace (n + 1)) W)
       (_ : IsManifold (𝓡∂ (n + 1)) ∞ W) (_ : CompactSpace W)
       (σW : SmoothTwoForm (𝓡∂ (n + 1)) W) (Y : Π x, TangentSpace (𝓡∂ (n + 1)) x) (q : C(W, M))
       (e : (𝓡∂ (n + 1)).boundary W ≃ₘ⟮𝓡 n, IB.prod (𝓡 1)⟯
         ManifoldTotalSpace Circle (Fiber ℂ (PowerModel k) (PowerBundle ((f : B → M) *ᵖ P) k) ℂ))
-      (Ψ' : (𝓡∂ (n + 1)).interior W ≃ₘ⟮𝓡 (n + 1), I⟯ nonzeroOpens hs),
+      (Ψ' : (𝓡∂ (n + 1)).interior W ≃ₘ⟮𝓡 (n + 1), I⟯ nonzeroOpens hs) (T : ℝ) (H : W → ℝ),
       IsStrongFilling σW univ Y ∧
       (∀ x : (𝓡∂ (n + 1)).interior W, q x = Ψ' x) ∧
       SmoothTwoForm.IsSymplecticMap
@@ -263,13 +270,18 @@ theorem exists_isStrongFilling_interior_diffeomorph_nonzeroOpens :
           (zeroSetPrimitive α k hα hs - mextDerivₗ I 0 (SmoothForm.ofFunction
             ⟨h ∘ Subtype.val, hh.comp_contMDiff contMDiff_subtypeVal fun x ↦ x.property⟩)).val =
         mpullback (𝓡 (n + 1)) (𝓡∂ (n + 1)) Subtype.val (RoughForm.interior Y σW.val) ∧
-      ∀ x : (𝓡∂ (n + 1)).boundary W, q x = Ψ (discBundlePolar ((f : B → M) *ᵖ P) k (e x, 0)) := by
+      (∀ x : (𝓡∂ (n + 1)).boundary W, q x = Ψ (discBundlePolar ((f : B → M) *ᵖ P) k (e x, 0))) ∧
+      0 < T ∧ ContMDiff (𝓡∂ (n + 1)) 𝓘(ℝ) ∞ H ∧
+      (∀ x : (𝓡∂ (n + 1)).boundary W, H x = T) ∧
+      (∀ x : (𝓡∂ (n + 1)).interior W, H x < T) ∧
+      ∀ x, 0 ≤ H x → mvfderiv (𝓡∂ (n + 1)) H x (Y x) = 1 := by
   have hk' : (0 : ℝ) < k := Int.cast_pos.2 hk
   obtain ⟨W, _, _, _, _, _, _, σW, Y, hW, ι, ε, hε, hkε, hsrc, e₀, he, hι, hpq, hεr, hcollar,
     hιinj, hband, hcover, hιs, hισ, hιY⟩ := exists_isStrongFilling_tubeExterior f hn hk hα hασ
     hcurv hτ hΨ hs h0 hzero hσ hh hr₁ hbandr hprim
   -- The truncation `{completionHeight ≤ T}` of the completion of `W`.
-  have hT := (neg_log_one_sub_pi_mul_sq_pos hk' hε hkε).le
+  have hT₀ := neg_log_one_sub_pi_mul_sq_pos hk' hε hkε
+  have hT := hT₀.le
   let _ := hW.truncationChartedSpace hT
   have _ := hW.isManifold_truncationChartedSpace hT
   refine ⟨{z | hW.completionHeight z ≤ -log (1 - π * k * ε ^ 2)}, inferInstance,
@@ -278,13 +290,19 @@ theorem exists_isStrongFilling_interior_diffeomorph_nonzeroOpens :
     (hW.truncationBoundaryDiffeomorph hT).symm.trans e₀.symm,
     truncationInteriorDiffeomorph f hW ι hk hkε hsrc e₀ he hs h0 hι hpq hε
       (isLocalDiffeomorphAt_of_mpullback_nonzeroOpens hn hW hι hιs hισ) hεr hcollar hιinj
-      hband hcover,
+      hband hcover, _, hW.completionHeight ∘ Subtype.val,
     hW.isStrongFilling_setOf_completionHeight_le hT, fun x ↦ ?_,
     isSymplecticMap_truncationInteriorDiffeomorph f hn hk hα hασ hcurv hτ hΨ hs h0 hσ hh hbandr
       hprim hW ι hε hkε hsrc e₀ he hι hιs hισ hιY hεr hcollar hpq hιinj hband hcover,
     mpullback_truncationInteriorDiffeomorph_correctedPrimitive f hn hk hα hασ hcurv hτ hΨ hs h0 hσ
       hh hbandr hprim hW ι hε hkε hsrc e₀ he hι hιs hισ hιY hεr hcollar hpq hιinj hband hcover,
-    fun x ↦ ?_⟩
+    fun x ↦ ?_, hT₀,
+    hW.contMDiff_completionHeight.comp (contMDiff_subtypeVal_scalarRegularSublevel
+      (IsStrongFilling.isRegularValue_completionHeight hT) finrank_euclideanSpace_fin (by simp)
+      hW.contMDiff_completionHeight),
+    fun x ↦ ?_, fun x ↦ (IsStrongFilling.mem_interior_setOf_completionHeight_le_iff (h := hW) hT
+      x.val).1 x.property,
+    fun x hx ↦ IsStrongFilling.mvfderiv_completionHeight_comp_subtypeVal_of_nonneg hT hx⟩
   · rw [coe_truncationInteriorDiffeomorph]
     exact (coe_truncationInteriorMap_apply f hW ι e₀.toHomeomorph hk hε.le hkε hsrc he hs h0 hι hpq
       hT le_rfl x).symm
@@ -295,6 +313,10 @@ theorem exists_isStrongFilling_interior_diffeomorph_nonzeroOpens :
     refine (completionMap_completionEnd f hW ι e₀.toHomeomorph hk hε.le hkε hsrc he hT y).trans ?_
     rw [radialRadius_neg_log hkε]
     simp
+  · -- The boundary of the truncation is the slice `{T} × ∂W` of the end, the level `T`.
+    exact (IsStrongFilling.setOf_completionHeight_eq (h := hW)
+      (by linarith [hW.collarWidth_pos])).ge
+      ((IsStrongFilling.boundary_setOf_completionHeight_le hT).le x.property)
 
 end PowerBundle
 
