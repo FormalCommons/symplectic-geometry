@@ -26,10 +26,18 @@ cut-off `χ` built from `Real.smoothTransition`, equal to `1` up to `r₂ / 4` a
 `r₂ / 2` on, and `0` elsewhere. Its support lies in the compact image of the band
 `0 ≤ r ≤ r₂ / 2`. This is the descent step in the proof of Lemma 7 of Giroux's Section A.
 
+When the zero section lies in the source of `Ψ`, compactness of the base gives, for every
+neighbourhood `U` of its image under `Ψ`, a band `|r| < δ` that satisfies the hypothesis on the
+band and that `Ψ ∘ discBundlePolar Q k` sends into `U`
+(`PowerBundle.exists_pos_comp_discBundlePolar_mem_of_mem_nhdsSet`). With `r₂ ≤ δ`, every point
+where `h` does not vanish then lies in `U`.
+
 ## Main results
 
 * `SymplecticGeometry.PowerBundle.exists_tsupport_subset_target_and_apply_discBundlePolar_eq`:
   the descent of a function near the slice.
+* `SymplecticGeometry.PowerBundle.exists_pos_comp_discBundlePolar_mem_of_mem_nhdsSet`: a thin
+  band around the slice is sent into any neighbourhood of the image of the zero section.
 
 ## References
 
@@ -60,6 +68,29 @@ variable {EB HB B : Type*} [NormedAddCommGroup EB] [NormedSpace ℝ EB] [Topolog
   {Ψ : PartialDiffeomorph (IB.prod 𝓘(ℝ, PowerModel k)) I (discBundleOpens Q k) M ∞}
 
 attribute [local instance] SymplecticGeometry.Bundle.contMDiffFiberBundle_circleFiber
+
+/-- **A thin band lands in a neighbourhood of the image of the zero section.** Over a compact
+base, let the zero section of the disc bundle lie in the source of `Ψ`. Then for every
+neighbourhood `U` of its image under `Ψ` there is `δ > 0` such that each point `(φ, r)` of
+`S × ℝ` with `|r| < δ` has `π k r² < 1` and is sent by the polar map into the source of `Ψ`, and
+from there by `Ψ` into `U`. -/
+theorem exists_pos_comp_discBundlePolar_mem_of_mem_nhdsSet [CompactSpace B]
+    (hΨ : ∀ b, discBundleZeroSection IB Q k b ∈ Ψ.source) {U : Set M}
+    (hU : U ∈ nhdsSet (range fun b ↦ Ψ (discBundleZeroSection IB Q k b))) :
+    ∃ δ, 0 < δ ∧
+      ∀ p : ManifoldTotalSpace Circle (Fiber ℂ (PowerModel k) (PowerBundle Q k) ℂ) × ℝ,
+        |p.2| < δ → π * k * p.2 ^ 2 < 1 ∧ discBundlePolar Q k p ∈ Ψ.source ∧
+          Ψ (discBundlePolar Q k p) ∈ U := by
+  -- The points of the source of `Ψ` that `Ψ` sends into `U` form a neighbourhood of the zero
+  -- section.
+  have hU' : Ψ.source ∩ Ψ ⁻¹' U ∈ nhdsSet (range (discBundleZeroSection IB Q k)) := by
+    rw [mem_nhdsSet_iff_forall]
+    rintro _ ⟨b, rfl⟩
+    have hb := Ψ.open_source.mem_nhds (hΨ b)
+    exact Filter.inter_mem hb <| Ψ.contMDiffOn.continuousOn.continuousAt hb
+      (mem_nhdsSet_iff_forall.1 hU _ ⟨b, rfl⟩)
+  obtain ⟨δ, hδ, h⟩ := exists_pos_discBundlePolar_mem_of_mem_nhdsSet hU'
+  exact ⟨δ, hδ, fun p hp ↦ ⟨(h p hp).1, (h p hp).2.1, (h p hp).2.2⟩⟩
 
 /-- **The descent of a function near the slice.** Over a compact base and for a Hausdorff `M`,
 let `g₀` be a function on `S × ℝ`, smooth on a band `|r| < r₂` on which `π k r² < 1` and the
