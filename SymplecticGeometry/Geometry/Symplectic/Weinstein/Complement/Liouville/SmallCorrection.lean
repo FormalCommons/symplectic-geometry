@@ -11,6 +11,7 @@ import TauCeti.Geometry.Manifold.VectorBundle.Riemannian.Existence
 import SymplecticGeometry.Geometry.Manifold.Riemannian.Basic
 import SymplecticGeometry.Topology.Order.Compact
 import TauCeti.Geometry.Manifold.MFDeriv.Prod
+import SymplecticGeometry.Geometry.Manifold.MFDeriv.Constancy
 
 /-!
 # Giroux's Lemma 7 with a small correction
@@ -261,6 +262,76 @@ variable {E H M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimen
       (discBundleOpens ((f : B → M) *ᵖ P) k) M ∞}
   {s : Π x, PowerBundle P k x}
 
+omit [FiniteDimensional ℝ E] in
+/-- A step of the proof of `exists_zeroSetPrimitive_sub_mfderiv_eq_spherePrimitive`: where
+`h ∘ tubePolarMap` agrees near `p`, with `0 < r`, with a function `g₀` whose differential at `p`
+is `polarPrimitiveDifference`, the pull-back of `zeroSetPrimitive α k hα hs - dh` along
+`tubePolarMap` at `p` is `spherePrimitive`. -/
+private lemma zeroSetPrimitive_sub_mfderiv_eq_spherePrimitive_of_eventuallyEq
+    (hα : IsCircleConnectionForm α)
+    (hs : ContMDiff I (I.prod 𝓘(ℝ, PowerModel k)) ∞
+      fun x ↦ TotalSpace.mk' (PowerModel k) x (s x))
+    (h0 : ∀ b, s (Ψ (discBundleZeroSection IB ((f : B → M) *ᵖ P) k b)) = 0)
+    {h : M → ℝ} {p : polarQuotientOpens Ψ hs h0} (hp : 0 < p.val.2)
+    (hd : MDifferentiableAt I 𝓘(ℝ) h (tubePolarMap Ψ hs h0 p))
+    {g₀ : ManifoldTotalSpace Circle
+      (Fiber ℂ (PowerModel k) (PowerBundle ((f : B → M) *ᵖ P) k) ℂ) × ℝ → ℝ}
+    (hev : h ∘ tubePolarMap Ψ hs h0 =ᶠ[𝓝 p] g₀ ∘ Subtype.val)
+    (hdg₀ : ∀ v : TangentSpace ((IB.prod (𝓡 1)).prod 𝓘(ℝ)) p,
+      mfderiv ((IB.prod (𝓡 1)).prod 𝓘(ℝ)) 𝓘(ℝ) g₀ p v =
+        (polarPrimitiveDifference k α hα (hα.mpullback_pullbackLift f) hs h0).val p ![v])
+    (v : TangentSpace ((IB.prod (𝓡 1)).prod 𝓘(ℝ)) p) :
+    (zeroSetPrimitive α k hα hs).val
+        ⟨tubePolarMap Ψ hs h0 p, tubePolarMap_mem_nonzeroOpens hs h0 hp.ne'⟩
+        ![mfderiv ((IB.prod (𝓡 1)).prod 𝓘(ℝ)) I (tubePolarMap Ψ hs h0) p v] -
+      (show ℝ from mfderiv I 𝓘(ℝ) h (tubePolarMap Ψ hs h0 p)
+        (mfderiv ((IB.prod (𝓡 1)).prod 𝓘(ℝ)) I (tubePolarMap Ψ hs h0) p v)) =
+      (spherePrimitive k (hα.mpullback_pullbackLift f)).val p ![v] := by
+  -- The differential of `h` along `tubePolarMap` is the difference of the primitives.
+  have hdh : mfderiv I 𝓘(ℝ) h (tubePolarMap Ψ hs h0 p)
+      (mfderiv ((IB.prod (𝓡 1)).prod 𝓘(ℝ)) I (tubePolarMap Ψ hs h0) p v) =
+        (polarPrimitiveDifference k α hα (hα.mpullback_pullbackLift f) hs h0).val p ![v] := by
+    rw [← mfderiv_comp_apply (hg := hd)
+        (hf := (tubePolarMap Ψ hs h0).contMDiff.mdifferentiableAt (by simp)),
+      hev.mfderiv_eq, ContinuousLinearMap.comp_apply]
+    exact (Manifold.mfderiv_comp_subtype_val_apply v).trans (hdg₀ v)
+  dsimp only
+  rw [hdh, polarPrimitiveDifference_apply_of_ne_zero k α hα _ hs h0 hp.ne', sub_sub_cancel]
+
+omit [FiniteDimensional ℝ E] [IsManifold I ∞ M]
+  [ContMDiffFiberBundle ∞ Circle P I (𝓡 1)] in
+/-- A step of the proof of `exists_zeroSetPrimitive_sub_mfderiv_eq_spherePrimitive`: if the
+topological support of `h` lies in the image under `g` of the band `0 ≤ r ≤ δ / 2`, where
+`‖s (g p)‖ ≤ Cs |r|`, and `‖dh‖ ≤ C` at the points `g p` with `0 < r < δ`, then
+`‖s‖ ‖dh‖ ≤ (Cs |C| + 1) δ` wherever `s` does not vanish. -/
+private lemma norm_mul_norm_mvfderiv_le_of_tsupport_subset
+    [RiemannianBundle fun x : M ↦ TangentSpace I x] {X : Type*} {g : X × ℝ → M} {h : M → ℝ}
+    {δ Cs C : ℝ} (hδ : 0 < δ) (hCs0 : 0 ≤ Cs)
+    (htK : tsupport h ⊆ g '' (univ ×ˢ Icc 0 (δ / 2)))
+    (hCs : ∀ p ∈ univ ×ˢ Icc (0 : ℝ) (δ / 2), ‖s (g p)‖ ≤ Cs * |p.2|)
+    (hC : ∀ p : X × ℝ, 0 < p.2 → p.2 < δ → ‖mvfderiv I h (g p)‖ ≤ C)
+    {x : M} (hx : s x ≠ 0) : ‖s x‖ * ‖mvfderiv I h x‖ ≤ (Cs * |C| + 1) * δ := by
+  -- Off the support of `h` its differential vanishes.
+  by_cases hxK : x ∈ tsupport h
+  swap
+  · rw [mvfderiv_of_notMem_tsupport hxK, ContinuousLinearMap.opNorm_zero, mul_zero]
+    positivity
+  -- On it, `x = g p` with `0 < r ≤ δ / 2`, where `‖s x‖ ≤ Cs r ≤ Cs δ` and `‖dh_x‖ ≤ C`.
+  obtain ⟨p, hp, rfl⟩ := htK hxK
+  have hsp := hCs p hp
+  have hp0 : 0 < p.2 := by
+    refine lt_of_le_of_ne hp.2.1 fun h ↦ hx ?_
+    rw [← h, abs_zero, mul_zero] at hsp
+    exact norm_le_zero_iff.1 hsp
+  have hdh := hC p hp0 (by linarith [hp.2.2])
+  calc ‖s (g p)‖ * ‖mvfderiv I h (g p)‖ ≤ (Cs * δ) * |C| := by
+        refine mul_le_mul (hsp.trans ?_) (hdh.trans (le_abs_self C))
+          (ContinuousLinearMap.opNorm_nonneg _) (by positivity)
+        rw [abs_of_pos hp0]
+        exact mul_le_mul_of_nonneg_left (by linarith [hp.2.2]) hCs0
+    _ ≤ (Cs * |C| + 1) * δ := by nlinarith [abs_nonneg C]
+
+
 variable [I.Boundaryless] in
 /-- **Giroux's Lemma 7, near the zero set, with a small correction.** Over a compact Hausdorff
 base `B`, for a Hausdorff `M` with a continuous Riemannian metric, under the hypotheses of
@@ -393,47 +464,17 @@ theorem exists_zeroSetPrimitive_sub_mfderiv_eq_spherePrimitive [CompactSpace B] 
       filter_upwards [((continuous_snd.comp continuous_subtypeVal).continuousAt
         (x := p)).eventually (Ioo_mem_nhds hp hp1)] with q hq
       exact hhg q.val hq.1 hq.2.le
-    have hd : MDifferentiableAt I 𝓘(ℝ) h (tubePolarMap Ψ hs h0 p) :=
-      (hsm.contMDiffAt ((nonzeroOpens hs).isOpen.mem_nhds
-        (tubePolarMap_mem_nonzeroOpens hs h0 hp.ne'))).mdifferentiableAt (by simp)
-    -- So the differential of `h` along `tubePolarMap` is the difference of the primitives.
-    have hdh : mfderiv I 𝓘(ℝ) h (tubePolarMap Ψ hs h0 p)
-        (mfderiv ((IB.prod (𝓡 1)).prod 𝓘(ℝ)) I (tubePolarMap Ψ hs h0) p v) =
-          (polarPrimitiveDifference k α hα (hα.mpullback_pullbackLift f) hs h0).val p ![v] := by
-      rw [← mfderiv_comp_apply (hg := hd)
-          (hf := (tubePolarMap Ψ hs h0).contMDiff.mdifferentiableAt (by simp)),
-        hev.mfderiv_eq, ContinuousLinearMap.comp_apply]
-      exact (Manifold.mfderiv_comp_subtype_val_apply v).trans
-        (hdg₀ p (by rw [abs_of_pos hp]; linarith) v)
-    dsimp only
-    rw [hdh, polarPrimitiveDifference_apply_of_ne_zero k α hα _ hs h0 hp.ne', sub_sub_cancel]
-  · -- Off the support of `h` its differential vanishes.
-    by_cases hxK : x ∈ tsupport h
-    swap
-    · rw [(notMem_tsupport_iff_eventuallyEq.1 hxK).mvfderiv_eq (f := fun _ ↦ (0 : ℝ)),
-        mvfderiv_const, ContinuousLinearMap.opNorm_zero, mul_zero]
-      exact hε.le
-    -- On it, `x = g p` with `0 < r ≤ δ / 2`, where `‖s x‖ ≤ Cs r ≤ Cs δ` and `‖dh_x‖ ≤ C`.
-    obtain ⟨p, hp, rfl⟩ := htK hxK
-    have hpQ := hband₃ ((hKb p hp).trans (by linarith))
-    have hsp := hCs ⟨p, hpQ⟩ ((hKb p hp).trans (by linarith))
-    rw [tubePolarMap_apply] at hsp
-    have hp0 : 0 < p.2 := by
-      refine lt_of_le_of_ne hp.2.1 fun h ↦ hx ?_
-      rw [← h, abs_zero, mul_zero] at hsp
-      exact norm_le_zero_iff.1 hsp
-    have hdh := hC δ hδ hδr h χ (hχ.differentiable (by simp)) hχ01 hχ' hhχ p hp0
-      (by linarith [hp.2.2])
-    calc ‖s (Ψ (discBundlePolar ((f : B → M) *ᵖ P) k p))‖ *
-          ‖mvfderiv I h (Ψ (discBundlePolar ((f : B → M) *ᵖ P) k p))‖ ≤
-          (Cs * δ) * |C| := by
-          refine mul_le_mul (hsp.trans ?_) (hdh.trans (le_abs_self C))
-            (ContinuousLinearMap.opNorm_nonneg _)
-            (by positivity)
-          rw [abs_of_pos hp0]
-          exact mul_le_mul_of_nonneg_left (by linarith [hp.2.2]) hCs0
-      _ ≤ (Cs * |C| + 1) * δ := by nlinarith [abs_nonneg C]
-      _ ≤ ε := hδε
+    exact zeroSetPrimitive_sub_mfderiv_eq_spherePrimitive_of_eventuallyEq f hα hs h0 hp
+      ((hsm.contMDiffAt ((nonzeroOpens hs).isOpen.mem_nhds
+        (tubePolarMap_mem_nonzeroOpens hs h0 hp.ne'))).mdifferentiableAt (by simp)) hev
+      (hdg₀ p (by rw [abs_of_pos hp]; linarith)) v
+  · refine (norm_mul_norm_mvfderiv_le_of_tsupport_subset hδ hCs0 htK (fun p hp ↦ ?_)
+      (fun p hp0 hpδ ↦ hC δ hδ hδr h χ (hχ.differentiable (by simp)) hχ01 hχ' hhχ p hp0 hpδ)
+      hx).trans hδε
+    have hsp := hCs ⟨p, hband₃ ((hKb p hp).trans (by linarith))⟩
+      ((hKb p hp).trans (by linarith))
+    rwa [tubePolarMap_apply] at hsp
+
 
 end Lemma7
 
