@@ -926,7 +926,6 @@ theorem exists_norm_wirtingerDeriv_quotientDel_le [I.Boundaryless] [DecidableEq 
   set Q' := max Q 0
   set C₀ := max (D.bound 1) 0
   set c' := √(Fintype.card ι)
-  have hC₀ : 0 ≤ C₀ := le_max_right _ _
   have hc' : 0 ≤ c' := Real.sqrt_nonneg _
   set γ := (1 + c') * C₀ * √2 + 2 * √2 * C₁ + √2 * Q' * C₀
   have hγ : 0 ≤ γ := by positivity
@@ -956,7 +955,6 @@ theorem exists_norm_wirtingerDeriv_quotientDel_le [I.Boundaryless] [DecidableEq 
   set w := e v
   have hN : 0 ≤ N := norm_nonneg _
   have hK : 0 ≤ K := by positivity
-  have hKs : (√k)⁻¹ = K := Real.inv_sqrt_eq_rpow _
   have hw : ‖w‖ = ‖v‖ := e.norm_map v
   obtain ⟨hz₁, hz₀, hzt⟩ :=
     D.mem_ball_and_mem_chart_target_of_norm_lt hρ₁₀ hk x (hz.trans_lt hk1)
@@ -996,10 +994,7 @@ theorem exists_norm_wirtingerDeriv_quotientDel_le [I.Boundaryless] [DecidableEq 
     simp only [coe_coe] at h
     rw [h, ← comp_apply T S, hTS, id_apply]
   have hTw : T (S w) = w := by rw [← comp_apply T S, hTS, id_apply]
-  have hJz : ‖Jx z - J₀‖ ≤ C₀ * K := by
-    refine (D.norm_chartPushforward_sub_le hk x hz₀).trans ?_
-    rw [← hKs, ← div_eq_mul_inv]
-    exact div_le_div_of_nonneg_right (mul_le_of_le_one_right hC₀ hz) (Real.sqrt_nonneg _)
+  have hJz : ‖Jx z - J₀‖ ≤ C₀ * K := D.norm_chartPushforward_sub_le_of_norm_le_one hk x hz₀ hz
   have hdJy : ‖fderiv ℝ (J.chartPushforward (D.chart k y).toOpenPartialHomeomorph) 0‖ ≤ C₀ := by
     have hk0 : 0 < √(k : ℝ) := by nlinarith [norm_nonneg z, hz.trans_lt hk1]
     refine (D.norm_fderiv_chartPushforward_zero_le hρ₀ hk (by rintro rfl; simp at hk0) y).trans ?_

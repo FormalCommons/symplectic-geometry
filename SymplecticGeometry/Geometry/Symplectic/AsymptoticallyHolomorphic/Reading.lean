@@ -864,8 +864,7 @@ theorem exists_dbarJetNorm_le_jetNorm [I.Boundaryless] (hρ₀ : 0 < ρ₀) (r :
         D.dbarJetNorm k r s x ≤ C * D.jetNorm k (r + 1) s x := by
   obtain ⟨C, hC0, hC⟩ := D.exists_jetNormAt_dbarReading_le_jetNormAt r
   refine ⟨C, hC0, fun {k} hk hk0 x s hs ↦ ?_⟩
-  have : (0 : ℝ) < k := by exact_mod_cast Nat.pos_of_ne_zero hk0
-  simpa [dbarJetNorm_def, jetNorm_def] using hC hk x s (mem_ball_self (by positivity)) hs
+  simpa [dbarJetNorm_def, jetNorm_def] using hC hk x s (zero_mem_ball hρ₀ hk0) hs
 
 /-! ### Products with complex functions -/
 

@@ -653,9 +653,8 @@ theorem norm_fderiv_chartPushforward_zero_le (hρ₀ : 0 < ρ₀) {k : ℕ} (hk 
     (x : M) :
     ‖fderiv ℝ (J.chartPushforward (D.chart k x).toOpenPartialHomeomorph) 0‖ ≤
       D.bound 1 * (k : ℝ) ^ (-1 / 2 : ℝ) := by
-  have : (0 : ℝ) < k := by exact_mod_cast Nat.pos_of_ne_zero hk0
   rw [← Real.inv_sqrt_eq_rpow]
-  exact D.norm_fderiv_chartPushforward_le hk x (mem_ball_self (by positivity))
+  exact D.norm_fderiv_chartPushforward_le hk x (zero_mem_ball hρ₀ hk0)
 
 /-- On a boundaryless manifold, the structure `J` pushed forward by the chart centred at `x` is
 differentiable at the centre `0`. -/
