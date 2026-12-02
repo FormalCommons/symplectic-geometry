@@ -8356,9 +8356,9 @@ containing `ι '' closedBall 0 1`:
         `1 / 200`, the motion, the speed and its second derivatives, as
         `exists_handoverProfile_bounds` and
         `exists_handoverProfile_motion` (same file), about 350 lines,
-        blocked by the second and third and by the fourth building
-        issue of #13009. This item defines no predicate; #12993 states
-        the family with `IsMarginLeafFamily` from these.
+        blocked by the second and third and by the fourth and fifth
+        building issues of #13009. This item defines no predicate;
+        #12993 states the family with `IsMarginLeafFamily` from these.
 
   - *The inward motion under `k ≥ 0`.* A bound on how far inward a
     family of leaves can move in a given range of labels, used by
