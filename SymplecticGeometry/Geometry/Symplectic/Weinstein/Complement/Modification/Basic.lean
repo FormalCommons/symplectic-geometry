@@ -190,9 +190,7 @@ holomorphic, uniformly transverse with constant `η₀ > 0` and uniformly transv
 `∂` with constant `η > 0`, and let `0 < κ < 1`. There are sections `s k` such that, for `k`
 large, `s k` is smooth, `κ`-quasiholomorphic, equal to `s₁ k` on a neighbourhood of the zero set
 of `s₁ k`, with the same zero set, and every critical point of `-log ‖s k‖` on the open set where
-`s k` does not vanish is nondegenerate.
-
-Milestone: *Giroux's Proposition 13*. -/
+`s k` does not vanish is nondegenerate. -/
 theorem IsUniformlyTransverseDel.exists_isQuasiholomorphic [FiniteDimensional ℝ E]
     [CompactSpace M] [T2Space M] [I.Boundaryless] [PreconnectedSpace M]
     [RiemannianBundle (fun x : M ↦ TangentSpace I x)]
