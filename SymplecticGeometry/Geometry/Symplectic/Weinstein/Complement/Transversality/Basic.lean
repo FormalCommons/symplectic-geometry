@@ -52,7 +52,9 @@ is the map whose transversality to zero Giroux's Lemmas 14 and 15 study.
   `SymplecticGeometry.RescaledUnitaryCharts.exists_jetNormAt_dbarReading_le_jetNormAt`.
 * `SymplecticGeometry.RescaledUnitaryCharts.delReading_eq_zero_iff`: where `J_z` is within
   distance `1` of `J₀`, the reading of `∂ s` vanishes at `z` exactly when the `(1,0)`-part of
-  `D_k s` vanishes at `(D.chart k x).symm z`; the vectors `e_i` span for `J_z` there, by
+  `D_k s` vanishes at `(D.chart k x).symm z`, from
+  `SymplecticGeometry.RescaledUnitaryCharts.oneZeroPart_powerConnection_chart_symm_eq_zero_iff`,
+  since the vectors `e_i` span for `J_z` there, by
   `stdFrameCoords_complexLinearPartContinuousLinearMap_eq_zero_iff`.
   Once `k` is large, this holds at every `z` with `‖z‖ ≤ 2`
   (`RescaledUnitaryCharts.eventually_mem_ball_and_norm_chartPushforward_sub_lt_one`, in
@@ -288,38 +290,10 @@ theorem delReading_eq_zero_iff (hα : IsCircleConnectionForm α) {k : ℕ}
         stdComplexStructureCLM ι‖ < 1) :
     D.delReading k x s z = 0 ↔
       J.oneZeroPart (powerConnection α k s ((D.chart k x).symm z)) = 0 := by
-  have hzt : z ∈ (D.chart k x).target := D.ball_subset_target hk x hz
-  -- The reading of `∂ s` vanishes exactly when the complex-linear part `ℓ` of the connection
-  -- reading does, since `J_z` squares to `-1` and is close to `J₀`.
-  rw [delReading_def, Function.comp_apply]
-  simp only [modelDelWith_def, ← connectionReading_def]
-  rw [stdFrameCoords_complexLinearPartContinuousLinearMap_eq_zero_iff
-    (J.chartPushforward_mul_self _ hzt) hJ]
-  set Jz := J.chartPushforward (D.chart k x).toOpenPartialHomeomorph z
-  set ℓ := complexLinearPartContinuousLinearMap Jz (Complex.smulIEquiv ℂ : ℂ →L[ℝ] ℂ)
-    (D.connectionReading k x s z)
-  -- `ℓ` is `∂ s` read through the derivative of the inverse chart and the frame.
-  have hpart (v : StdSpace ι) :
-      J.oneZeroPart (powerConnection α k s ((D.chart k x).symm z))
-          (mfderiv 𝓘(ℝ, StdSpace ι) I (D.chart k x).symm z v) =
-        AssociatedBundle.mk Circle (D.frame k x ((D.chart k x).symm z))
-          (PowerModel.toComplex.symm (ℓ v)) := by
-    rw [D.oneZeroPart_powerConnection_chart_symm_apply hα hk hz hs v,
-      complexLinearPartContinuousLinearMap_smulIEquiv_apply_apply]
-  constructor
-  · intro h0
-    ext u
-    rw [← (D.chart k x).mfderiv_symm_apply_mfderiv_apply_of_mem_target (by simp) hzt u]
-    have hmk (w : StdSpace ι) : AssociatedBundle.mk Circle (D.frame k x ((D.chart k x).symm z))
-        ((PowerModel.toComplex (k := k)).symm (ℓ w)) = 0 := by
-      rw [h0, zero_apply, ← D.fibreEquiv_symm_apply, map_zero]
-    exact (hpart _).trans ((hmk _).trans (zero_apply _).symm)
-  · intro h0
-    ext v
-    have hv := hpart v
-    rw [h0, zero_apply, eq_comm, ← D.fibreEquiv_symm_apply,
-      LinearIsometryEquiv.map_eq_zero_iff] at hv
-    rw [hv, zero_apply]
+  rw [D.oneZeroPart_powerConnection_chart_symm_eq_zero_iff hα hk hz hs, delReading_def,
+    Function.comp_apply, modelDelWith_def,
+    stdFrameCoords_complexLinearPartContinuousLinearMap_eq_zero_iff
+      (J.chartPushforward_mul_self _ (D.ball_subset_target hk x hz)) hJ]
 
 /-- **The reading of `∂ s` at the centre as an operator norm.** For `k₀ ≤ k`, the norm of the
 reading of `∂ s` in the chart centred at `x`, at `0`, is the operator norm of the model `∂` for
