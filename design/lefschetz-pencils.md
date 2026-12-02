@@ -16,12 +16,21 @@ under `SymplecticGeometry/`.
 
 ## Setting and conventions
 
-- **The four-manifold.** `M : Type` with `I : ModelWithCorners ℝ E H`,
+- **The four-manifold.** `M : Type` with `I : ModelWithCorners ℝ E E`,
+  `[I.Boundaryless]`, `[ChartedSpace E M]`,
   `[FiniteDimensional ℝ E]`, `hE : finrank ℝ E = 4`, `[IsManifold I ∞ M]`,
   `[T2Space M] [CompactSpace M] [ConnectedSpace M]`, and
   `ω : TauCeti.SmoothTwoForm I M` with `ω.IsSymplectic`. $M$ is oriented by
   $\omega$ (Tau Ceti's `Geometry/Symplectic/Orientation.lean`), and its
-  fundamental class is that of this orientation.
+  fundamental class is that of this orientation. The model space is `E`
+  itself because Tau Ceti's homological orientations and fundamental
+  classes (`TauCeti.HomologicalOrientation M E n`, and
+  `TauCeti.Manifold.Orientation.toHomologicalOrientation`, which asks for
+  `[ChartedSpace H M]` and `[ChartedSpace E M]` together) need charts in
+  `E`, and these two instances are one only when `H = E`. Up to
+  diffeomorphism this covers every manifold with a boundaryless model, since
+  `TauCeti.BoundarylessModel I M` is a copy of it with charts in `E`. The
+  steps before the count of critical points may keep a general `H`.
 - **The base.** $\mathbb CP^1$ is `ℙ ℂ (Fin 2 → ℂ)` as a real manifold
   through `Projectivization.instIsManifoldReal`, modelled on
   `𝓘(ℝ, Fin 1 → ℂ)`, as in `design/complex-projective-space.md`; its
