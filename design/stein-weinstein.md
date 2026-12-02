@@ -7223,15 +7223,42 @@ containing `ι '' closedBall 0 1`:
       was fixed (below), `4 / d_s ^ 2 - 4 / d ^ 2 ≥ 4`, so `K d ≤ exp (-4) * K d_s`
       and the radii where the line enters the join, at most
       `21 * K d * δ' / 10`, lie below `ℓ₁ * d ^ 3 / 4258 ≤ θ_o * ℓ * d ^ 3`. So
-      the height falls at a rate of at least `(θ_o + 1 / 80) * ℓ₁ * d ^ 3`
+      the height falls at a rate of at least `(θ_o + 1 / 20) * ℓ₁ * d ^ 3`
       in `d` while the join is still out there, and at the rate
       `θ_o * ℓ₁ * d ^ 3` afterwards. Over the stretch this costs a factor
-      `1 - θ_o / 64` at most, besides a term of order `d₀ ^ 6`, and
+      `1 - θ_o / 64` at most, besides a term of order `d₀ ^ 4`, and
       leaves #13009 the rate `θ_o` as it is: carried on to `d = 2` it
       costs `4 * θ_o = 1 / 125`, inside the room that `raisedLead`'s
       bound `ŷ_h ≥ 49 / 50` leaves (#12910), so no change to #12910 is
       needed.
-    - *The constants.* `θ_o = 1 / 500` and `c_J = 1 / 40`. The stop:
+    - *Where the start uses the line.* Write `γ'_g = 7 * γ_e / 6`,
+      `d_g = d' γ'_g` and `ℓ₁g = ℓ₁ γ'_g`. From their line on, the leaves
+      of #12910 at `τ_g` are `lineSqrtJoin γ'_g ℓ₁g` (#12886), whose line
+      keeps a positive weight only while it exceeds `Θ_{γ'_g}` by less
+      than `w₀`. As `Θ_{γ'} y ≤ (y - 1) / D'` and `d' = D' / 2`, the gap
+      `(y - ℓ₁g) / d_g - Θ_{γ'_g} y` is at least `(y - 2 * ℓ₁g + 1) / D'`,
+      which reaches `w₀` at `y = 2 * ℓ₁g - 1 + η' * ℓ₁g / 10`
+      (`ℓ₁ - 1 = η' * ℓ₁`, with `b'`, `D'`, `η'` at `γ'_g`). So the line
+      has weight `0` beyond the radius
+      `11 * η' * ℓ₁g / (10 * d_g) = 11 * ℓ₁g * b' ^ 3 / 1000`, at most
+      `r_g = 9 * ℓ₁g * d_g ^ 3 / 100`, as `b' ≤ D' = 2 * d'`. The drop of
+      the height is shaped so that `ℓ₁ₛ * Φ' x * d ^ 3 ≥ r_g` at every
+      `x ∈ Icc 0 x_h`, so that the line moves outward at a fixed `y` at
+      every radius up to `r_g` on all of `Icc τ_g τ_h` (*The motion is
+      outward*), and the outer part of #12997 can start as `lineSqrtJoin`
+      with no inward step. With `ℓ₁ₛ ≥ ℓ₁g` and
+      `d ^ 4 ≥ d_g ^ 4 + 4 * x` (`γ_s ≥ γ'_g`, `d₀ ≥ d_g`): on `Icc 0 x₁`,
+      `Φ' = θ_o + c_J = 51 / 500`; on `Icc x₁ (5 * x₁ / 4)`,
+      `Φ' ≥ θ_o + c_J / 2` and `d ^ 4 ≥ 257 * d_g ^ 4`, so
+      `d ^ 3 ≥ 64 * d_g ^ 3`; from `5 * x₁ / 4` on, `d ^ 4 ≥ 321 * d_g ^ 4`,
+      so `θ_o * d ^ 3 ≥ 3 * d_g ^ 3 / 20`. So `Φ'` falls to `θ_o` over an
+      interval of `x` of length `x₁`, of order `d₀ ^ 4`, while `d ^ 3`
+      grows by a factor `64` at least, and from `5 * x₁ / 4` on
+      `θ_o * ℓ₁ₛ * d ^ 3 ≥ 5 * r_g / 3`: a join of the outer part kept
+      near the radius `r_g` then lies below the radius
+      `θ_o * ℓ₁ₛ * d ^ 3` up to which the line still moves outward once
+      `Φ' = θ_o`, and need not move inward to get there.
+    - *The constants.* `θ_o = 1 / 500` and `c_J = 1 / 10`. The stop:
       `τ_e` and `τ_f` of #12910 become the definitions
       `growthEndParam` and `growthTopParam`, with `_def` lemmas, and
       `τ_g = τ_e + γ_e / (6 * ε * μ)`, the parameter where
@@ -7242,7 +7269,7 @@ containing `ι '' closedBall 0 1`:
       `γ'_A = 7 * γ_e / 6 + ε * μ * κ * w ∈ Ioo (7 * γ_e / 6) (5 * γ_e / 4)`,
       as `ε * μ * κ * w ≤ μ * θ_o / (520 * β_g) ≤ γ_e ^ 2`
       (`β_g ≥ 1 / (3 * γ_e ^ 2)`, as `Λ'_g ≥ 4 / d' ^ 2`). Then
-      `d₀ = d' γ'_A`, `x₁ = 64 * d₀ ^ 6`, and the slope `1 / 2` is reached
+      `d₀ = d' γ'_A`, `x₁ = 64 * d₀ ^ 4`, and the slope `1 / 2` is reached
       at `x_h = (1 / 16 - d₀ ^ 4) / 4 ≥ 1 / 65`.
     - *The schedules*, in a new file `Surround/SlopeProfile.lean`,
       importing `Surround/GrowthProfile.lean`, each with its `_def`
@@ -7258,10 +7285,12 @@ containing `ι '' closedBall 0 1`:
       - the slope progress `x τ = s τ / 130`, which is
         `(4 * β_g * ε * w / θ_o) * s τ`, and the slope
         `d τ = (d_s ^ 4 + 4 * x τ) ^ (1 / 4)`;
-      - the drop `Φ x = θ_o * x - c_J * x₁ * (F (1 - x / x₁) - F 1)`, so
-        `Φ 0 = 0` and `Φ' x = θ_o + c_J * F' (1 - x / x₁)`, which is
-        `θ_o + c_J` on `Iic 0`, at least `θ_o + c_J / 2` on
-        `Iic (x₁ / 4)` (`F' (3 / 4) ≥ 1 / 2`) and `θ_o` on `Ici x₁`; and
+      - the drop `Φ x = θ_o * x - c_J * x₁ * (F (2 - x / x₁) - F 2)`, so
+        `Φ 0 = 0` and `Φ' x = θ_o + c_J * F' (2 - x / x₁)`, which is
+        `θ_o + c_J` on `Iic x₁`, at least `θ_o + c_J / 2` on
+        `Iic (5 * x₁ / 4)` (`F' (3 / 4) ≥ 1 / 2`) and `θ_o` on
+        `Ici (2 * x₁)`; and `Φ x ≤ θ_o * x + c_J * x₁ * (2 - κ)`, as
+        `F' ≤ 1` and `F = 0` on `Iic 0`, with equality on `Ici (2 * x₁)`;
         the height `ℓ_s τ = ℓ₁ₛ * (1 - Φ (x τ))`;
       - `K τ = K (d τ)`, `ŷ_x τ = ℓ̂₀ * (ℓ_s + δ' * (Ψ d + I (exp (1 / 9))))`
         (the `y_x` of #12909 at the slope `d`), `ŷ_h = ŷ_x - 4 * δ̂`, and
@@ -7273,7 +7302,8 @@ containing `ι '' closedBall 0 1`:
       the `ℓ d` that #12999 asks for. Every schedule is smooth in `τ`
       (`d_s > 0`, and `F` is smooth).
     - *The ranges*, for `τ ∈ Icc τ_g τ_h`. `x ∈ Icc 0 x_h`,
-      `d ∈ Icc d_s (1 / 2)`, `Φ x ≤ θ_o * x_h + c_J * x₁ ≤ 10 ^ (-4)`, so
+      `d ∈ Icc d_s (1 / 2)`,
+      `Φ x ≤ θ_o * x_h + 2 * c_J * x₁ ≤ 10 ^ (-4)` (`d₀ ≤ 1 / 50`), so
       `ℓ_s ∈ Icc (ℓ₁ₛ * (1 - 10 ^ (-4))) ℓ₁ₛ`. The hypothesis of
       `bendLeaf` holds with a factor `2` to spare:
       `82 * K d * δ' ≤ 82 * K d_s * δ'_B γ_s = ℓ₁ₛ * d_s ^ 3 / 2 ≤ ℓ_s * d ^ 3 / 1.9998`.
@@ -7340,11 +7370,12 @@ containing `ι '' closedBall 0 1`:
         `Y r = ℓ_s + δ' * (Ψ d + I (r / δ'))` (#12909), as
         `∂Y/∂x ≤ -θ_o * ℓ₁ₛ`;
       - on the line, as `d ^ 4 * ∂r/∂x = ℓ₁ₛ * Φ' x * d ^ 3 - r`, which is
-        `≥ 0` for `r ≤ ℓ₁ₛ * Φ' x * d ^ 3`, so for `r ≤ r_out`;
+        `≥ 0` for `r ≤ ℓ₁ₛ * Φ' x * d ^ 3`, so for `r ≤ r_out` and for
+        `r ≤ r_g` (*Where the start uses the line*);
       - on the join, a smoothed minimum: its Struwe argument rises, its
         line argument rises where the join lies (*Where the join lies*:
         radii at most `21 * K * δ' / 10 ≤ ℓ₁ₛ * d ^ 3 / 78 ≤ ℓ₁ₛ * Φ' x * d ^ 3` on
-        `Iic (x₁ / 4)`, and at most `θ_o * ℓ_s * d ^ 3` beyond, as
+        `Iic (5 * x₁ / 4)`, and at most `θ_o * ℓ_s * d ^ 3` beyond, as
         `x ≥ 16 * d_s ^ 6` gives `d - d_s ≥ 2 * d_s ^ 3` or `d ≥ 2 * d_s`),
         and its width `K * δ' / 10` falls (`∂K/∂x = -8 * K / d ^ 6`),
         which raises it (#12909);
@@ -7362,7 +7393,7 @@ containing `ι '' closedBall 0 1`:
       and, from above, the slope term adds at most
       `C * (β_g / θ_o) * (1 + λ) / d_s ^ 6`, with `C` absolute: on the
       lead-in from `|∂ŷ_h/∂x| ≤ 2 + 1 / (40 * d_s ^ 2)`, on the Struwe
-      piece from `∂Y/∂x`, on the line from `∂(log r)/∂x ≤ λ / 30`, and on
+      piece from `∂Y/∂x`, on the line from `∂(log r)/∂x ≤ λ / 9`, and on
       the join from the width, with `ρ ≥ 2 * K * δ' / 5` and
       `λ ≥ 1 / d ^ 3` there. As `d_s ≥ d' γ_e` and
       `β_g ≤ 1 / γ_e ^ 2`, this is a power of `1 / γ_e`, an absolute
@@ -7370,7 +7401,9 @@ containing `ι '' closedBall 0 1`:
     - *Second derivatives.* The ramp adds `s'' = F'' / w ^ 2`, so
       `(1 / ε) ^ 2 * x_ττ ≤ 2 * (520 * β_g / θ_o) ^ 2 / 130` and
       `(1 / ε) ^ 2 * ∂²p_s/∂τ² ≤ 1040 * β_g * μ / θ_o`; in the slope,
-      `Ψ'' d = 32 * K / d ^ 5`, and on the Struwe piece the formulas of
+      `Ψ'' d = 32 * K / d ^ 5`; in the drop,
+      `|Φ''| ≤ 2 * c_J / x₁ = 1 / (320 * d₀ ^ 4)` (`F'' ≤ 2`), a power of
+      `1 / γ_e` as `d₀ ≥ d' γ_e`, and on the Struwe piece the formulas of
       #12909 with `d` for `γ'` (`dd'/dγ' = 1`) give the derivatives in
       `x` relative to `ρ` and `∂ρ/∂y`; on the line they are explicit. So
       `(1 / ε) ^ 2 * ∂²(log G)/∂τ²` and `(1 / ε) * Y * ∂²(log G)/∂τ∂Y`
@@ -7393,12 +7426,14 @@ containing `ι '' closedBall 0 1`:
       part from the crossing on.
     - *What #13009 and the outer part can use.* At `τ_h`: the scale
       `δ'_A`, the slope `1 / 2`, the height
-      `ℓ_s τ_h = ℓ₁ γ'_A * (1 - Φ x_h)`, `x ≥ x₁` and so `Φ' = θ_o`, the
+      `ℓ_s τ_h = ℓ₁ γ'_A * (1 - Φ x_h)`, `x ≥ 2 * x₁` and so `Φ' = θ_o`, the
       ramp finished, and the inner part used up to
       `r_out = θ_o * ℓ_s * d ^ 3`; continuing `x` past `x_h` with the
       same `Φ` keeps `∂ℓ_s/∂d = -θ_o * ℓ₁ γ'_A * d ^ 3`. The line from
       `r_out` on moves inward at a fixed `y` wherever `r > θ_o * ℓ₁ₛ * d ^ 3`
-      (on `Ici x₁`), so the outer part bends it away there.
+      (on `Ici (2 * x₁)`), so the outer part bends it away there. Up to
+      the radius `ℓ₁ₛ * Φ' x * d ^ 3`, which is at least `r_g` on all of
+      `Icc τ_g τ_h`, it moves outward (*Where the start uses the line*).
     - *Sources.* `CieliebakEliashberg2012`, §4.7, Propositions 4.33 and
       4.34, with Lemma 4.31 for the Struwe piece and Proposition 4.30
       for margins read off a shape. The stop of `γ'`, the schedules of
@@ -7423,7 +7458,8 @@ containing `ι '' closedBall 0 1`:
         building issue of #12910.
       - The schedules of *The constants* and *The schedules*, with their
         `_def` lemmas, smoothness, their values on `Iic τ_g`, the ranges,
-        the bounds on `Φ'` and on the radius of the join, and the
+        the bounds on `Φ'`, `ℓ₁ₛ * Φ' * d ^ 3 ≥ r_g` and the radius of the
+        join, and the
         numerical facts on `γ'_A`, `w` and `τ_h` (`Surround/SlopeProfile.lean`),
         about 350 lines, blocked by the first.
       - `slopeProfile` and `slopeProfile_def`, smoothness, the pieces,
@@ -7551,10 +7587,10 @@ containing `ι '' closedBall 0 1`:
       `_def` lemma), and `8 / 5` at `x_u = ((8 / 5) ^ 4 - d₀ ^ 4) / 4`,
       at `τ_u = τ_g + w * (130 * x_u + κ)` (`slopeUpperParam`, with its
       `_def` lemma). On `Icc τ_h τ_d`:
-      `x ≥ x_h ≥ x₁`, so `Φ' x = θ_o` and
+      `x ≥ x_h ≥ 2 * x₁`, so `Φ' x = θ_o` and
       `∂ℓ_s/∂d = -θ_o * ℓ₁ γ'_A * d ^ 3`, the `ℓ d` of #12999 on the
       whole stretch; `ℓ_s = ℓ₁ γ'_A * (1 - Φ x)`, with
-      `Φ x = θ_o * x + c_J * x₁ * (1 - κ) ≤ 81 / 32000 + 2 * d₀ ^ 6 ≤ 1 / 390`;
+      `Φ x = θ_o * x + c_J * x₁ * (2 - κ) ≤ 81 / 32000 + 13 * d₀ ^ 4 ≤ 1 / 390`;
       `K = exp (4 / d ^ 2) ∈ Icc (exp (16 / 9)) (exp 16)`; and
       `r_out = θ_o * ℓ_s * d ^ 3`, which grows from
       `θ_o * ℓ_s / 8` to `27 * θ_o * ℓ_s / 8`.
