@@ -8,33 +8,37 @@ module
 public import Mathlib.Topology.VectorBundle.Hom
 public import Mathlib.Topology.Semicontinuity.Defs
 public import TauCeti.Topology.VectorBundle.Riemannian.Hermitian
+import TauCeti.Topology.FiberBundle.Trivialization
+import SymplecticGeometry.Topology.Semicontinuity.Basic
 
 /-!
 # Lower semicontinuity of the operator norm of a section of a hom bundle
 
-Let `E₁` and `E₂` be vector bundles over `B`, over `𝕜 = ℝ` or `ℂ`, whose fibres are normed
-spaces and whose fibre norms are continuous on the total spaces (`TauCeti.ContinuousFiberNorm`).
-For linear maps `ϕ x : E₁ (b x) →L[𝕜] E₂ (b x)` over a map `b : X → B`, continuous at `x₀` as a
-map into the total space of the hom bundle, the operator norm `x ↦ ‖ϕ x‖` is lower
-semicontinuous at `x₀`. The operator norm is the supremum of `‖ϕ x v‖` over the vectors `v` of
-norm less than one; a vector `v₀` over `b x₀` extends, through the trivialization of `E₁` at
-`b x₀`, to a continuous family of vectors `v x` over `b x`, and `‖ϕ x (v x)‖` and `‖v x‖` are
-continuous at `x₀` by `ContinuousAt.clm_bundle_apply` and the continuity of the fibre norms.
+Let `E₁` and `E₂` be vector bundles over `B`, over a densely normed field `𝕜`, whose fibres
+are normed spaces and whose fibre norms are continuous on the total spaces
+(`TauCeti.ContinuousFiberNorm`). For linear maps `ϕ x : E₁ (b x) →L[𝕜] E₂ (b x)` over a map
+`b : X → B`, continuous at `x₀` as a map into the total space of the hom bundle, the operator
+norm `x ↦ ‖ϕ x‖` is lower semicontinuous at `x₀`. The operator norm is the supremum of
+`‖ϕ x v‖` over the vectors `v` of norm less than one; a vector `v₀` over `b x₀` extends,
+through the trivialization of `E₁` at `b x₀`, to a continuous family of vectors `v x` over
+`b x` (`Bundle.Trivialization.continuousAt_totalSpaceMk_symm`), and `‖ϕ x (v x)‖` and `‖v x‖`
+are continuous at `x₀` by `ContinuousAt.clm_bundle_apply` and the continuity of the fibre norms.
 
 ## Main results
 
 * `ContinuousAt.lowerSemicontinuousAt_norm_bundle`: the operator norm of a family of fibre maps
   continuous at a point is lower semicontinuous there.
 * `Continuous.lowerSemicontinuous_norm_bundle`: the global version.
-* `IsCompact.exists_forall_le_norm_bundle`: if no `ϕ x` vanishes on a compact set `K`, there is
-  `m > 0` with `m ≤ ‖ϕ x‖` on a neighbourhood of `K`.
+* `IsCompact.exists_mem_nhdsSet_forall_le_norm_bundle`: if no `ϕ x` vanishes on a compact set
+  `K`, there is `m > 0` with `m ≤ ‖ϕ x‖` on a neighbourhood of `K`, by
+  `IsCompact.exists_mem_nhdsSet_forall_lt_of_lowerSemicontinuous`.
 -/
 
 public section
 
 open Bundle Filter Topology Set
 
-variable {𝕜 B X : Type*} [RCLike 𝕜] [TopologicalSpace B] [TopologicalSpace X]
+variable {𝕜 B X : Type*} [DenselyNormedField 𝕜] [TopologicalSpace B] [TopologicalSpace X]
   {F₁ : Type*} [NormedAddCommGroup F₁] [NormedSpace 𝕜 F₁]
   {E₁ : B → Type*} [TopologicalSpace (TotalSpace F₁ E₁)] [∀ x, NormedAddCommGroup (E₁ x)]
   [∀ x, NormedSpace 𝕜 (E₁ x)] [FiberBundle F₁ E₁] [VectorBundle 𝕜 F₁ E₁]
@@ -60,8 +64,7 @@ theorem ContinuousAt.lowerSemicontinuousAt_norm_bundle {x₀ : X}
   have hx₀ : b x₀ ∈ e.baseSet := mem_baseSet_trivializationAt F₁ E₁ (b x₀)
   set c := (e ⟨b x₀, v₀⟩).2
   have hv : ContinuousAt (fun x ↦ TotalSpace.mk' F₁ (b x) (e.symm (b x) c)) x₀ :=
-    (e.continuousOn_symm.continuousAt (prod_mem_nhds (e.open_baseSet.mem_nhds hx₀)
-      univ_mem)).comp (f := fun x ↦ (b x, c)) (hb.prodMk continuousAt_const)
+    (e.continuousAt_totalSpaceMk_symm hx₀ c).comp hb
   have hc : e.symm (b x₀) c = v₀ := e.symm_apply_apply_mk hx₀ v₀
   have h₁ : ContinuousAt (fun x ↦ ‖e.symm (b x) c‖) x₀ :=
     hv.norm_bundle_of_continuousFiberNorm
@@ -86,16 +89,11 @@ theorem Continuous.lowerSemicontinuous_norm_bundle
 /-- For vector bundles with continuous fibre norms and a continuous family of fibre maps
 `ϕ x : E₁ (b x) →L[𝕜] E₂ (b x)` over `b : X → B`, none of which vanishes on a compact set `K`,
 there are a neighbourhood `U` of `K` and `m > 0` with `m ≤ ‖ϕ x‖` for every `x ∈ U`. -/
-theorem IsCompact.exists_forall_le_norm_bundle {K : Set X} (hK : IsCompact K)
+theorem IsCompact.exists_mem_nhdsSet_forall_le_norm_bundle {K : Set X} (hK : IsCompact K)
     (hϕ : Continuous fun x ↦ TotalSpace.mk' (F₁ →L[𝕜] F₂)
       (E := fun y ↦ E₁ y →L[𝕜] E₂ y) (b x) (ϕ x))
     (h0 : ∀ x ∈ K, ϕ x ≠ 0) :
-    ∃ U ∈ 𝓝ˢ K, ∃ m > 0, ∀ x ∈ U, m ≤ ‖ϕ x‖ := by
-  have hlsc := hϕ.lowerSemicontinuous_norm_bundle
-  rcases K.eq_empty_or_nonempty with rfl | hne
-  · exact ⟨∅, by simp, 1, one_pos, by simp⟩
-  obtain ⟨x₁, hx₁, hmin⟩ := (hlsc.lowerSemicontinuousOn K).exists_isMinOn hne hK
-  have hpos : 0 < ‖ϕ x₁‖ := norm_pos_iff.2 (h0 x₁ hx₁)
-  refine ⟨{x | ‖ϕ x₁‖ / 2 < ‖ϕ x‖}, (hlsc.isOpen_preimage _).mem_nhdsSet.2 fun x hx ↦ ?_,
-    ‖ϕ x₁‖ / 2, by positivity, fun x hx ↦ le_of_lt hx⟩
-  exact (half_lt_self hpos).trans_le (hmin hx)
+    ∃ U ∈ 𝓝ˢ K, ∃ m > 0, ∀ x ∈ U, m ≤ ‖ϕ x‖ :=
+  let ⟨U, hU, m, hm, hmU⟩ := hK.exists_mem_nhdsSet_forall_lt_of_lowerSemicontinuous
+    hϕ.lowerSemicontinuous_norm_bundle fun x hx ↦ norm_pos_iff.2 (h0 x hx)
+  ⟨U, hU, m, hm, fun x hx ↦ (hmU x hx).le⟩
