@@ -282,13 +282,13 @@ theorem eventually_exists_isLefschetzPencil_pencilMap (hE : finrank ℝ E = 4)
               (n := 1) hE').mapFundamentalClass hE'
               ⟨i, hi.isSmoothEmbedding.contMDiff.continuous⟩) ∧
       IsRegularValue I 𝓘(ℝ, Fin 1 → ℂ) (fun y : B.complOpens ↦ pencilMap k s y)
-        (Projectivization.mk ℂ ![0, 1] fun h ↦ one_ne_zero (congrFun h 1)) ∧
+        (ProjectiveLine.coordinatePoint 1) ∧
       IsRegularValue I 𝓘(ℝ, Fin 1 → ℂ) (fun y : B.complOpens ↦ pencilMap k s y)
-        (Projectivization.mk ℂ ![1, 0] fun h ↦ one_ne_zero (congrFun h 0)) ∧
+        (ProjectiveLine.coordinatePoint 0) ∧
       IsPathConnected (fiberClosure B (fun y : B.complOpens ↦ pencilMap k s y)
-        (Projectivization.mk ℂ ![0, 1] fun h ↦ one_ne_zero (congrFun h 1))) ∧
+        (ProjectiveLine.coordinatePoint 1)) ∧
       IsPathConnected (fiberClosure B (fun y : B.complOpens ↦ pencilMap k s y)
-        (Projectivization.mk ℂ ![1, 0] fun h ↦ one_ne_zero (congrFun h 0))) := by
+        (ProjectiveLine.coordinatePoint 0)) := by
   obtain ⟨J, hc⟩ := hσ.exists_compatible
   let := hc.riemannianBundle
   have : IsContinuousRiemannianBundle E (fun x : M ↦ TangentSpace I x) :=
@@ -377,13 +377,13 @@ theorem eventually_exists_isLefschetzPencil_of_isConnectionCurvature (hE : finra
               (n := 1) hE').mapFundamentalClass hE'
               ⟨i, hi.isSmoothEmbedding.contMDiff.continuous⟩) ∧
       IsRegularValue I 𝓘(ℝ, Fin 1 → ℂ) p
-        (Projectivization.mk ℂ ![0, 1] fun h ↦ one_ne_zero (congrFun h 1)) ∧
+        (ProjectiveLine.coordinatePoint 1) ∧
       IsRegularValue I 𝓘(ℝ, Fin 1 → ℂ) p
-        (Projectivization.mk ℂ ![1, 0] fun h ↦ one_ne_zero (congrFun h 0)) ∧
+        (ProjectiveLine.coordinatePoint 0) ∧
       IsPathConnected (fiberClosure B p
-        (Projectivization.mk ℂ ![0, 1] fun h ↦ one_ne_zero (congrFun h 1))) ∧
+        (ProjectiveLine.coordinatePoint 1)) ∧
       IsPathConnected (fiberClosure B p
-        (Projectivization.mk ℂ ![1, 0] fun h ↦ one_ne_zero (congrFun h 0))) := by
+        (ProjectiveLine.coordinatePoint 0)) := by
   let : Bundle.ContMDiffHermitianMetric I ∞ F V := ⟨g, hI⟩
   obtain ⟨α, hα, hασ⟩ := hcurv.exists_isCircleConnectionForm
   filter_upwards [eventually_exists_isLefschetzPencil_pencilMap hE hE' hσ hα hασ] with k hk
@@ -449,13 +449,13 @@ theorem eventually_exists_isLefschetzPencil_of_integral (hE : finrank ℝ E = 4)
               (n := 1) hE').mapFundamentalClass hE'
               ⟨i, hi.isSmoothEmbedding.contMDiff.continuous⟩) ∧
       IsRegularValue I 𝓘(ℝ, Fin 1 → ℂ) p
-        (Projectivization.mk ℂ ![0, 1] fun h ↦ one_ne_zero (congrFun h 1)) ∧
+        (ProjectiveLine.coordinatePoint 1) ∧
       IsRegularValue I 𝓘(ℝ, Fin 1 → ℂ) p
-        (Projectivization.mk ℂ ![1, 0] fun h ↦ one_ne_zero (congrFun h 0)) ∧
+        (ProjectiveLine.coordinatePoint 0) ∧
       IsPathConnected (fiberClosure B p
-        (Projectivization.mk ℂ ![0, 1] fun h ↦ one_ne_zero (congrFun h 1))) ∧
+        (ProjectiveLine.coordinatePoint 1)) ∧
       IsPathConnected (fiberClosure B p
-        (Projectivization.mk ℂ ![1, 0] fun h ↦ one_ne_zero (congrFun h 0))) := by
+        (ProjectiveLine.coordinatePoint 0)) := by
   refine exists_prequantumLineBundle_elim σ hσ.isClosed.mem_closedForms a ha
     fun F ↦ fun V ↦ fun g hI hcurv ↦ ?_
   filter_upwards [eventually_exists_isLefschetzPencil_of_isConnectionCurvature hE hE'

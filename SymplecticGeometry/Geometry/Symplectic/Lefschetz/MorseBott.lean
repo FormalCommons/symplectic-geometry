@@ -5,6 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
+public import SymplecticGeometry.Geometry.Manifold.Projectivization.CoordinatePoint
 public import SymplecticGeometry.Geometry.Symplectic.Lefschetz.Basic
 public import TauCeti.Geometry.Manifold.Morse.Bott.Count
 public import TauCeti.Geometry.Manifold.Morse.Bott.Submersion
@@ -46,7 +47,6 @@ submersion, adding the critical points of `π` as pieces of their own.
 
 ## Main definitions
 
-* `SymplecticGeometry.MomentPullback.coordinatePoint k`: the coordinate point `[e_k]` of `ℂℙ¹`.
 * `SymplecticGeometry.MomentPullback.Piece I π j`: the source of the piece `j`, the fibre
   `π⁻¹(c k)` for `j = inl k` and `Fin 0 → ℝ` for `j = inr p`.
 * `SymplecticGeometry.MomentPullback.chartedSpace` and
@@ -74,7 +74,7 @@ submersion, adding the critical points of `π` as pieces of their own.
 
 public section
 
-open Set Function TauCeti Projectivization
+open Set Function TauCeti Projectivization SymplecticGeometry.ProjectiveLine
 open scoped Manifold LinearAlgebra.Projectivization
 
 noncomputable section
@@ -85,31 +85,19 @@ namespace MomentPullback
 
 open scoped ContDiff
 
-/-- The coordinate point `[e_k]` of `ℂℙ¹`: `[1 : 0]` for `k = 0` and `[0 : 1]` for `k = 1`. These
-are the critical points of the moment function with weights `(0, 1)`. -/
-def coordinatePoint (k : Fin 2) : ℙ ℂ (Fin 2 → ℂ) :=
-  mk ℂ (Pi.single k 1) (by simp)
-
-theorem coordinatePoint_def (k : Fin 2) :
-    coordinatePoint k = mk ℂ (Pi.single k 1) (by simp) :=
-  (rfl)
-
 /-- The moment function with the weights `(0, 1)` takes the value `k` at `[e_k]`. -/
 @[simp]
 theorem projectiveMomentFunction_coordinatePoint (k : Fin 2) :
     projectiveMomentFunction ℂ (fun i : Fin 2 ↦ ((i : ℕ) : ℝ)) (coordinatePoint k) = k := by
   rw [coordinatePoint_def, projectiveMomentFunction_mk_single]
 
-theorem coordinatePoint_injective : Injective coordinatePoint := fun k k' h ↦
-  mk_single_injective (by simpa only [coordinatePoint_def] using h)
-
 /-- The critical points of the moment function with the weights `(0, 1)` are the two coordinate
 points. -/
 theorem criticalPoints_projectiveMomentFunction_eq_range_coordinatePoint :
     criticalPoints 𝓘(ℝ, Fin 1 → ℂ) (projectiveMomentFunction ℂ fun i : Fin 2 ↦ ((i : ℕ) : ℝ)) =
-      range coordinatePoint :=
-  TauCeti.criticalPoints_projectiveMomentFunction
-    (Nat.cast_injective.comp Fin.val_injective)
+      range coordinatePoint := by
+  rw [show coordinatePoint = fun k ↦ mk ℂ (Pi.single k 1) (by simp) from funext coordinatePoint_def]
+  exact TauCeti.criticalPoints_projectiveMomentFunction (Nat.cast_injective.comp Fin.val_injective)
 
 variable {E H : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [TopologicalSpace H]
   (I : ModelWithCorners ℝ E H) {X : Type} [TopologicalSpace X] [ChartedSpace H X]
@@ -303,8 +291,8 @@ theorem isMorseBottFamily_momentPullback (hconn : ∀ k, IsConnected (π ⁻¹' 
     ((contMDiff_projectiveMomentFunction _).comp hπ) ?_ ?_ ?_
   · rintro (k | p)
     · exact isNondegenerateCriticalSubmanifold_comp_regularFiber (by simp) hπ (hreg k)
-        (isManifoldNondegenerateCriticalPoint_projectiveMomentFunction fun i hi ↦
-          fun hik ↦ hi (Fin.ext (Nat.cast_injective hik)))
+        (coordinatePoint_def k ▸ isManifoldNondegenerateCriticalPoint_projectiveMomentFunction
+          fun i hi hik ↦ hi (Fin.ext (Nat.cast_injective hik)))
     · refine SmoothEmbedding.isNondegenerateCriticalSubmanifold_iff_of_subsingleton.2 fun z ↦ ?_
       rw [embedding_inr_apply]
       exact (h.manifoldMorseIndex_projectiveMomentFunction_comp p.property

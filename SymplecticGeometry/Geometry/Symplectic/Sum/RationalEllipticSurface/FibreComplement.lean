@@ -75,8 +75,8 @@ private theorem exists_continuous_lift_line {ε : ℝ} (hε : 0 < ε)
   -- At `w = 0` the line meets the fibre, inside the open range of `f`.
   have hs0 : s 0 ∈ range f := by
     obtain ⟨x, hx⟩ : s 0 ∈ range fibreEmbedding := by
-      rw [range_fibreEmbedding]
-      rfl
+      rw [range_fibreEmbedding, mem_ofPred_eq]
+      exact ProjectiveLine.coordinatePoint_zero.symm
     exact ⟨_, (hf0 x).trans hx⟩
   obtain ⟨δ', hδ', hδ's⟩ := Metric.isOpen_iff.1 (hf.isOpen_range.preimage hs) 0 hs0
   have hsδ (w : ball (0 : ℂ) (min δ' ε)) : s w ∈ range f :=
@@ -122,11 +122,7 @@ private theorem exists_meridian_eq_one {ε : ℝ} (hε : 0 < ε)
       mk_mem_of_mem_baseLocus hP _⟩ : rationalEllipticSurface) ∉ f '' {p | (p.2 : ℂ) = 0} := by
     rw [image_setOfPred_snd_eq hε, funext hf0, range_fibreEmbedding, mem_ofPred_eq]
     intro h
-    obtain ⟨a, ha⟩ := (Projectivization.mk_eq_mk_iff' ℂ _ _ _ _).1 h.symm
-    have h0 := congrFun ha 0
-    have h1 := congrFun ha 1
-    simp at h0 h1
-    simp [h1] at h0
+    simpa using (ProjectiveLine.mk_eq_coordinatePoint_iff _ 0).1 h 1 (by decide)
   set H : ℂ → ↥(f '' {p | (p.2 : ℂ) = 0})ᶜ := fun u ↦ ⟨_, hHmem u⟩
   have hH : Continuous H :=
     ((continuous_const.prodMk (continuous_mk (by fun_prop) _)).subtype_mk _).subtype_mk _
@@ -188,7 +184,7 @@ elliptic surface of the set of points over `[1 : 0] ∈ ℂℙ¹` is simply conn
 instance simplyConnectedSpace_compl_fibre :
     SimplyConnectedSpace ↥{p : rationalEllipticSurface |
       (p : ℙ ℂ (Fin 3 → ℂ) × ℙ ℂ (Fin 2 → ℂ)).2 =
-        Projectivization.mk ℂ ![(1 : ℂ), 0] (by simp)}ᶜ :=
+        ProjectiveLine.coordinatePoint 0}ᶜ :=
   range_fibreEmbedding ▸ simplyConnectedSpace_compl_range_fibreEmbedding
 
 end SymplecticGeometry.rationalEllipticSurface
