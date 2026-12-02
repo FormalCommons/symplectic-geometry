@@ -5200,7 +5200,8 @@ containing `ι '' closedBall 0 1`:
       and `u_c = u₂ ≤ 64 * A ≤ 4 * γ ^ 2`, so the `C` of #12566 is
       `2`: the standard leaves of `N`
       exit `H γ` at `R_e ≤ √(68) * γ` in the scale of `64 * t - s`.
-    - *What the formula gives.* `T u s ≥ A - u / 128 ≥ A / 2 > 0`.
+    - *What the formula gives.* `T u s ≥ A - u / 128 ≥ A / 2 > 0`, and
+      `T u s ≥ (s - u) / 64` for every `u`, as `F y ≥ y - κ`.
       `∂T/∂s = F' / 64 ∈ Icc 0 (1 / 64)` and
       `∂²T/∂s² = F'' / (4096 * A) ∈ Icc 0 (1 / (2048 * A))`, nonzero only
       for `s ≤ p u + 64 * A ≤ 160 * A`, so
@@ -5979,9 +5980,11 @@ containing `ι '' closedBall 0 1`:
       *The motion in `θ`* with their bounds and their values on the
       cylinder and the standard part (`Surround/RampFamily.lean`), about
       300 lines, blocked by the `rampLeafSq` building issue of #12587.
-    - The bounds on each leaf for `u < 128 * A`: `T ≥ A - u / 128`,
-      `0 ≤ ρ' ≤ 1 / 2`, `ρ * ρ' ≤ R / 64` and `ρ * |ρ''| ≤ 13 / 64`,
-      with `F' ^ 2 ≤ 4 * F` for the ramp beside its other bounds (same
+    - The bounds on each leaf for `u < 128 * A`: `T ≥ A - u / 128`
+      and `T u s ≥ (s - u) / 64` (both for every `u`, from `0 ≤ F` and
+      `F y ≥ y - κ`), `0 ≤ ρ' ≤ 1 / 2`, `ρ * ρ' ≤ R / 64` and
+      `ρ * |ρ''| ≤ 13 / 64`, with `F' ^ 2 ≤ 4 * F` and `κ ≤ 3 / 4` for
+      the ramp beside its other bounds (same
       file), about 250 lines, blocked by the `rampLeafSq` building issue
       of #12587, which proves `isShapeLevelMarginAt_rampLeafSq` for
       `u < 128 * A`.
@@ -6890,67 +6893,17 @@ containing `ι '' closedBall 0 1`:
   - *The cut of a leaf by a cylinder over `s` (#12964).* One operation
     on leaves written over `s`, `t = g s`: replace the part of the leaf
     below the height `θ` by the cylinder `t = θ`, with a corner of width
-    `W` in `t`. The ramp of `N` is one case of it. No leaf of #12910 is
-    cut: the lower stretch takes `θ₁ = θ_f` (*Fixing `θ₁`*), and the
-    flattening family of #12992 uses no cut. What the design uses of the
-    operation is its identity with the ramp, for `T_θ ≥ θ` and
-    `T_θ s ≥ (s - 1) / 64` (#12975 and #13010). Write `F`, `κ` as in the
-    item of `N`; besides the properties listed there, `F'` is continuous, `F'' = 0`
-    off `Ioo 0 1`, and `F' x ≥ 2 * x - 1` on `Icc 0 1` (from `F'' ≤ 2`
-    and `F' 1 = 1`), so `1 - κ = F 1 ≥ 1 / 4` and `κ ≤ 3 / 4`.
-    - *The formula*, in a new file `Surround/CylinderCut.lean`,
-      importing `Surround/RampFamily.lean`: for `θ`, `W`, `t`,
-      `cylinderCut θ W t = θ + W * F ((t - θ) / W + κ)`, with
-      `cylinderCut_def`. Write `x = (t - θ) / W + κ`. The cut of the
-      leaf `g` is `T s = cylinderCut θ W (g s)`: a function of the
-      value `g s` alone, so every statement below is pointwise in `s`.
-      For fixed `θ` and `0 < W`, `t ↦ cylinderCut θ W t` is a smoothed
-      `max θ t`, monotone and convex, with derivative `F' x ∈ Icc 0 1`
-      and second derivative `F'' x / W ∈ Icc 0 (2 / W)`.
-    - *Exact values and bounds*, for `0 < W`:
-      - `θ ≤ cylinderCut θ W t`, from `0 ≤ F`, and
-        `t ≤ cylinderCut θ W t`, from `F x ≥ x - κ` (the difference
-        `F x - (x - κ)` is nonincreasing and vanishes on `Ici 1`);
-      - `cylinderCut θ W t = θ` for `t ≤ θ - κ * W` (`x ≤ 0`), and
-        `cylinderCut θ W t = t` for `θ + (1 - κ) * W ≤ t` (`x ≥ 1`);
-      - so two values `t₁`, `t₂ ≤ θ - κ * W` have the same cut, and two
-        leaves `g₁`, `g₂` have the same cut wherever, at each `s`,
-        `g₁ s = g₂ s` or both are at most `θ - κ * W`. The corner is the
-        set of `s` with `g s ∈ Ioo (θ - κ * W) (θ + (1 - κ) * W)`.
-    - *The ramp of `N` is a cut.* For `0 < A` and every `u`, `s`,
-      `cylinderCut (A - u / 128) A ((s - u) / 64) = rampLeafSq A u s`,
-      as both have the same argument of `F`:
-      `((s - u) / 64 - A + u / 128) / A + κ = (s - p u) / (64 * A)`.
-      With `u = 1` and `A = θ + 1 / 128 > 0` this is the cut of the
-      standard line `(s - 1) / 64` at height `θ` and width
-      `θ + 1 / 128`, which is `rampLeafSq (θ + 1 / 128) 1 s`, the
-      `x = (s - p) / (64 * a)` of the upper stretch. How it is used:
-      with the locality above, `cylinderCut_comp_eq_rampLeafSq`: if,
-      at every `s`, either `g s = (s - u) / 64` or both `g s` and
-      `(s - u) / 64` are at most `A * (1 - κ) - u / 128`, then
-      `cylinderCut (A - u / 128) A (g s) = rampLeafSq A u s`. For a leaf
-      `g` with `0 ≤ g'` that is the standard leaf of label `u` from
-      `s₀` on, the hypothesis holds once
-      `(s₀ - u) / 64 ≤ A * (1 - κ) - u / 128`; for `u = 1` and
-      `A = θ + 1 / 128` this reads
-      `(s₀ - 1) / 64 ≤ (1 - κ) * θ - κ / 128`. Past that height the cut
-      of `g` is the leaf `θ` of the upper stretch, whose bounds are
-      those of #12800; nothing of the ramp of `N` is proved again.
-    - *Derivatives in the parameters.* On `univ ×ˢ Ioi 0 ×ˢ univ`,
-      `cylinderCut` is smooth in `(θ, W, t)`, as `F` is, so the cut is
-      smooth in `(θ, W, s)` and in any parameter `λ` of `g` wherever `g`
-      is and `0 < W`. With `n x = F x - F' x * (x - κ)`:
-      - `∂/∂t = F' x`, `∂/∂θ = 1 - F' x` and `∂/∂W = n x`, all three in
-        `Icc 0 1`. `n` vanishes on `Iic 0` and on `Ici 1`, and
-        `n' x = -F'' x * (x - κ)`, so `n` rises on `Icc 0 κ` and falls
-        on `Icc κ 1`: `0 ≤ n x ≤ F κ ≤ κ ^ 2`. On the cylinder only `θ`
-        moves the cut, on the part `x ≥ 1` only `g`, and `W` only on the
-        corner.
-      - Every second derivative is `F'' x / W` times a product: for `a`,
-        `b` among `θ`, `W`, `t`, `∂²/∂a∂b = F'' x / W * ℓ_a * ℓ_b` with
-        `ℓ_θ = -1`, `ℓ_W = -(x - κ)`, `ℓ_t = 1`, and `|x - κ| ≤ 1` where
-        `F'' x ≠ 0`. So `∂²/∂θ² = F'' x / W ∈ Icc 0 (2 / W)` and
-        `∂²/∂W² = F'' x * (x - κ) ^ 2 / W ∈ Icc 0 (2 / W)`.
+    `W` in `t`. Write `F`, `κ` as in the item of `N`; the cut is
+    `T s = θ + W * F x` with `x = (g s - θ) / W + κ`, a smoothed
+    `max θ (g s)`. The ramp of `N` is one case of it: the cut of the
+    standard line `(s - u) / 64` at height `A - u / 128` and width `A`
+    is `rampLeafSq A u`. No leaf is cut: the lower stretch takes
+    `θ₁ = θ_f` (*Fixing `θ₁`*), and the flattening family of #12992
+    uses no cut. The bounds `T_θ ≥ θ` and `T_θ s ≥ (s - 1) / 64` that
+    #12975 and #13010 use are bounds of `rampLeafSq` itself, in the
+    bounds building issue of the upper stretch (#12800). So the
+    operation gets no definition and no building issue; what stays is
+    the reason below, which no lemma states.
     - *No cut over steep parts.* Where `g` has its margin only through
       the terms in `s * T' ^ 2` of `isShapeLevelMarginAt_iff_of_graph`,
       that is, where it is steep, the cut has no margin on its corner,
@@ -6971,18 +6924,6 @@ containing `ι '' closedBall 0 1`:
       4.34, the leaves of the model handle, with Proposition 4.30 for
       margins read off a shape. The cut generalizes the ramp of `N` of
       the upper stretch (#12800), and is this design's.
-    - *Building issue*, after the `rampLeafSq` building issue of
-      #12587:
-      - `cylinderCut` and `cylinderCut_def`, its exact values and bounds
-        (`θ ≤`, `t ≤`, the values for `x ≤ 0` and `x ≥ 1`), the
-        identity with `rampLeafSq` and
-        `cylinderCut_comp_eq_rampLeafSq`, its smoothness on
-        `univ ×ˢ Ioi 0 ×ˢ univ`, and its first and second derivatives in
-        `(θ, W, t)` with the bounds on `F' x`, `n x` and
-        `F'' x / W * ℓ_a * ℓ_b` of *Derivatives in the parameters*, with
-        `F' x ≥ 2 * x - 1` and `κ ≤ 3 / 4` beside the other bounds of
-        the ramp (`Surround/CylinderCut.lean`), about 350 lines, blocked
-        by the `rampLeafSq` building issue of #12587.
 
   - *The end leaf of the flattening (#12975).* One leaf over `y > 0`,
     in the variable `y` of `Q τ y = G τ (ℓ̂₀ * y) / ℓ̂₀`, written over
@@ -7047,8 +6988,8 @@ containing `ι '' closedBall 0 1`:
       `y ≥ y_* = √(1 + 16 * γ' ^ 2)` (*The formula* of #12886). As
       `0 ≤ ∂Q/∂y`, `Q τ y ≤ Q τ y_* = γ' / 2 < 2 * γ_e / 3` for
       `y ≤ y_*`. Every `T_θ` lies above both pieces: `T_θ ≥ θ` and
-      `T_θ s ≥ (s - 1) / 64`, from the identity of `rampLeafSq` with
-      `cylinderCut` in the sub-item of #12964. So for
+      `T_θ s ≥ (s - 1) / 64`, the bounds on each leaf of the upper
+      stretch (#12800) with `A = θ + 1 / 128` and `u = 1`. So for
       `θ ≥ γ_e ^ 2`, with `D θ τ y = log (√(T_θ (y ^ 2)) / Q τ y)`:
       `D ≥ 0` everywhere, `D ≥ log (3 / 2)` for `y ≤ y_*`, and `D = 0`
       wherever both leaves are standard. A point of a leaf of #12910
@@ -7116,7 +7057,7 @@ containing `ι '' closedBall 0 1`:
         about 200 lines, blocked by the `growthProfile` and bounds
         building issues of #12910 (the pieces, the end leaf and
         `0 ≤ ∂G/∂Y`), by the `lineSqrtJoin` building issue of #12886
-        and by the `cylinderCut` building issue of #12964.
+        and by the bounds building issue of the upper stretch (#12800).
 
   - *The slope raised to `1 / 2` at a growing scale (#13008).* The
     first stretch of the family of #12997, along the route of #13132
@@ -8502,8 +8443,8 @@ containing `ι '' closedBall 0 1`:
         `exists_handoverProfile_bounds` and
         `exists_handoverProfile_motion` (same file), about 400 lines,
         blocked by the second and third, by the fourth and fifth
-        building issues of #13009 and by the `cylinderCut`
-        building issue of #12964 (for `T_θ ≥ θ` and
+        building issues of #13009 and by the bounds building issue of
+        the upper stretch (#12800) (for `T_θ ≥ θ` and
         `T_θ s ≥ (s - 1) / 64`). This item defines no predicate;
         #12993 states the family with `IsMarginLeafFamily` from these.
 
@@ -8748,7 +8689,7 @@ containing `ι '' closedBall 0 1`:
       #13008 and #13009 raise the slope of the line and grow the scale
       instead, and #13010 replaces the Struwe piece and its join by the
       turn `M` before the blend starts. So the family uses no
-      `cylinderCut`, and a lemma for that obstruction, in pointwise form,
+      cylinder cut, and a lemma for that obstruction, in pointwise form,
       and the chain-rule forms of the cut (approving review of #12969)
       are not needed here.
     - *The bounds on each leaf*, for every `τ ∈ Ioc (τ₁ - 1 / 2) τ_B`
@@ -9802,10 +9743,8 @@ containing `ι '' closedBall 0 1`:
       `s ≥ 5 / 2` as `a ≤ 1 / 64`. No lemma for the exact pieces of `T_θ`
       at `p` and `s₀` is needed (approving review of #12978).
     - *The motion is outward.* `T_θ` is nondecreasing in `θ`:
-      `∂T_θ/∂θ = m x ∈ Icc 0 1` (*The motion in `θ`*), which is
-      `1 - F' x + n x` of *Derivatives in the parameters* of #12964 with
-      `θ` for the height and `θ + 1 / 128` for the width, both moving
-      at rate one. At each `(σ, s)` with `σ ∈ Icc 0 (1 / 2)`, `s ≥ 0`:
+      `∂T_θ/∂θ = m x ∈ Icc 0 1` (*The motion in `θ`* of the upper
+      stretch, #12800), as `A = θ + 1 / 128` moves at rate one. At each `(σ, s)` with `σ ∈ Icc 0 (1 / 2)`, `s ≥ 0`:
       `∂T/∂σ = (1 - χ) * ∂G/∂σ + χ' * (T_θ - G σ) + χ * (θ + 1 / 128) * m x`,
       each term nonnegative by (G2), `χ' ≥ 0` and (G4), and
       `0 ≤ m`; for `σ > σ₁` only the last is there. So `T σ s` is
