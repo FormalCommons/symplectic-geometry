@@ -11,6 +11,10 @@ public import TauCeti.Analysis.Complex.Euclidean.Space
 public import TauCeti.Geometry.Symplectic.Manifold.JHolomorphic
 public import TauCeti.Geometry.Symplectic.Manifold.AlmostComplex.Basic
 public import Mathlib.LinearAlgebra.Projectivization.Action
+public import SymplecticGeometry.Geometry.Manifold.ModelTransport.Remodel
+public import TauCeti.Geometry.Symplectic.Manifold.AlmostComplex.Pullback
+import SymplecticGeometry.Geometry.Symplectic.IsotopyExtension.Ball.Comp
+import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.Pullback
 
 /-!
 # Normalized base data of a map to `ℙ¹`
@@ -40,6 +44,21 @@ not cover a neighbourhood of `b`.
 
 * `SymplecticGeometry.isNormalizedBaseData_restrict_iff`: for a map `f` on all of `M`, normalized
   base data for its restriction to the complement of `B`, read at the points `ψ b z` themselves.
+* `SymplecticGeometry.IsNormalizedBaseData.pullback`,
+  `SymplecticGeometry.isNormalizedBaseData_pullback_iff`: along a diffeomorphism `φ : X → Y`,
+  normalized base data `(δ, ψ, g)` on `Y` give the data `(δ, b ↦ φ⁻¹ ∘ ψ (φ b), g ∘ φ)` for the
+  pulled-back form, almost complex structure and map, and conversely.
+* `SymplecticGeometry.isNormalizedBaseData_remodel_iff`: on `Remodel Φ X`, the same `δ`, `ψ`,
+  `g`, base locus and map serve on both sides of `remodelDiffeomorph Φ X`.
+
+## Implementation notes
+
+The transport along `φ` follows `SymplecticGeometry.IsLefschetzPencil.pullback`: the base
+locus on `X` is any finite set `B'` whose complement `φ` maps onto that of `B`, and the map on its
+complement is `π` composed with Tau Ceti's restriction `Diffeomorph.subtype`. The ball embeddings
+move by `SymplecticGeometry.isSymplecticBallEmbedding_diffeomorph_comp_iff`, compatibility by
+`TauCeti.SmoothTwoForm.compatible_mpullback_iff`, and pseudoholomorphy by Tau Ceti's chain rule
+`IsPseudoholomorphicOn.comp` with `φ⁻¹`, which is pseudoholomorphic from `J` to `J.pullback φ`.
 
 ## References
 
@@ -161,6 +180,110 @@ theorem apply_eq_smul_mk {b : M} (hb : b ∈ B) {z : StdSpace (Fin 2)} (hz : z �
   exact Subtype.ext hy.symm
 
 end IsNormalizedBaseData
+
+/-! ### Transport along a diffeomorphism -/
+
+section Pullback
+
+variable {E H X E' H' Y : Type*}
+  [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
+  [TopologicalSpace H] {I : ModelWithCorners ℝ E H}
+  [TopologicalSpace X] [ChartedSpace H X] [IsManifold I ∞ X] [T1Space X]
+  [NormedAddCommGroup E'] [NormedSpace ℝ E'] [FiniteDimensional ℝ E']
+  [TopologicalSpace H'] {I' : ModelWithCorners ℝ E' H'}
+  [TopologicalSpace Y] [ChartedSpace H' Y] [IsManifold I' ∞ Y] [T1Space Y]
+
+/-- **Pulling normalized base data back along a diffeomorphism.** Let `φ : X → Y` be a
+diffeomorphism carrying the complement of the finite set `B'` onto that of `B`. If `ψ` and `g`
+are normalized base data of radius `δ` for `(τ, J, B, π)` on `Y`, then `b ↦ φ⁻¹ ∘ ψ (φ b)` and
+`g ∘ φ` are normalized base data of radius `δ` on `X` for the pulled-back form and almost complex
+structure, the base locus `B'` and `π` composed with the restriction of `φ`. -/
+theorem IsNormalizedBaseData.pullback {τ : SmoothTwoForm I' Y}
+    {J : SmoothAlmostComplexStructure I' Y} {B : Finset Y} {π : B.complOpens → ℙ ℂ (Fin 2 → ℂ)}
+    {δ : ℝ} {ψ : Y → StdSpace (Fin 2) → Y} {g : Y → GL (Fin 2) ℂ}
+    (hD : IsNormalizedBaseData τ J B π δ ψ g) (φ : X ≃ₘ⟮I, I'⟯ Y) {B' : Finset X}
+    (hB : ∀ x, x ∈ B'.complOpens ↔ φ x ∈ B.complOpens) :
+    IsNormalizedBaseData (SmoothForm.mpullback φ φ.contMDiff τ) (J.pullback φ) B'
+      (π ∘ φ.subtype hB) δ (fun b ↦ φ.symm ∘ ψ (φ b)) (g ∘ φ) := by
+  have hmem : ∀ {b : X}, b ∈ B' → φ b ∈ B := fun {b} hb ↦ by
+    simpa using (hB b).not.1 (by simpa using hb)
+  have hφ : IsPseudoholomorphic J (J.pullback φ) φ.symm := by
+    simpa using SmoothAlmostComplexStructure.isPseudoholomorphic_pullback φ.symm (J.pullback φ)
+  refine ⟨(SmoothTwoForm.compatible_mpullback_iff φ).2 hD.compatible, hD.pos,
+    fun b hb b' hb' hbb' ↦ ?_, fun b hb ↦ ⟨?_, ?_, ?_, fun z hz h0 ↦ ?_⟩⟩
+  · simp only [Function.onFun, Set.image_comp]
+    exact (disjoint_image_iff φ.symm.injective).2
+      (hD.pairwiseDisjoint (hmem hb) (hmem hb') (φ.injective.ne hbb'))
+  · rw [← isSymplecticBallEmbedding_diffeomorph_comp_iff]
+    simpa [Function.comp_def] using hD.isSymplecticBallEmbedding (hmem hb)
+  · simp [hD.apply_zero (hmem hb)]
+  · exact (hφ.isPseudoholomorphicOn univ).comp (hD.isPseudoholomorphicOn (hmem hb))
+      (mapsTo_univ _ _)
+  · refine ⟨⟨φ.symm (ψ (φ b) z), (hB _).2 (by
+      simpa using Finset.mem_complOpens.2 (hD.apply_notMem (hmem hb) hz h0))⟩, rfl, ?_⟩
+    simp only [Function.comp_apply]
+    rw [← hD.apply_eq_smul_mk (hmem hb) hz h0]
+    exact congrArg π (Subtype.ext (by simp [φ.subtype_apply_coe hB]))
+
+/-- **Normalized base data along a diffeomorphism.** Let `φ : X → Y` be a diffeomorphism
+carrying the complement of the finite set `B'` onto that of `B`. Then `b ↦ φ⁻¹ ∘ ψ (φ b)` and
+`g ∘ φ` are normalized base data of radius `δ` on `X` for the pulled-back form and almost complex
+structure, the base locus `B'` and `π` composed with the restriction of `φ` if and only if `ψ` and
+`g` are normalized base data of radius `δ` for `(τ, J, B, π)` on `Y`. -/
+theorem isNormalizedBaseData_pullback_iff {τ : SmoothTwoForm I' Y}
+    {J : SmoothAlmostComplexStructure I' Y} {B : Finset Y} {π : B.complOpens → ℙ ℂ (Fin 2 → ℂ)}
+    {δ : ℝ} {ψ : Y → StdSpace (Fin 2) → Y} {g : Y → GL (Fin 2) ℂ} (φ : X ≃ₘ⟮I, I'⟯ Y)
+    {B' : Finset X} (hB : ∀ x, x ∈ B'.complOpens ↔ φ x ∈ B.complOpens) :
+    IsNormalizedBaseData (SmoothForm.mpullback φ φ.contMDiff τ) (J.pullback φ) B'
+        (π ∘ φ.subtype hB) δ (fun b ↦ φ.symm ∘ ψ (φ b)) (g ∘ φ) ↔
+      IsNormalizedBaseData τ J B π δ ψ g := by
+  refine ⟨fun h ↦ ?_, fun h ↦ h.pullback φ hB⟩
+  have hB' : ∀ y, y ∈ B.complOpens ↔ φ.symm y ∈ B'.complOpens := fun y ↦ by
+    rw [hB, Diffeomorph.apply_symm_apply]
+  have h' := h.pullback φ.symm hB'
+  have hπ : (π ∘ φ.subtype hB) ∘ φ.symm.subtype hB' = π :=
+    funext fun y ↦ congrArg π (Subtype.ext (by
+      rw [φ.subtype_apply_coe, φ.symm.subtype_apply_coe, φ.apply_symm_apply]))
+  have hψ : (fun b ↦ φ.symm.symm ∘ (φ.symm ∘ ψ (φ (φ.symm b)))) = ψ := by
+    ext b z
+    simp
+  have hg : (g ∘ φ) ∘ φ.symm = g := by
+    ext b
+    simp
+  rwa [SmoothForm.mpullback_symm_mpullback, SmoothAlmostComplexStructure.pullback_symm_pullback,
+    hπ, hψ, hg] at h'
+
+variable (Φ : H ≃ₘ⟮I, I'⟯ H') (B : Finset (Remodel Φ X))
+
+/-- **Normalized base data on a re-modelled manifold.** For a map `π` on the complement of `B` in
+`Remodel Φ X`, the maps `ψ` and the matrices `g` are normalized base data of radius `δ` on `X`
+for the form and almost complex structure pulled back along `remodelDiffeomorph Φ X`, the same
+base locus `B` and the same map `π`, read on the complement of `B` in `X`, if and only if they are
+normalized base data of radius `δ` for `(σ, J, B, π)` on `Remodel Φ X`. -/
+theorem isNormalizedBaseData_remodel_iff {σ : SmoothTwoForm I' (Remodel Φ X)}
+    {J : SmoothAlmostComplexStructure I' (Remodel Φ X)} {π : B.complOpens → ℙ ℂ (Fin 2 → ℂ)}
+    {δ : ℝ} {ψ : Remodel Φ X → StdSpace (Fin 2) → Remodel Φ X}
+    {g : Remodel Φ X → GL (Fin 2) ℂ} :
+    IsNormalizedBaseData
+        (SmoothForm.mpullback (remodelDiffeomorph Φ X) (remodelDiffeomorph Φ X).contMDiff σ)
+        (J.pullback (remodelDiffeomorph Φ X)) (B : Finset X)
+        (fun x : (B : Finset X).complOpens ↦ π ⟨x, x.property⟩) δ
+        (ψ : X → StdSpace (Fin 2) → X) (g : X → GL (Fin 2) ℂ) ↔
+      IsNormalizedBaseData σ J B π δ ψ g := by
+  have hψ : (fun b ↦ (remodelDiffeomorph Φ X).symm ∘ ψ (remodelDiffeomorph Φ X b)) =
+      (ψ : X → StdSpace (Fin 2) → X) := by
+    rw [coe_remodelDiffeomorph, coe_remodelDiffeomorph_symm, coe_remodelHomeomorph,
+      coe_remodelHomeomorph_symm]
+    -- the two sides differ only by `id` and the type synonym `Remodel Φ X` of `X`
+    rfl
+  have hg : g ∘ remodelDiffeomorph Φ X = (g : X → GL (Fin 2) ℂ) := by
+    rw [coe_remodelDiffeomorph, coe_remodelHomeomorph]
+    -- the two sides differ only by `id` and the type synonym `Remodel Φ X` of `X`
+    rfl
+  conv_lhs => rw [← hψ, ← hg, ← comp_subtype_remodelDiffeomorph Φ X B π]
+  exact isNormalizedBaseData_pullback_iff _ _
+
+end Pullback
 
 end SymplecticGeometry
 
