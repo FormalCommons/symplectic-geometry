@@ -9168,10 +9168,11 @@ containing `ι '' closedBall 0 1`:
         `r₀ u ≤ 0.15 * γ < γ * exp (-3 / 4)`, at every label of the
         family and for every admissible `u_c`.
       - *Why not the form of `M` there.* On `Icc τ_H τ_B`,
-        `Q τ 0 = √θ ≥ γ_e`, so near `u = u_c = 4 * γ ^ 2` the axis
-        radius is at least `2 * γ * γ_e`, above `γ * exp (-17 / 2)` as
-        soon as `γ_e ≥ exp (-17 / 2) / 2`. The form of `M` would ask
-        `u * θ < γ ^ 2 * exp (-16 - u / (4 * γ ^ 2))`, which
+        `Q τ 0 = √θ ≥ γ_e` and `u ≥ u_c * exp (-ε * τ_B)`, so for
+        `u_c = 4 * γ ^ 2` the axis radius is at least
+        `2 * γ * γ_e * exp (-ε * τ_B / 2)`, above `γ * exp (-17 / 2)` as
+        soon as `γ_e ≥ exp (ε * τ_B / 2 - 17 / 2) / 2`. The form of `M`
+        would ask `u * θ < γ ^ 2 * exp (-16 - u / (4 * γ ^ 2))`, which
         `u_c ≤ 192 * exp (-17) * γ ^ 2` gives. The leaves of `N` are in
         the same case (their cylinders are at least
         `√(A / 2) ≥ √u / (8 * √2)`) and meet only the form of the
