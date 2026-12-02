@@ -152,8 +152,8 @@ in `AsymptoticallyHolomorphic/Power/UnitFrame.lean`).
 * `SymplecticGeometry.continuous_oneZeroPart_powerConnection`: for a smooth section `s`, the
   `(1,0)`-part `∂ s` is a continuous section of the bundle of one-forms.
 * `SymplecticGeometry.exists_mem_nhdsSet_forall_le_norm_oneZeroPart_powerConnection`: for a
-  continuous Riemannian metric, if `∂ s` vanishes nowhere on a compact set `K`, then `‖∂ s‖` is
-  bounded below by a positive constant on a neighbourhood of `K`, by the lower semicontinuity of
+  continuous Riemannian metric, if `∂ s` vanishes nowhere on a compact set `K`, then some `m > 0` is
+  at most `‖∂ s(x)‖` for all `x` near `K`, by the lower semicontinuity of
   the operator norm (`IsCompact.exists_forall_le_norm_bundle`). With `K` the zero set of `s`,
   this is the first step of the proof of Giroux's Proposition 13.
 
