@@ -74,7 +74,7 @@ of positive dimension, and both of dimension zero.
 * `TauCeti.SmoothEmbedding.evalFundamentalClass_singularCup_dualClass`: for `Z` of positive
   dimension and any class `b ∈ H^{dim Z}(X; ULift ℤ)`, `⟨d_Z ⌣ b, [X]⟩ = ⟨b, f_* [Z]⟩` for the
   integral cup product, from the cap identity and
-  `TauCeti.HomologicalOrientation.evalFundamentalClass_singularCup_of_singularCap_eq`.
+  `TauCeti.HomologicalOrientation.evalFundamentalClass_down_eq_uliftCupPairing_of_singularCap_eq`.
 
 ## References
 
@@ -204,8 +204,9 @@ theorem evalFundamentalClass_singularCup_dualClass [ChartedSpace E Z]
   have : CompactSpace Z := (⟨f.isEmbedding, hf⟩ : Topology.IsClosedEmbedding f).compactSpace
   let := f.normalSpaceFiberBundle hn hdim
   let := f.normalSpaceVectorBundle hn hdim
-  refine (HomologicalOrientation.evalFundamentalClass_singularCup_of_singularCap_eq _ hV _ hE _ h
-    ?_ b).symm
+  refine ULift.ext (Eq.symm <|
+    (HomologicalOrientation.evalFundamentalClass_down_eq_uliftCupPairing_of_singularCap_eq _ hV _
+      hE _ h ?_ b).trans (HomologicalOrientation.uliftCupPairing_apply ..))
   rw [singularCap_dualClass_reindex_finCongr f hn hdim hf _ hr h (hr ▸ h),
     dualClass_cap_fundamentalClass f hn hdim hf hE hV oX oZ]
 

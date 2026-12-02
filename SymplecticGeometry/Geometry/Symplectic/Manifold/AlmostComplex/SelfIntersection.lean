@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import Mathlib.Geometry.Manifold.Instances.Real
+public import SymplecticGeometry.AlgebraicTopology.Cohomology.FundamentalClass
 public import SymplecticGeometry.Geometry.Manifold.Complex.HomologicalOrientation
 public import SymplecticGeometry.Geometry.Manifold.ModelTransport.Remodel
 public import SymplecticGeometry.Geometry.Manifold.Orientation.Diffeomorph
@@ -14,13 +15,10 @@ public import SymplecticGeometry.Geometry.Manifold.SmoothEmbedding.NormalSpace.D
 public import SymplecticGeometry.Geometry.Manifold.SmoothEmbedding.NormalSpace.CompDiffeomorphOfBoundaryless
 public import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.NormalOrientation
 public import SymplecticGeometry.Topology.VectorBundle.Complex.FirstChernClass
-public import TauCeti.Algebra.Category.ModuleCat.Monoidal.Unit
 public import TauCeti.AlgebraicTopology.Cohomology.Cap.Basic
-public import TauCeti.AlgebraicTopology.Cohomology.IntegralCup
 public import TauCeti.AlgebraicTopology.Singular.LocalHomology.Orientation.Smooth
 public import TauCeti.Geometry.Symplectic.Manifold.JHolomorphic
 public import TauCeti.Geometry.Manifold.Immersion.NormalSpace.Basic
-import SymplecticGeometry.AlgebraicTopology.Cohomology.FundamentalClass
 import SymplecticGeometry.AlgebraicTopology.Cohomology.MapComp
 import SymplecticGeometry.Geometry.Manifold.Orientation.DualClass
 import SymplecticGeometry.Geometry.Manifold.Orientation.FundamentalClass
@@ -79,7 +77,7 @@ orientation of `M`.
 * `TauCeti.SmoothEmbedding.selfIntersectionNumber_remodel_complexCurveOrientation`: for a complex
   curve with its complex orientation, this is
   `SymplecticGeometry.complexManifoldEvalFundamentalClass` of that Euler class.
-* `TauCeti.SmoothEmbedding.selfIntersectionNumber_eq_evalFundamentalClass_singularCup_dualClass`:
+* `TauCeti.SmoothEmbedding.selfIntersectionNumber_eq_uliftCupPairing_dualClass`:
   for a compact four-manifold `X` oriented by `J` along `f(M)`, and `M` oriented by the structure
   that `J` induces on it, the number is `⟨d ⌣ d, [X]⟩` for the dual class `d ∈ H²(X)` of `f` and
   the normal orientation that these orientations induce. The proof rewrites `⟨d ⌣ d, [X]⟩` as
@@ -88,12 +86,12 @@ orientation of `M`.
   (`TauCeti.SmoothEmbedding.dualClass_restrict_eq_eulerClass`), and identifies the normal
   orientation with the complex one
   (`TauCeti.SmoothEmbedding.normalOrientation_eq_orientation_normalComplexStructure`).
-* `selfIntersectionNumber_eq_evalFundamentalClass_singularCup_of_singularCap_eq`, in the namespace
+* `selfIntersectionNumber_eq_uliftCupPairing_of_singularCap_eq`, in the namespace
   `TauCeti.SmoothEmbedding`:
   the same with `d` replaced by any class `b` with `b ⌢ [X] = f_*[M]`. The dual class has this
   property (`TauCeti.SmoothEmbedding.dualClass_cap_fundamentalClass`), and the cup square paired
   with `[X]` depends only on the cap product with `[X]`
-  (`TauCeti.HomologicalOrientation.evalFundamentalClass_id_singularCup_self_eq_of_singularCap_eq`).
+  (`TauCeti.HomologicalOrientation.uliftCupPairing_self_eq_of_singularCap_eq`).
 
 ## References
 
@@ -417,9 +415,10 @@ whose tangent planes `J` preserves. Orient `X` along `f(M)` by `J` (`hoX`) and `
 structure `J.restrict f hJ` that `J` induces on it (`hoM`), and let
 `d = dualClass f hn hdim hf (normalOrientation f hn hdim oX oM) ∈ H²(X; ℤ)` be the dual class of
 `f` for the normal orientation that `oX` and `oM` induce, reindexed to degree `2`. Then the
-self-intersection number of `f` is the evaluation `⟨d ⌣ d, [X]⟩` of the integral cup square of
-`d` on the fundamental class of `X` for `oX`. There is no sign. -/
-theorem selfIntersectionNumber_eq_evalFundamentalClass_singularCup_dualClass
+self-intersection number of `f` is the integral cup pairing `⟨d ⌣ d, [X]⟩` of `d` with itself on
+the fundamental class of `X` for `oX` (`TauCeti.HomologicalOrientation.uliftCupPairing`). There
+is no sign. -/
+theorem selfIntersectionNumber_eq_uliftCupPairing_dualClass
     (f : SmoothEmbedding (𝓡 2) I ∞ M X) (hE : finrank ℝ E = 4)
     (J : SmoothAlmostComplexStructure I X)
     (hJ : ∀ x, Set.MapsTo (J (f x)) (f.isImmersion.tangentRange x hn)
@@ -438,10 +437,8 @@ theorem selfIntersectionNumber_eq_evalFundamentalClass_singularCup_dualClass
       (Complex.finrank_real_eq_finrank_sub_of_finrank_eq_four_of_finrank_eq_two hE
         finrank_euclideanSpace_fin)
     f.selfIntersectionNumber hE J hJ oM =
-      (((oX.reindex (finCongr (by rw [Complex.finrank_real_complex]))).toHomologicalOrientation
-          hE).evalFundamentalClass hE (ModuleCat.of ℤ (ULift ℤ)) (ContinuousMap.id X)
-        ((TopCat.of X).singularCup ℤ TauCeti.integralCoeffComul
-          (ModuleCat.uliftTensorSelfIso ℤ).hom 2 2 4 rfl
+      ((oX.reindex (finCongr (by rw [Complex.finrank_real_complex]))).toHomologicalOrientation
+          hE).uliftCupPairing hE (p := 2) (q := 2) rfl
           (f.dualClass hn
             (Complex.finrank_real_eq_finrank_sub_of_finrank_eq_four_of_finrank_eq_two hE
               finrank_euclideanSpace_fin)
@@ -459,7 +456,7 @@ theorem selfIntersectionNumber_eq_evalFundamentalClass_singularCup_dualClass
               (normalOrientation f hn
                 (Complex.finrank_real_eq_finrank_sub_of_finrank_eq_four_of_finrank_eq_two hE
                   finrank_euclideanSpace_fin) oX oM))
-            Complex.finrank_real_complex))).down := by
+            Complex.finrank_real_complex) := by
   have hdim := Complex.finrank_real_eq_finrank_sub_of_finrank_eq_four_of_finrank_eq_two hE
     (finrank_euclideanSpace_fin (𝕜 := ℝ) (n := 2))
   have hf := (isCompact_range f.isEmbedding.continuous).isClosed
@@ -467,7 +464,8 @@ theorem selfIntersectionNumber_eq_evalFundamentalClass_singularCup_dualClass
   let := f.normalSpaceVectorBundle hn hdim
   have hν := normalOrientation_eq_orientation_normalComplexStructure finrank_euclideanSpace_fin
     hdim f J hJ hoX hoM
-  rw [evalFundamentalClass_singularCup_dualClass f hn hdim hf finrank_euclideanSpace_fin hE oX oM
+  rw [HomologicalOrientation.uliftCupPairing_apply,
+    evalFundamentalClass_singularCup_dualClass f hn hdim hf finrank_euclideanSpace_fin hE oX oM
       Complex.finrank_real_complex rfl,
     ← HomologicalOrientation.evalFundamentalClass_id_singularCohomologyMap,
     dualClass_restrict_eq_eulerClass (m := 1), selfIntersectionNumber_def,
@@ -477,11 +475,11 @@ theorem selfIntersectionNumber_eq_evalFundamentalClass_singularCup_dualClass
 
 /-- **The self-intersection number is the square of any class dual to the surface.** Let `X`,
 `J`, `f`, `oX` and `oM` be as in
-`selfIntersectionNumber_eq_evalFundamentalClass_singularCup_dualClass`, and let `b ∈ H²(X; ℤ)` be
-a class whose cap product with the fundamental class of `X` for `oX` is the image `f_*[M]` of the
-fundamental class of `M` for `oM`. Then the self-intersection number of `f` is the evaluation
-`⟨b ⌣ b, [X]⟩` of the integral cup square of `b` on the fundamental class of `X`. -/
-theorem selfIntersectionNumber_eq_evalFundamentalClass_singularCup_of_singularCap_eq
+`selfIntersectionNumber_eq_uliftCupPairing_dualClass`, and let `b ∈ H²(X; ℤ)` be a class whose
+cap product with the fundamental class of `X` for `oX` is the image `f_*[M]` of the fundamental
+class of `M` for `oM`. Then the self-intersection number of `f` is the integral cup pairing
+`⟨b ⌣ b, [X]⟩` of `b` with itself on the fundamental class of `X`. -/
+theorem selfIntersectionNumber_eq_uliftCupPairing_of_singularCap_eq
     (f : SmoothEmbedding (𝓡 2) I ∞ M X) (hE : finrank ℝ E = 4)
     (J : SmoothAlmostComplexStructure I X)
     (hJ : ∀ x, Set.MapsTo (J (f x)) (f.isImmersion.tangentRange x hn)
@@ -501,20 +499,16 @@ theorem selfIntersectionNumber_eq_evalFundamentalClass_singularCup_of_singularCa
       (oM.toHomologicalOrientation finrank_euclideanSpace_fin).mapFundamentalClass
         finrank_euclideanSpace_fin (f : C(M, X))) :
     f.selfIntersectionNumber hE J hJ oM =
-      (((oX.reindex (finCongr (by rw [Complex.finrank_real_complex]))).toHomologicalOrientation
-          hE).evalFundamentalClass hE (ModuleCat.of ℤ (ULift ℤ)) (ContinuousMap.id X)
-        ((TopCat.of X).singularCup ℤ TauCeti.integralCoeffComul
-          (ModuleCat.uliftTensorSelfIso ℤ).hom 2 2 4 rfl b b)).down := by
+      ((oX.reindex (finCongr (by rw [Complex.finrank_real_complex]))).toHomologicalOrientation
+          hE).uliftCupPairing hE (p := 2) (q := 2) rfl b b := by
   have hdim := Complex.finrank_real_eq_finrank_sub_of_finrank_eq_four_of_finrank_eq_two hE
     (finrank_euclideanSpace_fin (𝕜 := ℝ) (n := 2))
   have hf := (isCompact_range f.isEmbedding.continuous).isClosed
   let := f.normalSpaceFiberBundle hn hdim
   let := f.normalSpaceVectorBundle hn hdim
-  rw [f.selfIntersectionNumber_eq_evalFundamentalClass_singularCup_dualClass hE J hJ hoX hoM]
+  rw [f.selfIntersectionNumber_eq_uliftCupPairing_dualClass hE J hJ hoX hoM]
   -- The dual class `d` of `f` has `d ⌢ [X] = f_*[M] = b ⌢ [X]`.
-  refine congrArg ULift.down
-    (HomologicalOrientation.evalFundamentalClass_id_singularCup_self_eq_of_singularCap_eq _ hE rfl
-      ?_)
+  refine HomologicalOrientation.uliftCupPairing_self_eq_of_singularCap_eq _ hE rfl ?_
   rw [singularCap_dualClass_reindex_finCongr f hn hdim hf _ Complex.finrank_real_complex rfl
       (by rw [Complex.finrank_real_complex]),
     dualClass_cap_fundamentalClass f hn hdim hf (m := 1) (d := 3) finrank_euclideanSpace_fin hE
