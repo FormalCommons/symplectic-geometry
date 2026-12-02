@@ -2468,6 +2468,113 @@ containing `ι '' closedBall 0 1`:
     the predicate holds with `ε > 0`). The route of #12632 uses neither
     this nor `K`: 14d8 takes the margin on the tangencies of the first
     lemma, and `‖DΨ‖`, `‖D²Ψ‖` from the conjuncts (its item 2).
+  - *The margin of the regular level of `H ∘ shape` (#13190; the book's
+    Proposition 4.30).* The chart transfer
+    `isManifoldLeviPosLevelAt_comp_modelChart_symm_of_isLeviPosLevelMarginAt`
+    (`Surround/ChartLeviForm.lean`) takes `IsLeviPosLevelMarginAt`
+    (`Analysis/Complex/LeviForm/ComplexTangent.lean`) as its hypothesis.
+    Its bound `A` must dominate `‖Du p‖` and the second derivative of
+    `u` on the kernel of `Du p`, but no other second derivative. For
+    `u = H ∘ shape` with `Hₜ > 0`, `Du p = Hₜ * (dt - c * ds)`, so on
+    that kernel `dt = c * ds`, and the chain rule of order two
+    (`TauCeti.fderiv_fderiv_comp_apply` with `φ = shape`) gives, for
+    `y`, `z` in it,
+    `D²u p y z = Hₜ * (D²t y z - c * D²s y z) + Hₜ * κ * ds y * ds z`:
+    the terms `Hₛₛ`, `Hₛₜ`, `Hₜₜ` enter only through `κ`, the
+    curvature of the leaf, and the spacing of the levels does not enter
+    at all. The identity uses nothing but `Hₜ ≠ 0`, so it holds at every
+    `p`, also where `s = 0` (there `ds = 0`) or `t = 0` (there `dt = 0`
+    and the kernel is that of `c * ds`, all of the space if `c = 0`).
+    - *The second derivative along the level.* In
+      `Surround/Shape/Basic.lean`, next to
+      `re_leviForm_comp_shape_apply_self_of_fderiv_eq_zero`, with its
+      hypotheses (`H` `C²` at `shape p`, `Hₜ ≠ 0`, `Hₛ + c * Hₜ = 0`)
+      and `y`, `z` with `fderiv ℝ (H ∘ shape) p y = 0` and
+      `fderiv ℝ (H ∘ shape) p z = 0`:
+      `fderiv_fderiv_comp_shape_apply_of_fderiv_eq_zero`, the identity
+      above with `Hₜ * κ` written as `Hₛₛ + 2 * c * Hₛₜ + c ^ 2 * Hₜₜ`
+      and `ds`, `dt`, `D²s`, `D²t` the first and second derivatives of
+      `fun q ↦ (shape q).1` and `fun q ↦ (shape q).2` at `p`; and
+      `abs_fderiv_fderiv_comp_shape_apply_le_of_fderiv_eq_zero`,
+      `|fderiv ℝ (fderiv ℝ (H ∘ shape)) p y z| ≤
+      (4 * |Hₜ| + 2 * |Hₛ| + 4 * s * |Hₛₛ + 2 * c * Hₛₜ + c ^ 2 * Hₜₜ|) *
+      ‖y‖ * ‖z‖`, from `‖D²t‖ ≤ 4`, `‖D²s‖ ≤ 2` and `‖ds‖ ≤ 2 * √s`,
+      the norms that `norm_fderiv_fderiv_comp_shape_le` uses (one proof
+      of each, shared by the two), and `|c| * |Hₜ| = |Hₛ|`.
+    - *The margin.* In `Surround/ConvexShape/Margin.lean`, which then
+      imports `ComplexTangent.lean`:
+      `IsShapeLevelMarginAt.isLeviPosLevelMarginAt_comp_shape`. For
+      `H` `C²` at `q = shape p`, `0 ≤ ε`,
+      `IsShapeLevelMarginAt ε H q`, and `1 ≤ B` with `|c| ≤ B`,
+      `q.1 * |κ| ≤ B`, `q.1 ≤ B ^ 2` and `q.2 ≤ B ^ 2` (`c` and `κ`
+      written out through `fderiv ℝ H q` and `fderiv ℝ (fderiv ℝ H) q`,
+      as in the predicate), it gives
+      `IsLeviPosLevelMarginAt (ε / (10 * B ^ 2)) (H ∘ shape) p`.
+      Proof: take `A = 10 * B ^ 2 * Hₜ`, positive by the field `pos`.
+      By `norm_fderiv_comp_shape_le`,
+      `‖Du p‖ ≤ 3 * Hₜ * (√s * |c| + √t) ≤ 6 * B ^ 2 * Hₜ`; by the
+      previous lemma the second derivative on the kernel is at most
+      `Hₜ * (4 + 2 * |c| + 4 * s * |κ|) ≤ 10 * B ^ 2 * Hₜ` times
+      `‖y‖ * ‖z‖`; and
+      `IsShapeLevelMarginAt.mul_norm_sq_le_re_leviForm` gives
+      `ε / (10 * B ^ 2) * A * ‖v‖ ^ 2 = ε * Hₜ * ‖v‖ ^ 2 ≤
+      (leviForm (H ∘ shape) p v v).re` on the complex tangencies. No
+      lower bound on `s` or `t` is asked, for the reason above.
+      The margin is polynomial in `1 / B`, so `ε ≥ c₁ * γ ^ N₁` and
+      `B ≤ C₁ / γ ^ N₂` give a margin `c * γ ^ N₀` for the transfer.
+      On the handle `{t ≤ γ ^ 2, s ≤ (1 + γ) ^ 2}` of the transfer,
+      `B ≥ 2` already bounds `s` and `t`, so only the slope `|c|` and
+      the curvature `s * |κ|` of the leaf need bounds. The curvature is
+      taken as `s * |κ|`, which is scale-free like `c` (under the
+      dilations of *The predicate*), so that a leaf near the axis at a
+      small radius, where `κ` is of order `1 / s`, keeps a bounded `B`;
+      a bound `|κ| ≤ B'` with `s ≤ B'` gives it with `B = B' ^ 2`.
+    - *Why the predicate alone does not suffice.* `IsShapeLevelMarginAt`
+      bounds `κ` from below only where the constraints on `S` allow
+      `S > 0`, and never from above, while `A` must be at least
+      `4 * s * κ * Hₜ`. For `H (s', t') = t' + κ * (s' - s) ^ 2 / 2`
+      at `q = (s, t)` with `s > 0`, `Hₜ = 1`, `c = 0` and `κ ≥ 0`, the
+      predicate holds with `ε = 1 / 2` for every `κ`. At
+      `p = (x, w)` with `x` real, `‖x‖ ^ 2 = s`, the real vector
+      `y = (x / ‖x‖, 0)` lies in the kernel of `Du p = dt`, and
+      `D²u p y y = 4 * s * κ`, so `A ≥ 4 * s * κ`. If `k + m ≥ 3`, a
+      complex tangency `v` with `σ = 0` (a real unit vector of the
+      first factor orthogonal to `x`, or a vector of the second factor
+      orthogonal to `w`) has `(leviForm u p v v).re` at most `1`, so the
+      margin of the level is at most `1 / (4 * s * κ)`, which tends to
+      `0` as `κ` grows. On a complex tangency with `σ ≠ 0` the term
+      `κ * S` pays for this, but `A` is one number for all of them.
+    - *The API of #13163 suffices.* What the route reads off
+      `H ∘ shape` passes through the lemmas already built in
+      `ComplexTangent.lean`. A reparametrization `h ∘ H`, with `h` `C²`
+      at `H q` and `0 < deriv h (H q)`, is `h ∘ (H ∘ shape)`, and
+      `IsLeviPosLevelMarginAt.comp` keeps `ε / (10 * B ^ 2)`; the
+      same follows from `isShapeLevelMarginAt_comp_iff`, since `h ∘ H`
+      has the same `c` and `κ`, so `B` is unchanged too. A positive
+      factor `a`, `C²` at `p`, is applied to `H ∘ shape - H q`, which
+      vanishes at `p`: `isLeviPosLevelMarginAt_sub_const_iff` and then
+      `IsLeviPosLevelMarginAt.mul_of_eq_zero`, whose hypothesis
+      `u p = 0` holds for that `u`. The transfer asks `ContDiff ℝ 2 u`
+      on the whole model space, and `H` is `C²` only near the leaf;
+      `IsLeviPosLevelMarginAt.congr_of_eventuallyEq` moves the margin
+      to any global `C²` function that agrees with
+      `a * (H ∘ shape - H q)` near `p`. Nothing more is needed for one
+      level function of this form; a function that is not of this form
+      near `p`, such as a rounded maximum where two pieces both count,
+      is for the design of the function inside the bent hypersurface
+      (#13192).
+    - *The axis and the core.* The lemma needs no positivity of `s` or
+      `t`, so it covers the points where they vanish; whether a given
+      leaf has `IsShapeLevelMarginAt` there is a property of that leaf.
+      Near the core, where the route uses the standard quadratic model,
+      that function is strictly plurisubharmonic, and its margin comes
+      from `IsLeviPosLevelAt.isLeviPosLevelMarginAt` (the margin
+      against the full derivatives), not from this lemma.
+    - *Building issue.* Both lemmas of *The second derivative along the
+      level* and `IsShapeLevelMarginAt.isLeviPosLevelMarginAt_comp_shape`,
+      about 150 lines, blocked by the second and third building issues
+      of the list below (the bounds, and `IsShapeLevelMarginAt` with its
+      API).
   - *How the density of the leaves follows their curvature.* `g` is a
     function of `Ψ`, so on a level `Ψ = c₁` one ratio `K'` must serve
     all points: `K'` at least the supremum of `K` on the level, which
