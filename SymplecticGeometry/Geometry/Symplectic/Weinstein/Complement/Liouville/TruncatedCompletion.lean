@@ -277,13 +277,13 @@ theorem exists_isStrongFilling_interior_diffeomorph_nonzeroOpens :
     inferInstance, _, _, truncationMap f hW ι e₀.toHomeomorph hk hε.le hkε hsrc he _,
     (hW.truncationBoundaryDiffeomorph hT).symm.trans e₀.symm,
     truncationInteriorDiffeomorph f hW ι hk hkε hsrc e₀ he hs h0 hι hpq hε
-      (isLocalDiffeomorphAt_of_mpullback_nonzeroOpens hW hι hιs hισ hn) hεr hcollar hιinj
+      (isLocalDiffeomorphAt_of_mpullback_nonzeroOpens hn hW hι hιs hισ) hεr hcollar hιinj
       hband hcover,
     hW.isStrongFilling_setOf_completionHeight_le hT, fun x ↦ ?_,
-    isSymplecticMap_truncationInteriorDiffeomorph f hk hα hασ hcurv hτ hΨ hs h0 hσ hh hbandr
-      hprim hW ι hε hkε hsrc e₀ he hι hpq hn hεr hcollar hιinj hband hcover hιs hισ hιY,
-    mpullback_truncationInteriorDiffeomorph_correctedPrimitive f hk hα hασ hcurv hτ hΨ hs h0 hσ hh
-      hbandr hprim hW ι hε hkε hsrc e₀ he hι hpq hn hεr hcollar hιinj hband hcover hιs hισ hιY,
+    isSymplecticMap_truncationInteriorDiffeomorph f hn hk hα hασ hcurv hτ hΨ hs h0 hσ hh hbandr
+      hprim hW ι hε hkε hsrc e₀ he hι hιs hισ hιY hεr hcollar hpq hιinj hband hcover,
+    mpullback_truncationInteriorDiffeomorph_correctedPrimitive f hn hk hα hασ hcurv hτ hΨ hs h0 hσ
+      hh hbandr hprim hW ι hε hkε hsrc e₀ he hι hιs hισ hιY hεr hcollar hpq hιinj hband hcover,
     fun x ↦ ?_⟩
   · rw [coe_truncationInteriorDiffeomorph]
     exact (coe_truncationInteriorMap_apply f hW ι e₀.toHomeomorph hk hε.le hkε hsrc he hs h0 hι hpq
