@@ -10,6 +10,9 @@ public import SymplecticGeometry.Geometry.Symplectic.Weinstein.Complement.Transv
 public import SymplecticGeometry.Analysis.Complex.GaussianDel.Basic
 import SymplecticGeometry.Analysis.Complex.HolomorphicQuadratic
 import SymplecticGeometry.Geometry.Symplectic.Weinstein.Complement.Transversality.ChartChange
+import SymplecticGeometry.Geometry.Symplectic.Weinstein.Complement.Modification.CentreDel
+import SymplecticGeometry.Geometry.Manifold.Morse.Hessian
+import SymplecticGeometry.Analysis.SpecialFunctions.Pow.Asymptotics
 
 /-!
 # The change near a zero of `∇′s`: the critical point at the centre
@@ -33,6 +36,13 @@ In complex coordinates it sends `v` to `c⁻¹` times the vector with coordinate
 `(q.flip + q) v e_i - (1 / 2) w v̄_i`, which vanishes for each `v` that the kernel condition above
 allows. So an injective derivative leaves only `v = 0`, and the centre is nondegenerate.
 
+Last, on the manifold: for `k` large, the lower bound
+`exists_sub_mul_norm_le_norm_fderiv_delReading_change` of `CentreDel.lean` makes that derivative
+injective at every centre. The chart `D.chart k a` sends `a` to `0`, and nondegeneracy passes
+from the chart reading to `M` (`PartialDiffeomorph.isManifoldNondegenerateCriticalPoint_iff`) and
+on to any open set that contains `a`
+(`TauCeti.isManifoldNondegenerateCriticalPoint_comp_subtypeVal_iff`).
+
 ## Main results
 
 * `RescaledUnitaryCharts.quotientModel_peakPair_zero_ne_zero`: `f₀ 0 ≠ 0` when `s' a ≠ 0`.
@@ -52,6 +62,10 @@ allows. So an injective derivative leaves only `v = 0`, and the centre is nondeg
 * `isNondegenerateCriticalPoint_neg_log_norm_sub_smul_criticalPointCorrection_peakPair`, in
   `SymplecticGeometry.RescaledUnitaryCharts`: so then `0` is a nondegenerate critical point of
   `-log ‖s'‖` read in the chart.
+* `RescaledUnitaryCharts.exists_isManifoldNondegenerateCriticalPoint_change`: for an
+  asymptotically holomorphic `s₁` uniformly transverse to `∂`, `r` small and `k` large, every
+  centre `a` where the `(1,0)`-part of `D_k s₁ k` vanishes and the changed section does not is a
+  nondegenerate critical point of `-log ‖s'‖` on every open set that contains `a`.
 
 ## References
 
@@ -291,6 +305,71 @@ theorem isNondegenerateCriticalPoint_neg_log_norm_sub_smul_criticalPointCorrecti
       hr hrk hc s q hq hinj hv
 
 end Del
+
+/-! ### The centre on the manifold -/
+
+section Manifold
+
+variable [T2Space M] [I.Boundaryless] [RiemannianBundle (fun x : M ↦ TangentSpace I x)]
+
+/-- **The centres of the change are nondegenerate critical points.** Let the metric of `M` be
+`g(u, w) = σ(u, J w)` for a compatible `J`, let `ρ₀ > 0` and `η > 0`, and let `s₁` be an
+asymptotically holomorphic sequence of sections, uniformly transverse to `∂` with constant `η`.
+Let `c ≠ 0` with `‖c • s₁ k y‖ ≤ 2` everywhere for `k` large. There is `r₀ > 0` such that, for
+`k` large, at every centre `a` where the `(1,0)`-part of `D_k s₁ k` vanishes and for every
+`0 < r ≤ r₀`, if the changed section
+`s = s₁ k - c⁻¹ • D.criticalPointCorrection k a r 0 (D.peakPair k a c (s₁ k))` does not vanish at
+`a`, then `a` is a nondegenerate critical point of `y ↦ -log ‖s y‖` on every open set `U`
+containing `a`, such as the set where `s` does not vanish. -/
+theorem exists_isManifoldNondegenerateCriticalPoint_change
+    (hg : ∀ (y : M) (v w : TangentSpace I y), inner ℝ v w = σ.eval₂ y v (J y w))
+    (hJ : σ.Compatible J) (hα : IsCircleConnectionForm α) (hρ₀ : 0 < ρ₀) {η : ℝ} (hη : 0 < η)
+    {s₁ : ∀ k : ℕ, Π y, PowerBundle P k y} (hs : D.IsAsymptoticallyHolomorphic s₁)
+    (htd : D.IsUniformlyTransverseDel η s₁) {c : ℂ} (hc : c ≠ 0)
+    (hcs : ∀ᶠ k in Filter.atTop, ∀ y, ‖c • s₁ k y‖ ≤ 2) :
+    ∃ r₀ > 0, ∀ᶠ k : ℕ in Filter.atTop, ∀ a : M,
+      J.oneZeroPart (powerConnection α k (s₁ k) a) = 0 → ∀ r : ℝ, 0 < r → r ≤ r₀ →
+        (s₁ k - c⁻¹ • D.criticalPointCorrection k a r 0 (D.peakPair k a c (s₁ k))) a ≠ 0 →
+        ∀ (U : TopologicalSpace.Opens M) (ha : a ∈ U),
+          IsManifoldNondegenerateCriticalPoint I (fun y : U ↦ -Real.log
+            ‖(s₁ k - c⁻¹ • D.criticalPointCorrection k a r 0 (D.peakPair k a c (s₁ k))) y‖)
+            ⟨a, ha⟩ := by
+  obtain ⟨C, r₀, hr₀, hC⟩ :=
+    D.exists_sub_mul_norm_le_norm_fderiv_delReading_change hg hJ hα hρ₀ hη hs htd hc hcs
+  refine ⟨min r₀ 2, lt_min hr₀ two_pos, ?_⟩
+  filter_upwards [hC, Real.eventually_mul_rpow_neg_half_lt C hη,
+    Filter.eventually_ge_atTop k₀, Filter.eventually_ne_atTop 0,
+    Real.eventually_lt_mul_sqrt 1 hρ₀] with k hCk hηk hk hk0 hkρ a ha r hr hrr hsa U haU
+  -- For `k` large, the lower bound of `exists_sub_mul_norm_le_norm_fderiv_delReading_change`
+  -- makes the derivative of `∂` at the centre injective.
+  have hinj : Function.Injective (fderiv ℝ (D.delReading k a
+      (s₁ k - c⁻¹ • D.criticalPointCorrection k a r 0 (D.peakPair k a c (s₁ k)))) 0) := by
+    refine (injective_iff_map_eq_zero _).2 fun v hv ↦ ?_
+    have h := hCk a ha r hr (hrr.trans (min_le_left _ _)) v
+    rw [hv, norm_zero] at h
+    exact norm_le_zero_iff.1 (nonpos_of_mul_nonpos_right h (sub_pos.2 hηk))
+  -- The complex bilinear form `q v w = (1 / 2) * (v ⬝ᵥ Q *ᵥ w)` of the Hessian `Q`.
+  set H := D.quotientHessian k a (D.peakPair k a c (s₁ k))
+  set q : EuclideanSpace ℂ ι →L[ℂ] EuclideanSpace ℂ ι →L[ℂ] ℂ :=
+    ((1 / 2 : ℂ) • (Matrix.toLinearMap₂' ℂ H).compl₁₂
+      (WithLp.linearEquiv 2 ℂ (ι → ℂ)).toLinearMap
+      (WithLp.linearEquiv 2 ℂ (ι → ℂ)).toLinearMap).toContinuousBilinearMap
+  have hq (v : EuclideanSpace ℂ ι) :
+      q v v = (1 / 2 : ℂ) * H.toQuadraticForm' (WithLp.ofLp v) := by
+    simp [q, Matrix.toQuadraticForm']
+  have hr2 : r ≤ 2 := hrr.trans (min_le_right _ _)
+  have hrk : r / 2 < ρ₀ * √k := by linarith
+  -- Restrict to `U` (the function on `U` is `f ∘ Subtype.val`, unfolding `Function.comp`), then
+  -- read in the chart `D.chart k a`, which sends `a` to `0`.
+  refine (isManifoldNondegenerateCriticalPoint_comp_subtypeVal_iff (I := I) (U := U)
+    (f := fun y ↦ -Real.log
+      ‖(s₁ k - c⁻¹ • D.criticalPointCorrection k a r 0 (D.peakPair k a c (s₁ k))) y‖)).2 ?_
+  rw [(D.chart k a).isManifoldNondegenerateCriticalPoint_iff (by simp) (D.mem_source hk a),
+    D.apply_self hk a, Function.comp_def]
+  exact D.isNondegenerateCriticalPoint_neg_log_norm_sub_smul_criticalPointCorrection_peakPair hk
+    hk0 a hr hr2 hrk hc (s₁ k) hsa q hq hinj
+
+end Manifold
 
 end RescaledUnitaryCharts
 

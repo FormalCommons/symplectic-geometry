@@ -11,6 +11,7 @@ public import TauCeti.Topology.VectorBundle.Riemannian.Hermitian
 import Mathlib.Analysis.Normed.Module.RCLike.Basic
 import SymplecticGeometry.Analysis.Normed.Operator.LowerBound
 import SymplecticGeometry.Topology.VectorBundle.Coordinates
+import TauCeti.Topology.Compactness.Compact
 
 /-!
 # Uniform bounds for injective and for surjective fibre maps
@@ -34,7 +35,7 @@ continuous fibre norms, and each `L x`, `x ∈ K`, is onto, then one constant bo
 * `IsCompact.exists_norm_le_mul_norm_comp_bundle`: the uniform bound on the duals of surjective
   maps.
 * `Bundle.Trivialization.exists_eventually_norm_symm_le_mul_norm`: near a point of the base set
-  of a linear trivialization, `‖e.symm x v‖ ≤ C * ‖v‖`; the companion of Tau Ceti's
+  of a linear trivialization, `‖e.symm x v‖ ≤ C * ‖v‖` for some `C > 0`; the companion of Tau Ceti's
   `Bundle.Trivialization.exists_eventually_norm_le_mul_norm_symm`, whose proof it follows.
 
 ## Implementation notes
@@ -50,7 +51,8 @@ The surjective case is local. Near a point `x₀ ∈ K`, `L` read in the trivial
 model fibres, continuous within `K` at `x₀` (`ContinuousOn.continuousWithinAt_inCoordinates`)
 and onto there, to which `ContinuousWithinAt.exists_eventually_norm_le_mul_norm_comp` applies.
 The fibre norms are comparable to the model norm near `x₀`, and compactness of `K` makes the
-constant uniform, as in Tau Ceti's `IsCompact.exists_forall_norm_le_mul_norm_apply`.
+constant uniform through Tau Ceti's `IsCompact.exists_forall_of_forall_exists_eventually`, as in
+Tau Ceti's `IsCompact.exists_forall_norm_le_mul_norm_apply`.
 -/
 
 public section
@@ -121,16 +123,16 @@ variable {B : Type*} [TopologicalSpace B] {F : Type*} [NormedAddCommGroup F]
 variable (𝕜) in
 /-- **Local upper bound of the fibre norms.** For a linear trivialization `e` of a vector bundle
 with finite-dimensional model fibre `F` and continuous fibre norm, near each point `x₀` of the base
-set the fibre norm is bounded by a fixed multiple of the norm of `F`: `‖e.symm x v‖ ≤ C * ‖v‖`
-for all `v : F` and all `x` near `x₀`. -/
+set the fibre norm is bounded by a fixed positive multiple of the norm of `F`: there is
+`C > 0` with `‖e.symm x v‖ ≤ C * ‖v‖` for all `v : F` and all `x` near `x₀`. -/
 theorem exists_eventually_norm_symm_le_mul_norm (e : Trivialization F (π F E)) [e.IsLinear 𝕜]
     {x₀ : B} (hx₀ : x₀ ∈ e.baseSet) :
-    ∃ C : ℝ, ∀ᶠ x in 𝓝 x₀, ∀ v : F, ‖e.symm x v‖ ≤ C * ‖v‖ := by
+    ∃ C > 0, ∀ᶠ x in 𝓝 x₀, ∀ v : F, ‖e.symm x v‖ ≤ C * ‖v‖ := by
   have := FiniteDimensional.proper_rclike 𝕜 F
   -- At `x₀` itself, the comparison on the compact set `{x₀}` gives `‖e.symm x₀ v‖ ≤ C' ‖v‖`.
   obtain ⟨C', _, hC'⟩ := e.exists_norm_symm_le_and_norm_le_of_isCompact 𝕜 isCompact_singleton
     (singleton_subset_iff.2 hx₀)
-  refine ⟨C' + 1, ?_⟩
+  refine ⟨C' + 1, by positivity, ?_⟩
   have hφ : ContinuousOn (fun z : B × F ↦ ‖e.symm z.1 z.2‖) (e.baseSet ×ˢ univ) :=
     e.continuousOn_symm.norm_bundle_of_continuousFiberNorm
   -- On the compact unit sphere, the strict upper bound at `x₀` persists near `x₀`.
@@ -176,7 +178,7 @@ theorem IsCompact.exists_norm_le_mul_norm_comp_bundle {K : Set X} (hK : IsCompac
     ∃ C > 0, ∀ x ∈ K, ∀ ℓ : StrongDual ℝ (E₂ (g x)), ‖ℓ‖ ≤ C * ‖ℓ.comp (L x)‖ := by
   have hg : ContinuousOn g K := hL.continuousOn_of_totalSpace_mk'
   -- The bound near each point of `K`, read in local trivializations.
-  have hloc (x₀ : X) (hx₀ : x₀ ∈ K) : ∃ C, ∀ᶠ x in 𝓝[K] x₀,
+  have hloc (x₀ : X) (hx₀ : x₀ ∈ K) : ∃ C > 0, ∀ᶠ x in 𝓝[K] x₀,
       ∀ ℓ : StrongDual ℝ (E₂ (g x)), ‖ℓ‖ ≤ C * ‖ℓ.comp (L x)‖ := by
     set e₁ := trivializationAt F₁ E₁ x₀
     set e₂ := trivializationAt F₂ E₂ (g x₀)
@@ -193,9 +195,10 @@ theorem IsCompact.exists_norm_le_mul_norm_comp_bundle {K : Set X} (hK : IsCompac
       exact (EquivLike.surjective _).comp ((hsurj x₀ hx₀).comp (EquivLike.surjective _))
     obtain ⟨C, hC0, hC⟩ :=
       (hL.continuousWithinAt_inCoordinates hx₀).exists_eventually_norm_le_mul_norm_comp hMs
-    obtain ⟨C₁, hC₁⟩ := e₁.exists_eventually_norm_symm_le_mul_norm ℝ he₁
+    obtain ⟨C₁, hC₁0, hC₁⟩ := e₁.exists_eventually_norm_symm_le_mul_norm ℝ he₁
     obtain ⟨C₂, hC₂⟩ := e₂.exists_eventually_norm_le_mul_norm_symm ℝ he₂
-    refine ⟨max C₂ 0 * C * max C₁ 0, ?_⟩
+    -- Tau Ceti's constant `C₂` has no sign; `max C₂ 1` makes the product positive.
+    refine ⟨max C₂ 1 * C * C₁, by positivity, ?_⟩
     filter_upwards [hC, ht, mem_nhdsWithin_of_mem_nhds hC₁,
       (hg x₀ hx₀).tendsto.eventually hC₂] with x hCx hxt hC₁x hC₂x ℓ
     -- The fibre equivalences of the two trivializations at `x` and at `g x`.
@@ -207,47 +210,41 @@ theorem IsCompact.exists_norm_le_mul_norm_comp_bundle {K : Set X} (hK : IsCompac
       simp [φ₂, e₂.symm_apply hxt.2]
     -- Pull `ℓ` back to `F₂` along the trivialization.
     set ℓ' := ℓ.comp (φ₂.symm : F₂ →L[ℝ] E₂ (g x))
-    have h₂ : ‖ℓ‖ ≤ max C₂ 0 * ‖ℓ'‖ := by
+    have h₂ : ‖ℓ‖ ≤ max C₂ 1 * ‖ℓ'‖ := by
       refine ℓ.opNorm_le_bound (by positivity) fun w ↦ ?_
       have hw := hC₂x (φ₂ w)
       rw [← hφ₂, φ₂.symm_apply_apply] at hw
       calc ‖ℓ w‖ = ‖ℓ' (φ₂ w)‖ := by simp [ℓ']
         _ ≤ ‖ℓ'‖ * ‖φ₂ w‖ := ℓ'.le_opNorm _
-        _ ≤ ‖ℓ'‖ * (max C₂ 0 * ‖w‖) := by
+        _ ≤ ‖ℓ'‖ * (max C₂ 1 * ‖w‖) := by
             gcongr; exact hw.trans (by gcongr; exact le_max_left _ _)
-        _ = max C₂ 0 * ‖ℓ'‖ * ‖w‖ := by ring
+        _ = max C₂ 1 * ‖ℓ'‖ * ‖w‖ := by ring
     have hcomp : ℓ'.comp (M x) = (ℓ.comp (L x)).comp (φ₁.symm : F₁ →L[ℝ] E₁ x) := by
       ext u
       simp only [ℓ', hM, ContinuousLinearMap.inCoordinates_eq hxt.1 hxt.2,
         ContinuousLinearMap.comp_apply, ContinuousLinearEquiv.coe_coe]
       -- `inCoordinates_eq` gives `φ₁` and `φ₂` written without the names `e₁` and `e₂`.
       exact congrArg ℓ (φ₂.symm_apply_apply _)
-    have h₁ : ‖(ℓ.comp (L x)).comp (φ₁.symm : F₁ →L[ℝ] E₁ x)‖ ≤ max C₁ 0 * ‖ℓ.comp (L x)‖ := by
+    have h₁ : ‖(ℓ.comp (L x)).comp (φ₁.symm : F₁ →L[ℝ] E₁ x)‖ ≤ C₁ * ‖ℓ.comp (L x)‖ := by
       refine ContinuousLinearMap.opNorm_le_bound _ (by positivity) fun u ↦ ?_
       calc ‖(ℓ.comp (L x)) (φ₁.symm u)‖ ≤ ‖ℓ.comp (L x)‖ * ‖φ₁.symm u‖ :=
             (ℓ.comp (L x)).le_opNorm _
-        _ ≤ ‖ℓ.comp (L x)‖ * (max C₁ 0 * ‖u‖) := by
+        _ ≤ ‖ℓ.comp (L x)‖ * (C₁ * ‖u‖) := by
             rw [hφ₁]
-            gcongr; exact (hC₁x u).trans (by gcongr; exact le_max_left _ _)
-        _ = max C₁ 0 * ‖ℓ.comp (L x)‖ * ‖u‖ := by ring
+            gcongr; exact hC₁x u
+        _ = C₁ * ‖ℓ.comp (L x)‖ * ‖u‖ := by ring
     have hℓ' : ‖ℓ'‖ ≤ C * ‖ℓ'.comp (M x)‖ := hCx ℓ'
     rw [hcomp] at hℓ'
-    calc ‖ℓ‖ ≤ max C₂ 0 * ‖ℓ'‖ := h₂
-      _ ≤ max C₂ 0 * (C * (max C₁ 0 * ‖ℓ.comp (L x)‖)) := by
+    calc ‖ℓ‖ ≤ max C₂ 1 * ‖ℓ'‖ := h₂
+      _ ≤ max C₂ 1 * (C * (C₁ * ‖ℓ.comp (L x)‖)) := by
           gcongr; exact hℓ'.trans (by gcongr)
       _ = _ := by ring
   -- Finitely many of these neighbourhoods cover `K`.
-  obtain ⟨C, hC⟩ : ∃ C, ∀ x ∈ K, ∀ ℓ : StrongDual ℝ (E₂ (g x)),
-      ‖ℓ‖ ≤ C * ‖ℓ.comp (L x)‖ := by
-    refine hK.induction_on (p := fun s ↦ ∃ C, ∀ x ∈ s, ∀ ℓ : StrongDual ℝ (E₂ (g x)),
-        ‖ℓ‖ ≤ C * ‖ℓ.comp (L x)‖)
-      ⟨0, fun _ h ↦ h.elim⟩ (fun s t hst ⟨C, hC⟩ ↦ ⟨C, fun x hx ↦ hC x (hst hx)⟩)
-      (fun s t ⟨C₁, h₁⟩ ⟨C₂, h₂⟩ ↦ ⟨max C₁ C₂, fun x hx ℓ ↦ hx.elim
-        (fun hx ↦ (h₁ x hx ℓ).trans (by gcongr; exact le_max_left _ _))
-        (fun hx ↦ (h₂ x hx ℓ).trans (by gcongr; exact le_max_right _ _))⟩) fun x₀ hx₀ ↦ ?_
-    obtain ⟨C, hC⟩ := hloc x₀ hx₀
-    exact ⟨_, hC, C, fun x hx ↦ hx⟩
-  exact ⟨max C 1, by positivity, fun x hx ℓ ↦
-    (hC x hx ℓ).trans (by gcongr; exact le_max_left _ _)⟩
+  obtain ⟨⟨C, hC0⟩, hC⟩ := hK.exists_forall_of_forall_exists_eventually (α := Ioi (0 : ℝ))
+    (r := (· ≤ ·)) (p := fun C x ↦ ∀ ℓ : StrongDual ℝ (E₂ (g x)), ‖ℓ‖ ≤ C * ‖ℓ.comp (L x)‖)
+    (fun _ _ hab _ h ℓ ↦ (h ℓ).trans (by gcongr)) fun x₀ hx₀ ↦ by
+      obtain ⟨C, hC0, hC⟩ := hloc x₀ hx₀
+      exact ⟨⟨C, hC0⟩, hC⟩
+  exact ⟨C, hC0, hC⟩
 
 end Surjective
