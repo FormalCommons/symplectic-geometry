@@ -8,8 +8,8 @@ module
 public import SymplecticGeometry.Geometry.Symplectic.Weinstein.Complement.Liouville.Correction
 public import SymplecticGeometry.Geometry.Symplectic.Liouville.Filling
 public import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.ZeroSet
+public import SymplecticGeometry.Geometry.Symplectic.Weinstein.Complement.Liouville.TruncatedCompletion
 import SymplecticGeometry.Geometry.Symplectic.Weinstein.Complement.Liouville.Tube
-import SymplecticGeometry.Geometry.Symplectic.Weinstein.Complement.Liouville.TruncatedCompletion
 import SymplecticGeometry.Topology.VectorBundle.ZeroSet
 import TauCeti.Geometry.Symplectic.Manifold.Opens
 
@@ -194,17 +194,18 @@ of `PowerBundle P k` whose derivative for a covariant derivative `D` has, at eac
 complex-antilinear part smaller than its complex-linear part, for the metric of `(σ, J)`. Let `Z`
 be its zero set, modelled on `E'` with `dim E' + 2 = dim E`, with inclusion `ι`, and `S` the
 bundle of unitary frames of `PowerBundle (ι *ᵖ P) k`, a principal `Circle`-bundle over `Z`, with
-projection `π v = ((ManifoldTotalSpace.homeomorph _ _).symm v).proj` to `Z`. Then there are a
-compact manifold `W` with boundary, modelled on the half-space of dimension `n + 1`, a form
-`σ_W` and a field `Y` making `W` a strong filling with `U = univ`, a continuous map `q : W → M`, a
-diffeomorphism `e` of `∂W` onto `S`, a diffeomorphism `Ψ` of the charted interior of `W` onto
-the complement `nonzeroOpens hs` of `Z`
-(`Bundle.coe_nonzeroOpens_eq_compl_range_ofTransverseSection`), and a function `h : M → ℝ`,
-smooth on that complement, such that
+projection `π v = ((ManifoldTotalSpace.homeomorph _ _).symm v).proj` to `Z`. Then there is a
+function `h : M → ℝ`, smooth on the complement `nonzeroOpens hs` of `Z`
+(`Bundle.coe_nonzeroOpens_eq_compl_range_ofTransverseSection`), such that
+`HasCollapsingFilling` holds for that complement, the corrected primitive
+`λ' = zeroSetPrimitive α k hα hs - dh` of `σ` and the map `ι ∘ π` on `S`: there are a compact
+manifold `W` with boundary, modelled on the half-space of dimension `n + 1`, a form `σ_W` and a
+field `Y` making `W` a strong filling with `U = univ`, a continuous map `q : W → M`, a
+diffeomorphism `e` of `∂W` onto `S` and a diffeomorphism `Ψ` of the charted interior of `W` onto
+`nonzeroOpens hs` such that
 * `q` is `Ψ` on the interior;
 * `Ψ` pulls the restriction of `σ` back to that of `σ_W`;
-* `Ψ` pulls the corrected primitive `λ' = zeroSetPrimitive α k hα hs - dh` of `σ` back to the
-  restriction of `ι_Y σ_W` to the interior;
+* `Ψ` pulls `λ'` back to the restriction of `ι_Y σ_W` to the interior;
 * on the boundary, `q x = ι (π (e x))`.
 
 Compared with Giroux's statement: he takes `M ∖ Z` with a Liouville form that differs from the
@@ -246,26 +247,14 @@ theorem exists_isStrongFilling_compl_zeroSet {n : ℕ} (hn : finrank ℝ E = n +
     let ι := SmoothEmbedding.ofTransverseSection (by simp) hs
       (isTransverse_of_norm_dbar_lt (g := hc.riemannianBundle) (PowerBundle.finrank_eq_one P k) D
         (fun x _ ↦ (hs x).mdifferentiableAt (by simp)) hdom) hE
-    ∃ (W : Type u) (_ : TopologicalSpace W) (_ : ChartedSpace (EuclideanHalfSpace (n + 1)) W)
-      (_ : IsManifold (𝓡∂ (n + 1)) ∞ W) (_ : CompactSpace W)
-      (σW : SmoothTwoForm (𝓡∂ (n + 1)) W) (Y : Π x, TangentSpace (𝓡∂ (n + 1)) x) (q : C(W, M))
-      (e : (𝓡∂ (n + 1)).boundary W ≃ₘ⟮𝓡 n, 𝓘(ℝ, E').prod (𝓡 1)⟯
-        ManifoldTotalSpace Circle
-          (Fiber ℂ (PowerModel k) (PowerBundle ((ι.toContMDiffMap : _ → M) *ᵖ P) k) ℂ))
-      (Ψ : (𝓡∂ (n + 1)).interior W ≃ₘ⟮𝓡 (n + 1), I⟯ nonzeroOpens hs)
-      (h : M → ℝ) (hh : ContMDiffOn I 𝓘(ℝ) ∞ h (nonzeroOpens hs)),
-      IsStrongFilling σW univ Y ∧
-      (∀ x : (𝓡∂ (n + 1)).interior W, q x = Ψ x) ∧
-      SmoothTwoForm.IsSymplecticMap
-        (SmoothForm.mpullback Subtype.val
-          ((𝓡∂ (n + 1)).isLocalDiffeomorph_subtypeVal_interior (n := ∞)).contMDiff σW)
-        (SmoothForm.mpullback (Subtype.val : nonzeroOpens hs → M) contMDiff_subtypeVal σ) Ψ ∧
-      mpullback (𝓡 (n + 1)) I Ψ
-          (zeroSetPrimitive α k hα hs - mextDerivₗ I 0 (SmoothForm.ofFunction
-            ⟨h ∘ Subtype.val, hh.comp_contMDiff contMDiff_subtypeVal fun x ↦ x.property⟩)).val =
-        mpullback (𝓡 (n + 1)) (𝓡∂ (n + 1)) Subtype.val (RoughForm.interior Y σW.val) ∧
-      ∀ x : (𝓡∂ (n + 1)).boundary W,
-        q x = ι ((ManifoldTotalSpace.homeomorph _ _).symm (e x)).proj := by
+    ∃ (h : M → ℝ) (hh : ContMDiffOn I 𝓘(ℝ) ∞ h (nonzeroOpens hs)),
+      HasCollapsingFilling n σ (nonzeroOpens hs)
+        (zeroSetPrimitive α k hα hs - mextDerivₗ I 0 (SmoothForm.ofFunction
+          ⟨h ∘ Subtype.val, hh.comp_contMDiff contMDiff_subtypeVal fun x ↦ x.property⟩))
+        (𝓘(ℝ, E').prod (𝓡 1))
+        fun φ : ManifoldTotalSpace Circle
+            (Fiber ℂ (PowerModel k) (PowerBundle ((ι.toContMDiffMap : _ → M) *ᵖ P) k) ℂ) ↦
+          ι ((ManifoldTotalSpace.homeomorph _ _).symm φ).proj := by
   intro ι
   have hT := isTransverse_of_norm_dbar_lt (g := hc.riemannianBundle)
     (PowerBundle.finrank_eq_one P k) D (fun x _ ↦ (hs x).mdifferentiableAt (by simp)) hdom
@@ -277,12 +266,10 @@ theorem exists_isStrongFilling_compl_zeroSet {n : ℕ} (hn : finrank ℝ E = n +
     exists_tube_and_zeroSetPrimitive_sub_mfderiv_eq_spherePrimitive hk.ne' hα hσ hc hασ D hs
       hdom hE hT
   have hcurv := hα.smul_curvature_mpullback_pullbackLift ι.toContMDiffMap hασ k
-  obtain ⟨W, iW, cW, mW, kW, σW, Y, q, e, Ψ, hW, hqΨ, hΨσ, hΨl, hqe⟩ :=
-    exists_isStrongFilling_interior_diffeomorph_nonzeroOpens ι.toContMDiffMap hn hk hα hασ hcurv
-      (by exact hτ) (by exact hΦσ) hs h0 hzero (hσ.isNondegenerate.mpullback_subtype_val _) hh
-      hr₁ hbandr hprim
-  refine ⟨W, iW, cW, mW, kW, σW, Y, q, e, Ψ, h, hh, hW, hqΨ, hΨσ, hΨl, fun x ↦ ?_⟩
-  rw [hqe, discBundlePolar_zero 𝓘(ℝ, E')]
+  refine ⟨h, hh, (exists_isStrongFilling_interior_diffeomorph_nonzeroOpens ι.toContMDiffMap hn
+    hk hα hασ hcurv (by exact hτ) (by exact hΦσ) hs h0 hzero
+    (hσ.isNondegenerate.mpullback_subtype_val _) hh hr₁ hbandr hprim).congr fun φ ↦ ?_⟩
+  rw [discBundlePolar_zero 𝓘(ℝ, E')]
   exact hΦι _
 
 end PowerBundle
