@@ -14,7 +14,6 @@ public import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.Metr
 public import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.ZeroSet
 import SymplecticGeometry.Analysis.Normed.Group.Prod
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.CauchyRiemann.OneZeroPart
-import TauCeti.Geometry.Manifold.LocalDiffeomorph.OpenSubset
 
 /-!
 # Fibre closures of a pencil map as zero sets
@@ -199,8 +198,7 @@ theorem norm_zeroOnePart_powerConnection_smul_sub_smul_lt_norm_oneZeroPart_of_is
   have hregy : IsRegularPoint I 𝓘(ℝ, Fin 1 → ℂ) (pencilMap k s) y := by
     let y' : B.complOpens := ⟨y, by simpa using hyB⟩
     have h := hreg.isRegularPoint (x := y') ((pencilMap_eq_mk_iff hs hab).2 hy)
-    exact ((isLocalDiffeomorph_subtype_val (n := ∞) y').isRegularPoint_comp_iff
-      (by simp)).1 h
+    exact (isRegularPoint_comp_val_iff _).1 h
   by_cases h2 : 2 * ‖(s y).1‖ < ‖s y‖
   · have hne : (s y).2 ≠ 0 :=
       Prod.snd_ne_zero_of_norm_fst_lt (by linarith [norm_nonneg (s y).1])

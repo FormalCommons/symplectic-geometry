@@ -34,6 +34,9 @@ Tau Ceti's own `criticalPoints` is the corresponding notion for real-valued func
   (`TauCeti.IsRegularPoint.congr_of_eventuallyEq`).
 * `IsLocalDiffeomorph.criticalSet_comp`: precomposing a map with a local diffeomorphism pulls
   its critical set back, by Tau Ceti's `IsLocalDiffeomorphAt.isRegularPoint_comp_iff`.
+* `SymplecticGeometry.isRegularPoint_comp_val_iff` and
+  `SymplecticGeometry.isRegularValue_comp_val_iff`: the regular points and the regular values of
+  the restriction of a map to an open subset, in terms of the map itself.
 * `SymplecticGeometry.criticalSet_comp_val`: the critical set of the restriction of a map to an
   open subset is the preimage of the critical set of the map.
 * `SymplecticGeometry.image_val_criticalSet_comp_val`: the critical points of the restriction of
@@ -135,6 +138,19 @@ theorem _root_.IsLocalDiffeomorph.criticalSet_comp {n : WithTop ℕ∞}
     criticalSet I'' I' (f ∘ φ) = φ ⁻¹' criticalSet I I' f := by
   ext x
   simp [mem_criticalSet_iff, (hφ x).isRegularPoint_comp_iff hn]
+
+/-- A point of an open subset `U` is a regular point of the restriction of `f` to `U` exactly
+when it is a regular point of `f`. -/
+theorem isRegularPoint_comp_val_iff (U : TopologicalSpace.Opens M) {f : M → N} {x : U} :
+    IsRegularPoint I I' (fun y : U ↦ f y) x ↔ IsRegularPoint I I' f x :=
+  (isLocalDiffeomorph_subtype_val (I := I) (U := U) (n := 1) x).isRegularPoint_comp_iff
+    one_ne_zero
+
+/-- A value `y` is a regular value of the restriction of `f` to an open subset `U` exactly when
+every point of `U` over `y` is a regular point of `f`. -/
+theorem isRegularValue_comp_val_iff (U : TopologicalSpace.Opens M) {f : M → N} {y : N} :
+    IsRegularValue I I' (fun x : U ↦ f x) y ↔ ∀ x ∈ U, f x = y → IsRegularPoint I I' f x := by
+  simp only [isRegularValue_iff, isRegularPoint_comp_val_iff, Subtype.forall]
 
 /-- A point of an open subset `U` is a critical point of the restriction of `f` to `U` exactly
 when it is a critical point of `f`. -/
