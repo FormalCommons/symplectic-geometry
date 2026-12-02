@@ -6,7 +6,9 @@ Authors: The FormalCommons contributors
 module
 
 public import TauCeti.Analysis.Complex.Pseudoconvex
+import SymplecticGeometry.Analysis.Calculus.FDeriv.Comp
 import SymplecticGeometry.Analysis.Complex.LeviForm.Basic
+import SymplecticGeometry.Analysis.Complex.LeviForm.ScalarComp
 import SymplecticGeometry.Analysis.Normed.Module.RCLike.Extend
 import SymplecticGeometry.Analysis.RCLike.Extend
 
@@ -32,11 +34,16 @@ this is the strict `i`-convexity of that level at `x`, read through the defining
   (`SymplecticGeometry.IsLeviPosLevelAt.isLeviPosLevelMarginAt`); it decreases with `ε`
   (`SymplecticGeometry.IsLeviPosLevelMarginAt.mono`), depends only on the germ of `f` at `x`,
   and does not change when a constant is added or subtracted;
+* `SymplecticGeometry.IsLeviPosLevelMarginAt.of_fderiv_eq_smul`: the margin passes to `g` with
+  `dg_x = c • df_x`, `c > 0`, when `D²g(x)` and the Levi diagonal of `g` are `c` times those of
+  `f` along the level;
 * `SymplecticGeometry.IsLeviPosLevelMarginAt.comp`,
-  `SymplecticGeometry.IsLeviPosLevelMarginAt.mul_of_eq_zero`: the margin passes from `u` to
-  `h ∘ u` with `h' > 0`, and to `a * u` with `a > 0` at a zero of `u`, by Tau Ceti's chain and
-  product rules `TauCeti.fderiv_fderiv_scalar_comp_apply`, `TauCeti.leviForm_scalar_comp_apply`,
-  `TauCeti.fderiv_fderiv_mul_apply` and `TauCeti.leviForm_mul_apply`;
+  `SymplecticGeometry.IsLeviPosLevelMarginAt.mul_of_eq_zero`: through it, the margin passes from
+  `u` to `h ∘ u` with `h' > 0`, by `SymplecticGeometry.fderiv_scalar_comp`,
+  Tau Ceti's `TauCeti.fderiv_fderiv_scalar_comp_apply` and the library's
+  `TauCeti.re_leviForm_scalar_comp_apply_self`,
+  and to `a * u` with `a > 0` at a zero of `u`, by Tau Ceti's product rule
+  `TauCeti.fderiv_fderiv_mul_apply` and `TauCeti.re_leviForm_apply`;
 * `TauCeti.IsStrictlyPlurisubharmonicAt.isLeviPosLevelAt`: a strictly plurisubharmonic function
   has it;
 * `TauCeti.exists_re_leviForm_sub_le_of_abs_fderiv_I_smul_le`: a vector `v` with `df_x v = 0`
@@ -182,34 +189,45 @@ theorem IsLeviPosLevelAt.isLeviPosLevelMarginAt {ε : ℝ} (hf : IsLeviPosLevelA
       · simp [hv]
       · exact absurd (hf v hv h₁ h₂) (by rw [hL]; exact lt_irrefl 0)
 
+/-- **A rescaled derivative keeps the margin of the level.** Let `c > 0` and
+`dg_x = c • df_x`, so that `g` and `f` have the same kernel and the same complex tangencies at
+`x`. If `D²g(x) = c D²f(x)` on the kernel of `df_x` and `Re L_g(x)(v, v) = c Re L_f(x)(v, v)` on
+the complex tangencies of `f`, then a margin `ε` of the level of `f` through `x` is one of the
+level of `g`, with the bound `A` replaced by `c A`. -/
+theorem IsLeviPosLevelMarginAt.of_fderiv_eq_smul {ε c : ℝ} (hf : IsLeviPosLevelMarginAt ε f x)
+    (hc : 0 < c) (hd : fderiv ℝ g x = c • fderiv ℝ f x)
+    (hD : ∀ y z : V, fderiv ℝ f x y = 0 → fderiv ℝ f x z = 0 →
+      fderiv ℝ (fderiv ℝ g) x y z = c * fderiv ℝ (fderiv ℝ f) x y z)
+    (hL : ∀ v : V, fderiv ℝ f x v = 0 → fderiv ℝ f x (Complex.I • v) = 0 →
+      (leviForm g x v v).re = c * (leviForm f x v v).re) :
+    IsLeviPosLevelMarginAt ε g x := by
+  obtain ⟨A, hA, hℓ, hDf, hLf⟩ := hf
+  have hker (y : V) : fderiv ℝ g x y = 0 ↔ fderiv ℝ f x y = 0 := by
+    simp [hd, hc.ne']
+  refine ⟨c * A, by positivity, ?_, fun y z hy hz ↦ ?_, fun v h₁ h₂ ↦ ?_⟩
+  · rw [hd, norm_smul, Real.norm_of_nonneg hc.le]
+    gcongr
+  · rw [hker] at hy hz
+    rw [hD y z hy hz, abs_mul, abs_of_pos hc, mul_assoc c, mul_assoc c]
+    gcongr
+    simpa only [mul_assoc] using hDf y z hy hz
+  · rw [hker] at h₁ h₂
+    rw [hL v h₁ h₂]
+    calc ε * (c * A) * ‖v‖ ^ 2 = c * (ε * A * ‖v‖ ^ 2) := by ring
+      _ ≤ c * (leviForm f x v v).re := by gcongr; exact hLf v h₁ h₂
+
 /-- **Reparametrizing the values keeps the margin of the level.** If `u` is `C²` at `p` and
 `h : ℝ → ℝ` is `C²` at `u p` with `0 < h'(u p)`, then a margin `ε` of the level of `u` through
 `p` is one of the level of `h ∘ u`, with the bound `A` replaced by `h'(u p) A`. -/
 theorem IsLeviPosLevelMarginAt.comp {ε : ℝ} {u : V → ℝ} {p : V} {h : ℝ → ℝ}
     (hf : IsLeviPosLevelMarginAt ε u p) (hu : ContDiffAt ℝ 2 u p) (hh : ContDiffAt ℝ 2 h (u p))
     (hpos : 0 < deriv h (u p)) : IsLeviPosLevelMarginAt ε (h ∘ u) p := by
-  obtain ⟨A, hA, hℓ, hD, hL⟩ := hf
-  set c := deriv h (u p)
-  have hd : fderiv ℝ (h ∘ u) p = c • fderiv ℝ u p :=
-    ((hh.differentiableAt two_ne_zero).hasDerivAt.comp_hasFDerivAt p
-      (hu.differentiableAt two_ne_zero).hasFDerivAt).fderiv
-  have hker (y : V) : fderiv ℝ (h ∘ u) p y = 0 ↔ fderiv ℝ u p y = 0 := by
-    simp [hd, hpos.ne']
-  refine ⟨c * A, by positivity, ?_, fun y z hy hz ↦ ?_, fun v h₁ h₂ ↦ ?_⟩
-  · rw [hd, norm_smul, Real.norm_of_nonneg hpos.le]
-    gcongr
-  · rw [hker] at hy hz
-    rw [fderiv_fderiv_scalar_comp_apply hh hu, hy, hz, zero_mul, zero_smul, zero_add,
-      smul_eq_mul, abs_mul, abs_of_pos hpos, mul_comm _ c, mul_assoc c, mul_assoc c]
-    gcongr
-    simpa only [mul_assoc] using hD y z hy hz
-  · rw [hker] at h₁ h₂
-    have h₀ : (StrongDual.extendRCLike (fderiv ℝ u p) : StrongDual ℂ V) v = 0 :=
-      (StrongDual.extendRCLike_apply_eq_zero_iff _ v).2 ⟨h₁, h₂⟩
-    rw [leviForm_scalar_comp_apply hh hu, h₀, mul_zero, mul_zero, mul_zero, add_zero,
-      Complex.re_ofReal_mul]
-    calc ε * (c * A) * ‖v‖ ^ 2 = c * (ε * A * ‖v‖ ^ 2) := by ring
-      _ ≤ c * (leviForm u p v v).re := by gcongr; exact hL v h₁ h₂
+  refine hf.of_fderiv_eq_smul hpos ?_ (fun y z hy hz ↦ ?_) (fun v h₁ h₂ ↦ ?_)
+  · rw [fderiv_scalar_comp (hh.differentiableAt two_ne_zero) (hu.differentiableAt two_ne_zero)]
+    ext y
+    simp [mul_comm]
+  · simp [fderiv_fderiv_scalar_comp_apply hh hu, hy, hz, mul_comm]
+  · simp [re_leviForm_scalar_comp_apply_self hh hu, h₁, h₂]
 
 /-- **A positive factor keeps the margin of the level through a zero.** If `u` and `a` are `C²`
 at `p`, `u p = 0` and `0 < a p`, then a margin `ε` of the level of `u` through `p` is one of the
@@ -220,27 +238,12 @@ hypothesis `u p = 0` cannot be dropped. -/
 theorem IsLeviPosLevelMarginAt.mul_of_eq_zero {ε : ℝ} {u a : V → ℝ} {p : V}
     (hf : IsLeviPosLevelMarginAt ε u p) (hu : ContDiffAt ℝ 2 u p) (ha : ContDiffAt ℝ 2 a p)
     (hu₀ : u p = 0) (hpos : 0 < a p) : IsLeviPosLevelMarginAt ε (a * u) p := by
-  obtain ⟨A, hA, hℓ, hD, hL⟩ := hf
-  have hd : fderiv ℝ (a * u) p = a p • fderiv ℝ u p := by
-    rw [fderiv_mul (ha.differentiableAt two_ne_zero) (hu.differentiableAt two_ne_zero), hu₀,
+  refine hf.of_fderiv_eq_smul hpos ?_ (fun y z hy hz ↦ ?_) (fun v h₁ h₂ ↦ ?_)
+  · rw [fderiv_mul (ha.differentiableAt two_ne_zero) (hu.differentiableAt two_ne_zero), hu₀,
       zero_smul, add_zero]
-  have hker (y : V) : fderiv ℝ (a * u) p y = 0 ↔ fderiv ℝ u p y = 0 := by
-    simp [hd, hpos.ne']
-  refine ⟨a p * A, by positivity, ?_, fun y z hy hz ↦ ?_, fun v h₁ h₂ ↦ ?_⟩
-  · rw [hd, norm_smul, Real.norm_of_nonneg hpos.le]
-    gcongr
-  · rw [hker] at hy hz
-    rw [fderiv_fderiv_mul_apply ha hu, hu₀, hy, hz, zero_mul, add_zero, mul_zero, add_zero,
-      zero_mul, add_zero, abs_mul, abs_of_pos hpos, mul_assoc (a p), mul_assoc (a p)]
-    gcongr
-    simpa only [mul_assoc] using hD y z hy hz
-  · rw [hker] at h₁ h₂
-    have h₀ : (StrongDual.extendRCLike (fderiv ℝ u p) : StrongDual ℂ V) v = 0 :=
-      (StrongDual.extendRCLike_apply_eq_zero_iff _ v).2 ⟨h₁, h₂⟩
-    simp only [leviForm_mul_apply ha hu, hu₀, h₀, map_zero, mul_zero, zero_mul, add_zero,
-      Complex.ofReal_zero, Complex.re_ofReal_mul]
-    calc ε * (a p * A) * ‖v‖ ^ 2 = a p * (ε * A * ‖v‖ ^ 2) := by ring
-      _ ≤ a p * (leviForm u p v v).re := by gcongr; exact hL v h₁ h₂
+  · simp [fderiv_fderiv_mul_apply ha hu, hu₀, hy, hz]
+  · simp [re_leviForm_apply, fderiv_fderiv_mul_apply ha hu, hu₀, h₁, h₂]
+    ring
 
 /-- A strictly plurisubharmonic function has positive Levi form on the complex tangencies of its
 level. -/
