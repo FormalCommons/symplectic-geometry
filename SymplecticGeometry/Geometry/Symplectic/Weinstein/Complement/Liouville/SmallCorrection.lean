@@ -37,7 +37,10 @@ Near such a `p`, the reading `ℓ ∘ dg_p` of `ℓ = dh_{g p}` is
 `χ(r) dg₀_p + g₀ p χ'(r) dr`, whose norm is at most `‖dg₀‖ + C₁ r (8 / δ) ‖dr‖`, bounded on the
 compact band since `r < δ`. On the circle direction `(ξ φ, 0)`, where `dr` vanishes, it is
 `χ(r) dg₀_p (ξ φ, 0)`, of size at most `C₁ r`. The comparison of
-`exists_norm_le_mul_norm_comp_mfderiv_comp_discBundlePolar` then bounds `‖ℓ‖`.
+`exists_norm_le_mul_norm_comp_mfderiv_comp_discBundlePolar` then bounds `‖ℓ‖`. That comparison
+is made for a continuous metric on `S × ℝ`, and any one will do: the proof takes one from Tau
+Ceti's `TauCeti.nonempty_contMDiffRiemannianMetric`, which a Hausdorff base allows, so the
+statement involves no metric on `S × ℝ`.
 
 Lemma 7 follows, `PowerBundle.exists_zeroSetPrimitive_sub_mfderiv_eq_spherePrimitive`. The
 function `g₀` of `exists_pos_mfderiv_eq_polarPrimitiveDifference` is cut off near `r = δ / 2` and
@@ -51,9 +54,7 @@ carried to `M` through the polar coordinates and `Ψ`
 `h` is `λ̂ - λ₀`, and the pull-back of `zeroSetPrimitive α k hα hs` minus `dh` is the model
 primitive `λ₀` there. At a point `g p` of the support with `s (g p) ≠ 0` we have `0 < r ≤ δ / 2`,
 `‖s (g p)‖ ≤ C' r` (`PowerBundle.exists_norm_apply_tubePolarMap_le`) and `‖dh‖ ≤ C`, so
-`‖s‖ ‖dh‖ ≤ C' C δ`, which is at most `ε` for a small `δ`. The bound on `‖dh‖` asks for a
-continuous metric on `S × ℝ`; any one will do, and Tau Ceti's
-`TauCeti.nonempty_contMDiffRiemannianMetric` gives one.
+`‖s‖ ‖dh‖ ≤ C' C δ`, which is at most `ε` for a small `δ`.
 
 Giroux states Lemma 7 for a primitive of the symplectic form on the complement of a symplectic
 hypersurface and a tubular neighbourhood of it. Here it is stated for the primitive
@@ -109,22 +110,17 @@ variable {E H M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [Topological
   {s : Π x, V x}
 
 /-- **The differential of the cut-off primitive is bounded uniformly in the cut-off radius.**
-Under the hypotheses of `exists_norm_le_mul_norm_comp_mfderiv_comp_discBundlePolar`, let `g₀` be
-`C¹` at each point `p = (φ, r)` of `S × ℝ` with `|r| ≤ r₃`, and there satisfy `|g₀ p| ≤ C₁ |r|`
-and `|dg₀_p (ξ φ, 0)| ≤ C₁ |r|`, for the fundamental vector field `ξ` of `circleLieGenerator` on
-the frames. Then there is `C` with the following property. Let `0 < δ ≤ r₃`, let `χ : ℝ → ℝ` be
-differentiable, with values in `[0, 1]` and `|χ'| ≤ 8 / δ`, and let `h : M → ℝ` satisfy
-`h (Ψ (discBundlePolar Q k p)) = χ(r) g₀ p` whenever `0 < r < δ`. Then the differential
-`mvfderiv I h` of `h`, with the norm dual to the Riemannian norm on `M`, has
-norm at most `C` at `Ψ (discBundlePolar Q k p)` for every `p` with `0 < r < δ`. -/
-theorem exists_norm_mvfderiv_le_of_apply_discBundlePolar_eq_mul [CompactSpace B]
+Over a Hausdorff base, under the hypotheses of
+`exists_norm_le_mul_norm_comp_mfderiv_comp_discBundlePolar` but with no metric on `S × ℝ`, let
+`g₀` be `C¹` at each point `p = (φ, r)` of `S × ℝ` with `|r| ≤ r₃`, and there satisfy
+`|g₀ p| ≤ C₁ |r|` and `|dg₀_p (ξ φ, 0)| ≤ C₁ |r|`, for the fundamental vector field `ξ` of
+`circleLieGenerator` on the frames. Then there is `C` with the following property. Let
+`0 < δ ≤ r₃`, let `χ : ℝ → ℝ` be differentiable, with values in `[0, 1]` and `|χ'| ≤ 8 / δ`,
+and let `h : M → ℝ` satisfy `h (Ψ (discBundlePolar Q k p)) = χ(r) g₀ p` whenever `0 < r < δ`.
+Then the differential `mvfderiv I h` of `h`, with the norm dual to the Riemannian norm on `M`,
+has norm at most `C` at `Ψ (discBundlePolar Q k p)` for every `p` with `0 < r < δ`. -/
+theorem exists_norm_mvfderiv_le_of_apply_discBundlePolar_eq_mul [CompactSpace B] [T2Space B]
     [IsManifold I ∞ M] [FiniteDimensional ℝ E]
-    [RiemannianBundle fun p : ManifoldTotalSpace Circle
-      (Fiber ℂ (PowerModel k) (PowerBundle Q k) ℂ) × ℝ ↦
-        TangentSpace ((IB.prod (𝓡 1)).prod 𝓘(ℝ)) p]
-    [IsContinuousRiemannianBundle ((EB × EuclideanSpace ℝ (Fin 1)) × ℝ)
-      fun p : ManifoldTotalSpace Circle (Fiber ℂ (PowerModel k) (PowerBundle Q k) ℂ) × ℝ ↦
-        TangentSpace ((IB.prod (𝓡 1)).prod 𝓘(ℝ)) p]
     [RiemannianBundle fun x : M ↦ TangentSpace I x]
     [IsContinuousRiemannianBundle E fun x : M ↦ TangentSpace I x]
     {αQ : SmoothForm (IB.prod (𝓡 1)) (ManifoldTotalSpace Circle Q) ℝ 1} (hk : k ≠ 0)
@@ -152,6 +148,20 @@ theorem exists_norm_mvfderiv_le_of_apply_discBundlePolar_eq_mul [CompactSpace B]
         0 < p.2 → p.2 < δ → h (Ψ (discBundlePolar Q k p)) = χ p.2 * g₀ p) →
       ∀ p : ManifoldTotalSpace Circle (Fiber ℂ (PowerModel k) (PowerBundle Q k) ℂ) × ℝ,
         0 < p.2 → p.2 < δ → ‖mvfderiv I h (Ψ (discBundlePolar Q k p))‖ ≤ C := by
+  -- Some continuous Riemannian metric on `S × ℝ`, for the comparison in polar coordinates.
+  obtain ⟨gS⟩ := TauCeti.nonempty_contMDiffRiemannianMetric
+    (IB := (IB.prod (𝓡 1)).prod 𝓘(ℝ)) (n := ⊤) (F := (EB × EuclideanSpace ℝ (Fin 1)) × ℝ)
+    (E := fun p : ManifoldTotalSpace Circle
+      (Fiber ℂ (PowerModel k) (PowerBundle Q k) ℂ) × ℝ ↦
+        TangentSpace ((IB.prod (𝓡 1)).prod 𝓘(ℝ)) p)
+  let _ : RiemannianBundle fun p : ManifoldTotalSpace Circle
+      (Fiber ℂ (PowerModel k) (PowerBundle Q k) ℂ) × ℝ ↦
+        TangentSpace ((IB.prod (𝓡 1)).prod 𝓘(ℝ)) p := ⟨gS.toRiemannianMetric⟩
+  have : IsContinuousRiemannianBundle ((EB × EuclideanSpace ℝ (Fin 1)) × ℝ)
+      fun p : ManifoldTotalSpace Circle (Fiber ℂ (PowerModel k) (PowerBundle Q k) ℂ) × ℝ ↦
+        TangentSpace ((IB.prod (𝓡 1)).prod 𝓘(ℝ)) p :=
+    IsContMDiffRiemannianBundle.toIsContinuousRiemannianBundle (IB := (IB.prod (𝓡 1)).prod 𝓘(ℝ))
+      (n := ((⊤ : ℕ∞) : WithTop ℕ∞))
   have hK : IsCompact {p : ManifoldTotalSpace Circle
       (Fiber ℂ (PowerModel k) (PowerBundle Q k) ℂ) × ℝ | |p.2| ≤ r₃} :=
     isCompact_setOf_abs_snd_le r₃
@@ -400,21 +410,6 @@ theorem exists_zeroSetPrimitive_sub_mfderiv_eq_spherePrimitive [CompactSpace B] 
     have hp' : |p.2| ≤ r₂ / 2 := hp
     rw [mem_ofPred_eq]
     linarith)
-  -- Some continuous Riemannian metric on `S × ℝ`, for the comparison in polar coordinates.
-  obtain ⟨gS⟩ := TauCeti.nonempty_contMDiffRiemannianMetric
-    (IB := (IB.prod (𝓡 1)).prod 𝓘(ℝ)) (n := ⊤) (F := (EB × EuclideanSpace ℝ (Fin 1)) × ℝ)
-    (E := fun p : ManifoldTotalSpace Circle
-      (Fiber ℂ (PowerModel k) (PowerBundle ((f : B → M) *ᵖ P) k) ℂ) × ℝ ↦
-        TangentSpace ((IB.prod (𝓡 1)).prod 𝓘(ℝ)) p)
-  let _ : RiemannianBundle fun p : ManifoldTotalSpace Circle
-      (Fiber ℂ (PowerModel k) (PowerBundle ((f : B → M) *ᵖ P) k) ℂ) × ℝ ↦
-        TangentSpace ((IB.prod (𝓡 1)).prod 𝓘(ℝ)) p := ⟨gS.toRiemannianMetric⟩
-  have : IsContinuousRiemannianBundle ((EB × EuclideanSpace ℝ (Fin 1)) × ℝ)
-      fun p : ManifoldTotalSpace Circle
-        (Fiber ℂ (PowerModel k) (PowerBundle ((f : B → M) *ᵖ P) k) ℂ) × ℝ ↦
-          TangentSpace ((IB.prod (𝓡 1)).prod 𝓘(ℝ)) p :=
-    IsContMDiffRiemannianBundle.toIsContinuousRiemannianBundle (IB := (IB.prod (𝓡 1)).prod 𝓘(ℝ))
-      (n := ((⊤ : ℕ∞) : WithTop ℕ∞))
   -- The bound on `dh`, uniform in the cut-off radius, and the bound `‖s‖ ≤ C r`.
   obtain ⟨C, hC⟩ := exists_norm_mvfderiv_le_of_apply_discBundlePolar_eq_mul hk
     (hα.mpullback_pullbackLift f) hcurv hτ hΨ hs h0 hband₃
@@ -430,28 +425,20 @@ theorem exists_zeroSetPrimitive_sub_mfderiv_eq_spherePrimitive [CompactSpace B] 
   have hδε : (Cs * |C| + 1) * δ ≤ ε := by
     rw [← le_div_iff₀' (by positivity)]
     exact min_le_right _ _
-  obtain ⟨h, hsupp, hsmooth, hhg, hnz, χ, hχ, hχ01, -, -, hχ', hhχ⟩ :=
+  obtain ⟨h, hsupp, htK, hsmooth, hhg, -, χ, hχ, hχ01, -, -, hχ', hhχ⟩ :=
     exists_tsupport_subset_target_and_apply_discBundlePolar_eq hδ
       (fun p hp ↦ ⟨(mem_polarQuotientOpens.1 (hband (show |p.2| < r₂ by linarith))).1,
         (mem_polarQuotientOpens.1 (hband (show |p.2| < r₂ by linarith))).2.1⟩)
       (hg₀.mono fun p (hp : |p.2| < δ) ↦ show |p.2| < r₂ by linarith)
   have hsm : ContMDiffOn I 𝓘(ℝ) ∞ h (nonzeroOpens hs) :=
     hsmooth.mono fun _ hx b hb ↦ mem_nonzeroOpens.1 hx (hb ▸ h0 b)
-  -- The topological support of `h` lies in the compact image `K` of the band `0 ≤ r ≤ δ / 2`.
-  set K : Set M := (fun p ↦ Ψ (discBundlePolar ((f : B → M) *ᵖ P) k p)) ''
-    (univ ×ˢ Icc 0 (δ / 2))
+  -- The band `0 ≤ r ≤ δ / 2`, whose image contains the topological support of `h`, lies in
+  -- `|r| ≤ δ / 2`.
   have hKb (p : ManifoldTotalSpace Circle
       (Fiber ℂ (PowerModel k) (PowerBundle ((f : B → M) *ᵖ P) k) ℂ) × ℝ)
       (hp : p ∈ univ ×ˢ Icc (0 : ℝ) (δ / 2)) : |p.2| ≤ δ / 2 := by
     rw [abs_of_nonneg hp.2.1]
     exact hp.2.2
-  have hKc : IsCompact K := (isCompact_univ.prod isCompact_Icc).image_of_continuousOn
-    fun p hp ↦ by
-      have hpQ := mem_polarQuotientOpens.1 (hband₃ ((hKb p hp).trans (by linarith)))
-      exact (contMDiffAt_comp_discBundlePolar hpQ.1 hpQ.2.1).continuousAt.continuousWithinAt
-  have htK : tsupport h ⊆ K := closure_minimal (fun x hx ↦ by
-    obtain ⟨p, hp0, hlt, hpx, -⟩ := hnz x hx
-    exact ⟨p, ⟨mem_univ _, hp0.le, hlt.le⟩, hpx⟩) hKc.isClosed
   refine ⟨h, δ / 4, by positivity, hsupp, htK.trans ?_, hsm, fun p hp ↦ hband ?_,
     fun p hp hp1 v ↦ ?_, fun x hx ↦ ?_⟩
   · rintro _ ⟨p, hp, rfl⟩

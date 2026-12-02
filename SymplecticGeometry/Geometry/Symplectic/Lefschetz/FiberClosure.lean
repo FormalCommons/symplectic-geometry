@@ -69,8 +69,8 @@ under `Lefschetz/Perturbation/` prove about their fibre closures.
   `IsSymplecticSubmanifoldEmbedding.two_mul_surfaceGenus_sub_two` (in the namespace
   `TauCeti.SmoothTwoForm.IsNondegenerate`) for the class `-k a`, with
   `⟨c₁, i_*[Z]⟩ = ⟨(-k a) ⌣ c₁, [M]⟩`
-  (`TauCeti.HomologicalOrientation.evalFundamentalClass_singularCup_of_singularCap_eq`) and the
-  symmetry of the cup pairing in even degree
+  (`TauCeti.HomologicalOrientation.evalFundamentalClass_down_eq_uliftCupPairing_of_singularCap_eq`)
+  and the symmetry of the cup pairing in even degree
   (`TauCeti.HomologicalOrientation.uliftCupPairing_comm`). Because of the sign
   of the class, the last term has the sign opposite to the usual one; `ERRATA.md` records this.
 
@@ -499,8 +499,8 @@ theorem two_mul_genus_sub_two (hE : finrank ℝ E = 4) (hE' : finrank ℝ E' = 2
           (-firstChernClass G (J.toContMDiff ⊤).toContinuousComplexStructure.Fiber) a := by
   have := ChartedSpace.secondCountable_of_sigmaCompact E M
   rw [hi.two_mul_surfaceGenus_sub_two hE hE' hk hJ G,
-    HomologicalOrientation.evalFundamentalClass_singularCup_of_singularCap_eq _ hE _ hE' _ rfl hk,
-    ← HomologicalOrientation.uliftCupPairing_apply]
+    HomologicalOrientation.evalFundamentalClass_down_eq_uliftCupPairing_of_singularCap_eq _ hE _ hE'
+      _ rfl hk]
   have hK : ((hσ.volumeOrientation (n := 2) hE).toHomologicalOrientation (n := 3) hE
       ).uliftCupPairing hE (p := 2) (q := 2) rfl
         (-firstChernClass G (J.toContMDiff ⊤).toContinuousComplexStructure.Fiber) a =
