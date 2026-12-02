@@ -25,7 +25,7 @@ values in `[0, 1]`, equal to `1` up to `r₂ / 4` and to `0` from `r₂ / 2` on,
 
 The function `h` is `χ(r) g₀(φ, r)` at the image under `Ψ` of the point of the disc bundle
 with polar coordinates `(φ, r)` (`PowerBundle.discBundlePolarPartialDiffeomorph`), for the
-cut-off `χ = TauCeti.linearCutoff (.id ℝ ℝ) (-(4 / r₂)) (r₂ / 2)`, equal to `1` up to `r₂ / 4`
+cut-off `χ = TauCeti.linearCutoff (.id ℝ ℝ) (-(r₂ / 4)⁻¹) (r₂ / 2)`, equal to `1` up to `r₂ / 4`
 and to `0` from `r₂ / 2` on, and `0` elsewhere. Its support lies in the compact image of the band
 `0 ≤ r ≤ r₂ / 2`. This is the descent step in the proof of Lemma 7 of Giroux's Section A.
 
@@ -136,7 +136,7 @@ theorem exists_tsupport_subset_target_and_apply_discBundlePolar_eq [CompactSpace
     exact Iff.rfl
   -- The polar coordinates of `Ψ.symm x`, and the cut-off.
   set w : M → _ × ℝ := fun x ↦ P.toPartialEquiv.symm (Ψ.toPartialEquiv.symm x) with hw
-  set χ : ℝ → ℝ := linearCutoff (.id ℝ ℝ) (-(4 / r₂)) (r₂ / 2)
+  set χ : ℝ → ℝ := linearCutoff (.id ℝ ℝ) (-(r₂ / 4)⁻¹) (r₂ / 2)
   set N : Set (discBundleOpens Q k) := P.target ∩ P.toPartialEquiv.symm ⁻¹' {p | p.2 < r₂}
   set T : Set M := Ψ.target ∩ Ψ.toPartialEquiv.symm ⁻¹' N
   -- A point `Ψ (discBundlePolar Q k p)` with `0 < p.2 < r₂` lies in `T`.
@@ -164,16 +164,10 @@ theorem exists_tsupport_subset_target_and_apply_discBundlePolar_eq [CompactSpace
   -- The cut-off is smooth, with values in `[0, 1]`, equal to `1` up to `r₂ / 4` and to `0` from
   -- `r₂ / 2` on, and its derivative is at most `2 * (4 / r₂) = 8 / r₂` in absolute value.
   have hχs : ContDiff ℝ ∞ χ := contDiff_linearCutoff _ _ _
-  have hχ1 (r : ℝ) (hr : r ≤ r₂ / 4) : χ r = 1 := by
-    refine linearCutoff_eq_one ?_
-    rw [ContinuousLinearMap.id_apply]
-    field_simp
-    linarith
-  have hχ0 (r : ℝ) (hr : r₂ / 2 ≤ r) : χ r = 0 := by
-    refine linearCutoff_eq_zero ?_
-    rw [ContinuousLinearMap.id_apply]
-    field_simp
-    linarith
+  have hχ1 (r : ℝ) (hr : r ≤ r₂ / 4) : χ r = 1 :=
+    linearCutoff_neg_inv_eq_one_of_le_sub (by positivity) (hr.trans_eq (by ring))
+  have hχ0 (r : ℝ) (hr : r₂ / 2 ≤ r) : χ r = 0 :=
+    linearCutoff_eq_zero_of_nonpos_of_le (by simp only [neg_nonpos]; positivity) hr
   have hχd (r : ℝ) : |deriv χ r| ≤ 8 / r₂ :=
     (abs_deriv_linearCutoff_id_le _ _ r).trans_eq <| by
       rw [abs_neg, abs_of_pos (by positivity)]; ring

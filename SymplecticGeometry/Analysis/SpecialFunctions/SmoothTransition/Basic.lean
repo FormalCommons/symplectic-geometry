@@ -35,9 +35,14 @@ along a linear functional `L`, it adds that the cutoff is positive where `0 < c 
 (`TauCeti.linearCutoff_pos`), that it has derivative `0` where `c (L x - s) ≤ 0`
 (`TauCeti.hasFDerivAt_linearCutoff_of_nonpos`), that for `0 ≤ c` it vanishes where `L x ≤ s`
 (`TauCeti.linearCutoff_eq_zero_of_le`), that with slope `w⁻¹`, `0 < w`, it is one where
-`s + w ≤ L x` (`TauCeti.linearCutoff_inv_eq_one_of_add_le`), that on `ℝ`, with `L` the identity
-and `0 ≤ c`, it is monotone (`TauCeti.monotone_linearCutoff_id`), that at `t` it has
-derivative `deriv smoothTransition (c (t - s)) * c` (`TauCeti.hasDerivAt_linearCutoff_id`),
+`s + w ≤ L x` (`TauCeti.linearCutoff_inv_eq_one_of_add_le`), and the mirror facts for a
+negative slope: for `c ≤ 0` it vanishes where `s ≤ L x`
+(`TauCeti.linearCutoff_eq_zero_of_nonpos_of_le`), and with slope `-w⁻¹`, `0 < w`, it is one
+where `L x ≤ s - w` (`TauCeti.linearCutoff_neg_inv_eq_one_of_le_sub`). On `ℝ`, with `L` the
+identity, the cutoff is `t ↦ smoothTransition (c (t - s))` (`TauCeti.linearCutoff_id_apply`);
+for `0 ≤ c` it is monotone (`TauCeti.monotone_linearCutoff_id`); at `t` it has
+derivative `deriv smoothTransition (c (t - s)) * c` (`TauCeti.hasDerivAt_linearCutoff_id`,
+`TauCeti.deriv_linearCutoff_id`),
 that for `0 < c` it has positive derivative where `0 < c (t - s) < 1`
 (`TauCeti.deriv_linearCutoff_id_pos`), and that
 for any `c` its derivative is at most `2 |c|` in absolute value
@@ -327,13 +332,32 @@ theorem linearCutoff_inv_eq_one_of_add_le {L : F →L[ℝ] ℝ} {w s : ℝ} {x :
     (hx : s + w ≤ L x) : linearCutoff L w⁻¹ s x = 1 :=
   linearCutoff_eq_one (by rw [inv_mul_eq_div, one_le_div hw]; linarith)
 
+/-- For a nonpositive slope `c`, the cutoff along a linear functional vanishes where
+`s ≤ L x`. -/
+theorem linearCutoff_eq_zero_of_nonpos_of_le {L : F →L[ℝ] ℝ} {c s : ℝ} {x : F} (hc : c ≤ 0)
+    (hx : s ≤ L x) : linearCutoff L c s x = 0 :=
+  linearCutoff_eq_zero (mul_nonpos_of_nonpos_of_nonneg hc (by linarith))
+
+/-- For `0 < w`, the cutoff `x ↦ smoothTransition ((s - L x) / w)` along a linear functional,
+of slope `-w⁻¹`, is one where `L x ≤ s - w`. -/
+theorem linearCutoff_neg_inv_eq_one_of_le_sub {L : F →L[ℝ] ℝ} {w s : ℝ} {x : F} (hw : 0 < w)
+    (hx : L x ≤ s - w) : linearCutoff L (-w⁻¹) s x = 1 :=
+  linearCutoff_eq_one <| by
+    rw [neg_mul, ← mul_neg, neg_sub, inv_mul_eq_div, one_le_div hw]
+    linarith
+
 end linearCutoff
+
+/-- On `ℝ`, the cutoff with slope `c` and level `s` is `t ↦ smoothTransition (c (t - s))`. -/
+theorem linearCutoff_id_apply (c s t : ℝ) :
+    linearCutoff (.id ℝ ℝ) c s t = Real.smoothTransition (c * (t - s)) := by
+  rw [linearCutoff_def, ContinuousLinearMap.id_apply]
 
 /-- On `ℝ`, the cutoff with slope `w⁻¹` and level `a` is the step
 `t ↦ smoothTransition ((t - a) / w)`. -/
 theorem linearCutoff_id_inv_apply (w a t : ℝ) :
     linearCutoff (.id ℝ ℝ) w⁻¹ a t = Real.smoothTransition ((t - a) / w) := by
-  rw [linearCutoff_def, ContinuousLinearMap.id_apply, div_eq_inv_mul]
+  rw [linearCutoff_id_apply, div_eq_inv_mul]
 
 /-- On `ℝ`, the cutoff `t ↦ smoothTransition (c (t - s))` has derivative
 `smoothTransition' (c (t - s)) * c` at `t`. -/
@@ -341,18 +365,25 @@ theorem hasDerivAt_linearCutoff_id (c s t : ℝ) :
     HasDerivAt (linearCutoff (.id ℝ ℝ) c s) (deriv Real.smoothTransition (c * (t - s)) * c) t := by
   simpa using (hasFDerivAt_linearCutoff (.id ℝ ℝ) c s t).hasDerivAt
 
+/-- On `ℝ`, the derivative of the cutoff `t ↦ smoothTransition (c (t - s))` at `t` is
+`smoothTransition' (c (t - s)) * c`. -/
+@[simp]
+theorem deriv_linearCutoff_id (c s t : ℝ) :
+    deriv (linearCutoff (.id ℝ ℝ) c s) t = deriv Real.smoothTransition (c * (t - s)) * c :=
+  (hasDerivAt_linearCutoff_id c s t).deriv
+
 /-- For a nonnegative slope `c`, the cutoff `t ↦ smoothTransition (c (t - s))` on `ℝ` is
 monotone. -/
 theorem monotone_linearCutoff_id {c : ℝ} (hc : 0 ≤ c) (s : ℝ) :
     Monotone (linearCutoff (.id ℝ ℝ) c s) := fun t u htu ↦ by
-  simp only [linearCutoff_def, ContinuousLinearMap.coe_id', id_eq]
+  rw [linearCutoff_id_apply, linearCutoff_id_apply]
   exact Real.smoothTransition.monotone (mul_le_mul_of_nonneg_left (by linarith) hc)
 
 /-- The cutoff `t ↦ smoothTransition (c (t - s))` on `ℝ` has derivative at most `2 |c|` in
 absolute value. -/
 theorem abs_deriv_linearCutoff_id_le (c s x : ℝ) :
     |deriv (linearCutoff (.id ℝ ℝ) c s) x| ≤ 2 * |c| := by
-  rw [(hasDerivAt_linearCutoff_id c s x).deriv, abs_mul,
+  rw [deriv_linearCutoff_id, abs_mul,
     abs_of_nonneg (Real.smoothTransition.deriv_nonneg _)]
   gcongr
   exact Real.smoothTransition.deriv_le_two _
@@ -361,7 +392,7 @@ theorem abs_deriv_linearCutoff_id_le (c s x : ℝ) :
 derivative where `0 < c (t - s) < 1`. -/
 theorem deriv_linearCutoff_id_pos {c s t : ℝ} (hc : 0 < c) (h₀ : 0 < c * (t - s))
     (h₁ : c * (t - s) < 1) : 0 < deriv (linearCutoff (.id ℝ ℝ) c s) t := by
-  rw [(hasDerivAt_linearCutoff_id c s t).deriv]
+  rw [deriv_linearCutoff_id]
   exact mul_pos (Real.smoothTransition.deriv_pos h₀ h₁) hc
 
 end TauCeti
