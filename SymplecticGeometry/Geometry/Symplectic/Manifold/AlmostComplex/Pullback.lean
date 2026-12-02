@@ -85,7 +85,7 @@ theorem pullback_pullback_symm (φ : M ≃ₘ⟮I, I'⟯ N) (K : SmoothAlmostCom
 /-- The inverse of a diffeomorphism `φ` is pseudoholomorphic from `J` to the pull-back `φ^* J`. -/
 theorem isPseudoholomorphic_symm_pullback (φ : M ≃ₘ⟮I, I'⟯ N)
     (J : SmoothAlmostComplexStructure I' N) : IsPseudoholomorphic J (J.pullback φ) φ.symm := by
-  simpa using isPseudoholomorphic_pullback φ.symm (J.pullback φ)
+  simpa only [pullback_symm_pullback] using isPseudoholomorphic_pullback φ.symm (J.pullback φ)
 
 /-- Pulling back along the identity of the diffeomorphism group does nothing. -/
 @[simp]
