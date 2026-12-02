@@ -175,8 +175,7 @@ omit [IsManifold I ∞ M] [ContMDiffFiberBundle ∞ Circle P I (𝓡 1)] [Finite
 /-- On a boundaryless `M`, if every critical point of `φ = -log ‖s‖` on `nonzeroOpens hs` is
 nondegenerate, then for every smooth local diffeomorphism `Ψ` onto open sets of
 `nonzeroOpens hs` from a manifold modelled on a normed space `E'`, such as the diffeomorphism of
-the interior of a filling onto `nonzeroOpens hs`, `φ ∘ Ψ` is a generalized Morse function, all
-of whose critical points are nondegenerate. -/
+the interior of a filling onto `nonzeroOpens hs`, `φ ∘ Ψ` is a generalized Morse function. -/
 theorem isGeneralizedMorse_neg_log_norm_comp [I.Boundaryless] {E' M' : Type*}
     [NormedAddCommGroup E'] [NormedSpace ℝ E'] [TopologicalSpace M'] [ChartedSpace E' M']
     [IsManifold 𝓘(ℝ, E') ∞ M']
@@ -195,8 +194,7 @@ neighbourhood `U` of the zero set of `s` and a constant `ε > 0` with the follow
 finite-dimensional normed space `E'`, at each point of whose image `h` is differentiable, and let
 `Y` be a field on `M'` whose image `X = dΨ_x (Y x)` satisfies `σ(X, ·) = λ_s - dh` at `Ψ x` for
 every `x`, `λ_s` being `zeroSetPrimitive α k hα hs`. Then `Y` is gradient-like for
-`φ ∘ Ψ`, `φ = -log ‖s‖`. The metric is that of `hc.metric` pulled back along `Ψ`, and the
-constant that of the pointwise estimate. -/
+`φ ∘ Ψ`, `φ = -log ‖s‖`. -/
 theorem exists_forall_isGradientLike_neg_log_norm_comp_of_eval₂_eq_zeroSetPrimitive_sub
     [CompactSpace M] (hk : 0 < k) (hα : IsCircleConnectionForm α) (hc : σ.Compatible J)
     (D : CovariantDerivative I (PowerModel k) (PowerBundle P k))
