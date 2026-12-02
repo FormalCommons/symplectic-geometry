@@ -6,7 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Symplectic.Fibration.DiscBundle.Basic
-import Mathlib.Analysis.SpecialFunctions.SmoothTransition
+import SymplecticGeometry.Analysis.SpecialFunctions.SmoothTransition.Deriv
 
 /-!
 # Carrying a function near the slice `r = 0` of `S × ℝ` to a manifold
@@ -18,7 +18,9 @@ the polar map `discBundlePolar Q k` is defined and lands in the source of `Ψ`, 
 `h` on `M` with `h (Ψ (discBundlePolar Q k (φ, r))) = g₀ (φ, r)` for `0 < r ≤ r₂ / 4`, smooth off
 the image under `Ψ` of the zero section and with topological support in the target of `Ψ`;
 where `h` does not vanish, it is a number in `[0, 1]` times `g₀ (φ, r)` at such a point with
-`0 < r < r₂ / 2` (`PowerBundle.exists_tsupport_subset_target_and_apply_discBundlePolar_eq`).
+`0 < r < r₂ / 2`. On the whole band `0 < r < r₂` it is `χ(r) g₀(φ, r)` for a smooth `χ` with
+values in `[0, 1]`, equal to `1` up to `r₂ / 4` and to `0` from `r₂ / 2` on, with
+`|χ'| ≤ 8 / r₂` (`PowerBundle.exists_tsupport_subset_target_and_apply_discBundlePolar_eq`).
 
 The function `h` is `χ(r) g₀(φ, r)` at the image under `Ψ` of the point of the disc bundle
 with polar coordinates `(φ, r)` (`PowerBundle.discBundlePolarPartialDiffeomorph`), for a
@@ -98,7 +100,9 @@ polar map lands in the source of `Ψ`. Then there is a function `h` on `M`, smoo
 under `Ψ` of the zero section, with topological support in the target of `Ψ`, such that
 `h (Ψ (discBundlePolar Q k (φ, r))) = g₀ (φ, r)` for `0 < r ≤ r₂ / 4`, and each point `x` with
 `h x ≠ 0` is `Ψ (discBundlePolar Q k (φ, r))` for some `(φ, r)` with `0 < r < r₂ / 2`, at which
-`h x = a * g₀ (φ, r)` for some `a ∈ [0, 1]`. -/
+`h x = a * g₀ (φ, r)` for some `a ∈ [0, 1]`. Moreover there is a smooth `χ : ℝ → ℝ` with values
+in `[0, 1]`, equal to `1` on `r ≤ r₂ / 4` and to `0` on `r ≥ r₂ / 2`, with `|χ'| ≤ 8 / r₂`, such
+that `h (Ψ (discBundlePolar Q k (φ, r))) = χ r * g₀ (φ, r)` for `0 < r < r₂`. -/
 theorem exists_tsupport_subset_target_and_apply_discBundlePolar_eq [CompactSpace B]
     [T2Space M] {r₂ : ℝ} (hr₂ : 0 < r₂)
     (hband : ∀ p : ManifoldTotalSpace Circle (Fiber ℂ (PowerModel k) (PowerBundle Q k) ℂ) × ℝ,
@@ -109,10 +113,14 @@ theorem exists_tsupport_subset_target_and_apply_discBundlePolar_eq [CompactSpace
       ContMDiffOn I 𝓘(ℝ) ∞ h {x | ∀ b, Ψ (discBundleZeroSection IB Q k b) ≠ x} ∧
       (∀ p : ManifoldTotalSpace Circle (Fiber ℂ (PowerModel k) (PowerBundle Q k) ℂ) × ℝ,
         0 < p.2 → p.2 ≤ r₂ / 4 → h (Ψ (discBundlePolar Q k p)) = g₀ p) ∧
-      ∀ x, h x ≠ 0 →
+      (∀ x, h x ≠ 0 →
         ∃ p : ManifoldTotalSpace Circle (Fiber ℂ (PowerModel k) (PowerBundle Q k) ℂ) × ℝ,
           0 < p.2 ∧ p.2 < r₂ / 2 ∧ Ψ (discBundlePolar Q k p) = x ∧
-            ∃ a ∈ Icc (0 : ℝ) 1, h x = a * g₀ p := by
+            ∃ a ∈ Icc (0 : ℝ) 1, h x = a * g₀ p) ∧
+      ∃ χ : ℝ → ℝ, ContDiff ℝ ∞ χ ∧ (∀ r, χ r ∈ Icc (0 : ℝ) 1) ∧ (∀ r ≤ r₂ / 4, χ r = 1) ∧
+        (∀ r, r₂ / 2 ≤ r → χ r = 0) ∧ (∀ r, |deriv χ r| ≤ 8 / r₂) ∧
+        ∀ p : ManifoldTotalSpace Circle (Fiber ℂ (PowerModel k) (PowerBundle Q k) ℂ) × ℝ,
+          0 < p.2 → p.2 < r₂ → h (Ψ (discBundlePolar Q k p)) = χ p.2 * g₀ p := by
   classical
   -- The function is `χ(r) g₀(φ, r)` at the image under `Ψ` of the nonzero vector `r • φ 1` of
   -- norm `r < r₂`, and `0` elsewhere, for a cut-off `χ` equal to `1` up to `r₂ / 4` and to `0`
@@ -125,7 +133,7 @@ theorem exists_tsupport_subset_target_and_apply_discBundlePolar_eq [CompactSpace
     exact Iff.rfl
   -- The polar coordinates of `Ψ.symm x`, and the cut-off.
   set w : M → _ × ℝ := fun x ↦ P.toPartialEquiv.symm (Ψ.toPartialEquiv.symm x) with hw
-  set χ : ℝ → ℝ := fun r ↦ Real.smoothTransition ((r₂ / 2 - r) / (r₂ / 4)) with hχ
+  set χ : ℝ → ℝ := fun r ↦ Real.smoothTransition ((r₂ / 2 - r) / (r₂ / 4))
   set N : Set (discBundleOpens Q k) := P.target ∩ P.toPartialEquiv.symm ⁻¹' {p | p.2 < r₂}
   set T : Set M := Ψ.target ∩ Ψ.toPartialEquiv.symm ⁻¹' N
   -- A point `Ψ (discBundlePolar Q k p)` with `0 < p.2 < r₂` lies in `T`.
@@ -175,19 +183,36 @@ theorem exists_tsupport_subset_target_and_apply_discBundlePolar_eq [CompactSpace
     exact ⟨p, ⟨mem_univ _, hp0.le, hlt.le⟩, hpx⟩
   have htK : tsupport (T.indicator fun x ↦ χ (w x).2 * g₀ (w x)) ⊆ K :=
     closure_minimal hsupp hKc.isClosed
-  refine ⟨T.indicator fun x ↦ χ (w x).2 * g₀ (w x), htK.trans hKT, fun x hx ↦ ?_,
-    fun p hp hp4 ↦ ?_, hnz⟩
-  swap
-  · -- Where `0 < r ≤ r₂ / 4`, the cut-off is `1`.
-    have hp' : |p.2| < r₂ := by rw [abs_of_pos hp]; linarith
-    rw [indicator_of_mem (hmemT p hp (by linarith)), hw]
-    dsimp only
-    rw [Ψ.toPartialEquiv.left_inv (hband p hp').2, ← coe_discBundlePolarPartialDiffeomorph IB,
-      P.toPartialEquiv.left_inv ((hPs p).2 ⟨hp, (hband p hp').1⟩), hχ]
-    dsimp only
-    rw [Real.smoothTransition.one_of_one_le, one_mul]
+  -- The cut-off is smooth, with values in `[0, 1]`, equal to `1` up to `r₂ / 4` and to `0` from
+  -- `r₂ / 2` on, and its derivative is at most `2 / (r₂ / 4) = 8 / r₂` in absolute value.
+  have hχs : ContDiff ℝ ∞ χ :=
+    Real.smoothTransition.contDiff.comp ((contDiff_const.sub contDiff_id).div_const _)
+  have hχ1 (r : ℝ) (hr : r ≤ r₂ / 4) : χ r = 1 := by
+    refine Real.smoothTransition.one_of_one_le ?_
     rw [le_div_iff₀ (by positivity)]
     linarith
+  have hχ0 (r : ℝ) (hr : r₂ / 2 ≤ r) : χ r = 0 :=
+    Real.smoothTransition.zero_of_nonpos
+      (div_nonpos_of_nonpos_of_nonneg (by linarith) (by positivity))
+  have hχd (r : ℝ) : |deriv χ r| ≤ 8 / r₂ := by
+    refine (Real.smoothTransition.abs_deriv_comp_const_sub_div_le _ _ r).trans_eq ?_
+    rw [abs_of_pos (by positivity)]
+    field_simp
+    norm_num
+  -- At `Ψ (discBundlePolar Q k (φ, r))` with `0 < r < r₂`, the function is `χ(r) g₀(φ, r)`.
+  have hval (p : ManifoldTotalSpace Circle (Fiber ℂ (PowerModel k) (PowerBundle Q k) ℂ) × ℝ)
+      (hp : 0 < p.2) (hp2 : p.2 < r₂) :
+      T.indicator (fun x ↦ χ (w x).2 * g₀ (w x)) (Ψ (discBundlePolar Q k p)) =
+        χ p.2 * g₀ p := by
+    have hp' : |p.2| < r₂ := by rwa [abs_of_pos hp]
+    rw [indicator_of_mem (hmemT p hp hp2), hw]
+    dsimp only
+    rw [Ψ.toPartialEquiv.left_inv (hband p hp').2, ← coe_discBundlePolarPartialDiffeomorph IB,
+      P.toPartialEquiv.left_inv ((hPs p).2 ⟨hp, (hband p hp').1⟩)]
+  refine ⟨T.indicator fun x ↦ χ (w x).2 * g₀ (w x), htK.trans hKT, fun x hx ↦ ?_,
+    fun p hp hp4 ↦ by rw [hval p hp (by linarith), hχ1 _ hp4, one_mul], hnz, χ, hχs,
+    fun r ↦ ⟨Real.smoothTransition.nonneg _, Real.smoothTransition.le_one _⟩, hχ1, hχ0, hχd,
+    hval⟩
   refine ContMDiffAt.contMDiffWithinAt ?_
   by_cases hxT : x ∈ T
   · -- On the open set `T`, the function is `χ (w x).2 * g₀ (w x)`, which is smooth.
@@ -196,11 +221,8 @@ theorem exists_tsupport_subset_target_and_apply_discBundlePolar_eq [CompactSpace
         (isOpen_lt continuous_snd continuous_const))
     have hwT : ContMDiffOn I ((IB.prod (𝓡 1)).prod 𝓘(ℝ)) ∞ w T :=
       P.symm.contMDiffOn.comp (Ψ.symm.contMDiffOn.mono inter_subset_left) fun _ hx ↦ hx.2.1
-    have hχs : ContMDiff 𝓘(ℝ) 𝓘(ℝ) ∞ χ :=
-      (Real.smoothTransition.contDiff.comp
-        ((contDiff_const.sub contDiff_id).div_const _)).contMDiff
     have hFT : ContMDiffOn I 𝓘(ℝ) ∞ (fun x ↦ χ (w x).2 * g₀ (w x)) T :=
-      ((hχs.comp contMDiff_snd).comp_contMDiffOn hwT).mul
+      ((hχs.contMDiff.comp contMDiff_snd).comp_contMDiffOn hwT).mul
         (hg₀.comp hwT fun x hx ↦ by
           rw [mem_preimage, mem_ofPred_eq, abs_of_pos ((hPs _).1 (P.map_target hx.2.1)).1]
           exact hx.2.2)
