@@ -33,7 +33,8 @@ This file collects smooth functions of one real variable built from `Real.smooth
 For Tau Ceti's cutoff `TauCeti.linearCutoff L c s`, the map `x ↦ smoothTransition (c (L x - s))`
 along a linear functional `L`, it adds that the cutoff is positive where `0 < c (L x - s)`
 (`TauCeti.linearCutoff_pos`), that it has derivative `0` where `c (L x - s) ≤ 0`
-(`TauCeti.hasFDerivAt_linearCutoff_of_nonpos`), that for `0 ≤ c` it vanishes where `L x ≤ s`
+(`TauCeti.hasFDerivAt_linearCutoff_of_nonpos`) and where `1 ≤ c (L x - s)`
+(`TauCeti.hasFDerivAt_linearCutoff_of_one_le`), that for `0 ≤ c` it vanishes where `L x ≤ s`
 (`TauCeti.linearCutoff_eq_zero_of_le`), that with slope `w⁻¹`, `0 < w`, it is one where
 `s + w ≤ L x` (`TauCeti.linearCutoff_inv_eq_one_of_add_le`), and the mirror facts for a
 negative slope: for `c ≤ 0` it vanishes where `s ≤ L x`
@@ -42,7 +43,8 @@ where `L x ≤ s - w` (`TauCeti.linearCutoff_neg_inv_eq_one_of_le_sub`). On `ℝ
 identity, the cutoff is `t ↦ smoothTransition (c (t - s))` (`TauCeti.linearCutoff_id_apply`);
 for `0 ≤ c` it is monotone (`TauCeti.monotone_linearCutoff_id`); at `t` it has
 derivative `deriv smoothTransition (c (t - s)) * c` (`TauCeti.hasDerivAt_linearCutoff_id`,
-`TauCeti.deriv_linearCutoff_id`),
+`TauCeti.deriv_linearCutoff_id`), which vanishes where `1 ≤ c (t - s)`
+(`TauCeti.deriv_linearCutoff_id_of_one_le`),
 that for `0 < c` it has positive derivative where `0 < c (t - s) < 1`
 (`TauCeti.deriv_linearCutoff_id_pos`), and that
 for any `c` its derivative is at most `2 |c|` in absolute value
@@ -320,6 +322,11 @@ theorem hasFDerivAt_linearCutoff_of_nonpos {L : F →L[ℝ] ℝ} {c s : ℝ} {x 
     (hx : c * (L x - s) ≤ 0) : HasFDerivAt (linearCutoff L c s) (0 : F →L[ℝ] ℝ) x := by
   simpa [Real.smoothTransition.deriv_of_nonpos hx] using hasFDerivAt_linearCutoff L c s x
 
+/-- The cutoff along a linear functional has derivative `0` where `1 ≤ c (L x - s)`. -/
+theorem hasFDerivAt_linearCutoff_of_one_le {L : F →L[ℝ] ℝ} {c s : ℝ} {x : F}
+    (hx : 1 ≤ c * (L x - s)) : HasFDerivAt (linearCutoff L c s) (0 : F →L[ℝ] ℝ) x := by
+  simpa [Real.smoothTransition.deriv_of_one_le hx] using hasFDerivAt_linearCutoff L c s x
+
 /-- For a nonnegative slope `c`, the cutoff along a linear functional vanishes where
 `L x ≤ s`. -/
 theorem linearCutoff_eq_zero_of_le {L : F →L[ℝ] ℝ} {c s : ℝ} {x : F} (hc : 0 ≤ c)
@@ -371,6 +378,12 @@ theorem hasDerivAt_linearCutoff_id (c s t : ℝ) :
 theorem deriv_linearCutoff_id (c s t : ℝ) :
     deriv (linearCutoff (.id ℝ ℝ) c s) t = deriv Real.smoothTransition (c * (t - s)) * c :=
   (hasDerivAt_linearCutoff_id c s t).deriv
+
+/-- On `ℝ`, the derivative of the cutoff `t ↦ smoothTransition (c (t - s))` vanishes at `t`
+where `1 ≤ c (t - s)`. -/
+theorem deriv_linearCutoff_id_of_one_le {c s t : ℝ} (ht : 1 ≤ c * (t - s)) :
+    deriv (linearCutoff (.id ℝ ℝ) c s) t = 0 := by
+  rw [deriv_linearCutoff_id, Real.smoothTransition.deriv_of_one_le ht, zero_mul]
 
 /-- For a nonnegative slope `c`, the cutoff `t ↦ smoothTransition (c (t - s))` on `ℝ` is
 monotone. -/
