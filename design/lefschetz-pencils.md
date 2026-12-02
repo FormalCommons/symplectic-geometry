@@ -1186,10 +1186,10 @@ radius of the corrections.
 
 ### `Geometry/Symplectic/Lefschetz/Pencil.lean`
 
-- `mkNonzero_eq_pr`: `Projectivization.mkNonzero ℂ 1` is the projection `pr` of *Complex
+- `Projectivization.mkNonzero ℂ 1` is the projection `pr` of *Complex
   blowup*'s incidence set composed with the inverse of its blowdown off
-  $Z$, so `pr` extends it across the exceptional divisor, as a submersion
-  there.
+  $Z$ (`BlowupModel.pr_ofNeZero`, in *Complex blowup*'s `Model.lean`), so
+  `pr` extends it across the exceptional divisor, as a submersion there.
 - The iterated blowup $\widetilde M$ of *Decisions*, with its form, its
   blowdown map $\beta$, the Lefschetz fibration $\tilde\pi$ with
   $\tilde\pi=\pi\circ\beta$ off the exceptional divisors, and
@@ -1200,7 +1200,7 @@ radius of the corrections.
   closures, since `pr` meets each exceptional divisor once, so all of them
   are connected by `nonempty_diffeomorph_fiber`.
 - **Milestone** `exists_isLefschetzPencil`: under the setting, for every
-  integral lift `a` and compatible `J`, for all sufficiently large `k`
+  integral lift `a` and `J` tamed by $\omega$, for all sufficiently large `k`
   (`∀ᶠ k in Filter.atTop`) there are a tame structure `J'`, a finite set
   `B : Finset M` with `B.card = m * k ^ 2` and `π` with `IsLefschetzPencil ω J' B π`,
   such that every fibre closure over a regular value is a closed connected

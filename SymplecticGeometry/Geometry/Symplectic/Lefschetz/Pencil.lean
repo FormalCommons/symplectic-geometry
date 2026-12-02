@@ -12,7 +12,7 @@ public import SymplecticGeometry.Geometry.Symplectic.Lefschetz.FiberClosure
 import SymplecticGeometry.Geometry.Symplectic.Lefschetz.EulerCharacteristic
 public import SymplecticGeometry.Geometry.Manifold.ConnectedSum.Iterate
 public import TauCeti.AlgebraicTopology.Cellular.EulerCharacteristic.FiniteCWType
-import TauCeti.Geometry.Manifold.Morse.CWModel
+public import TauCeti.Geometry.Manifold.Morse.CWModel
 import SymplecticGeometry.AlgebraicTopology.Singular.SurfaceGenus
 import SymplecticGeometry.Geometry.Symplectic.Lefschetz.NormalizedBaseData
 import SymplecticGeometry.Geometry.Symplectic.Manifold.Volume
@@ -64,11 +64,18 @@ so that the sum starts from `M` with the volume orientation of `σ`
   fibre closure of the pencil over a regular value is connected, all of them are, since they are
   homeomorphic to regular fibres of the fibration on the blowup, which are homeomorphic to one
   another (`SymplecticGeometry.IsLefschetzFibration.nonempty_homeomorph_fiber`).
+* `SymplecticGeometry.exists_isLefschetzPencil`: Donaldson's theorem in dimension four. For an
+  integral lift `a` of `[σ]` on a closed connected symplectic four-manifold and all large `k`,
+  the pencils of `SymplecticGeometry.eventually_exists_isLefschetzPencil_of_integral` have
+  connected fibre closures whose genus is given by `SymplecticGeometry.two_mul_genus_sub_two`,
+  and their blowups at all base points carry Lefschetz fibrations with the number of critical
+  points that `SymplecticGeometry.card_criticalPoints` gives.
 
 ## References
 
 * [D. McDuff, D. Salamon, *Introduction to Symplectic Topology*, 3rd ed.][McDuffSalamon2017],
   the sketch of proof after Theorem 7.4.12.
+* [S. K. Donaldson, *Lefschetz pencils on symplectic manifolds*][Donaldson1999]
 * R. E. Gompf, A. I. Stipsicz, *4-Manifolds and Kirby Calculus*, AMS (1999), §8.2.
 -/
 
@@ -503,6 +510,124 @@ theorem IsNormalizedBaseData.isConnected_fiberClosure_of_isConnected {M : Type}
   exact SymplecticGeometry.isConnected_fiberClosure_of_isConnected hπ' hβ.image_eq hπ hcrit.mapsTo
     ((hfib t₀).elim fun e _ ↦ ⟨e⟩) ((hfib t).elim fun e _ ↦ ⟨e⟩) ht₀ ht hconn
 
+section Milestone
+
+open Module CategoryTheory MonoidalCategory
+
+attribute [local instance] MonoidalPreadditive.monoidalLinearInt
+
+variable {E M : Type} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
+  {I : ModelWithCorners ℝ E E} [I.Boundaryless] [TopologicalSpace M] [ChartedSpace E M]
+  [IsManifold I ∞ M] [CompactSpace M] [T2Space M] [ConnectedSpace M]
+  {E' : Type} [NormedAddCommGroup E'] [NormedSpace ℝ E'] [FiniteDimensional ℝ E']
+
+/-- **Donaldson's Lefschetz pencils in dimension four.** Let `(M, σ)` be a closed connected
+symplectic four-manifold, modelled on `E`, let `a ∈ H²(M; ℤ)` (with `ULift ℤ` values) be an
+integral lift of `[σ]`, and write `m = ⟨a ⌣ a, [M]⟩` for the fundamental class of the symplectic
+orientation. Let `J` be an almost complex structure tamed by `σ`, for instance a compatible one,
+`G` a complex model of its tangent bundle, and `K = -c₁(TM, J)`. Then for all large `k` there are
+an almost complex structure `J'` on `M`, a set `B` of `m k²` points and a Lefschetz pencil `π`
+for `(σ, J')` with base locus `B` such that:
+
+* for every regular value `t` of `π`, the fibre closure over `t` is the image of a symplectic
+  submanifold embedding `i : Z → M` of a closed connected surface `Z`, modelled on `E'`, with
+  `(-k a) ⌢ [M] = i_*[Z]` for the fundamental classes of the symplectic orientations, and the
+  genus `g` of `Z` satisfies `2 g - 2 = m k² - k ⟨K ⌣ a, [M]⟩`;
+* there are a compact connected Hausdorff four-manifold `X` modelled on `Fin 2 → ℂ`, a symplectic
+  form `σ'` on `X` compatible with an almost complex structure `J''`, a Lefschetz fibration
+  `π̃ : X → ℂℙ¹` for `(σ', J'')` and a smooth blowdown `β : X → M` with an exceptional set `S`
+  over `B` (`SymplecticGeometry.IsBlowdown`: `β` maps `S` onto `B` and restricts to a
+  diffeomorphism from the complement of `S` onto that of `B`), with `π̃ = π ∘ β` off `S`;
+  re-modelled on `EuclideanSpace ℂ (Fin 2)` with the volume orientation of `σ'`, `X` is the
+  oriented connected sum of `M`, with the volume orientation of `σ`, with `B.card = m k²` copies
+  of the reversed projective plane; and the number of critical points of `π̃` is
+  `3 m k² - 2 k ⟨K ⌣ a, [M]⟩ + χ(M)`. Each fibre of a Lefschetz fibration has at most one
+  critical point (`IsLefschetzFibration.injOn_criticalPoints`), so this is the number of
+  singular fibres.
+
+The fibre closures represent `-k` times the lift, and so the middle terms of the genus and of
+the count have the sign opposite to that of the usual formulas, as `ERRATA.md` records.
+
+Milestone: *Donaldson's Lefschetz pencil theorem in dimension four*. -/
+theorem exists_isLefschetzPencil (hE : finrank ℝ E = 4) (hE' : finrank ℝ E' = 2)
+    {σ : SmoothTwoForm I M} (hσ : σ.IsSymplectic)
+    (a : (TopCat.of M).singularCohomology (ModuleCat.of ℤ (ULift.{0} ℤ)) ℤ
+      (ModuleCat.of ℤ (ULift.{0} ℤ)) 2)
+    (ha : (TopCat.of M).singularCohomologyRealImageAddMonoidHom 2 a =
+      deRhamHom I M 2 (deRhamCohomology.mk I 2 ⟨σ, hσ.isClosed.mem_closedForms⟩))
+    {J : SmoothAlmostComplexStructure I M} (hJ : σ.Tames J)
+    (G : Type*) [NormedAddCommGroup G] [NormedSpace ℂ G] [FiniteDimensional ℂ G]
+    [Fact (finrank ℝ E = 2 * finrank ℂ G)] :
+    ∀ᶠ k : ℕ in Filter.atTop, ∃ (J' : SmoothAlmostComplexStructure I M) (B : Finset M)
+      (π : B.complOpens → ℙ ℂ (Fin 2 → ℂ)),
+      (B.card : ℤ) =
+        ((hσ.isNondegenerate.volumeOrientation (n := 2) hE).toHomologicalOrientation (n := 3)
+          hE).uliftCupPairing hE (p := 2) (q := 2) rfl a a * (k : ℤ) ^ 2 ∧
+      IsLefschetzPencil σ J' B π ∧
+      (∀ t, IsRegularValue I 𝓘(ℝ, Fin 1 → ℂ) π t →
+        ∃ (Z : Type) (_ : TopologicalSpace Z) (_ : ChartedSpace E' Z)
+          (_ : IsManifold 𝓘(ℝ, E') ∞ Z) (_ : CompactSpace Z) (_ : T2Space Z)
+          (_ : ConnectedSpace Z) (i : Z → M)
+          (hi : hσ.isNondegenerate.IsSymplecticSubmanifoldEmbedding 𝓘(ℝ, E') i),
+          range i = fiberClosure B π t ∧
+          ((TopCat.of M).singularCap ℤ (ρ_ _).inv (ρ_ _).hom 2 2 4 rfl (-((k : ℤ) • a))).hom
+            (((hσ.isNondegenerate.volumeOrientation (n := 2) hE).toHomologicalOrientation
+              (n := 3) hE).fundamentalClass hE) =
+            ((hi.isNondegenerate_mpullback.volumeOrientation (n := 1) hE').toHomologicalOrientation
+              (n := 1) hE').mapFundamentalClass hE'
+              ⟨i, hi.isSmoothEmbedding.contMDiff.continuous⟩ ∧
+          2 * (surfaceGenus Z : ℤ) - 2 =
+            ((hσ.isNondegenerate.volumeOrientation (n := 2) hE).toHomologicalOrientation
+              (n := 3) hE).uliftCupPairing hE (p := 2) (q := 2) rfl a a * (k : ℤ) ^ 2 -
+            k * ((hσ.isNondegenerate.volumeOrientation (n := 2) hE).toHomologicalOrientation
+              (n := 3) hE).uliftCupPairing hE (p := 2) (q := 2) rfl
+                (-firstChernClass G (J.toContMDiff ⊤).toContinuousComplexStructure.Fiber) a) ∧
+      ∃ (X : Type) (_ : TopologicalSpace X) (_ : ChartedSpace (Fin 2 → ℂ) X)
+        (_ : IsManifold 𝓘(ℝ, Fin 2 → ℂ) ∞ X) (_ : T2Space X) (_ : CompactSpace X)
+        (_ : ConnectedSpace X) (σ' : SmoothTwoForm 𝓘(ℝ, Fin 2 → ℂ) X)
+        (J'' : SmoothAlmostComplexStructure 𝓘(ℝ, Fin 2 → ℂ) X) (π' : X → ℙ ℂ (Fin 2 → ℂ))
+        (β : X → M) (hσ' : σ'.IsSymplectic),
+        σ'.Compatible J'' ∧ IsLefschetzFibration σ' J'' π' ∧
+        (∃ S : Set X, IsBlowdown 𝓘(ℝ, Fin 2 → ℂ) I ∞ β S B ∧
+          ∀ x ∉ S, ∃ y : B.complOpens, (y : M) = β x ∧ π' x = π y) ∧
+        IsReversedProjectiveSum (hσ.isNondegenerate.volumeOrientation (n := 2) hE)
+          (euclideanVolumeOrientation hσ'.isNondegenerate) B.card ∧
+        ((criticalSet 𝓘(ℝ, Fin 2 → ℂ) 𝓘(ℝ, Fin 1 → ℂ) π').ncard : ℤ) =
+          3 * ((hσ.isNondegenerate.volumeOrientation (n := 2) hE).toHomologicalOrientation
+            (n := 3) hE).uliftCupPairing hE (p := 2) (q := 2) rfl a a * (k : ℤ) ^ 2 -
+          2 * k * ((hσ.isNondegenerate.volumeOrientation (n := 2) hE).toHomologicalOrientation
+            (n := 3) hE).uliftCupPairing hE (p := 2) (q := 2) rfl
+              (-firstChernClass G (J.toContMDiff ⊤).toContinuousComplexStructure.Fiber) a +
+          (haveI := FiniteCWType.of_isManifold M I; eulerChar M) := by
+  filter_upwards [eventually_exists_isLefschetzPencil_of_integral hE hE' hσ a ha] with k hk
+  obtain ⟨J', B, π, hcard, hP, ⟨δ, ψ, g, hD⟩, hfibers, ht₁, -, hconn₁, -⟩ := hk
+  obtain ⟨X, _, _, _, _, _, _, σ', J'', π', β, hσ', hJ'', hπ', -, ⟨S, hβ, hπ⟩, hcrit, hfib,
+    hsum⟩ := hD.exists_blowup_isLefschetzFibration_of_finrank_eq_four hE hσ hP
+  -- Every regular fibre closure is connected, since the one over `[0 : 1]` is.
+  have hconn : ∀ t, IsRegularValue I 𝓘(ℝ, Fin 1 → ℂ) π t → IsConnected (fiberClosure B π t) :=
+    fun t ht ↦ isConnected_fiberClosure_of_isConnected hπ' hβ.image_eq hπ hcrit.mapsTo
+      ((hfib _).elim fun e _ ↦ ⟨e⟩) ((hfib t).elim fun e _ ↦ ⟨e⟩) ht₁ ht hconn₁.isConnected
+  refine ⟨J', B, π, by rw [hcard, mul_comm], hP, fun t ht ↦ ?_, X, inferInstance, inferInstance,
+    inferInstance, inferInstance, inferInstance, inferInstance, σ', J'', π', β, hσ', hJ'', hπ',
+    ⟨S, hβ, hπ⟩, hsum, ?_⟩
+  · obtain ⟨Z, _, _, _, _, _, i, hi, hrange, hk⟩ := hfibers t ht
+    -- `Z` is homeomorphic to the fibre closure, which is connected.
+    have eZ : Z ≃ₜ fiberClosure B π t :=
+      hi.isSmoothEmbedding.isEmbedding.toHomeomorph.trans (Homeomorph.setCongr hrange)
+    have : ConnectedSpace (fiberClosure B π t) := isConnected_iff_connectedSpace.1 (hconn t ht)
+    have : ConnectedSpace Z := eZ.symm.surjective.connectedSpace eZ.symm.continuous
+    refine ⟨Z, inferInstance, inferInstance, inferInstance, inferInstance, inferInstance,
+      inferInstance, i, hi, hrange, hk, ?_⟩
+    rw [two_mul_genus_sub_two hE hE' hσ.isNondegenerate hi a k hk hJ G]
+    ring
+  · obtain ⟨Z, _, _, _, _, _, i, hi, hrange, hk⟩ := hfibers _ ht₁
+    have := FiniteCWType.of_isManifold M I
+    rw [card_criticalPoints hE hσ.isNondegenerate hσ'.isNondegenerate hπ' hβ.image_eq hπ
+      hcrit.mapsTo hsum ht₁ ((hfib _).elim fun e _ ↦ ⟨e⟩) (hconn _ ht₁) hE' hi hrange a k
+      hcard hk hJ G]
+    ring
+
+end Milestone
 
 end SymplecticGeometry
 
