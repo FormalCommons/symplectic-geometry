@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Symplectic.Weinstein.Complement.Modification.Local
+public import SymplecticGeometry.Geometry.Symplectic.Weinstein.Complement.Quasiholomorphic
 import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.Connectivity
 import SymplecticGeometry.Geometry.Symplectic.Lefschetz.Perturbation.DisjointBalls
 import SymplecticGeometry.Analysis.SpecialFunctions.Pow.Asymptotics
@@ -34,6 +35,10 @@ can be studied one ball at a time, with the statements of
   the `(1,0)`-part of `∇s₁`, of a uniformly transverse sequence, balls of a fixed radius miss the
   zero set for `k` large
   (`IsUniformlyTransverse.exists_eventually_disjoint_image_closedBall_of_oneZeroPart_eq_zero`).
+* so it is `κ`-quasiholomorphic, and `∂` of it vanishes only at the centres, as soon as each
+  single change has these properties on its ball and `s₁` has them outside every ball; and a
+  centre that is a nondegenerate critical point of `-log ‖·‖` for the change at it alone is one
+  for the summed section.
 
 ## Main results
 
@@ -51,6 +56,11 @@ In the namespace `SymplecticGeometry.RescaledUnitaryCharts`:
 * `eventually_nhdsSet_sub_smul_sum_criticalPointCorrection_peakPair_eq_self`,
   `setOf_sub_smul_sum_criticalPointCorrection_peakPair_eq_zero`: near the zero set of `s₁` the
   summed section is `s₁`, and it has the zeros of `s₁`, when the balls miss that zero set.
+* `isQuasiholomorphic_sub_smul_sum_criticalPointCorrection_peakPair`,
+  `mem_of_oneZeroPart_powerConnection_sub_smul_sum_criticalPointCorrection_peakPair_eq_zero`,
+  `isManifoldNondegenerateCriticalPoint_neg_log_norm_sub_smul_sum_criticalPointCorrection_peakPair`:
+  quasiholomorphy, the zeros of `∂` and the nondegenerate centres of the summed section, from
+  those of the single changes on their balls.
 
 In the namespace `SymplecticGeometry`:
 
@@ -237,6 +247,98 @@ theorem setOf_sub_smul_sum_criticalPointCorrection_peakPair_eq_zero (hr : 0 < r)
   simp only [sub_eq_add_neg, Finset.smul_sum, ← Finset.sum_neg_distrib] at hne ⊢
   exact D.setOf_add_sum_apply_eq_zero (x := fun b ↦ b) s
     (fun b _ _ hy ↦ by simp [D.criticalPointCorrection_apply_eq_zero hr 0 _ hy]) hd hZ hne
+
+/-! ### Quasiholomorphy, zeros of `∂` and nondegenerate centres -/
+
+section Sum
+
+variable {κ : ℝ}
+
+/-- **The summed change is quasiholomorphic.** Let `ρ₀ > 0`, `k₀ ≤ k` with `k ≠ 0`, `0 < r ≤ 1`
+and `r < ρ₀ * √k`, let `s` have a `C^1` reading at `0` in the chart centred at every point, and
+let the images `K a = (D.chart k a).symm '' closedBall 0 r` of the closed balls about the centres
+`a ∈ T` be pairwise disjoint. If, for each `a ∈ T`, the section changed at `a` alone satisfies
+`‖∂̄‖ ≤ κ ‖∂‖` on `K a`, and `s` satisfies it outside every `K a`, then the section changed at
+every centre of `T` is `κ`-quasiholomorphic. -/
+theorem isQuasiholomorphic_sub_smul_sum_criticalPointCorrection_peakPair
+    [RiemannianBundle (fun x : M ↦ TangentSpace I x)] (hρ₀ : 0 < ρ₀) (hk : k₀ ≤ k)
+    (hk0 : k ≠ 0) (hr : 0 < r) (hr1 : r ≤ 1) (hrk : r < ρ₀ * √k)
+    (hs : ∀ y, ContDiffAt ℝ 1 (D.reading k y s) 0)
+    (hd : (T : Set M).PairwiseDisjoint fun a ↦ (D.chart k a).symm '' closedBall 0 r)
+    (hin : ∀ a ∈ T, ∀ z : StdSpace ι, ‖z‖ ≤ r →
+      ‖J.zeroOnePart (powerConnection α k
+          (s - c⁻¹ • D.criticalPointCorrection k a r 0 (D.peakPair k a c s))
+          ((D.chart k a).symm z))‖ ≤
+        κ * ‖J.oneZeroPart (powerConnection α k
+          (s - c⁻¹ • D.criticalPointCorrection k a r 0 (D.peakPair k a c s))
+          ((D.chart k a).symm z))‖)
+    (hout : ∀ x, (∀ a ∈ T, x ∉ (D.chart k a).symm '' closedBall 0 r) →
+      ‖J.zeroOnePart (powerConnection α k s x)‖ ≤ κ * ‖J.oneZeroPart (powerConnection α k s x)‖) :
+    IsQuasiholomorphic J α k κ
+      (s - c⁻¹ • ∑ b ∈ T, D.criticalPointCorrection k b r 0 (D.peakPair k b c s)) := by
+  refine isQuasiholomorphic_def.2 fun x ↦ ?_
+  by_cases hx : ∃ a ∈ T, x ∈ (D.chart k a).symm '' closedBall 0 r
+  · obtain ⟨a, ha, z, hz, rfl⟩ := hx
+    rw [D.powerConnection_sub_smul_sum_criticalPointCorrection_peakPair_of_mem hρ₀ hk hk0 hr hr1
+      hrk hs hd ha ⟨z, hz, rfl⟩]
+    exact hin a ha z (mem_closedBall_zero_iff.1 hz)
+  · push Not at hx
+    rw [D.powerConnection_sub_smul_sum_criticalPointCorrection_peakPair_of_forall_notMem hρ₀ hk hk0
+      hr hr1 hrk hs hx]
+    exact hout x hx
+
+/-- **The zeros of `∂` of the summed change.** In the setting of
+`isQuasiholomorphic_sub_smul_sum_criticalPointCorrection_peakPair`, if, for each `a ∈ T`, the
+`(1,0)`-part of `D_k` of the section changed at `a` alone vanishes at no
+`(D.chart k a).symm z` with `0 < ‖z‖ ≤ r`, and that of `s` vanishes at no point outside every
+`K a`, then the `(1,0)`-part of `D_k` of the section changed at every centre of `T` vanishes only
+at points of `T`. -/
+theorem mem_of_oneZeroPart_powerConnection_sub_smul_sum_criticalPointCorrection_peakPair_eq_zero
+    (hρ₀ : 0 < ρ₀) (hk : k₀ ≤ k) (hk0 : k ≠ 0) (hr : 0 < r) (hr1 : r ≤ 1) (hrk : r < ρ₀ * √k)
+    (hs : ∀ y, ContDiffAt ℝ 1 (D.reading k y s) 0)
+    (hd : (T : Set M).PairwiseDisjoint fun a ↦ (D.chart k a).symm '' closedBall 0 r)
+    (hin : ∀ a ∈ T, ∀ z : StdSpace ι, 0 < ‖z‖ → ‖z‖ ≤ r →
+      J.oneZeroPart (powerConnection α k
+          (s - c⁻¹ • D.criticalPointCorrection k a r 0 (D.peakPair k a c s))
+          ((D.chart k a).symm z)) ≠ 0)
+    (hout : ∀ x, (∀ a ∈ T, x ∉ (D.chart k a).symm '' closedBall 0 r) →
+      J.oneZeroPart (powerConnection α k s x) ≠ 0)
+    {x : M} (hx : J.oneZeroPart (powerConnection α k
+      (s - c⁻¹ • ∑ b ∈ T, D.criticalPointCorrection k b r 0 (D.peakPair k b c s)) x) = 0) :
+    x ∈ T := by
+  by_cases hxT : ∃ a ∈ T, x ∈ (D.chart k a).symm '' closedBall 0 r
+  · obtain ⟨a, ha, z, hz, rfl⟩ := hxT
+    rcases (norm_nonneg z).eq_or_lt with hz0 | hz0
+    · rwa [norm_eq_zero.1 hz0.symm, D.chart_symm_zero hk a]
+    · rw [D.powerConnection_sub_smul_sum_criticalPointCorrection_peakPair_of_mem hρ₀ hk hk0 hr hr1
+        hrk hs hd ha ⟨z, hz, rfl⟩] at hx
+      exact absurd hx (hin a ha z hz0 (mem_closedBall_zero_iff.1 hz))
+  · push Not at hxT
+    rw [D.powerConnection_sub_smul_sum_criticalPointCorrection_peakPair_of_forall_notMem hρ₀ hk hk0
+      hr hr1 hrk hs hxT] at hx
+    exact absurd hx (hout x hxT)
+
+/-- **Nondegenerate centres of the summed change.** Let `k₀ ≤ k`, `0 < r < ρ₀ * √k`, and let the
+images under `(D.chart k a).symm` of the closed balls of radius `r` about the centres `a ∈ T` be
+pairwise disjoint. If a centre `a ∈ T` is a nondegenerate critical point of `-log ‖·‖` of the
+section changed at `a` alone, it is one of `-log ‖·‖` of the section changed at every centre of
+`T`. -/
+theorem
+    isManifoldNondegenerateCriticalPoint_neg_log_norm_sub_smul_sum_criticalPointCorrection_peakPair
+    (hk : k₀ ≤ k) (hr : 0 < r) (hrk : r < ρ₀ * √k)
+    (hd : (T : Set M).PairwiseDisjoint fun a ↦ (D.chart k a).symm '' closedBall 0 r)
+    {a : M} (ha : a ∈ T)
+    (h : IsManifoldNondegenerateCriticalPoint I (fun y ↦ -Real.log
+      ‖(s - c⁻¹ • D.criticalPointCorrection k a r 0 (D.peakPair k a c s)) y‖) a) :
+    IsManifoldNondegenerateCriticalPoint I (fun y ↦ -Real.log
+      ‖(s - c⁻¹ • ∑ b ∈ T, D.criticalPointCorrection k b r 0 (D.peakPair k b c s)) y‖) a := by
+  refine h.congr_of_eventuallyEq ?_
+  filter_upwards [D.eventually_sub_smul_sum_criticalPointCorrection_peakPair_eq_of_mem
+    (s := s) (c := c) hk hr hrk hd ha ⟨0, mem_closedBall_self hr.le, D.chart_symm_zero hk a⟩]
+    with y hy
+  rw [hy]
+
+end Sum
 
 end RescaledUnitaryCharts
 
