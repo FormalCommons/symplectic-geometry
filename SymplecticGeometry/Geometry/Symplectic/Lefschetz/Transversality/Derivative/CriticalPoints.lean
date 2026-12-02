@@ -1125,15 +1125,13 @@ theorem IsUniformlyTransverseQuotientDel.exists_eventually_le_rescaledDist_of_de
       J.delFunction (pencilQuotient k (s k)) a = 0})
     (Z := fun k ↦ {a | J.delFunction (pencilQuotient k (s k)) a = 0}) hr (by
       filter_upwards [hU, IsUniformlyTransversePair.eventually_le_norm_of_delFunction_eq_zero
-          D hJ hα hρ₀ hη hs₀ hs₁ ht₁, Filter.eventually_ge_atTop k₀,
-          Filter.eventually_ne_atTop 0]
-        with k hUk hηk hk₀ hk0 a ⟨hne, ha₁, ha⟩ w hw hb
+          D hJ hα hρ₀ hη hs₀ hs₁ ht₁, Filter.eventually_ge_atTop k₀]
+        with k hUk hηk hk₀ a ⟨hne, ha₁, ha⟩ w hw hb
       -- At a critical point `a`, `∂̄` dominates trivially and the reading of `∂f` vanishes at
       -- `0`, so `0` is the only point of the ball where `∂f` vanishes.
       have hd := J.mul_norm_delFunction_le_norm_dbarFunction_of_delFunction_eq_zero ha 1
       have h0 : ‖D.quotientDelReading k a (s k) 0‖ = 0 := by
-        rw [D.norm_quotientDelReading_zero hg hk₀ hk0, ha, ContinuousLinearMap.opNorm_zero,
-          mul_zero]
+        rw [(D.quotientDelReading_zero_eq_zero_iff hk₀).2 ha, norm_zero]
       obtain ⟨z, -, -, huniq⟩ := hUk a (hηk a hne ha₁ ha) ha₁ hd (by rw [h0]; positivity)
       exact (huniq w hw hb).trans
         (huniq 0 (Metric.mem_closedBall_self hr.le) (by rwa [D.chart_symm_zero hk₀])).symm)
