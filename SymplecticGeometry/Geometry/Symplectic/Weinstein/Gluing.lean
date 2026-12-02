@@ -63,6 +63,59 @@ variable {n : ℕ} {W : Type*} [TopologicalSpace W] [ChartedSpace (EuclideanHalf
 
 namespace IsStrongFilling
 
+/-- A step of `exists_isWeinsteinDomain_of_height`: at a point of the interior where `H ≥ 0`, so
+that `dH(Y) = 1`, the function `φ + χ(H) (A + H - φ)` increases along `Y`, for `0 ≤ χ ≤ 1` and
+`χ'(H) (A + H - φ) ≥ 0` at that point. -/
+private theorem mvfderiv_add_mul_apply_pos {H φ : W → ℝ} (hH : ContMDiff (𝓡∂ (n + 1)) 𝓘(ℝ) ∞ H)
+    (hHY : ∀ x, 0 ≤ H x → mvfderiv (𝓡∂ (n + 1)) H x (Y x) = 1)
+    (hφ : ContMDiff (𝓡 (n + 1)) 𝓘(ℝ) ∞ fun x : (𝓡∂ (n + 1)).interior W ↦ φ x)
+    (hφY : IsGradientLike (fun x : (𝓡∂ (n + 1)).interior W ↦ φ x)
+      fun x ↦ (Y x : EuclideanSpace ℝ (Fin (n + 1))))
+    {χ : ℝ → ℝ} (hχ : Differentiable ℝ χ) (hχ0 : ∀ t, 0 ≤ χ t) (hχ1 : ∀ t, χ t ≤ 1) {A : ℝ}
+    {x : (𝓡∂ (n + 1)).interior W} (hx : 0 ≤ H x)
+    (hK : 0 ≤ deriv χ (H x) * (A + H x - φ x)) :
+    0 < mvfderiv (𝓡 (n + 1))
+      (fun y : (𝓡∂ (n + 1)).interior W ↦ φ y + χ (H y) * (A + H y - φ y)) x (Y x) := by
+  set p : (𝓡∂ (n + 1)).interior W → ℝ := fun x ↦ φ x
+  set h : (𝓡∂ (n + 1)).interior W → ℝ := fun x ↦ H x
+  have hpd : MDifferentiableAt (𝓡 (n + 1)) 𝓘(ℝ) p x := (hφ x).mdifferentiableAt (by simp)
+  have hval : MDifferentiableAt (𝓡 (n + 1)) (𝓡∂ (n + 1)) Subtype.val x :=
+    ((𝓡∂ (n + 1)).contMDiff_subtypeVal_interior (n := 1) x).mdifferentiableAt one_ne_zero
+  have hHd : MDifferentiableAt (𝓡∂ (n + 1)) 𝓘(ℝ) H x := (hH x).mdifferentiableAt (by simp)
+  have hhd : MDifferentiableAt (𝓡 (n + 1)) 𝓘(ℝ) h x := hHd.comp x hval
+  -- `dh(Y) = 1`, so `Y x ≠ 0` and `dφ(Y) > 0`.
+  have hdh : mvfderiv (𝓡 (n + 1)) h x (Y x) = 1 := by
+    have := mvfderiv_comp_apply (f := Subtype.val) (g := H) x hHd hval (Y x)
+    rw [ModelWithCorners.mfderiv_subtypeVal_interior] at this
+    exact this.trans (hHY x hx)
+  have hY0 : (Y x : EuclideanSpace ℝ (Fin (n + 1))) ≠ 0 := fun h0 ↦
+    one_ne_zero (hdh.symm.trans (congrArg _ h0) |>.trans (map_zero _))
+  have hdp : 0 < mvfderiv (𝓡 (n + 1)) p x (Y x) :=
+    hφY.mvfderiv_apply_pos fun hc ↦ hY0 (hφY.eq_zero_iff.2 hc)
+  have hud : MDifferentiableAt (𝓡 (n + 1)) 𝓘(ℝ) (fun y ↦ χ (h y)) x :=
+    (hχ _).mdifferentiableAt.comp x hhd
+  have hdu : mvfderiv (𝓡 (n + 1)) (fun y ↦ χ (h y)) x =
+      deriv χ (h x) • mvfderiv (𝓡 (n + 1)) h x :=
+    mvfderiv_scalar_comp hhd (hχ _)
+  have hq : MDifferentiableAt (𝓡 (n + 1)) 𝓘(ℝ) (fun y ↦ A + h y - p y) x :=
+    (mdifferentiableAt_const.add hhd).sub hpd
+  -- The computation, for a vector `v` of the tangent space of the interior.
+  suffices key : ∀ v : TangentSpace (𝓡 (n + 1)) x, mvfderiv (𝓡 (n + 1)) h x v = 1 →
+      0 < mvfderiv (𝓡 (n + 1)) p x v →
+        0 < mvfderiv (𝓡 (n + 1)) (fun y ↦ p y + χ (h y) * (A + h y - p y)) x v from
+    key _ hdh hdp
+  intro v hdh hdp
+  rw [mvfderiv_fun_add (g' := fun y ↦ χ (h y) * (A + h y - p y)) hpd (hud.mul hq),
+    mvfderiv_fun_mul hud hq,
+    mvfderiv_fun_sub (g := fun y ↦ A + h y) (mdifferentiableAt_const.add hhd) hpd,
+    mvfderiv_const_add, hdu]
+  simp only [add_apply, smul_apply, sub_apply, smul_eq_mul, hdh]
+  -- `df(v) = (1 - u) dφ(v) + u + χ'(H) (A + H - φ)`, with `u = χ (H x)`.
+  rcases (hχ0 (h x)).eq_or_lt with hu | hu
+  · rw [← hu]
+    nlinarith
+  · nlinarith [mul_nonneg (sub_nonneg.2 (hχ1 (h x))) hdp.le]
+
 /-- **A Weinstein domain from a height near the boundary.** Let `(W, σ, Y)` be a compact
 Liouville domain whose interior is Hausdorff, `T > 0`, and `H : W → ℝ` smooth, equal to `T` on
 `∂W`, less than `T` on the interior, with `dH(Y) = 1` wherever `H ≥ 0`. Let `φ : W → ℝ` be
@@ -127,7 +180,7 @@ theorem exists_isWeinsteinDomain_of_height [CompactSpace W]
   set F : (𝓡∂ (n + 1)).interior W → ℝ := fun x ↦ f x
   have hFs : ContMDiff (𝓡 (n + 1)) 𝓘(ℝ) ∞ F :=
     hps.add ((hχs.comp_contMDiff hhs).mul ((contMDiff_const.add hhs).sub hps))
-  -- The field on the interior is continuous, and `dh(Y) = 1` where `H ≥ 0`.
+  -- The field on the interior is continuous.
   have hYc : ContMDiff (𝓡 (n + 1)) (𝓡 (n + 1)).tangent 0
       (fun y ↦ (⟨y, Y y⟩ : TangentBundle (𝓡 (n + 1)) ((𝓡∂ (n + 1)).interior W))) := by
     have := ((𝓡∂ (n + 1)).isLocalDiffeomorph_subtypeVal_interior (n := ∞)).contMDiff_mpullback
@@ -142,52 +195,15 @@ theorem exists_isWeinsteinDomain_of_height [CompactSpace W]
       -- tangent spaces of the interior and of `W`, both `ℝⁿ⁺¹`.
       exact this
     rw [e]
-  have hdh {x : (𝓡∂ (n + 1)).interior W} (hx : 0 ≤ H x) :
-      mvfderiv (𝓡 (n + 1)) h x (Y x) = 1 := by
-    have := mvfderiv_comp_apply (f := Subtype.val) (g := H) x
-      ((hH x).mdifferentiableAt (by simp))
-      (((𝓡∂ (n + 1)).contMDiff_subtypeVal_interior (n := 1) x).mdifferentiableAt one_ne_zero)
-      (Y x)
-    rw [ModelWithCorners.mfderiv_subtypeVal_interior] at this
-    exact this.trans (hHY x hx)
   -- Where `H ≥ w`, the field increases `f`.
   have hdF {x : (𝓡∂ (n + 1)).interior W} (hx : w ≤ H x) :
       0 < mvfderiv (𝓡 (n + 1)) F x (Y x) := by
-    have hdh1 := hdh (x := x) (by linarith)
-    have hY0 : (Y x : EuclideanSpace ℝ (Fin (n + 1))) ≠ 0 := fun h0 ↦
-      one_ne_zero (hdh1.symm.trans (congrArg _ h0) |>.trans (map_zero _))
-    have hdp : 0 < mvfderiv (𝓡 (n + 1)) p x (Y x) :=
-      hφY.mvfderiv_apply_pos fun hc ↦ hY0 (hφY.eq_zero_iff.2 hc)
-    have hpd : MDifferentiableAt (𝓡 (n + 1)) 𝓘(ℝ) p x := (hps x).mdifferentiableAt (by simp)
-    have hhd : MDifferentiableAt (𝓡 (n + 1)) 𝓘(ℝ) h x := (hhs x).mdifferentiableAt (by simp)
-    have hχd : DifferentiableAt ℝ χ (h x) := hχs.differentiable (by simp) _
-    have hud : MDifferentiableAt (𝓡 (n + 1)) 𝓘(ℝ) (fun y ↦ χ (h y)) x :=
-      hχd.mdifferentiableAt.comp x hhd
-    have hdu : mvfderiv (𝓡 (n + 1)) (fun y ↦ χ (h y)) x =
-        deriv χ (h x) • mvfderiv (𝓡 (n + 1)) h x :=
-      mvfderiv_scalar_comp hhd hχd
-    have hq : MDifferentiableAt (𝓡 (n + 1)) 𝓘(ℝ) (fun y ↦ A + h y - p y) x :=
-      (mdifferentiableAt_const.add hhd).sub hpd
-    have hFeq : F = fun y ↦ p y + χ (h y) * (A + h y - p y) := rfl
-    have hK : 0 ≤ deriv χ (h x) * (A + h x - p x) := by
-      rcases le_or_gt (H x) (2 * w) with hx2 | hx2
-      · have := hpA hx2
-        have : 0 < h x := lt_of_lt_of_le hw hx
-        exact mul_nonneg (hχ'nn _) (by linarith)
-      · rw [hχ'0 hx2, zero_mul]
-    suffices key : ∀ v : TangentSpace (𝓡 (n + 1)) x, mvfderiv (𝓡 (n + 1)) h x v = 1 →
-        0 < mvfderiv (𝓡 (n + 1)) p x v → 0 < mvfderiv (𝓡 (n + 1)) F x v from key _ hdh1 hdp
-    intro v hdh1 hdp
-    rw [hFeq, mvfderiv_fun_add (g' := fun y ↦ χ (h y) * (A + h y - p y)) hpd (hud.mul hq),
-      mvfderiv_fun_mul hud hq,
-      mvfderiv_fun_sub (g := fun y ↦ A + h y) (mdifferentiableAt_const.add hhd) hpd,
-      mvfderiv_const_add, hdu]
-    simp only [add_apply, smul_apply, sub_apply, smul_eq_mul, hdh1]
-    -- `df(Y) = (1 - u) dφ(Y) + u + χ'(H) (A + H - φ)`, with `u = χ (H x)`.
-    rcases (hχnn (h x)).eq_or_lt with hu | hu
-    · rw [← hu]
-      nlinarith
-    · nlinarith [mul_nonneg (sub_nonneg.2 (hχle (h x))) hdp.le]
+    refine mvfderiv_add_mul_apply_pos hH hHY hps hφY (hχs.differentiable (by simp)) hχnn hχle
+      (by linarith) ?_
+    rcases le_or_gt (H x) (2 * w) with hx2 | hx2
+    · have : φ x ≤ A := hpA hx2
+      exact mul_nonneg (hχ'nn _) (by linarith)
+    · rw [hχ'0 hx2, zero_mul]
   -- Near `∂W`, `f = A + H`.
   have hfb {x : W} (hx : x ∈ (𝓡∂ (n + 1)).boundary W) : f =ᶠ[𝓝 x] fun y ↦ A + H y := by
     have : 2 * w < H x := by rw [hHb x hx]; linarith
