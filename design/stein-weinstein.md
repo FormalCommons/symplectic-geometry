@@ -10265,8 +10265,9 @@ containing `ι '' closedBall 0 1`:
       blocked by the two building issues of the previous item (#12795),
       by the second building issue of #12673 (`gradualFamily`, with
       `gradualFamily_self_zero`), by the first building issue of the
-      upper stretch (#12800, `rampFamily_mul_sqrt_mul`) and by the
-      building issue of `IsShapeLevelMarginAt.shapeGraphOverR_rescale`.
+      upper stretch (#12800, `rampFamily_mul_sqrt_mul`), by the step 3
+      building issue of #12992 (`sqrt_mul_flatteningProfile_lt`) and by
+      the building issue of `IsShapeLevelMarginAt.shapeGraphOverR_rescale`.
     - `exists_isMarginLeafFamily_rampFamily_of_pos`
       (`Surround/RampFamily.lean`), about 250 lines, blocked by the two
       building issues of the upper stretch (#12800) and by the building
@@ -10553,7 +10554,8 @@ containing `ι '' closedBall 0 1`:
       label `1`; `0 < w₁` and `ℓ̂₁ < 1`; `Δ ≤ u_m / 80`;
       `10 ^ 4 * K * δ₀ * (1 + μ) ≤ Δ`; `u_s - u_e ≤ u_m / 20`, so that
       `φ₂ ≤ 1 / 20`, which holds for `γ` small, as `ℓ̂₁ ^ 2 - u_e` is
-      of order `γ ^ 4` and `u_m > u_c = (C * γ) ^ 2`; and
+      of order `γ ^ 4` and `u_m > u_c`, where #12568 takes `u_c` of
+      order `γ ^ 2`; and
       `δ₀' ≤ u_c * δ₀ ^ 2 / 20`, which gives
       `μ - φ₂ ≥ φ_f + 1 / 50` (*The end of the lowering*) and
       `δ₀' < δ₀`; and `struweOverR (z_f + Z_f + 1) ^ 2 ≤ K`, so that the fade of
