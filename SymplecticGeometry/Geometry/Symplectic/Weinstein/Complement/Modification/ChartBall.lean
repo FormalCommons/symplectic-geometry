@@ -16,29 +16,31 @@ import SymplecticGeometry.Analysis.SpecialFunctions.Pow.Asymptotics
 Let `s₁` be an asymptotically holomorphic sequence of sections, uniformly transverse to `∂` with
 constant `η > 0`, and `a` a point where the `(1,0)`-part of `D_k s₁ k` vanishes. This file shows
 that the change `s = s₁ k - c⁻¹ • D.criticalPointCorrection k a r 0 (D.peakPair k a c (s₁ k))`
-of `Complement/Modification/Local.lean` is quasiholomorphic on the image in `M` of the punctured
+of `Complement/Modification/Local.lean` is quasiholomorphic on the image in `M` of the closed
 ball of radius `r` of the chart at `a`, and that its `(1,0)`-part still vanishes at `a`: for every
 `κ > 0` there is `r₀ > 0` such that, for `0 < r ≤ r₀` and `k` large, uniformly in `a`,
-`‖(D_k s)^{0,1}‖ ≤ κ ‖(D_k s)^{1,0}‖` and `(D_k s)^{1,0} ≠ 0` at every `(D.chart k a).symm z`
-with `0 < ‖z‖ < r`.
+`‖(D_k s)^{0,1}‖ ≤ κ ‖(D_k s)^{1,0}‖` at every `(D.chart k a).symm z` with `‖z‖ ≤ r`, and
+`(D_k s)^{1,0} ≠ 0` there when `0 < ‖z‖`. At the centre both parts vanish.
 
 On the chart readings, the inner ball `‖z‖ ≤ r / 2` is covered by
 `exists_norm_dbarReading_sub_smul_criticalPointCorrection_peakPair_le` and
 `exists_sub_mul_norm_le_norm_delReading_change`: there `‖∂̄ s (z)‖ = O(k^(-1/2) ‖z‖)` while
-`‖∂ s (z)‖ ≥ η ‖z‖ / 8`, so the ratio tends to `0` uniformly. The annulus `r / 2 ≤ ‖z‖ < r` is
+`‖∂ s (z)‖ ≥ η ‖z‖ / 8`, so the ratio tends to `0` uniformly; at `z = 0` the first bound says
+that `∂̄ s` vanishes. The closed annulus `r / 2 ≤ ‖z‖ ≤ r` is
 `exists_norm_dbarReading_le_mul_norm_delReading_change`. The passage from the readings to `M` is
 `norm_zeroOnePart_powerConnection_chart_symm_le_of_delReading`, which costs a factor
 `√(card ι) √((1 + t) / (1 - t))` with `t = O(k^(-1/2))`, absorbed by applying the chart estimate
-with a smaller constant, and `delReading_eq_zero_iff`. The centre is
+with a smaller constant, and `delReading_eq_zero_iff`. The vanishing of `(D_k s)^{1,0}` at the
+centre is
 `delReading_sub_smul_criticalPointCorrection_peakPair_zero` with `norm_delReading_zero`. The
 argument follows that of `norm_dbarFunction_lt_norm_delFunction_of_mem_criticalBall` for the
 pencil quotient.
 
 ## Main results
 
-* `RescaledUnitaryCharts.exists_norm_dbarReading_le_mul_norm_delReading_change_of_lt`: on the
-  punctured ball `0 < ‖z‖ < r`, the readings satisfy `‖∂̄ s (z)‖ ≤ κ ‖∂ s (z)‖` and
-  `∂ s (z) ≠ 0`.
+* `RescaledUnitaryCharts.exists_norm_dbarReading_le_mul_norm_delReading_change_of_le`: on the
+  closed ball `‖z‖ ≤ r`, the readings satisfy `‖∂̄ s (z)‖ ≤ κ ‖∂ s (z)‖`, and `∂ s (z) ≠ 0`
+  for `0 < ‖z‖`.
 * `RescaledUnitaryCharts.exists_norm_zeroOnePart_le_mul_norm_oneZeroPart_change`: the same on
   `M`, for the `(0,1)`- and `(1,0)`-parts of `D_k s`, together with the vanishing of the
   `(1,0)`-part at the centre.
@@ -70,13 +72,14 @@ variable {E H M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [Topological
 
 variable [T2Space M] [I.Boundaryless] [RiemannianBundle (fun x : M ↦ TangentSpace I x)]
 
-/-- **The changed section on the punctured chart ball, read in the chart.** In the setting of
+/-- **The changed section on the closed chart ball, read in the chart.** In the setting of
 `exists_norm_dbarReading_le_mul_norm_delReading_change`, for every `κ > 0` there is `r₀ > 0`
 such that, for every `0 < r ≤ r₀`, for `k` large, at every centre `a` where the `(1,0)`-part of
-`D_k s₁ k` vanishes and every `z` with `0 < ‖z‖ < r`, the changed section
+`D_k s₁ k` vanishes and every `z` with `‖z‖ ≤ r`, the changed section
 `s = s₁ k - c⁻¹ • D.criticalPointCorrection k a r 0 (D.peakPair k a c (s₁ k))` satisfies
-`‖∂̄ s (z)‖ ≤ κ * ‖∂ s (z)‖` and `∂ s (z) ≠ 0`, read in the chart at `a`. -/
-theorem exists_norm_dbarReading_le_mul_norm_delReading_change_of_lt
+`‖∂̄ s (z)‖ ≤ κ * ‖∂ s (z)‖`, and `∂ s (z) ≠ 0` if moreover `0 < ‖z‖`, read in the chart at
+`a`. -/
+theorem exists_norm_dbarReading_le_mul_norm_delReading_change_of_le
     (hg : ∀ (y : M) (v w : TangentSpace I y), inner ℝ v w = σ.eval₂ y v (J y w))
     (hJ : σ.Compatible J) (hα : IsCircleConnectionForm α) (hρ₀ : 0 < ρ₀) {η : ℝ} (hη : 0 < η)
     {s₁ : ∀ k : ℕ, Π y, PowerBundle P k y} (hs : D.IsAsymptoticallyHolomorphic s₁)
@@ -84,13 +87,13 @@ theorem exists_norm_dbarReading_le_mul_norm_delReading_change_of_lt
     (hcs : ∀ᶠ k in Filter.atTop, ∀ y, ‖c • s₁ k y‖ ≤ 2) {κ : ℝ} (hκ : 0 < κ) :
     ∃ r₀ > 0, ∀ r : ℝ, 0 < r → r ≤ r₀ → ∀ᶠ k : ℕ in Filter.atTop, ∀ a : M,
       J.oneZeroPart (powerConnection α k (s₁ k) a) = 0 →
-      ∀ z : StdSpace ι, 0 < ‖z‖ → ‖z‖ < r →
+      ∀ z : StdSpace ι, ‖z‖ ≤ r →
         ‖D.dbarReading k a
             (s₁ k - c⁻¹ • D.criticalPointCorrection k a r 0 (D.peakPair k a c (s₁ k))) z‖ ≤
           κ * ‖D.delReading k a
             (s₁ k - c⁻¹ • D.criticalPointCorrection k a r 0 (D.peakPair k a c (s₁ k))) z‖ ∧
-        D.delReading k a
-          (s₁ k - c⁻¹ • D.criticalPointCorrection k a r 0 (D.peakPair k a c (s₁ k))) z ≠ 0 := by
+        (0 < ‖z‖ → D.delReading k a
+          (s₁ k - c⁻¹ • D.criticalPointCorrection k a r 0 (D.peakPair k a c (s₁ k))) z ≠ 0) := by
   obtain ⟨C₁, r₁, hr₁, hC₁⟩ :=
     D.exists_norm_dbarReading_sub_smul_criticalPointCorrection_peakPair_le hg hJ hα hρ₀ hs hc hcs
   obtain ⟨C₂, r₂, hr₂, hC₂⟩ :=
@@ -103,27 +106,28 @@ theorem exists_norm_dbarReading_le_mul_norm_delReading_change_of_lt
   filter_upwards [hC₁, hC₂, hA r hr hrr₃,
     Real.eventually_mul_rpow_neg_half_lt C₂ (by positivity : 0 < η / 8),
     Real.eventually_mul_rpow_neg_half_lt |C₁| (by positivity : 0 < κ * (η / 8))]
-    with k hC₁k hC₂k hAk hk₂ hk₁ a ha z hz0 hzr
+    with k hC₁k hC₂k hAk hk₂ hk₁ a ha z hzr
   rcases lt_or_ge ‖z‖ (r / 2) with hz2 | hz2
-  · -- The inner ball: `∂̄ s` is small against `∂ s`, which grows linearly.
+  · -- The inner ball: `∂̄ s` is small against `∂ s`, which grows linearly; at the centre both
+    -- vanish.
     set κk := (k : ℝ) ^ (-1 / 2 : ℝ)
     have hκk : 0 ≤ κk := Real.rpow_nonneg (Nat.cast_nonneg k) _
     have hb := hC₁k a ha r hr hrr₁ z hz2.le
     have hd := hC₂k a ha r hr hrr₂ z hz2.le
     have hdel : η / 8 * ‖z‖ ≤ ‖D.delReading k a
         (s₁ k - c⁻¹ • D.criticalPointCorrection k a r 0 (D.peakPair k a c (s₁ k))) z‖ :=
-      le_trans (mul_le_mul_of_nonneg_right (by linarith) hz0.le) hd
+      le_trans (mul_le_mul_of_nonneg_right (by linarith) (norm_nonneg z)) hd
     have hbar : C₁ * κk * ‖z‖ ≤ κ * (η / 8) * ‖z‖ := by
       have : C₁ * κk ≤ |C₁| * κk := mul_le_mul_of_nonneg_right (le_abs_self _) hκk
-      exact mul_le_mul_of_nonneg_right (by linarith) hz0.le
-    refine ⟨hb.trans (hbar.trans ?_), fun h0 ↦ ?_⟩
+      exact mul_le_mul_of_nonneg_right (by linarith) (norm_nonneg z)
+    refine ⟨hb.trans (hbar.trans ?_), fun hz0 h0 ↦ ?_⟩
     · rw [mul_assoc]
       exact mul_le_mul_of_nonneg_left hdel hκ.le
     · rw [h0, norm_zero] at hdel
       have : 0 < η / 8 * ‖z‖ := by positivity
       linarith
-  · -- The annulus.
-    exact hAk a ha z hz2 hzr
+  · -- The closed annulus.
+    exact (hAk a ha z hz2 hzr).imp_right fun h _ ↦ h
 
 /-- **The changed section is quasiholomorphic on its chart ball.** Let `M` be a Hausdorff
 boundaryless manifold with the metric `g(u, w) = σ(u, J w)` of a compatible pair, `α` a
@@ -133,9 +137,9 @@ every `κ > 0` there is `r₀ > 0` such that, for every `0 < r ≤ r₀`, for `k
 centre `a` where the `(1,0)`-part of `D_k s₁ k` vanishes, the changed section
 `s = s₁ k - c⁻¹ • D.criticalPointCorrection k a r 0 (D.peakPair k a c (s₁ k))` has
 `J.oneZeroPart (powerConnection α k s a) = 0`, and at every `y = (D.chart k a).symm z` with
-`0 < ‖z‖ < r` it satisfies `‖J.zeroOnePart (powerConnection α k s y)‖ ≤
-κ * ‖J.oneZeroPart (powerConnection α k s y)‖` and `J.oneZeroPart (powerConnection α k s y) ≠ 0`.
--/
+`‖z‖ ≤ r` it satisfies `‖J.zeroOnePart (powerConnection α k s y)‖ ≤
+κ * ‖J.oneZeroPart (powerConnection α k s y)‖`, and `J.oneZeroPart (powerConnection α k s y) ≠ 0`
+if moreover `0 < ‖z‖`. -/
 theorem exists_norm_zeroOnePart_le_mul_norm_oneZeroPart_change
     (hg : ∀ (y : M) (v w : TangentSpace I y), inner ℝ v w = σ.eval₂ y v (J y w))
     (hJ : σ.Compatible J) (hα : IsCircleConnectionForm α) (hρ₀ : 0 < ρ₀) {η : ℝ} (hη : 0 < η)
@@ -146,22 +150,22 @@ theorem exists_norm_zeroOnePart_le_mul_norm_oneZeroPart_change
       J.oneZeroPart (powerConnection α k (s₁ k) a) = 0 →
       J.oneZeroPart (powerConnection α k
           (s₁ k - c⁻¹ • D.criticalPointCorrection k a r 0 (D.peakPair k a c (s₁ k))) a) = 0 ∧
-      ∀ z : StdSpace ι, 0 < ‖z‖ → ‖z‖ < r →
+      ∀ z : StdSpace ι, ‖z‖ ≤ r →
         ‖J.zeroOnePart (powerConnection α k
             (s₁ k - c⁻¹ • D.criticalPointCorrection k a r 0 (D.peakPair k a c (s₁ k)))
             ((D.chart k a).symm z))‖ ≤
           κ * ‖J.oneZeroPart (powerConnection α k
             (s₁ k - c⁻¹ • D.criticalPointCorrection k a r 0 (D.peakPair k a c (s₁ k)))
             ((D.chart k a).symm z))‖ ∧
-        J.oneZeroPart (powerConnection α k
+        (0 < ‖z‖ → J.oneZeroPart (powerConnection α k
           (s₁ k - c⁻¹ • D.criticalPointCorrection k a r 0 (D.peakPair k a c (s₁ k)))
-          ((D.chart k a).symm z)) ≠ 0 := by
+          ((D.chart k a).symm z)) ≠ 0) := by
   set n := √(Fintype.card ι)
   have hn : 0 ≤ n := Real.sqrt_nonneg _
   set κ' := κ / (2 * (n + 1))
   have hκ' : 0 < κ' := by positivity
   obtain ⟨r₁, hr₁, hread⟩ :=
-    D.exists_norm_dbarReading_le_mul_norm_delReading_change_of_lt hg hJ hα hρ₀ hη hs htd hc hcs
+    D.exists_norm_dbarReading_le_mul_norm_delReading_change_of_le hg hJ hα hρ₀ hη hs htd hc hcs
       hκ'
   refine ⟨min r₁ 1, lt_min hr₁ one_pos, fun r hr hrr₀ ↦ ?_⟩
   obtain ⟨hrr₁, hr1⟩ := le_min_iff.1 hrr₀
@@ -178,7 +182,7 @@ theorem exists_norm_zeroOnePart_le_mul_norm_oneZeroPart_change
   have hsd : ∀ z : StdSpace ι, ‖z‖ < ρ₀ * √k → DifferentiableAt ℝ (D.reading k a s) z :=
     fun z hz ↦ (D.contDiffAt_reading_sub_smul_criticalPointCorrection_peakPair hk hk0 a hr hr1
       (by linarith) c hs1 hz).differentiableAt one_ne_zero
-  refine ⟨?_, fun z hz0 hzr ↦ ?_⟩
+  refine ⟨?_, fun z hzr ↦ ?_⟩
   · -- The centre: the reading of `∂ s` vanishes at `0`.
     have h0 := D.delReading_sub_smul_criticalPointCorrection_peakPair_zero hk hk0 a hr
       (by linarith) (by linarith) hc (s₁ k)
@@ -187,11 +191,11 @@ theorem exists_norm_zeroOnePart_le_mul_norm_oneZeroPart_change
     rcases hnorm with h | h
     · exact absurd h (Real.rpow_pos_of_pos (by positivity) _).ne'
     · exact (ContinuousLinearMap.opNorm_zero_iff _).1 h
-  -- A point of the punctured ball.
+  -- A point of the closed ball.
   have hz1 : ‖z‖ ≤ 1 := by linarith
   have hzk : z ∈ ball (0 : StdSpace ι) (ρ₀ * √k) := mem_ball_zero_iff.2 (by linarith)
   have hszd := hsd z (mem_ball_zero_iff.1 hzk)
-  obtain ⟨hb, hne⟩ := hreadk a ha z hz0 hzr
+  obtain ⟨hb, hne⟩ := hreadk a ha z hzr
   set t := Bm * ‖z‖ / √k
   have htκ : t ≤ Bm * κk := by
     have hBm : 0 ≤ Bm := le_max_right _ _
@@ -203,7 +207,7 @@ theorem exists_norm_zeroOnePart_le_mul_norm_oneZeroPart_change
   have hsq : √((1 + t) / (1 - t)) ≤ 2 := by
     rw [Real.sqrt_le_left (by norm_num), div_le_iff₀ (by linarith [ht1])]
     linarith [ht0, ht1]
-  refine ⟨?_, fun h0 ↦ hne ?_⟩
+  refine ⟨?_, fun hz0 h0 ↦ hne hz0 ?_⟩
   · -- The bound, carried to `M`.
     have hM := D.norm_zeroOnePart_powerConnection_chart_symm_le_of_delReading hg hα hk hzk hszd
       (by linarith [ht1]) (κ := 2 * κ') (by positivity) (by

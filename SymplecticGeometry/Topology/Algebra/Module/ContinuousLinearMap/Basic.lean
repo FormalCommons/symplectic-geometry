@@ -9,7 +9,7 @@ public import Mathlib.Topology.Algebra.Module.ContinuousLinearMap.Basic
 import Mathlib.Tactic.Abel
 
 /-!
-# Gluing two continuous linear maps along an endomorphism
+# Gluing continuous linear maps along an endomorphism, and maps that vanish together
 
 For continuous linear maps `A B : M →L[R] M₂` and an endomorphism `P : M →L[R] M`, the map
 `A ∘L P + B ∘L (id - P)` is `A` on the vectors that `P` fixes, and it differs from `B` by
@@ -18,9 +18,16 @@ For continuous linear maps `A B : M →L[R] M₂` and an endomorphism `P : M →
 The holonomic approximation over a cube uses it with `A = fderiv ℝ f x`, `B = G x` and `P` the
 projection onto the vectors in some of the coordinate directions.
 
+The file also has a criterion for two continuous linear maps to vanish together: for
+`A : V →L[S] F`, `L : W →L[S] G` and a surjective map `d : V → W` such that `A v` is zero exactly
+when `L (d v)` is, `A` is zero exactly when `L` is. A typical `d` is the derivative of a chart, `A`
+a form on a tangent space and `L` its reading in the chart.
+
 ## Main results
 
-* `ContinuousLinearMap.comp_add_comp_id_sub_sub`: the difference with `B` is `(A - B) ∘L P`.-/
+* `ContinuousLinearMap.comp_add_comp_id_sub_sub`: the difference with `B` is `(A - B) ∘L P`.
+* `ContinuousLinearMap.eq_zero_iff_of_apply_eq_zero_iff_of_surjective`: `A = 0 ↔ L = 0` when `d`
+  is surjective and `A v = 0 ↔ L (d v) = 0` for every `v`.-/
 
 public section
 
@@ -35,6 +42,21 @@ theorem comp_add_comp_id_sub_sub (A B : M →L[R] M₂) (P : M →L[R] M) :
     A ∘L P + B ∘L (ContinuousLinearMap.id R M - P) - B = (A - B) ∘L P := by
   rw [comp_sub, comp_id, sub_comp]
   abel
+
+section EqZero
+
+variable {S V W F G : Type*} [Semiring S] [AddCommMonoid V] [Module S V] [TopologicalSpace V]
+  [AddCommMonoid W] [Module S W] [TopologicalSpace W] [AddCommMonoid F] [Module S F]
+  [TopologicalSpace F] [AddCommMonoid G] [Module S G] [TopologicalSpace G]
+
+/-- If `d` is surjective and, for every `v`, `A v` vanishes exactly when `L (d v)` does, then `A`
+is zero if and only if `L` is. -/
+theorem eq_zero_iff_of_apply_eq_zero_iff_of_surjective {A : V →L[S] F} {L : W →L[S] G}
+    {d : V → W} (hsurj : Function.Surjective d) (h : ∀ v, A v = 0 ↔ L (d v) = 0) :
+    A = 0 ↔ L = 0 := by
+  simp only [ContinuousLinearMap.ext_iff, zero_apply, hsurj.forall, h]
+
+end EqZero
 
 end ContinuousLinearMap
 
