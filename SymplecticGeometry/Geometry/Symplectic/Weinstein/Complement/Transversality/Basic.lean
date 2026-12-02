@@ -59,6 +59,9 @@ is the map whose transversality to zero Giroux's Lemmas 14 and 15 study.
   Once `k` is large, this holds at every `z` with `‖z‖ ≤ 2`
   (`RescaledUnitaryCharts.eventually_mem_ball_and_norm_chartPushforward_sub_lt_one`, in
   `AsymptoticallyHolomorphic/RescaledChart/Unitary.lean`).
+* `SymplecticGeometry.RescaledUnitaryCharts.delReading_zero_eq_zero_iff`: for `ρ₀ > 0` and
+  `k ≠ 0`, the case `z = 0`: the reading of `∂ s` vanishes at the centre exactly when the
+  `(1,0)`-part of `D_k s` vanishes at `x`, since `J_0 = J₀`.
 * `SymplecticGeometry.RescaledUnitaryCharts.norm_delReading_zero`: for the metric of `(σ, J)`,
   the norm of the reading of `∂ s` at the centre is `(2π k)^(-1/2)` times the norm of the
   `(1,0)`-part of `D_k s` at `x`, from
@@ -303,11 +306,8 @@ theorem delReading_zero_eq_zero_iff (hα : IsCircleConnectionForm α) (hρ₀ : 
     (hk : k₀ ≤ k) (hk0 : k ≠ 0) {x : M} {s : Π y, PowerBundle P k y}
     (hs : DifferentiableAt ℝ (D.reading k x s) 0) :
     D.delReading k x s 0 = 0 ↔ J.oneZeroPart (powerConnection α k s x) = 0 := by
-  have h0 : (0 : StdSpace ι) ∈ ball 0 (ρ₀ * √k) := mem_ball_self (by
-    have : (0 : ℝ) < k := by exact_mod_cast Nat.pos_of_ne_zero hk0
-    positivity)
-  rw [D.delReading_eq_zero_iff hα hk h0 hs (by simp [D.chartPushforward_zero_eq hk x]),
-    D.chart_symm_zero hk]
+  rw [D.delReading_eq_zero_iff hα hk (zero_mem_ball hρ₀ hk0) hs
+    (by simp [D.chartPushforward_zero_eq hk x]), D.chart_symm_zero hk]
 
 /-- **The reading of `∂ s` at the centre as an operator norm.** For `k₀ ≤ k`, the norm of the
 reading of `∂ s` in the chart centred at `x`, at `0`, is the operator norm of the model `∂` for
@@ -548,8 +548,7 @@ theorem exists_abs_delTransversalityQuantity_add_sub_le_jetNorm [I.Boundaryless]
         C * D.jetNorm k 2 t x := by
   obtain ⟨C, hC0, hC⟩ := D.exists_jetNormAt_delReading_le 1
   refine ⟨C, hC0, fun {k} hk hk0 x s t hs ht ↦ ?_⟩
-  have hz : (0 : StdSpace ι) ∈ ball 0 (ρ₀ * √k) :=
-    mem_ball_self (mul_pos hρ₀ (Real.sqrt_pos.2 (by exact_mod_cast Nat.pos_of_ne_zero hk0)))
+  have hz : (0 : StdSpace ι) ∈ ball 0 (ρ₀ * √k) := zero_mem_ball hρ₀ hk0
   have h0 : (0 : StdSpace ι) ∈ (D.chart k x).target := D.ball_subset_target hk x hz
   -- Near `0` both readings are differentiable, so the reading of `∂` is additive there.
   have hadd : D.delReading k x (s + t) =ᶠ[nhds 0] D.delReading k x s + D.delReading k x t := by

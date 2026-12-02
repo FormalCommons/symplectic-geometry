@@ -175,7 +175,7 @@ theorem quotientReading_peakPair_eventuallyEq (hρ₀ : 0 < ρ₀) {k : ℕ} (hk
     rw [norm_zero]
     exact Real.rpow_pos_of_pos hkpos _
   exact ((D.quotientReading_peakPair_eqOn hk a c s).eventuallyEq_of_mem
-    (isOpen_ball.mem_nhds (mem_ball_self (mul_pos hρ₀ (Real.sqrt_pos.2 hkpos))))).trans
+    (isOpen_ball.mem_nhds (zero_mem_ball hρ₀ hk0))).trans
     (div_peakFunction_eventuallyEq k (fun y ↦ c * D.reading k a s y) h6)
 
 /-- **The peak section has no zero on the unit ball.** For `k₀ ≤ k` with `k ≠ 0`, the reading at

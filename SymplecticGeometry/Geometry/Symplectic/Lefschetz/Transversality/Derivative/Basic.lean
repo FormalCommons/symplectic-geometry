@@ -821,9 +821,7 @@ theorem exists_abs_quotientDelTransversalityQuantity_add_sub_le_jetNorm [I.Bound
   set t₁ := D.reading k y fun y ↦ (t y).1
   set t₂ := D.reading k y fun y ↦ (t y).2
   set Jp := J.chartPushforward (D.chart k y).toOpenPartialHomeomorph
-  have h0 : (0 : StdSpace ι) ∈ Metric.ball 0 (ρ₀ * √k) := by
-    have : (0 : ℝ) < k := by exact_mod_cast Nat.pos_of_ne_zero hk0
-    exact Metric.mem_ball_self (by positivity)
+  have h0 : (0 : StdSpace ι) ∈ Metric.ball 0 (ρ₀ * √k) := zero_mem_ball hρ₀ hk0
   have hz := D.zero_mem_chart_target hk y
   have hJc : ContDiffAt ℝ 1 Jp 0 :=
     (J.contDiffAt_chartPushforward (D.chart k y) hz).of_le (by simp)

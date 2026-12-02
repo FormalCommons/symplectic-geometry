@@ -527,8 +527,7 @@ theorem norm_zeroOnePart_powerConnection_apply
     (v : TangentSpace I x) :
     ‖J.zeroOnePart (powerConnection α k s x) v‖ =
       ‖D.dbarReading k x s 0 (mvfderiv I (D.chart k x) x v)‖ := by
-  have hz : (0 : StdSpace ι) ∈ ball 0 (ρ₀ * √k) :=
-    mem_ball_self (by positivity)
+  have hz : (0 : StdSpace ι) ∈ ball 0 (ρ₀ * √k) := zero_mem_ball hρ₀ hk0
   have h := D.zeroOnePart_powerConnection_chart_symm_apply hα hk hz hs
     (mvfderiv I (D.chart k x) x v)
   rw [D.mfderiv_chart_symm_zero_apply_mvfderiv_apply hk x, D.chart_symm_zero hk x] at h
@@ -557,8 +556,7 @@ theorem frameEquiv_oneZeroPart_powerConnection_apply
     (v : TangentSpace I x) :
     PowerBundle.frameEquiv (D.frame k x x) (J.oneZeroPart (powerConnection α k s x) v) =
       modelDel (D.reading k x s) 0 (mvfderiv I (D.chart k x) x v) := by
-  have hz : (0 : StdSpace ι) ∈ ball 0 (ρ₀ * √k) :=
-    mem_ball_self (by positivity)
+  have hz : (0 : StdSpace ι) ∈ ball 0 (ρ₀ * √k) := zero_mem_ball hρ₀ hk0
   have h := D.oneZeroPart_powerConnection_chart_symm_apply hα hk hz hs
     (mvfderiv I (D.chart k x) x v)
   rw [D.mfderiv_chart_symm_zero_apply_mvfderiv_apply hk x, D.chart_symm_zero hk x,
