@@ -641,6 +641,14 @@ theorem mem_fiberClosure_comp_val_iff {f : X → Y} {x : X} :
   rw [mem_fiberClosure_iff]
   simp only [Finset.mem_complOpens, exists_prop]
 
+/-- With an empty base locus, the fibre closure of `π` over `t` is the fibre of `π` over `t`,
+read in `X`. -/
+theorem fiberClosure_empty (π : (∅ : Finset X).complOpens → Y) (t : Y) :
+    fiberClosure ∅ π t =
+      (fun x ↦ π ⟨x, Finset.mem_complOpens.2 (Finset.notMem_empty x)⟩) ⁻¹' {t} := by
+  ext x
+  simp [mem_fiberClosure_iff]
+
 /-- The closure of a fibre of a continuous map on the complement of a finite set is closed. -/
 theorem isClosed_fiberClosure [TopologicalSpace Y] [T1Space Y] (hπ : Continuous π) (t : Y) :
     IsClosed (fiberClosure B π t) := by

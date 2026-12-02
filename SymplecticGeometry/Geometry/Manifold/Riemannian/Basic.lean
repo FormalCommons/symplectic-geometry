@@ -9,6 +9,7 @@ public import Mathlib.Geometry.Manifold.MFDeriv.NormedSpace
 public import TauCeti.Geometry.Manifold.Riemannian.Basic
 import Mathlib.Analysis.Normed.Module.RCLike.Basic
 import Mathlib.Topology.Order.Compact
+import TauCeti.Geometry.Manifold.Riemannian.DerivativeBound
 
 /-!
 # Norms of differentials, and uniform bounds on a compact set
@@ -29,10 +30,17 @@ standard Riemannian metric, `norm_mfderiv_apply_eq_norm_mvfderiv_apply` computes
 `norm_tangentSpace_vectorSpace`; Tau Ceti states the same comparison for inner products as
 `TauCeti.Manifold.inner_mfderiv_eq_inner_mvfderiv`.
 
+For such a function, `C¹` at each point of a compact set `K` of a manifold with a continuous
+Riemannian metric, `IsCompact.exists_pos_bound_norm_mvfderiv` bounds `‖mvfderiv I f x‖` on `K`.
+It reads Tau Ceti's `IsCompact.exists_pos_bound_norm_mfderiv`, for the standard metric on `F`,
+through the comparison above.
+
 ## Main results
 
 * `norm_mfderiv_apply_eq_norm_mvfderiv_apply`: the norm of the differential of a function with
   values in a real inner product space is the norm of its derivative read in that space.
+* `IsCompact.exists_pos_bound_norm_mvfderiv`: the derivative of a `C¹` function with values in
+  a real inner product space is bounded on a compact set.
 * `ContMDiffOn.exists_norm_mfderiv_le_mul_norm`: the differential of a `C¹` map is bounded on a
   compact subset of its open domain.
 * `ContMDiffOn.exists_pos_mul_norm_le_norm_mfderiv`: where the differential is injective on a
@@ -117,5 +125,31 @@ theorem exists_pos_mul_norm_le_norm_mfderiv (hf : ContMDiffOn 𝓘(ℝ, F) I n f
     (mfderiv 𝓘(ℝ, F) I f y₀ : F →L[ℝ] TangentSpace I (f y₀))).1 (hinj y₀ hy₀) u₀ h
 
 end ContMDiffOn
+
+section Compact
+
+variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+  {H : Type*} [TopologicalSpace H] {I : ModelWithCorners ℝ E H}
+  {M : Type*} [TopologicalSpace M] [ChartedSpace H M] [IsManifold I 1 M]
+  [RiemannianBundle (fun x : M ↦ TangentSpace I x)]
+  [IsContinuousRiemannianBundle E (fun x : M ↦ TangentSpace I x)]
+  {F : Type*} [NormedAddCommGroup F] [InnerProductSpace ℝ F]
+
+/-- The derivative `mvfderiv I f` of a function `f` with values in a real inner product space,
+`C¹` at each point of a compact set `K`, is bounded on `K`, for the Riemannian norm on the tangent
+spaces of the source. -/
+theorem IsCompact.exists_pos_bound_norm_mvfderiv {f : M → F} {K : Set M} (hK : IsCompact K)
+    (hf : ∀ x ∈ K, ContMDiffAt I 𝓘(ℝ, F) 1 f x) :
+    ∃ C > 0, ∀ x ∈ K, ‖mvfderiv I f x‖ ≤ C := by
+  -- The standard metric on the tangent spaces of `F` is continuous.
+  let := IsContMDiffRiemannianBundle.toIsContinuousRiemannianBundle (IB := 𝓘(ℝ, F)) (n := ω)
+    (F := F) (V := fun y : F ↦ TangentSpace 𝓘(ℝ, F) y)
+  obtain ⟨C, hC, hfC⟩ := hK.exists_pos_bound_norm_mfderiv hf
+  refine ⟨C, hC, fun x hx ↦ ContinuousLinearMap.opNorm_le_bound _ hC.le fun v ↦ ?_⟩
+  rw [← norm_mfderiv_apply_eq_norm_mvfderiv_apply]
+  exact (ContinuousLinearMap.le_opNorm _ v).trans
+    (mul_le_mul_of_nonneg_right (hfC x hx) (norm_nonneg v))
+
+end Compact
 
 end
