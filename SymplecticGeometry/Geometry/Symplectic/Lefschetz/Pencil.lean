@@ -60,10 +60,13 @@ so that the sum starts from `M` with the volume orientation of `σ`
   computed from the fibration (`SymplecticGeometry.IsLefschetzFibration.eulerChar_eq`) with the
   one computed from the connected sum (`SymplecticGeometry.IsReversedProjectiveSum.eulerChar_eq`),
   and uses the genus of the fibre closures (`SymplecticGeometry.two_mul_genus_sub_two`).
-* `SymplecticGeometry.IsNormalizedBaseData.isConnected_fiberClosure_of_isConnected`: if one
-  fibre closure of the pencil over a regular value is connected, all of them are, since they are
-  homeomorphic to regular fibres of the fibration on the blowup, which are homeomorphic to one
-  another (`SymplecticGeometry.IsLefschetzFibration.nonempty_homeomorph_fiber`).
+* `SymplecticGeometry.IsNormalizedBaseData.isConnected_fiberClosure_of_isConnected`: for `M`
+  modelled on any four-dimensional real space, if one fibre closure of the pencil over a regular
+  value is connected, all of them are, since they are homeomorphic to regular fibres of the
+  fibration on the blowup of
+  `SymplecticGeometry.IsNormalizedBaseData.exists_blowup_isLefschetzFibration_of_finrank_eq_four`,
+  which are homeomorphic to one another
+  (`SymplecticGeometry.IsLefschetzFibration.nonempty_homeomorph_fiber`).
 * `SymplecticGeometry.exists_isLefschetzPencil`: Donaldson's theorem in dimension four. For an
   integral lift `a` of `[σ]` on a closed connected symplectic four-manifold and all large `k`,
   the pencils of `SymplecticGeometry.eventually_exists_isLefschetzPencil_of_integral` have
@@ -491,25 +494,6 @@ theorem card_criticalPoints [FiniteDimensional ℝ F] [I.Boundaryless] [FiniteCW
 
 end CriticalPoints
 
-/-- **Every regular fibre closure of a pencil is connected once one is.** Let `M` be a compact
-connected Hausdorff four-manifold, modelled on `Fin 2 → ℂ`, `σ` symplectic, and `π` a Lefschetz
-pencil for `(σ, J)` with base locus `B` and normalized base data. If the fibre closure of `π`
-over one regular value `t₀` of `π` is connected, then so is the fibre closure over every regular
-value `t` of `π`. -/
-theorem IsNormalizedBaseData.isConnected_fiberClosure_of_isConnected {M : Type}
-    [TopologicalSpace M] [ChartedSpace (Fin 2 → ℂ) M] [IsManifold 𝓘(ℝ, Fin 2 → ℂ) ∞ M] [T2Space M]
-    [CompactSpace M] [ConnectedSpace M] {σ : SmoothTwoForm 𝓘(ℝ, Fin 2 → ℂ) M} {B : Finset M}
-    {π : B.complOpens → ℙ ℂ (Fin 2 → ℂ)} {J : SmoothAlmostComplexStructure 𝓘(ℝ, Fin 2 → ℂ) M}
-    {δ : ℝ} {ψ : M → StdSpace (Fin 2) → M} {g : M → GL (Fin 2) ℂ} (hσ : σ.IsSymplectic)
-    (hP : IsLefschetzPencil σ J B π) (hD : IsNormalizedBaseData σ J B π δ ψ g)
-    {t₀ t : ℙ ℂ (Fin 2 → ℂ)} (ht₀ : IsRegularValue 𝓘(ℝ, Fin 2 → ℂ) 𝓘(ℝ, Fin 1 → ℂ) π t₀)
-    (ht : IsRegularValue 𝓘(ℝ, Fin 2 → ℂ) 𝓘(ℝ, Fin 1 → ℂ) π t)
-    (hconn : IsConnected (fiberClosure B π t₀)) : IsConnected (fiberClosure B π t) := by
-  obtain ⟨X, _, _, _, _, _, _, σ', J', π', β, -, -, hπ', -, ⟨E, hβ, hπ⟩, hcrit, hfib, -⟩ :=
-    hD.exists_blowup_isLefschetzFibration hσ hP
-  exact SymplecticGeometry.isConnected_fiberClosure_of_isConnected hπ' hβ.image_eq hπ hcrit.mapsTo
-    ((hfib t₀).elim fun e _ ↦ ⟨e⟩) ((hfib t).elim fun e _ ↦ ⟨e⟩) ht₀ ht hconn
-
 section Milestone
 
 open Module CategoryTheory MonoidalCategory
@@ -520,6 +504,23 @@ variable {E M : Type} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensio
   {I : ModelWithCorners ℝ E E} [I.Boundaryless] [TopologicalSpace M] [ChartedSpace E M]
   [IsManifold I ∞ M] [CompactSpace M] [T2Space M] [ConnectedSpace M]
   {E' : Type} [NormedAddCommGroup E'] [NormedSpace ℝ E'] [FiniteDimensional ℝ E']
+
+/-- **Every regular fibre closure of a pencil is connected once one is.** Let `M` be a compact
+connected Hausdorff manifold modelled on a boundaryless model `I` of a four-dimensional real space
+`E`, `σ` symplectic, and `π` a Lefschetz pencil for `(σ, J)` with base locus `B` and normalized
+base data. If the fibre closure of `π` over one regular value `t₀` of `π` is connected, then so
+is the fibre closure over every regular value `t` of `π`. -/
+theorem IsNormalizedBaseData.isConnected_fiberClosure_of_isConnected (hE : finrank ℝ E = 4)
+    {σ : SmoothTwoForm I M} {B : Finset M} {π : B.complOpens → ℙ ℂ (Fin 2 → ℂ)}
+    {J : SmoothAlmostComplexStructure I M} {δ : ℝ} {ψ : M → StdSpace (Fin 2) → M}
+    {g : M → GL (Fin 2) ℂ} (hσ : σ.IsSymplectic) (hP : IsLefschetzPencil σ J B π)
+    (hD : IsNormalizedBaseData σ J B π δ ψ g) {t₀ t : ℙ ℂ (Fin 2 → ℂ)}
+    (ht₀ : IsRegularValue I 𝓘(ℝ, Fin 1 → ℂ) π t₀) (ht : IsRegularValue I 𝓘(ℝ, Fin 1 → ℂ) π t)
+    (hconn : IsConnected (fiberClosure B π t₀)) : IsConnected (fiberClosure B π t) := by
+  obtain ⟨X, _, _, _, _, _, _, σ', J', π', β, -, -, hπ', -, ⟨S, hβ, hπ⟩, hcrit, hfib, -⟩ :=
+    hD.exists_blowup_isLefschetzFibration_of_finrank_eq_four hE hσ hP
+  exact SymplecticGeometry.isConnected_fiberClosure_of_isConnected hπ' hβ.image_eq hπ hcrit.mapsTo
+    ((hfib t₀).elim fun e _ ↦ ⟨e⟩) ((hfib t).elim fun e _ ↦ ⟨e⟩) ht₀ ht hconn
 
 /-- **Donaldson's Lefschetz pencils in dimension four.** Let `(M, σ)` be a closed connected
 symplectic four-manifold, modelled on `E`, let `a ∈ H²(M; ℤ)` (with `ULift ℤ` values) be an
@@ -605,8 +606,7 @@ theorem exists_isLefschetzPencil (hE : finrank ℝ E = 4) (hE' : finrank ℝ E' 
     hsum⟩ := hD.exists_blowup_isLefschetzFibration_of_finrank_eq_four hE hσ hP
   -- Every regular fibre closure is connected, since the one over `[0 : 1]` is.
   have hconn : ∀ t, IsRegularValue I 𝓘(ℝ, Fin 1 → ℂ) π t → IsConnected (fiberClosure B π t) :=
-    fun t ht ↦ isConnected_fiberClosure_of_isConnected hπ' hβ.image_eq hπ hcrit.mapsTo
-      ((hfib _).elim fun e _ ↦ ⟨e⟩) ((hfib t).elim fun e _ ↦ ⟨e⟩) ht₁ ht hconn₁.isConnected
+    fun t ht ↦ hD.isConnected_fiberClosure_of_isConnected hE hσ hP ht₁ ht hconn₁.isConnected
   refine ⟨J', B, π, by rw [hcard, mul_comm], hP, fun t ht ↦ ?_, X, inferInstance, inferInstance,
     inferInstance, inferInstance, inferInstance, inferInstance, σ', J'', π', β, hσ', hJ'', hπ',
     ⟨S, hβ, hπ⟩, hsum, ?_⟩
