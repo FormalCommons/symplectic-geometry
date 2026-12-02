@@ -29,6 +29,10 @@ This file collects smooth functions of one real variable built from `Real.smooth
 `Real.smoothTransition` itself are in
 `SymplecticGeometry/Analysis/SpecialFunctions/SmoothTransition/Deriv.lean`.
 
+For reals `a < b`, the smooth step `SymplecticGeometry.smoothStep a b`, the map
+`t ↦ smoothTransition ((t - a) / (b - a))`, is a smooth monotone function with values in `[0, 1]`
+that is `0` up to `a`, positive after `a`, and `1` from `b` on; its derivative vanishes up to `a`.
+
 For a function `G` of class `C^n`, the product `t ↦ expNegInvGlue (t - t₀) * exp (G t)` is of
 class `C^n` (`expNegInvGlue.contDiff_sub_mul_exp`), and where `G` has derivative `G'` at `t`, its
 derivative there is `expNegInvGlue (t - t₀) * exp (G t) * ((t - t₀)⁻¹ ^ 2 + G')`
@@ -449,6 +453,60 @@ namespace SymplecticGeometry
 
 open Filter Topology
 open scoped ContDiff
+
+/-! ### The smooth step between two reals -/
+
+/-- The smooth step between two reals `a` and `b`: the function
+`t ↦ Real.smoothTransition ((t - a) / (b - a))`, which for `a < b` is `0` on `(-∞, a]`, `1` on
+`[b, ∞)`, and nondecreasing in between. -/
+noncomputable def smoothStep (a b t : ℝ) : ℝ :=
+  Real.smoothTransition ((t - a) / (b - a))
+
+theorem smoothStep_def (a b t : ℝ) :
+    smoothStep a b t = Real.smoothTransition ((t - a) / (b - a)) :=
+  (rfl)
+
+/-- For `a ≤ b`, the smooth step from `a` to `b` is `0` on `(-∞, a]`. -/
+theorem smoothStep_of_le {a b t : ℝ} (hab : a ≤ b) (ht : t ≤ a) : smoothStep a b t = 0 :=
+  Real.smoothTransition.zero_of_nonpos
+    (div_nonpos_of_nonpos_of_nonneg (sub_nonpos.2 ht) (sub_nonneg.2 hab))
+
+/-- For `a < b`, the smooth step from `a` to `b` is `1` on `[b, ∞)`. -/
+theorem smoothStep_of_ge {a b t : ℝ} (hab : a < b) (ht : b ≤ t) : smoothStep a b t = 1 :=
+  Real.smoothTransition.one_of_one_le ((one_le_div (sub_pos.2 hab)).2 (sub_le_sub_right ht a))
+
+theorem smoothStep_nonneg (a b t : ℝ) : 0 ≤ smoothStep a b t :=
+  Real.smoothTransition.nonneg _
+
+theorem smoothStep_le_one (a b t : ℝ) : smoothStep a b t ≤ 1 :=
+  Real.smoothTransition.le_one _
+
+/-- For `a < b`, the smooth step from `a` to `b` is positive on `(a, ∞)`. -/
+theorem smoothStep_pos {a b t : ℝ} (hab : a < b) (ht : a < t) : 0 < smoothStep a b t :=
+  Real.smoothTransition.pos_of_pos (div_pos (sub_pos.2 ht) (sub_pos.2 hab))
+
+/-- For `a ≤ b`, the smooth step from `a` to `b` is monotone. -/
+theorem monotone_smoothStep {a b : ℝ} (hab : a ≤ b) : Monotone (smoothStep a b) :=
+  Real.smoothTransition.monotone.comp fun _ _ hst ↦
+    div_le_div_of_nonneg_right (sub_le_sub_right hst a) (sub_nonneg.2 hab)
+
+theorem contDiff_smoothStep {n : ℕ∞} (a b : ℝ) : ContDiff ℝ n (smoothStep a b) :=
+  Real.smoothTransition.contDiff.comp ((contDiff_id.sub contDiff_const).div_const _)
+
+/-- For `a ≤ b`, the derivative of the smooth step from `a` to `b` is `0` on `(-∞, a]`, where
+the step attains its minimum `0`. -/
+theorem deriv_smoothStep_of_le {a b t : ℝ} (hab : a ≤ b) (ht : t ≤ a) :
+    deriv (smoothStep a b) t = 0 :=
+  IsLocalMin.deriv_eq_zero <| .of_forall fun s ↦ by
+    rw [smoothStep_of_le hab ht]
+    exact smoothStep_nonneg a b s
+
+/-- For `a ≤ b`, the smooth step from `a` to `b` has derivative `0` at every point of
+`(-∞, a]`. -/
+theorem hasDerivAt_smoothStep_of_le {a b t : ℝ} (hab : a ≤ b) (ht : t ≤ a) :
+    HasDerivAt (smoothStep a b) 0 t := by
+  simpa [deriv_smoothStep_of_le hab ht] using
+    ((contDiff_smoothStep (n := 1) a b).differentiable one_ne_zero t).hasDerivAt
 
 /-- A smooth map `ℝ → ℝ` that is the identity on the closed interval `[a, b]`, takes its values
 in the open interval `(a - ε, b + ε)`, and is equal to the midpoint `(a + b) / 2` outside that

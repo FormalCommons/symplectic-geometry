@@ -8,8 +8,8 @@ module
 public import SymplecticGeometry.Geometry.Symplectic.Liouville.Completion
 public import SymplecticGeometry.Geometry.Symplectic.Weinstein.Basic
 import Mathlib.Analysis.Calculus.Deriv.Slope
-import Mathlib.Analysis.SpecialFunctions.SmoothTransition
 import Mathlib.Topology.Maps.Proper.CompactlyGenerated
+import SymplecticGeometry.Analysis.SpecialFunctions.SmoothTransition.Basic
 import SymplecticGeometry.Geometry.Manifold.Boundary.Interior
 import SymplecticGeometry.Geometry.Manifold.Flow.BandCrossing
 import SymplecticGeometry.Geometry.Symplectic.Liouville.Domain
@@ -47,11 +47,12 @@ under the collar map `Φ`, for a small `δ`: the inclusion of the compact `W` in
 a closed embedding, and the tube lemma `IsCompact.eventually_forall_of_forall_eventually` applies
 to the end map. Along the lines of `Φ`, which are integral curves of `Y`, `g (s, x) = f (Φ (s, x))`
 then has `∂_s g > a`, so the growth bound `IsMIntegralCurveOn.apply_le_add_mul`, applied to `-f`,
-gives `g (s, x) ≤ c + a s ≤ c + ε (eˢ − 1)` for `0 < ε ≤ a`. With a smooth
-nondecreasing cutoff `ρ` made from `Real.smoothTransition`, `0` for `s ≤ -δ` and `1` for
-`s ≥ -δ / 2`, the function `(1 − ρ) g + ρ (c + ε (eˢ − 1))` on the end, and `f` elsewhere, is the
-required `F`. Its smoothness and its derivative along `Ŷ` are read on the two pieces of the
-completion: on the end through `IsStrongFilling.contMDiffAt_completionEnd_iff_of_eventuallyEq` and
+gives `g (s, x) ≤ c + a s ≤ c + ε (eˢ − 1)` for `0 < ε ≤ a`. With the smooth
+nondecreasing cutoff `ρ = SymplecticGeometry.smoothStep (-δ) (-δ / 2)`, `0` for `s ≤ -δ` and
+`1` for `s ≥ -δ / 2`, the function `(1 − ρ) g + ρ (c + ε (eˢ − 1))` on the end, and `f`
+elsewhere, is the required `F`. Its smoothness and its derivative along `Ŷ` are read on the two
+pieces of the completion: on the end through
+`IsStrongFilling.contMDiffAt_completionEnd_iff_of_eventuallyEq` and
 `IsStrongFilling.mvfderiv_completionField_completionEnd_of_eventuallyEq`, as for the function
 cutting out `W` in `SymplecticGeometry.Geometry.Symplectic.Liouville.Domain`, and on `W` through
 the local diffeomorphism `IsStrongFilling.isLocalDiffeomorphAt_toCompletion`.
@@ -88,29 +89,7 @@ variable {σ : SmoothTwoForm (𝓡∂ (n + 1)) W} {Y : (x : W) → TangentSpace 
 
 namespace IsWeinsteinDomain
 
-/-! ### The cutoff and the function on the end -/
-
-/-- The cutoff in the Liouville time: `0` for `s ≤ -δ` and `1` for `s ≥ -δ / 2`. -/
-private noncomputable def cutoff (δ s : ℝ) : ℝ := Real.smoothTransition ((s + δ) / (δ / 2))
-
-private theorem cutoff_of_le {δ s : ℝ} (hδ : 0 < δ) (hs : s ≤ -δ) : cutoff δ s = 0 :=
-  Real.smoothTransition.zero_of_nonpos (div_nonpos_of_nonpos_of_nonneg (by linarith) (by linarith))
-
-private theorem cutoff_of_ge {δ s : ℝ} (hδ : 0 < δ) (hs : -δ / 2 ≤ s) : cutoff δ s = 1 :=
-  Real.smoothTransition.one_of_one_le (by rw [le_div_iff₀ (by linarith)]; linarith)
-
-private theorem cutoff_nonneg (δ s : ℝ) : 0 ≤ cutoff δ s :=
-  Real.smoothTransition.nonneg _
-
-private theorem cutoff_le_one (δ s : ℝ) : cutoff δ s ≤ 1 :=
-  Real.smoothTransition.le_one _
-
-private theorem contDiff_cutoff (δ : ℝ) : ContDiff ℝ ∞ (cutoff δ) :=
-  Real.smoothTransition.contDiff.comp (by fun_prop)
-
-private theorem monotone_cutoff {δ : ℝ} (hδ : 0 < δ) : Monotone (cutoff δ) :=
-  Real.smoothTransition.monotone.comp fun _ _ hst ↦
-    div_le_div_of_nonneg_right (by linarith) (by linarith)
+/-! ### The function on the end -/
 
 variable (h : IsStrongFilling σ univ Y)
 
@@ -118,7 +97,8 @@ variable (h : IsStrongFilling σ univ Y)
 `s ≤ -ε₀`, outside the collar, are junk. -/
 private noncomputable def endFunction (f : W → ℝ) (c ε δ : ℝ)
     (q : ℝ × (𝓡∂ (n + 1)).boundary W) : ℝ :=
-  (1 - cutoff δ q.1) * f (h.collarFlow q) + cutoff δ q.1 * (c + ε * (Real.exp q.1 - 1))
+  (1 - smoothStep (-δ) (-δ / 2) q.1) * f (h.collarFlow q) +
+    smoothStep (-δ) (-δ / 2) q.1 * (c + ε * (Real.exp q.1 - 1))
 
 open scoped Classical in
 /-- The function on the completion: `endFunction` on the image of `(-2δ, ∞) × ∂W`, and `f`
@@ -132,7 +112,7 @@ variable {h} {ε δ : ℝ}
 
 private theorem endFunction_of_ge (hδ : 0 < δ) {q : ℝ × (𝓡∂ (n + 1)).boundary W}
     (hq : -δ / 2 ≤ q.1) : endFunction h f c ε δ q = c + ε * (Real.exp q.1 - 1) := by
-  rw [endFunction, cutoff_of_ge hδ hq]
+  rw [endFunction, smoothStep_of_ge (by linarith) hq]
   ring
 
 private theorem completionFunction_completionEnd (hδ : 2 * δ < h.collarWidth)
@@ -167,7 +147,8 @@ private theorem completionFunction_toCompletion (hδ0 : 0 < δ) (hδ : 2 * δ < 
     obtain ⟨hq0, hpΦ⟩ := (h.completionEnd_eq_toCompletion_iff
       (by linarith [show -(2 * δ) < q.1 from hq.1])).1 hqp
     have hqδ : q.1 ≤ -δ := le_of_not_gt fun hqδ ↦ hp ⟨q, ⟨⟨hqδ, hq0⟩, trivial⟩, hpΦ.symm⟩
-    rw [← hqp, completionFunction_completionEnd hδ hq, endFunction, cutoff_of_le hδ0 hqδ, ← hpΦ]
+    rw [← hqp, completionFunction_completionEnd hδ hq, endFunction,
+      smoothStep_of_le (by linarith) hqδ, ← hpΦ]
     ring
   · exact completionFunction_toCompletion_of_not hz
 
@@ -248,8 +229,8 @@ private theorem contMDiffAt_endFunction (hW : IsWeinsteinDomain σ Y f c) (hδ0 
       (isOpen_Ioo.prod isOpen_univ).mem_nhds ⟨⟨by linarith [show -(2 * δ) < q.1 from hq.1], hq0⟩,
         trivial⟩
     have hρ : ContMDiff (𝓘(ℝ).prod (𝓡 n)) 𝓘(ℝ) ∞
-        fun q : ℝ × (𝓡∂ (n + 1)).boundary W ↦ cutoff δ q.1 :=
-      (contDiff_cutoff δ).contMDiff.comp contMDiff_fst
+        fun q : ℝ × (𝓡∂ (n + 1)).boundary W ↦ smoothStep (-δ) (-δ / 2) q.1 :=
+      (contDiff_smoothStep (-δ) (-δ / 2)).contMDiff.comp contMDiff_fst
     have hg : ContMDiffOn (𝓘(ℝ).prod (𝓡 n)) 𝓘(ℝ) ∞ (fun q ↦ f (h.collarFlow q))
         (Ioo (-h.collarWidth) 0 ×ˢ univ) :=
       hW.contMDiff.comp_contMDiffOn h.contMDiffOn_collarFlow
@@ -272,14 +253,15 @@ private theorem exists_hasDerivAt_endFunction (hW : IsWeinsteinDomain σ Y f c) 
   have hk : ∀ t, HasDerivAt (fun t ↦ c + ε * (Real.exp t - 1)) (ε * Real.exp t) t := fun t ↦ by
     simpa using (((Real.hasDerivAt_exp t).sub_const 1).const_mul ε).const_add c
   rcases lt_or_ge s 0 with hs0 | hs0
-  · have hρd : HasDerivAt (cutoff δ) (deriv (cutoff δ) s) s :=
-      ((contDiff_cutoff δ).differentiable (by simp) s).hasDerivAt
+  · have hρd : HasDerivAt (smoothStep (-δ) (-δ / 2)) (deriv (smoothStep (-δ) (-δ / 2)) s) s :=
+      ((contDiff_smoothStep (n := 1) (-δ) (-δ / 2)).differentiable one_ne_zero s).hasDerivAt
     have hg := h.hasDerivAt_comp_collarFlow ⟨by linarith, hs0⟩ x
       (hW.contMDiff.mdifferentiable (by simp) _)
     have hd := ((hρd.const_sub 1).mul hg).add (hρd.mul (hk s))
     refine ⟨_, ?_, hd⟩
-    have hρ1 := cutoff_le_one δ s
-    have hρ' : 0 ≤ deriv (cutoff δ) s := (monotone_cutoff hδ0).deriv_nonneg
+    have hρ1 := smoothStep_le_one (-δ) (-δ / 2) s
+    have hρ' : 0 ≤ deriv (smoothStep (-δ) (-δ / 2)) s :=
+      (monotone_smoothStep (by linarith)).deriv_nonneg
     have hD := ha s ⟨hs.le, hs0.le⟩ x
     have hgk := hW.comp_collarFlow_le hδ ha ⟨hs.le, hs0.le⟩ x
     have hexp := Real.add_one_le_exp s
@@ -357,8 +339,8 @@ private theorem le_completionFunction (hε : 0 < ε) (hδ0 : 0 < δ) (hδ : 2 * 
   by_cases hz : ∃ q ∈ Ioi (-(2 * δ)) ×ˢ univ, h.completionEnd q = z
   · obtain ⟨q, hq, hqz⟩ := hz
     rw [← hqz, completionFunction_completionEnd hδ hq, endFunction]
-    have hρ0 := cutoff_nonneg δ q.1
-    have hρ1 := cutoff_le_one δ q.1
+    have hρ0 := smoothStep_nonneg (-δ) (-δ / 2) q.1
+    have hρ1 := smoothStep_le_one (-δ) (-δ / 2) q.1
     have h1 : min m (c - ε) ≤ f (h.collarFlow q) := (min_le_left _ _).trans (hm _)
     have h2 : min m (c - ε) ≤ c + ε * (Real.exp q.1 - 1) :=
       (min_le_right _ _).trans (by nlinarith [Real.exp_pos q.1])
