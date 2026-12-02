@@ -12311,7 +12311,8 @@ containing `ι '' closedBall 0 1`:
     `r = δ` of the book's Theorem 4.2. As in the fix of *The corner of
     the hypersurface in Theorem 4.2* in `ERRATA.md`, it stays on a
     thinner cylinder `r = κ₀ * δ`, `κ₀ < 1`, and turns up over `R` along
-    the profile of `exists_axisTurnProfile` (#12412). It reaches the Struwe piece above `δ`, so the corner
+    the profile of `exists_axisTurnProfile` (#12412). It reaches the
+    Struwe piece above `δ`, so the corner
     point `(R, r) = (H, δ)` is not on it. The margin there is `1 / 10`
     at every point, with explicit constants, and needs no new lemma.
 
