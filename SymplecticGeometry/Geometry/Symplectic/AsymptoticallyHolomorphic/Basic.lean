@@ -114,7 +114,10 @@ Off the centre, at `y = (D.chart k x).symm z`, Tau Ceti's `∂̄` and `∂` of `
 flat `∂̄` and `∂` of the reading, for the pushed-forward structure `J_z`, applied to the image of
 `v` under the derivative of the chart
 (`SymplecticGeometry.dbarFunction_symm_apply` and `SymplecticGeometry.delFunction_symm_apply`,
-which hold for any smooth chart). For the metric
+which hold for any smooth chart). Since that derivative is surjective, `∂` of `f` vanishes at `y`
+exactly when the flat `∂` of the reading vanishes at `z`
+(`SymplecticGeometry.delFunction_symm_eq_zero_iff`, by
+`ContinuousLinearMap.eq_zero_iff_of_norm_apply_eq_of_surjective`). For the metric
 `σ(·, J ·)`, that derivative is no longer `√(2π k)` times an isometry, but `2π k ‖v‖ ^ 2` is
 `‖d v‖ ^ 2` up to `t ‖d v‖ ^ 2`, for `t = max (D.bound 1) 0 * ‖z‖ / √k`
 (`SymplecticGeometry.RescaledUnitaryCharts.abs_mul_norm_sq_sub_norm_mvfderiv_chart_sq_le`). So
@@ -290,6 +293,19 @@ theorem delFunction_symm_apply (ψ : PartialDiffeomorph I 𝓘(ℝ, StdSpace ι)
     ψ.mvfderiv_apply_eq_fderiv_comp_symm (by simp) hy f (J _ v),
     ← J.chartPushforward_apply_mvfderiv ψ hy v, hz',
     flatDelWith_apply, Function.comp_def, smul_eq_mul]
+
+/-- **Where `∂` of a function vanishes, read in a chart.** Let `ψ` be a smooth chart of `M` with
+values in `StdSpace ι` and `z` a point of its target. For any function `f : M → ℂ`, Tau Ceti's `∂`
+of `f` vanishes at `ψ.symm z` if and only if the flat `∂` `SymplecticGeometry.flatDelWith` at `z`
+of the reading `w ↦ f (ψ.symm w)`, for the structure `J` pushed forward by `ψ`, vanishes. -/
+theorem delFunction_symm_eq_zero_iff
+    (ψ : PartialDiffeomorph I 𝓘(ℝ, StdSpace ι) M (StdSpace ι) ∞) {z : StdSpace ι}
+    (hz : z ∈ ψ.target) (f : M → ℂ) :
+    J.delFunction f (ψ.symm z) = 0 ↔
+      flatDelWith (J.chartPushforward ψ.toOpenPartialHomeomorph) (fun w ↦ f (ψ.symm w)) z = 0 :=
+  ContinuousLinearMap.eq_zero_iff_of_norm_apply_eq_of_surjective
+    (ψ.bijective_mvfderiv (by simp) (ψ.map_target hz)).surjective
+    fun v ↦ congrArg norm (delFunction_symm_apply ψ hz f v)
 
 end ChartReading
 
@@ -778,19 +794,11 @@ theorem oneZeroPart_powerConnection_chart_symm_eq_zero_iff
     {z : StdSpace ι} (hz : z ∈ ball 0 (ρ₀ * √k)) (hs : DifferentiableAt ℝ (D.reading k x s) z) :
     J.oneZeroPart (powerConnection α k s ((D.chart k x).symm z)) = 0 ↔
       modelDelWith (J.chartPushforward (D.chart k x).toOpenPartialHomeomorph)
-        (D.reading k x s) z = 0 := by
-  have hy : (D.chart k x).symm z ∈ (D.chart k x).source :=
-    (D.chart k x).map_target (D.ball_subset_target hk x hz)
-  have hd := (D.chart k x).bijective_mvfderiv (by simp) hy
-  have h := D.norm_oneZeroPart_powerConnection_chart_symm_apply_eq hα hk hz hs
-  constructor
-  · intro h0
-    ext u
-    obtain ⟨v, rfl⟩ := hd.2 u
-    rw [zero_apply, ← norm_eq_zero, ← h, h0, zero_apply, norm_zero]
-  · intro h0
-    ext v
-    rw [zero_apply, ← norm_eq_zero, h, h0, zero_apply, norm_zero]
+        (D.reading k x s) z = 0 :=
+  ContinuousLinearMap.eq_zero_iff_of_norm_apply_eq_of_surjective
+    ((D.chart k x).bijective_mvfderiv (by simp)
+      ((D.chart k x).map_target (D.ball_subset_target hk x hz))).surjective
+    (D.norm_oneZeroPart_powerConnection_chart_symm_apply_eq hα hk hz hs)
 
 /-! ### The transversality quantity at the centre of a chart -/
 
