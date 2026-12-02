@@ -8022,8 +8022,9 @@ containing `ι '' closedBall 0 1`:
       which is at most `3 * η' - 0.4 * d * r < 0`, so the line lies
       outside `S`, and so outside the dilated `ρ_w`. The join over `y`
       can lie inside both its pieces by up to `w₀A / 2`, which the bound
-      from `k ≥ 0` covers. So `T_A`, the leaf at `τ_d`, lies outside the
-      leaf at `τ_g` up to the dilation `exp (0.088)`.
+      from `k ≥ 0` covers. So the leaf at `τ_d` lies outside the
+      leaf at `τ_g` up to the dilation `exp (0.088)`; for `T_A`, see
+      *Outside the leaf at `τ_g`* of #13010's item.
     - *What #13010 can use.* On `Icc τ_h τ_u` the leaf is the line at
       the line radii `Icc (2 * K * δ') (d / 100)`, with neither `Q_d`
       nor `Θ_A` of weight there. The leaf at `τ_d` is that of *The leaf
@@ -8501,7 +8502,9 @@ containing `ι '' closedBall 0 1`:
       above; (G3) as `Θ_A` is fixed; and (G4) as
       `G σ s ≤ max ((41 * δ) ^ 2) ((s - 1) / 64) ≤ T_{θ_A} s ≤ T_{θ σ} s`.
       Its speed is positive at every point,
-      `2 * G * k = s * ∂G/∂s - G + ∂G/∂σ > 0`, as `k ≥ min (3 / 2) (λ / 5)` with `λ > 0` off the cylinder.
+      `2 * G * k = s * ∂G/∂s - G + ∂G/∂σ > 0`, as
+      `k ≥ min (3 / 2) (min (λ / 5) ((λ - 1) / 2)) > 0`, with `λ > 1`
+      on `Θ_A` as on the standard leaf.
     - *What #13000 and #12998 can use.* `T_A`, the leaf at `τ_A`, whole,
       and the moving family `G σ` from it of *The motion past `τ_A`*:
       the leaves of `handoverProfile` relabelled, as #12998 takes them,
@@ -8510,8 +8513,8 @@ containing `ι '' closedBall 0 1`:
       outer part of #13000, is needed. A leaf at rest has `k < 0`
       where `λ < 1` (*Why the start is a family, not one leaf* of
       #12998); here only `M`, the line and `Θ_A` are at rest past
-      `τ_A`, where `λ` is large, while the cylinder and the lead-in
-      move with the scale. What #13071 still has to give is the
+      `τ_A`, and `λ > 1` wherever a part is at rest, while the
+      cylinder and the lead-in move with the scale. What #13071 still has to give is the
       statement of `G` in the form of #12998, the bounds that #12993
       reads on its leaves, and a lower bound on `s * G' - G + ∂G/∂σ`
       near the start.
@@ -8693,7 +8696,7 @@ containing `ι '' closedBall 0 1`:
       #12910 under `k ≥ 0`, whatever the outer part does. This holds of
       the earlier form of #13010, on a stretch of order `γ_e ^ 2` in
       labels; the route below resolves it: the item of #13010 now hands
-      over at the run `υ τ_d ≤ 0.176`, keeps the line and its join with
+      over at `τ_A`, with the run `υ τ_A ≤ 0.176 + 0.0029`, keeps the line and its join with
       `Θ_A` at every radius, and its `T_A` lies outside the leaf at
       `τ_g` up to the dilation of its run (*Outside the leaf at `τ_g`*
       there).
