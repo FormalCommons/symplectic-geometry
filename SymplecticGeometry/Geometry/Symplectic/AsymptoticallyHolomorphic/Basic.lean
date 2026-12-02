@@ -8,6 +8,7 @@ module
 public import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.Reading
 public import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.FlatDbar
 import SymplecticGeometry.Analysis.Normed.Operator.NormApplyEq
+import SymplecticGeometry.Topology.Algebra.Module.ContinuousLinearMap.Basic
 import SymplecticGeometry.Analysis.SpecialFunctions.Pow.Asymptotics
 import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.Metric
 import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.ChartTransition
@@ -117,7 +118,7 @@ flat `∂̄` and `∂` of the reading, for the pushed-forward structure `J_z`, a
 which hold for any smooth chart). Since that derivative is surjective, `∂` of `f` vanishes at `y`
 exactly when the flat `∂` of the reading vanishes at `z`
 (`SymplecticGeometry.delFunction_symm_eq_zero_iff`, by
-`ContinuousLinearMap.eq_zero_iff_of_norm_apply_eq_of_surjective`). For the metric
+`ContinuousLinearMap.eq_zero_iff_of_apply_eq_zero_iff_of_surjective`). For the metric
 `σ(·, J ·)`, that derivative is no longer `√(2π k)` times an isometry, but `2π k ‖v‖ ^ 2` is
 `‖d v‖ ^ 2` up to `t ‖d v‖ ^ 2`, for `t = max (D.bound 1) 0 * ‖z‖ / √k`
 (`SymplecticGeometry.RescaledUnitaryCharts.abs_mul_norm_sq_sub_norm_mvfderiv_chart_sq_le`). So
@@ -303,9 +304,9 @@ theorem delFunction_symm_eq_zero_iff
     (hz : z ∈ ψ.target) (f : M → ℂ) :
     J.delFunction f (ψ.symm z) = 0 ↔
       flatDelWith (J.chartPushforward ψ.toOpenPartialHomeomorph) (fun w ↦ f (ψ.symm w)) z = 0 :=
-  ContinuousLinearMap.eq_zero_iff_of_norm_apply_eq_of_surjective
+  ContinuousLinearMap.eq_zero_iff_of_apply_eq_zero_iff_of_surjective
     (ψ.bijective_mvfderiv (by simp) (ψ.map_target hz)).surjective
-    fun v ↦ congrArg norm (delFunction_symm_apply ψ hz f v)
+    fun v ↦ (congrArg (· = 0) (delFunction_symm_apply ψ hz f v)).to_iff
 
 end ChartReading
 
@@ -795,10 +796,12 @@ theorem oneZeroPart_powerConnection_chart_symm_eq_zero_iff
     J.oneZeroPart (powerConnection α k s ((D.chart k x).symm z)) = 0 ↔
       modelDelWith (J.chartPushforward (D.chart k x).toOpenPartialHomeomorph)
         (D.reading k x s) z = 0 :=
-  ContinuousLinearMap.eq_zero_iff_of_norm_apply_eq_of_surjective
+  ContinuousLinearMap.eq_zero_iff_of_apply_eq_zero_iff_of_surjective
     ((D.chart k x).bijective_mvfderiv (by simp)
       ((D.chart k x).map_target (D.ball_subset_target hk x hz))).surjective
-    (D.norm_oneZeroPart_powerConnection_chart_symm_apply_eq hα hk hz hs)
+    fun v ↦ norm_eq_zero.symm.trans <| (congrArg (· = 0)
+      (D.norm_oneZeroPart_powerConnection_chart_symm_apply_eq hα hk hz hs v)).to_iff.trans
+        norm_eq_zero
 
 /-! ### The transversality quantity at the centre of a chart -/
 

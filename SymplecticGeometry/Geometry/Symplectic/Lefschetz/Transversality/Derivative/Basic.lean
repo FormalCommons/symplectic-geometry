@@ -115,7 +115,7 @@ so the reading of `∂` vanishes at `z` exactly when `∂` of the pencil quotien
 (`SymplecticGeometry.RescaledUnitaryCharts.quotientDelReading_eq_zero_iff`). The same argument for
 the `(1,0)`-part of the derivative of a section is
 `SymplecticGeometry.RescaledUnitaryCharts.oneZeroPart_powerConnection_chart_symm_eq_zero_iff`;
-both go through `ContinuousLinearMap.eq_zero_iff_of_norm_apply_eq_of_surjective`.
+both go through `ContinuousLinearMap.eq_zero_iff_of_apply_eq_zero_iff_of_surjective`.
 
 ## At the centre of the chart
 

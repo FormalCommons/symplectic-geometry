@@ -20,9 +20,7 @@ operator norms of `A` and `L` compare with the same factors:
 * `ContinuousLinearMap.sqrt_mul_opNorm_le_of_norm_apply_eq_of_surjective`: if `d` is surjective
   and `a ‖v‖ ^ 2 ≤ b ‖d v‖ ^ 2` for every `v`, then `√a * ‖L‖ ≤ √b * ‖A‖`.
 
-When `d` multiplies every norm by `√a`, the two give `‖A‖ = √a * ‖L‖`. With no bound on `d`, but `d`
-surjective and the norms of `F` and `G` definite, `A` vanishes exactly when `L` does
-(`ContinuousLinearMap.eq_zero_iff_of_norm_apply_eq_of_surjective`). A typical `d` is the
+When `d` multiplies every norm by `√a`, the two give `‖A‖ = √a * ‖L‖`. A typical `d` is the
 derivative of a chart, `A` a form on a tangent space and `L` its reading in the chart.
 -/
 
@@ -63,28 +61,6 @@ theorem sqrt_mul_opNorm_le_of_norm_apply_eq_of_surjective {A : V →L[ℝ] F} {L
   sqrt_mul_opNorm_le_of_norm_apply_eq (d := Function.surjInv hsurj)
     (fun w ↦ by simpa [Function.surjInv_eq hsurj w] using hd (Function.surjInv hsurj w))
     fun w ↦ by rw [h, Function.surjInv_eq hsurj w]
-
-section EqZero
-
-variable {R V' W' F' G' : Type*} [Semiring R] [AddCommMonoid V'] [Module R V']
-  [TopologicalSpace V'] [AddCommMonoid W'] [Module R W'] [TopologicalSpace W']
-  [NormedAddCommGroup F'] [Module R F'] [NormedAddCommGroup G'] [Module R G']
-
-/-- If `d` is surjective and `‖A v‖ = ‖L (d v)‖` for every `v`, then `A` is zero if and only if
-`L` is. -/
-theorem eq_zero_iff_of_norm_apply_eq_of_surjective {A : V' →L[R] F'} {L : W' →L[R] G'}
-    {d : V' → W'} (hsurj : Function.Surjective d) (h : ∀ v, ‖A v‖ = ‖L (d v)‖) :
-    A = 0 ↔ L = 0 := by
-  constructor
-  · rintro rfl
-    ext w
-    obtain ⟨v, rfl⟩ := hsurj w
-    rw [zero_apply, ← norm_eq_zero, ← h, zero_apply, norm_zero]
-  · rintro rfl
-    ext v
-    rw [zero_apply, ← norm_eq_zero, h, zero_apply, norm_zero]
-
-end EqZero
 
 end ContinuousLinearMap
 
