@@ -7986,6 +7986,45 @@ containing `ι '' closedBall 0 1`:
         issue of #13009. This item defines no predicate; #12993 states
         the family with `IsMarginLeafFamily` from these.
 
+  - *The inward motion under `k ≥ 0`.* A bound on how far inward a
+    family of leaves can move in a given range of labels, used by
+    *An obstruction* (#13109) below and by the routes past it. It
+    holds for any family of positive radius functions `ρ τ y` over
+    `y > 0`, such as the joined family of #12997 in the variable `y`
+    of `Q τ y = G τ (ℓ̂₀ * y) / ℓ̂₀`, where `ρ = Q` is the radius of the
+    leaf `τ` at the height `y`. Write `λ = y * ∂(log ρ)/∂y` and
+    `k = (λ - 1) / 2 + (1 / ε) * ∂(log ρ)/∂τ`, the speed of
+    *The speed in `τ`* of #12910 and of *The speed* of #13008.
+    - *The statement.* Let `ε > 0`, `τ₀ ≤ τ₁`, `Δ = τ₁ - τ₀` and
+      `y₁ > 0`, and let the curve `c τ = y₁ * exp (ε * (τ - τ₁) / 2)`,
+      for `τ ∈ Icc τ₀ τ₁`, stay in the domain of the family, with `ρ`
+      positive and `C¹` near it. If `k ≥ 0` at every point
+      `(τ, c τ)`, then
+      `ρ τ₁ y₁ ≥ exp (ε * Δ / 2) * ρ τ₀ (y₁ * exp (-ε * Δ / 2))`,
+      with equality exactly when `k = 0` at every point of the curve.
+    - *The derivation.* As `c' τ = (ε / 2) * c τ`, the chain rule gives
+      `d/dτ (log ρ τ (c τ)) = ∂(log ρ)/∂τ + (ε / 2) * λ`, and by the
+      definition of `k` this is `ε * (k + 1 / 2)`. So
+      `log ρ τ₁ y₁ - log ρ τ₀ (c τ₀) = ε * Δ / 2 + ε * ∫ k` over
+      `Icc τ₀ τ₁`, with `c τ₁ = y₁` and
+      `c τ₀ = y₁ * exp (-ε * Δ / 2)`. The integral is nonnegative, and
+      zero exactly when the continuous `k` vanishes along the curve.
+    - *What it does not use.* No bound of the inward terms of
+      `∂(log ρ)/∂τ` by a multiple of `λ`, and nothing about the shape of
+      the leaves. The term `-1 / 2` of `k` gives the factor
+      `exp (ε * Δ / 2)`, and the coefficient `1 / 2` of `λ` in `k` the
+      lowering of the height by only `exp (-ε * Δ / 2)`. Bounding
+      `∂(log ρ)/∂τ ≥ -ε * λ` instead, and following
+      `τ ↦ y₁ * exp (ε * (τ - τ₁))`, gives only the weaker
+      `ρ τ₁ y₁ ≥ ρ τ₀ (y₁ * exp (-ε * Δ))`, which understates the label
+      length that a leaf inside the earlier ones asks for, by about a
+      factor `2` for `T_A` (*An obstruction*, below).
+    - *Sources.* The bound is this design's. It serves the
+      construction of `CieliebakEliashberg2012`, §4.7, around Lemma 4.19
+      and Remark 4.20.
+    - *Building issues.* None: the item defines nothing, and no Lean
+      proof of the design uses the bound so far.
+
   - *An obstruction: the outer part of a line of slope up to `1 / 2`
     (#13109).* No
     family of the form that #13109 asks for exists: an outer part that
@@ -7999,18 +8038,19 @@ containing `ι '' closedBall 0 1`:
     `Q τ y = G τ (ℓ̂₀ * y) / ℓ̂₀`, `ρ τ y` for the radius of the leaf `τ`
     at the height `y`, and `ρ_{τ_g} = ρ τ_g` for the leaf at `τ_g`.
     - *How far a leaf can move inward.* The joined family of #12997
-      moves inward at a point by at most `ε * λ` in `log ρ` per unit
-      of `τ`: `k = (λ - 1) / 2 + (1 / ε) * ∂(log Q)/∂τ ≥ 0` gives
-      `∂(log ρ)/∂τ ≥ -(ε / 2) * λ` (*The speed* of #13008 asks
-      `k ≥ 1 / 2`, `λ / 14` or `λ / 5`), and #12997 allows an inward
-      term only as a small multiple of `λ`. So
-      `∂(log ρ)/∂τ ≥ -ε * y * ∂(log ρ)/∂y`. Then `log ρ` is
-      nondecreasing along the curve `τ ↦ y₁ * exp (ε * (τ - τ₁))`, and
-      so `ρ τ₁ y₁ ≥ ρ τ₀ (y₁ * exp (-ε * (τ₁ - τ₀)))` for `τ₀ ≤ τ₁`.
-      This needs only that the family is `C¹` and positive along that
-      curve. On `Icc τ_g τ_h`, `ε * (τ_h - τ_g) ≤ 3 * θ_o / (520 * β_g)`
+      has `k ≥ 0` (*The speed* of #13008 asks `k ≥ 1 / 2`, `λ / 14` or
+      `λ / 5`), so *The inward motion under `k ≥ 0`* above gives, for
+      `τ_g ≤ τ₀ ≤ τ₁`, `Δ = τ₁ - τ₀` and `y₁ > 0`,
+      `ρ τ₁ y₁ ≥ exp (ε * Δ / 2) * ρ τ₀ (y₁ * exp (-ε * Δ / 2))`, and
+      so, as `exp (ε * Δ / 2) ≥ 1`,
+      `ρ τ₁ y₁ ≥ ρ τ₀ (y₁ * exp (-ε * Δ / 2))`. Each figure below uses
+      this sharp form: those at `τ_h` and `τ_d` drop the factor, as the
+      label ranges there are tiny, and *The label length for `T_A`*
+      keeps it. On `Icc τ_g τ_h`,
+      `ε * (τ_h - τ_g) ≤ 3 * θ_o / (520 * β_g)`
       (*The ranges* of #13008) and `β_g ≥ 1 / (3 * γ_e ^ 2)`, so
-      `ε * (τ_h - τ_g) ≤ 4 * 10 ^ (-5) * γ_e ^ 2`. Up to a relative
+      `ε * (τ_h - τ_g) ≤ 4 * 10 ^ (-5) * γ_e ^ 2 ≤ 3 * 10 ^ (-9)` and
+      `exp (-ε * (τ_h - τ_g) / 2) ≥ 1 - 10 ^ (-8)`. Up to a relative
       shift of the height that small, no leaf of the stretch lies inside
       `ρ_{τ_g}` anywhere.
     - *The leaf at `τ_g`.* From its line on, `ρ_{τ_g}` is
@@ -8033,8 +8073,8 @@ containing `ι '' closedBall 0 1`:
       `d₀ ≤ 1 / 50`), so `ℓ_s ≥ 1 - 3.4 * 10 ^ (-5)` and
       `r_out = θ_o * ℓ_s / 8 ≤ 2.6 * 10 ^ (-4)`. The leaf of #13008 at
       `τ_h` is the line at the radius `r_out`, at the height
-      `y* = ℓ_s + r_out / 2 ≥ 1 + 9 * 10 ^ (-5)`. By the two items
-      above,
+      `y* = ℓ_s + r_out / 2 ≥ 1 + 9 * 10 ^ (-5)`. By the sharp form with
+      its factor dropped, and the leaf at `τ_g`,
       `ρ τ_h y* ≥ ρ_{τ_g} (y* * (1 - 10 ^ (-8))) ≥ 7.4 * 10 ^ (-4)`,
       about three times `r_out`. So the leaf at `τ_h` cannot be
       `slopeProfile` at that radius, whatever the outer part does. The
@@ -8050,8 +8090,9 @@ containing `ι '' closedBall 0 1`:
       manner of #12495 are (`iteratedDeriv_two_smoothedMax_nonneg`).
       Then its height is at least `ℓ_s + d * r` for every `r ≥ r₀`, so
       `ρ τ y ≤ (y - ℓ_s) / d`. At `τ_h` and `y = 1 + 3 / 1000` this is at
-      most `6.1 * 10 ^ (-3)`. The bound above asks at least
-      `8 * 10 ^ (-3) - w₀ / 2`, as `y * (1 - 10 ^ (-8)) ≥ 1 + 1 / 400`. So
+      most `6.1 * 10 ^ (-3)`. The sharp form, with its factor dropped,
+      asks at least `8 * 10 ^ (-3) - w₀ / 2`, as
+      `y * (1 - 10 ^ (-8)) ≥ 1 + 1 / 400`. So
       no outer part of that form exists at `τ_h`, whatever its pieces
       are. Nor at any `τ` with
       `(d - D') ^ 2 / 128 > 1 - ℓ_s + 5 * 10 ^ (-6)`: at
@@ -8064,17 +8105,42 @@ containing `ι '' closedBall 0 1`:
       inside parts that are already designed. At `τ_d` the leaf is the
       line of slope `3 / 2` over `r` up to `r_c = 3 * θ_o * ℓ_A`, at the
       height `y_c = ℓ_A + 3 * r_c / 2 ≥ 1.0064`, as
-      `ℓ_A ≥ ℓ₁ γ'_A * (1 - 1 / 390)`. The radius of `ρ_{τ_g}` there is
-      that of the standard leaf, `√(y_c ^ 2 - 1) / 8 ≥ 0.0141`, and
+      `ℓ_A ≥ ℓ₁ γ'_A * (1 - 1 / 390)`. Here
       `ε * (τ_d - τ_g) ≤ 166 * θ_o / (520 * β_g) ≤ 2 * 10 ^ (-3) * γ_e ^ 2`
-      (*The ranges* of #13009). That is more than twice
-      `r_c ≤ 0.0061`. So the leaf `T_A` of #13010 is not reachable from
-      the leaves of #12910 under `k ≥ 0`, whatever the outer part does.
+      (*The ranges* of #13009), at most `1.2 * 10 ^ (-7)`, so the sharp
+      form, with its factor `exp (ε * (τ_d - τ_g) / 2) ≥ 1` dropped,
+      bounds `r_c` below by the radius of `ρ_{τ_g}` at a height at
+      least `y_c * (1 - 10 ^ (-7)) ≥ 1.00639`. There `ρ_{τ_g}` is the
+      standard leaf, of radius at least
+      `√(1.00639 ^ 2 - 1) / 8 ≥ 0.0141`, more than twice `r_c ≤ 0.0061`.
+      So the leaf `T_A` of #13010 is not reachable from the leaves of
+      #12910 under `k ≥ 0`, whatever the outer part does.
+    - *The label length for `T_A`.* How long in labels a stretch from
+      `τ_g` to `T_A`, with `ℓ_A`, `r_c` and `y_c` as they are, must be for
+      the sharp form to allow it. With `Δ = τ_d - τ_g` and
+      `u = ε * Δ / 2`, it asks
+      `r_c ≥ exp u * ρ_{τ_g} (y_c * exp (-u))`. Where `ρ_{τ_g}` is the
+      standard leaf at the lowered height, the right side is
+      `exp u * √(y_c ^ 2 * exp (-2 * u) - 1) / 8 = √(y_c ^ 2 - exp (ε * Δ)) / 8`,
+      so the condition is `exp (ε * Δ) ≥ y_c ^ 2 - 64 * r_c ^ 2`. As
+      `r_c = 3 * ℓ_A / 500` and `y_c = 1.009 * ℓ_A`, the right side is
+      `(1.009 ^ 2 - 64 * 0.006 ^ 2) * ℓ_A ^ 2 ≥ 1.01577 * ℓ_A ^ 2`, and
+      `ℓ_A ≥ 389 / 390` (as `ℓ₁ = 1 / (1 - η') ≥ 1`), so
+      `ε * (τ_d - τ_g) ≥ log (1.01577 * (389 / 390) ^ 2) ≥ 0.0105`; for
+      `ℓ_A` near `ℓ₁ γ'_A`, about `0.0157`. At that length the lowered
+      height is about `1 + 32 * r_c ^ 2`, where the radius
+      `r_c * exp (-u)` is at least `0.0059`, past `γ'_g / 2 ≤ 7 / 1600` from which
+      `lineSqrtLeaf γ'_g` is `S`; the figure neglects, as the item above
+      does at `y_c`, the smoothed minimum of that leaf with the line.
+      The weaker form of *The inward motion under `k ≥ 0`* would ask
+      only about half as much,
+      `log (y_c ^ 2 / (1 + 64 * r_c ^ 2)) / 2`, about `0.0052`.
     - *What a change has to give.* There are two ways to reach a leaf
       that lies inside `ρ_{τ_g}` by a fixed factor. One makes the stretch long
-      in labels, `ε * (τ_d - τ_g)` at least an absolute constant: about
-      `1 / 100` for `T_A` as it is, which the bound on the range of
-      labels of #12997 allows. Then the cylinder needs another source of
+      in labels, `ε * (τ_d - τ_g)` at least an absolute constant: at
+      least about `0.0105` for `T_A` as it is (*The label length for
+      `T_A`*, above), which the bound on the range of labels of #12997
+      allows. Then the cylinder needs another source of
       gain than the fast rise of the slope. The other keeps every leaf
       outside `ρ_{τ_g}`: the height of the line falls by at least about
       `d ^ 2 / 128` as `d` grows, so that the line `ℓ_s + d * r` never
