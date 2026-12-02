@@ -36,7 +36,10 @@ level `1 - s + 2 t` built from it, around which the J-convex surrounding is mode
   and `a < b` it is strictly plurisubharmonic everywhere
   (`SymplecticGeometry.isStrictlyPlurisubharmonicAt_modelHandle`, by the criterion with
   `f' + g' = b - a` and `g' = b`, and its manifold form
-  `SymplecticGeometry.isManifoldStrictlyPlurisubharmonicAt_modelHandle`). For `0 < a` and
+  `SymplecticGeometry.isManifoldStrictlyPlurisubharmonicAt_modelHandle`). Since its first and
+  second derivatives are bounded on bounded sets, on such a set its Levi form is then at least a
+  fixed multiple of `max ‖D²(bt - as)‖ ‖D(bt - as)‖ ‖v‖²`
+  (`SymplecticGeometry.exists_pos_mul_max_norm_le_re_leviForm_modelHandle`). For `0 < a` and
   `0 < b`, the real splitting
   `SymplecticGeometry.modelHandleSplitting`, `(x + i y, w) ↦ (√a x, √b (y, w))`, built from Tau
   Ceti's `TauCeti.complexEuclideanEquivRealProd`, carries it to Tau Ceti's quadratic model
@@ -70,10 +73,10 @@ level `1 - s + 2 t` built from it, around which the J-convex surrounding is mode
   (`SymplecticGeometry.modelLevel_zero`), so its zero level is a J-convex level
   (`SymplecticGeometry.isJConvexLevel_modelLevel`).
   The real part of its Levi form on `v = (v₁, v₂)` is `|v₁|² / 2 + 2 |v₂|²` at every point
-  (`SymplecticGeometry.re_leviForm_modelLevel_apply_self`), while its first and second
-  derivatives are bounded on bounded sets, so on such a set its Levi form is at least a fixed
-  multiple of `max ‖D²φ₀‖ ‖Dφ₀‖ ‖v‖²`
-  (`SymplecticGeometry.exists_pos_mul_max_norm_le_re_leviForm_modelLevel`), the kind of margin
+  (`SymplecticGeometry.re_leviForm_modelLevel_apply_self`), and on a bounded set its Levi form
+  is at least a fixed multiple of `max ‖D²φ₀‖ ‖Dφ₀‖ ‖v‖²`
+  (`SymplecticGeometry.exists_pos_mul_max_norm_le_re_leviForm_modelLevel`, from the margin of the
+  model handle function), the kind of margin
   that `SymplecticGeometry.isManifoldStrictlyPlurisubharmonicAt_comp_modelChart_symm` takes.
 * `SymplecticGeometry.isJOrthogonallyAttached_model`: the model disc is attached J-orthogonally
   to `{φ₀ ≤ 0}`, the model case of `SymplecticGeometry.IsJOrthogonallyAttached`. Along the disc
@@ -317,6 +320,39 @@ theorem isManifoldStrictlyPlurisubharmonicAt_modelHandle {a b : ℝ} (hb : 0 < b
   isManifoldStrictlyPlurisubharmonicAt_iff_isStrictlyPlurisubharmonicAt.2 <|
     isStrictlyPlurisubharmonicAt_modelHandle hb hab p
 
+/-- **The margin of the model handle function on bounded sets.** For `0 < b`, `a < b` and every
+`R`, there is `c > 0` such that at every point `p` with `‖p‖ ≤ R` the real part of the Levi form
+of `Ψ = b t - a s` on `v` is at least `c max ‖D²Ψ p‖ ‖DΨ p‖ ‖v‖²`. -/
+theorem exists_pos_mul_max_norm_le_re_leviForm_modelHandle {a b : ℝ} (hb : 0 < b) (hab : a < b)
+    (R : ℝ) :
+    ∃ c > 0, ∀ p : EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m), ‖p‖ ≤ R → ∀ v,
+      c * max ‖fderiv ℝ (fderiv ℝ (modelHandle k m a b)) p‖ ‖fderiv ℝ (modelHandle k m a b) p‖ *
+        ‖v‖ ^ 2 ≤ (leviForm (modelHandle k m a b) p v v).re := by
+  have h := contDiff_modelHandle (k := k) (m := m) (n := ∞) a b
+  have hc : Continuous fun p ↦
+      max ‖fderiv ℝ (fderiv ℝ (modelHandle k m a b)) p‖ ‖fderiv ℝ (modelHandle k m a b) p‖ :=
+    ((h.fderiv_right (m := 1) (by simp)).continuous_fderiv (by simp)).norm.max
+      (h.continuous_fderiv (by simp)).norm
+  obtain ⟨B, hB⟩ := (isCompact_closedBall (0 : EuclideanSpace ℂ (Fin k) ×
+    EuclideanSpace ℂ (Fin m)) R).exists_bound_of_continuousOn hc.continuousOn
+  have hμ : 0 < min ((b - a) / 2) b := lt_min (by linarith) hb
+  refine ⟨min ((b - a) / 2) b / (|B| + 1), by positivity, fun p hp v ↦ ?_⟩
+  have hpB := hB p (mem_closedBall_zero_iff.2 hp)
+  rw [Real.norm_of_nonneg (le_max_of_le_right (norm_nonneg _))] at hpB
+  have hmax : min ((b - a) / 2) b / (|B| + 1) *
+      max ‖fderiv ℝ (fderiv ℝ (modelHandle k m a b)) p‖ ‖fderiv ℝ (modelHandle k m a b) p‖ ≤
+        min ((b - a) / 2) b := by
+    rw [div_mul_eq_mul_div, div_le_iff₀ (by positivity)]
+    exact mul_le_mul_of_nonneg_left (by linarith [le_abs_self B]) hμ.le
+  have hv : ‖v‖ ^ 2 ≤ ‖v.1‖ ^ 2 + ‖v.2‖ ^ 2 := by
+    rw [Prod.norm_def]
+    rcases max_cases ‖v.1‖ ‖v.2‖ with ⟨h', -⟩ | ⟨h', -⟩ <;> rw [h'] <;>
+      nlinarith [sq_nonneg ‖v.1‖, sq_nonneg ‖v.2‖]
+  rw [re_leviForm_modelHandle_apply_self]
+  nlinarith [mul_le_mul_of_nonneg_right hmax (sq_nonneg ‖v‖),
+    mul_le_mul_of_nonneg_right (min_le_left ((b - a) / 2) b) (sq_nonneg ‖v.1‖),
+    mul_le_mul_of_nonneg_right (min_le_right ((b - a) / 2) b) (sq_nonneg ‖v.2‖)]
+
 /-- The real splitting `(x + i y, w) ↦ (√a x, √b (y, w))` of `ℂᵏ × ℂᵐ` as `ℝᵏ × (ℝᵏ × ℂᵐ)`, the
 second factor with its `L²` norm, for `0 < a` and `0 < b`. It carries the model handle function
 `b t - a s` to Tau Ceti's quadratic model `(u, v) ↦ -‖u‖² + ‖v‖²`
@@ -485,26 +521,12 @@ theorem exists_pos_mul_max_norm_le_re_leviForm_modelLevel (R : ℝ) :
     ∃ c > 0, ∀ p : EuclideanSpace ℂ (Fin k) × EuclideanSpace ℂ (Fin m), ‖p‖ ≤ R → ∀ v,
       c * max ‖fderiv ℝ (fderiv ℝ (modelLevel k m)) p‖ ‖fderiv ℝ (modelLevel k m) p‖ *
         ‖v‖ ^ 2 ≤ (leviForm (modelLevel k m) p v v).re := by
-  have h := contDiff_modelLevel (k := k) (m := m) (n := ∞)
-  have hc : Continuous fun p ↦
-      max ‖fderiv ℝ (fderiv ℝ (modelLevel k m)) p‖ ‖fderiv ℝ (modelLevel k m) p‖ :=
-    ((h.fderiv_right (m := 1) (by simp)).continuous_fderiv (by simp)).norm.max
-      (h.continuous_fderiv (by simp)).norm
-  obtain ⟨B, hB⟩ := (isCompact_closedBall (0 : EuclideanSpace ℂ (Fin k) ×
-    EuclideanSpace ℂ (Fin m)) R).exists_bound_of_continuousOn hc.continuousOn
-  refine ⟨(2 * (|B| + 1))⁻¹, by positivity, fun p hp v ↦ ?_⟩
-  have hpB := hB p (mem_closedBall_zero_iff.2 hp)
-  rw [Real.norm_of_nonneg (le_max_of_le_right (norm_nonneg _))] at hpB
-  have hmax : (2 * (|B| + 1))⁻¹ *
-      max ‖fderiv ℝ (fderiv ℝ (modelLevel k m)) p‖ ‖fderiv ℝ (modelLevel k m) p‖ ≤ 1 / 2 := by
-    rw [inv_mul_le_iff₀ (by positivity)]
-    linarith [le_abs_self B]
-  have hv : ‖v‖ ^ 2 ≤ ‖v.1‖ ^ 2 + ‖v.2‖ ^ 2 := by
-    rw [Prod.norm_def]
-    rcases max_cases ‖v.1‖ ‖v.2‖ with ⟨h', -⟩ | ⟨h', -⟩ <;> rw [h'] <;>
-      nlinarith [sq_nonneg ‖v.1‖, sq_nonneg ‖v.2‖]
-  rw [re_leviForm_modelLevel_apply_self]
-  nlinarith [mul_le_mul_of_nonneg_right hmax (sq_nonneg ‖v‖), sq_nonneg ‖v.2‖]
+  have hd : fderiv ℝ (modelLevel k m) = fderiv ℝ (modelHandle k m 1 2) := by
+    rw [modelLevel_eq]
+    exact funext fun p ↦ fderiv_const_add 1
+  rw [hd, modelLevel_eq]
+  simp only [leviForm_const_add]
+  exact exists_pos_mul_max_norm_le_re_leviForm_modelHandle two_pos one_lt_two R
 
 /-- On the model disc, the model level is `φ₀ (ι₀ x) = 1 - |x|²`. -/
 theorem modelLevel_modelDisc (x : EuclideanSpace ℝ (Fin k)) :

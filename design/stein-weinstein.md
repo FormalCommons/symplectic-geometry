@@ -12758,12 +12758,13 @@ containing `ι '' closedBall 0 1`:
      `F ∘ Φ.symm - g (-1)` on `Φ '' H γ`.
   7. *The margin of `Ψst`* (`Surround/Shape/ModelLevel.lean`).
      `exists_pos_mul_max_norm_le_re_leviForm_modelHandle`: for
-     `1 < b` and every `R` there is `c > 0` with
-     `c * max ‖D² (modelHandle k m 1 b) p‖ ‖D (modelHandle k m 1 b) p‖ * ‖v‖ ^ 2 ≤
-     (leviForm (modelHandle k m 1 b) p v v).re` for `‖p‖ ≤ R` and all
-     `v`, the proof of `exists_pos_mul_max_norm_le_re_leviForm_modelLevel`
-     with `re_leviForm_modelHandle_apply_self` in place of the formula
-     for `modelLevel k m`.
+     `0 < b`, `a < b` and every `R` there is `c > 0` with
+     `c * max ‖D² (modelHandle k m a b) p‖ ‖D (modelHandle k m a b) p‖ * ‖v‖ ^ 2 ≤
+     (leviForm (modelHandle k m a b) p v v).re` for `‖p‖ ≤ R` and all
+     `v` (at `a = 1`, the case `1 < b`), from
+     `re_leviForm_modelHandle_apply_self`.
+     `exists_pos_mul_max_norm_le_re_leviForm_modelLevel` is its case
+     `a = 1`, `b = 2`, through `modelLevel_eq`.
   8. *Why not the hypersurfaces already built.* `surroundHypersurface`
      (`Surround/Hypersurface.lean`) is the cylinder joined to the graph
      of a shape `χ`, with a corner where they meet, and its `χ` carries
