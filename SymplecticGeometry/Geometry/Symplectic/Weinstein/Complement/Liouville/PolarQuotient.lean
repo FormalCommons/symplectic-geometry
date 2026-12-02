@@ -55,6 +55,8 @@ nonzero, which gives such an `r₁`.
 
 * `SymplecticGeometry.PowerBundle.apply_discBundlePolar_zero`: a section that vanishes on the
   image of the zero section under `Φ` vanishes along `Φ ∘ discBundlePolar Q k` at `r = 0`.
+* `SymplecticGeometry.PowerBundle.apply_of_discBundle_norm_eq_zero`: it vanishes at the image
+  under `Φ` of every point of the disc bundle whose vector has norm `0`.
 * `SymplecticGeometry.PowerBundle.smul_hadamardQuotient_discBundlePolar`: it is then `r` times its
   Hadamard quotient.
 * `SymplecticGeometry.PowerBundle.contMDiffOn_hadamardQuotient_discBundlePolar`,
@@ -122,6 +124,18 @@ theorem apply_discBundlePolar_zero (h0 : ∀ b, s (Φ (discBundleZeroSection IB 
     s (Φ (discBundlePolar Q k (φ, 0))) = 0 := by
   rw [discBundlePolar_zero IB]
   exact h0 _
+
+omit [TopologicalSpace M] [∀ x, Module ℝ (V x)] [∀ x, TopologicalSpace (V x)] [FiberBundle F V]
+  [VectorBundle ℝ F V] in
+/-- If `s` vanishes on the image under `Φ` of the zero section of the disc bundle, then it
+vanishes at the image under `Φ` of every point of the disc bundle whose vector has norm `0`. -/
+theorem apply_of_discBundle_norm_eq_zero (h0 : ∀ b, s (Φ (discBundleZeroSection IB Q k b)) = 0)
+    {v : discBundleOpens Q k}
+    (hv : ‖((ManifoldTotalSpace.homeomorph (PowerModel k) (PowerBundle Q k)).symm v).snd‖ = 0) :
+    s (Φ v) = 0 := by
+  obtain ⟨φ, hφ⟩ := exists_discBundlePolar_norm_eq v
+  rw [← hφ, hv]
+  exact apply_discBundlePolar_zero h0 φ
 
 /-- **The section along the tube is the radius times its Hadamard quotient.** If `s` vanishes on
 the image under `Φ` of the zero section of the disc bundle, then along

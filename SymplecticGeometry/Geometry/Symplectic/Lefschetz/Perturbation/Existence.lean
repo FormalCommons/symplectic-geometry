@@ -40,11 +40,11 @@ The pencil map of `s₀ k` plus the sum of the corrections is then a Lefschetz p
 which the later steps of the construction use, come from `Perturbation/SummedZeros.lean` (the
 zero set and smoothness), `Perturbation/SummedJet.lean` (the jet bounds on the change),
 `Perturbation/RegularSet.lean` (`‖∂̄f‖ < ‖∂f‖` at regular points) and
-`Perturbation/SummedBasePoint.lean` (the derivatives for `J` at the base points). At a critical
-centre the pencil map has a Lefschetz chart, so the centre is not a regular point. Every point of
-`ℂℙ¹` other than the shifted critical values is a regular value of the restricted pencil map
-(`IsUniformlyTransverseQuotientDel.isLefschetzPencil_pencilMap_add_sum` again), and the shifts
-keep these values off `[0 : 1]` and `[1 : 0]`.
+`Perturbation/SummedBasePoint.lean` (the derivatives for `J` at the base points).
+`IsUniformlyTransverseQuotientDel.isLefschetzPencil_pencilMap_add_sum` also gives a Lefschetz
+chart of the pencil map at each critical centre, so that the centre is not a regular point, and
+says that every point of `ℂℙ¹` other than the shifted critical values is a regular value of the
+restricted pencil map; the shifts keep these values off `[0 : 1]` and `[1 : 0]`.
 
 ## Main results
 
@@ -152,7 +152,7 @@ theorem exists_isLefschetzPencil_pencilMap [PreconnectedSpace M]
   obtain ⟨s₀, hs₁, hs₂, η, hη, hs, ht₁, ht₂, η', hη', ht⟩ :=
     D.exists_isUniformlyTransverseQuotientDel hg hJ hα hρ₀
   refine ⟨s₀, hs₁, hs₂, η, hη, hs, ht₁, ht₂, fun lam hlam ↦ ?_⟩
-  -- The radii and the bounds on the shifts of the seven results that the proof combines.
+  -- The radii and the bounds on the shifts of the six results that the proof combines.
   obtain ⟨R₁, hR₁, c₁, hc₁, hpencil⟩ :=
     IsUniformlyTransverseQuotientDel.isLefschetzPencil_pencilMap_add_sum D hg hJ hα hρ₀ hη hη'
       hs₁ hs₂ hs ht (κ := M)
@@ -168,15 +168,12 @@ theorem exists_isLefschetzPencil_pencilMap [PreconnectedSpace M]
   obtain ⟨R₆, hR₆, hcentre⟩ :=
     IsUniformlyTransverseQuotientDel.exists_pairwiseDisjoint_image_chart_symm_closedBall D hg hJ
       hα hρ₀ hη hη' hs₁ hs₂ hs ht
-  obtain ⟨R₇, hR₇, hcrit⟩ :=
-    IsUniformlyTransverseQuotientDel.exists_isLefschetzChart_add_sum_of_mem_pencilCriticalSet D
-      hg hJ hα hρ₀ hη hη' hs₁ hs₂ hs ht (κ := M)
   -- The radius `ρ` of the corrections; the statement's radius is `ρ / 4`.
-  set ρ := min (min (min R₁ R₂) (min R₃ R₄)) (min (min R₅ R₆) R₇) with hρdef
+  set ρ := min (min (min R₁ R₂) (min R₃ R₄)) (min R₅ R₆) with hρdef
   have hρ : 0 < ρ := by positivity
-  have hρ₁ : ρ ≤ R₁ ∧ ρ ≤ R₂ ∧ ρ ≤ R₃ ∧ ρ ≤ R₄ ∧ ρ ≤ R₅ ∧ ρ ≤ R₆ ∧ ρ ≤ R₇ := by
+  have hρ₁ : ρ ≤ R₁ ∧ ρ ≤ R₂ ∧ ρ ≤ R₃ ∧ ρ ≤ R₄ ∧ ρ ≤ R₅ ∧ ρ ≤ R₆ := by
     simp only [hρdef, min_le_iff, le_refl, true_or, or_true, and_self]
-  obtain ⟨h₁, h₂, h₃, h₄, h₅, h₆, h₇⟩ := hρ₁
+  obtain ⟨h₁, h₂, h₃, h₄, h₅, h₆⟩ := hρ₁
   set δ := min (min c₁ c₂) c₃ * ρ ^ 2
   have hδ : 0 < δ := by positivity
   have hδ₁ : δ ≤ c₁ * ρ ^ 2 ∧ δ ≤ c₂ * ρ ^ 2 ∧ δ ≤ c₃ * ρ ^ 2 := by
@@ -187,20 +184,17 @@ theorem exists_isLefschetzPencil_pencilMap [PreconnectedSpace M]
     D hg hα hρ₀ hη hs₁ hs₂ hs (κ := M) hρ
   refine ⟨ρ / 4, by positivity, ?_⟩
   filter_upwards [hpencil ρ hρ h₁, hreg ρ hρ h₂, hjet ρ hρ h₃, hzero ρ hρ h₄, hsmooth ρ hρ h₅,
-    hcentre ρ h₆, hcrit ρ hρ h₇, hhol, Real.eventually_lt_mul_sqrt ρ hρ₀,
+    hcentre ρ h₆, hhol, Real.eventually_lt_mul_sqrt ρ hρ₀,
     Filter.eventually_ge_atTop k₀]
-    with k hpencilk hregk hjetk hzerok hsmoothk ⟨T, hT, hdisj⟩ hcritk hholk hρk hk
+    with k hpencilk hregk hjetk hzerok hsmoothk ⟨T, hT, hdisj⟩ hholk hρk hk
   have hmemT {a : M} : a ∈ T ↔ s₀ k a = 0 ∨ a ∈ pencilCriticalSet J k (s₀ k) := by
     rw [← Finset.mem_coe, hT, mem_union, mem_ofPred_eq]
   -- The shifts of the critical values, which also keep them off `[0 : 1]` and `[1 : 0]`.
   set F : Set (Projectivization ℂ (Fin 2 → ℂ)) :=
     {Projectivization.mk ℂ ![0, 1] fun h ↦ one_ne_zero (congrFun h 1),
       Projectivization.mk ℂ ![1, 0] fun h ↦ one_ne_zero (congrFun h 0)}
-  let j : M → Fin 2 := fun a ↦ if ‖s₀ k a‖ ≤ 2 * ‖(s₀ k a).1‖ then 0 else 1
-  let q : M → ℂ := fun a ↦ if ‖s₀ k a‖ ≤ 2 * ‖(s₀ k a).1‖ then
-    D.quotientReading k a (s₀ k) 0 else D.quotientReading k a (fun y ↦ (s₀ k y).swap) 0
-  obtain ⟨c, hcδ, hcF, hinj⟩ :=
-    exists_injOn_affineParam_add T hδ j q (F := F) (toFinite F)
+  obtain ⟨c, hcδ, hcF, hinj⟩ := exists_injOn_affineParam_add T hδ (pencilChartIndex (s₀ k))
+    (D.pencilChartValue k (s₀ k)) (F := F) (toFinite F)
   -- The corrections at the centres.
   let t : M → Π y, PowerBundle P k y × PowerBundle P k y := fun a ↦
     if s₀ k a = 0 then fun y ↦
@@ -226,15 +220,6 @@ theorem exists_isLefschetzPencil_pencilMap [PreconnectedSpace M]
   have hcov₀ : ∀ a, s₀ k a = 0 → ∃ i ∈ T, i = a := fun a h ↦ ⟨a, hmemT.2 (.inl h), rfl⟩
   have hcov : ∀ a ∈ pencilCriticalSet J k (s₀ k), ∃ i ∈ T, i = a :=
     fun a h ↦ ⟨a, hmemT.2 (.inr h), rfl⟩
-  have hinj' : InjOn (fun i ↦ if ‖s₀ k i‖ ≤ 2 * ‖(s₀ k i).1‖ then
-        ProjectiveLine.affineParam 0 (D.quotientReading k i (s₀ k) 0 + c i)
-      else ProjectiveLine.affineParam 1
-        (D.quotientReading k i (fun y ↦ (s₀ k y).swap) 0 + c i))
-      {i | i ∈ T ∧ i ∈ pencilCriticalSet J k (s₀ k)} := by
-    have hsub : {i | i ∈ T ∧ i ∈ pencilCriticalSet J k (s₀ k)} ⊆ (T : Set M) := fun i hi ↦ hi.1
-    refine (hinj.mono hsub).congr fun i _ ↦ ?_
-    simp only [j, q]
-    split_ifs <;> rfl
   -- The compatible structure, standard on the balls of radius `ρ / 4`.
   obtain ⟨J', hJ', hJ'x, -⟩ := D.exists_compatible_chartPushforward_eq hJ hk T
     (by linarith : ρ / 4 < ρ) hρk.le
@@ -251,30 +236,20 @@ theorem exists_isLefschetzPencil_pencilMap [PreconnectedSpace M]
     exact ⟨fun h ↦ h.2, fun h ↦ ⟨hmemT.2 (.inl h), h⟩⟩
   set s := s₀ k + ∑ i ∈ T, t i
   have hzs : {y | s y = 0} = {y | s₀ k y = 0} := hzerok T (fun a ↦ a) c t ht hdisj
-  obtain ⟨hL, hregv, hbase⟩ :=
-    hpencilk T (fun a ↦ a) c t ht hc₁' hcov₀ hcov hdisj hinj' J' hJ' hJ'x' B hB
+  obtain ⟨hL, hregv, hchart, hbase⟩ := hpencilk T (fun a ↦ a) c t ht hc₁' hcov₀ hcov hdisj
+    (hinj.mono fun _ hi ↦ hi.1) J' hJ' hJ'x' B hB
   -- At a regular point of the pencil map, the point is not a critical centre.
   have hnotcrit : ∀ y, IsRegularPoint I 𝓘(ℝ, Fin 1 → ℂ) (pencilMap k s) y →
       y ∉ pencilCriticalSet J k (s₀ k) := by
     intro y hy hcr
-    have hyT : y ∈ T := hmemT.2 (.inr hcr)
-    obtain ⟨h₁, h₂⟩ := hcritk T (fun a ↦ a) c t ht hdisj y hyT hcr J' (hJ'x' y hyT)
-    obtain ⟨φ, i, hφ⟩ : ∃ φ i, IsLefschetzChart J' (pencilMap k s) y φ i := by
-      rcases le_or_gt ‖s₀ k y‖ (2 * ‖(s₀ k y).1‖) with h | h
-      · obtain ⟨φ, hφ⟩ := (h₁ h).1
-        exact ⟨φ, 0, hφ⟩
-      · obtain ⟨φ, hφ⟩ := (h₂ h).1
-        exact ⟨φ, 1, hφ⟩
+    obtain ⟨φ, hφ⟩ := hchart y (hmemT.2 (.inr hcr)) hcr
     exact (hφ.isRegularPoint_iff hφ.mem_source).1 hy hφ.apply_eq_zero
   have hne : ∀ y, s y ≠ 0 → s₀ k y ≠ 0 := fun y hy h ↦
     hy (show y ∈ {y | s y = 0} from hzs ▸ h)
   -- The points of `F` are regular values, since the shifts keep the critical values off `F`.
   have hregval : ∀ τ ∈ F,
       IsRegularValue I 𝓘(ℝ, Fin 1 → ℂ) (fun y : B.complOpens ↦ pencilMap k s y) τ := by
-    refine fun τ hτ ↦ hregv τ fun a ha _ h ↦ hcF a ha ?_
-    rw [← h] at hτ
-    simp only [j, q]
-    split_ifs at hτ ⊢ <;> exact hτ
+    exact fun τ hτ ↦ hregv τ fun a ha _ h ↦ hcF a ha (h ▸ hτ)
   refine ⟨s, J', B, hB, hB.trans hzs.symm, hJ', hsmoothk T (fun a ↦ a) c t ht,
     (hjetk T (fun a ↦ a) c t hdisj hc₃' ht).1, (hjetk T (fun a ↦ a) c t hdisj hc₃' ht).2, hL,
     hregval _ (.inl rfl), hregval _ (.inr rfl), fun y hy1 hy2 hy ↦ ?_, fun y hy2 hy ↦ ?_,
