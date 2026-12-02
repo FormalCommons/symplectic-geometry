@@ -10,6 +10,7 @@ public import SymplecticGeometry.Geometry.Manifold.Complex.Orientation
 public import SymplecticGeometry.Geometry.Manifold.ConnectedSum.OrientationPreserving
 public import TauCeti.Geometry.Manifold.Orientation.OpenSubset
 import Mathlib.LinearAlgebra.Complex.Determinant
+import SymplecticGeometry.Geometry.Manifold.Diffeomorph.Basic
 import SymplecticGeometry.Geometry.Manifold.Orientation.Preserving
 import TauCeti.Analysis.Calculus.FDeriv.Pi.Basic
 import TauCeti.Analysis.InnerProductSpace.Calculus
@@ -241,7 +242,7 @@ private theorem isOrientationReversingAt_projectiveBlowupModelDiffeomorph_symm_c
   rw [orientationSign_of_isOrientationPreservingAt
     (isOrientationPreservingAt_subtype_val_complexManifoldOrientation _), one_mul] at h3
   have h4 := Φ.symm.orientationSign_comp_diffeomorph (by simp) oB oU oB Φ p₀
-  rw [show ⇑Φ ∘ ⇑Φ.symm = id from funext Φ.apply_symm_apply, orientationSign_id,
+  rw [Φ.self_comp_symm, orientationSign_id,
     ← h3, hF] at h4
   rw [← orientationSign_eq_neg_one_iff]
   omega
