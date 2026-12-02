@@ -32,7 +32,8 @@ at finitely many points are the examples that the library uses.
 * `SymplecticGeometry.IsBlowdown.bijOn_compl`, `SymplecticGeometry.IsBlowdown.surjective`,
   `SymplecticGeometry.IsBlowdown.preimage_eq`: such a map is a bijection from `Sᶜ` onto `Bᶜ`, is
   onto, and `S` is the preimage of `B`.
-* `SymplecticGeometry.IsBlowdown.id`: the identity, with empty exceptional set.
+* `SymplecticGeometry.IsBlowdown.id`, `Diffeomorph.isBlowdown`: the identity, and every
+  diffeomorphism, with empty exceptional set.
 * `SymplecticGeometry.IsBlowdown.comp`: if `β₁` has exceptional set `S₁` over `B₁`, `β₂` has
   exceptional set `S₂` over `B₂`, and `β₁` maps `B₂` onto a set `D` disjoint from `B₁`, then
   `β₁ ∘ β₂` has exceptional set `S₂ ∪ β₂ ⁻¹' S₁` over `D ∪ B₁`. The diffeomorphism off the
@@ -119,6 +120,11 @@ variable (I n) in
 theorem id : IsBlowdown I I n (id : X → X) ∅ ∅ :=
   ⟨contMDiff_id, image_empty _, ⊤, ⊤, by simp, by simp,
     Diffeomorph.refl _ _ _, fun _ ↦ rfl⟩
+
+/-- A diffeomorphism is a blowdown with empty exceptional set over the empty set. -/
+theorem _root_.Diffeomorph.isBlowdown (φ : X ≃ₘ^n⟮I, I'⟯ M) : IsBlowdown I I' n φ ∅ ∅ :=
+  ⟨φ.contMDiff, image_empty _, ⊤, ⊤, by simp, by simp, φ.subtype fun _ ↦ by simp,
+    φ.subtype_apply_coe _⟩
 
 variable {E₁ : Type*} [NormedAddCommGroup E₁] [NormedSpace 𝕜 E₁] {H₁ : Type*}
   [TopologicalSpace H₁] {I₁ : ModelWithCorners 𝕜 E₁ H₁} {X₁ : Type*} [TopologicalSpace X₁]

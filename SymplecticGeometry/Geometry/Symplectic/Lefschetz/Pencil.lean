@@ -14,6 +14,9 @@ public import SymplecticGeometry.Geometry.Manifold.ConnectedSum.Iterate
 public import TauCeti.AlgebraicTopology.Cellular.EulerCharacteristic.FiniteCWType
 import TauCeti.Geometry.Manifold.Morse.CWModel
 import SymplecticGeometry.AlgebraicTopology.Singular.SurfaceGenus
+import SymplecticGeometry.Geometry.Symplectic.Lefschetz.NormalizedBaseData
+import SymplecticGeometry.Geometry.Symplectic.Manifold.Volume
+import TauCeti.Geometry.Manifold.ModelTransport.Boundaryless
 
 /-!
 # The Lefschetz fibration on the blowup of a pencil at all its base points
@@ -33,10 +36,24 @@ plane, in the sense of `SymplecticGeometry.IsReversedProjectiveSum`. The blowups
 pencil of empty base locus, which is a Lefschetz fibration on all of `X`
 (`SymplecticGeometry.IsLefschetzPencil.isLefschetzFibration_of_empty`).
 
+The same holds when `M` is modelled on any four-dimensional real space `E`, with a boundaryless
+model `I`: following the charts of `M` by `I` (`TauCeti.BoundarylessModel`) and by a real linear
+isomorphism `E ≃ (Fin 2 → ℂ)` (`SymplecticGeometry.Remodel`) gives a diffeomorphism onto `M` from
+a manifold modelled on `Fin 2 → ℂ`. Along it the form, the pencil and its normalized base data
+pull back (`SymplecticGeometry.IsLefschetzPencil.pullback`,
+`SymplecticGeometry.IsNormalizedBaseData.pullback`), and the conclusion comes back to `M`: the
+blowdown composed with the diffeomorphism is still one (`Diffeomorph.isBlowdown`,
+`SymplecticGeometry.IsBlowdown.comp`), and the diffeomorphism preserves the symplectic
+orientations (`TauCeti.SmoothTwoForm.IsNondegenerate.isOrientationPreservingAt_volumeOrientation`),
+so that the sum starts from `M` with the volume orientation of `σ`
+(`SymplecticGeometry.IsReversedProjectiveSum.of_diffeomorph`).
+
 ## Main results
 
 * `SymplecticGeometry.IsNormalizedBaseData.exists_blowup_isLefschetzFibration`: the blowup of a
   Lefschetz pencil with normalized base data at all of its base points, with its blowdown.
+* `SymplecticGeometry.IsNormalizedBaseData.exists_blowup_isLefschetzFibration_of_finrank_eq_four`:
+  the same for `M` modelled on any four-dimensional real space, with the conclusion read on `M`.
 * `SymplecticGeometry.card_criticalPoints`: the number of critical points of that fibration,
   `3 k² m - 2 k ⟨K ⌣ a, [M]⟩ + χ(M)` when the fibre closures represent `(-k a) ⌢ [M]` and
   `B` has `k² m` points, `m = ⟨a ⌣ a, [M]⟩`. It compares the Euler characteristic of the blowup
@@ -187,6 +204,125 @@ theorem IsNormalizedBaseData.exists_blowup_isLefschetzFibration (hσ : σ.IsSymp
   · simpa using hor isReversedProjectiveSum_refl
 
 end Iterate
+
+section Model
+
+open Module
+
+variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
+  {I : ModelWithCorners ℝ E E} {M : Type} [TopologicalSpace M] [ChartedSpace E M]
+  [IsManifold I ∞ M] [T2Space M] {σ : SmoothTwoForm I M} {J : SmoothAlmostComplexStructure I M}
+  {B : Finset M} {π : B.complOpens → ℙ ℂ (Fin 2 → ℂ)} {δ : ℝ} {ψ : M → StdSpace (Fin 2) → M}
+  {g : M → GL (Fin 2) ℂ}
+
+/-- The step behind `IsNormalizedBaseData.exists_blowup_isLefschetzFibration_of_finrank_eq_four`:
+the blowup of `M` at all base points, read through a diffeomorphism `φ` onto `M` from a manifold
+`M₀` modelled on `Fin 2 → ℂ`, where the pencil, its normalized base data and the form are pulled
+back and `IsNormalizedBaseData.exists_blowup_isLefschetzFibration` applies. -/
+private theorem exists_blowup_isLefschetzFibration_of_diffeomorph {M₀ : Type}
+    [TopologicalSpace M₀] [ChartedSpace (Fin 2 → ℂ) M₀] [IsManifold 𝓘(ℝ, Fin 2 → ℂ) ∞ M₀]
+    [T2Space M₀] [CompactSpace M₀] [ConnectedSpace M₀] (φ : M₀ ≃ₘ⟮𝓘(ℝ, Fin 2 → ℂ), I⟯ M)
+    (hE : finrank ℝ E = 4) (hσ : σ.IsSymplectic) (hP : IsLefschetzPencil σ J B π)
+    (hD : IsNormalizedBaseData σ J B π δ ψ g) :
+    ∃ (X : Type) (_ : TopologicalSpace X) (_ : ChartedSpace (Fin 2 → ℂ) X)
+      (_ : IsManifold 𝓘(ℝ, Fin 2 → ℂ) ∞ X) (_ : T2Space X) (_ : CompactSpace X)
+      (_ : ConnectedSpace X) (σ' : SmoothTwoForm 𝓘(ℝ, Fin 2 → ℂ) X)
+      (J' : SmoothAlmostComplexStructure 𝓘(ℝ, Fin 2 → ℂ) X) (π' : X → ℙ ℂ (Fin 2 → ℂ))
+      (β : X → M) (hσ' : σ'.IsSymplectic),
+      σ'.Compatible J' ∧ IsLefschetzFibration σ' J' π' ∧
+      IsPseudoholomorphic J' J β ∧
+      (∃ S : Set X, IsBlowdown 𝓘(ℝ, Fin 2 → ℂ) I ∞ β S B ∧
+        ∀ x ∉ S, ∃ y : B.complOpens, (y : M) = β x ∧ π' x = π y) ∧
+      BijOn β (criticalSet 𝓘(ℝ, Fin 2 → ℂ) 𝓘(ℝ, Fin 1 → ℂ) π')
+        (Subtype.val '' criticalSet I 𝓘(ℝ, Fin 1 → ℂ) π) ∧
+      (∀ t, ∃ e : π' ⁻¹' {t} ≃ₜ fiberClosure B π t, ∀ x, (e x : M) = β x) ∧
+      IsReversedProjectiveSum (hσ.isNondegenerate.volumeOrientation (n := 2) hE)
+        (euclideanVolumeOrientation hσ'.isNondegenerate) B.card := by
+  -- Pull the pencil, its base data and the form back to `M₀`, with base locus `φ⁻¹ '' B`.
+  set B₀ : Finset M₀ := B.map φ.symm.toEquiv.toEmbedding
+  have hB : ∀ x, x ∈ B₀.complOpens ↔ φ x ∈ B.complOpens := fun x ↦ by
+    simp [B₀, Finset.mem_complOpens]
+  have hσ₀ : SmoothTwoForm.IsSymplectic (SmoothForm.mpullback φ φ.contMDiff σ) :=
+    (φ.isLocalDiffeomorph.isSymplectic_mpullback_iff φ.surjective).2 hσ
+  obtain ⟨X, _, _, _, _, _, _, σ', J', π', β₀, hσ', hJ', hπ', hβJ, ⟨S, hβ, hπ⟩, hcrit, hfib,
+    hor⟩ := (hD.pullback φ hB).exists_blowup_isLefschetzFibration hσ₀ (hP.pullback φ hB)
+  refine ⟨X, inferInstance, inferInstance, inferInstance, inferInstance, inferInstance,
+    inferInstance, σ', J', π', φ ∘ β₀, hσ', hJ', hπ',
+    (SmoothAlmostComplexStructure.isPseudoholomorphic_pullback φ J).comp hβJ,
+    ⟨S, ?_, fun x hx ↦ ?_⟩, ?_, fun t ↦ ?_, ?_⟩
+  · have hB₀ : φ '' (B₀ : Set M₀) = B := by simp [B₀]
+    simpa using φ.isBlowdown.comp hβ hB₀ (disjoint_empty _)
+  · obtain ⟨y, hy, hπy⟩ := hπ x hx
+    exact ⟨φ.subtype hB y, by simp [hy], hπy⟩
+  · -- `φ` maps the critical points of the pulled-back pencil onto those of `π`.
+    rw [(φ.subtype hB).isLocalDiffeomorph.criticalSet_comp (by simp) π] at hcrit
+    refine BijOn.comp ⟨?_, φ.injective.injOn, ?_⟩ hcrit
+    · rintro _ ⟨a, ha, rfl⟩
+      exact ⟨φ.subtype hB a, ha, φ.subtype_apply_coe hB a⟩
+    · rintro _ ⟨c, hc, rfl⟩
+      refine ⟨(φ.subtype hB).symm c, ⟨_, by rwa [mem_preimage, Diffeomorph.apply_symm_apply],
+        rfl⟩, ?_⟩
+      rw [← φ.subtype_apply_coe hB, Diffeomorph.apply_symm_apply]
+  · obtain ⟨e, he⟩ := hfib t
+    refine ⟨e.trans (φ.toHomeomorph.sets (fiberClosure_comp_subtype π φ hB t)), fun x ↦ ?_⟩
+    simp [Homeomorph.sets, he]
+  · -- `φ⁻¹`, followed by the re-modelling, carries the symplectic orientation of `σ` to the
+    -- orientation of the re-modelled copy of `M₀` from which the sum starts.
+    rw [Finset.card_map] at hor
+    refine hor.of_diffeomorph (φ.symm.trans (remodelDiffeomorphRestrictScalars ℝ _ M₀))
+      fun x ↦ ?_
+    rw [Diffeomorph.coe_trans, coe_remodelDiffeomorphRestrictScalars]
+    have h := (isOrientationPreservingAt_remodelHomeomorph_euclideanVolumeOrientation
+      hσ₀.isNondegenerate (φ.symm x)).comp
+      ((hσ.isNondegenerate.isOrientationPreservingAt_volumeOrientation hσ₀.isNondegenerate hE
+        (by simp) φ.symm.contMDiff (SmoothForm.mpullback_symm_mpullback φ σ) x).reindex
+        (finCongr (by ring)))
+    rwa [finCongr_refl, Manifold.Orientation.reindex_refl] at h
+
+/-- **The Lefschetz fibration on the blowup, for any model of `M`.** Let `M` be a compact,
+connected, Hausdorff manifold modelled on a boundaryless model `I` of a four-dimensional real
+space `E`, `σ` a symplectic form on `M`, and `π` a Lefschetz pencil for `(σ, J)` with base locus
+`B` and normalized base data. Then there are a compact connected Hausdorff manifold `X` modelled
+on `Fin 2 → ℂ`, a symplectic form `σ'` on it, compatible with an almost complex structure `J'`,
+a Lefschetz fibration `π̃ : X → ℂℙ¹` for `(σ', J')`, and a map `β : X → M` such that:
+* `β` is pseudoholomorphic from `J'` to `J`;
+* `β` is a smooth blowdown (`SymplecticGeometry.IsBlowdown`) with an exceptional set `S` over
+  `B`, and `π̃ x = π (β x)` at every `x ∉ S`;
+* `β` maps the critical points of `π̃` bijectively onto those of `π`;
+* for each `t`, `β` restricts to a homeomorphism from the fibre of `π̃` over `t` onto the fibre
+  closure of `π` over `t`;
+* `X`, re-modelled on `EuclideanSpace ℂ (Fin 2)` with the volume orientation of `σ'`, is the
+  sum of `M`, with the volume orientation of `σ`, with `B.card` copies of the reversed projective
+  plane.
+
+This is `SymplecticGeometry.IsNormalizedBaseData.exists_blowup_isLefschetzFibration` read through
+a diffeomorphism from a manifold modelled on `Fin 2 → ℂ` onto `M`. -/
+theorem IsNormalizedBaseData.exists_blowup_isLefschetzFibration_of_finrank_eq_four
+    [I.Boundaryless] [CompactSpace M] [ConnectedSpace M] (hE : finrank ℝ E = 4)
+    (hσ : σ.IsSymplectic) (hP : IsLefschetzPencil σ J B π)
+    (hD : IsNormalizedBaseData σ J B π δ ψ g) :
+    ∃ (X : Type) (_ : TopologicalSpace X) (_ : ChartedSpace (Fin 2 → ℂ) X)
+      (_ : IsManifold 𝓘(ℝ, Fin 2 → ℂ) ∞ X) (_ : T2Space X) (_ : CompactSpace X)
+      (_ : ConnectedSpace X) (σ' : SmoothTwoForm 𝓘(ℝ, Fin 2 → ℂ) X)
+      (J' : SmoothAlmostComplexStructure 𝓘(ℝ, Fin 2 → ℂ) X) (π' : X → ℙ ℂ (Fin 2 → ℂ))
+      (β : X → M) (hσ' : σ'.IsSymplectic),
+      σ'.Compatible J' ∧ IsLefschetzFibration σ' J' π' ∧
+      IsPseudoholomorphic J' J β ∧
+      (∃ S : Set X, IsBlowdown 𝓘(ℝ, Fin 2 → ℂ) I ∞ β S B ∧
+        ∀ x ∉ S, ∃ y : B.complOpens, (y : M) = β x ∧ π' x = π y) ∧
+      BijOn β (criticalSet 𝓘(ℝ, Fin 2 → ℂ) 𝓘(ℝ, Fin 1 → ℂ) π')
+        (Subtype.val '' criticalSet I 𝓘(ℝ, Fin 1 → ℂ) π) ∧
+      (∀ t, ∃ e : π' ⁻¹' {t} ≃ₜ fiberClosure B π t, ∀ x, (e x : M) = β x) ∧
+      IsReversedProjectiveSum (hσ.isNondegenerate.volumeOrientation (n := 2) hE)
+        (euclideanVolumeOrientation hσ'.isNondegenerate) B.card := by
+  -- `M`, with charts followed by `I` and by a real linear isomorphism `E ≃ Fin 2 → ℂ`.
+  let L : E ≃L[ℝ] (Fin 2 → ℂ) :=
+    ContinuousLinearEquiv.ofFinrankEq (by simp [hE, Complex.finrank_real_pi])
+  exact exists_blowup_isLefschetzFibration_of_diffeomorph
+    ((BoundarylessModel.diffeomorph I ∞).trans
+      (remodelDiffeomorph L.toDiffeomorph (BoundarylessModel I M))).symm hE hσ hP hD
+
+end Model
 
 section CriticalPoints
 
