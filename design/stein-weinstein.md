@@ -7673,6 +7673,269 @@ containing `ι '' closedBall 0 1`:
         This item defines no predicate; #12993 states the family with
         `IsMarginLeafFamily` from these.
 
+  - *The hand-over at `d_A` to a turn in the sufficient form (#13010).*
+    The third stretch of the inner part of the family of #12997: near
+    the parameter `τ_d` of #13009, the Struwe piece and its join with
+    the line are replaced by one fixed turn `M` in the sufficient form,
+    while the family of #13009 goes on moving underneath, so that the
+    leaves from `τ_d` on are in the sufficient form up to a fixed radius,
+    the axis included. Write everything as in #13008 and #13009, in the
+    variable `y` of `Q τ y = G τ (ℓ̂₀ * y) / ℓ̂₀`, and `O τ = Q τ` for the
+    leaves of `slopeProfile`. At `τ_d` write `δ = δ'_A`, `K = K_A = exp (16 / 9)`,
+    `ℓ_A` and `y_A = y_x τ_d = ℓ_A + δ * (Ψ (3 / 2) + I (exp (1 / 9)))`
+    for the point of slope `1 / 3`, and measure heights near the turn in
+    units of the scale, `u = (y - ℓ_A) / δ`. Write `F`, `κ` as in the
+    item of the profile (#12719): `0 ≤ F' ≤ 1`, `F' = 0` on `Iic 0`,
+    `F y = y - κ` on `Ici 1`, and so `max (y - κ) 0 ≤ F y ≤ max y 0` and
+    `κ ∈ Icc 0 (3 / 4)` (from `F'' ≤ 2`).
+    - *Why a new turn, and why this one.* Over `y`, with `φ = ρ ^ 2`, the
+      sufficient form with the margin `ε` is `φ'' ≤ 2 * (1 - 2 * ε)` and
+      `φ' ≤ 2 * (1 - 2 * ε) * y`. On the Struwe piece
+      `φ'' / 2 = 1 / 2 + log (ρ / δ)`, up to `1 / 2 + log (2 * K)` on
+      the join, so the leaf `O τ_d` is not in that form there; below the
+      point of slope `1 / 3` it is (*The lower part of `O τ_d`* below),
+      and so is the line, `φ'' / 2 = 1 / d_A ^ 2 = 4 / 9`. Three facts fix
+      the shape of the replacement.
+      - It must lie inside the Struwe piece of `O τ_d` and outside its
+        line: the join used is a smoothed minimum
+        `smoothedMin h M (O τ)`, which keeps a margin at every crossing
+        (`isShapeLevelMarginAt_shapeGraphOverR_smoothedMin`)
+        and moves outward when its arguments do; a smoothed maximum
+        has no margin over steep parts (`not_isShapeLevelMarginAt_cylinderCut`,
+        so its pointwise form, which the approving review of #12969
+        asks for, is not needed here). For the minimum to be `M` on the
+        Struwe piece and `O τ_d` on the line, `M` lies below the first
+        and crosses the second outward.
+      - `M` cannot simply be the hyperbola `ρ ^ 2 = c + (y - y₀) ^ 2 / d_A ^ 2`
+        that the split of #12999 suggested: its asymptote has the slope
+        of the line, so once it lies inside the Struwe piece it stays
+        inside the line, and the minimum never returns to the line. A
+        larger constant curvature `k_M = 1 / 2 ∈ Ioo (4 / 9) 1` crosses
+        the line outward, and is in the sufficient form with
+        `ε_A = (1 - k_M) / 2 = 1 / 4`. Then `1 / d_A ^ 2 = 4 / 9 ≤ 1 - 2 * ε_A`,
+        as #12999 asks, and `ε_A ∈ Ioc 0 (3 / 8)`, as #12998 asks.
+      - The cylinder of `O τ_d` cannot be lifted to that of a turn of
+        size `δ`: the family of #13009 raises it only through the
+        translation of the lead-in, by a relative amount of order
+        `θ_o / β` over the whole stretch. So `M` meets the lead-in of
+        `O τ_d` on its exponential part, just below `y_A`, and the
+        minimum keeps the cylinder and the lead-in of `O τ` below that.
+    - *The turn*, in a new file `Surround/RampTurn.lean`, importing
+      `Surround/RampFamily.lean` (for `F`) and `ConvexShape/Margin.lean`:
+      for `c, k, w > 0` and `y₀ > 0`,
+      `rampTurnSq c k w y₀ y = c ^ 2 + 2 * k * w ^ 2 * ∫ t in 0..(y - y₀) / w, F t`
+      and `rampTurn c k w y₀ y = √(rampTurnSq c k w y₀ y)`, with `_def`
+      lemmas. With `z = (y - y₀) / w` and `φ = rampTurnSq c k w y₀`:
+      `φ = c ^ 2` on `Iic y₀`, `φ' = 2 * k * w * F z`, `φ'' = 2 * k * F' z`,
+      so `0 ≤ φ'' ≤ 2 * k` and `0 ≤ φ' ≤ 2 * k * max (y - y₀) 0`; and
+      `c ^ 2 + k * max (y - y₀ - κ * w) 0 ^ 2 ≤ φ y ≤ c ^ 2 + k * max (y - y₀) 0 ^ 2`,
+      from the bounds on `F`. At every `s ≥ 0` the function
+      `s ↦ φ (√s)` meets `T' + 2 * s * max T'' 0 ≤ k`, so for `k < 1`
+      `isShapeLevelMarginAt_of_graph` gives the margin `(1 - k) / 2` at
+      every point, the axis included. `rampTurn` is nondecreasing, and
+      convex once `k * w ^ 2 ≤ c ^ 2` (`2 * φ * φ'' ≥ φ' ^ 2`: on
+      `Icc y₀ (y₀ + w)` from `F ^ 2 ≤ F'`, past it from
+      `2 * ∫ t in 0..z, F t ≥ F z ^ 2`); its slope is then at most
+      `2 * √k`. It is smooth in `(c, k, w, y₀, y)` where `c, w > 0`.
+    - *The constants*, in units of `δ`: `M = rampTurn (4 * δ / 5) (1 / 2) (δ / 10) (y_A - 17 * δ / 20)`,
+      so the cylinder `4 * δ / 5` reaches up to `u₀ = u_A - 17 / 20` with
+      `u_A = Ψ (3 / 2) + I (exp (1 / 9))`, and `k_M * w ^ 2 ≤ c ^ 2`. The
+      width of the minimum is `h = δ / 100`. Numerically (`I` by its
+      integral `∫ s in 0..√(log x), 2 * exp (s ^ 2)`): `K ≈ 5.917`,
+      `I K ≈ 5.617`, `Ψ (3 / 2) ≈ 3.258`, `I (exp (1 / 9)) ≈ 0.692`, so
+      `u_A ≈ 3.950` and `u₀ ≈ 3.100`; the Struwe radius `x * δ` sits at
+      `u = Ψ (3 / 2) + I x`, which is about `6.96`, `9.74` and `12.91`
+      for `x = 3 * K / 5`, `6 * K / 5` and `2 * K`.
+    - *The lower part of `O τ_d`.* On `Icc (y_A - 4 * δ) (y_A - δ / 4)`
+      the lead-in is `exp (1 / 9) * δ * exp (-(y_A - y) / (2 * δ))`
+      (there `g_β = 2 * δ` and the label term is absent), so its
+      `φ'' / 2 = 2 * ρ' ^ 2 = ρ ^ 2 / (2 * δ ^ 2)`, at most `0.39` while
+      `ρ ≤ 7 * δ / 8`; it is convex and nondecreasing. Below
+      `y_A - 4 * δ` it is at most `exp (-17 / 9) * δ < 0.152 * δ`, and
+      on the cylinder and the raised lead-in `ρ' ≤ 1 / 12` and
+      `|ρ * ρ''| ≤ 1 / 32` plus a multiple of `δ ^ 2` (the bounds of the
+      bottom, #12824, which #12910 keeps up to the crossing), with
+      `ρ * ρ' ≤ δ`; between `y_A - 4 * δ - ξ₀ * δ` and `y_A - 4 * δ`, where
+      `g_β` has slope in `Icc (-1) 0`, `ρ * ρ'' ≤ 2 * ρ' ^ 2` with
+      `ρ ≤ 0.152 * δ`; so every point of `O τ_d` of radius at most
+      `7 * δ / 8` is in the sufficient form with `ε_A = 1 / 4`, with
+      room.
+    - *The comparisons at `τ_d`*, each with room above `h`:
+      - (a) below the turn: `O τ_d ≤ M - h` on `Iic (y₀ + w)`, as there
+        `O τ_d` is at most the lead-in at `u = 3.2`, below `0.769 * δ`,
+        and `M ≥ 4 * δ / 5`;
+      - (b) on the Struwe piece and the join: `M ≤ O τ_d - h` on the
+        heights from `u₁ ≈ 3.36` (where `M` passes below the lead-in)
+        to `u = 10`, with room at least `0.044 * δ`, from the upper
+        bound on `rampTurnSq` and the lower bounds of `O τ_d`: the
+        lead-in up to `u_A - 1 / 4`, `min` of the lead-in and the Struwe
+        piece less `δ / 200` on the crossing, the Struwe radius up to
+        `3 * K * δ / 5`, the minimum of the Struwe radius and the line
+        less `K * δ / 20` on the join (`min_sub_le_smoothedMin`), and
+        the line from `6 * K * δ / 5` on (checked on a grid of step
+        `δ / 500`, with a factor `4` to spare in the width); the binding
+        heights are near `u = 3.7`;
+      - (c) beyond: from `y_j = ℓ_A + 60 * δ` on, `M ≥ O τ_d + h + δ / 20`:
+        there `O τ_d` is the line `(y - ℓ_A) / d_A`, the lower bound on
+        `rampTurnSq` gives `M ≥ 40.19 * δ` against `40 * δ` at `u = 60`,
+        and past it the slope of `M`, at least `0.706`, exceeds `2 / 3`.
+      Between (a) and (b), and between (b) and (c), both arguments of
+      the minimum are convex, nondecreasing and in the sufficient form
+      with `ε_A`: the lead-in of radius below `0.87 * δ` and `M`; `M`
+      and the line.
+    - *The schedules*, in a new file `Surround/HandoverProfile.lean`,
+      importing `Surround/SlopeProfile.lean` and `Surround/RampTurn.lean`,
+      each with its `_def` lemma: `handoverStartParam` (`τ_m`), where
+      `d = 29 / 20`, that is `τ_m = τ_g + w * (130 * x_m + κ)` with
+      `x_m = ((29 / 20) ^ 4 - d₀ ^ 4) / 4`; and `handoverEndParam`
+      (`τ_d⁺ = τ_d + 13 * w * δ'_A / 10`, so `x` grows by `δ'_A / 100`
+      past `x_A`), with `w` the ramp length of #13008. On `Icc τ_d τ_d⁺`
+      the lead-in, the Struwe piece and the line move to smaller `y` by
+      at most `δ / 40`, as there
+      `∂ŷ_x/∂x = ℓ̂₀ * (-θ_o * ℓ₁ γ'_A + δ'_A * K * (1 - 4 / d ^ 2) / d ^ 3)`
+      (#13008) is at most `1 / 100` in size; the radius
+      `r_c = 3 * θ_o * ℓ_A` is at most `r_out` on
+      `Icc τ_m τ_d⁺`, as `ℓ_s ≥ ℓ_A - δ` and `d ≥ 29 / 20` there.
+    - *The formula.* `handoverProfile δ₀ α γ ℓ μ γ_e τ Y =
+      smoothedMin (ℓ̂₀ * δ'_A / 100) (ℓ̂₀ * M (Y / ℓ̂₀)) (slopeProfile δ₀ α γ ℓ μ γ_e τ Y)`,
+      with `M` and its constants written out, and `handoverProfile_def`,
+      on `Ioo τ_m τ_d⁺ ×ˢ Ioi 0`; in `y` it is
+      `smoothedMin h M (O τ)`. It is used on the radii up to `r_c`; the
+      outer part (#13000) takes over beyond as for the leaves of
+      #13009, since the two agree there (below).
+    - *Where it is the old family.* `M` is fixed and `O τ` grows with
+      `τ`, so `O τ ≤ O τ_d⁺` throughout. (1) On `Iic (y₀ + w)`,
+      `O τ ≤ M - h` for every `τ ≤ τ_d⁺`: (a), with the lead-in shifted
+      by at most `δ / 40`, still below `0.779 * δ`. (2) On the heights
+      from `y_j` to the radius `r_c`, `O τ ≤ M - h` for every
+      `τ ∈ Icc τ_m τ_d⁺`: the lines of the leaves in the range lie below
+      that of `O τ_d` on radii up to `r_c ≤ r_out` (the height falls at
+      least as fast as `d` grows, *The motion is outward* of #13008),
+      plus `δ / 40` past `τ_d`, and (c). (3) For every `τ ≥ τ_m` with
+      `ℓ_s τ ≥ ℓ_A + 25 * δ`, `O τ ≤ M - h` on all radii up to `r_c`:
+      `O τ` is at most `0.152 * δ` below its own lead-in, at most
+      `2 * K (29 / 20) * δ ≤ 13.5 * δ` until it is its line, and at most the line
+      `(y - ℓ_s τ) / d` with `d ≥ 29 / 20`, while `M ≥ √(1 / 2) * (y - y₀ - κ * w)`
+      exceeds each of these, with `u ≥ 24.9` where `O τ` leaves its
+      lead-in. So `handoverProfile = slopeProfile` on the radii up to `r_c` for
+      `τ` from `τ_m` until the height has fallen to `ℓ_A + 25 * δ`, an
+      open interval of parameters (`ℓ_s τ_m - ℓ_A ≥ θ_o * ℓ_A * 0.16`),
+      and for every `τ` on the heights from `y_j` on. The family of
+      #12997 is `slopeProfile` before that interval and
+      `handoverProfile` after it.
+    - *The leaves from `τ_d` on.* For `τ ∈ Icc τ_d τ_d⁺` the leaf is
+      the cylinder and lead-in of `O τ` up to the crossing with `M`
+      (radius below `0.87 * δ`), then `M`, then the line of `O τ` from
+      `y_j`, used up to `r_c`. Every point is in the sufficient form
+      with `ε_A = 1 / 4`: on each argument by *The lower part of `O τ_d`*
+      (the lead-in only rises) and *The turn*; on the line as
+      `4 / 9 ≤ 1 / 2`; and on the two crossings by the following lemma,
+      in `ConvexShape/Margin.lean`: if `ρ₁`, `ρ₂` are `C²` at `y > 0`,
+      positive, nondecreasing and convex there, and each has
+      `ρᵢ * ρᵢ'' + ρᵢ' ^ 2 ≤ k` and `ρᵢ * ρᵢ' ≤ k * y`, then so has
+      `smoothedMin h ρ₁ ρ₂` (its slope is the weighted mean of theirs
+      and its second derivative at most the weighted mean,
+      `smoothedMin ≤ min`, and the square of a mean is at most the mean
+      of the squares). In the variable `s = y ^ 2` that is
+      `T' + 2 * s * max T'' 0 ≤ k`, the hypothesis of
+      `isShapeLevelMarginAt_of_graph` and the form of (G2) of #12998.
+      So the inner part of `T_A`, the leaf at `τ_d`, is: the cylinder of
+      `O τ_d`, of radius in the range of #12910 at `γ'_A`, the raised
+      lead-in up to its crossing with `M` at a radius in
+      `Icc (3 * δ / 4) (7 * δ / 8)`, the turn `M` with the cylinder
+      `4 * δ / 5` and curvature `k_M = 1 / 2` from `y₀ = y_A - 17 * δ / 20`,
+      and from `y_j = ℓ_A + 60 * δ` the line of slope `1 / d_A = 2 / 3`
+      over `y` of height `ℓ_A`, up to the radius `r_c = 3 * θ_o * ℓ_A`,
+      where #13000 may join to it.
+    - *Smoothness.* `handoverProfile` is smooth in `(τ, Y)` on
+      `Ioo τ_m τ_d⁺ ×ˢ Ioi 0`: `slopeProfile` by #13009 (`τ_d⁺ < τ_u`),
+      `M` fixed and smooth, the width fixed and positive. With (3) the
+      family of #12997 is smooth across `τ_m`.
+    - *The motion is outward.* `M` does not move and `O τ` is outward
+      on the radii up to `r_out` (#13009), so the minimum is outward:
+      `∂/∂τ` of it is `(1 - w) * ∂(O τ)/∂τ ≥ 0`, with `w ∈ Icc 0 1` the
+      weight of `M` (`deriv_smoothedMin_weighted`). No inward term.
+    - *The speed*, `k = (λ - 1) / 2 + (1 / ε) * ∂(log G)/∂τ`. Where the
+      leaf is `O τ`, that of #13009. Where `M` has weight, the motion
+      is at least `0` and `λ` is huge: the leaf has radius at most
+      `41 * δ` there, height near `1`, and slope at least
+      `min` of the slope of `M` past `y₀ + w` (at least
+      `k_M * w * (1 - κ) / M ≥ 1 / 3200`) and that
+      of the lead-in or the line, so `λ ≥ 1 / (10 ^ 6 * δ)`, far above
+      `14`, and `k ≥ (λ - 1) / 2 ≥ λ / 5`. By (1), `M` has no weight
+      where it is still a cylinder, so no point at rest has a small
+      `λ`. From above, `∂(log G)/∂τ` is at most that of `O τ` times
+      `O τ / G ≤ 2`, so the bound of *The speed* of #13009 holds with a
+      factor `2`.
+    - *Second derivatives.* Those of `O τ`, and the terms of the
+      minimum: by `iteratedDeriv_two_smoothedMin_weighted`, at most
+      `C / h` times the square of the difference of the derivatives in
+      `τ` (or in `τ` and `Y`) of the two arguments; as the leaf has
+      radius at most `41 * δ = 4100 * h` wherever both have weight,
+      `(1 / ε) ^ 2 * ∂²(log G)/∂τ²` and `(1 / ε) * Y * ∂²(log G)/∂τ∂Y`
+      stay within an absolute factor of those of #13009, so within a
+      power of `1 / γ_e` of `k ^ 2 + 1`, uniformly in `δ₀`.
+    - *The margin* on every leaf of `Ioo τ_m τ_d⁺`, at every `Y` of
+      radius at most `ℓ̂₀ * r_c`, the axis included: `1 / 200` where
+      the leaf is `O τ` (#13009), `1 / 4` where it is `M`, and at the
+      crossings `isShapeLevelMarginAt_shapeGraphOverR_smoothedMin_of_imp`
+      with `ε = 1 / 200`: the width `h` is below both radii (`M ≥ 4 * δ / 5`),
+      both slopes are at most `3 / d ≤ 2.1`, so `2 * ε * (1 + ρ' ^ 2) ≤ 1`,
+      and `h * (|ρ₁'| + |ρ₂'|) ≤ 2 * y`. So the margin is `1 / 200`
+      throughout, and `1 / 4` in the sufficient form from `τ_d` on.
+      The bounds on each leaf of #13008 hold with `G = 2 / γ'_A`, as
+      the slope of `M` is at most `√2`, and `ρ * |ρ''|` stays bounded by
+      an absolute constant on `M`.
+    - *What #13000 and #12998 can use.* On `Icc τ_d τ_d⁺` every leaf is
+      in the sufficient form with `ε_A = 1 / 4` up to `r_c`, and equals
+      the leaf of #13009 from `y_j` on. The issue asked for the inner
+      part of `T_A` to stay fixed on an interval of parameters; a leaf
+      at rest has `k < 0` where `λ < 1` (*Why the start is a family, not
+      one leaf* of #12998), so only `M` can stay fixed, which it does on
+      all of `Ioo τ_m τ_d⁺` with `k ≥ λ / 5`. The cylinder and the
+      lead-in below the crossing with `M`, and the line, must keep
+      moving in the family `G σ` of #13000 for `σ ∈ Icc 0 σ₁`, which
+      is far longer in labels than `Icc τ_d τ_d⁺`. There is room for
+      that: (1) holds as long as the lead-in at `u = 3.2` stays below
+      `0.79 * δ`, a rise by a factor `1.02` over `τ_d⁺`, while a cylinder
+      that keeps `k ≥ 1 / 2` over `σ₁ = 150 * γ_e ^ 2` rises by a factor
+      `exp σ₁ ≤ 1.004`; and the lower part of the leaf keeps the
+      sufficient form with room (`0.39` or less against `1 / 2`).
+    - *Sources.* `CieliebakEliashberg2012`, §4.7, Propositions 4.33 and
+      4.34, with Lemma 4.31 for the Struwe piece and Proposition 4.30
+      for margins read off a shape. The turn of constant curvature, the
+      hand-over by a fixed turn under the moving family and the
+      comparisons are this design's.
+    - *Building issues*, in order, each with its blockers:
+      - `rampTurnSq` and `rampTurn` with their `_def` lemmas, the values
+        on `Iic y₀`, the two derivatives, the two-sided bounds, the
+        slope bound, monotonicity and convexity for `k * w ^ 2 ≤ c ^ 2`,
+        smoothness, the sufficient form `T' + 2 * s * max T'' 0 ≤ k` at
+        every `s ≥ 0` and the margin `(1 - k) / 2`
+        (`Surround/RampTurn.lean`), about 250 lines, blocked by the
+        building issue of `rampLeafSq` (#12587, for `F`) and by that of
+        `isShapeLevelMarginAt_of_graph`.
+      - The sufficient form of a smoothed minimum of two positive,
+        nondecreasing, convex leaves over `y` (`ConvexShape/Margin.lean`),
+        about 100 lines, blocked by the building issue of
+        `isShapeLevelMarginAt_of_graph`.
+      - `handoverStartParam` and `handoverEndParam` with their `_def`
+        lemmas, the shift bound on `Icc τ_d τ_d⁺`, `r_c ≤ r_out` on
+        `Icc τ_m τ_d⁺`, the bounds of *The lower part of `O τ_d`*, and
+        the comparisons (a), (b), (c) and (1)–(3), with the numerical
+        bounds on `I` that they use (`Surround/HandoverProfile.lean`),
+        about 400 lines, blocked by the first and by the first three
+        building issues of #13009.
+      - `handoverProfile` and `handoverProfile_def`, smoothness, the
+        agreement with `slopeProfile` of *Where it is the old family*,
+        the pieces and the sufficient form on `Icc τ_d τ_d⁺`, the margin
+        `1 / 200`, the motion, the speed and its second derivatives, as
+        `exists_handoverProfile_bounds` and
+        `exists_handoverProfile_motion` (same file), about 350 lines,
+        blocked by the second and third and by the fourth building
+        issue of #13009. This item defines no predicate; #12993 states
+        the family with `IsMarginLeafFamily` from these.
+
   - *From a leaf in the sufficient form to the end leaf (#12998).* One
     explicit family of leaves over `s = y ^ 2`, `t = T σ s`, for
     `σ ∈ Icc 0 (1 / 2)`, from a leaf `T_A` in the sufficient form of
