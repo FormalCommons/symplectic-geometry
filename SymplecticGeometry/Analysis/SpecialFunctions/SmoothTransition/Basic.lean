@@ -382,9 +382,9 @@ theorem exists_contDiff_eq_self_mapsTo_Ioo {c c₁ b : ℝ} (hc : c < c₁) (hb 
     TauCeti.linearCutoff_eq_zero_of_le (inv_nonneg.2 hδ.le) hx
   have hone {x : ℝ} (hxb : b ≤ x) : σ x = 1 :=
     TauCeti.linearCutoff_inv_eq_one_of_add_le hδ (by linarith : c₁ + (b - c₁) ≤ x)
-  refine ⟨fun x ↦ c₁ + (x - c₁) * (1 - σ x), contDiff_const.add ((contDiff_id.sub
-      contDiff_const).mul (contDiff_const.sub (TauCeti.contDiff_linearCutoff _ _ _))),
-    fun x hx ↦ by simp [hzero hx], ?_, fun x hxb ↦ by simp [hone hxb]⟩
+  refine ⟨fun x ↦ c₁ + (x - c₁) * (1 - σ x), ?_, fun x hx ↦ by simp [hzero hx], ?_,
+    fun x hxb ↦ by simp [hone hxb]⟩
+  · fun_prop
   intro x hx
   dsimp only
   rcases le_or_gt x c₁ with hx₁ | hx₁
