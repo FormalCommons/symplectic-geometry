@@ -324,9 +324,8 @@ theorem norm_peakSection_le_one {k : ℕ} (hk : k₀ ≤ k) (x y : M) : ‖D.pea
 the cut-off Gaussian is `1`. -/
 theorem norm_peakSection_self (hρ₀ : 0 < ρ₀) {k : ℕ} (hk : k₀ ≤ k) (hk0 : k ≠ 0) (x : M) :
     ‖D.peakSection k x x‖ = 1 := by
-  have h0 : (0 : StdSpace ι) ∈ ball 0 (ρ₀ * √k) := mem_ball_self (mul_pos hρ₀
-    (Real.sqrt_pos.2 (Nat.cast_pos.2 (Nat.pos_of_ne_zero hk0))))
-  rw [← D.norm_reading_apply_zero hk, D.reading_peakSection hk x h0, peakFunction_zero, norm_one]
+  rw [← D.norm_reading_apply_zero hk, D.reading_peakSection hk x (zero_mem_ball hρ₀ hk0),
+    peakFunction_zero, norm_one]
 
 section RiemannianEDist
 

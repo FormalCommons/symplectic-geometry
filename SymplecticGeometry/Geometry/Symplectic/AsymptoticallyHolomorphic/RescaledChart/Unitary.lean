@@ -436,6 +436,11 @@ theorem zero_mem_chart_target {k : ℕ} (hk : k₀ ≤ k) (x : M) :
   rw [← D.apply_self hk x]
   exact (D.chart k x).map_source (D.mem_source hk x)
 
+/-- For `ρ₀ > 0` and `k ≠ 0`, the centre `0` lies in the ball of radius `ρ₀ * √k`. -/
+theorem zero_mem_ball (hρ₀ : 0 < ρ₀) {k : ℕ} (hk0 : k ≠ 0) :
+    (0 : StdSpace ι) ∈ ball 0 (ρ₀ * √k) :=
+  mem_ball_self (mul_pos hρ₀ (Real.sqrt_pos.2 (Nat.cast_pos.2 (Nat.pos_of_ne_zero hk0))))
+
 /-- If `ρ₁ ≤ ρ₀` and `‖z‖ < ρ₁ * √k`, `z` is in `ball 0 (ρᵢ * √k)` for `i = 0, 1` and the target. -/
 theorem mem_ball_and_mem_chart_target_of_norm_lt {ρ₁ : ℝ} (hρ₁ : ρ₁ ≤ ρ₀) {k : ℕ} (hk : k₀ ≤ k)
     (x : M) {z : StdSpace ι} (hz : ‖z‖ < ρ₁ * √k) :
@@ -578,6 +583,14 @@ theorem norm_chartPushforward_sub_le {k : ℕ} (hk : k₀ ≤ k) (x : M) {z : St
   gcongr
   exact le_max_left _ _
 
+/-- For `‖z‖ ≤ 1`, the distortion `max (D.bound 1) 0 * ‖z‖ / √k` of the chart at `z` is at most
+`max (D.bound 1) 0 * k ^ (-1/2)`. -/
+theorem max_bound_mul_norm_div_sqrt_le_of_norm_le_one {k : ℕ} {z : StdSpace ι} (hz : ‖z‖ ≤ 1) :
+    max (D.bound 1) 0 * ‖z‖ / √k ≤ max (D.bound 1) 0 * (k : ℝ) ^ (-1 / 2 : ℝ) := by
+  rw [← Real.inv_sqrt_eq_rpow, ← div_eq_mul_inv]
+  exact div_le_div_of_nonneg_right (mul_le_of_le_one_right (le_max_right _ _) hz)
+    (Real.sqrt_nonneg _)
+
 /-- At a point `z` of norm at most `1` of the ball of radius `ρ₀ * √k`, the structure `J_z` pushed
 forward by the chart centred at `x` differs from the standard structure `J₀` by at most
 `C * k ^ (-1/2)` in operator norm, for `C = max (D.bound 1) 0`. -/
@@ -585,28 +598,22 @@ theorem norm_chartPushforward_sub_le_of_norm_le_one {k : ℕ} (hk : k₀ ≤ k) 
     {z : StdSpace ι} (hz : z ∈ ball 0 (ρ₀ * √k)) (hz₁ : ‖z‖ ≤ 1) :
     ‖J.chartPushforward (D.chart k x).toOpenPartialHomeomorph z -
         stdComplexStructureCLM ι‖ ≤
-      max (D.bound 1) 0 * (k : ℝ) ^ (-1 / 2 : ℝ) := by
-  refine (D.norm_chartPushforward_sub_le hk x hz).trans ?_
-  rw [← Real.inv_sqrt_eq_rpow, ← div_eq_mul_inv]
-  exact div_le_div_of_nonneg_right (mul_le_of_le_one_right (le_max_right _ _) hz₁)
-    (Real.sqrt_nonneg _)
+      max (D.bound 1) 0 * (k : ℝ) ^ (-1 / 2 : ℝ) :=
+  (D.norm_chartPushforward_sub_le hk x hz).trans
+    (D.max_bound_mul_norm_div_sqrt_le_of_norm_le_one hz₁)
 
 /-- For `‖z‖ ≤ 1` and `max (D.bound 1) 0 * k ^ (-1/2) < 1 / 2`, the distortion
 `t = max (D.bound 1) 0 * ‖z‖ / √k` at `z` of the chart, which bounds `J_z - J₀` on the ball of
 radius `ρ₀ * √k` (`SymplecticGeometry.RescaledUnitaryCharts.norm_chartPushforward_sub_le`),
-satisfies `0 ≤ t < 1 / 2` and `√((1 + t) / (1 - t)) ≤ 2`. -/
-theorem nonneg_and_lt_half_and_sqrt_le_two_of_norm_le_one {k : ℕ} {z : StdSpace ι}
+satisfies `t < 1 / 2` and `√((1 + t) / (1 - t)) ≤ 2`. -/
+theorem lt_half_and_sqrt_le_two_of_norm_le_one {k : ℕ} {z : StdSpace ι}
     (hz : ‖z‖ ≤ 1) (hk : max (D.bound 1) 0 * (k : ℝ) ^ (-1 / 2 : ℝ) < 1 / 2) :
-    0 ≤ max (D.bound 1) 0 * ‖z‖ / √k ∧ max (D.bound 1) 0 * ‖z‖ / √k < 1 / 2 ∧
+    max (D.bound 1) 0 * ‖z‖ / √k < 1 / 2 ∧
       √((1 + max (D.bound 1) 0 * ‖z‖ / √k) / (1 - max (D.bound 1) 0 * ‖z‖ / √k)) ≤ 2 := by
   set t := max (D.bound 1) 0 * ‖z‖ / √k
-  have hB : 0 ≤ max (D.bound 1) 0 := le_max_right _ _
-  have ht0 : 0 ≤ t := by positivity
-  have ht1 : t < 1 / 2 := by
-    refine lt_of_le_of_lt ?_ hk
-    rw [← Real.inv_sqrt_eq_rpow, ← div_eq_mul_inv]
-    exact div_le_div_of_nonneg_right (mul_le_of_le_one_right hB hz) (Real.sqrt_nonneg _)
-  refine ⟨ht0, ht1, ?_⟩
+  have : 0 ≤ t := by positivity
+  have ht1 : t < 1 / 2 := (D.max_bound_mul_norm_div_sqrt_le_of_norm_le_one hz).trans_lt hk
+  refine ⟨ht1, ?_⟩
   rw [Real.sqrt_le_left (by norm_num), div_le_iff₀ (by linarith)]
   linarith
 

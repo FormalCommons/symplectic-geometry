@@ -191,7 +191,7 @@ theorem exists_norm_zeroOnePart_le_mul_norm_oneZeroPart_change
   have hzk : z ∈ ball (0 : StdSpace ι) (ρ₀ * √k) := mem_ball_zero_iff.2 (by linarith)
   have hszd := hsd z (mem_ball_zero_iff.1 hzk)
   obtain ⟨hb, hne⟩ := hreadk a ha z hzr
-  obtain ⟨-, ht1, hsq⟩ := D.nonneg_and_lt_half_and_sqrt_le_two_of_norm_le_one hz1 hBk
+  obtain ⟨ht1, hsq⟩ := D.lt_half_and_sqrt_le_two_of_norm_le_one hz1 hBk
   set t := Bm * ‖z‖ / √k
   refine ⟨?_, fun hz0 h0 ↦ hne hz0 ?_⟩
   · -- The bound, carried to `M`.
