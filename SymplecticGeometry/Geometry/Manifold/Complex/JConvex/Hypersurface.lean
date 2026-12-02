@@ -15,6 +15,7 @@ import TauCeti.Geometry.Manifold.RegularValue.NormSq
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Dolbeault.Potential
 import SymplecticGeometry.Geometry.Manifold.Complex.LeviForm
 import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.MFDeriv
+import SymplecticGeometry.Geometry.Manifold.MFDeriv.NormedSpace
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 import TauCeti.Topology.Compactness.Compact
 
@@ -45,14 +46,22 @@ contact structure of its complex tangencies:
 On the complex tangencies `ker ∂f` of `{f = 0}` at a point `x` with `f x = 0`, the Levi form of
 `a * f` is `a x` times that of `f`
 (`SymplecticGeometry.manifoldLeviForm_apply_of_eventuallyEq_mul`), by Tau Ceti's pointwise
-product rule `TauCeti.manifoldLeviForm_mul_apply`. Hence the Levi form on these tangencies does
-not depend on the defining function, up to a positive factor: if `g` is `C³` and vanishes near
-`x` where `f` does, `f` is `C³` with `df_x ≠ 0`, and `dg_x = c • df_x`, then the Levi form of `g`
-there is `c` times that of `f` (`SymplecticGeometry.manifoldLeviForm_apply_of_mvfderiv_eq_smul`),
-since `g = a * f` near `x` with `a x = c`, by
-`ContMDiffAt.exists_contMDiffAt_eventuallyEq_mul_of_mvfderiv_eq_smul`. For `c > 0`, the Levi form
-of `f` is positive on the complex tangencies of `{f = 0}` at `x` iff that of `g` is positive on
-those of `{g = 0}` (`SymplecticGeometry.isManifoldLeviPosLevelAt_iff_of_mvfderiv_eq_smul`).
+product rule `TauCeti.manifoldLeviForm_mul_apply`. Since also `d(a * f)_x = a x • df_x`, the
+levels of `a * f` and of `f` have the same complex tangencies at `x`, so for `a x > 0` the Levi
+form of `a * f` is positive on them iff that of `f` is
+(`SymplecticGeometry.isManifoldLeviPosLevelAt_mul_iff_of_eq_zero`, for `f` and `a` of class
+`C²`). Hence the Levi form on these tangencies does not depend on the defining function, up to a
+positive factor: if `g` is `C³` and vanishes near `x` where `f` does, `f` is `C³` with
+`df_x ≠ 0`, and `dg_x = c • df_x`, then the Levi form of `g` there is `c` times that of `f`
+(`SymplecticGeometry.manifoldLeviForm_apply_of_mvfderiv_eq_smul`), since `g = a * f` near `x`
+with `a x = c`, by `ContMDiffAt.exists_contMDiffAt_eventuallyEq_mul_of_mvfderiv_eq_smul`. For
+`c > 0`, the Levi form of `f` is positive on the complex tangencies of `{f = 0}` at `x` iff that
+of `g` is positive on those of `{g = 0}`
+(`SymplecticGeometry.isManifoldLeviPosLevelAt_iff_of_mvfderiv_eq_smul`). Adding a constant to
+`f`, or subtracting one, changes neither its differential nor its Levi form, so neither this
+positivity (`SymplecticGeometry.isManifoldLeviPosLevelAt_add_const_iff`,
+`SymplecticGeometry.isManifoldLeviPosLevelAt_const_add_iff`,
+`SymplecticGeometry.isManifoldLeviPosLevelAt_sub_const_iff`).
 
 For `f` real `C²` at `x`, this positivity may be checked in any chart `e` at `x` of the
 holomorphic `C²` maximal atlas, on the coordinate expression `f ∘ e.symm` at `e x`
@@ -241,6 +250,30 @@ theorem manifoldLeviForm_apply_of_mvfderiv_eq_smul [CompleteSpace E] {f g : M �
   rw [manifoldLeviForm_apply_of_eventuallyEq_mul (hf.of_le (by norm_num)) ha hfx hga hv hIv hw
     hIw, hax]
 
+/-- **Positivity of the Levi form on the complex tangencies of `{f = 0}` is kept by a positive
+factor.** Let `f` and `a` be `C²` at `x`, with `f x = 0` and `a x > 0`. Then the Levi form of
+`a * f` at `x` is positive on the complex tangencies of the level of `a * f` iff that of `f` is
+positive on those of the level of `f`.
+
+The hypothesis `f x = 0` cannot be dropped. Without it, the level of `a * f` through `x` is not
+that of `f`: the differential `a x • df_x + f x • da_x` of `a * f` has another kernel, and the
+Levi form of `a * f` gains the term `f x` times that of `a`. -/
+theorem isManifoldLeviPosLevelAt_mul_iff_of_eq_zero {f a : M → ℝ} {x : M}
+    (hf : ContMDiffAt 𝓘(ℝ, E) 𝓘(ℝ) 2 f x) (ha : ContMDiffAt 𝓘(ℝ, E) 𝓘(ℝ) 2 a x)
+    (hfx : f x = 0) (hax : 0 < a x) :
+    IsManifoldLeviPosLevelAt E (a * f) x ↔ IsManifoldLeviPosLevelAt E f x := by
+  have hd : mvfderiv 𝓘(ℝ, E) (a * f) x = a x • mvfderiv 𝓘(ℝ, E) f x := by
+    rw [mvfderiv_mul (ha.mdifferentiableAt two_ne_zero) (hf.mdifferentiableAt two_ne_zero), hfx,
+      zero_smul, add_zero]
+  have hdaf (u : TangentSpace 𝓘(ℝ, E) x) :
+      mvfderiv 𝓘(ℝ, E) (a * f) x u = 0 ↔ mvfderiv 𝓘(ℝ, E) f x u = 0 := by
+    rw [hd, smul_apply, smul_eq_zero, or_iff_right hax.ne']
+  rw [isManifoldLeviPosLevelAt_iff, isManifoldLeviPosLevelAt_iff]
+  refine forall_congr' fun v ↦ imp_congr_right fun _ ↦ ?_
+  refine imp_congr_ctx (hdaf v) fun hv ↦ imp_congr_ctx (hdaf _) fun hIv ↦ ?_
+  rw [manifoldLeviForm_apply_of_eventuallyEq_mul hf ha hfx EventuallyEq.rfl hv hIv hv hIv,
+    Complex.re_ofReal_mul, mul_pos_iff_of_pos_left hax]
+
 /-- **Positivity of the Levi form on the complex tangencies of a level does not depend on the
 defining function.** Let `f` and `g` be `C³` at `x`, with `f x = 0`, `df_x ≠ 0`,
 `dg_x = c • df_x` for some `c > 0`, and `g = 0` near `x` wherever `f = 0`. Then the Levi form of
@@ -252,14 +285,31 @@ theorem isManifoldLeviPosLevelAt_iff_of_mvfderiv_eq_smul [CompleteSpace E] {f g 
     (hgf : mvfderiv 𝓘(ℝ, E) g x = c • mvfderiv 𝓘(ℝ, E) f x)
     (hfg : ∀ᶠ y in 𝓝 x, f y = 0 → g y = 0) :
     IsManifoldLeviPosLevelAt E g x ↔ IsManifoldLeviPosLevelAt E f x := by
-  have hdg (u : TangentSpace 𝓘(ℝ, E) x) :
-      mvfderiv 𝓘(ℝ, E) g x u = 0 ↔ mvfderiv 𝓘(ℝ, E) f x u = 0 := by
-    rw [hgf, smul_apply, smul_eq_zero, or_iff_right hc.ne']
-  rw [isManifoldLeviPosLevelAt_iff, isManifoldLeviPosLevelAt_iff]
-  refine forall_congr' fun v ↦ imp_congr_right fun _ ↦ ?_
-  refine imp_congr_ctx (hdg v) fun hv ↦ imp_congr_ctx (hdg _) fun hIv ↦ ?_
-  rw [manifoldLeviForm_apply_of_mvfderiv_eq_smul hf hg hfx hf' hgf hfg hv hIv hv hIv,
-    Complex.re_ofReal_mul, mul_pos_iff_of_pos_left hc]
+  obtain ⟨a, ha, hga, rfl⟩ :=
+    hf.exists_contMDiffAt_eventuallyEq_mul_of_mvfderiv_eq_smul (n := 2) hg hfx hf' hgf hfg
+  rw [← isManifoldLeviPosLevelAt_mul_iff_of_eq_zero (hf.of_le (by norm_num)) ha hfx hc]
+  exact ⟨fun h ↦ h.congr_of_eventuallyEq hga.symm, fun h ↦ h.congr_of_eventuallyEq hga⟩
+
+/-- Adding a constant on the right to `f` does not change whether its Levi form is positive on
+the complex tangencies of its level through `x`. -/
+@[simp]
+theorem isManifoldLeviPosLevelAt_add_const_iff {f : M → ℝ} {x : M} (c : ℝ) :
+    IsManifoldLeviPosLevelAt E (fun y ↦ f y + c) x ↔ IsManifoldLeviPosLevelAt E f x := by
+  simp only [isManifoldLeviPosLevelAt_iff, mvfderiv_add_const, manifoldLeviForm_add_const]
+
+/-- Adding a constant on the left to `f` does not change whether its Levi form is positive on
+the complex tangencies of its level through `x`. -/
+@[simp]
+theorem isManifoldLeviPosLevelAt_const_add_iff {f : M → ℝ} {x : M} (c : ℝ) :
+    IsManifoldLeviPosLevelAt E (fun y ↦ c + f y) x ↔ IsManifoldLeviPosLevelAt E f x := by
+  simp only [isManifoldLeviPosLevelAt_iff, mvfderiv_const_add, manifoldLeviForm_const_add]
+
+/-- Subtracting a constant from `f` does not change whether its Levi form is positive on the
+complex tangencies of its level through `x`. -/
+@[simp]
+theorem isManifoldLeviPosLevelAt_sub_const_iff {f : M → ℝ} {x : M} (c : ℝ) :
+    IsManifoldLeviPosLevelAt E (fun y ↦ f y - c) x ↔ IsManifoldLeviPosLevelAt E f x := by
+  simp only [isManifoldLeviPosLevelAt_iff, mvfderiv_sub_const, manifoldLeviForm_sub_const]
 
 /-! ### Convex reparametrizations of a defining function -/
 
