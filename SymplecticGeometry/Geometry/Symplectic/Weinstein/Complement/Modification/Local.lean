@@ -83,7 +83,8 @@ the point directly.
   `c⁻¹` times the quadratic model times the Gaussian.
 * `RescaledUnitaryCharts.contDiffAt_reading_sub_smul_criticalPointCorrection_peakPair`:
   the reading of the changed section is `C^m` on the chart ball, for `r ≤ 1`, if the section has
-  `C^m` readings.
+  `C^m` readings; `RescaledUnitaryCharts.contDiffAt_reading_criticalPointCorrection_peakPair`
+  gives the same at `0` for the reading of the correction in the chart centred at any point.
 * `SymplecticGeometry.RescaledUnitaryCharts.exists_norm_quotientModel_peakPair_le_uniform`: the
   quadratic model of the pair is bounded on a small ball, uniformly in `k` and in the centre.
 * `SymplecticGeometry.RescaledUnitaryCharts.exists_norm_quotientHessianForm_peakPair_le_uniform`:
@@ -427,6 +428,31 @@ theorem reading_sub_smul_criticalPointCorrection_peakPair_mul_exp_eventuallyEq {
 
 variable [T2Space M]
 
+/-- The correction at `a` of the pair at `a` has a `C^m` reading at `0` in the chart centred at
+every point `y`, for `k₀ ≤ k` with `k ≠ 0`, `0 < r ≤ 1` and `r < ρ₀ * √k`, if `s` has a `C^m`
+reading at `0` in the chart centred at every point. -/
+theorem contDiffAt_reading_criticalPointCorrection_peakPair {m : ℕ∞} {k : ℕ} (hk : k₀ ≤ k)
+    (hk0 : k ≠ 0) (a : M) {r : ℝ} (hr : 0 < r) (hr1 : r ≤ 1) (hrk : r < ρ₀ * √k) (c w : ℂ)
+    {s : Π y, PowerBundle P k y} (hs : ∀ y, ContDiffAt ℝ m (D.reading k y s) 0) (y : M) :
+    ContDiffAt ℝ m (D.reading k y (D.criticalPointCorrection k a r w (D.peakPair k a c s))) 0 := by
+  have hvρ : ∀ v ∈ closedBall (0 : StdSpace ι) r, v ∈ ball (0 : StdSpace ι) (ρ₀ * √k) :=
+    fun v hv ↦ closedBall_subset_ball hrk hv
+  have h₀ : ∀ v ∈ closedBall (0 : StdSpace ι) r,
+      ContDiffAt ℝ m (D.reading k a fun y ↦ (D.peakPair k a c s y).1) v := fun v hv ↦ by
+    rw [fst_peakPair]
+    exact ((contDiff_peakFunction k).contDiffAt.of_le (by exact_mod_cast le_top))
+      |>.congr_of_eventuallyEq
+      ((D.reading_peakSection hk a).eventuallyEq_of_mem (isOpen_ball.mem_nhds (hvρ v hv)))
+  have h₁ : ∀ v ∈ closedBall (0 : StdSpace ι) r,
+      ContDiffAt ℝ m (D.reading k a fun y ↦ (D.peakPair k a c s y).2) v := fun v hv ↦ by
+    rw [snd_peakPair, reading_smul]
+    exact (D.contDiffAt_reading_of_forall_contDiffAt_zero hk a (hvρ v hv) hs).const_smul c
+  have hne : ∀ v ∈ closedBall (0 : StdSpace ι) r,
+      D.reading k a (fun y ↦ (D.peakPair k a c s y).1) v ≠ 0 := fun v hv ↦
+    D.reading_fst_peakPair_ne_zero hk hk0 a c s (hvρ v hv)
+      ((mem_closedBall_zero_iff.1 hv).trans hr1)
+  exact D.contDiffAt_reading_criticalPointCorrection hk a hr hrk w h₀ h₁ hne y
+
 /-- The changed section has a `C^m` reading at `a` on the ball of radius `ρ₀ * √k`, for `k₀ ≤ k`
 with `k ≠ 0`, `0 < r ≤ 1` and `r < ρ₀ * √k`, if `s` has a `C^m` reading at `0` in the chart
 centred at every point. -/
@@ -437,28 +463,12 @@ theorem contDiffAt_reading_sub_smul_criticalPointCorrection_peakPair {m : ℕ∞
     (hz : ‖z‖ < ρ₀ * √k) :
     ContDiffAt ℝ m
       (D.reading k a (s - c⁻¹ • D.criticalPointCorrection k a r 0 (D.peakPair k a c s))) z := by
-  have hsz : ∀ w ∈ ball (0 : StdSpace ι) (ρ₀ * √k), ContDiffAt ℝ m (D.reading k a s) w :=
-    fun w hw ↦ D.contDiffAt_reading_of_forall_contDiffAt_zero hk a hw hs
-  have hwρ : ∀ w ∈ closedBall (0 : StdSpace ι) r, w ∈ ball (0 : StdSpace ι) (ρ₀ * √k) :=
-    fun w hw ↦ closedBall_subset_ball hrk hw
-  have h₀ : ∀ w ∈ closedBall (0 : StdSpace ι) r,
-      ContDiffAt ℝ m (D.reading k a fun y ↦ (D.peakPair k a c s y).1) w := fun w hw ↦ by
-    rw [fst_peakPair]
-    exact ((contDiff_peakFunction k).contDiffAt.of_le (by exact_mod_cast le_top))
-      |>.congr_of_eventuallyEq
-      ((D.reading_peakSection hk a).eventuallyEq_of_mem (isOpen_ball.mem_nhds (hwρ w hw)))
-  have h₁ : ∀ w ∈ closedBall (0 : StdSpace ι) r,
-      ContDiffAt ℝ m (D.reading k a fun y ↦ (D.peakPair k a c s y).2) w := fun w hw ↦ by
-    rw [snd_peakPair, reading_smul]
-    exact (hsz w (hwρ w hw)).const_smul c
-  have hne : ∀ w ∈ closedBall (0 : StdSpace ι) r,
-      D.reading k a (fun y ↦ (D.peakPair k a c s y).1) w ≠ 0 := fun w hw ↦
-    D.reading_fst_peakPair_ne_zero hk hk0 a c s (hwρ w hw)
-      ((mem_closedBall_zero_iff.1 hw).trans hr1)
+  have hz' : z ∈ ball (0 : StdSpace ι) (ρ₀ * √k) := mem_ball_zero_iff.2 hz
   rw [reading_sub, reading_smul]
-  exact (hsz z (mem_ball_zero_iff.2 hz)).sub
-    ((D.contDiffAt_reading_criticalPointCorrection_of_mem_ball hk a hr hrk hz 0 h₀ h₁
-      hne).const_smul c⁻¹)
+  exact (D.contDiffAt_reading_of_forall_contDiffAt_zero hk a hz' hs).sub
+    ((D.contDiffAt_reading_of_forall_contDiffAt_zero hk a hz'
+      (D.contDiffAt_reading_criticalPointCorrection_peakPair hk hk0 a hr hr1 hrk c 0
+        hs)).const_smul c⁻¹)
 
 /-- **The quadratic model of the pair is bounded uniformly.** Let the metric of `M` be
 `g(v, w) = σ(v, J w)` for a compatible pair, `α` a connection form and `ρ₀ > 0`. Let `s₁` be
