@@ -200,6 +200,7 @@ of its changed pair, with `N` the norm of the pair `s₀ k`.
   §3
 * [D. McDuff and D. Salamon, *Introduction to Symplectic Topology*][McDuffSalamon2017], §7.4
 * [S. K. Donaldson, *Symplectic submanifolds and almost-complex geometry*][Donaldson1996]
+* [E. Giroux, *Remarks on Donaldson's symplectic submanifolds*][Giroux2017], Proposition 13
 -/
 
 public section
