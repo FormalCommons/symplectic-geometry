@@ -390,15 +390,14 @@ theorem cutoffLeaf_eq_mul_cutoffLeaf_one (hδ : 0 < δ) (L b c : ℝ) :
 /-- Up to `2 δ`, the cutoff leaf is the bottom leaf `√(64 r² - 64 δ²)` raised by `b`. -/
 theorem cutoffLeaf_of_le {L b c r : ℝ} (hL : 0 ≤ L) (hδ : 0 ≤ δ) (hr : r ≤ 2 * δ) :
     cutoffLeaf L δ b c r = √(64 * r ^ 2 - 64 * δ ^ 2) + b := by
-  rw [cutoffLeaf_def, TauCeti.linearCutoff_eq_zero
-    (mul_nonpos_of_nonneg_of_nonpos (by positivity) (by simpa using hr))]
+  rw [cutoffLeaf_def, TauCeti.linearCutoff_eq_zero_of_le (L := .id ℝ ℝ) (by positivity) hr]
   ring_nf
 
 /-- From `(2 + L) δ` on, the cutoff leaf is `√(64 r² - 64 δ² + c)`. -/
 theorem cutoffLeaf_of_ge {L b c r : ℝ} (hL : 0 < L) (hδ : 0 < δ) (hr : (2 + L) * δ ≤ r) :
     cutoffLeaf L δ b c r = √(64 * r ^ 2 - 64 * δ ^ 2 + c) := by
-  rw [cutoffLeaf_def, TauCeti.linearCutoff_eq_one (by
-    rw [ContinuousLinearMap.id_apply, inv_mul_eq_div, one_le_div (by positivity)]; linarith)]
+  rw [cutoffLeaf_def, TauCeti.linearCutoff_inv_eq_one_of_add_le (L := .id ℝ ℝ) (by positivity)
+    (by linarith : 2 * δ + L * δ ≤ r)]
   ring_nf
 
 /-- Below `2 δ`, the slope of the cutoff leaf is that of the bottom leaf,
