@@ -112,7 +112,8 @@ are these at the constant structure `J₀ = stdComplexStructure ι`.
   `r`-jet norm of the difference is at most a constant times `1 + ‖z‖`, the `r`-jet norm of
   `J - J'` and the `(r + 1)`-jet norm of `f`
   (`SymplecticGeometry.exists_jetNormAt_modelDbarWith_sub_le`), and the same holds for the model
-  `∂` (`SymplecticGeometry.exists_jetNormAt_modelDelWith_sub_le`).
+  `∂`, from which the change subtracts that term (`SymplecticGeometry.modelDelWith_eq_sub`,
+  `SymplecticGeometry.exists_jetNormAt_modelDelWith_sub_le`).
 * `SymplecticGeometry.exists_jetNormAt_modelDbarWith_le`: comparing with the zero field, for
   which the model `∂̄` is half the model connection
   (`SymplecticGeometry.modelDbarWith_zero_left`), the `r`-jet norm of the model `∂̄` of `f` at `z`
@@ -1287,6 +1288,18 @@ theorem modelDelWith_add_modelDbarWith (J : StdSpace ι → StdSpace ι →L[ℝ
     modelDelWith J f z + modelDbarWith J f z = modelConnection f z :=
   complexLinearPartContinuousLinearMap_add_complexAntilinearPartContinuousLinearMap_apply _ _ _
 
+/-- **Change of structure in the model `∂`.** For two fields `J` and `J'` of real-linear
+endomorphisms of `StdSpace ι`, the model `∂` of `f` for `J` at `z` is that for `J'` minus
+`(i / 2) L ∘ (J z - J' z)`, for `L` the model connection of `f` at `z`. It is the `(1,0)`
+counterpart of `SymplecticGeometry.modelDbarWith_eq_add`. -/
+theorem modelDelWith_eq_sub (J J' : StdSpace ι → StdSpace ι →L[ℝ] StdSpace ι)
+    (f : StdSpace ι → ℂ) (z : StdSpace ι) :
+    modelDelWith J f z = modelDelWith J' f z -
+      (((2⁻¹ : ℂ) * Complex.I) • modelConnection f z).comp (J z - J' z) := by
+  rw [eq_sub_of_add_eq (modelDelWith_add_modelDbarWith J f z),
+    eq_sub_of_add_eq (modelDelWith_add_modelDbarWith J' f z), modelDbarWith_eq_add J J' f z]
+  abel
+
 /-- The model `∂` is additive on functions differentiable at `z`. -/
 theorem modelDelWith_add {f g : StdSpace ι → ℂ} {z : StdSpace ι} (hf : DifferentiableAt ℝ f z)
     (hg : DifferentiableAt ℝ g z) :
@@ -1339,12 +1352,11 @@ theorem exists_jetNormAt_modelDelWith_sub_le (r : ℕ) :
         C * (1 + ‖z‖) * jetNormAt ℝ r (fun w ↦ J w - J' w) z * jetNormAt ℝ (r + 1) f z := by
   obtain ⟨C, hC0, hC⟩ := exists_jetNormAt_modelDbarWith_sub_le (ι := ι) r
   refine ⟨C, hC0, fun J J' f z hf hJ hJ' ↦ ?_⟩
-  -- Both model `∂`s are the model connection minus the model `∂̄`s.
+  -- The change of structure in the model `∂` is minus that in the model `∂̄`.
   have heq : (fun w ↦ modelDelWith J f w - modelDelWith J' f w) =
       -fun w ↦ modelDbarWith J f w - modelDbarWith J' f w := by
     funext w
-    rw [Pi.neg_apply, eq_sub_of_add_eq (modelDelWith_add_modelDbarWith J f w),
-      eq_sub_of_add_eq (modelDelWith_add_modelDbarWith J' f w)]
+    rw [Pi.neg_apply, modelDelWith_eq_sub J J', modelDbarWith_eq_add J J']
     abel
   rw [heq, jetNormAt_neg]
   exact hC J J' f hf hJ hJ'
@@ -1363,9 +1375,7 @@ theorem hasFDerivAt_modelDelWith_sub_modelDelWith_zero
   have heq : (fun w ↦ modelDelWith J f w - modelDelWith J' f w) =
       fun w ↦ -(((2⁻¹ : ℂ) * Complex.I) • modelConnection f w).comp (J w - J' w) := by
     funext w
-    rw [eq_sub_of_add_eq (modelDelWith_add_modelDbarWith J f w),
-      eq_sub_of_add_eq (modelDelWith_add_modelDbarWith J' f w), modelDbarWith_eq_add J J' f w]
-    abel
+    rw [modelDelWith_eq_sub J J' f w, sub_sub_cancel_left]
   rw [heq]
   convert ((hf.hasFDerivAt.const_smul ((2⁻¹ : ℂ) * Complex.I)).clm_comp
     (hJ.hasFDerivAt.sub hJ'.hasFDerivAt)).neg using 1

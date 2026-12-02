@@ -44,7 +44,8 @@ coordinates of `TauCeti.complexToRealEuclideanIsometry ι`
   and `J_{k,x} - J₀` is bounded by
   `SymplecticGeometry.RescaledUnitaryCharts.exists_jetNormAt_chartPushforward_sub_le`.
 * `SymplecticGeometry.RescaledUnitaryCharts.exists_norm_fderiv_delReading_zero_sub_le`: the same
-  at the centre, for the derivatives; the Gaussian factor drops out there.
+  at the centre, for the derivatives; the Gaussian factor drops out there
+  (`SymplecticGeometry.fderiv_gaussian_smul_gaussianDel_zero`).
 * `RescaledUnitaryCharts.fderiv_delReading_zero_eq_of_fderiv_eq_zero`: where moreover `q` is
   critical at `0`, the two derivatives at the centre are equal. The model connection of `q * G`
   then vanishes at `0`, so the change of structure does not change the derivative there
@@ -281,16 +282,9 @@ theorem exists_norm_fderiv_delReading_zero_sub_le [I.Boundaryless] (hρ₀ : 0 <
   filter_upwards [hC, Filter.eventually_ge_atTop k₀] with k hk hk₀ x s q hsq hq
   set e := complexToRealEuclideanIsometry ι
   have h0 : (0 : StdSpace ι) ∈ ball 0 2 := mem_ball_self two_pos
-  have hqe : ContDiffAt ℝ (1 + 1) (q ∘ e) 0 :=
-    (show ContDiffAt ℝ 2 q (e 0) by rwa [map_zero]).comp 0 e.contDiff.contDiffAt
-  have hgd : DifferentiableAt ℝ (gaussianDel (1 / 2) (q ∘ e)) (e.symm 0) := by
-    rw [map_zero]
-    exact (contDiffAt_gaussianDel (1 / 2) (n := 1) hqe).differentiableAt one_ne_zero
-  have hΨ : DifferentiableAt ℝ (gaussianDel (1 / 2) (q ∘ e) ∘ e.symm) 0 :=
-    hgd.comp 0 e.symm.differentiable.differentiableAt
-  have hΦ : DifferentiableAt ℝ
-      (fun w ↦ (Real.exp (-‖w‖ ^ 2 / 4) : ℂ) • (gaussianDel (1 / 2) (q ∘ e) ∘ e.symm) w) 0 :=
-    (differentiableAt_ofReal_gaussian 0).smul hΨ
+  have hΦ : DifferentiableAt ℝ (fun w ↦ (Real.exp (-‖w‖ ^ 2 / 4) : ℂ) •
+      gaussianDel (1 / 2) (q ∘ e) (e.symm w)) 0 :=
+    (contDiffAt_gaussian_smul_gaussianDel (n := 1) hq).differentiableAt one_ne_zero
   -- The reading of `s` is `q` times the Gaussian near `0`, so it is `C²` there.
   have hs : ContDiffAt ℝ (1 + 1 : ℕ∞) (D.reading k x s) 0 := by
     have hG : ContDiffAt ℝ 2 (fun y : StdSpace ι ↦ (Real.exp (-‖y‖ ^ 2 / 4) : ℂ)) 0 :=
@@ -300,14 +294,7 @@ theorem exists_norm_fderiv_delReading_zero_sub_le [I.Boundaryless] (hρ₀ : 0 <
   have hF : DifferentiableAt ℝ (D.delReading k x s) 0 :=
     (D.contDiffAt_delReading (n := 1) (D.zero_mem_chart_target hk₀ x) hs).differentiableAt
       (by simp)
-  have hfd := fderiv_ofReal_gaussian_smul_zero hΨ
-  have hcr : fderiv ℝ (gaussianDel (1 / 2) (q ∘ e) ∘ e.symm) 0 =
-      (fderiv ℝ (gaussianDel (1 / 2) (q ∘ e)) 0).comp
-        (e.symm.toContinuousLinearEquiv : StdSpace ι →L[ℝ] EuclideanSpace ℂ ι) := by
-    have h := e.symm.toContinuousLinearEquiv.comp_right_fderiv (𝕜 := ℝ)
-      (f := gaussianDel (1 / 2) (q ∘ e)) (x := (0 : StdSpace ι))
-    rwa [map_zero, LinearIsometryEquiv.coe_toContinuousLinearEquiv] at h
-  rw [← hcr, ← hfd, ← fderiv_sub hF hΦ]
+  rw [← fderiv_gaussian_smul_gaussianDel_zero hq, ← fderiv_sub hF hΦ]
   exact (norm_fderiv_le_jetNormAt le_rfl _ _).trans (hk x s q hsq 0 h0 hq)
 
 /-- **The derivative of the reading of `∂ s` at a flat centre.** On a boundaryless manifold, for
@@ -351,28 +338,14 @@ theorem fderiv_delReading_zero_eq_of_fderiv_eq_zero [I.Boundaryless] {k : ℕ} (
   have hFΦ : (fun w ↦ D.delReading k x s w - Φ w) =ᶠ[𝓝 0]
       stdFrameCoords ι ℂ ∘ fun w ↦ modelDelWith Jx g w - modelDel g w :=
     D.delReading_sub_smul_gaussianDel_eventuallyEq hsq (hq.of_le (by norm_num))
-  have hgd : DifferentiableAt ℝ (gaussianDel (1 / 2) (q ∘ e)) (e.symm 0) := by
-    rw [map_zero]
-    exact (contDiffAt_gaussianDel (1 / 2) (n := 1)
-      ((show ContDiffAt ℝ 2 q (e 0) by rwa [map_zero]).comp 0 e.contDiff.contDiffAt))
-      |>.differentiableAt one_ne_zero
-  have hΨ : DifferentiableAt ℝ (gaussianDel (1 / 2) (q ∘ e) ∘ e.symm) 0 :=
-    hgd.comp 0 e.symm.differentiable.differentiableAt
   have hF : HasFDerivAt (D.delReading k x s) (fderiv ℝ Φ 0) 0 := by
     have h := (((stdFrameCoords ι ℂ).hasFDerivAt.comp 0 hE).congr_of_eventuallyEq hFΦ).add
-      ((differentiableAt_ofReal_gaussian 0).smul hΨ).hasFDerivAt
+      ((contDiffAt_gaussian_smul_gaussianDel (n := 1) hq).differentiableAt one_ne_zero
+        |>.hasFDerivAt)
     rw [ContinuousLinearMap.comp_zero, zero_add] at h
     exact h.congr_of_eventuallyEq (Filter.Eventually.of_forall fun w ↦
       (sub_add_cancel (D.delReading k x s w) (Φ w)).symm)
-  have hcr : fderiv ℝ (gaussianDel (1 / 2) (q ∘ e) ∘ e.symm) 0 =
-      (fderiv ℝ (gaussianDel (1 / 2) (q ∘ e)) 0).comp
-        (e.symm.toContinuousLinearEquiv : StdSpace ι →L[ℝ] EuclideanSpace ℂ ι) := by
-    have h := e.symm.toContinuousLinearEquiv.comp_right_fderiv (𝕜 := ℝ)
-      (f := gaussianDel (1 / 2) (q ∘ e)) (x := (0 : StdSpace ι))
-    rwa [map_zero, LinearIsometryEquiv.coe_toContinuousLinearEquiv] at h
-  have hΦd : fderiv ℝ Φ 0 = fderiv ℝ (gaussianDel (1 / 2) (q ∘ e) ∘ e.symm) 0 :=
-    fderiv_ofReal_gaussian_smul_zero hΨ
-  rw [hF.fderiv, hΦd, hcr]
+  exact hF.fderiv.trans (fderiv_gaussian_smul_gaussianDel_zero hq)
 
 /-- **Comparing the derivatives of two readings of `∂` at the centre.** On a boundaryless
 manifold, for rescaled unitary charts of radius `ρ₀ > 0`, there is `C ≥ 0` such that, for all
