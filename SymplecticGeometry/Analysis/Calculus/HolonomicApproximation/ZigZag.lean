@@ -9,7 +9,6 @@ public import Mathlib.Analysis.Calculus.ContDiff.Defs
 public import Mathlib.Analysis.Calculus.FDeriv.Basic
 public import Mathlib.Basic.Sign.Basic
 import Mathlib.Analysis.Normed.Operator.Prod
-import Mathlib.Analysis.SpecialFunctions.SmoothTransition
 import Mathlib.Topology.MetricSpace.Thickening
 import TauCeti.Analysis.SpecialFunctions.SmoothTransition
 import SymplecticGeometry.Analysis.Calculus.ContDiff.AddSumRangeSmulSub
@@ -18,6 +17,7 @@ import SymplecticGeometry.Analysis.Calculus.HolonomicApproximation.Basic
 import SymplecticGeometry.Analysis.Calculus.MeanValue
 import SymplecticGeometry.Analysis.Normed.Group.Pi
 import SymplecticGeometry.Analysis.Normed.Operator.Pi
+import SymplecticGeometry.Analysis.SpecialFunctions.SmoothTransition.Basic
 import SymplecticGeometry.Order.Monotone.Basic
 import SymplecticGeometry.Topology.Algebra.Module.ContinuousLinearMap.Basic
 
@@ -40,8 +40,9 @@ along the core direction, where the crossings may be as close together as wanted
 
 The cutoff at a crossing `c` of sign `σ = ± 1` is
 `βR (u i₀) + (1 - βR (u i₀)) βL (u i₀) μ (-σ vⱼ / r)`, where `βL` and `βR` are smooth steps in
-`u i₀` rising on `[c - 2 w, c - w]` and on `[c + w, c + 2 w]`, and `μ` is a smooth antitone step
-from `1` to `0` on `[-1/4, 1/4]` with derivative at most `3`
+`u i₀` rising on `[c - 2 w, c - w]` and on `[c + w, c + 2 w]`, both Tau Ceti's
+`TauCeti.linearCutoff (.id ℝ ℝ) w⁻¹ a` for the left end `a` of the interval, and `μ` is a
+smooth antitone step from `1` to `0` on `[-1/4, 1/4]` with derivative at most `3`
 (`TauCeti.exists_contDiff_antitone_cutoff_abs_deriv_le`). This explicit formula is the
 library's own.
 
@@ -94,25 +95,16 @@ namespace SymplecticGeometry
 
 variable {m k : ℕ}
 
-/-- The smooth ramp in `t` that rises from `0` at `t = a` to `1` at `t = a + w`. -/
-private noncomputable def ramp (w a t : ℝ) : ℝ := Real.smoothTransition ((t - a) / w)
-
-private theorem ramp_of_le {w a t : ℝ} (hw : 0 < w) (h : t ≤ a) : ramp w a t = 0 :=
-  Real.smoothTransition.zero_of_nonpos (div_nonpos_of_nonpos_of_nonneg (by linarith) hw.le)
-
-private theorem ramp_of_ge {w a t : ℝ} (hw : 0 < w) (h : a + w ≤ t) : ramp w a t = 1 :=
-  Real.smoothTransition.one_of_one_le ((one_le_div hw).2 (by linarith))
-
-private theorem contDiff_ramp (w a : ℝ) : ContDiff ℝ ∞ (ramp w a) :=
-  (Real.smoothTransition.contDiff (n := ⊤)).comp (by fun_prop)
-
-/-- The cutoff at the crossing `c` of width `w`, built from a transverse step `μ ∘ ℓ`: it is `0`
-before the left ramp, `μ ∘ ℓ` between the two ramps and `1` after the right ramp. -/
+/-- The cutoff at the crossing `c` of width `w`, built from a transverse step `μ ∘ ℓ` and the
+smooth steps `TauCeti.linearCutoff (.id ℝ ℝ) w⁻¹ a` from `a` to `a + w` in the core coordinate: it
+is `0` before the left step, `μ ∘ ℓ` between the two steps and `1` after the right step. -/
 private noncomputable def cutoff (i₀ : Fin m) (μ : ℝ → ℝ)
     (ℓ : (Fin m → ℝ) × (Fin k → ℝ) →L[ℝ] ℝ) (c w : ℝ) (y : (Fin m → ℝ) × (Fin k → ℝ)) : ℝ :=
-  ramp w (c + w) (y.1 i₀) + (1 - ramp w (c + w) (y.1 i₀)) * ramp w (c - 2 * w) (y.1 i₀) * μ (ℓ y)
+  TauCeti.linearCutoff (.id ℝ ℝ) w⁻¹ (c + w) (y.1 i₀) +
+    (1 - TauCeti.linearCutoff (.id ℝ ℝ) w⁻¹ (c + w) (y.1 i₀)) *
+      TauCeti.linearCutoff (.id ℝ ℝ) w⁻¹ (c - 2 * w) (y.1 i₀) * μ (ℓ y)
 
-/-- Before the crossing the cutoff vanishes near `x`: either `x` lies before the left ramp, or the
+/-- Before the crossing the cutoff vanishes near `x`: either `x` lies before the left step, or the
 transverse step vanishes near `x`. -/
 private theorem cutoff_eventuallyEq_zero (i₀ : Fin m) {μ : ℝ → ℝ}
     {ℓ : (Fin m → ℝ) × (Fin k → ℝ) →L[ℝ] ℝ} {c w : ℝ} (hw : 0 < w)
@@ -123,12 +115,13 @@ private theorem cutoff_eventuallyEq_zero (i₀ : Fin m) {μ : ℝ → ℝ}
     (by fun_prop : Continuous fun y : (Fin m → ℝ) × (Fin k → ℝ) ↦ y.1 i₀).tendsto x
   rcases lt_or_ge (x.1 i₀) (c - 2 * w) with hx' | hx'
   · filter_upwards [hcore.eventually (gt_mem_nhds hx')] with y hy
-    simp [cutoff, ramp_of_le hw (by linarith : y.1 i₀ ≤ c + w), ramp_of_le hw hy.le]
+    simp [cutoff, TauCeti.linearCutoff_id_eq_zero (inv_nonneg.2 hw.le) hy.le,
+      TauCeti.linearCutoff_id_eq_zero (inv_nonneg.2 hw.le) (by linarith : y.1 i₀ ≤ c + w)]
   · filter_upwards [hcore.eventually (gt_mem_nhds (by linarith : x.1 i₀ < c + w)),
       (ℓ.continuous.tendsto x).eventually (lt_mem_nhds (hℓ hx'))] with y hy hy'
-    simp [cutoff, ramp_of_le hw hy.le, hμ _ hy'.le]
+    simp [cutoff, TauCeti.linearCutoff_id_eq_zero (inv_nonneg.2 hw.le) hy.le, hμ _ hy'.le]
 
-/-- After the crossing the cutoff is `1` near `x`: either `x` lies after the right ramp, or the
+/-- After the crossing the cutoff is `1` near `x`: either `x` lies after the right step, or the
 transverse step is `1` near `x`. -/
 private theorem cutoff_eventuallyEq_one (i₀ : Fin m) {μ : ℝ → ℝ}
     {ℓ : (Fin m → ℝ) × (Fin k → ℝ) →L[ℝ] ℝ} {c w : ℝ} (hw : 0 < w)
@@ -139,12 +132,13 @@ private theorem cutoff_eventuallyEq_one (i₀ : Fin m) {μ : ℝ → ℝ}
     (by fun_prop : Continuous fun y : (Fin m → ℝ) × (Fin k → ℝ) ↦ y.1 i₀).tendsto x
   rcases lt_or_ge (c + 2 * w) (x.1 i₀) with hx' | hx'
   · filter_upwards [hcore.eventually (lt_mem_nhds hx')] with y hy
-    simp [cutoff, ramp_of_ge hw (by linarith : c + w + w ≤ y.1 i₀)]
+    simp [cutoff, TauCeti.linearCutoff_id_inv_eq_one hw (by linarith : c + w + w ≤ y.1 i₀)]
   · filter_upwards [hcore.eventually (lt_mem_nhds (by linarith : c - w < x.1 i₀)),
       (ℓ.continuous.tendsto x).eventually (gt_mem_nhds (hℓ hx'))] with y hy hy'
-    simp [cutoff, ramp_of_ge hw (by linarith : c - 2 * w + w ≤ y.1 i₀), hμ _ hy'.le]
+    simp [cutoff, TauCeti.linearCutoff_id_inv_eq_one hw (by linarith : c - 2 * w + w ≤ y.1 i₀),
+      hμ _ hy'.le]
 
-/-- Between the two ramps the cutoff is the transverse step `μ ∘ ℓ`. -/
+/-- Between the two steps the cutoff is the transverse step `μ ∘ ℓ`. -/
 private theorem cutoff_eventuallyEq_comp (i₀ : Fin m) (μ : ℝ → ℝ)
     (ℓ : (Fin m → ℝ) × (Fin k → ℝ) →L[ℝ] ℝ) {c w : ℝ} (hw : 0 < w)
     {x : (Fin m → ℝ) × (Fin k → ℝ)} (hx : c - w < x.1 i₀) (hx' : x.1 i₀ < c + w) :
@@ -153,7 +147,8 @@ private theorem cutoff_eventuallyEq_comp (i₀ : Fin m) (μ : ℝ → ℝ)
     (by fun_prop : Continuous fun y : (Fin m → ℝ) × (Fin k → ℝ) ↦ y.1 i₀).tendsto x
   filter_upwards [hcore.eventually (lt_mem_nhds hx), hcore.eventually (gt_mem_nhds hx')]
     with y hy hy'
-  simp [cutoff, ramp_of_le hw hy'.le, ramp_of_ge hw (by linarith : c - 2 * w + w ≤ y.1 i₀)]
+  simp [cutoff, TauCeti.linearCutoff_id_eq_zero (inv_nonneg.2 hw.le) hy'.le,
+    TauCeti.linearCutoff_id_inv_eq_one hw (by linarith : c - 2 * w + w ≤ y.1 i₀)]
 
 /-- The transverse coordinate `vⱼ`, scaled by `-σ / r` with `|σ| = 1`, has operator norm at most
 `1 / r` in the sup norm. -/
@@ -192,17 +187,16 @@ private theorem exists_zigzag_cutoff (i₀ : Fin m) (j : Fin k) {g : ℝ → ℝ
   refine ⟨cutoff i₀ μ ℓ c w, ?_, fun y ↦ ?_, fun u ↦ ?_⟩
   -- Smoothness.
   · have h0 : ContDiff ℝ ∞ fun y : (Fin m → ℝ) × (Fin k → ℝ) ↦ y.1 i₀ := by fun_prop
-    exact ((contDiff_ramp _ _).comp h0).add ((((contDiff_const.sub
-      ((contDiff_ramp _ _).comp h0)).mul ((contDiff_ramp _ _).comp h0))).mul
-      (hμ.comp ℓ.contDiff))
+    have hs := fun a ↦ (TauCeti.contDiff_linearCutoff (.id ℝ ℝ) w⁻¹ a).comp h0
+    exact (hs _).add (((contDiff_const.sub (hs _)).mul (hs _)).mul (hμ.comp ℓ.contDiff))
   -- Values in `[0, 1]`.
-  · have a0 := Real.smoothTransition.nonneg ((y.1 i₀ - (c + w)) / w)
-    have a1 := Real.smoothTransition.le_one ((y.1 i₀ - (c + w)) / w)
-    have b0 := Real.smoothTransition.nonneg ((y.1 i₀ - (c - 2 * w)) / w)
-    have b1 := Real.smoothTransition.le_one ((y.1 i₀ - (c - 2 * w)) / w)
+  · have a0 := TauCeti.linearCutoff_nonneg (.id ℝ ℝ) w⁻¹ (c + w) (y.1 i₀)
+    have a1 := TauCeti.linearCutoff_le_one (.id ℝ ℝ) w⁻¹ (c + w) (y.1 i₀)
+    have b0 := TauCeti.linearCutoff_nonneg (.id ℝ ℝ) w⁻¹ (c - 2 * w) (y.1 i₀)
+    have b1 := TauCeti.linearCutoff_le_one (.id ℝ ℝ) w⁻¹ (c - 2 * w) (y.1 i₀)
     have m0 := hμ0 (ℓ y)
     have m1 := hμ1 (ℓ y)
-    simp only [cutoff, ramp]
+    simp only [cutoff]
     constructor
     · have := mul_nonneg (mul_nonneg (sub_nonneg.2 a1) b0) m0
       linarith
@@ -210,7 +204,7 @@ private theorem exists_zigzag_cutoff (i₀ : Fin m) (j : Fin k) {g : ℝ → ℝ
       have := mul_le_of_le_one_right (sub_nonneg.2 a1) (hbm.trans_eq (one_mul 1))
       rw [mul_assoc]
       linarith
-  -- On the curve `ℓ x = -σ g (u i₀)`, which the crossing hypothesis bounds on the ramps.
+  -- On the curve `ℓ x = -σ g (u i₀)`, which the crossing hypothesis bounds on the steps.
   set x : (Fin m → ℝ) × (Fin k → ℝ) := (u, Pi.single j (r * g (u i₀))) with hx
   have hℓx : ℓ x = -(σ * g (u i₀)) := by
     rw [hℓ_apply, hx]
