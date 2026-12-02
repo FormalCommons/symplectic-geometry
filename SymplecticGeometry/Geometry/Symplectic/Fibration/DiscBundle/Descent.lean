@@ -16,7 +16,8 @@ compact base, and `Ψ` a partial diffeomorphism from the disc bundle `discBundle
 Hausdorff manifold `M`. A function `g₀` on `S × ℝ` that is smooth on a band `|r| < r₂`, on which
 the polar map `discBundlePolar Q k` is defined and lands in the source of `Ψ`, gives a function
 `h` on `M` with `h (Ψ (discBundlePolar Q k (φ, r))) = g₀ (φ, r)` for `0 < r ≤ r₂ / 4`, smooth off
-the image under `Ψ` of the zero section and with topological support in the target of `Ψ`;
+the image under `Ψ` of the zero section and with topological support in the target of `Ψ` and
+in the image of the band `0 ≤ r ≤ r₂ / 2` under `Ψ ∘ discBundlePolar Q k`, which is compact;
 where `h` does not vanish, it is a number in `[0, 1]` times `g₀ (φ, r)` at such a point with
 `0 < r < r₂ / 2`. On the whole band `0 < r < r₂` it is `χ(r) g₀(φ, r)` for a smooth `χ` with
 values in `[0, 1]`, equal to `1` up to `r₂ / 4` and to `0` from `r₂ / 2` on, with
@@ -97,7 +98,8 @@ theorem exists_pos_comp_discBundlePolar_mem_of_mem_nhdsSet [CompactSpace B]
 /-- **The descent of a function near the slice.** Over a compact base and for a Hausdorff `M`,
 let `g₀` be a function on `S × ℝ`, smooth on a band `|r| < r₂` on which `π k r² < 1` and the
 polar map lands in the source of `Ψ`. Then there is a function `h` on `M`, smooth off the image
-under `Ψ` of the zero section, with topological support in the target of `Ψ`, such that
+under `Ψ` of the zero section, with topological support in the target of `Ψ` and in the image
+under `Ψ ∘ discBundlePolar Q k` of the band `0 ≤ r ≤ r₂ / 2`, such that
 `h (Ψ (discBundlePolar Q k (φ, r))) = g₀ (φ, r)` for `0 < r ≤ r₂ / 4`, and each point `x` with
 `h x ≠ 0` is `Ψ (discBundlePolar Q k (φ, r))` for some `(φ, r)` with `0 < r < r₂ / 2`, at which
 `h x = a * g₀ (φ, r)` for some `a ∈ [0, 1]`. Moreover there is a smooth `χ : ℝ → ℝ` with values
@@ -110,6 +112,7 @@ theorem exists_tsupport_subset_target_and_apply_discBundlePolar_eq [CompactSpace
     {g₀ : ManifoldTotalSpace Circle (Fiber ℂ (PowerModel k) (PowerBundle Q k) ℂ) × ℝ → ℝ}
     (hg₀ : ContMDiffOn ((IB.prod (𝓡 1)).prod 𝓘(ℝ)) 𝓘(ℝ) ∞ g₀ {p | |p.2| < r₂}) :
     ∃ h : M → ℝ, tsupport h ⊆ Ψ.target ∧
+      tsupport h ⊆ (fun p ↦ Ψ (discBundlePolar Q k p)) '' (univ ×ˢ Icc 0 (r₂ / 2)) ∧
       ContMDiffOn I 𝓘(ℝ) ∞ h {x | ∀ b, Ψ (discBundleZeroSection IB Q k b) ≠ x} ∧
       (∀ p : ManifoldTotalSpace Circle (Fiber ℂ (PowerModel k) (PowerBundle Q k) ℂ) × ℝ,
         0 < p.2 → p.2 ≤ r₂ / 4 → h (Ψ (discBundlePolar Q k p)) = g₀ p) ∧
@@ -209,7 +212,7 @@ theorem exists_tsupport_subset_target_and_apply_discBundlePolar_eq [CompactSpace
     dsimp only
     rw [Ψ.toPartialEquiv.left_inv (hband p hp').2, ← coe_discBundlePolarPartialDiffeomorph IB,
       P.toPartialEquiv.left_inv ((hPs p).2 ⟨hp, (hband p hp').1⟩)]
-  refine ⟨T.indicator fun x ↦ χ (w x).2 * g₀ (w x), htK.trans hKT, fun x hx ↦ ?_,
+  refine ⟨T.indicator fun x ↦ χ (w x).2 * g₀ (w x), htK.trans hKT, htK, fun x hx ↦ ?_,
     fun p hp hp4 ↦ by rw [hval p hp (by linarith), hχ1 _ hp4, one_mul], hnz, χ, hχs,
     fun r ↦ ⟨Real.smoothTransition.nonneg _, Real.smoothTransition.le_one _⟩, hχ1, hχ0, hχd,
     hval⟩
