@@ -7056,14 +7056,18 @@ containing `ι '' closedBall 0 1`:
       `1 / 4 ≤ 1 - κ ≤ 1` and `1 / 128 < a_f ≤ 1 / 64`:
       `p_f ∈ Icc (5 / 8) (3 / 2)` and `s₀ ∈ Icc (9 / 8) (5 / 2)`.
     - *The sufficient form of the cut*, with `ε_c = 3 / 8` for the `ε` of
-      `isShapeLevelMarginAt_cylinderCut`, at every
-      `s ≥ 0` and not only on the ramp. `g_f' = F' / 64 ∈ Icc 0 (1 / 64)`,
+      `isShapeLevelMarginAt_cylinderCut`. Its first condition holds at
+      every `s ≥ 0`, not only on the ramp; its second holds for
+      `W ≥ 1 / 128` only on `Icc 0 s₀`. `g_f' = F' / 64 ∈ Icc 0 (1 / 64)`,
       and `g_f'' = F'' / (4096 * a_f) ∈ Icc 0 (1 / (2048 * a_f))` is
       nonzero only for `s < s₀ ≤ 128 * a_f + 1 / 2 < 192 * a_f`, so
       `2 * s * max g_f'' 0 ≤ 3 / 16` and
       `g_f' + 2 * s * max g_f'' 0 ≤ 13 / 64 ≤ 1 - 2 * ε_c = 1 / 4`.
-      `g_f ≥ θ_f > 0`. On the ramp `s * g_f' ^ 2 ≤ s₀ / 4096 ≤ 5 / 8192`,
-      so `4 * s * g_f' ^ 2 ≤ ε_c * W` for every `W ≥ 1 / 128`. The same
+      `g_f ≥ θ_f > 0`. For `s ≤ s₀`, `s * g_f' ^ 2 ≤ s₀ / 4096 ≤ 5 / 8192`,
+      so `4 * s * g_f' ^ 2 ≤ ε_c * W` for every `W ≥ 1 / 128`. On the
+      standard line `s * g_f' ^ 2 = s / 4096`, above `5 / 8192` once
+      `s > 5 / 2`; there the second condition needs `W ≥ s / 384`. So
+      `W ≥ max (1 / 128) (s / 384)` suffices at every `s ≥ 0`. The same
       holds for every `T_θ` with `0 < θ ≤ 1 / 128`, with the same
       constants. Over `y`, with `φ = ρ ^ 2`, the left side is
       `max (φ'' / 2) (φ' / (2 * y))`, so this is the form of the
@@ -7143,9 +7147,10 @@ containing `ι '' closedBall 0 1`:
       `(s₀ - 1) / 64 = θ_f + a_f * (1 - κ)`, past which
       `cylinderCut_comp_eq_rampLeafSq` applies to the cut at height `θ`
       and width `θ + 1 / 128` once
-      `(s₀ - 1) / 64 ≤ (1 - κ) * θ - κ / 128`; and `ε_c = 3 / 8` with any
-      `W ≥ 1 / 128` for `isShapeLevelMarginAt_cylinderCut` at every
-      `s ≥ 0`.
+      `(s₀ - 1) / 64 ≤ (1 - κ) * θ - κ / 128`; and `ε_c = 3 / 8` for
+      `isShapeLevelMarginAt_cylinderCut`, with any `W ≥ 1 / 128` at the
+      points `s ≤ s₀` of the corner and `W ≥ s / 384` at those past
+      `s₀`.
     - *Sources.* `CieliebakEliashberg2012`, §4.7, Propositions 4.33 and
       4.34, with Proposition 4.30 for margins read off a shape. The
       choice of the end leaf and the comparison with the leaves of
@@ -7153,8 +7158,9 @@ containing `ι '' closedBall 0 1`:
     - *Building issues*, in order, each with its blockers:
       - The sufficient form and the log-slope of the ramp leaves: for
         `θ ∈ Ioc 0 (1 / 128)`, at every `s ≥ 0`,
-        `deriv T_θ s + 2 * s * max (deriv^[2] T_θ s) 0 ≤ 13 / 64`,
-        `s * deriv T_θ s ^ 2 ≤ 5 / 8192`, the ranges of `p` and `s₀`, and
+        `deriv T_θ s + 2 * s * max (deriv^[2] T_θ s) 0 ≤ 13 / 64`; for
+        `s ∈ Icc 0 s₀`, `s * deriv T_θ s ^ 2 ≤ 5 / 8192`; the ranges of
+        `p` and `s₀`; and
         the three bounds of the log-slope (`Surround/RampFamily.lean`),
         about 150 lines, blocked by the bounds building issue of the
         upper stretch (#12800).
