@@ -199,20 +199,14 @@ theorem exists_isLefschetzPencil_pencilMap [PreconnectedSpace M]
     if s₀ k a = 0 then fun y ↦
       (D.basePointCorrection k a ρ (fun y ↦ (s₀ k y).1) y,
         D.basePointCorrection k a ρ (fun y ↦ (s₀ k y).2) y)
-    else if ‖s₀ k a‖ ≤ 2 * ‖(s₀ k a).1‖ then
-      fun y ↦ (0, -D.criticalPointCorrection k a ρ (c a) (s₀ k) y)
-    else fun y ↦ (-D.criticalPointCorrection k a ρ (c a) (fun y ↦ (s₀ k y).swap) y, 0)
+    else D.criticalPointPairCorrection k a ρ (c a) (s₀ k)
   have ht : ∀ a ∈ T, D.IsPairCorrection k (s₀ k) ρ a (c a) (t a) := by
     intro a ha
     by_cases h0 : s₀ k a = 0
     · simp only [t, h0, ↓reduceIte]
       exact .basePoint h0
-    have hcr : a ∈ pencilCriticalSet J k (s₀ k) := (hmemT.1 ha).resolve_left h0
-    by_cases h2 : ‖s₀ k a‖ ≤ 2 * ‖(s₀ k a).1‖
-    · simp only [t, h0, h2, ↓reduceIte]
-      exact .criticalPoint hcr h2
-    · simp only [t, h0, h2, ↓reduceIte]
-      exact .criticalPoint_swap hcr (not_le.1 h2)
+    · simp only [t, h0, ↓reduceIte]
+      exact .criticalPointPairCorrection ((hmemT.1 ha).resolve_left h0)
   have hc₁' : ∀ a ∈ T, ‖c a‖ ≤ c₁ * ρ ^ 2 := fun a ha ↦ (hcδ a ha).trans hδ₁.1
   have hc₂' : ∀ a ∈ T, ‖c a‖ ≤ c₂ * ρ ^ 2 := fun a ha ↦ (hcδ a ha).trans hδ₁.2.1
   have hc₃' : ∀ a ∈ T, ‖c a‖ ≤ c₃ * ρ ^ 2 := fun a ha ↦ (hcδ a ha).trans hδ₁.2.2
