@@ -115,6 +115,9 @@ diffeomorphism at each point of `U` (`Diffeomorph.isLocalDiffeomorphAt_of_coe_eq
   composed of restrictions of the two.
 * `Diffeomorph.setCongr`, `Diffeomorph.coe_setCongr_apply`: the identity between two equal
   open subsets, as a diffeomorphism.
+* `Diffeomorph.mem_iff_symm_apply_mem`, `Diffeomorph.subtype_comp_symm_subtype`: if a
+  diffeomorphism maps `U` onto `V`, its inverse maps `V` onto `U`, and the restrictions of the
+  two undo each other.
 -/
 
 public section
@@ -446,6 +449,22 @@ theorem coe_setCongr_symm_apply {U V : Opens M} (h : U = V) (y : V) :
   subtype_symm_apply_coe _ _ y
 
 end SetCongr
+
+section SubtypeSymm
+
+/-- If a diffeomorphism `g` maps the open set `U` onto `V`, then its inverse maps `V` onto `U`:
+this is the hypothesis of Tau Ceti's `Diffeomorph.subtype` for `g.symm`. -/
+theorem mem_iff_symm_apply_mem (g : M ≃ₘ^n⟮I, J⟯ N) (h_iff : ∀ x, x ∈ U ↔ g x ∈ V) (y : N) :
+    y ∈ V ↔ g.symm y ∈ U := by
+  rw [h_iff, apply_symm_apply]
+
+/-- The restriction of a diffeomorphism `g` to open sets `U` and `V` that it maps onto each other
+undoes the restriction of `g.symm` to `V` and `U`. -/
+theorem subtype_comp_symm_subtype (g : M ≃ₘ^n⟮I, J⟯ N) (h_iff : ∀ x, x ∈ U ↔ g x ∈ V)
+    (h_iff' : ∀ y, y ∈ V ↔ g.symm y ∈ U) : g.subtype h_iff ∘ g.symm.subtype h_iff' = id :=
+  funext fun y ↦ Subtype.ext (by simp)
+
+end SubtypeSymm
 
 end Diffeomorph
 
