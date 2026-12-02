@@ -133,9 +133,8 @@ theorem apply_of_discBundle_norm_eq_zero (h0 : ∀ b, s (Φ (discBundleZeroSecti
     {v : discBundleOpens Q k}
     (hv : ‖((ManifoldTotalSpace.homeomorph (PowerModel k) (PowerBundle Q k)).symm v).snd‖ = 0) :
     s (Φ v) = 0 := by
-  obtain ⟨φ, hφ⟩ := exists_discBundlePolar_norm_eq v
-  rw [← hφ, hv]
-  exact apply_discBundlePolar_zero h0 φ
+  rw [eq_discBundleZeroSection_of_norm_eq_zero IB hv]
+  exact h0 _
 
 /-- **The section along the tube is the radius times its Hadamard quotient.** If `s` vanishes on
 the image under `Φ` of the zero section of the disc bundle, then along
