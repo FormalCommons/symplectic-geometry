@@ -591,6 +591,25 @@ theorem norm_chartPushforward_sub_le_of_norm_le_one {k : ℕ} (hk : k₀ ≤ k) 
   exact div_le_div_of_nonneg_right (mul_le_of_le_one_right (le_max_right _ _) hz₁)
     (Real.sqrt_nonneg _)
 
+/-- For `‖z‖ ≤ 1` and `max (D.bound 1) 0 * k ^ (-1/2) < 1 / 2`, the distortion
+`t = max (D.bound 1) 0 * ‖z‖ / √k` at `z` of the chart, which bounds `J_z - J₀` on the ball of
+radius `ρ₀ * √k` (`SymplecticGeometry.RescaledUnitaryCharts.norm_chartPushforward_sub_le`),
+satisfies `0 ≤ t < 1 / 2` and `√((1 + t) / (1 - t)) ≤ 2`. -/
+theorem nonneg_and_lt_half_and_sqrt_le_two_of_norm_le_one {k : ℕ} {z : StdSpace ι}
+    (hz : ‖z‖ ≤ 1) (hk : max (D.bound 1) 0 * (k : ℝ) ^ (-1 / 2 : ℝ) < 1 / 2) :
+    0 ≤ max (D.bound 1) 0 * ‖z‖ / √k ∧ max (D.bound 1) 0 * ‖z‖ / √k < 1 / 2 ∧
+      √((1 + max (D.bound 1) 0 * ‖z‖ / √k) / (1 - max (D.bound 1) 0 * ‖z‖ / √k)) ≤ 2 := by
+  set t := max (D.bound 1) 0 * ‖z‖ / √k
+  have hB : 0 ≤ max (D.bound 1) 0 := le_max_right _ _
+  have ht0 : 0 ≤ t := by positivity
+  have ht1 : t < 1 / 2 := by
+    refine lt_of_le_of_lt ?_ hk
+    rw [← Real.inv_sqrt_eq_rpow, ← div_eq_mul_inv]
+    exact div_le_div_of_nonneg_right (mul_le_of_le_one_right hB hz) (Real.sqrt_nonneg _)
+  refine ⟨ht0, ht1, ?_⟩
+  rw [Real.sqrt_le_left (by norm_num), div_le_iff₀ (by linarith)]
+  linarith
+
 /-- For `ρ₀ > 0` and all `k` large enough, `k₀ ≤ k`, and every point `z` with `‖z‖ ≤ 2` lies in
 the ball of radius `ρ₀ * √k`, where the structure pushed forward by the chart centred at any `x`
 is within distance `1` of `J₀` in operator norm: the hypotheses of

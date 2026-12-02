@@ -295,6 +295,20 @@ theorem delReading_eq_zero_iff (hα : IsCircleConnectionForm α) {k : ℕ}
     stdFrameCoords_complexLinearPartContinuousLinearMap_eq_zero_iff
       (J.chartPushforward_mul_self _ (D.ball_subset_target hk x hz)) hJ]
 
+/-- **The reading of `∂ s` vanishes at the centre exactly where `∂ s` does.** For `k₀ ≤ k` with
+`k ≠ 0` and `ρ₀ > 0`, if the reading of `s` in the chart centred at `x` is differentiable at `0`,
+the reading of `∂ s` vanishes at `0` if and only if the `(1,0)`-part `J.oneZeroPart` of `D_k s`
+vanishes at `x`. -/
+theorem delReading_zero_eq_zero_iff (hα : IsCircleConnectionForm α) (hρ₀ : 0 < ρ₀) {k : ℕ}
+    (hk : k₀ ≤ k) (hk0 : k ≠ 0) {x : M} {s : Π y, PowerBundle P k y}
+    (hs : DifferentiableAt ℝ (D.reading k x s) 0) :
+    D.delReading k x s 0 = 0 ↔ J.oneZeroPart (powerConnection α k s x) = 0 := by
+  have h0 : (0 : StdSpace ι) ∈ ball 0 (ρ₀ * √k) := mem_ball_self (by
+    have : (0 : ℝ) < k := by exact_mod_cast Nat.pos_of_ne_zero hk0
+    positivity)
+  rw [D.delReading_eq_zero_iff hα hk h0 hs (by simp [D.chartPushforward_zero_eq hk x]),
+    D.chart_symm_zero hk]
+
 /-- **The reading of `∂ s` at the centre as an operator norm.** For `k₀ ≤ k`, the norm of the
 reading of `∂ s` in the chart centred at `x`, at `0`, is the operator norm of the model `∂` for
 `J₀` (`SymplecticGeometry.modelDel`) of the reading of `s` at `0`: at `0` the structure pushed

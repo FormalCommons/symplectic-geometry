@@ -213,19 +213,9 @@ theorem norm_dbarFunction_lt_norm_delFunction_of_mem_criticalBall
   -- The transfer from the chart to `M`.
   have hread : (fun w ↦ pencilQuotient k s' ((D.chart k y).symm w)) = q' :=
     funext fun w ↦ (D.quotientReading_eq_pencilQuotient k y s' w).symm
-  set t := Bm * ‖z‖ / √k
-  have htκ : t ≤ Bm * κ := by
-    have hBm : 0 ≤ Bm := le_max_right _ _
-    calc t = Bm * ‖z‖ * κ := by simp only [t, κ, div_eq_mul_inv, Real.inv_sqrt_eq_rpow]
-      _ ≤ Bm * 1 * κ := mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left hz1 hBm) hκ
-      _ = Bm * κ := by ring
-  have ht0 : 0 ≤ t := by positivity
-  have ht1 : t < 1 / 2 := htκ.trans_lt hBk
+  obtain ⟨-, ht1, hsq⟩ := D.nonneg_and_lt_half_and_sqrt_le_two_of_norm_le_one hz1 hBk
   refine D.norm_dbarFunction_chart_symm_lt_norm_delFunction hg hk y hzk (by linarith [ht1]) ?_
   rw [hread]
-  have hsq : √((1 + t) / (1 - t)) ≤ 2 := by
-    rw [Real.sqrt_le_left (by norm_num), div_le_iff₀ (by linarith)]
-    linarith [ht0, ht1]
   calc _ ≤ 2 * ‖flatDbarWith J' q' z‖ := by gcongr
     _ < _ := hkey
 
