@@ -27,6 +27,7 @@ import SymplecticGeometry.Geometry.Manifold.TubularNeighborhood.RelativePoincare
 import SymplecticGeometry.Geometry.Symplectic.Manifold.SymplecticMap
 import SymplecticGeometry.Geometry.Symplectic.Manifold.Flat
 import SymplecticGeometry.Geometry.Symplectic.Manifold.TwoForm
+import SymplecticGeometry.Topology.Order.Compact
 
 /-!
 # The primitives along the tube in polar coordinates, Lemma 7, and the corrected Liouville field
@@ -811,16 +812,12 @@ theorem exists_pos_mfderiv_eq_polarPrimitiveDifference [CompactSpace B] [T2Space
       (mpullback_polarZeroSlice_polarPrimitiveDifference f hα hs h0 hX hc hŝ)
   refine ⟨r₂, hr₂, hband, g₀, hg₀, hdg₀, hg₀0, fun r₃ hr₃ ↦ ?_⟩
   -- The bounds hold on the compact band `|r| ≤ r₃`, inside the open band `|r| < r₂`.
-  have hK : IsCompact (univ ×ˢ Metric.closedBall (0 : ℝ) r₃ : Set (ManifoldTotalSpace Circle
-      (Fiber ℂ (PowerModel k) (PowerBundle ((f : B → M) *ᵖ P) k) ℂ) × ℝ)) :=
-    isCompact_univ.prod (isCompact_closedBall 0 r₃)
-  have hmem {p : ManifoldTotalSpace Circle
-      (Fiber ℂ (PowerModel k) (PowerBundle ((f : B → M) *ᵖ P) k) ℂ) × ℝ} :
-      p ∈ univ ×ˢ Metric.closedBall (0 : ℝ) r₃ ↔ |p.2| ≤ r₃ := by
-    simp
-  have hKW : univ ×ˢ Metric.closedBall (0 : ℝ) r₃ ⊆ {p : ManifoldTotalSpace Circle
-      (Fiber ℂ (PowerModel k) (PowerBundle ((f : B → M) *ᵖ P) k) ℂ) × ℝ | |p.2| < r₂} :=
-    fun p hp ↦ (hmem.1 hp).trans_lt hr₃
+  have hK := isCompact_setOf_abs_snd_le (X := ManifoldTotalSpace Circle
+      (Fiber ℂ (PowerModel k) (PowerBundle ((f : B → M) *ᵖ P) k) ℂ)) r₃
+  have hKW : {p : ManifoldTotalSpace Circle
+      (Fiber ℂ (PowerModel k) (PowerBundle ((f : B → M) *ᵖ P) k) ℂ) × ℝ | |p.2| ≤ r₃} ⊆
+      {p | |p.2| < r₂} :=
+    fun _ hp ↦ lt_of_le_of_lt hp hr₃
   have hW : IsOpen {p : ManifoldTotalSpace Circle
       (Fiber ℂ (PowerModel k) (PowerBundle ((f : B → M) *ᵖ P) k) ℂ) × ℝ | |p.2| < r₂} :=
     isOpen_lt (continuous_abs.comp continuous_snd) continuous_const
@@ -835,9 +832,9 @@ theorem exists_pos_mfderiv_eq_polarPrimitiveDifference [CompactSpace B] [T2Space
     (((PrincipalBundle.contMDiff_rightFundamentalVectorField (n := ∞) (by simp)
       circleLieGenerator).comp contMDiff_fst).contMDiffOn)
   refine ⟨max C₁ C₂, fun p hp ↦ ⟨?_, ?_⟩⟩
-  · exact (hC₁ p (hmem.2 hp)).trans (mul_le_mul_of_nonneg_right (le_max_left _ _)
+  · exact (hC₁ p hp).trans (mul_le_mul_of_nonneg_right (le_max_left _ _)
       (abs_nonneg _))
-  · exact (hC₂ p (hmem.2 hp)).trans (mul_le_mul_of_nonneg_right (le_max_right _ _)
+  · exact (hC₂ p hp).trans (mul_le_mul_of_nonneg_right (le_max_right _ _)
       (abs_nonneg _))
 
 end Slice
