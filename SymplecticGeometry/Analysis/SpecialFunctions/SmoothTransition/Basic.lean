@@ -36,8 +36,10 @@ along a linear functional `L`, it adds that the cutoff is positive where `0 < c 
 (`TauCeti.hasFDerivAt_linearCutoff_of_nonpos`), that for `0 ≤ c` it vanishes where `L x ≤ s`
 (`TauCeti.linearCutoff_eq_zero_of_le`), that with slope `w⁻¹`, `0 < w`, it is one where
 `s + w ≤ L x` (`TauCeti.linearCutoff_inv_eq_one_of_add_le`), that on `ℝ`, with `L` the identity
-and `0 ≤ c`, it is monotone (`TauCeti.monotone_linearCutoff_id`), and that for `0 < c` it has
-positive derivative where `0 < c (t - s) < 1` (`TauCeti.deriv_linearCutoff_id_pos`); it also tags
+and `0 ≤ c`, it is monotone (`TauCeti.monotone_linearCutoff_id`), that for `0 < c` it has
+positive derivative where `0 < c (t - s) < 1` (`TauCeti.deriv_linearCutoff_id_pos`), and that
+for any `c` its derivative is at most `2 |c|` in absolute value
+(`TauCeti.abs_deriv_linearCutoff_id_le`); it also tags
 `TauCeti.contDiff_linearCutoff` for `fun_prop`. For `a < b`, the cutoff
 `linearCutoff (.id ℝ ℝ) (b - a)⁻¹ a` is the smooth step from `0` on `(-∞, a]` to `1` on `[b, ∞)`.
 
@@ -363,6 +365,16 @@ theorem monotone_linearCutoff_id {c : ℝ} (hc : 0 ≤ c) (s : ℝ) :
     Monotone (linearCutoff (.id ℝ ℝ) c s) := fun t u htu ↦ by
   simp only [linearCutoff_def, ContinuousLinearMap.coe_id', id_eq]
   exact Real.smoothTransition.monotone (mul_le_mul_of_nonneg_left (by linarith) hc)
+
+/-- The cutoff `t ↦ smoothTransition (c (t - s))` on `ℝ` has derivative at most `2 |c|` in
+absolute value. -/
+theorem abs_deriv_linearCutoff_id_le (c s x : ℝ) :
+    |deriv (linearCutoff (.id ℝ ℝ) c s) x| ≤ 2 * |c| := by
+  rw [(hasFDerivAt_linearCutoff _ c s x).hasDerivAt.deriv]
+  simp only [FunLike.coe_smul, Pi.smul_apply, smul_eq_mul, ContinuousLinearMap.coe_id', id_eq,
+    mul_one, abs_mul, abs_of_nonneg (Real.smoothTransition.deriv_nonneg _)]
+  gcongr
+  exact Real.smoothTransition.deriv_le_two _
 
 /-- For a positive slope `c`, the cutoff `t ↦ smoothTransition (c (t - s))` on `ℝ` has positive
 derivative where `0 < c (t - s) < 1`. -/
