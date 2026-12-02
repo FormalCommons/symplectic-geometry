@@ -396,9 +396,8 @@ theorem apply_discBundleEmbedding_of_norm_eq_zero {y : discBundleOpens ((f : B �
     (hy : ‖((ManifoldTotalSpace.homeomorph (PowerModel k)
       (PowerBundle ((f : B → M) *ᵖ P) k)).symm y).snd‖ = 0) :
     s (discBundleEmbedding f hW ι e hk hε hkε hsrc he y) = 0 := by
-  obtain ⟨φ, hφ⟩ := exists_discBundlePolar_norm_eq y
-  rw [discBundleEmbedding_of_norm_lt f hW ι e hk hε hkε hsrc he (hy ▸ hε), ← hφ, hy]
-  exact apply_discBundlePolar_zero h0 φ
+  rw [discBundleEmbedding_of_norm_lt f hW ι e hk hε hkε hsrc he (hy ▸ hε)]
+  exact apply_of_discBundle_norm_eq_zero h0 hy
 
 omit [FiniteDimensional ℝ EB] [IB.Boundaryless] [FiniteDimensional ℝ E] [IsManifold I ∞ M] in
 /-- At a point whose vector is nonzero, the disc bundle embedding is the flow-out map at the
