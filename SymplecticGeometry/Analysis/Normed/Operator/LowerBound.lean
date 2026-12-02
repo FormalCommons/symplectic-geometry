@@ -24,8 +24,8 @@ finite-dimensionality is assumed.
 * `Filter.Tendsto.eventually_norm_le_mul_norm_apply`: if `L` tends to `T` along a filter `l`, a
   bound `‖v‖ ≤ C * ‖T v‖` gives `‖v‖ ≤ 2 * C * ‖L x v‖` eventually along `l`.
 * `ContinuousWithinAt.exists_eventually_norm_le_mul_norm_comp`: if `L` is continuous at `x₀`
-  and `L x₀` is onto, between Banach spaces, then `‖ℓ‖ ≤ C * ‖ℓ.comp (L x)‖` for every linear
-  form `ℓ` and every `x` near `x₀`.
+  and `L x₀` is onto, between Banach spaces, then for some `C > 0`,
+  `‖ℓ‖ ≤ C * ‖ℓ.comp (L x)‖` for every linear form `ℓ` and every `x` near `x₀`.
 
 ## Implementation notes
 
@@ -76,12 +76,12 @@ theorem Filter.Tendsto.eventually_norm_le_mul_norm_apply {L : X → E →L[𝕜]
 
 /-- **Surjective maps near a point have uniformly bounded duals.** Let `L : X → E →L[𝕜] F` be a
 family of continuous linear maps between Banach spaces, continuous within `s` at `x₀` in operator
-norm, with `L x₀` onto. Then there is `C` such that `‖ℓ‖ ≤ C * ‖ℓ.comp (L x)‖` for every
+norm, with `L x₀` onto. Then there is `C > 0` such that `‖ℓ‖ ≤ C * ‖ℓ.comp (L x)‖` for every
 continuous linear form `ℓ` on `F` and every `x ∈ s` near `x₀`. -/
 theorem ContinuousWithinAt.exists_eventually_norm_le_mul_norm_comp [TopologicalSpace X]
     [CompleteSpace E] [CompleteSpace F] {L : X → E →L[𝕜] F} {s : Set X} {x₀ : X}
     (hL : ContinuousWithinAt L s x₀) (hsurj : Function.Surjective (L x₀)) :
-    ∃ C, ∀ᶠ x in 𝓝[s] x₀, ∀ ℓ : StrongDual 𝕜 F, ‖ℓ‖ ≤ C * ‖ℓ.comp (L x)‖ := by
+    ∃ C > 0, ∀ᶠ x in 𝓝[s] x₀, ∀ ℓ : StrongDual 𝕜 F, ‖ℓ‖ ≤ C * ‖ℓ.comp (L x)‖ := by
   -- At `x₀`, the open mapping theorem gives preimages of controlled norm.
   obtain ⟨C, hC0, hC⟩ := (L x₀).exists_preimage_norm_le hsurj
   have h₀ (ℓ : StrongDual 𝕜 F) : ‖ℓ‖ ≤ C * ‖ℓ.comp (L x₀)‖ := by
@@ -94,7 +94,7 @@ theorem ContinuousWithinAt.exists_eventually_norm_le_mul_norm_comp [TopologicalS
   -- The maps `ℓ ↦ ℓ.comp (L x)` on the dual depend continuously on `x`.
   have hM : ContinuousWithinAt (fun x ↦ (ContinuousLinearMap.compL 𝕜 E F 𝕜).flip (L x)) s x₀ :=
     (ContinuousLinearMap.compL 𝕜 E F 𝕜).flip.continuous.continuousAt.comp_continuousWithinAt hL
-  refine ⟨2 * C, ?_⟩
+  refine ⟨2 * C, by positivity, ?_⟩
   simpa only [ContinuousLinearMap.flip_apply, ContinuousLinearMap.compL_apply] using
     hM.tendsto.eventually_norm_le_mul_norm_apply (C := C) (by
       simpa only [ContinuousLinearMap.flip_apply, ContinuousLinearMap.compL_apply] using h₀)
