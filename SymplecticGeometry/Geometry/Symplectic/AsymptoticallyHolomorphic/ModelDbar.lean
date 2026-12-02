@@ -1349,6 +1349,28 @@ theorem exists_jetNormAt_modelDelWith_sub_le (r : ℕ) :
   rw [heq, jetNormAt_neg]
   exact hC J J' f hf hJ hJ'
 
+/-- **A change of structure at a zero of the model connection.** Let `J` and `J'` be fields of
+real-linear endomorphisms of `StdSpace ι` that agree at `z` and are differentiable there, and let
+the model connection of `f` vanish at `z` and be differentiable there. Then the difference of the
+model `∂` of `f` for `J` and for `J'` has derivative `0` at `z`. -/
+theorem hasFDerivAt_modelDelWith_sub_modelDelWith_zero
+    {J J' : StdSpace ι → StdSpace ι →L[ℝ] StdSpace ι} {f : StdSpace ι → ℂ} {z : StdSpace ι}
+    (hJ : DifferentiableAt ℝ J z) (hJ' : DifferentiableAt ℝ J' z) (hJz : J z = J' z)
+    (hf : DifferentiableAt ℝ (modelConnection f) z) (hfz : modelConnection f z = 0) :
+    HasFDerivAt (fun w ↦ modelDelWith J f w - modelDelWith J' f w)
+      (0 : StdSpace ι →L[ℝ] StdSpace ι →L[ℝ] ℂ) z := by
+  -- The difference is `-(i / 2) L ∘ (J - J')`, for `L` the model connection of `f`.
+  have heq : (fun w ↦ modelDelWith J f w - modelDelWith J' f w) =
+      fun w ↦ -(((2⁻¹ : ℂ) * Complex.I) • modelConnection f w).comp (J w - J' w) := by
+    funext w
+    rw [eq_sub_of_add_eq (modelDelWith_add_modelDbarWith J f w),
+      eq_sub_of_add_eq (modelDelWith_add_modelDbarWith J' f w), modelDbarWith_eq_add J J' f w]
+    abel
+  rw [heq]
+  convert ((hf.hasFDerivAt.const_smul ((2⁻¹ : ℂ) * Complex.I)).clm_comp
+    (hJ.hasFDerivAt.sub hJ'.hasFDerivAt)).neg using 1
+  simp [hfz, hJz]
+
 end SymplecticGeometry
 
 end
