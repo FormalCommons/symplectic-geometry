@@ -10,6 +10,7 @@ public import TauCeti.Topology.VectorBundle.Riemannian.Hermitian
 import SymplecticGeometry.Geometry.Symplectic.Weinstein.Complement.Liouville.PolarCircle
 import SymplecticGeometry.Topology.VectorBundle.LowerBound
 import SymplecticGeometry.Topology.VectorBundle.Prod
+import SymplecticGeometry.Topology.Order.Compact
 import TauCeti.Analysis.Normed.Operator.Prod
 
 /-!
@@ -84,18 +85,9 @@ theorem isCompact_setOf_abs_le_polarQuotientOpens [CompactSpace B]
     (h0 : ∀ b, s (Ψ (discBundleZeroSection IB Q k b)) = 0) {r₃ : ℝ}
     (hband : {p : ManifoldTotalSpace Circle (Fiber ℂ (PowerModel k) (PowerBundle Q k) ℂ) × ℝ |
       |p.2| ≤ r₃} ⊆ polarQuotientOpens Ψ hs h0) :
-    IsCompact {p : polarQuotientOpens Ψ hs h0 | |p.val.2| ≤ r₃} := by
-  have hK : {p : ManifoldTotalSpace Circle
-      (Fiber ℂ (PowerModel k) (PowerBundle Q k) ℂ) × ℝ | |p.2| ≤ r₃} =
-      univ ×ˢ Metric.closedBall 0 r₃ := by
-    ext p
-    simp
-  have hK' : IsCompact {p : ManifoldTotalSpace Circle
-      (Fiber ℂ (PowerModel k) (PowerBundle Q k) ℂ) × ℝ | |p.2| ≤ r₃} := by
-    rw [hK]
-    exact isCompact_univ.prod (isCompact_closedBall 0 r₃)
-  exact (Topology.IsEmbedding.subtypeVal.isCompact_preimage_iff fun p hp ↦
-    ⟨⟨p, hband hp⟩, rfl⟩).2 hK'
+    IsCompact {p : polarQuotientOpens Ψ hs h0 | |p.val.2| ≤ r₃} :=
+  (Topology.IsEmbedding.subtypeVal.isCompact_preimage_iff fun p hp ↦
+    ⟨⟨p, hband hp⟩, rfl⟩).2 (isCompact_setOf_abs_snd_le r₃)
 
 /-- **A linear bound on `s` along the polar map.** Over a compact base, if the closed band
 `|r| ≤ r₃` of `S × ℝ` lies in `polarQuotientOpens Ψ hs h0`, then there is `C ≥ 0` with
@@ -161,16 +153,11 @@ theorem exists_norm_le_mul_norm_comp_mfderiv_comp_discBundlePolar [CompactSpace 
           |p.2|⁻¹ * |ℓ (mfderiv ((IB.prod (𝓡 1)).prod 𝓘(ℝ)) I
             (fun p ↦ Ψ (discBundlePolar Q k p)) p
             (rightFundamentalVectorField (IB.prod (𝓡 1)) circleLieGenerator p.1, 0))|) := by
-  have hmem {p : ManifoldTotalSpace Circle (Fiber ℂ (PowerModel k) (PowerBundle Q k) ℂ) × ℝ} :
-      p ∈ univ ×ˢ Metric.closedBall 0 r₃ ↔ |p.2| ≤ r₃ := by
-    simp
-  have hKW : univ ×ˢ Metric.closedBall 0 r₃ ⊆
-      {p | π * k * p.2 ^ 2 < 1} ∩ discBundlePolar Q k ⁻¹' Ψ.source := fun p hp ↦
-    ⟨(mem_polarQuotientOpens.1 (hband (hmem.1 hp))).1,
-      (mem_polarQuotientOpens.1 (hband (hmem.1 hp))).2.1⟩
+  have hKW : {p : ManifoldTotalSpace Circle (Fiber ℂ (PowerModel k) (PowerBundle Q k) ℂ) × ℝ |
+      |p.2| ≤ r₃} ⊆ {p | π * k * p.2 ^ 2 < 1} ∩ discBundlePolar Q k ⁻¹' Ψ.source := fun p hp ↦
+    ⟨(mem_polarQuotientOpens.1 (hband hp)).1, (mem_polarQuotientOpens.1 (hband hp)).2.1⟩
   -- The bound on the duals of `(v, t) ↦ dg_p v + t • q p`, onto at every point of the band.
-  obtain ⟨C, hC, hCK⟩ := (isCompact_univ.prod
-    (isCompact_closedBall (0 : ℝ) r₃)).exists_norm_le_mul_norm_comp_bundle
+  obtain ⟨C, hC, hCK⟩ := (isCompact_setOf_abs_snd_le r₃).exists_norm_le_mul_norm_comp_bundle
       (L := fun p ↦ (mfderiv ((IB.prod (𝓡 1)).prod 𝓘(ℝ)) I
         (fun p ↦ Ψ (discBundlePolar Q k p)) p).coprod
         (ContinuousLinearMap.toSpanSingleton ℝ
@@ -182,12 +169,12 @@ theorem exists_norm_le_mul_norm_comp_mfderiv_comp_discBundlePolar [CompactSpace 
       (continuousOn_totalSpaceMk_mfderiv_coprod_toSpanSingleton_hadamardQuotient.mono
         (preimage_mono hKW))
       (fun p hp ↦ surjective_mfderiv_coprod_toSpanSingleton_hadamardQuotient hk hαQ hcurv hτ hΨ
-        hs h0 ⟨p, hband (hmem.1 hp)⟩)
-  refine ⟨C, hC, fun p hp hr ℓ ↦ (hCK p (hmem.2 hp) ℓ).trans ?_⟩
+        hs h0 ⟨p, hband hp⟩)
+  refine ⟨C, hC, fun p hp hr ℓ ↦ (hCK p hp ℓ).trans ?_⟩
   gcongr
   -- Off the slice, the Hadamard quotient `q p` is `r⁻¹ • dg_p (ξ φ, 0)`.
   rw [← inv_smul_smul₀ hr (hadamardQuotient (IB.prod (𝓡 1)) E (V := TangentSpace I) _ _ p),
-    smul_hadamardQuotient_mfderiv_rightFundamentalVectorField (hKW (hmem.2 hp)).2]
+    smul_hadamardQuotient_mfderiv_rightFundamentalVectorField (hKW hp).2]
   rw [ContinuousLinearMap.comp_coprod, ContinuousLinearMap.comp_toSpanSingleton,
     _root_.map_smul]
   refine (ContinuousLinearMap.opNorm_coprod_le _ _).trans ?_

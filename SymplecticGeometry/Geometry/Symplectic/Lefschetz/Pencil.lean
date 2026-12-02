@@ -9,6 +9,12 @@ public import SymplecticGeometry.Geometry.Symplectic.Lefschetz.Pencil.BlowupStep
 import SymplecticGeometry.Geometry.Symplectic.Lefschetz.Pullback
 import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.OpenSubset
 import SymplecticGeometry.Geometry.Manifold.RegularValue.CriticalSet
+public import SymplecticGeometry.Geometry.Symplectic.Lefschetz.FiberClosure
+import SymplecticGeometry.Geometry.Symplectic.Lefschetz.EulerCharacteristic
+public import SymplecticGeometry.Geometry.Manifold.ConnectedSum.Iterate
+public import TauCeti.AlgebraicTopology.Cellular.EulerCharacteristic.FiniteCWType
+import TauCeti.Geometry.Manifold.Morse.CWModel
+import SymplecticGeometry.AlgebraicTopology.Singular.SurfaceGenus
 
 /-!
 # The Lefschetz fibration on the blowup of a pencil at all its base points
@@ -32,6 +38,12 @@ pencil of empty base locus, which is a Lefschetz fibration on all of `X`
 
 * `SymplecticGeometry.IsNormalizedBaseData.exists_blowup_isLefschetzFibration`: the blowup of a
   Lefschetz pencil with normalized base data at all of its base points, with its blowdown.
+* `SymplecticGeometry.card_criticalPoints`: the number of critical points of that fibration,
+  `3 k² m - 2 k ⟨K ⌣ a, [M]⟩ + χ(M)` when the fibre closures represent `(-k a) ⌢ [M]` and
+  `B` has `k² m` points, `m = ⟨a ⌣ a, [M]⟩`. It compares the Euler characteristic of the blowup
+  computed from the fibration (`SymplecticGeometry.IsLefschetzFibration.eulerChar_eq`) with the
+  one computed from the connected sum (`SymplecticGeometry.IsReversedProjectiveSum.eulerChar_eq`),
+  and uses the genus of the fibre closures (`SymplecticGeometry.two_mul_genus_sub_two`).
 
 ## References
 
@@ -183,6 +195,133 @@ theorem IsNormalizedBaseData.exists_blowup_isLefschetzFibration (hσ : σ.IsSymp
   · simpa using hor isReversedProjectiveSum_refl
 
 end Iterate
+
+section CriticalPoints
+
+open Module CategoryTheory MonoidalCategory
+
+attribute [local instance] MonoidalPreadditive.monoidalLinearInt
+
+variable {M : Type} [TopologicalSpace M] [ChartedSpace (Fin 2 → ℂ) M]
+  [IsManifold 𝓘(ℝ, Fin 2 → ℂ) ∞ M] [T2Space M] [CompactSpace M]
+  {σ : SmoothTwoForm 𝓘(ℝ, Fin 2 → ℂ) M} {B : Finset M} {π : B.complOpens → ℙ ℂ (Fin 2 → ℂ)}
+  {X : Type} [TopologicalSpace X] [ChartedSpace (Fin 2 → ℂ) X]
+  [IsManifold 𝓘(ℝ, Fin 2 → ℂ) ∞ X] [T2Space X] [CompactSpace X]
+  {σ' : SmoothTwoForm 𝓘(ℝ, Fin 2 → ℂ) X} {J' : SmoothAlmostComplexStructure 𝓘(ℝ, Fin 2 → ℂ) X}
+  {π' : X → ℙ ℂ (Fin 2 → ℂ)} {β : X → M} {E : Set X}
+
+omit [IsManifold 𝓘(ℝ, Fin 2 → ℂ) ∞ M] [CompactSpace M] [IsManifold 𝓘(ℝ, Fin 2 → ℂ) ∞ X]
+  [T2Space X] [CompactSpace X] in
+/-- The critical-value step of `card_criticalPoints`: every critical value of `π'` is one
+of `π`. -/
+private theorem image_criticalSet_subset_of_mapsTo
+    (hE : β '' E = B) (hπ : ∀ x ∉ E, ∃ y : B.complOpens, (y : M) = β x ∧ π' x = π y)
+    (hcrit : MapsTo β (criticalSet 𝓘(ℝ, Fin 2 → ℂ) 𝓘(ℝ, Fin 1 → ℂ) π')
+      (Subtype.val '' criticalSet 𝓘(ℝ, Fin 2 → ℂ) 𝓘(ℝ, Fin 1 → ℂ) π)) :
+    π' '' criticalSet 𝓘(ℝ, Fin 2 → ℂ) 𝓘(ℝ, Fin 1 → ℂ) π' ⊆
+      π '' criticalSet 𝓘(ℝ, Fin 2 → ℂ) 𝓘(ℝ, Fin 1 → ℂ) π := by
+  rintro _ ⟨x, hx, rfl⟩
+  obtain ⟨y, hy, hyx⟩ := hcrit hx
+  have hxE : x ∉ E := fun h ↦
+    Finset.mem_complOpens.1 y.property
+      (by rw [← Finset.mem_coe, ← hE, hyx]; exact mem_image_of_mem β h)
+  obtain ⟨y', hy', hπy'⟩ := hπ x hxE
+  obtain rfl : y' = y := Subtype.ext (hy'.trans hyx.symm)
+  exact ⟨y', hy, hπy'.symm⟩
+
+/-- **The number of critical points of the fibration on the blowup.** Let `M` be a compact
+Hausdorff four-manifold, modelled on `Fin 2 → ℂ`, of finite CW type, with a nondegenerate
+two-form `σ`, and let `π` be a map on the complement of a finite set `B`, such as a Lefschetz
+pencil with base locus `B`. Let `π' : X → ℂℙ¹` be a Lefschetz fibration, for a nondegenerate
+two-form `σ'`, of a compact Hausdorff four-manifold `X`, and `β : X → M` a map, with the
+properties that
+`SymplecticGeometry.IsNormalizedBaseData.exists_blowup_isLefschetzFibration` gives: `π' = π ∘ β`
+off a set `E` with `β '' E = B`, `β` maps critical points of `π'` to critical points of `π`, the
+fibre of `π'` over `t` is homeomorphic to the fibre closure of `π` over `t`, and `X`, re-modelled
+with the volume orientation of `σ'`, is the sum of `M`, re-modelled with that of `σ`, with
+`B.card` copies of the reversed projective plane.
+
+Let `t` be a regular value of `π` whose fibre closure is connected and is the image of a symplectic
+submanifold embedding `i : Z → M` of a closed surface, let `a ∈ H²(M; ℤ)` and `k ∈ ℤ` with
+`(-k a) ⌢ [M] = i_*[Z]` and `B.card = k ^ 2 * ⟨a ⌣ a, [M]⟩`, both fundamental classes taken for
+the symplectic orientations. Write `K` for minus the first Chern class of `TM` with an almost
+complex structure `J` that `σ` tames, and `G` for a complex model of its tangent bundle. Then
+the number `ℓ` of critical points of `π'` is
+`ℓ = 3 * k ^ 2 * ⟨a ⌣ a, [M]⟩ - 2 * k * ⟨K ⌣ a, [M]⟩ + χ(M)`.
+
+The sign of the middle term is that of `SymplecticGeometry.two_mul_genus_sub_two`, opposite to the
+usual one, as `ERRATA.md` records. -/
+theorem card_criticalPoints [FiniteCWType M] (hσ : σ.IsNondegenerate)
+    (hσ' : σ'.IsNondegenerate)
+    (hπ' : IsLefschetzFibration σ' J' π') (hE : β '' E = B)
+    (hπ : ∀ x ∉ E, ∃ y : B.complOpens, (y : M) = β x ∧ π' x = π y)
+    (hcrit : MapsTo β (criticalSet 𝓘(ℝ, Fin 2 → ℂ) 𝓘(ℝ, Fin 1 → ℂ) π')
+      (Subtype.val '' criticalSet 𝓘(ℝ, Fin 2 → ℂ) 𝓘(ℝ, Fin 1 → ℂ) π))
+    (hsum : IsReversedProjectiveSum (euclideanVolumeOrientation hσ)
+      (euclideanVolumeOrientation hσ') B.card)
+    {t : ℙ ℂ (Fin 2 → ℂ)} (ht : IsRegularValue 𝓘(ℝ, Fin 2 → ℂ) 𝓘(ℝ, Fin 1 → ℂ) π t)
+    (hfib : Nonempty (π' ⁻¹' {t} ≃ₜ fiberClosure B π t))
+    (hconn : IsConnected (fiberClosure B π t))
+    {E' : Type} [NormedAddCommGroup E'] [NormedSpace ℝ E'] [FiniteDimensional ℝ E']
+    (hE' : finrank ℝ E' = 2) {Z : Type} [TopologicalSpace Z] [ChartedSpace E' Z]
+    [IsManifold 𝓘(ℝ, E') ∞ Z] [CompactSpace Z] [T2Space Z] {i : Z → M}
+    (hi : hσ.IsSymplecticSubmanifoldEmbedding 𝓘(ℝ, E') i)
+    (hrange : range i = fiberClosure B π t)
+    (a : (TopCat.of M).singularCohomology (ModuleCat.of ℤ (ULift.{0} ℤ)) ℤ
+      (ModuleCat.of ℤ (ULift.{0} ℤ)) 2) (k : ℤ)
+    (hcard : (B.card : ℤ) = k ^ 2 *
+      (((hσ.volumeOrientation (n := 2) (by simp)).toHomologicalOrientation
+        (n := 3) (by simp)).evalFundamentalClass (by simp) (ModuleCat.of ℤ (ULift ℤ))
+        (ContinuousMap.id M) ((TopCat.of M).singularCup ℤ integralCoeffComul
+          (ModuleCat.uliftTensorSelfIso ℤ).hom 2 2 4 rfl a a)).down)
+    (hk : ((TopCat.of M).singularCap ℤ (ρ_ _).inv (ρ_ _).hom 2 2 4 rfl (-(k • a))).hom
+        (((hσ.volumeOrientation (n := 2) (by simp)).toHomologicalOrientation
+          (n := 3) (by simp)).fundamentalClass (by simp)) =
+      ((hi.isNondegenerate_mpullback.volumeOrientation (n := 1) hE').toHomologicalOrientation
+        (n := 1) hE').mapFundamentalClass hE' ⟨i, hi.isSmoothEmbedding.contMDiff.continuous⟩)
+    {J : SmoothAlmostComplexStructure 𝓘(ℝ, Fin 2 → ℂ) M} (hJ : σ.Tames J)
+    (G : Type*) [NormedAddCommGroup G] [NormedSpace ℂ G] [FiniteDimensional ℂ G]
+    [Fact (finrank ℝ (Fin 2 → ℂ) = 2 * finrank ℂ G)] :
+    ((criticalSet 𝓘(ℝ, Fin 2 → ℂ) 𝓘(ℝ, Fin 1 → ℂ) π').ncard : ℤ) =
+      3 * k ^ 2 * (((hσ.volumeOrientation (n := 2) (by simp)
+        ).toHomologicalOrientation (n := 3) (by simp)).evalFundamentalClass (by simp)
+        (ModuleCat.of ℤ (ULift ℤ)) (ContinuousMap.id M)
+        ((TopCat.of M).singularCup ℤ integralCoeffComul (ModuleCat.uliftTensorSelfIso ℤ).hom
+          2 2 4 rfl a a)).down -
+      2 * k * (((hσ.volumeOrientation (n := 2) (by simp)
+        ).toHomologicalOrientation (n := 3) (by simp)).evalFundamentalClass (by simp)
+        (ModuleCat.of ℤ (ULift ℤ)) (ContinuousMap.id M)
+        ((TopCat.of M).singularCup ℤ integralCoeffComul (ModuleCat.uliftTensorSelfIso ℤ).hom
+          2 2 4 rfl (-firstChernClass G (J.toContMDiff ⊤).toContinuousComplexStructure.Fiber)
+          a)).down + eulerChar M := by
+  obtain ⟨e⟩ := hfib
+  have ht' := ht.of_image_criticalSet_subset (image_criticalSet_subset_of_mapsTo hE hπ hcrit)
+  -- The fibre of `π'` over `t` is homeomorphic to `Z`, through the fibre closure.
+  have eZ : Z ≃ₜ fiberClosure B π t :=
+    hi.isSmoothEmbedding.isEmbedding.toHomeomorph.trans (Homeomorph.setCongr hrange)
+  have eF : {x // π' x = t} ≃ₜ Z :=
+    ((Homeomorph.refl X).subtype fun x ↦ by simp).trans (e.trans eZ.symm)
+  have : ConnectedSpace (fiberClosure B π t) := isConnected_iff_connectedSpace.1 hconn
+  have : ConnectedSpace Z := eZ.symm.surjective.connectedSpace eZ.symm.continuous
+  have hconnF : IsConnected (π' ⁻¹' {t}) :=
+    isConnected_iff_connectedSpace.2 (e.symm.surjective.connectedSpace e.symm.continuous)
+  have := FiniteCWType.of_isManifold Z 𝓘(ℝ, E')
+  have : FiniteCWType {x // π' x = t} := eF.finiteCWType
+  have := FiniteCWType.of_isManifold X 𝓘(ℝ, Fin 2 → ℂ)
+  -- The Euler characteristics of the re-modelled copies of `X` and `M`.
+  have := (remodelHomeomorph (EuclideanSpace.equiv (Fin 2) ℂ).toDiffeomorph.symm X
+    ).symm.finiteCWType
+  have := (remodelHomeomorph (EuclideanSpace.equiv (Fin 2) ℂ).toDiffeomorph.symm M
+    ).symm.finiteCWType
+  have hsumχ := hsum.eulerChar_eq
+  rw [← (remodelHomeomorph _ X).eulerChar_eq, ← (remodelHomeomorph _ M).eulerChar_eq] at hsumχ
+  have hχX := hπ'.eulerChar_eq ht' hconnF
+  rw [eF.eulerChar_eq, ((hi.isNondegenerate_mpullback.volumeOrientation (n := 1) hE'
+    ).toHomologicalOrientation (n := 1) hE').eulerChar_eq_two_sub_two_mul_surfaceGenus hE'] at hχX
+  have hg := two_mul_genus_sub_two (by simp) hE' hσ hi a k hk hJ G
+  linear_combination -hχX + hsumχ + hcard + 2 * hg
+
+end CriticalPoints
 
 end SymplecticGeometry
 
