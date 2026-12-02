@@ -8,6 +8,7 @@ module
 public import SymplecticGeometry.Geometry.Symplectic.Lefschetz.Perturbation.BasePoint
 public import SymplecticGeometry.Geometry.Symplectic.Lefschetz.Perturbation.CriticalSet
 public import SymplecticGeometry.Geometry.Symplectic.Lefschetz.Perturbation.CriticalPoint.Correction
+import SymplecticGeometry.Analysis.Normed.Group.Prod
 
 /-!
 # The corrections of a pair at a base point or a critical point
@@ -23,12 +24,14 @@ Each summand is of one of three kinds:
   critical-point correction of the swapped pair with shift `c`.
 
 This file names that condition, so that the results on the summed pair state it once. It also
-names the affine chart of `ℂℙ¹` that the case split `‖s x‖ ≤ 2 * ‖(s x).1‖` picks at a critical
-point, and the affine coordinate there of the value of the pencil map of `s`, so that the
-shifted critical values can be written down.
+names the correction at a critical point that the case split `‖s x‖ ≤ 2 * ‖(s x).1‖` picks, the
+affine chart of `ℂℙ¹` that the same split picks, and the affine coordinate there of the value of
+the pencil map of `s`, so that the shifted critical values can be written down.
 
 ## Main definitions
 
+* `SymplecticGeometry.RescaledUnitaryCharts.criticalPointPairCorrection`: the correction at a
+  critical point, of the second component or of the first one according to the case split.
 * `SymplecticGeometry.RescaledUnitaryCharts.IsPairCorrection`: `t` is a correction of `s` at `x`
   of one of the three kinds above, with radius `r` and shift `c`.
 * `SymplecticGeometry.pencilChartIndex`: the index `0` or `1` of the affine chart that the case
@@ -39,11 +42,13 @@ shifted critical values can be written down.
 
 ## Main results
 
+* `SymplecticGeometry.RescaledUnitaryCharts.pencilMap_eq_affineParam_pencilChartValue`: where `s`
+  does not vanish, its pencil map is the point of affine coordinate `D.pencilChartValue k s a` in
+  the affine chart `pencilChartIndex s a`.
 * `SymplecticGeometry.RescaledUnitaryCharts.isPairCorrection_iff`: the three cases.
-* `SymplecticGeometry.RescaledUnitaryCharts.IsPairCorrection.basePoint`,
-  `SymplecticGeometry.RescaledUnitaryCharts.IsPairCorrection.criticalPoint` and
-  `SymplecticGeometry.RescaledUnitaryCharts.IsPairCorrection.criticalPoint_swap`: the corrections
-  of each kind.
+* `SymplecticGeometry.RescaledUnitaryCharts.IsPairCorrection.basePoint` and
+  `SymplecticGeometry.RescaledUnitaryCharts.IsPairCorrection.criticalPointPairCorrection`: the
+  corrections of each kind.
 * `SymplecticGeometry.RescaledUnitaryCharts.IsPairCorrection.eq_basePoint`,
   `SymplecticGeometry.RescaledUnitaryCharts.IsPairCorrection.eq_criticalPoint` and
   `SymplecticGeometry.RescaledUnitaryCharts.IsPairCorrection.eq_criticalPoint_swap`: the
@@ -128,6 +133,24 @@ theorem pencilChartValue_of_lt {k : ℕ} {s : Π y, PowerBundle P k y × PowerBu
     D.pencilChartValue k s a = D.quotientReading k a (fun y ↦ (s y).swap) 0 := by
   rw [pencilChartValue_def, ite_eq_right (not_le.2 h)]
 
+/-- At a point `a` where the pair `s` does not vanish, the pencil map of `s` is the point of
+affine coordinate `D.pencilChartValue k s a` in the affine chart `pencilChartIndex s a` of
+`ℂℙ¹`. -/
+theorem pencilMap_eq_affineParam_pencilChartValue {k : ℕ} (hk : k₀ ≤ k)
+    {s : Π y, PowerBundle P k y × PowerBundle P k y} {a : M} (hs : s a ≠ 0) :
+    pencilMap k s a =
+      ProjectiveLine.affineParam (pencilChartIndex s a) (D.pencilChartValue k s a) := by
+  rcases le_or_gt ‖s a‖ (2 * ‖(s a).1‖) with h | h
+  · have h₁ : (s a).1 ≠ 0 := Prod.fst_ne_zero_of_norm_le_mul_norm_fst hs h
+    rw [pencilChartIndex_of_le h, D.pencilChartValue_of_le h, quotientReading_eq_pencilQuotient,
+      D.chart_symm_zero hk, ← congrFun (affineChart_pencilMap h₁) 0,
+      ProjectiveLine.affineParam_affineChart (pencilMap_mem_affineOpen h₁)]
+  · have h₂ : (s a).2 ≠ 0 :=
+      Prod.snd_ne_zero_of_norm_fst_lt (by linarith [norm_nonneg (s a).1])
+    rw [pencilChartIndex_of_lt h, D.pencilChartValue_of_lt h, quotientReading_eq_pencilQuotient,
+      D.chart_symm_zero hk, ← congrFun (affineChart_one_pencilMap h₂) 0,
+      ProjectiveLine.affineParam_affineChart (pencilMap_mem_affineOpen_one h₂)]
+
 end ChartValue
 
 variable {E H M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [TopologicalSpace H]
@@ -140,25 +163,50 @@ variable {E H M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [Topological
   {α : SmoothForm (I.prod (𝓡 1)) (ManifoldTotalSpace Circle P) ℝ 1} {k₀ : ℕ} {ρ₀ : ℝ}
   (D : RescaledUnitaryCharts P σ J α ι k₀ ρ₀)
 
-/-- The pair `t` is a **correction of the pair `s` at `x`**, with radius `r` and shift `c`, of
-one of three kinds: `x` is a zero of `s` and `t` is the pair of base-point corrections of the
-two components of `s` at `x`; or `x` is a point of `pencilCriticalSet J k s` with
-`‖s x‖ ≤ 2 * ‖(s x).1‖` and `t` is `(0, -c₂)` for `c₂` the critical-point correction of `s` at
-`x` with shift `c`; or `x` is a point of that set with `2 * ‖(s x).1‖ < ‖s x‖` and `t` is
-`(-c₁, 0)` for `c₁` the critical-point correction of the swapped pair at `x` with shift `c`. -/
+/-- The **correction of the pair `s` at a critical point `x`**, with radius `r` and shift `c`:
+`(0, -c₂)` where `‖s x‖ ≤ 2 * ‖(s x).1‖`, for `c₂` the critical-point correction of `s` at `x`
+with shift `c`, and `(-c₁, 0)` otherwise, for `c₁` the critical-point correction of the swapped
+pair at `x` with shift `c`. -/
+noncomputable def criticalPointPairCorrection (k : ℕ) (x : M) (r : ℝ) (c : ℂ)
+    (s : Π y, PowerBundle P k y × PowerBundle P k y) :
+    Π y, PowerBundle P k y × PowerBundle P k y :=
+  if ‖s x‖ ≤ 2 * ‖(s x).1‖ then fun y ↦ (0, -D.criticalPointCorrection k x r c s y)
+  else fun y ↦ (-D.criticalPointCorrection k x r c (fun y ↦ (s y).swap) y, 0)
+
+theorem criticalPointPairCorrection_def (k : ℕ) (x : M) (r : ℝ) (c : ℂ)
+    (s : Π y, PowerBundle P k y × PowerBundle P k y) :
+    D.criticalPointPairCorrection k x r c s =
+      if ‖s x‖ ≤ 2 * ‖(s x).1‖ then fun y ↦ (0, -D.criticalPointCorrection k x r c s y)
+      else fun y ↦ (-D.criticalPointCorrection k x r c (fun y ↦ (s y).swap) y, 0) :=
+  (rfl)
+
+theorem criticalPointPairCorrection_of_le {k : ℕ} {x : M} {r : ℝ} {c : ℂ}
+    {s : Π y, PowerBundle P k y × PowerBundle P k y} (h : ‖s x‖ ≤ 2 * ‖(s x).1‖) :
+    D.criticalPointPairCorrection k x r c s =
+      fun y ↦ (0, -D.criticalPointCorrection k x r c s y) := by
+  rw [criticalPointPairCorrection_def, ite_eq_left h]
+
+theorem criticalPointPairCorrection_of_lt {k : ℕ} {x : M} {r : ℝ} {c : ℂ}
+    {s : Π y, PowerBundle P k y × PowerBundle P k y} (h : 2 * ‖(s x).1‖ < ‖s x‖) :
+    D.criticalPointPairCorrection k x r c s =
+      fun y ↦ (-D.criticalPointCorrection k x r c (fun y ↦ (s y).swap) y, 0) := by
+  rw [criticalPointPairCorrection_def, ite_eq_right (not_le.2 h)]
+
+/-- The pair `t` is a **correction of the pair `s` at `x`**, with radius `r` and shift `c`:
+either `x` is a zero of `s` and `t` is the pair of base-point corrections of the two components
+of `s` at `x`, or `x` is a point of `pencilCriticalSet J k s` and `t` is
+`D.criticalPointPairCorrection k x r c s`. -/
 def IsPairCorrection (k : ℕ) (s : Π y, PowerBundle P k y × PowerBundle P k y) (r : ℝ) (x : M)
     (c : ℂ) (t : Π y, PowerBundle P k y × PowerBundle P k y) : Prop :=
   (s x = 0 ∧ t = fun y ↦
     (D.basePointCorrection k x r (fun y ↦ (s y).1) y,
       D.basePointCorrection k x r (fun y ↦ (s y).2) y)) ∨
-  (x ∈ pencilCriticalSet J k s ∧ ‖s x‖ ≤ 2 * ‖(s x).1‖ ∧
-    t = fun y ↦ (0, -D.criticalPointCorrection k x r c s y)) ∨
-  (x ∈ pencilCriticalSet J k s ∧ 2 * ‖(s x).1‖ < ‖s x‖ ∧
-    t = fun y ↦ (-D.criticalPointCorrection k x r c (fun y ↦ (s y).swap) y, 0))
+  (x ∈ pencilCriticalSet J k s ∧ t = D.criticalPointPairCorrection k x r c s)
 
 variable {D} {k : ℕ} {s t : Π y, PowerBundle P k y × PowerBundle P k y} {r : ℝ} {x : M} {c : ℂ}
 
-/-- The three kinds of corrections of a pair. -/
+/-- The three kinds of corrections of a pair: at a zero, and at a critical point on either side
+of the case split of `criticalPointPairCorrection`. -/
 theorem isPairCorrection_iff :
     D.IsPairCorrection k s r x c t ↔
       (s x = 0 ∧ t = fun y ↦
@@ -167,8 +215,14 @@ theorem isPairCorrection_iff :
       (x ∈ pencilCriticalSet J k s ∧ ‖s x‖ ≤ 2 * ‖(s x).1‖ ∧
         t = fun y ↦ (0, -D.criticalPointCorrection k x r c s y)) ∨
       (x ∈ pencilCriticalSet J k s ∧ 2 * ‖(s x).1‖ < ‖s x‖ ∧
-        t = fun y ↦ (-D.criticalPointCorrection k x r c (fun y ↦ (s y).swap) y, 0)) :=
-  Iff.rfl
+        t = fun y ↦ (-D.criticalPointCorrection k x r c (fun y ↦ (s y).swap) y, 0)) := by
+  refine or_congr_right ⟨fun ⟨hx, ht⟩ ↦ ?_, ?_⟩
+  · rcases le_or_gt ‖s x‖ (2 * ‖(s x).1‖) with h | h
+    · exact .inl ⟨hx, h, ht.trans (D.criticalPointPairCorrection_of_le h)⟩
+    · exact .inr ⟨hx, h, ht.trans (D.criticalPointPairCorrection_of_lt h)⟩
+  · rintro (⟨hx, h, rfl⟩ | ⟨hx, h, rfl⟩)
+    exacts [⟨hx, (D.criticalPointPairCorrection_of_le h).symm⟩,
+      ⟨hx, (D.criticalPointPairCorrection_of_lt h).symm⟩]
 
 /-- At a zero `x` of `s`, the pair of base-point corrections of the two components of `s` at
 `x` is a correction of `s` at `x`. -/
@@ -176,24 +230,13 @@ theorem IsPairCorrection.basePoint (h : s x = 0) :
     D.IsPairCorrection k s r x c fun y ↦
       (D.basePointCorrection k x r (fun y ↦ (s y).1) y,
         D.basePointCorrection k x r (fun y ↦ (s y).2) y) :=
-  isPairCorrection_iff.2 (.inl ⟨h, rfl⟩)
+  .inl ⟨h, rfl⟩
 
-/-- At a point `x` of `pencilCriticalSet J k s` with `‖s x‖ ≤ 2 * ‖(s x).1‖`, the pair
-`(0, -c₂)`, for `c₂` the critical-point correction of `s` at `x` with shift `c`, is a
-correction of `s` at `x`. -/
-theorem IsPairCorrection.criticalPoint (hx : x ∈ pencilCriticalSet J k s)
-    (h : ‖s x‖ ≤ 2 * ‖(s x).1‖) :
-    D.IsPairCorrection k s r x c fun y ↦ (0, -D.criticalPointCorrection k x r c s y) :=
-  isPairCorrection_iff.2 (.inr (.inl ⟨hx, h, rfl⟩))
-
-/-- At a point `x` of `pencilCriticalSet J k s` with `2 * ‖(s x).1‖ < ‖s x‖`, the pair
-`(-c₁, 0)`, for `c₁` the critical-point correction of the swapped pair at `x` with shift `c`,
-is a correction of `s` at `x`. -/
-theorem IsPairCorrection.criticalPoint_swap (hx : x ∈ pencilCriticalSet J k s)
-    (h : 2 * ‖(s x).1‖ < ‖s x‖) :
-    D.IsPairCorrection k s r x c fun y ↦
-      (-D.criticalPointCorrection k x r c (fun y ↦ (s y).swap) y, 0) :=
-  isPairCorrection_iff.2 (.inr (.inr ⟨hx, h, rfl⟩))
+/-- At a point `x` of `pencilCriticalSet J k s`, the correction
+`D.criticalPointPairCorrection k x r c s` is a correction of `s` at `x`. -/
+theorem IsPairCorrection.criticalPointPairCorrection (hx : x ∈ pencilCriticalSet J k s) :
+    D.IsPairCorrection k s r x c (D.criticalPointPairCorrection k x r c s) :=
+  .inr ⟨hx, rfl⟩
 
 /-- A correction of a pair at a zero `x` of the pair is the pair of base-point corrections of
 the two components of the pair at `x`. -/
@@ -201,9 +244,8 @@ theorem IsPairCorrection.eq_basePoint (h : D.IsPairCorrection k s r x c t) (h0 :
     t = fun y ↦
       (D.basePointCorrection k x r (fun y ↦ (s y).1) y,
         D.basePointCorrection k x r (fun y ↦ (s y).2) y) := by
-  rcases isPairCorrection_iff.1 h with ⟨-, ht⟩ | ⟨hx, -⟩ | ⟨hx, -⟩
-  exacts [ht, (ne_zero_of_mem_pencilCriticalSet hx h0).elim,
-    (ne_zero_of_mem_pencilCriticalSet hx h0).elim]
+  rcases h with ⟨-, ht⟩ | ⟨hx, -⟩
+  exacts [ht, (ne_zero_of_mem_pencilCriticalSet hx h0).elim]
 
 /-- A correction of a pair at a point `x` where the pair does not vanish and
 `‖s x‖ ≤ 2 * ‖(s x).1‖` is `(0, -c₂)`, for `c₂` the critical-point correction of `s` at `x`
@@ -211,25 +253,23 @@ with shift `c`. -/
 theorem IsPairCorrection.eq_criticalPoint (h : D.IsPairCorrection k s r x c t) (h0 : s x ≠ 0)
     (h₁ : ‖s x‖ ≤ 2 * ‖(s x).1‖) :
     t = fun y ↦ (0, -D.criticalPointCorrection k x r c s y) := by
-  rcases isPairCorrection_iff.1 h with ⟨hx, -⟩ | ⟨-, -, ht⟩ | ⟨-, h₂, -⟩
-  exacts [(h0 hx).elim, ht, (not_le.2 h₂ h₁).elim]
+  rcases h with ⟨hx, -⟩ | ⟨-, rfl⟩
+  exacts [(h0 hx).elim, D.criticalPointPairCorrection_of_le h₁]
 
 /-- A correction of a pair at a point `x` with `2 * ‖(s x).1‖ < ‖s x‖` is `(-c₁, 0)`, for `c₁`
 the critical-point correction of the swapped pair at `x` with shift `c`. -/
 theorem IsPairCorrection.eq_criticalPoint_swap (h : D.IsPairCorrection k s r x c t)
     (h₂ : 2 * ‖(s x).1‖ < ‖s x‖) :
     t = fun y ↦ (-D.criticalPointCorrection k x r c (fun y ↦ (s y).swap) y, 0) := by
-  rcases isPairCorrection_iff.1 h with ⟨hx, -⟩ | ⟨-, h₁, -⟩ | ⟨-, -, ht⟩
+  rcases h with ⟨hx, -⟩ | ⟨-, rfl⟩
   · simp [hx] at h₂
-  · exact (not_le.2 h₂ h₁).elim
-  · exact ht
+  · exact D.criticalPointPairCorrection_of_lt h₂
 
 /-- The centre of a correction of a pair is a zero of the pair or a point of
 `pencilCriticalSet J k s`. -/
 theorem IsPairCorrection.eq_zero_or_mem_pencilCriticalSet (h : D.IsPairCorrection k s r x c t) :
-    s x = 0 ∨ x ∈ pencilCriticalSet J k s := by
-  rcases isPairCorrection_iff.1 h with ⟨h, -⟩ | ⟨hx, -⟩ | ⟨hx, -⟩
-  exacts [.inl h, .inr hx, .inr hx]
+    s x = 0 ∨ x ∈ pencilCriticalSet J k s :=
+  h.imp And.left And.left
 
 /-- For `r > 0`, a correction of a pair at `x` with radius `r` vanishes off the image under
 `(D.chart k x).symm` of the open ball of radius `r`. -/
