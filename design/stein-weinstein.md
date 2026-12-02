@@ -12157,7 +12157,7 @@ containing `ι '' closedBall 0 1`:
      - `IsLeviPosLevelMarginAt.mul_of_eq_zero`: for `u` and `a : V → ℝ` `C²` at `p`,
        `u p = 0` and `0 < a p`, `IsLeviPosLevelMarginAt ε (a * u) p`, with
        `A` replaced by `a p * A`, by Tau Ceti's `fderiv_fderiv_mul_apply`
-       and `re_leviForm_apply` in the same way.
+       and the library's `leviForm_mul_apply_self_of_eq_zero` in the same way.
      The transfer uses the first, the fifth and the normalization of
      item 3; `comp` and `mul_of_eq_zero` are for the model side of #13161, which
      reads the margin of `H ∘ shape` and its reparametrizations.
