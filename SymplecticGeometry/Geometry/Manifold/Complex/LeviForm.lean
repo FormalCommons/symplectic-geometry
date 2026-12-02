@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import TauCeti.Geometry.Manifold.Complex.LeviForm
+import SymplecticGeometry.Analysis.Complex.LeviForm.Basic
 import SymplecticGeometry.Analysis.Complex.LeviForm.ScalarComp
 import SymplecticGeometry.Analysis.Complex.Pseudoconvex
 import TauCeti.Topology.Algebra.Module.BilinearForm
@@ -36,6 +37,11 @@ It also records three facts about the real part of the Levi form on the diagonal
   `v` with `df(v) = df(i v) = 0`, it becomes positive on all nonzero `v` once a large multiple of
   `df(v)² + df(i v)²` is added. This is Tau Ceti's Finsler lemma
   `IsCompact.eventually_exists_pos_forall_mul_norm_sq_le_mul_add` for one pair of forms.
+
+Adding a constant to `f`, on either side, or subtracting one, does not change its Levi form:
+`TauCeti.manifoldLeviForm_add_const`, `TauCeti.manifoldLeviForm_const_add` and
+`TauCeti.manifoldLeviForm_sub_const`, read in the preferred chart from the normed-space forms
+`TauCeti.leviForm_add_const` and `TauCeti.leviForm_const_add`.
 
 On a complex normed space `E` seen as a manifold modelled on itself,
 `TauCeti.isManifoldStrictlyPlurisubharmonicAt_iff_isStrictlyPlurisubharmonicAt` says that strict
@@ -69,6 +75,37 @@ theorem isManifoldStrictlyPlurisubharmonicAt_iff_isStrictlyPlurisubharmonicAt
   simp only [manifoldLeviForm_eq_leviForm]
 
 end ModelSpace
+
+section Const
+
+variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E]
+  {M : Type*} [TopologicalSpace M] [ChartedSpace E M]
+
+/-- Adding a constant on the right to a function on a complex manifold does not change its Levi
+form. -/
+@[simp]
+theorem manifoldLeviForm_add_const (f : M → ℝ) (c : ℝ) (x : M) :
+    manifoldLeviForm E (fun y ↦ f y + c) x = manifoldLeviForm E f x := by
+  rw [manifoldLeviForm_def, manifoldLeviForm_def]
+  exact leviForm_add_const (f ∘ (chartAt E x).symm) c (chartAt E x x)
+
+/-- Adding a constant on the left to a function on a complex manifold does not change its Levi
+form. -/
+@[simp]
+theorem manifoldLeviForm_const_add (c : ℝ) (f : M → ℝ) (x : M) :
+    manifoldLeviForm E (fun y ↦ c + f y) x = manifoldLeviForm E f x := by
+  rw [manifoldLeviForm_def, manifoldLeviForm_def]
+  exact leviForm_const_add c (f ∘ (chartAt E x).symm) (chartAt E x x)
+
+/-- Subtracting a constant from a function on a complex manifold does not change its Levi form.
+-/
+@[simp]
+theorem manifoldLeviForm_sub_const (f : M → ℝ) (c : ℝ) (x : M) :
+    manifoldLeviForm E (fun y ↦ f y - c) x = manifoldLeviForm E f x := by
+  simp_rw [sub_eq_add_neg]
+  exact manifoldLeviForm_add_const f (-c) x
+
+end Const
 
 section Diagonal
 

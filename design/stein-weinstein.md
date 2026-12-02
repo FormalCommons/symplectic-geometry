@@ -11922,11 +11922,11 @@ containing `ι '' closedBall 0 1`:
      `q` is `C²` wherever `u` is. About 100 lines.
   4. *Two lemmas on `M`* (`JConvex/Hypersurface.lean`, beside
      `isManifoldLeviPosLevelAt_iff_of_mvfderiv_eq_smul`):
-     - `isManifoldLeviPosLevelAt_mul_iff`: for `f`, `a : M → ℝ` `C²` at
+     - `isManifoldLeviPosLevelAt_mul_iff_of_eq_zero`: for `f`, `a : M → ℝ` `C²` at
        `x`, `f x = 0` and `0 < a x`,
        `IsManifoldLeviPosLevelAt E (a * f) x ↔ IsManifoldLeviPosLevelAt E f x`.
        Since `f x = 0`, the differential of `a * f` at `x` is `a x`
-       times that of `f` (Mathlib's `HasMFDerivAt.mul`), so the two
+       times that of `f` (Mathlib's `mvfderiv_mul`), so the two
        have the same complex tangencies, and on them
        `manifoldLeviForm_apply_of_eventuallyEq_mul` gives `a x` times
        the Levi form of `f`.
