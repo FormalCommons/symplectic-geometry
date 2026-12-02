@@ -11,6 +11,7 @@ public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 public import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.Power.UnitFrame
 import Mathlib.Analysis.InnerProductSpace.Dual
 import SymplecticGeometry.Topology.VectorBundle.Hom
+import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.Basic
 import SymplecticGeometry.Analysis.InnerProductSpace.Basic
 import SymplecticGeometry.Analysis.Normed.Operator.BoundedSMul
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.Log
@@ -149,12 +150,12 @@ in `AsymptoticallyHolomorphic/Power/UnitFrame.lean`).
   point, and
   `SymplecticGeometry.IsQuasiholomorphic.mvfderiv_neg_log_norm_eq_zero_iff_oneZeroPart_eq_zero`:
   for such a section with `κ < 1`, the critical points of `-log ‖s‖` are the zeros of `∂ s`.
-* `SymplecticGeometry.contMDiff_oneZeroPart_powerConnection`: for a smooth section `s`, the
-  `(1,0)`-part `∂ s` is a smooth section of the bundle of one-forms.
 * `SymplecticGeometry.exists_mem_nhdsSet_forall_le_norm_oneZeroPart_powerConnection`: for a
   continuous Riemannian metric, if `∂ s` vanishes nowhere on a compact set `K`, then some `m > 0` is
   at most `‖∂ s(x)‖` for all `x` near `K`, by the lower semicontinuity of the operator norm
-  (`IsCompact.exists_mem_nhdsSet_forall_le_norm_bundle`). With `K` the zero set of `s`, this is
+  (`IsCompact.exists_mem_nhdsSet_forall_le_norm_bundle`) and the smoothness of `∂ s`
+  (`SymplecticGeometry.contMDiff_oneZeroPart_powerConnection`, in
+  `AsymptoticallyHolomorphic/Basic.lean`). With `K` the zero set of `s`, this is
   the first step of the proof of Giroux's Proposition 13.
 
 ## References
@@ -581,22 +582,6 @@ theorem IsQuasiholomorphic.mvfderiv_neg_log_norm_eq_zero_iff_oneZeroPart_eq_zero
 section LowerBound
 
 variable [FiniteDimensional ℝ E]
-
-omit [RiemannianBundle (fun x : M ↦ TangentSpace I x)] in
-/-- For a connection form `α` and a smooth section `s` of `PowerBundle P k`, the `(1,0)`-part
-`x ↦ ∂ s(x) = J.oneZeroPart (powerConnection α k s x)` is a smooth section of the bundle of
-`PowerBundle P k`-valued one-forms. -/
-theorem contMDiff_oneZeroPart_powerConnection (hα : IsCircleConnectionForm α)
-    (hs : ContMDiff I (I.prod 𝓘(ℝ, PowerModel k)) ∞
-      fun y ↦ TotalSpace.mk' (PowerModel k) y (s y)) :
-    ContMDiff I (I.prod 𝓘(ℝ, E →L[ℝ] PowerModel k)) ∞
-      fun x ↦ TotalSpace.mk' (E →L[ℝ] PowerModel k)
-        (E := fun y ↦ TangentSpace I y →L[ℝ] PowerBundle P k y) x
-        (J.oneZeroPart (powerConnection α k s x)) := by
-  have hD := (contMDiffCovariantDerivative_powerConnection α k hα).contMDiff.contMDiff
-    (σ := s) (by simpa using hs.contMDiffOn)
-  rw [contMDiffOn_univ] at hD
-  exact (J.contMDiff_totalSpace_oneZeroPart le_rfl).comp hD
 
 /-- **A lower bound on `∂ s` near a compact set.** For a continuous Riemannian metric on `M`, a
 connection form `α` and a smooth section `s` of `PowerBundle P k`, if the `(1,0)`-part
