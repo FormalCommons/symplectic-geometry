@@ -16,12 +16,21 @@ under `SymplecticGeometry/`.
 
 ## Setting and conventions
 
-- **The four-manifold.** `M : Type` with `I : ModelWithCorners ℝ E H`,
+- **The four-manifold.** `M : Type` with `I : ModelWithCorners ℝ E E`,
+  `[I.Boundaryless]`, `[ChartedSpace E M]`,
   `[FiniteDimensional ℝ E]`, `hE : finrank ℝ E = 4`, `[IsManifold I ∞ M]`,
   `[T2Space M] [CompactSpace M] [ConnectedSpace M]`, and
   `ω : TauCeti.SmoothTwoForm I M` with `ω.IsSymplectic`. $M$ is oriented by
   $\omega$ (Tau Ceti's `Geometry/Symplectic/Orientation.lean`), and its
-  fundamental class is that of this orientation.
+  fundamental class is that of this orientation. The model space is `E`
+  itself because Tau Ceti's homological orientations and fundamental
+  classes (`TauCeti.HomologicalOrientation M E n`, and
+  `TauCeti.Manifold.Orientation.toHomologicalOrientation`, which asks for
+  `[ChartedSpace H M]` and `[ChartedSpace E M]` together) need charts in
+  `E`, and these two instances are one only when `H = E`. Up to
+  diffeomorphism this covers every manifold with a boundaryless model, since
+  `TauCeti.BoundarylessModel I M` is a copy of it with charts in `E`. The
+  steps before the count of critical points may keep a general `H`.
 - **The base.** $\mathbb CP^1$ is `ℙ ℂ (Fin 2 → ℂ)` as a real manifold
   through `Projectivization.instIsManifoldReal`, modelled on
   `𝓘(ℝ, Fin 1 → ℂ)`, as in `design/complex-projective-space.md`; its
@@ -1177,10 +1186,10 @@ radius of the corrections.
 
 ### `Geometry/Symplectic/Lefschetz/Pencil.lean`
 
-- `mkNonzero_eq_pr`: `Projectivization.mkNonzero ℂ 1` is the projection `pr` of *Complex
+- `Projectivization.mkNonzero ℂ 1` is the projection `pr` of *Complex
   blowup*'s incidence set composed with the inverse of its blowdown off
-  $Z$, so `pr` extends it across the exceptional divisor, as a submersion
-  there.
+  $Z$ (`BlowupModel.pr_ofNeZero`, in *Complex blowup*'s `Model.lean`), so
+  `pr` extends it across the exceptional divisor, as a submersion there.
 - The iterated blowup $\widetilde M$ of *Decisions*, with its form, its
   blowdown map $\beta$, the Lefschetz fibration $\tilde\pi$ with
   $\tilde\pi=\pi\circ\beta$ off the exceptional divisors, and
@@ -1191,7 +1200,7 @@ radius of the corrections.
   closures, since `pr` meets each exceptional divisor once, so all of them
   are connected by `nonempty_diffeomorph_fiber`.
 - **Milestone** `exists_isLefschetzPencil`: under the setting, for every
-  integral lift `a` and compatible `J`, for all sufficiently large `k`
+  integral lift `a` and `J` tamed by $\omega$, for all sufficiently large `k`
   (`∀ᶠ k in Filter.atTop`) there are a tame structure `J'`, a finite set
   `B : Finset M` with `B.card = m * k ^ 2` and `π` with `IsLefschetzPencil ω J' B π`,
   such that every fibre closure over a regular value is a closed connected

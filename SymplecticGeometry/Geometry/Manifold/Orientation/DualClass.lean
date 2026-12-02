@@ -5,11 +5,8 @@ Authors: The FormalCommons contributors
 -/
 module
 
+public import SymplecticGeometry.AlgebraicTopology.Cohomology.FundamentalClass
 public import SymplecticGeometry.Geometry.Manifold.SmoothEmbedding.NormalSpace.DualClass.FundamentalClass
-public import TauCeti.Algebra.Category.ModuleCat.Monoidal.Unit
-public import TauCeti.AlgebraicTopology.Cohomology.FundamentalClass
-public import TauCeti.AlgebraicTopology.Cohomology.IntegralCup
-import SymplecticGeometry.AlgebraicTopology.Cohomology.FundamentalClass
 import SymplecticGeometry.Geometry.Manifold.SmoothEmbedding.NormalSpace.ThomClass
 import SymplecticGeometry.Geometry.Manifold.SmoothEmbedding.NormalSpace.DualClass.Cap
 
@@ -71,9 +68,9 @@ of positive dimension, and both of dimension zero.
 * `TauCeti.SmoothEmbedding.bijective_thomMap_and_dualClass_cap_fundamentalClass`: the Thom
   isomorphism of the normal bundle, the fibre restrictions of its Thom class, the vanishing of
   `d_Z` off `Z`, its restriction to `Z`, and the cap identity, together.
-* `TauCeti.SmoothEmbedding.evalFundamentalClass_singularCup_dualClass`: for `Z` of positive
-  dimension and any class `b ∈ H^{dim Z}(X; ULift ℤ)`, `⟨d_Z ⌣ b, [X]⟩ = ⟨b, f_* [Z]⟩` for the
-  integral cup product, from the cap identity and
+* `TauCeti.SmoothEmbedding.uliftCupPairing_dualClass`: for `Z` of positive dimension and any
+  class `b ∈ H^{dim Z}(X; ULift ℤ)`, `⟨d_Z ⌣ b, [X]⟩ = ⟨b, f_* [Z]⟩` for the integral cup pairing
+  `TauCeti.HomologicalOrientation.uliftCupPairing`, from the cap identity and
   `TauCeti.HomologicalOrientation.evalFundamentalClass_down_eq_uliftCupPairing_of_singularCap_eq`.
 
 ## References
@@ -174,11 +171,11 @@ theorem dualClass_cap_fundamentalClass [ChartedSpace E Z] (f : SmoothEmbedding I
 /-- **Pairing a cup product with the dual class on the fundamental class.** Let `f : Z → X`,
 `oX` and `oZ` be as in `dualClass_cap_fundamentalClass`, and let `d_Z ∈ Hʳ(X; ℤ)` be the dual
 class of the normal orientation `normalOrientation f hn hdim oX oZ`, reindexed to degree
-`r = finrank ℝ P`. For every class `b ∈ H^{m + 1}(X; ULift ℤ)`, the evaluation of the integral
-cup product `d_Z ⌣ b` on the fundamental class of `X` for `oX` is the evaluation of `b` on the
-push-forward along `f` of the fundamental class of `Z` for `oZ`:
-`⟨d_Z ⌣ b, [X]⟩ = ⟨b, f_* [Z]⟩`. -/
-theorem evalFundamentalClass_singularCup_dualClass [ChartedSpace E Z]
+`r = finrank ℝ P`. For every class `b ∈ H^{m + 1}(X; ULift ℤ)`, the integral cup pairing
+`TauCeti.HomologicalOrientation.uliftCupPairing` of `d_Z` and `b` on the fundamental class of `X`
+for `oX` is the evaluation of `b` on the push-forward along `f` of the fundamental class of `Z`
+for `oZ`, read in `ℤ`: `⟨d_Z ⌣ b, [X]⟩ = ⟨b, f_* [Z]⟩`. -/
+theorem uliftCupPairing_dualClass [ChartedSpace E Z]
     (f : SmoothEmbedding I J ∞ Z X) (hn : (∞ : ℕ∞ω) ≠ 0)
     (hdim : finrank ℝ P = finrank ℝ V - finrank ℝ E) (hf : IsClosed (range f)) {m d r : ℕ}
     (hE : finrank ℝ E = m + 1) (hV : finrank ℝ V = d + 1)
@@ -191,22 +188,18 @@ theorem evalFundamentalClass_singularCup_dualClass [ChartedSpace E Z]
     haveI : T2Space Z := f.isEmbedding.t2Space
     haveI : CompactSpace Z := (⟨f.isEmbedding, hf⟩ : Topology.IsClosedEmbedding f).compactSpace
     ((oX.reindex (finCongr (by have := oX.card_eq; simp only [Fintype.card_fin] at this; omega))
-        ).toHomologicalOrientation hV).evalFundamentalClass hV (ModuleCat.of ℤ (ULift.{0} ℤ))
-        (ContinuousMap.id X)
-        ((TopCat.of X).singularCup ℤ integralCoeffComul (ModuleCat.uliftTensorSelfIso ℤ).hom
-          r (m + 1) (d + 1) h
-          (f.dualClass hn hdim hf
-            (VectorBundleOrientation.reindex (finCongr hr) (normalOrientation f hn hdim oX oZ))
-            hr) b) =
-      (oZ.toHomologicalOrientation hE).evalFundamentalClass hE (ModuleCat.of ℤ (ULift.{0} ℤ))
-        ⟨f, f.isEmbedding.continuous⟩ b := by
+        ).toHomologicalOrientation hV).uliftCupPairing hV h
+        (f.dualClass hn hdim hf
+          (VectorBundleOrientation.reindex (finCongr hr) (normalOrientation f hn hdim oX oZ))
+          hr) b =
+      ((oZ.toHomologicalOrientation hE).evalFundamentalClass hE (ModuleCat.of ℤ (ULift.{0} ℤ))
+        ⟨f, f.isEmbedding.continuous⟩ b).down := by
   have : T2Space Z := f.isEmbedding.t2Space
   have : CompactSpace Z := (⟨f.isEmbedding, hf⟩ : Topology.IsClosedEmbedding f).compactSpace
   let := f.normalSpaceFiberBundle hn hdim
   let := f.normalSpaceVectorBundle hn hdim
-  refine ULift.ext (Eq.symm <|
-    (HomologicalOrientation.evalFundamentalClass_down_eq_uliftCupPairing_of_singularCap_eq _ hV _
-      hE _ h ?_ b).trans (HomologicalOrientation.uliftCupPairing_apply ..))
+  refine (HomologicalOrientation.evalFundamentalClass_down_eq_uliftCupPairing_of_singularCap_eq _
+    hV _ hE _ h ?_ b).symm
   rw [singularCap_dualClass_reindex_finCongr f hn hdim hf _ hr h (hr ▸ h),
     dualClass_cap_fundamentalClass f hn hdim hf hE hV oX oZ]
 

@@ -81,7 +81,7 @@ orientation of `M`.
   for a compact four-manifold `X` oriented by `J` along `f(M)`, and `M` oriented by the structure
   that `J` induces on it, the number is `⟨d ⌣ d, [X]⟩` for the dual class `d ∈ H²(X)` of `f` and
   the normal orientation that these orientations induce. The proof rewrites `⟨d ⌣ d, [X]⟩` as
-  `⟨d, f_* [M]⟩` (`TauCeti.SmoothEmbedding.evalFundamentalClass_singularCup_dualClass`), uses
+  `⟨d, f_* [M]⟩` (`TauCeti.SmoothEmbedding.uliftCupPairing_dualClass`), uses
   that `d` restricts along `f` to the Euler class of the normal bundle
   (`TauCeti.SmoothEmbedding.dualClass_restrict_eq_eulerClass`), and identifies the normal
   orientation with the complex one
@@ -464,8 +464,7 @@ theorem selfIntersectionNumber_eq_uliftCupPairing_dualClass
   let := f.normalSpaceVectorBundle hn hdim
   have hν := normalOrientation_eq_orientation_normalComplexStructure finrank_euclideanSpace_fin
     hdim f J hJ hoX hoM
-  rw [HomologicalOrientation.uliftCupPairing_apply,
-    evalFundamentalClass_singularCup_dualClass f hn hdim hf finrank_euclideanSpace_fin hE oX oM
+  rw [uliftCupPairing_dualClass f hn hdim hf finrank_euclideanSpace_fin hE oX oM
       Complex.finrank_real_complex rfl,
     ← HomologicalOrientation.evalFundamentalClass_id_singularCohomologyMap,
     dualClass_restrict_eq_eulerClass (m := 1), selfIntersectionNumber_def,
