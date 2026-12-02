@@ -267,19 +267,13 @@ theorem exists_pos_setOf_abs_lt_subset_polarQuotientOpens [CompactSpace B]
       (fun p ↦ s (Ψ (discBundlePolar Q k p))) (φ, 0) ≠ 0) :
     ∃ r₁, 0 < r₁ ∧ {p : ManifoldTotalSpace Circle (Fiber ℂ (PowerModel k) (PowerBundle Q k) ℂ) × ℝ |
       |p.2| < r₁} ⊆ polarQuotientOpens Ψ hs h0 := by
-  obtain ⟨r₁, hr₁, hr₁₀, h⟩ := exists_forall_abs_lt_hadamardQuotient_discBundlePolar_ne_zero hr₀
+  obtain ⟨r₁, hr₁, -, h⟩ := exists_forall_abs_lt_hadamardQuotient_discBundlePolar_ne_zero hr₀
     hΨ (hs.of_le (by simp)) h0 hne
-  -- Near `r = 0`, the inequality `π k r² < 1` holds.
-  obtain ⟨ε, hε, hεk⟩ := Metric.eventually_nhds_iff.1 <|
-    (show Continuous fun r : ℝ ↦ π * k * r ^ 2 by fun_prop).continuousAt.eventually
-      (gt_mem_nhds (show π * k * (0 : ℝ) ^ 2 < 1 by simp))
-  refine ⟨min r₁ ε, lt_min hr₁ hε, fun p hp ↦ ?_⟩
-  have hpk : π * k * p.2 ^ 2 < 1 := hεk (by
-    rw [Real.dist_0_eq_abs]
-    exact (show |p.2| < min r₁ ε from hp).trans_le (min_le_right _ _))
-  refine ⟨hpk, hΨ ?_, h p.1 p.2 ((show |p.2| < min r₁ ε from hp).trans_le (min_le_left _ _))⟩
-  rw [mem_ofPred_eq, norm_snd_discBundlePolar, ite_eq_left hpk]
-  exact ((show |p.2| < min r₁ ε from hp).trans_le (min_le_left _ _)).trans_le hr₁₀
+  obtain ⟨δ, hδ, hδΨ⟩ := exists_pos_discBundlePolar_mem_of_mem_nhdsSet
+    ((hasBasis_nhdsSet_range_discBundleZeroSection IB Q k).mem_of_mem hr₀)
+  refine ⟨min r₁ δ, lt_min hr₁ hδ, fun p (hp : |p.2| < min r₁ δ) ↦ ?_⟩
+  obtain ⟨hpk, hpΨ⟩ := hδΨ p (hp.trans_le (min_le_right _ _))
+  exact ⟨hpk, hΨ hpΨ, h p.1 p.2 (hp.trans_le (min_le_left _ _))⟩
 
 variable (Ψ) in
 /-- The map `p ↦ Ψ (discBundlePolar Q k p)` on `polarQuotientOpens`, as a smooth map. -/
