@@ -166,12 +166,13 @@ theorem exists_tsupport_subset_target_and_apply_discBundlePolar_eq [CompactSpace
   have hχs : ContDiff ℝ ∞ χ := contDiff_linearCutoff _ _ _
   have hχ1 (r : ℝ) (hr : r ≤ r₂ / 4) : χ r = 1 := by
     refine linearCutoff_eq_one ?_
-    rw [ContinuousLinearMap.id_apply, neg_mul, ← mul_neg, neg_sub, div_mul_eq_mul_div,
-      le_div_iff₀ hr₂]
+    rw [ContinuousLinearMap.id_apply]
+    field_simp
     linarith
   have hχ0 (r : ℝ) (hr : r₂ / 2 ≤ r) : χ r = 0 := by
-    refine linearCutoff_eq_zero (mul_nonpos_of_nonpos_of_nonneg (neg_nonpos.2 (by positivity)) ?_)
+    refine linearCutoff_eq_zero ?_
     rw [ContinuousLinearMap.id_apply]
+    field_simp
     linarith
   have hχd (r : ℝ) : |deriv χ r| ≤ 8 / r₂ :=
     (abs_deriv_linearCutoff_id_le _ _ r).trans_eq <| by
